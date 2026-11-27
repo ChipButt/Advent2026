@@ -15,7 +15,7 @@ const IMG='assets/test-christmas-scene.svg';
 let started=null,finished=null,submitted=false,ready=false,busy=false,startedOnce=false,guideIndex=0,sound=true,activeImage=IMG;
 const guideValues=[0,.10,.28],guideLabels=['Off','Faint','Strong'],guideKeys=['off','faint','strong'];
 const ICON_BASE='../assets/gamebox/kenney/icons/Game Icons/White/2x/',CHECK_EMPTY='../assets/gamebox/kenney/ui/UI Pack/Grey/Double/check_square_grey.png',CHECK_ON='../assets/gamebox/kenney/ui/UI Pack/Green/Double/check_square_color_checkmark.png';
-const format=ms=>{const ticks=Math.max(0,Math.floor(ms/100));return String(Math.floor(ticks/600)).padStart(2,'0')+':'+String(Math.floor(ticks/10)%60).padStart(2,'0')+'.'+ticks%10;};
+const format=ms=>{const ticks=Math.max(0,Math.floor(ms/100+1e-9));return String(Math.floor(ticks/600)).padStart(2,'0')+':'+String(Math.floor(ticks/10)%60).padStart(2,'0')+'.'+ticks%10;};
 function paintTime(){const ms=finished!==null?finished:started!==null?performance.now()-started:0;$('raceTime').textContent=format(ms);}
 function setInput(on){canvas.style.pointerEvents=on?'auto':'none';}
 function closeMenu(){menu.classList.remove('show');}
@@ -24,10 +24,10 @@ function updateGuideVisual(){const key=guideKeys[guideIndex];$('guideState').tex
 function updateSoundVisual(){$('soundState').textContent=sound?'On':'Off';$('soundIcon').src=ICON_BASE+(sound?'audioOn.png':'audioOff.png');$('soundCheck').src=sound?CHECK_ON:CHECK_EMPTY;$('soundButton').dataset.enabled=sound?'true':'false';}
 function syncStageArt(){const l=puzzle.layout;if(!l)return;stage.style.setProperty('--board-x',l.boardX+'px');stage.style.setProperty('--board-y',l.boardY+'px');stage.style.setProperty('--board-size',l.boardSize+'px');}
 function onProgress({placed,total}){$('raceProgress').textContent=placed+' / '+total;$('winPieceCount').textContent=total;if(total>0&&placed===total&&started!==null&&finished===null){finished=Math.max(1,performance.now()-started);paintTime();setInput(false);}}
-function complete(){if(started===null||finished===null||submitted)return;submitted=true;const score=Math.ceil(finished/100)/10;$('finalTime').textContent=format(score*1000);win.classList.add('show');if(!review&&embedded)window.parent.postMessage({type:'elflympics-finish',version:1,game:'jigsaw',attemptId:attempt,score},location.origin);}
+function complete(){if(started===null||finished===null||submitted||!puzzle.completed)return;submitted=true;const score=Math.ceil(finished/100)/10;$('finalTime').textContent=format(Math.round(score*1000));win.classList.add('show');if(!review&&embedded)window.parent.postMessage({type:'elflympics-finish',version:1,game:'jigsaw',attemptId:attempt,score},location.origin);}
 const puzzle=GameBoxJigsaw.create({canvas,image:IMG,rows:6,columns:6,guideOpacity:0,snapTolerance:.24,snapDuration:125,seed:'elflympics-jigsaw-fixed-v1',sound:true,vibration:true,onProgress,onComplete:complete});
 setInput(false);start.disabled=true;
-function showStart(message){started=null;finished=null;submitted=false;paintTime();setInput(false);win.classList.remove('show');closeMenu();howTo.classList.add('show');status.textContent=message;start.disabled=!ready||busy;}
+function showStart(message){started=null;finished=null;submitted=false;paintTime();setInput(false);win.classList.remove('show');closeMenu();howTo.classList.add('show');status.textContent=message;start.disabled=!ready||busy;$('closeHowTo').hidden=true;}
 function lockOfficial(){
  if(!official)return true;if(!attempt||startedOnce)return false;
  try{if(sessionStorage.getItem(LOCK_KEY))return false;sessionStorage.setItem(LOCK_KEY,'1');}catch(_){/* storage unavailable; server attempt remains reserved */}
@@ -42,7 +42,7 @@ function restartReview(){if(official||busy)return;puzzle.restartCount=0;puzzle.r
 function chooseImage(){if(!review||busy)return;fileInput.value='';fileInput.click();}
 async function loadLocal(file){
  if(!review||busy||!file)return;
- if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>20*1024*1024){status.textContent='Choose a PNG, JPG or WebP image under 20 MB.';return;}
+ if(!/^image\/(png|jpeg|webp)$/.test(file.type)||file.size>20*1024*1024){showStart('Choose a PNG, JPG or WebP image under 20 MB.');return;}
  busy=true;ready=false;showStart('Preparing your image…');
  const url=URL.createObjectURL(file);
  try{
@@ -62,7 +62,7 @@ $('menuButton').onclick=openMenu;$('closeMenu').onclick=closeMenu;
 menu.addEventListener('click',e=>{if(e.target===menu)closeMenu();});
 $('startPuzzleButton').onclick=begin;
 $('closeHowTo').onclick=()=>{if(review&&started!==null)howTo.classList.remove('show');};
-$('howToButton').onclick=()=>{if(review){closeMenu();howTo.classList.add('show');}};
+$('howToButton').onclick=()=>{if(review){closeMenu();$('closeHowTo').hidden=started===null;howTo.classList.add('show');}};
 $('restartButton').onclick=restartReview;$('winRestart').onclick=restartReview;
 $('chooseImage').onclick=chooseImage;$('reviewUpload').onclick=chooseImage;$('winChooseImage').onclick=chooseImage;
 $('winHome').onclick=()=>{if(!embedded)location.href='../../';};

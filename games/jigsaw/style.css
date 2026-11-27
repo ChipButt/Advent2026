@@ -53,3 +53,7 @@ body:not(.image-review) #howToButton{display:none}
 .winActions:has(>button:only-of-type){grid-template-columns:1fr}
 body:not(.image-review) .winActions{grid-template-columns:1fr}
 body.official .winActions{display:none}
+
+.hud .backButtonAsset{grid-column:1;grid-row:1}.hud .titleStack{grid-column:2;grid-row:1}.hud .settingsButtonAsset{grid-column:3;grid-row:1}
+[hidden]{display:none!important}
+.howToPanel,.completePanel{max-height:calc(100dvh - 16px);overflow-y:auto}

@@ -285,7 +285,7 @@ async function loadPlayer(){
  }catch(e){toast(e.message);}
 }
 async function loadEvents(){
- if(workshop){state.events=Array.from({length:24},(_,i)=>({day:i+1,game_key:games[i]?.key||null,is_published:!!games[i],opens_on:"2026-12-"+String(i+1).padStart(2,"0"),higher_is_better:true}));return;}
+ if(workshop){state.events=Array.from({length:24},(_,i)=>({day:i+1,game_key:games[i]?.key||null,is_published:!!games[i],opens_on:"2026-12-"+String(i+1).padStart(2,"0"),higher_is_better:games[i]?.higher!==false}));return;}
  if(!ready)return;
  try{state.events=await api("events?select=day,game_key,is_published,opens_on,higher_is_better&order=day.asc",{auth:false});}catch(e){toast("Event schedule temporarily unavailable.");}
 }
