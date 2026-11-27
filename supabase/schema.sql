@@ -143,13 +143,14 @@ with latest as (
  select l.event_day as day,l.player_id,p.display_name,l.result,
  rank() over (partition by l.event_day order by
   case when e.higher_is_better then l.result else null end desc nulls last,
-  case when not e.higher_is_better then l.result else null end asc nulls last) as position
+  case when not e.higher_is_better then l.result else null end asc nulls last) as position,
+ count(*) over (partition by l.event_day) as finishers
  from latest l
  join public.events e on e.day=l.event_day
  join public.profiles p on p.id=l.player_id
  where l.status='finished'
 )
-select day,player_id,display_name,result,position, greatest(1,25-position)::int as event_points
+select day,player_id,display_name,result,position, case when finishers=1 then 100 else greatest(1,round(100-99*(position-1)::numeric/(finishers-1))::int) end as event_points
 from ranked;
 
 create or replace view public.overall_standings with (security_invoker=true) as
@@ -165,8 +166,8 @@ select player_id,display_name,total_points,events_finished,
 from sums;
 
 grant select on public.event_standings,public.overall_standings to authenticated;
--- Championship scoring V1 is 24 points for 1st, 23 for 2nd, etc., minimum 1.
--- Tied ranks share the same points. Change this formula before 1 Dec if needed.
+-- Each event awards 1–100 points by rank among completed latest attempts (one finisher = 100).
+-- Ties share points; DNF/non-participation awards 0. Maximum championship score: 2400.
 -- IMPORTANT: Configure a verified custom SMTP sender for email signups.
 -- IMPORTANT: Configure Auth redirect URLs and test RLS with two accounts.
 
