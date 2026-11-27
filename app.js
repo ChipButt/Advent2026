@@ -6,9 +6,9 @@ const games=[
   "key": "jigsaw",
   "name": "Jigsaw",
   "path": "jigsaw",
-  "desc": "Complete a Christmas puzzle, with the image, piece count and timing rules to be finalised.",
-  "measure": "points",
-  "higher": true,
+  "desc": "Complete the same 36-piece Christmas jigsaw as every competitor. Fastest time wins.",
+  "measure": "seconds",
+  "higher": false,
   "status": "Needs review"
  },
  {

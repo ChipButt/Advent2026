@@ -1,43 +1,6 @@
-# GameBox Jigsaw
-
-Reusable canvas jigsaw engine used by the GameBox Jigsaw test game.
-
-## Files
-
-- `jigsaw-engine.js` — reusable puzzle engine.
-- `game.js` — GameBox test-page configuration.
-- `assets/test-christmas-scene.svg` — original temporary implementation artwork.
-
-## Basic use
-
-Create a canvas and load the engine, then:
-
-```js
-const puzzle = GameBoxJigsaw.create({
-  canvas: document.querySelector('canvas'),
-  image: 'my-image.png',
-  rows: 6,
-  columns: 6,
-  guideOpacity: 0,
-  snapTolerance: 0.24,
-  snapDuration: 125,
-  seed: 'my-puzzle',
-  onProgress({ placed, total }) {},
-  onComplete() {}
-});
-```
-
-The engine generates paired jigsaw tabs/sockets at runtime, clips the supplied source image into pieces, keeps the original pointer grab offset while dragging, raises held pieces above the pile, snaps near-correct pieces into place, supports pointer/touch input, and fades the seams into the completed source image.
-
-The test page also supports choosing another local image from the menu. That image stays on the device and is not uploaded anywhere.
-
-
-## Changing difficulty
-
-The engine can rebuild the current image at a different grid size without reloading the page:
-
-```js
-puzzle.setGrid(8, 8); // 64 pieces
-```
-
-The GameBox test UI exposes 4, 9, 16, 25, 36, 49, 64, 81, 100, 121, 144 and 169-piece square grids. The default remains 36 pieces, and the default guide is Off.
+# Elflympics Jigsaw W1 — review candidate
+- Competition preview: `./?elfMode=practice`. Same 36-piece image, no guide, same initial seeded layout, elapsed time from Start to final snap, lower time wins.
+- Image review: `./?elfMode=images`. Upload a PNG/JPEG/WebP up to 20 MB. A square centre crop is used and kept in the current browser only. Choose difficulty and guide. Does not send a competition score.
+- The current illustration is a temporary test asset, not approved final event art. Replace it with a selected square image before publishing.
+- Competition mode sends the v1 completion message with seconds rounded up to 0.1. Official mode disables restart and checks the reserved attempt locally.
+- This is a Workshop candidate only. Needs artwork approval, browser/mobile playtest and game-specific server validation. Browser timing and placement reports alone are not authoritative.

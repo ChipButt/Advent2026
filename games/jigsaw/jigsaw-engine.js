@@ -144,13 +144,12 @@
 
     async loadImage(src){
       if(!src) throw new Error('GameBoxJigsaw requires an image.');
-      this.image.src=src;
-      if(this.image.decode){
-        try{ await this.image.decode(); }
-        catch(_){ await new Promise((resolve,reject)=>{this.image.onload=resolve;this.image.onerror=reject;}); }
-      }else{
-        await new Promise((resolve,reject)=>{this.image.onload=resolve;this.image.onerror=reject;});
-      }
+      await new Promise((resolve,reject)=>{
+        this.image.onload=()=>resolve();this.image.onerror=()=>reject(new Error('Picture could not be loaded'));
+        this.image.src=src;
+        if(this.image.complete&&this.image.naturalWidth) resolve();
+      });
+      if(this.image.decode){try{await this.image.decode();}catch(_){if(!this.image.naturalWidth)throw new Error('Picture could not be decoded');}}
       this.makeEdges();
       this.resize(true);
       this.restart(false);
@@ -222,8 +221,12 @@
       const frameClearance=22;
       const frameOutset=18;
       const trayGap=26;
-      const boardShare=cssH<560?.48:.56;
-      const side=Math.floor(Math.min(cssW-frameClearance*2, Math.max(220,cssH*boardShare), 430));
+      const boardShare=cssH<560?.45:.52;
+      if(cssW>cssH*1.4){
+        const side=Math.max(40,Math.floor(Math.min(cssH-44,cssW*.48,430)));
+        return {width:cssW,height:cssH,boardX:22,boardY:Math.round((cssH-side)/2),boardSize:side,frameOutset,trayTop:12,trayPiecesTop:20,trayX:side+58,trayHeight:Math.max(1,cssH-24)};
+      }
+      const side=Math.max(40,Math.floor(Math.min(cssW-frameClearance*2,cssH*boardShare,430)));
       const boardX=Math.round((cssW-side)/2);
       const boardY=frameClearance;
       const trayTop=boardY+side+trayGap;
@@ -235,19 +238,20 @@
         boardSize:side,
         frameOutset,
         trayTop,
-        trayPiecesTop:trayTop+44,
+        trayPiecesTop:trayTop+8,
+        trayX:10,
         trayHeight:Math.max(90,cssH-trayTop-10)
       };
     }
 
     resize(first){
       const rect=this.canvas.getBoundingClientRect();
-      const cssW=Math.max(280,Math.round(rect.width||this.canvas.parentElement.clientWidth||window.innerWidth));
-      const cssH=Math.max(430,Math.round(rect.height||this.canvas.parentElement.clientHeight||window.innerHeight-64));
+      const cssW=Math.max(1,Math.round(rect.width||this.canvas.parentElement.clientWidth||window.innerWidth));
+      const cssH=Math.max(1,Math.round(rect.height||this.canvas.parentElement.clientHeight||window.innerHeight-64));
       const dpr=Math.min(2,window.devicePixelRatio||1);
       const previous=this.layout;
       const oldW=this.oldCssW||cssW, oldH=this.oldCssH||cssH;
-      const loose=this.pieces.map(p=>({nx:p.x/oldW,ny:p.y/oldH,locked:p.locked}));
+      const loose=this.pieces.map(p=>({nx:p.x/oldW,ny:p.y/oldH,locked:p.locked||!!p.anim}));
       this.canvas.width=Math.round(cssW*dpr);
       this.canvas.height=Math.round(cssH*dpr);
       this.dragCache.width=this.canvas.width;
@@ -264,13 +268,15 @@
             const p=this.pieces[i];
             if(saved.locked){ p.locked=true;p.x=p.targetX;p.y=p.targetY; }
             else{
-              p.x=clamp(saved.nx*cssW,8-p.pad,cssW-p.w-8+p.pad);
-              p.y=clamp(saved.ny*cssH,this.layout.trayPiecesTop-p.pad,cssH-p.h-8+p.pad);
+              p.x=clamp(saved.nx*cssW,8-p.pad,Math.max(8-p.pad,cssW-p.w-8+p.pad));
+              p.y=clamp(saved.ny*cssH,8-p.pad,Math.max(8-p.pad,cssH-p.h-8+p.pad));
             }
           });
         }
       }
       if(this.dragging){ this.dragging=null; }
+      this.progressChanged();
+      if(this.pieces.length&&!this.completed&&this.pieces.every(p=>p.locked))this.finishPuzzle();
       this.render();
     }
 
@@ -318,10 +324,12 @@
     scatter(){
       const rnd=mulberry32(hashSeed(this.options.seed+'-scatter-'+this.restartCount));
       const trayTop=this.layout.trayPiecesTop;
-      const maxY=Math.max(trayTop+4,this.layout.height-this.pieces[0].h-10);
+      const maxY=Math.max(trayTop,this.layout.height-this.pieces[0].h-10);
+      const minX=Math.min(this.layout.trayX||10,Math.max(8,this.layout.width-this.pieces[0].w-10));
+      const maxX=Math.max(minX,this.layout.width-this.pieces[0].w-10);
       this.pieces.forEach((p,i)=>{
         p.locked=false; p.anim=null; p.z=i;
-        p.x=clamp(10+rnd()*(this.layout.width-p.w-20),8-p.pad,this.layout.width-p.w-8+p.pad);
+        p.x=minX+rnd()*(maxX-minX);
         p.y=clamp(trayTop+rnd()*Math.max(1,maxY-trayTop),trayTop-p.pad,maxY);
       });
     }
@@ -350,7 +358,7 @@
     }
 
     pointerDown(e){
-      if(this.completed||!this.pieces.length) return;
+      if(this.completed||this.dragging||!this.pieces.length) return;
       const pt=this.pointerPos(e);
       const candidates=this.pieces.filter(p=>!p.locked&&!p.anim).sort((a,b)=>b.z-a.z);
       const p=candidates.find(piece=>{
@@ -391,7 +399,7 @@
       this.dragCacheReady=false;
       const distance=Math.hypot(p.x-p.targetX,p.y-p.targetY);
       const threshold=Math.min(p.w,p.h)*this.options.snapTolerance;
-      if(distance<=threshold) this.snapPiece(p);
+      if(e.type!=='pointercancel'&&distance<=threshold) this.snapPiece(p);
       else this.render();
     }
 
