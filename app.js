@@ -9,7 +9,7 @@ const base=String(conf.supabaseUrl||"").replace(/\/$/,"");
 const state={session:null,profile:null,events:[],attempts:[],standings:[],selected:null,boardDay:null,race:null,view:"home",authMode:"login"};
 const UK_FORMATTER=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"});
 let cachedUkDate=null,cachedUkAt=0,calendarRevision="";
-let toastTimer=null;
+let toastTimer=null,recoveryToken=null;
 function toast(s){const t=$("toast");t.textContent=s;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("on"),3600);}
 const today=()=>{const p=ukParts();return String(p.year)+"-"+String(p.month).padStart(2,"0")+"-"+String(p.day).padStart(2,"0");};
 function ukParts(){const now=Date.now();if(cachedUkDate&&now-cachedUkAt<10000)return cachedUkDate;const p=UK_FORMATTER.formatToParts(new Date(now));cachedUkDate=Object.fromEntries(p.filter(x=>x.type!=="literal").map(x=>[x.type,Number(x.value)]));cachedUkAt=now;return cachedUkDate;}
@@ -264,8 +264,22 @@ $("authForm").addEventListener("submit",async e=>{
 $("resetPassword").onclick=async()=>{
  if(!ready){toast("Accounts are not connected.");return;}
  const email=$("authForm").querySelector('[name="email"]').value.trim();if(!email){$("authStatus").textContent="Enter your email address first.";return;}
- try{await authRequest("recover",{email});$("authStatus").textContent="If this email is registered, you'll receive password recovery instructions.";}catch(e){$("authStatus").textContent=e.message;}
+ try{await authRequest("recover?redirect_to="+encodeURIComponent(location.origin+location.pathname),{email});$("authStatus").textContent="If this email is registered, you'll receive password recovery instructions.";}catch(e){$("authStatus").textContent=e.message;}
 };
+function cancelRecovery(){recoveryToken=null;$("recoveryForm").reset();$("recoveryDialog").close();openAuth();}
+$("recoveryCancel").onclick=cancelRecovery;
+$("recoveryDialog").addEventListener("cancel",e=>{e.preventDefault();cancelRecovery();});
+$("recoveryForm").addEventListener("submit",async e=>{
+ e.preventDefault();const f=e.currentTarget,pw=f.elements.new_password.value,confirmPw=f.elements.confirm_password.value,status=$("recoveryStatus"),btn=$("recoverySubmit");
+ if(pw!==confirmPw){status.textContent="Passwords do not match.";return;}
+ if(!recoveryToken){status.textContent="Recovery link expired. Request another link.";return;}
+ btn.disabled=true;status.textContent="Updating password…";
+ try{
+  const r=await fetch(base+"/auth/v1/user",{method:"PUT",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+recoveryToken,"Content-Type":"application/json"},body:JSON.stringify({password:pw})});
+  const body=await r.json().catch(()=>({}));if(!r.ok)throw Error(body.msg||body.message||"Password could not be updated. Request a new recovery link if expired.");
+  recoveryToken=null;f.reset();$("recoveryDialog").close();openAuth();$("authStatus").textContent="Password updated. Sign in with your new password.";
+ }catch(err){status.textContent=err.message;}finally{btn.disabled=false;}
+});
 $("practiceButton").onclick=()=>{const s=state.selected;if(s)openFrame(s.game,"practice");};
 $("officialButton").onclick=startOfficial;$("quitRace").onclick=exitRace;
 $("raceDialog").addEventListener("cancel",e=>{e.preventDefault();exitRace();});
@@ -277,10 +291,18 @@ async function boot(){
  state.session=storageGet();
  const hash=new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){
-  acceptSession({access_token:hash.get("access_token"),refresh_token:hash.get("refresh_token"),expires_in:Number(hash.get("expires_in"))||3600});history.replaceState(null,"",location.pathname+location.search);toast("Email confirmed. Welcome to Elflympics.");
+  if(hash.get("type")==="recovery"){
+   recoveryToken=hash.get("access_token");state.session=null;storageSet(null);
+   history.replaceState(null,"",location.pathname+location.search);
+  }else{
+   acceptSession({access_token:hash.get("access_token"),refresh_token:hash.get("refresh_token"),expires_in:Number(hash.get("expires_in"))||3600});history.replaceState(null,"",location.pathname+location.search);toast("Email confirmed. Welcome to Elflympics.");
+  }
+ }else if(hash.has("error")||hash.has("error_code")){
+  history.replaceState(null,"",location.pathname+location.search);toast("This email link is invalid or expired. Request a new link.");
  }
  // Render and make navigation interactive immediately. Network setup runs in parallel.
  updateAuthUI();render();
+ if(recoveryToken){$("recoveryForm").reset();$("recoveryStatus").textContent="";$("recoveryDialog").showModal();}
  const eventsPromise=loadEvents().then(()=>renderCalendar());
  if(ready&&state.session){
   void (async()=>{try{
