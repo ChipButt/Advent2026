@@ -11,7 +11,7 @@ This is a replacement for Advent2026's old village/decorating UI. The original i
 - Latest official attempt replaces an earlier result, including a worse score or an unfinished run (DNF)
 - Event standings update while events are open, then freeze after 24 December
 - Ties share the same event and championship rank and event points
-- Initial scoring formula: 1st = 24, 2nd = 23, etc., minimum 1 point. Confirm before launch.
+- Championship scoring: 100 for first, 1 for last untied finisher, with rounded linear rank-based points between. A sole finisher receives 100. Ties share points; unfinished or missing results receive 0. Points recalculate as finishers change; maximum 2,400.
 
 ## What's included
 - Responsive, premium North Pole winter sports front end with events, leaderboard, profile and modals
