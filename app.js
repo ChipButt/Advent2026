@@ -6,7 +6,7 @@ const games=[
   "key": "jigsaw",
   "name": "Jigsaw",
   "path": "jigsaw",
-  "desc": "Complete the same 36-piece Christmas jigsaw as every competitor. Fastest time wins.",
+  "desc": "Solve three Christmas puzzles — easy, medium and difficult images. Fastest combined time wins.",
   "measure": "seconds",
   "higher": false,
   "status": "Needs review"

@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#11191e">
 <title>Jigsaw · Elflympics 2026</title>
-<link rel="stylesheet" href="style.css?v=elf-jigsaw-w1a">
+<link rel="stylesheet" href="style.css?v=elf-jigsaw-w2">
 </head>
 <body>
 <div class="app">
@@ -15,7 +15,7 @@
     <button id="menuButton" class="roundAsset hudButton settingsButtonAsset" type="button" aria-label="Puzzle settings"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/gear.png" alt=""></button>
   </header>
 
-  <div class="raceHud" aria-label="Puzzle progress"><span><small>PLACED</small><strong id="raceProgress">0 / 36</strong></span><span><small>ELAPSED</small><strong id="raceTime">00:00.0</strong></span></div>
+  <div class="raceHud" aria-label="Puzzle progress"><span id="roundLabel" hidden><small>ROUND</small><strong id="raceRound">1 / 3</strong></span><span><small>PLACED</small><strong id="raceProgress">0 / 36</strong></span><span><small>ELAPSED</small><strong id="raceTime">00:00.0</strong></span></div>
   <main id="puzzleStage" class="stage" aria-label="Jigsaw puzzle"><div class="boardBackdrop" aria-hidden="true"></div><canvas id="puzzleCanvas"></canvas></main>
 </div>
 
@@ -79,7 +79,7 @@
       <p><strong>3. Complete the picture</strong><span>Place every piece to finish the puzzle.</span></p>
       <p id="challengeRules"><strong>Competition rules</strong><span>36 pieces, same image and starting layout, no picture guide. Fastest completed time wins.</span></p>
     </div>
-    <p id="loadStatus" role="status">Loading picture…</p><button id="reviewUpload" class="assetAction secondaryAction reviewOnly" type="button">Upload a test image</button><button id="startPuzzleButton" class="assetAction primaryAction howToStart" type="button"><span>Start Puzzle</span></button>
+    <section class="practiceOnly artSelector"><label>Image difficulty<select id="imageDifficulty"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Difficult</option></select></label><div id="imageChoices" class="artChoices" aria-label="Practice pictures"></div><label>Number of pieces<select id="practicePieceCount"><option value="3">9 pieces</option><option value="4">16 pieces</option><option value="5">25 pieces</option><option value="6" selected>36 pieces</option><option value="7">49 pieces</option><option value="8">64 pieces</option><option value="9">81 pieces</option><option value="10">100 pieces</option><option value="11">121 pieces</option><option value="12">144 pieces</option><option value="13">169 pieces</option></select></label></section><input id="packFile" type="file" accept="application/json,.json" hidden><button id="packImport" class="assetAction secondaryAction" type="button" hidden>Import approved artwork pack</button><p id="loadStatus" role="status">Loading picture…</p><button id="reviewUpload" class="assetAction secondaryAction reviewOnly" type="button">Upload a test image</button><button id="startPuzzleButton" class="assetAction primaryAction howToStart" type="button"><span>Start Puzzle</span></button>
   </section>
 </div>
 
@@ -87,7 +87,7 @@
   <section class="completePanel festivePanel">
     <img class="completeChristmasMark" src="../assets/gamebox/kenney/2d/Holiday Pack 2016/RTS pack/Retina/RTSobject_15.png" alt="" aria-hidden="true">
     <span class="completeKicker">MERRY CHRISTMAS</span><h1 id="completeTitle">Puzzle complete</h1>
-    <p>All <strong id="winPieceCount">36</strong> pieces are in place.</p><p class="finalTime">Your time <strong id="finalTime">00:00.0</strong></p>
+    <p id="completeSummary">All pieces are in place.</p><strong id="winPieceCount" hidden>36</strong><p class="finalTime">Your time <strong id="finalTime">00:00.0</strong></p>
     <div class="winActions">
       <button id="winRestart" class="assetAction primaryAction" type="button"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/return.png" alt=""><span>Play again</span></button>
       <button id="winChooseImage" class="assetAction highlightAction reviewOnly" type="button"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/import.png" alt=""><span>New image</span></button>
@@ -96,7 +96,7 @@
   </section>
 </div>
 
-<script src="jigsaw-engine.js?v=elf-jigsaw-w1a"></script>
-<script src="game.js?v=elf-jigsaw-w1a"></script>
+<script src="jigsaw-engine.js?v=elf-jigsaw-w2"></script>
+<script src="game.js?v=elf-jigsaw-w2"></script>
 </body>
 </html>
