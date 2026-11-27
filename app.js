@@ -206,7 +206,7 @@ function openEvent(game,day){
 function openFrame(game,mode,day=null,attemptId=null){
  const eventDay=day??state.selected?.day;
  if(!Number.isInteger(eventDay)||!isOpen(eventDay)||!eventFor(eventDay)?.is_published||eventFor(eventDay)?.game_key!==game.key){toast("This event is locked.");return;}
- state.race={game,mode,day:eventDay,attemptId,done:false};
+ state.race={game,mode,day:eventDay,attemptId,done:false,saving:false};
  $("raceTitle").textContent=game.name;$("raceType").textContent=mode==="official"?"OFFICIAL RACE · ATTEMPT RESERVED":"UNLIMITED PRACTICE";
  $("raceMessage").hidden=true;$("raceMessage").textContent="";
  $("raceFrame").style.pointerEvents="auto";$("raceFrame").src="./games/"+encodeURIComponent(game.key)+"/?elfMode="+encodeURIComponent(mode)+(attemptId?"&elfAttempt="+encodeURIComponent(attemptId):"");
@@ -221,21 +221,26 @@ async function startOfficial(){
 function openEventAgain(){const s=state.selected;if(s){$("eventDialog").close();openEvent(s.game,s.day);}}
 function exitRace(){
  const r=state.race;if(!r)return;
+ if(r.saving){toast("Saving your official result. Please keep this race open.");return;}
  if(r.mode==="official"&&!r.done&&!confirm("Leave this official race? The daily attempt remains used and will count as an unfinished result."))return;
  $("raceFrame").src="about:blank";$("raceDialog").close();state.race=null;
  if(r.mode==="official")loadPlayer().then(()=>{toast(r.done?"Official result recorded.":"Official attempt used. You can practise or retry tomorrow.");});
 }
 async function finishedGame(event){
  const r=state.race;
- if(!r||r.done||event.origin!==location.origin||event.source!==$("raceFrame").contentWindow)return;
- const payload=event.data;if(!payload||payload.type!=="elflympics-finish"||payload.game!==r.game.key)return;
- const score=Number(payload.score);if(!Number.isFinite(score)||score<0||score>1000000000)return;
- r.done=true;
+ if(!r||r.done||r.saving||event.origin!==location.origin||event.source!==$("raceFrame").contentWindow)return;
+ const payload=event.data;
+ if(!payload||payload.type!=="elflympics-finish"||payload.game!==r.game.key)return;
+ if(r.mode==="official"&&(payload.version!==1||payload.attemptId!==r.attemptId))return;
+ const score=payload.score;if(typeof score!=="number"||!Number.isFinite(score)||score<0||score>1000000000)return;
  let note="Practice finished · "+score.toLocaleString()+" "+r.game.measure+". Practice scores do not enter the leaderboard.";
  if(r.mode==="official"){
-  try{await rpc("complete_elf_race",{p_attempt_id:r.attemptId,p_score:score});note="Official result saved: "+score.toLocaleString()+" "+r.game.measure+". Your standings will update.";await loadPlayer();}
-  catch(e){note="Official result could not be saved: "+e.message+" Contact the organiser with your race details.";r.done=false;}
- }
+  r.saving=true;$("raceMessage").textContent="Saving official result…";$("raceMessage").hidden=false;
+  try{await rpc("complete_elf_race",{p_attempt_id:r.attemptId,p_score:score});r.done=true;note="Official result saved: "+score.toLocaleString()+" "+r.game.measure+". Your standings will update.";await loadPlayer();}
+  catch(e){note="Official result could not be confirmed: "+e.message+". Contact the organiser with your race details."; }
+  finally{r.saving=false;}
+ }else{r.done=true;}
+ if(state.race!==r)return;
  $("raceMessage").textContent=note;$("raceMessage").hidden=false;if(r.mode==="official"&&r.done){$("raceFrame").style.pointerEvents="none";$("quitRace").focus();}
 }
 async function showBoard(day,name){
