@@ -200,7 +200,25 @@ const games=[
   "measure": "points",
   "higher": true,
   "status": "Needs review"
- }
+ },
+ {
+  "key": "word-salad",
+  "name": "Word Salad",
+  "path": "word-salad",
+  "desc": "Find all hidden words in a grid of letters.",
+  "measure": "points",
+  "higher": true,
+  "status": "Needs review"
+},
+ {
+  "key": "fourfold",
+  "name": "FourFold",
+  "path": "fourfold",
+  "desc": "Solve interconnected word and logic puzzles.",
+  "measure": "points",
+  "higher": true,
+  "status": "Needs review"
+}
 ];
 
 const conf=window.ELFLYMPICS_CONFIG||{};
