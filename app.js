@@ -323,7 +323,7 @@ function renderCalendar(){
   const open=isOpen(day)||isFinal();if(open&&gameForEvent(day))released++;
   const b=document.createElement("button");b.className="date "+(open?"live":"locked")+(p.month===12&&p.day===day?" current":"");
   b.type="button";b.innerHTML="<strong>"+day+"</strong>"+icon(open?"unlocked":"locked")+"<small>"+(open?"RELEASED":"LOCKED")+"</small>";
-  b.addEventListener("click",()=>{show("events");document.getElementById("day-"+day)?.scrollIntoView({block:"center",behavior:"smooth"});});dateStrip.append(b);
+  b.addEventListener("click",()=>{const game=gameForEvent(day);if(open&&game)openEvent(game,day);else{show("events");document.getElementById("day-"+day)?.scrollIntoView({block:"center",behavior:"smooth"});}});dateStrip.append(b);
  }
  $("unlockCount").textContent=workshop?released+" events ready to explore":released+" of 24 released";
  if(p.year===2026&&p.month===12){document.querySelector(".hero h1").innerHTML="The games <em>are on.</em>";document.querySelector(".hero-content p").textContent="Compete, climb the rankings, and race for the Christmas Eve crown.";}
@@ -372,44 +372,98 @@ function openAuth(mode="login"){
  $("authSubmit").innerHTML=icon("sign-in")+(reg?"Create account":"Sign in");$("authSwitch").textContent=reg?"Already registered? Sign in":"New competitor? Create account";
  if(!$("authDialog").open)$("authDialog").showModal();
 }
+const entryInstructions={"jigsaw":["Drag the loose puzzle pieces onto the board.","Pieces snap into place when they are close to the correct position.","Complete the whole picture as quickly as possible."],"tiny-ski-run":["Steer down the snowy course.","Pass through the gates and avoid obstacles.","Stay on the piste as long as possible to increase your score."],"workshop-watch":["Pick a snowman defender and tap clear snow to place it.","Start each wave and prevent monsters from reaching the presents.","Upgrade or sell defenders as needed; survive the increasingly difficult waves."],"block-breaker":["Drag the paddle or use the arrow keys to move it.","Tap or press Space to launch the ball; keep it in play and break the ice.","Catch power-ups and clear the Christmas levels."],"santa-invaders":["Move left and right using the on-screen controls or arrow keys.","Hold FIRE or Space to throw snowballs.","Defeat waves of Christmas monsters before they reach the ice line."],"festive-blocks":["Drag the festive pieces onto the 10 × 10 board.","Fill a row or column to clear it and earn points.","Use all three pieces to receive another set. The run ends when none fit."],"santa-letter-sort":["Read each arriving letter.","Choose the correct mail sack for its contents.","Sort letters before the next one arrives."],"christmas-dash":["Run through the North Pole, avoiding obstacles.","Use jump and duck controls to get past hazards.","Collect presents and travel as far as possible."],"north-pole-pizzeria":["Read the customer's order and add the requested sauce, cheese and toppings.","Bake the pizza until it reaches the requested doneness.","Cut it into the requested number of slices and serve it."],"snowy-crossing":["Swipe or use the arrows to cross the snowy route.","Avoid creatures and their red danger shadows; ride moving ice floes across water.","Collect presents and keep moving."],"present-stack":["Move the elf left or right to push presents.","Jump up through boxes to break them.","Fill a complete row to clear it and keep the wrapping line moving."],"chimney-drop-in":["Steer Santa left and right while descending the chimney.","Avoid hot embers, crumbling bricks and decorations.","Survive as long as possible."],"santas-sorting-shift":["Watch the presents and coal moving along the conveyor.","Drag each parcel into the correct bin.","Sort as many as possible before time runs out."],"snow-shoveller":["Move around to shovel snow automatically.","Deliver your snow to the furnace to earn coins.","Free trapped helpers and upgrade your equipment to clear the district."],"snowball-knockdown":["Aim and throw snowballs at presents on the shelves.","Red presents need one hit, green two and blue three.","Knock down every present to complete the level."],"santas-arrow-escape":["Tap arrows that have a clear route out of the puzzle.","A blocked arrow costs a heart.","Clear every arrow in the correct order."],"christmas-potion-sort":["Tap a bottle to pick it up.","Pour into an empty bottle or onto the same colour.","Sort every bottle until it contains only one colour."],"gift-bubble-shooter":["Aim and launch an ornament; bounce shots off walls if needed.","Match three or more ornaments of the same colour.","Free all the trapped gifts before the bubbles reach the snow line."],"snowy-sweets":["Swap neighbouring sweets to create a match of three or more.","Create larger matches for special sweets and break ice by matching on its squares.","Complete the goal before your moves run out."],"shift-in-maze":["Rotate the spare tile and push it into a gold insertion point.","Move along connected paths to reach your relics.","Collect all your relics and return home before your opponents."],"ice-links":["Join numbered checkpoints with one or two straight bridges.","Match each checkpoint's required number without crossing bridges.","Connect every checkpoint into a single network and finish five puzzles."],"christmas-village-hunt":["Explore the village and collect enchanted presents.","Avoid enemies and use sprint or jump when necessary.","Collect as many gifts as possible before the bells ring."],"word-salad":["Read the theme and find hidden words in the letter grid.","Tap or swipe neighbouring letters to build a word of at least four letters.","Find every listed word; tap the first selected letter to reset a selection."],"fourfold":["Solve the mini-challenges to reveal hidden words.","Select four words that share a connection.","Find all four groups of four to complete the board."]};
+const entryStarts={"tiny-ski-run":"#startButton","workshop-watch":"#playButton","block-breaker":"#startGameButton","santa-invaders":"#primaryButton","festive-blocks":"#howToDone","santa-letter-sort":"#startButton","christmas-dash":"#startBtn","north-pole-pizzeria":"#playBtn","snowy-crossing":"#start","present-stack":"#start","chimney-drop-in":"#primaryButton","santas-sorting-shift":"#primaryButton","snow-shoveller":"#startBtn","snowball-knockdown":"#playBtn","santas-arrow-escape":"#playBtn","christmas-potion-sort":"[data-act=play]","gift-bubble-shooter":"#startBtn","snowy-sweets":"#playButton","christmas-village-hunt":"#startBtn"};
+const difficultyGames=new Set(["jigsaw","word-salad","ice-links","shift-in-maze"]);
+const jigsawPracticeImages={easy:[["easy-snowman","Snowman's Cottage"],["easy-tree","Christmas Tree"]],medium:[["medium-market","Christmas Market"],["medium-baking","Gingerbread Kitchen"]],hard:[["hard-workshop","Santa's Workshop"],["hard-village","Christmas Village"]]};
+const entrySelect=(id,label,options,value)=>'<label class="entry-field" for="'+id+'"><span>'+label+'</span><select id="'+id+'">'+options.map(([v,l])=>'<option value="'+v+'"'+(String(v)===String(value)?' selected':'')+'>'+l+'</option>').join('')+'</select></label>';
+const difficultyChoices=[["easy","Easy"],["medium","Medium"],["hard","Difficult"]];
+function entryImageChoices(){
+ const host=$("entryPictures");if(!host)return;const options=jigsawPracticeImages[$("entryDifficulty").value];host.replaceChildren();
+ for(const [id,title] of options){const label=document.createElement("label");label.className="entry-picture";const input=document.createElement("input");input.type="radio";input.name="entryPicture";input.value=id;input.checked=!host.children.length;const img=document.createElement("img");img.src="./games/jigsaw/assets/christmas/"+id+".webp";img.alt="";const span=document.createElement("span");span.textContent=title;label.append(input,img,span);host.append(label);}
+}
+function entryShowHow(message=""){
+ if(!state.selected)return;
+ state.selected.step="how";state.selected.mode=null;state.selected.options=null;
+ $("entryHow").hidden=false;$("entrySetup").hidden=true;$("entryModes").hidden=false;$("entryStart").hidden=true;
+ $("entryStepTitle").textContent="How to play";$("eventStatus").textContent=message||(workshop?"Practice as often as you like. Event attempts are test runs in Workshop.":"Practice as often as you like, or enter your event attempt.");
+ $("eventStatus").hidden=false;$("entryBack").focus({preventScroll:true});
+}
+function entryChooseMode(mode){
+ const s=state.selected;if(!s)return;s.mode=mode;s.step="setup";
+ $("entryHow").hidden=true;$("entrySetup").hidden=false;$("entryModes").hidden=true;$("entryStart").hidden=false;
+ $("entryStepTitle").textContent="Choose your settings";
+ $("startEventButton").textContent=mode==="practice"?"Start Practice":"Start Event Attempt";
+ $("startEventButton").disabled=false;$("setupError").hidden=true;
+ const k=s.game.key,host=$("entryOptions");let fields="";
+ if(difficultyGames.has(k)){
+  fields+=entrySelect("entryDifficulty",k==="jigsaw"?"Image difficulty":k==="shift-in-maze"?"Turn difficulty":"Difficulty",difficultyChoices,k==="jigsaw"?"easy":"medium");
+  if(k==="jigsaw"){
+   if(mode==="practice")fields+='<fieldset class="entry-pictures"><legend>Choose your picture</legend><div id="entryPictures"></div></fieldset>';
+   fields+=entrySelect("entryPieces","Number of pieces",Array.from({length:11},(_,i)=>[String(i+3),String((i+3)**2)+" pieces"]),"6");
+  }else if(k==="shift-in-maze"){
+   fields+=entrySelect("entryAi","AI skill",difficultyChoices,"medium")+entrySelect("entryOpponents","AI opponents",[["1","1 player"],["2","2 players"],["3","3 players"]],"1")+entrySelect("entryRelics","Game length",[["3","3 relics"],["4","4 relics"],["5","5 relics"]],"4");
+  }
+ }
+ $("setupIntro").textContent=fields?"Select your challenge settings, then start.":"This event uses its existing game rules and progression. No separate difficulty setting is available.";
+ host.innerHTML=fields||'<div class="entry-fixed">Standard event</div>';
+ if($("entryPictures")){$("entryDifficulty").onchange=entryImageChoices;entryImageChoices();}
+ $("entryBack").focus({preventScroll:true});
+}
+function entryStart(){
+ const s=state.selected;if(!s||s.step!=="setup")return;
+ const val=id=>$(id)?.value;
+ s.options={difficulty:val("entryDifficulty"),pieces:val("entryPieces"),picture:document.querySelector('input[name=entryPicture]:checked')?.value,ai:val("entryAi"),opponents:val("entryOpponents"),relics:val("entryRelics")};
+ if(workshop){openFrame(s.game,s.mode==="practice"?"practice":"preview");return;}
+ if(s.mode==="practice")openFrame(s.game,"practice");else startOfficial();
+}
+function entryBack(){const s=state.selected;if(s?.step==="setup")entryShowHow();else{$("eventDialog").close();state.selected=null;}}
+function waitForGame(doc,selector,r,visible=true){
+ return new Promise((resolve,reject)=>{const deadline=Date.now()+25000;const timer=setInterval(()=>{if(state.race!==r){clearInterval(timer);reject(new Error("Event closed"));return;}const b=doc.querySelector(selector);if(b&&!b.disabled&&(!visible||(b.getClientRects().length>0&&!b.closest("[hidden]")))){clearInterval(timer);resolve(b);}else if(Date.now()>deadline){clearInterval(timer);reject(new Error("Game did not become ready"));}},80);});
+}
+async function launchManagedGame(doc,r){
+ const key=r.game.key,o=r.options||{};
+ const click=async(selector,visible=true)=>{const b=await waitForGame(doc,selector,r,visible);b.click();return b;};
+ const set=(id,value)=>{if(value===undefined)return;const e=doc.getElementById(id);if(!e)throw Error("Setting unavailable: "+id);e.value=value;if(e.value!==value)throw Error("Invalid setting: "+id);e.dispatchEvent(new doc.defaultView.Event("change",{bubbles:true}));};
+ if(key==="jigsaw"){await click("#startPuzzleButton");}
+ else if(key==="shift-in-maze"){await click("#soloMode");set("soloAiCount",o.opponents);set("soloTargetCount",o.relics);await click('[data-difficulty-group=solo] [data-value="'+o.difficulty+'"]');await click('[data-ai-skill-group=solo] [data-value="'+o.ai+'"]');await click("#startSoloBtn");}
+ else if(key==="word-salad"){set("difficulty",({easy:"Easy",medium:"Medium",hard:"Hard"})[o.difficulty]);}
+ else if(key==="ice-links"){await click("#difficultyBtn");await click('[data-difficulty="'+o.difficulty+'"]');const confirmation=doc.getElementById("confirmOverlay");if(confirmation&&!confirmation.hidden)await click("#confirmBtn");}
+ else if(entryStarts[key])await click(entryStarts[key]);
+ else if(key!=="fourfold")throw Error("No launch adapter for "+key);
+ if(state.race!==r)return;
+ $("raceLoading").hidden=true;$("raceFrame").style.visibility="visible";
+}
 function openEvent(game,day){
  if(!Number.isInteger(day)||!isOpen(day)||!eventFor(day)?.is_published||eventFor(day)?.game_key!==game.key){toast("This event has not unlocked yet.");return;}
- state.selected={game,day};$("eventEyebrow").textContent=workshop?"WORKSHOP EVENT "+String(day).padStart(2,"0"):day?"OFFICIAL EVENT "+String(day).padStart(2,"0"):"TRAINING CENTRE";$("eventName").textContent=game.name;$("eventDescription").textContent=game.desc;
- const result=workshop?null:day?latest(day):null;
- $("personalResult").innerHTML=icon(result?(result.status==="finished"?"result-recorded":"attempt-used"):"official-race")+"<span>"+clean(result?(result.status==="finished"?"Latest official result: "+Number(result.result).toLocaleString()+" "+game.measure:"Latest official attempt: DNF / unfinished"):"No official result yet")+"</span>";
- const avail=day&&isOpen(day)&&!!eventFor(day)?.is_published;
- const used=day&&usedToday(day);
- let message="Practice races do not affect the leaderboard.";
- if(!avail)message="This event is not currently open.";
- else if(isFinal())message="The Elflympics has finished; results are final.";
- else if(!state.session)message="Create an account or sign in before entering an official race.";
- else if(used)message="Your official attempt for this event has already been used today. Try again tomorrow.";
- else message="Starting an official race uses today's attempt. A later attempt replaces your earlier result, even if worse.";
- if(workshop)message="Workshop preview · your results will not be recorded.";
- if(workshop){$("personalResult").innerHTML=icon("practice")+"<span>Ready to play</span>";document.querySelector(".race-rules").innerHTML="<div>Play as often as you like.</div>";}
- $("eventStatus").textContent=message;
- $("practiceButton").disabled=false;
- $("practiceButton").textContent=workshop?"Play now":"Practice race";
- $("officialButton").hidden=workshop;
- $("eventBoard").hidden=workshop;
- $("officialButton").disabled=!(avail&&!used&&state.session&&!isFinal());
- $("officialButton").innerHTML=icon(used?"attempt-used":"official-race")+(used?"Attempt used today":"Official race");
- $("eventBoard").hidden=workshop||!day;$("eventBoard").onclick=()=>{const d=day;$("eventDialog").close();showBoard(d,game.name);};
- $("eventDialog").showModal();
+ state.selected={game,day,step:"how"};
+ $("eventEyebrow").textContent="EVENT "+String(day).padStart(2,"0");
+ $("eventName").textContent=game.name;$("entryEmblem").innerHTML=eventGlyph(day);
+ $("eventDescription").textContent=game.key==="jigsaw"?"Complete a Christmas jigsaw against the clock.":game.desc;
+ $("entryInstructions").replaceChildren(...entryInstructions[game.key].map(rule=>{const li=document.createElement("li");li.textContent=rule;return li;}));
+ const allowed=workshop||(!isFinal()&&!!state.session&&!usedToday(day));
+ $("practiceButton").disabled=false;$("officialButton").disabled=!allowed;
+ $("officialButton").textContent=allowed?"Event Attempt":usedToday(day)?"Event Attempt Used":"Event Attempt";
+ $("eventDialog").showModal();entryShowHow();
+ if(!allowed)$("eventStatus").textContent=usedToday(day)?"Today's event attempt has been used. Practice remains available.":"Sign in to enter an event attempt.";
 }
 function openFrame(game,mode,day=null,attemptId=null){
  const eventDay=day??state.selected?.day;
  if(!Number.isInteger(eventDay)||!isOpen(eventDay)||!eventFor(eventDay)?.is_published||eventFor(eventDay)?.game_key!==game.key){toast("This event is locked.");return;}
- state.race={game,mode,day:eventDay,attemptId,done:false};
- $("raceTitle").textContent=game.name;$("raceType").textContent=workshop?"WORKSHOP TEST · NO LIVE SCORE":mode==="official"?"OFFICIAL RACE · ATTEMPT RESERVED":"UNLIMITED PRACTICE";
+ state.race={game,mode,day:eventDay,attemptId,done:false,options:{...state.selected?.options}};
+ $("raceTitle").textContent=game.name;$("raceType").textContent=workshop?(mode==="preview"?"EVENT ATTEMPT · WORKSHOP TEST":"PRACTICE · WORKSHOP TEST"):mode==="official"?"OFFICIAL RACE · ATTEMPT RESERVED":"UNLIMITED PRACTICE";
  $("raceMessage").hidden=true;$("raceMessage").textContent="";
- $("raceFrame").style.pointerEvents="auto";$("raceFrame").src="./games/"+encodeURIComponent(game.path||game.key)+"/"+(game.entry?encodeURIComponent(game.entry):"")+"?elfMode="+encodeURIComponent(mode)+(workshop?"&elfWorkshop=1":"")+(attemptId?"&elfAttempt="+encodeURIComponent(attemptId):"");
+ $("raceLoading").hidden=false;$("raceLoadingText").textContent="Loading event…";$("raceRetryBack").hidden=true;
+ $("raceFrame").style.pointerEvents="auto";$("raceFrame").style.visibility="hidden";
+ const query=new URLSearchParams({elfMode:mode,elfManaged:"1"});if(workshop)query.set("elfWorkshop","1");if(attemptId)query.set("elfAttempt",attemptId);
+ for(const [key,value] of Object.entries(state.race.options))if(value!==undefined)query.set(key,value);
+ $("raceFrame").src="./games/"+encodeURIComponent(game.path||game.key)+"/"+(game.entry?encodeURIComponent(game.entry):"")+"?"+query;
  $("eventDialog").close();$("raceDialog").showModal();
 }
 async function startOfficial(){
  const s=state.selected;if(!s?.day||!state.session)return;
  if(!confirm("Start your official race now? This uses today's only attempt in this event, even if you exit before finishing."))return;
- $("officialButton").disabled=true;
+ $("startEventButton").disabled=true;
  try{const r=await rpc("begin_elf_race",{p_day:s.day});await loadPlayer();openFrame(s.game,"official",s.day,r.attempt_id);}catch(e){toast(e.message);if($("eventDialog").open)openEventAgain();}
 }
 function openEventAgain(){const s=state.selected;if(s){$("eventDialog").close();openEvent(s.game,s.day);}}
@@ -417,14 +471,16 @@ function exitRace(){
  const r=state.race;if(!r)return;
  if(r.mode==="official"&&!r.done&&!confirm("Leave this official race? The daily attempt remains used and will count as an unfinished result."))return;
  $("raceFrame").src="about:blank";$("raceDialog").close();state.race=null;
+ if(workshop)openEvent(r.game,r.day);
  if(r.mode==="official")loadPlayer().then(()=>{toast(r.done?"Official result recorded.":"Official attempt used. You can practise or retry tomorrow.");});
 }
 async function finishedGame(event){
  const r=state.race;
- if(!r||r.done||event.origin!==location.origin||event.source!==$("raceFrame").contentWindow)return;
- const payload=event.data;if(payload?.type==="elflympics-exit"&&payload.game==="jigsaw"&&r.game.key==="jigsaw"){exitRace();return;}if(!payload||payload.type!=="elflympics-finish"||payload.game!==r.game.key)return;
+ if(!r||event.origin!==location.origin||event.source!==$("raceFrame").contentWindow)return;
+ const payload=event.data;if(payload?.type==="elflympics-practice-complete"&&payload.game===r.game.key&&r.mode==="practice"){exitRace();entryShowHow("Practice complete · "+Number(payload.score).toLocaleString()+" "+r.game.measure);return;}if(payload?.type==="elflympics-exit"&&payload.game==="jigsaw"&&r.game.key==="jigsaw"){exitRace();return;}if(r.done||!payload||payload.type!=="elflympics-finish"||payload.game!==r.game.key)return;
  const score=Number(payload.score);if(!Number.isFinite(score)||score<0||score>1000000000)return;
  r.done=true;
+ if(workshop&&r.mode==="practice"){exitRace();entryShowHow("Practice complete · "+score.toLocaleString()+" "+r.game.measure);return;}
  let note="Practice finished · "+score.toLocaleString()+" "+r.game.measure+". Practice scores do not enter the leaderboard.";
  if(r.mode==="official"){
   try{await rpc("complete_elf_race",{p_attempt_id:r.attemptId,p_score:score});note="Official result saved: "+score.toLocaleString()+" "+r.game.measure+". Your standings will update.";await loadPlayer();}
@@ -459,13 +515,17 @@ $("resetPassword").onclick=async()=>{
  const email=$("authForm").querySelector('[name="email"]').value.trim();if(!email){$("authStatus").textContent="Enter your email address first.";return;}
  try{await authRequest("recover",{email});$("authStatus").textContent="If this email is registered, you'll receive password recovery instructions.";}catch(e){$("authStatus").textContent=e.message;}
 };
-$("practiceButton").onclick=()=>{const s=state.selected;if(s)openFrame(s.game,"practice");};
-$("officialButton").onclick=startOfficial;$("quitRace").onclick=exitRace;
+$("practiceButton").onclick=()=>entryChooseMode("practice");
+$("officialButton").onclick=()=>entryChooseMode("event");
+$("entryBack").onclick=entryBack;$("startEventButton").onclick=entryStart;$("raceRetryBack").onclick=exitRace;
+$("eventDialog").addEventListener("cancel",e=>{e.preventDefault();entryBack();});
+$("quitRace").onclick=exitRace;
 $("raceDialog").addEventListener("cancel",e=>{e.preventDefault();exitRace();});
 // Remove GameBox-only exit links inside the locally hosted games. Elflympics owns navigation.
 $("raceFrame").addEventListener("load",()=>{
  const doc=$("raceFrame").contentDocument;
- if(!doc)return;
+ if(!doc||!state.race||doc.URL==="about:blank")return;
+ const r=state.race;
  if(state.race&&doc.body&&doc.head){
   doc.body.classList.add("elf-cozy-ui","elf-frost-ui");
   if(!doc.getElementById("elfCozyTheme")){
@@ -479,13 +539,14 @@ $("raceFrame").addEventListener("load",()=>{
   const label=(a.getAttribute("aria-label")||"")+" "+(a.textContent||"");
   if(/back to gamebox|return to gamebox|gamebox home/i.test(label))a.remove();
  });
+ void launchManagedGame(doc,r).catch(e=>{if(state.race!==r)return;$("raceLoadingText").textContent="Unable to start this event. "+e.message;$("raceRetryBack").hidden=false;});
 });
 window.addEventListener("message",finishedGame);
 window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void loadPlayer();});
 // Update the day and unlocks if the page remains open across UK midnight.
 setInterval(()=>{const previous=calendarRevision.split("|",1)[0];if(previous!==today()){calendarRevision="";void loadEvents().then(renderCalendar);}},30000);
 async function boot(){
- if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W4 · 28 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
+ if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W5 · 28 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
  state.session=workshop?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){

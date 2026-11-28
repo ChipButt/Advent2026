@@ -1,0 +1,38 @@
+/* W5 shared two-step event entry. No gameplay controls are replaced. */
+.elf-frost-ui .event-flow-dialog{width:min(94vw,470px);max-height:94dvh;overflow:visible}
+.elf-frost-ui .event-flow-dialog .entry-flow{height:min(670px,90dvh);max-height:90dvh;display:flex;flex-direction:column;gap:10px;overflow:hidden;padding:31px 28px 27px!important;text-align:center;box-sizing:border-box}
+.entry-heading{flex:none;display:grid;justify-items:center;gap:5px}
+.entry-emblem{width:51px;height:51px;display:grid;place-items:center;background:#c7e5f2;border:1px solid #98bed4;border-radius:14px;color:#315c82}
+.entry-emblem svg{width:32px;height:32px}
+.elf-frost-ui .entry-flow h2{font-size:clamp(24px,6vw,31px)!important;line-height:1.06;margin:3px 0!important}
+.elf-frost-ui .entry-flow h3{font-size:17px;margin:3px 0 0!important;font-weight:800}
+.entry-content{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 2px;scrollbar-width:thin}
+.entry-description{font-size:14px!important;line-height:1.35!important;margin:5px 0 12px!important}
+.entry-instructions{margin:0;padding:0;list-style:none;display:grid;gap:8px;text-align:left;counter-reset:rule}
+.entry-instructions li{counter-increment:rule;display:grid;grid-template-columns:25px 1fr;align-items:start;gap:9px;font-size:13px;line-height:1.4;color:#294b67}
+.entry-instructions li::before{content:counter(rule);display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#d0e8f5;color:#325b80;font-weight:850}
+.elf-frost-ui .entry-note{font-size:12px!important;line-height:1.35!important;background:#d4eaf5;border-radius:9px;padding:10px;margin:12px 0 0!important}
+.entry-footer{flex:none;display:flex;flex-direction:column;align-items:center;gap:7px}
+.entry-actions{display:grid;gap:6px;width:100%}
+.elf-frost-ui .entry-actions button{width:100%;min-height:48px;font-size:16px;padding:10px 14px 14px;line-height:1.15}
+.elf-frost-ui .entry-back,.entry-back{display:block;isolation:isolate;position:relative;appearance:none;width:118px;min-height:38px;margin:0 auto;border:0!important;background:transparent!important;color:#fff!important;box-shadow:none!important;font:800 13px/1.15 system-ui,sans-serif;padding:8px 10px 11px;text-shadow:0 1px 2px #5b1723;cursor:pointer}
+.entry-back::before{content:"";position:absolute;inset:0;z-index:-1;border:1px solid transparent;border-image:var(--frost-button) 40 40 32 40 fill / 12px 13px 11px 13px / 0 stretch;filter:grayscale(1) brightness(.58) sepia(1) saturate(5) hue-rotate(315deg);pointer-events:none}
+.entry-back:hover::before{border-image-source:var(--frost-hover);filter:grayscale(1) brightness(.68) sepia(1) saturate(5) hue-rotate(315deg)}
+.entry-back:active::before{border-image-source:var(--frost-pressed)}
+.elf-frost-ui .entry-flow .entry-field{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;color:#294b67;text-align:left;font-size:13px}
+.entry-field select{min-height:39px;max-width:62%;font:750 13px system-ui,sans-serif;color:#23415d;background:#eff9fd;border:1px solid #95b7cf;border-radius:8px;padding:6px 8px}
+.entry-pictures{border:0;margin:7px 0;padding:0;text-align:left;color:#294b67;font-size:13px;font-weight:750}
+#entryPictures{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}
+.elf-frost-ui .entry-picture{position:relative;margin:0!important;display:grid;gap:4px;text-align:center;background:#e5f4fc;border:2px solid #b2cfe0;border-radius:10px;padding:4px;cursor:pointer}
+.entry-picture img{width:100%;height:clamp(61px,11vh,95px);object-fit:cover;border-radius:6px}
+.elf-frost-ui .entry-picture input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.entry-picture:has(input:checked){border-color:#397eb0;outline:1px solid #397eb0}
+.entry-picture:has(input:focus-visible){outline:3px solid #c58b39}
+.entry-picture span{font-size:11px;line-height:1.15}
+.entry-fixed{background:#d1e9f5;color:#315b7c;font-weight:800;border-radius:10px;padding:18px;margin:13px 0}
+.entry-error{color:#9c2836;font-size:12px}
+.race-loading{position:absolute;inset:60px 0 0;z-index:5;background:#0b2534;color:#e6f4fc;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center}
+.race-loading p{font-size:15px;font-weight:750}
+.elf-frost-ui.elf-cozy-jigsaw #howToBack.entry-back{position:relative;inset:auto;z-index:auto;width:118px;height:auto;margin:9px auto 0;min-height:38px;color:white!important}
+.elf-cozy-jigsaw #howToBack.entry-back[hidden]{display:none!important}
+@media(max-height:650px){.elf-frost-ui .event-flow-dialog .entry-flow{height:92dvh;max-height:92dvh;padding:24px 22px 20px!important;gap:6px}.entry-emblem{width:36px;height:36px}.entry-emblem svg{width:24px;height:24px}.entry-actions{gap:3px}.elf-frost-ui .entry-actions button{min-height:42px;font-size:14px}.entry-footer{gap:4px}}
