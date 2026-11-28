@@ -16,9 +16,9 @@
 .entry-actions{display:grid;gap:6px;width:100%}
 .elf-frost-ui .entry-actions button{width:100%;min-height:48px;font-size:16px;padding:10px 14px 14px;line-height:1.15}
 .elf-frost-ui .entry-back,.entry-back{display:block;isolation:isolate;position:relative;appearance:none;width:118px;min-height:38px;margin:0 auto;border:0!important;background:transparent!important;color:#fff!important;box-shadow:none!important;font:800 13px/1.15 system-ui,sans-serif;padding:8px 10px 11px;text-shadow:0 1px 2px #5b1723;cursor:pointer}
-.entry-back::before{content:"";position:absolute;inset:0;z-index:-1;border:1px solid transparent;border-image:var(--frost-button) 40 40 32 40 fill / 12px 13px 11px 13px / 0 stretch;filter:grayscale(1) brightness(.58) sepia(1) saturate(5) hue-rotate(315deg);pointer-events:none}
-.entry-back:hover::before{border-image-source:var(--frost-hover);filter:grayscale(1) brightness(.68) sepia(1) saturate(5) hue-rotate(315deg)}
-.entry-back:active::before{border-image-source:var(--frost-pressed)}
+.entry-back::before{content:"";position:absolute;inset:0;z-index:-1;border:1px solid transparent;border-image:var(--frost-red) 40 40 32 40 fill / 12px 13px 11px 13px / 0 stretch;filter:none;pointer-events:none}
+.entry-back:hover::before{border-image-source:var(--frost-red-hover);filter:none}
+.entry-back:active::before{border-image-source:var(--frost-red-pressed)}
 .elf-frost-ui .entry-flow .entry-field{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;color:#294b67;text-align:left;font-size:13px}
 .entry-field select{min-height:39px;max-width:62%;font:750 13px system-ui,sans-serif;color:#23415d;background:#eff9fd;border:1px solid #95b7cf;border-radius:8px;padding:6px 8px}
 .entry-pictures{border:0;margin:7px 0;padding:0;text-align:left;color:#294b67;font-size:13px;font-weight:750}
@@ -59,3 +59,9 @@
 #entryHow .entry-note[hidden]{display:none!important}
 @media(max-height:650px){.entry-demo{height:clamp(130px,36dvh,240px)}.elf-frost-ui .event-flow-dialog .entry-flow{height:94dvh;max-height:94dvh}}
 @media(prefers-reduced-motion:reduce){.entry-demo iframe{transition:none!important}}
+
+/* W7: Jigsaw uses a full-bleed real gameplay stage with its own timed text overlays. */
+.entry-demo[data-game="jigsaw"]{height:clamp(235px,52dvh,438px);border:0;box-shadow:none;border-radius:12px;background:#3e3028}
+.entry-demo[data-game="jigsaw"] iframe{left:0;top:0;width:100%;height:100%;transform:none!important;background:transparent}
+.entry-demo[data-game="jigsaw"] .demo-label,#entryHow:has(.entry-demo[data-game="jigsaw"]) #eventDescription{display:none!important}
+@media(max-height:650px){.entry-demo[data-game="jigsaw"]{height:clamp(175px,45dvh,285px)}}

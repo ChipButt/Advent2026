@@ -371,7 +371,7 @@
       });
       if(!p) return;
       e.preventDefault();
-      this.canvas.setPointerCapture(e.pointerId);
+      if(!e.demo) this.canvas.setPointerCapture(e.pointerId);
       const maxZ=Math.max(0,...this.pieces.map(q=>q.z));
       p.z=maxZ+1;
       this.dragging={piece:p,pointerId:e.pointerId,grabX:pt.x-p.x,grabY:pt.y-p.y};

@@ -105,3 +105,19 @@
  .elf-w3.elf-frost-ui.elf-cozy-jigsaw :is(.howToPanel,.optionsPanel,.completePanel){padding:25px 20px 22px}
  .elf-w3.elf-frost-ui.elf-cozy-jigsaw #howToBack{top:32px;left:27px}
 }
+
+/* W7: recoloured original button faces only. Snow and blue edging retain the original pixels. */
+.elf-frost-ui{
+ --frost-red:url("./frost-red-normal.png");
+ --frost-red-hover:url("./frost-red-hover.png");
+ --frost-red-pressed:url("./frost-red-pressed.png");
+ --frost-disabled:url("./frost-disabled-white-snow.png");
+}
+.elf-frost-ui :is(button,a):is(.dangerBtn,.dangerAction,.backButtonAsset,.backBtn):not(:disabled){
+ --frost-state:var(--frost-red);
+ color:white!important;
+}
+.elf-frost-ui :is(button,a):is(.dangerBtn,.dangerAction,.backButtonAsset,.backBtn):hover:not(:disabled){--frost-state:var(--frost-red-hover)}
+.elf-frost-ui :is(button,a):is(.dangerBtn,.dangerAction,.backButtonAsset,.backBtn):active:not(:disabled){--frost-state:var(--frost-red-pressed)}
+.elf-frost-ui button:disabled{opacity:1!important}
+.elf-w3.elf-frost-ui .date-strip .date:disabled,.elf-w3.elf-frost-ui .date-strip .date.locked{opacity:1!important}

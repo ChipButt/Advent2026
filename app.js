@@ -386,11 +386,11 @@ const demoCaptions={"jigsaw":"Drag. Snap. Complete the picture.","tiny-ski-run":
 let demoTimeout=null,demoSerial=0;
 const demoFrame=$("demoFrame");
 function stopEntryDemo(){demoSerial++;clearTimeout(demoTimeout);demoFrame.src="about:blank";$("entryDemo").classList.remove("is-ready");}
-function fitEntryDemo(){const d=$("entryDemo");if(!d.clientWidth||!d.clientHeight)return;const scale=Math.min(d.clientWidth/390,d.clientHeight/540);demoFrame.style.transform="translate(-50%,-50%) scale("+scale+")";}
+function fitEntryDemo(){const d=$("entryDemo");if(!d.clientWidth||!d.clientHeight)return;if(d.dataset.game==="jigsaw"){demoFrame.style.transform="none";return;}const scale=Math.min(d.clientWidth/390,d.clientHeight/540);demoFrame.style.transform="translate(-50%,-50%) scale("+scale+")";}
 new ResizeObserver(fitEntryDemo).observe($("entryDemo"));
 function startEntryDemo(){
  stopEntryDemo();if(!state.selected)return;
- const g=state.selected.game,token=String(demoSerial);
+ const g=state.selected.game,token=String(demoSerial);$("entryDemo").dataset.game=g.key;
  $("demoLoading").textContent="Loading gameplay…";$("demoLoading").hidden=false;
  const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:token});
  demoFrame.src="./games/"+encodeURIComponent(g.path||g.key)+"/"+(g.entry?encodeURIComponent(g.entry):"")+"?"+query;
@@ -551,7 +551,7 @@ $("raceFrame").addEventListener("load",()=>{
    const theme=doc.createElement("link");theme.id="elfCozyTheme";theme.rel="stylesheet";theme.href=new URL("./assets/elflympics-ui/theme.css?v=2",location.href).href;doc.head.append(theme);
   }
   if(!doc.getElementById("elfFrostTheme")){
-   const frost=doc.createElement("link");frost.id="elfFrostTheme";frost.rel="stylesheet";frost.href=new URL("./assets/elflympics-ui/frost-w4.css?v=4",location.href).href;doc.head.append(frost);
+   const frost=doc.createElement("link");frost.id="elfFrostTheme";frost.rel="stylesheet";frost.href=new URL("./assets/elflympics-ui/frost-w4.css?v=7",location.href).href;doc.head.append(frost);
   }
  }
  doc.querySelectorAll("a[href]").forEach(a=>{
@@ -565,7 +565,7 @@ window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void
 // Update the day and unlocks if the page remains open across UK midnight.
 setInterval(()=>{const previous=calendarRevision.split("|",1)[0];if(previous!==today()){calendarRevision="";void loadEvents().then(renderCalendar);}},30000);
 async function boot(){
- if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W6 · 28 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
+ if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W7 · 28 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
  state.session=workshop?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){
