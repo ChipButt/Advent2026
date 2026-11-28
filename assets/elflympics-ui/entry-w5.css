@@ -36,3 +36,6 @@
 .elf-frost-ui.elf-cozy-jigsaw #howToBack.entry-back{position:relative;inset:auto;z-index:auto;width:118px;height:auto;margin:9px auto 0;min-height:38px;color:white!important}
 .elf-cozy-jigsaw #howToBack.entry-back[hidden]{display:none!important}
 @media(max-height:650px){.elf-frost-ui .event-flow-dialog .entry-flow{height:92dvh;max-height:92dvh;padding:24px 22px 20px!important;gap:6px}.entry-emblem{width:36px;height:36px}.entry-emblem svg{width:24px;height:24px}.entry-actions{gap:3px}.elf-frost-ui .entry-actions button{min-height:42px;font-size:14px}.entry-footer{gap:4px}}
+
+/* Programmatic heading focus does not draw a button focus ring. */
+#entryStepTitle:focus{outline:none}
