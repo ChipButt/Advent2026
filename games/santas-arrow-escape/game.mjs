@@ -266,3 +266,5 @@ function tick(now){
  requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
+
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#playBtn");d.ready();for(let i=0;i<6&&!winning;i++){const p=freePaths(board)[0];if(!p)break;chooseArrow(p);await d.wait(850)}});

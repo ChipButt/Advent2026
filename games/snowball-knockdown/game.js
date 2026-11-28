@@ -282,4 +282,6 @@ function tick(now){
  render();requestAnimationFrame(tick);
 }
 setOverlay("intro");updateHUD();requestAnimationFrame(tick);
+
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#playBtn");d.ready();for(let i=0;i<5&&mode==="playing";i++){const g=state.gifts.filter(g=>!g.fallen&&!g.cleared).sort((a,b)=>b.y-a.y||a.x-b.x)[0];if(!g)break;aim={x:g.x,y:g.y};await d.wait(350);shoot(g.x,g.y);await d.wait(1050)}});
 })();
