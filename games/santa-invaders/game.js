@@ -529,4 +529,5 @@ function frame(now){
   draw();requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#primaryButton");d.ready();held.fire=true;for(let i=0;i<10;i++){held.left=i%4===0;held.right=i%4===2;await d.wait(560)}held.fire=held.left=held.right=false;});
 })();

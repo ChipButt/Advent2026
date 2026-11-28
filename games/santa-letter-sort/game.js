@@ -551,4 +551,5 @@
     cancelAnimationFrame(timerFrame);
     stage.destroy();
   }, { once: true });
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startButton");d.ready();for(let i=0;i<5;i++){await d.wait(1050);if(state.screen==="game"&&state.letter)sortLetter(state.letter.zone.id)}});
 })();

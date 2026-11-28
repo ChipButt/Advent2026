@@ -244,4 +244,5 @@ document.getElementById('restartButton').addEventListener('click',function(){set
 document.getElementById('playAgainButton').addEventListener('click',newGame);
 
 board=emptyBoard();refillTray();settingsHighScore.textContent=String(high);requestAnimationFrame(loop);
+if(window.ElfDemo)window.ElfDemo.run(async d=>{d.ready();await d.wait(500);for(let turn=0;turn<5&&!gameOver;turn++){let pick=null;for(let i=0;i<tray.length&&!pick;i++)for(let r=0;r<BOARD_N&&!pick;r++)for(let c=0;c<BOARD_N&&!pick;c++)if(canPlace(tray[i],r,c))pick={i,r,c};if(!pick)break;const {i,r,c}=pick,b=bounds(tray[i].cells);const sx=SLOT_X[i]+SLOT_W/2,sy=TRAY_Y+SLOT_H/2,ex=BOARD_X+c*STEP+(b.w*STEP-STEP)/2+CELL/2,ey=BOARD_Y+r*STEP+(b.h*STEP-STEP)/2+CELL/2+66;active={index:i,id:1};for(let n=0;n<=12;n++){const t=n/12;pointer={x:sx+(ex-sx)*t,y:sy+(ey-sy)*t};updateHover();draw();await d.wait(42)}placePiece(i,r,c);active=null;hover=null;draw();await d.wait(450)}});
 })();
