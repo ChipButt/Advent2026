@@ -467,9 +467,12 @@ $("raceFrame").addEventListener("load",()=>{
  const doc=$("raceFrame").contentDocument;
  if(!doc)return;
  if(state.race&&doc.body&&doc.head){
-  doc.body.classList.add("elf-cozy-ui");
+  doc.body.classList.add("elf-cozy-ui","elf-frost-ui");
   if(!doc.getElementById("elfCozyTheme")){
    const theme=doc.createElement("link");theme.id="elfCozyTheme";theme.rel="stylesheet";theme.href=new URL("./assets/elflympics-ui/theme.css?v=2",location.href).href;doc.head.append(theme);
+  }
+  if(!doc.getElementById("elfFrostTheme")){
+   const frost=doc.createElement("link");frost.id="elfFrostTheme";frost.rel="stylesheet";frost.href=new URL("./assets/elflympics-ui/frost-w4.css?v=4",location.href).href;doc.head.append(frost);
   }
  }
  doc.querySelectorAll("a[href]").forEach(a=>{
@@ -482,7 +485,7 @@ window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void
 // Update the day and unlocks if the page remains open across UK midnight.
 setInterval(()=>{const previous=calendarRevision.split("|",1)[0];if(previous!==today()){calendarRevision="";void loadEvents().then(renderCalendar);}},30000);
 async function boot(){
- if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W3 · 28 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
+ if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W4 · 28 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
  state.session=workshop?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){
