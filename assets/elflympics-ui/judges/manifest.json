@@ -1,0 +1,81 @@
+{
+  "version": 1,
+  "characters": {
+    "cal": {
+      "name": "Callie Ender",
+      "short": "Cal",
+      "poses": {
+        "full-left": {
+          "file": "cal-full-left.png",
+          "sha256": "8d3c7c59b126a03f0db59fa43a7d93741b2440aeaee27561cf0607b0a0bb0bfe",
+          "size": [
+            556,
+            768
+          ]
+        },
+        "full-right": {
+          "file": "cal-full-right.png",
+          "sha256": "09ca2d28a68335e3d6629c6e6c105ff92ef3b5d9142bcb2d8e850ccf0ca9555c",
+          "size": [
+            574,
+            768
+          ]
+        },
+        "badge-left": {
+          "file": "cal-badge-left.png",
+          "sha256": "82a73193cfa70c74e7d8eb677537aaf66a495a77f9d2cc573c681748dbd7356b",
+          "size": [
+            416,
+            512
+          ]
+        },
+        "badge-right": {
+          "file": "cal-badge-right.png",
+          "sha256": "a7da551d2fbc3737ff5d71b3c77ac838f99688421e24fa10f301e09f235ec23e",
+          "size": [
+            418,
+            512
+          ]
+        }
+      }
+    },
+    "ad": {
+      "name": "Adam Venting",
+      "short": "Ad",
+      "poses": {
+        "full-left": {
+          "file": "ad-full-left.png",
+          "sha256": "f1197ed99d0b22a62e8daac9882b35a761b3ee9eb6ca56c9655703590bbcab7c",
+          "size": [
+            571,
+            768
+          ]
+        },
+        "full-right": {
+          "file": "ad-full-right.png",
+          "sha256": "2b8c8bf8710bf5f562973e6f55f31851eb47d8011fc49724150cac824b749b23",
+          "size": [
+            553,
+            768
+          ]
+        },
+        "badge-left": {
+          "file": "ad-badge-left.png",
+          "sha256": "1d189d4e73bdb4749ed62536a84f32d9d1c2337b6a5eda869053cbf470b4231c",
+          "size": [
+            411,
+            512
+          ]
+        },
+        "badge-right": {
+          "file": "ad-badge-right.png",
+          "sha256": "2e5626983bcf315f4a2363bef12bcedb3be8909d3805f7f430cfce76c4e2ca89",
+          "size": [
+            410,
+            512
+          ]
+        }
+      }
+    }
+  }
+}
