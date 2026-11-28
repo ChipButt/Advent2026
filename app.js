@@ -467,7 +467,7 @@ $("raceFrame").addEventListener("load",()=>{
  if(state.race&&doc.body&&doc.head){
   doc.body.classList.add("elf-cozy-ui");
   if(!doc.getElementById("elfCozyTheme")){
-   const theme=doc.createElement("link");theme.id="elfCozyTheme";theme.rel="stylesheet";theme.href=new URL("./assets/elflympics-ui/theme.css?v=1",location.href).href;doc.head.append(theme);
+   const theme=doc.createElement("link");theme.id="elfCozyTheme";theme.rel="stylesheet";theme.href=new URL("./assets/elflympics-ui/theme.css?v=2",location.href).href;doc.head.append(theme);
   }
  }
  doc.querySelectorAll("a[href]").forEach(a=>{
