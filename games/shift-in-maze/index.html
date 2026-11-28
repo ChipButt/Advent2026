@@ -1912,7 +1912,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
   .soloModeArt{height:66px}.soloModeArt img{width:58px;height:68px}
 }
 </style>
-</head>
+<script src="../shared/instruction-demo.js?v=6"></script></head>
 <body>
 <div class="rotatePhoneLock" id="rotatePhoneLock" role="status" aria-live="polite" aria-label="Rotate Phone To Play">
   <div class="rotatePhoneLockInner">
@@ -3212,6 +3212,8 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
   window.addEventListener('pagehide',function(){try{session&&session.close&&session.close()}catch(e){}});
 
   renderPlayerPicker();populatePlayerSelect('soloPlayer');populatePlayerSelect('hostPlayer');populatePlayerSelect('joinPlayer');
+
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#soloMode");await d.click("#startSoloBtn");d.ready();await d.wait(800);for(let i=0;i<2;i++){if(canControlTurn()&&state.phase==="shift"){requestRotate(1);await d.wait(400);const side=["left","right","top","bottom"].find(s=>!isBlockedInsertion(s,1));if(side)requestShift(side,1);await d.wait(1000)}if(canControlTurn()&&state.phase==="move"){const p=currentPlayer();const options=reachable().map(s=>s.split(",").map(Number)).filter(([r,c])=>r!==p.pos.r||c!==p.pos.c);if(options.length){const [r,c]=options.at(-1);requestMove(r,c)}else requestStay()}await d.wait(2400)}});
 })();
 </script>
 

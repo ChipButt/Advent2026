@@ -170,7 +170,7 @@ html,body{background:#07142e}body{background:radial-gradient(ellipse at 50% -25%
 .embedded .topbar>a.iconBtn,.embedded #returnAdvent{display:none!important}
 .embedded .resultSheet .menuActions{grid-template-columns:1fr}
 </style>
-</head>
+<script src="../shared/instruction-demo.js?v=6"></script></head>
 <body>
 <div class="app">
   <header class="topbar">
@@ -669,6 +669,8 @@ window.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();re
 setInterval(function(){if(state&&state.started&&!state.won&&!state.finished){refreshClock();$('timeLabel').textContent=timeText(state.seconds);save();}},1000);
 try{state=load()||blank('easy');save();render();if(state.finished)showFinal();else if(state.won)nextHeat();}
 catch(err){$('progressLine').textContent='Unable to create a puzzle. Reload the page to retry.';console.error('Bridgebound puzzle generation error',err);}
+
+if(window.ElfDemo)window.ElfDemo.run(async d=>{if(!state)throw Error("Puzzle unavailable");closeAll();d.ready();await d.wait(500);for(let i=0;i<6&&!state.won;i++){const e=state.graph.edges.findIndex((e,n)=>e.answer>0&&state.values[n]!==e.answer);if(e<0)break;chooseIsland(state.graph.edges[e].a);await d.wait(300);chooseIsland(state.graph.edges[e].b);await d.wait(500)}});
 })();
 </script>
 </body>

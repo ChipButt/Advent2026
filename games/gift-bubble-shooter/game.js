@@ -452,4 +452,6 @@ $('startBtn').textContent='PLAY LEVEL '+unlocked;
 $('best').textContent=fmt(best);
 makeBoard(1);mode='ready';openSheet('startSheet'); // Preview an actual board behind the welcome sheet.
 requestAnimationFrame(frame);
+
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startBtn");d.ready();for(let i=0;i<5&&mode==="playing";i++){let target=null;each((b,r,c)=>{if(b.k===current&&(!target||r>target.r))target={r,c}});if(!target){swap();each((b,r,c)=>{if(b.k===current&&(!target||r>target.r))target={r,c}})}if(target){const p=cell(target.r,target.c);setAim(p.x,p.y)}else setAim(SHOOT_X,220);await d.wait(300);shoot();await d.wait(1050)}});
 })();

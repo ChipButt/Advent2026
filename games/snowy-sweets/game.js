@@ -860,4 +860,6 @@
   for(const artwork of Object.values(FX_ART)){
     const img=new Image();img.src=artwork;
   }
+
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#playButton");d.ready();for(let i=0;i<5;i++){while(mode==="busy")await d.wait(80);if(mode!=="playing")break;const pair=findMove(board);if(!pair)break;clickCell(pair[0]);await d.wait(350);clickCell(pair[1]);await d.wait(750)}});
 })();
