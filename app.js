@@ -464,6 +464,12 @@ $("raceDialog").addEventListener("cancel",e=>{e.preventDefault();exitRace();});
 $("raceFrame").addEventListener("load",()=>{
  const doc=$("raceFrame").contentDocument;
  if(!doc)return;
+ if(state.race&&doc.body&&doc.head){
+  doc.body.classList.add("elf-cozy-ui");
+  if(!doc.getElementById("elfCozyTheme")){
+   const theme=doc.createElement("link");theme.id="elfCozyTheme";theme.rel="stylesheet";theme.href=new URL("./assets/elflympics-ui/theme.css?v=1",location.href).href;doc.head.append(theme);
+  }
+ }
  doc.querySelectorAll("a[href]").forEach(a=>{
   const label=(a.getAttribute("aria-label")||"")+" "+(a.textContent||"");
   if(/back to gamebox|return to gamebox|gamebox home/i.test(label))a.remove();

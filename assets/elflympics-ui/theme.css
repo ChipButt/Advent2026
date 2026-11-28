@@ -1,0 +1,29 @@
+/* Elflympics shared Christmas UI. Artwork: Cozy Desk UI Christmas Edition demo, Werter.
+   Sprites are quarter-resolution alpha WebP copies for small on-screen UI, not a replacement asset pack.
+   Original 9-slice sizes L/B/R/T scaled by 0.25 and reordered to CSS T/R/B/L. */
+.elf-cozy-ui{--elf-cranberry:url("cranberry-button.webp");--elf-pine:url("pine-button.webp");--elf-snow:url("snow-panel.webp");--elf-cozy-ink:#322a27;--elf-cozy-muted:#4c5552}
+.elf-cozy-ui :is(button,a):is(.primary,.secondary,.assetAction,.goldButton,.menuButton){background:transparent!important;border:1px solid transparent!important;border-image:var(--elf-cranberry) 14 14 21 14 fill / 14px 14px 21px 14px / 0 stretch!important;box-shadow:none!important;border-radius:0!important;color:#fff!important;text-shadow:0 1px 2px #2b1d18;font-weight:800;min-height:52px;padding:12px 14px 17px;line-height:1.2;box-sizing:border-box}
+.elf-cozy-ui :is(button,a):is(.secondary,.secondaryAction,.menuLink){border-image:var(--elf-pine) 15 15 22 15 fill / 15px 15px 22px 15px / 0 stretch!important;color:#fff!important}
+.elf-cozy-ui :is(button,a):is(.primary,.secondary,.assetAction,.goldButton,.menuButton) img{filter:none}
+.elf-cozy-ui :is(button,a):is(.primary,.secondary,.assetAction,.goldButton,.menuButton):not(:disabled):hover{filter:brightness(1.1)}
+.elf-cozy-ui :is(button,a):is(.primary,.secondary,.assetAction,.goldButton,.menuButton):not(:disabled):active{filter:brightness(.87);transform:translateY(2px)}
+.elf-cozy-ui :is(button,a):is(.primary,.secondary,.assetAction,.goldButton,.menuButton):disabled{filter:grayscale(.85);opacity:.65;cursor:not-allowed}
+.elf-cozy-ui :is(button,a):is(.roundAsset,.circleButton,.close){border:0!important;border-image:none!important;border-radius:0!important;background:transparent var(--elf-pine) center / 100% 100% no-repeat!important;color:#fff!important;box-shadow:none!important;text-shadow:0 1px 2px #2b1d18}
+.elf-cozy-ui :is(button,a):is(.roundAsset,.circleButton,.close):active{filter:brightness(.86);transform:translateY(2px)}
+.elf-cozy-ui :is(.festivePanel,.howToPanel,.completePanel,.splashPanel,.resultPanel,.modal){
+ --gold:#9c3b38;--muted:var(--elf-cozy-muted);--ink:var(--elf-cozy-ink);
+ background:transparent!important;border:14px solid transparent!important;border-image:var(--elf-snow) 14 14 17 14 fill / 14px 14px 17px 14px / 0 stretch!important;
+ border-radius:0!important;box-shadow:none!important;color:var(--elf-cozy-ink)!important;
+}
+.elf-cozy-ui :is(.festivePanel,.howToPanel,.completePanel,.splashPanel,.resultPanel,.modal) :is(h1,h2,h3,h4,legend){color:var(--elf-cozy-ink)!important;text-shadow:none!important}
+.elf-cozy-ui :is(.festivePanel,.howToPanel,.completePanel,.splashPanel,.resultPanel) p,
+.elf-cozy-ui .howToCopy span,.elf-cozy-ui .howToCopy strong{color:var(--elf-cozy-ink)!important}
+.elf-cozy-ui .howToHeading span,.elf-cozy-ui .panelHeading span,.elf-cozy-ui .completeKicker,.elf-cozy-ui .finalTime strong,.elf-cozy-ui #loadStatus,.elf-cozy-ui #selectedMode,.elf-cozy-ui .artSelector label{color:#8f3532!important}
+.elf-cozy-ui .artSelector select{background:#fff8ec;color:var(--elf-cozy-ink);border:2px solid #6c7662;border-radius:7px}
+.elf-cozy-ui .artChoice{background:#fff8ec;color:var(--elf-cozy-ink);border:2px solid #6c7662}
+.elf-cozy-ui .artChoice[aria-pressed=true]{outline:3px solid #a33c39}
+.elf-cozy-ui .modeButtons .assetAction{min-height:58px;font-size:15px;white-space:normal}
+.elf-cozy-jigsaw #howToBack{left:7px;right:auto}
+.elf-cozy-jigsaw #changeMode{min-height:44px}
+.elf-cozy-ui [hidden]{display:none!important}
+.elf-cozy-ui :is(button,a):focus-visible{outline:3px solid #ba7d3a!important;outline-offset:2px}
