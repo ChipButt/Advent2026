@@ -299,19 +299,21 @@ function show(view){
  document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===view));
  window.scrollTo(0,0);
 }
+const eventGlyphs=["M4 4h6v3a2 2 0 0 0 4 0V4h6v6h-3a2 2 0 0 0 0 4h3v6h-6v-3a2 2 0 0 0-4 0v3H4v-6h3a2 2 0 0 0 0-4H4Z","M3 19 11 3l4 8 3-5 4 13M4 21h16M11 3l-2 7 4-2","M3 9 12 3l9 6v11H3ZM9 20v-6h6v6M6 10h2m8 0h2","M3 5h18v4H3Zm0 6h8v4H3Zm10 0h8v4h-8ZM7 19h10m-5-2v4","M4 8h16v9H4Zm3-4v4m10-4v4M2 12h2m16 0h2M8 12h1m6 0h1M7 21l3-4m7 4-3-4","M3 3h8v8H3Zm10 0h8v8h-8ZM3 13h8v8H3Zm10 4h8v4h-8Z","M3 5h18v14H3Zm0 1 9 7 9-7","M4 18h7l3-4 6 2M7 13l3-5 4 2 3 2M11 5a2 2 0 1 0 4 0 2 2 0 0 0-4 0","M12 3 3 20h18ZM8 13h1m6 2h1m-5 3h1M5 16h14","M3 9h18M3 15h18M6 4v5m12 6v5M3 4l3 2 3-2m6 16 3-2 3 2","M4 9h16v12H4ZM3 5h18v4H3Zm9 0v16M12 5C7 5 5 2 8 2c2 0 4 3 4 3Zm0 0c5 0 7-3 4-3-2 0-4 3-4 3Z","M4 4h16v5H4ZM6 9h12v12H6ZM6 14h12M12 9v5","M3 4h8v8H3Zm10 0h8v8h-8ZM3 14h8v7H3Zm10 0h8v7h-8Z","M12 3v18M4 7l16 10M4 17 20 7M8 3l4 4 4-4M8 21l4-4 4 4","M3 17h18M8 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm9-7a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z","M4 12h16m-6-6 6 6-6 6M4 5h5M4 19h5","M9 3h6M10 3v6l-5 8a3 3 0 0 0 3 4h8a3 3 0 0 0 3-4l-5-8V3M7 15h10","M7 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm10 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM7 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z","M7 3h10v5H7Zm-3 5h16v8H4Zm3 8h10v5H7ZM7 3 3 1m14 2 4-2","M3 3h18v18H3ZM7 3v7h7v5H7v6M17 3v8h4","M3 18h18M4 18V9m16 9V9M4 9c4 7 12 7 16 0M8 12v6m8-6v6","M3 10 12 3l9 7v11H3ZM8 21v-8h8v8M12 3v5","M4 20 9 4l5 16M6 14h6m3-10h5l-5 8h5","M3 3h8v8H3Zm10 0h8v8h-8ZM3 13h8v8H3Zm10 0h8v8h-8Z"];
+function eventGlyph(day){return '<svg class="event-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+eventGlyphs[(day-1)%24]+'"/></svg>';}
 function makeGameCard(game,day,training=false){
  const active=Number.isInteger(day)&&isOpen(day)&&eventFor(day)?.is_published&&eventFor(day)?.game_key===game.key;
- const label=(workshop?"WORKSHOP · ":training?"TRAINING · ":"EVENT ")+String(day).padStart(2,"0");
- const status=workshop?"Needs review":training?"Practice available":isFinal()?"Event completed":"Event open";
+ const label=(training?"TRAINING · ":"EVENT ")+String(day).padStart(2,"0");
+ const status=workshop?"Play event":training?"Practice available":isFinal()?"Event completed":"Event open";
  const badge="";
- const button=document.createElement("button");button.type="button";button.className="event-card";
- button.innerHTML='<div class="event-art"><span class="event-num">'+clean(label)+'</span>'+icon(training?"practice":"official-race")+'</div><div class="event-body"><h3>'+clean(game.name)+'</h3><p>'+clean(game.desc)+'</p><span class="status'+badge+'">'+icon(training?"practice":"unlocked")+clean(status)+'</span></div>';
+ const button=document.createElement("button");button.type="button";button.className="event-card";button.dataset.event=String(day);
+ button.innerHTML='<div class="event-art"><span class="event-num">'+clean(label)+'</span><span class="event-emblem">'+eventGlyph(day)+'</span></div><div class="event-body"><h3>'+clean(game.name)+'</h3><p>'+clean(game.desc)+'</p><span class="status'+badge+'">'+clean(status)+' <span aria-hidden="true">→</span></span></div>';
  button.disabled=!active;
  if(active)button.addEventListener("click",()=>openEvent(game,day));return button;
 }
 function renderCalendar(){
  const p=ukParts();
- if(workshop){document.querySelector(".hero h1").innerHTML="Review <em>all 24 events.</em>";document.querySelector(".hero-content p").textContent="Workshop preview · no date locks · no live scores.";}
+ if(workshop){document.querySelector(".hero h1").innerHTML="Let the <em>games begin.</em>";document.querySelector(".hero-content p").textContent="Your Christmas championship starts here. Explore all 24 events.";}
  const revision=(workshop?"workshop":today())+"|"+state.events.map(e=>[e.day,e.is_published,e.game_key].join(":")).join("|");
  if(calendarRevision===revision)return;
  calendarRevision=revision;
@@ -323,17 +325,17 @@ function renderCalendar(){
   b.type="button";b.innerHTML="<strong>"+day+"</strong>"+icon(open?"unlocked":"locked")+"<small>"+(open?"RELEASED":"LOCKED")+"</small>";
   b.addEventListener("click",()=>{show("events");document.getElementById("day-"+day)?.scrollIntoView({block:"center",behavior:"smooth"});});dateStrip.append(b);
  }
- $("unlockCount").textContent=workshop?released+" of 24 candidates loaded":released+" of 24 released";
+ $("unlockCount").textContent=workshop?released+" events ready to explore":released+" of 24 released";
  if(p.year===2026&&p.month===12){document.querySelector(".hero h1").innerHTML="The games <em>are on.</em>";document.querySelector(".hero-content p").textContent="Compete, climb the rankings, and race for the Christmas Eve crown.";}
  const home=$("homeEvents");home.replaceChildren();
- const active=state.events.filter(e=>e.is_published&&getGame(e.game_key)&&isOpen(e.day)).reverse().slice(0,3);
+ const active=state.events.filter(e=>e.is_published&&getGame(e.game_key)&&isOpen(e.day)).slice(0,3);
  if(active.length){active.forEach(e=>home.append(makeGameCard(getGame(e.game_key),e.day)));}
  else{home.innerHTML='<div class="empty unlock-message">No events are available yet. Games can only be practised after their December event has unlocked.</div>';}
  const all=$("allEvents");all.replaceChildren();
  for(let day=1;day<=24;day++){
   const open=isOpen(day),g=gameForEvent(day),published=!!g;
   const b=document.createElement("button");b.id="day-"+day;b.type="button";b.disabled=!(published&&open);if(open&&published)b.className="active-day";
-  b.innerHTML='<div class="tile-header"><span class="kicker dark">DECEMBER '+String(day).padStart(2,"0")+'</span>'+icon(open&&published?"unlocked":"locked")+'</div><strong>'+(published?clean(g.name):workshop?"Unassigned":"Event "+day)+'</strong><small>'+(workshop?(published?"Needs review":"Awaiting game"):open?(published?"Enter event":"Programme pending"):"Unlocks "+day+" Dec")+"</small>";
+  b.dataset.event=String(day);b.innerHTML='<div class="tile-header"><span class="day-number">'+String(day).padStart(2,"0")+'</span><span class="tile-state">'+(open&&published?'':'<span aria-label="Locked">'+icon("locked")+'</span>')+'</span></div><span class="tile-emblem">'+eventGlyph(day)+'</span><strong>'+(published?clean(g.name):"Event "+day)+'</strong><small>'+(open&&published?'PLAY <span aria-hidden="true">→</span>':"Unlocks "+day+" Dec")+"</small>";
   if(open&&published)b.onclick=()=>openEvent(g,day);all.append(b);
  }
  const training=$("trainingGames");training.replaceChildren();
@@ -383,11 +385,11 @@ function openEvent(game,day){
  else if(!state.session)message="Create an account or sign in before entering an official race.";
  else if(used)message="Your official attempt for this event has already been used today. Try again tomorrow.";
  else message="Starting an official race uses today's attempt. A later attempt replaces your earlier result, even if worse.";
- if(workshop)message="Candidate version · gameplay, styling and scoring still need review. No live score can be submitted.";
- if(workshop){$("personalResult").innerHTML=icon("practice")+"<span>Candidate imported from GameBox · not yet approved for Elflympics scoring.</span>";document.querySelector(".race-rules").innerHTML="<div>Workshop test mode · review gameplay, appearance, and difficulty</div><div>No official attempts or live leaderboard updates</div><div>Scores will be integrated after the game is approved</div>";}
+ if(workshop)message="Workshop preview · your results will not be recorded.";
+ if(workshop){$("personalResult").innerHTML=icon("practice")+"<span>Ready to play</span>";document.querySelector(".race-rules").innerHTML="<div>Play as often as you like.</div>";}
  $("eventStatus").textContent=message;
  $("practiceButton").disabled=false;
- $("practiceButton").textContent=workshop?"Launch game":"Practice race";
+ $("practiceButton").textContent=workshop?"Play now":"Practice race";
  $("officialButton").hidden=workshop;
  $("eventBoard").hidden=workshop;
  $("officialButton").disabled=!(avail&&!used&&state.session&&!isFinal());
@@ -480,7 +482,7 @@ window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void
 // Update the day and unlocks if the page remains open across UK midnight.
 setInterval(()=>{const previous=calendarRevision.split("|",1)[0];if(previous!==today()){calendarRevision="";void loadEvents().then(renderCalendar);}},30000);
 async function boot(){
- if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W1 · 18 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="All 24 days are unlocked for reviewing imported GameBox games. Changes here do not affect Live.";document.querySelector("#eventsView .section-subtle").textContent="Workshop test candidates only";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
+ if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W3 · 28 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
  state.session=workshop?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){

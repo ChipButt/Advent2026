@@ -5,10 +5,11 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#11191e">
 <title>Jigsaw · Elflympics 2026</title>
-<link rel="stylesheet" href="style.css?v=elf-jigsaw-w4">
+<link rel="stylesheet" href="style.css?v=elf-jigsaw-w5">
 <link id="elfCozyTheme" rel="stylesheet" href="../../assets/elflympics-ui/theme.css?v=2">
+<link rel="stylesheet" href="../../assets/elflympics-ui/workshop-w3.css?v=3">
 </head>
-<body class="elf-cozy-ui elf-cozy-jigsaw">
+<body class="elf-cozy-ui elf-cozy-jigsaw elf-w3">
 <div class="app">
   <header class="hud">
     <a class="roundAsset hudButton backButtonAsset" href="../" aria-label="Back to GameBox"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/arrowLeft.png" alt=""></a>
@@ -44,19 +45,19 @@
 
 <div id="howToSheet" class="sheet show" role="dialog" aria-modal="true" aria-labelledby="howToTitle">
   <section class="howToPanel festivePanel">
-    <img class="howToChristmasMark" src="../assets/gamebox/kenney/2d/Holiday Pack 2016/RTS pack/Retina/RTSobject_15.png" alt="" aria-hidden="true">
+    <div class="jigsaw-banner" aria-hidden="true"><span class="jigsaw-label">EVENT 01 · JIGSAW</span></div>
 <button id="howToBack" class="roundAsset closeButton backButtonAsset" type="button" aria-label="Back to Elflympics">←</button>
 <header class="howToHeading">
-      <span>CHRISTMAS JIGSAW</span>
-      <h2 id="howToTitle">How to Play</h2>
+      <span>THE CHRISTMAS PUZZLE</span>
+      <h2 id="howToTitle">Piece by piece</h2>
     </header>
-    <div class="howToCopy">
+    <div class="howToCopy"><p class="quick-intro"><strong>How to play</strong><span>Drag each piece into place. Complete the picture as quickly as you can.</span></p>
       <p><strong>1. Move the pieces</strong><span>Drag the loose puzzle pieces around the table.</span></p>
       <p><strong>2. Find the right place</strong><span>Drop a piece near its correct position and it will snap into place.</span></p>
       <p><strong>3. Complete the picture</strong><span>Place every piece to finish the puzzle.</span></p>
       <p id="challengeRules"><strong>Competition rules</strong><span>36 pieces, same image and starting layout, no picture guide. Fastest completed time wins.</span></p>
     </div>
-    <div id="modeButtons" class="modeButtons"><button id="choosePractice" class="assetAction primaryAction" type="button">Practice</button><button id="chooseOfficial" class="assetAction secondaryAction" type="button">Official Attempt</button></div><section id="challengeOptions" class="artSelector" hidden><button id="changeMode" class="assetAction secondaryAction" type="button">← Choose mode</button><strong id="selectedMode"></strong><label>Image difficulty<select id="imageDifficulty"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Difficult</option></select></label><div id="imageChoices" class="artChoices" aria-label="Practice pictures"></div><label>Number of pieces<select id="practicePieceCount"><option value="3">9 pieces</option><option value="4">16 pieces</option><option value="5">25 pieces</option><option value="6" selected>36 pieces</option><option value="7">49 pieces</option><option value="8">64 pieces</option><option value="9">81 pieces</option><option value="10">100 pieces</option><option value="11">121 pieces</option><option value="12">144 pieces</option><option value="13">169 pieces</option></select></label></section><p id="loadStatus" role="status">Loading picture…</p><button id="retryImage" class="assetAction secondaryAction" type="button" hidden>Retry picture</button><button id="startPuzzleButton" hidden disabled class="assetAction primaryAction howToStart" type="button"><span>Start Puzzle</span></button>
+    <div id="modeButtons" class="modeButtons"><button id="choosePractice" class="assetAction primaryAction" type="button"><span>Practice</span><small>Play at your own pace</small></button><button id="chooseOfficial" class="assetAction secondaryAction" type="button"><span>Official Attempt</span><small>Competition challenge</small></button></div><section id="challengeOptions" class="artSelector" hidden><button id="changeMode" class="assetAction secondaryAction" type="button">← Choose mode</button><strong id="selectedMode"></strong><label>Image difficulty<select id="imageDifficulty"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Difficult</option></select></label><div id="imageChoices" class="artChoices" aria-label="Practice pictures"></div><label>Number of pieces<select id="practicePieceCount"><option value="3">9 pieces</option><option value="4">16 pieces</option><option value="5">25 pieces</option><option value="6" selected>36 pieces</option><option value="7">49 pieces</option><option value="8">64 pieces</option><option value="9">81 pieces</option><option value="10">100 pieces</option><option value="11">121 pieces</option><option value="12">144 pieces</option><option value="13">169 pieces</option></select></label></section><p id="loadStatus" role="status">Loading picture…</p><button id="retryImage" class="assetAction secondaryAction" type="button" hidden>Retry picture</button><button id="startPuzzleButton" hidden disabled class="assetAction primaryAction howToStart" type="button"><span>Start Puzzle</span></button>
   </section>
 </div>
 
