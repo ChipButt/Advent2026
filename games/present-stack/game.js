@@ -285,4 +285,5 @@ $('resume').addEventListener('click',pauseGame);
 $('pauseButton').addEventListener('click',pauseGame);
 $('soundButton').addEventListener('click',()=>{sound=!sound;$('soundButton').textContent=sound?'SOUND ON':'SOUND OFF';});
 refreshHud();setOverlay('intro');requestAnimationFrame(frame);
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#start");d.ready();for(let i=0;i<8;i++){if(!started)break;input.left=i%4<2;input.right=!input.left;input.jump=i%2===0;await d.wait(710)}input.left=input.right=false;});
 })();

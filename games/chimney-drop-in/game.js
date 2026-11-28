@@ -534,4 +534,5 @@ function animate(nowMs){
  scene(time);requestAnimationFrame(animate);
 }
 hud();menu("home");requestAnimationFrame(animate);
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#primaryButton");d.ready();for(let i=0;i<8&&mode==="play";i++){game.setTarget(i%2?215:145);await d.wait(680)}game.setTarget(null);});
 })();

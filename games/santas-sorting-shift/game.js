@@ -512,4 +512,5 @@ function animate(now){
  requestAnimationFrame(animate);
 }
 game.start(1);menu("home");requestAnimationFrame(animate);
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#primaryButton");d.ready();const deadline=Date.now()+7500;while(Date.now()<deadline&&screen==="game"){const item=game.items.find(x=>!x.held&&x.x>50);if(!item){await d.wait(100);continue}const bin=binList.find(b=>b.id===item.type);if(!bin){await d.wait(100);continue}game.hold(item.id);drag={id:item.id,x:item.x,y:item.y,dx:0,dy:0};const sx=item.x,sy=item.y;for(let i=0;i<=12;i++){const t=i/12;drag.x=sx+(bin.x+bin.w/2-sx)*t;drag.y=sy+(390-sy)*t;await d.wait(45)}game.sort(item.id,bin.id);drag=null;handle(game.consume());await d.wait(200)}});
 })();
