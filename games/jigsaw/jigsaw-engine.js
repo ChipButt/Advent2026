@@ -157,6 +157,9 @@
     }
 
     setImage(src){
+      if(this.frame){cancelAnimationFrame(this.frame);this.frame=0;}
+      if(this.dragFrame){cancelAnimationFrame(this.dragFrame);this.dragFrame=0;}
+      this.dragging=null;this.dragCacheReady=false;this.pieces=[];
       this.completed=false;
       this.completionStart=0;
       this.image=new Image();
