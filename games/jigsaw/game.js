@@ -114,4 +114,14 @@ if(!embedded){document.querySelector('.hud a').href='../../';document.querySelec
 syncModeUI();updateSoundVisual();updateHeading();renderChoices();
 Promise.resolve(puzzle.ready).then(async()=>{busy=false;ready=true;syncStageArt();if(managed&&!official){chosen=true;const d=launch.get('difficulty');difficulty.value=['easy','medium','hard'].includes(d)?d:'easy';const p=Number(launch.get('pieces'));if(Number.isInteger(p)&&p>=3&&p<=13){pieceCount.value=String(p);puzzle.setGrid(p,p);syncStageArt();}const selected=catalog.find(x=>x.id===launch.get('picture')&&x.mode==='practice'&&x.difficulty===difficulty.value);const item=selected||catalog.find(x=>x.mode===(preview?'official':'practice')&&x.difficulty===difficulty.value);await selectArt(item);}else{showStart(race?'Ready · three official puzzles.':'Ready to start.');renderChoices();}}).catch(()=>{busy=false;failed=true;showStart('Picture could not be loaded. Retry to continue.');});
 window.addEventListener('resize',()=>requestAnimationFrame(syncStageArt),{passive:true});setInterval(paintTime,100);
+if(window.ElfDemo)window.ElfDemo.run(async d=>{
+ await puzzle.ready;
+ while(busy)await d.wait(80);
+ chosen=true;puzzle.setGrid(3,3);pieceCount.value="3";puzzle.setSound(false);sound=false;puzzle.options.vibration=false;syncStageArt();begin();setInput(false);d.ready();
+ await d.wait(450);
+ for(let i=0;i<5;i++){
+  const p=puzzle.pieces.find(p=>!p.locked&&!p.anim);if(!p)break;
+  puzzle.options.snapDuration=650;puzzle.snapPiece(p);await d.wait(1050);
+ }
+});
 })();

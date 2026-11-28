@@ -382,15 +382,34 @@ function entryImageChoices(){
  const host=$("entryPictures");if(!host)return;const options=jigsawPracticeImages[$("entryDifficulty").value];host.replaceChildren();
  for(const [id,title] of options){const label=document.createElement("label");label.className="entry-picture";const input=document.createElement("input");input.type="radio";input.name="entryPicture";input.value=id;input.checked=!host.children.length;const img=document.createElement("img");img.src="./games/jigsaw/assets/christmas/"+id+".webp";img.alt="";const span=document.createElement("span");span.textContent=title;label.append(input,img,span);host.append(label);}
 }
+const demoCaptions={"jigsaw":"Drag. Snap. Complete the picture.","tiny-ski-run":"Carve through gates. Dodge obstacles.","workshop-watch":"Build snowmen. Defend the presents.","block-breaker":"Bounce the ball. Break the ice.","santa-invaders":"Move. Fire. Defeat the invaders.","festive-blocks":"Drag blocks. Clear full lines.","santa-letter-sort":"Read the letter. Pick the right sack.","christmas-dash":"Jump, duck and collect presents.","north-pole-pizzeria":"Top, bake and serve the perfect pizza.","snowy-crossing":"Hop across the ice. Avoid creatures.","present-stack":"Push, jump and clear rows of presents.","chimney-drop-in":"Steer Santa through the chimney.","santas-sorting-shift":"Drag parcels into the correct bins.","snow-shoveller":"Clear snow and carry it to the furnace.","snowball-knockdown":"Aim and knock down every present.","santas-arrow-escape":"Release arrows with a clear exit.","christmas-potion-sort":"Pour matching colours. Sort the bottles.","gift-bubble-shooter":"Aim. Match ornaments. Free the gifts.","snowy-sweets":"Swap sweets. Create powerful matches.","shift-in-maze":"Shift the maze and collect relics.","ice-links":"Join checkpoints without crossing bridges.","christmas-village-hunt":"Explore, dodge enemies and collect gifts.","word-salad":"Trace neighbouring letters to find words.","fourfold":"Unlock words. Find four connected groups."};
+let demoTimeout=null,demoSerial=0;
+const demoFrame=$("demoFrame");
+function stopEntryDemo(){demoSerial++;clearTimeout(demoTimeout);demoFrame.src="about:blank";$("entryDemo").classList.remove("is-ready");}
+function fitEntryDemo(){const d=$("entryDemo");if(!d.clientWidth||!d.clientHeight)return;const scale=Math.min(d.clientWidth/390,d.clientHeight/540);demoFrame.style.transform="translate(-50%,-50%) scale("+scale+")";}
+new ResizeObserver(fitEntryDemo).observe($("entryDemo"));
+function startEntryDemo(){
+ stopEntryDemo();if(!state.selected)return;
+ const g=state.selected.game,token=String(demoSerial);
+ $("demoLoading").textContent="Loading gameplay…";$("demoLoading").hidden=false;
+ const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:token});
+ demoFrame.src="./games/"+encodeURIComponent(g.path||g.key)+"/"+(g.entry?encodeURIComponent(g.entry):"")+"?"+query;
+ fitEntryDemo();demoTimeout=setTimeout(()=>{if(String(demoSerial)===token&&!$("entryDemo").classList.contains("is-ready"))$("demoLoading").textContent="Gameplay demo unavailable. You can still play.";},25000);
+}
+window.addEventListener("message",event=>{
+ if(event.origin!==location.origin||event.source!==demoFrame.contentWindow||event.data?.demoToken!==String(demoSerial)||state.selected?.step!=="how")return;
+ if(event.data.type==="elf-demo-ready"){clearTimeout(demoTimeout);$("entryDemo").classList.add("is-ready");$("demoLoading").hidden=true;}
+ if(event.data.type==="elf-demo-error"){clearTimeout(demoTimeout);$("entryDemo").classList.remove("is-ready");$("demoLoading").textContent="Gameplay demo unavailable. You can still play.";$("demoLoading").hidden=false;}
+});
+$("eventDialog").addEventListener("close",stopEntryDemo);
 function entryShowHow(message=""){
  if(!state.selected)return;
  state.selected.step="how";state.selected.mode=null;state.selected.options=null;
  $("entryHow").hidden=false;$("entrySetup").hidden=true;$("entryModes").hidden=false;$("entryStart").hidden=true;
- $("entryStepTitle").textContent="How to play";$("eventStatus").textContent=message||(workshop?"Practice as often as you like. Event attempts are test runs in Workshop.":"Practice as often as you like, or enter your event attempt.");
- $("eventStatus").hidden=false;$("entryStepTitle").focus({preventScroll:true});
+ $("entryStepTitle").textContent="How to play";$("eventStatus").textContent=message;$("eventStatus").hidden=!message;startEntryDemo();$("entryStepTitle").focus({preventScroll:true});
 }
 function entryChooseMode(mode){
- const s=state.selected;if(!s)return;s.mode=mode;s.step="setup";
+ const s=state.selected;if(!s)return;stopEntryDemo();s.mode=mode;s.step="setup";
  $("entryHow").hidden=true;$("entrySetup").hidden=false;$("entryModes").hidden=true;$("entryStart").hidden=false;
  $("entryStepTitle").textContent="Choose your settings";
  $("startEventButton").textContent=mode==="practice"?"Start Practice":"Start Event Attempt";
@@ -417,7 +436,7 @@ function entryStart(){
  if(workshop){openFrame(s.game,s.mode==="practice"?"practice":"preview");return;}
  if(s.mode==="practice")openFrame(s.game,"practice");else startOfficial();
 }
-function entryBack(){const s=state.selected;if(s?.step==="setup")entryShowHow();else{$("eventDialog").close();state.selected=null;}}
+function entryBack(){const s=state.selected;if(s?.step==="setup")entryShowHow();else{stopEntryDemo();$("eventDialog").close();state.selected=null;}}
 function waitForGame(doc,selector,r,visible=true){
  return new Promise((resolve,reject)=>{const deadline=Date.now()+25000;const timer=setInterval(()=>{if(state.race!==r){clearInterval(timer);reject(new Error("Event closed"));return;}const b=doc.querySelector(selector);if(b&&!b.disabled&&(!visible||(b.getClientRects().length>0&&!b.closest("[hidden]")))){clearInterval(timer);resolve(b);}else if(Date.now()>deadline){clearInterval(timer);reject(new Error("Game did not become ready"));}},80);});
 }
@@ -439,8 +458,8 @@ function openEvent(game,day){
  state.selected={game,day,step:"how"};
  $("eventEyebrow").textContent="EVENT "+String(day).padStart(2,"0");
  $("eventName").textContent=game.name;$("entryEmblem").innerHTML=eventGlyph(day);
- $("eventDescription").textContent=game.key==="jigsaw"?"Complete a Christmas jigsaw against the clock.":game.desc;
- $("entryInstructions").replaceChildren(...entryInstructions[game.key].map(rule=>{const li=document.createElement("li");li.textContent=rule;return li;}));
+ $("eventDescription").textContent=demoCaptions[game.key]||game.desc;
+ 
  const allowed=workshop||(!isFinal()&&!!state.session&&!usedToday(day));
  $("practiceButton").disabled=false;$("officialButton").disabled=!allowed;
  $("officialButton").textContent=allowed?"Event Attempt":usedToday(day)?"Event Attempt Used":"Event Attempt";
@@ -546,7 +565,7 @@ window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void
 // Update the day and unlocks if the page remains open across UK midnight.
 setInterval(()=>{const previous=calendarRevision.split("|",1)[0];if(previous!==today()){calendarRevision="";void loadEvents().then(renderCalendar);}},30000);
 async function boot(){
- if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W5.2 · 28 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
+ if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W6 · 28 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
  state.session=workshop?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){

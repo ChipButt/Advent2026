@@ -43,3 +43,19 @@
 /* W5.2 — centred selection values with a balanced arrow inset. */
 .elf-frost-ui .entry-field select,.elf-frost-ui.elf-cozy-jigsaw .artSelector select{appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center;padding-inline:25px;min-width:100px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%2323415d' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:12px 12px;}
 .elf-frost-ui .entry-field select option,.elf-frost-ui.elf-cozy-jigsaw .artSelector select option{text-align:center;}
+
+/* W6: real gameplay, no instructional mockups. */
+.elf-frost-ui .event-flow-dialog .entry-flow{height:min(760px,94dvh);max-height:94dvh;gap:8px}
+.entry-flow:has(#entryHow:not([hidden])) .entry-emblem{display:none}
+.entry-flow:has(#entryHow:not([hidden])) .entry-heading{gap:2px}
+.entry-flow:has(#entryHow:not([hidden])) .entry-heading h2{margin:1px 0!important}
+.entry-demo{position:relative;isolation:isolate;overflow:hidden;height:clamp(210px,43dvh,365px);background:#092635;border:2px solid #7aa4bf;border-radius:14px;box-shadow:inset 0 0 0 1px #c3ebf7;pointer-events:none}
+.entry-demo iframe{position:absolute;left:50%;top:50%;width:390px;height:540px;border:0;transform-origin:center;pointer-events:none;opacity:0;background:#092635}
+.entry-demo.is-ready iframe{opacity:1;transition:opacity .2s}
+.demo-loading{position:absolute;inset:0;display:grid;place-items:center;color:#d9eef8;font-size:13px;text-align:center;padding:16px}
+.demo-loading[hidden]{display:none!important}
+.demo-label{position:absolute;left:8px;bottom:8px;border-radius:5px;background:#091d2be6;color:#e9f7ff;padding:5px 8px;font-size:9px;font-weight:850;letter-spacing:.08em}
+#entryHow .entry-description{font:800 clamp(15px,4vw,18px)/1.3 system-ui,sans-serif!important;margin:10px 0 6px!important;color:#23415d!important;text-align:center}
+#entryHow .entry-note[hidden]{display:none!important}
+@media(max-height:650px){.entry-demo{height:clamp(130px,36dvh,240px)}.elf-frost-ui .event-flow-dialog .entry-flow{height:94dvh;max-height:94dvh}}
+@media(prefers-reduced-motion:reduce){.entry-demo iframe{transition:none!important}}
