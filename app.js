@@ -401,7 +401,7 @@ function openFrame(game,mode,day=null,attemptId=null){
  state.race={game,mode,day:eventDay,attemptId,done:false};
  $("raceTitle").textContent=game.name;$("raceType").textContent=workshop?"WORKSHOP TEST · NO LIVE SCORE":mode==="official"?"OFFICIAL RACE · ATTEMPT RESERVED":"UNLIMITED PRACTICE";
  $("raceMessage").hidden=true;$("raceMessage").textContent="";
- $("raceFrame").style.pointerEvents="auto";$("raceFrame").src="./games/"+encodeURIComponent(game.path||game.key)+"/"+(game.entry?encodeURIComponent(game.entry):"")+"?elfMode="+encodeURIComponent(mode)+(attemptId?"&elfAttempt="+encodeURIComponent(attemptId):"");
+ $("raceFrame").style.pointerEvents="auto";$("raceFrame").src="./games/"+encodeURIComponent(game.path||game.key)+"/"+(game.entry?encodeURIComponent(game.entry):"")+"?elfMode="+encodeURIComponent(mode)+(workshop?"&elfWorkshop=1":"")+(attemptId?"&elfAttempt="+encodeURIComponent(attemptId):"");
  $("eventDialog").close();$("raceDialog").showModal();
 }
 async function startOfficial(){
@@ -420,7 +420,7 @@ function exitRace(){
 async function finishedGame(event){
  const r=state.race;
  if(!r||r.done||event.origin!==location.origin||event.source!==$("raceFrame").contentWindow)return;
- const payload=event.data;if(!payload||payload.type!=="elflympics-finish"||payload.game!==r.game.key)return;
+ const payload=event.data;if(payload?.type==="elflympics-exit"&&payload.game==="jigsaw"&&r.game.key==="jigsaw"){exitRace();return;}if(!payload||payload.type!=="elflympics-finish"||payload.game!==r.game.key)return;
  const score=Number(payload.score);if(!Number.isFinite(score)||score<0||score>1000000000)return;
  r.done=true;
  let note="Practice finished · "+score.toLocaleString()+" "+r.game.measure+". Practice scores do not enter the leaderboard.";
