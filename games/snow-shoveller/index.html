@@ -51,7 +51,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff0b4;outline-offset:2p
 @media(max-height:555px){.top{height:36px;flex-basis:36px}.back,.round{height:34px;width:36px}.head h1{font-size:23px}.stats{flex-basis:44px}.stat span{margin-top:3px}.bottom{flex-basis:47px}.action{height:42px}.bagBox{bottom:5px}.panel{padding:12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
 </style>
-<script src="../shared/instruction-demo.js?v=6"></script></head>
+<script src="../shared/instruction-demo.js?v=9"></script></head>
 <body>
 <main class="app">
  <header class="top"><a class="back" href="../" aria-label="Back to GameBox">‹</a><div class="head"><span>CHIP IN GAMES · CHRISTMAS</span><h1>SNOW <b>SHOVELLER</b></h1></div><button class="round" id="menuBtn" aria-label="Open game menu">Ⅱ</button></header>
@@ -414,7 +414,7 @@ const resumed=read();if(!resumed){state=fresh();helpers=[];generateSnow();save()
 $('startBtn').textContent=resumed?'CONTINUE SHOVELLING':'START SHOVELLING';
 cam.x=state.player.x*T;cam.y=state.player.y*T;resize();updateHud();requestAnimationFrame(frame);
 
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startBtn");d.ready();for(const k of ["ArrowUp","ArrowRight","ArrowDown","ArrowLeft","ArrowUp"]){d.key(k);await d.wait(1100);d.key(k,false)}});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startBtn");await d.wait(100);await d.say("Move through the snow to shovel it into your sack.","#world");d.key("ArrowUp");await d.wait(1100);d.key("ArrowUp",false);d.key("ArrowRight");await d.wait(1100);d.key("ArrowRight",false);await d.say("Take your snow back to the glowing furnace to earn coins.","#furnaceTag");d.key("ArrowLeft");await d.wait(1100);d.key("ArrowLeft",false);d.key("ArrowDown");await d.wait(1100);d.key("ArrowDown",false);await d.say("Use the coins to upgrade your shovel and sack, and free frozen helpers.");});
 })();
 </script>
 </body>

@@ -283,5 +283,5 @@ function tick(now){
 }
 setOverlay("intro");updateHUD();requestAnimationFrame(tick);
 
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#playBtn");d.ready();for(let i=0;i<5&&mode==="playing";i++){const g=state.gifts.filter(g=>!g.fallen&&!g.cleared).sort((a,b)=>b.y-a.y||a.x-b.x)[0];if(!g)break;aim={x:g.x,y:g.y};await d.wait(350);shoot(g.x,g.y);await d.wait(1050)}});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#playBtn");await d.wait(100);for(let i=0;i<5&&mode==="playing";i++){const g=state.gifts.filter(g=>!g.fallen&&!g.cleared).sort((a,b)=>b.y-a.y||a.x-b.x)[0];if(!g)break;aim={x:g.x,y:g.y};holding=true;render();const target=d.at(g.x*scale+ox,g.y*scale+oy,canvas.width,canvas.height,canvas);if(i===0){await d.say("Aim at the presents. Try hitting the lower ones first.",target);await d.say("Release your snowball to knock them down.",target);}holding=false;shoot(g.x,g.y);await d.wait(1050);if(i===0)await d.say("Keep knocking presents down until the whole stack is cleared.");}});
 })();

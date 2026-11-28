@@ -383,7 +383,20 @@ function entryImageChoices(){
  for(const [id,title] of options){const label=document.createElement("label");label.className="entry-picture";const input=document.createElement("input");input.type="radio";input.name="entryPicture";input.value=id;input.checked=!host.children.length;const img=document.createElement("img");img.src="./games/jigsaw/assets/christmas/"+id+".webp";img.alt="";const span=document.createElement("span");span.textContent=title;label.append(input,img,span);host.append(label);}
 }
 const demoCaptions={"jigsaw":"Pop each piece into its place.","tiny-ski-run":"Ski through the gates and watch out for obstacles!","workshop-watch":"Build your snowman defenders to keep the presents safe.","block-breaker":"Keep the ball bouncing until you've broken all the ice.","santa-invaders":"Keep moving and throw snowballs at those invaders!","festive-blocks":"Fit the blocks together to clear whole rows or columns.","santa-letter-sort":"Read each letter and pop it into the right sack.","christmas-dash":"Jump over obstacles, duck under them and grab those presents!","north-pole-pizzeria":"Make each pizza just the way your customer likes it.","snowy-crossing":"Hop across the ice, but watch out for the creatures!","present-stack":"Push and jump to clear full rows of presents.","chimney-drop-in":"Guide Santa down the chimney without hitting anything.","santas-sorting-shift":"Pop each parcel into the right bin before it gets past you.","snow-shoveller":"Shovel the snow, then take it to the furnace.","snowball-knockdown":"Aim your snowballs and knock all the presents down.","santas-arrow-escape":"Tap an arrow when there's a clear path out.","christmas-potion-sort":"Pour matching colours together until the bottles are sorted.","gift-bubble-shooter":"Match the ornaments to free the trapped presents.","snowy-sweets":"Swap two sweets to make a match of three or more.","shift-in-maze":"Shift the maze to open a path to your relics.","ice-links":"Join the checkpoints with bridges, but don't cross them.","christmas-village-hunt":"Explore the village and grab as many presents as you can!","word-salad":"Trace through neighbouring letters to find the hidden words.","fourfold":"Unlock the words, then find four groups of four."};
-let entryJudge=null;
+let entryJudge=null,entryStep=0;
+async function guidedStep(data){
+ const stage=$("entryDemo");
+ if(!window.ElfJudges)return;
+ if(!entryJudge)entryJudge=ElfJudges.create(stage,{mode:"overlay"});
+ const token=demoSerial,step=++entryStep;
+ const p=data.anchor;
+ entryJudge.root.classList.remove("entry-judge-caption");
+ entryJudge.root.classList.toggle("guided-bottom",!p||p.y<.47);
+ entryJudge.root.classList.add("guided-caption");
+ const ok=await entryJudge.show({judge:state.selected.day%2?"cal":"ad",side:p?(p.x<.5?"right":"left"):(state.selected.day%2?"left":"right"),text:data.text});
+ if(token!==demoSerial||step!==entryStep)return;
+ if(ok)$("eventDescription").hidden=true;else{const f=$("demoLoading");f.textContent=data.text;f.classList.add("guided-text-fallback");f.hidden=false;}
+}
 function updateEntryJudge(){
  if(!window.ElfJudges||!state.selected||state.selected.game.key==="jigsaw")return;
  const g=state.selected.game,day=state.selected.day;
@@ -392,7 +405,7 @@ function updateEntryJudge(){
  const token=demoSerial;
  void entryJudge.show({judge:day%2?"cal":"ad",side:day%2?"left":"right",text:demoCaptions[g.key]||g.desc}).then(ok=>{if(ok&&token===demoSerial&&state.selected?.step==="how"){caption.hidden=true;entryJudge.root.classList.add("entry-judge-caption");}});
 }
-function resetEntryJudge(){if(entryJudge)entryJudge.hide();$("eventDescription").hidden=false;}
+function resetEntryJudge(){entryStep++;if(entryJudge){entryJudge.hide();entryJudge.root.classList.remove("guided-caption","guided-bottom","entry-judge-caption");}$("eventDescription").hidden=false;}
 const introLines=[
  [
   "cal",
@@ -476,15 +489,17 @@ function fitEntryDemo(){const d=$("entryDemo");if(!d.clientWidth||!d.clientHeigh
 new ResizeObserver(fitEntryDemo).observe($("entryDemo"));
 function startEntryDemo(){
  stopEntryDemo();if(!state.selected)return;
- const g=state.selected.game,token=String(demoSerial);$("entryDemo").dataset.game=g.key;
- $("demoLoading").textContent="Loading gameplay…";$("demoLoading").hidden=false;
- const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:token});
+ const g=state.selected.game,token=String(demoSerial);$("entryDemo").dataset.game=g.key;$("entryDemo").dataset.guided=g.key==="jigsaw"?"false":"true";
+ $("demoLoading").classList.remove("guided-text-fallback");$("demoLoading").textContent="Loading gameplay…";$("demoLoading").hidden=false;
+ const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:token,elfGuided:g.key==="jigsaw"?"0":"1"});
  demoFrame.src="./games/"+encodeURIComponent(g.path||g.key)+"/"+(g.entry?encodeURIComponent(g.entry):"")+"?"+query;
  fitEntryDemo();demoTimeout=setTimeout(()=>{if(String(demoSerial)===token&&!$("entryDemo").classList.contains("is-ready"))$("demoLoading").textContent="Gameplay demo unavailable. You can still play.";},25000);
 }
 window.addEventListener("message",event=>{
  if(event.origin!==location.origin||event.source!==demoFrame.contentWindow||event.data?.demoToken!==String(demoSerial)||state.selected?.step!=="how")return;
- if(event.data.type==="elf-demo-ready"){clearTimeout(demoTimeout);$("entryDemo").classList.add("is-ready");$("demoLoading").hidden=true;updateEntryJudge();}
+ if(event.data.type==="elf-demo-ready"){clearTimeout(demoTimeout);$("entryDemo").classList.add("is-ready");$("demoLoading").hidden=true;if($("entryDemo").dataset.guided!=="true")updateEntryJudge();else $("eventDescription").hidden=true;}
+ if(event.data.type==="elf-demo-step"&&$("entryDemo").dataset.guided==="true")void guidedStep(event.data);
+ if(event.data.type==="elf-demo-action"){entryStep++;entryJudge?.hide();const f=$("demoLoading");if(f.classList.contains("guided-text-fallback")){f.classList.remove("guided-text-fallback");f.hidden=true;}}
  if(event.data.type==="elf-demo-error"){clearTimeout(demoTimeout);$("entryDemo").classList.remove("is-ready");$("demoLoading").textContent="Gameplay demo unavailable. You can still play.";$("demoLoading").hidden=false;}
 });
 $("eventDialog").addEventListener("close",stopEntryDemo);
@@ -651,7 +666,7 @@ window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void
 // Update the day and unlocks if the page remains open across UK midnight.
 setInterval(()=>{const previous=calendarRevision.split("|",1)[0];if(previous!==today()){calendarRevision="";void loadEvents().then(renderCalendar);}},30000);
 async function boot(){
- if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W8.1 · 28 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
+ if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W9 · 28 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
  state.session=workshop?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){

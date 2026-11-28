@@ -529,5 +529,5 @@ function frame(now){
   draw();requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#primaryButton");d.ready();held.fire=true;for(let i=0;i<10;i++){held.left=i%4===0;held.right=i%4===2;await d.wait(560)}held.fire=held.left=held.right=false;});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#primaryButton");await d.wait(100);await d.say("Use the arrows to move left and right.","#moveLeft");held.left=true;await d.wait(550);held.left=false;held.right=true;await d.wait(550);held.right=false;await d.say("Hold FIRE to throw snowballs at the invaders.","#fire");held.fire=true;await d.wait(1100);await d.say("Keep moving to avoid their attacks while you fire.");for(let i=0;i<8;i++){held.left=i%4===0;held.right=i%4===2;await d.wait(560)}held.fire=held.left=held.right=false;});
 })();

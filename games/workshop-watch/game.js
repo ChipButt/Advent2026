@@ -1067,5 +1067,5 @@ document.addEventListener('visibilitychange',()=>{
 loadAssets();
 updateUI();
 draw();
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#playButton");d.ready();for(let i=0;i<2;i++){chooseBuildType("snowA");let best=null,dist=Infinity;for(let y=H-40;y>100;y-=16)for(let x=28;x<W-28;x+=16){if(canPlaceTower(x,y)){const v=distanceToActivePath(x,y)+Math.abs(y-(H-110-i*100))*.12;if(v<dist){dist=v;best={x,y}}}}if(best)placeTower(best.x,best.y);await d.wait(500)}startWave();await d.wait(6500);});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#playButton");await d.wait(100);await d.say("Choose a snowman defender to protect the workshop.");for(let i=0;i<2;i++){chooseBuildType("snowA");let best=null,dist=Infinity;for(let y=H-40;y>100;y-=16)for(let x=28;x<W-28;x+=16){if(canPlaceTower(x,y)){const v=distanceToActivePath(x,y)+Math.abs(y-(H-110-i*100))*.12;if(v<dist){dist=v;best={x,y}}}}if(best){if(i===0)await d.say("Place your defender beside the path, where it can reach passing enemies.",d.at(best.x,best.y,W,H,canvas));placeTower(best.x,best.y)}await d.wait(500)}await d.say("Start the wave and watch your snowmen defend the presents.");startWave();await d.wait(3500);await d.say("Build more defenders to stop enemies getting through.");await d.wait(3000);});
 })();

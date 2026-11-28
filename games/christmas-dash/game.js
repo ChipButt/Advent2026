@@ -460,4 +460,4 @@ async function boot(){
 }
 boot();
 
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startBtn",35000);d.ready();for(const action of ["ArrowLeft","Space","ArrowRight","ArrowDown","ArrowRight","Space","ArrowLeft"]){d.key(action);await d.wait(action==="ArrowDown"?800:180);d.key(action,false);await d.wait(600)}});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startBtn",35000);await d.wait(100);const action=async(k,ms)=>{d.key(k);await d.wait(ms);d.key(k,false);await d.wait(450)};await d.say("Swipe left or right to change lanes.",d.at(.5,.67,1,1,canvas));await action("ArrowLeft",180);await action("ArrowRight",180);await d.say("Tap Jump to leap over low obstacles and collect presents.",'[data-action="jump"]');await action("Space",180);await d.say("Hold Duck to slide under obstacles.",'[data-action="slide"]');await action("ArrowDown",800);await action("ArrowRight",180);await action("Space",180);});

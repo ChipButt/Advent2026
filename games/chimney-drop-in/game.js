@@ -534,5 +534,5 @@ function animate(nowMs){
  scene(time);requestAnimationFrame(animate);
 }
 hud();menu("home");requestAnimationFrame(animate);
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#primaryButton");d.ready();for(let i=0;i<8&&mode==="play";i++){game.setTarget(i%2?215:145);await d.wait(680)}game.setTarget(null);});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#primaryButton");await d.wait(100);await d.say("Guide Santa down the chimney by dragging him left or right.",d.at(.5,.55,1,1,document.querySelector("canvas#gameCanvas,canvas#world,canvas#game,canvas")));game.setTarget(145);await d.wait(850);await d.say("Steer around the obstacles as they appear.");for(let i=0;i<6&&mode==="play";i++){game.setTarget(i%2?215:145);await d.wait(680)}game.setTarget(null);await d.say("Keep Santa safe for as long as you can!");});
 })();

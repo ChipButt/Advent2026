@@ -1231,5 +1231,5 @@ function vibrate(pattern){if(navigator.vibrate)navigator.vibrate(pattern)}
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused&&!gameOver&&!crashing)openPause()});
 addEventListener('pagehide',()=>{input.left=input.right=false;input.analog=0;input.pointerId=null});
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startButton");d.ready();for(let i=0;i<8;i++){input.analog=i%2===0?.48:-.48;await d.wait(750)}input.analog=0;});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startButton");await d.wait(100);await d.say("Hold to the left or right of the skier to steer.",d.at(.25,.72,1,1,canvas));input.analog=-.48;await d.wait(750);input.analog=0;await d.say("Aim between the gates as you ski downhill.",d.at(.5,.37,1,1,canvas));input.analog=.48;await d.wait(750);input.analog=0;await d.say("Watch the slope ahead and steer around obstacles.");for(let i=0;i<6;i++){input.analog=i%2===0?.48:-.48;await d.wait(750)}input.analog=0;});
 })();

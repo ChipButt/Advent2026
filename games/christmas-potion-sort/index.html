@@ -76,7 +76,7 @@ button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible
 @media(min-width:650px){.app{height:min(94dvh,920px);border:4px solid #729f9a;border-radius:24px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
 </style>
-<script src="../shared/instruction-demo.js?v=6"></script></head>
+<script src="../shared/instruction-demo.js?v=9"></script></head>
 <body>
 <main class="app" aria-label="Santa's Potion Sort">
 <header class="top"><a href="../" class="back" aria-label="Back to GameBox">‹</a><div class="heading"><span>CHIP IN GAMES · NORTH POLE PUZZLES</span><h1>SANTA'S <em>POTION SORT</em></h1></div><button id="menu" class="menu" type="button">MENU</button></header>
@@ -209,6 +209,6 @@ window.addEventListener("resize",()=>{if(!busy)render()});
 loadLevel(saved.active?.level&&saved.active.level<=saved.unlocked?saved.active.level:saved.unlocked,true);
 openDialog("intro");
 
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click('[data-act="play"]');d.ready();for(let i=0;i<4&&!modal;i++){let p=levelProof[proofCursor];if(!p||!canPour(board,p.from,p.to)){p=null;for(let from=0;from<board.length&&!p;from++)for(let to=0;to<board.length&&!p;to++)if(canPour(board,from,to))p={from,to}}if(!p)break;choose(p.from);await d.wait(260);choose(p.to);while(busy)await d.wait(80);await d.wait(450)}});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click('[data-act="play"]');await d.wait(100);for(let i=0;i<4&&!modal;i++){let p=levelProof[proofCursor];if(!p||!canPour(board,p.from,p.to)){p=null;for(let from=0;from<board.length&&!p;from++)for(let to=0;to<board.length&&!p;to++)if(canPour(board,from,to))p={from,to}}if(!p)break;if(i===0)await d.say("Tap a bottle to select the top colour.",document.querySelector(`#bottles [data-index="${p.from}"]`));choose(p.from);await d.wait(260);if(i===0)await d.say("Tap an empty bottle, or one with the same colour on top.",document.querySelector(`#bottles [data-index="${p.to}"]`));choose(p.to);while(busy)await d.wait(80);await d.wait(450);if(i===0)await d.say("Keep pouring until each bottle contains just one colour.");}});
 </script>
 </body></html>

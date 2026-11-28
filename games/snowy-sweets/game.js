@@ -861,5 +861,5 @@
     const img=new Image();img.src=artwork;
   }
 
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#playButton");d.ready();for(let i=0;i<5;i++){while(mode==="busy")await d.wait(80);if(mode!=="playing")break;const pair=findMove(board);if(!pair)break;clickCell(pair[0]);await d.wait(350);clickCell(pair[1]);await d.wait(750)}});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#playButton");await d.wait(100);for(let i=0;i<5;i++){while(mode==="busy")await d.wait(80);if(mode!=="playing")break;const pair=findMove(board);if(!pair)break;if(i===0)await d.say("Tap a sweet to select it.",cellAt(pair[0]));clickCell(pair[0]);await d.wait(180);if(i===0)await d.say("Swap it with a neighbouring sweet to make three or more in a row.",cellAt(pair[1]));clickCell(pair[1]);await d.wait(750);if(i===0){while(mode==="busy")await d.wait(80);await d.say("Matching sweets disappear, and new ones drop into the gaps.");}}});
 })();

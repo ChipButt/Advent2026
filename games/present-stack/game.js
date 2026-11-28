@@ -285,5 +285,5 @@ $('resume').addEventListener('click',pauseGame);
 $('pauseButton').addEventListener('click',pauseGame);
 $('soundButton').addEventListener('click',()=>{sound=!sound;$('soundButton').textContent=sound?'SOUND ON':'SOUND OFF';});
 refreshHud();setOverlay('intro');requestAnimationFrame(frame);
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#start");d.ready();for(let i=0;i<8;i++){if(!started)break;input.left=i%4<2;input.right=!input.left;input.jump=i%2===0;await d.wait(710)}input.left=input.right=false;});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#start");await d.wait(120);await d.say("Move left or right to push presents into position.",d.at(.5,.65,1,1,canvas));input.left=true;await d.wait(710);input.left=false;input.right=true;await d.wait(710);input.right=false;await d.say("Jump when you need to get above the presents.",d.at(.5,.56,1,1,canvas));input.jump=true;await d.wait(710);input.jump=false;await d.say("Build complete rows of presents to clear them.");for(let i=0;i<6&&started;i++){input.left=i%4<2;input.right=!input.left;input.jump=i%2===0;await d.wait(710)}input.left=input.right=input.jump=false;});
 })();
