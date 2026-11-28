@@ -387,10 +387,10 @@ let entryJudge=null;
 function updateEntryJudge(){
  if(!window.ElfJudges||!state.selected||state.selected.game.key==="jigsaw")return;
  const g=state.selected.game,day=state.selected.day;
- if(!entryJudge)entryJudge=ElfJudges.create($("entryHow"),{mode:"inline"});
+ if(!entryJudge)entryJudge=ElfJudges.create($("entryDemo"),{mode:"overlay"});
  const caption=$("eventDescription");
  const token=demoSerial;
- void entryJudge.show({judge:day%2?"cal":"ad",side:day%2?"left":"right",text:demoCaptions[g.key]||g.desc}).then(ok=>{if(ok&&token===demoSerial&&state.selected?.step==="how")caption.hidden=true;});
+ void entryJudge.show({judge:day%2?"cal":"ad",side:day%2?"left":"right",text:demoCaptions[g.key]||g.desc}).then(ok=>{if(ok&&token===demoSerial&&state.selected?.step==="how"){caption.hidden=true;entryJudge.root.classList.add("entry-judge-caption");}});
 }
 function resetEntryJudge(){if(entryJudge)entryJudge.hide();$("eventDescription").hidden=false;}
 const introLines=[
@@ -419,7 +419,7 @@ async function showIntroPage(){
 }
 $("judgeIntroNext").onclick=()=>{if(introPage===introLines.length-1){$("judgeIntroDialog").close();}else{introPage++;void showIntroPage();}};
 $("judgeIntroBack").onclick=()=>{if(introPage===0)$("judgeIntroDialog").close();else{introPage--;void showIntroPage();}};
-$("judgeIntroDialog").addEventListener("close",()=>introJudge?.hide());
+$("judgeIntroDialog").addEventListener("close",()=>{introJudge?.hide();try{localStorage.setItem("elflympics-judges-intro-v1","1");}catch(e){}});
 
 let demoTimeout=null,demoSerial=0;
 const demoFrame=$("demoFrame");
@@ -624,6 +624,12 @@ async function boot(){
   })();
  }
  void eventsPromise;
+ // The original first-use greeting appears only once, and only when the approved art exists.
+ if(window.ElfJudges)void ElfJudges.ready().then(ok=>{
+  if(!ok)return;let seen=false;
+  try{seen=localStorage.getItem("elflympics-judges-intro-v1")==="1";}catch(e){}
+  if(!seen&&!document.querySelector("dialog[open]"))void openJudgeIntro();
+ });
 }
 boot().catch(e=>toast(e.message));
 })();
