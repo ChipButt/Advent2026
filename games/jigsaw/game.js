@@ -134,7 +134,22 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  stage.append(overlay);
  const caption=overlay.querySelector(".tutorial-instruction"),halo=overlay.querySelector(".tutorial-highlight"),finger=overlay.querySelector(".tutorial-finger");
  const at=(el,x,y)=>{el.style.left=x+"px";el.style.top=y+"px"};
- const say=(s)=>{caption.textContent=s;caption.dataset.step=s.startsWith("Tap")?"1":s.startsWith("Drag")?"2":"3"};
+ const copy={
+  "Tap a puzzle piece to select it":["Tap a puzzle piece","to select it."],
+  "Drag the piece onto the board":["Drag onto the board","Keep your finger held down."],
+  "When dropped in the correct position, the piece will snap into place":["Drop to snap","Release in the correct position."]
+ };
+ const action=document.createElement("strong"),detail=document.createElement("span");
+ action.className="tutorial-action";detail.className="tutorial-detail";
+ const dots=document.createElement("div");dots.className="tutorial-steps";
+ for(let i=1;i<=3;i++){const dot=document.createElement("i");dot.dataset.index=String(i);dots.append(dot)}
+ caption.replaceChildren(action,detail,dots);
+ const say=(s)=>{
+  const step=s.startsWith("Tap")?"1":s.startsWith("Drag")?"2":"3";
+  caption.dataset.step=step;action.textContent=copy[s][0];detail.textContent=copy[s][1];
+  for(const dot of dots.children)dot.classList.toggle("current",dot.dataset.index===step);
+  if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&caption.animate)caption.animate([{opacity:.15,transform:"translateY(-3px)"},{opacity:1,transform:"translateY(0)"}],{duration:220,easing:"ease-out"});
+ };
  const touch=(type,x,y)=>{const r=canvas.getBoundingClientRect();return {type,clientX:r.left+x,clientY:r.top+y,pointerId:-1,pointerType:"touch",demo:true,preventDefault(){}}};
  const move=async(x0,y0,x1,y1,ms)=>{
   const t0=performance.now();

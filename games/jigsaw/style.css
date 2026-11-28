@@ -81,3 +81,40 @@ body.jigsaw-tutorial .stage{height:100%;width:100%;background-color:#3e3028}
 @keyframes tutorial-pulse{from{opacity:.65}to{opacity:1}}
 @media(max-height:300px){.tutorial-instruction{font-size:11px;padding:4px;min-height:30px}.tutorial-instruction[data-step="3"]{font-size:10px}.tutorial-finger{transform:translate(-20px,-6px) scale(.65)}}
 @media(prefers-reduced-motion:reduce){.tutorial-highlight{animation:none}}
+
+/* W7.1: a compact, snow-topped tutorial callout using the original Frost panel. */
+body.jigsaw-tutorial .tutorial-instruction{
+ top:3px;left:8px;right:8px;height:49px;min-height:0;
+ display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;
+ box-sizing:border-box;padding:6px 29px 5px 11px;
+ border:1px solid transparent;border-image:var(--frost-panel) 60 52 48 52 fill / 12px 14px 10px 14px / 0 stretch;
+ border-radius:0;background:transparent;color:#214862;text-shadow:none;box-shadow:none;
+ filter:drop-shadow(0 3px 3px #0a1b2450);font-size:initial;
+}
+body.jigsaw-tutorial .tutorial-action{
+ display:block;font:700 clamp(15px,5.1vw,22px)/1.02 Fredoka,ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;
+ letter-spacing:-.015em;color:#184769;text-align:center;white-space:nowrap
+}
+body.jigsaw-tutorial .tutorial-detail{
+ display:block;font:650 clamp(10px,3.25vw,13px)/1.12 Inter,system-ui,sans-serif;
+ color:#45647a;text-align:center;white-space:nowrap;margin-top:2px
+}
+body.jigsaw-tutorial .tutorial-steps{
+ position:absolute;top:50%;right:12px;transform:translateY(-50%);display:flex;flex-direction:column;align-items:center;gap:3px
+}
+body.jigsaw-tutorial .tutorial-steps i{
+ width:5px;height:5px;border-radius:50%;background:#9dbed2;transition:background .18s,transform .18s
+}
+body.jigsaw-tutorial .tutorial-steps i.current{background:#2a6f99;transform:scale(1.35)}
+@media(max-height:300px){
+ body.jigsaw-tutorial .tutorial-instruction{top:2px;height:34px;padding:3px 25px 3px 9px;border-image-width:8px 11px 7px 11px}
+ body.jigsaw-tutorial .tutorial-action{font-size:13px}
+ body.jigsaw-tutorial .tutorial-detail{font-size:9px;margin-top:1px}
+ body.jigsaw-tutorial .tutorial-steps{right:10px;gap:2px}
+ body.jigsaw-tutorial .tutorial-steps i{width:4px;height:4px}
+}
+@media(max-width:240px){
+ body.jigsaw-tutorial .tutorial-instruction{padding-right:23px;padding-left:7px}
+ body.jigsaw-tutorial .tutorial-action{font-size:13px}
+ body.jigsaw-tutorial .tutorial-detail{font-size:9px}
+}
