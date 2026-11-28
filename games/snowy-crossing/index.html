@@ -61,7 +61,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 @media (max-height:650px){.panel{padding:12px 17px 14px;gap:7px}.title{font-size:34px}.logoArt{height:66px}.action{min-height:43px;font-size:15px}#hud{padding-top:6px}.hudIcon{height:34px;flex-basis:34px}.hudStat strong{font-size:17px}.overlay{padding-top:42px}}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
-</head>
+<script src="../shared/instruction-demo.js?v=6"></script></head>
 <body>
 <main id="shell" aria-label="Snowy Crossing">
 <canvas id="game" width="352" height="640" role="img" aria-label="Snowy Crossing game world. Swipe or use arrow buttons to hop."></canvas>
@@ -515,6 +515,8 @@ cvs.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};try{cvs.se
 cvs.addEventListener('pointerup',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down=null;if(Math.max(Math.abs(dx),Math.abs(dy))<12){move('up');return}move(Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy>0?'down':'up')});
 cvs.addEventListener('pointercancel',()=>down=null);
 loadAll();requestAnimationFrame(loop);
+
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#start");d.ready();for(const dir of ["up","up","right","up","up","left","up","up","right","up"]){if(mode!=="playing")break;move(dir);await d.wait(520)}});
 })();
 </script>
 </body>

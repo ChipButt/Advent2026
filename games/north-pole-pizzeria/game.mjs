@@ -369,3 +369,5 @@ prepResizeObserver.observe(document.querySelector('.prepArea'));
 window.addEventListener('resize',fitPizzaBoard);
 requestAnimationFrame(fitPizzaBoard);
 setLabel('soundBtn','SOUND: '+(shop.sound?'ON':'OFF'));updateTop();paint();requestAnimationFrame(frame);
+
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#playBtn");d.ready();for(const ingredient of ["sauce","cheese"]){selected=ingredient;ingredientsUI();for(let i=0;i<25;i++){let a=i*2.39996,r=.35*Math.sqrt(i/25);add(ingredient,.5+Math.cos(a)*r,.5+Math.sin(a)*r);await d.wait(90)}}await d.wait(900);});

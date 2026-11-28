@@ -459,3 +459,5 @@ async function boot(){
   }
 }
 boot();
+
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startBtn",35000);d.ready();for(const action of ["ArrowLeft","Space","ArrowRight","ArrowDown","ArrowRight","Space","ArrowLeft"]){d.key(action);await d.wait(action==="ArrowDown"?800:180);d.key(action,false);await d.wait(600)}});
