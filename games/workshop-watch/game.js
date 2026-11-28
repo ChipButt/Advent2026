@@ -1067,4 +1067,5 @@ document.addEventListener('visibilitychange',()=>{
 loadAssets();
 updateUI();
 draw();
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#playButton");d.ready();for(let i=0;i<2;i++){chooseBuildType("snowA");let best=null,dist=Infinity;for(let y=H-40;y>100;y-=16)for(let x=28;x<W-28;x+=16){if(canPlaceTower(x,y)){const v=distanceToActivePath(x,y)+Math.abs(y-(H-110-i*100))*.12;if(v<dist){dist=v;best={x,y}}}}if(best)placeTower(best.x,best.y);await d.wait(500)}startWave();await d.wait(6500);});
 })();

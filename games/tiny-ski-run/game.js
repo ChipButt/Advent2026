@@ -1231,4 +1231,5 @@ function vibrate(pattern){if(navigator.vibrate)navigator.vibrate(pattern)}
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused&&!gameOver&&!crashing)openPause()});
 addEventListener('pagehide',()=>{input.left=input.right=false;input.analog=0;input.pointerId=null});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startButton");d.ready();for(let i=0;i<8;i++){input.analog=i%2===0?.48:-.48;await d.wait(750)}input.analog=0;});
 })();

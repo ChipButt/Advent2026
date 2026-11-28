@@ -724,4 +724,5 @@ document.addEventListener('visibilitychange',function(){if(document.hidden&&!res
 settingsHighScore.textContent=String(highScore);updateSoundUi();
 newRun();paused=true;pausedAt=performance.now();lastTime=performance.now();requestAnimationFrame(loop);
 loadAssets().then(function(){assetsReady=true;}).catch(function(){assetsReady=false;});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startGameButton");d.ready();await d.wait(450);launchStuck();for(let i=0;i<65;i++){const b=balls.find(b=>!b.stuck&&b.vy>0);if(b)movePaddleTo(b.x,performance.now());else if(balls.some(b=>b.stuck))launchStuck();await d.wait(100)}});
 })();
