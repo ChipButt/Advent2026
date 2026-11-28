@@ -132,6 +132,7 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  const overlay=document.createElement("div");overlay.className="tutorial-overlay";overlay.setAttribute("aria-hidden","true");
  overlay.innerHTML='<div class="tutorial-instruction"></div><div class="tutorial-highlight"></div><div class="tutorial-finger"><svg viewBox="0 0 60 76" width="60" height="76" aria-hidden="true"><path d="M20 44V11C20 5 29 5 29 11V34V29C29 23 38 23 38 29V37V33C38 27 47 28 47 34V40V37C47 32 56 33 56 39V52C56 64 48 72 35 72H30C22 72 18 67 15 62L4 45C0 38 8 34 12 40L20 49Z" fill="#fff8e7" stroke="#20364a" stroke-width="2.8" stroke-linejoin="round"/><path d="M29 34V43M38 37V44M47 40V46" stroke="#c4a890" stroke-width="1.5" stroke-linecap="round"/><path d="M24 12V25" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg></div>';
  stage.append(overlay);
+ const judge=window.ElfJudges?.create(overlay,{mode:"overlay"});
  const caption=overlay.querySelector(".tutorial-instruction"),halo=overlay.querySelector(".tutorial-highlight"),finger=overlay.querySelector(".tutorial-finger");
  const at=(el,x,y)=>{el.style.left=x+"px";el.style.top=y+"px"};
  const copy={
@@ -144,9 +145,11 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  const dots=document.createElement("div");dots.className="tutorial-steps";
  for(let i=1;i<=3;i++){const dot=document.createElement("i");dot.dataset.index=String(i);dots.append(dot)}
  caption.replaceChildren(action,detail,dots);
- const say=(s)=>{
+ const say=async(s,anchor)=>{
   const step=s.startsWith("Tap")?"1":s.startsWith("Drag")?"2":"3";
   caption.dataset.step=step;action.textContent=copy[s][0];detail.textContent=copy[s][1];
+  if(judge){const ok=await judge.show({judge:"cal",side:anchor&&anchor.x<stage.clientWidth/2?"right":"left",text:s,anchor});caption.hidden=ok;}
+  else caption.hidden=false;
   for(const dot of dots.children)dot.classList.toggle("current",dot.dataset.index===step);
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&caption.animate)caption.animate([{opacity:.15,transform:"translateY(-3px)"},{opacity:1,transform:"translateY(0)"}],{duration:220,easing:"ease-out"});
  };
@@ -171,7 +174,7 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
   const x=p.x+p.w*.5,y=p.y+p.h*.5;
   halo.style.width=p.w+16+"px";halo.style.height=p.h+16+"px";at(halo,p.x-8,p.y-8);halo.hidden=false;
   at(finger,x,y);finger.classList.remove("press");finger.hidden=false;
-  say("Tap a puzzle piece to select it");
+  await say("Tap a puzzle piece to select it",{x,y});
   if(first){d.ready();first=false}
   // Hold the real board still while the first instruction is read, then perform a real selection.
   await d.wait(1900);
@@ -179,11 +182,11 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
   if(puzzle.dragging?.piece!==p)throw Error("Tutorial selection did not select the highlighted piece");
   await d.wait(450);
   halo.hidden=true;
-  say("Drag the piece onto the board");
+  await say("Drag the piece onto the board",{x,y});
   await d.wait(1700);
   const offset=Math.min(p.w,p.h)*.14,tx=p.targetX+p.w*.5+offset,ty=p.targetY+p.h*.5+offset;
-  await move(x,y,tx,ty,1450);
-  say("When dropped in the correct position, the piece will snap into place");
+  judge?.hide();await move(x,y,tx,ty,1450);
+  await say("When dropped in the correct position, the piece will snap into place",{x:tx,y:ty});
   // Pause with the piece held slightly off-centre before the real drop/snap.
   await d.wait(2500);
   puzzle.pointerUp(touch("pointerup",tx,ty));finger.classList.remove("press");

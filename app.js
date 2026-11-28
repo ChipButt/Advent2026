@@ -383,9 +383,47 @@ function entryImageChoices(){
  for(const [id,title] of options){const label=document.createElement("label");label.className="entry-picture";const input=document.createElement("input");input.type="radio";input.name="entryPicture";input.value=id;input.checked=!host.children.length;const img=document.createElement("img");img.src="./games/jigsaw/assets/christmas/"+id+".webp";img.alt="";const span=document.createElement("span");span.textContent=title;label.append(input,img,span);host.append(label);}
 }
 const demoCaptions={"jigsaw":"Drag. Snap. Complete the picture.","tiny-ski-run":"Carve through gates. Dodge obstacles.","workshop-watch":"Build snowmen. Defend the presents.","block-breaker":"Bounce the ball. Break the ice.","santa-invaders":"Move. Fire. Defeat the invaders.","festive-blocks":"Drag blocks. Clear full lines.","santa-letter-sort":"Read the letter. Pick the right sack.","christmas-dash":"Jump, duck and collect presents.","north-pole-pizzeria":"Top, bake and serve the perfect pizza.","snowy-crossing":"Hop across the ice. Avoid creatures.","present-stack":"Push, jump and clear rows of presents.","chimney-drop-in":"Steer Santa through the chimney.","santas-sorting-shift":"Drag parcels into the correct bins.","snow-shoveller":"Clear snow and carry it to the furnace.","snowball-knockdown":"Aim and knock down every present.","santas-arrow-escape":"Release arrows with a clear exit.","christmas-potion-sort":"Pour matching colours. Sort the bottles.","gift-bubble-shooter":"Aim. Match ornaments. Free the gifts.","snowy-sweets":"Swap sweets. Create powerful matches.","shift-in-maze":"Shift the maze and collect relics.","ice-links":"Join checkpoints without crossing bridges.","christmas-village-hunt":"Explore, dodge enemies and collect gifts.","word-salad":"Trace neighbouring letters to find words.","fourfold":"Unlock words. Find four connected groups."};
+let entryJudge=null;
+function updateEntryJudge(){
+ if(!window.ElfJudges||!state.selected||state.selected.game.key==="jigsaw")return;
+ const g=state.selected.game,day=state.selected.day;
+ if(!entryJudge)entryJudge=ElfJudges.create($("entryHow"),{mode:"inline"});
+ const caption=$("eventDescription");
+ const token=demoSerial;
+ void entryJudge.show({judge:day%2?"cal":"ad",side:day%2?"left":"right",text:demoCaptions[g.key]||g.desc}).then(ok=>{if(ok&&token===demoSerial&&state.selected?.step==="how")caption.hidden=true;});
+}
+function resetEntryJudge(){if(entryJudge)entryJudge.hide();$("eventDescription").hidden=false;}
+const introLines=[
+ ["cal","left","Hi! I'm Callie Ender, but you can call me Cal. Welcome to the Elflympics!"],
+ ["ad","right","And I'm Adam Venting — Ad for short. We'll be your official judges."],
+ ["cal","left","A new event unlocks every day from 1 to 24 December. Unlocked events stay open until Christmas Eve."],
+ ["ad","right","Practise as often as you like. You get one official attempt per unlocked event each UK calendar day."],
+ ["cal","left","Your latest official result replaces the previous one, even if your new result is worse. Starting an attempt uses it."],
+ ["ad","right","Event rankings earn championship points. First gets 100 and an untied last place gets 1. Missing or unfinished results score zero. Tied results share points."],
+ ["cal","left","The overall championship has a maximum of 2,400 points. Good luck, and let the games begin!"]
+];
+let introJudge=null,introPage=0;
+async function openJudgeIntro(){
+ const fallback=$("howDialog");if(!window.ElfJudges||!await ElfJudges.ready()){if(!fallback.open)fallback.showModal();return;}
+ const d=$("judgeIntroDialog");
+ if(!introJudge)introJudge=ElfJudges.create($("judgeIntroScene"),{mode:"intro"});
+ introPage=0;if(!d.open)d.showModal();await showIntroPage();
+}
+async function showIntroPage(){
+ const [judge,side,text]=introLines[introPage];
+ const ok=await introJudge.show({judge,side,pose:"full",text});
+ if(!ok){$("judgeIntroDialog").close();$("howDialog").showModal();return;}
+ $("judgeIntroNext").textContent=introPage===introLines.length-1?"Let's play":"Continue";
+ $("judgeIntroBack").textContent=introPage===0?"Close":"Back";
+ $("judgeIntroProgress").textContent=(introPage+1)+" / "+introLines.length;
+}
+$("judgeIntroNext").onclick=()=>{if(introPage===introLines.length-1){$("judgeIntroDialog").close();}else{introPage++;void showIntroPage();}};
+$("judgeIntroBack").onclick=()=>{if(introPage===0)$("judgeIntroDialog").close();else{introPage--;void showIntroPage();}};
+$("judgeIntroDialog").addEventListener("close",()=>introJudge?.hide());
+
 let demoTimeout=null,demoSerial=0;
 const demoFrame=$("demoFrame");
-function stopEntryDemo(){demoSerial++;clearTimeout(demoTimeout);demoFrame.src="about:blank";$("entryDemo").classList.remove("is-ready");}
+function stopEntryDemo(){resetEntryJudge();demoSerial++;clearTimeout(demoTimeout);demoFrame.src="about:blank";$("entryDemo").classList.remove("is-ready");}
 function fitEntryDemo(){const d=$("entryDemo");if(!d.clientWidth||!d.clientHeight)return;if(d.dataset.game==="jigsaw"){demoFrame.style.transform="none";return;}const scale=Math.min(d.clientWidth/390,d.clientHeight/540);demoFrame.style.transform="translate(-50%,-50%) scale("+scale+")";}
 new ResizeObserver(fitEntryDemo).observe($("entryDemo"));
 function startEntryDemo(){
@@ -398,7 +436,7 @@ function startEntryDemo(){
 }
 window.addEventListener("message",event=>{
  if(event.origin!==location.origin||event.source!==demoFrame.contentWindow||event.data?.demoToken!==String(demoSerial)||state.selected?.step!=="how")return;
- if(event.data.type==="elf-demo-ready"){clearTimeout(demoTimeout);$("entryDemo").classList.add("is-ready");$("demoLoading").hidden=true;}
+ if(event.data.type==="elf-demo-ready"){clearTimeout(demoTimeout);$("entryDemo").classList.add("is-ready");$("demoLoading").hidden=true;updateEntryJudge();}
  if(event.data.type==="elf-demo-error"){clearTimeout(demoTimeout);$("entryDemo").classList.remove("is-ready");$("demoLoading").textContent="Gameplay demo unavailable. You can still play.";$("demoLoading").hidden=false;}
 });
 $("eventDialog").addEventListener("close",stopEntryDemo);
@@ -519,7 +557,7 @@ async function showBoard(day,name){
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.nav)));
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{const d=$(b.dataset.close);if(d?.open)d.close();}));
 $("accountButton").onclick=()=>state.session?show("profile"):openAuth();
-$("heroEvents").onclick=()=>show("events");$("heroHow").onclick=()=>$("howDialog").showModal();
+$("heroEvents").onclick=()=>show("events");$("heroHow").onclick=()=>void openJudgeIntro();
 $("authSwitch").onclick=()=>openAuth(state.authMode==="register"?"login":"register");
 $("authForm").addEventListener("submit",async e=>{
  e.preventDefault();const button=$("authSubmit"),form=e.currentTarget,vals=new FormData(form);button.disabled=true;$("authStatus").textContent="Connecting…";

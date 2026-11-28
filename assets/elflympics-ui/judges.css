@@ -1,0 +1,18 @@
+/* Separate in-game bubbles; original transparent judge artwork. */
+.elf-judge{--judge-w:clamp(60px,22%,106px);display:flex;align-items:center;gap:3px;isolation:isolate;box-sizing:border-box;color:#193a55;pointer-events:none;font-family:Fredoka,ui-rounded,system-ui,sans-serif}
+.elf-judge[hidden]{display:none!important}
+.elf-judge--overlay{position:absolute;z-index:11;left:5px;right:5px;top:5px;width:auto;max-width:96%;align-items:center}
+.elf-judge[data-side=right]{flex-direction:row-reverse}
+.elf-judge-portrait{display:block;width:var(--judge-w);height:auto;flex:0 0 var(--judge-w);object-fit:contain;filter:drop-shadow(0 2px 3px #132d4960);position:relative;z-index:2}
+.elf-judge-bubble{position:relative;background:linear-gradient(#fff,#f5faff);border:2px solid #4284a9;border-radius:13px;box-shadow:0 3px 0 #2c547c45,0 3px 8px #0b253530;padding:9px 12px;flex:1;min-width:0;max-width:250px;text-align:center;font:750 clamp(12px,3.4vw,16px)/1.27 Fredoka,ui-rounded,system-ui,sans-serif}
+.elf-judge-bubble::before{content:"";position:absolute;top:48%;left:-7px;width:11px;height:11px;background:#fbfdff;border-left:2px solid #4284a9;border-bottom:2px solid #4284a9;transform:rotate(45deg)}
+.elf-judge[data-side=right] .elf-judge-bubble::before{left:auto;right:-7px;transform:rotate(225deg)}
+.elf-judge--overlay[data-side=right]{justify-content:flex-start}
+.elf-judge--inline{--judge-w:clamp(65px,25%,112px);width:100%;margin:6px 0 9px;justify-content:center}
+.elf-judge--intro{--judge-w:clamp(100px,37%,190px);width:100%;min-height:180px;justify-content:center;align-items:center}
+.elf-judge--intro .elf-judge-bubble{font-size:clamp(14px,4.5vw,19px);padding:14px 12px}
+.judge-intro-buttons{display:grid;gap:8px;margin-top:10px}
+.elf-judge:not([hidden]){animation:judge-appear .2s ease-out}
+@keyframes judge-appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.elf-judge{animation:none!important}}
+@media(max-height:300px){.elf-judge--overlay{--judge-w:62px}.elf-judge-bubble{font-size:11px;padding:6px 8px}}

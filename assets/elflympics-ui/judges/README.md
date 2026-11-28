@@ -1,0 +1,2 @@
+# Official Elflympics judges
+Callie Ender (Cal) and Adam Venting (Ad). All eight original poses must be PNG RGBA assets, with no speech bubbles or labels. Place manifest.json and cal/ad-full/badge-left/right.png in this directory. The shared component uses live text and a separate bubble. It does not activate until the artwork manifest and requested PNG are available. Jigsaw retains the existing caption fallback until then. Never use substitute drawings.
