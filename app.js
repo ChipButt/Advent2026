@@ -382,7 +382,7 @@ function entryImageChoices(){
  const host=$("entryPictures");if(!host)return;const options=jigsawPracticeImages[$("entryDifficulty").value];host.replaceChildren();
  for(const [id,title] of options){const label=document.createElement("label");label.className="entry-picture";const input=document.createElement("input");input.type="radio";input.name="entryPicture";input.value=id;input.checked=!host.children.length;const img=document.createElement("img");img.src="./games/jigsaw/assets/christmas/"+id+".webp";img.alt="";const span=document.createElement("span");span.textContent=title;label.append(input,img,span);host.append(label);}
 }
-const demoCaptions={"jigsaw":"Drag. Snap. Complete the picture.","tiny-ski-run":"Carve through gates. Dodge obstacles.","workshop-watch":"Build snowmen. Defend the presents.","block-breaker":"Bounce the ball. Break the ice.","santa-invaders":"Move. Fire. Defeat the invaders.","festive-blocks":"Drag blocks. Clear full lines.","santa-letter-sort":"Read the letter. Pick the right sack.","christmas-dash":"Jump, duck and collect presents.","north-pole-pizzeria":"Top, bake and serve the perfect pizza.","snowy-crossing":"Hop across the ice. Avoid creatures.","present-stack":"Push, jump and clear rows of presents.","chimney-drop-in":"Steer Santa through the chimney.","santas-sorting-shift":"Drag parcels into the correct bins.","snow-shoveller":"Clear snow and carry it to the furnace.","snowball-knockdown":"Aim and knock down every present.","santas-arrow-escape":"Release arrows with a clear exit.","christmas-potion-sort":"Pour matching colours. Sort the bottles.","gift-bubble-shooter":"Aim. Match ornaments. Free the gifts.","snowy-sweets":"Swap sweets. Create powerful matches.","shift-in-maze":"Shift the maze and collect relics.","ice-links":"Join checkpoints without crossing bridges.","christmas-village-hunt":"Explore, dodge enemies and collect gifts.","word-salad":"Trace neighbouring letters to find words.","fourfold":"Unlock words. Find four connected groups."};
+const demoCaptions={"jigsaw":"Pop each piece into its place.","tiny-ski-run":"Ski through the gates and watch out for obstacles!","workshop-watch":"Build your snowman defenders to keep the presents safe.","block-breaker":"Keep the ball bouncing until you've broken all the ice.","santa-invaders":"Keep moving and throw snowballs at those invaders!","festive-blocks":"Fit the blocks together to clear whole rows or columns.","santa-letter-sort":"Read each letter and pop it into the right sack.","christmas-dash":"Jump over obstacles, duck under them and grab those presents!","north-pole-pizzeria":"Make each pizza just the way your customer likes it.","snowy-crossing":"Hop across the ice, but watch out for the creatures!","present-stack":"Push and jump to clear full rows of presents.","chimney-drop-in":"Guide Santa down the chimney without hitting anything.","santas-sorting-shift":"Pop each parcel into the right bin before it gets past you.","snow-shoveller":"Shovel the snow, then take it to the furnace.","snowball-knockdown":"Aim your snowballs and knock all the presents down.","santas-arrow-escape":"Tap an arrow when there's a clear path out.","christmas-potion-sort":"Pour matching colours together until the bottles are sorted.","gift-bubble-shooter":"Match the ornaments to free the trapped presents.","snowy-sweets":"Swap two sweets to make a match of three or more.","shift-in-maze":"Shift the maze to open a path to your relics.","ice-links":"Join the checkpoints with bridges, but don't cross them.","christmas-village-hunt":"Explore the village and grab as many presents as you can!","word-salad":"Trace through neighbouring letters to find the hidden words.","fourfold":"Unlock the words, then find four groups of four."};
 let entryJudge=null;
 function updateEntryJudge(){
  if(!window.ElfJudges||!state.selected||state.selected.game.key==="jigsaw")return;
@@ -394,13 +394,61 @@ function updateEntryJudge(){
 }
 function resetEntryJudge(){if(entryJudge)entryJudge.hide();$("eventDescription").hidden=false;}
 const introLines=[
- ["cal","left","Hi! I'm Callie Ender, but you can call me Cal. Welcome to the Elflympics!"],
- ["ad","right","And I'm Adam Venting — Ad for short. We'll be your official judges."],
- ["cal","left","A new event unlocks every day from 1 to 24 December. Unlocked events stay open until Christmas Eve."],
- ["ad","right","Practise as often as you like. You get one official attempt per unlocked event each UK calendar day."],
- ["cal","left","Your latest official result replaces the previous one, even if your new result is worse. Starting an attempt uses it."],
- ["ad","right","Event rankings earn championship points. First gets 100 and an untied last place gets 1. Missing or unfinished results score zero. Tied results share points."],
- ["cal","left","The overall championship has a maximum of 2,400 points. Good luck, and let the games begin!"]
+ [
+  "cal",
+  "left",
+  "Hello! I'm Callie Ender, but everyone calls me Cal. Welcome to the Elflympics!"
+ ],
+ [
+  "ad",
+  "right",
+  "And I'm Adam Venting. Just call me Ad! Cal and I will be your judges."
+ ],
+ [
+  "cal",
+  "left",
+  "There's a new event to discover every day in December, right up to Christmas Eve."
+ ],
+ [
+  "ad",
+  "right",
+  "Once an event opens, you can come back and play it right up to Christmas Eve."
+ ],
+ [
+  "cal",
+  "left",
+  "Not sure how to play? We'll show you! Then have as many practice goes as you like."
+ ],
+ [
+  "ad",
+  "right",
+  "Ready to compete? You get one official go at each open event every day, on UK time."
+ ],
+ [
+  "cal",
+  "left",
+  "Starting your official go uses that day's attempt. Your newest result replaces your old one, even if it's worse."
+ ],
+ [
+  "ad",
+  "right",
+  "Your ranking in each event earns points. First place gets 100 and an untied last place gets one."
+ ],
+ [
+  "cal",
+  "left",
+  "If you tie, you'll share the points. Miss an event or don't finish your attempt, and you'll get zero for it."
+ ],
+ [
+  "ad",
+  "right",
+  "With 24 events, there are 2,400 points up for grabs. Think you can take the top spot?"
+ ],
+ [
+  "cal",
+  "left",
+  "Good luck! Let's get those games started!"
+ ]
 ];
 let introJudge=null,introPage=0;
 async function openJudgeIntro(){
@@ -603,7 +651,7 @@ window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void
 // Update the day and unlocks if the page remains open across UK midnight.
 setInterval(()=>{const previous=calendarRevision.split("|",1)[0];if(previous!==today()){calendarRevision="";void loadEvents().then(renderCalendar);}},30000);
 async function boot(){
- if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W8 · 28 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
+ if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W8.1 · 28 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
  state.session=workshop?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){

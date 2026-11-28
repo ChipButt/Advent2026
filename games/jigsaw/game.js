@@ -148,7 +148,7 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  const say=async(s,anchor)=>{
   const step=s.startsWith("Tap")?"1":s.startsWith("Drag")?"2":"3";
   caption.dataset.step=step;action.textContent=copy[s][0];detail.textContent=copy[s][1];
-  if(judge){const ok=await judge.show({judge:"cal",side:anchor&&anchor.x<stage.clientWidth/2?"right":"left",text:s,anchor});caption.hidden=ok;}
+  if(judge){const ok=await judge.show({judge:"cal",side:anchor&&anchor.x<stage.clientWidth/2?"right":"left",text:step==="1"?"Tap a piece to pick it up.":step==="2"?"Keep your finger down and drag it onto the board.":"Let go in the right spot and it'll snap into place!",anchor});caption.hidden=ok;}
   else caption.hidden=false;
   for(const dot of dots.children)dot.classList.toggle("current",dot.dataset.index===step);
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&caption.animate)caption.animate([{opacity:.15,transform:"translateY(-3px)"},{opacity:1,transform:"translateY(0)"}],{duration:220,easing:"ease-out"});
