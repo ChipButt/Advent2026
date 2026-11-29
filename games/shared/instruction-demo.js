@@ -14,7 +14,7 @@ const titleOnly=["jigsaw","block-breaker","festive-blocks","snowy-sweets","bridg
 const hideHeader=titleOnly.includes(demoGame);
 let chromeCSS=hideHeader?"body .app>header:first-child,body .shell>header:first-child,body main>header:first-child,body .gameFrame>header:first-child,body .game>header:first-child,body .gameShell>header:first-child,body .game-frame>header:first-child,body .game-app>header:first-child,body .app-shell>header:first-child,body header.topbar,body header.top,body header.headbar,body header.nav{display:none!important}":"";
 if(["block-breaker","festive-blocks","snowy-sweets"].includes(demoGame))chromeCSS+="body .app{grid-template-rows:minmax(0,1fr)!important}body .app>header.hud{display:none!important}";
-if(demoGame==="word-salad")chromeCSS+="body .shell>.title,body .shell>.difficultyRow,body .shell>.bottomNav,body .shell>footer{display:none!important}";
+if(demoGame==="word-salad")chromeCSS+="body .shell>.title,body .shell>.difficultyRow,body .shell>.bottomNav,body .shell>footer{display:none!important}body .shell{padding:6px 14px!important}body .panel{padding:10px!important}body .board{max-width:min(100%,270px)!important}body .words{margin:5px 0 8px!important}body .subcontrols{margin-top:6px!important}";
 if(demoGame==="shift-in-maze")chromeCSS+="body #shellHeader,body .gameHud>#menuBtn{display:none!important}body .gameHud{grid-template-columns:minmax(0,1fr) auto!important}";
 if(["workshop-watch","santa-invaders","tiny-ski-run","snowy-crossing","christmas-dash","christmas-village-hunt","santas-arrow-escape"].includes(demoGame)){
  chromeCSS+="body header.hud>a,body header.hud>button,body header.hud>.brand,body header#hud>a,body header#hud>button{display:none!important}";
