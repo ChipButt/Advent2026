@@ -1,5 +1,7 @@
 // Elflympics Cookie Co. deterministic workshop rules. No persistent upgrades.
 export const shapes={"star":[[0.5,0.07],[0.6175570504584946,0.3381966011250105],[0.908954302006916,0.3671226924187726],[0.6902113032590307,0.5618033988749895],[0.7527476584857635,0.8478773075812274],[0.5,0.7],[0.24725234151423658,0.8478773075812274],[0.3097886967409693,0.5618033988749895],[0.09104569799308393,0.36712269241877266],[0.3824429495415054,0.3381966011250105]],"tree":[[0.5,0.07],[0.71,0.35],[0.64,0.35],[0.82,0.59],[0.74,0.59],[0.91,0.79],[0.6,0.79],[0.6,0.91],[0.4,0.91],[0.4,0.79],[0.09,0.79],[0.26,0.59],[0.18,0.59],[0.36,0.35],[0.29,0.35]],"gingerbread":[[0.39,0.12],[0.5,0.085],[0.61,0.12],[0.65,0.23],[0.61,0.34],[0.76,0.34],[0.9,0.45],[0.84,0.54],[0.68,0.49],[0.64,0.61],[0.76,0.83],[0.68,0.91],[0.57,0.89],[0.5,0.72],[0.43,0.89],[0.32,0.91],[0.24,0.83],[0.36,0.61],[0.32,0.49],[0.16,0.54],[0.1,0.45],[0.24,0.34],[0.39,0.34],[0.35,0.23]],"snowman":[[0.5,0.07],[0.62,0.1],[0.69,0.19],[0.68,0.3],[0.64,0.36],[0.76,0.42],[0.81,0.54],[0.78,0.64],[0.86,0.76],[0.82,0.87],[0.68,0.93],[0.32,0.93],[0.18,0.87],[0.14,0.76],[0.22,0.64],[0.19,0.54],[0.24,0.42],[0.36,0.36],[0.32,0.3],[0.31,0.19],[0.38,0.1]]};
+// Fit every cutter with clearance inside the original radius-.43 dough disc.
+for(const p of Object.values(shapes)){const r=Math.max(...p.map(([x,y])=>Math.hypot(x-.5,y-.5))),k=.395/r;for(const v of p){v[0]=.5+(v[0]-.5)*k;v[1]=.5+(v[1]-.5)*k;}}
 export const names={"star":"Star","tree":"Christmas tree","gingerbread":"Gingerbread person","snowman":"Snowman","red":"Red","green":"Green","blue":"Blue","white":"White","sprinkles":"Rainbow sprinkles","chocolate":"Chocolate drops","gummy":"Gummy bears","stars":"Candy stars"};
 export const colors={"red":"#e34b58","green":"#5bbf78","blue":"#6eace9","white":"#fff5de"};
 export const recipes=[["star","green",true,{"chocolate":3},3.8],["tree","red",false,{"gummy":3,"stars":2},4.1],["snowman","white",true,{"chocolate":4},4.3],["gingerbread","blue",false,{"gummy":4},4],["tree","green",true,{"stars":3,"gummy":2},4.1],["star","blue",false,{"chocolate":3,"stars":3},3.8],["snowman","red",true,{"gummy":3},4.3],["gingerbread","white",true,{"chocolate":2,"stars":3},4],["star","white",true,{"gummy":2,"stars":3},3.8],["tree","blue",false,{"chocolate":4,"stars":2},4.1],["gingerbread","green",true,{"gummy":3,"chocolate":2},4],["snowman","blue",false,{"chocolate":3,"gummy":3},4.3]];
@@ -15,17 +17,39 @@ export function makeOrder(index){
  const r=recipes[index%recipes.length];return {shape:r[0],frost:r[1],sprinkles:r[2],toppings:{...r[3]},bake:r[4]};
 }
 
-export function newCookie(){return {shape:null,bake:null,frost:{},sprinkles:{},toppings:[]}}
+export function newCookie(){return {shape:null,bake:null,frost:{},frostMarks:[],sprinkles:{},sprinklePieces:[],sprinkleMarks:[],toppings:[]}}
 
+const cellCache=new Map();
 export function cells(shape){
- let a=[];for(let y=0;y<gridSize;y++)for(let x=0;x<gridSize;x++){let px=(x+.5)/gridSize,py=(y+.5)/gridSize;if(inside(shape,px,py,.89))a.push({x:px,y:py,key:y*gridSize+x});}return a;
+ if(cellCache.has(shape))return cellCache.get(shape);
+ let a=[];for(let y=0;y<gridSize;y++)for(let x=0;x<gridSize;x++){let px=(x+.5)/gridSize,py=(y+.5)/gridSize;if(inside(shape,px,py,.89))a.push({x:px,y:py,key:y*gridSize+x});}cellCache.set(shape,a);return a;
 }
 
+// Physical brush marks are separate from the coverage sample grid. Sprinkles
+// are individual sweets distributed around the player's actual stroke.
 export function brush(cookie,kind,x,y){
- if(!cookie.shape||!Number.isFinite(x)||!Number.isFinite(y)||!(kind==="sprinkles"||Object.hasOwn(colors,kind)))return false;
- let target=kind==="sprinkles"?cookie.sprinkles:cookie.frost,changed=false;
- for(const c of cells(cookie.shape)){if(Math.hypot(c.x-x,c.y-y)<=.115&&target[c.key]!==kind){target[c.key]=kind;changed=true;}}
- return changed;
+ if(!cookie.shape||!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>1||y>1||!(kind==="sprinkles"||Object.hasOwn(colors,kind)))return false;
+ const list=cells(cookie.shape);
+ if(!list.some(c=>Math.hypot(c.x-x,c.y-y)<=.115))return false;
+ if(kind==="sprinkles"){
+  const marks=cookie.sprinkleMarks;if(marks.some(m=>Math.hypot(m.x-x,m.y-y)<.028)||marks.length>=700)return false;
+  marks.push({x,y});let state=((Math.round(x*1e5)*73856093)^(Math.round(y*1e5)*19349663)^marks.length)>>>0;
+  const rand=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296};
+  for(let i=0;i<14;i++){const angle=rand()*Math.PI*2,r=Math.sqrt(rand())*.078,px=x+Math.cos(angle)*r,py=y+Math.sin(angle)*r;
+   if(!inside(cookie.shape,px,py,.87))continue;
+   if(cookie.sprinklePieces.some(p=>Math.hypot(p.x-px,p.y-py)<.010))continue;
+   cookie.sprinklePieces.push({x:px,y:py,angle:rand()*Math.PI*2,color:Math.floor(rand()*6),length:.009+rand()*.009});
+   for(const c of list)if(Math.hypot(c.x-px,c.y-py)<=.048)cookie.sprinkles[c.key]="sprinkles";
+  }
+  return true;
+ }
+ const marks=cookie.frostMarks,last=marks.at(-1);
+ if(last&&last.kind===kind&&Math.hypot(last.x-x,last.y-y)<.013)return false;
+ let changed=false;
+ for(const c of list)if(Math.hypot(c.x-x,c.y-y)<=.115&&cookie.frost[c.key]!==kind){cookie.frost[c.key]=kind;changed=true;}
+ if(!changed&&marks.some(m=>m.kind===kind&&Math.hypot(m.x-x,m.y-y)<.023))return false;
+ if(marks.length>=2000)return false;
+ marks.push({kind,x,y});return true;
 }
 
 export function place(cookie,kind,x,y){

@@ -699,6 +699,7 @@ function openFrame(game,mode,day=null,attemptId=null){
  const eventDay=day??state.selected?.day;
  if(!Number.isInteger(eventDay)||!isOpen(eventDay)||!eventFor(eventDay)?.is_published||eventFor(eventDay)?.game_key!==game.key){toast("This event is locked.");return;}
  state.race={game,mode,day:eventDay,attemptId,done:false,options:{...state.selected?.options}};
+ $("raceResults").hidden=true;$("raceResultsTable").innerHTML="";$("raceFrame").hidden=false;$("quitRace").textContent="Exit race ×";
  $("raceTitle").textContent=game.name;$("raceType").textContent=workshop?(mode==="preview"?"EVENT ATTEMPT · WORKSHOP TEST":"PRACTICE · WORKSHOP TEST"):mode==="official"?"OFFICIAL RACE · ATTEMPT RESERVED":"UNLIMITED PRACTICE";
  $("raceMessage").hidden=true;$("raceMessage").textContent="";
  $("raceLoading").hidden=false;$("raceLoadingText").textContent="Loading event…";$("raceRetryBack").hidden=true;
@@ -722,19 +723,59 @@ function exitRace(){
  if(workshop)openEvent(r.game,r.day);
  if(r.mode==="official")loadPlayer().then(()=>{toast(r.done?"Official result recorded.":"Official attempt used. You can practise or retry tomorrow.");});
 }
+function resultsTable(data,measure){
+ const posCounts=new Map();data.forEach(x=>posCounts.set(x.position,(posCounts.get(x.position)||0)+1));
+ return data.length?table(["Place","Competitor",measure==="seconds"?"Time (s)":"Score","Event points"],data.map(x=>'<tr class="'+(x.player_id===state.session?.user?.id?"me":"")+'"><td class="num">'+rankCell(x.position,(posCounts.get(x.position)||0)>1)+'</td><td>'+clean(x.display_name)+'</td><td>'+clean(Number(x.result).toLocaleString())+'</td><td>'+clean(x.event_points)+'</td></tr>')):'<div class="empty">Nobody has completed an official race in this event yet.</div>';
+}
+async function refreshRaceResults(r){
+ if(state.race!==r||!r.done)return;
+ const host=$("raceResultsTable");host.innerHTML='<div class="empty">Loading current standings…</div>';$("raceResultsRefresh").disabled=true;
+ try{
+  if(workshop){host.innerHTML='<div class="empty">Workshop test — official standings are not connected here. No test score enters the competition.</div>';return;}
+  if(!ready){host.innerHTML='<div class="empty">Official standings are not connected yet.</div>';return;}
+  const data=await api("event_standings?select=position,display_name,result,event_points,player_id&day=eq."+encodeURIComponent(r.day)+"&order=position.asc",{auth:!!state.session});
+  if(state.race!==r)return;
+  host.innerHTML=resultsTable(data||[],r.game.measure);
+  const mine=(data||[]).find(x=>x.player_id===state.session?.user?.id);
+  $("raceResultPlace").textContent=mine?"Official position: "+mine.position+" of "+data.length+(r.mode==="official"?" · "+mine.event_points+" championship points":" · practice score not included"):"";
+ }catch(e){if(state.race===r)host.innerHTML='<div class="empty">Standings could not be loaded. Use Refresh standings to retry.</div>';}
+ finally{if(state.race===r)$("raceResultsRefresh").disabled=false;}
+}
+function displayRaceResults(r,score,details){
+ $("raceResultsTitle").textContent=r.game.name;
+ $("raceResultScore").textContent=score.toLocaleString(undefined,{maximumFractionDigits:3});
+ $("raceResultUnit").textContent=r.game.measure==="seconds"?"SECONDS":"POINTS";
+ $("raceResultMode").textContent=r.mode==="official"?"OFFICIAL RESULT":r.mode==="preview"?"WORKSHOP EVENT TEST":"PRACTICE RESULT";
+ $("raceResultPlace").textContent="";
+ const box=$("raceResultDetails");box.replaceChildren();
+ if(r.game.key==="north-pole-pizzeria"&&details&&typeof details==="object"){
+  for(const [key,label,suffix] of [["served","Served",""],["accepted","Accepted",""],["rejected","Rejected",""],["accuracy","Avg. accuracy","%"],["best","Best cookie"," pts"]]){
+   const n=details[key];if(!Number.isFinite(n)||n<0)continue;
+   const item=document.createElement("div"),l=document.createElement("small"),v=document.createElement("strong");l.textContent=label;v.textContent=n+suffix;item.append(l,v);box.append(item);
+  }
+ }
+ box.hidden=!box.childElementCount;
+ $("raceFrame").hidden=true;$("raceLoading").hidden=true;$("raceMessage").hidden=true;$("raceResults").hidden=false;$("raceResults").scrollTop=0;$("quitRace").textContent="Done ×";$("raceResultsDone").focus({preventScroll:true});
+ $("raceResultNotice").textContent=r.mode==="official"?"Saving official result…":r.mode==="preview"?"Workshop test result — not ranked.":"Practice only — this result does not change the leaderboard.";
+ $("raceResultsRefresh").onclick=()=>void refreshRaceResults(r);
+ $("raceResultsDone").onclick=()=>exitRace();
+}
 async function finishedGame(event){
  const r=state.race;
  if(!r||event.origin!==location.origin||event.source!==$("raceFrame").contentWindow)return;
- const payload=event.data;if(payload?.type==="elflympics-practice-complete"&&payload.game===r.game.key&&r.mode==="practice"){exitRace();entryShowHow("Practice complete · "+Number(payload.score).toLocaleString()+" "+r.game.measure);return;}if(payload?.type==="elflympics-exit"&&payload.game==="jigsaw"&&r.game.key==="jigsaw"){exitRace();return;}if(r.done||!payload||payload.type!=="elflympics-finish"||payload.game!==r.game.key)return;
+ const payload=event.data;
+ if(payload?.type==="elflympics-exit"&&payload.game===r.game.key){exitRace();return;}
+ if(r.done||!payload||payload.game!==r.game.key)return;
+ const practiceComplete=payload.type==="elflympics-practice-complete"&&r.mode==="practice";
+ if(payload.type!=="elflympics-finish"&&!practiceComplete)return;
+ if(r.mode==="official"&&(payload.version!==1||payload.attemptId!==r.attemptId))return;
  const score=Number(payload.score);if(!Number.isFinite(score)||score<0||score>1000000000)return;
- r.done=true;
- if(workshop&&r.mode==="practice"){exitRace();entryShowHow("Practice complete · "+score.toLocaleString()+" "+r.game.measure);return;}
- let note="Practice finished · "+score.toLocaleString()+" "+r.game.measure+". Practice scores do not enter the leaderboard.";
+ r.done=true;displayRaceResults(r,score,payload.details);
  if(r.mode==="official"){
-  try{await rpc("complete_elf_race",{p_attempt_id:r.attemptId,p_score:score});note="Official result saved: "+score.toLocaleString()+" "+r.game.measure+". Your standings will update.";await loadPlayer();}
-  catch(e){note="Official result could not be saved: "+e.message+" Contact the organiser with your race details.";r.done=false;}
+  try{await rpc("complete_elf_race",{p_attempt_id:r.attemptId,p_score:score});if(state.race===r)$("raceResultNotice").textContent="Official result saved.";await loadPlayer();}
+  catch(e){if(state.race===r)$("raceResultNotice").textContent="Official result could not be saved: "+e.message+" Contact the organiser.";}
  }
- $("raceMessage").textContent=note;$("raceMessage").hidden=false;if(r.mode==="official"&&r.done){$("raceFrame").style.pointerEvents="none";$("quitRace").focus();}
+ if(state.race===r)await refreshRaceResults(r);
 }
 async function showBoard(day,name){
  $("boardTitle").textContent=name;$("eventTable").innerHTML='<div class="empty">Loading official standings…</div>';$("boardDialog").showModal();
