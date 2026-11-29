@@ -52,7 +52,8 @@ class Game {
   this.lives--;this.event('hit',{x:p.x+.35,y:p.y});
   if(this.lives<=0){this.end('out-of-hearts');return;}
   p.invulnerable=1.8;
-  p.vy=-5.8;
+  p.vy=0;
+  p.grounded=false;
   p.x=clamp(p.x,0,COLS-W);
   this.event('hurt');
  }
@@ -64,9 +65,34 @@ class Game {
   const p=this.player;
   return x<p.x+W-.08 && x+1>p.x+.08 && y<p.y+H-.08 && y+1>p.y+.08;
  }
+ supportAt(x,y){
+  const feet=y+H,row=Math.round(feet);
+  if(Math.abs(feet-row)>0.002)return false;
+  if(row===ROWS)return true;
+  if(row<0||row>=ROWS)return false;
+  for(let c=0;c<COLS;c++)if(this.board[row][c]&&x+W-.07>c&&x+.07<c+1)return true;
+  return false;
+ }
+ resolveOverlap(){
+  const p=this.player;
+  if(!this.blockAt(p.x,p.y))return;
+  // Find the closest genuinely clear standing space, rather than bouncing inside a box.
+  let best=null;
+  for(let row=0;row<=ROWS;row++)for(let col=0;col<COLS;col++){
+   const x=col+(1-W)/2,y=row-H;
+   if(y<0||this.blockAt(x,y)||!this.supportAt(x,y))continue;
+   if(this.incoming.some(b=>b.col<x+W&&b.col+1>x&&b.y<y+H&&b.y+1>y))continue;
+   const distance=Math.abs(p.x-x)+Math.abs(p.y-y)*1.4;
+   if(!best||distance<best.distance)best={x,y,distance};
+  }
+  if(best){p.x=best.x;p.y=best.y;p.vy=0;p.grounded=true;}
+  else this.end('stack-overflow');
+ }
  movePlayer(dt,input){
   const p=this.player;
   const direction=(input.right?1:0)-(input.left?1:0);
+  const oldX=p.x;
+  p.grounded=p.vy>=0&&this.supportAt(p.x,p.y);
   if(direction)p.face=direction;
   if(input.jump&&p.grounded){p.vy=-10.7;p.grounded=false;this.event('jump');}
   const dx=direction*4.15*dt;
@@ -80,8 +106,13 @@ class Game {
      else break;
     }else p.x=nx;
    }
-   if(p.grounded)p.walk+=dt*11;
   }
+  const moved=Math.abs(p.x-oldX);
+  p.moving=moved>0.00001;
+  if(p.moving)p.walk+=moved*3;
+  else p.walk=0;
+  // A supported foot remains exactly on the surface until stepping off or jumping.
+  if(p.vy>=0&&this.supportAt(p.x,p.y)){p.vy=0;p.grounded=true;return;}
   // Vertical movement uses small substeps to avoid tunnelling through gifts.
   p.vy=Math.min(13,p.vy+25*dt);
   const dy=p.vy*dt,steps=Math.max(1,Math.ceil(Math.abs(dy)/.1));
@@ -90,6 +121,15 @@ class Game {
    const ny=p.y+dy/steps;
    if(ny>=ROWS-H){p.y=ROWS-H;p.vy=0;p.grounded=true;break;}
    if(ny<0){p.y=0;p.vy=0;break;}
+   // Sweep the feet against the exact top surface (no inset-based sinking).
+   if(p.vy>=0){
+    let landing=null;
+    for(let row=Math.max(0,Math.ceil(p.y+H-0.000001));row<ROWS&&row<=ny+H;row++){
+     for(let col=0;col<COLS;col++)if(this.board[row][col]&&p.x+W-.07>col&&p.x+.07<col+1){landing=row;break;}
+     if(landing!==null)break;
+    }
+    if(landing!==null){p.y=landing-H;p.vy=0;p.grounded=true;break;}
+   }
    const b=this.blockAt(p.x,ny);
    if(!b){p.y=ny;continue;}
    if(p.vy<0){
@@ -100,7 +140,7 @@ class Game {
    }
    break;
   }
-  if(p.grounded&&direction===0)p.walk=0;
+
  }
  settleBoard(){
   for(let r=ROWS-2;r>=0;r--)for(let c=0;c<COLS;c++){
@@ -166,6 +206,8 @@ class Game {
   this.fallWait+=dt;
   while(this.fallWait>=.115){this.fallWait-=.115;this.settleBoard();}
   this.updateIncoming(dt);
+  if(this.status==='over')return;
+  this.resolveOverlap();
   if(this.status==='over')return;
   this.spawnWait-=dt;
   if(this.spawnWait<=0){
