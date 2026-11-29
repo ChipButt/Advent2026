@@ -46,3 +46,30 @@ button,a{font:inherit;-webkit-tap-highlight-color:transparent}button{color:inher
 .gameStage{min-width:0;grid-template-columns:minmax(0,1fr)}
 .playFrame{width:min(390px,calc(100vw - 16px),calc((100dvh - 90px) * .6));height:auto;max-height:650px;aspect-ratio:390 / 650;justify-self:center;align-self:center}
 @media(min-width:760px){.playFrame{width:min(390px,calc((100dvh - 95px) * .6))}}
+
+/* V14: frosted North Pole arcade, no external art dependency. */
+html,body{background:#071a2c;color:#f2fbff}
+.app{background:radial-gradient(ellipse at 50% 4%,#26536d 0%,#0f293d 40%,#071827 100%);background-blend-mode:normal}
+.hud{background:linear-gradient(180deg,#1b4059,#0c263b);border-bottom:1px solid #8ac7e0;box-shadow:0 4px 15px #03111e70}
+.titleEdition{font-size:8px;letter-spacing:.22em;color:#ffdfa0}
+.titleStack h1{font-size:clamp(17px,5vw,24px);letter-spacing:.06em;text-shadow:0 2px 0 #092037,0 0 14px #a5e5ff38}
+.levelName{font-size:11px;color:#c2e7f6;letter-spacing:.02em}
+.roundAsset{border-radius:50%;border:1px solid #a1d5e899;background-image:linear-gradient(180deg,#386f8b,#17435e);box-shadow:inset 0 1px 1px #e7f9ff50,0 3px 0 #071b2e}
+.backButtonAsset{background-image:linear-gradient(180deg,#cf5260,#92213e)}
+.settingsButtonAsset{background-image:linear-gradient(180deg,#339c83,#165c55)}
+.playFrame{border:4px solid #a8ddf2;border-image:none;border-radius:17px;overflow:hidden;box-shadow:0 0 0 2px #345b76,0 0 0 6px #0b2034,0 10px 32px #020d1dba,inset 0 0 14px #80d8ff60;background:#081e32}
+#gameCanvas{border-radius:12px;background:#0a2035}
+.panel{border:2px solid #a8dced;border-image:none;border-radius:22px;background:linear-gradient(150deg,#24516a,#102c42 48%,#0a2035);box-shadow:0 0 0 4px #0b253b,0 16px 40px #020c1ad0,inset 0 1px 2px #d9f7ff66}
+.panelHeading h2,.resultPanel h2{color:#f5fdff;text-shadow:0 2px 0 #072134}
+.panelHeading span,.resultKicker{font-size:9px;color:#ffdfa0}
+.howToCopy span,.resultPanel p{color:#c7dfed}
+.statCard,.powerLegend span,.resultStats span{background:#0b263b;border-color:#47738b}
+.statCard span,.resultStats span{color:#b5ddeb}
+.assetAction{border-radius:11px;border:1px solid #a9d9e6aa;background-image:linear-gradient(180deg,#5590ac,#27516f);box-shadow:inset 0 1px 0 #e0f7ff66,0 3px 0 #071d30;color:#fff;font-size:14px}
+.primaryAction{background-image:linear-gradient(180deg,#3ba989,#187058);border-color:#8de0bb}
+.dangerAction{background-image:linear-gradient(180deg,#d75864,#a22e45);border-color:#efadb0}
+.secondaryAction img{filter:none}
+.settingButton{border-radius:11px;border:1px solid #8bbbd0;background-image:linear-gradient(180deg,#d8eff7,#90bfd5);box-shadow:0 3px 0 #0a2035}
+.powerToast{background:#10344a;border-color:#9cdaf1;box-shadow:0 4px 18px #020f20b0}
+@media(max-width:380px){.playFrame{border-width:3px;border-image:none}.panel{border-width:2px;border-image:none}.titleEdition{font-size:7px}.levelName{font-size:10px}.assetAction{font-size:12px}}
+@media(max-height:610px){.titleEdition{font-size:7px}.levelName{font-size:9px}.titleStack h1{font-size:17px}}
