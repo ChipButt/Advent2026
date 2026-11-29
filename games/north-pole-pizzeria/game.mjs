@@ -1,4 +1,4 @@
-import {shapes,names,colors,gridSize,roundSeconds,frostRadius,frostCorners,makeOrder,newCookie,cells,brush,place,inside,evaluate} from './engine.mjs?v=cookie3';
+import {shapes,names,colors,gridSize,roundSeconds,frostRadius,frostCorners,standards,coverage,makeOrder,newCookie,cells,brush,place,inside,evaluate} from './engine.mjs?v=cookie4';
 function portrait(kind){
   const skin=kind==='santa'?'#f3bf9e':kind==='reindeer'?'#c99065':kind==='snow'?'#fff2e4':'#f2bb93';
   const hat=kind==='santa'?'#bb433e':kind==='snow'?'#3d6a68':'#268367';
@@ -29,7 +29,7 @@ function portrait(kind){
  let cookie=newCookie(),order=makeOrder(0),stage="cut",selected=null,index=0,score=0,accepted=0,results=[],last=null,deadline=0,bakeStart=0,running=false,done=false,history=[],stroke=null;
  const people=[["Holly","elf"],["Santa","santa"],["Rudy","reindeer"],["Frosty","snow"]];
  const stageNames={cut:"Cut the dough",oven:"Bake your cookie",frost:"Spread the frosting",decorate:"Decorate your cookie"};
- const stageHelp={cut:"Choose a cutter, then press it into the dough.",oven:"Pull the cookie out while the meter is in the golden zone.",frost:"Choose a colour and drag over the cookie to cover it.",decorate:"Drag to scatter sprinkles. Tap to place individual sweets."};
+ const stageHelp={cut:"Choose a cutter, then press it into the dough.",oven:"Pull the cookie out while the meter is in the golden zone.",frost:"Cover at least 98% with the correct frosting for full marks.",decorate:"If ordered, cover 90% with sprinkles. Match sweet quantities exactly."};
  function shapePath(shape,scale=1){
   const p=shapes[shape];ctx.beginPath();p.forEach(([x,y],i)=>{const a=(.5+(x-.5)*scale)*W,b=(.5+(y-.5)*scale)*H;i?ctx.lineTo(a,b):ctx.moveTo(a,b)});ctx.closePath();
  }
@@ -59,7 +59,7 @@ function portrait(kind){
  function canAct(){return running&&!done&&performance.now()<deadline}
  function hint(){
   const t=stage==="cut"?(cookie.shape?`${names[cookie.shape]} cut · ready to bake`:selected?`Press the ${names[selected].toLowerCase()} cutter into the dough`:"Choose a cookie cutter"):stage==="oven"?"Watch the bake meter":stage==="frost"?(selected?`${names[selected]} frosting · drag to spread`:"Choose a frosting colour"):selected==="sprinkles"?"Drag to scatter rainbow sprinkles":selected?`Tap to add ${names[selected].toLowerCase()}`:"Choose a decoration";
-  $("canvasHint").textContent=t;$("ingredientCost").textContent=stage==="decorate"?String(cookie.toppings.length):stage==="frost"?`${Math.round(Object.keys(cookie.frost).length/Math.max(1,cells(cookie.shape).length)*100)}%`:stage==="cut"?(cookie.shape?names[cookie.shape]:"Not cut"):"Baking";
+  $("canvasHint").textContent=t;const cov=coverage(order,cookie);$("readoutName").textContent=stage==="decorate"?(selected==="sprinkles"?"SPRINKLES ":"SWEETS "):stage==="frost"?"CORRECT ICING ":"COOKIE ";$("ingredientCost").textContent=stage==="decorate"?(selected==="sprinkles"?`${Math.floor(cov.sprinkles*100)}%`:String(cookie.toppings.length)):stage==="frost"?`${Math.floor(cov.correct*100)}%`:stage==="cut"?(cookie.shape?names[cookie.shape]:"Not cut"):"Baking";
  }
  function refresh(){
   const n=["cut","oven","frost","decorate"].indexOf(stage)+1;
@@ -68,7 +68,7 @@ function portrait(kind){
   $("ingredients").hidden=stage==="oven";$("ovenPanel").hidden=stage!=="oven";$("prepActions").hidden=!["frost","decorate"].includes(stage);
   $("mainBtn").textContent={cut:"BAKE COOKIE",oven:"PULL FROM OVEN",frost:"DECORATE COOKIE",decorate:"SERVE COOKIE"}[stage];$("mainBtn").disabled=stage==="cut"&&!cookie.shape;
   $("readoutName").textContent=stage==="decorate"?"SWEETS ":stage==="frost"?"COVERED ":"COOKIE ";
-  if(stage==="oven"){const max=order.bake+1.9;$("ovenSweetspot").style.left=`${(order.bake-.3)/max*100}%`;$("ovenSweetspot").style.width=`${.6/max*100}%`;}
+  if(stage==="oven"){const max=order.bake+1.9;$("ovenSweetspot").style.left=`${(order.bake-standards.bakePerfect)/max*100}%`;$("ovenSweetspot").style.width=`${2*standards.bakePerfect/max*100}%`;}
   choices();hint();draw();requestAnimationFrame(fitBoard);
  }
  function newOrder(){cookie=newCookie();order=makeOrder(index);stage="cut";selected=null;history=[];stroke=null;refreshTicket();refresh();}
@@ -84,8 +84,8 @@ function portrait(kind){
  }
  function serve(){
   const r=evaluate(order,cookie);results.push(r);score+=r.points;if(r.accepted)accepted++;index++;last=r;
-  $("lastResult").textContent=r.accepted?`+${r.points} points · ${r.quality}% accuracy`:`Rejected · ${r.quality}% accuracy`;
-  $("lastResult").classList.toggle("bad",!r.accepted);$("lastResult").title=`Shape ${r.shape}/20 · Bake ${r.bake}/25 · Frost ${r.frost}/25 · Decorations ${r.decorations}/30`;
+  $("lastResult").textContent=r.accepted?`+${r.points} pts · ${r.quality}%${r.improvement?" · "+r.improvement:" · Perfect!"}`:`Rejected · ${r.reasons[0]||"Accuracy"}`;
+  $("lastResult").classList.toggle("bad",!r.accepted);$("lastResult").title=`Accuracy ${r.quality}% · Shape ${r.shape}/20 · Bake ${r.bake}/25 · Frost ${r.frost}/25 · Sprinkles ${r.sprinkle}/10 · Sweets ${r.sweets}/20`;
   newOrder();
  }
  $("playBtn").onclick=start;
@@ -182,7 +182,7 @@ function portrait(kind){
  function tick(){
   if(running&&!done){const left=Math.max(0,Math.ceil((deadline-performance.now())/1000));$("dayLabel").textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;$("dayLabel").classList.toggle("urgent",left<=15);
    if(left<=0){finish();return;}
-   if(stage==="oven"){const t=(performance.now()-bakeStart)/1000,range=order.bake+1.9;$("ovenFill").style.width=`${Math.min(100,t/range*100)}%`;$("bakePercent").textContent=`${t.toFixed(1)}s`;$("heatLabel").textContent=t<order.bake-.3?"BAKING":t<=order.bake+.3?"PERFECT · REMOVE NOW":t<order.bake+1.05?"GETTING DARK":"BURNT";draw();}
+   if(stage==="oven"){const t=(performance.now()-bakeStart)/1000,range=order.bake+1.9;$("ovenFill").style.width=`${Math.min(100,t/range*100)}%`;$("bakePercent").textContent=`${t.toFixed(1)}s`;$("heatLabel").textContent=t<order.bake-standards.bakePerfect?"BAKING":t<=order.bake+standards.bakePerfect?"PERFECT · REMOVE NOW":t<order.bake+1.05?"GETTING DARK":"BURNT";draw();}
   }
   requestAnimationFrame(tick);
  }
@@ -207,10 +207,10 @@ function portrait(kind){
   for(const y of [.17,.25,.33,.41,.49,.57,.65,.73,.81])await d.gesture(canvas,pt(.17,y),pt(.83,y),200);
   await d.say("When the frosting is ready, move to the decoration station.","#mainBtn");await d.tapAction("#mainBtn",()=>$("mainBtn").click());
   await d.say("Choose rainbow sprinkles and drag across the frosting to scatter them.",'[data-ingredient="sprinkles"]');await select("sprinkles");
-  for(const y of [.25,.4,.55,.7])await d.gesture(canvas,pt(.2,y),pt(.8,y),200);
+  for(const y of [.17,.25,.33,.41,.49,.57,.65,.73,.81])await d.gesture(canvas,pt(.17,y),pt(.83,y),200);
   await d.say("Select the chocolate drops, then tap three places on the cookie.",'[data-ingredient="chocolate"]');await select("chocolate");
   for(const [x,y] of [[.5,.25],[.37,.51],[.63,.51]])await d.press(canvas,100,pt(x,y));
-  await d.say("Tap Serve Cookie. Your score depends on how closely it matches the order.","#mainBtn");await d.tapAction("#mainBtn",()=>$("mainBtn").click());await d.wait(180);
+  await d.say("Tap Serve Cookie. Accuracy earns more points than rushing imperfect cookies.","#mainBtn");await d.tapAction("#mainBtn",()=>$("mainBtn").click());await d.wait(180);
   await d.say("Keep checking the next order: different cookies need different cutters, colours and sweets.","#orderText");
  });
 })();
