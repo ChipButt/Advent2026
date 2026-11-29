@@ -1,0 +1,157 @@
+{
+  "images": [
+    {
+      "file": "easy-polar-bear-parcel.webp",
+      "difficulty": "easy",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 136924,
+      "sha256": "8401eeec3a636895de008776847e948c81a2977986acd2b9adc7e990883d4fba"
+    },
+    {
+      "file": "easy-robin-on-spade.webp",
+      "difficulty": "easy",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 159064,
+      "sha256": "f4e2d5438b69b9d56176bdf6e1a76157c9f297b439f6099b45e69205f7d5606a"
+    },
+    {
+      "file": "easy-sleigh.webp",
+      "difficulty": "easy",
+      "source": "original",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 119914,
+      "sha256": "23db5cbe4cca8a9e5a550030aabd58c6f3e6d1ca92bb2b186e660da0bf816814"
+    },
+    {
+      "file": "easy-snowman.webp",
+      "difficulty": "easy",
+      "source": "original",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 115260,
+      "sha256": "f1bfcf2f43b4846d4120ea61e4a289b388b0ccda9dd6204cb2c77550925bb957"
+    },
+    {
+      "file": "easy-tree.webp",
+      "difficulty": "easy",
+      "source": "original",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 102208,
+      "sha256": "58e74e312ee90cb215b0b7202548770479e7882f9419e43d3635923dee302bc0"
+    },
+    {
+      "file": "hard-bauble-blowers.webp",
+      "difficulty": "difficult",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 600950,
+      "sha256": "87f70f9abacc9eb3605b64fa354e339ba3f5f9c728d0eb63afbb681cecebc109"
+    },
+    {
+      "file": "hard-clockwork-toys.webp",
+      "difficulty": "difficult",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 587122,
+      "sha256": "a04cc5cb0122cbad781164986dfd658f4c03d6e1f42a7a7672cb1704638911d4"
+    },
+    {
+      "file": "hard-ornaments.webp",
+      "difficulty": "difficult",
+      "source": "original",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 586264,
+      "sha256": "13ee1e09f2c3121007cf8cf255f5ff91d26f88918f34700cc05f165cdb8c8f28"
+    },
+    {
+      "file": "hard-village.webp",
+      "difficulty": "difficult",
+      "source": "original",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 577002,
+      "sha256": "51c3756bbf1e68497d382824f9cd99b52cb7c97d8a553eec29df255a575d4192"
+    },
+    {
+      "file": "hard-woodland-feast.webp",
+      "difficulty": "difficult",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 619574,
+      "sha256": "c300139e6f9f4aae050f8001af0393b039bca77221574efecadf06cfee4ee267"
+    },
+    {
+      "file": "hard-workshop.webp",
+      "difficulty": "difficult",
+      "source": "original",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 567180,
+      "sha256": "07451979f7d7c1d53b78ac6e0ab1b0d86ed30296470ca652f5cfaf4986b69b7a"
+    },
+    {
+      "file": "medium-baking.webp",
+      "difficulty": "medium",
+      "source": "original",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 391248,
+      "sha256": "c31ec04e1d19b0b48f4d32beb7d7a6e00b1f6b0a951497e4631cab23bfdc5b65"
+    },
+    {
+      "file": "medium-carol-singers.webp",
+      "difficulty": "medium",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 401144,
+      "sha256": "4d9f7de51fdadef1977f1e468716a9fe3a4417dbaa393461707798bbcc95bd1d"
+    },
+    {
+      "file": "medium-fireplace.webp",
+      "difficulty": "medium",
+      "source": "original",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 393708,
+      "sha256": "0c249daebeacac27e9bb8e72f3e9dd66a6cffb3f6e11e4c679a5b5251c2e201f"
+    },
+    {
+      "file": "medium-florists-bench.webp",
+      "difficulty": "medium",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 440126,
+      "sha256": "b08d5f27e07abc49ebbb824673685f1675b953d17c98333cbaa00323e5aa9ced"
+    },
+    {
+      "file": "medium-market.webp",
+      "difficulty": "medium",
+      "source": "original",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 454714,
+      "sha256": "1e8e3c004ed69b57e9eaf0834a1d251a3c5c698349d9ccdf621d69159c3e3e76"
+    },
+    {
+      "file": "medium-tree-farm.webp",
+      "difficulty": "medium",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 461144,
+      "sha256": "a881c9c4045d83d1813d3da5802beecf08fb8003c9e05af646e7f7441b633767"
+    }
+  ]
+}
