@@ -1,130 +1,53 @@
-// North Pole Pizzeria — original, deterministic shift / order / economy rules.
-export const TOPPINGS={
-  pepperoni:{label:'Pepperoni',day:1,cost:.22,colour:'#bd4b47'},
-  mushroom:{label:'Mushroom',day:2,cost:.18,colour:'#d3b48a'},
-  pepper:{label:'Green pepper',day:3,cost:.16,colour:'#3c9e66'},
-  basil:{label:'Basil',day:4,cost:.14,colour:'#378c48'}
-};
-export const UPGRADES={
-  oven:{name:'Turbo oven',cost:34,detail:'Bakes 30% faster'},
-  patience:{name:'Cosy waiting area',cost:42,detail:'Customers wait 35% longer'},
-  tips:{name:'Festive tip jar',cost:55,detail:'Earn 40% more tips'}
-};
-export const ORDERS_PER_DAY=4;
-const rnd=n=>{let x=n>>>0||1;return()=>{x^=x<<13;x^=x>>>17;x^=x<<5;return(x>>>0)/4294967296}};
-const pick=(r,a)=>a[Math.floor(r()*a.length)];
-export function availableToppings(day){return Object.keys(TOPPINGS).filter(t=>TOPPINGS[t].day<=day);}
-export function requiredCuts(slices){return slices/2;}
-export function makeOrder(day,index){
-  const d=Math.max(1,Math.floor(day)),i=Math.max(0,Math.floor(index));
-  const r=rnd(d*50923+i*9173+619);
-  const available=availableToppings(d);
-  const customer=pick(r,['Holly','Noel','Rudy','Juniper','Pip','Clementine','Ivy','Blizzard','Robin','Merry']);
-  const portraits=['elf','santa','reindeer','snow','elf','santa'];
-  const portrait=portraits[(d*3+i*5+Math.floor(r()*5))%portraits.length];
-  let sauce=true,cheese=true,side='all',slices=6,wellDone=false,toppings=[];
-  if(d===1&&i===0){toppings=[];}
-  else {
-    const complex=Math.min(4,1+Math.floor((d-1)/2));
-    const pool=available.slice();
-    const toppingCount=Math.min(pool.length,Math.max(0,Math.floor(r()*(complex+1))));
-    for(let k=0;k<toppingCount;k++){const j=Math.floor(r()*pool.length);toppings.push(pool.splice(j,1)[0]);}
-    if(d>=2&&r()<.26)sauce=false;
-    if(d>=3&&r()<.15)cheese=false;
-    if(d>=3&&toppings.length&&r()<.35)side=r()<.5?'left':'right';
-    if(d>=2&&r()<.4)slices=pick(r,[4,8]);
-    if(d>=4&&r()<.32)wellDone=true;
-  }
-  const needed={sauce,cheese,toppings,side,slices,wellDone};
-  const ingredients=toppings.map(x=>TOPPINGS[x].label.toLowerCase());
-  let description;
-  if(!toppings.length)description='A classic cheese pizza, please!';
-  else description='Could I have '+ingredients.join(' and ')+' on my pizza?';
-  if(!sauce)description+=' No tomato sauce.';
-  if(!cheese)description+=' Leave off the cheese.';
-  if(side!=='all')description+=' Toppings on the '+side+' half only.';
-  if(slices!==6)description+=' Cut it into '+slices+' slices.';
-  if(wellDone)description+=' Extra crispy, please!';
-  const price=8+2.1*toppings.length+(wellDone?1.5:0)+(side!=='all'?.5:0);
-  return {id:d+'-'+i,day:d,index:i,customer,portrait,needed,description,price:+price.toFixed(2)};
+// Elflympics Cookie Co. deterministic workshop rules. No persistent upgrades.
+export const shapes={"star":[[0.5,0.07],[0.6175570504584946,0.3381966011250105],[0.908954302006916,0.3671226924187726],[0.6902113032590307,0.5618033988749895],[0.7527476584857635,0.8478773075812274],[0.5,0.7],[0.24725234151423658,0.8478773075812274],[0.3097886967409693,0.5618033988749895],[0.09104569799308393,0.36712269241877266],[0.3824429495415054,0.3381966011250105]],"tree":[[0.5,0.07],[0.71,0.35],[0.64,0.35],[0.82,0.59],[0.74,0.59],[0.91,0.79],[0.6,0.79],[0.6,0.91],[0.4,0.91],[0.4,0.79],[0.09,0.79],[0.26,0.59],[0.18,0.59],[0.36,0.35],[0.29,0.35]],"gingerbread":[[0.39,0.12],[0.5,0.085],[0.61,0.12],[0.65,0.23],[0.61,0.34],[0.76,0.34],[0.9,0.45],[0.84,0.54],[0.68,0.49],[0.64,0.61],[0.76,0.83],[0.68,0.91],[0.57,0.89],[0.5,0.72],[0.43,0.89],[0.32,0.91],[0.24,0.83],[0.36,0.61],[0.32,0.49],[0.16,0.54],[0.1,0.45],[0.24,0.34],[0.39,0.34],[0.35,0.23]],"snowman":[[0.5,0.07],[0.62,0.1],[0.69,0.19],[0.68,0.3],[0.64,0.36],[0.76,0.42],[0.81,0.54],[0.78,0.64],[0.86,0.76],[0.82,0.87],[0.68,0.93],[0.32,0.93],[0.18,0.87],[0.14,0.76],[0.22,0.64],[0.19,0.54],[0.24,0.42],[0.36,0.36],[0.32,0.3],[0.31,0.19],[0.38,0.1]]};
+export const names={"star":"Star","tree":"Christmas tree","gingerbread":"Gingerbread person","snowman":"Snowman","red":"Red","green":"Green","blue":"Blue","white":"White","sprinkles":"Rainbow sprinkles","chocolate":"Chocolate drops","gummy":"Gummy bears","stars":"Candy stars"};
+export const colors={"red":"#e34b58","green":"#5bbf78","blue":"#6eace9","white":"#fff5de"};
+export const recipes=[["star","green",true,{"chocolate":3},3.8],["tree","red",false,{"gummy":3,"stars":2},4.1],["snowman","white",true,{"chocolate":4},4.3],["gingerbread","blue",false,{"gummy":4},4],["tree","green",true,{"stars":3,"gummy":2},4.1],["star","blue",false,{"chocolate":3,"stars":3},3.8],["snowman","red",true,{"gummy":3},4.3],["gingerbread","white",true,{"chocolate":2,"stars":3},4],["star","white",true,{"gummy":2,"stars":3},3.8],["tree","blue",false,{"chocolate":4,"stars":2},4.1],["gingerbread","green",true,{"gummy":3,"chocolate":2},4],["snowman","blue",false,{"chocolate":3,"gummy":3},4.3]];
+export const gridSize=32,roundSeconds=180;
+export function inside(shape,x,y,scale=1){
+ if(!shapes[shape]||!Number.isFinite(x)||!Number.isFinite(y))return false;
+ x=.5+(x-.5)/scale;y=.5+(y-.5)/scale;
+ const p=shapes[shape];let hit=false;
+ for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[c,d]=p[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;}return hit;
 }
-// Sauce and mozzarella are hand-applied brush marks, never full-pizza toggles.
-// Restrict painting to the edible centre, leaving the hand-formed crust bare.
-export const BASE_RADIUS=.345;
-export const BRUSH_RADII={sauce:.109,cheese:.114};
-const grid=[];
-for(let gy=-10;gy<=10;gy++)for(let gx=-10;gx<=10;gx++){
-  const x=.5+gx*.032,y=.5+gy*.032;
-  if(Math.hypot(x-.5,y-.5)<=BASE_RADIUS-.012)grid.push([x,y]);
+
+export function makeOrder(index){
+ const r=recipes[index%recipes.length];return {shape:r[0],frost:r[1],sprinkles:r[2],toppings:{...r[3]},bake:r[4]};
 }
-export function layerCoverage(pizza,ingredient){
-  if(ingredient!=='sauce'&&ingredient!=='cheese')return 0;
-  const marks=pizza[ingredient]||[];
-  if(!marks.length)return 0;
-  const radius=BRUSH_RADII[ingredient]**2;
-  let covered=0;
-  for(const [x,y] of grid)if(marks.some(p=>(p.x-x)**2+(p.y-y)**2<=radius))covered++;
-  return covered/grid.length;
+
+export function newCookie(){return {shape:null,bake:null,frost:{},sprinkles:{},toppings:[]}}
+
+export function cells(shape){
+ let a=[];for(let y=0;y<gridSize;y++)for(let x=0;x<gridSize;x++){let px=(x+.5)/gridSize,py=(y+.5)/gridSize;if(inside(shape,px,py,.89))a.push({x:px,y:py,key:y*gridSize+x});}return a;
 }
-export function newPizza(){return {sauce:[],cheese:[],toppings:[],bake:0,cuts:0,spend:1.20};}
-export function applyIngredient(pizza,ingredient,x=.5,y=.5){
-  if(!Number.isFinite(x)||!Number.isFinite(y))return false;
-  const px=Math.max(0,Math.min(1,x)),py=Math.max(0,Math.min(1,y));
-  if(Math.hypot(px-.5,py-.5)>BASE_RADIUS)return false;
-  if(ingredient==='sauce'||ingredient==='cheese'){
-    const marks=pizza[ingredient];
-    if(marks.length>=160||marks.some(p=>(p.x-px)**2+(p.y-py)**2<.018**2))return false;
-    marks.push({x:px,y:py});
-    // Every stroke uses ingredients; overworking a layer costs more.
-    pizza.spend=+(pizza.spend+(ingredient==='sauce'?.011:.017)).toFixed(3);
-    return true;
-  }
-  if(!(ingredient in TOPPINGS)||pizza.toppings.length>=48)return false;
-  pizza.toppings.push({kind:ingredient,x:px,y:py});
-  pizza.spend+=TOPPINGS[ingredient].cost;
-  return true;
+
+export function brush(cookie,kind,x,y){
+ if(!cookie.shape||!Number.isFinite(x)||!Number.isFinite(y)||!(kind==="sprinkles"||Object.hasOwn(colors,kind)))return false;
+ let target=kind==="sprinkles"?cookie.sprinkles:cookie.frost,changed=false;
+ for(const c of cells(cookie.shape)){if(Math.hypot(c.x-x,c.y-y)<=.115&&target[c.key]!==kind){target[c.key]=kind;changed=true;}}
+ return changed;
 }
-export function evaluate(order,pizza,patience=1,upgrades={}){
-  const recipe=order.needed;
-  let points=0,possible=0;
-  for(const field of ['sauce','cheese']){
-    possible+=16;
-    const coverage=layerCoverage(pizza,field);
-    const target=field==='sauce'?.74:.74;
-    // A few dabs do not qualify as a fully dressed pizza.
-    if(recipe[field])points+=16*Math.min(1,coverage/target);
-    else points+=16*Math.max(0,1-coverage/.2);
-  }
-  const expected=new Set(recipe.toppings);
-  const used=new Set(pizza.toppings.map(t=>t.kind));
-  for(const ingredient of Object.keys(TOPPINGS)){
-    if(!expected.has(ingredient)&&!used.has(ingredient))continue;
-    possible+=26;
-    if(!expected.has(ingredient)||!used.has(ingredient))continue;
-    const placed=pizza.toppings.filter(t=>t.kind===ingredient);
-    const correctSide=placed.filter(t=>recipe.side==='all'||(recipe.side==='left'?t.x<.48:t.x>.52));
-    const desired=recipe.side==='all'?6:3;
-    const quantity=Math.min(1,correctSide.length/desired);
-    const excess=Math.max(0,(placed.length-desired)/desired);
-    const wrongSide=(placed.length-correctSide.length)/Math.max(1,placed.length);
-    points+=26*Math.max(0,quantity-excess*.25-wrongSide*.7);
-  }
-  possible+=18;
-  const baked=pizza.bake>= (recipe.wellDone?1.04:.72) && pizza.bake<=(recipe.wellDone?1.48:1.10);
-  points+=baked?18:Math.max(0,18-Math.abs(pizza.bake-(recipe.wellDone?1.24:.90))*30);
-  possible+=10;
-  points+=pizza.cuts===requiredCuts(recipe.slices)?10:Math.max(0,10-Math.abs(pizza.cuts-requiredCuts(recipe.slices))*4);
-  const accuracy=Math.max(0,Math.min(1,points/possible));
-  const happiness=Math.max(.15,Math.min(1,patience));
-  const tip=+(Math.max(0,accuracy-.4)*5*happiness*(upgrades.tips?1.4:1)).toFixed(2);
-  const refund=accuracy<.45?order.price*.65:accuracy<.7?order.price*.25:0;
-  const earned=+(order.price+tip-refund-pizza.spend).toFixed(2);
-  return {accuracy:Math.round(accuracy*100),tip,refund:+refund.toFixed(2),earned,stars:accuracy>=.92?3:accuracy>=.74?2:accuracy>=.52?1:0,baked};
+
+export function place(cookie,kind,x,y){
+ if(!["chocolate","gummy","stars"].includes(kind)||!inside(cookie.shape,x,y,.85)||cookie.toppings.length>=32||cookie.toppings.some(t=>Math.hypot(t.x-x,t.y-y)<.062))return false;
+ cookie.toppings.push({kind,x,y});return true;
 }
-export function buyUpgrade(cash,upgrades,key){
-  const item=UPGRADES[key];
-  if(!item||upgrades[key]||cash<item.cost)return null;
-  return {cash:+(cash-item.cost).toFixed(2),upgrades:{...upgrades,[key]:true}};
+
+export function evaluate(order,cookie){
+ const shape=cookie.shape===order.shape?20:0;
+ const error=cookie.bake===null?Infinity:Math.abs(cookie.bake-order.bake);
+ const bake=Math.round(25*Math.max(0,1-Math.max(0,error-.30)/1.6));
+ const list=cells(cookie.shape),n=Math.max(1,list.length);
+ const f=list.filter(c=>cookie.frost[c.key]===order.frost).length/n;
+ const frost=Math.round(25*Math.min(1,f/.88));
+ const spr=list.filter(c=>cookie.sprinkles[c.key]).length/n;
+ const sprinkle=Math.round(10*(order.sprinkles?Math.min(1,spr/.70):Math.max(0,1-spr/.25)));
+ let required=0,mismatch=0;
+ for(const kind of ["chocolate","gummy","stars"]){
+  const need=order.toppings[kind]||0,have=cookie.toppings.filter(t=>t.kind===kind).length;required+=need;mismatch+=Math.abs(need-have);
+ }
+ const decorations=Math.round(20*Math.max(0,1-mismatch/Math.max(1,required)))+sprinkle;
+ const quality=shape+bake+frost+decorations;
+ const accepted=shape===20&&bake>=13&&frost>=16&&quality>=75;
+ return {shape,bake,frost,decorations,quality,accepted,points:accepted?quality:0};
 }
-export function ovenDuration(upgrades){return upgrades.oven?5100:7300;}
-export function customerSeconds(upgrades){return upgrades.patience?115:85;}

@@ -186,3 +186,25 @@ html,body{height:100%;height:100dvh;overflow:hidden;overscroll-behavior:none}
 
 /* Drawing over dough must track the finger instead of scrolling or pinching. */
 #pizzaCanvas,.boardWrap{touch-action:none;user-select:none;-webkit-user-select:none}
+
+/* Cookie Co. workshop skin. Reuses the original responsive festive kitchen. */
+body.managed .topbar{display:none}
+.cookie-order-preview{display:flex;align-items:center;gap:8px;min-width:0;flex-wrap:nowrap}
+.cookie-order-preview svg,.cookie-order-preview .frost-swatch{width:24px;height:24px;flex:none}
+.ticket-item{display:flex;gap:2px;align-items:center;font-size:12px;color:#775846}
+.cookie-feedback{font-size:11px;color:#307a56;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cookie-feedback.bad,.urgent{color:#a83f38!important}
+.frost-swatch{display:inline-block;width:36px;height:36px;border-radius:50%;background:var(--swatch);border:2px solid #896349;box-shadow:inset 0 2px 4px #ffffffa0}
+.ingredientBtn .foodIcon svg{display:block;width:36px;height:36px}
+.ingredients{grid-template-columns:repeat(4,minmax(0,1fr))}
+.ingredientBtn{min-width:0;min-height:50px;padding:3px}
+.ingredientBtn span:last-child{font-size:11px;line-height:1.05;text-align:center;white-space:normal}
+.ovenCookie{position:absolute;width:94px;height:19px;background:linear-gradient(#f2c88b,#aa673c);bottom:9px;left:50%;transform:translateX(-50%);border-radius:50%;box-shadow:0 3px 0 #603b29,0 0 18px #ffb44f}
+#ovenSweetspot{position:absolute;z-index:2;top:0;bottom:0;border:2px solid #fff6bc;background:#f8d86755;pointer-events:none}
+.ovenTrack{position:relative}
+.orderTicket p{min-height:0;margin:5px 0;font-size:clamp(12px,2.3vw,19px);line-height:1.13}
+.stationSide .stageInstructions{display:block;font-size:12px;line-height:1.15}
+.stationSide .ingredients{flex:none;grid-auto-rows: minmax(50px,auto)}
+#pizzaCanvas{touch-action:none}
+@media(max-width:720px){.cookie-order-preview{gap:4px}.cookie-order-preview svg,.cookie-order-preview .frost-swatch{width:20px;height:20px}.ticket-item{font-size:10px}.cookie-feedback{font-size:9px}.orderTicket p{font-size:11px;min-height:0;margin:3px 0}.ingredientBtn .foodIcon svg,.ingredientBtn .frost-swatch{width:24px;height:24px}.ingredientBtn span:last-child{font-size:9px}.stationSide .ingredients{grid-auto-rows:48px}.ingredientBtn{min-height:0;height:48px}.stationSide .stageInstructions{font-size:10px}.ovenCookie{width:68px;height:12px;bottom:5px}}
+@media(max-width:720px) and (max-height:610px){.orderTicket p{font-size:9px;margin:1px 0}.cookie-order-preview svg,.cookie-order-preview .frost-swatch{width:15px;height:15px}.cookie-feedback{font-size:8px}.stationSide .stageInstructions{font-size:9px}.ingredientBtn .foodIcon svg,.ingredientBtn .frost-swatch{width:18px;height:18px}.stationSide .ingredients{grid-auto-rows:37px}.ingredientBtn{height:37px}.ingredientBtn span:last-child{font-size:8px}}
