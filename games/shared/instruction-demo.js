@@ -4,6 +4,25 @@
 const q=new URLSearchParams(location.search);
 if(q.get("elfDemo")!=="1"||window.parent===window)return;
 const token=q.get("demoToken")||"";
+
+const demoGame=location.pathname.split("/").filter(Boolean)[1]||"";
+const chromeStyle=document.createElement("style");
+chromeStyle.id="elf-demo-chrome";
+const titleOnly=["jigsaw","block-breaker","festive-blocks","snowy-sweets","bridgebound","chimney-drop-in","christmas-potion-sort","fourfold","gift-bubble-shooter","present-stack","santa-letter-sort","santas-sorting-shift","snow-shoveller","snowball-knockdown","north-pole-pizzeria","word-salad"];
+const hideHeader=titleOnly.includes(demoGame);
+let chromeCSS=hideHeader?"body .app>header:first-child,body .shell>header:first-child,body main>header:first-child,body .gameFrame>header:first-child,body .game>header:first-child,body .gameShell>header:first-child,body .game-frame>header:first-child,body .game-app>header:first-child,body .app-shell>header:first-child,body header.topbar,body header.top,body header.headbar,body header.nav{display:none!important}":"";
+if(["block-breaker","festive-blocks","snowy-sweets"].includes(demoGame))chromeCSS+="body .app{grid-template-rows:minmax(0,1fr)!important}body .app>header.hud{display:none!important}";
+if(demoGame==="word-salad")chromeCSS+="body .shell>.title,body .shell>.difficultyRow,body .shell>.bottomNav,body .shell>footer{display:none!important}";
+if(demoGame==="shift-in-maze")chromeCSS+="body #shellHeader,body .gameHud>#menuBtn{display:none!important}body .gameHud{grid-template-columns:minmax(0,1fr) auto!important}";
+if(["workshop-watch","santa-invaders","tiny-ski-run","snowy-crossing","christmas-dash","christmas-village-hunt","santas-arrow-escape"].includes(demoGame)){
+ chromeCSS+="body header.hud>a,body header.hud>button,body header.hud>.brand,body header#hud>a,body header#hud>button{display:none!important}";
+ const cols={"workshop-watch":4,"santa-invaders":3,"tiny-ski-run":3,"snowy-crossing":3,"christmas-village-hunt":4,"santas-arrow-escape":1};
+ if(cols[demoGame])chromeCSS+="body header.hud,body header#hud{grid-template-columns:repeat("+cols[demoGame]+",minmax(0,1fr))!important;justify-content:center!important}";
+ if(demoGame==="santas-arrow-escape")chromeCSS+="body header.hud .eyebrow,body header.hud .chapterName{display:none!important}";
+}
+chromeStyle.textContent=chromeCSS;
+document.head.appendChild(chromeStyle);
+
 const makeStore=()=>{const data=new Map();return {get length(){return data.size},key(i){return Array.from(data.keys())[i]??null},getItem(k){return data.has(String(k))?data.get(String(k)):null},setItem(k,v){data.set(String(k),String(v))},removeItem(k){data.delete(String(k))},clear(){data.clear()}}};
 const local=makeStore(),session=makeStore();
 try{Object.defineProperty(window,"localStorage",{value:local,configurable:false});Object.defineProperty(window,"sessionStorage",{value:session,configurable:false});}catch(e){throw Error("Cannot isolate demonstration storage");}

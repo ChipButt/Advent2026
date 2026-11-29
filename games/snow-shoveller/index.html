@@ -51,7 +51,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff0b4;outline-offset:2p
 @media(max-height:555px){.top{height:36px;flex-basis:36px}.back,.round{height:34px;width:36px}.head h1{font-size:23px}.stats{flex-basis:44px}.stat span{margin-top:3px}.bottom{flex-basis:47px}.action{height:42px}.bagBox{bottom:5px}.panel{padding:12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
 </style>
-<script src="../shared/instruction-demo.js?v=9-1"></script></head>
+<script src="../shared/instruction-demo.js?v=9-3"></script></head>
 <body>
 <main class="app">
  <header class="top"><a class="back" href="../" aria-label="Back to GameBox">‹</a><div class="head"><span>CHIP IN GAMES · CHRISTMAS</span><h1>SNOW <b>SHOVELLER</b></h1></div><button class="round" id="menuBtn" aria-label="Open game menu">Ⅱ</button></header>
@@ -414,7 +414,17 @@ const resumed=read();if(!resumed){state=fresh();helpers=[];generateSnow();save()
 $('startBtn').textContent=resumed?'CONTINUE SHOVELLING':'START SHOVELLING';
 cam.x=state.player.x*T;cam.y=state.player.y*T;resize();updateHud();requestAnimationFrame(frame);
 
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startBtn");await d.wait(180);const p=(x,y)=>d.at(x,y,1,1,canvas),mid=p(.5,.55);await d.say("Touch the snow and drag left to move your shoveller left.",mid);await d.gesture(canvas,mid,p(.2,.55),500);await d.say("Drag right to move right. You'll gather snow as you walk.",mid);await d.gesture(canvas,mid,p(.8,.55),500);await d.say("Drag upwards to head further into the snow.",mid);await d.gesture(canvas,mid,p(.5,.22),700);await d.say("Drag down to head back towards the furnace.",mid);await d.gesture(canvas,mid,p(.5,.86),700);await d.say("Return to the glowing furnace with snow in your sack to earn coins.","#furnaceTag");for(let n=0;n<6;n++){const h=state.player,dx=F.x-h.x,dy=F.y-h.y,len=Math.hypot(dx,dy);if(len<1.3)break;await d.gesture(canvas,mid,{x:mid.x+dx/len*80,y:mid.y+dy/len*80,r:16},520)}await d.wait(350);await d.say("Use your coins to upgrade your shovel and sack.","#shopBtn");});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startBtn");await d.wait(180);const p=(x,y)=>d.at(x,y,1,1,canvas),mid=p(.5,.55);await d.say("Touch the snow and drag left to move your shoveller left.",mid);await d.gesture(canvas,mid,p(.2,.55),500);await d.say("Drag right to move right. You'll gather snow as you walk.",mid);await d.gesture(canvas,mid,p(.8,.55),500);await d.say("Drag upwards to head further into the snow.",mid);await d.gesture(canvas,mid,p(.5,.22),700);await d.say("Drag down to head back towards the furnace.",mid);await d.gesture(canvas,mid,p(.5,.86),700);await d.say("Return to the glowing furnace with snow in your sack to earn coins.","#furnaceTag");for(let n=0;n<6;n++){const h=state.player,dx=F.x-h.x,dy=F.y-h.y,len=Math.hypot(dx,dy);if(len<1.3)break;await d.gesture(canvas,mid,{x:mid.x+dx/len*80,y:mid.y+dy/len*80,r:16},520)}await d.wait(350);
+ const moveTo=async(tx,ty)=>{for(let i=0;i<28;i++){const h=state.player,dx=tx-h.x,dy=ty-h.y,len=Math.hypot(dx,dy);if(len<1.15)return;await d.gesture(canvas,mid,{x:mid.x+dx/len*85,y:mid.y+dy/len*85,r:16},620)}};
+ const frozen=state.ice[0];if(frozen){await d.say("Walk up to a frozen helper to break the ice and rescue them.");await moveTo(frozen.x,frozen.y);await d.wait(2400);if(!state.saved.includes(frozen.id))throw Error("Helper rescue not demonstrated");await d.say("Your rescued helper now shovels and delivers snow automatically.","#helpers");await d.wait(1200)}
+ await moveTo(F.x,F.y);await d.wait(350);
+ // A later practice state gives enough earned coins to show the actual upgrade controls.
+ if(state.coins<cost(UPGRADE[0])+cost(UPGRADE[1])+cost(UPGRADE[2])+cost(UPGRADE[3])){state.coins=cost(UPGRADE[0])+cost(UPGRADE[1])+cost(UPGRADE[2])+cost(UPGRADE[3]);updateHud();await d.say("Once you've saved enough coins, you can improve your equipment and helpers.","#coins")}
+ await d.say("Tap Upgrades to open the gear shop.","#shopBtn");await d.tapAction("#shopBtn",()=>$("shopBtn").click());
+ const descriptions=["A steel shovel clears snow faster.","A bigger sack carries more snow per trip.","Larger helper pouches carry more snow.","Snow boots make your helpers move faster."];
+ for(let i=0;i<UPGRADE.length;i++){const u=UPGRADE[i],before=state.up[u.id],button=()=>$("shopGrid").children[i];await d.say(descriptions[i]+" Tap to buy the upgrade.",button());await d.tapAction(button(),()=>button().click());await d.wait(350);if(state.up[u.id]!==before+1)throw Error("Upgrade not purchased: "+u.id)}
+ await d.say("Tap Close to return to clearing snow.","#shopClose");await d.tapAction("#shopClose",()=>$("shopClose").click());await d.wait(400);
+});
 })();
 </script>
 </body>
