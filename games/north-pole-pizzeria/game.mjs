@@ -20,13 +20,19 @@ function portrait(kind){
   </svg>`;
 }
 
+import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
+
 (function boot(){
  const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),demo=!!window.ElfDemo,managed=q.get("elfManaged")==="1",official=["official","preview"].includes(q.get("elfMode"));
  document.body.classList.toggle("managed",managed||demo);
  const canvas=$("pizzaCanvas"),ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
  const makeLayer=()=>{const layer=document.createElement('canvas');layer.width=W;layer.height=H;return layer;};
  const icingLayer=makeLayer(),icing=icingLayer.getContext('2d'),edgeLayer=makeLayer(),edge=edgeLayer.getContext('2d');
- let orderStream=null,rewardAudio=null;
+ let orderStream=null,ovenDing=false;
+ const audio=createElfAudio(['select','cut','oven-close','oven-open','sweet','error','success','bake-sizzle','counter-bell','oven-timer','bell','victory','collect'],{disabled:demo});
+ const soundButton=$('cookieSound');
+ const soundIcon=()=>{const muted=audio.muted();soundButton.setAttribute('aria-pressed',String(!muted));soundButton.setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');soundButton.textContent=muted?'🔇':'🔊';};
+ soundButton.hidden=demo;soundButton.onclick=()=>{audio.toggle();soundIcon();};soundIcon();
  let cookie=newCookie(),order=makeOrder(0),stage="cut",selected=null,index=0,score=0,accepted=0,results=[],last=null,deadline=0,bakeStart=0,running=false,done=false,history=[],stroke=null;
  const people=[["Holly","elf"],["Santa","santa"],["Rudy","reindeer"],["Frosty","snow"]];
  const stageNames={cut:"Cut the dough",oven:"Bake your cookie",frost:"Spread the frosting",decorate:"Decorate your cookie"};
@@ -55,7 +61,7 @@ function portrait(kind){
   const keys=stage==="cut"?Object.keys(shapes):stage==="frost"?Object.keys(colors):stage==="decorate"?["sprinkles","chocolate","gummy","stars"]:[];
   $("ingredients").replaceChildren();
   for(const k of keys){const b=document.createElement("button");b.type="button";b.className="ingredientBtn";b.dataset.ingredient=k;b.setAttribute("aria-pressed",String(selected===k));b.classList.toggle("selected",selected===k);
-   b.innerHTML=`<span class="foodIcon">${previewIcon(k)}</span><span>${names[k]}</span>`;b.onclick=()=>{if(!canAct())return;selected=k;for(const el of $("ingredients").children){el.classList.toggle("selected",el.dataset.ingredient===k);el.setAttribute("aria-pressed",String(el.dataset.ingredient===k));}draw();hint();};$("ingredients").append(b);}
+   b.innerHTML=`<span class="foodIcon">${previewIcon(k)}</span><span>${names[k]}</span>`;b.onclick=()=>{if(!canAct())return;selected=k;audio.play('select',{volume:.14});for(const el of $("ingredients").children){el.classList.toggle("selected",el.dataset.ingredient===k);el.setAttribute("aria-pressed",String(el.dataset.ingredient===k));}draw();hint();};$("ingredients").append(b);}
  }
  function canAct(){return running&&!done&&performance.now()<deadline}
  function hint(){
@@ -88,12 +94,12 @@ function portrait(kind){
     try{avoidFirst=sessionStorage.getItem("elf-cookie-previous-opening")||"";}catch{}
     orderStream=createOrderStream(seed,{avoidFirst});
    }
-   try{const Audio=window.AudioContext||window.webkitAudioContext;if(Audio){rewardAudio=new Audio();rewardAudio.resume().catch(()=>{});}}catch{}
+   audio.unlock();
   }
   $("welcome").classList.remove("show");index=0;score=0;accepted=0;results=[];last=null;running=true;deadline=performance.now()+roundSeconds*1000;renderReceipts();newOrder();
  }
  function finish(){
-  if(done)return;done=true;running=false;stroke=null;$("dayLabel").textContent="0:00";$("mainBtn").disabled=true;
+  if(done)return;done=true;running=false;stroke=null;audio.stopAll();$("dayLabel").textContent="0:00";$("mainBtn").disabled=true;
   const details={served:index,accepted,rejected:index-accepted,accuracy:index?Math.round(results.reduce((a,r)=>a+r.quality,0)/index):0,best:results.reduce((a,r)=>Math.max(a,r.points),0)};
   $("finalScore").textContent=String(score);$("finalAccepted").textContent=String(accepted);$("finalServed").textContent=String(index);$("finalRejected").textContent=String(details.rejected);$("finalAccuracy").textContent=details.accuracy+"%";$("finalBest").textContent=String(details.best);$("endDay").classList.add("show");
   if(!demo&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"north-pole-pizzeria",attemptId:q.get("elfAttempt"),score,details},location.origin);
@@ -123,15 +129,11 @@ function portrait(kind){
   const r=results.at(-1);$("receiptAnnouncement").textContent="Order "+results.length+": "+r.points+" points, "+r.quality+" percent accuracy. "+(r.accepted?"Accepted.":"Rejected: "+r.reasons[0]);
  }
  function serveReward(r){
-  if(demo||!r.accepted)return;
+  if(demo)return;
+  if(!r.accepted){audio.play('error',{volume:.13,duration:.18});return;}
   const receipt=$("receiptStack").querySelector(".receiptFront");
   if(receipt)receipt.classList.add(r.quality===100?"receiptPerfect":"receiptEarned");
-  if(!rewardAudio||rewardAudio.state!=="running")return;
-  try{
-   const t=rewardAudio.currentTime;
-   const notes=r.quality===100?[659.25,880]:[659.25];
-   notes.forEach((hz,i)=>{const osc=rewardAudio.createOscillator(),gain=rewardAudio.createGain(),at=t+i*.07;osc.type="sine";osc.frequency.value=hz;gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(.035,at+.015);gain.gain.exponentialRampToValueAtTime(.001,at+.12);osc.connect(gain);gain.connect(rewardAudio.destination);osc.start(at);osc.stop(at+.13);});
-  }catch{}
+  audio.play(r.quality===100?'counter-bell':'success',{volume:r.quality===100?.30:.22,duration:r.quality===100?.65:.30});
  }
  function serve(){
   const r=evaluate(order,cookie);results.push(r);score+=r.points;if(r.accepted)accepted++;index++;last=r;
@@ -142,9 +144,9 @@ function portrait(kind){
  $("playBtn").onclick=start;
  $("mainBtn").onclick=()=>{
   if(!canAct()){if(running)finish();return}
-  if(stage==="cut"){if(!cookie.shape)return;stage="oven";bakeStart=performance.now();selected=null;history=[];}
-  else if(stage==="oven"){cookie.bake=(performance.now()-bakeStart)/1000;stage="frost";selected=null;history=[];}
-  else if(stage==="frost"){stage="decorate";selected=null;history=[];}
+  if(stage==="cut"){if(!cookie.shape)return;stage="oven";bakeStart=performance.now();ovenDing=false;selected=null;history=[];audio.play('oven-close',{volume:.19});audio.loop('bake-sizzle',{volume:.11});}
+  else if(stage==="oven"){cookie.bake=(performance.now()-bakeStart)/1000;audio.stop('bake-sizzle');audio.play('oven-open',{volume:.17});stage="frost";selected=null;history=[];}
+  else if(stage==="frost"){stage="decorate";selected=null;history=[];audio.play('select',{volume:.14});}
   else {serve();return;}
   stroke=null;refresh();
  };
@@ -156,10 +158,10 @@ function portrait(kind){
  canvas.addEventListener("pointerdown",e=>{
   if(!canAct()||!selected||stroke||stage==="oven")return;
   e.preventDefault();const p=pointer(e);
-  if(stage==="cut"){if(Math.hypot(p.x-.5,p.y-.5)<.45){cookie.shape=selected;refresh();}return;}
+  if(stage==="cut"){if(Math.hypot(p.x-.5,p.y-.5)<.45){cookie.shape=selected;audio.play('cut',{volume:.22});refresh();}return;}
   const before=structuredClone(cookie),isBrush=stage==="frost"||selected==="sprinkles";
-  if(isBrush){const count=cookie.frostMarks.length;stroke={id:e.pointerId,last:p,before,changed:apply(p),fresh:stage==="frost"&&cookie.frostMarks.length===count};if(stage==="frost"&&cookie.frostMarks.length>count)cookie.frostMarks.at(-1).start=true;try{canvas.setPointerCapture(e.pointerId)}catch{}}
-  else if(apply(p))history.push(before);
+  if(isBrush){audio.play(selected==="sprinkles"?'collect':'select',{volume:.10,duration:.18});const count=cookie.frostMarks.length;stroke={id:e.pointerId,last:p,before,changed:apply(p),fresh:stage==="frost"&&cookie.frostMarks.length===count};if(stage==="frost"&&cookie.frostMarks.length>count)cookie.frostMarks.at(-1).start=true;try{canvas.setPointerCapture(e.pointerId)}catch{}}
+  else if(apply(p)){history.push(before);audio.play('sweet',{volume:.13});}
   hint();draw();
  });
  canvas.addEventListener("pointermove",e=>{
@@ -233,7 +235,7 @@ function portrait(kind){
  function tick(){
   if(running&&!done){const left=Math.max(0,Math.ceil((deadline-performance.now())/1000));$("dayLabel").textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;$("dayLabel").classList.toggle("urgent",left<=15);
    if(left<=0){finish();return;}
-   if(stage==="oven"){const t=(performance.now()-bakeStart)/1000,range=order.bake+1.9;$("ovenFill").style.width=`${Math.min(100,t/range*100)}%`;$("bakePercent").textContent=`${t.toFixed(1)}s`;$("heatLabel").textContent=t<order.bake-standards.bakePerfect?"BAKING":t<=order.bake+standards.bakePerfect?"PERFECT · REMOVE NOW":t<order.bake+1.05?"GETTING DARK":"BURNT";draw();}
+   if(stage==="oven"){const t=(performance.now()-bakeStart)/1000,range=order.bake+1.9;if(!ovenDing&&t>=order.bake-standards.bakePerfect){ovenDing=true;audio.play('oven-timer',{volume:.12,offset:.2,duration:.38});}$("ovenFill").style.width=`${Math.min(100,t/range*100)}%`;$("bakePercent").textContent=`${t.toFixed(1)}s`;$("heatLabel").textContent=t<order.bake-standards.bakePerfect?"BAKING":t<=order.bake+standards.bakePerfect?"PERFECT · REMOVE NOW":t<order.bake+1.05?"GETTING DARK":"BURNT";draw();}
   }
   requestAnimationFrame(tick);
  }

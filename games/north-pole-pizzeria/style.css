@@ -276,3 +276,7 @@ body.managed .topbar{display:none}
 .receiptFront.receiptEarned .completedReceiptScore>strong{animation:cookieScoreGlow .35s ease-out}
 .receiptFront.receiptPerfect .completedReceiptScore>strong{animation:cookieScoreGlow .42s ease-out;color:#20774f}
 @keyframes cookieScoreGlow{0%{text-shadow:0 0 10px #d89e36;filter:brightness(1.5)}100%{text-shadow:none;filter:none}}
+
+/* Compact sound toggle remains visible in managed play, without taking board space. */
+.cookieSound{flex:0 0 37px;width:37px;height:37px;background:#eff9ef;border:2px solid #bad5c2;border-radius:10px;box-shadow:0 2px 0 #89b19e;display:grid;place-items:center;padding:0;font-size:17px;line-height:1;color:#1b5848}.cookieSound:active{transform:translateY(1px)}
+@media(max-width:720px){.cookieSound{width:30px;height:30px;flex-basis:30px;font-size:14px}.scorestrip{gap:4px}.scorestrip>div{min-width:0}}
