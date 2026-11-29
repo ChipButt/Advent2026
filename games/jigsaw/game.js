@@ -138,17 +138,18 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  const copy={
   "Tap a puzzle piece to select it":["Tap a puzzle piece","to select it."],
   "Drag the piece onto the board":["Drag onto the board","Keep your finger held down."],
-  "When dropped in the correct position, the piece will snap into place":["Drop to snap","Release in the correct position."]
+  "When dropped in the correct position, the piece will snap into place":["Drop to snap","Release in the correct position."],
+  "Complete the puzzle as fast as possible":["Complete the puzzle","As fast as possible."]
  };
  const action=document.createElement("strong"),detail=document.createElement("span");
  action.className="tutorial-action";detail.className="tutorial-detail";
  const dots=document.createElement("div");dots.className="tutorial-steps";
- for(let i=1;i<=3;i++){const dot=document.createElement("i");dot.dataset.index=String(i);dots.append(dot)}
+ for(let i=1;i<=4;i++){const dot=document.createElement("i");dot.dataset.index=String(i);dots.append(dot)}
  caption.replaceChildren(action,detail,dots);
  const say=async(s,anchor)=>{
-  const step=s.startsWith("Tap")?"1":s.startsWith("Drag")?"2":"3";
+  const step=s.startsWith("Tap")?"1":s.startsWith("Drag")?"2":s.startsWith("Complete")?"4":"3";
   caption.dataset.step=step;action.textContent=copy[s][0];detail.textContent=copy[s][1];
-  if(judge){const ok=await judge.show({judge:"cal",side:anchor&&anchor.x<stage.clientWidth/2?"right":"left",text:step==="1"?"Tap a piece to pick it up.":step==="2"?"Keep your finger down and drag it onto the board.":"Let go in the right spot and it'll snap into place!",anchor});caption.hidden=ok;}
+  if(judge){const ok=await judge.show({judge:"cal",side:anchor&&anchor.x<stage.clientWidth/2?"right":"left",text:step==="1"?"Tap a piece to pick it up.":step==="2"?"Keep your finger down and drag it onto the board.":step==="3"?"Let go in the right spot and it'll snap into place!":"Complete the puzzle as fast as possible!",anchor});caption.hidden=ok;}
   else caption.hidden=false;
   for(const dot of dots.children)dot.classList.toggle("current",dot.dataset.index===step);
   if(!matchMedia("(prefers-reduced-motion: reduce)").matches&&caption.animate)caption.animate([{opacity:.15,transform:"translateY(-3px)"},{opacity:1,transform:"translateY(0)"}],{duration:220,easing:"ease-out"});
@@ -193,6 +194,9 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
   await d.wait(250);finger.hidden=true;
   await d.wait(1350);
   if(!p.locked)throw Error("Tutorial drop did not snap into position");
+  await say("Complete the puzzle as fast as possible",null);
+  await d.wait(4500);
+  judge?.hide();
   // Restart in the same document: no flash of the menu or part-completed board.
  }
 });
