@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Nunito:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
 /* Separate in-game bubbles; original transparent judge artwork. */
 .elf-judge{--judge-w:clamp(60px,22%,106px);display:flex;align-items:center;gap:3px;isolation:isolate;box-sizing:border-box;color:#193a55;pointer-events:none;font-family:Fredoka,ui-rounded,system-ui,sans-serif}
 .elf-judge[hidden]{display:none!important}
@@ -37,3 +37,6 @@
 /* Continuous speech pointer: open join overlaps the bubble border, no detached diamond. */
 .elf-judge-bubble::before{content:"";display:block;position:absolute;top:var(--tail-y);left:-13px;width:15px;height:24px;box-sizing:border-box;background:transparent url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2015%2024%22%3E%3Cpath%20fill%3D%22%23fffdf8%22%20d%3D%22M15%201%20L1.6%2012%20L15%2023%20Z%22%2F%3E%3Cpath%20d%3D%22M15%201%20L1.6%2012%20L15%2023%22%20stroke%3D%22%2381b4d1%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E") center/100% 100% no-repeat;border:0;transform:translateY(-50%);pointer-events:none}
 .elf-judge[data-side=right] .elf-judge-bubble::before{left:auto;right:-13px;transform:translateY(-50%) scaleX(-1)}
+
+/* W9.12: playful rounded dialogue type, with legible lowercase letters. */
+.elf-judge-bubble,.elf-judge--intro .elf-judge-bubble,.entry-demo .entry-judge-caption .elf-judge-bubble{font-family:Fredoka,"Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif;font-weight:500;letter-spacing:.01em}
