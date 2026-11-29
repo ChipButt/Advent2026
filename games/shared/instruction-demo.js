@@ -22,6 +22,12 @@ if(["workshop-watch","santa-invaders","tiny-ski-run","snowy-crossing","christmas
  if(cols[demoGame])chromeCSS+="body header.hud,body header#hud{grid-template-columns:repeat("+cols[demoGame]+",minmax(0,1fr))!important;justify-content:center!important}";
  if(demoGame==="santas-arrow-escape")chromeCSS+="body header.hud .eyebrow,body header.hud .chapterName{display:none!important}";
 }
+// Remove only non-gameplay chrome; keep score, level, life and control displays.
+if(demoGame==="festive-blocks")chromeCSS+="body .gameStage{min-height:0;min-width:0;padding:5px!important;grid-template-rows:minmax(0,1fr)!important;grid-template-columns:minmax(0,1fr)!important}body .playFrame{box-sizing:border-box;width:min(calc(100vw - 10px),calc((100dvh - 10px)*.6))!important;height:auto!important;max-height:calc(100dvh - 10px)!important;min-height:0!important;aspect-ratio:390/650!important}body #gameCanvas{width:100%!important;height:100%!important;min-height:0!important}";
+if(demoGame==="fourfold")chromeCSS+="body .shell>.intro,body .shell>footer{display:none!important}body .shell{padding-top:8px!important;padding-bottom:8px!important}body .round{margin-top:2px!important}";
+if(demoGame==="bridgebound")chromeCSS+="body .app>.rule,body .arenaBroadcast .liveMark,body .arenaFooter>span:first-child,body .microcopy{display:none!important}body .arenaBroadcast{justify-content:flex-end!important}body .arenaFooter{justify-content:center!important}";
+if(demoGame==="santa-letter-sort")chromeCSS+="body .game-heading .eyebrow,body .game-heading #pauseButton{display:none!important}";
+if(demoGame==="christmas-potion-sort")chromeCSS+="body .scene-title{display:none!important}";
 chromeStyle.textContent=chromeCSS;
 document.head.appendChild(chromeStyle);
 

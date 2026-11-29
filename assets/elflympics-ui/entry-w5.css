@@ -112,3 +112,6 @@
 
 /* W9.7: a stable virtual Jigsaw canvas avoids a resize invalidating a prepared drag. */
 #entryDemo iframe.demo-buffer[data-game="jigsaw"]{width:340px!important;height:350px!important;left:50%!important;top:50%!important;transform:var(--demo-fit,translate(-50%,-50%))!important;transform-origin:center!important}
+
+/* W9.8: preserve the full virtual gameplay viewport for every tutorial frame. */
+#entryDemo iframe.demo-buffer{box-sizing:border-box;border:0!important;width:var(--demo-width,390px)!important;height:var(--demo-height,540px)!important;left:50%!important;top:50%!important;transform:var(--demo-fit,translate(-50%,-50%))!important;transform-origin:center!important;}

@@ -495,11 +495,14 @@ function updateDemoNav(){
  navNext.disabled=!step||buffering||(!busy&&demoAtGoal)||(demoTotal>0&&step>=demoTotal);
  navStatus.dataset.step=String(step);navStatus.dataset.total=String(demoTotal);navStatus.dataset.pending=String(busy);navStatus.dataset.manual=String(demoManual);
 }
+// Stable virtual viewports sized for the full gameplay UI, not a cropped recording.
+const demoDimensions=Object.freeze({"jigsaw":[340,350],"santa-letter-sort":[390,690],"chimney-drop-in":[390,620],"santas-sorting-shift":[390,620],"word-salad":[390,665],"fourfold":[390,600],"bridgebound":[390,560]});
+function demoSize(g){return demoDimensions[g]||[390,540]}
 function fitEntryDemo(){
  const d=demoStage;if(!d.clientWidth||!d.clientHeight)return;
  for(const frame of d.querySelectorAll("iframe")){
-  const j=frame.dataset.game==="jigsaw";
-  const scale=Math.min(d.clientWidth/(j?340:390),d.clientHeight/(j?350:540));
+  const width=Number(frame.dataset.demoWidth)||390,height=Number(frame.dataset.demoHeight)||540;
+  const scale=Math.min(d.clientWidth/width,d.clientHeight/height);
   const transform="translate(-50%,-50%) scale("+scale+")";
   frame.style.transform=transform;frame.style.setProperty("--demo-fit",transform);
  }
@@ -517,11 +520,11 @@ function stopEntryDemo(){
 function demoKey(g,seed,target){return g.key+":"+seed+":"+target}
 function makeWarmDemo(g,seed,target){
  const key=demoKey(g,seed,target),old=warmDemos.get(key);if(old){old.used=Date.now();return old;}
- const frame=document.createElement("iframe");frame.title="Actual gameplay demonstration";frame.tabIndex=-1;frame.setAttribute("sandbox","allow-scripts allow-same-origin");frame.referrerPolicy="same-origin";frame.setAttribute("aria-hidden","true");frame.dataset.game=g.key;frame.dataset.active="false";frame.className="demo-buffer";
+ const frame=document.createElement("iframe");frame.title="Actual gameplay demonstration";frame.tabIndex=-1;frame.setAttribute("sandbox","allow-scripts allow-same-origin");frame.referrerPolicy="same-origin";frame.setAttribute("aria-hidden","true");frame.dataset.game=g.key;frame.dataset.active="false";frame.className="demo-buffer";const [width,height]=demoSize(g.path||g.key);frame.style.setProperty("--demo-width",width+"px");frame.style.setProperty("--demo-height",height+"px");frame.dataset.demoWidth=String(width);frame.dataset.demoHeight=String(height);
  const record={key,game:g,seed,target,token:String(++tokenSequence),frame,used:Date.now(),data:null,ready:false,timer:0};
  warmDemos.set(key,record);
  if(!eventModal.open){eventModal.dataset.warming="true";$("entryHow").hidden=false;$("entrySetup").hidden=true;demoStage.dataset.game=g.key;demoStage.dataset.guided="true";}
- const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:record.token,elfGuided:"1",tutorialBuild:"9.7",demoSeed:String(seed),demoTarget:String(target),demoPrewarm:"1",demoManual:"1"});
+ const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:record.token,elfGuided:"1",tutorialBuild:"9.8",demoSeed:String(seed),demoTarget:String(target),demoPrewarm:"1",demoManual:"1"});
  frame.src="./games/"+encodeURIComponent(g.path||g.key)+"/"+(g.entry?encodeURIComponent(g.entry):"")+"?"+query;
  demoStage.prepend(frame);fitEntryDemo();
  record.timer=setTimeout(()=>{if(record===pendingDemo){pendingDemo=null;demoPending=0;updateDemoNav();if(!activeDemo){delete eventModal.dataset.warming;if(!eventModal.open&&state.selected?.step==="how")eventModal.showModal();$("demoLoading").textContent="The demonstration could not be loaded. You can still play.";$("demoLoading").hidden=false;}}dropDemo(record);},45000);
@@ -795,7 +798,7 @@ window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void
 // Update the day and unlocks if the page remains open across UK midnight.
 setInterval(()=>{const previous=calendarRevision.split("|",1)[0];if(previous!==today()){calendarRevision="";void loadEvents().then(renderCalendar);}},30000);
 async function boot(){
- if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W9.7 · 29 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
+ if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W9.8 · 29 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
  state.session=workshop?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){
