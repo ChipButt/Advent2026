@@ -152,6 +152,9 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  d.contact(pt(tx,ty),true);await d.wait(200);puzzle.pointerUp(touch("pointerup",tx,ty));d.contact(pt(tx,ty),false);
  await d.wait(1350);d.clearCue();
  if(!p.locked)throw Error("Tutorial drop did not snap into position");
+ await d.say("Choose an Easy, Medium or Difficult picture.");
+ await d.say("Then choose how many pieces: 9 to 169!");
+ await d.say("Harder pictures and more pieces earn more points for the same time.");
 
 });
 })();

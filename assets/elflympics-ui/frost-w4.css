@@ -54,7 +54,6 @@
 .elf-w3.elf-frost-ui .all-events strong{color:var(--frost-ink);font-size:14px;line-height:1.15}
 .elf-w3.elf-frost-ui .all-events small{color:#40698a!important;font-size:9px}
 .elf-w3.elf-frost-ui .all-events .tile-emblem{background:#c5e1f0;border:1px solid #a1c5dc;color:#315e82;border-radius:11px}
-.elf-w3.elf-frost-ui .all-events button[data-event="1"] .tile-emblem{background: url("../../games/jigsaw/assets/christmas/easy-snowman.webp") center/cover;color:transparent;border-color:#a3c6d9}
 /* Other app surfaces retain content/layout and now use the same panel asset. */
 .elf-w3.elf-frost-ui :is(.event-card,.feature,.profile-card,.callout,.table-wrap,.empty){
  background:transparent!important;border:1px solid transparent!important;border-image:var(--frost-panel) 60 52 48 52 fill / 27px 23px 23px 23px / 0 stretch!important;
