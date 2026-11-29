@@ -175,6 +175,8 @@ function closeDialog(){modal=null;$("overlay").hidden=true;render();}
 function win(){
  if(modal||!isSolved(board))return;const rating=moves<=threeStarTarget?3:moves<=threeStarTarget+8?2:1;
  const prev=Number(saved.finished[currentLevel]||0);saved.finished[currentLevel]=Math.max(prev,rating);saved.stars=Math.max(0,Number(saved.stars)||0)+Math.max(0,rating-prev);saved.unlocked=Math.max(saved.unlocked,currentLevel+1);save();sound(930);openDialog("win");
+{const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"christmas-potion-sort",attemptId:launch.get("elfAttempt"),score:Number(rating),details:{moves,stars:rating}},location.origin);}
+
 }
 $("bottles").addEventListener("click",e=>{const button=e.target.closest("[data-index]");if(button)choose(Number(button.dataset.index));});
 $("undo").addEventListener("click",()=>{if(!undoStack.length||busy||modal)return;const prior=undoStack.pop();board=copy(prior.board);moves=prior.moves;proofCursor=prior.proofCursor;selected=null;render();save();sound(300);});

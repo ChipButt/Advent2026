@@ -582,7 +582,7 @@ function showFinal(){
  $('returnAdvent').setAttribute('href',mode==='standalone'?'../advent-2026/':'../../');
  open('finalOverlay');
  if(mode!=='standalone'&&window.parent!==window){
-  window.parent.postMessage({type:'elflympics-finish',game:'ice-links',score:state.score,details:{difficulty:state.startLevel,puzzles:RUN_LENGTH,completed:state.completed}},location.origin);
+  window.parent.postMessage({type:'elflympics-finish',version:1,attemptId:new URLSearchParams(location.search).get('elfAttempt'),game:'ice-links',score:state.score,details:{difficulty:state.startLevel,puzzles:RUN_LENGTH,completed:state.completed}},location.origin);
  }
 }
 function checkWin(){

@@ -40,7 +40,7 @@ function complete(){
  $('completeTitle').textContent=race?'Race complete':'Puzzle complete';
  $('completeSummary').textContent=official?'All three puzzles completed.':'All puzzle pieces are in place.';
  win.classList.add('show');
- if(official&&embedded)window.parent.postMessage({type:'elflympics-finish',version:1,game:'jigsaw',attemptId:attempt,score},location.origin);
+ if((official||preview)&&embedded)window.parent.postMessage({type:'elflympics-finish',version:1,game:'jigsaw',attemptId:attempt,score},location.origin);
 }
 const puzzle=GameBoxJigsaw.create({canvas,image:active.src,rows:6,columns:6,guideOpacity:0,snapTolerance:.24,snapDuration:125,seed:'elflympics-jigsaw-fixed-v1',sound:true,vibration:true,onProgress,onComplete:complete});
 setInput(false);hideBoard(true);start.disabled=true;

@@ -206,6 +206,8 @@ function end(win){
  $('endNext').textContent='New board →';$('endRetry').hidden=win;
  if(!win){const detail=board.groups.map(g=>g.name+': '+g.words.join(', ')).join('  •  ');$('endCopy').textContent+=' '+detail;}
  $('endOverlay').hidden=false;
+{const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"fourfold",attemptId:launch.get("elfAttempt"),score:Number(score)},location.origin);}
+
 }
 function wordleColours(guess,target){
  const result=Array(5).fill('miss'),left={};

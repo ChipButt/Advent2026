@@ -161,6 +161,8 @@ function finish(won){
  $('resultDetails').textContent=won?(stars===3?'A perfect North Pole delivery!':(originalCount+' arrows cleared · '+lives+' hearts remaining')):'You ran out of hearts. Give it another go!';
  $('retryBtn').textContent=won?'PLAY AGAIN':'TRY AGAIN';
  overlay('result');
+{const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"santas-arrow-escape",attemptId:launch.get("elfAttempt"),score:Number(originalCount-board.paths.length),details:{stars,arrows:originalCount-board.paths.length,total:originalCount}},location.origin);}
+
 }
 function chooseArrow(path){
  if(!path||animation||winning||overlays.some(el=>el.classList.contains('show')))return;
