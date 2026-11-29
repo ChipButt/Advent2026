@@ -152,7 +152,6 @@ function draw(t){
  }
  for(const box of game.incoming){
   const x=OX+box.col*TILE,y=OY+box.y*TILE;
-  rect(ctx,x+15,Math.max(OY,y-15),2,8,'#cbe9e488');
   drawGift(x,y,box.kind);
  }
  // Shadow only at the actual contact surface; keep the avatar visible in the air.
