@@ -25,7 +25,7 @@ button,a{font:inherit}button{cursor:pointer}
 .stat strong{display:block;color:#fff4d7;font-variant-numeric:tabular-nums;font-size:17px;line-height:1.2;font-weight:1000}
 .stat.score strong{color:#ffda81}.stat.life strong{color:#ff8c80;font-size:17px;white-space:nowrap;letter-spacing:-2px}
 .stage{position:relative;overflow:hidden;isolation:isolate;border:4px solid #b68557;border-radius:10px;box-shadow:0 5px 0 #06252b,0 10px 35px #051923a0, inset 0 2px #fff0be;background:#193c44;aspect-ratio:360/512}
-canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
+canvas{display:block;width:100%;height:100%;image-rendering:auto;touch-action:none}
 .overlay{position:absolute;inset:0;z-index:4;background:linear-gradient(180deg,#061d23b8,#082833dd 36%,#061922e8);display:grid;place-items:center;padding:10px;overflow:auto}
 .overlay[hidden],[hidden]{display:none!important}
 .panel{width:min(100%,310px);border-radius:21px;border:3px solid #ffe6ad;border-bottom:8px solid #7e5d41;background:linear-gradient(160deg,#316c60,#173f48 88%);box-shadow:0 5px 0 #122f32,0 15px 35px #00151ab0,inset 0 1px 2px #ffffff3a;padding:18px 16px 16px;text-align:center}
@@ -34,7 +34,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 .panel h2 b{color:#ffd276}
 .panel p{color:#e3f4e4;font-size:13px;line-height:1.44;margin:8px 0;font-weight:650}
 .giftHero{margin:8px auto 6px;display:flex;justify-content:center;align-items:flex-end;gap:2px;min-height:64px}
-.giftHero img{width:58px;height:58px;object-fit:contain;image-rendering:pixelated;filter:drop-shadow(0 5px 0 #0c3134)}
+.giftHero img{width:58px;height:58px;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 5px 0 #0c3134)}
 .giftHero img:nth-child(2){transform:translateY(-8px);width:65px;height:65px}
 .rules{display:grid;gap:6px;text-align:left;margin:12px 0 15px}
 .rule{display:flex;align-items:center;gap:9px;font-size:12px;font-weight:800;color:#f2edda}
@@ -74,7 +74,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 <div class="stat life"><span>HEARTS</span><strong id="hearts">♥ ♥ ♥</strong></div>
 </div>
 <div class="stage">
-<canvas id="game" width="360" height="512" aria-label="Side-view Santa workshop arcade game. Push falling presents into complete rows and jump to break boxes above you."></canvas>
+<canvas id="game" width="360" height="512" aria-label="Side-view Santa workshop arcade game. Push falling presents into complete rows and jump to break boxes above you. Dodge falling gifts to protect your hearts."></canvas>
 <div id="overlay" class="overlay">
 <section id="intro" class="panel" aria-label="Start game">
 <span class="tag">NORTH POLE ARCADE</span><h2>SANTA'S<br><b>PRESENT STACK</b></h2>
@@ -87,6 +87,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 <div class="rules">
 <div class="rule"><span class="key">◀ ▶</span><span>Walk into presents to push them.</span></div>
 <div class="rule"><span class="key">↑</span><span>Jump up through a box to break it.</span></div>
+<div class="rule"><span class="key">!</span><span>Dodge falling presents! A hit costs a heart.</span></div>
 <div class="rule"><span class="key">10</span><span>Fill a whole row to clear it.</span></div>
 </div>
 <button id="start" class="primary" type="button">START SHIFT</button>
@@ -118,7 +119,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
 <button class="control jump" type="button" data-hold="jump" aria-label="Jump or break present"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 2 18h9v11h10V18h9z"/></svg><strong>JUMP</strong></button>
 </div>
 </main>
-<script src="engine.js?v=1"></script>
-<script src="game.js?v=elfdemo9-1"></script>
+<script src="engine.js?v=elfstack-v2"></script>
+<script src="game.js?v=elfstack-v2"></script>
 </body>
 </html>
