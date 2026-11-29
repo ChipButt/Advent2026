@@ -109,7 +109,7 @@ class Game {
   }
   const moved=Math.abs(p.x-oldX);
   p.moving=moved>0.00001;
-  if(p.moving)p.walk+=moved*3;
+  if(p.moving)p.walk+=moved*.65;
   else p.walk=0;
   // A supported foot remains exactly on the surface until stepping off or jumping.
   if(p.vy>=0&&this.supportAt(p.x,p.y)){p.vy=0;p.grounded=true;return;}
