@@ -99,3 +99,6 @@
 .elf-frost-ui #demoNav .demo-step-center{gap:5px}
 @media(max-width:350px){.elf-frost-ui #demoNav #demoStepStatus{font-size:10px;white-space:normal}.elf-frost-ui #demoNav #demoReplay{min-width:68px;font-size:11px}.elf-frost-ui #demoNav button.iconButton{min-width:38px;width:38px}.elf-frost-ui #demoNav #demoReplay{width:auto}}
 @media(max-height:650px){.elf-frost-ui #demoNav{height:39px}.elf-frost-ui #demoNav button.iconButton{height:39px;min-height:39px}.elf-frost-ui #entryHow:not([hidden]) .entry-demo[data-game="jigsaw"]{max-height:285px}}
+
+/* W9.6: no visible step counter; retain three evenly spaced playback controls. */
+.elf-frost-ui #demoNav .demo-step-center{justify-content:center;flex:1}

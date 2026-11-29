@@ -485,13 +485,15 @@ $("judgeIntroDialog").addEventListener("close",()=>{introJudge?.hide();try{local
 
 let demoTimeout=null,demoSerial=0,demoStep=0,demoTotal=0,demoManual=false,demoPending=0,demoSeed=0,demoCaption=null,demoAtGoal=false;
 const demoFrame=$("demoFrame");
-const navPrev=$("demoPrev"),navNext=$("demoNext"),navReplay=$("demoReplay"),navStatus=$("demoStepStatus");
+const navPrev=$("demoPrev"),navNext=$("demoNext"),navReplay=$("demoReplay"),navStatus=$("demoNav");
 function updateDemoNav(){
  const busy=!!demoPending,step=demoPending||demoStep;
  navPrev.disabled=!step||step<=1;
  navReplay.disabled=!step;
  navNext.disabled=!step||(!busy&&demoAtGoal)||(demoTotal>0&&step>=demoTotal);
- navStatus.textContent=busy?"Loading step "+step+"…":step?"Step "+step+(demoTotal?" of "+demoTotal:""):"Loading instructions…";
+ navStatus.dataset.step=String(step);
+ navStatus.dataset.total=String(demoTotal);
+ navStatus.dataset.pending=String(busy);
  navStatus.dataset.manual=String(demoManual);
 }
 function stopEntryDemo(){resetEntryJudge();demoSerial++;clearTimeout(demoTimeout);demoFrame.src="about:blank";$("entryDemo").classList.remove("is-ready");demoStep=0;demoPending=0;demoTotal=0;demoCaption=null;demoManual=false;demoAtGoal=false;updateDemoNav();}
@@ -502,7 +504,7 @@ function startEntryDemo(target=1,manual=false,preserve=false){
  stopEntryDemo();if(!state.selected)return;
  demoSeed=seed;demoTotal=known;demoManual=manual;demoPending=target;updateDemoNav();
  const g=state.selected.game,token=String(demoSerial);$("entryDemo").dataset.game=g.key;$("entryDemo").dataset.guided="true";
- $("demoLoading").classList.remove("guided-text-fallback");$("demoLoading").textContent=target>1?"Preparing step "+target+"…":"Loading gameplay…";$("demoLoading").hidden=false;
+ $("demoLoading").classList.remove("guided-text-fallback");$("demoLoading").textContent=target>1?"Preparing demonstration…":"Loading gameplay…";$("demoLoading").hidden=false;
  const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:token,elfGuided:"1",tutorialBuild:"9.4",demoSeed:String(seed),demoTarget:String(target),demoManual:manual?"1":"0"});
  demoFrame.src="./games/"+encodeURIComponent(g.path||g.key)+"/"+(g.entry?encodeURIComponent(g.entry):"")+"?"+query;
  fitEntryDemo();demoTimeout=setTimeout(()=>{if(String(demoSerial)===token&&!$("entryDemo").classList.contains("is-ready")){$("demoLoading").textContent="This step is taking longer to prepare. Use the arrows to try another step."; }},45000);
@@ -539,10 +541,10 @@ window.addEventListener("message",event=>{
  if(data.type==="elf-demo-step"){
   demoStep=Number(data.id)||demoStep+1;demoPending=0;demoAtGoal=false;demoCaption=data;updateDemoNav();void guidedStep(data);
  }
- if(data.type==="elf-demo-action"){entryStep++;entryJudge?.hide();const f=$("demoLoading");if(f.classList.contains("guided-text-fallback")){f.classList.remove("guided-text-fallback");f.hidden=true;}}
+ // Keep the same portrait and speech bubble mounted for the entire instruction,
+ // including the demonstration and the manual pause after it completes.
  if(data.type==="elf-demo-step-complete"){
   demoPending=0;demoStep=Number(data.id)||demoStep;updateDemoNav();
-  if(demoCaption)void guidedStep({...demoCaption,anchor:null});
  }
  if(data.type==="elf-demo-error"){clearTimeout(demoTimeout);demoPending=0;updateDemoNav();$("entryDemo").classList.remove("is-ready");$("demoLoading").textContent="This step could not be played. Try Replay or another step.";$("demoLoading").hidden=false;}
 });
@@ -716,7 +718,7 @@ window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void
 // Update the day and unlocks if the page remains open across UK midnight.
 setInterval(()=>{const previous=calendarRevision.split("|",1)[0];if(previous!==today()){calendarRevision="";void loadEvents().then(renderCalendar);}},30000);
 async function boot(){
- if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W9.5 · 29 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
+ if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W9.6 · 29 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
  state.session=workshop?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){
