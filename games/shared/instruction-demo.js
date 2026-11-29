@@ -86,7 +86,7 @@ window.addEventListener("message",e=>{
  if(e.data.type==="elf-demo-activate"){prewarming=false;manualMode=!!e.data.manual;const wake=activateGate;activateGate=null;wake?.();return;}
  if(e.data.type!=="elf-demo-navigate")return;
  const t=Number(e.data.target);if(!Number.isInteger(t)||t<1)return;
- manualMode=true;targetStep=t;
+ manualMode=!!e.data.manual;targetStep=t;
  if(t>serial){setRate(2);interruptCaption?.();}
  if(navigationGate&&t>=serial){const wake=navigationGate;navigationGate=null;wake();}
 });
@@ -153,7 +153,7 @@ async function say(text,target=null,hold=0){
  pause();window.ElfDemo.ready();
  notify("elf-demo-step",{id,text,anchor:p?{x:p.x/innerWidth,y:p.y/innerHeight}:null});
  if(prewarming)await new Promise(resolve=>{activateGate=resolve});
- await Promise.race([rawWait(hold||Math.max(2500,Math.min(4500,1600+text.length*34))),new Promise(resolve=>{interruptCaption=resolve})]);interruptCaption=null;
+ await Promise.race([rawWait(hold||Math.max(1400,Math.min(3200,850+text.length*25))),new Promise(resolve=>{interruptCaption=resolve})]);interruptCaption=null;
  notify("elf-demo-action",{id});resume();
  if(p)cueTimer=realTimeout(clearCue,850);
 }
