@@ -40,9 +40,16 @@ function create(host,{mode="overlay"}={}){
   const y=p.height*activeMouth;
   const inset=Math.max(0,y-b.height/2);
   bubble.style.marginTop=inset.toFixed(2)+"px";
+  const compact=host.id==="demoCaptionArea";
+  if(compact){
+   bubble.style.setProperty("--caption-shift","0px");
+   const natural=bubble.getBoundingClientRect(),bounds=host.getBoundingClientRect();
+   const shift=Math.max(bounds.top+3-natural.top,Math.min(bounds.bottom-3-natural.bottom,p.top+y-(natural.top+natural.height/2)));
+   bubble.style.setProperty("--caption-shift",shift.toFixed(2)+"px");
+  }
   const bp=bubble.getBoundingClientRect();
   const target=p.top+y-bp.top-2;
-  const min=Math.min(22,bp.height/2);const tail=Math.max(min,Math.min(bp.height-min,target));
+  const min=Math.min(compact?14:22,bp.height/2);const tail=Math.max(min,Math.min(bp.height-min,target));
   bubble.style.setProperty("--tail-y",tail.toFixed(2)+"px");
   if(activeAnchor&&mode==="overlay"){
    const h=host.getBoundingClientRect(),r=root.getBoundingClientRect();
