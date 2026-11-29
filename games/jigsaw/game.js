@@ -118,9 +118,44 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
   const trayTop=top+side+17;
   return {...l,width:w,height:h,boardX:Math.round((w-side)/2),boardY:top,boardSize:side,frameOutset:13,trayTop,trayPiecesTop:trayTop+4,trayX:8,trayHeight:Math.max(1,h-trayTop-4)};
  };
- puzzle.setGrid(3,3);puzzle.resize(true);syncStageArt();
- chosen=true;grid=3;pieceCount.value="3";puzzle.setSound(false);sound=false;puzzle.options.vibration=false;puzzle.options.snapDuration=400;
- begin();setInput(false);
+ // Demonstrate the real game settings before gameplay.
+  // Native option popups are not captured in iframes, so render the options
+  // from the real selects and apply each illustrated choice to the game.
+  const setup=document.createElement("section");setup.className="jigsaw-demo-setup";setup.setAttribute("aria-hidden","true");
+  setup.innerHTML='<div class="jigsaw-demo-panel"><h2>Choose your settings</h2><p>Select your challenge settings, then start.</p><div class="jigsaw-demo-fields"></div><p class="jigsaw-demo-benchmark"></p><button type="button" class="primary jigsaw-demo-start">Start Event Attempt</button></div>';
+  document.body.append(setup);
+  const fields=setup.querySelector(".jigsaw-demo-fields"),benchmark=setup.querySelector(".jigsaw-demo-benchmark");
+  const refreshBenchmark=()=>{benchmark.textContent="One puzzle · "+ElfJigsawScoring.targetSeconds(difficulty.value,Number(pieceCount.value)).toFixed(1)+" seconds = about 1,000 points.";};
+  function makeField(label,source){
+   const row=document.createElement("div");row.className="jigsaw-demo-field";
+   const name=document.createElement("span");name.textContent=label;
+   const wrap=document.createElement("div");wrap.className="jigsaw-demo-dropdown";
+   const trigger=document.createElement("button");trigger.type="button";trigger.className="jigsaw-demo-select";trigger.textContent=source.selectedOptions[0].textContent;
+   const list=document.createElement("div");list.className="jigsaw-demo-options";list.hidden=true;
+   for(const option of source.options){const b=document.createElement("button");b.type="button";b.dataset.value=option.value;b.textContent=option.textContent;b.setAttribute("aria-selected",String(option.selected));list.append(b);}
+   wrap.append(trigger,list);row.append(name,wrap);fields.append(row);
+   return {trigger,list,source};
+  }
+  const imageField=makeField("Image difficulty",difficulty),pieceField=makeField("Number of pieces",pieceCount);
+  refreshBenchmark();
+  async function demoChoose(field,value,apply){
+   await d.tapAction(field.trigger,()=>{field.list.hidden=false;});await d.wait(550);
+   const option=Array.from(field.list.children).find(b=>b.dataset.value===value);
+   if(!option)throw Error("Missing Jigsaw demo option "+value);
+   await d.tapAction(option,()=>{field.source.value=value;field.trigger.textContent=option.textContent;field.list.hidden=true;for(const b of field.list.children)b.setAttribute("aria-selected",String(b===option));refreshBenchmark();});
+   await apply();
+  }
+  await d.say("First, choose an Easy, Medium or Difficult picture.",imageField.trigger);
+  await demoChoose(imageField,"medium",()=>selectArt(catalog.find(x=>x.mode==="practice"&&x.difficulty==="medium")));
+  if(!ready)throw Error("Demo picture failed to load");
+  await d.say("Next, choose how many pieces: 9 to 169!",pieceField.trigger);
+  await demoChoose(pieceField,"3",async()=>{grid=Number(pieceCount.value);puzzle.setGrid(grid,grid);syncStageArt();});
+  const demoStart=setup.querySelector(".jigsaw-demo-start");
+  await d.say("Harder puzzles earn more points in the same time. Ready? Start your attempt!",demoStart);
+  await d.tapAction(demoStart,()=>{setup.remove();});
+  puzzle.resize(true);syncStageArt();
+  chosen=true;puzzle.setSound(false);sound=false;puzzle.options.vibration=false;puzzle.options.snapDuration=400;
+  begin();setInput(false);
  const overlay=document.createElement("div");overlay.className="tutorial-overlay";overlay.setAttribute("aria-hidden","true");stage.append(overlay);
  const finger=document.createElement("div");finger.className="tutorial-finger";overlay.append(finger);
  const at=(el,x,y)=>{el.style.left=x+"px";el.style.top=y+"px"};
@@ -152,9 +187,9 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  d.contact(pt(tx,ty),true);await d.wait(200);puzzle.pointerUp(touch("pointerup",tx,ty));d.contact(pt(tx,ty),false);
  await d.wait(1350);d.clearCue();
  if(!p.locked)throw Error("Tutorial drop did not snap into position");
- await d.say("Choose an Easy, Medium or Difficult picture.");
- await d.say("Then choose how many pieces: 9 to 169!");
- await d.say("Harder pictures and more pieces earn more points for the same time.");
+ 
+ 
+ 
 
 });
 })();
