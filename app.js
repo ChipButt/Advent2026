@@ -491,12 +491,13 @@ function startEntryDemo(){
  stopEntryDemo();if(!state.selected)return;
  const g=state.selected.game,token=String(demoSerial);$("entryDemo").dataset.game=g.key;$("entryDemo").dataset.guided=g.key==="jigsaw"?"false":"true";
  $("demoLoading").classList.remove("guided-text-fallback");$("demoLoading").textContent="Loading gameplay…";$("demoLoading").hidden=false;
- const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:token,elfGuided:g.key==="jigsaw"?"0":"1"});
+ const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:token,elfGuided:g.key==="jigsaw"?"0":"1",tutorialBuild:"9.1"});
  demoFrame.src="./games/"+encodeURIComponent(g.path||g.key)+"/"+(g.entry?encodeURIComponent(g.entry):"")+"?"+query;
  fitEntryDemo();demoTimeout=setTimeout(()=>{if(String(demoSerial)===token&&!$("entryDemo").classList.contains("is-ready"))$("demoLoading").textContent="Gameplay demo unavailable. You can still play.";},25000);
 }
 window.addEventListener("message",event=>{
  if(event.origin!==location.origin||event.source!==demoFrame.contentWindow||event.data?.demoToken!==String(demoSerial)||state.selected?.step!=="how")return;
+ if(event.data.type==="elf-demo-replay"&&$("entryDemo").dataset.guided==="true"){startEntryDemo();return;}
  if(event.data.type==="elf-demo-ready"){clearTimeout(demoTimeout);$("entryDemo").classList.add("is-ready");$("demoLoading").hidden=true;if($("entryDemo").dataset.guided!=="true")updateEntryJudge();else $("eventDescription").hidden=true;}
  if(event.data.type==="elf-demo-step"&&$("entryDemo").dataset.guided==="true")void guidedStep(event.data);
  if(event.data.type==="elf-demo-action"){entryStep++;entryJudge?.hide();const f=$("demoLoading");if(f.classList.contains("guided-text-fallback")){f.classList.remove("guided-text-fallback");f.hidden=true;}}
@@ -666,7 +667,7 @@ window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void
 // Update the day and unlocks if the page remains open across UK midnight.
 setInterval(()=>{const previous=calendarRevision.split("|",1)[0];if(previous!==today()){calendarRevision="";void loadEvents().then(renderCalendar);}},30000);
 async function boot(){
- if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W9 · 28 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
+ if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W9.1 · 28 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
  state.session=workshop?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){

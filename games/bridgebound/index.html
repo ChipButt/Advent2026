@@ -170,7 +170,7 @@ html,body{background:#07142e}body{background:radial-gradient(ellipse at 50% -25%
 .embedded .topbar>a.iconBtn,.embedded #returnAdvent{display:none!important}
 .embedded .resultSheet .menuActions{grid-template-columns:1fr}
 </style>
-<script src="../shared/instruction-demo.js?v=9"></script></head>
+<script src="../shared/instruction-demo.js?v=9-1"></script></head>
 <body>
 <div class="app">
   <header class="topbar">
@@ -670,7 +670,7 @@ setInterval(function(){if(state&&state.started&&!state.won&&!state.finished){ref
 try{state=load()||blank('easy');save();render();if(state.finished)showFinal();else if(state.won)nextHeat();}
 catch(err){$('progressLine').textContent='Unable to create a puzzle. Reload the page to retry.';console.error('Bridgebound puzzle generation error',err);}
 
-if(window.ElfDemo)window.ElfDemo.run(async d=>{if(!state)throw Error("Puzzle unavailable");closeAll();await d.wait(100);for(let i=0;i<6&&!state.won;i++){const e=state.graph.edges.findIndex((e,n)=>e.answer>0&&state.values[n]!==e.answer);if(e<0)break;const edge=state.graph.edges[e];if(i===0)await d.say("Tap a numbered island. The number shows how many bridges it needs.",document.querySelector(`[data-island="${edge.a}"]`));chooseIsland(edge.a);await d.wait(160);if(i===0)await d.say("Now tap a neighbouring island to connect them.",document.querySelector(`[data-island="${edge.b}"]`));chooseIsland(edge.b);await d.wait(450);if(i===0)await d.say("Keep joining islands until all the numbers match. Bridges mustn't cross.");}});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{if(!state)throw Error("Puzzle unavailable");closeAll();await d.wait(180);for(let i=0;i<4&&!state.won;i++){const e=state.graph.edges.findIndex((e,n)=>e.answer>0&&state.values[n]!==e.answer);if(e<0)break;const edge=state.graph.edges[e],island=n=>document.querySelector(`[data-island="${n}"]`);if(i===0)await d.say("The number on each island tells you how many bridges it needs.",island(edge.a));if(i===0)await d.say("Tap the first island to select it.",island(edge.a));await d.tapAction(island(edge.a),()=>chooseIsland(edge.a));if(i===0)await d.say("Tap a neighbouring island to build a bridge between them.",island(edge.b));await d.tapAction(island(edge.b),()=>chooseIsland(edge.b));await d.wait(500);if(i===0)await d.say("If an island needs another bridge, you can add a second one along the same path.");}await d.say("Connect every island, match its number, and never let bridges cross.");});
 })();
 </script>
 </body>

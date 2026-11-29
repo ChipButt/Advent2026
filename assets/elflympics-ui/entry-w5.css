@@ -75,3 +75,7 @@
 @media(max-height:650px){.entry-demo[data-guided="true"]{width:min(100%,29dvh,250px)}}
 
 .demo-loading.guided-text-fallback{inset:auto 7px 7px;display:block;background:#fffdf8;color:#264863;border:2px solid #81b4d1;border-radius:14px;padding:10px;font:600 14px/1.3 Nunito,ui-rounded,system-ui,sans-serif;z-index:21;box-shadow:0 3px 9px #0003}
+
+/* W9.1 — don't fade in any frame until the first prepared scene is ready. */
+.entry-demo[data-guided="true"] iframe{visibility:hidden;opacity:0;transition:none!important}
+.entry-demo[data-guided="true"].is-ready iframe{visibility:visible;opacity:1}

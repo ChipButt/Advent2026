@@ -551,5 +551,5 @@
     cancelAnimationFrame(timerFrame);
     stage.destroy();
   }, { once: true });
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startButton");await d.wait(120);await d.say("Read the destination on the letter.",ui.destination);for(let i=0;i<5;i++){await d.wait(650);if(state.screen==="game"&&state.letter){if(i===0)await d.say("Tap the matching sack to deliver it.",ui.sacks.querySelector(`[data-zone="${state.letter.zone.id}"]`));sortLetter(state.letter.zone.id);if(i===0){await d.wait(400);await d.say("That's the idea! Keep sorting the letters as they arrive.");}}await d.wait(400)}});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startButton");await d.wait(180);for(let i=0;i<3&&state.screen==="game";i++){await d.say(i===0?"Read the destination printed on the letter.": "Here's the next letter. Look at its destination.",ui.destination);const sack=()=>ui.sacks.querySelector(`[data-zone="${state.letter.zone.id}"]`);await d.say("Tap the sack with that matching destination.",sack());await d.tapAction(sack(),()=>sack().click());await d.wait(300);if(i===0)await d.say("Correct! Each delivered letter earns points. Sort them before time runs out.");}});
 })();

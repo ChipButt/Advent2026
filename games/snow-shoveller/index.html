@@ -51,7 +51,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff0b4;outline-offset:2p
 @media(max-height:555px){.top{height:36px;flex-basis:36px}.back,.round{height:34px;width:36px}.head h1{font-size:23px}.stats{flex-basis:44px}.stat span{margin-top:3px}.bottom{flex-basis:47px}.action{height:42px}.bagBox{bottom:5px}.panel{padding:12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
 </style>
-<script src="../shared/instruction-demo.js?v=9"></script></head>
+<script src="../shared/instruction-demo.js?v=9-1"></script></head>
 <body>
 <main class="app">
  <header class="top"><a class="back" href="../" aria-label="Back to GameBox">‹</a><div class="head"><span>CHIP IN GAMES · CHRISTMAS</span><h1>SNOW <b>SHOVELLER</b></h1></div><button class="round" id="menuBtn" aria-label="Open game menu">Ⅱ</button></header>
@@ -414,7 +414,7 @@ const resumed=read();if(!resumed){state=fresh();helpers=[];generateSnow();save()
 $('startBtn').textContent=resumed?'CONTINUE SHOVELLING':'START SHOVELLING';
 cam.x=state.player.x*T;cam.y=state.player.y*T;resize();updateHud();requestAnimationFrame(frame);
 
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startBtn");await d.wait(100);await d.say("Move through the snow to shovel it into your sack.","#world");d.key("ArrowUp");await d.wait(1100);d.key("ArrowUp",false);d.key("ArrowRight");await d.wait(1100);d.key("ArrowRight",false);await d.say("Take your snow back to the glowing furnace to earn coins.","#furnaceTag");d.key("ArrowLeft");await d.wait(1100);d.key("ArrowLeft",false);d.key("ArrowDown");await d.wait(1100);d.key("ArrowDown",false);await d.say("Use the coins to upgrade your shovel and sack, and free frozen helpers.");});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startBtn");await d.wait(180);const p=(x,y)=>d.at(x,y,1,1,canvas),mid=p(.5,.55);await d.say("Touch the snow and drag left to move your shoveller left.",mid);await d.gesture(canvas,mid,p(.2,.55),500);await d.say("Drag right to move right. You'll gather snow as you walk.",mid);await d.gesture(canvas,mid,p(.8,.55),500);await d.say("Drag upwards to head further into the snow.",mid);await d.gesture(canvas,mid,p(.5,.22),700);await d.say("Drag down to head back towards the furnace.",mid);await d.gesture(canvas,mid,p(.5,.86),700);await d.say("Return to the glowing furnace with snow in your sack to earn coins.","#furnaceTag");for(let n=0;n<6;n++){const h=state.player,dx=F.x-h.x,dy=F.y-h.y,len=Math.hypot(dx,dy);if(len<1.3)break;await d.gesture(canvas,mid,{x:mid.x+dx/len*80,y:mid.y+dy/len*80,r:16},520)}await d.wait(350);await d.say("Use your coins to upgrade your shovel and sack.","#shopBtn");});
 })();
 </script>
 </body>

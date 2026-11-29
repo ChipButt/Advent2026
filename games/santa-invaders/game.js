@@ -529,5 +529,5 @@ function frame(now){
   draw();requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#primaryButton");await d.wait(100);await d.say("Use the arrows to move left and right.","#moveLeft");held.left=true;await d.wait(550);held.left=false;held.right=true;await d.wait(550);held.right=false;await d.say("Hold FIRE to throw snowballs at the invaders.","#fire");held.fire=true;await d.wait(1100);await d.say("Keep moving to avoid their attacks while you fire.");for(let i=0;i<8;i++){held.left=i%4===0;held.right=i%4===2;await d.wait(560)}held.fire=held.left=held.right=false;});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#primaryButton");await d.wait(180);await d.say("Hold the left arrow to move left.","#moveLeft");let x=player.x;await d.press("#moveLeft",300);if(player.x>=x)throw Error("Left movement missing");await d.say("Hold the right arrow to move right.","#moveRight");x=player.x;await d.press("#moveRight",300);if(player.x<=x)throw Error("Right movement missing");await d.say("Hold FIRE to throw snowballs at the invaders.","#fire");await d.press("#fire",1900);await d.wait(300);await d.say("Keep firing while you move to dodge enemy snowballs.","#moveLeft");held.fire=true;await d.press("#moveLeft",260);await d.press("#moveRight",500);held.fire=false;await d.wait(400);});
 })();
