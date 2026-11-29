@@ -42,7 +42,7 @@ function create(host,{mode="overlay"}={}){
   bubble.style.marginTop=inset.toFixed(2)+"px";
   const bp=bubble.getBoundingClientRect();
   const target=p.top+y-bp.top-2;
-  const tail=Math.max(11,Math.min(bp.height-13,target));
+  const min=Math.min(22,bp.height/2);const tail=Math.max(min,Math.min(bp.height-min,target));
   bubble.style.setProperty("--tail-y",tail.toFixed(2)+"px");
   if(activeAnchor&&mode==="overlay"){
    const h=host.getBoundingClientRect(),r=root.getBoundingClientRect();
