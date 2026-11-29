@@ -333,7 +333,7 @@ function renderCalendar(){
 }
 function table(headers,rows){return "<table><thead><tr>"+headers.map(h=>"<th>"+clean(h)+"</th>").join("")+"</tr></thead><tbody>"+rows.join("")+"</tbody></table>";}
 let clubhouseDay=1,homeBoardVersion=0,homeBoardLast=0,homeOverallError=false;
-let homeOverallRows=null,homeBoardBusy=false,homeBoardSignature="",homeUnchanged=0,homeLastInteraction=Date.now(),homeLastSuccess=0,homeFailed=false,fullBoardLast=0,fullBoardBusy=false;
+let homeOverallRows=null,homeBoardBusy=false,homeBoardSignature="",homeUnchanged=0,homeLastInteraction=Date.now(),homeLastSuccess=0,homeFailed=false,fullBoardLast=0,fullBoardBusy=false,fullBoardSignature='',fullBoardUnchanged=0,eventBoardLast=0,eventBoardBusy=false,eventBoardToken=0,eventBoardSignature='',eventBoardUnchanged=0;
 const HOME_ACTIVE_MS=20000,HOME_QUIET_MS=60000,HOME_IDLE_MS=300000;
 function homeVisible(){return state.view==="home"&&!document.hidden&&!document.querySelector("dialog[open]");}
 function homeInterval(){return Date.now()-homeLastInteraction>600000?HOME_IDLE_MS:homeUnchanged>=2?HOME_QUIET_MS:HOME_ACTIVE_MS;}
@@ -402,10 +402,11 @@ async function refreshHomeBoards(force=false){
   if(token===homeBoardVersion){homeBoardBusy=false;$("homeRefresh").disabled=!state.session;homeLiveStatus();}
  }
 }
+function boardInterval(unchanged){return Date.now()-homeLastInteraction>600000?HOME_IDLE_MS:unchanged>=2?HOME_QUIET_MS:HOME_ACTIVE_MS;}
 async function refreshFullStandings(force=false){
- if(workshop||!ready||!state.session||document.hidden||state.view!=="standings"||document.querySelector("dialog[open]")||fullBoardBusy||(!force&&Date.now()-fullBoardLast<homeInterval()))return;
+ if(workshop||!ready||!state.session||document.hidden||state.view!=="standings"||document.querySelector("dialog[open]")||fullBoardBusy||(!force&&Date.now()-fullBoardLast<boardInterval(fullBoardUnchanged)))return;
  const user=state.session.user?.id;fullBoardBusy=true;fullBoardLast=Date.now();
- try{const data=await api("overall_standings?select=position,player_id,display_name,total_points,events_finished&order=position.asc");if(state.session?.user?.id===user){state.standings=data||[];renderStandings();}}catch(e){$("standingsInfo").textContent="Standings refresh delayed. Retrying automatically.";}finally{fullBoardBusy=false;}
+ try{const data=await api("overall_standings?select=position,player_id,display_name,total_points,events_finished&order=position.asc");if(state.session?.user?.id===user){state.standings=data||[];const signature=JSON.stringify(state.standings);fullBoardUnchanged=signature===fullBoardSignature?fullBoardUnchanged+1:0;fullBoardSignature=signature;renderStandings();}}catch(e){$("standingsInfo").textContent="Standings refresh delayed. Retrying automatically.";}finally{fullBoardBusy=false;}
 }
 function renderStandings(){
  renderHomeOverall();
@@ -851,15 +852,25 @@ async function finishedGame(event){
  if(state.race===r)await refreshRaceResults(r);
 }
 async function showBoard(day,name){
+ state.boardDay=day;eventBoardToken++;eventBoardLast=0;eventBoardBusy=false;eventBoardSignature="";eventBoardUnchanged=0;homeLastInteraction=Date.now();
  $("boardTitle").textContent=name;$("eventTable").innerHTML='<div class="empty">Loading official standings…</div>';$("boardDialog").showModal();
  if(workshop){$("eventTable").innerHTML='<div class="empty">Workshop preview — official results are not connected.</div>';return;}
  if(!ready){$("eventTable").innerHTML='<div class="empty">Official standings are not connected yet.</div>';return;}
+ if(!state.session){homeMessage($("eventTable"),"Sign in to view event rankings.");return;}
+ await refreshEventBoard(true);
+}
+async function refreshEventBoard(force=false){
+ if(workshop||!ready||!state.session||document.hidden||!$("boardDialog").open||eventBoardBusy||(!force&&Date.now()-eventBoardLast<boardInterval(eventBoardUnchanged)))return;
+ const day=state.boardDay,user=state.session.user?.id,token=eventBoardToken;eventBoardBusy=true;eventBoardLast=Date.now();
  try{
   const data=await api("event_standings?select=position,display_name,result,event_points,player_id&day=eq."+day+"&order=position.asc");
-  const posCounts=new Map();data.forEach(x=>posCounts.set(x.position,(posCounts.get(x.position)||0)+1));
-  $("eventTable").innerHTML=data.length?table(["Place","Competitor","Result","Points"],data.map(x=>'<tr class="'+(x.player_id===state.session?.user?.id?"me":"")+'"><td class="num">'+rankCell(x.position,(posCounts.get(x.position)||0)>1)+'</td><td>'+clean(x.display_name)+'</td><td>'+clean(Number(x.result).toLocaleString())+'</td><td>'+clean(x.event_points)+'</td></tr>')):'<div class="empty">Nobody has completed an official race in this event yet.</div>';
- }catch(e){$("eventTable").innerHTML='<div class="empty">'+clean(e.message)+'</div>';}
+  if(token!==eventBoardToken||state.session?.user?.id!==user||!$("boardDialog").open)return;
+  const signature=JSON.stringify(data);eventBoardUnchanged=signature===eventBoardSignature?eventBoardUnchanged+1:0;eventBoardSignature=signature;
+  const markup=resultsTable(data||[],gameForEvent(day)?.measure),host=$("eventTable");if(host.innerHTML!==markup)host.innerHTML=markup;
+ }catch(e){if(token===eventBoardToken&&!$("eventTable").querySelector("table"))homeMessage($("eventTable"),"Standings refresh delayed. Retrying automatically.");}
+ finally{if(token===eventBoardToken)eventBoardBusy=false;}
 }
+$("boardDialog").addEventListener("close",()=>{eventBoardToken++;eventBoardBusy=false;state.boardDay=null;});
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.nav)));
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{const d=$(b.dataset.close);if(d?.open)d.close();}));
 $("accountButton").onclick=()=>state.session?show("profile"):openAuth();
@@ -908,9 +919,9 @@ window.addEventListener("message",finishedGame);
 window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void loadPlayer();});
 // Update the day and unlocks if the page remains open across UK midnight.
 // Only visible, signed-in leaderboard screens request data. No Workers or scheduled jobs.
-function refreshVisibleBoards(){if(homeVisible())void refreshHomeBoards();else if(state.view==="standings")void refreshFullStandings();}
+function refreshVisibleBoards(){if(document.hidden)return;if($("boardDialog").open)void refreshEventBoard();else if(homeVisible())void refreshHomeBoards();else if(state.view==="standings")void refreshFullStandings();}
 setInterval(()=>{if(document.hidden)return;const previous=calendarRevision.split("|",1)[0];if(previous!==today()){calendarRevision="";homeBoardLast=0;void loadEvents().then(renderCalendar);}refreshVisibleBoards();},5000);
-for(const type of ["pointerdown","keydown","touchstart"])document.addEventListener(type,()=>{const wasIdle=Date.now()-homeLastInteraction>600000;homeLastInteraction=Date.now();if(wasIdle){homeUnchanged=0;refreshVisibleBoards();}},{passive:true});
+for(const type of ["pointerdown","keydown","touchstart"])document.addEventListener(type,()=>{const wasIdle=Date.now()-homeLastInteraction>600000;homeLastInteraction=Date.now();if(wasIdle){homeUnchanged=0;fullBoardUnchanged=0;eventBoardUnchanged=0;refreshVisibleBoards();}},{passive:true});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){homeLastInteraction=Date.now();homeUnchanged=0;refreshVisibleBoards();}});
 window.addEventListener("focus",()=>{homeLastInteraction=Date.now();refreshVisibleBoards();});
 document.addEventListener("close",()=>{setTimeout(refreshVisibleBoards,0);},true);
