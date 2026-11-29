@@ -386,27 +386,23 @@ const demoCaptions={"jigsaw":"Pop each piece into its place.","tiny-ski-run":"Sk
 const entryGoals={"jigsaw":"Complete the puzzle as fast as possible.","tiny-ski-run":"Ski as far as you can without crashing and earn points by passing through gates.","workshop-watch":"Protect the presents and survive as many waves as possible.","block-breaker":"Break as many ice blocks as possible without losing all your lives.","santa-invaders":"Defeat as many waves of invaders as possible before they reach the ice line.","festive-blocks":"Clear as many rows and columns as possible before you run out of space.","santa-letter-sort":"Sort as many letters correctly as possible before the game ends.","christmas-dash":"Run as far as you can without crashing and collect as many presents as possible.","north-pole-pizzeria":"Earn the most points in three minutes by serving as many accurately made cookies as possible.","snowy-crossing":"Cross as far as you can without losing your lives, collecting presents along the way.","present-stack":"Clear as many rows of presents as possible before the stack fills up.","chimney-drop-in":"Travel as far down the chimney as possible without crashing.","santas-sorting-shift":"Sort as many parcels correctly as possible before time runs out.","snow-shoveller":"Clear the district of snow and rescue all the trapped helpers.","snowball-knockdown":"Knock down all the presents using as few snowballs as possible.","santas-arrow-escape":"Clear all the arrows without losing your hearts.","christmas-potion-sort":"Sort every potion bottle so that each contains just one colour.","gift-bubble-shooter":"Free all the trapped gifts before the ornaments reach the snow line.","snowy-sweets":"Complete each level's goal before you run out of moves.","shift-in-maze":"Collect all your relics and get back home before your opponents.","ice-links":"Complete all five ice-bridge puzzles as quickly and accurately as possible.","christmas-village-hunt":"Collect as many presents as possible before the bells ring.","word-salad":"Find every hidden word as quickly as possible.","fourfold":"Unlock the hidden words and complete all four groups of four."};
 let entryJudge=null,entryStep=0;
 async function guidedStep(data){
- const stage=$("entryDemo");
- if(!window.ElfJudges){const f=$("demoLoading");f.textContent=data.text;f.classList.add("guided-text-fallback");f.hidden=false;return;}
- if(!entryJudge)entryJudge=ElfJudges.create(stage,{mode:"overlay"});
+ const stage=$("demoCaptionArea"),fallback=$("demoCaptionFallback");
  const token=demoSerial,step=++entryStep;
- const p=data.anchor;
- entryJudge.root.classList.remove("entry-judge-caption");
- entryJudge.root.classList.toggle("guided-bottom",!p||p.y<.47);
- entryJudge.root.classList.add("guided-caption");
- const ok=await entryJudge.show({judge:state.selected.day%2?"cal":"ad",side:p?(p.x<.5?"right":"left"):(state.selected.day%2?"left":"right"),text:data.text});
+ fallback.textContent=data.text;
+ if(!window.ElfJudges){fallback.hidden=false;return;}
+ if(!entryJudge)entryJudge=ElfJudges.create(stage,{mode:"inline"});
+ const judge=data.judge==="cal"||data.judge==="ad"?data.judge:state.selected.day%2?"cal":"ad";
+ // The judge may change for a specific instruction, but never their side.
+ const ok=await entryJudge.show({judge,side:judge==="cal"?"left":"right",text:data.text});
  if(token!==demoSerial||step!==entryStep)return;
- if(ok)$("eventDescription").hidden=true;else{const f=$("demoLoading");f.textContent=data.text;f.classList.add("guided-text-fallback");f.hidden=false;}
+ fallback.hidden=!!ok;
 }
 function updateEntryJudge(){
- if(!window.ElfJudges||!state.selected||state.selected.game.key==="jigsaw")return;
- const g=state.selected.game,day=state.selected.day;
- if(!entryJudge)entryJudge=ElfJudges.create($("entryDemo"),{mode:"overlay"});
- const caption=$("eventDescription");
- const token=demoSerial;
- void entryJudge.show({judge:day%2?"cal":"ad",side:day%2?"left":"right",text:demoCaptions[g.key]||g.desc}).then(ok=>{if(ok&&token===demoSerial&&state.selected?.step==="how"){caption.hidden=true;entryJudge.root.classList.add("entry-judge-caption");}});
+ if(!state.selected)return;
+ const g=state.selected.game;
+ void guidedStep({text:demoCaptions[g.key]||g.desc});
 }
-function resetEntryJudge(){entryStep++;if(entryJudge){entryJudge.hide();entryJudge.root.classList.remove("guided-caption","guided-bottom","entry-judge-caption");}$("eventDescription").hidden=false;}
+function resetEntryJudge(){entryStep++;entryJudge?.hide();$("demoCaptionFallback").hidden=true;$("eventDescription").hidden=true;}
 const introLines=[
  [
   "cal",
@@ -798,7 +794,7 @@ window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void
 // Update the day and unlocks if the page remains open across UK midnight.
 setInterval(()=>{const previous=calendarRevision.split("|",1)[0];if(previous!==today()){calendarRevision="";void loadEvents().then(renderCalendar);}},30000);
 async function boot(){
- if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W9.8 · 29 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
+ if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W9.9 · 29 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
  state.session=workshop?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){

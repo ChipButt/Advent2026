@@ -115,3 +115,27 @@
 
 /* W9.8: preserve the full virtual gameplay viewport for every tutorial frame. */
 #entryDemo iframe.demo-buffer{box-sizing:border-box;border:0!important;width:var(--demo-width,390px)!important;height:var(--demo-height,540px)!important;left:50%!important;top:50%!important;transform:var(--demo-fit,translate(-50%,-50%))!important;transform-origin:center!important;}
+
+/* W9.9: dedicated fixed caption row, entirely outside the gameplay viewport. */
+.elf-frost-ui .entry-flow:has(#entryHow:not([hidden])){padding:18px 16px 12px!important;gap:4px}
+.elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) .entry-heading{gap:0}
+.elf-frost-ui #entryHow:not([hidden]){gap:5px;justify-content:flex-start}
+.elf-frost-ui #entryHow:not([hidden]) .entry-demo[data-guided="true"]{flex:1 1 0;min-height:0;max-height:none}
+#demoCaptionArea{flex:0 0 112px;height:112px;min-height:112px;max-height:112px;width:100%;max-width:420px;margin:0 auto;position:relative;display:flex;align-items:center;justify-content:center;overflow:visible;box-sizing:border-box;padding:3px 3px 5px;isolation:isolate}
+#demoCaptionArea .elf-judge{--judge-w:64px;position:relative;inset:auto;width:100%;max-width:100%;margin:0;gap:7px;align-items:center;justify-content:center;animation:none!important}
+#demoCaptionArea .elf-judge-portrait{width:var(--judge-w);height:auto;flex:0 0 var(--judge-w);align-self:center}
+#demoCaptionArea .elf-judge-bubble{align-self:center;margin:0!important;max-width:none;min-width:0;padding:7px 9px;font:700 14px/1.25 Nunito,ui-rounded,system-ui,sans-serif;box-sizing:border-box}
+#demoCaptionArea .elf-judge-bubble::before{top:var(--tail-y)}
+#demoCaptionFallback{font:700 14px/1.25 Nunito,ui-rounded,system-ui,sans-serif;color:#264863;margin:0;padding:6px 8px;text-align:center}
+.elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) .entry-actions{grid-template-columns:1fr 1fr;gap:6px}
+.elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) .entry-actions button{min-height:42px;font-size:13px;padding:8px 7px 11px!important}
+@media(max-height:650px){
+ .elf-frost-ui .event-flow-dialog .entry-flow:has(#entryHow:not([hidden])){padding:14px 14px 10px!important;gap:3px}
+ .elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) h2{font-size:clamp(17px,5vw,24px)!important}
+ .elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) h3{font-size:13px!important;margin:0!important}
+ #demoCaptionArea{flex-basis:94px;height:94px;min-height:94px;max-height:94px;padding:3px 2px}
+ #demoCaptionArea .elf-judge{--judge-w:52px;gap:6px}
+ #demoCaptionArea .elf-judge-bubble,#demoCaptionFallback{font-size:12px;line-height:1.2;padding:6px 7px}
+ .elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) .entry-actions button{min-height:38px}
+ .elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) .entry-back{min-height:32px;padding-block:6px 9px}
+}
