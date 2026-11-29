@@ -1,4 +1,4 @@
-// Elflympics Cookie Co. deterministic workshop rules. No persistent upgrades.
+// Elflympics Cookie Co. balanced seeded recipe streams. No persistent upgrades.
 export const shapes={"star":[[0.5,0.07],[0.6175570504584946,0.3381966011250105],[0.908954302006916,0.3671226924187726],[0.6902113032590307,0.5618033988749895],[0.7527476584857635,0.8478773075812274],[0.5,0.7],[0.24725234151423658,0.8478773075812274],[0.3097886967409693,0.5618033988749895],[0.09104569799308393,0.36712269241877266],[0.3824429495415054,0.3381966011250105]],"tree":[[0.5,0.07],[0.71,0.35],[0.64,0.35],[0.82,0.59],[0.74,0.59],[0.91,0.79],[0.6,0.79],[0.6,0.91],[0.4,0.91],[0.4,0.79],[0.09,0.79],[0.26,0.59],[0.18,0.59],[0.36,0.35],[0.29,0.35]],"gingerbread":[[0.39,0.12],[0.5,0.085],[0.61,0.12],[0.65,0.23],[0.61,0.34],[0.76,0.34],[0.9,0.45],[0.84,0.54],[0.68,0.49],[0.64,0.61],[0.76,0.83],[0.68,0.91],[0.57,0.89],[0.5,0.72],[0.43,0.89],[0.32,0.91],[0.24,0.83],[0.36,0.61],[0.32,0.49],[0.16,0.54],[0.1,0.45],[0.24,0.34],[0.39,0.34],[0.35,0.23]],"snowman":[[0.5,0.07],[0.62,0.1],[0.69,0.19],[0.68,0.3],[0.64,0.36],[0.76,0.42],[0.81,0.54],[0.78,0.64],[0.86,0.76],[0.82,0.87],[0.68,0.93],[0.32,0.93],[0.18,0.87],[0.14,0.76],[0.22,0.64],[0.19,0.54],[0.24,0.42],[0.36,0.36],[0.32,0.3],[0.31,0.19],[0.38,0.1]]};
 // Fit every cutter with clearance inside the original radius-.43 dough disc.
 for(const p of Object.values(shapes)){const r=Math.max(...p.map(([x,y])=>Math.hypot(x-.5,y-.5))),k=.395/r;for(const v of p){v[0]=.5+(v[0]-.5)*k;v[1]=.5+(v[1]-.5)*k;}}
@@ -34,6 +34,31 @@ export function inside(shape,x,y,scale=1){
 
 export function makeOrder(index){
  const r=recipes[index%recipes.length];return {shape:r[0],frost:r[1],sprinkles:r[2],toppings:{...r[3]},bake:r[4]};
+}
+
+// The original recipes are workload templates. Each bag contains the same
+// number of simple/complex cookies, but colours, sweets and order vary.
+export const eventOrderSeed=0x8c37f219;
+export function orderSignature(order){
+ return [order.shape,order.frost,order.sprinkles?"1":"0",...["chocolate","gummy","stars"].map(k=>order.toppings[k]||0)].join("|");
+}
+export function createOrderStream(seed,{avoidFirst=""}={}){
+ let state=Number(seed)>>>0,bag=[],previous=avoidFirst;
+ const rand=()=>{state=(state+0x6D2B79F5)>>>0;let t=state;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
+ const shuffle=items=>{const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+ const frostColours=Object.keys(colors),kinds=["chocolate","gummy","stars"];
+ return ()=>{
+  if(!bag.length)bag=shuffle(recipes.map((_,i)=>i));
+  const template=makeOrder(bag.pop()),permuted=shuffle(kinds),toppings={};
+  Object.entries(template.toppings).forEach(([kind,n])=>{toppings[permuted[kinds.indexOf(kind)]]=n;});
+  const order={...template,frost:frostColours[Math.floor(rand()*frostColours.length)],toppings};
+  // Avoid an identical consecutive ticket, including the previous practice
+  // round's opening ticket when a browser can remember it.
+  if(orderSignature(order)===previous){
+   order.frost=frostColours[(frostColours.indexOf(order.frost)+1+Math.floor(rand()*(frostColours.length-1)))%frostColours.length];
+  }
+  previous=orderSignature(order);return order;
+ };
 }
 
 export function newCookie(){return {shape:null,bake:null,frost:{},frostMarks:[],sprinkles:{},sprinklePieces:[],sprinkleMarks:[],toppings:[]}}

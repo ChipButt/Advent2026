@@ -1,4 +1,4 @@
-import {shapes,names,colors,gridSize,roundSeconds,frostRadius,frostCorners,standards,coverage,makeOrder,newCookie,cells,brush,place,inside,evaluate} from './engine.mjs?v=cookie4';
+import {shapes,names,colors,gridSize,roundSeconds,frostRadius,frostCorners,standards,coverage,makeOrder,eventOrderSeed,createOrderStream,orderSignature,newCookie,cells,brush,place,inside,evaluate} from './engine.mjs?v=cookie6';
 function portrait(kind){
   const skin=kind==='santa'?'#f3bf9e':kind==='reindeer'?'#c99065':kind==='snow'?'#fff2e4':'#f2bb93';
   const hat=kind==='santa'?'#bb433e':kind==='snow'?'#3d6a68':'#268367';
@@ -26,6 +26,7 @@ function portrait(kind){
  const canvas=$("pizzaCanvas"),ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
  const makeLayer=()=>{const layer=document.createElement('canvas');layer.width=W;layer.height=H;return layer;};
  const icingLayer=makeLayer(),icing=icingLayer.getContext('2d'),edgeLayer=makeLayer(),edge=edgeLayer.getContext('2d');
+ let orderStream=null;
  let cookie=newCookie(),order=makeOrder(0),stage="cut",selected=null,index=0,score=0,accepted=0,results=[],last=null,deadline=0,bakeStart=0,running=false,done=false,history=[],stroke=null;
  const people=[["Holly","elf"],["Santa","santa"],["Rudy","reindeer"],["Frosty","snow"]];
  const stageNames={cut:"Cut the dough",oven:"Bake your cookie",frost:"Spread the frosting",decorate:"Decorate your cookie"};
@@ -71,9 +72,16 @@ function portrait(kind){
   if(stage==="oven"){const max=order.bake+1.9;$("ovenSweetspot").style.left=`${(order.bake-standards.bakePerfect)/max*100}%`;$("ovenSweetspot").style.width=`${2*standards.bakePerfect/max*100}%`;}
   choices();hint();draw();requestAnimationFrame(fitBoard);
  }
- function newOrder(){cookie=newCookie();order=makeOrder(index);stage="cut";selected=null;history=[];stroke=null;refreshTicket();refresh();}
+ function newOrder(){cookie=newCookie();order=demo?makeOrder(index):orderStream();if(!demo&&!official&&index===0){try{sessionStorage.setItem("elf-cookie-previous-opening",orderSignature(order));}catch{}}stage="cut";selected=null;history=[];stroke=null;refreshTicket();refresh();}
  function start(){
   if(running||done)return;
+  // Tutorial deliberately keeps its narrated order. Practice and Workshop
+  // rehearsal draw new balanced tickets on every start, independently of
+  // the shared seeded official event sequence.
+  if(!demo){let seed=eventOrderSeed,avoidFirst="";
+   if(!official){try{seed=crypto.getRandomValues(new Uint32Array(1))[0];}catch{seed=(Date.now()^Math.floor(Math.random()*4294967296))>>>0;}try{avoidFirst=sessionStorage.getItem("elf-cookie-previous-opening")||"";}catch{}}
+   orderStream=createOrderStream(seed,{avoidFirst});
+  }
   $("welcome").classList.remove("show");index=0;score=0;accepted=0;results=[];last=null;running=true;deadline=performance.now()+roundSeconds*1000;renderReceipts();newOrder();
  }
  function finish(){
