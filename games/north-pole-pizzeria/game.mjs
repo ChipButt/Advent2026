@@ -74,7 +74,7 @@ function portrait(kind){
  function newOrder(){cookie=newCookie();order=makeOrder(index);stage="cut";selected=null;history=[];stroke=null;refreshTicket();refresh();}
  function start(){
   if(running||done)return;
-  $("welcome").classList.remove("show");index=0;score=0;accepted=0;results=[];last=null;running=true;deadline=performance.now()+roundSeconds*1000;$("lastResult").textContent="Make your first cookie";newOrder();
+  $("welcome").classList.remove("show");index=0;score=0;accepted=0;results=[];last=null;running=true;deadline=performance.now()+roundSeconds*1000;renderReceipts();newOrder();
  }
  function finish(){
   if(done)return;done=true;running=false;stroke=null;$("dayLabel").textContent="0:00";$("mainBtn").disabled=true;
@@ -82,10 +82,33 @@ function portrait(kind){
   $("finalScore").textContent=String(score);$("finalAccepted").textContent=String(accepted);$("finalServed").textContent=String(index);$("finalRejected").textContent=String(details.rejected);$("finalAccuracy").textContent=details.accuracy+"%";$("finalBest").textContent=String(details.best);$("endDay").classList.add("show");
   if(!demo&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"north-pole-pizzeria",attemptId:q.get("elfAttempt"),score,details},location.origin);
  }
+ function receiptCard(r,number,customer,front){
+  const card=document.createElement("article");
+  card.className="completedReceipt"+(front?" receiptFront":" receiptBehind")+(r.accepted?"":" receiptRejected");
+  if(!front){card.setAttribute("aria-hidden","true");return card;}
+  const pct=n=>Math.floor(n*100)+"%";
+  const rows=[["Shape",r.shape+"/20"],["Bake",r.bake+"/25"],["Frost "+pct(r.coverage.correct),r.frost+"/25"],["Sprinkles "+pct(r.coverage.sprinkles),r.sprinkle+"/10"],["Sweets",r.sweets+"/20"]];
+  card.innerHTML='<div class="completedReceiptHead"><b>ORDER #'+String(number).padStart(2,"0")+'</b><span>'+customer+'</span></div>'+
+   '<div class="completedReceiptScore"><strong>'+r.points+'<small> PTS</small></strong><div><b>'+r.quality+'%</b><span>'+ (r.accepted?"ACCEPTED":"REJECTED")+'</span></div></div>'+
+   '<div class="completedReceiptMarks">'+rows.map(([label,value])=>'<div><span>'+label+'</span><b>'+value+'</b></div>').join("")+'</div>'+
+   '<div class="completedReceiptNote">'+(r.accepted?(r.improvement?"Improve: "+r.improvement:"Perfect cookie!"):(r.reasons[0]||"Accuracy"))+'</div>';
+  card.setAttribute("aria-label","Order "+number+", "+r.points+" points, "+r.quality+" percent accuracy, "+(r.accepted?"accepted":"rejected"));
+  return card;
+ }
+ function renderReceipts(){
+  const stack=$("receiptStack");
+  stack.dataset.count=String(Math.min(results.length,5));
+  if(!results.length){stack.innerHTML='<div class="receiptEmpty">Your completed receipts will stack here.</div>';return;}
+  const cards=results.slice(-5).map((r,i,a)=>{
+   const number=results.length-a.length+i+1;
+   return receiptCard(r,number,people[(number-1)%people.length][0],i===a.length-1);
+  });
+  stack.replaceChildren(...cards);
+  const r=results.at(-1);$("receiptAnnouncement").textContent="Order "+results.length+": "+r.points+" points, "+r.quality+" percent accuracy. "+(r.accepted?"Accepted.":"Rejected: "+r.reasons[0]);
+ }
  function serve(){
   const r=evaluate(order,cookie);results.push(r);score+=r.points;if(r.accepted)accepted++;index++;last=r;
-  $("lastResult").textContent=r.accepted?`+${r.points} pts · ${r.quality}%${r.improvement?" · "+r.improvement:" · Perfect!"}`:`Rejected · ${r.reasons[0]||"Accuracy"}`;
-  $("lastResult").classList.toggle("bad",!r.accepted);$("lastResult").title=`Accuracy ${r.quality}% · Shape ${r.shape}/20 · Bake ${r.bake}/25 · Frost ${r.frost}/25 · Sprinkles ${r.sprinkle}/10 · Sweets ${r.sweets}/20`;
+  renderReceipts();
   newOrder();
  }
  $("playBtn").onclick=start;
@@ -211,6 +234,7 @@ function portrait(kind){
   await d.say("Select the chocolate drops, then tap three places on the cookie.",'[data-ingredient="chocolate"]');await select("chocolate");
   for(const [x,y] of [[.5,.25],[.37,.51],[.63,.51]])await d.press(canvas,100,pt(x,y));
   await d.say("Tap Serve Cookie. Accuracy earns more points than rushing imperfect cookies.","#mainBtn");await d.tapAction("#mainBtn",()=>$("mainBtn").click());await d.wait(180);
+  await d.say("Your completed order receipt shows points and accuracy. New receipts stack on top.","#receiptStack");
   await d.say("Keep checking the next order: different cookies need different cutters, colours and sweets.","#orderText");
  });
 })();

@@ -1,4 +1,4 @@
-# North Pole Cookie Co. — Workshop V4
+# North Pole Cookie Co. — Workshop V5
 - Three minutes; fixed recipe sequence; higher score wins. Only served cookies count.
 - Quality out of 100: shape 20, bake 25, correct frosting 25, sprinkles 10, sweets 20. Perfect bake ±0.15s, 98% correct icing, 90% sprinkles if ordered, exact sweet counts, no extras.
 - Rejection: wrong shape, bake below 15/25, correct frosting below 85%, wrong icing above 5%, requested sprinkles below 65%, unrequested sprinkles above 10%, or quality below 82%.
@@ -6,3 +6,5 @@
 - Coverage measured over intended rounded icing region; visible bare crust not penalised.
 - Practice and preview isolated. Workshop only; official score validation and browser/device QA required before live approval.
 - Run node --test engine.test.mjs. Browser smoke expects local server rooted at games on port 8787 and playwright-core plus Chromium.
+
+- Each completed order leaves a paper receipt on the counter, newest on top; displays points, accuracy, component marks and rejection/improvement feedback. Up to five visible paper layers, all order results remain in the round totals.
