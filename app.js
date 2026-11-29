@@ -709,14 +709,14 @@ function entryChooseMode(mode){
   if(k==="jigsaw"){
    if(mode==="practice")fields+='<fieldset class="entry-pictures"><legend>Choose your picture</legend><div id="entryPictures"></div></fieldset>';
    fields+=entrySelect("entryPieces","Number of pieces",Array.from({length:11},(_,i)=>[String(i+3),String((i+3)**2)+" pieces"]),"6");
- fields+='<p id="jigsawBenchmark" class="entry-fixed" aria-live="polite"></p>';
+
   }else if(k==="shift-in-maze"){
    fields+=entrySelect("entryAi","AI skill",difficultyChoices,"medium")+entrySelect("entryOpponents","AI opponents",[["1","1 player"],["2","2 players"],["3","3 players"]],"1")+entrySelect("entryRelics","Game length",[["3","3 relics"],["4","4 relics"],["5","5 relics"]],"4");
   }
  }
- $("setupIntro").textContent=fields?"Select your challenge settings, then start.":"This event uses its existing game rules and progression. No separate difficulty setting is available.";
+ $("setupIntro").hidden=k==="jigsaw";$("setupIntro").textContent=fields?"Select your challenge settings, then start.":"This event uses its existing game rules and progression. No separate difficulty setting is available.";
  host.innerHTML=fields||'<div class="entry-fixed">Standard event</div>';
- if(k==="jigsaw"){const update=()=>{const t=ElfJigsawScoring.targetSeconds($("entryDifficulty").value,Number($("entryPieces").value));$("jigsawBenchmark").textContent="One puzzle · "+t.toFixed(1)+" seconds = about 1,000 points. Faster earns more; slower earns less.";};$("entryDifficulty").onchange=()=>{if($("entryPictures"))entryImageChoices();update();};$("entryPieces").onchange=update;if($("entryPictures"))entryImageChoices();update();}
+ if(k==="jigsaw"&&$("entryPictures")){$("entryDifficulty").onchange=entryImageChoices;entryImageChoices();}
  $("entryStepTitle").focus({preventScroll:true});
 }
 function entryStart(){
@@ -813,7 +813,7 @@ function displayRaceResults(r,score,details){
  $("raceResultPlace").textContent="";
  const box=$("raceResultDetails");box.replaceChildren();
  const schemas={
- "jigsaw":[["pieces","Pieces",""],["elapsed","Time"," s"],["target","1,000-point time"," s"]],
+ "jigsaw":[["pieces","Pieces",""],["elapsed","Time"," s"]],
   "north-pole-pizzeria":[["served","Served",""],["accepted","Accepted",""],["rejected","Rejected",""],["accuracy","Avg. accuracy","%"],["best","Best cookie"," pts"]],
   "santas-arrow-escape":[["stars","Stars"," / 3"],["arrows","Arrows cleared",""],["total","Total arrows",""]],
   "christmas-potion-sort":[["moves","Moves",""],["stars","Stars"," / 3"]],
@@ -929,7 +929,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){homeLastI
 window.addEventListener("focus",()=>{homeLastInteraction=Date.now();refreshVisibleBoards();});
 document.addEventListener("close",()=>{setTimeout(refreshVisibleBoards,0);},true);
 async function boot(){
- if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W10.5";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";}
+ if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W10.6";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";}
  state.session=workshop?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){

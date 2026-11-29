@@ -34,7 +34,7 @@ function complete(){
  if(started===null||finished===null||submitted||!puzzle.completed)return;
  submitted=true;
  const score=ElfJigsawScoring.points(active.difficulty,grid,finished);
- const details={difficulty:active.difficulty,pieces:grid*grid,elapsed:Math.round(finished/100)/10,target:Math.round(ElfJigsawScoring.targetSeconds(active.difficulty,grid)*10)/10};
+ const details={difficulty:active.difficulty,pieces:grid*grid,elapsed:Math.round(finished/100)/10};
  if(practice&&managed){window.parent.postMessage({type:'elflympics-practice-complete',game:'jigsaw',score,details},location.origin);return;}
  $('finalTime').textContent=format(finished);$('finalScore').textContent=score.toLocaleString('en-GB')+' pts';
  $('completeTitle').textContent='Puzzle complete';$('completeSummary').textContent=labels[active.difficulty]+' picture · '+details.pieces+' pieces';win.classList.add('show');
@@ -122,10 +122,10 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
   // Native option popups are not captured in iframes, so render the options
   // from the real selects and apply each illustrated choice to the game.
   const setup=document.createElement("section");setup.className="jigsaw-demo-setup";setup.setAttribute("aria-hidden","true");
-  setup.innerHTML='<div class="jigsaw-demo-panel"><h2>Choose your settings</h2><p>Select your challenge settings, then start.</p><div class="jigsaw-demo-fields"></div><p class="jigsaw-demo-benchmark"></p><button type="button" class="primary jigsaw-demo-start">Start Event Attempt</button></div>';
+  setup.innerHTML='<div class="jigsaw-demo-panel"><h2>Choose your settings</h2><div class="jigsaw-demo-fields"></div><button type="button" class="primary jigsaw-demo-start">Start Event Attempt</button></div>';
   document.body.append(setup);
-  const fields=setup.querySelector(".jigsaw-demo-fields"),benchmark=setup.querySelector(".jigsaw-demo-benchmark");
-  const refreshBenchmark=()=>{benchmark.textContent="One puzzle · "+ElfJigsawScoring.targetSeconds(difficulty.value,Number(pieceCount.value)).toFixed(1)+" seconds = about 1,000 points.";};
+  const fields=setup.querySelector(".jigsaw-demo-fields");
+
   function makeField(label,source){
    const row=document.createElement("div");row.className="jigsaw-demo-field";
    const name=document.createElement("span");name.textContent=label;
@@ -137,21 +137,21 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
    return {trigger,list,source};
   }
   const imageField=makeField("Image difficulty",difficulty),pieceField=makeField("Number of pieces",pieceCount);
-  refreshBenchmark();
+
   async function demoChoose(field,value,apply){
    await d.tapAction(field.trigger,()=>{field.list.hidden=false;});await d.wait(550);
    const option=Array.from(field.list.children).find(b=>b.dataset.value===value);
    if(!option)throw Error("Missing Jigsaw demo option "+value);
-   await d.tapAction(option,()=>{field.source.value=value;field.trigger.textContent=option.textContent;field.list.hidden=true;for(const b of field.list.children)b.setAttribute("aria-selected",String(b===option));refreshBenchmark();});
+   await d.tapAction(option,()=>{field.source.value=value;field.trigger.textContent=option.textContent;field.list.hidden=true;for(const b of field.list.children)b.setAttribute("aria-selected",String(b===option));});
    await apply();
   }
-  await d.say("First, choose an Easy, Medium or Difficult picture.",imageField.trigger);
-  await demoChoose(imageField,"medium",()=>selectArt(catalog.find(x=>x.mode==="practice"&&x.difficulty==="medium")));
+  await d.say("Choose your picture difficulty.",imageField.trigger);
+  await demoChoose(imageField,"easy",()=>selectArt(catalog.find(x=>x.id==="easy-snowman")));
   if(!ready)throw Error("Demo picture failed to load");
-  await d.say("Next, choose how many pieces: 9 to 169!",pieceField.trigger);
+  await d.say("Choose how many pieces you want.",pieceField.trigger);
   await demoChoose(pieceField,"3",async()=>{grid=Number(pieceCount.value);puzzle.setGrid(grid,grid);syncStageArt();});
   const demoStart=setup.querySelector(".jigsaw-demo-start");
-  await d.say("Harder puzzles earn more points in the same time. Ready? Start your attempt!",demoStart);
+  await d.say("Harder puzzles earn more points in the same time. Start your attempt!",demoStart);
   await d.tapAction(demoStart,()=>{setup.remove();});
   puzzle.resize(true);syncStageArt();
   chosen=true;puzzle.setSound(false);sound=false;puzzle.options.vibration=false;puzzle.options.snapDuration=400;
