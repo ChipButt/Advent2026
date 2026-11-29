@@ -545,12 +545,11 @@ $("judgeIntroDialog").addEventListener("close",()=>{introJudge?.hide();try{local
 let demoTimeout=null,demoSerial=0,demoStep=0,demoTotal=0,demoManual=false,demoPending=0,demoSeed=0,demoCaption=null,demoAtGoal=false;
 let demoFrame=$("demoFrame"),activeDemo=null,pendingDemo=null,openSequence=0,tokenSequence=0;
 const warmDemos=new Map(),gameSeeds=new Map();
-const navPrev=$("demoPrev"),navNext=$("demoNext"),navReplay=$("demoReplay"),navStatus=$("demoNav"),demoStage=$("entryDemo"),eventModal=$("eventDialog");
+const navPrev=$("demoPrev"),navNext=$("demoNext"),navStatus=$("demoNav"),demoStage=$("entryDemo"),eventModal=$("eventDialog");
 function seedFor(g){if(!gameSeeds.has(g.key))gameSeeds.set(g.key,Math.floor(Math.random()*2147483646)+1);return gameSeeds.get(g.key)}
 function updateDemoNav(){
  const busy=!!demoPending,step=demoPending||demoStep,buffering=!!pendingDemo;
  navPrev.disabled=!step||step<=1||buffering;
- navReplay.disabled=!step||buffering;
  navNext.disabled=!step||buffering||(!busy&&demoAtGoal)||(demoTotal>0&&step>=demoTotal);
  navStatus.dataset.step=String(step);navStatus.dataset.total=String(demoTotal);navStatus.dataset.pending=String(busy);navStatus.dataset.manual=String(demoManual);
 }
@@ -583,7 +582,7 @@ function makeWarmDemo(g,seed,target){
  const record={key,game:g,seed,target,token:String(++tokenSequence),frame,used:Date.now(),data:null,ready:false,timer:0};
  warmDemos.set(key,record);
  if(!eventModal.open){eventModal.dataset.warming="true";$("entryHow").hidden=false;$("entrySetup").hidden=true;demoStage.dataset.game=g.key;demoStage.dataset.guided="true";}
- const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:record.token,elfGuided:"1",tutorialBuild:"10.8",demoSeed:String(seed),demoTarget:String(target),demoPrewarm:"1",demoManual:"1"});
+ const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:record.token,elfGuided:"1",tutorialBuild:"10.11",demoSeed:String(seed),demoTarget:String(target),demoPrewarm:"1",demoManual:"1"});
  frame.src="./games/"+encodeURIComponent(g.path||g.key)+"/"+(g.entry?encodeURIComponent(g.entry):"")+"?"+query;
  demoStage.prepend(frame);fitEntryDemo();
  record.timer=setTimeout(()=>{if(record===pendingDemo){pendingDemo=null;demoPending=0;updateDemoNav();if(!activeDemo){delete eventModal.dataset.warming;if(!eventModal.open&&state.selected?.step==="how")eventModal.showModal();$("demoLoading").textContent="The demonstration could not be loaded. You can still play.";$("demoLoading").hidden=false;}}dropDemo(record);},45000);
@@ -654,7 +653,7 @@ function navigateDemo(delta){
   demoPending=target;updateDemoNav();sendDemo(activeDemo,"elf-demo-navigate",{target,manual:false});
  }else startEntryDemo(target,false,true);
 }
-navPrev.onclick=()=>navigateDemo(-1);navNext.onclick=()=>navigateDemo(1);navReplay.onclick=()=>navigateDemo(0);
+navPrev.onclick=()=>navigateDemo(-1);navNext.onclick=()=>navigateDemo(1);
 eventModal.addEventListener("keydown",e=>{
  if(state.selected?.step!=="how"||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
  if(e.key==="ArrowLeft"&&!navPrev.disabled){e.preventDefault();navigateDemo(-1)}
@@ -684,7 +683,7 @@ window.addEventListener("message",event=>{
   if(demoPending&&demoPending>Number(data.id))return;
   demoPending=0;demoStep=Number(data.id)||demoStep;updateDemoNav();
  }
- if(data.type==="elf-demo-error"){clearTimeout(demoTimeout);demoPending=0;updateDemoNav();$("demoLoading").textContent="This demonstration stopped. Try Replay or another instruction.";$("demoLoading").hidden=false;}
+ if(data.type==="elf-demo-error"){clearTimeout(demoTimeout);demoPending=0;updateDemoNav();$("demoLoading").textContent="This demonstration stopped. Try another instruction.";$("demoLoading").hidden=false;}
 });
 eventModal.addEventListener("close",()=>{if(!eventModal.open&&!(pendingDemo&&state.selected?.step==="how"))stopEntryDemo();});
 function entryShowHow(message=""){
@@ -928,7 +927,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){homeLastI
 window.addEventListener("focus",()=>{homeLastInteraction=Date.now();refreshVisibleBoards();});
 document.addEventListener("close",()=>{setTimeout(refreshVisibleBoards,0);},true);
 async function boot(){
- if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W10.10";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";}
+ if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W10.11";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";}
  state.session=workshop?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){
