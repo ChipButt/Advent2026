@@ -1,4 +1,4 @@
-import {shapes,names,colors,gridSize,roundSeconds,frostRadius,frostCorners,standards,coverage,makeOrder,eventOrderSeed,createOrderStream,orderSignature,newCookie,cells,brush,place,inside,evaluate} from './engine.mjs?v=cookie6';
+import {shapes,names,colors,gridSize,roundSeconds,frostRadius,frostCorners,standards,coverage,makeOrder,createOfficialOrderStream,createOrderStream,orderSignature,newCookie,cells,brush,place,inside,evaluate} from './engine.mjs?v=cookie7';
 function portrait(kind){
   const skin=kind==='santa'?'#f3bf9e':kind==='reindeer'?'#c99065':kind==='snow'?'#fff2e4':'#f2bb93';
   const hat=kind==='santa'?'#bb433e':kind==='snow'?'#3d6a68':'#268367';
@@ -21,16 +21,16 @@ function portrait(kind){
 }
 
 (function boot(){
- const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),demo=!!window.ElfDemo,managed=q.get("elfManaged")==="1",official=q.get("elfMode")==="official";
+ const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),demo=!!window.ElfDemo,managed=q.get("elfManaged")==="1",official=["official","preview"].includes(q.get("elfMode"));
  document.body.classList.toggle("managed",managed||demo);
  const canvas=$("pizzaCanvas"),ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
  const makeLayer=()=>{const layer=document.createElement('canvas');layer.width=W;layer.height=H;return layer;};
  const icingLayer=makeLayer(),icing=icingLayer.getContext('2d'),edgeLayer=makeLayer(),edge=edgeLayer.getContext('2d');
- let orderStream=null;
+ let orderStream=null,rewardAudio=null;
  let cookie=newCookie(),order=makeOrder(0),stage="cut",selected=null,index=0,score=0,accepted=0,results=[],last=null,deadline=0,bakeStart=0,running=false,done=false,history=[],stroke=null;
  const people=[["Holly","elf"],["Santa","santa"],["Rudy","reindeer"],["Frosty","snow"]];
  const stageNames={cut:"Cut the dough",oven:"Bake your cookie",frost:"Spread the frosting",decorate:"Decorate your cookie"};
- const stageHelp={cut:"Choose a cutter, then press it into the dough.",oven:"Pull the cookie out while the meter is in the golden zone.",frost:"Cover at least 98% with the correct frosting for full marks.",decorate:"If ordered, cover 90% with sprinkles. Match sweet quantities exactly."};
+ const stageHelp={cut:"Choose a cutter, then press it into the dough.",oven:"Pull the cookie out while the meter is in the golden zone.",frost:"Cover the cookie with the requested frosting.",decorate:"Add the requested sprinkles and sweets."};
  function shapePath(shape,scale=1){
   const p=shapes[shape];ctx.beginPath();p.forEach(([x,y],i)=>{const a=(.5+(x-.5)*scale)*W,b=(.5+(y-.5)*scale)*H;i?ctx.lineTo(a,b):ctx.moveTo(a,b)});ctx.closePath();
  }
@@ -75,12 +75,20 @@ function portrait(kind){
  function newOrder(){cookie=newCookie();order=demo?makeOrder(index):orderStream();if(!demo&&!official&&index===0){try{sessionStorage.setItem("elf-cookie-previous-opening",orderSignature(order));}catch{}}stage="cut";selected=null;history=[];stroke=null;refreshTicket();refresh();}
  function start(){
   if(running||done)return;
-  // Tutorial deliberately keeps its narrated order. Practice and Workshop
-  // rehearsal draw new balanced tickets on every start, independently of
-  // the shared seeded official event sequence.
-  if(!demo){let seed=eventOrderSeed,avoidFirst="";
-   if(!official){try{seed=crypto.getRandomValues(new Uint32Array(1))[0];}catch{seed=(Date.now()^Math.floor(Math.random()*4294967296))>>>0;}try{avoidFirst=sessionStorage.getItem("elf-cookie-previous-opening")||"";}catch{}}
-   orderStream=createOrderStream(seed,{avoidFirst});
+  // The demonstration retains its known example. Daily official runs are
+  // reproducible; practice generates independent random orders.
+  if(!demo){
+   if(official){
+    const ukDate=new Intl.DateTimeFormat("en-CA",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+    const part=k=>ukDate.find(x=>x.type===k)?.value;
+    orderStream=createOfficialOrderStream(q.get("elfRaceDate")||[part("year"),part("month"),part("day")].join("-"));
+   }else{
+    let seed,avoidFirst="";
+    try{seed=crypto.getRandomValues(new Uint32Array(1))[0];}catch{seed=(Date.now()^Math.floor(Math.random()*4294967296))>>>0;}
+    try{avoidFirst=sessionStorage.getItem("elf-cookie-previous-opening")||"";}catch{}
+    orderStream=createOrderStream(seed,{avoidFirst});
+   }
+   try{const Audio=window.AudioContext||window.webkitAudioContext;if(Audio){rewardAudio=new Audio();rewardAudio.resume().catch(()=>{});}}catch{}
   }
   $("welcome").classList.remove("show");index=0;score=0;accepted=0;results=[];last=null;running=true;deadline=performance.now()+roundSeconds*1000;renderReceipts();newOrder();
  }
@@ -114,10 +122,22 @@ function portrait(kind){
   stack.replaceChildren(...cards);
   const r=results.at(-1);$("receiptAnnouncement").textContent="Order "+results.length+": "+r.points+" points, "+r.quality+" percent accuracy. "+(r.accepted?"Accepted.":"Rejected: "+r.reasons[0]);
  }
+ function serveReward(r){
+  if(demo||!r.accepted)return;
+  const receipt=$("receiptStack").querySelector(".receiptFront");
+  if(receipt)receipt.classList.add(r.quality===100?"receiptPerfect":"receiptEarned");
+  if(!rewardAudio||rewardAudio.state!=="running")return;
+  try{
+   const t=rewardAudio.currentTime;
+   const notes=r.quality===100?[659.25,880]:[659.25];
+   notes.forEach((hz,i)=>{const osc=rewardAudio.createOscillator(),gain=rewardAudio.createGain(),at=t+i*.07;osc.type="sine";osc.frequency.value=hz;gain.gain.setValueAtTime(.001,at);gain.gain.linearRampToValueAtTime(.035,at+.015);gain.gain.exponentialRampToValueAtTime(.001,at+.12);osc.connect(gain);gain.connect(rewardAudio.destination);osc.start(at);osc.stop(at+.13);});
+  }catch{}
+ }
  function serve(){
   const r=evaluate(order,cookie);results.push(r);score+=r.points;if(r.accepted)accepted++;index++;last=r;
   renderReceipts();
   newOrder();
+  serveReward(r);
  }
  $("playBtn").onclick=start;
  $("mainBtn").onclick=()=>{
@@ -229,17 +249,17 @@ function portrait(kind){
   const pt=(x,y)=>d.at(x,y,1,1,canvas);
   const select=async k=>{const s=`[data-ingredient="${k}"]`;await d.tapAction(s,()=>document.querySelector(s).click());};
   await d.say("Read the cookie order. It tells you the shape, frosting colour and decorations.","#orderText");
-  await d.say("Choose the star cutter, then press it into the dough.",'[data-ingredient="star"]');await select("star");await d.press(canvas,160,pt(.5,.5));
+  await d.say("Choose the requested cutter, then press it into the dough.",'[data-ingredient="star"]');await select("star");await d.press(canvas,160,pt(.5,.5));
   await d.say("Tap Bake Cookie to put it in the oven.","#mainBtn");await d.tapAction("#mainBtn",()=>$("mainBtn").click());
   await d.say("Watch the bake meter and take the cookie out in the golden zone.","#ovenFill");
   while(stage==="oven"&&(performance.now()-bakeStart)/1000<order.bake-.10)await d.wait(25);
   await d.tapAction("#mainBtn",()=>$("mainBtn").click(),45);
-  await d.say("Select the green frosting and drag across the cookie to cover it.",'[data-ingredient="green"]');await select("green");
+  await d.say("Select the requested frosting and drag to cover the cookie.",'[data-ingredient="green"]');await select("green");
   for(const y of [.17,.25,.33,.41,.49,.57,.65,.73,.81])await d.gesture(canvas,pt(.17,y),pt(.83,y),200);
   await d.say("When the frosting is ready, move to the decoration station.","#mainBtn");await d.tapAction("#mainBtn",()=>$("mainBtn").click());
-  await d.say("Choose rainbow sprinkles and drag across the frosting to scatter them.",'[data-ingredient="sprinkles"]');await select("sprinkles");
+  await d.say("If sprinkles are ordered, drag across the cookie to scatter them.",'[data-ingredient="sprinkles"]');await select("sprinkles");
   for(const y of [.17,.25,.33,.41,.49,.57,.65,.73,.81])await d.gesture(canvas,pt(.17,y),pt(.83,y),200);
-  await d.say("Select the chocolate drops, then tap three places on the cookie.",'[data-ingredient="chocolate"]');await select("chocolate");
+  await d.say("Choose the requested sweets and tap to add the right amount.",'[data-ingredient="chocolate"]');await select("chocolate");
   for(const [x,y] of [[.5,.25],[.37,.51],[.63,.51]])await d.press(canvas,100,pt(x,y));
   await d.say("Tap Serve Cookie. Accuracy earns more points than rushing imperfect cookies.","#mainBtn");await d.tapAction("#mainBtn",()=>$("mainBtn").click());await d.wait(180);
   await d.say("Your completed order receipt shows points and accuracy. New receipts stack on top.","#receiptStack");

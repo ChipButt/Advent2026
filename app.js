@@ -768,7 +768,7 @@ function openFrame(game,mode,day=null,attemptId=null){
  $("raceMessage").hidden=true;$("raceMessage").textContent="";
  $("raceLoading").hidden=false;$("raceLoadingText").textContent="Loading event…";$("raceRetryBack").hidden=true;
  $("raceFrame").style.pointerEvents="auto";$("raceFrame").style.visibility="hidden";
- const query=new URLSearchParams({elfMode:mode,elfManaged:"1"});if(workshop)query.set("elfWorkshop","1");if(attemptId)query.set("elfAttempt",attemptId);
+ const query=new URLSearchParams({elfMode:mode,elfManaged:"1",elfRaceDate:today()});if(workshop)query.set("elfWorkshop","1");if(attemptId)query.set("elfAttempt",attemptId);
  for(const [key,value] of Object.entries(state.race.options))if(value!==undefined)query.set(key,value);
  $("raceFrame").src="./games/"+encodeURIComponent(game.path||game.key)+"/"+(game.entry?encodeURIComponent(game.entry):"")+"?"+query;
  $("eventDialog").close();$("raceDialog").showModal();
@@ -929,7 +929,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){homeLastI
 window.addEventListener("focus",()=>{homeLastInteraction=Date.now();refreshVisibleBoards();});
 document.addEventListener("close",()=>{setTimeout(refreshVisibleBoards,0);},true);
 async function boot(){
- if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W10.7";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";}
+ if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W10.8";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";}
  state.session=workshop?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){

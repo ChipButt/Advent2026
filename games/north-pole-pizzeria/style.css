@@ -271,3 +271,8 @@ body.managed .topbar{display:none}
  .completedReceiptNote{font-size:6.5px}.completedReceiptMarks{gap:0}
  .orderTicket p{font-size:9px}.cookie-order-preview svg,.cookie-order-preview .frost-swatch{width:13px;height:13px}
 }
+
+/* Reward the completed receipt without covering or delaying the next order. */
+.receiptFront.receiptEarned .completedReceiptScore>strong{animation:cookieScoreGlow .35s ease-out}
+.receiptFront.receiptPerfect .completedReceiptScore>strong{animation:cookieScoreGlow .42s ease-out;color:#20774f}
+@keyframes cookieScoreGlow{0%{text-shadow:0 0 10px #d89e36;filter:brightness(1.5)}100%{text-shadow:none;filter:none}}

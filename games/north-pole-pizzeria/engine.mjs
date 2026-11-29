@@ -36,31 +36,40 @@ export function makeOrder(index){
  const r=recipes[index%recipes.length];return {shape:r[0],frost:r[1],sprinkles:r[2],toppings:{...r[3]},bake:r[4]};
 }
 
-// The original recipes are workload templates. Each bag contains the same
-// number of simple/complex cookies, but colours, sweets and order vary.
-export const eventOrderSeed=0x8c37f219;
+// The tutorial recipes remain fixed. Live orders are independently generated
+// from every supported shape, colour, sprinkle choice and feasible sweet mix.
 export function orderSignature(order){
  return [order.shape,order.frost,order.sprinkles?"1":"0",...["chocolate","gummy","stars"].map(k=>order.toppings[k]||0)].join("|");
 }
-export function createOrderStream(seed,{avoidFirst=""}={}){
+const bakeTimes={star:3.8,tree:4.1,snowman:4.3,gingerbread:4};
+const kinds=["chocolate","gummy","stars"];
+const sweetMixes=[];
+for(const kind of kinds)for(let n=2;n<=4;n++)sweetMixes.push({[kind]:n});
+for(let i=0;i<kinds.length;i++)for(let j=i+1;j<kinds.length;j++)for(let a=2;a<=4;a++)for(let b=2;b<=4;b++)if(a+b<=6)sweetMixes.push({[kinds[i]]:a,[kinds[j]]:b});
+const shapeChoices=Object.keys(shapes),frostColours=Object.keys(colors);
+export function createOrderStream(seed,{avoidFirst="",balanced=false}={}){
  let state=Number(seed)>>>0,bag=[],previous=avoidFirst;
  const rand=()=>{state=(state+0x6D2B79F5)>>>0;let t=state;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
+ const pick=a=>a[Math.floor(rand()*a.length)];
  const shuffle=items=>{const a=[...items];for(let i=a.length-1;i>0;i--){const j=Math.floor(rand()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
- const frostColours=Object.keys(colors),kinds=["chocolate","gummy","stars"];
  return ()=>{
-  if(!bag.length)bag=shuffle(recipes.map((_,i)=>i));
-  const template=makeOrder(bag.pop()),permuted=shuffle(kinds),toppings={};
-  Object.entries(template.toppings).forEach(([kind,n])=>{toppings[permuted[kinds.indexOf(kind)]]=n;});
-  const order={...template,frost:frostColours[Math.floor(rand()*frostColours.length)],toppings};
-  // Avoid an identical consecutive ticket, including the previous practice
-  // round's opening ticket when a browser can remember it.
-  if(orderSignature(order)===previous){
-   order.frost=frostColours[(frostColours.indexOf(order.frost)+1+Math.floor(rand()*(frostColours.length-1)))%frostColours.length];
-  }
+  // Official runs rotate all four shapes with and without sprinkles every
+  // eight orders. Practice has independent random choices on every ticket.
+  if(balanced&&!bag.length)bag=shuffle(shapeChoices.flatMap(shape=>[false,true].map(sprinkles=>({shape,sprinkles}))));
+  const {shape,sprinkles}=balanced?bag.pop():{shape:pick(shapeChoices),sprinkles:rand()<.5};
+  const order={shape,frost:pick(frostColours),sprinkles,toppings:{...pick(sweetMixes)},bake:bakeTimes[shape]};
+  if(orderSignature(order)===previous)order.frost=frostColours[(frostColours.indexOf(order.frost)+1+Math.floor(rand()*3))%4];
   previous=orderSignature(order);return order;
  };
 }
-
+// Fixed, preselected plans for December 1–24. They are shared across players,
+// not seeded from a player ID or chosen from the random practice stream.
+export const officialOrderSeeds=Object.freeze([2352476697,711945170,3366380939,1725849412,85317885,2739753654,1099222127,3753657896,2113126369,472594842,3127030611,1486499084,4140934853,2500403326,859871799,3514307568,1873776041,233244514,2887680283,1247148756,3901584525,2261052998,620521471,3274957240]);
+export function officialOrderDay(date){
+ const m=/^2026-12-(\d{2})$/.exec(String(date||""));
+ return m&&Number(m[1])>=1&&Number(m[1])<=24?Number(m[1]):1;
+}
+export function createOfficialOrderStream(date){return createOrderStream(officialOrderSeeds[officialOrderDay(date)-1],{balanced:true});}
 export function newCookie(){return {shape:null,bake:null,frost:{},frostMarks:[],sprinkles:{},sprinklePieces:[],sprinkleMarks:[],toppings:[]}}
 
 const cellCache=new Map();
