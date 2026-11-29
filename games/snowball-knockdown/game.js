@@ -73,7 +73,7 @@ function setOverlay(next){
 function hideOverlay(){mode="playing";$("overlay").classList.remove("show");$("levelOverlay").hidden=true;canvas.focus({preventScroll:true});}
 function start(level){roundToken++;state=E.makeLevel(level);save("-current",level);aim={x:210,y:325};holding=false;announced=false;sparks=[];hideOverlay();updateHUD();msg("READY, AIM, SNOW!",.9);}
 function finish(kind){const token=roundToken;if(announced)return;announced=true;beep(kind);if(kind==="win")vibrate();
- setTimeout(()=>{if(token===roundToken&&mode==="playing")setOverlay(kind);},560);
+ setTimeout(()=>{if(token===roundToken&&mode==="playing"){setOverlay(kind);{const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"snowball-knockdown",attemptId:launch.get("elfAttempt"),score:Number(state.score)},location.origin);}}},560);
 }
 $("playBtn").addEventListener("click",()=>{
  if(mode==="intro")start(Math.min(unlocked,read("-current",1)));

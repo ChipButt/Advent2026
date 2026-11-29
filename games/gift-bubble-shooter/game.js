@@ -234,6 +234,8 @@ function finish(won){
  }
  $('resultScore').textContent=fmt(score);
  openSheet('resultSheet');
+{const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"gift-bubble-shooter",attemptId:launch.get("elfAttempt"),score:Number(score)},location.origin);}
+
 }
 function shoot(){
  if(mode!=='playing'||shot||visibleSheets())return;

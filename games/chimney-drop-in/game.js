@@ -328,6 +328,8 @@ function events(list){
    scatter(game.x,Y,"#9cebf2",19);tone("block");toast("SHIELD SAVED SANTA!","#b7f5f7");
   }else if(ev.type==="over"){
    save.best=Math.max(save.best,game.score);save.meters=Math.max(save.meters,Math.floor(game.distance/10));persist();tone("end");stopControl();menu("over");
+{const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"chimney-drop-in",attemptId:launch.get("elfAttempt"),score:Number(game.score)},location.origin);}
+
   }
  }
  hud();

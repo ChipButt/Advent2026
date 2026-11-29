@@ -224,8 +224,12 @@ function handle(events){
    }else if(ev.type==="cleared"){
      save.best=Math.max(save.best,game.score);save.unlocked=Math.max(save.unlocked,Math.min(MAX_SHIFT,game.level+1));persist();
      sound("clear");showToast("SHIFT COMPLETE!","#ffe59a");menu("cleared");
+{const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"santas-sorting-shift",attemptId:launch.get("elfAttempt"),score:Number(game.score)},location.origin);}
+
    }else if(ev.type==="failed"){
      save.best=Math.max(save.best,game.score);persist();sound("bad");menu("failed");
+{const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"santas-sorting-shift",attemptId:launch.get("elfAttempt"),score:Number(game.score)},location.origin);}
+
    }
  }
  uiUpdate();

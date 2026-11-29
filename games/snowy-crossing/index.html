@@ -277,6 +277,8 @@ function tick(dt){
   defeat.elapsed=Math.min(defeat.duration,defeat.elapsed+dt);
   advanceParticles(dt);
   if(defeat.elapsed>=defeat.duration){mode='over';toggle('overOverlay',true)}
+{const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"snowy-crossing",attemptId:launch.get("elfAttempt"),score:Number(score)},location.origin);}
+
   return;
  }
  if(mode!=='playing')return;

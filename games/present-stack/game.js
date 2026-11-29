@@ -233,6 +233,8 @@ function setOverlay(mode){
   storeBest();$('finalScore').textContent=String(game.score).padStart(5,'0');
   $('finalLines').textContent=String(game.lines);$('finalBest').textContent=String(best).padStart(5,'0');
   $('endTitle').textContent=game.lines>0?'SHIFT COMPLETE':'END OF SHIFT';
+{const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"present-stack",attemptId:launch.get("elfAttempt"),score:Number(game.score)},location.origin);}
+
  }
  refreshHud();
 }

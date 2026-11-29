@@ -713,6 +713,8 @@
     if(won){tone(760,.16);setTimeout(()=>tone(960,.22),130);}
     else tone(190,.26,"triangle");
     show("resultSheet");
+{const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"snowy-sweets",attemptId:launch.get("elfAttempt"),score:Number(score)},location.origin);}
+
   }
   function clickCell(i) {
     if(mode!=="playing"||hasOverlay())return;
