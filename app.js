@@ -6,9 +6,9 @@ const games=[
   "key": "jigsaw",
   "name": "Jigsaw",
   "path": "jigsaw",
-  "desc": "Solve three Christmas puzzles — easy, medium and difficult images. Fastest combined time wins.",
-  "measure": "seconds",
-  "higher": false,
+  "desc": "Complete one Christmas puzzle. Choose image difficulty and piece count; faster solutions relative to difficulty earn more points.",
+  "measure": "points",
+  "higher": true,
   "status": "Needs review"
  },
  {
@@ -446,7 +446,7 @@ function entryImageChoices(){
  for(const [id,title] of options){const label=document.createElement("label");label.className="entry-picture";const input=document.createElement("input");input.type="radio";input.name="entryPicture";input.value=id;input.checked=!host.children.length;const img=document.createElement("img");img.src="./games/jigsaw/assets/christmas/"+id+".webp";img.alt="";const span=document.createElement("span");span.textContent=title;label.append(input,img,span);host.append(label);}
 }
 const demoCaptions={"jigsaw":"Pop each piece into its place.","tiny-ski-run":"Ski through the gates and watch out for obstacles!","workshop-watch":"Build your snowman defenders to keep the presents safe.","block-breaker":"Keep the ball bouncing until you've broken all the ice.","santa-invaders":"Keep moving and throw snowballs at those invaders!","festive-blocks":"Fit the blocks together to clear whole rows or columns.","santa-letter-sort":"Read each letter and pop it into the right sack.","christmas-dash":"Jump over obstacles, duck under them and grab those presents!","north-pole-pizzeria":"Cut, bake, frost and decorate Christmas cookies to match each order.","snowy-crossing":"Hop across the ice, but watch out for the creatures!","present-stack":"Push presents into rows and watch out for falling gifts — a hit costs a heart!","chimney-drop-in":"Guide Santa down the chimney without hitting anything.","santas-sorting-shift":"Pop each parcel into the right bin before it gets past you.","snow-shoveller":"Shovel the snow, then take it to the furnace.","snowball-knockdown":"Aim your snowballs and knock all the presents down.","santas-arrow-escape":"Tap an arrow when there's a clear path out.","christmas-potion-sort":"Pour matching colours together until the bottles are sorted.","gift-bubble-shooter":"Match the ornaments to free the trapped presents.","snowy-sweets":"Swap two sweets to make a match of three or more.","shift-in-maze":"Shift the maze to open a path to your relics.","ice-links":"Join the checkpoints with bridges, but don't cross them.","christmas-village-hunt":"Jump up the snowy ledges, dodge the mischief elves and bring the presents back to Santa’s sleigh!","word-salad":"Trace through neighbouring letters to find the hidden words.","fourfold":"Unlock the words, then find four groups of four."};
-const entryGoals={"jigsaw":"Complete the puzzle as fast as possible.","tiny-ski-run":"Ski as far as you can without crashing and earn points by passing through gates.","workshop-watch":"Protect the presents and survive as many waves as possible.","block-breaker":"Break as many ice blocks as possible without losing all your lives.","santa-invaders":"Defeat as many waves of invaders as possible before they reach the ice line.","festive-blocks":"Clear as many rows and columns as possible before you run out of space.","santa-letter-sort":"Sort as many letters correctly as possible before the game ends.","christmas-dash":"Run as far as you can without crashing and collect as many presents as possible.","north-pole-pizzeria":"Earn the most points in three minutes by serving as many accurately made cookies as possible.","snowy-crossing":"Cross as far as you can without losing your lives, collecting presents along the way.","present-stack":"Clear as many complete rows as possible before the stack fills up or you lose all three hearts.","chimney-drop-in":"Travel as far down the chimney as possible without crashing.","santas-sorting-shift":"Sort as many parcels correctly as possible before time runs out.","snow-shoveller":"Clear the district of snow and rescue all the trapped helpers.","snowball-knockdown":"Knock down all the presents using as few snowballs as possible.","santas-arrow-escape":"Clear all the arrows without losing your hearts.","christmas-potion-sort":"Sort every potion bottle so that each contains just one colour.","gift-bubble-shooter":"Free all the trapped gifts before the ornaments reach the snow line.","snowy-sweets":"Complete each level's goal before you run out of moves.","shift-in-maze":"Collect all your relics and get back home before your opponents.","ice-links":"Complete all five ice-bridge puzzles as quickly and accurately as possible.","christmas-village-hunt":"Recover all 12 stolen presents and return to Santa’s sleigh. Finish quickly with hearts remaining for bonus points.","word-salad":"Find every hidden word as quickly as possible.","fourfold":"Unlock the hidden words and complete all four groups of four."};
+const entryGoals={"jigsaw":"Complete one puzzle. More pieces and harder pictures increase points at the same time; slower finishes reduce points.","tiny-ski-run":"Ski as far as you can without crashing and earn points by passing through gates.","workshop-watch":"Protect the presents and survive as many waves as possible.","block-breaker":"Break as many ice blocks as possible without losing all your lives.","santa-invaders":"Defeat as many waves of invaders as possible before they reach the ice line.","festive-blocks":"Clear as many rows and columns as possible before you run out of space.","santa-letter-sort":"Sort as many letters correctly as possible before the game ends.","christmas-dash":"Run as far as you can without crashing and collect as many presents as possible.","north-pole-pizzeria":"Earn the most points in three minutes by serving as many accurately made cookies as possible.","snowy-crossing":"Cross as far as you can without losing your lives, collecting presents along the way.","present-stack":"Clear as many complete rows as possible before the stack fills up or you lose all three hearts.","chimney-drop-in":"Travel as far down the chimney as possible without crashing.","santas-sorting-shift":"Sort as many parcels correctly as possible before time runs out.","snow-shoveller":"Clear the district of snow and rescue all the trapped helpers.","snowball-knockdown":"Knock down all the presents using as few snowballs as possible.","santas-arrow-escape":"Clear all the arrows without losing your hearts.","christmas-potion-sort":"Sort every potion bottle so that each contains just one colour.","gift-bubble-shooter":"Free all the trapped gifts before the ornaments reach the snow line.","snowy-sweets":"Complete each level's goal before you run out of moves.","shift-in-maze":"Collect all your relics and get back home before your opponents.","ice-links":"Complete all five ice-bridge puzzles as quickly and accurately as possible.","christmas-village-hunt":"Recover all 12 stolen presents and return to Santa’s sleigh. Finish quickly with hearts remaining for bonus points.","word-salad":"Find every hidden word as quickly as possible.","fourfold":"Unlock the hidden words and complete all four groups of four."};
 let entryJudge=null,entryStep=0;
 async function guidedStep(data){
  const stage=$("demoCaptionArea"),fallback=$("demoCaptionFallback");
@@ -709,13 +709,14 @@ function entryChooseMode(mode){
   if(k==="jigsaw"){
    if(mode==="practice")fields+='<fieldset class="entry-pictures"><legend>Choose your picture</legend><div id="entryPictures"></div></fieldset>';
    fields+=entrySelect("entryPieces","Number of pieces",Array.from({length:11},(_,i)=>[String(i+3),String((i+3)**2)+" pieces"]),"6");
+ fields+='<p id="jigsawBenchmark" class="entry-fixed" aria-live="polite"></p>';
   }else if(k==="shift-in-maze"){
    fields+=entrySelect("entryAi","AI skill",difficultyChoices,"medium")+entrySelect("entryOpponents","AI opponents",[["1","1 player"],["2","2 players"],["3","3 players"]],"1")+entrySelect("entryRelics","Game length",[["3","3 relics"],["4","4 relics"],["5","5 relics"]],"4");
   }
  }
  $("setupIntro").textContent=fields?"Select your challenge settings, then start.":"This event uses its existing game rules and progression. No separate difficulty setting is available.";
  host.innerHTML=fields||'<div class="entry-fixed">Standard event</div>';
- if($("entryPictures")){$("entryDifficulty").onchange=entryImageChoices;entryImageChoices();}
+ if(k==="jigsaw"){const update=()=>{const t=ElfJigsawScoring.targetSeconds($("entryDifficulty").value,Number($("entryPieces").value));$("jigsawBenchmark").textContent="One puzzle · "+t.toFixed(1)+" seconds = about 1,000 points. Faster earns more; slower earns less.";};$("entryDifficulty").onchange=()=>{if($("entryPictures"))entryImageChoices();update();};$("entryPieces").onchange=update;if($("entryPictures"))entryImageChoices();update();}
  $("entryStepTitle").focus({preventScroll:true});
 }
 function entryStart(){
@@ -812,6 +813,7 @@ function displayRaceResults(r,score,details){
  $("raceResultPlace").textContent="";
  const box=$("raceResultDetails");box.replaceChildren();
  const schemas={
+ "jigsaw":[["pieces","Pieces",""],["elapsed","Time"," s"],["target","1,000-point time"," s"]],
   "north-pole-pizzeria":[["served","Served",""],["accepted","Accepted",""],["rejected","Rejected",""],["accuracy","Avg. accuracy","%"],["best","Best cookie"," pts"]],
   "santas-arrow-escape":[["stars","Stars"," / 3"],["arrows","Arrows cleared",""],["total","Total arrows",""]],
   "christmas-potion-sort":[["moves","Moves",""],["stars","Stars"," / 3"]],
@@ -823,6 +825,7 @@ function displayRaceResults(r,score,details){
  const provisionalUnits={"santas-arrow-escape":"ARROWS CLEARED","christmas-potion-sort":"STARS","word-salad":"SECONDS","shift-in-maze":"RELICS FOUND","snow-shoveller":"COINS EARNED"};
  if(workshop&&provisionalUnits[r.game.key])$("raceResultUnit").textContent=provisionalUnits[r.game.key];
  if(details&&typeof details==="object"){
+ if(r.game.key==="jigsaw"&&["easy","medium","hard"].includes(details.difficulty)){const item=document.createElement("div"),l=document.createElement("small"),v=document.createElement("strong");l.textContent="Image difficulty";v.textContent=({easy:"Easy",medium:"Medium",hard:"Difficult"})[details.difficulty];item.append(l,v);box.append(item);}
   for(const [key,label,suffix] of schemas[r.game.key]||[]){
    const n=details[key];if(!Number.isFinite(n)||n<0)continue;
    const item=document.createElement("div"),l=document.createElement("small"),v=document.createElement("strong");l.textContent=label;v.textContent=key==="won"?(n?"Yes":"No"):n+suffix;item.append(l,v);box.append(item);

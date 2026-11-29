@@ -21,7 +21,7 @@
     <button id="menuButton" class="roundAsset hudButton settingsButtonAsset" type="button" aria-label="Puzzle settings"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/gear.png" alt=""></button>
   </header>
 
-  <div class="raceHud" aria-label="Puzzle progress"><span id="roundLabel" hidden><small>ROUND</small><strong id="raceRound">1 / 3</strong></span><span><small>PLACED</small><strong id="raceProgress">0 / 36</strong></span><span><small>ELAPSED</small><strong id="raceTime">00:00.0</strong></span></div>
+  <div class="raceHud" aria-label="Puzzle progress"><span id="roundLabel" hidden></span><span><small>PLACED</small><strong id="raceProgress">0 / 36</strong></span><span><small>ELAPSED</small><strong id="raceTime">00:00.0</strong></span></div>
   <main id="puzzleStage" class="stage" aria-label="Jigsaw puzzle"><div class="boardBackdrop" aria-hidden="true"></div><canvas id="puzzleCanvas"></canvas></main>
 </div>
 
@@ -59,7 +59,7 @@
       <p><strong>1. Move the pieces</strong><span>Drag the loose puzzle pieces around the table.</span></p>
       <p><strong>2. Find the right place</strong><span>Drop a piece near its correct position and it will snap into place.</span></p>
       <p><strong>3. Complete the picture</strong><span>Place every piece to finish the puzzle.</span></p>
-      <p id="challengeRules"><strong>Competition rules</strong><span>36 pieces, same image and starting layout, no picture guide. Fastest completed time wins.</span></p>
+      <p id="challengeRules"><strong>Competition rules</strong><span>Choose image difficulty and number of pieces. Complete one puzzle. Faster finishes relative to difficulty earn more points.</span></p>
     </div>
     <div id="modeButtons" class="modeButtons"><button id="choosePractice" class="assetAction primaryAction" type="button"><span>Practice</span><small>Play at your own pace</small></button><button id="chooseOfficial" class="assetAction secondaryAction" type="button"><span>Official Attempt</span><small>Competition challenge</small></button></div><section id="challengeOptions" class="artSelector" hidden><strong id="selectedMode"></strong><label>Image difficulty<select id="imageDifficulty"><option value="easy">Easy</option><option value="medium">Medium</option><option value="hard">Difficult</option></select></label><div id="imageChoices" class="artChoices" aria-label="Practice pictures"></div><label>Number of pieces<select id="practicePieceCount"><option value="3">9 pieces</option><option value="4">16 pieces</option><option value="5">25 pieces</option><option value="6" selected>36 pieces</option><option value="7">49 pieces</option><option value="8">64 pieces</option><option value="9">81 pieces</option><option value="10">100 pieces</option><option value="11">121 pieces</option><option value="12">144 pieces</option><option value="13">169 pieces</option></select></label></section><p id="loadStatus" role="status">Loading picture…</p><button id="retryImage" class="assetAction secondaryAction" type="button" hidden>Retry picture</button><button id="startPuzzleButton" hidden disabled class="assetAction primaryAction howToStart" type="button"><span>Start Puzzle</span></button><button id="howToBack" class="entry-back" type="button">Back</button>
   </section>
@@ -69,7 +69,7 @@
   <section class="completePanel festivePanel">
     <img class="completeChristmasMark" src="../assets/gamebox/kenney/2d/Holiday Pack 2016/RTS pack/Retina/RTSobject_15.png" alt="" aria-hidden="true">
     <span class="completeKicker">MERRY CHRISTMAS</span><h1 id="completeTitle">Puzzle complete</h1>
-    <p id="completeSummary">All pieces are in place.</p><p class="finalTime">Your time <strong id="finalTime">00:00.0</strong></p>
+    <p id="completeSummary">All pieces are in place.</p><p class="finalTime">Your time <strong id="finalTime">00:00.0</strong></p><p class="finalTime">Your score <strong id="finalScore">0 pts</strong></p>
     <div class="winActions">
       <button id="winRestart" class="assetAction primaryAction" type="button"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/return.png" alt=""><span>Play again</span></button>
 </div>
@@ -78,6 +78,6 @@
 </div>
 
 <script src="jigsaw-engine.js?v=elf-jigsaw-w7"></script>
-<script src="game.js?v=elf-jigsaw-w9-4"></script>
+<script src="scoring.js?v=1"></script><script src="game.js?v=elf-jigsaw-w10-3"></script>
 </body>
 </html>
