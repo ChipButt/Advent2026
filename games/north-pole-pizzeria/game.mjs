@@ -1,4 +1,4 @@
-import {shapes,names,colors,gridSize,roundSeconds,makeOrder,newCookie,cells,brush,place,inside,evaluate} from './engine.mjs?v=cookie2';
+import {shapes,names,colors,gridSize,roundSeconds,frostRadius,frostCorners,makeOrder,newCookie,cells,brush,place,inside,evaluate} from './engine.mjs?v=cookie3';
 function portrait(kind){
   const skin=kind==='santa'?'#f3bf9e':kind==='reindeer'?'#c99065':kind==='snow'?'#fff2e4':'#f2bb93';
   const hat=kind==='santa'?'#bb433e':kind==='snow'?'#3d6a68':'#268367';
@@ -24,6 +24,8 @@ function portrait(kind){
  const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),demo=!!window.ElfDemo,managed=q.get("elfManaged")==="1",official=q.get("elfMode")==="official";
  document.body.classList.toggle("managed",managed||demo);
  const canvas=$("pizzaCanvas"),ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
+ const makeLayer=()=>{const layer=document.createElement('canvas');layer.width=W;layer.height=H;return layer;};
+ const icingLayer=makeLayer(),icing=icingLayer.getContext('2d'),edgeLayer=makeLayer(),edge=edgeLayer.getContext('2d');
  let cookie=newCookie(),order=makeOrder(0),stage="cut",selected=null,index=0,score=0,accepted=0,results=[],last=null,deadline=0,bakeStart=0,running=false,done=false,history=[],stroke=null;
  const people=[["Holly","elf"],["Santa","santa"],["Rudy","reindeer"],["Frosty","snow"]];
  const stageNames={cut:"Cut the dough",oven:"Bake your cookie",frost:"Spread the frosting",decorate:"Decorate your cookie"};
@@ -111,7 +113,7 @@ function portrait(kind){
  });
  canvas.addEventListener("pointermove",e=>{
   if(!canAct()||!stroke||stroke.id!==e.pointerId)return;
-  e.preventDefault();const p=pointer(e),a=stroke.last,dist=Math.hypot(p.x-a.x,p.y-a.y),n=Math.max(1,Math.min(40,Math.ceil(dist/.025)));
+  e.preventDefault();const p=pointer(e),a=stroke.last,dist=Math.hypot(p.x-a.x,p.y-a.y),n=Math.max(1,Math.min(80,Math.ceil(dist/(stage==='frost'?.016:.025))));
   for(let i=1;i<=n;i++){const count=cookie.frostMarks.length;stroke.changed=apply({x:a.x+(p.x-a.x)*i/n,y:a.y+(p.y-a.y)*i/n})||stroke.changed;if(stroke.fresh&&cookie.frostMarks.length>count){cookie.frostMarks.at(-1).start=true;stroke.fresh=false;}}
   stroke.last=p;hint();draw();
  });
@@ -123,6 +125,44 @@ function portrait(kind){
   else if(t.kind==="gummy"){const palette=["#f66d79","#ffbf56","#7cc86f","#b58bdf"],c=palette[i%4];disk(x-r*.43,y-r*.77,r*.38,c);disk(x+r*.43,y-r*.77,r*.38,c);disk(x,y-r*.25,r*.64,c);disk(x,y+r*.45,r*.75,c);disk(x-r*.65,y+r*.35,r*.31,c);disk(x+r*.65,y+r*.35,r*.31,c);disk(x-r*.36,y+r*1.02,r*.34,c);disk(x+r*.36,y+r*1.02,r*.34,c);disk(x-r*.2,y-r*.44,r*.19,"#ffffff88");}
   else {ctx.fillStyle="#ffd45f";ctx.strokeStyle="#b67d30";ctx.lineWidth=2;ctx.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r2=k%2?r*.48:r*1.12;const px=x+Math.cos(a)*r2,py=y+Math.sin(a)*r2;k?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath();ctx.fill();ctx.stroke();}
  }
+ function icingContour(target){
+  const corners=frostCorners(cookie.shape);target.beginPath();if(!corners.length)return;
+  target.moveTo(corners[0].entry[0]*W,corners[0].entry[1]*H);
+  for(const {entry:a,vertex:v,exit:b} of corners){target.lineTo(a[0]*W,a[1]*H);target.quadraticCurveTo(v[0]*W,v[1]*H,b[0]*W,b[1]*H);}
+  target.closePath();
+ }
+ function drawIcing(){
+  if(!cookie.frostMarks.length)return;
+  // Build one continuous icing surface in a separate layer, never square tiles
+  // or individual shaded dabs. Rounded clipping prevents sharp cookie corners
+  // from becoming sharp icing corners.
+  icing.clearRect(0,0,W,H);icing.save();icingContour(icing);icing.clip();
+  icing.lineWidth=W*frostRadius*2;icing.lineCap="round";icing.lineJoin="round";
+  let group=[];
+  function pipe(){
+   if(!group.length)return;
+   const first=group[0];icing.fillStyle=icing.strokeStyle=colors[first.kind];
+   icing.beginPath();
+   if(group.length===1){icing.arc(first.x*W,first.y*H,W*frostRadius,0,Math.PI*2);icing.fill();}
+   else{icing.moveTo(first.x*W,first.y*H);for(let i=1;i<group.length;i++){const p=group[i];icing.lineTo(p.x*W,p.y*H);}icing.stroke();}
+   group=[];
+  }
+  for(const m of cookie.frostMarks){const prev=group.at(-1);if(prev&&(m.start||m.kind!==prev.kind||Math.hypot(m.x-prev.x,m.y-prev.y)>.045))pipe();group.push(m);}pipe();
+  icing.restore();
+  // A single, gentle satin gradient across the entire icing surface. Subtle
+  // raised edges are derived from the actual alpha silhouette, not the grid.
+  icing.save();icing.globalCompositeOperation="source-atop";
+  const sheen=icing.createLinearGradient(W*.22,H*.14,W*.78,H*.85);sheen.addColorStop(0,"rgba(255,255,255,.25)");sheen.addColorStop(.36,"rgba(255,255,255,.11)");sheen.addColorStop(.65,"rgba(255,255,255,.02)");sheen.addColorStop(1,"rgba(91,47,36,.12)");
+  icing.fillStyle=sheen;icing.fillRect(0,0,W,H);icing.restore();
+  function rim(dx,dy,tint,opacity){
+   edge.clearRect(0,0,W,H);edge.save();edge.drawImage(icingLayer,0,0);
+   edge.globalCompositeOperation="destination-out";edge.filter="blur(1.5px)";edge.drawImage(icingLayer,dx,dy);
+   edge.filter="none";edge.globalCompositeOperation="source-in";edge.fillStyle=tint;edge.fillRect(0,0,W,H);edge.restore();
+   ctx.save();ctx.globalAlpha=opacity;ctx.drawImage(edgeLayer,0,0);ctx.restore();
+  }
+  ctx.save();ctx.shadowColor="rgba(87,44,26,.32)";ctx.shadowBlur=4;ctx.shadowOffsetY=2.5;ctx.drawImage(icingLayer,0,0);ctx.restore();
+  rim(2.2,2.7,"#fff8e8",.45);rim(-2.4,-3.0,"#754a3f",.29);
+ }
  function draw(){
   ctx.clearRect(0,0,W,H);
   if(!cookie.shape||(stage==="cut"&&selected&&selected!==cookie.shape)){const g=ctx.createRadialGradient(W*.38,H*.32,4,W*.5,H*.5,W*.46);g.addColorStop(0,"#fff0c6");g.addColorStop(1,"#dcb47e");ctx.save();ctx.shadowColor="#73503666";ctx.shadowBlur=13;ctx.shadowOffsetY=9;disk(W*.5,H*.5,W*.43,g);ctx.restore();if(selected&&shapes[selected]){shapePath(selected);ctx.lineJoin="round";ctx.strokeStyle="#78563c";ctx.lineWidth=11;ctx.stroke();ctx.strokeStyle="#d8dce0";ctx.lineWidth=7;ctx.stroke();ctx.strokeStyle="#fff9eb";ctx.lineWidth=2;ctx.stroke();}return;}
@@ -131,14 +171,7 @@ function portrait(kind){
   ctx.save();ctx.shadowColor="#68452780";ctx.shadowBlur=11;ctx.shadowOffsetY=8;shapePath(cookie.shape);ctx.fillStyle=g;ctx.fill();ctx.restore();
   shapePath(cookie.shape);ctx.strokeStyle=raw?"#c39666":burnt?"#48271d":"#aa6a3d";ctx.lineWidth=5;ctx.stroke();
   ctx.save();shapePath(cookie.shape,.95);ctx.clip();for(let i=0;i<100;i++){const x=((i*97+13)%503)/503*W,y=((i*173+19)%509)/509*H;if(inside(cookie.shape,x/W,y/H,.95))disk(x,y,1.4+i%3*.4,"#8f54262d");}
-  ctx.restore();ctx.save();shapePath(cookie.shape,.90);ctx.clip();
-  // Draw smooth continuous round brush paths rather than square scoring tiles.
-  // Separate gestures are never joined across untouched dough.
-  let prev=null;
-  for(const m of cookie.frostMarks){const x=m.x*W,y=m.y*H;ctx.fillStyle=colors[m.kind];ctx.strokeStyle=colors[m.kind];ctx.lineWidth=W*.23;ctx.lineCap="round";ctx.lineJoin="round";
-   if(prev&&prev.kind===m.kind&&!m.start&&Math.hypot(m.x-prev.x,m.y-prev.y)<.06){ctx.beginPath();ctx.moveTo(prev.x*W,prev.y*H);ctx.lineTo(x,y);ctx.stroke();}
-   else disk(x,y,W*.115,colors[m.kind]);prev=m;
-  }
+  ctx.restore();drawIcing();ctx.save();shapePath(cookie.shape,.90);ctx.clip();
   const palette=["#ef5269","#ffd25b","#5d9de6","#b47be5","#fff6e1","#48bc85"];
   for(const p of cookie.sprinklePieces){const x=p.x*W,y=p.y*H,dx=Math.cos(p.angle)*p.length*W/2,dy=Math.sin(p.angle)*p.length*W/2;
    ctx.lineCap="round";ctx.lineWidth=5;ctx.strokeStyle="#5f412b40";ctx.beginPath();ctx.moveTo(x-dx,y-dy+1.5);ctx.lineTo(x+dx,y+dy+1.5);ctx.stroke();
@@ -171,7 +204,7 @@ function portrait(kind){
   while(stage==="oven"&&(performance.now()-bakeStart)/1000<order.bake-.10)await d.wait(25);
   await d.tapAction("#mainBtn",()=>$("mainBtn").click(),45);
   await d.say("Select the green frosting and drag across the cookie to cover it.",'[data-ingredient="green"]');await select("green");
-  for(const y of [.22,.35,.48,.61,.74])await d.gesture(canvas,pt(.17,y),pt(.83,y),200);
+  for(const y of [.17,.25,.33,.41,.49,.57,.65,.73,.81])await d.gesture(canvas,pt(.17,y),pt(.83,y),200);
   await d.say("When the frosting is ready, move to the decoration station.","#mainBtn");await d.tapAction("#mainBtn",()=>$("mainBtn").click());
   await d.say("Choose rainbow sprinkles and drag across the frosting to scatter them.",'[data-ingredient="sprinkles"]');await select("sprinkles");
   for(const y of [.25,.4,.55,.7])await d.gesture(canvas,pt(.2,y),pt(.8,y),200);

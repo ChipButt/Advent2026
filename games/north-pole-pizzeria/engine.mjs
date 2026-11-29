@@ -6,6 +6,24 @@ export const names={"star":"Star","tree":"Christmas tree","gingerbread":"Gingerb
 export const colors={"red":"#e34b58","green":"#5bbf78","blue":"#6eace9","white":"#fff5de"};
 export const recipes=[["star","green",true,{"chocolate":3},3.8],["tree","red",false,{"gummy":3,"stars":2},4.1],["snowman","white",true,{"chocolate":4},4.3],["gingerbread","blue",false,{"gummy":4},4],["tree","green",true,{"stars":3,"gummy":2},4.1],["star","blue",false,{"chocolate":3,"stars":3},3.8],["snowman","red",true,{"gummy":3},4.3],["gingerbread","white",true,{"chocolate":2,"stars":3},4],["star","white",true,{"gummy":2,"stars":3},3.8],["tree","blue",false,{"chocolate":4,"stars":2},4.1],["gingerbread","green",true,{"gummy":3,"chocolate":2},4],["snowman","blue",false,{"chocolate":3,"gummy":3},4.3]];
 export const gridSize=32,roundSeconds=180;
+// A narrow piping nozzle: diameter is 11% of the board, formerly 23%.
+export const frostRadius=.055;
+// Rounded icing contour, inset from the baked cookie edge. The same geometry is
+// used by the renderer and coverage sampling, including the concave corners.
+export function frostCorners(shape){
+ const p=shapes[shape];if(!p)return [];
+ const points=p.map(([x,y])=>[.5+(x-.5)*.90,.5+(y-.5)*.90]);
+ return points.map((v,i)=>{const a=points[(i+points.length-1)%points.length],b=points[(i+1)%points.length];
+  const da=Math.hypot(a[0]-v[0],a[1]-v[1]),db=Math.hypot(b[0]-v[0],b[1]-v[1]);
+  const r=Math.min(.036,da*.38,db*.38);
+  return {entry:[v[0]+(a[0]-v[0])*r/da,v[1]+(a[1]-v[1])*r/da],vertex:v,exit:[v[0]+(b[0]-v[0])*r/db,v[1]+(b[1]-v[1])*r/db]};
+ });
+}
+const frostPolys=new Map();
+export function insideFrost(shape,x,y){
+ if(!frostPolys.has(shape)){const points=[];for(const {entry:a,vertex:v,exit:b} of frostCorners(shape)){for(let i=0;i<=12;i++){const t=i/12,u=1-t;points.push([u*u*a[0]+2*u*t*v[0]+t*t*b[0],u*u*a[1]+2*u*t*v[1]+t*t*b[1]]);}}frostPolys.set(shape,points);}
+ const p=frostPolys.get(shape);let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[c,d]=p[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;}return hit;
+}
 export function inside(shape,x,y,scale=1){
  if(!shapes[shape]||!Number.isFinite(x)||!Number.isFinite(y))return false;
  x=.5+(x-.5)/scale;y=.5+(y-.5)/scale;
@@ -22,7 +40,7 @@ export function newCookie(){return {shape:null,bake:null,frost:{},frostMarks:[],
 const cellCache=new Map();
 export function cells(shape){
  if(cellCache.has(shape))return cellCache.get(shape);
- let a=[];for(let y=0;y<gridSize;y++)for(let x=0;x<gridSize;x++){let px=(x+.5)/gridSize,py=(y+.5)/gridSize;if(inside(shape,px,py,.89))a.push({x:px,y:py,key:y*gridSize+x});}cellCache.set(shape,a);return a;
+ let a=[];for(let y=0;y<gridSize;y++)for(let x=0;x<gridSize;x++){let px=(x+.5)/gridSize,py=(y+.5)/gridSize;if(insideFrost(shape,px,py))a.push({x:px,y:py,key:y*gridSize+x});}cellCache.set(shape,a);return a;
 }
 
 // Physical brush marks are separate from the coverage sample grid. Sprinkles
@@ -30,7 +48,8 @@ export function cells(shape){
 export function brush(cookie,kind,x,y){
  if(!cookie.shape||!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>1||y>1||!(kind==="sprinkles"||Object.hasOwn(colors,kind)))return false;
  const list=cells(cookie.shape);
- if(!list.some(c=>Math.hypot(c.x-x,c.y-y)<=.115))return false;
+ const radius=kind==='sprinkles'?.115:frostRadius;
+ if(!list.some(c=>Math.hypot(c.x-x,c.y-y)<=radius))return false;
  if(kind==="sprinkles"){
   const marks=cookie.sprinkleMarks;if(marks.some(m=>Math.hypot(m.x-x,m.y-y)<.028)||marks.length>=700)return false;
   marks.push({x,y});let state=((Math.round(x*1e5)*73856093)^(Math.round(y*1e5)*19349663)^marks.length)>>>0;
@@ -44,11 +63,9 @@ export function brush(cookie,kind,x,y){
   return true;
  }
  const marks=cookie.frostMarks,last=marks.at(-1);
- if(last&&last.kind===kind&&Math.hypot(last.x-x,last.y-y)<.013)return false;
- let changed=false;
- for(const c of list)if(Math.hypot(c.x-x,c.y-y)<=.115&&cookie.frost[c.key]!==kind){cookie.frost[c.key]=kind;changed=true;}
- if(!changed&&marks.some(m=>m.kind===kind&&Math.hypot(m.x-x,m.y-y)<.023))return false;
- if(marks.length>=2000)return false;
+ if(last&&last.kind===kind&&Math.hypot(last.x-x,last.y-y)<.009)return false;
+ if(marks.length>=4000)return false;
+ for(const c of list)if(Math.hypot(c.x-x,c.y-y)<=frostRadius)cookie.frost[c.key]=kind;
  marks.push({kind,x,y});return true;
 }
 
