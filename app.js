@@ -499,9 +499,9 @@ function fitEntryDemo(){
  const d=demoStage;if(!d.clientWidth||!d.clientHeight)return;
  for(const frame of d.querySelectorAll("iframe")){
   const j=frame.dataset.game==="jigsaw";
-  if(j){frame.style.transform="none";continue;}
-  const scale=Math.min(d.clientWidth/390,d.clientHeight/540);
-  frame.style.transform="translate(-50%,-50%) scale("+scale+")";
+  const scale=Math.min(d.clientWidth/(j?340:390),d.clientHeight/(j?350:540));
+  const transform="translate(-50%,-50%) scale("+scale+")";
+  frame.style.transform=transform;frame.style.setProperty("--demo-fit",transform);
  }
 }
 new ResizeObserver(fitEntryDemo).observe(demoStage);

@@ -109,3 +109,6 @@
 .entry-demo iframe.demo-buffer[data-active="false"]{visibility:hidden!important;opacity:0!important;pointer-events:none!important;}
 .entry-demo iframe.demo-buffer[data-game="jigsaw"]{width:100%;height:100%;left:0;top:0;transform:none!important;}
 .entry-demo iframe.demo-buffer:not([data-game="jigsaw"]){width:390px;height:540px;left:50%;top:50%;transform-origin:center;}
+
+/* W9.7: a stable virtual Jigsaw canvas avoids a resize invalidating a prepared drag. */
+#entryDemo iframe.demo-buffer[data-game="jigsaw"]{width:340px!important;height:350px!important;left:50%!important;top:50%!important;transform:var(--demo-fit,translate(-50%,-50%))!important;transform-origin:center!important}
