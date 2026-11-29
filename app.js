@@ -721,7 +721,7 @@ function exitRace(){
  if(r.mode==="official"&&!r.done&&!confirm("Leave this official race? The daily attempt remains used and will count as an unfinished result."))return;
  $("raceFrame").src="about:blank";$("raceDialog").close();state.race=null;
  if(workshop)openEvent(r.game,r.day);
- if(r.mode==="official")loadPlayer().then(()=>{toast(r.done?"Official result recorded.":"Official attempt used. You can practise or retry tomorrow.");});
+ if(r.mode==="official")loadPlayer().then(()=>{toast(r.saved?"Official result recorded.":r.done?"Official result was not confirmed saved. Contact the organiser.":"Official attempt used. You can practise or retry tomorrow.");});
 }
 function resultsTable(data,measure){
  const posCounts=new Map();data.forEach(x=>posCounts.set(x.position,(posCounts.get(x.position)||0)+1));
@@ -731,7 +731,7 @@ async function refreshRaceResults(r){
  if(state.race!==r||!r.done)return;
  const host=$("raceResultsTable");host.innerHTML='<div class="empty">Loading current standings…</div>';$("raceResultsRefresh").disabled=true;
  try{
-  if(workshop){host.innerHTML='<div class="empty">Workshop test — official standings are not connected here. No test score enters the competition.</div>';return;}
+  if(workshop){host.innerHTML=table(["Place","Competitor","Result","Event points"],[])+'<div class="empty">Workshop test — official standings are not connected here. No test score enters the competition.</div>';return;}
   if(!ready){host.innerHTML='<div class="empty">Official standings are not connected yet.</div>';return;}
   const data=await api("event_standings?select=position,display_name,result,event_points,player_id&day=eq."+encodeURIComponent(r.day)+"&order=position.asc",{auth:!!state.session});
   if(state.race!==r)return;
@@ -783,7 +783,7 @@ async function finishedGame(event){
  const score=Number(payload.score);if(!Number.isFinite(score)||score<0||score>1000000000)return;
  r.done=true;displayRaceResults(r,score,payload.details);
  if(r.mode==="official"){
-  try{await rpc("complete_elf_race",{p_attempt_id:r.attemptId,p_score:score});if(state.race===r)$("raceResultNotice").textContent="Official result saved.";await loadPlayer();}
+  try{await rpc("complete_elf_race",{p_attempt_id:r.attemptId,p_score:score});r.saved=true;if(state.race===r)$("raceResultNotice").textContent="Official result saved.";await loadPlayer();}
   catch(e){if(state.race===r)$("raceResultNotice").textContent="Official result could not be saved: "+e.message+" Contact the organiser.";}
  }
  if(state.race===r)await refreshRaceResults(r);
