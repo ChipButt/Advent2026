@@ -280,6 +280,15 @@
       "sha256": "66d59c24a3308c3e8b676405f6b529d9a159731eae6c60c4534007c07f1f14a7"
     },
     {
+      "file": "hard-frosted-conservatory.webp",
+      "difficulty": "difficult",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 639470,
+      "sha256": "5f5df26a19294f1b141628567047514fea3f2e420d14c9f2a16f5a6500355092"
+    },
+    {
       "file": "hard-gingerbread-village.webp",
       "difficulty": "difficult",
       "source": "expansion",
@@ -325,6 +334,15 @@
       "sha256": "13ee1e09f2c3121007cf8cf255f5ff91d26f88918f34700cc05f165cdb8c8f28"
     },
     {
+      "file": "hard-porcelain-cabinet.webp",
+      "difficulty": "difficult",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 614194,
+      "sha256": "604d544146c22222b8de91ea98c56b615a7106bac15fc39ce07707fe17bff8e4"
+    },
+    {
       "file": "hard-quilt-makers.webp",
       "difficulty": "difficult",
       "source": "expansion",
@@ -332,6 +350,15 @@
       "height": 1024,
       "bytes": 603982,
       "sha256": "e3d328814f2c9cab34fa6411c3e3919ec0798750a9eb128be8df742497998b9d"
+    },
+    {
+      "file": "hard-reindeer-harness-room.webp",
+      "difficulty": "difficult",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 612530,
+      "sha256": "dd5611a3d6b28708e172ddec9b41d6de6ad3535eed3076399698979ea061ae0c"
     },
     {
       "file": "hard-ribbon-merchant.webp",
@@ -359,6 +386,24 @@
       "height": 1024,
       "bytes": 575880,
       "sha256": "b2aedb25500fd2700a44b7e1382537c1b79fb19885fab4e06bf6f607eb406e2f"
+    },
+    {
+      "file": "hard-sweetmakers-counter.webp",
+      "difficulty": "difficult",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 592850,
+      "sha256": "9055e26c6269332ccf0059a00db04c42496661367ebf025943530841503ecc77"
+    },
+    {
+      "file": "hard-theatre-costumes.webp",
+      "difficulty": "difficult",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 667994,
+      "sha256": "ab0f4eb6888d937922520ea5f115bc480fc9bd73c627b37ff6eea8f5a5882d2f"
     },
     {
       "file": "hard-village.webp",
@@ -406,6 +451,15 @@
       "sha256": "e15906ecbd6b376022ee51209d6a38ae6231d74b2c97062267a30c57674d6614"
     },
     {
+      "file": "medium-boxing-day-walk.webp",
+      "difficulty": "medium",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 467604,
+      "sha256": "70bf69a9dcf01bb23431be3d94bdae0c718df85ad799f47d21fabca37b8ff694"
+    },
+    {
       "file": "medium-carol-singers.webp",
       "difficulty": "medium",
       "source": "expansion",
@@ -415,6 +469,15 @@
       "sha256": "4d9f7de51fdadef1977f1e468716a9fe3a4417dbaa393461707798bbcc95bd1d"
     },
     {
+      "file": "medium-chestnut-cart.webp",
+      "difficulty": "medium",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 448180,
+      "sha256": "96a2a778af011003fea0a215f441189ee5b1742d62531cabbf224622fa14d7b4"
+    },
+    {
       "file": "medium-choir-rehearsal.webp",
       "difficulty": "medium",
       "source": "expansion",
@@ -422,6 +485,15 @@
       "height": 1024,
       "bytes": 393938,
       "sha256": "b3d44e23d57e7f7df3ec0f57398806c861c39660a525b45b433b4b13d318a6a4"
+    },
+    {
+      "file": "medium-christmas-greenhouse.webp",
+      "difficulty": "medium",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 444080,
+      "sha256": "16dee1ba3e02acca4eca666d8a2a22dba910617e6416a821daacad2f13c99e25"
     },
     {
       "file": "medium-fireplace.webp",
@@ -487,6 +559,15 @@
       "sha256": "d15c2776e9899d536f60ad05ea77f6f8b08742ccc1e713247af295e56c512e27"
     },
     {
+      "file": "medium-paper-chain-party.webp",
+      "difficulty": "medium",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 371608,
+      "sha256": "ede54be920f1ed402169920b16e8223f4ab71b4bb1cb59fb6bd397cabb7bd599"
+    },
+    {
       "file": "medium-parcel-bicycle.webp",
       "difficulty": "medium",
       "source": "expansion",
@@ -503,6 +584,24 @@
       "height": 1024,
       "bytes": 403432,
       "sha256": "aecaee456581bec8f3d6a50f0e23e6d3188d6a34626274c233a40acef4e990a6"
+    },
+    {
+      "file": "medium-snowy-bandstand.webp",
+      "difficulty": "medium",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 451744,
+      "sha256": "5103e4bf32db0932c6430fe17ebb11e5a1394f5b2e441b332e0821af70e8492f"
+    },
+    {
+      "file": "medium-stained-glass-window.webp",
+      "difficulty": "medium",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 466852,
+      "sha256": "9d80966da91bf75e7c3c6354fa21600064ccf45a59b9f703fb73fc6fd922c429"
     },
     {
       "file": "medium-station-platform.webp",
@@ -530,6 +629,15 @@
       "height": 1024,
       "bytes": 461144,
       "sha256": "a881c9c4045d83d1813d3da5802beecf08fb8003c9e05af646e7f7441b633767"
+    },
+    {
+      "file": "medium-winter-picnic.webp",
+      "difficulty": "medium",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 498012,
+      "sha256": "a17a3f4c4f1b8fc9cb9edcbb364de1f52f3c8ce0f3f112ee5eca73be6419eec9"
     },
     {
       "file": "medium-wrapping-table.webp",
