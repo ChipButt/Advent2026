@@ -21,7 +21,9 @@ function ready(){
  }).catch(()=>false);
  return verified;
 }
-const load=url=>new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>resolve(null);img.src=url;});
+const artCache=new Map();
+const load=url=>{if(!artCache.has(url))artCache.set(url,new Promise(resolve=>{const img=new Image();img.onload=()=>resolve(img);img.onerror=()=>{artCache.delete(url);resolve(null)};img.src=url;}));return artCache.get(url)};
+const preload=()=>Promise.all(paths.map(p=>load(new URL(p,base).href)));
 function create(host,{mode="overlay"}={}){
  const root=document.createElement("div");root.className="elf-judge elf-judge--"+mode;root.hidden=true;
  const portrait=document.createElement("img");portrait.className="elf-judge-portrait";portrait.alt="";portrait.draggable=false;
@@ -56,7 +58,7 @@ function create(host,{mode="overlay"}={}){
  observer.observe(portrait);observer.observe(bubble);observer.observe(host);
  if(document.fonts)document.fonts.ready.then(scheduleAlign);
  async function show({judge="cal",pose="badge",side="left",text="",anchor=null}={}){
-  const g=++generation;root.hidden=true;
+  const g=++generation;
   if(!cast[judge]||!["full","badge"].includes(pose)||!["left","right"].includes(side)||!await ready()||g!==generation)return false;
   const direction=side==="left"?"right":"left",url=asset(judge,pose,direction);
   const art=await load(url);if(!art||g!==generation)return false;
@@ -71,5 +73,5 @@ function create(host,{mode="overlay"}={}){
  function destroy(){hide();observer.disconnect();if(scheduled)cancelAnimationFrame(scheduled);root.remove();}
  return {show,hide,destroy,root};
 }
-window.ElfJudges=Object.freeze({cast,asset,ready,create});
+window.ElfJudges=Object.freeze({cast,asset,ready,create,preload});
 })();

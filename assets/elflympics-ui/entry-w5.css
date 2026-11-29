@@ -102,3 +102,10 @@
 
 /* W9.6: no visible step counter; retain three evenly spaced playback controls. */
 .elf-frost-ui #demoNav .demo-step-center{justify-content:center;flex:1}
+
+/* W9.7: render hidden warm scenes at their actual layout size, then swap only when ready. */
+#eventDialog[data-warming="true"]:not([open]){display:block!important;position:fixed!important;inset:0!important;margin:auto!important;visibility:hidden!important;pointer-events:none!important;z-index:-1!important;}
+.entry-demo[data-guided="true"].is-ready iframe:not([data-active="true"]){visibility:hidden!important;opacity:0!important;}
+.entry-demo iframe.demo-buffer[data-active="false"]{visibility:hidden!important;opacity:0!important;pointer-events:none!important;}
+.entry-demo iframe.demo-buffer[data-game="jigsaw"]{width:100%;height:100%;left:0;top:0;transform:none!important;}
+.entry-demo iframe.demo-buffer:not([data-game="jigsaw"]){width:390px;height:540px;left:50%;top:50%;transform-origin:center;}

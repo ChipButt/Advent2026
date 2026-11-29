@@ -322,7 +322,7 @@ function renderCalendar(){
  for(let day=1;day<=24;day++){
   const open=isOpen(day)||isFinal();if(open&&gameForEvent(day))released++;
   const b=document.createElement("button");b.className="date "+(open?"live":"locked")+(p.month===12&&p.day===day?" current":"");
-  b.type="button";b.innerHTML="<strong>"+day+"</strong>"+icon(open?"unlocked":"locked")+"<small>"+(open?"RELEASED":"LOCKED")+"</small>";
+  b.type="button";b.dataset.event=String(day);b.innerHTML="<strong>"+day+"</strong>"+icon(open?"unlocked":"locked")+"<small>"+(open?"RELEASED":"LOCKED")+"</small>";
   b.addEventListener("click",()=>{const game=gameForEvent(day);if(open&&game)openEvent(game,day);else{show("events");document.getElementById("day-"+day)?.scrollIntoView({block:"center",behavior:"smooth"});}});dateStrip.append(b);
  }
  $("unlockCount").textContent=workshop?released+" events ready to explore":released+" of 24 released";
@@ -484,71 +484,148 @@ $("judgeIntroBack").onclick=()=>{if(introPage===0)$("judgeIntroDialog").close();
 $("judgeIntroDialog").addEventListener("close",()=>{introJudge?.hide();try{localStorage.setItem("elflympics-judges-intro-v1","1");}catch(e){}});
 
 let demoTimeout=null,demoSerial=0,demoStep=0,demoTotal=0,demoManual=false,demoPending=0,demoSeed=0,demoCaption=null,demoAtGoal=false;
-const demoFrame=$("demoFrame");
-const navPrev=$("demoPrev"),navNext=$("demoNext"),navReplay=$("demoReplay"),navStatus=$("demoNav");
+let demoFrame=$("demoFrame"),activeDemo=null,pendingDemo=null,openSequence=0,tokenSequence=0;
+const warmDemos=new Map(),gameSeeds=new Map();
+const navPrev=$("demoPrev"),navNext=$("demoNext"),navReplay=$("demoReplay"),navStatus=$("demoNav"),demoStage=$("entryDemo"),eventModal=$("eventDialog");
+function seedFor(g){if(!gameSeeds.has(g.key))gameSeeds.set(g.key,Math.floor(Math.random()*2147483646)+1);return gameSeeds.get(g.key)}
 function updateDemoNav(){
- const busy=!!demoPending,step=demoPending||demoStep;
- navPrev.disabled=!step||step<=1;
- navReplay.disabled=!step;
- navNext.disabled=!step||(!busy&&demoAtGoal)||(demoTotal>0&&step>=demoTotal);
- navStatus.dataset.step=String(step);
- navStatus.dataset.total=String(demoTotal);
- navStatus.dataset.pending=String(busy);
- navStatus.dataset.manual=String(demoManual);
+ const busy=!!demoPending,step=demoPending||demoStep,buffering=!!pendingDemo;
+ navPrev.disabled=!step||step<=1||buffering;
+ navReplay.disabled=!step||buffering;
+ navNext.disabled=!step||buffering||(!busy&&demoAtGoal)||(demoTotal>0&&step>=demoTotal);
+ navStatus.dataset.step=String(step);navStatus.dataset.total=String(demoTotal);navStatus.dataset.pending=String(busy);navStatus.dataset.manual=String(demoManual);
 }
-function stopEntryDemo(){resetEntryJudge();demoSerial++;clearTimeout(demoTimeout);demoFrame.src="about:blank";$("entryDemo").classList.remove("is-ready");demoStep=0;demoPending=0;demoTotal=0;demoCaption=null;demoManual=false;demoAtGoal=false;updateDemoNav();}
-function fitEntryDemo(){const d=$("entryDemo");if(!d.clientWidth||!d.clientHeight)return;if(d.dataset.game==="jigsaw"){demoFrame.style.transform="none";return;}const scale=Math.min(d.clientWidth/390,d.clientHeight/540);demoFrame.style.transform="translate(-50%,-50%) scale("+scale+")";}
-new ResizeObserver(fitEntryDemo).observe($("entryDemo"));
+function fitEntryDemo(){
+ const d=demoStage;if(!d.clientWidth||!d.clientHeight)return;
+ for(const frame of d.querySelectorAll("iframe")){
+  const j=frame.dataset.game==="jigsaw";
+  if(j){frame.style.transform="none";continue;}
+  const scale=Math.min(d.clientWidth/390,d.clientHeight/540);
+  frame.style.transform="translate(-50%,-50%) scale("+scale+")";
+ }
+}
+new ResizeObserver(fitEntryDemo).observe(demoStage);
+function sendDemo(record,type,extra={}){record?.frame.contentWindow?.postMessage({type,demoToken:record.token,...extra},location.origin)}
+function dropDemo(record){if(!record)return;clearTimeout(record.timer);if(warmDemos.get(record.key)===record)warmDemos.delete(record.key);record.frame.remove();}
+function clearWarm(except=null){for(const r of Array.from(warmDemos.values()))if(r!==except)dropDemo(r);}
+function stopEntryDemo(){
+ openSequence++;resetEntryJudge();demoSerial=++tokenSequence;clearTimeout(demoTimeout);
+ dropDemo(activeDemo);dropDemo(pendingDemo);clearWarm();activeDemo=null;pendingDemo=null;
+ demoFrame?.remove();demoFrame=null;demoStage.classList.remove("is-ready");delete eventModal.dataset.warming;
+ demoStep=0;demoPending=0;demoTotal=0;demoCaption=null;demoManual=false;demoAtGoal=false;updateDemoNav();
+}
+function demoKey(g,seed,target){return g.key+":"+seed+":"+target}
+function makeWarmDemo(g,seed,target){
+ const key=demoKey(g,seed,target),old=warmDemos.get(key);if(old){old.used=Date.now();return old;}
+ const frame=document.createElement("iframe");frame.title="Actual gameplay demonstration";frame.tabIndex=-1;frame.setAttribute("sandbox","allow-scripts allow-same-origin");frame.referrerPolicy="same-origin";frame.setAttribute("aria-hidden","true");frame.dataset.game=g.key;frame.dataset.active="false";frame.className="demo-buffer";
+ const record={key,game:g,seed,target,token:String(++tokenSequence),frame,used:Date.now(),data:null,ready:false,timer:0};
+ warmDemos.set(key,record);
+ if(!eventModal.open){eventModal.dataset.warming="true";$("entryHow").hidden=false;$("entrySetup").hidden=true;demoStage.dataset.game=g.key;demoStage.dataset.guided="true";}
+ const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:record.token,elfGuided:"1",tutorialBuild:"9.7",demoSeed:String(seed),demoTarget:String(target),demoPrewarm:"1",demoManual:"1"});
+ frame.src="./games/"+encodeURIComponent(g.path||g.key)+"/"+(g.entry?encodeURIComponent(g.entry):"")+"?"+query;
+ demoStage.prepend(frame);fitEntryDemo();
+ record.timer=setTimeout(()=>{if(record===pendingDemo){pendingDemo=null;demoPending=0;updateDemoNav();if(!activeDemo){delete eventModal.dataset.warming;if(!eventModal.open&&state.selected?.step==="how")eventModal.showModal();$("demoLoading").textContent="The demonstration could not be loaded. You can still play.";$("demoLoading").hidden=false;}}dropDemo(record);},45000);
+ const spare=Array.from(warmDemos.values()).filter(r=>r!==pendingDemo&&r!==record).sort((a,b)=>a.used-b.used);
+ while(warmDemos.size>3&&spare.length)dropDemo(spare.shift());
+ return record;
+}
+function prewarmGame(game){
+ if(!game||eventModal.open||$("raceDialog").open||pendingDemo||state.selected?.step==="setup")return;
+ makeWarmDemo(game,seedFor(game),1);
+}
+let warmHoverTimer=null;
+function queueGameWarm(game,delay=90){clearTimeout(warmHoverTimer);warmHoverTimer=setTimeout(()=>prewarmGame(game),delay)}
+function warmAdjacent(){
+ if(!activeDemo||pendingDemo||!demoStep||demoAtGoal||state.selected?.step!=="how")return;
+ const g=activeDemo.game,seed=activeDemo.seed;
+ // Warm replay and previous scenes without touching the visible game.
+ const wanted=new Set([demoKey(g,seed,demoStep),demoKey(g,seed,Math.max(1,demoStep-1))]);
+ for(const r of Array.from(warmDemos.values()))if(!wanted.has(r.key))dropDemo(r);
+ if(demoManual){makeWarmDemo(g,seed,demoStep);if(demoStep>1)makeWarmDemo(g,seed,demoStep-1);}
+ else if(demoStep>1)makeWarmDemo(g,seed,demoStep-1);
+}
+function playGoal(data){
+ const token=demoSerial,goal=entryGoals[state.selected.game.key];
+ demoStep=Number(data.id)||demoStep+1;demoTotal=demoStep;demoPending=0;demoAtGoal=true;updateDemoNav();
+ demoCaption={text:goal,anchor:null};void guidedStep(demoCaption).then(()=>{
+  if(token!==demoSerial||state.selected?.step!=="how"||demoManual)return;
+  demoTimeout=setTimeout(()=>{if(token===demoSerial&&state.selected?.step==="how"&&!demoManual)startEntryDemo(1,false,true);},Math.max(4200,Math.min(6500,1800+goal.length*45)));
+ });
+}
+function activateWarm(record){
+ if(record!==pendingDemo||!record.data||state.selected?.game.key!==record.game.key||state.selected?.step!=="how")return;
+ const previous=activeDemo;clearTimeout(record.timer);warmDemos.delete(record.key);pendingDemo=null;
+ activeDemo=record;demoSerial=Number(record.token);demoSeed=record.seed;demoPending=0;
+ demoStage.dataset.game=record.game.key;demoStage.dataset.guided="true";
+ if(demoFrame&&demoFrame!==record.frame){demoFrame.removeAttribute("id");demoFrame.dataset.active="false";}
+ record.frame.id="demoFrame";record.frame.dataset.active="true";demoFrame=record.frame;
+ if(previous&&previous!==record)dropDemo(previous);
+ for(const fr of Array.from(demoStage.querySelectorAll("iframe")))if(fr!==record.frame&&!Array.from(warmDemos.values()).some(r=>r.frame===fr))fr.remove();
+ delete eventModal.dataset.warming;
+ demoStage.classList.add("is-ready");$("demoLoading").classList.remove("guided-text-fallback");$("demoLoading").hidden=true;$("eventDescription").hidden=true;
+ if(!eventModal.open){eventModal.showModal();$("entryStepTitle").focus({preventScroll:true});}
+ fitEntryDemo();
+ const data=record.data;
+ if(data.type==="elf-demo-replay")playGoal(data);
+ else{demoStep=Number(data.id)||record.target;demoAtGoal=false;demoCaption=data;updateDemoNav();void guidedStep(data);}
+ sendDemo(record,"elf-demo-activate",{manual:demoManual});
+ warmAdjacent();
+}
 function startEntryDemo(target=1,manual=false,preserve=false){
- const seed=preserve?demoSeed:Math.floor(Math.random()*2147483646)+1,known=preserve?demoTotal:0;
- stopEntryDemo();if(!state.selected)return;
- demoSeed=seed;demoTotal=known;demoManual=manual;demoPending=target;updateDemoNav();
- const g=state.selected.game,token=String(demoSerial);$("entryDemo").dataset.game=g.key;$("entryDemo").dataset.guided="true";
- $("demoLoading").classList.remove("guided-text-fallback");$("demoLoading").textContent=target>1?"Preparing demonstration…":"Loading gameplay…";$("demoLoading").hidden=false;
- const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:token,elfGuided:"1",tutorialBuild:"9.4",demoSeed:String(seed),demoTarget:String(target),demoManual:manual?"1":"0"});
- demoFrame.src="./games/"+encodeURIComponent(g.path||g.key)+"/"+(g.entry?encodeURIComponent(g.entry):"")+"?"+query;
- fitEntryDemo();demoTimeout=setTimeout(()=>{if(String(demoSerial)===token&&!$("entryDemo").classList.contains("is-ready")){$("demoLoading").textContent="This step is taking longer to prepare. Use the arrows to try another step."; }},45000);
+ if(!state.selected)return;
+ const g=state.selected.game,seed=preserve?demoSeed:seedFor(g);
+ clearTimeout(demoTimeout);demoManual=manual;demoPending=target;
+ if(!preserve){demoTotal=0;demoAtGoal=false;demoStep=0;demoCaption=null;if(activeDemo){dropDemo(activeDemo);activeDemo=null;demoFrame=null;demoStage.classList.remove("is-ready");resetEntryJudge();}}
+ const key=demoKey(g,seed,target);
+ if(pendingDemo&&pendingDemo.key!==key){dropDemo(pendingDemo);pendingDemo=null;}
+ const record=makeWarmDemo(g,seed,target);pendingDemo=record;demoSeed=seed;updateDemoNav();
+ // Never remove the previous scene or caption while seeking. On cold entry,
+ // keep the calendar visible until the first actual gameplay frame is ready.
+ if(!activeDemo){demoStage.classList.remove("is-ready");$("demoLoading").hidden=true;}
+ if(record.data)activateWarm(record);
 }
 function navigateDemo(delta){
- if(state.selected?.step!=="how")return;
+ if(state.selected?.step!=="how"||pendingDemo)return;
  const current=demoPending||demoStep;if(!current)return;
- const target=Math.max(1,current+delta);
- if(demoTotal&&target>demoTotal)return;
+ const target=Math.max(1,current+delta);if(demoTotal&&target>demoTotal)return;
  clearTimeout(demoTimeout);demoManual=true;
- if(delta===1&&!demoPending&&!demoAtGoal&&$("entryDemo").classList.contains("is-ready")){
-  demoPending=target;updateDemoNav();
-  demoFrame.contentWindow.postMessage({type:"elf-demo-navigate",demoToken:String(demoSerial),target},location.origin);
+ if(delta===1&&activeDemo&&!demoAtGoal){
+  demoPending=target;updateDemoNav();sendDemo(activeDemo,"elf-demo-navigate",{target});
  }else startEntryDemo(target,true,true);
 }
 navPrev.onclick=()=>navigateDemo(-1);navNext.onclick=()=>navigateDemo(1);navReplay.onclick=()=>navigateDemo(0);
-$("eventDialog").addEventListener("keydown",e=>{
+eventModal.addEventListener("keydown",e=>{
  if(state.selected?.step!=="how"||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
  if(e.key==="ArrowLeft"&&!navPrev.disabled){e.preventDefault();navigateDemo(-1)}
  if(e.key==="ArrowRight"&&!navNext.disabled){e.preventDefault();navigateDemo(1)}
 });
 window.addEventListener("message",event=>{
- if(event.origin!==location.origin||event.source!==demoFrame.contentWindow||event.data?.demoToken!==String(demoSerial)||state.selected?.step!=="how")return;
- const data=event.data;
- if(data.type==="elf-demo-replay"){
-  const token=demoSerial,goal=entryGoals[state.selected.game.key];
-  demoStep=Number(data.id)||demoStep+1;demoTotal=demoStep;demoPending=0;demoAtGoal=true;updateDemoNav();
-  demoCaption={text:goal,anchor:null};void guidedStep(demoCaption).then(()=>{
-   if(token!==demoSerial||state.selected?.step!=="how"||demoManual)return;
-   demoTimeout=setTimeout(()=>{if(token===demoSerial&&state.selected?.step==="how"&&!demoManual)startEntryDemo(1,false,true);},Math.max(4200,Math.min(6500,1800+goal.length*45)));
-  });return;
+ if(event.origin!==location.origin)return;
+ const data=event.data;if(!data?.demoToken)return;
+ const record=activeDemo&&data.demoToken===activeDemo.token?activeDemo:Array.from(warmDemos.values()).find(r=>r.token===data.demoToken);
+ if(!record||event.source!==record.frame.contentWindow)return;
+ if(record!==activeDemo){
+  if(data.type==="elf-demo-ready")record.ready=true;
+  if(data.type==="elf-demo-step"||data.type==="elf-demo-replay"){record.data=data;record.ready=true;clearTimeout(record.timer);if(record===pendingDemo)activateWarm(record);}
+  if(data.type==="elf-demo-error"){
+   const requested=record===pendingDemo;dropDemo(record);
+   if(requested){pendingDemo=null;demoPending=0;updateDemoNav();if(!activeDemo&&state.selected?.step==="how"){delete eventModal.dataset.warming;if(!eventModal.open)eventModal.showModal();$("demoLoading").textContent="The demonstration could not be loaded. You can still play.";$("demoLoading").hidden=false;}}
+  }return;
  }
- if(data.type==="elf-demo-ready"){clearTimeout(demoTimeout);$("entryDemo").classList.add("is-ready");$("demoLoading").hidden=true;$("eventDescription").hidden=true;}
+ if(state.selected?.step!=="how"||pendingDemo)return;
+ if(data.type==="elf-demo-replay"){playGoal(data);return;}
  if(data.type==="elf-demo-step"){
-  demoStep=Number(data.id)||demoStep+1;demoPending=0;demoAtGoal=false;demoCaption=data;updateDemoNav();void guidedStep(data);
+  demoStep=Number(data.id)||demoStep+1;
+  if(demoPending&&demoStep<demoPending)return;
+  demoPending=0;demoAtGoal=false;demoCaption=data;updateDemoNav();void guidedStep(data);warmAdjacent();
  }
- // Keep the same portrait and speech bubble mounted for the entire instruction,
- // including the demonstration and the manual pause after it completes.
  if(data.type==="elf-demo-step-complete"){
+  if(demoPending&&demoPending>Number(data.id))return;
   demoPending=0;demoStep=Number(data.id)||demoStep;updateDemoNav();
  }
- if(data.type==="elf-demo-error"){clearTimeout(demoTimeout);demoPending=0;updateDemoNav();$("entryDemo").classList.remove("is-ready");$("demoLoading").textContent="This step could not be played. Try Replay or another step.";$("demoLoading").hidden=false;}
+ if(data.type==="elf-demo-error"){clearTimeout(demoTimeout);demoPending=0;updateDemoNav();$("demoLoading").textContent="This demonstration stopped. Try Replay or another instruction.";$("demoLoading").hidden=false;}
 });
-$("eventDialog").addEventListener("close",stopEntryDemo);
+eventModal.addEventListener("close",()=>{if(!eventModal.open&&!(pendingDemo&&state.selected?.step==="how"))stopEntryDemo();});
 function entryShowHow(message=""){
  if(!state.selected)return;
  state.selected.step="how";state.selected.mode=null;state.selected.options=null;
@@ -616,7 +693,7 @@ function openEvent(game,day){
  const allowed=workshop||(!isFinal()&&!!state.session&&!usedToday(day));
  $("practiceButton").disabled=false;$("officialButton").disabled=!allowed;
  $("officialButton").textContent=allowed?"Event Attempt":usedToday(day)?"Event Attempt Used":"Event Attempt";
- $("eventDialog").showModal();entryShowHow();
+ entryShowHow();
  if(!allowed)$("eventStatus").textContent=usedToday(day)?"Today's event attempt has been used. Practice remains available.":"Sign in to enter an event attempt.";
 }
 function openFrame(game,mode,day=null,attemptId=null){
@@ -718,7 +795,7 @@ window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void
 // Update the day and unlocks if the page remains open across UK midnight.
 setInterval(()=>{const previous=calendarRevision.split("|",1)[0];if(previous!==today()){calendarRevision="";void loadEvents().then(renderCalendar);}},30000);
 async function boot(){
- if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W9.6 · 29 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
+ if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W9.7 · 29 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
  state.session=workshop?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){
@@ -738,7 +815,7 @@ async function boot(){
   }catch(_){state.session=null;state.profile=null;state.attempts=[];state.standings=[];storageSet(null);updateAuthUI();renderStandings();}
   })();
  }
- void eventsPromise;
+ void eventsPromise.then(()=>{const open=state.events.filter(e=>e.is_published&&isOpen(e.day)&&getGame(e.game_key));const preferred=workshop?open.slice(0,2):open.slice(-2);for(const e of preferred)prewarmGame(getGame(e.game_key));});
  // The original first-use greeting appears only once, and only when the approved art exists.
  if(window.ElfJudges)void ElfJudges.ready().then(ok=>{
   if(!ok)return;let seen=false;
@@ -746,5 +823,7 @@ async function boot(){
   if(!seen&&!document.querySelector("dialog[open]"))void openJudgeIntro();
  });
 }
+for(const type of ["pointerover","focusin","touchstart"]){document.addEventListener(type,e=>{const b=e.target.closest?.("button[data-event]");if(!b||b.disabled)return;const day=Number(b.dataset.event),g=gameForEvent(day);if(g&&isOpen(day))queueGameWarm(g,type==="pointerover"?90:0);},{passive:true});}
+if(window.ElfJudges?.preload)void ElfJudges.preload();
 boot().catch(e=>toast(e.message));
 })();

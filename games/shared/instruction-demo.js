@@ -4,7 +4,7 @@
 const q=new URLSearchParams(location.search);
 if(q.get("elfDemo")!=="1"||window.parent===window)return;
 const token=q.get("demoToken")||"";
-let targetStep=Math.max(1,Number(q.get("demoTarget"))||1),manualMode=q.get("demoManual")==="1",navigationGate=null,interruptCaption=null;
+let targetStep=Math.max(1,Number(q.get("demoTarget"))||1),manualMode=q.get("demoManual")==="1",navigationGate=null,interruptCaption=null,prewarming=q.get("demoPrewarm")==="1",activateGate=null;
 const seed=Number(q.get("demoSeed"))||1234567;let randomState=seed>>>0;Math.random=()=>{randomState=(randomState*1664525+1013904223)>>>0;return randomState/4294967296;};
 
 const demoGame=location.pathname.split("/").filter(Boolean)[1]||"";
@@ -76,7 +76,9 @@ function resume(){
  for(const [id,cb] of heldFrames){resumedFrames.set(id,realRAF(()=>{resumedFrames.delete(id);if(frozen)heldFrames.set(id,cb);else cb(virtualNow())}))}heldFrames.clear();
 }
 window.addEventListener("message",e=>{
- if(e.source!==parent||e.origin!==location.origin||e.data?.demoToken!==token||e.data.type!=="elf-demo-navigate")return;
+ if(e.source!==parent||e.origin!==location.origin||e.data?.demoToken!==token)return;
+ if(e.data.type==="elf-demo-activate"){prewarming=false;manualMode=!!e.data.manual;const wake=activateGate;activateGate=null;wake?.();return;}
+ if(e.data.type!=="elf-demo-navigate")return;
  const t=Number(e.data.target);if(!Number.isInteger(t)||t<1)return;
  manualMode=true;targetStep=t;
  if(t>serial){setRate(2);interruptCaption?.();}
@@ -137,12 +139,14 @@ async function say(text,target=null,hold=0){
  if(manualMode&&id>targetStep){
   pause();clearCue();notify("elf-demo-step-complete",{id:id-1,nextId:id});
   await new Promise(resolve=>{navigationGate=resolve});
+  if(id<targetStep){resume();setRate(2);return;}
  }
  setRate(1);
  if(!signalled){await paint();}
  const p=point(target);if(!p)clearCue();
  pause();window.ElfDemo.ready();
  notify("elf-demo-step",{id,text,anchor:p?{x:p.x/innerWidth,y:p.y/innerHeight}:null});
+ if(prewarming)await new Promise(resolve=>{activateGate=resolve});
  await Promise.race([rawWait(hold||Math.max(2500,Math.min(4500,1600+text.length*34))),new Promise(resolve=>{interruptCaption=resolve})]);interruptCaption=null;
  notify("elf-demo-action",{id});resume();
  if(p)cueTimer=realTimeout(clearCue,850);
@@ -152,5 +156,5 @@ async function click(selector,timeout=18000){const until=realNow()+timeout;while
 function key(code,down=true){const key=code.startsWith("Key")?code.slice(3).toLowerCase():code==="Space"?" ":code;document.dispatchEvent(new KeyboardEvent(down?"keydown":"keyup",{key,code,bubbles:true,cancelable:true}))}
 function pointer(el,type,x,y){const r=el.getBoundingClientRect();el.dispatchEvent(new PointerEvent(type,{clientX:r.left+r.width*x,clientY:r.top+r.height*y,pointerId:1,pointerType:"mouse",button:0,buttons:type==="pointerup"?0:1,bubbles:true,cancelable:true}))}
 let signalled=false;
-window.ElfDemo={wait,click,key,pointer,say,point,at,clearCue,press,gesture,tapAction,trace,contact,ready(){if(!signalled){signalled=true;if(guided)document.documentElement.style.visibility="";notify("elf-demo-ready")}},run(fn){realTimeout(async()=>{try{await fn(window.ElfDemo);window.ElfDemo.ready();await wait(1000);clearCue();if(guided){pause();if(manualMode&&serial>=targetStep){notify("elf-demo-step-complete",{id:serial,nextId:serial+1});await new Promise(resolve=>{navigationGate=resolve})}setRate(1);window.ElfDemo.ready();notify("elf-demo-replay",{id:serial+1})}else location.reload()}catch(e){resume();clearCue();console.error("Demo error",e);notify("elf-demo-error",{error:String(e)})}},350)}};
+window.ElfDemo={wait,click,key,pointer,say,point,at,clearCue,press,gesture,tapAction,trace,contact,ready(){if(!signalled){signalled=true;if(guided)document.documentElement.style.visibility="";notify("elf-demo-ready")}},run(fn){realTimeout(async()=>{try{await fn(window.ElfDemo);window.ElfDemo.ready();await wait(1000);clearCue();if(guided){pause();if(manualMode&&serial>=targetStep){notify("elf-demo-step-complete",{id:serial,nextId:serial+1});await new Promise(resolve=>{navigationGate=resolve})}setRate(1);window.ElfDemo.ready();notify("elf-demo-replay",{id:serial+1})}else location.reload()}catch(e){resume();clearCue();console.error("Demo error",e);notify("elf-demo-error",{error:String(e)})}},prewarming?0:350)}};
 })();
