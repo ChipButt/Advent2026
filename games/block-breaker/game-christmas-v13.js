@@ -60,7 +60,9 @@ const POWER={
   laser:{label:'SNOW SHOT',pickup:'giftBlue',icon:'snowShot'},
   catch:{label:'CATCH',pickup:'giftIce',icon:'target'}
 };
-const POWER_KEYS=Object.keys(POWER);
+// V15: one collectible at a time, earned through direct ball play.
+const POWER_BALANCE=Object.freeze({chance:.045,rally:16,earlyCooldown:5500,lateCooldown:7500,fireHits:6,fireMs:6000,maxBalls:3,maxLives:5,maxTimed:2,blastRadius:46,laserInterval:650});
+const POWER_WEIGHT={multi:13,wide:19,slow:15,boost:14,life:7,fire:7,laser:9,catch:16};
 const COLORS=['blue','green','red','yellow'];
 
 const LEVEL_ART=window.BLOCK_BREAKER_LEVEL_ART||[];
@@ -74,7 +76,8 @@ let bricks=[],balls=[],powerups=[],particles=[],lasers=[];
 let brickGrid=Array.from({length:ROWS},function(){return Array(COLS).fill(null);});
 let breakableRemaining=0;
 let pointerId=null,keyLeft=false,keyRight=false,lastLaserShot=0,levelTransitionAt=0,message='',messageUntil=0,toastTimer=0;
-let speedFactorApplied=1;
+let speedFactorApplied=1,fireHits=0,nextPowerAt=0,rallyBreaks=0,laserSide=1;
+let pendingGifts=[];
 const iceSpriteCache=new Map();
 const snowballSpriteCache=new Map();
 let backgroundCache=null,backgroundLevel=-1;
@@ -291,7 +294,7 @@ function newRun(){
 }
 function loadCurrentLevel(first){
   const cfg=LEVELS[levelIndex];visualBursts.length=0;bricks=buildLevel(levelIndex);levelNameEl.textContent=cfg.name;
-  powerups=[];lasers=[];Object.keys(effects).forEach(function(k){effects[k]=0;});speedFactorApplied=1;
+  powerups=[];lasers=[];pendingGifts=[];fireHits=0;rallyBreaks=0;nextPowerAt=performance.now()+2500;lastLaserShot=0;laserSide=1;Object.keys(effects).forEach(function(k){effects[k]=0;});speedFactorApplied=1;
   resetServe();
   message=(first?'LEVEL 1 · ':'LEVEL '+(levelIndex+1)+' · ')+cfg.name;messageUntil=performance.now()+1300;
 }
@@ -320,17 +323,57 @@ function spawnParticles(x,y,count){
     particles.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.42+rnd()*.38,max:.8,size:5+rnd()*7,img:'particle'+Math.floor(rnd()*4)});
   }
 }
-function maybeDropPower(b,forced){
-  if(!forced&&Math.random()>.13)return;
-  const type=POWER_KEYS[Math.floor(Math.random()*POWER_KEYS.length)];
-  powerups.push({type:type,x:b.x+b.w/2,y:b.y+b.h/2,vy:102,size:type==='multi'?34:32,spin:Math.random()*6.28,phase:Math.random()*6.28});
+function offensiveActive(now){return (now<effects.fire&&fireHits>0)||now<effects.laser;}
+function giftCooldown(){return Math.round(POWER_BALANCE.earlyCooldown+(POWER_BALANCE.lateCooldown-POWER_BALANCE.earlyCooldown)*levelIndex/Math.max(1,LEVELS.length-1));}
+function choosePower(now){
+  const choices=Object.keys(POWER_WEIGHT).filter(k=>{
+    if(k==='life')return lives<POWER_BALANCE.maxLives;
+    if(k==='multi')return balls.length<POWER_BALANCE.maxBalls;
+    if(k==='fire'||k==='laser')return !offensiveActive(now);
+    return !(now<effects[k]);
+  });
+  if(!choices.length)return 'wide';
+  let roll=Math.random()*choices.reduce((n,k)=>n+POWER_WEIGHT[k],0);
+  for(const k of choices){roll-=POWER_WEIGHT[k];if(roll<0)return k;}
+  return choices[choices.length-1];
 }
-function destroyBrick(b,now,fromBlast){
+function canReleaseGift(now){
+  return state==='playing'&&powerups.length===0&&now>=nextPowerAt&&!offensiveActive(now)&&breakableRemaining>0;
+}
+function spawnGift(pos,now){
+  const type=choosePower(now),y=pos.y,vy=144+Math.min(25,levelIndex*2)+Math.random()*12;
+  // A visible diagonal drift creates a real choice: chase the gift or guard the ball.
+  const landIn=Math.max(.4,(paddle.y-y)/vy);
+  const left=clamp(pos.x-85-Math.random()*55,18,W-18);
+  const right=clamp(pos.x+85+Math.random()*55,18,W-18);
+  const target=Math.abs(left-paddle.x)>Math.abs(right-paddle.x)?left:right;
+  const vx=clamp((target-pos.x)/landIn,-52,52);
+  powerups.push({type,x:pos.x,y,vy,vx,size:30,spin:Math.random()*6.28,phase:Math.random()*6.28});
+  rallyBreaks=0;
+}
+function releaseQueuedGift(now){
+  if(pendingGifts.length&&canReleaseGift(now))spawnGift(pendingGifts.shift(),now);
+}
+function maybeDropPower(b,now,source){
+  // A normal direct ball hit is the only way to earn gifts. A blast, fireball
+  // or snow shot never creates another gift, including marked power ice.
+  if(source!=='ball'||offensiveActive(now))return;
+  const pos={x:b.x+b.w/2,y:b.y+b.h/2};
+  if(b.kind==='power'){
+    if(canReleaseGift(now)&&!pendingGifts.length)spawnGift(pos,now);
+    else pendingGifts.push(pos);
+    return;
+  }
+  rallyBreaks=Math.min(POWER_BALANCE.rally,rallyBreaks+1);
+  if(pendingGifts.length||!canReleaseGift(now))return;
+  if(rallyBreaks>=POWER_BALANCE.rally||Math.random()<POWER_BALANCE.chance)spawnGift(pos,now);
+}
+function destroyBrick(b,now,source){
   if(!b.alive||b.unbreakable)return;
-  b.alive=false;if(!b.unbreakable)breakableRemaining=Math.max(0,breakableRemaining-1);combo++;comboBest=Math.max(comboBest,combo);addScore(scoreForBrick(b,now));
+  b.alive=false;breakableRemaining=Math.max(0,breakableRemaining-1);combo++;comboBest=Math.max(comboBest,combo);addScore(scoreForBrick(b,now));
   spawnParticles(b.x+b.w/2,b.y+b.h/2,b.kind==='explosive'?14:6);
-  if(b.kind==='power')maybeDropPower(b,true);else maybeDropPower(b,false);
-  if(b.kind==='explosive')triggerExplosion(b,now);
+  maybeDropPower(b,now,source);
+  if(b.kind==='explosive'&&source!=='blast')triggerExplosion(b,now);
   tone(520+Math.min(360,combo*8),.045,'square',.018);
   if(breakableRemaining===0&&state!=='levelClear'){
     state='levelClear';levelTransitionAt=now+1300;message='LEVEL CLEAR';messageUntil=levelTransitionAt;addScore(500+(levelIndex+1)*100);tone(740,.22,'sine',.05,1120);vibrate([14,35,22]);
@@ -343,26 +386,26 @@ function triggerExplosion(source,now){
   bricks.forEach(function(b){
     if(!b.alive||b.unbreakable||b===source)return;
     const dx=(b.x+b.w/2)-sx,dy=(b.y+b.h/2)-sy;
-    if(Math.hypot(dx,dy)<=72){b.hp=1;destroyBrick(b,now,true);}
+    if(Math.hypot(dx,dy)<=POWER_BALANCE.blastRadius)hitBrick(b,now,false,'blast');
   });
 }
-function hitBrick(b,now,fire){
+function hitBrick(b,now,fire,source='ball'){
   if(!b.alive)return;
   if(b.unbreakable){tone(210,.04,'square',.012);return;}
-  if(fire)b.hp=1;
+  // Reinforced ice still needs two hits, even with an offensive upgrade.
   b.hp--;
-  if(b.hp<=0)destroyBrick(b,now,false);
+  if(b.hp<=0)destroyBrick(b,now,fire?'fire':source);
   else{addScore(45*(now<effects.boost?2:1));spawnParticles(b.x+b.w/2,b.y+b.h/2,3);tone(360,.045,'square',.015);}
 }
 function splitBalls(now){
   const originals=balls.filter(function(b){return !b.stuck;});
-  if(!originals.length){launchStuck();return splitBalls(now);}
+  if(!originals.length){if(balls.some(b=>b.stuck)){launchStuck();return splitBalls(now);}return;}
   const fresh=[];
   originals.forEach(function(b){
-    if(balls.length+fresh.length>=6)return;
+    if(balls.length+fresh.length>=POWER_BALANCE.maxBalls)return;
     const speed=currentTargetSpeed(b,now),baseAngle=Math.atan2(b.vx,-b.vy);
     [-.34,.34].forEach(function(delta){
-      if(balls.length+fresh.length>=6)return;
+      if(balls.length+fresh.length>=POWER_BALANCE.maxBalls)return;
       const ang=baseAngle+delta;
       fresh.push({x:b.x,y:b.y,r:b.r,vx:Math.sin(ang)*speed,vy:-Math.cos(ang)*speed,baseSpeed:b.baseSpeed,stuck:false,stuckOffset:0,trail:[]});
     });
@@ -372,14 +415,21 @@ function splitBalls(now){
 function applyPower(type,now){
   const def=POWER[type];if(!def)return;
   if(type==='multi')splitBalls(now);
-  else if(type==='life'){lives=Math.min(9,lives+1);tone(940,.18,'sine',.05,1250);}
+  else if(type==='life'){lives=Math.min(POWER_BALANCE.maxLives,lives+1);tone(940,.18,'sine',.05,1250);}
   else{
-    const durations={wide:12000,slow:9000,boost:9000,fire:8000,laser:10000,catch:10000};
-    effects[type]=Math.max(effects[type],now)+durations[type];
-    if(type==='boost'||type==='slow')syncSpeedEffects(now);
+    const durations={wide:8500,slow:6500,boost:6500,fire:POWER_BALANCE.fireMs,laser:6000,catch:6500};
+    // Related powers replace one another. Repeats refresh, never add time.
+    if(type==='fire'){effects.laser=0;lasers=[];fireHits=POWER_BALANCE.fireHits;}
+    if(type==='laser'){effects.fire=0;fireHits=0;lastLaserShot=now-POWER_BALANCE.laserInterval;}
+    if(type==='slow')effects.boost=0;
+    if(type==='boost')effects.slow=0;
+    const other=Object.keys(effects).filter(k=>k!==type&&now<effects[k]).sort((a,b)=>effects[a]-effects[b]);
+    while(other.length>=POWER_BALANCE.maxTimed){const expired=other.shift();effects[expired]=0;if(expired==='fire')fireHits=0;if(expired==='laser')lasers=[];}
+    effects[type]=now+durations[type];
+    syncSpeedEffects(now);
     tone(760,.12,'sine',.04,980);
   }
-  showToast(def.label);vibrate(10);
+  showToast(type==='fire'?'FIREBALL · '+POWER_BALANCE.fireHits+' HITS':def.label);vibrate(10);
 }
 function updatePaddle(dt,now){
   const before=paddle.x;
@@ -424,13 +474,15 @@ function updateBall(ball,dt,now){
     if(ball.x+ball.r>W-5){ball.x=W-5-ball.r;ball.vx=-Math.abs(ball.vx);tone(250,.025,'sine',.008);}
     if(ball.y-ball.r<58){ball.y=58+ball.r;ball.vy=Math.abs(ball.vy);tone(280,.025,'sine',.008);}
     paddleBounce(ball,now);
-    const fire=now<effects.fire;
     const candidates=nearbyBricks(ball.x,ball.y,ball.r+3);
     for(let i=0;i<candidates.length;i++){
       const b=candidates[i];if(!circleRectHit(ball,b))continue;
       if(b.unbreakable){bounceFromRect(ball,b);hitBrick(b,now,false);break;}
+      const fire=now<effects.fire&&fireHits>0;
+      const pierce=fire&&b.hp===1;
+      if(fire){fireHits--;if(fireHits===0)effects.fire=0;}
       hitBrick(b,now,fire);
-      if(!fire){bounceFromRect(ball,b);break;}
+      if(!pierce){bounceFromRect(ball,b);break;}
     }
     if(ball.y-ball.r>H+14)return false;
   }
@@ -440,18 +492,21 @@ function updateBall(ball,dt,now){
 function updatePowerups(dt,now){
   const pw=currentPaddleWidth(now),left=paddle.x-pw/2,right=paddle.x+pw/2;
   powerups=powerups.filter(function(p){
-    p.y+=p.vy*dt;p.spin+=dt*3.2;p.x+=Math.sin(p.phase+p.spin)*7*dt;p.x=clamp(p.x,18,W-18);
-    if(p.y+p.size/2>=paddle.y&&p.y-p.size/2<=paddle.y+paddle.height&&p.x>=left-8&&p.x<=right+8){applyPower(p.type,now);return false;}
-    return p.y<H+35;
+    p.y+=p.vy*dt;p.spin+=dt*3.2;
+    p.x+=p.vx*dt;if(p.x<18||p.x>W-18){p.x=clamp(p.x,18,W-18);p.vx*=-1;}
+    if(p.y+p.size/2>=paddle.y&&p.y-p.size/2<=paddle.y+paddle.height&&p.x>=left-5&&p.x<=right+5){
+      applyPower(p.type,now);nextPowerAt=now+giftCooldown();return false;
+    }
+    if(p.y>=H+25){nextPowerAt=now+giftCooldown();return false;}
+    return true;
   });
+  releaseQueuedGift(now);
 }
 function fireLasers(now){
-  if(now>=effects.laser||state!=='playing'||now-lastLaserShot<410)return;
+  if(now>=effects.laser||state!=='playing'||now-lastLaserShot<POWER_BALANCE.laserInterval)return;
   lastLaserShot=now;const pw=currentPaddleWidth(now);
-  lasers.push(
-    {x:paddle.x-pw*.32,y:paddle.y-8,vy:-455,r:4.3},
-    {x:paddle.x+pw*.32,y:paddle.y-8,vy:-455,r:4.3}
-  );
+  laserSide*=-1;
+  lasers.push({x:paddle.x+laserSide*pw*.32,y:paddle.y-8,vy:-455,r:4.3});
   tone(560,.04,'sine',.012,430);
 }
 function updateLasers(dt,now){
@@ -461,7 +516,7 @@ function updateLasers(dt,now){
     const candidates=nearbyBricks(l.x,l.y,l.r+2);
     for(let i=0;i<candidates.length;i++){
       const b=candidates[i],nx=clamp(l.x,b.x,b.x+b.w),ny=clamp(l.y,b.y,b.y+b.h),dx=l.x-nx,dy=l.y-ny;
-      if(dx*dx+dy*dy<=l.r*l.r){hitBrick(b,now,false);spawnParticles(l.x,l.y,2);return false;}
+      if(dx*dx+dy*dy<=l.r*l.r){hitBrick(b,now,false,'laser');spawnParticles(l.x,l.y,2);return false;}
     }
     return l.y>-12;
   });
@@ -470,7 +525,7 @@ function updateParticles(dt){
   particles=particles.filter(function(p){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=90*dt;return p.life>0;});
 }
 function loseLife(now){
-  lives--;combo=0;powerups=[];lasers=[];
+  lives--;combo=0;powerups=[];lasers=[];pendingGifts=[];fireHits=0;rallyBreaks=0;nextPowerAt=now+giftCooldown();Object.keys(effects).forEach(k=>effects[k]=0);speedFactorApplied=1;
   if(lives<=0){finishRun(false);return;}
   tone(230,.28,'sawtooth',.035,115);vibrate([25,40,25]);resetServe();message='LIFE LOST · '+lives+' LEFT';messageUntil=now+1100;
 }
@@ -589,16 +644,16 @@ function drawHud(now){
   if(lives>5){ctx.textAlign='right';ctx.font='700 9px Inter,sans-serif';ctx.fillStyle='#fff';ctx.fillText('+'+(lives-5),377,44);}
   ctx.textAlign='left';
   const active=[];
-  if(now<effects.wide)active.push(['WIDE','#3b9864']);
-  if(now<effects.slow)active.push(['SLOW','#587a9b']);
-  if(now<effects.boost)active.push(['x2 SPEED','#a46b13']);
-  if(now<effects.fire)active.push(['FIRE','#b34c28']);
-  if(now<effects.laser)active.push(['SNOW SHOT','#267aab']);
-  if(now<effects.catch)active.push(['CATCH','#277e78']);
+  if(now<effects.wide)active.push(['WIDE','#3b9864',effects.wide]);
+  if(now<effects.slow)active.push(['SLOW','#587a9b',effects.slow]);
+  if(now<effects.boost)active.push(['x2 SPEED','#a46b13',effects.boost]);
+  if(now<effects.fire&&fireHits>0)active.push(['FIRE '+fireHits+' HITS','#b34c28',effects.fire]);
+  if(now<effects.laser)active.push(['SNOW SHOT','#267aab',effects.laser]);
+  if(now<effects.catch)active.push(['CATCH','#277e78',effects.catch]);
   let x=8;
   active.slice(0,4).forEach(function(a){
-    ctx.font='800 7px Inter,sans-serif';const w=ctx.measureText(a[0]).width+14;
-    roundRectPath(ctx,x,62,w,15,6);ctx.fillStyle=a[1];ctx.fill();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.stroke();ctx.fillStyle='#fff';ctx.fillText(a[0],x+7,70);x+=w+4;
+    ctx.font='800 8px Inter,sans-serif';const label=a[0]+' · '+Math.max(1,Math.ceil((a[2]-now)/1000))+'s',w=ctx.measureText(label).width+16;
+    roundRectPath(ctx,x,62,w,15,6);ctx.fillStyle=a[1];ctx.fill();ctx.strokeStyle='rgba(255,255,255,.35)';ctx.stroke();ctx.fillStyle='#fff';ctx.fillText(label,x+8,70);x+=w+4;
   });
 }
 const ICE_COLORS={
@@ -711,7 +766,7 @@ function drawParticles(){
 function drawBursts(now){
   for(let i=visualBursts.length-1;i>=0;i--){
     const b=visualBursts[i],t=(now-b.at)/390;if(t>=1){visualBursts.splice(i,1);continue;}if(reducedMotion)continue;
-    ctx.save();ctx.globalAlpha=(1-t)*.72;ctx.strokeStyle='#ffdda6';ctx.lineWidth=2.6*(1-t)+.5;ctx.beginPath();ctx.arc(b.x,b.y,6+73*t,0,Math.PI*2);ctx.stroke();
+    ctx.save();ctx.globalAlpha=(1-t)*.72;ctx.strokeStyle='#ffdda6';ctx.lineWidth=2.6*(1-t)+.5;ctx.beginPath();ctx.arc(b.x,b.y,6+(POWER_BALANCE.blastRadius-6)*t,0,Math.PI*2);ctx.stroke();
     ctx.globalAlpha=(1-t)*.22;ctx.fillStyle='#ffe4b2';ctx.beginPath();ctx.arc(b.x,b.y,10+34*t,0,Math.PI*2);ctx.fill();ctx.restore();
   }
 }
@@ -739,7 +794,7 @@ function render(now){
 }
 function loop(now){
   const raw=(now-lastTime)/1000;lastTime=now;const dt=clamp(raw,0,.033);
-  if(!paused)update(dt,now);render(now);requestAnimationFrame(loop);
+  if(!paused)update(dt,now);render(paused&&pausedAt?pausedAt:now);requestAnimationFrame(loop);
 }
 
 function canvasPos(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
@@ -761,6 +816,7 @@ document.addEventListener('keyup',function(e){if(e.key==='ArrowLeft'||e.key==='a
 
 function shiftTimers(delta){
   Object.keys(effects).forEach(function(k){if(effects[k]>0)effects[k]+=delta;});
+  if(nextPowerAt>0)nextPowerAt+=delta;if(lastLaserShot>0)lastLaserShot+=delta;
   if(levelTransitionAt>0)levelTransitionAt+=delta;if(messageUntil!==Infinity&&messageUntil>0)messageUntil+=delta;
 }
 function setPaused(v){
