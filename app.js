@@ -550,12 +550,15 @@ $("eventDialog").addEventListener("close",stopEntryDemo);
 function entryShowHow(message=""){
  if(!state.selected)return;
  state.selected.step="how";state.selected.mode=null;state.selected.options=null;
- $("entryHow").hidden=false;$("entrySetup").hidden=true;$("entryModes").hidden=false;$("entryStart").hidden=true;
+ $("entryHow").hidden=false;$("demoNav").hidden=false;$("entrySetup").hidden=true;$("entryModes").hidden=false;$("entryStart").hidden=true;
  $("entryStepTitle").textContent="How to play";$("eventStatus").textContent=message;$("eventStatus").hidden=!message;startEntryDemo();$("entryStepTitle").focus({preventScroll:true});
 }
 function entryChooseMode(mode){
- const s=state.selected;if(!s)return;stopEntryDemo();s.mode=mode;s.step="setup";
- $("entryHow").hidden=true;$("entrySetup").hidden=false;$("entryModes").hidden=true;$("entryStart").hidden=false;
+ const s=state.selected;if(!s)return;
+ s.mode=mode;s.options={};
+ if(!difficultyGames.has(s.game.key)){launchEntry(s);return;}
+ stopEntryDemo();s.step="setup";
+ $("entryHow").hidden=true;$("demoNav").hidden=true;$("entrySetup").hidden=false;$("entryModes").hidden=true;$("entryStart").hidden=false;
  $("entryStepTitle").textContent="Choose your settings";
  $("startEventButton").textContent=mode==="practice"?"Start Practice":"Start Event Attempt";
  $("startEventButton").disabled=false;$("setupError").hidden=true;
@@ -578,8 +581,11 @@ function entryStart(){
  const s=state.selected;if(!s||s.step!=="setup")return;
  const val=id=>$(id)?.value;
  s.options={difficulty:val("entryDifficulty"),pieces:val("entryPieces"),picture:document.querySelector('input[name=entryPicture]:checked')?.value,ai:val("entryAi"),opponents:val("entryOpponents"),relics:val("entryRelics")};
+ launchEntry(s);
+}
+function launchEntry(s){
  if(workshop){openFrame(s.game,s.mode==="practice"?"practice":"preview");return;}
- if(s.mode==="practice")openFrame(s.game,"practice");else startOfficial();
+ if(s.mode==="practice")openFrame(s.game,"practice");else void startOfficial();
 }
 function entryBack(){const s=state.selected;if(s?.step==="setup")entryShowHow();else{stopEntryDemo();$("eventDialog").close();state.selected=null;}}
 function waitForGame(doc,selector,r,visible=true){
@@ -627,7 +633,7 @@ function openFrame(game,mode,day=null,attemptId=null){
 async function startOfficial(){
  const s=state.selected;if(!s?.day||!state.session)return;
  if(!confirm("Start your official race now? This uses today's only attempt in this event, even if you exit before finishing."))return;
- $("startEventButton").disabled=true;
+ $("startEventButton").disabled=true;$("officialButton").disabled=true;
  try{const r=await rpc("begin_elf_race",{p_day:s.day});await loadPlayer();openFrame(s.game,"official",s.day,r.attempt_id);}catch(e){toast(e.message);if($("eventDialog").open)openEventAgain();}
 }
 function openEventAgain(){const s=state.selected;if(s){$("eventDialog").close();openEvent(s.game,s.day);}}
@@ -710,7 +716,7 @@ window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void
 // Update the day and unlocks if the page remains open across UK midnight.
 setInterval(()=>{const previous=calendarRevision.split("|",1)[0];if(previous!==today()){calendarRevision="";void loadEvents().then(renderCalendar);}},30000);
 async function boot(){
- if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W9.4 · 29 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
+ if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W9.5 · 29 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
  state.session=workshop?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){

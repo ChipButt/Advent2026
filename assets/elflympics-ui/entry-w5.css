@@ -82,3 +82,20 @@
 
 /* W9.4: persistent tutorial navigation, outside the non-interactive game iframe. */
 .demo-step-nav{display:flex;align-items:center;justify-content:space-between;gap:9px;max-width:340px;margin:5px auto 0;width:100%;height:42px;color:#23435d}.demo-step-nav button{appearance:none;display:flex;align-items:center;justify-content:center;gap:4px;min-width:40px;height:40px;padding:4px 8px;border:1px solid #86afc8;border-radius:11px;background:#eff8ff;color:#23435d;box-shadow:0 2px 0 #8fb1c9;font:800 12px/1 system-ui,sans-serif;cursor:pointer}.demo-step-nav button:disabled{opacity:.4;cursor:default;box-shadow:none}.demo-step-nav button:active:not(:disabled){transform:translateY(1px)}.demo-step-nav button:focus-visible{outline:2px solid #1b709c;outline-offset:2px}.demo-step-nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}.demo-step-center{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;min-width:0}.demo-step-center #demoStepStatus{font:800 12px/1.2 system-ui,sans-serif;text-align:center}.demo-step-center #demoReplay{height:30px;min-width:0;box-shadow:none;font-size:10px;padding:4px 6px}.demo-step-center #demoReplay svg{width:14px;height:14px}.entry-demo[data-game="jigsaw"][data-guided="true"]{width:100%;height:clamp(205px,45dvh,390px);aspect-ratio:auto;background:#3e3028}.entry-demo[data-game="jigsaw"][data-guided="true"] iframe{width:100%;height:100%;left:0;top:0;transform:none!important}@media(max-height:650px){.demo-step-nav{height:34px;margin-top:3px}.demo-step-nav button{height:32px;min-width:36px}.demo-step-center #demoReplay{height:27px}.entry-demo[data-game="jigsaw"][data-guided="true"]{height:clamp(150px,37dvh,260px)}}
+
+/* W9.5: keep the tutorial navigation in the fixed footer, never below a scrollable demo. */
+.elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) .entry-content{display:flex;flex-direction:column;overflow:hidden;min-height:0;padding:0}
+#entryHow:not([hidden]){display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden;justify-content:center}
+.elf-frost-ui #entryHow:not([hidden]) .entry-demo[data-guided="true"]{flex:1 1 auto;min-height:0;max-height:100%;width:100%;height:auto;max-width:340px;aspect-ratio:auto;margin:0 auto}
+.elf-frost-ui #entryHow:not([hidden]) .entry-demo[data-game="jigsaw"]{max-width:none;max-height:390px}
+.elf-frost-ui #demoNav{flex:none;display:flex;max-width:340px;width:100%;height:44px;margin:0 auto;gap:5px}
+.elf-frost-ui #demoNav[hidden]{display:none!important}
+.elf-frost-ui #demoNav button.iconButton{flex:none;display:flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:9px 10px 12px!important;border-image-width:12px 12px 10px 12px!important;text-shadow:none!important}
+.elf-frost-ui #demoNav button img{width:20px;height:20px;object-fit:contain;filter:brightness(.42) saturate(.7)!important}
+.elf-frost-ui #demoNav #demoNext img{transform:scaleX(-1)}
+.elf-frost-ui #demoNav #demoReplay{width:auto;min-width:78px;padding-inline:9px!important;font-size:12px;gap:4px}
+.elf-frost-ui #demoNav #demoReplay img{width:17px;height:17px}
+.elf-frost-ui #demoNav #demoStepStatus{font-size:12px;white-space:nowrap}
+.elf-frost-ui #demoNav .demo-step-center{gap:5px}
+@media(max-width:350px){.elf-frost-ui #demoNav #demoStepStatus{font-size:10px;white-space:normal}.elf-frost-ui #demoNav #demoReplay{min-width:68px;font-size:11px}.elf-frost-ui #demoNav button.iconButton{min-width:38px;width:38px}.elf-frost-ui #demoNav #demoReplay{width:auto}}
+@media(max-height:650px){.elf-frost-ui #demoNav{height:39px}.elf-frost-ui #demoNav button.iconButton{height:39px;min-height:39px}.elf-frost-ui #entryHow:not([hidden]) .entry-demo[data-game="jigsaw"]{max-height:285px}}
