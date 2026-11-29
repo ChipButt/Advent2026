@@ -1,6 +1,33 @@
 {
   "images": [
     {
+      "file": "easy-christmas-postbox.webp",
+      "difficulty": "easy",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 177528,
+      "sha256": "406fbdaf2d402db694f3a47a11854bd946857428fb5f5dd677de582e981174e5"
+    },
+    {
+      "file": "easy-kitten-in-stocking.webp",
+      "difficulty": "easy",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 133928,
+      "sha256": "72454319e8c50c8a690cde02035b65b86850dd8b7bc7b8f95990fc03309e2555"
+    },
+    {
+      "file": "easy-penguin-skates.webp",
+      "difficulty": "easy",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 122938,
+      "sha256": "66814fdc5750f0d1a604638b1266a4f50322d15c2b89121dd2c252e6810ea137"
+    },
+    {
       "file": "easy-polar-bear-parcel.webp",
       "difficulty": "easy",
       "source": "expansion",
@@ -19,6 +46,15 @@
       "sha256": "f4e2d5438b69b9d56176bdf6e1a76157c9f297b439f6099b45e69205f7d5606a"
     },
     {
+      "file": "easy-rocking-horse.webp",
+      "difficulty": "easy",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 192736,
+      "sha256": "b0fe6175a710cf0e2b8d2163201834be8b38537c1f0604c21c9bc889a0b19e40"
+    },
+    {
       "file": "easy-sleigh.webp",
       "difficulty": "easy",
       "source": "original",
@@ -35,6 +71,15 @@
       "height": 1024,
       "bytes": 115260,
       "sha256": "f1bfcf2f43b4846d4120ea61e4a289b388b0ccda9dd6204cb2c77550925bb957"
+    },
+    {
+      "file": "easy-toy-drum.webp",
+      "difficulty": "easy",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 166828,
+      "sha256": "3b0fcf91285231d03c08395b0b3d29db55e5ef7ba462e2899211bd11eac52f09"
     },
     {
       "file": "easy-tree.webp",
@@ -64,6 +109,24 @@
       "sha256": "a04cc5cb0122cbad781164986dfd658f4c03d6e1f42a7a7672cb1704638911d4"
     },
     {
+      "file": "hard-fishers-quay.webp",
+      "difficulty": "difficult",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 614734,
+      "sha256": "66d59c24a3308c3e8b676405f6b529d9a159731eae6c60c4534007c07f1f14a7"
+    },
+    {
+      "file": "hard-gingerbread-village.webp",
+      "difficulty": "difficult",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 639062,
+      "sha256": "0e74df059e550a1c94342c25390a688566fd92007739e35053e8cc29adf733f0"
+    },
+    {
       "file": "hard-ornaments.webp",
       "difficulty": "difficult",
       "source": "original",
@@ -71,6 +134,24 @@
       "height": 1024,
       "bytes": 586264,
       "sha256": "13ee1e09f2c3121007cf8cf255f5ff91d26f88918f34700cc05f165cdb8c8f28"
+    },
+    {
+      "file": "hard-quilt-makers.webp",
+      "difficulty": "difficult",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 603982,
+      "sha256": "e3d328814f2c9cab34fa6411c3e3919ec0798750a9eb128be8df742497998b9d"
+    },
+    {
+      "file": "hard-ribbon-merchant.webp",
+      "difficulty": "difficult",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 598028,
+      "sha256": "a507616156b414e5282cd52b3f0d4be9b62dcecb46bbaf19383a1477f9455d59"
     },
     {
       "file": "hard-village.webp",
@@ -118,6 +199,15 @@
       "sha256": "4d9f7de51fdadef1977f1e468716a9fe3a4417dbaa393461707798bbcc95bd1d"
     },
     {
+      "file": "medium-choir-rehearsal.webp",
+      "difficulty": "medium",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 393938,
+      "sha256": "b3d44e23d57e7f7df3ec0f57398806c861c39660a525b45b433b4b13d318a6a4"
+    },
+    {
       "file": "medium-fireplace.webp",
       "difficulty": "medium",
       "source": "original",
@@ -136,6 +226,15 @@
       "sha256": "b08d5f27e07abc49ebbb824673685f1675b953d17c98333cbaa00323e5aa9ced"
     },
     {
+      "file": "medium-harbour-lights.webp",
+      "difficulty": "medium",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 456932,
+      "sha256": "11246a2791f19e66f8eed35ac58c7c68a34a987200f0d112e1a71eec536b3cdc"
+    },
+    {
       "file": "medium-market.webp",
       "difficulty": "medium",
       "source": "original",
@@ -143,6 +242,24 @@
       "height": 1024,
       "bytes": 454714,
       "sha256": "1e8e3c004ed69b57e9eaf0834a1d251a3c5c698349d9ccdf621d69159c3e3e76"
+    },
+    {
+      "file": "medium-station-platform.webp",
+      "difficulty": "medium",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 390258,
+      "sha256": "e5b296323299a43cf6b51f6588c9698a2cd313290e7bddeac9eb72ed6316f0fd"
+    },
+    {
+      "file": "medium-toyshop-window.webp",
+      "difficulty": "medium",
+      "source": "expansion",
+      "width": 1024,
+      "height": 1024,
+      "bytes": 399038,
+      "sha256": "cf4e0db2afd37ce07adbcd0caf22cfa04911744a0f038ab65711f7c83ad67917"
     },
     {
       "file": "medium-tree-farm.webp",
