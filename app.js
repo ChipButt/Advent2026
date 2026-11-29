@@ -583,7 +583,7 @@ function makeWarmDemo(g,seed,target){
  const record={key,game:g,seed,target,token:String(++tokenSequence),frame,used:Date.now(),data:null,ready:false,timer:0};
  warmDemos.set(key,record);
  if(!eventModal.open){eventModal.dataset.warming="true";$("entryHow").hidden=false;$("entrySetup").hidden=true;demoStage.dataset.game=g.key;demoStage.dataset.guided="true";}
- const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:record.token,elfGuided:"1",tutorialBuild:"9.8",demoSeed:String(seed),demoTarget:String(target),demoPrewarm:"1",demoManual:"1"});
+ const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:record.token,elfGuided:"1",tutorialBuild:"10.8",demoSeed:String(seed),demoTarget:String(target),demoPrewarm:"1",demoManual:"1"});
  frame.src="./games/"+encodeURIComponent(g.path||g.key)+"/"+(g.entry?encodeURIComponent(g.entry):"")+"?"+query;
  demoStage.prepend(frame);fitEntryDemo();
  record.timer=setTimeout(()=>{if(record===pendingDemo){pendingDemo=null;demoPending=0;updateDemoNav();if(!activeDemo){delete eventModal.dataset.warming;if(!eventModal.open&&state.selected?.step==="how")eventModal.showModal();$("demoLoading").textContent="The demonstration could not be loaded. You can still play.";$("demoLoading").hidden=false;}}dropDemo(record);},45000);
@@ -603,8 +603,7 @@ function warmAdjacent(){
  // Warm replay and previous scenes without touching the visible game.
  const wanted=new Set([demoKey(g,seed,demoStep),demoKey(g,seed,Math.max(1,demoStep-1))]);
  for(const r of Array.from(warmDemos.values()))if(!wanted.has(r.key))dropDemo(r);
- if(demoManual){makeWarmDemo(g,seed,demoStep);if(demoStep>1)makeWarmDemo(g,seed,demoStep-1);}
- else if(demoStep>1)makeWarmDemo(g,seed,demoStep-1);
+ makeWarmDemo(g,seed,demoStep);if(demoStep>1)makeWarmDemo(g,seed,demoStep-1);
 }
 function playGoal(data){
  const token=demoSerial,goal=entryGoals[state.selected.game.key];
@@ -650,10 +649,10 @@ function navigateDemo(delta){
  if(state.selected?.step!=="how"||pendingDemo)return;
  const current=demoPending||demoStep;if(!current)return;
  const target=Math.max(1,current+delta);if(demoTotal&&target>demoTotal)return;
- clearTimeout(demoTimeout);demoManual=true;
+ clearTimeout(demoTimeout);demoManual=false;
  if(delta===1&&activeDemo&&!demoAtGoal){
-  demoPending=target;updateDemoNav();sendDemo(activeDemo,"elf-demo-navigate",{target});
- }else startEntryDemo(target,true,true);
+  demoPending=target;updateDemoNav();sendDemo(activeDemo,"elf-demo-navigate",{target,manual:false});
+ }else startEntryDemo(target,false,true);
 }
 navPrev.onclick=()=>navigateDemo(-1);navNext.onclick=()=>navigateDemo(1);navReplay.onclick=()=>navigateDemo(0);
 eventModal.addEventListener("keydown",e=>{
