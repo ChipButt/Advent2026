@@ -89,7 +89,7 @@ function drawElf(p,px,py,t){
  const stride=moving?Math.sin(phase)*.68:0;
  const air=!p.grounded,up=p.vy<0;
  const bob=moving?Math.abs(Math.sin(phase))*.75:0;
- ctx.save();ctx.translate(px+W*TILE/2,py+H*TILE);ctx.scale(p.face<0?-1:1,1);
+ ctx.save();ctx.translate(px+W*TILE/2,py+H*TILE);ctx.scale(p.face<0?-1:1,.72);
  // Persistent silhouette, with a warm outline during recovery (never hide frames).
  if(p.invulnerable>0){ctx.shadowColor='#ffd47c';ctx.shadowBlur=4+2*Math.sin(t*7);}
  ctx.translate(0,-bob);
