@@ -748,15 +748,26 @@ function displayRaceResults(r,score,details){
  $("raceResultMode").textContent=r.mode==="official"?"OFFICIAL RESULT":r.mode==="preview"?"WORKSHOP EVENT TEST":"PRACTICE RESULT";
  $("raceResultPlace").textContent="";
  const box=$("raceResultDetails");box.replaceChildren();
- if(r.game.key==="north-pole-pizzeria"&&details&&typeof details==="object"){
-  for(const [key,label,suffix] of [["served","Served",""],["accepted","Accepted",""],["rejected","Rejected",""],["accuracy","Avg. accuracy","%"],["best","Best cookie"," pts"]]){
+ const schemas={
+  "north-pole-pizzeria":[["served","Served",""],["accepted","Accepted",""],["rejected","Rejected",""],["accuracy","Avg. accuracy","%"],["best","Best cookie"," pts"]],
+  "santas-arrow-escape":[["stars","Stars"," / 3"],["arrows","Arrows cleared",""],["total","Total arrows",""]],
+  "christmas-potion-sort":[["moves","Moves",""],["stars","Stars"," / 3"]],
+  "word-salad":[["words","Words found",""],["hints","Hints used",""]],
+  "shift-in-maze":[["relics","Relics found",""],["target","Target",""],["won","Won",""]],
+  "snow-shoveller":[["helpers","Helpers rescued",""],["district","District",""]],
+  "ice-links":[["puzzles","Puzzles",""],["completed","Completed",""]]
+ };
+ const provisionalUnits={"santas-arrow-escape":"ARROWS CLEARED","christmas-potion-sort":"STARS","word-salad":"SECONDS","shift-in-maze":"RELICS FOUND","snow-shoveller":"COINS EARNED"};
+ if(workshop&&provisionalUnits[r.game.key])$("raceResultUnit").textContent=provisionalUnits[r.game.key];
+ if(details&&typeof details==="object"){
+  for(const [key,label,suffix] of schemas[r.game.key]||[]){
    const n=details[key];if(!Number.isFinite(n)||n<0)continue;
-   const item=document.createElement("div"),l=document.createElement("small"),v=document.createElement("strong");l.textContent=label;v.textContent=n+suffix;item.append(l,v);box.append(item);
+   const item=document.createElement("div"),l=document.createElement("small"),v=document.createElement("strong");l.textContent=label;v.textContent=key==="won"?(n?"Yes":"No"):n+suffix;item.append(l,v);box.append(item);
   }
  }
  box.hidden=!box.childElementCount;
  $("raceFrame").hidden=true;$("raceLoading").hidden=true;$("raceMessage").hidden=true;$("raceResults").hidden=false;$("raceResults").scrollTop=0;$("quitRace").textContent="Done ×";$("raceResultsDone").focus({preventScroll:true});
- $("raceResultNotice").textContent=r.mode==="official"?"Saving official result…":r.mode==="preview"?"Workshop test result — not ranked.":"Practice only — this result does not change the leaderboard.";
+ $("raceResultNotice").textContent=workshop&&provisionalUnits[r.game.key]?"Workshop result metric — competition scoring still needs approval.":r.mode==="official"?"Saving official result…":r.mode==="preview"?"Workshop test result — not ranked.":"Practice only — this result does not change the leaderboard.";
  $("raceResultsRefresh").onclick=()=>void refreshRaceResults(r);
  $("raceResultsDone").onclick=()=>exitRace();
 }

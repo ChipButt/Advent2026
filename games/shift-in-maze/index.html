@@ -2995,6 +2995,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
     if(!state.winnerId){$('winner').classList.add('hidden');return}
     var p=state.players.find(function(x){return x.id===state.winnerId});if(!p)return;
     $('winnerName').textContent=p.name+' wins!';$('winner').classList.remove('hidden');
+    var own=ownPlayer();{const launch=new URLSearchParams(location.search);if((mode==='solo'&&own)&&launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"shift-in-maze",attemptId:launch.get("elfAttempt"),score:Number(own.collected.length),details:{relics:own.collected.length,target:state.targetCount,won:p.id===own.id?1:0}},location.origin);}
   }
   function renderAll(){
     if(!state.players.length)return;
