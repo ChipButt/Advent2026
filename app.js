@@ -3,6 +3,15 @@
 const $=id=>document.getElementById(id);
 const games=[
  {
+  "key": "north-pole-pizzeria",
+  "name": "North Pole Cookie Co.",
+  "path": "north-pole-pizzeria",
+  "desc": "Cut, bake, frost and decorate Christmas cookies against the clock.",
+  "measure": "points",
+  "higher": true,
+  "status": "Needs review"
+ },
+ {
   "key": "jigsaw",
   "name": "Jigsaw",
   "path": "jigsaw",
@@ -21,19 +30,10 @@ const games=[
   "status": "Needs review"
  },
  {
-  "key": "workshop-watch",
-  "name": "Workshop Watch",
-  "path": "workshop-watch",
-  "desc": "Defend Santa's workshop.",
-  "measure": "points",
-  "higher": true,
-  "status": "Needs review"
- },
- {
-  "key": "block-breaker",
-  "name": "Block Breaker",
-  "path": "block-breaker",
-  "desc": "Break the winter blocks.",
+  "key": "word-salad",
+  "name": "Word Salad",
+  "path": "word-salad",
+  "desc": "Find all hidden words in a grid of letters.",
   "measure": "points",
   "higher": true,
   "status": "Needs review"
@@ -48,118 +48,10 @@ const games=[
   "status": "Needs review"
  },
  {
-  "key": "festive-blocks",
-  "name": "Festive Blocks",
-  "path": "festive-blocks",
-  "desc": "Arrange falling blocks.",
-  "measure": "points",
-  "higher": true,
-  "status": "Needs review"
- },
- {
-  "key": "santa-letter-sort",
-  "name": "Santa’s Letter Sort",
-  "path": "santa-letter-sort",
-  "desc": "Sort Santa's post.",
-  "measure": "points",
-  "higher": true,
-  "status": "Needs review"
- },
- {
-  "key": "christmas-dash",
-  "name": "North Pole Dash",
-  "path": "christmas-dash",
-  "desc": "Run through the North Pole.",
-  "measure": "points",
-  "higher": true,
-  "status": "Needs review"
- },
- {
-  "key": "north-pole-pizzeria",
-  "name": "North Pole Cookie Co.",
-  "path": "north-pole-pizzeria",
-  "desc": "Cut, bake, frost and decorate Christmas cookies against the clock.",
-  "measure": "points",
-  "higher": true,
-  "status": "Needs review"
- },
- {
-  "key": "snowy-crossing",
-  "name": "Snowy Crossing",
-  "path": "snowy-crossing",
-  "desc": "Cross the icy route.",
-  "measure": "points",
-  "higher": true,
-  "status": "Needs review"
- },
- {
-  "key": "present-stack",
-  "name": "Santa’s Present Stack",
-  "path": "present-stack",
-  "desc": "Push presents into complete rows, jump over stacks and dodge falling gifts.",
-  "measure": "points",
-  "higher": true,
-  "status": "Needs review"
- },
- {
-  "key": "chimney-drop-in",
-  "name": "Chimney Drop-In",
-  "path": "chimney-drop-in",
-  "desc": "Deliver presents down the chimney.",
-  "measure": "points",
-  "higher": true,
-  "status": "Needs review"
- },
- {
-  "key": "santas-sorting-shift",
-  "name": "Santa’s Sorting Shift",
-  "path": "santas-sorting-shift",
-  "desc": "Sort the workshop deliveries.",
-  "measure": "points",
-  "higher": true,
-  "status": "Needs review"
- },
- {
-  "key": "snow-shoveller",
-  "name": "Snow Shoveller",
-  "path": "snow-shoveller",
-  "desc": "Clear snow and rescue frozen friends.",
-  "measure": "points",
-  "higher": true,
-  "status": "Needs review"
- },
- {
-  "key": "snowball-knockdown",
-  "name": "Snowball Knockdown",
-  "path": "snowball-knockdown",
-  "desc": "Knock presents down with snowballs.",
-  "measure": "points",
-  "higher": true,
-  "status": "Needs review"
- },
- {
-  "key": "santas-arrow-escape",
-  "name": "Santa’s Arrow Escape",
-  "path": "santas-arrow-escape",
-  "desc": "Solve arrow escape puzzles.",
-  "measure": "points",
-  "higher": true,
-  "status": "Needs review"
- },
- {
   "key": "christmas-potion-sort",
   "name": "Santa’s Potion Sort",
   "path": "christmas-potion-sort",
   "desc": "Sort Christmas potions.",
-  "measure": "points",
-  "higher": true,
-  "status": "Needs review"
- },
- {
-  "key": "gift-bubble-shooter",
-  "name": "Gift Bubble Shooter",
-  "path": "gift-bubble-shooter",
-  "desc": "Match Christmas ornaments.",
   "measure": "points",
   "higher": true,
   "status": "Needs review"
@@ -174,10 +66,19 @@ const games=[
   "status": "Needs review"
  },
  {
-  "key": "shift-in-maze",
-  "name": "Shift In Maze",
-  "path": "shift-in-maze",
-  "desc": "Shift the maze and seek the relics.",
+  "key": "workshop-watch",
+  "name": "Workshop Watch",
+  "path": "workshop-watch",
+  "desc": "Defend Santa's workshop.",
+  "measure": "points",
+  "higher": true,
+  "status": "Needs review"
+ },
+ {
+  "key": "christmas-dash",
+  "name": "North Pole Dash",
+  "path": "christmas-dash",
+  "desc": "Run through the North Pole.",
   "measure": "points",
   "higher": true,
   "status": "Needs review"
@@ -192,24 +93,32 @@ const games=[
   "status": "Needs review"
  },
  {
-  "key": "christmas-village-hunt",
-  "name": "Christmas Village Hunt",
-  "path": "christmas-village-hunt",
-  "entry": "v4.html",
-  "desc": "Rescue 12 stolen presents from snowy hills and rooftops, then return to Santa’s sleigh.",
+  "key": "snowball-knockdown",
+  "name": "Snowball Knockdown",
+  "path": "snowball-knockdown",
+  "desc": "Knock presents down with snowballs.",
   "measure": "points",
   "higher": true,
   "status": "Needs review"
  },
  {
-  "key": "word-salad",
-  "name": "Word Salad",
-  "path": "word-salad",
-  "desc": "Find all hidden words in a grid of letters.",
+  "key": "festive-blocks",
+  "name": "Festive Blocks",
+  "path": "festive-blocks",
+  "desc": "Arrange falling blocks.",
   "measure": "points",
   "higher": true,
   "status": "Needs review"
-},
+ },
+ {
+  "key": "santas-sorting-shift",
+  "name": "Santa’s Sorting Shift",
+  "path": "santas-sorting-shift",
+  "desc": "Sort the workshop deliveries.",
+  "measure": "points",
+  "higher": true,
+  "status": "Needs review"
+ },
  {
   "key": "fourfold",
   "name": "FourFold",
@@ -218,7 +127,98 @@ const games=[
   "measure": "points",
   "higher": true,
   "status": "Needs review"
-}
+ },
+ {
+  "key": "snowy-crossing",
+  "name": "Snowy Crossing",
+  "path": "snowy-crossing",
+  "desc": "Cross the icy route.",
+  "measure": "points",
+  "higher": true,
+  "status": "Needs review"
+ },
+ {
+  "key": "santas-arrow-escape",
+  "name": "Santa’s Arrow Escape",
+  "path": "santas-arrow-escape",
+  "desc": "Solve arrow escape puzzles.",
+  "measure": "points",
+  "higher": true,
+  "status": "Needs review"
+ },
+ {
+  "key": "block-breaker",
+  "name": "Block Breaker",
+  "path": "block-breaker",
+  "desc": "Break the winter blocks.",
+  "measure": "points",
+  "higher": true,
+  "status": "Needs review"
+ },
+ {
+  "key": "snow-shoveller",
+  "name": "Snow Shoveller",
+  "path": "snow-shoveller",
+  "desc": "Clear snow and rescue frozen friends.",
+  "measure": "points",
+  "higher": true,
+  "status": "Needs review"
+ },
+ {
+  "key": "gift-bubble-shooter",
+  "name": "Gift Bubble Shooter",
+  "path": "gift-bubble-shooter",
+  "desc": "Match Christmas ornaments.",
+  "measure": "points",
+  "higher": true,
+  "status": "Needs review"
+ },
+ {
+  "key": "santa-letter-sort",
+  "name": "Santa’s Letter Sort",
+  "path": "santa-letter-sort",
+  "desc": "Sort Santa's post.",
+  "measure": "points",
+  "higher": true,
+  "status": "Needs review"
+ },
+ {
+  "key": "chimney-drop-in",
+  "name": "Chimney Drop-In",
+  "path": "chimney-drop-in",
+  "desc": "Deliver presents down the chimney.",
+  "measure": "points",
+  "higher": true,
+  "status": "Needs review"
+ },
+ {
+  "key": "present-stack",
+  "name": "Santa’s Present Stack",
+  "path": "present-stack",
+  "desc": "Push presents into complete rows, jump over stacks and dodge falling gifts.",
+  "measure": "points",
+  "higher": true,
+  "status": "Needs review"
+ },
+ {
+  "key": "shift-in-maze",
+  "name": "Shift In Maze",
+  "path": "shift-in-maze",
+  "desc": "Shift the maze and seek the relics.",
+  "measure": "points",
+  "higher": true,
+  "status": "Needs review"
+ },
+ {
+  "key": "christmas-village-hunt",
+  "name": "Christmas Village Hunt",
+  "path": "christmas-village-hunt",
+  "entry": "v4.html",
+  "desc": "Rescue 12 stolen presents from snowy hills and rooftops, then return to Santa’s sleigh.",
+  "measure": "points",
+  "higher": true,
+  "status": "Needs review"
+ }
 ];
 
 const conf=window.ELFLYMPICS_CONFIG||{};
@@ -300,8 +300,8 @@ function show(view){
  window.scrollTo(0,0);
  if(view==="home"){homeLastInteraction=Date.now();homeUnchanged=0;renderClubhouseEvent();void refreshHomeBoards(true);}else if(view==="standings"){homeLastInteraction=Date.now();void refreshFullStandings(true);}
 }
-const eventGlyphs=["M4 4h6v3a2 2 0 0 0 4 0V4h6v6h-3a2 2 0 0 0 0 4h3v6h-6v-3a2 2 0 0 0-4 0v3H4v-6h3a2 2 0 0 0 0-4H4Z","M3 19 11 3l4 8 3-5 4 13M4 21h16M11 3l-2 7 4-2","M3 9 12 3l9 6v11H3ZM9 20v-6h6v6M6 10h2m8 0h2","M3 5h18v4H3Zm0 6h8v4H3Zm10 0h8v4h-8ZM7 19h10m-5-2v4","M4 8h16v9H4Zm3-4v4m10-4v4M2 12h2m16 0h2M8 12h1m6 0h1M7 21l3-4m7 4-3-4","M3 3h8v8H3Zm10 0h8v8h-8ZM3 13h8v8H3Zm10 4h8v4h-8Z","M3 5h18v14H3Zm0 1 9 7 9-7","M4 18h7l3-4 6 2M7 13l3-5 4 2 3 2M11 5a2 2 0 1 0 4 0 2 2 0 0 0-4 0","M12 3 3 20h18ZM8 13h1m6 2h1m-5 3h1M5 16h14","M3 9h18M3 15h18M6 4v5m12 6v5M3 4l3 2 3-2m6 16 3-2 3 2","M4 9h16v12H4ZM3 5h18v4H3Zm9 0v16M12 5C7 5 5 2 8 2c2 0 4 3 4 3Zm0 0c5 0 7-3 4-3-2 0-4 3-4 3Z","M4 4h16v5H4ZM6 9h12v12H6ZM6 14h12M12 9v5","M3 4h8v8H3Zm10 0h8v8h-8ZM3 14h8v7H3Zm10 0h8v7h-8Z","M12 3v18M4 7l16 10M4 17 20 7M8 3l4 4 4-4M8 21l4-4 4 4","M3 17h18M8 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm9-7a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z","M4 12h16m-6-6 6 6-6 6M4 5h5M4 19h5","M9 3h6M10 3v6l-5 8a3 3 0 0 0 3 4h8a3 3 0 0 0 3-4l-5-8V3M7 15h10","M7 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm10 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM7 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z","M7 3h10v5H7Zm-3 5h16v8H4Zm3 8h10v5H7ZM7 3 3 1m14 2 4-2","M3 3h18v18H3ZM7 3v7h7v5H7v6M17 3v8h4","M3 18h18M4 18V9m16 9V9M4 9c4 7 12 7 16 0M8 12v6m8-6v6","M3 10 12 3l9 7v11H3ZM8 21v-8h8v8M12 3v5","M4 20 9 4l5 16M6 14h6m3-10h5l-5 8h5","M3 3h8v8H3Zm10 0h8v8h-8ZM3 13h8v8H3Zm10 0h8v8h-8Z"];
-function eventGlyph(day){return '<svg class="event-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+eventGlyphs[(day-1)%24]+'"/></svg>';}
+const eventGlyphs={"jigsaw":"M4 4h6v3a2 2 0 0 0 4 0V4h6v6h-3a2 2 0 0 0 0 4h3v6h-6v-3a2 2 0 0 0-4 0v3H4v-6h3a2 2 0 0 0 0-4H4Z","tiny-ski-run":"M3 19 11 3l4 8 3-5 4 13M4 21h16M11 3l-2 7 4-2","workshop-watch":"M3 9 12 3l9 6v11H3ZM9 20v-6h6v6M6 10h2m8 0h2","block-breaker":"M3 5h18v4H3Zm0 6h8v4H3Zm10 0h8v4h-8ZM7 19h10m-5-2v4","santa-invaders":"M4 8h16v9H4Zm3-4v4m10-4v4M2 12h2m16 0h2M8 12h1m6 0h1M7 21l3-4m7 4-3-4","festive-blocks":"M3 3h8v8H3Zm10 0h8v8h-8ZM3 13h8v8H3Zm10 4h8v4h-8Z","santa-letter-sort":"M3 5h18v14H3Zm0 1 9 7 9-7","christmas-dash":"M4 18h7l3-4 6 2M7 13l3-5 4 2 3 2M11 5a2 2 0 1 0 4 0 2 2 0 0 0-4 0","north-pole-pizzeria":"M12 3 3 20h18ZM8 13h1m6 2h1m-5 3h1M5 16h14","snowy-crossing":"M3 9h18M3 15h18M6 4v5m12 6v5M3 4l3 2 3-2m6 16 3-2 3 2","present-stack":"M4 9h16v12H4ZM3 5h18v4H3Zm9 0v16M12 5C7 5 5 2 8 2c2 0 4 3 4 3Zm0 0c5 0 7-3 4-3-2 0-4 3-4 3Z","chimney-drop-in":"M4 4h16v5H4ZM6 9h12v12H6ZM6 14h12M12 9v5","santas-sorting-shift":"M3 4h8v8H3Zm10 0h8v8h-8ZM3 14h8v7H3Zm10 0h8v7h-8Z","snow-shoveller":"M12 3v18M4 7l16 10M4 17 20 7M8 3l4 4 4-4M8 21l4-4 4 4","snowball-knockdown":"M3 17h18M8 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm9-7a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z","santas-arrow-escape":"M4 12h16m-6-6 6 6-6 6M4 5h5M4 19h5","christmas-potion-sort":"M9 3h6M10 3v6l-5 8a3 3 0 0 0 3 4h8a3 3 0 0 0 3-4l-5-8V3M7 15h10","gift-bubble-shooter":"M7 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm10 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM7 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z","snowy-sweets":"M7 3h10v5H7Zm-3 5h16v8H4Zm3 8h10v5H7ZM7 3 3 1m14 2 4-2","shift-in-maze":"M3 3h18v18H3ZM7 3v7h7v5H7v6M17 3v8h4","ice-links":"M3 18h18M4 18V9m16 9V9M4 9c4 7 12 7 16 0M8 12v6m8-6v6","christmas-village-hunt":"M3 10 12 3l9 7v11H3ZM8 21v-8h8v8M12 3v5","word-salad":"M4 20 9 4l5 16M6 14h6m3-10h5l-5 8h5","fourfold":"M3 3h8v8H3Zm10 0h8v8h-8ZM3 13h8v8H3Zm10 0h8v8h-8Z"};
+function eventGlyph(day){return '<svg class="event-glyph" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+(eventGlyphs[eventFor(day)?.game_key||games[day-1]?.key]||"M5 12h14M12 5v14")+'"/></svg>';}
 function makeGameCard(game,day,training=false){
  const active=Number.isInteger(day)&&isOpen(day)&&eventFor(day)?.is_published&&eventFor(day)?.game_key===game.key;
  const label=(training?"TRAINING · ":"EVENT ")+String(day).padStart(2,"0");
@@ -929,7 +929,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){homeLastI
 window.addEventListener("focus",()=>{homeLastInteraction=Date.now();refreshVisibleBoards();});
 document.addEventListener("close",()=>{setTimeout(refreshVisibleBoards,0);},true);
 async function boot(){
- if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W10.6";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";}
+ if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W10.7";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";}
  state.session=workshop?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){
