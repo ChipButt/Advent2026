@@ -9,9 +9,10 @@
 <link rel="stylesheet" href="./assets/elflympics-ui/workshop-w3.css?v=3">
 <link id="elfFrostTheme" rel="stylesheet" href="./assets/elflympics-ui/frost-w4.css?v=7">
 <link rel="stylesheet" href="./assets/elflympics-ui/entry-w5.css?v=9-12">
+<link rel="stylesheet" href="./assets/elflympics-ui/clubhouse.css?v=1">
 <link rel="stylesheet" href="./assets/elflympics-ui/judges.css?v=5">
 </head><body class="elf-cozy-ui elf-w3 elf-frost-ui">
-<div id="workshopRibbon" class="workshop-ribbon" hidden>WORKSHOP W9.12 · ALL EVENTS UNLOCKED · NO LIVE DATA</div>
+<div id="workshopRibbon" class="workshop-ribbon" hidden>WORKSHOP W10.0 · ALL EVENTS UNLOCKED · NO LIVE DATA</div>
 <div class="app-shell">
  <header class="masthead">
   <a href="./" class="brand" aria-label="Elflympics home"><img class="brand-logo" src="./assets/elflympics-logo-approved.png" alt="Elflympics 2026 — North Pole Winter Championship" width="1630" height="543"></a>
@@ -19,26 +20,23 @@
  </header>
  <main>
   <section class="view" id="homeView">
-    <div class="hero">
-      <div class="hero-content"><div class="hero-season"><span></span> WINTER CHAMPIONSHIP <span></span></div><img class="hero-logo" src="./assets/elflympics-logo-approved.png" alt="Elflympics 2026 — North Pole Winter Championship" width="1630" height="543">
-       <h1>The games are <em>coming.</em></h1>
-       <p>24 events. Daily races. One overall championship.</p>
-       <div class="hero-ctas"><button class="primary" id="heroEvents" type="button"><span class="elf-icon elf-icon--events" aria-hidden="true"></span>Enter the games <span aria-hidden="true">→</span></button><button id="heroHow" class="ghost" type="button">How it works</button></div>
+    <div class="clubhouse-banner"><div class="wrap clubhouse-heading"><div><span class="clubhouse-kicker">NORTH POLE WINTER CHAMPIONSHIP</span><h1>Elflympics Clubhouse</h1><p id="clubhouseDate"></p></div><button id="heroHow" class="ghost" type="button">How it works</button></div></div>
+    <div class="wrap content clubhouse-content">
+      <div class="clubhouse-grid">
+        <section class="clubhouse-panel clubhouse-today" aria-labelledby="todayHeading">
+          <div class="clubhouse-panel-title"><span class="elf-icon elf-icon--events" aria-hidden="true"></span><div><span id="todayKicker" class="clubhouse-kicker">EVENT OF THE DAY</span><h2 id="todayHeading">Today's event</h2></div></div>
+          <div id="todayEvent" class="clubhouse-event"></div>
+          <div class="clubhouse-board-heading"><h3>Event leaderboard</h3><button type="button" class="secondary clubhouse-small" id="todayBoardLink">Full results</button></div>
+          <div id="todayLeaderboard" class="clubhouse-board" aria-live="polite"></div>
+        </section>
+        <section class="clubhouse-panel clubhouse-overall" aria-labelledby="overallHeading">
+          <div class="clubhouse-panel-title"><span class="elf-icon elf-icon--trophy" aria-hidden="true"></span><div><span class="clubhouse-kicker">THE RACE FOR THE CROWN</span><h2 id="overallHeading">Overall leaderboard</h2></div></div>
+          <div class="clubhouse-board-heading"><h3>Championship standings</h3><button type="button" class="secondary clubhouse-small" id="homeStandingsLink">Full standings</button></div>
+          <div id="homeOverall" class="clubhouse-board" aria-live="polite"></div>
+          <p class="clubhouse-footnote">Earn championship points from your official event positions.</p>
+        </section>
       </div>
-      
-      <div class="hero-foot"><span>01 — 24 DECEMBER</span><span>24 EVENTS · ONE CHAMPION</span></div>
-    </div>
-    <div class="content wrap">
-      <div class="section-title"><div><span class="kicker dark">YOUR ADVENT CALENDAR</span><h2><span class="elf-icon elf-icon--events" aria-hidden="true"></span>December events</h2></div><span id="unlockCount" class="section-subtle">0 of 24 released</span></div>
-      <div id="dateStrip" class="date-strip" aria-label="December event dates"></div>
-      <div class="section-title section-gap"><div><span class="kicker dark">YOUR STARTING LINE</span><h2>Featured events</h2></div></div>
-      <div id="homeEvents" class="event-grid"></div>
-      <div class="section-title section-gap"><div><span class="kicker dark">THE COMPETITION</span><h2><span class="elf-icon elf-icon--trophy" aria-hidden="true"></span>The championship</h2></div></div>
-      <div class="feature-row">
-       <article class="feature"><span class="feature-number">01</span><h3>Train without limits</h3><p>Practice every available game as often as you like.</p></article>
-       <article class="feature"><span class="feature-number">02</span><h3>Race once per day</h3><p>One official run in each unlocked event every UK calendar day.</p></article>
-       <article class="feature"><span class="feature-number">03</span><h3>Risk your result</h3><p>Your newest official attempt replaces the previous one, even if it scores lower.</p></article>
-      </div>
+      <div class="clubhouse-bottom"><button class="primary" id="heroEvents" type="button"><span class="elf-icon elf-icon--events" aria-hidden="true"></span>View all events</button><button class="secondary" id="homeRefresh" type="button">Refresh leaderboards</button></div>
     </div>
   </section>
   <section class="view" id="eventsView" hidden><div class="page-banner"><span class="kicker">THE NORTH POLE · WINTER GAMES</span><h1>The event calendar</h1><p>A new event unlocks every day from 1 December. Past events stay open until Christmas Eve.</p></div><div class="wrap content"><div class="calendar-caption"><span>DECEMBER 2026</span><span>24 EVENTS</span></div><div id="allEvents" class="all-events"></div><div class="section-title section-gap"><h2><span class="elf-icon elf-icon--practice" aria-hidden="true"></span>Training centre</h2><span class="section-subtle">Only games from already-unlocked December events</span></div><div id="trainingGames" class="event-grid"></div></div></section>
@@ -65,5 +63,5 @@
 <dialog id="boardDialog" class="dialog"><div class="modal"><button class="close" data-close="boardDialog" type="button" aria-label="Close">×</button><span class="kicker dark">EVENT STANDINGS</span><h2 id="boardTitle"></h2><div id="eventTable" class="table-wrap"></div><p class="notice">Equal results share the same place and the same event points. Rankings stay provisional until Christmas Eve.</p></div></dialog>
 <dialog id="howDialog" class="dialog"><div class="modal"><button class="close" data-close="howDialog" type="button" aria-label="Close">×</button><span class="kicker dark">HOW THE ELFLYMPICS WORK</span><h2>24 days. One champion.</h2><p>Each day from 1–24 December a new event opens. You can practise unlocked games without limit.</p><p>You get one official race per event each UK calendar day. Starting a race uses that day's attempt. Your latest official attempt counts — even if the result is worse than before.</p><p>All unlocked events remain playable until the competition finishes on Christmas Eve. Players tie when their results or total championship points are equal.</p><p>Each event is worth up to 100 championship points. Points are based on your rank among completed official results: first receives 100, and an untied last place receives 1. Ties share points. Unfinished or missing results earn zero. Points change as new results arrive; the maximum overall score is 2,400.</p><button class="primary full" data-close="howDialog" type="button"><span class="elf-icon elf-icon--unlocked" aria-hidden="true"></span>Got it</button></div></dialog>
 <dialog id="judgeIntroDialog" class="dialog"><div class="modal"><span class="kicker dark">WELCOME TO THE ELFLYMPICS</span><h2>Meet your judges</h2><div id="judgeIntroScene"></div><p id="judgeIntroProgress" aria-live="polite"></p><div class="judge-intro-buttons"><button id="judgeIntroNext" class="primary full" type="button">Continue</button><button id="judgeIntroBack" class="entry-back" type="button">Back</button></div></div></dialog><div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="./config.js"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=1" defer></script><script src="./app.js?v=workshop-results-v3" defer></script>
+<script src="./config.js"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=1" defer></script><script src="./app.js?v=workshop-w10-0" defer></script>
 </body></html>
