@@ -929,7 +929,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){homeLastI
 window.addEventListener("focus",()=>{homeLastInteraction=Date.now();refreshVisibleBoards();});
 document.addEventListener("close",()=>{setTimeout(refreshVisibleBoards,0);},true);
 async function boot(){
- if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W10.9";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";}
+ if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W10.10";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";}
  state.session=workshop?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){

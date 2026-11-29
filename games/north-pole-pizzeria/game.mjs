@@ -30,9 +30,20 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
  const icingLayer=makeLayer(),icing=icingLayer.getContext('2d'),edgeLayer=makeLayer(),edge=edgeLayer.getContext('2d');
  let orderStream=null,ovenDing=false;
  const audio=createElfAudio(['select','cut','oven-close','oven-open','sweet','error','success','bake-sizzle','counter-bell','oven-timer','bell','victory','collect'],{disabled:demo});
- const soundButton=$('cookieSound');
- const soundIcon=()=>{const muted=audio.muted();soundButton.setAttribute('aria-pressed',String(!muted));soundButton.setAttribute('aria-label',muted?'Turn sound on':'Turn sound off');soundButton.textContent=muted?'🔇':'🔊';};
- soundButton.hidden=demo;soundButton.onclick=()=>{audio.toggle();soundIcon();};soundIcon();
+ const soundButton=$('cookieSound'),settingsButton=$('cookieSettings'),menu=$('cookieMenu'),replayFrame=$('cookieReplayFrame');
+ let replayToken="";
+ const soundIcon=()=>{const muted=audio.muted();soundButton.setAttribute('aria-pressed',String(!muted));soundButton.textContent=muted?'Sound: Off':'Sound: On';};
+ settingsButton.hidden=demo;soundButton.onclick=()=>{audio.toggle();soundIcon();};soundIcon();
+ function stopReplay(){replayToken="";if(replayFrame.getAttribute("src")!=="about:blank")replayFrame.src="about:blank";}
+ function menuView(view){if(view!=="replay")stopReplay();$("cookieMenuOptions").hidden=view!=="settings";$("cookieHelp").hidden=view!=="help";$("cookieReplay").hidden=view!=="replay";menu.classList.toggle("show-replay",view==="replay");$("cookieMenuTitle").textContent=view==="settings"?"Settings":"How to play";}
+ function closeMenu(){stopReplay();if(menu.open)menu.close();}
+ settingsButton.onclick=()=>{if(demo||!running||done||menu.open)return;menuView("settings");$("cookieMenuTime").textContent=$("dayLabel").textContent;soundIcon();menu.showModal();};
+ $("cookieResume").onclick=closeMenu;$("cookieMenuClose").onclick=closeMenu;
+ menu.addEventListener("cancel",e=>{e.preventDefault();closeMenu();});
+ menu.addEventListener("close",()=>{stopReplay();if(running&&!done)settingsButton.focus({preventScroll:true});});
+ $("cookieHow").onclick=()=>menuView("help");$("cookieHelpBack").onclick=()=>menuView("settings");$("cookieReplayBack").onclick=()=>menuView("help");
+ $("cookieWatch").onclick=()=>{if(!menu.open||done)return;menuView("replay");replayToken="cookie-"+Date.now()+"-"+Math.random().toString(36).slice(2);$("cookieReplayCaption").textContent="Loading demonstration…";const url=new URL("index.html",location.href);url.search=new URLSearchParams({elfDemo:"1",elfGuided:"1",elfMode:"practice",demoToken:replayToken,demoSeed:"1234567"});replayFrame.src=url.href;};
+ window.addEventListener("message",e=>{if(!menu.open||!replayToken||e.origin!==location.origin||e.source!==replayFrame.contentWindow||e.data?.demoToken!==replayToken)return;if(e.data.type==="elf-demo-step")$("cookieReplayCaption").textContent=e.data.text;else if(e.data.type==="elf-demo-replay")$("cookieReplayCaption").textContent="Ready to bake!";else if(e.data.type==="elf-demo-error"){$("cookieReplayCaption").textContent="Demonstration unavailable. Return to the instructions.";}});
  let cookie=newCookie(),order=makeOrder(0),stage="cut",selected=null,index=0,score=0,accepted=0,results=[],last=null,deadline=0,bakeStart=0,running=false,done=false,history=[],stroke=null;
  const people=[["Holly","elf"],["Santa","santa"],["Rudy","reindeer"],["Frosty","snow"]];
  const stageNames={cut:"Cut the dough",oven:"Bake your cookie",frost:"Spread the frosting",decorate:"Decorate your cookie"};
@@ -63,7 +74,7 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
   for(const k of keys){const b=document.createElement("button");b.type="button";b.className="ingredientBtn";b.dataset.ingredient=k;b.setAttribute("aria-pressed",String(selected===k));b.classList.toggle("selected",selected===k);
    b.innerHTML=`<span class="foodIcon">${previewIcon(k)}</span><span>${names[k]}</span>`;b.onclick=()=>{if(!canAct())return;selected=k;audio.play('select',{volume:.14});for(const el of $("ingredients").children){el.classList.toggle("selected",el.dataset.ingredient===k);el.setAttribute("aria-pressed",String(el.dataset.ingredient===k));}draw();hint();};$("ingredients").append(b);}
  }
- function canAct(){return running&&!done&&performance.now()<deadline}
+ function canAct(){return running&&!done&&!menu.open&&performance.now()<deadline}
  function hint(){
   const t=stage==="cut"?(cookie.shape?`${names[cookie.shape]} cut · ready to bake`:selected?`Press the ${names[selected].toLowerCase()} cutter into the dough`:"Choose a cookie cutter"):stage==="oven"?"Watch the bake meter":stage==="frost"?(selected?`${names[selected]} frosting · drag to spread`:"Choose a frosting colour"):selected==="sprinkles"?"Drag to scatter rainbow sprinkles":selected?`Tap to add ${names[selected].toLowerCase()}`:"Choose a decoration";
   $("canvasHint").textContent=t;const cov=coverage(order,cookie);$("readoutName").textContent=stage==="decorate"?(selected==="sprinkles"?"SPRINKLES ":"SWEETS "):stage==="frost"?"CORRECT ICING ":"COOKIE ";$("ingredientCost").textContent=stage==="decorate"?(selected==="sprinkles"?`${Math.floor(cov.sprinkles*100)}%`:String(cookie.toppings.length)):stage==="frost"?`${Math.floor(cov.correct*100)}%`:stage==="cut"?(cookie.shape?names[cookie.shape]:"Not cut"):"Baking";
@@ -99,7 +110,7 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
   $("welcome").classList.remove("show");index=0;score=0;accepted=0;results=[];last=null;running=true;deadline=performance.now()+roundSeconds*1000;renderReceipts();newOrder();
  }
  function finish(){
-  if(done)return;done=true;running=false;stroke=null;audio.stopAll();$("dayLabel").textContent="0:00";$("mainBtn").disabled=true;
+  if(done)return;done=true;running=false;stroke=null;closeMenu();audio.stopAll();$("dayLabel").textContent="0:00";$("mainBtn").disabled=true;
   const details={served:index,accepted,rejected:index-accepted,accuracy:index?Math.round(results.reduce((a,r)=>a+r.quality,0)/index):0,best:results.reduce((a,r)=>Math.max(a,r.points),0)};
   $("finalScore").textContent=String(score);$("finalAccepted").textContent=String(accepted);$("finalServed").textContent=String(index);$("finalRejected").textContent=String(details.rejected);$("finalAccuracy").textContent=details.accuracy+"%";$("finalBest").textContent=String(details.best);$("endDay").classList.add("show");
   if(!demo&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"north-pole-pizzeria",attemptId:q.get("elfAttempt"),score,details},location.origin);
@@ -143,7 +154,7 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
  }
  $("playBtn").onclick=start;
  $("mainBtn").onclick=()=>{
-  if(!canAct()){if(running)finish();return}
+  if(!canAct()){if(running&&performance.now()>=deadline)finish();return}
   if(stage==="cut"){if(!cookie.shape)return;stage="oven";bakeStart=performance.now();ovenDing=false;selected=null;history=[];audio.play('oven-close',{volume:.19});audio.loop('bake-sizzle',{volume:.11});}
   else if(stage==="oven"){cookie.bake=(performance.now()-bakeStart)/1000;audio.stop('bake-sizzle');audio.play('oven-open',{volume:.17});stage="frost";selected=null;history=[];}
   else if(stage==="frost"){stage="decorate";selected=null;history=[];audio.play('select',{volume:.14});}
@@ -233,7 +244,7 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
   cookie.toppings.forEach(sweet);ctx.restore();
  }
  function tick(){
-  if(running&&!done){const left=Math.max(0,Math.ceil((deadline-performance.now())/1000));$("dayLabel").textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;$("dayLabel").classList.toggle("urgent",left<=15);
+  if(running&&!done){const left=Math.max(0,Math.ceil((deadline-performance.now())/1000));$("dayLabel").textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;$("dayLabel").classList.toggle("urgent",left<=15);if(menu.open)$("cookieMenuTime").textContent=$("dayLabel").textContent;
    if(left<=0){finish();return;}
    if(stage==="oven"){const t=(performance.now()-bakeStart)/1000,range=order.bake+1.9;if(!ovenDing&&t>=order.bake-standards.bakePerfect){ovenDing=true;audio.play('oven-timer',{volume:.12,offset:.2,duration:.38});}$("ovenFill").style.width=`${Math.min(100,t/range*100)}%`;$("bakePercent").textContent=`${t.toFixed(1)}s`;$("heatLabel").textContent=t<order.bake-standards.bakePerfect?"BAKING":t<=order.bake+standards.bakePerfect?"PERFECT · REMOVE NOW":t<order.bake+1.05?"GETTING DARK":"BURNT";draw();}
   }
