@@ -463,6 +463,8 @@ function endGame(victory){
   bestStart.textContent=pad(best,4);
   gameOverOverlay.classList.add('show');
   tone(victory?'win':'leak');
+  {const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"workshop-watch",attemptId:launch.get("elfAttempt"),score:Number(final)},location.origin);}
+
 }
 
 function chooseBuildType(type){

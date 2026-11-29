@@ -478,6 +478,8 @@ function finishRun(victory){
   resultScore.textContent=String(score);resultBest.textContent=String(highScore);
   resultMessage.textContent=victory?'You cleared all 12 Days of Christmas. Best combo: '+comboBest+'.':'You reached level '+(levelIndex+1)+' of '+LEVELS.length+'. Best combo: '+comboBest+'.';
   resultSheet.classList.add('show');
+  {const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"block-breaker",attemptId:launch.get("elfAttempt"),score:Number(score)},location.origin);}
+
   if(victory){tone(660,.32,'sine',.05,1320);vibrate([20,40,20,40,35]);}else tone(200,.3,'sawtooth',.035,90);
 }
 function update(dt,now){

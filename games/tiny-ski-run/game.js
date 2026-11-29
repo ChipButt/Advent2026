@@ -833,6 +833,8 @@ function finishRun(){
   startBestEl.textContent=pad(best,4);
   render();
   gameOverOverlay.classList.add('show');
+  {const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"tiny-ski-run",attemptId:launch.get("elfAttempt"),score:Number(finalScore)},location.origin);}
+
 }
 
 function addFeedback(textValue,color){feedback.push({x:player.x,y:player.y-14,text:textValue,color,life:1})}

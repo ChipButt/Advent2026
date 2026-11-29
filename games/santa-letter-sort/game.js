@@ -438,6 +438,8 @@
     state.screen = "over";
     saveRecord();
     ui.finalScore.textContent = numberLabel(state.score);
+  {const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"santa-letter-sort",attemptId:launch.get("elfAttempt"),score:Number(state.score)},location.origin);}
+
     ui.deepestShift.textContent = String(state.level).padStart(2, "0");
     ui.resultCopy.textContent = state.score > 0
       ? `${numberLabel(state.score)} points · shift ${String(state.level).padStart(2, "0")}`

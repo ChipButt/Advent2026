@@ -294,6 +294,8 @@ function end(reason=""){
   game.overReason=reason;
   release();saveBest();openPanel("over");announce("Run over. Score: "+game.score);
   tone(210,.2,"sawtooth",.05);
+  {const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"santa-invaders",attemptId:launch.get("elfAttempt"),score:Number(game.score)},location.origin);}
+
 }
 function damagePlayer(){
   if(game.state!=="playing"||player.hurt>0||game.lives<=0)return;

@@ -251,6 +251,8 @@ function endRun(){
   $('startBest').textContent=best.toLocaleString('en-GB');
   $('newRecord').textContent=newBest?'NEW PERSONAL BEST!':('PERSONAL BEST: '+previous.toLocaleString('en-GB'));
   showOverlay('overOverlay');playTone(180,.35,'sawtooth');
+  {const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"christmas-dash",attemptId:launch.get("elfAttempt"),score:Number(currentRun.score)},location.origin);}
+
   if(navigator.vibrate) navigator.vibrate([100,70,100]);
 }
 function pause(){
