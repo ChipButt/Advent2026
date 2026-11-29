@@ -483,34 +483,68 @@ $("judgeIntroNext").onclick=()=>{if(introPage===introLines.length-1){$("judgeInt
 $("judgeIntroBack").onclick=()=>{if(introPage===0)$("judgeIntroDialog").close();else{introPage--;void showIntroPage();}};
 $("judgeIntroDialog").addEventListener("close",()=>{introJudge?.hide();try{localStorage.setItem("elflympics-judges-intro-v1","1");}catch(e){}});
 
-let demoTimeout=null,demoSerial=0;
+let demoTimeout=null,demoSerial=0,demoStep=0,demoTotal=0,demoManual=false,demoPending=0,demoSeed=0,demoCaption=null,demoAtGoal=false;
 const demoFrame=$("demoFrame");
-function stopEntryDemo(){resetEntryJudge();demoSerial++;clearTimeout(demoTimeout);demoFrame.src="about:blank";$("entryDemo").classList.remove("is-ready");}
+const navPrev=$("demoPrev"),navNext=$("demoNext"),navReplay=$("demoReplay"),navStatus=$("demoStepStatus");
+function updateDemoNav(){
+ const busy=!!demoPending,step=demoPending||demoStep;
+ navPrev.disabled=!step||step<=1;
+ navReplay.disabled=!step;
+ navNext.disabled=!step||(!busy&&demoAtGoal)||(demoTotal>0&&step>=demoTotal);
+ navStatus.textContent=busy?"Loading step "+step+"…":step?"Step "+step+(demoTotal?" of "+demoTotal:""):"Loading instructions…";
+ navStatus.dataset.manual=String(demoManual);
+}
+function stopEntryDemo(){resetEntryJudge();demoSerial++;clearTimeout(demoTimeout);demoFrame.src="about:blank";$("entryDemo").classList.remove("is-ready");demoStep=0;demoPending=0;demoTotal=0;demoCaption=null;demoManual=false;demoAtGoal=false;updateDemoNav();}
 function fitEntryDemo(){const d=$("entryDemo");if(!d.clientWidth||!d.clientHeight)return;if(d.dataset.game==="jigsaw"){demoFrame.style.transform="none";return;}const scale=Math.min(d.clientWidth/390,d.clientHeight/540);demoFrame.style.transform="translate(-50%,-50%) scale("+scale+")";}
 new ResizeObserver(fitEntryDemo).observe($("entryDemo"));
-function startEntryDemo(){
+function startEntryDemo(target=1,manual=false,preserve=false){
+ const seed=preserve?demoSeed:Math.floor(Math.random()*2147483646)+1,known=preserve?demoTotal:0;
  stopEntryDemo();if(!state.selected)return;
- const g=state.selected.game,token=String(demoSerial);$("entryDemo").dataset.game=g.key;$("entryDemo").dataset.guided=g.key==="jigsaw"?"false":"true";
- $("demoLoading").classList.remove("guided-text-fallback");$("demoLoading").textContent="Loading gameplay…";$("demoLoading").hidden=false;
- const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:token,elfGuided:g.key==="jigsaw"?"0":"1",tutorialBuild:"9.3"});
+ demoSeed=seed;demoTotal=known;demoManual=manual;demoPending=target;updateDemoNav();
+ const g=state.selected.game,token=String(demoSerial);$("entryDemo").dataset.game=g.key;$("entryDemo").dataset.guided="true";
+ $("demoLoading").classList.remove("guided-text-fallback");$("demoLoading").textContent=target>1?"Preparing step "+target+"…":"Loading gameplay…";$("demoLoading").hidden=false;
+ const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:token,elfGuided:"1",tutorialBuild:"9.4",demoSeed:String(seed),demoTarget:String(target),demoManual:manual?"1":"0"});
  demoFrame.src="./games/"+encodeURIComponent(g.path||g.key)+"/"+(g.entry?encodeURIComponent(g.entry):"")+"?"+query;
- fitEntryDemo();demoTimeout=setTimeout(()=>{if(String(demoSerial)===token&&!$("entryDemo").classList.contains("is-ready"))$("demoLoading").textContent="Gameplay demo unavailable. You can still play.";},25000);
+ fitEntryDemo();demoTimeout=setTimeout(()=>{if(String(demoSerial)===token&&!$("entryDemo").classList.contains("is-ready")){$("demoLoading").textContent="This step is taking longer to prepare. Use the arrows to try another step."; }},45000);
 }
+function navigateDemo(delta){
+ if(state.selected?.step!=="how")return;
+ const current=demoPending||demoStep;if(!current)return;
+ const target=Math.max(1,current+delta);
+ if(demoTotal&&target>demoTotal)return;
+ clearTimeout(demoTimeout);demoManual=true;
+ if(delta===1&&!demoPending&&!demoAtGoal&&$("entryDemo").classList.contains("is-ready")){
+  demoPending=target;updateDemoNav();
+  demoFrame.contentWindow.postMessage({type:"elf-demo-navigate",demoToken:String(demoSerial),target},location.origin);
+ }else startEntryDemo(target,true,true);
+}
+navPrev.onclick=()=>navigateDemo(-1);navNext.onclick=()=>navigateDemo(1);navReplay.onclick=()=>navigateDemo(0);
+$("eventDialog").addEventListener("keydown",e=>{
+ if(state.selected?.step!=="how"||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
+ if(e.key==="ArrowLeft"&&!navPrev.disabled){e.preventDefault();navigateDemo(-1)}
+ if(e.key==="ArrowRight"&&!navNext.disabled){e.preventDefault();navigateDemo(1)}
+});
 window.addEventListener("message",event=>{
  if(event.origin!==location.origin||event.source!==demoFrame.contentWindow||event.data?.demoToken!==String(demoSerial)||state.selected?.step!=="how")return;
- if(event.data.type==="elf-demo-replay"&&$("entryDemo").dataset.guided==="true"){
+ const data=event.data;
+ if(data.type==="elf-demo-replay"){
   const token=demoSerial,goal=entryGoals[state.selected.game.key];
-  if(!goal){startEntryDemo();return;}
-  void guidedStep({text:goal,anchor:null}).then(()=>{
-   if(token!==demoSerial||state.selected?.step!=="how")return;
-   demoTimeout=setTimeout(()=>{if(token===demoSerial&&state.selected?.step==="how")startEntryDemo();},Math.max(4200,Math.min(6500,1800+goal.length*45)));
-  });
-  return;
+  demoStep=Number(data.id)||demoStep+1;demoTotal=demoStep;demoPending=0;demoAtGoal=true;updateDemoNav();
+  demoCaption={text:goal,anchor:null};void guidedStep(demoCaption).then(()=>{
+   if(token!==demoSerial||state.selected?.step!=="how"||demoManual)return;
+   demoTimeout=setTimeout(()=>{if(token===demoSerial&&state.selected?.step==="how"&&!demoManual)startEntryDemo(1,false,true);},Math.max(4200,Math.min(6500,1800+goal.length*45)));
+  });return;
  }
- if(event.data.type==="elf-demo-ready"){clearTimeout(demoTimeout);$("entryDemo").classList.add("is-ready");$("demoLoading").hidden=true;if($("entryDemo").dataset.guided!=="true")updateEntryJudge();else $("eventDescription").hidden=true;}
- if(event.data.type==="elf-demo-step"&&$("entryDemo").dataset.guided==="true")void guidedStep(event.data);
- if(event.data.type==="elf-demo-action"){entryStep++;entryJudge?.hide();const f=$("demoLoading");if(f.classList.contains("guided-text-fallback")){f.classList.remove("guided-text-fallback");f.hidden=true;}}
- if(event.data.type==="elf-demo-error"){clearTimeout(demoTimeout);$("entryDemo").classList.remove("is-ready");$("demoLoading").textContent="Gameplay demo unavailable. You can still play.";$("demoLoading").hidden=false;}
+ if(data.type==="elf-demo-ready"){clearTimeout(demoTimeout);$("entryDemo").classList.add("is-ready");$("demoLoading").hidden=true;$("eventDescription").hidden=true;}
+ if(data.type==="elf-demo-step"){
+  demoStep=Number(data.id)||demoStep+1;demoPending=0;demoAtGoal=false;demoCaption=data;updateDemoNav();void guidedStep(data);
+ }
+ if(data.type==="elf-demo-action"){entryStep++;entryJudge?.hide();const f=$("demoLoading");if(f.classList.contains("guided-text-fallback")){f.classList.remove("guided-text-fallback");f.hidden=true;}}
+ if(data.type==="elf-demo-step-complete"){
+  demoPending=0;demoStep=Number(data.id)||demoStep;updateDemoNav();
+  if(demoCaption)void guidedStep({...demoCaption,anchor:null});
+ }
+ if(data.type==="elf-demo-error"){clearTimeout(demoTimeout);demoPending=0;updateDemoNav();$("entryDemo").classList.remove("is-ready");$("demoLoading").textContent="This step could not be played. Try Replay or another step.";$("demoLoading").hidden=false;}
 });
 $("eventDialog").addEventListener("close",stopEntryDemo);
 function entryShowHow(message=""){
@@ -676,7 +710,7 @@ window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void
 // Update the day and unlocks if the page remains open across UK midnight.
 setInterval(()=>{const previous=calendarRevision.split("|",1)[0];if(previous!==today()){calendarRevision="";void loadEvents().then(renderCalendar);}},30000);
 async function boot(){
- if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W9.3 · 29 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
+ if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W9.4 · 29 NOV 2026";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";document.querySelector("#homeView .feature-row").innerHTML="<article class=\"feature\"><span class=\"feature-number\">01</span><h3>Open any event</h3><p>Review the actual locally imported game.</p></article><article class=\"feature\"><span class=\"feature-number\">02</span><h3>Improve one at a time</h3><p>Gameplay, mobile presentation, instructions and scoring.</p></article><article class=\"feature\"><span class=\"feature-number\">03</span><h3>Approve before Live</h3><p>Only a reviewed Workshop release will be promoted.</p></article>";}
  state.session=workshop?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){

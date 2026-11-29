@@ -4,6 +4,8 @@
 const q=new URLSearchParams(location.search);
 if(q.get("elfDemo")!=="1"||window.parent===window)return;
 const token=q.get("demoToken")||"";
+let targetStep=Math.max(1,Number(q.get("demoTarget"))||1),manualMode=q.get("demoManual")==="1",navigationGate=null,interruptCaption=null;
+const seed=Number(q.get("demoSeed"))||1234567;let randomState=seed>>>0;Math.random=()=>{randomState=(randomState*1664525+1013904223)>>>0;return randomState/4294967296;};
 
 const demoGame=location.pathname.split("/").filter(Boolean)[1]||"";
 const chromeStyle=document.createElement("style");
@@ -36,7 +38,9 @@ try{navigator.sendBeacon=()=>false;}catch(e){}
 for(const n of ["WebSocket","RTCPeerConnection","webkitRTCPeerConnection"]){try{if(window[n])window[n]=function(){throw Error("Demo multiplayer disabled")};}catch(e){}}
 const notify=(type,data={})=>window.parent.postMessage({type,demoToken:token,...data},location.origin);
 const realTimeout=window.setTimeout.bind(window),realClear=window.clearTimeout.bind(window),realInterval=window.setInterval.bind(window),realClearInterval=window.clearInterval.bind(window),realRAF=window.requestAnimationFrame.bind(window),realCancel=window.cancelAnimationFrame.bind(window),realNow=performance.now.bind(performance),realDate=Date.now.bind(Date);
-const wait=ms=>new Promise(r=>realTimeout(r,ms));
+const rawWait=ms=>new Promise(r=>realTimeout(r,ms));
+let rate=targetStep>1?2:1;
+const wait=ms=>rawWait(ms/rate);
 const guided=q.get("elfGuided")==="1";
 if(guided){
  document.documentElement.style.visibility="hidden";
@@ -45,31 +49,39 @@ if(guided){
  const nativeCapture=Element.prototype.setPointerCapture;
  if(nativeCapture)Element.prototype.setPointerCapture=function(id){try{return nativeCapture.call(this,id)}catch(e){if(e.name!=="NotFoundError")throw e}};
 }
-let frozen=false,pausedAt=0,offset=0,pausedAnimations=[],serial=0;
-const heldFrames=new Map(),heldTimers=new Map(),resumedFrames=new Map();
-const virtualNow=()=> (frozen?pausedAt:realNow())-offset;
+let frozen=false,serial=0,pausedAnimations=[],gameTime=realNow(),clockReal=realNow();
+const startVirtual=gameTime,epoch=1700000000000+seed;
+const heldFrames=new Map(),resumedFrames=new Map(),timers=new Map();let nextTimer=1000000000;
+const virtualNow=()=>gameTime+(frozen?0:(realNow()-clockReal)*rate);
+function setRate(n){if(rate===n)return;gameTime=virtualNow();clockReal=realNow();rate=n;}
 if(guided){
  try{Object.defineProperty(performance,"now",{value:virtualNow,configurable:true})}catch(e){}
- Date.now=()=>realDate()-Math.round(offset+(frozen?realNow()-pausedAt:0));
- window.requestAnimationFrame=cb=>{let id=realRAF(t=>{if(frozen)heldFrames.set(id,cb);else cb(t-offset)});return id};
+ Date.now=()=>epoch+Math.round(virtualNow()-startVirtual);
+ window.requestAnimationFrame=cb=>{let id=realRAF(()=>{if(frozen)heldFrames.set(id,cb);else cb(virtualNow())});return id};
  window.cancelAnimationFrame=id=>{heldFrames.delete(id);if(resumedFrames.has(id)){realCancel(resumedFrames.get(id));resumedFrames.delete(id)}realCancel(id)};
- window.setTimeout=(fn,ms,...args)=>{if(typeof fn!=="function")return realTimeout(fn,ms,...args);let id=realTimeout(()=>{if(frozen)heldTimers.set(id,()=>fn(...args));else fn(...args)},ms);return id};
- window.clearTimeout=id=>{heldTimers.delete(id);realClear(id)};
- window.setInterval=(fn,ms,...args)=>typeof fn==="function"?realInterval(()=>{if(!frozen)fn(...args)},ms):realInterval(fn,ms,...args);
- window.clearInterval=id=>{heldTimers.delete(id);realClearInterval(id)};
+ const schedule=(fn,ms,repeat,args)=>{if(typeof fn!=="function")return repeat?realInterval(fn,ms,...args):realTimeout(fn,ms,...args);const id=nextTimer++;const delay=Math.max(repeat?4:0,Number(ms)||0);timers.set(id,{fn,args,delay,repeat,due:virtualNow()+delay});return id};
+ window.setTimeout=(fn,ms,...args)=>schedule(fn,ms,false,args);window.setInterval=(fn,ms,...args)=>schedule(fn,ms,true,args);
+ window.clearTimeout=window.clearInterval=id=>{timers.delete(id);realClear(id);realClearInterval(id)};
+ realInterval(()=>{if(frozen)return;const now=virtualNow();for(const [id,t] of Array.from(timers)){if(t.due>now||!timers.has(id))continue;if(t.repeat)t.due=now+t.delay;else timers.delete(id);try{t.fn(...t.args)}catch(e){realTimeout(()=>{throw e},0)}}},8);
 }
 function pause(){
  if(!guided||frozen)return;
- pausedAt=realNow();frozen=true;pausedAnimations=(document.getAnimations?.()||[]).filter(a=>a.playState==="running");
+ gameTime=virtualNow();frozen=true;pausedAnimations=(document.getAnimations?.()||[]).filter(a=>a.playState==="running");
  for(const a of pausedAnimations)try{a.pause()}catch(e){}
 }
 function resume(){
  if(!frozen)return;
- offset+=realNow()-pausedAt;frozen=false;
+ clockReal=realNow();frozen=false;
  for(const a of pausedAnimations)try{a.play()}catch(e){}pausedAnimations=[];
- for(const [id,cb] of heldFrames){resumedFrames.set(id,realRAF(t=>{resumedFrames.delete(id);if(frozen)heldFrames.set(id,cb);else cb(t-offset)}))}heldFrames.clear();
- for(const [id,cb] of heldTimers){realTimeout(()=>{if(heldTimers.get(id)!==cb)return;if(frozen)return;heldTimers.delete(id);cb()},0)}
+ for(const [id,cb] of heldFrames){resumedFrames.set(id,realRAF(()=>{resumedFrames.delete(id);if(frozen)heldFrames.set(id,cb);else cb(virtualNow())}))}heldFrames.clear();
 }
+window.addEventListener("message",e=>{
+ if(e.source!==parent||e.origin!==location.origin||e.data?.demoToken!==token||e.data.type!=="elf-demo-navigate")return;
+ const t=Number(e.data.target);if(!Number.isInteger(t)||t<1)return;
+ manualMode=true;targetStep=t;
+ if(t>serial){setRate(2);interruptCaption?.();}
+ if(navigationGate&&t>=serial){const wake=navigationGate;navigationGate=null;wake();}
+});
 const locate=target=>{
  const el=typeof target==="string"?document.querySelector(target):target;
  if(el?.getBoundingClientRect){const r=el.getBoundingClientRect();if(r.width&&r.height)return {x:r.left+r.width/2,y:r.top+r.height/2,r:Math.max(12,Math.min(32,Math.min(r.width,r.height)/2))};return null}
@@ -78,7 +90,7 @@ const locate=target=>{
 function at(x,y,w,h,el=document.querySelector("canvas")){if(!el||!w||!h)return null;const r=el.getBoundingClientRect();return {x:r.left+r.width*x/w,y:r.top+r.height*y/h,r:18}}
 let cue=null,cueTimer=0,cueDown=false;
 function point(target){
- const p=locate(target);if(!p)return null;
+ const p=locate(target);if(!p)return null;if(serial<targetStep){clearCue();return p;}
  if(!cue){
   cue=document.createElement("div");cue.setAttribute("aria-hidden","true");cue.style.cssText="position:fixed;inset:0;z-index:2147483646;pointer-events:none;";
   cue.innerHTML='<div style="position:absolute;width:36px;height:36px;border:3px solid #ffde76;border-radius:50%;box-shadow:0 0 0 4px #ffef8a55,0 0 12px #ffe28a;transform:translate(-50%,-50%)"></div><svg viewBox="0 0 60 76" width="40" height="51" style="position:absolute;filter:drop-shadow(1px 2px 2px #0008)" aria-hidden="true"><path d="M20 44V11C20 5 29 5 29 11V34V29C29 23 38 23 38 29V37V33C38 27 47 28 47 34V40V37C47 32 56 33 56 39V52C56 64 48 72 35 72H30C22 72 18 67 15 62L4 45C0 38 8 34 12 40L20 49Z" fill="#fff8e7" stroke="#20364a" stroke-width="2.8" stroke-linejoin="round"/></svg>';document.body.append(cue);
@@ -101,9 +113,9 @@ async function press(target,ms=170,xy=null){
 async function gesture(target,from,to,ms=450){
  const el=control(target),a=locate(from),b=locate(to);if(!a||!b)throw Error("Tutorial gesture unavailable");
  contact(a,false);await wait(140);contact(a,true);dispatch(el,"pointerdown",a);
- const start=realNow();
- while(realNow()-start<ms){
-  const n=Math.min(1,(realNow()-start)/ms),p={x:a.x+(b.x-a.x)*n,y:a.y+(b.y-a.y)*n,r:16};
+ const start=realNow(),duration=ms/rate;
+ while(realNow()-start<duration){
+  const n=Math.min(1,(realNow()-start)/duration),p={x:a.x+(b.x-a.x)*n,y:a.y+(b.y-a.y)*n,r:16};
   contact(p,true);dispatch(el,"pointermove",p);await wait(25);
  }
  contact(b,true);dispatch(el,"pointermove",b);await wait(100);dispatch(el,"pointerup",b);contact(b,false);await wait(150);clearCue();
@@ -114,17 +126,24 @@ async function tapAction(target,fn,ms=160){
 }
 async function trace(from,to,fn,ms=500){
  const a=locate(from),b=locate(to);if(!a||!b){fn(1);return}
- contact(a,true);const start=realNow();
- while(realNow()-start<ms){const t=Math.min(1,(realNow()-start)/ms);contact({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,r:16},true);fn(t);await wait(25)}
+ contact(a,true);const start=realNow(),duration=ms/rate;
+ while(realNow()-start<duration){const t=Math.min(1,(realNow()-start)/duration);contact({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,r:16},true);fn(t);await wait(25)}
  contact(b,true);fn(1);await wait(120);contact(b,false);clearCue();
 }
 async function say(text,target=null,hold=0){
  if(!guided)return;
+ const id=++serial;
+ if(id<targetStep){setRate(2);return;}
+ if(manualMode&&id>targetStep){
+  pause();clearCue();notify("elf-demo-step-complete",{id:id-1,nextId:id});
+  await new Promise(resolve=>{navigationGate=resolve});
+ }
+ setRate(1);
  if(!signalled){await paint();}
  const p=point(target);if(!p)clearCue();
  pause();window.ElfDemo.ready();
- const id=++serial;notify("elf-demo-step",{id,text,anchor:p?{x:p.x/innerWidth,y:p.y/innerHeight}:null});
- await wait(hold||Math.max(2500,Math.min(4500,1600+text.length*34)));
+ notify("elf-demo-step",{id,text,anchor:p?{x:p.x/innerWidth,y:p.y/innerHeight}:null});
+ await Promise.race([rawWait(hold||Math.max(2500,Math.min(4500,1600+text.length*34))),new Promise(resolve=>{interruptCaption=resolve})]);interruptCaption=null;
  notify("elf-demo-action",{id});resume();
  if(p)cueTimer=realTimeout(clearCue,850);
 }
@@ -133,5 +152,5 @@ async function click(selector,timeout=18000){const until=realNow()+timeout;while
 function key(code,down=true){const key=code.startsWith("Key")?code.slice(3).toLowerCase():code==="Space"?" ":code;document.dispatchEvent(new KeyboardEvent(down?"keydown":"keyup",{key,code,bubbles:true,cancelable:true}))}
 function pointer(el,type,x,y){const r=el.getBoundingClientRect();el.dispatchEvent(new PointerEvent(type,{clientX:r.left+r.width*x,clientY:r.top+r.height*y,pointerId:1,pointerType:"mouse",button:0,buttons:type==="pointerup"?0:1,bubbles:true,cancelable:true}))}
 let signalled=false;
-window.ElfDemo={wait,click,key,pointer,say,point,at,clearCue,press,gesture,tapAction,trace,contact,ready(){if(!signalled){signalled=true;if(guided)document.documentElement.style.visibility="";notify("elf-demo-ready")}},run(fn){realTimeout(async()=>{try{await fn(window.ElfDemo);window.ElfDemo.ready();await wait(1000);clearCue();if(guided){pause();notify("elf-demo-replay")}else location.reload()}catch(e){resume();clearCue();console.error("Demo error",e);notify("elf-demo-error",{error:String(e)})}},350)}};
+window.ElfDemo={wait,click,key,pointer,say,point,at,clearCue,press,gesture,tapAction,trace,contact,ready(){if(!signalled){signalled=true;if(guided)document.documentElement.style.visibility="";notify("elf-demo-ready")}},run(fn){realTimeout(async()=>{try{await fn(window.ElfDemo);window.ElfDemo.ready();await wait(1000);clearCue();if(guided){pause();if(manualMode&&serial>=targetStep){notify("elf-demo-step-complete",{id:serial,nextId:serial+1});await new Promise(resolve=>{navigationGate=resolve})}setRate(1);window.ElfDemo.ready();notify("elf-demo-replay",{id:serial+1})}else location.reload()}catch(e){resume();clearCue();console.error("Demo error",e);notify("elf-demo-error",{error:String(e)})}},350)}};
 })();
