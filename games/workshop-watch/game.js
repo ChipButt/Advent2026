@@ -1067,5 +1067,49 @@ document.addEventListener('visibilitychange',()=>{
 loadAssets();
 updateUI();
 draw();
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#playButton");await d.wait(180);const btn='[data-tower="snowA"]';await d.say("Tap a snowman to choose the defender you want to build.",btn);await d.tapAction(btn,()=>document.querySelector(btn).click());for(let i=0;i<2;i++){if(i>0)await d.tapAction(btn,()=>document.querySelector(btn).click());let best=null,dist=Infinity;for(let y=H-40;y>100;y-=16)for(let x=28;x<W-28;x+=16){if(canPlaceTower(x,y)){const v=distanceToActivePath(x,y)+Math.abs(y-(H-110-i*100))*.12;if(v<dist){dist=v;best={x,y}}}}if(best){const pt=d.at(best.x,best.y,W,H,canvas);if(i===0)await d.say("Tap clear snow beside the path to place the snowman.",pt);await d.press(canvas,130,pt)}await d.wait(500)}await d.say("Tap Start Wave. Your defenders automatically attack enemies that come near.",startWaveButton);await d.tapAction(startWaveButton,()=>startWaveButton.click());await d.wait(4200);await d.say("Protect the presents! Use the baubles you earn to buy more defenders.");await d.wait(1700);});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{
+ await d.click("#playButton");await d.wait(200);
+ const btn=type=>document.querySelector('[data-tower="'+type+'"]');
+ const pos=t=>d.at(t.x,t.y,W,H,canvas);
+ const check=(ok,label)=>{if(!ok)throw Error("Workshop Watch tutorial: "+label)};
+ function spot(yTarget){let best=null,dist=Infinity;for(let y=H-40;y>100;y-=8)for(let x=28;x<W-28;x+=8){if(!canPlaceTower(x,y))continue;const gx=Math.round(x/4)*4,gy=Math.round(y/4)*4;if(!canPlaceTower(gx,gy))continue;const v=distanceToActivePath(x,y)+Math.abs(y-yTarget)*.85;if(v<dist){dist=v;best={x:gx,y:gy}}}if(!best)throw Error("No clear snow");return best}
+ async function choose(type,copy){await d.say(copy,btn(type));if(buildType!==type)await d.tapAction(btn(type),()=>btn(type).click());check(buildType===type,"defender selected")}
+ async function build(y,copy){const p=spot(y),before=towers.length,coins=money;await d.say(copy,pos(p));await d.press(canvas,130,pos(p));await d.wait(300);check(towers.length===before+1&&money<coins,"placement and payment");return towers.at(-1)}
+ async function select(t,copy){await d.say(copy,pos(t));await d.press(canvas,130,pos(t));check(towers[selectedTower]===t&&towerPanel.classList.contains("show"),"selected tower panel")}
+ await d.say("These are your baubles. Each snowman costs baubles to build.",moneyHud);
+ await choose("snowA","Tap BALLER to select the basic Snowballer.");
+ const first=await build(419,"Tap clear snow beside the path to place your first defender.");
+ await d.say("The snowman is built and its price has been taken from your baubles.",moneyHud);
+ // The chosen build tool stays active while it is affordable.
+ const second=await build(347,"With BALLER still selected, tap another clear spot to place a second defender.");
+ await select(second,"Tap an existing snowman to view its level, damage, range and options.");
+ await d.say("Tap SELL to remove this snowman and get some baubles back.",sellButton);
+ let cash=money;await d.tapAction(sellButton,()=>sellButton.click());await d.wait(350);
+ check(!towers.includes(second)&&money>cash,"sale removes tower and refunds baubles");
+ await select(first,"Tap the remaining snowman to open its upgrade panel.");
+ await d.say("Tap UPGRADE to spend baubles and increase its damage and range.",upgradeButton);
+ cash=money;await d.tapAction(upgradeButton,()=>upgradeButton.click());await d.wait(450);
+ check(first.level===2&&money<cash,"level two and upgrade payment");
+ await d.say("It's now level 2. A snowman can be upgraded to level 3.",towerPanelStats);
+ await d.say("Tap START WAVE when you're ready. Enemies follow the path towards the presents.",startWaveButton);
+ await d.tapAction(startWaveButton,()=>startWaveButton.click());check(waveActive,"wave starts");
+ await d.say("Snowmen attack automatically when an enemy enters their range.",pos(first));
+ const startCash=money;for(let i=0;i<160&&money===startCash&&waveActive;i++)await d.wait(100);
+ check(money>startCash,"enemy or wave reward earned");
+ await d.say("Defeating enemies earns baubles and score. Spend your new baubles on more defenders.",moneyHud);
+ for(let i=0;i<180&&money<towerCost("snowA")&&waveActive;i++)await d.wait(100);
+ if(money>=towerCost("snowA")){
+  await choose("snowA","Choose another snowman. You can build even while a wave is running.");
+  await build(300,"Tap clear snow further along the path to reinforce your defence.");
+ }
+ // A later-stage practice example lets the player see the specialist controls.
+ resetGame();money=900;updateUI();draw();
+ await d.say("In this practice example you've saved more baubles. Different snowmen have different abilities.",moneyHud);
+ const special=[["snowB","DOUBLE fires two snowballs."],["snowC","RAPID fires much faster."],["snowD","FROST slows enemies."],["snowE","HEAVY hits several nearby enemies."],["snowF","LONG can reach enemies from much further away."]];
+ for(let i=0;i<special.length;i++){const [type,copy]=special[i];await choose(type,copy+" Tap to select it.");await build(420-i*67,"Place it on clear snow near the path.");}
+ await d.say("Start the wave to see your different defenders working together.",startWaveButton);
+ await d.tapAction(startWaveButton,()=>startWaveButton.click());await d.wait(4300);
+ await d.say("If an enemy reaches the workshop, you lose presents. They carry over between levels.",livesHud);
+ await d.say("There are five waves on each of the twelve tracks. Clear a wave to unlock the next.",waveHud);
+});
 })();
