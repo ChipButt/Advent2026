@@ -976,7 +976,7 @@ function bindSharedRaceHeader(doc,r){
   // Keep DOM nodes for existing game handlers; collapse only the audited header, not the board.
   // Grid tracks explicitly sized by the game are handled without altering other tracks.
   const parent=bar.parentElement,win=doc.defaultView;
-  if(parent&&win&&parent.firstElementChild===bar){
+  if(parent&&win&&parent.firstElementChild===bar&&win.getComputedStyle(bar).display!=="none"){
    const ps=win.getComputedStyle(parent);
    if(ps.display.includes("grid")&&ps.gridTemplateRows!=="none"){
     const rows=ps.gridTemplateRows.split(" ");
