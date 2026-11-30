@@ -2,7 +2,7 @@
 (function(root,factory){if(typeof module==="object"&&module.exports)module.exports=factory(require("./matter.min.js"));else root.Knockdown=factory(root.Matter);})(typeof globalThis!=="undefined"?globalThis:this,function(M){
 "use strict";
 const {Engine,Bodies,Body,Composite,Events}=M, W=420,H=600, DT=1000/60, START={x:91,y:445}, FLOOR=570, R=14;
-// Seeded procedural course. Official competitors share a daily seed, practice varies per run.
+// Seeded procedural course. Official competitors share an event-wide seed, practice varies per run.
 const banks=[
  [
   [{x:300,y:407,shape:[3,2,1],w:34,h:40}],
@@ -34,7 +34,7 @@ function roundSpec(index,seed=1){
  const choice=(n%3+seedFor(seed+":"+tier)%3)%3,base=bank[choice];
  const pressure=Math.min(10,Math.floor(n/3));
  const stacks=base.map(st=>({...st,rows:st.shape.length,x:st.x+Math.round(r()*6-3),y:st.y+Math.round(r()*12-6),shelfExtra:Math.min(19,3+pressure*1.5),heavyChance:Math.min(.95,.10+pressure*.075),density:Math.min(2.05,1+pressure*.10),salt:r()}));
- const target=base.length,balls=Math.max(1, target+2-Math.floor(n/8));
+ const target=base.length,balls=Math.max(1, target+(tier===0?1:2)-Math.floor(n/8));
  return {name:"Round "+(n+1),balls,stacks,tier};
 }
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
