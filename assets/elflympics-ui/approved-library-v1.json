@@ -1,0 +1,204 @@
+{
+  "format": "elflympics-ui-review",
+  "version": 1,
+  "decisions": [
+    {
+      "id": "B01",
+      "category": "Buttons",
+      "name": "Original Frost",
+      "decision": "approve"
+    },
+    {
+      "id": "B02",
+      "category": "Buttons",
+      "name": "Cranberry Christmas",
+      "decision": "reject"
+    },
+    {
+      "id": "B03",
+      "category": "Buttons",
+      "name": "Blue adventure",
+      "decision": "reject"
+    },
+    {
+      "id": "B04",
+      "category": "Buttons",
+      "name": "Ice glass",
+      "decision": "approve"
+    },
+    {
+      "id": "B05",
+      "category": "Buttons",
+      "name": "Midnight navy",
+      "decision": "reject"
+    },
+    {
+      "id": "B06",
+      "category": "Buttons",
+      "name": "Championship gold",
+      "decision": "approve"
+    },
+    {
+      "id": "P01",
+      "category": "Panels",
+      "name": "Original Frost panel",
+      "decision": "approve"
+    },
+    {
+      "id": "P02",
+      "category": "Panels",
+      "name": "Cozy snow panel",
+      "decision": "reject"
+    },
+    {
+      "id": "P03",
+      "category": "Panels",
+      "name": "Adventure parchment",
+      "decision": "reject"
+    },
+    {
+      "id": "P04",
+      "category": "Panels",
+      "name": "Inset blue",
+      "decision": "reject"
+    },
+    {
+      "id": "P05",
+      "category": "Panels",
+      "name": "Ice glass panel",
+      "decision": "approve"
+    },
+    {
+      "id": "P06",
+      "category": "Panels",
+      "name": "Championship parchment",
+      "decision": "maybe"
+    },
+    {
+      "id": "S01",
+      "category": "Score displays",
+      "name": "Ice scoreboard",
+      "decision": "maybe"
+    },
+    {
+      "id": "S02",
+      "category": "Score displays",
+      "name": "Midnight HUD",
+      "decision": "reject"
+    },
+    {
+      "id": "S03",
+      "category": "Score displays",
+      "name": "Gold champion",
+      "decision": "approve"
+    },
+    {
+      "id": "S04",
+      "category": "Score displays",
+      "name": "Minimal HUD",
+      "decision": "reject"
+    },
+    {
+      "id": "S05",
+      "category": "Score displays",
+      "name": "Adventure inset",
+      "decision": "reject"
+    },
+    {
+      "id": "G01",
+      "category": "Progress and lives",
+      "name": "Glacier progress",
+      "decision": "approve"
+    },
+    {
+      "id": "G02",
+      "category": "Progress and lives",
+      "name": "Gold progress",
+      "decision": "approve"
+    },
+    {
+      "id": "G03",
+      "category": "Progress and lives",
+      "name": "Segmented ice",
+      "decision": "maybe"
+    },
+    {
+      "id": "G04",
+      "category": "Progress and lives",
+      "name": "Heart lives",
+      "decision": "approve"
+    },
+    {
+      "id": "G05",
+      "category": "Progress and lives",
+      "name": "Kenney progress",
+      "decision": "unreviewed"
+    },
+    {
+      "id": "H01",
+      "category": "Banners",
+      "name": "Championship gold",
+      "decision": "approve"
+    },
+    {
+      "id": "H02",
+      "category": "Banners",
+      "name": "Midnight strip",
+      "decision": "reject"
+    },
+    {
+      "id": "H03",
+      "category": "Banners",
+      "name": "Cranberry ribbon",
+      "decision": "maybe"
+    },
+    {
+      "id": "H04",
+      "category": "Banners",
+      "name": "Glacier strip",
+      "decision": "reject"
+    },
+    {
+      "id": "H05",
+      "category": "Banners",
+      "name": "Hanging adventure",
+      "decision": "reject"
+    },
+    {
+      "id": "D01",
+      "category": "Decorative elements",
+      "name": "Approved crest",
+      "decision": "approve"
+    },
+    {
+      "id": "D02",
+      "category": "Decorative elements",
+      "name": "Approved trophy",
+      "decision": "maybe"
+    },
+    {
+      "id": "D03",
+      "category": "Decorative elements",
+      "name": "Approved medal",
+      "decision": "maybe"
+    },
+    {
+      "id": "D04",
+      "category": "Decorative elements",
+      "name": "Gold roundel",
+      "decision": "reject"
+    },
+    {
+      "id": "D05",
+      "category": "Decorative elements",
+      "name": "Ice roundel",
+      "decision": "reject"
+    },
+    {
+      "id": "D06",
+      "category": "Decorative elements",
+      "name": "Winter divider",
+      "decision": "maybe"
+    }
+  ]
+}

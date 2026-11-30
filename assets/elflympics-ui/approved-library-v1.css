@@ -1,0 +1,12 @@
+/* Approved workshop UI library, opt-in classes; based on showcase V1. */
+.elf-ui-ice{border:1px solid #9ac6e0;border-bottom:4px solid #5d91b3;border-radius:12px;background:linear-gradient(#f6fcff,#a9d2ed);color:#173f60;box-shadow:inset 0 1px 0 white,0 3px 8px #0002}
+.elf-ui-gold{border:2px solid #ffe9ad;border-bottom:4px solid #ad7930;border-radius:10px;background:linear-gradient(#fff1bd,#d9a84e);color:#563715;box-shadow:inset 0 1px 0 #fff6d8,0 3px 9px #0003}
+.elf-ui-frost-button{border:1px solid transparent;border-image:var(--frost-button) 40 40 32 40 fill / 17px 18px 15px 18px / 0 stretch;color:#23415d}
+.elf-ui-frost-panel{border:1px solid transparent;border-image:var(--frost-panel) 60 52 48 52 fill / 23px 20px 18px 20px / 0 stretch;color:#23415d}
+.elf-ui-progress-track{height:19px;width:100%;border:1px solid #aac6da;background:#102b43;border-radius:12px;overflow:hidden;box-shadow:inset 0 2px 4px #0005}
+.elf-ui-progress-fill{width:var(--elf-progress,0%);height:100%;background:linear-gradient(#d9f3ff,#6eb6e6);border-radius:10px}
+.elf-ui-progress-gold .elf-ui-progress-fill{background:linear-gradient(#ffe9a4,#d6a243)}
+.elf-ui-lives{display:flex;gap:10px;font-size:30px;color:#ff8693;text-shadow:0 2px 3px #0005}
+.elf-ui-lives .off{opacity:.25}
+.elf-ui-crest{height:96px;width:96px;display:grid;place-items:center}
+.elf-ui-crest img{width:100%;height:100%;object-fit:contain}
