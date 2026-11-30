@@ -11,7 +11,7 @@
   const WORLD_W = 160;
   const WORLD_H = 156;
   const LEVEL_LENGTH = 6;
-  const BEST_KEY = "gamebox.santaLetterSort.record.v1";
+  const BEST_KEY = "gamebox.santaLetterSort.record.v2";
   const RECIPIENTS = [
     "MILO", "ELSIE", "THEO", "LUNA", "OLIVER", "RUBY", "JACK", "MAPLE",
     "IVY", "NOAH", "POPPY", "FINN", "ARLO", "MABEL", "ELLA", "KIT",
@@ -22,6 +22,8 @@
     { id: "pine-woods", name: "PINE WOODS", code: "PW", color: "#267647", icon: "PINES", ink: "#fff8e9" },
     { id: "ice-bay", name: "ICE BAY", code: "IB", color: "#317a98", icon: "ICE", ink: "#fff8e9" },
     { id: "sugar-ridge", name: "SUGAR RIDGE", code: "SR", color: "#ecc85d", icon: "SWEET", ink: "#263324" },
+    { id: "star-harbour", name: "STAR HARBOUR", code: "SH", color: "#7653a4", icon: "STAR", ink: "#fff8e9" },
+    { id: "holly-hill", name: "HOLLY HILL", code: "HH", color: "#a44b26", icon: "HOLLY", ink: "#fff8e9" },
   ];
 
   const C = {
@@ -92,11 +94,11 @@
   };
 
   function activeZones(level) {
-    return ZONES.slice(0, Math.min(ZONES.length, 2 + Math.floor((level - 1) / 2)));
+    return ZONES.slice(0, Math.min(ZONES.length, 4 + Math.floor((level - 1) / 2)));
   }
 
   function roundDuration(level) {
-    return Math.max(1800, 5200 - (level - 1) * 300);
+    return Math.max(1400, 5200 - (level - 1) * 320);
   }
 
   function numberLabel(value) {
@@ -358,6 +360,8 @@
   function renderSacks() {
     const routes = activeZones(state.level);
     ui.routeCount.textContent = `${routes.length} ACTIVE ROUTES`;
+    if (ui.sacks.dataset.count === String(routes.length)) return;
+    ui.sacks.dataset.count = String(routes.length);
     ui.sacks.innerHTML = routes.map((zone, index) => `
       <button
         class="sack-button"
@@ -366,9 +370,9 @@
         aria-label="Sort to ${zone.name}. Keyboard shortcut ${index + 1}."
         style="--sack-color:${zone.color};--route-ink:${zone.ink}"
       >
-        <span class="route-code" aria-hidden="true">${zone.code}</span>
+        <span class="route-code" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${({TT:"M8 20h32v22H8z M5 13h38v8H5z M24 13v29 M24 13C8 12 10 0 18 5l6 8C40 12 38 0 30 5z",PW:"M24 4 9 25h8L6 37h36L31 25h8z M24 37v8",IB:"M24 4v40 M7 14l34 20 M7 34l34-20 M18 8l6 6 6-6 M18 40l6-6 6 6",SR:"M17 39 32 14a8 8 0 0 0-14-8l-3 5 M21 13l9 5 M18 22l8 5 M13 31l8 5",SH:"m24 4 6 13 14 2-10 10 2 15-12-7-12 7 2-15L4 19l14-2z",HH:"M24 27C7 29 4 16 6 8c8 7 18 3 18 19z M24 27C41 29 44 16 42 8c-8 7-18 3-18 19z M24 27v9"})[zone.code]}"/><circle cx="24" cy="39" r="3" fill="currentColor" stroke="none" opacity="${zone.code==="HH"?1:0}"/></svg></span>
         <span class="route-name">${zone.name}</span>
-        <span class="route-hint">${zone.icon} · ROUTE ${zone.code} · KEY ${index + 1}</span>
+        <span class="route-hint">POST HERE · ${zone.code}</span>
       </button>
     `).join("");
   }
@@ -387,7 +391,7 @@
   function renderStats() {
     ui.score.textContent = numberLabel(state.score);
     ui.shift.textContent = `SHIFT ${String(state.level).padStart(2, "0")}`;
-    ui.combo.textContent = `× ${String(state.streak).padStart(2, "0")}`;
+    ui.combo.textContent = String(state.streak);
     renderStamps();
     renderProgress();
     renderSacks();
@@ -406,6 +410,7 @@
 
   function showScreen(screen) {
     state.screen = screen;
+    document.body.classList.toggle("sorting", screen === "game" || screen === "paused");
     ui.home.hidden = screen !== "home";
     ui.game.hidden = screen !== "game" && screen !== "paused";
     ui.over.hidden = screen !== "over";
@@ -435,6 +440,7 @@
   }
 
   function finishGame() {
+    if (state.screen === "over") return;
     state.screen = "over";
     saveRecord();
     ui.finalScore.textContent = numberLabel(state.score);
@@ -451,6 +457,9 @@
     if (state.screen !== "game") return;
     window.ElfRaceAudio?.cue("bad");
     state.streak = 0;
+    ui.combo.textContent = "0";
+    ui.game.classList.remove("sort-good");
+    ui.game.classList.add("sort-bad");
     state.stamps = Math.max(0, state.stamps - 1);
     renderStamps();
     setFeedback(reason, true);
@@ -481,7 +490,11 @@
     }
 
     window.ElfRaceAudio?.cue("good");
-    state.score += 10 + Math.min(state.streak, 5) * 2;
+    const speed = Math.max(0, Math.min(1, 1 - (performance.now() - state.startedAt) / state.duration));
+    state.score += 100 + Math.round(speed * 50) + Math.min(state.streak, 20) * 2 + (activeZones(state.level).length - 4) * 15;
+    ui.game.classList.remove("sort-bad","sort-good");
+    void ui.game.offsetWidth;
+    ui.game.classList.add("sort-good");
     state.progress += 1;
     state.streak += 1;
     const finishedShift = state.progress === LEVEL_LENGTH;
@@ -497,7 +510,7 @@
     ui.timer.style.width = "100%";
     ui.timer.classList.remove("danger");
     ui.timerLabel.textContent = "NEXT LETTER";
-    setFeedback(finishedShift ? "SHIFT COMPLETE · NEW ROUTES OPEN" : "DELIVERED · NICE WORK");
+    setFeedback(finishedShift ? "SHIFT COMPLETE" : "DELIVERED!");
     saveRecord();
     playHaptic(18);
   }
@@ -540,7 +553,7 @@
     if (button) sortLetter(button.dataset.zone);
   });
   document.addEventListener("keydown", (event) => {
-    if (state.screen !== "game" || !/^[1-4]$/.test(event.key)) return;
+    if (state.screen !== "game" || !/^[1-6]$/.test(event.key)) return;
     const button = ui.sacks.querySelectorAll("[data-zone]")[Number(event.key) - 1];
     if (button) sortLetter(button.dataset.zone);
   });
