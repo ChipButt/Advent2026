@@ -4,7 +4,7 @@ const $=id=>document.getElementById(id);
 const games=[
  {
   "key": "north-pole-pizzeria",
-  "name": "North Pole Cookie Co.",
+  "name": "Cookie Creation",
   "path": "north-pole-pizzeria",
   "desc": "Cut, bake, frost and decorate Christmas cookies against the clock.",
   "measure": "points",
@@ -40,7 +40,7 @@ const games=[
  },
  {
   "key": "santa-invaders",
-  "name": "Santa Invaders",
+  "name": "Snowball Defence",
   "path": "santa-invaders",
   "desc": "Defend against an invasion.",
   "measure": "points",
@@ -148,7 +148,7 @@ const games=[
  },
  {
   "key": "block-breaker",
-  "name": "Block Breaker",
+  "name": "Ice Breaker",
   "path": "block-breaker",
   "desc": "Break the winter blocks.",
   "measure": "points",
@@ -157,7 +157,7 @@ const games=[
  },
  {
   "key": "snow-shoveller",
-  "name": "Snow Shoveller",
+  "name": "Snow Clearing",
   "path": "snow-shoveller",
   "desc": "Clear snow and rescue frozen friends.",
   "measure": "points",
@@ -166,7 +166,7 @@ const games=[
  },
  {
   "key": "gift-bubble-shooter",
-  "name": "Gift Bubble Shooter",
+  "name": "Bauble Burst",
   "path": "gift-bubble-shooter",
   "desc": "Match Christmas ornaments.",
   "measure": "points",
@@ -202,7 +202,7 @@ const games=[
  },
  {
   "key": "shift-in-maze",
-  "name": "Shift In Maze",
+  "name": "Shifting Maze",
   "path": "shift-in-maze",
   "desc": "Shift the maze and seek the relics.",
   "measure": "points",
@@ -342,7 +342,6 @@ function renderCalendar(){
  if(calendarRevision===revision)return;
  if(state.events.length===24 && state.events.every(e=>e.testing_unlocked)){
   document.querySelector("#eventsView .page-banner p").textContent="All 24 events are open for testing.";
-  document.querySelector("#eventsView .section-subtle").textContent="Unlimited practice";
   document.querySelector("#howDialog p").textContent="All 24 events are open for testing. Practise any event, or sign in to record an official attempt.";
  }
  calendarRevision=revision;
@@ -351,13 +350,9 @@ function renderCalendar(){
  for(let day=1;day<=24;day++){
   const open=isOpen(day),g=gameForEvent(day),published=!!g;
   const b=document.createElement("button");b.id="day-"+day;b.type="button";b.disabled=!(published&&open);if(open&&published)b.className="active-day";
-  b.dataset.event=String(day);b.innerHTML='<div class="tile-header"><span class="day-number">'+String(day).padStart(2,"0")+'</span><span class="tile-state">'+(open&&published?'':'<span aria-label="Locked">'+icon("locked")+'</span>')+'</span></div><span class="tile-emblem">'+eventGlyph(day)+'</span><strong>'+(published?clean(g.name):"Event "+day)+'</strong><small>'+(open&&published?'PLAY <span aria-hidden="true">→</span>':"Unlocks "+day+" Dec")+"</small>";
+  b.dataset.event=String(day);b.dataset.tone=["red","green","ice","gold","red","green","green","gold","red","ice","green","red","gold","red","ice","green","red","gold","red","ice","green","green","gold","red"][day-1];b.innerHTML='<div class="tile-header"><span class="day-number">'+String(day).padStart(2,"0")+'</span><span class="tile-state">'+(open&&published?'':'<span aria-label="Locked">'+icon("locked")+'</span>')+'</span></div><span class="tile-emblem">'+eventGlyph(day)+'</span><strong>'+(published?clean(g.name):"Event "+day)+'</strong><small>'+(open&&published?'PLAY <span aria-hidden="true">→</span>':"Unlocks "+day+" Dec")+"</small>";
   if(open&&published)b.onclick=()=>openEvent(g,day);all.append(b);
  }
- const training=$("trainingGames");training.replaceChildren();
- const unlocked=state.events.filter(e=>e.is_published&&isOpen(e.day)&&getGame(e.game_key));
- if(unlocked.length)unlocked.forEach(e=>training.append(makeGameCard(getGame(e.game_key),e.day,true)));
- else training.innerHTML='<div class="empty unlock-message">Training is locked. Each game becomes available for practice only when its event unlocks in December.</div>';
  const linked=$("leaderboardEvents");linked.replaceChildren();state.events.filter(e=>e.is_published&&isOpen(e.day)&&getGame(e.game_key)).forEach(e=>{const g=getGame(e.game_key),b=makeGameCard(g,e.day).cloneNode(true);b.querySelector(".status").textContent="View leaderboard →";b.onclick=()=>void showBoard(e.day,g.name);linked.append(b);});
  if(!linked.children.length)linked.innerHTML='<div class="empty">Event leaderboards appear as official events are released.</div>';
 }
@@ -376,7 +371,7 @@ function renderClubhouseEvent(){
  const {day,before,after}=clubhouseSelection();if(day!==clubhouseDay){homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeUnchanged=0;homeBoardSignature="";$("todayLeaderboard").replaceChildren();}clubhouseDay=day;
  const g=gameForEvent(day),available=!!g&&(workshop||isOpen(day)),host=$("todayEvent");
  $("clubhouseDate").textContent=new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/London"}).format(new Date());
- $("todayKicker").textContent=before?(workshop?"OPENING EVENT · WORKSHOP PREVIEW":available?"OPENING EVENT":"COMING 1 DECEMBER"):after?"CHRISTMAS EVE EVENT":"EVENT OF THE DAY";
+ $("todayKicker").textContent=before?"THE OPENING DISCIPLINE":after?"CHRISTMAS EVE FINALE":"TODAY AT THE NORTH POLE";
  $("todayHeading").textContent=g?g.name:before?"Opening event":after?"Final event":"Event "+day;
  host.replaceChildren();
  const mark=document.createElement("div");mark.className="clubhouse-event-mark";mark.innerHTML=eventGlyph(day);host.append(mark);
@@ -1089,7 +1084,7 @@ function displayRaceResults(r,score,details){
  clearSharedRaceHeader();setInvadersRaceHeader(false);
  $("raceDialog").classList.add("results-active");$("raceDialog").classList.remove("potion-race");$("raceResults").dataset.mode=r.mode;
  $("raceResultEmblem").innerHTML=eventGlyph(r.day);
- $("raceTitle").textContent="Event "+String(r.day).padStart(2,"0")+" · Results";$("raceType").textContent=r.game.name;
+ $("raceTitle").textContent=r.game.name; // Keep the existing raceType and header identity.
  $("raceResultsTitle").textContent=r.game.name;
  $("raceResultScore").textContent=score.toLocaleString(undefined,{maximumFractionDigits:3});
  $("raceResultUnit").textContent=r.game.measure==="seconds"?"SECONDS":"POINTS";
@@ -1120,7 +1115,7 @@ function displayRaceResults(r,score,details){
  box.hidden=!box.childElementCount;$("raceResultStats").hidden=box.hidden;
  $("raceFrame").hidden=true;$("raceLoading").hidden=true;$("raceMessage").hidden=true;$("raceResults").hidden=false;$("raceResults").scrollTop=0;$("quitRace").textContent="Done";$("raceSettings").hidden=true;$("quitRace").focus({preventScroll:true});
  $("raceResultBoard").hidden=workshop;
- setRaceResultStatus(r.mode==="official"?"saving":workshop?"preview":"practice",workshop&&provisionalUnits[r.game.key]?"Test metric · scoring pending approval":r.mode==="official"?"Saving official result…":workshop?"Workshop result · not ranked":"Practice only · leaderboard unchanged");
+ setRaceResultStatus(r.mode==="official"?"saving":workshop?"preview":"practice",workshop&&provisionalUnits[r.game.key]?"Test metric · scoring pending approval":r.mode==="official"?"Saving official result…":workshop?"Workshop · not ranked":"Practice · not ranked");
  $("raceResultsRefresh").onclick=()=>void refreshRaceResults(r);
 }
 async function finishedGame(event){
@@ -1193,7 +1188,7 @@ $("boardDialog").addEventListener("close",()=>{eventBoardToken++;eventBoardBusy=
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.nav)));
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{const d=$(b.dataset.close);if(d?.open)d.close();}));
 $("accountButton").onclick=()=>state.session?show("profile"):openAuth();
-$("heroHow").onclick=()=>openJudgeIntro(true);$("homeStandingsLink").onclick=()=>show("standings");
+$("heroHow").onclick=()=>openJudgeIntro(true);
 $("authDialog").addEventListener("close",()=>{pendingAuthEvent=null;});
 $("authSwitch").onclick=()=>openAuth(state.authMode==="register"?"login":"register",true);
 $("authForm").addEventListener("submit",async e=>{
@@ -1270,7 +1265,7 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden){homeLastI
 window.addEventListener("focus",()=>{homeLastInteraction=Date.now();refreshVisibleBoards();});
 document.addEventListener("close",()=>{setTimeout(refreshVisibleBoards,0);},true);
 async function boot(){
- if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W10.11";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";document.querySelector("#eventsView .section-subtle").textContent="Practice without limits";}
+ if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W10.11";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";}
  state.session=workshop?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){
