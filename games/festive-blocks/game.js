@@ -2,9 +2,16 @@
 'use strict';
 
 const W=390,H=650,SCALE=2;
+const launch=new URLSearchParams(location.search);
+const demo=launch.get('elfDemo')==='1'&&window.parent!==window;
+const managed=launch.get('elfManaged')==='1'&&!demo&&window.parent!==window;
+const official=managed&&launch.get('elfMode')==='official';
+const viewTop=demo?86:0,viewHeight=demo?519:H;
 const canvas=document.getElementById('gameCanvas');
+if(demo){document.body.classList.add('festive-demo');canvas.height=viewHeight*SCALE;}
+if(official)document.body.classList.add('festive-official');
 const ctx=canvas.getContext('2d');
-ctx.setTransform(SCALE,0,0,SCALE,0,0);
+ctx.setTransform(SCALE,0,0,SCALE,0,-viewTop*SCALE);
 ctx.imageSmoothingEnabled=true;
 
 const settingsSheet=document.getElementById('settingsSheet');
@@ -21,8 +28,6 @@ const ASSET={
  red:'../assets/gamebox/kenney/2d/Puzzle Pack 1/element_red_square_glossy.png',
  yellow:'../assets/gamebox/kenney/2d/Puzzle Pack 1/element_yellow_square_glossy.png',
  blue:'../assets/gamebox/kenney/2d/Puzzle Pack 1/element_blue_square_glossy.png',
- cloud1:'../assets/gamebox/kenney/2d/Background Elements Remastered/cloud1.png',
- cloud4:'../assets/gamebox/kenney/2d/Background Elements Remastered/cloud4.png',
  lollipop:'../assets/gamebox/kenney/2d/Platformer Assets Candy/lollipopWhiteRed.png',
  candyRed:'../assets/gamebox/kenney/2d/Platformer Assets Candy/candyRed.png',
  candyGreen:'../assets/gamebox/kenney/2d/Platformer Assets Candy/candyGreen.png',
@@ -54,7 +59,7 @@ const SHAPES=[
  [[0,0],[1,0],[2,0],[0,1],[1,1],[2,1]]
 ];
 
-let board=[],tray=[],score=0,high=readHigh(),sound=true,gameOver=false;
+let board=[],tray=[],score=0,high=readHigh(),sound=true,gameOver=false,finishSent=false;
 let active=null,hover=null,pointer={x:0,y:0},particles=[],clearFlash=[],lastTime=performance.now(),toastTimer=0;
 const snow=Array.from({length:36},function(_,i){return{x:(i*47)%W,y:(i*83)%H,r:1+(i%3)*.45,s:7+(i%5)*2,phase:i*.7};});
 
@@ -72,7 +77,8 @@ function randomPiece(){
 }
 function refillTray(){tray=[randomPiece(),randomPiece(),randomPiece()];}
 function newGame(){
- board=emptyBoard();score=0;gameOver=false;particles=[];clearFlash=[];active=null;hover=null;refillTray();resultSheet.classList.remove('show');saveHigh();showToast('MERRY CHRISTMAS!');draw();
+ if(official)return;
+ finishSent=false;board=emptyBoard();score=0;gameOver=false;particles=[];clearFlash=[];active=null;hover=null;refillTray();resultSheet.classList.remove('show');saveHigh();showToast('MERRY CHRISTMAS!');draw();
 }
 function canPlace(piece,row,col){
  if(!piece||piece.used)return false;
@@ -112,9 +118,15 @@ function clearCompleted(){
  showToast(lines>1?lines+' LINES!':'LINE CLEAR!');tone(lines>1?760:620,.13,'triangle',.04,lines>1?1120:860);
 }
 function finishGame(){
- gameOver=true;saveHigh();resultScore.textContent=String(score);
-  {const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"festive-blocks",attemptId:launch.get("elfAttempt"),score:Number(score)},location.origin);}
-resultBest.textContent=String(high);setTimeout(function(){resultSheet.classList.add('show');},220);tone(180,.28,'sawtooth',.03,90);
+ if(gameOver)return;
+ gameOver=true;saveHigh();resultScore.textContent=String(score);resultBest.textContent=String(high);
+ if(managed&&!finishSent&&Number.isSafeInteger(score)&&score>=0&&(!official||launch.get('elfAttempt'))){
+  finishSent=true;
+  window.parent.postMessage({type:'elflympics-finish',version:1,game:'festive-blocks',attemptId:launch.get('elfAttempt'),score:score},location.origin);
+ }else if(!managed){
+  setTimeout(function(){if(gameOver)resultSheet.classList.add('show');},220);
+ }
+ tone(180,.28,'sawtooth',.03,90);
 }
 function showToast(text){clearTimeout(toastTimer);toastEl.textContent=text;toastEl.classList.add('show');toastTimer=setTimeout(function(){toastEl.classList.remove('show');},900);}
 function spawnBurst(x,y,color){for(let i=0;i<7;i++){const a=Math.random()*Math.PI*2,s=30+Math.random()*65;particles.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.45+Math.random()*.25,max:.7,color:color});}if(particles.length>150)particles.splice(0,particles.length-150);}
@@ -126,14 +138,34 @@ function drawImage(key,x,y,w,h,alpha){
  const im=img[key];if(!(im&&im.complete&&im.naturalWidth))return false;
  ctx.save();ctx.globalAlpha=alpha===undefined?1:alpha;ctx.drawImage(im,x,y,w,h);ctx.restore();return true;
 }
-function drawSky(){
- const g=ctx.createLinearGradient(0,0,0,H);g.addColorStop(0,'#78c8e8');g.addColorStop(.58,'#b9ebf6');g.addColorStop(1,'#effbff');ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- if(assetsReady){
-  drawImage('cloud4',-55,30,210,74,.88);drawImage('cloud1',260,58,165,58,.78);drawImage('cloud1',-50,390,170,60,.9);drawImage('cloud4',265,400,190,68,.88);
-  drawImage('lollipop',12,425,42,42,.9);drawImage('candyRed',337,440,28,32,.88);drawImage('candyGreen',360,422,25,29,.84);drawImage('candyYellow',323,420,23,27,.82);
+// Static, cached Christmas workshop scene. Gameplay remains on top.
+const backdrop=document.createElement('canvas');backdrop.width=W*SCALE;backdrop.height=H*SCALE;
+function buildBackdrop(){
+ const c=backdrop.getContext('2d');c.scale(SCALE,SCALE);
+ const wall=c.createLinearGradient(0,0,W,H);wall.addColorStop(0,'#244c3b');wall.addColorStop(.52,'#102d26');wall.addColorStop(1,'#081e1e');c.fillStyle=wall;c.fillRect(0,0,W,H);
+ for(let x=0;x<W;x+=39){c.fillStyle='rgba(0,0,0,.16)';c.fillRect(x,0,2,H);c.fillStyle='rgba(255,255,255,.035)';c.fillRect(x+2,0,1,H);}
+ // Warm woodwork and snowy window behind the game board.
+ const wood=c.createLinearGradient(0,0,0,H);wood.addColorStop(0,'#865333');wood.addColorStop(.5,'#4d2b21');wood.addColorStop(1,'#301b18');
+ c.fillStyle=wood;c.fillRect(0,0,13,H);c.fillRect(W-13,0,13,H);c.fillRect(0,79,W,8);
+ const glow=c.createRadialGradient(195,42,4,195,42,235);glow.addColorStop(0,'rgba(255,196,105,.25)');glow.addColorStop(1,'rgba(255,196,105,0)');c.fillStyle=glow;c.fillRect(0,0,W,240);
+ // Evergreen garland: layered needles, red berries, tiny gold lights.
+ for(let x=4;x<W;x+=7){
+  const y=76+6*Math.sin(x/39);
+  for(let j=0;j<3;j++){c.save();c.translate(x,y+j*3);c.rotate(Math.sin(x*.23+j)*.9);c.strokeStyle=['#315c3c','#49734a','#759265'][j];c.lineWidth=2;c.beginPath();c.moveTo(-8,-7);c.lineTo(7,8);c.moveTo(-8,7);c.lineTo(7,-8);c.stroke();c.restore();}
  }
- ctx.fillStyle='rgba(255,255,255,.12)';ctx.fillRect(0,0,W,H);
+ for(let x=15,i=0;x<W;x+=26,i++){const y=77+6*Math.sin(x/39);c.fillStyle=i%2?'#d94c43':'#ffcb71';c.shadowColor=c.fillStyle;c.shadowBlur=i%2?0:9;c.beginPath();c.arc(x,y,2.6,0,Math.PI*2);c.fill();}c.shadowBlur=0;
+ // Snow-dusted evergreens along the sides, mostly behind the playing area.
+ function tree(x,y,h){c.fillStyle='#3e2821';c.fillRect(x-3,y+h*.73,6,h*.27);for(let i=0;i<4;i++){const top=y+i*h*.16,base=top+h*.40,half=h*(.12+i*.042);c.fillStyle=['#2b664d','#22543f','#194633','#153b30'][i];c.beginPath();c.moveTo(x,top);c.lineTo(x-half,base);c.quadraticCurveTo(x,base-6,x+half,base);c.closePath();c.fill();c.strokeStyle='rgba(222,242,230,.68)';c.lineWidth=2;c.beginPath();c.moveTo(x-half+3,base-2);c.quadraticCurveTo(x-5,base-7,x+half-3,base-2);c.stroke();}}
+ tree(20,186,128);tree(371,199,123);tree(17,320,112);tree(374,329,116);
+ // Warm wooden shelf beneath the board and behind the piece tray.
+ c.fillStyle='#65402c';c.fillRect(0,421,W,9);c.fillStyle='#b17846';c.fillRect(0,421,W,2);
+ const bottom=c.createLinearGradient(0,425,0,H);bottom.addColorStop(0,'#573827');bottom.addColorStop(1,'#271c1b');c.fillStyle=bottom;c.fillRect(0,430,W,H-430);
+ for(let x=0;x<W;x+=52){c.fillStyle='rgba(0,0,0,.14)';c.fillRect(x,430,2,H-430);}
+ function gift(x,y,w,h,color,ribbon){c.fillStyle='rgba(0,0,0,.2)';c.fillRect(x+3,y+4,w,h);c.fillStyle=color;c.fillRect(x,y,w,h);c.fillStyle=ribbon;c.fillRect(x+w*.43,y,w*.14,h);c.fillRect(x,y+h*.36,w,h*.14);c.strokeStyle=ribbon;c.lineWidth=2;c.beginPath();c.moveTo(x+w/2,y);c.bezierCurveTo(x+w*.1,y-14,x+w*.12,y-5,x+w/2,y);c.bezierCurveTo(x+w*.88,y-14,x+w*.9,y-5,x+w/2,y);c.stroke();}
+ gift(13,609,31,26,'#af3338','#f3c974');gift(41,620,24,19,'#387450','#e9d49d');gift(337,609,37,29,'#2b6c4f','#e9c165');gift(316,622,24,20,'#9e3038','#f4d289');
 }
+buildBackdrop();
+function drawSky(){ctx.drawImage(backdrop,0,0,W,H);}
 function drawSnow(now){
  ctx.fillStyle='#fff';snow.forEach(function(s){const y=(s.y+(now*.001*s.s))%H;ctx.globalAlpha=.34+.22*Math.sin(now*.0015+s.phase);ctx.beginPath();ctx.arc(s.x,y,s.r,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;
 }
@@ -182,7 +214,7 @@ function trayPiecePosition(index,piece){
  return{x:SLOT_X[index]+(SLOT_W-w)/2,y:TRAY_Y+46+(55-h)/2,size:preview,gap:g};
 }
 function drawTray(){
- ctx.textAlign='center';ctx.font='800 7px Inter, sans-serif';ctx.fillStyle='#276078';ctx.fillText('DRAG A PIECE INTO THE BOARD',W/2,471);
+ ctx.textAlign='center';ctx.font='800 7px Inter, sans-serif';ctx.fillStyle='#ffe6b2';ctx.fillText('DRAG A PIECE INTO THE BOARD',W/2,471);
  tray.forEach(function(piece,i){
   const x=SLOT_X[i],y=TRAY_Y+9;
   ctx.fillStyle=piece.used?'rgba(255,255,255,.22)':'rgba(255,255,255,.72)';roundRect(ctx,x,y,SLOT_W,SLOT_H-12,16);ctx.fill();
@@ -202,11 +234,11 @@ function drawParticles(){
  particles.forEach(function(p){ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color==='yellow'?'#ffe274':p.color==='red'?'#ff8690':p.color==='green'?'#91e0aa':'#9bdcf2';ctx.beginPath();ctx.arc(p.x,p.y,2.2,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;
 }
 function draw(now){
- ctx.clearRect(0,0,W,H);drawSky();drawSnow(now||performance.now());drawScore();drawBoard();drawDivider();drawTray();drawParticles();
+ ctx.clearRect(0,0,W,H);drawSky();drawSnow(now||performance.now());if(!demo)drawScore();drawBoard();drawDivider();drawTray();drawParticles();
 }
 
 function logicalPoint(ev){
- const r=canvas.getBoundingClientRect();return{x:(ev.clientX-r.left)*W/r.width,y:(ev.clientY-r.top)*H/r.height};
+ const r=canvas.getBoundingClientRect();return{x:(ev.clientX-r.left)*W/r.width,y:viewTop+(ev.clientY-r.top)*viewHeight/r.height};
 }
 function slotAt(x,y){if(y<TRAY_Y||y>TRAY_Y+SLOT_H)return -1;for(let i=0;i<3;i++)if(x>=SLOT_X[i]&&x<=SLOT_X[i]+SLOT_W)return i;return -1;}
 function updateHover(){
@@ -246,5 +278,5 @@ document.getElementById('restartButton').addEventListener('click',function(){set
 document.getElementById('playAgainButton').addEventListener('click',newGame);
 
 board=emptyBoard();refillTray();settingsHighScore.textContent=String(high);requestAnimationFrame(loop);
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.wait(180);const i=tray.findIndex(p=>!p.used);if(i<0)throw Error("No block");const b=bounds(tray[i].cells),r=0,c=0,sx=SLOT_X[i]+SLOT_W/2,sy=TRAY_Y+SLOT_H/2,ex=BOARD_X+c*STEP+(b.w*STEP-STEP)/2+CELL/2,ey=BOARD_Y+r*STEP+(b.h*STEP-STEP)/2+CELL/2+66;const pt=(x,y)=>d.at(x,y,W,H,canvas);board=Array.from({length:BOARD_N},()=>Array(BOARD_N).fill(0));const missing=new Set(tray[i].cells.filter(p=>p[1]===0).map(p=>p[0]));for(let j=0;j<BOARD_N;j++)if(!missing.has(j))board[0][j]=tray[i].color;draw();await d.say("Touch a block in the tray and keep your finger down.",pt(sx,sy));await d.say("Drag the block into the empty space to finish the row.",pt(ex,ey));await d.gesture(canvas,pt(sx,sy),pt(ex,ey),700);await d.wait(650);if(board[0].some(Boolean))throw Error("Row clear not demonstrated");await d.say("The whole row disappears when you fill it. That's how you make more space and earn points!");});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.wait(180);const i=tray.findIndex(p=>!p.used);if(i<0)throw Error("No block");const b=bounds(tray[i].cells),r=0,c=0,sx=SLOT_X[i]+SLOT_W/2,sy=TRAY_Y+SLOT_H/2,ex=BOARD_X+c*STEP+(b.w*STEP-STEP)/2+CELL/2,ey=BOARD_Y+r*STEP+(b.h*STEP-STEP)/2+CELL/2+66;const pt=(x,y)=>d.at(x,y-viewTop,W,viewHeight,canvas);board=Array.from({length:BOARD_N},()=>Array(BOARD_N).fill(0));const missing=new Set(tray[i].cells.filter(p=>p[1]===0).map(p=>p[0]));for(let j=0;j<BOARD_N;j++)if(!missing.has(j))board[0][j]=tray[i].color;draw();await d.say("Touch a block in the tray and keep your finger down.",pt(sx,sy));await d.say("Drag the block into the empty space to finish the row.",pt(ex,ey));await d.gesture(canvas,pt(sx,sy),pt(ex,ey),700);await d.wait(650);if(board[0].some(Boolean))throw Error("Row clear not demonstrated");await d.say("The whole row disappears when you fill it. That's how you make more space and earn points!");});
 })();
