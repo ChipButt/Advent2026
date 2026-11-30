@@ -172,7 +172,7 @@ button,a{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transpar
 <div class="stat"><small id="timerLabel">TIME</small><b id="timer">4:00</b></div>
 <div class="stat"><small>GIFTS</small><b id="gifts">0/12</b></div>
 <div class="stat"><small>SCORE</small><b id="score">0</b></div>
-<div class="stat heart"><b id="hearts" aria-label="Hearts remaining">♥♥♥</b></div>
+<div class="stat heart"><b id="hearts" aria-label="Hearts remaining">♥♥♥</b></div><div class="stat" id="treeStat"><small>TREES</small><b id="treeCount">0/7</b></div>
 <button class="hbtn" id="pauseBtn" title="Pause" aria-label="Pause">Ⅱ</button>
 </header>
 <div id="combo">RECOVER THE STOLEN PRESENTS</div><div id="missionTrack" class="mission-track"><i id="missionFill"></i></div><div id="secretsBadge">DISCOVERIES <b id="secretsCount">0</b>/5</div>
@@ -191,7 +191,7 @@ button,a{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transpar
 <h1 class="title">CHRISTMAS<br><em>VILLAGE HUNT</em></h1>
 <p>Mischief elves have stolen Santa’s presents and hidden them around the village, high on a snowy hill and across the rooftops. Christmas won’t happen unless you get them back!</p>
 <div class="decor"><span>12 presents</span><span>3 hearts</span><span>4 minutes</span></div>
-<p>Jump up snowy ledges and rooftops, dodge the mischief elves, and return all 12 presents to Santa’s sleigh. Finish quickly with as many hearts as possible for a bonus.</p>
+<p>Jump up snowy ledges and rooftops, dodge the mischief elves, and recover all 12 presents. Leave one under each cottage tree for bonus points, then return the remaining gifts to Santa’s sleigh. Finish quickly with hearts remaining.</p>
 <button class="primary" id="startBtn" disabled>LOADING CHRISTMAS ARTWORK...</button>
 <button class="secondary" id="challengeBtn" type="button" disabled>FREE EXPLORATION</button>
 <span id="loading" class="note">Preparing the village…</span>
@@ -199,7 +199,7 @@ button,a{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transpar
 </div></section>
 <section id="pauseOverlay" class="overlay hidden"><div class="panel">
 <div class="eyebrow">CHRISTMAS VILLAGE HUNT</div><h2 class="title">PAUSED</h2>
-<p>Recover the stolen presents and bring them back to Santa’s sleigh.</p>
+<p>Recover 12 gifts. Deliver to cottage trees for bonuses, then return to Santa’s sleigh.</p>
 <button class="primary" id="resumeBtn">RESUME</button>
 <button class="secondary" id="journalBtn">MY DISCOVERY JOURNAL</button>
 <button class="secondary" id="restartBtn">RESTART</button>
@@ -235,5 +235,5 @@ button,a{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transpar
 <a href="../" class="secondary">BACK TO ELFLYMPICS</a>
 </div></section>
 </main>
-<script type="module" src="./game-v4.js?v=5-1"></script>
+<script type="module" src="./game-v4.js?v=5-2"></script>
 </body></html>
