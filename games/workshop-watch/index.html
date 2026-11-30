@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no,maximum-scale=1">
 <meta name="theme-color" content="#eaf7fb">
 <title>Workshop Watch · Elflympics</title>
-<link rel="stylesheet" href="style.css?v=ww-event-4">
+<link rel="stylesheet" href="style.css?v=ww-event-5">
 <script src="../shared/instruction-demo.js?v=w11-0"></script></head>
 <body>
 <main class="wwApp">
@@ -39,7 +39,7 @@
           <span id="levelLabel" hidden></span>
           <div id="waveProgress" class="waveProgress" aria-hidden="true"><i></i><i></i><i></i></div>
         </div>
-        <div class="waveAction"><span id="timeHud" class="timeHud" aria-label="Time remaining">6:00</span><button id="startWaveButton" class="startWave" type="button">START WAVE</button></div>
+        <div class="waveAction"><div id="countdownCard" class="countdownCard" role="timer" aria-label="Time until wave"><small id="countdownLabel">FIRST WAVE IN</small><strong id="timeHud" class="timeHud">30</strong><div class="countdownRail" aria-hidden="true"><i id="countdownFill"></i></div></div><button id="startWaveButton" class="startWave" type="button">START NOW</button></div>
       </div>
 
       <div class="towerChoices" id="towerChoices">
@@ -123,11 +123,11 @@
       <div><b>3</b><p><strong>LEVELS</strong><span>Survive three waves on each of three tracks. Practice routes change between runs.</span></p></div>
       <div><b>4</b><p><strong>UPGRADE</strong><span>Tower prices rise on later levels. Tap a snowman to upgrade it or sell it.</span></p></div>
     </div>
-    <p class="howFooter">Six-minute event. Earn points for defeating enemies, clearing waves and protecting presents. Your official course is the same as everyone else’s.</p>
+    <p class="howFooter">Prepare for 30 seconds on each new track, then 20 seconds between waves. Waves start automatically; Start Now skips the wait. Complete nine waves or lose all your presents. Difficulty changes your score multiplier.</p>
     <button id="closeHowButton" class="kenneyButton primary" type="button">GOT IT</button>
   </section>
 </div>
 
-<script src="game.js?v=ww-event-4"></script>
+<script src="game.js?v=ww-event-5"></script>
 </body>
 </html>
