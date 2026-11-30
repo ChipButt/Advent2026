@@ -914,7 +914,7 @@ function closeRaceHelp(){
  }
 }
 function openRaceHelp(r){
- if(!r||r!==state.race||r.done||!["jigsaw","tiny-ski-run"].includes(r.game.key)||raceHelp||eventModal.open)return;
+ if(!r||r!==state.race||r.done||!["jigsaw","tiny-ski-run","word-salad"].includes(r.game.key)||raceHelp||eventModal.open)return;
  raceHelp={previous:state.selected,race:r};
  state.selected={game:r.game,day:r.day,step:"how"};
  $("eventEyebrow").textContent="EVENT "+String(r.day).padStart(2,"0");
@@ -962,7 +962,7 @@ function openEvent(game,day){
  if(!allowed)$("eventStatus").textContent=usedToday(day)?"Today's event attempt has been used. Practice remains available.":"Sign in to enter an event attempt.";
 }
 // Event 5 uses the existing host race bar instead of a second iframe HUD.
-const sharedRaceHeaders={"north-pole-pizzeria":["header.topbar","#cookieSettings"],"jigsaw":["header.hud","#menuButton"],"tiny-ski-run":["header.hud","#pauseButton","stats"],"word-salad":["header:first-of-type",null],"santa-invaders":["header.hud","#menuButton","stats"],"christmas-potion-sort":["header.top","#menu"],"snowy-sweets":["header.hud","#menuButton"],"workshop-watch":["header.hud","#pauseButton","stats"],"christmas-dash":["header.hud","#pauseBtn","stats"],"ice-links":["header.topbar","#menuBtn"],"snowball-knockdown":["header.top","#pause"],"festive-blocks":["header.hud","#menuButton"],"santas-sorting-shift":["header.topbar","#pauseButton"],"fourfold":["header.nav",null],"snowy-crossing":["header#hud","#pause","stats"],"santas-arrow-escape":["header.hud","#menuBtn","stats"],"block-breaker":["header.hud","#menuButton","stats"],"snow-shoveller":["header.top","#menuBtn"],"gift-bubble-shooter":["header.top","#menuBtn"],"santa-letter-sort":["header.topbar","#pauseButton","stats"],"chimney-drop-in":["header.headbar","#pauseBtn"],"present-stack":["header.top","#pauseButton"],"shift-in-maze":["header#shellHeader","#menuBtn","maze"],"christmas-village-hunt":["header.hud","#pauseBtn","stats"]};
+const sharedRaceHeaders={"north-pole-pizzeria":["header.topbar","#cookieSettings"],"jigsaw":["header.hud","#menuButton"],"tiny-ski-run":["header.hud","#pauseButton","stats"],"word-salad":["header:first-of-type","#wordSaladSettings"],"santa-invaders":["header.hud","#menuButton","stats"],"christmas-potion-sort":["header.top","#menu"],"snowy-sweets":["header.hud","#menuButton"],"workshop-watch":["header.hud","#pauseButton","stats"],"christmas-dash":["header.hud","#pauseBtn","stats"],"ice-links":["header.topbar","#menuBtn"],"snowball-knockdown":["header.top","#pause"],"festive-blocks":["header.hud","#menuButton"],"santas-sorting-shift":["header.topbar","#pauseButton"],"fourfold":["header.nav",null],"snowy-crossing":["header#hud","#pause","stats"],"santas-arrow-escape":["header.hud","#menuBtn","stats"],"block-breaker":["header.hud","#menuButton","stats"],"snow-shoveller":["header.top","#menuBtn"],"gift-bubble-shooter":["header.top","#menuBtn"],"santa-letter-sort":["header.topbar","#pauseButton","stats"],"chimney-drop-in":["header.headbar","#pauseBtn"],"present-stack":["header.top","#pauseButton"],"shift-in-maze":["header#shellHeader","#menuBtn","maze"],"christmas-village-hunt":["header.hud","#pauseBtn","stats"]};
 const sharedRaceStats={"tiny-ski-run":[["Distance","#distance"],["Gates","#gates"],["Score","#currentScore"]],"santa-invaders":[["Score","#score"],["Lives","#lives"]],"workshop-watch":[["Baubles","#moneyHud"],["Presents","#livesHud"],["Score","#scoreHud"]],"christmas-dash":[["Score","#score"],["Gifts","#gifts"],["Distance","#distance"]],"snowy-crossing":[["Steps","#distance"],["Presents","#presents"],["Best","#best"]],"santas-arrow-escape":[["Level","#levelTitle"],["Chapter","#chapterName"]],"block-breaker":[["Level","#levelName"]],"santa-letter-sort":[["Best","#bestScore"]],"shift-in-maze":[["Turn","#turnName"],["Time","#timerValue"]],"christmas-village-hunt":[["Time","#timer"],["Gifts","#gifts"],["Score","#score"],["Lives","#hearts"],["Trees","#treeCount"]]};
 let headerObserver=null;
 function clearSharedRaceHeader(){
@@ -1127,7 +1127,7 @@ async function finishedGame(event){
  const r=state.race;
  if(!r||event.origin!==location.origin||event.source!==$("raceFrame").contentWindow)return;
  const payload=event.data;
- if(payload?.type==="elflympics-how-to"&&payload.game===r.game.key&&["jigsaw","tiny-ski-run"].includes(r.game.key)&&!r.done){openRaceHelp(r);return;}
+ if(payload?.type==="elflympics-how-to"&&payload.game===r.game.key&&["jigsaw","tiny-ski-run","word-salad"].includes(r.game.key)&&!r.done){openRaceHelp(r);return;}
  if(payload?.type==="elflympics-invaders-hud"&&r.game.key==="santa-invaders"&&payload.game===r.game.key&&!r.done){
   if(Number.isFinite(payload.score)&&payload.score>=0&&payload.score<=1000000000&&Number.isInteger(payload.lives)&&payload.lives>=0&&payload.lives<=3){
    const score=$("invadersRaceScore"),lives=$("invadersRaceLives");
