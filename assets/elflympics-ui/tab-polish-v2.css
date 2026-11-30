@@ -64,3 +64,6 @@
 #raceDialog #raceSettings[hidden]{display:none!important}
 .elf-w3.elf-frost-ui #raceDialog .race-head{grid-template-columns:minmax(0,1fr) minmax(58px,88px) minmax(0,1fr)!important}
 @media(max-width:420px){.elf-w3.elf-frost-ui .masthead{padding-inline:7px!important}.elf-w3.elf-frost-ui .masthead #heroHow{font-size:10px;padding:6px 5px}.elf-w3.elf-frost-ui .masthead .head-account{max-width:104px}.elf-w3.elf-frost-ui #raceDialog .race-head{grid-template-columns:minmax(0,1fr) 64px minmax(0,1fr)!important}.elf-w3.elf-frost-ui #raceDialog .race-head #quitRace{padding-inline:6px!important;font-size:10px!important}.elf-w3.elf-frost-ui #raceDialog .race-head #raceSettings{width:40px!important;min-width:40px!important;padding:8px 5px 10px!important}.elf-w3.elf-frost-ui #homeView>.clubhouse-banner{background-position:61% center!important}}
+
+/* Profile has no separate footer banner; keep account controls unchanged. */
+.app-shell:has(#profileView:not([hidden])) > footer{display:none!important}
