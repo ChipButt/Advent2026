@@ -162,3 +162,22 @@
 /* Event 02: keep all 24 picture choices accessible without pushing the start button off-screen. */
 #entryPictures{max-height:clamp(150px,35dvh,300px);overflow-y:auto;overscroll-behavior:contain;padding:3px 4px 5px 3px;scrollbar-width:thin;align-content:start;grid-template-columns:repeat(2,minmax(0,1fr))}
 #entryPictures .entry-picture img{height:auto;aspect-ratio:1;object-fit:contain}
+
+/* Event 02 setup: one complete row of artwork; only the gallery scrolls. */
+.elf-frost-ui .entry-flow:has(#entrySetup:not([hidden]) #entryPictures) {padding:18px 18px 14px!important;gap:5px}
+.entry-flow:has(#entrySetup:not([hidden]) #entryPictures) .entry-emblem{display:none}
+.entry-flow:has(#entrySetup:not([hidden]) #entryPictures) .entry-heading{gap:1px}
+.elf-frost-ui .entry-flow:has(#entrySetup:not([hidden]) #entryPictures) h2{margin:1px 0!important}
+.elf-frost-ui .entry-flow:has(#entrySetup:not([hidden]) #entryPictures) h3{margin:2px 0!important;font-size:15px}
+.elf-frost-ui .entry-flow:has(#entrySetup:not([hidden]) #entryPictures) .entry-field{margin:4px 0;gap:7px}
+.entry-flow:has(#entrySetup:not([hidden]) #entryPictures) .entry-pictures{margin:6px 0;min-width:0}
+#entryPictures{--jigsaw-thumb:clamp(58px,12dvh,104px);--jigsaw-card:calc(var(--jigsaw-thumb) + 38px);height:calc(var(--jigsaw-card) + 8px);max-height:none;box-sizing:border-box;grid-auto-rows:var(--jigsaw-card);gap:8px;padding:4px;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;scroll-padding-top:4px;margin-top:3px}
+.elf-frost-ui #entryPictures .entry-picture{box-sizing:border-box;height:var(--jigsaw-card);grid-template-rows:var(--jigsaw-thumb) minmax(0,1fr);align-items:center;gap:3px;scroll-snap-align:start;padding:4px;min-height:0}
+#entryPictures .entry-picture img{height:var(--jigsaw-thumb);width:100%;aspect-ratio:auto;object-fit:contain;display:block}
+#entryPictures .entry-picture span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.12}
+@media(max-height:560px){
+ .elf-frost-ui .entry-flow:has(#entrySetup:not([hidden]) #entryPictures){padding:12px 14px 10px!important;gap:3px}
+ .elf-frost-ui .entry-flow:has(#entrySetup:not([hidden]) #entryPictures) h2{font-size:22px!important}
+ .elf-frost-ui .entry-flow:has(#entrySetup:not([hidden]) #entryPictures) .entry-field select{min-height:34px}
+ #entryPictures{--jigsaw-thumb:clamp(44px,11dvh,65px)}
+}

@@ -705,7 +705,7 @@ function entryChooseMode(mode){
  if(difficultyGames.has(k)){
   fields+=entrySelect("entryDifficulty",k==="jigsaw"?"Image difficulty":k==="shift-in-maze"?"Turn difficulty":"Difficulty",difficultyChoices,k==="jigsaw"?"easy":"medium");
   if(k==="jigsaw"){
-   if(mode==="practice")fields+='<fieldset class="entry-pictures"><legend>Choose your picture (24 designs)</legend><div id="entryPictures"></div></fieldset>';
+   if(mode==="practice")fields+='<fieldset class="entry-pictures"><legend>Choose your picture</legend><div id="entryPictures"></div></fieldset>';
    fields+=entrySelect("entryPieces","Number of pieces",Array.from({length:11},(_,i)=>[String(i+3),String((i+3)**2)+" pieces"]),"6");
 
   }else if(k==="shift-in-maze"){
