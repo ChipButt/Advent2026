@@ -1,0 +1,3 @@
+# Elflympics Jigsaw — 72 installed Christmas designs
+
+The artwork inventory is `assets/christmas/inventory.json`. The shared `catalog.js` provides 24 Easy, 24 Medium and 24 Difficult images to both the main event setup and standalone puzzle picker. All 72 pictures can be selected for practice; the existing official picture for each difficulty remains unchanged (easy-sleigh, medium-fireplace, hard-ornaments). Official artwork is therefore also available for practice, as requested by the 24-choice menu. Piece count, scoring and attempt rules are unchanged. Workshop previews do not submit live scores.

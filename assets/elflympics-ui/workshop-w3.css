@@ -1,0 +1,209 @@
+
+/* W3: winter championship design system. Shell and Jigsaw only. */
+.elf-w3{--night:#071e2d;--night2:#123746;--pine:#134d49;--cran:#a42e3b;--ice:#e5f6f7;--paper:#fff6e5;--gold:#e7bc72;--ink:#f7f5ec;--muted:#b7ccd0;--line:#44606a;font-family:Inter,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+body.elf-w3:not(.elf-cozy-jigsaw){background:#071e2d;color:var(--ink)}
+body.elf-w3:not(.elf-cozy-jigsaw)::before{background:radial-gradient(ellipse at top,#2b5368 0,#0d2a3c 40%,#071e2d 85%);opacity:1}
+.elf-w3 .app-shell{background:transparent;min-height:100dvh;display:flex;flex-direction:column}
+.elf-w3 .app-shell main{flex:1}
+.elf-w3 .workshop-ribbon{background:#103b44;color:#cde4e3;letter-spacing:.14em;font-size:9px;padding:7px 10px;border-bottom:1px solid #305561}
+.elf-w3 .masthead{min-height:64px;padding:8px max(20px,calc((100vw - 1100px)/2));background:#0a2535;border:0;box-shadow:0 4px 14px #0003}
+.elf-w3 .masthead .brand img.brand-logo{width:195px}
+.elf-w3 .hero{min-height:440px;background-image:linear-gradient(90deg,#071e2dee 0%,#071e2d99 40%,#071e2d10 78%),url("../../assets/elflympics-village-desktop.avif");background-position:center 45%;border-bottom:1px solid #e3bf713b}
+.elf-w3 .hero:before{background:linear-gradient(0deg,#071e2d 1%,#071e2d10 28%,transparent 65%)}
+.elf-w3 .hero-content{padding:56px 24px 75px}
+.elf-w3 .hero-logo{display:none}
+.elf-w3 .hero-season{display:flex;align-items:center;gap:8px;font-size:10px;font-weight:800;letter-spacing:.19em;color:#ebcb8d}
+.elf-w3 .hero-season span{width:23px;height:1px;background:currentColor}
+.elf-w3 .hero h1{font:850 clamp(48px,6.4vw,88px)/1.03 Inter,system-ui,sans-serif;letter-spacing:-.065em;max-width:570px;margin:19px 0 15px;text-shadow:0 3px 28px #0019258c}
+.elf-w3 .hero h1 em{font-style:normal;color:#ffd58c}
+.elf-w3 .hero p{font-size:16px;color:#d6e8e9;line-height:1.5;max-width:350px}
+.elf-w3 .hero-ctas{margin-top:23px;gap:10px;align-items:center}
+.elf-w3 .hero-ctas .primary{min-width:210px;min-height:56px;font-size:15px}
+.elf-w3 .hero-ctas .ghost{border:1px solid #b5d6dd65;border-radius:13px;background:#102c3b80;min-height:46px;backdrop-filter:blur(6px);font-size:13px}
+.elf-w3 .hero-foot{font-size:9px;letter-spacing:.15em;color:#a9c5c7}
+.elf-w3 .view>.content.wrap{background:transparent;border:0;border-radius:0;box-shadow:none;margin:0 auto;padding:26px 24px 35px;max-width:1148px;width:100%}
+.elf-w3 .section-title{align-items:end}
+.elf-w3 .section-title h2{font:800 26px/1.15 Inter,system-ui,sans-serif;letter-spacing:-.035em;color:#f9f5e8}
+.elf-w3 .section-title h2>.elf-icon,.elf-w3 .page-banner h1>.elf-icon{display:none}
+.elf-w3 .kicker.dark{color:#e7bd75;font-size:9px;letter-spacing:.17em}
+.elf-w3 .section-subtle{font-size:12px;color:#a9c5c7}
+.elf-w3 .section-gap{margin-top:34px}
+.elf-w3 .date-strip{grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;margin-top:14px}
+.elf-w3 .date{background:linear-gradient(#234a55,#173846);border:1px solid #83c9cf29;border-radius:11px;min-height:49px;color:#f4f6ee;box-shadow:inset 0 1px #ffffff15;transition:transform .17s,filter .17s}
+.elf-w3 .date.live{background:linear-gradient(#245c58,#164140);border:1px solid #7ac2b135}
+.elf-w3 .date.locked{opacity:.45}
+.elf-w3 .date .elf-icon,.elf-w3 .date small{display:none}
+.elf-w3 .date strong{font-size:19px}
+.elf-w3 .date:hover{transform:translateY(-2px);filter:brightness(1.18)}
+.elf-w3 .event-grid{gap:14px;margin-top:15px}
+.elf-w3 .event-card{border:1px solid #96c6ca37!important;border-image:none!important;background:linear-gradient(160deg,#1b4755,#112e3e)!important;border-radius:19px!important;box-shadow:0 8px 20px #02111f60!important;color:#fff!important;overflow:hidden;min-width:0;transition:transform .2s,box-shadow .2s}
+.elf-w3 .event-card:hover{transform:translateY(-3px);box-shadow:0 10px 25px #0006!important}
+.elf-w3 .event-card:active{transform:scale(.98)}
+.elf-w3 .event-art{height:142px;background:radial-gradient(ellipse at 60% 70%,#2f8879,#1c5360 55%,#163e54);position:relative;isolation:isolate;display:grid;place-items:center}
+.elf-w3 .event-art:before{height:100%;background:repeating-linear-gradient(135deg,transparent 0 35px,#ffffff0a 36px 37px,transparent 38px 70px);opacity:.35;z-index:-1}
+.elf-w3 .event-num{top:11px;left:12px;border-radius:99px;background:#092735cb;color:#f3daaa;font-size:9px;letter-spacing:.12em;padding:6px 9px;backdrop-filter:blur(5px)}
+.elf-w3 .event-emblem{display:grid;place-items:center;width:75px;height:75px;border-radius:22px;background:linear-gradient(145deg,#fbe7b5,#c99a51);color:#1c4850;box-shadow:inset 0 2px 0 #fffc,0 8px 18px #05203273;border:1px solid #f8edbc;transform:rotate(-5deg)}
+.elf-w3 .event-glyph{width:49px;height:49px;display:block}
+.elf-w3 .event-body{padding:15px 16px 16px;gap:7px;flex:1;min-height:122px}
+.elf-w3 .event-body h3{font:800 19px/1.15 Inter,system-ui,sans-serif;color:#fff;letter-spacing:-.025em}
+.elf-w3 .event-body p{font-size:12px;color:#b9d3d8!important;line-height:1.4}
+.elf-w3 .event-card .status{margin-top:auto;display:flex;justify-content:space-between;align-self:stretch;background:#184b49;color:#def4e9;border:1px solid #76bea237;border-radius:8px;padding:9px 11px;font-size:11px;text-transform:none}
+.elf-w3 .feature-row{gap:12px}
+.elf-w3 .feature{background:#163645!important;border:1px solid #8cb4b62b!important;border-image:none!important;border-radius:14px!important;color:#eff6f4!important;box-shadow:none!important;padding:17px;min-height:118px}
+.elf-w3 .feature-number{font:800 26px Inter,system-ui,sans-serif;color:#efc785}
+.elf-w3 .feature h3{font-size:15px}
+.elf-w3 .feature p{color:#adc6ca;font-size:12px}
+.elf-w3 .page-banner{min-height:160px;padding:32px max(24px,calc((100vw - 1100px)/2));background-image:linear-gradient(90deg,#0a2538f0,#10314560),url("../../assets/elflympics-village-desktop.avif");background-position:center 39%;border-bottom:1px solid #e3bf7130}
+.elf-w3 .page-banner h1{font:850 clamp(32px,5vw,50px)/1.04 Inter,system-ui,sans-serif;letter-spacing:-.045em;margin:10px 0}
+.elf-w3 .page-banner p{font-size:13px;color:#dcebed;margin:7px 0}
+.elf-w3 .calendar-caption{display:flex;justify-content:space-between;color:#efcd90;font-size:10px;letter-spacing:.18em;font-weight:800;margin:0 1px 14px}
+.elf-w3 .all-events{grid-template-columns:repeat(6,minmax(0,1fr));gap:10px}
+.elf-w3 .all-events button{position:relative;isolation:isolate;display:flex;align-items:center;justify-content:flex-start;text-align:center;min-height:158px;gap:8px;min-width:0;padding:10px 9px 11px;overflow:hidden;background:linear-gradient(152deg,#255666,#153d4c 66%,#112e40)!important;border:1px solid #98c1bd47!important;border-image:none!important;border-radius:16px!important;box-shadow:inset 0 1px #e0faff20,0 5px 0 #061c2c,0 7px 18px #0002!important;color:#fff!important;transition:transform .16s,filter .16s}
+.elf-w3 .all-events button:nth-child(3n+2){background:linear-gradient(145deg,#29634f,#1c4b47 70%,#143a40)!important}
+.elf-w3 .all-events button:nth-child(3n){background:linear-gradient(145deg,#74404b,#4c303f 70%,#34293b)!important}
+.elf-w3 .all-events button:disabled{filter:grayscale(.65);opacity:.45}
+.elf-w3 .all-events button:not(:disabled):hover{transform:translateY(-3px);filter:brightness(1.12)}
+.elf-w3 .all-events button:active{transform:translateY(2px)}
+.elf-w3 .all-events .tile-header{width:100%;display:flex;justify-content:space-between;align-items:center}
+.elf-w3 .day-number{font:800 17px/1 Inter,system-ui,sans-serif;color:#f7d6a3;letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+.elf-w3 .tile-state{height:19px;display:flex;align-items:center}
+.elf-w3 .tile-state .elf-icon{width:20px;height:20px}
+.elf-w3 .tile-emblem{display:grid;place-items:center;width:44px;height:44px;border-radius:12px;color:#ffe5b3;background:#ffffff14;border:1px solid #f9e5b72b}
+.elf-w3 .tile-emblem .event-glyph{width:29px;height:29px}
+.elf-w3 .all-events strong{font:750 13px/1.15 Inter,system-ui,sans-serif;color:#fff;overflow-wrap:anywhere;max-width:100%}
+.elf-w3 .all-events small{margin-top:auto;color:#f0cf95!important;font-size:9px;font-weight:850;letter-spacing:.12em}
+.elf-w3 .bottom-nav{position:sticky;bottom:0;display:flex;width:min(100%,600px);align-self:center;border:1px solid #a1c6c634;border-bottom:0;border-radius:20px 20px 0 0;background:#092734f5;backdrop-filter:blur(16px);padding:8px 12px calc(8px + env(safe-area-inset-bottom));box-shadow:0 -8px 24px #0004;min-height:74px}
+.elf-w3 .bottom-nav button{flex:1;min-width:0;border-radius:12px;padding:6px 8px;color:#a4c4c8;gap:5px;min-height:56px}
+.elf-w3 .bottom-nav button.active{background:#23524e;color:#ffe1a3;box-shadow:inset 0 0 0 1px #e5c78435}
+.elf-w3 .bottom-nav button .nav-mark,.elf-w3 .bottom-nav button.active .nav-mark{width:28px;height:28px;border:0!important;border-radius:0!important;background:transparent!important;padding:0;box-shadow:none;filter:none;outline:0}
+.elf-w3 .bottom-nav .nav-mark .elf-icon{background-color:transparent!important;border-radius:0}
+.elf-w3 .bottom-nav .nav-label{font-size:10px}
+.elf-w3 footer{background:transparent;padding:11px 8px;font-size:8px;color:#86a6ac}
+.elf-w3 .dialog{background:transparent;border:0;border-radius:22px;overflow:visible;box-shadow:none;max-height:90dvh}
+.elf-w3 .modal{padding:24px 22px!important;border:18px solid transparent!important;border-image:var(--elf-snow) 14 14 17 14 fill / 18px 18px 22px 18px / 0 stretch!important;filter:drop-shadow(0 12px 22px #001722a0);max-height:88dvh;overflow:auto}
+.elf-w3 .modal h2{font:850 30px/1.05 Inter,system-ui,sans-serif;letter-spacing:-.04em;margin:12px 0}
+.elf-w3 .modal p{font-size:14px}
+.elf-w3 .modal .close{width:36px;height:36px;font-size:25px;line-height:1;right:3px;top:3px;padding:0 0 4px}
+.elf-w3 .modal .result-panel{background:#e0ead6!important;border:1px solid #a6baa1!important;border-image:none!important;border-radius:11px!important;padding:11px!important;font-size:14px}
+.elf-w3 .modal .notice{background:#f4e7cd;border:0;border-radius:9px;padding:11px}
+.elf-w3 .modal .race-rules{font-size:14px;border-color:#c8bda1}
+.elf-w3 .modal .action-row{margin-top:10px}
+.elf-w3 .race-dialog{border-radius:18px;background:#0b2532}
+.elf-w3 .race-head{background:#0a2734;border-color:#43605c}
+.elf-w3 .race-head strong{font:800 18px Inter,system-ui,sans-serif;letter-spacing:-.03em}
+.elf-w3 .race-head small{font-size:9px}
+.elf-w3 .profile-card,.elf-w3 .callout,.elf-w3 .table-wrap,.elf-w3 .empty{border-image:none!important;border:1px solid #82aeb94a!important;border-radius:14px!important;background:#173c4a!important;color:#e9f5f4!important}
+.elf-w3 .profile-card h2,.elf-w3 .profile-card p{color:#e9f5f4}
+.elf-w3 .profile-card,.elf-w3 .callout,.elf-w3 .empty{padding:20px}
+.elf-w3 .table-wrap td{border-bottom:1px solid #42616d}
+.elf-w3 .table-wrap tr.me{background:#315a54}
+.elf-w3 .table-wrap td.num{color:#efd099}
+.elf-w3 .view:not([hidden]){animation:w3-enter .25s ease-out}
+@keyframes w3-enter{from{opacity:.5;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media(max-width:900px){.elf-w3 .all-events{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:600px){
+ .elf-w3 .masthead{min-height:57px;padding:7px 16px}
+ .elf-w3 .masthead .brand img.brand-logo{width:174px}
+ .elf-w3 .hero{min-height:375px;background-image:linear-gradient(180deg,#071e2d10 0%,#071e2d22 28%,#071e2dba 67%,#071e2d 100%),url("../../assets/elflympics-village-mobile.avif");background-position:center 43%}
+ .elf-w3 .hero-content{padding:103px 19px 52px}
+ .elf-w3 .hero h1{font-size:clamp(40px,11vw,58px);margin:13px 0 10px;max-width:340px}
+ .elf-w3 .hero p{font-size:14px;margin:6px 0 13px;max-width:280px}
+ .elf-w3 .hero-ctas{margin-top:13px;gap:7px}
+ .elf-w3 .hero-ctas .primary{min-width:0;flex:1;min-height:49px;font-size:13px;padding-left:8px;padding-right:8px;gap:5px}
+ .elf-w3 .hero-ctas .ghost{min-height:43px;padding:9px 12px;font-size:12px}
+ .elf-w3 .hero-foot{padding:12px 19px;font-size:7px}
+ .elf-w3 .view>.content.wrap{padding:19px 15px 25px;margin:0 auto}
+ .elf-w3 .section-title{gap:7px;align-items:center}
+ .elf-w3 .section-title h2{font-size:22px}
+ .elf-w3 .section-subtle{font-size:10px}
+ .elf-w3 .section-gap{margin-top:25px}
+ .elf-w3 .date-strip{grid-template-columns:repeat(8,minmax(0,1fr));gap:5px}
+ .elf-w3 .date{min-height:37px;border-radius:9px}
+ .elf-w3 .date strong{font-size:15px}
+ .elf-w3 .event-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .elf-w3 .event-card{border-radius:14px!important}
+ .elf-w3 .event-art{height:95px}
+ .elf-w3 .event-emblem{width:52px;height:52px;border-radius:15px}
+ .elf-w3 .event-glyph{width:33px;height:33px}
+ .elf-w3 .event-num{top:6px;left:7px;font-size:7px;padding:4px 6px}
+ .elf-w3 .event-body{padding:11px 10px;min-height:107px;gap:5px}
+ .elf-w3 .event-body h3{font-size:15px}
+ .elf-w3 .event-body p{font-size:11px}
+ .elf-w3 .event-card .status{font-size:10px;padding:7px 8px}
+ .elf-w3 .page-banner{min-height:129px;padding:23px 16px;background-image:linear-gradient(90deg,#0a2538e5,#10314560),url("../../assets/elflympics-village-mobile.avif")}
+ .elf-w3 .page-banner h1{font-size:31px}
+ .elf-w3 .all-events{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+ .elf-w3 .all-events button{min-height:136px;border-radius:13px!important;padding:8px 6px 10px;gap:6px}
+ .elf-w3 .day-number{font-size:15px}
+ .elf-w3 .tile-emblem{width:36px;height:36px;border-radius:10px}
+ .elf-w3 .tile-emblem .event-glyph{width:24px;height:24px}
+ .elf-w3 .all-events strong{font-size:12px}
+ .elf-w3 .all-events small{font-size:8px}
+ .elf-w3 .feature-row{grid-template-columns:1fr}
+ .elf-w3 .feature{min-height:0;padding:13px 14px}
+ .elf-w3 .feature-number{font-size:19px}
+ .elf-w3 .feature h3{margin:5px 0}
+ .elf-w3 .race-dialog{width:100%;height:100dvh;max-width:100%;max-height:100dvh;border-radius:0}
+}
+@media(max-width:340px){.elf-w3 .all-events{grid-template-columns:repeat(2,minmax(0,1fr))}.elf-w3 .event-grid{grid-template-columns:1fr}}
+/* Jigsaw: deliberate hierarchy, actual practice artwork, compact configuration. */
+.elf-w3.elf-cozy-jigsaw{background:#0a2534;color:#fff}
+.elf-w3.elf-cozy-jigsaw .hud{background:linear-gradient(#194752,#0c303c);border-bottom:1px solid #b9dddb30;min-height:66px}
+.elf-w3.elf-cozy-jigsaw .titleStack h1{font:850 23px/1 Inter,system-ui,sans-serif;letter-spacing:.04em}
+.elf-w3.elf-cozy-jigsaw .titleEdition{font-size:8px;color:#e9c988}
+.elf-w3.elf-cozy-jigsaw .puzzleName{font-size:11px;color:#bfd8db;line-height:1.4}
+.elf-w3.elf-cozy-jigsaw .raceHud{background:#173e46;border-color:#83b6b132;padding:7px 12px;gap:24px}
+.elf-w3.elf-cozy-jigsaw .raceHud small{font-size:9px;color:#bbd8d8}
+.elf-w3.elf-cozy-jigsaw .raceHud strong{font-size:15px;color:#fff}
+.elf-w3.elf-cozy-jigsaw .sheet,.elf-w3.elf-cozy-jigsaw .winOverlay{background:radial-gradient(ellipse at center,#18394495,#021620e6);backdrop-filter:blur(7px)}
+.elf-w3.elf-cozy-jigsaw .howToPanel{width:min(440px,calc(100vw - 18px));padding:11px 16px 16px;border:18px solid transparent!important;border-image:var(--elf-snow) 14 14 17 14 fill / 18px 18px 22px 18px / 0 stretch!important;filter:drop-shadow(0 16px 30px #00132090);max-height:calc(100dvh - 14px);overflow:auto}
+.elf-w3.elf-cozy-jigsaw .jigsaw-banner{position:relative;height:clamp(86px,16vh,133px);margin:0 0 13px;border-radius:13px;background:radial-gradient(ellipse at 60% 70%,#2f8879,#1c5360 55%,#163e54);display:grid;place-items:center;box-shadow:inset 0 0 0 1px #534e3625}
+.elf-w3.elf-cozy-jigsaw .jigsaw-label{position:absolute;right:9px;bottom:8px;color:#fff1d6;font:800 9px Inter,system-ui,sans-serif;letter-spacing:.12em;background:#0b2839c9;padding:6px 8px;border-radius:7px}
+.elf-w3.elf-cozy-jigsaw #howToBack{top:17px;left:21px;width:37px;height:37px;z-index:2;font-size:22px;padding-bottom:4px}
+.elf-w3.elf-cozy-jigsaw .howToHeading{margin:0 0 13px;text-align:center}
+.elf-w3.elf-cozy-jigsaw .howToHeading span{font-size:9px;letter-spacing:.14em}
+.elf-w3.elf-cozy-jigsaw .howToHeading h2{font:850 clamp(25px,7vw,34px)/1.1 Inter,system-ui,sans-serif;letter-spacing:-.045em;color:#283d3d!important;margin:5px 0}
+.elf-w3.elf-cozy-jigsaw .howToCopy{margin:0 0 12px;display:grid;gap:7px;text-align:center}
+.elf-w3.elf-cozy-jigsaw .howToCopy p:not(.quick-intro):not(#challengeRules){display:none}
+.elf-w3.elf-cozy-jigsaw .howToCopy .quick-intro{display:block!important}
+.elf-w3.elf-cozy-jigsaw .howToCopy strong{font:800 13px Inter,system-ui,sans-serif}
+.elf-w3.elf-cozy-jigsaw .howToCopy span{font:600 12px/1.4 Inter,system-ui,sans-serif;color:#4a5755!important}
+.elf-w3.elf-cozy-jigsaw .howToCopy #challengeRules{background:#e4ead6;border-radius:9px;padding:9px 10px}
+.elf-w3.elf-cozy-jigsaw .modeButtons{display:grid;grid-template-columns:1fr;gap:7px}
+.elf-w3.elf-cozy-jigsaw .modeButtons .assetAction{flex-direction:column;gap:2px;min-height:59px;padding:10px 12px 15px;font:850 16px/1.1 Inter,system-ui,sans-serif}
+.elf-w3.elf-cozy-jigsaw .modeButtons .assetAction small{font-size:10px;font-weight:600;opacity:.93}
+.elf-w3.elf-cozy-jigsaw #choosePractice{border-image:var(--elf-pine) 15 15 22 15 fill / 15px 15px 22px 15px / 0 stretch!important}
+.elf-w3.elf-cozy-jigsaw #chooseOfficial{border-image:var(--elf-cranberry) 14 14 21 14 fill / 14px 14px 21px 14px / 0 stretch!important}
+.elf-w3.elf-cozy-jigsaw .artSelector{margin:6px 0;gap:8px}
+.elf-w3.elf-cozy-jigsaw .artSelector label{font-size:13px;font-weight:750}
+.elf-w3.elf-cozy-jigsaw .artSelector select{background:#fffbeb;border:1px solid #789789;border-radius:10px;min-height:39px;font:700 14px Inter,system-ui,sans-serif}
+.elf-w3.elf-cozy-jigsaw .artChoice{border:2px solid #c0c6a9;border-radius:12px;background:#fffae9;font-size:11px}
+.elf-w3.elf-cozy-jigsaw .artChoice[aria-pressed=true]{border-color:#237b60;outline:2px solid #237b60;outline-offset:1px}
+.elf-w3.elf-cozy-jigsaw .artChoice img{border-radius:7px;max-height:108px;object-fit:cover}
+.elf-w3.elf-cozy-jigsaw #selectedMode{font-size:15px}
+.elf-w3.elf-cozy-jigsaw #changeMode{min-height:39px;justify-self:start;font-size:11px}
+.elf-w3.elf-cozy-jigsaw #startPuzzleButton{width:100%;min-height:52px;font:800 15px Inter,system-ui,sans-serif}
+.elf-w3.elf-cozy-jigsaw #loadStatus{font-size:10px;min-height:0;margin:7px 0 2px}
+.elf-w3.elf-cozy-jigsaw .optionsPanel,.elf-w3.elf-cozy-jigsaw .completePanel{border:18px solid transparent!important;border-image:var(--elf-snow) 14 14 17 14 fill / 18px 18px 22px 18px / 0 stretch!important;filter:drop-shadow(0 16px 30px #00132090);padding:15px 18px}
+.elf-w3.elf-cozy-jigsaw .panelHeading h2,.elf-w3.elf-cozy-jigsaw .completePanel h1{font:850 27px Inter,system-ui,sans-serif;letter-spacing:-.04em}
+.elf-w3.elf-cozy-jigsaw .settingButton{background:#dbe7d6;border:1px solid #a9bc9b;border-radius:11px}
+.elf-w3.elf-cozy-jigsaw .settingIcon{background:var(--elf-pine) center/contain no-repeat}
+.elf-w3.elf-cozy-jigsaw .completePanel .finalTime{font-size:14px!important;background:#e6ebd8;padding:12px;border-radius:10px}
+.elf-w3.elf-cozy-jigsaw .finalTime strong{display:block;font-size:32px;line-height:1.2;font-weight:850}
+@media(max-height:620px){.elf-w3.elf-cozy-jigsaw .jigsaw-banner{height:74px}.elf-w3.elf-cozy-jigsaw .howToPanel{padding:7px 12px 10px}.elf-w3.elf-cozy-jigsaw .howToHeading{margin-bottom:7px}.elf-w3.elf-cozy-jigsaw .howToCopy{gap:5px}.elf-w3.elf-cozy-jigsaw .modeButtons .assetAction{min-height:48px}}
+@media(prefers-reduced-motion:reduce){.elf-w3 *, .elf-w3 *::before,.elf-w3 *::after{animation:none!important;transition:none!important}}
+
+/* Final contrast and density pass following mobile screenshot review. */
+.elf-w3 .bottom-nav button .nav-mark,.elf-w3 .bottom-nav button.active .nav-mark{width:31px;height:31px;border-radius:9px!important;background:#ebdfc2!important;padding:3px!important;box-shadow:inset 0 1px 1px #fff7!important}
+.elf-w3 .bottom-nav button:not(.active) .nav-mark{background:#c3d5cf!important}
+.elf-w3 .bottom-nav button.active .nav-mark{background:#f7d69d!important}
+.elf-w3 .bottom-nav .nav-label{font-size:11px}
+.elf-w3 .hero h1{text-shadow:0 3px 20px #071e2d85}
+.elf-w3 .date-strip .date.live.current{outline:2px solid #edc583;outline-offset:1px}
+.elf-w3.elf-cozy-jigsaw #howToSheet:has(#modeButtons:not([hidden])) #loadStatus:empty{display:none}
+@media(max-width:600px){
+ .elf-w3 .hero{min-height:348px}
+ .elf-w3 .hero-content{padding-top:76px}
+}
+
+.elf-w3.elf-cozy-jigsaw .jigsaw-banner .event-emblem{width:60px;height:60px;border-radius:17px}.elf-w3.elf-cozy-jigsaw .jigsaw-banner .event-glyph{width:40px;height:40px}

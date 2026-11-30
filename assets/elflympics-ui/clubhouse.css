@@ -1,0 +1,42 @@
+/* Clubhouse: today's challenge and championship standings, not a second calendar. */
+.elf-w3 .clubhouse-banner{background:linear-gradient(90deg,#071e2def,#071e2da3),url("../../assets/elflympics-village-desktop.avif") center 45%/cover;border-bottom:1px solid #e3bf7166;padding:24px 18px 20px}
+.clubhouse-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.clubhouse-kicker{color:#856027;font:700 10px/1.2 Fredoka,system-ui,sans-serif;letter-spacing:.11em;display:block}
+.clubhouse-banner .clubhouse-kicker{color:#ffdb96}
+.clubhouse-heading h1{font:600 clamp(28px,5vw,48px)/1.05 Fredoka,system-ui,sans-serif;color:#fff;margin:5px 0 4px}
+.clubhouse-heading p{color:#d4e9ee;margin:0;font:500 13px/1.3 Fredoka,system-ui,sans-serif}
+.clubhouse-heading button{white-space:nowrap;flex:none}
+.clubhouse-content{padding-top:15px!important}
+.clubhouse-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;align-items:start}
+.elf-w3.elf-frost-ui .clubhouse-panel{min-width:0;background:transparent;border:1px solid transparent;border-image:var(--frost-panel) 60 52 48 52 fill / 22px 18px 17px 18px / 0 stretch;color:#23415d;padding:21px 15px 16px}
+.clubhouse-panel-title{display:flex;align-items:center;gap:9px;margin-bottom:10px}
+.clubhouse-panel-title>.elf-icon{width:36px;height:36px;flex:0 0 36px}
+.clubhouse-panel-title h2{font:600 clamp(20px,4.5vw,29px)/1.1 Fredoka,system-ui,sans-serif;color:#23415d;margin:2px 0}
+.clubhouse-event{display:grid;grid-template-columns:48px minmax(0,1fr);gap:8px;align-items:center;background:#cce6f3;border:1px solid #a7c8db;border-radius:12px;padding:9px;margin:8px 0 12px}
+.clubhouse-event-mark{display:grid;place-items:center;width:48px;height:48px;background:#eff9ff;border:1px solid #b6d2e3;border-radius:10px;color:#315e82}
+.clubhouse-event-mark svg{width:32px;height:32px}
+.clubhouse-event-copy strong{font:600 13px/1.15 Fredoka,system-ui,sans-serif}
+.clubhouse-event-copy p{font-size:12px;line-height:1.35;margin:4px 0 0}
+.clubhouse-event .clubhouse-play{grid-column:1/-1;min-height:43px;padding:8px 10px 12px}
+.clubhouse-board-heading{display:flex;justify-content:space-between;align-items:center;gap:6px}
+.clubhouse-board-heading h3{margin:0;font:600 16px/1.1 Fredoka,system-ui,sans-serif}
+.elf-frost-ui .clubhouse-small{font-size:11px;padding:6px 9px 9px;min-height:34px;white-space:nowrap}
+.clubhouse-board{margin-top:5px;overflow-x:auto;min-height:80px}
+.clubhouse-board table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:13px;color:#23415d}
+.clubhouse-board th{font-size:10px;letter-spacing:.02em;text-align:left;padding:7px 4px;background:#cce5f2}
+.clubhouse-board th:first-child{width:61px}.clubhouse-board th:last-child{width:72px;text-align:right}
+.clubhouse-board td{border-bottom:1px solid #b4cede;padding:8px 4px;overflow-wrap:anywhere;color:#23415d}
+.clubhouse-board td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.clubhouse-board .rank-cell{display:flex;align-items:center;gap:3px}
+.clubhouse-board .rank-cell .elf-icon{width:22px;height:22px;flex:0 0 22px}
+.clubhouse-board tr.me{background:#d7ebf5}
+.clubhouse-empty{font:500 14px/1.35 Fredoka,system-ui,sans-serif;color:#4b6275;margin:8px 0;text-align:center;padding:9px 4px}
+.clubhouse-board>button{display:block;margin:0 auto}
+.clubhouse-footnote{font-size:11px;color:#4b6275;margin:12px 0 0}
+.clubhouse-bottom{display:flex;justify-content:center;gap:9px;margin:12px 0}
+
+@media(max-width:700px){.clubhouse-grid{grid-template-columns:1fr;gap:9px}.elf-w3 .clubhouse-banner{padding:12px 12px 11px;background-image:linear-gradient(90deg,#071e2ded,#071e2d99),url("../../assets/elflympics-village-mobile.avif")}.clubhouse-heading h1{font-size:28px}.clubhouse-heading .ghost{min-height:36px;font-size:11px;padding:6px 9px 10px}.clubhouse-content{padding:9px 10px!important}.elf-w3.elf-frost-ui .clubhouse-panel{padding:18px 12px 13px}.clubhouse-panel-title{margin-bottom:5px}.clubhouse-panel-title>.elf-icon{width:31px;height:31px;flex-basis:31px}.clubhouse-event{margin:5px 0 6px;padding:7px;grid-template-columns:42px 1fr}.clubhouse-event-mark{width:42px;height:42px}.clubhouse-board{min-height:56px}.clubhouse-bottom{margin:7px 0}}
+
+.clubhouse-bottom{align-items:center;justify-content:space-between;gap:10px}.clubhouse-live-status{font:500 12px/1.3 Fredoka,system-ui,sans-serif;color:#d6e8ef;flex:1;min-width:0}@media(max-width:700px){.clubhouse-live-status{font-size:11px}}
+
+.clubhouse-bottom{justify-content:center}.clubhouse-live-status{text-align:center}

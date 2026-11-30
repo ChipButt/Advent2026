@@ -1,0 +1,187 @@
+/* W5 shared two-step event entry. No gameplay controls are replaced. */
+.elf-frost-ui .event-flow-dialog{width:min(94vw,470px);max-height:94dvh;overflow:visible}
+.elf-frost-ui .event-flow-dialog .entry-flow{height:min(670px,90dvh);max-height:90dvh;display:flex;flex-direction:column;gap:10px;overflow:hidden;padding:31px 28px 27px!important;text-align:center;box-sizing:border-box}
+.entry-heading{flex:none;display:grid;justify-items:center;gap:5px}
+.entry-emblem{width:51px;height:51px;display:grid;place-items:center;background:#c7e5f2;border:1px solid #98bed4;border-radius:14px;color:#315c82}
+.entry-emblem svg{width:32px;height:32px}
+.elf-frost-ui .entry-flow h2{font-size:clamp(24px,6vw,31px)!important;line-height:1.06;margin:3px 0!important}
+.elf-frost-ui .entry-flow h3{font-size:17px;margin:3px 0 0!important;font-weight:800}
+.entry-content{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;padding:0 2px;scrollbar-width:thin}
+.entry-description{font-size:14px!important;line-height:1.35!important;margin:5px 0 12px!important}
+.entry-instructions{margin:0;padding:0;list-style:none;display:grid;gap:8px;text-align:left;counter-reset:rule}
+.entry-instructions li{counter-increment:rule;display:grid;grid-template-columns:25px 1fr;align-items:start;gap:9px;font-size:13px;line-height:1.4;color:#294b67}
+.entry-instructions li::before{content:counter(rule);display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#d0e8f5;color:#325b80;font-weight:850}
+.elf-frost-ui .entry-note{font-size:12px!important;line-height:1.35!important;background:#d4eaf5;border-radius:9px;padding:10px;margin:12px 0 0!important}
+.entry-footer{flex:none;display:flex;flex-direction:column;align-items:center;gap:7px}
+.entry-actions{display:grid;gap:6px;width:100%}
+.elf-frost-ui .entry-actions button{width:100%;min-height:48px;font-size:16px;padding:10px 14px 14px;line-height:1.15}
+.elf-frost-ui .entry-back,.entry-back{display:block;isolation:isolate;position:relative;appearance:none;width:118px;min-height:38px;margin:0 auto;border:0!important;background:transparent!important;color:#fff!important;box-shadow:none!important;font:800 13px/1.15 system-ui,sans-serif;padding:8px 10px 11px;text-shadow:0 1px 2px #5b1723;cursor:pointer}
+.entry-back::before{content:"";position:absolute;inset:0;z-index:-1;border:1px solid transparent;border-image:var(--frost-red) 40 40 32 40 fill / 12px 13px 11px 13px / 0 stretch;filter:none;pointer-events:none}
+.entry-back:hover::before{border-image-source:var(--frost-red-hover);filter:none}
+.entry-back:active::before{border-image-source:var(--frost-red-pressed)}
+.elf-frost-ui .entry-flow .entry-field{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0;color:#294b67;text-align:left;font-size:13px}
+.entry-field select{min-height:39px;max-width:62%;font:750 13px system-ui,sans-serif;color:#23415d;background:#eff9fd;border:1px solid #95b7cf;border-radius:8px;padding:6px 8px}
+.entry-pictures{border:0;margin:7px 0;padding:0;text-align:left;color:#294b67;font-size:13px;font-weight:750}
+#entryPictures{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:7px}
+.elf-frost-ui .entry-picture{position:relative;margin:0!important;display:grid;gap:4px;text-align:center;background:#e5f4fc;border:2px solid #b2cfe0;border-radius:10px;padding:4px;cursor:pointer}
+.entry-picture img{width:100%;height:clamp(61px,11vh,95px);object-fit:cover;border-radius:6px}
+.elf-frost-ui .entry-picture input{position:absolute;opacity:0;width:1px;height:1px;min-height:0}
+.entry-picture:has(input:checked){border-color:#397eb0;outline:1px solid #397eb0}
+.entry-picture:has(input:focus-visible){outline:3px solid #c58b39}
+.entry-picture span{font-size:11px;line-height:1.15}
+.entry-fixed{background:#d1e9f5;color:#315b7c;font-weight:800;border-radius:10px;padding:18px;margin:13px 0}
+.entry-error{color:#9c2836;font-size:12px}
+.race-loading{position:absolute;inset:60px 0 0;z-index:5;background:#0b2534;color:#e6f4fc;display:grid;place-content:center;justify-items:center;gap:12px;padding:24px;text-align:center}
+.race-loading p{font-size:15px;font-weight:750}
+.elf-frost-ui.elf-cozy-jigsaw #howToBack.entry-back{position:relative;inset:auto;z-index:auto;width:118px;height:auto;margin:9px auto 0;min-height:38px;color:white!important}
+.elf-cozy-jigsaw #howToBack.entry-back[hidden]{display:none!important}
+@media(max-height:650px){.elf-frost-ui .event-flow-dialog .entry-flow{height:92dvh;max-height:92dvh;padding:24px 22px 20px!important;gap:6px}.entry-emblem{width:36px;height:36px}.entry-emblem svg{width:24px;height:24px}.entry-actions{gap:3px}.elf-frost-ui .entry-actions button{min-height:42px;font-size:14px}.entry-footer{gap:4px}}
+
+/* Programmatic heading focus does not draw a button focus ring. */
+#entryStepTitle:focus{outline:none}
+
+/* W5.2 — centred selection values with a balanced arrow inset. */
+.elf-frost-ui .entry-field select,.elf-frost-ui.elf-cozy-jigsaw .artSelector select{appearance:none;-webkit-appearance:none;text-align:center;text-align-last:center;padding-inline:25px;min-width:100px;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 12 12'%3E%3Cpath d='m2 4 4 4 4-4' fill='none' stroke='%2323415d' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 8px center;background-size:12px 12px;}
+.elf-frost-ui .entry-field select option,.elf-frost-ui.elf-cozy-jigsaw .artSelector select option{text-align:center;}
+
+/* W6: real gameplay, no instructional mockups. */
+.elf-frost-ui .event-flow-dialog .entry-flow{height:min(760px,94dvh);max-height:94dvh;gap:8px}
+.entry-flow:has(#entryHow:not([hidden])) .entry-emblem{display:none}
+.entry-flow:has(#entryHow:not([hidden])) .entry-heading{gap:2px}
+.entry-flow:has(#entryHow:not([hidden])) .entry-heading h2{margin:1px 0!important}
+.entry-demo{position:relative;isolation:isolate;overflow:hidden;height:clamp(210px,43dvh,365px);background:#092635;border:2px solid #7aa4bf;border-radius:14px;box-shadow:inset 0 0 0 1px #c3ebf7;pointer-events:none}
+.entry-demo iframe{position:absolute;left:50%;top:50%;width:390px;height:540px;border:0;transform-origin:center;pointer-events:none;opacity:0;background:#092635}
+.entry-demo.is-ready iframe{opacity:1;transition:opacity .2s}
+.demo-loading{position:absolute;inset:0;display:grid;place-items:center;color:#d9eef8;font-size:13px;text-align:center;padding:16px}
+.demo-loading[hidden]{display:none!important}
+.demo-label{position:absolute;left:8px;bottom:8px;border-radius:5px;background:#091d2be6;color:#e9f7ff;padding:5px 8px;font-size:9px;font-weight:850;letter-spacing:.08em}
+#entryHow .entry-description{font:800 clamp(15px,4vw,18px)/1.3 system-ui,sans-serif!important;margin:10px 0 6px!important;color:#23415d!important;text-align:center}
+#entryHow .entry-note[hidden]{display:none!important}
+@media(max-height:650px){.entry-demo{height:clamp(130px,36dvh,240px)}.elf-frost-ui .event-flow-dialog .entry-flow{height:94dvh;max-height:94dvh}}
+@media(prefers-reduced-motion:reduce){.entry-demo iframe{transition:none!important}}
+
+/* W7: Jigsaw uses a full-bleed real gameplay stage with its own timed text overlays. */
+.entry-demo[data-game="jigsaw"]{height:clamp(235px,52dvh,438px);border:0;box-shadow:none;border-radius:12px;background:#3e3028}
+.entry-demo[data-game="jigsaw"] iframe{left:0;top:0;width:100%;height:100%;transform:none!important;background:transparent}
+.entry-demo[data-game="jigsaw"] .demo-label,#entryHow:has(.entry-demo[data-game="jigsaw"]) #eventDescription{display:none!important}
+@media(max-height:650px){.entry-demo[data-game="jigsaw"]{height:clamp(175px,45dvh,285px)}}
+
+/* W9: fitted gameplay tutorial view, with instructions over the actual scene. */
+.entry-demo[data-guided="true"]{height:auto;aspect-ratio:390/540;width:min(100%,37dvh,340px);max-width:100%;margin:0 auto;border:0;box-shadow:none;background:#e4f2fb;border-radius:12px}
+.entry-demo[data-guided="true"] .demo-label,#entryHow:has(.entry-demo[data-guided="true"]) #eventDescription{display:none!important}
+.entry-demo[data-guided="true"] .guided-caption{top:5px;bottom:auto;--judge-w:clamp(55px,24%,84px);z-index:20}
+.entry-demo[data-guided="true"] .guided-caption.guided-bottom{top:auto!important;bottom:6px!important}
+.entry-demo[data-guided="true"] .guided-caption .elf-judge-bubble{font-size:clamp(12px,3.3vw,15px);padding:8px 10px}
+@media(max-height:650px){.entry-demo[data-guided="true"]{width:min(100%,29dvh,250px)}}
+
+.demo-loading.guided-text-fallback{inset:auto 7px 7px;display:block;background:#fffdf8;color:#264863;border:2px solid #81b4d1;border-radius:14px;padding:10px;font:600 14px/1.3 Nunito,ui-rounded,system-ui,sans-serif;z-index:21;box-shadow:0 3px 9px #0003}
+
+/* W9.1 — don't fade in any frame until the first prepared scene is ready. */
+.entry-demo[data-guided="true"] iframe{visibility:hidden;opacity:0;transition:none!important}
+.entry-demo[data-guided="true"].is-ready iframe{visibility:visible;opacity:1}
+
+/* W9.4: persistent tutorial navigation, outside the non-interactive game iframe. */
+.demo-step-nav{display:flex;align-items:center;justify-content:space-between;gap:9px;max-width:340px;margin:5px auto 0;width:100%;height:42px;color:#23435d}.demo-step-nav button{appearance:none;display:flex;align-items:center;justify-content:center;gap:4px;min-width:40px;height:40px;padding:4px 8px;border:1px solid #86afc8;border-radius:11px;background:#eff8ff;color:#23435d;box-shadow:0 2px 0 #8fb1c9;font:800 12px/1 system-ui,sans-serif;cursor:pointer}.demo-step-nav button:disabled{opacity:.4;cursor:default;box-shadow:none}.demo-step-nav button:active:not(:disabled){transform:translateY(1px)}.demo-step-nav button:focus-visible{outline:2px solid #1b709c;outline-offset:2px}.demo-step-nav svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}.demo-step-center{display:flex;align-items:center;justify-content:center;gap:8px;flex:1;min-width:0}.demo-step-center #demoStepStatus{font:800 12px/1.2 system-ui,sans-serif;text-align:center}.demo-step-center #demoReplay{height:30px;min-width:0;box-shadow:none;font-size:10px;padding:4px 6px}.demo-step-center #demoReplay svg{width:14px;height:14px}.entry-demo[data-game="jigsaw"][data-guided="true"]{width:100%;height:clamp(205px,45dvh,390px);aspect-ratio:auto;background:#3e3028}.entry-demo[data-game="jigsaw"][data-guided="true"] iframe{width:100%;height:100%;left:0;top:0;transform:none!important}@media(max-height:650px){.demo-step-nav{height:34px;margin-top:3px}.demo-step-nav button{height:32px;min-width:36px}.demo-step-center #demoReplay{height:27px}.entry-demo[data-game="jigsaw"][data-guided="true"]{height:clamp(150px,37dvh,260px)}}
+
+/* W9.5: keep the tutorial navigation in the fixed footer, never below a scrollable demo. */
+.elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) .entry-content{display:flex;flex-direction:column;overflow:hidden;min-height:0;padding:0}
+#entryHow:not([hidden]){display:flex;flex:1;flex-direction:column;min-height:0;overflow:hidden;justify-content:center}
+.elf-frost-ui #entryHow:not([hidden]) .entry-demo[data-guided="true"]{flex:1 1 auto;min-height:0;max-height:100%;width:100%;height:auto;max-width:340px;aspect-ratio:auto;margin:0 auto}
+.elf-frost-ui #entryHow:not([hidden]) .entry-demo[data-game="jigsaw"]{max-width:none;max-height:390px}
+.elf-frost-ui #demoNav{flex:none;display:flex;max-width:340px;width:100%;height:44px;margin:0 auto;gap:5px}
+.elf-frost-ui #demoNav[hidden]{display:none!important}
+.elf-frost-ui #demoNav button.iconButton{flex:none;display:flex;align-items:center;justify-content:center;width:44px;min-width:44px;height:44px;min-height:44px;padding:9px 10px 12px!important;border-image-width:12px 12px 10px 12px!important;text-shadow:none!important}
+.elf-frost-ui #demoNav button img{width:20px;height:20px;object-fit:contain;filter:brightness(.42) saturate(.7)!important}
+.elf-frost-ui #demoNav #demoNext img{transform:scaleX(-1)}
+.elf-frost-ui #demoNav #demoReplay{width:auto;min-width:78px;padding-inline:9px!important;font-size:12px;gap:4px}
+.elf-frost-ui #demoNav #demoReplay img{width:17px;height:17px}
+.elf-frost-ui #demoNav #demoStepStatus{font-size:12px;white-space:nowrap}
+.elf-frost-ui #demoNav .demo-step-center{gap:5px}
+@media(max-width:350px){.elf-frost-ui #demoNav #demoStepStatus{font-size:10px;white-space:normal}.elf-frost-ui #demoNav #demoReplay{min-width:68px;font-size:11px}.elf-frost-ui #demoNav button.iconButton{min-width:38px;width:38px}.elf-frost-ui #demoNav #demoReplay{width:auto}}
+@media(max-height:650px){.elf-frost-ui #demoNav{height:39px}.elf-frost-ui #demoNav button.iconButton{height:39px;min-height:39px}.elf-frost-ui #entryHow:not([hidden]) .entry-demo[data-game="jigsaw"]{max-height:285px}}
+
+/* W9.6: no visible step counter; retain three evenly spaced playback controls. */
+.elf-frost-ui #demoNav .demo-step-center{justify-content:center;flex:1}
+
+/* W9.7: render hidden warm scenes at their actual layout size, then swap only when ready. */
+#eventDialog[data-warming="true"]:not([open]){display:block!important;position:fixed!important;inset:0!important;margin:auto!important;visibility:hidden!important;pointer-events:none!important;z-index:-1!important;}
+.entry-demo[data-guided="true"].is-ready iframe:not([data-active="true"]){visibility:hidden!important;opacity:0!important;}
+.entry-demo iframe.demo-buffer[data-active="false"]{visibility:hidden!important;opacity:0!important;pointer-events:none!important;}
+.entry-demo iframe.demo-buffer[data-game="jigsaw"]{width:100%;height:100%;left:0;top:0;transform:none!important;}
+.entry-demo iframe.demo-buffer:not([data-game="jigsaw"]){width:390px;height:540px;left:50%;top:50%;transform-origin:center;}
+
+/* W9.7: a stable virtual Jigsaw canvas avoids a resize invalidating a prepared drag. */
+#entryDemo iframe.demo-buffer[data-game="jigsaw"]{width:340px!important;height:350px!important;left:50%!important;top:50%!important;transform:var(--demo-fit,translate(-50%,-50%))!important;transform-origin:center!important}
+
+/* W9.8: preserve the full virtual gameplay viewport for every tutorial frame. */
+#entryDemo iframe.demo-buffer{box-sizing:border-box;border:0!important;width:var(--demo-width,390px)!important;height:var(--demo-height,540px)!important;left:50%!important;top:50%!important;transform:var(--demo-fit,translate(-50%,-50%))!important;transform-origin:center!important;}
+
+/* W9.9: dedicated fixed caption row, entirely outside the gameplay viewport. */
+.elf-frost-ui .entry-flow:has(#entryHow:not([hidden])){padding:18px 16px 12px!important;gap:4px}
+.elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) .entry-heading{gap:0}
+.elf-frost-ui #entryHow:not([hidden]){gap:5px;justify-content:flex-start}
+.elf-frost-ui #entryHow:not([hidden]) .entry-demo[data-guided="true"]{flex:1 1 0;min-height:0;max-height:none}
+#demoCaptionArea{flex:0 0 112px;height:112px;min-height:112px;max-height:112px;width:100%;max-width:420px;margin:0 auto;position:relative;display:flex;align-items:center;justify-content:center;overflow:visible;box-sizing:border-box;padding:3px 3px 5px;isolation:isolate}
+#demoCaptionArea .elf-judge{--judge-w:64px;position:relative;inset:auto;width:100%;max-width:100%;margin:0;gap:7px;align-items:center;justify-content:center;animation:none!important}
+#demoCaptionArea .elf-judge-portrait{width:var(--judge-w);height:auto;flex:0 0 var(--judge-w);align-self:center}
+#demoCaptionArea .elf-judge-bubble{align-self:center;margin:0!important;max-width:none;min-width:0;padding:7px 9px;font:700 14px/1.25 Nunito,ui-rounded,system-ui,sans-serif;box-sizing:border-box}
+#demoCaptionArea .elf-judge-bubble::before{top:var(--tail-y)}
+#demoCaptionFallback{font:700 14px/1.25 Nunito,ui-rounded,system-ui,sans-serif;color:#264863;margin:0;padding:6px 8px;text-align:center}
+.elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) .entry-actions{grid-template-columns:1fr 1fr;gap:6px}
+.elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) .entry-actions button{min-height:42px;font-size:13px;padding:8px 7px 11px!important}
+@media(max-height:650px){
+ .elf-frost-ui .event-flow-dialog .entry-flow:has(#entryHow:not([hidden])){padding:14px 14px 10px!important;gap:3px}
+ .elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) h2{font-size:clamp(17px,5vw,24px)!important}
+ .elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) h3{font-size:13px!important;margin:0!important}
+ #demoCaptionArea{flex-basis:94px;height:94px;min-height:94px;max-height:94px;padding:3px 2px}
+ #demoCaptionArea .elf-judge{--judge-w:52px;gap:6px}
+ #demoCaptionArea .elf-judge-bubble,#demoCaptionFallback{font-size:12px;line-height:1.2;padding:6px 7px}
+ .elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) .entry-actions button{min-height:38px}
+ .elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) .entry-back{min-height:32px;padding-block:6px 9px}
+}
+
+/* W9.10: original frosted sprites, with only the button face recoloured. */
+.elf-frost-ui #officialButton:not(:disabled){--frost-state:var(--frost-gold-button,var(--frost-button))}
+.elf-frost-ui #officialButton:hover:not(:disabled){--frost-state:var(--frost-gold-hover,var(--frost-hover))}
+.elf-frost-ui #officialButton:active:not(:disabled){--frost-state:var(--frost-gold-pressed,var(--frost-pressed))}
+.elf-frost-ui #practiceButton:not(:disabled){--frost-state:var(--frost-blue-button,var(--frost-button))}
+.elf-frost-ui #practiceButton:hover:not(:disabled){--frost-state:var(--frost-blue-hover,var(--frost-hover))}
+.elf-frost-ui #practiceButton:active:not(:disabled){--frost-state:var(--frost-blue-pressed,var(--frost-pressed))}
+
+/* W9.11: keep the caption row stable, but fit the bubble to the actual dialogue. */
+#demoCaptionArea .elf-judge{height:100%;justify-content:flex-start;gap:8px}
+#demoCaptionArea .elf-judge-bubble{height:auto;min-height:30px;width:max-content;max-width:calc(100% - var(--judge-w) - 8px);flex:0 1 auto;display:flex;align-items:center;justify-content:center;padding:5px 8px;overflow:visible;border-radius:9px;transform:translateY(var(--caption-shift,0px))}
+#demoCaptionArea .elf-judge-bubble::before{width:12px;height:18px;left:-10px}
+#demoCaptionArea .elf-judge[data-side=right] .elf-judge-bubble::before{left:auto;right:-10px}
+@media(max-height:650px){#demoCaptionArea .elf-judge-bubble{padding:4px 7px}}
+
+/* W9.12: playful typography on shared app controls, not the game engines. */
+.elf-frost-ui :is(button,a):is(.primary,.secondary,.ghost,.assetAction,.entry-back,.iconButton,.head-account),.elf-frost-ui .bottom-nav button,.elf-frost-ui #quitRace,.elf-frost-ui #demoNav #demoReplay{font-family:Fredoka,"Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif!important;font-weight:600!important;letter-spacing:.015em}
+#demoCaptionArea .elf-judge-bubble,#demoCaptionFallback{font-family:Fredoka,"Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif;font-weight:500;letter-spacing:.01em}
+
+/* Event 02: keep all 24 picture choices accessible without pushing the start button off-screen. */
+#entryPictures{max-height:clamp(150px,35dvh,300px);overflow-y:auto;overscroll-behavior:contain;padding:3px 4px 5px 3px;scrollbar-width:thin;align-content:start;grid-template-columns:repeat(2,minmax(0,1fr))}
+#entryPictures .entry-picture img{height:auto;aspect-ratio:1;object-fit:contain}
+
+/* Event 02 setup: one complete row of artwork; only the gallery scrolls. */
+.elf-frost-ui .entry-flow:has(#entrySetup:not([hidden]) #entryPictures) {padding:18px 18px 14px!important;gap:5px}
+.entry-flow:has(#entrySetup:not([hidden]) #entryPictures) .entry-emblem{display:none}
+.entry-flow:has(#entrySetup:not([hidden]) #entryPictures) .entry-heading{gap:1px}
+.elf-frost-ui .entry-flow:has(#entrySetup:not([hidden]) #entryPictures) h2{margin:1px 0!important}
+.elf-frost-ui .entry-flow:has(#entrySetup:not([hidden]) #entryPictures) h3{margin:2px 0!important;font-size:15px}
+.elf-frost-ui .entry-flow:has(#entrySetup:not([hidden]) #entryPictures) .entry-field{margin:4px 0;gap:7px}
+.entry-flow:has(#entrySetup:not([hidden]) #entryPictures) .entry-pictures{margin:6px 0;min-width:0}
+#entryPictures{--jigsaw-thumb:clamp(58px,12dvh,104px);--jigsaw-card:calc(var(--jigsaw-thumb) + 38px);height:calc(var(--jigsaw-card) + 8px);max-height:none;box-sizing:border-box;grid-auto-rows:var(--jigsaw-card);gap:8px;padding:4px;overflow-y:auto;overflow-x:hidden;scroll-snap-type:y mandatory;scroll-padding-top:4px;margin-top:3px}
+.elf-frost-ui #entryPictures .entry-picture{box-sizing:border-box;height:var(--jigsaw-card);grid-template-rows:var(--jigsaw-thumb) minmax(0,1fr);align-items:center;gap:3px;scroll-snap-align:start;padding:4px;min-height:0}
+#entryPictures .entry-picture img{height:var(--jigsaw-thumb);width:100%;aspect-ratio:auto;object-fit:contain;display:block}
+#entryPictures .entry-picture span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;line-height:1.12}
+@media(max-height:560px){
+ .elf-frost-ui .entry-flow:has(#entrySetup:not([hidden]) #entryPictures){padding:12px 14px 10px!important;gap:3px}
+ .elf-frost-ui .entry-flow:has(#entrySetup:not([hidden]) #entryPictures) h2{font-size:22px!important}
+ .elf-frost-ui .entry-flow:has(#entrySetup:not([hidden]) #entryPictures) .entry-field select{min-height:34px}
+ #entryPictures{--jigsaw-thumb:clamp(44px,11dvh,65px)}
+}
+
+/* Event 02: deliberately reveal half the next picture row as the scroll cue. */
+#entryPictures{--jigsaw-thumb:clamp(52px,10dvh,90px);height:calc(var(--jigsaw-card) + var(--jigsaw-card)/2 + 16px)}
+@media(max-height:560px){#entryPictures{--jigsaw-thumb:clamp(42px,9dvh,56px)}}

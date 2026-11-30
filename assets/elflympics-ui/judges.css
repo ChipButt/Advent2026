@@ -1,0 +1,42 @@
+@import url('https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap');
+/* Separate in-game bubbles; original transparent judge artwork. */
+.elf-judge{--judge-w:clamp(60px,22%,106px);display:flex;align-items:center;gap:3px;isolation:isolate;box-sizing:border-box;color:#193a55;pointer-events:none;font-family:Fredoka,ui-rounded,system-ui,sans-serif}
+.elf-judge[hidden]{display:none!important}
+.elf-judge--overlay{position:absolute;z-index:11;left:5px;right:5px;top:5px;width:auto;max-width:96%;align-items:center}
+.elf-judge[data-side=right]{flex-direction:row-reverse}
+.elf-judge-portrait{display:block;width:var(--judge-w);height:auto;flex:0 0 var(--judge-w);object-fit:contain;filter:drop-shadow(0 2px 3px #132d4960);position:relative;z-index:2}
+.elf-judge-bubble{position:relative;background:linear-gradient(#fff,#f5faff);border:2px solid #4284a9;border-radius:13px;box-shadow:0 3px 0 #2c547c45,0 3px 8px #0b253530;padding:9px 12px;flex:1;min-width:0;max-width:250px;text-align:center;font:750 clamp(12px,3.4vw,16px)/1.27 Fredoka,ui-rounded,system-ui,sans-serif}
+.elf-judge-bubble::before{content:"";position:absolute;top:48%;left:-7px;width:11px;height:11px;background:#fbfdff;border-left:2px solid #4284a9;border-bottom:2px solid #4284a9;transform:rotate(45deg)}
+.elf-judge[data-side=right] .elf-judge-bubble::before{left:auto;right:-7px;transform:rotate(225deg)}
+.elf-judge--overlay[data-side=right]{justify-content:flex-start}
+.elf-judge--inline{--judge-w:clamp(65px,25%,112px);width:100%;margin:6px 0 9px;justify-content:center}
+.elf-judge--intro{--judge-w:clamp(100px,37%,190px);width:100%;min-height:180px;justify-content:center;align-items:center}
+.elf-judge--intro .elf-judge-bubble{font-size:clamp(14px,4.5vw,19px);padding:14px 12px}
+.judge-intro-buttons{display:grid;gap:8px;margin-top:10px}
+.elf-judge:not([hidden]){animation:judge-appear .2s ease-out}
+@keyframes judge-appear{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.elf-judge{animation:none!important}}
+@media(max-height:300px){.elf-judge--overlay{--judge-w:62px}.elf-judge-bubble{font-size:11px;padding:6px 8px}}
+
+.entry-demo .entry-judge-caption{top:auto;bottom:8px;z-index:12;--judge-w:clamp(60px,22%,93px)}
+#entryHow #eventDescription[hidden]{display:none!important}
+.entry-demo .entry-judge-caption .elf-judge-bubble{font-size:clamp(12px,3.3vw,15px)}
+
+/* W8.1: softer dialogue, with a pointer calibrated to each pose's mouth. */
+.elf-judge,.elf-judge--overlay,.elf-judge--intro{align-items:flex-start;gap:5px}
+.elf-judge-portrait{align-self:flex-start}
+.elf-judge-bubble{--tail-y:25px;box-sizing:border-box;align-self:flex-start;margin:0;background:#fffdf8;border:2px solid #81b4d1;border-radius:17px;box-shadow:0 3px 0 #26485b30,0 4px 10px #10283e24;padding:10px 12px;text-align:center;font:600 clamp(13px,3.6vw,16px)/1.35 Nunito,ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;color:#264863;letter-spacing:0;overflow-wrap:break-word}
+.elf-judge-copy{font:inherit;color:inherit}
+.elf-judge-bubble::before{content:"";position:absolute;top:var(--tail-y);left:-8px;width:13px;height:13px;box-sizing:border-box;background:#fffdf8;border-left:2px solid #81b4d1;border-bottom:2px solid #81b4d1;transform:translateY(-50%) rotate(45deg)}
+.elf-judge[data-side=right] .elf-judge-bubble::before{left:auto;right:-8px;transform:translateY(-50%) rotate(225deg)}
+.elf-judge--intro{align-items:flex-start}
+.elf-judge--intro .elf-judge-bubble{font:600 clamp(15px,4.35vw,19px)/1.4 Nunito,ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;padding:13px 12px}
+.entry-demo .entry-judge-caption .elf-judge-bubble{font:600 clamp(13px,3.5vw,16px)/1.35 Nunito,ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif}
+@media(max-height:300px){.elf-judge-bubble{font-size:12px;padding:7px 9px}}
+
+/* Continuous speech pointer: open join overlaps the bubble border, no detached diamond. */
+.elf-judge-bubble::before{content:"";display:block;position:absolute;top:var(--tail-y);left:-13px;width:15px;height:24px;box-sizing:border-box;background:transparent url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2015%2024%22%3E%3Cpath%20fill%3D%22%23fffdf8%22%20d%3D%22M15%201%20L1.6%2012%20L15%2023%20Z%22%2F%3E%3Cpath%20d%3D%22M15%201%20L1.6%2012%20L15%2023%22%20stroke%3D%22%2381b4d1%22%20stroke-width%3D%222%22%20stroke-linejoin%3D%22round%22%20fill%3D%22none%22%2F%3E%3C%2Fsvg%3E") center/100% 100% no-repeat;border:0;transform:translateY(-50%);pointer-events:none}
+.elf-judge[data-side=right] .elf-judge-bubble::before{left:auto;right:-13px;transform:translateY(-50%) scaleX(-1)}
+
+/* W9.12: playful rounded dialogue type, with legible lowercase letters. */
+.elf-judge-bubble,.elf-judge--intro .elf-judge-bubble,.entry-demo .entry-judge-caption .elf-judge-bubble{font-family:Fredoka,"Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif;font-weight:500;letter-spacing:.01em}
