@@ -4,8 +4,13 @@
 const E=window.ChimneyEngine;if(!E)throw Error("ChimneyDrop engine failed to load");
 const {ChimneyDrop,passage,hash,Y,W}=E;
 const $=id=>document.getElementById(id),canvas=$("world"),ctx=canvas.getContext("2d",{alpha:false});
-ctx.imageSmoothingEnabled=false;
+ctx.imageSmoothingEnabled=true;
 const game=new ChimneyDrop(4129);
+const launch=new URLSearchParams(location.search),managed=launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window;let reported=false,viewH=560;
+if(managed)document.body.classList.add("elf-chimney-managed");
+function resizeWorld(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;viewH=Math.max(260,Math.round(r.height/r.width*360));game.lookAhead=viewH+80;const d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}}
+new ResizeObserver(resizeWorld).observe(canvas);resizeWorld();
+
 const UI={score:$("score"),depth:$("depth"),combo:$("combo"),hearts:$("hearts"),toast:$("toast"),overlay:$("overlay"),eyebrow:$("menuEyebrow"),title:$("overlayTitle"),text:$("menuText"),best:$("bestScore"),stats:$("menuStats"),primary:$("primaryButton"),secondary:$("secondaryButton"),sound:$("soundButton"),pause:$("pauseBtn"),shieldFill:$("shieldFill"),boostFill:$("boostFill"),shieldTime:$("shieldTime"),boostTime:$("boostTime"),announce:$("announce")};
 UI.helpGallery=$("helpGallery");UI.helpPager=$("helpPager");UI.menu=UI.overlay.querySelector(".menu");
 const KEY="gamebox.chimneyDropIn.v1";let save={best:0,meters:0,plays:0,sound:true};
@@ -112,12 +117,65 @@ function baubleArt(){
  p(13,35,4,7,"#d5bbb3");p(25,35,5,7,"#d5bbb3");
  return c;
 }
-const art={santa:[0,1,2,3].map(santaArt),cookie:cookieArt(),milk:milkArt(),ember:emberArt(),wreath:wreathArt(),bauble:baubleArt()};
+
+/* High-resolution original vector sprites: shaded, rounded Christmas illustration. */
+function illustrated(kind,frame=0){
+ const [c,g]=newCanvas(192,232);g.scale(4,4);g.lineJoin="round";g.lineCap="round";
+ const ellipse=(x,y,rx,ry,fill,stroke)=>{g.beginPath();g.ellipse(x,y,rx,ry,0,0,Math.PI*2);g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1;g.stroke();}};
+ const gradient=(x,y,xx,yy,a,b)=>{const v=g.createLinearGradient(x,y,xx,yy);v.addColorStop(0,a);v.addColorStop(1,b);return v;};
+ const radial=(x,y,r,a,b)=>{const v=g.createRadialGradient(x-3,y-4,1,x,y,r);v.addColorStop(0,a);v.addColorStop(1,b);return v;};
+ const path=(fill,fn,stroke)=>{g.beginPath();fn(g);g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1;g.stroke();}};
+ const rounded=(x,y,w,h,r,fill)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill();};
+ if(kind==="santa"){
+  const red=gradient(9,15,38,48,"#ff7162","#8d142b"),fur=gradient(0,8,8,45,"#fffef1","#bed4df"),boot=gradient(9,42,40,56,"#536173","#17232c");
+  ellipse(36,30,10,16,radial(36,28,16,"#91bc74","#31533f"),"#19392e");
+  rounded(33,13,6,7,2,"#f0c26a");
+  const swing=Math.sin(frame*Math.PI/2)*3;
+  ellipse(10,32+swing,7,6,red,"#742132");ellipse(38,32-swing,7,6,red,"#742132");
+  ellipse(5,31+swing,4,4,fur);ellipse(43,31-swing,4,4,fur);
+  rounded(13,43,10,12,4,boot);rounded(26,43,10,12,4,boot);
+  ellipse(17,53,7,3,boot);ellipse(31,53,7,3,boot);
+  ellipse(24,36,15,15,red,"#742132");
+  rounded(12,40,24,5,2,"#26313b");rounded(20,39,8,7,2,"#efb749");rounded(22,41,4,3,1,"#34383c");
+  rounded(13,46,22,4,2,fur);
+  ellipse(24,21,12,13,radial(23,20,14,"#ffe1bb","#e49378"),"#a96357");
+  ellipse(13,24,3,4,"#e7a28d");ellipse(35,24,3,4,"#e7a28d");
+  ellipse(19,21,1.3,1.7,"#26323c");ellipse(29,21,1.3,1.7,"#26323c");
+  ellipse(17,25,2.5,1.5,"#ee9c91");ellipse(31,25,2.5,1.5,"#ee9c91");
+  path(fur,p=>{p.moveTo(12,25);p.bezierCurveTo(9,35,17,40,24,43);p.bezierCurveTo(34,38,39,32,35,25);p.bezierCurveTo(31,30,28,29,24,27);p.bezierCurveTo(20,29,16,30,12,25)});
+  ellipse(24,26,3,2.4,"#e79c82");ellipse(20,29,5,2.4,"#fff9e9");ellipse(28,29,5,2.4,"#fff9e9");
+  path(red,p=>{p.moveTo(10,15);p.bezierCurveTo(12,2,22,-1,30,5);p.quadraticCurveTo(35,10,42,5+swing);p.quadraticCurveTo(42,14,34,17);p.lineTo(10,17)});
+  rounded(10,13,27,6,3,fur);ellipse(42,5+swing,4,4,fur);
+ }else if(kind==="cookie"){
+  ellipse(24,29,21,21,radial(24,29,23,"#ffe1a3","#a75329"),"#713a23");
+  for(const [x,y] of [[13,17],[30,15],[21,27],[34,34],[13,38],[25,44]]){ellipse(x,y,3.4,3,radial(x,y,4,"#80503a","#3c241f"));ellipse(x-1,y-1,.8,.6,"#c29167");}
+ }else if(kind==="milk"){
+  path(gradient(6,0,41,0,"#8dc7d6","#ebfffc"),p=>{p.moveTo(16,7);p.lineTo(32,7);p.lineTo(32,15);p.quadraticCurveTo(40,20,40,27);p.lineTo(40,49);p.quadraticCurveTo(39,54,24,54);p.quadraticCurveTo(8,54,8,49);p.lineTo(8,27);p.quadraticCurveTo(8,20,16,15);p.lineTo(16,7)},"#356579");
+  rounded(14,4,20,8,3,"#bf3a45");rounded(12,29,24,18,3,"#fcf3d8");g.fillStyle="#27646b";g.font="bold 9px sans-serif";g.textAlign="center";g.fillText("MILK",24,40);rounded(11,21,3,26,1,"#fff9");
+ }else if(kind==="gift"){
+  rounded(5,18,38,34,4,gradient(5,18,43,52,"#e85a60","#a21c38"));rounded(3,13,42,10,3,"#f78072");rounded(20,13,8,39,1,"#f8ce64");rounded(5,30,38,6,1,"#e9ae46");
+  path("#ffdc83",p=>{p.moveTo(24,14);p.bezierCurveTo(3,12,5,-4,19,6);p.lineTo(24,14);p.bezierCurveTo(44,-5,47,11,24,14)});
+ }else if(kind==="ember"){
+  path(gradient(0,6,0,53,"#e64128","#ffb547"),p=>{p.moveTo(24,3);p.bezierCurveTo(27,19,42,15,40,35);p.bezierCurveTo(41,56,8,57,6,36);p.quadraticCurveTo(4,24,16,17);p.quadraticCurveTo(15,28,24,3)});
+  path("#ffeb86",p=>{p.moveTo(25,19);p.quadraticCurveTo(41,45,25,50);p.quadraticCurveTo(9,45,25,19)});
+ }else if(kind==="wreath"){
+  for(let i=0;i<24;i++){const a=i*Math.PI/12;ellipse(24+Math.cos(a)*15,30+Math.sin(a)*15,6,8,radial(24+Math.cos(a)*15,30+Math.sin(a)*15,9,"#78b16b","#20513d"));}
+  for(const [x,y] of [[9,21],[36,20],[13,42],[36,40]])ellipse(x,y,2.7,2.7,"#e94a4a");
+  ellipse(19,28,5,5,"#fff8e7");ellipse(30,28,5,5,"#fff8e7");ellipse(20,29,2,3,"#811e29");ellipse(29,29,2,3,"#811e29");rounded(19,38,10,3,2,"#32252b");
+  path("#e94b4e",p=>{p.moveTo(24,14);p.lineTo(9,7);p.lineTo(12,20);p.lineTo(24,14);p.lineTo(37,7);p.lineTo(36,20);p.lineTo(24,14)});
+ }else{
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;path("#f4d69a",p=>{p.moveTo(24+Math.cos(a-.2)*15,31+Math.sin(a-.2)*15);p.lineTo(24+Math.cos(a)*25,31+Math.sin(a)*25);p.lineTo(24+Math.cos(a+.2)*15,31+Math.sin(a+.2)*15)});}
+  ellipse(24,31,18,18,radial(24,31,20,"#ec83ae","#7a254d"),"#542540");rounded(18,8,12,7,2,"#d4ad65");ellipse(19,30,4,4,"#fff6dc");ellipse(30,30,4,4,"#fff6dc");ellipse(20,31,1.6,2,"#572747");ellipse(29,31,1.6,2,"#572747");
+ }
+ return c;
+}
+
+const art={santa:[0,1,2,3].map(n=>illustrated("santa",n)),cookie:illustrated("cookie"),milk:illustrated("milk"),gift:illustrated("gift"),ember:illustrated("ember"),wreath:illustrated("wreath"),bauble:illustrated("bauble")};
 const menuSanta=document.querySelector(".menu-santa-shape");
 if(menuSanta){menuSanta.textContent="";menuSanta.classList.add("has-art");menuSanta.style.backgroundImage="url("+art.santa[0].toDataURL("image/png")+")";}
 // Render the actual, separately-authored Santa sprite in the front menu too.
 const heroSanta=$("heroSanta");
-if(heroSanta){const heroContext=heroSanta.getContext("2d");heroContext.imageSmoothingEnabled=false;heroContext.clearRect(0,0,60,68);heroContext.drawImage(art.santa[1],3,0,54,66);}
+if(heroSanta){const heroContext=heroSanta.getContext("2d");heroContext.imageSmoothingEnabled=true;heroContext.clearRect(0,0,60,68);heroContext.drawImage(art.santa[1],3,0,54,66);}
 function sprite(g,im,x,y,w,h){if(!im)return;g.drawImage(im,Math.round(x-w/2),Math.round(y-h/2),w,h);}
 
 /* Non-colour-only affordances: round green '+' pickups and red diamond '!' hazards. */
@@ -172,7 +230,7 @@ function scatter(x,y,color,n=14){
 }
 function floatMsg(text,x,y,color){floats.push({text,x,y,color,age:0,life:1});}
 function hud(){
- UI.score.textContent=String(game.score||0).padStart(6,"0");
+ UI.score.textContent=String(game.score||0);
  UI.depth.textContent=String(Math.floor((game.distance||0)/10)).padStart(4,"0")+"m";
  UI.combo.textContent="×"+(game.combo||0);
  UI.hearts.textContent="♥ ".repeat(Math.max(0,game.health)).trim()||"—";
@@ -180,6 +238,7 @@ function hud(){
  UI.boostFill.style.width=(100*(game.boost||0)/5)+"%";
  UI.shieldTime.textContent=game.shield>0?game.shield.toFixed(1)+"s":"—";
  UI.boostTime.textContent=game.boost>0?game.boost.toFixed(1)+"s":"—";
+ UI.shieldFill.closest(".power-item").classList.toggle("active",game.shield>0);UI.boostFill.closest(".power-item").classList.toggle("active",game.boost>0);
 }
 const HOW_TO=[
  {section:"collect",entries:[
@@ -196,7 +255,7 @@ const HOW_TO=[
  ]}
 ];
 function drawGuideIcon(canvas,kind){
- const g=canvas.getContext("2d");g.imageSmoothingEnabled=false;
+ const g=canvas.getContext("2d");g.imageSmoothingEnabled=true;
  g.clearRect(0,0,64,64);
  if(kind==="ledge"){
   // Render the same actual obstacle silhouette as the moving chimney.
@@ -249,7 +308,7 @@ function menu(name){
  const help=name==="help";
  UI.menu.classList.toggle("help-mode",help);
  UI.helpGallery.hidden=!help;UI.helpPager.hidden=!help;
- UI.best.textContent=save.meters+"m";UI.stats.hidden=help;UI.secondary.hidden=false;UI.sound.hidden=help;
+ UI.best.textContent=save.best.toLocaleString("en-GB")+" pts";UI.stats.hidden=help;UI.secondary.hidden=false;UI.sound.hidden=help;
  const set=(eyebrow,title,desc,primary,secondary)=>{
   UI.eyebrow.textContent=eyebrow;UI.title.innerHTML=title;UI.text.innerHTML=desc;
   UI.primary.innerHTML=primary+" <span>➜</span>";UI.secondary.textContent=secondary;
@@ -262,10 +321,11 @@ function menu(name){
   else set("HOW TO PLAY · 2 / 2","<em>AVOID</em> THESE","Red ! means danger. Steer clear to protect Santa's three hearts.","GOT IT","PREVIOUS PAGE");
   renderHelpGallery();
  }
+ if(managed&&name==="over"){UI.primary.hidden=true;UI.secondary.hidden=true;UI.sound.hidden=true;}else UI.primary.hidden=false;
  UI.sound.textContent=save.sound?"♪ SOUND ON":"♪ SOUND OFF";UI.sound.setAttribute("aria-pressed",String(save.sound));hud();
 }
 function start(){
- game.start();mode="play";UI.overlay.hidden=true;fx=[];floats=[];flash=0;hits=0;shake=0;activeTouch=null;save.plays++;persist();
+ if(managed&&reported)return;game.start();mode="play";UI.overlay.hidden=true;fx=[];floats=[];flash=0;hits=0;shake=0;activeTouch=null;save.plays++;persist();
  hud();last=performance.now();toast("LET IT SNOW!","#fff1ce");tone("start");
 }
 function pause(){if(mode==="play"){game.pause();stopControl();menu("pause");}}
@@ -285,9 +345,10 @@ UI.secondary.addEventListener("click",()=>{
   else menu(helpFrom);
   return;
  }
- helpFrom=mode;helpPage=0;menu("help");
+ if(managed&&mode==="pause"){window.parent.postMessage({type:"elflympics-how-to",game:"chimney-drop-in"},location.origin);return;}helpFrom=mode;helpPage=0;menu("help");
 });
 UI.sound.addEventListener("click",()=>{save.sound=!save.sound;persist();UI.sound.textContent=save.sound?"♪ SOUND ON":"♪ SOUND OFF";UI.sound.setAttribute("aria-pressed",String(save.sound));if(save.sound)tone("cookie");});
+window.addEventListener("message",e=>{if(managed&&e.origin===location.origin&&e.source===window.parent&&e.data?.type==="elflympics-how-to-close"&&e.data.game==="chimney-drop-in"&&mode==="pause"){game.resume();mode="play";UI.overlay.hidden=true;last=performance.now();}});
 UI.pause.addEventListener("click",()=>{if(mode==="play")pause();else if(mode==="pause"){game.resume();mode="play";UI.overlay.hidden=true;last=performance.now();}});
 document.addEventListener("keydown",e=>{
  if(["ArrowLeft","ArrowRight"," ","Escape"].includes(e.key))e.preventDefault();
@@ -305,7 +366,7 @@ function steerButton(button,dir){
  ["pointerup","pointercancel","lostpointercapture"].forEach(n=>button.addEventListener(n,up));
 }
 steerButton($("moveLeft"),"left");steerButton($("moveRight"),"right");
-function screenPoint(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*360/r.width,y:(e.clientY-r.top)*560/r.height};}
+function screenPoint(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*360/r.width,y:(e.clientY-r.top)*viewH/r.height};}
 canvas.addEventListener("pointerdown",e=>{if(mode!=="play")return;const p=screenPoint(e);activeTouch=e.pointerId;game.setTarget(p.x);try{canvas.setPointerCapture?.(e.pointerId);}catch(_){}e.preventDefault();});
 canvas.addEventListener("pointermove",e=>{if(mode!=="play"||activeTouch!==e.pointerId)return;game.setTarget(screenPoint(e).x);e.preventDefault();});
 const unstick=e=>{if(activeTouch!==e.pointerId)return;activeTouch=null;game.setTarget(null);};
@@ -328,7 +389,7 @@ function events(list){
    scatter(game.x,Y,"#9cebf2",19);tone("block");toast("SHIELD SAVED SANTA!","#b7f5f7");
   }else if(ev.type==="over"){
    save.best=Math.max(save.best,game.score);save.meters=Math.max(save.meters,Math.floor(game.distance/10));persist();tone("end");stopControl();menu("over");
-{const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"chimney-drop-in",attemptId:launch.get("elfAttempt"),score:Number(game.score)},location.origin);}
+if(managed&&!reported){reported=true;const distance=Math.floor(game.distance/10),distancePoints=Math.floor(game.distance/8);window.parent.postMessage({type:"elflympics-finish",version:1,game:"chimney-drop-in",attemptId:launch.get("elfAttempt"),score:Number(game.score),details:{distance,distancePoints,pickupPoints:game.bonus,presents:game.collected.gift,cookies:game.collected.cookie,milk:game.collected.milk,bestCombo:game.bestCombo}},location.origin);}
 
   }
  }
@@ -336,7 +397,7 @@ function events(list){
 }
 function drawBrick(g,x,y,w,h,seed,shift){
  if(w<=0)return;
- rect(g,x,y,w,h,"#693f42");rect(g,x,y+1,w,h-2,"#994f49");
+ const shade=g.createLinearGradient(x,y,x,y+h);shade.addColorStop(0,"#b3755b");shade.addColorStop(.2,"#975546");shade.addColorStop(.8,"#71413d");shade.addColorStop(1,"#4d3033");rect(g,x,y,w,h,"#493238");g.fillStyle=shade;g.fillRect(x,y+1,w,h-2);
  rect(g,x,y,w,2,"#cf8065");
  if(images.brick.complete&&images.brick.naturalWidth){
   g.save();g.globalAlpha=.22;g.drawImage(images.brick,x,y,Math.max(3,w),h);g.restore();
@@ -363,66 +424,32 @@ function sideRow(g,xStart,xEnd,y,row,flips=false){
  rect(g,flips?edge+2:edge-5,y,3,24,"#a16d5c");
  rect(g,flips?edge+8:edge-9,y+8,2,3,"#c99063");
 }
+
 function wallScene(g,depth,now){
- // Deep-shaft gradient is drawn behind the masonry. All geometry scrolls in world units.
- const grad=g.createLinearGradient(0,0,360,0);
- grad.addColorStop(0,"#332c38");grad.addColorStop(.24,"#121f2c");grad.addColorStop(.5,"#1c2334");grad.addColorStop(.76,"#111f2b");grad.addColorStop(1,"#362a35");
- g.fillStyle=grad;g.fillRect(0,0,W,560);
- const first=Math.floor((depth-Y)/24)-1,last=Math.ceil((depth+560-Y)/24)+1;
+ const H=viewH, bg=g.createLinearGradient(0,0,W,H);bg.addColorStop(0,"#263b41");bg.addColorStop(.48,"#10242f");bg.addColorStop(1,"#261b29");g.fillStyle=bg;g.fillRect(0,0,W,H);
+ // Recessed masonry in the distant back wall, with a subtle warm glow from the hearth.
+ for(let row=Math.floor((depth*.42-Y)/38)-1;row<Math.ceil((depth*.42+H-Y)/38)+1;row++){
+  const y=Y+row*38-depth*.42;g.fillStyle="#091b2655";g.fillRect(0,y,W,2);
+  for(let x=(row%2)*32-64;x<W;x+=64)g.fillRect(x,y,2,38);
+ }
+ const glow=g.createRadialGradient(W/2,H+20,10,W/2,H+20,H*.85);glow.addColorStop(0,"#e7924145");glow.addColorStop(1,"#ee9b4100");g.fillStyle=glow;g.fillRect(0,0,W,H);
+ const first=Math.floor((depth-Y)/24)-1,last=Math.ceil((depth+H-Y)/24)+1;
  for(let row=first;row<=last;row++){
   const d=row*24,y=Y+d-depth,p=passage(d,game.seed);
-  sideRow(g,0,Math.ceil(p.left),Math.round(y),row);
-  sideRow(g,Math.floor(p.right),W,Math.round(y),row,true);
-  // Atmospheric soot layer runs down the inner flue face.
-  const l=p.left,r=p.right;
-  rect(g,l+6,y+1,4,22,"#0b1b2977");rect(g,r-10,y+1,4,22,"#0a1b2977");
-  if(row%7===1){
-    rect(g,l+2,y+5,6,11,"#d49a67");rect(g,l+4,y+7,2,7,"#ffb87b");
-    rect(g,r-8,y+5,6,11,"#cb9166");rect(g,r-6,y+7,2,7,"#f5c087");
+  sideRow(g,0,Math.ceil(p.left),Math.round(y),row);sideRow(g,Math.floor(p.right),W,Math.round(y),row,true);
+  // Warm edge lighting is kept inside the wall: nothing decorative can be mistaken for a collision.
+  for(const [x,side] of [[p.left,-1],[p.right,1]]){
+   const light=g.createLinearGradient(x+side*17,y,x,y);light.addColorStop(0,"#f7aa6200");light.addColorStop(1,"#fac38c44");g.fillStyle=light;g.fillRect(side<0?x-17:x,y,17,24);
+   if(row%5===0){
+    const xx=x+side*12, yy=y+12, col=["#eeb751","#e65252","#79cb91","#f4df9b"][Math.abs(Math.floor(row/5))%4];
+    const halo=g.createRadialGradient(xx,yy,1,xx,yy,10);halo.addColorStop(0,col+"aa");halo.addColorStop(1,col+"00");g.fillStyle=halo;g.fillRect(xx-10,yy-10,20,20);circ(g,xx,yy,2.6,col);circ(g,xx-.7,yy-.7,.8,"#fff9e7");
+   }
+   if(row%14===4){
+    const xx=x+side*22;g.save();g.translate(xx,y+9);g.strokeStyle="#335b40";g.lineWidth=8;g.beginPath();g.arc(0,0,11,0,Math.PI*2);g.stroke();g.strokeStyle="#6b9660";g.lineWidth=3;g.stroke();for(let i=0;i<5;i++){const a=i*1.26;circ(g,Math.cos(a)*11,Math.sin(a)*11,1.8,"#e65754");}g.restore();
+   }
   }
-  // Slotted flue vents and copper bolts create mechanical variation.
-  if(row%13===5){rect(g,l-18,y+5,18,12,"#30333e");rect(g,l-16,y+8,15,4,"#15252f");rect(g,l-15,y+13,10,2,"#b98158");}
-  if(row%19===7){rect(g,r+3,y+4,22,14,"#3a363e");rect(g,r+6,y+6,14,3,"#c6996d");rect(g,r+6,y+12,14,2,"#181f2a");}
  }
- // Modular bulkhead arches make the shaft feel like connected chimneys, not one background loop.
- const archStep=470,archFirst=Math.floor((depth-Y)/archStep);
- for(let k=archFirst;k<archFirst+4;k++){
-  if(k<0)continue;
-  const d=k*archStep+300,y=Y+d-depth,p=passage(d,game.seed);
-  if(y<-85||y>620)continue;
-  // Decorative side-mounted chimney markers. Do not draw a fake solid
-  // barrier across the playable passage: players can fly straight through.
-  rect(g,p.left-16,y,48,8,"#34323e");rect(g,p.right-32,y,48,8,"#34323e");
-  rect(g,p.left-13,y+1,43,2,"#bb9270");rect(g,p.right-30,y+1,43,2,"#bb9270");
-  rect(g,p.left+6,y+8,12,29,"#584244");rect(g,p.right-18,y+8,12,29,"#584244");
-  rect(g,p.left+8,y+10,3,18,"#bd8966");rect(g,p.right-12,y+10,3,18,"#bd8966");
-  rect(g,p.left+6,y+35,19,12,"#322f3a");
-  label(g,""+(k+1),p.left+16,y+41,11,"#f5d19a");
- }
- // Soot and falling flakes: parallax specks locked to distance for deterministic visual texture.
- for(let i=0;i<37;i++){
-  const x=18+hash(i*17,game.seed)*324,
-    yy=((i*139-depth*(.4+hash(i,7)*.6))%680+680)%680-50,
-    size=hash(i,11)>.86?2:1;
-  rect(g,x,yy,size,size,hash(i,19)>.8?"#edaa735f":"#b4bdc253");
- }
- // Environmental candy canes / presents decorate recessed side windows only.
- for(let i=0;i<12;i++){
-  const d=i*790+270,y=Y+d-depth;if(y<-80||y>640)continue;
-  const p=passage(d,game.seed),xx=i%2?p.right+21:p.left-22;
-  rect(g,xx-15,y-23,29,45,"#332b37");rect(g,xx-12,y-21,23,40,"#734d4a");
-  if(images.candy.complete&&images.candy.naturalWidth)sprite(g,images.candy,xx,y,21,34);
-  else {rect(g,xx-2,y-14,6,28,"#fae6bd");for(let t=-11;t<13;t+=9)rect(g,xx-2,y+t,6,4,"#d75b5c");}
- }
- // Molten embers crawl along brick cracks, creating depth and warmth.
- for(let i=0;i<20;i++){
-  const d=i*329+70,y=Y+d-depth;
-  if(y<-25||y>580)continue;
-  const p=passage(d,game.seed),x=i%2?p.right-2:p.left+1;
-  const a=.55+.45*Math.sin(now*5+i);
-  circ(g,x,y,5,"#ffb55b"+Math.floor(a*65).toString(16).padStart(2,"0"));
-  rect(g,x-1,y-3,2,7,a>.6?"#f3a256":"#d46a49");
- }
+ for(let i=0;i<52;i++){const x=hash(i*17,game.seed)*W,y=((i*139-depth*(.35+hash(i,7)*.55))%(H+70)+(H+70))%(H+70)-35;const r=.45+hash(i,11)*1.4;circ(g,x,y,r,hash(i,19)>.8?"#f7b26988":"#cfebef55");}
 }
 function drawLedge(g,e,y){
  const p=passage(e.depth,game.seed),left=e.side==="left";
@@ -445,7 +472,7 @@ function drawLedge(g,e,y){
 }
 function drawEntity(g,e,now){
  const y=Y+(e.depth-game.distance);
- if(y< -70||y>625)return;
+ if(y< -70||y>viewH+65)return;
  const x=e.x+((e.sway||0)*Math.sin(game.time*2.25+e.phase));
  if(e.kind==="ledge"){drawLedge(g,e,y);return;}
  const good=e.kind==="cookie"||e.kind==="milk"||e.kind==="gift";
@@ -457,7 +484,7 @@ function drawEntity(g,e,now){
   circ(g,x,y,23,"#88e1e728");sprite(g,art.milk,x,y,32,38);
  }else if(e.kind==="gift"){
   circ(g,x,y,23,"#b9ebad23");
-  sprite(g,images.gift?.naturalWidth?images.gift:art.cookie,x,y,37,37);
+  sprite(g,art.gift,x,y,35,42);
  }else if(e.kind==="wreath"){
   circ(g,x,y,24,"#76c6a122");sprite(g,art.wreath,x,y+Math.sin(now*4+e.phase)*2,47,47);
  }else if(e.kind==="bauble"){
@@ -489,13 +516,13 @@ function drawSanta(g,now){
  }
  g.save();g.translate(Math.round(x),Math.round(y));g.rotate(lean);
  const frame=art.santa[Math.floor(now*9)%4];
- g.drawImage(frame,-25,-28,50,61);
+ g.drawImage(frame,-22,-28,44,54);
  g.restore();
  // Tiny snow-dust wake softens the silhouette against the dark chimney.
  if(game.boost<=0)for(let i=0;i<3;i++)rect(g,x-15+i*14,y+30+Math.sin(now*5+i)*5,2,3,"#c7dae19b");
 }
 function scene(now){
- ctx.save();
+ ctx.setTransform(canvas.width/W,0,0,canvas.height/viewH,0,0);ctx.imageSmoothingEnabled=true;ctx.save();
  if(shake>0){ctx.translate((hash(Math.floor(now*69),5)-.5)*shake,(hash(Math.floor(now*37),9)-.5)*shake);}
  const depth=mode==="home"?now*34:game.distance;
  wallScene(ctx,depth,now);
@@ -510,9 +537,9 @@ function scene(now){
  }
  drawSanta(ctx,now);
  // Vignette beams / distant glow - subtle not a wall-obscuring HUD.
- const glow=ctx.createLinearGradient(0,410,0,560);glow.addColorStop(0,"#4b292500");glow.addColorStop(1,"#bd62352a");ctx.fillStyle=glow;ctx.fillRect(0,410,W,150);
- if(flash>0){ctx.fillStyle="#ffdfa2"+Math.round(Math.min(1,flash)*50).toString(16).padStart(2,"0");ctx.fillRect(0,0,W,560);}
- if(hits>0){ctx.fillStyle="#f13f46"+Math.round(Math.min(1,hits)*65).toString(16).padStart(2,"0");ctx.fillRect(0,0,W,560);}
+ const glow=ctx.createLinearGradient(0,viewH*.73,0,viewH);glow.addColorStop(0,"#4b292500");glow.addColorStop(1,"#bd62352a");ctx.fillStyle=glow;ctx.fillRect(0,viewH*.73,W,viewH*.27);
+ if(flash>0){ctx.fillStyle="#ffdfa2"+Math.round(Math.min(1,flash)*50).toString(16).padStart(2,"0");ctx.fillRect(0,0,W,viewH);}
+ if(hits>0){ctx.fillStyle="#f13f46"+Math.round(Math.min(1,hits)*65).toString(16).padStart(2,"0");ctx.fillRect(0,0,W,viewH);}
  ctx.globalAlpha=1;
  for(const p of fx){
   ctx.globalAlpha=Math.max(0,1-p.age/p.life);
@@ -536,5 +563,5 @@ function animate(nowMs){
  scene(time);requestAnimationFrame(animate);
 }
 hud();menu("home");requestAnimationFrame(animate);
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#primaryButton");await d.wait(180);game.entities=[];game.nextDepth=game.distance+2000;await d.say("Hold the left arrow to move Santa left.","#moveLeft");let x=game.x;await d.press("#moveLeft",270);if(game.x>=x)throw Error("Left control did not move Santa");await d.say("Hold the right arrow to move Santa right.","#moveRight");x=game.x;await d.press("#moveRight",320);if(game.x<=x)throw Error("Right control did not move Santa");await d.say("You can also drag across the chimney to steer.",d.at(game.x,180,360,560,canvas));await d.gesture(canvas,d.at(game.x,180,360,560,canvas),d.at(180,180,360,560,canvas),400);game.add("gift",game.distance+110,game.x);await d.wait(100);await d.say("Line Santa up with presents to collect them.",d.at(game.x,285,360,560,canvas));await d.wait(900);await d.say("Keep away from the chimney walls and obstacles.");});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#primaryButton");await d.wait(180);game.entities=[];game.nextDepth=game.distance+2000;await d.say("Hold the left arrow to move Santa left.","#moveLeft");let x=game.x;await d.press("#moveLeft",270);if(game.x>=x)throw Error("Left control did not move Santa");await d.say("Hold the right arrow to move Santa right.","#moveRight");x=game.x;await d.press("#moveRight",320);if(game.x<=x)throw Error("Right control did not move Santa");await d.say("You can also drag across the chimney to steer.",d.at(game.x,180,360,viewH,canvas));await d.gesture(canvas,d.at(game.x,180,360,viewH,canvas),d.at(180,180,360,viewH,canvas),400);game.add("gift",game.distance+110,game.x);await d.wait(100);await d.say("Line Santa up with presents to collect them.",d.at(game.x,285,360,viewH,canvas));await d.wait(900);await d.say("Keep away from the chimney walls and obstacles.");});
 })();

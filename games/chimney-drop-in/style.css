@@ -116,3 +116,32 @@ canvas{display:block;width:100%;height:100%;image-rendering:pixelated;image-rend
  .guide-card strong{font-size:12px}
  .guide-card small{font-size:9px}
 }
+
+/* Elflympics Event 21 — responsive full-height playfield. */
+html,body{width:100%;height:100%;min-height:0;overflow:hidden;background:#11252d}
+body{align-items:stretch;background:radial-gradient(ellipse at top,#244c46,#0b2029 70%)}
+.arcade{width:100%;max-width:560px;min-width:0;height:100dvh;min-height:0;margin:0 auto;padding:5px 5px calc(5px + env(safe-area-inset-bottom));gap:5px}
+.headbar{flex:none}.stats{flex:none}
+.gameframe{flex:1 1 0;min-height:0;width:100%;aspect-ratio:auto;border:2px solid #976e47;border-radius:10px;box-shadow:0 3px 10px #0008;background:#172a32}
+#world{width:100%;height:100%;image-rendering:auto}
+.menu-santa-sprite,.guide-sprite{image-rendering:auto}
+.boost-panel{position:absolute;bottom:9px;left:8px;right:8px;z-index:3;pointer-events:none;display:flex;justify-content:center;gap:7px;border:0;background:none;padding:0}
+.power-item{width:125px;display:none;grid-template-columns:15px 1fr 24px;background:#102e30e8;padding:5px;border:1px solid #d7f0c1;border-radius:7px;box-shadow:0 2px 5px #0008}
+.power-item.active{display:grid}
+.power-caption{font-size:10px;letter-spacing:.3px}
+.controls{flex:0 0 auto;min-height:0;gap:12px;padding:0 4px}
+.steer{flex:1 1 0;min-width:0;max-width:none;height:clamp(46px,8.5vh,65px);border-radius:12px;color:#fff9e4;background:linear-gradient(180deg,#418b5a,#1c563d);border:2px solid #a9d2a3;border-bottom:5px solid #123c2e;box-shadow:inset 0 2px #e8ffe955,0 2px 6px #0007}
+.steer span{font-size:29px}.steer small{font-size:13px}
+.controls-mid{display:none}
+.menu{background:radial-gradient(ellipse at top,#3e6953,#143c36 75%);border-color:#e4c17c;box-shadow:0 0 0 2px #0d2927,0 10px 24px #000a}
+.menu h2 em{color:#ffe0a0}.mainButton{background:linear-gradient(#d95955,#972c36);border-color:#ffddd5;color:#fff9e4;text-shadow:0 1px #64272d}
+.secondaryButton{background:linear-gradient(#548b61,#255b41);border-color:#c6e9be}
+.risk-legend{top:5px;opacity:.9}.risk-legend span{height:20px;min-width:81px;font-size:10px;letter-spacing:.6px}
+body.elf-chimney-managed .arcade{max-width:none;padding:0 0 4px;gap:4px}
+body.elf-chimney-managed .headbar,body.elf-chimney-managed .stats,body.elf-chimney-managed .exitLink,body.elf-chimney-managed .risk-legend{display:none!important}
+body.elf-chimney-managed .gameframe{border-radius:0;border:0}
+body.elf-chimney-managed .controls{padding:0 8px}
+body.elf-chimney-managed .menu{max-width:300px}
+body.elf-chimney-managed .menu .menu-eyebrow,body.elf-chimney-managed .menu .menu-santa,body.elf-chimney-managed .menu .menu-stats{display:none}
+body.elf-chimney-managed .overlay:not([hidden])~.boost-panel{display:none}
+@media(orientation:landscape){.arcade{max-width:700px}.controls{position:absolute;bottom:8px;left:6px;right:6px;z-index:4;pointer-events:none;justify-content:space-between}.steer{flex:0 0 84px;pointer-events:auto}.boost-panel{bottom:12px}.gameframe{max-width:100%;margin:0 auto}.arcade{position:relative}}
