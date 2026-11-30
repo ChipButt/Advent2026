@@ -68,7 +68,7 @@ button,input{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-vis
 @media(max-height:700px){.wordleCell{width:34px;height:34px}.wordleKey{height:37px}.wordleGrid{margin-bottom:10px}}
 @media(max-width:360px){.crossGrid{gap:1px;border-width:3px}.crossClueColumns{gap:6px}.crossClue{font-size:10px;padding:6px 5px}.tile{min-height:56px;border-radius:9px}.board{gap:6px}.shell{padding-left:11px;padding-right:11px}.control{padding:10px 12px}.wordmark{font-size:17px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
-</style><script src="../shared/instruction-demo.js?v=w11-0"></script></head><body>
+</style><script src="../shared/instruction-demo.js?v=w11-0"></script><script src="../shared/elf-race-sound.js?v=1"></script></head><body>
 <div class="shell">
 <header class="nav"><a class="back" href="../" aria-label="Back to GameBox">‹</a><div class="wordmark">FOUR<span>FOLD</span></div><div class="version">V5 • GAMEBOX</div></header>
 <div class="intro"><span class="eyebrow">A word game with a twist</span><h1>One grid. Four hidden links.</h1><p>Every board is a fresh mix of connections. Solve the mini-games to reveal hidden words, then find four groups of four.</p></div>
@@ -164,7 +164,7 @@ function resetBoard(newPuzzle=true){
 }
 function chosen(word){return selected.includes(word)}
 function remaining(){return order.filter(w=>!solved.some(g=>board.groups[g].words.includes(w)))}
-function message(txt,klass=''){const n=$('notice');n.textContent=txt;n.className='notice '+klass}
+function message(txt,klass=''){if(klass==="success"||klass==="error")window.ElfRaceAudio?.cue(klass==="success"?"good":"bad");const n=$('notice');n.textContent=txt;n.className='notice '+klass}
 function render(){
  $('roundName').textContent='BOARD '+(level+1);
  $('roundDifficulty').textContent=board.name;

@@ -449,6 +449,7 @@
 
   function loseStamp(reason) {
     if (state.screen !== "game") return;
+    window.ElfRaceAudio?.cue("bad");
     state.streak = 0;
     state.stamps = Math.max(0, state.stamps - 1);
     renderStamps();
@@ -479,6 +480,7 @@
       return;
     }
 
+    window.ElfRaceAudio?.cue("good");
     state.score += 10 + Math.min(state.streak, 5) * 2;
     state.progress += 1;
     state.streak += 1;
