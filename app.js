@@ -204,7 +204,7 @@ const games=[
   "key": "shift-in-maze",
   "name": "Shifting Maze",
   "path": "shift-in-maze",
-  "desc": "Shift the maze and seek the relics.",
+  "desc": "Shift the snowy maze, collect Christmas treasures and race three elf rivals back home.",
   "measure": "points",
   "higher": true,
   "status": "Needs review"
@@ -863,16 +863,17 @@ function entryChooseMode(mode){
  $("startEventButton").disabled=false;$("setupError").hidden=true;
  const k=s.game.key,host=$("entryOptions");let fields="";
  if(difficultyGames.has(k)){
-  fields+=entrySelect("entryDifficulty",k==="jigsaw"?"Image difficulty":k==="shift-in-maze"?"Turn difficulty":"Difficulty",difficultyChoices,k==="jigsaw"?"easy":"medium");
+  if(k!=="shift-in-maze")fields+=entrySelect("entryDifficulty",k==="jigsaw"?"Image difficulty":"Difficulty",difficultyChoices,k==="jigsaw"?"easy":"medium");
   if(k==="jigsaw"){
    if(mode==="practice")fields+='<fieldset class="entry-pictures"><legend>Choose your picture</legend><div id="entryPictures"></div></fieldset>';
    fields+=entrySelect("entryPieces","Number of pieces",Array.from({length:11},(_,i)=>[String(i+3),String((i+3)**2)+" pieces"]),"6");
 
   }else if(k==="shift-in-maze"){
-   fields+=entrySelect("entryAi","AI skill",difficultyChoices,"medium")+entrySelect("entryOpponents","AI opponents",[["1","1 player"],["2","2 players"],["3","3 players"]],"1")+entrySelect("entryRelics","Game length",[["3","3 relics"],["4","4 relics"],["5","5 relics"]],"4");
+   fields+=entrySelect("entryAi","AI difficulty",difficultyChoices,"medium")+entrySelect("entryRelics","Treasures to collect",[["3","3 treasures"],["4","4 treasures"],["5","5 treasures"]],"4");
   }
  }
  $("setupIntro").hidden=k==="jigsaw"||k==="word-salad";$("setupIntro").textContent=k==="word-salad"?"":fields?"Select your challenge settings, then start.":"This event uses its existing game rules and progression. No separate difficulty setting is available.";
+ if(k==="shift-in-maze")$("setupIntro").textContent="Race three elf opponents. You have 60 seconds per turn.";
  host.innerHTML=fields||'<div class="entry-fixed">Standard event</div>';
  if(k==="jigsaw"){if($("entryPictures")){$("entryDifficulty").onchange=entryImageChoices;entryImageChoices();}window.ElfJigsawPicker.enhance($("entryDifficulty"),"Image difficulty");window.ElfJigsawPicker.enhance($("entryPieces"),"Number of pieces");}
  $("entryStepTitle").focus({preventScroll:true});
@@ -905,7 +906,7 @@ function closeRaceHelp(){
  }
 }
 function openRaceHelp(r){
- if(!r||r!==state.race||r.done||!["jigsaw","tiny-ski-run","word-salad","workshop-watch","ice-links","snowball-knockdown","chimney-drop-in"].includes(r.game.key)||raceHelp||eventModal.open)return;
+ if(!r||r!==state.race||r.done||!["jigsaw","tiny-ski-run","word-salad","workshop-watch","ice-links","shift-in-maze","snowball-knockdown","chimney-drop-in"].includes(r.game.key)||raceHelp||eventModal.open)return;
  raceHelp={previous:state.selected,race:r};
  state.selected={game:r.game,day:r.day,step:"how"};
  $("eventEyebrow").textContent="EVENT "+String(r.day).padStart(2,"0");
@@ -913,7 +914,7 @@ function openRaceHelp(r){
  $("entryHow").hidden=false;$("demoNav").hidden=false;$("entrySetup").hidden=true;
  $("entryModes").hidden=true;$("entryStart").hidden=true;$("eventStatus").hidden=true;
  $("entryStepTitle").textContent="How to play";$("entryBack").textContent="Back to game";
- const ski=["tiny-ski-run","workshop-watch","ice-links","snowball-knockdown","chimney-drop-in"].includes(r.game.key);
+ const ski=["tiny-ski-run","workshop-watch","ice-links","shift-in-maze","snowball-knockdown","chimney-drop-in"].includes(r.game.key);
  if(ski){eventModal.dataset.skiHelp="true";$("entryHelpClose").hidden=false;$("entryBack").hidden=true;$("demoNav").hidden=true;}
  eventModal.showModal();startEntryDemo();
  if(!activeDemo){$("demoLoading").textContent="Loading demonstration…";$("demoLoading").hidden=false;}
@@ -928,7 +929,7 @@ async function launchManagedGame(doc,r){
  const click=async(selector,visible=true)=>{const b=await waitForGame(doc,selector,r,visible);b.click();return b;};
  const set=(id,value)=>{if(value===undefined)return;const e=doc.getElementById(id);if(!e)throw Error("Setting unavailable: "+id);e.value=value;if(e.value!==value)throw Error("Invalid setting: "+id);e.dispatchEvent(new doc.defaultView.Event("change",{bubbles:true}));};
  if(key==="jigsaw"){await click("#startPuzzleButton");}
- else if(key==="shift-in-maze"){await click("#soloMode");set("soloAiCount",o.opponents);set("soloTargetCount",o.relics);await click('[data-difficulty-group=solo] [data-value="'+o.difficulty+'"]');await click('[data-ai-skill-group=solo] [data-value="'+o.ai+'"]');await click("#startSoloBtn");}
+ else if(key==="shift-in-maze"){await click("#soloMode");set("soloTargetCount",o.relics||"4");await click('[data-ai-skill-group=solo] [data-value="'+(["easy","medium","hard"].includes(o.ai)?o.ai:"medium")+'"]');await click("#startSoloBtn");}
  else if(key==="word-salad"){set("difficulty",({easy:"Easy",medium:"Medium",hard:"Hard"})[o.difficulty]);}
  else if(key==="ice-links"){if(doc.getElementById("difficultyBtn")){await click("#difficultyBtn");await click('[data-difficulty="'+o.difficulty+'"]');const confirmation=doc.getElementById("confirmOverlay");if(confirmation&&!confirmation.hidden)await click("#confirmBtn");}else await waitForGame(doc,"#board[data-ready]",r); }
  else if(entryStarts[key])await click(entryStarts[key]);
@@ -952,7 +953,7 @@ function openEvent(game,day){
 }
 // Event 5 uses the existing host race bar instead of a second iframe HUD.
 const sharedRaceHeaders={"north-pole-pizzeria":["header.topbar","#cookieSettings"],"jigsaw":["header.hud","#menuButton"],"tiny-ski-run":["header.hud","#pauseButton","stats"],"word-salad":["header:first-of-type","#wordSaladSettings"],"santa-invaders":["header.hud","#menuButton","stats"],"christmas-potion-sort":["header.top","#menu"],"snowy-sweets":["header.hud","#menuButton"],"workshop-watch":["header.hud","#pauseButton","stats"],"christmas-dash":["header.hud","#pauseBtn","stats"],"ice-links":["header.topbar","#menuBtn"],"snowball-knockdown":["header.top","#pause"],"festive-blocks":["header.hud","#menuButton"],"santas-sorting-shift":["header.topbar","#pauseButton"],"fourfold":["header.nav",null],"snowy-crossing":["header#hud","#pause","stats"],"santas-arrow-escape":["header.hud","#menuBtn","stats"],"block-breaker":["header.hud","#menuButton","stats"],"snow-shoveller":["header.top","#menuBtn"],"gift-bubble-shooter":["header.top","#menuBtn"],"santa-letter-sort":["header.topbar","#pauseButton","stats"],"chimney-drop-in":["header.headbar","#pauseBtn","stats"],"present-stack":["header.top","#pauseButton"],"shift-in-maze":["header#shellHeader","#menuBtn","maze"],"christmas-village-hunt":["header.hud","#pauseBtn","stats"]};
-const sharedRaceStats={"chimney-drop-in":[["Score","#score"],["Lives","#hearts"]],"tiny-ski-run":[["Distance","#distance"],["Gates","#gates"],["Score","#currentScore"]],"santa-invaders":[["Score","#score"],["Lives","#lives"]],"workshop-watch":[["Baubles","#moneyHud"],["Presents","#livesHud"],["Score","#scoreHud"]],"christmas-dash":[["Score","#score"],["Gifts","#gifts"],["Distance","#distance"]],"snowy-crossing":[["Steps","#distance"],["Presents","#presents"],["Best","#best"]],"santas-arrow-escape":[["Level","#levelTitle"],["Chapter","#chapterName"]],"block-breaker":[["Level","#levelName"]],"santa-letter-sort":[["Best","#bestScore"]],"shift-in-maze":[["Turn","#turnName"],["Time","#timerValue"]],"christmas-village-hunt":[["Time","#timer"],["Gifts","#gifts"],["Score","#score"],["Lives","#hearts"],["Trees","#treeCount"]]};
+const sharedRaceStats={"chimney-drop-in":[["Score","#score"],["Lives","#hearts"]],"tiny-ski-run":[["Distance","#distance"],["Gates","#gates"],["Score","#currentScore"]],"santa-invaders":[["Score","#score"],["Lives","#lives"]],"workshop-watch":[["Baubles","#moneyHud"],["Presents","#livesHud"],["Score","#scoreHud"]],"christmas-dash":[["Score","#score"],["Gifts","#gifts"],["Distance","#distance"]],"snowy-crossing":[["Steps","#distance"],["Presents","#presents"],["Best","#best"]],"santas-arrow-escape":[["Level","#levelTitle"],["Chapter","#chapterName"]],"block-breaker":[["Level","#levelName"]],"santa-letter-sort":[["Best","#bestScore"]],"shift-in-maze":[["Turn","#turnName"],["Time","#timerValue"],["Treasures","#score"]],"christmas-village-hunt":[["Time","#timer"],["Gifts","#gifts"],["Score","#score"],["Lives","#hearts"],["Trees","#treeCount"]]};
 let headerObserver=null;
 function clearSharedRaceHeader(){
  if(headerObserver){headerObserver.disconnect();headerObserver=null;}
@@ -1093,15 +1094,15 @@ function displayRaceResults(r,score,details){
   "santas-arrow-escape":[["stars","Stars"," / 3"],["arrows","Arrows cleared",""],["total","Total arrows",""]],
   "christmas-potion-sort":[["levels","Orders completed",""],["potions","Bottles completed",""],["unusedMoves","Unused moves",""],["moves","Moves used",""],["hints","Hints used"," / 3"]],
   "word-salad":[["words","Words found",""],["elapsed","Completion time"," s"],["multiplier","Difficulty multiplier","×"],["hints","Hints used",""],["hintPenalty","Hint deduction","%"]],
-  "shift-in-maze":[["relics","Relics found",""],["target","Target",""],["won","Won",""]],
+  "shift-in-maze":[["relics","Treasures found",""],["target","Treasures required",""],["won","Won",""],["turns","Turns taken",""],["skipped","Turns skipped",""],["efficiency","Efficiency bonus"," pts"]],
   "snow-shoveller":[["helpers","Helpers rescued",""],["district","District reached",""],["elapsed","Time"," s"]],
   "snowball-knockdown":[["rounds","Rounds cleared"," / 5"],["cans","Cans knocked down",""],["throws","Snowballs thrown",""]],
   "ice-links":[["puzzles","Puzzles",""],["completed","Completed",""]]
  };
- const provisionalUnits={"santas-arrow-escape":"ARROWS CLEARED","shift-in-maze":"RELICS FOUND","snow-shoveller":"COINS EARNED"};
+ const provisionalUnits={"santas-arrow-escape":"ARROWS CLEARED","snow-shoveller":"COINS EARNED"};
  if(workshop&&provisionalUnits[r.game.key])$("raceResultUnit").textContent=provisionalUnits[r.game.key];
  if(details&&typeof details==="object"){
- if(["jigsaw","word-salad"].includes(r.game.key)&&["easy","medium","hard"].includes(details.difficulty)){const item=document.createElement("div"),l=document.createElement("small"),v=document.createElement("strong");l.textContent=r.game.key==="jigsaw"?"Image difficulty":"Difficulty";v.textContent=({easy:"Easy",medium:"Medium",hard:"Difficult"})[details.difficulty];item.append(l,v);box.append(item);}
+ if(["jigsaw","word-salad","shift-in-maze"].includes(r.game.key)&&["easy","medium","hard"].includes(details.difficulty)){const item=document.createElement("div"),l=document.createElement("small"),v=document.createElement("strong");l.textContent=r.game.key==="jigsaw"?"Image difficulty":r.game.key==="shift-in-maze"?"AI difficulty":"Difficulty";v.textContent=({easy:"Easy",medium:"Medium",hard:"Difficult"})[details.difficulty];item.append(l,v);box.append(item);}
   for(const [key,label,suffix] of schemas[r.game.key]||[]){
    const n=details[key];if(!Number.isFinite(n)||n<0)continue;
    const item=document.createElement("div"),l=document.createElement("small"),v=document.createElement("strong");l.textContent=label;v.textContent=key==="won"?(n?"Yes":"No"):n+suffix;item.append(l,v);box.append(item);
@@ -1117,7 +1118,7 @@ async function finishedGame(event){
  const r=state.race;
  if(!r||event.origin!==location.origin||event.source!==$("raceFrame").contentWindow)return;
  const payload=event.data;
- if(payload?.type==="elflympics-how-to"&&payload.game===r.game.key&&["jigsaw","tiny-ski-run","word-salad","workshop-watch","ice-links","snowball-knockdown","chimney-drop-in"].includes(r.game.key)&&!r.done){openRaceHelp(r);return;}
+ if(payload?.type==="elflympics-how-to"&&payload.game===r.game.key&&["jigsaw","tiny-ski-run","word-salad","workshop-watch","ice-links","shift-in-maze","snowball-knockdown","chimney-drop-in"].includes(r.game.key)&&!r.done){openRaceHelp(r);return;}
  if(payload?.type==="elflympics-invaders-hud"&&r.game.key==="santa-invaders"&&payload.game===r.game.key&&!r.done){
   if(Number.isFinite(payload.score)&&payload.score>=0&&payload.score<=1000000000&&Number.isInteger(payload.lives)&&payload.lives>=0&&payload.lives<=3){
    const score=$("invadersRaceScore"),lives=$("invadersRaceLives");
