@@ -31,10 +31,10 @@ function difficultyFor(wave){
   const n=Math.max(0,wave-1);
   return {
     speed:Math.min(78,19+n*5),
-    volleyTime:Math.max(.65,2.95-n*.21),
-    projectileSpeed:Math.min(255,112+n*14),
+    volleyTime:Math.max(.60,2.35-n*.15),
+    projectileSpeed:Math.min(280,152+n*13),
     drop:Math.min(16,9+Math.floor(n/2)),
-    grace:Math.max(1.2,3.0-n*.18)
+    grace:Math.max(.9,2.0-n*.12)
   };
 }
 const $=id=>document.getElementById(id),canvas=$("game"),ctx=canvas.getContext("2d");
@@ -58,7 +58,7 @@ let ready=false,failed=false,audio=null,soundOn=true;
 try{soundOn=localStorage.getItem("gamebox-santa-invaders-sound")!=="off"}catch(e){}
 let best=0;try{best=Number(localStorage.getItem("gamebox-santa-invaders-best")||0)||0}catch(e){}
 const held={left:false,right:false,fire:false};
-const player={x:W/2,y:H-79,hurt:0,rapid:0,spread:0,shield:0,fireCooldown:0,moveAnimation:0};
+const player={x:W/2,y:H-79,hurt:0,rapid:0,spread:0,shield:0,heat:0,jammed:false,fireCooldown:0,moveAnimation:0};
 const game={state:"ready",returnTo:"ready",score:0,lives:3,wave:1,time:0,
   fx:[],shots:[],enemyShots:[],invaders:[],forts:[],special:null,
   direction:1,gridX:20,gridY:84,fireClock:1.7,specialClock:14,
@@ -286,7 +286,7 @@ function spawnWave(){
     for(let col=0;col<COLS;col++){
       if(formation.rows[row][col]!=="X")continue;
       game.invaders.push({type:types[(row+game.wave-1)%types.length],
-        row,col,alive:true,points:Math.max(10,40-row*5),variant:(row+col)%6});
+        row,col,alive:true,hp:game.wave>=3&&(row*3+col+game.wave)%Math.max(2,6-Math.floor(game.wave/3))===0?2:1,points:Math.max(10,40-row*5),variant:(row+col)%6});
     }
   }
   game.startCount=game.invaders.length;
@@ -330,7 +330,7 @@ function openPanel(state){
     ui.primary.textContent="RESUME";ui.primary.disabled=false;ui.secondary.textContent="RESTART RUN";
   }else if(state==="help"){
     ui.title.innerHTML="HOW TO <em>PLAY</em>";
-    ui.text.textContent="Hold the arrows (or A / D) to move and FIRE (or SPACE) to throw snowballs. Clear each differently shaped wave before it crosses the blue ice line. Ice shields block shots but invaders smash them on contact. Hit the glowing bonus monster for rapid fire, triple shots or a temporary ice shield. Later waves introduce aimed attacks and crossfire.";
+    ui.text.textContent="Hold the arrows (or A / D) to move and FIRE (or SPACE) to throw snowballs. Clear each differently shaped wave before it crosses the blue ice line. Ice shields block shots but invaders smash them on contact. Fire in bursts and release FIRE to cool down. Invaders aim at your position, so keep moving. Ice-armoured enemies take two hits. Hit the glowing bonus monster for a power-up.";
     ui.primary.textContent="GOT IT";ui.primary.disabled=false;
   }else if(state==="over"){
     ui.title.innerHTML="WORKSHOP <em>OVERRUN</em>";
@@ -346,7 +346,7 @@ function release(){
 }
 function begin(){
   if(!ready)return;game.score=0;game.wave=1;game.lives=3;game.time=0;game.fx=[];
-  player.x=W/2;player.hurt=0;player.rapid=0;player.spread=0;player.shield=0;player.fireCooldown=0;
+  player.x=W/2;player.hurt=0;player.rapid=0;player.spread=0;player.shield=0;player.heat=0;player.jammed=false;player.fireCooldown=0;
   game.overReason="";spawnWave();game.state="playing";closePanel();
   showBanner("WAVE 01 · "+game.formationName);
   tone(660,.1,"triangle",.05);
@@ -372,10 +372,12 @@ function damagePlayer(){
 }
 function addScore(n){game.score+=n;hud()}
 function fire(){
-  if(game.state!=="playing"||player.fireCooldown>0)return;
+  if(game.state!=="playing"||player.fireCooldown>0||player.jammed)return;
   game.shots.push({x:player.x,y:player.y-23,vy:-490,r:4});
   if(player.spread>0)for(const vx of [-115,115])game.shots.push({x:player.x,y:player.y-23,vx,vy:-470,r:4});
   player.fireCooldown=player.rapid>0?.105:.24;
+  player.heat=Math.min(1,player.heat+(player.rapid>0?.085:.17));
+  if(player.heat>=1){player.jammed=true;showBanner("RELEASE FIRE TO COOL");tone(180,.09,"triangle",.035);}
   tone(player.rapid>0?850:720,.025,"triangle",.024);
 }
 function enemyFire(){
@@ -386,9 +388,11 @@ function enemyFire(){
   }
   if(!choices.length)return;
   const e=choices[Math.floor(Math.random()*choices.length)],p=xy(e);
-  // Three-wave attack rotation: straight fire, aimed fire, then crossfire.
+  // Every wave pressures stationary players; shots lock onto the current
+  // position at launch, not the player during flight, so they are dodgeable.
   const mode=Math.floor((game.wave-1)/3)%3;
-  const vx=mode===1?clamp((player.x-p.x-12)*.44,-75,75):0;
+  const travel=Math.max(.25,(player.y-(p.y+12))/game.rules.projectileSpeed);
+  const vx=clamp((player.x-p.x-12)/travel,-175,175);
   game.enemyShots.push({x:p.x+12,y:p.y+12,vx,vy:game.rules.projectileSpeed,r:4});
   if(mode===2&&choices.length>1){
     const other=choices[(choices.indexOf(e)+Math.ceil(choices.length/2))%choices.length],q=xy(other);
@@ -410,6 +414,8 @@ function move(dt){
   player.spread=Math.max(0,player.spread-dt);
   player.shield=Math.max(0,player.shield-dt);
   player.fireCooldown=Math.max(0,player.fireCooldown-dt);
+  // Holding FIRE cannot recharge it; short deliberate bursts and release can.
+  if(!held.fire){player.heat=Math.max(0,player.heat-dt*.72);if(player.jammed&&player.heat<=.25)player.jammed=false;}
   game.shake=Math.max(0,game.shake-35*dt);
   game.flash=Math.max(0,game.flash-dt);
   game.grace=Math.max(0,game.grace-dt);
@@ -464,7 +470,9 @@ function move(dt){
     if(!used)for(const e of game.invaders){
       if(!e.alive)continue;const p=xy(e);
       if(hit(b,p.x,p.y,24,25)){
-        e.alive=false;used=true;addScore(e.points);
+        used=true;
+        if((e.hp||1)>1){e.hp--;particle(p.x+12,p.y+12,"#9af1f4",7);tone(330,.04,"triangle",.03);break;}
+        e.alive=false;addScore(e.points);
         particle(p.x+12,p.y+12,"#d9a764",12);tone(500+e.points*6,.06,"triangle",.04);
         break;
       }
@@ -506,6 +514,7 @@ function draw(){
     if(!e.alive)continue;const p=xy(e);
     const animation=(Math.floor(game.time*6)+e.variant)%6;
     sprite(e.type,animation,game.direction>0?2:1,p.x+INVADER_W/2,p.y+INVADER_H/2,104);
+    if(e.hp>1){ctx.strokeStyle="#c9f9ff";ctx.lineWidth=1;ctx.strokeRect(p.x-1,p.y-2,INVADER_W+2,INVADER_H+4);ctx.fillStyle="#8be9f1";ctx.fillRect(p.x+6,p.y-5,12,3);}
   }
   for(const b of game.shots)projectile(b.x,b.y);
   for(const b of game.enemyShots)projectile(b.x,b.y,true);
@@ -523,6 +532,14 @@ function draw(){
     ctx.fillStyle=shield?"#77f2ed":"#ffe09a";ctx.fillRect(player.x-22,player.y+25,44*Math.min(1,Math.max(player.rapid/7,player.spread/8,player.shield/12)),5);
   }
   for(const p of game.fx){ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.sz,p.sz)}
+  if(game.state==="playing"||game.state==="between"){
+    const hot=player.jammed||player.heat>.78;
+    ctx.fillStyle="rgba(13,39,60,.88)";ctx.fillRect(103,H-31,154,25);
+    ctx.font="bold 9px system-ui";ctx.textAlign="center";ctx.fillStyle=hot?"#ffb5a6":"#e7f8ff";
+    ctx.fillText(player.jammed?"RELEASE FIRE TO COOL":"SNOWBALL HEAT",W/2,H-20);
+    ctx.fillStyle="#46667d";ctx.fillRect(113,H-15,134,5);
+    ctx.fillStyle=hot?"#f77973":player.heat>.48?"#ffd485":"#8ce2ef";ctx.fillRect(113,H-15,134*player.heat,5);
+  }
   if(game.flash){ctx.fillStyle="rgba(244,78,78,.2)";ctx.fillRect(0,0,W,H)}
   ctx.restore();
 }
@@ -619,5 +636,5 @@ function frame(now){
   draw();requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#primaryButton");await d.wait(180);await d.say("Hold the left arrow to move left.","#moveLeft");let x=player.x;await d.press("#moveLeft",300);if(player.x>=x)throw Error("Left movement missing");await d.say("Hold the right arrow to move right.","#moveRight");x=player.x;await d.press("#moveRight",300);if(player.x<=x)throw Error("Right movement missing");await d.say("Hold FIRE to throw snowballs at the invaders.","#fire");await d.press("#fire",1900);await d.wait(300);await d.say("Keep firing while you move to dodge enemy snowballs.","#moveLeft");held.fire=true;await d.press("#moveLeft",260);await d.press("#moveRight",500);held.fire=false;await d.wait(400);});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#primaryButton");await d.wait(180);await d.say("Hold the left arrow to move left.","#moveLeft");let x=player.x;await d.press("#moveLeft",300);if(player.x>=x)throw Error("Left movement missing");await d.say("Hold the right arrow to move right.","#moveRight");x=player.x;await d.press("#moveRight",300);if(player.x<=x)throw Error("Right movement missing");await d.say("Hold FIRE for a short burst of snowballs.","#fire");await d.press("#fire",850);await d.say("Release FIRE to cool the snowball meter, then fire again.","#fire");await d.wait(1050);await d.say("Keep moving to dodge snowballs aimed at you.","#moveLeft");held.fire=true;await d.press("#moveLeft",260);await d.press("#moveRight",500);held.fire=false;await d.wait(400);});
 })();

@@ -14,7 +14,7 @@ const source = fs.readFileSync(path.join(dir, 'game.js'), 'utf8');
 const anchor = 'spawnWave();openPanel("ready");load();';
 assert.ok(source.includes(anchor), 'Test hooks must remain attached to actual production source');
 const script = source.replace(anchor,
-  'window.__qa={game,player,ASSETS,images,spawnWave,begin,fire,move,pause,resume,end,damagePlayer,openPanel,hud,formationFor,difficultyFor,shatterOnContact,ICE_LINE_Y,enemyFire,themeFor};' + anchor);
+  'window.__qa={game,player,ASSETS,images,spawnWave,begin,fire,move,pause,resume,end,damagePlayer,openPanel,hud,formationFor,difficultyFor,shatterOnContact,ICE_LINE_Y,enemyFire,themeFor,held};' + anchor);
 
 function pngDimensions(file) {
   const buf = fs.readFileSync(file);
@@ -234,4 +234,27 @@ test('triple shot and one-hit ice shield work without changing the base score',a
   assert.equal(qa.game.shots[1].vx,-115);assert.equal(qa.game.shots[2].vx,115);
   qa.player.shield=12;qa.damagePlayer();assert.equal(qa.game.lives,3);assert.equal(qa.player.shield,0);
   qa.player.hurt=0;qa.damagePlayer();assert.equal(qa.game.lives,2);
+});
+
+test('holding fire locks after six shots and only release cools it',async()=>{
+  const {qa}=await loaded();qa.begin();qa.held.fire=true;
+  for(let i=0;i<6;i++){qa.player.fireCooldown=0;qa.fire();}
+  assert.equal(qa.game.shots.length,6);assert.equal(qa.player.jammed,true);
+  qa.player.fireCooldown=0;qa.fire();assert.equal(qa.game.shots.length,6);
+  qa.move(.03);assert.equal(qa.player.heat,1);
+  qa.held.fire=false;for(let i=0;i<40;i++)qa.move(.03);
+  assert.equal(qa.player.jammed,false);assert.ok(qa.player.heat<=.25);
+  qa.player.fireCooldown=0;const before=qa.game.shots.length;qa.fire();
+  assert.equal(qa.game.shots.length,before+1);
+});
+test('first wave aims at stationary player and later armoured enemies need two hits',async()=>{
+  const {qa}=await loaded();qa.begin();qa.player.x=25;qa.enemyFire();
+  assert.ok(qa.game.enemyShots[0].vx<0);
+  qa.game.wave=3;qa.spawnWave();assert.ok(qa.game.invaders.some(e=>e.hp===2));
+  const e={type:'ginger',row:0,col:0,alive:true,points:30,variant:0,hp:2};
+  qa.game.invaders=[e];qa.game.startCount=1;qa.game.gridX=150;qa.game.gridY=100;
+  qa.game.shots=[{x:162,y:114,vy:-100,r:4}];qa.move(.01);
+  assert.equal(e.hp,1);assert.equal(e.alive,true);assert.equal(qa.game.score,0);
+  qa.game.shots=[{x:162,y:114,vy:-100,r:4}];qa.move(.01);
+  assert.equal(e.alive,false);assert.equal(qa.game.wave,4);
 });
