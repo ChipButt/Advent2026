@@ -44,3 +44,10 @@ The menu/HUD controls use Kenney **UI Adventure Pack** and **Game Icons** assets
 ## Shared art dependency
 
 Tiny Ski gameplay PNGs are served from the existing ToolBox GitHub Pages asset pool so the original Kenney files are used without redrawing or approximating them. UI Adventure and Game Icons are local GameBox assets.
+
+## Elflympics competition rules
+
+- All displays use the same 360 × 720 logical piste, shown at a fixed 1:2 aspect ratio. A 120 Hz fixed simulation step makes physics independent of display refresh rate.
+- Official and workshop event-test attempts use the identical fixed course seed. Practice uses a new obstacle/scenery seed each run; the tutorial remains deterministic.
+- Official/event-test restarts are disabled in both the UI and game logic. The Elflympics parent handles exit confirmation and attempt reservation.
+- The HUD shows live total points: one per metre plus 25 per gate. Near misses are feedback only. Managed results include distance, gate count and gate bonus.

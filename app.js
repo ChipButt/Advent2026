@@ -812,6 +812,7 @@ function displayRaceResults(r,score,details){
  const box=$("raceResultDetails");box.replaceChildren();
  const schemas={
  "jigsaw":[["pieces","Pieces",""],["elapsed","Time"," s"]],
+  "tiny-ski-run":[["distance","Distance"," m"],["gates","Gates passed",""],["gatePoints","Gate bonus"," pts"]],
   "north-pole-pizzeria":[["served","Served",""],["accepted","Accepted",""],["rejected","Rejected",""],["accuracy","Avg. accuracy","%"],["best","Best cookie"," pts"]],
   "santas-arrow-escape":[["stars","Stars"," / 3"],["arrows","Arrows cleared",""],["total","Total arrows",""]],
   "christmas-potion-sort":[["moves","Moves",""],["stars","Stars"," / 3"]],

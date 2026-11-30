@@ -7,7 +7,7 @@ ctx.imageSmoothingEnabled=false;
 
 const distanceEl=document.getElementById('distance');
 const gatesEl=document.getElementById('gates');
-const bestEl=document.getElementById('best');
+const scoreEl=document.getElementById('currentScore');
 const startBestEl=document.getElementById('startBest');
 const finalScoreEl=document.getElementById('finalScore');
 const runBreakdownEl=document.getElementById('runBreakdown');
@@ -26,6 +26,22 @@ const tileUrl=n=>BASE+'tile_'+String(n).padStart(4,'0')+'.png';
 const TILE=16;
 const SEGMENT=224;
 const GATE_BONUS=25;
+const WORLD_W=360,WORLD_H=720,STEP=1/120;
+const launch=new URLSearchParams(location.search);
+const managed=launch.get('elfManaged')==='1'&&window.parent!==window;
+const demo=launch.get('elfDemo')==='1';
+const competitionRun=managed&&!demo&&['official','preview'].includes(launch.get('elfMode'));
+const OFFICIAL_SEED=92731;
+let courseSeed=OFFICIAL_SEED,hasStarted=false;
+if(managed&&!demo)document.body.classList.add('managedSki');
+if(competitionRun){
+  document.getElementById('restartButton').hidden=true;
+  document.getElementById('againButton').hidden=true;
+}
+if(managed&&!demo){
+  // The parent owns exit confirmation and the official-attempt lifecycle.
+  document.querySelectorAll('a[href="../"]').forEach(a=>a.hidden=true);
+}
 
 const F={
   // Ground: the pack uses the first six columns of each terrain row as the piste/autotile family.
@@ -123,9 +139,10 @@ const REQUIRED=Array.from({length:84},(_,i)=>i);
 const images={};
 let outsidePattern=null,pistePattern=null;
 
-let W=360,H=720,dpr=1;
+const W=WORLD_W,H=WORLD_H;
+let dpr=1;
 let running=false,paused=false,crashing=false,gameOver=false,soundOn=true;
-let last=0,raf=0,audioCtx=null;
+let last=0,raf=0,audioCtx=null,accumulator=0;
 let speed=100,distance=0,scroll=0,viewScroll=0,gates=0,nearMisses=0;
 let player=null,tracks=[],puffs=[],feedback=[];
 let startLineWorldY=0;
@@ -143,7 +160,7 @@ let best=Number(
   0
 )||0;
 
-bestEl.textContent=pad(best,4);
+scoreEl.textContent=pad(0,4);
 startBestEl.textContent=pad(best,4);
 
 function pad(v,n){return String(Math.max(0,Math.floor(v))).padStart(n,'0')}
@@ -199,22 +216,17 @@ function resizeCanvas(){
   const r=canvas.getBoundingClientRect();
   if(!r.width||!r.height)return;
 
-  // Draw directly in CSS pixels, then scale only for devicePixelRatio.
-  // The old fixed 360-wide virtual canvas was being stretched by a non-integer amount,
-  // which caused nearest-neighbour pixel art to shimmer/jerk while scrolling.
-  W=Math.max(280,Math.round(r.width));
-  H=Math.max(520,Math.round(r.height));
-  dpr=Math.min(2,window.devicePixelRatio||1);
-  canvas.width=Math.max(1,Math.round(W*dpr));
-  canvas.height=Math.max(1,Math.round(H*dpr));
-
-  rebuildCourseRows();
-  ensureCourseRows(Math.ceil((scroll+H+SEGMENT*2)/TILE)+2);
-
-  if(player){
-    player.y=H*.55;
-    const b=boundsAtWorld(scroll+player.y);
-    player.x=clamp(player.x,b.left+8,b.right-8);
+  // All competitors see the same 360×720 world, course width and look-ahead.
+  // Only the drawing resolution changes with the display, never physics.
+  const nextDpr=Math.max(1,Math.min(2,Math.ceil(r.width/W*(window.devicePixelRatio||1))));
+  if(canvas.width!==W*nextDpr||canvas.height!==H*nextDpr){
+    dpr=nextDpr;
+    canvas.width=W*dpr;
+    canvas.height=H*dpr;
+  }else dpr=nextDpr;
+  if(!courseRows.length){
+    rebuildCourseRows();
+    ensureCourseRows(Math.ceil((scroll+H+SEGMENT*2)/TILE)+2);
   }
   render();
 }
@@ -334,7 +346,7 @@ function addScenery(worldY,side,offset,frame,kind,topFrame=null){
 }
 
 function generateSegment(index,isFirst){
-  const r=mulberry32(92731+index*7919);
+  const r=mulberry32((courseSeed+index*7919)>>>0);
   const start=index*SEGMENT;
 
   // Demo-style side dressing: both sides receive coherent little groups.
@@ -516,6 +528,15 @@ function addLift(worldY,r){
 }
 
 function startGame(){
+  if(competitionRun&&hasStarted)return;
+  hasStarted=true;
+  if(competitionRun||demo)courseSeed=OFFICIAL_SEED;
+  else{
+    const next=(Math.random()*0x100000000)>>>0;
+    courseSeed=next===courseSeed?(next+1)>>>0:next;
+  }
+  input.left=input.right=false;input.analog=0;input.pointerId=null;
+  accumulator=0;
   resetWorld();
   running=true;paused=false;
   startOverlay.classList.remove('show');
@@ -529,16 +550,16 @@ function startGame(){
 
 function loop(now){
   if(!running||paused)return;
-  const dt=Math.min(.04,Math.max(.001,(now-last)/1000||.016));
+  // Fixed simulation steps keep steering, collisions and scoring consistent
+  // on 30/60/120 Hz screens. Bound catch-up after a severe browser stall.
+  const elapsed=Math.min(.1,Math.max(0,(now-last)/1000));
   last=now;
-
-  update(dt);
-
-  // Smooth visual camera follows simulation scroll. The slight lag absorbs uneven frame timing
-  // without changing collisions or distance.
-  const cameraEase=1-Math.exp(-dt*30);
-  viewScroll+=(scroll-viewScroll)*cameraEase;
-
+  accumulator+=elapsed;
+  while(accumulator+1e-9>=STEP&&running&&!paused){
+    update(STEP);
+    viewScroll+=(scroll-viewScroll)*(1-Math.exp(-STEP*30));
+    accumulator-=STEP;
+  }
   render();
   if(running&&!paused)raf=requestAnimationFrame(loop);
 }
@@ -825,15 +846,15 @@ function finishRun(){
   const gatePoints=gates*GATE_BONUS;
   const finalScore=m+gatePoints;
   const isBest=finalScore>best;
-  if(isBest){best=finalScore;localStorage.setItem(BEST_KEY,String(best))}
+  if(isBest){best=finalScore;try{localStorage.setItem(BEST_KEY,String(best))}catch(_){}}
   finalScoreEl.textContent=finalScore;
   runBreakdownEl.textContent=m+' distance + '+gates+' gate'+(gates===1?'':'s')+' × '+GATE_BONUS+' = +'+gatePoints+' · '+nearMisses+' near miss'+(nearMisses===1?'':'es');
   recordText.textContent=isBest?'NEW BEST SCORE!':'Best score: '+best;
-  bestEl.textContent=pad(best,4);
+  scoreEl.textContent=pad(finalScore,4);
   startBestEl.textContent=pad(best,4);
   render();
   gameOverOverlay.classList.add('show');
-  {const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"tiny-ski-run",attemptId:launch.get("elfAttempt"),score:Number(finalScore)},location.origin);}
+  if(managed&&!demo)window.parent.postMessage({type:"elflympics-finish",version:1,game:"tiny-ski-run",attemptId:launch.get("elfAttempt"),score:finalScore,details:{distance:m,gates,gatePoints}},location.origin);
 
 }
 
@@ -845,7 +866,7 @@ function updateFeedback(dt){
 function updateHud(){
   distanceEl.textContent=pad(metres(),4);
   gatesEl.textContent=pad(gates,2);
-  bestEl.textContent=pad(Math.max(best,score()),4);
+  scoreEl.textContent=pad(score(),4);
   speedLabel.textContent=speed<135?'CRUISE':speed<190?'CARVING':speed<255?'FAST':'FLYING';
 }
 
@@ -1181,16 +1202,18 @@ addEventListener('keyup',e=>{
 });
 
 function openPause(){
-  if(!running||gameOver||crashing)return;
+  if(!running||paused||gameOver||crashing)return;
   paused=true;
+  if(raf)cancelAnimationFrame(raf);
+  accumulator=0;
   input.left=input.right=false;input.analog=0;input.pointerId=null;
   pauseSheet.classList.add('open');
   pauseSheet.setAttribute('aria-hidden','false');
 }
 function closePause(){pauseSheet.classList.remove('open');pauseSheet.setAttribute('aria-hidden','true')}
 function resume(){
-  if(!running||gameOver)return;
-  closePause();paused=false;last=performance.now();raf=requestAnimationFrame(loop);
+  if(!running||!paused||gameOver)return;
+  closePause();paused=false;accumulator=0;last=performance.now();raf=requestAnimationFrame(loop);
   document.activeElement?.blur?.();
 }
 
