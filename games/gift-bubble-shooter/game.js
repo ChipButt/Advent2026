@@ -89,7 +89,7 @@ function saveBest(){
  if(score>best){best=score;store.set('best',best)}
 }
 function makeBoard(n){
- if(managed&&n===1){runScore=0;completed=0;submitted=false;seedState=192026;} elapsed=0;
+ if(managed&&n===1){runScore=0;completed=0;submitted=false;} if(official)seedState=192026+n*9973; elapsed=0;
  level=n;active=Math.min(6,3+Math.ceil(n/3));phase=0;score=0;misses=0;shots=0;combo=0;
  board=[];particles=[];shot=null;aim=-Math.PI/2;
  const rows=Math.min(10,4+Math.ceil(n/2));
@@ -227,7 +227,7 @@ function finish(won){
   if(level<3){runScore+=score;makeBoard(level+1);hint('STAGE '+level+' OF 3');return;}
  }
  if(won){
-  addScore(Math.max(0,180-shots*4)+level*45);
+  if(!managed)addScore(Math.max(0,180-shots*4)+level*45);
   if(level>=unlocked){unlocked=Math.min(12,level+1);store.set('unlocked',unlocked)}
   $('resultEyebrow').textContent='DELIVERY COMPLETE';
   $('resultTitle').textContent='All Gifts Rescued!';
@@ -461,7 +461,7 @@ $('levelsBack').addEventListener('click',()=>{
 $('nextBtn').addEventListener('click',()=>makeBoard(mode==='win'?Math.min(12,level+1):level));
 $('retryBtn').addEventListener('click',()=>makeBoard(level));
 $('startBtn').textContent=managed?'START EVENT':'PLAY LEVEL '+unlocked;
-if(managed){for(const id of ['restartBtn','levelBtn','nextBtn','retryBtn','resultLevelsBtn'])$(id).hidden=true; document.querySelectorAll('#menuSheet a').forEach(e=>e.hidden=true);}
+if(managed){for(const id of ['restartBtn','levelBtn','nextBtn','retryBtn','resultLevelsBtn'])$(id).style.display='none'; document.querySelectorAll('#menuSheet a').forEach(e=>e.style.display='none');}
 $('best').textContent=fmt(best);
 makeBoard(1);mode='ready';openSheet('startSheet'); // Preview an actual board behind the welcome sheet.
 requestAnimationFrame(frame);
