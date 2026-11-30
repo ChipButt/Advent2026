@@ -55,8 +55,8 @@
 #raceDialog.sweets-race #raceSettings[hidden],#raceDialog.sweets-race #raceHudMirror[hidden]{display:none!important}
 @media(max-width:350px){#raceDialog.sweets-race .race-head{grid-template-columns:minmax(0,1fr) 51px auto!important;gap:3px!important}#raceDialog.sweets-race .race-head #quitRace{font-size:11px!important;padding-inline:6px!important}}
 </style>
-<link rel="stylesheet" href="./assets/elflympics-ui/tab-polish-v2.css?v=3-profile-footer">
-<script src="./assets/elflympics-ui/christmas-tints-v1.js?v=1" defer></script>
+<link rel="stylesheet" href="./assets/elflympics-ui/tab-polish-v2.css?v=4-bulletin">
+<script src="./assets/elflympics-ui/christmas-tints-v1.js?v=2-trim" defer></script>
 </head><body class="elf-cozy-ui elf-w3 elf-frost-ui">
 <div id="workshopRibbon" class="workshop-ribbon" hidden>WORKSHOP W10.11 · ALL EVENTS UNLOCKED · NO LIVE DATA</div>
 <div class="app-shell">
@@ -70,14 +70,15 @@
     <div class="wrap content clubhouse-content">
       <div class="clubhouse-grid">
         <section class="clubhouse-panel clubhouse-today" aria-labelledby="todayHeading">
-          <div class="clubhouse-panel-title"><span class="elf-icon elf-icon--events" aria-hidden="true"></span><div><span id="todayKicker" class="clubhouse-kicker">EVENT OF THE DAY</span><h2 id="todayHeading">Today's event</h2></div></div>
+          <div class="bulletin-masthead"><span>North Pole News</span><span>Winter championship<br>Daily bulletin</span></div><div class="bulletin-headline"><span id="todayKicker" class="clubhouse-kicker">TODAY AT THE NORTH POLE</span><h2 id="todayHeading">Today's event</h2></div>
+          
           <div id="todayEvent" class="clubhouse-event"></div>
           <div class="clubhouse-board-heading"><h3>Event leaderboard</h3><button type="button" class="secondary clubhouse-small" id="todayBoardLink">Full results</button></div>
           <div id="todayLeaderboard" class="clubhouse-board" aria-live="polite"></div>
         </section>
         <section class="clubhouse-panel clubhouse-overall" aria-labelledby="overallHeading">
           <div class="clubhouse-panel-title"><span class="elf-icon elf-icon--trophy" aria-hidden="true"></span><div><span class="clubhouse-kicker">THE RACE FOR THE CROWN</span><h2 id="overallHeading">Overall leaderboard</h2></div></div>
-          <div class="clubhouse-board-heading"><h3>Championship standings</h3><button type="button" class="secondary clubhouse-small" id="homeStandingsLink">Full standings</button></div>
+          
           <div id="homeOverall" class="clubhouse-board" aria-live="polite"></div>
           
         </section>
@@ -85,7 +86,7 @@
       <div class="clubhouse-bottom"><span id="homeLiveStatus" class="clubhouse-live-status" aria-live="polite"></span></div>
     </div>
   </section>
-  <section class="view" id="eventsView" hidden><div class="page-banner"><span class="kicker">THE NORTH POLE · WINTER GAMES</span><h1>The event calendar</h1><p hidden>A new event unlocks every day from 1 December. Past events stay open until Christmas Eve.</p></div><div class="wrap content"><div class="calendar-caption"><span>DECEMBER 2026</span><span>24 EVENTS</span></div><div id="allEvents" class="all-events"></div><div class="section-title section-gap"><h2><span class="elf-icon elf-icon--practice" aria-hidden="true"></span>Training centre</h2><span class="section-subtle">Only games from already-unlocked December events</span></div><div id="trainingGames" class="event-grid"></div></div></section>
+  <section class="view" id="eventsView" hidden><div class="page-banner"><span class="kicker">THE NORTH POLE · WINTER GAMES</span><h1>The event calendar</h1><p hidden>A new event unlocks every day from 1 December. Past events stay open until Christmas Eve.</p></div><div class="wrap content"><div class="calendar-caption"><span>DECEMBER 2026</span><span>24 EVENTS</span></div><div id="allEvents" class="all-events"></div></div></section>
   <section class="view" id="standingsView" hidden><div class="page-banner"><span class="kicker">LIVE CHAMPIONSHIP</span><h1><span class="elf-icon elf-icon--trophy" aria-hidden="true"></span>Overall standings</h1></div><div class="wrap content"><p id="standingsInfo" role="status"></p><div id="overallTable" class="table-wrap"></div><div class="section-title section-gap"><h2><span class="elf-icon elf-icon--standings" aria-hidden="true"></span>Event leaderboards</h2></div><div id="leaderboardEvents" class="event-grid"></div></div></section>
   <section class="view" id="profileView" hidden><div class="page-banner"><span class="kicker">YOUR ELFLYMPICS</span><h1><span class="elf-icon elf-icon--profile" aria-hidden="true"></span>Competitor profile</h1></div><div class="wrap content"><div id="profileContent"></div></div></section>
  </main>
@@ -142,5 +143,5 @@
     </nav>
   </section>
 </dialog><div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="./config.js"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=1" defer></script><script src="./games/jigsaw/scoring.js?v=1" defer></script><script src="./games/jigsaw/catalog.js?v=1" defer></script><script src="./games/jigsaw/picker.js?v=1" defer></script><script src="./app.js?v=word-salad-settings-1" defer></script>
+<script src="./config.js"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=1" defer></script><script src="./games/jigsaw/scoring.js?v=1" defer></script><script src="./games/jigsaw/catalog.js?v=1" defer></script><script src="./games/jigsaw/picker.js?v=1" defer></script><script src="./app.js?v=bulletin-results-v1" defer></script>
 </body></html>

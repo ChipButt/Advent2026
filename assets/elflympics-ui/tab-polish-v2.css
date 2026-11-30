@@ -67,3 +67,45 @@
 
 /* Profile has no separate footer banner; keep account controls unchanged. */
 .app-shell:has(#profileView:not([hidden])) > footer{display:none!important}
+/* Daily bulletin and corrected approved frosted surfaces. */
+.elf-w3.elf-frost-ui #homeView>.clubhouse-banner{background-image:linear-gradient(90deg,#3a2119b8 0%,#3a211966 32%,transparent 75%),url("./clubhouse-banner.webp"),url("../../assets/elflympics-village-desktop.avif")!important;background-size:cover!important;background-position:center center!important;border-bottom-color:#a87945!important}
+.elf-w3.elf-frost-ui #standingsView>.page-banner{background-image:linear-gradient(90deg,#192a40ad 0%,#192a4055 32%,transparent 70%),url("./standings-banner.webp"),url("../../assets/elflympics-village-desktop.avif")!important;background-size:cover!important;background-position:center 52%!important;border-bottom-color:#c49b54!important}
+.elf-w3.elf-frost-ui #standingsView>.page-banner :is(h1,.kicker){color:#fff!important;text-shadow:0 2px 4px #15273e!important}
+.elf-w3.elf-frost-ui #homeView>.clubhouse-banner :is(h1,p,.clubhouse-kicker){color:#fff8e9!important;text-shadow:0 2px 4px #3a2119!important}
+.elf-w3.elf-frost-ui .masthead #heroHow{min-height:44px;background:transparent!important;border:1px solid transparent!important;border-image:var(--frost-button) 40 40 32 40 fill / 11px 12px 10px 12px / 0 stretch!important;border-radius:0!important;padding:10px 12px 13px!important;color:#23415d!important}
+.elf-w3.elf-frost-ui .masthead #heroHow:hover{border-image-source:var(--frost-hover)!important}
+.elf-w3.elf-frost-ui .masthead #heroHow:active{border-image-source:var(--frost-pressed)!important}
+.elf-w3.elf-frost-ui #homeView .clubhouse-today{background:linear-gradient(105deg,#fffdf3,#f5e7c7)!important;border:1px solid #bda57b!important;border-image:none!important;border-radius:3px!important;padding:14px 16px 16px!important;box-shadow:0 4px 12px #5e3b2530!important;position:relative}
+.bulletin-masthead{display:flex;justify-content:space-between;align-items:center;gap:8px;border-block:3px double #8a5c37;padding:6px 0;color:#782d2d;font:900 clamp(15px,4vw,22px)/1.05 Georgia,serif;text-transform:uppercase;letter-spacing:.045em}
+.bulletin-masthead span:last-child{font:700 10px/1.1 system-ui,sans-serif;letter-spacing:.08em;text-align:right;color:#805c3d}
+#homeView .bulletin-headline{margin:10px 0 7px;text-align:center}
+#homeView .bulletin-headline #todayKicker{color:#9c3035;font-size:10px;letter-spacing:.12em}
+#homeView .bulletin-headline h2{font:900 clamp(28px,7vw,46px)/.99 Georgia,serif;color:#513321;margin:6px 0;overflow-wrap:anywhere}
+#homeView .clubhouse-today .clubhouse-event{background:none!important;border:0!important;border-radius:0!important;border-block:1px solid #ba9970!important;padding:10px 0!important;margin:8px 0 12px}
+#homeView .clubhouse-today .clubhouse-event-mark{background:#e8d7b5;border:1px solid #baa17a;color:#6f4a2e}
+#homeView .clubhouse-today .clubhouse-event-copy strong{color:#8c3437;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
+#homeView .clubhouse-today .clubhouse-event-copy p{font:600 15px/1.35 Georgia,serif;color:#644b32}
+#homeView .clubhouse-today .clubhouse-board-heading{padding-top:2px}
+.elf-w3.elf-frost-ui #homeView .clubhouse-overall{background:transparent!important;border:1px solid transparent!important;border-image:var(--frost-panel-gold,var(--frost-panel)) 60 52 48 52 fill / 22px 18px 17px 18px / 0 stretch!important;border-radius:0!important;padding:26px 17px 19px!important;box-shadow:none!important;filter:drop-shadow(0 4px 5px #63441455)}
+#homeView .clubhouse-overall .clubhouse-panel-title h2{color:#523509!important}
+#homeView .clubhouse-overall .clubhouse-board th{background:#f4d88b;color:#60400e}
+#homeView .clubhouse-overall .clubhouse-board td{color:#523509;border-bottom-color:#b98e43}
+#homeView .clubhouse-overall .clubhouse-board tr.me{background:#fff0b4}
+.elf-w3.elf-frost-ui #standingsView #overallTable{background:transparent!important;border:1px solid transparent!important;border-image:var(--frost-panel) 60 52 48 52 fill / 22px 18px 17px 18px / 0 stretch!important;border-radius:0!important;box-shadow:none!important;padding:21px 12px 15px!important;overflow:hidden;filter:drop-shadow(0 3px 5px #26465e30)}
+#overallTable th,#overallTable td{border-right:1px solid #b4cbda!important}
+#overallTable th:last-child,#overallTable td:last-child{border-right:0!important}
+#overallTable td{border-bottom-color:#b4cbda!important}
+#overallTable tr:last-child td{border-bottom:0!important}
+.elf-w3.elf-frost-ui #eventsView .all-events button:nth-child(n){border-image-source:var(--calendar-panel,var(--frost-panel))!important}
+#eventsView .all-events button[data-tone="red"]{--calendar-panel:var(--frost-panel-red,var(--frost-panel))}
+#eventsView .all-events button[data-tone="green"]{--calendar-panel:var(--frost-panel-green,var(--frost-panel))}
+#eventsView .all-events button[data-tone="gold"]{--calendar-panel:var(--frost-panel-gold,var(--frost-panel))}
+#eventsView .all-events button[data-tone="ice"]{--calendar-panel:var(--frost-panel)}
+.elf-w3.elf-frost-ui #eventsView .all-events button:disabled{opacity:.87!important}
+.elf-w3.elf-frost-ui #eventsView .all-events button strong{color:#213a2e!important;text-shadow:0 1px #ffffff90}
+.elf-w3.elf-frost-ui #raceDialog.results-active .race-head #raceTitle{font:750 clamp(12px,3.5vw,19px)/1.12 system-ui,sans-serif!important;color:#23415d!important}
+.elf-w3.elf-frost-ui #raceDialog.results-active .race-head #raceType{font:650 clamp(8px,2.1vw,10px)/1.1 system-ui,sans-serif!important;color:#426882!important}
+.elf-w3.elf-frost-ui #raceDialog .race-results .race-result-stats{border-image-source:var(--frost-panel-green,var(--frost-panel))!important}
+.elf-w3.elf-frost-ui #raceDialog .race-results .race-result-board{border-image-source:var(--frost-panel-gold,var(--frost-panel))!important}
+.race-result-hero #raceResultsTitle{display:none}
+@media(max-width:420px){.elf-w3.elf-frost-ui .masthead #heroHow{padding-inline:7px!important}.elf-w3.elf-frost-ui #standingsView #overallTable{padding-inline:9px!important}#overallTable th,#overallTable td{padding-inline:3px!important}}
