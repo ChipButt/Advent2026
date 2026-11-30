@@ -592,7 +592,7 @@ const introLines=[
  [
   "cal",
   "left",
-  "Use the arrows to skip ahead or go back through the instructions.",
+  "Use the left arrow to go back and watch an instruction again.",
   "tutorial-controls"
  ],
  [
@@ -714,11 +714,11 @@ $("judgeIntroBack").onclick=()=>{
 welcomeDialog.addEventListener("cancel",e=>{if(!introReplay||introSaving)e.preventDefault();});
 
 
-let demoTimeout=null,demoSerial=0,demoStep=0,demoTotal=0,demoManual=false,demoPending=0,demoSeed=0,demoCaption=null,demoAtGoal=false,demoPlayback="auto",demoPlayOnActivate=true;
+let demoTimeout=null,demoSerial=0,demoStep=0,demoTotal=0,demoManual=false,demoPending=0,demoSeed=0,demoCaption=null,demoAtGoal=false;
 let demoFrame=$("demoFrame"),activeDemo=null,pendingDemo=null,openSequence=0,tokenSequence=0;
 let raceHelp=null;
 const warmDemos=new Map(),gameSeeds=new Map();
-const navPrev=$("demoPrev"),navNext=$("demoNext"),navReplay=$("demoReplay"),navStatus=$("demoNav"),demoStage=$("entryDemo"),eventModal=$("eventDialog");
+const navPrev=$("demoPrev"),navNext=$("demoNext"),navStatus=$("demoNav"),demoStage=$("entryDemo"),eventModal=$("eventDialog");
 function seedFor(g){if(!gameSeeds.has(g.key))gameSeeds.set(g.key,Math.floor(Math.random()*2147483646)+1);return gameSeeds.get(g.key)}
 function updateDemoNav(){
  const busy=!!demoPending,step=demoPending||demoStep;
@@ -727,7 +727,6 @@ function updateDemoNav(){
  navNext.disabled=!demoStep||(!busy&&demoAtGoal)||(demoTotal>0&&step>=demoTotal)||(!demoTotal&&step>=demoStep+2);
  navStatus.dataset.step=String(step);navStatus.dataset.total=String(demoTotal);navStatus.dataset.pending=String(busy);navStatus.dataset.manual=String(demoManual);
  navStatus.setAttribute("aria-busy",String(busy));
- const play=demoPlayback==="paused";navReplay.disabled=busy||!demoStep;navReplay.setAttribute("aria-label",play?"Play selected instruction":"Replay selected instruction");navReplay.title=play?"Play selected instruction":"Replay selected instruction";$("demoReplayIcon").textContent=play?"▶":"↻";$("demoReplayText").textContent=play?"Play":"Replay";
 }
 // Stable virtual viewports sized for the full gameplay UI, not a cropped recording.
 const demoDimensions=Object.freeze({"tiny-ski-run":[390,1000],"jigsaw":[340,350],"santa-letter-sort":[390,690],"chimney-drop-in":[390,620],"santas-sorting-shift":[390,620],"word-salad":[390,665],"fourfold":[390,600],"bridgebound":[390,560]});
@@ -780,7 +779,7 @@ function stopEntryDemo(){
  openSequence++;resetEntryJudge();demoSerial=++tokenSequence;clearTimeout(demoTimeout);
  dropDemo(activeDemo);dropDemo(pendingDemo);clearWarm();activeDemo=null;pendingDemo=null;
  demoFrame?.remove();demoFrame=null;demoStage.classList.remove("is-ready");delete eventModal.dataset.warming;
- demoStep=0;demoPending=0;demoTotal=0;demoCaption=null;demoManual=false;demoAtGoal=false;demoPlayback="auto";demoPlayOnActivate=true;updateDemoNav();
+ demoStep=0;demoPending=0;demoTotal=0;demoCaption=null;demoManual=false;demoAtGoal=false;updateDemoNav();
 }
 function demoKey(g,seed,target){return g.key+":"+seed+":"+target}
 function makeWarmDemo(g,seed,target){
@@ -789,7 +788,7 @@ function makeWarmDemo(g,seed,target){
  const record={key,game:g,seed,target,token:String(++tokenSequence),frame,used:Date.now(),data:null,ready:false,timer:0};
  warmDemos.set(key,record);
  if(!eventModal.open){eventModal.dataset.warming="true";$("entryHow").hidden=false;$("entrySetup").hidden=true;demoStage.dataset.game=g.key;demoStage.dataset.guided="true";}
- const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:record.token,elfGuided:"1",tutorialBuild:"11.1-manual",demoSeed:String(seed),demoTarget:String(target),demoPrewarm:"1",demoManual:"1"});
+ const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:record.token,elfGuided:"1",tutorialBuild:"11.2-arrows",demoSeed:String(seed),demoTarget:String(target),demoPrewarm:"1",demoManual:"1"});
  frame.src="./games/"+encodeURIComponent(g.path||g.key)+"/"+(g.entry?encodeURIComponent(g.entry):"")+"?"+query;
  demoStage.prepend(frame);fitEntryDemo();
  record.timer=setTimeout(()=>{if(record===pendingDemo){pendingDemo=null;demoPending=0;updateDemoNav();if(!activeDemo){delete eventModal.dataset.warming;if(!eventModal.open&&state.selected?.step==="how")eventModal.showModal();$("demoLoading").textContent="The demonstration could not be loaded.";$("demoLoading").hidden=false;}}dropDemo(record);},45000);
@@ -815,7 +814,7 @@ function warmAdjacent(){
 }
 function playGoal(data){
  const token=demoSerial,goal=raceHelp&&state.selected.game.key==="jigsaw"?"Complete the picture as quickly as you can. Harder puzzles and more pieces earn more points.":entryGoals[state.selected.game.key];
- demoStep=Number(data.id)||demoStep+1;demoTotal=demoStep;demoPending=0;demoAtGoal=true;demoPlayback="complete";updateDemoNav();warmAdjacent();
+ demoStep=Number(data.id)||demoStep+1;demoTotal=demoStep;demoPending=0;demoAtGoal=true;updateDemoNav();warmAdjacent();
  demoCaption={text:goal,anchor:null};setDemoFocus(activeDemo?.frame,demoCaption);fitEntryDemo();void guidedStep(demoCaption).then(()=>{
   if(token!==demoSerial||state.selected?.step!=="how"||demoManual||demoPending||eventModal.dataset.skiHelp==="true")return;
   demoTimeout=setTimeout(()=>{if(token===demoSerial&&state.selected?.step==="how"&&!demoManual&&!demoPending)startEntryDemo(1,false,true);},Math.max(4200,Math.min(6500,1800+goal.length*45)));
@@ -836,14 +835,14 @@ function activateWarm(record){
  fitEntryDemo();
  const data=record.data;record.currentStep=Number(data.id)||record.target;setDemoFocus(record.frame,data);fitEntryDemo();
  if(data.type==="elf-demo-replay")playGoal(data);
- else{demoStep=Number(data.id)||record.target;demoAtGoal=false;demoCaption=data;demoPlayback=demoManual?(demoPlayOnActivate?"playing":"paused"):"auto";updateDemoNav();void guidedStep(data);}
- sendDemo(record,"elf-demo-activate",{manual:demoManual,play:demoPlayOnActivate});
+ else{demoStep=Number(data.id)||record.target;demoAtGoal=false;demoCaption=data;updateDemoNav();void guidedStep(data);}
+ sendDemo(record,"elf-demo-activate",{manual:demoManual,play:true});
  warmAdjacent();
 }
-function startEntryDemo(target=1,manual=false,preserve=false,play=!manual){
+function startEntryDemo(target=1,manual=false,preserve=false){
  if(!state.selected)return;
  const g=state.selected.game,seed=preserve?demoSeed:seedFor(g);
- clearTimeout(demoTimeout);demoManual=manual;demoPlayOnActivate=play;demoPending=target;
+ clearTimeout(demoTimeout);demoManual=manual;demoPending=target;
  if(preserve&&activeDemo)sendDemo(activeDemo,"elf-demo-hold");
  if(!preserve){demoTotal=0;demoAtGoal=false;demoStep=0;demoCaption=null;if(activeDemo){dropDemo(activeDemo);activeDemo=null;demoFrame=null;demoStage.classList.remove("is-ready");resetEntryJudge();}}
  const key=demoKey(g,seed,target);
@@ -858,16 +857,9 @@ function navigateDemo(delta){
  if(state.selected?.step!=="how"||!demoStep)return;
  const current=demoPending||demoStep,target=current+delta;
  if(target<1||(demoTotal&&target>demoTotal)||(!demoTotal&&target>demoStep+2))return;
- startEntryDemo(target,true,true,false);
+ startEntryDemo(target,true,true);
 }
-function replayDemo(){
- if(state.selected?.step!=="how"||!activeDemo||!demoStep||demoPending)return;
- clearTimeout(demoTimeout);demoManual=true;
- if(demoAtGoal){if(demoCaption)void guidedStep(demoCaption);updateDemoNav();return;}
- if(demoPlayback==="paused"){demoPlayback="playing";updateDemoNav();sendDemo(activeDemo,"elf-demo-play");return;}
- startEntryDemo(demoStep,true,true,true);
-}
-navPrev.onclick=()=>navigateDemo(-1);navNext.onclick=()=>navigateDemo(1);navReplay.onclick=replayDemo;
+navPrev.onclick=()=>navigateDemo(-1);navNext.onclick=()=>navigateDemo(1);
 eventModal.addEventListener("keydown",e=>{
  if(state.selected?.step!=="how"||e.altKey||e.ctrlKey||e.metaKey||e.shiftKey||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;
  if(e.key==="ArrowLeft"&&!navPrev.disabled){e.preventDefault();navigateDemo(-1)}
@@ -895,8 +887,8 @@ window.addEventListener("message",event=>{
   demoStep=id||demoStep+1;demoPending=0;demoAtGoal=false;demoCaption=data;setDemoFocus(record.frame,data);fitEntryDemo();updateDemoNav();void guidedStep(data);warmAdjacent();
  }
  // A manually played instruction stops before advancing.
- if(data.type==="elf-demo-step-complete"&&demoManual&&!pendingDemo&&id===demoStep){demoPlayback="complete";updateDemoNav();}
- if(data.type==="elf-demo-error"&&!pendingDemo){clearTimeout(demoTimeout);demoPending=0;demoPlayback="complete";updateDemoNav();$("demoLoading").textContent="This demonstration stopped. Try another instruction.";$("demoLoading").hidden=false;}
+ if(data.type==="elf-demo-step-complete"&&demoManual&&!pendingDemo&&id===demoStep){updateDemoNav();}
+ if(data.type==="elf-demo-error"&&!pendingDemo){clearTimeout(demoTimeout);demoPending=0;updateDemoNav();$("demoLoading").textContent="This demonstration stopped. Try another instruction.";$("demoLoading").hidden=false;}
 });
 eventModal.addEventListener("close",()=>{if(!eventModal.open&&raceHelp){closeRaceHelp();return;}if(!eventModal.open&&!(pendingDemo&&state.selected?.step==="how"))stopEntryDemo();});
 function entryShowHow(message=""){
