@@ -83,7 +83,10 @@ function buildRescueTerrain(){
   box(world,hill?M.snowShade:M.wood,x,(h+bottom)/2-.09,z,w,h-bottom,d);
   box(world,M.snowLight,x,h-.13,z,w+.08,.26,d+.08);
   if(!hill&&bottom>0){
-   for(const a of [-1,1])for(const b of [-1,1])box(world,M.woodDark,x+a*(w/2-.2),bottom/2,z+b*(d/2-.2),.16,bottom,.16);
+   for(const a of [-1,1])for(const b of [-1,1]){
+    const px=x+a*(w/2-.2),pz=z+b*(d/2-.2);
+    if(!buildingAt(px,pz))box(world,M.woodDark,px,bottom/2,pz,.16,bottom,.16);
+   }
   }
   if(hill){
    for(const side of [-1,1]){const drift=ball(world,M.snowLight,x,h*.38,z+side*d*.46,1);drift.scale.set(w*.48,h*.38,d*.32);}
@@ -270,7 +273,7 @@ function snowSurface(){
  cylinder(world,M.stoneLight,0,.66,0,1.88,.1);
  for(const pos of [[-11,10],[11,10],[-11,-10],[11,-10],[-27,19],[27,19],[-27,-18],[27,-18]])lamp(...pos);
  [[-16,-16],[-16,16],[16,-16],[16,16],[-28,0],[28,0],[0,-28]].forEach((p,i)=>{
-  const rotation=i<4?(p[1]<0?0:Math.PI):i===4?Math.PI/2:i===5?-Math.PI/2:0;
+  const rotation=i===3?0:i<4?(p[1]<0?0:Math.PI):i===4?Math.PI/2:i===5?-Math.PI/2:0;
   buildCottage(p[0],p[1],i,rotation);
  });
  for(const [x,z] of [[-28,-28],[28,-28],[-28,28],[28,28],[0,31],[-7,0],[7,0]]){
@@ -1326,10 +1329,15 @@ function tick(){
    const p=deer.group.position,to=deer.route[deer.index],dx=to[0]-p.x,dz=to[1]-p.z,len=Math.hypot(dx,dz);
    if(len<.18){deer.index=(deer.index+1)%deer.route.length;continue;}
    const step=Math.min(len,dt*1.35),nx=p.x+dx/len*step,nz=p.z+dz/len*step;
-   if(!clearPath(p.x,p.z,nx,nz,.35)||buildingAt(nx,nz)){deer.index=(deer.index+1)%deer.route.length;continue;}
+   if(!clearPath(p.x,p.z,nx,nz,.35)||buildingAt(nx,nz)){
+    const targets=deer.route.map((v,i)=>({v,i})).filter(t=>Math.hypot(t.v[0]-p.x,t.v[1]-p.z)>.6&&!buildingAt(...t.v)&&clearPath(p.x,p.z,...t.v,.35));
+    if(targets.length)deer.index=targets[0].i;
+    else {const dirs=Array.from({length:8},(_,i)=>i*Math.PI/4),dest=dirs.map(a=>[p.x+Math.cos(a)*2.3,p.z+Math.sin(a)*2.3]).find(v=>!buildingAt(...v)&&clearPath(p.x,p.z,...v,.35));if(dest){deer.route.push(dest);deer.index=deer.route.length-1;}}
+    continue;
+   }
    p.set(nx,0,nz);
    const a=Math.atan2(dx,dz);deer.group.rotation.y+=Math.atan2(Math.sin(a-deer.group.rotation.y),Math.cos(a-deer.group.rotation.y))*Math.min(1,dt*9);
-   if(deer.walk)deer.mixer.update(dt*1.15);
+   if(deer.walk&&deer.mixer)deer.mixer.update(dt*1.15);
    else if(deer.legs.length){deer.phase+=step*5.5;for(const leg of deer.legs)leg.bone.rotation.x=leg.base+Math.sin(deer.phase+leg.phase)*.42;}
   }
  if(hero){
@@ -1347,7 +1355,7 @@ function tick(){
 }
 async function populateReindeer(){
  // Walk only while moving. Explicitly choose a walking/trotting clip, never idle.
- const routes=[[[-7,27],[-5,23],[-4,20],[-4,26]],[[8,27],[11,24],[13,26],[11,29]],[[0,-19],[3,-17],[3,-21],[0,-23]],[[-24,4],[-24,8],[-21,8],[-21,4]]];
+ const routes=[[[-6,27],[-5,23],[-4,20],[-4,26]],[[8,27],[11,24],[13,26],[11,29]],[[0,-19],[3,-17],[3,-21],[0,-23]],[[-24,4],[-24,8],[-21,8],[-21,4]]];
  for(const route of routes){
   try{
    const a=await loadThreeAsset('quaternius:ultimate-animated-animals:Deer',{GLTFLoader}),asset=normalized(a,2.05);
