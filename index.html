@@ -76,6 +76,18 @@
 .elf-w3.elf-frost-ui .masthead :is(#heroHow,#accountButton)[hidden]{display:none!important}
 </style>
 <script src="./assets/elflympics-ui/christmas-tints-v1.js?v=3-pixel-mask" defer></script>
+<style id="responsiveRaceViewport">
+/* Respect each event's audited playfield; desktop chrome must not stretch portrait games. */
+#raceDialog[data-race-game]:not(.results-active){width:min(98vw,var(--race-width,1200px));max-width:98vw;min-width:0}
+#raceDialog[data-race-game] #raceFrame{display:block;min-width:0;min-height:0;flex:1 1 0}
+#raceDialog[data-race-game] #raceFrame[hidden]{display:none!important}
+@media(min-width:601px){
+ #raceDialog[data-race-game="santa-invaders"]:not(.results-active){width:min(98vw,540px,max(320px,calc((min(94dvh,820px) - 155px) * .633803 + 12px)))}
+}
+@media(max-width:600px){
+ #raceDialog[data-race-game]:not(.results-active){width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0 auto;border-radius:0}
+}
+</style>
 </head><body class="elf-cozy-ui elf-w3 elf-frost-ui">
 <div id="workshopRibbon" class="workshop-ribbon" hidden>WORKSHOP W10.11 · ALL EVENTS UNLOCKED · NO LIVE DATA</div>
 <div class="app-shell">
@@ -163,5 +175,5 @@
     </nav>
   </section>
 </dialog><div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="./config.js"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=1" defer></script><script src="./games/jigsaw/scoring.js?v=1" defer></script><script src="./games/jigsaw/catalog.js?v=1" defer></script><script src="./games/jigsaw/picker.js?v=1" defer></script><script src="./app.js?v=word-salad-touch-2" defer></script>
+<script src="./config.js"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=1" defer></script><script src="./games/jigsaw/scoring.js?v=1" defer></script><script src="./games/jigsaw/catalog.js?v=1" defer></script><script src="./games/jigsaw/picker.js?v=1" defer></script><script src="./app.js?v=responsive-events-v1" defer></script>
 </body></html>
