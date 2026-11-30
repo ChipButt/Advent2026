@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Elflympics UI Showcase · V1</title>
+<link rel="stylesheet" href="../assets/elflympics-ui/frost-w4.css?v=8">
+<style>
+*{box-sizing:border-box}body{margin:0;font:500 15px/1.45 system-ui,sans-serif;color:#17354c;background:#10283e}button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible{outline:3px solid #e9b552;outline-offset:3px}header{background:linear-gradient(90deg,#092339ed,#0c2e43a8),url("../assets/elflympics-village-desktop.avif") center/cover;color:#fff;padding:24px max(18px,calc((100% - 1120px)/2))}header img{width:165px;max-width:55vw}h1{font-size:clamp(24px,5vw,40px);margin:7px 0}header p{max-width:700px;color:#d8e9f5;margin:0 0 12px}header a{color:#fff}.toolbar{position:sticky;top:0;z-index:3;background:#10283ef5;color:#fff;border-bottom:1px solid #537487;padding:10px 15px;display:flex;justify-content:center;flex-wrap:wrap;align-items:center;gap:8px}.toolbar button,.toolbar select{border:1px solid #7395a8;background:#f1f8ff;color:#17354c;border-radius:7px;padding:8px 12px}.toolbar select{font-size:16px}.toolbar strong{font-size:13px}.toolbar button{font-weight:700}.content{max-width:1150px;margin:auto;padding:18px 14px 60px}.section-title{color:#fff;margin:22px 0 4px;font-size:23px}.sub{color:#bcd3e3;margin:0 0 12px}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}.card{background:#f2f8fc;border:1px solid #b7d0e0;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}.card[data-review=approve]{outline:2px solid #5db784}.card[data-review=reject]{opacity:.65}.stage{height:156px;display:flex;align-items:center;justify-content:center;position:relative;background:radial-gradient(ellipse at 50% 40%,#436c88,#18344b);padding:14px}.stage.light{background:linear-gradient(#e9f5fc,#c1dbea)}.meta{padding:11px 12px 9px;flex:1}.code{font-size:11px;color:#617b8d;font-weight:750;letter-spacing:.07em}.meta h3{font-size:16px;margin:3px 0}.meta p{font-size:12px;color:#516d7e;margin:0}.actions{display:flex;gap:6px;padding:0 12px 12px}.actions button{flex:1;border-radius:7px;padding:7px 3px;font-size:12px;font-weight:700;background:white;border:1px solid #b5c8d2;color:#25465c}.actions button[aria-pressed=true][data-value=approve]{background:#276548;color:white;border-color:#276548}.actions button[aria-pressed=true][data-value=reject]{background:#a03c43;color:white;border-color:#a03c43}.actions button[aria-pressed=true][data-value=maybe]{background:#f6de9b;color:#614616}.sample{display:grid;place-items:center;text-align:center;max-width:100%;font-weight:800;line-height:1.1;position:relative}.btn{width:174px;height:50px;font-size:16px;padding:8px 10px}.frost{border:1px solid transparent;border-image:var(--frost-button) 40 40 32 40 fill / 17px 18px 15px 18px / 0 stretch;color:#23415d}.sprite{background:var(--asset) center/100% 100% no-repeat;color:#17354c}.sprite.dark{color:#fff;text-shadow:0 1px 2px #0006}.cozy{color:#fff;text-shadow:0 1px 3px #0008}.ice{border:1px solid #9ac6e0;border-bottom:4px solid #5d91b3;border-radius:12px;background:linear-gradient(#f6fcff,#a9d2ed);color:#173f60;box-shadow:inset 0 1px 0 white,0 3px 8px #0002}.navy{border:1px solid #91bbd0;border-bottom:3px solid #101f32;border-radius:9px;background:linear-gradient(#315c7b,#17354d);color:#fff}.gold{border:2px solid #ffe9ad;border-bottom:4px solid #ad7930;border-radius:10px;background:linear-gradient(#fff1bd,#d9a84e);color:#563715;box-shadow:inset 0 1px 0 #fff6d8,0 3px 9px #0003}.berry{border:1px solid #eaa4a5;border-bottom:4px solid #671f34;border-radius:9px;background:linear-gradient(#b95060,#82273e);color:#fff}.panel{width:218px;min-height:108px;gap:5px;padding:15px}.panel strong{font-size:22px}.panel small{font-size:11px;font-weight:650}.frostpanel{border:1px solid transparent;border-image:var(--frost-panel) 60 52 48 52 fill / 23px 20px 18px 20px / 0 stretch;color:#23415d}.paper{background:#f6eed9;border:2px solid #c0a26d;border-radius:10px;color:#694b24;box-shadow:inset 0 0 0 3px #fff7e6,0 4px 8px #0004}.score{width:154px;height:100px;gap:3px;padding:12px}.score strong{font-size:35px;font-variant-numeric:tabular-nums;letter-spacing:-1px}.score small{font-size:10px;letter-spacing:.12em}.score.minimal{background:#122e45;color:#e7f4ff;border-left:3px solid #8dcbeb;border-radius:5px;text-align:left;justify-items:start;padding-left:15px}.progress{width:205px;gap:7px;color:#fff;font-size:12px}.track{height:19px;width:100%;border:1px solid #aac6da;background:#102b43;border-radius:12px;overflow:hidden;box-shadow:inset 0 2px 4px #0005}.fill{width:68%;height:100%;background:linear-gradient(#d9f3ff,#6eb6e6);border-radius:10px}.fill.goldfill{background:linear-gradient(#ffe9a4,#d6a243)}.seg{display:flex;gap:4px;width:100%}.seg span{height:19px;flex:1;border:1px solid #a4c4d7;background:#26465b;border-radius:4px}.seg span.on{background:linear-gradient(#e0f3fb,#74b6dc)}.lives{display:flex;gap:10px;font-size:30px;color:#ff8693;text-shadow:0 2px 3px #0005}.lives .off{opacity:.25}.banner{width:100%;max-width:245px;min-height:50px;font-size:16px;padding:9px}.ribbon{background:#a92e43;color:white;clip-path:polygon(0 0,100% 0,95% 50%,100% 100%,0 100%,5% 50%);border-block:2px solid #d66c77}.strip{color:white;background:linear-gradient(90deg,transparent,#1b506d 14%,#1b506d 86%,transparent);border-block:1px solid #8ec2db}.crest{height:96px;width:96px;display:grid;place-items:center}.crest img{width:100%;height:100%;object-fit:contain}.medal{width:74px;height:74px;border-radius:50%;background:linear-gradient(#fff0b7,#c28b36);border:4px solid #fce5a6;box-shadow:0 4px 8px #0005;display:grid;place-items:center;font-size:33px;color:#79531d}.emblem{width:70px;height:70px;border-radius:50%;background:linear-gradient(#ebf9ff,#95c8e6);border:3px solid #b8ddf4;display:grid;place-items:center;color:#234968;font-size:29px}.icon-sprite{display:inline-block;width:66px;height:66px;background:url("../assets/approved-icons-v2.png") no-repeat;background-size:600% 300%}.divider{width:210px;height:1px;background:linear-gradient(90deg,transparent,#b6e1ff,transparent);position:relative}.divider:after{content:"✦";color:#d6f4ff;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:#294961;padding:0 8px}.layouts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:15px}.phone{border:6px solid #0a1f32;border-radius:22px;overflow:hidden;background:#1c405d;color:white;min-height:370px;box-shadow:0 5px 15px #0005}.phone-head{background:#132f47;padding:12px;display:flex;justify-content:space-between;align-items:center;font-weight:750}.phone-head span{font-size:11px}.phone-main{display:grid;justify-items:center;gap:13px;padding:14px}.phone-main .panel{width:100%}.phone-main .btn{width:100%;max-width:210px}.phone-main .score{width:100%}.mock-game{width:100%;height:155px;border:1px solid #a3cce5;background:linear-gradient(#90c4e2,#eff8ff);border-radius:8px;display:grid;place-items:center;color:#315d7c}.footnote{color:#c4d9e7;font-size:12px;margin:16px 0}.empty{color:#cde4f2;padding:20px 0}.review-note{color:#c4d9e7;margin:12px 0}#copyStatus{font-size:12px;color:#d7edff} @media(max-width:600px){header{background-image:linear-gradient(90deg,#092339ed,#0c2e43a8),url("../assets/elflympics-village-mobile.avif")}.toolbar{justify-content:flex-start}.toolbar strong{width:100%}.content{padding:12px 10px 40px}}
+</style></head><body class="elf-frost-ui"><header><img src="../assets/elflympics-logo-approved.png" alt="Elflympics 2026"><h1>UI Asset Showcase <small style="font-size:.48em;color:#d3e4ee">V1</small></h1><p>Choose the visual vocabulary for the games. Compare existing artwork against new snow-free style prototypes at useful mobile UI sizes. Nothing here changes gameplay or the live app.</p><a href="../">← Return to workshop</a></header>
+<div class="toolbar"><strong id="summary" aria-live="polite"></strong><select id="filter" aria-label="Filter options"><option value="all">All options</option><option value="pending">Unreviewed</option><option value="approve">Approved</option><option value="maybe">Maybe</option><option value="reject">Rejected</option></select><button id="copy">Copy review JSON</button><button id="download">Export JSON</button><span id="copyStatus" role="status"></span></div>
+<main class="content"><div id="catalog"></div><h2 class="section-title">How the designs could work together</h2><p class="sub">Three illustrative screen combinations. These are visual proposals, not live game screens.</p><div class="layouts" id="layouts"></div><p class="footnote">Review decisions are saved in this browser. Export or copy the review JSON to share decisions. Existing assets retain their original source attribution; CSS prototypes are not new exported image files.</p></main>
+<script>
+const base="../games/assets/gamebox/kenney/ui/";
+const adv=base+"UI Adventure Pack/",ad=base+"UI Pack - Adventure/",ui=base+"UI Pack/";
+const sprite=(path,classes,content)=>'<div class="sample '+classes+' sprite" style="--asset:url(&quot;'+encodeURI(path)+'&quot;)">'+content+'</div>';
+const button=(cls,text="Continue")=>'<div class="sample btn '+cls+'">'+text+'</div>';
+const panel=(cls,title="Event results",sub="Your final score")=>'<div class="sample panel '+cls+'"><small>ELFLYMPICS 2026</small><strong>'+title+'</strong><small>'+sub+'</small></div>';
+const score=(cls)=>'<div class="sample score '+cls+'"><small>SCORE</small><strong>3,480</strong></div>';
+const progress=(inside,label="Progress · 68%")=>'<div class="sample progress"><span>'+label+'</span>'+inside+'</div>';
+const banner=(cls)=>'<div class="sample banner '+cls+'">Event complete!</div>';
+const data=[
+ {name:"Buttons",desc:"Primary, secondary and action surfaces. Keep the snow asset as one option, not the default for everything.",items:[
+ ["B01","Original Frost","Existing · Rasterloom",button("frost"),"light"],
+ ["B02","Cranberry Christmas","Existing · Cozy Desk",sprite("../assets/elflympics-ui/cranberry-button.webp","btn cozy","Continue")],
+ ["B03","Blue adventure","Existing · Kenney",sprite(adv+"buttonLong_blue.png","btn dark","Continue")],
+ ["B04","Ice glass","New CSS prototype",button("ice")],
+ ["B05","Midnight navy","New CSS prototype",button("navy")],
+ ["B06","Championship gold","New CSS prototype",button("gold")]
+ ]},
+ {name:"Panels",desc:"Menus, information, results and achievement surfaces.",items:[
+ ["P01","Original Frost panel","Existing · Rasterloom",panel("frostpanel")],
+ ["P02","Cozy snow panel","Existing · Cozy Desk",sprite("../assets/elflympics-ui/snow-panel.webp","panel","<strong>Event results</strong><small>Your final score</small>")],
+ ["P03","Adventure parchment","Existing · Kenney",sprite(adv+"panel_beigeLight.png","panel","<strong>Event results</strong><small>Your final score</small>")],
+ ["P04","Inset blue","Existing · Kenney",sprite(adv+"panelInset_blue.png","panel","<strong>Event results</strong><small>Your final score</small>")],
+ ["P05","Ice glass panel","New CSS prototype",panel("ice")],
+ ["P06","Championship parchment","New CSS prototype",panel("paper")]
+ ]},
+ {name:"Score displays",desc:"Compact gameplay HUDs and more decorative end-of-event score plaques.",items:[
+ ["S01","Ice scoreboard","New CSS prototype",score("ice")],
+ ["S02","Midnight HUD","New CSS prototype",score("navy")],
+ ["S03","Gold champion","New CSS prototype",score("gold")],
+ ["S04","Minimal HUD","New CSS prototype",score("minimal")],
+ ["S05","Adventure inset","Existing · Kenney",sprite(adv+"panelInset_blue.png","score","<small>SCORE</small><strong>3,480</strong>")]
+ ]},
+ {name:"Progress and lives",desc:"Health, timers, completion, energy and streaks.",items:[
+ ["G01","Glacier progress","New CSS prototype",progress('<div class="track"><div class="fill"></div></div>')],
+ ["G02","Gold progress","New CSS prototype",progress('<div class="track"><div class="fill goldfill"></div></div>')],
+ ["G03","Segmented ice","New CSS prototype",progress('<div class="seg"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span></div>',"Energy · 3 / 5")],
+ ["G04","Heart lives","New CSS prototype",progress('<div class="lives"><span>♥</span><span>♥</span><span class="off">♥</span></div>',"Lives · 2 / 3")],
+ ["G05","Kenney progress","Existing · Kenney",progress('<div style="width:100%;height:22px;display:flex;position:relative"><img src="'+encodeURI(adv+'barBack_horizontalLeft.png')+'" style="width:12px"><img src="'+encodeURI(adv+'barBack_horizontalMid.png')+'" style="flex:1;min-width:0"><img src="'+encodeURI(adv+'barBack_horizontalRight.png')+'" style="width:12px"><div style="position:absolute;left:3px;top:3px;width:68%;height:16px;background:#64a8df;border-radius:6px"></div></div>')]
+ ]},
+ {name:"Banners",desc:"Headers, event announcements and transition labels.",items:[
+ ["H01","Championship gold","New CSS prototype",banner("gold")],
+ ["H02","Midnight strip","New CSS prototype",banner("navy")],
+ ["H03","Cranberry ribbon","New CSS prototype",banner("ribbon")],
+ ["H04","Glacier strip","New CSS prototype",banner("strip")],
+ ["H05","Hanging adventure","Existing · Kenney",sprite(ad+"banner_hanging.png","banner","Event complete!")]
+ ]},
+ {name:"Decorative elements",desc:"Accents for achievements, results and event identity.",items:[
+ ["D01","Approved crest","Existing · Elflympics",'<div class="crest"><img src="../assets/elflympics-crest-approved.png" alt="Elflympics crest"></div>'],
+ ["D02","Approved trophy","Existing · Elflympics",'<span class="icon-sprite" style="background-position:20% 100%"></span>'],
+ ["D03","Approved medal","Existing · Elflympics",'<span class="icon-sprite" style="background-position:80% 50%"></span>'],
+ ["D04","Gold roundel","New CSS prototype",'<div class="medal">1</div>'],
+ ["D05","Ice roundel","New CSS prototype",'<div class="emblem">✦</div>'],
+ ["D06","Winter divider","New CSS prototype",'<div class="divider"></div>']
+ ]}
+];
+const key="elflympics-ui-review-v1";let decisions={};try{decisions=JSON.parse(localStorage.getItem(key)||"{}")||{}}catch(e){}
+const total=data.reduce((n,s)=>n+s.items.length,0);
+function update(){
+ const filter=document.getElementById("filter").value;
+ document.getElementById("catalog").innerHTML=data.map(section=>{
+  const items=section.items.filter(([id])=>filter==="all"||(filter==="pending"?!decisions[id]:decisions[id]===filter));
+  if(!items.length)return "";
+  return '<section><h2 class="section-title">'+section.name+'</h2><p class="sub">'+section.desc+'</p><div class="cards">'+items.map(([id,name,source,sample,light])=>'<article class="card" data-id="'+id+'" data-review="'+(decisions[id]||"pending")+'"><div class="stage '+(light||"")+'">'+sample+'</div><div class="meta"><span class="code">'+id+'</span><h3>'+name+'</h3><p>'+source+'</p></div><div class="actions">'+[["approve","Approve"],["maybe","Maybe"],["reject","Reject"]].map(([v,l])=>'<button data-value="'+v+'" aria-pressed="'+(decisions[id]===v)+'">'+l+'</button>').join("")+'</div></article>').join("")+'</div></section>';
+ }).join("")||'<p class="empty">No options match this filter.</p>';
+ const valid=data.flatMap(s=>s.items.map(x=>x[0]));const count=v=>valid.filter(id=>decisions[id]===v).length;
+ document.getElementById("summary").textContent=count("approve")+" approved · "+count("maybe")+" maybe · "+count("reject")+" rejected · "+(total-count("approve")-count("maybe")-count("reject"))+" remaining";
+}
+document.getElementById("catalog").addEventListener("click",e=>{const b=e.target.closest("button[data-value]");if(!b)return;const id=b.closest(".card").dataset.id;const v=b.dataset.value;if(decisions[id]===v)delete decisions[id];else decisions[id]=v;try{localStorage.setItem(key,JSON.stringify(decisions))}catch(e){document.getElementById("copyStatus").textContent="Browser storage unavailable; export before leaving."}update()});
+document.getElementById("filter").onchange=update;
+function exportText(){return JSON.stringify({format:"elflympics-ui-review",version:1,decisions:data.flatMap(s=>s.items.filter(x=>decisions[x[0]]).map(([id,name])=>({id,category:s.name,name,decision:decisions[id]})))},null,2)}
+document.getElementById("copy").onclick=async()=>{try{await navigator.clipboard.writeText(exportText());document.getElementById("copyStatus").textContent="Review copied."}catch(e){document.getElementById("copyStatus").textContent="Copy unavailable; use Export JSON."}};
+document.getElementById("download").onclick=()=>{const url=URL.createObjectURL(new Blob([exportText()],{type:"application/json"}));const a=document.createElement("a");a.href=url;a.download="elflympics-ui-review-v1.json";a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+document.getElementById("layouts").innerHTML=[
+ ["A · Familiar Frost","frostpanel","frost","ice"],
+ ["B · Glacier arcade","ice","navy","minimal"],
+ ["C · Championship finish","paper","gold","gold"]
+].map(([name,p,b,s],i)=>'<div><h3 style="color:white;margin:4px 0 8px">'+name+'</h3><div class="phone"><div class="phone-head"><div><span>EVENT 03</span><br>Tiny Ski Run</div><span>Done</span></div><div class="phone-main">'+(i===1?'<div class="mock-game">Gameplay viewport</div>':panel(p,"Race complete","Practice result"))+score(s)+button(b,"Return to event")+'</div></div></div>').join("");
+update();
+</script></body></html>
