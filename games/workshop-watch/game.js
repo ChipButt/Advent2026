@@ -6,6 +6,13 @@ const ctx=canvas.getContext('2d');
 ctx.imageSmoothingEnabled=false;
 
 const W=336,H=480,TILE=16;
+const launch=new URLSearchParams(location.search);
+const managed=launch.get('elfManaged')==='1'&&window.parent!==window;
+const demo=launch.get('elfDemo')==='1';
+const official=launch.get('elfMode')==='official'||launch.get('elfMode')==='preview';
+if(managed)document.body.classList.add('elf-managed');
+const EVENT_SECONDS=360;
+const timeHud=document.getElementById('timeHud');
 const PATH_WIDTH=32;
 
 const waveHud=document.getElementById('waveHud');
@@ -39,9 +46,7 @@ const againButton=document.getElementById('againButton');
 const pauseButton=document.getElementById('pauseButton');
 const pauseSheet=document.getElementById('pauseSheet');
 const closePause=document.getElementById('closePause');
-const resumeButton=document.getElementById('resumeButton');
 const pauseHowButton=document.getElementById('pauseHowButton');
-const restartButton=document.getElementById('restartButton');
 const soundButton=document.getElementById('soundButton');
 const howSheet=document.getElementById('howSheet');
 const closeHow=document.getElementById('closeHow');
@@ -118,8 +123,8 @@ const ENEMIES={
   boss:{asset:'devil',hp:520,speed:24,reward:45,leak:2,draw:190,boss:true}
 };
 
-const TOTAL_LEVELS=12;
-const WAVES_PER_LEVEL=5;
+const TOTAL_LEVELS=3;
+const WAVES_PER_LEVEL=3;
 
 // Twelve fixed orthogonal tracks. Each stage changes the route instead of exposing a
 // player-facing left/right route toggle.
@@ -140,6 +145,7 @@ const LEVELS=[
 
 const images={};
 let terrainArtCache=null;
+let routeOrder=[0,1,2],elapsed=0,wavesCleared=0,defeated=0,started=false;
 let terrainMaskCache={level:0,mask:null};
 let money=190,lives=10,score=0,level=1,wave=1,levelsCleared=0,perfectWaves=0;
 let waveActive=false,paused=false,gameEnded=false,soundOn=true;
@@ -150,14 +156,30 @@ let objectiveHit=0;
 let pointer={x:-99,y:-99,inside:false};
 let dragBuild=null;
 
-const BEST_KEY='gamebox.workshopWatch.best.levels.v3';
+const BEST_KEY='elflympics.workshopWatch.event.v4.best';
 let best=Number(localStorage.getItem(BEST_KEY)||0)||0;
 bestStart.textContent=pad(best,4);
 
 function pad(v,n=4){return String(Math.max(0,Math.floor(v))).padStart(n,'0')}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function pointDist(x1,y1,x2,y2){return Math.hypot(x1-x2,y1-y2)}
-function currentLevel(){return LEVELS[level-1]}
+// Official competitors share a deterministic course for the event date; practice cycles
+// through the same tested route pool without consuming an official attempt.
+const ROUTE_POOL=[0,1,2,3,7,10];
+function courseOrder(){
+  if(demo)return [0,1,2];
+  let start=0;
+  if(official){
+    const day=launch.get('elfRaceDate')||'2026-12-08';
+    start=[...day].reduce((v,c)=>(v*31+c.charCodeAt(0))>>>0,0)%ROUTE_POOL.length;
+  }else{
+    const key='elflympics.workshopWatch.lastRoute.v4';
+    try{const old=Number(localStorage.getItem(key)??-1);start=(Number.isInteger(old)&&old>=0?old+1:0)%ROUTE_POOL.length;localStorage.setItem(key,String(start))}
+    catch{start=Math.floor(Math.random()*ROUTE_POOL.length)}
+  }
+  return [0,1,2].map(i=>ROUTE_POOL[(start+i)%ROUTE_POOL.length]);
+}
+function currentLevel(){return LEVELS[routeOrder[level-1]]}
 function levelStartMoney(n){return 190+(n-1)*7}
 function towerCost(type){
   const base=TOWERS[type].cost;
@@ -168,7 +190,7 @@ function levelWaveGroups(levelNo,waveNo){
   const l=levelNo;
   if(waveNo===1)return [['ginger',7+l*2],['slime',Math.max(0,Math.floor(l/2))]];
   if(waveNo===2)return [['slime',6+l],['rabbit',3+Math.ceil(l*.75)]];
-  if(waveNo===3)return [['ginger',7+l],['rabbit',5+l],['devil',1+Math.ceil(l/3)]];
+  if(waveNo===3)return [['ginger',7+l],['rabbit',5+l],['devil',1+Math.ceil(l/3)],...(l===TOTAL_LEVELS?[['boss',1]]:[])];
   if(waveNo===4)return [['ginger',4+Math.floor(l/2)],['slime',7+l],['devil',3+Math.ceil(l/2)],['rabbit',5+l]];
   return [['ginger',8+l],['rabbit',7+l],['devil',3+Math.ceil(l/2)],['boss',1+Math.floor((l-1)/4)]];
 }
@@ -353,6 +375,7 @@ function canPlaceTower(x,y){
 
 function resetGame(){
   cancelBuildDrag();
+  terrainArtCache=null;elapsed=0;wavesCleared=0;defeated=0;
   money=levelStartMoney(1);lives=10;score=0;level=1;wave=1;levelsCleared=0;perfectWaves=0;
   terrainMaskCache={level:0,mask:null};
   waveActive=false;paused=false;gameEnded=false;buildType=null;selectedTower=-1;
@@ -369,6 +392,8 @@ function resetGame(){
 }
 
 function startGame(){
+  if(managed&&started)return;
+  started=true;routeOrder=courseOrder();
   resetGame();
   startOverlay.classList.remove('show');
   last=performance.now();
@@ -386,7 +411,7 @@ function makeWaveQueue(){
 }
 
 function startWave(){
-  if(waveActive||gameEnded||wave>WAVES_PER_LEVEL)return;
+  if(paused||waveActive||gameEnded||wave>WAVES_PER_LEVEL)return;
   selectedTower=-1;
   towerPanel.classList.remove('show');
   waveActive=true;leaksThisWave=0;
@@ -403,7 +428,7 @@ function spawnEnemy(kind){
   const hpScale=(1+(level-1)*.42+(wave-1)*.16)*pressure;
   const speedScale=(1+(level-1)*.035+(wave-1)*.018)*(1+(pressure-1)*.45);
   enemies.push({
-    kind,levelIndex:level-1,travel:0,
+    kind,levelIndex:routeOrder[level-1],travel:0,
     hp:def.hp*hpScale,maxHp:def.hp*hpScale,
     speed:def.speed*speedScale,
     reward:Math.ceil(def.reward*(1+(level-1)*.025)),
@@ -433,7 +458,8 @@ function advanceLevel(){
 }
 
 function finishWave(){
-  waveActive=false;
+  if(gameEnded)return;
+  waveActive=false;wavesCleared++;
   const perfect=leaksThisWave===0;
   const waveBonus=90+level*28+wave*16;
   score+=waveBonus;
@@ -446,7 +472,7 @@ function finishWave(){
   }else showBanner('WAVE CLEAR');
 
   if(wave>=WAVES_PER_LEVEL){
-    if(level>=TOTAL_LEVELS){levelsCleared=TOTAL_LEVELS;endGame(true);return}
+    if(level>=TOTAL_LEVELS){levelsCleared=TOTAL_LEVELS;score+=250+level*70;endGame(true);return}
     advanceLevel();
     return;
   }
@@ -454,25 +480,25 @@ function finishWave(){
   updateUI();
 }
 
-function endGame(victory){
+function endGame(victory,reason='defeat'){
   cancelBuildDrag();
   if(gameEnded)return;
   gameEnded=true;waveActive=false;buildType=null;
-  const protectionBonus=lives*75;
+  const protectionBonus=wavesCleared>0?lives*75:0;
   const final=score+protectionBonus;
   const isBest=final>best;
   if(isBest){best=final;localStorage.setItem(BEST_KEY,String(best))}
-  resultEyebrow.textContent=victory?'ALL 12 TRACKS SAFE':'PRESENTS STOLEN';
+  resultEyebrow.textContent=victory?'ALL TRACKS SAFE':reason==='time'?'TIME COMPLETE':'PRESENTS STOLEN';
   resultEyebrow.classList.toggle('danger',!victory);
-  resultTitle.textContent=victory?'CHRISTMAS SAVED!':'RUN OVER';
+  resultTitle.textContent=victory?'CHRISTMAS SAVED!':'EVENT COMPLETE';
   finalScoreEl.textContent=final;
-  const cleared=victory?TOTAL_LEVELS:Math.max(levelsCleared,level-1);
-  finalBreakdown.textContent=cleared+' levels cleared · '+perfectWaves+' perfect waves · '+lives+' presents safe · +'+protectionBonus+' protection bonus';
+  const cleared=levelsCleared;
+  finalBreakdown.textContent=wavesCleared+' waves cleared · '+perfectWaves+' perfect waves · '+lives+' presents safe · +'+protectionBonus+' protection bonus';
   recordText.textContent=isBest?'NEW BEST SCORE '+best:'Best score: '+best;
   bestStart.textContent=pad(best,4);
   gameOverOverlay.classList.add('show');
   tone(victory?'win':'leak');
-  {const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"workshop-watch",attemptId:launch.get("elfAttempt"),score:Number(final)},location.origin);}
+  if(managed&&!demo)window.parent.postMessage({type:"elflympics-finish",version:1,game:"workshop-watch",attemptId:launch.get("elfAttempt"),score:Number(final),details:{tracks:cleared,waves:wavesCleared,perfectWaves,defeated,presents:lives,defencePoints:score,protectionBonus,elapsed:Math.min(EVENT_SECONDS,Math.round(elapsed))}},location.origin);
 
 }
 
@@ -656,7 +682,7 @@ function updateProjectiles(dt){
 
 function killEnemy(e){
   if(e.dead)return;
-  e.dead=true;money+=e.reward;score+=12+level*3+wave*2;
+  e.dead=true;defeated++;money+=e.reward;score+=12+level*3+wave*2;
   for(let i=0;i<8;i++)particles.push({
     x:e.x,y:e.y,vx:(Math.random()-.5)*65,vy:(Math.random()-.5)*65,
     life:.4,size:2+Math.random()*2
@@ -712,6 +738,7 @@ function update(dt){
   }
   updateSpawning(dt);
   updateEnemies(dt);
+  if(gameEnded)return;
   updateTowers(dt);
   updateProjectiles(dt);
   updateParticles(dt);
@@ -969,7 +996,9 @@ function draw(){
 }
 
 function updateUI(){
-  waveHud.textContent='LEVEL '+level+' · WAVE '+wave+'/'+WAVES_PER_LEVEL;
+  waveHud.textContent='TRACK '+level+'/'+TOTAL_LEVELS+' · WAVE '+wave+'/'+WAVES_PER_LEVEL;
+  const seconds=Math.max(0,Math.ceil(EVENT_SECONDS-elapsed));
+  timeHud.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');timeHud.classList.toggle('urgent',seconds<=30);
   [...document.getElementById('waveProgress').children].forEach((el,i)=>{el.classList.toggle('done',i<wave-1);el.classList.toggle('current',i===wave-1)});
   moneyHud.textContent=money;
   livesHud.textContent=lives;
@@ -1060,8 +1089,9 @@ function closeHowSheet(){
 }
 
 function loop(now){
-  const dt=Math.min(.04,(now-last)/1000||.016);
+  const realDt=Math.max(0,(now-last)/1000||.016),dt=Math.min(.04,realDt);
   last=now;
+  if(!paused&&!gameEnded&&!demo){elapsed=Math.min(EVENT_SECONDS,elapsed+realDt);if(elapsed>=EVENT_SECONDS)endGame(false,'time');}
   update(dt);draw();
   if(!gameEnded)raf=requestAnimationFrame(loop);
 }
@@ -1118,17 +1148,19 @@ playButton.addEventListener('click',startGame);
 againButton.addEventListener('click',startGame);
 pauseButton.addEventListener('click',openPause);
 closePause.addEventListener('click',closePauseSheet);
-resumeButton.addEventListener('click',closePauseSheet);
-restartButton.addEventListener('click',()=>{closePauseSheet();startGame()});
 soundButton.addEventListener('click',()=>{
   soundOn=!soundOn;
-  soundButton.textContent=soundOn?'SOUND ON':'SOUND OFF';
+  soundButton.textContent=soundOn?'SOUND ON':'SOUND OFF';soundButton.setAttribute('aria-pressed',String(soundOn));
 });
 introHowButton.addEventListener('click',()=>openHow(false));
 pauseHowButton.addEventListener('click',()=>{
   pauseSheet.classList.remove('show');
   pauseSheet.setAttribute('aria-hidden','true');
+  if(managed&&!demo){window.parent.postMessage({type:'elflympics-how-to',game:'workshop-watch'},location.origin);return;}
   openHow(true);
+});
+window.addEventListener('message',event=>{
+  if(managed&&event.origin===location.origin&&event.source===window.parent&&event.data?.type==='elflympics-how-to-close'&&event.data.game==='workshop-watch'&&!gameEnded)closePauseSheet();
 });
 closeHow.addEventListener('click',closeHowSheet);
 closeHowButton.addEventListener('click',closeHowSheet);
@@ -1188,6 +1220,6 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  await d.say("Start the wave to see your different defenders working together.",startWaveButton);
  await d.tapAction(startWaveButton,()=>startWaveButton.click());await d.wait(4300);
  await d.say("If an enemy reaches the workshop, you lose presents. They carry over between levels.",livesHud);
- await d.say("There are five waves on each of the twelve tracks. Clear a wave to unlock the next.",waveHud);
+ await d.say("Three waves clear a track. The event lasts six minutes or until the presents are lost. Earn points for enemies, waves and saved presents.",waveHud);
 });
 })();
