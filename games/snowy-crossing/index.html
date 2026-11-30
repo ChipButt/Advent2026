@@ -11,8 +11,8 @@
 html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#0b253b;font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;overscroll-behavior:none}
 button,a{font:inherit}button{cursor:pointer}
 body{display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,#245473 0%,#092135 85%);touch-action:none}
-#shell{position:relative;width:min(100vw,55dvh);height:100dvh;max-height:100dvh;isolation:isolate;overflow:hidden;background:#acd7e5;box-shadow:0 12px 70px #020c19a8;display:grid;grid-template-rows:minmax(0,1fr) auto;--pad-size:clamp(52px,8.1dvh,70px);--pad-gap:8px}
-canvas{display:block;width:100%;height:100%;min-height:0;object-fit:contain;object-position:center bottom;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:none}
+#shell{position:relative;width:min(100vw,72dvh,540px);height:100dvh;max-height:100dvh;isolation:isolate;overflow:hidden;background:#acd7e5;box-shadow:0 12px 70px #020c19a8;display:grid;grid-template-rows:minmax(0,1fr) auto;--pad-size:clamp(60px,10dvh,88px)}
+canvas{display:block;grid-row:1;width:100%;height:100%;min-height:0;min-width:0;touch-action:none}
 #hud{position:absolute;z-index:4;inset:0 0 auto;display:flex;align-items:flex-start;gap:6px;padding:calc(11px + env(safe-area-inset-top)) 11px 0;pointer-events:none}
 .hudIcon{pointer-events:auto;display:grid;place-items:center;flex:0 0 39px;height:39px;border:2px solid #d9f5fd;border-bottom:5px solid #102f47;border-radius:12px;background:#214b67;color:#fff;text-decoration:none;font-size:20px;box-shadow:0 3px 0 #0719299c}
 .hudIcon img{height:20px;width:20px;object-fit:contain;image-rendering:pixelated}
@@ -21,14 +21,14 @@ canvas{display:block;width:100%;height:100%;min-height:0;object-fit:contain;obje
 .hudStat small{font-size:8px;font-weight:1000;letter-spacing:1px;color:#b5e4f3}
 .hudStat strong{font-weight:1000;font-size:20px;line-height:1.05;font-variant-numeric:tabular-nums}
 .hudStat.gold strong{color:var(--gold)}
-#controls{position:relative;z-index:3;grid-row:2;display:flex;justify-content:center;align-items:center;padding:8px 12px calc(9px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#254d69,#112d46);box-shadow:inset 0 1px 0 #e3f6ff80,0 -3px 12px #16375044;pointer-events:none;opacity:1}
-.dpad{display:grid;grid-template-columns:repeat(3,var(--pad-size));grid-template-rows:repeat(2,var(--pad-size));column-gap:clamp(14px,6vw,34px);row-gap:var(--pad-gap);align-items:center;justify-content:center;pointer-events:none}
-.move{height:var(--pad-size);width:var(--pad-size);display:grid;place-items:center;padding:0;border:1px solid #e7faff;border-radius:17px;background:linear-gradient(155deg,#f6fdff,#c2e9f6 44%,#83c0da);color:#173f5c;box-shadow:inset 0 2px 0 #fff,inset 0 -4px 0 #5394b7,0 3px 0 #0b2338,0 5px 9px #081e374d;touch-action:none;user-select:none;pointer-events:auto;transition:transform .08s,background .08s,box-shadow .08s}
+#controls{position:relative;z-index:3;grid-row:2;display:flex;justify-content:center;align-items:center;padding:9px 10px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,#254d69,#112d46);box-shadow:inset 0 1px 0 #e3f6ff80,0 -3px 12px #16375044;pointer-events:none;opacity:1}
+.dpad{width:100%;max-width:500px;display:grid;grid-template-columns:1.2fr 1fr 1.2fr;grid-template-rows:var(--pad-size);gap:clamp(7px,2.5vw,15px);align-items:center;pointer-events:none}
+.move{height:var(--pad-size);width:100%;min-width:0;display:grid;place-items:center;padding:0;border:1px solid #e7faff;border-radius:17px;background:linear-gradient(155deg,#f6fdff,#c2e9f6 44%,#83c0da);color:#173f5c;box-shadow:inset 0 2px 0 #fff,inset 0 -4px 0 #5394b7,0 3px 0 #0b2338,0 5px 9px #081e374d;touch-action:none;user-select:none;pointer-events:auto;transition:transform .08s,background .08s,box-shadow .08s}
 .move:active,.move.pressed{transform:translateY(3px);background:linear-gradient(155deg,#b0e5f6,#65b2d3);box-shadow:inset 0 2px 5px #1e5e7a55,0 1px 0 #0b2338}
-[data-move="up"]{grid-column:2;grid-row:1}[data-move="left"]{grid-column:1;grid-row:1 / span 2}[data-move="down"]{grid-column:2;grid-row:2}[data-move="right"]{grid-column:3;grid-row:1 / span 2}
-.move svg{width:55%;height:55%;display:block;pointer-events:none;filter:drop-shadow(0 1px 0 #fff9)}
-[data-move="left"] svg{transform:rotate(-90deg)}[data-move="down"] svg{transform:rotate(180deg)}[data-move="right"] svg{transform:rotate(90deg)}
-@media(max-height:600px){#shell{--pad-size:clamp(40px,8.5dvh,52px);--pad-gap:5px}#controls{padding-top:5px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}.dpad{column-gap:clamp(8px,4vw,22px)}.move{border-radius:12px}}
+[data-move="up"]{grid-column:2;grid-row:1}[data-move="left"]{grid-column:1;grid-row:1}[data-move="right"]{grid-column:3;grid-row:1}
+.move svg{width:min(55%,46px);height:55%;display:block;pointer-events:none;filter:drop-shadow(0 1px 0 #fff9)}
+[data-move="left"] svg{transform:rotate(-90deg)}[data-move="right"] svg{transform:rotate(90deg)}
+@media(max-height:600px){#shell{--pad-size:clamp(46px,10dvh,60px)}#controls{padding-top:5px;padding-bottom:calc(6px + env(safe-area-inset-bottom))}.dpad{gap:7px}.move{border-radius:12px}}
 
 .overlay{position:absolute;inset:0;z-index:10;display:none;place-items:center;padding:70px 19px 22px;background:linear-gradient(#0a283a85,#071d31bf);backdrop-filter:blur(1.5px);overflow-y:auto}
 .overlay.show{display:grid}
@@ -86,7 +86,7 @@ canvas{display:block;width:100%;height:100%;min-height:0;object-fit:contain;obje
 <script src="../shared/instruction-demo.js?v=w11-0"></script></head>
 <body>
 <main id="shell" aria-label="Snowy Crossing">
-<canvas id="game" width="352" height="640" role="img" aria-label="Snowy Crossing game world. Swipe or use arrow buttons to hop."></canvas>
+<canvas id="game" width="224" height="448" role="img" aria-label="Snowy Crossing game world. Hop left, right or forward. Stay ahead of the snowstorm."></canvas>
 <header id="hud">
 <a href="../" class="hudIcon" aria-label="Back to GameBox"><img alt="" src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/home.png"></a>
 <div class="hudStat"><small>STEPS</small><strong id="distance">0</strong></div>
@@ -100,7 +100,6 @@ canvas{display:block;width:100%;height:100%;min-height:0;object-fit:contain;obje
 <div class="dpad">
 <button class="move" data-move="up" aria-label="Move forward"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 3 29 16h-8v13H11V16H3Z"/></svg></button>
 <button class="move" data-move="left" aria-label="Move left"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 3 29 16h-8v13H11V16H3Z"/></svg></button>
-<button class="move" data-move="down" aria-label="Move back"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 3 29 16h-8v13H11V16H3Z"/></svg></button>
 <button class="move" data-move="right" aria-label="Move right"><svg viewBox="0 0 32 32" aria-hidden="true" focusable="false"><path fill="currentColor" d="M16 3 29 16h-8v13H11V16H3Z"/></svg></button>
 </div>
 </div>
@@ -111,8 +110,8 @@ canvas{display:block;width:100%;height:100%;min-height:0;object-fit:contain;obje
 <p>Cross six festive regions. Dodge creatures, ride drifting ice, watch for the Christmas Express and rolling snowballs, and collect presents.</p>
 <button type="button" id="start" class="action" disabled>LOADING WINTER…</button>
 <div id="loadState">Gathering game artwork…</div><div class="statsLine">BEST RUN <b id="startBest">0</b></div>
-<div class="helpMini"><span class="helpArrow">◀</span><span>TAP FORWARD / SWIPE TO TURN<br>OR USE THE ARROWS</span><span class="helpArrow">▶</span></div>
-<p class="tip">Red shadows and flashing tracks mean danger. The whole ice floe is safe. Keep moving!</p><p id="assetError"></p>
+<div class="helpMini"><span class="helpArrow">◀</span><span>LEFT · FORWARD · RIGHT<br>KEEP MOVING</span><span class="helpArrow">▶</span></div>
+<p class="tip">Flashing tracks warn of the train. Ride the ice floes and stay ahead of the snowstorm.</p><p id="assetError"></p>
 </div>
 </section>
 <section class="overlay" id="pauseOverlay" aria-label="Paused" aria-hidden="true">
@@ -120,7 +119,7 @@ canvas{display:block;width:100%;height:100%;min-height:0;object-fit:contain;obje
 <button type="button" id="resume" class="action">RESUME RUN</button>
 <button type="button" id="restart" class="action alt">RESTART RUN</button>
 <button type="button" id="sound" class="action dark">SOUND: ON</button>
-<p id="rules"><strong>CONTROLS</strong> — Swipe in any direction, use the arrows or WASD.<br><strong>SNOW</strong> — Safe, but avoid creatures.<br><strong>ICY WATER</strong> — The entire visible top of each moving floe is safe.<br><strong>PRESENTS</strong> — Worth 15 bonus points.<br><strong>EXPRESS</strong> — Flashing red tracks warn of the approaching train.<br><strong>SNOWBALLS</strong> — Dodge the rolling snowballs.<br><strong>SNOWSTORM</strong> — Advance before it catches you.</p>
+<p id="rules"><strong>CONTROLS</strong> — Use the left, forward and right arrows, or swipe left, up or right.<br><strong>SNOW</strong> — Safe, but avoid creatures.<br><strong>ICY WATER</strong> — The entire visible top of each moving floe is safe.<br><strong>PRESENTS</strong> — Worth 15 bonus points.<br><strong>EXPRESS</strong> — Flashing red tracks warn of the approaching train.<br><strong>SNOWBALLS</strong> — Dodge the rolling snowballs.<br><strong>SNOWSTORM</strong> — The crossing scrolls continuously. Keep hopping forward before the snowstorm catches you.</p>
 <a href="../" class="action dark" style="text-decoration:none;display:grid;place-items:center">BACK TO GAMEBOX</a></div>
 </section>
 <section class="overlay" id="overOverlay" aria-label="Game over" aria-hidden="true">
@@ -133,12 +132,18 @@ canvas{display:block;width:100%;height:100%;min-height:0;object-fit:contain;obje
 <script>
 (()=>{
 'use strict';
-const W=352,H=640,T=32,COLS=11,ROWS=20;
+const T=32,COLS=7,W=COLS*T,MID=Math.floor(COLS/2),WRAP=W+144;
+let H=448,ROWS=Math.ceil(H/T);
 const cvs=document.getElementById('game'),ctx=cvs.getContext('2d',{alpha:false});
 const pixelRatio=Math.min(2,Math.max(1,window.devicePixelRatio||1));
-cvs.width=Math.round(W*pixelRatio);cvs.height=Math.round(H*pixelRatio);
-ctx.setTransform(cvs.width/W,0,0,cvs.height/H,0,0);
-ctx.imageSmoothingEnabled=true;
+function fitCanvas(){
+ const rect=cvs.getBoundingClientRect();if(rect.width<1||rect.height<1)return;
+ const nextH=Math.max(T*3,Math.round(W*rect.height/rect.width)),pw=Math.round(rect.width*pixelRatio),ph=Math.round(rect.height*pixelRatio);
+ if(H===nextH&&cvs.width===pw&&cvs.height===ph)return;
+ H=nextH;ROWS=Math.ceil(H/T);cvs.width=pw;cvs.height=ph;
+ ctx.setTransform(cvs.width/W,0,0,cvs.height/H,0,0);ctx.imageSmoothingEnabled=true;
+}
+fitCanvas();if(typeof ResizeObserver!=='undefined')new ResizeObserver(fitCanvas).observe(cvs);else window.addEventListener('resize',fitCanvas);
 const $=id=>document.getElementById(id);
 const ASSET={
  winter:'../workshop-watch/assets/vendor/gherwit/winter/Winter-Download/Winter-tiles.png',
@@ -181,7 +186,7 @@ async function loadAll(){
 }
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const randRange=(r,a,b)=>a+(b-a)*r();
-let lanes=new Map(),player={x:5,row:2,fromX:5,fromRow:2,hop:0,dir:'down'},mode='start';
+let lanes=new Map(),player={x:MID,row:2,fromX:MID,fromRow:2,hop:0,dir:'up'},mode='start';
 let seed=0,rng=Math.random,maxRow=2,camera=0,camAim=0,score=0,collect=0,worldTime=0,lastMove=0,storm=0,particles=[],toastUntil=0,toastMsg='',flash=0,pending=[];
 const HERO_RADIUS=8;
 const CREATURE_RADIUS={slime:10,ginger:11,devil:13,snowball:13};
@@ -216,24 +221,24 @@ function makeLane(row){
  if(type==='parade'){
   const count=Math.min(5,2+Math.floor(difficulty*.48)+(difficulty>1&&rng()<.35?1:0));
   const speed=(.57+rng()*.31+difficulty*.20+(code==='B'?.32:0))*T*dir;
-  const period=W+220,offset=rng()*period;
-  for(let i=0;i<count;i++)lane.objects.push({x:offset+i*period/count-70,speed,kind:code==='B'?'snowball':rng()<.45?'slime':rng()<.65?'ginger':'devil',phase:rng()*8});
+  const period=WRAP,offset=rng()*period;
+  for(let i=0;i<count;i++)lane.objects.push({x:offset+i*period/count-48,speed,kind:code==='B'?'snowball':rng()<.45?'slime':rng()<.65?'ginger':'devil',phase:rng()*8});
  }else if(type==='river'){
   const count=3+(difficulty>=2?1:0);
   const speed=(.38+rng()*.27+difficulty*.105)*T*dir;
-  const period=W+220,offset=rng()*period;
+  const period=WRAP,offset=rng()*period;
   const minWidth=Math.max(1.9,3.25-difficulty*.17),maxWidth=minWidth+.55;
-  for(let i=0;i<count;i++)lane.objects.push({x:offset+i*period/count-70,speed,width:(minWidth+rng()*(maxWidth-minWidth))*T,phase:0});
+  for(let i=0;i<count;i++)lane.objects.push({x:offset+i*period/count-48,speed,width:(minWidth+rng()*(maxWidth-minWidth))*T,phase:0});
  }else if(type==='express'){
   lane.period=Math.max(5.8,8.6-difficulty*.34);
   lane.offset=rng()*lane.period;lane.speed=150+difficulty*13;lane.width=110+Math.min(3,Math.floor(difficulty/2))*22;
  }else{
   for(let x=0;x<COLS;x++){
-   if((x<=1||x>=9)&&row>5&&!lane.checkpoint&&rng()<.36)lane.trees.push(x);
+   if((x===0||x===COLS-1)&&row>5&&!lane.checkpoint&&rng()<.36)lane.trees.push(x);
    if(rng()<.12)lane.detail.push([x,rng()>.6?0:1]);
   }
-  if(lane.checkpoint)lane.gift=5;
-  else if(row>5&&rng()<.52)lane.gift=2+Math.floor(rng()*7);
+  if(lane.checkpoint)lane.gift=MID;
+  else if(row>5&&rng()<.52)lane.gift=1+Math.floor(rng()*(COLS-2));
  }
  return lane;
 }
@@ -255,8 +260,8 @@ function ensureRows(to){
 }
 function newRun(){
  rng=seeded((Date.now()^Math.floor(Math.random()*2147483647))>>>0);
- lanes=new Map();maxRow=2;camera=0;camAim=0;worldTime=0;lastMove=0;storm=-6;collect=0;score=0;particles=[];pending=[];flash=0;defeat=null;$('shell').classList.remove('defeated');
- player={x:5,row:2,fromX:5,fromRow:2,hop:0,dir:'down'};
+ lanes=new Map();maxRow=2;camera=0;camAim=0;worldTime=0;lastMove=0;storm=.55;collect=0;score=0;particles=[];pending=[];flash=0;defeat=null;$('shell').classList.remove('defeated');
+ player={x:MID,row:2,fromX:MID,fromRow:2,hop:0,dir:'up'};
  ensureRows(ROWS+8);for(let i=0;i<4;i++)lanes.get(i).trees=[];
  mode='playing';toggle('startOverlay',false);toggle('overOverlay',false);toggle('pauseOverlay',false);
  $('distance').textContent=Math.max(0,maxRow-2);$('presents').textContent=collect;
@@ -268,8 +273,9 @@ function updateHud(){
 }
 function toast(t){toastMsg=t;toastUntil=worldTime+1.05;$('toast').textContent=t;$('toast').classList.add('show')}
 function move(dir){
+ if(!['up','left','right'].includes(dir))return;
  if(mode!=='playing'||player.hop>0){if(mode==='playing'&&pending.length===0)pending.push(dir);return}
- const d={up:[0,1],down:[0,-1],left:[-1,0],right:[1,0]}[dir];
+ const d={up:[0,1],left:[-1,0],right:[1,0]}[dir];
  if(!d)return;
  const x=player.x+d[0],row=player.row+d[1];
  if(x<0||x>=COLS||row<0)return;
@@ -277,10 +283,10 @@ function move(dir){
  if(lane&&lane.trees.includes(x))return;
  player.fromX=player.x;player.fromRow=player.row;player.x=x;player.row=row;player.hop=.16;player.dir=dir;
  lastMove=worldTime;
- if(row>maxRow){const oldStage=stageIndex(maxRow);maxRow=row;camAim=Math.max(0,maxRow-6);ensureRows(maxRow+ROWS+5);updateHud();if(stageIndex(row)>oldStage){blip(780,.18,'sine',.035);buzz([12,30,12])}}
+ if(row>maxRow){const oldStage=stageIndex(maxRow);maxRow=row;camAim=Math.max(camAim,maxRow-4.5);ensureRows(maxRow+ROWS+5);updateHud();if(stageIndex(row)>oldStage){blip(780,.18,'sine',.035);buzz([12,30,12])}}
  blip(290+(row%5)*20,.045,'triangle',.012);
 }
-function entityX(o,now){const period=W+220,dist=((o.x+o.speed*now+70)%period+period)%period;return dist-70}
+function entityX(o,now){const period=WRAP,dist=((o.x+o.speed*now+48)%period+period)%period;return dist-48}
 // Use the exact pixel footprint drawn for a floe, including its visible edges.
 // The entire snowy top is landable; the subtle rim is decoration, not a hazard.
 function floeBounds(o,shift=0){
@@ -289,7 +295,7 @@ function floeBounds(o,shift=0){
 }
 function platformAt(lane,x){
  for(const o of lane.objects){
-  for(const shift of [-W-220,0,W+220]){
+  for(const shift of [-W-220,0,WRAP]){
    const {left,right}=floeBounds(o,shift);
    if(x>=left&&x<=right)return o;
   }
@@ -353,13 +359,14 @@ function tick(dt){
   if(lane&&lane.type==='parade'&&hitMonster(lane)){death(lane.objects[0]?.kind==='snowball'?'A rolling snowball knocked you out!':'A Christmas creature caught you!');return}
   if(lane&&lane.type==='express'&&hitExpress(lane)){death('The Christmas Express caught you!');return}
  }
- if(worldTime-lastMove>Math.max(5,8-difficultyFor(maxRow)*.38)&&maxRow>5){storm+=dt*(.43+difficultyFor(maxRow)*.105)}
- storm=Math.max(storm,Math.max(0,maxRow-15));
- if(storm>player.row-.35){death('The snowstorm caught up!','storm');return}
- camAim=Math.max(camAim,Math.max(0,maxRow-6),storm+1);
+ // Continuous treadmill: the camera advances even if the player waits or moves sideways.
+ // A short opening grace period lets players get their bearings.
+ if(worldTime>1.2&&new URLSearchParams(location.search).get('elfDemo')!=='1')camAim+=dt*(.50+difficultyFor(maxRow)*.10);
+ camAim=Math.max(camAim,maxRow-4.5);
  camera+=(camAim-camera)*Math.min(1,dt*5.5);
+ storm=camera+.55;
+ if(getWorldRow()<=storm+.18){death('The snowstorm caught up!','storm');return}
  ensureRows(Math.ceil(camera)+ROWS+6);
- if(camera>player.row+1.1){death('You fell behind the crossing.','storm');return}
  advanceParticles(dt);
  if(worldTime>toastUntil)$('toast').classList.remove('show');
 }
@@ -374,7 +381,7 @@ function hitMonster(lane){
  const px=(player.x+(player.floater||0)+.5)*T;
  for(const o of lane.objects){
   const x=entityX(o,worldTime);
-  for(const shift of [-W-220,0,W+220]){
+  for(const shift of [-W-220,0,WRAP]){
    if(monsterTouches(o.kind,x+shift+16,px))return true;
   }
  }return false;
@@ -532,11 +539,11 @@ function drawRow(lane){
    const k=valueNoise(i,r),z=((worldTime*(i%2?9:14)*lane.dir+i*79+r*19)%W+W)%W,yy=y+5+(i%4)*6;
    ctx.strokeStyle=i%3===0?'#a4e8ef88':'#97d4e34a';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(z,yy);ctx.quadraticCurveTo(z+5,yy-1.6,z+11+k*15,yy);ctx.stroke();
   }
-  for(const o of lane.objects)for(const shift of [-W-220,0,W+220]){const {left,right}=floeBounds(o,shift);if(left>W+10||right< -10)continue;drawFloe(left,right,y)}
+  for(const o of lane.objects)for(const shift of [-W-220,0,WRAP]){const {left,right}=floeBounds(o,shift);if(left>W+10||right< -10)continue;drawFloe(left,right,y)}
  }else{
   ctx.drawImage(groundArt(r,lane.type==='parade'),0,y,W,T+.5);
   if(lane.type==='parade'){
-   for(const o of lane.objects)for(const shift of [-W-220,0,W+220]){
+   for(const o of lane.objects)for(const shift of [-W-220,0,WRAP]){
     const px=entityX(o,worldTime)+shift;if(px<-64||px>W+55)continue;const cx=px+16,cy=y+T*.50;
     if(o.kind==='snowball')drawSnowball(cx,cy,o);else sprite(o.kind,cx,cy,Math.floor(worldTime*8+o.phase)%6,(o.speed<0?1:2),80);
    }
@@ -623,10 +630,6 @@ function render(){
   ctx.fillStyle=p.color||'#ffe8a3';ctx.fillRect(Math.round(p.x),Math.round(p.y),p.size||4,p.size||4)
  }
  drawFlurry();
- if(mode==='playing'&&worldTime-lastMove>3.5){
-  const v=clamp((worldTime-lastMove-3.5)/2.2,0,1);
-  ctx.fillStyle='rgba(9,43,67,'+(.3*v)+')';ctx.fillRect(0,0,W,H);
- }
  if(flash>0){ctx.fillStyle='rgba(255,255,255,'+(flash*.28)+')';ctx.fillRect(0,0,W,H)}
 }
 let prev=0;
@@ -639,7 +642,7 @@ $('resume').addEventListener('click',()=>{mode='playing';toggle('pauseOverlay',f
 $('restart').addEventListener('click',newRun);
 $('sound').addEventListener('click',()=>{sound=!sound;$('sound').textContent='SOUND: '+(sound?'ON':'OFF');try{localStorage.setItem(soundKey,sound?'on':'off')}catch(e){}if(sound)blip(660,.09)});
 $('sound').textContent='SOUND: '+(sound?'ON':'OFF');
-const KEYS={ArrowUp:'up',ArrowDown:'down',ArrowLeft:'left',ArrowRight:'right',KeyW:'up',KeyA:'left',KeyS:'down',KeyD:'right'};
+const KEYS={ArrowUp:'up',ArrowLeft:'left',ArrowRight:'right',KeyW:'up',KeyA:'left',KeyD:'right'};
 document.addEventListener('keydown',e=>{if(KEYS[e.code]){e.preventDefault();if(!e.repeat)move(KEYS[e.code])}else if(e.code==='Escape'||e.code==='KeyP'){e.preventDefault();if(mode==='playing'){$('pause').click()}else if(mode==='paused')$('resume').click()}else if((e.code==='Enter'||e.code==='Space')&&mode==='start'&&loaded){e.preventDefault();newRun()}});
 for(const button of document.querySelectorAll('[data-move]')){
  const d=button.dataset.move;button.addEventListener('pointerdown',e=>{e.preventDefault();button.classList.add('pressed');try{button.setPointerCapture(e.pointerId)}catch(err){}move(d)});
@@ -649,11 +652,11 @@ for(const button of document.querySelectorAll('[data-move]')){
 }
 let down=null;
 cvs.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};try{cvs.setPointerCapture(e.pointerId)}catch(err){}});
-cvs.addEventListener('pointerup',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down=null;if(Math.max(Math.abs(dx),Math.abs(dy))<12){move('up');return}move(Math.abs(dx)>Math.abs(dy)?dx>0?'right':'left':dy>0?'down':'up')});
+cvs.addEventListener('pointerup',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down=null;if(Math.max(Math.abs(dx),Math.abs(dy))<12){move('up');return}if(Math.abs(dx)>Math.abs(dy))move(dx>0?'right':'left');else if(dy<0)move('up')});
 cvs.addEventListener('pointercancel',()=>down=null);
 loadAll();requestAnimationFrame(loop);
 
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#start");await d.wait(180);const btn=dir=>`[data-move="${dir}"]`;for(const [dir,copy] of [["left","Tap the left arrow to hop left."],["right","Tap the right arrow to hop right."],["up","Tap the up arrow to hop forwards."],["down","Tap the down arrow to hop back when you need to."]]){const before=[player.x,player.row];await d.say(copy,btn(dir));await d.press(btn(dir),140);await d.wait(250);if(before[0]===player.x&&before[1]===player.row)throw Error("Hop not demonstrated: "+dir)}await d.say("Look ahead, choose a safe gap and hop forwards.",btn("up"));await d.press(btn("up"),120);await d.wait(450);});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#start");await d.wait(180);const btn=dir=>`[data-move="${dir}"]`;for(const [dir,copy] of [["left","Tap the left arrow to hop left."],["right","Tap the right arrow to hop right."],["up","Tap the up arrow to hop forwards."]]){const before=[player.x,player.row];await d.say(copy,btn(dir));await d.press(btn(dir),140);await d.wait(250);if(before[0]===player.x&&before[1]===player.row)throw Error("Hop not demonstrated: "+dir)}await d.say("Keep hopping forwards. The snowstorm never stops!",btn("up"));await d.press(btn("up"),120);await d.wait(450);});
 })();
 </script>
 </body>
