@@ -280,7 +280,7 @@ document.addEventListener('keydown',event=>{
  if(event.key.toLowerCase()==='r'&&!event.ctrlKey&&!event.altKey&&overlays.every(el=>!el.classList.contains('show')))restart();
 });
 loadLevel(managed||demo?1:Math.min(progress.level,progress.unlocked));
-if(!managed&&!demo&&!progress.seen)overlay('intro');
+if(!demo&&(managed||!progress.seen))overlay('intro'); // Host launch adapter clicks the visible start button before exposing the iframe.
 if(managed){$('levelTitle').textContent='ARROW ESCAPE';$('soundBtn').textContent='SOUND: '+(progress.sound?'ON':'OFF');}
 const observer=new ResizeObserver(resize);observer.observe(canvas);
 window.addEventListener('resize',resize);
