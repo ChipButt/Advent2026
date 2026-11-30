@@ -38,3 +38,31 @@ export function makeLevel(level){
  return {level,bottles:result,proof,colors:n,minChallengeMoves:proof.length};
 }
 export function replayProof(p){let state=copy(p.bottles);for(const step of p.proof){const move=pour(state,step.from,step.to);if(!move)return false;state=move.bottles;}return isSolved(state);}
+
+
+// Elflympics competition: independent of saved standalone progress.
+const EARLY_COMPETITION={"4":[["CDBBBBCADDAACCAD","0430130501101421253103"],["AADBCCBCADDBACDB","0424023423151415322131350223"],["CBDDBBACADCABDAC","0405102102203042131415342321243135"],["ADDBCCBDAABADCBC","04104104201215250231353134"],["AABCBDBAACCCDDBD","0424120102103103301301"],["CADDBAABDCCABCDB","0420050210150131342320243013"],["DBBCABCCCBAADDAD","041401302315122125243103"],["CDADDBCCBDBABAAC","042005400410303531122142132123"],["DCCAABBCADDDBABC","041005203524133143123123"],["ADBACCCBDADDABBC","041031030535342042032023"]],"5":[["CECEABAABAEDCDDBCDEB","05065005061031232502414510210230403446"],["CBEEABDCBEDCDBAACAED","05061020126116316326524624253236454104"],["DCEADECBAEACDEDACBBB","05350620256206031040411612312324253413"],["DEBCAACCABDBEDDABEEC","051545203123020430432412"],["AECEEDCABDCCBABAEDDB","0520065026051016121530432442214145323023"],["AEECBADCBCCADADEBEBD","051530132125060110123130134324424624"],["CADACAEADEECBBCDBEBD","05153023125105450616013134432420254034"],["EECDACAAABEBDCBBDCED","0545060440641614162120123221263132423445"],["CAEBABAECDBECADEDBDC","05100601263652403413214214153145240223"],["CBADBEACDACBDABEEDEC","0506201261062040121416212532363135424524"]],"6":[["FACCAFCEBCEBEBDDEDADBFFA","0650070530231216404740242623511217523534"],["BFCFBAEEECCADAAFBECFDDBD","06362302600646242747241412420431103014535435"],["DCBEECCEDAAFDAFBDCBEBFFA","061630234652350710164753014104352024533230345257"],["BFCDABFAFBBFADDCCEAEDCEE","063063062007022027121710123123424324544252455615"],["CFECCCDFEABBADDFAAEBFDBE","065025420407103013164701062050423524275332345215"],["DDAFFFCFADAEEBECEBBCBCDA","06163123021716472102512520125057543135451334"],["FCFECFCBBDAEDFEDCAABABDE","0626563536030703107140245205103117372352450114"],["ACFCCEAECBBDDBEDFDFBAFEA","060760065015011051751716213137232632421345435405"],["EBDDBFCECAFAABAFCEBDCEDF","06460410173123122132430410312350562742524557"],["BBDADBACFDEBCEDFFCEAFEAC","0646072024721716101257564574213231533743572445"]]};
+export function competitionSeed(value){
+ let h=2166136261;for(const c of String(value))h=Math.imul(h^c.charCodeAt(0),16777619);return h>>>0;
+}
+export function competitionAllowance(level,reference){
+ const extras=[.5,.4,.3,.25,.2,.15];const rate=extras[level-1]??Math.max(0,.1-(level-7)*.02);
+ return reference+Math.ceil(reference*rate);
+}
+export function makeCompetitionLevel(level,seed){
+ level=Math.max(1,Math.floor(level));const n=Math.min(10,level+3),choices=EARLY_COMPETITION[n]||CHALLENGES[n];
+ const offset=competitionSeed(seed+":"+n)%choices.length;
+ const pick=choices[(offset+Math.max(0,level-7))%choices.length];
+ const r=rng(competitionSeed(seed+":"+level));
+ const order=shuffle(Array.from({length:n+2},(_,i)=>i),r),colours=shuffle(Array.from({length:n},(_,i)=>i),r);
+ const bottles=Array.from({length:n+2},()=>[]);
+ for(let i=0;i<n;i++)bottles[order[i]]=Array.from(pick[0].slice(i*4,i*4+4),c=>colours[c.charCodeAt(0)-65]);
+ const proof=[];for(let i=0;i<pick[1].length;i+=2)proof.push({from:order[parseInt(pick[1][i],36)],to:order[parseInt(pick[1][i+1],36)]});
+ return {level,colors:n,bottles,proof,allowance:competitionAllowance(level,proof.length)};
+}
+export function competitionCanPour(board,from,to){
+ return !isSorted(board[from]||[])&&canPour(board,from,to);
+}
+export function competitionScore(completedPotions,completedLevels,unusedMoves,partialPotions){
+ return 100*(completedPotions+partialPotions)+500*completedLevels+10*unusedMoves;
+}
