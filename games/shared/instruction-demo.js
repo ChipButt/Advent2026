@@ -45,8 +45,15 @@ for(const n of ["WebSocket","RTCPeerConnection","webkitRTCPeerConnection"]){try{
 const notify=(type,data={})=>window.parent.postMessage({type,demoToken:token,...data},location.origin);
 const realTimeout=window.setTimeout.bind(window),realClear=window.clearTimeout.bind(window),realInterval=window.setInterval.bind(window),realClearInterval=window.clearInterval.bind(window),realRAF=window.requestAnimationFrame.bind(window),realCancel=window.cancelAnimationFrame.bind(window),realNow=performance.now.bind(performance),realDate=Date.now.bind(Date);
 const rawWait=ms=>new Promise(r=>realTimeout(r,ms));
-let rate=targetStep>1?2:1;
-const wait=ms=>rawWait(ms/rate);
+const seekRate=3;
+let rate=targetStep>1?seekRate:1;
+async function wait(ms){
+ let remaining=Math.max(0,Number(ms)||0),last=realNow();
+ while(remaining>0){
+  const speed=rate;await rawWait(Math.min(35,remaining/speed));
+  const now=realNow();remaining-=Math.max(0,now-last)*speed;last=now;
+ }
+}
 const guided=q.get("elfGuided")==="1";
 if(guided){
  document.documentElement.style.visibility="hidden";
@@ -87,7 +94,7 @@ window.addEventListener("message",e=>{
  if(e.data.type!=="elf-demo-navigate")return;
  const t=Number(e.data.target);if(!Number.isInteger(t)||t<1)return;
  manualMode=!!e.data.manual;targetStep=t;
- if(t>serial){setRate(2);interruptCaption?.();}
+ if(t>serial){setRate(seekRate);interruptCaption?.();}
  if(navigationGate&&t>=serial){const wake=navigationGate;navigationGate=null;wake();}
 });
 const locate=target=>{
@@ -121,9 +128,9 @@ async function press(target,ms=170,xy=null){
 async function gesture(target,from,to,ms=450){
  const el=control(target),a=locate(from),b=locate(to);if(!a||!b)throw Error("Tutorial gesture unavailable");
  contact(a,false);await wait(140);contact(a,true);dispatch(el,"pointerdown",a);
- const start=realNow(),duration=ms/rate;
- while(realNow()-start<duration){
-  const n=Math.min(1,(realNow()-start)/duration),p={x:a.x+(b.x-a.x)*n,y:a.y+(b.y-a.y)*n,r:16};
+ const start=virtualNow(),duration=Math.max(1,ms);
+ while(virtualNow()-start<duration){
+  const n=Math.min(1,(virtualNow()-start)/duration),p={x:a.x+(b.x-a.x)*n,y:a.y+(b.y-a.y)*n,r:16};
   contact(p,true);dispatch(el,"pointermove",p);await wait(25);
  }
  contact(b,true);dispatch(el,"pointermove",b);await wait(100);dispatch(el,"pointerup",b);contact(b,false);await wait(150);clearCue();
@@ -134,18 +141,18 @@ async function tapAction(target,fn,ms=160){
 }
 async function trace(from,to,fn,ms=500){
  const a=locate(from),b=locate(to);if(!a||!b){fn(1);return}
- contact(a,true);const start=realNow(),duration=ms/rate;
- while(realNow()-start<duration){const t=Math.min(1,(realNow()-start)/duration);contact({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,r:16},true);fn(t);await wait(25)}
+ contact(a,true);const start=virtualNow(),duration=Math.max(1,ms);
+ while(virtualNow()-start<duration){const t=Math.min(1,(virtualNow()-start)/duration);contact({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,r:16},true);fn(t);await wait(25)}
  contact(b,true);fn(1);await wait(120);contact(b,false);clearCue();
 }
 async function say(text,target=null,hold=0){
  if(!guided)return;
  const id=++serial;
- if(id<targetStep){setRate(2);return;}
+ if(id<targetStep){setRate(seekRate);return;}
  if(manualMode&&id>targetStep){
   pause();clearCue();notify("elf-demo-step-complete",{id:id-1,nextId:id});
   await new Promise(resolve=>{navigationGate=resolve});
-  if(id<targetStep){resume();setRate(2);return;}
+  if(id<targetStep){resume();setRate(seekRate);return;}
  }
  setRate(1);
  if(!signalled){await paint();}
@@ -153,7 +160,7 @@ async function say(text,target=null,hold=0){
  pause();window.ElfDemo.ready();
  notify("elf-demo-step",{id,text,anchor:p?{x:p.x/innerWidth,y:p.y/innerHeight}:null});
  if(prewarming)await new Promise(resolve=>{activateGate=resolve});
- await Promise.race([rawWait(hold||Math.max(1400,Math.min(3200,850+text.length*25))),new Promise(resolve=>{interruptCaption=resolve})]);interruptCaption=null;
+ if(id>=targetStep)await Promise.race([rawWait(hold||Math.max(1400,Math.min(3200,850+text.length*25))),new Promise(resolve=>{interruptCaption=resolve})]);interruptCaption=null;
  notify("elf-demo-action",{id});resume();
  if(p)cueTimer=realTimeout(clearCue,850);
 }

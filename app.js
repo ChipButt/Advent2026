@@ -548,10 +548,12 @@ const warmDemos=new Map(),gameSeeds=new Map();
 const navPrev=$("demoPrev"),navNext=$("demoNext"),navStatus=$("demoNav"),demoStage=$("entryDemo"),eventModal=$("eventDialog");
 function seedFor(g){if(!gameSeeds.has(g.key))gameSeeds.set(g.key,Math.floor(Math.random()*2147483646)+1);return gameSeeds.get(g.key)}
 function updateDemoNav(){
- const busy=!!demoPending,step=demoPending||demoStep,buffering=!!pendingDemo;
- navPrev.disabled=!step||step<=1||buffering;
- navNext.disabled=!step||buffering||(!busy&&demoAtGoal)||(demoTotal>0&&step>=demoTotal);
+ const busy=!!demoPending,step=demoPending||demoStep;
+ // A pending seek is a destination, not a lock: a second tap can retarget it.
+ navPrev.disabled=!demoStep||step<=1;
+ navNext.disabled=!demoStep||(!busy&&demoAtGoal)||(demoTotal>0&&step>=demoTotal)||(!demoTotal&&step>=demoStep+2);
  navStatus.dataset.step=String(step);navStatus.dataset.total=String(demoTotal);navStatus.dataset.pending=String(busy);navStatus.dataset.manual=String(demoManual);
+ navStatus.setAttribute("aria-busy",String(busy));
 }
 // Stable virtual viewports sized for the full gameplay UI, not a cropped recording.
 const demoDimensions=Object.freeze({"jigsaw":[340,350],"santa-letter-sort":[390,690],"chimney-drop-in":[390,620],"santas-sorting-shift":[390,620],"word-salad":[390,665],"fourfold":[390,600],"bridgebound":[390,560]});
@@ -582,7 +584,7 @@ function makeWarmDemo(g,seed,target){
  const record={key,game:g,seed,target,token:String(++tokenSequence),frame,used:Date.now(),data:null,ready:false,timer:0};
  warmDemos.set(key,record);
  if(!eventModal.open){eventModal.dataset.warming="true";$("entryHow").hidden=false;$("entrySetup").hidden=true;demoStage.dataset.game=g.key;demoStage.dataset.guided="true";}
- const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:record.token,elfGuided:"1",tutorialBuild:"10.11",demoSeed:String(seed),demoTarget:String(target),demoPrewarm:"1",demoManual:"1"});
+ const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:record.token,elfGuided:"1",tutorialBuild:"11.0",demoSeed:String(seed),demoTarget:String(target),demoPrewarm:"1",demoManual:"1"});
  frame.src="./games/"+encodeURIComponent(g.path||g.key)+"/"+(g.entry?encodeURIComponent(g.entry):"")+"?"+query;
  demoStage.prepend(frame);fitEntryDemo();
  record.timer=setTimeout(()=>{if(record===pendingDemo){pendingDemo=null;demoPending=0;updateDemoNav();if(!activeDemo){delete eventModal.dataset.warming;if(!eventModal.open&&state.selected?.step==="how")eventModal.showModal();$("demoLoading").textContent="The demonstration could not be loaded. You can still play.";$("demoLoading").hidden=false;}}dropDemo(record);},45000);
@@ -597,19 +599,21 @@ function prewarmGame(game){
 let warmHoverTimer=null;
 function queueGameWarm(game,delay=90){clearTimeout(warmHoverTimer);warmHoverTimer=setTimeout(()=>prewarmGame(game),delay)}
 function warmAdjacent(){
- if(!activeDemo||pendingDemo||!demoStep||demoAtGoal||state.selected?.step!=="how")return;
+ if(!activeDemo||pendingDemo||!demoStep||state.selected?.step!=="how")return;
  const g=activeDemo.game,seed=activeDemo.seed;
- // Warm replay and previous scenes without touching the visible game.
- const wanted=new Set([demoKey(g,seed,demoStep),demoKey(g,seed,Math.max(1,demoStep-1))]);
+ // Prioritise the next instruction. Keep a replayable current and previous
+ // scene too; never use the visible iframe to rebuild a backward step.
+ const targets=[...new Set([...(demoAtGoal?[]:[demoStep+1]),demoStep,...(demoStep>1?[demoStep-1]:[])])].filter(t=>!demoTotal||t<=demoTotal);
+ const wanted=new Set(targets.map(t=>demoKey(g,seed,t)));
  for(const r of Array.from(warmDemos.values()))if(!wanted.has(r.key))dropDemo(r);
- makeWarmDemo(g,seed,demoStep);if(demoStep>1)makeWarmDemo(g,seed,demoStep-1);
+ for(const t of targets)if(t!==demoStep||!demoAtGoal)makeWarmDemo(g,seed,t);
 }
 function playGoal(data){
  const token=demoSerial,goal=entryGoals[state.selected.game.key];
- demoStep=Number(data.id)||demoStep+1;demoTotal=demoStep;demoPending=0;demoAtGoal=true;updateDemoNav();
+ demoStep=Number(data.id)||demoStep+1;demoTotal=demoStep;demoPending=0;demoAtGoal=true;updateDemoNav();warmAdjacent();
  demoCaption={text:goal,anchor:null};void guidedStep(demoCaption).then(()=>{
-  if(token!==demoSerial||state.selected?.step!=="how"||demoManual)return;
-  demoTimeout=setTimeout(()=>{if(token===demoSerial&&state.selected?.step==="how"&&!demoManual)startEntryDemo(1,false,true);},Math.max(4200,Math.min(6500,1800+goal.length*45)));
+  if(token!==demoSerial||state.selected?.step!=="how"||demoManual||demoPending)return;
+  demoTimeout=setTimeout(()=>{if(token===demoSerial&&state.selected?.step==="how"&&!demoManual&&!demoPending)startEntryDemo(1,false,true);},Math.max(4200,Math.min(6500,1800+goal.length*45)));
  });
 }
 function activateWarm(record){
@@ -625,7 +629,7 @@ function activateWarm(record){
  demoStage.classList.add("is-ready");$("demoLoading").classList.remove("guided-text-fallback");$("demoLoading").hidden=true;$("eventDescription").hidden=true;
  if(!eventModal.open){eventModal.showModal();$("entryStepTitle").focus({preventScroll:true});}
  fitEntryDemo();
- const data=record.data;
+ const data=record.data;record.currentStep=Number(data.id)||record.target;
  if(data.type==="elf-demo-replay")playGoal(data);
  else{demoStep=Number(data.id)||record.target;demoAtGoal=false;demoCaption=data;updateDemoNav();void guidedStep(data);}
  sendDemo(record,"elf-demo-activate",{manual:demoManual});
@@ -637,7 +641,7 @@ function startEntryDemo(target=1,manual=false,preserve=false){
  clearTimeout(demoTimeout);demoManual=manual;demoPending=target;
  if(!preserve){demoTotal=0;demoAtGoal=false;demoStep=0;demoCaption=null;if(activeDemo){dropDemo(activeDemo);activeDemo=null;demoFrame=null;demoStage.classList.remove("is-ready");resetEntryJudge();}}
  const key=demoKey(g,seed,target);
- if(pendingDemo&&pendingDemo.key!==key){dropDemo(pendingDemo);pendingDemo=null;}
+ if(pendingDemo&&pendingDemo.key!==key){const stale=pendingDemo;pendingDemo=null;if(!stale.data)dropDemo(stale);}
  const record=makeWarmDemo(g,seed,target);pendingDemo=record;demoSeed=seed;updateDemoNav();
  // Never remove the previous scene or caption while seeking. On cold entry,
  // keep the calendar visible until the first actual gameplay frame is ready.
@@ -645,13 +649,17 @@ function startEntryDemo(target=1,manual=false,preserve=false){
  if(record.data)activateWarm(record);
 }
 function navigateDemo(delta){
- if(state.selected?.step!=="how"||pendingDemo)return;
- const current=demoPending||demoStep;if(!current)return;
- const target=Math.max(1,current+delta);if(demoTotal&&target>demoTotal)return;
+ if(state.selected?.step!=="how"||!demoStep)return;
+ const current=demoPending||demoStep,target=current+delta;
+ if(target<1||(demoTotal&&target>demoTotal)||(!demoTotal&&target>demoStep+2))return;
  clearTimeout(demoTimeout);demoManual=false;
- if(delta===1&&activeDemo&&!demoAtGoal){
-  demoPending=target;updateDemoNav();sendDemo(activeDemo,"elf-demo-navigate",{target,manual:false});
- }else startEntryDemo(target,false,true);
+ const previous=activeDemo;
+ // A ready buffer swaps immediately. Otherwise race the warm scene against
+ // accelerated forward playback; backward playback always starts at its caption.
+ startEntryDemo(target,false,true);
+ if(pendingDemo&&previous===activeDemo&&!demoAtGoal&&target>(previous.currentStep||demoStep)){
+  sendDemo(previous,"elf-demo-navigate",{target,manual:false});
+ }
 }
 navPrev.onclick=()=>navigateDemo(-1);navNext.onclick=()=>navigateDemo(1);
 eventModal.addEventListener("keydown",e=>{
@@ -672,18 +680,22 @@ window.addEventListener("message",event=>{
    if(requested){pendingDemo=null;demoPending=0;updateDemoNav();if(!activeDemo&&state.selected?.step==="how"){delete eventModal.dataset.warming;if(!eventModal.open)eventModal.showModal();$("demoLoading").textContent="The demonstration could not be loaded. You can still play.";$("demoLoading").hidden=false;}}
   }return;
  }
- if(state.selected?.step!=="how"||pendingDemo)return;
- if(data.type==="elf-demo-replay"){playGoal(data);return;}
- if(data.type==="elf-demo-step"){
-  demoStep=Number(data.id)||demoStep+1;
-  if(demoPending&&demoStep<demoPending)return;
-  demoPending=0;demoAtGoal=false;demoCaption=data;updateDemoNav();void guidedStep(data);warmAdjacent();
+ if(state.selected?.step!=="how")return;
+ const id=Number(data.id);
+ if(data.type==="elf-demo-step"||data.type==="elf-demo-replay"){
+  record.currentStep=id||record.currentStep;
+  if(pendingDemo){
+   // Only accept an in-place forward seek that actually reaches the current
+   // request. A late message from a superseded animation must not move the UI.
+   const reached=data.type==="elf-demo-replay"?id<=demoPending&&demoPending>demoStep:id===demoPending&&demoPending>demoStep;
+   if(!reached)return;
+   pendingDemo=null;demoPending=0;
+  }
+  if(data.type==="elf-demo-replay"){playGoal(data);return;}
+  demoStep=id||demoStep+1;demoPending=0;demoAtGoal=false;demoCaption=data;updateDemoNav();void guidedStep(data);warmAdjacent();
  }
- if(data.type==="elf-demo-step-complete"){
-  if(demoPending&&demoPending>Number(data.id))return;
-  demoPending=0;demoStep=Number(data.id)||demoStep;updateDemoNav();
- }
- if(data.type==="elf-demo-error"){clearTimeout(demoTimeout);demoPending=0;updateDemoNav();$("demoLoading").textContent="This demonstration stopped. Try another instruction.";$("demoLoading").hidden=false;}
+ // Completion of an action isn't arrival at the next instruction.
+ if(data.type==="elf-demo-error"&&!pendingDemo){clearTimeout(demoTimeout);demoPending=0;updateDemoNav();$("demoLoading").textContent="This demonstration stopped. Try another instruction.";$("demoLoading").hidden=false;}
 });
 eventModal.addEventListener("close",()=>{if(!eventModal.open&&!(pendingDemo&&state.selected?.step==="how"))stopEntryDemo();});
 function entryShowHow(message=""){
