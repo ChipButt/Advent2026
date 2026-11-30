@@ -46,8 +46,7 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
  window.addEventListener("message",e=>{if(!menu.open||!replayToken||e.origin!==location.origin||e.source!==replayFrame.contentWindow||e.data?.demoToken!==replayToken)return;if(e.data.type==="elf-demo-step")$("cookieReplayCaption").textContent=e.data.text;else if(e.data.type==="elf-demo-replay")$("cookieReplayCaption").textContent="Ready to bake!";else if(e.data.type==="elf-demo-error"){$("cookieReplayCaption").textContent="Demonstration unavailable. Return to the instructions.";}});
  let cookie=newCookie(),order=makeOrder(0),stage="cut",selected=null,index=0,score=0,accepted=0,results=[],last=null,deadline=0,bakeStart=0,running=false,done=false,history=[],stroke=null;
  const people=[["Holly","elf"],["Santa","santa"],["Rudy","reindeer"],["Frosty","snow"]];
- const stageNames={cut:"Cut the dough",oven:"Bake your cookie",frost:"Spread the frosting",decorate:"Decorate your cookie"};
- const stageHelp={cut:"Choose a cutter, then press it into the dough.",oven:"Pull the cookie out while the meter is in the golden zone.",frost:"Cover the cookie with the requested frosting.",decorate:"Add the requested sprinkles and sweets."};
+ const stageNames={cut:"Cut",oven:"Bake",frost:"Frost",decorate:"Decorate"};
  function shapePath(shape,scale=1){
   const p=shapes[shape];ctx.beginPath();p.forEach(([x,y],i)=>{const a=(.5+(x-.5)*scale)*W,b=(.5+(y-.5)*scale)*H;i?ctx.lineTo(a,b):ctx.moveTo(a,b)});ctx.closePath();
  }
@@ -61,11 +60,16 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
   return '<svg viewBox="0 0 36 36"><path d="M18 2l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2Z" fill="#ffd261" stroke="#c68b36" stroke-width="2"/></svg>';
  }
  function orderDescription(o){
-  return `${names[o.shape]} · ${names[o.frost].toLowerCase()} frosting · ${[...(o.sprinkles?["rainbow sprinkles"]:[]),...Object.entries(o.toppings).map(([k,n])=>`${n} ${names[k].toLowerCase()}`)].join(" + ")}`;
+  return `${names[o.shape]} · ${names[o.frost].toLowerCase()} frosting · ${[...(o.sprinkles?["rainbow sprinkles"]:["no sprinkles"]),...Object.entries(o.toppings).map(([k,n])=>`${n} ${names[k].toLowerCase()}`)].join(" + ")}`;
  }
  function refreshTicket(){
   const p=people[index%people.length];$("customerName").textContent=p[0].toUpperCase();$("customerPortrait").innerHTML=portrait(p[1]);$("orderText").textContent=orderDescription(order);
-  $("orderPreview").innerHTML=`${previewIcon(order.shape)}${previewIcon(order.frost)}${order.sprinkles?previewIcon("sprinkles"):""}${Object.entries(order.toppings).map(([k,n])=>`<span class="ticket-item">${previewIcon(k)}<b>×${n}</b></span>`).join("")}`;
+  const shapeLabel=order.shape==="gingerbread"?"Gingerbread":names[order.shape];
+  const sweets=Object.entries(order.toppings);
+  const tile=(kind,label,extra="",quantity=0)=>`<div class="recipe-tile ${extra}" data-recipe="${kind}"><span class="recipe-visual">${previewIcon(kind)}${quantity?`<b class="recipe-quantity">×${quantity}</b>`:""}</span><span class="recipe-label">${label}</span></div>`;
+  const preview=$("orderPreview");
+  preview.style.setProperty("--recipe-count",String(3+sweets.length));
+  preview.innerHTML=tile(order.shape,shapeLabel,"recipe-shape")+tile(order.frost,names[order.frost]+" frosting","recipe-frost")+tile("sprinkles",order.sprinkles?"Sprinkles":"No sprinkles","recipe-sprinkles"+(order.sprinkles?"":" recipe-none"))+sweets.map(([k,n])=>tile(k,names[k],"recipe-sweet"+(sweets.length===1?" recipe-only-sweet":""),n)).join("");
   $("orderLabel").textContent=String(index+1).padStart(2,"0");$("cashLabel").textContent=String(score);$("bestLabel").textContent=String(accepted);
  }
  function choices(){
@@ -76,16 +80,15 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
  }
  function canAct(){return running&&!done&&!menu.open&&performance.now()<deadline}
  function hint(){
-  const t=stage==="cut"?(cookie.shape?`${names[cookie.shape]} cut · ready to bake`:selected?`Press the ${names[selected].toLowerCase()} cutter into the dough`:"Choose a cookie cutter"):stage==="oven"?"Watch the bake meter":stage==="frost"?(selected?`${names[selected]} frosting · drag to spread`:"Choose a frosting colour"):selected==="sprinkles"?"Drag to scatter rainbow sprinkles":selected?`Tap to add ${names[selected].toLowerCase()}`:"Choose a decoration";
-  $("canvasHint").textContent=t;const cov=coverage(order,cookie);$("readoutName").textContent=stage==="decorate"?(selected==="sprinkles"?"SPRINKLES ":"SWEETS "):stage==="frost"?"CORRECT ICING ":"COOKIE ";$("ingredientCost").textContent=stage==="decorate"?(selected==="sprinkles"?`${Math.floor(cov.sprinkles*100)}%`:String(cookie.toppings.length)):stage==="frost"?`${Math.floor(cov.correct*100)}%`:stage==="cut"?(cookie.shape?names[cookie.shape]:"Not cut"):"Baking";
+  const cov=coverage(order,cookie),sprinkle=stage==="decorate"&&selected==="sprinkles";
+  $("readoutName").textContent=stage==="cut"?"SHAPE":stage==="oven"?"STATUS":stage==="frost"?"CORRECT ICING":sprinkle?"SPRINKLES":"SWEETS";
+  $("ingredientCost").textContent=stage==="cut"?(cookie.shape?names[cookie.shape]:"Not cut"):stage==="oven"?"Baking":stage==="frost"?Math.floor(cov.correct*100)+"%":sprinkle?Math.floor(cov.sprinkles*100)+"%":String(cookie.toppings.length);
  }
  function refresh(){
   const n=["cut","oven","frost","decorate"].indexOf(stage)+1;
-  $("phaseCount").textContent=`0${n} / 04`;$("stepTitle").textContent=stageNames[stage];$("stepHelp").textContent=stageHelp[stage];$("stationLabel").textContent=["COOKIE CUTTERS","THE OVEN","FROSTING STATION","SWEET DECORATIONS"][n-1];
-  $("stageLabel").textContent=stage.toUpperCase();$("orderReminder").textContent=orderDescription(order);
+  $("phaseCount").textContent=`0${n} / 04`;$("phaseCount").setAttribute("aria-label","Stage "+n+" of 4");$("stepTitle").textContent=stageNames[stage];
   $("ingredients").hidden=stage==="oven";$("ovenPanel").hidden=stage!=="oven";$("prepActions").hidden=!["frost","decorate"].includes(stage);
   $("mainBtn").textContent={cut:"BAKE COOKIE",oven:"PULL FROM OVEN",frost:"DECORATE COOKIE",decorate:"SERVE COOKIE"}[stage];$("mainBtn").disabled=stage==="cut"&&!cookie.shape;
-  $("readoutName").textContent=stage==="decorate"?"SWEETS ":stage==="frost"?"COVERED ":"COOKIE ";
   if(stage==="oven"){const max=order.bake+1.9;$("ovenSweetspot").style.left=`${(order.bake-standards.bakePerfect)/max*100}%`;$("ovenSweetspot").style.width=`${2*standards.bakePerfect/max*100}%`;}
   choices();hint();draw();requestAnimationFrame(fitBoard);
  }
@@ -131,7 +134,7 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
  function renderReceipts(){
   const stack=$("receiptStack");
   stack.dataset.count=String(Math.min(results.length,5));
-  if(!results.length){stack.innerHTML='<div class="receiptEmpty">Your completed receipts will stack here.</div>';return;}
+  if(!results.length){stack.innerHTML='<div class="receiptEmpty">No receipts yet</div>';return;}
   const cards=results.slice(-5).map((r,i,a)=>{
    const number=results.length-a.length+i+1;
    return receiptCard(r,number,people[(number-1)%people.length][0],i===a.length-1);
@@ -251,8 +254,8 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
   requestAnimationFrame(tick);
  }
  function fitBoard(){
-  const p=document.querySelector(".prepArea"),h=p.querySelector(".stationHead"),f=p.querySelector(".costBar"),s=getComputedStyle(p),num=v=>parseFloat(v)||0;
-  const w=p.clientWidth-num(s.paddingLeft)-num(s.paddingRight),height=p.clientHeight-num(s.paddingTop)-num(s.paddingBottom)-h.getBoundingClientRect().height-f.getBoundingClientRect().height-4;
+  const p=document.querySelector(".prepArea"),f=p.querySelector(".costBar"),s=getComputedStyle(p),num=v=>parseFloat(v)||0;
+  const w=p.clientWidth-num(s.paddingLeft)-num(s.paddingRight),height=p.clientHeight-num(s.paddingTop)-num(s.paddingBottom)-f.getBoundingClientRect().height-4;
   const size=Math.max(24,Math.floor(Math.min(w,height)));$("boardWrap").style.setProperty("--pizza-size",`${size}px`);
  }
  if(typeof ResizeObserver!=="undefined")new ResizeObserver(fitBoard).observe(document.querySelector(".prepArea"));window.addEventListener("resize",fitBoard);
@@ -261,7 +264,7 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
   await d.click("#playBtn");await d.wait(180);
   const pt=(x,y)=>d.at(x,y,1,1,canvas);
   const select=async k=>{const s=`[data-ingredient="${k}"]`;await d.tapAction(s,()=>document.querySelector(s).click());};
-  await d.say("Read the cookie order. It tells you the shape, frosting colour and decorations.","#orderText");
+  await d.say("Read the cookie order. It tells you the shape, frosting colour and decorations.","#orderPreview");
   await d.say("Choose the requested cutter, then press it into the dough.",'[data-ingredient="star"]');await select("star");await d.press(canvas,160,pt(.5,.5));
   await d.say("Tap Bake Cookie to put it in the oven.","#mainBtn");await d.tapAction("#mainBtn",()=>$("mainBtn").click());
   await d.say("Watch the bake meter and take the cookie out in the golden zone.","#ovenFill");
@@ -276,6 +279,6 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
   for(const [x,y] of [[.5,.25],[.37,.51],[.63,.51]])await d.press(canvas,100,pt(x,y));
   await d.say("Tap Serve Cookie. Accuracy earns more points than rushing imperfect cookies.","#mainBtn");await d.tapAction("#mainBtn",()=>$("mainBtn").click());await d.wait(180);
   await d.say("Your completed order receipt shows points and accuracy. New receipts stack on top.","#receiptStack");
-  await d.say("Keep checking the next order: different cookies need different cutters, colours and sweets.","#orderText");
+  await d.say("Keep checking the next order: different cookies need different cutters, colours and sweets.","#orderPreview");
  });
 })();
