@@ -82,7 +82,7 @@ button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible
 .app.competition .scene[data-room="3"]{background:radial-gradient(ellipse at 50% 8%,#745ba1,#372d65 45%,#14152e);border-color:#bda0e8}
 .app.competition .scene[data-room="4"]{background:radial-gradient(ellipse at 50% 8%,#2d8c75,#193d49 43%,#101e31);border-color:#72d1b0}
 .app.competition .bottle.sealed{filter:drop-shadow(0 0 8px #ffe7a555)}
-.app.competition .bottle.sealed::after{content:"";position:absolute;left:40%;top:5%;width:20%;height:9%;border-radius:3px 3px 2px 2px;background:linear-gradient(90deg,#795037,#e0b781 35%,#b98855 75%,#684126);border:1px solid #f1cf98;box-shadow:0 2px 3px #0008;pointer-events:none}
+
 .app.competition .stat b{font-size:clamp(15px,4.5vw,21px)}
 .app.competition .stat small{letter-spacing:.6px;white-space:nowrap}
 .app.competition .stat.danger{border-color:#ff927d;background:linear-gradient(#824a48,#4f2939)}
@@ -92,29 +92,89 @@ button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible
 .app.competition .dialog .result span{min-width:29%}
 .app.competition .bottle.sealed{cursor:default}
 @media(max-height:490px){.app.competition{min-height:0}.app.competition .foot{display:none}.app.competition .tool{min-height:43px}.app.competition .tools{min-height:43px}}
+
+/* V2: a cohesive timber-and-brass apothecary, with authentic Elflympics controls. */
+:root{--wood:#412a22;--trim:#ad8052;--pane:#0e2937;--room-light:#447a7c;--room-deep:#122b38;--pine-art:url("../../assets/elflympics-ui/pine-button.webp");--red-art:url("../../assets/elflympics-ui/cranberry-button.webp")}
+body{background:#091d25}
+.app,.app.competition{background:radial-gradient(ellipse at 50% 0,#204b4b,#101f2b 60%,#091b22);padding-left:10px;padding-right:10px;gap:9px;box-shadow:none;border:0}
+.app:before{display:none}
+.top{gap:8px;min-height:42px;padding:0 2px}
+.heading h1{font-family:Georgia,serif;font-weight:800;font-size:clamp(17px,4.6vw,24px);letter-spacing:.055em;text-shadow:0 2px 2px #000;color:#f7efda}
+.heading h1 em{color:#f7dfaf}
+.back,.menu{border:0;box-shadow:none;background:transparent var(--pine-art) center/100% 100% no-repeat;width:42px;height:42px;flex:0 0 42px}
+.back img,.menu img{width:19px;height:19px;object-fit:contain;filter:drop-shadow(0 1px 2px #001b20)}
+.stats{grid-template-columns:.72fr 1.04fr .82fr 1.42fr;gap:2px;border:1px solid #54747180;border-radius:12px;background:#102e35;overflow:hidden;padding:4px}
+.stat{background:none;border:0;border-right:1px solid #54747160;border-radius:0;box-shadow:none;min-height:49px;display:flex;flex-direction:column;justify-content:center;gap:3px}
+.stat:last-child{border:0;background:#23494b;border-radius:7px}
+.stat small,.app.competition .stat small{font-size:9px;letter-spacing:.08em;color:#afc9c3}
+.stat b,.app.competition .stat b{font-weight:850;font-size:clamp(15px,4.3vw,22px);color:#edf2e5;line-height:1.04}
+.stat:nth-child(2) b{color:#ffdc9d}
+.stat:last-child b,.app.competition .stat:last-child b{font-size:clamp(19px,5.6vw,28px);color:#fff1c8}
+.app.competition .stat.danger{border:0;border-radius:6px;background:#8d3435;color:white}
+.app.competition .scene,.scene{isolation:isolate;border:0;border-radius:15px;background:linear-gradient(90deg,#151a21a0,transparent 22%,transparent 78%,#151a21a0),radial-gradient(ellipse at 50% 20%,var(--room-light),var(--room-deep) 70%);box-shadow:inset 0 0 0 2px #a47b52,inset 0 0 0 6px #51382e,0 5px 14px #030e15b0}
+.app.competition .scene[data-room="1"]{--room-light:#577c9b;--room-deep:#1c2c48;background:radial-gradient(ellipse at 50% 15%,var(--room-light),var(--room-deep) 72%)}
+.app.competition .scene[data-room="2"]{--room-light:#a27a52;--room-deep:#3b2631;background:radial-gradient(ellipse at 50% 15%,var(--room-light),var(--room-deep) 72%)}
+.app.competition .scene[data-room="3"]{--room-light:#7869a6;--room-deep:#292440;background:radial-gradient(ellipse at 50% 15%,var(--room-light),var(--room-deep) 72%)}
+.app.competition .scene[data-room="4"]{--room-light:#438a76;--room-deep:#133837;background:radial-gradient(ellipse at 50% 15%,var(--room-light),var(--room-deep) 72%)}
+.scene:before{inset:0;transform:none;width:auto;height:auto;border-radius:0;filter:none;opacity:.48;background:repeating-linear-gradient(0deg,#10262c22 0 1px,transparent 1px 52px),repeating-linear-gradient(90deg,#0b181e55 0 2px,transparent 2px 84px);z-index:-1}
+.scene:after{display:none}
+.lab-decor{position:absolute;inset:7px;overflow:hidden;pointer-events:none;z-index:-1}
+.lab-window{position:absolute;left:50%;top:7%;width:39%;height:45%;transform:translateX(-50%);border:7px solid #3c2b2a;border-radius:50% 50% 8px 8px/35% 35% 8px 8px;box-shadow:0 0 0 2px #bc9468,inset 0 0 25px #071622,0 10px 30px #08152088;background:radial-gradient(circle at 35% 24%,#eef9fb 0 9%,transparent 10%),linear-gradient(#163149,#638397 100%);opacity:.62}
+.lab-window i{position:absolute;display:block;background:#5b4338;box-shadow:0 1px 2px #000a}
+.lab-window i:nth-child(1){left:48%;top:0;width:4%;height:100%}
+.lab-window i:nth-child(2){top:44%;left:0;width:100%;height:5%}
+.lab-window i:nth-child(3){height:27%;width:100%;bottom:0;clip-path:polygon(0 77%,20% 48%,35% 70%,62% 26%,81% 61%,100% 39%,100% 100%,0 100%);background:#dbe8ea;box-shadow:none}
+.lab-lamp{position:absolute;top:11%;width:8%;height:15%;border-radius:35% 35% 45% 45%;border:3px solid #634a33;background:linear-gradient(90deg,#73583e,#ffdf9a 30%,#fff0bf 49%,#d9a55b 78%,#593f2e);box-shadow:0 0 18px #eac4835c,0 0 36px #f7c87b35;opacity:.82}
+.lab-lamp.left{left:6%}.lab-lamp.right{right:6%}
+.scene-title{top:12px;left:12%;right:12%;font-family:Georgia,serif;letter-spacing:.10em;font-size:10px;color:#ffedcd;text-shadow:0 2px 3px #000}
+.rack{inset:31px 12px 12px}
+.rack .bottles{position:relative;gap:5px 5px;align-items:end;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(100% / var(--rows) - 10px),#bc8e5b calc(100% / var(--rows) - 10px),#754c31 calc(100% / var(--rows) - 7px),#3c2a23 calc(100% / var(--rows) - 3px),#170e0b calc(100% / var(--rows) - 1px),transparent calc(100% / var(--rows)));padding:0 5px 6px;border-radius:6px}
+.bottle{max-width:111px;max-height:190px;filter:drop-shadow(0 5px 3px #001018aa);margin:0 auto;align-self:end}
+.bottle.selected{transform:translateY(-7px) scale(1.035);filter:drop-shadow(0 0 10px #e2f6ffbb)}
+.bottle.target{filter:drop-shadow(0 0 7px #afedce80)}
+.app.competition .bottle.sealed{filter:drop-shadow(0 0 8px #ffe7a555) drop-shadow(0 5px 3px #001018aa)}
+.bottle.just-completed{animation:potionBloom .65s ease-out}
+@keyframes potionBloom{0%{filter:drop-shadow(0 0 2px #ffd88a)}30%{transform:translateY(-3px) scale(1.045);filter:drop-shadow(0 0 17px #ffecc7)}100%{filter:drop-shadow(0 0 8px #ffe7a555)}}
+.tools{grid-template-columns:repeat(3,1fr);gap:9px;min-height:58px}
+.competition .tools{grid-template-columns:1fr 1fr;max-width:350px;width:100%;align-self:center}
+.tool,.tool.primary{color:#fff9e6;border:0;box-shadow:none;border-radius:0;background:transparent var(--pine-art) center/100% 100% no-repeat;min-height:57px;flex-direction:row;gap:8px;padding:6px 10px 11px;font-size:13px;letter-spacing:.075em;text-shadow:0 1px 3px #0a2427}
+.tool.primary{background-image:var(--red-art)}
+.tool img{width:22px;height:22px;object-fit:contain;filter:drop-shadow(0 1px 2px #142020)}
+.tool:disabled{opacity:.38;filter:saturate(.3)}
+.tool:active,.back:active,.menu:active{transform:translateY(2px)}
+.hint-label{display:flex;align-items:center;gap:7px;letter-spacing:.05em;font-size:13px}
+#hintCount{display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:#160f1470;font-size:12px;font-weight:850}
+.dialog{background:linear-gradient(150deg,#244e4b,#112c36);border:1px solid #769088;border-radius:17px;box-shadow:0 12px 35px #020c15c0}
+.dialog .cta,.dialog .secondary{border:0;background:transparent var(--pine-art) center/100% 100% no-repeat;color:#fff9e6;text-shadow:0 1px 2px #142020;padding:7px 10px 12px}
+.dialog .cta{background-image:var(--red-art)}
+.dialog h2{font-family:Georgia,serif;letter-spacing:.02em;font-size:clamp(24px,7vw,36px)}
+.dialog .trophy{color:#f4d89e;text-shadow:0 0 15px #f3c97b77}
+@media(max-height:690px){.app{gap:5px}.stats{padding:2px}.stat{min-height:42px}.rack{inset:26px 10px 9px}.tool,.tool.primary{min-height:47px}.tools{min-height:47px}.scene-title{top:8px}.top{min-height:34px}.menu,.back{height:34px;flex-basis:34px}}
+@media(max-height:490px){.app{min-height:0}.rack{inset:23px 7px 7px}.stat{min-height:34px}.tool,.tool.primary,.tools{min-height:38px}.tool img{width:17px;height:17px}}
+@media(prefers-reduced-motion:reduce){.bottle.just-completed{animation:none}}
 </style>
 <script src="../shared/instruction-demo.js?v=w11-0"></script></head>
 <body>
 <main class="app" aria-label="Santa's Potion Sort">
-<header class="top"><a href="../" class="back" aria-label="Back to GameBox">‹</a><div class="heading"><span>CHIP IN GAMES · NORTH POLE PUZZLES</span><h1>SANTA'S <em>POTION SORT</em></h1></div><button id="menu" class="menu" type="button">MENU</button></header>
+<header class="top"><a href="../" class="back" aria-label="Back to GameBox"><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/arrowLeft.png" alt=""></a><div class="heading"><h1>SANTA'S <em>POTION SORT</em></h1></div><button id="menu" class="menu" type="button" aria-label="Settings"><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/gear.png" alt=""></button></header>
 <div class="stats"><div class="stat"><small>LEVEL</small><b id="level">01</b></div><div class="stat"><small>MOVES</small><b id="moves">00</b></div><div class="stat"><small>FILLED</small><b id="filled">0/3</b></div><div class="stat"><small>STARS</small><b id="stars">0</b></div></div>
 <section id="scene" class="scene" aria-label="North Pole potion workshop puzzle">
-<div class="snow" aria-hidden="true"></div><img class="tree left" src="../assets/gamebox/kenney/2d/Background%20Elements%20Remastered/treePineSnow.png" alt=""><img class="tree right" src="../assets/gamebox/kenney/2d/Background%20Elements%20Remastered/treePineSnow.png" alt="">
-<span class="ornament a" aria-hidden="true">✦</span><span class="ornament b" aria-hidden="true">✧</span><div class="scene-title">THE MAGIC BOTTLING ROOM</div>
+<div class="lab-decor" aria-hidden="true"><div class="lab-window"><i></i><i></i><i></i></div><div class="lab-lamp left"></div><div class="lab-lamp right"></div></div><div class="scene-title">THE MAGIC BOTTLING ROOM</div>
 <div class="rack"><div class="bottles" id="bottles" aria-label="Potion bottles"></div></div><canvas class="pour-canvas" id="pourCanvas" hidden aria-hidden="true"></canvas><div class="tip" id="tip">TAP A BOTTLE, THEN TAP WHERE TO POUR</div>
 </section>
 <div class="tools">
-<button type="button" class="tool" id="undo"><svg viewBox="0 0 24 24"><path d="M9 6 4 11l5 5M4 11h10a6 6 0 0 1 0 12" transform="translate(0 -3)"/></svg>UNDO</button>
-<button type="button" class="tool primary" id="hint"><svg viewBox="0 0 24 24"><path d="m9 18 3-3 3 3M12 15V8M7 8a5 5 0 1 1 10 0c0 2-1 3-2 5H9c-1-2-2-3-2-5Z"/></svg><span class="hint-label">HINT · <span id="hintCount">2</span></span></button>
-<button type="button" class="tool" id="patterns" hidden><svg viewBox="0 0 24 24"><path d="m4 18 5-12 5 12M6 14h6m3-8h5m-2 0v12m-3 0h5"/></svg><span id="patternLabel">LABELS OFF</span></button><button type="button" class="tool" id="restart"><svg viewBox="0 0 24 24"><path d="M4 11a8 8 0 1 1 2 7M4 5v6h6"/></svg>RESTART</button>
+<button type="button" class="tool" id="undo" aria-label="Undo, costs one move"><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/return.png" alt=""><span>UNDO</span></button>
+<button type="button" class="tool primary" id="hint"><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/target.png" alt=""><span class="hint-label">HINT <span id="hintCount">2</span></span></button>
+<button type="button" class="tool" id="restart"><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/return.png" alt=""><span>RESTART</span></button>
 </div>
-<footer class="foot">POUR · MATCH · COMPLETE THE CHRISTMAS POTIONS</footer>
+
 <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="dialogTitle"><div id="dialog" class="dialog"></div></div>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </main>
 <script type="module">
 import {CAPACITY,COLORS,makeLevel,canPour,pour,isSorted,isSolved,copy,colourCounts,makeCompetitionLevel,competitionCanPour,competitionScore,competitionSeed} from "./engine.mjs?v=elf-potion-v1";
-import {paintCanvas,animatedPour} from "./liquid-renderer.mjs";
+import {paintCanvas,animatedPour} from "./liquid-renderer.mjs?v=potion-v2";
+import {createElfAudio} from "../shared/elf-audio.mjs";
 const $ = id => document.getElementById(id);
 const launch=new URLSearchParams(location.search);
 const demo=launch.get("elfDemo")==="1",managed=demo||launch.get("elfManaged")==="1";
@@ -129,11 +189,13 @@ const giftArt = ["red","green","blue"];
 let saved={unlocked:1,finished:{},stars:0,sound:true,patterns:false,active:null};
 try {const modern=JSON.parse(localStorage.getItem(storageKey)||"null");const old=modern||JSON.parse(localStorage.getItem("gamebox.santas-potion-sort.v1")||"null");if(old&&typeof old==="object"){saved={...saved,...old,active:modern?.active||null};}}catch(e){}
 saved.unlocked=Math.max(1,Math.min(999,Number(saved.unlocked)||1));
-saved.finished=saved.finished&&typeof saved.finished==="object"?saved.finished:{};
-if(managed){saved.active=null;saved.stars=0;saved.unlocked=1;saved.finished={};document.querySelector(".app").classList.add("competition");$("moves").previousElementSibling.textContent="MOVES LEFT";$("stars").previousElementSibling.textContent="SCORE";$("patterns").hidden=false;}
+saved.finished=saved.finished&&typeof saved.finished==="object"?saved.finished:{};saved.patterns=false;
+if(managed){saved.active=null;saved.stars=0;saved.unlocked=1;saved.finished={};document.querySelector(".app").classList.add("competition");$("moves").previousElementSibling.textContent="MOVES LEFT";$("stars").previousElementSibling.textContent="SCORE";}
 let currentLevel=1,board=[],starting=[],undoStack=[],moves=0,selected=null,busy=false,modal="intro",hinted=null,levelProof=[],proofCursor=0,threeStarTarget=26,hintsUsed=0;
-let audio;
-function sound(freq=440){if(!saved.sound)return;try{const A=window.AudioContext||window.webkitAudioContext;if(!A)return;audio=audio||new A();const o=audio.createOscillator(),g=audio.createGain();o.type="sine";o.frequency.setValueAtTime(freq,audio.currentTime);o.frequency.exponentialRampToValueAtTime(freq*1.35,audio.currentTime+.12);g.gain.setValueAtTime(.0001,audio.currentTime);g.gain.exponentialRampToValueAtTime(.06,audio.currentTime+.015);g.gain.exponentialRampToValueAtTime(.0001,audio.currentTime+.17);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.18);}catch(e){}}
+const audio=createElfAudio(["select","cut","error","collect","success","bell","victory","sweet"],{disabled:demo});
+const cues={370:["select",.18,.18],340:["select",.13,.16],480:["cut",.18,.35],780:["collect",.29,.65],930:["victory",.34,1.4],300:["sweet",.18,.2],330:["select",.18,.2],580:["bell",.19,.55],440:["select",.16,.2],220:["error",.22,.45]};
+function sound(freq=440){const [name,volume,duration]=cues[freq]||cues[440];audio.play(name,{volume,duration});}
+
 function save(){if(managed)return;try{saved.active={level:currentLevel,board,moves,hintsUsed};localStorage.setItem(storageKey,JSON.stringify(saved));}catch(e){}}
 function loadLevel(level,restore=false){
  currentLevel=managed?Math.max(1,level):Math.max(1,Math.min(999,level));
@@ -158,7 +220,7 @@ function render(){
  $("filled").textContent=count+"/"+(board.length-2);
  $("stars").textContent=managed?currentScore().toLocaleString("en-GB"):String(saved.stars||0);
  $("undo").disabled=undoStack.length===0||busy||(managed&&(comp.ended||comp.stageFinished||remaining()===0));
- const hintMax=managed?3:2;$("hintCount").textContent=String(Math.max(0,hintMax-hintsUsed));$("hint").disabled=hintsUsed>=hintMax||busy||(managed&&(comp.ended||comp.stageFinished||remaining()===0));$("patternLabel").textContent=saved.patterns?"LABELS ON":"LABELS OFF";
+ const hintMax=managed?3:2;$("hintCount").textContent=String(Math.max(0,hintMax-hintsUsed));$("hint").disabled=hintsUsed>=hintMax||busy||(managed&&(comp.ended||comp.stageFinished||remaining()===0));
  const possible=selected===null?[]:board.map((_,i)=>i).filter(i=>allowed(board,selected,i));
  target.innerHTML=board.map((b,i)=>{
   const sealed=isSorted(b),pick=selected===i,tgt=possible.includes(i);
@@ -166,17 +228,17 @@ function render(){
   return '<button class="bottle'+(pick?' selected':'')+(tgt?' target':'')+(sealed?' sealed':'')+'" data-index="'+i+'" type="button" aria-label="Bottle '+(i+1)+', '+(b.length?b.length+' layers, top '+top:'empty')+(sealed?', completed':'')+'" aria-pressed="'+pick+'"><canvas aria-hidden="true"></canvas></button>';
  }).join("");
  [...target.children].forEach((el,i)=>paintCanvas(el.querySelector("canvas"),board[i],{colors:COLORS,labels:!!saved.patterns,completed:isSorted(board[i])}));
- $("tip").textContent=selected===null?"TAP A BOTTLE, THEN TAP WHERE TO POUR":"CHOOSE A GLOWING BOTTLE TO POUR INTO";
+ $("tip").hidden=true;
 }
 let toastTimer;function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1750);}
 function choose(index){
  if(busy||modal||(managed&&(comp.ended||comp.stageFinished||remaining()===0)))return;
  if(managed&&isSorted(board[index])){toast("This potion is already sealed.");return;}
- if(selected===null){if(!board[index].length){toast("Choose a bottle with potion.");return;}selected=index;sound(370);render();return;}
+ if(selected===null){if(!board[index].length){sound(220);toast("Choose a bottle with potion.");return;}selected=index;sound(370);render();return;}
  if(selected===index){selected=null;render();return;}
  if(!allowed(board,selected,index)){
-  if(board[index].length){if(managed){toast("Pour onto the same colour or into an empty bottle.");}else{selected=index;sound(340);render();}}
-  else{const b=$("bottles").querySelector('[data-index="'+index+'"]');b?.classList.add("invalid");toast("Only matching colours can mix.");}
+  if(board[index].length){if(managed){sound(220);toast("Pour onto the same colour or into an empty bottle.");}else{selected=index;sound(340);render();}}
+  else{const b=$("bottles").querySelector('[data-index="'+index+'"]');b?.classList.add("invalid");sound(220);toast("Only matching colours can mix.");}
   return;
  }
  const from=selected,before=copy(board),result=pour(board,selected,index);selected=null;busy=true;
@@ -189,7 +251,7 @@ function choose(index){
    const nextCursor=proofCursor>=0&&levelProof[proofCursor]?.from===from&&levelProof[proofCursor]?.to===index?proofCursor+1:-1;
    undoStack.push({board:before,moves,proofCursor});
    proofCursor=nextCursor;board=result.bottles;moves++;if(managed)comp.totalMoves++;busy=false;render();save();
-   if(isSorted(board[index])&&!isSorted(before[index]))sound(780);
+   if(isSorted(board[index])&&!isSorted(before[index])){sound(780);const completed=$("bottles").children[index];completed?.classList.add("just-completed");}
    if(managed){checkCompetition();}else if(isSolved(board))setTimeout(win,280);
   }});
 }
@@ -202,7 +264,7 @@ function checkCompetition(){
 }
 function finishCompetition(reason){
  if(comp.ended)return;comp.ended=true;const score=currentScore();const details={levels:comp.levels,potions:comp.potions+board.filter(isSorted).length,unusedMoves:comp.unused,moves:comp.totalMoves,hints:hintsUsed,level:currentLevel};
- render();openDialog("failure");$("dialog").querySelector(".fine").textContent=reason+".";
+ sound(220);render();openDialog("failure");$("dialog").querySelector(".fine").textContent=reason+".";
  if(!demo&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"christmas-potion-sort",attemptId:launch.get("elfAttempt"),score,details},location.origin);
 }
 function hintSolution(){
@@ -223,11 +285,11 @@ function escapeText(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":
 function giftHtml(){return '<div class="gifts" aria-hidden="true">'+giftArt.map(p=>'<img src="'+giftsBase+"present_small_"+p+".png"+'" alt="">').join("")+'</div>'}
 function openDialog(kind){modal=kind;$("overlay").hidden=false;const dlg=$("dialog");
  if(managed&&kind==="intro"){dlg.innerHTML='<div class="eyebrow">ELFLYMPICS · EVENT 06</div><h2>SANTA’S <em>POTION SORT</em></h2><p>Sort each batch before your moves run out. Complete as many batches as you can.</p><button class="cta" data-act="play">START SORTING</button>';}
- else if(managed&&kind==="menu"){dlg.innerHTML='<div class="eyebrow">COCOA BREAK</div><h2>POTION <em>PAUSED</em></h2><button class="cta" data-act="resume">RESUME GAME</button><button class="secondary" data-act="sound">SOUND: '+(saved.sound?"ON":"OFF")+'</button><button class="secondary" data-act="patterns">COLOUR LABELS: '+(saved.patterns?"ON":"OFF")+'</button>';}
+ else if(managed&&kind==="menu"){dlg.innerHTML='<div class="eyebrow">COCOA BREAK</div><h2>POTION <em>PAUSED</em></h2><button class="cta" data-act="resume">RESUME GAME</button><button class="secondary" data-act="sound">SOUND: '+(audio.muted()?"OFF":"ON")+'</button>';}
  else if(managed&&kind==="win"){dlg.innerHTML='<div class="eyebrow">BATCH DELIVERED TO SANTA</div><div class="trophy">✦</div><h2>POTIONS <em>PERFECT!</em></h2><p>All potions sealed. On to the next, harder batch!</p><div class="result"><span>BONUS<b>+'+(500+10*remaining())+'</b></span><span>SCORE<b>'+currentScore().toLocaleString("en-GB")+'</b></span></div><button class="cta" data-act="next">NEXT BATCH →</button>';}
  else if(managed&&kind==="failure"){dlg.innerHTML='<div class="eyebrow">POTION CHALLENGE COMPLETE</div><h2>FINAL <em>SCORE</em></h2><div class="result"><span>POINTS<b>'+currentScore().toLocaleString("en-GB")+'</b></span><span>BATCHES<b>'+comp.levels+'</b></span><span>POTIONS<b>'+(comp.potions+board.filter(isSorted).length)+'</b></span></div><p class="fine">No moves remaining.</p>';}
  else if(kind==="intro"){dlg.innerHTML='<div class="eyebrow">SANTA’S SECRET BOTTLING ROOM</div><h2>CHRISTMAS<br><em>POTION SORT</em></h2>'+giftHtml()+'<p>The potion room has been scrambled! Untangle seven or more magical colours. You can only pour onto the same colour or into an empty bottle.</p><button class="cta" data-act="play">PLAY LEVEL '+currentLevel+'</button><button class="secondary" data-act="levels">CHOOSE LEVEL</button><p class="fine">No timer. No adverts. Progress saves automatically.</p>';}
- else if(kind==="menu"){dlg.innerHTML='<div class="eyebrow">COCOA BREAK</div><h2>POTION <em>PAUSED</em></h2><div class="rule"><b>1</b>Tap one bottle to lift it.</div><div class="rule"><b>2</b>Tap an empty bottle, or one whose top colour matches.</div><div class="rule"><b>3</b>Fill every bottle with just one colour.</div><button class="cta" data-act="resume">RESUME GAME</button><button class="secondary" data-act="levels">CHOOSE LEVEL</button><button class="secondary" data-act="sound">SOUND: '+(saved.sound?"ON":"OFF")+'</button><button class="secondary" data-act="patterns">COLOUR LABELS: '+(saved.patterns?"ON":"OFF")+'</button><button class="secondary" data-act="new">RESTART LEVEL</button><a class="fine" href="../">BACK TO GAMEBOX</a>';}
+ else if(kind==="menu"){dlg.innerHTML='<div class="eyebrow">COCOA BREAK</div><h2>POTION <em>PAUSED</em></h2><div class="rule"><b>1</b>Tap one bottle to lift it.</div><div class="rule"><b>2</b>Tap an empty bottle, or one whose top colour matches.</div><div class="rule"><b>3</b>Fill every bottle with just one colour.</div><button class="cta" data-act="resume">RESUME GAME</button><button class="secondary" data-act="levels">CHOOSE LEVEL</button><button class="secondary" data-act="sound">SOUND: '+(audio.muted()?"OFF":"ON")+'</button><button class="secondary" data-act="new">RESTART LEVEL</button><a class="fine" href="../">BACK TO GAMEBOX</a>';}
  else if(kind==="levels"){let options='';for(let n=1;n<=Math.min(50,Math.max(30,saved.unlocked+5));n++){const locked=n>saved.unlocked,done=!!saved.finished[n];options+='<button type="button" data-level="'+n+'" '+(locked?'disabled':'')+' class="'+(locked?'locked':done?'completed':'')+(n===currentLevel?' current':'')+'" aria-label="Level '+n+(locked?', locked':done?', completed':'')+'">'+(done?'★ ':locked?'◈ ':'')+n+'</button>'}dlg.innerHTML='<div class="eyebrow">NORTH POLE CHALLENGES</div><h2>CHOOSE <em>LEVEL</em></h2><p>Complete a potion room to unlock the next.</p><div class="level-grid">'+options+'</div><button class="secondary" data-act="resume">BACK TO GAME</button>';}
  else if(kind==="win"){const rated=moves<=threeStarTarget?3:moves<=threeStarTarget+8?2:1;dlg.innerHTML='<div class="eyebrow">NORTH POLE MAGIC COMPLETE!</div><div class="trophy">'+('★'.repeat(rated))+'</div><h2>POTION <em>PERFECT!</em></h2><p>Every Christmas potion is sorted and ready for Santa!</p><div class="result"><span>MOVES<b>'+moves+'</b></span><span>STARS<b>'+rated+'</b></span></div><button class="cta" data-act="next">NEXT LEVEL →</button><button class="secondary" data-act="levels">CHOOSE LEVEL</button>';}
 }
@@ -254,7 +316,6 @@ $("hint").addEventListener("click",()=>{
  options.sort((a,b)=>b.score-a.score);const p=options[0];hintsUsed++;save();render();const elements=$("bottles").children;elements[p.from]?.classList.add("hint-source");elements[p.to]?.classList.add("hint-target");toast("Try bottles "+(p.from+1)+" → "+(p.to+1));sound(580);
  setTimeout(()=>{elements[p.from]?.classList.remove("hint-source");elements[p.to]?.classList.remove("hint-target");},1500);
 });
-$("patterns").addEventListener("click",()=>{if(busy||modal||comp.ended)return;saved.patterns=!saved.patterns;render();});
 $("menu").addEventListener("click",()=>{if(!busy&&(!managed||!comp.ended&&!comp.stageFinished))openDialog("menu")});
 $("dialog").addEventListener("click",e=>{
  const button=e.target.closest("button");if(!button)return;
@@ -262,8 +323,7 @@ $("dialog").addEventListener("click",e=>{
  if(act==="play"||act==="resume"){closeDialog();}
  else if(act==="levels"){openDialog("levels");}
  else if(act==="next"){loadLevel(currentLevel+1);closeDialog();}
- else if(act==="sound"){saved.sound=!saved.sound;save();openDialog("menu");sound(440);}
- else if(act==="patterns"){saved.patterns=!saved.patterns;save();openDialog("menu");render();}
+ else if(act==="sound"){audio.toggle();openDialog("menu");sound(440);}
  else if(act==="new"){loadLevel(currentLevel);closeDialog();}
 });
 window.addEventListener("keydown",e=>{
@@ -286,8 +346,8 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  await d.say("Undo reverses your last pour, but costs another move.",$("undo"));await d.tapAction($("undo"),()=>$("undo").click());
  await transfer(0,2);
  await d.say("Use a hint if you get stuck. You only have three for the whole event.",$("hint"));await d.tapAction($("hint"),()=>$("hint").click());await d.wait(250);
- await d.say("Pour matching colours together to fill and seal a bottle.",bottle(1));await transfer(1,0);
- await d.say("Each sealed potion earns 100 points.",$("stars"));await transfer(2,1);
+ await d.say("Pour matching colours together to complete a bottle.",bottle(1));await transfer(1,0);
+ await d.say("Each completed potion earns 100 points.",$("stars"));await transfer(2,1);
  await d.say("Complete a batch for 500 extra points, plus 10 per unused move.",$("dialog").querySelector(".result"));
  await d.tapAction($("dialog").querySelector('[data-act="next"]'),()=>$("dialog").querySelector('[data-act="next"]').click());await d.wait(120);
  await d.say("The next batch is harder. Sort as many as you can before your moves run out.",$("moves"));
