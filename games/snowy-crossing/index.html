@@ -136,6 +136,7 @@ const T=32,COLS=7,W=COLS*T,MID=Math.floor(COLS/2),WRAP=W+144;
 let H=448,ROWS=Math.ceil(H/T);
 const cvs=document.getElementById('game'),ctx=cvs.getContext('2d',{alpha:false});
 const pixelRatio=Math.min(2,Math.max(1,window.devicePixelRatio||1));
+const isDemo=new URLSearchParams(location.search).get('elfDemo')==='1';
 function fitCanvas(){
  const rect=cvs.getBoundingClientRect();if(rect.width<1||rect.height<1)return;
  const nextH=Math.max(T*3,Math.round(W*rect.height/rect.width)),pw=Math.round(rect.width*pixelRatio),ph=Math.round(rect.height*pixelRatio);
@@ -295,7 +296,7 @@ function floeBounds(o,shift=0){
 }
 function platformAt(lane,x){
  for(const o of lane.objects){
-  for(const shift of [-W-220,0,WRAP]){
+  for(const shift of [-WRAP,0,WRAP]){
    const {left,right}=floeBounds(o,shift);
    if(x>=left&&x<=right)return o;
   }
@@ -361,7 +362,7 @@ function tick(dt){
  }
  // Continuous treadmill: the camera advances even if the player waits or moves sideways.
  // A short opening grace period lets players get their bearings.
- if(worldTime>1.2&&new URLSearchParams(location.search).get('elfDemo')!=='1')camAim+=dt*(.50+difficultyFor(maxRow)*.10);
+ if(worldTime>1.2&&!isDemo)camAim+=dt*(.50+difficultyFor(maxRow)*.10);
  camAim=Math.max(camAim,maxRow-4.5);
  camera+=(camAim-camera)*Math.min(1,dt*5.5);
  storm=camera+.55;
@@ -381,7 +382,7 @@ function hitMonster(lane){
  const px=(player.x+(player.floater||0)+.5)*T;
  for(const o of lane.objects){
   const x=entityX(o,worldTime);
-  for(const shift of [-W-220,0,WRAP]){
+  for(const shift of [-WRAP,0,WRAP]){
    if(monsterTouches(o.kind,x+shift+16,px))return true;
   }
  }return false;
@@ -539,11 +540,11 @@ function drawRow(lane){
    const k=valueNoise(i,r),z=((worldTime*(i%2?9:14)*lane.dir+i*79+r*19)%W+W)%W,yy=y+5+(i%4)*6;
    ctx.strokeStyle=i%3===0?'#a4e8ef88':'#97d4e34a';ctx.lineWidth=.9;ctx.beginPath();ctx.moveTo(z,yy);ctx.quadraticCurveTo(z+5,yy-1.6,z+11+k*15,yy);ctx.stroke();
   }
-  for(const o of lane.objects)for(const shift of [-W-220,0,WRAP]){const {left,right}=floeBounds(o,shift);if(left>W+10||right< -10)continue;drawFloe(left,right,y)}
+  for(const o of lane.objects)for(const shift of [-WRAP,0,WRAP]){const {left,right}=floeBounds(o,shift);if(left>W+10||right< -10)continue;drawFloe(left,right,y)}
  }else{
   ctx.drawImage(groundArt(r,lane.type==='parade'),0,y,W,T+.5);
   if(lane.type==='parade'){
-   for(const o of lane.objects)for(const shift of [-W-220,0,WRAP]){
+   for(const o of lane.objects)for(const shift of [-WRAP,0,WRAP]){
     const px=entityX(o,worldTime)+shift;if(px<-64||px>W+55)continue;const cx=px+16,cy=y+T*.50;
     if(o.kind==='snowball')drawSnowball(cx,cy,o);else sprite(o.kind,cx,cy,Math.floor(worldTime*8+o.phase)%6,(o.speed<0?1:2),80);
    }
