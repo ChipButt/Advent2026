@@ -74,7 +74,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto;touch-action:no
 <div class="stat life"><span>HEARTS</span><strong id="hearts">♥ ♥ ♥</strong></div>
 </div>
 <div class="stage">
-<canvas id="game" width="360" height="512" aria-label="Side-view Santa workshop arcade game. Push falling presents into complete rows and jump to break boxes above you. Dodge falling gifts to protect your hearts."></canvas>
+<canvas id="game" width="360" height="512" aria-label="Side-view Santa workshop arcade game. Push falling presents into complete rows and jump to break boxes above you. Land safely on gifts, dodge hits from above and collect power-ups."></canvas>
 <div id="overlay" class="overlay">
 <section id="intro" class="panel" aria-label="Start game">
 <span class="tag">NORTH POLE ARCADE</span><h2>SANTA'S<br><b>PRESENT STACK</b></h2>
@@ -87,8 +87,8 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto;touch-action:no
 <div class="rules">
 <div class="rule"><span class="key">◀ ▶</span><span>Walk into presents to push them.</span></div>
 <div class="rule"><span class="key">↑</span><span>Jump up through a box to break it.</span></div>
-<div class="rule"><span class="key">!</span><span>Dodge falling presents! A hit costs a heart.</span></div>
-<div class="rule"><span class="key">10</span><span>Fill a whole row to clear it.</span></div>
+<div class="rule"><span class="key">!</span><span>Land on gifts safely. Dodge presents hitting your head.</span></div>
+<div class="rule"><span class="key">10</span><span>Fill a whole row to clear it. Collect falling power-ups.</span></div>
 </div>
 <button id="start" class="primary" type="button">START SHIFT</button>
 </section>
@@ -119,7 +119,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto;touch-action:no
 <button class="control jump" type="button" data-hold="jump" aria-label="Jump or break present"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 2 18h9v11h10V18h9z"/></svg><strong>JUMP</strong></button>
 </div>
 </main>
-<script src="engine.js?v=elfstack-v2"></script>
-<script src="game.js?v=elfstack-v3"></script>
+<script src="engine.js?v=elfstack-v4"></script>
+<script src="game.js?v=elfstack-v4"></script>
 </body>
 </html>
