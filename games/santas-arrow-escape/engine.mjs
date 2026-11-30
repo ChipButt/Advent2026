@@ -71,11 +71,11 @@ function generateCandidate(level,salt=0){
 // Select a tightly packed, interlocked board deterministically from five
 // reverse-solvable candidates. Prefer filled space and fewer initially open
 // exits so clearing the first obvious arrows is no longer enough.
-export function generateLevel(level){
+export function generateLevel(level,variant=0){
   const n=Math.max(1,Math.floor(level));
   let best=null,bestScore=-Infinity;
   for(let salt=0;salt<5;salt++){
-    const candidate=generateCandidate(n,salt);
+    const candidate=generateCandidate(n,salt+5*Math.max(0,Math.floor(variant)));
     const used=candidate.paths.reduce((sum,path)=>sum+path.points.length,0);
     const open=freePaths(candidate).length;
     const fill=used/(candidate.cols*candidate.rows);
@@ -129,4 +129,19 @@ export function verifyBoard(board){
     copy.paths=copy.paths.filter(p=>p.id!==free[0].id);
   }
   return true;
+}
+
+export const RACE_SECONDS=240;
+export const RACE_RULES=Object.freeze({
+ easy:Object.freeze({levels:[1,3,5],arrow:10,board:150,speed:2}),
+ medium:Object.freeze({levels:[7,9,11],arrow:15,board:250,speed:3}),
+ hard:Object.freeze({levels:[13,15,17],arrow:20,board:350,speed:4})
+});
+export function raceScore(difficulty,arrows,boards,mistakes,hintsUsed,secondsLeft){
+ const r=RACE_RULES[difficulty]||RACE_RULES.medium;
+ return Math.max(0,arrows*r.arrow+boards*r.board-40*mistakes-80*hintsUsed+(boards===3?Math.max(0,Math.min(RACE_SECONDS,Math.floor(secondsLeft)))*r.speed:0));
+}
+export function raceBoards(difficulty,variant){
+ const r=RACE_RULES[difficulty]||RACE_RULES.medium;
+ return r.levels.map((level,i)=>generateLevel(level,variant*3+i));
 }

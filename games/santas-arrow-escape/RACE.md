@@ -1,0 +1,4 @@
+# Santa's Arrow Escape — Elflympics race
+Three increasingly dense boards per attempt, four minutes total, three hearts and one hint shared across the entire race. Choose Easy, Medium or Difficult. Practice rotates a separate seeded board sequence; official attempts use the same reserved set per difficulty. Workshop preview uses official sets without saving results.
+Score = arrows × (10/15/20) + boards × (150/250/350) − 40 per mistake − 80 per hint. All three boards completed: add remaining whole seconds × (2/3/4). Minimum 0. Raw scores feed the existing championship standings; no separate medal system. A failed/expired attempt retains its earned score.
+Legacy standalone campaign remains independent. Official score integrity still requires server-side verification; host checks consistency and bounds, not replay evidence.

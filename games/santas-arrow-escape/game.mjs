@@ -1,10 +1,36 @@
-import {generateLevel,removeArrow,isFree,freePaths,direction} from './engine.mjs';
+import {generateLevel,removeArrow,isFree,freePaths,direction,raceScore,raceBoards,RACE_RULES,RACE_SECONDS} from './engine.mjs?v=arrow-race-3';
 const $=id=>document.getElementById(id);
 const canvas=$('board'),ctx=canvas.getContext('2d',{alpha:true});
 const launch=new URLSearchParams(location.search),demo=launch.get('elfDemo')==='1',managed=launch.get('elfManaged')==='1'&&!demo&&window.parent!==window;
 document.body.classList.toggle('managed',managed);
 document.body.classList.toggle('demo',demo);
 let reported=false,helpFrame=null,helpToken='';
+const difficulty=Object.hasOwn(RACE_RULES,launch.get('difficulty'))?launch.get('difficulty'):'medium';
+const official=managed&&['official','preview'].includes(launch.get('elfMode'));
+function practiceVariant(){
+ const key='elf-arrow-practice-v3:'+difficulty;
+ try{let n=Number(localStorage.getItem(key)||0);if(!Number.isSafeInteger(n)||n<0)n=0;localStorage.setItem(key,String(n+1));return 1000+n%400000;}
+ catch{return 1000+Math.floor(Math.random()*400000);}
+}
+const raceVariant=managed?(official?137:practiceVariant()):0;
+let racePuzzles=managed?raceBoards(difficulty,raceVariant):null,raceIndex=0,cleared=0,completed=0,mistakes=0,hintsUsed=0,elapsed=0,lastClock=null,raceStarted=false,advanceAt=0;
+const secondsLeft=()=>Math.max(0,RACE_SECONDS-Math.floor(elapsed/1000));
+const currentScore=()=>raceScore(difficulty,cleared,completed,mistakes,hintsUsed,secondsLeft());
+function updateRaceHud(){
+ if(!managed)return;
+ const left=secondsLeft(),time=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
+ for(const [id,value] of [['raceScore',currentScore()],['racePuzzle',(raceIndex+1)+'/3'],['raceTimer',time]]){const n=$(id);if(n.textContent!==String(value))n.textContent=String(value);}
+}
+function loadRaceBoard(){
+ board=racePuzzles[raceIndex];originalCount=board.paths.length;animation=null;selected=null;highlightBad=null;hintTarget=null;particles=[];winning=false;advanceAt=0;updateHud();resize();
+}
+function completeRace(reason){
+ if(reported)return;
+ reported=true;winning=true;animation=null;advanceAt=0;updateRaceHud();
+ const score=currentScore(),seconds=secondsLeft();
+ window.parent.postMessage({type:'elflympics-finish',version:1,game:'santas-arrow-escape',attemptId:launch.get('elfAttempt'),score,details:{difficulty,arrows:cleared,boards:completed,mistakes,hintsUsed,secondsLeft:seconds,reason}},location.origin);
+}
+
 const STORAGE='gamebox-santas-arrow-escape-v1',MAX_LEVEL=40,MAX_HEARTS=3,MAX_HINTS=1;
 const COLORS=['#b72e4b','#087e6c','#2866ac','#8052a0','#a75b19'];
 const LABELS=['Snowfall','Twinkling Trees','Toy Workshop','Candy Cane Lane','Winter Wonderland','North Pole Night','Blizzard'];
@@ -34,12 +60,13 @@ function toast(message){
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove('show'),1150);
 }
 function overlay(id){
+ if(managed&&raceStarted&&lastClock!==null&&!overlays.some(el=>el.classList.contains('show'))){const now=performance.now();elapsed=Math.min(RACE_SECONDS*1000,elapsed+Math.max(0,now-lastClock));lastClock=now;}
  if(id!=='help'&&helpFrame){helpFrame.remove();helpFrame=null;}
  overlays.forEach(el=>el.classList.toggle('show',id===el.id));
  const visible=overlays.find(el=>el.classList.contains('show'));
  if(visible){const action=visible.querySelector('button:not(:disabled),a');action?.focus({preventScroll:true});}
 }
-function closeOverlays(){if(helpFrame){helpFrame.remove();helpFrame=null;}overlays.forEach(el=>el.classList.remove('show'));}
+function closeOverlays(){if(managed&&raceStarted)lastClock=performance.now();if(helpFrame){helpFrame.remove();helpFrame=null;}overlays.forEach(el=>el.classList.remove('show'));}
 function resize(){
  const r=canvas.getBoundingClientRect();
  if(!r.width||!r.height)return;
@@ -135,14 +162,15 @@ function hearts(){
  $('lives').setAttribute('aria-label',lives+' heart'+(lives===1?'':'s')+' remaining');
 }
 function updateHud(){
- $('levelTitle').textContent=managed?'ARROW ESCAPE':'LEVEL '+board.level;
- $('chapterName').textContent=LABELS[Math.min(LABELS.length-1,Math.floor((board.level-1)/6))];
+ $('levelTitle').textContent=managed?'':'LEVEL '+board.level;
+ $('chapterName').textContent=managed?'':LABELS[Math.min(LABELS.length-1,Math.floor((board.level-1)/6))];updateRaceHud();
  $('remaining').textContent=board.paths.length;$('total').textContent=originalCount;
  $('hintCount').textContent=hints+' LEFT';$('hintBtn').disabled=hints<=0;
  hearts();
 }
 function loadLevel(n){
- const level=managed||demo?1:Math.min(MAX_LEVEL,Math.max(1,n));
+ if(managed){loadRaceBoard();return;}
+ const level=demo?1:Math.min(MAX_LEVEL,Math.max(1,n));
  board=generateLevel(level);originalCount=board.paths.length;lives=MAX_HEARTS;hints=MAX_HINTS;usedHint=false;winning=false;
  animation=null;selected=null;highlightBad=null;hintTarget=null;particles=[];
  progress.level=level;store();updateHud();resize();
@@ -150,7 +178,13 @@ function loadLevel(n){
  closeOverlays();
 }
 function finish(won){
- if(managed&&reported)return;
+ if(managed){
+   if(reported)return;
+   if(!won){completeRace('hearts');return;}
+   completed++;sound('win');updateRaceHud();
+   if(completed===3){completeRace('complete');return;}
+   winning=true;advanceAt=performance.now()+550;toast('Puzzle complete!');return;
+ }
  animation=null;selected=null;winning=true;
  $('nextBtn').hidden=!won||board.level===MAX_LEVEL;
  $('resultTag').textContent=won?'DELIVERY COMPLETE':'THE ROUTES ARE BLOCKED';
@@ -167,16 +201,16 @@ function finish(won){
  $('resultDetails').textContent=won?(stars===3?'A perfect North Pole delivery!':(originalCount+' arrows cleared · '+lives+' hearts remaining')):'You ran out of hearts. Give it another go!';
  $('retryBtn').textContent=won?'PLAY AGAIN':'TRY AGAIN';
  overlay('result');
-if(managed&&!reported){reported=true;const arrows=originalCount-board.paths.length;window.parent.postMessage({type:'elflympics-finish',version:1,game:'santas-arrow-escape',attemptId:launch.get('elfAttempt'),score:arrows,details:{stars,arrows,total:originalCount}},location.origin);}
+
 
 }
 function chooseArrow(path){
- if(!path||animation||winning||overlays.some(el=>el.classList.contains('show')))return;
+ if(!path||animation||winning||(managed&&(!raceStarted||elapsed>=RACE_SECONDS*1000))||overlays.some(el=>el.classList.contains('show')))return;
  selected=path.id;
  const result=removeArrow(board,path.id);
  if(!result.ok){
    if(result.reason!=='blocked')return;
-   lives--;highlightBad=path.id;shakeUntil=performance.now()+470;
+   lives--;if(managed){mistakes++;updateRaceHud();}highlightBad=path.id;shakeUntil=performance.now()+470;
    hearts();sound('bad');toast('Blocked! −1 heart');
    $('footerTip').textContent=lives+' hearts left — look for a clear exit.';
    if(lives<=0){winning=true;const lostBoard=board;setTimeout(()=>{if(board===lostBoard&&winning)finish(false);},525);}
@@ -185,13 +219,13 @@ function chooseArrow(path){
  sound('move');burst(path);
  const [dx,dy]=direction(path),head=path.points.at(-1);
  const exit=dx>0?board.cols-head[0]:dx<0?head[0]+1:dy>0?board.rows-head[1]:head[1]+1;
- animation={path,start:performance.now(),duration:430+path.points.length*16,travel:exit+path.points.length+2};
+ animation={path,start:performance.now(),duration:managed?200+path.points.length*9:430+path.points.length*16,travel:exit+path.points.length+2};
  const after=result.board;
  setTimeout(()=>{
    if(!animation||animation.path!==path)return;
-   board=after;animation=null;highlightBad=null;selected=null;hintTarget=null;updateHud();
+   board=after;animation=null;highlightBad=null;selected=null;hintTarget=null;if(managed)cleared++;updateHud();
    $('footerTip').textContent=board.paths.length?'Keep going — every clear path counts.':'';
-   if(!board.paths.length)finish(true);
+   if(!board.paths.length)finish(true);else if(managed&&elapsed>=RACE_SECONDS*1000)completeRace('time');
  },animation.duration+30);
 }
 function hitTest(x,y){
@@ -221,11 +255,11 @@ canvas.addEventListener('keydown',event=>{
  }
 });
 function hint(){
- if(!hints||winning||animation||overlays.some(el=>el.classList.contains('show')))return;
+ if(!hints||winning||animation||(managed&&(!raceStarted||elapsed>=RACE_SECONDS*1000))||overlays.some(el=>el.classList.contains('show')))return;
  const free=freePaths(board);
  if(!free.length){toast('No free arrow — restart this level.');return;}
  const path=free[Math.floor(Math.random()*free.length)];
- hints--;usedHint=true;hintTarget=path.id;hintUntil=performance.now()+2300;
+ hints--;if(managed)hintsUsed++;usedHint=true;hintTarget=path.id;hintUntil=performance.now()+2300;
  updateHud();toast('Follow the glowing arrow');
  sound('move');
 }
@@ -269,7 +303,7 @@ window.addEventListener('message',event=>{
 });
 $('helpBtn').addEventListener('click',openHelp);
 $('helpClose').addEventListener('click',()=>overlay('menu'));
-$('playBtn').addEventListener('click',()=>{progress.seen=true;store();closeOverlays();});
+$('playBtn').addEventListener('click',()=>{progress.seen=true;store();closeOverlays();if(managed&&!raceStarted){raceStarted=true;lastClock=performance.now();}});
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape'){
    if($('intro').classList.contains('show')||winning)return;
@@ -281,14 +315,21 @@ document.addEventListener('keydown',event=>{
 });
 loadLevel(managed||demo?1:Math.min(progress.level,progress.unlocked));
 if(!demo&&(managed||!progress.seen))overlay('intro'); // Host launch adapter clicks the visible start button before exposing the iframe.
-if(managed){$('levelTitle').textContent='ARROW ESCAPE';$('soundBtn').textContent='SOUND: '+(progress.sound?'ON':'OFF');}
+if(managed){$('soundBtn').textContent='SOUND: '+(progress.sound?'ON':'OFF');$('introTitle').textContent='Arrow Escape';}
 const observer=new ResizeObserver(resize);observer.observe(canvas);
 window.addEventListener('resize',resize);
 let lastFrame=0;
 function tick(now){
+ if(managed&&raceStarted&&!reported){
+   const paused=overlays.some(el=>el.classList.contains('show'));
+   if(lastClock!==null&&!paused)elapsed=Math.min(RACE_SECONDS*1000,elapsed+Math.max(0,now-lastClock));
+   lastClock=now;updateRaceHud();
+   if(!paused&&advanceAt&&now>=advanceAt&&elapsed<RACE_SECONDS*1000){raceIndex++;loadRaceBoard();}
+   if(elapsed>=RACE_SECONDS*1000&&!animation&&lives>0)completeRace('time');
+ }
  if(now-lastFrame>=22){lastFrame=now;draw(now);}
  requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
 
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#playBtn");await d.wait(180);const blocked=board.paths.find(p=>!isFree(board,p));if(blocked){const [x,y]=point(blocked.points.at(-1)),target=d.at(x,y,geometry.width,geometry.height,canvas);const before=lives;await d.say("An arrow with another arrow in its way is blocked. Tapping it costs one heart.",target);await d.tapAction(target,()=>chooseArrow(blocked));await d.wait(550);if(lives!==before-1)throw Error("Blocked arrow did not cost a heart");}const hintBtn=document.getElementById("hintBtn");if(hintBtn&&!hintBtn.disabled){await d.say("Tap Hint if you are stuck. It highlights a free arrow.",hintBtn);await d.tapAction(hintBtn,()=>hintBtn.click());await d.wait(600)}for(let i=0;i<4&&!winning;i++){const p=freePaths(board)[0];if(!p)break;const [x,y]=point(p.points.at(-1)),target=d.at(x,y,geometry.width,geometry.height,canvas);if(i===0)await d.say("Find an arrow with nothing blocking the direction its head points.",target);if(i===0)await d.say("Tap the arrow. It will slide out of the board.",target);await d.press(canvas,130,target);await d.wait(900);if(i===0)await d.say("That opens a new path. Keep tapping clear arrows until the board is empty.");}});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#playBtn");await d.wait(180);const blocked=board.paths.find(p=>!isFree(board,p));if(blocked){const [x,y]=point(blocked.points.at(-1)),target=d.at(x,y,geometry.width,geometry.height,canvas);const before=lives;await d.say("An arrow with another arrow in its way is blocked. Tapping it costs one heart.",target);await d.tapAction(target,()=>chooseArrow(blocked));await d.wait(550);if(lives!==before-1)throw Error("Blocked arrow did not cost a heart");}const hintBtn=document.getElementById("hintBtn");if(hintBtn&&!hintBtn.disabled){await d.say("Tap Hint if you are stuck. It reveals a free arrow but costs points.",hintBtn);await d.tapAction(hintBtn,()=>hintBtn.click());await d.wait(600)}for(let i=0;i<4&&!winning;i++){const p=freePaths(board)[0];if(!p)break;const [x,y]=point(p.points.at(-1)),target=d.at(x,y,geometry.width,geometry.height,canvas);if(i===0)await d.say("Find an arrow with nothing blocking the direction its head points.",target);if(i===0)await d.say("Tap the arrow. It will slide out of the board.",target);await d.press(canvas,130,target);await d.wait(900);if(i===0)await d.say("Clear the board to move automatically to the next puzzle. Complete all three before time runs out.");}});
