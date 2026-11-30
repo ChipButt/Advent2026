@@ -54,6 +54,9 @@ const WINTER='assets/vendor/gherwit/winter/Winter-Download/Winter-tiles.png';
 
 const ASSETS={
   winter:WINTER,
+  giftRed:'../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_red.png',
+  giftGreen:'../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_green.png',
+  giftBlue:'../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_lightBlue.png',
   snowA:P82+'Christmas_Snowman_A_Idle.png',
   snowC:P82+'Christmas_Snowman_C_Idle.png',
   snowD:P82+'Christmas_Snowman_D_Idle.png',
@@ -136,6 +139,7 @@ const LEVELS=[
 ]
 
 const images={};
+let terrainArtCache=null;
 let terrainMaskCache={level:0,mask:null};
 let money=190,lives=10,score=0,level=1,wave=1,levelsCleared=0,perfectWaves=0;
 let waveActive=false,paused=false,gameEnded=false,soundOn=true;
@@ -178,6 +182,7 @@ function loadAssets(){
     im.onerror=reject;
     im.src=url;
   }))).then(()=>{
+    terrainArtCache=null;
     playButton.disabled=false;
     playButton.textContent='DEFEND THE WORKSHOP';
     draw();
@@ -763,27 +768,46 @@ function drawRoute(){
 }
 
 function drawObjective(){
-  // Exact 3x2 gate assembled in the organiser. Its bottom aligns with the route's top edge.
-  const x=144,y=32;
-  drawMappedComposite(GHERWIT.workshopGate,x,y,1);
-
+  // Keep the workshop and its saved presents visually distinct from buildable snow.
   ctx.save();
-  ctx.imageSmoothingEnabled=false;
-  ctx.fillStyle=objectiveHit>0?'#8f3037':'#202934';
-  ctx.fillRect(132,10,72,14);
-  ctx.fillStyle='#f7fbff';
-  ctx.font='700 7px monospace';
-  ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText('WORKSHOP GATE',168,17);
-  if(objectiveHit>0){
-    ctx.strokeStyle='#f5c45a';ctx.lineWidth=2;
-    ctx.strokeRect(x-2,y-2,52,36);
+  const hit=objectiveHit>0;
+  ctx.fillStyle='#b7d6e180';ctx.beginPath();ctx.ellipse(168,57,62,22,0,0,Math.PI*2);ctx.fill();
+  ctx.fillStyle='#f0f8f9';ctx.beginPath();ctx.ellipse(168,51,59,18,0,0,Math.PI*2);ctx.fill();
+  ctx.strokeStyle='#afcbd5';ctx.lineWidth=1;ctx.stroke();
+  // Snow-capped gate tiles are drawn at their intended pixel scale.
+  drawMappedComposite(GHERWIT.workshopGate,144,32,1);
+  // Existing Christmas pack presents sit to either side of the gate.
+  const presents=[['giftGreen',113,47,13],['giftRed',126,52,16],['giftBlue',198,50,16],['giftRed',212,45,12]];
+  for(const [key,x,y,size] of presents){
+    if(!images[key])continue;
+    ctx.beginPath();ctx.ellipse(x,y+size/2,8,2.5,0,0,Math.PI*2);ctx.fillStyle='#426b8533';ctx.fill();
+    ctx.drawImage(images[key],x-size/2,y-size/2,size,size);
   }
+  // Festive garland, warm lights and gold star above the entrance.
+  ctx.strokeStyle='#25684d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(145,32);ctx.quadraticCurveTo(168,42,191,32);ctx.stroke();
+  for(let i=0;i<5;i++){
+    const x=149+i*9,y=32+5*(1-Math.pow((i-2)/2,2));
+    ctx.fillStyle=i%2?'#efc65f':'#d95c58';ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fill();
+  }
+  ctx.fillStyle='#d6a342';ctx.beginPath();
+  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?3.1:6.5;const x=168+rr*Math.cos(a),y=24+rr*Math.sin(a);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}
+  ctx.closePath();ctx.fill();
+  if(hit){ctx.strokeStyle='#e65055';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(168,51,61,21,0,0,Math.PI*2);ctx.stroke();}
   ctx.restore();
 }
 
 function drawTerrain(){
+  if(terrainArtCache?.level===level){ctx.drawImage(terrainArtCache.canvas,0,0);drawObjective();return}
   drawSnowGround();
+  // Subtle stable drifts and glints across the snow. No decoration on the path.
+  for(let y=12;y<H;y+=19){
+    for(let x=12;x<W;x+=23){
+      const hash=((x*73+y*149+level*43)%97),px=x+(hash%7)-3,py=y+(hash%5)-2;
+      if(py<82||distanceToActivePath(px,py)<PATH_WIDTH/2+15)continue;
+      ctx.fillStyle=hash%3===0?'#d3e7ef':'#ffffffb0';
+      ctx.fillRect(px,py,hash%3===0?3:2,1);
+    }
+  }
   drawRoute();
 
   const details=[
@@ -808,6 +832,12 @@ function drawTerrain(){
     drawn++;
   }
 
+  if(images.winter){
+    // Terrain is static for a track. Cache once, not hundreds of atlas draws per frame.
+    const surface=document.createElement('canvas');surface.width=W;surface.height=H;
+    surface.getContext('2d').drawImage(canvas,0,0);
+    terrainArtCache={level,canvas:surface};
+  }
   drawObjective();
 }
 
@@ -906,7 +936,7 @@ function drawPlacementGhost(){
   ctx.save();
   ctx.globalAlpha=.18;
   ctx.fillStyle=valid?'#3dbb75':'#d65055';
-  ctx.beginPath();ctx.arc(pointer.x,pointer.y,def.range,0,Math.PI*2);ctx.fill();
+  ctx.beginPath();ctx.arc(gx,gy,def.range,0,Math.PI*2);ctx.fill();
   ctx.globalAlpha=.75;
   ctx.strokeStyle=valid?'#2d9b60':'#bd3d42';ctx.lineWidth=2;
   ctx.beginPath();ctx.ellipse(gx,gy+11,15,6,0,0,Math.PI*2);ctx.stroke();
@@ -1080,7 +1110,7 @@ towerChoices.forEach(b=>{
   });
   b.addEventListener('pointercancel',e=>{if(dragBuild?.id===e.pointerId){cancelBuildDrag();updateUI();draw()}});
   b.addEventListener('lostpointercapture',e=>{if(dragBuild?.id===e.pointerId){cancelBuildDrag();updateUI();draw()}});
-  b.addEventListener('click',e=>{if(e.detail===0||performance.now()>suppressShopClickUntil)chooseBuildType(b.dataset.tower)});
+  b.addEventListener('click',e=>{if(!e.isTrusted||performance.now()>suppressShopClickUntil)chooseBuildType(b.dataset.tower)});
 });
 upgradeButton.addEventListener('click',upgradeSelected);
 sellButton.addEventListener('click',sellSelected);
