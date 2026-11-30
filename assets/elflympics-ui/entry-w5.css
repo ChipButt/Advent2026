@@ -185,3 +185,18 @@
 /* Event 02: deliberately reveal half the next picture row as the scroll cue. */
 #entryPictures{--jigsaw-thumb:clamp(52px,10dvh,90px);height:calc(var(--jigsaw-card) + var(--jigsaw-card)/2 + 16px)}
 @media(max-height:560px){#entryPictures{--jigsaw-thumb:clamp(42px,9dvh,56px)}}
+
+/* Shared event tutorial: arrows flank the event title; the demo fills the reclaimed space. */
+.elf-frost-ui .event-flow-dialog:has(#entryHow:not([hidden])){width:min(96vw,520px)}
+.elf-frost-ui .event-flow-dialog .entry-flow:has(#entryHow:not([hidden])){height:min(900px,94dvh);max-height:94dvh}
+.elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) .entry-heading{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;grid-template-rows:auto minmax(44px,auto) auto;column-gap:4px;row-gap:0;align-items:center;justify-items:center}
+.elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) #eventEyebrow{grid-column:2;grid-row:1;line-height:1.1}
+.elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) #eventName{grid-column:2;grid-row:2;width:100%;min-width:0;font-size:clamp(17px,5.2vw,28px)!important;line-height:1.05;text-wrap:balance;margin:0!important}
+.elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) #entryStepTitle{grid-column:1/-1;grid-row:3;margin:0!important;line-height:1.1}
+.elf-frost-ui .entry-heading #demoNav{grid-column:1/-1;grid-row:2;align-self:center;justify-self:stretch;max-width:none;width:100%;height:44px;margin:0;pointer-events:none}
+.elf-frost-ui .entry-heading #demoNav button.iconButton{pointer-events:auto;width:44px;min-width:44px;height:44px;min-height:44px}
+.elf-frost-ui .entry-heading #demoNav button.iconButton:focus{outline:none!important}
+.elf-frost-ui #entryHow:not([hidden]) .entry-demo[data-guided="true"]{max-width:none;flex:1 1 0;width:100%;min-height:0;margin:0}
+#demoCaptionArea{align-self:center}
+@media(max-width:350px){.elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) .entry-heading{grid-template-columns:40px minmax(0,1fr) 40px;column-gap:2px}.elf-frost-ui .entry-heading #demoNav button.iconButton{width:40px;min-width:40px}}
+@media(max-height:650px){.elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) #eventName{font-size:clamp(16px,5vw,24px)!important}.elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) #entryStepTitle{font-size:13px!important}}
