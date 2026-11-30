@@ -59,12 +59,75 @@ const platforms=[], missionSites=[
  [22.5,19.3,2.2],[22.5,16.4,3.4],[19.5,13.5,5.3],[16.5,13.5,6.8],
  [-22,-24,0],[-8,-22,0],[9,-23,0],[23,-24,0],[25,8,0],[-24,24,0],[10,24,0]
 ];
-const sleigh={x:0,z:23}, targetCount=12, deckHeight=.68;
-const safeSleigh=(x,z)=>Math.abs(x)<=2.9&&z>=21&&z<=28.7;
-const foeExclusion=(x,z,r=0)=>Math.abs(x)<3.15+r&&z>18.9-r&&z<28.95+r;
-function sleighGround(x,z){if(Math.abs(x)>2.9||z<18.8||z>28.7)return 0;return z>=21?deckHeight:deckHeight*(z-18.8)/2.2;}
-
+const targetCount=12,deckHeight=.68;
 const launch=new URLSearchParams(location.search), managed=launch.get('elfManaged')==='1';
+const villageProfiles=[
+ {id:'lantern-square',name:'Lantern Square',dock:0,hill:0,roof:0,seed:1741,roads:[[0,0,8,69],[0,0,69,8],[-18,0,5,68],[18,0,5,68],[0,-18,70,5],[0,18,70,5]]},
+ {id:'frostpine-lanes',name:'Frostpine Lanes',dock:2,hill:1,roof:1,seed:7823,roads:[[-11,0,6,69],[11,0,6,69],[0,-10,69,5],[0,10,69,5],[0,0,4,69]]},
+ {id:'candy-cane-crossing',name:'Candy Cane Crossing',dock:1,hill:3,roof:3,seed:3169,roads:[[0,0,9,69],[0,0,69,9],[-20,0,5,69],[0,20,69,5]]},
+ {id:'snowdrift-heights',name:'Snowdrift Heights',dock:3,hill:2,roof:0,seed:9421,roads:[[0,-15,69,6],[0,15,69,6],[-15,0,6,69],[15,0,6,69],[0,0,5,32]]},
+ {id:'winter-market',name:'Winter Market',dock:0,hill:3,roof:1,seed:6217,roads:[[0,0,69,7],[0,-12,69,5],[-12,0,6,69],[12,0,6,69],[0,13,30,8]]},
+ {id:'santas-secret-village',name:'Santa’s Secret Village',dock:1,hill:0,roof:2,seed:12024,roads:[[0,0,7,69],[0,0,69,7],[-18,0,5,69],[0,-18,69,5],[0,18,69,5],[18,0,5,35]]}
+];
+const classicProfile={...villageProfiles[0],id:'classic',name:'Classic Village'};
+function rotatePoint(x,z,q){switch((q%4+4)%4){case 1:return [z,-x];case 2:return [-x,-z];case 3:return [-z,x];default:return [x,z];}}
+function localPoint(x,z,q){return rotatePoint(x,z,-q);}
+const hillSteps=[[-19,26,1.05,3.4,4.5,true],[-15.6,26,2.2,3.4,4.5,true],[-12.2,26,3.4,3.4,4.5,true],[-8.8,26,4.65,3.4,4.5,true],[-8.8,22.2,3.4,3.4,3.4,true],[-8.8,18.8,2.15,3.4,3.4,true],[-8.8,15.4,1.05,3.4,3.4,true]];
+const roofSteps=[[22.5,22.2,1.05,2.8,2.9],[22.5,19.3,2.2,2.8,2.9],[22.5,16.4,3.4,2.8,2.9],[22.5,13.5,4.5,2.8,2.9],[19.5,13.5,5.3,2.7,2.8],[16.5,13.5,6.8,2.65,2.7],[10.7,13.5,3.9,2.8,2.8],[7.9,13.5,2.65,2.8,2.8],[7.9,16.3,1.35,2.8,2.8]];
+const hillGifts=hillSteps.slice(0,4).map(p=>p.slice(0,3));
+const roofGifts=[[22.5,19.3,2.2],[22.5,16.4,3.4],[19.5,13.5,5.3],[16.5,13.5,6.8]];
+function seeded(seed){let v=seed>>>0;return()=>{v=(Math.imul(v,1664525)+1013904223)>>>0;return v/4294967296;};}
+function shuffled(items,rng){const out=items.slice();for(let i=out.length-1;i>0;i--){const j=Math.floor(rng()*(i+1));[out[i],out[j]]=[out[j],out[i]];}return out;}
+function createVillageLayout(profile){
+ const rng=seeded(profile.seed);
+ const transformSteps=(steps,q)=>steps.map(([x,z,h,w,d,hill])=>{const [a,b]=rotatePoint(x,z,q);return {x:a,z:b,h,w:q%2?d:w,d:q%2?w:d,hill:!!hill};});
+ const terrain=[...transformSteps(hillSteps,profile.hill),...transformSteps(roofSteps,profile.roof)];
+ const [rx,rz]=rotatePoint(16,16,profile.roof),[sx,sz]=rotatePoint(0,23,profile.dock);
+ const cottage=(x,z,q,roof=false)=>({x,z,q,roof,hx:q%2?3.3:3.9,hz:q%2?3.9:3.3});
+ const houses=[cottage(rx,rz,profile.roof,true)];
+ const reserved=(x,z,r=0)=>{const [a,b]=localPoint(x,z,profile.dock);return Math.abs(a)<3.35+r&&b>18.5-r&&b<29.1+r;};
+ const overlaps=(x,z,hx,hz,p,pad=0)=>Math.abs(x-p.x)<hx+p.w/2+pad&&Math.abs(z-p.z)<hz+p.d/2+pad;
+ const candidates=[];for(let x=-26;x<=26;x+=6.5)for(let z=-26;z<=26;z+=6.5)if(Math.hypot(x,z)>8)candidates.push([x,z]);
+ for(const [x,z] of shuffled(candidates,rng)){
+  if(houses.length===7)break;
+  const dirs=shuffled([0,1,2,3],rng).sort((a,b)=>{const [ax,az]=rotatePoint(0,1,a),[bx,bz]=rotatePoint(0,1,b);return (x*ax+z*az)-(x*bx+z*bz);});
+  for(const q of dirs){
+   const c=cottage(x,z,q),[dx,dz]=rotatePoint(0,5.1,q),ex=x+dx,ez=z+dz;
+   if(Math.abs(x)+c.hx>30.8||Math.abs(z)+c.hz>30.8||Math.abs(ex)>30.5||Math.abs(ez)>30.5||Math.hypot(x,z)<9||Math.hypot(ex,ez)<3.5)continue;
+   if(reserved(x,z,Math.max(c.hx,c.hz)+1)||reserved(ex,ez,1.2))continue;
+   if(terrain.some(p=>overlaps(x,z,c.hx,c.hz,p,.9)||overlaps(ex,ez,1,1,p,.5)))continue;
+   if(houses.some(b=>{const [bx,bz]=rotatePoint(0,5.1,b.q);return Math.abs(x-b.x)<c.hx+b.hx+2.7&&Math.abs(z-b.z)<c.hz+b.hz+2.7||Math.abs(ex-b.x)<b.hx+1.35&&Math.abs(ez-b.z)<b.hz+1.35||Math.abs(b.x+bx-x)<c.hx+1.35&&Math.abs(b.z+bz-z)<c.hz+1.35;}))continue;
+   houses.push(c);break;
+  }
+ }
+ const elevated=[...hillGifts.map(([x,z,y])=>[...rotatePoint(x,z,profile.hill),y]),...roofGifts.map(([x,z,y])=>[...rotatePoint(x,z,profile.roof),y])];
+ const clear=(x,z,r)=>Math.abs(x)<32-r&&Math.abs(z)<32-r&&Math.hypot(x,z)>2.6+r&&!reserved(x,z,r)&&!terrain.some(p=>overlaps(x,z,r,r,p,.22))&&!houses.some(b=>{const [dx,dz]=rotatePoint(0,4.6,b.q);return Math.abs(x-b.x)<b.hx+r&&Math.abs(z-b.z)<b.hz+r||Math.hypot(x-b.x-dx,z-b.z-dz)<r+1.5;});
+ const grid=[];for(let x=-29;x<=29;x+=2.7)for(let z=-29;z<=29;z+=2.7)grid.push([x,z]);
+ const choices=shuffled(grid,rng),ground=[];
+ for(const [x,z] of choices){if(ground.length===11)break;if(clear(x,z,1)&&ground.every(p=>Math.hypot(x-p[0],z-p[1])>5.2)&&elevated.every(p=>Math.hypot(x-p[0],z-p[1])>2.8))ground.push([x,z,0]);}
+ const gifts=[...ground.slice(0,4),...elevated,...ground.slice(4)];
+ const fixtures=[],add=(count,r,gap,kind)=>{for(const [x,z] of shuffled(grid,rng)){if(fixtures.filter(p=>p.kind===kind).length>=count)break;if(clear(x,z,r+1)&&gifts.every(p=>Math.hypot(x-p[0],z-p[1])>r+2.2)&&fixtures.every(p=>Math.hypot(x-p.x,z-p.z)>r+p.r+gap)&&Math.hypot(x,z)>5)fixtures.push({x,z,r,kind});}};
+ add(8,.26,4,'lamp');add(4,.55,3,'snowman');add(6,.55,2.5,'stump');add(24,.95,2.5,'tree');
+ const starts=[];for(const [x,z] of shuffled(grid,rng)){if(starts.length===4)break;if(clear(x,z,1)&&Math.hypot(x-sx,z-sz)>16&&fixtures.every(p=>Math.hypot(x-p.x,z-p.z)>p.r+1)&&starts.every(p=>Math.hypot(x-p[0],z-p[1])>14))starts.push([x,z]);}
+ if(houses.length!==7||gifts.length!==19||starts.length!==4)throw Error('Incomplete village layout '+profile.id);
+ return {profile,terrain,houses,gifts,fixtures,starts,roads:profile.roads,sleigh:{x:sx,z:sz},roof:{x:rx,z:rz}};
+}
+function chooseVillage(){
+ if(!managed&&launch.get('elfDemo')!=='1')return classicProfile;
+ if(launch.get('elfDemo')==='1')return villageProfiles[0];
+ if(['official','preview'].includes(launch.get('elfMode')))return villageProfiles[5];
+ let n;try{const key='elf-village-practice-map-v8';const stored=localStorage.getItem(key);n=stored===null?Math.floor(Math.random()*5):Number(stored);if(!Number.isInteger(n)||n<0||n>=5)n=0;localStorage.setItem(key,String((n+1)%5));}catch{n=Math.floor(Math.random()*5);}
+ return villageProfiles[n];
+}
+const profile=chooseVillage(),layout=profile.id==='classic'?null:createVillageLayout(profile);
+const sleigh=layout?.sleigh||{x:0,z:23};
+const dockLocal=(x,z)=>localPoint(x,z,profile.dock);
+const dockWorld=(x,z)=>rotatePoint(x,z,profile.dock);
+const safeSleigh=(x,z)=>{const [a,b]=dockLocal(x,z);return Math.abs(a)<=2.9&&b>=21&&b<=28.7;};
+const foeExclusion=(x,z,r=0)=>{const [a,b]=dockLocal(x,z);return Math.abs(a)<3.15+r&&b>18.9-r&&b<28.95+r;};
+function sleighGround(x,z){const [a,b]=dockLocal(x,z);if(Math.abs(a)>2.9||b<18.8||b>28.7)return 0;return b>=21?deckHeight:deckHeight*(b-18.8)/2.2;}
+function roofCottage(b){return Math.abs(b.x-(layout?.roof.x??16))<.01&&Math.abs(b.z-(layout?.roof.z??16))<.01;}
+if(layout)missionSites.splice(0,missionSites.length,...layout.gifts.map(p=>p.slice()));
 const ELF_DIFFICULTY={
  easy:{multiplier:.8,detect:10.5,lose:16,patrol:1.5,chase:2.65,max:3.7,attackCooldown:2.9,decoy:5.2},
  medium:{multiplier:1,detect:13.3,lose:19,patrol:1.75,chase:3.1,max:4.55,attackCooldown:2.1,decoy:4.2},
@@ -85,7 +148,8 @@ function groundAt(x,z,foot=0){
  if(inside&&foot<3.75)return 0;
  let y=sleighGround(x,z);
  for(const p of platforms)if(Math.abs(x-p.x)<=p.w/2&&Math.abs(z-p.z)<=p.d/2)y=Math.max(y,p.h);
- if(foot>=3.75&&Math.abs(x-16)<=4.38&&Math.abs(z-16)<=3.85)y=Math.max(y,6.55-Math.abs(x-16)*.52);
+ const [rx,rz]=localPoint(x,z,profile.roof);
+ if(foot>=3.75&&Math.abs(rx-16)<=4.38&&Math.abs(rz-16)<=3.85)y=Math.max(y,6.55-Math.abs(rx-16)*.52);
  return y;
 }
 function atSleigh(){return !state.insideSecret&&!state.house&&hero&&Math.hypot(hero.group.position.x-sleigh.x,hero.group.position.z-sleigh.z)<2.25&&hero.group.position.y<deckHeight+.8;}
@@ -97,7 +161,7 @@ function deliver(){
   let points=0;
   for(const [n,gift] of load.entries()){
    const slot=state.sleighGifts++;
-   const x=(slot%3-1)*.64,z=25.12+(Math.floor(slot/3)%2)*.93,y=deckHeight+.89+Math.floor(slot/6)*.57;
+   const [x,z]=dockWorld((slot%3-1)*.64,25.12+(Math.floor(slot/3)%2)*.93),y=deckHeight+.89+Math.floor(slot/6)*.57;
    flyGift(gift.i,{x,y,z},n*.10,null,true);
    if(slot<targetCount)points+=300;
   }
@@ -135,42 +199,40 @@ function clearGiftFlights(){
  for(const g of sleighPile)scene.remove(g);sleighPile.length=0;
 }
 function buildRescueTerrain(){
- const step=(x,z,h,w,d,hill=false)=>{
-  platforms.push({x,z,h,w,d});
+ const group=q=>{const g=new THREE.Group();g.rotation.y=q*Math.PI/2;world.add(g);return g;};
+ const hillGroup=group(profile.hill),roofGroup=group(profile.roof),dock=group(profile.dock);
+ const step=(parent,q,x,z,h,w,d,hill=false)=>{
+  const [a,b]=rotatePoint(x,z,q);platforms.push({x:a,z:b,h,w:q%2?d:w,d:q%2?w:d});
   const bottom=hill?0:Math.max(0,h-.8);
-  box(world,hill?M.snowShade:M.wood,x,(h+bottom)/2-.09,z,w,h-bottom,d);
-  box(world,M.snowLight,x,h-.13,z,w+.08,.26,d+.08);
+  box(parent,hill?M.snowShade:M.wood,x,(h+bottom)/2-.09,z,w,h-bottom,d);
+  box(parent,M.snowLight,x,h-.13,z,w+.08,.26,d+.08);
   if(!hill&&bottom>0){
    for(const a of [-1,1])for(const b of [-1,1]){
     const px=x+a*(w/2-.2),pz=z+b*(d/2-.2);
-    if(!buildingAt(px,pz))box(world,M.woodDark,px,bottom/2,pz,.16,bottom,.16);
+    if(!buildingAt(...rotatePoint(px,pz,q)))box(parent,M.woodDark,px,bottom/2,pz,.16,bottom,.16);
    }
   }
   if(hill){
-   for(const side of [-1,1]){const drift=ball(world,M.snowLight,x,h*.38,z+side*d*.46,1);drift.scale.set(w*.48,h*.38,d*.32);}
+   for(const side of [-1,1]){const drift=ball(parent,M.snowLight,x,h*.38,z+side*d*.46,1);drift.scale.set(w*.48,h*.38,d*.32);}
   }
  };
- for(const [x,h] of [[-19,1.05],[-15.6,2.2],[-12.2,3.4],[-8.8,4.65]])step(x,26,h,3.4,4.5,true);
- for(const [z,h] of [[22.2,1.05],[19.3,2.2],[16.4,3.4],[13.5,4.5]])step(22.5,z,h,2.8,2.9);
- step(19.5,13.5,5.3,2.7,2.8);
- step(16.5,13.5,6.8,2.65,2.7);
- step(-8.8,22.2,3.4,3.4,3.4,true);step(-8.8,18.8,2.15,3.4,3.4,true);step(-8.8,15.4,1.05,3.4,3.4,true);
- step(10.7,13.5,3.9,2.8,2.8);step(7.9,13.5,2.65,2.8,2.8);step(7.9,16.3,1.35,2.8,2.8);
+ for(const p of hillSteps)step(hillGroup,profile.hill,...p);
+ for(const p of roofSteps)step(roofGroup,profile.roof,...p);
  // Keep the routes free of randomly positioned tree geometry.
- for(let i=treeSites.length-1;i>=0;i--){
+ if(!layout)for(let i=treeSites.length-1;i>=0;i--){
   const [x,z]=treeSites[i];
   if(platforms.some(p=>Math.abs(x-p.x)<p.w/2+1.9&&Math.abs(z-p.z)<p.d/2+1.9)||missionSites.some(p=>Math.hypot(x-p[0],z-p[1])<2.1)||Math.hypot(x-sleigh.x,z-sleigh.z)<5)treeSites.splice(i,1);
  }
  // A raised, protected sleigh dock and a gentle walk-on ramp.
- box(world,M.woodDark,0,deckHeight/2-.02,24.85,5.8,deckHeight,7.7);
- box(world,M.wood,0,deckHeight-.05,24.85,5.8,.10,7.7);
- for(let i=0;i<12;i++)box(world,M.woodDark,-2.66+i*.48,deckHeight+.007,24.85,.025,.015,7.6);
- const ramp=box(world,M.wood,0,deckHeight/2-.055,19.9,5.8,.1,Math.hypot(2.2,deckHeight));ramp.rotation.x=-Math.atan2(deckHeight,2.2);
+ box(dock,M.woodDark,0,deckHeight/2-.02,24.85,5.8,deckHeight,7.7);
+ box(dock,M.wood,0,deckHeight-.05,24.85,5.8,.10,7.7);
+ for(let i=0;i<12;i++)box(dock,M.woodDark,-2.66+i*.48,deckHeight+.007,24.85,.025,.015,7.6);
+ const ramp=box(dock,M.wood,0,deckHeight/2-.055,19.9,5.8,.1,Math.hypot(2.2,deckHeight));ramp.rotation.x=-Math.atan2(deckHeight,2.2);
  for(const x of [-2.8,2.8])for(const z of [21.25,24.8,28.45]){
-  box(world,M.woodDark,x,deckHeight+.32,z,.14,.64,.14);ball(world,M.gold,x,deckHeight+.65,z,.115);
+  box(dock,M.woodDark,x,deckHeight+.32,z,.14,.64,.14);ball(dock,M.gold,x,deckHeight+.65,z,.115);
  }
- for(const x of [-2.8,2.8])box(world,M.woodDark,x,deckHeight+.48,24.85,.11,.1,7.25);
- const s=new THREE.Group();s.position.set(0,deckHeight,26);world.add(s);
+ for(const x of [-2.8,2.8])box(dock,M.woodDark,x,deckHeight+.48,24.85,.11,.1,7.25);
+ const s=new THREE.Group();s.position.set(0,deckHeight,26);dock.add(s);
  for(const side of [-1,1]){
   box(s,M.gold,side*1.04,.23,0,.18,.18,3.75);
   const curl=mesh(s,new THREE.TorusGeometry(.45,.09,8,20,Math.PI),M.gold,side*1.04,.64,-1.72);curl.rotation.y=Math.PI/2;curl.rotation.z=Math.PI/2;
@@ -180,11 +242,11 @@ function buildRescueTerrain(){
  box(s,M.red,0,.66,0,2.1,.45,3.1);box(s,M.red,0,1.15,1.5,2.1,1.4,.22);
  box(s,M.gold,0,1.9,1.5,2.2,.13,.24);
  box(s,M.woodDark,0,1,-.8,1.7,.22,.67);
- const ring=mesh(world,new THREE.RingGeometry(1.75,1.95,48),new THREE.MeshBasicMaterial({color:'#f9d66e',side:THREE.DoubleSide,transparent:true,opacity:.95}),0,deckHeight+.035,23);
+ const ring=mesh(dock,new THREE.RingGeometry(1.75,1.95,48),new THREE.MeshBasicMaterial({color:'#f9d66e',side:THREE.DoubleSide,transparent:true,opacity:.95}),0,deckHeight+.035,23);
  ring.rotation.x=-Math.PI/2;ring.castShadow=false;
- stamp(world,'SANTA’S SLEIGH',0,2.55+deckHeight,27.7,3.9);
- stamp(world,'SNOWY HILL',-19,2.9,28.4,3.2);
- stamp(world,'ROOFTOP TRAIL',24.1,2.9,22.2,3.2);
+ stamp(dock,'SANTA’S SLEIGH',0,2.55+deckHeight,27.7,3.9);
+ stamp(hillGroup,'SNOWY HILL',-19,2.9,28.4,3.2);
+ stamp(roofGroup,'ROOFTOP TRAIL',24.1,2.9,22.2,3.2);
 }
 const workshopGifts=[],bonusGifts=[],mysteryLights=[];
 let secretRoom=null;
@@ -322,7 +384,7 @@ function lamp(x,z){
 }
 function snowSurface(){
  const plane=mesh(world,new THREE.PlaneGeometry(76,76),M.snow,0,-.07,0);plane.rotation.x=-Math.PI/2;plane.castShadow=false;
- const roads=[[0,0,8,69],[0,0,69,8],[-18,0,5,68],[18,0,5,68],[0,-18,70,5],[0,18,70,5]];
+ const roads=profile.roads;
  for(const [x,z,w,d] of roads){
   const r=mesh(world,new THREE.PlaneGeometry(w,d),M.road,x,-.045,z);
   r.rotation.x=-Math.PI/2;r.castShadow=false;
@@ -338,18 +400,20 @@ function snowSurface(){
  // Village square's dressed Christmas tree uses genuine snow-covered Quaternius tree models below.
  cylinder(world,M.stone,0,.32,0,2.05,.64);
  cylinder(world,M.stoneLight,0,.66,0,1.88,.1);
- for(const pos of [[-11,10],[11,10],[-11,-10],[11,-10],[-27,19],[27,19],[-27,-18],[27,-18]])lamp(...pos);
- [[-16,-16],[-16,16],[16,-16],[16,16],[-28,0],[28,0],[0,-28]].forEach((p,i)=>{
+ for(const pos of (layout?layout.fixtures.filter(p=>p.kind==='lamp').map(p=>[p.x,p.z]):[[-11,10],[11,10],[-11,-10],[11,-10],[-27,19],[27,19],[-27,-18],[27,-18]]))lamp(...pos);
+ if(layout)layout.houses.forEach((p,i)=>buildCottage(p.x,p.z,i,p.q*Math.PI/2));
+ else [[-16,-16],[-16,16],[16,-16],[16,16],[-28,0],[28,0],[0,-28]].forEach((p,i)=>{
   const rotation=i===3?0:i<4?(p[1]<0?0:Math.PI):i===4?Math.PI/2:i===5?-Math.PI/2:0;
   buildCottage(p[0],p[1],i,rotation);
  });
- for(const [x,z] of [[-28,-28],[28,-28],[-28,28],[28,28],[0,31],[-7,0],[7,0]]){
+ for(const [x,z] of (layout?layout.fixtures.filter(p=>p.kind==='stump').map(p=>[p.x,p.z]):[[-28,-28],[28,-28],[-28,28],[28,28],[0,31],[-7,0],[7,0]])){
   const g=new THREE.Group();g.position.set(x,0,z);world.add(g);
   cylinder(g,M.wood,0,.3,0,.55,.6);
  treeBlockers.push({x,z,radius:.55,height:.75});
   ball(g,M.snowLight,0,.65,0,.5).scale.y=.3;
  }
- stamp(world,'NORTH POLE',0,2.55,-31,5.4);
+ stamp(world,profile.name.toUpperCase(),0,2.55,-31,7.0);
+ if(layout){for(const [i,p] of layout.fixtures.filter(p=>p.kind==='tree').entries())treeSites.push([p.x,p.z,i%2+1]);return;}
  for(let i=0;i<25;i++){
   const a=(i*61.7)% (Math.PI*2),dist=23+i%4*2.1,x=Math.cos(a)*dist,z=Math.sin(a)*dist;
   if(!buildings.some(b=>Math.abs(x-b.x)<b.hx+3&&Math.abs(z-b.z)<b.hz+3))treeSites.push([x,z,i%2?1:2]);
@@ -359,7 +423,7 @@ function snowSurface(){
 // Christmas street dressing: snow families, lantern arches and overhead
 // garlands. All posts are collidable and the arch remains walkable.
 function populateChristmasScenery(){
- for(const [x,z] of [[-3,16],[5,-16],[-30,25],[30,27]]){
+ for(const [x,z] of (layout?layout.fixtures.filter(p=>p.kind==='snowman').map(p=>[p.x,p.z]):[[-3,16],[5,-16],[-30,25],[30,27]])){
   const g=new THREE.Group();g.position.set(x,0,z);world.add(g);
   ball(g,M.snowLight,0,.69,0,.67);
   ball(g,M.snowLight,0,1.61,0,.47);
@@ -375,6 +439,7 @@ function populateChristmasScenery(){
   }
   treeBlockers.push({x,z,radius:.55});
  }
+ if(layout)return;
  // A gateway in an open street, with clearance for sprinting underneath.
  for(const x of [-2.75,2.75]){
   cylinder(world,M.cream,x,1.72,-9,.22,3.44);
@@ -492,7 +557,7 @@ function buildSecretWorkshop(){
   workshopGifts.push({group:g,x,z:79+z,i:20+workshopGifts.length,active:true,secretOnly:true,respawnAt:Infinity});
  }
 }
-buildMysteryLandmarks();
+if(!layout)buildMysteryLandmarks();
 function normalized(asset,height){
  const root=asset.object;
  root.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
@@ -656,7 +721,7 @@ function canWalk(x,z,r=.38,foot=0){
  for(const b of buildings){
   const p=localHouse(b,x,z);
   if(Math.abs(p.x)>4.4+r||Math.abs(p.z)>3.9+r)continue;
-  if(b.x===16&&b.z===16&&foot>=4.05&&foot>=groundAt(x,z,foot)-.22)continue;
+  if(roofCottage(b)&&foot>=4.05&&foot>=groundAt(x,z,foot)-.22)continue;
   if(foot>=4.05&&Math.abs(p.x)<3.9&&Math.abs(p.z)<3.3)return false;
   if(rectHit(p.x,p.z,r,0,-3.24,3.9,.15)||rectHit(p.x,p.z,r,3.84,0,.15,3.3)||rectHit(p.x,p.z,r,-3.84,0,.15,3.3))return false;
   if(rectHit(p.x,p.z,r,2.48,3.24,1.45,.18)||rectHit(p.x,p.z,r,-2.48,3.24,1.45,.18))return false;
@@ -962,7 +1027,7 @@ function finishRun(reason){
  $('best').textContent=best.toLocaleString('en-GB');
  $('introBest').textContent=best.toLocaleString('en-GB');
  $('endOverlay').classList.remove('hidden');
-{const launch=new URLSearchParams(location.search);if((state.playMode==='challenge')&&launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"christmas-village-hunt",attemptId:launch.get("elfAttempt"),score:Number(state.score),details:{gifts:state.gifts,target:targetCount,delivered:!!state.delivered,secondsRemaining:Math.ceil(state.time),lives:state.lives,trees:state.houseCount,sleighGifts:state.sleighGifts||0,carried:carriedCount(),difficulty:state.difficulty,baseScore:state.baseScore,multiplier:elfDifficulty().multiplier}},location.origin);}
+{const launch=new URLSearchParams(location.search);if((state.playMode==='challenge')&&launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"christmas-village-hunt",attemptId:launch.get("elfAttempt"),score:Number(state.score),details:{gifts:state.gifts,target:targetCount,delivered:!!state.delivered,secondsRemaining:Math.ceil(state.time),lives:state.lives,trees:state.houseCount,sleighGifts:state.sleighGifts||0,village:profile.id,carried:carriedCount(),difficulty:state.difficulty,baseScore:state.baseScore,multiplier:elfDifficulty().multiplier}},location.origin);}
 
 }
 function endRun(reason){
@@ -977,6 +1042,7 @@ function endRun(reason){
  finishRun(reason);
 }
 function varyVillage(){
+ if(layout){missionSites.splice(0,missionSites.length,...layout.gifts.map(p=>p.slice()));return;}
  for(const b of buildings){b.x=b.baseX;b.z=b.baseZ;b.group.position.set(b.x,0,b.z);}
  if(state.playMode!=='challenge')return;
  const shifts=[[-2.3,0],[2.3,0],[0,-2.3],[0,2.3],[0,0]];
@@ -1023,10 +1089,10 @@ function resetRun(chosenMode=state.playMode){
  $('combo').textContent=state.playMode==='explore'?'FOLLOW YOUR CURIOSITY':'COLLECT WHAT YOU CAN';
  hero.face.rotation.z=0;hero.face.rotation.x=0;hero.face.position.set(0,0,0);
  hero.playing='';playAnim(hero,'idle');
- hero.group.position.set(0,deckHeight,23);
- hero.group.rotation.y=0;canvasYaw=0;
+ hero.group.position.set(sleigh.x,deckHeight,sleigh.z);
+ hero.group.rotation.y=profile.dock*Math.PI/2;canvasYaw=profile.dock*Math.PI/2;cameraReady=false;
  foes.forEach((f,i)=>{
-  const sites=[[-25,-17],[25,-17],[-26,15],[26,17]];
+  const sites=layout?.starts||[[-25,-17],[25,-17],[-26,15],[26,17]];
   f.group.position.set(sites[i][0],0,sites[i][1]);
   f.patrol=i;f.path=[];f.pathTimer=0;f.chasing=false;f.lost=0;
    f.cooldown=0;f.attackTime=0;f.attackElapsed=0;f.didStrike=false;f.distractedUntil=0;f.decoyCooldown=0;f.decoy=null;
@@ -1123,7 +1189,7 @@ function updateFoes(dt){
   else if(f.chasing){f.lost+=dt;if(f.lost>4.5&&d>diff.lose)f.chasing=false;}
   if(f.chasing)anyChase=true;
   f.cooldown=Math.max(0,(f.cooldown||0)-dt);
-  const patrol=[[24,-26],[24,24],[-24,24],[-24,-26],[0,-18],[0,18]];
+  const patrol=layout?[...layout.starts,...layout.gifts.filter(p=>p[2]===0).slice(0,4).map(p=>p.slice(0,2))]:[[24,-26],[24,24],[-24,24],[-24,-26],[0,-18],[0,18]];
   const current=patrol[f.patrol%patrol.length];
   const target=f.chasing?[px,pz]:current;
   if(!f.chasing&&Math.hypot(current[0]-x,current[1]-z)<2.3)f.patrol=(f.patrol+1+f.index)%patrol.length;
@@ -1204,7 +1270,7 @@ function updateVisibility(dt){
    const point={x:foe.group.position.x,z:foe.group.position.z};
    if(Math.hypot(point.x-player.x,point.z-player.z)<13&&crossesHouse(eye,point,h)){occludes=true;break;}
   }
-  if(hero.group.position.y>3.8&&h.x===16&&h.z===16)occludes=false;
+  if(hero.group.position.y>3.8&&roofCottage(h))occludes=false;
   const target=state.house===h?0:occludes?.17:1;
   const next=h.opacity+(target-h.opacity)*Math.min(1,dt*12);
   if(Math.abs(next-h.opacity)<.001&&!(target===0&&next<.04))continue;
@@ -1237,8 +1303,7 @@ function drawMap(){
  ctx.clearRect(0,0,w,h);
  ctx.fillStyle='#d8e9e8';ctx.fillRect(0,0,w,h);
  ctx.fillStyle='#bdd7d7';
- ctx.fillRect(X(-4),0,X(4)-X(-4),h);
- ctx.fillRect(0,Z(-4),w,Z(4)-Z(-4));
+ for(const [x,z,a,b] of profile.roads)ctx.fillRect(X(x-a/2),Z(z-b/2),a/68*w,b/68*h);
  ctx.fillStyle='#9a6c65';for(const b of buildings)ctx.fillRect(X(b.x-b.hx),Z(b.z-b.hz),b.hx*2/68*w,b.hz*2/68*h);
  for(const b of buildings){ctx.fillStyle=b.delivered?'#e5bf58':'#fff4d2';ctx.fillRect(X(doorX(b))-2,Z(doorZ(b))-2,4,4);}
  ctx.fillStyle='#397a65';for(const t of treeSites){ctx.beginPath();ctx.arc(X(t[0]),Z(t[1]),2.2,0,Math.PI*2);ctx.fill();}
@@ -1420,7 +1485,7 @@ function tick(){
    const p=deer.group.position,to=deer.route[deer.index],dx=to[0]-p.x,dz=to[1]-p.z,len=Math.hypot(dx,dz);
    if(len<.18){deer.index=(deer.index+1)%deer.route.length;continue;}
    const step=Math.min(len,dt*1.35),nx=p.x+dx/len*step,nz=p.z+dz/len*step;
-   if(!clearPath(p.x,p.z,nx,nz,.35)||buildingAt(nx,nz)){
+   if(!clearPath(p.x,p.z,nx,nz,.35)||buildingAt(nx,nz)||foeExclusion(nx,nz,.35)){
     const targets=deer.route.map((v,i)=>({v,i})).filter(t=>Math.hypot(t.v[0]-p.x,t.v[1]-p.z)>.6&&!buildingAt(...t.v)&&clearPath(p.x,p.z,...t.v,.35));
     if(targets.length)deer.index=targets[0].i;
     else {const dirs=Array.from({length:8},(_,i)=>i*Math.PI/4),dest=dirs.map(a=>[p.x+Math.cos(a)*2.3,p.z+Math.sin(a)*2.3]).find(v=>!buildingAt(...v)&&clearPath(p.x,p.z,...v,.35));if(dest){deer.route.push(dest);deer.index=deer.route.length-1;}}
@@ -1446,7 +1511,13 @@ function tick(){
 }
 async function populateReindeer(){
  // Walk only while moving. Explicitly choose a walking/trotting clip, never idle.
- const routes=[[[-6,27],[-5,23],[-4,20],[-4,26]],[[8,27],[11,24],[13,26],[11,29]],[[0,-19],[3,-17],[3,-21],[0,-23]],[[-24,4],[-24,8],[-21,8],[-21,4]]];
+ const routes=layout?layout.starts.map(([x,z],i)=>{
+  const valid=(a,b)=>!buildingAt(a,b)&&!foeExclusion(a,b,.4)&&canWalk(a,b,.4);
+  const candidates=[];for(let r of [3,5,7,9])for(let j=0;j<8;j++){const a=j*Math.PI/4,px=x+Math.cos(a)*r,pz=z+Math.sin(a)*r;if(valid(px,pz))candidates.push([px,pz]);}
+  const first=candidates.find(p=>Math.hypot(p[0]-x,p[1]-z)>4)||[x,z],route=[first];
+  for(const p of candidates)if(Math.hypot(p[0]-route.at(-1)[0],p[1]-route.at(-1)[1])>2.5&&clearPath(...route.at(-1),...p,.35)){route.push(p);if(route.length===5)break;}
+  if(route.length===1)route.push([x,z]);return route;
+ }):[[[-6,27],[-5,23],[-4,20],[-4,26]],[[8,27],[11,24],[13,26],[11,29]],[[0,-19],[3,-17],[3,-21],[0,-23]],[[-24,4],[-24,8],[-21,8],[-21,4]]];
  for(const route of routes){
   try{
    const a=await loadThreeAsset('quaternius:ultimate-animated-animals:Deer',{GLTFLoader}),asset=normalized(a,2.05);
@@ -1465,10 +1536,10 @@ async function boot(){
  try{
   const actorNames=['Elf','Elf','Elf','Elf','Elf'];
   const actorPromises=actorNames.map((name,i)=>loadActor(name,
-   i===0?0:[-25,25,-26,26][i-1],i===0?23:[-17,-17,15,17][i-1],
+   i===0?sleigh.x:(layout?.starts[i-1]?.[0]??[-25,25,-26,26][i-1]),i===0?sleigh.z:(layout?.starts[i-1]?.[1]??[-17,-17,15,17][i-1]),
    i===0?2.25:2.25,i));
   const [p,a,b,c,d]=await Promise.all(actorPromises);
-  hero=p;hero.group.position.y=deckHeight;
+  hero=p;hero.group.position.y=deckHeight;canvasYaw=profile.dock*Math.PI/2;hero.group.rotation.y=canvasYaw;
   $('elfDifficulty').value=state.difficulty;$('difficultySetup').hidden=managed;
   [a,b,c,d].forEach((f,i)=>{
    f.index=i;f.patrol=i;f.path=[];f.pathTimer=0;f.chasing=false;f.lost=0;

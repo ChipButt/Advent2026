@@ -214,7 +214,7 @@ const games=[
   "name": "Christmas Village Hunt",
   "path": "christmas-village-hunt",
   "entry": "v4.html",
-  "desc": "Fill Santa’s sleigh with 12 presents. Cottage deliveries are optional bonuses.",
+  "desc": "Fill Santa’s sleigh with 12 presents. Explore different practice villages and a separate official village. Cottage deliveries are optional.",
   "measure": "points",
   "higher": true,
   "status": "Needs review"
@@ -789,7 +789,7 @@ function makeWarmDemo(g,seed,target){
  warmDemos.set(key,record);
  if(!eventModal.open){eventModal.dataset.warming="true";$("entryHow").hidden=false;$("entrySetup").hidden=true;demoStage.dataset.game=g.key;demoStage.dataset.guided="true";}
  const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:record.token,elfGuided:"1",tutorialBuild:"11.2-arrows",demoSeed:String(seed),demoTarget:String(target),demoPrewarm:"1",demoManual:"1"});
- if(g.key==="christmas-village-hunt")query.set("tutorialBuild","village-sleigh-first-v7-1");
+ if(g.key==="christmas-village-hunt")query.set("tutorialBuild","village-maps-v8");
  if(g.key==="shift-in-maze")query.set("tutorialBuild","maze-treasure-turn-order-v3");
  frame.src="./games/"+encodeURIComponent(g.path||g.key)+"/"+(g.entry?encodeURIComponent(g.entry):"")+"?"+query;
  demoStage.prepend(frame);fitEntryDemo();
@@ -1077,7 +1077,7 @@ function openFrame(game,mode,day=null,attemptId=null,wordSaladPuzzle=null){
  const query=new URLSearchParams({elfMode:mode,elfManaged:"1",elfRaceDate:today()});if(workshop)query.set("elfWorkshop","1");if(game.key==="snowy-sweets")query.set("sweetsBuild","16");if(attemptId)query.set("elfAttempt",attemptId);
  $("raceFrame").elfWordSaladPuzzle=game.key==="word-salad"?wordSaladPuzzle:null;
  if(game.key==="word-salad"&&mode==="practice")query.set("elfPracticeKey",state.session?.user?.id||"local");
- if(game.key==="word-salad")query.set("elfGameBuild","touch-2");if(game.key==="chimney-drop-in")query.set("elfGameBuild","chimney-v3");
+ if(game.key==="christmas-village-hunt")query.set("elfGameBuild","village-maps-v8");if(game.key==="word-salad")query.set("elfGameBuild","touch-2");if(game.key==="chimney-drop-in")query.set("elfGameBuild","chimney-v3");
  for(const [key,value] of Object.entries(state.race.options))if(value!==undefined)query.set(key,value);
  $("raceFrame").src="./games/"+encodeURIComponent(game.path||game.key)+"/"+(game.entry?encodeURIComponent(game.entry):"")+"?"+query;
  $("eventDialog").close();$("raceDialog").showModal();
