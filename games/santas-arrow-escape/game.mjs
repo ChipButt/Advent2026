@@ -1,4 +1,4 @@
-import {generateLevel,removeArrow,isFree,freePaths,direction,raceScore,raceBoards,RACE_RULES,RACE_SECONDS} from './engine.mjs?v=arrow-race-3';
+import {generateLevel,removeArrow,isFree,freePaths,direction,raceScore,raceBoards,RACE_RULES} from './engine.mjs?v=arrow-pace-4';
 const $=id=>document.getElementById(id);
 const canvas=$('board'),ctx=canvas.getContext('2d',{alpha:true});
 const launch=new URLSearchParams(location.search),demo=launch.get('elfDemo')==='1',managed=launch.get('elfManaged')==='1'&&!demo&&window.parent!==window;
@@ -14,21 +14,22 @@ function practiceVariant(){
 }
 const raceVariant=managed?(official?137:practiceVariant()):0;
 let racePuzzles=managed?raceBoards(difficulty,raceVariant):null,raceIndex=0,cleared=0,completed=0,mistakes=0,hintsUsed=0,elapsed=0,lastClock=null,raceStarted=false,advanceAt=0;
-const secondsLeft=()=>Math.max(0,RACE_SECONDS-Math.floor(elapsed/1000));
-const currentScore=()=>raceScore(difficulty,cleared,completed,mistakes,hintsUsed,secondsLeft());
+const elapsedMs=()=>Math.max(0,Math.round(elapsed));
+const currentScore=()=>raceScore(difficulty,cleared,completed,mistakes,hintsUsed,elapsedMs());
 function updateRaceHud(){
  if(!managed)return;
- const left=secondsLeft(),time=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');
- for(const [id,value] of [['raceScore',currentScore()],['racePuzzle',(raceIndex+1)+'/3'],['raceTimer',time]]){const n=$(id);if(n.textContent!==String(value))n.textContent=String(value);}
+ const seconds=Math.floor(elapsedMs()/1000),time=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
+ for(const [id,value] of [['raceScore',currentScore()],['racePuzzle',(raceIndex+1)+'/3'],['raceTimer',time],['raceMistakes',mistakes]]){const n=$(id);if(n.textContent!==String(value))n.textContent=String(value);}
 }
 function loadRaceBoard(){
- board=racePuzzles[raceIndex];originalCount=board.paths.length;animation=null;selected=null;highlightBad=null;hintTarget=null;particles=[];winning=false;advanceAt=0;updateHud();resize();
+ board=racePuzzles[raceIndex];lives=MAX_HEARTS;originalCount=board.paths.length;animation=null;selected=null;highlightBad=null;hintTarget=null;particles=[];winning=false;advanceAt=0;updateHud();resize();
 }
 function completeRace(reason){
- if(reported)return;
+ if(reported||completed!==3)return;
+ if(lastClock!==null&&!overlays.some(el=>el.classList.contains('show'))){elapsed+=Math.max(0,performance.now()-lastClock);lastClock=performance.now();}
  reported=true;winning=true;animation=null;advanceAt=0;updateRaceHud();
- const score=currentScore(),seconds=secondsLeft();
- window.parent.postMessage({type:'elflympics-finish',version:1,game:'santas-arrow-escape',attemptId:launch.get('elfAttempt'),score,details:{difficulty,arrows:cleared,boards:completed,mistakes,hintsUsed,secondsLeft:seconds,reason}},location.origin);
+ const score=currentScore(),duration=elapsedMs();
+ window.parent.postMessage({type:'elflympics-finish',version:1,game:'santas-arrow-escape',attemptId:launch.get('elfAttempt'),score,details:{difficulty,arrows:cleared,boards:completed,mistakes,hintsUsed,elapsedMs:duration,elapsed:Math.round(duration/100)/10,reason}},location.origin);
 }
 
 const STORAGE='gamebox-santas-arrow-escape-v1',MAX_LEVEL=40,MAX_HEARTS=3,MAX_HINTS=1;
@@ -60,7 +61,7 @@ function toast(message){
  clearTimeout(toastTimer);toastTimer=setTimeout(()=>node.classList.remove('show'),1150);
 }
 function overlay(id){
- if(managed&&raceStarted&&lastClock!==null&&!overlays.some(el=>el.classList.contains('show'))){const now=performance.now();elapsed=Math.min(RACE_SECONDS*1000,elapsed+Math.max(0,now-lastClock));lastClock=now;}
+ if(managed&&raceStarted&&lastClock!==null&&!overlays.some(el=>el.classList.contains('show'))){const now=performance.now();elapsed+=Math.max(0,now-lastClock);lastClock=now;}
  if(id!=='help'&&helpFrame){helpFrame.remove();helpFrame=null;}
  overlays.forEach(el=>el.classList.toggle('show',id===el.id));
  const visible=overlays.find(el=>el.classList.contains('show'));
@@ -180,7 +181,7 @@ function loadLevel(n){
 function finish(won){
  if(managed){
    if(reported)return;
-   if(!won){completeRace('hearts');return;}
+   if(!won)return; // All managed puzzles can be completed, even with no hearts left.
    completed++;sound('win');updateRaceHud();
    if(completed===3){completeRace('complete');return;}
    winning=true;advanceAt=performance.now()+550;toast('Puzzle complete!');return;
@@ -205,15 +206,15 @@ function finish(won){
 
 }
 function chooseArrow(path){
- if(!path||animation||winning||(managed&&(!raceStarted||elapsed>=RACE_SECONDS*1000))||overlays.some(el=>el.classList.contains('show')))return;
+ if(!path||animation||winning||(managed&&!raceStarted)||overlays.some(el=>el.classList.contains('show')))return;
  selected=path.id;
  const result=removeArrow(board,path.id);
  if(!result.ok){
    if(result.reason!=='blocked')return;
-   lives--;if(managed){mistakes++;updateRaceHud();}highlightBad=path.id;shakeUntil=performance.now()+470;
-   hearts();sound('bad');toast('Blocked! −1 heart');
+   const hadHeart=lives>0;lives=Math.max(0,lives-1);if(managed){mistakes++;updateRaceHud();}highlightBad=path.id;shakeUntil=performance.now()+470;
+   hearts();sound('bad');toast(hadHeart?'Blocked! −1 heart':'Blocked!');
    $('footerTip').textContent=lives+' hearts left — look for a clear exit.';
-   if(lives<=0){winning=true;const lostBoard=board;setTimeout(()=>{if(board===lostBoard&&winning)finish(false);},525);}
+   if(!managed&&lives<=0){winning=true;const lostBoard=board;setTimeout(()=>{if(board===lostBoard&&winning)finish(false);},525);}
    return;
  }
  sound('move');burst(path);
@@ -225,7 +226,7 @@ function chooseArrow(path){
    if(!animation||animation.path!==path)return;
    board=after;animation=null;highlightBad=null;selected=null;hintTarget=null;if(managed)cleared++;updateHud();
    $('footerTip').textContent=board.paths.length?'Keep going — every clear path counts.':'';
-   if(!board.paths.length)finish(true);else if(managed&&elapsed>=RACE_SECONDS*1000)completeRace('time');
+   if(!board.paths.length)finish(true);
  },animation.duration+30);
 }
 function hitTest(x,y){
@@ -255,7 +256,7 @@ canvas.addEventListener('keydown',event=>{
  }
 });
 function hint(){
- if(!hints||winning||animation||(managed&&(!raceStarted||elapsed>=RACE_SECONDS*1000))||overlays.some(el=>el.classList.contains('show')))return;
+ if(!hints||winning||animation||(managed&&!raceStarted)||overlays.some(el=>el.classList.contains('show')))return;
  const free=freePaths(board);
  if(!free.length){toast('No free arrow — restart this level.');return;}
  const path=free[Math.floor(Math.random()*free.length)];
@@ -322,14 +323,13 @@ let lastFrame=0;
 function tick(now){
  if(managed&&raceStarted&&!reported){
    const paused=overlays.some(el=>el.classList.contains('show'));
-   if(lastClock!==null&&!paused)elapsed=Math.min(RACE_SECONDS*1000,elapsed+Math.max(0,now-lastClock));
+   if(lastClock!==null&&!paused)elapsed+=Math.max(0,now-lastClock);
    lastClock=now;updateRaceHud();
-   if(!paused&&advanceAt&&now>=advanceAt&&elapsed<RACE_SECONDS*1000){raceIndex++;loadRaceBoard();}
-   if(elapsed>=RACE_SECONDS*1000&&!animation&&lives>0)completeRace('time');
+   if(!paused&&advanceAt&&now>=advanceAt){raceIndex++;loadRaceBoard();}
  }
  if(now-lastFrame>=22){lastFrame=now;draw(now);}
  requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
 
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#playBtn");await d.wait(180);const blocked=board.paths.find(p=>!isFree(board,p));if(blocked){const [x,y]=point(blocked.points.at(-1)),target=d.at(x,y,geometry.width,geometry.height,canvas);const before=lives;await d.say("An arrow with another arrow in its way is blocked. Tapping it costs one heart.",target);await d.tapAction(target,()=>chooseArrow(blocked));await d.wait(550);if(lives!==before-1)throw Error("Blocked arrow did not cost a heart");}const hintBtn=document.getElementById("hintBtn");if(hintBtn&&!hintBtn.disabled){await d.say("Tap Hint if you are stuck. It reveals a free arrow but costs points.",hintBtn);await d.tapAction(hintBtn,()=>hintBtn.click());await d.wait(600)}for(let i=0;i<4&&!winning;i++){const p=freePaths(board)[0];if(!p)break;const [x,y]=point(p.points.at(-1)),target=d.at(x,y,geometry.width,geometry.height,canvas);if(i===0)await d.say("Find an arrow with nothing blocking the direction its head points.",target);if(i===0)await d.say("Tap the arrow. It will slide out of the board.",target);await d.press(canvas,130,target);await d.wait(900);if(i===0)await d.say("Clear the board to move automatically to the next puzzle. Complete all three before time runs out.");}});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#playBtn");await d.wait(180);const blocked=board.paths.find(p=>!isFree(board,p));if(blocked){const [x,y]=point(blocked.points.at(-1)),target=d.at(x,y,geometry.width,geometry.height,canvas);const before=lives;await d.say("A blocked arrow costs a heart and lowers your score, but you can keep playing.",target);await d.tapAction(target,()=>chooseArrow(blocked));await d.wait(550);if(lives!==before-1)throw Error("Blocked arrow did not cost a heart");}const hintBtn=document.getElementById("hintBtn");if(hintBtn&&!hintBtn.disabled){await d.say("Tap Hint if you are stuck. It reveals a free arrow but costs points.",hintBtn);await d.tapAction(hintBtn,()=>hintBtn.click());await d.wait(600)}for(let i=0;i<4&&!winning;i++){const p=freePaths(board)[0];if(!p)break;const [x,y]=point(p.points.at(-1)),target=d.at(x,y,geometry.width,geometry.height,canvas);if(i===0)await d.say("Find an arrow with nothing blocking the direction its head points.",target);if(i===0)await d.say("Tap the arrow. It will slide out of the board.",target);await d.press(canvas,130,target);await d.wait(900);if(i===0)await d.say("Clear the board to move automatically to the next puzzle. Take your time and finish all three. Faster, more accurate runs earn more points.");}});

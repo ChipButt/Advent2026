@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#12342f">
 <title>Santa's Arrow Escape · GameBox</title>
 <meta name="description" content="Unwind the North Pole's tangled Christmas delivery routes. Clear every arrow without losing your hearts.">
-<link rel="stylesheet" href="style.css?v=arrow-race-3">
+<link rel="stylesheet" href="style.css?v=arrow-pace-4">
 <script src="../shared/instruction-demo.js?v=w11-0"></script></head>
 <body>
 <div class="gameShell">
   <div class="snowfield" aria-hidden="true"></div>
   <header class="hud">
     <a class="circleButton back" href="../" aria-label="Back to GameBox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></a>
-    <div class="levelBadge"><strong id="levelTitle">LEVEL 1</strong><span id="chapterName" class="chapterName"></span><div class="raceStats"><span id="raceScore">0</span><span id="racePuzzle">1/3</span><span id="raceTimer">4:00</span></div></div>
+    <div class="levelBadge"><strong id="levelTitle">LEVEL 1</strong><span id="chapterName" class="chapterName"></span><div class="raceStats"><span id="raceScore">0</span><span id="racePuzzle">1/3</span><span id="raceTimer">0:00</span></div></div>
     <button id="menuBtn" class="circleButton" aria-label="Open game menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
   </header>
 
@@ -23,7 +23,7 @@
       <svg viewBox="0 0 26 25" aria-hidden="true"><path d="M13 23C3 16 1 11 2 6 3 0 10-1 13 5 16-1 23 0 24 6c1 5-1 10-11 17Z"/></svg>
       <svg viewBox="0 0 26 25" aria-hidden="true"><path d="M13 23C3 16 1 11 2 6 3 0 10-1 13 5 16-1 23 0 24 6c1 5-1 10-11 17Z"/></svg>
     </div>
-    <div class="clearCount"><span class="miniLabel">ARROWS LEFT</span><strong><span id="remaining">19</span><span class="slash"> / </span><span id="total">19</span></strong></div>
+    <div class="raceErrors" aria-label="Mistakes"><span class="miniLabel">MISTAKES</span><strong id="raceMistakes">0</strong></div><div class="clearCount"><span class="miniLabel">ARROWS LEFT</span><strong><span id="remaining">19</span><span class="slash"> / </span><span id="total">19</span></strong></div>
   </section>
 
   <main class="playZone">
@@ -90,6 +90,6 @@
   </div>
 </div>
 <div id="help" class="overlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="modal helpModal"><h2 id="helpTitle">How to Play</h2><div id="helpStage" class="helpStage"></div><p id="helpCaption" aria-live="polite">Loading gameplay…</p><button class="menuButton" id="helpClose">BACK TO GAME</button></div></div>
-<script type="module" src="game.mjs?v=arrow-race-3"></script>
+<script type="module" src="game.mjs?v=arrow-pace-4"></script>
 </body>
 </html>

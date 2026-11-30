@@ -131,15 +131,19 @@ export function verifyBoard(board){
   return true;
 }
 
-export const RACE_SECONDS=240;
 export const RACE_RULES=Object.freeze({
- easy:Object.freeze({levels:[1,3,5],arrow:10,board:150,speed:2}),
- medium:Object.freeze({levels:[7,9,11],arrow:15,board:250,speed:3}),
- hard:Object.freeze({levels:[13,15,17],arrow:20,board:350,speed:4})
+ easy:Object.freeze({levels:[1,3,5],arrow:10,board:150,pace:120000}),
+ medium:Object.freeze({levels:[7,9,11],arrow:15,board:250,pace:150000}),
+ hard:Object.freeze({levels:[13,15,17],arrow:20,board:350,pace:180000})
 });
-export function raceScore(difficulty,arrows,boards,mistakes,hintsUsed,secondsLeft){
+// No time limit and no accuracy cutoff. Larger raw score scale reduces ties.
+export function raceScore(difficulty,arrows,boards,mistakes,hintsUsed,elapsedMs){
  const r=RACE_RULES[difficulty]||RACE_RULES.medium;
- return Math.max(0,arrows*r.arrow+boards*r.board-40*mistakes-80*hintsUsed+(boards===3?Math.max(0,Math.min(RACE_SECONDS,Math.floor(secondsLeft)))*r.speed:0));
+ const base=10*(arrows*r.arrow+boards*r.board);
+ if(base<=0)return 0;
+ const pace=r.pace/(r.pace+Math.max(0,Math.round(elapsedMs)));
+ const accuracy=1/(1+.08*Math.max(0,mistakes)+.15*Math.max(0,hintsUsed));
+ return Math.max(1,Math.round(base*pace*accuracy));
 }
 export function raceBoards(difficulty,variant){
  const r=RACE_RULES[difficulty]||RACE_RULES.medium;

@@ -132,3 +132,5 @@ body{background:radial-gradient(ellipse at 50% 0%,#285c61 0%,#123b42 46%,#08242f
 .managed .raceStats{display:flex;justify-content:center;gap:12px;font:700 16px Fredoka;color:#fff4d4}
 .managed .levelBadge>strong,.managed .chapterName{display:none!important}
 .managed .gameShell{gap:5px}
+
+.raceErrors{display:none;text-align:center;line-height:1}.managed .raceErrors{display:block}.raceErrors strong{font:700 20px Fredoka;color:#fff1d0;font-variant-numeric:tabular-nums}.managed .gameMeta{gap:6px}.raceErrors .miniLabel{padding-bottom:3px;font-size:9px}
