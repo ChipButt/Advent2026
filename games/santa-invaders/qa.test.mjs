@@ -14,7 +14,7 @@ const source = fs.readFileSync(path.join(dir, 'game.js'), 'utf8');
 const anchor = 'spawnWave();openPanel("ready");load();';
 assert.ok(source.includes(anchor), 'Test hooks must remain attached to actual production source');
 const script = source.replace(anchor,
-  'window.__qa={game,player,ASSETS,images,spawnWave,begin,fire,move,pause,resume,end,damagePlayer,openPanel,hud,formationFor,difficultyFor,shatterOnContact,ICE_LINE_Y,enemyFire,themeFor,held,draw};' + anchor);
+  'window.__qa={game,player,ASSETS,images,spawnWave,begin,fire,move,pause,resume,end,damagePlayer,openPanel,hud,formationFor,difficultyFor,shatterOnContact,ICE_LINE_Y,enemyFire,themeFor,held,draw,VIEW_H};' + anchor);
 
 function pngDimensions(file) {
   const buf = fs.readFileSync(file);
@@ -280,4 +280,14 @@ test('all three power motifs render together, including each bonus-carrier icon'
     qa.game.special={x:180,y:35,kind};qa.draw();
   }
   assert.doesNotMatch(source,/if\(e\.hp>1\)\{ctx\.strokeStyle/);
+});
+
+test('compact layout crops only below the defender and preserves ice boundary',async()=>{
+  const {qa}=await loaded();qa.begin();
+  assert.equal(qa.VIEW_H,568);assert.ok(qa.player.y+43<qa.VIEW_H);
+  assert.equal(qa.ICE_LINE_Y,488);
+  const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');
+  assert.match(html,/width="360" height="568"/);
+  assert.ok(html.indexOf('id="moveLeft"')<html.indexOf('id="fire"')&&html.indexOf('id="fire"')<html.indexOf('id="moveRight"'));
+  assert.match(html,/arrowLeft\.png/);assert.match(html,/target\.png/);
 });

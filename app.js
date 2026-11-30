@@ -863,11 +863,25 @@ function openEvent(game,day){
  if(!allowed)$("eventStatus").hidden=false;
  if(!allowed)$("eventStatus").textContent=usedToday(day)?"Today's event attempt has been used. Practice remains available.":"Sign in to enter an event attempt.";
 }
+// Event 5 uses the existing host race bar instead of a second iframe HUD.
+function setInvadersRaceHeader(active){
+ const dialog=$("raceDialog"),head=dialog.querySelector(".race-head");
+ dialog.classList.toggle("invaders-active",active);
+ let stats=$("invadersRaceStats"),settings=$("invadersRaceSettings");
+ if(active&&!stats){
+  stats=document.createElement("div");stats.id="invadersRaceStats";stats.innerHTML='<div><small>SCORE</small><strong id="invadersRaceScore">0</strong></div><div><small>LIVES</small><strong id="invadersRaceLives">♥ ♥ ♥</strong></div>';head.append(stats);
+  settings=document.createElement("button");settings.id="invadersRaceSettings";settings.type="button";settings.setAttribute("aria-label","Pause and settings");settings.innerHTML='<img src="./games/assets/gamebox/kenney/icons/Game Icons/White/2x/gear.png" alt="">';head.append(settings);
+  settings.onclick=()=>{const r=state.race;if(r?.game.key==="santa-invaders"&&!r.done)$("raceFrame").contentWindow?.postMessage({type:"elflympics-invaders-settings"},location.origin);};
+ }
+ if(stats)stats.hidden=!active;if(settings)settings.hidden=!active;
+ if(active){$("invadersRaceScore").textContent="0";$("invadersRaceLives").textContent="♥ ♥ ♥";}
+}
 function openFrame(game,mode,day=null,attemptId=null){
  const eventDay=day??state.selected?.day;
  if(!Number.isInteger(eventDay)||!isOpen(eventDay)||!eventFor(eventDay)?.is_published||eventFor(eventDay)?.game_key!==game.key){toast("This event is locked.");return;}
  state.race={game,mode,day:eventDay,attemptId,done:false,options:{...state.selected?.options}};
  $("raceResults").hidden=true;$("raceResultsTable").innerHTML="";$("raceFrame").hidden=false;$("quitRace").textContent="Exit race ×";
+ setInvadersRaceHeader(game.key==="santa-invaders");
  $("raceTitle").textContent=game.name;$("raceType").textContent=workshop?(mode==="preview"?"EVENT ATTEMPT · WORKSHOP TEST":"PRACTICE · WORKSHOP TEST"):mode==="official"?"OFFICIAL RACE · ATTEMPT RESERVED":"UNLIMITED PRACTICE";
  $("raceMessage").hidden=true;$("raceMessage").textContent="";
  $("raceLoading").hidden=false;$("raceLoadingText").textContent="Loading event…";$("raceRetryBack").hidden=true;
@@ -888,6 +902,7 @@ function exitRace(){
  const r=state.race;if(!r)return;
  if(r.mode==="official"&&!r.done&&!confirm("Leave this official race? The daily attempt remains used and will count as an unfinished result."))return;
  state.race=null;
+ setInvadersRaceHeader(false);
  eventModal.showModal();
  openEvent(r.game,r.day);
  if(pendingDemo&&!activeDemo){
@@ -918,6 +933,7 @@ async function refreshRaceResults(r){
  finally{if(state.race===r)$("raceResultsRefresh").disabled=false;}
 }
 function displayRaceResults(r,score,details){
+ setInvadersRaceHeader(false);
  $("raceResultsTitle").textContent=r.game.name;
  $("raceResultScore").textContent=score.toLocaleString(undefined,{maximumFractionDigits:3});
  $("raceResultUnit").textContent=r.game.measure==="seconds"?"SECONDS":"POINTS";
@@ -955,6 +971,13 @@ async function finishedGame(event){
  const r=state.race;
  if(!r||event.origin!==location.origin||event.source!==$("raceFrame").contentWindow)return;
  const payload=event.data;
+ if(payload?.type==="elflympics-invaders-hud"&&r.game.key==="santa-invaders"&&payload.game===r.game.key&&!r.done){
+  if(Number.isFinite(payload.score)&&payload.score>=0&&payload.score<=1000000000&&Number.isInteger(payload.lives)&&payload.lives>=0&&payload.lives<=3){
+   const score=$("invadersRaceScore"),lives=$("invadersRaceLives");
+   if(score&&lives){score.textContent=payload.score.toLocaleString();lives.textContent="♥ ".repeat(payload.lives).trim()||"—";}
+  }
+  return;
+ }
  if(payload?.type==="elflympics-exit"&&payload.game===r.game.key){exitRace();return;}
  if(r.done||!payload||payload.game!==r.game.key)return;
  const practiceComplete=payload.type==="elflympics-practice-complete"&&r.mode==="practice";

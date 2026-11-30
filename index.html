@@ -29,6 +29,20 @@ if (location.hostname === "chipbutt.github.io" && /^\/Advent2026\/?$/.test(locat
 
 </style>
 <link rel="stylesheet" href="./assets/elflympics-ui/opening.css?v=5-quote-intro">
+<style id="invadersRaceLayout">
+#raceDialog.invaders-active{width:min(100vw,540px);height:100dvh;max-width:100vw;max-height:100dvh;border-radius:0;margin:auto}
+#raceDialog.invaders-active .race-head{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:6px;padding:2px 6px;background:#0d3436;min-height:44px}
+#raceDialog.invaders-active .race-head>span{position:absolute;overflow:hidden;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap}
+#raceDialog.invaders-active #quitRace{grid-column:1;grid-row:1;min-height:38px;padding:5px 10px 9px;font-size:11px;white-space:nowrap}
+#invadersRaceStats{grid-column:2;grid-row:1;display:flex;align-items:center;justify-content:center;gap:clamp(10px,5vw,24px);min-width:0}
+#invadersRaceStats>div{text-align:center;min-width:0;line-height:1.05}
+#invadersRaceStats small{font-size:9px;letter-spacing:.08em;color:#c7e0e9}
+#invadersRaceStats strong{display:block;font:800 16px system-ui;color:#fff;font-variant-numeric:tabular-nums;white-space:nowrap}
+#invadersRaceLives{color:#ffb7b5!important}
+#raceDialog.invaders-active #invadersRaceSettings{grid-column:3;grid-row:1;width:43px;height:40px;padding:6px 9px 9px;border:1px solid transparent!important;border-image:var(--frost-button) 40 40 32 40 fill / 11px 12px 10px 12px / 0 stretch!important;background:transparent!important;outline:none!important;box-shadow:none!important}
+#invadersRaceSettings img{display:block;width:100%;height:100%;object-fit:contain;filter:brightness(.35) saturate(.7)}
+@media(max-width:350px){#invadersRaceStats{gap:8px}#invadersRaceStats strong{font-size:13px}#raceDialog.invaders-active #quitRace{font-size:10px;padding-inline:6px}}
+</style>
 </head><body class="elf-cozy-ui elf-w3 elf-frost-ui">
 <div id="workshopRibbon" class="workshop-ribbon" hidden>WORKSHOP W10.11 · ALL EVENTS UNLOCKED · NO LIVE DATA</div>
 <div class="app-shell">
@@ -111,5 +125,5 @@ if (location.hostname === "chipbutt.github.io" && /^\/Advent2026\/?$/.test(locat
     </nav>
   </section>
 </dialog><div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="./config.js?v=live-test-1"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=1" defer></script><script src="./games/jigsaw/scoring.js?v=1" defer></script><script src="./games/jigsaw/catalog.js?v=1" defer></script><script src="./games/jigsaw/picker.js?v=1" defer></script><script src="./app.js?v=tutorial-header-2026-1" defer></script>
+<script src="./config.js?v=live-test-1"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=1" defer></script><script src="./games/jigsaw/scoring.js?v=1" defer></script><script src="./games/jigsaw/catalog.js?v=1" defer></script><script src="./games/jigsaw/picker.js?v=1" defer></script><script src="./app.js?v=tutorial-header-2026-1-event5hud4" defer></script>
 </body></html>
