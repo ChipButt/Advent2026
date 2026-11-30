@@ -577,7 +577,7 @@ function showIntroPage(){
  const art=$("introJudgeArt");
  art.src="./assets/elflympics-ui/judges/"+judge+"-full-"+(side==="left"?"right":"left")+".png";
  art.alt=name;introStage.dataset.side=side;
- $("introJudgeName").textContent=name;$("introJudgeSpeech").textContent=copy;
+ $("introJudgeName").textContent="– "+(judge==="cal"?"Cal":"Ad");$("introJudgeSpeech").textContent="“"+copy+"”";
  $("judgeIntroNext").textContent=introPage===introLines.length-1?"Let the games begin!":"Next →";
  const back=$("judgeIntroBack");
  back.hidden=introPage===0&&!introReplay;
