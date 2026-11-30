@@ -61,11 +61,13 @@ const platforms=[], missionSites=[
 const sleigh={x:0,z:23}, targetCount=missionSites.length;
 const launch=new URLSearchParams(location.search), managed=launch.get('elfManaged')==='1';
 const goalZone=()=>state.gifts>=targetCount?'RETURN TO THE SLEIGH':'RECOVER THE STOLEN PRESENTS';
-function groundAt(x,z){
- if(state.insideSecret||state.house)return 0;
+function groundAt(x,z,foot=0){
+ if(state.insideSecret)return 0;
+ const inside=buildingAt(x,z);
+ if(inside&&foot<3.75)return 0;
  let y=0;
  for(const p of platforms)if(Math.abs(x-p.x)<=p.w/2&&Math.abs(z-p.z)<=p.d/2)y=Math.max(y,p.h);
- if(Math.abs(x-16)<=4.38&&Math.abs(z-16)<=3.85)y=Math.max(y,6.55-Math.abs(x-16)*.52);
+ if(foot>=3.75&&Math.abs(x-16)<=4.38&&Math.abs(z-16)<=3.85)y=Math.max(y,6.55-Math.abs(x-16)*.52);
  return y;
 }
 function atSleigh(){return !state.insideSecret&&!state.house&&hero&&Math.hypot(hero.group.position.x-sleigh.x,hero.group.position.z-sleigh.z)<2.25&&hero.group.position.y<1;}
@@ -115,8 +117,8 @@ function buildRescueTerrain(){
  stamp(world,'ROOFTOP TRAIL',24.1,2.9,22.2,3.2);
 }
 const workshopGifts=[],bonusGifts=[],mysteryLights=[];
-let secretRoom=null,cottageRoom=null,cottageGift=null,pursuer=null;
-const ROOM_Z=116,TREE_Z=111.5,HOUSE_BONUS=200,ALL_BONUS=400;
+let secretRoom=null;
+const HOUSE_BONUS=200,ALL_BONUS=400,TREE_Z=-1.55,DOOR_HALF=1.03;
 const mysteryKey='gamebox.christmasVillage.discoveries.v3';
 let discovered=new Set();
 try{discovered=new Set(JSON.parse(localStorage.getItem(mysteryKey)||'[]'));}catch{}
@@ -165,10 +167,19 @@ function buildCottage(x,z,variant=0,rot=0){
  const wall=variant%3===0?M.wall:variant%3===1?M.brick:M.cream;
  const roof=variant%3===0?M.greenRoof:variant%3===1?M.rooftop:M.blueRoof;
  const width=7.8,depth=6.6;
- box(g,M.stone,0,.28,0,8.4,.56,7.1);
- box(g,wall,0,2.1,0,width,3.8,depth);
+ box(g,M.stone,0,-.12,0,8.4,.2,7.1);
+ // Real walls with an actual open doorway.
+ box(g,wall,0,2.02,-3.2,width,4.04,.2);
+ for(const sx of [-1,1]){
+  box(g,wall,sx*3.8,2.02,0,.2,4.04,6.6);
+  box(g,wall,sx*2.5,2.02,3.2,2.8,4.04,.2);
+ }
+ box(g,wall,0,3.45,3.2,2.2,1.18,.2);
  for(const a of [-3.92,3.92])box(g,M.woodDark,a,2.14,0,.16,4,6.6);
- for(const b of [-3.34,3.34])box(g,M.woodDark,0,2.14,b,7.8,4,.13);
+ for(const z0 of [-3.34,3.34]){
+  box(g,M.woodDark,0,3.99,z0,7.8,.15,.13);
+  for(const sx of [-1,1])box(g,M.woodDark,sx*3.81,2,z0,.16,4,.13);
+ }
  for(const [xx,yy] of [[-2.1,2.35],[2.1,2.35]]){
   box(g,M.woodDark,xx,yy,3.34,1.4,1.65,.15);
   box(g,M.glass,xx,yy,3.44,1.15,1.37,.07);
@@ -176,14 +187,14 @@ function buildCottage(x,z,variant=0,rot=0){
   box(g,M.cream,xx,yy,3.52,1.25,.09,.09);
   box(g,M.snowLight,xx,1.48,3.51,1.63,.17,.32);
  }
- box(g,M.woodDark,0,1.24,3.46,1.63,2.55,.22);
- box(g,M.woodDark,0,1.25,3.59,1.32,2.38,.05);
- const door=new THREE.Group();door.position.set(-.66,0,3.67);g.add(door);
- box(door,M.wood,.66,1.25,0,1.32,2.38,.10);ball(door,M.gold,1.09,1.22,.08,.09);
- const wreath=mesh(door,new THREE.TorusGeometry(.33,.1,8,16),M.pine,.66,1.85,.10);
+ for(const sx of [-1,1])box(g,M.woodDark,sx*1.1,1.32,3.38,.13,2.64,.24);
+ box(g,M.woodDark,0,2.68,3.38,2.33,.16,.24);
+ const door=new THREE.Group();door.position.set(-1.04,0,3.42);g.add(door);
+ box(door,M.wood,1.04,1.29,0,2.08,2.58,.12);ball(door,M.gold,1.76,1.22,.09,.09);
+ const wreath=mesh(door,new THREE.TorusGeometry(.33,.1,8,16),M.pine,1.04,1.85,.10);
  wreath.castShadow=false;
  for(let k=0;k<5;k++){
-  const a=k*Math.PI*2/5;ball(door,k%2?M.red:M.gold,.66+Math.sin(a)*.32,1.85+Math.cos(a)*.32,.17,.075);
+  const a=k*Math.PI*2/5;ball(door,k%2?M.red:M.gold,1.04+Math.sin(a)*.32,1.85+Math.cos(a)*.32,.17,.075);
  }
  // Proper pitched double roof, snow shoulders, chimney, decorative gable trim.
  const incline=Math.atan2(2.3,4.45),len=Math.hypot(2.3,4.45);
@@ -197,6 +208,13 @@ function buildCottage(x,z,variant=0,rot=0){
    trim.rotation.z=-sign*incline;
   }
  }
+ // Close both pitched gables with solid triangular end walls.
+ const triangle=new THREE.BufferGeometry();
+ triangle.setAttribute('position',new THREE.Float32BufferAttribute([-4.12,4.02,0,4.12,4.02,0,0,6.39,0],3));triangle.computeVertexNormals();
+ for(const ez of [-3.32,3.32]){
+  const gable=new THREE.Mesh(triangle,wall.clone());gable.material.side=THREE.DoubleSide;gable.position.z=ez;gable.castShadow=true;gable.receiveShadow=true;g.add(gable);
+  box(g,M.woodDark,0,4.92,ez+(ez>0?.03:-.03),.15,1.83,.12);
+ }
  box(g,M.woodDark,0,6.24,0,.27,.36,7.88);
  box(g,M.snowLight,0,6.49,0,.65,.15,8.12);
  box(g,M.brick,2.55,6.2,-1.8,.78,1.7,.75);
@@ -205,12 +223,12 @@ function buildCottage(x,z,variant=0,rot=0){
   const bx=-3.5+k*7/13;
   ball(g,[M.red,M.green,M.gold,M.glass][k%4],bx,3.98,3.64,.14);
  }
- const porch=box(g,M.wood,0,.2,4,2.45,.25,1.95);porch.castShadow=false;
+ const porch=box(g,M.wood,0,.01,4,2.45,.08,1.95);porch.castShadow=false;
  const snowbank=ball(g,M.snowShade,-3.5,.25,3.25,.6);
  snowbank.scale.y=.32;
  // Collide with actual walls, not roof or porch overhang.
   const turned=Math.abs(Math.sin(rot))>.7;
-  const house={x,z,hx:turned?3.3:3.9,hz:turned?3.9:3.3,group:g,door,baseX:x,baseZ:z,dx:Math.sin(rot),dz:Math.cos(rot),delivered:false,opacity:1,parts:[]};
+  const house={x,z,hx:turned?3.3:3.9,hz:turned?3.9:3.3,group:g,door,baseX:x,baseZ:z,dx:Math.sin(rot),dz:Math.cos(rot),delivered:false,opacity:1,parts:[],interior:null};
   g.traverse(part=>{
    if(!part.isMesh)return;
    const unique=m=>{const c=m.clone();c.transparent=true;c.depthWrite=true;return c;};
@@ -448,7 +466,7 @@ async function loadActor(kind,x,z,height=2.15,enemy=0){
     if(/boot|shoe|belt|leather/.test(name)){c.color.set('#49362f');c.map=null;}
     else if(/trim|fur|white|wool/.test(name)){c.color.set('#fff4e0');c.map=null;}
     else if(/hat|tunic|jacket|robe|shirt|coat|cloth|fabric|outfit|body/.test(name)){
-     c.color.set(/hat|sleeve|trouser|pant/.test(name)?'#176247':'#be2f3b');c.map=null;
+     c.color.set(/sleeve|trouser|pant/.test(name)?'#176247':'#be2f3b');c.map=null;
     }else if(m.color){
      const {r,g,b}=m.color;
      if(b>r*1.2&&b>g*1.06&&b>.21){c.color.set('#be3040');c.map=null;}
@@ -472,7 +490,7 @@ async function loadActor(kind,x,z,height=2.15,enemy=0){
   const recolor=m=>{
    const q=m.clone(),name=(m.name+' '+n.name).toLowerCase();
    if(/eye|teeth|mouth/.test(name))return q;
-   if(/skin|face|ear|nose/.test(name))q.color.set(enemy>2?'#72b742':'#b2d582');
+   if(/skin|face|ear|nose|hair/.test(name))return q;
    else if(/boot|shoe|belt|leather/.test(name))q.color.set('#252438');
    else if(/trim|fur|white|wool/.test(name))q.color.set('#d4d2d0');
    else if(/hair/.test(name))q.color.set('#27492b');
@@ -483,19 +501,17 @@ async function loadActor(kind,x,z,height=2.15,enemy=0){
  });
  const group=new THREE.Group();group.position.set(x,0,z);
  const face=new THREE.Group();face.rotation.y=Math.PI;face.add(asset);group.add(face);scene.add(group);
- // Avoid a double hat. Replace only independently identifiable headwear.
- let oldHat=false,head=null;
+ // Preserve the complete original elf geometry: hat, hair, ears and scalp.
+ // Recolour only the original hat material; never hide or attach another mesh.
  asset.traverse(n=>{
-  if(!head&&n.isBone&&/head/i.test(n.name))head=n;
-  if(n.isMesh&&/^(?:.*[_ .-])?(?:hat|cap|headwear)(?:[_ .-].*)?$/i.test(n.name)&&!n.isSkinnedMesh){n.visible=false;oldHat=true;return;}
-  if(n.isMesh)for(const m of (Array.isArray(n.material)?n.material:[n.material]))if(/hat|headwear|cap/i.test(m.name||'')){m.visible=false;oldHat=true;}
+  if(!n.isMesh)return;
+  for(const m of (Array.isArray(n.material)?n.material:[n.material])){
+   m.visible=true;
+   const name=(m.name||'').toLowerCase().trim();
+   if(/^(hat|cap|headwear)(?:[_. -](?:main|fabric|cloth|body|color|colour|\d+))?$/.test(name)){m.color?.set(enemy?'#69305d':'#c52e36');m.needsUpdate=true;}
+   else if(/^(?:hat|cap)[_. -](?:trim|fur|pom|pompon|pompom)$/.test(name)){m.color?.set('#fff5e3');m.needsUpdate=true;}
+  }
  });
- if(oldHat){
-  const hat=new THREE.Group();hat.position.set(0,height*.86,0);face.add(hat);
-  const color=mat(enemy?'#78264e':'#c82f37'),fur=mat('#fff4e0');
-  cylinder(hat,fur,0,.035,0,.32,.12);const cap=cone(hat,color,.06,.30,0,.31,.56);cap.rotation.z=-.32;ball(hat,fur,.16,.54,0,.105);
-  if(head){group.updateMatrixWorld(true);head.attach(hat);}
- }
  const mixer=a.animations.length?new THREE.AnimationMixer(asset):null;
  const result={kind,group,face,mixer,assetAnimations:a.animations,playing:'',action:null};
  playAnim(result,'idle');
@@ -559,24 +575,28 @@ function makeGift(i){
  }
  return g;
 }
+function localHouse(b,x,z){const dx=x-b.x,dz=z-b.z;return {x:dx*b.dz-dz*b.dx,z:dx*b.dx+dz*b.dz};}
+function housePoint(b,x,z){return {x:b.x+x*b.dz+z*b.dx,z:b.z-x*b.dx+z*b.dz};}
+function buildingAt(x,z){return buildings.find(b=>{const p=localHouse(b,x,z);return Math.abs(p.x)<3.9&&Math.abs(p.z)<3.3;})||null;}
+function rectHit(x,z,r,cx,cz,hx,hz){const dx=Math.max(Math.abs(x-cx)-hx,0),dz=Math.max(Math.abs(z-cz)-hz,0);return dx*dx+dz*dz<r*r;}
 function canWalk(x,z,r=.38,foot=0){
- if(state.house){if(x<=-5.75+r||x>=5.75-r||z<=108.25+r||z>=123.75-r)return false;return Math.hypot(x,z-TREE_Z)>1.05+r||foot>3.4;}
  if(state.insideSecret)return x>-6.85+r&&x<6.85-r&&z>68.1+r&&z<89.8-r;
  if(x<-33+r||x>33-r||z<-33+r||z>33-r)return false;
- if(groundAt(x,z)>foot+.22)return false;
+ if(groundAt(x,z,foot)>foot+.22)return false;
  for(const b of buildings){
-  const dx=Math.max(Math.abs(x-b.x)-b.hx,0),dz=Math.max(Math.abs(z-b.z)-b.hz,0);
-  if(dx*dx+dz*dz<r*r||Math.abs(x-b.x)<b.hx&&Math.abs(z-b.z)<b.hz){
-   if(b.x===16&&b.z===16&&foot>=4.05&&foot>=groundAt(x,z)-.22)continue;
-   return false;
-  }
+  const p=localHouse(b,x,z);
+  if(Math.abs(p.x)>4.4+r||Math.abs(p.z)>3.9+r)continue;
+  if(b.x===16&&b.z===16&&foot>=4.05&&foot>=groundAt(x,z,foot)-.22)continue;
+  if(foot>=4.05&&Math.abs(p.x)<3.9&&Math.abs(p.z)<3.3)return false;
+  if(rectHit(p.x,p.z,r,0,-3.24,3.9,.15)||rectHit(p.x,p.z,r,3.84,0,.15,3.3)||rectHit(p.x,p.z,r,-3.84,0,.15,3.3))return false;
+  if(rectHit(p.x,p.z,r,2.48,3.24,1.45,.18)||rectHit(p.x,p.z,r,-2.48,3.24,1.45,.18))return false;
+  if(foot<2.7&&Math.hypot(p.x,p.z-TREE_Z)<.83+r)return false;
+  if(foot<1.2&&([-2.8,2.8].some(a=>rectHit(p.x,p.z,r,a,-2.45,.55,.38))))return false;
  }
- for(const t of treeBlockers){
-  const dx=x-t.x,dz=z-t.z;
-  if(dx*dx+dz*dz<(t.radius+r)*(t.radius+r)&&foot<(t.height||3))return false;
- }
+ for(const t of treeBlockers){const dx=x-t.x,dz=z-t.z;if(dx*dx+dz*dz<(t.radius+r)*(t.radius+r)&&foot<(t.height||3))return false;}
  return true;
 }
+function clearPath(ax,az,bx,bz,r=.45,foot=0){const len=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(len/.28));for(let i=1;i<=n;i++)if(!canWalk(ax+(bx-ax)*i/n,az+(bz-az)*i/n,r,foot))return false;return true;}
 function activateGift(item){
  const site=missionSites[item.i];
  if(!site)return;
@@ -649,80 +669,54 @@ function rememberSecret(secret){
  return true;
 }
 function buildCottageInterior(){
- const room=new THREE.Group();room.position.set(0,0,ROOM_Z);scene.add(room);room.visible=false;cottageRoom=room;
- box(room,M.wood,0,-.11,0,12,.2,16);
- for(let i=0;i<12;i++)box(room,M.woodDark,-5.5+i,.006,0,.025,.015,15.8);
- const plaster=mat('#f6dfb8'),beams=mat('#754735');box(room,plaster,0,1.8,-8,12,3.6,.3);
- for(const x of [-6,6]){box(room,plaster,x,.68,0,.3,1.36,16);box(room,beams,x,1.38,0,.39,.12,16);}
- for(const x of [-3.7,3.7])box(room,plaster,x,.68,8,4.6,1.36,.3);
- for(const x of [-5.7,0,5.7])box(room,beams,x,1.8,-7.77,.19,3.6,.25);
- for(const x of [-3.8,3.8]){box(room,M.woodDark,x,2.18,-7.77,2.45,2.05,.15);box(room,M.glass,x,2.18,-7.65,2.1,1.72,.09);box(room,beams,x,2.18,-7.55,.09,1.8,.10);box(room,beams,x,2.18,-7.55,2.2,.09,.10);}
- const rug=mesh(room,new THREE.PlaneGeometry(4.7,9.4),M.red,0,.024,1.1);rug.rotation.x=-Math.PI/2;rug.castShadow=false;
- for(const x of [-2.22,2.22])box(room,M.gold,x,.045,1.1,.07,.035,9.2);
- const tz=TREE_Z-ROOM_Z;cylinder(room,M.wood,0,.37,tz,.18,.74);
- for(let j=0;j<4;j++)cone(room,j%2?M.green:M.pine,0,.95+j*.69,tz,1.36-j*.23,1.58);
- for(let i=0;i<24;i++){const y=.85+(i%6)*.45,a=i*2.4,r=Math.max(.27,1.26-y*.28);ball(room,[M.gold,M.red,M.glass][i%3],Math.cos(a)*r,y,tz+Math.sin(a)*r,.11);}
- mesh(room,new THREE.OctahedronGeometry(.28),M.gold,0,3.67,tz);
- const ring=mesh(room,new THREE.RingGeometry(1.55,1.67,40),new THREE.MeshBasicMaterial({color:'#ffdc78',side:THREE.DoubleSide}),0,.045,tz);ring.rotation.x=-Math.PI/2;ring.castShadow=false;
- cottageGift=makeGift(12);cottageGift.scale.setScalar(.72);cottageGift.position.set(1.2,0,tz+.7);room.add(cottageGift);cottageGift.visible=false;
- for(const x of [-4.4,4.4]){box(room,M.woodDark,x,.55,-6.6,1.8,1.1,1.4);box(room,M.gold,x,1.13,-6.6,1.9,.09,1.5);ball(room,M.glass,x,1.46,-6.6,.25);}
- const exit=mesh(room,new THREE.RingGeometry(.9,1.06,32),new THREE.MeshBasicMaterial({color:'#bcf2d2',side:THREE.DoubleSide}),0,.045,6.4);exit.rotation.x=-Math.PI/2;exit.castShadow=false;
- stamp(room,'EXIT',0,1.3,7.8,1.65);const light=new THREE.PointLight('#ffd6a0',5.8,24,2);light.position.set(0,4,0);room.add(light);
+ for(const b of buildings){
+  const room=new THREE.Group();b.group.add(room);b.interior=room;
+  box(room,M.wood,0,-.005,0,7.5,.06,6.3);
+  for(let i=0;i<9;i++)box(room,M.woodDark,-3.3+i*.82,.033,0,.025,.012,6.15);
+  const rug=mesh(room,new THREE.PlaneGeometry(2.8,3.45),M.red,0,.042,.83);rug.rotation.x=-Math.PI/2;rug.castShadow=false;
+  for(const x of [-1.32,1.32])box(room,M.gold,x,.052,.83,.045,.022,3.36);
+  cylinder(room,M.wood,0,.25,TREE_Z,.14,.5);
+  for(let j=0;j<4;j++)cone(room,j%2?M.green:M.pine,0,.64+j*.48,TREE_Z,1.03-j*.18,1.12);
+  for(let i=0;i<20;i++){const y=.63+(i%5)*.36,a=i*2.4,r=Math.max(.19,.95-y*.28);ball(room,[M.gold,M.red,M.glass][i%3],Math.cos(a)*r,y,TREE_Z+Math.sin(a)*r,.075);}
+  mesh(room,new THREE.OctahedronGeometry(.19),M.gold,0,2.65,TREE_Z);
+  const ring=mesh(room,new THREE.RingGeometry(1.1,1.18,36),new THREE.MeshBasicMaterial({color:'#ffdc78',side:THREE.DoubleSide}),0,.055,TREE_Z);ring.rotation.x=-Math.PI/2;ring.castShadow=false;b.ring=ring;
+  b.gift=makeGift(12);b.gift.scale.setScalar(.47);b.gift.position.set(.78,.03,TREE_Z+.58);room.add(b.gift);b.gift.visible=false;
+  for(const x of [-2.8,2.8]){box(room,M.woodDark,x,.39,-2.45,1.1,.78,.76);box(room,M.gold,x,.81,-2.45,1.14,.06,.8);ball(room,M.glass,x,1.02,-2.45,.16);}
+  const light=new THREE.PointLight('#ffd6a0',2.5,7,2);light.position.set(0,2.8,0);room.add(light);light.visible=false;b.interiorLight=light;
+ }
 }
 const doorX=b=>b.x+b.dx*4.35,doorZ=b=>b.z+b.dz*4.35;
-function cottageAction(){
- if(!hero||state.playMode!=='challenge'||state.insideSecret)return null;
- const p=hero.group.position;
- if(state.house){
-  if(p.z>120.8&&Math.abs(p.x)<2.2)return {type:'exit'};
-  if(!state.house.delivered&&state.gifts>state.houseCount&&Math.hypot(p.x,p.z-TREE_Z)<2.55&&p.y<.65)return {type:'place'};
-  return null;
- }
- if(p.y>.65)return null;
- const b=buildings.find(b=>Math.hypot(p.x-doorX(b),p.z-doorZ(b))<1.65);return b?{type:'enter',b}:null;
-}
 function updateCottageDoors(dt){
- for(const b of buildings){const p=hero.group.position,open=state.house===b||(!state.house&&!state.insideSecret&&p.y<.8&&Math.hypot(p.x-doorX(b),p.z-doorZ(b))<3.2);b.door.rotation.y+=((open?-Math.PI*.62:0)-b.door.rotation.y)*Math.min(1,dt*8);}
-}
-function enterCottage(b){
- if(state.house||!cottageRoom)return;
+ if(!hero)return;
  const p=hero.group.position;
- const candidates=foes.filter(f=>Math.hypot(f.group.position.x-doorX(b),f.group.position.z-doorZ(b))<10&&(f.chasing||Math.hypot(f.group.position.x-p.x,f.group.position.z-p.z)<6));
- candidates.sort((a,c)=>Math.hypot(a.group.position.x-p.x,a.group.position.z-p.z)-Math.hypot(c.group.position.x-p.x,c.group.position.z-p.z));
- pursuer=candidates.length?{f:candidates[0],entered:false,origin:candidates[0].group.position.clone()}:null;
- state.houseThreatAt=state.elapsed+2.6;state.house=b;cottageRoom.visible=true;cottageGift.visible=b.delivered;
- hero.group.position.set(0,0,120.6);hero.group.rotation.y=0;state.grounded=true;state.jumpVel=0;canvasYaw=0;cameraReady=false;state.near=null;state.chase=false;
- if(pursuer)toast('A MISCHIEF ELF IS FOLLOWING!',2);else if(!b.delivered&&state.gifts<=state.houseCount)toast('FIND A PRESENT FIRST',1.6);
+ for(const b of buildings){
+  const inside=buildingAt(p.x,p.z)===b&&p.y<3.75;
+  const near=p.y<3&&Math.hypot(p.x-doorX(b),p.z-doorZ(b))<3.2;
+  const enemyNear=foes.some(f=>Math.hypot(f.group.position.x-doorX(b),f.group.position.z-doorZ(b))<2.7||buildingAt(f.group.position.x,f.group.position.z)===b);
+  const target=inside||near||enemyNear?-Math.PI*.56:0;
+  b.door.rotation.y+=(target-b.door.rotation.y)*Math.min(1,dt*22);
+  if(b.interiorLight)b.interiorLight.visible=inside;
+ }
 }
-function leaveCottage(){
- const b=state.house;if(!b)return;
- if(pursuer?.entered){const f=pursuer.f;f.group.position.copy(pursuer.origin);f.path=[];f.pathTimer=0;f.attackTime=0;f.face.position.z=0;f.face.rotation.x=0;f.face.rotation.z=0;if(f.swipe)f.swipe.visible=false;}
- pursuer=null;state.house=null;cottageRoom.visible=false;
- hero.group.position.set(doorX(b)+b.dx*.7,0,doorZ(b)+b.dz*.7);canvasYaw=Math.atan2(-b.dx,-b.dz);hero.group.rotation.y=canvasYaw;state.grounded=true;state.jumpVel=0;cameraReady=false;state.invulnerable=Math.max(state.invulnerable,.7);
+function updateCottageState(){
+ const p=hero.group.position;state.house=state.insideSecret||p.y>=3.75?null:buildingAt(p.x,p.z);
+ const b=state.house;
+ if(!b||state.playMode!=='challenge'||b.delivered||state.gifts<=state.houseCount||p.y>.7)return;
+ const local=localHouse(b,p.x,p.z);
+ if(Math.hypot(local.x,local.z-TREE_Z)<1.65)placeCottageGift();
 }
 function placeCottageGift(){
  const b=state.house;if(!b||b.delivered||state.gifts<=state.houseCount)return;
- b.delivered=true;state.houseCount++;cottageGift.visible=true;
+ b.delivered=true;state.houseCount++;b.gift.visible=true;b.ring.material.color.set('#95e4a8');
  const points=HOUSE_BONUS+(state.houseCount===buildings.length?ALL_BONUS:0);
- state.score+=points;pickupSparkles(1.3,TREE_Z+.7);toast('TREE DELIVERED! +'+points,1.8);updateHud();
-}
-function cottagePursuit(dt){
- if(!pursuer){state.chase=false;$('danger').classList.remove('visible');return;}
- const f=pursuer.f,p=hero.group.position,q=f.group.position;
- if(!pursuer.entered){if(state.elapsed<state.houseThreatAt)return;pursuer.entered=true;q.set(0,0,122.6);f.cooldown=0;f.attackTime=0;f.path=[];}
- const d=Math.hypot(p.x-q.x,p.z-q.z);state.chase=true;f.cooldown=Math.max(0,(f.cooldown||0)-dt);
- if(d<1.9&&f.cooldown===0){f.cooldown=2.1;damageHero(f);playAnim(f,'attack');}
- else if(d>1.45){const dx=(p.x-q.x)/d*3.05*dt,dz=(p.z-q.z)/d*3.05*dt;let moved=false;if(canWalk(q.x+dx,q.z,.48)){q.x+=dx;moved=true;}if(canWalk(q.x,q.z+dz,.48)){q.z+=dz;moved=true;}if(!moved){const side=p.x>=q.x?1:-1;if(canWalk(q.x+side*dt*3,q.z,.48))q.x+=side*dt*3;}f.group.rotation.y=Math.atan2(-dx,-dz);playAnim(f,'run');}
- f.mixer?.update(dt);$('danger').classList.add('visible');$('danger').textContent='MISCHIEF ELF INSIDE';
+ const p=housePoint(b,.78,TREE_Z+.58);
+ state.score+=points;pickupSparkles(p.x,p.z);toast('TREE DELIVERED! +'+points,1.8);updateHud();
 }
 function interact(){
  if(state.mode!=='running')return;
- const action=cottageAction();if(action){if(action.type==='enter')enterCottage(action.b);else if(action.type==='exit')leaveCottage();else placeCottageGift();return;}
  if(state.playMode==='challenge'&&state.gifts>=targetCount&&atSleigh()){deliver();return;}
- const gift=nearGift();
- if(gift){collect(gift);return;}
- const secret=nearSecret();
- if(!secret)return;
+ const gift=nearGift();if(gift){collect(gift);return;}
+ const secret=nearSecret();if(!secret)return;
  if(secret.id==='exit'){exitSecretWorkshop();return;}
  openEncounter(secret);
 }
@@ -925,11 +919,11 @@ function varyVillage(){
 }
 function resetRun(chosenMode=state.playMode){
  state.playMode=managed?'challenge':typeof chosenMode==='string'?chosenMode:state.playMode;
- if(state.house)leaveCottage();
- state.house=null;state.houseCount=0;state.sleighGifts=0;pursuer=null;if(cottageRoom)cottageRoom.visible=false;for(const b of buildings){b.delivered=false;b.door.rotation.y=0;}
+ state.house=null;state.houseCount=0;state.sleighGifts=0;
+ for(const b of buildings){b.delivered=false;b.door.rotation.y=0;if(b.gift)b.gift.visible=false;if(b.ring)b.ring.material.color.set('#ffdc78');}
  state.mode='running';state.time=240;state.elapsed=0;state.score=0;state.gifts=0;state.lives=3;
  state.stamina=100;state.invulnerable=0;state.jump=0;state.jumpVel=0;state.grounded=true;state.delivered=false;keys.clear();joyX=joyY=0;touchSprint=false;
- state.near=null;state.nearSecret=null;state.chase=false;state.hitTime=0;state.deathTime=0;state.chain=0;state.lastPickup=-50;
+ state.near=null;state.nearSecret=null;state.lastAutoSecret=null;state.chase=false;state.hitTime=0;state.deathTime=0;state.chain=0;state.lastPickup=-50;
  state.freezeUntil=0;state.hiddenUntil=0;state.nextSurprise=44+Math.random()*27;state.insideSecret=false;
  scene.background.set('#abcdd7');
  for(const bonus of bonusGifts)scene.remove(bonus.group);
@@ -947,7 +941,7 @@ function resetRun(chosenMode=state.playMode){
   const sites=[[-25,-17],[25,-17],[-26,15],[26,17]];
   f.group.position.set(sites[i][0],0,sites[i][1]);
   f.patrol=i;f.path=[];f.pathTimer=0;f.chasing=false;f.lost=0;
-   f.cooldown=0;f.attackTime=0;f.attackElapsed=0;f.didStrike=false;
+   f.cooldown=0;f.attackTime=0;f.attackElapsed=0;f.didStrike=false;f.distractedUntil=0;f.decoyCooldown=0;f.decoy=null;
    f.face.rotation.x=0;f.face.rotation.z=0;f.face.position.set(0,0,0);
    if(f.swipe)f.swipe.visible=false;
    f.playing='';playAnim(f,'idle');
@@ -999,7 +993,7 @@ function damageHero(f){
  if(state.mode!=='running'||state.invulnerable>0)return;
  const p=hero.group.position,q=f.group.position;
  const distance=Math.hypot(p.x-q.x,p.z-q.z);
- if(distance>2.12||Math.abs(p.y-q.y)>1.15)return; // attacks can miss if the player escaped the swipe
+ if(distance>2.12||Math.abs(p.y-q.y)>1.15||!clearPath(q.x,q.z,p.x,p.z,.08,Math.min(p.y,q.y)))return; // attacks can miss if the player escaped the swipe
  state.invulnerable=2.3;state.hitTime=.58;state.lives--;
  const nx=(p.x-q.x)/Math.max(distance,.001),nz=(p.z-q.z)/Math.max(distance,.001);
  const bx=p.x+nx*2.2,bz=p.z+nz*2.2;
@@ -1011,7 +1005,6 @@ function damageHero(f){
 }
 function updateFoes(dt){
  if(!hero)return;
- if(state.house){cottagePursuit(dt);return;}
  if(state.insideSecret||state.elapsed<state.freezeUntil||state.elapsed<state.hiddenUntil){
   for(const f of foes){
    f.attackTime=0;f.chasing=false;f.face.position.z=0;f.face.rotation.x=0;f.face.rotation.z=0;
@@ -1026,6 +1019,15 @@ function updateFoes(dt){
   const x=f.group.position.x,z=f.group.position.z;
   const d=Math.hypot(px-x,pz-z), sameHeight=Math.abs(hero.group.position.y-f.group.position.y)<1.25;
   nearest=Math.min(nearest,sameHeight?d:99);
+  const currentHouse=buildingAt(x,z),playerHouse=hero.group.position.y<3.75?buildingAt(px,pz):null;
+  if(f.chasing&&state.elapsed>=(f.decoyCooldown||0)&&!currentHouse&&!playerHouse){
+   const deer=ambientAnimals.find(a=>Math.hypot(a.group.position.x-x,a.group.position.z-z)<3.0&&Math.hypot(a.group.position.x-px,a.group.position.z-pz)<4.5&&clearPath(x,z,a.group.position.x,a.group.position.z,.25));
+   if(deer){f.decoy=deer;f.distractedUntil=state.elapsed+4.2;f.decoyCooldown=state.elapsed+14;f.chasing=false;f.attackTime=0;f.path=[];f.pathTimer=0;f.face.position.z=0;f.face.rotation.x=f.face.rotation.z=0;if(f.swipe)f.swipe.visible=false;toast('REINDEER DECOY!',1.5);}
+  }
+  if(state.elapsed<(f.distractedUntil||0)){
+   const deer=f.decoy?.group.position;if(deer){const a=Math.atan2(x-deer.x,z-deer.z);f.group.rotation.y=a;}
+   playAnim(f,'idle');f.mixer?.update(dt);continue;
+  }
   if(d<13.3){f.chasing=true;f.lost=0;}
   else if(f.chasing){f.lost+=dt;if(f.lost>4.5&&d>19)f.chasing=false;}
   if(f.chasing)anyChase=true;
@@ -1034,7 +1036,7 @@ function updateFoes(dt){
   const current=patrol[f.patrol%patrol.length];
   const target=f.chasing?[px,pz]:current;
   if(!f.chasing&&Math.hypot(current[0]-x,current[1]-z)<2.3)f.patrol=(f.patrol+1+f.index)%patrol.length;
-  if(!f.attackTime&&sameHeight&&d<2.02&&f.cooldown<=0){
+  if(!f.attackTime&&sameHeight&&d<2.02&&f.cooldown<=0&&clearPath(x,z,px,pz,.08,0)){
    f.attackTime=.67;f.attackElapsed=0;f.didStrike=false;f.cooldown=2.1;
   }
   if(f.attackTime>0){
@@ -1056,12 +1058,22 @@ function updateFoes(dt){
     if(f.swipe)f.swipe.visible=false;
    }
   }else{
-   f.pathTimer-=dt;
-   if(f.pathTimer<=0||!f.path.length){
-    f.path=findRoute(x,z,target[0],target[1]);f.pathTimer=f.chasing?.53:1.8;
+   const targetHouse=buildingAt(target[0],target[1]);
+   let goal=target;
+   if(currentHouse&&currentHouse!==targetHouse){
+    const p=localHouse(currentHouse,x,z);const w=housePoint(currentHouse,0,p.z<2.0?2.55:4.85);goal=[w.x,w.z];
+   }else if(targetHouse&&!currentHouse){
+    const p=localHouse(targetHouse,x,z);
+    const w=Math.abs(p.x)<.48&&p.z<5.25&&p.z>3.0?housePoint(targetHouse,0,2.45):housePoint(targetHouse,0,4.85);
+    goal=[w.x,w.z];
    }
-   while(f.path.length&&Math.hypot(f.path[0][0]-x,f.path[0][1]-z)<.7)f.path.shift();
-   const to=f.path[0]||target,dx=to[0]-x,dz=to[1]-z,len=Math.hypot(dx,dz);
+   f.pathTimer-=dt;
+   const direct=clearPath(x,z,goal[0],goal[1],.52);
+   if(direct){f.path=[];}else if(f.pathTimer<=0||!f.path.length){
+    f.path=findRoute(x,z,goal[0],goal[1]);f.pathTimer=f.chasing?.45:1.5;
+   }
+   while(f.path.length&&Math.hypot(f.path[0][0]-x,f.path[0][1]-z)<.45)f.path.shift();
+   const to=direct?goal:(f.path[0]||goal),dx=to[0]-x,dz=to[1]-z,len=Math.hypot(dx,dz);
    if(len>.08){
     const speed=f.chasing?Math.min(4.55,3.1+state.elapsed/130):1.75;
     const stepx=dx/len*speed*dt,stepz=dz/len*speed*dt;
@@ -1102,22 +1114,19 @@ function updateVisibility(dt){
    if(Math.hypot(point.x-player.x,point.z-player.z)<13&&crossesHouse(eye,point,h)){occludes=true;break;}
   }
   if(hero.group.position.y>3.8&&h.x===16&&h.z===16)occludes=false;
-  const target=occludes?.17:1;
+  const target=state.house===h?0:occludes?.17:1;
   const next=h.opacity+(target-h.opacity)*Math.min(1,dt*12);
-  if(Math.abs(next-h.opacity)<.001)continue;
+  if(Math.abs(next-h.opacity)<.001&&!(target===0&&next<.04))continue;
   h.opacity=next;
   for(const part of h.parts){
    for(const m of (Array.isArray(part.material)?part.material:[part.material])){
     m.opacity=next;m.depthWrite=next>.97;
    }
-   part.castShadow=next>.7;
+   part.visible=target!==0||next>.04;part.castShadow=next>.7;
   }
  }
 }
 function drawMap(){
- if(state.house){
-  const w=map.width,h=map.height,X=x=>(x+6)/12*w,Z=z=>(z-108)/16*h;ctx.fillStyle='#835b46';ctx.fillRect(0,0,w,h);ctx.fillStyle='#c9a080';ctx.fillRect(5,5,w-10,h-10);ctx.fillStyle=state.house.delivered?'#e0b04a':'#267b64';ctx.beginPath();ctx.arc(X(0),Z(TREE_Z),9,0,Math.PI*2);ctx.fill();ctx.fillStyle='#9ce2b3';ctx.fillRect(X(0)-6,Z(122)-4,12,8);if(pursuer?.entered){ctx.fillStyle='#ab3040';ctx.beginPath();ctx.arc(X(pursuer.f.group.position.x),Z(pursuer.f.group.position.z),5,0,Math.PI*2);ctx.fill();}ctx.fillStyle='#183d55';ctx.beginPath();ctx.arc(X(hero.group.position.x),Z(hero.group.position.z),5,0,Math.PI*2);ctx.fill();return;
- }
  if(state.insideSecret){
   const w=map.width,h=map.height,xx=x=>(x+7.5)/15*w,zz=z=>(z-67.5)/23*h;
   ctx.clearRect(0,0,w,h);
@@ -1186,7 +1195,6 @@ canvas.addEventListener('pointermove',e=>{
 });
 canvas.addEventListener('pointerup',e=>{if(e.pointerId===lookPointer)lookPointer=null;});
 canvas.addEventListener('pointercancel',e=>{if(e.pointerId===lookPointer)lookPointer=null;});
-$('takeBtn').addEventListener('click',interact);
 $('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jump();});
 $('jumpBtn').addEventListener('click',e=>{if(e.detail===0)jump();});
 const runBtn=$('runBtn');
@@ -1244,7 +1252,7 @@ function tick(){
   if(!state.grounded){state.jumpVel-=19.5*dt;p.y+=state.jumpVel*dt;}
   if(canWalk(p.x+dx,p.z,.38,p.y))p.x+=dx;
   if(canWalk(p.x,p.z+dz,.38,p.y))p.z+=dz;
-  const surface=groundAt(p.x,p.z);
+  const surface=groundAt(p.x,p.z,p.y);
   if(state.jumpVel<=0&&p.y<=surface+.20){p.y=surface;state.jumpVel=0;state.grounded=true;}
   else if(state.grounded&&p.y>surface+.20){state.grounded=false;state.jumpVel=0;}
   state.jump=state.grounded?0:1;
@@ -1258,16 +1266,15 @@ function tick(){
   hero.face.rotation.z=state.hitTime>0?Math.sin(state.hitTime/.58*Math.PI)*.2:0;
   playAnim(hero,state.hitTime>0?'hit':state.jump>.02?'jump':magnitude>.07?'run':'idle');
   hero.mixer?.update(dt*(sprint?1.3:1));
-  state.near=nearGift();state.nearSecret=nearSecret();updateCottageDoors(dt);const houseAction=cottageAction();
+  updateCottageState();updateCottageDoors(dt);
+  state.near=nearGift();state.nearSecret=nearSecret();
   const canDeliver=state.playMode==='challenge'&&state.gifts>=targetCount&&atSleigh();
-  const available=canDeliver||houseAction||state.near||state.nearSecret;
-  $('takeBtn').disabled=!available;
-  $('actionWord').textContent=canDeliver?'LOAD':houseAction?({enter:'ENTER',exit:'EXIT',place:'PLACE'}[houseAction.type]):state.near?'GIFT':'LOOK';
-  $('actionGlyph').textContent=canDeliver?'✓':houseAction?(houseAction.type==='place'?'✦':'⌂'):state.near?'✦':'⌕';
-  $('prompt').textContent=canDeliver?'LOAD SANTA’S SLEIGH':houseAction?({enter:'ENTER COTTAGE',exit:'LEAVE COTTAGE',place:'PLACE UNDER TREE'}[houseAction.type]):state.near?'COLLECT PRESENT':state.nearSecret?'SOMETHING UNUSUAL':'';
   if(canDeliver){deliver();return;}
-  $('prompt').classList.toggle('visible',Boolean(available));
-  if(state.near&&Math.hypot(state.near.x-hero.group.position.x,state.near.z-hero.group.position.z)<1.0)collect(state.near);
+  if(state.near&&Math.hypot(state.near.x-p.x,state.near.z-p.z)<1.22)collect(state.near);
+  // Free exploration secrets are also proximity-based; no third action button.
+  if(state.playMode==='explore'&&state.nearSecret&&magnitude>.1){
+   const id=state.nearSecret.id;if(state.lastAutoSecret!==id){state.lastAutoSecret=id;interact();}
+  }else if(!state.nearSecret)state.lastAutoSecret=null;
   for(const g of [...gifts,...bonusGifts,...workshopGifts]){
    if(g.bonus&&state.elapsed>g.expiresAt){
     scene.remove(g.group);g.active=false;continue;
@@ -1291,7 +1298,7 @@ function tick(){
   // Physical collapse remains visible even on models that have no death clip.
   hero.mixer?.update(dt);
  if(!hero.assetAnimations.some(c=>/death|die|dying|fall/i.test(c.name))){hero.face.rotation.z=p*Math.PI*.47;hero.face.position.y=p*.55;}
- hero.group.position.y=groundAt(hero.group.position.x,hero.group.position.z);hero.group.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(hero.face,true);if(Number.isFinite(bounds.min.y)&&bounds.min.y<hero.group.position.y+.02)hero.face.position.y+=hero.group.position.y+.02-bounds.min.y;
+ hero.group.position.y=groundAt(hero.group.position.x,hero.group.position.z,hero.group.position.y);hero.group.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(hero.face,true);if(Number.isFinite(bounds.min.y)&&bounds.min.y<hero.group.position.y+.02)hero.face.position.y+=hero.group.position.y+.02-bounds.min.y;
   if(state.deathTime>=1.55)finishRun('caught');
  }else if(hero){hero.mixer?.update(dt);}
  if(toastSecs>0){toastSecs-=dt;if(toastSecs<=0)$('toast').classList.remove('visible');}
@@ -1315,14 +1322,19 @@ function tick(){
    light.o.position.y=light.y+Math.sin(elapsed*2.4+light.phase)*.15;
   }
   for(const deer of ambientAnimals){
-   deer.phase+=dt*.27;
-   deer.group.position.set(deer.origin[0]+Math.cos(deer.phase)*1.1,0,deer.origin[1]+Math.sin(deer.phase)*1.1);
-   deer.group.rotation.y=deer.phase+Math.PI*.5;
-   deer.mixer?.update(dt);
+   if(state.mode!=='running')continue;
+   const p=deer.group.position,to=deer.route[deer.index],dx=to[0]-p.x,dz=to[1]-p.z,len=Math.hypot(dx,dz);
+   if(len<.18){deer.index=(deer.index+1)%deer.route.length;continue;}
+   const step=Math.min(len,dt*1.35),nx=p.x+dx/len*step,nz=p.z+dz/len*step;
+   if(!clearPath(p.x,p.z,nx,nz,.35)||buildingAt(nx,nz)){deer.index=(deer.index+1)%deer.route.length;continue;}
+   p.set(nx,0,nz);
+   const a=Math.atan2(dx,dz);deer.group.rotation.y+=Math.atan2(Math.sin(a-deer.group.rotation.y),Math.cos(a-deer.group.rotation.y))*Math.min(1,dt*9);
+   if(deer.walk)deer.mixer.update(dt*1.15);
+   else if(deer.legs.length){deer.phase+=step*5.5;for(const leg of deer.legs)leg.bone.rotation.x=leg.base+Math.sin(deer.phase+leg.phase)*.42;}
   }
  if(hero){
   const look=new THREE.Vector3(-Math.sin(canvasYaw),0,-Math.cos(canvasYaw));
-  const mobile=innerWidth<700,distance=state.house?5.8:mobile?7.7:10.1,up=state.house?6.7:mobile?5.0:6.15;
+  const mobile=innerWidth<700,distance=state.house?5.1:mobile?7.7:10.1,up=state.house?6.5:mobile?5.0:6.15;
   const pos=hero.group.position;
   const aim=new THREE.Vector3(pos.x-look.x*distance,pos.y+up,pos.z-look.z*distance);
   if(!cameraReady){camera.position.copy(aim);cameraReady=true;}
@@ -1334,16 +1346,17 @@ function tick(){
  renderer.render(scene,camera);
 }
 async function populateReindeer(){
- // Real Quaternius animated deer, loaded independently so each has its own rig.
- for(const [x,z,phase] of [[-7,26,0],[8,27,1.5]]){
+ // Walk only while moving. Explicitly choose a walking/trotting clip, never idle.
+ const routes=[[[-7,27],[-5,23],[-4,20],[-4,26]],[[8,27],[11,24],[13,26],[11,29]],[[0,-19],[3,-17],[3,-21],[0,-23]],[[-24,4],[-24,8],[-21,8],[-21,4]]];
+ for(const route of routes){
   try{
-   const a=await loadThreeAsset('quaternius:ultimate-animated-animals:Deer',{GLTFLoader});
-   const asset=normalized(a,2.05);
-   const holder=new THREE.Group();holder.position.set(x,0,z);
-   holder.add(asset);scene.add(holder);
+   const a=await loadThreeAsset('quaternius:ultimate-animated-animals:Deer',{GLTFLoader}),asset=normalized(a,2.05);
+   const holder=new THREE.Group();holder.position.set(route[0][0],0,route[0][1]);holder.add(asset);scene.add(holder);
    const mixer=a.animations.length?new THREE.AnimationMixer(asset):null;
-   if(mixer)mixer.clipAction(a.animations.find(v=>/walk|idle/i.test(v.name))||a.animations[0]).play();
-   ambientAnimals.push({group:holder,mixer,phase,origin:[x,z]});
+   const walk=a.animations.find(v=>/walk/i.test(v.name))||a.animations.find(v=>/trot|run|gallop/i.test(v.name));
+   if(walk&&mixer)mixer.clipAction(walk).reset().setLoop(THREE.LoopRepeat,Infinity).play();
+   const legs=[];if(!walk)asset.traverse(n=>{if(n.isBone&&/leg|thigh|upperarm/i.test(n.name)&&!/lower|foot|toe|calf/i.test(n.name))legs.push({bone:n,base:n.rotation.x,phase:legs.length%2?Math.PI:0});});
+   ambientAnimals.push({group:holder,mixer,walk,legs,phase:0,route,index:1});
   }catch(err){console.warn('Deer artwork could not load:',err);}
  }
 }
@@ -1382,4 +1395,4 @@ async function boot(){
  }
 }
 boot();
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#challengeBtn");await d.wait(180);const joy=document.getElementById("joystick"),p=(x,y)=>d.at(x,y,1,1,joy),world=(x,y)=>d.at(x,y,1,1,canvas);await d.say("Push the joystick upwards to walk forwards.",joy);await d.press(joy,700,p(.5,.1));await d.say("Push it left to walk left.",p(.1,.5));await d.press(joy,450,p(.1,.5));await d.say("Push it right to walk right.",p(.9,.5));await d.press(joy,450,p(.9,.5));await d.say("Push it down to walk backwards.",p(.5,.9));await d.press(joy,450,p(.5,.9));await d.say("Drag across the scene to turn and look around.",world(.7,.55));await d.gesture(canvas,world(.7,.55),world(.3,.55),450);await d.say("Tap Jump to leap.", "#jumpBtn");await d.tapAction("#jumpBtn",()=>document.getElementById("jumpBtn").click());await d.wait(700);await d.say("When you get near a present, tap Take to collect it.", "#takeBtn");await d.tapAction("#takeBtn",()=>document.getElementById("takeBtn").click());await d.wait(500);});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#challengeBtn");await d.wait(180);const joy=document.getElementById("joystick"),p=(x,y)=>d.at(x,y,1,1,joy),world=(x,y)=>d.at(x,y,1,1,canvas);await d.say("Push the joystick upwards to walk forwards.",joy);await d.press(joy,700,p(.5,.1));await d.say("Push it left to walk left.",p(.1,.5));await d.press(joy,450,p(.1,.5));await d.say("Push it right to walk right.",p(.9,.5));await d.press(joy,450,p(.9,.5));await d.say("Push it down to walk backwards.",p(.5,.9));await d.press(joy,450,p(.5,.9));await d.say("Drag across the scene to turn and look around.",world(.7,.55));await d.gesture(canvas,world(.7,.55),world(.3,.55),450);await d.say("Tap Jump to leap.", "#jumpBtn");await d.tapAction("#jumpBtn",()=>document.getElementById("jumpBtn").click());await d.wait(700);await d.say("Walk close to presents to collect them automatically. Walk through an open cottage door to deliver one under its tree.",canvas);await d.wait(500);});
