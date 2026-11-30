@@ -32,7 +32,7 @@ function makeRound(index){
   }
  }
  Composite.add(engine.world,[floor,...shelves.map(s=>s.body),...cans.map(c=>c.body)]);
- const s={index,spec,engine,shelves,cans,events,balls:spec.balls,used:0,ball:null,shotTicks:0,quiet:0,finished:false,cleared:0,ticks:0};
+ const s={index,spec,engine,shelves,cans,events,balls:spec.balls,used:0,ball:null,shotTicks:0,settleTicks:0,quiet:0,finished:false,cleared:0,ticks:0};
  Events.on(engine,"collisionStart",({pairs})=>{for(const {bodyA:a,bodyB:b} of pairs){if(a.label==="snowball"||b.label==="snowball"){const ball=a.label==="snowball"?a:b,other=ball===a?b:a;if(other.label==="can"||other.label==="shelf"){if(Math.hypot(ball.velocity.x,ball.velocity.y)>2)events.push({kind:"impact",x:ball.position.x,y:ball.position.y});}}}});
  // Settle the balanced towers before enabling input, without spending any shots.
  for(let i=0;i<110;i++)Engine.update(engine,DT);
@@ -41,7 +41,7 @@ function makeRound(index){
 function launch(s,v){
  if(s.finished||s.ball||!s.balls||!v||!Number.isFinite(v.x)||!Number.isFinite(v.y)||v.x<=0||v.y>=0||Math.hypot(v.x,v.y)>25.01)return false;
  const b=Bodies.circle(START.x,START.y,R,{density:.0085,friction:.35,frictionAir:.002,restitution:.25,label:"snowball",sleepThreshold:20});
- Composite.add(s.engine.world,b);Body.setVelocity(b,v);s.ball=b;s.balls--;s.used++;s.shotTicks=0;s.quiet=0;return true;
+ Composite.add(s.engine.world,b);Body.setVelocity(b,v);s.ball=b;s.balls--;s.used++;s.shotTicks=0;s.settleTicks=0;s.quiet=0;return true;
 }
 function points(s){return s.cleared*100+(s.cleared===s.cans.length?1000+s.balls*100:0);}
 function step(s){
@@ -53,14 +53,15 @@ function step(s){
   if(p.y>FLOOR-R-4||p.x>W+60||p.x<-60||p.y>H+50||b.speed<.45&&s.shotTicks>35||s.shotTicks>230){
    Composite.remove(s.engine.world,b);s.ball=null;
    // Preserve a short settling period: no second shot until the cans have stopped moving.
-   s.quiet=-25;
+   s.quiet=-25;s.settleTicks=0;
   }
  }else{
+  s.settleTicks++;
   const active=s.cans.some(c=>!c.cleared&&(c.body.speed>.45||Math.abs(c.body.angularSpeed)>.03));
   if(s.quiet<0)s.quiet++;else if(active)s.quiet=0;else s.quiet++;
-  if(s.cleared===s.cans.length&&s.quiet>=8||s.balls===0&&s.quiet>=18){s.finished=true;s.events.push({kind:"finish"});}
+  if(s.cleared===s.cans.length&&(s.quiet>=8||s.settleTicks>=300)||s.balls===0&&(s.quiet>=18||s.settleTicks>=300)){s.finished=true;s.events.push({kind:"finish"});}
  }
 }
-function ready(s){return !s.finished&&!s.ball&&s.balls>0&&(s.used===0||s.quiet>=5);}
+function ready(s){return !s.finished&&!s.ball&&s.balls>0&&(s.used===0||s.quiet>=5||s.settleTicks>=300);}
 return {W,H,DT,START,FLOOR,R,rounds,vector,trajectory,makeRound,launch,step,ready,points};
 });
