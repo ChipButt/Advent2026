@@ -880,7 +880,7 @@ function openFrame(game,mode,day=null,attemptId=null){
  const eventDay=day??state.selected?.day;
  if(!Number.isInteger(eventDay)||!isOpen(eventDay)||!eventFor(eventDay)?.is_published||eventFor(eventDay)?.game_key!==game.key){toast("This event is locked.");return;}
  state.race={game,mode,day:eventDay,attemptId,done:false,options:{...state.selected?.options}};
- $("raceResults").hidden=true;$("raceResultsTable").innerHTML="";$("raceFrame").hidden=false;const potionRace=game.key==="christmas-potion-sort";$("raceDialog").classList.toggle("potion-race",potionRace);$("raceSettings").hidden=!potionRace;$("raceSettings").disabled=true;$("quitRace").textContent=potionRace?"Exit race":"Exit race ×";
+ $("raceDialog").classList.remove("results-active");$("raceResults").hidden=true;$("raceResultsTable").innerHTML="";$("raceFrame").hidden=false;const potionRace=game.key==="christmas-potion-sort";$("raceDialog").classList.toggle("potion-race",potionRace);$("raceSettings").hidden=!potionRace;$("raceSettings").disabled=true;$("quitRace").textContent=potionRace?"Exit race":"Exit race ×";
  setInvadersRaceHeader(game.key==="santa-invaders");
  $("raceTitle").textContent=game.name;$("raceType").textContent=workshop?(mode==="preview"?"EVENT ATTEMPT · WORKSHOP TEST":"PRACTICE · WORKSHOP TEST"):mode==="official"?"OFFICIAL RACE · ATTEMPT RESERVED":"UNLIMITED PRACTICE";
  $("raceMessage").hidden=true;$("raceMessage").textContent="";
@@ -902,6 +902,7 @@ function exitRace(){
  const r=state.race;if(!r)return;
  if(r.mode==="official"&&!r.done&&!confirm("Leave this official race? The daily attempt remains used and will count as an unfinished result."))return;
  state.race=null;
+ $("raceDialog").classList.remove("results-active");
  setInvadersRaceHeader(false);
  eventModal.showModal();
  openEvent(r.game,r.day);
@@ -919,26 +920,39 @@ function resultsTable(data,measure){
 }
 async function refreshRaceResults(r){
  if(state.race!==r||!r.done)return;
+ if(workshop)return;
  const host=$("raceResultsTable");host.innerHTML='<div class="empty">Loading current standings…</div>';$("raceResultsRefresh").disabled=true;
  try{
-  if(workshop){host.innerHTML=table(["Place","Competitor","Result","Event points"],[])+'<div class="empty">Workshop test — official standings are not connected here. No test score enters the competition.</div>';return;}
   if(!state.session){homeMessage(host,"Sign in to see official standings.");return;}
   if(!ready){host.innerHTML='<div class="empty">Official standings are not connected yet.</div>';return;}
   const data=await api("event_standings?select=position,display_name,result,event_points,player_id&day=eq."+encodeURIComponent(r.day)+"&order=position.asc",{auth:!!state.session});
   if(state.race!==r)return;
   host.innerHTML=resultsTable(data||[],r.game.measure);
   const mine=(data||[]).find(x=>x.player_id===state.session?.user?.id);
-  $("raceResultPlace").textContent=mine?"Official position: "+mine.position+" of "+data.length+(r.mode==="official"?" · "+mine.event_points+" championship points":" · practice score not included"):"";
+  const place=$("raceResultPlace");place.replaceChildren();place.hidden=!mine||r.mode!=="official"||!r.saved;
+  if(!place.hidden){
+   const medal=Number(mine.position)===1?"medal-gold":Number(mine.position)===2?"medal-silver":Number(mine.position)===3?"medal-bronze":"standings";
+   const mark=document.createElement("span");mark.className="elf-icon elf-icon--"+medal;mark.setAttribute("aria-hidden","true");
+   const label=document.createElement("span");label.textContent="Position "+mine.position+" of "+data.length+" · "+mine.event_points+" championship points";place.append(mark,label);
+  }
  }catch(e){if(state.race===r)host.innerHTML='<div class="empty">Standings could not be loaded. Use Refresh standings to retry.</div>';}
  finally{if(state.race===r)$("raceResultsRefresh").disabled=false;}
 }
+function setRaceResultStatus(status,message){
+ $("raceResultStatus").dataset.status=status;
+ $("raceResultStatusIcon").className="elf-icon elf-icon--"+({practice:"practice",preview:"practice",saving:"official-race",saved:"result-recorded",error:"notifications"}[status]||"practice");
+ $("raceResultNotice").textContent=message;
+}
 function displayRaceResults(r,score,details){
  setInvadersRaceHeader(false);
+ $("raceDialog").classList.add("results-active");$("raceDialog").classList.remove("potion-race");$("raceResults").dataset.mode=r.mode;
+ $("raceResultEmblem").innerHTML=eventGlyph(r.day);
+ $("raceTitle").textContent="Event "+String(r.day).padStart(2,"0")+" · Results";$("raceType").textContent=r.game.name;
  $("raceResultsTitle").textContent=r.game.name;
  $("raceResultScore").textContent=score.toLocaleString(undefined,{maximumFractionDigits:3});
  $("raceResultUnit").textContent=r.game.measure==="seconds"?"SECONDS":"POINTS";
  $("raceResultMode").textContent=r.mode==="official"?"OFFICIAL RESULT":r.mode==="preview"?"WORKSHOP EVENT TEST":"PRACTICE RESULT";
- $("raceResultPlace").textContent="";
+ $("raceResultPlace").replaceChildren();$("raceResultPlace").hidden=true;
  const box=$("raceResultDetails");box.replaceChildren();
  const schemas={
  "jigsaw":[["pieces","Pieces",""],["elapsed","Time"," s"]],
@@ -961,11 +975,11 @@ function displayRaceResults(r,score,details){
    const item=document.createElement("div"),l=document.createElement("small"),v=document.createElement("strong");l.textContent=label;v.textContent=key==="won"?(n?"Yes":"No"):n+suffix;item.append(l,v);box.append(item);
   }
  }
- box.hidden=!box.childElementCount;
- $("raceFrame").hidden=true;$("raceLoading").hidden=true;$("raceMessage").hidden=true;$("raceResults").hidden=false;$("raceResults").scrollTop=0;$("quitRace").textContent="Done ×";$("raceSettings").hidden=true;$("raceResultsDone").focus({preventScroll:true});
- $("raceResultNotice").textContent=workshop&&provisionalUnits[r.game.key]?"Workshop result metric — competition scoring still needs approval.":r.mode==="official"?"Saving official result…":r.mode==="preview"?"Workshop test result — not ranked.":"Practice only — this result does not change the leaderboard.";
+ box.hidden=!box.childElementCount;$("raceResultStats").hidden=box.hidden;
+ $("raceFrame").hidden=true;$("raceLoading").hidden=true;$("raceMessage").hidden=true;$("raceResults").hidden=false;$("raceResults").scrollTop=0;$("quitRace").textContent="Done";$("raceSettings").hidden=true;$("quitRace").focus({preventScroll:true});
+ $("raceResultBoard").hidden=workshop;
+ setRaceResultStatus(r.mode==="official"?"saving":workshop?"preview":"practice",workshop&&provisionalUnits[r.game.key]?"Test metric · scoring pending approval":r.mode==="official"?"Saving official result…":workshop?"Workshop result · not ranked":"Practice only · leaderboard unchanged");
  $("raceResultsRefresh").onclick=()=>void refreshRaceResults(r);
- $("raceResultsDone").onclick=()=>exitRace();
 }
 async function finishedGame(event){
  const r=state.race;
@@ -986,8 +1000,8 @@ async function finishedGame(event){
  const score=Number(payload.score);if(!Number.isFinite(score)||score<0||score>1000000000)return;
  r.done=true;displayRaceResults(r,score,payload.details);
  if(r.mode==="official"){
-  try{await rpc("complete_elf_race",{p_attempt_id:r.attemptId,p_score:score});r.saved=true;if(state.race===r)$("raceResultNotice").textContent="Official result saved.";await loadPlayer();}
-  catch(e){if(state.race===r)$("raceResultNotice").textContent="Official result could not be saved: "+e.message+" Contact the organiser.";}
+  try{await rpc("complete_elf_race",{p_attempt_id:r.attemptId,p_score:score});r.saved=true;if(state.race===r)setRaceResultStatus("saved","Official result recorded");await loadPlayer();}
+  catch(e){if(state.race===r)setRaceResultStatus("error","Official result not saved: "+e.message+" Contact the organiser.");}
  }
  if(state.race===r)await refreshRaceResults(r);
 }

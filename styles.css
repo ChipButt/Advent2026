@@ -183,18 +183,60 @@ body::before{
 .workshop-ribbon{background:#f2dbab;color:#102d30;text-align:center;font-weight:850;letter-spacing:.09em;font-size:11px;padding:10px 12px;position:relative;z-index:500}
 .workshop-ribbon[hidden]{display:none}
 
-/* Shared end-of-event results, in the existing race dialog. */
-.race-dialog .race-results{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;background:linear-gradient(#f5f9f5,#f8f0df);color:#234b42;padding:16px;position:relative;width:100%;height:100%}
-.race-results-inner{max-width:680px;margin:auto;display:grid;gap:13px;padding-bottom:calc(12px + env(safe-area-inset-bottom))}
-.race-result-hero{background:linear-gradient(140deg,#214a40,#366e58);border:2px solid #caa45f;border-radius:18px;text-align:center;padding:18px;color:#fff2d4;display:grid;justify-items:center;gap:5px}
-.race-result-hero h2,.race-result-hero p{margin:0;color:inherit}.race-result-hero p,.race-result-hero>span{font-size:12px;font-weight:800;letter-spacing:.1em}
-.race-result-hero>strong{font-size:clamp(44px,12vw,78px);line-height:1.05;color:#ffe19e;font-variant-numeric:tabular-nums}
-.race-result-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(94px,1fr));gap:7px}.race-result-details>div{display:grid;text-align:center;gap:5px;border:1px solid #c1d7c8;background:#fffefa;border-radius:11px;padding:10px}.race-result-details small{font-size:11px}.race-result-details strong{font-size:20px}
-#raceResultNotice,#raceResultPlace{font-size:13px;line-height:1.4;margin:0;text-align:center}.race-result-board{border:1px solid #c5d7c9;border-radius:14px;padding:12px;background:#fffefa;min-width:0}
-.race-result-board-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}.race-result-board-head h3{font-size:16px;margin:0}.race-result-board-head button{font-size:11px;border-radius:8px;padding:7px;border:1px solid #98b3a4;background:#eaf4ed;color:#234b42}
-#raceResultsDone{width:100%;padding:13px;border:0;border-radius:12px;background:#255c47;color:white;font-weight:800}
-.race-results .me{background:#e1f0d9}
-@media(max-width:430px){.race-dialog .race-results{padding:10px}.race-result-hero{padding:12px}.race-result-board{padding:8px}.race-result-board-head h3{font-size:14px}}
+
+/* Shared Elflympics finish screen: approved Frost panels, winter art and icon sprites. */
+.elf-w3.elf-frost-ui #raceDialog.results-active .race-head{display:flex;flex:none;background:linear-gradient(180deg,#193c56,#102b42);border-bottom:1px solid #87bad4;padding:8px 14px;gap:8px}
+.elf-w3.elf-frost-ui #raceDialog.results-active .race-head strong{font:600 clamp(18px,4.8vw,24px)/1.1 Fredoka,system-ui,sans-serif;color:#fff;letter-spacing:0}
+.elf-w3.elf-frost-ui #raceDialog.results-active .race-head small{font:500 11px/1.2 Fredoka,system-ui,sans-serif;color:#d6ebf7;margin-top:3px}
+.elf-w3.elf-frost-ui #raceDialog.results-active #quitRace{flex:none;width:88px;min-height:44px;padding:8px 10px 12px;border:1px solid transparent!important;border-image:var(--frost-state) 40 40 32 40 fill / 12px 13px 11px 13px / 0 stretch!important;color:#23415d!important;font:600 15px/1 Fredoka,system-ui,sans-serif!important;--frost-state:var(--frost-blue-button,var(--frost-button))}
+.elf-w3.elf-frost-ui #raceDialog.results-active #quitRace:hover:not(:disabled){--frost-state:var(--frost-blue-hover,var(--frost-hover))}
+.elf-w3.elf-frost-ui #raceDialog.results-active #quitRace:active:not(:disabled){--frost-state:var(--frost-blue-pressed,var(--frost-pressed))}
+.elf-w3.elf-frost-ui #raceDialog .race-results{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain;width:100%;position:relative;background:linear-gradient(180deg,#0a2940b3,#112e46e8),url("./assets/elflympics-village-desktop.avif") center/cover;color:#23415d;padding:clamp(9px,2.5vw,22px);font-family:Fredoka,system-ui,sans-serif}
+.race-results-inner{max-width:620px;margin:auto;display:grid;gap:10px;padding-bottom:max(12px,env(safe-area-inset-bottom))}
+.elf-w3.elf-frost-ui .race-results :is(.race-result-hero,.race-result-stats,.race-result-board){min-width:0;background:transparent!important;border:1px solid transparent!important;border-image:var(--frost-panel) 60 52 48 52 fill / 23px 20px 18px 20px / 0 stretch!important;border-radius:0!important;box-shadow:none!important;filter:drop-shadow(0 4px 6px #06192955);color:#23415d;padding:22px 18px 18px}
+.race-result-hero{display:grid;grid-template-columns:1fr;justify-items:center;gap:4px;position:relative;text-align:center}
+.race-result-emblem{display:grid;place-items:center;background:radial-gradient(circle at 45% 30%,#f8fcff,#bedfee);border:2px solid #93bcd4;box-shadow:0 2px 0 #8aafc4,0 3px 9px #2c547c30;width:58px;height:58px;border-radius:50%;color:#315b80}
+.race-result-emblem svg{width:36px;height:36px}
+.race-result-mode{font:600 11px/1.15 Fredoka,system-ui,sans-serif;letter-spacing:.13em;color:#356281;margin:2px 0 0}
+.race-result-hero h2{font:600 clamp(20px,5.4vw,30px)/1.06 Fredoka,system-ui,sans-serif;color:#23415d;margin:0;overflow-wrap:anywhere}
+.race-result-scoreplate{width:min(100%,390px);display:grid;justify-items:center;gap:3px;padding:9px 10px 10px;margin:5px 0 3px;background:linear-gradient(180deg,#edf8ff,#c4e1f0);border:1px solid #8bb6ce;border-bottom:3px solid #81abc5;border-radius:16px;box-shadow:inset 0 1px 0 #fff}
+.race-result-scoreplate strong{font:700 clamp(38px,11vw,76px)/1 Fredoka,system-ui,sans-serif;color:#183e60;font-variant-numeric:tabular-nums;letter-spacing:-.025em;overflow-wrap:anywhere;max-width:100%;text-shadow:0 2px 0 #fff}
+.race-result-scoreplate span{font:600 11px/1.2 Fredoka,system-ui,sans-serif;letter-spacing:.13em;color:#426682;text-align:center}
+.race-results[data-mode="official"] .race-result-scoreplate{background:linear-gradient(180deg,#fff8e8,#f2dba0);border-color:#d4af64;border-bottom-color:#c9a154}
+.race-results[data-mode="official"] .race-result-scoreplate strong{color:#7c541d;text-shadow:0 2px 0 #fff3ce}
+.race-result-status{display:flex;align-items:center;justify-content:center;gap:6px;max-width:100%;padding:5px 8px;background:#e4f2fa;border:1px solid #b0cede;border-radius:10px;color:#315571}
+.race-result-status .elf-icon{width:24px;height:24px;flex:0 0 24px}
+.race-result-status #raceResultNotice{font:500 13px/1.25 Fredoka,system-ui,sans-serif;text-align:left;color:inherit;margin:0}
+.race-result-status[data-status="saved"]{background:#dff2e8;color:#255c47;border-color:#9cc7ad}
+.race-result-status[data-status="error"]{background:#fbe3e5;color:#8f2936;border-color:#dca1a7}
+.race-result-status[data-status="saving"]{background:#fff2d8;color:#805b25;border-color:#e1c78e}
+.race-result-place{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:5px;margin:4px 0 0;font:600 13px/1.2 Fredoka,system-ui,sans-serif;color:#315b80}
+.race-result-place .elf-icon{width:27px;height:27px}
+.race-result-stats h3,.race-result-board-head h3{font:600 18px/1.1 Fredoka,system-ui,sans-serif;margin:0;color:#23415d}
+.race-result-stats h3{margin-bottom:8px}
+.race-result-details{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,116px),1fr));gap:7px}
+.race-result-details>div{display:grid;gap:4px;justify-items:center;align-content:center;min-width:0;padding:8px 6px;border:1px solid #abc9db;border-bottom:2px solid #9dbed3;border-radius:10px;background:linear-gradient(180deg,#f4fbff,#dcecf7);box-shadow:inset 0 1px 0 #fff;text-align:center}
+.race-result-details small{font:500 12px/1.1 Fredoka,system-ui,sans-serif;color:#476781}
+.race-result-details strong{font:600 clamp(17px,4vw,22px)/1.1 Fredoka,system-ui,sans-serif;color:#23415d;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.race-result-board-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+.race-result-board-title{display:flex;align-items:center;gap:6px;min-width:0}
+.race-result-board-title .elf-icon{width:28px;height:28px}
+.elf-w3.elf-frost-ui #raceResultsRefresh{font:600 12px/1 Fredoka,system-ui,sans-serif!important;min-height:36px;padding:7px 10px 10px;border-image-width:11px 12px 10px 12px!important;flex:none}
+.elf-w3.elf-frost-ui #raceResultsTable.table-wrap{margin:0;padding:0;border:0!important;border-image:none!important;background:transparent!important;overflow:auto}
+#raceResultsTable table{width:100%;table-layout:fixed;border-collapse:collapse;font:500 13px/1.2 Fredoka,system-ui,sans-serif}
+#raceResultsTable th{background:#c5e0f0;color:#315b80;padding:6px 4px;letter-spacing:0;font-size:10px;text-transform:none}
+#raceResultsTable th:first-child{width:20%}
+#raceResultsTable th:nth-child(3),#raceResultsTable th:last-child{width:21%;text-align:right}
+#raceResultsTable td{padding:7px 4px;overflow-wrap:anywhere;color:#23415d;border-bottom:1px solid #b4ccdc}
+#raceResultsTable td:nth-child(3),#raceResultsTable td:last-child{text-align:right;font-variant-numeric:tabular-nums}
+#raceResultsTable .rank-cell{gap:2px}
+#raceResultsTable .rank-cell .elf-icon{width:20px;height:20px}
+#raceResultsTable .rank-cell .tie-mark{width:13px;height:13px}
+#raceResultsTable tr.me{background:#d4e9f5}
+.elf-w3.elf-frost-ui #raceResultsTable .empty{border:0!important;border-image:none!important;background:#e2f0f9!important;border-radius:9px!important;padding:10px;color:#45657e!important;font:500 13px/1.3 Fredoka,system-ui,sans-serif;text-align:center}
+@media(max-width:600px){.elf-w3.elf-frost-ui #raceDialog .race-results{background-image:linear-gradient(180deg,#0a2940b3,#112e46e8),url("./assets/elflympics-village-mobile.avif")}.elf-w3.elf-frost-ui .race-results :is(.race-result-hero,.race-result-stats,.race-result-board){padding:18px 12px 15px}.race-result-emblem{width:48px;height:48px}.race-result-emblem svg{width:30px;height:30px}.race-result-board-head h3{font-size:16px}.race-result-details{grid-template-columns:repeat(auto-fit,minmax(min(100%,96px),1fr))}}
+@media(max-width:350px){#raceResultsTable th{font-size:9px}#raceResultsTable td{font-size:11px}#raceResultsTable .rank-cell .elf-icon{width:17px;height:17px}.race-result-board-title .elf-icon{width:24px;height:24px}}
+@media(prefers-reduced-motion:no-preference){.results-active .race-result-hero{animation:elf-result-arrival .24s ease-out both}@keyframes elf-result-arrival{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
 
 /* Prevent mobile Safari focus zoom without restricting user-controlled zoom. */
 #authForm input,#recoveryForm input{font-size:16px;line-height:1.35;scroll-margin-block:16px}
