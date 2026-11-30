@@ -3,7 +3,7 @@
    Every gameplay character is loaded from its existing licensed pack, never generated. */
 (()=>{
 "use strict";
-const W=360,H=600,TILE=16,COLS=9,STEP_X=32,STEP_Y=32;
+const W=360,H=600,VIEW_H=568,TILE=16,COLS=9,STEP_X=32,STEP_Y=32;
 const ICE_LINE_Y=H-112, INVADER_W=24,INVADER_H=25;
 // Each wave uses an actual Christmas silhouette, authored on a 9-column
 // pixel grid. Empty cells remain empty: no filler rows or generic swarms.
@@ -39,6 +39,8 @@ function difficultyFor(wave){
 }
 const $=id=>document.getElementById(id),canvas=$("game"),ctx=canvas.getContext("2d");
 ctx.imageSmoothingEnabled=false;
+const managed=typeof location!=="undefined"&&new URLSearchParams(location.search).get("elfManaged")==="1"&&window.parent!==window;
+if(managed)document.body.classList.add("invaders-managed");
 const ui={score:$("score"),wave:$("wave"),lives:$("lives"),banner:$("waveBanner"),asset:$("assetStatus"),
   hero:$("heroCanvas"),overlay:$("overlay"),title:$("overlayTitle"),text:$("overlayText"),primary:$("primaryButton"),
   secondary:$("secondaryButton"),sound:$("soundButton"),result:$("resultStrip"),
@@ -89,6 +91,7 @@ function hud(){
   ui.score.textContent=String(game.score).padStart(6,"0");
   ui.wave.textContent=String(game.wave).padStart(2,"0");
   ui.lives.textContent="♥ ".repeat(Math.max(0,game.lives)).trim()||"—";
+  if(managed)window.parent.postMessage({type:"elflympics-invaders-hud",game:"santa-invaders",score:game.score,lives:game.lives},location.origin);
 }
 // Use a stable alpha envelope across every animation frame, so different
 // amounts of transparent padding cannot make characters jump or overlap.
@@ -320,7 +323,7 @@ function openPanel(state){
   game.state=state;ui.overlay.classList.add("show");ui.overlay.setAttribute("aria-hidden","false");
   ui.result.hidden=state!=="over";ui.sound.hidden=state==="over"||state==="help";
   ui.hint.hidden=state==="over";ui.sound.textContent=soundOn?"SOUND ON":"SOUND OFF";
-  ui.secondary.hidden=state==="help"||state==="over";
+  ui.secondary.hidden=state==="help"||state==="over"||(managed&&state==="paused");
   if(state==="ready"){
     ui.title.innerHTML="SANTA <em>INVADERS</em>";
     ui.text.textContent="Snowman defenders versus a marching monster invasion. Hold the line and save the workshop.";
@@ -598,16 +601,16 @@ function drawPlayerPowers(){
   // Separate compact icon timers for simultaneously active power-ups.
   const active=Object.keys(POWER_INFO).filter(k=>player[k]>0);
   for(let i=0;i<active.length;i++){
-    const kind=active[i],info=POWER_INFO[kind],px=25+i*83,py=H-17;
-    // Place timers to the left/right of the heat meter, not over the player.
-    const tx=active.length===1?25:i===0?25:i===1?335:25,ty=i===2?H-47:py;
+    const kind=active[i],info=POWER_INFO[kind];
+    // Keep all power indicators in the same compact strip just under the snowman lane.
+    const tx=[22,58,338][i],ty=VIEW_H-19;
     disc(tx,ty,12,"#17384f");powerIcon(kind,tx,ty,.9);
     ctx.fillStyle="#36556b";ctx.fillRect(tx-12,ty+14,24,3);
     ctx.fillStyle=info.color;ctx.fillRect(tx-12,ty+14,24*clamp(player[kind]/info.duration,0,1),3);
   }
 }
 function draw(){
-  ctx.save();ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,W,H);
+  ctx.save();ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,W,VIEW_H);
   if(game.shake)ctx.translate(Math.round(rand(-game.shake,game.shake)),Math.round(rand(-game.shake,game.shake)));
   background();
   // Subtle lane markers, drawn beneath all characters.
@@ -636,11 +639,12 @@ function draw(){
   for(const p of game.fx){ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.sz,p.sz)}
   if(game.state==="playing"||game.state==="between"){
     const hot=player.jammed||player.heat>.78;
-    ctx.fillStyle="rgba(13,39,60,.88)";ctx.fillRect(103,H-31,154,25);
-    ctx.font="bold 9px system-ui";ctx.textAlign="center";ctx.fillStyle=hot?"#ffb5a6":"#e7f8ff";
-    ctx.fillText(player.jammed?"RELEASE FIRE TO COOL":"SNOWBALL HEAT",W/2,H-20);
-    ctx.fillStyle="#46667d";ctx.fillRect(113,H-15,134,5);
-    ctx.fillStyle=hot?"#f77973":player.heat>.48?"#ffd485":"#8ce2ef";ctx.fillRect(113,H-15,134*player.heat,5);
+    const y=player.y+28;
+    ctx.fillStyle="rgba(13,39,60,.84)";ctx.fillRect(105,y,150,18);
+    ctx.font="bold 8px system-ui";ctx.textAlign="center";ctx.fillStyle=hot?"#ffb5a6":"#e7f8ff";
+    ctx.fillText(player.jammed?"RELEASE FIRE TO COOL":"SNOWBALL HEAT",W/2,y+8);
+    ctx.fillStyle="#46667d";ctx.fillRect(114,y+11,132,4);
+    ctx.fillStyle=hot?"#f77973":player.heat>.48?"#ffd485":"#8ce2ef";ctx.fillRect(114,y+11,132*player.heat,4);
   }
   if(game.flash){ctx.fillStyle="rgba(244,78,78,.2)";ctx.fillRect(0,0,W,H)}
   ctx.restore();
@@ -705,11 +709,15 @@ canvas.addEventListener("pointerdown",e=>{
 });
 canvas.addEventListener("pointermove",e=>{
   if(!drag||e.pointerId!==drag.id||game.state!=="playing")return;
-  const rect=canvas.getBoundingClientRect(),scale=Math.min(rect.width/W,rect.height/H);
+  const rect=canvas.getBoundingClientRect(),scale=rect.width/W;
   player.x=clamp(drag.original+(e.clientX-drag.start)/Math.max(.1,scale),25,W-25);
 });
 for(const type of ["pointerup","pointercancel","lostpointercapture"])
   canvas.addEventListener(type,()=>drag=null);
+window.addEventListener("message",e=>{
+  if(!managed||e.origin!==location.origin||e.source!==window.parent||e.data?.type!=="elflympics-invaders-settings")return;
+  if(game.state==="playing"||game.state==="between")pause();
+});
 $("menuButton").addEventListener("click",()=>{
   if(game.state==="playing"||game.state==="between")pause();
   else if(game.state==="paused")resume();
