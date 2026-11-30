@@ -100,18 +100,45 @@ function exitToElflympics(){
 $('choosePractice').onclick=()=>chooseMode(false);
 $('chooseOfficial').onclick=()=>chooseMode(true);
 $('howToBack').onclick=()=>{if(busy)return;if(chosen&&!managed&&!official)returnToModes('Choose your challenge.');else exitToElflympics();};
-$('howToButton').onclick=()=>{if(!official&&!busy)returnToModes('Choose your challenge.');};
+// The host replays the existing Elflympics demo in a tutorial-only dialog.
+let helpFrame=null,helpToken=0,helpJudge=null;
+function closeStandaloneHelp(){
+ const panel=$('standaloneHelp');panel.classList.remove('show');panel.hidden=true;
+ helpFrame?.remove();helpFrame=null;helpJudge?.hide();
+ $('menuButton').focus({preventScroll:true});
+}
+function standaloneHelp(){
+ const panel=$('standaloneHelp');panel.hidden=false;panel.classList.add('show');
+ helpFrame?.remove();helpToken++;helpJudge?.hide();
+ $('standaloneHelpReplay').hidden=true;$('standaloneHelpCaption').hidden=false;$('standaloneHelpCaption').textContent='Loading demonstration…';
+ const frame=document.createElement('iframe');frame.title='Jigsaw gameplay demonstration';frame.tabIndex=-1;frame.setAttribute('sandbox','allow-scripts allow-same-origin');
+ frame.src='?'+new URLSearchParams({elfDemo:'1',elfGuided:'1',elfMode:'practice',elfWorkshop:'1',demoToken:String(helpToken),demoSeed:'1234567'});
+ helpFrame=frame;$('standaloneHelpStage').replaceChildren(frame);
+ $('standaloneHelpBack').focus({preventScroll:true});
+}
+window.addEventListener('message',async e=>{
+ const data=e.data;if(!helpFrame||e.origin!==location.origin||e.source!==helpFrame.contentWindow||data?.demoToken!==String(helpToken))return;
+ const caption=$('standaloneHelpCaption');
+ if(data.type==='elf-demo-error'){caption.textContent='The demonstration could not be loaded.';caption.hidden=false;helpJudge?.hide();$('standaloneHelpReplay').hidden=false;return;}
+ if(data.type!=='elf-demo-step'&&data.type!=='elf-demo-replay')return;
+ const text=data.type==='elf-demo-replay'?'Complete the picture as quickly as you can. Harder puzzles and more pieces earn more points.':data.text;
+ const token=helpToken;caption.textContent=text;caption.hidden=false;
+ if(window.ElfJudges){helpJudge ||= ElfJudges.create($('demoCaptionArea'),{mode:'inline'});const shown=await helpJudge.show({judge:'ad',side:'right',text});if(helpFrame&&token===helpToken&&caption.textContent===text)caption.hidden=!!shown;}
+ if(data.type==='elf-demo-replay')$('standaloneHelpReplay').hidden=false;
+});
+$('standaloneHelpBack').onclick=closeStandaloneHelp;$('standaloneHelpReplay').onclick=standaloneHelp;
+$('howToButton').onclick=()=>{if(busy||finished!==null)return;closeMenu();if(managed)window.parent.postMessage({type:'elflympics-how-to',game:'jigsaw'},location.origin);else standaloneHelp();};
 function restartPractice(){if(busy||official)return;returnToModes('Choose your challenge.');}
 difficulty.onchange=()=>{if(!official&&!busy)void selectArt(defaultArt(difficulty.value,preview));};
 pieceCount.onchange=()=>{if(official||busy||!ready)return;grid=validGrid(Number(pieceCount.value));puzzle.setGrid(grid,grid);syncStageArt();updateHeading();showStart('Ready to start.');};
 retry.onclick=()=>{if(!busy)void selectArt(active,false);};
 $('recallPieces').onclick=()=>{if(started===null||finished!==null||busy||menu.classList.contains('show'))return;puzzle.recallLoosePieces();};
 $('menuButton').onclick=openMenu;$('closeMenu').onclick=closeMenu;menu.addEventListener('click',e=>{if(e.target===menu)closeMenu();});start.onclick=begin;
-$('restartButton').onclick=restartPractice;$('winRestart').onclick=restartPractice;$('winHome').onclick=exitToElflympics;
+$('winRestart').onclick=restartPractice;$('winHome').onclick=exitToElflympics;
 $('soundButton').onclick=()=>{sound=!sound;puzzle.setSound(sound);updateSoundVisual();};
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('show'))closeMenu();});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('standaloneHelp').hidden)closeStandaloneHelp();else if(menu.classList.contains('show'))closeMenu();}});
 if(practice){$('challengeRules').innerHTML='<strong>Practice</strong><span>Choose a picture and piece count. Drag every piece into its correct position as quickly as you can.</span>';}
-if(!embedded){document.querySelector('.hud a').href='../../';document.querySelector('.hud a').setAttribute('aria-label','Back to Elflympics');document.querySelector('.homeAction').href='../../';document.querySelector('.homeAction span').textContent='Back to Elflympics';$('winHome').querySelector('span').textContent='Back to Elflympics';}
+if(!embedded){document.querySelector('.hud a').href='../../';document.querySelector('.hud a').setAttribute('aria-label','Back to Elflympics');$('winHome').querySelector('span').textContent='Back to Elflympics';}
 difficulty.value=initialDifficulty;pieceCount.value=String(grid);window.ElfJigsawPicker.enhance(difficulty,"Image difficulty");window.ElfJigsawPicker.enhance(pieceCount,"Number of pieces");syncModeUI();updateSoundVisual();updateHeading();renderChoices();
 Promise.resolve(puzzle.ready).then(async()=>{busy=false;ready=true;syncStageArt();if(managed||official){chosen=true;const selected=catalog.find(x=>x.id===launch.get('picture')&&x.difficulty===initialDifficulty);await selectArt(practice&&selected?selected:active);}else{showStart('Ready to start.');renderChoices();}}).catch(()=>{busy=false;failed=true;showStart('Picture could not be loaded. Retry to continue.');});
 window.addEventListener('resize',()=>requestAnimationFrame(syncStageArt),{passive:true});setInterval(paintTime,100);

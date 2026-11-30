@@ -46,7 +46,7 @@ button,a{font:inherit;-webkit-tap-highlight-color:transparent}button{color:inher
 .raceHud span{display:flex;align-items:baseline;gap:7px}.raceHud small{font:800 9px Inter,sans-serif;letter-spacing:.09em;color:#9bc8bd}.raceHud strong{font:800 13px Inter,sans-serif;font-variant-numeric:tabular-nums}
 body:not(.image-review) .reviewOnly,body.official #winRestart,body.embedded .backButtonAsset[href],body.embedded .homeAction,body.embedded #winHome{display:none!important}
 body:not(.image-review) #closeHowTo{display:none}
-body:not(.image-review) #howToButton{display:none}
+body.elf-cozy-jigsaw #howToButton{display:flex;width:100%;margin:9px 0 0}
 #loadStatus{font-size:12px;text-align:center;color:#ffdf88;min-height:1em;margin:7px 0}
 
 .finalTime{font-size:17px!important}.finalTime strong{font-variant-numeric:tabular-nums}
@@ -157,3 +157,13 @@ body.elf-cozy-jigsaw .recall-pieces span{display:inline;font:inherit}
 body.elf-cozy-jigsaw .recall-pieces:active:not(:disabled){background:#b4d9ee;transform:translateY(1px)}
 body.elf-cozy-jigsaw .recall-pieces:disabled{visibility:hidden}
 @media(max-width:340px){body.elf-cozy-jigsaw .raceHud span{gap:3px}body.elf-cozy-jigsaw .raceHud small{font-size:8px}body.elf-cozy-jigsaw .recall-pieces{min-width:62px;padding-inline:5px;font-size:12px}}
+
+/* Tutorial-only replay for direct/standalone Jigsaw URLs. Managed games use the existing host tutorial. */
+#standaloneHelp[hidden],#standaloneHelpReplay[hidden]{display:none!important}
+#standaloneHelp .jigsaw-help-panel{display:flex;flex-direction:column;gap:8px;width:min(450px,calc(100vw - 16px));height:min(700px,94dvh);padding:12px;box-sizing:border-box}
+#standaloneHelpTitle{text-align:center;margin:0;font:700 24px Fredoka,system-ui,sans-serif}
+.jigsaw-help-stage{min-height:0;flex:1;display:grid;place-items:center;overflow:hidden;background:#e7f3f9;border:1px solid #97bfd6;border-radius:10px}
+.jigsaw-help-stage iframe{width:100%;height:100%;border:0;pointer-events:none}
+#standaloneHelp #demoCaptionArea{position:relative;flex:0 0 94px;min-height:94px}
+#standaloneHelpBack{width:140px}
+body.jigsaw-tutorial #standaloneHelp{display:none!important}
