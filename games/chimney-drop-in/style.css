@@ -145,3 +145,6 @@ body.elf-chimney-managed .menu{max-width:300px}
 body.elf-chimney-managed .menu .menu-eyebrow,body.elf-chimney-managed .menu .menu-santa,body.elf-chimney-managed .menu .menu-stats{display:none}
 body.elf-chimney-managed .overlay:not([hidden])~.boost-panel{display:none}
 @media(orientation:landscape){.arcade{max-width:700px}.controls{position:absolute;bottom:8px;left:6px;right:6px;z-index:4;pointer-events:none;justify-content:space-between}.steer{flex:0 0 84px;pointer-events:auto}.boost-panel{bottom:12px}.gameframe{max-width:100%;margin:0 auto}.arcade{position:relative}}
+
+/* Keyboard focus stays on the playfield, without a distracting frame outline. */
+#world:focus{outline:none}

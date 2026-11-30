@@ -6,7 +6,7 @@
 <meta name="theme-color" content="#101923">
 <meta name="description" content="Chimney Drop-In: steer Santa down an endless procedurally generated chimney network, dodge bricks and burning embers, and collect cookies and milk.">
 <title>Chimney Drop-In · Elflympics</title>
-<link rel="stylesheet" href="style.css?v=elf21-v2">
+<link rel="stylesheet" href="style.css?v=elf21-v3">
 <script src="../shared/instruction-demo.js?v=w11-0"></script></head>
 <body>
 <main class="arcade" aria-label="Chimney Drop-In arcade game">
@@ -22,7 +22,7 @@
   <div class="stat life"><span>HEARTS</span><strong id="hearts">♥ ♥ ♥</strong></div>
  </div>
  <section class="gameframe">
-  <canvas id="world" width="360" height="560" aria-label="Santa falling through procedurally generated chimneys. Steer left or right to avoid embers, bricks and hostile decorations. Pick up cookies for a shield and milk for a boost."></canvas>
+  <canvas id="world" tabindex="0" width="360" height="560" aria-label="Santa falling through procedurally generated chimneys. Steer left or right to avoid embers, bricks and hostile decorations. Pick up cookies for a shield and milk for a boost."></canvas>
   <div class="risk-legend" aria-label="Green plus means collect; red exclamation means avoid"><span class="risk-good"><b aria-hidden="true">+</b> COLLECT</span><span class="risk-bad"><b aria-hidden="true">!</b> AVOID</span></div>
   <div id="toast" class="toast" aria-live="polite"></div>
   <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
@@ -52,7 +52,7 @@
  </nav>
  <p id="announce" class="sr-only" aria-live="polite"></p>
 </main>
-<script src="engine.js?v=elf21-v2"></script>
-<script src="game.js?v=elf21-v2"></script>
+<script src="engine.js?v=elf21-v3"></script>
+<script src="game.js?v=elf21-v3"></script>
 </body>
 </html>
