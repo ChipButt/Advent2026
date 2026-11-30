@@ -1265,10 +1265,21 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!
 addEventListener('pagehide',()=>{input.left=input.right=false;input.analog=0;input.pointerId=null});
 if(demo&&window.ElfDemo)window.ElfDemo.run(async d=>{
   await d.click("#startButton");
+  // Lay out the tutorial course before the first frame is visible. The gates,
+  // skier and boost are ordinary world entities, not per-caption overlays.
+  const gateY=688,b=boundsAtWorld(gateY);
+  const t=clamp((194-b.left)/b.width,.16,.84);
+  courseGates.push({worldY:gateY,leftT:t-.14,rightT:t+.14,redLeft:true,passed:false});
+  const skierY=590,hb=boundsAtWorld(810);
+  addObstacle(skierY,clamp((194-hb.left)/hb.width,.23,.77),"skier",mulberry32(42));
+  const other=obstacles[obstacles.length-1];
+  other.speedFactor=.62;
+  other.frameBase=82;
+  addBoostPad(1552);
+  const boost=boostPads[boostPads.length-1];
+
   const pt=(x,y)=>d.at(x,y,1,1,canvas);
   const left=pt(.38,.56),right=pt(.68,.56);
-  // Measure action lengths in simulated seconds so prewarmed/skipped
-  // instructions show the same gameplay, even on a slower device.
   async function playFor(seconds){
     const end=animClock+seconds;
     while(animClock<end){
@@ -1276,7 +1287,15 @@ if(demo&&window.ElfDemo)window.ElfDemo.run(async d=>{
       await d.wait(35);
     }
   }
+  async function until(test,limit=8){
+    const end=animClock+limit;
+    while(!test()){
+      if(animClock>=end)throw Error("Tutorial scene timed out");
+      await playFor(.035);
+    }
+  }
   const aim=x=>{tutorialTargetX=x;};
+  const ahead=worldY=>worldY-scroll-player.y;
   await playFor(.18);
   await d.say("Hold the left side of the screen to ski left.",left);
   let x=player.x;
@@ -1290,64 +1309,39 @@ if(demo&&window.ElfDemo)window.ElfDemo.run(async d=>{
   await d.press(canvas,400,right);
   if(player.x<=x)throw Error("Right steering not demonstrated");
   aim(194);
-  await playFor(.60);
-
-  const gateY=scroll+player.y+55,b=boundsAtWorld(gateY);
-  const t=clamp((194-b.left)/b.width,.16,.84);
-  courseGates=[{worldY:gateY,leftT:t-.14,rightT:t+.14,redLeft:true,passed:false}];
-  render();
+  await until(()=>ahead(gateY)<=56);
+  d.clearCue();
   await d.say("Ski between the flags to earn extra points.");
-  await playFor(.9);
+  await until(()=>ahead(gateY)<-14);
+  if(!gates)throw Error("Gate not demonstrated");
 
-  // Show a slower skier in the same lane, then carve around and overtake.
-  aim(194);
-  await playFor(.35);
-  const hazardY=scroll+player.y+52,hb=boundsAtWorld(hazardY);
-  const ht=clamp((player.x-hb.left)/hb.width,.23,.77);
-  addObstacle(hazardY,ht,"skier",mulberry32(42));
-  const other=obstacles[obstacles.length-1];
-  other.speedFactor=.62;
-  other.frameBase=82;
-  render();
-  d.clearCue();
+  // The slower skier has been skiing down the course from the beginning.
+  // As they enter the close-up, the player carves around them and overtakes.
+  await until(()=>ahead(other.worldY)<=55);
   await d.say("Watch out for other skiers! Steer around them.");
-  await playFor(.35);
+  await playFor(.32);
   aim(235);
-  await playFor(2.35);
-  if(other.worldY>=scroll+player.y)throw Error("Overtake not demonstrated");
-  obstacles=[];
+  await until(()=>ahead(other.worldY)<-32);
   aim(180);
-  await playFor(.65);
 
-  // The real yeti rushes towards the skier, then gives chase behind them.
-  const my=scroll+player.y+58,mb=boundsAtWorld(my);
-  monster={x:mb.right-10,worldY:my,side:"right",phase:"rush",initialSpeedFactor:.60,dangerousThisFrame:true};
-  render();
-  d.clearCue();
+  // The yeti starts completely outside the cropped view and runs in
+  // from the right. Do not remove the passing skier or cut the camera.
+  monster={x:W-8,worldY:scroll+player.y+145,side:"right",phase:"rush",initialSpeedFactor:.60,dangerousThisFrame:true};
+  await until(()=>monster&&monster.x<=305);
   await d.say("Watch out for yetis! Keep moving to escape them.");
-  await playFor(.18);
   aim(153);
-  await playFor(.85);
+  await until(()=>monster&&monster.phase==="trailing");
   aim(194);
-  await playFor(1.85);
-  if(!monster||monster.phase!=="trailing")throw Error("Yeti chase not demonstrated");
-  aim(194);
+  await playFor(1.65);
 
-  // Show the real blue boost pad and its actual speed effect. Choose a
-  // straight course section and approach it before the caption freezes.
-  addBoostPad(scroll+player.y+95);
-  const boost=boostPads[boostPads.length-1];
+  // The boost was laid out at the start, so it scrolls naturally into view.
   aim(boostPadPosition(boost).x);
-  while(boost.worldY-scroll-player.y>58)await playFor(.08);
-  render();
-  d.clearCue();
+  await until(()=>ahead(boost.worldY)<=58);
+  if(boost.used)throw Error("Boost passed before instruction");
   await d.say("Ski over the blue arrows for a burst of speed!");
-  let accelerated=false;
-  const boostEnd=animClock+2.0;
-  while(animClock<boostEnd){
-    await playFor(.08);
-    if(boost.used&&speed>baseSpeed+40)accelerated=true;
-  }
-  if(!boost.used||!accelerated)throw Error("Boost not demonstrated");
+  await until(()=>boost.used);
+  await playFor(.1);
+  if(speed<=baseSpeed+40)throw Error("Boost not demonstrated");
+  await playFor(1.25);
 });
 })();
