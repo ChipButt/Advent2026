@@ -802,10 +802,25 @@ function movePaddleTo(x,now){
   const pw=currentPaddleWidth(now);paddle.x=clamp(x,pw/2+7,W-pw/2-7);
   balls.forEach(function(b){if(b.stuck){b.x=clamp(paddle.x+b.stuckOffset,10,W-10);b.y=paddle.y-b.r-3;}});
 }
-canvas.addEventListener('pointerdown',function(e){e.preventDefault();ensureAudio();pointerId=e.pointerId;try{canvas.setPointerCapture(e.pointerId);}catch(_){}const p=canvasPos(e);movePaddleTo(p.x,performance.now());if(!paused&&(state==='ready'||balls.some(function(b){return b.stuck;})))launchStuck();});
-canvas.addEventListener('pointermove',function(e){if(e.pointerType==='mouse'||e.pointerId===pointerId){const p=canvasPos(e);movePaddleTo(p.x,performance.now());}});
-canvas.addEventListener('pointerup',function(e){if(e.pointerId===pointerId)pointerId=null;});
-canvas.addEventListener('pointercancel',function(e){if(e.pointerId===pointerId)pointerId=null;});
+// Relative drag: each new contact starts from the paddle's existing position.
+let lastPointerX=null;
+function endPaddleDrag(e){
+  if(e.pointerId===pointerId){pointerId=null;lastPointerX=null;}
+}
+canvas.addEventListener('pointerdown',function(e){
+  if(pointerId!==null||e.button!==0||paused)return;
+  e.preventDefault();ensureAudio();pointerId=e.pointerId;lastPointerX=canvasPos(e).x;
+  try{canvas.setPointerCapture(e.pointerId);}catch(_){}
+  if(state==='ready'||balls.some(function(b){return b.stuck;}))launchStuck();
+});
+canvas.addEventListener('pointermove',function(e){
+  if(e.pointerId!==pointerId||lastPointerX===null)return;
+  const x=canvasPos(e).x,dx=x-lastPointerX;lastPointerX=x;
+  if(!paused&&Number.isFinite(dx))movePaddleTo(paddle.x+dx,performance.now());
+});
+canvas.addEventListener('pointerup',endPaddleDrag);
+canvas.addEventListener('pointercancel',endPaddleDrag);
+canvas.addEventListener('lostpointercapture',endPaddleDrag);
 document.addEventListener('keydown',function(e){
   if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){keyLeft=true;e.preventDefault();}
   if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){keyRight=true;e.preventDefault();}
@@ -848,5 +863,5 @@ document.addEventListener('visibilitychange',function(){if(document.hidden&&!res
 settingsHighScore.textContent=String(highScore);updateSoundUi();
 newRun();paused=true;pausedAt=performance.now();lastTime=performance.now();requestAnimationFrame(loop);
 loadAssets().then(function(){assetsReady=true;}).catch(function(){assetsReady=false;});
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startGameButton");await d.wait(180);const pt=(x)=>d.at(x,paddle.y,W,H,canvas);await d.say("Tap the paddle to launch your snowball.",pt(paddle.x));await d.press(canvas,100,pt(paddle.x));await d.wait(300);await d.say("Drag the paddle left to move it left.",pt(paddle.x));let x=paddle.x;await d.gesture(canvas,pt(x),pt(x-75),350);if(paddle.x>=x)throw Error("Paddle left not demonstrated");await d.say("Drag the paddle right to move it right.",pt(paddle.x));x=paddle.x;await d.gesture(canvas,pt(x),pt(x+100),350);if(paddle.x<=x)throw Error("Paddle right not demonstrated");await d.say("Follow the falling ball to bounce it back into the ice.",pt(paddle.x));for(let i=0;i<55;i++){const b=balls.find(b=>!b.stuck&&b.vy>0);if(b){movePaddleTo(b.x,performance.now());d.contact(pt(b.x),true)}else if(balls.some(b=>b.stuck))launchStuck();await d.wait(100)}d.clearCue();await d.say("Break all the ice without losing your snowballs.");});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startGameButton");await d.wait(180);const pt=(x)=>d.at(x,paddle.y,W,H,canvas);await d.say("Tap anywhere on the playfield to launch your snowball.",pt(paddle.x));await d.press(canvas,100,pt(paddle.x));await d.wait(300);await d.say("Swipe left anywhere to move the paddle left.",pt(paddle.x));let x=paddle.x;await d.gesture(canvas,pt(x),pt(x-75),350);if(paddle.x>=x)throw Error("Paddle left not demonstrated");await d.say("Lift your finger and swipe right anywhere to move right.",pt(paddle.x));x=paddle.x;await d.gesture(canvas,pt(x),pt(x+100),350);if(paddle.x<=x)throw Error("Paddle right not demonstrated");await d.say("Follow the falling ball to bounce it back into the ice.",pt(paddle.x));for(let i=0;i<55;i++){const b=balls.find(b=>!b.stuck&&b.vy>0);if(b){movePaddleTo(b.x,performance.now());d.contact(pt(b.x),true)}else if(balls.some(b=>b.stuck))launchStuck();await d.wait(100)}d.clearCue();await d.say("Break all the ice without losing your snowballs.");});
 })();
