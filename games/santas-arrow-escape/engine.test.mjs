@@ -58,3 +58,10 @@ test('first level is a real interlocking challenge, not a sparse tutorial board'
  assert.ok(occupied/(level.cols*level.rows)>=.78,'Level one should be tightly packed');
  assert.ok(freePaths(level).length<=6,'Level one should have few initially removable arrows');
 });
+
+// Timed event sets are deterministic for officials and rotate in practice.
+import {raceBoards,raceScore,RACE_RULES} from './engine.mjs';
+import {test as raceTest} from 'node:test';
+import raceAssert from 'node:assert/strict';
+raceTest('three solvable boards per difficulty and distinct practice variants',()=>{for(const d of Object.keys(RACE_RULES)){const official=raceBoards(d,137),practice=raceBoards(d,1000),next=raceBoards(d,1001);raceAssert.equal(official.length,3);raceAssert.deepEqual(official,raceBoards(d,137));raceAssert.notDeepEqual(official,practice);raceAssert.notDeepEqual(practice,next);for(const b of [...official,...practice,...next])raceAssert.ok(verifyBoard(b));}});
+raceTest('difficulty, speed, mistakes and hints affect competitive score',()=>{raceAssert.ok(raceScore('medium',60,3,0,0,120)>raceScore('medium',60,3,0,0,30));raceAssert.equal(raceScore('medium',60,3,0,0,120)-raceScore('medium',60,3,1,1,120),120);raceAssert.ok(raceScore('hard',60,3,0,0,120)>raceScore('medium',60,3,0,0,120));raceAssert.equal(raceScore('easy',0,0,3,1,0),0);raceAssert.equal(raceScore('easy',10,0,0,0,120),raceScore('easy',10,0,0,0,0));});
