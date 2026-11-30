@@ -15,15 +15,20 @@
     interval:Math.max(.90,1.38-(level-1)*0.043),
     express:true
   });
+  const EVENT_SECONDS=120;
+  const eventConfig=level=>({quota:0,duration:EVENT_SECONDS,speed:110+(level-1)*11,interval:Math.max(.48,1.14-(level-1)*.06),express:true});
+  function seededRandom(seed=0x53414e54){let n=seed>>>0;return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
   class SortingShift {
-    constructor(rng=Math.random){
+    constructor(rng=Math.random,{event=false}={}){
+      this.event=event;
       this.random=rng;
       this.status="ready"; this.level=1; this.score=0; this.bestStreak=0;
       this.items=[]; this.nextId=1; this.events=[];
     }
     start(level=1){
-      this.level=Math.max(1,Math.min(MAX_SHIFT,Math.floor(level)||1));
-      this.rule=config(this.level);this.score=0;this.streak=0;this.bestStreak=0;
+      this.level=this.event?1:Math.max(1,Math.min(MAX_SHIFT,Math.floor(level)||1));
+      if(this.event)this.random=seededRandom();
+      this.rule=this.event?eventConfig(this.level):config(this.level);this.score=0;this.streak=0;this.bestStreak=0;
       this.lives=3;this.sorted=0;this.missed=0;this.errors=0;
       this.timeLeft=this.rule.duration;this.elapsed=0;this.spawnClock=.42;
       this.items=[];this.nextId=1;this.events=[];this.status="playing";
@@ -45,6 +50,11 @@
       if(this.status!=="playing")return [];
       const dt=Math.max(0,Math.min(.05,Number(seconds)||0));
       this.elapsed+=dt;this.timeLeft=Math.max(0,this.timeLeft-dt);
+      if(this.event){
+        const next=Math.min(MAX_SHIFT,1+Math.floor(this.elapsed/10));
+        if(next!==this.level){this.level=next;this.rule=eventConfig(next);this.events.push({type:"stage",level:next});}
+        if(this.timeLeft<=1e-7){this.timeLeft=0;this.clear();return this.consume();}
+      }
       this.spawnClock-=dt;
       if(this.spawnClock<=0){
         this.spawnClock+=this.rule.interval;
@@ -60,7 +70,7 @@
         this.items=this.items.filter(x=>!missing.includes(x));
         for(const item of missing)this.damage("miss",item);
       }
-      if(this.status==="playing"&&this.timeLeft<=0){
+      if(!this.event&&this.status==="playing"&&this.timeLeft<=0){
         if(this.sorted>=this.rule.quota)this.clear();
         else this.fail("time");
       }
@@ -82,11 +92,11 @@
       if(correct){
         this.streak++;this.bestStreak=Math.max(this.bestStreak,this.streak);
         this.sorted++;
-        const points=100+Math.min(this.streak-1,12)*15+(item.type==="express"?60:0);
+        const points=100+Math.min(this.streak-1,12)*15+(item.type==="express"?60:0)+(this.event?(this.level-1)*15:0);
         this.score+=points;
         const event={type:"correct",points,streak:this.streak,itemType:item.type,sorted:this.sorted};
         this.events.push(event);
-        if(this.sorted>=this.rule.quota)this.clear();
+        if(!this.event&&this.sorted>=this.rule.quota)this.clear();
         return event;
       }
       this.damage("wrong",item);
@@ -94,14 +104,14 @@
     }
     damage(reason,item){
       if(this.status!=="playing")return;
-      this.lives--;this.errors++;this.streak=0;this.score=Math.max(0,this.score-75);
+      this.lives--;this.errors++;if(reason==="miss")this.missed++;this.streak=0;this.score=Math.max(0,this.score-75);
       this.events.push({type:reason,lives:this.lives,itemType:item?.type});
       if(this.lives<=0)this.fail("lives");
     }
     clear(){
       if(this.status!=="playing")return;
       this.status="cleared";
-      const bonus=this.lives*250+Math.floor(this.timeLeft)*15;
+      const bonus=this.lives*250+(this.event?0:Math.floor(this.timeLeft)*15);
       this.score+=bonus;
       this.events.push({type:"cleared",bonus,level:this.level});
     }
@@ -112,5 +122,5 @@
     }
     consume(){const events=this.events;this.events=[];return events;}
   }
-  return {SortingShift,MAX_SHIFT,TYPES,BINS,config};
+  return {SortingShift,MAX_SHIFT,TYPES,BINS,config,eventConfig,EVENT_SECONDS};
 });

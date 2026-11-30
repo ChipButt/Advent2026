@@ -65,3 +65,24 @@ test("invalid destination does not consume the parcel",()=>{
  assert.equal(g.sort(item.id,"unknown").type,"ignored");
  assert.equal(g.items.length,1);assert.equal(g.lives,3);
 });
+
+test("event starts at stage one, uses a fixed sequence and runs for two minutes",()=>{
+ const a=new SortingShift(Math.random,{event:true}).start(12),b=new SortingShift(Math.random,{event:true}).start(1);
+ assert.equal(a.level,1);assert.equal(a.timeLeft,120);
+ assert.deepEqual(Array.from({length:30},()=>a.spawn().type),Array.from({length:30},()=>b.spawn().type));
+});
+test("event does not finish at the old quota and accelerates with uninterrupted cumulative scoring",()=>{
+ const g=new SortingShift(Math.random,{event:true}).start(1);
+ for(let i=0;i<15;i++)g.sort(g.spawn("gift").id,"gift");
+ const before=g.score;assert.equal(g.status,"playing");
+ for(let i=0;i<205;i++){g.step(.05);for(const item of [...g.items])g.sort(item.id,item.type);}
+ assert.equal(g.level,2);assert.ok(g.score>before);assert.equal(g.lives,3);assert.ok(g.rule.speed>110);
+ for(let i=0;i<2400&&g.status==="playing";i++){g.step(.05);for(const item of [...g.items])g.sort(item.id,item.type);}
+ assert.equal(g.level,12);assert.equal(g.status,"cleared");assert.equal(g.timeLeft,0);
+});
+test("event fails on third mistake and retains points net of penalties",()=>{
+ const g=new SortingShift(Math.random,{event:true}).start();
+ for(let i=0;i<5;i++)g.sort(g.spawn("express").id,"express");const before=g.score;
+ for(let i=0;i<3;i++)g.sort(g.spawn("gift").id,"coal");
+ assert.equal(g.status,"failed");assert.equal(g.lives,0);assert.equal(g.score,before-225);
+});
