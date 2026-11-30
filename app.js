@@ -229,6 +229,7 @@ const state={session:null,profile:null,events:[],attempts:[],standings:[],select
 const UK_FORMATTER=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"});
 let cachedUkDate=null,cachedUkAt=0,calendarRevision="";
 let toastTimer=null,recoveryToken=null;
+ let authBusy=false,authLinkError="";const authDraftKey="elflympics-auth-draft-v3",authCooldownKey="elflympics-auth-cooldown-v3";
 function toast(s){const t=$("toast");t.textContent=s;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("on"),3600);}
 const today=()=>{const p=ukParts();return String(p.year)+"-"+String(p.month).padStart(2,"0")+"-"+String(p.day).padStart(2,"0");};
 function ukParts(){const now=Date.now();if(cachedUkDate&&now-cachedUkAt<10000)return cachedUkDate;const p=UK_FORMATTER.formatToParts(new Date(now));cachedUkDate=Object.fromEntries(p.filter(x=>x.type!=="literal").map(x=>[x.type,Number(x.value)]));cachedUkAt=now;return cachedUkDate;}
@@ -243,7 +244,7 @@ function storageGet(){try{return JSON.parse(localStorage.getItem("elflympics-ses
 function storageSet(s){try{if(s)localStorage.setItem("elflympics-session",JSON.stringify(s));else localStorage.removeItem("elflympics-session");}catch(_){}}
 async function authRequest(path,body){
  const r=await fetch(base+"/auth/v1/"+path,{method:"POST",headers:{"apikey":conf.publishableKey,"Content-Type":"application/json"},body:JSON.stringify(body)});
- const data=await r.json().catch(()=>({}));if(!r.ok){const err=Error(data.msg||data.error_description||data.message||"Authentication failed");err.code=data.error_code||data.code;throw err;}return data;
+ const data=await r.json().catch(()=>({}));if(!r.ok){const err=Error(data.msg||data.error_description||data.message||"Authentication failed");err.code=data.error_code||data.code;err.status=r.status;err.retryAfter=r.headers.get("Retry-After");throw err;}return data;
 }
 function acceptSession(s){if(!s?.access_token)return;state.session={access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(s.expires_in||3600),user:s.user||state.session?.user};storageSet(state.session);}
 async function ensureSession(){
@@ -274,19 +275,52 @@ function signupOutcome(response){
 }
 function existingSignupError(err){return ["user_already_exists","email_exists"].includes(err?.code)||/user already registered|email (?:address )?already (?:registered|exists|in use)|user already exists/i.test(err?.message||"");}
 const signupExistingMessage="This email address appears to be already registered. Sign in below, or tap Forgot password? to reset your password.";
-const signupConfirmationMessage="Check your inbox and junk folder for your confirmation email. Already registered? Sign in or use Forgot password? instead.";
-function friendlyAuthError(err){
- const code=err?.code,msg=err?.message||"Something went wrong. Please try again.";
- if(code==="invalid_credentials"||/invalid login credentials/i.test(msg))return "Email or password not recognised. Check your details or tap Forgot password? to reset your password.";
- if(code==="email_not_confirmed"||/email not confirmed/i.test(msg))return "Your email has not been confirmed yet. Check your inbox and junk folder for your confirmation email.";
- if(code==="over_email_send_rate_limit"||code==="over_request_rate_limit"||/rate limit|too many requests/i.test(msg))return "Too many requests. Please wait a little before trying again.";
- if(/email address not authorized|email address.*not authori[sz]ed/i.test(msg))return "Elflympics could not send an email to this address. Please contact the organiser.";
- return msg;
+const signupConfirmationMessage="Check your email for a confirmation link before signing in. Allow up to 5 minutes and check junk or spam. If it has not arrived, use Resend confirmation email. Already registered? Sign in instead.";
+function retrySeconds(err){
+ const m=(err?.message||"").match(/(?:after|in|wait)\s+(\d+)\s*seconds?/i);if(m)return Math.max(1,Number(m[1]));
+ if(err?.retryAfter){const n=Number(err.retryAfter);if(Number.isFinite(n)&&n>0)return Math.ceil(n);const at=Date.parse(err.retryAfter);if(Number.isFinite(at)&&at>Date.now())return Math.ceil((at-Date.now())/1000);}
+ return 0;
 }
+function friendlyAuthError(err){
+ const code=err?.code,msg=err?.message||"";
+ if(code==="invalid_credentials"||/invalid login credentials/i.test(msg))return "Email or password not recognised. Check your details. If you recently registered, confirm your email first. Otherwise use Forgot password.";
+ if(code==="email_not_confirmed"||/email not confirmed/i.test(msg))return "Your account is not confirmed yet. Open your confirmation email, or use Resend confirmation email below. You do not need to reset your password.";
+ if(code==="over_email_send_rate_limit"||code==="over_request_rate_limit"||err?.status===429||/rate limit|too many requests/i.test(msg)){
+  const seconds=retrySeconds(err);if(seconds)return "For security, wait "+seconds+" seconds before requesting again. Check your inbox for the previous email.";
+  return code==="over_email_send_rate_limit"?"The email service has reached its sending limit. No new email was confirmed sent. Check for an earlier email and try again in an hour, or contact the organiser.":"Too many attempts. Wait 5 minutes before trying again.";
+ }
+ if(code==="email_address_not_authorized"||/email address not authorized|email address.*not authori[sz]ed/i.test(msg))return "Elflympics could not send email to this address. Contact the organiser; repeated attempts will not help.";
+ if(code==="otp_expired"||/expired|invalid.*link/i.test(msg))return "This email link has expired or already been used. Request a fresh link.";
+ if(code==="weak_password"||/password.*(?:weak|at least)/i.test(msg))return "Choose a stronger password of at least 8 characters.";
+ if(err instanceof TypeError||/failed to fetch|network|load failed/i.test(msg))return "Could not reach the account service. Check your connection and try again. An email may already have been requested.";
+ return msg||"Something went wrong. Please try again.";
+}
+function authDraft(){try{return JSON.parse(sessionStorage.getItem(authDraftKey)||"null");}catch(_){return null;}}
+function saveAuthDraft(status="",error=false){if(workshop||state.session)return;const form=$("authForm");try{sessionStorage.setItem(authDraftKey,JSON.stringify({mode:state.authMode,email:form.elements.email.value.trim(),name:form.elements.display_name.value,status,error}));}catch(_){}}
+function clearAuthDraft(){try{sessionStorage.removeItem(authDraftKey);}catch(_){}}
+function authStatus(text,error=false){const el=$("authStatus");el.textContent=text;el.dataset.error=String(error);saveAuthDraft(text,error);}
+let memoryCooldowns={};
+function cooldowns(){try{return JSON.parse(sessionStorage.getItem(authCooldownKey)||"{}");}catch(_){return memoryCooldowns;}}
+function emailKey(){return $("authForm").elements.email.value.trim().toLowerCase();}
+function emailWait(){return Math.max(0,Math.ceil(((cooldowns()[emailKey()]||0)-Date.now())/1000));}
+function setEmailWait(seconds){const key=emailKey();if(!key)return;const c=cooldowns();c[key]=Date.now()+seconds*1000;memoryCooldowns=c;try{sessionStorage.setItem(authCooldownKey,JSON.stringify(c));}catch(_){}updateAuthControls();}
+function updateAuthControls(){
+ const wait=emailWait(),register=state.authMode==="register";
+ $("authSubmit").disabled=authBusy||(register&&wait>0);
+ $("resetPassword").disabled=authBusy||wait>0;
+ $("resendConfirmation").disabled=authBusy||wait>0;
+ $("authSwitch").disabled=authBusy;
+ $("authWait").textContent=wait?"Request another email in "+wait+"s.":"";
+ $("authWait").hidden=!wait;
+}
+function setAuthBusy(value){authBusy=value;const f=$("authForm");f.elements.email.readOnly=value;f.elements.password.readOnly=value;f.elements.display_name.readOnly=value;updateAuthControls();$("authDialog").querySelector("[data-close]").disabled=value;}
+function restoreAuthDraft(){const d=authDraft();if(!d||!["login","register"].includes(d.mode))return false;openAuth(d.mode);const f=$("authForm");f.elements.email.value=d.email||"";f.elements.display_name.value=d.name||"";authStatus(d.status||"",!!d.error);updateAuthControls();return true;}
+function emailFailure(err){if(err?.status===429||["over_email_send_rate_limit","over_request_rate_limit"].includes(err?.code))setEmailWait(retrySeconds(err)||(err?.code==="over_email_send_rate_limit"?3600:300));authStatus(friendlyAuthError(err),true);}
+const authRedirect=()=> "https://advent2026.chipinworks.co.uk/";
 async function signUp(email,password,displayName){
  displayName=validateCompetitorName(displayName);
  let r;
- try{r=await authRequest("signup?redirect_to="+encodeURIComponent(location.origin+location.pathname),{email,password,data:{display_name:displayName}});}
+ try{r=await authRequest("signup?redirect_to="+encodeURIComponent(authRedirect()),{email,password,data:{display_name:displayName}});}
  catch(err){if(existingSignupError(err))return {kind:"existing",message:signupExistingMessage};throw err;}
  const kind=signupOutcome(r);
  if(kind==="signed-in"){acceptSession(r);updateAuthUI();void loadPlayer().then(()=>{updateAuthUI();renderStandings();}).catch(e=>toast(e.message));return {kind,message:"Account created and signed in."};}
@@ -496,6 +530,7 @@ function openAuth(mode="login",preserveEmail=false){
  $("authTitle").textContent=reg?"Create your account":"Welcome back";$("authIntro").textContent=reg?"Choose your Elflympics competitor name. Your email stays private.":"Sign in to play events and see your results.";
  $("authSubmit").innerHTML=icon("sign-in")+(reg?"Create account":"Sign in");$("authSwitch").textContent=reg?"Already registered? Sign in":"New competitor? Create account";
  if(!$("authDialog").open)$("authDialog").showModal();
+ updateAuthControls();saveAuthDraft();
 }
 const entryInstructions={"jigsaw":["Choose an Easy, Medium or Difficult picture.","Choose the number of pieces: 9 to 169.","Harder puzzles earn more points for the same time. Start your attempt.","Drag the loose puzzle pieces onto the board.","Pieces snap into place when they are close to the correct position.","Practise to find your best score, then complete one puzzle in your Event Attempt."],"tiny-ski-run":["Steer down the snowy course.","Pass between the flags to earn points.","Avoid obstacles and other skiers.","Watch out for pursuing yetis and keep skiing.","Stay on the piste as long as possible to increase your score."],"workshop-watch":["Choose Easy, Medium or Difficult. Harder enemies earn more points.","Drag snowmen onto clear snow. You have 30 seconds to prepare each track and 20 seconds between waves. Tap Start Now to skip the wait.","Complete three tracks with three waves each. Earn points for enemies, waves and saved presents. Official maps differ from practice."],"block-breaker":["Drag the paddle or use the arrow keys to move it.","Tap or press Space to launch the ball; keep it in play and break the ice.","Catch power-ups and clear the Christmas levels."],"santa-invaders":["Move left and right using the on-screen controls or arrow keys.","Fire short bursts with FIRE or Space, then release to cool down.","Keep moving to dodge aimed snowballs. Horned ice-armoured enemies take two hits. Defeat each wave before it reaches the ice line."],"festive-blocks":["Drag the festive pieces onto the 10 × 10 board.","Fill a row or column to clear it and earn points.","Use all three pieces to receive another set. The run ends when none fit."],"santa-letter-sort":["Read each arriving letter.","Choose the correct mail sack for its contents.","Sort letters before the next one arrives."],"christmas-dash":["Run through the North Pole, avoiding obstacles.","Use jump and duck controls to get past hazards.","Collect presents and travel as far as possible."],"north-pole-pizzeria":["Read the order, choose the requested cutter and press it into the dough.","Remove the cookie in the green zone for 25/25 baking points.","Choose the requested frosting and drag to spread it.","Drag to scatter rainbow sprinkles and tap to place the requested sweets.","Serve the cookie to earn points."],"snowy-crossing":["Use the left, forward and right arrows to hop across the snowy route.","Dodge creatures, watch the flashing railway tracks and ride moving ice floes.","The crossing scrolls continuously. Collect presents and stay ahead of the snowstorm."],"present-stack":["Move left or right to push presents into gaps.","Jump onto presents or smash boxes directly above you.","Dodge falling presents — a hit costs a heart.","Fill a complete row to clear it and earn points."],"chimney-drop-in":["Hold either arrow or drag Santa to steer down the chimney.","Avoid embers, brick ledges and hostile decorations. Three hearts end the run.","Collect cookies for a shield, milk for a speed boost and presents for points. Consecutive pickups earn combo bonuses."],"santas-sorting-shift":["Watch the presents and coal moving along the conveyor.","Drag each parcel into the correct bin.","Sort as many as possible before time runs out."],"snow-shoveller":["Drag to move and vacuum snow automatically.","Deliver snow to the furnace to earn coins for upgrades.","Rescue frozen helpers to clear snow faster and earn a bonus.","Clear the entire district or tap Give Up to finish. Your score rewards more snow cleared and less time taken."],"snowball-knockdown":["Grab the loaded snowball and pull down and left to set angle and power.","Follow the dotted arc and release to topple the cans.","All cans off the shelves completes a round. Keep going until you run out of snowballs with cans still standing."],"santas-arrow-escape":["Tap arrows with a clear exit. A blocked arrow costs a heart and lowers your score.","Clear three increasingly difficult puzzles at your own pace. You can keep playing even if all hearts are lost.","Harder puzzles earn more points. Finish faster and make fewer mistakes for a higher score."],"christmas-potion-sort":["Tap a bottle, then pour into an empty bottle or onto the same colour.","Four matching layers complete a syrup bottle for 100 points.","Complete an order for 500 points plus 10 per unused move.","Undo costs one move. Three hints are available across the attempt.","Keep sorting increasingly difficult Christmas orders until you run out of moves."],"gift-bubble-shooter":["Aim and launch an ornament; bounce shots off walls if needed.","Match three or more ornaments of the same colour. Every miss adds a new row.","Rescue gifts across three stages. Earn points for pops, drops, combos, gifts and efficient stage clears. Each stage has 45 shots."],"snowy-sweets":["Swap neighbouring sweets to create a match of three or more.","Match 4 for stripes, 5 in a line for an ultimate sweet, or crossing matches for an explosive sweet. Special sweets can chain together.","Score as many points as possible in 24 moves. Clear all ice for a 1,000-point bonus."],"shift-in-maze":["Rotate the spare tile and push it into a gold insertion point.","Move along connected paths to reach your relics.","Collect all your relics and return home before your opponents."],"ice-links":["Join numbered checkpoints with one or two straight bridges.","Match each checkpoint's required number without crossing bridges.","Connect every checkpoint into a single network and finish five puzzles."],"christmas-village-hunt":["Move with the joystick. Hold Sprint to escape, tap Jump to climb, and drag the village view to turn.","Walk close to presents to collect them, including on snowy ledges and rooftops.","Walk through open cottage doors and approach each tree to deliver a present for bonus points. Watch out: mischief elves can follow you inside.","Lead a pursuing elf close to a reindeer to distract it briefly.","Recover all 12 presents and return the remainder to Santa’s sleigh before the four-minute countdown ends."],"word-salad":["Read the theme and find hidden words in the letter grid.","Tap or swipe neighbouring letters to build a word of at least four letters.","Find every listed word; tap the first selected letter to reset a selection."],"fourfold":["Solve the mini-challenges to reveal hidden words.","Select four words that share a connection.","Find all four groups of four to complete the board."]};
 const entryStarts={"tiny-ski-run":"#startButton","workshop-watch":"#playButton","block-breaker":"#startGameButton","santa-invaders":"#primaryButton","santa-letter-sort":"#startButton","christmas-dash":"#startBtn","north-pole-pizzeria":"#playBtn","snowy-crossing":"#start","present-stack":"#start","chimney-drop-in":"#primaryButton","santas-sorting-shift":"#primaryButton","snow-shoveller":"#startBtn","snowball-knockdown":"#playBtn","santas-arrow-escape":"#playBtn","christmas-potion-sort":"[data-act=play]","gift-bubble-shooter":"#startBtn","snowy-sweets":"#playButton","christmas-village-hunt":"#startBtn"};
@@ -605,11 +640,14 @@ function introCompleteFor(user){return user?.user_metadata?.[accountIntroField]=
 function showWelcomeOrSignIn(){
  if(workshop||state.session||document.querySelector("dialog[open]"))return;
  let seen=false;try{seen=localStorage.getItem(welcomeSeenKey)==="1";}catch(e){}
+ if(authLinkError){openAuth("login");authStatus(authLinkError,true);return;}
+ if(restoreAuthDraft())return;
  if(seen){openAuth("login");return;}
  introReplay=false;setIntroStage(false);welcomeDialog.showModal();
 }
 function routeSignedIn(pending=null){
  if(!state.session?.user?.id)return;
+ clearAuthDraft();if($("authDialog").open)$("authDialog").close();
  if(welcomeDialog.open)welcomeDialog.close();
  if(!introCompleteFor(state.session.user)){show("home");openJudgeIntro(false);return;}
  if(pending)openEvent(pending.game,pending.day);else show("home");
@@ -641,6 +679,7 @@ function showIntroPage(){
  back.textContent=introPage===0?"Clubhouse":"← Back";
 }
 function openJudgeIntro(replay=false){
+ if(!workshop&&!state.session?.user?.id){if(welcomeDialog.open)welcomeDialog.close();if(!restoreAuthDraft())openAuth("login");return;}
  introReplay=replay;introPage=0;setIntroStage(true);showIntroPage();
  if(!welcomeDialog.open)welcomeDialog.showModal();
  $("judgeIntroNext").focus({preventScroll:true});
@@ -1216,29 +1255,41 @@ document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",
 $("accountButton").onclick=()=>state.session?show("profile"):openAuth();
 $("heroHow").onclick=()=>openJudgeIntro(true);
 $("authDialog").addEventListener("close",()=>{pendingAuthEvent=null;});
-$("authSwitch").onclick=()=>openAuth(state.authMode==="register"?"login":"register",true);
+$("authDialog").addEventListener("cancel",e=>{if(authBusy)e.preventDefault();});
+$("authSwitch").onclick=()=>{if(!authBusy)openAuth(state.authMode==="register"?"login":"register",true);};
+$("authForm").addEventListener("input",()=>{saveAuthDraft($("authStatus").textContent,$("authStatus").dataset.error==="true");updateAuthControls();});
+setInterval(()=>{if($("authDialog").open)updateAuthControls();},1000);
 $("authForm").addEventListener("submit",async e=>{
- e.preventDefault();const button=$("authSubmit"),form=e.currentTarget,vals=new FormData(form);button.disabled=true;$("authStatus").dataset.error="false";$("authStatus").textContent="Connecting…";
+ e.preventDefault();if(authBusy)return;const vals=new FormData(e.currentTarget),register=state.authMode==="register";if(register&&emailWait())return;
+ setAuthBusy(true);authStatus(register?"Creating your account…":"Signing in…");
  try{
-  if(state.authMode==="register"){
+  if(register){
    const result=await signUp(String(vals.get("email")).trim(),String(vals.get("password")),String(vals.get("display_name")).trim());
-   if(result.kind==="existing"||result.kind==="confirmation")openAuth("login",true);
-   $("authStatus").textContent=result.message;
-  }else{
-   await signIn(String(vals.get("email")).trim(),String(vals.get("password")));
-   $("authStatus").textContent="Signed in successfully.";
-  }
-  if(state.session){setTimeout(()=>{const pending=pendingAuthEvent;pendingAuthEvent=null;$("authDialog").close();routeSignedIn(pending);},600);}
- }catch(err){$("authStatus").dataset.error="true";$("authStatus").textContent=friendlyAuthError(err);}
- finally{button.disabled=false;}
+   if(result.kind==="confirmation"){setEmailWait(60);openAuth("login",true);}
+   else if(result.kind==="existing")openAuth("login",true);
+   authStatus(result.message);
+  }else{await signIn(String(vals.get("email")).trim(),String(vals.get("password")));authStatus("Signed in successfully.");}
+  if(state.session){const pending=pendingAuthEvent;pendingAuthEvent=null;clearAuthDraft();routeSignedIn(pending);}
+ }catch(err){if(register)emailFailure(err);else authStatus(friendlyAuthError(err),true);}
+ finally{setAuthBusy(false);}
 });
-$("resetPassword").onclick=async()=>{
- if(!ready){toast("Accounts are not connected.");return;}
- const emailInput=$("authForm").elements.email,email=emailInput.value.trim();
- if(!email||!emailInput.checkValidity()){$("authStatus").textContent="Enter your email address first.";emailInput.focus();return;}
- const reset=$("resetPassword");if(reset.disabled)return;reset.disabled=true;
- try{await authRequest("recover?redirect_to="+encodeURIComponent(location.origin+location.pathname),{email});if(state.authMode==="register")openAuth("login",true);$("authStatus").textContent="If an account exists for this email, a password reset link will arrive shortly. Check your inbox and junk folder.";}catch(e){$("authStatus").textContent=friendlyAuthError(e);}finally{reset.disabled=false;}
-};
+async function requestAccountEmail(kind){
+ if(authBusy||emailWait())return;
+ if(!ready){authStatus("Accounts are not connected.",true);return;}
+ const input=$("authForm").elements.email,email=input.value.trim();
+ if(!email||!input.checkValidity()){authStatus("Enter your email address first.",true);input.focus();return;}
+ setAuthBusy(true);authStatus(kind==="recover"?"Requesting a password reset email…":"Requesting a confirmation email…");
+ try{
+  const redirect=encodeURIComponent(authRedirect());
+  if(kind==="recover")await authRequest("recover?redirect_to="+redirect,{email});
+  else await authRequest("resend?redirect_to="+redirect,{type:"signup",email});
+  setEmailWait(60);if(state.authMode==="register")openAuth("login",true);
+  authStatus(kind==="recover"?"If an account exists for this email, a password reset has been requested. Allow up to 5 minutes and check junk or spam. Open the newest reset link, then choose a new password.":"If this email has an unconfirmed account, a confirmation email has been requested. Allow up to 5 minutes and check junk or spam. Open the newest confirmation link before signing in.");
+ }catch(err){emailFailure(err);}
+ finally{setAuthBusy(false);}
+}
+$("resetPassword").onclick=()=>requestAccountEmail("recover");
+$("resendConfirmation").onclick=()=>requestAccountEmail("confirmation");
 function cancelRecovery(){recoveryToken=null;$("recoveryForm").reset();$("recoveryDialog").close();openAuth();}
 $("recoveryCancel").onclick=cancelRecovery;
 $("recoveryDialog").addEventListener("cancel",e=>{e.preventDefault();cancelRecovery();});
@@ -1250,8 +1301,8 @@ $("recoveryForm").addEventListener("submit",async e=>{
  try{
   const r=await fetch(base+"/auth/v1/user",{method:"PUT",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+recoveryToken,"Content-Type":"application/json"},body:JSON.stringify({password:pw})});
   const body=await r.json().catch(()=>({}));if(!r.ok)throw Error(body.msg||body.message||"Password could not be updated. Request a new recovery link if expired.");
-  recoveryToken=null;f.reset();$("recoveryDialog").close();openAuth();$("authStatus").textContent="Password updated. Sign in with your new password.";
- }catch(err){status.textContent=err.message;}finally{btn.disabled=false;}
+  recoveryToken=null;f.reset();$("recoveryDialog").close();openAuth();authStatus("Password updated. Sign in with your new password.");
+ }catch(err){status.textContent=friendlyAuthError(err);}finally{btn.disabled=false;}
 });
 $("practiceButton").onclick=()=>entryChooseMode("practice");
 $("officialButton").onclick=()=>entryChooseMode("event");
@@ -1281,13 +1332,13 @@ $("raceFrame").addEventListener("load",()=>{
  void launchManagedGame(doc,r).then(()=>{if(state.race===r)bindSharedRaceHeader(doc,r);}).catch(e=>{if(state.race!==r)return;$("raceLoadingText").textContent="Unable to start this event. "+e.message;$("raceRetryBack").hidden=false;});
 });
 window.addEventListener("message",finishedGame);
-window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void loadPlayer();});
+window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void loadPlayer();if($("authDialog").open)updateAuthControls();});
 // Update the day and unlocks if the page remains open across UK midnight.
 // Only visible, signed-in leaderboard screens request data. No Workers or scheduled jobs.
 function refreshVisibleBoards(){if(document.hidden)return;if($("boardDialog").open)void refreshEventBoard();else if(homeVisible())void refreshHomeBoards();else if(state.view==="standings")void refreshFullStandings();}
 setInterval(()=>{if(document.hidden)return;const previous=calendarRevision.split("|",1)[0];if(previous!==today()){calendarRevision="";homeBoardLast=0;void loadEvents().then(renderCalendar);}refreshVisibleBoards();},5000);
 for(const type of ["pointerdown","keydown","touchstart"])document.addEventListener(type,()=>{const wasIdle=Date.now()-homeLastInteraction>600000;homeLastInteraction=Date.now();if(wasIdle){homeUnchanged=0;fullBoardUnchanged=0;eventBoardUnchanged=0;refreshVisibleBoards();}},{passive:true});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){homeLastInteraction=Date.now();homeUnchanged=0;refreshVisibleBoards();}});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){if($("authDialog").open)updateAuthControls();homeLastInteraction=Date.now();homeUnchanged=0;refreshVisibleBoards();}});
 window.addEventListener("focus",()=>{homeLastInteraction=Date.now();refreshVisibleBoards();});
 document.addEventListener("close",()=>{setTimeout(refreshVisibleBoards,0);},true);
 async function boot(){
@@ -1302,7 +1353,7 @@ async function boot(){
    acceptSession({access_token:hash.get("access_token"),refresh_token:hash.get("refresh_token"),expires_in:Number(hash.get("expires_in"))||3600});history.replaceState(null,"",location.pathname+location.search);toast("Email confirmed. Welcome to Elflympics.");
   }
  }else if(hash.has("error")||hash.has("error_code")){
-  history.replaceState(null,"",location.pathname+location.search);toast("This email link is invalid or expired. Request a new link.");
+  history.replaceState(null,"",location.pathname+location.search);authLinkError="This email link has expired or already been used. Sign in if you already confirmed your email, or request a new confirmation or password reset email.";
  }
  // Render and make navigation interactive immediately. Network setup runs in parallel.
  updateAuthUI();render();
