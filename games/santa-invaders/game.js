@@ -281,12 +281,14 @@ function spawnWave(){
   game.fireClock=game.rules.volleyTime;
   game.specialClock=rand(6,10);game.special=null;
   game.shots=[];game.enemyShots=[];game.grace=game.rules.grace;
-  const types=["devil","ginger","slime","rabbit"];
+  // Reserve the horned devil sprite exclusively for the armoured class.
+  const types=["ginger","slime","rabbit"];
   for(let row=0;row<formation.rows.length;row++){
     for(let col=0;col<COLS;col++){
       if(formation.rows[row][col]!=="X")continue;
-      game.invaders.push({type:types[(row+game.wave-1)%types.length],
-        row,col,alive:true,hp:game.wave>=3&&(row*3+col+game.wave)%Math.max(2,6-Math.floor(game.wave/3))===0?2:1,points:Math.max(10,40-row*5),variant:(row+col)%6});
+      const armoured=game.wave>=3&&(row*3+col+game.wave)%Math.max(2,6-Math.floor(game.wave/3))===0;
+      game.invaders.push({type:armoured?"devil":types[(row+game.wave-1)%types.length],
+        row,col,alive:true,armoured,hp:armoured?2:1,points:Math.max(10,40-row*5),variant:(row+col)%6});
     }
   }
   game.startCount=game.invaders.length;
@@ -330,7 +332,7 @@ function openPanel(state){
     ui.primary.textContent="RESUME";ui.primary.disabled=false;ui.secondary.textContent="RESTART RUN";
   }else if(state==="help"){
     ui.title.innerHTML="HOW TO <em>PLAY</em>";
-    ui.text.textContent="Hold the arrows (or A / D) to move and FIRE (or SPACE) to throw snowballs. Clear each differently shaped wave before it crosses the blue ice line. Ice shields block shots but invaders smash them on contact. Fire in bursts and release FIRE to cool down. Invaders aim at your position, so keep moving. Ice-armoured enemies take two hits. Hit the glowing bonus monster for a power-up.";
+    ui.text.textContent="Hold the arrows (or A / D) to move and FIRE (or SPACE) to throw snowballs. Clear each differently shaped wave before it crosses the blue ice line. Ice shields block shots but invaders smash them on contact. Fire in bursts and release FIRE to cool down. Invaders aim at your position, so keep moving. Horned ice-armoured enemies take two hits. Hit the flying bonus monster for the power shown above it.";
     ui.primary.textContent="GOT IT";ui.primary.disabled=false;
   }else if(state==="over"){
     ui.title.innerHTML="WORKSHOP <em>OVERRUN</em>";
@@ -471,7 +473,7 @@ function move(dt){
       if(!e.alive)continue;const p=xy(e);
       if(hit(b,p.x,p.y,24,25)){
         used=true;
-        if((e.hp||1)>1){e.hp--;particle(p.x+12,p.y+12,"#9af1f4",7);tone(330,.04,"triangle",.03);break;}
+        if((e.hp||1)>1){e.hp--;particle(p.x+12,p.y+12,"#9af1f4",12);particle(p.x+12,p.y+12,"#f5feff",7);tone(330,.04,"triangle",.03);break;}
         e.alive=false;addScore(e.points);
         particle(p.x+12,p.y+12,"#d9a764",12);tone(500+e.points*6,.06,"triangle",.04);
         break;
@@ -498,6 +500,112 @@ function move(dt){
   }
   if(game.state==="playing"&&!game.invaders.some(e=>e.alive))nextWave();
 }
+// Visual motifs double as readable in-game icons. No debug-style bounding boxes.
+function disc(x,y,r,color){
+  ctx.fillStyle=color;
+  if(typeof ctx.arc!=="function"){ctx.fillRect(x-r,y-r,r*2,r*2);return;}
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);ctx.fill();
+}
+function crystal(x,y,r){
+  poly(ctx,"#315b75",[[x,y-r-1],[x+r*.8+1,y],[x,y+r+1],[x-r*.8-1,y]]);
+  poly(ctx,"#b7f0fa",[[x,y-r],[x+r*.8,y],[x,y+r],[x-r*.8,y]]);
+  poly(ctx,"#56b1d0",[[x,y-r],[x,y+r],[x+r*.8,y]]);
+  poly(ctx,"#ffffff",[[x,y-r],[x-r*.8,y],[x,y-1]]);
+}
+function snowballIcon(x,y,r){
+  disc(x,y,r+1,"#245675");disc(x,y,r,"#a9dce9");disc(x-.6,y-.8,r*.8,"#f8ffff");
+  disc(x-r*.35,y-r*.35,Math.max(1,r*.22),"#fff");
+}
+function bolt(x,y,s){
+  poly(ctx,"#733746",[[x+1*s,y-7*s],[x-5*s,y+1*s],[x-1*s,y+1*s],[x-3*s,y+7*s],[x+6*s,y-2*s],[x+1*s,y-2*s],[x+4*s,y-7*s]]);
+  poly(ctx,"#ffe49c",[[x+1*s,y-6*s],[x-3*s,y],[x+1*s,y],[x-1*s,y+5*s],[x+4*s,y-1*s],[x,y-1*s],[x+3*s,y-6*s]]);
+}
+function shieldIcon(x,y,s,damaged=false){
+  poly(ctx,"#24465f",[[x-7*s,y-6*s],[x,y-8*s],[x+7*s,y-6*s],[x+6*s,y+2*s],[x,y+8*s],[x-6*s,y+2*s]]);
+  poly(ctx,"#73aeca",[[x-5.5*s,y-5*s],[x,y-6.5*s],[x+5.5*s,y-5*s],[x+4.5*s,y+1.5*s],[x,y+6*s],[x-4.5*s,y+1.5*s]]);
+  poly(ctx,"#e1faff",[[x-4*s,y-4*s],[x,y-5.3*s],[x,y+4.5*s],[x-3.5*s,y+1*s]]);
+  if(damaged)poly(ctx,"#24465f",[[x-1*s,y-6*s],[x+1*s,y-1*s],[x-2*s,y+1*s],[x+1*s,y+5*s],[x+1*s,y+1*s],[x+3*s,y-1*s]]);
+  else crystal(x,y-.4*s,2.1*s);
+}
+function drawArmour(e,p){
+  // A solid ice shield carried in front of the horned enemy, not a border.
+  // After the first hit it shatters; the enemy stays recognisable by its sprite.
+  const x=p.x+12,y=p.y+12;
+  if(e.hp>1){
+    shieldIcon(x+5,y+8,.92);
+    crystal(x,y-12,3.5);
+  }else{
+    shieldIcon(x+5,y+8,.72,true);
+  }
+}
+const POWER_INFO={rapid:{label:"RAPID FIRE",color:"#ffc56e",duration:7},spread:{label:"TRIPLE SHOT",color:"#b1ecff",duration:8},shield:{label:"ICE SHIELD",color:"#9cf6df",duration:12}};
+function powerIcon(kind,x,y,s=1){
+  if(kind==="rapid")bolt(x,y,s);
+  else if(kind==="spread"){
+    snowballIcon(x-5*s,y+1*s,2.5*s);snowballIcon(x,y-4*s,2.5*s);snowballIcon(x+5*s,y+1*s,2.5*s);
+  }else shieldIcon(x,y,s*.8);
+}
+function drawBonus(s){
+  const kind=s.kind||"rapid",info=POWER_INFO[kind],x=s.x,y=s.y;
+  // A floating gift replaces the old generic gold bar.
+  const bob=Math.sin(game.time*6)*1.6;
+  sprite("boss",Math.floor(game.time*5)%4,2,x,y,158);
+  const gx=x,gy=y-19+bob;
+  disc(gx,gy,10,"#17384f");
+  disc(gx,gy,8.6,kind==="rapid"?"#913e50":kind==="spread"?"#27617e":"#266d6b");
+  powerIcon(kind,gx,gy,.85);
+  for(let i=0;i<4;i++){
+    const a=game.time*2+i*Math.PI/2,px=gx+Math.cos(a)*12,py=gy+Math.sin(a)*10;
+    disc(px,py,1.1,info.color);
+  }
+}
+function drawPlayerAuraBack(){
+  if(player.shield<=0)return;
+  const x=player.x,y=player.y;
+  // Translucent frosted bubble with a soft interior and reflected glints.
+  disc(x,y,25,"rgba(74,196,213,.23)");
+  disc(x-1,y-1,23,"rgba(200,253,255,.13)");
+  if(typeof ctx.arc==="function"){
+    ctx.strokeStyle="rgba(161,251,243,.92)";ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(x,y,24,0,Math.PI*2);ctx.stroke();
+    ctx.strokeStyle="rgba(255,255,255,.78)";ctx.lineWidth=2;
+    ctx.beginPath();ctx.arc(x,y,21,Math.PI*1.05,Math.PI*1.64);ctx.stroke();
+  }
+}
+function drawPlayerPowers(){
+  const x=player.x,y=player.y,t=game.time;
+  if(player.rapid>0){
+    // Swept orange scarf-like speed streaks and a lightning emblem.
+    for(let i=0;i<4;i++){
+      const z=(t*28+i*7)%28,side=i%2?1:-1;
+      poly(ctx,i%2?"#f2a15a":"#ffe1a0",[[x+side*(13+z*.22),y+5-z*.65],[x+side*(20+z*.25),y+8-z*.65],[x+side*(14+z*.22),y+9-z*.65]]);
+    }
+    bolt(x,y-22,.75);
+  }
+  if(player.spread>0){
+    // Three floating, separately visible snowballs follow the defender.
+    for(let i=0;i<3;i++){
+      const a=t*3+i*Math.PI*2/3;
+      snowballIcon(x+Math.cos(a)*23,y-10+Math.sin(a)*13,4);
+    }
+  }
+  if(player.shield>0){
+    for(let i=0;i<5;i++){
+      const a=t*1.8+i*Math.PI*2/5;
+      crystal(x+Math.cos(a)*24,y+Math.sin(a)*24,2.3);
+    }
+  }
+  // Separate compact icon timers for simultaneously active power-ups.
+  const active=Object.keys(POWER_INFO).filter(k=>player[k]>0);
+  for(let i=0;i<active.length;i++){
+    const kind=active[i],info=POWER_INFO[kind],px=25+i*83,py=H-17;
+    // Place timers to the left/right of the heat meter, not over the player.
+    const tx=active.length===1?25:i===0?25:i===1?335:25,ty=i===2?H-47:py;
+    disc(tx,ty,12,"#17384f");powerIcon(kind,tx,ty,.9);
+    ctx.fillStyle="#36556b";ctx.fillRect(tx-12,ty+14,24,3);
+    ctx.fillStyle=info.color;ctx.fillRect(tx-12,ty+14,24*clamp(player[kind]/info.duration,0,1),3);
+  }
+}
 function draw(){
   ctx.save();ctx.imageSmoothingEnabled=false;ctx.clearRect(0,0,W,H);
   if(game.shake)ctx.translate(Math.round(rand(-game.shake,game.shake)),Math.round(rand(-game.shake,game.shake)));
@@ -507,30 +615,24 @@ function draw(){
   for(let y=26;y<H-42;y+=12){ctx.fillRect(9,y,2,4);ctx.fillRect(W-11,y,2,4);}
   for(const f of game.forts)fort(f);
   if(game.special){
-    sprite("boss",Math.floor(game.time*5)%4,2,game.special.x,game.special.y,158);
-    ctx.fillStyle="#f2bc4e";ctx.fillRect(Math.round(game.special.x-11),Math.round(game.special.y-24),22,3);
+    drawBonus(game.special);
   }
   for(const e of game.invaders){
     if(!e.alive)continue;const p=xy(e);
     const animation=(Math.floor(game.time*6)+e.variant)%6;
     sprite(e.type,animation,game.direction>0?2:1,p.x+INVADER_W/2,p.y+INVADER_H/2,104);
-    if(e.hp>1){ctx.strokeStyle="#c9f9ff";ctx.lineWidth=1;ctx.strokeRect(p.x-1,p.y-2,INVADER_W+2,INVADER_H+4);ctx.fillStyle="#8be9f1";ctx.fillRect(p.x+6,p.y-5,12,3);}
+    if(e.armoured)drawArmour(e,p);
   }
   for(const b of game.shots)projectile(b.x,b.y);
   for(const b of game.enemyShots)projectile(b.x,b.y,true);
+  drawPlayerAuraBack();
   const blinking=player.hurt>0&&Math.floor(player.hurt*12)%2===0;
   {
     sprite(Number(held.left)||Number(held.right)?"defenderMove":"defenderIdle",
       Math.floor(player.moveAnimation)%((held.left||held.right)?6:4),
       held.left?1:held.right?2:0,player.x,player.y,168,blinking?.48:1);
   }
-  if(player.rapid>0||player.spread>0||player.shield>0){
-    const shield=player.shield>0;ctx.strokeStyle=shield?"#77f2ed":"#ffe09a";ctx.lineWidth=2;
-    if(typeof ctx.arc==="function"){ctx.beginPath();ctx.arc(player.x,player.y,23,0,Math.PI*2);ctx.stroke();}
-    else ctx.strokeRect(player.x-17,player.y-22,34,37);
-    ctx.fillStyle="rgba(22,42,63,.75)";ctx.fillRect(player.x-22,player.y+25,44,5);
-    ctx.fillStyle=shield?"#77f2ed":"#ffe09a";ctx.fillRect(player.x-22,player.y+25,44*Math.min(1,Math.max(player.rapid/7,player.spread/8,player.shield/12)),5);
-  }
+  drawPlayerPowers();
   for(const p of game.fx){ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.sz,p.sz)}
   if(game.state==="playing"||game.state==="between"){
     const hot=player.jammed||player.heat>.78;

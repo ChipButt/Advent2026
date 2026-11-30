@@ -14,7 +14,7 @@ const source = fs.readFileSync(path.join(dir, 'game.js'), 'utf8');
 const anchor = 'spawnWave();openPanel("ready");load();';
 assert.ok(source.includes(anchor), 'Test hooks must remain attached to actual production source');
 const script = source.replace(anchor,
-  'window.__qa={game,player,ASSETS,images,spawnWave,begin,fire,move,pause,resume,end,damagePlayer,openPanel,hud,formationFor,difficultyFor,shatterOnContact,ICE_LINE_Y,enemyFire,themeFor,held};' + anchor);
+  'window.__qa={game,player,ASSETS,images,spawnWave,begin,fire,move,pause,resume,end,damagePlayer,openPanel,hud,formationFor,difficultyFor,shatterOnContact,ICE_LINE_Y,enemyFire,themeFor,held,draw};' + anchor);
 
 function pngDimensions(file) {
   const buf = fs.readFileSync(file);
@@ -257,4 +257,27 @@ test('first wave aims at stationary player and later armoured enemies need two h
   assert.equal(e.hp,1);assert.equal(e.alive,true);assert.equal(qa.game.score,0);
   qa.game.shots=[{x:162,y:114,vy:-100,r:4}];qa.move(.01);
   assert.equal(e.alive,false);assert.equal(qa.game.wave,4);
+});
+
+test('horned devil is reserved for tougher armoured enemies, including damaged ones',async()=>{
+  const {qa}=await loaded();qa.begin();
+  for(let wave=1;wave<=12;wave++){
+    qa.game.wave=wave;qa.spawnWave();
+    for(const e of qa.game.invaders){
+      assert.equal(e.type==="devil",e.armoured);
+      assert.equal(e.hp,e.armoured?2:1);
+    }
+  }
+  qa.game.wave=3;qa.spawnWave();
+  const e=qa.game.invaders.find(e=>e.armoured);
+  assert.ok(e);e.hp=1;assert.equal(e.type,"devil");
+  qa.draw();
+});
+test('all three power motifs render together, including each bonus-carrier icon',async()=>{
+  const {qa}=await loaded();qa.begin();
+  qa.player.rapid=7;qa.player.spread=8;qa.player.shield=12;
+  for(const kind of ["rapid","spread","shield"]){
+    qa.game.special={x:180,y:35,kind};qa.draw();
+  }
+  assert.doesNotMatch(source,/if\(e\.hp>1\)\{ctx\.strokeStyle/);
 });
