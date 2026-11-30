@@ -1332,5 +1332,22 @@ if(demo&&window.ElfDemo)window.ElfDemo.run(async d=>{
   await playFor(1.85);
   if(!monster||monster.phase!=="trailing")throw Error("Yeti chase not demonstrated");
   aim(194);
+
+  // Show the real blue boost pad and its actual speed effect. Choose a
+  // straight course section and approach it before the caption freezes.
+  addBoostPad(scroll+player.y+95);
+  const boost=boostPads[boostPads.length-1];
+  aim(boostPadPosition(boost).x);
+  while(boost.worldY-scroll-player.y>58)await playFor(.08);
+  render();
+  d.clearCue();
+  await d.say("Ski over the blue arrows for a burst of speed!");
+  let accelerated=false;
+  const boostEnd=animClock+2.0;
+  while(animClock<boostEnd){
+    await playFor(.08);
+    if(boost.used&&speed>baseSpeed+40)accelerated=true;
+  }
+  if(!boost.used||!accelerated)throw Error("Boost not demonstrated");
 });
 })();
