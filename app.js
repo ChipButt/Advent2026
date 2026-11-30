@@ -880,7 +880,7 @@ function openFrame(game,mode,day=null,attemptId=null){
  const eventDay=day??state.selected?.day;
  if(!Number.isInteger(eventDay)||!isOpen(eventDay)||!eventFor(eventDay)?.is_published||eventFor(eventDay)?.game_key!==game.key){toast("This event is locked.");return;}
  state.race={game,mode,day:eventDay,attemptId,done:false,options:{...state.selected?.options}};
- $("raceResults").hidden=true;$("raceResultsTable").innerHTML="";$("raceFrame").hidden=false;$("quitRace").textContent="Exit race ×";
+ $("raceResults").hidden=true;$("raceResultsTable").innerHTML="";$("raceFrame").hidden=false;const potionRace=game.key==="christmas-potion-sort";$("raceDialog").classList.toggle("potion-race",potionRace);$("raceSettings").hidden=!potionRace;$("raceSettings").disabled=true;$("quitRace").textContent=potionRace?"Exit race":"Exit race ×";
  setInvadersRaceHeader(game.key==="santa-invaders");
  $("raceTitle").textContent=game.name;$("raceType").textContent=workshop?(mode==="preview"?"EVENT ATTEMPT · WORKSHOP TEST":"PRACTICE · WORKSHOP TEST"):mode==="official"?"OFFICIAL RACE · ATTEMPT RESERVED":"UNLIMITED PRACTICE";
  $("raceMessage").hidden=true;$("raceMessage").textContent="";
@@ -962,7 +962,7 @@ function displayRaceResults(r,score,details){
   }
  }
  box.hidden=!box.childElementCount;
- $("raceFrame").hidden=true;$("raceLoading").hidden=true;$("raceMessage").hidden=true;$("raceResults").hidden=false;$("raceResults").scrollTop=0;$("quitRace").textContent="Done ×";$("raceResultsDone").focus({preventScroll:true});
+ $("raceFrame").hidden=true;$("raceLoading").hidden=true;$("raceMessage").hidden=true;$("raceResults").hidden=false;$("raceResults").scrollTop=0;$("quitRace").textContent="Done ×";$("raceSettings").hidden=true;$("raceResultsDone").focus({preventScroll:true});
  $("raceResultNotice").textContent=workshop&&provisionalUnits[r.game.key]?"Workshop result metric — competition scoring still needs approval.":r.mode==="official"?"Saving official result…":r.mode==="preview"?"Workshop test result — not ranked.":"Practice only — this result does not change the leaderboard.";
  $("raceResultsRefresh").onclick=()=>void refreshRaceResults(r);
  $("raceResultsDone").onclick=()=>exitRace();
@@ -1058,6 +1058,7 @@ $("officialButton").onclick=()=>entryChooseMode("event");
 $("entryBack").onclick=entryBack;$("startEventButton").onclick=entryStart;$("raceRetryBack").onclick=exitRace;
 $("eventDialog").addEventListener("cancel",e=>{e.preventDefault();entryBack();});
 $("quitRace").onclick=exitRace;
+$("raceSettings").onclick=()=>{const r=state.race;if(r?.game.key==="christmas-potion-sort"&&!r.done)$("raceFrame").contentDocument?.getElementById("menu")?.click();};
 $("raceDialog").addEventListener("cancel",e=>{e.preventDefault();exitRace();});
 // Remove GameBox-only exit links inside the locally hosted games. Elflympics owns navigation.
 $("raceFrame").addEventListener("load",()=>{
@@ -1077,7 +1078,7 @@ $("raceFrame").addEventListener("load",()=>{
   const label=(a.getAttribute("aria-label")||"")+" "+(a.textContent||"");
   if(/back to gamebox|return to gamebox|gamebox home/i.test(label))a.remove();
  });
- void launchManagedGame(doc,r).catch(e=>{if(state.race!==r)return;$("raceLoadingText").textContent="Unable to start this event. "+e.message;$("raceRetryBack").hidden=false;});
+ void launchManagedGame(doc,r).then(()=>{if(state.race===r&&r.game.key==="christmas-potion-sort")$("raceSettings").disabled=false;}).catch(e=>{if(state.race!==r)return;$("raceLoadingText").textContent="Unable to start this event. "+e.message;$("raceRetryBack").hidden=false;});
 });
 window.addEventListener("message",finishedGame);
 window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void loadPlayer();});
