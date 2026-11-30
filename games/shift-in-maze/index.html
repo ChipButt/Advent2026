@@ -1972,6 +1972,19 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
 @keyframes elfOwnHalo{0%,100%{opacity:.85}50%{opacity:1;box-shadow:0 0 5px 3px #fff4ad,0 0 12px 4px #ffc83d}}
 @media(prefers-reduced-motion:reduce){.elfMaze .pawnWrap.ownPawn::before{animation:none}}
 
+
+/* Keep the treasure art and its label together as a centred, readable group.
+   Explicitly override the older absolute-positioned GameBox layout. */
+.elfMaze #targetZone{display:grid!important;grid-template-columns:clamp(48px,10vw,76px) minmax(0,1fr)!important;grid-template-rows:auto auto!important;align-content:center!important;align-items:center!important;justify-items:start!important;column-gap:clamp(5px,1.4vw,12px)!important;row-gap:4px!important;padding:4px 7px!important;min-width:0!important}
+.elfMaze #targetZone #objectiveIcon{position:relative!important;inset:auto!important;grid-column:1!important;grid-row:1 / 3!important;align-self:center!important;justify-self:center!important;width:100%!important;height:auto!important;min-height:0!important;max-height:76px!important;aspect-ratio:1!important;display:grid!important;place-items:center!important;padding:3px!important;overflow:hidden!important;border-radius:9px!important;background:radial-gradient(circle,#eaffff26,transparent 72%)!important}
+.elfMaze #targetZone #objectiveIcon .objectiveArt{position:static!important;inset:auto!important;transform:none!important;display:block!important;width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;object-fit:contain!important;object-position:center!important;margin:0!important;filter:drop-shadow(0 2px 2px #001b28) drop-shadow(0 0 2px #e7fbff88)!important}
+.elfMaze #targetZone .objectiveText{grid-column:2!important;grid-row:1!important;align-self:end!important;justify-self:stretch!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:3px!important}
+.elfMaze #targetZone .objectiveText span,.elfMaze #targetZone .objectiveText strong{display:block!important;position:static!important;text-align:left!important;white-space:normal!important;overflow:visible!important;line-height:1.1!important}
+.elfMaze #targetZone .objectiveText span{font-size:10px!important;color:#d0e9ed!important}
+.elfMaze #targetZone .objectiveText strong{font-size:clamp(12px,2.8vw,18px)!important}
+.elfMaze #targetZone #score{grid-column:2!important;grid-row:2!important;align-self:start!important;justify-self:start!important}
+@media(max-width:370px){.elfMaze #targetZone{grid-template-columns:42px minmax(0,1fr)!important;column-gap:4px!important;padding:2px!important}.elfMaze #targetZone .objectiveText span{font-size:9px!important}.elfMaze #targetZone .objectiveText strong{font-size:11px!important}}
+
 </style>
 <script src="shared/instruction-demo.js?v=w11-0"></script></head>
 <body class="elfMaze">
@@ -2236,7 +2249,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
       <div class="ruleSteps">
         <div class="ruleStep"><b>1</b><span>You are the red elf with the golden glow. Find the treasure shown in the Treasure panel. Collect your assigned treasures in order.</span></div>
         <div class="ruleStep"><b>2</b><span>Rotate the spare tile and tap a red arrow to shift a row or column. Bolted tiles stay fixed; you cannot immediately reverse the last shift.</span></div>
-        <div class="ruleStep"><b>3</b><span>After shifting, tap the cyan-highlighted tile you want to finish on. Your elf walks there automatically and your turn ends. To collect your next treasure, finish on its tile.</span></div>
+        <div class="ruleStep"><b>3</b><span>After shifting, tap any reachable tile, however far away, as long as an open path connects it to your elf. Your elf follows the whole route automatically. Moving ends your turn.</span></div>
         <div class="ruleStep"><b>4</b><span>Tap Stay after shifting if you do not want to move. You have 60 seconds for your entire turn. Play goes You, Holly, Jingle, Noel, then back to You.</span></div>
         <div class="ruleStep"><b>5</b><span>Collect every treasure and return to your starting corner before the other elves.</span></div>
       </div>
@@ -3342,7 +3355,7 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
   // Tutorial-only board preparation. No changes to practice or official layouts.
   await d.click("#soloMode");await d.click("#startSoloBtn");
   const you=ownPlayer(), first=currentTarget(you), at=findRelicOnBoard(state.board,first.id);
-  const destination={r:2,c:0};
+  const destination={r:4,c:2};
   if(!at)throw Error("Tutorial treasure missing");
   const previous=state.board[destination.r][destination.c].relic;
   state.board[at.r][at.c].relic=previous;
@@ -3351,11 +3364,14 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
   const straight=state.board.flat().find(t=>!t.fixed&&t.type==="I");
   if(state.spare.type!=="I"&&straight){const t=state.spare.type,rot=state.spare.rot;state.spare.type=straight.type;state.spare.rot=straight.rot;straight.type=t;straight.rot=rot;}
   state.spare.rot=1;
+  // Tutorial route: six connected steps, including a corner.
+  state.board[3][0].type="I";state.board[3][0].rot=0;
+  state.board[4][1].type="I";state.board[4][1].rot=1;
   renderAll();await d.wait(180);
   const until=async predicate=>{for(let i=0;i<180;i++){if(predicate())return;await d.wait(50)}throw Error("Tutorial action did not complete");};
   await d.say("You are the red elf with the golden glow. Race the three other elves to collect your treasures and get home first.",".ownPawn");
   await d.say("The Treasure panel shows which treasure to collect next. Find its matching glowing treasure on the board.","#targetZone");
-  await d.say("This is your next treasure. Finish your move on this tile to collect it. You can only collect the treasure shown in the Treasure panel.",cellAt(2,0));
+  await d.say("This is your next treasure. Finish your move on this tile to collect it. You can only collect the treasure shown in the Treasure panel.",cellAt(destination.r,destination.c));
   await d.say("The dark, bolted tiles are fixed in place. The green tiles slide when you push a row or column.",cellAt(2,2));
   await d.say("You go first, then Holly, Jingle and Noel, then it is your turn again. The highlighted card shows whose turn it is.","#elfRivals");
   await d.say("You have 60 seconds for your whole turn: shift once, then move or Stay. If time runs out, your turn ends.","#turnTimer");
@@ -3364,15 +3380,16 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
   await d.say("Tap a red arrow to insert the spare tile. The entire row or column slides, and the tile at the far end becomes your next spare.",insertAt("left",1));
   await d.tapAction(insertAt("left",1),()=>requestShift("left",1));
   await until(()=>!moving&&state.phase==="move");
-  await d.say("After shifting, look for the cyan-highlighted tiles. These are the only tiles you can move to this turn. You cannot cross walls.",cellAt(1,0));
-  await d.say("If your next treasure is out of reach, tap a cyan tile closer to it, or tap Stay to end your turn without moving.","#stayBtn");
-  await d.say("Tap the cyan tile with your treasure once. Your elf walks there automatically, collects it and ends your turn. No dragging or tapping each square.",cellAt(2,0));
+  await d.say("After shifting, tap ANY tile you can reach along an open path. You can move as far as the connected path goes, including around corners.",cellAt(1,0));
+  await d.say("Every cyan tile is reachable. If there is no open path to a tile, you cannot move there. Tap a reachable tile closer to your treasure, or choose Stay.","#stayBtn");
+  await d.say("Watch: I tap this treasure just once, six spaces away. The elf follows the entire open path automatically. There is no need to tap the tiles in between.",cellAt(destination.r,destination.c));
   // The tutorial controls when the AI turns begin; normal games are unchanged.
   scheduleAITurn=function(){};
-  await d.tapAction(cellAt(2,0),()=>requestMove(2,0));await until(()=>!moving&&you.collected.length===1);
+  if(routeTo(destination.r,destination.c).length<7)throw Error("Tutorial long route unavailable");
+  await d.tapAction(cellAt(destination.r,destination.c),()=>requestMove(destination.r,destination.c));await until(()=>!moving&&you.collected.length===1);
   cancelAITurn();
   const homeExampleBoard=cloneForAI(state.board),homeExampleSpare=copyTile(state.spare),homeExamplePositions=state.players.map(p=>({...p.pos}));
-  await d.say("Your treasure count increases and the Treasure panel shows your next treasure. Your turn is over.","#targetZone");
+  await d.say("Your elf stops on the chosen tile, collects the treasure and ends your turn. The Treasure panel now shows your next treasure.","#targetZone");
   for(let i=1;i<=3;i++){
     if(state.current!==i)throw Error("Tutorial turn order changed");
     const rival=currentPlayer();
@@ -3390,7 +3407,7 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
   // Only the tutorial progresses to this example; no live attempt is altered.
   state.board=homeExampleBoard;state.spare=homeExampleSpare;state.players.forEach((p,i)=>p.pos=homeExamplePositions[i]);
   state.current=0;state.phase="shift";state.lastShift={side:"left",index:1};state.turnReady=true;
-  you.collected=you.targets.slice();you.targetIndex=you.targets.length;you.pos={r:2,c:0};
+  you.collected=you.targets.slice();you.targetIndex=you.targets.length;you.pos={r:destination.r,c:destination.c};
   state.board[1][0].type="I";state.board[1][0].rot=0;
   startTurnClock();renderAll();
   await d.say("Later, after collecting every treasure, the panel says Return Home. Your home is the starting corner with the house icon.","#targetZone");
