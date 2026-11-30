@@ -50,19 +50,19 @@ export function releaseDuck(run) {
   run.slide = Math.min(run.slide, run.slideHeldTime < 0.12 ? 0.24 : 0.055);
 }
 export function spawnRow(run) {
-  // Ease into each run. The first 110m teaches steering with open routes;
-  // mandatory jumps/ducks appear gradually, then return to the fast and
-  // demanding advanced patterns. After six forced moves, give a breather.
+  // The opening 250m always has a clear route. Introduce mandatory
+  // actions much later, with shorter compulsory streaks in the midgame.
   const lanes = [0, 1, 2];
   const safeLane = choose(run.random, lanes);
   const hazards = lanes.filter(l => l !== safeLane);
-  const stage = Math.min(6, Math.floor(run.distance / 110));
-  const forceChance = [0, 0.10, 0.30, 0.55, 0.78, 0.92, 0.985][stage];
-  const forced = run.forcedStreak < 6 && run.random() < forceChance;
-  const twoHazardChance = [0.10, 0.35, 0.62, 0.80, 0.95, 1, 1][stage];
+  const stage = Math.min(6, Math.floor(run.distance / 250));
+  const forceChance = [0, 0.05, 0.15, 0.35, 0.55, 0.78, 0.985][stage];
+  const maxForcedStreak = [0, 1, 2, 2, 3, 4, 6][stage];
+  const forced = run.forcedStreak < maxForcedStreak && run.random() < forceChance;
+  const twoHazardChance = [0.08, 0.18, 0.35, 0.55, 0.75, 0.92, 1][stage];
   const count = forced || (run.rows >= 3 && run.random() < twoHazardChance) ? 2 : 1;
   const kinds = run.rows < 3 ? ['crate']
-    : run.distance < 160 ? ['crate', 'snowman']
+    : run.distance < 300 ? ['crate', 'snowman']
     : ['crate', 'snowman', 'arch', 'arch'];
   const hazardZ = -45;
   // Snowmen are impassable. Place them clearly ahead of the gift sequence,
@@ -117,7 +117,7 @@ export function advance(run, dt) {
   dt = clamp(dt, 0, 0.05);
   run.seconds += dt;
   // A readable opening (~14m/s), with the former 43m/s top speed restored later.
-  run.speed = Math.min(43, 14 + run.distance / 37);
+  run.speed = Math.min(43, 14 + run.distance / 65);
   const travel = run.speed * dt;
   run.distance += travel;
   run.spawnIn -= travel;
@@ -127,8 +127,9 @@ export function advance(run, dt) {
     // even at top speed (0.55s airtime); preserve a little input/reaction
     // margin rather than spawning the next unavoidable barricade too soon.
     // More time to react at first; spacing tapers to the original hard pace.
-    const beginnerGap = Math.max(23, 52 - run.distance / 13);
-    run.spawnIn += Math.max(beginnerGap, run.speed * 0.72) + run.random() * 4;
+    const beginnerGap = Math.max(23, 60 - run.distance / 30);
+    const reactionSeconds = Math.max(0.72, 1.25 - run.distance / 3500);
+    run.spawnIn += Math.max(beginnerGap, run.speed * reactionSeconds) + run.random() * 4;
   }
   if (run.jumpY > 0 || run.jumpV > 0) {
     run.jumpY += run.jumpV * dt;

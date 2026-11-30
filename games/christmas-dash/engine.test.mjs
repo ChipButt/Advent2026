@@ -15,7 +15,7 @@ test('every obstacle section always has a viable jumping, ducking or open route'
     }));
   }
 });
-test('opening 110 metres always offers a clear lane and readable row spacing',()=>{
+test('opening 250 metres always offers a clear lane and readable row spacing',()=>{
   const r=createRun(()=>.15);
   startRun(r);
   assert.equal(r.speed,14,'opening speed must be substantially slower than late game');
@@ -30,9 +30,9 @@ test('opening 110 metres always offers a clear lane and readable row spacing',()
   }
   r.spawnIn=.001;
   advance(r,.01);
-  assert.ok(r.spawnIn>51,'opening rows must be spaced generously for reaction time');
+  assert.ok(r.spawnIn>59,'opening rows must be spaced generously for reaction time');
   const at150=createRun(()=>.95);at150.distance=150;startRun(at150);advance(at150,.01);
-  assert.ok(at150.speed>=18&&at150.speed<19,'speed should increase progressively, not instantly');
+  assert.ok(at150.speed>=16&&at150.speed<17,'speed should increase progressively, not instantly');
 });
 
 test('lane changes stay inside the three lanes',()=>{
@@ -68,18 +68,18 @@ test('gifts score only on lane-specific contact',()=>{
   assert.equal(advance(r,.03)[0].type,'gift');
   assert.equal(r.gifts,1);assert.ok(r.score>=25);
 });
-test('the first three rows teach steering; obstacle difficulty ramps every 110 metres',()=>{
+test('the first three rows teach steering; obstacle difficulty ramps every 250 metres',()=>{
   const r=createRun(()=>0.2);
   spawnRow(r);
   assert.equal(r.objects.filter(o=>o.kind!=='gift').length,1,'start with a single obstacle and a clear escape');
   assert.ok(r.objects.filter(o=>o.kind!=='gift').every(o=>o.kind==='crate'),'the first encounter must use a simple crate');
   assert.equal(r.objects.filter(o=>o.kind==='arch').length,0,'no compulsory ducking at the start');
   assert.ok(r.objects.every(o=>o.z<=-30),'obstacles have a visible lead-in before reaching the player');
-  r.distance=240;
+  r.distance=600;r.rows=4;
   r.objects=[];
   spawnRow(r);
   assert.ok(r.objects.filter(o=>o.kind!=='gift').length>=2,'midgame must add extra hazards');
-  r.distance=480;
+  r.distance=1100;
   r.objects=[];
   spawnRow(r);
   assert.equal(r.objects.filter(o=>o.kind!=='gift').length,3,'advanced stages occasionally require jumping or ducking');
@@ -92,8 +92,8 @@ test('pace starts gently and ramps to the existing late-game top speed',()=>{
   assert.ok(r.distance>=28 && r.distance<30,'first two seconds should cover about 28m');
   r.distance=700;
   advance(r,.02);
-  assert.ok(r.speed>31,'late game should be substantially faster');
-  r.distance=1300;
+  assert.ok(r.speed>24&&r.speed<25,'700m should remain manageable');
+  r.distance=2000;
   advance(r,.02);
   assert.equal(r.speed,43,'keep the original challenging top speed');
 });
@@ -172,7 +172,7 @@ test('mandatory jumps and ducks ramp in gradually instead of overwhelming beginn
   const samples=[];
   for(let stage=0;stage<=6;stage++){
     const run=createRun(randomFor(7907+stage*12317));
-    run.distance=25+stage*110;run.rows=4;
+    run.distance=25+stage*250;run.rows=4;
     let forcedCount=0,jumps=0,ducks=0,streak=0,maximum=0;
     for(let i=0;i<400;i++){
       run.objects=[];spawnRow(run);
@@ -193,23 +193,23 @@ test('mandatory jumps and ducks ramp in gradually instead of overwhelming beginn
       }else{
         streak=0;
       }
-      assert.ok(streak<=6,'after six forced sections the player needs breathing room');
+      assert.ok(streak<=[0,1,2,2,3,4,6][stage],'stage-specific breathing room');
     }
     samples.push(forcedCount/400);
-    if(stage>=2)assert.ok(jumps>40&&ducks>40,'developed stages need varied jump AND duck challenges');
-    if(stage>=2)assert.ok(maximum>1,'back-to-back mandatory moves must occur beyond the introduction');
+    if(stage>=3)assert.ok(jumps>40&&ducks>40,'developed stages need varied jump AND duck challenges');
+    if(stage>=3)assert.ok(maximum>1,'back-to-back mandatory moves must occur beyond the introduction');
   }
-  assert.equal(samples[0],0,'first 110 metres must never require a mandatory jump or duck');
-  assert.ok(samples[1]<.2,'second section introduces forced moves occasionally');
-  assert.ok(samples[2]>.2&&samples[2]<.45,'midgame builds up to more mandatory moves');
-  assert.ok(samples[5]>.8,'late game must still demand jump or duck in at least 80% of rows');
+  assert.equal(samples[0],0,'first 250 metres must never require a mandatory jump or duck');
+  assert.ok(samples[1]<.10,'second section introduces forced moves occasionally');
+  assert.ok(samples[2]>.08&&samples[2]<.23,'midgame builds up to more mandatory moves');
+  assert.ok(samples[5]>.59,'late game still demands frequent jump or duck actions');
   assert.ok(samples[6]>.83,'advanced stages must retain high challenge');
-  assert.ok(samples[5]>samples[2]+.45,'later stages must be noticeably harder');
+  assert.ok(samples[5]>samples[2]+.35,'later stages must be noticeably harder');
 });
 
 test('successive mandatory jumps leave enough time to land at the maximum pace',()=>{
   const r=createRun(()=>0);startRun(r);
-  r.distance=1300;r.spawnIn=.001;
+  r.distance=2000;r.spawnIn=.001;
   const events=advance(r,.01);
   assert.ok(Array.isArray(events));
   assert.equal(r.speed,43);
@@ -285,7 +285,7 @@ test('snowmen render at a distinct depth from presents in the same encounter',()
   let found=0;
   for(let seed=1;seed<=120;seed++){
     const r=createRun(randomFor(seed));
-    r.rows=4;r.distance=240;
+    r.rows=4;r.distance=400;
     spawnRow(r);
     const snowmen=r.objects.filter(o=>o.kind==='snowman');
     const gifts=r.objects.filter(o=>o.kind==='gift');
@@ -299,9 +299,22 @@ test('snowmen render at a distinct depth from presents in the same encounter',()
 });
 
 test('generous opening gaps taper continuously to the unchanged advanced pace',()=>{
-  const gaps=[0,100,250,400,1300].map(distance=>{const r=createRun(()=>0);startRun(r);r.distance=distance;r.spawnIn=.001;advance(r,.001);return r.spawnIn;});
-  assert.ok(gaps[0]>51&&gaps[1]>43&&gaps[2]>32);
+  const gaps=[0,250,500,1000,2000].map(distance=>{const r=createRun(()=>0);startRun(r);r.distance=distance;r.spawnIn=.001;advance(r,.001);return r.spawnIn;});
+  assert.ok(gaps[0]>59&&gaps[1]>51&&gaps[2]>43);
   assert.ok(gaps[0]>gaps[1]&&gaps[1]>gaps[2]&&gaps[2]>gaps[3]);
-  assert.ok(Math.abs(gaps[3]-23)<.1);
+  assert.ok(gaps[3]>26&&gaps[3]<33,'mid-late reaction time remains generous');
   assert.ok(Math.abs(gaps[4]-43*.72)<.1,'original late-game reaction margin retained');
+});
+
+test('first 250m always has a clear lane even with worst-case forced RNG',()=>{
+  for(const distance of [0,50,100,150,200,249.9]){
+    const r=createRun(()=>0);r.distance=distance;r.rows=10;
+    for(let i=0;i<20;i++){r.objects=[];spawnRow(r);assert.ok(new Set(r.objects.filter(o=>o.kind!=='gift').map(o=>o.lane)).size<3);}
+  }
+});
+test('speed reaches the original ceiling only after 1885m',()=>{
+  for(const [distance,max] of [[250,18],[500,22],[750,26],[1000,30],[1500,38]]){
+    const r=createRun(()=>.99);startRun(r);r.distance=distance;r.spawnIn=9999;advance(r,.01);assert.ok(r.speed<max);
+  }
+  const r=createRun(()=>.99);startRun(r);r.distance=1885;r.spawnIn=9999;advance(r,.01);assert.equal(r.speed,43);
 });
