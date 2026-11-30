@@ -323,7 +323,7 @@ function openPanel(state){
   game.state=state;ui.overlay.classList.add("show");ui.overlay.setAttribute("aria-hidden","false");
   ui.result.hidden=state!=="over";ui.sound.hidden=state==="over"||state==="help";
   ui.hint.hidden=state==="over";ui.sound.textContent=soundOn?"SOUND ON":"SOUND OFF";
-  ui.secondary.hidden=state==="help"||state==="over"||(managed&&state==="paused");
+  ui.secondary.hidden=state==="help"||state==="over";
   if(state==="ready"){
     ui.title.innerHTML="SANTA <em>INVADERS</em>";
     ui.text.textContent="Snowman defenders versus a marching monster invasion. Hold the line and save the workshop.";
@@ -332,7 +332,7 @@ function openPanel(state){
   }else if(state==="paused"){
     ui.title.innerHTML="GAME <em>PAUSED</em>";
     ui.text.textContent="One snowman. A whole army of Christmas monsters.";
-    ui.primary.textContent="RESUME";ui.primary.disabled=false;ui.secondary.textContent="RESTART RUN";
+    ui.primary.textContent="RESUME";ui.primary.disabled=false;ui.secondary.textContent=managed?"HOW TO PLAY":"RESTART RUN";
   }else if(state==="help"){
     ui.title.innerHTML="HOW TO <em>PLAY</em>";
     ui.text.textContent="Hold the arrows (or A / D) to move and FIRE (or SPACE) to throw snowballs. Clear each differently shaped wave before it crosses the blue ice line. Ice shields block shots but invaders smash them on contact. Fire in bursts and release FIRE to cool down. Invaders aim at your position, so keep moving. Horned ice-armoured enemies take two hits. Hit the flying bonus monster for the power shown above it.";
@@ -730,7 +730,7 @@ ui.primary.addEventListener("click",()=>{
 });
 ui.secondary.addEventListener("click",()=>{
   if(game.state==="ready"){game.returnTo="ready";openPanel("help")}
-  else if(game.state==="paused")begin();
+  else if(game.state==="paused"){if(managed){window.parent.postMessage({type:"elflympics-how-to",game:"santa-invaders"},location.origin);}else begin();}
 });
 ui.sound.addEventListener("click",()=>{
   soundOn=!soundOn;
