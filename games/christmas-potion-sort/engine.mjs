@@ -3,16 +3,16 @@
 // transformed together with bottle ordering so every published level is solvable.
 export const CAPACITY=4;
 export const COLORS=[
-{id:"ruby",name:"Ruby red",light:"#ffaaa7",color:"#eb4456",dark:"#9b163a"},
-{id:"pine",name:"Evergreen",light:"#b0f3ae",color:"#30b97a",dark:"#176f5e"},
-{id:"gold",name:"Starlight",light:"#fff0a2",color:"#ffd34d",dark:"#b57626"},
-{id:"frost",name:"Ice blue",light:"#c1f7ff",color:"#50bcf5",dark:"#236bab"},
-{id:"berry",name:"Candy pink",symbol:"P",light:"#ffd2f3",color:"#f371c0",dark:"#a5368f"},
-{id:"plum",name:"Amethyst",light:"#ded1ff",color:"#9672ee",dark:"#5d3d9c"},
-{id:"orange",name:"Tangerine",light:"#ffd3a0",color:"#fb914d",dark:"#aa4327"},
+{id:"ruby",name:"Cranberry red",light:"#ffaaa7",color:"#eb4456",dark:"#9b163a"},
+{id:"pine",name:"Peppermint green",light:"#b0f3ae",color:"#30b97a",dark:"#176f5e"},
+{id:"gold",name:"Gingerbread gold",light:"#fff0a2",color:"#ffd34d",dark:"#b57626"},
+{id:"frost",name:"Blue raspberry",light:"#c1f7ff",color:"#50bcf5",dark:"#236bab"},
+{id:"berry",name:"Candy cane pink",symbol:"P",light:"#ffd2f3",color:"#f371c0",dark:"#a5368f"},
+{id:"plum",name:"Blackcurrant purple",light:"#ded1ff",color:"#9672ee",dark:"#5d3d9c"},
+{id:"orange",name:"Spiced orange",light:"#ffd3a0",color:"#fb914d",dark:"#aa4327"},
 {id:"mint",name:"Winter mint",light:"#b9ffeb",color:"#50d3c3",dark:"#198781"},
-{id:"cocoa",name:"Cocoa",light:"#e9b993",color:"#aa674c",dark:"#613b41"},
-{id:"lime",name:"Holly lime",light:"#e0ff93",color:"#9bde43",dark:"#518833"}
+{id:"cocoa",name:"Hot chocolate",light:"#e9b993",color:"#aa674c",dark:"#613b41"},
+{id:"lime",name:"Festive lime",light:"#e0ff93",color:"#9bde43",dark:"#518833"}
 ];
 export const copy=b=>b.map(x=>[...x]);
 export function topRun(b){if(!b?.length)return 0;let i=b.length-1;while(i>0&&b[i-1]===b[b.length-1])i--;return b.length-i;}
