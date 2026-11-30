@@ -877,7 +877,7 @@ function entryChooseMode(mode){
   }
  }
  $("setupIntro").hidden=k==="jigsaw"||k==="word-salad";$("setupIntro").textContent=k==="word-salad"?"":fields?"Select your challenge settings, then start.":"This event uses its existing game rules and progression. No separate difficulty setting is available.";
- if(k==="shift-in-maze")$("setupIntro").textContent="Race three elf opponents. You have 60 seconds per turn.";
+ if(k==="shift-in-maze")$("setupIntro").hidden=true;
  if(k==="workshop-watch")$("setupIntro").textContent="Three tracks, three waves each. Harder enemies earn a higher score multiplier. Official maps are reserved for Event Attempts.";
  host.innerHTML=fields||'<div class="entry-fixed">Standard event</div>';
  if(k==="jigsaw"){if($("entryPictures")){$("entryDifficulty").onchange=entryImageChoices;entryImageChoices();}window.ElfJigsawPicker.enhance($("entryDifficulty"),"Image difficulty");window.ElfJigsawPicker.enhance($("entryPieces"),"Number of pieces");}
@@ -1096,7 +1096,7 @@ function displayRaceResults(r,score,details){
   "santas-arrow-escape":[["stars","Stars"," / 3"],["arrows","Arrows cleared",""],["total","Total arrows",""]],
   "christmas-potion-sort":[["bottlePoints","Bottle points"," pts"],["orderPoints","Order completion bonus"," pts"],["efficiencyPoints","Unused move bonus"," pts"],["levels","Orders completed",""],["potions","Bottles completed",""],["unusedMoves","Unused moves earned",""],["moves","Moves used",""],["hints","Hints used"," / 3"]],
   "word-salad":[["words","Words found",""],["elapsed","Completion time"," s"],["multiplier","Difficulty multiplier","×"],["hints","Hints used",""],["hintPenalty","Hint deduction","%"]],
-  "shift-in-maze":[["relics","Treasures found",""],["target","Treasures required",""],["won","Won",""],["turns","Turns taken",""],["skipped","Turns skipped",""],["efficiency","Efficiency bonus"," pts"]],
+  "shift-in-maze":[["relics","Treasures found",""],["target","Treasures required",""],["won","Won",""],["turns","Turns taken",""],["skipped","Turns skipped",""]],
   "snow-shoveller":[["helpers","Helpers rescued",""],["district","District reached",""],["elapsed","Time"," s"]],
   "snowball-knockdown":[["rounds","Rounds cleared"," / 5"],["cans","Cans knocked down",""],["throws","Snowballs thrown",""]],
   "ice-links":[["puzzles","Puzzles",""],["completed","Completed",""]]
