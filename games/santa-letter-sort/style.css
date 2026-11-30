@@ -798,3 +798,50 @@ h1 {
     transition-duration: 0.01ms !important;
   }
 }
+/* Letter Sort V2 — responsive festive mailroom */
+:root{font-family:system-ui,-apple-system,sans-serif;--gold:#f6d58a;--cream:#fff6df;--muted:#d2e9e9;--outline:#183c46}
+html,body{background:#102b39}
+body{padding-inline:10px;background:radial-gradient(ellipse at 50% 0,#386978 0,transparent 55%),linear-gradient(155deg,#173d4a,#102834 80%);color:#fff8e8}
+.game-shell{max-width:600px;padding:6px 0 10px}
+.topbar{min-height:36px;grid-template-columns:64px 1fr 64px;gap:6px}
+.brand-kicker,.eyebrow,.micro-label,.best-badge>span,.letter-kicker,.address-prompt,h1,.game-heading h2,.route-name,.sack-heading h3,.score-block strong,.combo-block strong,.best-badge strong,.primary-button,.feedback,.back-link,.home-return,.home-footer,.result-stats strong,.hero-copy h2,.over-screen h2,.pause-card h2{font-family:system-ui,-apple-system,sans-serif;font-weight:800;letter-spacing:.025em;text-shadow:none}
+h1{font-size:13px;white-space:normal;line-height:1.1}
+.brand-kicker{font-size:8px;margin:0}
+.back-link,.best-badge,.pause-button{min-height:34px;border:1px solid #c3e6e9;border-radius:10px;background:linear-gradient(#fff,#dbeff0);box-shadow:0 3px 0 #71969d;color:#193e49;font-size:11px}
+.best-badge>span{font-size:8px}.best-badge strong{font-size:12px}
+.world-wrap{border-radius:18px;border:3px solid #d9eff0;box-shadow:0 6px 18px #0005;overflow:hidden}
+.sorting .world-wrap{display:none}
+.sorting .game-screen{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-content:start;margin-top:6px}
+.game-heading{grid-column:2;grid-row:1;margin:0;gap:6px}
+.game-heading .eyebrow{display:none}.game-heading h2{font-size:11px;white-space:nowrap}
+.pause-button{width:36px;height:36px;font-size:20px;box-shadow:none}
+.stats-row{grid-column:1;grid-row:1;min-width:0;gap:3px;align-items:center;padding:5px 7px;border:1px solid #8ab6bd;border-radius:10px;background:#143746;box-shadow:none}
+.score-block,.stamps-block,.combo-block{gap:2px}.micro-label{font-size:8px;white-space:nowrap}
+.score-block strong,.combo-block strong{font-size:15px;line-height:1.05}
+.stamp-row{gap:3px;min-height:11px}.stamp{width:11px;height:11px;border-radius:50%;border:1px solid #ffb9ad;box-shadow:none}.stamp::before,.stamp::after{display:none}
+.progress-area,.timer-area,.letter-card,.sack-heading,.sack-grid,.feedback{grid-column:1/-1;margin:0}
+.progress-area{display:flex;gap:8px;align-items:center}.progress-caption{margin:0;gap:5px}.progress-caption .micro-label:first-child{display:none}.progress-bar{flex:1;gap:3px}.progress-segment{height:5px;border:0;border-radius:4px}
+.timer-track{height:7px;border:0;border-radius:9px;overflow:hidden}.timer-area .micro-label{min-width:65px;font-size:9px}
+.letter-card{margin-top:3px;min-height:126px;padding:13px 16px;border:1px solid #e2c18c;border-radius:12px;color:#503620;background:repeating-linear-gradient(135deg,#b83f45 0 9px,#fff6e0 9px 18px,#458487 18px 27px,#fff6e0 27px 36px) border-box;box-shadow:0 7px 14px #081a27a0;isolation:isolate}
+.letter-card::before{content:"";position:absolute;inset:5px;border-radius:8px;background:radial-gradient(ellipse at 18% 0,#fffdf4,#f3e4c3);z-index:-1}
+.letter-card::after{content:"";position:absolute;right:13px;bottom:14px;width:50px;height:36px;border:1px solid #ab80502b;transform:rotate(-15deg);border-radius:50%;pointer-events:none}
+.letter-head>div:first-child{gap:2px}.letter-kicker,.address-prompt{font-size:9px;color:#775d40}.letter-serial{font-size:10px;color:#765e46}
+.postmark{font:800 13px system-ui;border:2px dashed currentColor;border-radius:5px;background:#fff9eb;box-shadow:1px 2px 3px #78593645;width:38px;height:38px;flex-basis:38px;transform:rotate(8deg)}
+.letter-address{gap:2px;margin-top:3px}.letter-address strong{font:900 clamp(22px,6vw,30px)/1.1 system-ui;color:#234e3e;white-space:normal;overflow:visible;letter-spacing:.02em}.address-rule{height:1px;margin:2px 0}.recipient-label{font:700 12px system-ui}.address-line{font:500 10px system-ui;color:#6f5d44}.letter-corner{display:none}
+.sack-heading{margin:3px 0 0;align-items:center}.sack-heading h3{font-size:12px}.sack-heading .micro-label{font-size:10px}
+.sack-grid{gap:9px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.sack-button{min-height:clamp(65px,12svh,105px);grid-template-columns:clamp(32px,11vw,48px) minmax(0,1fr);column-gap:7px;padding:14px 8px 8px;border:1px solid #ffffff55;border-bottom:4px solid #061e2888;border-radius:12px;background:linear-gradient(140deg,#ffffff30,transparent 48%,#00000025),var(--sack-color);box-shadow:0 4px 8px #071a27a0;touch-action:manipulation}
+.sack-button::before{left:12%;top:5px;width:76%;height:6px;background:#0c202acc;border-radius:8px;box-shadow:0 1px 0 #fff5,inset 0 2px 3px #0009}
+.sack-button:active{transform:translateY(2px) scale(.98);filter:brightness(1.24);box-shadow:0 1px 2px #0008}
+.route-code{width:100%;height:auto;aspect-ratio:1;border:1px solid #ffffff55;background:#ffffff16;border-radius:10px;padding:5px;box-shadow:inset 0 1px 0 #fff3}
+.route-code svg{width:100%;height:100%;filter:drop-shadow(0 1px 1px #0004)}
+.route-name{font-size:clamp(10px,3.2vw,16px);line-height:1.1;white-space:normal;overflow:visible;overflow-wrap:normal}
+.route-hint{font:800 9px/1.1 system-ui;letter-spacing:.04em;opacity:.92}
+.feedback{min-height:20px;padding:3px 0;font-size:12px}
+.sort-good .letter-card{animation:mail-in .24s ease-out}.sort-bad .letter-card{animation:mail-shake .28s ease-out}
+@keyframes mail-in{from{transform:translateY(-5px) scale(.98);box-shadow:0 0 20px #ffe8a0}to{transform:none}}
+@keyframes mail-shake{25%,75%{transform:translateX(5px)}50%{transform:translateX(-5px)}}
+.primary-button{border-radius:12px;background:linear-gradient(#ffedb1,#e8b852);border:1px solid #f8e3a2;box-shadow:0 4px 0 #8f622b;font-size:15px}
+.hero-copy h2,.over-screen h2{font-size:34px;line-height:1.1}.hero-body,.result-copy{font:16px/1.4 system-ui}.pause-card{border-radius:18px;background:#153b49;border:2px solid #bfdfe2}.pause-card h2{font-size:24px}.pause-card>p:not(.eyebrow){font:15px system-ui}
+@media(max-height:650px){.sorting .game-screen{gap:4px}.letter-card{min-height:108px;padding:9px 13px}.sack-grid{gap:6px}.sack-button{min-height:57px;padding-top:12px}.route-code{max-width:35px}.feedback{min-height:15px;font-size:10px}}
+@media(prefers-reduced-motion:reduce){.sort-good .letter-card,.sort-bad .letter-card{animation:none}}
