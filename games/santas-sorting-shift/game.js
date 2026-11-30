@@ -1,12 +1,20 @@
 /* Santa's Sorting Shift — original pixel-art workshop, drag-and-drop arcade. */
 (() => {
 "use strict";
-const {SortingShift,MAX_SHIFT}=window.SortingShiftEngine||{};
+const {SortingShift,MAX_SHIFT,EVENT_SECONDS}=window.SortingShiftEngine||{};
 if(!SortingShift)throw Error("Sorting Shift engine missing");
 const $=id=>document.getElementById(id);
 const canvas=$("world"),ctx=canvas.getContext("2d",{alpha:false});
 ctx.imageSmoothingEnabled=false;
-const W=360,H=540,game=new SortingShift();
+const launch=new URLSearchParams(location.search);
+const eventMode=launch.get("elfManaged")==="1"||launch.get("elfDemo")==="1";
+const W=360,H=540,game=new SortingShift(Math.random,{event:eventMode});
+let finishSent=false;
+function finishEvent(){
+ if(!eventMode||finishSent||launch.get("elfDemo")==="1"||window.parent===window)return;
+ finishSent=true;
+ window.parent.postMessage({type:"elflympics-finish",version:1,game:"santas-sorting-shift",attemptId:launch.get("elfAttempt"),score:game.score,details:{sorted:game.sorted,bestStreak:game.bestStreak,stage:game.level,errors:game.errors}},location.origin);
+}
 // Local-only, read-only test telemetry keeps drag tests accurate as belt speed changes.
 if(location.hostname==="127.0.0.1"||location.hostname==="localhost"){
  window.__sortingShiftTest=()=>({status:game.status,level:game.level,speed:game.rule?.speed,items:game.items.map(i=>({id:i.id,x:i.x,y:i.y,type:i.type,held:i.held}))});
@@ -160,6 +168,16 @@ function uiUpdate(){
  ui.lives.textContent="♥ ".repeat(Math.max(0,game.lives??3)).trim()||"—";
  const sec=Math.ceil(game.timeLeft||0);ui.timer.textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
  ui.timer.style.color=sec<10?"#ff847c":"#ffdf9b";
+ if(eventMode){
+   const elapsed=Math.min(EVENT_SECONDS,Math.floor(game.elapsed||0));
+   ui.progressLabel.textContent=(game.sorted||0)+" SORTED";
+   ui.progressFill.style.width=(elapsed/EVENT_SECONDS*100)+"%";
+   ui.progressTrack.setAttribute("aria-label","Shift time elapsed");
+   ui.progressTrack.setAttribute("aria-valuemax",EVENT_SECONDS);
+   ui.progressTrack.setAttribute("aria-valuenow",elapsed);
+   ui.mission.textContent="STAGE "+String(game.level).padStart(2,"0")+" · "+Math.round((game.rule?.speed||110)/110*100)+"% BELT SPEED";
+   return;
+ }
  const required=game.rule?.quota||11;
  ui.progressLabel.textContent=(game.sorted||0)+" / "+required;
  ui.progressFill.style.width=Math.min(100,(game.sorted/required)*100)+"%";
@@ -170,15 +188,23 @@ function uiUpdate(){
 function menu(kind){
  screen=kind;ui.overlay.hidden=false;drag=null;
  ui.bestMenu.textContent=save.best.toLocaleString("en-GB");
- ui.stats.hidden=false;ui.secondary.hidden=false;ui.sound.hidden=false;
+ ui.primary.hidden=false;ui.stats.hidden=false;ui.secondary.hidden=false;ui.sound.hidden=false;
  ui.kicker.textContent="NORTH POLE WORKSHOP";
  const set=(title,desc,primary,secondary)=>{ui.title.innerHTML=title;ui.text.innerHTML=desc;ui.primary.innerHTML=primary+' <span>➜</span>';ui.secondary.textContent=secondary};
- if(kind==="home"){
+ if(kind==="home"&&eventMode){
+   ui.kicker.textContent="ELFLYMPICS · EVENT 13";
+   set("CHRISTMAS <em>RUSH!</em>","Sort for two minutes. The belt accelerates every ten seconds. Keep your streak and protect your three hearts.","START EVENT","HOW TO PLAY");
+   ui.stats.hidden=true;
+ }else if(kind==="home"){
    ui.kicker.textContent="A NORTH POLE ORIGINAL";
    set("THE <em>CHRISTMAS</em><br>RUSH IS ON!","The belt starts fast! Sort presents, coal and glowing Express presents into the matching crates before they escape.",(save.unlocked>1?"CONTINUE SHIFT "+String(save.unlocked).padStart(2,"0"):"START SHIFT 01"),save.unlocked>1?"START FROM SHIFT 01":"HOW TO PLAY");
  }else if(kind==="pause"){
    ui.kicker.textContent="WORKSHOP BREAK";
    set("SHIFT <em>PAUSED</em>","Take a moment. The conveyor is stopped until you're ready to return.","RESUME SHIFT","HOW TO PLAY");
+ }else if(eventMode&&(kind==="cleared"||kind==="failed")){
+   ui.kicker.textContent="EVENT COMPLETE";
+   set("SHIFT <em>FINISHED!</em>","Sorted <b>"+game.sorted+"</b> parcels · stage <b>"+game.level+"</b> · best streak <b>×"+game.bestStreak+"</b><br>Score <b>"+game.score.toLocaleString("en-GB")+"</b>","EVENT COMPLETE","");
+   ui.primary.hidden=true;ui.secondary.hidden=true;ui.sound.hidden=true;ui.stats.hidden=true;
  }else if(kind==="cleared"){
    ui.kicker.textContent=game.level===MAX_SHIFT?"ALL TWELVE SHIFTS COMPLETE":"SHIFT COMPLETE";
    set(game.level===MAX_SHIFT?"CHRISTMAS <em>SAVED!</em>":"VERY <em>ELF-ICIENT!</em>","Sorted <b>"+game.sorted+"</b> parcels · best streak <b>×"+game.bestStreak+"</b><br>Shift score <b>"+game.score.toLocaleString("en-GB")+"</b>",game.level===MAX_SHIFT?"PLAY FROM SHIFT 01":"NEXT SHIFT "+String(game.level+1).padStart(2,"0"),"REPLAY THIS SHIFT");
@@ -194,12 +220,12 @@ function menu(kind){
  ui.pause.textContent="Ⅱ";uiUpdate();
 }
 function start(level){
- game.start(level);particles=[];floaters=[];glow=0;impact=0;drag=null;
+ finishSent=false;game.start(eventMode?1:level);particles=[];floaters=[];glow=0;impact=0;drag=null;
  screen="game";ui.overlay.hidden=true;ui.pause.textContent="Ⅱ";last=performance.now();uiUpdate();showToast("SHIFT "+String(game.level).padStart(2,"0")+" · GO!","#fff2c1");
  sound("clear");
 }
 function stop(){
- drag=null;game.pause();menu("pause");
+ if(drag)game.release(drag.id);drag=null;game.pause();menu("pause");
 }
 function addParticles(x,y,col,n=12){
  for(let i=0;i<n;i++){
@@ -217,32 +243,34 @@ function handle(events){
      sound(ev.itemType==="express"?"gold":"good");
      if(ev.streak>2&&ev.streak%5===0)showToast(ev.streak+"× COMBO!","#ffe28a");
      glow=.4;
+   }else if(ev.type==="stage"){
+     showToast("STAGE "+String(ev.level).padStart(2,"0")+" · BELT FASTER!","#ffe28a");sound("gold");
    }else if(ev.type==="wrong"||ev.type==="miss"){
      impact=.6;addParticles(ev.type==="miss"?329:180,285,"#ff7868",16);
      showToast(ev.type==="wrong"?"WRONG BIN! −1 CHANCE":"MISSED! −1 CHANCE","#ffa397");
      sound("bad");
    }else if(ev.type==="cleared"){
-     save.best=Math.max(save.best,game.score);save.unlocked=Math.max(save.unlocked,Math.min(MAX_SHIFT,game.level+1));persist();
+     if(!eventMode){save.best=Math.max(save.best,game.score);save.unlocked=Math.max(save.unlocked,Math.min(MAX_SHIFT,game.level+1));persist();}
      sound("clear");showToast("SHIFT COMPLETE!","#ffe59a");menu("cleared");
-{const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"santas-sorting-shift",attemptId:launch.get("elfAttempt"),score:Number(game.score)},location.origin);}
+     finishEvent();
 
    }else if(ev.type==="failed"){
-     save.best=Math.max(save.best,game.score);persist();sound("bad");menu("failed");
-{const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"santas-sorting-shift",attemptId:launch.get("elfAttempt"),score:Number(game.score)},location.origin);}
+     if(!eventMode){save.best=Math.max(save.best,game.score);persist();}sound("bad");menu("failed");
+     finishEvent();
 
    }
  }
  uiUpdate();
 }
 ui.primary.addEventListener("click",()=>{
- if(screen==="home")start(save.unlocked);
+ if(screen==="home")start(eventMode?1:save.unlocked);
  else if(screen==="pause"){game.resume();screen="game";ui.overlay.hidden=true;last=performance.now();}
  else if(screen==="cleared")start(game.level===MAX_SHIFT?1:game.level+1);
  else if(screen==="failed")start(game.level);
  else if(screen==="help")menu(helpFrom);
 });
 ui.secondary.addEventListener("click",()=>{
- if(screen==="home"&&save.unlocked>1)start(1);
+ if(!eventMode&&screen==="home"&&save.unlocked>1)start(1);
  else if(screen==="home"||screen==="pause"){helpFrom=screen;menu("help");}
  else if(screen==="cleared")start(game.level);
  else if(screen==="failed")menu("home");
