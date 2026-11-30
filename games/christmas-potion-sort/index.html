@@ -184,6 +184,26 @@ body{background:#091d25}
 .elf-frost-ui .tools .tool:focus-visible{outline:none}
 .app.competition .bottle.sealed{filter:drop-shadow(0 0 8px #ffe1a190) drop-shadow(0 3px 3px #001018aa)}
 @media(max-height:600px){.app{gap:5px}.stats .stat{min-height:43px;gap:2px}.elf-frost-ui .tools .tool.assetAction{min-height:44px;padding:6px 10px 10px}.rack{inset:18px 8px 6px}}
+
+/* V3 HUD: compact batch/progress stack, large move counter and score on actual Frost panels. */
+.app.competition .stats{grid-template-columns:64px minmax(92px,1fr) minmax(112px,1.2fr);grid-template-rows:30px 30px;gap:2px 5px;padding:0 2px}
+.app.competition .stats .stat{min-height:0;box-shadow:none}
+.app.competition .stats .stat:first-child{grid-column:1;grid-row:1;flex-direction:row;align-items:center;justify-content:center;gap:4px;background:#26394c;border:1px solid #607b92;border-radius:5px}
+.app.competition .stats .stat:first-child small{font-size:9px}
+.app.competition .stats .stat:first-child b{font-size:16px}
+.app.competition .stats .stat:nth-child(3){grid-column:1;grid-row:2;flex-direction:row;align-items:center;justify-content:center;gap:4px;background:#26394c;border:1px solid #607b92;border-radius:5px}
+.app.competition .stats .stat:nth-child(3) small{font-size:9px}
+.app.competition .stats .stat:nth-child(3) b{font-size:14px}
+.app.competition .stats .stat:nth-child(2),.app.competition .stats .stat:last-child{grid-row:1/3;background:transparent;border:1px solid transparent;border-image:var(--frost-panel) 60 52 48 52 fill / 15px 14px 12px 14px / 0 stretch;border-radius:0;gap:2px;padding:7px 4px 5px}
+.app.competition .stats .stat:nth-child(2){grid-column:2}
+.app.competition .stats .stat:last-child{grid-column:3}
+.app.competition .stats .stat:nth-child(2) small,.app.competition .stats .stat:last-child small{font-size:10px;color:#345e79;letter-spacing:.065em;font-weight:900}
+.app.competition .stats .stat:nth-child(2) b{color:#234762;font-size:26px;font-weight:900}
+.app.competition .stats .stat:last-child b{color:#765026;font-size:29px;font-weight:950}
+.app.competition .stats .stat.danger{border-image:var(--frost-panel) 60 52 48 52 fill / 15px 14px 12px 14px / 0 stretch;background:transparent}
+.app.competition .stats .stat.danger b,.app.competition .stats .stat.danger small{color:#a32636}
+.app.competition .rack{inset:47px 10px 10px}
+@media(max-height:600px){.app.competition .stats{grid-template-rows:24px 24px}.app.competition .stats .stat:nth-child(2) b,.app.competition .stats .stat:last-child b{font-size:22px}.app.competition .stats .stat:nth-child(2),.app.competition .stats .stat:last-child{padding:4px 3px}.app.competition .rack{inset:35px 8px 6px}}
 </style>
 <link id="elfFrostTheme" rel="stylesheet" href="../../assets/elflympics-ui/frost-w4.css?v=8">
 <script src="../shared/instruction-demo.js?v=w11-0"></script></head>
