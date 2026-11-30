@@ -429,7 +429,7 @@ function generate(level){
  // Never present a puzzle whose unique solution has not been proved.
  throw Error('Could not generate a unique puzzle. Reload to retry.');
 }
-var state=null,selected=-1,dragStart=null,toastTimer=null,advanceTimer=null,layout=null;
+var state=null,selected=-1,dragStart=null,toastTimer=null,advanceTimer=null,layout=null,layoutPending=false;
 var soundEnabled=true,audioContext=null,soundKey='elflympics.ice-links.sound';
 try{soundEnabled=localStorage.getItem(soundKey)!=='off';}catch(_){}
 function soundButton(){var b=$('soundBtn');b.textContent='Sound: '+(soundEnabled?'On':'Off');b.setAttribute('aria-pressed',String(soundEnabled));}
@@ -640,15 +640,28 @@ function showHelp(){
 window.addEventListener('message',function(e){if(e.origin===location.origin&&e.source===$('localDemo').contentWindow&&e.data?.demoToken==='ice-help'&&e.data.type==='elf-demo-step')$('localDemoCaption').textContent=e.data.text;});
 var board=$('board');
 function boardPoint(e){
- var matrix=board.getScreenCTM();if(!matrix)return null;
- var p=board.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(matrix.inverse());
+ // SVG default xMidYMid meet; client coordinates and rect use the same iframe viewport.
+ var rect=board.getBoundingClientRect(),v=board.viewBox.baseVal;
+ if(!rect.width||!rect.height||!v.width||!v.height)return null;
+ var scale=Math.min(rect.width/v.width,rect.height/v.height);
+ return {x:v.x+(e.clientX-rect.left-(rect.width-v.width*scale)/2)/scale,y:v.y+(e.clientY-rect.top-(rect.height-v.height*scale)/2)/scale,scale:scale};
 }
 function nodePoint(index){return graphPoint(state.graph.nodes[index]);}
-function islandAt(e){
+function islandAt(e,preferred=-1,extraPx=0){
  var p=boardPoint(e);if(!p)return -1;
+ function hit(i,pad){var q=nodePoint(i),dx=Math.abs(p.x-q.x),dy=Math.abs(p.y-q.y);return dx<=28+pad&&dy<=28+pad&&dx+dy<=44+pad*2;}
  var nearest=-1,distance=Infinity;
- state.graph.nodes.forEach(function(n,i){var q=nodePoint(i),dx=Math.abs(p.x-q.x),dy=Math.abs(p.y-q.y),d=Math.hypot(dx,dy);if(dx<=28&&dy<=28&&dx+dy<=44&&d<distance){nearest=i;distance=d;}});
- return nearest;
+ state.graph.nodes.forEach(function(n,i){var q=nodePoint(i),d=Math.hypot(p.x-q.x,p.y-q.y);if(hit(i,0)&&d<distance){nearest=i;distance=d;}});
+ if(nearest>=0)return nearest;
+ return preferred>=0&&hit(preferred,Math.min(12,extraPx/p.scale))?preferred:-1;
+}
+function canCycleEdge(index){
+ if(index<0||!state||state.won)return false;
+ return (state.values[index]+1)%3===0||!state.graph.edges[index].cross.some(function(i){return state.values[i]>0;});
+}
+function dragTarget(e,d){
+ var end=islandAt(e,d.target,8);
+ return end>=0&&end!==d.start&&canCycleEdge(edgeBetween(d.start,end))?end:-1;
 }
 function existingEdgeAt(e){
  var p=boardPoint(e);if(!p)return -1;var best=-1,distance=Infinity;
@@ -661,42 +674,49 @@ function clearDrag(){
  var old=dragStart;dragStart=null;
  var layer=$('dragPreview');if(layer)layer.replaceChildren();
  board.querySelectorAll('.drag-origin,.drag-target').forEach(function(el){el.classList.remove('drag-origin','drag-target');});
- if(old&&board.hasPointerCapture(old.id))board.releasePointerCapture(old.id);
+ if(old&&board.hasPointerCapture(old.id)){try{board.releasePointerCapture(old.id);}catch(_){}}
  return old;
 }
 board.addEventListener('pointerdown',function(e){
  if(!state||state.won||dragStart!==null||e.isPrimary===false||(e.pointerType==='mouse'&&e.button!==0))return;
  var i=islandAt(e),edge=i<0?existingEdgeAt(e):-1;if(i<0&&edge<0)return;
  e.preventDefault();
- dragStart={id:e.pointerId,start:i,edge:edge,x:e.clientX,y:e.clientY,moved:false};
+ dragStart={id:e.pointerId,start:i,edge:edge,x:e.clientX,y:e.clientY,moved:false,target:-1};
  try{board.setPointerCapture(e.pointerId);}catch(_){}
  var node=board.querySelector('[data-island="'+i+'"]');if(node)node.classList.add('drag-origin');
 });
-board.addEventListener('pointermove',function(e){
+function moveDrag(e){
  var d=dragStart;if(!d||e.pointerId!==d.id)return;
  if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>7)d.moved=true;
  if(!d.moved||d.start<0)return;
  var p=boardPoint(e),layer=$('dragPreview');if(!p||!layer)return;
- var start=nodePoint(d.start),end=islandAt(e),valid=end>=0&&end!==d.start&&edgeBetween(d.start,end)>=0;
- if(valid){p=nodePoint(end);}
+ var start=nodePoint(d.start),end=dragTarget(e,d),valid=end>=0;d.target=end;
+ if(valid)p=nodePoint(end);
  board.querySelectorAll('.drag-target').forEach(function(el){el.classList.remove('drag-target');});
  if(valid){var target=board.querySelector('[data-island="'+end+'"]');if(target)target.classList.add('drag-target');}
  layer.replaceChildren(svgEl('line',{x1:start.x,y1:start.y,x2:p.x,y2:p.y,stroke:valid?'#197f68':'#497d9b','stroke-width':4,'stroke-linecap':'round','stroke-dasharray':valid?'none':'5 5',opacity:'.85'}));
-});
-board.addEventListener('pointerup',function(e){
- if(!dragStart||e.pointerId!==dragStart.id)return;
- var d=clearDrag();if(!state||state.won)return;
- var end=islandAt(e);
- if(d.start<0){if(!d.moved&&end<0&&existingEdgeAt(e)===d.edge)cycle(d.edge);return;}
- if(end>=0&&end!==d.start){
-   var edge=edgeBetween(d.start,end);
-   if(edge>=0){selected=d.start;cycle(edge);return;}
-   if(d.moved){notify('Choose the next checkpoint in the same row or column.');return;}
- }
- if(!d.moved&&end===d.start)chooseIsland(d.start);
-});
-board.addEventListener('pointercancel',function(e){if(dragStart&&e.pointerId===dragStart.id)clearDrag();});
-board.addEventListener('lostpointercapture',function(e){if(dragStart&&e.pointerId===dragStart.id)clearDrag();});
+}
+function finishDrag(e){
+ var d=dragStart;if(!d||e.pointerId!==d.id)return;
+ if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>7)d.moved=true;
+ var end=state&&!state.won?islandAt(e,d.target,8):-1,target=state&&!state.won?dragTarget(e,d):-1;
+ clearDrag();
+ try{
+  if(!state||state.won)return;
+  if(d.start<0){if(!d.moved&&end<0&&existingEdgeAt(e)===d.edge)cycle(d.edge);return;}
+  if(target>=0){selected=d.start;cycle(edgeBetween(d.start,target));return;}
+  if(end>=0&&end!==d.start&&d.moved){notify(edgeBetween(d.start,end)>=0?'Ice tracks cannot cross.':'Choose the next checkpoint in the same row or column.');return;}
+  if(!d.moved&&end===d.start)chooseIsland(d.start);
+ }finally{if(layoutPending){layoutPending=false;render();}}
+}
+function cancelDrag(e){
+ if(dragStart&&(!e||e.pointerId===dragStart.id)){clearDrag();if(layoutPending){layoutPending=false;render();}}
+}
+// Track real releases even if the pointer leaves the SVG or capture is lost.
+window.addEventListener('pointermove',moveDrag,true);
+window.addEventListener('pointerup',finishDrag,true);
+window.addEventListener('pointercancel',cancelDrag,true);
+window.addEventListener('blur',function(){cancelDrag();});
 board.addEventListener('keydown',function(e){
  if(e.key!=='Enter'&&e.key!==' ')return;
  var island=e.target.closest('[data-island]');
@@ -714,7 +734,7 @@ setInterval(function(){if(state&&state.started&&!state.won&&!state.finished){ref
 try{var saved=load(),requested=SETTINGS[launchDifficulty]?launchDifficulty:null;state=saved&&(!requested||saved.startLevel===requested||mode==='official')?saved:blank(requested||'easy');save();render();board.setAttribute('data-ready','true');if(state.finished)showFinal();else if(state.won)nextHeat();}
 catch(err){$('progressLine').classList.add('error');$('progressLine').textContent='Unable to create a puzzle. Reload the page to retry.';console.error('Bridgebound puzzle generation error',err);}
 
-if(typeof ResizeObserver!=='undefined'){var resizeObserver=new ResizeObserver(function(){if(!state)return;var next=measureLayout();if(!layout||Math.abs(next.w-layout.w)>.5||Math.abs(next.h-layout.h)>.5){if(dragStart)clearDrag();render();}});resizeObserver.observe(board);}
+if(typeof ResizeObserver!=='undefined'){var resizeObserver=new ResizeObserver(function(){if(!state)return;var next=measureLayout();if(!layout||Math.abs(next.w-layout.w)>.5||Math.abs(next.h-layout.h)>.5){if(dragStart){layoutPending=true;return;}render();}});resizeObserver.observe(board);}
 if(window.ElfDemo)window.ElfDemo.run(async d=>{if(!state)throw Error("Puzzle unavailable");closeAll();await d.wait(180);for(let i=0;i<4&&!state.won;i++){const e=state.graph.edges.findIndex((e,n)=>e.answer>0&&state.values[n]!==e.answer);if(e<0)break;const edge=state.graph.edges[e],island=n=>document.querySelector(`[data-island="${n}"]`);if(i===0)await d.say("The number on each island tells you how many bridges it needs.",island(edge.a));if(i===0)await d.say("Tap the first island to select it.",island(edge.a));await d.tapAction(island(edge.a),()=>chooseIsland(edge.a));if(i===0)await d.say("Tap a neighbouring island to build a bridge between them.",island(edge.b));await d.tapAction(island(edge.b),()=>chooseIsland(edge.b));await d.wait(500);if(i===0)await d.say("You can also drag between two neighbouring checkpoints.");}await d.say("Connect every island, match its number, and never let bridges cross.");if(!state.won){const e=state.graph.edges.findIndex((e,n)=>state.values[n]===1);if(e>=0){const route=()=>document.querySelector('[data-edge="'+e+'"]');await d.say("Tap an existing bridge to turn it into a double bridge.",route());await d.tapAction(route(),()=>cycle(e));await d.wait(350);await d.say("Tap it again to remove both tracks.",route());await d.tapAction(route(),()=>cycle(e));await d.wait(350);await d.say("Tap Undo if you want to reverse your last change.","#undoBtn");await d.tapAction("#undoBtn",()=>document.getElementById("undoBtn").click());await d.wait(350)}await d.say("Tap Hint if you get stuck. Hints reduce your score.","#hintBtn");await d.tapAction("#hintBtn",()=>document.getElementById("hintBtn").click());await d.wait(450)}});
 })();
 </script>
