@@ -11,8 +11,12 @@ const managed=launch.get('elfManaged')==='1'&&window.parent!==window;
 const demo=launch.get('elfDemo')==='1';
 const official=launch.get('elfMode')==='official'||launch.get('elfMode')==='preview';
 if(managed)document.body.classList.add('elf-managed');
-const EVENT_SECONDS=360;
-const timeHud=document.getElementById('timeHud');
+const FIRST_PREP=30,BETWEEN_PREP=20;
+const timeHud=document.getElementById('timeHud'),countdownCard=document.getElementById('countdownCard'),countdownLabel=document.getElementById('countdownLabel'),countdownFill=document.getElementById('countdownFill');
+const DIFFICULTIES=Object.freeze({easy:{hp:.8,speed:.92,multiplier:.8},medium:{hp:1,speed:1,multiplier:1},hard:{hp:1.3,speed:1.12,multiplier:1.3}});
+const difficulty=Object.hasOwn(DIFFICULTIES,launch.get('difficulty'))?launch.get('difficulty'):'medium';
+const challenge=DIFFICULTIES[difficulty];
+const adjustedScore=base=>Math.round(base*challenge.multiplier);
 const PATH_WIDTH=32;
 
 const waveHud=document.getElementById('waveHud');
@@ -146,6 +150,7 @@ const LEVELS=[
 const images={};
 let terrainArtCache=null;
 let routeOrder=[0,1,2],elapsed=0,wavesCleared=0,defeated=0,started=false;
+let prepRemaining=FIRST_PREP,prepDuration=FIRST_PREP,courseVariant=0;
 let terrainMaskCache={level:0,mask:null};
 let money=190,lives=10,score=0,level=1,wave=1,levelsCleared=0,perfectWaves=0;
 let waveActive=false,paused=false,gameEnded=false,soundOn=true;
@@ -156,7 +161,7 @@ let objectiveHit=0;
 let pointer={x:-99,y:-99,inside:false};
 let dragBuild=null;
 
-const BEST_KEY='elflympics.workshopWatch.event.v4.best';
+const BEST_KEY='elflympics.workshopWatch.event.v5.best';
 let best=Number(localStorage.getItem(BEST_KEY)||0)||0;
 bestStart.textContent=pad(best,4);
 
@@ -165,19 +170,24 @@ function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
 function pointDist(x1,y1,x2,y2){return Math.hypot(x1-x2,y1-y2)}
 // Official competitors share a deterministic course for the event date; practice cycles
 // through the same tested route pool without consuming an official attempt.
-const ROUTE_POOL=[0,1,2,3,7,10];
+// Reserved official maps never appear in practice. Everyone sees the same
+// official route sequence and enemy pattern for the event date.
+const PRACTICE_ROUTES=[0,2,3,4,5,7,9,10,11],OFFICIAL_ROUTES=[1,6,8];
 function courseOrder(){
-  if(demo)return [0,1,2];
+  if(demo){courseVariant=0;return [0,2,3]}
+  const pool=official?OFFICIAL_ROUTES:PRACTICE_ROUTES;
   let start=0;
   if(official){
     const day=launch.get('elfRaceDate')||'2026-12-08';
-    start=[...day].reduce((v,c)=>(v*31+c.charCodeAt(0))>>>0,0)%ROUTE_POOL.length;
+    start=[...day].reduce((v,c)=>(v*31+c.charCodeAt(0))>>>0,0)%pool.length;
+    courseVariant=2;
   }else{
-    const key='elflympics.workshopWatch.lastRoute.v4';
-    try{const old=Number(localStorage.getItem(key)??-1);start=(Number.isInteger(old)&&old>=0?old+1:0)%ROUTE_POOL.length;localStorage.setItem(key,String(start))}
-    catch{start=Math.floor(Math.random()*ROUTE_POOL.length)}
+    const key='elflympics.workshopWatch.lastRoute.v5';
+    try{const old=Number(localStorage.getItem(key)??-1);start=(Number.isInteger(old)&&old>=0?old+1:0)%pool.length;localStorage.setItem(key,String(start))}
+    catch{start=Math.floor(Math.random()*pool.length)}
+    courseVariant=start%2;
   }
-  return [0,1,2].map(i=>ROUTE_POOL[(start+i)%ROUTE_POOL.length]);
+  return [0,1,2].map(i=>pool[(start+i)%pool.length]);
 }
 function currentLevel(){return LEVELS[routeOrder[level-1]]}
 function levelStartMoney(n){return 190+(n-1)*7}
@@ -187,12 +197,12 @@ function towerCost(type){
   return Math.ceil(scaled/5)*5;
 }
 function levelWaveGroups(levelNo,waveNo){
-  const l=levelNo;
-  if(waveNo===1)return [['ginger',7+l*2],['slime',Math.max(0,Math.floor(l/2))]];
-  if(waveNo===2)return [['slime',6+l],['rabbit',3+Math.ceil(l*.75)]];
-  if(waveNo===3)return [['ginger',7+l],['rabbit',5+l],['devil',1+Math.ceil(l/3)],...(l===TOTAL_LEVELS?[['boss',1]]:[])];
-  if(waveNo===4)return [['ginger',4+Math.floor(l/2)],['slime',7+l],['devil',3+Math.ceil(l/2)],['rabbit',5+l]];
-  return [['ginger',8+l],['rabbit',7+l],['devil',3+Math.ceil(l/2)],['boss',1+Math.floor((l-1)/4)]];
+  const l=levelNo,v=courseVariant;
+  // Three wave recipes. Official variant 2 has a distinct composition;
+  // practice alternates variants 0 and 1, at comparable total enemy counts.
+  if(waveNo===1)return [['ginger',8+l*2-v],['slime',1+v+Math.floor(l/2)]];
+  if(waveNo===2)return [['slime',7+l-v],['rabbit',3+Math.ceil(l*.75)+v]];
+  return [['ginger',7+l-v],['rabbit',5+l+v],['devil',1+Math.ceil(l/3)],...(l===TOTAL_LEVELS?[['boss',1]]:[])];
 }
 
 function loadAssets(){
@@ -375,7 +385,7 @@ function canPlaceTower(x,y){
 
 function resetGame(){
   cancelBuildDrag();
-  terrainArtCache=null;elapsed=0;wavesCleared=0;defeated=0;
+  terrainArtCache=null;elapsed=0;wavesCleared=0;defeated=0;prepRemaining=prepDuration=FIRST_PREP;
   money=levelStartMoney(1);lives=10;score=0;level=1;wave=1;levelsCleared=0;perfectWaves=0;
   terrainMaskCache={level:0,mask:null};
   waveActive=false;paused=false;gameEnded=false;buildType=null;selectedTower=-1;
@@ -414,7 +424,7 @@ function startWave(){
   if(paused||waveActive||gameEnded||wave>WAVES_PER_LEVEL)return;
   selectedTower=-1;
   towerPanel.classList.remove('show');
-  waveActive=true;leaksThisWave=0;
+  waveActive=true;prepRemaining=0;leaksThisWave=0;
   spawnQueue=makeWaveQueue();
   spawnClock=.12;
   showBanner('LEVEL '+level+' · WAVE '+wave);
@@ -425,8 +435,8 @@ function startWave(){
 function spawnEnemy(kind){
   const def=ENEMIES[kind];
   const pressure=currentLevel().pressure||1;
-  const hpScale=(1+(level-1)*.42+(wave-1)*.16)*pressure;
-  const speedScale=(1+(level-1)*.035+(wave-1)*.018)*(1+(pressure-1)*.45);
+  const hpScale=(1+(level-1)*.42+(wave-1)*.16)*pressure*challenge.hp;
+  const speedScale=(1+(level-1)*.035+(wave-1)*.018)*(1+(pressure-1)*.45)*challenge.speed;
   enemies.push({
     kind,levelIndex:routeOrder[level-1],travel:0,
     hp:def.hp*hpScale,maxHp:def.hp*hpScale,
@@ -443,7 +453,7 @@ function advanceLevel(){
   levelsCleared=level;
   score+=250+level*70;
   level++;
-  wave=1;
+  wave=1;prepRemaining=prepDuration=FIRST_PREP;
   terrainMaskCache={level:0,mask:null};
   waveActive=false;
   buildType=null;selectedTower=-1;
@@ -476,29 +486,29 @@ function finishWave(){
     advanceLevel();
     return;
   }
-  wave++;
+  wave++;prepRemaining=prepDuration=BETWEEN_PREP;
   updateUI();
 }
 
-function endGame(victory,reason='defeat'){
+function endGame(victory){
   cancelBuildDrag();
   if(gameEnded)return;
   gameEnded=true;waveActive=false;buildType=null;
   const protectionBonus=wavesCleared>0?lives*75:0;
-  const final=score+protectionBonus;
+  const final=adjustedScore(score+protectionBonus);
   const isBest=final>best;
   if(isBest){best=final;localStorage.setItem(BEST_KEY,String(best))}
-  resultEyebrow.textContent=victory?'ALL TRACKS SAFE':reason==='time'?'TIME COMPLETE':'PRESENTS STOLEN';
+  resultEyebrow.textContent=victory?'ALL TRACKS SAFE':'PRESENTS STOLEN';
   resultEyebrow.classList.toggle('danger',!victory);
   resultTitle.textContent=victory?'CHRISTMAS SAVED!':'EVENT COMPLETE';
   finalScoreEl.textContent=final;
   const cleared=levelsCleared;
-  finalBreakdown.textContent=wavesCleared+' waves cleared · '+perfectWaves+' perfect waves · '+lives+' presents safe · +'+protectionBonus+' protection bonus';
+  finalBreakdown.textContent=wavesCleared+' waves cleared · '+perfectWaves+' perfect waves · '+lives+' presents safe · +'+protectionBonus+' protection bonus · ×'+challenge.multiplier;
   recordText.textContent=isBest?'NEW BEST SCORE '+best:'Best score: '+best;
   bestStart.textContent=pad(best,4);
   gameOverOverlay.classList.add('show');
   tone(victory?'win':'leak');
-  if(managed&&!demo)window.parent.postMessage({type:"elflympics-finish",version:1,game:"workshop-watch",attemptId:launch.get("elfAttempt"),score:Number(final),details:{tracks:cleared,waves:wavesCleared,perfectWaves,defeated,presents:lives,defencePoints:score,protectionBonus,elapsed:Math.min(EVENT_SECONDS,Math.round(elapsed))}},location.origin);
+  if(managed&&!demo)window.parent.postMessage({type:"elflympics-finish",version:1,game:"workshop-watch",attemptId:launch.get("elfAttempt"),score:Number(final),details:{tracks:cleared,waves:wavesCleared,perfectWaves,defeated,presents:lives,defencePoints:score,protectionBonus,elapsed:Math.round(elapsed),difficulty,multiplier:challenge.multiplier,baseScore:score+protectionBonus}},location.origin);
 
 }
 
@@ -997,18 +1007,22 @@ function draw(){
 
 function updateUI(){
   waveHud.textContent='TRACK '+level+'/'+TOTAL_LEVELS+' · WAVE '+wave+'/'+WAVES_PER_LEVEL;
-  const seconds=Math.max(0,Math.ceil(EVENT_SECONDS-elapsed));
-  timeHud.textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');timeHud.classList.toggle('urgent',seconds<=30);
+  const seconds=Math.max(0,Math.ceil(prepRemaining));
+  countdownCard.hidden=waveActive||gameEnded;
+  countdownLabel.textContent=wave===1?'FIRST WAVE IN':'NEXT WAVE IN';
+  timeHud.textContent=String(seconds);
+  countdownCard.classList.toggle('urgent',seconds<=5);
+  countdownFill.style.transform='scaleX('+Math.max(0,Math.min(1,prepRemaining/prepDuration))+')';
   [...document.getElementById('waveProgress').children].forEach((el,i)=>{el.classList.toggle('done',i<wave-1);el.classList.toggle('current',i===wave-1)});
   moneyHud.textContent=money;
   livesHud.textContent=lives;
-  scoreHud.textContent=String(Math.floor(score));
+  scoreHud.textContent=String(adjustedScore(score));
   levelLabel.textContent='LEVEL '+level+'/'+TOTAL_LEVELS;
   levelName.textContent=currentLevel().name;
   startWaveButton.textContent=waveActive
     ? 'DEFENDING…'
-    : 'START WAVE';
-  startWaveButton.disabled=waveActive||gameEnded;
+    : 'START NOW';
+  startWaveButton.disabled=waveActive||gameEnded||paused;
 
   for(const b of towerChoices){
     const type=b.dataset.tower;
@@ -1091,8 +1105,16 @@ function closeHowSheet(){
 function loop(now){
   const realDt=Math.max(0,(now-last)/1000||.016),dt=Math.min(.04,realDt);
   last=now;
-  if(!paused&&!gameEnded&&!demo){elapsed=Math.min(EVENT_SECONDS,elapsed+realDt);if(elapsed>=EVENT_SECONDS)endGame(false,'time');}
-  update(dt);draw();
+  if(!paused&&!gameEnded&&!demo)elapsed+=realDt;
+  // Take a snapshot before updating so clearing a wave starts a fresh full countdown.
+  const preparing=!paused&&!gameEnded&&!waveActive;
+  update(dt);
+  if(preparing&&!demo&&!paused&&!gameEnded&&!waveActive){
+    prepRemaining=Math.max(0,prepRemaining-realDt);
+    if(prepRemaining<=0)startWave();
+    else updateUI();
+  }
+  draw();
   if(!gameEnded)raf=requestAnimationFrame(loop);
 }
 
@@ -1201,7 +1223,7 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  cash=money;await d.tapAction(upgradeButton,()=>upgradeButton.click());await d.wait(450);
  check(first.level===2&&money<cash,"level two and upgrade payment");
  await d.say("Its icy base and two rank marks show the upgrade. Gold marks identify the highest tier.",towerPanelStats);
- await d.say("Tap START WAVE when you're ready. Enemies follow the path towards the presents.",startWaveButton);
+ await d.say("The countdown starts the wave automatically. Tap START NOW if your defenders are ready.",startWaveButton);
  await d.tapAction(startWaveButton,()=>startWaveButton.click());check(waveActive,"wave starts");
  await d.say("Snowmen attack automatically when an enemy enters their range.",pos(first));
  const startCash=money;for(let i=0;i<160&&money===startCash&&waveActive;i++)await d.wait(100);
@@ -1220,6 +1242,6 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  await d.say("Start the wave to see your different defenders working together.",startWaveButton);
  await d.tapAction(startWaveButton,()=>startWaveButton.click());await d.wait(4300);
  await d.say("If an enemy reaches the workshop, you lose presents. They carry over between levels.",livesHud);
- await d.say("Three waves clear a track. The event lasts six minutes or until the presents are lost. Earn points for enemies, waves and saved presents.",waveHud);
+ await d.say("Three waves clear a track. There are 30 seconds to prepare a new track and 20 seconds between waves. Complete three tracks or defend until all presents are lost.",waveHud);
 });
 })();

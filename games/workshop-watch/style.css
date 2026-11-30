@@ -172,3 +172,16 @@ body.elf-managed #againButton{display:none}
 .timeHud.urgent{color:#ad2739}
 @media(max-height:700px){body.elf-managed .gameFrame{grid-template-rows:0px minmax(0,1fr) 112px}}
 @media(max-width:360px){.waveAction{gap:3px}.timeHud{font-size:13px}.waveAction .startWave{font-size:9px;letter-spacing:0}}
+
+/* V5: preparation countdown */
+.waveAction{gap:5px;min-width:0}
+.countdownCard{display:grid;grid-template-columns:1fr;align-items:center;justify-content:center;row-gap:2px;min-width:0;width:78px;padding:3px 5px 4px;border:1px solid #b6d0da;border-radius:9px;background:#eef8fc;color:#244f64;line-height:1}
+.countdownCard small{font-size:7px;letter-spacing:.3px;font-weight:850;text-align:center;white-space:nowrap}
+.countdownCard .timeHud{text-align:center;font-size:21px;line-height:1;font-weight:900;color:#244f64}
+.countdownRail{height:3px;border-radius:4px;background:#c5dce5;overflow:hidden}
+.countdownRail i{display:block;height:100%;width:100%;background:#2b9271;transform-origin:left center;transition:transform .1s linear}
+.countdownCard.urgent{background:#fff0e5;border-color:#dfa28f}
+.countdownCard.urgent .timeHud{color:#ad2739}.countdownCard.urgent .countdownRail i{background:#c44a50}
+.countdownCard[hidden]{display:none}
+.waveAction .startWave{font-size:10px;min-height:42px;line-height:1.1}
+@media(max-width:360px){.countdownCard{width:66px;padding:3px}.countdownCard small{font-size:6px;letter-spacing:0}.waveAction .startWave{font-size:9px}}
