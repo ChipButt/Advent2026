@@ -389,7 +389,7 @@ function miniSubmit(){if(!miniWord)return;const p=board.seals[miniWord];
 }
 $('submit').addEventListener('click',submit);
 $('clear').addEventListener('click',()=>{selected=[];render();message('Selection cleared.')});
-$('shuffle').addEventListener('click',()=>{const rest=remaining();randArr(rest);order=[...rest,...order.filter(w=>!rest.includes(w))];selected=[];render();store();message('Tiles shuffled.')});
+$('shuffle').addEventListener('click',()=>{const rest=remaining();if(rest.length<2)return;const shuffled=randArr(rest);if(shuffled.every((w,i)=>w===rest[i]))[shuffled[0],shuffled[1]]=[shuffled[1],shuffled[0]];order=[...shuffled,...order.filter(w=>!rest.includes(w))];selected=[];render();store();message('Tiles shuffled.')});
 $('closeMini').addEventListener('click',closeMini);$('miniOverlay').addEventListener('click',e=>{if(e.target===$('miniOverlay'))closeMini()});$('miniSubmit').addEventListener('click',miniSubmit);
 $('endNext').addEventListener('click',()=>{$('endOverlay').hidden=true;resetBoard(true);message('Choose four words that share a connection.')});
 $('endRetry').addEventListener('click',()=>{$('endOverlay').hidden=true;resetBoard(false);message('A new attempt at this board.')});
