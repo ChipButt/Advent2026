@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b2532">
-<meta name="description" content="Santa's Potion Sort, a festive Christmas water sort puzzle. Pour magical colours into matching glass bottles and complete all the North Pole potion challenges.">
-<title>Santa's Potion Sort · GameBox</title>
+<meta name="description" content="Santa's Syrup Sort: bottle festive drink syrups in Santa's Christmas workshop. Sort matching flavours and complete as many orders as possible.">
+<title>Santa's Syrup Sort · GameBox</title>
 <style>
 :root{color-scheme:dark;--cream:#fff2d5;--gold:#ffda88;--ink:#092631;--pine:#174e50;--mint:#a9dfcf}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -93,7 +93,7 @@ button,a{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-visible
 .app.competition .bottle.sealed{cursor:default}
 @media(max-height:490px){.app.competition{min-height:0}.app.competition .foot{display:none}.app.competition .tool{min-height:43px}.app.competition .tools{min-height:43px}}
 
-/* V2: a cohesive timber-and-brass apothecary, with authentic Elflympics controls. */
+/* Festive bottling workshop controls. */
 :root{--wood:#412a22;--trim:#ad8052;--pane:#0e2937;--room-light:#447a7c;--room-deep:#122b38;--pine-art:url("../../assets/elflympics-ui/pine-button.webp");--red-art:url("../../assets/elflympics-ui/cranberry-button.webp")}
 body{background:#091d25}
 .app,.app.competition{background:radial-gradient(ellipse at 50% 0,#204b4b,#101f2b 60%,#091b22);padding-left:10px;padding-right:10px;gap:9px;box-shadow:none;border:0}
@@ -156,7 +156,7 @@ body{background:#091d25}
 /* V3: authored background asset and approved Frost button art. */
 .app.competition .top{display:none}
 .app,.app.competition{padding:7px 8px 9px;gap:7px;background:#101d2a}
-.app.competition .scene,.app.competition .scene[data-room],.scene{background:#1f2837 url("./winter-apothecary.svg?v=3") center/100% 100% no-repeat;border:0;box-shadow:0 5px 15px #0007;border-radius:12px}
+.app.competition .scene,.app.competition .scene[data-room],.scene{background:#1f2837 url("./bottling-room.svg?v=4") center 38%/cover no-repeat;border:0;box-shadow:0 5px 15px #0007;border-radius:12px}
 .scene:before,.scene:after{display:none}
 .scene-title{display:none}
 .rack{inset:26px 10px 10px}
@@ -204,16 +204,33 @@ body{background:#091d25}
 .app.competition .stats .stat.danger b,.app.competition .stats .stat.danger small{color:#a32636}
 .app.competition .rack{inset:47px 10px 10px}
 @media(max-height:600px){.app.competition .stats{grid-template-rows:24px 24px}.app.competition .stats .stat:nth-child(2) b,.app.competition .stats .stat:last-child b{font-size:22px}.app.competition .stats .stat:nth-child(2),.app.competition .stats .stat:last-child{padding:4px 3px}.app.competition .rack{inset:35px 8px 6px}}
+
+/* V4 Christmas bottling workshop — independent artwork, rack and controls. */
+.app.competition .scene,.app.competition .scene[data-room],.scene{background-color:#284b3c;background-image:linear-gradient(#132b2022,#102b2270),url("./bottling-room.svg?v=4");background-size:cover,cover;background-position:center,center 38%;border:1px solid #b78b5d;box-shadow:0 4px 12px #06131b80;isolation:isolate}
+.app.competition .scene::before,.scene::before{display:block;content:"";position:absolute;inset:0 0 auto;height:40px;z-index:0;pointer-events:none;opacity:.96;background:url("./bottling-garland.svg?v=4") repeat-x center top/auto 40px}
+.app.competition .scene[data-room="1"]{background-position:center,center 44%}
+.app.competition .scene[data-room="2"]{background-position:center,center 49%}
+.app.competition .scene[data-room="3"]{background-position:center,center 54%}
+.app.competition .scene[data-room="4"]{background-position:center,center 59%}
+.app.competition .rack{inset:48px 10px 10px;z-index:2}
+.rack .bottles{background:none;padding:3px 6px 7px}
+.rack .bottles::before{z-index:-1;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(100% / var(--rows) - 12px),#edc48b calc(100% / var(--rows) - 12px),#ac7446 calc(100% / var(--rows) - 9px),#63402e calc(100% / var(--rows) - 4px),#392a24 calc(100% / var(--rows) - 1px),transparent calc(100% / var(--rows)))}
+.app.competition .bottle{width:auto;height:100%;max-width:100%;max-height:165px;aspect-ratio:0.61;min-width:0}
+.app.competition .bottle.sealed{filter:drop-shadow(0 0 5px #ffe7a477) drop-shadow(0 3px 3px #001018aa)}
+@media(max-height:600px){.app.competition .rack{inset:36px 8px 7px}.app.competition .scene::before{height:32px;background-size:auto 32px}}
+@media(min-width:600px) and (orientation:landscape){body{align-items:center}.app,.app.competition{max-width:960px;width:min(100%,960px);height:100dvh;max-height:100dvh;min-height:0;padding:5px 9px;gap:5px}.app.competition .stats{grid-template-columns:80px minmax(120px,1fr) minmax(140px,1.2fr);max-width:580px;width:100%;align-self:center}.app.competition .scene,.app.competition .scene[data-room]{background-position:center,center 43%}.app.competition .rack{inset:34px 24px 7px}.app.competition .bottle{max-height:150px}.app.competition .tools{max-width:340px;min-height:38px}.elf-frost-ui .tools .tool.assetAction{min-height:39px;padding:6px 10px 10px}}
+@media(max-height:340px) and (orientation:landscape){.app.competition .stats{grid-template-rows:20px 20px}.app.competition .rack{inset:25px 16px 4px}.app.competition .scene::before{height:24px;background-size:auto 24px}.app.competition .stats .stat:nth-child(2) b,.app.competition .stats .stat:last-child b{font-size:18px}}
+
 </style>
 <link id="elfFrostTheme" rel="stylesheet" href="../../assets/elflympics-ui/frost-w4.css?v=8">
 <script src="../shared/instruction-demo.js?v=w11-0"></script></head>
 <body class="elf-frost-ui">
-<main class="app" aria-label="Santa's Potion Sort">
-<header class="top"><a href="../" class="back" aria-label="Back to GameBox"><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/arrowLeft.png" alt=""></a><div class="heading"><h1>SANTA'S <em>POTION SORT</em></h1></div><button id="menu" class="menu" type="button" aria-label="Settings"><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/gear.png" alt=""></button></header>
+<main class="app" aria-label="Santa's Syrup Sort">
+<header class="top"><a href="../" class="back" aria-label="Back to GameBox"><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/arrowLeft.png" alt=""></a><div class="heading"><h1>SANTA'S <em>SYRUP SORT</em></h1></div><button id="menu" class="menu" type="button" aria-label="Settings"><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/gear.png" alt=""></button></header>
 <div class="stats"><div class="stat"><small>LEVEL</small><b id="level">01</b></div><div class="stat"><small>MOVES</small><b id="moves">00</b></div><div class="stat"><small>FILLED</small><b id="filled">0/3</b></div><div class="stat"><small>STARS</small><b id="stars">0</b></div></div>
-<section id="scene" class="scene" aria-label="North Pole potion workshop puzzle">
+<section id="scene" class="scene" aria-label="North Pole festive syrup bottling workshop">
 <div class="scene-title">THE MAGIC BOTTLING ROOM</div>
-<div class="rack"><div class="bottles" id="bottles" aria-label="Potion bottles"></div></div><canvas class="pour-canvas" id="pourCanvas" hidden aria-hidden="true"></canvas><div class="tip" id="tip">TAP A BOTTLE, THEN TAP WHERE TO POUR</div>
+<div class="rack"><div class="bottles" id="bottles" aria-label="Syrup bottles"></div></div><canvas class="pour-canvas" id="pourCanvas" hidden aria-hidden="true"></canvas><div class="tip" id="tip">TAP A BOTTLE, THEN TAP WHERE TO POUR</div>
 </section>
 <div class="tools">
 <button type="button" class="tool assetAction" id="undo" aria-label="Undo, costs one move"><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/return.png" alt=""><span>UNDO</span></button>
@@ -225,14 +242,14 @@ body{background:#091d25}
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 </main>
 <script type="module">
-import {CAPACITY,COLORS,makeLevel,canPour,pour,isSorted,isSolved,copy,colourCounts,makeCompetitionLevel,competitionCanPour,competitionScore,competitionSeed} from "./engine.mjs?v=elf-potion-v1";
+import {CAPACITY,COLORS,makeLevel,canPour,pour,isSorted,isSolved,copy,colourCounts,makeCompetitionLevel,competitionCanPour,competitionScore,competitionSeed} from "./engine.mjs?v=elf-syrup-v4";
 import {paintCanvas,animatedPour} from "./liquid-renderer.mjs?v=potion-v3";
 import {createElfAudio} from "../shared/elf-audio.mjs?v=potion-v3";
 const $ = id => document.getElementById(id);
 const launch=new URLSearchParams(location.search);
 const demo=launch.get("elfDemo")==="1",managed=demo||launch.get("elfManaged")==="1";
 const comp={seed:demo?1234567:launch.get("elfMode")==="official"?competitionSeed(launch.get("elfRaceDate")||"elflympics-2026"):Math.floor(Math.random()*4294967296),limit:0,potions:0,levels:0,unused:0,totalMoves:0,ended:false,stageFinished:false};
-const rooms=["THE MAGIC BOTTLING ROOM","THE FROSTED ALCHEMY LAB","THE GOLDEN POTION VAULT","SANTA'S SECRET LABORATORY","THE ENCHANTED MASTER WORKSHOP"];
+const rooms=["CHRISTMAS BOTTLING STATION","PEPPERMINT PRESS","FESTIVE CORDIAL ROOM","WINTER DRINKS WORKSHOP","NORTH POLE BOTTLING LINE"];
 const allowed=(b,from,to)=>managed?competitionCanPour(b,from,to):canPour(b,from,to);
 const currentScore=()=>competitionScore(comp.potions,comp.levels,comp.unused,comp.stageFinished?0:board.filter(isSorted).length);
 const remaining=()=>Math.max(0,comp.limit-moves);
@@ -265,7 +282,8 @@ function loadLevel(level,restore=false){
 }
 function render(){
  const target=$("bottles");target.classList.toggle("patterns",!!saved.patterns);
- const cols=board.length<=4?2:board.length<=9?3:4;
+ const landscape=window.innerWidth>=600&&window.innerWidth>window.innerHeight;
+ const cols=landscape?Math.min(6,Math.ceil(board.length/2)):board.length<=4?2:board.length<=9?3:4;
  target.style.setProperty("--cols",cols);target.style.setProperty("--rows",Math.ceil(board.length/cols));
  const count=board.filter(isSorted).length;
  $("level").textContent=String(currentLevel).padStart(2,"0");
@@ -286,8 +304,8 @@ function render(){
 let toastTimer;function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1750);}
 function choose(index){
  if(busy||modal||(managed&&(comp.ended||comp.stageFinished||remaining()===0)))return;
- if(managed&&isSorted(board[index])){toast("This potion is already sealed.");return;}
- if(selected===null){if(!board[index].length){sound(220);toast("Choose a bottle with potion.");return;}selected=index;sound(370);render();return;}
+ if(managed&&isSorted(board[index])){toast("This bottle is already complete.");return;}
+ if(selected===null){if(!board[index].length){sound(220);toast("Choose a bottle containing syrup.");return;}selected=index;sound(370);render();return;}
  if(selected===index){selected=null;render();return;}
  if(!allowed(board,selected,index)){
   if(board[index].length){if(managed){sound(220);toast("Pour onto the same colour or into an empty bottle.");}else{selected=index;sound(340);render();}}
@@ -336,14 +354,14 @@ function hintSolution(){
 function escapeText(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function giftHtml(){return '<div class="gifts" aria-hidden="true">'+giftArt.map(p=>'<img src="'+giftsBase+"present_small_"+p+".png"+'" alt="">').join("")+'</div>'}
 function openDialog(kind){modal=kind;$("overlay").hidden=false;const dlg=$("dialog");
- if(managed&&kind==="intro"){dlg.innerHTML='<div class="eyebrow">ELFLYMPICS · EVENT 06</div><h2>SANTA’S <em>POTION SORT</em></h2><p>Sort each batch before your moves run out. Complete as many batches as you can.</p><button class="cta" data-act="play">START SORTING</button>';}
- else if(managed&&kind==="menu"){dlg.innerHTML='<div class="eyebrow">COCOA BREAK</div><h2>POTION <em>PAUSED</em></h2><button class="cta" data-act="resume">RESUME GAME</button><button class="secondary" data-act="sound">SOUND: '+(audio.muted()?"OFF":"ON")+'</button>';}
- else if(managed&&kind==="win"){dlg.innerHTML='<div class="eyebrow">BATCH DELIVERED TO SANTA</div><div class="trophy">✦</div><h2>POTIONS <em>PERFECT!</em></h2><p>All potions sealed. On to the next, harder batch!</p><div class="result"><span>BONUS<b>+'+(500+10*remaining())+'</b></span><span>SCORE<b>'+currentScore().toLocaleString("en-GB")+'</b></span></div><button class="cta" data-act="next">NEXT BATCH →</button>';}
- else if(managed&&kind==="failure"){dlg.innerHTML='<div class="eyebrow">POTION CHALLENGE COMPLETE</div><h2>FINAL <em>SCORE</em></h2><div class="result"><span>POINTS<b>'+currentScore().toLocaleString("en-GB")+'</b></span><span>BATCHES<b>'+comp.levels+'</b></span><span>POTIONS<b>'+(comp.potions+board.filter(isSorted).length)+'</b></span></div><p class="fine">No moves remaining.</p>';}
- else if(kind==="intro"){dlg.innerHTML='<div class="eyebrow">SANTA’S SECRET BOTTLING ROOM</div><h2>CHRISTMAS<br><em>POTION SORT</em></h2>'+giftHtml()+'<p>The potion room has been scrambled! Untangle seven or more magical colours. You can only pour onto the same colour or into an empty bottle.</p><button class="cta" data-act="play">PLAY LEVEL '+currentLevel+'</button><button class="secondary" data-act="levels">CHOOSE LEVEL</button><p class="fine">No timer. No adverts. Progress saves automatically.</p>';}
- else if(kind==="menu"){dlg.innerHTML='<div class="eyebrow">COCOA BREAK</div><h2>POTION <em>PAUSED</em></h2><div class="rule"><b>1</b>Tap one bottle to lift it.</div><div class="rule"><b>2</b>Tap an empty bottle, or one whose top colour matches.</div><div class="rule"><b>3</b>Fill every bottle with just one colour.</div><button class="cta" data-act="resume">RESUME GAME</button><button class="secondary" data-act="levels">CHOOSE LEVEL</button><button class="secondary" data-act="sound">SOUND: '+(audio.muted()?"OFF":"ON")+'</button><button class="secondary" data-act="new">RESTART LEVEL</button><a class="fine" href="../">BACK TO GAMEBOX</a>';}
- else if(kind==="levels"){let options='';for(let n=1;n<=Math.min(50,Math.max(30,saved.unlocked+5));n++){const locked=n>saved.unlocked,done=!!saved.finished[n];options+='<button type="button" data-level="'+n+'" '+(locked?'disabled':'')+' class="'+(locked?'locked':done?'completed':'')+(n===currentLevel?' current':'')+'" aria-label="Level '+n+(locked?', locked':done?', completed':'')+'">'+(done?'★ ':locked?'◈ ':'')+n+'</button>'}dlg.innerHTML='<div class="eyebrow">NORTH POLE CHALLENGES</div><h2>CHOOSE <em>LEVEL</em></h2><p>Complete a potion room to unlock the next.</p><div class="level-grid">'+options+'</div><button class="secondary" data-act="resume">BACK TO GAME</button>';}
- else if(kind==="win"){const rated=moves<=threeStarTarget?3:moves<=threeStarTarget+8?2:1;dlg.innerHTML='<div class="eyebrow">NORTH POLE MAGIC COMPLETE!</div><div class="trophy">'+('★'.repeat(rated))+'</div><h2>POTION <em>PERFECT!</em></h2><p>Every Christmas potion is sorted and ready for Santa!</p><div class="result"><span>MOVES<b>'+moves+'</b></span><span>STARS<b>'+rated+'</b></span></div><button class="cta" data-act="next">NEXT LEVEL →</button><button class="secondary" data-act="levels">CHOOSE LEVEL</button>';}
+ if(managed&&kind==="intro"){dlg.innerHTML='<div class="eyebrow">ELFLYMPICS · EVENT 06</div><h2>SANTA’S <em>SYRUP SORT</em></h2><p>Fill each bottle with one festive syrup flavour before your moves run out. Complete as many Christmas orders as you can.</p><button class="cta" data-act="play">START SORTING</button>';}
+ else if(managed&&kind==="menu"){dlg.innerHTML='<div class="eyebrow">COCOA BREAK</div><h2>SHIFT <em>PAUSED</em></h2><button class="cta" data-act="resume">RESUME GAME</button><button class="secondary" data-act="sound">SOUND: '+(audio.muted()?"OFF":"ON")+'</button>';}
+ else if(managed&&kind==="win"){dlg.innerHTML='<div class="eyebrow">READY FOR CHRISTMAS</div><div class="trophy">✦</div><h2>ORDER <em>COMPLETE!</em></h2><p>All syrups bottled. A bigger Christmas order is next!</p><div class="result"><span>BONUS<b>+'+(500+10*remaining())+'</b></span><span>SCORE<b>'+currentScore().toLocaleString("en-GB")+'</b></span></div><button class="cta" data-act="next">NEXT BATCH →</button>';}
+ else if(managed&&kind==="failure"){dlg.innerHTML='<div class="eyebrow">BOTTLING SHIFT COMPLETE</div><h2>FINAL <em>SCORE</em></h2><div class="result"><span>POINTS<b>'+currentScore().toLocaleString("en-GB")+'</b></span><span>BATCHES<b>'+comp.levels+'</b></span><span>BOTTLES<b>'+(comp.potions+board.filter(isSorted).length)+'</b></span></div><p class="fine">No moves remaining.</p>';}
+ else if(kind==="intro"){dlg.innerHTML='<div class="eyebrow">NORTH POLE DRINKS WORKSHOP</div><h2>CHRISTMAS<br><em>SYRUP SORT</em></h2>'+giftHtml()+'<p>The Christmas drink orders have been mixed up! Sort seven or more festive syrup flavours. You can only pour onto the same colour or into an empty bottle.</p><button class="cta" data-act="play">PLAY LEVEL '+currentLevel+'</button><button class="secondary" data-act="levels">CHOOSE LEVEL</button><p class="fine">No timer. No adverts. Progress saves automatically.</p>';}
+ else if(kind==="menu"){dlg.innerHTML='<div class="eyebrow">COCOA BREAK</div><h2>SHIFT <em>PAUSED</em></h2><div class="rule"><b>1</b>Tap one bottle to lift it.</div><div class="rule"><b>2</b>Tap an empty bottle, or one whose top colour matches.</div><div class="rule"><b>3</b>Fill every bottle with just one colour.</div><button class="cta" data-act="resume">RESUME GAME</button><button class="secondary" data-act="levels">CHOOSE LEVEL</button><button class="secondary" data-act="sound">SOUND: '+(audio.muted()?"OFF":"ON")+'</button><button class="secondary" data-act="new">RESTART LEVEL</button><a class="fine" href="../">BACK TO GAMEBOX</a>';}
+ else if(kind==="levels"){let options='';for(let n=1;n<=Math.min(50,Math.max(30,saved.unlocked+5));n++){const locked=n>saved.unlocked,done=!!saved.finished[n];options+='<button type="button" data-level="'+n+'" '+(locked?'disabled':'')+' class="'+(locked?'locked':done?'completed':'')+(n===currentLevel?' current':'')+'" aria-label="Level '+n+(locked?', locked':done?', completed':'')+'">'+(done?'★ ':locked?'◈ ':'')+n+'</button>'}dlg.innerHTML='<div class="eyebrow">NORTH POLE CHALLENGES</div><h2>CHOOSE <em>LEVEL</em></h2><p>Complete a syrup order to unlock the next.</p><div class="level-grid">'+options+'</div><button class="secondary" data-act="resume">BACK TO GAME</button>';}
+ else if(kind==="win"){const rated=moves<=threeStarTarget?3:moves<=threeStarTarget+8?2:1;dlg.innerHTML='<div class="eyebrow">CHRISTMAS ORDER COMPLETE!</div><div class="trophy">'+('★'.repeat(rated))+'</div><h2>ORDER <em>COMPLETE!</em></h2><p>Every festive syrup is bottled and ready for Christmas!</p><div class="result"><span>MOVES<b>'+moves+'</b></span><span>STARS<b>'+rated+'</b></span></div><button class="cta" data-act="next">NEXT LEVEL →</button><button class="secondary" data-act="levels">CHOOSE LEVEL</button>';}
 }
 function closeDialog(){modal=null;$("overlay").hidden=true;render();}
 function win(){
@@ -392,17 +410,17 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  const bottle=n=>document.querySelector('#bottles [data-index="'+n+'"]');
  const tap=async n=>d.tapAction(bottle(n),()=>choose(n));
  const transfer=async(a,b)=>{await tap(a);await tap(b);while(busy)await d.wait(50);await d.wait(150);};
- await d.say("Tap a bottle to select the potion you want to pour.",bottle(0));await tap(0);
+ await d.say("Tap a bottle to select the syrup you want to pour.",bottle(0));await tap(0);
  await d.say("Pour into an empty bottle, or onto the same colour.",bottle(2));await tap(2);while(busy)await d.wait(50);
  await d.say("Every pour uses one move. You have a limited number per batch.",$("moves"));
  await d.say("Undo reverses your last pour, but costs another move.",$("undo"));await d.tapAction($("undo"),()=>$("undo").click());
  await transfer(0,2);
  await d.say("Use a hint if you get stuck. You only have three for the whole event.",$("hint"));await d.tapAction($("hint"),()=>$("hint").click());await d.wait(250);
  await d.say("Pour matching colours together to complete a bottle.",bottle(1));await transfer(1,0);
- await d.say("Each completed potion earns 100 points.",$("stars"));await transfer(2,1);
- await d.say("Complete a batch for 500 extra points, plus 10 per unused move.",$("dialog").querySelector(".result"));
+ await d.say("Each completed syrup bottle earns 100 points.",$("stars"));await transfer(2,1);
+ await d.say("Complete an order for 500 extra points, plus 10 per unused move.",$("dialog").querySelector(".result"));
  await d.tapAction($("dialog").querySelector('[data-act="next"]'),()=>$("dialog").querySelector('[data-act="next"]').click());await d.wait(120);
- await d.say("The next batch is harder. Sort as many as you can before your moves run out.",$("moves"));
+ await d.say("The next order is harder. Sort as many as you can before your moves run out.",$("moves"));
  await d.say("When no moves remain, your run ends and your final score goes to the Elflympics results.",$("stars"));
 });
 </script>
