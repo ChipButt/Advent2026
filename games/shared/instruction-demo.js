@@ -4,7 +4,7 @@
 const q=new URLSearchParams(location.search);
 if(q.get("elfDemo")!=="1"||window.parent===window)return;
 const token=q.get("demoToken")||"";
-let targetStep=Math.max(1,Number(q.get("demoTarget"))||1),manualMode=q.get("demoManual")==="1",navigationGate=null,interruptCaption=null,prewarming=q.get("demoPrewarm")==="1",activateGate=null;
+let targetStep=Math.max(1,Number(q.get("demoTarget"))||1),manualMode=q.get("demoManual")==="1",navigationGate=null,interruptCaption=null,prewarming=q.get("demoPrewarm")==="1",activateGate=null,held=false;
 const seed=Number(q.get("demoSeed"))||1234567;let randomState=seed>>>0;Math.random=()=>{randomState=(randomState*1664525+1013904223)>>>0;return randomState/4294967296;};
 
 const demoGame=location.pathname.split("/").filter(Boolean)[1]||"";
@@ -50,6 +50,7 @@ let rate=targetStep>1?seekRate:1;
 async function wait(ms){
  let remaining=Math.max(0,Number(ms)||0),last=realNow();
  while(remaining>0){
+  if(held){await rawWait(35);last=realNow();continue;}
   const speed=rate;await rawWait(Math.min(35,remaining/speed));
   const now=realNow();remaining-=Math.max(0,now-last)*speed;last=now;
  }
@@ -90,7 +91,9 @@ function resume(){
 }
 window.addEventListener("message",e=>{
  if(e.source!==parent||e.origin!==location.origin||e.data?.demoToken!==token)return;
- if(e.data.type==="elf-demo-activate"){prewarming=false;manualMode=!!e.data.manual;const wake=activateGate;activateGate=null;wake?.();return;}
+ if(e.data.type==="elf-demo-hold"){held=true;pause();return;}
+ if(e.data.type==="elf-demo-activate"){prewarming=false;manualMode=!!e.data.manual;if(e.data.play!==false){const wake=activateGate;activateGate=null;wake?.();}return;}
+ if(e.data.type==="elf-demo-play"){manualMode=true;const wake=activateGate;activateGate=null;wake?.();return;}
  if(e.data.type!=="elf-demo-navigate")return;
  const t=Number(e.data.target);if(!Number.isInteger(t)||t<1)return;
  manualMode=!!e.data.manual;targetStep=t;
@@ -161,6 +164,7 @@ async function say(text,target=null,hold=0){
  notify("elf-demo-step",{id,text,anchor:p?{x:p.x/innerWidth,y:p.y/innerHeight}:null});
  if(prewarming)await new Promise(resolve=>{activateGate=resolve});
  if(id>=targetStep)await Promise.race([rawWait(hold||Math.max(1400,Math.min(3200,850+text.length*25))),new Promise(resolve=>{interruptCaption=resolve})]);interruptCaption=null;
+ while(held)await rawWait(35);
  notify("elf-demo-action",{id});resume();
  if(p)cueTimer=realTimeout(clearCue,850);
 }
