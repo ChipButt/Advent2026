@@ -120,10 +120,16 @@ const ENGINE=window.FOURFOLD_ENGINE, BANK=window.FOURFOLD_BANK;
 if(!ENGINE||!BANK)throw Error('FourFold puzzle library did not load');
 ENGINE.bankCheck(BANK);
 const SAVE='fourfold.v4.progress',PREVIOUS_SAVE='fourfold.v2.progress';
+const raceLaunch=new URLSearchParams(location.search),raceManaged=raceLaunch.get('elfManaged')==='1'&&raceLaunch.get('elfDemo')!=='1',raceOfficial=raceManaged&&['official','preview'].includes(raceLaunch.get('elfMode'));let raceElapsed=0,raceLast=performance.now(),raceErrors=0,raceEnded=false;
+let raceSeed=2166136261;for(const c of (raceLaunch.get('elfRaceDate')||'elflympics-2026'))raceSeed=Math.imul(raceSeed^c.charCodeAt(0),16777619)>>>0;
+function raceRandom(){raceSeed=(Math.imul(raceSeed,1664525)+1013904223)>>>0;return raceSeed/4294967296}
+function raceClock(){const now=performance.now();let paused=false;try{paused=window.parent.document.documentElement!==document.documentElement&&window.parent.document.getElementById('sharedRaceSettingsDialog')?.open}catch{}if(!paused&&!raceEnded)raceElapsed+=Math.max(0,now-raceLast);raceLast=now;}
+if(raceManaged)setInterval(raceClock,100);
+function fourfoldPoints(groups,seals,errors,ms){const base=groups*10000+seals*500;if(!base)return 0;return Math.max(1,Math.round(base*(.7+.3*300000/(300000+ms))/(1+.05*errors)));}
 const randArr=a=>ENGINE.shuffle(a);
 let level=0,board=null,history=[],order=[],selected=[],solved=[],unlocked=[],mistakes=0,wrong=[],miniWord=null,miniInputs=[],totalScore=0,wordleTries={},miniEntry='',crosswordFill={},crossCells={},crossEntry=null,crossClueButtons=[];
 
-function store(){try{localStorage.setItem(SAVE,JSON.stringify({level,board,history,order,solved,unlocked,mistakes,wrong,totalScore,wordleTries,crosswordFill}))}catch{}}
+function store(){if(raceManaged)return;try{localStorage.setItem(SAVE,JSON.stringify({level,board,history,order,solved,unlocked,mistakes,wrong,totalScore,wordleTries,crosswordFill}))}catch{}}
 function restoreFrom(s){
  if(!s||!ENGINE.validBoard(s.board))return false;
  const valid=new Set(s.board.groups.flatMap(g=>g.words));
@@ -154,7 +160,7 @@ function migrateClassic(){
 }
 function resetBoard(newPuzzle=true){
  if(newPuzzle){
-  const next=ENGINE.generate(BANK,history,window.FOURFOLD_WORDLE_WORDS);
+  const next=ENGINE.generate(BANK,history,window.FOURFOLD_WORDLE_WORDS,raceOfficial?raceRandom:Math.random);
   if(board)level++;
   board=next;history=ENGINE.record(history,next);
  }
@@ -198,7 +204,9 @@ function submit(){
  if(mistakes>=4)setTimeout(()=>end(false),340)
 }
 function end(win){
- const score=solved.length*100;
+ if(raceManaged&&raceEnded)return;
+ raceClock();raceEnded=true;
+ const score=raceManaged?fourfoldPoints(solved.length,unlocked.length,mistakes+raceErrors,raceElapsed):solved.length*100;
  $('endEyebrow').textContent=win?'BOARD CLEARED':'NO TRIES LEFT';
  $('endTitle').textContent=win?'Brilliant connections.':'The grid wins this time.';
  $('endCopy').textContent=win?'You found all four hidden links. Ready for a tougher challenge?': 'You found '+solved.length+' of four groups. The answers are shown below so you can learn from the board.';
@@ -206,7 +214,7 @@ function end(win){
  $('endNext').textContent='New board →';$('endRetry').hidden=win;
  if(!win){const detail=board.groups.map(g=>g.name+': '+g.words.join(', ')).join('  •  ');$('endCopy').textContent+=' '+detail;}
  $('endOverlay').hidden=false;
-{const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"fourfold",attemptId:launch.get("elfAttempt"),score:Number(score)},location.origin);}
+{const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"fourfold",attemptId:launch.get("elfAttempt"),score:Number(score),details:{groups:solved.length,seals:unlocked.length,mistakes:mistakes+raceErrors,elapsed:Math.round(raceElapsed/100)/10}},location.origin);}
 
 }
 function wordleColours(guess,target){
@@ -367,7 +375,7 @@ function miniSubmit(){if(!miniWord)return;const p=board.seals[miniWord];
    if(miniEntry.length!==5){$('miniError').textContent='Enter five letters first.';return}
    const guess=miniEntry;
    if(window.FOURFOLD_WORDLE_WORDS&&!window.FOURFOLD_WORDLE_WORDS.has(guess)){$('miniError').textContent='Not in the five-letter word list. Try another word.';return}
-   guesses.push(guess);wordleTries[miniWord]=guesses;miniEntry='';
+   if(guess!==miniWord)raceErrors++;guesses.push(guess);wordleTries[miniWord]=guesses;miniEntry='';
    if(guess===miniWord){unlocked.push(miniWord);delete wordleTries[miniWord];closeMini();message('Wordle solved! Sealed tile unlocked.','success');store();render();return}
    store();$('miniError').textContent=guesses.length===6?'Six guesses used. Tap Try again for a fresh attempt.':'Keep going. The colours show how close you are.';renderWordle();return
  }
@@ -376,7 +384,7 @@ function miniSubmit(){if(!miniWord)return;const p=board.seals[miniWord];
   const layout=p.layout;
   ok=layout.rows.every((row,r)=>[...row].every((ch,c)=>ch==='#'||crossCells[crossKey(r,c)]?.input.value.trim().toUpperCase()===ch))
  }else ok=miniInputs[0].value.trim().toUpperCase()===p.answer;
- if(!ok){$('miniError').textContent='Not unlocked yet. Check your answers and try again.';return}
+ if(!ok){raceErrors++;$('miniError').textContent='Not unlocked yet. Check your answers and try again.';return}
  const revealed=miniWord;if(p.kind==='cross')delete crosswordFill[revealed];unlocked.push(revealed);closeMini();message('Mini-game solved. Word revealed!','success');store();render()
 }
 $('submit').addEventListener('click',submit);
@@ -392,7 +400,7 @@ document.addEventListener('keydown',e=>{
    if(e.key==='Enter'||e.key==='Backspace'||/^[a-z]$/i.test(e.key)){e.preventDefault();wordleInput(e.key==='Enter'?'ENTER':e.key==='Backspace'?'BACKSPACE':e.key.toUpperCase())}
  }else if(e.key==='Enter'&&document.activeElement?.tagName==='INPUT'){e.preventDefault();miniSubmit()}
 });
-if(!load()&&!migrateClassic())resetBoard(true);
+if(raceManaged){resetBoard(true);raceLast=performance.now();raceElapsed=0;}else if(!load()&&!migrateClassic())resetBoard(true);
 else{render();if(solved.length===4||mistakes===4)end(solved.length===4)}
 
 if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.wait(180);const group=board.groups.find(g=>g.words.every(w=>!board.seals[w])),tile=w=>$("board").children[remaining().indexOf(w)];if(group){await d.say("Find four words that have something in common.",tile(group.words[0]));for(const w of group.words)await d.tapAction(tile(w),()=>clickTile(w));await d.say("Tap Submit group to check your four words.","#submit");await d.tapAction("#submit",()=>submit());await d.wait(700);await d.say("Correct! Those four words form a group and earn points.");}const w=Object.keys(board.seals).find(w=>!unlocked.includes(w));if(w){await d.say("Tap a locked tile to open its mini puzzle.",tile(w));await d.tapAction(tile(w),()=>clickTile(w));await d.wait(450);const p=board.seals[w];if(p.kind==="wordle"){await d.say("Enter a five-letter word and check the coloured clues.");for(const ch of w){const key=Array.from(document.querySelectorAll("#wordle button")).find(b=>b.textContent.trim()===ch);await d.tapAction(key,()=>wordleInput(ch))}}else if(p.kind==="cross"){await d.say("Fill in each crossword clue to reveal the locked word.");for(const [key,v] of Object.entries(crossCells)){const [r,c]=key.split(",").map(Number);await d.tapAction(v.input,()=>{v.input.value=p.layout.rows[r][c]})}}else{await d.say("Decode the letters in the cipher to reveal the hidden word.");await d.tapAction(miniInputs[0],()=>{miniInputs[0].value=p.answer})}await d.say("Tap Unlock tile to check your answer.","#miniSubmit");await d.tapAction("#miniSubmit",()=>miniSubmit());await d.wait(650);await d.say("Now the word is unlocked! Use it to find another group of four.");}});

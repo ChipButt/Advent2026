@@ -263,10 +263,11 @@ const comp={seed:demo?1234567:launch.get("elfMode")==="official"?competitionSeed
 const rooms=["CHRISTMAS BOTTLING STATION","PEPPERMINT PRESS","FESTIVE CORDIAL ROOM","WINTER DRINKS WORKSHOP","NORTH POLE BOTTLING LINE"];
 const allowed=(b,from,to)=>managed?competitionCanPour(b,from,to):canPour(b,from,to);
 const partialBottles=()=>comp.stageFinished?0:board.filter(isSorted).length;
-const currentScore=()=>competitionScore(comp.potions,comp.levels,comp.unused,partialBottles());
+let sortingElapsed=0,sortingLast=performance.now();function sortingClock(){const now=performance.now();if(!modal&&!comp.ended&&!comp.stageFinished)sortingElapsed+=Math.max(0,now-sortingLast);sortingLast=now;}
+const currentScore=()=>{const base=competitionScore(comp.potions,comp.levels,comp.unused,partialBottles());return Math.max(0,Math.round(base*100*(.8+.2*180000/(180000+sortingElapsed))/(1+.03*hintsUsed)));};
 function scoringDetails(){
  const bottles=comp.potions+partialBottles();
- return {levels:comp.levels,potions:bottles,unusedMoves:comp.unused,moves:comp.totalMoves,hints:hintsUsed,level:currentLevel,bottlePoints:bottles*100,orderPoints:comp.levels*500,efficiencyPoints:comp.unused*10};
+ return {levels:comp.levels,potions:bottles,unusedMoves:comp.unused,moves:comp.totalMoves,hints:hintsUsed,elapsed:Math.round(sortingElapsed/100)/10,level:currentLevel,bottlePoints:bottles*100,orderPoints:comp.levels*500,efficiencyPoints:comp.unused*10};
 }
 const remaining=()=>Math.max(0,comp.limit-moves);
 const storageKey="gamebox.santas-potion-sort.v2";
@@ -349,7 +350,7 @@ function checkCompetition(){
  if(!hasMove){if(undoStack.length)toast("No legal pours. Undo your last move!");else finishCompetition("No legal pours remaining");}
 }
 function finishCompetition(reason){
- if(comp.ended)return;comp.ended=true;const score=currentScore();const details=scoringDetails();
+ if(comp.ended)return;sortingClock();comp.ended=true;const score=currentScore();const details=scoringDetails();
  sound(220);render();openDialog("failure");$("dialog").querySelector(".fine").textContent=reason+".";
  if(!demo&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"christmas-potion-sort",attemptId:launch.get("elfAttempt"),score,details},location.origin);
 }
@@ -369,7 +370,7 @@ function hintSolution(){
 }
 function escapeText(v){return String(v).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 function giftHtml(){return '<div class="gifts" aria-hidden="true">'+giftArt.map(p=>'<img src="'+giftsBase+"present_small_"+p+".png"+'" alt="">').join("")+'</div>'}
-function openDialog(kind){modal=kind;$("overlay").hidden=false;const dlg=$("dialog");
+function openDialog(kind){sortingClock();modal=kind;$("overlay").hidden=false;const dlg=$("dialog");
  if(managed&&kind==="intro"){dlg.innerHTML='<div class="eyebrow">ELFLYMPICS · EVENT 06</div><h2>SANTA’S <em>SYRUP SORT</em></h2><p>Fill each bottle with one festive syrup flavour before your moves run out. Complete as many Christmas orders as you can.</p><button class="cta" data-act="play">START SORTING</button>';}
  else if(managed&&kind==="menu"){dlg.innerHTML='<div class="eyebrow">COCOA BREAK</div><h2>SHIFT <em>PAUSED</em></h2><button class="cta" data-act="resume">RESUME GAME</button><button class="secondary" data-act="sound">SOUND: '+(audio.muted()?"OFF":"ON")+'</button>';}
  else if(managed&&kind==="win"){dlg.innerHTML='<div class="eyebrow">READY FOR CHRISTMAS</div><div class="trophy">✦</div><h2>ORDER <em>COMPLETE!</em></h2><p>All syrups bottled. A bigger Christmas order is next!</p><div class="result"><span>BONUS<b>+'+(500+10*remaining())+'</b></span><span>SCORE<b>'+currentScore().toLocaleString("en-GB")+'</b></span></div><button class="cta" data-act="next">NEXT ORDER →</button>';}
@@ -379,7 +380,7 @@ function openDialog(kind){modal=kind;$("overlay").hidden=false;const dlg=$("dial
  else if(kind==="levels"){let options='';for(let n=1;n<=Math.min(50,Math.max(30,saved.unlocked+5));n++){const locked=n>saved.unlocked,done=!!saved.finished[n];options+='<button type="button" data-level="'+n+'" '+(locked?'disabled':'')+' class="'+(locked?'locked':done?'completed':'')+(n===currentLevel?' current':'')+'" aria-label="Level '+n+(locked?', locked':done?', completed':'')+'">'+(done?'★ ':locked?'◈ ':'')+n+'</button>'}dlg.innerHTML='<div class="eyebrow">NORTH POLE CHALLENGES</div><h2>CHOOSE <em>LEVEL</em></h2><p>Complete a syrup order to unlock the next.</p><div class="level-grid">'+options+'</div><button class="secondary" data-act="resume">BACK TO GAME</button>';}
  else if(kind==="win"){const rated=moves<=threeStarTarget?3:moves<=threeStarTarget+8?2:1;dlg.innerHTML='<div class="eyebrow">CHRISTMAS ORDER COMPLETE!</div><div class="trophy">'+('★'.repeat(rated))+'</div><h2>ORDER <em>COMPLETE!</em></h2><p>Every festive syrup is bottled and ready for Christmas!</p><div class="result"><span>MOVES<b>'+moves+'</b></span><span>STARS<b>'+rated+'</b></span></div><button class="cta" data-act="next">NEXT LEVEL →</button><button class="secondary" data-act="levels">CHOOSE LEVEL</button>';}
 }
-function closeDialog(){modal=null;$("overlay").hidden=true;render();}
+function closeDialog(){sortingClock();modal=null;$("overlay").hidden=true;render();}
 function win(){
  if(modal||!isSolved(board))return;
  if(managed){if(comp.ended||comp.stageFinished)return;comp.potions+=board.filter(isSorted).length;comp.levels++;comp.unused+=remaining();comp.stageFinished=true;sound(930);render();openDialog("win");return;}
