@@ -38,11 +38,13 @@ import {createCookieFX} from './cookie-fx.mjs?v=1';
  settingsButton.hidden=demo;soundButton.onclick=()=>{audio.toggle();soundIcon();fx.sync();};soundIcon();
  function stopReplay(){replayToken="";if(replayFrame.getAttribute("src")!=="about:blank")replayFrame.src="about:blank";}
  function menuView(view){if(view!=="replay")stopReplay();$("cookieMenuOptions").hidden=view!=="settings";$("cookieHelp").hidden=view!=="help";$("cookieReplay").hidden=view!=="replay";menu.classList.toggle("show-replay",view==="replay");$("cookieMenuTitle").textContent=view==="settings"?"Settings":"How to play";}
- function closeMenu(){stopReplay();if(menu.open)menu.close();}
- settingsButton.onclick=()=>{if(demo||!running||done||menu.open)return;fx.stop("icing");menuView("settings");$("cookieMenuTime").textContent=$("dayLabel").textContent;soundIcon();menu.showModal();};
+ let menuPausedAt=null;
+ function releaseMenuClock(){if(menuPausedAt===null)return;const delta=performance.now()-menuPausedAt;menuPausedAt=null;if(running&&!done){deadline+=delta;if(stage==="oven"){bakeStart+=delta;shownBake=null;pressedBake=null;}}}
+ function closeMenu(){stopReplay();releaseMenuClock();if(menu.open)menu.close();}
+ settingsButton.onclick=()=>{if(demo||!running||done||menu.open)return;fx.stop("icing");menuView("settings");$("cookieMenuTime").textContent=$("dayLabel").textContent;soundIcon();if(managed)menuPausedAt=performance.now();menu.showModal();};
  $("cookieResume").onclick=closeMenu;$("cookieMenuClose").onclick=closeMenu;
  menu.addEventListener("cancel",e=>{e.preventDefault();closeMenu();});
- menu.addEventListener("close",()=>{stopReplay();if(running&&!done)settingsButton.focus({preventScroll:true});});
+ menu.addEventListener("close",()=>{releaseMenuClock();stopReplay();if(running&&!done)settingsButton.focus({preventScroll:true});});
  $("cookieHow").onclick=()=>menuView("help");$("cookieHelpBack").onclick=()=>menuView("settings");$("cookieReplayBack").onclick=()=>menuView("help");
  $("cookieWatch").onclick=()=>{if(!menu.open||done)return;menuView("replay");replayToken="cookie-"+Date.now()+"-"+Math.random().toString(36).slice(2);$("cookieReplayCaption").textContent="Loading demonstration…";const url=new URL("index.html",location.href);url.search=new URLSearchParams({elfDemo:"1",elfGuided:"1",elfMode:"practice",demoToken:replayToken,demoSeed:"1234567"});replayFrame.src=url.href;};
  window.addEventListener("message",e=>{if(!menu.open||!replayToken||e.origin!==location.origin||e.source!==replayFrame.contentWindow||e.data?.demoToken!==replayToken)return;if(e.data.type==="elf-demo-step")$("cookieReplayCaption").textContent=e.data.text;else if(e.data.type==="elf-demo-replay")$("cookieReplayCaption").textContent="Ready to bake!";else if(e.data.type==="elf-demo-error"){$("cookieReplayCaption").textContent="Demonstration unavailable. Return to the instructions.";}});
@@ -257,6 +259,7 @@ import {createCookieFX} from './cookie-fx.mjs?v=1';
   cookie.toppings.forEach(sweet);ctx.restore();
  }
  function tick(){
+  if(menuPausedAt!==null){requestAnimationFrame(tick);return;}
   if(running&&!done){const left=Math.max(0,Math.ceil((deadline-performance.now())/1000));$("dayLabel").textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;$("dayLabel").classList.toggle("urgent",left<=15);if(menu.open)$("cookieMenuTime").textContent=$("dayLabel").textContent;
    if(left<=0){finish();return;}
    if(stage==="oven"){const now=performance.now(),t=(now-bakeStart)/1000,z=bakeZones(order.bake),mark=bakeScore(order.bake,t);shownBake={seconds:t,at:now};if(!ovenDing&&mark===25){ovenDing=true;audio.play('oven-timer',{volume:.12,offset:.2,duration:.38});} $("ovenFill").style.left=`${Math.min(100,t/z.range*100)}%`; $("bakePercent").textContent=mark+"/25";const label=$("heatLabel");label.dataset.quality=mark===25?"perfect":mark>=standards.bakeMinimum?"close":"low";label.textContent=mark===25?"PERFECT · REMOVE":mark>=standards.bakeMinimum?(t<order.bake?"NEARLY READY":"SLIGHTLY OVER"):(t<order.bake?"UNDERBAKED":"OVERBAKED");draw();}
