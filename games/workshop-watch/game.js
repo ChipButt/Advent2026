@@ -152,7 +152,7 @@ let terrainArtCache=null;
 let routeOrder=[0,1,2],elapsed=0,wavesCleared=0,defeated=0,started=false;
 let prepRemaining=FIRST_PREP,prepDuration=FIRST_PREP,courseVariant=0;
 let terrainMaskCache={level:0,mask:null};
-let money=190,lives=10,score=0,level=1,wave=1,levelsCleared=0,perfectWaves=0;
+let money=190,lives=10,score=0,level=1,wave=1,levelsCleared=0,perfectWaves=0,trackEfficiency=0;
 let waveActive=false,paused=false,gameEnded=false,soundOn=true;
 let buildType=null,selectedTower=-1;
 let enemies=[],towers=[],projectiles=[],particles=[],spawnQueue=[];
@@ -386,7 +386,7 @@ function canPlaceTower(x,y){
 function resetGame(){
   cancelBuildDrag();
   terrainArtCache=null;elapsed=0;wavesCleared=0;defeated=0;prepRemaining=prepDuration=FIRST_PREP;
-  money=levelStartMoney(1);lives=10;score=0;level=1;wave=1;levelsCleared=0;perfectWaves=0;
+  trackEfficiency=0;money=levelStartMoney(1);lives=10;score=0;level=1;wave=1;levelsCleared=0;perfectWaves=0;
   terrainMaskCache={level:0,mask:null};
   waveActive=false;paused=false;gameEnded=false;buildType=null;selectedTower=-1;
   enemies=[];towers=[];projectiles=[];particles=[];spawnQueue=[];
@@ -451,7 +451,7 @@ function spawnEnemy(kind){
 function advanceLevel(){
   cancelBuildDrag();
   levelsCleared=level;
-  score+=250+level*70;
+  trackEfficiency+=Math.max(0,Math.floor(money));score+=250+level*70;
   level++;
   wave=1;prepRemaining=prepDuration=FIRST_PREP;
   terrainMaskCache={level:0,mask:null};
@@ -495,7 +495,8 @@ function endGame(victory){
   if(gameEnded)return;
   gameEnded=true;waveActive=false;buildType=null;
   const protectionBonus=wavesCleared>0?lives*75:0;
-  const final=adjustedScore(score+protectionBonus);
+  const efficiencyBonus=victory?Math.floor(trackEfficiency+Math.max(0,money)):0;
+  const final=adjustedScore(score+protectionBonus+efficiencyBonus);
   const isBest=final>best;
   if(isBest){best=final;localStorage.setItem(BEST_KEY,String(best))}
   resultEyebrow.textContent=victory?'ALL TRACKS SAFE':'PRESENTS STOLEN';
@@ -508,7 +509,7 @@ function endGame(victory){
   bestStart.textContent=pad(best,4);
   gameOverOverlay.classList.add('show');
   tone(victory?'win':'leak');
-  if(managed&&!demo)window.parent.postMessage({type:"elflympics-finish",version:1,game:"workshop-watch",attemptId:launch.get("elfAttempt"),score:Number(final),details:{tracks:cleared,waves:wavesCleared,perfectWaves,defeated,presents:lives,defencePoints:score,protectionBonus,elapsed:Math.round(elapsed),difficulty,multiplier:challenge.multiplier,baseScore:score+protectionBonus}},location.origin);
+  if(managed&&!demo)window.parent.postMessage({type:"elflympics-finish",version:1,game:"workshop-watch",attemptId:launch.get("elfAttempt"),score:Number(final),details:{tracks:cleared,waves:wavesCleared,perfectWaves,defeated,presents:lives,defencePoints:score,protectionBonus,elapsed:Math.round(elapsed),difficulty,multiplier:challenge.multiplier,efficiencyBonus,baseScore:score+protectionBonus+efficiencyBonus}},location.origin);
 
 }
 
