@@ -898,31 +898,11 @@ async function launchEntry(s){
  if(s.mode==="practice")openFrame(s.game,"practice");else void startOfficial();
 }
 function closeRaceHelp(){
- if(!raceHelp)return;
- const {previous, race}=raceHelp;raceHelp=null;
- stopEntryDemo();if(eventModal.open)eventModal.close();
- state.selected=previous;$("entryBack").textContent="Back";
- delete eventModal.dataset.skiHelp;
- $("entryHelpClose").hidden=true;$("entryBack").hidden=false;
- if(state.race===race&&!race.done){
-  if(["tiny-ski-run","workshop-watch","snowball-knockdown","chimney-drop-in"].includes(race.game.key))$("raceFrame").contentWindow?.postMessage({type:"elflympics-how-to-close",game:race.game.key},location.origin);
-  $("raceSettings").focus({preventScroll:true});
- }
+ if(!raceHelp)return;const {previous,race,fromSettings}=raceHelp;raceHelp=null;stopEntryDemo();if(eventModal.open)eventModal.close();state.selected=previous;$("entryBack").textContent="Back";delete eventModal.dataset.skiHelp;delete eventModal.dataset.settingsHelp;$("entryHelpClose").hidden=true;$("entryBack").hidden=false;
+ if(state.race===race&&!race.done){if(fromSettings&&sharedSettings?.race===race){$("sharedHowTo").focus({preventScroll:true});return;}if(["tiny-ski-run","workshop-watch","snowball-knockdown","chimney-drop-in"].includes(race.game.key))$("raceFrame").contentWindow?.postMessage({type:"elflympics-how-to-close",game:race.game.key},location.origin);$("raceSettings").focus({preventScroll:true});}
 }
 function openRaceHelp(r){
- if(!r||r!==state.race||r.done||!["jigsaw","tiny-ski-run","word-salad","workshop-watch","ice-links","shift-in-maze","snowball-knockdown","chimney-drop-in"].includes(r.game.key)||raceHelp||eventModal.open)return;
- raceHelp={previous:state.selected,race:r};
- state.selected={game:r.game,day:r.day,step:"how"};
- $("eventEyebrow").textContent="EVENT "+String(r.day).padStart(2,"0");
- $("eventName").textContent=r.game.name;$("entryEmblem").innerHTML=eventGlyph(r.day);
- $("entryHow").hidden=false;$("demoNav").hidden=false;$("entrySetup").hidden=true;
- $("entryModes").hidden=true;$("entryStart").hidden=true;$("eventStatus").hidden=true;
- $("entryStepTitle").textContent="How to play";$("entryBack").textContent="Back to game";
- const ski=["tiny-ski-run","workshop-watch","ice-links","shift-in-maze","snowball-knockdown","chimney-drop-in"].includes(r.game.key);
- if(ski){eventModal.dataset.skiHelp="true";$("entryHelpClose").hidden=false;$("entryBack").hidden=true;$("demoNav").hidden=true;}
- eventModal.showModal();startEntryDemo();
- if(!activeDemo){$("demoLoading").textContent="Loading demonstration…";$("demoLoading").hidden=false;}
- $("entryStepTitle").focus({preventScroll:true});
+ if(!r||r!==state.race||r.done||raceHelp||eventModal.open)return;raceHelp={previous:state.selected,race:r,fromSettings:sharedSettings?.race===r};state.selected={game:r.game,day:r.day,step:"how"};$("eventEyebrow").textContent="EVENT "+String(r.day).padStart(2,"0");$("eventName").textContent=r.game.name;$("entryEmblem").innerHTML=eventGlyph(r.day);$("entryHow").hidden=false;$("demoNav").hidden=false;$("entrySetup").hidden=true;$("entryModes").hidden=true;$("entryStart").hidden=true;$("eventStatus").hidden=true;$("entryStepTitle").textContent="How to play";$("entryHelpClose").hidden=false;$("entryBack").hidden=true;eventModal.dataset.settingsHelp="true";eventModal.showModal();startEntryDemo();if(!activeDemo){$("demoLoading").textContent="Loading demonstration…";$("demoLoading").hidden=false;}$("entryStepTitle").focus({preventScroll:true});
 }
 function entryBack(){if(raceHelp){closeRaceHelp();return;}const s=state.selected;if(s?.step==="setup")entryShowHow();else{stopEntryDemo();$("eventDialog").close();state.selected=null;}}
 function waitForGame(doc,selector,r,visible=true){
@@ -960,6 +940,18 @@ function openEvent(game,day){
 // Event 5 uses the existing host race bar instead of a second iframe HUD.
 const sharedRaceHeaders={"north-pole-pizzeria":["header.topbar","#cookieSettings"],"jigsaw":["header.hud","#menuButton"],"tiny-ski-run":["header.hud","#pauseButton","stats"],"word-salad":["header:first-of-type","#wordSaladSettings"],"santa-invaders":["header.hud","#menuButton","stats"],"christmas-potion-sort":["header.top","#menu"],"snowy-sweets":["header.hud","#menuButton"],"workshop-watch":["header.hud","#pauseButton","stats"],"christmas-dash":["header.hud","#pauseBtn","stats"],"ice-links":["header.topbar","#menuBtn"],"snowball-knockdown":["header.top","#pause"],"festive-blocks":["header.hud","#menuButton"],"santas-sorting-shift":["header.topbar","#pauseButton"],"fourfold":["header.nav",null],"snowy-crossing":["header#hud","#pause","stats"],"santas-arrow-escape":["header.hud","#menuBtn","stats"],"block-breaker":["header.hud","#menuButton","stats"],"snow-shoveller":["header.top","#menuBtn"],"gift-bubble-shooter":["header.top","#menuBtn"],"santa-letter-sort":["header.topbar","#pauseButton","stats"],"chimney-drop-in":["header.headbar","#pauseBtn","stats"],"present-stack":["header.top","#pauseButton"],"shift-in-maze":["header#shellHeader","#menuBtn","maze"],"christmas-village-hunt":["header.hud","#pauseBtn","stats"]};
 const sharedRaceStats={"chimney-drop-in":[["Score","#score"],["Lives","#hearts"]],"tiny-ski-run":[["Distance","#distance"],["Gates","#gates"],["Score","#currentScore"]],"santa-invaders":[["Score","#score"],["Lives","#lives"]],"workshop-watch":[["Baubles","#moneyHud"],["Presents","#livesHud"],["Score","#scoreHud"]],"christmas-dash":[["Score","#score"],["Gifts","#gifts"],["Distance","#distance"]],"snowy-crossing":[["Steps","#distance"],["Presents","#presents"],["Best","#best"]],"santas-arrow-escape":[["Level","#levelTitle"],["Chapter","#chapterName"]],"block-breaker":[["Level","#levelName"]],"santa-letter-sort":[["Best","#bestScore"]],"shift-in-maze":[["Turn","#turnName"],["Time","#timerValue"],["Treasures","#score"]],"christmas-village-hunt":[["Time","#timer"],["Gifts","#gifts"],["Score","#score"],["Lives","#hearts"],["Trees","#treeCount"]]};
+// Shared managed-race settings; legacy native controls are adapters, not a second user-facing menu.
+const raceSettingsAdapters=Object.freeze({"north-pole-pizzeria":["#cookieSettings","#cookieMenuClose","#cookieSound","#cookieMenu"],"jigsaw":["#menuButton","#closeMenu","#soundButton","#menuSheet"],"tiny-ski-run":["#pauseButton","#closePause","#soundButton","#pauseSheet"],"word-salad":["#wordSaladSettings","#wordSaladSettingsClose","#wordSaladSound","#wordSaladSettingsDialog"],"santa-invaders":["#menuButton","#primaryButton","#soundButton","#overlay"],"christmas-potion-sort":["#menu","[data-act=\"resume\"]","[data-act=\"sound\"]","#dialog"],"snowy-sweets":["#menuButton","#closeMenu","#soundButton","#menuSheet"],"workshop-watch":["#pauseButton","#closePause","#soundButton","#pauseSheet"],"christmas-dash":["#pauseBtn","#resumeBtn","#soundBtn","#pauseOverlay"],"ice-links":["#menuBtn","#menuOverlay [data-close]","#soundBtn","#menuOverlay"],"snowball-knockdown":["#pause","#settingsClose","#sound","#settings"],"festive-blocks":["#menuButton","#closeSettings","#soundButton","#settingsSheet"],"santas-sorting-shift":["#pauseButton","#primaryButton","#soundButton","#overlay"],"fourfold":[null,null,null,null],"snowy-crossing":["#pause","#resume","#sound","#pauseOverlay"],"santas-arrow-escape":["#menuBtn","#resumeBtn","#soundBtn","#menu"],"block-breaker":["#menuButton","#closeSettings","#soundButton","#settingsSheet"],"snow-shoveller":["#menuBtn","#resumeBtn","#audioBtn","#menu"],"gift-bubble-shooter":["#menuBtn","#resumeBtn","#soundBtn","#menuSheet"],"santa-letter-sort":["#pauseButton","#resumeButton",null,"#pauseOverlay"],"chimney-drop-in":["#pauseBtn","#primaryButton","#soundButton","#overlay"],"present-stack":["#pauseButton","#resume","#soundButton","#paused"],"shift-in-maze":["#menuBtn","#closeMenu","#mazeSound","#gameMenu"],"christmas-village-hunt":["#pauseBtn","#resumeBtn",null,"#pauseOverlay"]});
+let sharedSettings=null;
+function nativeSettingsVisible(doc,selector){const el=selector&&doc.querySelector(selector);if(!el||el.hidden||el.getAttribute("aria-hidden")==="true"||el.classList.contains("hidden"))return false;if(el.tagName==="DIALOG")return el.open;const style=doc.defaultView.getComputedStyle(el);return style.display!=="none"&&style.visibility!=="hidden"&&el.getClientRects().length>0;}
+function nativeSoundState(b){if(!b)return null;if(b.dataset.enabled==="true"||b.dataset.enabled==="false")return b.dataset.enabled==="true";const t=(b.textContent||"").trim();if(/\boff\b|\bmuted\b/i.test(t))return false;if(/\bon\b/i.test(t))return true;const pressed=b.getAttribute("aria-pressed");return pressed==="true"?true:pressed==="false"?false:null;}
+function settingsSoundButton(s){return s.adapter[2]?s.doc.querySelector(s.adapter[2]):null;}
+function readRaceSound(s){return s.adapter[2]?nativeSoundState(settingsSoundButton(s)):s.doc.defaultView.ElfRaceAudio?.enabled??null;}
+function paintSharedSound(){if(!sharedSettings)return;const on=readRaceSound(sharedSettings),control=$("sharedSoundCheck");control.checked=on===true;control.disabled=on===null;$("sharedSoundState").textContent=on===null?"Unavailable":on?"On":"Off";$("sharedSpeakerWaves").hidden=on!==true;$("sharedSpeakerMute").hidden=on!==false;}
+function openSharedRaceSettings(r=state.race){if(!r||r!==state.race||r.done||r.celebrating||sharedSettings||raceHelp||!$("raceLoading").hidden)return;const doc=$("raceFrame").contentDocument,adapter=raceSettingsAdapters[r.game.key];if(!doc||!adapter)return;const s={race:r,doc,adapter,nativeOpened:false};sharedSettings=s;if(adapter[0]){if(!nativeSettingsVisible(doc,adapter[3]))doc.querySelector(adapter[0])?.click();s.nativeOpened=nativeSettingsVisible(doc,adapter[3]);}$("raceDialog").classList.add("shared-settings-active");$("sharedRaceSettingsDialog").showModal();paintSharedSound();$("sharedHowTo").focus({preventScroll:true});}
+function closeSharedRaceSettings(resume=true){const s=sharedSettings;if(!s)return;if(raceHelp)closeRaceHelp();sharedSettings=null;if($("sharedRaceSettingsDialog").open)$("sharedRaceSettingsDialog").close();$("raceDialog").classList.remove("shared-settings-active");if(resume&&state.race===s.race&&!s.race.done&&s.nativeOpened)s.doc.querySelector(s.adapter[1])?.click();if(state.race===s.race&&!s.race.done)$("raceSettings").focus({preventScroll:true});}
+function installSharedRaceSettings(doc,r){const adapter=raceSettingsAdapters[r.game.key];if(!adapter)return;$("raceSettings").hidden=false;$("raceSettings").disabled=false;doc.addEventListener("keydown",e=>{if(e.key!=="Escape"||e.repeat||state.race!==r||r.done)return;e.preventDefault();e.stopImmediatePropagation();openSharedRaceSettings(r);},true);doc.addEventListener("click",e=>{if(!e.isTrusted||state.race!==r||r.done||!adapter[0]||!e.target.closest?.(adapter[0]))return;e.preventDefault();e.stopImmediatePropagation();openSharedRaceSettings(r);},true);}
+
 let headerObserver=null;
 function clearSharedRaceHeader(){
  if(headerObserver){headerObserver.disconnect();headerObserver=null;}
@@ -996,6 +988,7 @@ function bindSharedRaceHeader(doc,r){
  if(settings){$("raceSettings").hidden=false;$("raceSettings").disabled=false;settings.tabIndex=-1;
   if(!selectors.some(s=>doc.querySelector(s)?.contains(settings)))settings.style.setProperty("display","none","important");
  }
+ installSharedRaceSettings(doc,r);
  doc.defaultView?.dispatchEvent(new doc.defaultView.Event("resize"));
 }
 function setInvadersRaceHeader(active){
@@ -1037,6 +1030,7 @@ async function startOfficial(){
 function openEventAgain(){const s=state.selected;if(s){$("eventDialog").close();openEvent(s.game,s.day);}}
 function exitRace(){
  if(raceHelp){closeRaceHelp();return;}
+ if(sharedSettings){closeSharedRaceSettings();return;}
  const r=state.race;if(!r||r.celebrating)return;
  if(r.mode==="official"&&!r.done&&!confirm("Leave this official race? The daily attempt remains used and will count as an unfinished result."))return;
  state.race=null;
@@ -1125,7 +1119,7 @@ async function finishedGame(event){
  const r=state.race;
  if(!r||event.origin!==location.origin||event.source!==$("raceFrame").contentWindow)return;
  const payload=event.data;
- if(payload?.type==="elflympics-how-to"&&payload.game===r.game.key&&["jigsaw","tiny-ski-run","word-salad","workshop-watch","ice-links","shift-in-maze","snowball-knockdown","chimney-drop-in"].includes(r.game.key)&&!r.done){openRaceHelp(r);return;}
+ if(payload?.type==="elflympics-how-to"&&payload.game===r.game.key&&!r.done){openRaceHelp(r);return;}
  if(payload?.type==="elflympics-invaders-hud"&&r.game.key==="santa-invaders"&&payload.game===r.game.key&&!r.done){
   if(Number.isFinite(payload.score)&&payload.score>=0&&payload.score<=1000000000&&Number.isInteger(payload.lives)&&payload.lives>=0&&payload.lives<=3){
    const score=$("invadersRaceScore"),lives=$("invadersRaceLives");
@@ -1140,7 +1134,7 @@ async function finishedGame(event){
  if(r.mode==="official"&&(payload.version!==1||payload.attemptId!==r.attemptId))return;
  const score=Number(payload.score);if(!Number.isFinite(score)||score<0||score>1000000000)return;
  r.done=true;
- if(raceHelp)closeRaceHelp();
+ if(raceHelp)closeRaceHelp();if(sharedSettings)closeSharedRaceSettings(false);
  // Save a completed Jigsaw immediately, but leave the solved artwork on
  // screen while the frame sparkles. The frozen elapsed score is unchanged.
  if(r.game.key==="jigsaw"){
@@ -1235,7 +1229,7 @@ $("officialButton").onclick=()=>entryChooseMode("event");
 $("entryBack").onclick=entryBack;$("entryHelpClose").onclick=closeRaceHelp;$("startEventButton").onclick=entryStart;$("raceRetryBack").onclick=exitRace;
 $("eventDialog").addEventListener("cancel",e=>{e.preventDefault();entryBack();});
 $("quitRace").onclick=exitRace;
-$("raceSettings").onclick=()=>{const r=state.race;if(!r||r.done)return;const selector=sharedRaceHeaders[r.game.key]?.[1];if(selector)$("raceFrame").contentDocument?.querySelector(selector)?.click();};
+$("raceSettings").onclick=()=>openSharedRaceSettings();$("sharedSettingsClose").onclick=()=>closeSharedRaceSettings();$("sharedRaceSettingsDialog").addEventListener("cancel",e=>{e.preventDefault();closeSharedRaceSettings();});$("sharedRaceSettingsDialog").addEventListener("close",()=>{if(sharedSettings&&!$("sharedRaceSettingsDialog").open)closeSharedRaceSettings();});$("sharedHowTo").onclick=()=>{if(sharedSettings)openRaceHelp(sharedSettings.race);};$("sharedSoundCheck").onchange=e=>{const s=sharedSettings;if(!s)return;const desired=e.currentTarget.checked,old=readRaceSound(s);if(old!==null&&old!==desired){if(s.adapter[2])settingsSoundButton(s)?.click();else s.doc.defaultView.ElfRaceAudio?.setEnabled(desired);}paintSharedSound();};
 $("raceDialog").addEventListener("cancel",e=>{e.preventDefault();exitRace();});
 // Remove GameBox-only exit links inside the locally hosted games. Elflympics owns navigation.
 $("raceFrame").addEventListener("load",()=>{

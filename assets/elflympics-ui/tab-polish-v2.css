@@ -110,3 +110,22 @@
 .elf-w3.elf-frost-ui #raceDialog .race-results .race-result-board{border-image-source:var(--frost-panel-gold,var(--frost-panel))!important}
 .race-result-hero #raceResultsTitle{display:none}
 @media(max-width:420px){.elf-w3.elf-frost-ui .masthead #heroHow{padding-inline:7px!important}.elf-w3.elf-frost-ui #standingsView #overallTable{padding-inline:9px!important}#overallTable th,#overallTable td{padding-inline:3px!important}}
+
+/* Shared race settings */
+#sharedRaceSettingsDialog{position:fixed;inset:0;margin:auto;width:min(90vw,370px);max-width:calc(100vw - 20px);max-height:90dvh;border:0;background:transparent;padding:0;overflow:visible;color:#23415d}
+#sharedRaceSettingsDialog::backdrop{background:#102b46c2;backdrop-filter:blur(2px)}
+.elf-frost-ui #sharedRaceSettingsDialog .shared-settings-panel{border:1px solid transparent;border-image:var(--frost-panel) 60 52 48 52 fill / 28px 23px 23px 23px / 0 stretch;background:transparent;padding:25px 20px 22px;display:grid;gap:15px;filter:drop-shadow(0 6px 12px #081f3866)}
+.shared-settings-header{display:flex;align-items:center;justify-content:center;position:relative;min-height:44px;padding:0 44px}
+.shared-settings-header h2{font:700 25px/1 Fredoka,system-ui,sans-serif;margin:0}
+.elf-frost-ui #sharedSettingsClose,.elf-frost-ui #eventDialog[data-settings-help="true"] #entryHelpClose{border:1px solid transparent!important;border-image:var(--frost-red) 40 40 32 40 fill / 11px 12px 10px 12px / 0 stretch!important;border-radius:0!important;background:transparent!important;color:white!important;font:800 26px/1 system-ui,sans-serif!important;padding:4px 9px 8px!important;width:42px!important;height:44px!important;min-height:44px!important;cursor:pointer}
+#sharedSettingsClose{position:absolute;right:0;top:0}
+.elf-frost-ui #sharedHowTo{width:100%;min-height:50px;font-size:17px}
+.shared-sound-row{display:grid;grid-template-columns:38px minmax(0,1fr) 26px;align-items:center;gap:11px;min-height:56px;padding:9px 12px;border:1px solid #93b5cd;border-bottom:3px solid #6699b7;border-radius:11px;background:linear-gradient(#f8fdff,#cfe6f4);cursor:pointer;font:700 16px/1.2 Fredoka,system-ui,sans-serif;color:#23415d}
+.shared-sound-row svg{width:30px;height:30px;display:block;color:#246440}.shared-sound-row strong{font:750 16px/1.2 system-ui,sans-serif;color:#246440;margin-left:4px}.shared-sound-row input{width:24px;height:24px;margin:0;accent-color:#246440;cursor:pointer}
+#sharedSpeakerWaves[hidden],#sharedSpeakerMute[hidden]{display:none!important}
+#raceDialog.shared-settings-active #raceFrame{visibility:hidden!important}
+#eventDialog[data-settings-help="true"] .entry-footer{display:none!important}
+#eventDialog[data-settings-help="true"] .entry-heading{position:relative;padding-top:4px}
+.elf-frost-ui #eventDialog[data-settings-help="true"] #entryHelpClose:not([hidden]){position:absolute;right:0;top:0;z-index:5;display:grid;place-items:center}
+#eventDialog[data-settings-help="true"] #entryHelpClose[hidden]{display:none!important}
+#eventDialog[data-settings-help="true"] #eventEyebrow{padding-inline:46px}

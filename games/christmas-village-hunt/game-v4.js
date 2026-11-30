@@ -867,7 +867,7 @@ function collect(g=state.near){
  state.gifts++;
  const chase=state.chase?15:0,streak=(state.chain-1)*10,rare=g.i%5===0?45:0;
  const earned=state.playMode==='challenge'?100+(g.y>=4?80:g.y>0?40:0):60+chase+streak+rare;
- state.score+=earned;pickupSparkles(g.x,g.z,g.y||0);
+ state.score+=earned;window.ElfRaceAudio?.cue("good");pickupSparkles(g.x,g.z,g.y||0);
  toast((rare?'GOLDEN GIFT! ':'PRESENT SAVED! ')+(state.chain>1?' ×'+state.chain+' STREAK':'')+' +'+earned,1.35);
  if(state.playMode==='challenge'&&state.gifts===targetCount)toast('ALL GIFTS FOUND! RETURN TO SANTA’S SLEIGH',3);
  if(navigator.vibrate)navigator.vibrate(32);
