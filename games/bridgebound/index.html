@@ -207,6 +207,29 @@ body{background:radial-gradient(ellipse at 50% 0%,#244467 0%,#112744 40%,#09192f
 .heatResult{border:0;border-radius:17px;background:#102c48ef;box-shadow:0 10px 35px #09213c80}.heatResult strong{color:#fff}.heatResult span{color:#c2e5ef;letter-spacing:.035em}
 @media(max-width:390px){.app{padding-left:8px;padding-right:8px}.hudCell strong{font-size:19px}.difficulty strong{font-size:17px}}
 @media(max-height:420px){.app{gap:5px;padding-top:5px;padding-bottom:5px}.hudCell small{font-size:9px}.hudCell strong{font-size:16px}.action{min-height:34px}.arenaShell{width:min(100%,calc(100dvh - 124px))}.embedded .arenaShell{width:min(100%,calc(100dvh - 84px))}}
+/* V8: use the entire available event area, retaining square ice checkpoints. */
+.app{width:100%;max-width:none;padding:5px 5px max(5px,env(safe-area-inset-bottom));gap:6px}
+.hud{padding:0 4px}.hudCell{padding:2px 0}
+.boardArea{display:flex;align-items:stretch;justify-content:stretch;min-width:0}
+.arenaShell,.embedded .arenaShell{width:100%;height:auto;min-width:0;min-height:0;flex:1;aspect-ratio:auto;align-self:stretch;display:block;border-radius:18px}
+.boardFrame{width:100%;height:100%;max-width:none;max-height:none;aspect-ratio:auto;border-radius:17px}
+.arenaShell:after{border-radius:15px}
+.island .islandOuter{filter:drop-shadow(0 2px 2px #143a5266)}
+.island text{font-size:22px}
+.island.active .islandOuter,.island.drag-origin .islandOuter{stroke:#ffdf88;stroke-width:3.6;filter:drop-shadow(0 0 4px #b98526a0)}
+.island.drag-target .islandOuter{stroke:#1f9874;stroke-width:3.6}
+.routeHit{pointer-events:stroke;cursor:pointer}
+.actions{padding:0;gap:10px}
+#menuOverlay{place-items:center;padding:15px}
+#menuOverlay .sheet{width:min(90%,350px);padding:22px;border-radius:18px}
+#menuOverlay .sheet h2{font-size:25px;margin:0 0 15px}
+#menuOverlay .menuActions{grid-template-columns:1fr;margin:0;gap:10px}
+#menuOverlay .menuBtn{min-height:48px;font-size:15px}
+#rulesOverlay{place-items:center}
+#rulesOverlay .sheet{width:min(96%,550px);height:min(90dvh,770px);display:flex;flex-direction:column;gap:8px;padding:12px}
+#rulesOverlay iframe{width:100%;flex:1;min-height:0;border:0;border-radius:10px}
+#localDemoCaption{margin:0;text-align:center;min-height:38px}
+@media(max-height:420px){.app{gap:4px;padding:3px}.hudCell{padding:0}.action{min-height:34px}}
 </style>
 <script src="../shared/instruction-demo.js?v=w11-0"></script></head>
 <body>
@@ -214,11 +237,11 @@ body{background:radial-gradient(ellipse at 50% 0%,#244467 0%,#112744 40%,#09192f
   <header class="topbar">
     <a class="iconBtn" href="../advent-2026/" aria-label="Back to Advent Playroom">‹</a>
     <div class="brand"><span class="eyebrow">ELFLYMPICS 2026 · WINTER GAMES</span><h1>ICE LINKS</h1></div>
-    <div class="topright"><span class="version">V7 · ADVENT</span><button id="menuBtn" class="iconBtn" type="button" aria-label="Game menu">☰</button></div>
+    <div class="topright"><span class="version">V8 · ADVENT</span><button id="menuBtn" class="iconBtn" type="button" aria-label="Game menu">☰</button></div>
   </header>
   <section class="hud" aria-label="Puzzle status">
     <div class="hudCell"><small>PUZZLE</small><strong id="heatLabel">1 / 5</strong></div>
-    <button id="difficultyBtn" class="hudCell difficulty" type="button" aria-label="Choose difficulty"><small>DIFFICULTY</small><strong id="difficultyLabel">Easy</strong></button>
+    <div class="hudCell difficulty"><small>DIFFICULTY</small><strong id="difficultyLabel">Easy</strong></div>
     <div class="hudCell"><small>TIME</small><strong id="timeLabel">00:00</strong></div>
   </section>
   <main class="boardArea">
@@ -243,40 +266,16 @@ body{background:radial-gradient(ellipse at 50% 0%,#244467 0%,#112744 40%,#09192f
   </div>
 </div>
 <div id="menuOverlay" class="overlay" hidden>
-  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
-    <div class="sheetTop"><div><span class="eyebrow">ELFLYMPICS · EVENT SETTINGS</span><h2 id="menuTitle">Choose your heat.</h2></div><button type="button" class="closeBtn" data-close aria-label="Close menu">×</button></div>
-    <p>Complete five puzzles in a continuous run, then receive one final Advent score. Choose Easy, Medium or Hard before you start; harder puzzles are worth more. Elflympics ranks your final score against other competitors.</p>
-    <div class="difficultyOptions" id="difficultyOptions">
-      <button type="button" class="choice" data-difficulty="easy"><b>Easy</b><small>100 points / puzzle</small></button>
-      <button type="button" class="choice" data-difficulty="medium"><b>Medium</b><small>200 points / puzzle</small></button>
-      <button type="button" class="choice" data-difficulty="hard"><b>Hard</b><small>350 points / puzzle</small></button>
-    </div>
-    <h3>Your five-puzzle run</h3>
-    <div class="statGrid"><div class="stat"><strong id="statWins">0</strong><small>Heats completed</small></div><div class="stat"><strong id="statBest">0</strong><small>Best score</small></div><div class="stat"><strong id="statHints">0</strong><small>Hints this heat</small></div></div>
- <p style="font-size:11px;margin:14px 0 0">Easy 100 · Medium 200 · Hard 350 base points per puzzle. Fast clean finishes earn more, and clean streaks add points. One hint halves the base score; two or more earn zero. Only the final five-puzzle total enters Advent standings.</p>
-    <div class="menuActions"><button id="rulesBtn" class="menuBtn" type="button">How to play</button><button id="restartBtn" class="menuBtn warning" type="button">Restart run</button></div>
-  </section>
+ <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
+  <div class="sheetTop"><h2 id="menuTitle">Settings</h2><button type="button" class="closeBtn" data-close aria-label="Close settings">×</button></div>
+  <div class="menuActions"><button id="soundBtn" class="menuBtn" type="button" aria-pressed="true">Sound: On</button><button id="rulesBtn" class="menuBtn" type="button">How to play</button></div>
+ </section>
 </div>
 <div id="rulesOverlay" class="overlay" hidden>
-  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="rulesTitle">
-    <div class="sheetTop"><div><span class="eyebrow">EVENT RULES</span><h2 id="rulesTitle">Link the checkpoints.</h2></div><button type="button" class="closeBtn" data-close aria-label="Close rules">×</button></div>
-    <ol class="ruleList">
-      <li>Join islands in a <strong>straight horizontal or vertical line</strong>, to the next island in that direction.</li>
-      <li>An island's number tells you exactly <strong>how many bridges touch it</strong>.</li>
-      <li>You may build <strong>one or two bridges</strong> between the same pair of islands. Tap the pair again to cycle through one, two and none.</li>
-      <li><strong>Bridges never cross</strong> or pass through an island.</li>
-      <li>To win, <strong>all the islands must be connected</strong> in one network, with every count satisfied.</li>
-    </ol>
-    <p>Tap two checkpoints or drag directly between them. Repeat the same connection to add a second bridge or remove both. Green checkpoints are complete; red means too many tracks. Solve five puzzles to finish.</p>
-    <button id="rulesDone" class="menuBtn primary" style="width:100%" type="button">Back to the islands</button>
-  </section>
-</div>
-<div id="confirmOverlay" class="overlay" hidden>
-  <section class="sheet" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
-    <div class="sheetTop"><div><span class="eyebrow">Change your run?</span><h2 id="confirmTitle">Confirm this change</h2></div><button type="button" class="closeBtn" data-close aria-label="Cancel">×</button></div>
-    <p id="confirmMessage">Your unfinished board will be replaced. Continue?</p>
-    <div class="menuActions"><button id="cancelBtn" class="menuBtn" type="button">Keep playing</button><button id="confirmBtn" class="menuBtn primary" type="button">Continue</button></div>
-  </section>
+ <section class="sheet" role="dialog" aria-modal="true" aria-label="How to play">
+  <div class="sheetTop"><h2 style="margin:0">How to play</h2><button type="button" class="closeBtn" data-close aria-label="Close tutorial">×</button></div>
+  <iframe id="localDemo" title="Ice Links gameplay demonstration" src="about:blank"></iframe><p id="localDemoCaption" aria-live="polite"></p>
+ </section>
 </div>
 <div id="finalOverlay" class="overlay" hidden>
  <section class="sheet resultSheet" role="dialog" aria-modal="true" aria-labelledby="finalTitle">
@@ -297,7 +296,8 @@ body{background:radial-gradient(ellipse at 50% 0%,#244467 0%,#112744 40%,#09192f
 var mode=new URLSearchParams(location.search).get('elfMode');
 if(mode==='preview'&&new URLSearchParams(location.search).get('elfWorkshop')==='1')mode='practice';
 if(mode!=='official'&&mode!=='practice')mode='standalone';
-if(mode!=='standalone'){document.body.classList.add('embedded');document.getElementById('difficultyBtn').tabIndex=-1;}
+if(mode!=='standalone')document.body.classList.add('embedded');
+var launchDifficulty=new URLSearchParams(location.search).get('difficulty');
 var attempt=new URLSearchParams(location.search).get('elfAttempt')||'';
 attempt=/^[0-9a-f-]{8,50}$/i.test(attempt)?attempt:'local';
 var SAVE=mode==='official'?'elflympics.ice-links.official.'+attempt:'gamebox.ice-links.advent-run.v1';
@@ -429,7 +429,11 @@ function generate(level){
  // Never present a puzzle whose unique solution has not been proved.
  throw Error('Could not generate a unique puzzle. Reload to retry.');
 }
-var state=null,selected=-1,dragStart=null,pendingAction=null,toastTimer=null,advanceTimer=null;
+var state=null,selected=-1,dragStart=null,toastTimer=null,advanceTimer=null,layout=null;
+var soundEnabled=true,audioContext=null,soundKey='elflympics.ice-links.sound';
+try{soundEnabled=localStorage.getItem(soundKey)!=='off';}catch(_){}
+function soundButton(){var b=$('soundBtn');b.textContent='Sound: '+(soundEnabled?'On':'Off');b.setAttribute('aria-pressed',String(soundEnabled));}
+function playSound(kind){if(!soundEnabled||window.ElfDemo)return;try{var C=window.AudioContext||window.webkitAudioContext;if(!C)return;if(!audioContext)audioContext=new C();var ctx=audioContext;var play=function(){if(!soundEnabled||ctx.state!=='running')return;var notes=kind==='win'?[659,880,1047]:kind==='remove'?[440]:[740];notes.forEach(function(hz,i){var t=ctx.currentTime+i*.095,o=ctx.createOscillator(),g=ctx.createGain();o.type='sine';o.frequency.value=hz;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.075,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+.15);o.connect(g);g.connect(ctx.destination);o.start(t);o.stop(t+.16);});};if(ctx.state==='running')play();else ctx.resume().then(play).catch(function(){});}catch(_){}}
 function blank(level,progress){
  var graph=generate(level),p=progress||{};
  return {level:level,graph:graph,values:graph.edges.map(function(){return 0;}),seconds:0,startedAt:0,started:false,won:false,finished:false,hints:0,moves:0,history:[],
@@ -481,20 +485,33 @@ function svgEl(tag,attrs){
  return el;
 }
 function drawBridge(group,a,b,mult){
- var dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,ax=a.x+ux*19,ay=a.y+uy*19,bx=b.x-ux*19,by=b.y-uy*19,px=-uy,py=ux;
+ var dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,ax=a.x+ux*22,ay=a.y+uy*22,bx=b.x-ux*22,by=b.y-uy*22,px=-uy,py=ux;
  for(var t=0;t<mult;t++){
-   var shift=mult===2?(t===0?-5:5):0;
+   var shift=mult===2?(t===0?-6:6):0;
    var x1=ax+px*shift,y1=ay+py*shift,x2=bx+px*shift,y2=by+py*shift;
-   var props={x1:x1,y1:y1,x2:x2,y2:y2,'stroke-linecap':'round','class':'bridge'};
-   group.appendChild(svgEl('line',Object.assign({},props,{stroke:'#245a79','stroke-width':9.5,opacity:'.9'})));
-   group.appendChild(svgEl('line',Object.assign({},props,{stroke:'#effbff','stroke-width':6.5})));
-   group.appendChild(svgEl('line',Object.assign({},props,{stroke:'#5daecb','stroke-width':3.5})));
+   group.appendChild(svgEl('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:'#10335c','stroke-width':11,'stroke-linecap':'round',opacity:'.85','class':'bridge'}));
+   group.appendChild(svgEl('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:'#f8fdff','stroke-width':8,'stroke-linecap':'round','class':'bridge'}));
+   group.appendChild(svgEl('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:'#91d5ed','stroke-width':5.4,'stroke-linecap':'round','class':'bridge'}));
+   group.appendChild(svgEl('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:'#e8fbff','stroke-width':1.3,'stroke-dasharray':'5 6','class':'bridge'}));
+   var length=Math.hypot(x2-x1,y2-y1),markers=Math.max(1,Math.floor(length/22));
+   for(var j=1;j<=markers;j++){
+     var factor=j/(markers+1),cx=x1+(x2-x1)*factor,cy=y1+(y2-y1)*factor;
+     group.appendChild(svgEl('circle',{cx:cx+px*5.8,cy:cy+py*5.8,r:2.5,fill:j%2?'#e9424b':'#fff5e9',stroke:'#143a60','stroke-width':.6,'class':'bridge'}));
+     group.appendChild(svgEl('circle',{cx:cx-px*5.8,cy:cy-py*5.8,r:2.5,fill:j%2?'#fff5e9':'#e9424b',stroke:'#143a60','stroke-width':.6,'class':'bridge'}));
+   }
  }
 }
+function measureLayout(){
+ var sz=SETTINGS[state.level].size,pad=30,extent=pad*2+(sz-1)*60,rect=$('board').getBoundingClientRect();
+ var w=extent,h=extent;
+ if(rect.width>0&&rect.height>0){if(rect.width>rect.height)w=extent*rect.width/rect.height;else h=extent*rect.height/rect.width;}
+ return {w:w,h:h,pad:pad,dx:(w-2*pad)/(sz-1),dy:(h-2*pad)/(sz-1)};
+}
+function graphPoint(node){return {x:layout.pad+node.x*layout.dx,y:layout.pad+node.y*layout.dy};}
 function render(){
  if(!state)return;
- var graph=state.graph,nodes=graph.nodes,edges=graph.edges,sz=SETTINGS[state.level].size,cell=60,pad=30,extent=pad*2+(sz-1)*cell;
- $('board').setAttribute('viewBox','0 0 '+extent+' '+extent);
+ var graph=state.graph,nodes=graph.nodes,edges=graph.edges;layout=measureLayout();
+ $('board').setAttribute('viewBox','0 0 '+layout.w+' '+layout.h);
  $('difficultyLabel').textContent=SETTINGS[state.level].label;
  $('heatLabel').textContent=(state.finished?RUN_LENGTH:state.completed+1)+' / '+RUN_LENGTH;
  var counts=sums(),complete=counts.filter(function(n,i){return n===nodes[i].n;}).length;
@@ -513,22 +530,23 @@ function render(){
  board.appendChild(defs);
  var trail=svgEl('g',{'aria-hidden':'true'}),bridges=svgEl('g',{'aria-hidden':'true'}),preview=svgEl('g',{id:'dragPreview','aria-hidden':'true','pointer-events':'none'}),islands=svgEl('g');
  board.append(trail,bridges,preview,islands);
- function point(node){return {x:pad+node.x*cell,y:pad+node.y*cell};}
+ function point(node){return graphPoint(node);}
  edges.forEach(function(e,i){
    var a=point(nodes[e.a]),b=point(nodes[e.b]);
    if(selected===e.a||selected===e.b){
      var available=!e.cross.some(function(j){return state.values[j]>0;});
      if(available)trail.appendChild(svgEl('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'#3e89ad','stroke-width':2,'stroke-dasharray':'4 7','opacity':'.55'}));
    }
-   if(state.values[i])drawBridge(bridges,a,b,state.values[i]);
+   if(state.values[i]){drawBridge(bridges,a,b,state.values[i]);var dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;bridges.appendChild(svgEl('line',{x1:a.x+ux*22,y1:a.y+uy*22,x2:b.x-ux*22,y2:b.y-uy*22,stroke:'transparent','stroke-width':state.values[i]===2?28:20,'class':'routeHit','data-edge':i}));}
  });
  nodes.forEach(function(node,i){
    var p=point(node),klass='island'+(counts[i]===node.n?' complete':'')+(counts[i]>node.n?' over':'')+(selected===i?' active':'');
    var g=svgEl('g',{transform:'translate('+p.x+' '+p.y+')','class':klass,'data-island':i,'role':'button','tabindex':state.won?'-1':'0','aria-label':'Island '+node.n+', '+counts[i]+' bridges, '+(selected===i?'selected':'tap to select')});
-   g.appendChild(svgEl('circle',{r:29,fill:'transparent'}));
-   g.appendChild(svgEl('circle',{r:23,fill:'#286589',stroke:'#f0fbff','stroke-width':2.2,'class':'islandOuter'}));
-   g.appendChild(svgEl('circle',{r:18.6,fill:'url(#sand)',stroke:'#8fbcd1','stroke-width':1,'class':'islandFace'}));
-   g.appendChild(svgEl('path',{d:'M -13 -10 Q -8 -16 0 -16',stroke:'#fff',opacity:'.9','stroke-width':1.8,'fill':'none','stroke-linecap':'round'}));
+   g.appendChild(svgEl('path',{d:'M -16 -28 H 16 L 28 -16 V 16 L 16 28 H -16 L -28 16 V -16 Z',fill:'transparent'}));
+   g.appendChild(svgEl('path',{d:'M -12 -24 H 12 L 24 -12 V 12 L 12 24 H -12 L -24 12 V -12 Z',fill:'#174b85',stroke:'#e4f3ff','stroke-width':2.6,'class':'islandOuter'}));
+   g.appendChild(svgEl('path',{d:'M -11 -20 H 11 L 20 -11 V 11 L 11 20 H -11 L -20 11 V -11 Z',fill:'url(#sand)',stroke:'#9ccbe7','stroke-width':1.5,'class':'islandFace'}));
+   g.appendChild(svgEl('path',{d:'M -12 -19 L -19 -12 M 12 -19 L 19 -12',stroke:'#ffffff',opacity:'.95','stroke-width':1.7,fill:'none'}));
+   g.appendChild(svgEl('path',{d:'M -8 15 H 8',stroke:'#729fc2',opacity:'.72','stroke-width':1.4,'stroke-linecap':'round'}));
    var text=svgEl('text',{x:0,y:1,fill:'#123b67'});text.textContent=node.n;g.appendChild(text);islands.appendChild(g);
  });
 }
@@ -545,7 +563,7 @@ function updateEdge(index,newValue){
  if(state.won||!Number.isInteger(index)||index<0||index>=state.values.length)return;
  if(newValue>0&&state.graph.edges[index].cross.some(function(i){return state.values[i]>0;})){notify('Ice tracks cannot cross.');return;}
  if(state.values[index]===newValue)return;
- record();state.values[index]=newValue;startClock();state.moves++;selected=-1;save();render();checkWin();
+ record();state.values[index]=newValue;startClock();state.moves++;selected=-1;save();render();if(!isSolved())playSound(newValue?'add':'remove');checkWin();
 }
 function cycle(index){updateEdge(index,(state.values[index]+1)%3);}
 function chooseIsland(index){
@@ -599,7 +617,7 @@ function checkWin(){
  if(state.won||state.finished||!isSolved())return;
  refreshClock();
  var award=heatPoints(state.level,state.seconds,state.hints,state.streak);
- state.won=true;state.score+=award;state.completed++;
+ playSound('win');state.won=true;state.score+=award;state.completed++;
  state.streak=state.hints?0:state.streak+1;state.finished=state.completed>=RUN_LENGTH;
  save();render();
  if(state.finished){showFinal();return;}
@@ -609,43 +627,35 @@ function checkWin(){
  cancelAdvance();advanceTimer=setTimeout(nextHeat,1000);
 }
 function initNew(level,progress){
- cancelAdvance();state=blank(level,progress);selected=-1;dragStart=null;pendingAction=null;
+ cancelAdvance();state=blank(level,progress);selected=-1;dragStart=null;
  $('heatResult').hidden=true;closeAll();save();render();
 }
-function request(action){
- if(mode==='official'&&(state.started||state.completed>0||state.finished)){notify('Official difficulty is locked for this attempt.');closeAll();return;}
- closeAll();
- if(state.finished){if(mode!=='official')perform(action);return;}
- if(state.moves>0||state.score>0){
-  pendingAction=action;
-  $('confirmMessage').textContent=action.type==='mode'?'Changing difficulty restarts this five-puzzle run with zero points.':'Restart this run? Your accumulated points will be cleared.';
-  open('confirmOverlay');
- }else perform(action);
-}
-function perform(action){
- closeAll();cancelAdvance();
- if(action.type==='restart'||action.type==='mode')initNew(action.level||state.startLevel);
-}
 function open(id){closeAll();$(id).hidden=false;}
-function closeAll(){document.querySelectorAll('.overlay').forEach(function(e){e.hidden=true;});}
-function showMenu(){
- $('statWins').textContent=state.completed+' / '+RUN_LENGTH;
- $('statBest').textContent=Math.max(personalBest(),state.finished?state.score:0).toLocaleString('en-GB');
- $('statHints').textContent=state.hints;
- document.querySelectorAll('[data-difficulty]').forEach(function(b){b.classList.toggle('chosen',b.dataset.difficulty===state.startLevel);b.setAttribute('aria-pressed',String(b.dataset.difficulty===state.startLevel));});
- open('menuOverlay');
+function closeAll(){document.querySelectorAll('.overlay').forEach(function(e){e.hidden=true;});var frame=$('localDemo');if(frame&&frame.getAttribute('src')!=='about:blank')frame.setAttribute('src','about:blank');}
+function showMenu(){if(!state||state.won)return;soundButton();open('menuOverlay');}
+function showHelp(){
+ closeAll();
+ if(mode!=='standalone'&&window.parent!==window){window.parent.postMessage({type:'elflympics-how-to',game:'ice-links'},location.origin);return;}
+ open('rulesOverlay');$('localDemoCaption').textContent='Loading demonstration…';$('localDemo').src='?elfDemo=1&elfMode=practice&demoToken=ice-help';
 }
+window.addEventListener('message',function(e){if(e.origin===location.origin&&e.source===$('localDemo').contentWindow&&e.data?.demoToken==='ice-help'&&e.data.type==='elf-demo-step')$('localDemoCaption').textContent=e.data.text;});
 var board=$('board');
 function boardPoint(e){
  var matrix=board.getScreenCTM();if(!matrix)return null;
  var p=board.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(matrix.inverse());
 }
-function nodePoint(index){var n=state.graph.nodes[index];return {x:30+n.x*60,y:30+n.y*60};}
+function nodePoint(index){return graphPoint(state.graph.nodes[index]);}
 function islandAt(e){
  var p=boardPoint(e);if(!p)return -1;
- var nearest=-1,distance=30;
- state.graph.nodes.forEach(function(n,i){var q=nodePoint(i),d=Math.hypot(p.x-q.x,p.y-q.y);if(d<distance){nearest=i;distance=d;}});
+ var nearest=-1,distance=Infinity;
+ state.graph.nodes.forEach(function(n,i){var q=nodePoint(i),dx=Math.abs(p.x-q.x),dy=Math.abs(p.y-q.y),d=Math.hypot(dx,dy);if(dx<=28&&dy<=28&&dx+dy<=44&&d<distance){nearest=i;distance=d;}});
  return nearest;
+}
+function existingEdgeAt(e){
+ var p=boardPoint(e);if(!p)return -1;var best=-1,distance=Infinity;
+ state.graph.edges.forEach(function(edge,i){if(!state.values[i])return;var a=nodePoint(edge.a),b=nodePoint(edge.b),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,along=(p.x-a.x)*ux+(p.y-a.y)*uy,across=Math.abs((p.x-a.x)*uy-(p.y-a.y)*ux);
+ if(along>=22&&along<=len-22&&across<=(state.values[i]===2?14:10)&&across<distance){best=i;distance=across;}
+ });return best;
 }
 function edgeBetween(a,b){return state.graph.edges.findIndex(function(e){return(e.a===a&&e.b===b)||(e.b===a&&e.a===b);});}
 function clearDrag(){
@@ -657,16 +667,16 @@ function clearDrag(){
 }
 board.addEventListener('pointerdown',function(e){
  if(!state||state.won||dragStart!==null||e.isPrimary===false||(e.pointerType==='mouse'&&e.button!==0))return;
- var i=islandAt(e);if(i<0)return;
+ var i=islandAt(e),edge=i<0?existingEdgeAt(e):-1;if(i<0&&edge<0)return;
  e.preventDefault();
- dragStart={id:e.pointerId,start:i,x:e.clientX,y:e.clientY,moved:false};
+ dragStart={id:e.pointerId,start:i,edge:edge,x:e.clientX,y:e.clientY,moved:false};
  try{board.setPointerCapture(e.pointerId);}catch(_){}
  var node=board.querySelector('[data-island="'+i+'"]');if(node)node.classList.add('drag-origin');
 });
 board.addEventListener('pointermove',function(e){
  var d=dragStart;if(!d||e.pointerId!==d.id)return;
  if(Math.hypot(e.clientX-d.x,e.clientY-d.y)>7)d.moved=true;
- if(!d.moved)return;
+ if(!d.moved||d.start<0)return;
  var p=boardPoint(e),layer=$('dragPreview');if(!p||!layer)return;
  var start=nodePoint(d.start),end=islandAt(e),valid=end>=0&&end!==d.start&&edgeBetween(d.start,end)>=0;
  if(valid){p=nodePoint(end);}
@@ -678,6 +688,7 @@ board.addEventListener('pointerup',function(e){
  if(!dragStart||e.pointerId!==dragStart.id)return;
  var d=clearDrag();if(!state||state.won)return;
  var end=islandAt(e);
+ if(d.start<0){if(!d.moved&&end<0&&existingEdgeAt(e)===d.edge)cycle(d.edge);return;}
  if(end>=0&&end!==d.start){
    var edge=edgeBetween(d.start,end);
    if(edge>=0){selected=d.start;cycle(edge);return;}
@@ -692,23 +703,20 @@ board.addEventListener('keydown',function(e){
  var island=e.target.closest('[data-island]');
  if(island){e.preventDefault();var index=Number(island.dataset.island);chooseIsland(index);var next=board.querySelector('[data-island="'+index+'"]');if(next&&!state.won)next.focus({preventScroll:true});}
 });
-$('menuBtn').addEventListener('click',showMenu);$('difficultyBtn').addEventListener('click',showMenu);
+$('menuBtn').addEventListener('click',showMenu);
 $('undoBtn').addEventListener('click',undo);$('hintBtn').addEventListener('click',hint);
-$('restartBtn').addEventListener('click',function(){request({type:'restart'});});
 $('playAgainBtn').addEventListener('click',function(){if(mode!=='official')initNew(state.startLevel);});
-$('rulesBtn').addEventListener('click',function(){open('rulesOverlay');});
-$('rulesDone').addEventListener('click',closeAll);
-$('cancelBtn').addEventListener('click',function(){pendingAction=null;closeAll();});
-$('confirmBtn').addEventListener('click',function(){if(pendingAction){var act=pendingAction;pendingAction=null;perform(act);}});
-document.querySelectorAll('[data-difficulty]').forEach(function(b){b.addEventListener('click',function(){if(mode==='official'&&(state.started||state.completed>0)){notify('Difficulty is locked for this official run.');closeAll();return;}if(b.dataset.difficulty===state.startLevel){closeAll();return;}request({type:'mode',level:b.dataset.difficulty});});});
+$('rulesBtn').addEventListener('click',showHelp);
+$('soundBtn').addEventListener('click',function(){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch(_){}soundButton();if(soundEnabled)playSound('add');});
 document.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',closeAll);});
 document.querySelectorAll('.overlay').forEach(function(el){el.addEventListener('pointerdown',function(e){if(e.target===el&&el.id!=='finalOverlay')closeAll();});});
 window.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();return;}if(e.target instanceof HTMLElement&&e.target.closest('.overlay:not([hidden])'))return;if((e.key==='z'&&(e.ctrlKey||e.metaKey))||e.key==='Backspace'){if(e.key==='Backspace'&&e.target.tagName==='INPUT')return;e.preventDefault();undo();}});
 setInterval(function(){if(state&&state.started&&!state.won&&!state.finished){refreshClock();$('timeLabel').textContent=timeText(state.seconds);save();}},1000);
-try{state=load()||blank('easy');save();render();if(state.finished)showFinal();else if(state.won)nextHeat();}
+try{var saved=load(),requested=SETTINGS[launchDifficulty]?launchDifficulty:null;state=saved&&(!requested||saved.startLevel===requested||mode==='official')?saved:blank(requested||'easy');save();render();board.setAttribute('data-ready','true');if(state.finished)showFinal();else if(state.won)nextHeat();}
 catch(err){$('progressLine').classList.add('error');$('progressLine').textContent='Unable to create a puzzle. Reload the page to retry.';console.error('Bridgebound puzzle generation error',err);}
 
-if(window.ElfDemo)window.ElfDemo.run(async d=>{if(!state)throw Error("Puzzle unavailable");closeAll();await d.wait(180);for(let i=0;i<4&&!state.won;i++){const e=state.graph.edges.findIndex((e,n)=>e.answer>0&&state.values[n]!==e.answer);if(e<0)break;const edge=state.graph.edges[e],island=n=>document.querySelector(`[data-island="${n}"]`);if(i===0)await d.say("The number on each island tells you how many bridges it needs.",island(edge.a));if(i===0)await d.say("Tap the first island to select it.",island(edge.a));await d.tapAction(island(edge.a),()=>chooseIsland(edge.a));if(i===0)await d.say("Tap a neighbouring island to build a bridge between them.",island(edge.b));await d.tapAction(island(edge.b),()=>chooseIsland(edge.b));await d.wait(500);if(i===0)await d.say("If an island needs another bridge, you can add a second one along the same path.");}await d.say("Connect every island, match its number, and never let bridges cross.");if(!state.won){const e=state.graph.edges.findIndex((e,n)=>state.values[n]===1);if(e>=0){const edge=state.graph.edges[e],node=n=>document.querySelector('[data-island="'+n+'"]');await d.say("Repeat the same two checkpoints to add a second bridge.",node(edge.a));await d.tapAction(node(edge.a),()=>chooseIsland(edge.a));await d.tapAction(node(edge.b),()=>chooseIsland(edge.b));await d.wait(350);await d.say("Repeat once more to remove the tracks.",node(edge.a));await d.tapAction(node(edge.a),()=>chooseIsland(edge.a));await d.tapAction(node(edge.b),()=>chooseIsland(edge.b));await d.wait(350);await d.say("Tap Undo if you want to reverse your last change.","#undoBtn");await d.tapAction("#undoBtn",()=>document.getElementById("undoBtn").click());await d.wait(350)}await d.say("Tap Hint if you get stuck. Hints reduce your score.","#hintBtn");await d.tapAction("#hintBtn",()=>document.getElementById("hintBtn").click());await d.wait(450)}});
+if(typeof ResizeObserver!=='undefined'){var resizeObserver=new ResizeObserver(function(){if(!state)return;var next=measureLayout();if(!layout||Math.abs(next.w-layout.w)>.5||Math.abs(next.h-layout.h)>.5){if(dragStart)clearDrag();render();}});resizeObserver.observe(board);}
+if(window.ElfDemo)window.ElfDemo.run(async d=>{if(!state)throw Error("Puzzle unavailable");closeAll();await d.wait(180);for(let i=0;i<4&&!state.won;i++){const e=state.graph.edges.findIndex((e,n)=>e.answer>0&&state.values[n]!==e.answer);if(e<0)break;const edge=state.graph.edges[e],island=n=>document.querySelector(`[data-island="${n}"]`);if(i===0)await d.say("The number on each island tells you how many bridges it needs.",island(edge.a));if(i===0)await d.say("Tap the first island to select it.",island(edge.a));await d.tapAction(island(edge.a),()=>chooseIsland(edge.a));if(i===0)await d.say("Tap a neighbouring island to build a bridge between them.",island(edge.b));await d.tapAction(island(edge.b),()=>chooseIsland(edge.b));await d.wait(500);if(i===0)await d.say("You can also drag between two neighbouring checkpoints.");}await d.say("Connect every island, match its number, and never let bridges cross.");if(!state.won){const e=state.graph.edges.findIndex((e,n)=>state.values[n]===1);if(e>=0){const route=()=>document.querySelector('[data-edge="'+e+'"]');await d.say("Tap an existing bridge to turn it into a double bridge.",route());await d.tapAction(route(),()=>cycle(e));await d.wait(350);await d.say("Tap it again to remove both tracks.",route());await d.tapAction(route(),()=>cycle(e));await d.wait(350);await d.say("Tap Undo if you want to reverse your last change.","#undoBtn");await d.tapAction("#undoBtn",()=>document.getElementById("undoBtn").click());await d.wait(350)}await d.say("Tap Hint if you get stuck. Hints reduce your score.","#hintBtn");await d.tapAction("#hintBtn",()=>document.getElementById("hintBtn").click());await d.wait(450)}});
 })();
 </script>
 </body>
