@@ -909,7 +909,7 @@ function closeRaceHelp(){
  }
 }
 function openRaceHelp(r){
- if(!r||r!==state.race||r.done||!["jigsaw","tiny-ski-run","word-salad","workshop-watch"].includes(r.game.key)||raceHelp||eventModal.open)return;
+ if(!r||r!==state.race||r.done||!["jigsaw","tiny-ski-run","word-salad","workshop-watch","ice-links"].includes(r.game.key)||raceHelp||eventModal.open)return;
  raceHelp={previous:state.selected,race:r};
  state.selected={game:r.game,day:r.day,step:"how"};
  $("eventEyebrow").textContent="EVENT "+String(r.day).padStart(2,"0");
@@ -917,7 +917,7 @@ function openRaceHelp(r){
  $("entryHow").hidden=false;$("demoNav").hidden=false;$("entrySetup").hidden=true;
  $("entryModes").hidden=true;$("entryStart").hidden=true;$("eventStatus").hidden=true;
  $("entryStepTitle").textContent="How to play";$("entryBack").textContent="Back to game";
- const ski=["tiny-ski-run","workshop-watch"].includes(r.game.key);
+ const ski=["tiny-ski-run","workshop-watch","ice-links"].includes(r.game.key);
  if(ski){eventModal.dataset.skiHelp="true";$("entryHelpClose").hidden=false;$("entryBack").hidden=true;$("demoNav").hidden=true;}
  eventModal.showModal();startEntryDemo();
  if(!activeDemo){$("demoLoading").textContent="Loading demonstration…";$("demoLoading").hidden=false;}
@@ -934,7 +934,7 @@ async function launchManagedGame(doc,r){
  if(key==="jigsaw"){await click("#startPuzzleButton");}
  else if(key==="shift-in-maze"){await click("#soloMode");set("soloAiCount",o.opponents);set("soloTargetCount",o.relics);await click('[data-difficulty-group=solo] [data-value="'+o.difficulty+'"]');await click('[data-ai-skill-group=solo] [data-value="'+o.ai+'"]');await click("#startSoloBtn");}
  else if(key==="word-salad"){set("difficulty",({easy:"Easy",medium:"Medium",hard:"Hard"})[o.difficulty]);}
- else if(key==="ice-links"){await click("#difficultyBtn");await click('[data-difficulty="'+o.difficulty+'"]');const confirmation=doc.getElementById("confirmOverlay");if(confirmation&&!confirmation.hidden)await click("#confirmBtn");}
+ else if(key==="ice-links"){if(doc.getElementById("difficultyBtn")){await click("#difficultyBtn");await click('[data-difficulty="'+o.difficulty+'"]');const confirmation=doc.getElementById("confirmOverlay");if(confirmation&&!confirmation.hidden)await click("#confirmBtn");}else await waitForGame(doc,"#board[data-ready]",r); }
  else if(entryStarts[key])await click(entryStarts[key]);
  else if(key!=="fourfold"&&key!=="festive-blocks")throw Error("No launch adapter for "+key);
  if(state.race!==r)return;
@@ -1123,7 +1123,7 @@ async function finishedGame(event){
  const r=state.race;
  if(!r||event.origin!==location.origin||event.source!==$("raceFrame").contentWindow)return;
  const payload=event.data;
- if(payload?.type==="elflympics-how-to"&&payload.game===r.game.key&&["jigsaw","tiny-ski-run","word-salad","workshop-watch"].includes(r.game.key)&&!r.done){openRaceHelp(r);return;}
+ if(payload?.type==="elflympics-how-to"&&payload.game===r.game.key&&["jigsaw","tiny-ski-run","word-salad","workshop-watch","ice-links"].includes(r.game.key)&&!r.done){openRaceHelp(r);return;}
  if(payload?.type==="elflympics-invaders-hud"&&r.game.key==="santa-invaders"&&payload.game===r.game.key&&!r.done){
   if(Number.isFinite(payload.score)&&payload.score>=0&&payload.score<=1000000000&&Number.isInteger(payload.lives)&&payload.lives>=0&&payload.lives<=3){
    const score=$("invadersRaceScore"),lives=$("invadersRaceLives");
