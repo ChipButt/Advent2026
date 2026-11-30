@@ -37,7 +37,6 @@ let courseSeed=OFFICIAL_SEED,hasStarted=false;
 let tutorialTargetX=null;
 if(managed&&!demo)document.body.classList.add('managedSki');
 if(competitionRun){
-  document.getElementById('restartButton').hidden=true;
   document.getElementById('againButton').hidden=true;
 }
 if(managed&&!demo){
@@ -193,7 +192,7 @@ Promise.all(REQUIRED.map(loadImage)).then(()=>{
   render();
 }).catch(err=>{
   console.error(err);
-  assetStatus.textContent='Tiny Ski assets failed';
+  assetStatus.textContent='Mountain assets failed to load';
 });
 
 function buildTerrainPatterns(){
@@ -1226,8 +1225,18 @@ function resume(){
 
 document.getElementById('pauseButton').addEventListener('click',e=>{e.currentTarget.blur();openPause()});
 document.getElementById('closePause').addEventListener('click',e=>{e.currentTarget.blur();resume()});
-document.getElementById('resumeButton').addEventListener('click',e=>{e.currentTarget.blur();resume()});
-document.getElementById('restartButton').addEventListener('click',e=>{e.currentTarget.blur();startGame()});
+const howToButton=document.getElementById('howToButton');
+if(managed&&!demo){
+  howToButton.hidden=false;
+  howToButton.addEventListener('click',()=>{
+    if(!paused||!running||gameOver)return;
+    window.parent.postMessage({type:"elflympics-how-to",game:"tiny-ski-run"},location.origin);
+  });
+  window.addEventListener('message',e=>{
+    if(e.origin!==location.origin||e.source!==window.parent||e.data?.type!=="elflympics-how-to-close"||e.data.game!=="tiny-ski-run")return;
+    resume();
+  });
+}
 document.querySelector('.sheetBackdrop').addEventListener('click',resume);
 startButton.addEventListener('click',e=>{e.currentTarget.blur();startGame()});
 document.getElementById('againButton').addEventListener('click',e=>{e.currentTarget.blur();startGame()});
