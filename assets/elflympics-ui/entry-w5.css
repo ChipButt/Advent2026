@@ -181,3 +181,7 @@
  .elf-frost-ui .entry-flow:has(#entrySetup:not([hidden]) #entryPictures) .entry-field select{min-height:34px}
  #entryPictures{--jigsaw-thumb:clamp(44px,11dvh,65px)}
 }
+
+/* Event 02: deliberately reveal half the next picture row as the scroll cue. */
+#entryPictures{--jigsaw-thumb:clamp(52px,10dvh,90px);height:calc(var(--jigsaw-card) + var(--jigsaw-card)/2 + 16px)}
+@media(max-height:560px){#entryPictures{--jigsaw-thumb:clamp(42px,9dvh,56px)}}

@@ -726,7 +726,7 @@ function entryChooseMode(mode){
  }
  $("setupIntro").hidden=k==="jigsaw"||k==="word-salad";$("setupIntro").textContent=k==="word-salad"?"":fields?"Select your challenge settings, then start.":"This event uses its existing game rules and progression. No separate difficulty setting is available.";
  host.innerHTML=fields||'<div class="entry-fixed">Standard event</div>';
- if(k==="jigsaw"&&$("entryPictures")){$("entryDifficulty").onchange=entryImageChoices;entryImageChoices();}
+ if(k==="jigsaw"){if($("entryPictures")){$("entryDifficulty").onchange=entryImageChoices;entryImageChoices();}window.ElfJigsawPicker.enhance($("entryDifficulty"),"Image difficulty");window.ElfJigsawPicker.enhance($("entryPieces"),"Number of pieces");}
  $("entryStepTitle").focus({preventScroll:true});
 }
 function entryStart(){

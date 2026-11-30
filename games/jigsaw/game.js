@@ -105,7 +105,7 @@ $('soundButton').onclick=()=>{sound=!sound;puzzle.setSound(sound);updateSoundVis
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.contains('show'))closeMenu();});
 if(practice){$('challengeRules').innerHTML='<strong>Practice</strong><span>Choose a picture and piece count. Drag every piece into its correct position as quickly as you can.</span>';}
 if(!embedded){document.querySelector('.hud a').href='../../';document.querySelector('.hud a').setAttribute('aria-label','Back to Elflympics');document.querySelector('.homeAction').href='../../';document.querySelector('.homeAction span').textContent='Back to Elflympics';$('winHome').querySelector('span').textContent='Back to Elflympics';}
-difficulty.value=initialDifficulty;pieceCount.value=String(grid);syncModeUI();updateSoundVisual();updateHeading();renderChoices();
+difficulty.value=initialDifficulty;pieceCount.value=String(grid);window.ElfJigsawPicker.enhance(difficulty,"Image difficulty");window.ElfJigsawPicker.enhance(pieceCount,"Number of pieces");syncModeUI();updateSoundVisual();updateHeading();renderChoices();
 Promise.resolve(puzzle.ready).then(async()=>{busy=false;ready=true;syncStageArt();if(managed||official){chosen=true;const selected=catalog.find(x=>x.id===launch.get('picture')&&x.difficulty===initialDifficulty);await selectArt(practice&&selected?selected:active);}else{showStart('Ready to start.');renderChoices();}}).catch(()=>{busy=false;failed=true;showStart('Picture could not be loaded. Retry to continue.');});
 window.addEventListener('resize',()=>requestAnimationFrame(syncStageArt),{passive:true});setInterval(paintTime,100);
 if(window.ElfDemo)window.ElfDemo.run(async d=>{
