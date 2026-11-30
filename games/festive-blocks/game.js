@@ -250,16 +250,19 @@ function updateHover(){
  hover={row:row,col:col};
 }
 canvas.addEventListener('pointerdown',function(ev){
- if(gameOver)return;ensureAudio();const p=logicalPoint(ev),i=slotAt(p.x,p.y);if(i<0||tray[i].used)return;
+ if(gameOver||active||ev.isPrimary===false||(ev.pointerType==='mouse'&&ev.button!==0))return;ensureAudio();const p=logicalPoint(ev),i=slotAt(p.x,p.y);if(i<0||tray[i].used)return;
  active={index:i,id:ev.pointerId};pointer=p;updateHover();canvas.classList.add('dragging');try{canvas.setPointerCapture(ev.pointerId);}catch(_){}draw();
 });
-canvas.addEventListener('pointermove',function(ev){if(!active||active.id!==ev.pointerId)return;pointer=logicalPoint(ev);updateHover();draw();});
+window.addEventListener('pointermove',function(ev){if(!active||active.id!==ev.pointerId)return;pointer=logicalPoint(ev);updateHover();draw();},true);
 function release(ev){
  if(!active||active.id!==ev.pointerId)return;
+ if(Number.isFinite(ev.clientX)&&Number.isFinite(ev.clientY)){pointer=logicalPoint(ev);updateHover();}
  if(hover)placePiece(active.index,hover.row,hover.col);
  active=null;hover=null;canvas.classList.remove('dragging');draw();
 }
-canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',function(ev){if(active&&active.id===ev.pointerId){active=null;hover=null;canvas.classList.remove('dragging');draw();}});
+window.addEventListener('pointerup',release,true);
+function cancelDrag(ev){if(active&&(!ev||active.id===ev.pointerId)){active=null;hover=null;canvas.classList.remove('dragging');draw();}}
+window.addEventListener('pointercancel',cancelDrag,true);window.addEventListener('blur',()=>cancelDrag());
 
 function update(dt,now){
  particles=particles.filter(function(p){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=55*dt;return p.life>0;});
