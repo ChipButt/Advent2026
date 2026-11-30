@@ -52,29 +52,87 @@ const buildings=[],treeSites=[],treeBlockers=[],giftSites=[
  [10,22],[-6,25],[-23,24],[-27,8],[-25,-8],[-11,-9],[9,-9],[-11,7],[11,7],
  [-2,1],[18,-2],[-18,1]
 ];
-const gifts=[],foes=[],sfx={},sparkles=[];
+const gifts=[],foes=[],sfx={},sparkles=[],giftFlights=[],sleighPile=[];
 const platforms=[], missionSites=[
  [0,17,0],[-10,0,0],[10,0,0],[0,-15,0],
  [-19,26,1.05],[-15.6,26,2.2],[-12.2,26,3.4],[-8.8,26,4.65],
- [22.5,19.3,2.2],[22.5,16.4,3.4],[19.5,13.5,5.3],[16.5,13.5,6.8]
+ [22.5,19.3,2.2],[22.5,16.4,3.4],[19.5,13.5,5.3],[16.5,13.5,6.8],
+ [-22,-24,0],[-8,-22,0],[9,-23,0],[23,-24,0],[25,8,0],[-24,24,0],[10,24,0]
 ];
-const sleigh={x:0,z:23}, targetCount=missionSites.length;
+const sleigh={x:0,z:23}, targetCount=12, deckHeight=.68;
+const safeSleigh=(x,z)=>Math.abs(x)<=2.9&&z>=21&&z<=28.7;
+const foeExclusion=(x,z,r=0)=>Math.abs(x)<3.15+r&&z>18.9-r&&z<28.95+r;
+function sleighGround(x,z){if(Math.abs(x)>2.9||z<18.8||z>28.7)return 0;return z>=21?deckHeight:deckHeight*(z-18.8)/2.2;}
+
 const launch=new URLSearchParams(location.search), managed=launch.get('elfManaged')==='1';
-const goalZone=()=>state.gifts>=targetCount?'RETURN TO THE SLEIGH':'RECOVER THE STOLEN PRESENTS';
+const ELF_DIFFICULTY={
+ easy:{multiplier:.8,detect:10.5,lose:16,patrol:1.5,chase:2.65,max:3.7,attackCooldown:2.9,decoy:5.2},
+ medium:{multiplier:1,detect:13.3,lose:19,patrol:1.75,chase:3.1,max:4.55,attackCooldown:2.1,decoy:4.2},
+ hard:{multiplier:1.3,detect:17,lose:23,patrol:2.1,chase:3.95,max:5.55,attackCooldown:1.65,decoy:3.1}
+};
+const validDifficulty=v=>Object.hasOwn(ELF_DIFFICULTY,v)?v:'medium';
+const elfDifficulty=()=>ELF_DIFFICULTY[state.difficulty||'medium'];
+const carriedCount=()=>state.carried.length;
+function awardPoints(points){
+ const old=state.score;state.baseScore+=points;
+ state.score=Math.round(state.baseScore*(state.playMode==='challenge'?elfDifficulty().multiplier:1));
+ return state.score-old;
+}
+const goalZone=()=>state.sleighGifts+carriedCount()>=targetCount?'RETURN TO THE SLEIGH':'RECOVER THE STOLEN PRESENTS';
 function groundAt(x,z,foot=0){
  if(state.insideSecret)return 0;
  const inside=buildingAt(x,z);
  if(inside&&foot<3.75)return 0;
- let y=0;
+ let y=sleighGround(x,z);
  for(const p of platforms)if(Math.abs(x-p.x)<=p.w/2&&Math.abs(z-p.z)<=p.d/2)y=Math.max(y,p.h);
  if(foot>=3.75&&Math.abs(x-16)<=4.38&&Math.abs(z-16)<=3.85)y=Math.max(y,6.55-Math.abs(x-16)*.52);
  return y;
 }
-function atSleigh(){return !state.insideSecret&&!state.house&&hero&&Math.hypot(hero.group.position.x-sleigh.x,hero.group.position.z-sleigh.z)<2.25&&hero.group.position.y<1;}
+function atSleigh(){return !state.insideSecret&&!state.house&&hero&&Math.hypot(hero.group.position.x-sleigh.x,hero.group.position.z-sleigh.z)<2.25&&hero.group.position.y<deckHeight+.8;}
+// Unload every carried gift when entering the drop zone, even on partial trips.
 function deliver(){
- if(state.mode!=='running'||state.playMode!=='challenge'||state.gifts<targetCount||!atSleigh())return;
- state.delivered=true;state.sleighGifts=state.gifts-state.houseCount;state.score+=500+Math.floor(state.time*3)+state.lives*100;
- endRun('delivered');
+ if(state.mode!=='running'||state.playMode!=='challenge'||!atSleigh())return;
+ const load=state.carried.splice(0);
+ if(load.length){
+  let points=0;
+  for(const [n,gift] of load.entries()){
+   const slot=state.sleighGifts++;
+   const x=(slot%3-1)*.64,z=25.12+(Math.floor(slot/3)%2)*.93,y=deckHeight+.89+Math.floor(slot/6)*.57;
+   flyGift(gift.i,{x,y,z},n*.10,null,true);
+   if(slot<targetCount)points+=300;
+  }
+  const earned=awardPoints(points);window.ElfRaceAudio?.cue("good");
+  toast(load.length+' PRESENT'+(load.length===1?'':'S')+' LOADED!'+(earned?' +'+earned:''),1.5);
+  updateHud();
+ }
+ if(state.sleighGifts>=targetCount){
+  state.delivered=true;awardPoints(750+Math.floor(state.time*3)+state.lives*100);
+  state.mode='unloading';state.unloadHold=.38;keys.clear();joyX=joyY=0;touchSprint=false;
+  updateHud();
+ }
+}
+function flyGift(i,target,delay=0,onLand=null,keep=false){
+ const p=hero.group.position,g=makeGift(i);
+ g.traverse(o=>{if(o.isMesh&&o.material?.transparent)o.visible=false;});
+ g.scale.setScalar(.46);g.position.set(p.x,p.y+1.1,p.z);g.visible=delay===0;scene.add(g);
+ giftFlights.push({g,from:g.position.clone(),to:new THREE.Vector3(target.x,target.y,target.z),time:-delay,duration:.66+Math.min(.18,Math.hypot(target.x-p.x,target.z-p.z)*.035),onLand,keep});
+}
+function updateGiftFlights(dt){
+ for(let i=giftFlights.length-1;i>=0;i--){
+  const a=giftFlights[i];a.time+=dt;if(a.time<0)continue;
+  a.g.visible=true;const t=Math.min(1,a.time/a.duration),e=t*t*(3-2*t);
+  a.g.position.lerpVectors(a.from,a.to,e);a.g.position.y+=Math.sin(Math.PI*t)*.85;
+  a.g.rotation.y=t*Math.PI*2;
+  if(t===1){
+   a.g.rotation.y=0;giftFlights.splice(i,1);
+   if(a.keep)sleighPile.push(a.g);else scene.remove(a.g);
+   if(a.onLand)a.onLand();pickupSparkles(a.to.x,a.to.z,a.to.y);
+  }
+ }
+}
+function clearGiftFlights(){
+ for(const a of giftFlights)scene.remove(a.g);giftFlights.length=0;
+ for(const g of sleighPile)scene.remove(g);sleighPile.length=0;
 }
 function buildRescueTerrain(){
  const step=(x,z,h,w,d,hill=false)=>{
@@ -103,7 +161,16 @@ function buildRescueTerrain(){
   const [x,z]=treeSites[i];
   if(platforms.some(p=>Math.abs(x-p.x)<p.w/2+1.9&&Math.abs(z-p.z)<p.d/2+1.9)||missionSites.some(p=>Math.hypot(x-p[0],z-p[1])<2.1)||Math.hypot(x-sleigh.x,z-sleigh.z)<5)treeSites.splice(i,1);
  }
- const s=new THREE.Group();s.position.set(0,0,26);world.add(s);
+ // A raised, protected sleigh dock and a gentle walk-on ramp.
+ box(world,M.woodDark,0,deckHeight/2-.02,24.85,5.8,deckHeight,7.7);
+ box(world,M.wood,0,deckHeight-.05,24.85,5.8,.10,7.7);
+ for(let i=0;i<12;i++)box(world,M.woodDark,-2.66+i*.48,deckHeight+.007,24.85,.025,.015,7.6);
+ const ramp=box(world,M.wood,0,deckHeight/2-.055,19.9,5.8,.1,Math.hypot(2.2,deckHeight));ramp.rotation.x=-Math.atan2(deckHeight,2.2);
+ for(const x of [-2.8,2.8])for(const z of [21.25,24.8,28.45]){
+  box(world,M.woodDark,x,deckHeight+.32,z,.14,.64,.14);ball(world,M.gold,x,deckHeight+.65,z,.115);
+ }
+ for(const x of [-2.8,2.8])box(world,M.woodDark,x,deckHeight+.48,24.85,.11,.1,7.25);
+ const s=new THREE.Group();s.position.set(0,deckHeight,26);world.add(s);
  for(const side of [-1,1]){
   box(s,M.gold,side*1.04,.23,0,.18,.18,3.75);
   const curl=mesh(s,new THREE.TorusGeometry(.45,.09,8,20,Math.PI),M.gold,side*1.04,.64,-1.72);curl.rotation.y=Math.PI/2;curl.rotation.z=Math.PI/2;
@@ -113,9 +180,9 @@ function buildRescueTerrain(){
  box(s,M.red,0,.66,0,2.1,.45,3.1);box(s,M.red,0,1.15,1.5,2.1,1.4,.22);
  box(s,M.gold,0,1.9,1.5,2.2,.13,.24);
  box(s,M.woodDark,0,1,-.8,1.7,.22,.67);
- const ring=mesh(world,new THREE.RingGeometry(1.75,1.95,48),new THREE.MeshBasicMaterial({color:'#f9d66e',side:THREE.DoubleSide,transparent:true,opacity:.95}),0,.035,23);
+ const ring=mesh(world,new THREE.RingGeometry(1.75,1.95,48),new THREE.MeshBasicMaterial({color:'#f9d66e',side:THREE.DoubleSide,transparent:true,opacity:.95}),0,deckHeight+.035,23);
  ring.rotation.x=-Math.PI/2;ring.castShadow=false;
- stamp(world,'SANTA’S SLEIGH',0,2.55,27.7,3.9);
+ stamp(world,'SANTA’S SLEIGH',0,2.55+deckHeight,27.7,3.9);
  stamp(world,'SNOWY HILL',-19,2.9,28.4,3.2);
  stamp(world,'ROOFTOP TRAIL',24.1,2.9,22.2,3.2);
 }
@@ -148,10 +215,10 @@ const translucentHouses=[];
 let hero=null,ready=false,lookPointer=null,joyPointer=null,toastSecs=0,lastMap=0;
 let canvasYaw=0,joyX=0,joyY=0,keySprint=false,touchSprint=false;
 const keys=new Set();
-const state={mode:'menu',time:240,elapsed:0,score:0,gifts:0,lives:3,stamina:100,
+const state={mode:'menu',time:240,elapsed:0,score:0,baseScore:0,gifts:0,carried:[],sleighGifts:0,difficulty:validDifficulty(launch.get('difficulty')),lives:3,stamina:100,
  invulnerable:0,jump:0,jumpVel:0,near:null,chase:false,hitTime:0,deathTime:0,chain:0,lastPickup:-50,
  playMode:'challenge',insideSecret:false,house:null,houseCount:0,houseThreatAt:0,nearSecret:null,freezeUntil:0,hiddenUntil:0,nextSurprise:55};
-const bestKey='gamebox.christmasVillageGiftHunt.rescue.v4';
+const bestKey='gamebox.christmasVillageGiftHunt.rescue.v7';
 let best=0;
 try{best=Math.max(0,Number(localStorage.getItem(bestKey))||0);}catch{}
 $('best').textContent=best.toLocaleString('en-GB');
@@ -607,7 +674,7 @@ function activateGift(item){
  item.group.position.set(item.x,item.y,item.z);item.group.visible=true;
 }
 function setUpGifts(){
- for(let i=0;i<targetCount;i++){
+ for(let i=0;i<missionSites.length;i++){
   const g=makeGift(i);scene.add(g);
   gifts.push({group:g,x:0,z:0,y:0,active:false,respawnAt:0,i});
  }
@@ -667,7 +734,7 @@ function rememberSecret(secret){
  discovered.add(secret.id);
  try{localStorage.setItem(mysteryKey,JSON.stringify([...discovered]));}catch{}
  $('secretsCount').textContent=discovered.size;
- state.score+=120;
+ awardPoints(120);
  pickupSparkles(secret.x,secret.z);
  return true;
 }
@@ -704,20 +771,23 @@ function updateCottageDoors(dt){
 function updateCottageState(){
  const p=hero.group.position;state.house=state.insideSecret||p.y>=3.75?null:buildingAt(p.x,p.z);
  const b=state.house;
- if(!b||state.playMode!=='challenge'||b.delivered||state.gifts<=state.houseCount||p.y>.7)return;
+ if(!b||state.playMode!=='challenge'||b.delivered||!carriedCount()||p.y>.7)return;
  const local=localHouse(b,p.x,p.z);
  if(Math.hypot(local.x,local.z-TREE_Z)<1.65)placeCottageGift();
 }
 function placeCottageGift(){
- const b=state.house;if(!b||b.delivered||state.gifts<=state.houseCount)return;
- b.delivered=true;state.houseCount++;b.gift.visible=true;b.ring.material.color.set('#95e4a8');
- const points=HOUSE_BONUS+(state.houseCount===buildings.length?ALL_BONUS:0);
+ const b=state.house;if(!b||b.delivered||!carriedCount())return;
+ const gift=state.carried.shift();
+ b.delivered=true;state.houseCount++;b.ring.material.color.set('#95e4a8');
  const p=housePoint(b,.78,TREE_Z+.58);
- state.score+=points;pickupSparkles(p.x,p.z);toast('TREE DELIVERED! +'+points,1.8);updateHud();
+ flyGift(gift.i,{x:p.x,y:.03,z:p.z},0,()=>{b.gift.visible=true;},false);
+ const points=HOUSE_BONUS+(state.houseCount===buildings.length?ALL_BONUS:0);
+ const earned=awardPoints(points);window.ElfRaceAudio?.cue("good");
+ toast('TREE DELIVERED! +'+earned,1.8);updateHud();
 }
 function interact(){
  if(state.mode!=='running')return;
- if(state.playMode==='challenge'&&state.gifts>=targetCount&&atSleigh()){deliver();return;}
+ if(state.playMode==='challenge'&&atSleigh()){deliver();return;}
  const gift=nearGift();if(gift){collect(gift);return;}
  const secret=nearSecret();if(!secret)return;
  if(secret.id==='exit'){exitSecretWorkshop();return;}
@@ -843,10 +913,11 @@ function updateHud(){
  $('timerLabel').textContent=state.playMode==='explore'?'MODE':'TIME';
  const seconds=Math.ceil(state.time);
  $('timer').textContent=state.playMode==='explore'?'FREE':Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
- $('gifts').textContent=state.playMode==='challenge'?state.gifts+'/'+targetCount:state.gifts;
+ $('gifts').textContent=state.playMode==='challenge'?Math.min(state.sleighGifts,targetCount)+'/'+targetCount:state.gifts;
+ $('carryCount').textContent=carriedCount();$('carryStat').hidden=state.playMode!=='challenge';
  $('combo').textContent=state.playMode==='challenge'?goalZone():'EXPLORE THE VILLAGE';
  $('secretsBadge').hidden=state.playMode==='challenge';
- $('missionFill').style.width=(state.playMode==='challenge'?Math.min(100,state.gifts/targetCount*100):0)+'%';
+ $('missionFill').style.width=(state.playMode==='challenge'?Math.min(100,state.sleighGifts/targetCount*100):0)+'%';
  $('missionTrack').hidden=state.playMode!=='challenge';
  $('score').textContent=state.score.toLocaleString('en-GB');
  $('treeCount').textContent=state.houseCount+'/'+buildings.length;
@@ -864,9 +935,12 @@ function collect(g=state.near){
  state.gifts++;
  const chase=state.chase?15:0,streak=(state.chain-1)*10,rare=g.i%5===0?45:0;
  const earned=state.playMode==='challenge'?100+(g.y>=4?80:g.y>0?40:0):60+chase+streak+rare;
- state.score+=earned;window.ElfRaceAudio?.cue("good");pickupSparkles(g.x,g.z,g.y||0);
- toast((rare?'GOLDEN GIFT! ':'PRESENT SAVED! ')+(state.chain>1?' ×'+state.chain+' STREAK':'')+' +'+earned,1.35);
- if(state.playMode==='challenge'&&state.gifts===targetCount)toast('ALL GIFTS FOUND! RETURN TO SANTA’S SLEIGH',3);
+ if(state.playMode==='challenge'){
+  state.carried.push({i:g.i});
+  toast('PRESENT COLLECTED',.95);
+  if(state.sleighGifts+carriedCount()>=targetCount)toast('ENOUGH PRESENTS! RETURN TO SANTA’S SLEIGH',2.2);
+ }else{awardPoints(earned);toast('PRESENT SAVED! +'+earned,1.35);}
+ window.ElfRaceAudio?.cue("good");pickupSparkles(g.x,g.z,g.y||0);
  if(navigator.vibrate)navigator.vibrate(32);
  updateHud();
 }
@@ -874,8 +948,8 @@ function finishRun(reason){
  if(state.mode==='ended')return;
  state.mode='ended';
  $('endTitle').textContent=reason==='delivered'?'CHRISTMAS IS SAVED!':reason==='caught'?'THE MISCHIEF ELVES GOT YOU':'THE BELLS HAVE RUNG';
- $('endDetail').textContent=reason==='delivered'?'Every stolen gift returned to Santa. Delivery, time and remaining hearts bonus awarded.':reason==='caught'?'You ran out of hearts before delivering the presents.':'Time ran out before the sleigh was loaded.';
- $('finalDelivery').textContent=state.delivered?state.sleighGifts+' to the sleigh · '+state.houseCount+' under trees':'Sleigh not loaded · '+state.houseCount+' trees delivered';
+ $('endDetail').textContent=reason==='delivered'?'Santa’s sleigh is full! Completion, time and remaining hearts bonus awarded.':reason==='caught'?'You ran out of hearts before filling the sleigh.':'Time ran out before the sleigh was full.';
+ $('finalDelivery').textContent=state.sleighGifts+' to the sleigh · '+state.houseCount+' under trees';
  $('finalTime').textContent=Math.ceil(state.time)+'s remaining · '+state.lives+' hearts left';
  $('finalScore').textContent=state.score.toLocaleString('en-GB');
  $('finalGifts').textContent=state.gifts;
@@ -888,7 +962,7 @@ function finishRun(reason){
  $('best').textContent=best.toLocaleString('en-GB');
  $('introBest').textContent=best.toLocaleString('en-GB');
  $('endOverlay').classList.remove('hidden');
-{const launch=new URLSearchParams(location.search);if((state.playMode==='challenge')&&launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"christmas-village-hunt",attemptId:launch.get("elfAttempt"),score:Number(state.score),details:{gifts:state.gifts,target:targetCount,delivered:!!state.delivered,secondsRemaining:Math.ceil(state.time),lives:state.lives,trees:state.houseCount,sleighGifts:state.sleighGifts||0}},location.origin);}
+{const launch=new URLSearchParams(location.search);if((state.playMode==='challenge')&&launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"christmas-village-hunt",attemptId:launch.get("elfAttempt"),score:Number(state.score),details:{gifts:state.gifts,target:targetCount,delivered:!!state.delivered,secondsRemaining:Math.ceil(state.time),lives:state.lives,trees:state.houseCount,sleighGifts:state.sleighGifts||0,carried:carriedCount(),difficulty:state.difficulty,baseScore:state.baseScore,multiplier:elfDifficulty().multiplier}},location.origin);}
 
 }
 function endRun(reason){
@@ -918,13 +992,24 @@ function varyVillage(){
   }
  }
  const sets=[[[0,17],[0,10]], [[-10,0],[-12,3]], [[10,0],[12,-3]], [[0,-15],[0,-21]]];
- sets.forEach((a,i)=>{const valid=a.filter(([x,z])=>canWalk(x,z,.85,0));const p=valid[Math.floor(Math.random()*valid.length)]||a[0];missionSites[i]=[...p,0];});
+ sets.forEach((a,i)=>{const valid=a.filter(([x,z])=>canWalk(x,z,.85,0)&&!buildingAt(x,z)&&!safeSleigh(x,z));const p=valid[Math.floor(Math.random()*valid.length)]||a[0];missionSites[i]=[...p,0];});
+ // Seven optional additional presents ensure the sleigh can still receive twelve
+ // even after every tree receives one. Keep them on accessible outdoor ground.
+ const candidates=[...giftSites,[-24,-24],[-8,-24],[8,-24],[24,-24],[-25,12],[25,12],[-23,22],[12,25],[-4,6],[4,-6],[-18,-6],[18,6]];
+ for(let x=-30;x<=30;x+=4)for(let z=-30;z<=30;z+=4)candidates.push([x,z]);
+ const clear=(x,z,i)=>canWalk(x,z,.85,0)&&!buildingAt(x,z)&&!foeExclusion(x,z,1.2)&&missionSites.slice(0,i).every(p=>Math.hypot(p[0]-x,p[1]-z)>3.6)&&buildings.every(b=>Math.hypot(x-(b.x+b.dx*4.35),z-(b.z+b.dz*4.35))>1.5);
+ const preferred=candidates.slice(0,giftSites.length+12).sort(()=>Math.random()-.5);
+ for(let i=targetCount;i<missionSites.length;i++){
+  const p=preferred.find(([x,z])=>clear(x,z,i))||candidates.find(([x,z])=>clear(x,z,i));
+  if(p)missionSites[i]=[...p,0];
+ }
 }
 function resetRun(chosenMode=state.playMode){
  state.playMode=managed?'challenge':typeof chosenMode==='string'?chosenMode:state.playMode;
- state.house=null;state.houseCount=0;state.sleighGifts=0;
+ state.house=null;state.houseCount=0;state.sleighGifts=0;state.carried=[];clearGiftFlights();
+ state.difficulty=validDifficulty(managed?launch.get('difficulty'):$('elfDifficulty').value);
  for(const b of buildings){b.delivered=false;b.door.rotation.y=0;if(b.gift)b.gift.visible=false;if(b.ring)b.ring.material.color.set('#ffdc78');}
- state.mode='running';state.time=240;state.elapsed=0;state.score=0;state.gifts=0;state.lives=3;
+ state.mode='running';state.time=240;state.elapsed=0;state.score=0;state.baseScore=0;state.gifts=0;state.lives=3;
  state.stamina=100;state.invulnerable=0;state.jump=0;state.jumpVel=0;state.grounded=true;state.delivered=false;keys.clear();joyX=joyY=0;touchSprint=false;
  state.near=null;state.nearSecret=null;state.lastAutoSecret=null;state.chase=false;state.hitTime=0;state.deathTime=0;state.chain=0;state.lastPickup=-50;
  state.freezeUntil=0;state.hiddenUntil=0;state.nextSurprise=44+Math.random()*27;state.insideSecret=false;
@@ -938,7 +1023,7 @@ function resetRun(chosenMode=state.playMode){
  $('combo').textContent=state.playMode==='explore'?'FOLLOW YOUR CURIOSITY':'COLLECT WHAT YOU CAN';
  hero.face.rotation.z=0;hero.face.rotation.x=0;hero.face.position.set(0,0,0);
  hero.playing='';playAnim(hero,'idle');
- hero.group.position.set(0,0,23);
+ hero.group.position.set(0,deckHeight,23);
  hero.group.rotation.y=0;canvasYaw=0;
  foes.forEach((f,i)=>{
   const sites=[[-25,-17],[25,-17],[-26,15],[26,17]];
@@ -969,6 +1054,8 @@ function togglePause(){
 const CELL=2,GRID=33;
 function gridPos(x){return Math.min(GRID-1,Math.max(0,Math.round((x+32)/CELL)));}
 function gridWorld(i){return i*CELL-32;}
+function canFoeWalk(x,z,r=.52){return !foeExclusion(x,z,r)&&canWalk(x,z,r,0);}
+function clearFoePath(ax,az,bx,bz,r=.52){const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,bz-az)/.28));for(let i=1;i<=n;i++)if(!canFoeWalk(ax+(bx-ax)*i/n,az+(bz-az)*i/n,r))return false;return true;}
 function findRoute(ax,az,bx,bz){
  const start=gridPos(ax)+gridPos(az)*GRID,end=gridPos(bx)+gridPos(bz)*GRID;
  if(start===end)return [[bx,bz]];
@@ -980,7 +1067,7 @@ function findRoute(ax,az,bx,bz){
   const gx=here%GRID,gz=Math.floor(here/GRID);
   for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
    const nx=gx+dx,nz=gz+dz,ni=nx+nz*GRID;
-   if(nx<0||nz<0||nx>=GRID||nz>=GRID||seen[ni]||!canWalk(gridWorld(nx),gridWorld(nz),.65))continue;
+   if(nx<0||nz<0||nx>=GRID||nz>=GRID||seen[ni]||!canFoeWalk(gridWorld(nx),gridWorld(nz),.65))continue;
    seen[ni]=1;prev[ni]=here;q[back++]=ni;
   }
  }
@@ -996,7 +1083,7 @@ function damageHero(f){
  if(state.mode!=='running'||state.invulnerable>0)return;
  const p=hero.group.position,q=f.group.position;
  const distance=Math.hypot(p.x-q.x,p.z-q.z);
- if(distance>2.12||Math.abs(p.y-q.y)>1.15||!clearPath(q.x,q.z,p.x,p.z,.08,Math.min(p.y,q.y)))return; // attacks can miss if the player escaped the swipe
+ if(safeSleigh(p.x,p.z)||distance>2.12||Math.abs(p.y-q.y)>1.15||!clearPath(q.x,q.z,p.x,p.z,.08,Math.min(p.y,q.y)))return; // attacks can miss if the player escaped the swipe
  state.invulnerable=2.3;state.hitTime=.58;state.lives--;
  const nx=(p.x-q.x)/Math.max(distance,.001),nz=(p.z-q.z)/Math.max(distance,.001);
  const bx=p.x+nx*2.2,bz=p.z+nz*2.2;
@@ -1017,30 +1104,31 @@ function updateFoes(dt){
   state.chase=false;$('danger').classList.remove('visible');return;
  }
  let nearest=99,anyChase=false;
- const px=hero.group.position.x,pz=hero.group.position.z;
+ const px=hero.group.position.x,pz=hero.group.position.z,protectedPlayer=safeSleigh(px,pz),diff=elfDifficulty();
  for(const f of foes){
   const x=f.group.position.x,z=f.group.position.z;
   const d=Math.hypot(px-x,pz-z), sameHeight=Math.abs(hero.group.position.y-f.group.position.y)<1.25;
   nearest=Math.min(nearest,sameHeight?d:99);
   const currentHouse=buildingAt(x,z),playerHouse=hero.group.position.y<3.75?buildingAt(px,pz):null;
-  if(f.chasing&&state.elapsed>=(f.decoyCooldown||0)&&!currentHouse&&!playerHouse){
+  if(!protectedPlayer&&f.chasing&&state.elapsed>=(f.decoyCooldown||0)&&!currentHouse&&!playerHouse){
    const deer=ambientAnimals.find(a=>Math.hypot(a.group.position.x-x,a.group.position.z-z)<3.0&&Math.hypot(a.group.position.x-px,a.group.position.z-pz)<4.5&&clearPath(x,z,a.group.position.x,a.group.position.z,.25));
-   if(deer){f.decoy=deer;f.distractedUntil=state.elapsed+4.2;f.decoyCooldown=state.elapsed+14;f.chasing=false;f.attackTime=0;f.path=[];f.pathTimer=0;f.face.position.z=0;f.face.rotation.x=f.face.rotation.z=0;if(f.swipe)f.swipe.visible=false;toast('REINDEER DECOY!',1.5);}
+   if(deer){f.decoy=deer;f.distractedUntil=state.elapsed+diff.decoy;f.decoyCooldown=state.elapsed+14;f.chasing=false;f.attackTime=0;f.path=[];f.pathTimer=0;f.face.position.z=0;f.face.rotation.x=f.face.rotation.z=0;if(f.swipe)f.swipe.visible=false;toast('REINDEER DECOY!',1.5);}
   }
   if(state.elapsed<(f.distractedUntil||0)){
    const deer=f.decoy?.group.position;if(deer){const a=Math.atan2(x-deer.x,z-deer.z);f.group.rotation.y=a;}
    playAnim(f,'idle');f.mixer?.update(dt);continue;
   }
-  if(d<13.3){f.chasing=true;f.lost=0;}
-  else if(f.chasing){f.lost+=dt;if(f.lost>4.5&&d>19)f.chasing=false;}
+  if(protectedPlayer){f.chasing=false;f.lost=0;f.attackTime=0;f.face.position.z=0;f.face.rotation.x=f.face.rotation.z=0;if(f.swipe)f.swipe.visible=false;}
+  else if(d<diff.detect){f.chasing=true;f.lost=0;}
+  else if(f.chasing){f.lost+=dt;if(f.lost>4.5&&d>diff.lose)f.chasing=false;}
   if(f.chasing)anyChase=true;
   f.cooldown=Math.max(0,(f.cooldown||0)-dt);
   const patrol=[[24,-26],[24,24],[-24,24],[-24,-26],[0,-18],[0,18]];
   const current=patrol[f.patrol%patrol.length];
   const target=f.chasing?[px,pz]:current;
   if(!f.chasing&&Math.hypot(current[0]-x,current[1]-z)<2.3)f.patrol=(f.patrol+1+f.index)%patrol.length;
-  if(!f.attackTime&&sameHeight&&d<2.02&&f.cooldown<=0&&clearPath(x,z,px,pz,.08,0)){
-   f.attackTime=.67;f.attackElapsed=0;f.didStrike=false;f.cooldown=2.1;
+  if(!protectedPlayer&&!f.attackTime&&sameHeight&&d<2.02&&f.cooldown<=0&&clearPath(x,z,px,pz,.08,0)){
+   f.attackTime=.67;f.attackElapsed=0;f.didStrike=false;f.cooldown=diff.attackCooldown;
   }
   if(f.attackTime>0){
    f.attackElapsed+=dt;f.attackTime=Math.max(0,f.attackTime-dt);
@@ -1071,17 +1159,17 @@ function updateFoes(dt){
     goal=[w.x,w.z];
    }
    f.pathTimer-=dt;
-   const direct=clearPath(x,z,goal[0],goal[1],.52);
+   const direct=clearFoePath(x,z,goal[0],goal[1],.52);
    if(direct){f.path=[];}else if(f.pathTimer<=0||!f.path.length){
     f.path=findRoute(x,z,goal[0],goal[1]);f.pathTimer=f.chasing?.45:1.5;
    }
    while(f.path.length&&Math.hypot(f.path[0][0]-x,f.path[0][1]-z)<.45)f.path.shift();
    const to=direct?goal:(f.path[0]||goal),dx=to[0]-x,dz=to[1]-z,len=Math.hypot(dx,dz);
    if(len>.08){
-    const speed=f.chasing?Math.min(4.55,3.1+state.elapsed/130):1.75;
+    const speed=f.chasing?Math.min(diff.max,diff.chase+state.elapsed/130):diff.patrol;
     const stepx=dx/len*speed*dt,stepz=dz/len*speed*dt;
-    if(canWalk(x+stepx,z,.52))f.group.position.x+=stepx;
-    if(canWalk(f.group.position.x,z+stepz,.52))f.group.position.z+=stepz;
+    if(canFoeWalk(x+stepx,z,.52))f.group.position.x+=stepx;
+    if(canFoeWalk(f.group.position.x,z+stepz,.52))f.group.position.z+=stepz;
     const angle=Math.atan2(-stepx,-stepz);
     f.group.rotation.y+=Math.atan2(Math.sin(angle-f.group.rotation.y),Math.cos(angle-f.group.rotation.y))*Math.min(1,dt*8);
    }
@@ -1090,7 +1178,7 @@ function updateFoes(dt){
   f.mixer?.update(dt*(f.chasing?1.13:.7));
  }
  state.chase=anyChase;
- $('danger').classList.toggle('visible',nearest<9);
+ $('danger').classList.toggle('visible',!protectedPlayer&&nearest<9);
  $('danger').textContent=nearest<4.8?'WATCH OUT! MISCHIEF ELF':nearest<9?'A MISCHIEF ELF IS CLOSE':'';
  $('vignette').classList.toggle('hurt',state.hitTime>0);
 }
@@ -1271,8 +1359,7 @@ function tick(){
   hero.mixer?.update(dt*(sprint?1.3:1));
   updateCottageState();updateCottageDoors(dt);
   state.near=nearGift();state.nearSecret=nearSecret();
-  const canDeliver=state.playMode==='challenge'&&state.gifts>=targetCount&&atSleigh();
-  if(canDeliver){deliver();return;}
+  if(state.playMode==='challenge'&&atSleigh()&&carriedCount()){deliver();if(state.mode==='unloading')return;}
   if(state.near&&Math.hypot(state.near.x-p.x,state.near.z-p.z)<1.22)collect(state.near);
   // Free exploration secrets are also proximity-based; no third action button.
   if(state.playMode==='explore'&&state.nearSecret&&magnitude>.1){
@@ -1295,6 +1382,9 @@ function tick(){
    unexpectedEncounter();state.nextSurprise=state.elapsed+43+Math.random()*30;
   }
   updateHud();
+ }else if(state.mode==='unloading'){
+  if(hero){playAnim(hero,'idle');hero.mixer?.update(dt);}
+  if(!giftFlights.length){state.unloadHold-=dt;if(state.unloadHold<=0){finishRun('delivered');return;}}
  }else if(state.mode==='dying'&&hero){
   state.deathTime+=dt;
   const p=Math.min(1,state.deathTime/1.18);
@@ -1304,6 +1394,7 @@ function tick(){
  hero.group.position.y=groundAt(hero.group.position.x,hero.group.position.z,hero.group.position.y);hero.group.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(hero.face,true);if(Number.isFinite(bounds.min.y)&&bounds.min.y<hero.group.position.y+.02)hero.face.position.y+=hero.group.position.y+.02-bounds.min.y;
   if(state.deathTime>=1.55)finishRun('caught');
  }else if(hero){hero.mixer?.update(dt);}
+ if(state.mode!=='paused')updateGiftFlights(dt);
  if(toastSecs>0){toastSecs-=dt;if(toastSecs<=0)$('toast').classList.remove('visible');}
  // Drift snow rather than using an unrelated repeating screen effect.
  const pa=snowGeo.getAttribute('position');
@@ -1377,7 +1468,8 @@ async function boot(){
    i===0?0:[-25,25,-26,26][i-1],i===0?23:[-17,-17,15,17][i-1],
    i===0?2.25:2.25,i));
   const [p,a,b,c,d]=await Promise.all(actorPromises);
-  hero=p;
+  hero=p;hero.group.position.y=deckHeight;
+  $('elfDifficulty').value=state.difficulty;$('difficultySetup').hidden=managed;
   [a,b,c,d].forEach((f,i)=>{
    f.index=i;f.patrol=i;f.path=[];f.pathTimer=0;f.chasing=false;f.lost=0;
     f.attackTime=0;f.attackElapsed=0;f.cooldown=0;f.didStrike=false;
@@ -1403,4 +1495,4 @@ async function boot(){
  }
 }
 boot();
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#challengeBtn");await d.wait(180);const joy=document.getElementById("joystick"),p=(x,y)=>d.at(x,y,1,1,joy),world=(x,y)=>d.at(x,y,1,1,canvas);await d.say("Push the joystick upwards to walk forwards.",joy);await d.press(joy,700,p(.5,.1));await d.say("Push it left to walk left.",p(.1,.5));await d.press(joy,450,p(.1,.5));await d.say("Push it right to walk right.",p(.9,.5));await d.press(joy,450,p(.9,.5));await d.say("Push it down to walk backwards.",p(.5,.9));await d.press(joy,450,p(.5,.9));await d.say("Drag across the scene to turn and look around.",world(.7,.55));await d.gesture(canvas,world(.7,.55),world(.3,.55),450);await d.say("Tap Jump to leap.", "#jumpBtn");await d.tapAction("#jumpBtn",()=>document.getElementById("jumpBtn").click());await d.wait(700);await d.say("Walk close to presents to collect them automatically. Walk through an open cottage door to deliver one under its tree.",canvas);await d.wait(500);});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startBtn");await d.wait(180);const joy=document.getElementById("joystick"),p=(x,y)=>d.at(x,y,1,1,joy),world=(x,y)=>d.at(x,y,1,1,canvas);await d.say("Push the joystick upwards to walk forwards.",joy);await d.press(joy,700,p(.5,.1));await d.say("Push it left to walk left.",p(.1,.5));await d.press(joy,450,p(.1,.5));await d.say("Push it right to walk right.",p(.9,.5));await d.press(joy,450,p(.9,.5));await d.say("Push it down to walk backwards.",p(.5,.9));await d.press(joy,450,p(.5,.9));await d.say("Drag across the scene to turn and look around.",world(.7,.55));await d.gesture(canvas,world(.7,.55),world(.3,.55),450);await d.say("Tap Jump to leap.", "#jumpBtn");await d.tapAction("#jumpBtn",()=>document.getElementById("jumpBtn").click());await d.wait(700);await d.say("Your main mission is to fill Santa’s sleigh with twelve presents. Walk close to collect them.",canvas);await d.wait(500);await d.say("Return to the raised sleigh platform to unload automatically. Mischief elves cannot attack you there.",canvas);await d.say("Bonus mission: deliver one present under each cottage tree. Elves can trap you inside, so pick your moment wisely.",canvas);});
