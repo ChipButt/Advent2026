@@ -1,14 +1,15 @@
 /* Santa's Sorting Shift — original pixel-art workshop, drag-and-drop arcade. */
 (() => {
 "use strict";
-const {SortingShift,MAX_SHIFT,EVENT_SECONDS}=window.SortingShiftEngine||{};
+const {SortingShift,MAX_SHIFT,EVENT_SECONDS,activeBins}=window.SortingShiftEngine||{};
 if(!SortingShift)throw Error("Sorting Shift engine missing");
 const $=id=>document.getElementById(id);
 const canvas=$("world"),ctx=canvas.getContext("2d",{alpha:false});
-ctx.imageSmoothingEnabled=false;
+ctx.imageSmoothingEnabled=true;
 const launch=new URLSearchParams(location.search);
 const eventMode=launch.get("elfManaged")==="1"||launch.get("elfDemo")==="1";
-const W=360,H=540,game=new SortingShift(Math.random,{event:eventMode});
+const W=360,H=540,game=new SortingShift(Math.random,{event:eventMode,seed:launch.get("elfMode")==="practice"&&launch.get("elfDemo")!=="1"?Math.floor(Math.random()*4294967296):0x53414e54});
+canvas.width=W*2;canvas.height=H*2;ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=true;
 let finishSent=false;
 function finishEvent(){
  if(!eventMode||finishSent||launch.get("elfDemo")==="1"||window.parent===window)return;
@@ -20,11 +21,20 @@ if(location.hostname==="127.0.0.1"||location.hostname==="localhost"){
  window.__sortingShiftTest=()=>({status:game.status,level:game.level,speed:game.rule?.speed,items:game.items.map(i=>({id:i.id,x:i.x,y:i.y,type:i.type,held:i.held}))});
 }
 const C={ink:"#102936",wood:"#79503a",woodDark:"#4a302c",woodLight:"#b98253",gold:"#ffd983",cream:"#ffefd0",light:"#c7ebdf",green:"#329978",red:"#d2534a",steel:"#829a9b",dark:"#071c2b"};
-const binList=[
+const legacyBins=[
  {id:"gift",x:13,w:106,color:"#54ba8c",dark:"#1a5d51",text:"PRESENTS"},
  {id:"coal",x:127,w:106,color:"#e27862",dark:"#843d40",text:"COAL"},
  {id:"express",x:241,w:106,color:"#f3c56a",dark:"#966532",text:"EXPRESS"}
 ];
+const catalogue=[...legacyBins,{id:"fragile",color:"#82d8ef",dark:"#164a70",text:"FRAGILE"},{id:"oversize",color:"#d6a0f0",dark:"#603680",text:"LARGE"},{id:"returns",color:"#ff9d62",dark:"#783e29",text:"RETURNS"}];
+let binList=legacyBins;
+function layoutBins(){
+ if(!eventMode)return;
+ const ids=activeBins(game.level);
+ const order=ids.map(id=>catalogue.find(b=>b.id===id));
+ // Stable positions throughout each run: newly opened bays are appended.
+ binList=order.map((b,i)=>({...b,x:10+(i%3)*116,w:108,y:ids.length>3?342+Math.floor(i/3)*85:385,h:ids.length>3?77:112}));
+}
 const giftColors=["red","blue","green","orange","yellow","lightBlue"];
 const giftImages=giftColors.map(name=>{const im=new Image();im.src="../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_"+name+".png";return im;});
 const ui={score:$("score"),shift:$("shift"),streak:$("streak"),lives:$("lives"),timer:$("timer"),mission:$("mission"),progressLabel:$("progressLabel"),progressTrack:$("progressTrack"),progressFill:$("progressFill"),toast:$("toast"),overlay:$("overlay"),kicker:$("menuKicker"),title:$("overlayTitle"),text:$("menuText"),stats:$("menuStats"),bestMenu:$("bestMenu"),primary:$("primaryButton"),secondary:$("secondaryButton"),sound:$("soundButton"),pause:$("pauseButton"),announce:$("announce")};
@@ -139,7 +149,58 @@ function makeBackdrop(){
  rect(g,117,500,127,10,"#55372e");rect(g,115,495,131,6,"#d4a56e");text(g,"THE NORTH POLE  ·  EST. 1823",180,518,11,"#e1c89f");
  return c;
 }
-scene=makeBackdrop();
+scene=eventMode?makeModernBackdrop():makeBackdrop();
+function gradient(g,x,y,x2,y2,stops){const q=g.createLinearGradient(x,y,x2,y2);stops.forEach(([p,v])=>q.addColorStop(p,v));return q;}
+function rounded(g,x,y,w,h,r,fill,stroke){g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1.3;g.stroke();}}
+function makeModernBackdrop(){
+ const c=document.createElement("canvas");c.width=W*2;c.height=H*2;const g=c.getContext("2d");g.scale(2,2);
+ g.fillStyle=gradient(g,0,0,0,340,[[0,"#102f38"],[.6,"#27594f"],[1,"#102e36"]]);g.fillRect(0,0,W,H);
+ for(let x=0;x<W;x+=45){g.fillStyle="#071e2855";g.fillRect(x,0,3,335);g.fillStyle="#a0d8bb15";g.fillRect(x+3,0,1,335);}
+ for(const x of [19,244]){
+  rounded(g,x,48,97,135,46,gradient(g,x,48,x+97,183,[[0,"#b47c3c"],[.45,"#ffe0a1"],[1,"#754a2c"]]));
+  rounded(g,x+5,53,87,125,41,gradient(g,x,53,x,178,[[0,"#173d72"],[.65,"#77b9ce"],[1,"#e4f5f3"]]));
+  g.save();g.beginPath();g.roundRect(x+5,53,87,125,41);g.clip();
+  for(let i=0;i<7;i++){let a=x+i*15;g.fillStyle=i%2?"#315c70":"#416d80";g.beginPath();g.moveTo(a-12,162);g.lineTo(a+5,98+(i%3)*14);g.lineTo(a+22,162);g.fill();}
+  for(let i=0;i<55;i++)circle(g,x+hash(i,x)*97,56+hash(i,71)*120,i%3===0?1.5:.65,"#ffffffb0");
+  g.restore();g.fillStyle="#c29b63";g.fillRect(x+46,55,4,122);g.fillRect(x+6,117,85,4);
+ }
+ rounded(g,118,65,124,110,12,gradient(g,118,65,242,175,[[0,"#e0b373"],[.2,"#8f5834"],[.8,"#593622"],[1,"#d6a56a"]]));
+ rounded(g,125,72,110,96,8,"#123c39","#e7bd79");text(g,"NORTH POLE",180,94,15,"#ffe4aa");text(g,"DISPATCH",180,119,25,"#fff6d8");text(g,"WORKSHOP",180,144,12,"#a6e5ce");
+ g.strokeStyle="#1d5940";g.lineWidth=12;g.beginPath();g.moveTo(0,19);g.quadraticCurveTo(180,62,360,19);g.stroke();
+ for(let i=0;i<28;i++){let x=i*13,y=19+36*Math.sin(x/360*Math.PI);circle(g,x,y,5,"#326a45");circle(g,x,y+2,2.8,["#ff655c","#fce6a2","#79e0ad"][i%3]);}
+ g.fillStyle=gradient(g,0,325,0,540,[[0,"#835738"],[1,"#35281f"]]);g.fillRect(0,325,W,215);
+ for(let i=0;i<10;i++){let y=325+i*i*2.5;line(g,0,y,W,y,"#271c1c88",2);line(g,0,y+2,W,y+2,"#d1a47044");}
+ for(let i=-4;i<7;i++)line(g,180+i*22,325,180+i*90,540,"#2d201e88",1);
+ return c;
+}
+function drawModernParcel(g,type,x,y,size,variant=0){
+ g.save();g.translate(x,y);g.scale(size/50,size/50);
+ const col=type==="express"?"#f3b941":type==="fragile"?"#79d7ed":type==="oversize"?"#b88bdc":type==="returns"?"#e28b55":["#e6535d","#62aee4","#54b986","#e9a04e","#ecc75e","#77c9cf"][variant%6];
+ if(type==="coal"){
+  g.beginPath();[[-22,8],[-18,-12],[-4,-23],[15,-18],[23,-4],[17,18],[-8,23]].forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.closePath();g.fillStyle=gradient(g,-20,-20,20,20,[[0,"#a1adb9"],[.35,"#4b5260"],[1,"#101a25"]]);g.fill();g.strokeStyle="#111b26";g.stroke();
+  g.fillStyle="#d7e5ee55";g.beginPath();g.moveTo(-17,-10);g.lineTo(-4,-19);g.lineTo(5,-7);g.lineTo(-12,1);g.fill();
+ }else{
+  const wide=type==="oversize"?23:20;
+  if(type==="express"){g.shadowColor="#ffe383";g.shadowBlur=13;}
+  rounded(g,-wide,-14,wide*2,34,4,gradient(g,-wide,-14,wide,20,[[0,col],[.55,col],[1,"#27313e"]]),"#14252e");
+  rounded(g,-wide-2,-18,wide*2+4,10,3,col,"#f5e8ce77");g.shadowBlur=0;
+  g.fillStyle="#ffe9ac";g.fillRect(-3,-18,6,38);g.fillRect(-wide,1,wide*2,5);
+  g.strokeStyle="#ffebbc";g.lineWidth=3;g.beginPath();g.moveTo(0,-17);g.bezierCurveTo(-25,-36,-19,-11,0,-17);g.bezierCurveTo(19,-11,25,-36,0,-17);g.stroke();
+  if(type!=="gift"){circle(g,10,10,9,"#102d3d");text(g,{express:"★",fragile:"!",oversize:"↔",returns:"↶"}[type],10,10,15,"#fff8e2");}
+ }
+ g.restore();
+}
+function drawModernBins(g,time){
+ const hovered=drag&&(binAt(drag.pointerX,drag.pointerY)||binAt(drag.x,drag.y));
+ for(const b of binList){const {x,y,w,h}=b;const selected=hovered?.id===b.id;
+  rounded(g,x+2,y+5,w,h,12,"#1b171db0");
+  rounded(g,x,y,w,h,11,gradient(g,x,y,x+w,y+h,[[0,"#cfac75"],[.25,"#966139"],[1,"#4a3025"]]),selected?"#fff4b9":"#d8a66a");
+  rounded(g,x+5,y+4,w-10,20,7,"#101e24",b.color);
+  rounded(g,x+6,y+25,w-12,h-30,6,gradient(g,x,y+25,x,y+h,[[0,b.dark],[1,"#132b35"]]),b.color);
+  drawModernParcel(g,b.id,x+24,y+43,27,2);text(g,b.text,x+66,y+43,b.text.length>7?11:13,"#fff8df");
+  if(selected){g.strokeStyle="#fff4c6";g.lineWidth=3;g.beginPath();g.roundRect(x,y,w,h,11);g.stroke();}
+ }
+}
 function showToast(s,colour="#fff4cf"){
  ui.toast.textContent=s;ui.toast.style.color=colour;ui.toast.classList.add("visible");
  clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>ui.toast.classList.remove("visible"),720);
@@ -175,7 +236,7 @@ function uiUpdate(){
    ui.progressTrack.setAttribute("aria-label","Shift time elapsed");
    ui.progressTrack.setAttribute("aria-valuemax",EVENT_SECONDS);
    ui.progressTrack.setAttribute("aria-valuenow",elapsed);
-   ui.mission.textContent="STAGE "+String(game.level).padStart(2,"0")+" · "+Math.round((game.rule?.speed||110)/110*100)+"% BELT SPEED";
+   ui.mission.textContent="STAGE "+String(game.level).padStart(2,"0")+" · "+activeBins(game.level).length+" SORTING BAYS";
    return;
  }
  const required=game.rule?.quota||11;
@@ -193,7 +254,7 @@ function menu(kind){
  const set=(title,desc,primary,secondary)=>{ui.title.innerHTML=title;ui.text.innerHTML=desc;ui.primary.innerHTML=primary+' <span>➜</span>';ui.secondary.textContent=secondary};
  if(kind==="home"&&eventMode){
    ui.kicker.textContent="ELFLYMPICS · EVENT 13";
-   set("CHRISTMAS <em>RUSH!</em>","Sort for two minutes. The belt accelerates every ten seconds. Keep your streak and protect your three hearts.","START EVENT","HOW TO PLAY");
+   set("CHRISTMAS <em>RUSH!</em>","Sort for two minutes. New sorting bays open as the belt accelerates. Match symbols, sort quickly and protect your three hearts.","START EVENT","HOW TO PLAY");
    ui.stats.hidden=true;
  }else if(kind==="home"){
    ui.kicker.textContent="A NORTH POLE ORIGINAL";
@@ -220,7 +281,7 @@ function menu(kind){
  ui.pause.textContent="Ⅱ";uiUpdate();
 }
 function start(level){
- finishSent=false;game.start(eventMode?1:level);particles=[];floaters=[];glow=0;impact=0;drag=null;
+ finishSent=false;game.start(eventMode?1:level);layoutBins();particles=[];floaters=[];glow=0;impact=0;drag=null;
  screen="game";ui.overlay.hidden=true;ui.pause.textContent="Ⅱ";last=performance.now();uiUpdate();showToast("SHIFT "+String(game.level).padStart(2,"0")+" · GO!","#fff2c1");
  sound("clear");
 }
@@ -244,7 +305,7 @@ function handle(events){
      if(ev.streak>2&&ev.streak%5===0)showToast(ev.streak+"× COMBO!","#ffe28a");
      glow=.4;
    }else if(ev.type==="stage"){
-     showToast("STAGE "+String(ev.level).padStart(2,"0")+" · BELT FASTER!","#ffe28a");sound("gold");
+     layoutBins();showToast([3,5,7].includes(ev.level)?"NEW SORTING BAY OPEN!":"BELT FASTER!","#ffe28a");sound("gold");
    }else if(ev.type==="wrong"||ev.type==="miss"){
      impact=.6;addParticles(ev.type==="miss"?329:180,285,"#ff7868",16);
      showToast(ev.type==="wrong"?"WRONG BIN! −1 CHANCE":"MISSED! −1 CHANCE","#ffa397");
@@ -295,6 +356,7 @@ function worldPoint(e){
 function binAt(x,y){
  // The clickable area follows the complete visible crate, including its opening
  // and base. Accept releases on the down arrow just above the rim as well.
+ if(eventMode)return binList.find(b=>x>=b.x&&x<=b.x+b.w&&y>=b.y-4&&y<=b.y+b.h)||null;
  if(y<339||y>481)return null;
  return binList.find(b=>x>=b.x-2&&x<=b.x+b.w+2)||null;
 }
@@ -432,6 +494,7 @@ function drawExpressPresent(g,x,y,size,clock){
  g.restore();
 }
 function drawItem(g,item,x,y,lift=false){
+ if(eventMode){g.save();g.fillStyle="#071a276e";g.beginPath();g.ellipse(x,y+20,20,5,0,0,Math.PI*2);g.fill();drawModernParcel(g,item.type,x,y,lift?54:45,item.variant||0);g.restore();return;}
  const scale=lift?1.18:1;
  if(!lift){rect(g,x-18,y+19,37,5,"#071a276e");}
  else{circle(g,x+2,y+36,20,"#061a2455");}
@@ -442,6 +505,7 @@ function drawItem(g,item,x,y,lift=false){
  g.restore();
 }
 function drawBins(g,time){
+ if(eventMode){drawModernBins(g,time);return;}
  const active=true;
  const hovered=drag&&(binAt(drag.pointerX,drag.pointerY)||binAt(drag.x,drag.y));
  for(const b of binList){
@@ -484,7 +548,7 @@ function drawBins(g,time){
  }
 }
 function drawScene(time){
- ctx.drawImage(scene,0,0);
+ ctx.drawImage(scene,0,0,W,H);
  // Workshop lamps are glass with a moving amber halo.
  for(const x of [134,269]){
    circle(ctx,x,35,15,"#ffe4a00f");rect(ctx,x-3,18,7,9,"#293940");rect(ctx,x-9,28,18,9,"#c69f66");
@@ -501,7 +565,7 @@ function drawScene(time){
    const t=(time*.23+i*.27)%1;
    circle(ctx,318+Math.sin(i*4+t*4)*7,130-t*25,3+t*2,"#c9dbce"+(t>.65?"33":"66"));
  }
- drawBelt(ctx,time);
+ if(eventMode){rounded(ctx,5,218,350,110,13,gradient(ctx,0,218,0,328,[[0,"#d5b37c"],[.15,"#596f75"],[.65,"#263a45"],[1,"#c39961"]]),"#f3cd8e");rounded(ctx,12,235,336,59,8,"#102b36");ctx.save();ctx.beginPath();ctx.roundRect(12,235,336,59,8);ctx.clip();for(let x=-24+(time*(game.rule?.speed||128))%24;x<370;x+=24){rounded(ctx,x,238,19,52,3,gradient(ctx,x,238,x,290,[[0,"#89a4a9"],[.45,"#4b6670"],[1,"#263e49"]]));}ctx.restore();for(let x=22;x<350;x+=31)circle(ctx,x,309,7,"#a6b9b4");rounded(ctx,337,232,13,65,4,"#bc4c46");}else drawBelt(ctx,time);
  let items=game.items;
  if(screen==="home"){
    items=[{x:48+(time*50)%415-40,y:261,type:"gift",variant:0,phase:0},{x:130+(time*50)%415-40,y:261,type:"coal",variant:0,phase:2},{x:240+(time*50)%415-40,y:261,type:"express",variant:2,phase:3}];
@@ -511,8 +575,9 @@ function drawScene(time){
    drawItem(ctx,item,item.x,item.y+Math.sin(time*5+item.phase)*1.2,false);
  }
  // The front lip draws after parcels, making objects appear to sit on the belt.
- rect(ctx,13,285,320,4,"#233c48");rect(ctx,14,289,319,3,"#a3b7ae");
- for(let x=30;x<330;x+=37){rect(ctx,x,290,5,2,"#d2c69c");}
+ if(drag&&!game.items.some(i=>i.id===drag.id))drag=null;
+ if(!eventMode){rect(ctx,13,285,320,4,"#233c48");rect(ctx,14,289,319,3,"#a3b7ae");
+ for(let x=30;x<330;x+=37){rect(ctx,x,290,5,2,"#d2c69c");}}
  drawBins(ctx,time);
  if(drag){
    drawItem(ctx,{type:game.items.find(i=>i.id===drag.id)?.type||"gift",variant:game.items.find(i=>i.id===drag.id)?.variant||0},drag.x,drag.y,true);
@@ -543,6 +608,6 @@ function animate(now){
  drawScene(phase);
  requestAnimationFrame(animate);
 }
-game.start(1);menu("home");requestAnimationFrame(animate);
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#primaryButton");await d.wait(150);let taught=false;const deadline=Date.now()+10000;while(Date.now()<deadline&&screen==="game"){const item=game.items.find(x=>!x.held&&x.x>60);if(!item){await d.wait(100);continue}const bin=binList.find(b=>b.id===item.type);if(!bin){await d.wait(100);continue}const pt=(x,y)=>d.at(x,y,W,H,canvas);if(!taught)await d.say("Touch a parcel on the moving belt and keep your finger down.",pt(item.x,item.y));game.hold(item.id);drag={id:item.id,x:item.x,y:item.y,pointer:777,kind:"touch",pointerX:item.x,pointerY:item.y,dx:0,dy:0};const sx=item.x,sy=item.y,ex=bin.x+bin.w/2,ey=390;if(!taught)await d.say("Drag it to the bin with the matching symbol.",pt(ex,ey));await d.trace(pt(sx,sy),pt(ex,ey),t=>{drag.x=drag.pointerX=sx+(ex-sx)*t;drag.y=drag.pointerY=sy+(ey-sy)*t},650);if(!taught)await d.say("Lift your finger to drop it into the correct bin.",pt(ex,ey));await d.tapAction(pt(ex,ey),()=>{game.sort(item.id,bin.id);drag=null;handle(game.consume())});await d.wait(250);if(!taught)await d.say("That's one parcel sorted. Keep going before the belt fills up!");taught=true;}});
+game.start(1);layoutBins();menu("home");requestAnimationFrame(animate);
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#primaryButton");await d.wait(150);let taught=false;const deadline=Date.now()+10000;while(Date.now()<deadline&&screen==="game"){const item=game.items.find(x=>!x.held&&x.x>60);if(!item){await d.wait(100);continue}const bin=binList.find(b=>b.id===item.type);if(!bin){await d.wait(100);continue}const pt=(x,y)=>d.at(x,y,W,H,canvas);if(!taught)await d.say("Touch a parcel on the moving belt and keep your finger down.",pt(item.x,item.y));game.hold(item.id);drag={id:item.id,x:item.x,y:item.y,pointer:777,kind:"touch",pointerX:item.x,pointerY:item.y,dx:0,dy:0};const sx=item.x,sy=item.y,ex=bin.x+bin.w/2,ey=eventMode?bin.y+bin.h/2:390;if(!taught)await d.say("Drag it to the bin with the matching symbol.",pt(ex,ey));await d.trace(pt(sx,sy),pt(ex,ey),t=>{drag.x=drag.pointerX=sx+(ex-sx)*t;drag.y=drag.pointerY=sy+(ey-sy)*t},650);if(!taught)await d.say("Lift your finger to drop it into the correct bin.",pt(ex,ey));await d.tapAction(pt(ex,ey),()=>{game.sort(item.id,bin.id);drag=null;handle(game.consume())});await d.wait(250);if(!taught)await d.say("That's one parcel sorted. Keep going before the belt fills up!");taught=true;}});
 })();

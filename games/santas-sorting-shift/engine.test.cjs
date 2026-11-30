@@ -76,7 +76,7 @@ test("event does not finish at the old quota and accelerates with uninterrupted 
  for(let i=0;i<15;i++)g.sort(g.spawn("gift").id,"gift");
  const before=g.score;assert.equal(g.status,"playing");
  for(let i=0;i<205;i++){g.step(.05);for(const item of [...g.items])g.sort(item.id,item.type);}
- assert.equal(g.level,2);assert.ok(g.score>before);assert.equal(g.lives,3);assert.ok(g.rule.speed>110);
+ assert.equal(g.level,2);assert.ok(g.score>before);assert.equal(g.lives,3);assert.ok(g.rule.speed>128);
  for(let i=0;i<2400&&g.status==="playing";i++){g.step(.05);for(const item of [...g.items])g.sort(item.id,item.type);}
  assert.equal(g.level,12);assert.equal(g.status,"cleared");assert.equal(g.timeLeft,0);
 });
@@ -86,3 +86,5 @@ test("event fails on third mistake and retains points net of penalties",()=>{
  for(let i=0;i<3;i++)g.sort(g.spawn("gift").id,"coal");
  assert.equal(g.status,"failed");assert.equal(g.lives,0);assert.equal(g.score,before-225);
 });
+
+test("event introduces six distinct bays and rewards speed",()=>{const {activeBins}=require("./engine.js");assert.equal(activeBins(1).length,3);assert.equal(activeBins(3).length,4);assert.equal(activeBins(5).length,5);assert.equal(activeBins(7).length,6);const a=new SortingShift(Math.random,{event:true}).start(),b=new SortingShift(Math.random,{event:true}).start();const p=a.spawn("gift"),q=b.spawn("gift");q.age=2;a.sort(p.id,"gift");b.sort(q.id,"gift");assert.ok(a.score>b.score);});

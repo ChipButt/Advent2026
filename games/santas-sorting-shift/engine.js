@@ -7,7 +7,7 @@
   "use strict";
   const MAX_SHIFT=12;
   const TYPES=["gift","coal","express"];
-  const BINS=["gift","coal","express"];
+  const BINS=["gift","coal","express","fragile","oversize","returns"];
   const config=level=>({
     quota:11+(level-1)*2,
     duration:47,
@@ -16,18 +16,19 @@
     express:true
   });
   const EVENT_SECONDS=120;
-  const eventConfig=level=>({quota:0,duration:EVENT_SECONDS,speed:110+(level-1)*11,interval:Math.max(.48,1.14-(level-1)*.06),express:true});
+  const eventConfig=level=>({quota:0,duration:EVENT_SECONDS,speed:128+(level-1)*13,interval:Math.max(.38,.98-(level-1)*.053),express:true});
+  function activeBins(level){return BINS.slice(0,level<3?3:level<5?4:level<7?5:6);}
   function seededRandom(seed=0x53414e54){let n=seed>>>0;return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
   class SortingShift {
-    constructor(rng=Math.random,{event=false}={}){
-      this.event=event;
+    constructor(rng=Math.random,{event=false,seed=0x53414e54}={}){
+      this.event=event;this.seed=seed;
       this.random=rng;
       this.status="ready"; this.level=1; this.score=0; this.bestStreak=0;
       this.items=[]; this.nextId=1; this.events=[];
     }
     start(level=1){
       this.level=this.event?1:Math.max(1,Math.min(MAX_SHIFT,Math.floor(level)||1));
-      if(this.event)this.random=seededRandom();
+      if(this.event)this.random=seededRandom(this.seed);
       this.rule=this.event?eventConfig(this.level):config(this.level);this.score=0;this.streak=0;this.bestStreak=0;
       this.lives=3;this.sorted=0;this.missed=0;this.errors=0;
       this.timeLeft=this.rule.duration;this.elapsed=0;this.spawnClock=.42;
@@ -38,12 +39,13 @@
     resume(){if(this.status==="paused")this.status="playing";}
     choose(){
       const n=this.random();
+      if(this.event){const types=activeBins(this.level);return types[Math.min(types.length-1,Math.floor(n*types.length))];}
       if(this.rule.express&&n<.21)return "express";
       return n<.60?"gift":"coal";
     }
     spawn(type){
       const id=this.nextId++;
-      const item={id,type:type||(id===3?"express":this.choose()),x:-31,y:261,held:false,variant:Math.floor(this.random()*6),phase:this.random()*6.28};
+      const item={id,type:type||(id===3?"express":this.choose()),x:-31,y:261,held:false,age:0,variant:Math.floor(this.random()*6),phase:this.random()*6.28};
       this.items.push(item);this.events.push({type:"spawn",id:item.id,itemType:item.type});return item;
     }
     step(seconds){
@@ -59,13 +61,14 @@
       if(this.spawnClock<=0){
         this.spawnClock+=this.rule.interval;
         // Avoid visual overlap even when a piece is being held.
-        const first=this.items.find(x=>!x.held&&x.x<40);
+        const first=this.items.find(x=>!x.held&&x.x<(this.event?20:40));
         if(!first)this.spawn();
       }
       for(const item of this.items){
         if(!item.held)item.x+=this.rule.speed*dt;
+        if(this.event)item.age+=dt;
       }
-      const missing=this.items.filter(x=>!x.held&&x.x>378);
+      const missing=this.items.filter(x=>(!x.held&&x.x>378)||(this.event&&x.age>409/this.rule.speed+1.2));
       if(missing.length){
         this.items=this.items.filter(x=>!missing.includes(x));
         for(const item of missing)this.damage("miss",item);
@@ -92,7 +95,7 @@
       if(correct){
         this.streak++;this.bestStreak=Math.max(this.bestStreak,this.streak);
         this.sorted++;
-        const points=100+Math.min(this.streak-1,12)*15+(item.type==="express"?60:0)+(this.event?(this.level-1)*15:0);
+        const points=100+Math.min(this.streak-1,12)*15+(item.type==="express"?60:0)+(this.event?(this.level-1)*15+Math.max(0,Math.floor((3.5-item.age)*20))+(item.type==="fragile"||item.type==="oversize"||item.type==="returns"?40:0):0);
         this.score+=points;
         const event={type:"correct",points,streak:this.streak,itemType:item.type,sorted:this.sorted};
         this.events.push(event);
@@ -122,5 +125,5 @@
     }
     consume(){const events=this.events;this.events=[];return events;}
   }
-  return {SortingShift,MAX_SHIFT,TYPES,BINS,config,eventConfig,EVENT_SECONDS};
+  return {SortingShift,MAX_SHIFT,TYPES,BINS,config,eventConfig,EVENT_SECONDS,activeBins};
 });
