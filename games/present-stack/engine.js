@@ -16,7 +16,7 @@ class Game {
   [0,1,3,6,8].forEach((c,i)=>this.board[ROWS-1][c]=1+i%5);
   this.player={x:4.13,y:ROWS-H,vy:0,grounded:true,face:1,walk:0,invulnerable:0};
   this.incoming=[];this.pickups=[];this.powers={smash:0,shield:0,strength:0};this.powerWait=12;this.score=0;this.lines=0;this.level=1;this.lives=3;
-  this.spawnWait=1.9;this.fallWait=0;this.pushWait=0;this.status='playing';this.events=[];
+  this.elapsed=0;this.survivalPoints=0;this.spawnWait=1.9;this.fallWait=0;this.pushWait=0;this.status='playing';this.events=[];
  }
  event(type,details={}){this.events.push(Object.assign({type},details));}
  drainEvents(){return this.events.splice(0);}
@@ -24,7 +24,7 @@ class Game {
   if(x<0||x>=COLS||y<0||y>=ROWS)return false;
   const kind=this.board[y][x];
   if(!kind)return false;
-  this.board[y][x]=0;this.score+=20;this.event('smash',{x,y,kind});
+  this.board[y][x]=0;this.event('smash',{x,y,kind});
   return true;
  }
  blockAt(x,y){
@@ -45,7 +45,7 @@ class Game {
   const kind=this.board[y][x];
   if(!kind)return false;
   for(let c=target;c!==x;c-=dir)this.board[y][c]=this.board[y][c-dir];this.board[y][x]=0;this.pushWait=.14;
-  this.score+=5*count;this.event('push',{x:target,y,kind});
+  this.event('push',{x:target,y,kind});
   return true;
  }
  loseLife(){
@@ -164,7 +164,7 @@ class Game {
   }
   if(cleared){
    this.lines+=cleared;this.level=1+Math.floor(this.lines/4);
-   const points=150*cleared*cleared*this.level;this.score+=points;
+   const points=1500*cleared*cleared*this.level;this.score+=points;
    this.event('clear',{count:cleared,points,rows});
   }
  }
@@ -213,6 +213,9 @@ class Game {
  step(dt,input={}){
   if(this.status!=='playing')return;
   dt=clamp(Number.isFinite(dt)?dt:0,0,.04);
+  // A bounded survival bonus separates otherwise equal runs; no points for moving or smashing gifts.
+  this.elapsed+=dt;const survival=Math.min(299*(this.lines+1),Math.floor(this.elapsed*5+1e-8));
+  this.score+=survival-this.survivalPoints;this.survivalPoints=survival;
   this.player.invulnerable=Math.max(0,this.player.invulnerable-dt);
   this.pushWait=Math.max(0,this.pushWait-dt);
   this.updatePowers(dt);this.movePlayer(dt,input);
