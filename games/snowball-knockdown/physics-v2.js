@@ -1,7 +1,7 @@
 /* Snowball Knockdown V4 – fixed-timestep rigid-body physics, no hit counters. */
 (function(root,factory){if(typeof module==="object"&&module.exports)module.exports=factory(require("./matter.min.js"));else root.Knockdown=factory(root.Matter);})(typeof globalThis!=="undefined"?globalThis:this,function(M){
 "use strict";
-const {Engine,Bodies,Body,Composite,Events}=M, W=420,H=600, DT=1000/60, START={x:91,y:445}, FLOOR=570, R=14;
+const {Engine,Bodies,Body,Composite,Events,Sleeping}=M, W=420,H=600, DT=1000/60, START={x:91,y:445}, FLOOR=570, R=14;
 // Seeded procedural course. Official competitors share an event-wide seed, practice varies per run.
 const banks=[
  [
@@ -41,7 +41,7 @@ const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function vector(dx,dy){const length=Math.hypot(dx,dy);if(length<15||dx<8||dy>-5)return null;const speed=Math.min(25,length*.285);return {x:dx/length*speed,y:dy/length*speed};}
 function trajectory(v){let x=START.x,y=START.y,vx=v.x,vy=v.y,pts=[];for(let i=1;i<=100;i++){vx*=.998;vy=vy*.998+DT*DT*.001;x+=vx;y+=vy;if(x>W+20||y>FLOOR)break;if(i%4===0)pts.push({x,y});}return pts;}
 function makeRound(index,seed=1){
- const spec=roundSpec(index,seed),engine=Engine.create({positionIterations:10,velocityIterations:9,constraintIterations:3,enableSleeping:true});
+ const spec=roundSpec(index,seed),engine=Engine.create({positionIterations:10,velocityIterations:9,constraintIterations:3,enableSleeping:false});
  engine.gravity.y=1;engine.gravity.x=0;
  const floor=Bodies.rectangle(210,FLOOR+13,1000,26,{isStatic:true,friction:.8,label:"ground"});
  const shelves=[],cans=[],events=[];
@@ -74,6 +74,8 @@ function launch(s,v){
 function points(s){return s.cleared*100+(s.cleared===s.cans.length?1000+s.balls*100:0);}
 function step(s){
  s.events.length=0;if(s.finished)return;
+ // Keep cans awake throughout a round, even if a formerly supported body loses contact.
+ for(const c of s.cans)if(c.body.isSleeping)Sleeping.set(c.body,false);
  Engine.update(s.engine,DT);s.ticks++;
  // Track support through contact chains, not an arbitrary floor-height threshold.
  const deck=new Set(s.shelves.map(sh=>sh.body)),ground=new Set([s.floor]),supports=[];
@@ -83,8 +85,11 @@ function step(s){
  }
  for(let i=0;i<s.cans.length;i++){let change=false;for(const [lower,upper] of supports){if(deck.has(lower)&&!deck.has(upper)){deck.add(upper);change=true;}if(ground.has(lower)&&!ground.has(upper)){ground.add(upper);change=true;}}if(!change)break;}
  for(const c of s.cans){if(c.cleared||!s.used)continue;const b=c.body,p=b.position;
- const possibleDeck=s.shelves.some(sh=>b.bounds.max.x>sh.x-sh.w/2+1&&b.bounds.min.x<sh.x+sh.w/2-1&&b.bounds.min.y<=sh.y+3);
- const off=(!deck.has(b)&&ground.has(b))||(!possibleDeck&&p.y>=c.home-c.h*.5&&b.velocity.y>=-.5)||p.x<-35||p.x>W+35;
+ // A can that lands on another shelf remains a target. Only count cans
+ // on the ground, below every shelf, or completely outside the arena.
+ const belowDecks=s.shelves.every(sh=>b.bounds.min.y>sh.y+14);
+ const outside=b.bounds.max.x<0||b.bounds.min.x>W;
+ const off=(!deck.has(b)&&ground.has(b))||belowDecks||outside;
  c.offTicks=off?c.offTicks+1:0;
  if(c.offTicks>=8){c.cleared=true;s.cleared++;s.events.push({kind:"clear",x:clamp(p.x,0,W),y:clamp(p.y,0,H)});}
  }
@@ -98,7 +103,7 @@ function step(s){
   }
  }else{
   s.settleTicks++;
-  const active=s.cans.some(c=>!c.cleared&&(c.body.speed>.45||Math.abs(c.body.angularSpeed)>.03));
+  const active=s.cans.some(c=>{const b=c.body,visible=b.bounds.max.x>0&&b.bounds.min.x<W;return (!c.cleared||visible&&b.bounds.max.y<FLOOR-2)&&(b.speed>.45||Math.abs(b.angularSpeed)>.03);});
   if(s.quiet<0)s.quiet++;else if(active)s.quiet=0;else s.quiet++;
   if(s.cleared===s.cans.length&&(s.quiet>=8||s.settleTicks>=300)||s.balls===0&&(s.quiet>=18||s.settleTicks>=300)){s.finished=true;s.events.push({kind:"finish"});}
  }
