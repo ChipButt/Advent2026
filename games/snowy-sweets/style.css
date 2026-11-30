@@ -578,3 +578,41 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 .elf-managed .boardShell{width:min(100%,calc(100dvh - 210px));max-width:100%}
 @media(max-height:680px){.gameFrame{gap:6px}.scoreLine{padding:6px 12px}.scoreLine b{font-size:19px}.boardShell{width:min(100%,calc(100dvh - 228px))}.elf-managed .boardShell{width:min(100%,calc(100dvh - 190px))}}
 @media(prefers-reduced-motion:reduce){#fallLayer .piece{will-change:auto}}
+
+/* V15: icy tile state beneath the sweets, festive artwork and sensory rewards. */
+body.elf-embedded .app{grid-template-rows:minmax(0,1fr)!important}
+body.elf-embedded .app>header.hud{display:none!important}
+body.elf-embedded .stage{grid-row:1;min-height:0;padding:0!important}
+body.elf-embedded .gameFrame{width:min(100%,560px);max-height:100%;padding:7px 7px max(7px,env(safe-area-inset-bottom));gap:7px;justify-content:center}
+body.elf-embedded .levelHead{grid-template-columns:minmax(0,1fr) 76px;gap:7px}
+body.elf-embedded #levelPicker{display:none!important}
+body.elf-embedded .mission,body.elf-embedded .movesBadge{min-height:50px}
+body.elf-embedded .missionHeading small{font-size:11px;letter-spacing:.04em}
+body.elf-embedded .mission strong{font-size:12px}
+body.elf-embedded .scoreLine{padding:5px 11px;margin:0;min-height:34px}
+body.elf-embedded .scoreLine b{font-size:22px}
+body.elf-embedded .boardShell{width:min(100%,calc(100dvh - 161px));max-width:none;max-height:none;padding:5px}
+body.elf-embedded.elf-official .boardShell{width:min(100%,calc(100dvh - 107px))}
+body.elf-embedded .bottomBar{padding:0;gap:8px}
+body.elf-embedded .bottomBar .assetAction{min-height:40px}
+body.elf-embedded .gameFrame .scoreLine>span:last-child{font-size:9px}
+.cell.frozen-tile,.cell.frozen-tile:nth-child(n){background:linear-gradient(145deg,#73b9ec 0%,#3a81bd 55%,#286ca8 100%)!important;box-shadow:inset 0 0 0 2px #bdf3ff,inset 0 -4px 0 #17558a80!important}
+.cell.deep-ice,.cell.deep-ice:nth-child(n){background:linear-gradient(145deg,#3e76bd,#164c8c 60%,#113969)!important;box-shadow:inset 0 0 0 3px #7ee5ff,inset 0 -5px 0 #092c61!important}
+.cell.frozen-tile::before{content:"";position:absolute;inset:2px;pointer-events:none;border-radius:4px;background:linear-gradient(135deg,transparent 13%,#e7fcff99 14%,#e7fcff99 18%,transparent 19%,transparent 82%,#e7fcff88 83%,#e7fcff88 86%,transparent 87%);z-index:0}
+.cell .piece{position:relative;z-index:1}
+.cell .iceBadge{z-index:3;background:#153d76;color:#e4fbff;border:1px solid #a3ecff;min-width:15px;line-height:14px;border-radius:5px;font-size:10px;box-shadow:none}
+.cell.frozen-tile.selected{outline:3px solid #ffe16b!important;outline-offset:-3px}
+.cell.frozen-tile.hint{outline:3px solid #7bf9ae!important;outline-offset:-3px}
+.cell .iceOverlay{display:none!important}
+#rewardLayer{position:absolute;inset:0;z-index:22;pointer-events:none;overflow:hidden}
+.matchBurst{position:absolute;width:var(--burst-size);height:var(--burst-size);transform:translate(-50%,-50%);pointer-events:none}
+.rewardRing{position:absolute;inset:11%;border:3px solid #fff8d5;border-radius:50%;box-shadow:0 0 7px #ffc65f,inset 0 0 6px #fff;animation:rewardRing .48s ease-out both}
+.rewardStar{position:absolute;top:50%;left:50%;width:13px;height:13px;background:#fff7cc;clip-path:polygon(50% 0,61% 36%,100% 50%,61% 64%,50% 100%,39% 64%,0 50%,39% 36%);filter:drop-shadow(0 0 2px #f6d157);animation:rewardStar .51s cubic-bezier(.15,.7,.25,1) both}
+.bigBurst .rewardRing{border-color:#ffe481;border-width:4px;box-shadow:0 0 12px #fff3a3}
+.bigBurst .rewardStar{width:18px;height:18px}
+.frostBurst .rewardStar{background:#d8fbff}
+@keyframes rewardRing{0%{transform:scale(.2);opacity:0}25%{opacity:1}65%{opacity:.8}100%{transform:scale(1.65);opacity:0}}
+@keyframes rewardStar{0%{transform:translate(-50%,-50%) rotate(var(--angle)) translateX(0) scale(.2);opacity:0}25%{opacity:1}100%{transform:translate(-50%,-50%) rotate(var(--angle)) translateX(var(--reach)) scale(.35);opacity:0}}
+.scoreFloat{z-index:23;font:800 clamp(13px,3.5vw,17px)/1 Fredoka,system-ui,sans-serif!important;animation:cleanPoints .78s cubic-bezier(.15,.65,.22,1) both}
+@media(orientation:landscape) and (max-height:510px){body.elf-embedded .gameFrame{width:min(100%,900px);display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,1.4fr);grid-template-rows:auto auto 1fr;align-items:center;align-content:center;padding:5px 12px}body.elf-embedded .levelHead{grid-column:1;grid-row:1}body.elf-embedded .scoreLine{grid-column:1;grid-row:2}body.elf-embedded .boardShell,body.elf-embedded.elf-official .boardShell{grid-column:2;grid-row:1/4;width:min(100%,calc(100dvh - 12px));justify-self:center}body.elf-embedded .bottomBar{grid-column:1;grid-row:3;align-self:start}}
+@media(prefers-reduced-motion:reduce){#rewardLayer{display:none}}

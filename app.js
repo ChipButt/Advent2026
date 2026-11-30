@@ -934,6 +934,7 @@ function bindSharedRaceHeader(doc,r){
  if(state.race!==r||r.done)return;
  clearSharedRaceHeader();
  const cfg=sharedRaceHeaders[r.game.key];if(!cfg)return;
+ if(r.game.key==="snowy-sweets"){doc.body.classList.add("elf-embedded");$("raceDialog").classList.add("sweets-race");}
  const settings=cfg[1]?doc.querySelector(cfg[1]):null;
  const host=$("raceHudMirror");
  const rows=(sharedRaceStats[r.game.key]||[]).map(([label,selector])=>{
@@ -979,13 +980,13 @@ function openFrame(game,mode,day=null,attemptId=null,wordSaladPuzzle=null){
  if(!Number.isInteger(eventDay)||!isOpen(eventDay)||!eventFor(eventDay)?.is_published||eventFor(eventDay)?.game_key!==game.key){toast("This event is locked.");return;}
  state.race={game,mode,day:eventDay,attemptId,done:false,options:{...state.selected?.options}};
  $("quitRace").disabled=false;
- clearSharedRaceHeader();$("raceDialog").classList.remove("results-active");$("raceResults").hidden=true;$("raceResultsTable").innerHTML="";$("raceFrame").hidden=false;const potionRace=game.key==="christmas-potion-sort";$("raceDialog").classList.toggle("potion-race",potionRace);$("raceSettings").hidden=!potionRace;$("raceSettings").disabled=true;$("quitRace").textContent="Exit race";
+ clearSharedRaceHeader();$("raceDialog").classList.remove("results-active");$("raceResults").hidden=true;$("raceResultsTable").innerHTML="";$("raceFrame").hidden=false;const potionRace=game.key==="christmas-potion-sort";$("raceDialog").classList.toggle("potion-race",potionRace);$("raceDialog").classList.toggle("sweets-race",game.key==="snowy-sweets");$("raceSettings").hidden=!potionRace;$("raceSettings").disabled=true;$("quitRace").textContent="Exit race";
  setInvadersRaceHeader(false);
  $("raceTitle").textContent=game.name;$("raceType").textContent=workshop?(mode==="preview"?"EVENT ATTEMPT · WORKSHOP TEST":"PRACTICE · WORKSHOP TEST"):mode==="official"?"OFFICIAL RACE · ATTEMPT RESERVED":"UNLIMITED PRACTICE";
  $("raceMessage").hidden=true;$("raceMessage").textContent="";
  $("raceLoading").hidden=false;$("raceLoadingText").textContent="Loading event…";$("raceRetryBack").hidden=true;
  $("raceFrame").style.pointerEvents="auto";$("raceFrame").style.visibility="hidden";
- const query=new URLSearchParams({elfMode:mode,elfManaged:"1",elfRaceDate:today()});if(workshop)query.set("elfWorkshop","1");if(attemptId)query.set("elfAttempt",attemptId);
+ const query=new URLSearchParams({elfMode:mode,elfManaged:"1",elfRaceDate:today()});if(workshop)query.set("elfWorkshop","1");if(game.key==="snowy-sweets")query.set("sweetsBuild","15");if(attemptId)query.set("elfAttempt",attemptId);
  $("raceFrame").elfWordSaladPuzzle=game.key==="word-salad"?wordSaladPuzzle:null;
  if(game.key==="word-salad"&&mode==="practice")query.set("elfPracticeKey",state.session?.user?.id||"local");
  for(const [key,value] of Object.entries(state.race.options))if(value!==undefined)query.set(key,value);
@@ -1003,7 +1004,7 @@ function exitRace(){
  const r=state.race;if(!r||r.celebrating)return;
  if(r.mode==="official"&&!r.done&&!confirm("Leave this official race? The daily attempt remains used and will count as an unfinished result."))return;
  state.race=null;
- clearSharedRaceHeader();$("raceDialog").classList.remove("results-active");
+ clearSharedRaceHeader();$("raceDialog").classList.remove("results-active","sweets-race");
  setInvadersRaceHeader(false);
  eventModal.showModal();
  openEvent(r.game,r.day);
