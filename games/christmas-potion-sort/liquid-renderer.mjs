@@ -31,7 +31,7 @@ function glassRim(ctx,w,h,completed=false){
  ctx.strokeStyle="#e8faff";ctx.lineWidth=Math.max(1,w*.012);ctx.stroke();
  ctx.fillStyle="#d3fdff55";ctx.beginPath();ctx.ellipse(w*.5,y+hh,ww*.49,h*.015,0,0,TAU);ctx.fill();
 }
-export function paintGlass(ctx,w,h,layers,{amount=layers.length,time=0,colors=[],labels=false,completed=false}={}){
+export function paintGlass(ctx,w,h,layers,{amount=layers.length,time=0,colors=[],labels=false,completed=false,tilt=0}={}){
  if(w<5||h<5)return;
  ctx.save();
  // Frosted outer silhouette, curved shoulders, double-thickness refraction.
@@ -43,7 +43,21 @@ export function paintGlass(ctx,w,h,layers,{amount=layers.length,time=0,colors=[]
  ctx.fillStyle="#071f39e5";ctx.fillRect(0,h*.23,w,h*.72);
  const base=h*.923,top=h*.275,unit=(base-top)/4;
  let visible=clamp(amount,0,layers.length);
- for(let i=0;i<layers.length&&visible>i;i++){
+ if(Math.abs(tilt)>.04){
+  const co=Math.cos(tilt),si=Math.sin(tilt),cx=w*.5,cy=h*.5;
+  const poly=[[w*.12,top],[w*.88,top],[w*.88,base],[w*.12,base]].map(([x,y])=>({x:cx+(x-cx)*co-(y-cy)*si,y:cy+(x-cx)*si+(y-cy)*co}));
+  const area=p=>Math.abs(p.reduce((a,v,i)=>{const q=p[(i+1)%p.length];return a+v.x*q.y-q.x*v.y},0))*.5;
+  const full=area(poly),minY=Math.min(...poly.map(p=>p.y)),maxY=Math.max(...poly.map(p=>p.y));
+  function below(y){let out=[];for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],a=p.y>=y,b=q.y>=y;if(a)out.push(p);if(a!==b){const t=(y-p.y)/(q.y-p.y);out.push({x:p.x+(q.x-p.x)*t,y});}}return out.length>2?area(out):0;}
+  function boundary(frac){let lo=minY,hi=maxY;for(let k=0;k<15;k++){const m=(lo+hi)*.5;if(below(m)>frac*full)lo=m;else hi=m;}return (lo+hi)*.5;}
+  ctx.save();ctx.translate(cx,cy);ctx.rotate(-tilt);ctx.translate(-cx,-cy);
+  for(let i=0;i<layers.length&&visible>i;i++){
+   const p=colors[layers[i]]||{color:"#72caff",light:"#d1f5ff",dark:"#2f6e9c"},upper=boundary(Math.min(visible,i+1)/4),lower=boundary(i/4);
+   ctx.fillStyle=grad(ctx,-h,w+h,[[0,p.dark],[.45,p.color],[.64,p.light],[1,p.dark]]);
+   ctx.fillRect(-h,upper,w+2*h,Math.max(0,lower-upper)+.5);
+   if(i+1>=Math.ceil(visible)){ctx.beginPath();ctx.moveTo(-h,upper);ctx.lineTo(w+h,upper);ctx.strokeStyle="#ffffffae";ctx.lineWidth=1.5;ctx.stroke();}
+  }ctx.restore();
+ }else for(let i=0;i<layers.length&&visible>i;i++){
    const p=colors[layers[i]]||{color:"#72caff",light:"#d1f5ff",dark:"#2f6e9c"};
    const volume=clamp(visible-i,0,1);
    const upper=base-(i+volume)*unit,lower=base-i*unit+1.4;
@@ -94,12 +108,7 @@ export function paintGlass(ctx,w,h,layers,{amount=layers.length,time=0,colors=[]
  if(completed){
   // A finished potion is luminous, not plugged with a drawn cork.
   // A tiny gilded maker's mark on the glass is stable at every device size.
-  const cx=w*.5,cy=h*.58,r=Math.min(w*.145,h*.095);
-  ctx.save();ctx.beginPath();ctx.arc(cx,cy,r*1.16,0,TAU);
-  ctx.fillStyle="#172e3c88";ctx.fill();ctx.strokeStyle="#ffe7a6c9";ctx.lineWidth=Math.max(1,w*.019);ctx.stroke();
-  ctx.beginPath();ctx.moveTo(cx-r*.48,cy+r*.01);ctx.lineTo(cx-r*.13,cy+r*.36);ctx.lineTo(cx+r*.53,cy-r*.39);
-  ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#fff4d1";ctx.lineWidth=Math.max(1.4,w*.027);ctx.shadowColor="#ffdf9d";ctx.shadowBlur=4;ctx.stroke();
-  ctx.shadowBlur=0;
+  ctx.save();
   // Specular glints at the rim and upper shoulder; no external overlays.
   for(const [x,y,a] of [[w*.72,h*.28,w*.058],[w*.38,h*.076,w*.038]]){
    ctx.fillStyle="#fff7db";ctx.beginPath();ctx.moveTo(x-a,y);ctx.quadraticCurveTo(x,y-a*.16,x,y-a);ctx.quadraticCurveTo(x+a*.16,y,x+a,y);ctx.quadraticCurveTo(x,y+a*.16,x,y+a);ctx.quadraticCurveTo(x-a*.16,y,x-a,y);ctx.fill();
@@ -121,9 +130,9 @@ export function paintCanvas(canvas,layers,options={}){
 const smoother=t=>t*t*(3-2*t);
 function curve(ctx,p0,p1, bend=0){
  ctx.beginPath();ctx.moveTo(p0.x,p0.y);
- ctx.bezierCurveTo(p0.x+(p1.x-p0.x)*.2,p0.y+14+bend,p1.x-(p1.x-p0.x)*.18,p1.y-19,p1.x,p1.y);
+ ctx.bezierCurveTo(p0.x+(p1.x-p0.x)*.15,p0.y+5+bend,p1.x,p1.y-5,p1.x,p1.y);
 }
-export function animatedPour({scene,overlay,source,target,fromLayers,toLayers,moved,color,colors,labels=false,onFinish}){
+export function animatedPour({scene,overlay,source,target,fromLayers,toLayers,moved,color,colors,labels=false,onFlow=()=>{},onFinish}){
  const sourceCanvas=source.querySelector("canvas"),targetCanvas=target.querySelector("canvas");
  if(!sourceCanvas||!targetCanvas){onFinish();return;}
  const sceneBox=scene.getBoundingClientRect(),s=source.getBoundingClientRect(),d=target.getBoundingClientRect();
@@ -131,23 +140,26 @@ export function animatedPour({scene,overlay,source,target,fromLayers,toLayers,mo
  const start={x:s.left-sceneBox.left,y:s.top-sceneBox.top},dest={x:d.left-sceneBox.left,y:d.top-sceneBox.top};
  const direction=(dest.x+w*.5)-(start.x+w*.5)>=0?1:-1;
  // Bring the source directly above and just to the side of the receiving neck.
- const end={x:clamp(dest.x-direction*w*.64,2,Math.max(2,sw-w-2)),
-            y:clamp(dest.y-h*.79,3,Math.max(3,sh-h-3))};
+ const finalAngle=direction*1.76, neck={x:0,y:-h*.423};
+ const receivingMouth={x:dest.x+d.width*.5,y:dest.y+d.height*.075};
+ const pourMouth={x:receivingMouth.x,y:receivingMouth.y-18};
+ const end={x:pourMouth.x-(neck.x*Math.cos(finalAngle)-neck.y*Math.sin(finalAngle))-w*.5,
+            y:pourMouth.y-(neck.x*Math.sin(finalAngle)+neck.y*Math.cos(finalAngle))-h*.5};
  const dpi=Math.min(2.5,window.devicePixelRatio||1);
  overlay.width=Math.round(sw*dpi);overlay.height=Math.round(sh*dpi);
  const ctx=overlay.getContext("2d");
  overlay.hidden=false;source.classList.add("in-flight");
- const initial=performance.now(),duration=840;
+ const initial=performance.now(),duration=1150;let flowStarted=false;
  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- if(reduce){source.classList.remove("in-flight");overlay.hidden=true;onFinish();return;}
+ if(reduce){onFlow();source.classList.remove("in-flight");overlay.hidden=true;onFinish();return;}
  function tick(now){
   const t=clamp((now-initial)/duration,0,1);
-  const approach=smoother(clamp(t/.27,0,1)),retreat=smoother(clamp((t-.73)/.27,0,1));
+  const approach=smoother(clamp(t/.25,0,1)),retreat=smoother(clamp((t-.82)/.18,0,1));
   const travel=approach*(1-retreat);
-  const progress=clamp((t-.3)/.43,0,1),flow=smoother(progress);
+  const progress=clamp((t-.26)/.54,0,1),flow=smoother(progress);if(progress>0&&!flowStarted){flowStarted=true;onFlow();}
   const moveX=start.x+(end.x-start.x)*travel;
-  const moveY=start.y+(end.y-start.y)*travel-Math.sin(Math.PI*travel)*12;
-  const angle=direction*.92*travel;
+  const moveY=start.y+(end.y-start.y)*travel-Math.sin(Math.PI*travel)*7;
+  const angle=finalAngle*travel;
   const sourceAmount=fromLayers.length-moved*flow;
   const receiving=toLayers.concat(Array(moved).fill(color));
   ctx.setTransform(dpi,0,0,dpi,0,0);ctx.clearRect(0,0,sw,sh);
@@ -155,11 +167,11 @@ export function animatedPour({scene,overlay,source,target,fromLayers,toLayers,mo
   // Position mouth after rotating about bottle centre.
   const pivot={x:moveX+w*.5,y:moveY+h*.5};
   const v={x:0,y:-h*.423};
-  const mouth={x:pivot.x+v.x*Math.cos(angle)-v.y*Math.sin(angle)+direction*w*.13*Math.cos(angle),
-               y:pivot.y+v.x*Math.sin(angle)+v.y*Math.cos(angle)+direction*w*.13*Math.sin(angle)};
-  const targetMouth={x:dest.x+d.width*.5,y:dest.y+d.height*.095};
-  if(t>.32&&t<.73){
-    const a=clamp((t-.32)/.07,0,1)*clamp((.73-t)/.08,0,1);
+  const mouth={x:pivot.x+v.x*Math.cos(angle)-v.y*Math.sin(angle),
+               y:pivot.y+v.x*Math.sin(angle)+v.y*Math.cos(angle)};
+  const targetMouth=receivingMouth;
+  if(t>.26&&t<.82){
+    const a=clamp((t-.26)/.04,0,1)*clamp((.82-t)/.05,0,1);
     ctx.save();ctx.globalAlpha=a;
     curve(ctx,mouth,targetMouth);
     ctx.lineCap="round";
@@ -172,13 +184,13 @@ export function animatedPour({scene,overlay,source,target,fromLayers,toLayers,mo
     for(let i=0;i<5;i++){
       const f=(progress*2.3+i*.23)%1;
       const u=1-f,bx=mouth.x*u*u*u+3*(mouth.x+dx*.2)*u*u*f+3*(targetMouth.x-dx*.18)*u*f*f+targetMouth.x*f*f*f;
-      const by=mouth.y*u*u*u+3*(mouth.y+14)*u*u*f+3*(targetMouth.y-19)*u*f*f+targetMouth.y*f*f*f;
+      const by=mouth.y*u*u*u+3*(mouth.y+5)*u*u*f+3*(targetMouth.y-5)*u*f*f+targetMouth.y*f*f*f;
       ctx.beginPath();ctx.arc(bx+(i%2?3:-3),by,Math.max(1.2,w*.023),0,TAU);ctx.fillStyle=colors[color]?.light||"#dff";ctx.fill();
     }
     ctx.restore();
   }
   ctx.save();ctx.translate(pivot.x,pivot.y);ctx.rotate(angle);ctx.translate(-w*.5,-h*.5);
-  paintGlass(ctx,w,h,fromLayers,{amount:sourceAmount,colors,labels,time:now});
+  paintGlass(ctx,w,h,fromLayers,{amount:sourceAmount,colors,labels,time:now,tilt:angle});
   ctx.restore();
   if(t<1){requestAnimationFrame(tick);}
   else{source.classList.remove("in-flight");overlay.hidden=true;onFinish();}
