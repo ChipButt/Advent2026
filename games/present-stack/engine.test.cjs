@@ -32,3 +32,10 @@ assert.ok(g.score>=0);
 assert.ok(g.incoming.length<=2);
 assert.equal(g.board.length,ROWS);
 console.log('Present Stack engine tests passed');
+
+const {H,POWERS}=require('./engine.js');const empty=()=>Array.from({length:ROWS},()=>Array(COLS).fill(0));
+g.reset();g.board=empty();g.incoming=[{col:4,y:5,kind:1}];g.player.x=4.15;g.player.y=5-H;g.player.vy=0;g.step(.03,{});assert.equal(g.lives,3);assert.ok(Math.abs(g.player.y+H-g.incoming[0].y)<.001);
+g.player.y=5.5;g.player.vy=0;g.player.grounded=false;g.updateIncoming(.03);assert.equal(g.lives,2);
+g.reset();g.powers.shield=60;g.loseLife();assert.equal(g.lives,3);
+g.board=empty();g.board[10][2]=1;g.board[10][3]=2;g.powers.strength=20;assert.equal(g.tryPush(2,10,1),true);assert.deepEqual(g.board[10].slice(2,5),[0,1,2]);
+g.reset();g.pickups=[{type:'smash',col:4,y:g.player.y,age:0}];g.updatePowers(.01);assert.equal(g.powers.smash,POWERS.smash);assert.equal(g.pickups.length,0);

@@ -1,7 +1,7 @@
 /* Santa's Present Stack — GameBox arcade presentation */
 (function(){
 'use strict';
-const {Game,COLS,ROWS,W,H}=window.PresentStackEngine;
+const {Game,COLS,ROWS,W,H,POWERS}=window.PresentStackEngine;
 const canvas=document.getElementById('game'),ctx=canvas.getContext('2d',{alpha:false});
 const WIDTH=360,HEIGHT=512,TILE=32,OX=20,OY=104;
 const SCALE=3;canvas.width=WIDTH*SCALE;canvas.height=HEIGHT*SCALE;ctx.setTransform(SCALE,0,0,SCALE,0,0);ctx.imageSmoothingEnabled=true;
@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id);
 const game=new Game();
 const input={left:false,right:false,jump:false};
 let started=false,paused=false,last=0,anim=0,particles=[],floaters=[],flash=0,shake=0,sound=true;
-let audio=null;
+let audio=null,clearEffects=[];const powerStyle={smash:{name:'GIFT CRUSHER',color:'#ff814c'},shield:{name:'STAR SHIELD',color:'#f9dc65'},strength:{name:'SUPER STRENGTH',color:'#71eab1'}};
 const palettes=[['#ed7770','#ad243d','#ffe5a1'],['#71b9ec','#285995','#eaf7ff'],['#69c997','#23744c','#ffdf9d'],['#ffb65b','#bc6331','#fff2ca'],['#bb9be4','#7653a3','#fff0bd'],['#87dfdc','#248c9b','#fff1db']];
 function getBest(){try{return Number(localStorage.getItem('gb-present-stack-best')||0)||0;}catch(_){return 0;}}
 let best=getBest();
@@ -80,6 +80,13 @@ function drawGift(x,y,kind,alpha=1){
  for(const sign of [-1,1]){ctx.save();ctx.translate(16,6);ctx.scale(sign,1);ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(3,-6,11,-6,9,-1);ctx.quadraticCurveTo(7,3,0,0);ctx.fillStyle=ribbon;ctx.fill();ctx.strokeStyle='#b28c54';ctx.lineWidth=.6;ctx.stroke();ctx.restore();}
  ellipse(ctx,16,5,3,2.4,ribbon);ctx.restore();
 }
+function drawPower(type,x,y,t,size=26){
+ const s=powerStyle[type];ctx.save();ctx.translate(x,y);ctx.scale(size/26,size/26);ctx.shadowColor=s.color;ctx.shadowBlur=10+Math.sin(t*6)*3;
+ round(ctx,-12,-12,24,24,7,gradient(ctx,-12,-12,12,12,'#fff9d3',s.color),'#fff7de',1.5);ctx.shadowBlur=0;ctx.fillStyle='#25383e';
+ if(type==='shield'){ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?4:9;i?ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r):ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();}
+ else if(type==='smash'){ctx.save();ctx.rotate(-.65);round(ctx,-2,-1,4,11,1,'#71432e');round(ctx,-8,-8,16,7,2,'#25383e');ctx.restore();}
+ else{ctx.beginPath();ctx.moveTo(2,-10);ctx.lineTo(-7,2);ctx.lineTo(-1,2);ctx.lineTo(-3,10);ctx.lineTo(8,-3);ctx.lineTo(2,-3);ctx.closePath();ctx.fill();}ctx.restore();
+}
 function limb(g,x,y,angle,len,color,thickness,foot=false){
  g.save();g.translate(x,y);g.rotate(angle);g.lineCap='round';g.strokeStyle='#20382e';g.lineWidth=thickness+1.5;g.beginPath();g.moveTo(0,0);g.lineTo(0,len);g.stroke();g.strokeStyle=color;g.lineWidth=thickness;g.stroke();
  if(foot){round(g,-2.8,len-1,9,4,2,'#254b3a','#19352f',.7);ellipse(g,5,len,.9,.9,'#f7d77e');}else ellipse(g,0,len,2.5,2.6,'#ffd1ab');g.restore();
@@ -91,6 +98,9 @@ function drawElf(p,px,py,t){
  const bob=moving?Math.abs(Math.sin(phase))*.75:0;
  ctx.save();ctx.translate(px+W*TILE/2,py+H*TILE);ctx.scale(p.face<0?-1:1,.72);
  // Persistent silhouette, with a warm outline during recovery (never hide frames).
+ if(game.powers.shield>0){ctx.filter='hue-rotate('+Math.floor(t*240%360)+'deg) saturate(1.8) brightness(1.25)';ctx.shadowColor='#fff5ae';ctx.shadowBlur=7;}
+ else if(game.powers.smash>0){ctx.filter='sepia(.5) saturate(2.2) hue-rotate(330deg)';ctx.shadowColor='#ff784c';ctx.shadowBlur=5;}
+ else if(game.powers.strength>0){ctx.filter='saturate(1.8) brightness(1.2)';ctx.scale(1.13,1);ctx.shadowColor='#78ffc2';ctx.shadowBlur=5;}
  if(p.invulnerable>0){ctx.shadowColor='#ffd47c';ctx.shadowBlur=4+2*Math.sin(t*7);}
  ctx.translate(0,-bob);
  limb(ctx,-4,-9,air?-.48:stride,7,'#e3efe2',4,true);
@@ -122,15 +132,17 @@ function feedback(events){
   if(ev.type==='smash'){puff(OX+ev.x*TILE+16,OY+ev.y*TILE+16,'#ffdf95',15);addFloat('+20',OX+ev.x*TILE+16,OY+ev.y*TILE);shake=3;tone(460,.12);}
   if(ev.type==='jump')tone(220,.06,'sine',.015);
   if(ev.type==='clear'){
-   for(let x=OX+12;x<OX+COLS*TILE;x+=18)puff(x,OY+(ROWS-1)*TILE,'#ffe69b',5);
-   addFloat('+'+ev.points,180,380);flash=.6;shake=7;tone(740,.20,'triangle',.065);
+   for(const row of ev.rows){clearEffects.push({...row,age:0});for(let x=OX+12;x<OX+COLS*TILE;x+=24)puff(x,OY+row.row*TILE+16,'#ffe69b',4);}
+   addFloat('ROW COMPLETE! +'+ev.points,180,Math.max(135,OY+ev.rows[0].row*TILE));flash=.4;shake=3;tone(740,.20,'triangle',.065);
   }
+  if(ev.type==='power'){const s=powerStyle[ev.power];puff(OX+ev.x*TILE,OY+ev.y*TILE,s.color,24);addFloat(s.name,180,135);tone(950,.25,'triangle',.06);}
   if(ev.type==='hurt'||ev.type==='hit'){shake=7;tone(130,.29,'sawtooth',.04);}
   if(ev.type==='over'){tone(120,.35,'triangle',.035);}
  }
 }
 function addFloat(text,x,y){floaters.push({text,x,y,age:0,life:.95});}
 function updateFX(dt){
+ clearEffects.forEach(e=>e.age+=dt);clearEffects=clearEffects.filter(e=>e.age<.7);
  flash=Math.max(0,flash-dt*2);shake=Math.max(0,shake-dt*15);
  for(const p of particles){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=140*dt;}
  particles=particles.filter(p=>p.age<p.life);
@@ -154,10 +166,13 @@ function draw(t){
   const x=OX+box.col*TILE,y=OY+box.y*TILE;
   drawGift(x,y,box.kind);
  }
+ for(const e of clearEffects){const f=e.age/.7;for(let c=0;c<COLS;c++){ctx.save();ctx.translate(OX+c*TILE+16,OY+e.row*TILE+16);ctx.rotate((c%2?1:-1)*f*.5);ctx.scale(1-f*.55,1-f*.55);drawGift(-16,-16-f*22,e.kinds[c],1-f);ctx.restore();}ctx.globalAlpha=(1-f)*.65;round(ctx,OX,OY+e.row*TILE+13,COLS*TILE,6,3,'#fff3b5');ctx.globalAlpha=1;}
+ for(const b of game.pickups)drawPower(b.type,OX+(b.col+.5)*TILE,OY+(b.y+.36)*TILE,t);
  // Shadow only at the actual contact surface; keep the avatar visible in the air.
  const p=game.player,px=OX+p.x*TILE,py=OY+p.y*TILE;
  if(p.grounded)ellipse(ctx,px+W*TILE/2,py+H*TILE,10,2,'#10242d80');
  drawElf(p,px,py,t);
+ Object.keys(game.powers).filter(k=>game.powers[k]>0).forEach((k,i)=>{const s=powerStyle[k],x=12+i*116,y=478;round(ctx,x,y,108,26,5,'#17383e','#dbc28a',1);drawPower(k,x+13,y+13,t,18);write(ctx,s.name,x+27,y+10,7,'#fff6dd');round(ctx,x+27,y+15,75,6,3,'#0e252c');round(ctx,x+27,y+15,75*game.powers[k]/POWERS[k],6,3,s.color);});
 
  // Controlled particles and crisp score sparks.
  for(const p of particles){
@@ -193,7 +208,7 @@ function setOverlay(mode){
  refreshHud();
 }
 function start(){
- game.reset();particles=[];floaters=[];flash=0;shake=0;
+ game.reset();particles=[];floaters=[];clearEffects=[];flash=0;shake=0;
  started=true;paused=false;input.left=false;input.right=false;input.jump=false;
  setOverlay('none');tone(650,.12,'triangle');
 }
