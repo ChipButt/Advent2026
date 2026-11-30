@@ -83,3 +83,46 @@ button:focus-visible,a:focus-visible,canvas:focus-visible{outline:3px solid #ffe
 @media(prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 
 @media(max-width:374px){.modal{padding:14px 16px 18px}.modalArt img{height:58px}.modal h1{font-size:30px;margin:4px 0 9px}.modal p{font-size:12px;line-height:1.3;margin:6px 0 9px}.howTo{gap:4px;margin:7px 0 10px}.howTo div{font-size:12px}.howTo b{width:24px;height:24px;flex-basis:24px;line-height:24px}.goldButton,.menuButton{min-height:43px;margin-top:8px}.modal h2{font-size:30px}}
+
+/* Elflympics final polish — keep the controls in normal layout, never over the board. */
+[hidden]{display:none!important}
+body{background:radial-gradient(ellipse at 50% 0%,#285c61 0%,#123b42 46%,#08242f 100%)}
+.gameShell{max-width:620px;min-height:0;padding-inline:max(10px,env(safe-area-inset-left));gap:8px}
+.hud{height:54px;grid-template-columns:42px minmax(0,1fr) 42px}
+.circleButton{width:42px;height:42px;border:0;border-radius:12px;background:linear-gradient(#457c7b,#235255);box-shadow:0 3px 0 #0b3038,inset 0 1px #ffffff33}
+.levelBadge strong{font-size:clamp(22px,5.4vw,29px);letter-spacing:.2px}
+.chapterName{display:none}
+.gameMeta{height:39px;width:min(100%,530px);padding:0 5px}
+.lives svg{fill:#e74b61;stroke:#ffe2de;stroke-width:1.2;filter:drop-shadow(0 2px 2px #001b26)}
+.lives svg.empty{fill:#36505b;stroke:#779099}
+.miniLabel{letter-spacing:.7px}
+.clearCount strong{color:#fff1d0}
+.playZone{min-height:0}
+.boardFrame{width:min(100%,530px);padding:8px;border:1px solid #b5dedc;border-radius:20px;background:linear-gradient(145deg,#e7f9fa,#8eb5bf 13%,#3f7884 45%,#a1c7cc 90%);box-shadow:0 5px 0 #103b46,0 14px 26px #02192088,inset 0 2px #fff9}
+.boardFrame:before{inset:3px;border:1px solid #fff6;border-radius:17px}
+.iceBoard{border:1px solid #6c9ca9;border-radius:13px;background:radial-gradient(ellipse at 45% 10%,#fff,#eaf6f8 65%,#c8e4e9);box-shadow:inset 0 3px 12px #527b9130}
+.stringLights{top:-5px;height:10px;border-top:2px solid #264e55}
+.stringLights span{width:7px;height:11px;border:1px solid #fffa}
+.boardLip{display:none}
+.forestSide,.footerPresents,.footerTip{display:none!important}
+.bottomBar{height:auto;min-height:62px;padding:4px 0 9px;justify-content:center}
+.actionRow{gap:10px}
+.gameButton{min-height:46px;max-width:190px;border:0;border-radius:13px;font-size:15px;box-shadow:0 3px 0 #9a7845,inset 0 1px #fff9}
+.buttonIcon{font-size:24px}
+.gameButton small{font-size:9px;letter-spacing:.8px}
+.overlay{justify-content:center;overscroll-behavior:contain;padding:12px;background:#061e2be0;backdrop-filter:blur(5px)}
+.modal{margin:auto;width:min(100%,350px);padding:18px 19px 22px;border:1px solid #90b7b7;border-radius:20px;background:linear-gradient(145deg,#28585e,#103842);box-shadow:0 12px 38px #00141b88}
+.modal h2{font-size:30px;margin:0 0 12px}
+.menuButton,.goldButton{margin-top:9px;border-radius:11px;min-height:44px;font-size:15px}
+.menuButton{background:linear-gradient(#e7f5f4,#b9d9d8);box-shadow:0 3px #5e8a91}
+.managed .hud .back,.managed #restartBtn,.managed #menuRestartBtn,.managed #levelsBtn,.managed #resultLevelsBtn,.managed #nextBtn,.managed #retryBtn,.managed .menuLink,.demo #restartBtn{display:none!important}
+.managed .levelBadge{grid-column:2}
+.managed #menuBtn{grid-column:3}
+.managed .gameButton,.demo .gameButton{max-width:150px}
+.demo .hud{grid-template-columns:1fr!important}
+.helpModal{width:min(100%,430px);padding:12px;display:flex;flex-direction:column;max-height:100%;overflow:auto}
+.helpStage{width:min(100%,300px);height:min(53dvh,400px);min-height:180px;align-self:center;border-radius:12px;overflow:hidden;background:#123b42}
+.helpStage iframe{display:block;width:100%;height:100%;border:0;pointer-events:none}
+#helpCaption{min-height:3.7em;margin:9px 0 2px;font-size:13px;line-height:1.25}
+@media(max-height:620px){.gameShell{gap:5px}.hud{height:43px}.gameMeta{height:32px}.bottomBar{min-height:52px;padding:2px 0 7px}.gameButton{min-height:40px}.boardFrame{padding:6px}.stringLights{display:none}}
+@media(max-height:530px) and (orientation:landscape){.gameShell{display:grid;max-width:900px;grid-template-columns:145px minmax(0,1fr) 120px;grid-template-rows:52px minmax(0,1fr);gap:8px}.hud{display:grid;grid-template-columns:minmax(0,1fr) 38px;height:52px}.managed .levelBadge{grid-column:1}.managed #menuBtn{grid-column:2}.levelBadge strong{font-size:18px}.gameMeta{height:auto}.bottomBar{height:auto}.helpStage{height:42dvh;min-height:115px}}
