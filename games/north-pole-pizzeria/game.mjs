@@ -1,4 +1,4 @@
-import {shapes,names,colors,gridSize,roundSeconds,frostRadius,frostCorners,standards,coverage,makeOrder,createOfficialOrderStream,createOrderStream,orderSignature,newCookie,cells,brush,place,inside,evaluate} from './engine.mjs?v=cookie7';
+import {shapes,names,colors,gridSize,roundSeconds,frostRadius,frostCorners,icingInset,bakeScore,bakeZones,standards,coverage,makeOrder,createOfficialOrderStream,createOrderStream,orderSignature,newCookie,cells,brush,place,inside,evaluate} from './engine.mjs?v=cookie11';
 function portrait(kind){
   const skin=kind==='santa'?'#f3bf9e':kind==='reindeer'?'#c99065':kind==='snow'?'#fff2e4':'#f2bb93';
   const hat=kind==='santa'?'#bb433e':kind==='snow'?'#3d6a68':'#268367';
@@ -21,6 +21,7 @@ function portrait(kind){
 }
 
 import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
+import {createCookieFX} from './cookie-fx.mjs?v=1';
 
 (function boot(){
  const $=id=>document.getElementById(id),q=new URLSearchParams(location.search),demo=!!window.ElfDemo,managed=q.get("elfManaged")==="1",official=["official","preview"].includes(q.get("elfMode"));
@@ -28,16 +29,17 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
  const canvas=$("pizzaCanvas"),ctx=canvas.getContext("2d"),W=canvas.width,H=canvas.height;
  const makeLayer=()=>{const layer=document.createElement('canvas');layer.width=W;layer.height=H;return layer;};
  const icingLayer=makeLayer(),icing=icingLayer.getContext('2d'),edgeLayer=makeLayer(),edge=edgeLayer.getContext('2d');
- let orderStream=null,ovenDing=false;
- const audio=createElfAudio(['select','cut','oven-close','oven-open','sweet','error','success','bake-sizzle','counter-bell','oven-timer','bell','victory','collect'],{disabled:demo});
+ let orderStream=null,ovenDing=false,shownBake=null,pressedBake=null;
+ const audio=createElfAudio(['select','cut','oven-close','oven-open','sweet','error','success','counter-bell','oven-timer','bell','victory','collect'],{disabled:demo});
+ const fx=createCookieFX({disabled:demo,muted:()=>audio.muted()});
  const soundButton=$('cookieSound'),settingsButton=$('cookieSettings'),menu=$('cookieMenu'),replayFrame=$('cookieReplayFrame');
  let replayToken="";
  const soundIcon=()=>{const muted=audio.muted();soundButton.setAttribute('aria-pressed',String(!muted));soundButton.textContent=muted?'Sound: Off':'Sound: On';};
- settingsButton.hidden=demo;soundButton.onclick=()=>{audio.toggle();soundIcon();};soundIcon();
+ settingsButton.hidden=demo;soundButton.onclick=()=>{audio.toggle();soundIcon();fx.sync();};soundIcon();
  function stopReplay(){replayToken="";if(replayFrame.getAttribute("src")!=="about:blank")replayFrame.src="about:blank";}
  function menuView(view){if(view!=="replay")stopReplay();$("cookieMenuOptions").hidden=view!=="settings";$("cookieHelp").hidden=view!=="help";$("cookieReplay").hidden=view!=="replay";menu.classList.toggle("show-replay",view==="replay");$("cookieMenuTitle").textContent=view==="settings"?"Settings":"How to play";}
  function closeMenu(){stopReplay();if(menu.open)menu.close();}
- settingsButton.onclick=()=>{if(demo||!running||done||menu.open)return;menuView("settings");$("cookieMenuTime").textContent=$("dayLabel").textContent;soundIcon();menu.showModal();};
+ settingsButton.onclick=()=>{if(demo||!running||done||menu.open)return;fx.stop("icing");menuView("settings");$("cookieMenuTime").textContent=$("dayLabel").textContent;soundIcon();menu.showModal();};
  $("cookieResume").onclick=closeMenu;$("cookieMenuClose").onclick=closeMenu;
  menu.addEventListener("cancel",e=>{e.preventDefault();closeMenu();});
  menu.addEventListener("close",()=>{stopReplay();if(running&&!done)settingsButton.focus({preventScroll:true});});
@@ -63,7 +65,7 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
   return `${names[o.shape]} · ${names[o.frost].toLowerCase()} frosting · ${[...(o.sprinkles?["rainbow sprinkles"]:["no sprinkles"]),...Object.entries(o.toppings).map(([k,n])=>`${n} ${names[k].toLowerCase()}`)].join(" + ")}`;
  }
  function refreshTicket(){
-  const p=people[index%people.length];$("customerName").textContent=p[0].toUpperCase();$("customerPortrait").innerHTML=portrait(p[1]);$("orderText").textContent=orderDescription(order);
+  const p=people[index%people.length];$("customerName").textContent=p[0].toUpperCase();$("customerPortrait").innerHTML=portrait(p[1]);const portraitEl=$("customerPortrait");portraitEl.classList.remove("customer-arrival");void portraitEl.offsetWidth;portraitEl.classList.add("customer-arrival");$("orderText").textContent=orderDescription(order);
   const shapeLabel=order.shape==="gingerbread"?"Gingerbread":names[order.shape];
   const sweets=Object.entries(order.toppings);
   const tile=(kind,label,extra="",quantity=0)=>`<div class="recipe-tile ${extra}" data-recipe="${kind}"><span class="recipe-visual">${previewIcon(kind)}${quantity?`<b class="recipe-quantity">×${quantity}</b>`:""}</span><span class="recipe-label">${label}</span></div>`;
@@ -88,8 +90,9 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
   const n=["cut","oven","frost","decorate"].indexOf(stage)+1;
   $("phaseCount").textContent=`0${n} / 04`;$("phaseCount").setAttribute("aria-label","Stage "+n+" of 4");$("stepTitle").textContent=stageNames[stage];
   $("ingredients").hidden=stage==="oven";$("ovenPanel").hidden=stage!=="oven";$("prepActions").hidden=!["frost","decorate"].includes(stage);
+  $("mainBtn").dataset.stage=stage;
   $("mainBtn").textContent={cut:"BAKE COOKIE",oven:"PULL FROM OVEN",frost:"DECORATE COOKIE",decorate:"SERVE COOKIE"}[stage];$("mainBtn").disabled=stage==="cut"&&!cookie.shape;
-  if(stage==="oven"){const max=order.bake+1.9;$("ovenSweetspot").style.left=`${(order.bake-standards.bakePerfect)/max*100}%`;$("ovenSweetspot").style.width=`${2*standards.bakePerfect/max*100}%`;}
+  if(stage==="oven"){const z=bakeZones(order.bake),track=$("ovenSweetspot");for(const k of ["amberStart","greenStart","greenEnd","amberEnd"])track.style.setProperty("--"+k,(z[k]/z.range*100)+"%");$("ovenFill").style.left="0%";$("heatLabel").textContent="BAKING";$("heatLabel").dataset.quality="low";$("bakePercent").textContent="0/25";}
   choices();hint();draw();requestAnimationFrame(fitBoard);
  }
  function newOrder(){cookie=newCookie();order=demo?makeOrder(index):orderStream();if(!demo&&!official&&index===0){try{sessionStorage.setItem("elf-cookie-previous-opening",orderSignature(order));}catch{}}stage="cut";selected=null;history=[];stroke=null;refreshTicket();refresh();}
@@ -108,12 +111,12 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
     try{avoidFirst=sessionStorage.getItem("elf-cookie-previous-opening")||"";}catch{}
     orderStream=createOrderStream(seed,{avoidFirst});
    }
-   audio.unlock();
+   audio.unlock();fx.unlock();
   }
   $("welcome").classList.remove("show");index=0;score=0;accepted=0;results=[];last=null;running=true;deadline=performance.now()+roundSeconds*1000;renderReceipts();newOrder();
  }
  function finish(){
-  if(done)return;done=true;running=false;stroke=null;closeMenu();audio.stopAll();$("dayLabel").textContent="0:00";$("mainBtn").disabled=true;
+  if(done)return;done=true;running=false;stroke=null;closeMenu();audio.stopAll();fx.stopAll();$("dayLabel").textContent="0:00";$("mainBtn").disabled=true;
   const details={served:index,accepted,rejected:index-accepted,accuracy:index?Math.round(results.reduce((a,r)=>a+r.quality,0)/index):0,best:results.reduce((a,r)=>Math.max(a,r.points),0)};
   $("finalScore").textContent=String(score);$("finalAccepted").textContent=String(accepted);$("finalServed").textContent=String(index);$("finalRejected").textContent=String(details.rejected);$("finalAccuracy").textContent=details.accuracy+"%";$("finalBest").textContent=String(details.best);$("endDay").classList.add("show");
   if(!demo&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"north-pole-pizzeria",attemptId:q.get("elfAttempt"),score,details},location.origin);
@@ -156,13 +159,15 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
   serveReward(r);
  }
  $("playBtn").onclick=start;
- $("mainBtn").onclick=()=>{
+ $("mainBtn").addEventListener("pointerdown",()=>{if(stage==="oven"&&canAct()){const now=performance.now();pressedBake=shownBake&&now-shownBake.at<=100?shownBake.seconds:(now-bakeStart)/1000;}});
+ $("mainBtn").addEventListener("pointercancel",()=>{pressedBake=null;});
+ $("mainBtn").onclick=e=>{
   if(!canAct()){if(running&&performance.now()>=deadline)finish();return}
-  if(stage==="cut"){if(!cookie.shape)return;stage="oven";bakeStart=performance.now();ovenDing=false;selected=null;history=[];audio.play('oven-close',{volume:.19});audio.loop('bake-sizzle',{volume:.11});}
-  else if(stage==="oven"){cookie.bake=(performance.now()-bakeStart)/1000;audio.stop('bake-sizzle');audio.play('oven-open',{volume:.17});stage="frost";selected=null;history=[];}
+  if(stage==="cut"){if(!cookie.shape)return;stage="oven";bakeStart=performance.now();shownBake=null;pressedBake=null;ovenDing=false;selected=null;history=[];audio.play('oven-close',{volume:.19});fx.start("oven");}
+  else if(stage==="oven"){const now=performance.now();cookie.bake=e?.detail>0&&pressedBake!==null?pressedBake:shownBake&&now-shownBake.at<=100?shownBake.seconds:(now-bakeStart)/1000;pressedBake=null;fx.stop("oven");audio.play('oven-open',{volume:.17});stage="frost";selected=null;history=[];}
   else if(stage==="frost"){stage="decorate";selected=null;history=[];audio.play('select',{volume:.14});}
   else {serve();return;}
-  stroke=null;refresh();
+  fx.stop("icing");stroke=null;refresh();
  };
  $("undoBtn").onclick=()=>{if(canAct()&&history.length){cookie=history.pop();hint();draw()}};
  $("resetBtn").onclick=()=>{if(!canAct())return;history.push(structuredClone(cookie));if(stage==="frost"){cookie.frost={};cookie.frostMarks=[];}if(stage==="decorate"){cookie.sprinkles={};cookie.sprinklePieces=[];cookie.sprinkleMarks=[];cookie.toppings=[];}hint();draw()};
@@ -174,7 +179,7 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
   e.preventDefault();const p=pointer(e);
   if(stage==="cut"){if(Math.hypot(p.x-.5,p.y-.5)<.45){cookie.shape=selected;audio.play('cut',{volume:.22});refresh();}return;}
   const before=structuredClone(cookie),isBrush=stage==="frost"||selected==="sprinkles";
-  if(isBrush){audio.play(selected==="sprinkles"?'collect':'select',{volume:.10,duration:.18});const count=cookie.frostMarks.length;stroke={id:e.pointerId,last:p,before,changed:apply(p),fresh:stage==="frost"&&cookie.frostMarks.length===count};if(stage==="frost"&&cookie.frostMarks.length>count)cookie.frostMarks.at(-1).start=true;try{canvas.setPointerCapture(e.pointerId)}catch{}}
+  if(isBrush){if(selected==="sprinkles")audio.play('collect',{volume:.10,duration:.18});else fx.start("icing");const count=cookie.frostMarks.length;stroke={id:e.pointerId,last:p,before,changed:apply(p),fresh:stage==="frost"&&cookie.frostMarks.length===count};if(stage==="frost"&&cookie.frostMarks.length>count)cookie.frostMarks.at(-1).start=true;try{canvas.setPointerCapture(e.pointerId)}catch{}}
   else if(apply(p)){history.push(before);audio.play('sweet',{volume:.13});}
   hint();draw();
  });
@@ -182,15 +187,18 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
   if(!canAct()||!stroke||stroke.id!==e.pointerId)return;
   e.preventDefault();const p=pointer(e),a=stroke.last,dist=Math.hypot(p.x-a.x,p.y-a.y),n=Math.max(1,Math.min(80,Math.ceil(dist/(stage==='frost'?.016:.025))));
   for(let i=1;i<=n;i++){const count=cookie.frostMarks.length;stroke.changed=apply({x:a.x+(p.x-a.x)*i/n,y:a.y+(p.y-a.y)*i/n})||stroke.changed;if(stroke.fresh&&cookie.frostMarks.length>count){cookie.frostMarks.at(-1).start=true;stroke.fresh=false;}}
-  stroke.last=p;hint();draw();
+  if(stage==="frost")fx.pulse();stroke.last=p;hint();draw();
  });
- function endStroke(e){if(stroke?.id!==e.pointerId)return;if(stroke.changed)history.push(stroke.before);stroke=null;hint();draw();}
+ function endStroke(e){if(stroke?.id!==e.pointerId)return;if(stroke.changed)history.push(stroke.before);fx.stop("icing");stroke=null;hint();draw();}
  canvas.addEventListener("pointerup",endStroke);canvas.addEventListener("pointercancel",endStroke);canvas.addEventListener("lostpointercapture",endStroke);
  function sweet(t,i){
   const x=t.x*W,y=t.y*H,r=W*.027;
   if(t.kind==="chocolate"){ctx.fillStyle="#693b29";ctx.beginPath();ctx.moveTo(x-r,y+r*.7);ctx.quadraticCurveTo(x-r,y-r*.5,x,y-r*1.2);ctx.quadraticCurveTo(x+r,y-r*.4,x+r,y+r*.7);ctx.quadraticCurveTo(x,y+r*1.3,x-r,y+r*.7);ctx.fill();disk(x-r*.24,y-r*.25,r*.24,"#a16a49");}
   else if(t.kind==="gummy"){const palette=["#f66d79","#ffbf56","#7cc86f","#b58bdf"],c=palette[i%4];disk(x-r*.43,y-r*.77,r*.38,c);disk(x+r*.43,y-r*.77,r*.38,c);disk(x,y-r*.25,r*.64,c);disk(x,y+r*.45,r*.75,c);disk(x-r*.65,y+r*.35,r*.31,c);disk(x+r*.65,y+r*.35,r*.31,c);disk(x-r*.36,y+r*1.02,r*.34,c);disk(x+r*.36,y+r*1.02,r*.34,c);disk(x-r*.2,y-r*.44,r*.19,"#ffffff88");}
   else {ctx.fillStyle="#ffd45f";ctx.strokeStyle="#b67d30";ctx.lineWidth=2;ctx.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r2=k%2?r*.48:r*1.12;const px=x+Math.cos(a)*r2,py=y+Math.sin(a)*r2;k?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath();ctx.fill();ctx.stroke();}
+ }
+ function shapePathOn(target,shape){
+  target.beginPath();shapes[shape].forEach(([x,y],i)=>i?target.lineTo(x*W,y*H):target.moveTo(x*W,y*H));target.closePath();
  }
  function icingContour(target){
   const corners=frostCorners(cookie.shape);target.beginPath();if(!corners.length)return;
@@ -203,7 +211,7 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
   // Build one continuous icing surface in a separate layer, never square tiles
   // or individual shaded dabs. Rounded clipping prevents sharp cookie corners
   // from becoming sharp icing corners.
-  icing.clearRect(0,0,W,H);icing.save();icingContour(icing);icing.clip();
+  icing.clearRect(0,0,W,H);icing.save();shapePathOn(icing,cookie.shape);icing.clip();icingContour(icing);icing.clip();
   icing.lineWidth=W*frostRadius*2;icing.lineCap="round";icing.lineJoin="round";
   let group=[];
   function pipe(){
@@ -216,6 +224,8 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
   }
   for(const m of cookie.frostMarks){const prev=group.at(-1);if(prev&&(m.start||m.kind!==prev.kind||Math.hypot(m.x-prev.x,m.y-prev.y)>.045))pipe();group.push(m);}pipe();
   icing.restore();
+  // Erode every actual cookie edge, including concave corners, to match coverage.
+  icing.save();icing.globalCompositeOperation="destination-out";icing.strokeStyle="#000";icing.lineWidth=2*icingInset*W;icing.lineJoin="round";shapePathOn(icing,cookie.shape);icing.stroke();icing.restore();
   // A single, gentle satin gradient across the entire icing surface. Subtle
   // raised edges are derived from the actual alpha silhouette, not the grid.
   icing.save();icing.globalCompositeOperation="source-atop";
@@ -238,7 +248,7 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
   ctx.save();ctx.shadowColor="#68452780";ctx.shadowBlur=11;ctx.shadowOffsetY=8;shapePath(cookie.shape);ctx.fillStyle=g;ctx.fill();ctx.restore();
   shapePath(cookie.shape);ctx.strokeStyle=raw?"#c39666":burnt?"#48271d":"#aa6a3d";ctx.lineWidth=5;ctx.stroke();
   ctx.save();shapePath(cookie.shape,.95);ctx.clip();for(let i=0;i<100;i++){const x=((i*97+13)%503)/503*W,y=((i*173+19)%509)/509*H;if(inside(cookie.shape,x/W,y/H,.95))disk(x,y,1.4+i%3*.4,"#8f54262d");}
-  ctx.restore();drawIcing();ctx.save();shapePath(cookie.shape,.90);ctx.clip();
+  ctx.restore();ctx.save();shapePath(cookie.shape);ctx.clip();drawIcing();ctx.restore();ctx.save();shapePath(cookie.shape);ctx.clip();
   const palette=["#ef5269","#ffd25b","#5d9de6","#b47be5","#fff6e1","#48bc85"];
   for(const p of cookie.sprinklePieces){const x=p.x*W,y=p.y*H,dx=Math.cos(p.angle)*p.length*W/2,dy=Math.sin(p.angle)*p.length*W/2;
    ctx.lineCap="round";ctx.lineWidth=5;ctx.strokeStyle="#5f412b40";ctx.beginPath();ctx.moveTo(x-dx,y-dy+1.5);ctx.lineTo(x+dx,y+dy+1.5);ctx.stroke();
@@ -249,7 +259,7 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
  function tick(){
   if(running&&!done){const left=Math.max(0,Math.ceil((deadline-performance.now())/1000));$("dayLabel").textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;$("dayLabel").classList.toggle("urgent",left<=15);if(menu.open)$("cookieMenuTime").textContent=$("dayLabel").textContent;
    if(left<=0){finish();return;}
-   if(stage==="oven"){const t=(performance.now()-bakeStart)/1000,range=order.bake+1.9;if(!ovenDing&&t>=order.bake-standards.bakePerfect){ovenDing=true;audio.play('oven-timer',{volume:.12,offset:.2,duration:.38});}$("ovenFill").style.width=`${Math.min(100,t/range*100)}%`;$("bakePercent").textContent=`${t.toFixed(1)}s`;$("heatLabel").textContent=t<order.bake-standards.bakePerfect?"BAKING":t<=order.bake+standards.bakePerfect?"PERFECT · REMOVE NOW":t<order.bake+1.05?"GETTING DARK":"BURNT";draw();}
+   if(stage==="oven"){const now=performance.now(),t=(now-bakeStart)/1000,z=bakeZones(order.bake),mark=bakeScore(order.bake,t);shownBake={seconds:t,at:now};if(!ovenDing&&mark===25){ovenDing=true;audio.play('oven-timer',{volume:.12,offset:.2,duration:.38});} $("ovenFill").style.left=`${Math.min(100,t/z.range*100)}%`; $("bakePercent").textContent=mark+"/25";const label=$("heatLabel");label.dataset.quality=mark===25?"perfect":mark>=standards.bakeMinimum?"close":"low";label.textContent=mark===25?"PERFECT · REMOVE":mark>=standards.bakeMinimum?(t<order.bake?"NEARLY READY":"SLIGHTLY OVER"):(t<order.bake?"UNDERBAKED":"OVERBAKED");draw();}
   }
   requestAnimationFrame(tick);
  }
@@ -267,7 +277,7 @@ import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
   await d.say("Read the cookie order. It tells you the shape, frosting colour and decorations.","#orderPreview");
   await d.say("Choose the requested cutter, then press it into the dough.",'[data-ingredient="star"]');await select("star");await d.press(canvas,160,pt(.5,.5));
   await d.say("Tap Bake Cookie to put it in the oven.","#mainBtn");await d.tapAction("#mainBtn",()=>$("mainBtn").click());
-  await d.say("Watch the bake meter and take the cookie out in the golden zone.","#ovenFill");
+  await d.say("Watch the bake meter and take the cookie out in the green zone.","#ovenSweetspot");
   while(stage==="oven"&&(performance.now()-bakeStart)/1000<order.bake-.10)await d.wait(25);
   await d.tapAction("#mainBtn",()=>$("mainBtn").click(),45);
   await d.say("Select the requested frosting and drag to cover the cookie.",'[data-ingredient="green"]');await select("green");

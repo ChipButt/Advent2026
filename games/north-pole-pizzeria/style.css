@@ -365,3 +365,49 @@ body.managed .topbar{display:none}
  .recipe-label,.recipe-sweet .recipe-label{font-size:9px}
  .recipe-quantity{font-size:19px}
 }
+
+/* V11: restore customers and readable order headings, even in portrait mode. */
+.orderTicket .ticketTop{font:900 24px/1 'Barlow Condensed',Nunito,sans-serif;letter-spacing:.45px;color:#5b4636}
+.orderTicket .ticketTop span,.orderTicket .ticketTop .ticketApostrophe{font:inherit;color:inherit;letter-spacing:inherit}
+.orderTicket .ticketTop b{color:#923f34}
+.customerPortrait.customer-arrival{animation:customerArrival .28s ease-out,customerBob 3s .28s ease-in-out infinite}
+@keyframes customerArrival{from{transform:translate(-50%,65%)}to{transform:translate(-50%,0)}}
+@media(max-width:720px){
+ .counter{position:relative;height:185px;grid-template-columns:minmax(0,1fr) minmax(91px,29%);gap:5px}
+ .customerWindow{display:block;position:absolute;z-index:2;left:11px;top:9px;width:47px;height:51px;border-width:3px;border-bottom-width:4px;border-radius:22px 22px 5px 5px;pointer-events:none}
+ .customerWindow .customerPortrait{width:47px;height:49px;bottom:0}
+ .customerWindow .windowSill{height:4px}
+ .orderTicket{grid-column:1;grid-row:1}
+ .completedOrders{grid-column:2;grid-row:1}
+ .orderTicket .ticketTop{min-height:50px;display:flex;align-items:center;padding-left:53px;padding-bottom:3px;font-size:21px;letter-spacing:0;white-space:nowrap}
+ .orderTicket .ticketTop span{white-space:normal}
+ .recipe-tile{gap:1px}
+}
+@media(max-width:365px){
+ .counter{grid-template-columns:minmax(0,1fr) 87px}
+ .orderTicket .ticketTop{font-size:19px}
+}
+@media(max-width:720px) and (max-height:610px){
+ .counter{height:164px}
+ .customerWindow{width:41px;height:43px;left:9px;top:8px}
+ .customerWindow .customerPortrait{width:43px;height:45px}
+ .orderTicket .ticketTop{min-height:42px;padding-left:47px;font-size:19px}
+}
+/* Dedicated stage-coloured action surface; no red pixels under non-cut snow. */
+body #mainBtn,body.elf-frost-ui #mainBtn{
+ position:relative;isolation:isolate;overflow:hidden;border-image:none!important;border:1px solid #245e45!important;border-radius:12px!important;
+ background:linear-gradient(180deg,#4d9a71,#286b50)!important;box-shadow:0 3px 0 #205340!important;color:#fff!important;
+ padding:13px 12px 6px!important;min-height:44px;line-height:1.1;text-shadow:0 1px 2px #17432d!important;
+}
+body #mainBtn[data-stage="cut"],body.elf-frost-ui #mainBtn[data-stage="cut"]{background:linear-gradient(#ce6056,#a33536)!important;border-color:#862d31!important;box-shadow:0 3px 0 #73262b!important}
+body #mainBtn::before{content:"";position:absolute;z-index:-1;inset:0 0 auto;height:11px;background:radial-gradient(circle at 11% 45%,#d2e9f4 0 1px,transparent 2px),radial-gradient(circle at 76% 65%,#c6e5f1 0 1px,transparent 2px),linear-gradient(#fff 55%,#e1f3fa);clip-path:polygon(0 0,100% 0,100% 64%,93% 88%,87% 60%,78% 76%,68% 100%,61% 61%,52% 84%,40% 66%,33% 100%,24% 75%,14% 87%,7% 60%,0 83%);pointer-events:none}
+body #mainBtn:disabled,body.elf-frost-ui #mainBtn:disabled{background:linear-gradient(#b4bbb5,#859489)!important;border-color:#788779!important;box-shadow:0 2px 0 #67786b!important;color:#fff!important;opacity:1!important}
+body #mainBtn:active:not(:disabled){transform:translateY(2px);box-shadow:0 1px 0 #205340!important}
+@media(max-width:720px) and (max-height:610px){body #mainBtn,body.elf-frost-ui #mainBtn{min-height:39px;padding:11px 10px 5px!important}}
+.ovenTrack{height:28px;border:2px solid #fff9e9;border-radius:8px;background:#fff9e9;overflow:hidden;isolation:isolate}
+#ovenSweetspot{position:absolute;inset:0;left:0;width:100%;height:100%;z-index:1;border:0;border-radius:4px;background:linear-gradient(to right,#b95a4a 0 var(--amberStart,60%),#dfb04c var(--amberStart,60%) var(--greenStart,65%),#23934f var(--greenStart,65%) var(--greenEnd,75%),#dfb04c var(--greenEnd,75%) var(--amberEnd,80%),#b95a4a var(--amberEnd,80%) 100%)}
+#ovenFill{position:absolute;z-index:3;top:0;bottom:0;left:0;width:4px!important;height:100%;background:#fff!important;box-shadow:0 0 0 1px #233b30,0 0 3px #172e26;transform:translateX(-50%);transition:none!important;border-radius:1px}
+.ovenText strong[data-quality="perfect"]{color:#16733d}
+.ovenText strong[data-quality="close"]{color:#8a5b11}
+.ovenText strong[data-quality="low"]{color:#9d443a}
+.ovenText #bakePercent{font-variant-numeric:tabular-nums;font-weight:900}
