@@ -8,13 +8,14 @@
   const RACE_MOVES=24, ICE_BONUS=1000;
   let seed=0, reported=false;
   document.body.classList.toggle("elf-managed",managed);
+  document.body.classList.toggle("elf-embedded",managed&&window.parent!==window);
   document.body.classList.toggle("elf-official",official);
   // A single animation language for the entire match → resolve → fall loop.
   // Clear/morph must be long enough to read, while completed moves have no
   // arbitrary dead waits. Durations in milliseconds (normal-motion mode).
   const MOTION=Object.freeze({
     swap:235,invalid:260,invalidPreview:200,
-    clear:260,merge:355,form:340,
+    clear:325,merge:390,form:420,
     fallBase:235,fallPerPixel:.85,fallMaximum:630,
     beam:310,burst:400,settle:65,celebrate:340
   });
@@ -22,12 +23,12 @@
   const svg=(body,defs="")=>"data:image/svg+xml;charset=utf-8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><defs>'+defs+'</defs>'+body+'</svg>');
   const g=(id,a,b)=>'<linearGradient id="'+id+'" x1="0%" y1="0%" x2="70%" y2="100%"><stop stop-color="'+a+'"/><stop offset="1" stop-color="'+b+'"/></linearGradient>';
   const sweets=[
-    ['<circle cx="50" cy="53" r="36" fill="url(#base)" stroke="#a85b30" stroke-width="2"/><circle cx="50" cy="49" r="32" fill="none" stroke="url(#pink)" stroke-width="22"/><circle cx="50" cy="50" r="12" fill="none" stroke="#b55c38" stroke-width="2"/><path d="M25 30l5 4m25-12 3 6m19 14-6 2M27 62l5-3m33 14 5-4m-23-2 1 5" stroke="#fff7d4" stroke-width="4" stroke-linecap="round"/><path d="M35 23l5 2m34 33-5-2m-12 15-2 4" stroke="#40d4ca" stroke-width="4" stroke-linecap="round"/>',g("base","#eec77c","#ba682c")+g("pink","#ffb2d8","#dd397c")],
+    ['<path d="M50 9 61 34 88 37 68 56 73 83 50 70 27 83 32 56 12 37 39 34Z" fill="url(#biscuit)" stroke="#915025" stroke-width="4" stroke-linejoin="round"/><path d="M50 20 58 41 79 43 63 57 67 74 50 64 33 74 37 57 21 43 42 41Z" fill="url(#icing)" stroke="#fff5dc" stroke-width="2" stroke-linejoin="round"/><path d="M40 48l4 4m12-8 5 4m-13 11 5-4" stroke="#d94a50" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="36" r="3" fill="#258c6d"/>',g("biscuit","#ffd899","#bd7238")+g("icing","#fffce7","#efcc88")],
     ['<path d="M36 85V34a19 19 0 0 1 38 0v5" fill="none" stroke="#983d40" stroke-width="21" stroke-linecap="round"/><path d="M36 84V34a19 19 0 0 1 38 0v5" fill="none" stroke="url(#white)" stroke-width="17" stroke-linecap="round"/><path d="M36 84V34a19 19 0 0 1 38 0v5" fill="none" stroke="#e83c48" stroke-width="17" stroke-dasharray="12 13"/><path d="M31 78V34a24 24 0 0 1 25-24" fill="none" stroke="#fff" stroke-opacity=".65" stroke-width="3" stroke-linecap="round"/>',g("white","#fff","#e6d5c6")],
-    ['<rect x="44" y="68" width="12" height="25" rx="6" fill="#e2a965" stroke="#a36a32" stroke-width="2"/><rect x="24" y="10" width="52" height="66" rx="22" fill="url(#mint)" stroke="#177c83" stroke-width="2"/><path d="M28 48q22 10 44-3v11q-24 13-44 1z" fill="#b7f8e4" opacity=".8"/><path d="M34 35V29q0-11 13-13" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".8"/>',g("mint","#91f7da","#159f9e")],
-    ['<circle cx="50" cy="52" r="36" fill="url(#cookie)" stroke="#9b5429" stroke-width="3"/><circle cx="50" cy="49" r="29" fill="none" stroke="#ffe0a0" stroke-width="2" stroke-dasharray="3 5"/><path d="M50 25l7 14 16 2-12 11 3 16-14-8-14 8 3-16-12-11 16-2z" fill="url(#icing)" stroke="#fff8de" stroke-width="2"/><circle cx="28" cy="56" r="3" fill="#8b4a2d"/><circle cx="69" cy="34" r="3" fill="#8b4a2d"/><circle cx="65" cy="70" r="3" fill="#8b4a2d"/>',g("cookie","#ffd99a","#be6a31")+g("icing","#fff5df","#f2c575")],
-    ['<path d="M28 49h44L53 91q-3 5-6 0z" fill="url(#cone)" stroke="#9e6032" stroke-width="2"/><path d="M35 58l25 19m-20-4 24-17m-23 25 14-13" stroke="#b8793e" stroke-width="2" opacity=".65"/><path d="M20 48c0-9 6-15 14-17-2-14 7-24 19-24 15 0 25 12 23 25 9 3 12 9 11 16-1 8-12 11-18 7-6 5-14 4-19 0-6 5-14 4-19 0-7 2-11-2-11-7z" fill="url(#berry)" stroke="#6d49a4" stroke-width="2"/><path d="M42 29q2-12 13-13" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7" fill="none"/>',g("cone","#ffe2a0","#c58345")+g("berry","#dbc9ff","#8553c9")],
-    ['<path d="M19 51h62L71 84H29z" fill="url(#cup)" stroke="#355fba" stroke-width="2"/><path d="M34 56l5 21m11-21v23m16-23-5 21" stroke="#a5dafa" stroke-width="3" stroke-linecap="round"/><path d="M19 50c-1-8 5-13 13-15-4-8 0-15 10-18 0-8 9-13 18-9 8 4 7 13 4 16 12 0 17 7 13 15 10 3 12 12 6 16H20z" fill="url(#cream)" stroke="#d09248" stroke-width="2"/><path d="M33 36q17 5 33-3M38 22q9 5 19 0" stroke="#fff5d8" fill="none" stroke-width="4" stroke-linecap="round"/><circle cx="60" cy="10" r="7" fill="#e63e4b" stroke="#ac2540" stroke-width="1.5"/>',g("cup","#7cc9ff","#3b66c4")+g("cream","#fff8d8","#f0ba5f")]
+    ['<path d="M26 31 8 21 13 50 8 79 27 69M74 31 92 21 87 50 92 79 73 69" fill="url(#wrap)" stroke="#16664e" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 32 24 43m-11 25 11-11m63-25-11 11m11 25-11-11" fill="none" stroke="#a8f4c9" stroke-width="3" stroke-linecap="round"/><rect x="24" y="23" width="52" height="54" rx="22" fill="url(#wrap)" stroke="#16664e" stroke-width="3"/><path d="M34 42q6-13 19-12" fill="none" stroke="#e2fff1" stroke-width="5" stroke-linecap="round"/><path d="M28 54 65 29m-30 42 38-26" stroke="#fff9d5" stroke-width="7" opacity=".9"/>',g("wrap","#76e2a9","#168a65")],
+    ['<path d="M50 6c-14 0-23 10-23 22 0 5 2 9 5 13L13 51c-7 5-4 15 4 15 3 0 7-2 14-6l-6 22c-3 10 10 15 15 6l10-18 10 18c5 9 18 4 15-6l-6-22c7 4 11 6 14 6 8 0 11-10 4-15L68 41c3-4 5-8 5-13C73 16 64 6 50 6z" fill="url(#ginger)" stroke="#8d4927" stroke-width="3"/><path d="M39 33q11 11 22 0M12 57l9 2m58 0 9-2M29 79l9 3m24 0 9-3" stroke="#fff1db" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="42" cy="24" r="3" fill="#fff"/><circle cx="58" cy="24" r="3" fill="#fff"/><circle cx="50" cy="49" r="4" fill="#ce4050"/><circle cx="50" cy="60" r="4" fill="#268763"/>',g("ginger","#e5a264","#a75e31")],
+    ['<circle cx="50" cy="52" r="36" fill="url(#mint)" stroke="#a1436e" stroke-width="2.5"/><circle cx="50" cy="52" r="32" fill="#fff4f3"/><g fill="url(#mint)"><path d="M50 52Q44 30 66 23Q87 36 50 52"/><path d="M50 52Q72 46 79 68Q66 89 50 52"/><path d="M50 52Q56 74 34 81Q13 68 50 52"/><path d="M50 52Q28 58 21 36Q34 15 50 52"/></g><circle cx="50" cy="52" r="32" stroke="#ffffff" stroke-opacity=".65" stroke-width="2" fill="none"/><path d="M27 37q4-9 12-12" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>',g("mint","#eea5e6","#ad3f98")],
+    ['<path d="M14 55c0-23 15-39 36-39s36 16 36 39v9c0 16-72 16-72 0z" fill="url(#pudding)" stroke="#593223" stroke-width="3"/><g fill="#ecc091"><circle cx="30" cy="51" r="3"/><circle cx="62" cy="56" r="3"/><circle cx="45" cy="64" r="3"/><circle cx="73" cy="47" r="2.5"/></g><path d="M17 43c3-17 16-27 33-27s30 10 33 27c-7 5-12-6-20 0-7 5-8 11-15 6-7-5-9-9-17-4-5 4-9 1-14-2z" fill="url(#cream)" stroke="#e7cda4" stroke-width="2"/><path d="M49 20 33 8q-3 12 13 15M51 20 67 8q3 12-13 15" fill="#288d61" stroke="#14583a" stroke-width="2"/><circle cx="50" cy="17" r="5" fill="#d64547"/><circle cx="44" cy="21" r="4" fill="#e45151"/><circle cx="56" cy="21" r="4" fill="#b9233c"/>',g("pudding","#a65e34","#573024")+g("cream","#fffdf1","#e5cda7")]
   ];
   const ART=sweets.map(([b,d])=>svg(b,d));
   const powers=Object.fromEntries(["row","col","burst"].map(k=>[k,sweets.map(([b,d])=>{
@@ -36,7 +37,7 @@
     return svg(b+'<circle cx="50" cy="50" r="45" fill="none" stroke="'+colour+'" stroke-width="4" stroke-dasharray="8 4"/>'+mark,d);
   })]));
   const GLASS=svg('<rect x="3" y="3" width="94" height="94" rx="13" fill="#b8f1ff" fill-opacity=".15" stroke="#eaffff" stroke-width="5"/><path d="M8 31l23-23m-13 69 59-59M69 92l23-23" stroke="#fff" stroke-opacity=".65" stroke-width="4" stroke-linecap="round"/><path d="M8 12l15 9-2 13 14 9M93 83l-19-7-8 8" stroke="#77d3f6" stroke-width="2" fill="none"/>');
-  const NAMES=["ICED DOUGHNUTS","CANDY CANES","ICE LOLLIES","BISCUITS","ICE CREAMS","FROSTED SUNDAES"];
+  const NAMES=["FESTIVE STAR BISCUITS","CANDY CANES","WRAPPED MINTS","GINGERBREAD MEN","PEPPERMINT SWIRLS","CHRISTMAS PUDDINGS"];
   const FX_ART={row:"assets/fx/row.svg",col:"assets/fx/col.svg",burst:"assets/fx/burst.svg"};
   function spriteUrl(piece){return piece.s?powers[piece.s][piece.t]:ART[piece.t];}
   const REDUCED_MOTION = !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
@@ -177,12 +178,12 @@
     $("bestValue").textContent=(settings.levelBest[currentLevel]||0).toLocaleString("en-GB");
     let label="";
     if(level.kind==="collect")label="COLLECT "+NAMES[level.target];
-    else if(level.kind==="ice")label="BREAK ALL THE ICE";
+    else if(level.kind==="ice")label="CLEAR FROZEN TILES";
     else label="REACH THE SCORE";
     $("missionLabel").textContent=label;
     $("missionIcon").src=level.kind==="collect"?ART[level.target]:level.kind==="ice"?GLASS:ART[0];
     $("movesValue").classList.toggle("lowMoves",moves<=5);
-    $("missionProgress").textContent=managed&&progress>=goal?"BONUS EARNED":progress.toLocaleString("en-GB")+" / "+goal.toLocaleString("en-GB");
+    $("missionProgress").textContent=managed&&progress>=goal?"BONUS EARNED":level.kind==="ice"?Math.max(0,goal-progress)+" ICE HITS LEFT":progress.toLocaleString("en-GB")+" / "+goal.toLocaleString("en-GB");
     $("missionFill").style.width=(Math.min(1,progress/goal)*100)+"%";
     if(managed)return;
     const thresholds=[0.35,0.65,0.9];
@@ -247,18 +248,13 @@
       for(const kind of ["row","col","burst"])cell.classList.toggle("power-"+kind,piece?.s===kind);
       cell.setAttribute("aria-label","Row "+(1+Math.floor(i/N))+", column "+(1+i%N)+": "+
         (piece?NAMES[piece.t].toLowerCase():"empty")+(piece?.s?", "+piece.s+" power":"")+(ice[i]?", ice "+ice[i]:""));
-      let glass=cell.querySelector(".iceOverlay");
-      if(ice[i]){
-        if(!glass){
-          glass=document.createElement("img");
-          glass.className="iceOverlay";glass.src=GLASS;glass.alt="";glass.draggable=false;
-          cell.appendChild(glass);
-        }
-      }else if(glass)glass.remove();
+      cell.classList.toggle("frozen-tile",ice[i]>0);
+      cell.classList.toggle("deep-ice",ice[i]>1);
+      cell.querySelector(".iceOverlay")?.remove();
       let badge=cell.querySelector(".iceBadge");
       if(ice[i]>1){
         if(!badge){badge=document.createElement("span");badge.className="iceBadge";cell.appendChild(badge);}
-        badge.textContent=String(ice[i]);
+        badge.textContent=String(ice[i]);badge.setAttribute("aria-label",ice[i]+" hits left");
       }else if(badge)badge.remove();
     }
   }
@@ -293,6 +289,7 @@
         if(!node)continue;
         const cell=cellAt(i),target=converging.get(i);
         cell.classList.add("sweet-ping");
+        matchSparkle(i,converging.has(i),ice[i]>0);
         marked.push(cell);
         if(!node.animate)continue;
         let frames,duration;
@@ -311,8 +308,8 @@
           duration=MOTION.clear;
           frames=[
             {transform:"scale(1)",opacity:1,offset:0},
-            {transform:"scale(1.15)",opacity:1,offset:.34},
-            {transform:"scale(1.21)",opacity:.9,offset:.55},
+            {transform:"scale(1.19)",opacity:1,offset:.29},
+            {transform:"scale(1.25)",opacity:1,offset:.46},
             {transform:"scale(.1)",opacity:0,offset:1}
           ];
         }
@@ -333,6 +330,35 @@
     }
     for(const effect of effects)effect.cancel();
     for(const cell of marked)cell.classList.remove("sweet-ping","is-merging");
+  }
+  // Separate overlay, so sparkles remain visible through gravity and cell clipping.
+  function matchSparkle(index,big=false,frozen=false){
+    if(REDUCED_MOTION)return;
+    const cell=cellAt(index),layer=$("rewardLayer");if(!cell||!layer)return;
+    const a=cell.getBoundingClientRect(),b=layer.getBoundingClientRect();
+    const spark=document.createElement("span");spark.className="matchBurst"+(big?" bigBurst":"")+(frozen?" frostBurst":"");
+    spark.style.left=(a.left-b.left+a.width/2)+"px";spark.style.top=(a.top-b.top+a.height/2)+"px";
+    spark.style.setProperty("--burst-size",a.width*(big?1.65:1.2)+"px");
+    const ring=document.createElement("i");ring.className="rewardRing";spark.appendChild(ring);
+    for(let k=0;k<(big?8:5);k++){
+      const star=document.createElement("i");star.className="rewardStar";star.style.setProperty("--angle",(k*360/(big?8:5)+12)+"deg");star.style.setProperty("--reach",(a.width*(big?.78:.54))+"px");spark.appendChild(star);
+    }
+    layer.appendChild(spark);setTimeout(()=>spark.remove(),620);
+  }
+  function matchChime(chain,size,power){
+    if(!settings.sound)return;
+    try{
+      const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;
+      if(!audioContext)audioContext=new Audio();
+      if(audioContext.state==="suspended")audioContext.resume().catch(()=>{});
+      const t=audioContext.currentTime,base=659.25*Math.pow(2,Math.min(chain-1,4)/12);
+      const steps=power||size>=5?[0,4,7,12]:[0,7,12];
+      steps.forEach((semitone,k)=>{
+        const start=t+k*.042,f=base*Math.pow(2,semitone/12),o=audioContext.createOscillator(),v=audioContext.createGain();
+        o.type="sine";o.frequency.value=f;v.gain.setValueAtTime(.001,start);v.gain.exponentialRampToValueAtTime(.085/(1+k*.25),start+.012);v.gain.exponentialRampToValueAtTime(.001,start+.22);
+        o.connect(v);v.connect(audioContext.destination);o.start(start);o.stop(start+.23);
+      });
+    }catch(_){}
   }
   function toast(message,ms=1100) {
     const el=$("gameToast");clearTimeout(toastTimer);
@@ -484,7 +510,7 @@
     const bounds=cell.getBoundingClientRect(),holder=root.getBoundingClientRect();
     const el=document.createElement("span");
     el.className="scoreFloat";
-    el.textContent=chain>1?"COMBO ×"+chain:"+"+points;
+    el.textContent=chain>1?"×"+chain+"  +"+points.toLocaleString("en-GB"):"+"+points.toLocaleString("en-GB");
     el.style.left=(bounds.left-holder.left+bounds.width/2)+"px";
     el.style.top=(bounds.top-holder.top+bounds.height/2)+"px";
     el.style.color=chain>1?"#ffe873":"#ffffff";
@@ -544,6 +570,7 @@
       const art=sprite.querySelector(".candy");
       if(!art)continue;
       sprite.classList.add("special-born");
+      matchSparkle(index,true,false);
       born.push(sprite);
       if(!REDUCED_MOTION&&art.animate){
         const anim=art.animate([
@@ -554,7 +581,7 @@
         ],{duration:MOTION.form,easing:"cubic-bezier(.19,.73,.25,1)",fill:"both"});
         running.push(anim);
       }
-      tone(piece.s==="burst"?1040:880,.16);
+      matchChime(2,piece.s==="burst"?5:4,true);
     }
     if(running.length){
       await Promise.all(running.map(anim=>anim.finished.catch(()=>{})));
@@ -623,7 +650,7 @@
       clearedTotal+=clear.size;
       if(chain>2)toast("CHAIN ×"+chain,570);
       const earned=clear.size*(60+Math.min(chain,6)*20)+Math.max(0,clear.size-3)*15+spawns.size*100+activated.size*150;
-      if(chain>1 || clear.size>=5)showScoreFloat([...clear][Math.floor(clear.size/2)],earned,chain);
+      showScoreFloat([...clear][Math.floor(clear.size/2)],earned,chain);
       for(const index of clear){
         if(ice[index]>0){
           ice[index]--;
@@ -634,8 +661,8 @@
       }
       score+=Math.max(0,clear.size-3)*15+spawns.size*100+activated.size*150;
       if(LEVELS[currentLevel].kind==="score")progress=score;
-      tone(Math.min(920,425+chain*110),.09);
-      if(chain===1)vibrate();
+      matchChime(chain,clear.size,spawns.size+activated.size>0);
+      if(chain===1||activated.size)vibrate();
       playPowerEffects(activated);
       await clearMatches(clear,merging);
       if(currentGeneration!==generation)return;

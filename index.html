@@ -54,6 +54,18 @@ if (location.hostname === "chipbutt.github.io" && /^\/Advent2026\/?$/.test(locat
 #raceDialog.potion-race:has(#raceSettings[hidden]) .race-head{grid-template-columns:minmax(0,1fr) auto}
 #raceSettings img{width:20px;height:20px;filter:brightness(.45) saturate(.7)}
 </style>
+<style>
+/* Snowy Sweets uses the common race banner, never a second game header. */
+#raceDialog.sweets-race .race-head{grid-template-columns:minmax(0,1fr) minmax(58px,90px) auto!important;grid-template-rows:auto!important;gap:5px!important;min-height:52px!important;padding:4px 6px!important;background:linear-gradient(#fff,#cde7f6)!important}
+#raceDialog.sweets-race #raceTitle{font:700 clamp(14px,4vw,20px)/1.05 Fredoka,system-ui,sans-serif!important;color:#23415d!important;white-space:normal}
+#raceDialog.sweets-race #raceType{font-size:9px!important;line-height:1.1;color:#3c6888!important}
+#raceDialog.sweets-race .race-brand{height:40px!important}
+#raceDialog.sweets-race .race-actions{gap:4px;justify-content:flex-end}
+#raceDialog.sweets-race .race-head #quitRace{border:1px solid transparent!important;border-image:var(--frost-red) 40 40 32 40 fill / 11px 12px 10px 12px / 0 stretch!important;background-color:#b4374d;color:white!important;min-height:42px!important;padding:7px 9px 10px!important;font:750 12px/1 system-ui,sans-serif!important;white-space:nowrap}
+#raceDialog.sweets-race .race-head #raceSettings{width:40px!important;min-width:36px!important;height:42px!important;padding:7px!important;border:1px solid #9ac6e0!important;border-bottom:4px solid #5d91b3!important;border-image:none!important;border-radius:9px!important;background:linear-gradient(#f6fcff,#a9d2ed)!important}
+#raceDialog.sweets-race #raceSettings[hidden],#raceDialog.sweets-race #raceHudMirror[hidden]{display:none!important}
+@media(max-width:350px){#raceDialog.sweets-race .race-head{grid-template-columns:minmax(0,1fr) 51px auto!important;gap:3px!important}#raceDialog.sweets-race .race-head #quitRace{font-size:11px!important;padding-inline:6px!important}}
+</style>
 </head><body class="elf-cozy-ui elf-w3 elf-frost-ui">
 <div id="workshopRibbon" class="workshop-ribbon" hidden>WORKSHOP W10.11 · ALL EVENTS UNLOCKED · NO LIVE DATA</div>
 <div class="app-shell">
@@ -140,5 +152,5 @@ if (location.hostname === "chipbutt.github.io" && /^\/Advent2026\/?$/.test(locat
     </nav>
   </section>
 </dialog><div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="./config.js?v=live-test-1"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=1" defer></script><script src="./games/jigsaw/scoring.js?v=1" defer></script><script src="./games/jigsaw/catalog.js?v=1" defer></script><script src="./games/jigsaw/picker.js?v=1" defer></script><script src="./app.js?v=syrup-v4" defer></script>
+<script src="./config.js?v=live-test-1"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=1" defer></script><script src="./games/jigsaw/scoring.js?v=1" defer></script><script src="./games/jigsaw/catalog.js?v=1" defer></script><script src="./games/jigsaw/picker.js?v=1" defer></script><script src="./app.js?v=snowy-sweets-v15" defer></script>
 </body></html>
