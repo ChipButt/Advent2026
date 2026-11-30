@@ -619,13 +619,43 @@ function updateDemoNav(){
 // Stable virtual viewports sized for the full gameplay UI, not a cropped recording.
 const demoDimensions=Object.freeze({"tiny-ski-run":[390,1000],"jigsaw":[340,350],"santa-letter-sort":[390,690],"chimney-drop-in":[390,620],"santas-sorting-shift":[390,620],"word-salad":[390,665],"fourfold":[390,600],"bridgebound":[390,560]});
 function demoSize(g){return demoDimensions[g]||[390,540]}
+// Crop only a measured, separate HUD band, never the interactive board or controls.
+const demoHudFrames=Object.freeze({"workshop-watch":"#gameCanvas","santa-invaders":"#game","christmas-dash":"#world","snowy-crossing":"#game","santas-arrow-escape":"#board","christmas-village-hunt":"#world"});
+function demoHudCrop(frame,height){
+ const boardSelector=demoHudFrames[frame.dataset.game];
+ if(!boardSelector||frame.dataset.keepHud==="true")return 0;
+ try{
+  const doc=frame.contentDocument,header=doc?.querySelector("header.hud,header#hud"),board=doc?.querySelector(boardSelector);
+  if(!header||!board)return 0;
+  const h=header.getBoundingClientRect(),b=board.getBoundingClientRect();
+  if(h.height<=0||b.height<=0||h.top< -1||h.top>24||b.top<h.bottom-1)return 0;
+  // A HUD overlaid on gameplay, or a target near it, must remain in frame.
+  const trim=Math.max(0,Math.min(h.bottom-5,b.top-8,height*.14,72));
+  const target=Number(frame.dataset.focusY);
+  if(frame.dataset.focusY!==undefined&&Number.isFinite(target)&&target*height<trim+55)return 0;
+  return trim;
+ }catch(e){return 0;}
+}
+function demoFitGeometry(stageWidth,stageHeight,width,height,game,trim=0){
+ const full=Math.min(stageWidth/width,stageHeight/height);
+ if(game==="tiny-ski-run")return {scale:stageWidth/width,shift:0};
+ trim=Math.max(0,Math.min(trim,height-1));
+ const close=Math.min(stageWidth/width,stageHeight/(height-trim));
+ if(close<=full+.015)return {scale:full,shift:0};
+ return {scale:close,shift:trim*close/2};
+}
+function setDemoFocus(frame,data){
+ if(!frame)return;
+ const text=String(data?.text||"");
+ frame.dataset.keepHud=String(/\b(score|scoring|points?|timer|time|lives?|hearts?|health|level|wave|rank|progress|counter|hud|speed|combo|coins?|energy|shield|remaining)\b/i.test(text));
+ if(Number.isFinite(data?.anchor?.y))frame.dataset.focusY=String(data.anchor.y);else delete frame.dataset.focusY;
+}
 function fitEntryDemo(){
  const d=demoStage;if(!d.clientWidth||!d.clientHeight)return;
  for(const frame of d.querySelectorAll("iframe")){
   const width=Number(frame.dataset.demoWidth)||390,height=Number(frame.dataset.demoHeight)||540;
-  // Tiny Ski is a close-up, not a full-screen recording. Fill the stage width and crop vertically.
-  const scale=frame.dataset.game==="tiny-ski-run"?d.clientWidth/width:Math.min(d.clientWidth/width,d.clientHeight/height);
-  const transform="translate(-50%,-50%) scale("+scale+")";
+  const {scale,shift}=demoFitGeometry(d.clientWidth,d.clientHeight,width,height,frame.dataset.game,demoHudCrop(frame,height));
+  const transform="translate(-50%,calc(-50% - "+shift+"px)) scale("+scale+")";
   frame.style.transform=transform;frame.style.setProperty("--demo-fit",transform);
  }
 }
@@ -673,7 +703,7 @@ function warmAdjacent(){
 function playGoal(data){
  const token=demoSerial,goal=entryGoals[state.selected.game.key];
  demoStep=Number(data.id)||demoStep+1;demoTotal=demoStep;demoPending=0;demoAtGoal=true;updateDemoNav();warmAdjacent();
- demoCaption={text:goal,anchor:null};void guidedStep(demoCaption).then(()=>{
+ demoCaption={text:goal,anchor:null};setDemoFocus(activeDemo?.frame,demoCaption);fitEntryDemo();void guidedStep(demoCaption).then(()=>{
   if(token!==demoSerial||state.selected?.step!=="how"||demoManual||demoPending)return;
   demoTimeout=setTimeout(()=>{if(token===demoSerial&&state.selected?.step==="how"&&!demoManual&&!demoPending)startEntryDemo(1,false,true);},Math.max(4200,Math.min(6500,1800+goal.length*45)));
  });
@@ -691,7 +721,7 @@ function activateWarm(record){
  demoStage.classList.add("is-ready");$("demoLoading").classList.remove("guided-text-fallback");$("demoLoading").hidden=true;$("eventDescription").hidden=true;
  if(!eventModal.open){eventModal.showModal();$("entryStepTitle").focus({preventScroll:true});}
  fitEntryDemo();
- const data=record.data;record.currentStep=Number(data.id)||record.target;
+ const data=record.data;record.currentStep=Number(data.id)||record.target;setDemoFocus(record.frame,data);fitEntryDemo();
  if(data.type==="elf-demo-replay")playGoal(data);
  else{demoStep=Number(data.id)||record.target;demoAtGoal=false;demoCaption=data;updateDemoNav();void guidedStep(data);}
  sendDemo(record,"elf-demo-activate",{manual:demoManual});
@@ -754,7 +784,7 @@ window.addEventListener("message",event=>{
    pendingDemo=null;demoPending=0;
   }
   if(data.type==="elf-demo-replay"){playGoal(data);return;}
-  demoStep=id||demoStep+1;demoPending=0;demoAtGoal=false;demoCaption=data;updateDemoNav();void guidedStep(data);warmAdjacent();
+  demoStep=id||demoStep+1;demoPending=0;demoAtGoal=false;demoCaption=data;setDemoFocus(record.frame,data);fitEntryDemo();updateDemoNav();void guidedStep(data);warmAdjacent();
  }
  // Completion of an action isn't arrival at the next instruction.
  if(data.type==="elf-demo-error"&&!pendingDemo){clearTimeout(demoTimeout);demoPending=0;updateDemoNav();$("demoLoading").textContent="This demonstration stopped. Try another instruction.";$("demoLoading").hidden=false;}
