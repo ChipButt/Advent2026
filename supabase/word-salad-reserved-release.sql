@@ -19,6 +19,15 @@ create table if not exists elf_word_salad_private.allocations (
  unique(player_id,difficulty,slot)
 );
 create index if not exists word_salad_day_slot on elf_word_salad_private.allocations(race_day,difficulty,slot);
+-- A stable lane guarantees distinct daily boards for the first 24 players per difficulty.
+create table if not exists elf_word_salad_private.lanes (
+ player_id uuid not null references public.profiles(id) on delete cascade,
+ difficulty text not null check(difficulty in ('easy','medium','hard')),
+ lane integer not null check(lane between 0 and 23),
+ primary key(player_id,difficulty),
+ unique(difficulty,lane)
+);
+alter table elf_word_salad_private.lanes enable row level security;
 alter table elf_word_salad_private.puzzles enable row level security;
 alter table elf_word_salad_private.allocations enable row level security;
 revoke all on all tables in schema elf_word_salad_private from public, anon, authenticated;
@@ -106,12 +115,32 @@ declare
  v_puzzle jsonb;
  v_slot integer;
  v_result jsonb;
+ v_lane integer;
+ v_target_slot integer;
 begin
  if v_user is null then raise exception 'Sign in to start an official race'; end if;
  if p_difficulty is null or p_difficulty not in ('easy','medium','hard') then raise exception 'Invalid difficulty'; end if;
  if not exists(select 1 from public.events where day=p_day and game_key='word-salad') then raise exception 'Invalid event'; end if;
  -- Serialize assignments within a difficulty to avoid simultaneous selection collisions.
  perform pg_catalog.pg_advisory_xact_lock(pg_catalog.hashtext('elf-word-salad'),pg_catalog.hashtext(p_difficulty));
+ select lane into v_lane from elf_word_salad_private.lanes where player_id=v_user and difficulty=p_difficulty;
+ if v_lane is null then
+  select n into v_lane from pg_catalog.generate_series(0,23) n
+  where not exists(select 1 from elf_word_salad_private.lanes l where l.difficulty=p_difficulty and l.lane=n)
+  order by pg_catalog.random() limit 1;
+  if v_lane is not null then
+   insert into elf_word_salad_private.lanes(player_id,difficulty,lane) values(v_user,p_difficulty,v_lane);
+  end if;
+ end if;
+ if v_lane is not null then
+  v_target_slot:=1+((v_lane+(v_today-date '2026-12-01'))%24);
+  select p.slot,p.puzzle into v_slot,v_puzzle from elf_word_salad_private.puzzles p
+  where p.difficulty=p_difficulty and p.slot=v_target_slot and not exists(
+   select 1 from elf_word_salad_private.allocations a where a.player_id=v_user and a.difficulty=p_difficulty and a.slot=p.slot
+  );
+ end if;
+ -- Overflow beyond 24 different accounts: preserve unseen boards and minimise same-day reuse.
+ if v_slot is null then
  select p.slot,p.puzzle into v_slot,v_puzzle
  from elf_word_salad_private.puzzles p
  where p.difficulty=p_difficulty and not exists(
@@ -122,6 +151,7 @@ begin
            where a.race_day=v_today and a.difficulty=p.difficulty and a.slot=p.slot),
           (p.slot>20), pg_catalog.random()
  limit 1;
+ end if;
  if v_slot is null then raise exception 'No unseen Word Salad puzzles remain at this difficulty'; end if;
  v_result:=public.begin_elf_race(p_day);
  insert into elf_word_salad_private.allocations(attempt_id,player_id,race_day,difficulty,slot)
