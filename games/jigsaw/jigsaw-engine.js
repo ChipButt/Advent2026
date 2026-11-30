@@ -495,7 +495,7 @@
         });
         if(this.completed&&this.completionStart){
           const elapsed=now-this.completionStart;
-          if(elapsed<1200) active=true;
+          if(elapsed<5800) active=true;
         }
         this.render(now);
         if(active) this.frame=requestAnimationFrame(tick);
@@ -581,7 +581,47 @@
       if(this.completed&&this.completionStart&&now>=this.completionStart){
         const alpha=clamp((now-this.completionStart)/520,0,1);
         c.save();c.globalAlpha=alpha;c.drawImage(this.image,l.boardX,l.boardY,l.boardSize,l.boardSize);c.restore();
+        this.drawCompletionSparkles(now-this.completionStart);
       }
+    }
+
+    drawCompletionSparkles(elapsed){
+      if(elapsed<0||elapsed>5800)return;
+      const c=this.ctx,l=this.layout,side=l.boardSize;
+      const reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+      const edge=Math.max(4,Math.min(9,(l.frameOutset||16)*.55));
+      const fade=Math.min(1,elapsed/240,(5800-elapsed)/700);
+      c.save();
+      // A soft gold rim and white/gold four-point stars hug the frame.
+      // The image itself stays uncovered.
+      c.globalAlpha=.6*fade;
+      c.strokeStyle='#ffe49a';
+      c.shadowColor='#ffd66c';c.shadowBlur=11;c.lineWidth=2;
+      c.strokeRect(l.boardX-edge,l.boardY-edge,side+edge*2,side+edge*2);
+      c.shadowBlur=0;
+      const count=36;
+      for(let i=0;i<count;i++){
+        const s=i%4,t=(Math.floor(i/4)+.5)/9;
+        const phase=reduced?.6:((elapsed/1450+i*.381)%1);
+        const pulse=reduced?.7:Math.pow(Math.sin(Math.PI*phase),2);
+        const outward=edge+(reduced?2:phase*6);
+        let x,y;
+        if(s===0){x=l.boardX+t*side;y=l.boardY-outward;}
+        else if(s===1){x=l.boardX+side+outward;y=l.boardY+t*side;}
+        else if(s===2){x=l.boardX+(1-t)*side;y=l.boardY+side+outward;}
+        else{x=l.boardX-outward;y=l.boardY+(1-t)*side;}
+        const r=(3+i%3)*(.55+.75*pulse);
+        c.globalAlpha=fade*pulse*.95;
+        c.fillStyle=i%3===0?'#fffdf3':'#ffdf80';
+        c.shadowColor='#ffe4a1';c.shadowBlur=5;
+        c.beginPath();
+        c.moveTo(x,y-r);c.lineTo(x+r*.25,y-r*.25);
+        c.lineTo(x+r,y);c.lineTo(x+r*.25,y+r*.25);
+        c.lineTo(x,y+r);c.lineTo(x-r*.25,y+r*.25);
+        c.lineTo(x-r,y);c.lineTo(x-r*.25,y-r*.25);
+        c.closePath();c.fill();
+      }
+      c.restore();
     }
 
     drawPiece(p,held){

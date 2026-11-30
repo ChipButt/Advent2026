@@ -25,26 +25,32 @@ function paintTime(){const ms=finished!==null?finished:started!==null?performanc
 function setInput(on){canvas.style.pointerEvents=on?'auto':'none';$('recallPieces').disabled=!on;}
 function hideBoard(on){canvas.style.visibility=on?'hidden':'visible';}
 function closeMenu(){menu.classList.remove('show');}
-function openMenu(){if(!busy)menu.classList.add('show');}
+function openMenu(){if(!busy&&!(puzzle.completed&&!win.classList.contains('show')))menu.classList.add('show');}
 function updateSoundVisual(){$('soundState').textContent=sound?'On':'Off';$('soundIcon').src=ICON_BASE+(sound?'audioOn.png':'audioOff.png');$('soundCheck').src=sound?CHECK_ON:CHECK_EMPTY;$('soundButton').dataset.enabled=sound?'true':'false';}
 function syncStageArt(){const l=puzzle.layout;if(!l)return;stage.style.setProperty('--board-x',l.boardX+'px');stage.style.setProperty('--board-y',l.boardY+'px');stage.style.setProperty('--board-size',l.boardSize+'px');}
 function unavailable(){if(!official||startedOnce)return false;if(!attempt)return true;try{return !!sessionStorage.getItem(LOCK_KEY);}catch(_){return false;}}
 function refreshControls(){start.disabled=!chosen||!ready||busy||unavailable();retry.hidden=!failed;retry.disabled=busy;difficulty.disabled=busy;pieceCount.disabled=busy;for(const b of choices.querySelectorAll('button'))b.disabled=busy;}
-function onProgress({placed,total}){$('raceProgress').textContent=placed+' / '+total;if(total>0&&placed===total&&started!==null&&finished===null){finished=Math.max(1,performance.now()-started);paintTime();setInput(false);}}
+function onProgress({placed,total}){$('raceProgress').textContent=placed+' / '+total;if(total>0&&placed===total&&started!==null&&finished===null){finished=Math.max(1,performance.now()-started);paintTime();setInput(false);closeMenu();$('menuButton').disabled=true;}}
 function complete(){
  if(started===null||finished===null||submitted||!puzzle.completed)return;
  submitted=true;
  const score=ElfJigsawScoring.points(active.difficulty,grid,finished);
  const details={difficulty:active.difficulty,pieces:grid*grid,elapsed:Math.round(finished/100)/10};
  if(practice&&managed){window.parent.postMessage({type:'elflympics-practice-complete',game:'jigsaw',score,details},location.origin);return;}
- $('finalTime').textContent=format(finished);$('finalScore').textContent=score.toLocaleString('en-GB')+' pts';
- $('completeTitle').textContent='Puzzle complete';$('completeSummary').textContent=labels[active.difficulty]+' picture · '+details.pieces+' pieces';win.classList.add('show');
- if((official||preview)&&embedded)window.parent.postMessage({type:'elflympics-finish',version:1,game:'jigsaw',attemptId:attempt,score,details},location.origin);
+ if((official||preview)&&embedded){window.parent.postMessage({type:'elflympics-finish',version:1,game:'jigsaw',attemptId:attempt,score,details},location.origin);return;}
+ // Standalone games also hold the finished picture before showing results.
+ const completedRun=started;
+ setTimeout(()=>{
+  if(started!==completedRun||!puzzle.completed)return;
+  $('finalTime').textContent=format(finished);$('finalScore').textContent=score.toLocaleString('en-GB')+' pts';
+  $('completeTitle').textContent='Puzzle complete';$('completeSummary').textContent=labels[active.difficulty]+' picture · '+details.pieces+' pieces';
+  win.classList.add('show');$('menuButton').disabled=false;
+ },4800);
  }
 const puzzle=GameBoxJigsaw.create({canvas,image:active.src,rows:grid,columns:grid,guideOpacity:0,snapTolerance:.24,snapDuration:125,seed:'elflympics-jigsaw-fixed-v1',sound:true,vibration:true,onProgress,onComplete:complete});
 setInput(false);hideBoard(true);start.disabled=true;
 function showStart(message){
- syncModeUI();started=null;finished=null;submitted=false;paintTime();setInput(false);hideBoard(true);win.classList.remove('show');closeMenu();howTo.classList.add('show');status.textContent=unavailable()?'Official attempt unavailable. Return to the championship.':message;refreshControls();}
+ syncModeUI();started=null;finished=null;submitted=false;$('menuButton').disabled=false;paintTime();setInput(false);hideBoard(true);win.classList.remove('show');closeMenu();howTo.classList.add('show');status.textContent=unavailable()?'Official attempt unavailable. Return to the championship.':message;refreshControls();}
 function lockOfficial(){if(!official||startedOnce)return true;if(unavailable())return false;try{sessionStorage.setItem(LOCK_KEY,'1');}catch(_){}startedOnce=true;return true;}
 function begin(){
  if(!chosen)return;

@@ -915,6 +915,7 @@ function openFrame(game,mode,day=null,attemptId=null,wordSaladPuzzle=null){
  const eventDay=day??state.selected?.day;
  if(!Number.isInteger(eventDay)||!isOpen(eventDay)||!eventFor(eventDay)?.is_published||eventFor(eventDay)?.game_key!==game.key){toast("This event is locked.");return;}
  state.race={game,mode,day:eventDay,attemptId,done:false,options:{...state.selected?.options}};
+ $("quitRace").disabled=false;
  $("raceDialog").classList.remove("results-active");$("raceResults").hidden=true;$("raceResultsTable").innerHTML="";$("raceFrame").hidden=false;const potionRace=game.key==="christmas-potion-sort";$("raceDialog").classList.toggle("potion-race",potionRace);$("raceSettings").hidden=!potionRace;$("raceSettings").disabled=true;$("quitRace").textContent=potionRace?"Exit race":"Exit race ×";
  setInvadersRaceHeader(game.key==="santa-invaders");
  $("raceTitle").textContent=game.name;$("raceType").textContent=workshop?(mode==="preview"?"EVENT ATTEMPT · WORKSHOP TEST":"PRACTICE · WORKSHOP TEST"):mode==="official"?"OFFICIAL RACE · ATTEMPT RESERVED":"UNLIMITED PRACTICE";
@@ -936,7 +937,7 @@ async function startOfficial(){
 }
 function openEventAgain(){const s=state.selected;if(s){$("eventDialog").close();openEvent(s.game,s.day);}}
 function exitRace(){
- const r=state.race;if(!r)return;
+ const r=state.race;if(!r||r.celebrating)return;
  if(r.mode==="official"&&!r.done&&!confirm("Leave this official race? The daily attempt remains used and will count as an unfinished result."))return;
  state.race=null;
  $("raceDialog").classList.remove("results-active");
@@ -1034,7 +1035,28 @@ async function finishedGame(event){
  if(payload.type!=="elflympics-finish"&&!practiceComplete)return;
  if(r.mode==="official"&&(payload.version!==1||payload.attemptId!==r.attemptId))return;
  const score=Number(payload.score);if(!Number.isFinite(score)||score<0||score>1000000000)return;
- r.done=true;displayRaceResults(r,score,payload.details);
+ r.done=true;
+ // Save a completed Jigsaw immediately, but leave the solved artwork on
+ // screen while the frame sparkles. The frozen elapsed score is unchanged.
+ if(r.game.key==="jigsaw"){
+  r.celebrating=true;
+  $("quitRace").disabled=true;
+  const save=r.mode==="official"?(async()=>{
+   try{await rpc("complete_elf_race",{p_attempt_id:r.attemptId,p_score:score});r.saved=true;void loadPlayer().catch(()=>{});return null;}
+   catch(e){return e;}
+  })():Promise.resolve(null);
+  await new Promise(resolve=>setTimeout(resolve,4800));
+  r.celebrating=false;
+  if(state.race!==r)return;
+  $("quitRace").disabled=false;
+  displayRaceResults(r,score,payload.details);
+  const error=await save;
+  if(state.race!==r)return;
+  if(r.mode==="official")setRaceResultStatus(error?"error":"saved",error?"Official result not saved: "+error.message+" Contact the organiser.":"Official result recorded");
+  await refreshRaceResults(r);
+  return;
+ }
+ displayRaceResults(r,score,payload.details);
  if(r.mode==="official"){
   try{await rpc("complete_elf_race",{p_attempt_id:r.attemptId,p_score:score});r.saved=true;if(state.race===r)setRaceResultStatus("saved","Official result recorded");await loadPlayer();}
   catch(e){if(state.race===r)setRaceResultStatus("error","Official result not saved: "+e.message+" Contact the organiser.");}
