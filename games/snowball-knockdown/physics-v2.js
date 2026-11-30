@@ -1,13 +1,13 @@
 /* Snowball Knockdown V2 – fixed-timestep rigid-body physics, no hit counters. */
 (function(root,factory){if(typeof module==="object"&&module.exports)module.exports=factory(require("./matter.min.js"));else root.Knockdown=factory(root.Matter);})(typeof globalThis!=="undefined"?globalThis:this,function(M){
 "use strict";
-const {Engine,Bodies,Body,Composite,Events}=M, W=420,H=600, DT=1000/60, START={x:58,y:529}, FLOOR=570, R=12;
+const {Engine,Bodies,Body,Composite,Events}=M, W=420,H=600, DT=1000/60, START={x:58,y:529}, FLOOR=570, R=14;
 const rounds=[
  {name:"Opening toss",balls:5,stacks:[{x:305,y:405,rows:3,w:35,h:43}]},
- {name:"The high tower",balls:6,stacks:[{x:302,y:423,rows:4,w:32,h:39}]},
- {name:"Double trouble",balls:7,stacks:[{x:248,y:423,rows:2,w:34,h:42},{x:354,y:344,rows:3,w:29,h:36}]},
- {name:"The balancing act",balls:8,stacks:[{x:295,y:400,rows:4,w:32,h:38,heavy:true},{x:382,y:295,rows:1,w:33,h:42}]},
- {name:"Grand finale",balls:9,stacks:[{x:240,y:426,rows:3,w:29,h:36},{x:355,y:374,rows:4,w:26,h:34,heavy:true}]}
+ {name:"The high tower",balls:7,stacks:[{x:302,y:423,rows:4,w:32,h:39}]},
+ {name:"Double trouble",balls:8,stacks:[{x:248,y:423,rows:2,w:34,h:42},{x:354,y:344,rows:3,w:29,h:36}]},
+ {name:"The balancing act",balls:9,stacks:[{x:295,y:400,rows:4,w:32,h:38,heavy:true},{x:382,y:295,rows:1,w:33,h:42}]},
+ {name:"Grand finale",balls:10,stacks:[{x:240,y:426,rows:3,w:29,h:36},{x:355,y:374,rows:4,w:26,h:34,heavy:true}]}
 ];
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
 function vector(dx,dy){const length=Math.hypot(dx,dy);if(length<15||dx<8||dy>-5)return null;const speed=Math.min(25,length*.185);return {x:dx/length*speed,y:dy/length*speed};}
@@ -18,15 +18,15 @@ function makeRound(index){
  const floor=Bodies.rectangle(210,FLOOR+13,1000,26,{isStatic:true,friction:.8,label:"ground"});
  const shelves=[],cans=[],events=[];
  for(const st of spec.stacks){
-  const width=st.rows*st.w+13;
-  const body=Bodies.rectangle(st.x,st.y+7,width,14,{isStatic:true,friction:.78,restitution:.08,label:"shelf"});
+  const width=st.rows*st.w+5;
+  const body=Bodies.rectangle(st.x,st.y+7,width,14,{isStatic:true,friction:.5,restitution:.08,label:"shelf"});
   shelves.push({body,x:st.x,y:st.y,w:width});
   for(let row=0;row<st.rows;row++){
    const n=st.rows-row;
    for(let i=0;i<n;i++){
     const x=st.x+(i-(n-1)/2)*(st.w+.6),y=st.y-st.h/2-row*st.h-.3;
     const heavy=!!st.heavy&&row===0&&i%2===0;
-    const b=Bodies.rectangle(x,y,st.w,st.h,{density:heavy?.0035:.0022,friction:.58,frictionStatic:.7,frictionAir:.009,restitution:.08,slop:.025,chamfer:{radius:1.6},label:"can"});
+    const b=Bodies.rectangle(x,y,st.w,st.h,{density:heavy?.0035:.0022,friction:.38,frictionStatic:.5,frictionAir:.009,restitution:.08,slop:.025,chamfer:{radius:1.6},label:"can"});
     cans.push({body:b,w:st.w,h:st.h,colour:heavy?3:(row+i)%3,cleared:false}); 
    }
   }
@@ -40,7 +40,7 @@ function makeRound(index){
 }
 function launch(s,v){
  if(s.finished||s.ball||!s.balls||!v||!Number.isFinite(v.x)||!Number.isFinite(v.y)||v.x<=0||v.y>=0||Math.hypot(v.x,v.y)>25.01)return false;
- const b=Bodies.circle(START.x,START.y,R,{density:.0085,friction:.35,frictionAir:.002,restitution:.25,label:"snowball",sleepThreshold:20});
+ const b=Bodies.circle(START.x,START.y,R,{density:.014,friction:.30,frictionAir:.002,restitution:.25,label:"snowball",sleepThreshold:20});
  Composite.add(s.engine.world,b);Body.setVelocity(b,v);s.ball=b;s.balls--;s.used++;s.shotTicks=0;s.settleTicks=0;s.quiet=0;return true;
 }
 function points(s){return s.cleared*100+(s.cleared===s.cans.length?1000+s.balls*100:0);}
