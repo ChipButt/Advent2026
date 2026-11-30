@@ -144,6 +144,7 @@ let enemies=[],towers=[],projectiles=[],particles=[],spawnQueue=[];
 let spawnClock=0,leaksThisWave=0,last=0,raf=0,bannerTimer=0,audioCtx=null,howFromPause=false,animClock=0;
 let objectiveHit=0;
 let pointer={x:-99,y:-99,inside:false};
+let dragBuild=null;
 
 const BEST_KEY='gamebox.workshopWatch.best.levels.v3';
 let best=Number(localStorage.getItem(BEST_KEY)||0)||0;
@@ -346,6 +347,7 @@ function canPlaceTower(x,y){
 }
 
 function resetGame(){
+  cancelBuildDrag();
   money=levelStartMoney(1);lives=10;score=0;level=1;wave=1;levelsCleared=0;perfectWaves=0;
   terrainMaskCache={level:0,mask:null};
   waveActive=false;paused=false;gameEnded=false;buildType=null;selectedTower=-1;
@@ -407,6 +409,7 @@ function spawnEnemy(kind){
 }
 
 function advanceLevel(){
+  cancelBuildDrag();
   levelsCleared=level;
   score+=250+level*70;
   level++;
@@ -447,6 +450,7 @@ function finishWave(){
 }
 
 function endGame(victory){
+  cancelBuildDrag();
   if(gameEnded)return;
   gameEnded=true;waveActive=false;buildType=null;
   const protectionBonus=lives*75;
@@ -486,9 +490,8 @@ function placeTower(x,y){
   const def=TOWERS[buildType];
   const cost=towerCost(buildType);
   if(money<cost){showBanner('NOT ENOUGH BAUBLES');buildType=null;updateUI();return false}
-  if(!canPlaceTower(x,y)){showBanner('PLACE ON CLEAR SNOW');return false}
-
   const gx=Math.round(x/4)*4,gy=Math.round(y/4)*4;
+  if(!canPlaceTower(gx,gy)){showBanner('PLACE ON CLEAR SNOW');return false}
   money-=cost;
   towers.push({
     type:buildType,x:gx,y:gy,level:1,cooldown:.15,
@@ -844,13 +847,25 @@ function drawTower(t,index){
     else if(t.row===0)oy=-recoil;
     else oy=recoil;
   }
-  drawSheetFrame(def.asset,4,t.row,frame,t.x+ox,t.y+oy,128);
-
   ctx.save();
-  ctx.imageSmoothingEnabled=false;
-  ctx.fillStyle='#17384a';ctx.fillRect(t.x+7,t.y+7,11,9);
-  ctx.fillStyle='#fff';ctx.font='700 7px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
-  ctx.fillText(String(t.level),t.x+12.5,t.y+11.5);
+  ctx.beginPath();ctx.ellipse(t.x,t.y+12,15,6,0,0,Math.PI*2);ctx.fillStyle='#315a7038';ctx.fill();
+  if(t.level>1){
+    ctx.beginPath();ctx.ellipse(t.x,t.y+10,13,5,0,0,Math.PI*2);
+    ctx.fillStyle=t.level===3?'#dbab4b':'#8cd4eb';ctx.fill();
+    ctx.strokeStyle=t.level===3?'#936525':'#3b96b2';ctx.lineWidth=1.5;ctx.stroke();
+  }
+  ctx.restore();
+  drawSheetFrame(def.asset,4,t.row,frame,t.x+ox,t.y+oy-(t.level-1)*2,128+(t.level-1)*12);
+  ctx.save();
+  const bx=t.x,by=t.y+18,w=8+t.level*6;
+  ctx.beginPath();ctx.roundRect(bx-w/2,by-4,w,8,4);
+  ctx.fillStyle=t.level===3?'#694819':t.level===2?'#225b71':'#284957';ctx.fill();
+  ctx.strokeStyle=t.level===3?'#f5d78e':'#e6f8ff';ctx.lineWidth=.8;ctx.stroke();
+  for(let i=0;i<t.level;i++){
+    const x=bx+(i-(t.level-1)/2)*6;
+    ctx.beginPath();ctx.moveTo(x-2.3,by+1);ctx.lineTo(x,by-1.7);ctx.lineTo(x+2.3,by+1);
+    ctx.strokeStyle=t.level===3?'#ffe6a5':'#eafaff';ctx.lineWidth=1.5;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();
+  }
   ctx.restore();
 }
 
@@ -862,39 +877,31 @@ function drawEnemy(e){
   const w=def.boss?42:25;
   const ratio=clamp(e.hp/e.maxHp,0,1);
   const barY=e.y-(def.boss?30:21);
-  ctx.fillStyle='rgba(15,30,40,.62)';ctx.fillRect(Math.round(e.x-w/2),Math.round(barY),w,4);
-  ctx.fillStyle=ratio>.5?'#3fa56d':ratio>.25?'#e1ae47':'#cf4d55';
-  ctx.fillRect(Math.round(e.x-w/2),Math.round(barY),Math.round(w*ratio),4);
+  if(ratio<1||def.boss){
+    ctx.fillStyle='#193746cc';ctx.beginPath();ctx.roundRect(e.x-w/2,barY,w,4,2);ctx.fill();
+    if(ratio>0){ctx.fillStyle=ratio>.5?'#48bb82':ratio>.25?'#e8b75b':'#d9525d';ctx.beginPath();ctx.roundRect(e.x-w/2+.5,barY+.5,Math.max(.5,(w-1)*ratio),3,1.5);ctx.fill();}
+  }
 
   if(e.slow>0){
     ctx.save();ctx.strokeStyle='#78d5ee';ctx.lineWidth=2;
-    ctx.strokeRect(Math.round(e.x-11),Math.round(e.y-11),22,22);ctx.restore();
+    ctx.beginPath();ctx.ellipse(e.x,e.y+11,13,5,0,0,Math.PI*2);ctx.stroke();ctx.restore();
   }
 }
 
 function drawProjectile(p){
-  ctx.save();ctx.imageSmoothingEnabled=false;
-  const x=Math.round(p.x),y=Math.round(p.y);
-  if(p.kind==='frost'){
-    ctx.fillStyle='#71cbe7';ctx.fillRect(x-4,y-4,8,8);
-    ctx.fillStyle='#dff9ff';ctx.fillRect(x-2,y-3,4,4);
-  }else if(p.kind==='heavy'){
-    ctx.fillStyle='#a4d4e5';ctx.fillRect(x-5,y-5,10,10);
-    ctx.fillStyle='#fff';ctx.fillRect(x-4,y-4,7,7);
-  }else if(p.kind==='long'){
-    ctx.fillStyle='#79bdd7';ctx.fillRect(x-5,y-2,10,4);
-    ctx.fillStyle='#effcff';ctx.fillRect(x-3,y-1,7,2);
-  }else{
-    ctx.fillStyle='#9dcadd';ctx.fillRect(x-3,y-3,7,7);
-    ctx.fillStyle='#fff';ctx.fillRect(x-2,y-2,5,5);
-  }
-  ctx.restore();
+  ctx.save();
+  const x=p.x,y=p.y,r=p.kind==='heavy'?5.5:p.kind==='frost'?4.5:3.4;
+  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
+  const g=ctx.createRadialGradient(x-r*.3,y-r*.4,.5,x,y,r);
+  g.addColorStop(0,'#fff');g.addColorStop(.55,p.kind==='frost'?'#c6f8ff':'#f3fcff');g.addColorStop(1,p.kind==='frost'?'#3995c5':'#82b5cb');
+  ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#6fabc677';ctx.lineWidth=.7;ctx.stroke();ctx.restore();
 }
 
 function drawPlacementGhost(){
   if(!buildType||!pointer.inside)return;
   const def=TOWERS[buildType];
-  const valid=money>=towerCost(buildType)&&canPlaceTower(pointer.x,pointer.y);
+  const gx=Math.round(pointer.x/4)*4,gy=Math.round(pointer.y/4)*4;
+  const valid=money>=towerCost(buildType)&&canPlaceTower(gx,gy);
 
   ctx.save();
   ctx.globalAlpha=.18;
@@ -902,11 +909,11 @@ function drawPlacementGhost(){
   ctx.beginPath();ctx.arc(pointer.x,pointer.y,def.range,0,Math.PI*2);ctx.fill();
   ctx.globalAlpha=.75;
   ctx.strokeStyle=valid?'#2d9b60':'#bd3d42';ctx.lineWidth=2;
-  ctx.strokeRect(Math.round(pointer.x-11),Math.round(pointer.y-11),22,22);
+  ctx.beginPath();ctx.ellipse(gx,gy+11,15,6,0,0,Math.PI*2);ctx.stroke();
   ctx.restore();
 
   const frame=Math.floor(animClock*5)%4;
-  drawSheetFrame(def.asset,4,0,frame,pointer.x,pointer.y,128,valid?.75:.45);
+  drawSheetFrame(def.asset,4,0,frame,gx,gy,128,valid?.85:.45);
 }
 
 function draw(){
@@ -928,26 +935,20 @@ function draw(){
 
   drawPlacementGhost();
 
-  if(!waveActive&&!gameEnded){
-    ctx.save();
-    ctx.fillStyle='rgba(20,50,66,.85)';
-    ctx.fillRect(91,H-18,154,13);
-    ctx.fillStyle='#fff';ctx.font='700 7px monospace';ctx.textAlign='center';ctx.textBaseline='middle';
-    ctx.fillText('LEVEL '+level+'/'+TOTAL_LEVELS+' · WAVE '+wave+'/'+WAVES_PER_LEVEL,168,H-11);
-    ctx.restore();
-  }
+
 }
 
 function updateUI(){
-  waveHud.textContent=pad(level,2)+' · '+wave+'/'+WAVES_PER_LEVEL;
+  waveHud.textContent='LEVEL '+level+' · WAVE '+wave+'/'+WAVES_PER_LEVEL;
+  [...document.getElementById('waveProgress').children].forEach((el,i)=>{el.classList.toggle('done',i<wave-1);el.classList.toggle('current',i===wave-1)});
   moneyHud.textContent=money;
   livesHud.textContent=lives;
-  scoreHud.textContent=pad(score,4);
+  scoreHud.textContent=String(Math.floor(score));
   levelLabel.textContent='LEVEL '+level+'/'+TOTAL_LEVELS;
   levelName.textContent=currentLevel().name;
   startWaveButton.textContent=waveActive
-    ? 'WAVE '+wave+'/'+WAVES_PER_LEVEL+' IN PROGRESS'
-    : 'START WAVE '+wave+'/'+WAVES_PER_LEVEL;
+    ? 'DEFENDING…'
+    : 'START WAVE';
   startWaveButton.disabled=waveActive||gameEnded;
 
   for(const b of towerChoices){
@@ -958,6 +959,7 @@ function updateUI(){
     const costEl=b.querySelector('small');
     if(costEl)costEl.textContent=cost;
     b.disabled=gameEnded||money<cost;
+    b.setAttribute('aria-label',def.name+', '+cost+' baubles'+(money<cost?', unavailable':''));
     b.classList.toggle('selected',type===buildType);
   }
 
@@ -978,7 +980,7 @@ function pointerToGame(e){
 }
 
 function handleCanvasPointer(e){
-  if(gameEnded||paused)return;
+  if(gameEnded||paused||dragBuild)return;
   const p=pointerToGame(e);
   pointer={x:p.x,y:p.y,inside:true};
 
@@ -1001,6 +1003,7 @@ function handleCanvasPointer(e){
 }
 
 function openPause(){
+  cancelBuildDrag();
   if(gameEnded||startOverlay.classList.contains('show'))return;
   paused=true;
   pauseSheet.classList.add('show');
@@ -1041,7 +1044,44 @@ canvas.addEventListener('pointermove',e=>{
 canvas.addEventListener('pointerleave',()=>{pointer.inside=false;if(buildType)draw()});
 
 startWaveButton.addEventListener('click',startWave);
-towerChoices.forEach(b=>b.addEventListener('click',()=>chooseBuildType(b.dataset.tower)));
+function cancelBuildDrag(){
+  if(!dragBuild)return;
+  const {button,id}=dragBuild;dragBuild=null;button.classList.remove('dragging');
+  try{if(button.hasPointerCapture(id))button.releasePointerCapture(id)}catch{}
+  buildType=null;pointer.inside=false;towerChoices.forEach(b=>b.classList.remove('selected'));
+}
+function updateDragPointer(e){
+  if(!dragBuild||e.pointerId!==dragBuild.id)return;
+  const rect=canvas.getBoundingClientRect(),p=pointerToGame(e);
+  if(Math.hypot(e.clientX-dragBuild.x,e.clientY-dragBuild.y)>7)dragBuild.moved=true;
+  pointer={x:p.x,y:p.y,inside:dragBuild.moved&&e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom};
+}
+let suppressShopClickUntil=0;
+towerChoices.forEach(b=>{
+  b.addEventListener('pointerdown',e=>{
+    if(b.disabled||paused||gameEnded||dragBuild||e.button!==0)return;
+    e.preventDefault();const previous=buildType;
+    buildType=b.dataset.tower;selectedTower=-1;towerPanel.classList.remove('show');
+    dragBuild={button:b,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,previous};
+    towerChoices.forEach(el=>el.classList.toggle('selected',el===b));
+    b.classList.add('dragging');pointer.inside=false;
+    try{b.setPointerCapture(e.pointerId)}catch{}
+  });
+  b.addEventListener('pointermove',e=>{updateDragPointer(e);if(dragBuild)draw()});
+  b.addEventListener('pointerup',e=>{
+    if(!dragBuild||dragBuild.id!==e.pointerId||dragBuild.button!==b)return;
+    updateDragPointer(e);
+    const {moved,previous}=dragBuild,inside=pointer.inside,p={...pointer};
+    dragBuild=null;b.classList.remove('dragging');suppressShopClickUntil=performance.now()+350;
+    try{if(b.hasPointerCapture(e.pointerId))b.releasePointerCapture(e.pointerId)}catch{}
+    if(moved){if(inside&&!paused&&!gameEnded)placeTower(p.x,p.y);buildType=null;}
+    else buildType=previous===b.dataset.tower?null:b.dataset.tower;
+    pointer.inside=false;updateUI();draw();
+  });
+  b.addEventListener('pointercancel',e=>{if(dragBuild?.id===e.pointerId){cancelBuildDrag();updateUI();draw()}});
+  b.addEventListener('lostpointercapture',e=>{if(dragBuild?.id===e.pointerId){cancelBuildDrag();updateUI();draw()}});
+  b.addEventListener('click',e=>{if(e.detail===0||performance.now()>suppressShopClickUntil)chooseBuildType(b.dataset.tower)});
+});
 upgradeButton.addEventListener('click',upgradeSelected);
 sellButton.addEventListener('click',sellSelected);
 playButton.addEventListener('click',startGame);
@@ -1079,11 +1119,17 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  async function build(y,copy){const p=spot(y),before=towers.length,coins=money;await d.say(copy,pos(p));await d.press(canvas,130,pos(p));await d.wait(300);check(towers.length===before+1&&money<coins,"placement and payment");return towers.at(-1)}
  async function select(t,copy){await d.say(copy,pos(t));await d.press(canvas,130,pos(t));check(towers[selectedTower]===t&&towerPanel.classList.contains("show"),"selected tower panel")}
  await d.say("These are your baubles. Each snowman costs baubles to build.",moneyHud);
- await choose("snowA","Tap BALLER to select the basic Snowballer.");
- const first=await build(419,"Tap clear snow beside the path to place your first defender.");
+ const firstSpot=spot(419),firstCash=money;
+ await d.say("Drag BALLER from the tray onto clear snow beside the path.",btn("snowA"));
+ await d.gesture(btn("snowA"),btn("snowA"),pos(firstSpot),650);
+ check(towers.length===1&&money<firstCash,"drag purchase");
+ const first=towers[0];
  await d.say("The snowman is built and its price has been taken from your baubles.",moneyHud);
- // The chosen build tool stays active while it is affordable.
- const second=await build(347,"With BALLER still selected, tap another clear spot to place a second defender.");
+ const secondSpot=spot(347),secondCash=money;
+ await d.say("Drag another snowman into position. Unaffordable defenders are greyed out.",btn("snowA"));
+ await d.gesture(btn("snowA"),btn("snowA"),pos(secondSpot),600);
+ check(towers.length===2&&money<secondCash,"second drag purchase");
+ const second=towers[1];
  await select(second,"Tap an existing snowman to view its level, damage, range and options.");
  await d.say("Tap SELL to remove this snowman and get some baubles back.",sellButton);
  let cash=money;await d.tapAction(sellButton,()=>sellButton.click());await d.wait(350);
@@ -1092,7 +1138,7 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  await d.say("Tap UPGRADE to spend baubles and increase its damage and range.",upgradeButton);
  cash=money;await d.tapAction(upgradeButton,()=>upgradeButton.click());await d.wait(450);
  check(first.level===2&&money<cash,"level two and upgrade payment");
- await d.say("It's now level 2. A snowman can be upgraded to level 3.",towerPanelStats);
+ await d.say("Its icy base and two rank marks show the upgrade. Gold marks identify the highest tier.",towerPanelStats);
  await d.say("Tap START WAVE when you're ready. Enemies follow the path towards the presents.",startWaveButton);
  await d.tapAction(startWaveButton,()=>startWaveButton.click());check(waveActive,"wave starts");
  await d.say("Snowmen attack automatically when an enemy enters their range.",pos(first));
@@ -1108,7 +1154,7 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  resetGame();money=900;updateUI();draw();
  await d.say("In this practice example you've saved more baubles. Different snowmen have different abilities.",moneyHud);
  const special=[["snowB","DOUBLE fires two snowballs."],["snowC","RAPID fires much faster."],["snowD","FROST slows enemies."],["snowE","HEAVY hits several nearby enemies."],["snowF","LONG can reach enemies from much further away."]];
- for(let i=0;i<special.length;i++){const [type,copy]=special[i];await choose(type,copy+" Tap to select it.");await build(420-i*67,"Place it on clear snow near the path.");}
+ for(let i=0;i<special.length;i++){const [type,copy]=special[i],p=spot(420-i*67),n=towers.length;await d.say(copy+" Drag it onto clear snow.",btn(type));await d.gesture(btn(type),btn(type),pos(p),500);check(towers.length===n+1,"specialist placement");}
  await d.say("Start the wave to see your different defenders working together.",startWaveButton);
  await d.tapAction(startWaveButton,()=>startWaveButton.click());await d.wait(4300);
  await d.say("If an enemy reaches the workshop, you lose presents. They carry over between levels.",livesHud);

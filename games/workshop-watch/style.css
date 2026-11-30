@@ -117,3 +117,41 @@ h1,h2{margin:0;color:#123d55;line-height:.95}h1{font-size:30px}h1 em{font-style:
   .towerChoice .towerSpriteThumb{height:29px;flex-basis:29px}
   .buildHint{display:none}.menuCard{transform:scale(.92)}
 }
+
+/* Workshop Watch — frosted defence console */
+.gameFrame{max-height:none;width:min(100vw,480px);grid-template-rows:68px minmax(0,1fr) 124px;background:#dceff4}
+.hud{height:68px;grid-template-columns:34px minmax(0,1.15fr) minmax(0,1.15fr) minmax(0,.8fr) 34px;gap:5px;padding:8px 7px;background:linear-gradient(#163d50,#0d2c3d);border-bottom:1px solid #416577;box-shadow:0 3px 12px #0e304044}
+.hudIcon{width:34px;height:34px;align-self:center;border-radius:10px;border:1px solid #7196a966;background:#234e60;box-shadow:none;padding:8px}
+.hudStat{text-align:left;min-width:0}.hudStat span{font-weight:700;font-size:8px;letter-spacing:.5px;color:#c6dfe6;opacity:1;margin-bottom:3px}
+.hudStat strong{font-size:18px;font-weight:900;font-variant-numeric:tabular-nums;letter-spacing:-.5px}
+.resource{height:48px;display:flex;align-items:center;justify-content:center;gap:4px;padding:4px 3px;border-radius:10px;border:1px solid #668a9a55;background:#ffffff0b}
+.resource svg{width:23px;height:23px;flex:none}.moneyResource strong{color:#ffda84}.giftResource strong{color:#fff}
+.scoreStat{text-align:center}.scoreStat strong{font-size:13px;letter-spacing:0}
+.boardWrap{container-type:size;background:radial-gradient(ellipse at center,#f0fbff,#c4dce5);border:0;box-shadow:inset 0 0 12px #376b8030}
+#gameCanvas{width:min(100cqw,70cqh);height:auto;max-height:100%;aspect-ratio:7/10;object-fit:fill;image-rendering:pixelated}
+.buildBar{height:124px;padding:7px 8px 9px;background:linear-gradient(#f8fcfe,#dcecf2);border-top:1px solid #fff;box-shadow:0 -3px 12px #0e304024;position:relative;z-index:10}
+.buildHeader{grid-template-columns:1fr 1fr;gap:8px;margin-bottom:7px}
+.levelCard{align-items:flex-start;justify-content:center;background:none;color:#234e60;box-shadow:none;min-height:38px;padding:0 4px}
+.levelCard span{font-size:11px;letter-spacing:.3px}.levelCard small{font-size:9px;opacity:1;color:#536e7b;letter-spacing:.4px}.levelCard [hidden]{display:none}
+.waveProgress{display:flex;gap:3px;margin-top:4px;width:78px}.waveProgress i{height:3px;flex:1;border-radius:3px;background:#b7ccd6}.waveProgress i.done{background:#2b8b70}.waveProgress i.current{background:#d44a52}
+.startWave{min-height:38px;border:1px solid #a63040;border-radius:9px;background:linear-gradient(#dc5a60,#bd3545);font-size:11px;letter-spacing:.6px;box-shadow:0 2px 0 #912c3b,inset 0 1px 0 #ffffff50}
+.startWave:disabled{opacity:1;background:#c7d9e0;color:#45606e;border-color:#aac4ce;box-shadow:none}
+.towerChoices{gap:5px}
+.towerChoice{position:relative;height:66px;border:1px solid #a0c4d1;border-radius:10px;background:linear-gradient(#fff,#e5f3f6);box-shadow:0 2px 0 #9cbcc9;touch-action:none;user-select:none;-webkit-user-select:none;cursor:grab;overflow:hidden;gap:1px}
+.towerChoice .towerSpriteThumb{flex-basis:35px;width:35px;height:35px}
+.towerChoice>span:not(.towerSpriteThumb){font-size:7px;font-weight:900;letter-spacing:.05px;line-height:1.1}
+.towerChoice small{font-size:11px;font-weight:900;line-height:1.1;color:#875717}
+.towerChoice:not(:disabled):active,.towerChoice.selected{border-color:#ca941e;background:linear-gradient(#fff8da,#f3df9a);box-shadow:0 0 0 2px #e3b84e,inset 0 1px #fff;transform:none}
+.towerChoice:disabled{opacity:1;background:#d6e1e6;border-color:#b8c7ce;box-shadow:none;cursor:not-allowed}
+.towerChoice:disabled .towerSpriteThumb{filter:grayscale(1);opacity:.45}
+.towerChoice:disabled>span:not(.towerSpriteThumb){color:#63717b}
+.towerChoice:disabled small{color:#a62e3b}
+.towerChoice:disabled:after{content:"";position:absolute;right:4px;top:4px;width:7px;height:7px;border:1px solid #9e4753;border-radius:50%;background:linear-gradient(135deg,transparent 43%,#9e4753 45%,#9e4753 55%,transparent 57%)}
+.towerChoice.dragging{cursor:grabbing}.buildHint{display:none}
+.towerPanel{padding:9px;gap:7px;border:1px solid #b6d0dc;border-radius:12px;background:#f7fcfff5;box-shadow:0 4px 18px #123d5540}
+.towerPanel strong{font-size:11px;letter-spacing:.3px}.towerPanel small{font-size:9px;letter-spacing:.1px}
+.towerPanel button{font-size:10px;min-height:36px;padding:7px 9px;border-radius:8px;background:#287d62;box-shadow:none}
+.towerPanel button.muted{background:#e0e9ed;color:#355462}.towerPanel button:disabled{background:#d6e1e6;color:#617581;opacity:1}
+.waveBanner{border:1px solid #9cc2d3;border-radius:10px;background:#f9fdfff5;box-shadow:0 4px 18px #123d5530;color:#234e60;font-size:11px;letter-spacing:.5px}
+@media(max-width:360px){.hud{grid-template-columns:28px minmax(0,1.15fr) minmax(0,1.15fr) minmax(0,.75fr) 28px;gap:3px;padding:6px 4px}.hudIcon{width:28px;height:28px;padding:6px}.resource svg{width:18px;height:18px}.resource{gap:2px}.hudStat span{font-size:7px}.hudStat strong{font-size:16px}.scoreStat strong{font-size:12px}.towerChoices{gap:3px}.buildBar{padding-left:5px;padding-right:5px}.towerChoice>span:not(.towerSpriteThumb){font-size:6.5px}}
+@media(max-height:700px){.gameFrame{grid-template-rows:58px minmax(0,1fr) 112px}.hud{height:58px;padding-top:4px;padding-bottom:4px}.resource{height:42px}.buildBar{height:112px;padding-top:5px;padding-bottom:6px}.buildHeader{margin-bottom:5px}.levelCard,.startWave{min-height:34px}.towerChoice{height:62px}}
