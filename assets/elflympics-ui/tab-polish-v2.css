@@ -129,3 +129,18 @@
 .elf-frost-ui #eventDialog[data-settings-help="true"] #entryHelpClose:not([hidden]){position:absolute;right:0;top:0;z-index:5;display:grid;place-items:center}
 #eventDialog[data-settings-help="true"] #entryHelpClose[hidden]{display:none!important}
 #eventDialog[data-settings-help="true"] #eventEyebrow{padding-inline:46px}
+
+/* Approved event sprite sheet: 6 columns x 4 rows, padded square cells. */
+.event-sprite{display:none;width:100%;height:100%;aspect-ratio:1;flex:none;background-image:url("./elflympics-icons-atlas.png");background-repeat:no-repeat;background-size:600% 400%;background-position:var(--event-sprite-x) var(--event-sprite-y)}
+html.event-sprites-ready .event-sprite{display:block}
+html.event-sprites-ready .event-glyph-fallback{display:none!important}
+html.event-sprites-ready .elf-w3.elf-frost-ui #eventsView .all-events .tile-emblem,
+html.event-sprites-ready .elf-w3.elf-frost-ui #homeView .clubhouse-today .clubhouse-event-mark,
+html.event-sprites-ready .elf-w3.elf-frost-ui .event-emblem,
+html.event-sprites-ready .elf-w3.elf-frost-ui .entry-emblem,
+html.event-sprites-ready .elf-w3.elf-frost-ui .race-result-emblem{background:transparent!important;border-color:transparent!important;box-shadow:none!important;border-radius:0!important;padding:0!important;overflow:visible}
+html.event-sprites-ready .elf-w3.elf-frost-ui #eventsView .all-events .tile-emblem{width:clamp(54px,17vw,90px)!important;height:clamp(54px,17vw,90px)!important;flex-shrink:0}
+html.event-sprites-ready .elf-w3.elf-frost-ui #homeView .clubhouse-today .clubhouse-event{grid-template-columns:64px minmax(0,1fr)}
+html.event-sprites-ready .elf-w3.elf-frost-ui #homeView .clubhouse-today .clubhouse-event-mark{width:64px;height:64px}
+html.event-sprites-ready .elf-w3.elf-frost-ui .race-result-emblem{width:70px;height:70px}
+@media(max-width:600px){html.event-sprites-ready .elf-w3.elf-frost-ui .race-result-emblem{width:54px;height:54px}}
