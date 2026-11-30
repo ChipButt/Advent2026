@@ -56,6 +56,25 @@
 @media(max-width:350px){#raceDialog.sweets-race .race-head{grid-template-columns:minmax(0,1fr) 51px auto!important;gap:3px!important}#raceDialog.sweets-race .race-head #quitRace{font-size:11px!important;padding-inline:6px!important}}
 </style>
 <link rel="stylesheet" href="./assets/elflympics-ui/tab-polish-v2.css?v=approved-event-icons-v2">
+<style id="mastheadButtonMatch">
+/* Both header actions share the profile button's approved Frost typography and dimensions. */
+.elf-w3.elf-frost-ui .masthead :is(#heroHow,#accountButton){
+ box-sizing:border-box;display:inline-flex;align-items:center;justify-content:center;
+ flex:0 0 auto;height:44px!important;min-height:44px!important;max-height:44px!important;
+ padding:8px 12px 10px!important;white-space:nowrap;
+ font-family:Fredoka,"Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif!important;
+ font-size:13px!important;font-weight:600!important;line-height:1!important;letter-spacing:.015em;
+ border:1px solid transparent!important;border-image:var(--frost-button) 40 40 32 40 fill / 11px 12px 10px 12px / 0 stretch!important;
+ border-radius:0!important;background:transparent!important;color:var(--frost-ink)!important;
+}
+.elf-w3.elf-frost-ui .masthead :is(#heroHow,#accountButton):hover{border-image-source:var(--frost-hover)!important}
+.elf-w3.elf-frost-ui .masthead :is(#heroHow,#accountButton):active{border-image-source:var(--frost-pressed)!important}
+.elf-w3.elf-frost-ui .masthead #heroHow{max-width:none}
+@media(max-width:420px){
+ .elf-w3.elf-frost-ui .masthead :is(#heroHow,#accountButton){font-size:11px!important;padding-inline:7px!important}
+}
+.elf-w3.elf-frost-ui .masthead :is(#heroHow,#accountButton)[hidden]{display:none!important}
+</style>
 <script src="./assets/elflympics-ui/christmas-tints-v1.js?v=3-pixel-mask" defer></script>
 </head><body class="elf-cozy-ui elf-w3 elf-frost-ui">
 <div id="workshopRibbon" class="workshop-ribbon" hidden>WORKSHOP W10.11 · ALL EVENTS UNLOCKED · NO LIVE DATA</div>
