@@ -269,3 +269,29 @@ body.elf-w3:not(.elf-cozy-jigsaw)::before{background:radial-gradient(ellipse at 
 .profile-edit label{font-size:13px;font-weight:750}.profile-edit input{min-width:0;width:100%;font-size:16px!important;padding:11px;border:1px solid #91b4cd;border-radius:8px;background:#fff;color:#23415d}
 .profile-edit .profile-name-note{font-size:12px;margin:0;color:#476781}.profile-edit #profileNameStatus{font-size:13px;min-height:1.2em;margin:0;color:#315b80}
 @media(max-width:420px){.elf-w3.elf-frost-ui #raceDialog .race-head,.elf-w3.elf-frost-ui #raceDialog.results-active .race-head{grid-template-columns:minmax(0,1fr) minmax(60px,82px) minmax(0,1fr)!important;padding:4px 5px!important;gap:3px}.race-brand{height:42px!important}#raceDialog .race-actions{gap:2px}.elf-w3.elf-frost-ui #raceDialog .race-head #quitRace{padding:7px 5px 10px!important}.elf-w3.elf-frost-ui #raceDialog .race-head #raceSettings{width:34px!important;min-width:32px!important;padding:5px!important}}
+
+/* Festive results panels: preserve the original snowy cap and event-title hero. */
+.elf-w3.elf-frost-ui .race-results .race-result-stats{
+ border-image-source:url("./assets/elflympics-ui/frost-result-green.png")!important;color:#16462d;
+}
+.elf-w3.elf-frost-ui .race-results .race-result-board{
+ border-image-source:url("./assets/elflympics-ui/frost-result-gold.png")!important;color:#604010;
+}
+.elf-w3.elf-frost-ui .race-result-stats h3{color:#16462d!important;text-align:center;margin-bottom:10px}
+.elf-w3.elf-frost-ui .race-result-board-head h3{color:#68430d!important}
+.race-result-details>div{
+ background:linear-gradient(180deg,#f3fff2,#d4edcf);border-color:#77ae7c;border-bottom-color:#548b60;
+ box-shadow:inset 0 1px 0 #fff;
+}
+.race-result-details small{color:#315e3f}
+.race-result-details strong{color:#194c2e}
+/* Five metrics always form a balanced 3 + 2, with the last pair centred. */
+.race-result-details:has(>div:nth-child(5):last-child){grid-template-columns:repeat(6,minmax(0,1fr))}
+.race-result-details:has(>div:nth-child(5):last-child)>div{grid-column:span 2}
+.race-result-details:has(>div:nth-child(5):last-child)>div:nth-child(4){grid-column:2/span 2}
+.race-result-details:has(>div:nth-child(5):last-child)>div:nth-child(5){grid-column:4/span 2}
+#raceResultsTable th{background:#edce7a;color:#62410d}
+#raceResultsTable td{color:#583a10;border-bottom-color:#c59d4b}
+#raceResultsTable tr.me{background:#fff2bf}
+.elf-w3.elf-frost-ui #raceResultsTable .empty{background:#fff0bf!important;color:#684b17!important}
+@media(max-width:350px){.race-result-details:has(>div:nth-child(5):last-child){gap:5px}.race-result-details:has(>div:nth-child(5):last-child)>div{padding:7px 3px}}
