@@ -22,3 +22,6 @@ All 14 Ogg files are stored locally, without runtime third-party requests. They 
 Original source evidence: https://github.com/hipdiscovery/Free-Sound-Effects/blob/master/docs/SOURCES.md ; https://github.com/WendyAmahle/cgv-3D-game/blob/main/src/ui/Credits.js ; https://github.com/benjosua/nimbic/blob/main/CREDITS.md ; https://github.com/blancmathis/Super_Bash_Folds/blob/main/public/assets/audio/LICENSES.md .
 
 Only selected clips are bundled, not the full source archives. Dedicated sleigh-bell, paper unwrapping and skiing recordings still to source. Use local volume/clip-duration controls and keep sound optional; never delay or block gameplay for sound.
+
+### Potion Sort V3
+- `pour-water.wav`: vibe_crc, “pouring_water_in_glass2.wav”, [Freesound 50625](https://freesound.org/people/vibe_crc/sounds/50625/), CC0. Five-second derivative from [ESC-50 audio/1-50625-A-17.wav](https://github.com/karolpiczak/ESC-50/blob/master/audio/1-50625-A-17.wav); individual clip license verified in the [source LICENSE](https://github.com/karolpiczak/ESC-50/blob/master/LICENSE). The game plays a short excerpt during liquid flow.

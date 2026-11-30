@@ -6,7 +6,7 @@ export function createElfAudio(names,{disabled=false}={}){
  try{muted=localStorage.getItem(preference)==="1";}catch{}
  const bytes=new Map(),buffers=new Map(),decoding=new Map(),playing=new Set(),loops=new Map(),wanted=new Map();
  const active=()=>!disabled&&!closed&&!muted&&!document.hidden;
- const load=name=>{if(bytes.has(name))return bytes.get(name);const p=fetch(new URL(name+".ogg",base)).then(r=>{if(!r.ok)throw Error("Sound unavailable");return r.arrayBuffer();}).catch(()=>null);bytes.set(name,p);return p;};
+ const load=name=>{if(bytes.has(name))return bytes.get(name);const p=fetch(new URL(name.endsWith(".wav")?name:name+".ogg",base)).then(r=>{if(!r.ok)throw Error("Sound unavailable");return r.arrayBuffer();}).catch(()=>null);bytes.set(name,p);return p;};
  const prepare=name=>{if(!ctx||closed)return Promise.resolve(null);if(buffers.has(name))return Promise.resolve(buffers.get(name));if(decoding.has(name))return decoding.get(name);const p=load(name).then(b=>b&&!closed?ctx.decodeAudioData(b.slice(0)):null).then(b=>{if(b&&!closed){buffers.set(name,b);syncLoop(name);}return b;}).catch(()=>null);decoding.set(name,p);return p;};
  function stopNode(node){if(!node)return;try{node.stop();}catch{}}
  function playNode(name,{volume=.22,loop=false,duration=.55,offset=0}={}){
