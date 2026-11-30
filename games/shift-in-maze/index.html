@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#071326">
-<title>Shift In Maze · GameBox</title>
+<title>Shift In Maze · Elflympics</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Inter:wght@500;600;700;800;900&display=swap" rel="stylesheet">
@@ -535,7 +535,7 @@ button:focus-visible,select:focus-visible{outline:3px solid rgba(91,221,182,.38)
 .pawnWrap.count4.slot2{transform:translate(-76%,-24%) scale(.54)}
 .pawnWrap.count4.slot3{transform:translate(-24%,-24%) scale(.54)}
 
-/* Shift arrows remain readable but subordinate to the maze and relics. */
+/* Shift arrows remain readable but subordinate to the maze and treasures. */
 .insertBtn{
   width:66%!important;height:66%!important;border:0!important;border-radius:0!important;
   background:transparent!important;box-shadow:none!important;overflow:visible;opacity:.72;
@@ -1911,9 +1911,57 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
   .gameModeCard{min-height:110px!important}
   .soloModeArt{height:66px}.soloModeArt img{width:58px;height:68px}
 }
+
+/* ELF 23: responsive winter village board, no dungeon composite */
+.elfMaze{background:#092e47!important}
+.elfMaze .mazeShiftUiArt,.elfMaze .mazeHudFrame,.elfMaze #passMode,.elfMaze #multiMode,.elfMaze #homeBtn,.elfMaze #soloSetup>.setupPanel:first-of-type,.elfMaze #soloSetup>.difficultyPanel:not(:last-of-type),.elfMaze #soloSetup .soloRuleHint,.elfMaze #soloSetup .twoCols>.field:has(.soloRuleHint){display:none!important}
+.elfMaze .mainModeSelect{grid-template-columns:1fr!important}
+.elfMaze .hero,.elfMaze .setupPanel,.elfMaze .modeTile{background:linear-gradient(#20725f,#0c453b)!important;border:2px solid #f2d48a!important}
+.elfMaze.playing .app{height:100dvh!important;min-height:0!important;width:100%!important}
+.elfMaze .playScreen{position:relative!important;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:6px!important;width:100%!important;max-width:none!important;height:100dvh!important;min-height:0!important;padding:6px 8px max(8px,env(safe-area-inset-bottom))!important;overflow:hidden!important;aspect-ratio:auto!important;background:radial-gradient(ellipse at 50% 30%,#1f6380,#0b324e 65%,#082339)!important}
+.elfMaze .playScreen.hidden{display:none!important}
+.elfMaze .gameHud{position:relative!important;inset:auto!important;display:flex!important;align-items:center!important;justify-content:space-between!important;width:min(100%,680px)!important;height:48px!important;min-height:48px!important;flex:0 0 48px;pointer-events:auto!important}
+.elfMaze .turnHud,.elfMaze .turnTimer,.elfMaze .menuBtn{position:relative!important;inset:auto!important;width:auto!important;height:44px!important;min-width:44px!important;flex:0 0 auto}
+.elfMaze .turnHud{flex:1;display:flex!important}
+.elfMaze .turnTimer{padding:5px 12px!important}
+.elfMaze .turnTimer span,.elfMaze .turnText span{font-size:10px!important}
+.elfMaze .turnTimer strong,.elfMaze .turnText strong{font-size:18px!important}
+.elfMaze .elfRivals{width:min(100%,680px);display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;flex:none;z-index:85}
+.elfMaze .elfRival{display:flex;align-items:center;gap:3px;min-width:0;padding:4px;border:1px solid #75abc5;border-radius:9px;background:#143c55;color:#e8f6ff;font:600 11px Inter,sans-serif}
+.elfMaze .elfRival.active{border-color:#ffe2a0;background:#206d57;box-shadow:0 0 0 1px #f9d87c}
+.elfMaze .elfRival img{width:26px;height:30px;object-fit:contain}.elfMaze .elfRival b{display:block;color:#ffdf93;font-size:13px}
+.elfMaze .boardStage{position:relative!important;inset:auto!important;display:flex!important;align-items:center!important;justify-content:center!important;flex:1 1 auto!important;min-height:0!important;width:100%!important;height:auto!important;margin:0!important;padding:0!important;container-type:size}
+.elfMaze .boardFrame{position:relative!important;inset:auto!important;width:min(100cqw,100cqh,680px)!important;height:auto!important;aspect-ratio:1!important;flex:none!important;background:#092e39!important;border:3px solid #cceaf4!important;border-radius:14px!important;padding:3px!important;box-shadow:0 4px 12px #001a2c!important}
+.elfMaze .boardGrid{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;gap:2px!important;grid-template-columns:repeat(9,minmax(0,1fr))!important;grid-template-rows:repeat(9,minmax(0,1fr))!important}
+.elfMaze .cell{border:0!important;border-radius:4px!important;background:#125443!important;opacity:1!important}
+.elfMaze .cell.reachable{outline:2px solid #ffe074!important;outline-offset:-2px;box-shadow:inset 0 0 10px #ffe374!important}
+.elfMaze .cell.currentCell{outline:2px solid #fff!important;outline-offset:-2px}
+.elfMaze .insertBtn{border:0!important;background:transparent!important;box-shadow:none!important;padding:3px!important;opacity:1}
+.elfMaze .insertBtn:disabled{opacity:.28!important}
+.elfMaze .relicArt{width:64%!important;height:64%!important;filter:drop-shadow(0 1px 2px #18394d)!important}
+.elfMaze .thumbDock{position:relative!important;inset:auto!important;display:grid!important;grid-template-columns:minmax(0,1.6fr) minmax(64px,.7fr) minmax(70px,.8fr)!important;align-items:center!important;gap:6px!important;width:min(100%,680px)!important;height:100px!important;min-height:100px!important;flex:none!important;padding:5px!important;border:2px solid #e2f4ff!important;border-top:5px solid #fff!important;border-radius:14px!important;background:linear-gradient(#237a63,#0b463d)!important;box-shadow:0 4px 12px #00192d!important;pointer-events:auto!important}
+.elfMaze .targetZone,.elfMaze .tileZone,.elfMaze .rotateZone{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:2px!important}
+.elfMaze .targetZone{display:grid!important;grid-template-columns:48px minmax(0,1fr);grid-template-rows:auto auto;align-content:center;gap:3px}
+.elfMaze .targetZone .objectiveText,.elfMaze .targetZone .objectiveText span,.elfMaze .targetZone .objectiveText strong,.elfMaze .targetZone .targetToken,.elfMaze .targetZone .objectiveScore,.elfMaze .tileZone .zoneLabel,.elfMaze .tileZone .spareTile,.elfMaze .rotateZone .rotateBtn,.elfMaze .rotateZone .stayBtn,.elfMaze .rotateZone .waitDock{position:relative!important;inset:auto!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;text-shadow:none!important}
+.elfMaze .targetZone .objectiveText{grid-column:2;grid-row:1;display:grid!important;min-width:0}
+.elfMaze .targetZone .objectiveText span{font-size:9px!important;letter-spacing:0!important;justify-content:flex-start!important}
+.elfMaze .targetZone .objectiveText strong{font:600 clamp(12px,3vw,18px)/1.1 Fredoka,sans-serif!important;justify-content:flex-start!important;white-space:normal!important;text-align:left!important}
+.elfMaze .targetZone .targetToken{grid-column:1;grid-row:1/3;width:48px!important;height:48px!important}
+.elfMaze .targetZone .objectiveScore{grid-column:2;grid-row:2;justify-self:start;font-size:14px!important;background:#0b3d39!important;padding:3px 6px!important;border-radius:7px!important}
+.elfMaze .tileZone .zoneLabel{font-size:10px!important;white-space:nowrap}
+.elfMaze .tileZone .spareTile{width:56px!important;height:56px!important;border:1px solid #c6ecfa!important;border-radius:6px!important}
+.elfMaze .rotateZone .rotateBtn,.elfMaze .rotateZone .stayBtn{width:100%!important;min-height:48px!important;height:auto!important;border:2px solid #ffe09c!important;background:linear-gradient(#c43b48,#861e31)!important;border-radius:10px!important;color:#fff!important;font:600 13px Fredoka,sans-serif!important;padding:5px!important;pointer-events:auto!important}
+.elfMaze .rotateZone .rotateBtn img{width:30px!important;height:30px!important}.elfMaze .rotateZone .rotateBtn:after{content:"Rotate";display:block;font-size:11px}
+.elfMaze .targetPrivacyShield,.elfMaze .multiWaitOverlay{display:none!important}
+.elfMaze .sheet{background:linear-gradient(#175c50,#0e3b38)!important;border:2px solid #f0d28c!important}
+.elfMaze .elfSettings{display:grid;gap:10px;padding:10px 0}.elfMaze .elfSettings .primaryBtn{background:linear-gradient(#c33c48,#8f2031)!important;color:#fff!important;border:1px solid #f0d28c!important}
+.elfMaze #gameMenu .sheetSection{display:none!important}.elfMaze #gameMenu.showRules .sheetSection:has(.ruleSteps){display:block!important}
+.elfMaze #closeMenu{color:#a52339!important;background:#fff!important}
+@media(max-height:520px) and (min-width:650px){.elfMaze .playScreen{display:grid!important;grid-template-columns:minmax(0,1fr) 230px!important;grid-template-rows:auto 1fr auto!important;gap:5px!important}.elfMaze .gameHud{grid-column:1/-1}.elfMaze .elfRivals{grid-column:2;grid-row:2;align-self:start;grid-template-columns:1fr 1fr}.elfMaze .boardStage{grid-column:1;grid-row:2/4;height:100%!important}.elfMaze .thumbDock{grid-column:2;grid-row:3;grid-template-columns:1fr 1fr!important;height:auto!important;min-height:0!important}.elfMaze .targetZone{grid-column:1/-1}.elfMaze .rotateZone{min-height:60px!important}}
+
 </style>
 <script src="shared/instruction-demo.js?v=w11-0"></script></head>
-<body>
+<body class="elfMaze">
 <div class="rotatePhoneLock" id="rotatePhoneLock" role="status" aria-live="polite" aria-label="Rotate Phone To Play">
   <div class="rotatePhoneLockInner">
     <img src="shift-in-maze/assets/relics/24_rotate.png" alt="">
@@ -1924,7 +1972,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
   <header class="shellHeader" id="shellHeader">
     <div class="brand">
       <div class="brandMark">SIM</div>
-      <div class="brandCopy"><strong>Shift In Maze</strong><span>GameBox</span></div>
+      <div class="brandCopy"><strong>Shift In Maze</strong><span>Elflympics · Event 23</span></div>
     </div>
     <button class="gameBoxBackBtn" id="homeBtn" type="button" aria-label="Back to Game Box"><img src="shared/assets/GameBox%20back%20button.png" alt="Game Box"></button>
   </header>
@@ -1936,9 +1984,9 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
         <img src="shift-in-maze/assets/relics/18_star.png" alt="">
         <img src="shift-in-maze/assets/relics/11_key.png" alt="">
       </div>
-      <span class="heroEyebrow">Game Box · Shift In Maze</span>
+      <span class="heroEyebrow">Elflympics · Event 23</span>
       <h1>Shift In Maze</h1>
-      <span class="heroTag">Shift the maze. Find your relics. Get home first.</span>
+      <span class="heroTag">Shift the maze. Find your treasures. Get home first.</span>
     </section>
     <div class="modeSelect mainModeSelect">
       <button class="modeTile gameModeCard soloModeCard" id="soloMode" type="button" aria-label="Solo Play">
@@ -1947,7 +1995,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
           <img src="shift-in-maze/assets/02_player_token_blue.png" alt="">
         </span>
         <strong>Solo Play</strong>
-        <small>Play against 1–3 built-in AI rivals</small>
+        <small>Race three North Pole elves</small>
       </button>
       <button class="modeTile gameModeCard" id="passMode" type="button" aria-label="Pass & Play">
         <img class="gameModeArt" src="shared/assets/Pass%20%26%20Play%20button.png" alt="Pass & Play">
@@ -1970,9 +2018,9 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
         <div class="field"><label for="soloPlayer">You are</label><select id="soloPlayer"></select></div>
         <div class="field"><label for="soloAiCount">AI opponents</label>
           <select id="soloAiCount">
-            <option value="1" selected>1 AI player</option>
+            <option value="1">1 AI player</option>
             <option value="2">2 AI players</option>
-            <option value="3">3 AI players</option>
+            <option value="3" selected>3 AI players</option>
           </select>
         </div>
       </div>
@@ -1981,16 +2029,16 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
       <div class="twoCols">
         <div class="field"><label for="soloTargetCount">Game length</label>
           <select id="soloTargetCount">
-            <option value="3">Quick · 3 relics</option>
-            <option value="4" selected>Standard · 4 relics</option>
-            <option value="5">Long · 5 relics</option>
+            <option value="3">Quick · 3 treasures</option>
+            <option value="4" selected>Standard · 4 treasures</option>
+            <option value="5">Long · 5 treasures</option>
           </select>
         </div>
         <div class="field"><label>AI opponents</label><div class="soloRuleHint">Offline · built into the game</div></div>
       </div>
     </section>
     <section class="setupPanel difficultyPanel">
-      <div class="panelLabel">Your turn time <span>Same timer rules</span></div>
+      <div class="panelLabel">Your turn time <span>Fixed at 1 minute</span></div>
       <div class="difficultyOptions" data-difficulty-group="solo">
         <button class="difficultyChoice" type="button" data-value="easy"><strong>Easy</strong><span>3:00</span></button>
         <button class="difficultyChoice selected" type="button" data-value="medium"><strong>Medium</strong><span>1:30</span></button>
@@ -1998,14 +2046,14 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
       </div>
     </section>
     <section class="setupPanel difficultyPanel">
-      <div class="panelLabel">AI skill <span>Separate from your timer</span></div>
+      <div class="panelLabel">AI difficulty <span>Three elf rivals</span></div>
       <div class="difficultyOptions aiSkillOptions" data-ai-skill-group="solo">
         <button class="difficultyChoice" type="button" data-value="easy"><strong>Easy AI</strong><span>Casual</span></button>
         <button class="difficultyChoice selected" type="button" data-value="medium"><strong>Medium AI</strong><span>Smart</span></button>
         <button class="difficultyChoice" type="button" data-value="hard"><strong>Hard AI</strong><span>Strategic</span></button>
       </div>
     </section>
-    <button class="primaryBtn full" id="startSoloBtn" type="button" style="margin-top:12px">Start Solo Game</button>
+    <button class="primaryBtn full" id="startSoloBtn" type="button" style="margin-top:12px">Start Event</button>
   </section>
 
   <section id="passSetup" class="view hidden">
@@ -2020,9 +2068,9 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
     <section class="setupPanel">
       <div class="field"><label for="targetCount">Game length</label>
         <select id="targetCount">
-          <option value="3">Quick · 3 relics</option>
-          <option value="4" selected>Standard · 4 relics</option>
-          <option value="5">Long · 5 relics</option>
+          <option value="3">Quick · 3 treasures</option>
+          <option value="4" selected>Standard · 4 treasures</option>
+          <option value="5">Long · 5 treasures</option>
         </select>
       </div>
     </section>
@@ -2117,11 +2165,12 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
         <div class="turnText"><span id="turnLabel">Turn</span><strong id="turnName">—</strong></div>
       </div>
       <div class="turnTimer" id="turnTimer" aria-live="polite">
-        <span id="timerDifficulty">Medium</span><strong id="timerValue">1:30</strong>
+        <span id="timerDifficulty">Turn time</span><strong id="timerValue">1:00</strong>
       </div>
-      <button class="iconBtn menuBtn" id="menuBtn" type="button" aria-label="Game menu">•••</button>
+      <button class="iconBtn menuBtn" id="menuBtn" type="button" aria-label="Settings">⚙</button>
     </header>
 
+    <div id="elfRivals" class="elfRivals" aria-label="Treasure progress"></div>
     <section class="boardStage">
       <div class="boardFrame" id="boardFrame"><div class="boardGrid" id="boardGrid"></div></div>
     </section>
@@ -2157,7 +2206,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
 <div class="overlay hidden" id="gameMenu">
   <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="gameMenuTitle">
     <div class="sheetGrip"></div>
-    <div class="sheetHead"><h3 id="gameMenuTitle">Game Menu</h3><button class="iconBtn" id="closeMenu" type="button" aria-label="Close menu">×</button></div>
+    <div class="sheetHead"><h3 id="gameMenuTitle">Settings</h3><button class="iconBtn" id="closeMenu" type="button" aria-label="Close menu">×</button></div><div class="elfSettings"><button id="mazeSound" class="primaryBtn full" type="button">Sound: On</button><button id="mazeHelp" class="primaryBtn full" type="button">How to Play</button></div>
     <section class="sheetSection">
       <div class="sheetLabel">Players</div>
       <div class="menuPlayers" id="menuPlayers"></div>
@@ -2205,7 +2254,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
   </div>
 </div>
 
-<div class="toast" id="toast"><img id="toastArt" class="hidden" alt=""><span id="toastText">Relic found</span></div>
+<div class="toast" id="toast"><img id="toastArt" class="hidden" alt=""><span id="toastText">Treasure found</span></div>
 
 <script src="shared/lan-core.js?v=8"></script>
 <script>
@@ -2230,10 +2279,10 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
     T:{movable:'shift-in-maze/assets/tiles/movable_t_junction.png',fixed:'shift-in-maze/assets/tiles/immovable_t_junction.png'}
   };
   var ROTATE_ASSET=ASSET_ROOT+'24_rotate.png';
-  var DIFFICULTY_SECONDS={easy:180,medium:90,hard:30};
+  var DIFFICULTY_SECONDS={easy:60,medium:60,hard:60};
   var DIFFICULTY_LABELS={easy:'Easy',medium:'Medium',hard:'Hard'};
   var AI_SKILLS={easy:1,medium:2,hard:3};
-  var AI_NAMES=['Rune','Ember','Vale'];
+  var AI_NAMES=['Holly','Jingle','Noel'];
   var RELICS=[
     {id:'compass',name:'Compass',asset:ASSET_ROOT+'01_compass.png'},
     {id:'lantern',name:'Lantern',asset:ASSET_ROOT+'02_lantern.png'},
@@ -2257,10 +2306,40 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
     {id:'sun',name:'Sun',asset:ASSET_ROOT+'20_sun.png'}
   ];
 
+
+  // Scalable festive artwork: paths match the exact original tile openings.
+  function svgAsset(body){return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'+body+'</svg>').replace(/'/g,'%27')}
+  function winterTile(type,fixed){var d={I:'M50 0V100',L:'M50 0V50H100',T:'M50 0V50M0 50H100'}[type];return svgAsset('<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#17604d"/><stop offset="1" stop-color="#092f32"/></linearGradient><linearGradient id="b" x2="0" y2="1"><stop stop-color="#f7fdff"/><stop offset="1" stop-color="#a6dcef"/></linearGradient></defs><rect width="100" height="100" rx="6" fill="url(#a)"/><path d="M5 5H95V95H5Z" fill="none" stroke="'+(fixed?'#e8bf63':'#66b6aa')+'" stroke-width="3"/><path d="'+d+'" stroke="#06292c" stroke-width="52" fill="none" stroke-linejoin="round"/><path d="'+d+'" stroke="#79b8d1" stroke-width="43" fill="none" stroke-linejoin="round"/><path d="'+d+'" stroke="url(#b)" stroke-width="36" fill="none" stroke-linejoin="round"/><path d="'+d+'" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="3 13" fill="none"/><g fill="#d9f6ff" opacity=".7"><circle cx="13" cy="12" r="2"/><circle cx="87" cy="14" r="2"/><circle cx="12" cy="87" r="2"/><circle cx="86" cy="89" r="2"/></g>')}
+  Object.keys(TILE_ASSETS).forEach(function(k){TILE_ASSETS[k]={movable:winterTile(k,false),fixed:winterTile(k,true)}});
+  function elfPawn(color){return svgAsset('<ellipse cx="50" cy="91" rx="27" ry="6" fill="#071b29" opacity=".5"/><path d="M23 86Q22 61 38 58H62Q78 61 77 86Z" fill="'+color+'" stroke="#fff" stroke-width="3"/><path d="M36 67L50 78 64 67" fill="none" stroke="#fff" stroke-width="5"/><path d="M26 39L13 29 25 55 36 53M74 39L87 29 75 55 64 53" fill="#f4bc94" stroke="#774537" stroke-width="2"/><circle cx="50" cy="43" r="23" fill="#ffd5af" stroke="#8e5440" stroke-width="2"/><path d="M25 35Q31 3 69 9L84 27 64 22 73 35Z" fill="'+color+'" stroke="#fff" stroke-width="3"/><path d="M24 33Q50 27 76 33" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="84" cy="27" r="7" fill="#f7df8e"/><circle cx="42" cy="44" r="2.5" fill="#27323a"/><circle cx="58" cy="44" r="2.5" fill="#27323a"/><path d="M43 54Q50 60 57 54" fill="none" stroke="#9d493f" stroke-width="2.5" stroke-linecap="round"/></svg>'.replace('</svg>',''))}
+  PLAYER_ASSETS=['#b92338','#206fb6','#13835b','#8551b8'].map(elfPawn);
+  var treasureNames=['Ruby Gift','Golden Star','Silver Bell','Candy Cane','Emerald Bauble','Gingerbread','Snowflake','Red Stocking','Christmas Tree','Blue Gift','Holly Sprig','Golden Bell','Purple Bauble','Snowman','Festive Wreath','Red Bauble','Golden Gift','Winter Mitten','Ice Star','Christmas Pudding'];
+  var motifs=['gift','star','bell','cane','ball','cookie','flake','stocking','tree','gift','holly','bell','ball','snowman','wreath','ball','gift','mitten','star','pudding'];
+  var palette=['#d62843','#eab941','#b9e5f8','#e7434b','#159c67','#b97640','#9edff8','#ca2945','#1b935c','#3180d5','#2c9a5c','#e7b83b','#a45ed4','#e5faff','#24966b','#ce334b','#edba4f','#2d88d2','#87d4f0','#9b5c36'];
+  function treasureArt(m,c){var p={
+    gift:'<rect x="18" y="34" width="64" height="49" rx="6" fill="'+c+'" stroke="#fff2bf" stroke-width="3"/><rect x="14" y="27" width="72" height="16" rx="4" fill="'+c+'" stroke="#fff2bf" stroke-width="3"/><path d="M50 27V83M50 27Q12 20 26 9Q39 5 50 27Q62 5 75 9Q88 20 50 27" fill="none" stroke="#ffe49a" stroke-width="7"/>',
+    star:'<path d="M50 8L62 35 92 39 70 60 76 91 50 76 24 91 30 60 8 39 38 35Z" fill="'+c+'" stroke="#fff7d6" stroke-width="4"/>',
+    bell:'<path d="M15 71Q29 62 29 39Q29 15 50 15Q71 15 71 39Q71 62 85 71L82 79H18Z" fill="'+c+'" stroke="#fff5d7" stroke-width="4"/><circle cx="50" cy="83" r="8" fill="#e9a73a"/><path d="M40 11Q50 2 60 11" fill="none" stroke="#bd3744" stroke-width="7"/>',
+    cane:'<path d="M35 87V33Q35 12 53 12Q75 12 75 33" fill="none" stroke="#fff4e7" stroke-width="18" stroke-linecap="round"/><path d="M35 87V33Q35 12 53 12Q75 12 75 33" fill="none" stroke="#d5283b" stroke-width="18" stroke-dasharray="9 10"/>',
+    ball:'<circle cx="50" cy="54" r="34" fill="'+c+'" stroke="#ffe6a0" stroke-width="4"/><rect x="39" y="11" width="22" height="14" rx="4" fill="#d8ae55"/><path d="M22 51Q50 27 78 51M23 65Q50 43 77 65" fill="none" stroke="#ffe9b0" stroke-width="5"/>',
+    cookie:'<circle cx="50" cy="20" r="14" fill="'+c+'"/><path d="M39 32L14 41 17 54 35 49 29 83 42 90 50 66 58 90 71 83 65 49 83 54 86 41 61 32Z" fill="'+c+'" stroke="#f5dbac" stroke-width="3"/><g fill="#fff"><circle cx="45" cy="19" r="2"/><circle cx="55" cy="19" r="2"/><circle cx="50" cy="45" r="3"/><circle cx="50" cy="57" r="3"/></g>',
+    flake:'<g stroke="'+c+'" stroke-width="9" stroke-linecap="round"><path d="M50 8V92M14 29L86 71M14 71L86 29M38 17L50 29 62 17M38 83L50 71 62 83M15 43L30 38 28 22M85 57L70 62 72 78M15 57L30 62 28 78M85 43L70 38 72 22"/></g>',
+    stocking:'<path d="M35 22H72V62Q72 83 44 86H16Q7 69 26 62L35 58Z" fill="'+c+'" stroke="#fff" stroke-width="3"/><rect x="31" y="14" width="46" height="18" rx="5" fill="#fff4e9"/>',
+    tree:'<path d="M50 10L21 45H34L12 70H42V88H58V70H88L66 45H79Z" fill="'+c+'" stroke="#e9fff4" stroke-width="3"/><g fill="#f5cd62"><circle cx="50" cy="31" r="5"/><circle cx="36" cy="55" r="5"/><circle cx="65" cy="60" r="5"/></g>',
+    holly:'<path d="M48 50Q8 48 12 12Q45 12 48 50M52 50Q92 48 88 12Q55 12 52 50M50 54Q13 78 27 91Q52 88 50 54" fill="'+c+'" stroke="#dcffe8" stroke-width="3"/><g fill="#e83b4e"><circle cx="43" cy="52" r="11"/><circle cx="59" cy="52" r="11"/><circle cx="51" cy="66" r="11"/></g>',
+    snowman:'<circle cx="50" cy="65" r="27" fill="#edfaff" stroke="#a0d4ee" stroke-width="3"/><circle cx="50" cy="29" r="19" fill="#fff" stroke="#a0d4ee" stroke-width="3"/><path d="M25 19H75M36 16V5H64V16" stroke="#203d54" stroke-width="8"/><path d="M33 46H67" stroke="#e7464b" stroke-width="8"/><circle cx="44" cy="27" r="3"/><circle cx="56" cy="27" r="3"/><path d="M50 31L70 34 50 37Z" fill="#f2a242"/>',
+    wreath:'<circle cx="50" cy="50" r="30" fill="none" stroke="'+c+'" stroke-width="24" stroke-dasharray="8 2"/><path d="M50 73L25 63 32 88 50 77 68 88 75 63Z" fill="#e53d4e"/><circle cx="50" cy="75" r="7" fill="#f9c855"/>',
+    mitten:'<path d="M31 82L20 52Q12 33 24 27Q32 23 39 37V24Q39 9 54 9Q77 9 78 34V81Z" fill="'+c+'" stroke="#e7f6ff" stroke-width="4"/><path d="M27 65H79V86H34Z" fill="#fff"/>',
+    pudding:'<path d="M15 64Q15 28 50 28Q85 28 85 64Q81 86 50 86Q19 86 15 64" fill="'+c+'" stroke="#f2d8a3" stroke-width="3"/><path d="M18 55Q18 28 50 28Q82 28 82 55L70 48 60 61 48 48 35 58Z" fill="#fff3dc"/><path d="M50 30L26 15 49 14 72 12Z" fill="#1c8c53"/><circle cx="50" cy="23" r="7" fill="#d32b3f"/>'
+  }[m];return svgAsset('<ellipse cx="50" cy="91" rx="30" ry="5" fill="#163849" opacity=".25"/>'+p)}
+  RELICS.forEach(function(r,i){r.name=treasureNames[i];r.asset=treasureArt(motifs[i],palette[i])});
+  HOME_ASSET=svgAsset('<path d="M12 45L50 11 88 45V87H12Z" fill="#b92b42" stroke="#fff" stroke-width="5"/><path d="M5 46L50 4 95 46" fill="none" stroke="#fff" stroke-width="10" stroke-linejoin="round"/><rect x="39" y="57" width="22" height="30" rx="4" fill="#ffd78b"/>');
+  SHIFT_ASSET=svgAsset('<circle cx="50" cy="50" r="43" fill="#bd2e40" stroke="#fff0ba" stroke-width="5"/><path d="M19 50H70M50 26L74 50 50 74" fill="none" stroke="#fff" stroke-width="12" stroke-linejoin="round" stroke-linecap="round"/>');
+
   var state={
     selected:[],players:[],board:[],spare:null,current:0,phase:'shift',
     lastShift:null,targetCount:4,winnerId:null,turnReady:false,
-    difficulty:'medium',turnDurationSec:90,turnDeadline:0,aiSkill:'medium'
+    difficulty:'medium',turnDurationSec:60,turnDeadline:0,aiSkill:'medium'
   };
   var mode='local';
   var role=null;
@@ -2280,13 +2359,15 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
   var timerEnding=false;
   var aiTurnTimer=null;
   var aiRunning=false;
+  var launch=new URLSearchParams(location.search), finished=false, humanTurns=0, timedOut=0, soundOn=localStorage.getItem('elf-maze-sound')!=='off', audioCtx;
+  function mazeTone(freq){if(!soundOn||launch.get('elfDemo')==='1')return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume().catch(function(){});var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.06,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.16);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.17)}catch(e){}}
 
   function $(id){return document.getElementById(id)}
   function uid(){return globalThis.crypto&&globalThis.crypto.randomUUID?globalThis.crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2)}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   function read(key,fallback){try{var v=JSON.parse(localStorage.getItem(key));return v||fallback}catch(e){return fallback}}
   function shuffle(input){var out=input.slice();for(var i=out.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=out[i];out[i]=out[j];out[j]=t}return out}
-  function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms||10)}catch(e){}}
+  function buzz(ms){if(!soundOn)return;try{navigator.vibrate&&navigator.vibrate(ms||10)}catch(e){}}
   function showToast(text,asset){
     var el=$('toast'),art=$('toastArt'),copy=$('toastText');
     copy.textContent=text;
@@ -2345,7 +2426,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
     return DIFFICULTY_SECONDS[value]?value:'medium';
   }
   function difficultyTimeText(value){
-    var sec=DIFFICULTY_SECONDS[value]||90;
+    var sec=DIFFICULTY_SECONDS[value]||60;
     return Math.floor(sec/60)+':'+String(sec%60).padStart(2,'0');
   }
   function formatTurnClock(sec){
@@ -2363,6 +2444,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
     if(turnTimerInterval){clearInterval(turnTimerInterval);turnTimerInterval=null}
   }
   function startTurnClock(){
+    if(mode==='solo'&&!isAITurn())humanTurns++;
     state.turnDeadline=Date.now()+state.turnDurationSec*1000;
     lastTimerCue=state.turnDurationSec;
     timerEnding=false;
@@ -2384,9 +2466,9 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
       timer.classList.remove('timerWarn','timerDanger','timerCue');
       return;
     }
-    label.textContent=DIFFICULTY_LABELS[state.difficulty]||'Medium';
+    label.textContent='Turn time';
     if(!state.turnDeadline||!state.players.length||state.winnerId){
-      value.textContent=formatTurnClock(state.turnDurationSec||90);
+      value.textContent=formatTurnClock(state.turnDurationSec||60);
       timer.classList.remove('timerWarn','timerDanger','timerCue');
       return;
     }
@@ -2401,8 +2483,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
       if(sec<=10&&canControlTurn())buzz(sec<=3?28:10);
     }
     if(sec<=0&&authoritativeTimer()&&!moving&&!timerEnding&&!state.winnerId){
-      timerEnding=true;state.turnDeadline=0;showToast('Time up · turn ended');buzz(55);
-      setTimeout(function(){endTurn()},120);
+      timerEnding=true;state.turnDeadline=0;if(mode==='solo')timedOut++;showToast('Time up · turn skipped');buzz(55);mazeTone(180);endTurn();
     }
   }
 
@@ -2471,9 +2552,9 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
     }
     available=shuffle(available);
     var needed=players.length*targetCount;
-    var relics=shuffle(RELICS).slice(0,needed);
-    relics.forEach(function(rel,i){var p=available[i];board[p.r][p.c].relic=rel});
-    var deck=shuffle(relics);
+    var treasures=shuffle(RELICS).slice(0,needed);
+    treasures.forEach(function(rel,i){var p=available[i];board[p.r][p.c].relic=rel});
+    var deck=shuffle(treasures);
     players.forEach(function(p){p.targets=deck.splice(0,targetCount);p.collected=[];p.targetIndex=0});
   }
   function createGame(players,targetCount,difficulty){
@@ -2492,14 +2573,14 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
   function startSoloGame(){
     resetSession(false);stopTurnTimer();cancelAITurn();
     mode='solo';role=null;
-    var human=selectedRosterPlayer('soloPlayer');
+    var human={id:'elf-human',name:'You'}; finished=false;humanTurns=0;timedOut=0;
     localPlayerId=human.id;
-    var aiCount=Math.max(1,Math.min(3,parseInt($('soloAiCount').value,10)||1));
+    var aiCount=3;
     var skill=aiSkillValue(),players=[{id:human.id,name:human.name,isAI:false}];
     for(var i=0;i<aiCount;i++){
       players.push({id:'ai-'+(i+1),name:AI_NAMES[i],isAI:true,aiSkill:skill});
     }
-    createGame(players,parseInt($('soloTargetCount').value,10)||4,difficultyValue('solo'),skill);
+    createGame(players,[3,4,5].includes(Number($('soloTargetCount').value))?Number($('soloTargetCount').value):4,'medium',skill);
     state.turnReady=true;targetRevealed=false;
     showView('gameView');startTurnClock();renderAll();
   }
@@ -2528,7 +2609,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
     return p.id===localPlayerId;
   }
   function canControlTurn(){
-    if(moving||shiftRequestPending||!currentPlayer()||aiRunning)return false;
+    if(moving||shiftRequestPending||!currentPlayer()||aiRunning||timerEnding||state.winnerId)return false;
     if(state.turnDeadline&&Date.now()>=state.turnDeadline)return false;
     return isLocalTurnOwner();
   }
@@ -2880,9 +2961,9 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
     var p=currentPlayer(),target=currentTarget(p),cell=state.board[p.pos.r][p.pos.c],collected=false;
     if(target&&cell.relic&&cell.relic.id===target.id){
       p.collected.push(target);p.targetIndex++;collected=true;
-      if(mode==='local'||p.id===localPlayerId)showToast('Relic found · '+target.name,target.asset);
+      if(mode==='local'||p.id===localPlayerId)showToast('Treasure found · '+target.name,target.asset);
       else showToast(p.name+' found a relic');
-      buzz(35);
+      buzz(35);if(p.id===localPlayerId)mazeTone(880);
     }
     if(!currentTarget(p)&&p.pos.r===p.home.r&&p.pos.c===p.home.c){
       state.winnerId=p.id;state.turnDeadline=0;targetRevealed=false;renderAll();publishState();return;
@@ -2910,7 +2991,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
     var html='<img class="tileRaster" src="'+esc(tileAsset(t))+'" alt="" style="--tile-rot:'+(t.rot%4)+'">';
 
     if(t.relic){
-      var glowOwner=isLocalTurnOwner()&&targetRevealed?ownPlayer():null,glowTarget=currentTarget(glowOwner),isTarget=!!(glowTarget&&glowTarget.id===t.relic.id);
+      var glowOwner=(mode==='solo'||isLocalTurnOwner())&&targetRevealed?ownPlayer():null,glowTarget=currentTarget(glowOwner),isTarget=!!(glowTarget&&glowTarget.id===t.relic.id);
       if(isTarget)html+='<span class="targetRelicGlow" aria-hidden="true"></span>';
       html+='<img class="relicArt'+(isTarget?' targetRelic':'')+'" src="'+esc(t.relic.asset)+'" alt="" title="'+esc(t.relic.name)+'">';
     }
@@ -2933,7 +3014,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
   function renderSpare(){
     if(!state.spare)return;
     var control=canControlTurn(),owner=isLocalTurnOwner();
-    if((mode==='multi'||mode==='solo')&&!owner){
+    if(mode==='multi'&&!owner){
       $('spareTile').innerHTML='';$('rotateRight').disabled=true;return;
     }
     $('spareTile').innerHTML=tileMarkup(state.spare,false,-1,-1);
@@ -2970,6 +3051,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
     var p=ownPlayer();if(!p)return;
     var target=currentTarget(p),icon=$('objectiveIcon'),shield=$('targetPrivacyShield'),control=isLocalTurnOwner();
     $('objectiveLabel').textContent='Target';
+    if(mode==='solo')targetRevealed=true;
     if(target&&!targetRevealed){
       icon.innerHTML='';$('objectiveName').textContent='Hidden';
       shield.classList.toggle('hidden',!control);
@@ -2995,7 +3077,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
     if(!state.winnerId){$('winner').classList.add('hidden');return}
     var p=state.players.find(function(x){return x.id===state.winnerId});if(!p)return;
     $('winnerName').textContent=p.name+' wins!';$('winner').classList.remove('hidden');
-    var own=ownPlayer();{const launch=new URLSearchParams(location.search);if((mode==='solo'&&own)&&launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"shift-in-maze",attemptId:launch.get("elfAttempt"),score:Number(own.collected.length),details:{relics:own.collected.length,target:state.targetCount,won:p.id===own.id?1:0}},location.origin);}
+    var own=ownPlayer();if(mode==='solo'&&own&&!finished){finished=true;var won=p.id===own.id, n=own.collected.length, length=state.targetCount, mult={easy:1,medium:1.25,hard:1.5}[state.aiSkill]||1, efficiency=won?Math.round(200*Math.min(1,length/Math.max(1,humanTurns))):0, score=Math.round((600*n/length+(won?400:0)+efficiency)*mult*(1+(length-3)*.1));if(launch.get('elfManaged')==='1'&&launch.get('elfDemo')!=='1'&&window.parent!==window)window.parent.postMessage({type:'elflympics-finish',version:1,game:'shift-in-maze',attemptId:launch.get('elfAttempt'),score:score,details:{relics:n,target:length,won:won?1:0,turns:humanTurns,skipped:timedOut,efficiency:efficiency,difficulty:state.aiSkill}},location.origin);}
   }
   function renderAll(){
     if(!state.players.length)return;
@@ -3016,6 +3098,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
       if(waitSmall)waitSmall.textContent=mode==='solo'?'AI is taking its turn':'They are taking their turn';
     }
     renderObjective();renderSpare();renderBoard();renderMenuPlayers();renderWinner();renderTurnTimer();
+    $('elfRivals').innerHTML=state.players.map(function(q,i){return '<div class="elfRival '+(i===state.current?'active':'')+'"><img src="'+esc(q.asset)+'" alt=""><span>'+esc(q.name)+'<b>'+q.collected.length+'/'+state.targetCount+'</b></span></div>'}).join('');
   }
 
   function snapshot(){
@@ -3065,7 +3148,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
     if(role!=='host'||!session||!session.updateHost||!hostIdentity)return;
     var n=parseInt($('hostTargetCount').value,10)||4;
     var diff=difficultyValue('host');
-    session.updateHost({hostName:hostIdentity.name+"'s Shift In Maze",player:hostIdentity,started:false,raceMode:'maze-shift',trackName:n+' relics · '+DIFFICULTY_LABELS[diff]+' '+difficultyTimeText(diff),totalRaces:n,difficulty:diff});
+    session.updateHost({hostName:hostIdentity.name+"'s Shift In Maze",player:hostIdentity,started:false,raceMode:'maze-shift',trackName:n+' treasures · '+DIFFICULTY_LABELS[diff]+' '+difficultyTimeText(diff),totalRaces:n,difficulty:diff});
   }
   function broadcastLobby(){if(role==='host'&&session){var diff=difficultyValue('host');session.broadcast({type:'lobby',players:lobbyPlayers(),targetCount:parseInt($('hostTargetCount').value,10)||4,difficulty:diff})}}
   function installSession(kind){
@@ -3098,7 +3181,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
     try{
       installSession('host');var p=selectedRosterPlayer('hostPlayer');hostIdentity=networkIdentity(p,'host',hostIdentity);localPlayerId=hostIdentity.id;
       setStatus('hostStatus','Starting lobby…','');var n=parseInt($('hostTargetCount').value,10)||4,diff=difficultyValue('host');
-      await session.startHost({hostName:hostIdentity.name+"'s Shift In Maze",player:hostIdentity,raceMode:'maze-shift',trackName:n+' relics · '+DIFFICULTY_LABELS[diff]+' '+difficultyTimeText(diff),totalRaces:n,difficulty:diff});
+      await session.startHost({hostName:hostIdentity.name+"'s Shift In Maze",player:hostIdentity,raceMode:'maze-shift',trackName:n+' treasures · '+DIFFICULTY_LABELS[diff]+' '+difficultyTimeText(diff),totalRaces:n,difficulty:diff});
       var players=lobbyPlayers();renderLobby('hostLobby',players);$('hostCount').textContent=players.length+' / 4';$('startHostGame').disabled=players.length<2;
       setStatus('hostStatus','Lobby live · waiting for players','good');
     }catch(err){console.error(err);setStatus('hostStatus','Discovery error · tap Refresh','warn')}
@@ -3168,6 +3251,9 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
   function openMenu(){renderMenuPlayers();$('gameMenu').classList.remove('hidden');buzz(7)}
   function closeMenu(){$('gameMenu').classList.add('hidden')}
 
+  function updateMazeSound(){ $('mazeSound').textContent='Sound: '+(soundOn?'On':'Off');$('mazeSound').setAttribute('aria-pressed',String(soundOn)); }
+  $('mazeSound').addEventListener('click',function(){soundOn=!soundOn;try{localStorage.setItem('elf-maze-sound',soundOn?'on':'off')}catch(e){}updateMazeSound();mazeTone(660)});
+  $('mazeHelp').addEventListener('click',function(){closeMenu();if(launch.get('elfManaged')==='1'&&window.parent!==window)window.parent.postMessage({type:'elflympics-how-to',game:'shift-in-maze'},location.origin);else $('gameMenu').classList.toggle('showRules',true),openMenu()});updateMazeSound();
   $('homeBtn').addEventListener('click',function(){resetSession(true);location.href='index.html'});
   $('soloMode').addEventListener('click',function(){populatePlayerSelect('soloPlayer');showView('soloSetup')});
   $('passMode').addEventListener('click',function(){mode='local';renderPlayerPicker();showView('passSetup')});
@@ -3214,7 +3300,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
 
   renderPlayerPicker();populatePlayerSelect('soloPlayer');populatePlayerSelect('hostPlayer');populatePlayerSelect('joinPlayer');
 
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#soloMode");await d.click("#startSoloBtn");await d.wait(180);if(canControlTurn()&&state.phase==="shift"){await d.say("Tap Rotate to turn the spare tile until its paths line up.","#rotateRight");await d.tapAction("#rotateRight",()=>requestRotate(1));await d.wait(450);const side=["left","right","top","bottom"].find(s=>!isBlockedInsertion(s,1));if(side){await d.say("Tap an arrow on the edge of the maze to insert your spare tile.",insertAt(side,1));await d.tapAction(insertAt(side,1),()=>requestShift(side,1))}await d.wait(1100)}if(canControlTurn()&&state.phase==="move"){const p=currentPlayer(),options=reachable().map(s=>s.split(",").map(Number)).filter(([r,c])=>r!==p.pos.r||c!==p.pos.c);if(options.length){const [r,c]=options.at(-1),target=document.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);await d.say("Tap a highlighted reachable tile to move your piece there.",target);await d.tapAction(target,()=>requestMove(r,c));}else{await d.say("If there's nowhere to go, tap Stay to finish your turn.","#stayBtn");await d.tapAction("#stayBtn",()=>requestStay())}}await d.wait(1800);await d.say("Keep changing the maze and moving towards your target relics.");});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#soloMode");await d.click("#startSoloBtn");await d.wait(180);if(canControlTurn()&&state.phase==="shift"){await d.say("Tap Rotate to turn the spare tile until its paths line up.","#rotateRight");await d.tapAction("#rotateRight",()=>requestRotate(1));await d.wait(450);const side=["left","right","top","bottom"].find(s=>!isBlockedInsertion(s,1));if(side){await d.say("Tap an arrow on the edge of the maze to insert your spare tile.",insertAt(side,1));await d.tapAction(insertAt(side,1),()=>requestShift(side,1))}await d.wait(1100)}if(canControlTurn()&&state.phase==="move"){const p=currentPlayer(),options=reachable().map(s=>s.split(",").map(Number)).filter(([r,c])=>r!==p.pos.r||c!==p.pos.c);if(options.length){const [r,c]=options.at(-1),target=document.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);await d.say("Tap a highlighted reachable tile to move your piece there.",target);await d.tapAction(target,()=>requestMove(r,c));}else{await d.say("If there's nowhere to go, tap Stay to finish your turn.","#stayBtn");await d.tapAction("#stayBtn",()=>requestStay())}}await d.wait(1800);await d.say("Keep changing the maze and moving towards your target treasures.");});
 })();
 </script>
 
