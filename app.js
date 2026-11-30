@@ -471,81 +471,11 @@ function updateEntryJudge(){
  void guidedStep({text:demoCaptions[g.key]||g.desc});
 }
 function resetEntryJudge(){entryStep++;entryJudge?.hide();$("demoCaptionFallback").hidden=true;$("eventDescription").hidden=true;}
-const introLines=[
- [
-  "cal",
-  "left",
-  "Hello! I'm Callie Ender, but everyone calls me Cal. Welcome to the Elflympics!"
- ],
- [
-  "ad",
-  "right",
-  "And I'm Adam Venting. Just call me Ad! Cal and I will be your judges."
- ],
- [
-  "cal",
-  "left",
-  "There's a new event to discover every day in December, right up to Christmas Eve."
- ],
- [
-  "ad",
-  "right",
-  "Once an event opens, you can come back and play it right up to Christmas Eve."
- ],
- [
-  "cal",
-  "left",
-  "Not sure how to play? We'll show you! Then have as many practice goes as you like."
- ],
- [
-  "ad",
-  "right",
-  "Ready to compete? You get one official go at each open event every day, on UK time."
- ],
- [
-  "cal",
-  "left",
-  "Starting your official go uses that day's attempt. Your newest result replaces your old one, even if it's worse."
- ],
- [
-  "ad",
-  "right",
-  "Your ranking in each event earns points. First place gets 100 and an untied last place gets one."
- ],
- [
-  "cal",
-  "left",
-  "If you tie, you'll share the points. Miss an event or don't finish your attempt, and you'll get zero for it."
- ],
- [
-  "ad",
-  "right",
-  "With 24 events, there are 2,400 points up for grabs. Think you can take the top spot?"
- ],
- [
-  "cal",
-  "left",
-  "Good luck! Let's get those games started!"
- ]
-];
-let introJudge=null,introPage=0;
-async function openJudgeIntro(){
- const fallback=$("howDialog");if(!window.ElfJudges||!await ElfJudges.ready()){if(!fallback.open)fallback.showModal();return;}
- const d=$("judgeIntroDialog");
- if(!introJudge)introJudge=ElfJudges.create($("judgeIntroScene"),{mode:"intro"});
- introPage=0;if(!d.open)d.showModal();await showIntroPage();
-}
-async function showIntroPage(){
- const [judge,side,text]=introLines[introPage];
- const ok=await introJudge.show({judge,side,pose:"full",text});
- if(!ok){$("judgeIntroDialog").close();$("howDialog").showModal();return;}
- $("judgeIntroNext").textContent=introPage===introLines.length-1?"Let's play":"Continue";
- $("judgeIntroBack").textContent=introPage===0?"Close":"Back";
- $("judgeIntroProgress").textContent=(introPage+1)+" / "+introLines.length;
-}
-$("judgeIntroNext").onclick=()=>{if(introPage===introLines.length-1){$("judgeIntroDialog").close();}else{introPage++;void showIntroPage();}};
-$("judgeIntroBack").onclick=()=>{if(introPage===0)$("judgeIntroDialog").close();else{introPage--;void showIntroPage();}};
-$("judgeIntroDialog").addEventListener("close",()=>{introJudge?.hide();try{localStorage.setItem("elflympics-judges-intro-v1","1");}catch(e){}});
+const welcomeDialog=$("judgeIntroDialog");
+$("welcomeEnter").onclick=()=>welcomeDialog.close();
+welcomeDialog.addEventListener("close",()=>{
+ try{localStorage.setItem("elflympics-opening-2026","1");}catch(e){}
+});
 
 let demoTimeout=null,demoSerial=0,demoStep=0,demoTotal=0,demoManual=false,demoPending=0,demoSeed=0,demoCaption=null,demoAtGoal=false;
 let demoFrame=$("demoFrame"),activeDemo=null,pendingDemo=null,openSequence=0,tokenSequence=0;
@@ -903,7 +833,7 @@ $("boardDialog").addEventListener("close",()=>{eventBoardToken++;eventBoardBusy=
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.nav)));
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{const d=$(b.dataset.close);if(d?.open)d.close();}));
 $("accountButton").onclick=()=>state.session?show("profile"):openAuth();
-$("heroHow").onclick=()=>void openJudgeIntro();$("homeStandingsLink").onclick=()=>show("standings");
+$("heroHow").onclick=()=>$("howDialog").showModal();$("homeStandingsLink").onclick=()=>show("standings");
 $("authSwitch").onclick=()=>openAuth(state.authMode==="register"?"login":"register");
 $("authForm").addEventListener("submit",async e=>{
  e.preventDefault();const button=$("authSubmit"),form=e.currentTarget,vals=new FormData(form);button.disabled=true;$("authStatus").textContent="Connecting…";
@@ -998,12 +928,9 @@ async function boot(){
   })();
  }
  void eventsPromise.then(()=>{const open=state.events.filter(e=>e.is_published&&isOpen(e.day)&&getGame(e.game_key));const preferred=workshop?open.slice(0,2):open.slice(-2);for(const e of preferred)prewarmGame(getGame(e.game_key));});
- // The original first-use greeting appears only once, and only when the approved art exists.
- if(window.ElfJudges)void ElfJudges.ready().then(ok=>{
-  if(!ok)return;let seen=false;
-  try{seen=localStorage.getItem("elflympics-judges-intro-v1")==="1";}catch(e){}
-  if(!seen&&!document.querySelector("dialog[open]"))void openJudgeIntro();
- });
+ let seenOpening=false;
+ try{seenOpening=localStorage.getItem("elflympics-opening-2026")==="1";}catch(e){}
+ if(!seenOpening&&!document.querySelector("dialog[open]"))welcomeDialog.showModal();
 }
 for(const type of ["pointerover","focusin","touchstart"]){document.addEventListener(type,e=>{const b=e.target.closest?.("button[data-event]");if(!b||b.disabled)return;const day=Number(b.dataset.event),g=gameForEvent(day);if(g&&isOpen(day))queueGameWarm(g,type==="pointerover"?90:0);},{passive:true});}
 if(window.ElfJudges?.preload)void ElfJudges.preload();
