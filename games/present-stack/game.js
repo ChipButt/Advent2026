@@ -11,9 +11,9 @@ const input={left:false,right:false,jump:false};
 let started=false,paused=false,last=0,anim=0,particles=[],floaters=[],flash=0,shake=0,sound=true;
 let audio=null,clearEffects=[];const powerStyle={smash:{name:'GIFT CRUSHER',color:'#ff814c'},shield:{name:'STAR SHIELD',color:'#f9dc65'},strength:{name:'SUPER STRENGTH',color:'#71eab1'}};
 const palettes=[['#ed7770','#ad243d','#ffe5a1'],['#71b9ec','#285995','#eaf7ff'],['#69c997','#23744c','#ffdf9d'],['#ffb65b','#bc6331','#fff2ca'],['#bb9be4','#7653a3','#fff0bd'],['#87dfdc','#248c9b','#fff1db']];
-function getBest(){try{return Number(localStorage.getItem('gb-present-stack-best')||0)||0;}catch(_){return 0;}}
+function getBest(){try{return Number(localStorage.getItem('gb-present-stack-best-competition-v2')||0)||0;}catch(_){return 0;}}
 let best=getBest();
-function storeBest(){if(game.score>best){best=game.score;try{localStorage.setItem('gb-present-stack-best',String(best));}catch(_){}}}
+function storeBest(){if(game.score>best){best=game.score;try{localStorage.setItem('gb-present-stack-best-competition-v2',String(best));}catch(_){}}}
 function tone(f=480,d=.07,type='square',gain=.035){
  if(!sound)return;
  try{
@@ -129,7 +129,7 @@ function feedback(events){
  for(const ev of events){
   if(ev.type==='land'){puff(OX+ev.x*TILE+16,OY+ev.y*TILE+26,'#e8c27e',4);tone(155,.06,'triangle',.011);}
   if(ev.type==='push'){puff(OX+ev.x*TILE+16,OY+ev.y*TILE+16,'#bce9d6',3);tone(310,.05,'triangle',.018);}
-  if(ev.type==='smash'){puff(OX+ev.x*TILE+16,OY+ev.y*TILE+16,'#ffdf95',15);addFloat('+20',OX+ev.x*TILE+16,OY+ev.y*TILE);shake=3;tone(460,.12);}
+  if(ev.type==='smash'){puff(OX+ev.x*TILE+16,OY+ev.y*TILE+16,'#ffdf95',15);shake=3;tone(460,.12);}
   if(ev.type==='jump')tone(220,.06,'sine',.015);
   if(ev.type==='clear'){
    for(const row of ev.rows){clearEffects.push({...row,age:0});for(let x=OX+12;x<OX+COLS*TILE;x+=24)puff(x,OY+row.row*TILE+16,'#ffe69b',4);}
@@ -202,7 +202,7 @@ function setOverlay(mode){
   storeBest();$('finalScore').textContent=String(game.score).padStart(5,'0');
   $('finalLines').textContent=String(game.lines);$('finalBest').textContent=String(best).padStart(5,'0');
   $('endTitle').textContent=game.lines>0?'SHIFT COMPLETE':'END OF SHIFT';
-{const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"present-stack",attemptId:launch.get("elfAttempt"),score:Number(game.score)},location.origin);}
+{const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"present-stack",attemptId:launch.get("elfAttempt"),score:Number(game.score),details:{lines:game.lines,level:game.level,elapsed:Math.round(game.elapsed*10)/10,survivalPoints:game.survivalPoints,linePoints:game.score-game.survivalPoints}},location.origin);}
 
  }
  refreshHud();
