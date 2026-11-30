@@ -6,14 +6,14 @@
     <meta name="theme-color" content="#0b1b19" />
     <meta name="description" content="Sort North Pole letters to the right mail sacks in this festive endless arcade game." />
     <title>Santa’s Letter Sort · GameBox</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="style.css?v=letter-sort-v2" />
   <script src="../shared/instruction-demo.js?v=w11-0"></script><script src="../shared/elf-race-sound.js?v=1"></script></head>
   <body>
     <main class="game-shell">
       <header class="topbar">
         <a class="back-link" href="../" aria-label="Back to GameBox">
           <span aria-hidden="true">‹</span>
-          <span>GAMEBOX</span>
+          <span>EXIT</span>
         </a>
         <div class="brand">
           <span class="brand-kicker">NORTH POLE POST</span>
@@ -26,7 +26,7 @@
       </header>
 
       <div class="world-wrap" id="stageWrap">
-        <canvas id="world" aria-label="Pixel-art North Pole mailroom"></canvas>
+        <canvas id="world" aria-label="North Pole mailroom"></canvas>
         <div class="world-glint glint-one" aria-hidden="true"></div>
         <div class="world-glint glint-two" aria-hidden="true"></div>
       </div>
@@ -53,14 +53,14 @@
             <p class="eyebrow">NORTH POLE POST</p>
             <h2 id="shiftLabel">SHIFT 01</h2>
           </div>
-          <button class="pause-button" id="pauseButton" type="button" aria-label="Pause game">
-            <span aria-hidden="true">Ⅱ</span>
+          <button class="pause-button" id="pauseButton" type="button" aria-label="Settings">
+            <span aria-hidden="true">⚙</span>
           </button>
         </div>
 
         <div class="stats-row">
           <div class="score-block">
-            <span class="micro-label">SORT SCORE</span>
+            <span class="micro-label">SCORE</span>
             <strong id="scoreLabel">00000</strong>
           </div>
           <div class="stamps-block">
@@ -69,13 +69,13 @@
           </div>
           <div class="combo-block">
             <span class="micro-label">COMBO</span>
-            <strong id="comboLabel">× 00</strong>
+            <strong id="comboLabel">0</strong>
           </div>
         </div>
 
         <div class="progress-area">
           <div class="progress-caption">
-            <span class="micro-label">ROUTES CLEARED</span>
+            <span class="micro-label">SHIFT PROGRESS</span>
             <span class="micro-label progress-count" id="progressLabel">00 / 06</span>
           </div>
           <div id="progressBar" class="progress-bar" role="progressbar" aria-label="Shift progress" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0"></div>
@@ -109,7 +109,7 @@
 
         <div class="sack-heading">
           <h3>PICK A MAIL SACK</h3>
-          <span class="micro-label" id="routeCount">2 ACTIVE ROUTES</span>
+          <span class="micro-label" id="routeCount">4 ACTIVE ROUTES</span>
         </div>
         <div id="sackGrid" class="sack-grid" aria-label="Choose a delivery route"></div>
 
@@ -145,6 +145,6 @@
     </main>
 
     <script src="../shared/gamebox-pixel-art.js?v=3"></script>
-    <script src="game.js?v=shared-sound-v1"></script>
+    <script src="game.js?v=letter-sort-v2"></script>
   </body>
 </html>
