@@ -551,6 +551,16 @@ const introLines=[
  [
   "cal",
   "left",
+  "Before you compete, create your Elflympics account and choose your competitor name. That's how we keep track of your scores!"
+ ],
+ [
+  "ad",
+  "right",
+  "Already registered? Just sign in with your email and password. If you've forgotten your password, we'll help you reset it."
+ ],
+ [
+  "cal",
+  "left",
   "Good luck! Let's get those games started!"
  ]
 ];
@@ -581,6 +591,7 @@ $("judgeIntroNext").onclick=()=>{
  if(introPage===introLines.length-1){
   try{localStorage.setItem(introCompleteKey,"1");}catch(e){}
   welcomeDialog.close();show("home");
+  if(!introReplay&&!workshop&&!state.session)openAuth("register");
  }else{introPage++;showIntroPage();}
 };
 $("judgeIntroBack").onclick=()=>{
