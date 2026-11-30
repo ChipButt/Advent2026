@@ -88,6 +88,29 @@
  #raceDialog[data-race-game]:not(.results-active){width:100%;max-width:100%;height:100dvh;max-height:100dvh;margin:0 auto;border-radius:0}
 }
 </style>
+<style id="manualTutorialControls">
+.elf-frost-ui #eventDialog .entry-flow:has(#entryHow:not([hidden])) .entry-heading{grid-template-rows:auto minmax(38px,auto) 44px auto;row-gap:2px}
+.elf-frost-ui #eventDialog .entry-heading #demoNav{grid-row:3;justify-content:space-between;pointer-events:auto;max-width:340px}
+.elf-frost-ui #eventDialog .entry-heading #demoReplay{width:auto;min-width:88px;gap:5px;font:600 13px Fredoka,system-ui,sans-serif!important;padding-inline:10px!important}
+.elf-frost-ui #eventDialog #demoReplayIcon{font:700 19px/1 system-ui}
+.elf-frost-ui #eventDialog .entry-flow:has(#entryHow:not([hidden])) #entryStepTitle{grid-row:4}
+.elf-frost-ui #eventDialog .entry-heading #entryHelpClose:not([hidden]){grid-row:2;grid-column:3}
+#introStage[data-tutorial="true"] .intro-dialogue{height:auto;min-height:0;font-size:clamp(15px,3.9vw,24px);gap:3px;overflow:visible}
+#introStage[data-tutorial="true"] #introJudgeName{margin:2px 0 0}
+#introTutorialAd{margin:3px 0 0;color:#fffaf1;font:italic 500 1em/1.25 Georgia,serif;text-wrap:balance;text-shadow:0 2px 7px #05162d}
+#introTutorialAd span{display:block;margin-top:2px;color:#ffe7af;font:650 clamp(13px,3vw,18px)/1.2 system-ui}
+#introTutorialArt{width:min(100%,520px);height:100%;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr);gap:5px;align-items:center}
+#introTutorialArt[hidden],#introTutorialAd[hidden],#introJudgeArt[hidden]{display:none!important}
+.intro-tutorial-controls{display:grid;grid-template-columns:1fr 1.25fr 1fr;gap:6px;padding:8px;align-items:start;background:#0e2b46dd;border:1px solid #a8d5e6;border-radius:13px}
+.intro-tutorial-control{display:grid;justify-items:center;gap:4px;color:#fff8ec;font:600 clamp(11px,2.7vw,15px)/1.2 Fredoka,system-ui,sans-serif}
+.intro-tutorial-key{display:flex;align-items:center;justify-content:center;gap:4px;width:44px;height:44px;background:#e7f7fd;color:#23415d;border:1px solid #92b7d2;border-bottom:4px solid #7198b7;border-radius:9px;font:700 19px/1 system-ui}
+.intro-tutorial-key img{width:20px;height:20px;object-fit:contain;filter:brightness(.42) saturate(.7)}
+.intro-tutorial-key.next img{transform:scaleX(-1)}
+.intro-tutorial-key.play{width:auto;min-width:74px;padding:0 8px}
+.intro-tutorial-elves{display:flex;justify-content:center;width:100%;height:100%;min-height:0}
+.intro-tutorial-elves img{display:block;width:50%;min-width:0;height:100%;min-height:0;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 5px 8px #05162383)}
+@media(max-height:520px){#introStage[data-tutorial="true"] .intro-dialogue{font-size:15px}.intro-tutorial-controls{padding:5px}.intro-tutorial-key{height:35px;width:35px}.intro-tutorial-control{font-size:11px}}
+</style>
 </head><body class="elf-cozy-ui elf-w3 elf-frost-ui">
 <div id="workshopRibbon" class="workshop-ribbon" hidden>WORKSHOP W10.11 · ALL EVENTS UNLOCKED · NO LIVE DATA</div>
 <div class="app-shell">
@@ -126,7 +149,7 @@
 </div>
 <dialog id="authDialog" class="dialog"><div class="modal"><button class="close" data-close="authDialog" type="button" aria-label="Close">×</button><img class="modal-crest" src="./assets/elflympics-logo-approved.png" alt="Elflympics 2026"><span class="kicker dark">BECOME A COMPETITOR</span><h2 id="authTitle">Sign in</h2><p id="authIntro">Sign in to record official race results.</p><form id="authForm"><label id="nameField" hidden>Competitor name<input name="display_name" autocomplete="nickname" minlength="3" maxlength="28"></label><label>Email address<input name="email" type="email" autocomplete="email" required></label><label>Password<input name="password" type="password" minlength="8" autocomplete="current-password" required></label><p id="authStatus" role="status"></p><button id="authSubmit" class="primary full" type="submit"><span class="elf-icon elf-icon--sign-in" aria-hidden="true"></span>Sign in</button></form><button id="authSwitch" class="text-button" type="button">Create an account</button><button id="resetPassword" class="text-button" type="button">Forgot password?</button><button id="resendConfirmation" class="text-button" type="button">Resend confirmation email</button><p id="authWait" role="status" hidden style="font-size:12px;text-align:center;margin:6px 0"></p></div></dialog>
 <dialog id="eventDialog" class="dialog event-flow-dialog" aria-labelledby="eventName"><div class="modal event-modal entry-flow">
-<header class="entry-heading"><div id="entryEmblem" class="entry-emblem" aria-hidden="true"></div><span class="kicker dark" id="eventEyebrow">EVENT</span><h2 id="eventName"></h2><div id="demoNav" class="demo-step-nav" aria-label="Instruction playback controls"><button type="button" id="demoPrev" class="iconButton" aria-label="Previous instruction" title="Previous instruction"><img src="./games/assets/gamebox/kenney/icons/Game%20Icons/White/2x/arrowLeft.png" alt=""></button><button type="button" id="demoNext" class="iconButton" aria-label="Next instruction" title="Next instruction"><img src="./games/assets/gamebox/kenney/icons/Game%20Icons/White/2x/arrowLeft.png" alt=""></button></div><h3 id="entryStepTitle" tabindex="-1">How to play</h3><button id="entryHelpClose" class="iconButton" type="button" hidden aria-label="Close instructions and resume"><span aria-hidden="true">×</span></button></header>
+<header class="entry-heading"><div id="entryEmblem" class="entry-emblem" aria-hidden="true"></div><span class="kicker dark" id="eventEyebrow">EVENT</span><h2 id="eventName"></h2><div id="demoNav" class="demo-step-nav" aria-label="Instruction playback controls"><button type="button" id="demoPrev" class="iconButton" aria-label="Previous instruction" title="Previous instruction"><img src="./games/assets/gamebox/kenney/icons/Game%20Icons/White/2x/arrowLeft.png" alt=""></button><button type="button" id="demoReplay" class="iconButton" aria-label="Play selected instruction" title="Play selected instruction"><span id="demoReplayIcon" aria-hidden="true">▶</span><span id="demoReplayText">Play</span></button><button type="button" id="demoNext" class="iconButton" aria-label="Next instruction" title="Next instruction"><img src="./games/assets/gamebox/kenney/icons/Game%20Icons/White/2x/arrowLeft.png" alt=""></button></div><h3 id="entryStepTitle" tabindex="-1">How to play</h3><button id="entryHelpClose" class="iconButton" type="button" hidden aria-label="Close instructions and resume"><span aria-hidden="true">×</span></button></header>
 <div class="entry-content">
 <section id="entryHow"><div id="entryDemo" class="entry-demo"><iframe id="demoFrame" title="Actual gameplay demonstration" tabindex="-1" sandbox="allow-scripts allow-same-origin" referrerpolicy="same-origin" aria-hidden="true"></iframe><div id="demoLoading" class="demo-loading" role="status">Loading gameplay…</div><span class="demo-label">GAMEPLAY DEMO</span></div><div id="demoCaptionArea" class="demo-caption-area" aria-label="Instruction"><p id="demoCaptionFallback" hidden></p></div><p id="eventDescription" class="entry-description" hidden></p><p id="eventStatus" class="entry-note" hidden></p></section>
 <section id="entrySetup" hidden><p id="setupIntro" class="entry-description"></p><div id="entryOptions"></div><p id="setupError" class="entry-error" role="alert" hidden></p></section>
@@ -165,9 +188,9 @@
     <div class="intro-feature">
       <div class="intro-dialogue">
         <p id="introJudgeSpeech" aria-live="polite" aria-atomic="true"></p>
-        <p id="introJudgeName"></p>
+        <p id="introJudgeName"></p><p id="introTutorialAd" hidden>“Press Play to watch, or Replay to repeat.”<span>– Ad</span></p>
       </div>
-      <img id="introJudgeArt" alt="" draggable="false">
+      <img id="introJudgeArt" alt="" draggable="false"><div id="introTutorialArt" hidden><div class="intro-tutorial-controls" role="img" aria-label="Previous arrow: go back. Play or replay: watch the selected instruction again. Next arrow: skip ahead."><div class="intro-tutorial-control"><span class="intro-tutorial-key"><img src="./games/assets/gamebox/kenney/icons/Game%20Icons/White/2x/arrowLeft.png" alt=""></span><span>Previous</span></div><div class="intro-tutorial-control"><span class="intro-tutorial-key play">▶ &nbsp;↻</span><span>Play / Replay</span></div><div class="intro-tutorial-control"><span class="intro-tutorial-key next"><img src="./games/assets/gamebox/kenney/icons/Game%20Icons/White/2x/arrowLeft.png" alt=""></span><span>Next</span></div></div><div class="intro-tutorial-elves"><img src="./assets/elflympics-ui/judges/cal-full-right.png" alt=""><img src="./assets/elflympics-ui/judges/ad-full-left.png" alt=""></div></div>
     </div>
     <nav class="intro-controls" aria-label="Introduction navigation">
       <button type="button" id="judgeIntroBack" hidden>← Back</button>
@@ -175,5 +198,5 @@
     </nav>
   </section>
 </dialog><div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="./config.js"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=1" defer></script><script src="./games/jigsaw/scoring.js?v=1" defer></script><script src="./games/jigsaw/catalog.js?v=1" defer></script><script src="./games/jigsaw/picker.js?v=1" defer></script><script src="./app.js?v=responsive-events-v1-chimney3" defer></script>
+<script src="./config.js"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=1" defer></script><script src="./games/jigsaw/scoring.js?v=1" defer></script><script src="./games/jigsaw/catalog.js?v=1" defer></script><script src="./games/jigsaw/picker.js?v=1" defer></script><script src="./app.js?v=manual-how-to-v1" defer></script>
 </body></html>
