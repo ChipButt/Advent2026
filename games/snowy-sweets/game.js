@@ -31,15 +31,33 @@
     ['<path d="M14 55c0-23 15-39 36-39s36 16 36 39v9c0 16-72 16-72 0z" fill="url(#pudding)" stroke="#593223" stroke-width="3"/><g fill="#ecc091"><circle cx="30" cy="51" r="3"/><circle cx="62" cy="56" r="3"/><circle cx="45" cy="64" r="3"/><circle cx="73" cy="47" r="2.5"/></g><path d="M17 43c3-17 16-27 33-27s30 10 33 27c-7 5-12-6-20 0-7 5-8 11-15 6-7-5-9-9-17-4-5 4-9 1-14-2z" fill="url(#cream)" stroke="#e7cda4" stroke-width="2"/><path d="M49 20 33 8q-3 12 13 15M51 20 67 8q3 12-13 15" fill="#288d61" stroke="#14583a" stroke-width="2"/><circle cx="50" cy="17" r="5" fill="#d64547"/><circle cx="44" cy="21" r="4" fill="#e45151"/><circle cx="56" cy="21" r="4" fill="#b9233c"/>',g("pudding","#a65e34","#573024")+g("cream","#fffdf1","#e5cda7")]
   ];
   const ART=sweets.map(([b,d])=>svg(b,d));
-  const powers=Object.fromEntries(["row","col","burst"].map(k=>[k,sweets.map(([b,d])=>{
-    const colour=k==="row"?"#ffd95b":k==="col"?"#9cfaff":"#ff9fdd";
-    const mark=k==="burst"?'<path d="M50 7l5 13 14 1-10 9 3 14-12-7-12 7 3-14-10-9 14-1z" fill="'+colour+'" stroke="#fff" stroke-width="2"/>':'<path d="'+(k==="row"?"M13 50h74":"M50 10v80")+'" stroke="#28374d" stroke-opacity=".65" stroke-width="10" stroke-linecap="round"/><path d="'+(k==="row"?"M13 50h74":"M50 10v80")+'" stroke="'+colour+'" stroke-width="6" stroke-linecap="round"/>';
-    return svg(b+'<circle cx="50" cy="50" r="45" fill="none" stroke="'+colour+'" stroke-width="4" stroke-dasharray="8 4"/>'+mark,d);
+  // Stripes are clipped to the actual confectionery silhouette, never a floating marker.
+  const powers=Object.fromEntries(["row","col","burst"].map(k=>[k,sweets.map(([b,d],i)=>{
+    const maskId="sweetMask";
+    const mask='<mask id="'+maskId+'" maskUnits="userSpaceOnUse" x="0" y="0" width="100" height="100" style="mask-type:alpha">'+b+'</mask>';
+    const stripes=k==="row"||k==="col";
+    let decoration="";
+    if(stripes){
+      const direction=k==="row"?"rotate(0 50 50)":"rotate(90 50 50)";
+      const pattern='<pattern id="icingStripe" width="100" height="23" patternUnits="userSpaceOnUse"><rect width="100" height="10" fill="#fff9df" fill-opacity=".93"/><rect y="10" width="100" height="2" fill="#ffcc60" fill-opacity=".9"/></pattern>';
+      decoration='<g mask="url(#'+maskId+')"><rect width="100" height="100" fill="url(#icingStripe)" transform="'+direction+'"/></g>';
+      return svg(b+decoration,d+mask+pattern);
+    }
+    // Explosive confectionery is dipped in hot golden sugar with crystalline sparks.
+    const heat='<radialGradient id="heat"><stop stop-color="#fff6b0" stop-opacity=".08"/><stop offset=".72" stop-color="#ff9c25" stop-opacity=".18"/><stop offset="1" stop-color="#ff5e35" stop-opacity=".8"/></radialGradient>';
+    decoration='<g mask="url(#'+maskId+')"><rect width="100" height="100" fill="url(#heat)"/><g fill="#fff4a3"><path d="M25 23l2 7 7 2-7 2-2 7-2-7-7-2 7-2zM72 48l3 9 9 3-9 3-3 9-3-9-9-3 9-3zM40 63l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/><circle cx="60" cy="26" r="2.5"/><circle cx="29" cy="53" r="2"/></g></g>';
+    return svg(b+decoration,d+mask+heat);
   })]));
+  const ULTIMATE_ART=svg(
+    '<path d="M50 4 65 15 82 20 90 38 96 50 88 65 81 82 65 89 50 96 34 88 18 81 11 65 4 50 11 34 18 18 35 12z" fill="url(#goldShell)" stroke="#fff4bb" stroke-width="2.5" stroke-linejoin="round"/>'+
+    '<path d="M50 12 79 29 88 50 73 77 50 88 23 75 12 50 24 25z" fill="url(#rainbow)" stroke="#fff7e0" stroke-width="2"/>'+
+    '<g stroke="#fff8da" stroke-width="1.5" stroke-opacity=".85"><path d="M50 12 35 36 24 25 12 50 35 64 23 75 50 88 64 65 73 77 88 50 64 36 79 29 50 12Z" fill="none"/><path d="M35 36 64 36 75 50 64 65 35 64 25 50z" fill="url(#core)"/><path d="M50 12 50 36M12 50 25 50M50 88 50 65M88 50 75 50" fill="none"/></g>'+
+    '<path d="M50 23 55 43 76 50 55 56 50 77 44 56 24 50 44 43z" fill="#fffef3" opacity=".95"/><path d="M24 18l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM77 66l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff"/><circle cx="73" cy="22" r="3" fill="#fff"/>',
+    '<linearGradient id="goldShell" x2="80%" y2="100%"><stop stop-color="#fff7bc"/><stop offset=".45" stop-color="#ffd25f"/><stop offset="1" stop-color="#bd6d18"/></linearGradient><linearGradient id="rainbow" x2="100%" y2="100%"><stop stop-color="#ff739f"/><stop offset=".25" stop-color="#ffd46a"/><stop offset=".5" stop-color="#8fffc1"/><stop offset=".75" stop-color="#79c4ff"/><stop offset="1" stop-color="#c792ff"/></linearGradient><radialGradient id="core"><stop stop-color="#fff"/><stop offset=".6" stop-color="#c5edff"/><stop offset="1" stop-color="#aa83ff"/></radialGradient>');
   const GLASS=svg('<rect x="3" y="3" width="94" height="94" rx="13" fill="#b8f1ff" fill-opacity=".15" stroke="#eaffff" stroke-width="5"/><path d="M8 31l23-23m-13 69 59-59M69 92l23-23" stroke="#fff" stroke-opacity=".65" stroke-width="4" stroke-linecap="round"/><path d="M8 12l15 9-2 13 14 9M93 83l-19-7-8 8" stroke="#77d3f6" stroke-width="2" fill="none"/>');
   const NAMES=["FESTIVE STAR BISCUITS","CANDY CANES","WRAPPED MINTS","GINGERBREAD MEN","PEPPERMINT SWIRLS","CHRISTMAS PUDDINGS"];
   const FX_ART={row:"assets/fx/row.svg",col:"assets/fx/col.svg",burst:"assets/fx/burst.svg"};
-  function spriteUrl(piece){return piece.s?powers[piece.s][piece.t]:ART[piece.t];}
+  function spriteUrl(piece){return piece.s==="ultimate"?ULTIMATE_ART:piece.s?powers[piece.s][piece.t]:ART[piece.t];}
   const REDUCED_MOTION = !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const LEVELS = [
     {kind:"collect",target:0,goal:8,moves:24},
@@ -90,21 +108,22 @@
   const swap = (a,b) => {const t=board[a];board[a]=board[b];board[b]=t;};
   function matches(cells) {
     const groups=[];
+    const type=p=>p?.s==="ultimate"?undefined:p?.t;
     for(let y=0;y<N;y++){
       let x=0;
       while(x<N){
-        const start=x,kind=cells[y*N+x]?.t;
+        const start=x,kind=type(cells[y*N+x]);
         if(kind===undefined){x++;continue;}
-        while(x<N && cells[y*N+x]?.t===kind)x++;
+        while(x<N && type(cells[y*N+x])===kind)x++;
         if(x-start>=3)groups.push({axis:"row",indexes:Array.from({length:x-start},(_,k)=>y*N+start+k)});
       }
     }
     for(let x=0;x<N;x++){
       let y=0;
       while(y<N){
-        const start=y,kind=cells[y*N+x]?.t;
+        const start=y,kind=type(cells[y*N+x]);
         if(kind===undefined){y++;continue;}
-        while(y<N && cells[y*N+x]?.t===kind)y++;
+        while(y<N && type(cells[y*N+x])===kind)y++;
         if(y-start>=3)groups.push({axis:"col",indexes:Array.from({length:y-start},(_,k)=>(start+k)*N+x)});
       }
     }
@@ -227,6 +246,7 @@
       spriteEls.set(piece.id,node);
     }
     const img=node.querySelector(".candy");
+    node.dataset.power=piece.s||"";
     const src=spriteUrl(piece);
     if(img.getAttribute("src")!==src)img.setAttribute("src",src);
     return node;
@@ -245,9 +265,9 @@
       }
       cell.classList.toggle("selected",selected===i);
       cell.classList.remove("hint");
-      for(const kind of ["row","col","burst"])cell.classList.toggle("power-"+kind,piece?.s===kind);
+      for(const kind of ["row","col","burst","ultimate"])cell.classList.toggle("power-"+kind,piece?.s===kind);
       cell.setAttribute("aria-label","Row "+(1+Math.floor(i/N))+", column "+(1+i%N)+": "+
-        (piece?NAMES[piece.t].toLowerCase():"empty")+(piece?.s?", "+piece.s+" power":"")+(ice[i]?", ice "+ice[i]:""));
+        (piece?.s==="ultimate"?"ultimate sweet":piece?NAMES[piece.t].toLowerCase():"empty")+(piece?.s?", "+piece.s+" power":"")+(ice[i]?", ice "+ice[i]:""));
       cell.classList.toggle("frozen-tile",ice[i]>0);
       cell.classList.toggle("deep-ice",ice[i]>1);
       cell.querySelector(".iceOverlay")?.remove();
@@ -264,20 +284,38 @@
   }
   // A single consumed candy may belong to overlapping horizontal/vertical
   // matches. Assign it to one surviving special so it never flies twice.
-  function creationSourceTargets(groups,spawns,clear,activated){
-    const targets=new Map();
+  // Merge intersecting runs into one match component, with 5-line > cross > 4-line priority.
+  function planSpecials(groups,cells,a=-1,b=-1){
+    const components=[];
     for(const group of groups){
-      if(group.indexes.length<4)continue;
-      const anchors=group.indexes.filter(i=>spawns.has(i)&&!clear.has(i)&&!activated.has(i));
-      if(!anchors.length)continue;
-      for(const index of group.indexes){
-        if(!clear.has(index)||targets.has(index))continue;
-        const nearest=anchors.reduce((best,next)=>{
-          const dist=i=>Math.abs(i%N-index%N)+Math.abs(Math.floor(i/N)-Math.floor(index/N));
-          return dist(next)<dist(best)?next:best;
-        });
-        targets.set(index,nearest);
-      }
+      const overlaps=components.filter(c=>group.indexes.some(i=>c.indices.has(i)));
+      const merged={groups:[group],indices:new Set(group.indexes)};
+      for(const c of overlaps){for(const g of c.groups)merged.groups.push(g);for(const i of c.indices)merged.indices.add(i);components.splice(components.indexOf(c),1);}
+      components.push(merged);
+    }
+    const spawns=new Map(),sources=new Map();
+    for(const c of components){
+      const long=c.groups.filter(g=>g.indexes.length>=5).sort((x,y)=>y.indexes.length-x.indexes.length);
+      const intersections=[...c.indices].filter(i=>c.groups.some(g=>g.axis==="row"&&g.indexes.includes(i))&&c.groups.some(g=>g.axis==="col"&&g.indexes.includes(i)));
+      const four=c.groups.filter(g=>g.indexes.length>=4);
+      let power,candidates;
+      if(long.length){power="ultimate";candidates=long[0].indexes;}
+      else if(intersections.length){power="burst";candidates=intersections;}
+      else if(four.length){power=four[0].axis;candidates=four[0].indexes;}
+      else continue;
+      const available=candidates.filter(i=>cells[i]&&!cells[i].s);
+      if(!available.length)continue;
+      const preferred=[b,a,candidates[Math.floor(candidates.length/2)]].find(i=>available.includes(i));
+      const anchor=preferred??available[0];
+      spawns.set(anchor,power);sources.set(anchor,c.indices);
+    }
+    return {spawns,sources};
+  }
+  function creationSourceTargets(sources,spawns,clear,activated){
+    const targets=new Map();
+    for(const [anchor,indices] of sources){
+      if(!spawns.has(anchor)||clear.has(anchor)||activated.has(anchor))continue;
+      for(const i of indices)if(clear.has(i)&&!targets.has(i))targets.set(i,anchor);
     }
     return targets;
   }
@@ -518,7 +556,7 @@
     root.appendChild(el);
     setTimeout(()=>el.remove(),850);
   }
-  function playPowerEffects(activated){
+  function playPowerEffects(activated,targets){
     if(REDUCED_MOTION || !activated.size)return;
     const shell=boardEl.parentElement;
     if(!shell)return;
@@ -528,6 +566,11 @@
     const stride=cellStride();
     for(const index of activated){
       const kind=board[index]?.s;
+      if(kind==="ultimate"){
+        const type=targets.get(index);matchSparkle(index,true,false);
+        for(let i=0;i<board.length;i++)if(type==="all"||board[i]?.t===type)matchSparkle(i,true,false);
+        toast(type==="all"?"ULTIMATE BOARD CLEAR!":"ULTIMATE SWEET!",900);continue;
+      }
       if(!FX_ART[kind])continue;
       const x=index%N,y=Math.floor(index/N);
       const flash=document.createElement("img");
@@ -581,7 +624,9 @@
         ],{duration:MOTION.form,easing:"cubic-bezier(.19,.73,.25,1)",fill:"both"});
         running.push(anim);
       }
-      matchChime(2,piece.s==="burst"?5:4,true);
+      matchChime(piece.s==="ultimate"?5:2,piece.s==="row"||piece.s==="col"?4:5,true);
+      if(piece.s==="ultimate")toast("ULTIMATE SWEET CREATED!",900);
+      else if(piece.s==="burst")toast("EXPLOSIVE SWEET!",700);
     }
     if(running.length){
       await Promise.all(running.map(anim=>anim.finished.catch(()=>{})));
@@ -590,18 +635,47 @@
     }
     for(const sprite of born)sprite.classList.remove("special-born");
   }
-  function collectPower(index,cleared,queue,activated) {
-    const piece=board[index];
-    if(!piece?.s || activated.has(index))return;
+  function collectPower(index,cells,queue,activated,targets){
+    const piece=cells[index];
+    if(!piece?.s||activated.has(index))return;
     activated.add(index);
-    const x=index%N,y=Math.floor(index/N);
-    if(piece.s==="row")for(let col=0;col<N;col++)queue.push(y*N+col);
-    else if(piece.s==="col")for(let row=0;row<N;row++)queue.push(row*N+x);
-    else {
+    const x=index%N,y=Math.floor(index/N),kind=piece.s;
+    const enqueue=i=>{
+      if(cells[i]?.s==="ultimate"&&!targets.has(i)&&kind!=="ultimate")targets.set(i,piece.t);
+      queue.push(i);
+    };
+    if(kind==="row")for(let col=0;col<N;col++)enqueue(y*N+col);
+    else if(kind==="col")for(let row=0;row<N;row++)enqueue(row*N+x);
+    else if(kind==="burst"){
       for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){
-        if(x+dx>=0&&x+dx<N&&y+dy>=0&&y+dy<N)queue.push((y+dy)*N+x+dx);
+        if(x+dx>=0&&x+dx<N&&y+dy>=0&&y+dy<N)enqueue((y+dy)*N+x+dx);
       }
+    }else if(kind==="ultimate"){
+      let type=targets.get(index);
+      // Direct ultimate + ultimate is a full-board clear. A triggered ultimate
+      // inherits the triggering sweet's type; otherwise use most numerous type.
+      if(type===undefined){
+        const counts=Array(6).fill(0);
+        for(const p of cells)if(p&&p.s!=="ultimate")counts[p.t]++;
+        type=counts.indexOf(Math.max(...counts));targets.set(index,type);
+      }
+      for(let i=0;i<cells.length;i++)if(cells[i]&&(type==="all"||(cells[i].s!=="ultimate"&&cells[i].t===type)))enqueue(i);
     }
+  }
+  function powerHits(from,to,cells,targets){
+    const p=cells[from],x=from%N,y=Math.floor(from/N),tx=to%N,ty=Math.floor(to/N);
+    if(p.s==="row")return y===ty;if(p.s==="col")return x===tx;
+    if(p.s==="burst")return Math.abs(x-tx)<=1&&Math.abs(y-ty)<=1;
+    if(p.s==="ultimate"){const t=targets.get(from);return t==="all"||cells[to]?.t===t;}
+    return false;
+  }
+  function expandPowers(cells,initial,forced,targets){
+    const clear=new Set(initial),queue=[...clear,...forced],activated=new Set();
+    for(let q=0;q<queue.length;q++){
+      const i=queue[q];if(i<0||i>=cells.length||!cells[i])continue;
+      clear.add(i);collectPower(i,cells,queue,activated,targets);
+    }
+    return {clear,activated,targets};
   }
   async function resolveTurn(a,b,preview=null){
     if(mode!=="playing"||hasOverlay()||!adjacent(a,b))return;
@@ -611,6 +685,8 @@
     swap(a,b);
     const groupsAtSwap=matches(board);
     const forced=[a,b].filter(i=>board[i]?.s);
+    const swapTargets=new Map();
+    for(const i of forced)if(board[i].s==="ultimate"){const other=board[i===a?b:a];swapTargets.set(i,other.s==="ultimate"?"all":other.t);}
     swap(a,b);
     const valid=groupsAtSwap.length>0||forced.length>0;
     tone(valid?510:230,.06);
@@ -626,26 +702,15 @@
     let chain=0, clearedTotal=0;
     do{
       chain++;
-      const clear=new Set(groups.flatMap(g=>g.indexes));
-      const spawns=new Map();
-      for(const group of groups){
-        if(group.indexes.length<4)continue;
-        const candidate=group.indexes.includes(b)?b:group.indexes.includes(a)?a:group.indexes[Math.floor(group.indexes.length/2)];
-        const crossing=groups.some(other=>other!==group && other.indexes.includes(candidate));
-        const special=group.indexes.length>=5 || crossing?"burst":group.axis;
-        if(!spawns.has(candidate)||special==="burst")spawns.set(candidate,special);
+      const {spawns,sources}=planSpecials(groups,board,chain===1?a:-1,chain===1?b:-1);
+      const initial=new Set(groups.flatMap(g=>g.indexes));
+      const {clear,activated,targets}=expandPowers(board,initial,chain===1?forced:[],chain===1?new Map(swapTargets):new Map());
+      // Specials touched by a blast are consumed; only untouched planned anchors survive.
+      for(const index of [...spawns.keys()]){
+        if(activated.has(index)||[...activated].some(i=>powerHits(i,index,board,targets)))spawns.delete(index);
+        else clear.delete(index);
       }
-      const queue=Array.from(clear).concat(chain===1?forced:[]);
-      const activated=new Set();
-      for(let qi=0;qi<queue.length;qi++){
-        const at=queue[qi];
-        if(at<0||at>=N*N)continue;
-        if(!clear.has(at))clear.add(at);
-        collectPower(at,clear,queue,activated);
-      }
-      // A newly created special is the surviving destination of its match.
-      for(const index of spawns.keys())if(!activated.has(index))clear.delete(index);
-      const merging=creationSourceTargets(groups,spawns,clear,activated);
+      const merging=creationSourceTargets(sources,spawns,clear,activated);
       if(!clear.size)break;
       clearedTotal+=clear.size;
       if(chain>2)toast("CHAIN ×"+chain,570);
@@ -663,7 +728,7 @@
       if(LEVELS[currentLevel].kind==="score")progress=score;
       matchChime(chain,clear.size,spawns.size+activated.size>0);
       if(chain===1||activated.size)vibrate();
-      playPowerEffects(activated);
+      playPowerEffects(activated,targets);
       await clearMatches(clear,merging);
       if(currentGeneration!==generation)return;
       for(const index of clear){
@@ -882,7 +947,7 @@
   document.querySelectorAll(".splashPieces img").forEach((img,i)=>img.src=ART[[0,1,4,5][i]]);
   $("soundLabel").textContent="Sound "+(settings.sound?"On":"Off");
   $("soundButton").querySelector("img").src="../assets/gamebox/kenney/icons/Game Icons/White/2x/"+(settings.sound?"audioOn":"audioOff")+".png";
-  for(const artwork of [...ART,...Object.values(powers).flat(),GLASS]){const img=new Image();img.src=artwork;}
+  for(const artwork of [...ART,...Object.values(powers).flat(),ULTIMATE_ART,GLASS]){const img=new Image();img.src=artwork;}
   for(const artwork of Object.values(FX_ART)){
     const img=new Image();img.src=artwork;
   }

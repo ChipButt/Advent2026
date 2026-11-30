@@ -616,3 +616,14 @@ body.elf-embedded .gameFrame .scoreLine>span:last-child{font-size:9px}
 .scoreFloat{z-index:23;font:800 clamp(13px,3.5vw,17px)/1 Fredoka,system-ui,sans-serif!important;animation:cleanPoints .78s cubic-bezier(.15,.65,.22,1) both}
 @media(orientation:landscape) and (max-height:510px){body.elf-embedded .gameFrame{width:min(100%,900px);display:grid;grid-template-columns:minmax(130px,1fr) minmax(0,1.4fr);grid-template-rows:auto auto 1fr;align-items:center;align-content:center;padding:5px 12px}body.elf-embedded .levelHead{grid-column:1;grid-row:1}body.elf-embedded .scoreLine{grid-column:1;grid-row:2}body.elf-embedded .boardShell,body.elf-embedded.elf-official .boardShell{grid-column:2;grid-row:1/4;width:min(100%,calc(100dvh - 12px));justify-self:center}body.elf-embedded .bottomBar{grid-column:1;grid-row:3;align-self:start}}
 @media(prefers-reduced-motion:reduce){#rewardLayer{display:none}}
+
+/* V16: special art stays within the confectionery silhouette. */
+.piece[data-power="row"] .candy,.piece[data-power="col"] .candy{filter:drop-shadow(0 0 3px #fff5ad) drop-shadow(0 0 5px #f1b43f)!important}
+.piece[data-power="burst"] .candy{filter:drop-shadow(0 0 3px #ffdd72) drop-shadow(0 0 5px #ff7637)!important}
+.piece[data-power="ultimate"] .candy{width:97%!important;height:97%!important;filter:drop-shadow(0 0 4px #fff6ab) drop-shadow(0 0 7px #c57eff)!important;animation:ultimatePulse 1.45s ease-in-out infinite!important}
+.piece[data-power="ultimate"]::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff5acbb 0%,#e3a8ff77 42%,transparent 73%);animation:ultimateAura 1.45s ease-in-out infinite;z-index:-1}
+.piece[data-power="ultimate"]::after{content:"";position:absolute;inset:5%;pointer-events:none;background:radial-gradient(circle at 15% 26%,#fff 0 2%,transparent 6%),radial-gradient(circle at 83% 72%,#fff 0 2%,transparent 6%),radial-gradient(circle at 75% 13%,#fff9b1 0 2%,transparent 6%);animation:ultimateTwinkle 1.1s ease-in-out infinite alternate}
+@keyframes ultimatePulse{0%,100%{transform:scale(.92);opacity:1}50%{transform:scale(1.04);opacity:.96}}
+@keyframes ultimateAura{0%,100%{transform:scale(.8);opacity:.7}50%{transform:scale(1.35);opacity:1}}
+@keyframes ultimateTwinkle{0%{opacity:.45;transform:rotate(-7deg)}100%{opacity:1;transform:rotate(7deg)}}
+@media(prefers-reduced-motion:reduce){.piece[data-power="ultimate"] .candy,.piece[data-power="ultimate"]::before,.piece[data-power="ultimate"]::after{animation:none!important}}
