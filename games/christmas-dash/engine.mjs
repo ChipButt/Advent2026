@@ -127,7 +127,7 @@ export function advance(run, dt) {
     // even at top speed (0.55s airtime); preserve a little input/reaction
     // margin rather than spawning the next unavoidable barricade too soon.
     // More time to react at first; spacing tapers to the original hard pace.
-    const beginnerGap = Math.max(23, 37 - run.distance / 18);
+    const beginnerGap = Math.max(23, 52 - run.distance / 13);
     run.spawnIn += Math.max(beginnerGap, run.speed * 0.72) + run.random() * 4;
   }
   if (run.jumpY > 0 || run.jumpV > 0) {

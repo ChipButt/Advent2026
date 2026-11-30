@@ -9,7 +9,6 @@
 .hudscore,.huddistance,.hudgifts{border-radius:15px;border:2px solid rgba(255,255,255,.3);background:linear-gradient(#173b50d9,#0b3041e9);box-shadow:0 4px 0 #082737b0,0 8px 18px #0a354c55;min-height:47px;display:flex;justify-content:center;align-items:center;gap:5px;padding:5px 10px}
 .hudscore,.huddistance{flex-direction:column;gap:0}.hudscore{flex:1;min-width:100px}.huddistance{min-width:64px}.hud small,.resultStats small{letter-spacing:1.4px;font-size:9px;font-weight:900;color:#acdce1}
 .hud strong{font:900 clamp(18px,4.2vw,27px)/1 'Barlow Condensed',sans-serif;letter-spacing:1px;font-variant-numeric:tabular-nums}.hudgifts img{width:27px;height:27px;object-fit:contain;image-rendering:pixelated}.hudgifts strong{font-size:25px}
-.speedtag{position:absolute;top:calc(env(safe-area-inset-top) + 79px);left:50%;transform:translateX(-50%);z-index:2;background:#164858d9;border:1px solid #c5f0ef66;border-radius:30px;padding:5px 13px;white-space:nowrap;font:800 11px 'Nunito',sans-serif;letter-spacing:1.5px;box-shadow:0 3px 12px #173e5244}
 .toast{position:absolute;left:50%;top:30%;z-index:4;transform:translate(-50%,12px) scale(.9);font:900 clamp(22px,5vw,36px) 'Barlow Condensed';letter-spacing:2px;text-shadow:0 4px 0 #154857,0 6px 18px #133d4a;opacity:0;pointer-events:none;transition:opacity .14s,transform .18s;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,-12px) scale(1)}
 .mobileActions{position:absolute;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 15px);display:none;justify-content:space-between;align-items:end;z-index:3;pointer-events:none;padding:0 max(12px,env(safe-area-inset-left)) 0 max(12px,env(safe-area-inset-right))}
 .overlay{position:absolute;inset:0;z-index:5;display:none;justify-content:center;align-items:center;overflow:auto;overscroll-behavior:contain;padding:calc(env(safe-area-inset-top) + 75px) 16px calc(env(safe-area-inset-bottom) + 20px);background:linear-gradient(140deg,#072f48bc,#0f4559b6 50%,#072e42d9);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px);touch-action:pan-y}.overlay.shown{display:flex}
@@ -33,8 +32,6 @@ h2{font-size:clamp(50px,11vw,66px);line-height:.84}.lead{font-size:14px;font-wei
 .huddistance{flex:0 1 104px;min-width:87px;padding:5px 7px 4px}
 .huddistance .distanceNumber{display:flex;align-items:baseline;gap:2px;font:900 clamp(22px,5.8vw,31px)/1 'Barlow Condensed',sans-serif;letter-spacing:.3px;font-variant-numeric:tabular-nums}
 .huddistance .distanceNumber i{font-size:13px;font-style:normal;color:#fbde91}
-.huddistance .distanceTrack{height:4px;border-radius:5px;background:#123547;margin-top:4px;width:100%;overflow:hidden}
-.huddistance .distanceTrack span{display:block;width:0;height:100%;background:linear-gradient(90deg,#87efc2,#ffdd75);border-radius:5px;transition:width .09s linear}
 @media(max-width:520px){.huddistance{flex-basis:88px;min-width:82px}.hudscore{min-width:72px}.hud{gap:5px}.hudscore,.hudgifts{padding-left:5px;padding-right:5px}}
 
 
@@ -84,34 +81,6 @@ h2{font-size:clamp(50px,11vw,66px);line-height:.84}.lead{font-size:14px;font-wei
   letter-spacing:1px;
   color:white;
 }
-.mobileActions .controlPrompt{
-  display:block;
-  margin-top:8px;
-  padding:3px 8px;
-  border-radius:16px;
-  background:#143e4a75;
-  color:#fff8cc;
-  font:900 11px/1 'Nunito',sans-serif;
-  letter-spacing:2px;
-}
-.mobileActions .swipeHint{
-  flex:1;
-  min-width:0;
-  align-self:center;
-  max-width:145px;
-  margin-bottom:9px;
-  padding:7px 2px;
-  border:1px solid #c6eefb88;
-  border-radius:14px;
-  background:#104357bf;
-  box-shadow:0 3px 8px #13384955;
-  color:#f4fcff;
-  text-align:center;
-  font:900 clamp(10px,3vw,14px)/1.3 'Nunito',sans-serif;
-  letter-spacing:.6px;
-  text-shadow:0 1px 3px #06242b;
-  pointer-events:none;
-}
 @media(max-width:520px), (hover:none) and (pointer:coarse){
   .mobileActions{display:flex}
 }
@@ -119,3 +88,14 @@ h2{font-size:clamp(50px,11vw,66px);line-height:.84}.lead{font-size:14px;font-wei
   .mobileActions{bottom:calc(env(safe-area-inset-bottom) + 9px)}
   .mobileActions button{width:clamp(92px,24vh,112px);height:clamp(92px,24vh,112px)}
 }
+
+/* One aligned race HUD, without the former level/progress strip. */
+.hud{align-items:center}
+.hudscore,.hudgifts,.huddistance,.home{height:47px;min-height:47px}
+.hudscore,.huddistance{flex:1 1 0;min-width:0;padding:4px 5px}
+.hudgifts{flex:0 0 auto;padding:4px 8px}
+.huddistance .distanceNumber,.hudscore strong,.hudgifts strong{font:900 clamp(19px,4.7vw,27px)/1 'Barlow Condensed',sans-serif;letter-spacing:.35px;font-variant-numeric:tabular-nums}
+.huddistance .distanceNumber i{font-size:.58em;line-height:1}
+.hud small{font-size:9px;letter-spacing:1px;line-height:1.2}
+@media(max-width:520px){.hudscore,.hudgifts,.huddistance,.home{height:43px;min-height:43px}.hudgifts{padding:4px 6px}.hudgifts img{width:22px;height:22px}.hudscore,.huddistance{padding:3px 4px}.hud small{font-size:8px;letter-spacing:.6px}}
+@media(max-width:350px){.home{width:38px;flex-basis:38px}.hud{gap:4px;padding-left:7px;padding-right:7px}.hudgifts{padding:3px 4px}.hudgifts img{width:18px;height:18px}}

@@ -30,7 +30,7 @@ test('opening 110 metres always offers a clear lane and readable row spacing',()
   }
   r.spawnIn=.001;
   advance(r,.01);
-  assert.ok(r.spawnIn>34,'opening rows must be spaced far enough apart to allow reaction time');
+  assert.ok(r.spawnIn>51,'opening rows must be spaced generously for reaction time');
   const at150=createRun(()=>.95);at150.distance=150;startRun(at150);advance(at150,.01);
   assert.ok(at150.speed>=18&&at150.speed<19,'speed should increase progressively, not instantly');
 });
@@ -296,4 +296,12 @@ test('snowmen render at a distinct depth from presents in the same encounter',()
     }
   }
   assert.ok(found>10,'random encounters must actually include snowmen');
+});
+
+test('generous opening gaps taper continuously to the unchanged advanced pace',()=>{
+  const gaps=[0,100,250,400,1300].map(distance=>{const r=createRun(()=>0);startRun(r);r.distance=distance;r.spawnIn=.001;advance(r,.001);return r.spawnIn;});
+  assert.ok(gaps[0]>51&&gaps[1]>43&&gaps[2]>32);
+  assert.ok(gaps[0]>gaps[1]&&gaps[1]>gaps[2]&&gaps[2]>gaps[3]);
+  assert.ok(Math.abs(gaps[3]-23)<.1);
+  assert.ok(Math.abs(gaps[4]-43*.72)<.1,'original late-game reaction margin retained');
 });

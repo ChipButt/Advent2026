@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#153b4b">
 <title>North Pole Dash · GameBox</title>
-<link rel="stylesheet" href="./style.css?v=6">
+<link rel="stylesheet" href="./style.css?v=7">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/"}}
 </script>
@@ -16,17 +16,15 @@
  <div class="vignette" aria-hidden="true"></div>
  <header class="hud">
   <a class="home" href="../" aria-label="Return to GameBox"><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/home.png" alt=""></a>
-  <div class="hudscore"><small>SCORE</small><strong id="score">000000</strong></div>
+  <div class="hudscore"><small>SCORE</small><strong id="score">0</strong></div>
   <div class="hudgifts"><img src="../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_red.png" alt=""><strong id="gifts">0</strong></div>
-  <div class="huddistance"><small>DISTANCE</small><strong class="distanceNumber"><span id="distance">00000</span><i>m</i></strong><div class="distanceTrack" aria-hidden="true"><span id="distanceFill"></span></div></div>
+  <div class="huddistance"><small>DISTANCE</small><strong class="distanceNumber"><span id="distance">0</span><i>m</i></strong></div>
   <button class="home" id="pauseBtn" type="button" aria-label="Pause"><span class="pauseGlyph"></span></button>
  </header>
- <div class="speedtag" id="speedtag">NORTH POLE · LEVEL 1</div>
  <div id="toast" class="toast" aria-live="polite"></div>
  <div class="mobileActions" aria-label="Jump and duck controls">
-  <button type="button" class="jumpControl" data-action="jump" aria-label="Jump"><span class="controlLabel">JUMP</span><span class="controlPrompt">TAP</span></button>
-  <span class="swipeHint" aria-hidden="true">SWIPE<br>TO MOVE</span>
-  <button type="button" class="duckControl" data-action="slide" aria-label="Duck"><span class="controlLabel">DUCK</span><span class="controlPrompt">HOLD</span></button>
+  <button type="button" class="jumpControl" data-action="jump" aria-label="Jump"><span class="controlLabel">JUMP</span></button>
+  <button type="button" class="duckControl" data-action="slide" aria-label="Duck"><span class="controlLabel">DUCK</span></button>
  </div>
  <section class="overlay shown" id="startOverlay" aria-label="Start North Pole Dash">
   <div class="menu">
@@ -62,6 +60,6 @@
  </section>
  <div id="fatal" class="fatal" role="alert" hidden>Unable to start 3D graphics on this browser. Please reload the page or try an updated browser.</div>
 </main>
-<script type="module" src="./game.js?v=elfdemo9-1"></script>
+<script type="module" src="./game.js?v=elfdemo9-2"></script>
 </body>
 </html>

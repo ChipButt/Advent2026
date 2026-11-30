@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/loaders/GLTFLoader.js';
 import {FBXLoader} from 'https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/loaders/FBXLoader.js';
 import {loadThreeAsset} from '../shared/asset-pool/gamebox-asset-pool.js';
-import {LANES, PLAYER_Z, createRun, startRun, advance, steer, jump, duck, releaseDuck, togglePause} from './engine.mjs?v=7';
+import {LANES, PLAYER_Z, createRun, startRun, advance, steer, jump, duck, releaseDuck, togglePause} from './engine.mjs?v=8';
+import {createDashAudio} from './audio.mjs?v=1';
 
 const $ = id => document.getElementById(id);
 const canvas = $('world'), startBtn = $('startBtn');
@@ -12,7 +13,8 @@ try { best = Math.max(0, Number(localStorage.getItem(savedKey)) || 0); } catch {
 $('startBest').textContent = best.toLocaleString('en-GB');
 
 let renderer, scene, camera, clock, player, elfModel, mixer, currentRun = createRun();
-let sound = true, audio, loaded = false, lastUi = 0, toastTimeout = 0;
+const audio = createDashAudio({disabled:new URLSearchParams(location.search).get('elfDemo')==='1'});
+let loaded = false, lastUi = 0, toastTimeout = 0;
 const visuals = new Map(), snowTrees = [], groundStripes = [], decorations = [];
 let snowField;
 const mat = (color, opts = {}) => new THREE.MeshStandardMaterial({color, roughness:0.78, metalness:0, ...opts});
@@ -208,29 +210,14 @@ function resize(){
 }
 function getScore(){return currentRun.score.toLocaleString('en-GB');}
 function refreshHUD(){
-  $('score').textContent=String(currentRun.score).padStart(6,'0');
+  $('score').textContent=String(currentRun.score);
   $('gifts').textContent=currentRun.gifts;
   const metres=Math.floor(currentRun.distance);
-  $('distance').textContent=String(metres).padStart(5,'0');
-  const level=Math.min(10,1+Math.floor(metres/120));
-  $('speedtag').textContent='NORTH POLE · LEVEL '+level;
-  $('distanceFill').style.width=((metres%120)/120*100).toFixed(1)+'%';
+  $('distance').textContent=String(metres);
 }
 function showToast(message){
   const t=$('toast');t.textContent=message;t.classList.add('show');
   window.clearTimeout(toastTimeout);toastTimeout=window.setTimeout(()=>t.classList.remove('show'),590);
-}
-function playTone(freq=660,duration=.09,type='triangle'){
-  if(!sound)return;
-  try {
-    audio ||= new (window.AudioContext||window.webkitAudioContext)();
-    if(audio.state==='suspended')audio.resume();
-    const osc=audio.createOscillator(),gain=audio.createGain(),now=audio.currentTime;
-    osc.type=type;osc.frequency.setValueAtTime(freq,now);
-    osc.frequency.exponentialRampToValueAtTime(Math.max(90,freq*.66),now+duration);
-    gain.gain.setValueAtTime(.065,now);gain.gain.exponentialRampToValueAtTime(.001,now+duration);
-    osc.connect(gain);gain.connect(audio.destination);osc.start(now);osc.stop(now+duration);
-  }catch{}
 }
 function showOverlay(id) {
   for(const name of ['startOverlay','overOverlay','pauseOverlay'])$(name).classList.toggle('shown',name===id);
@@ -239,7 +226,7 @@ function begin(){
   currentRun=createRun();clearVisuals();startRun(currentRun);
   mixer?.stopAllAction();
   if(elfModel.userData.runnerClip&&mixer) mixer.clipAction(elfModel.userData.runnerClip).play();
-  showOverlay(null);refreshHUD();clock.getDelta();playTone(720,.12);
+  showOverlay(null);refreshHUD();clock.getDelta();audio.start(true);audio.play('start');
 }
 function endRun(){
   const previous=best;const newBest=currentRun.score>best;
@@ -250,20 +237,20 @@ function endRun(){
   $('finalBest').textContent=best.toLocaleString('en-GB');
   $('startBest').textContent=best.toLocaleString('en-GB');
   $('newRecord').textContent=newBest?'NEW PERSONAL BEST!':('PERSONAL BEST: '+previous.toLocaleString('en-GB'));
-  showOverlay('overOverlay');playTone(180,.35,'sawtooth');
+  showOverlay('overOverlay');audio.pause();audio.play('crash');
   {const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"christmas-dash",attemptId:launch.get("elfAttempt"),score:Number(currentRun.score)},location.origin);}
 
   if(navigator.vibrate) navigator.vibrate([100,70,100]);
 }
 function pause(){
-  if(currentRun.status==='running'){togglePause(currentRun);showOverlay('pauseOverlay');}
+  if(currentRun.status==='running'){togglePause(currentRun);audio.pause();showOverlay('pauseOverlay');}
 }
-function resume(){if(currentRun.status==='paused'){togglePause(currentRun);showOverlay(null);clock.getDelta();}}
+function resume(){if(currentRun.status==='paused'){togglePause(currentRun);showOverlay(null);clock.getDelta();audio.start();}}
 function action(name, held = false){
   if(currentRun.status!=='running')return;
-  if(name==='left'||name==='right'){steer(currentRun,name==='left'?-1:1);playTone(220,.038);}
-  if(name==='jump'&&jump(currentRun))playTone(480,.1);
-  if(name==='slide'&&duck(currentRun,held))playTone(310,.08);
+  if(name==='left'||name==='right'){steer(currentRun,name==='left'?-1:1);}
+  if(name==='jump'&&jump(currentRun))audio.play('jump');
+  if(name==='slide'&&duck(currentRun,held))audio.play('duck');
 }
 function inputs(){
   window.addEventListener('keydown',e=>{
@@ -315,7 +302,8 @@ function inputs(){
   window.addEventListener('blur',()=>{duckPointerId=null;releaseDuck(currentRun);});
   $('pauseBtn').onclick=()=>currentRun.status==='paused'?resume():pause();
   $('resumeBtn').onclick=resume;$('startBtn').onclick=begin;$('retryBtn').onclick=begin;$('restartBtn').onclick=begin;
-  $('soundBtn').onclick=()=>{sound=!sound;$('soundBtn').textContent='SOUND: '+(sound?'ON':'OFF');};
+  $('soundBtn').textContent='SOUND: '+(audio.muted()?'OFF':'ON');
+  $('soundBtn').onclick=()=>{$('soundBtn').textContent='SOUND: '+(audio.toggle()?'OFF':'ON');};
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 }
 async function loadModels(){
@@ -410,7 +398,7 @@ function frame(){
       remaining-=step;
       const events=advance(currentRun,step);
       for(const e of events){
-        if(e.type==='gift'){playTone(750+(currentRun.gifts%4)*110,.095);if(currentRun.gifts%3===0)showToast('PRESENTS +75');}
+        if(e.type==='gift'){audio.play('gift');if(currentRun.gifts%3===0)showToast('PRESENTS +75');}
         if(e.type==='crash'){crashed=true;break;}
       }
     }
