@@ -21,12 +21,12 @@ function glassShape(ctx,w,h){
  ctx.lineTo(left,top+rad);ctx.quadraticCurveTo(left,top,left+rad,top);ctx.closePath();
 }
 const grad=(ctx,x,y,stop)=>{const g=ctx.createLinearGradient(x,0,y,0);for(const [p,v] of stop)g.addColorStop(p,v);return g;};
-function glassRim(ctx,w,h){
+function glassRim(ctx,w,h,completed=false){
  const x=w*.335,y=h*.075,ww=w*.33,hh=h*.10;
  const metallic=ctx.createLinearGradient(0,y,0,y+hh);
- metallic.addColorStop(0,"#f2ffff");metallic.addColorStop(.26,"#8dc8df");metallic.addColorStop(.56,"#2e5e7a");metallic.addColorStop(.9,"#d9faff");
+ metallic.addColorStop(0,completed?"#fff3cd":"#f2ffff");metallic.addColorStop(.26,completed?"#e8bf79":"#8dc8df");metallic.addColorStop(.56,completed?"#76512e":"#2e5e7a");metallic.addColorStop(.9,completed?"#ffe5a4":"#d9faff");
  ctx.fillStyle=metallic;ctx.fillRect(x,y,ww,hh);
- ctx.strokeStyle="#d7f5ffdd";ctx.lineWidth=Math.max(1.5,w*.024);ctx.strokeRect(x,y,ww,hh);
+ ctx.strokeStyle=completed?"#fff0bc":"#d7f5ffdd";ctx.lineWidth=Math.max(1.5,w*.024);ctx.strokeRect(x,y,ww,hh);
  ctx.fillStyle="#122c44";ctx.beginPath();ctx.ellipse(w*.5,y,ww*.51,h*.018,0,0,TAU);ctx.fill();
  ctx.strokeStyle="#e8faff";ctx.lineWidth=Math.max(1,w*.012);ctx.stroke();
  ctx.fillStyle="#d3fdff55";ctx.beginPath();ctx.ellipse(w*.5,y+hh,ww*.49,h*.015,0,0,TAU);ctx.fill();
@@ -48,6 +48,7 @@ export function paintGlass(ctx,w,h,layers,{amount=layers.length,time=0,colors=[]
    const volume=clamp(visible-i,0,1);
    const upper=base-(i+volume)*unit,lower=base-i*unit+1.4;
    const isSurface=(i+1>=Math.ceil(visible));
+   const continuous=i+1<Math.ceil(visible)&&layers[i]===layers[i+1];
    const wave=isSurface?(Math.sin(time*.009+i*1.2)*h*.015):h*.006;
    ctx.beginPath();ctx.moveTo(w*.07,upper+wave);
    ctx.bezierCurveTo(w*.27,upper-h*.035,w*.69,upper+h*.033,w*.93,upper-wave);
@@ -58,7 +59,7 @@ export function paintGlass(ctx,w,h,layers,{amount=layers.length,time=0,colors=[]
    ctx.beginPath();ctx.moveTo(w*.09,upper+wave);
    ctx.bezierCurveTo(w*.27,upper-h*.035,w*.69,upper+h*.033,w*.91,upper-wave);
    ctx.strokeStyle=isSurface?"#ffffffb4":"#ffffff34";
-   ctx.lineWidth=Math.max(.85,w*(isSurface?.03:.012));ctx.stroke();
+   ctx.lineWidth=Math.max(.85,w*(isSurface?.03:.012));if(!continuous)ctx.stroke();
    if(isSurface){ctx.save();ctx.globalAlpha=.35;ctx.fillStyle="#ffffff";ctx.beginPath();ctx.ellipse(w*.49,upper+wave+h*.015,w*.18,Math.max(1.2,h*.012),-.08,0,TAU);ctx.fill();ctx.restore();}
    ctx.save();ctx.globalAlpha=isSurface?.58:.31;
    const beadSeed=(i*3+layers[i]*7)%13;
@@ -89,10 +90,21 @@ export function paintGlass(ctx,w,h,layers,{amount=layers.length,time=0,colors=[]
  ctx.beginPath();ctx.moveTo(w*.21,h*.33);ctx.quadraticCurveTo(w*.19,h*.28,w*.28,h*.25);ctx.moveTo(w*.22,h*.39);ctx.lineTo(w*.22,h*.77);ctx.stroke();
  ctx.strokeStyle="#fcffff68";ctx.lineWidth=Math.max(1,w*.015);
  ctx.beginPath();ctx.moveTo(w*.8,h*.32);ctx.lineTo(w*.8,h*.68);ctx.stroke();
- glassRim(ctx,w,h);
+ glassRim(ctx,w,h,completed);
  if(completed){
-  ctx.save();ctx.fillStyle="#ffe9a7";ctx.shadowColor="#ffd57e";ctx.shadowBlur=12;
-  ctx.font="900 "+Math.min(w*.26,23)+"px system-ui";ctx.textAlign="center";ctx.fillText("✦",w*.5,h*.23);ctx.restore();
+  // A finished potion is luminous, not plugged with a drawn cork.
+  // A tiny gilded maker's mark on the glass is stable at every device size.
+  const cx=w*.5,cy=h*.58,r=Math.min(w*.145,h*.095);
+  ctx.save();ctx.beginPath();ctx.arc(cx,cy,r*1.16,0,TAU);
+  ctx.fillStyle="#172e3c88";ctx.fill();ctx.strokeStyle="#ffe7a6c9";ctx.lineWidth=Math.max(1,w*.019);ctx.stroke();
+  ctx.beginPath();ctx.moveTo(cx-r*.48,cy+r*.01);ctx.lineTo(cx-r*.13,cy+r*.36);ctx.lineTo(cx+r*.53,cy-r*.39);
+  ctx.lineCap="round";ctx.lineJoin="round";ctx.strokeStyle="#fff4d1";ctx.lineWidth=Math.max(1.4,w*.027);ctx.shadowColor="#ffdf9d";ctx.shadowBlur=4;ctx.stroke();
+  ctx.shadowBlur=0;
+  // Specular glints at the rim and upper shoulder; no external overlays.
+  for(const [x,y,a] of [[w*.72,h*.28,w*.058],[w*.38,h*.076,w*.038]]){
+   ctx.fillStyle="#fff7db";ctx.beginPath();ctx.moveTo(x-a,y);ctx.quadraticCurveTo(x,y-a*.16,x,y-a);ctx.quadraticCurveTo(x+a*.16,y,x+a,y);ctx.quadraticCurveTo(x,y+a*.16,x,y+a);ctx.quadraticCurveTo(x-a*.16,y,x-a,y);ctx.fill();
+  }
+  ctx.restore();
  }
  ctx.restore();
 }
