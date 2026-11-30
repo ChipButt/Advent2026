@@ -30,8 +30,8 @@ function formationFor(wave){
 function difficultyFor(wave){
   const n=Math.max(0,wave-1);
   return {
-    speed:Math.min(60,12+n*4),
-    volleyTime:Math.max(.65,3.4-n*.27),
+    speed:Math.min(78,19+n*5),
+    volleyTime:Math.max(.65,2.95-n*.21),
     projectileSpeed:Math.min(255,112+n*14),
     drop:Math.min(16,9+Math.floor(n/2)),
     grace:Math.max(1.2,3.0-n*.18)
@@ -53,12 +53,12 @@ const ASSETS={
   boss:"../workshop-watch/assets/vendor/admurin/pack85/Monster%20Pack%2085%20(Event%203)/Spritesheets/Devil/Christmas_Devil_Idle.png",
   rabbit:"../workshop-watch/assets/vendor/admurin/rabbits/Monster%20Pack%20(Free)/Spritesheets/Updated%20Rabbit%20Horned/Rabbit_Horned_Move.png"
 };
-const images={},clamp=(v,min,max)=>Math.max(min,Math.min(max,v)),rand=(a,b)=>a+Math.random()*(b-a);
+const images={},spriteBounds={},clamp=(v,min,max)=>Math.max(min,Math.min(max,v)),rand=(a,b)=>a+Math.random()*(b-a);
 let ready=false,failed=false,audio=null,soundOn=true;
 try{soundOn=localStorage.getItem("gamebox-santa-invaders-sound")!=="off"}catch(e){}
 let best=0;try{best=Number(localStorage.getItem("gamebox-santa-invaders-best")||0)||0}catch(e){}
 const held={left:false,right:false,fire:false};
-const player={x:W/2,y:H-79,hurt:0,rapid:0,fireCooldown:0,moveAnimation:0};
+const player={x:W/2,y:H-79,hurt:0,rapid:0,spread:0,shield:0,fireCooldown:0,moveAnimation:0};
 const game={state:"ready",returnTo:"ready",score:0,lives:3,wave:1,time:0,
   fx:[],shots:[],enemyShots:[],invaders:[],forts:[],special:null,
   direction:1,gridX:20,gridY:84,fireClock:1.7,specialClock:14,
@@ -90,12 +90,40 @@ function hud(){
   ui.wave.textContent=String(game.wave).padStart(2,"0");
   ui.lives.textContent="♥ ".repeat(Math.max(0,game.lives)).trim()||"—";
 }
+// Use a stable alpha envelope across every animation frame, so different
+// amounts of transparent padding cannot make characters jump or overlap.
+function measureSprites(){
+  const c=document.createElement("canvas");c.width=128;c.height=128;
+  const g=c.getContext("2d");if(!g||typeof g.getImageData!=="function")return;
+  for(const [key,img] of Object.entries(images)){
+    if(key==="ground")continue;
+    let l=128,t=128,r=-1,b=-1;
+    for(let y=0;y<img.naturalHeight;y+=128)for(let x=0;x<img.naturalWidth;x+=128){
+      g.clearRect(0,0,128,128);g.drawImage(img,x,y,128,128,0,0,128,128);
+      const pixels=g.getImageData(0,0,128,128)?.data;if(!pixels)continue;
+      for(let p=0;p<128*128;p++)if(pixels[p*4+3]>=24){
+        const px=p%128,py=p>>7;l=Math.min(l,px);t=Math.min(t,py);r=Math.max(r,px);b=Math.max(b,py);
+      }
+    }
+    if(r>=l)spriteBounds[key]={l,t,w:r-l+1,h:b-t+1};
+  }
+  const a=spriteBounds.defenderIdle,b=spriteBounds.defenderMove;
+  if(a&&b){const l=Math.min(a.l,b.l),t=Math.min(a.t,b.t);
+    const common={l,t,w:Math.max(a.l+a.w,b.l+b.w)-l,h:Math.max(a.t+a.h,b.t+b.h)-t};
+    spriteBounds.defenderIdle=spriteBounds.defenderMove=common;}
+}
 function sprite(key,col,row,x,y,dim=128,alpha=1){
   const img=images[key];if(!img||!img.complete||!img.naturalWidth)return;
   const cols=key==="defenderIdle"||key==="boss"?4:6,cell=128;
-  const c=((col%cols)+cols)%cols,r=clamp(row|0,0,3);
+  const c=((col%cols)+cols)%cols,r=clamp(row|0,0,Math.floor(img.naturalHeight/cell)-1);
   ctx.save();ctx.globalAlpha=alpha;ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(img,c*cell,r*cell,cell,cell,Math.round(x-dim/2),Math.round(y-dim/2),dim,dim);
+  const bounds=spriteBounds[key];
+  if(bounds){
+    const size=dim>=168?37:dim>=150?35:28;
+    const scale=Math.min(size/bounds.w,size/bounds.h);
+    const w=bounds.w*scale,h=bounds.h*scale;
+    ctx.drawImage(img,c*cell+bounds.l,r*cell+bounds.t,bounds.w,bounds.h,Math.round(x-w/2),Math.round(y-h/2),Math.round(w),Math.round(h));
+  }else ctx.drawImage(img,c*cell,r*cell,cell,cell,Math.round(x-dim/2),Math.round(y-dim/2),dim,dim);
   ctx.restore();
 }
 function tile(c,r,x,y,scale=1,target=ctx){
@@ -125,23 +153,58 @@ function drawIceLine(target){
     }
   }
 }
-let backdrop=null;
+const THEMES=[
+ {name:"FROSTED FOREST",sky:"#173d60",horizon:"#84bdd0",mount:"#476d91",snow:"#c5e4ef",ice:"#8ebed5",tree:"#27566b",light:"#ffe4a1"},
+ {name:"AURORA NIGHT",sky:"#142344",horizon:"#527f98",mount:"#354f76",snow:"#a9d2e5",ice:"#79a9c9",tree:"#254b66",light:"#9aefcf"},
+ {name:"CHRISTMAS EVE",sky:"#553b63",horizon:"#e5afac",mount:"#756a91",snow:"#e5dce8",ice:"#a9bdd8",tree:"#455675",light:"#ffdd93"},
+ {name:"POLAR DAWN",sky:"#2b5578",horizon:"#e4d3bd",mount:"#7291aa",snow:"#d1e9ef",ice:"#a4c9de",tree:"#35617b",light:"#fff1bd"}
+];
+function themeFor(wave){return THEMES[Math.floor((wave-1)/3)%THEMES.length]}
+function poly(g,color,points){
+  g.fillStyle=color;g.beginPath();g.moveTo(...points[0]);for(let i=1;i<points.length;i++)g.lineTo(...points[i]);g.fill();
+}
+function pine(g,x,y,s,t){
+  g.fillStyle="#594d5e";g.fillRect(x-2*s,y-5*s,4*s,11*s);
+  for(let n=0;n<3;n++){
+    const top=y-(27-n*7)*s,wide=(7+n*3)*s;
+    poly(g,t.tree,[[x,top],[x-wide,top+15*s],[x+wide,top+15*s]]);
+    poly(g,t.snow,[[x,top],[x-wide*.65,top+10*s],[x-1*s,top+7*s],[x+wide*.45,top+11*s]]);
+  }
+}
+let backdrop=null,backdropTheme=-1;
 function background(){
-  if(!ready){ctx.fillStyle="#eaf8fc";ctx.fillRect(0,0,W,H);return;}
-  if(!backdrop){
-    // Cache the entire static winter scene ONCE. Rebuilding ~850 terrain tiles
-    // every animation frame is not acceptable on a phone.
-    backdrop=document.createElement("canvas");backdrop.width=W;backdrop.height=H;
-    const g=backdrop.getContext("2d");g.imageSmoothingEnabled=false;
-    g.fillStyle="#effaff";g.fillRect(0,0,W,H);
-    for(let y=0;y<H;y+=16)for(let x=0;x<W;x+=16)tile(12,1,x,y,1,g);
-    for(const [x,y] of [[-28,15],[W-21,25],[-24,240],[W-23,250],[-27,466],[W-22,477]])
-      tree(x,y,g);
-    for(const [x,y] of [[25,55],[310,187],[20,344],[315,440]])tile(1,1,x,y,1,g);
-    // No workshop door or building: a single visible frozen no-cross line.
+  if(!ready){ctx.fillStyle="#cbe4ee";ctx.fillRect(0,0,W,H);return;}
+  const index=Math.floor((game.wave-1)/3)%THEMES.length,t=THEMES[index];
+  if(!backdrop||backdropTheme!==index){
+    backdropTheme=index;backdrop=document.createElement("canvas");backdrop.width=W;backdrop.height=H;
+    const g=backdrop.getContext("2d");
+    const grad=g.createLinearGradient?.(0,0,0,H);
+    if(grad){grad.addColorStop(0,t.sky);grad.addColorStop(.42,t.horizon);grad.addColorStop(.75,t.snow);grad.addColorStop(1,t.ice);}
+    g.fillStyle=grad||t.horizon;g.fillRect(0,0,W,H);
+    // Seeded decorative details: no flicker and no impact on gameplay RNG.
+    for(let n=0;n<45;n++){const x=(n*103+17)%W,y=(n*67+11)%205;g.fillStyle=n%5===0?t.light:"rgba(255,255,255,.55)";g.fillRect(x,y,n%5===0?2:1,n%5===0?2:1);}
+    if(index===1){for(let n=0;n<8;n++)poly(g,"rgba(100,243,194,.055)",[[0,42+n*5],[90,14+n*5],[190,45+n*6],[280,18+n*7],[360,45+n*4],[360,66+n*5],[280,42+n*7],[190,70+n*6],[90,35+n*5],[0,62+n*5]]);}
+    poly(g,t.mount,[[0,245],[0,162],[38,108],[80,158],[135,81],[188,160],[241,111],[300,178],[360,107],[360,245]]);
+    poly(g,t.snow,[[100,123],[135,81],[169,132],[147,119],[135,132],[123,115]]);
+    poly(g,t.snow,[[215,142],[241,111],[270,149],[247,139],[241,146],[231,134]]);
+    g.fillStyle=t.snow;g.fillRect(0,236,W,H-236);
+    for(let i=0;i<12;i++){let x=(i*97+13)%W;pine(g,x,235+(i%3)*13,.7+(i%3)*.12,t);}
+    poly(g,t.ice,[[0,294],[85,264],[172,280],[256,260],[360,278],[360,H],[0,H]]);
+    poly(g,t.snow,[[0,293],[85,264],[172,280],[256,260],[360,278],[360,298],[250,281],[172,300],[82,286],[0,315]]);
+    // Quiet central fighting surface with small, low-contrast ice facets.
+    for(let n=0;n<46;n++){const x=(n*137+41)%W,y=310+(n*53)%278;g.fillStyle="rgba(255,255,255,.16)";g.fillRect(x,y,12+(n%4)*7,1);}
+    for(const [x,y] of [[4,319],[W-5,334],[9,443],[W-12,462]])pine(g,x,y,.8,t);
+    // Warm lights mark the defended side without obscuring the collision line.
+    g.fillStyle="rgba(30,63,90,.18)";g.fillRect(0,ICE_LINE_Y+10,W,H-ICE_LINE_Y-10);
     drawIceLine(g);
+    for(let x=8;x<W;x+=28){g.fillStyle=t.light;g.fillRect(x,ICE_LINE_Y+11,3,3);}
   }
   ctx.drawImage(backdrop,0,0);
+  for(let i=0;i<26;i++){
+    const y=(i*71+game.time*(11+i%5*4))%H,x=(i*113+game.time*(3+i%3))%W;
+    ctx.fillStyle=i%4===0?"rgba(255,255,255,.65)":"rgba(255,255,255,.35)";
+    ctx.fillRect(Math.round(x),Math.round(y),i%4===0?2:1,i%4===0?2:1);
+  }
 }
 function renderHeroPreview(){
   // Draw directly from the approved source sprites and tiles; no CSS frame-cropping.
@@ -168,9 +231,12 @@ function renderHeroPreview(){
   }
 }
 function projectile(x,y,enemy=false){
-  ctx.fillStyle=enemy?"#a64448":"#72b4c9";ctx.fillRect(Math.round(x-4),Math.round(y-4),9,9);
-  ctx.fillStyle=enemy?"#f4a0a3":"#fff";ctx.fillRect(Math.round(x-3),Math.round(y-3),6,6);
-  ctx.fillStyle=enemy?"#fff8ec":"#cce9f3";ctx.fillRect(Math.round(x-2),Math.round(y-3),3,2);
+  x=Math.round(x);y=Math.round(y);
+  if(typeof ctx.arc==="function"){
+    ctx.fillStyle=enemy?"#883e55":"#3b8bae";ctx.beginPath();ctx.arc(x,y,5,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle=enemy?"#ff9b8a":"#e7f8ff";ctx.beginPath();ctx.arc(x,y,3.7,0,Math.PI*2);ctx.fill();
+    ctx.fillStyle="#fff";ctx.fillRect(x-2,y-2,2,2);
+  }else{ctx.fillStyle=enemy?"#a64448":"#72b4c9";ctx.fillRect(x-4,y-4,9,9);ctx.fillStyle=enemy?"#f4a0a3":"#fff";ctx.fillRect(x-3,y-3,6,6);}
 }
 function particle(x,y,color,count=11){
   for(let n=0;n<count;n++)game.fx.push({x,y,vx:rand(-95,95),vy:rand(-110,50),
@@ -213,7 +279,7 @@ function spawnWave(){
   const first=Math.min(...used),last=Math.max(...used);
   game.gridX=(W-((last-first)*STEP_X+INVADER_W))/2-first*STEP_X;
   game.fireClock=game.rules.volleyTime;
-  game.specialClock=rand(12,20);game.special=null;
+  game.specialClock=rand(6,10);game.special=null;
   game.shots=[];game.enemyShots=[];game.grace=game.rules.grace;
   const types=["devil","ginger","slime","rabbit"];
   for(let row=0;row<formation.rows.length;row++){
@@ -264,7 +330,7 @@ function openPanel(state){
     ui.primary.textContent="RESUME";ui.primary.disabled=false;ui.secondary.textContent="RESTART RUN";
   }else if(state==="help"){
     ui.title.innerHTML="HOW TO <em>PLAY</em>";
-    ui.text.textContent="Hold the arrows (or A / D) to move and FIRE (or SPACE) to throw snowballs. Clear each differently shaped wave before it crosses the blue ice line. Ice shields block shots but invaders smash them on contact. Hit the rare glowing monster for bonus points and rapid fire.";
+    ui.text.textContent="Hold the arrows (or A / D) to move and FIRE (or SPACE) to throw snowballs. Clear each differently shaped wave before it crosses the blue ice line. Ice shields block shots but invaders smash them on contact. Hit the glowing bonus monster for rapid fire, triple shots or a temporary ice shield. Later waves introduce aimed attacks and crossfire.";
     ui.primary.textContent="GOT IT";ui.primary.disabled=false;
   }else if(state==="over"){
     ui.title.innerHTML="WORKSHOP <em>OVERRUN</em>";
@@ -280,7 +346,7 @@ function release(){
 }
 function begin(){
   if(!ready)return;game.score=0;game.wave=1;game.lives=3;game.time=0;game.fx=[];
-  player.x=W/2;player.hurt=0;player.rapid=0;player.fireCooldown=0;
+  player.x=W/2;player.hurt=0;player.rapid=0;player.spread=0;player.shield=0;player.fireCooldown=0;
   game.overReason="";spawnWave();game.state="playing";closePanel();
   showBanner("WAVE 01 · "+game.formationName);
   tone(660,.1,"triangle",.05);
@@ -294,11 +360,12 @@ function end(reason=""){
   game.overReason=reason;
   release();saveBest();openPanel("over");announce("Run over. Score: "+game.score);
   tone(210,.2,"sawtooth",.05);
-  {const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"santa-invaders",attemptId:launch.get("elfAttempt"),score:Number(game.score)},location.origin);}
+  {if(typeof location==="undefined")return;const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"santa-invaders",attemptId:launch.get("elfAttempt"),score:Number(game.score)},location.origin);}
 
 }
 function damagePlayer(){
   if(game.state!=="playing"||player.hurt>0||game.lives<=0)return;
+  if(player.shield>0){player.shield=0;player.hurt=.65;particle(player.x,player.y,"#91edee",18);showBanner("SHIELD SAVED YOU!");tone(440,.12,"triangle",.04);return;}
   game.lives=Math.max(0,game.lives-1);player.hurt=1.55;game.shake=4;game.flash=.17;
   particle(player.x,player.y,"#d55a5d",18);hud();tone(165,.15,"sawtooth",.055);
   if(game.lives<=0)end();
@@ -307,6 +374,7 @@ function addScore(n){game.score+=n;hud()}
 function fire(){
   if(game.state!=="playing"||player.fireCooldown>0)return;
   game.shots.push({x:player.x,y:player.y-23,vy:-490,r:4});
+  if(player.spread>0)for(const vx of [-115,115])game.shots.push({x:player.x,y:player.y-23,vx,vy:-470,r:4});
   player.fireCooldown=player.rapid>0?.105:.24;
   tone(player.rapid>0?850:720,.025,"triangle",.024);
 }
@@ -318,19 +386,29 @@ function enemyFire(){
   }
   if(!choices.length)return;
   const e=choices[Math.floor(Math.random()*choices.length)],p=xy(e);
-  game.enemyShots.push({x:p.x+12,y:p.y+12,vy:game.rules.projectileSpeed,r:4});
+  // Three-wave attack rotation: straight fire, aimed fire, then crossfire.
+  const mode=Math.floor((game.wave-1)/3)%3;
+  const vx=mode===1?clamp((player.x-p.x-12)*.44,-75,75):0;
+  game.enemyShots.push({x:p.x+12,y:p.y+12,vx,vy:game.rules.projectileSpeed,r:4});
+  if(mode===2&&choices.length>1){
+    const other=choices[(choices.indexOf(e)+Math.ceil(choices.length/2))%choices.length],q=xy(other);
+    game.enemyShots.push({x:q.x+12,y:q.y+12,vx:0,vy:game.rules.projectileSpeed*.9,r:4});
+  }
+  particle(p.x+12,p.y+18,"#f5a285",5);
 }
 function hit(b,x,y,w,h){return b.x+b.r>x&&b.x-b.r<x+w&&b.y+b.r>y&&b.y-b.r<y+h}
 function nextWave(){
   addScore(100+game.wave*30);game.wave++;spawnWave();
   game.transition=1.6;game.state="between";
-  showBanner("WAVE "+String(game.wave).padStart(2,"0")+" · "+game.formationName);
+  showBanner("WAVE "+String(game.wave).padStart(2,"0")+" · "+game.formationName+((game.wave-1)%3===0?" · "+themeFor(game.wave).name:""));
   tone(920,.15,"triangle",.05);
 }
 function move(dt){
   game.time+=dt;
   player.hurt=Math.max(0,player.hurt-dt);
   player.rapid=Math.max(0,player.rapid-dt);
+  player.spread=Math.max(0,player.spread-dt);
+  player.shield=Math.max(0,player.shield-dt);
   player.fireCooldown=Math.max(0,player.fireCooldown-dt);
   game.shake=Math.max(0,game.shake-35*dt);
   game.flash=Math.max(0,game.flash-dt);
@@ -367,17 +445,20 @@ function move(dt){
   }
   game.specialClock-=dt;
   if(game.specialClock<=0&&!game.special){
-    game.special={x:-35,y:35,vx:rand(60,85)};
-    game.specialClock=rand(17,23);
+    game.special={x:-35,y:35,vx:rand(60,85),kind:["rapid","spread","shield"][(game.wave-1)%3]};
+    game.specialClock=rand(11,16);
   }
   if(game.special){game.special.x+=game.special.vx*dt;if(game.special.x>W+42)game.special=null}
   for(let i=game.shots.length-1;i>=0;i--){
-    const b=game.shots[i];b.y+=b.vy*dt;
-    if(b.y<-8){game.shots.splice(i,1);continue}
+    const b=game.shots[i];b.y+=b.vy*dt;b.x+=(b.vx||0)*dt;
+    if(b.y<-8||b.x<-8||b.x>W+8){game.shots.splice(i,1);continue}
     let used=false;
     if(game.special&&hit(b,game.special.x-17,game.special.y-14,34,30)){
       particle(game.special.x,game.special.y,"#ffd57a",20);
-      game.special=null;addScore(175);player.rapid=7;showBanner("RAPID FIRE!");
+      const kind=game.special.kind||"rapid";game.special=null;addScore(175);
+      if(kind==="spread"){player.spread=8;showBanner("TRIPLE SHOT!");}
+      else if(kind==="shield"){player.shield=12;showBanner("ICE SHIELD!");}
+      else {player.rapid=7;showBanner("RAPID FIRE!");}
       tone(1050,.14,"triangle",.07);used=true;
     }
     if(!used)for(const e of game.invaders){
@@ -395,8 +476,8 @@ function move(dt){
     if(used)game.shots.splice(i,1);
   }
   for(let i=game.enemyShots.length-1;i>=0;i--){
-    const b=game.enemyShots[i];b.y+=b.vy*dt;
-    if(b.y>H+8){game.enemyShots.splice(i,1);continue}
+    const b=game.enemyShots[i];b.y+=b.vy*dt;b.x+=(b.vx||0)*dt;
+    if(b.y>H+8||b.x<-8||b.x>W+8){game.enemyShots.splice(i,1);continue}
     let used=false;
     for(const f of game.forts){
       if(f.hp<=0)continue;
@@ -429,12 +510,18 @@ function draw(){
   for(const b of game.shots)projectile(b.x,b.y);
   for(const b of game.enemyShots)projectile(b.x,b.y,true);
   const blinking=player.hurt>0&&Math.floor(player.hurt*12)%2===0;
-  if(!blinking){
+  {
     sprite(Number(held.left)||Number(held.right)?"defenderMove":"defenderIdle",
-      Math.floor(player.moveAnimation)%4,
-      held.left?1:held.right?2:0,player.x,player.y,168);
+      Math.floor(player.moveAnimation)%((held.left||held.right)?6:4),
+      held.left?1:held.right?2:0,player.x,player.y,168,blinking?.48:1);
   }
-  if(player.rapid>0){ctx.strokeStyle="#e2af35";ctx.lineWidth=2;ctx.strokeRect(player.x-17,player.y-22,34,37);}
+  if(player.rapid>0||player.spread>0||player.shield>0){
+    const shield=player.shield>0;ctx.strokeStyle=shield?"#77f2ed":"#ffe09a";ctx.lineWidth=2;
+    if(typeof ctx.arc==="function"){ctx.beginPath();ctx.arc(player.x,player.y,23,0,Math.PI*2);ctx.stroke();}
+    else ctx.strokeRect(player.x-17,player.y-22,34,37);
+    ctx.fillStyle="rgba(22,42,63,.75)";ctx.fillRect(player.x-22,player.y+25,44,5);
+    ctx.fillStyle=shield?"#77f2ed":"#ffe09a";ctx.fillRect(player.x-22,player.y+25,44*Math.min(1,Math.max(player.rapid/7,player.spread/8,player.shield/12)),5);
+  }
   for(const p of game.fx){ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.sz,p.sz)}
   if(game.flash){ctx.fillStyle="rgba(244,78,78,.2)";ctx.fillRect(0,0,W,H)}
   ctx.restore();
@@ -453,6 +540,7 @@ function load(){
     img.onerror=()=>reject(new Error(name+" failed to load"));
     img.src=url;
   }))).then(()=>{
+    try{measureSprites()}catch(e){/* preserve original sprite drawing if pixel access is unavailable */}
     ready=true;failed=false;ui.asset.hidden=true;renderHeroPreview();openPanel("ready");draw();
   }).catch(error=>{
     failed=true;ready=false;ui.asset.textContent="Asset load failed — retry in menu";

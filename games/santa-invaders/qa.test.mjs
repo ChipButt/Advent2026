@@ -14,7 +14,7 @@ const source = fs.readFileSync(path.join(dir, 'game.js'), 'utf8');
 const anchor = 'spawnWave();openPanel("ready");load();';
 assert.ok(source.includes(anchor), 'Test hooks must remain attached to actual production source');
 const script = source.replace(anchor,
-  'window.__qa={game,player,ASSETS,images,spawnWave,begin,fire,move,pause,resume,end,damagePlayer,openPanel,hud,formationFor,difficultyFor,shatterOnContact,ICE_LINE_Y};' + anchor);
+  'window.__qa={game,player,ASSETS,images,spawnWave,begin,fire,move,pause,resume,end,damagePlayer,openPanel,hud,formationFor,difficultyFor,shatterOnContact,ICE_LINE_Y,enemyFire,themeFor};' + anchor);
 
 function pngDimensions(file) {
   const buf = fs.readFileSync(file);
@@ -217,4 +217,21 @@ test('winter stage has a real continuous ice crossing and no workshop door decor
   assert.match(source,/ICE_LINE_Y=H-112/,'Marked ice line and collision threshold share one constant');
   assert.doesNotMatch(source,/156\+tx\*16,H-73\+ty\*16/,'Old door tiles must be removed');
   assert.match(source,/shatterOnContact\(live\)/,'Invader collision must run during every formation update');
+});
+
+test('later waves change scenery and use aimed fire or crossfire',async()=>{
+  const {qa}=await loaded();qa.begin();
+  assert.notEqual(qa.themeFor(1).name,qa.themeFor(4).name);
+  qa.game.wave=4;qa.spawnWave();qa.player.x=25;qa.enemyFire();
+  assert.equal(qa.game.enemyShots.length,1);
+  assert.notEqual(qa.game.enemyShots[0].vx,0);
+  qa.game.wave=7;qa.spawnWave();qa.enemyFire();
+  assert.equal(qa.game.enemyShots.length,2);
+});
+test('triple shot and one-hit ice shield work without changing the base score',async()=>{
+  const {qa}=await loaded();qa.begin();qa.player.spread=8;qa.fire();
+  assert.equal(qa.game.shots.length,3);
+  assert.equal(qa.game.shots[1].vx,-115);assert.equal(qa.game.shots[2].vx,115);
+  qa.player.shield=12;qa.damagePlayer();assert.equal(qa.game.lives,3);assert.equal(qa.player.shield,0);
+  qa.player.hurt=0;qa.damagePlayer();assert.equal(qa.game.lives,2);
 });
