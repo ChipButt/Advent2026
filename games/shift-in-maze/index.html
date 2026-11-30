@@ -2234,9 +2234,11 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
     <section class="sheetSection">
       <div class="sheetLabel">How to play</div>
       <div class="ruleSteps">
-        <div class="ruleStep"><b>1</b><span>Rotate the spare tile and push it into a gold insertion point.</span></div>
-        <div class="ruleStep"><b>2</b><span>Move to any glowing tile connected by an open path.</span></div>
-        <div class="ruleStep"><b>3</b><span>Collect your current relic. Find them all, then return home.</span></div>
+        <div class="ruleStep"><b>1</b><span>Find your golden-glowing red elf and the treasure shown in your target panel. Collect your assigned treasures in order.</span></div>
+        <div class="ruleStep"><b>2</b><span>Rotate the spare tile and tap a red arrow to shift a row or column. Bolted tiles stay fixed; you cannot immediately reverse the last shift.</span></div>
+        <div class="ruleStep"><b>3</b><span>Tap any cyan-highlighted tile to move along connected paths. End on your target to collect it. Tap Stay if you prefer not to move.</span></div>
+        <div class="ruleStep"><b>4</b><span>Your turn lasts 60 seconds. Moving, choosing Stay or running out of time passes play to the next elf.</span></div>
+        <div class="ruleStep"><b>5</b><span>Collect every target and return to your starting corner before the other elves.</span></div>
       </div>
     </section>
     <section class="sheetSection">
@@ -3336,7 +3338,53 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
 
   renderPlayerPicker();populatePlayerSelect('soloPlayer');populatePlayerSelect('hostPlayer');populatePlayerSelect('joinPlayer');
 
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#soloMode");await d.click("#startSoloBtn");await d.wait(180);if(canControlTurn()&&state.phase==="shift"){await d.say("Tap Rotate to turn the spare tile until its paths line up.","#rotateRight");await d.tapAction("#rotateRight",()=>requestRotate(1));await d.wait(450);const side=["left","right","top","bottom"].find(s=>!isBlockedInsertion(s,1));if(side){await d.say("Tap an arrow on the edge of the maze to insert your spare tile.",insertAt(side,1));await d.tapAction(insertAt(side,1),()=>requestShift(side,1))}await d.wait(1100)}if(canControlTurn()&&state.phase==="move"){const p=currentPlayer(),options=reachable().map(s=>s.split(",").map(Number)).filter(([r,c])=>r!==p.pos.r||c!==p.pos.c);if(options.length){const [r,c]=options.at(-1),target=document.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);await d.say("Tap a highlighted reachable tile to move your piece there.",target);await d.tapAction(target,()=>requestMove(r,c));}else{await d.say("If there's nowhere to go, tap Stay to finish your turn.","#stayBtn");await d.tapAction("#stayBtn",()=>requestStay())}}await d.wait(1800);await d.say("Keep changing the maze and moving towards your target treasures.");});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{
+  // Tutorial-only board preparation. No changes to practice or official layouts.
+  await d.click("#soloMode");await d.click("#startSoloBtn");
+  const you=ownPlayer(), first=currentTarget(you), at=findRelicOnBoard(state.board,first.id);
+  const destination={r:2,c:0};
+  if(!at)throw Error("Tutorial treasure missing");
+  const previous=state.board[destination.r][destination.c].relic;
+  state.board[at.r][at.c].relic=previous;
+  state.board[destination.r][destination.c].relic=first;
+  // The horizontal spare becomes a vertical path after one real Rotate action.
+  const straight=state.board.flat().find(t=>!t.fixed&&t.type==="I");
+  if(state.spare.type!=="I"&&straight){const t=state.spare.type,rot=state.spare.rot;state.spare.type=straight.type;state.spare.rot=straight.rot;straight.type=t;straight.rot=rot;}
+  state.spare.rot=1;
+  renderAll();await d.wait(180);
+  const until=async predicate=>{for(let i=0;i<180;i++){if(predicate())return;await d.wait(50)}throw Error("Tutorial action did not complete");};
+  await d.say("You are the red elf with the golden glow. Race the three other elves to collect your treasures and get home first.",".ownPawn");
+  await d.say("Your next treasure is shown here. Find the matching glowing treasure on the maze. Collect your targets in order.","#targetZone");
+  await d.say("This is your first target. You need to finish your move on its tile to collect it.",cellAt(2,0));
+  await d.say("The dark, bolted tiles are fixed in place. The green tiles slide when you push a row or column.",cellAt(2,2));
+  await d.say("Each turn lasts one minute. First shift the maze once, then move your elf. If time runs out, your turn is skipped.","#turnTimer");
+  await d.say("Start with your spare tile. Tap Rotate until its paths face the way you want.","#rotateRight");
+  await d.tapAction("#rotateRight",()=>requestRotate(1));await d.wait(150);
+  await d.say("Tap a red arrow to insert the spare tile. The entire row or column slides, and the tile at the far end becomes your next spare.",insertAt("left",1));
+  await d.tapAction(insertAt("left",1),()=>requestShift("left",1));
+  await until(()=>!moving&&state.phase==="move");
+  await d.say("You can now move to any cyan-highlighted tile along a connected path, even several spaces away. You cannot cross walls.",cellAt(1,0));
+  await d.say("If you cannot reach your target, move closer or tap Stay to end your turn without moving.","#stayBtn");
+  await d.say("Our target is reachable! Tap its tile to collect it. Moving ends your turn automatically.",cellAt(2,0));
+  await d.tapAction(cellAt(2,0),()=>requestMove(2,0));await until(()=>!moving&&you.collected.length===1);
+  // Freeze the teaching scene at the handover instead of letting random AI
+  // turns change the example while the caption is being read.
+  cancelAITurn();
+  await d.say("Your treasure count goes up and a new target appears. The three other elves take their turns before you play again.","#targetZone");
+  await d.say("The other elves can change the paths too. On a new turn, check the maze again. You cannot immediately reverse the last shift.",".elfRival.active");
+  // Demonstrate the later homecoming on a separate, clearly introduced scene.
+  // Only the tutorial progresses to this example; no live attempt is altered.
+  state.current=0;state.phase="shift";state.lastShift={side:"left",index:1};state.turnReady=true;
+  you.collected=you.targets.slice();you.targetIndex=you.targets.length;you.pos={r:2,c:0};
+  state.board[1][0].type="I";state.board[1][0].rot=0;
+  startTurnClock();renderAll();
+  await d.say("Once all your treasures are collected, your target becomes Return Home. Your home is the starting corner with the house icon.","#targetZone");
+  await d.say("You must still shift once before moving. Choose an arrow that keeps the route back to your home open.",insertAt("left",5));
+  await d.tapAction(insertAt("left",5),()=>requestShift("left",5));await until(()=>!moving&&state.phase==="move");
+  await d.say("Tap your home tile when it is reachable. The first elf to collect every target and return home wins!",cellAt(0,0));
+  await d.tapAction(cellAt(0,0),()=>requestMove(0,0));await until(()=>state.winnerId===you.id);
+  await d.wait(300);
+});
 })();
 </script>
 
