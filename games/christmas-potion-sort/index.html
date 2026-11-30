@@ -221,6 +221,17 @@ body{background:#091d25}
 @media(min-width:600px) and (orientation:landscape){body{align-items:center}.app,.app.competition{max-width:960px;width:min(100%,960px);height:100dvh;max-height:100dvh;min-height:0;padding:5px 9px;gap:5px}.app.competition .stats{grid-template-columns:80px minmax(120px,1fr) minmax(140px,1.2fr);max-width:580px;width:100%;align-self:center}.app.competition .scene,.app.competition .scene[data-room]{background-position:center,center 43%}.app.competition .rack{inset:34px 24px 7px}.app.competition .bottle{max-height:150px}.app.competition .tools{max-width:340px;min-height:38px}.elf-frost-ui .tools .tool.assetAction{min-height:39px;padding:6px 10px 10px}}
 @media(max-height:340px) and (orientation:landscape){.app.competition .stats{grid-template-rows:20px 20px}.app.competition .rack{inset:25px 16px 4px}.app.competition .scene::before{height:24px;background-size:auto 24px}.app.competition .stats .stat:nth-child(2) b,.app.competition .stats .stat:last-child b{font-size:18px}}
 
+/* V5: keep both compact counters fully inside their own tiles. */
+.app.competition .stats{grid-template-columns:minmax(84px,25%) minmax(0,1fr) minmax(0,1.2fr);grid-template-rows:30px 30px;gap:3px 5px;min-width:0;flex-shrink:0}
+.app.competition .stats .stat{min-width:0;max-width:100%}
+.app.competition .stats .stat:is(:first-child,:nth-child(3)){display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;justify-items:center;gap:3px;padding:2px 5px;min-height:0;height:100%;overflow:hidden;box-sizing:border-box}
+.app.competition .stats .stat:is(:first-child,:nth-child(3)) small{font-size:clamp(8px,2.5vw,10px);letter-spacing:0;line-height:1.05;min-width:0;max-width:100%;margin:0;white-space:nowrap}
+.app.competition .stats .stat:is(:first-child,:nth-child(3)) b{font-size:clamp(11px,3.3vw,15px);line-height:1.05;min-width:0;max-width:100%;margin:0;white-space:nowrap;justify-self:center}
+.app.competition .stats .stat:nth-child(3) b{font-size:clamp(10px,2.9vw,13px)}
+@media(max-width:355px){.app.competition .stats{grid-template-columns:82px minmax(0,1fr) minmax(0,1.12fr);gap:3px}.app.competition .stats .stat:is(:first-child,:nth-child(3)){padding-inline:3px;gap:2px}}
+@media(max-height:600px){.app.competition .stats{grid-template-rows:26px 26px}}
+@media(min-width:600px) and (orientation:landscape){.app.competition .stats{grid-template-columns:104px minmax(0,1fr) minmax(0,1.2fr)}}
+@media(max-height:340px) and (orientation:landscape){.app.competition .stats{grid-template-rows:22px 22px}}
 </style>
 <link id="elfFrostTheme" rel="stylesheet" href="../../assets/elflympics-ui/frost-w4.css?v=8">
 <script src="../shared/instruction-demo.js?v=w11-0"></script></head>
@@ -251,7 +262,12 @@ const demo=launch.get("elfDemo")==="1",managed=demo||launch.get("elfManaged")===
 const comp={seed:demo?1234567:launch.get("elfMode")==="official"?competitionSeed(launch.get("elfRaceDate")||"elflympics-2026"):Math.floor(Math.random()*4294967296),limit:0,potions:0,levels:0,unused:0,totalMoves:0,ended:false,stageFinished:false};
 const rooms=["CHRISTMAS BOTTLING STATION","PEPPERMINT PRESS","FESTIVE CORDIAL ROOM","WINTER DRINKS WORKSHOP","NORTH POLE BOTTLING LINE"];
 const allowed=(b,from,to)=>managed?competitionCanPour(b,from,to):canPour(b,from,to);
-const currentScore=()=>competitionScore(comp.potions,comp.levels,comp.unused,comp.stageFinished?0:board.filter(isSorted).length);
+const partialBottles=()=>comp.stageFinished?0:board.filter(isSorted).length;
+const currentScore=()=>competitionScore(comp.potions,comp.levels,comp.unused,partialBottles());
+function scoringDetails(){
+ const bottles=comp.potions+partialBottles();
+ return {levels:comp.levels,potions:bottles,unusedMoves:comp.unused,moves:comp.totalMoves,hints:hintsUsed,level:currentLevel,bottlePoints:bottles*100,orderPoints:comp.levels*500,efficiencyPoints:comp.unused*10};
+}
 const remaining=()=>Math.max(0,comp.limit-moves);
 const storageKey="gamebox.santas-potion-sort.v2";
 const giftsBase="../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/";
@@ -333,7 +349,7 @@ function checkCompetition(){
  if(!hasMove){if(undoStack.length)toast("No legal pours. Undo your last move!");else finishCompetition("No legal pours remaining");}
 }
 function finishCompetition(reason){
- if(comp.ended)return;comp.ended=true;const score=currentScore();const details={levels:comp.levels,potions:comp.potions+board.filter(isSorted).length,unusedMoves:comp.unused,moves:comp.totalMoves,hints:hintsUsed,level:currentLevel};
+ if(comp.ended)return;comp.ended=true;const score=currentScore();const details=scoringDetails();
  sound(220);render();openDialog("failure");$("dialog").querySelector(".fine").textContent=reason+".";
  if(!demo&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"christmas-potion-sort",attemptId:launch.get("elfAttempt"),score,details},location.origin);
 }
@@ -356,8 +372,8 @@ function giftHtml(){return '<div class="gifts" aria-hidden="true">'+giftArt.map(
 function openDialog(kind){modal=kind;$("overlay").hidden=false;const dlg=$("dialog");
  if(managed&&kind==="intro"){dlg.innerHTML='<div class="eyebrow">ELFLYMPICS · EVENT 06</div><h2>SANTA’S <em>SYRUP SORT</em></h2><p>Fill each bottle with one festive syrup flavour before your moves run out. Complete as many Christmas orders as you can.</p><button class="cta" data-act="play">START SORTING</button>';}
  else if(managed&&kind==="menu"){dlg.innerHTML='<div class="eyebrow">COCOA BREAK</div><h2>SHIFT <em>PAUSED</em></h2><button class="cta" data-act="resume">RESUME GAME</button><button class="secondary" data-act="sound">SOUND: '+(audio.muted()?"OFF":"ON")+'</button>';}
- else if(managed&&kind==="win"){dlg.innerHTML='<div class="eyebrow">READY FOR CHRISTMAS</div><div class="trophy">✦</div><h2>ORDER <em>COMPLETE!</em></h2><p>All syrups bottled. A bigger Christmas order is next!</p><div class="result"><span>BONUS<b>+'+(500+10*remaining())+'</b></span><span>SCORE<b>'+currentScore().toLocaleString("en-GB")+'</b></span></div><button class="cta" data-act="next">NEXT BATCH →</button>';}
- else if(managed&&kind==="failure"){dlg.innerHTML='<div class="eyebrow">BOTTLING SHIFT COMPLETE</div><h2>FINAL <em>SCORE</em></h2><div class="result"><span>POINTS<b>'+currentScore().toLocaleString("en-GB")+'</b></span><span>BATCHES<b>'+comp.levels+'</b></span><span>BOTTLES<b>'+(comp.potions+board.filter(isSorted).length)+'</b></span></div><p class="fine">No moves remaining.</p>';}
+ else if(managed&&kind==="win"){dlg.innerHTML='<div class="eyebrow">READY FOR CHRISTMAS</div><div class="trophy">✦</div><h2>ORDER <em>COMPLETE!</em></h2><p>All syrups bottled. A bigger Christmas order is next!</p><div class="result"><span>BONUS<b>+'+(500+10*remaining())+'</b></span><span>SCORE<b>'+currentScore().toLocaleString("en-GB")+'</b></span></div><button class="cta" data-act="next">NEXT ORDER →</button>';}
+ else if(managed&&kind==="failure"){dlg.innerHTML='<div class="eyebrow">BOTTLING SHIFT COMPLETE</div><h2>FINAL <em>SCORE</em></h2><div class="result"><span>POINTS<b>'+currentScore().toLocaleString("en-GB")+'</b></span><span>ORDERS<b>'+comp.levels+'</b></span><span>BOTTLES<b>'+scoringDetails().potions+'</b></span></div><p class="fine">No moves remaining.</p>';}
  else if(kind==="intro"){dlg.innerHTML='<div class="eyebrow">NORTH POLE DRINKS WORKSHOP</div><h2>CHRISTMAS<br><em>SYRUP SORT</em></h2>'+giftHtml()+'<p>The Christmas drink orders have been mixed up! Sort seven or more festive syrup flavours. You can only pour onto the same colour or into an empty bottle.</p><button class="cta" data-act="play">PLAY LEVEL '+currentLevel+'</button><button class="secondary" data-act="levels">CHOOSE LEVEL</button><p class="fine">No timer. No adverts. Progress saves automatically.</p>';}
  else if(kind==="menu"){dlg.innerHTML='<div class="eyebrow">COCOA BREAK</div><h2>SHIFT <em>PAUSED</em></h2><div class="rule"><b>1</b>Tap one bottle to lift it.</div><div class="rule"><b>2</b>Tap an empty bottle, or one whose top colour matches.</div><div class="rule"><b>3</b>Fill every bottle with just one colour.</div><button class="cta" data-act="resume">RESUME GAME</button><button class="secondary" data-act="levels">CHOOSE LEVEL</button><button class="secondary" data-act="sound">SOUND: '+(audio.muted()?"OFF":"ON")+'</button><button class="secondary" data-act="new">RESTART LEVEL</button><a class="fine" href="../">BACK TO GAMEBOX</a>';}
  else if(kind==="levels"){let options='';for(let n=1;n<=Math.min(50,Math.max(30,saved.unlocked+5));n++){const locked=n>saved.unlocked,done=!!saved.finished[n];options+='<button type="button" data-level="'+n+'" '+(locked?'disabled':'')+' class="'+(locked?'locked':done?'completed':'')+(n===currentLevel?' current':'')+'" aria-label="Level '+n+(locked?', locked':done?', completed':'')+'">'+(done?'★ ':locked?'◈ ':'')+n+'</button>'}dlg.innerHTML='<div class="eyebrow">NORTH POLE CHALLENGES</div><h2>CHOOSE <em>LEVEL</em></h2><p>Complete a syrup order to unlock the next.</p><div class="level-grid">'+options+'</div><button class="secondary" data-act="resume">BACK TO GAME</button>';}
@@ -369,7 +385,7 @@ function win(){
  if(managed){if(comp.ended||comp.stageFinished)return;comp.potions+=board.filter(isSorted).length;comp.levels++;comp.unused+=remaining();comp.stageFinished=true;sound(930);render();openDialog("win");return;}
  const rating=moves<=threeStarTarget?3:moves<=threeStarTarget+8?2:1;
  const prev=Number(saved.finished[currentLevel]||0);saved.finished[currentLevel]=Math.max(prev,rating);saved.stars=Math.max(0,Number(saved.stars)||0)+Math.max(0,rating-prev);saved.unlocked=Math.max(saved.unlocked,currentLevel+1);save();sound(930);openDialog("win");
-{const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"christmas-potion-sort",attemptId:launch.get("elfAttempt"),score:Number(rating),details:{moves,stars:rating}},location.origin);}
+
 
 }
 $("bottles").addEventListener("click",e=>{const button=e.target.closest("[data-index]");if(button)choose(Number(button.dataset.index));});
