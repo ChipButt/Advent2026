@@ -1,5 +1,5 @@
 const test=require("node:test"),assert=require("node:assert/strict");
-const {ChimneyDrop,passage,difficulty}=require("./engine.js");
+const {ChimneyDrop,passage,difficulty,cameraY}=require("./engine.js");
 const G=()=>new ChimneyDrop(4129).start();
 test("chimney walls are smoothly varying and always leave a passable opening",()=>{
  let previous=passage(0,4129);
@@ -69,4 +69,20 @@ test("procedural generation is repeatable for the same seed",()=>{
 test("difficulty increases gradually and spawn intervals stay above threshold",()=>{
  assert.ok(difficulty(9000).speed>difficulty(0).speed);
  assert.ok(difficulty(9000).interval>=126);
+});
+
+test("keyboard takes priority over a lingering pointer target and stops promptly",()=>{
+ const g=G();g.setTarget(250);g.input.left=true;
+ for(let i=0;i<12;i++)g.advance(1/60);
+ assert.ok(g.x<155);g.input.left=false;g.setTarget(null);
+ for(let i=0;i<12;i++)g.advance(1/60);
+ assert.ok(Math.abs(g.vx)<5);
+});
+test("pointer steering is speed limited, smooth and does not overshoot its target",()=>{
+ const g=G();g.setTarget(218);
+ for(let i=0;i<100;i++){g.advance(1/60);assert.ok(Math.abs(g.vx)<=190.01);assert.ok(g.x<=218.01);}
+ assert.ok(Math.abs(g.x-218)<2);
+});
+test("camera puts Santa near the top at desktop and portrait heights",()=>{
+ for(const height of [260,420,560,750])assert.ok(cameraY(height)/height<=.17);
 });

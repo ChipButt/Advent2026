@@ -2,13 +2,13 @@
 (()=>{
 "use strict";
 const E=window.ChimneyEngine;if(!E)throw Error("ChimneyDrop engine failed to load");
-const {ChimneyDrop,passage,hash,Y,W}=E;
+const {ChimneyDrop,passage,hash,cameraY,W}=E;
 const $=id=>document.getElementById(id),canvas=$("world"),ctx=canvas.getContext("2d",{alpha:false});
 ctx.imageSmoothingEnabled=true;
 const game=new ChimneyDrop(4129);
-const launch=new URLSearchParams(location.search),managed=launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window;let reported=false,viewH=560;
+const launch=new URLSearchParams(location.search),managed=launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window;let reported=false,viewH=560,Y=cameraY(viewH);
 if(managed)document.body.classList.add("elf-chimney-managed");
-function resizeWorld(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;viewH=Math.max(260,Math.round(r.height/r.width*360));game.lookAhead=viewH+80;const d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}}
+function resizeWorld(){const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;viewH=Math.max(260,Math.round(r.height/r.width*360));Y=cameraY(viewH);game.lookAhead=viewH-Y+100;const d=Math.min(2,window.devicePixelRatio||1);const w=Math.round(r.width*d),h=Math.round(r.height*d);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}}
 new ResizeObserver(resizeWorld).observe(canvas);resizeWorld();
 
 const UI={score:$("score"),depth:$("depth"),combo:$("combo"),hearts:$("hearts"),toast:$("toast"),overlay:$("overlay"),eyebrow:$("menuEyebrow"),title:$("overlayTitle"),text:$("menuText"),best:$("bestScore"),stats:$("menuStats"),primary:$("primaryButton"),secondary:$("secondaryButton"),sound:$("soundButton"),pause:$("pauseBtn"),shieldFill:$("shieldFill"),boostFill:$("boostFill"),shieldTime:$("shieldTime"),boostTime:$("boostTime"),announce:$("announce")};
@@ -324,15 +324,17 @@ function menu(name){
  if(managed&&name==="over"){UI.primary.hidden=true;UI.secondary.hidden=true;UI.sound.hidden=true;}else UI.primary.hidden=false;
  UI.sound.textContent=save.sound?"♪ SOUND ON":"♪ SOUND OFF";UI.sound.setAttribute("aria-pressed",String(save.sound));hud();
 }
+function focusControls(){if(mode==="play"&&document.hasFocus())try{canvas.focus({preventScroll:true});}catch(_){}}
 function start(){
  if(managed&&reported)return;game.start();mode="play";UI.overlay.hidden=true;fx=[];floats=[];flash=0;hits=0;shake=0;activeTouch=null;save.plays++;persist();
- hud();last=performance.now();toast("LET IT SNOW!","#fff1ce");tone("start");
+ focusControls();hud();last=performance.now();toast("LET IT SNOW!","#fff1ce");tone("start");
 }
 function pause(){if(mode==="play"){game.pause();stopControl();menu("pause");}}
-function stopControl(){game.input.left=false;game.input.right=false;game.setTarget(null);activeTouch=null;document.querySelectorAll(".steer").forEach(x=>x.classList.remove("held"));}
+let dragStart=null;
+function stopControl(){game.input.left=false;game.input.right=false;game.setTarget(null);game.vx=0;activeTouch=null;dragStart=null;document.querySelectorAll(".steer").forEach(x=>x.classList.remove("held"));}
 UI.primary.addEventListener("click",()=>{
  if(mode==="home"||mode==="over")start();
- else if(mode==="pause"){game.resume();mode="play";UI.overlay.hidden=true;last=performance.now();}
+ else if(mode==="pause"){game.resume();mode="play";UI.overlay.hidden=true;last=performance.now();focusControls();}
  else if(mode==="help"){
   if(helpPage===0){helpPage=1;menu("help");}
   else{helpPage=0;menu(helpFrom);}
@@ -348,30 +350,53 @@ UI.secondary.addEventListener("click",()=>{
  if(managed&&mode==="pause"){window.parent.postMessage({type:"elflympics-how-to",game:"chimney-drop-in"},location.origin);return;}helpFrom=mode;helpPage=0;menu("help");
 });
 UI.sound.addEventListener("click",()=>{save.sound=!save.sound;persist();UI.sound.textContent=save.sound?"♪ SOUND ON":"♪ SOUND OFF";UI.sound.setAttribute("aria-pressed",String(save.sound));if(save.sound)tone("cookie");});
-window.addEventListener("message",e=>{if(managed&&e.origin===location.origin&&e.source===window.parent&&e.data?.type==="elflympics-how-to-close"&&e.data.game==="chimney-drop-in"&&mode==="pause"){game.resume();mode="play";UI.overlay.hidden=true;last=performance.now();}});
-UI.pause.addEventListener("click",()=>{if(mode==="play")pause();else if(mode==="pause"){game.resume();mode="play";UI.overlay.hidden=true;last=performance.now();}});
+window.addEventListener("message",e=>{if(managed&&e.origin===location.origin&&e.source===window.parent&&e.data?.type==="elflympics-how-to-close"&&e.data.game==="chimney-drop-in"&&mode==="pause"){game.resume();mode="play";UI.overlay.hidden=true;last=performance.now();focusControls();}});
+UI.pause.addEventListener("click",()=>{if(mode==="play")pause();else if(mode==="pause"){game.resume();mode="play";UI.overlay.hidden=true;last=performance.now();focusControls();}});
+function steerKey(key,down){
+ const k=String(key).toLowerCase(),dir=k==="arrowleft"||k==="a"?"left":k==="arrowright"||k==="d"?"right":null;
+ if(!dir)return false;
+ if(mode!=="play"){if(!down)game.input[dir]=false;return false;}
+ if(down){game.setTarget(null);activeTouch=null;dragStart=null;}
+ game.input[dir]=down;
+ return true;
+}
 document.addEventListener("keydown",e=>{
- if(["ArrowLeft","ArrowRight"," ","Escape"].includes(e.key))e.preventDefault();
- if(e.key==="Escape"||e.key.toLowerCase()==="p"){if(!e.repeat){if(mode==="play")pause();else if(mode==="pause"){game.resume();mode="play";UI.overlay.hidden=true;last=performance.now();}}return;}
- if(mode!=="play")return;
- if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")game.input.left=true;
- if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")game.input.right=true;
+ if(e.metaKey||e.ctrlKey||e.altKey)return;
+ if(steerKey(e.key,true)){e.preventDefault();return;}
+ if(e.key==="Escape"||e.key.toLowerCase()==="p"){if(!e.repeat){if(mode==="play")pause();else if(mode==="pause"){game.resume();mode="play";UI.overlay.hidden=true;last=performance.now();focusControls();}}e.preventDefault();}
 });
-document.addEventListener("keyup",e=>{if(e.key==="ArrowLeft"||e.key.toLowerCase()==="a")game.input.left=false;if(e.key==="ArrowRight"||e.key.toLowerCase()==="d")game.input.right=false;});
+document.addEventListener("keyup",e=>{if(steerKey(e.key,false))e.preventDefault();});
+window.addEventListener("blur",stopControl);
+window.addEventListener("message",e=>{
+ if(!managed||e.origin!==location.origin||e.source!==window.parent||e.data?.game!=="chimney-drop-in")return;
+ if(e.data.type==="elflympics-chimney-key"&&typeof e.data.down==="boolean")steerKey(e.data.key,e.data.down);
+ if(e.data.type==="elflympics-chimney-release")stopControl();
+});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)pause();});
 function steerButton(button,dir){
  const key=dir==="left"?"left":"right";
- button.addEventListener("pointerdown",e=>{if(mode!=="play")return;e.preventDefault();try{if(e.isTrusted)button.setPointerCapture?.(e.pointerId);}catch(_){}game.input[key]=true;game.setTarget(null);button.classList.add("held");});
+ button.addEventListener("pointerdown",e=>{if(mode!=="play")return;e.preventDefault();focusControls();try{if(e.isTrusted)button.setPointerCapture?.(e.pointerId);}catch(_){}game.input[key]=true;game.setTarget(null);button.classList.add("held");});
  const up=e=>{game.input[key]=false;button.classList.remove("held");};
  ["pointerup","pointercancel","lostpointercapture"].forEach(n=>button.addEventListener(n,up));
 }
 steerButton($("moveLeft"),"left");steerButton($("moveRight"),"right");
 function screenPoint(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*360/r.width,y:(e.clientY-r.top)*viewH/r.height};}
-canvas.addEventListener("pointerdown",e=>{if(mode!=="play")return;const p=screenPoint(e);activeTouch=e.pointerId;game.setTarget(p.x);try{canvas.setPointerCapture?.(e.pointerId);}catch(_){}e.preventDefault();});
-canvas.addEventListener("pointermove",e=>{if(mode!=="play"||activeTouch!==e.pointerId)return;game.setTarget(screenPoint(e).x);e.preventDefault();});
-const unstick=e=>{if(activeTouch!==e.pointerId)return;activeTouch=null;game.setTarget(null);};
-canvas.addEventListener("pointerup",unstick);canvas.addEventListener("pointercancel",unstick);
-canvas.addEventListener("lostpointercapture",()=>{activeTouch=null;game.setTarget(null);});
+canvas.addEventListener("pointerdown",e=>{
+ if(mode!=="play"||activeTouch!==null||(e.pointerType==="mouse"&&e.button!==0))return;
+ const p=screenPoint(e);focusControls();activeTouch=e.pointerId;
+ dragStart={pointerX:p.x,santaX:game.x,relative:e.pointerType==="mouse"};
+ game.input.left=false;game.input.right=false;
+ game.setTarget(dragStart.relative?game.x:p.x);
+ try{canvas.setPointerCapture?.(e.pointerId);}catch(_){}e.preventDefault();
+});
+canvas.addEventListener("pointermove",e=>{
+ if(mode!=="play"||activeTouch!==e.pointerId||!dragStart)return;
+ const p=screenPoint(e);
+ if(dragStart.relative&&e.isTrusted&&!(e.buttons&1)){endDrag(e);return;}
+ game.setTarget(dragStart.relative?dragStart.santaX+(p.x-dragStart.pointerX)*.72:p.x);e.preventDefault();
+});
+function endDrag(e){if(activeTouch!==e.pointerId)return;activeTouch=null;dragStart=null;game.setTarget(null);game.vx=0;}
+for(const type of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(type,endDrag);
 function events(list){
  for(const ev of list){
   if(ev.type==="collect"){
@@ -563,5 +588,5 @@ function animate(nowMs){
  scene(time);requestAnimationFrame(animate);
 }
 hud();menu("home");requestAnimationFrame(animate);
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#primaryButton");await d.wait(180);game.entities=[];game.nextDepth=game.distance+2000;await d.say("Hold the left arrow to move Santa left.","#moveLeft");let x=game.x;await d.press("#moveLeft",270);if(game.x>=x)throw Error("Left control did not move Santa");await d.say("Hold the right arrow to move Santa right.","#moveRight");x=game.x;await d.press("#moveRight",320);if(game.x<=x)throw Error("Right control did not move Santa");await d.say("You can also drag across the chimney to steer.",d.at(game.x,180,360,viewH,canvas));await d.gesture(canvas,d.at(game.x,180,360,viewH,canvas),d.at(180,180,360,viewH,canvas),400);game.add("gift",game.distance+110,game.x);await d.wait(100);await d.say("Line Santa up with presents to collect them.",d.at(game.x,285,360,viewH,canvas));await d.wait(900);await d.say("Keep away from the chimney walls and obstacles.");});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#primaryButton");await d.wait(180);game.entities=[];game.nextDepth=game.distance+2000;await d.say("Hold the left arrow to move Santa left.","#moveLeft");let x=game.x;await d.press("#moveLeft",270);if(game.x>=x)throw Error("Left control did not move Santa");await d.say("Hold the right arrow to move Santa right.","#moveRight");x=game.x;await d.press("#moveRight",320);if(game.x<=x)throw Error("Right control did not move Santa");await d.say("You can also drag across the chimney to steer.",d.at(game.x,Y,360,viewH,canvas));await d.gesture(canvas,d.at(game.x,Y,360,viewH,canvas),d.at(180,Y,360,viewH,canvas),400);game.add("gift",game.distance+110,game.x);await d.wait(100);await d.say("Line Santa up with presents to collect them.",d.at(game.x,Y+105,360,viewH,canvas));await d.wait(900);await d.say("Keep away from the chimney walls and obstacles.");});
 })();

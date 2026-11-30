@@ -5,7 +5,8 @@
  else root.ChimneyEngine=api;
 })(typeof globalThis!=="undefined"?globalThis:this,function(){
  "use strict";
- const W=360, Y=180, R=12;
+ const W=360, Y=90, R=12;
+ const cameraY=h=>Math.max(42,Math.min(Y,Math.round(h*.16)));
  const clamp=(v,lo,hi)=>Math.min(hi,Math.max(lo,v));
  function hash(n,seed=1){let x=(Math.imul((n|0)+31,374761393)^Math.imul(seed+17,668265263))|0;x=Math.imul(x^(x>>>13),1274126177);return((x^(x>>>16))>>>0)/4294967296;}
  function passage(d,seed=1){
@@ -75,15 +76,18 @@
      this.boost=Math.max(0,this.boost-dt);
      this.invincible=Math.max(0,this.invincible-dt);
      const axis=Number(this.input.right)-Number(this.input.left);
-     if(this.input.target!==null){
-       const delta=this.input.target-this.x;
-       const v=clamp(delta*8,-330,330);
-       this.vx+=(v-this.vx)*Math.min(1,dt*14);
-     }else {
+     if(axis){
        const desired=axis*292;
-       this.vx+=(desired-this.vx)*Math.min(1,dt*(axis?13:10));
+       this.vx+=(desired-this.vx)*Math.min(1,dt*19);
+     }else if(this.input.target!==null){
+       const delta=this.input.target-this.x;
+       const v=Math.abs(delta)<1.5?0:clamp(delta*5,-190,190);
+       this.vx+=(v-this.vx)*Math.min(1,dt*12);
+     }else {
+       this.vx*=Math.max(0,1-dt*23);
      }
-     this.x+=this.vx*dt;
+     const nextX=this.x+this.vx*dt;
+     if(!axis&&this.input.target!==null&&(this.input.target-this.x)*(this.input.target-nextX)<=0){this.x=this.input.target;this.vx=0;}else this.x=nextX;
      this.speed=difficulty(this.distance).speed*(this.boost>0?1.30:1);
      this.distance+=this.speed*dt;
      const bounds=passage(this.distance,this.seed);
@@ -145,5 +149,5 @@
  // Fix reset's dynamic score source separately from score so distance always increases.
  const originalReset=ChimneyDrop.prototype.reset;
  ChimneyDrop.prototype.reset=function(){originalReset.call(this);this.bonus=0;return this;};
- return {ChimneyDrop,passage,difficulty,hash,W,Y,R};
+ return {ChimneyDrop,passage,difficulty,hash,W,Y,R,cameraY};
 });
