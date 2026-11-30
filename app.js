@@ -551,12 +551,12 @@ const introLines=[
  [
   "cal",
   "left",
-  "Before you compete, create your Elflympics account and choose your competitor name. That's how we keep track of your scores!"
+  "Your Elflympics account keeps track of your scores and your competitor name, wherever you choose to play!"
  ],
  [
   "ad",
   "right",
-  "Already registered? Just sign in with your email and password. If you've forgotten your password, we'll help you reset it."
+  "Switching devices? Sign in with the same email and password to carry on. Your progress comes with you!"
  ],
  [
   "cal",
@@ -567,6 +567,32 @@ const introLines=[
 const welcomeDialog=$("judgeIntroDialog"),welcomeStage=$("welcomeStage"),introStage=$("introStage");
 const introCompleteKey="elflympics-intro-complete-2026-v2";
 let introPage=0,introReplay=false,pendingAuthEvent=null;
+const accountIntroField="elflympics_intro_completed_2026";
+const welcomeSeenKey="elflympics-welcome-seen-2026";
+let introSaving=false;
+function introCompleteFor(user){return user?.user_metadata?.[accountIntroField]===true;}
+function showWelcomeOrSignIn(){
+ if(workshop||state.session||document.querySelector("dialog[open]"))return;
+ let seen=false;try{seen=localStorage.getItem(welcomeSeenKey)==="1";}catch(e){}
+ if(seen){openAuth("login");return;}
+ introReplay=false;setIntroStage(false);welcomeDialog.showModal();
+}
+function routeSignedIn(pending=null){
+ if(!state.session?.user?.id)return;
+ if(welcomeDialog.open)welcomeDialog.close();
+ if(!introCompleteFor(state.session.user)){show("home");openJudgeIntro(false);return;}
+ if(pending)openEvent(pending.game,pending.day);else show("home");
+}
+async function saveAccountIntro(){
+ await ensureSession();
+ const id=state.session?.user?.id;
+ if(!id)throw Error("Sign in again to finish your introduction.");
+ const response=await fetch(base+"/auth/v1/user",{method:"PUT",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token,"Content-Type":"application/json"},body:JSON.stringify({data:{[accountIntroField]:true}})});
+ const user=await response.json().catch(()=>({}));
+ if(!response.ok||user.id!==id||!introCompleteFor(user)||state.session?.user?.id!==id)throw Error("Could not save your introduction. Please try again.");
+ state.session.user=user;storageSet(state.session);
+}
+
 function setIntroStage(slides){
  welcomeStage.hidden=slides;introStage.hidden=!slides;
  welcomeDialog.setAttribute("aria-labelledby",slides?"introJudgeName":"welcomeTitle");
@@ -588,19 +614,30 @@ function openJudgeIntro(replay=false){
  if(!welcomeDialog.open)welcomeDialog.showModal();
  $("judgeIntroNext").focus({preventScroll:true});
 }
-$("welcomeEnter").onclick=()=>openJudgeIntro(false);
-$("judgeIntroNext").onclick=()=>{
- if(introPage===introLines.length-1){
-  try{localStorage.setItem(introCompleteKey,"1");}catch(e){}
-  welcomeDialog.close();show("home");
-  if(!introReplay&&!workshop&&!state.session)openAuth("register");
- }else{introPage++;showIntroPage();}
+$("welcomeEnter").onclick=()=>{
+ if(workshop){openJudgeIntro(false);return;}
+ try{localStorage.setItem(welcomeSeenKey,"1");}catch(e){}
+ welcomeDialog.close();openAuth("register");
+};
+$("judgeIntroNext").onclick=async()=>{
+ if(introSaving)return;
+ if(introPage!==introLines.length-1){introPage++;showIntroPage();return;}
+ if(workshop){try{localStorage.setItem(introCompleteKey,"1");}catch(e){}}
+ else if(state.session?.user?.id&&!introCompleteFor(state.session.user)){
+  introSaving=true;const next=$("judgeIntroNext"),back=$("judgeIntroBack");
+  next.disabled=true;back.disabled=true;next.textContent="Saving…";
+  try{await saveAccountIntro();}
+  catch(e){next.textContent="Try again";$("introJudgeSpeech").textContent="“We couldn't save your progress. Please try again.”";return;}
+  finally{introSaving=false;next.disabled=false;back.disabled=false;}
+ }
+ welcomeDialog.close();show("home");
 };
 $("judgeIntroBack").onclick=()=>{
+ if(introSaving)return;
  if(introPage>0){introPage--;showIntroPage();}
  else if(introReplay)welcomeDialog.close();
 };
-welcomeDialog.addEventListener("cancel",e=>{if(!introReplay)e.preventDefault();});
+welcomeDialog.addEventListener("cancel",e=>{if(!introReplay||introSaving)e.preventDefault();});
 
 
 let demoTimeout=null,demoSerial=0,demoStep=0,demoTotal=0,demoManual=false,demoPending=0,demoSeed=0,demoCaption=null,demoAtGoal=false;
@@ -850,6 +887,7 @@ async function launchManagedGame(doc,r){
 }
 function openEvent(game,day){
  if(!Number.isInteger(day)||!isOpen(day)||!eventFor(day)?.is_published||eventFor(day)?.game_key!==game.key){toast("This event has not unlocked yet.");return;}
+ if(!workshop&&state.session?.user?.id&&!introCompleteFor(state.session.user)){openJudgeIntro(false);return;}
  if(!workshop&&!state.session){pendingAuthEvent={game,day};if($("eventDialog").open)$("eventDialog").close();openAuth();return;}
  state.selected={game,day,step:"how"};
  $("eventEyebrow").textContent="EVENT "+String(day).padStart(2,"0");
@@ -1042,7 +1080,7 @@ $("authForm").addEventListener("submit",async e=>{
    await signIn(String(vals.get("email")).trim(),String(vals.get("password")));
    $("authStatus").textContent="Signed in successfully.";
   }
-  if(state.session){setTimeout(()=>{const pending=pendingAuthEvent;pendingAuthEvent=null;$("authDialog").close();if(pending)openEvent(pending.game,pending.day);else show("home");},600);}
+  if(state.session){setTimeout(()=>{const pending=pendingAuthEvent;pendingAuthEvent=null;$("authDialog").close();routeSignedIn(pending);},600);}
  }catch(err){$("authStatus").textContent=friendlyAuthError(err);}
  finally{button.disabled=false;}
 });
@@ -1128,15 +1166,16 @@ async function boot(){
    const response=await fetch(base+"/auth/v1/user",{headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});
    if(!response.ok)throw Error("Session expired");
    const user=await response.json();
-   if(user?.id){state.session.user=user;storageSet(state.session);await loadPlayer();updateAuthUI();}
+   if(user?.id){state.session.user=user;storageSet(state.session);routeSignedIn();await loadPlayer();updateAuthUI();}
    else throw Error("Session expired");
-  }catch(_){state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderStandings();renderClubhouseEvent();void refreshHomeBoards(true);}
+  }catch(_){state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderStandings();renderClubhouseEvent();void refreshHomeBoards(true);showWelcomeOrSignIn();}
   })();
  }
  void eventsPromise.then(()=>{const open=state.events.filter(e=>e.is_published&&isOpen(e.day)&&getGame(e.game_key));const preferred=workshop?open.slice(0,2):open.slice(-2);for(const e of preferred)prewarmGame(getGame(e.game_key));});
- let seenOpening=false;
- try{seenOpening=localStorage.getItem(introCompleteKey)==="1";}catch(e){}
- if(!state.session&&!seenOpening&&!document.querySelector("dialog[open]")){introReplay=false;setIntroStage(false);welcomeDialog.showModal();}
+ if(workshop){
+  let seenOpening=false;try{seenOpening=localStorage.getItem(introCompleteKey)==="1";}catch(e){}
+  if(!seenOpening&&!document.querySelector("dialog[open]")){introReplay=false;setIntroStage(false);welcomeDialog.showModal();}
+ }else if(!state.session){showWelcomeOrSignIn();}
 }
 for(const type of ["pointerover","focusin","touchstart"]){document.addEventListener(type,e=>{const b=e.target.closest?.("button[data-event]");if(!b||b.disabled)return;const day=Number(b.dataset.event),g=gameForEvent(day);if(g&&isOpen(day))queueGameWarm(g,type==="pointerover"?90:0);},{passive:true});}
 if(window.ElfJudges?.preload)void ElfJudges.preload();
