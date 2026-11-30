@@ -6,14 +6,14 @@
 <meta name="theme-color" content="#12342f">
 <title>Santa's Arrow Escape · GameBox</title>
 <meta name="description" content="Unwind the North Pole's tangled Christmas delivery routes. Clear every arrow without losing your hearts.">
-<link rel="stylesheet" href="style.css?v=2">
+<link rel="stylesheet" href="style.css?v=arrow-final-1">
 <script src="../shared/instruction-demo.js?v=w11-0"></script></head>
 <body>
 <div class="gameShell">
   <div class="snowfield" aria-hidden="true"></div>
   <header class="hud">
     <a class="circleButton back" href="../" aria-label="Back to GameBox"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m14 5-7 7 7 7"/></svg></a>
-    <div class="levelBadge"><span class="eyebrow">NORTH POLE PUZZLES</span><strong id="levelTitle">LEVEL 1</strong><span id="chapterName" class="chapterName">Snowfall</span></div>
+    <div class="levelBadge"><strong id="levelTitle">LEVEL 1</strong><span id="chapterName" class="chapterName">Snowfall</span></div>
     <button id="menuBtn" class="circleButton" aria-label="Open game menu"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M5 12h14M5 17h14"/></svg></button>
   </header>
 
@@ -45,29 +45,29 @@
       <button id="hintBtn" class="gameButton hintBtn"><span class="buttonIcon">✦</span><span>HINT<small id="hintCount">1 LEFT</small></span></button>
       <button id="restartBtn" class="gameButton restartBtn"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 10a8 8 0 1 1 1 6M4 4v6h6"/></svg><span>RESTART</span></button>
     </div>
-    <p class="footerTip" id="footerTip">Find the arrow with a clear way out.</p>
+    <p class="footerTip" id="footerTip" hidden></p>
   </footer>
 </div>
 
 <div id="intro" class="overlay show" role="dialog" aria-modal="true" aria-labelledby="introTitle">
   <div class="modal introModal">
     <div class="modalArt"><img src="../assets/gamebox/kenney/2d/Holiday%20Pack%202016/RTS%20pack/Retina/RTSobject_15.png" alt=""></div>
-    <div class="eyebrow">A LITTLE NORTH POLE MAGIC</div>
+    
     <h1 id="introTitle">Santa's <em>Arrow Escape</em></h1>
-    <p>Santa's delivery routes have become tangled! Tap the arrows in the right order to set them free.</p>
-    <div class="howTo"><div><b>1</b><span>Tap a path with an open exit.</span></div><div><b>2</b><span>Blocked arrows cost a heart.</span></div><div><b>3</b><span>Clear them all to win!</span></div></div>
+    
+    <p>Clear the arrows. Avoid blocked exits.</p>
     <button class="goldButton" id="playBtn">LET'S PLAY</button>
   </div>
 </div>
 <div id="menu" class="overlay" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
   <div class="modal">
-    <div class="eyebrow">SANTA'S ARROW ESCAPE</div><h2 id="menuTitle">Paused</h2>
+    <h2 id="menuTitle">Paused</h2>
     <button class="goldButton" id="resumeBtn">RESUME GAME</button>
     <button class="menuButton" id="levelsBtn">CHOOSE LEVEL</button>
     <button class="menuButton" id="menuRestartBtn">RESTART LEVEL</button>
     <button class="menuButton" id="soundBtn">SOUND: ON</button>
     <button class="menuButton" id="helpBtn">HOW TO PLAY</button>
-    <a class="menuButton menuLink" href="../">BACK TO GAMEBOX</a>
+    <a class="menuButton menuLink" href="../">EXIT GAME</a>
   </div>
 </div>
 <div id="levelPicker" class="overlay" role="dialog" aria-modal="true" aria-labelledby="levelPickerTitle">
@@ -89,6 +89,7 @@
     <button class="menuButton" id="resultLevelsBtn">CHOOSE LEVEL</button>
   </div>
 </div>
-<script type="module" src="game.mjs?v=elfdemo9-3"></script>
+<div id="help" class="overlay" role="dialog" aria-modal="true" aria-labelledby="helpTitle"><div class="modal helpModal"><h2 id="helpTitle">How to Play</h2><div id="helpStage" class="helpStage"></div><p id="helpCaption" aria-live="polite">Loading gameplay…</p><button class="menuButton" id="helpClose">BACK TO GAME</button></div></div>
+<script type="module" src="game.mjs?v=arrow-final-1"></script>
 </body>
 </html>
