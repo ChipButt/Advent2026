@@ -22,18 +22,32 @@
 function renderPanel(src,kind){
  const im=src.x.createImageData(src.c.width,src.c.height);im.data.set(src.data.data);
  const targets={green:[119,189,136],red:[224,142,148],gold:[213,165,64]};
- const target=targets[kind],w=src.c.width,h=src.c.height;
+ const target=targets[kind],w=src.c.width,h=src.c.height,original=src.data.data;
+ // Find the actual lower snow-cap outline separately for each column.
+ // No rectangular exclusions: the spaces between and around icicles are face pixels.
+ const cap=new Int16Array(w);
+ for(let x=0;x<w;x++){
+  cap[x]=Math.round(h*26/192);
+  for(let y=Math.round(h*18/192);y<=Math.round(h*35/192);y++){
+   const i=(y*w+x)*4;
+   if(original[i+3]>150&&original[i]<135&&original[i+2]-original[i]>20){cap[x]=y;break;}
+  }
+ }
  for(let k=0;k<im.data.length;k+=4){
-  const [r,g,b,a]=im.data.subarray(k,k+4);if(!a)continue;
-  const x=(k/4%w)/w*192,y=Math.floor(k/4/w)/h*192;
-  // Preserve snow cap, hanging icicles, ice trim, and corner snowflake pixels.
-  if(y<30||((x>23&&x<54||x>136&&x<165)&&y<51))continue;
-  const chroma=b-r, light=(r+g+b)/3;
-  const trim=(chroma>25&&light<214)||x<10||x>182||y>180;
-  if(trim){if(chroma>16&&light<215){const ice=[114,178,216];for(let j=0;j<3;j++)im.data[k+j]=Math.round(im.data[k+j]*.45+ice[j]*.55);}continue;}
-  // The original pale blue fill includes a small amount of blue saturation; neutral white ornament pixels are untouched.
-  if(chroma<5&&light>239)continue;
-  const shade=(light-222)*.66;for(let j=0;j<3;j++)im.data[k+j]=Math.max(0,Math.min(255,Math.round(target[j]+shade)));
+  const [r,g,b,a]=original.subarray(k,k+4);if(!a)continue;
+  const x=(k/4)%w,y=Math.floor(k/4/w);
+  if(y<=cap[x])continue;
+  const chroma=b-r,light=(r+g+b)/3;
+  // Strongly blue pixels are the original icicle outlines, icy trim and snowflakes.
+  // Soft transitions preserve their antialiasing without leaving a pale square.
+  const trimWeight=Math.max(0,Math.min(1,(chroma-26)/12));
+  const darkWeight=Math.max(0,Math.min(1,(218-r)/45));
+  const iceWeight=Math.max(trimWeight,darkWeight);
+  const shade=(light-222)*.66;
+  for(let j=0;j<3;j++){
+   const face=Math.max(0,Math.min(255,target[j]+shade));
+   im.data[k+j]=Math.round(face*(1-iceWeight)+original[k+j]*iceWeight);
+  }
  }
  src.x.putImageData(im,0,0);return 'url("'+src.c.toDataURL()+'")';
 }
