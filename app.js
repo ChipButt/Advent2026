@@ -214,7 +214,7 @@ const games=[
   "name": "Christmas Village Hunt",
   "path": "christmas-village-hunt",
   "entry": "v4.html",
-  "desc": "Rescue 12 stolen presents from snowy hills and rooftops, then return to Santa’s sleigh.",
+  "desc": "Rescue 12 presents, deliver to cottage trees for bonuses, and bring the rest to Santa’s sleigh.",
   "measure": "points",
   "higher": true,
   "status": "Needs review"
