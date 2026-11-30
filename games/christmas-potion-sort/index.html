@@ -254,7 +254,7 @@ body{background:#091d25}
 </main>
 <script type="module">
 import {CAPACITY,COLORS,makeLevel,canPour,pour,isSorted,isSolved,copy,colourCounts,makeCompetitionLevel,competitionCanPour,competitionScore,competitionSeed} from "./engine.mjs?v=elf-syrup-v4";
-import {paintCanvas,animatedPour} from "./liquid-renderer.mjs?v=potion-v3";
+import {paintCanvas,animatedPour} from "./liquid-renderer.mjs?v=syrup-v6";
 import {createElfAudio} from "../shared/elf-audio.mjs?v=potion-v3";
 const $ = id => document.getElementById(id);
 const launch=new URLSearchParams(location.search);
@@ -278,8 +278,8 @@ saved.unlocked=Math.max(1,Math.min(999,Number(saved.unlocked)||1));
 saved.finished=saved.finished&&typeof saved.finished==="object"?saved.finished:{};saved.patterns=false;
 if(managed){saved.active=null;saved.stars=0;saved.unlocked=1;saved.finished={};document.querySelector(".app").classList.add("competition");$("moves").previousElementSibling.textContent="MOVES LEFT";$("stars").previousElementSibling.textContent="SCORE";}
 let currentLevel=1,board=[],starting=[],undoStack=[],moves=0,selected=null,busy=false,modal="intro",hinted=null,levelProof=[],proofCursor=0,threeStarTarget=26,hintsUsed=0;
-const audio=createElfAudio(["select","pour-water.wav","error","collect","success","bell","victory","sweet"],{disabled:demo});
-const cues={370:["select",.18,.18],340:["select",.13,.16],480:["pour-water.wav",.36,.68],780:["collect",.29,.65],930:["victory",.34,1.4],300:["sweet",.18,.2],330:["select",.18,.2],580:["bell",.19,.55],440:["select",.16,.2],220:["error",.22,.45]};
+const audio=createElfAudio(["select","pour-water.wav","error","counter-bell","bell","sweet"],{disabled:demo});
+const cues={370:["select",.18,.18],340:["select",.13,.16],480:["pour-water.wav",.36,.68],780:["bell",.085,.22],930:["counter-bell",.14,.48],300:["sweet",.18,.2],330:["select",.18,.2],580:["bell",.19,.55],440:["select",.16,.2],220:["error",.22,.45]};
 function sound(freq=440){const [name,volume,duration]=cues[freq]||cues[440];audio.play(name,{volume,duration,...(freq===480?{offset:.7}:{})});}
 
 function save(){if(managed)return;try{saved.active={level:currentLevel,board,moves,hintsUsed};localStorage.setItem(storageKey,JSON.stringify(saved));}catch(e){}}
@@ -337,7 +337,7 @@ function choose(index){
    const nextCursor=proofCursor>=0&&levelProof[proofCursor]?.from===from&&levelProof[proofCursor]?.to===index?proofCursor+1:-1;
    undoStack.push({board:before,moves,proofCursor});
    proofCursor=nextCursor;board=result.bottles;moves++;if(managed)comp.totalMoves++;busy=false;render();save();
-   if(isSorted(board[index])&&!isSorted(before[index])){sound(780);const completed=$("bottles").children[index];completed?.classList.add("just-completed");}
+   if(isSorted(board[index])&&!isSorted(before[index])){if(!isSolved(board))sound(780);const completed=$("bottles").children[index];completed?.classList.add("just-completed");}
    if(managed){checkCompetition();}else if(isSolved(board))setTimeout(win,280);
   }});
 }
