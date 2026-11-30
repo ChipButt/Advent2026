@@ -1959,6 +1959,19 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
 .elfMaze #closeMenu{color:#a52339!important;background:#fff!important}
 @media(max-height:520px) and (min-width:650px){.elfMaze .playScreen{display:grid!important;grid-template-columns:minmax(0,1fr) 230px!important;grid-template-rows:auto 1fr auto!important;gap:5px!important}.elfMaze .gameHud{grid-column:1/-1}.elfMaze .elfRivals{grid-column:2;grid-row:2;align-self:start;grid-template-columns:1fr 1fr}.elfMaze .boardStage{grid-column:1;grid-row:2/4;height:100%!important}.elfMaze .thumbDock{grid-column:2;grid-row:3;grid-template-columns:1fr 1fr!important;height:auto!important;min-height:0!important}.elfMaze .targetZone{grid-column:1/-1}.elfMaze .rotateZone{min-height:60px!important}}
 
+
+/* Event 23: fixed slate blocks are bolted into the board; the human elf is always luminous. */
+.elfMaze .cell.fixed{background:#26384f!important;box-shadow:inset 0 0 0 1px #cfdfef!important}
+.elfMaze .cell.reachable{outline:2px solid #69ebf4!important;outline-offset:-2px;box-shadow:inset 0 0 8px #55cbd4!important}
+.elfMaze .cell.currentCell:not(.ownCell):not(.reachable){outline:1px solid #c7d8e4!important;box-shadow:none!important}
+.elfMaze .cell.ownCell{outline:2px solid #fff0ae!important;outline-offset:-2px;box-shadow:inset 0 0 9px #fbc55b!important}
+.elfMaze .pawnWrap.ownPawn{z-index:30!important;filter:none!important}
+.elfMaze .pawnWrap.ownPawn::before{content:"";position:absolute;left:50%;top:30%;width:100%;height:100%;transform:translate(-50%,-50%);border-radius:50%;border:2px solid #fffce1;background:radial-gradient(circle,#fff6af66 30%,#facc4d88 67%,#fff4be00 76%);box-shadow:0 0 4px 2px #fff4ad,0 0 10px 3px #ffc83d;pointer-events:none;animation:elfOwnHalo 1.7s ease-in-out infinite}
+.elfMaze .pawnWrap.ownPawn .pawnArt{filter:drop-shadow(0 0 2px #fff) drop-shadow(0 0 4px #ffd253)!important;z-index:1}
+.elfMaze .movingPawn.ownMovingPawn{filter:drop-shadow(0 0 3px #fff9bd) drop-shadow(0 0 7px #ffc83d)!important}
+@keyframes elfOwnHalo{0%,100%{opacity:.85}50%{opacity:1;box-shadow:0 0 5px 3px #fff4ad,0 0 12px 4px #ffc83d}}
+@media(prefers-reduced-motion:reduce){.elfMaze .pawnWrap.ownPawn::before{animation:none}}
+
 </style>
 <script src="shared/instruction-demo.js?v=w11-0"></script></head>
 <body class="elfMaze">
@@ -2309,7 +2322,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
 
   // Scalable festive artwork: paths match the exact original tile openings.
   function svgAsset(body){return 'data:image/svg+xml,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">'+body+'</svg>').replace(/'/g,'%27')}
-  function winterTile(type,fixed){var d={I:'M50 0V100',L:'M50 0V50H100',T:'M50 0V50M0 50H100'}[type];return svgAsset('<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="#17604d"/><stop offset="1" stop-color="#092f32"/></linearGradient><linearGradient id="b" x2="0" y2="1"><stop stop-color="#f7fdff"/><stop offset="1" stop-color="#a6dcef"/></linearGradient></defs><rect width="100" height="100" rx="6" fill="url(#a)"/><path d="M5 5H95V95H5Z" fill="none" stroke="'+(fixed?'#e8bf63':'#66b6aa')+'" stroke-width="3"/><path d="'+d+'" stroke="#06292c" stroke-width="52" fill="none" stroke-linejoin="round"/><path d="'+d+'" stroke="#79b8d1" stroke-width="43" fill="none" stroke-linejoin="round"/><path d="'+d+'" stroke="url(#b)" stroke-width="36" fill="none" stroke-linejoin="round"/><path d="'+d+'" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="3 13" fill="none"/><g fill="#d9f6ff" opacity=".7"><circle cx="13" cy="12" r="2"/><circle cx="87" cy="14" r="2"/><circle cx="12" cy="87" r="2"/><circle cx="86" cy="89" r="2"/></g>')}
+  function winterTile(type,fixed){var d={I:'M50 0V100',L:'M50 0V50H100',T:'M50 0V50M0 50H100'}[type],base=fixed?'#43566c':'#17604d',shade=fixed?'#202d43':'#092f32',frame=fixed?'#d6e6f4':'#66b6aa',rim=fixed?'#a9bed1':'#79b8d1';var studs=fixed?[[12,12],[88,12],[12,88],[88,88]].map(function(p){return '<circle cx="'+p[0]+'" cy="'+p[1]+'" r="8" fill="#17283b" stroke="#f2d48a" stroke-width="2.8"/><path d="M'+(p[0]-3)+' '+p[1]+'h6M'+p[0]+' '+(p[1]-3)+'v6" stroke="#f7e8b9" stroke-width="2" stroke-linecap="round"/>'}).join(''):'<g fill="#d9f6ff" opacity=".6"><circle cx="13" cy="12" r="2"/><circle cx="87" cy="14" r="2"/><circle cx="12" cy="87" r="2"/><circle cx="86" cy="89" r="2"/></g>';return svgAsset('<defs><linearGradient id="a" x2="0" y2="1"><stop stop-color="'+base+'"/><stop offset="1" stop-color="'+shade+'"/></linearGradient><linearGradient id="b" x2="0" y2="1"><stop stop-color="#f7fdff"/><stop offset="1" stop-color="#a6dcef"/></linearGradient></defs><rect width="100" height="100" rx="6" fill="url(#a)"/><path d="M5 5H95V95H5Z" fill="none" stroke="'+frame+'" stroke-width="'+(fixed?7:2.5)+'"/><path d="'+d+'" stroke="'+shade+'" stroke-width="52" fill="none" stroke-linejoin="round"/><path d="'+d+'" stroke="'+rim+'" stroke-width="43" fill="none" stroke-linejoin="round"/><path d="'+d+'" stroke="url(#b)" stroke-width="36" fill="none" stroke-linejoin="round"/><path d="'+d+'" stroke="#fff" stroke-opacity=".55" stroke-width="2" stroke-dasharray="3 13" fill="none"/>'+studs)}
   Object.keys(TILE_ASSETS).forEach(function(k){TILE_ASSETS[k]={movable:winterTile(k,false),fixed:winterTile(k,true)}});
   function elfPawn(color){return svgAsset('<ellipse cx="50" cy="91" rx="27" ry="6" fill="#071b29" opacity=".5"/><path d="M23 86Q22 61 38 58H62Q78 61 77 86Z" fill="'+color+'" stroke="#fff" stroke-width="3"/><path d="M36 67L50 78 64 67" fill="none" stroke="#fff" stroke-width="5"/><path d="M26 39L13 29 25 55 36 53M74 39L87 29 75 55 64 53" fill="#f4bc94" stroke="#774537" stroke-width="2"/><circle cx="50" cy="43" r="23" fill="#ffd5af" stroke="#8e5440" stroke-width="2"/><path d="M25 35Q31 3 69 9L84 27 64 22 73 35Z" fill="'+color+'" stroke="#fff" stroke-width="3"/><path d="M24 33Q50 27 76 33" stroke="#fff" stroke-width="8" stroke-linecap="round"/><circle cx="84" cy="27" r="7" fill="#f7df8e"/><circle cx="42" cy="44" r="2.5" fill="#27323a"/><circle cx="58" cy="44" r="2.5" fill="#27323a"/><path d="M43 54Q50 60 57 54" fill="none" stroke="#9d493f" stroke-width="2.5" stroke-linecap="round"/></svg>'.replace('</svg>',''))}
   PLAYER_ASSETS=['#b92338','#206fb6','#13835b','#8551b8'].map(elfPawn);
@@ -2918,7 +2931,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
     var frame=$('boardFrame'),frameRect=frame&&frame.getBoundingClientRect();if(!frame||!frameRect)return;
     var source=document.querySelector('.pawnWrap[data-player="'+CSS.escape(String(p.id))+'"]');
     if(source)source.style.opacity='0';
-    var ghost=document.createElement('img');ghost.className='movingPawn';ghost.src=p.asset||PLAYER_ASSETS[state.current%PLAYER_ASSETS.length];ghost.alt='';frame.appendChild(ghost);
+    var ghost=document.createElement('img');ghost.className='movingPawn'+(p.id===localPlayerId&&!p.isAI?' ownMovingPawn':'');ghost.src=p.asset||PLAYER_ASSETS[state.current%PLAYER_ASSETS.length];ghost.alt='';frame.appendChild(ghost);
     try{
       var first=cellForPoint(path[0]);if(!first)return;
       var firstRect=first.getBoundingClientRect(),w=Math.max(22,firstRect.width*.62),h=Math.max(26,firstRect.height*.70);
@@ -3005,7 +3018,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
       if(here.length){
         html+='<span class="pawns">';
         here.forEach(function(p,i){
-          html+='<span class="pawnWrap count'+here.length+' slot'+i+'" data-player="'+esc(p.id)+'" title="'+esc(p.name)+'"><img class="pawnArt" src="'+esc(p.asset||PLAYER_ASSETS[i%PLAYER_ASSETS.length])+'" alt=""></span>';
+          html+='<span class="pawnWrap count'+here.length+' slot'+i+(p.id===localPlayerId&&!p.isAI?' ownPawn':'')+'" data-player="'+esc(p.id)+'" title="'+esc(p.name)+'"><img class="pawnArt" src="'+esc(p.asset||PLAYER_ASSETS[i%PLAYER_ASSETS.length])+'" alt=""></span>';
         });
         html+='</span>';
       }
@@ -3040,10 +3053,11 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
         var t=state.board[rr][cc],b=document.createElement('button');b.type='button';b.className='cell'+(t.fixed?' fixed':'');
         if(allowed.has(rr+','+cc))b.classList.add('reachable');
         if(cp&&cp.pos.r===rr&&cp.pos.c===cc)b.classList.add('currentCell');
+        if(state.players.some(function(p){return p.id===localPlayerId&&!p.isAI&&p.pos.r===rr&&p.pos.c===cc}))b.classList.add('ownCell');
         b.disabled=state.phase!=='move'||!canControlTurn()||!allowed.has(rr+','+cc);
         b.style.gridRow=String(rr+2);b.style.gridColumn=String(cc+2);
         b.dataset.r=String(rr);b.dataset.c=String(cc);
-        b.setAttribute('aria-label','Maze tile row '+(rr+1)+' column '+(cc+1));
+        b.setAttribute('aria-label',(t.fixed?'Fixed':'Movable')+' maze tile row '+(rr+1)+' column '+(cc+1));
         b.innerHTML=tileMarkup(t,true,rr,cc);b.addEventListener('click',function(){requestMove(rr,cc)});grid.appendChild(b);
       })(r,c);
     }
