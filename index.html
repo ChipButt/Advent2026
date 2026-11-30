@@ -13,12 +13,7 @@
 <link rel="stylesheet" href="./assets/elflympics-ui/clubhouse.css?v=3">
 <link rel="stylesheet" href="./assets/elflympics-ui/judges.css?v=5">
 <style>
-.elf-w3.elf-frost-ui .race-head #quitRace {
-  border: 0 !important;
-  border-image: none !important;
-  color: inherit !important;
-  min-height: 44px;
-}
+
 .race-head #raceTitle:focus { outline: none; }
 
 </style>
@@ -60,16 +55,18 @@
 #raceDialog.sweets-race #raceSettings[hidden],#raceDialog.sweets-race #raceHudMirror[hidden]{display:none!important}
 @media(max-width:350px){#raceDialog.sweets-race .race-head{grid-template-columns:minmax(0,1fr) 51px auto!important;gap:3px!important}#raceDialog.sweets-race .race-head #quitRace{font-size:11px!important;padding-inline:6px!important}}
 </style>
+<link rel="stylesheet" href="./assets/elflympics-ui/tab-polish-v2.css?v=2">
+<script src="./assets/elflympics-ui/christmas-tints-v1.js?v=1" defer></script>
 </head><body class="elf-cozy-ui elf-w3 elf-frost-ui">
 <div id="workshopRibbon" class="workshop-ribbon" hidden>WORKSHOP W10.11 · ALL EVENTS UNLOCKED · NO LIVE DATA</div>
 <div class="app-shell">
  <header class="masthead">
   <a href="./" class="brand" aria-label="Elflympics home"><img class="brand-logo" src="./assets/elflympics-logo-approved.png" alt="Elflympics 2026 — North Pole Winter Championship" width="1630" height="543"></a>
-  <button id="accountButton" class="head-account" type="button"><span class="elf-icon elf-icon--sign-in" aria-hidden="true"></span><span>Sign in</span></button>
+  <button id="heroHow" type="button">How it works</button><button id="accountButton" class="head-account" type="button"><span class="elf-icon elf-icon--sign-in" aria-hidden="true"></span><span>Sign in</span></button>
  </header>
  <main>
   <section class="view" id="homeView">
-    <div class="clubhouse-banner"><div class="wrap clubhouse-heading"><div><span class="clubhouse-kicker">NORTH POLE WINTER CHAMPIONSHIP</span><h1>Elflympics Clubhouse</h1><p id="clubhouseDate"></p></div><button id="heroHow" class="ghost" type="button">How it works</button></div></div>
+    <div class="clubhouse-banner"><div class="wrap clubhouse-heading"><div><span class="clubhouse-kicker">NORTH POLE WINTER CHAMPIONSHIP</span><h1>Elflympics Clubhouse</h1><p id="clubhouseDate"></p></div></div></div>
     <div class="wrap content clubhouse-content">
       <div class="clubhouse-grid">
         <section class="clubhouse-panel clubhouse-today" aria-labelledby="todayHeading">
@@ -82,15 +79,15 @@
           <div class="clubhouse-panel-title"><span class="elf-icon elf-icon--trophy" aria-hidden="true"></span><div><span class="clubhouse-kicker">THE RACE FOR THE CROWN</span><h2 id="overallHeading">Overall leaderboard</h2></div></div>
           <div class="clubhouse-board-heading"><h3>Championship standings</h3><button type="button" class="secondary clubhouse-small" id="homeStandingsLink">Full standings</button></div>
           <div id="homeOverall" class="clubhouse-board" aria-live="polite"></div>
-          <p class="clubhouse-footnote">Earn championship points from your official event positions.</p>
+          
         </section>
       </div>
       <div class="clubhouse-bottom"><span id="homeLiveStatus" class="clubhouse-live-status" aria-live="polite"></span></div>
     </div>
   </section>
-  <section class="view" id="eventsView" hidden><div class="page-banner"><span class="kicker">THE NORTH POLE · WINTER GAMES</span><h1>The event calendar</h1><p>A new event unlocks every day from 1 December. Past events stay open until Christmas Eve.</p></div><div class="wrap content"><div class="calendar-caption"><span>DECEMBER 2026</span><span>24 EVENTS</span></div><div id="allEvents" class="all-events"></div><div class="section-title section-gap"><h2><span class="elf-icon elf-icon--practice" aria-hidden="true"></span>Training centre</h2><span class="section-subtle">Only games from already-unlocked December events</span></div><div id="trainingGames" class="event-grid"></div></div></section>
-  <section class="view" id="standingsView" hidden><div class="page-banner"><span class="kicker">LIVE CHAMPIONSHIP</span><h1><span class="elf-icon elf-icon--trophy" aria-hidden="true"></span>Overall standings</h1><p>Event positions convert into championship points. Tied results share the same place and points.</p></div><div class="wrap content"><div id="standingsInfo" class="callout"></div><div id="overallTable" class="table-wrap"></div><div class="section-title section-gap"><h2><span class="elf-icon elf-icon--standings" aria-hidden="true"></span>Event leaderboards</h2></div><div id="leaderboardEvents" class="event-grid"></div></div></section>
-  <section class="view" id="profileView" hidden><div class="page-banner"><span class="kicker">YOUR ELFLYMPICS</span><h1><span class="elf-icon elf-icon--profile" aria-hidden="true"></span>Competitor profile</h1><p>Your account, race entries and results stay with you across devices.</p></div><div class="wrap content"><div id="profileContent"></div></div></section>
+  <section class="view" id="eventsView" hidden><div class="page-banner"><span class="kicker">THE NORTH POLE · WINTER GAMES</span><h1>The event calendar</h1><p hidden>A new event unlocks every day from 1 December. Past events stay open until Christmas Eve.</p></div><div class="wrap content"><div class="calendar-caption"><span>DECEMBER 2026</span><span>24 EVENTS</span></div><div id="allEvents" class="all-events"></div><div class="section-title section-gap"><h2><span class="elf-icon elf-icon--practice" aria-hidden="true"></span>Training centre</h2><span class="section-subtle">Only games from already-unlocked December events</span></div><div id="trainingGames" class="event-grid"></div></div></section>
+  <section class="view" id="standingsView" hidden><div class="page-banner"><span class="kicker">LIVE CHAMPIONSHIP</span><h1><span class="elf-icon elf-icon--trophy" aria-hidden="true"></span>Overall standings</h1></div><div class="wrap content"><p id="standingsInfo" role="status"></p><div id="overallTable" class="table-wrap"></div><div class="section-title section-gap"><h2><span class="elf-icon elf-icon--standings" aria-hidden="true"></span>Event leaderboards</h2></div><div id="leaderboardEvents" class="event-grid"></div></div></section>
+  <section class="view" id="profileView" hidden><div class="page-banner"><span class="kicker">YOUR ELFLYMPICS</span><h1><span class="elf-icon elf-icon--profile" aria-hidden="true"></span>Competitor profile</h1></div><div class="wrap content"><div id="profileContent"></div></div></section>
  </main>
  <nav class="bottom-nav" aria-label="Main navigation"><button class="active" data-nav="home" type="button"><span class="nav-mark"><span class="elf-icon elf-icon--home" aria-hidden="true"></span></span><span class="nav-label">Home</span></button><button data-nav="events" type="button"><span class="nav-mark"><span class="elf-icon elf-icon--events" aria-hidden="true"></span></span><span class="nav-label">Events</span></button><button data-nav="standings" type="button"><span class="nav-mark"><span class="elf-icon elf-icon--standings" aria-hidden="true"></span></span><span class="nav-label">Standings</span></button><button data-nav="profile" type="button"><span class="nav-mark"><span class="elf-icon elf-icon--profile" aria-hidden="true"></span></span><span class="nav-label">Profile</span></button></nav>
  <footer>ELFLYMPICS 2026 · NORTH POLE WINTER CHAMPIONSHIP · V6 BACKGROUND TRIAL</footer>
@@ -108,7 +105,7 @@
 <div id="entryStart" class="entry-actions" hidden><button id="startEventButton" class="primary" type="button">Start Practice</button></div>
 <button id="entryBack" class="entry-back" type="button">Back</button>
 </div></div></dialog>
-<dialog id="raceDialog" class="race-dialog"><div class="race-head"><span class="race-ident"><strong id="raceTitle" tabindex="-1" autofocus></strong><small id="raceType"></small></span><img class="race-brand" src="./assets/elflympics-logo-approved.png" alt="Elflympics 2026"><div class="race-actions"><button id="quitRace" type="button">Exit race</button><button id="raceSettings" type="button" aria-label="Game settings" hidden><img src="./games/assets/gamebox/kenney/icons/Game%20Icons/White/2x/gear.png" alt=""></button></div><div id="raceHudMirror" hidden></div></div><div id="raceLoading" class="race-loading" hidden><p id="raceLoadingText" role="status">Loading event…</p><button id="raceRetryBack" class="entry-back" type="button" hidden>Back</button></div><iframe id="raceFrame" title="Elflympics event" allow="fullscreen" referrerpolicy="same-origin"></iframe><div id="raceMessage" class="race-message" hidden></div><section id="raceResults" class="race-results" hidden aria-label="Event results"><div class="race-results-inner">
+<dialog id="raceDialog" class="race-dialog"><div class="race-head"><span class="race-ident"><strong id="raceTitle" tabindex="-1" autofocus></strong><small id="raceType"></small></span><img class="race-brand" src="./assets/elflympics-logo-approved.png" alt="Elflympics 2026"><div class="race-actions"><button id="quitRace" type="button">Exit race</button><button id="raceSettings" type="button" aria-label="Game settings" hidden><span class="elf-icon elf-icon--settings" aria-hidden="true"></span></button></div><div id="raceHudMirror" hidden></div></div><div id="raceLoading" class="race-loading" hidden><p id="raceLoadingText" role="status">Loading event…</p><button id="raceRetryBack" class="entry-back" type="button" hidden>Back</button></div><iframe id="raceFrame" title="Elflympics event" allow="fullscreen" referrerpolicy="same-origin"></iframe><div id="raceMessage" class="race-message" hidden></div><section id="raceResults" class="race-results" hidden aria-label="Event results"><div class="race-results-inner">
  <div class="race-result-hero"><div class="race-result-emblem" id="raceResultEmblem" aria-hidden="true"></div><span class="race-result-mode" id="raceResultMode">EVENT RESULT</span><h2 id="raceResultsTitle"></h2><div class="race-result-scoreplate"><strong id="raceResultScore">0</strong><span id="raceResultUnit">POINTS</span></div><div class="race-result-status" id="raceResultStatus"><span id="raceResultStatusIcon" class="elf-icon elf-icon--practice" aria-hidden="true"></span><p id="raceResultNotice" role="status"></p></div><div id="raceResultPlace" class="race-result-place" hidden></div></div>
  <section id="raceResultStats" class="race-result-stats" hidden aria-label="Performance breakdown"><h3>Race breakdown</h3><div id="raceResultDetails" class="race-result-details" hidden></div></section>
  <section id="raceResultBoard" class="race-result-board" aria-labelledby="raceBoardHeading"><div class="race-result-board-head"><div class="race-result-board-title"><span class="elf-icon elf-icon--standings" aria-hidden="true"></span><h3 id="raceBoardHeading">Event leaderboard</h3></div><button class="secondary" type="button" id="raceResultsRefresh" aria-label="Refresh standings">Refresh</button></div><div id="raceResultsTable" class="table-wrap" aria-live="polite"></div></section>
@@ -145,5 +142,5 @@
     </nav>
   </section>
 </dialog><div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="./config.js"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=1" defer></script><script src="./games/jigsaw/scoring.js?v=1" defer></script><script src="./games/jigsaw/catalog.js?v=1" defer></script><script src="./games/jigsaw/picker.js?v=1" defer></script><script src="./app.js?v=snowy-sweets-v15" defer></script>
+<script src="./config.js"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=1" defer></script><script src="./games/jigsaw/scoring.js?v=1" defer></script><script src="./games/jigsaw/catalog.js?v=1" defer></script><script src="./games/jigsaw/picker.js?v=1" defer></script><script src="./app.js?v=tab-polish-v2" defer></script>
 </body></html>
