@@ -1068,6 +1068,7 @@ function openFrame(game,mode,day=null,attemptId=null,wordSaladPuzzle=null){
  const query=new URLSearchParams({elfMode:mode,elfManaged:"1",elfRaceDate:today()});if(workshop)query.set("elfWorkshop","1");if(game.key==="snowy-sweets")query.set("sweetsBuild","16");if(attemptId)query.set("elfAttempt",attemptId);
  $("raceFrame").elfWordSaladPuzzle=game.key==="word-salad"?wordSaladPuzzle:null;
  if(game.key==="word-salad"&&mode==="practice")query.set("elfPracticeKey",state.session?.user?.id||"local");
+ if(game.key==="word-salad")query.set("elfGameBuild","touch-2");
  for(const [key,value] of Object.entries(state.race.options))if(value!==undefined)query.set(key,value);
  $("raceFrame").src="./games/"+encodeURIComponent(game.path||game.key)+"/"+(game.entry?encodeURIComponent(game.entry):"")+"?"+query;
  $("eventDialog").close();$("raceDialog").showModal();
