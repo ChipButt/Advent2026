@@ -800,8 +800,15 @@ function openEventAgain(){const s=state.selected;if(s){$("eventDialog").close();
 function exitRace(){
  const r=state.race;if(!r)return;
  if(r.mode==="official"&&!r.done&&!confirm("Leave this official race? The daily attempt remains used and will count as an unfinished result."))return;
- $("raceFrame").src="about:blank";$("raceDialog").close();state.race=null;
- if(workshop||r.mode==="practice")openEvent(r.game,r.day);
+ state.race=null;
+ eventModal.showModal();
+ openEvent(r.game,r.day);
+ if(pendingDemo&&!activeDemo){
+  $("demoLoading").textContent="Loading demonstration…";
+  $("demoLoading").hidden=false;
+ }
+ $("raceDialog").close();
+ $("raceFrame").src="about:blank";
  if(r.mode==="official")loadPlayer().then(()=>{toast(r.saved?"Official result recorded.":r.done?"Official result was not confirmed saved. Contact the organiser.":"Official attempt used. You can practise or retry tomorrow.");});
 }
 function resultsTable(data,measure){
