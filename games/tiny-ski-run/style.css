@@ -143,3 +143,20 @@ body{display:grid;place-items:center}
   .scenePreview{width:164px;height:72px}
 }
 @media(prefers-reduced-motion:reduce){.overlay,.sheet,.assetStatus{transition:none}}
+
+/* How-to only: the iframe is a close-up of the piste, never a scaled-down full game.
+   Keep the original canvas coordinates so synthetic pointers track the actual skier. */
+.skiTutorialCloseup body{display:block;background:#edf8fd}
+.skiTutorialCloseup .skiApp{width:100%;height:100dvh;max-width:none;margin:0;background:#edf8fd}
+.skiTutorialCloseup .gameFrame{overflow:hidden}
+.skiTutorialCloseup #gameCanvas{
+  position:absolute;left:50%;top:50%;
+  width:180%;height:auto;aspect-ratio:1 / 2;
+  transform:translate(-53.888889%,-59.027778%);
+  image-rendering:pixelated;
+}
+.skiTutorialCloseup .hud,
+.skiTutorialCloseup .speedBadge,
+.skiTutorialCloseup .assetStatus,
+.skiTutorialCloseup .sheet,
+.skiTutorialCloseup .overlay{visibility:hidden!important;pointer-events:none!important}

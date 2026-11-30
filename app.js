@@ -556,13 +556,14 @@ function updateDemoNav(){
  navStatus.setAttribute("aria-busy",String(busy));
 }
 // Stable virtual viewports sized for the full gameplay UI, not a cropped recording.
-const demoDimensions=Object.freeze({"jigsaw":[340,350],"santa-letter-sort":[390,690],"chimney-drop-in":[390,620],"santas-sorting-shift":[390,620],"word-salad":[390,665],"fourfold":[390,600],"bridgebound":[390,560]});
+const demoDimensions=Object.freeze({"tiny-ski-run":[390,1000],"jigsaw":[340,350],"santa-letter-sort":[390,690],"chimney-drop-in":[390,620],"santas-sorting-shift":[390,620],"word-salad":[390,665],"fourfold":[390,600],"bridgebound":[390,560]});
 function demoSize(g){return demoDimensions[g]||[390,540]}
 function fitEntryDemo(){
  const d=demoStage;if(!d.clientWidth||!d.clientHeight)return;
  for(const frame of d.querySelectorAll("iframe")){
   const width=Number(frame.dataset.demoWidth)||390,height=Number(frame.dataset.demoHeight)||540;
-  const scale=Math.min(d.clientWidth/width,d.clientHeight/height);
+  // Tiny Ski is a close-up, not a full-screen recording. Fill the stage width and crop vertically.
+  const scale=frame.dataset.game==="tiny-ski-run"?d.clientWidth/width:Math.min(d.clientWidth/width,d.clientHeight/height);
   const transform="translate(-50%,-50%) scale("+scale+")";
   frame.style.transform=transform;frame.style.setProperty("--demo-fit",transform);
  }
