@@ -134,10 +134,12 @@
       this.boundDown=e=>this.pointerDown(e);
       this.boundMove=e=>this.pointerMove(e);
       this.boundUp=e=>this.pointerUp(e);
+      this.boundBlur=()=>{if(this.dragging)this.pointerUp({pointerId:this.dragging.pointerId,type:'pointercancel',preventDefault(){}});};
       this.canvas.addEventListener('pointerdown',this.boundDown);
-      this.canvas.addEventListener('pointermove',this.boundMove);
-      this.canvas.addEventListener('pointerup',this.boundUp);
-      this.canvas.addEventListener('pointercancel',this.boundUp);
+      window.addEventListener('pointermove',this.boundMove,true);
+      window.addEventListener('pointerup',this.boundUp,true);
+      window.addEventListener('pointercancel',this.boundUp,true);
+      window.addEventListener('blur',this.boundBlur);
       window.addEventListener('resize',this.boundResize,{passive:true});
       this.ready=this.loadImage(this.options.image);
     }
@@ -248,6 +250,8 @@
     }
 
     resize(first){
+      if(this.dragging&&!first){this.resizePending=true;return;}
+      this.resizePending=false;
       const rect=this.canvas.getBoundingClientRect();
       const cssW=Math.max(1,Math.round(rect.width||this.canvas.parentElement.clientWidth||window.innerWidth));
       const cssH=Math.max(1,Math.round(rect.height||this.canvas.parentElement.clientHeight||window.innerHeight-64));
@@ -396,11 +400,11 @@
 
     pointerPos(e){
       const r=this.canvas.getBoundingClientRect();
-      return {x:e.clientX-r.left,y:e.clientY-r.top};
+      return {x:(e.clientX-r.left)*(this.oldCssW||r.width)/Math.max(1,r.width),y:(e.clientY-r.top)*(this.oldCssH||r.height)/Math.max(1,r.height)};
     }
 
     pointerDown(e){
-      if(this.completed||this.dragging||!this.pieces.length) return;
+      if(this.completed||this.dragging||!this.pieces.length||e.isPrimary===false||(e.pointerType==='mouse'&&e.button!==0)) return;
       const pt=this.pointerPos(e);
       const candidates=this.pieces.filter(p=>!p.locked&&!p.anim).sort((a,b)=>b.z-a.z);
       const p=candidates.find(piece=>{
@@ -410,7 +414,7 @@
       });
       if(!p) return;
       e.preventDefault();
-      if(!e.demo) this.canvas.setPointerCapture(e.pointerId);
+      if(!e.demo){try{this.canvas.setPointerCapture(e.pointerId);}catch(_){}}
       const maxZ=Math.max(0,...this.pieces.map(q=>q.z));
       p.z=maxZ+1;
       this.dragging={piece:p,pointerId:e.pointerId,grabX:pt.x-p.x,grabY:pt.y-p.y};
@@ -434,6 +438,7 @@
     pointerUp(e){
       if(!this.dragging||e.pointerId!==this.dragging.pointerId) return;
       e.preventDefault();
+      if(e.type!=='pointercancel'&&Number.isFinite(e.clientX)&&Number.isFinite(e.clientY))this.pointerMove(e);
       const p=this.dragging.piece;
       try{ this.canvas.releasePointerCapture(e.pointerId); }catch(_){ }
       if(this.dragFrame){ cancelAnimationFrame(this.dragFrame); this.dragFrame=0; }
@@ -443,6 +448,7 @@
       const threshold=Math.min(p.w,p.h)*this.options.snapTolerance;
       if(e.type!=='pointercancel'&&distance<=threshold) this.snapPiece(p);
       else this.render();
+      if(this.resizePending)this.resize();
     }
 
     snapPiece(p){
@@ -641,9 +647,10 @@
       if(this.frame) cancelAnimationFrame(this.frame);
       if(this.dragFrame) cancelAnimationFrame(this.dragFrame);
       this.canvas.removeEventListener('pointerdown',this.boundDown);
-      this.canvas.removeEventListener('pointermove',this.boundMove);
-      this.canvas.removeEventListener('pointerup',this.boundUp);
-      this.canvas.removeEventListener('pointercancel',this.boundUp);
+      window.removeEventListener('pointermove',this.boundMove,true);
+      window.removeEventListener('pointerup',this.boundUp,true);
+      window.removeEventListener('pointercancel',this.boundUp,true);
+      window.removeEventListener('blur',this.boundBlur);
       window.removeEventListener('resize',this.boundResize);
     }
   }
