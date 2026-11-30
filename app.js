@@ -1104,7 +1104,7 @@ function displayRaceResults(r,score,details){
  "jigsaw":[["pieces","Pieces",""],["elapsed","Time"," s"]],
   "tiny-ski-run":[["distance","Distance"," m"],["gates","Gates passed",""],["gatePoints","Gate bonus"," pts"]],
   "north-pole-pizzeria":[["served","Served",""],["accepted","Accepted",""],["rejected","Rejected",""],["accuracy","Avg. accuracy","%"],["best","Best cookie"," pts"]],
-  "santas-arrow-escape":[["difficulty","Difficulty",""],["boards","Puzzles cleared"," / 3"],["arrows","Arrows cleared",""],["mistakes","Mistakes",""],["hintsUsed","Hints used",""],["secondsLeft","Seconds remaining",""]],
+  "santas-arrow-escape":[["boards","Puzzles cleared"," / 3"],["arrows","Arrows cleared",""],["mistakes","Mistakes",""],["hintsUsed","Hints used",""],["secondsLeft","Seconds remaining",""]],
   "christmas-potion-sort":[["bottlePoints","Bottle points"," pts"],["orderPoints","Order completion bonus"," pts"],["efficiencyPoints","Unused move bonus"," pts"],["levels","Orders completed",""],["potions","Bottles completed",""],["unusedMoves","Unused moves earned",""],["moves","Moves used",""],["hints","Hints used"," / 3"]],
   "word-salad":[["words","Words found",""],["elapsed","Completion time"," s"],["multiplier","Difficulty multiplier","×"],["hints","Hints used",""],["hintPenalty","Hint deduction","%"]],
   "shift-in-maze":[["relics","Treasures found",""],["target","Treasures required",""],["won","Won",""],["turns","Turns taken",""],["skipped","Turns skipped",""]],
@@ -1119,7 +1119,7 @@ function displayRaceResults(r,score,details){
   const {potions,levels,unusedMoves}=details;
   if([potions,levels,unusedMoves].every(n=>Number.isSafeInteger(n)&&n>=0))details={...details,bottlePoints:100*potions,orderPoints:500*levels,efficiencyPoints:10*unusedMoves};
  }
- if(["jigsaw","word-salad","shift-in-maze","workshop-watch"].includes(r.game.key)&&["easy","medium","hard"].includes(details.difficulty)){const item=document.createElement("div"),l=document.createElement("small"),v=document.createElement("strong");l.textContent=r.game.key==="jigsaw"?"Image difficulty":r.game.key==="shift-in-maze"?"AI difficulty":"Difficulty";v.textContent=({easy:"Easy",medium:"Medium",hard:"Difficult"})[details.difficulty];item.append(l,v);box.append(item);}
+ if(["jigsaw","word-salad","shift-in-maze","workshop-watch","santas-arrow-escape"].includes(r.game.key)&&["easy","medium","hard"].includes(details.difficulty)){const item=document.createElement("div"),l=document.createElement("small"),v=document.createElement("strong");l.textContent=r.game.key==="jigsaw"?"Image difficulty":r.game.key==="shift-in-maze"?"AI difficulty":"Difficulty";v.textContent=({easy:"Easy",medium:"Medium",hard:"Difficult"})[details.difficulty];item.append(l,v);box.append(item);}
   for(const [key,label,suffix] of schemas[r.game.key]||[]){
    const n=details[key];if(!Number.isFinite(n)||n<0)continue;
    const item=document.createElement("div"),l=document.createElement("small"),v=document.createElement("strong");l.textContent=label;v.textContent=key==="won"?(n?"Yes":"No"):n+suffix;item.append(l,v);box.append(item);
