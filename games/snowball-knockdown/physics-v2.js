@@ -39,7 +39,7 @@ function makeRound(index){
  return s;
 }
 function launch(s,v){
- if(s.finished||s.ball||!s.balls||!v||!Number.isFinite(v.x)||!Number.isFinite(v.y)||v.x<=0||v.y>=0||Math.hypot(v.x,v.y)>25.01)return false;
+ if(s.finished||s.cleared===s.cans.length||s.ball||!s.balls||!v||!Number.isFinite(v.x)||!Number.isFinite(v.y)||v.x<=0||v.y>=0||Math.hypot(v.x,v.y)>25.01)return false;
  const b=Bodies.circle(START.x,START.y,R,{density:.014,friction:.30,frictionAir:.002,restitution:.25,label:"snowball",sleepThreshold:20});
  Composite.add(s.engine.world,b);Body.setVelocity(b,v);s.ball=b;s.balls--;s.used++;s.shotTicks=0;s.settleTicks=0;s.quiet=0;return true;
 }
@@ -62,6 +62,6 @@ function step(s){
   if(s.cleared===s.cans.length&&(s.quiet>=8||s.settleTicks>=300)||s.balls===0&&(s.quiet>=18||s.settleTicks>=300)){s.finished=true;s.events.push({kind:"finish"});}
  }
 }
-function ready(s){return !s.finished&&!s.ball&&s.balls>0&&(s.used===0||s.quiet>=5||s.settleTicks>=300);}
+function ready(s){return !s.finished&&s.cleared<s.cans.length&&!s.ball&&s.balls>0&&(s.used===0||s.quiet>=5||s.settleTicks>=300);}
 return {W,H,DT,START,FLOOR,R,rounds,vector,trajectory,makeRound,launch,step,ready,points};
 });
