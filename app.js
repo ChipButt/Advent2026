@@ -243,7 +243,7 @@ function storageGet(){try{return JSON.parse(localStorage.getItem("elflympics-ses
 function storageSet(s){try{if(s)localStorage.setItem("elflympics-session",JSON.stringify(s));else localStorage.removeItem("elflympics-session");}catch(_){}}
 async function authRequest(path,body){
  const r=await fetch(base+"/auth/v1/"+path,{method:"POST",headers:{"apikey":conf.publishableKey,"Content-Type":"application/json"},body:JSON.stringify(body)});
- const data=await r.json().catch(()=>({}));if(!r.ok)throw Error(data.msg||data.error_description||data.message||"Authentication failed");return data;
+ const data=await r.json().catch(()=>({}));if(!r.ok){const err=Error(data.msg||data.error_description||data.message||"Authentication failed");err.code=data.error_code||data.code;throw err;}return data;
 }
 function acceptSession(s){if(!s?.access_token)return;state.session={access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(s.expires_in||3600),user:s.user||state.session?.user};storageSet(state.session);}
 async function ensureSession(){
@@ -266,7 +266,31 @@ async function api(path,options={}){
 }
 const rpc=(name,data)=>api("rpc/"+name,{method:"POST",body:data});
 async function signIn(email,password){const s=await authRequest("token?grant_type=password",{email,password});acceptSession(s);updateAuthUI();void loadPlayer().then(()=>{updateAuthUI();renderStandings();}).catch(e=>toast(e.message));}
-async function signUp(email,password,displayName){const r=await authRequest("signup?redirect_to="+encodeURIComponent(location.origin+location.pathname),{email,password,data:{display_name:displayName}});if(r.access_token){acceptSession(r);updateAuthUI();void loadPlayer().then(()=>{updateAuthUI();renderStandings();}).catch(e=>toast(e.message));return "Account created and signed in.";}return "Check your email to confirm your Elflympics account, then sign in.";}
+
+function signupOutcome(response){
+ if(response?.access_token)return "signed-in";
+ const user=response?.user||response;
+ return Array.isArray(user?.identities)&&user.identities.length===0?"existing":"confirmation";
+}
+function existingSignupError(err){return ["user_already_exists","email_exists"].includes(err?.code)||/user already registered|email (?:address )?already (?:registered|exists|in use)|user already exists/i.test(err?.message||"");}
+const signupExistingMessage="This email address appears to be already registered. Sign in below, or tap Forgot password? to reset your password.";
+const signupConfirmationMessage="Check your inbox and junk folder for your confirmation email. Already registered? Sign in or use Forgot password? instead.";
+function friendlyAuthError(err){
+ const code=err?.code,msg=err?.message||"Something went wrong. Please try again.";
+ if(code==="invalid_credentials"||/invalid login credentials/i.test(msg))return "Email or password not recognised. Check your details or tap Forgot password? to reset your password.";
+ if(code==="email_not_confirmed"||/email not confirmed/i.test(msg))return "Your email has not been confirmed yet. Check your inbox and junk folder for your confirmation email.";
+ if(code==="over_email_send_rate_limit"||code==="over_request_rate_limit"||/rate limit|too many requests/i.test(msg))return "Too many requests. Please wait a little before trying again.";
+ if(/email address not authorized|email address.*not authori[sz]ed/i.test(msg))return "Elflympics could not send an email to this address. Please contact the organiser.";
+ return msg;
+}
+async function signUp(email,password,displayName){
+ let r;
+ try{r=await authRequest("signup?redirect_to="+encodeURIComponent(location.origin+location.pathname),{email,password,data:{display_name:displayName}});}
+ catch(err){if(existingSignupError(err))return {kind:"existing",message:signupExistingMessage};throw err;}
+ const kind=signupOutcome(r);
+ if(kind==="signed-in"){acceptSession(r);updateAuthUI();void loadPlayer().then(()=>{updateAuthUI();renderStandings();}).catch(e=>toast(e.message));return {kind,message:"Account created and signed in."};}
+ return {kind,message:kind==="existing"?signupExistingMessage:signupConfirmationMessage};
+}
 async function loadPlayer(){
  if(!state.session)return;
  try{
@@ -432,10 +456,12 @@ function renderProfile(){
 }
 function render(){renderCalendar();renderStandings();renderProfile();}
 function updateAuthUI(){if(workshop){$("accountButton").hidden=true;renderProfile();return;}$("accountButton").innerHTML=icon(state.session?"profile":"sign-in")+"<span>"+clean(state.profile?.display_name||state.session?.user?.user_metadata?.display_name||(ready?"Sign in":"Accounts pending"))+"</span>";renderProfile();}
-function openAuth(mode="login"){
+function openAuth(mode="login",preserveEmail=false){
  if(!ready){toast("Player accounts need the dedicated Supabase project connected first.");return;}
- state.authMode=mode;$("authStatus").textContent="";$("authForm").reset();
+ const form=$("authForm"),emailInput=form.elements.email,savedEmail=preserveEmail?emailInput.value:"";
+ state.authMode=mode;$("authStatus").textContent="";form.reset();emailInput.value=savedEmail;
  const reg=mode==="register";$("nameField").hidden=!reg;$('nameField').querySelector("input").required=reg;
+ form.elements.password.autocomplete=reg?"new-password":"current-password";
  $("authTitle").textContent=reg?"Create your account":"Welcome back";$("authIntro").textContent=reg?"Choose your Elflympics competitor name. Your email stays private.":"Sign in to play events and see your results.";
  $("authSubmit").innerHTML=icon("sign-in")+(reg?"Create account":"Sign in");$("authSwitch").textContent=reg?"Already registered? Sign in":"New competitor? Create account";
  if(!$("authDialog").open)$("authDialog").showModal();
@@ -924,19 +950,28 @@ document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",
 $("accountButton").onclick=()=>state.session?show("profile"):openAuth();
 $("heroHow").onclick=()=>openJudgeIntro(true);$("homeStandingsLink").onclick=()=>show("standings");
 $("authDialog").addEventListener("close",()=>{pendingAuthEvent=null;});
-$("authSwitch").onclick=()=>openAuth(state.authMode==="register"?"login":"register");
+$("authSwitch").onclick=()=>openAuth(state.authMode==="register"?"login":"register",true);
 $("authForm").addEventListener("submit",async e=>{
  e.preventDefault();const button=$("authSubmit"),form=e.currentTarget,vals=new FormData(form);button.disabled=true;$("authStatus").textContent="Connecting…";
  try{
-  const msg=state.authMode==="register"?await signUp(String(vals.get("email")).trim(),String(vals.get("password")),String(vals.get("display_name")).trim()):await signIn(String(vals.get("email")).trim(),String(vals.get("password"))).then(()=>"Signed in successfully.");
-  $("authStatus").textContent=msg;if(state.session){setTimeout(()=>{const pending=pendingAuthEvent;pendingAuthEvent=null;$("authDialog").close();if(pending)openEvent(pending.game,pending.day);else show("home");},600);}
- }catch(err){$("authStatus").textContent=err.message;}
+  if(state.authMode==="register"){
+   const result=await signUp(String(vals.get("email")).trim(),String(vals.get("password")),String(vals.get("display_name")).trim());
+   if(result.kind==="existing"||result.kind==="confirmation")openAuth("login",true);
+   $("authStatus").textContent=result.message;
+  }else{
+   await signIn(String(vals.get("email")).trim(),String(vals.get("password")));
+   $("authStatus").textContent="Signed in successfully.";
+  }
+  if(state.session){setTimeout(()=>{const pending=pendingAuthEvent;pendingAuthEvent=null;$("authDialog").close();if(pending)openEvent(pending.game,pending.day);else show("home");},600);}
+ }catch(err){$("authStatus").textContent=friendlyAuthError(err);}
  finally{button.disabled=false;}
 });
 $("resetPassword").onclick=async()=>{
  if(!ready){toast("Accounts are not connected.");return;}
- const email=$("authForm").querySelector('[name="email"]').value.trim();if(!email){$("authStatus").textContent="Enter your email address first.";return;}
- try{await authRequest("recover?redirect_to="+encodeURIComponent(location.origin+location.pathname),{email});$("authStatus").textContent="If this email is registered, you'll receive password recovery instructions.";}catch(e){$("authStatus").textContent=e.message;}
+ const emailInput=$("authForm").elements.email,email=emailInput.value.trim();
+ if(!email||!emailInput.checkValidity()){$("authStatus").textContent="Enter your email address first.";emailInput.focus();return;}
+ const reset=$("resetPassword");if(reset.disabled)return;reset.disabled=true;
+ try{await authRequest("recover?redirect_to="+encodeURIComponent(location.origin+location.pathname),{email});if(state.authMode==="register")openAuth("login",true);$("authStatus").textContent="If an account exists for this email, a password reset link will arrive shortly. Check your inbox and junk folder.";}catch(e){$("authStatus").textContent=friendlyAuthError(e);}finally{reset.disabled=false;}
 };
 function cancelRecovery(){recoveryToken=null;$("recoveryForm").reset();$("recoveryDialog").close();openAuth();}
 $("recoveryCancel").onclick=cancelRecovery;
