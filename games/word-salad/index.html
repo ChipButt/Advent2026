@@ -30,8 +30,9 @@ body.elf-word-salad{height:100%;min-height:0;overflow:hidden;background:radial-g
 .elf-word-salad.elf-frost-ui .tile.gone{opacity:0!important}
 @media(max-height:480px){.elf-word-salad .shell{padding:3px 8px}.elf-word-salad .panel{gap:3px;padding:9px 12px}.elf-word-salad .topline{height:19px}.elf-word-salad .words{gap:3px}.elf-word-salad .word{min-height:19px;padding:2px}.elf-word-salad .board{width:min(100%,340px,max(128px,calc(100dvh - 207px)))}.elf-word-salad .control#hint{min-height:36px}.elf-word-salad .current{height:18px;min-height:18px;line-height:18px}}
 
-.elf-word-salad .boardSlot{display:grid;place-items:center;flex:1 1 0;min-height:0;min-width:0;container-type:size}
-@supports(width:1cqh){.elf-word-salad .board{width:min(100%,340px,100cqh);height:auto;max-height:100%;max-width:100%;aspect-ratio:1}}
+.elf-word-salad .boardSlot{display:block;position:relative;align-self:stretch;width:100%;flex:1 1 0;min-height:0;min-width:0;container-type:size}
+.elf-word-salad .boardSlot>.board{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);margin:0;min-width:0;min-height:0;max-width:100%;max-height:100%;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+@supports(width:1cqh){.elf-word-salad .boardSlot>.board{width:min(100cqw,340px,100cqh);height:min(100cqw,340px,100cqh);aspect-ratio:1}}
 
 .elf-word-salad #wordSaladSettingsDialog{width:min(88vw,350px);max-height:90dvh;margin:auto;padding:28px 22px 22px;border:1px solid transparent;border-image:var(--frost-panel) 60 52 48 52 fill / 27px 23px 23px 23px / 0 stretch;background:transparent;box-shadow:none;color:#23415d;text-align:center}
 .elf-word-salad #wordSaladSettingsDialog::backdrop{background:#102b46b8;backdrop-filter:blur(2px)}
