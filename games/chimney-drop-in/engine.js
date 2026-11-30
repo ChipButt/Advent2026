@@ -93,7 +93,7 @@
        this.damage("wall");
      }
      // Lengthen the procedural world ahead of camera before every update.
-     while(this.nextDepth<this.distance+560)this.generate();
+     while(this.nextDepth<this.distance+Math.max(560,this.lookAhead||0))this.generate();
      for(const e of this.entities){
        const dy=e.depth-this.distance;
        if(dy>37||dy< -39)continue;
