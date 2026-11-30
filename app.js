@@ -712,7 +712,7 @@ function entryChooseMode(mode){
    fields+=entrySelect("entryAi","AI skill",difficultyChoices,"medium")+entrySelect("entryOpponents","AI opponents",[["1","1 player"],["2","2 players"],["3","3 players"]],"1")+entrySelect("entryRelics","Game length",[["3","3 relics"],["4","4 relics"],["5","5 relics"]],"4");
   }
  }
- $("setupIntro").hidden=k==="jigsaw";$("setupIntro").textContent=k==="word-salad"?"Easy ×1 · Medium ×1.5 · Difficult ×2. Each hint deducts 10% from your score (maximum 90%).":fields?"Select your challenge settings, then start.":"This event uses its existing game rules and progression. No separate difficulty setting is available.";
+ $("setupIntro").hidden=k==="jigsaw"||k==="word-salad";$("setupIntro").textContent=k==="word-salad"?"":fields?"Select your challenge settings, then start.":"This event uses its existing game rules and progression. No separate difficulty setting is available.";
  host.innerHTML=fields||'<div class="entry-fixed">Standard event</div>';
  if(k==="jigsaw"&&$("entryPictures")){$("entryDifficulty").onchange=entryImageChoices;entryImageChoices();}
  $("entryStepTitle").focus({preventScroll:true});
