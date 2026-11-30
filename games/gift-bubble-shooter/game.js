@@ -3,7 +3,11 @@
 const canvas = document.getElementById('board');
 const ctx = canvas.getContext('2d');
 const $ = id => document.getElementById(id);
-const W=480,H=760, LEFT=48, TOP=106, STEP=44, RISE=38, RADIUS=20, SHOOT_X=240, SHOOT_Y=684, DANGER=607;
+const W=480,H=760, LEFT=42, TOP=106, STEP=44, RISE=38, RADIUS=20, SHOOT_X=240, SHOOT_Y=684, DANGER=607;
+const WALL_MIN=40,WALL_MAX=440;
+const launch=new URLSearchParams(typeof location==='undefined'?'':location.search), managed=launch.get('elfManaged')==='1'&&launch.get('elfDemo')!=='1', official=managed&&launch.get('elfMode')==='official';
+let seedState=1, elapsed=0, completed=0, runScore=0, submitted=false;
+function randomGame(){if(!official)return Math.random();seedState=(Math.imul(seedState,1664525)+1013904223)>>>0;return seedState/4294967296;}
 const COLOURS=['#ef5e52','#6bc675','#62adeb','#f0c654','#b48ad9','#f38c50'];
 const ASSET_ROOT='../assets/gamebox/kenney/2d/';
 const GIFT_FILES=[
@@ -21,7 +25,7 @@ const mark=image(ASSET_ROOT+'Holiday Pack 2016/RTS pack/Retina/RTSobject_15.png'
 const star=image(ASSET_ROOT+'Rolling Ball Assets/Retina/star.png');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('gift-bubble-v1-'+k))??d}catch(_){return d}},set(k,v){try{localStorage.setItem('gift-bubble-v1-'+k,JSON.stringify(v))}catch(_){}}};
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
-const rand=n=>Math.floor(Math.random()*n);
+const rand=n=>Math.floor(randomGame()*n);
 const fmt=n=>Math.floor(n).toLocaleString('en-GB');
 let level=1,unlocked=clamp(Number(store.get('unlocked',1))||1,1,12),best=Number(store.get('best',0))||0;
 let board=[],phase=0,score=0,misses=0,shots=0,combo=0,active=4,aim=-Math.PI/2,current=0,next=1;
@@ -29,7 +33,7 @@ let shot=null,particles=[],clock=0,last=0,mode='ready',sound=store.get('sound',t
 let hintTimer=0;
 const sheets=['startSheet','menuSheet','helpSheet','levelsSheet','resultSheet'];
 const card = (r,c)=>board[r]?.[c]||null;
-const widthAt=r=>9-((r+phase)&1);
+const widthAt=r=>10-((r+phase)&1);
 const cell=(r,c)=>({x:LEFT+c*STEP+((r+phase)&1)*STEP/2,y:TOP+r*RISE});
 const valid=(r,c)=>r>=0&&r<16&&c>=0&&c<widthAt(r);
 function each(fn){for(let r=0;r<board.length;r++)for(let c=0;c<widthAt(r);c++)if(card(r,c))fn(board[r][c],r,c);}
@@ -37,7 +41,7 @@ function neighbours(r,c){
  const arr=[];
  for(let rr=r-1;rr<=r+1;rr++){
   if(rr<0||rr>=16)continue;
-  for(let cc=Math.max(0,c-2);cc<=Math.min(8,c+2);cc++){
+  for(let cc=Math.max(0,c-2);cc<=Math.min(9,c+2);cc++){
    if(!valid(rr,cc)||(rr===r&&cc===c))continue;
    const a=cell(r,c),b=cell(rr,cc);
    const d=Math.hypot(a.x-b.x,a.y-b.y);
@@ -58,7 +62,7 @@ function pickColour(){
 function countGifts(){let n=0;each(b=>{if(b.gift)n++});return n;}
 function updateHud(){
  $('level').textContent=String(level).padStart(2,'0');
- $('score').textContent=fmt(score);
+ $('score').textContent=fmt(score+runScore);
  $('gifts').textContent=countGifts();
  $('best').textContent=fmt(best);
 }
@@ -85,6 +89,7 @@ function saveBest(){
  if(score>best){best=score;store.set('best',best)}
 }
 function makeBoard(n){
+ if(managed&&n===1){runScore=0;completed=0;submitted=false;seedState=192026;} elapsed=0;
  level=n;active=Math.min(6,3+Math.ceil(n/3));phase=0;score=0;misses=0;shots=0;combo=0;
  board=[];particles=[];shot=null;aim=-Math.PI/2;
  const rows=Math.min(10,4+Math.ceil(n/2));
@@ -94,7 +99,7 @@ function makeBoard(n){
   for(let c=0;c<widthAt(r);c++){
    // Pairs are intentionally grouped so first shots can form matches.
    let k=(Math.floor((c+((r&1)?1:0))/2)+Math.floor(r/2)+seed)%active;
-   if(r>3&&Math.random()<.12)k=rand(active);
+   if(r>3&&randomGame()<.12)k=rand(active);
    board[r][c]={k,gift:false};
   }
  }
@@ -161,12 +166,13 @@ function detach(cells,falling){
  }
  return presents;
 }
-function nearestSlot(x,y){
+function nearestSlot(x,y,contacts=null){
  let nearest=null,dist=Infinity;
  for(let r=0;r<=Math.min(15,board.length+1);r++){
   for(let c=0;c<widthAt(r);c++){
    if(card(r,c))continue;
-   if(r!==0&&!neighbours(r,c).some(([a,b])=>card(a,b)))continue;
+   if(contacts?.length){if(!neighbours(r,c).some(([a,b])=>contacts.some(([u,v])=>a===u&&b===v)))continue;}
+   else if(r!==0&&!neighbours(r,c).some(([a,b])=>card(a,b)))continue;
    const p=cell(r,c),d=(p.x-x)**2+(p.y-y)**2;
    if(d<dist){dist=d;nearest=[r,c]}
   }
@@ -176,7 +182,7 @@ function nearestSlot(x,y){
 function arrive(){
  const p=shot;if(!p)return;
  shot=null;
- const slot=nearestSlot(p.x,p.y);
+ const slot=nearestSlot(p.x,p.y,p.contacts);
  if(!slot){finish(false);return}
  const [r,c]=slot;
  while(board.length<=r)board.push([]);
@@ -200,12 +206,12 @@ function arrive(){
   playSound(245,.08,'triangle');
  }
  if(countGifts()===0){mode='clearing';setTimeout(()=>{if(mode==='clearing')finish(true)},550);return}
- if(misses>=Math.max(4,7-Math.floor(level/3))){
+ if(misses>=1){
   misses=0;pushRow();hint('NEW ROW!');
  }
  const over=board.some((row,rr)=>row.some((b,c)=>b&&cell(rr,c).y>=DANGER-26));
- if(over)finish(false);
- current=next;next=pickColour();updateHud();
+ if(over||(managed&&shots>=45)){finish(false);return;}
+ current=colourChoices().includes(next)?next:pickColour();next=pickColour();updateHud();
 }
 function pushRow(){
  phase^=1;
@@ -213,8 +219,13 @@ function pushRow(){
  playSound(180,.22,'sawtooth');
 }
 function finish(won){
- if(mode==='win'||mode==='lose')return;
+ if(mode==='win'||mode==='lose'||submitted)return;
  shot=null;mode=won?'win':'lose';
+ if(won&&managed){
+  addScore(1000+Math.max(0,45-shots)*15+Math.max(0,900-Math.floor(elapsed*10)));
+  completed++;
+  if(level<3){runScore+=score;makeBoard(level+1);hint('STAGE '+level+' OF 3');return;}
+ }
  if(won){
   addScore(Math.max(0,180-shots*4)+level*45);
   if(level>=unlocked){unlocked=Math.min(12,level+1);store.set('unlocked',unlocked)}
@@ -232,9 +243,10 @@ function finish(won){
   $('nextBtn').textContent='TRY AGAIN';
   playSound(160,.5,'sawtooth');
  }
- $('resultScore').textContent=fmt(score);
+ $('resultScore').textContent=fmt(score+runScore);
+ if(managed){$('resultTitle').textContent=won?'All Three Stages Complete!':'Event Complete';$('resultMessage').textContent=completed+' of 3 stages cleared. '+fmt(score+runScore)+' event points.';}
  openSheet('resultSheet');
-{const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"gift-bubble-shooter",attemptId:launch.get("elfAttempt"),score:Number(score)},location.origin);}
+if(managed&&!submitted&&window.parent!==window){submitted=true;window.parent.postMessage({type:"elflympics-finish",version:1,game:"gift-bubble-shooter",attemptId:launch.get("elfAttempt"),score:Number(score+runScore)},location.origin);}
 
 }
 function shoot(){
@@ -276,26 +288,24 @@ document.addEventListener('keydown',e=>{
  if(e.key==='ArrowRight')aim=clamp(aim+.068,-Math.PI+.12,-.12);
  if(e.key===' '||e.key==='Enter')shoot();
  if(e.key.toLowerCase()==='p')pause();
- if(e.key.toLowerCase()==='r')makeBoard(level);
+ if(!managed&&e.key.toLowerCase()==='r')makeBoard(level);
  if(e.key.toLowerCase()==='s')swap();
 });
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='playing')pause()});
 function step(dt){
  clock+=dt;
+ if(mode==='playing')elapsed+=dt;
  if(mode==='playing'&&shot){
   // Small physics steps avoid tunnelling through the cluster at low frame rates.
   let remaining=Math.min(dt,.06);
   while(remaining>0&&shot){
    const t=Math.min(remaining,.007);remaining-=t;
    shot.x+=shot.vx*t;shot.y+=shot.vy*t;
-   if(shot.x<LEFT-4){shot.x=LEFT-4;shot.vx=Math.abs(shot.vx)}
-   if(shot.x>W-LEFT+4){shot.x=W-LEFT+4;shot.vx=-Math.abs(shot.vx)}
-   let hit=shot.y<=TOP;
-   if(!hit)each((b,r,c)=>{
-    const p=cell(r,c);
-    if((p.x-shot.x)**2+(p.y-shot.y)**2<(STEP-2)**2)hit=true;
-   });
-   if(hit)arrive();
+   if(shot.x<WALL_MIN){shot.x=2*WALL_MIN-shot.x;shot.vx=Math.abs(shot.vx)}
+   if(shot.x>WALL_MAX){shot.x=2*WALL_MAX-shot.x;shot.vx=-Math.abs(shot.vx)}
+   const contacts=[];
+   each((b,r,c)=>{const p=cell(r,c);if((p.x-shot.x)**2+(p.y-shot.y)**2<(STEP-2)**2)contacts.push([r,c]);});
+   if(contacts.length||shot.y<=TOP){shot.contacts=contacts;arrive();}
   }
  }
  for(let i=particles.length-1;i>=0;i--){
@@ -370,8 +380,8 @@ function drawAim(){
  let lastPoint={x,y};
  for(let i=0;i<103;i++){
   x+=vx;y+=vy;
-  if(x<LEFT-4){x=2*(LEFT-4)-x;vx=Math.abs(vx)}
-  if(x>W-LEFT+4){x=2*(W-LEFT+4)-x;vx=-Math.abs(vx)}
+  if(x<WALL_MIN){x=2*WALL_MIN-x;vx=Math.abs(vx)}
+  if(x>WALL_MAX){x=2*WALL_MAX-x;vx=-Math.abs(vx)}
   let hit=y<=TOP;
   if(!hit)each((b,r,c)=>{const p=cell(r,c);if((x-p.x)**2+(y-p.y)**2<(STEP-2)**2)hit=true});
   if(hit)break;
@@ -422,7 +432,7 @@ function frame(t){
  const dt=Math.min(.05,Math.max(0,(t-last)/1000||0));last=t;
  step(dt);paint();requestAnimationFrame(frame);
 }
-$('startBtn').addEventListener('click',()=>makeBoard(unlocked));
+$('startBtn').addEventListener('click',()=>makeBoard(managed?1:unlocked));
 $('menuBtn').addEventListener('click',()=>{
  if(mode==='playing')pause();
  else if(mode==='paused')resume();
@@ -450,7 +460,8 @@ $('levelsBack').addEventListener('click',()=>{
 });
 $('nextBtn').addEventListener('click',()=>makeBoard(mode==='win'?Math.min(12,level+1):level));
 $('retryBtn').addEventListener('click',()=>makeBoard(level));
-$('startBtn').textContent='PLAY LEVEL '+unlocked;
+$('startBtn').textContent=managed?'START EVENT':'PLAY LEVEL '+unlocked;
+if(managed){for(const id of ['restartBtn','levelBtn','nextBtn','retryBtn','resultLevelsBtn'])$(id).hidden=true; document.querySelectorAll('#menuSheet a').forEach(e=>e.hidden=true);}
 $('best').textContent=fmt(best);
 makeBoard(1);mode='ready';openSheet('startSheet'); // Preview an actual board behind the welcome sheet.
 requestAnimationFrame(frame);
