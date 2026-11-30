@@ -574,7 +574,9 @@ function showIntroPage(){
  art.alt=name;introStage.dataset.side=side;
  $("introJudgeName").textContent=name;$("introJudgeSpeech").textContent=copy;
  $("judgeIntroNext").textContent=introPage===introLines.length-1?"Let the games begin!":"Next →";
- $("judgeIntroBack").textContent=introPage===0?(introReplay?"Clubhouse":"Welcome"):"← Back";
+ const back=$("judgeIntroBack");
+ back.hidden=introPage===0&&!introReplay;
+ back.textContent=introPage===0?"Clubhouse":"← Back";
 }
 function openJudgeIntro(replay=false){
  introReplay=replay;introPage=0;setIntroStage(true);showIntroPage();
@@ -592,7 +594,6 @@ $("judgeIntroNext").onclick=()=>{
 $("judgeIntroBack").onclick=()=>{
  if(introPage>0){introPage--;showIntroPage();}
  else if(introReplay)welcomeDialog.close();
- else{setIntroStage(false);$("welcomeEnter").focus({preventScroll:true});}
 };
 welcomeDialog.addEventListener("cancel",e=>{if(!introReplay)e.preventDefault();});
 

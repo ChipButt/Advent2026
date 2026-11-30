@@ -30,15 +30,17 @@
 
 /* Full-screen judges' introduction, following the opening ceremony. */
 #judgeIntroDialog .welcome-stage[hidden]{display:none!important}
-.intro-stage{justify-content:center;gap:clamp(10px,2dvh,24px)}
-.intro-feature{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(10px,2dvh,24px);width:min(100%,980px)}
-#introJudgeArt{display:block;flex:none;width:min(100%,420px);height:clamp(125px,50dvh,580px);object-fit:contain;object-position:center bottom;filter:drop-shadow(0 6px 12px #05162383)}
+.intro-stage{display:grid;height:100%;min-height:100%;grid-template-rows:minmax(0,1fr) 44px;justify-items:center;align-items:center;gap:clamp(10px,2dvh,24px)}
+.intro-feature{display:grid;grid-template-rows:auto minmax(0,1fr);justify-items:center;align-items:center;gap:clamp(10px,2dvh,24px);width:min(100%,980px);height:100%;min-height:0}
+#introJudgeArt{display:block;flex:none;width:min(100%,420px);height:100%;max-height:clamp(125px,50dvh,580px);min-height:0;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 6px 12px #05162383)}
 .intro-dialogue{width:min(100%,590px);text-align:center}
 #introJudgeName{margin:0 0 8px;color:#ffe7af;font:650 clamp(14px,3.2vw,20px)/1.2 system-ui;text-shadow:0 2px 6px #06172e}
-#introJudgeSpeech{margin:0;color:#fffaf1;font:italic 500 clamp(20px,4.7vw,32px)/1.28 Georgia,serif;text-wrap:balance;text-shadow:0 2px 7px #05162d}
-.intro-controls{display:flex;justify-content:space-between;align-items:center;width:min(100%,500px);gap:12px}
+#introJudgeSpeech{margin:0;color:#fffaf1;font:italic 500 clamp(16px,4.7vw,32px)/1.28 Georgia,serif;height:5.12em;height:4lh;overflow:auto;align-content:center;text-wrap:balance;text-shadow:0 2px 7px #05162d}
+.intro-controls{display:grid;grid-template-columns:1fr 1fr;align-items:center;width:min(100%,500px);height:44px;gap:12px}
 #judgeIntroBack,#judgeIntroNext{min-height:44px;font:650 15px/1.2 system-ui;color:#fff8ea;outline:none!important}
-#judgeIntroBack{background:none;border:0;padding:8px 5px}
-#judgeIntroNext{border:1px solid #bfd9e59c;border-radius:100px;background:#122d46;padding:8px 20px}
-@media(min-width:760px) and (min-aspect-ratio:4/3){.intro-feature{flex-direction:column;gap:clamp(12px,2dvh,24px)}#introJudgeArt{height:clamp(140px,55dvh,620px);width:min(100%,530px)}.intro-dialogue{width:min(100%,850px)}.intro-controls{width:min(100%,580px)}}
-@media(max-height:470px){#introJudgeArt{height:35dvh;min-height:0}#introJudgeSpeech{font-size:18px}.intro-stage,.intro-feature{gap:8px}#introJudgeName{margin-bottom:4px}}
+#judgeIntroBack{grid-column:1;grid-row:1;justify-self:start;background:none;border:0;padding:8px 5px}
+#judgeIntroNext{grid-column:2;grid-row:1;justify-self:end;width:min(100%,180px);height:44px;border:1px solid #bfd9e59c;border-radius:100px;background:#122d46;padding:8px 10px;white-space:nowrap}
+@media(min-width:760px) and (min-aspect-ratio:4/3){.intro-feature{gap:clamp(12px,2dvh,24px)}#introJudgeArt{max-height:clamp(140px,55dvh,620px);width:min(100%,530px)}.intro-dialogue{width:min(100%,850px)}.intro-controls{width:min(100%,580px)}}
+@media(max-height:470px){#introJudgeArt{max-height:35dvh}#introJudgeSpeech{font-size:16px}.intro-stage,.intro-feature{gap:8px}#introJudgeName{margin-bottom:4px}}
+
+@media(max-width:360px){#judgeIntroNext{font-size:13px;padding-inline:5px}}
