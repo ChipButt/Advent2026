@@ -151,8 +151,8 @@ body{display:grid;place-items:center}
 .skiTutorialCloseup .gameFrame{overflow:hidden}
 .skiTutorialCloseup #gameCanvas{
   position:absolute;left:50%;top:50%;
-  width:180%;height:auto;aspect-ratio:1 / 2;
-  transform:translate(-53.888889%,-59.027778%);
+  width:150%;height:auto;aspect-ratio:1 / 2;
+  transform:translate(-53.888889%,-56.25%);
   image-rendering:pixelated;
 }
 .skiTutorialCloseup .hud,

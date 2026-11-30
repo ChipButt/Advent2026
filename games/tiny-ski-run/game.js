@@ -34,6 +34,7 @@ if(demo)document.documentElement.classList.add('skiTutorialCloseup');
 const competitionRun=managed&&!demo&&['official','preview'].includes(launch.get('elfMode'));
 const OFFICIAL_SEED=92731;
 let courseSeed=OFFICIAL_SEED,hasStarted=false;
+let tutorialTargetX=null;
 if(managed&&!demo)document.body.classList.add('managedSki');
 if(competitionRun){
   document.getElementById('restartButton').hidden=true;
@@ -418,6 +419,9 @@ function generateSegment(index,isFirst){
     addScenery(start+52,side,randRange(r,20,34),r()<.5?F.redFlag[1]:F.blueFlag[1],'marker');
   }
 
+  // Tutorial scenes stage their own real hazards; never spawn unrelated ones mid-explanation.
+  if(demo)return;
+
   // Put a complete lift crossing in the first screen, then another every few sections.
   if(isFirst){
     addLift(H*.29,r);
@@ -580,7 +584,9 @@ function update(dt){
   ensureWorld(false);
   pruneWorld();
 
-  const steer=((input.left?-1:0)+(input.right?1:0))||input.analog;
+  const steer=demo&&tutorialTargetX!==null
+    ? clamp((tutorialTargetX-player.x)/24-player.vx/115,-1,1)
+    : ((input.left?-1:0)+(input.right?1:0))||input.analog;
   const target=steer*(82+speed*.1);
   player.vx+=(target-player.vx)*Math.min(1,dt*8.5);
   if(!steer)player.vx*=Math.pow(.08,dt);
@@ -1257,5 +1263,74 @@ function vibrate(pattern){if(navigator.vibrate)navigator.vibrate(pattern)}
 
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&running&&!paused&&!gameOver&&!crashing)openPause()});
 addEventListener('pagehide',()=>{input.left=input.right=false;input.analog=0;input.pointerId=null});
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startButton");await d.wait(180);obstacles=[];lifts=[];courseGates=[];boostPads=[];const pt=(x,y)=>d.at(x,y,1,1,canvas);const l=pt(.38,.56),r=pt(.68,.56);await d.say("Hold the left side of the screen to ski left.",l);let x=player.x;await d.press(canvas,350,l);await d.wait(180);if(player.x>=x)throw Error("Left steering not demonstrated");await d.say("Hold the right side to ski right.",r);x=player.x;await d.press(canvas,430,r);await d.wait(180);if(player.x<=x)throw Error("Right steering not demonstrated");player.vx=0;const gateY=scroll+player.y+65,b=boundsAtWorld(gateY),t=Math.max(.16,Math.min(.84,(player.x-b.left)/b.width));courseGates=[{worldY:gateY,leftT:t-.14,rightT:t+.14,redLeft:true,passed:false}];render();await d.say("Ski between the flags to earn extra points.",d.at(player.x,gateY-viewScroll,W,H,canvas));await d.wait(1100);const hazardY=scroll+player.y+65;const hb=boundsAtWorld(hazardY);const ht=player.x<hb.center?.78:.22;addObstacle(hazardY,ht,"skier",mulberry32(42));render();await d.say("Watch out for other skiers! Give them plenty of room.",d.at(hb.left+hb.width*ht,hazardY-viewScroll,W,H,canvas));obstacles=[];const my=scroll+player.y+65,mb=boundsAtWorld(my);monster={x:clamp(player.x<mb.center?mb.right-8:mb.left+8,8,W-8),worldY:my,side:player.x<mb.center?"right":"left",phase:"rush",initialSpeedFactor:.60,dangerousThisFrame:true};render();await d.say("Watch out for yetis chasing you! Keep skiing and steer clear.");});
+if(demo&&window.ElfDemo)window.ElfDemo.run(async d=>{
+  await d.click("#startButton");
+  const pt=(x,y)=>d.at(x,y,1,1,canvas);
+  const left=pt(.38,.56),right=pt(.68,.56);
+  // Measure action lengths in simulated seconds so prewarmed/skipped
+  // instructions show the same gameplay, even on a slower device.
+  async function playFor(seconds){
+    const end=animClock+seconds;
+    while(animClock<end){
+      if(!running||crashing||gameOver)throw Error("Ski tutorial interrupted");
+      await d.wait(35);
+    }
+  }
+  const aim=x=>{tutorialTargetX=x;};
+  await playFor(.18);
+  await d.say("Hold the left side of the screen to ski left.",left);
+  let x=player.x;
+  await d.press(canvas,300,left);
+  if(player.x>=x)throw Error("Left steering not demonstrated");
+  aim(clamp(player.x,152,218));
+  await playFor(.20);
+  tutorialTargetX=null;
+  await d.say("Hold the right side to ski right.",right);
+  x=player.x;
+  await d.press(canvas,400,right);
+  if(player.x<=x)throw Error("Right steering not demonstrated");
+  aim(194);
+  await playFor(.60);
+
+  const gateY=scroll+player.y+55,b=boundsAtWorld(gateY);
+  const t=clamp((194-b.left)/b.width,.16,.84);
+  courseGates=[{worldY:gateY,leftT:t-.14,rightT:t+.14,redLeft:true,passed:false}];
+  render();
+  await d.say("Ski between the flags to earn extra points.");
+  await playFor(.9);
+
+  // Show a slower skier in the same lane, then carve around and overtake.
+  aim(194);
+  await playFor(.35);
+  const hazardY=scroll+player.y+52,hb=boundsAtWorld(hazardY);
+  const ht=clamp((player.x-hb.left)/hb.width,.23,.77);
+  addObstacle(hazardY,ht,"skier",mulberry32(42));
+  const other=obstacles[obstacles.length-1];
+  other.speedFactor=.62;
+  other.frameBase=82;
+  render();
+  d.clearCue();
+  await d.say("Watch out for other skiers! Steer around them.");
+  await playFor(.35);
+  aim(235);
+  await playFor(2.35);
+  if(other.worldY>=scroll+player.y)throw Error("Overtake not demonstrated");
+  obstacles=[];
+  aim(180);
+  await playFor(.65);
+
+  // The real yeti rushes towards the skier, then gives chase behind them.
+  const my=scroll+player.y+58,mb=boundsAtWorld(my);
+  monster={x:mb.right-10,worldY:my,side:"right",phase:"rush",initialSpeedFactor:.60,dangerousThisFrame:true};
+  render();
+  d.clearCue();
+  await d.say("Watch out for yetis! Keep moving to escape them.");
+  await playFor(.18);
+  aim(153);
+  await playFor(.85);
+  aim(194);
+  await playFor(1.85);
+  if(!monster||monster.phase!=="trailing")throw Error("Yeti chase not demonstrated");
+  aim(194);
+});
 })();
