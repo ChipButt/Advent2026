@@ -367,7 +367,7 @@ let homeOverallRows=null,homeBoardBusy=false,homeBoardSignature="",homeUnchanged
 const HOME_ACTIVE_MS=20000,HOME_QUIET_MS=60000,HOME_IDLE_MS=300000;
 function homeVisible(){return state.view==="home"&&!document.hidden&&!document.querySelector("dialog[open]");}
 function homeInterval(){return Date.now()-homeLastInteraction>600000?HOME_IDLE_MS:homeUnchanged>=2?HOME_QUIET_MS:HOME_ACTIVE_MS;}
-function homeLiveStatus(){const el=$("homeLiveStatus");if(workshop){el.textContent="Workshop preview";return;}if(!ready||!state.session){el.textContent="Sign in for live standings";return;}if(homeFailed){el.textContent="Refresh delayed · retrying";return;}if(homeBoardBusy&&!homeLastSuccess){el.textContent="Connecting to standings…";return;}el.textContent=(homeInterval()===HOME_IDLE_MS?"Low-power updates":"Live standings")+(homeLastSuccess?" · Updated "+new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"Europe/London"}).format(new Date(homeLastSuccess)):"");}
+function homeLiveStatus(){const el=$("homeLiveStatus");if(!el)return;if(workshop){el.textContent="Workshop preview";return;}if(!ready||!state.session){el.textContent="Sign in for live standings";return;}if(homeFailed){el.textContent="Refresh delayed · retrying";return;}if(homeBoardBusy&&!homeLastSuccess){el.textContent="Connecting to standings…";return;}el.textContent=(homeInterval()===HOME_IDLE_MS?"Low-power updates":"Live standings")+(homeLastSuccess?" · Updated "+new Intl.DateTimeFormat("en-GB",{hour:"2-digit",minute:"2-digit",second:"2-digit",timeZone:"Europe/London"}).format(new Date(homeLastSuccess)):"");}
 function clubhouseSelection(){
  const p=ukParts(),before=today()<"2026-12-01",after=today()>"2026-12-24";
  return {day:before?1:after?24:Math.min(24,Math.max(1,p.day)),before,after};
@@ -443,10 +443,10 @@ function renderStandings(){
  const info=$("standingsInfo"),board=$("overallTable");
  if(workshop){info.textContent="Workshop only · official leaderboards and scores are disabled.";board.innerHTML="<div class=\"empty\">Test games without changing real competitor data.</div>";return;}
  if(!ready){info.textContent="Online accounts and competition standings will become available once the dedicated Supabase project is connected.";board.innerHTML='<div class="empty">No results are displayed until the real competition is connected.</div>';return;}
- info.textContent=isFinal()?"Final championship standings.":"Standings are provisional and may change whenever a competitor completes another official race.";
+ info.textContent="";
  if(!state.standings?.length){board.innerHTML='<div class="empty">No official results yet. The championship begins on 1 December.</div>';return;}
  const posCounts=new Map();state.standings.forEach(r=>posCounts.set(r.position,(posCounts.get(r.position)||0)+1));
- board.innerHTML=table(["Position","Competitor","Championship points","Completed events"],state.standings.map(r=>'<tr class="'+(r.player_id===state.session?.user?.id?"me":"")+'"><td class="num">'+rankCell(r.position,(posCounts.get(r.position)||0)>1)+'</td><td>'+clean(r.display_name)+'</td><td><strong>'+clean(r.total_points)+'</strong></td><td>'+clean(r.events_finished)+'</td></tr>'));
+ board.innerHTML=table(["Place","Competitor","Points","Events"],state.standings.map(r=>'<tr data-place="'+clean(r.position)+'" class="'+(r.player_id===state.session?.user?.id?"me":"")+'"><td class="num">'+rankCell(r.position,(posCounts.get(r.position)||0)>1)+'</td><td>'+clean(r.display_name)+'</td><td><strong>'+clean(r.total_points)+'</strong></td><td>'+clean(r.events_finished)+'</td></tr>'));
 }
 function validateCompetitorName(value){
  const name=String(value||"").normalize("NFKC").trim();
@@ -458,23 +458,25 @@ function validateCompetitorName(value){
 }
 async function saveCompetitorName(e){
  e.preventDefault();const form=e.currentTarget,button=form.querySelector("button"),status=$("profileNameStatus"),id=state.session?.user?.id;if(!id||workshop)return;
- button.disabled=true;status.textContent="Saving…";
+ button.disabled=true;status.dataset.error="false";status.textContent="Saving…";
  try{
   const name=validateCompetitorName(form.elements.display_name.value);
   const data=await api("profiles?id=eq."+encodeURIComponent(id)+"&select=id,display_name",{method:"PATCH",body:{display_name:name},prefer:"return=representation"});
   if(state.session?.user?.id!==id)return;
   if(!Array.isArray(data)||data.length!==1||data[0].id!==id)throw Error("Your name could not be saved. Please try again.");
   state.profile=data[0];homeBoardLast=0;homeUnchanged=0;homeBoardSignature="";homeOverallRows=null;fullBoardLast=0;eventBoardLast=0;
-  updateAuthUI();const current=$("profileNameStatus");if(current)current.textContent="Name updated.";
+  if($("profileNameDetails"))$("profileNameDetails").open=false;updateAuthUI();
   void loadPlayer();toast("Competitor name updated.");
- }catch(e){if(status.isConnected)status.textContent=e.message||"Unable to save your name.";}
+ }catch(e){if(status.isConnected){status.dataset.error="true";status.textContent=e.message||"Unable to save your name.";}}
  finally{button.disabled=false;}
 }
 function renderProfile(){
  const el=$("profileContent");
  if(workshop){el.innerHTML='<div class="profile-card"><h2>Workshop test environment</h2><p>No real accounts, official attempts, or leaderboards are accessible here. Review each game and its visual presentation before approving it.</p></div>';return;}if(!state.session){el.innerHTML='<div class="profile-card"><h2 class="profile-heading">'+icon("profile")+'Your competitor account</h2><p>Create an account to enter official races, retain your results across devices and appear in the championship standings.</p><button class="primary" id="profileSignIn">'+icon("sign-in")+'Create account / sign in</button></div>';el.querySelector("button").onclick=()=>openAuth("register");return;}
  const current=state.attempts?.length||0;
- el.innerHTML='<div class="profile-card"><span class="kicker dark">REGISTERED COMPETITOR</span><h2 class="profile-heading">'+icon("profile")+clean(state.profile?.display_name||state.session.user?.user_metadata?.display_name||"Elflympian")+'</h2><p>Signed in as '+clean(state.session.user?.email||"")+'</p><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(state.profile?.display_name||state.session.user?.user_metadata?.display_name||"")+'"><p class="profile-name-note">This is the name shown on leaderboards. Your email stays the same.</p><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form><p>Official attempts recorded: <strong>'+current+'</strong></p><button class="secondary" id="signOut">Sign out</button></div>';
+ const name=state.profile?.display_name||state.session.user?.user_metadata?.display_name||"Elflympian";
+ const editing=el.querySelector("#profileNameDetails[open]");if(editing&&editing.dataset.player===state.session.user?.id)return;
+ el.innerHTML='<div class="profile-card"><span class="kicker dark">REGISTERED COMPETITOR</span><h2 class="profile-heading">'+icon("profile")+'Your account</h2><details class="profile-name-details" id="profileNameDetails" data-player="'+clean(state.session.user?.id||"")+'"><summary><span class="profile-current-name">'+clean(name)+'</span><span>Change name</span></summary><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(name)+'"><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form></details><p>Official attempts recorded: <strong>'+current+'</strong></p><div class="profile-account-row"><span class="profile-email">'+clean(state.session.user?.email||"")+'</span><button class="secondary" id="signOut">Sign out</button></div></div>';
  $("profileNameForm").onsubmit=saveCompetitorName;
  $("signOut").onclick=async()=>{try{await fetch(base+"/auth/v1/logout",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});}catch(_){}state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderClubhouseEvent();void refreshHomeBoards(true);show("profile");};
 }
@@ -483,7 +485,7 @@ function updateAuthUI(){if(workshop){$("accountButton").hidden=true;renderProfil
 function openAuth(mode="login",preserveEmail=false){
  if(!ready){toast("Player accounts need the dedicated Supabase project connected first.");return;}
  const form=$("authForm"),emailInput=form.elements.email,savedEmail=preserveEmail?emailInput.value:"";
- state.authMode=mode;$("authStatus").textContent="";form.reset();emailInput.value=savedEmail;
+ state.authMode=mode;$("authStatus").dataset.error="false";$("authStatus").textContent="";form.reset();emailInput.value=savedEmail;
  const reg=mode==="register";$("nameField").hidden=!reg;$('nameField').querySelector("input").required=reg;
  form.elements.password.autocomplete=reg?"new-password":"current-password";
  $("authTitle").textContent=reg?"Create your account":"Welcome back";$("authIntro").textContent=reg?"Choose your Elflympics competitor name. Your email stays private.":"Sign in to play events and see your results.";
@@ -1156,7 +1158,7 @@ $("heroHow").onclick=()=>openJudgeIntro(true);$("homeStandingsLink").onclick=()=
 $("authDialog").addEventListener("close",()=>{pendingAuthEvent=null;});
 $("authSwitch").onclick=()=>openAuth(state.authMode==="register"?"login":"register",true);
 $("authForm").addEventListener("submit",async e=>{
- e.preventDefault();const button=$("authSubmit"),form=e.currentTarget,vals=new FormData(form);button.disabled=true;$("authStatus").textContent="Connecting…";
+ e.preventDefault();const button=$("authSubmit"),form=e.currentTarget,vals=new FormData(form);button.disabled=true;$("authStatus").dataset.error="false";$("authStatus").textContent="Connecting…";
  try{
   if(state.authMode==="register"){
    const result=await signUp(String(vals.get("email")).trim(),String(vals.get("password")),String(vals.get("display_name")).trim());
@@ -1167,7 +1169,7 @@ $("authForm").addEventListener("submit",async e=>{
    $("authStatus").textContent="Signed in successfully.";
   }
   if(state.session){setTimeout(()=>{const pending=pendingAuthEvent;pendingAuthEvent=null;$("authDialog").close();routeSignedIn(pending);},600);}
- }catch(err){$("authStatus").textContent=friendlyAuthError(err);}
+ }catch(err){$("authStatus").dataset.error="true";$("authStatus").textContent=friendlyAuthError(err);}
  finally{button.disabled=false;}
 });
 $("resetPassword").onclick=async()=>{
