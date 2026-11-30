@@ -134,3 +134,6 @@ body.jigsaw-tutorial .jigsaw-demo-options button{display:block;width:100%;height
 body.jigsaw-tutorial .jigsaw-demo-options button[aria-selected="true"]{background:#c7e5f2}
 
 body.jigsaw-tutorial .jigsaw-demo-start{width:100%;min-height:44px;font:650 15px Fredoka,system-ui,sans-serif}
+
+/* Scroll the artwork gallery independently of puzzle settings. */
+.artChoices{max-height:clamp(150px,35dvh,300px);overflow-y:auto;overscroll-behavior:contain;padding:3px 4px;scrollbar-width:thin;align-content:start}

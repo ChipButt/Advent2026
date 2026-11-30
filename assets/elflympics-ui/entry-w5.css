@@ -158,3 +158,7 @@
 /* W9.12: playful typography on shared app controls, not the game engines. */
 .elf-frost-ui :is(button,a):is(.primary,.secondary,.ghost,.assetAction,.entry-back,.iconButton,.head-account),.elf-frost-ui .bottom-nav button,.elf-frost-ui #quitRace,.elf-frost-ui #demoNav #demoReplay{font-family:Fredoka,"Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif!important;font-weight:600!important;letter-spacing:.015em}
 #demoCaptionArea .elf-judge-bubble,#demoCaptionFallback{font-family:Fredoka,"Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif;font-weight:500;letter-spacing:.01em}
+
+/* Event 02: keep all 24 picture choices accessible without pushing the start button off-screen. */
+#entryPictures{max-height:clamp(150px,35dvh,300px);overflow-y:auto;overscroll-behavior:contain;padding:3px 4px 5px 3px;scrollbar-width:thin;align-content:start;grid-template-columns:repeat(2,minmax(0,1fr))}
+#entryPictures .entry-picture img{height:auto;aspect-ratio:1;object-fit:contain}

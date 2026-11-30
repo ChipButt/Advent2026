@@ -6,7 +6,8 @@ const official=mode==='official',workshop=/(^|\.)elflympics-workshop-2026\.pages
 let preview=mode==='preview'&&workshop,race=official||preview,practice=!race,chosen=official||preview;
 const managed=launch.get('elfManaged')==='1'&&embedded;
 const attempt=launch.get('elfAttempt'),LOCK_KEY='elflympics-jigsaw-started:'+attempt;
-const catalog=[{"id":"easy-snowman","title":"Snowman’s Cottage","difficulty":"easy","mode":"practice","src":"assets/christmas/easy-snowman.webp"},{"id":"easy-tree","title":"Christmas Tree","difficulty":"easy","mode":"practice","src":"assets/christmas/easy-tree.webp"},{"id":"easy-sleigh","title":"Santa’s Sleigh","difficulty":"easy","mode":"official","src":"assets/christmas/easy-sleigh.webp"},{"id":"medium-market","title":"Christmas Market","difficulty":"medium","mode":"practice","src":"assets/christmas/medium-market.webp"},{"id":"medium-baking","title":"Gingerbread Kitchen","difficulty":"medium","mode":"practice","src":"assets/christmas/medium-baking.webp"},{"id":"medium-fireplace","title":"Christmas Fireplace","difficulty":"medium","mode":"official","src":"assets/christmas/medium-fireplace.webp"},{"id":"hard-workshop","title":"Santa’s Workshop","difficulty":"hard","mode":"practice","src":"assets/christmas/hard-workshop.webp"},{"id":"hard-village","title":"Christmas Village","difficulty":"hard","mode":"practice","src":"assets/christmas/hard-village.webp"},{"id":"hard-ornaments","title":"Christmas Decorations","difficulty":"hard","mode":"official","src":"assets/christmas/hard-ornaments.webp"}];
+const catalog=window.ElfJigsawCatalog.map(x=>({...x,src:'assets/christmas/'+x.id+'.webp'}));
+const defaultArt=(d,isRace)=>catalog.find(x=>x.difficulty===d&&(!isRace||x.official));
 const validDifficulty=d=>['easy','medium','hard'].includes(d)?d:'easy';
  const validGrid=g=>Number.isInteger(g)&&g>=3&&g<=13?g:6;
  const initialDifficulty=validDifficulty(launch.get('difficulty'));
@@ -17,7 +18,7 @@ const canvas=$('puzzleCanvas'),stage=$('puzzleStage'),menu=$('menuSheet'),howTo=
 const difficulty=$('imageDifficulty'),choices=$('imageChoices'),pieceCount=$('practicePieceCount'),retry=$('retryImage');
 document.body.classList.toggle('official',official);document.body.classList.toggle('competition-preview',preview);document.body.classList.toggle('practice-mode',practice);document.body.classList.toggle('embedded',embedded);
 let started=null,finished=null,submitted=false,ready=false,busy=true,startedOnce=false,sound=true,failed=false;
-let active=catalog.find(x=>x.mode===(race?'official':'practice')&&x.difficulty===initialDifficulty);
+let active=(practice&&catalog.find(x=>x.id===launch.get('picture')&&x.difficulty===initialDifficulty))||defaultArt(initialDifficulty,race);
 const ICON_BASE='../assets/gamebox/kenney/icons/Game Icons/White/2x/',CHECK_EMPTY='../assets/gamebox/kenney/ui/UI Pack/Grey/Double/check_square_grey.png',CHECK_ON='../assets/gamebox/kenney/ui/UI Pack/Green/Double/check_square_color_checkmark.png';
 const format=ms=>{const ticks=Math.max(0,Math.floor(ms/100+1e-9));return String(Math.floor(ticks/600)).padStart(2,'0')+':'+String(Math.floor(ticks/10)%60).padStart(2,'0')+'.'+ticks%10;};
 function paintTime(){const ms=finished!==null?finished:started!==null?performance.now()-started:0;$('raceTime').textContent=format(ms);}
@@ -52,10 +53,10 @@ function begin(){
 }
 function updateHeading(){$('roundLabel').hidden=true;$('puzzleTitle').textContent=race?labels[active.difficulty]+' · '+grid*grid+' pieces':active.title;}
 function renderChoices(){
- choices.replaceChildren();if(!practice)return;
- for(const item of catalog.filter(x=>x.mode==='practice'&&x.difficulty===difficulty.value)){
+ choices.replaceChildren();if(!practice||managed)return;
+ for(const item of catalog.filter(x=>x.difficulty===difficulty.value)){
   const b=document.createElement('button');b.type='button';b.className='artChoice';b.setAttribute('aria-pressed',String(active.id===item.id));
-  const img=document.createElement('img');img.src=item.src;img.alt='';const caption=document.createElement('span');caption.textContent=item.title;b.append(img,caption);b.onclick=()=>{if(!busy)void selectArt(item);};choices.append(b);
+  const img=document.createElement('img');img.loading='lazy';img.decoding='async';img.src=item.src;img.alt='';const caption=document.createElement('span');caption.textContent=item.title;b.append(img,caption);b.onclick=()=>{if(!busy)void selectArt(item);};choices.append(b);
  }
  refreshControls();
 }
@@ -84,7 +85,7 @@ function returnToModes(message){
 function chooseMode(isOfficial){
  if(busy||official||(isOfficial&&!workshop))return;
  chosen=true;preview=isOfficial;race=preview;practice=!preview;
- syncModeUI();void selectArt(catalog.find(x=>x.mode===(preview?'official':'practice')&&x.difficulty===difficulty.value));
+ syncModeUI();void selectArt(defaultArt(difficulty.value,preview));
 }
 function exitToElflympics(){
  if(embedded)window.parent.postMessage({type:'elflympics-exit',game:'jigsaw'},location.origin);
@@ -95,7 +96,7 @@ $('chooseOfficial').onclick=()=>chooseMode(true);
 $('howToBack').onclick=()=>{if(busy)return;if(chosen&&!managed&&!official)returnToModes('Choose your challenge.');else exitToElflympics();};
 $('howToButton').onclick=()=>{if(!official&&!busy)returnToModes('Choose your challenge.');};
 function restartPractice(){if(busy||official)return;returnToModes('Choose your challenge.');}
-difficulty.onchange=()=>{if(!official&&!busy)void selectArt(catalog.find(x=>x.mode===(preview?'official':'practice')&&x.difficulty===difficulty.value));};
+difficulty.onchange=()=>{if(!official&&!busy)void selectArt(defaultArt(difficulty.value,preview));};
 pieceCount.onchange=()=>{if(official||busy||!ready)return;grid=validGrid(Number(pieceCount.value));puzzle.setGrid(grid,grid);syncStageArt();updateHeading();showStart('Ready to start.');};
 retry.onclick=()=>{if(!busy)void selectArt(active,false);};
 $('menuButton').onclick=openMenu;$('closeMenu').onclick=closeMenu;menu.addEventListener('click',e=>{if(e.target===menu)closeMenu();});start.onclick=begin;
@@ -105,7 +106,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&menu.classList.cont
 if(practice){$('challengeRules').innerHTML='<strong>Practice</strong><span>Choose a picture and piece count. Drag every piece into its correct position as quickly as you can.</span>';}
 if(!embedded){document.querySelector('.hud a').href='../../';document.querySelector('.hud a').setAttribute('aria-label','Back to Elflympics');document.querySelector('.homeAction').href='../../';document.querySelector('.homeAction span').textContent='Back to Elflympics';$('winHome').querySelector('span').textContent='Back to Elflympics';}
 difficulty.value=initialDifficulty;pieceCount.value=String(grid);syncModeUI();updateSoundVisual();updateHeading();renderChoices();
-Promise.resolve(puzzle.ready).then(async()=>{busy=false;ready=true;syncStageArt();if(managed||official){chosen=true;const selected=catalog.find(x=>x.id===launch.get('picture')&&x.mode==='practice'&&x.difficulty===initialDifficulty);await selectArt(practice&&selected?selected:active);}else{showStart('Ready to start.');renderChoices();}}).catch(()=>{busy=false;failed=true;showStart('Picture could not be loaded. Retry to continue.');});
+Promise.resolve(puzzle.ready).then(async()=>{busy=false;ready=true;syncStageArt();if(managed||official){chosen=true;const selected=catalog.find(x=>x.id===launch.get('picture')&&x.difficulty===initialDifficulty);await selectArt(practice&&selected?selected:active);}else{showStart('Ready to start.');renderChoices();}}).catch(()=>{busy=false;failed=true;showStart('Picture could not be loaded. Retry to continue.');});
 window.addEventListener('resize',()=>requestAnimationFrame(syncStageArt),{passive:true});setInterval(paintTime,100);
 if(window.ElfDemo)window.ElfDemo.run(async d=>{
  await puzzle.ready;while(busy)await d.wait(80);
