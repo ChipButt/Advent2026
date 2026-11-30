@@ -668,6 +668,7 @@ welcomeDialog.addEventListener("cancel",e=>{if(!introReplay||introSaving)e.preve
 
 let demoTimeout=null,demoSerial=0,demoStep=0,demoTotal=0,demoManual=false,demoPending=0,demoSeed=0,demoCaption=null,demoAtGoal=false;
 let demoFrame=$("demoFrame"),activeDemo=null,pendingDemo=null,openSequence=0,tokenSequence=0;
+let raceHelp=null;
 const warmDemos=new Map(),gameSeeds=new Map();
 const navPrev=$("demoPrev"),navNext=$("demoNext"),navStatus=$("demoNav"),demoStage=$("entryDemo"),eventModal=$("eventDialog");
 function seedFor(g){if(!gameSeeds.has(g.key))gameSeeds.set(g.key,Math.floor(Math.random()*2147483646)+1);return gameSeeds.get(g.key)}
@@ -742,7 +743,7 @@ function makeWarmDemo(g,seed,target){
  const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:record.token,elfGuided:"1",tutorialBuild:"11.0",demoSeed:String(seed),demoTarget:String(target),demoPrewarm:"1",demoManual:"1"});
  frame.src="./games/"+encodeURIComponent(g.path||g.key)+"/"+(g.entry?encodeURIComponent(g.entry):"")+"?"+query;
  demoStage.prepend(frame);fitEntryDemo();
- record.timer=setTimeout(()=>{if(record===pendingDemo){pendingDemo=null;demoPending=0;updateDemoNav();if(!activeDemo){delete eventModal.dataset.warming;if(!eventModal.open&&state.selected?.step==="how")eventModal.showModal();$("demoLoading").textContent="The demonstration could not be loaded. You can still play.";$("demoLoading").hidden=false;}}dropDemo(record);},45000);
+ record.timer=setTimeout(()=>{if(record===pendingDemo){pendingDemo=null;demoPending=0;updateDemoNav();if(!activeDemo){delete eventModal.dataset.warming;if(!eventModal.open&&state.selected?.step==="how")eventModal.showModal();$("demoLoading").textContent="The demonstration could not be loaded.";$("demoLoading").hidden=false;}}dropDemo(record);},45000);
  const spare=Array.from(warmDemos.values()).filter(r=>r!==pendingDemo&&r!==record).sort((a,b)=>a.used-b.used);
  while(warmDemos.size>3&&spare.length)dropDemo(spare.shift());
  return record;
@@ -764,7 +765,7 @@ function warmAdjacent(){
  for(const t of targets)if(t!==demoStep||!demoAtGoal)makeWarmDemo(g,seed,t);
 }
 function playGoal(data){
- const token=demoSerial,goal=entryGoals[state.selected.game.key];
+ const token=demoSerial,goal=raceHelp?"Complete the picture as quickly as you can. Harder puzzles and more pieces earn more points.":entryGoals[state.selected.game.key];
  demoStep=Number(data.id)||demoStep+1;demoTotal=demoStep;demoPending=0;demoAtGoal=true;updateDemoNav();warmAdjacent();
  demoCaption={text:goal,anchor:null};setDemoFocus(activeDemo?.frame,demoCaption);fitEntryDemo();void guidedStep(demoCaption).then(()=>{
   if(token!==demoSerial||state.selected?.step!=="how"||demoManual||demoPending)return;
@@ -852,7 +853,7 @@ window.addEventListener("message",event=>{
  // Completion of an action isn't arrival at the next instruction.
  if(data.type==="elf-demo-error"&&!pendingDemo){clearTimeout(demoTimeout);demoPending=0;updateDemoNav();$("demoLoading").textContent="This demonstration stopped. Try another instruction.";$("demoLoading").hidden=false;}
 });
-eventModal.addEventListener("close",()=>{if(!eventModal.open&&!(pendingDemo&&state.selected?.step==="how"))stopEntryDemo();});
+eventModal.addEventListener("close",()=>{if(!eventModal.open&&raceHelp){closeRaceHelp();return;}if(!eventModal.open&&!(pendingDemo&&state.selected?.step==="how"))stopEntryDemo();});
 function entryShowHow(message=""){
  if(!state.selected)return;
  state.selected.step="how";state.selected.mode=null;state.selected.options=null;
@@ -860,6 +861,7 @@ function entryShowHow(message=""){
  $("entryStepTitle").textContent="How to play";$("eventStatus").textContent=message;$("eventStatus").hidden=!message;startEntryDemo();$("entryStepTitle").focus({preventScroll:true});
 }
 function entryChooseMode(mode){
+ if(raceHelp)return;
  const s=state.selected;if(!s)return;
  s.mode=mode;s.options={};
  if(!difficultyGames.has(s.game.key)){launchEntry(s);return;}
@@ -885,6 +887,7 @@ function entryChooseMode(mode){
  $("entryStepTitle").focus({preventScroll:true});
 }
 function entryStart(){
+ if(raceHelp)return;
  const s=state.selected;if(!s||s.step!=="setup")return;
  const val=id=>$(id)?.value;
  s.options={difficulty:val("entryDifficulty"),pieces:val("entryPieces"),picture:document.querySelector('input[name=entryPicture]:checked')?.value,ai:val("entryAi"),opponents:val("entryOpponents"),relics:val("entryRelics")};
@@ -894,7 +897,27 @@ function launchEntry(s){
  if(workshop){openFrame(s.game,s.mode==="practice"?"practice":"preview");return;}
  if(s.mode==="practice")openFrame(s.game,"practice");else void startOfficial();
 }
-function entryBack(){const s=state.selected;if(s?.step==="setup")entryShowHow();else{stopEntryDemo();$("eventDialog").close();state.selected=null;}}
+function closeRaceHelp(){
+ if(!raceHelp)return;
+ const {previous, race}=raceHelp;raceHelp=null;
+ stopEntryDemo();if(eventModal.open)eventModal.close();
+ state.selected=previous;$("entryBack").textContent="Back";
+ if(state.race===race&&!race.done)$("raceSettings").focus({preventScroll:true});
+}
+function openRaceHelp(r){
+ if(!r||r!==state.race||r.done||r.game.key!=="jigsaw"||raceHelp||eventModal.open)return;
+ raceHelp={previous:state.selected,race:r};
+ state.selected={game:r.game,day:r.day,step:"how"};
+ $("eventEyebrow").textContent="EVENT "+String(r.day).padStart(2,"0");
+ $("eventName").textContent=r.game.name;$("entryEmblem").innerHTML=eventGlyph(r.day);
+ $("entryHow").hidden=false;$("demoNav").hidden=false;$("entrySetup").hidden=true;
+ $("entryModes").hidden=true;$("entryStart").hidden=true;$("eventStatus").hidden=true;
+ $("entryStepTitle").textContent="How to play";$("entryBack").textContent="Back to game";
+ eventModal.showModal();startEntryDemo();
+ if(!activeDemo){$("demoLoading").textContent="Loading demonstration…";$("demoLoading").hidden=false;}
+ $("entryStepTitle").focus({preventScroll:true});
+}
+function entryBack(){if(raceHelp){closeRaceHelp();return;}const s=state.selected;if(s?.step==="setup")entryShowHow();else{stopEntryDemo();$("eventDialog").close();state.selected=null;}}
 function waitForGame(doc,selector,r,visible=true){
  return new Promise((resolve,reject)=>{const deadline=Date.now()+25000;const timer=setInterval(()=>{if(state.race!==r){clearInterval(timer);reject(new Error("Event closed"));return;}const b=doc.querySelector(selector);if(b&&!b.disabled&&(!visible||(b.getClientRects().length>0&&!b.closest("[hidden]")))){clearInterval(timer);resolve(b);}else if(Date.now()>deadline){clearInterval(timer);reject(new Error("Game did not become ready"));}},80);});
 }
@@ -1004,6 +1027,7 @@ async function startOfficial(){
 }
 function openEventAgain(){const s=state.selected;if(s){$("eventDialog").close();openEvent(s.game,s.day);}}
 function exitRace(){
+ if(raceHelp){closeRaceHelp();return;}
  const r=state.race;if(!r||r.celebrating)return;
  if(r.mode==="official"&&!r.done&&!confirm("Leave this official race? The daily attempt remains used and will count as an unfinished result."))return;
  state.race=null;
@@ -1090,6 +1114,7 @@ async function finishedGame(event){
  const r=state.race;
  if(!r||event.origin!==location.origin||event.source!==$("raceFrame").contentWindow)return;
  const payload=event.data;
+ if(payload?.type==="elflympics-how-to"&&payload.game==="jigsaw"&&r.game.key==="jigsaw"&&!r.done){openRaceHelp(r);return;}
  if(payload?.type==="elflympics-invaders-hud"&&r.game.key==="santa-invaders"&&payload.game===r.game.key&&!r.done){
   if(Number.isFinite(payload.score)&&payload.score>=0&&payload.score<=1000000000&&Number.isInteger(payload.lives)&&payload.lives>=0&&payload.lives<=3){
    const score=$("invadersRaceScore"),lives=$("invadersRaceLives");
@@ -1104,6 +1129,7 @@ async function finishedGame(event){
  if(r.mode==="official"&&(payload.version!==1||payload.attemptId!==r.attemptId))return;
  const score=Number(payload.score);if(!Number.isFinite(score)||score<0||score>1000000000)return;
  r.done=true;
+ if(raceHelp)closeRaceHelp();
  // Save a completed Jigsaw immediately, but leave the solved artwork on
  // screen while the frame sparkles. The frozen elapsed score is unchanged.
  if(r.game.key==="jigsaw"){
