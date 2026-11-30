@@ -536,3 +536,45 @@ button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offse
 @media(prefers-reduced-motion:reduce){
   .scoreLine #scoreValue.score-tick,.progressStars span.star-award{animation:none}
 }
+
+/* V14: winter confectionery, independent gravity plane. */
+.app{background:radial-gradient(ellipse at 50% 10%,#f4fcff 0%,#dbf2f8 42%,#a5d8e9 100%)}
+.hud{background:linear-gradient(115deg,#10384a,#17576a);border:0;box-shadow:0 3px 12px #173c4a33}
+.titleStack h1{font-size:clamp(21px,5.7vw,28px);letter-spacing:.015em}
+.hudButton{background-image:none;border-radius:50%;background-color:#ffffff18}
+.gameFrame{background:none;gap:12px}
+.levelBadge,.movesBadge,.mission{background:#f8fdff;border:1px solid #b0dce8;border-radius:16px;box-shadow:0 3px 7px #235b7520}
+.levelBadge small,.movesBadge small,.mission small{color:#376274;text-shadow:none}
+.movesBadge b{color:#124f63}.missionTrack{background:#d7e9ee;border:0;box-shadow:none}
+#missionFill{background:linear-gradient(90deg,#2a9d8f,#75d4a9)}
+.scoreLine{background:#fff9;border:1px solid #fff;border-radius:14px;padding:10px 14px;color:#376274;letter-spacing:.06em}
+.scoreLine b{color:#123f51;font:700 23px/1 Fredoka,system-ui,sans-serif;margin-left:4px}
+.boardShell{border:2px solid #f9feff;border-image:none;border-radius:20px;background:linear-gradient(145deg,#b0e2ef,#5d99b5);padding:7px;box-shadow:0 12px 26px #21546d40,inset 0 0 0 2px #ffffff70}
+.board{gap:2px;border-radius:13px;background:#6195af}
+.cell,.cell:nth-child(n){background:linear-gradient(150deg,#e7f8fc,#cbe6f1);border-radius:6px;box-shadow:inset 0 1px #ffffffa0;overflow:visible}
+.cell:nth-child(16n+1),.cell:nth-child(16n+3),.cell:nth-child(16n+5),.cell:nth-child(16n+7),.cell:nth-child(16n+10),.cell:nth-child(16n+12),.cell:nth-child(16n+14),.cell:nth-child(16n+16){background:linear-gradient(150deg,#d7f0f8,#b9dce9)}
+.cell.selected,.cell.selected:nth-child(n){background:#fff1b7;outline:none;box-shadow:inset 0 0 0 2px #e9bb4f}
+.cell.hint{outline:none;box-shadow:inset 0 0 0 2px #30a581}
+.cell .candy,.cell .candy.fullLengthCandy,.cell.power-row .candy,.cell.power-col .candy,.cell.power-burst .candy,.cell.power-row .candy.fullLengthCandy,.cell.power-col .candy.fullLengthCandy,.cell.power-burst .candy.fullLengthCandy,#fallLayer .candy{width:94%;height:94%;image-rendering:auto;filter:drop-shadow(0 2px 1px #23465445);object-fit:contain}
+#fallLayer{position:absolute;inset:0;pointer-events:none;z-index:10;overflow:visible}
+#fallLayer .piece{display:grid;place-items:center;pointer-events:none;will-change:transform}
+.cell .iceOverlay,.missionHeading img,.power-effect{image-rendering:auto}
+.cell .iceOverlay{opacity:.85}
+.cell.is-falling{z-index:auto}
+.cell.sweet-ping::after,.cell.special-born::before{background-image:none;background:radial-gradient(circle,#fff 0 9%,#fff4ab 18%,#c3f5ff66 35%,transparent 65%);image-rendering:auto}
+.gameToast{background:#f8ffff;border:1px solid #a6d9e8;border-radius:20px;box-shadow:0 4px 12px #21465933;color:#174d61;padding:8px 16px}
+.panel{border:1px solid #ccecf7;border-radius:24px;background:linear-gradient(155deg,#174d60,#103142);box-shadow:0 20px 60px #051e34a0}
+.assetAction{background-image:none;border-radius:13px;min-height:44px;font-size:14px}
+.primaryAction{background:linear-gradient(#46ba91,#268668);color:white;box-shadow:0 3px #19654f}
+.secondaryAction,.restartAction{background:#dceff5;color:#214b5b;box-shadow:0 3px #a2c7d6}
+.hintAction{background:#fce3a0;color:#674b22;box-shadow:0 3px #d1ad5d}
+.dangerAction{background:#b74b58;color:#fff}
+.footerCaption{display:none}
+.elf-managed .progressStars,.elf-managed #resultStars,.elf-managed #startLevels,.elf-managed #openLevels,.elf-managed #resultLevels,.elf-managed #resultPrimary,.elf-managed #resultRetry,.elf-managed .testNote{display:none}
+.elf-managed .bottomBar{grid-template-columns:1fr 1fr}
+.elf-official #hintButton,.elf-official #restartQuick,.elf-official #menuRestart,.elf-official .bottomBar{display:none}
+.elf-managed .resultFigures{grid-template-columns:1fr}
+.elf-managed .resultFigures>div:nth-child(2){display:none}
+.elf-managed .boardShell{width:min(100%,calc(100dvh - 210px));max-width:100%}
+@media(max-height:680px){.gameFrame{gap:6px}.scoreLine{padding:6px 12px}.scoreLine b{font-size:19px}.boardShell{width:min(100%,calc(100dvh - 228px))}.elf-managed .boardShell{width:min(100%,calc(100dvh - 190px))}}
+@media(prefers-reduced-motion:reduce){#fallLayer .piece{will-change:auto}}
