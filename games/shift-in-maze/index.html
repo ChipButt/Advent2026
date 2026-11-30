@@ -2373,7 +2373,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
   var timerEnding=false;
   var aiTurnTimer=null;
   var aiRunning=false;
-  var launch=new URLSearchParams(location.search), finished=false, humanTurns=0, timedOut=0, soundOn=localStorage.getItem('elf-maze-sound')!=='off', audioCtx;
+  var launch=new URLSearchParams(location.search), finished=false, humanTurns=0, timedOut=0, humanTurnStarted=null, humanElapsed=0, bestApproach=0, soundOn=localStorage.getItem('elf-maze-sound')!=='off', audioCtx;
   function mazeTone(freq){if(!soundOn||launch.get('elfDemo')==='1')return;try{audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();if(audioCtx.state==='suspended')audioCtx.resume().catch(function(){});var o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.value=freq;g.gain.setValueAtTime(.06,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+.16);o.connect(g);g.connect(audioCtx.destination);o.start();o.stop(audioCtx.currentTime+.17)}catch(e){}}
 
   function $(id){return document.getElementById(id)}
@@ -2457,8 +2457,27 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
   function stopTurnTimer(){
     if(turnTimerInterval){clearInterval(turnTimerInterval);turnTimerInterval=null}
   }
+  // Count only human decision time; AI turns, pawn movement animations and settings pauses do not count.
+  function recordHumanTurn(){
+    if(humanTurnStarted===null)return;
+    humanElapsed+=Math.max(0,Math.min(state.turnDurationSec*1000,turnClock()-humanTurnStarted));
+    humanTurnStarted=null;
+  }
+  function recordApproach(p){
+    if(mode!=='solo'||p.isAI||p.id!==localPlayerId)return;
+    var target=currentTarget(p),goal=target?findRelicOnBoard(state.board,target.id):p.home;
+    if(goal)bestApproach=Math.max(bestApproach,Math.max(0,1-manhattan(p.pos,goal)/12));
+  }
+  function mazeCompetitionScore(n,length,won,turns,skipped,elapsedMs,approach,difficulty){
+    var mult={easy:1,medium:1.25,hard:1.5}[difficulty]||1;
+    var base=Math.round((600*n/length+(won?400:0))*100);
+    var progress=n+(won?1:Math.max(0,Math.min(1,approach))*.65);
+    var count=Math.max(1,turns),pace=15000/(15000+Math.max(0,elapsedMs)/count);
+    var efficiency=Math.round(9000*Math.min(1,progress/count)*(.55+.45*pace)/(1+.25*Math.max(0,skipped)));
+    return {score:Math.round((base+efficiency)*mult*(1+(length-3)*.1)),efficiency:efficiency};
+  }
   function startTurnClock(){
-    if(mode==='solo'&&!isAITurn())humanTurns++;
+    if(mode==='solo'&&!isAITurn()){humanTurns++;humanTurnStarted=turnClock();}
     state.turnDeadline=turnClock()+state.turnDurationSec*1000;
     lastTimerCue=state.turnDurationSec;
     timerEnding=false;
@@ -2587,7 +2606,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
   function startSoloGame(){
     resetSession(false);stopTurnTimer();cancelAITurn();
     mode='solo';role=null;
-    var human={id:'elf-human',name:'You'}; finished=false;humanTurns=0;timedOut=0;
+    var human={id:'elf-human',name:'You'}; finished=false;humanTurns=0;timedOut=0;humanTurnStarted=null;humanElapsed=0;bestApproach=0;settingsPauseAt=null;settingsPauseTotal=0;
     localPlayerId=human.id;
     var aiCount=3;
     var skill=aiSkillValue(),players=[{id:human.id,name:human.name,isAI:false}];
@@ -2956,10 +2975,10 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
   async function moveToInternal(r,c){
     if(state.phase!=='move'||moving)return;
     var path=routeTo(r,c);if(!path.length)return;
-    var p=currentPlayer();moving=true;
+    var p=currentPlayer();if(mode==='solo'&&!p.isAI)recordHumanTurn();moving=true;
     if(mode==='multi'&&role==='host'&&session)session.broadcast({type:'moveFx',playerId:p.id,path:path});
     await animatePawnPath(path,p);
-    p.pos={r:r,c:c};moving=false;buzz(12);checkCollectionAndEnd();
+    p.pos={r:r,c:c};if(path.length>1)recordApproach(p);moving=false;buzz(12);checkCollectionAndEnd();
   }
   function requestMove(r,c){
     if(!canControlTurn()||state.phase!=='move')return;
@@ -2974,18 +2993,20 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
   function checkCollectionAndEnd(){
     var p=currentPlayer(),target=currentTarget(p),cell=state.board[p.pos.r][p.pos.c],collected=false;
     if(target&&cell.relic&&cell.relic.id===target.id){
-      p.collected.push(target);p.targetIndex++;collected=true;
+      p.collected.push(target);p.targetIndex++;collected=true;if(mode==='solo'&&p.id===localPlayerId)bestApproach=0;
       if(mode==='local'||p.id===localPlayerId)showToast('Treasure found · '+target.name,target.asset);
       else showToast(p.name+' found a relic');
       buzz(35);if(p.id===localPlayerId)mazeTone(880);
     }
     if(!currentTarget(p)&&p.pos.r===p.home.r&&p.pos.c===p.home.c){
+      if(mode==='solo'&&!p.isAI)recordHumanTurn();
       state.winnerId=p.id;state.turnDeadline=0;targetRevealed=false;renderAll();publishState();return;
     }
     endTurn();
   }
   function endTurn(){
     if(!state.players.length||state.winnerId)return;
+    if(mode==='solo'&&!isAITurn())recordHumanTurn();
     state.turnDeadline=0;targetRevealed=false;timerEnding=false;lastTimerCue=null;
     state.current=(state.current+1)%state.players.length;state.phase='shift';
     if(mode==='local')showHandoff();
@@ -3092,7 +3113,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
     if(!state.winnerId){$('winner').classList.add('hidden');return}
     var p=state.players.find(function(x){return x.id===state.winnerId});if(!p)return;
     $('winnerName').textContent=p.name+' wins!';$('winner').classList.remove('hidden');
-    var own=ownPlayer();if(mode==='solo'&&own&&!finished){finished=true;var won=p.id===own.id, n=own.collected.length, length=state.targetCount, mult={easy:1,medium:1.25,hard:1.5}[state.aiSkill]||1, efficiency=won?Math.round(200*Math.min(1,length/Math.max(1,humanTurns))):0, score=Math.round((600*n/length+(won?400:0)+efficiency)*mult*(1+(length-3)*.1));if(launch.get('elfManaged')==='1'&&launch.get('elfDemo')!=='1'&&window.parent!==window)window.parent.postMessage({type:'elflympics-finish',version:1,game:'shift-in-maze',attemptId:launch.get('elfAttempt'),score:score,details:{relics:n,target:length,won:won?1:0,turns:humanTurns,skipped:timedOut,efficiency:efficiency,difficulty:state.aiSkill}},location.origin);}
+    var own=ownPlayer();if(mode==='solo'&&own&&!finished){finished=true;var won=p.id===own.id,n=own.collected.length,length=state.targetCount,result=mazeCompetitionScore(n,length,won,humanTurns,timedOut,humanElapsed,bestApproach,state.aiSkill);if(launch.get('elfManaged')==='1'&&launch.get('elfDemo')!=='1'&&window.parent!==window)window.parent.postMessage({type:'elflympics-finish',version:1,game:'shift-in-maze',attemptId:launch.get('elfAttempt'),score:result.score,details:{relics:n,target:length,won:won?1:0,turns:humanTurns,skipped:timedOut,efficiency:result.efficiency,elapsed:Math.round(humanElapsed/100)/10,difficulty:state.aiSkill}},location.origin);}
   }
   function renderAll(){
     if(!state.players.length)return;
