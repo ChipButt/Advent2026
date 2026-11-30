@@ -200,3 +200,9 @@
 #demoCaptionArea{align-self:center}
 @media(max-width:350px){.elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) .entry-heading{grid-template-columns:40px minmax(0,1fr) 40px;column-gap:2px}.elf-frost-ui .entry-heading #demoNav button.iconButton{width:40px;min-width:40px}}
 @media(max-height:650px){.elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) #eventName{font-size:clamp(16px,5vw,24px)!important}.elf-frost-ui .entry-flow:has(#entryHow:not([hidden])) #entryStepTitle{font-size:13px!important}}
+
+/* Frostpeak in-race help: same elf demonstration, no launch controls. */
+#entryHelpClose[hidden],#eventDialog[data-ski-help="true"] #entryBack[hidden],#eventDialog[data-ski-help="true"] #demoNav[hidden]{display:none!important}
+.elf-frost-ui #eventDialog[data-ski-help="true"] .entry-footer{display:none!important}
+.elf-frost-ui #eventDialog[data-ski-help="true"] .entry-heading{position:relative;grid-template-columns:44px minmax(0,1fr) 44px}
+.elf-frost-ui #entryHelpClose:not([hidden]){grid-column:3;grid-row:2;justify-self:end;align-self:center;width:40px;min-width:40px;height:40px;min-height:40px;display:grid;place-items:center;padding:0 0 4px!important;font-size:27px;line-height:1;cursor:pointer}

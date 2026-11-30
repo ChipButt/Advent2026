@@ -22,7 +22,7 @@ const games=[
  },
  {
   "key": "tiny-ski-run",
-  "name": "Tiny Ski Run",
+  "name": "Frostpeak Downhill",
   "path": "tiny-ski-run",
   "desc": "Race down the festive ski course.",
   "measure": "points",
@@ -760,10 +760,10 @@ function warmAdjacent(){
  for(const t of targets)if(t!==demoStep||!demoAtGoal)makeWarmDemo(g,seed,t);
 }
 function playGoal(data){
- const token=demoSerial,goal=raceHelp?"Complete the picture as quickly as you can. Harder puzzles and more pieces earn more points.":entryGoals[state.selected.game.key];
+ const token=demoSerial,goal=raceHelp&&state.selected.game.key==="jigsaw"?"Complete the picture as quickly as you can. Harder puzzles and more pieces earn more points.":entryGoals[state.selected.game.key];
  demoStep=Number(data.id)||demoStep+1;demoTotal=demoStep;demoPending=0;demoAtGoal=true;updateDemoNav();warmAdjacent();
  demoCaption={text:goal,anchor:null};setDemoFocus(activeDemo?.frame,demoCaption);fitEntryDemo();void guidedStep(demoCaption).then(()=>{
-  if(token!==demoSerial||state.selected?.step!=="how"||demoManual||demoPending)return;
+  if(token!==demoSerial||state.selected?.step!=="how"||demoManual||demoPending||eventModal.dataset.skiHelp==="true")return;
   demoTimeout=setTimeout(()=>{if(token===demoSerial&&state.selected?.step==="how"&&!demoManual&&!demoPending)startEntryDemo(1,false,true);},Math.max(4200,Math.min(6500,1800+goal.length*45)));
  });
 }
@@ -901,10 +901,15 @@ function closeRaceHelp(){
  const {previous, race}=raceHelp;raceHelp=null;
  stopEntryDemo();if(eventModal.open)eventModal.close();
  state.selected=previous;$("entryBack").textContent="Back";
- if(state.race===race&&!race.done)$("raceSettings").focus({preventScroll:true});
+ delete eventModal.dataset.skiHelp;
+ $("entryHelpClose").hidden=true;$("entryBack").hidden=false;
+ if(state.race===race&&!race.done){
+  if(race.game.key==="tiny-ski-run")$("raceFrame").contentWindow?.postMessage({type:"elflympics-how-to-close",game:race.game.key},location.origin);
+  $("raceSettings").focus({preventScroll:true});
+ }
 }
 function openRaceHelp(r){
- if(!r||r!==state.race||r.done||r.game.key!=="jigsaw"||raceHelp||eventModal.open)return;
+ if(!r||r!==state.race||r.done||!["jigsaw","tiny-ski-run"].includes(r.game.key)||raceHelp||eventModal.open)return;
  raceHelp={previous:state.selected,race:r};
  state.selected={game:r.game,day:r.day,step:"how"};
  $("eventEyebrow").textContent="EVENT "+String(r.day).padStart(2,"0");
@@ -912,6 +917,8 @@ function openRaceHelp(r){
  $("entryHow").hidden=false;$("demoNav").hidden=false;$("entrySetup").hidden=true;
  $("entryModes").hidden=true;$("entryStart").hidden=true;$("eventStatus").hidden=true;
  $("entryStepTitle").textContent="How to play";$("entryBack").textContent="Back to game";
+ const ski=r.game.key==="tiny-ski-run";
+ if(ski){eventModal.dataset.skiHelp="true";$("entryHelpClose").hidden=false;$("entryBack").hidden=true;$("demoNav").hidden=true;}
  eventModal.showModal();startEntryDemo();
  if(!activeDemo){$("demoLoading").textContent="Loading demonstration…";$("demoLoading").hidden=false;}
  $("entryStepTitle").focus({preventScroll:true});
@@ -1112,7 +1119,7 @@ async function finishedGame(event){
  const r=state.race;
  if(!r||event.origin!==location.origin||event.source!==$("raceFrame").contentWindow)return;
  const payload=event.data;
- if(payload?.type==="elflympics-how-to"&&payload.game==="jigsaw"&&r.game.key==="jigsaw"&&!r.done){openRaceHelp(r);return;}
+ if(payload?.type==="elflympics-how-to"&&payload.game===r.game.key&&["jigsaw","tiny-ski-run"].includes(r.game.key)&&!r.done){openRaceHelp(r);return;}
  if(payload?.type==="elflympics-invaders-hud"&&r.game.key==="santa-invaders"&&payload.game===r.game.key&&!r.done){
   if(Number.isFinite(payload.score)&&payload.score>=0&&payload.score<=1000000000&&Number.isInteger(payload.lives)&&payload.lives>=0&&payload.lives<=3){
    const score=$("invadersRaceScore"),lives=$("invadersRaceLives");
@@ -1205,7 +1212,7 @@ $("resetPassword").onclick=async()=>{
 };
 $("practiceButton").onclick=()=>entryChooseMode("practice");
 $("officialButton").onclick=()=>entryChooseMode("event");
-$("entryBack").onclick=entryBack;$("startEventButton").onclick=entryStart;$("raceRetryBack").onclick=exitRace;
+$("entryBack").onclick=entryBack;$("entryHelpClose").onclick=closeRaceHelp;$("startEventButton").onclick=entryStart;$("raceRetryBack").onclick=exitRace;
 $("eventDialog").addEventListener("cancel",e=>{e.preventDefault();entryBack();});
 $("quitRace").onclick=exitRace;
 $("raceSettings").onclick=()=>{const r=state.race;if(!r||r.done)return;const selector=sharedRaceHeaders[r.game.key]?.[1];if(selector)$("raceFrame").contentDocument?.querySelector(selector)?.click();};
