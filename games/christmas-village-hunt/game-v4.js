@@ -91,6 +91,8 @@ function buildRescueTerrain(){
  for(const [z,h] of [[22.2,1.05],[19.3,2.2],[16.4,3.4],[13.5,4.5]])step(22.5,z,h,2.8,2.9);
  step(19.5,13.5,5.3,2.7,2.8);
  step(16.5,13.5,6.8,2.65,2.7);
+ step(-8.8,22.2,3.4,3.4,3.4,true);step(-8.8,18.8,2.15,3.4,3.4,true);step(-8.8,15.4,1.05,3.4,3.4,true);
+ step(10.7,13.5,3.9,2.8,2.8);step(7.9,13.5,2.65,2.8,2.8);step(7.9,16.3,1.35,2.8,2.8);
  // Keep the routes free of randomly positioned tree geometry.
  for(let i=treeSites.length-1;i>=0;i--){
   const [x,z]=treeSites[i];
@@ -206,7 +208,7 @@ function buildCottage(x,z,variant=0,rot=0){
  snowbank.scale.y=.32;
  // Collide with actual walls, not roof or porch overhang.
   const turned=Math.abs(Math.sin(rot))>.7;
-  const house={x,z,hx:turned?3.3:3.9,hz:turned?3.9:3.3,group:g,opacity:1,parts:[]};
+  const house={x,z,hx:turned?3.3:3.9,hz:turned?3.9:3.3,group:g,baseX:x,baseZ:z,dx:Math.sin(rot),dz:Math.cos(rot),opacity:1,parts:[]};
   g.traverse(part=>{
    if(!part.isMesh)return;
    const unique=m=>{const c=m.clone();c.transparent=true;c.depthWrite=true;return c;};
@@ -218,7 +220,9 @@ function buildCottage(x,z,variant=0,rot=0){
 }
 function lamp(x,z){
  const g=new THREE.Group();g.position.set(x,0,z);world.add(g);
+ cylinder(g,M.iron,0,.13,0,.26,.26);
  cylinder(g,M.iron,0,1.55,0,.11,3.1);
+ treeBlockers.push({x,z,radius:.26,height:4.2});
  box(g,M.iron,0,3.15,0,.75,.18,.75);
  box(g,M.glass,0,3.49,0,.48,.64,.48);
  box(g,M.iron,0,3.85,0,.78,.12,.78);
@@ -252,6 +256,7 @@ function snowSurface(){
  for(const [x,z] of [[-28,-28],[28,-28],[-28,28],[28,28],[0,31],[-7,0],[7,0]]){
   const g=new THREE.Group();g.position.set(x,0,z);world.add(g);
   cylinder(g,M.wood,0,.3,0,.55,.6);
+ treeBlockers.push({x,z,radius:.55,height:.75});
   ball(g,M.snowLight,0,.65,0,.5).scale.y=.3;
  }
  stamp(world,'NORTH POLE',0,2.55,-31,5.4);
@@ -476,14 +481,17 @@ async function loadActor(kind,x,z,height=2.15,enemy=0){
  });
  const group=new THREE.Group();group.position.set(x,0,z);
  const face=new THREE.Group();face.rotation.y=Math.PI;face.add(asset);group.add(face);scene.add(group);
- if(enemy){
-  const hat=new THREE.Group();hat.position.y=height*.91;face.add(hat);
-  const dark=mat(enemy>2?'#a9273e':'#412448'),fur=mat('#dce5d6');
-  cylinder(hat,fur,0,.035,0,.31,.115);
-  const cap=cone(hat,dark,.06,.30,0,.3,.55);cap.rotation.z=-.28;
-  ball(hat,fur,.15,.54,0,.095);
-  // Tie the hat to the existing animated head bone when the rig exposes one.
-  let head=null;asset.traverse(n=>{if(!head&&n.isBone&&/head/i.test(n.name))head=n;});
+ // Avoid a double hat. Replace only independently identifiable headwear.
+ let oldHat=false,head=null;
+ asset.traverse(n=>{
+  if(!head&&n.isBone&&/head/i.test(n.name))head=n;
+  if(n.isMesh&&/^(?:.*[_ .-])?(?:hat|cap|headwear)(?:[_ .-].*)?$/i.test(n.name)&&!n.isSkinnedMesh){n.visible=false;oldHat=true;return;}
+  if(n.isMesh)for(const m of (Array.isArray(n.material)?n.material:[n.material]))if(/hat|headwear|cap/i.test(m.name||'')){m.visible=false;oldHat=true;}
+ });
+ if(oldHat){
+  const hat=new THREE.Group();hat.position.set(0,height*.86,0);face.add(hat);
+  const color=mat(enemy?'#78264e':'#c82f37'),fur=mat('#fff4e0');
+  cylinder(hat,fur,0,.035,0,.32,.12);const cap=cone(hat,color,.06,.30,0,.31,.56);cap.rotation.z=-.32;ball(hat,fur,.16,.54,0,.105);
   if(head){group.updateMatrixWorld(true);head.attach(hat);}
  }
  const mixer=a.animations.length?new THREE.AnimationMixer(asset):null;
@@ -562,7 +570,7 @@ function canWalk(x,z,r=.38,foot=0){
  }
  for(const t of treeBlockers){
   const dx=x-t.x,dz=z-t.z;
-  if(dx*dx+dz*dz<(t.radius+r)*(t.radius+r)&&foot<3)return false;
+  if(dx*dx+dz*dz<(t.radius+r)*(t.radius+r)&&foot<(t.height||3))return false;
  }
  return true;
 }
@@ -824,6 +832,24 @@ function endRun(reason){
  }
  finishRun(reason);
 }
+function varyVillage(){
+ for(const b of buildings){b.x=b.baseX;b.z=b.baseZ;b.group.position.set(b.x,0,b.z);}
+ if(state.playMode!=='challenge')return;
+ const shifts=[[-2.3,0],[2.3,0],[0,-2.3],[0,2.3],[0,0]];
+ for(const b of buildings){
+  if(b.baseX===16||(b.baseX===-16&&b.baseZ===16))continue;
+  for(const [ox,oz] of [...shifts].sort(()=>Math.random()-.5)){
+   const x=b.baseX+ox,z=b.baseZ+oz,ex=x+b.dx*4.35,ez=z+b.dz*4.35;
+   if(Math.abs(x)+b.hx>32||Math.abs(z)+b.hz>32||Math.abs(ex)>31||Math.abs(ez)>31)continue;
+   if(treeBlockers.some(t=>Math.abs(t.x-x)<b.hx+t.radius+.3&&Math.abs(t.z-z)<b.hz+t.radius+.3||Math.hypot(t.x-ex,t.z-ez)<t.radius+1))continue;
+   if(platforms.some(t=>Math.abs(t.x-x)<b.hx+t.w/2+.3&&Math.abs(t.z-z)<b.hz+t.d/2+.3||Math.abs(t.x-ex)<t.w/2+.8&&Math.abs(t.z-ez)<t.d/2+.8))continue;
+   if(buildings.some(c=>c!==b&&Math.abs(c.x-x)<c.hx+b.hx+1.8&&Math.abs(c.z-z)<c.hz+b.hz+1.8))continue;
+   b.x=x;b.z=z;b.group.position.set(x,0,z);break;
+  }
+ }
+ const sets=[[[0,17],[0,10]], [[-10,0],[-12,3]], [[10,0],[12,-3]], [[0,-15],[0,-21]]];
+ sets.forEach((a,i)=>{const valid=a.filter(([x,z])=>canWalk(x,z,.85,0));const p=valid[Math.floor(Math.random()*valid.length)]||a[0];missionSites[i]=[...p,0];});
+}
 function resetRun(chosenMode=state.playMode){
  state.playMode=managed?'challenge':typeof chosenMode==='string'?chosenMode:state.playMode;
  state.mode='running';state.time=240;state.elapsed=0;state.score=0;state.gifts=0;state.lives=3;
@@ -851,6 +877,7 @@ function resetRun(chosenMode=state.playMode){
    if(f.swipe)f.swipe.visible=false;
    f.playing='';playAnim(f,'idle');
  });
+ varyVillage();
  gifts.forEach(g=>{g.active=false;g.group.visible=false;});gifts.forEach(activateGift);
  $('startOverlay').classList.add('hidden');$('pauseOverlay').classList.add('hidden');$('endOverlay').classList.add('hidden');
  
@@ -1182,9 +1209,9 @@ function tick(){
   state.deathTime+=dt;
   const p=Math.min(1,state.deathTime/1.18);
   // Physical collapse remains visible even on models that have no death clip.
-  hero.face.rotation.z=p*Math.PI*.47;
-  hero.face.position.y=-p*.35;
   hero.mixer?.update(dt);
+ if(!hero.assetAnimations.some(c=>/death|die|dying|fall/i.test(c.name))){hero.face.rotation.z=p*Math.PI*.47;hero.face.position.y=p*.55;}
+ hero.group.position.y=groundAt(hero.group.position.x,hero.group.position.z);hero.group.updateMatrixWorld(true);const bounds=new THREE.Box3().setFromObject(hero.face,true);if(Number.isFinite(bounds.min.y)&&bounds.min.y<hero.group.position.y+.02)hero.face.position.y+=hero.group.position.y+.02-bounds.min.y;
   if(state.deathTime>=1.55)finishRun('caught');
  }else if(hero){hero.mixer?.update(dt);}
  if(toastSecs>0){toastSecs-=dt;if(toastSecs<=0)$('toast').classList.remove('visible');}
@@ -1244,7 +1271,7 @@ async function boot(){
  $('startBtn').disabled=true;$('startBtn').textContent='LOADING CHRISTMAS ARTWORK...';
  tick();
  try{
-  const actorNames=['Elf','Elf','Elf','Goblin_Male','Goblin_Female'];
+  const actorNames=['Elf','Elf','Elf','Elf','Elf'];
   const actorPromises=actorNames.map((name,i)=>loadActor(name,
    i===0?0:[-25,25,-26,26][i-1],i===0?23:[-17,-17,15,17][i-1],
    i===0?2.25:2.25,i));
