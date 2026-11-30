@@ -44,3 +44,6 @@ Additional source sprites from the same user's Kenney library:
 
 ## Testing limitations
 The game engine was verified through scripted 12-level match/move/cascade simulations and JavaScript syntax checks. Manual Safari visual review, special-effect appearance and device animation performance still need checking before Advent approval.
+
+## V14 Elflympics
+Managed runs use 24 valid moves on the ice challenge, with 1,000 bonus points for clearing all ice. Official boards and refills use a shared date seed; hints, restarts and level selection are disabled. Raw numeric scores use the existing parent message. Standalone levels remain. Smooth transparent vector art and a separate gravity overlay replace the pixel presentation.
