@@ -149,3 +149,11 @@ body.elf-cozy-jigsaw #puzzleStage .boardBackdrop{background:#d2e4ee;box-shadow:i
 
 .artChoices{--art-thumb:clamp(52px,10dvh,90px);height:calc(var(--art-card) + var(--art-card)/2 + 16px)}
 @media(max-height:560px){.artChoices{--art-thumb:clamp(42px,9dvh,56px)}}
+
+/* Compact in-game recall control, separate from the puzzle and tray. */
+body.elf-cozy-jigsaw .raceHud{align-items:center;justify-content:space-evenly;gap:clamp(5px,2vw,16px);padding:4px 7px 5px}
+body.elf-cozy-jigsaw .recall-pieces{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:36px;min-width:72px;padding:4px 8px;border:1px solid #8bb6d1;border-radius:8px;background:linear-gradient(#f7fcff,#cce6f4);box-shadow:inset 0 1px #fff;color:#254e71;font:600 13px Fredoka,system-ui,sans-serif;cursor:pointer;white-space:nowrap}
+body.elf-cozy-jigsaw .recall-pieces span{display:inline;font:inherit}
+body.elf-cozy-jigsaw .recall-pieces:active:not(:disabled){background:#b4d9ee;transform:translateY(1px)}
+body.elf-cozy-jigsaw .recall-pieces:disabled{visibility:hidden}
+@media(max-width:340px){body.elf-cozy-jigsaw .raceHud span{gap:3px}body.elf-cozy-jigsaw .raceHud small{font-size:8px}body.elf-cozy-jigsaw .recall-pieces{min-width:62px;padding-inline:5px;font-size:12px}}

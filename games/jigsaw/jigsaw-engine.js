@@ -337,6 +337,45 @@
       });
     }
 
+    recallLoosePieces(){
+      const l=this.layout;
+      if(!l||this.completed||this.dragging||!this.pieces.length)return 0;
+      const intersectsBoard=p=>p.x-p.pad<l.boardX+l.boardSize&&p.x+p.w+p.pad>l.boardX&&p.y-p.pad<l.boardY+l.boardSize&&p.y+p.h+p.pad>l.boardY;
+      // A piece already snapping correctly is committed, even before its animation ends.
+      const recalled=this.pieces.filter(p=>!p.locked&&!p.anim&&intersectsBoard(p));
+      if(!recalled.length)return 0;
+      const selected=new Set(recalled);
+      const occupied=this.pieces.filter(p=>!selected.has(p)&&!p.locked&&!p.anim);
+      const rnd=mulberry32(hashSeed(this.options.seed+'-recall-'+(this.recallCount=(this.recallCount||0)+1)));
+      let z=Math.max(0,...this.pieces.map(p=>p.z));
+      for(const p of recalled){
+        // Portrait tray is below the frame; landscape tray is beside it.
+        // Keep the entire piece (including tabs) inside that tray and on-screen.
+        const minX=(l.trayX||10)+p.pad;
+        const maxX=l.width-p.w-p.pad-5;
+        const minY=l.trayPiecesTop+p.pad;
+        const maxY=l.height-p.h-p.pad-5;
+        // A tiny viewport may have insufficient room: never move outside the screen.
+        if(maxX<minX||maxY<minY)continue;
+        let best=null,bestCost=Infinity;
+        for(let i=0;i<36;i++){
+          const x=minX+rnd()*(maxX-minX),y=minY+rnd()*(maxY-minY);
+          let cost=0;
+          for(const q of occupied){
+            const ox=Math.max(0,Math.min(x+p.w,q.x+q.w)-Math.max(x,q.x));
+            const oy=Math.max(0,Math.min(y+p.h,q.y+q.h)-Math.max(y,q.y));
+            cost+=ox*oy;
+          }
+          if(cost<bestCost){best={x,y};bestCost=cost;}
+          if(cost===0)break;
+        }
+        p.x=best.x;p.y=best.y;p.z=++z;occupied.push(p);
+      }
+      this.dragCacheReady=false;
+      this.render();
+      return recalled.filter(p=>!intersectsBoard(p)).length;
+    }
+
     restart(increment=true){
       if(increment) this.restartCount++;
       this.completed=false;

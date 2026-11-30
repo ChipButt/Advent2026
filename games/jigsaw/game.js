@@ -22,7 +22,7 @@ let active=(practice&&catalog.find(x=>x.id===launch.get('picture')&&x.difficulty
 const ICON_BASE='../assets/gamebox/kenney/icons/Game Icons/White/2x/',CHECK_EMPTY='../assets/gamebox/kenney/ui/UI Pack/Grey/Double/check_square_grey.png',CHECK_ON='../assets/gamebox/kenney/ui/UI Pack/Green/Double/check_square_color_checkmark.png';
 const format=ms=>{const ticks=Math.max(0,Math.floor(ms/100+1e-9));return String(Math.floor(ticks/600)).padStart(2,'0')+':'+String(Math.floor(ticks/10)%60).padStart(2,'0')+'.'+ticks%10;};
 function paintTime(){const ms=finished!==null?finished:started!==null?performance.now()-started:0;$('raceTime').textContent=format(ms);}
-function setInput(on){canvas.style.pointerEvents=on?'auto':'none';}
+function setInput(on){canvas.style.pointerEvents=on?'auto':'none';$('recallPieces').disabled=!on;}
 function hideBoard(on){canvas.style.visibility=on?'hidden':'visible';}
 function closeMenu(){menu.classList.remove('show');}
 function openMenu(){if(!busy)menu.classList.add('show');}
@@ -99,6 +99,7 @@ function restartPractice(){if(busy||official)return;returnToModes('Choose your c
 difficulty.onchange=()=>{if(!official&&!busy)void selectArt(defaultArt(difficulty.value,preview));};
 pieceCount.onchange=()=>{if(official||busy||!ready)return;grid=validGrid(Number(pieceCount.value));puzzle.setGrid(grid,grid);syncStageArt();updateHeading();showStart('Ready to start.');};
 retry.onclick=()=>{if(!busy)void selectArt(active,false);};
+$('recallPieces').onclick=()=>{if(started===null||finished!==null||busy||menu.classList.contains('show'))return;puzzle.recallLoosePieces();};
 $('menuButton').onclick=openMenu;$('closeMenu').onclick=closeMenu;menu.addEventListener('click',e=>{if(e.target===menu)closeMenu();});start.onclick=begin;
 $('restartButton').onclick=restartPractice;$('winRestart').onclick=restartPractice;$('winHome').onclick=exitToElflympics;
 $('soundButton').onclick=()=>{sound=!sound;puzzle.setSound(sound);updateSoundVisual();};
