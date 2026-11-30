@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#102f3b">
-<meta name="description" content="Snow Shoveller: clear the North Pole, melt snow in the furnace, upgrade your shovel and rescue frozen helpers.">
+<meta name="description" content="Snow Shoveller: clear the North Pole, melt snow in the furnace, upgrade your vacuum and rescue frozen helpers.">
 <title>Snow Shoveller · GameBox</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Nunito:wght@600;700;800;900&display=swap');
@@ -51,11 +51,12 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff0b4;outline-offset:2p
 @media(max-height:555px){.top{height:36px;flex-basis:36px}.back,.round{height:34px;width:36px}.head h1{font-size:23px}.stats{flex-basis:44px}.stat span{margin-top:3px}.bottom{flex-basis:47px}.action{height:42px}.bagBox{bottom:5px}.panel{padding:12px}}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{transition:none!important}}
 .app{background:linear-gradient(160deg,#173e53,#0b2535);gap:5px}.stage{border:1px solid #80aebe;border-bottom:3px solid #376276;border-radius:15px}.stat{border:1px solid #557a8b;border-bottom:2px solid #315469;background:linear-gradient(155deg,#254b5e,#173747);border-radius:9px}.stat span{color:#c5e3ea}.raceHud{display:none;position:absolute;top:28px;left:9px;right:9px;align-items:center;justify-content:space-between;pointer-events:none;font:900 16px 'Barlow Condensed',sans-serif;color:#fff}.raceHud b{padding:3px 9px;border-radius:7px;background:#143b50e8;box-shadow:0 2px 5px #07172560}.raceHud b:last-child{color:#ffe49a}.raceHud.urgent b:first-child{background:#9c3b43}.race-mode .raceHud{display:flex}.race-mode .furnaceTag{top:58px}.race-mode .topScrim{height:85px}.bagBox{background:#123b50e8;border:1px solid #a9dce8;border-bottom:3px solid #245a70}.upgrade{background:linear-gradient(155deg,#2b5c70,#173f53);border:1px solid #7aa6b5;border-bottom:3px solid #264c5d}.panel{background:radial-gradient(ellipse at 50% 0%,#346b7c,#193748 78%);border:1px solid #8ebbc9;border-bottom:4px solid #2d5a6e}.race-mode #resetBtn,.race-mode .top .back,.race-mode #menu .textLink{visibility:hidden}
+.bottom#shopGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;flex:0 0 65px;margin:0;align-items:stretch}.bottom .upgrade{min-height:0;min-width:0;width:100%;padding:5px 2px;gap:1px;align-items:center;text-align:center;justify-content:center;border-radius:9px;background:linear-gradient(#ffdc92,#dc9a39);border:1px solid #fff3c4;border-bottom:3px solid #93642c;color:#412b17;animation:readyGlow 1.6s ease-in-out infinite}.bottom .upgrade .itemName{font:900 clamp(12px,3.6vw,18px)/1 'Barlow Condensed',sans-serif;color:#382511;white-space:nowrap}.bottom .upgrade .itemLevel{font:900 11px/1.1 'Barlow Condensed',sans-serif;color:#69451d}.bottom .upgrade .price{align-self:center;background:none;padding:0;font:900 17px/1 'Barlow Condensed',sans-serif;color:#382511}.bottom .upgrade:disabled{animation:none;background:linear-gradient(#43525b,#303b45);border-color:#617079;border-bottom-color:#253039;filter:none}.bottom .upgrade:disabled span{color:#b6c1c7;background:none}.bottom .upgrade.maxed{opacity:.7}@keyframes readyGlow{50%{box-shadow:inset 0 0 10px #fff3ad,0 0 7px #ffcb68}}@media(prefers-reduced-motion:reduce){.bottom .upgrade{animation:none}}@media(max-height:555px){.bottom#shopGrid{flex-basis:52px}}.furnaceTag:empty{display:none}.mark .vacPack{position:absolute;left:26px;top:8px;width:45px;height:51px;border:3px solid #233f50;border-radius:12px;background:linear-gradient(135deg,#e4f6ff,#6ca8bb);box-shadow:inset 0 -15px #c7f2ff}.mark .vacPack:after{content:"";position:absolute;left:32px;top:15px;width:29px;height:37px;border:6px solid #354f61;border-left:0;border-radius:0 16px 17px 0}
 </style>
 <script src="../shared/instruction-demo.js?v=w11-0"></script></head>
 <body>
 <main class="app">
- <header class="top"><a class="back" href="../" aria-label="Back to GameBox">‹</a><div class="head"><span>CHIP IN GAMES · CHRISTMAS</span><h1>SNOW <b>SHOVELLER</b></h1></div><button class="round" id="menuBtn" aria-label="Open game menu">Ⅱ</button></header>
+ <header class="top"><a class="back" href="../" aria-label="Back to GameBox">‹</a><div class="head"><span>CHIP IN GAMES · CHRISTMAS</span><h1>SNOW <b>VACUUM</b></h1></div><button class="round" id="menuBtn" aria-label="Open game menu">Ⅱ</button></header>
  <section class="stats" aria-label="Game statistics">
   <div class="stat"><span>DISTRICT</span><strong id="level">01</strong></div>
   <div class="stat"><span>COINS</span><strong id="coins" class="coin">0</strong></div>
@@ -63,36 +64,32 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff0b4;outline-offset:2p
   <div class="stat"><span>CLEARED</span><strong id="cleared">0%</strong></div>
  </section>
  <section class="stage" id="stage">
-  <canvas id="world" tabindex="0" role="img" aria-label="Top-down Christmas snow-clearing game. Drag to walk and shovel automatically, or use arrow keys or WASD. Return with snow to the lit furnace to earn coins."></canvas>
+  <canvas id="world" tabindex="0" role="img" aria-label="Top-down Christmas snow-clearing game. Drag to walk and vacuum automatically, or use arrow keys or WASD. Return with snow to the lit furnace to earn coins."></canvas>
   <div class="topScrim"></div>
   <div class="levelBar"><span>SNOW REMOVED</span><div class="track"><i id="progress"></i></div><span id="percent">0%</span></div>
-  <div class="raceHud" id="raceHud"><b id="raceClock">3:00</b><b id="raceScore">0 PTS</b></div><div class="furnaceTag" id="furnaceTag">RETURN TO THE FURNACE TO CASH IN</div>
+  <div class="raceHud" id="raceHud"><b id="raceClock">3:00</b><b id="raceScore">0 PTS</b></div><div class="furnaceTag" id="furnaceTag"></div>
   <div class="toast" id="toast" aria-live="polite"></div>
-  <div class="bagBox" id="bagBox"><div class="bagLine"><span>YOUR SNOW SACK</span><b id="bag">0 / 25</b></div><div class="bagTrack"><i id="bagFill"></i></div></div>
+  <div class="bagBox" id="bagBox"><div class="bagLine"><span>VACUUM CAPACITY</span><b id="bag">0 / 25</b></div><div class="bagTrack"><i id="bagFill"></i></div></div>
  </section>
- <footer class="bottom"><div class="controlsHint"><strong>DRAG TO MOVE</strong>AUTO-SHOVEL · WASD / ARROWS</div><button class="action" id="shopBtn">UPGRADES<small>SHOVELS · SACKS · HELPERS</small></button></footer>
+ <footer class="bottom" id="shopGrid" aria-label="Equipment upgrades"></footer>
 </main>
 <div class="sheet open" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle"><div class="panel">
- <span class="eyebrow">NORTH POLE RESCUE CREW</span><div class="mark" aria-hidden="true"><i class="drift"></i><i class="shovel"></i></div>
- <h2 id="welcomeTitle">SNOW<br><em>SHOVELLER</em></h2>
+ <span class="eyebrow">NORTH POLE RESCUE CREW</span><div class="mark" aria-hidden="true"><i class="drift"></i><i class="vacPack"></i></div>
+ <h2 id="welcomeTitle">SNOW<br><em>VACUUM</em></h2>
  <p>Dig through the drifts, rescue friends trapped in ice and build your own snow-clearing crew. <b>Only snow delivered to the furnace earns coins.</b></p>
- <button class="primary" id="startBtn">START SHOVELLING</button>
- <span class="menuInfo">DRAG TO MOVE · YOUR SHOVEL WORKS AUTOMATICALLY</span>
-</div></div>
-<div class="sheet" id="shop" role="dialog" aria-modal="true" aria-labelledby="shopTitle"><div class="panel">
- <span class="eyebrow">NORTH POLE GEAR SHED</span><h2 id="shopTitle">UPGRADE<br><em>YOUR CREW</em></h2><div class="balance">★ <span id="shopBalance">0</span> COINS</div>
- <div class="shopGrid" id="shopGrid"></div><button class="primary" id="shopClose">BACK TO THE SNOW</button>
+ <button class="primary" id="startBtn">START VACUUMING</button>
+ 
 </div></div>
 <div class="sheet" id="menu" role="dialog" aria-modal="true" aria-labelledby="menuTitle"><div class="panel">
- <span class="eyebrow">SNOW SHOVELLER</span><h2 id="menuTitle">TAKE A<br><em>BREAK</em></h2>
+ <span class="eyebrow">SNOW VACUUM</span><h2 id="menuTitle">TAKE A<br><em>BREAK</em></h2>
  <p id="menuText">Your snow and helpers will be saved on this device.</p>
  <button class="primary" id="resumeBtn">RESUME GAME</button><button class="secondary" id="guideBtn">HOW TO PLAY</button><button class="secondary" id="audioBtn">SOUND: ON</button><button class="danger" id="resetBtn">RESET PROGRESS</button><a class="textLink" href="../">BACK TO GAMEBOX</a>
 </div></div>
 <div class="sheet" id="guide" role="dialog" aria-modal="true" aria-labelledby="guideTitle"><div class="panel">
  <span class="eyebrow">THE NORTH POLE CLEAN-UP</span><h2 id="guideTitle">DIG · MELT<br><em>UPGRADE</em></h2>
- <p>Hold and drag in any direction to move; you shovel snow automatically as you walk. Keyboard: arrow keys or WASD.</p>
- <p>When your sack is full, head back to the glowing furnace. It <b>melts your snow into coins</b>. Buy faster shovels and larger sacks in Upgrades.</p>
- <p>Chop at the ice crystals to free trapped friends. Each helper gathers snow, carries a limited load and automatically returns to the furnace to earn coins for you. Upgrade their pouches and speed too.</p>
+ <p>Hold and drag in any direction to move; you vacuum snow automatically as you walk. Keyboard: arrow keys or WASD.</p>
+ <p>When your vacuum is full, head back to the glowing furnace. It <b>melts your snow into coins</b>. Tap the gold upgrade buttons to buy stronger vacuums and more capacity.</p>
+ <p>Move close to the ice crystals to free trapped friends. Each helper gathers snow, carries a limited load and automatically returns to the furnace to earn coins for you. Upgrade their pouches and speed too.</p>
  <button class="primary" id="guideClose">GOT IT</button>
 </div></div>
 <div class="sheet" id="victory" role="dialog" aria-modal="true" aria-labelledby="victoryTitle"><div class="panel">
@@ -107,12 +104,12 @@ const $=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext(
 const launch=new URLSearchParams(typeof location==='undefined'?'':location.search);
 const managed=launch.get('elfManaged')==='1'&&launch.get('elfDemo')!=='1',demo=launch.get('elfDemo')==='1';
 const RACE_MS=180000;let raceStart=null,finished=false;
-const W=31,H=27,T=42,F={x:5.7,y:5.6},KEY='chipin-snow-shoveller-v1';
+const W=31,H=27,T=42,SUB=12,MW=W*SUB,MH=H*SUB,F={x:5.7,y:5.6},KEY='chipin-snow-shoveller-v1';
 const HEROES=[{id:'Pip',x:12,y:8,level:1,coat:'#d6504e',hat:'#e4c177'},{id:'Merry',x:23,y:10,level:1,coat:'#508f88',hat:'#dfefce'},{id:'Holly',x:11,y:21,level:2,coat:'#bb5d89',hat:'#f1cb8d'},{id:'Jingle',x:26,y:19,level:3,coat:'#d79942',hat:'#e5e8da'},{id:'Noel',x:6,y:19,level:4,coat:'#617ac3',hat:'#e7c28d'}];
-const UPGRADE=[{id:'power',name:'STEEL SHOVEL',desc:'CLEAR SNOW FASTER',base:42,scale:1.78,max:9},{id:'capacity',name:'BIG SNOW SACK',desc:'CARRY MORE SNOW',base:38,scale:1.68,max:10},{id:'pouches',name:'HELPER POUCHES',desc:'BIGGER HELPER LOADS',base:68,scale:1.78,max:8},{id:'boots',name:'ELF SNOW BOOTS',desc:'FASTER HELPERS',base:90,scale:1.86,max:7}];
+const UPGRADE=[{id:'power',name:'SNOW VAC',desc:'CLEAR SNOW FASTER',base:42,scale:1.78,max:9},{id:'capacity',name:'VAC CAPACITY',desc:'CARRY MORE SNOW',base:38,scale:1.68,max:10},{id:'pouches',name:'HELPER PACKS',desc:'BIGGER HELPER LOADS',base:68,scale:1.78,max:8},{id:'boots',name:'HELPER BOOTS',desc:'FASTER HELPERS',base:90,scale:1.86,max:7}];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b,c,d)=>Math.hypot(a-c,b-d),hash=(x,y,n)=>{const s=Math.sin(x*127.17+y*313.21+n*91.37)*43758.5453;return s-Math.floor(s);};
 const fresh=()=>({level:1,coins:0,fraction:0,up:{power:1,capacity:1,pouches:1,boots:1},saved:[],player:{x:F.x+1.4,y:F.y+1.4,dx:1,dy:0,bag:0},snow:[],ice:[]});
-let eventEarned=0;let state=fresh(),helpers=[],initialSnow=1,stageDone=false,running=false,last=0,accSave=0,accHud=0,anim=0;
+let field=new Float32Array(MW*MH),baseline=new Float32Array(MW*MH),snowCanvas=null,snowCtx=null,snowPixels=null,snowDirty=true;let eventEarned=0;let state=fresh(),helpers=[],initialSnow=1,stageDone=false,running=false,last=0,accSave=0,accHud=0,anim=0;
 let cam={x:state.player.x*T,y:state.player.y*T},zoom=1,cw=400,ch=600,dpr=1;
 let touch=null,keys={},particles=[],toastEnd=0,toastText='',audioEnabled=true,audio=null,steam=0,rounding=0;
 function blocked(x,y){return (x<1||y<1||x>=W-1||y>=H-1)||(x>=2&&x<=4&&y>=15&&y<=18)||(x>=24&&x<=28&&y>=3&&y<=6);}
@@ -124,6 +121,7 @@ function generateSnow(){
   if(hash(x+67,y+19,state.level)>.89)v=0;
   state.snow.push(Math.round(v*100)/100);initialSnow+=v;
  }}
+ initField();
  state.ice=HEROES.filter(h=>!state.saved.includes(h.id)&&h.level<=state.level).map(h=>({id:h.id,x:h.x+.5,y:h.y+.5,hp:9+state.level*2,max:9+state.level*2}));
  state.player.x=F.x+1.4;state.player.y=F.y+1.4;state.player.bag=0;
  for(const h of helpers){h.x=F.x+Math.random()*1.5;h.y=F.y+Math.random()*1.5;h.bag=0;h.mode='work';h.target=null;}
@@ -140,7 +138,7 @@ function read(){
   state.saved=Array.isArray(s.saved)?HEROES.filter(h=>s.saved.includes(h.id)).map(h=>h.id):[];
   helpers=state.saved.map((id,i)=>makeHelper(id,F.x+i*.38,F.y+1));
   generateSnow();
-  if(Array.isArray(s.snow)&&s.snow.length===W*H){state.snow=s.snow.map((v,i)=>blocked(i%W,Math.floor(i/W))?0:clamp(Number(v)||0,0,8));}
+  if(Array.isArray(s.snow)&&s.snow.length===W*H){state.snow=s.snow.map((v,i)=>blocked(i%W,Math.floor(i/W))?0:clamp(Number(v)||0,0,8));restoreField(s.field);}
   if(Array.isArray(s.ice)){for(const i of state.ice){const old=s.ice.find(o=>o.id===i.id);if(old)i.hp=clamp(Number(old.hp)||0,0,i.max);}state.ice=state.ice.filter(i=>i.hp>0);}
   if(s.player&&Number.isFinite(s.player.x)&&Number.isFinite(s.player.y)){state.player.x=clamp(s.player.x,1,W-2);state.player.y=clamp(s.player.y,1,H-2);state.player.bag=clamp(Number(s.player.bag)||0,0,cap());}
   if(Array.isArray(s.helpers))for(const h of helpers){const old=s.helpers.find(a=>a.id===h.id);if(old){h.x=clamp(Number(old.x)||F.x,1,W-2);h.y=clamp(Number(old.y)||F.y,1,H-2);h.bag=clamp(Number(old.bag)||0,0,helperCap());h.mode=h.bag>=helperCap()-.01?'deposit':'work';}}
@@ -150,7 +148,7 @@ function read(){
 }
 function save(){
  if(managed||demo)return;
- try{localStorage.setItem(KEY,JSON.stringify({level:state.level,coins:state.coins,fraction:state.fraction,up:state.up,saved:state.saved,player:state.player,snow:state.snow.map(n=>Math.round(n*100)/100),ice:state.ice.map(i=>({id:i.id,hp:i.hp})),helpers:helpers.map(h=>({id:h.id,x:h.x,y:h.y,bag:h.bag})),audio:audioEnabled}));}catch{}
+ try{localStorage.setItem(KEY,JSON.stringify({level:state.level,coins:state.coins,fraction:state.fraction,up:state.up,saved:state.saved,player:state.player,snow:state.snow.map(n=>Math.round(n*100)/100),field:Array.from(field,n=>Math.round(n*10000)),ice:state.ice.map(i=>({id:i.id,hp:i.hp})),helpers:helpers.map(h=>({id:h.id,x:h.x,y:h.y,bag:h.bag})),audio:audioEnabled}));}catch{}
 }
 function makeHelper(id,x,y){const a=HEROES.find(h=>h.id===id);return{id,x,y,dx:1,dy:0,bag:0,mode:'work',target:null,retarget:0,coat:a.coat,hat:a.hat};}
 function remaining(){let r=0;for(const n of state.snow)r+=n;return r;}
@@ -165,48 +163,59 @@ function tone(freq=450){
  }catch{}
 }
 function sparkle(x,y,color,count=6){for(let i=0;i<count;i++)particles.push({x:x*T,y:y*T,vx:(Math.random()-.5)*110,vy:(Math.random()-.5)*110,life:.28+Math.random()*.55,max:.75,r:1.5+Math.random()*3,color});if(particles.length>140)particles.splice(0,particles.length-140);}
-function open(id){running=false;save();$(id).classList.add('open');if(id==='shop')buildShop();if(id==='menu')$('audioBtn').textContent='SOUND: '+(audioEnabled?'ON':'OFF');}
-function close(id){if(finished)return;$(id).classList.remove('open');running=true;last=performance.now();canvas.focus({preventScroll:true});}
+function open(id){running=false;save();$(id).classList.add('open');if(id==='menu')$('audioBtn').textContent='SOUND: '+(audioEnabled?'ON':'OFF');}
+function close(id){if(finished)return;$(id).classList.remove('open');running=true;refreshUpgrades();last=performance.now();canvas.focus({preventScroll:true});}
 function updateHud(){
  const p=progress(),b=state.player.bag,capacity=cap();
  $('level').textContent=String(state.level).padStart(2,'0');$('coins').textContent=state.coins.toLocaleString('en-GB');
  $('helpers').textContent=helpers.length+' / '+HEROES.length;$('cleared').textContent=p+'%';$('progress').style.width=p+'%';$('percent').textContent=p+'%';
  $('bag').textContent=Math.floor(b)+' / '+capacity;$('bagFill').style.width=(100*b/capacity)+'%';$('bagBox').classList.toggle('full',b>=capacity-.05);
  if(managed)$('raceScore').textContent=eventEarned.toLocaleString('en-GB')+' PTS';
- $('furnaceTag').textContent=b>=capacity-.05?'SACK FULL! FIND THE GLOWING FURNACE':'RETURN TO FURNACE TO CASH IN';
+ $('furnaceTag').textContent=b>=capacity-.05?'VACUUM FULL':'';refreshUpgrades();
 }
+let upgradeButtons=[];
 function buildShop(){
- $('shopBalance').textContent=state.coins.toLocaleString('en-GB');
- $('shopGrid').innerHTML='';
+ const grid=$('shopGrid');grid.innerHTML='';upgradeButtons=[];
  for(const u of UPGRADE){
-  const lvl=state.up[u.id],c=cost(u),max=lvl>=u.max,btn=document.createElement('button');btn.type='button';btn.className='upgrade';btn.disabled=max||state.coins<c;
+  const btn=document.createElement('button');btn.type='button';btn.className='upgrade';
   const title=document.createElement('span');title.className='itemName';title.textContent=u.name;
-  const sub=document.createElement('span');sub.className='itemLevel';sub.textContent=(u.id==='power'?(6.6+(lvl-1)*3.1).toFixed(1)+' → '+(6.6+lvl*3.1).toFixed(1)+' snow/sec':u.id==='capacity'?cap()+' → '+(cap()+23)+' capacity':u.id==='pouches'?helperCap()+' → '+(helperCap()+12)+' capacity':'HELPER SPEED +0.43')+' · LV '+lvl;if(max)sub.textContent=u.desc+' · LV '+lvl;
-  const price=document.createElement('span');price.className='price';price.textContent=max?'MAX LEVEL':'★ '+c.toLocaleString('en-GB');
-  btn.append(title,sub,price);
-  btn.addEventListener('click',()=>{if(state.up[u.id]>=u.max||state.coins<cost(u))return;state.coins-=cost(u);state.up[u.id]++;sample('select',.5);save();buildShop();updateHud();});
-  $('shopGrid').appendChild(btn);
+  const sub=document.createElement('span');sub.className='itemLevel';const price=document.createElement('span');price.className='price';
+  btn.append(title,sub,price);grid.appendChild(btn);upgradeButtons.push({u,btn,sub,price});
+  btn.addEventListener('click',()=>{if(!running||finished||state.up[u.id]>=u.max||state.coins<cost(u))return;state.coins-=cost(u);state.up[u.id]++;sample('select',.5);save();updateHud();canvas.focus({preventScroll:true});});
  }
+ refreshUpgrades();
 }
+function refreshUpgrades(){for(const {u,btn,sub,price} of upgradeButtons){const lvl=state.up[u.id],max=lvl>=u.max,c=cost(u);sub.textContent='LV '+lvl;price.textContent=max?'MAX':'★ '+c.toLocaleString('en-GB');btn.disabled=finished||!running||max||state.coins<c;btn.classList.toggle('maxed',max);}}
 function tileIndex(x,y){return y*W+x;}
+function initField(){
+ field=new Float32Array(MW*MH);baseline=new Float32Array(MW*MH);
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const k=Math.floor(y/SUB)*W+Math.floor(x/SUB),i=y*MW+x,v=state.snow[k]/(SUB*SUB);field[i]=baseline[i]=v;}
+ snowDirty=true;
+}
+function restoreField(saved){
+ const base=baseline;field=new Float32Array(MW*MH);
+ const valid=Array.isArray(saved)&&saved.length===field.length;
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=y*MW+x,k=Math.floor(y/SUB)*W+Math.floor(x/SUB);field[i]=valid?clamp(Number(saved[i])/10000||0,0,base[i]):state.snow[k]/(SUB*SUB);}
+ if(valid){state.snow.fill(0);for(let y=0;y<MH;y++)for(let x=0;x<MW;x++)state.snow[Math.floor(y/SUB)*W+Math.floor(x/SUB)]+=field[y*MW+x];}
+ snowDirty=true;
+}
 function harvest(a,rate,dt,radius){
- if(a.bag>=(a===state.player?cap():helperCap())-.005)return 0;
- const maxBag=a===state.player?cap():helperCap(),cx=a.x+a.dx*.55,cy=a.y+a.dy*.55;
- let best=-1,score=Infinity;
- for(let y=Math.max(1,Math.floor(cy-radius));y<Math.min(H-1,Math.ceil(cy+radius));y++)
-  for(let x=Math.max(1,Math.floor(cx-radius));x<Math.min(W-1,Math.ceil(cx+radius));x++){
-   const k=tileIndex(x,y),v=state.snow[k];if(v<=.001)continue;
-   const d=dist(x+.5,y+.5,cx,cy);
-   if(d<radius&&d<score){score=d;best=k;}
-  }
- if(best<0)return 0;
- const old=state.snow[best],amount=Math.min(old,Math.max(0,rate*dt),maxBag-a.bag);
- if(amount<=0)return 0;
- state.snow[best]=old-amount<.005?0:old-amount;a.bag+=amount;
- const tx=(best%W)+.5,ty=Math.floor(best/W)+.5;
- if(Math.random()<.48){for(let n=0;n<3;n++){const life=.32+Math.random()*.22;particles.push({x:tx*T+(Math.random()-.5)*20,y:ty*T+(Math.random()-.5)*16,vx:-a.dx*35+(Math.random()-.5)*90,vy:-30-Math.random()*68,life,max:life,r:2+Math.random()*3.5,color:n===0?'#c8e6f3':'#ffffff'});}if(particles.length>180)particles.splice(0,particles.length-180);}
- if(a===state.player&&performance.now()-scoopAt>230){scoopAt=performance.now();sample('snow-step',.22);}
- return amount;
+ const maxBag=a===state.player?cap():helperCap();a.sucking=false;
+ if(a.bag>=maxBag-.0001||dt<=0)return 0;
+ const cx=a.x+a.dx*.82,cy=a.y+a.dy*.82,r=.72+(a===state.player?(state.up.power-1)*.065:0),candidates=[];
+ let total=0;
+ for(let y=Math.max(0,Math.floor((cy-r)*SUB));y<Math.min(MH,Math.ceil((cy+r)*SUB));y++)for(let x=Math.max(0,Math.floor((cx-r)*SUB));x<Math.min(MW,Math.ceil((cx+r)*SUB));x++){
+  const i=y*MW+x,v=field[i],d=Math.hypot((x+.5)/SUB-cx,(y+.5)/SUB-cy);
+  if(v<=0||d>=r)continue;
+  const weight=Math.min(1,(1-d/r)*4),take=v*weight;candidates.push({i,x,y,v,take});total+=take;
+ }
+ const budget=Math.min(rate*dt,maxBag-a.bag,total);if(budget<=0)return 0;
+ let removed=0;
+ for(const c of candidates){const amount=Math.min(c.v,c.take*budget/total),next=c.v-amount;field[c.i]=next;const actual=c.v-field[c.i],k=Math.floor(c.y/SUB)*W+Math.floor(c.x/SUB);state.snow[k]=Math.max(0,state.snow[k]-actual);removed+=actual;}
+ a.bag=Math.min(maxBag,a.bag+removed);a.sucking=removed>0;snowDirty=true;
+ if(Math.random()<.65){const count=4;for(let n=0;n<count;n++){const c=candidates[Math.floor(Math.random()*candidates.length)],life=.18+Math.random()*.18;particles.push({x:(c.x+.5)*T/SUB,y:(c.y+.5)*T/SUB,vx:0,vy:0,life,max:life,r:1.8+Math.random()*3,color:n%2?'#fff':'#b9e8ff',suction:a});}if(particles.length>180)particles.splice(0,particles.length-180);}
+ if(a===state.player&&performance.now()-scoopAt>230){scoopAt=performance.now();sample('snow-step',.19);}
+ return removed;
 }
 function deposit(a){
  if(a.bag<.05||a.bag<.95&&remaining()>.05)return;
@@ -217,7 +226,7 @@ function deposit(a){
 function findTarget(a){
  let best=null,score=Infinity;
  for(let y=1;y<H-1;y++)for(let x=1;x<W-1;x++){
-  const amount=state.snow[tileIndex(x,y)];if(amount<=.12)continue;
+  const amount=state.snow[tileIndex(x,y)];if(amount<=.00002)continue;
   const xx=x+.5,yy=y+.5;let d=Math.hypot(xx-a.x,yy-a.y)+hash(x,y,state.level)*.7;
   for(const h of helpers)if(h!==a&&h.target&&dist(xx,yy,h.target.x,h.target.y)<2)d+=8;
   if(d<score){score=d;best={x:xx,y:yy};}
@@ -226,10 +235,11 @@ function findTarget(a){
 }
 function move(a,tx,ty,speed,dt){
  const dx=tx-a.x,dy=ty-a.y,d=Math.hypot(dx,dy);
- if(d>.04){a.dx=dx/d;a.dy=dy/d;const step=Math.min(d,speed*dt);a.x=clamp(a.x+a.dx*step,1.2,W-1.2);a.y=clamp(a.y+a.dy*step,1.2,H-1.2);}
+ a.moving=d>.04;if(d>.04){a.dx=dx/d;a.dy=dy/d;const step=Math.min(d,speed*dt);a.x=clamp(a.x+a.dx*step,1.2,W-1.2);a.y=clamp(a.y+a.dy*step,1.2,H-1.2);}
  return d;
 }
 function updateHelper(a,dt){
+ a.moving=false;a.sucking=false;
  const max=helperCap();
  if(a.bag>=max-.01)a.mode='deposit';
  if(a.mode==='deposit'){
@@ -238,7 +248,7 @@ function updateHelper(a,dt){
  }
  if(remaining()<.05&&a.bag>.05){a.mode='deposit';return;}
  a.retarget-=dt;
- if(!a.target||a.retarget<=0||state.snow[tileIndex(Math.floor(a.target.x),Math.floor(a.target.y))]<.08){
+ if(!a.target||a.retarget<=0||state.snow[tileIndex(Math.floor(a.target.x),Math.floor(a.target.y))]<.00002){
   a.target=findTarget(a);a.retarget=.8+Math.random()*.55;
  }
  if(!a.target){if(a.bag>.05)a.mode='deposit';return;}
@@ -273,7 +283,7 @@ function updateRace(now){
 }
 function finishRace(){
  if(finished)return;finished=true;running=false;touch=null;keys={};updateHud();
- for(const id of ['welcome','menu','shop','guide','victory'])$(id).classList.remove('open');
+ for(const id of ['welcome','menu','guide','victory'])$(id).classList.remove('open');
  $('victoryTitle').textContent='TIME UP!';$('victoryInfo').textContent=eventEarned.toLocaleString('en-GB')+' points · '+helpers.length+' helpers rescued';
  $('nextBtn').classList.add('hidden');$('victory').classList.add('open');sample('victory',.5);
  if(window.parent!==window)window.parent.postMessage({type:'elflympics-finish',version:1,game:'snow-shoveller',attemptId:launch.get('elfAttempt'),score:eventEarned,details:{helpers:helpers.length,district:state.level,elapsed:180}},location.origin);
@@ -281,16 +291,17 @@ function finishRace(){
 function tick(dt){
  anim+=dt;steam=Math.max(0,steam-dt);
  const p=state.player,v=controller(),m=Math.hypot(v.x,v.y),filling=p.bag>=cap()-.05;
+ p.moving=m>.08;p.sucking=false;
  if(m>.08){
   p.dx=v.x/m;p.dy=v.y/m;
   const speed=3.55*(filling?.83:1);
   p.x=clamp(p.x+v.x*speed*dt,1.3,W-1.3);p.y=clamp(p.y+v.y*speed*dt,1.3,H-1.3);
  }
- harvest(p,6.6+(state.up.power-1)*3.1,dt,1.35+(state.up.power-1)*.07);
+ if(p.moving)harvest(p,6.6+(state.up.power-1)*3.1,dt,1.35+(state.up.power-1)*.07);
  rescue(dt);
  if(dist(p.x,p.y,F.x,F.y)<1.85)deposit(p);
  for(const h of helpers)updateHelper(h,dt);
- for(let n=particles.length-1;n>=0;n--){const a=particles[n];a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=30*dt;a.life-=dt;if(a.life<=0)particles.splice(n,1);}
+ for(let n=particles.length-1;n>=0;n--){const a=particles[n];if(a.suction){const q=a.suction,tx=(q.x+q.dx*.82)*T,ty=(q.y+q.dy*.82)*T,k=Math.min(1,dt*15);a.x+=(tx-a.x)*k;a.y+=(ty-a.y)*k;}else{a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=30*dt;}a.life-=dt;if(a.life<=0)particles.splice(n,1);}
  cam.x+=(p.x*T-cam.x)*Math.min(1,dt*6);cam.y+=(p.y*T-cam.y)*Math.min(1,dt*6);
  if(!stageDone&&remaining()<=.05&&p.bag<.05&&helpers.every(h=>h.bag<.05)){
   stageDone=true;sample('victory',.5);
@@ -353,18 +364,18 @@ function drawIce(i){
  if(i.hp<i.max*.65){line(x+15,y-23,x+3,y-9,'#e8ffff',2);line(x+3,y-9,x+14,y+3,'#e8ffff',2);}
  round(x-23,y+31,46,7,3,'#153947');round(x-21,y+32,42*i.hp/i.max,5,2,'#fff0a6');
 }
-function drawPerson(x,y,coat,hat,s=1,bag=0){
+function drawPerson(x,y,coat,hat,s=1,bag=0,actor=null){
  ctx.save();ctx.translate(x,y);ctx.scale(s,s);ellipse(3,18,20,8,'#223e5660');
- const walk=Math.sin(anim*11+x*.025)*3;
+ const walk=actor&&actor.moving&&running?Math.sin(anim*11+x*.025)*3:0;
  round(-13,8+walk,11,14,4,'#263b4b');round(3,8-walk,11,14,4,'#263b4b');round(-14,17+walk,13,5,2,'#1a2b3c');round(2,17-walk,13,5,2,'#1a2b3c');
- if(bag>.05){const size=8+Math.min(6,bag/5);ellipse(15,-1,size,size+5,'#574a3d');ellipse(14,-3,size-1,size+3,shade(5,-17,25,12,[[0,'#f1d7ae'],[1,'#9e7952']]));line(9,-12,20,-12,'#785b40',3);ellipse(15,-15,6,3,'#eafaff');}
+ if(actor){const fill=clamp(bag/(actor===state.player?cap():helperCap()),0,1);round(9,-19,21,35,7,'#183b4b');round(11,-17,17,31,5,shade(11,-17,28,14,[[0,'#a5c8d1'],[.35,'#496f82'],[1,'#254454']]));round(14,-13,11,22,3,'#173d54');if(fill>0)round(15,8-20*fill,9,20*fill,2,'#e6faff');round(13,-22,13,6,2,'#bc5145');line(25,-12,25,4,'#e5f5ff',1.2);}
  line(-11,-2,-18,7+walk,coat,9);line(11,-2,18,7-walk,coat,9);ellipse(-18,8+walk,4.7,5,'#f6e5c9');ellipse(18,8-walk,4.7,5,'#f6e5c9');
  round(-14,-12,28,30,10,shade(-15,-10,16,14,[[0,'#ffffff'],[.13,coat],[.8,coat],[1,'#294254']]));
  line(0,-8,0,13,'#223746',1.5);round(-13,8,26,5,2,'#354351');round(-4,7,8,7,2,'#dfbc70');round(-2,9,4,3,1,'#354351');
- ellipse(0,-16,12,12,'#ac765d');ellipse(-1,-18,11.3,10.6,shade(-11,-26,10,-9,[[0,'#ffe2bd'],[1,'#d69978']]));
+ ctx.fillStyle='#e5ac89';ctx.beginPath();ctx.moveTo(-8,-21);ctx.lineTo(-20,-25);ctx.lineTo(-14,-10);ctx.lineTo(-8,-13);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(8,-21);ctx.lineTo(20,-25);ctx.lineTo(14,-10);ctx.lineTo(8,-13);ctx.closePath();ctx.fill();ellipse(0,-16,12,12,'#ac765d');ellipse(-1,-18,11.3,10.6,shade(-11,-26,10,-9,[[0,'#ffe2bd'],[1,'#d69978']]));
  ellipse(-4,-17,1.7,2,'#283a46');ellipse(4,-17,1.7,2,'#283a46');ellipse(-8,-13,2.4,1.5,'#e58b83');ellipse(7,-13,2.4,1.5,'#e58b83');line(-2,-11,2,-11,'#a36858',1.2);
  round(-13,-10,26,6,3,'#f3e2ba');round(7,-8,6,13,2,'#dca95e');
- ctx.fillStyle=shade(-15,-42,13,-22,[[0,'#fff0c1'],[.35,hat],[1,'#8a714c']]);ctx.beginPath();ctx.moveTo(-14,-24);ctx.quadraticCurveTo(-12,-45,1,-42);ctx.quadraticCurveTo(12,-43,15,-26);ctx.closePath();ctx.fill();round(-15,-28,30,8,4,'#fff4dd');ellipse(2,-43,5,5,'#fff8e9');ctx.restore();
+ ctx.fillStyle=shade(-15,-42,13,-22,[[0,'#fff0c1'],[.35,hat],[1,'#8a714c']]);ctx.beginPath();ctx.moveTo(-14,-24);ctx.quadraticCurveTo(-12,-36,2,-44);ctx.quadraticCurveTo(12,-52,19,-44);ctx.quadraticCurveTo(10,-42,12,-34);ctx.lineTo(15,-26);ctx.closePath();ctx.fill();round(-15,-28,30,6,3,'#b8453e');ellipse(19,-44,4,4,'#ffd170');ctx.restore();
 }
 function shade(x,y,x2,y2,stops){const g=ctx.createLinearGradient(x,y,x2,y2);for(const [p,c] of stops)g.addColorStop(p,c);return g;}
 function drawSnow(x,y,v){
@@ -385,6 +396,16 @@ function drawGround(x,y){
  if(near){rect(px,py,T,T,n>.5?'#77919b':'#819ba3');round(px+1,py+1,T-2,T-2,3,n>.5?'#9ab2bd':'#a3bbc3');line(px+3,py+T-3,px+T-4,py+T-3,'#6b8b9b',1);}
  else{rect(px,py,T,T,n>.48?'#8b9c9a':'#90a19f');for(let j=0;j<3;j++){const a=hash(x+j,y,22),b=hash(x,y+j,24);ellipse(px+4+a*34,py+4+b*34,1.5+a*2,.8+b,'#607e8555');}if(n>.65)line(px+8,py+31,px+20,py+29,'#b3c5c1',1);}
 }
+function drawSnowField(){
+ if(!snowCanvas){snowCanvas=document.createElement('canvas');snowCanvas.width=MW;snowCanvas.height=MH;snowCtx=snowCanvas.getContext('2d');snowPixels=snowCtx.createImageData(MW,MH);}
+ if(snowDirty){const data=snowPixels.data;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=y*MW+x,b=baseline[i],f=b>0?clamp(field[i]/b,0,1):0,k=i*4;const edge=y+1<MH&&baseline[i+MW]>0?clamp(field[i+MW]/baseline[i+MW],0,1):0;const rim=Math.max(0,f-edge);data[k]=248-62*rim;data[k+1]=253-36*rim;data[k+2]=255-16*rim;data[k+3]=Math.round(Math.pow(f,.65)*255);}snowCtx.putImageData(snowPixels,0,0);snowDirty=false;}
+ ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(snowCanvas,0,0,W*T,H*T);ctx.restore();
+}
+function drawVacuum(a,size=1){
+ const px=a.x*T,py=a.y*T,nx=px+a.dx*.82*T,ny=py+a.dy*.82*T;
+ ctx.save();ctx.lineCap='round';for(const [color,width] of [['#183748',8],['#708a96',5],['#a4c7d2',2]]){ctx.strokeStyle=color;ctx.lineWidth=width*size;ctx.beginPath();ctx.moveTo(px+22*size,py-15*size);ctx.bezierCurveTo(px+35*size,py+17*size, nx-a.dx*16,ny-a.dy*16,nx,ny);ctx.stroke();}
+ ctx.translate(nx,ny);ctx.rotate(Math.atan2(a.dy,a.dx)+Math.PI/2);const width=(11+(a===state.player?state.up.power:1))*size;round(-width,-8*size,2*width,17*size,4*size,'#16394a');round(-width+1,-7*size,2*width-2,12*size,3*size,shade(-width,-8,width,9,[[0,'#b3dce8'],[.45,'#47768d'],[1,'#26475a']]));round(-width+2,4*size,2*width-4,4*size,2,a.sucking?'#d4f8ff':'#7496a6');ctx.restore();
+}
 function render(){
  if(!canvas.width)return;
  ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -400,19 +421,13 @@ function render(){
  for(let y=ly;y<ry;y++)for(let x=lx;x<rx;x++){
   drawGround(x,y);
  }
- for(let y=ly;y<ry;y++)for(let x=lx;x<rx;x++){
-  const k=tileIndex(x,y);if(state.snow[k]>.006)drawSnow(x,y,state.snow[k]);
- }
+ drawSnowField();
  drawHouse(2.2,15.4,'#aa735e');drawHouse(24.2,3.2,'#bc855f');
  for(const xy of [[2,4],[3,10],[8,24],[17,24],[20,3],[28,14],[27,24],[13,3],[3,23]])drawTree(xy[0],xy[1],.85+hash(xy[0],xy[1],1)*.45);
  drawFurnace();
  for(const i of state.ice)drawIce(i);
- for(const h of helpers)drawPerson(h.x*T,h.y*T,h.coat,h.hat,.82,h.bag);
- const p=state.player;drawPerson(p.x*T,p.y*T,'#d54b4b','#e9c775',1.08,p.bag);
- // The steel blade gives immediate feedback for the direction of travel.
- const sx=p.x*T+p.dx*27,sy=p.y*T+p.dy*27;
- line(p.x*T+6,p.y*T-3,sx,sy,'#674937',6);line(p.x*T+6,p.y*T-4,sx,sy-1,'#d6b07b',3);
- ctx.save();ctx.translate(sx,sy);ctx.rotate(Math.atan2(p.dy,p.dx)+Math.PI/2);const blade=12+state.up.power*.85;round(-blade,-5,blade*2,13,4,'#405b6b');round(-blade+1,-6,blade*2-2,11,3,shade(-blade,-6,blade,7,[[0,'#eaf7fd'],[.5,'#9ac1d5'],[1,'#5d8098']]));line(-blade+2,5,blade-2,5,'#e6f4fb',2);ctx.restore();
+ for(const h of helpers){drawPerson(h.x*T,h.y*T,h.coat,h.hat,.82,h.bag,h);drawVacuum(h,.82);}
+ const p=state.player;drawPerson(p.x*T,p.y*T,'#25845e','#3cae70',1.08,p.bag,p);drawVacuum(p,1.08);
  for(const a of particles){ctx.globalAlpha=clamp(a.life/a.max,0,1);ellipse(a.x,a.y,a.r,a.r*.8,a.color);}ctx.globalAlpha=1;
  ctx.strokeStyle='#d8f5e35b';ctx.lineWidth=6;ctx.strokeRect(3,3,fullW-6,fullH-6);
  ctx.restore();
@@ -440,28 +455,28 @@ window.addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(['arrowup
 window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});window.addEventListener('blur',()=>{keys={};touch=null;save();});window.addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};touch=null;save();}});
 $('startBtn').addEventListener('click',()=>{if(finished||raceStart!==null)return;eventEarned=0;if(managed)raceStart=performance.now();close('welcome');updateRace(performance.now());});
-$('shopBtn').addEventListener('click',()=>open('shop'));$('shopClose').addEventListener('click',()=>close('shop'));
+
 $('menuBtn').addEventListener('click',()=>open('menu'));$('resumeBtn').addEventListener('click',()=>close('menu'));
 $('guideBtn').addEventListener('click',()=>{$('menu').classList.remove('open');$('guide').classList.add('open');});
 $('guideClose').addEventListener('click',()=>{$('guide').classList.remove('open');$('menu').classList.add('open');});
 $('audioBtn').addEventListener('click',()=>{audioEnabled=!audioEnabled;$('audioBtn').textContent='SOUND: '+(audioEnabled?'ON':'OFF');save();});
 $('resetBtn').addEventListener('click',()=>{if(managed||finished)return;if(!confirm('Reset ALL Snow Shoveller coins, upgrades, helpers and districts?'))return;state=fresh();helpers=[];generateSnow();save();$('menu').classList.remove('open');updateHud();running=true;toast('FRESH SNOW · NEW START',2);});
 $('nextBtn').addEventListener('click',()=>{if(managed||finished)return;state.level++;generateSnow();cam.x=state.player.x*T;cam.y=state.player.y*T;save();updateHud();close('victory');toast('DISTRICT '+state.level+' · NEW SNOW!',2.2);});
-if(managed){document.body.classList.add('race-mode');$('welcome').querySelector('p').innerHTML='Clear snow, deliver it to the furnace and rescue helpers. <b>Three minutes. Every coin earned is a point, even when spent on gear.</b>'; $('menuText').textContent='The event clock keeps running while you are in the menu or gear shop.';}
+if(managed){document.body.classList.add('race-mode');$('welcome').querySelector('p').innerHTML='Clear snow, deliver it to the furnace and rescue helpers. <b>Three minutes. Every coin earned is a point, even when spent on gear.</b>'; $('menuText').textContent='The event clock keeps running while you are in the settings menu.';}
 const resumed=read();if(!resumed){state=fresh();helpers=[];generateSnow();save();}
-$('startBtn').textContent=resumed?'CONTINUE SHOVELLING':'START SHOVELLING';
-cam.x=state.player.x*T;cam.y=state.player.y*T;resize();updateHud();requestAnimationFrame(frame);
+$('startBtn').textContent=resumed?'CONTINUE VACUUMING':'START VACUUMING';
+cam.x=state.player.x*T;cam.y=state.player.y*T;resize();buildShop();updateHud();requestAnimationFrame(frame);
 
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startBtn");await d.wait(180);const p=(x,y)=>d.at(x,y,1,1,canvas),mid=p(.5,.55);await d.say("Touch the snow and drag left to move your shoveller left.",mid);await d.gesture(canvas,mid,p(.2,.55),500);await d.say("Drag right to move right. You'll gather snow as you walk.",mid);await d.gesture(canvas,mid,p(.8,.55),500);await d.say("Drag upwards to head further into the snow.",mid);await d.gesture(canvas,mid,p(.5,.22),700);await d.say("Drag down to head back towards the furnace.",mid);await d.gesture(canvas,mid,p(.5,.86),700);await d.say("Return to the glowing furnace with snow in your sack to earn coins.","#furnaceTag");for(let n=0;n<6;n++){const h=state.player,dx=F.x-h.x,dy=F.y-h.y,len=Math.hypot(dx,dy);if(len<1.3)break;await d.gesture(canvas,mid,{x:mid.x+dx/len*80,y:mid.y+dy/len*80,r:16},520)}await d.wait(350);
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startBtn");await d.wait(180);const p=(x,y)=>d.at(x,y,1,1,canvas),mid=p(.5,.55);await d.say("Touch the snow and drag left to move your elf left.",mid);await d.gesture(canvas,mid,p(.2,.55),500);await d.say("Drag right to move right. You'll gather snow as you walk.",mid);await d.gesture(canvas,mid,p(.8,.55),500);await d.say("Drag upwards to head further into the snow.",mid);await d.gesture(canvas,mid,p(.5,.22),700);await d.say("Drag down to head back towards the furnace.",mid);await d.gesture(canvas,mid,p(.5,.86),700);await d.say("Return to the glowing furnace with snow in your vacuum to earn coins.","#furnaceTag");for(let n=0;n<6;n++){const h=state.player,dx=F.x-h.x,dy=F.y-h.y,len=Math.hypot(dx,dy);if(len<1.3)break;await d.gesture(canvas,mid,{x:mid.x+dx/len*80,y:mid.y+dy/len*80,r:16},520)}await d.wait(350);
  const moveTo=async(tx,ty)=>{for(let i=0;i<28;i++){const h=state.player,dx=tx-h.x,dy=ty-h.y,len=Math.hypot(dx,dy);if(len<1.15)return;await d.gesture(canvas,mid,{x:mid.x+dx/len*85,y:mid.y+dy/len*85,r:16},620)}};
- const frozen=state.ice[0];if(frozen){await d.say("Walk up to a frozen helper to break the ice and rescue them.");await moveTo(frozen.x,frozen.y);await d.wait(2400);if(!state.saved.includes(frozen.id))throw Error("Helper rescue not demonstrated");await d.say("Your rescued helper now shovels and delivers snow automatically.","#helpers");await d.wait(1200)}
+ const frozen=state.ice[0];if(frozen){await d.say("Walk up to a frozen helper to break the ice and rescue them.");await moveTo(frozen.x,frozen.y);await d.wait(2400);if(!state.saved.includes(frozen.id))throw Error("Helper rescue not demonstrated");await d.say("Your rescued helper now vacuums and delivers snow automatically.","#helpers");await d.wait(1200)}
  await moveTo(F.x,F.y);await d.wait(350);
  // A later practice state gives enough earned coins to show the actual upgrade controls.
  if(state.coins<cost(UPGRADE[0])+cost(UPGRADE[1])+cost(UPGRADE[2])+cost(UPGRADE[3])){state.coins=cost(UPGRADE[0])+cost(UPGRADE[1])+cost(UPGRADE[2])+cost(UPGRADE[3]);updateHud();await d.say("Once you've saved enough coins, you can improve your equipment and helpers.","#coins")}
- await d.say("Tap Upgrades to open the gear shop.","#shopBtn");await d.tapAction("#shopBtn",()=>$("shopBtn").click());
- const descriptions=["A steel shovel clears snow faster.","A bigger sack carries more snow per trip.","Larger helper pouches carry more snow.","Snow boots make your helpers move faster."];
+ await d.say("Gold upgrade buttons are ready to buy.","#shopGrid");
+ const descriptions=["A stronger vacuum clears snow faster.","More vacuum capacity stores more snow.","Larger helper packs carry more snow.","Snow boots make your helpers move faster."];
  for(let i=0;i<UPGRADE.length;i++){const u=UPGRADE[i],before=state.up[u.id],button=()=>$("shopGrid").children[i];await d.say(descriptions[i]+" Tap to buy the upgrade.",button());await d.tapAction(button(),()=>button().click());await d.wait(350);if(state.up[u.id]!==before+1)throw Error("Upgrade not purchased: "+u.id)}
- await d.say("Tap Close to return to clearing snow.","#shopClose");await d.tapAction("#shopClose",()=>$("shopClose").click());await d.wait(400);
+ await d.say("Keep vacuuming to earn more coins.","#world");await d.wait(400);
 });
 })();
 </script>
