@@ -138,7 +138,10 @@ export function animatedPour({scene,overlay,source,target,fromLayers,toLayers,mo
  const sceneBox=scene.getBoundingClientRect(),s=source.getBoundingClientRect(),d=target.getBoundingClientRect();
  const w=s.width,h=s.height,sw=sceneBox.width,sh=sceneBox.height;
  const start={x:s.left-sceneBox.left,y:s.top-sceneBox.top},dest={x:d.left-sceneBox.left,y:d.top-sceneBox.top};
- const direction=(dest.x+w*.5)-(start.x+w*.5)>=0?1:-1;
+ // Pick the side with enough space for the tilted bottle, especially at edge columns.
+ const targetX=dest.x+d.width*.5;
+ const preferred=targetX-(start.x+w*.5)>=0?1:-1;
+ const direction=preferred===1&&targetX<h*.89?-1:preferred===-1&&sw-targetX<h*.89?1:preferred;
  // Bring the source directly above and just to the side of the receiving neck.
  const finalAngle=direction*1.76, neck={x:0,y:-h*.423};
  const receivingMouth={x:dest.x+d.width*.5,y:dest.y+d.height*.075};
@@ -180,6 +183,9 @@ export function animatedPour({scene,overlay,source,target,fromLayers,toLayers,mo
     ctx.shadowBlur=0;ctx.strokeStyle=colors[color]?.color||"#49bafe";ctx.lineWidth=Math.max(3,w*.057);ctx.stroke();
     curve(ctx,mouth,targetMouth);
     ctx.strokeStyle="#ffffffa8";ctx.lineWidth=Math.max(1.1,w*.018);ctx.stroke();
+    const liquidSurface=dest.y+d.height*(.923-.648*(toLayers.length+moved*flow)/4);
+    ctx.beginPath();ctx.moveTo(targetMouth.x,targetMouth.y);ctx.lineTo(targetMouth.x,liquidSurface);
+    ctx.strokeStyle=colors[color]?.color||"#49bafe";ctx.globalAlpha*=.48;ctx.lineWidth=Math.max(2,w*.036);ctx.stroke();ctx.globalAlpha=a;
     const dx=targetMouth.x-mouth.x,dy=targetMouth.y-mouth.y;
     for(let i=0;i<5;i++){
       const f=(progress*2.3+i*.23)%1;
