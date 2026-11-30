@@ -736,7 +736,11 @@ function entryStart(){
  s.options={difficulty:val("entryDifficulty"),pieces:val("entryPieces"),picture:document.querySelector('input[name=entryPicture]:checked')?.value,ai:val("entryAi"),opponents:val("entryOpponents"),relics:val("entryRelics")};
  launchEntry(s);
 }
-function launchEntry(s){
+async function launchEntry(s){
+ if(workshop&&s.game.key==="word-salad"&&s.mode!=="practice"){
+  const button=$("startEventButton");button.disabled=true;
+  try{const response=await fetch("./games/word-salad/festive-event-preview.json?v=1");if(!response.ok)throw Error("Event puzzle unavailable");const bank=await response.json();const difficulty=({easy:"Easy",medium:"Medium",hard:"Hard"})[s.options?.difficulty]||"Medium";const pool=bank.filter(p=>p.difficulty===difficulty);if(pool.length!==24)throw Error("Event puzzle bank unavailable");const k="elf-word-salad-workshop-preview:"+difficulty;let n=0;try{n=Number(localStorage.getItem(k)||0);if(!Number.isSafeInteger(n)||n<0)n=0;}catch{}if(state.selected!==s)return;try{localStorage.setItem(k,String(n+1))}catch{}openFrame(s.game,"preview",s.day,null,pool[n%pool.length]);}catch(e){toast(e.message);}finally{button.disabled=false;}return;
+ }
  if(workshop){openFrame(s.game,s.mode==="practice"?"practice":"preview");return;}
  if(s.mode==="practice")openFrame(s.game,"practice");else void startOfficial();
 }
@@ -770,7 +774,7 @@ function openEvent(game,day){
  entryShowHow();
  if(!allowed)$("eventStatus").textContent=usedToday(day)?"Today's event attempt has been used. Practice remains available.":"Sign in to enter an event attempt.";
 }
-function openFrame(game,mode,day=null,attemptId=null){
+function openFrame(game,mode,day=null,attemptId=null,wordSaladPuzzle=null){
  const eventDay=day??state.selected?.day;
  if(!Number.isInteger(eventDay)||!isOpen(eventDay)||!eventFor(eventDay)?.is_published||eventFor(eventDay)?.game_key!==game.key){toast("This event is locked.");return;}
  state.race={game,mode,day:eventDay,attemptId,done:false,options:{...state.selected?.options}};
@@ -780,6 +784,8 @@ function openFrame(game,mode,day=null,attemptId=null){
  $("raceLoading").hidden=false;$("raceLoadingText").textContent="Loading event…";$("raceRetryBack").hidden=true;
  $("raceFrame").style.pointerEvents="auto";$("raceFrame").style.visibility="hidden";
  const query=new URLSearchParams({elfMode:mode,elfManaged:"1",elfRaceDate:today()});if(workshop)query.set("elfWorkshop","1");if(attemptId)query.set("elfAttempt",attemptId);
+ $("raceFrame").elfWordSaladPuzzle=game.key==="word-salad"?wordSaladPuzzle:null;
+ if(game.key==="word-salad"&&mode==="practice")query.set("elfPracticeKey",state.session?.user?.id||"local");
  for(const [key,value] of Object.entries(state.race.options))if(value!==undefined)query.set(key,value);
  $("raceFrame").src="./games/"+encodeURIComponent(game.path||game.key)+"/"+(game.entry?encodeURIComponent(game.entry):"")+"?"+query;
  $("eventDialog").close();$("raceDialog").showModal();
@@ -788,13 +794,13 @@ async function startOfficial(){
  const s=state.selected;if(!s?.day||!state.session)return;
  if(!confirm("Start your official race now? This uses today's only attempt in this event, even if you exit before finishing."))return;
  $("startEventButton").disabled=true;$("officialButton").disabled=true;
- try{const r=await rpc("begin_elf_race",{p_day:s.day});await loadPlayer();openFrame(s.game,"official",s.day,r.attempt_id);}catch(e){toast(e.message);if($("eventDialog").open)openEventAgain();}
+ try{const wordSalad=s.game.key==="word-salad";const r=wordSalad?await rpc("begin_word_salad_race",{p_day:s.day,p_difficulty:s.options?.difficulty||"medium"}):await rpc("begin_elf_race",{p_day:s.day});await loadPlayer();openFrame(s.game,"official",s.day,r.attempt_id,wordSalad?r.puzzle:null);}catch(e){toast(e.message);if($("eventDialog").open)openEventAgain();}
 }
 function openEventAgain(){const s=state.selected;if(s){$("eventDialog").close();openEvent(s.game,s.day);}}
 function exitRace(){
  const r=state.race;if(!r)return;
  if(r.mode==="official"&&!r.done&&!confirm("Leave this official race? The daily attempt remains used and will count as an unfinished result."))return;
- $("raceFrame").src="about:blank";$("raceDialog").close();state.race=null;
+ $("raceFrame").elfWordSaladPuzzle=null;$("raceFrame").src="about:blank";$("raceDialog").close();state.race=null;
  if(workshop)openEvent(r.game,r.day);
  if(r.mode==="official")loadPlayer().then(()=>{toast(r.saved?"Official result recorded.":r.done?"Official result was not confirmed saved. Contact the organiser.":"Official attempt used. You can practise or retry tomorrow.");});
 }
