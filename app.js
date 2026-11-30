@@ -1093,7 +1093,7 @@ function displayRaceResults(r,score,details){
   "tiny-ski-run":[["distance","Distance"," m"],["gates","Gates passed",""],["gatePoints","Gate bonus"," pts"]],
   "north-pole-pizzeria":[["served","Served",""],["accepted","Accepted",""],["rejected","Rejected",""],["accuracy","Avg. accuracy","%"],["best","Best cookie"," pts"]],
   "santas-arrow-escape":[["stars","Stars"," / 3"],["arrows","Arrows cleared",""],["total","Total arrows",""]],
-  "christmas-potion-sort":[["levels","Orders completed",""],["potions","Bottles completed",""],["unusedMoves","Unused moves",""],["moves","Moves used",""],["hints","Hints used"," / 3"]],
+  "christmas-potion-sort":[["bottlePoints","Bottle points"," pts"],["orderPoints","Order completion bonus"," pts"],["efficiencyPoints","Unused move bonus"," pts"],["levels","Orders completed",""],["potions","Bottles completed",""],["unusedMoves","Unused moves earned",""],["moves","Moves used",""],["hints","Hints used"," / 3"]],
   "word-salad":[["words","Words found",""],["elapsed","Completion time"," s"],["multiplier","Difficulty multiplier","×"],["hints","Hints used",""],["hintPenalty","Hint deduction","%"]],
   "shift-in-maze":[["relics","Treasures found",""],["target","Treasures required",""],["won","Won",""],["turns","Turns taken",""],["skipped","Turns skipped",""],["efficiency","Efficiency bonus"," pts"]],
   "snow-shoveller":[["helpers","Helpers rescued",""],["district","District reached",""],["elapsed","Time"," s"]],
@@ -1103,6 +1103,10 @@ function displayRaceResults(r,score,details){
  const provisionalUnits={"santas-arrow-escape":"ARROWS CLEARED","snow-shoveller":"COINS EARNED"};
  if(workshop&&provisionalUnits[r.game.key])$("raceResultUnit").textContent=provisionalUnits[r.game.key];
  if(details&&typeof details==="object"){
+ if(r.game.key==="christmas-potion-sort"){
+  const {potions,levels,unusedMoves}=details;
+  if([potions,levels,unusedMoves].every(n=>Number.isSafeInteger(n)&&n>=0))details={...details,bottlePoints:100*potions,orderPoints:500*levels,efficiencyPoints:10*unusedMoves};
+ }
  if(["jigsaw","word-salad","shift-in-maze"].includes(r.game.key)&&["easy","medium","hard"].includes(details.difficulty)){const item=document.createElement("div"),l=document.createElement("small"),v=document.createElement("strong");l.textContent=r.game.key==="jigsaw"?"Image difficulty":r.game.key==="shift-in-maze"?"AI difficulty":"Difficulty";v.textContent=({easy:"Easy",medium:"Medium",hard:"Difficult"})[details.difficulty];item.append(l,v);box.append(item);}
   for(const [key,label,suffix] of schemas[r.game.key]||[]){
    const n=details[key];if(!Number.isFinite(n)||n<0)continue;
@@ -1112,6 +1116,9 @@ function displayRaceResults(r,score,details){
  box.hidden=!box.childElementCount;$("raceResultStats").hidden=box.hidden;
  $("raceFrame").hidden=true;$("raceLoading").hidden=true;$("raceMessage").hidden=true;$("raceResults").hidden=false;$("raceResults").scrollTop=0;$("quitRace").textContent="Done";$("raceSettings").hidden=true;$("quitRace").focus({preventScroll:true});
  $("raceResultBoard").hidden=workshop;
+ if(r.game.key==="christmas-potion-sort"){
+  const result=$("raceResultUnit");result.textContent="GAME POINTS";
+ }
  setRaceResultStatus(r.mode==="official"?"saving":workshop?"preview":"practice",workshop&&provisionalUnits[r.game.key]?"Test metric · scoring pending approval":r.mode==="official"?"Saving official result…":workshop?"Workshop · not ranked":"Practice · not ranked");
  $("raceResultsRefresh").onclick=()=>void refreshRaceResults(r);
 }
