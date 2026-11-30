@@ -26,7 +26,7 @@
 .elf-cozy-jigsaw #howToBack{left:7px;right:auto}
 .elf-cozy-jigsaw #changeMode{min-height:44px}
 .elf-cozy-ui [hidden]{display:none!important}
-.elf-cozy-ui :is(button,a):focus-visible{outline:2px solid #55b7e6!important;outline-offset:2px}
+.elf-cozy-ui a:focus-visible{outline:2px solid #55b7e6;outline-offset:2px}
 
 /* V2: host calendar, training cards, account and standings; preserve existing responsive layout. */
 .elf-cozy-ui :is(.all-events button,.event-card,.feature,.profile-card,.callout,.table-wrap,.empty,.result-panel){
@@ -70,6 +70,8 @@
 .elf-cozy-ui :is(.menuCard,.menu-card,.pause-card,.setupPanel,.handoffCard,.multiWaitCard,.finalScorePanel,.levelsPanel,.winCard,.overlay .dialog,.overlay .panel,.sheet .panel) :is(h1,h2,h3,h4,p,legend){color:var(--elf-cozy-ink)!important;text-shadow:none!important}
 .elf-cozy-ui :is(.kenneyButton,.mainButton,.secondaryButton,.primaryBtn,.secondaryBtn,.modalMain,.modalAlt,.cta,.primary-button,.action-button,.menuBtn,.textBtn,.dangerBtn):disabled{filter:grayscale(.85);opacity:.65}
 
-.elf-cozy-ui :is(button,a):focus:not(:focus-visible){outline:none!important}
+
 .elf-cozy-ui .bottom-nav button:focus-visible .nav-mark{outline:none}
-.elf-cozy-ui .entry-picture:has(input:focus-visible){outline-color:#55b7e6}
+
+
+body.elf-cozy-ui button:focus, body.elf-cozy-ui [role=button]:focus, body.elf-cozy-ui a:is(.primary,.secondary,.ghost,.entry-back):focus, body.elf-cozy-ui .bottom-nav button:focus .nav-mark, body.elf-cozy-ui .entry-picture:has(input:focus-visible) { outline:none!important; }
