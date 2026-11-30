@@ -1,32 +1,60 @@
-/* Snowball Knockdown V3 – fixed-timestep rigid-body physics, no hit counters. */
+/* Snowball Knockdown V4 – fixed-timestep rigid-body physics, no hit counters. */
 (function(root,factory){if(typeof module==="object"&&module.exports)module.exports=factory(require("./matter.min.js"));else root.Knockdown=factory(root.Matter);})(typeof globalThis!=="undefined"?globalThis:this,function(M){
 "use strict";
-const {Engine,Bodies,Body,Composite,Events}=M, W=420,H=600, DT=1000/60, START={x:138,y:463}, FLOOR=570, R=14;
-const rounds=[
- {name:"Opening toss",balls:5,stacks:[{x:305,y:405,rows:3,w:35,h:43}]},
- {name:"The high tower",balls:7,stacks:[{x:302,y:423,rows:4,w:32,h:39}]},
- {name:"Double trouble",balls:8,stacks:[{x:248,y:423,rows:2,w:34,h:42},{x:354,y:344,rows:3,w:29,h:36}]},
- {name:"The balancing act",balls:9,stacks:[{x:295,y:400,rows:4,w:32,h:38,heavy:true},{x:382,y:295,rows:1,w:33,h:42}]},
- {name:"Grand finale",balls:10,stacks:[{x:240,y:426,rows:3,w:29,h:36},{x:355,y:374,rows:4,w:26,h:34,heavy:true}]}
+const {Engine,Bodies,Body,Composite,Events}=M, W=420,H=600, DT=1000/60, START={x:91,y:445}, FLOOR=570, R=14;
+// Seeded procedural course. Official competitors share a daily seed, practice varies per run.
+const banks=[
+ [
+  [{x:300,y:407,shape:[3,2,1],w:34,h:40}],
+  [{x:316,y:392,shape:[4,3,2,1],w:28,h:34}],
+  [{x:278,y:426,shape:[2,2,1],w:32,h:39},{x:377,y:323,shape:[1],w:30,h:37}]
+ ],[
+  [{x:250,y:420,shape:[3,2,1],w:25,h:34},{x:357,y:310,shape:[3,2,1],w:28,h:35}],
+  [{x:315,y:419,shape:[4,3,2,1],w:28,h:35},{x:219,y:286,shape:[1],w:31,h:39}],
+  [{x:243,y:390,shape:[2,2],w:33,h:40},{x:359,y:335,shape:[3,2,1],w:29,h:35}]
+ ],[
+  [{x:230,y:424,shape:[3,2,1],w:23,h:32},{x:338,y:352,shape:[4,3,2,1],w:27,h:32}],
+  [{x:231,y:320,shape:[2,1],w:29,h:36},{x:319,y:420,shape:[4,3,2,1],w:29,h:35},{x:394,y:252,shape:[1],w:26,h:32}],
+  [{x:254,y:421,shape:[3,3,2,1],w:27,h:33},{x:361,y:313,shape:[3,2,1],w:26,h:33}]
+ ],[
+  [{x:222,y:419,shape:[2,2,1],w:27,h:35},{x:304,y:310,shape:[3,2,1],w:24,h:31},{x:382,y:417,shape:[2,2,1],w:25,h:34}],
+  [{x:246,y:424,shape:[4,3,2,1],w:25,h:34},{x:368,y:298,shape:[3,3,2,1],w:26,h:32}],
+  [{x:224,y:306,shape:[2,2,1],w:28,h:34},{x:300,y:427,shape:[3,2,1],w:28,h:36},{x:381,y:334,shape:[2,2,1],w:26,h:32}]
+ ],[
+  [{x:224,y:414,shape:[3,2,1],w:23,h:32},{x:307,y:300,shape:[3,3,2,1],w:24,h:31},{x:385,y:424,shape:[2,2,1],w:25,h:35}],
+  [{x:248,y:419,shape:[4,3,2,1],w:25,h:35},{x:368,y:310,shape:[3,3,2,1],w:26,h:33},{x:213,y:254,shape:[1],w:27,h:34}],
+  [{x:224,y:319,shape:[2,2,1],w:28,h:35},{x:300,y:427,shape:[3,3,2,1],w:26,h:34},{x:382,y:326,shape:[2,2,1],w:25,h:33}]
+ ]
 ];
+function seedFor(value){let h=2166136261;for(const ch of String(value)){h=Math.imul(h^ch.charCodeAt(0),16777619)}return h>>>0;}
+function random(seed){return()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}}
+function roundSpec(index,seed=1){
+ const n=Math.max(0,Math.floor(index)),tier=Math.min(4,Math.floor(n/3)),r=random(seedFor(seed+":"+n)),bank=banks[tier];
+ // Cycle each bank without repeating a blueprint in adjacent rounds.
+ const choice=(n%3+seedFor(seed+":"+tier)%3)%3,base=bank[choice];
+ const pressure=Math.min(10,Math.floor(n/3));
+ const stacks=base.map(st=>({...st,rows:st.shape.length,x:st.x+Math.round(r()*6-3),y:st.y+Math.round(r()*12-6),shelfExtra:Math.min(19,3+pressure*1.5),heavyChance:Math.min(.95,.10+pressure*.075),density:Math.min(2.05,1+pressure*.10),salt:r()}));
+ const target=base.length,balls=Math.max(1, target+2-Math.floor(n/8));
+ return {name:"Round "+(n+1),balls,stacks,tier};
+}
 const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
-function vector(dx,dy){const length=Math.hypot(dx,dy);if(length<15||dx<8||dy>-5)return null;const speed=Math.min(25,length*.24);return {x:dx/length*speed,y:dy/length*speed};}
+function vector(dx,dy){const length=Math.hypot(dx,dy);if(length<15||dx<8||dy>-5)return null;const speed=Math.min(25,length*.285);return {x:dx/length*speed,y:dy/length*speed};}
 function trajectory(v){let x=START.x,y=START.y,vx=v.x,vy=v.y,pts=[];for(let i=1;i<=100;i++){vx*=.998;vy=vy*.998+DT*DT*.001;x+=vx;y+=vy;if(x>W+20||y>FLOOR)break;if(i%4===0)pts.push({x,y});}return pts;}
-function makeRound(index){
- const spec=rounds[index],engine=Engine.create({positionIterations:10,velocityIterations:9,constraintIterations:3,enableSleeping:true});
+function makeRound(index,seed=1){
+ const spec=roundSpec(index,seed),engine=Engine.create({positionIterations:10,velocityIterations:9,constraintIterations:3,enableSleeping:true});
  engine.gravity.y=1;engine.gravity.x=0;
  const floor=Bodies.rectangle(210,FLOOR+13,1000,26,{isStatic:true,friction:.8,label:"ground"});
  const shelves=[],cans=[],events=[];
  for(const st of spec.stacks){
-  const width=st.rows*st.w+5;
+  const width=Math.max(...st.shape)*st.w+st.shelfExtra;
   const body=Bodies.rectangle(st.x,st.y+7,width,14,{isStatic:true,friction:.5,restitution:.08,label:"shelf"});
   shelves.push({body,x:st.x,y:st.y,w:width});
   for(let row=0;row<st.rows;row++){
-   const n=st.rows-row;
+   const n=st.shape[row];
    for(let i=0;i<n;i++){
     const x=st.x+(i-(n-1)/2)*(st.w+.6),y=st.y-st.h/2-row*st.h-.3;
-    const heavy=!!st.heavy&&row===0&&i%2===0;
-    const b=Bodies.rectangle(x,y,st.w,st.h,{density:heavy?.0035:.0022,friction:.38,frictionStatic:.5,frictionAir:.009,restitution:.08,slop:.025,chamfer:{radius:1.6},label:"can"});
+    const heavy=row===0&&((st.salt+i*.61803398875)%1)<st.heavyChance;
+    const b=Bodies.rectangle(x,y,st.w,st.h,{density:(heavy?.0035:.0022)*st.density,friction:.38,frictionStatic:.5,frictionAir:.009,restitution:.08,slop:.025,chamfer:{radius:1.6},label:"can"});
     cans.push({body:b,w:st.w,h:st.h,colour:heavy?3:(row+i)%3,home:st.y,offTicks:0,cleared:false}); 
    }
   }
@@ -77,5 +105,5 @@ function step(s){
 }
 function animate(s){Engine.update(s.engine,DT);}
 function ready(s){return !s.finished&&s.cleared<s.cans.length&&!s.ball&&s.balls>0&&(s.used===0||s.quiet>=5||s.settleTicks>=300);}
-return {W,H,DT,START,FLOOR,R,rounds,vector,trajectory,makeRound,launch,step,animate,ready,points};
+return {W,H,DT,START,FLOOR,R,roundSpec,seedFor,vector,trajectory,makeRound,launch,step,animate,ready,points};
 });
