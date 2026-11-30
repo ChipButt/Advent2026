@@ -21,11 +21,12 @@ let started=null,finished=null,submitted=false,ready=false,busy=true,startedOnce
 let active=(practice&&catalog.find(x=>x.id===launch.get('picture')&&x.difficulty===initialDifficulty))||defaultArt(initialDifficulty,race);
 const ICON_BASE='../assets/gamebox/kenney/icons/Game Icons/White/2x/',CHECK_EMPTY='../assets/gamebox/kenney/ui/UI Pack/Grey/Double/check_square_grey.png',CHECK_ON='../assets/gamebox/kenney/ui/UI Pack/Green/Double/check_square_color_checkmark.png';
 const format=ms=>{const ticks=Math.max(0,Math.floor(ms/100+1e-9));return String(Math.floor(ticks/600)).padStart(2,'0')+':'+String(Math.floor(ticks/10)%60).padStart(2,'0')+'.'+ticks%10;};
-function paintTime(){const ms=finished!==null?finished:started!==null?performance.now()-started:0;$('raceTime').textContent=format(ms);}
+let settingsPausedAt=null;
+function paintTime(){const ms=finished!==null?finished:started!==null?(settingsPausedAt??performance.now())-started:0;$('raceTime').textContent=format(ms);}
 function setInput(on){canvas.style.pointerEvents=on?'auto':'none';$('recallPieces').disabled=!on;}
 function hideBoard(on){canvas.style.visibility=on?'hidden':'visible';}
-function closeMenu(){menu.classList.remove('show');}
-function openMenu(){if(!busy&&!(puzzle.completed&&!win.classList.contains('show')))menu.classList.add('show');}
+function closeMenu(){if(settingsPausedAt!==null){if(started!==null&&finished===null)started+=performance.now()-settingsPausedAt;settingsPausedAt=null;}menu.classList.remove('show');}
+function openMenu(){if(!busy&&!(puzzle.completed&&!win.classList.contains('show'))){if(managed&&started!==null&&finished===null&&settingsPausedAt===null)settingsPausedAt=performance.now();menu.classList.add('show');}}
 function updateSoundVisual(){$('soundState').textContent=sound?'On':'Off';$('soundIcon').src=ICON_BASE+(sound?'audioOn.png':'audioOff.png');$('soundCheck').src=sound?CHECK_ON:CHECK_EMPTY;$('soundButton').dataset.enabled=sound?'true':'false';}
 function syncStageArt(){const l=puzzle.layout;if(!l)return;stage.style.setProperty('--board-x',l.boardX+'px');stage.style.setProperty('--board-y',l.boardY+'px');stage.style.setProperty('--board-size',l.boardSize+'px');}
 function unavailable(){if(!official||startedOnce)return false;if(!attempt)return true;try{return !!sessionStorage.getItem(LOCK_KEY);}catch(_){return false;}}

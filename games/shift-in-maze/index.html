@@ -2354,7 +2354,8 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
   var shiftRequestPending=false;
   var pendingSnapshot=null;
   var targetRevealed=false;
-  var turnTimerInterval=null;
+  var turnTimerInterval=null,settingsPauseAt=null,settingsPauseTotal=0;
+  function turnClock(){return (settingsPauseAt??Date.now())-settingsPauseTotal;}
   var lastTimerCue=null;
   var timerEnding=false;
   var aiTurnTimer=null;
@@ -2445,7 +2446,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
   }
   function startTurnClock(){
     if(mode==='solo'&&!isAITurn())humanTurns++;
-    state.turnDeadline=Date.now()+state.turnDurationSec*1000;
+    state.turnDeadline=turnClock()+state.turnDurationSec*1000;
     lastTimerCue=state.turnDurationSec;
     timerEnding=false;
     ensureTurnTimer();
@@ -2472,7 +2473,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
       timer.classList.remove('timerWarn','timerDanger','timerCue');
       return;
     }
-    var sec=Math.max(0,Math.ceil((state.turnDeadline-Date.now())/1000));
+    var sec=Math.max(0,Math.ceil((state.turnDeadline-turnClock())/1000));
     value.textContent=formatTurnClock(sec);
     timer.classList.toggle('timerWarn',sec<=30&&sec>10);
     timer.classList.toggle('timerDanger',sec<=10);
@@ -2610,7 +2611,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
   }
   function canControlTurn(){
     if(moving||shiftRequestPending||!currentPlayer()||aiRunning||timerEnding||state.winnerId)return false;
-    if(state.turnDeadline&&Date.now()>=state.turnDeadline)return false;
+    if(state.turnDeadline&&turnClock()>=state.turnDeadline)return false;
     return isLocalTurnOwner();
   }
   function showHandoff(){if(mode!=='local')return;var p=currentPlayer();if(!p)return;state.turnReady=false;state.turnDeadline=0;targetRevealed=false;$('handoffName').textContent=p.name;$('handoff').classList.remove('hidden');renderTurnTimer()}
@@ -3114,7 +3115,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
     state.turnDeadline=Math.max(0,Number(s.turnDeadline)||0);
     if(previousCurrent!==state.current)targetRevealed=false;
     state.turnReady=true;shiftRequestPending=false;timerEnding=false;
-    lastTimerCue=state.turnDeadline?Math.max(0,Math.ceil((state.turnDeadline-Date.now())/1000)):null;
+    lastTimerCue=state.turnDeadline?Math.max(0,Math.ceil((state.turnDeadline-turnClock())/1000)):null;
     $('handoff').classList.add('hidden');showView('gameView');ensureTurnTimer();
     if(doRender!==false)renderAll();return true;
   }
@@ -3220,7 +3221,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
       if(msg.type==='action'){
         var active=currentPlayer(),remoteId=source.peer&&source.peer.meta&&source.peer.meta.player&&source.peer.meta.player.id;
         if(!active||remoteId!==active.id||msg.playerId!==active.id)return;
-        if(state.turnDeadline&&Date.now()>=state.turnDeadline)return;
+        if(state.turnDeadline&&turnClock()>=state.turnDeadline)return;
         if(msg.action==='rotate')rotateSpareInternal(Number(msg.delta)<0?-1:1);
         else if(msg.action==='shift'&&['left','right','top','bottom'].indexOf(msg.side)>=0)shiftMazeInternal(msg.side,Number(msg.index));
         else if(msg.action==='move')moveToInternal(Number(msg.r),Number(msg.c));
@@ -3248,8 +3249,8 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
     resetSession(false);stopTurnTimer();cancelAITurn();state.players=[];state.board=[];state.spare=null;state.winnerId=null;state.turnReady=false;state.turnDeadline=0;targetRevealed=false;mode='local';
     $('winner').classList.add('hidden');$('handoff').classList.add('hidden');$('gameMenu').classList.add('hidden');$('multiWaitOverlay').classList.add('hidden');showView('modeView');
   }
-  function openMenu(){renderMenuPlayers();$('gameMenu').classList.remove('hidden');buzz(7)}
-  function closeMenu(){$('gameMenu').classList.add('hidden')}
+  function openMenu(){if(launch.get('elfManaged')==='1'&&mode==='solo'&&settingsPauseAt===null)settingsPauseAt=Date.now();renderMenuPlayers();$('gameMenu').classList.remove('hidden');buzz(7)}
+  function closeMenu(){if(settingsPauseAt!==null){settingsPauseTotal+=Date.now()-settingsPauseAt;settingsPauseAt=null;renderTurnTimer();} $('gameMenu').classList.add('hidden')}
 
   function updateMazeSound(){ $('mazeSound').textContent='Sound: '+(soundOn?'On':'Off');$('mazeSound').setAttribute('aria-pressed',String(soundOn)); }
   $('mazeSound').addEventListener('click',function(){soundOn=!soundOn;try{localStorage.setItem('elf-maze-sound',soundOn?'on':'off')}catch(e){}updateMazeSound();mazeTone(660)});
