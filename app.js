@@ -284,6 +284,7 @@ function friendlyAuthError(err){
  return msg;
 }
 async function signUp(email,password,displayName){
+ displayName=validateCompetitorName(displayName);
  let r;
  try{r=await authRequest("signup?redirect_to="+encodeURIComponent(location.origin+location.pathname),{email,password,data:{display_name:displayName}});}
  catch(err){if(existingSignupError(err))return {kind:"existing",message:signupExistingMessage};throw err;}
@@ -442,11 +443,34 @@ function renderStandings(){
  const posCounts=new Map();state.standings.forEach(r=>posCounts.set(r.position,(posCounts.get(r.position)||0)+1));
  board.innerHTML=table(["Position","Competitor","Championship points","Completed events"],state.standings.map(r=>'<tr class="'+(r.player_id===state.session?.user?.id?"me":"")+'"><td class="num">'+rankCell(r.position,(posCounts.get(r.position)||0)>1)+'</td><td>'+clean(r.display_name)+'</td><td><strong>'+clean(r.total_points)+'</strong></td><td>'+clean(r.events_finished)+'</td></tr>'));
 }
+function validateCompetitorName(value){
+ const name=String(value||"").normalize("NFKC").trim();
+ if([...name].length<3||[...name].length>28||!(/^[\p{L}\p{N}][\p{L}\p{N} ._'’\-]*[\p{L}\p{N}]$/u).test(name))throw Error("Choose a name of 3–28 characters using letters, numbers, spaces, apostrophes, dots, underscores or hyphens.");
+ const map={"0":"o","1":"i","3":"e","4":"a","5":"s","7":"t","@":"a","$":"s"};
+ const words=name.toLowerCase().replace(/[013457@$]/g,c=>map[c]).replace(/[^\p{L}\p{N}]+/gu," "),joined=words.replace(/ /g,"");
+ if(/(^| )(fuck\w*|shit\w*|bitch\w*|cunt\w*|asshole\w*|wanker\w*|twat\w*|dick|dickhead|cock|piss\w*|bastard\w*|slut\w*|whore\w*|nigg\w*|fagg\w*|retard\w*|nazi\w*|pedo\w*|paedo\w*)( |$)/i.test(words)||/(fuck|motherf\w*cker|shit|bitch|asshole|dickhead|wanker|nigger|nigga|faggot|paedophile|pedophile)/i.test(joined)||/^(cunt|twat|slut|whore|cock|dick|piss|nazi)[0-9]*$/i.test(joined))throw Error("Please choose a different competitor name. Offensive or inappropriate names are not allowed.");
+ return name;
+}
+async function saveCompetitorName(e){
+ e.preventDefault();const form=e.currentTarget,button=form.querySelector("button"),status=$("profileNameStatus"),id=state.session?.user?.id;if(!id||workshop)return;
+ button.disabled=true;status.textContent="Saving…";
+ try{
+  const name=validateCompetitorName(form.elements.display_name.value);
+  const data=await api("profiles?id=eq."+encodeURIComponent(id)+"&select=id,display_name",{method:"PATCH",body:{display_name:name},prefer:"return=representation"});
+  if(state.session?.user?.id!==id)return;
+  if(!Array.isArray(data)||data.length!==1||data[0].id!==id)throw Error("Your name could not be saved. Please try again.");
+  state.profile=data[0];homeBoardLast=0;homeUnchanged=0;homeBoardSignature="";homeOverallRows=null;fullBoardLast=0;eventBoardLast=0;
+  updateAuthUI();const current=$("profileNameStatus");if(current)current.textContent="Name updated.";
+  void loadPlayer();toast("Competitor name updated.");
+ }catch(e){if(status.isConnected)status.textContent=e.message||"Unable to save your name.";}
+ finally{button.disabled=false;}
+}
 function renderProfile(){
  const el=$("profileContent");
  if(workshop){el.innerHTML='<div class="profile-card"><h2>Workshop test environment</h2><p>No real accounts, official attempts, or leaderboards are accessible here. Review each game and its visual presentation before approving it.</p></div>';return;}if(!state.session){el.innerHTML='<div class="profile-card"><h2 class="profile-heading">'+icon("profile")+'Your competitor account</h2><p>Create an account to enter official races, retain your results across devices and appear in the championship standings.</p><button class="primary" id="profileSignIn">'+icon("sign-in")+'Create account / sign in</button></div>';el.querySelector("button").onclick=()=>openAuth("register");return;}
  const current=state.attempts?.length||0;
- el.innerHTML='<div class="profile-card"><span class="kicker dark">REGISTERED COMPETITOR</span><h2 class="profile-heading">'+icon("profile")+clean(state.profile?.display_name||state.session.user?.user_metadata?.display_name||"Elflympian")+'</h2><p>Signed in as '+clean(state.session.user?.email||"")+'</p><p>Official attempts recorded: <strong>'+current+'</strong></p><button class="secondary" id="signOut">Sign out</button></div>';
+ el.innerHTML='<div class="profile-card"><span class="kicker dark">REGISTERED COMPETITOR</span><h2 class="profile-heading">'+icon("profile")+clean(state.profile?.display_name||state.session.user?.user_metadata?.display_name||"Elflympian")+'</h2><p>Signed in as '+clean(state.session.user?.email||"")+'</p><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(state.profile?.display_name||state.session.user?.user_metadata?.display_name||"")+'"><p class="profile-name-note">This is the name shown on leaderboards. Your email stays the same.</p><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form><p>Official attempts recorded: <strong>'+current+'</strong></p><button class="secondary" id="signOut">Sign out</button></div>';
+ $("profileNameForm").onsubmit=saveCompetitorName;
  $("signOut").onclick=async()=>{try{await fetch(base+"/auth/v1/logout",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});}catch(_){}state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderClubhouseEvent();void refreshHomeBoards(true);show("profile");};
 }
 function render(){renderCalendar();renderStandings();renderProfile();}
@@ -899,6 +923,45 @@ function openEvent(game,day){
  if(!allowed)$("eventStatus").textContent=usedToday(day)?"Today's event attempt has been used. Practice remains available.":"Sign in to enter an event attempt.";
 }
 // Event 5 uses the existing host race bar instead of a second iframe HUD.
+const sharedRaceHeaders={"north-pole-pizzeria":["header.topbar","#cookieSettings"],"jigsaw":["header.hud","#menuButton"],"tiny-ski-run":["header.hud","#pauseButton","stats"],"word-salad":["header:first-of-type",null],"santa-invaders":["header.hud","#menuButton","stats"],"christmas-potion-sort":["header.top","#menu"],"snowy-sweets":["header.hud","#menuButton"],"workshop-watch":["header.hud","#pauseButton","stats"],"christmas-dash":["header.hud","#pauseBtn","stats"],"ice-links":["header.topbar","#menuBtn"],"snowball-knockdown":["header.top","#pause"],"festive-blocks":["header.hud","#menuButton"],"santas-sorting-shift":["header.topbar","#pauseButton"],"fourfold":["header.nav",null],"snowy-crossing":["header#hud","#pause","stats"],"santas-arrow-escape":["header.hud","#menuBtn","stats"],"block-breaker":["header.hud","#menuButton","stats"],"snow-shoveller":["header.top","#menuBtn"],"gift-bubble-shooter":["header.top","#menuBtn"],"santa-letter-sort":["header.topbar","#pauseButton","stats"],"chimney-drop-in":["header.headbar","#pauseBtn"],"present-stack":["header.top","#pauseButton"],"shift-in-maze":["header#shellHeader","#menuBtn","maze"],"christmas-village-hunt":["header.hud","#pauseBtn","stats"]};
+const sharedRaceStats={"tiny-ski-run":[["Distance","#distance"],["Gates","#gates"],["Score","#currentScore"]],"santa-invaders":[["Score","#score"],["Lives","#lives"]],"workshop-watch":[["Baubles","#moneyHud"],["Presents","#livesHud"],["Score","#scoreHud"]],"christmas-dash":[["Score","#score"],["Gifts","#gifts"],["Distance","#distance"]],"snowy-crossing":[["Steps","#distance"],["Presents","#presents"],["Best","#best"]],"santas-arrow-escape":[["Level","#levelTitle"],["Chapter","#chapterName"]],"block-breaker":[["Level","#levelName"]],"santa-letter-sort":[["Best","#bestScore"]],"shift-in-maze":[["Turn","#turnName"],["Time","#timerValue"]],"christmas-village-hunt":[["Time","#timer"],["Gifts","#gifts"],["Score","#score"],["Lives","#hearts"],["Trees","#treeCount"]]};
+let headerObserver=null;
+function clearSharedRaceHeader(){
+ if(headerObserver){headerObserver.disconnect();headerObserver=null;}
+ $("raceHudMirror").replaceChildren();$("raceHudMirror").hidden=true;$("raceSettings").hidden=true;$("raceSettings").disabled=true;
+}
+function bindSharedRaceHeader(doc,r){
+ if(state.race!==r||r.done)return;
+ clearSharedRaceHeader();
+ const cfg=sharedRaceHeaders[r.game.key];if(!cfg)return;
+ const settings=cfg[1]?doc.querySelector(cfg[1]):null;
+ const host=$("raceHudMirror");
+ const rows=(sharedRaceStats[r.game.key]||[]).map(([label,selector])=>{
+  const source=doc.querySelector(selector);if(!source)return null;
+  const chip=document.createElement("span"),value=document.createElement("strong");chip.append(document.createTextNode(label+" "),value);host.append(chip);return {source,value,chip};
+ }).filter(Boolean);
+ const update=()=>{if(state.race!==r||r.done)return;for(const x of rows){const value=x.source.textContent.trim();if(x.value.textContent!==value)x.value.textContent=value;x.chip.hidden=!value;}host.hidden=!rows.length;};
+ update();if(rows.length){headerObserver=new MutationObserver(update);for(const x of rows)headerObserver.observe(x.source,{subtree:true,childList:true,characterData:true});}
+ const selectors=cfg[2]==="maze"?[cfg[0],"header.gameHud"]:[cfg[0]];
+ for(const selector of selectors){
+  const bar=doc.querySelector(selector);if(!bar)continue;
+  // Keep DOM nodes for existing game handlers; collapse only the audited header, not the board.
+  // Grid tracks explicitly sized by the game are handled without altering other tracks.
+  const parent=bar.parentElement,win=doc.defaultView;
+  if(parent&&win&&parent.firstElementChild===bar){
+   const ps=win.getComputedStyle(parent);
+   if(ps.display.includes("grid")&&ps.gridTemplateRows!=="none"){
+    const rows=ps.gridTemplateRows.split(" ");
+    if(rows.length===2&&rows.every(x=>/^\d+(\.\d+)?px$/.test(x)))parent.style.setProperty("grid-template-rows","0px minmax(0,1fr)","important");
+   }
+  }
+  bar.setAttribute("aria-hidden","true");bar.style.setProperty("height","0","important");bar.style.setProperty("min-height","0","important");bar.style.setProperty("max-height","0","important");bar.style.setProperty("padding","0","important");bar.style.setProperty("margin","0","important");bar.style.setProperty("border","0","important");bar.style.setProperty("overflow","hidden","important");bar.style.setProperty("visibility","hidden","important");bar.style.setProperty("flex","0 0 0","important");bar.style.setProperty("pointer-events","none","important");
+ }
+ if(settings){$("raceSettings").hidden=false;$("raceSettings").disabled=false;settings.tabIndex=-1;
+  if(!selectors.some(s=>doc.querySelector(s)?.contains(settings)))settings.style.setProperty("display","none","important");
+ }
+ doc.defaultView?.dispatchEvent(new doc.defaultView.Event("resize"));
+}
 function setInvadersRaceHeader(active){
  const dialog=$("raceDialog"),head=dialog.querySelector(".race-head");
  dialog.classList.toggle("invaders-active",active);
@@ -916,8 +979,8 @@ function openFrame(game,mode,day=null,attemptId=null,wordSaladPuzzle=null){
  if(!Number.isInteger(eventDay)||!isOpen(eventDay)||!eventFor(eventDay)?.is_published||eventFor(eventDay)?.game_key!==game.key){toast("This event is locked.");return;}
  state.race={game,mode,day:eventDay,attemptId,done:false,options:{...state.selected?.options}};
  $("quitRace").disabled=false;
- $("raceDialog").classList.remove("results-active");$("raceResults").hidden=true;$("raceResultsTable").innerHTML="";$("raceFrame").hidden=false;const potionRace=game.key==="christmas-potion-sort";$("raceDialog").classList.toggle("potion-race",potionRace);$("raceSettings").hidden=!potionRace;$("raceSettings").disabled=true;$("quitRace").textContent=potionRace?"Exit race":"Exit race ×";
- setInvadersRaceHeader(game.key==="santa-invaders");
+ clearSharedRaceHeader();$("raceDialog").classList.remove("results-active");$("raceResults").hidden=true;$("raceResultsTable").innerHTML="";$("raceFrame").hidden=false;const potionRace=game.key==="christmas-potion-sort";$("raceDialog").classList.toggle("potion-race",potionRace);$("raceSettings").hidden=!potionRace;$("raceSettings").disabled=true;$("quitRace").textContent="Exit race";
+ setInvadersRaceHeader(false);
  $("raceTitle").textContent=game.name;$("raceType").textContent=workshop?(mode==="preview"?"EVENT ATTEMPT · WORKSHOP TEST":"PRACTICE · WORKSHOP TEST"):mode==="official"?"OFFICIAL RACE · ATTEMPT RESERVED":"UNLIMITED PRACTICE";
  $("raceMessage").hidden=true;$("raceMessage").textContent="";
  $("raceLoading").hidden=false;$("raceLoadingText").textContent="Loading event…";$("raceRetryBack").hidden=true;
@@ -940,7 +1003,7 @@ function exitRace(){
  const r=state.race;if(!r||r.celebrating)return;
  if(r.mode==="official"&&!r.done&&!confirm("Leave this official race? The daily attempt remains used and will count as an unfinished result."))return;
  state.race=null;
- $("raceDialog").classList.remove("results-active");
+ clearSharedRaceHeader();$("raceDialog").classList.remove("results-active");
  setInvadersRaceHeader(false);
  eventModal.showModal();
  openEvent(r.game,r.day);
@@ -981,7 +1044,7 @@ function setRaceResultStatus(status,message){
  $("raceResultNotice").textContent=message;
 }
 function displayRaceResults(r,score,details){
- setInvadersRaceHeader(false);
+ clearSharedRaceHeader();setInvadersRaceHeader(false);
  $("raceDialog").classList.add("results-active");$("raceDialog").classList.remove("potion-race");$("raceResults").dataset.mode=r.mode;
  $("raceResultEmblem").innerHTML=eventGlyph(r.day);
  $("raceTitle").textContent="Event "+String(r.day).padStart(2,"0")+" · Results";$("raceType").textContent=r.game.name;
@@ -1116,7 +1179,7 @@ $("officialButton").onclick=()=>entryChooseMode("event");
 $("entryBack").onclick=entryBack;$("startEventButton").onclick=entryStart;$("raceRetryBack").onclick=exitRace;
 $("eventDialog").addEventListener("cancel",e=>{e.preventDefault();entryBack();});
 $("quitRace").onclick=exitRace;
-$("raceSettings").onclick=()=>{const r=state.race;if(r?.game.key==="christmas-potion-sort"&&!r.done)$("raceFrame").contentDocument?.getElementById("menu")?.click();};
+$("raceSettings").onclick=()=>{const r=state.race;if(!r||r.done)return;const selector=sharedRaceHeaders[r.game.key]?.[1];if(selector)$("raceFrame").contentDocument?.querySelector(selector)?.click();};
 $("raceDialog").addEventListener("cancel",e=>{e.preventDefault();exitRace();});
 // Remove GameBox-only exit links inside the locally hosted games. Elflympics owns navigation.
 $("raceFrame").addEventListener("load",()=>{
@@ -1136,7 +1199,7 @@ $("raceFrame").addEventListener("load",()=>{
   const label=(a.getAttribute("aria-label")||"")+" "+(a.textContent||"");
   if(/back to gamebox|return to gamebox|gamebox home/i.test(label))a.remove();
  });
- void launchManagedGame(doc,r).then(()=>{if(state.race===r&&r.game.key==="christmas-potion-sort")$("raceSettings").disabled=false;}).catch(e=>{if(state.race!==r)return;$("raceLoadingText").textContent="Unable to start this event. "+e.message;$("raceRetryBack").hidden=false;});
+ void launchManagedGame(doc,r).then(()=>{if(state.race===r)bindSharedRaceHeader(doc,r);}).catch(e=>{if(state.race!==r)return;$("raceLoadingText").textContent="Unable to start this event. "+e.message;$("raceRetryBack").hidden=false;});
 });
 window.addEventListener("message",finishedGame);
 window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void loadPlayer();});
