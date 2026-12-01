@@ -894,11 +894,22 @@ window.addEventListener("message",event=>{
  if(data.type==="elf-demo-error"&&!pendingDemo){clearTimeout(demoTimeout);demoPending=0;updateDemoNav();$("demoLoading").textContent="This demonstration stopped. Try another instruction.";$("demoLoading").hidden=false;}
 });
 eventModal.addEventListener("close",()=>{if(!eventModal.open&&raceHelp){closeRaceHelp();return;}if(!eventModal.open&&!(pendingDemo&&state.selected?.step==="how"))stopEntryDemo();});
+function eventAttemptNotice(day){
+ if(workshop)return [];
+ if(isFinal())return ["The Elflympics event attempts have closed.","Practice remains available."];
+ if(usedToday(day))return ["Today's event attempt has already been used.","Practice remains available.",today()<"2026-12-24"?"Come back tomorrow for another attempt to improve your score.":"Today is the final day of the Elflympics."];
+ return state.session?[]:["Sign in to enter an event attempt."];
+}
+function showEventNotice(lines){
+ const note=$("eventStatus");note.replaceChildren();
+ for(const line of lines){const span=document.createElement("span");span.className="attempt-status-line";span.textContent=line;note.append(span);}
+ note.hidden=!lines.length;
+}
 function entryShowHow(message=""){
  if(!state.selected)return;
  state.selected.step="how";state.selected.mode=null;state.selected.options=null;
  $("entryHow").hidden=false;$("demoNav").hidden=false;$("entrySetup").hidden=true;$("entryModes").hidden=false;$("entryStart").hidden=true;
- $("entryStepTitle").textContent="How to play";$("eventStatus").textContent=message;$("eventStatus").hidden=!message;startEntryDemo();$("entryStepTitle").focus({preventScroll:true});
+ $("entryStepTitle").textContent="How to play";showEventNotice(message?[message]:eventAttemptNotice(state.selected.day));startEntryDemo();$("entryStepTitle").focus({preventScroll:true});
 }
 function entryChooseMode(mode){
  if(raceHelp)return;
@@ -980,7 +991,6 @@ function openEvent(game,day){
  $("practiceButton").disabled=false;$("officialButton").disabled=!allowed;
  $("officialButton").textContent=allowed?"Event Attempt":usedToday(day)?"Event Attempt Used":"Event Attempt";
  entryShowHow();
- if(!allowed)$("eventStatus").textContent=usedToday(day)?"Today's event attempt has been used. Practice remains available.":"Sign in to enter an event attempt.";
 }
 // Event 5 uses the existing host race bar instead of a second iframe HUD.
 const sharedRaceHeaders={"north-pole-pizzeria":["header.topbar","#cookieSettings"],"jigsaw":["header.hud","#menuButton"],"tiny-ski-run":["header.hud","#pauseButton","stats"],"word-salad":["header:first-of-type","#wordSaladSettings"],"santa-invaders":["header.hud","#menuButton","stats"],"christmas-potion-sort":["header.top","#menu"],"snowy-sweets":["header.hud","#menuButton"],"workshop-watch":["header.hud","#pauseButton","stats"],"christmas-dash":["header.hud","#pauseBtn","stats"],"ice-links":["header.topbar","#menuBtn"],"snowball-knockdown":["header.top","#pause"],"festive-blocks":["header.hud","#menuButton"],"santas-sorting-shift":["header.topbar","#pauseButton"],"fourfold":["header.nav",null],"snowy-crossing":["header#hud","#pause","stats"],"santas-arrow-escape":["header.hud","#menuBtn","stats"],"block-breaker":["header.hud","#menuButton","stats"],"snow-shoveller":["header.top","#menuBtn"],"gift-bubble-shooter":["header.top","#menuBtn"],"santa-letter-sort":["header.topbar","#pauseButton","stats"],"chimney-drop-in":["header.headbar","#pauseBtn","stats"],"present-stack":["header.top","#pauseButton"],"shift-in-maze":["header#shellHeader","#menuBtn","maze"],"christmas-village-hunt":["header.hud","#pauseBtn","stats"]};
