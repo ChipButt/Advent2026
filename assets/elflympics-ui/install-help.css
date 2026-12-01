@@ -11,3 +11,6 @@
 #elfInstallClose{min-width:44px;min-height:44px;color:white;background:#b62b40;border:1px solid #f7a3af;border-radius:9px;font:inherit;font-weight:700;padding:6px 12px}
 #elfInstallFrame{flex:1 1 auto;min-height:0;display:block;border:0;width:100%;background:#104637}
 @media(max-width:700px){#elfInstallDialog{width:100vw;height:100dvh;border:0;border-radius:0}}
+
+#elfInstallDialog .install-header{padding:max(4px,env(safe-area-inset-top)) 10px 4px}
+#elfInstallClose{min-height:38px;padding:5px 10px}
