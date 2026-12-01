@@ -342,7 +342,7 @@ async function loadPlayer(){
   if(revision===profileRevision)state.profile=profile?.[0]||null;
   renderAccountHeader();
   state.attempts=attempts||[];
-  state.standings=standings||[];homeOverallRows=state.standings;homeOverallError=false;homeBoardLast=0;homeUnchanged=0;
+  state.standings=standings||[];activeFlagOverride=null;renderAccountHeader();homeOverallRows=state.standings;homeOverallError=false;homeBoardLast=0;homeUnchanged=0;
   renderProfile();renderStandings();renderClubhouseEvent();void refreshHomeBoards(true);
  }catch(e){toast(e.message);}
 }
@@ -451,8 +451,8 @@ async function refreshHomeBoards(force=false){
  homeBoardLast=Date.now();homeBoardBusy=true;homeLiveStatus();
  if(!host.children.length)homeMessage(host,"Loading event standings…");
  try{
-  const eventRequest=g&&isOpen(day)?api("event_standings?select=position,display_name,result,player_id,avatar_config&day=eq."+day+"&order=position.asc"+filter):Promise.resolve([]);
-  const [overall,event]=await Promise.allSettled([api("overall_standings?select=position,display_name,total_points,player_id,avatar_config&order=position.asc"+filter),eventRequest]);
+  const eventRequest=g&&isOpen(day)?api("event_standings?select=position,display_name,result,player_id,avatar_config,team_flag&day=eq."+day+"&order=position.asc"+filter):Promise.resolve([]);
+  const [overall,event]=await Promise.allSettled([api("overall_standings?select=position,display_name,total_points,player_id,avatar_config,team_flag&order=position.asc"+filter),eventRequest]);
   if(token!==homeBoardVersion||state.session?.user?.id!==user||!state.session)return;
   homeFailed=overall.status==="rejected"||event.status==="rejected";
   if(overall.status==="fulfilled"){homeOverallRows=overall.value||[];homeOverallError=false;}else if(homeOverallRows===null&&!state.standings.length)homeOverallError=true;
@@ -470,7 +470,7 @@ function boardInterval(unchanged){return Date.now()-homeLastInteraction>600000?H
 async function refreshFullStandings(force=false){
  if(workshop||!ready||!state.session||document.hidden||state.view!=="standings"||document.querySelector("dialog[open]")||fullBoardBusy||(!force&&Date.now()-fullBoardLast<boardInterval(fullBoardUnchanged)))return;
  const user=state.session.user?.id;fullBoardBusy=true;fullBoardLast=Date.now();
- try{const data=await api("overall_standings?select=position,player_id,display_name,total_points,events_finished,avatar_config&order=position.asc");if(state.session?.user?.id===user){state.standings=data||[];const signature=JSON.stringify(state.standings);fullBoardUnchanged=signature===fullBoardSignature?fullBoardUnchanged+1:0;fullBoardSignature=signature;renderStandings();}}catch(e){$("standingsInfo").textContent="Standings unavailable · retrying.";}finally{fullBoardBusy=false;}
+ try{const data=await api("overall_standings?select=position,player_id,display_name,total_points,events_finished,avatar_config,team_flag&order=position.asc");if(state.session?.user?.id===user){state.standings=data||[];const signature=JSON.stringify(state.standings);fullBoardUnchanged=signature===fullBoardSignature?fullBoardUnchanged+1:0;fullBoardSignature=signature;renderStandings();}}catch(e){$("standingsInfo").textContent="Standings unavailable · retrying.";}finally{fullBoardBusy=false;}
 }
 function renderStandings(){
  renderHomeOverall();
@@ -505,13 +505,15 @@ async function saveCompetitorName(e){
  finally{button.disabled=false;}
 }
 const avatarCache=new Map();
-function portraitMarkup(config,extra=""){
+function portraitMarkup(config,extra="",flag=null){
  if(!window.ElfAvatar)return icon("profile",extra);
- const normalized=ElfAvatar.normalize(config||ElfAvatar.defaults()),key=JSON.stringify(normalized);
- let uri=avatarCache.get(key);if(!uri){uri="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(ElfAvatar.portrait(normalized));if(avatarCache.size>=200)avatarCache.clear();avatarCache.set(key,uri);}
+ const normalized=ElfAvatar.normalize(config||ElfAvatar.defaults()),key=JSON.stringify([normalized,flag?.design||null]);
+ let uri=avatarCache.get(key);if(!uri){uri="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(ElfAvatar.portrait(normalized,flag));if(avatarCache.size>=200)avatarCache.clear();avatarCache.set(key,uri);}
  return '<img class="competitor-avatar '+extra+'" alt="" src="'+clean(uri)+'" decoding="async">';
 }
-function avatarName(row){return '<span class="avatar-name">'+portraitMarkup(row.avatar_config)+'<span>'+clean(row.display_name)+'</span></span>';}
+let activeFlagOverride=null;
+function activeTeamFlag(){if(workshop)return window.ElfTeamFlag?.localRequest("current").current||null;const id=state.session?.user?.id;if(activeFlagOverride?.id===id)return activeFlagOverride.flag;return state.standings.find(x=>x.player_id===id)?.team_flag||null;}
+function avatarName(row){return '<span class="avatar-name">'+portraitMarkup(row.avatar_config,"",row.team_flag)+'<span>'+clean(row.display_name)+'</span></span>';}
 let workshopAvatar=null;try{workshopAvatar=JSON.parse(localStorage.getItem("elflympics-workshop-avatar-v1")||"null");}catch(_){}
 const avatarDialog=document.createElement("dialog");avatarDialog.id="elfAvatarDialog";avatarDialog.className="avatar-dialog";document.body.append(avatarDialog);
 let avatarEditOwner=null,avatarEditFrame=null,avatarEditBusy=false,avatarEditNonce=0,avatarEditClosing=false;
@@ -519,6 +521,7 @@ async function closeAvatarEditor(){
  if(avatarEditBusy||avatarEditClosing||!avatarDialog.open)return;
  const owner=avatarEditOwner,nonce=avatarEditNonce;
  let snap;try{snap=avatarEditFrame?.contentWindow?.ElfAvatarEditor?.snapshot();}catch(_){}
+ if(snap?.flagDraft){avatarEditClosing=true;let discard=false;try{discard=await ElfConfirm.ask({title:"Unsaved team flag",message:"Discard the unfinished flag design?",accept:"Discard",cancel:"Keep Editing",danger:true});}finally{avatarEditClosing=false;}if(!discard||!avatarDialog.open||avatarEditNonce!==nonce||avatarEditOwner!==owner)return;try{avatarEditFrame?.contentWindow?.ElfAvatarEditor?.discardFlagDraft();snap=avatarEditFrame?.contentWindow?.ElfAvatarEditor?.snapshot();}catch(_){}}
  if(!snap?.dirty){avatarDialog.close();return;}
  avatarEditClosing=true;
  try{
@@ -533,7 +536,7 @@ avatarDialog.addEventListener("close",()=>{avatarEditNonce++;avatarEditOwner=nul
 function openAvatarEditor(){
  if(!window.ElfAvatar||(!workshop&&(!state.session||state.profile?.id!==state.session.user?.id)))return;
  avatarEditOwner=workshop?"workshop":state.session.user.id;avatarEditBusy=false;avatarEditClosing=false;avatarEditNonce++;
- avatarDialog.innerHTML='<div class="avatar-dialog-head"><h2>Edit My Elf</h2><button type="button" class="secondary" id="avatarClose">Close</button></div><iframe id="avatarFrame" title="Elf avatar dressing room" src="./assets/elf-avatar/index.html?v=12.1-leg-layers"></iframe>';
+ avatarDialog.innerHTML='<div class="avatar-dialog-head"><h2>Edit My Elf</h2><button type="button" class="secondary" id="avatarClose">Close</button></div><iframe id="avatarFrame" title="Elf avatar dressing room" src="./assets/elf-avatar/index.html?v=13-team-flags"></iframe>';
  avatarEditFrame=$("avatarFrame");$("avatarClose").onclick=closeAvatarEditor;avatarDialog.showModal();
 }
 window.addEventListener("message",async e=>{
@@ -541,7 +544,12 @@ window.addEventListener("message",async e=>{
  const owner=avatarEditOwner,nonce=avatarEditNonce;const valid=()=>avatarDialog.open&&avatarEditNonce===nonce&&(workshop?owner==="workshop":state.session?.user?.id===owner);
  if(!valid())return;
  const reply=data=>avatarEditFrame?.contentWindow?.postMessage(data,location.origin);
- if(e.data?.type==="elf-avatar-ready"){reply({type:"elf-avatar-init",config:workshop?workshopAvatar:state.profile?.avatar_config});return;}
+ if(e.data?.type==="elf-avatar-ready"){reply({type:"elf-avatar-init",config:workshop?workshopAvatar:state.profile?.avatar_config,teamFlag:activeTeamFlag()});return;}
+ if(e.data?.type==="elf-team-request"){
+  const {id,action,payload}=e.data;if(!Number.isSafeInteger(id)||!["current","browse","create","update","fly","join","leave"].includes(action)||avatarEditBusy||avatarEditClosing){reply({type:"elf-team-result",id,ok:false,error:"Team flag editor is busy."});return;}
+  const write=!["current","browse"].includes(action);if(write){avatarEditBusy=true;$("avatarClose").disabled=true;}
+  try{const result=workshop?ElfTeamFlag.localRequest(action,payload):await rpc("elf_team_flags",{p_action:action,p_payload:payload||{}});if(!valid())return;if(result.error)throw Error(result.error);if(write){profileRevision++;profileLoadSerial++;activeFlagOverride={id:owner,flag:result.current};for(const row of state.standings)if(row.player_id===owner)row.team_flag=result.current;for(const row of homeOverallRows||[])if(row.player_id===owner)row.team_flag=result.current;homeBoardLast=0;fullBoardLast=0;eventBoardLast=0;updateAuthUI();renderStandings();if(!workshop)void loadPlayer();}reply({type:"elf-team-result",id,ok:true,result});}catch(err){if(valid())reply({type:"elf-team-result",id,ok:false,error:err.message||"Team flags unavailable."});}finally{if(write&&valid()){avatarEditBusy=false;$("avatarClose").disabled=false;}}return;
+ }
  if(e.data?.type!=="elf-avatar-save"||avatarEditBusy||avatarEditClosing)return;
  await persistAvatar(e.data.config,owner,nonce);
 });
@@ -574,14 +582,14 @@ function rememberMainProfile(id){try{localStorage.setItem(mainProfileKey,id);}ca
 function profileIsMain(id){return workshop?!!previewProfile.main:!!id&&(familyDevice?familyDevice.preferred===id:mainProfileId()===id);}
 function savePreviewProfile(){try{localStorage.setItem(previewProfileKey,JSON.stringify(previewProfile));}catch(_){}}
 function setMainProfile(){if(workshop){previewProfile.main=true;savePreviewProfile();}else{const id=state.session?.user?.id;if(!id)return;rememberMainProfile(id);if(familyDevice)saveFamilyDevice({...familyDevice,preferred:id});}renderProfile();toast("Main profile set for this device.");}
-async function profileSignOut(){if(familyDevice){await openFamilyPicker();return;}try{await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});}catch(_){}state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderClubhouseEvent();void refreshHomeBoards(true);show("profile");}
+async function profileSignOut(){activeFlagOverride=null;if(familyDevice){await openFamilyPicker();return;}try{await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});}catch(_){}state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderClubhouseEvent();void refreshHomeBoards(true);show("profile");}
 function renderProfile(){
  const el=$("profileContent");
  if(!workshop&&!state.session){el.innerHTML='<div class="profile-card"><h2 class="profile-heading">'+icon("profile")+'Your competitor account</h2><button class="primary" id="profileSignIn">'+icon("sign-in")+'Create account / sign in</button></div>';el.querySelector("button").onclick=()=>familyDevice?void openFamilyPicker():openAuth("register");if(familyDevice)addFamilyProfileControls(el);return;}
  const id=workshop?"workshop":state.session.user?.id,name=workshop?previewProfile.name:activeCompetitorName(),config=workshop?workshopAvatar:state.profile?.avatar_config;
  const editing=el.querySelector("#profileNameDetails:not([hidden])");if(editing&&editing.dataset.player===id)return;
  const main=profileIsMain(id),canEdit=workshop||state.profile?.id===id;
- el.innerHTML='<section class="profile-card competitor-card"><div class="competitor-identity"><div class="competitor-circle">'+portraitMarkup(config,"avatar-large")+(main?familyPreferredCrown():"")+'</div><h2 class="competitor-title">'+clean(name)+'</h2></div><div class="competitor-actions"><button class="secondary profile-action" type="button" id="profileNameToggle" aria-expanded="false" aria-controls="profileNameDetails">Change Name</button><div class="profile-name-details" id="profileNameDetails" data-player="'+clean(id)+'" hidden><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(name)+'"><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form></div><button class="secondary profile-action" type="button" id="editElfAvatar"'+(canEdit?"":" disabled")+'>Edit My Elf</button>'+(main?'':'<button class="secondary profile-action" type="button" id="setMainProfile">Set Main Profile for Device</button>')+'</div></section>';
+ el.innerHTML='<section class="profile-card competitor-card"><div class="competitor-identity"><div class="competitor-circle">'+portraitMarkup(config,"avatar-large",activeTeamFlag())+(main?familyPreferredCrown():"")+'</div><h2 class="competitor-title">'+clean(name)+'</h2></div><div class="competitor-actions"><button class="secondary profile-action" type="button" id="profileNameToggle" aria-expanded="false" aria-controls="profileNameDetails">Change Name</button><div class="profile-name-details" id="profileNameDetails" data-player="'+clean(id)+'" hidden><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(name)+'"><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form></div><button class="secondary profile-action" type="button" id="editElfAvatar"'+(canEdit?"":" disabled")+'>Edit My Elf</button>'+(main?'':'<button class="secondary profile-action" type="button" id="setMainProfile">Set Main Profile for Device</button>')+'</div></section>';
  $("profileNameForm").onsubmit=workshop?e=>{e.preventDefault();try{previewProfile.name=validateCompetitorName(e.currentTarget.elements.display_name.value);savePreviewProfile();$("profileNameDetails").hidden=true;renderProfile();}catch(err){$("profileNameStatus").textContent=err.message;}}:saveCompetitorName;
  $("profileNameToggle").onclick=()=>{const panel=$("profileNameDetails");panel.hidden=!panel.hidden;$("profileNameToggle").setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden)$("profileDisplayName").focus({preventScroll:true});};
  $("editElfAvatar").onclick=openAvatarEditor;$("setMainProfile")?.addEventListener("click",setMainProfile);
@@ -597,7 +605,7 @@ function activeCompetitorName(){
 function renderAccountHeader(){
  const button=$("accountButton");if(workshop){button.hidden=true;return;}
  const name=activeCompetitorName(),profile=state.profile?.id===state.session?.user?.id?state.profile:null;
- button.innerHTML=(state.session?portraitMarkup(profile?.avatar_config):icon("sign-in"))+'<span class="account-name">'+clean(name)+'</span>';
+ button.innerHTML=(state.session?portraitMarkup(profile?.avatar_config,"",activeTeamFlag()):icon("sign-in"))+'<span class="account-name">'+clean(name)+'</span>';
  button.title=name;button.setAttribute("aria-label",name);
 }
 function updateAuthUI(){renderAccountHeader();renderProfile();}
@@ -1223,7 +1231,7 @@ async function refreshRaceResults(r){
  const host=$("raceResultsTable");host.innerHTML='<div class="empty">Loading current standings…</div>';$("raceResultsRefresh").disabled=true;
  try{
   if(!ready){host.innerHTML='<div class="empty">Standings unavailable.</div>';return;}
-  const data=await api("event_standings?select=position,display_name,result,event_points,player_id,avatar_config&day=eq."+encodeURIComponent(r.day)+"&order=position.asc",{auth:!!state.session});
+  const data=await api("event_standings?select=position,display_name,result,event_points,player_id,avatar_config,team_flag&day=eq."+encodeURIComponent(r.day)+"&order=position.asc",{auth:!!state.session});
   if(state.race!==r)return;
   host.innerHTML=resultsTable(data||[],r.game.measure);
   const mine=(data||[]).find(x=>x.player_id===state.session?.user?.id);
@@ -1359,7 +1367,7 @@ async function refreshEventBoard(force=false){
  if(workshop||!ready||!state.session||document.hidden||!$("boardDialog").open||eventBoardBusy||(!force&&Date.now()-eventBoardLast<boardInterval(eventBoardUnchanged)))return;
  const day=state.boardDay,user=state.session.user?.id,token=eventBoardToken;eventBoardBusy=true;eventBoardLast=Date.now();
  try{
-  const data=await api("event_standings?select=position,display_name,result,event_points,player_id,avatar_config&day=eq."+day+"&order=position.asc");
+  const data=await api("event_standings?select=position,display_name,result,event_points,player_id,avatar_config,team_flag&day=eq."+day+"&order=position.asc");
   if(token!==eventBoardToken||state.session?.user?.id!==user||!$("boardDialog").open)return;
   const signature=JSON.stringify(data);eventBoardUnchanged=signature===eventBoardSignature?eventBoardUnchanged+1:0;eventBoardSignature=signature;
   const markup=resultsTable(data||[],gameForEvent(day)?.measure),host=$("eventTable");if(host.innerHTML!==markup)host.innerHTML=markup;
@@ -1500,6 +1508,7 @@ async function familyRequest(body,device=false){
  const j=await r.json().catch(()=>({}));if(!r.ok){const err=Error(j.error||"Family Clubhouse is temporarily unavailable.");err.status=r.status;throw err;}return j;
 }
 function clearPlaying(){
+ activeFlagOverride=null;
  state.session=null;state.profile=null;state.attempts=[];state.standings=[];state.selected=null;
  homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;eventBoardLast=0;calendarRevision="";
  familyPlay=false;familyAuthPending=false;storageSet(null);updateAuthUI();renderCalendar();renderStandings();renderClubhouseEvent();
