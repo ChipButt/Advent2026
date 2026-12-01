@@ -748,6 +748,7 @@ const introLines=[
   ]
 ];
 const welcomeDialog=$("judgeIntroDialog"),welcomeStage=$("welcomeStage"),introStage=$("introStage");
+welcomeDialog.addEventListener("close",()=>{window.ElfIntroVisual?.clear();$("introFeatureCard").replaceChildren();});
 const introCompleteKey="elflympics-intro-complete-2026-v2";
 let introPage=0,introReplay=false,pendingAuthEvent=null;
 const accountIntroField="elflympics_intro_completed_2026";
@@ -794,7 +795,7 @@ function showIntroPage(){
  const art=$("introJudgeArt");
  art.src="./assets/elflympics-ui/judges/"+judge+"-full-"+(side==="left"?"right":"left")+".png";
  art.alt=name;introStage.dataset.side=side;
- if(withVisual){const featureJudge=$("introFeatureJudge");featureJudge.src=art.src;featureJudge.alt=name;window.ElfIntroVisual.render($("introFeatureCard"),visual);}else $("introFeatureCard").replaceChildren();
+ if(withVisual){const featureJudge=$("introFeatureJudge");featureJudge.src=art.src;featureJudge.alt=name;window.ElfIntroVisual.render($("introFeatureCard"),visual,{day:clubhouseSelection().day,tile:day=>makeCalendarTile(day,gameForEvent(day)||games[day-1],isOpen(day),false),wordName:games[3].name,wordGlyph:eventGlyph(4),standingsTable:rows=>table(["Place","Competitor","Points","Events"],rows.map(r=>'<tr data-place="'+r.position+'"><td class="num">'+rankCell(r.position,false)+'</td><td>'+avatarName(r)+'</td><td><strong>'+r.total_points+'</strong></td><td>'+r.events_finished+'</td></tr>'))});}else{window.ElfIntroVisual.clear();$("introFeatureCard").replaceChildren();}
  $("introJudgeName").textContent="– "+(judge==="cal"?"Cal":"Ad");$("introJudgeSpeech").textContent="“"+copy+"”";
  $("judgeIntroNext").textContent=introPage===introLines.length-1?"Let the games begin!":"Next →";
  const back=$("judgeIntroBack");
