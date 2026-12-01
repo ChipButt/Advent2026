@@ -110,6 +110,15 @@ function mountFrame(host,frame,width,height,measure){
 }
 function render(host,kind,source){
  cleanup();cleanup=()=>{};host.replaceChildren();host.setAttribute("aria-label",labels[kind]||"Elflympics");
+ // The two approved images are exact screenshots, not reconstructed dialogs.
+ if(kind==="guide"||kind==="practice"){
+  const screenshot=document.createElement("img");
+  screenshot.className="intro-cookie-screenshot";
+  screenshot.src="./assets/elflympics-ui/intro-cookie-"+(kind==="guide"?"arrows":"attempts")+".png?v=1";
+  screenshot.alt=kind==="guide"?"Cookie Creation event screen with both instruction arrows highlighted":"Cookie Creation event screen with Practice and Event Attempt highlighted";
+  screenshot.width=704;screenshot.height=1588;screenshot.draggable=false;
+  host.append(screenshot);return;
+ }
  if(kind==="install"){
   const image=document.createElement("img");image.className="intro-install-icon";image.src="./icon-192.png?v=3";image.alt="Elflympics app icon";host.append(image);return;
  }
@@ -128,7 +137,7 @@ function render(host,kind,source){
   f.src="./assets/elf-avatar/index.html?v=13.6-closeup-scale";
   const dispose=mountFrame(host,f,390,670,false);cleanup=()=>{window.removeEventListener("message",onMessage);dispose();};return;
  }
- const node=kind==="guide"||kind==="practice"?entry(kind,source):kind==="help"?help():kind==="notifications"?notificationExcerpt(source):page(kind,source);
+ const node=kind==="help"?help():kind==="notifications"?notificationExcerpt(source):page(kind,source);
  const f=document.createElement("iframe");f.title=labels[kind];f.setAttribute("sandbox","allow-same-origin");f.srcdoc=documentFor(node);
  cleanup=mountFrame(host,f,["guide","practice","notifications"].includes(kind)?320:360,["guide","practice","notifications"].includes(kind)?200:560,true);
 }
