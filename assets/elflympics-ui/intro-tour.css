@@ -11,3 +11,8 @@
 #introStage .intro-dialogue{font-size:clamp(16px,4.7vw,30px);height:calc(5.12em + 1.5rem + 6px);min-height:0;overflow:auto}
 @media(max-height:570px){#introStage .intro-dialogue{font-size:15px;height:calc(5.12em + 1.5rem + 6px)}}
 @media(max-width:360px){#introStage .intro-dialogue{font-size:clamp(14px,4.5vw,16px)}#introFeatureVisual{gap:4px}}
+
+/* Preserve spoken sentence breaks while keeping the navigation anchored. */
+#introJudgeSpeech{white-space:pre-line}
+#introStage[data-long-speech="true"] .intro-dialogue{height:calc(9em + 1.5rem + 6px)}
+#introStage:not([data-long-speech="true"]) .intro-dialogue{height:calc(6.4em + 1.5rem + 6px)}
