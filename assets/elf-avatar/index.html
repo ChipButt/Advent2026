@@ -1,46 +1,49 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Elf Creator V6 · Elflympics</title><style>
-*{box-sizing:border-box}html{background:#0d382c;color:#fff;font-family:system-ui,-apple-system,sans-serif}body{margin:0;background:radial-gradient(ellipse at top,#276848,#0c3429 65%);min-height:100dvh}button{font:inherit;cursor:pointer;color:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}button:focus-visible{outline:3px solid #f9d27d;outline-offset:3px}header{position:relative;text-align:center;padding:20px 12px 19px;border-bottom:2px solid #e1b85d;background:linear-gradient(#1d5a3d,#123c2d);box-shadow:0 7px 20px #00180f55}header:before{content:"";position:absolute;top:0;left:0;right:0;height:7px;background:#fff9e9;border-radius:0 0 60% 30%}header small{color:#f1d38e;letter-spacing:.24em;font-size:10px;font-weight:900}header h1{font-family:Georgia,serif;font-size:clamp(29px,6vw,42px);color:#fff1c5;margin:2px 0 0;text-shadow:0 3px #244031}header .version{font-size:11px;color:#bfe0cc;font-weight:700}main{max-width:1020px;margin:auto;padding:16px 14px 36px}.layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.35fr);gap:18px;align-items:start}.panel{border:1px solid #d9b56980;border-radius:20px;background:linear-gradient(150deg,#245b42,#173e31);box-shadow:0 8px 30px #001b1855;padding:16px}.preview{text-align:center;position:sticky;top:12px}.eyebrow{font-size:11px;letter-spacing:.16em;color:#edcb83;font-weight:900;margin:0 0 5px}.portrait{width:min(100%,300px);margin:0 auto 6px}.portrait svg,.thumb svg,.mini svg,.saved svg{display:block;width:100%;height:auto}.sample{display:flex;align-items:center;gap:10px;background:#0c2f26;border-radius:12px;padding:8px 12px;text-align:left;border:1px solid #598268;margin:12px 0}.mini{width:46px;flex:none}.sample strong{display:block;font-size:13px}.sample small{font-size:11px;color:#b6d2c1}.rank{color:#efcf87;margin-left:auto;font-weight:800;font-size:14px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}.btn{border:1px solid #d2b36f;border-radius:11px;padding:12px 8px;font-weight:850;background:linear-gradient(#3c7954,#235238);box-shadow:0 3px 0 #0a2b21;font-size:14px}.btn:active{transform:translateY(2px);box-shadow:none}.btn.gold{grid-column:span 2;color:#342815;background:linear-gradient(#ffe4a1,#ddb052);border-color:#f5dc93;font-size:16px}.btn.red{background:linear-gradient(#b7434a,#832b34);border-color:#f2b6a1}.tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-bottom:16px}.tab{background:#133c30;border:1px solid #4f7b60;border-radius:10px;min-height:54px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:750;padding:4px 2px;color:#e6f3e9}.tab span{font-size:20px;color:#f2d395;line-height:1.1}.tab.active{color:#332812;background:linear-gradient(#ffe5a5,#d9b05b);border-color:#fff0c1}.tab.active span{color:#5e461a}.section-head{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:10px}.section-head h2{margin:0;font-size:19px;font-family:Georgia,serif;color:#ffedbc}.selection{font-size:12px;color:#e0ddbe}.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.choice{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;border:1px solid #638e72;border-radius:12px;background:#194736;padding:7px 3px 9px;min-width:0;font-size:11px;font-weight:750;text-align:center;min-height:95px}.choice.selected{border:2px solid #ffd786;background:#386d4d;box-shadow:inset 0 0 0 2px #193c2d}.thumb{width:min(100%,83px);height:86px;display:grid;place-items:center}.thumb svg{max-height:86px}.palette{grid-template-columns:repeat(4,minmax(0,1fr))}.palette .choice{min-height:75px}.swatch{width:38px;height:38px;border-radius:50%;border:2px solid #fff4ce;box-shadow:0 2px 5px #0004}.gallery-panel{margin-top:18px}.gallery-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.gallery-head h2{font-family:Georgia,serif;margin:0;color:#ffedbc;font-size:22px}.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(90px,1fr));gap:10px}.saved{position:relative;background:#123b2e;border-radius:12px;padding:8px}.saved button{background:none;border:0;width:100%;font-size:11px}.saved .delete{position:absolute;top:0;right:0;width:30px;height:30px;border-radius:50%;background:#963c43;font-size:21px}.empty{grid-column:1/-1;color:#b4d1be;font-size:13px;margin:4px 0}.footer{text-align:center;color:#a6c7b2;font-size:11px;padding-top:15px}.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);background:#ffedbd;color:#3e321e;border:1px solid #d9b05f;border-radius:12px;padding:12px 20px;opacity:0;pointer-events:none;transition:.2s;z-index:99;font-size:14px;font-weight:800;box-shadow:0 8px 25px #0006;white-space:nowrap}.toast.show{opacity:1;transform:translate(-50%,0)}@media(max-width:660px){main{padding:10px 10px 26px}.layout{display:flex;flex-direction:column;gap:10px}.panel{padding:11px;width:100%;border-radius:16px}.preview{position:static}.portrait{width:195px;max-width:70%}.sample{margin:6px 0 9px}.mini{width:36px}.tabs{margin-bottom:12px;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}.tab{min-height:47px;font-size:10px}.tab span{font-size:17px}.choices{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}.choice{min-height:70px;font-size:10px}.thumb{width:64px;height:69px}.thumb svg{max-height:69px}.palette .choice{min-height:65px}.swatch{width:30px;height:30px}.btn{padding:9px 7px}.btn.gold{padding:11px}.gallery-panel{margin-top:10px}header{padding:12px 10px 10px}header h1{font-size:29px}}
-
-.main-tabs{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-bottom:12px}.main-tabs .tab{min-height:62px;gap:5px;padding:8px 2px;font-size:11px}.main-tabs .tab svg{width:23px;height:23px;color:#f2d395}.main-tabs .tab span{font-size:inherit;line-height:1.15;color:inherit}.main-tabs .tab.active svg{color:#5e461a}.subtabs,.fields{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}.subtabs[hidden],.fields[hidden]{display:none}.subtab,.field{flex:1 1 auto;min-height:38px;padding:7px 10px;border-radius:8px;font-size:12px;font-weight:750;white-space:nowrap;border:1px solid #659478;background:#133c30;color:#e6f3e9}.subtab.active{background:#d8bc78;color:#342815;border-color:#f5da9c}.field{background:transparent;border:1px solid #689079;color:#e0e9df;min-height:36px;font-size:12px}.field.active{background:#3d7853;border-color:#f7d58a;color:#fff3d2}.section-head{border-top:1px solid #60917666;padding-top:10px;margin-top:8px}.selection{text-align:right}.main-tabs .tab:focus-visible,.subtab:focus-visible,.field:focus-visible{outline-offset:1px}.editor{min-width:0}@media(max-width:660px){.main-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin-bottom:9px}.main-tabs .tab{min-height:46px;flex-direction:row;gap:5px;font-size:11px;padding:5px 2px}.main-tabs .tab svg{width:18px;height:18px;flex:none}.subtabs,.fields{gap:5px;margin-bottom:8px}.subtab,.field{min-height:36px;font-size:11px;padding:6px 8px}.section-head{padding-top:8px;margin-top:5px}}
-.gallery-panel[hidden]{display:none!important}header{display:none}.preview{top:0}@media(max-width:660px){.portrait{width:152px;max-width:55%}}button:disabled{opacity:.6;cursor:wait}
-/* V6 — one preview, compact controls, bounded choice pages. */
-html,body{width:100%;height:100%;min-height:0;overflow:hidden}
-body{font-family:system-ui,-apple-system,sans-serif}
-main{height:100%;max-width:1020px;min-height:0;padding:8px 10px;display:grid;grid-template-rows:minmax(0,1fr) auto;gap:8px}
-.layout{min-height:0;display:grid;grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);gap:8px;align-items:stretch}
-.panel{min-height:0;min-width:0;padding:10px;border-radius:13px;box-shadow:none}
-.preview{position:relative;top:auto;display:flex;align-items:center;justify-content:center;padding:6px;overflow:hidden}
-.preview-bar{position:absolute;z-index:1;right:6px;top:6px}
-.view-toggle{min-height:30px;padding:5px 8px;font-size:11px;font-weight:650;border:1px solid #c6b378;border-radius:7px;background:#153b2fe8;color:#fff1cb}
-.portrait{width:100%;height:100%;min-height:0;max-width:100%;margin:0;display:flex;align-items:center;justify-content:center}
-.portrait svg{width:100%;height:100%;max-width:100%;max-height:100%;object-fit:contain;display:block}
-.editor{display:flex;flex-direction:column;gap:8px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain}
-.main-tabs{grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0}
-.main-tabs .tab{min-height:38px;flex-direction:row;gap:4px;padding:3px 2px;font-size:12px;line-height:1.1;border-radius:7px}
-.main-tabs .tab svg{width:16px;height:16px;flex:none}
-.selectors{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.selectors:has(label[hidden]):not(:has(label:not([hidden]))){display:none}
-.selectors label{display:flex;flex-direction:column;gap:2px;min-width:0}
-.selectors label:only-child,.selectors label:nth-child(2):not([hidden]):first-child{grid-column:1/-1}
-.selectors label span{font-size:10px;line-height:1;color:#e6d5a7;font-weight:650}
-.selectors select{width:100%;min-width:0;min-height:35px;border-radius:7px;border:1px solid #6f9b7a;background:#123e30;color:#fff;padding:4px 6px;font:650 16px/1.2 system-ui,sans-serif;touch-action:manipulation}
-.section-head{margin:0;padding:0;border:0;min-height:31px;gap:6px}
-.section-head h2{font:700 15px/1.15 system-ui,sans-serif;color:#fff0c6}
-.pager{display:flex;align-items:center;gap:5px;flex:none;color:#e8d7a5;font-size:11px;font-weight:700}
-.pager button{width:32px;height:32px;min-height:32px;padding:0;border-radius:7px;border:1px solid #789b7c;background:#153e30;color:#fff4d1;font:750 23px/1 system-ui,sans-serif}
-.pager button:disabled{opacity:.35;cursor:default}
-.choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;align-content:start}
-.choice{display:flex;min-height:38px;padding:5px 3px;gap:0;border-radius:7px;font:650 12px/1.15 system-ui,sans-serif;overflow-wrap:anywhere;color:#e9f4e8}
-.choice.selected{border:1px solid #ffe3a1;color:#342815;background:#e5c47b;box-shadow:none}
-.actions{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.7fr) minmax(0,1.35fr);gap:6px;margin:0;width:100%}
-.actions .btn{min-height:40px;padding:6px 5px;font-size:13px;border-radius:8px;box-shadow:none;line-height:1.15}
-.actions .btn.gold{grid-column:auto;font-size:14px}
-.toast{bottom:57px;max-width:95%;white-space:normal;text-align:center;font-size:12px;padding:8px 12px}
-@media(min-width:661px){.actions{width:min(100%,460px);justify-self:end}.preview .portrait{max-width:100%}.editor{padding:12px}.main-tabs .tab{min-height:43px}.choice{min-height:42px}}
-@media(max-width:660px){main{padding:6px 8px;gap:6px}.layout{grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr) auto;gap:6px}.panel{padding:7px}.preview{padding:3px}.preview .portrait{width:100%;max-width:100%}.editor{gap:5px;max-height:calc(100dvh - 100px)}.main-tabs .tab{min-height:34px;font-size:11px}.selectors select{min-height:33px}.section-head{min-height:30px}.choice{min-height:34px;font-size:11px}.actions .btn{min-height:40px}}
-@media(max-width:359px){.choices{grid-template-columns:repeat(2,minmax(0,1fr))}.main-tabs .tab{font-size:10px;gap:2px}.main-tabs .tab svg{width:14px;height:14px}.actions .btn{font-size:12px}.actions .btn.gold{font-size:13px}}
-@media(max-height:430px) and (max-width:660px){main{padding:4px 6px;gap:4px}.layout{gap:4px;grid-template-columns:minmax(85px,.6fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr)}.editor{max-height:none}.main-tabs .tab svg{display:none}.choices{grid-template-columns:repeat(2,minmax(0,1fr))}.choice{min-height:32px}.selectors select{font-size:13px}}
-</style></head><body><header><small>THE ELFLYMPICS</small><h1>Elf Creator</h1><div class="version">V6 · Elf dressing room</div></header><main><div class="layout"><section class="panel preview" aria-label="Live avatar preview"><div class="preview-bar"><button class="view-toggle" id="previewMode" type="button" aria-pressed="false">Full body</button></div><div id="avatar" class="portrait"></div></section><section class="panel editor"><nav id="tabs" class="tabs main-tabs" aria-label="Avatar categories"></nav><div class="selectors"><label id="sectionWrap" hidden><span>Section</span><select id="subtabs" aria-label="Category section"></select></label><label id="fieldWrap" hidden><span>Detail</span><select id="fields" aria-label="Avatar detail"></select></label></div><div class="section-head"><h2 id="section-title"></h2><div class="pager" id="pager" hidden><button id="prevPage" type="button" aria-label="Previous options">‹</button><span id="pageCount"></span><button id="nextPage" type="button" aria-label="Next options">›</button></div></div><div id="choices" class="choices" role="group" aria-labelledby="section-title"></div></section></div><div class="actions"><button class="btn" id="random" type="button">Randomise</button><button class="btn red" id="reset" type="button">Reset</button><button class="btn gold" id="save" type="button">Save Avatar</button></div></main><div id="toast" role="status" class="toast"></div><script>(function(){
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Elf Creator V7 · Elflympics</title><link rel="stylesheet" href="../elflympics-ui/theme.css?v=4"><link rel="stylesheet" href="../elflympics-ui/frost-w4.css?v=8"><style>/* Elf Creator V7 — fixed preview and drill-down navigation */
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+html,body{height:100%;width:100%;margin:0;overflow:hidden;color:#23415d;background:#e3f0f7;font-family:Fredoka,"Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif}
+body{background:linear-gradient(155deg,#f6fcff,#d4e8f4 65%,#b9d7e8)}
+button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:2px solid #236997;outline-offset:1px}
+button:disabled{cursor:default;opacity:.6}
+header{display:none}
+main{height:100%;max-width:880px;margin:auto;padding:6px 8px;display:grid;grid-template-rows:minmax(0,1.08fr) minmax(0,1fr) 42px;gap:6px;overflow:hidden}
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:6px;min-height:0;min-width:0}
+.panel{min-width:0;min-height:0;border:1px solid transparent;border-image:var(--frost-panel) 60 52 48 52 fill / 14px 12px 11px 12px / 0 stretch;background:transparent;padding:10px 8px 7px}
+.navigation{display:flex;flex-direction:column;gap:4px;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.tabs{display:grid;grid-auto-rows:minmax(0,1fr);gap:4px;flex:1;min-height:0}
+.nav-btn,.view-toggle,.field,.choice,.pager button{min-width:0;border:1px solid #9bbfd4;border-radius:7px;background:linear-gradient(#f9fdff,#d5eaf5);box-shadow:inset 0 1px #fff;color:#234766;font-weight:650;line-height:1.12;text-align:center}
+.nav-btn{min-height:26px;padding:3px 2px;font-size:clamp(10px,3.1vw,15px);overflow-wrap:anywhere}
+.nav-btn.active,.field.active,.choice.selected{background:linear-gradient(#fbe9ac,#e4bc66);border-color:#bd9647;color:#594016;box-shadow:inset 0 0 0 1px #fff6d7}
+.nav-back{flex:none;min-height:30px;display:flex;align-items:center;justify-content:center;gap:3px;font-size:clamp(11px,3vw,14px)}
+.nav-back span{font-size:16px;line-height:1}
+.preview{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;overflow:hidden;padding:9px 6px 5px}
+.preview-stage{flex:1 1 0;min-height:0;width:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.portrait{height:100%;width:100%;min-width:0;min-height:0;display:grid;place-items:center}
+.portrait svg{display:block;width:100%;height:100%;max-height:100%;max-width:100%}
+.view-toggle{flex:none;min-height:25px;font-size:11px;padding:3px 10px;margin-top:3px}
+.editor{display:grid;grid-template-rows:auto auto minmax(0,1fr);gap:5px;padding:10px 9px 8px;overflow:hidden}
+.fields{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.field{flex:1 1 auto;min-height:29px;padding:4px 6px;font-size:clamp(10px,2.8vw,13px)}
+.section-head{display:flex;align-items:center;justify-content:space-between;gap:6px;min-height:27px}
+.section-head h2{margin:0;font:650 clamp(14px,4vw,20px)/1.1 Fredoka,ui-rounded,system-ui,sans-serif;color:#254a68}
+.pager{display:flex;align-items:center;gap:5px;font-size:12px;font-weight:650;flex:none}
+.pager button{width:29px;height:27px;padding:0;font-size:20px}
+.choices{min-height:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(30px,1fr);gap:5px;align-content:start;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.choice{display:flex;justify-content:center;align-items:center;min-height:30px;font-size:clamp(11px,3.2vw,15px);padding:4px 3px;overflow-wrap:anywhere}
+.choices.palette{grid-template-columns:repeat(5,minmax(0,1fr));grid-auto-rows:42px;align-content:start;justify-items:center}
+.choices .colour-choice{width:38px;height:38px;min-height:0;aspect-ratio:1;padding:3px;border-radius:50%;border:1px solid #9ab8ca;background:#eff8fc;box-shadow:none}
+.choices .colour-choice.selected{border:3px solid #b48630;padding:2px;box-shadow:0 0 0 1px #fff}
+.swatch{display:block;width:100%;height:100%;border-radius:50%;background:var(--swatch);border:1px solid #0002}
+.actions{display:grid;grid-template-columns:1fr .75fr 1.2fr;gap:5px;min-width:0}
+.actions .btn{min-height:0;width:100%;border:1px solid transparent;border-image:var(--frost-button) 40 40 32 40 fill / 10px 11px 9px 11px / 0 stretch;background:transparent;color:#254766;font:650 clamp(11px,3.4vw,15px)/1.12 Fredoka,ui-rounded,system-ui,sans-serif;padding:6px 4px 8px}
+.actions .btn.red{border-image-source:var(--frost-red,var(--frost-button));color:#fff}
+.actions .btn.gold{border-image:var(--elf-pine) 15 15 22 15 fill / 10px 11px 9px 11px / 0 stretch;color:#fff}
+.toast{position:fixed;left:50%;bottom:48px;transform:translate(-50%,12px);opacity:0;pointer-events:none;background:#fff3ce;border:1px solid #d0ad66;border-radius:8px;padding:8px 12px;color:#594016;font-size:12px;max-width:92%;text-align:center;z-index:99}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+@media(min-width:661px){main{padding:10px;gap:9px;grid-template-rows:minmax(0,1.08fr) minmax(0,1fr) 44px}.top{gap:9px}.panel{padding:13px 12px 10px}.navigation{gap:5px}.nav-btn{font-size:15px}.choices{grid-template-columns:repeat(4,minmax(0,1fr))}.choices.palette{grid-template-columns:repeat(8,minmax(0,1fr))}.actions{max-width:460px;width:100%;justify-self:end}}
+@media(max-height:550px){main{padding:4px 6px;gap:4px;grid-template-rows:minmax(0,1.08fr) minmax(0,1fr) 36px}.panel{padding:7px 5px 5px}.tabs{gap:2px}.nav-btn{min-height:20px;font-size:10px}.nav-back{min-height:24px}.view-toggle{min-height:21px;font-size:10px}.editor{gap:3px}.field{min-height:24px;font-size:10px}.section-head{min-height:23px}.pager button{height:23px;width:25px}.choice{min-height:26px;font-size:11px}.choices{grid-auto-rows:minmax(26px,1fr);gap:3px}.choices.palette{grid-auto-rows:33px}.choices .colour-choice{width:31px;height:31px}}
+</style></head><body class="elf-cozy-ui elf-frost-ui"><header><small>THE ELFLYMPICS</small><h1>Elf Creator</h1><div class="version">V7 · Elf dressing room</div></header><main><div class="top"><section class="panel navigation" aria-label="Avatar navigation"><button type="button" id="navBack" class="nav-btn nav-back active" hidden></button><nav id="tabs" class="tabs" aria-label="Avatar categories"></nav></section><section class="panel preview" aria-label="Live avatar preview"><div class="preview-stage"><div id="avatar" class="portrait"></div></div><button class="view-toggle" id="previewMode" type="button" aria-pressed="false">Full body</button></section></div><section class="panel editor"><div id="fields" class="fields" role="group" aria-label="Customisation details"></div><div class="section-head"><h2 id="section-title"></h2><div class="pager" id="pager" hidden><button id="prevPage" type="button" aria-label="Previous options">‹</button><span id="pageCount"></span><button id="nextPage" type="button" aria-label="Next options">›</button></div></div><div id="choices" class="choices" role="group" aria-labelledby="section-title"></div></section><div class="actions"><button class="btn" id="random" type="button">Randomise</button><button class="btn red" id="reset" type="button">Reset</button><button class="btn gold" id="save" type="button">Save Avatar</button></div></main><div id="toast" role="status" class="toast"></div><script>(function(){
 const options={
 skin:{label:'Skin tone',names:['Porcelain','Peach','Golden','Honey','Tan','Caramel','Mocha','Deep'],colors:['#fce0c4','#f3be97','#e8ac77','#cc905d','#b77c51','#98603f','#75462e','#563324']},
 face:{label:'Face shape',names:['Classic','Round','Oval','Cheeky']},
@@ -107,7 +110,7 @@ const fields=groups.flatMap(g=>g.sections.flatMap(s=>s.keys));
 if(fields.length!==Object.keys(options).length||new Set(fields).size!==fields.length||fields.some(k=>!options[k]))throw Error('Incomplete category grouping');
 const initial={skin:1,face:0,hair:0,hairColor:0,eyes:0,eyeColor:2,mouth:0,hat:0,hatColor:0,outfit:0,outfitColor:1,eyewear:0,facialHair:0,freckles:0,earrings:0,held:0,silhouette:0,lashes:0,lips:0,fullOutfit:0,fullColor:1,bottomColor:0,shoeColor:0,height:2,build:2,ear:1,trousers:0,boots:0,bg:0};
 
-let state={...initial},cat='face',groupId='face',sectionId='features',page=0,fullPreview=false;
+let state={...initial},cat='face',groupId='face',sectionId='features',page=0,fullPreview=false,navLevel='root';
 const remembered={};
 function normalize(v){const result={...initial};if(v&&typeof v==='object'&&!Array.isArray(v)){for(const k of Object.keys(options)){const i=v[k];if(Number.isInteger(i)&&i>=0&&i<options[k].names.length)result[k]=i;}}return result;}
 let seq=0;
@@ -452,40 +455,45 @@ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${full?'0 0 320 530':'0
 const $=id=>document.getElementById(id);
 const separateKeys=['outfit','outfitColor','trousers','bottomColor'];
 function candidate(key,value){let next={...state,[key]:value};if(key==='mouth')next.eyes=[0,0,4,2,0,4,0,0,2,3,0,5,5,0,1,1,0,2,3,0][value]??0;if(separateKeys.includes(key))next.fullOutfit=0;if(key==='fullColor'&&next.fullOutfit===0)next.fullOutfit=1;return next}
-function pageSize(){
- const compact=innerWidth<=660&&innerHeight<=430,cols=compact||innerWidth<=359?2:3;
- return cols*(innerHeight<=430?2:innerHeight<=650?3:4);
-}
+function isPalette(){return !!options[cat].colors&&cat!=='bg';}
+function pageSize(){const columns=isPalette()?(innerWidth>660?8:5):(innerWidth>660?4:3);return columns*(innerHeight<=550?2:3);}
 function revealSelected(){page=Math.floor(state[cat]/pageSize());}
 function setPreview(){ $('avatar').innerHTML=avatar(state,fullPreview);$('previewMode').textContent=fullPreview?'Portrait':'Full body';$('previewMode').setAttribute('aria-pressed',String(fullPreview)); }
 function choosePreview(){fullPreview=!['face','hair'].includes(groupId);if(groupId==='accessories'&&cat!=='held')fullPreview=false;}
 function drawChoices(){
- const opt=options[cat],size=pageSize(),count=Math.ceil(opt.names.length/size);page=Math.max(0,Math.min(page,count-1));
+ const opt=options[cat],palette=isPalette(),size=pageSize(),count=Math.ceil(opt.names.length/size);page=Math.max(0,Math.min(page,count-1));
  $('section-title').textContent=opt.label;
  $('pager').hidden=count<=1;$('pageCount').textContent=(page+1)+' / '+count;$('prevPage').disabled=page===0;$('nextPage').disabled=page===count-1;
- $('choices').innerHTML=opt.names.slice(page*size,(page+1)*size).map((name,j)=>{const i=page*size+j;return `<button type="button" class="choice ${i===state[cat]?'selected':''}" data-value="${i}" aria-pressed="${i===state[cat]}">${name}</button>`}).join('');
+ $('choices').classList.toggle('palette',palette);
+ $('choices').innerHTML=opt.names.slice(page*size,(page+1)*size).map((name,j)=>{const i=page*size+j;return `<button type="button" class="choice ${palette?'colour-choice ':''}${i===state[cat]?'selected':''}" data-value="${i}" aria-label="${name}" title="${name}" aria-pressed="${i===state[cat]}">${palette?'<span class="swatch" style="--swatch:'+opt.colors[i]+'" aria-hidden="true"></span>':name}</button>`}).join('');
  $('choices').querySelectorAll('button').forEach(b=>b.onclick=()=>{const value=+b.dataset.value;state=candidate(cat,value);setPreview();drawChoices();$('choices').querySelector('[data-value="'+value+'"]')?.focus({preventScroll:true});});
 }
+function selectGroup(id){
+ remembered[groupId]={sectionId,cat};groupId=id;const g=groups.find(x=>x.id===groupId),prior=remembered[groupId];sectionId=prior?.sectionId||g.sections[0].id;
+ cat=prior?.cat||g.sections.find(s=>s.id===sectionId).keys[0];navLevel='group';choosePreview();revealSelected();draw();
+}
+function selectField(k){cat=k;choosePreview();revealSelected();draw();}
 function draw(){
- setPreview();
- const group=groups.find(g=>g.id===groupId),section=group.sections.find(s=>s.id===sectionId);
- $('tabs').innerHTML=groups.map(g=>`<button type="button" class="tab ${g.id===groupId?'active':''}" data-group="${g.id}" aria-pressed="${g.id===groupId}">${iconFor(g.icon)}<span>${g.label}</span></button>`).join('');
- $('sectionWrap').hidden=group.sections.length===1;
- $('subtabs').innerHTML=group.sections.map(s=>`<option value="${s.id}">${s.label}</option>`).join('');$('subtabs').value=sectionId;
- $('fieldWrap').hidden=section.keys.length===1;
- $('fields').innerHTML=section.keys.map(k=>`<option value="${k}">${fieldLabels[k]}</option>`).join('');$('fields').value=cat;
- $('tabs').querySelectorAll('button').forEach(b=>b.onclick=()=>{
-  remembered[groupId]={sectionId,cat};groupId=b.dataset.group;
-  const g=groups.find(x=>x.id===groupId),prior=remembered[groupId];sectionId=prior?.sectionId||g.sections[0].id;
-  cat=prior?.cat||g.sections.find(s=>s.id===sectionId).keys[0];choosePreview();revealSelected();draw();$('tabs').querySelector('[data-group="'+groupId+'"]')?.focus({preventScroll:true});
- });
- $('subtabs').onchange=e=>{sectionId=e.target.value;cat=group.sections.find(s=>s.id===sectionId).keys[0];choosePreview();revealSelected();draw()};
- $('fields').onchange=e=>{cat=e.target.value;choosePreview();revealSelected();draw()};
+ setPreview();const group=groups.find(g=>g.id===groupId),section=group.sections.find(s=>s.id===sectionId),root=navLevel==='root',many=group.sections.length>1;
+ $('navBack').hidden=root;$('navBack').innerHTML='<span aria-hidden="true">‹</span> '+group.label;$('navBack').onclick=()=>{navLevel='root';draw();};
+ if(root){
+ $('tabs').innerHTML=groups.map(g=>`<button type="button" class="nav-btn ${g.id===groupId?'active':''}" data-group="${g.id}" aria-pressed="${g.id===groupId}">${g.label}</button>`).join('');
+ $('tabs').querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>selectGroup(b.dataset.group));
+ }else if(many){
+ $('tabs').innerHTML=group.sections.map(s=>`<button type="button" class="nav-btn ${s.id===sectionId?'active':''}" data-section="${s.id}" aria-pressed="${s.id===sectionId}">${s.label}</button>`).join('');
+ $('tabs').querySelectorAll('[data-section]').forEach(b=>b.onclick=()=>{sectionId=b.dataset.section;selectField(group.sections.find(s=>s.id===sectionId).keys[0]);});
+ }else{
+ $('tabs').innerHTML=section.keys.map(k=>`<button type="button" class="nav-btn ${k===cat?'active':''}" data-cat="${k}" aria-pressed="${k===cat}">${fieldLabels[k]}</button>`).join('');
+ $('tabs').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>selectField(b.dataset.cat));
+ }
+ const showFields=(root||many)&&section.keys.length>1;$('fields').hidden=!showFields;
+ $('fields').innerHTML=showFields?section.keys.map(k=>`<button type="button" class="field ${k===cat?'active':''}" data-cat="${k}" aria-pressed="${k===cat}">${fieldLabels[k]}</button>`).join(''):'';
+ $('fields').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>selectField(b.dataset.cat));
  drawChoices();
 }
 $('previewMode').onclick=()=>{fullPreview=!fullPreview;setPreview()};
 $('prevPage').onclick=()=>{page--;drawChoices()};$('nextPage').onclick=()=>{page++;drawChoices()};
-let lastSize=pageSize();window.addEventListener('resize',()=>{const size=pageSize();if(size!==lastSize){lastSize=size;revealSelected();drawChoices()}});
+let lastWidth=innerWidth,lastHeight=innerHeight;window.addEventListener('resize',()=>{if(innerWidth!==lastWidth||innerHeight!==lastHeight){lastWidth=innerWidth;lastHeight=innerHeight;revealSelected();drawChoices()}});
 let timer;function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
 $('random').onclick=()=>{for(const k of Object.keys(options))state[k]=Math.floor(Math.random()*options[k].names.length);revealSelected();draw()};
 $('reset').onclick=()=>{state={...initial};revealSelected();draw();toast('Elf reset')};
