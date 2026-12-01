@@ -34,3 +34,18 @@
 #homeView .clubhouse-today .clubhouse-board{min-height:0}
 @media(min-width:1020px){#homeView .news-copy{column-count:2;column-gap:18px;column-rule:1px solid #b9aa90;font-size:15px}}
 @media(max-width:360px){#homeView .bulletin-name{font-size:29px}#homeView .bulletin-headline h2{font-size:29px}#homeView .bulletin-issue{font-size:9px}#homeView .news-copy{font-size:14px}}
+
+/* V2: a single fitted banner headline and a real newspaper text flow. */
+#homeView .bulletin-headline h2{white-space:nowrap;text-wrap:nowrap;overflow-wrap:normal;word-break:normal;line-height:1.07;letter-spacing:-.045em}
+#homeView .news-article{display:flow-root;min-width:0;margin:0 0 7px}
+#homeView .news-article .news-feature{float:right;width:39%;max-width:182px;margin:2px 0 7px 12px}
+#homeView .news-article .news-illustration{height:auto;aspect-ratio:1.03;border:1px solid var(--news-rule)}
+#homeView .news-article .news-illustration:before{inset:4px}
+#homeView .news-article .news-art{width:86%;height:86%;max-width:146px;max-height:146px}
+#homeView .news-article .news-day{font-size:35px;right:6px;bottom:4px}
+#homeView .news-article .news-sport{display:none}
+#homeView .news-article figcaption{font-size:10px;line-height:1.2;padding:4px 0}
+#homeView .news-article .news-copy{column-count:1;column-rule:none;margin:0;font:400 15px/1.46 Georgia,'Times New Roman',serif;text-align:justify;hyphens:auto}
+#homeView .news-article .news-copy:first-letter{float:left;font:900 40px/.84 Georgia,serif;margin:3px 4px 0 0;color:var(--news-red)}
+@media(min-width:1020px){#homeView .news-article .news-feature{width:35%}#homeView .news-article .news-copy{font-size:16px}}
+@media(max-width:360px){#homeView .news-article .news-feature{width:37%;margin-left:9px}#homeView .news-article .news-copy{font-size:14px}}
