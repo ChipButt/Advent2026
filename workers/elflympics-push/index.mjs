@@ -64,12 +64,91 @@ async function scheduled(env,at){
   try{const status=await push(row,env,payload,morning?3600:7200);if(status===404||status===410)await env.DB.prepare("DELETE FROM subscriptions WHERE origin=? AND token_hash=? AND endpoint=?").bind(row.origin,row.token_hash,row.endpoint).run();else if(status>=400)console.warn("push rejected",status)}catch{console.warn("push delivery failed")}
  }
 }
+
+/* Organiser announcements. Authorization is checked against the current
+   Supabase administrator allowlist and live session on EVERY API call. */
+async function adminActor(req,env){
+ const auth=req.headers.get("Authorization")||"";
+ if(!/^Bearer [A-Za-z0-9_.-]{20,8192}$/.test(auth))return null;
+ const r=await fetch(env.SUPABASE_URL+"/rest/v1/rpc/elf_admin_push_actor",{method:"POST",redirect:"error",headers:{apikey:env.SUPABASE_KEY,Authorization:auth,"Content-Type":"application/json"},body:"{}"});
+ if(!r.ok)return null;
+ const id=await r.json();
+ return typeof id==="string"&&/^[a-f0-9-]{36}$/i.test(id)?id:null;
+}
+const campaignSummary=`SELECT c.id,c.title,c.body,c.created_at,c.expires_at,
+ COUNT(d.token_hash) AS recipients,
+ COALESCE(SUM(CASE WHEN d.status='accepted' THEN 1 ELSE 0 END),0) AS accepted,
+ COALESCE(SUM(CASE WHEN d.status IN ('pending','sending') THEN 1 ELSE 0 END),0) AS pending,
+ COALESCE(SUM(CASE WHEN d.status IN ('failed','expired','unsubscribed','unknown') THEN 1 ELSE 0 END),0) AS unsuccessful
+ FROM admin_push_campaigns c LEFT JOIN admin_push_deliveries d ON d.campaign_id=c.id`;
+async function adminPush(req,env,ctx,origin,path){
+ if(origin!==LIVE)return json({error:"Live organisers only"},403,origin);
+ const actor=await adminActor(req,env);
+ if(!actor)return json({error:"Administrator access required"},403,origin);
+ if(path==="/admin/status"){
+  const [count,history]=await Promise.all([
+   env.DB.prepare("SELECT COUNT(*) AS count FROM subscriptions WHERE origin=?").bind(LIVE).first(),
+   env.DB.prepare(campaignSummary+" GROUP BY c.id ORDER BY c.created_at DESC,c.id DESC LIMIT 30").all()
+  ]);
+  return json({subscribed_devices:count.count,campaigns:history.results},200,origin);
+ }
+ if(path!=="/admin/send")return json({error:"Not found"},404,origin);
+ const raw=await req.text();if(raw.length>4096)return json({error:"Message too large"},413,origin);
+ let data;try{data=JSON.parse(raw)}catch{return json({error:"Invalid request"},400,origin)}
+ const id=data?.id,title=typeof data?.title==="string"?data.title.trim():"",body=typeof data?.body==="string"?data.body.trim():"";
+ if(typeof id!=="string"||!/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(id)||!title||title.length>65||!body||body.length>240||/[\u0000-\u001f\u007f]/.test(title+body))return json({error:"Enter a title (1–65 characters) and message (1–240 characters) on single lines."},400,origin);
+ const existing=await env.DB.prepare("SELECT actor_id,title,body FROM admin_push_campaigns WHERE id=?").bind(id).first();
+ if(existing){
+  if(existing.actor_id!==actor||existing.title!==title||existing.body!==body)return json({error:"Request ID already used"},409,origin);
+  return json({id,queued:true,duplicate:true},200,origin);
+ }
+ const now=Math.floor(Date.now()/1000);
+ const batch=await env.DB.batch([
+  env.DB.prepare("INSERT INTO admin_push_campaigns(id,actor_id,title,body,created_at,expires_at) SELECT ?,?,?,?,?,? WHERE NOT EXISTS(SELECT 1 FROM admin_push_campaigns WHERE created_at>?) AND (SELECT COUNT(*) FROM admin_push_campaigns WHERE created_at>?)<20 AND EXISTS(SELECT 1 FROM subscriptions WHERE origin=?)").bind(id,actor,title,body,now,now+3600,now-60,now-86400,LIVE),
+  env.DB.prepare("INSERT INTO admin_push_deliveries(campaign_id,token_hash,endpoint,changed_at) SELECT ?,s.token_hash,s.endpoint,? FROM subscriptions s WHERE s.origin=? AND EXISTS(SELECT 1 FROM admin_push_campaigns WHERE id=? AND actor_id=?)").bind(id,now,LIVE,id,actor)
+ ]);
+ if(!batch[0].meta.changes)return json({error:"No opted-in devices, or sending limit reached. Wait at least one minute between broadcasts (maximum 20 per 24 hours)."},429,origin);
+ ctx.waitUntil(processAdminPush(env).catch(()=>console.warn("Admin push processing failed")));
+ return json({id,queued:true,recipients:batch[1].meta.changes},202,origin);
+}
+async function processAdminPush(env){
+ const now=Math.floor(Date.now()/1000);
+ // Uncertain sends are never retried automatically: avoid duplicate notifications.
+ await env.DB.batch([
+  env.DB.prepare("UPDATE admin_push_deliveries SET status='unknown',changed_at=? WHERE status='sending' AND changed_at<?").bind(now,now-300),
+  env.DB.prepare("UPDATE admin_push_deliveries SET status='expired',changed_at=? WHERE status='pending' AND campaign_id IN (SELECT id FROM admin_push_campaigns WHERE expires_at<=?)").bind(now,now)
+ ]);
+ const {results}=await env.DB.prepare("SELECT d.campaign_id,d.token_hash,d.endpoint,c.title,c.body,c.expires_at FROM admin_push_deliveries d JOIN admin_push_campaigns c ON c.id=d.campaign_id WHERE d.status='pending' AND c.expires_at>? ORDER BY c.created_at,d.token_hash LIMIT 6").bind(now).all();
+ for(const item of results){
+  const stamp=Math.floor(Date.now()/1000);
+  const claim=await env.DB.prepare("UPDATE admin_push_deliveries SET status='sending',changed_at=? WHERE campaign_id=? AND token_hash=? AND status='pending'").bind(stamp,item.campaign_id,item.token_hash).run();
+  if(!claim.meta.changes)continue;
+  let state="failed",provider=null;
+  try{
+   // Recheck opt-in at send time; never send to a replacement subscription.
+   const row=await env.DB.prepare("SELECT * FROM subscriptions WHERE origin=? AND token_hash=? AND endpoint=?").bind(LIVE,item.token_hash,item.endpoint).first();
+   if(!row)state="unsubscribed";
+   else if(item.expires_at<=stamp)state="expired";
+   else{
+    provider=await push(row,env,{title:item.title,body:item.body,tag:"elf-a-"+item.campaign_id.replace(/-/g,"").slice(0,24)},Math.min(3600,item.expires_at-stamp));
+    state=provider>=200&&provider<300?"accepted":"failed";
+    if(provider===404||provider===410)await env.DB.prepare("DELETE FROM subscriptions WHERE origin=? AND token_hash=? AND endpoint=?").bind(LIVE,item.token_hash,item.endpoint).run();
+   }
+  }catch{state="unknown";}
+  await env.DB.prepare("UPDATE admin_push_deliveries SET status=?,provider_status=?,changed_at=? WHERE campaign_id=? AND token_hash=? AND status='sending'").bind(state,provider,Math.floor(Date.now()/1000),item.campaign_id,item.token_hash).run();
+ }
+}
+
 export default {
- async fetch(req,env){
+ async fetch(req,env,ctx){
   const origin=req.headers.get("Origin"),path=new URL(req.url).pathname;
-  if(path==="/health"&&req.method==="GET")return json({ok:!!env.VAPID_PUBLIC,version:1});
+  if(path==="/health"&&req.method==="GET")return json({ok:!!env.VAPID_PUBLIC,version:2});
   if(!origins.has(origin))return json({error:"Origin not allowed"},403);
-  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type","Access-Control-Max-Age":"600","Vary":"Origin"}});
+  if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Access-Control-Max-Age":"600","Vary":"Origin"}});
+  if(path.startsWith("/admin/")){
+   if(req.method!=="POST"||!["/admin/status","/admin/send"].includes(path))return json({error:"Not found"},404,origin);
+   try{return await adminPush(req,env,ctx,origin,path)}catch(e){console.warn("Admin notification request failed",e?.name||"Error");return json({error:"Notification service temporarily unavailable"},503,origin)}
+  }
   if(path==="/key"&&req.method==="GET")return json({key:env.VAPID_PUBLIC},200,origin);
   if(req.method!=="POST"||!["/status","/subscribe","/unsubscribe","/test"].includes(path))return json({error:"Not found"},404,origin);
   try{
@@ -102,5 +181,5 @@ export default {
    return status>=200&&status<300?json({accepted:true},200,origin):json({error:"Push provider rejected the notification"},502,origin);
   }catch(e){console.warn("Notification request failed",e?.name||"Error");return json({error:"Notification service temporarily unavailable"},503,origin)}
  },
- async scheduled(controller,env,ctx){ctx.waitUntil(scheduled(env,controller.scheduledTime))}
+ async scheduled(controller,env,ctx){ctx.waitUntil(controller.cron==="* * * 12 *"?processAdminPush(env):scheduled(env,controller.scheduledTime))}
 };
