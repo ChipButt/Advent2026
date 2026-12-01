@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex,nofollow">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self'; connect-src https://jdijlpxqxiuanyyfflkh.supabase.co; base-uri 'none'; form-action 'none'">
+<title>Confirm your account | Elflympics 2026</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#edf4fa;color:#fff;font-family:Arial,sans-serif;min-height:100vh;display:grid;place-items:center;padding:24px 12px}.panel{background:#102c44;border-radius:18px;max-width:560px;width:100%;padding:32px 24px;text-align:center}.logo{width:100%;max-width:280px;height:auto}h1{font-family:Georgia,serif;color:#ffe7af;font-size:30px}p{font-size:16px;line-height:1.6}button,.home{display:inline-block;background:#27684c;color:white;border:0;border-radius:30px;padding:16px 28px;font:700 16px Arial,sans-serif;text-decoration:none;cursor:pointer;margin:12px 0}button:disabled{opacity:.65;cursor:default}button:focus-visible,.home:focus-visible{outline:3px solid #ffe7af;outline-offset:4px}.signature{font-family:Georgia,serif;font-style:italic;color:#ffe7af;font-size:23px}.small{color:#b9cddd;font-size:12px}hr{border:0;border-top:1px solid #47647c;margin:24px 0}[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<main class="panel">
+<img class="logo" src="../../assets/elflympics-logo-approved.png" alt="Elflympics 2026" width="280">
+<h1 id="heading">Confirm your account</h1>
+<p id="status" role="status" aria-live="polite">Welcome, competitor! Confirm your email address to finish registering for the Elflympics.</p>
+<button id="confirm" type="button" hidden>Confirm my account</button>
+<a class="home" id="home" href="../../" hidden>Open Elflympics</a>
+<noscript><p>Enable JavaScript to confirm your account, or open Elflympics to request a new confirmation email.</p><a class="home" href="../../">Open Elflympics</a></noscript>
+<p class="signature">Let the games begin!</p>
+<p>Cal &amp; Ad<br>Your Elflympics Judges</p>
+<hr><p class="small">ELFLYMPICS 2026<br>North Pole Winter Championship</p>
+</main>
+<script src="../../config.js"></script>
+<script>
+(()=>{"use strict";
+const heading=document.getElementById("heading"),status=document.getElementById("status"),button=document.getElementById("confirm"),home=document.getElementById("home");
+const params=new URLSearchParams(location.hash.slice(1));
+let token=params.get("token_hash")||"";
+const cfg=window.ELFLYMPICS_CONFIG;
+function showHome(){button.hidden=true;home.hidden=false;}
+function invalid(){heading.textContent="Confirmation link unavailable";status.textContent="This confirmation link is missing, expired or has already been used. If you have already confirmed your account, sign in. Otherwise request a fresh confirmation email from Elflympics.";showHome();}
+if(!/^[a-f0-9]{40,128}$/i.test(token)){invalid();return;}
+if(!cfg||cfg.supabaseUrl!=="https://jdijlpxqxiuanyyfflkh.supabase.co"||!cfg.publishableKey){heading.textContent="Confirmation unavailable";status.textContent="The account service could not be loaded. Reopen your original email link and try again.";showHome();return;}
+// Keep the token in this page only. It is never sent to our web server,
+// written to local storage, printed, or accepted from an arbitrary redirect.
+history.replaceState(null,"",location.pathname);
+button.hidden=false;
+let busy=false;
+button.addEventListener("click",async()=>{
+ if(busy||!token)return;
+ busy=true;button.disabled=true;status.textContent="Confirming your email address…";
+ try{
+   const response=await fetch(cfg.supabaseUrl+"/auth/v1/verify",{
+     method:"POST",headers:{"apikey":cfg.publishableKey,"Content-Type":"application/json"},
+     body:JSON.stringify({token_hash:token,type:"email"}),cache:"no-store",credentials:"omit",referrerPolicy:"no-referrer"
+   });
+   if(response.ok){
+     token="";heading.textContent="Email confirmed!";
+     status.textContent="Your account is ready. Open Elflympics and sign in using the email address and password you registered with.";
+     showHome();return;
+   }
+   if(response.status===429||response.status>=500){status.textContent="The account service is temporarily unavailable. Please try again shortly.";return;}
+   token="";invalid();
+ }catch(_){status.textContent="Could not reach the account service. Check your connection and try again. If the link has already been used, try signing in.";}
+ finally{busy=false;button.disabled=false;}
+});
+})();
+</script>
+</body>
+</html>
