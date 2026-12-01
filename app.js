@@ -630,7 +630,7 @@ function rememberMainProfile(id){try{localStorage.setItem(mainProfileKey,id);}ca
 function profileIsMain(id){return workshop?!!previewProfile.main:!!id&&(familyDevice?familyDevice.preferred===id:mainProfileId()===id);}
 function savePreviewProfile(){try{localStorage.setItem(previewProfileKey,JSON.stringify(previewProfile));}catch(_){}}
 function setMainProfile(){if(workshop){previewProfile.main=true;savePreviewProfile();}else{const id=state.session?.user?.id;if(!id)return;rememberMainProfile(id);if(familyDevice)saveFamilyDevice({...familyDevice,preferred:id});}renderProfile();toast("Main profile set for this device.");}
-async function profileSignOut(){activeFlagOverride=null;if(familyDevice){await openFamilyPicker();return;}try{await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});}catch(_){}resetEarlyAccess();state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderClubhouseEvent();void refreshHomeBoards(true);show("profile");}
+async function profileSignOut(){activeFlagOverride=null;window.ElfNotifications?.setAccount(null);if(familyDevice){await openFamilyPicker();return;}try{await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});}catch(_){}resetEarlyAccess();state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderClubhouseEvent();void refreshHomeBoards(true);show("profile");}
 function competitorCardMarkup(id,name,config,main,canEdit,flag){return '<section class="profile-card competitor-card"><div class="competitor-identity"><div class="competitor-circle">'+portraitMarkup(config,"avatar-large",flag)+(main?familyPreferredCrown():"")+'</div><h2 class="competitor-title">'+clean(name)+'</h2></div><div class="competitor-actions"><button class="secondary profile-action" type="button" id="profileNameToggle" aria-expanded="false" aria-controls="profileNameDetails">Change Name</button><div class="profile-name-details" id="profileNameDetails" data-player="'+clean(id)+'" hidden><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(name)+'"><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form></div><button class="secondary profile-action" type="button" id="editElfAvatar"'+(canEdit?"":" disabled")+'>Edit My Elf</button>'+(main?'':'<button class="secondary profile-action" type="button" id="setMainProfile">Set Main Profile for Device</button>')+'</div></section>';}
 function renderProfile(){
  const el=$("profileContent");
@@ -818,6 +818,8 @@ function showWelcomeOrSignIn(){
 async function routeSignedIn(pending=null){
  if(!state.session?.user?.id)return;
  if(await familyRouteAuth())return;
+ const notificationOwner=state.session?.user?.id;
+ window.ElfNotifications?.setAccount(async()=>{if(!notificationOwner||familyAuthPending||state.session?.user?.id!==notificationOwner)return null;await ensureSession();return state.session?.user?.id===notificationOwner&&!familyAuthPending?state.session.access_token:null;});
  updateAuthUI();void loadPlayer();
  clearAuthDraft();if($("authDialog").open)$("authDialog").close();
  if(welcomeDialog.open)welcomeDialog.close();
@@ -1603,6 +1605,7 @@ async function familyRequest(body,device=false){
  const j=await r.json().catch(()=>({}));if(!r.ok){const err=Error(j.error||"Family Clubhouse is temporarily unavailable.");err.status=r.status;throw err;}return j;
 }
 function clearPlaying(){
+ window.ElfNotifications?.setAccount(null);
  activeFlagOverride=null;
  resetEarlyAccess();state.session=null;state.profile=null;state.attempts=[];state.standings=[];state.selected=null;
  homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;eventBoardLast=0;calendarRevision="";
