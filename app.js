@@ -995,7 +995,7 @@ function readRaceSound(s){return s.adapter[2]?nativeSoundState(settingsSoundButt
 function paintSharedSound(){if(!sharedSettings)return;const on=readRaceSound(sharedSettings),control=$("sharedSoundCheck");control.checked=on===true;control.disabled=on===null;$("sharedSoundState").textContent=on===null?"Unavailable":on?"On":"Off";$("sharedSpeakerWaves").hidden=on!==true;$("sharedSpeakerMute").hidden=on!==false;}
 function openSharedRaceSettings(r=state.race){if(!r||r!==state.race||r.done||r.celebrating||sharedSettings||raceHelp||!$("raceLoading").hidden)return;const doc=$("raceFrame").contentDocument,adapter=raceSettingsAdapters[r.game.key];if(!doc||!adapter)return;const s={race:r,doc,adapter,nativeOpened:false};sharedSettings=s;if(adapter[0]){if(!nativeSettingsVisible(doc,adapter[3]))doc.querySelector(adapter[0])?.click();s.nativeOpened=nativeSettingsVisible(doc,adapter[3]);if(s.nativeOpened&&(adapter[3]==="#overlay"||adapter[3]==="#dialog"))s.nativeOpened=/\bresume\b/i.test(doc.querySelector(adapter[1])?.textContent||"");}$("raceDialog").classList.add("shared-settings-active");$("sharedRaceSettingsDialog").showModal();paintSharedSound();$("sharedHowTo").focus({preventScroll:true});}
 function closeSharedRaceSettings(resume=true){const s=sharedSettings;if(!s)return;if(raceHelp)closeRaceHelp();sharedSettings=null;if($("sharedRaceSettingsDialog").open)$("sharedRaceSettingsDialog").close();$("raceDialog").classList.remove("shared-settings-active");if(resume&&state.race===s.race&&!s.race.done&&s.nativeOpened)s.doc.querySelector(s.adapter[1])?.click();if(state.race===s.race&&!s.race.done){$("raceSettings").focus({preventScroll:true});focusRaceGameplay(s.race);}}
-function installSharedRaceSettings(doc,r){const adapter=raceSettingsAdapters[r.game.key];if(!adapter)return;$("raceSettings").hidden=false;$("raceSettings").disabled=false;doc.addEventListener("keydown",e=>{if(e.key!=="Escape"||e.repeat||state.race!==r||r.done)return;e.preventDefault();e.stopImmediatePropagation();openSharedRaceSettings(r);},true);doc.addEventListener("click",e=>{if(!e.isTrusted||state.race!==r||r.done||!adapter[0]||!e.target.closest?.(adapter[0]))return;e.preventDefault();e.stopImmediatePropagation();openSharedRaceSettings(r);},true);}
+function installSharedRaceSettings(doc,r){const adapter=raceSettingsAdapters[r.game.key];if(!adapter)return;$("raceSettings").hidden=false;$("raceSettings").disabled=false;doc.addEventListener("keydown",e=>{if(e.key!=="Escape"||e.repeat||state.race!==r||r.done||doc.getElementById("elfConfirmDialog")?.open)return;e.preventDefault();e.stopImmediatePropagation();openSharedRaceSettings(r);},true);doc.addEventListener("click",e=>{if(!e.isTrusted||state.race!==r||r.done||!adapter[0]||!e.target.closest?.(adapter[0]))return;e.preventDefault();e.stopImmediatePropagation();openSharedRaceSettings(r);},true);}
 
 let headerObserver=null;
 function clearSharedRaceHeader(){
@@ -1082,18 +1082,35 @@ function openFrame(game,mode,day=null,attemptId=null,wordSaladPuzzle=null){
  $("raceFrame").src="./games/"+encodeURIComponent(game.path||game.key)+"/"+(game.entry?encodeURIComponent(game.entry):"")+"?"+query;
  $("eventDialog").close();$("raceDialog").showModal();
 }
+let officialStartBusy=false;
 async function startOfficial(){
- const s=state.selected;if(!s?.day||!state.session)return;
- if(!confirm("Start your official race now? This uses today's only attempt in this event, even if you exit before finishing."))return;
- $("startEventButton").disabled=true;$("officialButton").disabled=true;
- try{const wordSalad=s.game.key==="word-salad";const r=wordSalad?await rpc("begin_word_salad_race",{p_day:s.day,p_difficulty:s.options?.difficulty||"medium"}):await rpc("begin_elf_race",{p_day:s.day});await loadPlayer();openFrame(s.game,"official",s.day,r.attempt_id,wordSalad?r.puzzle:null);}catch(e){toast(e.message);if($("eventDialog").open)openEventAgain();}
+ const s=state.selected;if(!s?.day||!state.session||officialStartBusy)return;
+ officialStartBusy=true;$("startEventButton").disabled=true;$("officialButton").disabled=true;
+ try{
+  const approved=await ElfConfirm.ask({title:"Start event attempt?",message:"This uses today's only official attempt for this event, even if you leave before finishing.",accept:"Start Event",cancel:"Not Yet"});
+  if(!approved||state.selected!==s||!state.session||!$("eventDialog").open)return;
+  const wordSalad=s.game.key==="word-salad";const r=wordSalad?await rpc("begin_word_salad_race",{p_day:s.day,p_difficulty:s.options?.difficulty||"medium"}):await rpc("begin_elf_race",{p_day:s.day});await loadPlayer();openFrame(s.game,"official",s.day,r.attempt_id,wordSalad?r.puzzle:null);
+ }catch(e){toast(e.message);if($("eventDialog").open)openEventAgain();}
+ finally{officialStartBusy=false;if(state.selected===s&&$("eventDialog").open){$("startEventButton").disabled=false;$("officialButton").disabled=false;}}
 }
 function openEventAgain(){const s=state.selected;if(s){$("eventDialog").close();openEvent(s.game,s.day);}}
-function exitRace(){
+async function exitRace(){
  if(raceHelp){closeRaceHelp();return;}
  if(sharedSettings){closeSharedRaceSettings();return;}
- const r=state.race;if(!r||r.celebrating)return;
- if(r.mode==="official"&&!r.done&&!confirm("Leave this official race? The daily attempt remains used and will count as an unfinished result."))return;
+ const r=state.race;if(!r||r.celebrating||r.exitConfirmPending)return;
+ if(r.mode==="official"&&!r.done){
+  r.exitConfirmPending=true;
+  const doc=$("raceFrame").contentDocument,adapter=raceSettingsAdapters[r.game.key];
+  let pausedHere=false;
+  try{
+   if(doc&&adapter?.[0]&&$("raceLoading").hidden&&!nativeSettingsVisible(doc,adapter[3])){
+    doc.querySelector(adapter[0])?.click();pausedHere=nativeSettingsVisible(doc,adapter[3]);
+    if(pausedHere&&(adapter[3]==="#overlay"||adapter[3]==="#dialog"))pausedHere=/\bresume\b/i.test(doc.querySelector(adapter[1])?.textContent||"");
+   }
+   const approved=await ElfConfirm.ask({title:"Exit this event?",message:"Your daily official attempt will still be used and the result will count as unfinished.",accept:"Exit Event",cancel:"Keep Playing",danger:true});
+   if(!approved||state.race!==r||r.done||r.celebrating){if(state.race===r&&!r.done&&pausedHere)doc.querySelector(adapter[1])?.click();if(state.race===r&&!r.done)focusRaceGameplay(r);return;}
+  }finally{r.exitConfirmPending=false;}
+ }
  state.race=null;
  clearSharedRaceHeader();$("raceDialog").classList.remove("results-active","sweets-race");
  setInvadersRaceHeader(false);
@@ -1212,6 +1229,7 @@ async function finishedGame(event){
   if(!d||d.difficulty!==selected||d.multiplier!==multiplier||!Number.isSafeInteger(d.baseScore)||d.baseScore<0||score!==Math.round(d.baseScore*multiplier))return;
  }
  r.done=true;
+ if(r.exitConfirmPending)ElfConfirm.dismiss();
  if(raceHelp)closeRaceHelp();if(sharedSettings)closeSharedRaceSettings(false);
  // Save a completed Jigsaw immediately, but leave the solved artwork on
  // screen while the frame sparkles. The frozen elapsed score is unchanged.
