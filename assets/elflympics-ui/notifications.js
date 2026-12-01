@@ -63,13 +63,16 @@
   finally{busy=false;paint()}
  }
  async function test(){if(!enabled||busy||!workshop)return;busy=true;error="";paint();try{await call("/test",{});error="Test notification accepted by push provider."}catch(e){error=e.message}finally{busy=false;paint()}}
+ function buildPanel(preview=false){
+  const panel=document.createElement("div");panel.dataset.elfNotifications="";
+  panel.innerHTML='<button type="button" class="secondary profile-action notification-toggle" role="switch" aria-checked="false" data-push-toggle><span>Notifications</span><span class="push-state">Off</span></button><p class="push-status" role="status" data-push-status hidden></p>'+(workshop&&!preview?'<button type="button" class="secondary profile-action" data-push-test hidden>Send Test Notification</button>':"");
+  return panel;
+ }
  function mount(host){
   if(!host||host.querySelector("[data-elf-notifications]"))return;
-  const panel=document.createElement("div");panel.dataset.elfNotifications="";
-  panel.innerHTML='<button type="button" class="secondary profile-action notification-toggle" role="switch" aria-checked="false" data-push-toggle><span>Notifications</span><span class="push-state">Off</span></button><p class="push-status" role="status" data-push-status hidden></p>'+(workshop?'<button type="button" class="secondary profile-action" data-push-test hidden>Send Test Notification</button>':"");
-  host.append(panel);panel.querySelector("[data-push-toggle]").addEventListener("click",toggle);panel.querySelector("[data-push-test]")?.addEventListener("click",test);paint();void init();
+  const panel=buildPanel();host.append(panel);panel.querySelector("[data-push-toggle]").addEventListener("click",toggle);panel.querySelector("[data-push-test]")?.addEventListener("click",test);paint();void init();
  }
  window.addEventListener("pageshow",()=>{if(loaded&&!busy)void init(true)});
  document.addEventListener("visibilitychange",()=>{if(!document.hidden&&loaded&&!busy)void init(true)});
- window.ElfNotifications=Object.freeze({mount});
+ window.ElfNotifications=Object.freeze({mount,preview:()=>buildPanel(true)});
 })();
