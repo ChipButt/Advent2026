@@ -75,7 +75,7 @@
 }
 .elf-w3.elf-frost-ui .masthead :is(#heroHow,#accountButton)[hidden]{display:none!important}
 </style>
-<script src="./assets/elflympics-ui/christmas-tints-v1.js?v=3-pixel-mask" defer></script>
+<script src="./assets/elflympics-ui/christmas-tints-v1.js?v=4-panel-only" defer></script>
 <style id="responsiveRaceViewport">
 /* Respect each event's audited playfield; desktop chrome must not stretch portrait games. */
 #raceDialog[data-race-game]:not(.results-active){width:min(98vw,var(--race-width,1200px));max-width:98vw;min-width:0}
@@ -154,6 +154,16 @@
 @media(max-width:380px){.elf-w3.elf-frost-ui #eventsView .all-events .date-month{font-size:10px}.elf-w3.elf-frost-ui #eventsView .all-events .tile-date{padding-inline:0}.elf-w3.elf-frost-ui #eventsView .all-events .tile-state{right:-1px}}
 </style>
 <script src="./games/shared/elf-confirm.js?v=1"></script>
+<style id="attemptNoticeAndButtonFinish">
+.elf-frost-ui{--frost-disabled:var(--frost-button)}
+.elf-frost-ui #officialButton:disabled{--frost-state:var(--frost-disabled);color:#536a7a!important;text-shadow:none!important}
+.elf-frost-ui #eventStatus.entry-note:not([hidden]){display:flex;flex-direction:column;flex:0 0 auto;align-items:center;gap:4px;width:100%;box-sizing:border-box;margin:2px 0 0!important;padding:8px 9px!important;text-align:center;font:500 13px/1.25 Fredoka,"Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif!important;letter-spacing:0!important;color:#23415d!important;overflow-wrap:normal;text-wrap:pretty;background:#d4eaf5;border-radius:9px}
+.elf-frost-ui #eventStatus .attempt-status-line{display:block;width:100%;margin:0;line-height:1.25}
+.elf-frost-ui #eventStatus .attempt-status-line:first-child{font-weight:650}
+.elf-frost-ui #eventStatus .attempt-status-line:nth-child(2){color:#22663e;font-weight:600}
+.elf-frost-ui :is(.toast,.entry-note,.entry-error,.entry-description,#setupIntro,#authStatus,#authWait,#recoveryStatus,#raceLoadingText,#raceMessage,#raceResultNotice){font-family:Fredoka,"Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif!important}
+@media(max-height:650px){.elf-frost-ui #eventStatus.entry-note:not([hidden]){font-size:12px!important;gap:2px;padding:5px 7px!important}}
+</style>
 </head><body class="elf-cozy-ui elf-w3 elf-frost-ui">
 <div id="workshopRibbon" class="workshop-ribbon" hidden>WORKSHOP W10.11 · ALL EVENTS UNLOCKED · NO LIVE DATA</div>
 <div class="app-shell">
@@ -194,7 +204,7 @@
 <dialog id="eventDialog" class="dialog event-flow-dialog" aria-labelledby="eventName"><div class="modal event-modal entry-flow">
 <header class="entry-heading"><div id="entryEmblem" class="entry-emblem" aria-hidden="true"></div><span class="kicker dark" id="eventEyebrow">EVENT</span><h2 id="eventName"></h2><div id="demoNav" class="demo-step-nav" aria-label="Instruction playback controls"><button type="button" id="demoPrev" class="iconButton" aria-label="Previous instruction" title="Previous instruction"><img src="./games/assets/gamebox/kenney/icons/Game%20Icons/White/2x/arrowLeft.png" alt=""></button><button type="button" id="demoNext" class="iconButton" aria-label="Next instruction" title="Next instruction"><img src="./games/assets/gamebox/kenney/icons/Game%20Icons/White/2x/arrowLeft.png" alt=""></button></div><h3 id="entryStepTitle" tabindex="-1">How to play</h3><button id="entryHelpClose" class="iconButton" type="button" hidden aria-label="Close instructions and resume"><span aria-hidden="true">×</span></button></header>
 <div class="entry-content">
-<section id="entryHow"><div id="entryDemo" class="entry-demo"><iframe id="demoFrame" title="Actual gameplay demonstration" tabindex="-1" sandbox="allow-scripts allow-same-origin" referrerpolicy="same-origin" aria-hidden="true"></iframe><div id="demoLoading" class="demo-loading" role="status">Loading gameplay…</div><span class="demo-label">GAMEPLAY DEMO</span></div><div id="demoCaptionArea" class="demo-caption-area" aria-label="Instruction"><p id="demoCaptionFallback" hidden></p></div><p id="eventDescription" class="entry-description" hidden></p><p id="eventStatus" class="entry-note" hidden></p></section>
+<section id="entryHow"><div id="entryDemo" class="entry-demo"><iframe id="demoFrame" title="Actual gameplay demonstration" tabindex="-1" sandbox="allow-scripts allow-same-origin" referrerpolicy="same-origin" aria-hidden="true"></iframe><div id="demoLoading" class="demo-loading" role="status">Loading gameplay…</div><span class="demo-label">GAMEPLAY DEMO</span></div><div id="demoCaptionArea" class="demo-caption-area" aria-label="Instruction"><p id="demoCaptionFallback" hidden></p></div><p id="eventDescription" class="entry-description" hidden></p><div id="eventStatus" class="entry-note" role="status" aria-live="polite" hidden></div></section>
 <section id="entrySetup" hidden><p id="setupIntro" class="entry-description"></p><div id="entryOptions"></div><p id="setupError" class="entry-error" role="alert" hidden></p></section>
 </div>
 <div class="entry-footer">
@@ -250,5 +260,5 @@
     </nav>
   </section>
 </dialog><div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="./config.js"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=1" defer></script><script src="./games/jigsaw/scoring.js?v=1" defer></script><script src="./games/jigsaw/catalog.js?v=1" defer></script><script src="./games/jigsaw/picker.js?v=1" defer></script><script src="./app.js?v=calendar-confirm-v2" defer></script>
+<script src="./config.js"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=2-clean-source" defer></script><script src="./games/jigsaw/scoring.js?v=1" defer></script><script src="./games/jigsaw/catalog.js?v=1" defer></script><script src="./games/jigsaw/picker.js?v=1" defer></script><script src="./app.js?v=attempt-notice-v3" defer></script>
 </body></html>
