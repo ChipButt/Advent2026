@@ -1,0 +1,7 @@
+/* Match the existing profile buttons; only the explicit device setting is shown. */
+#profileContent [data-elf-notifications]{width:100%;display:grid;gap:4px}
+.elf-w3.elf-frost-ui #profileView .competitor-actions .notification-toggle{justify-content:space-between;padding-inline:17px!important;gap:9px}
+.notification-toggle .push-state{min-width:51px;text-align:center;padding:3px 8px;border-radius:12px;background:#d5e4ed;color:#36556b;font:600 13px/1.2 Fredoka,system-ui,sans-serif;border:1px solid #9eb9c8}
+.notification-toggle[data-enabled="true"] .push-state{background:#258b55;color:white;border-color:#17613a}
+#profileView .push-status{margin:2px 5px 4px;text-align:center;font:500 12px/1.3 Fredoka,system-ui,sans-serif;color:#36556b}
+#profileView [data-push-test][hidden],#profileView [data-push-status][hidden]{display:none!important}
