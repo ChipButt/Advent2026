@@ -19,6 +19,14 @@ function fabric(raw){
  if(d.symbol==="candy")art+='<path d="M-7 0L3 6M-7 12L3 18" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>';
  return '<defs><clipPath id="'+id+'"><path d="'+outline+'"/></clipPath><linearGradient id="'+id+'-shade" x1="0%" y1="0%" x2="100%" y2="25%"><stop stop-color="#000" stop-opacity=".20"/><stop offset=".35" stop-color="#fff" stop-opacity=".12"/><stop offset=".7" stop-color="#000" stop-opacity=".10"/><stop offset="1" stop-color="#fff" stop-opacity=".18"/></linearGradient></defs><g clip-path="url(#'+id+')"><rect width="120" height="76" fill="'+a+'"/>'+motif+'<g transform="translate(72 38)">'+art+'</g><rect width="120" height="76" fill="url(#'+id+'-shade)"/></g><path d="'+outline+'" fill="none" stroke="#263b48" stroke-opacity=".7" stroke-width="1.7" stroke-linejoin="round"/>';
 }
+
+function handheld(flag,maxWidth=48){
+ const design=normalize(flag?.design||flag);if(!design)return "";
+ const w=Math.max(22,Math.min(48,Number.isFinite(maxWidth)?maxWidth:48)),scale=w/120;
+ // The hand is on the viewer's right. Mirror the cloth so its hoist stays on the pole.
+ return '<g class="held-team-flag"><g transform="translate('+(w+1)+' -55) scale('+(-scale)+' '+scale+')">'+fabric(design)+'</g></g>';
+}
+
 function thumbnail(d){return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 124 80" aria-hidden="true">'+fabric(d)+'</svg>';}
 function pole(flag,full,animated,ground,viewport){
  const d=normalize(flag?.design||flag);if(!d)return "";
@@ -59,5 +67,5 @@ function localRequest(action,payload={}){
  if(!["current","browse"].includes(action))try{localStorage.setItem(localKey,JSON.stringify(db))}catch(_){}
  return {current:db.flags.find(f=>f.id===db.current)||null,owned:owned(),flags:action==="browse"?db.flags.filter(f=>f.listed&&f.name.toLowerCase().includes(String(payload.search||"").toLowerCase())):[]};
 }
-window.ElfTeamFlag=Object.freeze({shapes,patterns,symbols,colours,defaults,normalize,thumbnail,pole,localRequest});
+window.ElfTeamFlag=Object.freeze({shapes,patterns,symbols,colours,defaults,normalize,thumbnail,pole,handheld,localRequest});
 })();
