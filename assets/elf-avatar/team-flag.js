@@ -39,7 +39,16 @@ function pole(flag,full,animated,ground,viewport){
  const circular=!full&&!animated;
  const x=circular?91:Math.max(20,Math.min(75,112-(112-left)/3));
  const y=full?34:73,margin=circular?39:left+8;
- const w=Math.min(full?103:76,x-margin),h=w*76/120;
+ // A zoomed view must use the same cloth dimensions in scene coordinates as the full-body view.
+ // Let the close-up crop the fabric instead of shrinking it to fit beside the pole.
+ let w=Math.min(full?103:76,x-margin);
+ if(!full&&animated){
+  const fullScale=viewport?.width>0&&viewport?.height>0?Math.min(viewport.width/320,viewport.height/530):1;
+  const fullLeft=viewport?.width>0&&viewport?.height>0?(320-viewport.width/fullScale)/2:0;
+  const fullX=Math.max(20,Math.min(75,112-(112-fullLeft)/3));
+  w=Math.min(103,fullX-fullLeft-8);
+ }
+ const h=w*76/120;
  const planted=Math.max(308,Math.min(409,(Number.isFinite(ground)?ground:426)-57));
  // A head-and-shoulders crop must never show the planted end: continue the shaft past the actual lower viewport edge.
  const end=full?planted:Math.max(planted,bottom+16);
