@@ -651,72 +651,101 @@ function updateEntryJudge(){
 }
 function resetEntryJudge(){entryStep++;entryJudge?.hide();$("demoCaptionFallback").hidden=true;$("eventDescription").hidden=true;}
 const introLines=[
- [
-  "cal",
-  "left",
-  "Hello! I'm Callie Ender, but everyone calls me Cal. Welcome to the Elflympics!"
- ],
- [
-  "ad",
-  "right",
-  "And I'm Adam Venting. Just call me Ad! Cal and I will be your judges."
- ],
- [
-  "cal",
-  "left",
-  "There's a new event to discover every day in December, right up to Christmas Eve."
- ],
- [
-  "ad",
-  "right",
-  "Once an event opens, you can come back and play it right up to Christmas Eve."
- ],
- [
-  "cal",
-  "left",
-  "Not sure how to play? We'll show you! Then have as many practice goes as you like."
- ],
- [
-  "cal",
-  "left",
-  "Use the left arrow to go back and watch an instruction again.",
-  "tutorial-controls"
- ],
- [
-  "ad",
-  "right",
-  "Ready to compete? You get one official go at each open event every day, on UK time."
- ],
- [
-  "cal",
-  "left",
-  "Starting your official go uses that day's attempt. Your newest result replaces your old one, even if it's worse."
- ],
- [
-  "ad",
-  "right",
-  "Your ranking in each event earns points. First place gets 100 and an untied last place gets one."
- ],
- [
-  "cal",
-  "left",
-  "If you tie, you'll share the points. Miss an event or don't finish your attempt, and you'll get zero for it."
- ],
- [
-  "ad",
-  "right",
-  "With 24 events, there are 2,400 points up for grabs. Think you can take the top spot?"
- ],
- [
-  "ad",
-  "right",
-  "Your account saves your scores and competitor name. Sign in with the same email and password on any device!"
- ],
- [
-  "cal",
-  "left",
-  "Good luck! Let's get those games started!"
- ]
+  [
+    "cal",
+    "left",
+    "Hello! I'm Callie Ender, but everyone calls me Cal. Welcome to the Elflympics!"
+  ],
+  [
+    "ad",
+    "right",
+    "And I'm Adam Venting. Call me Ad! Cal and I will be your judges throughout the championship."
+  ],
+  [
+    "cal",
+    "left",
+    "Your Home tab is the Clubhouse. See today's featured event, its leaderboard and the overall championship standings.",
+    "home"
+  ],
+  [
+    "ad",
+    "right",
+    "Head to Events to discover a new event every day from 1 December. Once unlocked, it stays open until Christmas Eve.",
+    "events"
+  ],
+  [
+    "cal",
+    "left",
+    "Every event has a How to Play guide. Use the arrows to move through the demonstrations at your own pace.",
+    "guide"
+  ],
+  [
+    "ad",
+    "right",
+    "Practise as often as you like! When you're ready to compete, choose Event Attempt. Practice scores don't count towards the championship.",
+    "practice"
+  ],
+  [
+    "cal",
+    "left",
+    "You get one official attempt at each unlocked event per day, on UK time. Starting it uses that day's attempt, even if you leave early."
+  ],
+  [
+    "ad",
+    "right",
+    "Come back tomorrow for another official go. Your latest official result replaces your previous one, even if it's worse."
+  ],
+  [
+    "cal",
+    "left",
+    "Your event ranking earns championship points. First place gets 100; an untied last place gets one."
+  ],
+  [
+    "ad",
+    "right",
+    "Ties share the points, and unfinished events earn zero. Across all 24 events, you can earn up to 2,400 points!"
+  ],
+  [
+    "cal",
+    "left",
+    "Visit Standings for the full championship table, individual event leaderboards and our celebrating top three on the podium.",
+    "standings"
+  ],
+  [
+    "ad",
+    "right",
+    "In Profile, change your competitor name or choose Edit My Elf to customise your very own elf!",
+    "profile"
+  ],
+  [
+    "cal",
+    "left",
+    "Fancy joining a team? In Edit My Elf, choose Backdrop, then Team Flag. Create one or fly a flag shared by another competitor.",
+    "team"
+  ],
+  [
+    "ad",
+    "right",
+    "Playing with family? In Profile, use Family Clubhouse to manage competitors and switch between their separate profiles and scores.",
+    "family"
+  ],
+  [
+    "cal",
+    "left",
+    "Your account saves your progress. Sign in on another device to keep playing. You can also add Elflympics to your phone's home screen, where supported.",
+    "install"
+  ],
+  [
+    "ad",
+    "right",
+    "Need a reminder? Use How it works to see us again, or open Settings during an event for sound and the How to Play guide.",
+    "help"
+  ],
+  [
+    "cal",
+    "left",
+    "Good luck, Elflympian! Let's get those games started!"
+  ]
 ];
 const welcomeDialog=$("judgeIntroDialog"),welcomeStage=$("welcomeStage"),introStage=$("introStage");
 const introCompleteKey="elflympics-intro-complete-2026-v2";
@@ -758,13 +787,14 @@ function setIntroStage(slides){
 }
 function showIntroPage(){
  const [judge,side,copy,visual]=introLines[introPage];
- const tutorial=visual==="tutorial-controls";
- introStage.dataset.tutorial=String(tutorial);
- $("introTutorialArt").hidden=!tutorial;$("introTutorialAd").hidden=!tutorial;$("introJudgeArt").hidden=tutorial;
+ const withVisual=!!visual;
+ introStage.dataset.tutorial="false";
+ $("introTutorialArt").hidden=true;$("introTutorialAd").hidden=true;$("introJudgeArt").hidden=withVisual;$("introFeatureVisual").hidden=!withVisual;
  const name=judge==="cal"?"Callie “Cal” Ender":"Adam “Ad” Venting";
  const art=$("introJudgeArt");
  art.src="./assets/elflympics-ui/judges/"+judge+"-full-"+(side==="left"?"right":"left")+".png";
  art.alt=name;introStage.dataset.side=side;
+ if(withVisual){const featureJudge=$("introFeatureJudge");featureJudge.src=art.src;featureJudge.alt=name;window.ElfIntroVisual.render($("introFeatureCard"),visual);}else $("introFeatureCard").replaceChildren();
  $("introJudgeName").textContent="– "+(judge==="cal"?"Cal":"Ad");$("introJudgeSpeech").textContent="“"+copy+"”";
  $("judgeIntroNext").textContent=introPage===introLines.length-1?"Let the games begin!":"Next →";
  const back=$("judgeIntroBack");
