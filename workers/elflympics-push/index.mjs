@@ -39,32 +39,6 @@ async function push(row,env,payload,ttl=3600){
 }
 const json=(value,status=200,origin=null)=>new Response(JSON.stringify(value),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store",...(origin?{"Access-Control-Allow-Origin":origin,"Vary":"Origin"}:{})}});
 async function deviceHash(token){return b64(await crypto.subtle.digest("SHA-256",bytes(token)))}
-const messages=[
- "A little practice goes a long way. See you in the Clubhouse!",
- "The elves are still training! Have another go at your favourite event.",
- "Fancy a festive challenge? There’s still time to sharpen those skills.",
- "A few minutes of practice could make all the difference. Keep it up!",
- "The North Pole sports desk is cheering you on. Come and enjoy another game!",
- "Ready for another round? Every bit of practice helps.",
- "Make a little time for some festive fun this evening!"
-];
-const gameNames={"north-pole-pizzeria":"Cookie Creation","jigsaw":"Jigsaw","tiny-ski-run":"Frostpeak Downhill","word-salad":"Word Salad","santa-invaders":"Snowball Defence","christmas-potion-sort":"Santa’s Syrup Sort","snowy-sweets":"Snowy Sweets","workshop-watch":"Workshop Watch","christmas-dash":"North Pole Dash","ice-links":"Ice Links","snowball-knockdown":"Snowball Knockdown","festive-blocks":"Festive Blocks","santas-sorting-shift":"Santa’s Sorting Shift","fourfold":"FourFold","snowy-crossing":"Snowy Crossing","santas-arrow-escape":"Santa’s Arrow Escape","block-breaker":"Ice Breaker","snow-shoveller":"Snow Vacuum","gift-bubble-shooter":"Bauble Burst","santa-letter-sort":"Santa’s Letter Sort","chimney-drop-in":"Chimney Drop-In","present-stack":"Santa’s Present Stack","shift-in-maze":"Shifting Maze","christmas-village-hunt":"Christmas Village Hunt"};
-async function scheduled(env,at){
- const date=new Date(at),day=date.getUTCDate(),hour=date.getUTCHours();
- if(date.getUTCFullYear()!==2026||date.getUTCMonth()!==11||day>24||!(hour===9||hour===19)||date.getUTCMinutes()>14)return;
- const stamp="2026-12-"+String(day).padStart(2,"0"),morning=hour===9,field=morning?"last_morning":"last_evening";
- let name=null;
- if(morning){const r=await fetch(env.SUPABASE_URL+"/rest/v1/events?select=game_key,is_published,opens_on&day=eq."+day,{headers:{apikey:env.SUPABASE_KEY},redirect:"manual"});if(!r.ok)throw Error("Event calendar unavailable");const a=await r.json();if(!a[0]?.is_published||a[0].opens_on>stamp||!gameNames[a[0].game_key])return;name=gameNames[a[0].game_key]}
- const payload={title:morning?"Today's Elflympics event is open!":"Keep your Elflympics training going!",body:morning?"Event "+String(day).padStart(2,"0")+" — "+name+". Head to the Clubhouse and give it a go!":messages[(day-1)%messages.length],tag:"elf-"+stamp+(morning?"-am":"-pm")};
- const {results}=await env.DB.prepare("SELECT * FROM subscriptions WHERE origin=? AND ("+field+" IS NULL OR "+field+"<>?) ORDER BY created_at LIMIT 12").bind(LIVE,stamp).all();
- for(const row of results){
-  // Claim first for at-most-once delivery. Re-read the opted-in row at claim time.
-  const claim=await env.DB.prepare("UPDATE subscriptions SET "+field+"=? WHERE origin=? AND token_hash=? AND endpoint=? AND ("+field+" IS NULL OR "+field+"<>?)").bind(stamp,row.origin,row.token_hash,row.endpoint,stamp).run();
-  if(!claim.meta.changes)continue;
-  try{const status=await push(row,env,payload,morning?3600:7200);if(status===404||status===410)await env.DB.prepare("DELETE FROM subscriptions WHERE origin=? AND token_hash=? AND endpoint=?").bind(row.origin,row.token_hash,row.endpoint).run();else if(status>=400)console.warn("push rejected",status)}catch{console.warn("push delivery failed")}
- }
-}
-
 /* Organiser announcements. Authorization is checked against the current
    Supabase administrator allowlist and live session on EVERY API call. */
 async function verifiedActor(req,env,rpcName){
@@ -92,19 +66,93 @@ const campaignSummary=`SELECT c.id,c.title,c.body,c.created_at,c.expires_at,
  COALESCE(SUM(CASE WHEN d.status IN ('pending','sending') THEN 1 ELSE 0 END),0) AS pending,
  COALESCE(SUM(CASE WHEN d.status IN ('failed','expired','unsubscribed','unknown') THEN 1 ELSE 0 END),0) AS unsuccessful
  FROM admin_push_campaigns c LEFT JOIN admin_push_deliveries d ON d.campaign_id=c.id`;
+
+const scheduleStart=Date.parse("2026-12-01T00:00:00Z")/1000,scheduleEnd=Date.parse("2027-01-01T00:00:00Z")/1000;
+const validScheduleId=s=>typeof s==="string"&&/^[a-f0-9]{8}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{4}-[a-f0-9]{12}$/i.test(s);
+function scheduleTime(s){
+ if(typeof s!=="string"||!/^2026-12-(0[1-9]|[12][0-9]|3[01])T([01][0-9]|2[0-3]):[0-5][0-9]$/.test(s))return null;
+ const n=Date.parse(s+":00Z")/1000;return n>=scheduleStart&&n<scheduleEnd?n:null;
+}
+function messageFields(d){
+ const title=typeof d?.title==="string"?d.title.trim():"",body=typeof d?.body==="string"?d.body.trim():"";
+ return title&&title.length<=65&&body&&body.length<=240&&!/[\u0000-\u001f\u007f]/.test(title+body)?{title,body}:null;
+}
+function scheduleDates(d,now){
+ const at=scheduleTime(d.at),repeat=d.repeat||"once";if(!at||at<now+60||!["once","daily","weekly"].includes(repeat))return null;
+ if(repeat==="once")return [at];
+ const end=scheduleTime(d.until+"T23:59");if(!end||end<at)return null;
+ const dates=[];for(let t=at;t<=end;t+=(repeat==="daily"?1:7)*86400)dates.push(t);
+ return dates.length<=31?dates:null;
+}
+async function manageSchedule(req,env,actor,origin){
+ const raw=await req.text();if(raw.length>4096)return json({error:"Invalid scheduling request"},413,origin);
+ let d;try{d=JSON.parse(raw)}catch{return json({error:"Invalid scheduling request"},400,origin)}
+ const now=Math.floor(Date.now()/1000);
+ if(d?.action==="create"){
+  const fields=messageFields(d),dates=scheduleDates(d,now);
+  if(!validScheduleId(d.id)||!fields||!dates)return json({error:"Enter a valid title, message and future UK date/time in December 2026 (at least one minute ahead)."},400,origin);
+  const existing=await env.DB.prepare("SELECT actor_id,COUNT(*) n FROM push_schedule WHERE series_id=? GROUP BY actor_id").bind(d.id).first();
+  if(existing)return existing.actor_id===actor?json({saved:true,count:existing.n,duplicate:true},200,origin):json({error:"Request ID already used"},409,origin);
+  const count=await env.DB.prepare("SELECT COUNT(*) n FROM push_schedule WHERE status='scheduled'").first();
+  if(count.n+dates.length>300)return json({error:"The schedule can contain up to 300 upcoming notifications."},409,origin);
+  const statements=dates.map((at,i)=>env.DB.prepare("INSERT INTO push_schedule(id,actor_id,title,body,scheduled_at,event_day,series_id,ordinal,created_at,updated_at) VALUES(?,?,?,?,?,NULL,?,?,?,?) ON CONFLICT(series_id,ordinal) DO NOTHING").bind(crypto.randomUUID(),actor,fields.title,fields.body,at,d.id,i,now,now));
+  await env.DB.batch(statements);return json({saved:true,count:dates.length},200,origin);
+ }
+ if(!validScheduleId(d?.id)||!Number.isSafeInteger(d.revision)||d.revision<1)return json({error:"Invalid schedule entry"},400,origin);
+ const row=await env.DB.prepare("SELECT * FROM push_schedule WHERE id=?").bind(d.id).first();
+ if(!row||row.revision!==d.revision||row.scheduled_at<=now||!["scheduled","cancelled"].includes(row.status))return json({error:"This notification has changed or is already due. Refresh and try again."},409,origin);
+ let result;
+ if(d.action==="edit"){
+  const fields=messageFields(d),at=scheduleTime(d.at);
+  if(row.status!=="scheduled"||!fields||!at||at<now+60)return json({error:"Enter a valid future December date/time, title and message."},400,origin);
+  result=await env.DB.prepare("UPDATE push_schedule SET title=?,body=?,scheduled_at=?,event_day=NULL,revision=revision+1,updated_at=? WHERE id=? AND revision=? AND status='scheduled' AND scheduled_at>?").bind(fields.title,fields.body,at,now,row.id,row.revision,now).run();
+ }else if(d.action==="cancel"||d.action==="restore"){
+  const from=d.action==="cancel"?"scheduled":"cancelled",to=d.action==="cancel"?"cancelled":"scheduled";
+  if(row.status!==from)return json({error:"Notification state has changed"},409,origin);
+  result=await env.DB.prepare("UPDATE push_schedule SET status=?,revision=revision+1,updated_at=? WHERE id=? AND revision=? AND status=? AND scheduled_at>?").bind(to,now,row.id,row.revision,from,now).run();
+ }else if(d.action==="cancel_series"){
+  if(row.status!=="scheduled")return json({error:"Select an upcoming notification"},409,origin);
+  result=await env.DB.prepare("UPDATE push_schedule SET status='cancelled',revision=revision+1,updated_at=? WHERE series_id=? AND status='scheduled' AND scheduled_at>? AND EXISTS(SELECT 1 FROM push_schedule WHERE id=? AND revision=? AND status='scheduled' AND scheduled_at>?)").bind(now,row.series_id,now,row.id,row.revision,now).run();
+ }else return json({error:"Unknown schedule action"},400,origin);
+ if(!result.meta.changes)return json({error:"Notification changed. Refresh and try again."},409,origin);
+ return json({saved:true,count:result.meta.changes},200,origin);
+}
+async function processSchedule(env){
+ const now=Math.floor(Date.now()/1000);
+ await env.DB.prepare("UPDATE push_schedule SET status='missed',revision=revision+1,updated_at=? WHERE status='scheduled' AND scheduled_at<=?").bind(now,now-3600).run();
+ const {results}=await env.DB.prepare("SELECT * FROM push_schedule WHERE status='scheduled' AND scheduled_at<=? AND scheduled_at>? ORDER BY scheduled_at,id LIMIT 5").bind(now,now-3600).all();
+ for(const row of results){
+  try{
+   if(row.event_day){
+    const response=await fetch(env.SUPABASE_URL+"/rest/v1/events?select=is_published,opens_on&day=eq."+row.event_day,{headers:{apikey:env.SUPABASE_KEY},redirect:"manual"});if(!response.ok)continue;
+    const events=await response.json(),today=new Date(now*1000).toISOString().slice(0,10);
+    if(!events[0]?.is_published||events[0].opens_on>today){await env.DB.prepare("UPDATE push_schedule SET status='skipped',revision=revision+1,updated_at=? WHERE id=? AND revision=? AND status='scheduled'").bind(now,row.id,row.revision).run();continue;}
+   }
+   const expiry=row.scheduled_at+3600;
+   await env.DB.batch([
+    env.DB.prepare("INSERT INTO admin_push_campaigns(id,actor_id,title,body,created_at,expires_at) SELECT id,actor_id,title,body,?,? FROM push_schedule WHERE id=? AND revision=? AND status='scheduled' AND scheduled_at<=? AND EXISTS(SELECT 1 FROM subscriptions WHERE origin=?) ON CONFLICT(id) DO NOTHING").bind(now,expiry,row.id,row.revision,now,LIVE),
+    env.DB.prepare("INSERT OR IGNORE INTO admin_push_deliveries(campaign_id,token_hash,endpoint,changed_at) SELECT c.id,s.token_hash,s.endpoint,? FROM admin_push_campaigns c JOIN push_schedule p ON p.id=c.id JOIN subscriptions s ON s.origin=? WHERE p.id=? AND p.revision=? AND p.status='scheduled' AND p.scheduled_at<=? AND c.actor_id=p.actor_id AND c.title=p.title AND c.body=p.body").bind(now,LIVE,row.id,row.revision,now),
+    env.DB.prepare("UPDATE push_schedule SET status=CASE WHEN EXISTS(SELECT 1 FROM admin_push_campaigns c WHERE c.id=push_schedule.id AND c.actor_id=push_schedule.actor_id AND c.title=push_schedule.title AND c.body=push_schedule.body) THEN 'queued' ELSE 'skipped' END,revision=revision+1,updated_at=? WHERE id=? AND revision=? AND status='scheduled' AND scheduled_at<=?").bind(now,row.id,row.revision,now)
+   ]);
+  }catch(e){console.warn("Scheduled notification queue failed",e?.name||"Error");}
+ }
+}
+
 async function adminPush(req,env,ctx,origin,path){
  if(origin!==LIVE)return json({error:"Live organisers only"},403,origin);
  const actor=await adminActor(req,env);
  if(!actor)return json({error:"Administrator access required"},403,origin);
+ if(path==="/admin/schedule")return manageSchedule(req,env,actor,origin);
  if(path==="/admin/status"){
-  const [count,history,devices]=await Promise.all([
+  const [count,history,devices,schedule]=await Promise.all([
    env.DB.prepare("SELECT COUNT(*) AS count,COUNT(linked_player_id) AS linked_count FROM subscriptions WHERE origin=?").bind(LIVE).first(),
    env.DB.prepare(campaignSummary+" GROUP BY c.id ORDER BY c.created_at DESC,c.id DESC LIMIT 30").all(),
-   env.DB.prepare("SELECT linked_player_id,device_kind,device_mode,linked_at,created_at FROM subscriptions WHERE origin=? ORDER BY linked_player_id IS NULL,linked_at DESC,created_at DESC LIMIT 500").bind(LIVE).all()
+   env.DB.prepare("SELECT linked_player_id,device_kind,device_mode,linked_at,created_at FROM subscriptions WHERE origin=? ORDER BY linked_player_id IS NULL,linked_at DESC,created_at DESC LIMIT 500").bind(LIVE).all(),
+   env.DB.prepare("SELECT id,title,body,scheduled_at,status,event_day,series_id,revision FROM push_schedule ORDER BY CASE WHEN status=\'scheduled\' THEN 0 ELSE 1 END,CASE WHEN status=\'scheduled\' THEN scheduled_at ELSE -scheduled_at END LIMIT 500").all()
   ]);
   const profiles=new Map((await deviceAccounts(req,env,devices.results)).map(p=>[p.id,p]));
   const rows=devices.results.map(d=>{const p=profiles.get(d.linked_player_id);return {player_id:p?.id||null,display_name:p?.display_name||null,email:p?.email||null,family:p?.family||false,device_kind:d.device_kind,device_mode:d.device_mode,linked_at:d.linked_at,created_at:d.created_at,link_status:p?"linked":d.linked_player_id?"account_unavailable":"unlinked"}});
-  return json({subscribed_devices:count.count,linked_devices:count.linked_count,devices:rows,devices_truncated:count.count>rows.length,campaigns:history.results},200,origin);
+  return json({subscribed_devices:count.count,linked_devices:count.linked_count,devices:rows,devices_truncated:count.count>rows.length,campaigns:history.results,schedule:schedule.results},200,origin);
  }
  if(path!=="/admin/send")return json({error:"Not found"},404,origin);
  const raw=await req.text();if(raw.length>4096)return json({error:"Message too large"},413,origin);
@@ -157,16 +205,17 @@ export default {
  async fetch(req,env,ctx){
   const origin=req.headers.get("Origin"),path=new URL(req.url).pathname;
   if(path==="/health"&&req.method==="GET"){
-   const checks={key:!!env.VAPID_PUBLIC,database:false,history:false,auth:false};
+   const checks={key:!!env.VAPID_PUBLIC,database:false,history:false,auth:false,schedule:false};
+   try{await env.DB.prepare("SELECT count(*) FROM push_schedule").first();checks.schedule=true}catch{}
    try{await env.DB.prepare("SELECT COUNT(*) AS count FROM subscriptions WHERE origin=?").bind(LIVE).first();checks.database=true}catch{}
    try{await env.DB.prepare(campaignSummary+" GROUP BY c.id ORDER BY c.created_at DESC,c.id DESC LIMIT 30").all();checks.history=true}catch{}
    try{const r=await fetch(env.SUPABASE_URL+"/rest/v1/rpc/elf_admin_push_actor",{method:"POST",redirect:"manual",headers:{apikey:env.SUPABASE_KEY,"Content-Type":"application/json"},body:"{}"});checks.auth=r.status===401||r.status===403}catch{}
-   return json({ok:Object.values(checks).every(Boolean),version:6,checks});
+   return json({ok:Object.values(checks).every(Boolean),version:7,checks});
   }
   if(!origins.has(origin))return json({error:"Origin not allowed"},403);
   if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Access-Control-Max-Age":"600","Vary":"Origin"}});
   if(path.startsWith("/admin/")){
-   if(req.method!=="POST"||!["/admin/status","/admin/send"].includes(path))return json({error:"Not found"},404,origin);
+   if(req.method!=="POST"||!["/admin/status","/admin/send","/admin/schedule"].includes(path))return json({error:"Not found"},404,origin);
    try{return await adminPush(req,env,ctx,origin,path)}catch(e){console.warn("Admin notification request failed",e?.name||"Error");return json({error:"Notification service temporarily unavailable"},503,origin)}
   }
   if(path==="/key"&&req.method==="GET")return json({key:env.VAPID_PUBLIC},200,origin);
@@ -210,5 +259,5 @@ export default {
    return status>=200&&status<300?json({accepted:true},200,origin):json({error:"Push provider rejected the notification"},502,origin);
   }catch(e){console.warn("Notification request failed",e?.name||"Error");return json({error:"Notification service temporarily unavailable"},503,origin)}
  },
- async scheduled(controller,env,ctx){ctx.waitUntil(controller.cron==="* * * 12 *"?processAdminPush(env):scheduled(env,controller.scheduledTime))}
+ async scheduled(controller,env,ctx){if(controller.cron==="* * * 12 *")ctx.waitUntil((async()=>{try{await processSchedule(env)}catch(e){console.warn("Schedule processing failed",e?.name||"Error")}await processAdminPush(env)})());}
 };
