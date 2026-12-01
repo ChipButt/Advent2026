@@ -1424,7 +1424,7 @@ function openFamilyLogin(code="",name=""){
  if(workshop){openFamilyPreview();return;}
  if(state.race){toast("Finish your current race before switching competitors.");return;}
  const remembered=rememberedFamily();
- familyModal("Switch competitor",'<p>Enter your private competitor code and PIN. Your parent can find the code in Family Clubhouse.</p>'+ (remembered.length?'<div class="family-remembered">'+remembered.map((x,i)=>'<button type="button" class="secondary" data-family-remembered="'+i+'">'+clean(x.name)+'</button>').join("")+'</div>':'')+'<form id="familyLoginForm"><label>Competitor code<input name="code" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="40" value="'+clean(code)+'"></label><label>Six-digit PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label><label class="family-check"><input name="remember" type="checkbox" checked> Remember competitor on this device</label><p data-family-status role="status"></p><button class="primary full" type="submit">Enter Clubhouse</button></form><button type="button" class="text-button" id="familyParentLogin">Sign in with email and password instead</button>');
+ familyModal("Switch competitor",'<p>Enter your private competitor code and PIN. Your parent can find the code in Family Clubhouse.</p>'+ (remembered.length?'<div class="family-remembered">'+remembered.map((x,i)=>'<button type="button" class="secondary" data-family-remembered="'+i+'">'+clean(x.name)+'</button>').join("")+'</div>':'')+'<form id="familyLoginForm"><label>Competitor code<input name="code" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="40" value="'+clean(code)+'"></label><label>Six-digit PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label><label class="family-check"><input name="remember" type="checkbox" checked> Remember competitor for future switching</label><p data-family-status role="status"></p><button class="primary full" type="submit">Enter Clubhouse</button></form><button type="button" class="text-button" id="familyParentLogin">Sign in with email and password instead</button>');
  const form=$("familyLoginForm");
  familyDialog.querySelectorAll("[data-family-remembered]").forEach(b=>b.onclick=()=>{const x=remembered[Number(b.dataset.familyRemembered)];form.elements.code.value=x.code;form.elements.pin.focus();});
  $("familyParentLogin").onclick=async()=>{
@@ -1487,6 +1487,12 @@ function addFamilyProfileControls(el){
 const familyStyle=document.createElement("style");
 familyStyle.textContent=".family-controls button,.family-member button{margin-top:8px}.family-member input{width:100%;font-size:16px}.family-member{margin-top:12px}.family-remembered{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.family-check{display:flex!important;align-items:center;gap:8px}.family-check input{width:auto!important}.family-controls .full,#familyClubhouseDialog .full{width:100%}#familyClubhouseDialog input{font-size:16px}#familyClubhouseDialog [data-family-status]{min-height:1em}#familyClubhouseDialog [data-family-status][data-error=true]{color:#ae263c}";
 document.head.append(familyStyle);
+// Reload other tabs on this device when the active authenticated identity changes.
+window.addEventListener("storage",e=>{
+ if(e.key!=="elflympics-session")return;
+ try{const old=JSON.parse(e.oldValue||"null"),next=JSON.parse(e.newValue||"null");
+ if(old?.user?.id!==next?.user?.id&&state.session?.user?.id!==next?.user?.id)location.reload();}catch(_){}
+});
 const familyAuthButton=document.createElement("button");
 familyAuthButton.className="secondary full";familyAuthButton.type="button";familyAuthButton.textContent="Family competitor sign in";
 $("authForm").after(familyAuthButton);familyAuthButton.onclick=()=>{$("authDialog").close();openFamilyLogin();};
