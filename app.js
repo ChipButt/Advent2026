@@ -1696,7 +1696,7 @@ function paintReleaseUpdate(){
  const available=!!loadedShell&&!!latestShell&&latestShell!==loadedShell;
  const show=available&&updateSafe();
  // Avoid touching layout or attributes on unchanged polling results.
- if(releaseButton.hidden===show){releaseButton.hidden=!show;releaseButton.style.display=show?"block":"none";}
+ if(releaseButton.hidden===show)releaseButton.hidden=!show;
 }
 function checkRelease(force=false){
  if(document.hidden||!loadedRelease)return Promise.resolve();
@@ -1724,9 +1724,22 @@ async function saveOfficialScore(r,score){
 }
 function installReleaseChecks(){
  if(!loadedRelease||!loadedShell)return;
- releaseButton=document.createElement("button");releaseButton.type="button";releaseButton.className="secondary";releaseButton.id="elfReleaseUpdate";releaseButton.textContent="Update available";releaseButton.hidden=true;
- releaseButton.style.cssText="display:none;margin:8px auto 20px;width:auto;max-width:90%;";
- document.querySelector("footer")?.after(releaseButton);
+ releaseButton=document.createElement("button");releaseButton.type="button";releaseButton.id="elfReleaseUpdate";releaseButton.hidden=true;
+ releaseButton.setAttribute("aria-label","New app update available. Update now.");
+ releaseButton.innerHTML='<span class="elf-update-copy"><strong>New app update available</strong><span>Tap to get the latest version</span></span><span class="elf-update-action">Update now</span>';
+ const style=document.createElement("style");
+ style.textContent=`
+ #elfReleaseUpdate{position:sticky;top:env(safe-area-inset-top,0px);z-index:14;display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0;padding:9px max(12px,calc((100% - 1080px)/2));min-height:58px;box-sizing:border-box;background:linear-gradient(135deg,#fff1c3,#f6d47c);border:0;border-bottom:2px solid #b8852b;border-radius:0;color:#234f3e;text-align:left;box-shadow:0 2px 5px #284a3926;font:600 15px/1.18 Fredoka,ui-rounded,system-ui,sans-serif;cursor:pointer;}
+ #elfReleaseUpdate[hidden]{display:none!important}
+ #elfReleaseUpdate .elf-update-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+ #elfReleaseUpdate .elf-update-copy strong{font:650 16px/1.15 Fredoka,ui-rounded,system-ui,sans-serif}
+ #elfReleaseUpdate .elf-update-copy>span{font:500 12px/1.2 Fredoka,ui-rounded,system-ui,sans-serif}
+ #elfReleaseUpdate .elf-update-action{flex:none;padding:9px 12px;background:#226943;color:#fff;border:1px solid #175333;border-radius:8px;white-space:nowrap;font:650 14px/1.15 Fredoka,ui-rounded,system-ui,sans-serif;box-shadow:0 2px 0 #174b30}
+ #elfReleaseUpdate:focus-visible{outline:3px solid #245c80;outline-offset:-3px}
+ @media(max-width:350px){#elfReleaseUpdate{gap:6px;padding-inline:8px}#elfReleaseUpdate .elf-update-copy strong{font-size:14px}#elfReleaseUpdate .elf-update-action{font-size:12px;padding:8px}}
+ `;
+ document.head.append(style);
+ document.getElementById("homeView")?.prepend(releaseButton);
  releaseButton.addEventListener("click",()=>{if(updateSafe()&&latestShell!==loadedShell)location.reload();});
  const resume=()=>{if(!document.hidden){void checkRelease();paintReleaseUpdate();}};
  window.addEventListener("pageshow",resume);window.addEventListener("focus",resume);window.addEventListener("online",resume);
