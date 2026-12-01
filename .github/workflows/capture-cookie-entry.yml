@@ -1,0 +1,22 @@
+name: Capture real Cookie Creation intro visuals
+on:
+  push:
+    branches: [qa-cookie-intro-screenshots-20261201]
+permissions:
+  contents: read
+jobs:
+  screenshots:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: qa-capture.cjs
+          sparse-checkout-cone-mode: false
+      - run: npm install --no-save playwright
+      - run: node qa-capture.cjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cookie-entry-screenshots
+          path: screenshots/
+          retention-days: 3
