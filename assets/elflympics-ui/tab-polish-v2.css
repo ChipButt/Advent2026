@@ -191,7 +191,13 @@ html.event-sprites-ready .elf-w3.elf-frost-ui .race-result-emblem{width:70px;hei
 .elf-w3.elf-frost-ui #profileView .clubhouse-profile-card .profile-heading{font:650 22px/1.15 Fredoka,ui-rounded,system-ui,sans-serif!important;color:#65431e!important;margin:0 0 8px}
 .clubhouse-profile-actions{display:grid;gap:6px}
 .elf-w3.elf-frost-ui #profileView .clubhouse-profile-actions button{margin:0;min-height:44px!important;font:600 15px/1.15 Fredoka,ui-rounded,system-ui,sans-serif!important;padding:9px 10px 13px!important}
-.elf-w3.elf-frost-ui #profileView .clubhouse-switch{border-image-source:var(--elf-cranberry)!important;color:#fff!important}
+.elf-w3.elf-frost-ui #profileView .clubhouse-switch{border:1px solid transparent!important;border-image:var(--frost-gold-button,var(--frost-button)) 40 40 32 40 fill / 12px 13px 11px 13px / 0 stretch!important;background:transparent!important;color:#65431e!important}
 .profile-session-actions{text-align:center;margin:0;min-height:26px}
 .elf-w3.elf-frost-ui #profileView .profile-session-actions #signOut{font:500 13px Fredoka,system-ui,sans-serif!important;min-height:30px;padding:4px 12px;color:#34556b}
 @media(max-width:380px){.competitor-identity{gap:10px}.elf-w3.elf-frost-ui #profileView .profile-card{padding-inline:12px!important}}
+
+/* V8: every profile button uses the same original frost sprite and slice geometry. */
+.elf-w3.elf-frost-ui #profileView .competitor-actions .profile-action,.elf-w3.elf-frost-ui #profileView .clubhouse-profile-actions button{width:100%;min-height:46px!important;height:46px;border:1px solid transparent!important;border-image:var(--frost-button) 40 40 32 40 fill / 12px 13px 11px 13px / 0 stretch!important;background:transparent!important;color:#23415d!important;border-radius:0!important;box-shadow:none!important;text-shadow:none!important;display:flex;align-items:center;justify-content:center;padding:8px 8px 11px!important;font:600 15px/1.15 Fredoka,ui-rounded,system-ui,sans-serif!important}
+.elf-w3.elf-frost-ui #profileView .clubhouse-profile-actions .clubhouse-switch{border-image-source:var(--frost-gold-button,var(--frost-button))!important;color:#65431e!important}
+.elf-w3.elf-frost-ui #profileView .clubhouse-profile-actions .clubhouse-switch:hover{border-image-source:var(--frost-gold-hover,var(--frost-hover))!important}
+.elf-w3.elf-frost-ui #profileView .competitor-actions #profileNameDetails{margin:0;border:0;background:transparent}

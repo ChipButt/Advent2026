@@ -503,7 +503,7 @@ async function saveCompetitorName(e){
   if(state.session?.user?.id!==id)return;
   if(!Array.isArray(data)||data.length!==1||data[0].id!==id)throw Error("Your name could not be saved. Please try again.");
   profileRevision++;state.profile={...(state.profile?.id===id?state.profile:{}),...data[0]};renderAccountHeader();homeBoardLast=0;homeUnchanged=0;homeBoardSignature="";homeOverallRows=null;fullBoardLast=0;eventBoardLast=0;
-  if($("profileNameDetails"))$("profileNameDetails").open=false;updateAuthUI();
+  if($("profileNameDetails"))$("profileNameDetails").hidden=true;updateAuthUI();
   void loadPlayer();toast("Competitor name updated.");
  }catch(e){if(status.isConnected){status.dataset.error="true";status.textContent=e.message||"Unable to save your name.";}}
  finally{button.disabled=false;}
@@ -518,14 +518,26 @@ function portraitMarkup(config,extra=""){
 function avatarName(row){return '<span class="avatar-name">'+portraitMarkup(row.avatar_config)+'<span>'+clean(row.display_name)+'</span></span>';}
 let workshopAvatar=null;try{workshopAvatar=JSON.parse(localStorage.getItem("elflympics-workshop-avatar-v1")||"null");}catch(_){}
 const avatarDialog=document.createElement("dialog");avatarDialog.id="elfAvatarDialog";avatarDialog.className="avatar-dialog";document.body.append(avatarDialog);
-let avatarEditOwner=null,avatarEditFrame=null,avatarEditBusy=false,avatarEditNonce=0;
-function closeAvatarEditor(){if(avatarEditBusy)return;avatarDialog.close();}
-avatarDialog.addEventListener("cancel",e=>{if(avatarEditBusy)e.preventDefault();});
+let avatarEditOwner=null,avatarEditFrame=null,avatarEditBusy=false,avatarEditNonce=0,avatarEditClosing=false;
+async function closeAvatarEditor(){
+ if(avatarEditBusy||avatarEditClosing||!avatarDialog.open)return;
+ const owner=avatarEditOwner,nonce=avatarEditNonce;
+ let snap;try{snap=avatarEditFrame?.contentWindow?.ElfAvatarEditor?.snapshot();}catch(_){}
+ if(!snap?.dirty){avatarDialog.close();return;}
+ avatarEditClosing=true;
+ try{
+  const save=await window.ElfConfirm.ask({title:"Save changes?",message:"Would you like to save your changes before leaving?",accept:"Yes",cancel:"No"});
+  if(!avatarDialog.open||avatarEditNonce!==nonce||avatarEditOwner!==owner)return;
+  if(save){await persistAvatar(snap.config,owner,nonce);}
+  else avatarDialog.close();
+ }finally{avatarEditClosing=false;}
+}
+avatarDialog.addEventListener("cancel",e=>{e.preventDefault();void closeAvatarEditor();});
 avatarDialog.addEventListener("close",()=>{avatarEditNonce++;avatarEditOwner=null;avatarEditFrame=null;avatarDialog.replaceChildren();});
 function openAvatarEditor(){
  if(!window.ElfAvatar||(!workshop&&(!state.session||state.profile?.id!==state.session.user?.id)))return;
- avatarEditOwner=workshop?"workshop":state.session.user.id;avatarEditBusy=false;avatarEditNonce++;
- avatarDialog.innerHTML='<div class="avatar-dialog-head"><h2>Edit My Elf</h2><button type="button" class="secondary" id="avatarClose">Close</button></div><iframe id="avatarFrame" title="Elf avatar dressing room" src="./assets/elf-avatar/index.html?v=7-fixed"></iframe>';
+ avatarEditOwner=workshop?"workshop":state.session.user.id;avatarEditBusy=false;avatarEditClosing=false;avatarEditNonce++;
+ avatarDialog.innerHTML='<div class="avatar-dialog-head"><h2>Edit My Elf</h2><button type="button" class="secondary" id="avatarClose">Close</button></div><iframe id="avatarFrame" title="Elf avatar dressing room" src="./assets/elf-avatar/index.html?v=8-uniform"></iframe>';
  avatarEditFrame=$("avatarFrame");$("avatarClose").onclick=closeAvatarEditor;avatarDialog.showModal();
 }
 window.addEventListener("message",async e=>{
@@ -534,10 +546,16 @@ window.addEventListener("message",async e=>{
  if(!valid())return;
  const reply=data=>avatarEditFrame?.contentWindow?.postMessage(data,location.origin);
  if(e.data?.type==="elf-avatar-ready"){reply({type:"elf-avatar-init",config:workshop?workshopAvatar:state.profile?.avatar_config});return;}
- if(e.data?.type!=="elf-avatar-save"||avatarEditBusy)return;
+ if(e.data?.type!=="elf-avatar-save"||avatarEditBusy||avatarEditClosing)return;
+ await persistAvatar(e.data.config,owner,nonce);
+});
+async function persistAvatar(raw,owner,nonce){
+ const valid=()=>avatarDialog.open&&avatarEditNonce===nonce&&(workshop?owner==="workshop":state.session?.user?.id===owner);
+ if(!valid()||avatarEditBusy)return;
+ const reply=data=>avatarEditFrame?.contentWindow?.postMessage(data,location.origin);
  avatarEditBusy=true;$("avatarClose").disabled=true;
  try{
-  const config=ElfAvatar.normalize(e.data.config);
+  const config=ElfAvatar.normalize(raw);
   if(workshop){workshopAvatar=config;try{localStorage.setItem("elflympics-workshop-avatar-v1",JSON.stringify(config));}catch(_){}}
   else{
    const data=await api("profiles?id=eq."+encodeURIComponent(owner)+"&select=id,display_name,avatar_config",{method:"PATCH",body:{avatar_config:config},prefer:"return=representation"});
@@ -552,7 +570,7 @@ window.addEventListener("message",async e=>{
   reply({type:"elf-avatar-result",ok:true});avatarEditBusy=false;avatarDialog.close();updateAuthUI();renderStandings();void refreshHomeBoards(true);toast(workshop?"Preview avatar saved on this device.":"Your elf avatar is saved.");
  }catch(err){if(valid())reply({type:"elf-avatar-result",ok:false,error:err.message||"Unable to save avatar."});}
  finally{avatarEditBusy=false;if($("avatarClose"))$("avatarClose").disabled=false;}
-});
+}
 const mainProfileKey="elflympics-main-profile-v1",previewProfileKey="elflympics-workshop-profile-v1";
 let previewProfile={name:"Elflympian",main:false};try{previewProfile={...previewProfile,...JSON.parse(localStorage.getItem(previewProfileKey)||"{}")};}catch(_){}
 function mainProfileId(){try{return localStorage.getItem(mainProfileKey)||null;}catch(_){return null;}}
@@ -565,10 +583,11 @@ function renderProfile(){
  const el=$("profileContent");
  if(!workshop&&!state.session){el.innerHTML='<div class="profile-card"><h2 class="profile-heading">'+icon("profile")+'Your competitor account</h2><button class="primary" id="profileSignIn">'+icon("sign-in")+'Create account / sign in</button></div>';el.querySelector("button").onclick=()=>familyDevice?void openFamilyPicker():openAuth("register");if(familyDevice)addFamilyProfileControls(el);return;}
  const id=workshop?"workshop":state.session.user?.id,name=workshop?previewProfile.name:activeCompetitorName(),config=workshop?workshopAvatar:state.profile?.avatar_config;
- const editing=el.querySelector("#profileNameDetails[open]");if(editing&&editing.dataset.player===id)return;
+ const editing=el.querySelector("#profileNameDetails:not([hidden])");if(editing&&editing.dataset.player===id)return;
  const main=profileIsMain(id),canEdit=workshop||state.profile?.id===id;
- el.innerHTML='<section class="profile-card competitor-card"><div class="competitor-identity"><div class="competitor-circle">'+portraitMarkup(config,"avatar-large")+(main?familyPreferredCrown():"")+'</div><h2 class="competitor-title">'+clean(name)+'</h2></div><div class="competitor-actions"><details class="profile-name-details" id="profileNameDetails" data-player="'+clean(id)+'"><summary class="profile-action-summary">Change name</summary><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(name)+'"><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form></details><button class="secondary profile-action" type="button" id="editElfAvatar"'+(canEdit?"":" disabled")+'>Edit My Elf</button>'+(main?'':'<button class="secondary profile-action" type="button" id="setMainProfile">Set Main Profile for Device</button>')+'</div></section>';
- $("profileNameForm").onsubmit=workshop?e=>{e.preventDefault();try{previewProfile.name=validateCompetitorName(e.currentTarget.elements.display_name.value);savePreviewProfile();$("profileNameDetails").open=false;renderProfile();}catch(err){$("profileNameStatus").textContent=err.message;}}:saveCompetitorName;
+ el.innerHTML='<section class="profile-card competitor-card"><div class="competitor-identity"><div class="competitor-circle">'+portraitMarkup(config,"avatar-large")+(main?familyPreferredCrown():"")+'</div><h2 class="competitor-title">'+clean(name)+'</h2></div><div class="competitor-actions"><button class="secondary profile-action" type="button" id="profileNameToggle" aria-expanded="false" aria-controls="profileNameDetails">Change Name</button><div class="profile-name-details" id="profileNameDetails" data-player="'+clean(id)+'" hidden><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(name)+'"><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form></div><button class="secondary profile-action" type="button" id="editElfAvatar"'+(canEdit?"":" disabled")+'>Edit My Elf</button>'+(main?'':'<button class="secondary profile-action" type="button" id="setMainProfile">Set Main Profile for Device</button>')+'</div></section>';
+ $("profileNameForm").onsubmit=workshop?e=>{e.preventDefault();try{previewProfile.name=validateCompetitorName(e.currentTarget.elements.display_name.value);savePreviewProfile();$("profileNameDetails").hidden=true;renderProfile();}catch(err){$("profileNameStatus").textContent=err.message;}}:saveCompetitorName;
+ $("profileNameToggle").onclick=()=>{const panel=$("profileNameDetails");panel.hidden=!panel.hidden;$("profileNameToggle").setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden)$("profileDisplayName").focus({preventScroll:true});};
  $("editElfAvatar").onclick=openAvatarEditor;$("setMainProfile")?.addEventListener("click",setMainProfile);
  addFamilyProfileControls(el);
  if(!workshop){const foot=document.createElement("div");foot.className="profile-session-actions";foot.innerHTML='<button type="button" class="text-button" id="signOut">'+(familyDevice?"Lock profile":"Sign out")+'</button>';el.append(foot);$("signOut").onclick=()=>void profileSignOut();}
