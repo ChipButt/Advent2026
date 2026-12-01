@@ -54,7 +54,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff0b4;outline-offset:2p
 .bottom#shopGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;flex:0 0 65px;margin:0;align-items:stretch}.bottom .upgrade{min-height:0;min-width:0;width:100%;padding:5px 2px;gap:1px;align-items:center;text-align:center;justify-content:center;border-radius:9px;background:linear-gradient(#ffdc92,#dc9a39);border:1px solid #fff3c4;border-bottom:3px solid #93642c;color:#412b17;animation:readyGlow 1.6s ease-in-out infinite}.bottom .upgrade .itemName{font:900 clamp(12px,3.6vw,18px)/1 'Barlow Condensed',sans-serif;color:#382511;white-space:nowrap}.bottom .upgrade .itemLevel{font:900 11px/1.1 'Barlow Condensed',sans-serif;color:#69451d}.bottom .upgrade .price{align-self:center;background:none;padding:0;font:900 17px/1 'Barlow Condensed',sans-serif;color:#382511}.bottom .upgrade:disabled{animation:none;background:linear-gradient(#43525b,#303b45);border-color:#617079;border-bottom-color:#253039;filter:none}.bottom .upgrade:disabled span{color:#b6c1c7;background:none}.bottom .upgrade.maxed{opacity:.7}@keyframes readyGlow{50%{box-shadow:inset 0 0 10px #fff3ad,0 0 7px #ffcb68}}@media(prefers-reduced-motion:reduce){.bottom .upgrade{animation:none}}@media(max-height:555px){.bottom#shopGrid{flex-basis:52px}}.furnaceTag:empty{display:none}.mark .vacPack{position:absolute;left:26px;top:8px;width:45px;height:51px;border:3px solid #233f50;border-radius:12px;background:linear-gradient(135deg,#e4f6ff,#6ca8bb);box-shadow:inset 0 -15px #c7f2ff}.mark .vacPack:after{content:"";position:absolute;left:32px;top:15px;width:29px;height:37px;border:6px solid #354f61;border-left:0;border-radius:0 16px 17px 0}
 .giveUp{display:none;position:absolute;right:9px;bottom:10px;height:38px;min-width:90px;padding:0 12px;border:1px solid #e8b8b3;border-bottom:3px solid #713a43;border-radius:9px;background:linear-gradient(#b86b6b,#873e4b);color:#fff3ec;font:900 15px 'Barlow Condensed',sans-serif;letter-spacing:.6px}.race-mode .giveUp{display:block}.race-mode .giveUp:disabled{opacity:.5}.bagBox{width:min(52%,270px)}@media(max-height:555px){.giveUp{bottom:5px}}
 </style>
-<script src="../shared/instruction-demo.js?v=w11-0"></script></head>
+<script src="../shared/instruction-demo.js?v=w11-0"></script><script src="../shared/elf-confirm.js?v=1"></script></head>
 <body>
 <main class="app">
  <header class="top"><a class="back" href="../" aria-label="Back to GameBox">‹</a><div class="head"><span>CHIP IN GAMES · CHRISTMAS</span><h1>SNOW <b>VACUUM</b></h1></div><button class="round" id="menuBtn" aria-label="Open game menu">Ⅱ</button></header>
@@ -486,14 +486,20 @@ canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercan
 window.addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key))e.preventDefault();keys[key]=true;if((key==='p'||key==='escape')&&running)open('menu');else if((key==='p'||key==='escape')&&$('menu').classList.contains('open'))close('menu');});
 window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});window.addEventListener('blur',()=>{keys={};touch=null;save();});window.addEventListener('resize',resize);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};touch=null;save();}});
-$('giveUpBtn').addEventListener('click',()=>{if(managed&&running&&!finished&&confirm('Finish this attempt and submit your current result?'))finishRace(false);});
+$('giveUpBtn').addEventListener('click',async()=>{
+ if(!managed||!running||finished||ElfConfirm.open)return;
+ running=false;touch=null;keys={};refreshUpgrades();
+ const approved=await ElfConfirm.ask({title:'Finish this event?',message:'Your current snow-clearing result will be submitted.',accept:'Finish Event',cancel:'Keep Playing',danger:true});
+ if(finished)return;
+ if(approved)finishRace(false);else{running=true;last=performance.now();refreshUpgrades();canvas.focus({preventScroll:true});}
+});
 $('startBtn').addEventListener('click',()=>{if(finished||raceStart!==null)return;eventEarned=0;if(managed)raceStart=performance.now();close('welcome');updateRace(performance.now());});
 
 $('menuBtn').addEventListener('click',()=>open('menu'));$('resumeBtn').addEventListener('click',()=>close('menu'));
 $('guideBtn').addEventListener('click',()=>{$('menu').classList.remove('open');$('guide').classList.add('open');});
 $('guideClose').addEventListener('click',()=>{$('guide').classList.remove('open');$('menu').classList.add('open');});
 $('audioBtn').addEventListener('click',()=>{audioEnabled=!audioEnabled;$('audioBtn').textContent='SOUND: '+(audioEnabled?'ON':'OFF');save();});
-$('resetBtn').addEventListener('click',()=>{if(managed||finished)return;if(!confirm('Reset ALL Snow Shoveller coins, upgrades, helpers and districts?'))return;state=fresh();helpers=[];generateSnow();save();$('menu').classList.remove('open');updateHud();running=true;toast('FRESH SNOW · NEW START',2);});
+$('resetBtn').addEventListener('click',async()=>{if(managed||finished||ElfConfirm.open)return;if(!await ElfConfirm.ask({title:'Reset Snow Vacuum?',message:'All saved coins, upgrades, helpers and districts will be cleared.',accept:'Reset Game',cancel:'Cancel',danger:true}))return;if(managed||finished)return;state=fresh();helpers=[];generateSnow();save();$('menu').classList.remove('open');updateHud();running=true;toast('FRESH SNOW · NEW START',2);});
 $('nextBtn').addEventListener('click',()=>{if(managed||finished)return;state.level++;generateSnow();cam.x=state.player.x*T;cam.y=state.player.y*T;save();updateHud();close('victory');toast('DISTRICT '+state.level+' · NEW SNOW!',2.2);});
 if(managed){document.body.classList.add('race-mode');$('welcome').querySelector('p').innerHTML='Clear snow, deliver it to the furnace and rescue helpers. <b>No time limit. Clear the district or tap Give Up to finish. Clear more snow, rescue helpers and finish faster to earn more points.</b>'; $('menuText').textContent='The event clock keeps running while you are in the settings menu.';}
 const resumed=read();if(!resumed){state=fresh();helpers=[];generateSnow();save();}
