@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Elf Creator V10 · Elflympics</title><link rel="stylesheet" href="../elflympics-ui/theme.css?v=4"><link rel="stylesheet" href="../elflympics-ui/frost-w4.css?v=8"><style>/* Elf Creator V7 — fixed preview and drill-down navigation */
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Elf Creator V11 · Elflympics</title><link rel="stylesheet" href="../elflympics-ui/theme.css?v=4"><link rel="stylesheet" href="../elflympics-ui/frost-w4.css?v=8"><style>/* Elf Creator V7 — fixed preview and drill-down navigation */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%;width:100%;margin:0;overflow:hidden;color:#23415d;background:#e3f0f7;font-family:Fredoka,"Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif}
@@ -95,7 +95,29 @@ main{--control-h:clamp(27px,4.7dvh,38px);--control-gap:4px;grid-template-rows:mi
 .inline-colours .swatch{width:100%;height:100%;border-radius:50%}
 @media(max-height:550px){.editor{gap:3px}.editor .choices{gap:3px}.inline-colours{gap:5px;padding:4px 2px 2px}.inline-colours .colour-choice{width:23px;height:23px}}
 .elf-frost-ui .actions #reset.asset-fallback,.elf-frost-ui .actions #reset.asset-fallback:hover,.elf-frost-ui .actions #reset.asset-fallback:active{border-image-source:var(--frost-button)!important;color:#23415d!important}
-</style><script src="../elflympics-ui/mode-tints.js?v=2-clean-source" defer></script></head><body class="elf-cozy-ui elf-frost-ui"><header><small>THE ELFLYMPICS</small><h1>Elf Creator</h1><div class="version">V10 · Elf dressing room</div></header><main><div class="top"><section class="panel navigation" aria-label="Avatar navigation"><button type="button" id="navBack" class="nav-btn nav-back active" hidden></button><nav id="tabs" class="tabs" aria-label="Avatar categories"></nav></section><section class="panel preview" aria-label="Live avatar preview"><div class="preview-stage"><div id="avatar" class="portrait"></div></div></section></div><section class="panel editor"><div id="fields" class="fields" role="group" aria-label="Customisation details"></div><div class="section-head"><h2 id="section-title"></h2><div class="pager" id="pager" hidden><button id="prevPage" type="button" aria-label="Previous options">‹</button><span id="pageCount"></span><button id="nextPage" type="button" aria-label="Next options">›</button></div></div><div id="choices" class="choices" role="group" aria-labelledby="section-title"></div><div id="inlineColours" class="inline-colours" role="group" aria-label="Colour choices" hidden></div></section><div class="actions"><button class="secondary avatar-action" id="random" type="button">Randomise</button><button class="secondary avatar-action" id="reset" type="button">Reset</button><button class="secondary avatar-action" id="save" type="button">Save Avatar</button></div></main><div id="toast" role="status" class="toast"></div><script>(function(){
+
+/* V11: animate the character layers only, never the preview tile or scenery. */
+#avatar .elf-motion,#avatar .elf-reaction,#avatar .elf-head-motion,#avatar .elf-arm-motion,#avatar .elf-eyelid{transform-box:view-box;transform-origin:var(--pivot,160px 250px)}
+#avatar .elf-motion{animation:elf-breathe 3.8s ease-in-out infinite}
+#avatar .elf-eyelid{animation:elf-blink 6.7s linear infinite}
+#avatar[data-motion="wave"] .elf-free-arm{animation:elf-wave 2.05s ease-in-out both}
+#avatar[data-motion="wave"] .elf-head-motion{animation:elf-nod 2.05s ease-in-out both}
+#avatar[data-motion="jig"] .elf-reaction{animation:elf-jig 1.65s ease-in-out both}
+#avatar[data-motion="jig"] .elf-free-arm{animation:elf-jig-left 1.65s ease-in-out both}
+#avatar[data-motion="jig"] .elf-other-arm{animation:elf-jig-right 1.65s ease-in-out both}
+#avatar[data-motion="pose"] .elf-reaction{animation:elf-pose 1.4s ease-in-out both}
+#avatar[data-motion="pose"] .elf-head-motion,#avatar[data-motion="nod"] .elf-head-motion{animation:elf-nod 1.4s ease-in-out both}
+@keyframes elf-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.008) translateY(-.8px)}}
+@keyframes elf-blink{0%,33%,36%,79%,82%,100%{transform:scaleY(1)}34.5%,80.5%{transform:scaleY(.08)}}
+@keyframes elf-wave{0%,100%{transform:rotate(0)}20%,78%{transform:rotate(137deg)}32%,58%{transform:rotate(148deg)}45%,70%{transform:rotate(128deg)}}
+@keyframes elf-nod{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}55%{transform:rotate(3deg)}75%{transform:rotate(-1deg)}}
+@keyframes elf-jig{0%,100%{transform:translate(0,0) rotate(0)}15%{transform:translate(-4px,-5px) rotate(-3deg)}33%{transform:translate(4px,-9px) rotate(3deg)}51%{transform:translate(-4px,-5px) rotate(-3deg)}69%{transform:translate(4px,-9px) rotate(3deg)}85%{transform:translate(0,-3px) rotate(0)}}
+@keyframes elf-jig-left{0%,100%{transform:rotate(0)}15%,51%{transform:rotate(24deg)}33%,69%{transform:rotate(42deg)}85%{transform:rotate(12deg)}}
+@keyframes elf-jig-right{0%,100%{transform:rotate(0)}15%,51%{transform:rotate(-42deg)}33%,69%{transform:rotate(-24deg)}85%{transform:rotate(-12deg)}}
+@keyframes elf-pose{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg) translateX(-3px)}65%{transform:rotate(4deg) translateX(3px)}}
+#avatar[data-suspended="true"] :is(.elf-motion,.elf-reaction,.elf-head-motion,.elf-arm-motion,.elf-eyelid){animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){#avatar :is(.elf-motion,.elf-reaction,.elf-head-motion,.elf-arm-motion,.elf-eyelid){animation:none!important;transform:none!important}}
+</style><script src="../elflympics-ui/mode-tints.js?v=2-clean-source" defer></script></head><body class="elf-cozy-ui elf-frost-ui"><header><small>THE ELFLYMPICS</small><h1>Elf Creator</h1><div class="version">V11 · Elf dressing room</div></header><main><div class="top"><section class="panel navigation" aria-label="Avatar navigation"><button type="button" id="navBack" class="nav-btn nav-back active" hidden></button><nav id="tabs" class="tabs" aria-label="Avatar categories"></nav></section><section class="panel preview" aria-label="Live avatar preview"><div class="preview-stage"><div id="avatar" class="portrait"></div></div></section></div><section class="panel editor"><div id="fields" class="fields" role="group" aria-label="Customisation details"></div><div class="section-head"><h2 id="section-title"></h2><div class="pager" id="pager" hidden><button id="prevPage" type="button" aria-label="Previous options">‹</button><span id="pageCount"></span><button id="nextPage" type="button" aria-label="Next options">›</button></div></div><div id="choices" class="choices" role="group" aria-labelledby="section-title"></div><div id="inlineColours" class="inline-colours" role="group" aria-label="Colour choices" hidden></div></section><div class="actions"><button class="secondary avatar-action" id="random" type="button">Randomise</button><button class="secondary avatar-action" id="reset" type="button">Reset</button><button class="secondary avatar-action" id="save" type="button">Save Avatar</button></div></main><div id="toast" role="status" class="toast"></div><script>(function(){
 const options={
 skin:{label:'Skin tone',names:['Porcelain','Peach','Golden','Honey','Tan','Caramel','Mocha','Deep'],colors:['#fce0c4','#f3be97','#e8ac77','#cc905d','#b77c51','#98603f','#75462e','#563324']},
 face:{label:'Face shape',names:['Classic','Round','Oval','Cheeky']},
@@ -241,10 +263,13 @@ if([8,9].includes(top)){
  let cuffY=shoulderY+(top===9?27:21), sleeveD=`M${shoulderX-8} ${shoulderY+2} Q${shoulderX+upper+(top===9?5:0)} ${shoulderY-4} ${elbowX+upper+(top===9?3:0)} ${cuffY-5} L${elbowX+upper-2} ${cuffY+3} Q${elbowX} ${cuffY+7} ${elbowX-upper} ${cuffY+1} Q${shoulderX-upper} ${shoulderY+16} ${shoulderX-8} ${shoulderY+2}Z`;
  armR=p(armD,skin,sl,1.6)+p(sleeveD,coat,cl,1.8)+clip('shortSleeve',sleeveD,p(`M${shoulderX+3} ${shoulderY+5} Q${elbowX+upper} ${cuffY-13} ${elbowX+upper-3} ${cuffY-3}`,'none',shade(co,50),2.2,.65));
 }
-arms=(s.held?'':armR)+mirror(armR);
+const motionLayer=(cls,x,y,art)=>`<g class="${cls}" style="--pivot:${x}px ${y}px">${art}</g>`;
+const freeArm=art=>motionLayer('elf-arm-motion elf-free-arm',320-shoulderX,shoulderY+5,mirror(art));
+const otherArm=art=>motionLayer('elf-arm-motion elf-other-arm',shoulderX,shoulderY+5,art);
+arms=preview?(s.held?'':otherArm(armR))+freeArm(armR):(s.held?'':armR)+mirror(armR);
 
 const handD=`M${wristX-fore+2} ${wrist-1} Q${wristX+fore-1} ${wrist-2} ${wristX+fore-1} ${handY+1} Q${wristX+fore+1} ${handY+11} ${wristX+3} ${handY+12} Q${wristX-4} ${handY+14} ${wristX-fore+1} ${handY+7} Q${wristX-fore-5} ${handY+2} ${wristX-fore+2} ${wrist-1}Z`;
-let handR=p(handD,handSkin,sl,1.6)+p(`M${wristX-fore+4} ${handY+2} q3 4 3 7`,'none',shade(sk,-36),1.2);hands=handR+mirror(handR);
+let handR=p(handD,handSkin,sl,1.6)+p(`M${wristX-fore+4} ${handY+2} q3 4 3 7`,'none',shade(sk,-36),1.2);hands=preview?otherArm(handR)+freeArm(handR):handR+mirror(handR);
 const nx=neck+1, ny=chin+5, neckBase=chin+17;
 let torsoD=`M${160-nx} ${ny} Q${160-shoulder*.68} ${shoulderY-7} ${160-shoulder} ${shoulderY+1} Q${160-chest} ${shoulderY+27} ${160-chest} ${shoulderY+34} Q${160-belly} ${waist-14} ${160-belly} ${waist} Q${160-hip-5} ${hem-2} ${160-hip} ${hem} Q160 ${hem+9} ${160+hip} ${hem} Q${160+hip+5} ${hem-2} ${160+belly} ${waist} Q${160+belly} ${waist-14} ${160+chest} ${shoulderY+34} Q${160+chest} ${shoulderY+27} ${160+shoulder} ${shoulderY+1} Q${160+shoulder*.68} ${shoulderY-7} ${160+nx} ${ny} Q160 ${neckBase} ${160-nx} ${ny}Z`;
 const underlyingTorso=top===10?p(torsoD,skin,sl,1.5):'';
@@ -365,8 +390,10 @@ const yL=side===-1?outer:inner,yR=side===-1?inner:outer;
 let browD=`M${x-10} ${yL} Q${x} ${(yL+yR)/2-arch} ${x+10} ${yR}`;
 facial+=p(browD,'none',hl,curved?2.3:3.1);
 if(!open){facial+=p(`M${x-10} ${y} Q${x} ${y-8} ${x+10} ${y}`,'none','#49313b',2.8);if(s.lashes)facial+=p(`M${x+side*9} ${y-1} l${side*5} -5`,'none','#49313b',2);continue}
+const eyeStart=facial.length;
 let eyeD=`M${x-12} ${y} Q${x} ${y-open*1.65} ${x+12} ${y} Q${x} ${y+open*1.45} ${x-12} ${y}Z`;
 facial+=e(x,y+1,13,open*.9+2,shade(sk,-18))+p(eyeD,'#fffaf1')+clip('eye'+side,eyeD,e(x+1,y+.4,6.8,8,shade(ic,-35))+e(x+1,y+.7,5.7,6.8,ic)+e(x+1,y,3.3,5,'#252733')+c(x+3,y-3,2.1,'#fff')+c(x-1,y+3,1,'#fff'))+p(`M${x-12} ${y} Q${x} ${y-open*1.65} ${x+12} ${y}`,'none','#49313b',s.lashes?2.7:2.1);if(s.lashes)for(let k=0;k<(s.lashes===2?3:2);k++)facial+=p(`M${x+side*(10-k*3)} ${y-2-k*3} q${side*3} -1 ${side*(5-k)} -${5+k}`,'none','#49313b',1.7);
+if(preview)facial=facial.slice(0,eyeStart)+motionLayer('elf-eyelid',x,y,facial.slice(eyeStart));
 }
 const m=mouthY, nose=p(`M157 ${noseY-9} Q151 ${noseY+1} 155 ${noseY+4} Q160 ${noseY+8} 166 ${noseY+3}`,'none',shade(sk,-49),1.8)+e(158,noseY-1,4,2,shade(sk,32));
 
@@ -501,12 +528,13 @@ case 6:scene=p('M0 214 Q80 182 160 208 T320 202 V530 H0Z','#9cbec0');for(let i=0
 case 7:scene=p('M0 249 Q82 216 160 248 T320 235 V530 H0Z','#edf6fa');for(let i=0;i<5;i++)scene+=pine(12+i*75,258,1.1,'#6a9a91');scene+=p(`M0 ${yBase-24} Q160 ${yBase-40} 320 ${yBase-24} V530 H0Z`,'#fffaf3');break;
 }
 for(let i=0;i<(s.bg===3?8:24);i++){let x=19+((i*71+33)%281),y=20+((i*61+17)%(full?484:280));snow+=i%4===0?star(x,y,3.2,'#f8ffff'):c(x,y,1.5+(i%3)*.4,'#f5ffff')}
-const silhouetteArt=back+body+(s.held?mirror(handR)+posedArm+heldArt+grip:hands)+head;
+const headMotion=art=>preview?motionLayer('elf-head-motion',160,chin-3,art):art;
+const silhouetteArt=headMotion(back)+body+(s.held?(preview?freeArm(handR):mirror(handR))+posedArm+heldArt+grip:hands)+headMotion(head);
 
 if(preview){
  const box=full?'0 0 320 530':'0 0 320 320',bgArt=rect(0,0,320,full?530:320,0,g('bg'))+scene+snow;
  // One fixed tile: background covers the entire tile; the elf fits without cropping.
- return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" role="img" aria-label="Live elf preview"><defs>${defs}</defs><svg width="100%" height="100%" viewBox="${box}" preserveAspectRatio="xMidYMid slice">${bgArt}</svg><svg width="100%" height="100%" viewBox="${box}" preserveAspectRatio="xMidYMid meet">${full?e(160,sole+7,65+Math.max(0,b)*6,8,shade(bg,-55)):''}${silhouetteArt}</svg></svg>`;
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="100%" height="100%" role="img" aria-label="Live elf preview"><defs>${defs}</defs><svg width="100%" height="100%" viewBox="${box}" preserveAspectRatio="xMidYMid slice">${bgArt}</svg><svg width="100%" height="100%" viewBox="${box}" preserveAspectRatio="xMidYMid meet">${full?e(160,sole+7,65+Math.max(0,b)*6,8,shade(bg,-55)):''}${motionLayer('elf-motion',160,full?sole:250,motionLayer('elf-reaction',160,full?waist:chin,silhouetteArt))}</svg></svg>`;
 }
 return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${full?'0 0 320 530':'0 0 320 320'}" role="img" aria-label="Custom elf portrait" data-build="${s.build}" data-hair="${s.hair}" data-boots="${s.boots}" data-backdrop="${s.bg}" data-eyewear="${s.eyewear}" data-facial-hair="${s.facialHair}" data-freckles="${s.freckles}" data-earrings="${s.earrings}" data-held="${s.held}" data-top="${s.outfit}" data-bottom="${s.trousers}" data-top-colour="${s.outfitColor}" data-bottom-colour="${s.bottomColor}" data-full-outfit="${s.fullOutfit}" data-full-colour="${s.fullColor}" data-silhouette="${s.silhouette}" data-height="${s.height}" data-cheek="${cheek}" data-belly="${belly}" data-thigh="${thigh}" data-arm="${upper}" data-ankle="${ankleW}" data-sole="${sole}" data-eye-gap="${eyeGap}"><defs>${defs}</defs>${backdrop}<g clip-path="${g(full?'frame':'portrait')}">${scene}${snow}${full?e(160,sole+7,65+Math.max(0,b)*6,8,shade(bg,-55)) : ''}${silhouetteArt}</g>${full?'':c(160,160,153,'none','#fff4dc',1.3)}</svg>`;
 }
@@ -517,7 +545,35 @@ const colourFor={face:'skin',eyes:'eyeColor',hair:'hairColor',outfit:'outfitColo
 const hiddenColourKeys=new Set(Object.values(colourFor));
 const visibleFields=section=>section.keys.filter(k=>!hiddenColourKeys.has(k));
 function revealSelected(){page=0;}
-function setPreview(){ $('avatar').innerHTML=avatar(state,fullPreview,true); }
+
+const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
+let idleTimer=0,reactionTimer=0,motionEnd=0,lastGesture=0,gestureSerial=0;
+const wearableKeys=new Set(['outfit','outfitColor','trousers','bottomColor','fullOutfit','fullColor','boots','shoeColor','hat','hatColor','held','eyewear','earrings']);
+const stopMotion=()=>{clearTimeout(motionEnd);$('avatar').removeAttribute('data-motion');};
+function scheduleIdle(){
+ clearTimeout(idleTimer);
+ if(document.hidden||motionPreference.matches)return;
+ idleTimer=setTimeout(()=>{if(document.hidden||motionPreference.matches)return;playMotion(fullPreview?['wave','jig','pose'][gestureSerial++%3]:'nod');scheduleIdle()},8000+Math.random()*5500);
+}
+function playMotion(kind){
+ if(document.hidden||motionPreference.matches)return;
+ stopMotion();
+ const node=$('avatar');if(!fullPreview)kind='nod';
+ // Restart a gesture even if the previous one was of the same type.
+ void node.offsetWidth;node.dataset.motion=kind;lastGesture=Date.now();
+ motionEnd=setTimeout(stopMotion,kind==='wave'?2100:kind==='jig'?1700:1450);
+}
+function afterChange(key){
+ clearTimeout(reactionTimer);scheduleIdle();
+ if(!wearableKeys.has(key)&&key!=='random')return;
+ // Rapid browsing should not replay a dance for every tap.
+ reactionTimer=setTimeout(()=>{if(Date.now()-lastGesture<2600)return;playMotion(fullPreview?['pose','jig','wave'][gestureSerial++%3]:'nod')},350);
+}
+function syncMotion(){const suspended=document.hidden||motionPreference.matches;$('avatar').dataset.suspended=String(suspended);if(suspended){clearTimeout(idleTimer);clearTimeout(reactionTimer);stopMotion()}else scheduleIdle();}
+document.addEventListener('visibilitychange',syncMotion);
+motionPreference.addEventListener?.('change',syncMotion);
+function setPreview(){clearTimeout(reactionTimer);stopMotion();$('avatar').innerHTML=avatar(state,fullPreview,true);scheduleIdle();}
+
 function choosePreview(){fullPreview=!['face','hair'].includes(groupId);if(groupId==='accessories'&&cat!=='held')fullPreview=false;}
 function drawChoices(){
  const opt=options[cat],host=$('choices'),palette=$('inlineColours'),colourKey=colourFor[cat],col=options[colourKey];
@@ -526,7 +582,7 @@ function drawChoices(){
  host.innerHTML=opt.names.map((name,i)=>`<button type="button" class="choice ${i===state[cat]?'selected':''}" data-value="${i}" aria-label="${name}" title="${name}" aria-pressed="${i===state[cat]}">${name}</button>`).join('');
  palette.hidden=!col;palette.innerHTML=col?col.names.map((name,i)=>`<button type="button" class="colour-choice ${i===state[colourKey]?'selected':''}" data-value="${i}" aria-label="${col.label}: ${name}" title="${name}" aria-pressed="${i===state[colourKey]}"><span class="swatch" style="--swatch:${col.colors[i]}" aria-hidden="true"></span></button>`).join(''):'';
  host.scrollTop=scroll;
- function bind(el,key){el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const value=+b.dataset.value;state=candidate(key,value);setPreview();drawChoices();el.querySelector('[data-value="'+value+'"]')?.focus({preventScroll:true});});}
+ function bind(el,key){el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const value=+b.dataset.value,changed=state[key]!==value;state=candidate(key,value);setPreview();drawChoices();if(changed)afterChange(key);el.querySelector('[data-value="'+value+'"]')?.focus({preventScroll:true});});}
  bind(host,cat);if(col)bind(palette,colourKey);
 }
 function selectGroup(id){
@@ -556,8 +612,8 @@ function draw(){
 let lastWidth=innerWidth,lastHeight=innerHeight;window.addEventListener('resize',()=>{if(innerWidth!==lastWidth||innerHeight!==lastHeight){lastWidth=innerWidth;lastHeight=innerHeight;revealSelected();drawChoices()}});
 const resetAsset=new Image();resetAsset.onerror=()=>$('reset').classList.add('asset-fallback');resetAsset.src='../elflympics-ui/frost-red-normal.png';
 let timer;function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
-$('random').onclick=()=>{for(const k of Object.keys(options))state[k]=Math.floor(Math.random()*options[k].names.length);revealSelected();draw()};
+$('random').onclick=()=>{for(const k of Object.keys(options))state[k]=Math.floor(Math.random()*options[k].names.length);revealSelected();draw();afterChange('random')};
 $('reset').onclick=()=>{state={...initial};revealSelected();draw();toast('Elf reset')};
 $('save').onclick=()=>{if(parent===window)return; $('save').disabled=true; parent.postMessage({type:'elf-avatar-save',config:normalize(state)},location.origin);};window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent)return;if(e.data?.type==='elf-avatar-init'){state=normalize(e.data.config);savedConfig=normalize(state);revealSelected();draw();}if(e.data?.type==='elf-avatar-result'){$('save').disabled=false;if(e.data.ok)savedConfig=normalize(state);toast(e.data.ok?'Avatar saved':String(e.data.error||'Unable to save avatar'));}});window.ElfAvatarEditor=Object.freeze({snapshot:()=>({config:normalize(state),dirty:JSON.stringify(normalize(state))!==JSON.stringify(savedConfig)})});if(parent!==window)parent.postMessage({type:'elf-avatar-ready'},location.origin);
-revealSelected();draw();
+revealSelected();draw();syncMotion();
 })();</script></body></html>
