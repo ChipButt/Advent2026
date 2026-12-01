@@ -241,7 +241,7 @@ function clean(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"
 function icon(name,extra=""){return '<span class="elf-icon elf-icon--'+name+' '+extra+'" aria-hidden="true"></span>';}
 function rankCell(rank,tied){const n=Number(rank),medal=n===1?"medal-gold":n===2?"medal-silver":n===3?"medal-bronze":"";return '<span class="rank-cell">'+(medal?icon(medal):"")+'<span>'+clean(rank)+'</span>'+(tied?icon("tie","tie-mark"):"")+'</span>';}
 function storageGet(){try{return JSON.parse(localStorage.getItem("elflympics-session")||"null");}catch(_){return null;}}
-function storageSet(s){try{if(s)localStorage.setItem("elflympics-session",JSON.stringify(s));else localStorage.removeItem("elflympics-session");}catch(_){}}
+function storageSet(s){try{if(s&&!familyPlay&&!familyAuthPending)localStorage.setItem("elflympics-session",JSON.stringify(s));else localStorage.removeItem("elflympics-session");}catch(_){}}
 async function authRequest(path,body){
  const r=await fetch(base+"/auth/v1/"+path,{method:"POST",headers:{"apikey":conf.publishableKey,"Content-Type":"application/json"},body:JSON.stringify(body)});
  const data=await r.json().catch(()=>({}));if(!r.ok){const err=Error(data.msg||data.error_description||data.message||"Authentication failed");err.code=data.error_code||data.code;err.status=r.status;err.retryAfter=r.headers.get("Retry-After");throw err;}return data;
@@ -266,7 +266,7 @@ async function api(path,options={}){
  return response.json();
 }
 const rpc=(name,data)=>api("rpc/"+name,{method:"POST",body:data});
-async function signIn(email,password){const s=await authRequest("token?grant_type=password",{email,password});acceptSession(s);updateAuthUI();void loadPlayer().then(()=>{updateAuthUI();renderStandings();}).catch(e=>toast(e.message));}
+async function signIn(email,password){const s=await authRequest("token?grant_type=password",{email,password});familyAuthPending=true;acceptSession(s);}
 
 function signupOutcome(response){
  if(response?.access_token)return "signed-in";
@@ -323,7 +323,7 @@ async function signUp(email,password,displayName){
  try{r=await authRequest("signup?redirect_to="+encodeURIComponent(location.origin+location.pathname),{email,password,data:{display_name:displayName}});}
  catch(err){if(existingSignupError(err))return {kind:"existing",message:signupExistingMessage};throw err;}
  const kind=signupOutcome(r);
- if(kind==="signed-in"){acceptSession(r);updateAuthUI();void loadPlayer().then(()=>{updateAuthUI();renderStandings();}).catch(e=>toast(e.message));return {kind,message:"Account created and signed in."};}
+ if(kind==="signed-in"){familyAuthPending=true;acceptSession(r);return {kind,message:"Account created and signed in."};}
  return {kind,message:kind==="existing"?signupExistingMessage:signupConfirmationMessage};
 }
 async function loadPlayer(){
@@ -507,13 +507,13 @@ async function saveCompetitorName(e){
 }
 function renderProfile(){
  const el=$("profileContent");
- if(workshop){el.innerHTML='<div class="profile-card"><h2>Workshop test environment</h2><p>No real accounts, official attempts, or leaderboards are accessible here. Review each game and its visual presentation before approving it.</p></div>';addFamilyProfileControls(el);return;}if(!state.session){el.innerHTML='<div class="profile-card"><h2 class="profile-heading">'+icon("profile")+'Your competitor account</h2><p>Create an account to enter official races, retain your results across devices and appear in the championship standings.</p><button class="primary" id="profileSignIn">'+icon("sign-in")+'Create account / sign in</button></div>';el.querySelector("button").onclick=()=>openAuth("register");addFamilyProfileControls(el);return;}
+ if(workshop){el.innerHTML='<div class="profile-card"><h2>Workshop test environment</h2><p>No real accounts, official attempts, or leaderboards are accessible here. Review each game and its visual presentation before approving it.</p></div>';addFamilyProfileControls(el);return;}if(!state.session){el.innerHTML='<div class="profile-card"><h2 class="profile-heading">'+icon("profile")+'Your competitor account</h2><p>Create an account to enter official races, retain your results across devices and appear in the championship standings.</p><button class="primary" id="profileSignIn">'+icon("sign-in")+'Create account / sign in</button></div>';el.querySelector("button").onclick=()=>familyDevice?void openFamilyPicker():openAuth("register");addFamilyProfileControls(el);return;}
  const current=state.attempts?.length||0;
  const name=state.profile?.display_name||state.session.user?.user_metadata?.display_name||"Elflympian";
  const editing=el.querySelector("#profileNameDetails[open]");if(editing&&editing.dataset.player===state.session.user?.id)return;
- el.innerHTML='<div class="profile-card"><span class="kicker dark">REGISTERED COMPETITOR</span><h2 class="profile-heading">'+icon("profile")+'Your account</h2><details class="profile-name-details" id="profileNameDetails" data-player="'+clean(state.session.user?.id||"")+'"><summary><span class="profile-current-name">'+clean(name)+'</span><span>Change name</span></summary><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(name)+'"><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form></details><p>Official attempts recorded: <strong>'+current+'</strong></p><div class="profile-account-row"><span class="profile-email">'+clean(familyChild()?"Family competitor":state.session.user?.email||"")+'</span><button class="secondary" id="signOut">Sign out</button></div></div>';
+ el.innerHTML='<div class="profile-card"><span class="kicker dark">REGISTERED COMPETITOR</span><h2 class="profile-heading">'+icon("profile")+'Your account</h2><details class="profile-name-details" id="profileNameDetails" data-player="'+clean(state.session.user?.id||"")+'"><summary><span class="profile-current-name">'+clean(name)+'</span><span>Change name</span></summary><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(name)+'"><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form></details><p>Official attempts recorded: <strong>'+current+'</strong></p><div class="profile-account-row"><span class="profile-email">'+clean(familyChild()?"Family competitor":state.session.user?.email||"")+'</span><button class="secondary" id="signOut">'+(familyDevice?"Lock profile":"Sign out")+'</button></div></div>';
  $("profileNameForm").onsubmit=saveCompetitorName;
- $("signOut").onclick=async()=>{try{await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});}catch(_){}state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderClubhouseEvent();void refreshHomeBoards(true);show("profile");};
+ $("signOut").onclick=async()=>{if(familyDevice){await openFamilyPicker();return;}try{await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});}catch(_){}state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderClubhouseEvent();void refreshHomeBoards(true);show("profile");};
  addFamilyProfileControls(el);
 }
 function render(){renderCalendar();renderStandings();renderProfile();}
@@ -643,8 +643,10 @@ function showWelcomeOrSignIn(){
  if(seen){openAuth("login");return;}
  introReplay=false;setIntroStage(false);welcomeDialog.showModal();
 }
-function routeSignedIn(pending=null){
+async function routeSignedIn(pending=null){
  if(!state.session?.user?.id)return;
+ if(await familyRouteAuth())return;
+ updateAuthUI();void loadPlayer();
  clearAuthDraft();if($("authDialog").open)$("authDialog").close();
  if(welcomeDialog.open)welcomeDialog.close();
  if(!introCompleteFor(state.session.user)){show("home");openJudgeIntro(false);return;}
@@ -1259,7 +1261,7 @@ async function refreshEventBoard(force=false){
 $("boardDialog").addEventListener("close",()=>{eventBoardToken++;eventBoardBusy=false;state.boardDay=null;});
 document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.nav)));
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{const d=$(b.dataset.close);if(d?.open)d.close();}));
-$("accountButton").onclick=()=>state.session?show("profile"):openAuth();
+$("accountButton").onclick=()=>state.session?show("profile"):familyDevice?void openFamilyPicker():openAuth();
 $("heroHow").onclick=()=>openJudgeIntro(true);
 $("authDialog").addEventListener("close",()=>{pendingAuthEvent=null;});
 $("authDialog").addEventListener("cancel",e=>{if(authBusy)e.preventDefault();});
@@ -1276,7 +1278,7 @@ $("authForm").addEventListener("submit",async e=>{
    else if(result.kind==="existing")openAuth("login",true);
    authStatus(result.message);
   }else{await signIn(String(vals.get("email")).trim(),String(vals.get("password")));authStatus("Signed in successfully.");}
-  if(state.session){const pending=pendingAuthEvent;pendingAuthEvent=null;clearAuthDraft();routeSignedIn(pending);}
+  if(state.session){const pending=pendingAuthEvent;pendingAuthEvent=null;clearAuthDraft();await routeSignedIn(pending);}
  }catch(err){if(register)emailFailure(err);else authStatus(friendlyAuthError(err),true);}
  finally{setAuthBusy(false);}
 });
@@ -1336,10 +1338,10 @@ window.addEventListener("focus",()=>{homeLastInteraction=Date.now();refreshVisib
 document.addEventListener("close",()=>{setTimeout(refreshVisibleBoards,0);},true);
 async function boot(){
  if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W10.11";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";}
- state.session=workshop?null:storageGet();
+ state.session=workshop||familyDevice?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){
-  acceptSession({access_token:hash.get("access_token"),refresh_token:hash.get("refresh_token"),expires_in:Number(hash.get("expires_in"))||3600});history.replaceState(null,"",location.pathname+location.search);toast("Email confirmed. Welcome to Elflympics.");
+  saveFamilyDevice(null);familyAuthPending=true;acceptSession({access_token:hash.get("access_token"),refresh_token:hash.get("refresh_token"),expires_in:Number(hash.get("expires_in"))||3600});history.replaceState(null,"",location.pathname+location.search);toast("Email confirmed. Welcome to Elflympics.");
  }
  // Render and make navigation interactive immediately. Network setup runs in parallel.
  updateAuthUI();render();
@@ -1350,7 +1352,7 @@ async function boot(){
    const response=await fetch(base+"/auth/v1/user",{headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});
    if(!response.ok)throw Error("Session expired");
    const user=await response.json();
-   if(user?.id){state.session.user=user;storageSet(state.session);routeSignedIn();await loadPlayer();updateAuthUI();}
+   if(user?.id){state.session.user=user;storageSet(state.session);await routeSignedIn();updateAuthUI();}
    else throw Error("Session expired");
   }catch(_){state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderStandings();renderClubhouseEvent();void refreshHomeBoards(true);showWelcomeOrSignIn();}
   })();
@@ -1359,113 +1361,160 @@ async function boot(){
  if(workshop){
   let seenOpening=false;try{seenOpening=localStorage.getItem(introCompleteKey)==="1";}catch(e){}
   if(!seenOpening&&!document.querySelector("dialog[open]")){introReplay=false;setIntroStage(false);welcomeDialog.showModal();}
- }else if(!state.session){showWelcomeOrSignIn();}
+ }else if(!state.session&&!recoveryToken){if(familyDevice)void openFamilyPicker();else showWelcomeOrSignIn();}
 }
 for(const type of ["pointerover","focusin","touchstart"]){document.addEventListener(type,e=>{const b=e.target.closest?.("button[data-event]");if(!b||b.disabled)return;const day=Number(b.dataset.event),g=gameForEvent(day);if(g&&isOpen(day))queueGameWarm(g,type==="pointerover"?90:0);},{passive:true});}
 if(window.ElfJudges?.preload)void ElfJudges.preload();
-/* Family Clubhouse: independent Supabase sessions, no shared parent tokens. */
+/* Family Clubhouse V2: remembered family sign-in; PINs and playing sessions are never persisted. */
 const familyChild=()=>state.session?.user?.app_metadata?.elf_family_child===true;
-const familyCodeKey="elflympics-family-codes-v1";
-function rememberedFamily(){
- try{const a=JSON.parse(localStorage.getItem(familyCodeKey)||"[]");return Array.isArray(a)?a.filter(x=>/^[a-f0-9]{32}$/.test(x.code)&&typeof x.name==="string").slice(0,12):[];}catch(_){return [];}
-}
-function rememberFamily(code,name,remember){
- try{const a=rememberedFamily().filter(x=>x.code!==code);if(remember)a.unshift({code,name});localStorage.setItem(familyCodeKey,JSON.stringify(a.slice(0,12)));}catch(_){}
-}
+const familyKey="elflympics-family-device-v2";
+let familyPlay=false,familyAuthPending=false,familyDevice=null,familyBusyFlag=false,familyLastHidden=0;
+try{const d=JSON.parse(localStorage.getItem(familyKey)||"null");if(/^fc2_[a-f0-9]{64}$/.test(d?.token||""))familyDevice=d;localStorage.removeItem("elflympics-family-codes-v1");}catch(_){}
+function saveFamilyDevice(d){familyDevice=d;try{if(d)localStorage.setItem(familyKey,JSON.stringify(d));else localStorage.removeItem(familyKey);}catch(_){}}
 const familyDialog=document.createElement("dialog");
-familyDialog.id="familyClubhouseDialog";familyDialog.className="dialog";
-document.body.append(familyDialog);
-function familyModal(title,content){
- familyDialog.innerHTML='<div class="modal"><button class="close" type="button" aria-label="Close" data-family-close>×</button><img class="modal-crest" src="./assets/elflympics-logo-approved.png" alt="Elflympics"><span class="kicker dark">FAMILY CLUBHOUSE</span><h2>'+clean(title)+'</h2>'+content+'</div>';
- familyDialog.querySelector("[data-family-close]").onclick=()=>familyDialog.close();
+familyDialog.id="familyClubhouseDialog";familyDialog.className="dialog";document.body.append(familyDialog);
+let familyMustChoose=false;
+familyDialog.addEventListener("cancel",e=>{if(familyMustChoose||familyBusyFlag)e.preventDefault();});
+familyDialog.addEventListener("close",()=>{familyDialog.replaceChildren();});
+function familyModal(title,content,locked=false){
+ familyMustChoose=locked;
+ familyDialog.innerHTML='<div class="modal">'+(locked?'':'<button class="close" type="button" aria-label="Close" data-family-close>×</button>')+'<img class="modal-crest" src="./assets/elflympics-logo-approved.png" alt="Elflympics"><span class="kicker dark">FAMILY CLUBHOUSE</span><h2>'+clean(title)+'</h2>'+content+'</div>';
+ familyDialog.querySelector("[data-family-close]")?.addEventListener("click",()=>familyDialog.close());
  if(!familyDialog.open)familyDialog.showModal();
 }
-familyDialog.addEventListener("close",()=>{familyDialog.replaceChildren();});
-function familyStatus(message,error=false){
- const el=familyDialog.querySelector("[data-family-status]");if(el){el.textContent=message;el.dataset.error=String(error);}
+function familyStatus(message,error=false){const el=familyDialog.querySelector("[data-family-status]");if(el){el.textContent=message;el.dataset.error=String(error);}}
+function familyBusy(on){familyBusyFlag=on;familyDialog.querySelectorAll("button,input").forEach(x=>x.disabled=on);}
+async function familyRequest(body,device=false){
+ if(!device)await ensureSession();
+ const token=device?familyDevice?.token:state.session?.access_token;
+ if(!token)throw Error("Sign in again.");
+ const r=await fetch(base+"/functions/v1/family-clubhouse",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));if(!r.ok){const err=Error(j.error||"Family Clubhouse is temporarily unavailable.");err.status=r.status;throw err;}return j;
 }
-function familyBusy(on){familyDialog.querySelectorAll("button,input").forEach(x=>x.disabled=on);}
-async function familyRequest(body){
- await ensureSession();
- const r=await fetch(base+"/functions/v1/family-clubhouse",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token,"Content-Type":"application/json"},body:JSON.stringify(body)});
- const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"Family Clubhouse is temporarily unavailable.");return j;
+function clearPlaying(){
+ state.session=null;state.profile=null;state.attempts=[];state.standings=[];state.selected=null;
+ homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;eventBoardLast=0;calendarRevision="";
+ familyPlay=false;familyAuthPending=false;storageSet(null);updateAuthUI();renderCalendar();renderStandings();renderClubhouseEvent();
 }
-function openFamilyLogin(code="",name=""){
+async function familyEndSession(){
+ const old=state.session;
+ if(old?.access_token)await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+old.access_token}}).catch(()=>{});
+ clearPlaying();
+}
+async function forgetFamily(){
+ if(state.race)return;
+ if(familyDevice){try{await familyRequest({action:"forget"},true);}catch(e){if(e.status!==401)toast("Could not revoke the family device remotely; this device is being signed out.");}}
+ await familyEndSession();saveFamilyDevice(null);
+ familyMustChoose=false;if(familyDialog.open)familyDialog.close();show("home");openAuth("login");
+}
+function pickerError(e){
+ if(e.status===401){clearPlaying();saveFamilyDevice(null);familyMustChoose=false;if(familyDialog.open)familyDialog.close();openAuth("login");authStatus("Your family sign-in expired. Sign in again.",true);return;}
+ familyModal("Choose competitor",'<p data-family-status role="status"></p><button class="primary full" type="button" id="familyRetry">Try again</button><button class="text-button" type="button" id="familyForget">Sign out family</button>',true);
+ familyStatus(e.message,true);$("familyRetry").onclick=()=>void openFamilyPicker();$("familyForget").onclick=()=>void forgetFamily();
+}
+async function openFamilyPicker(profiles=null){
  if(workshop){openFamilyPreview();return;}
+ if(!familyDevice){openAuth("login");return;}
  if(state.race){toast("Finish your current race before switching competitors.");return;}
- const remembered=rememberedFamily();
- familyModal("Switch competitor",'<p>Enter your private competitor code and PIN. Your parent can find the code in Family Clubhouse.</p>'+ (remembered.length?'<div class="family-remembered">'+remembered.map((x,i)=>'<button type="button" class="secondary" data-family-remembered="'+i+'">'+clean(x.name)+'</button>').join("")+'</div>':'')+'<form id="familyLoginForm"><label>Competitor code<input name="code" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="40" value="'+clean(code)+'"></label><label>Six-digit PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label><label class="family-check"><input name="remember" type="checkbox" checked> Remember competitor for future switching</label><p data-family-status role="status"></p><button class="primary full" type="submit">Enter Clubhouse</button></form><button type="button" class="text-button" id="familyParentLogin">Sign in with email and password instead</button>');
- const form=$("familyLoginForm");
- familyDialog.querySelectorAll("[data-family-remembered]").forEach(b=>b.onclick=()=>{const x=remembered[Number(b.dataset.familyRemembered)];form.elements.code.value=x.code;form.elements.pin.focus();});
- $("familyParentLogin").onclick=async()=>{
-  familyDialog.close();
-  if(state.session&&$("signOut")?.onclick)await $("signOut").onclick();
-  if(!state.session)openAuth("login");
- };
+ if($("authDialog").open)$("authDialog").close();if(welcomeDialog.open)welcomeDialog.close();
+ familyModal("Who's competing?",'<p data-family-status role="status">Loading competitors…</p>',true);
+ try{
+  await familyRequest({action:"lock"},true);
+  await familyEndSession();
+  const rows=profiles|| (await familyRequest({action:"roster"},true)).profiles;
+  const preferred=familyDevice.preferred;
+  const sorted=[...rows].sort((a,b)=>Number(b.id===preferred)-Number(a.id===preferred));
+  familyModal("Who's competing?",'<div class="family-picker">'+sorted.map((p,i)=>'<button type="button" class="family-tile" data-family-select="'+i+'">'+icon("profile")+'<strong>'+clean(p.name)+'</strong><span>'+ (p.id===preferred?'Preferred competitor · ':'')+(p.hasPin?'PIN protected':'PIN setup needed')+'</span></button>').join("")+'</div><p data-family-status role="status"></p><button class="text-button" type="button" id="familyForget">Sign out family</button>',true);
+  familyDialog.querySelectorAll("[data-family-select]").forEach(b=>b.onclick=()=>openFamilyPin(sorted[Number(b.dataset.familySelect)]));
+  $("familyForget").onclick=()=>void forgetFamily();
+ }catch(e){pickerError(e);}
+}
+function openFamilyPin(p){
+ if(!p.hasPin){openFamilyReset(p,true);return;}
+ familyModal(p.name,'<form id="familyPinForm"><label>Enter your six-digit PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label><p data-family-status role="status"></p><button class="primary full" type="submit">Enter Clubhouse</button></form><button class="secondary full" type="button" id="familyBack">Choose another competitor</button><button class="text-button" type="button" id="familyResetLink">Forgot PIN?</button>',true);
+ $("familyBack").onclick=()=>void openFamilyPicker();
+ $("familyResetLink").onclick=()=>openFamilyReset(p,true);
+ const form=$("familyPinForm");
  form.onsubmit=async e=>{
-  e.preventDefault();const c=form.elements.code.value.toLowerCase().replace(/[\s-]/g,""),pin=form.elements.pin.value,remember=form.elements.remember.checked;
-  if(!/^[a-f0-9]{32}$/.test(c)||!/^\d{6}$/.test(pin)){familyStatus("Check your competitor code and six-digit PIN.",true);return;}
-  if(state.race){familyStatus("Finish your current race first.",true);return;}
-  familyBusy(true);familyStatus("Signing in…");
+  e.preventDefault();if(familyBusyFlag)return;
+  const pin=form.elements.pin.value;form.elements.pin.value="";
+  if(!/^\d{6}$/.test(pin)){familyStatus("Enter six digits.",true);return;}
+  familyBusy(true);familyStatus("Unlocking competitor…");
   try{
-   const next=await authRequest("token?grant_type=password",{email:c+"@elflympics.invalid",password:c+":"+pin});
-   if(!next.access_token||next.user?.app_metadata?.elf_family_child!==true)throw Error("This is not a family competitor.");
-   // Never retain a parent or other competitor's session when switching.
-   const old=state.session;
-   if(old?.access_token){const logout=await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+old.access_token}}).catch(()=>null);if(!logout?.ok&&logout?.status!==401&&logout?.status!==403)throw Error("Could not securely switch profiles. Try again.");}
-   rememberFamily(c,next.user?.user_metadata?.display_name||name||"Competitor",remember);
-   storageSet(null);acceptSession(next);location.reload();
-  }catch(err){familyStatus(err?.code==="invalid_credentials"?"Code or PIN not recognised.":friendlyAuthError(err),true);form.elements.pin.value="";familyBusy(false);}
+   const result=await familyRequest({action:"unlock",id:p.id,pin},true);
+   if(!result.session?.access_token||result.session.user?.id!==p.id)throw Error("Could not unlock competitor.");
+   saveFamilyDevice({...familyDevice,preferred:p.id});
+   familyPlay=true;familyAuthPending=false;acceptSession(result.session);
+   familyMustChoose=false;familyDialog.close();await routeSignedIn();updateAuthUI();
+  }catch(err){if(err.status===401){pickerError(err);return;}familyStatus(err.message,true);familyBusy(false);form.elements.pin.focus();}
+  finally{familyBusyFlag=false;}
  };
+ setTimeout(()=>form.elements.pin.focus({preventScroll:true}),0);
+}
+async function familyRouteAuth(){
+ if(workshop||familyPlay||!state.session?.user?.id)return false;
+ // A V1 child session is not a family sign-in. Require the parent's email/password once.
+ if(familyChild()){await familyEndSession();saveFamilyDevice(null);openAuth("login");authStatus("Sign in with your family's email and password.",true);return true;}
+ familyAuthPending=true;storageSet(null);
+ let result;try{result=await familyRequest({action:"open"});}catch(e){await familyEndSession();throw e;}
+ if(!result.family){familyAuthPending=false;saveFamilyDevice(null);storageSet(state.session);return false;}
+ saveFamilyDevice({token:result.device,preferred:null});
+ clearPlaying();await openFamilyPicker(result.profiles);return true;
 }
 function openFamilyManage(){
  if(workshop){openFamilyPreview();return;}
- if(!state.session||familyChild()){openFamilyLogin();return;}
- if(state.race){toast("Finish your current race first.");return;}
- familyModal("Manage family",'<p>Add up to five additional competitors without email addresses. Each has a private code, six-digit PIN and their own results.</p><form id="familyManageForm"><label>Your account password<input name="password" type="password" autocomplete="current-password" required></label><label>New competitor name<input name="name" autocomplete="off" minlength="3" maxlength="28"></label><label>New competitor PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6"></label><p data-family-status role="status"></p><button class="primary full" type="submit">Add competitor</button><button class="secondary full" id="familyListButton" type="button">Show family profiles</button></form><div id="familyMembers"></div>');
+ if(!state.session||familyChild()){if(familyDevice)void openFamilyPicker();else openAuth("login");return;}
+ if(state.race)return;
+ const initial=!familyDevice;
+ familyModal("Manage family",'<form id="familyManageForm"><label>Competitor name<input name="name" autocomplete="off" minlength="3" maxlength="28" required></label><label>Competitor PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label>'+(initial?'<label>Your own competitor PIN<input name="parentPin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label><p>Choose your own six-digit PIN to protect your profile too.</p>':'')+'<label>Family account password<input name="password" type="password" autocomplete="current-password" required></label><p data-family-status role="status"></p><button class="primary full" type="submit">Add competitor</button></form><div id="familyMembers"></div>');
  const form=$("familyManageForm"),list=$("familyMembers");
- function renderMembers(members){
-  list.innerHTML=members.map((m,i)=>'<div class="profile-card family-member"><strong>'+clean(m.name)+'</strong><label>Private competitor code<input readonly value="'+clean(m.code)+'"></label><button type="button" class="secondary" data-family-copy="'+i+'">Copy code</button><button type="button" class="secondary" data-family-switch="'+i+'">Switch to '+clean(m.name)+'</button><button type="button" class="text-button" data-family-reset="'+i+'">Reset PIN</button></div>').join("")||"<p>No additional competitors yet.</p>";
-  list.querySelectorAll("[data-family-copy]").forEach(b=>b.onclick=async()=>{const m=members[Number(b.dataset.familyCopy)];try{await navigator.clipboard.writeText(m.code);toast("Competitor code copied.");}catch(_){b.parentElement.querySelector("input").select();}});
-  list.querySelectorAll("[data-family-switch]").forEach(b=>b.onclick=()=>{const m=members[Number(b.dataset.familySwitch)];form.reset();openFamilyLogin(m.code,m.name);});
-  list.querySelectorAll("[data-family-reset]").forEach(b=>b.onclick=()=>openFamilyReset(members[Number(b.dataset.familyReset)]));
+ async function renderMembers(){
+  if(!familyDevice)return;
+  const {profiles}=await familyRequest({action:"roster"},true);
+  list.innerHTML='<h3>Family competitors</h3>'+profiles.map((p,i)=>'<div class="family-member"><strong>'+clean(p.name)+'</strong><button type="button" class="secondary" data-family-reset="'+i+'">Reset PIN</button></div>').join("");
+  list.querySelectorAll("[data-family-reset]").forEach(b=>b.onclick=()=>openFamilyReset(profiles[Number(b.dataset.familyReset)],false));
  }
- async function submit(action){
-  const password=form.elements.password.value;let name,pin;
-  if(!password){familyStatus("Enter your account password.",true);form.elements.password.focus();return;}
-  if(action==="create"){try{name=validateCompetitorName(form.elements.name.value);}catch(e){familyStatus(e.message,true);return;}pin=form.elements.pin.value;if(!/^\d{6}$/.test(pin)){familyStatus("Choose a six-digit PIN.",true);return;}}
-  familyBusy(true);familyStatus(action==="create"?"Creating competitor…":"Loading family…");
-  try{const result=await familyRequest({action,password,name,pin});if(action==="create"){renderMembers([result]);form.elements.name.value="";form.elements.pin.value="";familyStatus("Competitor created. Copy the private code to their device.");}else{renderMembers(result.members||[]);familyStatus("");}}
-  catch(e){familyStatus(e.message,true);}finally{form.elements.password.value="";familyBusy(false);}
- }
- form.onsubmit=e=>{e.preventDefault();void submit("create");};$("familyListButton").onclick=()=>void submit("list");
+ form.onsubmit=async e=>{
+  e.preventDefault();if(familyBusyFlag)return;
+  let name;try{name=validateCompetitorName(form.elements.name.value);}catch(err){familyStatus(err.message,true);return;}
+  const body={action:"create",name,pin:form.elements.pin.value,parentPin:form.elements.parentPin?.value,password:form.elements.password.value};
+  if(!/^\d{6}$/.test(body.pin)||(initial&&!/^\d{6}$/.test(body.parentPin||""))){familyStatus("Choose six-digit PINs.",true);return;}
+  familyBusy(true);familyStatus("Creating competitor…");
+  try{
+   const result=await familyRequest(body);
+   form.reset();
+   if(result.activated){saveFamilyDevice({token:result.device,preferred:state.session?.user?.id});clearPlaying();familyBusyFlag=false;await openFamilyPicker();return;}
+   familyStatus("Competitor created.");await renderMembers();
+  }catch(err){familyStatus(err.message,true);}
+  finally{form.elements.password.value="";form.elements.pin.value="";if(form.elements.parentPin)form.elements.parentPin.value="";familyBusy(false);}
+ };
+ void renderMembers().catch(e=>familyStatus(e.message,true));
 }
-function openFamilyReset(member){
- familyModal("Reset competitor PIN",'<p>'+clean(member.name)+'</p><form id="familyResetForm"><label>Account password<input name="password" type="password" autocomplete="current-password" required></label><label>New six-digit PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label><p data-family-status role="status"></p><button class="primary full" type="submit">Save PIN</button></form><button class="text-button" type="button" id="familyResetBack">Back</button>');
- $("familyResetBack").onclick=openFamilyManage;const form=$("familyResetForm");form.onsubmit=async e=>{e.preventDefault();familyBusy(true);try{await familyRequest({action:"reset",id:member.id,password:form.elements.password.value,pin:form.elements.pin.value});form.reset();familyStatus("PIN updated for future sign-ins.");}catch(err){familyStatus(err.message,true);}finally{form.elements.password.value="";familyBusy(false);}};
+function openFamilyReset(p,fromPicker){
+ familyModal(p.hasPin?"Reset PIN":"Set competitor PIN",'<p>'+clean(p.name)+'</p><form id="familyResetForm"><label>Family account password<input name="password" type="password" autocomplete="current-password" required></label><label>New six-digit PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label><p data-family-status role="status"></p><button class="primary full" type="submit">Save PIN</button></form><button class="text-button" type="button" id="familyBack">Back</button>',fromPicker);
+ $("familyBack").onclick=()=>fromPicker?void openFamilyPicker():openFamilyManage();
+ const form=$("familyResetForm");form.onsubmit=async e=>{
+  e.preventDefault();if(familyBusyFlag)return;familyBusy(true);
+  try{
+   await familyRequest({action:"reset",id:p.id,password:form.elements.password.value,pin:form.elements.pin.value},true);
+   form.reset();familyBusyFlag=false;
+   if(fromPicker||state.session?.user?.id===p.id)await openFamilyPicker();else openFamilyManage();
+  }catch(err){familyStatus(err.message,true);}finally{form.elements.password.value="";form.elements.pin.value="";familyBusy(false);}
+ };
 }
-function openFamilyPreview(){familyModal("Family Clubhouse preview",'<p>Workshop preview only. The live account service is not connected here.</p><div class="profile-card"><strong>Parent competitor</strong><p>SnowySam · protected profile</p><p>JingleJess · protected profile</p></div><p>On live, the parent creates profiles using their account password, then each child signs in with their own private code and PIN.</p>');}
+function openFamilyPreview(){familyModal("Who's competing?",'<div class="family-picker"><button class="family-tile" type="button" data-demo="Chip">'+icon("profile")+'<strong>Chip</strong><span>PIN protected</span></button><button class="family-tile" type="button" data-demo="Watson">'+icon("profile")+'<strong>Watson</strong><span>Preferred competitor · PIN protected</span></button></div><p>Workshop preview only.</p>');familyDialog.querySelectorAll("[data-demo]").forEach(b=>b.onclick=()=>{familyModal(b.dataset.demo,'<form id="familyPreviewPin"><label>Enter your six-digit PIN<input type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required></label><button type="submit" class="primary full">Enter Clubhouse</button></form><button type="button" class="secondary full" id="familyBack">Choose another competitor</button>');$("familyBack").onclick=openFamilyPreview;$("familyPreviewPin").onsubmit=e=>{e.preventDefault();familyDialog.close();};});}
 function addFamilyProfileControls(el){
  if(el.querySelector("[data-family-controls]"))return;
+ if(!workshop&&!state.session&&!familyDevice)return;
  const box=document.createElement("div");box.className="profile-card family-controls";box.dataset.familyControls="true";
- box.innerHTML='<h2 class="profile-heading">Family Clubhouse</h2>'+ (workshop?'<button type="button" class="secondary full" data-family-preview>Preview family accounts</button>':(!state.session?'<button type="button" class="secondary full" data-family-login>Family competitor sign in</button>':(familyChild()?'':'<button type="button" class="primary full" data-family-manage>Manage family</button>')+'<button type="button" class="secondary full" data-family-login>Switch competitor</button>'));
- el.append(box);
- box.querySelector("[data-family-manage]")?.addEventListener("click",openFamilyManage);
- box.querySelector("[data-family-login]")?.addEventListener("click",()=>openFamilyLogin());
- box.querySelector("[data-family-preview]")?.addEventListener("click",openFamilyPreview);
+ box.innerHTML='<h2 class="profile-heading">Family Clubhouse</h2>'+(workshop?'<button type="button" class="secondary full" data-family-preview>Preview family accounts</button>':(state.session&&!familyChild()?'<button type="button" class="primary full" data-family-manage>Manage family</button>':'')+(familyDevice?'<button type="button" class="secondary full" data-family-login>Switch competitor</button>':''));
+ el.append(box);box.querySelector("[data-family-manage]")?.addEventListener("click",openFamilyManage);box.querySelector("[data-family-login]")?.addEventListener("click",()=>void openFamilyPicker());box.querySelector("[data-family-preview]")?.addEventListener("click",openFamilyPreview);
 }
 const familyStyle=document.createElement("style");
-familyStyle.textContent=".family-controls button,.family-member button{margin-top:8px}.family-member input{width:100%;font-size:16px}.family-member{margin-top:12px}.family-remembered{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.family-check{display:flex!important;align-items:center;gap:8px}.family-check input{width:auto!important}.family-controls .full,#familyClubhouseDialog .full{width:100%}#familyClubhouseDialog input{font-size:16px}#familyClubhouseDialog [data-family-status]{min-height:1em}#familyClubhouseDialog [data-family-status][data-error=true]{color:#ae263c}";
+familyStyle.textContent=".family-controls button{margin-top:8px}.family-member{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #b9d5dc;padding:10px 0}.family-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.family-tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:112px;padding:10px;background:#17594b;color:#fff8e7;border:2px solid #e3bf75;border-radius:12px;box-shadow:0 3px 0 #123f37;overflow-wrap:anywhere;font:inherit}.family-tile strong{font-size:1rem}.family-tile span:not(.elf-icon){font-size:.76rem}.family-tile .elf-icon{width:34px;height:34px}.family-controls .full,#familyClubhouseDialog .full{width:100%;margin-top:6px}#familyClubhouseDialog input{font-size:16px}#familyClubhouseDialog [data-family-status]{min-height:1em}#familyClubhouseDialog [data-family-status][data-error=true]{color:#ae263c}";
 document.head.append(familyStyle);
-// Reload other tabs on this device when the active authenticated identity changes.
-window.addEventListener("storage",e=>{
- if(e.key!=="elflympics-session")return;
- try{const old=JSON.parse(e.oldValue||"null"),next=JSON.parse(e.newValue||"null");
- if(old?.user?.id!==next?.user?.id&&state.session?.user?.id!==next?.user?.id)location.reload();}catch(_){}
-});
-const familyAuthButton=document.createElement("button");
-familyAuthButton.className="secondary full";familyAuthButton.type="button";familyAuthButton.textContent="Family competitor sign in";
-$("authForm").after(familyAuthButton);familyAuthButton.onclick=()=>{$("authDialog").close();openFamilyLogin();};
+window.addEventListener("storage",e=>{if(e.key===familyKey){try{const next=JSON.parse(e.newValue||"null");if(next?.token!==familyDevice?.token)location.reload();}catch(_){location.reload();}}});
+document.addEventListener("visibilitychange",()=>{if(document.hidden){familyLastHidden=Date.now();return;}if(familyPlay&&familyDevice&&!state.race&&familyLastHidden&&Date.now()-familyLastHidden>60000)void openFamilyPicker();familyLastHidden=0;});
 
 
 boot().catch(e=>toast(e.message));
