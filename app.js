@@ -233,7 +233,22 @@ let toastTimer=null;
 function toast(s){const t=$("toast");t.textContent=s;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("on"),3600);}
 const today=()=>{const p=ukParts();return String(p.year)+"-"+String(p.month).padStart(2,"0")+"-"+String(p.day).padStart(2,"0");};
 function ukParts(){const now=Date.now();if(cachedUkDate&&now-cachedUkAt<10000)return cachedUkDate;const p=UK_FORMATTER.formatToParts(new Date(now));cachedUkDate=Object.fromEntries(p.filter(x=>x.type!=="literal").map(x=>[x.type,Number(x.value)]));cachedUkAt=now;return cachedUkDate;}
-function isOpen(day){if(workshop)return true;const p=ukParts();return p.year>2026||(p.year===2026&&(p.month>12||(p.month===12&&p.day>=day)));}
+let earlyAccessOwner=null,earlyAccessDays=new Set(),earlyAccessRequest=0;
+function isPublicOpen(day){if(workshop)return true;const p=ukParts();return p.year>2026||(p.year===2026&&(p.month>12||(p.month===12&&p.day>=day)));}
+function hasEarlyAccess(day){return !workshop&&!!state.session?.user?.id&&earlyAccessOwner===state.session.user.id&&earlyAccessDays.has(Number(day))&&!isPublicOpen(day);}
+function isOpen(day){return isPublicOpen(day)||hasEarlyAccess(day);}
+async function loadEarlyAccess(){
+ if(workshop||!ready||!state.session?.user?.id||familyAuthPending||state.race)return;
+ const owner=state.session.user.id,serial=++earlyAccessRequest;
+ try{
+  const days=await rpc("elf_my_early_access",{});
+  if(state.session?.user?.id!==owner||serial!==earlyAccessRequest)return;
+  const next=new Set(Array.isArray(days)?days.map(Number).filter(d=>Number.isInteger(d)&&d>=1&&d<=24):[]);
+  if(earlyAccessOwner!==owner||[...next].join(",")!==[...earlyAccessDays].join(",")){earlyAccessOwner=owner;earlyAccessDays=next;renderCalendar();}
+ }catch(_){if(state.session?.user?.id===owner&&serial===earlyAccessRequest&&earlyAccessOwner===owner&&earlyAccessDays.size){earlyAccessDays=new Set();renderCalendar();}}
+}
+function resetEarlyAccess(){earlyAccessRequest++;earlyAccessOwner=null;earlyAccessDays=new Set();calendarRevision="";}
+
 function isFinal(){if(workshop)return false;return today()>"2026-12-24";}
 function getGame(key){return games.find(g=>g.key===key);}
 function clean(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
@@ -339,6 +354,7 @@ async function loadPlayer(){
    api("overall_standings?select=*&order=position.asc")
   ]);
   if(!state.session||state.session.user?.id!==owner||encodeURIComponent(state.session.user?.id||"")!==id||serial!==profileLoadSerial)return;
+  void loadEarlyAccess();
   if(revision===profileRevision)state.profile=profile?.[0]||null;
   renderAccountHeader();
   state.attempts=attempts||[];
@@ -360,6 +376,7 @@ function show(view){
  state.view=view;const podium=$("championshipPodium");if(podium)podium.dataset.paused=String(view!=="standings"||document.hidden);document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!==view+"View");
  document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===view));
  window.scrollTo(0,0);
+ if(view==="events"){renderCalendar();void loadEarlyAccess();}
  if(view==="home"){homeLastInteraction=Date.now();homeUnchanged=0;renderClubhouseEvent();void refreshHomeBoards(true);}else if(view==="standings"){homeLastInteraction=Date.now();renderStandings();void refreshFullStandings(true);}
 }
 const eventGlyphs={"jigsaw":"M4 4h6v3a2 2 0 0 0 4 0V4h6v6h-3a2 2 0 0 0 0 4h3v6h-6v-3a2 2 0 0 0-4 0v3H4v-6h3a2 2 0 0 0 0-4H4Z","tiny-ski-run":"M3 19 11 3l4 8 3-5 4 13M4 21h16M11 3l-2 7 4-2","workshop-watch":"M3 9 12 3l9 6v11H3ZM9 20v-6h6v6M6 10h2m8 0h2","block-breaker":"M3 5h18v4H3Zm0 6h8v4H3Zm10 0h8v4h-8ZM7 19h10m-5-2v4","santa-invaders":"M4 8h16v9H4Zm3-4v4m10-4v4M2 12h2m16 0h2M8 12h1m6 0h1M7 21l3-4m7 4-3-4","festive-blocks":"M3 3h8v8H3Zm10 0h8v8h-8ZM3 13h8v8H3Zm10 4h8v4h-8Z","santa-letter-sort":"M3 5h18v14H3Zm0 1 9 7 9-7","christmas-dash":"M4 18h7l3-4 6 2M7 13l3-5 4 2 3 2M11 5a2 2 0 1 0 4 0 2 2 0 0 0-4 0","north-pole-pizzeria":"M12 3 3 20h18ZM8 13h1m6 2h1m-5 3h1M5 16h14","snowy-crossing":"M3 9h18M3 15h18M6 4v5m12 6v5M3 4l3 2 3-2m6 16 3-2 3 2","present-stack":"M4 9h16v12H4ZM3 5h18v4H3Zm9 0v16M12 5C7 5 5 2 8 2c2 0 4 3 4 3Zm0 0c5 0 7-3 4-3-2 0-4 3-4 3Z","chimney-drop-in":"M4 4h16v5H4ZM6 9h12v12H6ZM6 14h12M12 9v5","santas-sorting-shift":"M3 4h8v8H3Zm10 0h8v8h-8ZM3 14h8v7H3Zm10 0h8v7h-8Z","snow-shoveller":"M12 3v18M4 7l16 10M4 17 20 7M8 3l4 4 4-4M8 21l4-4 4 4","snowball-knockdown":"M3 17h18M8 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm9-7a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z","santas-arrow-escape":"M4 12h16m-6-6 6 6-6 6M4 5h5M4 19h5","christmas-potion-sort":"M10 3h4v4l3 4v9a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-9l3-4V3ZM7 13h10M7 17h10","gift-bubble-shooter":"M7 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm10 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM7 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z","snowy-sweets":"M7 3h10v5H7Zm-3 5h16v8H4Zm3 8h10v5H7ZM7 3 3 1m14 2 4-2","shift-in-maze":"M3 3h18v18H3ZM7 3v7h7v5H7v6M17 3v8h4","ice-links":"M3 18h18M4 18V9m16 9V9M4 9c4 7 12 7 16 0M8 12v6m8-6v6","christmas-village-hunt":"M3 10 12 3l9 7v11H3ZM8 21v-8h8v8M12 3v5","word-salad":"M4 20 9 4l5 16M6 14h6m3-10h5l-5 8h5","fourfold":"M3 3h8v8H3Zm10 0h8v8h-8ZM3 13h8v8H3Zm10 0h8v8h-8Z"};
@@ -378,12 +395,12 @@ function calendarOrdinal(day){const n=day%100;return String(day)+((n>=11&&n<=13)
 function makeCalendarTile(day,g,open,leaderboard=false){
  const published=!!g;
   const b=document.createElement("button");b.id=(leaderboard?"board-day-":"day-")+day;b.type="button";b.disabled=!(published&&open);if(open&&published)b.className="active-day";
-  b.dataset.event=String(day);b.dataset.tone=["red","green","ice","gold","red","green","green","gold","red","ice","green","red","gold","red","ice","green","red","gold","red","ice","green","green","gold","red"][day-1];b.innerHTML='<div class="tile-header"><time class="tile-date" datetime="2026-12-'+String(day).padStart(2,"0")+'"><span class="day-number">'+calendarOrdinal(day)+'</span><span class="date-month">of December</span></time><span class="tile-state">'+(open&&published?'':'<span aria-label="Locked">'+icon("locked")+'</span>')+'</span></div><span class="tile-emblem">'+eventGlyph(day)+'</span><strong>'+(published?clean(g.name):"Event "+day)+'</strong><small>'+(open&&published?(leaderboard?"View Leaderboard":"Play Event"):"Locked")+"</small>";
+  b.dataset.event=String(day);b.dataset.tone=["red","green","ice","gold","red","green","green","gold","red","ice","green","red","gold","red","ice","green","red","gold","red","ice","green","green","gold","red"][day-1];b.innerHTML='<div class="tile-header"><time class="tile-date" datetime="2026-12-'+String(day).padStart(2,"0")+'"><span class="day-number">'+calendarOrdinal(day)+'</span><span class="date-month">of December</span></time><span class="tile-state">'+(open&&published?'':'<span aria-label="Locked">'+icon("locked")+'</span>')+'</span></div><span class="tile-emblem">'+eventGlyph(day)+'</span><strong>'+(published?clean(g.name):"Event "+day)+'</strong><small>'+(open&&published?(leaderboard?"View Leaderboard":hasEarlyAccess(day)?"Early Access":"Play Event"):"Locked")+"</small>";
  if(open&&published)b.onclick=leaderboard?()=>void showBoard(day,g.name):()=>openEvent(g,day);
  return b;
 }
 function renderCalendar(){
- const revision=today()+"|"+state.events.map(e=>[e.day,e.is_published,e.game_key].join(":")).join("|");
+ const revision=today()+"|"+(earlyAccessOwner===state.session?.user?.id?[...earlyAccessDays].join(","):"")+"|"+state.events.map(e=>[e.day,e.is_published,e.game_key].join(":")).join("|");
  if(calendarRevision===revision)return;
  calendarRevision=revision;
  renderClubhouseEvent();void refreshHomeBoards(true);
@@ -391,7 +408,7 @@ function renderCalendar(){
  for(let day=1;day<=24;day++){
   const open=isOpen(day),g=gameForEvent(day),published=!!g;
   all.append(makeCalendarTile(day,g,open,false));
-  if(open&&published)linked.append(makeCalendarTile(day,g,open,true));
+  if(isPublicOpen(day)&&published)linked.append(makeCalendarTile(day,g,true,true));
  }
  if(!linked.children.length)linked.innerHTML='<div class="empty">No event leaderboards yet.</div>';
 }
@@ -481,7 +498,7 @@ async function refreshHomeBoards(force=false){
  homeBoardLast=Date.now();homeBoardBusy=true;homeLiveStatus();
  if(!host.children.length)homeMessage(host,"Loading event standings…");
  try{
-  const eventRequest=g&&isOpen(day)?api("event_standings?select=position,display_name,result,player_id,avatar_config,team_flag&day=eq."+day+"&order=position.asc"+filter):Promise.resolve([]);
+  const eventRequest=g&&isPublicOpen(day)?api("event_standings?select=position,display_name,result,player_id,avatar_config,team_flag&day=eq."+day+"&order=position.asc"+filter):Promise.resolve([]);
   const [overall,event]=await Promise.allSettled([api("overall_standings?select=position,display_name,total_points,player_id,avatar_config,team_flag&order=position.asc"+filter),eventRequest]);
   if(token!==homeBoardVersion||state.session?.user?.id!==user||!state.session)return;
   homeFailed=overall.status==="rejected"||event.status==="rejected";
@@ -489,7 +506,7 @@ async function refreshHomeBoards(force=false){
   renderHomeOverall();
   if(event.status==="rejected"){if(!host.querySelector("table"))homeMessage(host,"Standings unavailable · retrying.");}
   else if(event.value?.length){const markup=compactBoard(event.value,false,g);if(host.innerHTML!==markup)host.innerHTML=markup;}
-  else homeMessage(host,isOpen(day)?"No official results for this event yet.":"Results will appear when the event opens.");
+  else homeMessage(host,isPublicOpen(day)?"No official results for this event yet.":"Results will appear when the event opens.");
   if(!homeFailed){const signature=JSON.stringify([overall.value,event.value]);homeUnchanged=signature===homeBoardSignature?homeUnchanged+1:0;homeBoardSignature=signature;homeLastSuccess=Date.now();}
   else homeUnchanged=Math.max(2,homeUnchanged);
  }finally{
@@ -613,7 +630,7 @@ function rememberMainProfile(id){try{localStorage.setItem(mainProfileKey,id);}ca
 function profileIsMain(id){return workshop?!!previewProfile.main:!!id&&(familyDevice?familyDevice.preferred===id:mainProfileId()===id);}
 function savePreviewProfile(){try{localStorage.setItem(previewProfileKey,JSON.stringify(previewProfile));}catch(_){}}
 function setMainProfile(){if(workshop){previewProfile.main=true;savePreviewProfile();}else{const id=state.session?.user?.id;if(!id)return;rememberMainProfile(id);if(familyDevice)saveFamilyDevice({...familyDevice,preferred:id});}renderProfile();toast("Main profile set for this device.");}
-async function profileSignOut(){activeFlagOverride=null;if(familyDevice){await openFamilyPicker();return;}try{await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});}catch(_){}state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderClubhouseEvent();void refreshHomeBoards(true);show("profile");}
+async function profileSignOut(){activeFlagOverride=null;if(familyDevice){await openFamilyPicker();return;}try{await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});}catch(_){}resetEarlyAccess();state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderClubhouseEvent();void refreshHomeBoards(true);show("profile");}
 function competitorCardMarkup(id,name,config,main,canEdit,flag){return '<section class="profile-card competitor-card"><div class="competitor-identity"><div class="competitor-circle">'+portraitMarkup(config,"avatar-large",flag)+(main?familyPreferredCrown():"")+'</div><h2 class="competitor-title">'+clean(name)+'</h2></div><div class="competitor-actions"><button class="secondary profile-action" type="button" id="profileNameToggle" aria-expanded="false" aria-controls="profileNameDetails">Change Name</button><div class="profile-name-details" id="profileNameDetails" data-player="'+clean(id)+'" hidden><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(name)+'"><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form></div><button class="secondary profile-action" type="button" id="editElfAvatar"'+(canEdit?"":" disabled")+'>Edit My Elf</button>'+(main?'':'<button class="secondary profile-action" type="button" id="setMainProfile">Set Main Profile for Device</button>')+'</div></section>';}
 function renderProfile(){
  const el=$("profileContent");
@@ -1052,6 +1069,7 @@ window.addEventListener("message",event=>{
 eventModal.addEventListener("close",()=>{if(!eventModal.open&&raceHelp){closeRaceHelp();return;}if(!eventModal.open&&!(pendingDemo&&state.selected?.step==="how"))stopEntryDemo();});
 function eventAttemptNotice(day){
  if(workshop)return [];
+ if(hasEarlyAccess(day))return ["Early access · practice only","Official attempts open on "+day+" December."];
  if(isFinal())return ["The Elflympics event attempts have closed.","Practice remains available."];
  if(usedToday(day))return ["Today's event attempt has already been used.","Practice remains available.",today()<"2026-12-24"?"Come back tomorrow for another attempt to improve your score.":"Today is the final day of the Elflympics."];
  return state.session?[]:["Sign in to enter an event attempt."];
@@ -1070,6 +1088,7 @@ function entryShowHow(message=""){
 function entryChooseMode(mode){
  if(raceHelp)return;
  const s=state.selected;if(!s)return;
+ if(mode!=="practice"&&!isPublicOpen(s.day)){toast("Early access is practice only.");return;}
  s.mode=mode;s.options={};
  if(!difficultyGames.has(s.game.key)){launchEntry(s);return;}
  stopEntryDemo();s.step="setup";
@@ -1101,6 +1120,7 @@ function entryStart(){
  launchEntry(s);
 }
 async function launchEntry(s){
+ if(!workshop){if(s.mode==="practice"&&!isPublicOpen(s.day)){await loadEarlyAccess();if(state.selected!==s||!isOpen(s.day)){toast("Early access is no longer available.");return;}}else if(s.mode!=="practice"&&!isPublicOpen(s.day)){toast("Early access is practice only.");return;}}
  if(workshop&&s.game.key==="word-salad"&&s.mode!=="practice"){
   const button=$("startEventButton");button.disabled=true;
   try{const response=await fetch("./games/word-salad/festive-event-preview.json?v=1");if(!response.ok)throw Error("Event puzzle unavailable");const bank=await response.json();const difficulty=({easy:"Easy",medium:"Medium",hard:"Hard"})[s.options?.difficulty]||"Medium";const pool=bank.filter(p=>p.difficulty===difficulty);if(pool.length!==24)throw Error("Event puzzle bank unavailable");const k="elf-word-salad-workshop-preview:"+difficulty;let n=0;try{n=Number(localStorage.getItem(k)||0);if(!Number.isSafeInteger(n)||n<0)n=0;}catch{}if(state.selected!==s)return;try{localStorage.setItem(k,String(n+1))}catch{}openFrame(s.game,"preview",s.day,null,pool[n%pool.length]);}catch(e){toast(e.message);}finally{button.disabled=false;}return;
@@ -1141,9 +1161,9 @@ function openEvent(game,day){
  $("eventName").textContent=game.name;$("entryEmblem").innerHTML=eventGlyph(day);
  $("eventDescription").textContent=demoCaptions[game.key]||game.desc;
  
- const allowed=workshop||(!isFinal()&&!!state.session&&!usedToday(day));
+ const allowed=workshop||(isPublicOpen(day)&&!isFinal()&&!!state.session&&!usedToday(day));
  $("practiceButton").disabled=false;$("officialButton").disabled=!allowed;
- $("officialButton").textContent=allowed?"Event Attempt":usedToday(day)?"Event Attempt Used":"Event Attempt";
+ $("officialButton").textContent=hasEarlyAccess(day)?"Event Attempt Locked":allowed?"Event Attempt":usedToday(day)?"Event Attempt Used":"Event Attempt";
  entryShowHow();
 }
 // Event 5 uses the existing host race bar instead of a second iframe HUD.
@@ -1227,6 +1247,7 @@ function focusRaceGameplay(r){if(state.race===r&&!r.done&&!sharedSettings&&!race
  window.addEventListener("blur",()=>{const r=state.race;if(r?.game.key==="chimney-drop-in"&&!r.done)$("raceFrame").contentWindow?.postMessage({type:"elflympics-chimney-release",game:r.game.key},location.origin);});
 function openFrame(game,mode,day=null,attemptId=null,wordSaladPuzzle=null){
  const eventDay=day??state.selected?.day;
+ if(mode==="official"&&!isPublicOpen(eventDay)){toast("Early access is practice only.");return;}
  if(!Number.isInteger(eventDay)||!isOpen(eventDay)||!eventFor(eventDay)?.is_published||eventFor(eventDay)?.game_key!==game.key){toast("This event is locked.");return;}
  state.race={game,mode,day:eventDay,attemptId,done:false,options:{...state.selected?.options}};
  $("raceDialog").dataset.raceGame=game.key;$("raceDialog").style.setProperty("--race-width",(raceViewportWidths[game.key]||1200)+"px");
@@ -1249,7 +1270,7 @@ function openFrame(game,mode,day=null,attemptId=null,wordSaladPuzzle=null){
 }
 let officialStartBusy=false;
 async function startOfficial(){
- const s=state.selected;if(!s?.day||!state.session||officialStartBusy)return;
+ const s=state.selected;if(!s?.day||!state.session||officialStartBusy||!isPublicOpen(s.day))return;
  officialStartBusy=true;$("startEventButton").disabled=true;$("officialButton").disabled=true;
  try{
   const approved=await ElfConfirm.ask({title:"Start event attempt?",message:"This uses today's only official attempt for this event, even if you leave before finishing.",accept:"Start Event",cancel:"Not Yet"});
@@ -1521,6 +1542,9 @@ for(const type of ["pointerdown","keydown","touchstart"])document.addEventListen
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){if($("authDialog").open)updateAuthControls();homeLastInteraction=Date.now();homeUnchanged=0;refreshVisibleBoards();}});
 window.addEventListener("focus",()=>{homeLastInteraction=Date.now();refreshVisibleBoards();});
 document.addEventListener("close",()=>{setTimeout(refreshVisibleBoards,0);},true);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)void loadEarlyAccess();});
+window.addEventListener("focus",()=>void loadEarlyAccess());
+setInterval(()=>{if(!document.hidden)void loadEarlyAccess();},60000);
 async function boot(){
  if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W10.11";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";}
  state.session=workshop||familyDevice?null:storageGet();
@@ -1539,7 +1563,7 @@ async function boot(){
    const user=await response.json();
    if(user?.id){state.session.user=user;storageSet(state.session);await routeSignedIn();updateAuthUI();}
    else throw Error("Session expired");
-  }catch(_){state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderStandings();renderClubhouseEvent();void refreshHomeBoards(true);showWelcomeOrSignIn();}
+  }catch(_){resetEarlyAccess();state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderStandings();renderClubhouseEvent();void refreshHomeBoards(true);showWelcomeOrSignIn();}
   })();
  }
  void eventsPromise.then(()=>{const open=state.events.filter(e=>e.is_published&&isOpen(e.day)&&getGame(e.game_key));const preferred=workshop?open.slice(0,2):open.slice(-2);for(const e of preferred)prewarmGame(getGame(e.game_key));});
@@ -1580,7 +1604,7 @@ async function familyRequest(body,device=false){
 }
 function clearPlaying(){
  activeFlagOverride=null;
- state.session=null;state.profile=null;state.attempts=[];state.standings=[];state.selected=null;
+ resetEarlyAccess();state.session=null;state.profile=null;state.attempts=[];state.standings=[];state.selected=null;
  homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;eventBoardLast=0;calendarRevision="";
  familyPlay=false;familyAuthPending=false;storageSet(null);updateAuthUI();renderCalendar();renderStandings();renderClubhouseEvent();
 }
