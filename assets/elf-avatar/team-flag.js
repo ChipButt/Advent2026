@@ -20,10 +20,18 @@ function fabric(raw){
  return '<defs><clipPath id="'+id+'"><path d="'+outline+'"/></clipPath><linearGradient id="'+id+'-shade" x1="0%" y1="0%" x2="100%" y2="25%"><stop stop-color="#000" stop-opacity=".20"/><stop offset=".35" stop-color="#fff" stop-opacity=".12"/><stop offset=".7" stop-color="#000" stop-opacity=".10"/><stop offset="1" stop-color="#fff" stop-opacity=".18"/></linearGradient></defs><g clip-path="url(#'+id+')"><rect width="120" height="76" fill="'+a+'"/>'+motif+'<g transform="translate(72 38)">'+art+'</g><rect width="120" height="76" fill="url(#'+id+'-shade)"/></g><path d="'+outline+'" fill="none" stroke="#263b48" stroke-opacity=".7" stroke-width="1.7" stroke-linejoin="round"/>';
 }
 function thumbnail(d){return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 124 80" aria-hidden="true">'+fabric(d)+'</svg>';}
-function pole(flag,full,animated,ground){
+function pole(flag,full,animated,ground,viewport){
  const d=normalize(flag?.design||flag);if(!d)return "";
  // The pole is planted on the snow bank behind the competitor, not on their foreground plane.
- const x=full?112:112,y=full?34:73,w=full?103:76,h=w*76/120;
+ // Convert the actual preview's left edge to SVG coordinates, including meet letterboxing.
+ let left=0;
+ if(viewport?.width>0&&viewport?.height>0){const scale=Math.min(viewport.width/320,viewport.height/(full?530:320));left=(320-viewport.width/scale)/2;}
+ // Move one third of the old pole-to-edge distance. Keep the cloth within the tile.
+ // Static circular profile images use an inset so the flag remains readable.
+ const circular=!full&&!animated;
+ const x=circular?91:Math.max(20,Math.min(75,112-(112-left)/3));
+ const y=full?34:73,margin=circular?39:left+8;
+ const w=Math.min(full?103:76,x-margin),h=w*76/120;
  const end=full?Math.max(308,Math.min(409,(Number.isFinite(ground)?ground:426)-57)):244;
  const top=y-8,thick=full?10:8,half=thick/2,cap=full?6.5:5.5,id="pole-"+(++seq);
  const shaft='<defs><linearGradient id="'+id+'" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="#685039"/><stop offset=".25" stop-color="#b28b57"/><stop offset=".47" stop-color="#e2c18a"/><stop offset=".72" stop-color="#a17b4b"/><stop offset="1" stop-color="#634d38"/></linearGradient></defs>'
@@ -37,7 +45,7 @@ function pole(flag,full,animated,ground){
  +'<ellipse cx="'+(x-1.8)+'" cy="'+(top-4)+'" rx="'+(cap*.44)+'" ry="'+(cap*.33)+'" fill="#f8e2a8" opacity=".85"/>';
  // The flag extends left from its hoist, with short ties fixing it to the thicker pole.
  const ties='<path d="M'+(x-half-3)+' '+(y+5)+'h'+(half+5)+' M'+(x-half-3)+' '+(y+h-5)+'h'+(half+5)+'" stroke="#cdb283" stroke-width="2.4" stroke-linecap="round"/>';
- return '<g class="team-flag-art" data-pole-ground="'+end+'">'+shaft+'<g '+(animated?'class="flag-fabric" style="transform-box:view-box;transform-origin:'+x+'px '+y+'px"':'')+'><svg x="'+(x-w)+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="0 0 120 76" overflow="visible">'+fabric(d)+'</svg></g>'+ties+'</g>';
+ return '<g class="team-flag-art" data-pole-ground="'+end+'" data-pole-x="'+x+'">'+shaft+'<g '+(animated?'class="flag-fabric" style="transform-box:view-box;transform-origin:'+x+'px '+y+'px"':'')+'><svg x="'+(x-w)+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="0 0 120 76" overflow="visible">'+fabric(d)+'</svg></g>'+ties+'</g>';
 }
 const localKey="elflympics-workshop-team-flags-v1";
 function localRequest(action,payload={}){
