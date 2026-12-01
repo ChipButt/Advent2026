@@ -1554,7 +1554,7 @@ familyDialog.addEventListener("cancel",e=>{if(familyMustChoose||familyBusyFlag)e
 familyDialog.addEventListener("close",()=>{familyDialog.replaceChildren();});
 function familyModal(title,content,locked=false){
  familyMustChoose=locked;
- familyDialog.innerHTML='<div class="modal">'+(locked?'':'<button class="close" type="button" aria-label="Close" data-family-close>×</button>')+'<img class="modal-crest" src="./assets/elflympics-logo-approved.png" alt="Elflympics"><span class="kicker dark">FAMILY CLUBHOUSE</span><h2>'+clean(title)+'</h2>'+content+'</div>';
+ familyDialog.innerHTML='<div class="modal">'+(locked?'':'<button class="close" type="button" aria-label="Close" data-family-close>×</button>')+'<div class="auth-modal-scroll"><img class="modal-crest" src="./assets/elflympics-logo-approved.png" alt="Elflympics"><span class="kicker dark">FAMILY CLUBHOUSE</span><h2>'+clean(title)+'</h2>'+content+'</div></div>';
  familyDialog.querySelector("[data-family-close]")?.addEventListener("click",()=>familyDialog.close());
  if(!familyDialog.open)familyDialog.showModal();
 }
