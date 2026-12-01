@@ -34,7 +34,7 @@ function allowedEndpoint(s){
 async function push(row,env,payload,ttl=3600){
  if(!allowedEndpoint(row.endpoint))return 410;
  const body=await encrypt(payload,un64(row.p256dh),un64(row.auth));
- const response=await fetch(row.endpoint,{method:"POST",redirect:"error",headers:{"Authorization":await authHeader(row.endpoint,env),"Content-Encoding":"aes128gcm","Content-Type":"application/octet-stream","TTL":String(ttl),"Urgency":"normal","Topic":payload.tag},body});
+ const response=await fetch(row.endpoint,{method:"POST",redirect:"manual",headers:{"Authorization":await authHeader(row.endpoint,env),"Content-Encoding":"aes128gcm","Content-Type":"application/octet-stream","TTL":String(ttl),"Urgency":"normal","Topic":payload.tag},body});
  return response.status;
 }
 const json=(value,status=200,origin=null)=>new Response(JSON.stringify(value),{status,headers:{"Content-Type":"application/json","Cache-Control":"no-store",...(origin?{"Access-Control-Allow-Origin":origin,"Vary":"Origin"}:{})}});
@@ -54,7 +54,7 @@ async function scheduled(env,at){
  if(date.getUTCFullYear()!==2026||date.getUTCMonth()!==11||day>24||!(hour===9||hour===19)||date.getUTCMinutes()>14)return;
  const stamp="2026-12-"+String(day).padStart(2,"0"),morning=hour===9,field=morning?"last_morning":"last_evening";
  let name=null;
- if(morning){const r=await fetch(env.SUPABASE_URL+"/rest/v1/events?select=game_key,is_published,opens_on&day=eq."+day,{headers:{apikey:env.SUPABASE_KEY},redirect:"error"});if(!r.ok)throw Error("Event calendar unavailable");const a=await r.json();if(!a[0]?.is_published||a[0].opens_on>stamp||!gameNames[a[0].game_key])return;name=gameNames[a[0].game_key]}
+ if(morning){const r=await fetch(env.SUPABASE_URL+"/rest/v1/events?select=game_key,is_published,opens_on&day=eq."+day,{headers:{apikey:env.SUPABASE_KEY},redirect:"manual"});if(!r.ok)throw Error("Event calendar unavailable");const a=await r.json();if(!a[0]?.is_published||a[0].opens_on>stamp||!gameNames[a[0].game_key])return;name=gameNames[a[0].game_key]}
  const payload={title:morning?"Today's Elflympics event is open!":"Keep your Elflympics training going!",body:morning?"Event "+String(day).padStart(2,"0")+" — "+name+". Head to the Clubhouse and give it a go!":messages[(day-1)%messages.length],tag:"elf-"+stamp+(morning?"-am":"-pm")};
  const {results}=await env.DB.prepare("SELECT * FROM subscriptions WHERE origin=? AND ("+field+" IS NULL OR "+field+"<>?) ORDER BY created_at LIMIT 12").bind(LIVE,stamp).all();
  for(const row of results){
@@ -70,7 +70,7 @@ async function scheduled(env,at){
 async function adminActor(req,env){
  const auth=req.headers.get("Authorization")||"";
  if(!/^Bearer [A-Za-z0-9_.-]{20,8192}$/.test(auth))return null;
- const r=await fetch(env.SUPABASE_URL+"/rest/v1/rpc/elf_admin_push_actor",{method:"POST",redirect:"error",headers:{apikey:env.SUPABASE_KEY,Authorization:auth,"Content-Type":"application/json"},body:"{}"});
+ const r=await fetch(env.SUPABASE_URL+"/rest/v1/rpc/elf_admin_push_actor",{method:"POST",redirect:"manual",headers:{apikey:env.SUPABASE_KEY,Authorization:auth,"Content-Type":"application/json"},body:"{}"});
  if(!r.ok)return null;
  const id=await r.json();
  return typeof id==="string"&&/^[a-f0-9-]{36}$/i.test(id)?id:null;
@@ -142,7 +142,13 @@ async function processAdminPush(env){
 export default {
  async fetch(req,env,ctx){
   const origin=req.headers.get("Origin"),path=new URL(req.url).pathname;
-  if(path==="/health"&&req.method==="GET")return json({ok:!!env.VAPID_PUBLIC,version:2});
+  if(path==="/health"&&req.method==="GET"){
+   const checks={key:!!env.VAPID_PUBLIC,database:false,history:false,auth:false};
+   try{await env.DB.prepare("SELECT COUNT(*) AS count FROM subscriptions WHERE origin=?").bind(LIVE).first();checks.database=true}catch{}
+   try{await env.DB.prepare(campaignSummary+" GROUP BY c.id ORDER BY c.created_at DESC,c.id DESC LIMIT 30").all();checks.history=true}catch{}
+   try{const r=await fetch(env.SUPABASE_URL+"/rest/v1/rpc/elf_admin_push_actor",{method:"POST",redirect:"manual",headers:{apikey:env.SUPABASE_KEY,"Content-Type":"application/json"},body:"{}"});checks.auth=r.status===401||r.status===403}catch{}
+   return json({ok:Object.values(checks).every(Boolean),version:5,checks});
+  }
   if(!origins.has(origin))return json({error:"Origin not allowed"},403);
   if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Access-Control-Max-Age":"600","Vary":"Origin"}});
   if(path.startsWith("/admin/")){
