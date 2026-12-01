@@ -32,22 +32,24 @@ function pole(flag,full,animated,ground,viewport){
  const d=normalize(flag?.design||flag);if(!d)return "";
  // The pole is planted on the snow bank behind the competitor, not on their foreground plane.
  // Convert the actual preview's left edge to SVG coordinates, including meet letterboxing.
- let left=0;
- if(viewport?.width>0&&viewport?.height>0){const scale=Math.min(viewport.width/320,viewport.height/(full?530:320));left=(320-viewport.width/scale)/2;}
+ let left=0,bottom=full?530:320;
+ if(viewport?.width>0&&viewport?.height>0){const scale=Math.min(viewport.width/320,viewport.height/(full?530:320));left=(320-viewport.width/scale)/2;bottom=((full?530:320)+viewport.height/scale)/2;}
  // Move one third of the old pole-to-edge distance. Keep the cloth within the tile.
  // Static circular profile images use an inset so the flag remains readable.
  const circular=!full&&!animated;
  const x=circular?91:Math.max(20,Math.min(75,112-(112-left)/3));
  const y=full?34:73,margin=circular?39:left+8;
  const w=Math.min(full?103:76,x-margin),h=w*76/120;
- const end=full?Math.max(308,Math.min(409,(Number.isFinite(ground)?ground:426)-57)):244;
+ const planted=Math.max(308,Math.min(409,(Number.isFinite(ground)?ground:426)-57));
+ // A head-and-shoulders crop must never show the planted end: continue the shaft past the actual lower viewport edge.
+ const end=full?planted:Math.max(planted,bottom+16);
  const top=y-8,thick=full?10:8,half=thick/2,cap=full?6.5:5.5,id="pole-"+(++seq);
  const shaft='<defs><linearGradient id="'+id+'" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="#685039"/><stop offset=".25" stop-color="#b28b57"/><stop offset=".47" stop-color="#e2c18a"/><stop offset=".72" stop-color="#a17b4b"/><stop offset="1" stop-color="#634d38"/></linearGradient></defs>'
- +'<ellipse cx="'+x+'" cy="'+(end+2)+'" rx="'+(full?18:12)+'" ry="'+(full?4.5:3.5)+'" fill="#385e70" opacity=".15"/>'
- +'<path d="M'+(x-half-5)+' '+(end-1)+' Q'+x+' '+(end-8)+' '+(x+half+6)+' '+(end-1)+' Q'+x+' '+(end+5)+' '+(x-half-5)+' '+(end-1)+'Z" fill="#f1f8fa" opacity=".85"/>'
+ +(full?'<ellipse cx="'+x+'" cy="'+(end+2)+'" rx="18" ry="4.5" fill="#385e70" opacity=".15"/>'
+ +'<path d="M'+(x-half-5)+' '+(end-1)+' Q'+x+' '+(end-8)+' '+(x+half+6)+' '+(end-1)+' Q'+x+' '+(end+5)+' '+(x-half-5)+' '+(end-1)+'Z" fill="#f1f8fa" opacity=".85"/>':'')
  +'<rect x="'+(x-half)+'" y="'+top+'" width="'+thick+'" height="'+(end-top)+'" rx="'+half+'" fill="url(#'+id+')" stroke="#64523f" stroke-width=".9"/>'
  +'<path d="M'+(x-half*.55)+' '+(top+5)+'V'+(end-5)+'" fill="none" stroke="#f6ddb0" stroke-width="1.1" opacity=".65"/>'
- +'<ellipse cx="'+x+'" cy="'+(end-1)+'" rx="'+half+'" ry="1.5" fill="#9a7b50" opacity=".6"/>'
+ +(full?'<ellipse cx="'+x+'" cy="'+(end-1)+'" rx="'+half+'" ry="1.5" fill="#9a7b50" opacity=".6"/>':'')
  +'<rect x="'+(x-half-1)+'" y="'+(y-4)+'" width="'+(thick+2)+'" height="4" rx="1.8" fill="#b79252" stroke="#6d5537" stroke-width=".8"/>'
  +'<circle cx="'+x+'" cy="'+(top-2)+'" r="'+cap+'" fill="#c5a35e" stroke="#715331" stroke-width="1.1"/>'
  +'<ellipse cx="'+(x-1.8)+'" cy="'+(top-4)+'" rx="'+(cap*.44)+'" ry="'+(cap*.33)+'" fill="#f8e2a8" opacity=".85"/>';
