@@ -326,8 +326,10 @@ async function signUp(email,password,displayName){
  if(kind==="signed-in"){familyAuthPending=true;acceptSession(r);return {kind,message:"Account created and signed in."};}
  return {kind,message:kind==="existing"?signupExistingMessage:signupConfirmationMessage};
 }
+let profileRevision=0,profileLoadSerial=0;
 async function loadPlayer(){
  if(!state.session)return;
+ const revision=profileRevision,serial=++profileLoadSerial,owner=state.session.user?.id;
  try{
   await ensureSession();
   const id=encodeURIComponent(state.session.user?.id||"");
@@ -336,8 +338,9 @@ async function loadPlayer(){
    api("race_attempts?select=id,event_day,race_day,result,status,begun_at&player_id=eq."+id+"&order=begun_at.desc&limit=200"),
    api("overall_standings?select=*&order=position.asc")
   ]);
-  if(!state.session||encodeURIComponent(state.session.user?.id||"")!==id)return;
-  state.profile=profile?.[0]||null;
+  if(!state.session||state.session.user?.id!==owner||encodeURIComponent(state.session.user?.id||"")!==id||serial!==profileLoadSerial)return;
+  if(revision===profileRevision)state.profile=profile?.[0]||null;
+  renderAccountHeader();
   state.attempts=attempts||[];
   state.standings=standings||[];homeOverallRows=state.standings;homeOverallError=false;homeBoardLast=0;homeUnchanged=0;
   renderProfile();renderStandings();renderClubhouseEvent();void refreshHomeBoards(true);
@@ -504,7 +507,7 @@ async function saveCompetitorName(e){
   const data=await api("profiles?id=eq."+encodeURIComponent(id)+"&select=id,display_name",{method:"PATCH",body:{display_name:name},prefer:"return=representation"});
   if(state.session?.user?.id!==id)return;
   if(!Array.isArray(data)||data.length!==1||data[0].id!==id)throw Error("Your name could not be saved. Please try again.");
-  state.profile=data[0];homeBoardLast=0;homeUnchanged=0;homeBoardSignature="";homeOverallRows=null;fullBoardLast=0;eventBoardLast=0;
+  profileRevision++;state.profile={...(state.profile?.id===id?state.profile:{}),...data[0]};renderAccountHeader();homeBoardLast=0;homeUnchanged=0;homeBoardSignature="";homeOverallRows=null;fullBoardLast=0;eventBoardLast=0;
   if($("profileNameDetails"))$("profileNameDetails").open=false;updateAuthUI();
   void loadPlayer();toast("Competitor name updated.");
  }catch(e){if(status.isConnected){status.dataset.error="true";status.textContent=e.message||"Unable to save your name.";}}
@@ -514,7 +517,7 @@ function renderProfile(){
  const el=$("profileContent");
  if(workshop){el.innerHTML='<div class="profile-card"><h2>Workshop test environment</h2><p>No real accounts, official attempts, or leaderboards are accessible here. Review each game and its visual presentation before approving it.</p></div>';addFamilyProfileControls(el);return;}if(!state.session){el.innerHTML='<div class="profile-card"><h2 class="profile-heading">'+icon("profile")+'Your competitor account</h2><p>Create an account to enter official races, retain your results across devices and appear in the championship standings.</p><button class="primary" id="profileSignIn">'+icon("sign-in")+'Create account / sign in</button></div>';el.querySelector("button").onclick=()=>familyDevice?void openFamilyPicker():openAuth("register");addFamilyProfileControls(el);return;}
  const current=state.attempts?.length||0;
- const name=state.profile?.display_name||state.session.user?.user_metadata?.display_name||"Elflympian";
+ const name=activeCompetitorName();
  const editing=el.querySelector("#profileNameDetails[open]");if(editing&&editing.dataset.player===state.session.user?.id)return;
  el.innerHTML='<div class="profile-card"><span class="kicker dark">REGISTERED COMPETITOR</span><h2 class="profile-heading">'+icon("profile")+'Your account</h2><details class="profile-name-details" id="profileNameDetails" data-player="'+clean(state.session.user?.id||"")+'"><summary><span class="profile-current-name">'+clean(name)+'</span><span>Change name</span></summary><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(name)+'"><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form></details><p>Official attempts recorded: <strong>'+current+'</strong></p><div class="profile-account-row"><span class="profile-email">'+clean(familyChild()?"Family competitor":state.session.user?.email||"")+'</span><button class="secondary" id="signOut">'+(familyDevice?"Lock profile":"Sign out")+'</button></div></div>';
  $("profileNameForm").onsubmit=saveCompetitorName;
@@ -522,7 +525,18 @@ function renderProfile(){
  addFamilyProfileControls(el);
 }
 function render(){renderCalendar();renderStandings();renderProfile();}
-function updateAuthUI(){if(workshop){$("accountButton").hidden=true;renderProfile();return;}$("accountButton").innerHTML=icon(state.session?"profile":"sign-in")+"<span>"+clean(state.profile?.display_name||state.session?.user?.user_metadata?.display_name||(ready?"Sign in":"Accounts pending"))+"</span>";renderProfile();}
+function activeCompetitorName(){
+ const user=state.session?.user;
+ if(!user)return ready?"Sign in":"Accounts pending";
+ return (state.profile?.id===user.id&&state.profile.display_name)||user.user_metadata?.display_name||"Elflympian";
+}
+function renderAccountHeader(){
+ const button=$("accountButton");if(workshop){button.hidden=true;return;}
+ const name=activeCompetitorName(),profile=state.profile?.id===state.session?.user?.id?state.profile:null;
+ button.innerHTML=icon(state.session?"profile":"sign-in")+'<span class="account-name">'+clean(name)+'</span>';
+ button.title=name;button.setAttribute("aria-label",name);
+}
+function updateAuthUI(){renderAccountHeader();renderProfile();}
 function openAuth(mode="login",preserveEmail=false){
  if(!ready){toast("Player accounts need the dedicated Supabase project connected first.");return;}
  const form=$("authForm"),emailInput=form.elements.email,savedEmail=preserveEmail?emailInput.value:"";
