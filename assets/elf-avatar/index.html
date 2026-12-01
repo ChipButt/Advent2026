@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Elf Creator V11 · Elflympics</title><link rel="stylesheet" href="../elflympics-ui/theme.css?v=4"><link rel="stylesheet" href="../elflympics-ui/frost-w4.css?v=8"><style>/* Elf Creator V7 — fixed preview and drill-down navigation */
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Elf Creator V12 · Elflympics</title><link rel="stylesheet" href="../elflympics-ui/theme.css?v=4"><link rel="stylesheet" href="../elflympics-ui/frost-w4.css?v=8"><style>/* Elf Creator V7 — fixed preview and drill-down navigation */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%;width:100%;margin:0;overflow:hidden;color:#23415d;background:#e3f0f7;font-family:Fredoka,"Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif}
@@ -96,28 +96,127 @@ main{--control-h:clamp(27px,4.7dvh,38px);--control-gap:4px;grid-template-rows:mi
 @media(max-height:550px){.editor{gap:3px}.editor .choices{gap:3px}.inline-colours{gap:5px;padding:4px 2px 2px}.inline-colours .colour-choice{width:23px;height:23px}}
 .elf-frost-ui .actions #reset.asset-fallback,.elf-frost-ui .actions #reset.asset-fallback:hover,.elf-frost-ui .actions #reset.asset-fallback:active{border-image-source:var(--frost-button)!important;color:#23415d!important}
 
-/* V11: animate the character layers only, never the preview tile or scenery. */
-#avatar .elf-motion,#avatar .elf-reaction,#avatar .elf-head-motion,#avatar .elf-arm-motion,#avatar .elf-eyelid{transform-box:view-box;transform-origin:var(--pivot,160px 250px)}
+/* V12: layered hip/knee rig, independent footwear and expressive gestures. */
+#avatar :is(.elf-motion,.elf-reaction,.elf-head-motion,.elf-arm-motion,.elf-eyelid,.elf-leg-motion){transform-box:view-box;transform-origin:var(--pivot,160px 250px)}
 #avatar .elf-motion{animation:elf-breathe 3.8s ease-in-out infinite}
 #avatar .elf-eyelid{animation:elf-blink 6.7s linear infinite}
-#avatar[data-motion="wave"] .elf-free-arm{animation:elf-wave 2.05s ease-in-out both}
-#avatar[data-motion="wave"] .elf-head-motion{animation:elf-nod 2.05s ease-in-out both}
-#avatar[data-motion="jig"] .elf-reaction{animation:elf-jig 1.65s ease-in-out both}
-#avatar[data-motion="jig"] .elf-free-arm{animation:elf-jig-left 1.65s ease-in-out both}
-#avatar[data-motion="jig"] .elf-other-arm{animation:elf-jig-right 1.65s ease-in-out both}
-#avatar[data-motion="pose"] .elf-reaction{animation:elf-pose 1.4s ease-in-out both}
-#avatar[data-motion="pose"] .elf-head-motion,#avatar[data-motion="nod"] .elf-head-motion{animation:elf-nod 1.4s ease-in-out both}
 @keyframes elf-breathe{0%,100%{transform:scaleY(1)}50%{transform:scaleY(1.008) translateY(-.8px)}}
 @keyframes elf-blink{0%,33%,36%,79%,82%,100%{transform:scaleY(1)}34.5%,80.5%{transform:scaleY(.08)}}
-@keyframes elf-wave{0%,100%{transform:rotate(0)}20%,78%{transform:rotate(137deg)}32%,58%{transform:rotate(148deg)}45%,70%{transform:rotate(128deg)}}
-@keyframes elf-nod{0%,100%{transform:rotate(0)}25%{transform:rotate(-3deg)}55%{transform:rotate(3deg)}75%{transform:rotate(-1deg)}}
-@keyframes elf-jig{0%,100%{transform:translate(0,0) rotate(0)}15%{transform:translate(-4px,-5px) rotate(-3deg)}33%{transform:translate(4px,-9px) rotate(3deg)}51%{transform:translate(-4px,-5px) rotate(-3deg)}69%{transform:translate(4px,-9px) rotate(3deg)}85%{transform:translate(0,-3px) rotate(0)}}
-@keyframes elf-jig-left{0%,100%{transform:rotate(0)}15%,51%{transform:rotate(24deg)}33%,69%{transform:rotate(42deg)}85%{transform:rotate(12deg)}}
-@keyframes elf-jig-right{0%,100%{transform:rotate(0)}15%,51%{transform:rotate(-42deg)}33%,69%{transform:rotate(-24deg)}85%{transform:rotate(-12deg)}}
-@keyframes elf-pose{0%,100%{transform:rotate(0)}30%{transform:rotate(-4deg) translateX(-3px)}65%{transform:rotate(4deg) translateX(3px)}}
-#avatar[data-suspended="true"] :is(.elf-motion,.elf-reaction,.elf-head-motion,.elf-arm-motion,.elf-eyelid){animation-play-state:paused!important}
-@media(prefers-reduced-motion:reduce){#avatar :is(.elf-motion,.elf-reaction,.elf-head-motion,.elf-arm-motion,.elf-eyelid){animation:none!important;transform:none!important}}
-</style><script src="../elflympics-ui/mode-tints.js?v=2-clean-source" defer></script></head><body class="elf-cozy-ui elf-frost-ui"><header><small>THE ELFLYMPICS</small><h1>Elf Creator</h1><div class="version">V11 · Elf dressing room</div></header><main><div class="top"><section class="panel navigation" aria-label="Avatar navigation"><button type="button" id="navBack" class="nav-btn nav-back active" hidden></button><nav id="tabs" class="tabs" aria-label="Avatar categories"></nav></section><section class="panel preview" aria-label="Live avatar preview"><div class="preview-stage"><div id="avatar" class="portrait"></div></div></section></div><section class="panel editor"><div id="fields" class="fields" role="group" aria-label="Customisation details"></div><div class="section-head"><h2 id="section-title"></h2><div class="pager" id="pager" hidden><button id="prevPage" type="button" aria-label="Previous options">‹</button><span id="pageCount"></span><button id="nextPage" type="button" aria-label="Next options">›</button></div></div><div id="choices" class="choices" role="group" aria-labelledby="section-title"></div><div id="inlineColours" class="inline-colours" role="group" aria-label="Colour choices" hidden></div></section><div class="actions"><button class="secondary avatar-action" id="random" type="button">Randomise</button><button class="secondary avatar-action" id="reset" type="button">Reset</button><button class="secondary avatar-action" id="save" type="button">Save Avatar</button></div></main><div id="toast" role="status" class="toast"></div><script>(function(){
+#avatar[data-motion="wave"] .elf-free-arm{animation:elf-wave-armL 2100ms ease-in-out both}
+@keyframes elf-wave-armL{0%{transform:rotate(0deg)}17%{transform:rotate(132deg)}33%{transform:rotate(148deg)}50%{transform:rotate(130deg)}67%{transform:rotate(148deg)}83%{transform:rotate(132deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="wave"] .elf-head-motion{animation:elf-wave-head 2100ms ease-in-out both}
+@keyframes elf-wave-head{0%{transform:rotate(0deg)}17%{transform:rotate(-3deg)}33%{transform:rotate(2deg)}50%{transform:rotate(-2deg)}67%{transform:rotate(2deg)}83%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="jig"] .elf-reaction{animation:elf-jig-root 2300ms ease-in-out both}
+@keyframes elf-jig-root{0%{transform:translate(0px,0px) rotate(0deg)}17%{transform:translate(-5px,-3px) rotate(-2deg)}33%{transform:translate(4px,-8px) rotate(2deg)}50%{transform:translate(-4px,-3px) rotate(-2deg)}67%{transform:translate(4px,-8px) rotate(2deg)}83%{transform:translate(-3px,-3px) rotate(-1deg)}100%{transform:translate(0px,0px) rotate(0deg)}}
+#avatar[data-motion="jig"] .elf-hip-left{animation:elf-jig-hipL 2300ms ease-in-out both}
+@keyframes elf-jig-hipL{0%{transform:rotate(0deg)}17%{transform:rotate(19deg)}33%{transform:rotate(-5deg)}50%{transform:rotate(24deg)}67%{transform:rotate(-4deg)}83%{transform:rotate(12deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="jig"] .elf-hip-right{animation:elf-jig-hipR 2300ms ease-in-out both}
+@keyframes elf-jig-hipR{0%{transform:rotate(0deg)}17%{transform:rotate(5deg)}33%{transform:rotate(-24deg)}50%{transform:rotate(4deg)}67%{transform:rotate(-21deg)}83%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="jig"] .elf-knee-left{animation:elf-jig-kneeL 2300ms ease-in-out both}
+@keyframes elf-jig-kneeL{0%{transform:rotate(0deg)}17%{transform:rotate(-27deg)}33%{transform:rotate(7deg)}50%{transform:rotate(-32deg)}67%{transform:rotate(6deg)}83%{transform:rotate(-15deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="jig"] .elf-knee-right{animation:elf-jig-kneeR 2300ms ease-in-out both}
+@keyframes elf-jig-kneeR{0%{transform:rotate(0deg)}17%{transform:rotate(-8deg)}33%{transform:rotate(32deg)}50%{transform:rotate(-6deg)}67%{transform:rotate(27deg)}83%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="jig"] .elf-free-arm{animation:elf-jig-armL 2300ms ease-in-out both}
+@keyframes elf-jig-armL{0%{transform:rotate(0deg)}17%{transform:rotate(28deg)}33%{transform:rotate(44deg)}50%{transform:rotate(26deg)}67%{transform:rotate(44deg)}83%{transform:rotate(20deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="jig"] .elf-other-arm{animation:elf-jig-armR 2300ms ease-in-out both}
+@keyframes elf-jig-armR{0%{transform:rotate(0deg)}17%{transform:rotate(-45deg)}33%{transform:rotate(-24deg)}50%{transform:rotate(-42deg)}67%{transform:rotate(-22deg)}83%{transform:rotate(-12deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="jig"] .elf-head-motion{animation:elf-jig-head 2300ms ease-in-out both}
+@keyframes elf-jig-head{0%{transform:rotate(0deg)}17%{transform:rotate(-4deg)}33%{transform:rotate(3deg)}50%{transform:rotate(-3deg)}67%{transform:rotate(3deg)}83%{transform:rotate(-1deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="shuffle"] .elf-reaction{animation:elf-shuffle-root 2500ms ease-in-out both}
+@keyframes elf-shuffle-root{0%{transform:translate(0px,0px) rotate(0deg)}17%{transform:translate(-6px,-2px) rotate(-2deg)}33%{transform:translate(-10px,-5px) rotate(-3deg)}50%{transform:translate(0px,0px) rotate(0deg)}67%{transform:translate(10px,-5px) rotate(3deg)}83%{transform:translate(6px,-2px) rotate(2deg)}100%{transform:translate(0px,0px) rotate(0deg)}}
+#avatar[data-motion="shuffle"] .elf-hip-left{animation:elf-shuffle-hipL 2500ms ease-in-out both}
+@keyframes elf-shuffle-hipL{0%{transform:rotate(0deg)}17%{transform:rotate(26deg)}33%{transform:rotate(13deg)}50%{transform:rotate(-4deg)}67%{transform:rotate(5deg)}83%{transform:rotate(8deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="shuffle"] .elf-hip-right{animation:elf-shuffle-hipR 2500ms ease-in-out both}
+@keyframes elf-shuffle-hipR{0%{transform:rotate(0deg)}17%{transform:rotate(-5deg)}33%{transform:rotate(-8deg)}50%{transform:rotate(4deg)}67%{transform:rotate(-26deg)}83%{transform:rotate(-13deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="shuffle"] .elf-knee-left{animation:elf-shuffle-kneeL 2500ms ease-in-out both}
+@keyframes elf-shuffle-kneeL{0%{transform:rotate(0deg)}17%{transform:rotate(-33deg)}33%{transform:rotate(-12deg)}50%{transform:rotate(8deg)}67%{transform:rotate(-8deg)}83%{transform:rotate(-10deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="shuffle"] .elf-knee-right{animation:elf-shuffle-kneeR 2500ms ease-in-out both}
+@keyframes elf-shuffle-kneeR{0%{transform:rotate(0deg)}17%{transform:rotate(8deg)}33%{transform:rotate(10deg)}50%{transform:rotate(-8deg)}67%{transform:rotate(33deg)}83%{transform:rotate(12deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="shuffle"] .elf-free-arm{animation:elf-shuffle-armL 2500ms ease-in-out both}
+@keyframes elf-shuffle-armL{0%{transform:rotate(0deg)}17%{transform:rotate(30deg)}33%{transform:rotate(15deg)}50%{transform:rotate(10deg)}67%{transform:rotate(32deg)}83%{transform:rotate(12deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="shuffle"] .elf-other-arm{animation:elf-shuffle-armR 2500ms ease-in-out both}
+@keyframes elf-shuffle-armR{0%{transform:rotate(0deg)}17%{transform:rotate(-12deg)}33%{transform:rotate(-32deg)}50%{transform:rotate(-10deg)}67%{transform:rotate(-15deg)}83%{transform:rotate(-30deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="hop"] .elf-reaction{animation:elf-hop-root 1800ms ease-in-out both}
+@keyframes elf-hop-root{0%{transform:translate(0px,0px) rotate(0deg)}17%{transform:translate(0px,9px) rotate(0deg)}33%{transform:translate(0px,-23px) rotate(0deg)}50%{transform:translate(0px,-10px) rotate(0deg)}67%{transform:translate(0px,8px) rotate(0deg)}83%{transform:translate(0px,-2px) rotate(0deg)}100%{transform:translate(0px,0px) rotate(0deg)}}
+#avatar[data-motion="hop"] .elf-hip-left{animation:elf-hop-hipL 1800ms ease-in-out both}
+@keyframes elf-hop-hipL{0%{transform:rotate(0deg)}17%{transform:rotate(14deg)}33%{transform:rotate(20deg)}50%{transform:rotate(10deg)}67%{transform:rotate(14deg)}83%{transform:rotate(4deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="hop"] .elf-hip-right{animation:elf-hop-hipR 1800ms ease-in-out both}
+@keyframes elf-hop-hipR{0%{transform:rotate(0deg)}17%{transform:rotate(-14deg)}33%{transform:rotate(-20deg)}50%{transform:rotate(-10deg)}67%{transform:rotate(-14deg)}83%{transform:rotate(-4deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="hop"] .elf-knee-left{animation:elf-hop-kneeL 1800ms ease-in-out both}
+@keyframes elf-hop-kneeL{0%{transform:rotate(0deg)}17%{transform:rotate(-28deg)}33%{transform:rotate(-38deg)}50%{transform:rotate(-20deg)}67%{transform:rotate(-28deg)}83%{transform:rotate(-8deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="hop"] .elf-knee-right{animation:elf-hop-kneeR 1800ms ease-in-out both}
+@keyframes elf-hop-kneeR{0%{transform:rotate(0deg)}17%{transform:rotate(28deg)}33%{transform:rotate(38deg)}50%{transform:rotate(20deg)}67%{transform:rotate(28deg)}83%{transform:rotate(8deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="hop"] .elf-free-arm{animation:elf-hop-armL 1800ms ease-in-out both}
+@keyframes elf-hop-armL{0%{transform:rotate(0deg)}17%{transform:rotate(15deg)}33%{transform:rotate(60deg)}50%{transform:rotate(38deg)}67%{transform:rotate(12deg)}83%{transform:rotate(8deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="hop"] .elf-other-arm{animation:elf-hop-armR 1800ms ease-in-out both}
+@keyframes elf-hop-armR{0%{transform:rotate(0deg)}17%{transform:rotate(-15deg)}33%{transform:rotate(-60deg)}50%{transform:rotate(-38deg)}67%{transform:rotate(-12deg)}83%{transform:rotate(-8deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="kick"] .elf-reaction{animation:elf-kick-root 2100ms ease-in-out both}
+@keyframes elf-kick-root{0%{transform:translate(0px,0px) rotate(0deg)}17%{transform:translate(3px,-2px) rotate(2deg)}33%{transform:translate(3px,-5px) rotate(2deg)}50%{transform:translate(0px,0px) rotate(0deg)}67%{transform:translate(-3px,-5px) rotate(-2deg)}83%{transform:translate(-3px,-2px) rotate(-2deg)}100%{transform:translate(0px,0px) rotate(0deg)}}
+#avatar[data-motion="kick"] .elf-hip-left{animation:elf-kick-hipL 2100ms ease-in-out both}
+@keyframes elf-kick-hipL{0%{transform:rotate(0deg)}17%{transform:rotate(15deg)}33%{transform:rotate(44deg)}50%{transform:rotate(9deg)}67%{transform:rotate(0deg)}83%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="kick"] .elf-hip-right{animation:elf-kick-hipR 2100ms ease-in-out both}
+@keyframes elf-kick-hipR{0%{transform:rotate(0deg)}17%{transform:rotate(0deg)}33%{transform:rotate(0deg)}50%{transform:rotate(0deg)}67%{transform:rotate(-44deg)}83%{transform:rotate(-15deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="kick"] .elf-knee-left{animation:elf-kick-kneeL 2100ms ease-in-out both}
+@keyframes elf-kick-kneeL{0%{transform:rotate(0deg)}17%{transform:rotate(-38deg)}33%{transform:rotate(-8deg)}50%{transform:rotate(-22deg)}67%{transform:rotate(0deg)}83%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="kick"] .elf-knee-right{animation:elf-kick-kneeR 2100ms ease-in-out both}
+@keyframes elf-kick-kneeR{0%{transform:rotate(0deg)}17%{transform:rotate(0deg)}33%{transform:rotate(0deg)}50%{transform:rotate(0deg)}67%{transform:rotate(8deg)}83%{transform:rotate(38deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="kick"] .elf-free-arm{animation:elf-kick-armL 2100ms ease-in-out both}
+@keyframes elf-kick-armL{0%{transform:rotate(0deg)}17%{transform:rotate(26deg)}33%{transform:rotate(55deg)}50%{transform:rotate(12deg)}67%{transform:rotate(18deg)}83%{transform:rotate(12deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="kick"] .elf-other-arm{animation:elf-kick-armR 2100ms ease-in-out both}
+@keyframes elf-kick-armR{0%{transform:rotate(0deg)}17%{transform:rotate(-18deg)}33%{transform:rotate(-12deg)}50%{transform:rotate(-12deg)}67%{transform:rotate(-55deg)}83%{transform:rotate(-26deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="pose"] .elf-reaction{animation:elf-pose-root 1900ms ease-in-out both}
+@keyframes elf-pose-root{0%{transform:translate(0px,0px) rotate(0deg)}17%{transform:translate(2px,1px) rotate(2deg)}33%{transform:translate(4px,0px) rotate(4deg)}50%{transform:translate(4px,0px) rotate(4deg)}67%{transform:translate(-2px,0px) rotate(-2deg)}83%{transform:translate(-1px,0px) rotate(-1deg)}100%{transform:translate(0px,0px) rotate(0deg)}}
+#avatar[data-motion="pose"] .elf-hip-left{animation:elf-pose-hipL 1900ms ease-in-out both}
+@keyframes elf-pose-hipL{0%{transform:rotate(0deg)}17%{transform:rotate(5deg)}33%{transform:rotate(13deg)}50%{transform:rotate(13deg)}67%{transform:rotate(5deg)}83%{transform:rotate(2deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="pose"] .elf-hip-right{animation:elf-pose-hipR 1900ms ease-in-out both}
+@keyframes elf-pose-hipR{0%{transform:rotate(0deg)}17%{transform:rotate(-4deg)}33%{transform:rotate(-6deg)}50%{transform:rotate(-6deg)}67%{transform:rotate(-12deg)}83%{transform:rotate(-4deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="pose"] .elf-knee-left{animation:elf-pose-kneeL 1900ms ease-in-out both}
+@keyframes elf-pose-kneeL{0%{transform:rotate(0deg)}17%{transform:rotate(-6deg)}33%{transform:rotate(-12deg)}50%{transform:rotate(-12deg)}67%{transform:rotate(-6deg)}83%{transform:rotate(-2deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="pose"] .elf-knee-right{animation:elf-pose-kneeR 1900ms ease-in-out both}
+@keyframes elf-pose-kneeR{0%{transform:rotate(0deg)}17%{transform:rotate(4deg)}33%{transform:rotate(6deg)}50%{transform:rotate(6deg)}67%{transform:rotate(12deg)}83%{transform:rotate(4deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="pose"] .elf-free-arm{animation:elf-pose-armL 1900ms ease-in-out both}
+@keyframes elf-pose-armL{0%{transform:rotate(0deg)}17%{transform:rotate(22deg)}33%{transform:rotate(42deg)}50%{transform:rotate(42deg)}67%{transform:rotate(20deg)}83%{transform:rotate(8deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="pose"] .elf-head-motion{animation:elf-pose-head 1900ms ease-in-out both}
+@keyframes elf-pose-head{0%{transform:rotate(0deg)}17%{transform:rotate(2deg)}33%{transform:rotate(5deg)}50%{transform:rotate(5deg)}67%{transform:rotate(-3deg)}83%{transform:rotate(-1deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="stretch"] .elf-reaction{animation:elf-stretch-root 2400ms ease-in-out both}
+@keyframes elf-stretch-root{0%{transform:translate(0px,0px) rotate(0deg)}17%{transform:translate(0px,-2px) rotate(0deg)}33%{transform:translate(0px,-4px) rotate(0deg)}50%{transform:translate(0px,-4px) rotate(0deg)}67%{transform:translate(0px,-2px) rotate(0deg)}83%{transform:translate(0px,0px) rotate(0deg)}100%{transform:translate(0px,0px) rotate(0deg)}}
+#avatar[data-motion="stretch"] .elf-free-arm{animation:elf-stretch-armL 2400ms ease-in-out both}
+@keyframes elf-stretch-armL{0%{transform:rotate(0deg)}17%{transform:rotate(85deg)}33%{transform:rotate(165deg)}50%{transform:rotate(163deg)}67%{transform:rotate(85deg)}83%{transform:rotate(24deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="stretch"] .elf-other-arm{animation:elf-stretch-armR 2400ms ease-in-out both}
+@keyframes elf-stretch-armR{0%{transform:rotate(0deg)}17%{transform:rotate(-85deg)}33%{transform:rotate(-165deg)}50%{transform:rotate(-163deg)}67%{transform:rotate(-85deg)}83%{transform:rotate(-24deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="stretch"] .elf-head-motion{animation:elf-stretch-head 2400ms ease-in-out both}
+@keyframes elf-stretch-head{0%{transform:rotate(0deg)}17%{transform:rotate(-2deg)}33%{transform:rotate(-4deg)}50%{transform:rotate(-4deg)}67%{transform:rotate(3deg)}83%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="bow"] .elf-reaction{animation:elf-bow-root 1900ms ease-in-out both}
+@keyframes elf-bow-root{0%{transform:translate(0px,0px) rotate(0deg)}17%{transform:translate(0px,4px) rotate(-3deg)}33%{transform:translate(0px,9px) rotate(-7deg)}50%{transform:translate(0px,9px) rotate(-7deg)}67%{transform:translate(0px,3px) rotate(-2deg)}83%{transform:translate(0px,-1px) rotate(0deg)}100%{transform:translate(0px,0px) rotate(0deg)}}
+#avatar[data-motion="bow"] .elf-hip-left{animation:elf-bow-hipL 1900ms ease-in-out both}
+@keyframes elf-bow-hipL{0%{transform:rotate(0deg)}17%{transform:rotate(8deg)}33%{transform:rotate(17deg)}50%{transform:rotate(17deg)}67%{transform:rotate(7deg)}83%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="bow"] .elf-hip-right{animation:elf-bow-hipR 1900ms ease-in-out both}
+@keyframes elf-bow-hipR{0%{transform:rotate(0deg)}17%{transform:rotate(-8deg)}33%{transform:rotate(-17deg)}50%{transform:rotate(-17deg)}67%{transform:rotate(-7deg)}83%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="bow"] .elf-knee-left{animation:elf-bow-kneeL 1900ms ease-in-out both}
+@keyframes elf-bow-kneeL{0%{transform:rotate(0deg)}17%{transform:rotate(-16deg)}33%{transform:rotate(-34deg)}50%{transform:rotate(-34deg)}67%{transform:rotate(-14deg)}83%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="bow"] .elf-knee-right{animation:elf-bow-kneeR 1900ms ease-in-out both}
+@keyframes elf-bow-kneeR{0%{transform:rotate(0deg)}17%{transform:rotate(16deg)}33%{transform:rotate(34deg)}50%{transform:rotate(34deg)}67%{transform:rotate(14deg)}83%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="bow"] .elf-free-arm{animation:elf-bow-armL 1900ms ease-in-out both}
+@keyframes elf-bow-armL{0%{transform:rotate(0deg)}17%{transform:rotate(20deg)}33%{transform:rotate(46deg)}50%{transform:rotate(46deg)}67%{transform:rotate(18deg)}83%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="bow"] .elf-head-motion{animation:elf-bow-head 1900ms ease-in-out both}
+@keyframes elf-bow-head{0%{transform:rotate(0deg)}17%{transform:rotate(-3deg)}33%{transform:rotate(-8deg)}50%{transform:rotate(-8deg)}67%{transform:rotate(-3deg)}83%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="nod"] .elf-head-motion{animation:elf-nod-head 1400ms ease-in-out both}
+@keyframes elf-nod-head{0%{transform:rotate(0deg)}17%{transform:rotate(-2deg)}33%{transform:rotate(3deg)}50%{transform:rotate(-2deg)}67%{transform:rotate(3deg)}83%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="giggle"] .elf-reaction{animation:elf-giggle-root 1800ms ease-in-out both}
+@keyframes elf-giggle-root{0%{transform:translate(0px,0px) rotate(0deg)}17%{transform:translate(0px,-2px) rotate(0deg)}33%{transform:translate(0px,1px) rotate(0deg)}50%{transform:translate(0px,-2px) rotate(0deg)}67%{transform:translate(0px,1px) rotate(0deg)}83%{transform:translate(0px,-1px) rotate(0deg)}100%{transform:translate(0px,0px) rotate(0deg)}}
+#avatar[data-motion="giggle"] .elf-head-motion{animation:elf-giggle-head 1800ms ease-in-out both}
+@keyframes elf-giggle-head{0%{transform:rotate(0deg)}17%{transform:rotate(-3deg)}33%{transform:rotate(3deg)}50%{transform:rotate(-4deg)}67%{transform:rotate(4deg)}83%{transform:rotate(-2deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="wink"] .elf-head-motion{animation:elf-wink-head 1500ms ease-in-out both}
+@keyframes elf-wink-head{0%{transform:rotate(0deg)}17%{transform:rotate(2deg)}33%{transform:rotate(6deg)}50%{transform:rotate(6deg)}67%{transform:rotate(3deg)}83%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="surprise"] .elf-head-motion{animation:elf-surprise-head 1600ms ease-in-out both}
+@keyframes elf-surprise-head{0%{transform:rotate(0deg)}17%{transform:rotate(-2deg)}33%{transform:rotate(-5deg)}50%{transform:rotate(-5deg)}67%{transform:rotate(-2deg)}83%{transform:rotate(0deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="curious"] .elf-head-motion{animation:elf-curious-head 2100ms ease-in-out both}
+@keyframes elf-curious-head{0%{transform:rotate(0deg)}17%{transform:rotate(-3deg)}33%{transform:rotate(-7deg)}50%{transform:rotate(-7deg)}67%{transform:rotate(4deg)}83%{transform:rotate(2deg)}100%{transform:rotate(0deg)}}
+#avatar[data-motion="sleepy"] .elf-head-motion{animation:elf-sleepy-head 2300ms ease-in-out both}
+@keyframes elf-sleepy-head{0%{transform:rotate(0deg)}17%{transform:rotate(2deg)}33%{transform:rotate(5deg)}50%{transform:rotate(6deg)}67%{transform:rotate(3deg)}83%{transform:rotate(1deg)}100%{transform:rotate(0deg)}}
+#avatar[data-suspended="true"] :is(.elf-motion,.elf-reaction,.elf-head-motion,.elf-arm-motion,.elf-eyelid,.elf-leg-motion){animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){#avatar :is(.elf-motion,.elf-reaction,.elf-head-motion,.elf-arm-motion,.elf-eyelid,.elf-leg-motion){animation:none!important;transform:none!important}}
+</style><script src="../elflympics-ui/mode-tints.js?v=2-clean-source" defer></script></head><body class="elf-cozy-ui elf-frost-ui"><header><small>THE ELFLYMPICS</small><h1>Elf Creator</h1><div class="version">V12 · Elf dressing room</div></header><main><div class="top"><section class="panel navigation" aria-label="Avatar navigation"><button type="button" id="navBack" class="nav-btn nav-back active" hidden></button><nav id="tabs" class="tabs" aria-label="Avatar categories"></nav></section><section class="panel preview" aria-label="Live avatar preview"><div class="preview-stage"><div id="avatar" class="portrait"></div></div></section></div><section class="panel editor"><div id="fields" class="fields" role="group" aria-label="Customisation details"></div><div class="section-head"><h2 id="section-title"></h2><div class="pager" id="pager" hidden><button id="prevPage" type="button" aria-label="Previous options">‹</button><span id="pageCount"></span><button id="nextPage" type="button" aria-label="Next options">›</button></div></div><div id="choices" class="choices" role="group" aria-labelledby="section-title"></div><div id="inlineColours" class="inline-colours" role="group" aria-label="Colour choices" hidden></div></section><div class="actions"><button class="secondary avatar-action" id="random" type="button">Randomise</button><button class="secondary avatar-action" id="reset" type="button">Reset</button><button class="secondary avatar-action" id="save" type="button">Save Avatar</button></div></main><div id="toast" role="status" class="toast"></div><script>(function(){
 const options={
 skin:{label:'Skin tone',names:['Porcelain','Peach','Golden','Honey','Tan','Caramel','Mocha','Deep'],colors:['#fce0c4','#f3be97','#e8ac77','#cc905d','#b77c51','#98603f','#75462e','#563324']},
 face:{label:'Face shape',names:['Classic','Round','Oval','Cheeky']},
@@ -214,8 +313,10 @@ const legCol=coordinated?co:C('bottomColor');
 defs+=grad('leg',legCol,32,-38);
 const leg=g('leg');
 const mirror=(art)=>`<g transform="translate(320 0) scale(-1 1)">${art}</g>`;
+const motionLayer=(cls,x,y,art)=>`<g class="${cls}" style="--pivot:${x}px ${y}px">${art}</g>`;
 let legs='',shoes='',arms='',hands='',skirt='';
 for(let side of [-1,1]){
+const legStart=legs.length,shoeStart=shoes.length;
 const x=160+side*gap, k=x+side*2, a=x+side*3;
 let lw=bottom===2||bottom===8?thigh+4:bottom===5?thigh-2:thigh, cwLeg=bottom===8?calf+7:bottom===2?calf+4:calf, awLeg=bottom===8?ankleW+9:bottom===2?ankleW+3:ankleW; const ld=`M${x-lw} ${legTop} Q${x-lw-2} ${knee-24} ${k-cwLeg} ${knee} Q${k-cwLeg-1} ${knee+16} ${a-awLeg} ${ankle} L${a+awLeg} ${ankle} Q${k+cwLeg+1} ${knee+15} ${k+cwLeg} ${knee} Q${x+lw+2} ${knee-24} ${x+lw} ${legTop}Z`;
 let detail=p(`M${x-7} ${legTop+5} Q${k-8} ${knee} ${a-4} ${ankle-3}`,'none',shade(legCol,52),2.4,.55);
@@ -253,6 +354,15 @@ if(bootType===3){bd+=p('M-19 20 H33','none','#faf6e8',5)+p('M-9 -1 L13 12','none
 if(bootType===4){bd+=p('M-18 -21 H19 M-17 -14 H18','none',gold,3)+p('M-8 0 Q0 8 10 5 L7 1','none',gold,2)+p('M12 14 Q21 12 24 17','none',gold,2);}
 if(bootType===5){bd+=p('M-16 -3 q5 -5 10 0 t10 0 t10 0 M-15 16 q5 -5 10 0 t10 0 t10 0 t10 0','none','#fff1d5',2.6)+c(11,10,3,'#bf3e43')+c(20,14,2.5,'#67a860');}
 shoes+=local(p(sd,bootFill,ink,1.7)+clip('boot'+side,sd,bd)+(bootType===0?c(25,5,3.9,gold,'#96682a',1.3):''));
+if(preview&&full){
+ // Two overlapping segments ensure that stripes, shorts, bare skin and boots
+ // follow the same knee and hip joints without detaching from the costume.
+ const art=legs.slice(legStart),foot=shoes.slice(shoeStart),tag=side<0?'left':'right',overlap=9;
+ legs=legs.slice(0,legStart);shoes=shoes.slice(0,shoeStart);
+ const upperArt=clip('rig-upper-'+tag,`M0 0 H320 V${knee+overlap} H0Z`,art);
+ const lowerArt=clip('rig-lower-'+tag,`M0 ${knee-overlap} H320 V600 H0Z`,art);
+ legs+=motionLayer('elf-leg-motion elf-hip-'+tag,x,legTop,upperArt+motionLayer('elf-leg-motion elf-knee-'+tag,k,knee,lowerArt+foot));
+}
 }
 
 const armD=`M${shoulderX-7} ${shoulderY+2} Q${shoulderX+upper} ${shoulderY-1} ${elbowX+upper} ${elbow-8} Q${elbowX+fore+4} ${elbow+9} ${wristX+fore} ${wrist} L${wristX-fore} ${wrist+1} Q${elbowX-fore-2} ${elbow+9} ${elbowX-upper} ${elbow-3} Q${shoulderX-upper} ${shoulderY+16} ${shoulderX-7} ${shoulderY+2}Z`;
@@ -263,7 +373,7 @@ if([8,9].includes(top)){
  let cuffY=shoulderY+(top===9?27:21), sleeveD=`M${shoulderX-8} ${shoulderY+2} Q${shoulderX+upper+(top===9?5:0)} ${shoulderY-4} ${elbowX+upper+(top===9?3:0)} ${cuffY-5} L${elbowX+upper-2} ${cuffY+3} Q${elbowX} ${cuffY+7} ${elbowX-upper} ${cuffY+1} Q${shoulderX-upper} ${shoulderY+16} ${shoulderX-8} ${shoulderY+2}Z`;
  armR=p(armD,skin,sl,1.6)+p(sleeveD,coat,cl,1.8)+clip('shortSleeve',sleeveD,p(`M${shoulderX+3} ${shoulderY+5} Q${elbowX+upper} ${cuffY-13} ${elbowX+upper-3} ${cuffY-3}`,'none',shade(co,50),2.2,.65));
 }
-const motionLayer=(cls,x,y,art)=>`<g class="${cls}" style="--pivot:${x}px ${y}px">${art}</g>`;
+
 const freeArm=art=>motionLayer('elf-arm-motion elf-free-arm',320-shoulderX,shoulderY+5,mirror(art));
 const otherArm=art=>motionLayer('elf-arm-motion elf-other-arm',shoulderX,shoulderY+5,art);
 arms=preview?(s.held?'':otherArm(armR))+freeArm(armR):(s.held?'':armR)+mirror(armR);
@@ -547,32 +657,41 @@ const visibleFields=section=>section.keys.filter(k=>!hiddenColourKeys.has(k));
 function revealSelected(){page=0;}
 
 const motionPreference=matchMedia('(prefers-reduced-motion: reduce)');
-let idleTimer=0,reactionTimer=0,motionEnd=0,lastGesture=0,gestureSerial=0;
+const gestures={"wave":{"ms":2100,"face":[1,0]},"jig":{"ms":2300,"face":[2,4]},"shuffle":{"ms":2500,"face":[8,2]},"hop":{"ms":1800,"face":[8,2]},"kick":{"ms":2100,"face":[1,0]},"pose":{"ms":1900,"face":[16,0]},"stretch":{"ms":2400,"face":[15,1]},"bow":{"ms":1900,"face":[5,4]},"nod":{"ms":1400,"face":[1,0]},"giggle":{"ms":1800,"face":[2,4]},"wink":{"ms":1500,"face":[18,3]},"surprise":{"ms":1600,"face":[3,2]},"curious":{"ms":2100,"face":[14,0]},"sleepy":{"ms":2300,"face":[15,1]}};
+const fullGestures=['wave','jig','shuffle','hop','kick','pose','stretch','bow'],portraitGestures=['nod','giggle','wink','surprise','curious','sleepy'];
 const wearableKeys=new Set(['outfit','outfitColor','trousers','bottomColor','fullOutfit','fullColor','boots','shoeColor','hat','hatColor','held','eyewear','earrings']);
-const stopMotion=()=>{clearTimeout(motionEnd);$('avatar').removeAttribute('data-motion');};
-function scheduleIdle(){
- clearTimeout(idleTimer);
- if(document.hidden||motionPreference.matches)return;
- idleTimer=setTimeout(()=>{if(document.hidden||motionPreference.matches)return;playMotion(fullPreview?['wave','jig','pose'][gestureSerial++%3]:'nod');scheduleIdle()},8000+Math.random()*5500);
+let idleTimer=0,reactionTimer=0,motionEnd=0,lastGesture=0,lastMotion='',activeMotion='',motionSerial=0;
+const shuffled=arr=>{const a=[...arr];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
+let fullBag=[],faceBag=[],outfitBag=[];
+function pickMotion(outfit=false){
+ const pool=fullPreview?(outfit?['pose','jig','shuffle','hop','kick','bow','wave']:fullGestures):portraitGestures;
+ let bag=fullPreview?(outfit?outfitBag:fullBag):faceBag;
+ if(!bag.length){bag=shuffled(pool);if(bag[0]===lastMotion&&bag.length>1)[bag[0],bag[1]]=[bag[1],bag[0]];if(fullPreview){if(outfit)outfitBag=bag;else fullBag=bag}else faceBag=bag;}
+ if(bag[0]===lastMotion&&bag.length>1)[bag[0],bag[1]]=[bag[1],bag[0]];
+ return bag.shift();
 }
+function renderPreview(config){const n=$('avatar');n.innerHTML=avatar(config,fullPreview,true);n.dataset.expression=String(config.mouth);n.dataset.eyes=String(config.eyes);}
+function stopMotion(restore=true){clearTimeout(motionEnd);motionSerial++;const active=!!activeMotion;activeMotion='';$('avatar').removeAttribute('data-motion');if(active&&restore)renderPreview(state);}
+function scheduleIdle(){clearTimeout(idleTimer);if(document.hidden||motionPreference.matches)return;idleTimer=setTimeout(()=>{if(document.hidden||motionPreference.matches)return;playMotion(pickMotion());scheduleIdle()},5500+Math.random()*4500);}
 function playMotion(kind){
  if(document.hidden||motionPreference.matches)return;
- stopMotion();
- const node=$('avatar');if(!fullPreview)kind='nod';
- // Restart a gesture even if the previous one was of the same type.
- void node.offsetWidth;node.dataset.motion=kind;lastGesture=Date.now();
- motionEnd=setTimeout(stopMotion,kind==='wave'?2100:kind==='jig'?1700:1450);
+ if(!fullPreview&&!portraitGestures.includes(kind))kind=pickMotion();
+ const g=gestures[kind];if(!g)return;
+ stopMotion(false);
+ const token=motionSerial,display={...state,mouth:g.face[0],eyes:g.face[1]},node=$('avatar');
+ // A temporary render only: chosen state, selected buttons and saved profile are untouched.
+ renderPreview(display);void node.offsetWidth;node.dataset.motion=kind;activeMotion=lastMotion=kind;lastGesture=Date.now();
+ motionEnd=setTimeout(()=>{if(token===motionSerial)stopMotion(true)},g.ms+35);
 }
 function afterChange(key){
  clearTimeout(reactionTimer);scheduleIdle();
  if(!wearableKeys.has(key)&&key!=='random')return;
- // Rapid browsing should not replay a dance for every tap.
- reactionTimer=setTimeout(()=>{if(Date.now()-lastGesture<2600)return;playMotion(fullPreview?['pose','jig','wave'][gestureSerial++%3]:'nod')},350);
+ reactionTimer=setTimeout(()=>{if(Date.now()-lastGesture<1800)return;playMotion(pickMotion(true))},300);
 }
-function syncMotion(){const suspended=document.hidden||motionPreference.matches;$('avatar').dataset.suspended=String(suspended);if(suspended){clearTimeout(idleTimer);clearTimeout(reactionTimer);stopMotion()}else scheduleIdle();}
+function syncMotion(){const suspended=document.hidden||motionPreference.matches;$('avatar').dataset.suspended=String(suspended);if(suspended){clearTimeout(idleTimer);clearTimeout(reactionTimer);stopMotion(true)}else scheduleIdle();}
 document.addEventListener('visibilitychange',syncMotion);
 motionPreference.addEventListener?.('change',syncMotion);
-function setPreview(){clearTimeout(reactionTimer);stopMotion();$('avatar').innerHTML=avatar(state,fullPreview,true);scheduleIdle();}
+function setPreview(){clearTimeout(reactionTimer);stopMotion(false);renderPreview(state);scheduleIdle();}
 
 function choosePreview(){fullPreview=!['face','hair'].includes(groupId);if(groupId==='accessories'&&cat!=='held')fullPreview=false;}
 function drawChoices(){
