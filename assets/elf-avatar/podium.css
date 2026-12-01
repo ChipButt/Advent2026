@@ -50,3 +50,7 @@
 .elf-podium[data-paused="true"] *{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.elf-podium *{animation:none!important}}
 @media(min-width:661px){.elf-podium{padding:14px 20px 0}.elf-podium-stage{max-width:560px;gap:8px}.elf-podium-place{--tier:76px}.elf-podium-place[data-rank="1"]{--tier:108px}.elf-podium-place[data-rank="3"]{--tier:60px}.elf-podium-figure .podium-elf-svg{max-height:245px}.elf-podium-figure figcaption{bottom:calc(100% - 6px)}}
+
+/* Reserve space for the highest competitor's name, including a wrapped long name. */
+.elf-podium-stage{padding-top:clamp(26px,6vw,36px)}
+.elf-podium-figure figcaption{z-index:2}
