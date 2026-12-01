@@ -1,0 +1,15 @@
+/* Installed web app: keep the main header clear of system status-bar overlays.
+   Existing iOS home-screen installations can retain the old translucent status bar.
+   New installations use the default, non-overlay status bar. */
+:root{--elf-app-safe-top:0px}
+@media (display-mode:standalone),(display-mode:minimal-ui),(display-mode:window-controls-overlay),(display-mode:fullscreen){
+  :root{--elf-app-safe-top:env(safe-area-inset-top,0px)}
+}
+:root.elf-ios-standalone{--elf-app-safe-top:env(safe-area-inset-top,0px)}
+/* Apply the inset once, above the complete masthead. Keep its existing
+   logo/button dimensions and leave the bottom navigation's own inset alone. */
+.elf-w3 .app-shell{box-sizing:border-box;padding-top:var(--elf-app-safe-top)}
+/* The race dialog lives outside app-shell; protect its own full-screen header. */
+@media(max-width:760px){
+  .elf-w3 #raceDialog[open]{box-sizing:border-box;padding-top:var(--elf-app-safe-top)!important}
+}
