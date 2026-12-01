@@ -67,14 +67,25 @@ async function scheduled(env,at){
 
 /* Organiser announcements. Authorization is checked against the current
    Supabase administrator allowlist and live session on EVERY API call. */
-async function adminActor(req,env){
+async function verifiedActor(req,env,rpcName){
  const auth=req.headers.get("Authorization")||"";
  if(!/^Bearer [A-Za-z0-9_.-]{20,8192}$/.test(auth))return null;
- const r=await fetch(env.SUPABASE_URL+"/rest/v1/rpc/elf_admin_push_actor",{method:"POST",redirect:"manual",headers:{apikey:env.SUPABASE_KEY,Authorization:auth,"Content-Type":"application/json"},body:"{}"});
+ const r=await fetch(env.SUPABASE_URL+"/rest/v1/rpc/"+rpcName,{method:"POST",redirect:"manual",headers:{apikey:env.SUPABASE_KEY,Authorization:auth,"Content-Type":"application/json"},body:"{}"});
  if(!r.ok)return null;
  const id=await r.json();
  return typeof id==="string"&&/^[a-f0-9-]{36}$/i.test(id)?id:null;
 }
+const deviceKinds=new Set(["iPhone","iPad","Android","Windows","Mac","Linux","Other"]);
+const deviceModes=new Set(["Installed app","Browser"]);
+async function deviceAccounts(req,env,rows){
+ const ids=[...new Set(rows.map(r=>r.linked_player_id).filter(Boolean))];
+ if(!ids.length)return [];
+ const r=await fetch(env.SUPABASE_URL+"/rest/v1/rpc/elf_admin_push_profiles",{method:"POST",redirect:"manual",headers:{apikey:env.SUPABASE_KEY,Authorization:req.headers.get("Authorization"),"Content-Type":"application/json"},body:JSON.stringify({p_ids:ids})});
+ if(!r.ok)throw Error("Account lookup unavailable");
+ const profiles=await r.json();if(!Array.isArray(profiles))throw Error("Invalid account list");
+ return profiles;
+}
+async function adminActor(req,env){return verifiedActor(req,env,"elf_admin_push_actor");}
 const campaignSummary=`SELECT c.id,c.title,c.body,c.created_at,c.expires_at,
  COUNT(d.token_hash) AS recipients,
  COALESCE(SUM(CASE WHEN d.status='accepted' THEN 1 ELSE 0 END),0) AS accepted,
@@ -86,11 +97,14 @@ async function adminPush(req,env,ctx,origin,path){
  const actor=await adminActor(req,env);
  if(!actor)return json({error:"Administrator access required"},403,origin);
  if(path==="/admin/status"){
-  const [count,history]=await Promise.all([
-   env.DB.prepare("SELECT COUNT(*) AS count FROM subscriptions WHERE origin=?").bind(LIVE).first(),
-   env.DB.prepare(campaignSummary+" GROUP BY c.id ORDER BY c.created_at DESC,c.id DESC LIMIT 30").all()
+  const [count,history,devices]=await Promise.all([
+   env.DB.prepare("SELECT COUNT(*) AS count,COUNT(linked_player_id) AS linked_count FROM subscriptions WHERE origin=?").bind(LIVE).first(),
+   env.DB.prepare(campaignSummary+" GROUP BY c.id ORDER BY c.created_at DESC,c.id DESC LIMIT 30").all(),
+   env.DB.prepare("SELECT linked_player_id,device_kind,device_mode,linked_at,created_at FROM subscriptions WHERE origin=? ORDER BY linked_player_id IS NULL,linked_at DESC,created_at DESC LIMIT 500").bind(LIVE).all()
   ]);
-  return json({subscribed_devices:count.count,campaigns:history.results},200,origin);
+  const profiles=new Map((await deviceAccounts(req,env,devices.results)).map(p=>[p.id,p]));
+  const rows=devices.results.map(d=>{const p=profiles.get(d.linked_player_id);return {player_id:p?.id||null,display_name:p?.display_name||null,email:p?.email||null,family:p?.family||false,device_kind:d.device_kind,device_mode:d.device_mode,linked_at:d.linked_at,created_at:d.created_at,link_status:p?"linked":d.linked_player_id?"account_unavailable":"unlinked"}});
+  return json({subscribed_devices:count.count,linked_devices:count.linked_count,devices:rows,devices_truncated:count.count>rows.length,campaigns:history.results},200,origin);
  }
  if(path!=="/admin/send")return json({error:"Not found"},404,origin);
  const raw=await req.text();if(raw.length>4096)return json({error:"Message too large"},413,origin);
@@ -147,7 +161,7 @@ export default {
    try{await env.DB.prepare("SELECT COUNT(*) AS count FROM subscriptions WHERE origin=?").bind(LIVE).first();checks.database=true}catch{}
    try{await env.DB.prepare(campaignSummary+" GROUP BY c.id ORDER BY c.created_at DESC,c.id DESC LIMIT 30").all();checks.history=true}catch{}
    try{const r=await fetch(env.SUPABASE_URL+"/rest/v1/rpc/elf_admin_push_actor",{method:"POST",redirect:"manual",headers:{apikey:env.SUPABASE_KEY,"Content-Type":"application/json"},body:"{}"});checks.auth=r.status===401||r.status===403}catch{}
-   return json({ok:Object.values(checks).every(Boolean),version:5,checks});
+   return json({ok:Object.values(checks).every(Boolean),version:6,checks});
   }
   if(!origins.has(origin))return json({error:"Origin not allowed"},403);
   if(req.method==="OPTIONS")return new Response(null,{status:204,headers:{"Access-Control-Allow-Origin":origin,"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Access-Control-Allow-Headers":"Content-Type, Authorization","Access-Control-Max-Age":"600","Vary":"Origin"}});
@@ -156,12 +170,21 @@ export default {
    try{return await adminPush(req,env,ctx,origin,path)}catch(e){console.warn("Admin notification request failed",e?.name||"Error");return json({error:"Notification service temporarily unavailable"},503,origin)}
   }
   if(path==="/key"&&req.method==="GET")return json({key:env.VAPID_PUBLIC},200,origin);
-  if(req.method!=="POST"||!["/status","/subscribe","/unsubscribe","/test"].includes(path))return json({error:"Not found"},404,origin);
+  if(req.method!=="POST"||!["/status","/subscribe","/unsubscribe","/test","/link"].includes(path))return json({error:"Not found"},404,origin);
   try{
    const raw=await req.text();if(raw.length>10000)return json({error:"Invalid request"},413,origin);
    const data=JSON.parse(raw),token=data.token;
    if(typeof token!=="string"||!/^[A-Za-z0-9_-]{43}$/.test(token))return json({error:"Invalid device token"},400,origin);
    const hash=await deviceHash(token),now=Math.floor(Date.now()/1000);
+   if(path==="/link"){
+    if(origin!==LIVE)return json({error:"Live account linking only"},403,origin);
+    const actor=await verifiedActor(req,env,"elf_push_competitor");
+    if(!actor)return json({error:"Sign in to link notifications"},403,origin);
+    const endpoint=data.endpoint,kind=deviceKinds.has(data.device_kind)?data.device_kind:"Other",mode=deviceModes.has(data.device_mode)?data.device_mode:"Browser";
+    if(!allowedEndpoint(endpoint))return json({error:"Invalid subscription"},400,origin);
+    const linked=await env.DB.prepare("UPDATE subscriptions SET linked_player_id=?,device_kind=?,device_mode=?,linked_at=? WHERE origin=? AND token_hash=? AND endpoint=?").bind(actor,kind,mode,now,origin,hash,endpoint).run();
+    return linked.meta.changes?json({linked:true},200,origin):json({error:"Subscription not found"},404,origin);
+   }
    if(path==="/subscribe"){
     const s=data.subscription,endpoint=s?.endpoint,p=s?.keys?.p256dh,a=s?.keys?.auth;
     if(!allowedEndpoint(endpoint)||typeof p!=="string"||typeof a!=="string"||!/^[A-Za-z0-9_-]{87}$/.test(p)||!/^[A-Za-z0-9_-]{22}$/.test(a))return json({error:"Unsupported push subscription"},400,origin);
@@ -171,7 +194,7 @@ export default {
     if(existing&&(existing.origin!==origin||existing.auth!==a||existing.p256dh!==p))return json({error:"Subscription already registered"},409,origin);
     // Recover a device whose local token was cleared but whose push subscription survived.
     if(existing&&existing.token_hash!==hash)await env.DB.prepare("DELETE FROM subscriptions WHERE origin=? AND token_hash=? AND endpoint=? AND auth=?").bind(origin,existing.token_hash,endpoint,a).run();
-    await env.DB.prepare("INSERT INTO subscriptions(origin,token_hash,endpoint,p256dh,auth,created_at,updated_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(origin,token_hash) DO UPDATE SET endpoint=excluded.endpoint,p256dh=excluded.p256dh,auth=excluded.auth,updated_at=excluded.updated_at").bind(origin,hash,endpoint,p,a,now,now).run();
+    await env.DB.prepare("INSERT INTO subscriptions(origin,token_hash,endpoint,p256dh,auth,created_at,updated_at) VALUES (?,?,?,?,?,?,?) ON CONFLICT(origin,token_hash) DO UPDATE SET linked_player_id=CASE WHEN subscriptions.endpoint=excluded.endpoint THEN subscriptions.linked_player_id ELSE NULL END,device_kind=CASE WHEN subscriptions.endpoint=excluded.endpoint THEN subscriptions.device_kind ELSE NULL END,device_mode=CASE WHEN subscriptions.endpoint=excluded.endpoint THEN subscriptions.device_mode ELSE NULL END,linked_at=CASE WHEN subscriptions.endpoint=excluded.endpoint THEN subscriptions.linked_at ELSE NULL END,endpoint=excluded.endpoint,p256dh=excluded.p256dh,auth=excluded.auth,updated_at=excluded.updated_at").bind(origin,hash,endpoint,p,a,now,now).run();
     return json({enabled:true},200,origin);
    }
    if(path==="/unsubscribe"){await env.DB.prepare("DELETE FROM subscriptions WHERE origin=? AND token_hash=?").bind(origin,hash).run();return json({enabled:false},200,origin)}
