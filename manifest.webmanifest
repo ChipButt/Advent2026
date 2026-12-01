@@ -1,0 +1,19 @@
+{
+  "id": "./",
+  "name": "Elflympics 2026",
+  "short_name": "Elflympics",
+  "description": "The North Pole Winter Championship",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#0b2b2d",
+  "theme_color": "#0b2b2d",
+  "icons": [
+    {
+      "src": "./apple-touch-icon.png",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ]
+}
