@@ -904,7 +904,7 @@ function stopEntryDemo(){
  demoFrame?.remove();demoFrame=null;demoStage.classList.remove("is-ready");delete eventModal.dataset.warming;
  demoStep=0;demoPending=0;demoTotal=0;demoCaption=null;demoManual=false;demoAtGoal=false;updateDemoNav();
 }
-function demoKey(g,seed,target){return g.key+":"+seed+":"+target}
+function demoKey(g,seed,target){return g.key+":"+gameRelease(g)+":"+seed+":"+target}
 function makeWarmDemo(g,seed,target){
  const key=demoKey(g,seed,target),old=warmDemos.get(key);if(old){old.used=Date.now();return old;}
  const frame=document.createElement("iframe");frame.title="Actual gameplay demonstration";frame.tabIndex=-1;frame.setAttribute("sandbox","allow-scripts allow-same-origin");frame.referrerPolicy="same-origin";frame.setAttribute("aria-hidden","true");frame.dataset.game=g.key;frame.dataset.active="false";frame.className="demo-buffer";const [width,height]=demoSize(g.path||g.key);frame.style.setProperty("--demo-width",width+"px");frame.style.setProperty("--demo-height",height+"px");frame.dataset.demoWidth=String(width);frame.dataset.demoHeight=String(height);
@@ -915,6 +915,7 @@ function makeWarmDemo(g,seed,target){
  if(g.key==="christmas-village-hunt")query.set("tutorialBuild","village-maps-v8");
  if(g.key==="shift-in-maze")query.set("tutorialBuild","maze-treasure-long-move-v4");
  if(g.key==="present-stack")query.set("tutorialBuild","present-stack-powerups-v1");
+ query.set("elfRelease",gameRelease(g));
  frame.src="./games/"+encodeURIComponent(g.path||g.key)+"/"+(g.entry?encodeURIComponent(g.entry):"")+"?"+query;
  demoStage.prepend(frame);fitEntryDemo();
  record.timer=setTimeout(()=>{if(record===pendingDemo){pendingDemo=null;demoPending=0;updateDemoNav();if(!activeDemo){delete eventModal.dataset.warming;if(!eventModal.open&&state.selected?.step==="how")eventModal.showModal();$("demoLoading").textContent="The demonstration could not be loaded.";$("demoLoading").hidden=false;}}dropDemo(record);},45000);
@@ -1103,7 +1104,8 @@ function openEvent(game,day){
  if(!Number.isInteger(day)||!isOpen(day)||!eventFor(day)?.is_published||eventFor(day)?.game_key!==game.key){toast("This event has not unlocked yet.");return;}
  if(!workshop&&state.session?.user?.id&&!introCompleteFor(state.session.user)){openJudgeIntro(false);return;}
  if(!workshop&&!state.session){pendingAuthEvent={game,day};if($("eventDialog").open)$("eventDialog").close();openAuth();return;}
- state.selected={game,day,step:"how"};
+ state.selected={game,day,step:"how",release:latestRelease||loadedRelease||"initial"};
+ void checkRelease();
  $("eventEyebrow").textContent="EVENT "+String(day).padStart(2,"0");
  $("eventName").textContent=game.name;$("entryEmblem").innerHTML=eventGlyph(day);
  $("eventDescription").textContent=demoCaptions[game.key]||game.desc;
@@ -1210,6 +1212,7 @@ function openFrame(game,mode,day=null,attemptId=null,wordSaladPuzzle=null){
  if(game.key==="christmas-village-hunt")query.set("elfGameBuild","village-maps-v8");if(game.key==="word-salad")query.set("elfGameBuild","touch-2");if(game.key==="chimney-drop-in")query.set("elfGameBuild","chimney-v3");
  for(const [key,value] of Object.entries(state.race.options))if(value!==undefined)query.set(key,value);
  if(game.key==="shift-in-maze")query.set("mazeBuild","treasure-long-move-v4");
+ query.set("elfRelease",latestRelease||loadedRelease||"initial");
  $("raceFrame").src="./games/"+encodeURIComponent(game.path||game.key)+"/"+(game.entry?encodeURIComponent(game.entry):"")+"?"+query;
  $("eventDialog").close();$("raceDialog").showModal();
 }
@@ -1369,7 +1372,7 @@ async function finishedGame(event){
   r.celebrating=true;
   $("quitRace").disabled=true;
   const save=r.mode==="official"?(async()=>{
-   try{await rpc("complete_elf_race",{p_attempt_id:r.attemptId,p_score:score});r.saved=true;void loadPlayer().catch(()=>{});return null;}
+   try{await saveOfficialScore(r,score);r.saved=true;void loadPlayer().catch(()=>{});return null;}
    catch(e){return e;}
   })():Promise.resolve(null);
   await new Promise(resolve=>setTimeout(resolve,4800));
@@ -1385,7 +1388,7 @@ async function finishedGame(event){
  }
  displayRaceResults(r,score,payload.details);
  if(r.mode==="official"){
-  try{await rpc("complete_elf_race",{p_attempt_id:r.attemptId,p_score:score});r.saved=true;if(state.race===r)setRaceResultStatus("saved","Official result recorded");await loadPlayer();}
+  try{await saveOfficialScore(r,score);r.saved=true;if(state.race===r)setRaceResultStatus("saved","Official result recorded");await loadPlayer();}
   catch(e){if(state.race===r)setRaceResultStatus("error","Official result not saved: "+e.message+" Contact the organiser.");}
  }
  if(state.race===r)await refreshRaceResults(r);
@@ -1704,5 +1707,64 @@ document.head.append(familyStyle);
 window.addEventListener("storage",e=>{if(e.key===familyKey){try{const next=JSON.parse(e.newValue||"null");if(next?.token!==familyDevice?.token)location.reload();}catch(_){location.reload();}}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){familyLastHidden=Date.now();return;}if(familyPlay&&familyDevice&&!state.race&&!familyBusyFlag&&familyLastHidden&&Date.now()-familyLastHidden>60000)void openFamilyPicker();familyLastHidden=0;});
 
-boot().catch(e=>toast(e.message));
+
+// Release checks are read-only. Never reload a running app automatically:
+// iOS may suspend a background navigation and expose it on resume.
+const loadedRelease=document.querySelector('meta[name="elf-release"]')?.content||"";
+const loadedShell=document.querySelector('meta[name="elf-shell"]')?.content||"";
+let latestRelease=loadedRelease,latestShell=loadedShell,releaseCheck=null,lastReleaseCheck=0,pendingOfficialSaves=0;
+function gameRelease(g){
+ return state.selected?.game?.key===g.key&&state.selected.release?state.selected.release:latestRelease||loadedRelease||"initial";
+}
+function updateSafe(){
+ return !document.hidden&&state.view==="home"&&!state.race&&!officialStartBusy&&!pendingOfficialSaves&&!familyBusyFlag&&!familyAuthPending&&!document.querySelector("dialog[open]")&&!location.hash.includes("access_token");
+}
+let releaseButton=null;
+function paintReleaseUpdate(){
+ if(!releaseButton)return;
+ const available=!!loadedShell&&!!latestShell&&latestShell!==loadedShell;
+ const show=available&&updateSafe();
+ // Avoid touching layout or attributes on unchanged polling results.
+ if(releaseButton.hidden===show){releaseButton.hidden=!show;releaseButton.style.display=show?"block":"none";}
+}
+function checkRelease(force=false){
+ if(document.hidden||!loadedRelease)return Promise.resolve();
+ if(releaseCheck)return releaseCheck;
+ if(!force&&Date.now()-lastReleaseCheck<15000)return Promise.resolve();
+ lastReleaseCheck=Date.now();
+ releaseCheck=(async()=>{
+  const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6000);
+  try{
+   const response=await fetch("./release.json",{cache:"no-store",credentials:"same-origin",signal:controller.signal});
+   if(!response.ok)return;
+   const data=await response.json();
+   if(!/^[a-f0-9]{40}$/i.test(data?.release)||!/^[a-f0-9]{20}$/i.test(data?.shell))return;
+   latestRelease=data.release;latestShell=data.shell;
+   paintReleaseUpdate();
+  }catch(_){/* Offline or temporarily unavailable: keep current app and race. */}
+  finally{clearTimeout(timeout);}
+ })().finally(()=>{releaseCheck=null;});
+ return releaseCheck;
+}
+async function saveOfficialScore(r,score){
+ pendingOfficialSaves++;paintReleaseUpdate();
+ try{return await rpc("complete_elf_race",{p_attempt_id:r.attemptId,p_score:score});}
+ finally{pendingOfficialSaves--;paintReleaseUpdate();}
+}
+function installReleaseChecks(){
+ if(!loadedRelease||!loadedShell)return;
+ releaseButton=document.createElement("button");releaseButton.type="button";releaseButton.className="secondary";releaseButton.id="elfReleaseUpdate";releaseButton.textContent="Update available";releaseButton.hidden=true;
+ releaseButton.style.cssText="display:none;margin:8px auto 20px;width:auto;max-width:90%;";
+ document.querySelector("footer")?.after(releaseButton);
+ releaseButton.addEventListener("click",()=>{if(updateSafe()&&latestShell!==loadedShell)location.reload();});
+ const resume=()=>{if(!document.hidden){void checkRelease();paintReleaseUpdate();}};
+ window.addEventListener("pageshow",resume);window.addEventListener("focus",resume);window.addEventListener("online",resume);
+ document.addEventListener("visibilitychange",resume);
+ document.addEventListener("close",()=>setTimeout(paintReleaseUpdate,0),true);
+ document.addEventListener("click",()=>setTimeout(paintReleaseUpdate,0),true);
+ setInterval(()=>{if(!document.hidden){void checkRelease();paintReleaseUpdate();}},60000);
+ void checkRelease(true);
+}
+
+boot().catch(e=>toast(e.message)).finally(installReleaseChecks);
 })();
