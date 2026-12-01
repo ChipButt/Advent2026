@@ -38,7 +38,7 @@ const initial={skin:1,face:0,hair:0,hairColor:0,eyes:0,eyeColor:2,mouth:0,hat:0,
 function normalize(v){const result={...initial};if(v&&typeof v==='object'&&!Array.isArray(v)){for(const k of Object.keys(options)){const i=v[k];if(Number.isInteger(i)&&i>=0&&i<options[k].names.length)result[k]=i;}}return result;}
 let seq=0;
 const shade=(hex,a)=>'#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(hex.slice(i,i+2),16)+a))).toString(16).padStart(2,'0')).join('');
-function avatar(s,full=false,teamFlag=null){
+function avatar(s,full=false,teamFlag=null,preview=false){
 const id='elf'+(++seq), C=(k)=>options[k].colors[s[k]], sk=C('skin'),hc=C('hairColor'),ht=C('hatColor'),co=s.fullOutfit?C('fullColor'):C('outfitColor'),bg=C('bg'),ic=C('eyeColor'), ink='#35313b',g=n=>`url(#${id}-${n})`;
 const p=(d,f='none',st='none',w=1.8,op=1)=>`<path d="${d}" fill="${f}" stroke="${st}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
 const e=(x,y,rx,ry,f,st='none',w=1.5)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" stroke="${st}" stroke-width="${w}"/>`;
@@ -63,8 +63,10 @@ const legCol=coordinated?co:C('bottomColor');
 defs+=grad('leg',legCol,32,-38);
 const leg=g('leg');
 const mirror=(art)=>`<g transform="translate(320 0) scale(-1 1)">${art}</g>`;
+const motionLayer=(cls,x,y,art)=>`<g class="${cls}" style="--pivot:${x}px ${y}px">${art}</g>`;
 let legs='',shoes='',arms='',hands='',skirt='';
 for(let side of [-1,1]){
+const legStart=legs.length,shoeStart=shoes.length;
 const x=160+side*gap, k=x+side*2, a=x+side*3;
 let lw=bottom===2||bottom===8?thigh+4:bottom===5?thigh-2:thigh, cwLeg=bottom===8?calf+7:bottom===2?calf+4:calf, awLeg=bottom===8?ankleW+9:bottom===2?ankleW+3:ankleW; const ld=`M${x-lw} ${legTop} Q${x-lw-2} ${knee-24} ${k-cwLeg} ${knee} Q${k-cwLeg-1} ${knee+16} ${a-awLeg} ${ankle} L${a+awLeg} ${ankle} Q${k+cwLeg+1} ${knee+15} ${k+cwLeg} ${knee} Q${x+lw+2} ${knee-24} ${x+lw} ${legTop}Z`;
 let detail=p(`M${x-7} ${legTop+5} Q${k-8} ${knee} ${a-4} ${ankle-3}`,'none',shade(legCol,52),2.4,.55);
@@ -102,6 +104,16 @@ if(bootType===3){bd+=p('M-19 20 H33','none','#faf6e8',5)+p('M-9 -1 L13 12','none
 if(bootType===4){bd+=p('M-18 -21 H19 M-17 -14 H18','none',gold,3)+p('M-8 0 Q0 8 10 5 L7 1','none',gold,2)+p('M12 14 Q21 12 24 17','none',gold,2);}
 if(bootType===5){bd+=p('M-16 -3 q5 -5 10 0 t10 0 t10 0 M-15 16 q5 -5 10 0 t10 0 t10 0 t10 0','none','#fff1d5',2.6)+c(11,10,3,'#bf3e43')+c(20,14,2.5,'#67a860');}
 shoes+=local(p(sd,bootFill,ink,1.7)+clip('boot'+side,sd,bd)+(bootType===0?c(25,5,3.9,gold,'#96682a',1.3):''));
+if(preview&&full){
+ // Two overlapping segments ensure that stripes, shorts, bare skin and boots
+ // follow the same knee and hip joints without detaching from the costume.
+ // Paint the shin and boot first so the thigh always overlaps the knee seam.
+ const art=legs.slice(legStart),foot=shoes.slice(shoeStart),tag=side<0?'left':'right',overlap=9;
+ legs=legs.slice(0,legStart);shoes=shoes.slice(0,shoeStart);
+ const upperArt=clip('rig-upper-'+tag,`M0 0 H320 V${knee+overlap} H0Z`,art);
+ const lowerArt=clip('rig-lower-'+tag,`M0 ${knee-overlap} H320 V600 H0Z`,art);
+ legs+=motionLayer('elf-leg-motion elf-hip-'+tag,x,legTop,motionLayer('elf-leg-motion elf-knee-'+tag,k,knee,lowerArt+foot)+upperArt);
+}
 }
 
 const armD=`M${shoulderX-7} ${shoulderY+2} Q${shoulderX+upper} ${shoulderY-1} ${elbowX+upper} ${elbow-8} Q${elbowX+fore+4} ${elbow+9} ${wristX+fore} ${wrist} L${wristX-fore} ${wrist+1} Q${elbowX-fore-2} ${elbow+9} ${elbowX-upper} ${elbow-3} Q${shoulderX-upper} ${shoulderY+16} ${shoulderX-7} ${shoulderY+2}Z`;
@@ -112,10 +124,12 @@ if([8,9].includes(top)){
  let cuffY=shoulderY+(top===9?27:21), sleeveD=`M${shoulderX-8} ${shoulderY+2} Q${shoulderX+upper+(top===9?5:0)} ${shoulderY-4} ${elbowX+upper+(top===9?3:0)} ${cuffY-5} L${elbowX+upper-2} ${cuffY+3} Q${elbowX} ${cuffY+7} ${elbowX-upper} ${cuffY+1} Q${shoulderX-upper} ${shoulderY+16} ${shoulderX-8} ${shoulderY+2}Z`;
  armR=p(armD,skin,sl,1.6)+p(sleeveD,coat,cl,1.8)+clip('shortSleeve',sleeveD,p(`M${shoulderX+3} ${shoulderY+5} Q${elbowX+upper} ${cuffY-13} ${elbowX+upper-3} ${cuffY-3}`,'none',shade(co,50),2.2,.65));
 }
-arms=(s.held?'':armR)+mirror(armR);
+const freeArm=art=>motionLayer('elf-arm-motion elf-free-arm',320-shoulderX,shoulderY+5,mirror(art));
+const otherArm=art=>motionLayer('elf-arm-motion elf-other-arm',shoulderX,shoulderY+5,art);
+arms=preview?(s.held?'':otherArm(armR))+freeArm(armR):(s.held?'':armR)+mirror(armR);
 
 const handD=`M${wristX-fore+2} ${wrist-1} Q${wristX+fore-1} ${wrist-2} ${wristX+fore-1} ${handY+1} Q${wristX+fore+1} ${handY+11} ${wristX+3} ${handY+12} Q${wristX-4} ${handY+14} ${wristX-fore+1} ${handY+7} Q${wristX-fore-5} ${handY+2} ${wristX-fore+2} ${wrist-1}Z`;
-let handR=p(handD,handSkin,sl,1.6)+p(`M${wristX-fore+4} ${handY+2} q3 4 3 7`,'none',shade(sk,-36),1.2);hands=handR+mirror(handR);
+let handR=p(handD,handSkin,sl,1.6)+p(`M${wristX-fore+4} ${handY+2} q3 4 3 7`,'none',shade(sk,-36),1.2);hands=preview?otherArm(handR)+freeArm(handR):handR+mirror(handR);
 const nx=neck+1, ny=chin+5, neckBase=chin+17;
 let torsoD=`M${160-nx} ${ny} Q${160-shoulder*.68} ${shoulderY-7} ${160-shoulder} ${shoulderY+1} Q${160-chest} ${shoulderY+27} ${160-chest} ${shoulderY+34} Q${160-belly} ${waist-14} ${160-belly} ${waist} Q${160-hip-5} ${hem-2} ${160-hip} ${hem} Q160 ${hem+9} ${160+hip} ${hem} Q${160+hip+5} ${hem-2} ${160+belly} ${waist} Q${160+belly} ${waist-14} ${160+chest} ${shoulderY+34} Q${160+chest} ${shoulderY+27} ${160+shoulder} ${shoulderY+1} Q${160+shoulder*.68} ${shoulderY-7} ${160+nx} ${ny} Q160 ${neckBase} ${160-nx} ${ny}Z`;
 const underlyingTorso=top===10?p(torsoD,skin,sl,1.5):'';
@@ -236,8 +250,10 @@ const yL=side===-1?outer:inner,yR=side===-1?inner:outer;
 let browD=`M${x-10} ${yL} Q${x} ${(yL+yR)/2-arch} ${x+10} ${yR}`;
 facial+=p(browD,'none',hl,curved?2.3:3.1);
 if(!open){facial+=p(`M${x-10} ${y} Q${x} ${y-8} ${x+10} ${y}`,'none','#49313b',2.8);if(s.lashes)facial+=p(`M${x+side*9} ${y-1} l${side*5} -5`,'none','#49313b',2);continue}
+const eyeStart=facial.length;
 let eyeD=`M${x-12} ${y} Q${x} ${y-open*1.65} ${x+12} ${y} Q${x} ${y+open*1.45} ${x-12} ${y}Z`;
 facial+=e(x,y+1,13,open*.9+2,shade(sk,-18))+p(eyeD,'#fffaf1')+clip('eye'+side,eyeD,e(x+1,y+.4,6.8,8,shade(ic,-35))+e(x+1,y+.7,5.7,6.8,ic)+e(x+1,y,3.3,5,'#252733')+c(x+3,y-3,2.1,'#fff')+c(x-1,y+3,1,'#fff'))+p(`M${x-12} ${y} Q${x} ${y-open*1.65} ${x+12} ${y}`,'none','#49313b',s.lashes?2.7:2.1);if(s.lashes)for(let k=0;k<(s.lashes===2?3:2);k++)facial+=p(`M${x+side*(10-k*3)} ${y-2-k*3} q${side*3} -1 ${side*(5-k)} -${5+k}`,'none','#49313b',1.7);
+if(preview)facial=facial.slice(0,eyeStart)+motionLayer('elf-eyelid',x,y,facial.slice(eyeStart));
 }
 const m=mouthY, nose=p(`M157 ${noseY-9} Q151 ${noseY+1} 155 ${noseY+4} Q160 ${noseY+8} 166 ${noseY+3}`,'none',shade(sk,-49),1.8)+e(158,noseY-1,4,2,shade(sk,32));
 
@@ -372,9 +388,11 @@ case 6:scene=p('M0 214 Q80 182 160 208 T320 202 V530 H0Z','#9cbec0');for(let i=0
 case 7:scene=p('M0 249 Q82 216 160 248 T320 235 V530 H0Z','#edf6fa');for(let i=0;i<5;i++)scene+=pine(12+i*75,258,1.1,'#6a9a91');scene+=p(`M0 ${yBase-24} Q160 ${yBase-40} 320 ${yBase-24} V530 H0Z`,'#fffaf3');break;
 }
 for(let i=0;i<(s.bg===3?8:24);i++){let x=19+((i*71+33)%281),y=20+((i*61+17)%(full?484:280));snow+=i%4===0?star(x,y,3.2,'#f8ffff'):c(x,y,1.5+(i%3)*.4,'#f5ffff')}
-const silhouetteArt=back+body+(s.held?mirror(handR)+posedArm+heldArt+grip:hands)+head;
+const headMotion=art=>preview?motionLayer('elf-head-motion',160,chin-3,art):art;
+const silhouetteArt=headMotion(back)+body+(s.held?(preview?freeArm(handR):mirror(handR))+posedArm+heldArt+grip:hands)+headMotion(head);
+if(preview)return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${sole-488} 320 492" class="podium-elf-svg" aria-hidden="true" data-held="${s.held}" data-sole="${sole}"><defs>${defs}</defs>${motionLayer('elf-motion',160,sole,motionLayer('elf-reaction',160,waist,silhouetteArt))}</svg>`;
 
 return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${full?'0 0 320 530':'0 0 320 320'}" role="img" aria-label="Custom elf portrait" data-build="${s.build}" data-hair="${s.hair}" data-boots="${s.boots}" data-backdrop="${s.bg}" data-eyewear="${s.eyewear}" data-facial-hair="${s.facialHair}" data-freckles="${s.freckles}" data-earrings="${s.earrings}" data-held="${s.held}" data-top="${s.outfit}" data-bottom="${s.trousers}" data-top-colour="${s.outfitColor}" data-bottom-colour="${s.bottomColor}" data-full-outfit="${s.fullOutfit}" data-full-colour="${s.fullColor}" data-silhouette="${s.silhouette}" data-height="${s.height}" data-cheek="${cheek}" data-belly="${belly}" data-thigh="${thigh}" data-arm="${upper}" data-ankle="${ankleW}" data-sole="${sole}" data-eye-gap="${eyeGap}"><defs>${defs}</defs>${backdrop}<g clip-path="${g(full?'frame':'portrait')}">${scene}${snow}${window.ElfTeamFlag?.pole(teamFlag,full,false,sole)||""}${full?e(160,sole+7,65+Math.max(0,b)*6,8,shade(bg,-55)) : ''}${silhouetteArt}</g>${full?'':c(160,160,153,'none','#fff4dc',1.3)}</svg>`;
 }
 
-window.ElfAvatar=Object.freeze({normalize,defaults:()=>({...initial}),portrait:(v,flag)=>avatar(normalize(v),false,flag),full:(v,flag)=>avatar(normalize(v),true,flag)});})();
+window.ElfAvatar=Object.freeze({normalize,defaults:()=>({...initial}),portrait:(v,flag)=>avatar(normalize(v),false,flag),full:(v,flag)=>avatar(normalize(v),true,flag),celebration:(v,flag,variation=0)=>{const s=normalize(v);s.mouth=[2,1,8,16][((variation%4)+4)%4];s.eyes=variation%3===0?4:0;if(flag?.design&&window.ElfTeamFlag?.normalize(flag.design))s.held=3;return avatar(s,true,flag,true);}});})();
