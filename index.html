@@ -61,7 +61,7 @@ if (location.hostname === "chipbutt.github.io" && /^\/Advent2026\/?$/.test(locat
 #raceDialog.sweets-race #raceSettings[hidden],#raceDialog.sweets-race #raceHudMirror[hidden]{display:none!important}
 @media(max-width:350px){#raceDialog.sweets-race .race-head{grid-template-columns:minmax(0,1fr) 51px auto!important;gap:3px!important}#raceDialog.sweets-race .race-head #quitRace{font-size:11px!important;padding-inline:6px!important}}
 </style>
-<link rel="stylesheet" href="./assets/elflympics-ui/tab-polish-v2.css?v=approved-event-icons-v2">
+<link rel="stylesheet" href="./assets/elflympics-ui/tab-polish-v2.css?v=standings-calendar-2">
 <style id="mastheadButtonMatch">
 /* Both header actions share the profile button's approved Frost typography and dimensions. */
 .elf-w3.elf-frost-ui .masthead :is(#heroHow,#accountButton){
@@ -137,27 +137,26 @@ if (location.hostname === "chipbutt.github.io" && /^\/Advent2026\/?$/.test(locat
 </style>
 <style id="calendarDateTiles">
 /* Make the Advent date the headline, with the approved Fredoka typeface. */
-.elf-w3.elf-frost-ui #eventsView .all-events button{font-family:Fredoka,"Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif;min-height:194px;gap:6px}
-.elf-w3.elf-frost-ui #eventsView .all-events .tile-header{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;gap:0}
-.elf-w3.elf-frost-ui #eventsView .all-events .tile-date{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-width:0;padding:0 17px;color:#22663e}
-.elf-w3.elf-frost-ui #eventsView .all-events .day-number{font:650 clamp(21px,4.8vw,30px)/1 Fredoka,system-ui,sans-serif!important;letter-spacing:-.025em;font-variant-numeric:normal}
-.elf-w3.elf-frost-ui #eventsView .all-events .date-month{font:500 12px/1.1 Fredoka,system-ui,sans-serif;color:#244c3d;white-space:nowrap;letter-spacing:0}
-.elf-w3.elf-frost-ui #eventsView .all-events .tile-state{position:absolute;right:0;top:0;height:18px}
-.elf-w3.elf-frost-ui #eventsView .all-events .tile-state .elf-icon{width:17px;height:17px}
-.elf-w3.elf-frost-ui #eventsView .all-events strong{font:600 clamp(13px,2.8vw,16px)/1.14 Fredoka,system-ui,sans-serif!important;letter-spacing:0;overflow-wrap:normal;hyphens:auto;text-wrap:balance}
-.elf-w3.elf-frost-ui #eventsView .all-events small{font:600 13px/1.15 Fredoka,system-ui,sans-serif!important;letter-spacing:0;text-transform:none}
-.elf-w3.elf-frost-ui #eventsView .all-events .active-day small{color:#22663e!important}
-.elf-w3.elf-frost-ui #leaderboardEvents .event-card :is(.event-num,h3,p,.status){font-family:Fredoka,system-ui,sans-serif!important}
+.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events button{font-family:Fredoka,"Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif;min-height:194px;gap:6px}
+.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events .tile-header{position:relative;display:grid;grid-template-columns:minmax(0,1fr);justify-items:center;align-items:center;gap:0}
+.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events .tile-date{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;width:100%;min-width:0;padding:0 17px;color:#22663e}
+.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events .day-number{font:650 clamp(21px,4.8vw,30px)/1 Fredoka,system-ui,sans-serif!important;letter-spacing:-.025em;font-variant-numeric:normal}
+.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events .date-month{font:500 12px/1.1 Fredoka,system-ui,sans-serif;color:#244c3d;white-space:nowrap;letter-spacing:0}
+.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events .tile-state{position:absolute;right:0;top:0;height:18px}
+.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events .tile-state .elf-icon{width:17px;height:17px}
+.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events strong{font:600 clamp(13px,2.8vw,16px)/1.14 Fredoka,system-ui,sans-serif!important;letter-spacing:0;overflow-wrap:normal;hyphens:auto;text-wrap:balance}
+.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events small{font:600 13px/1.15 Fredoka,system-ui,sans-serif!important;letter-spacing:0;text-transform:none}
+.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events .active-day small{color:#22663e!important}
 @media(max-width:600px){
- .elf-w3.elf-frost-ui #eventsView .all-events button{min-height:166px;gap:5px}
- .elf-w3.elf-frost-ui #eventsView .all-events .day-number{font-size:22px!important}
- .elf-w3.elf-frost-ui #eventsView .all-events .date-month{font-size:10px}
- .elf-w3.elf-frost-ui #eventsView .all-events .tile-date{padding-inline:12px}
- .elf-w3.elf-frost-ui #eventsView .all-events .tile-state .elf-icon{width:14px;height:14px}
- .elf-w3.elf-frost-ui #eventsView .all-events strong{font-size:13px!important}
- .elf-w3.elf-frost-ui #eventsView .all-events small{font-size:12px!important}
+ .elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events button{min-height:166px;gap:5px}
+ .elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events .day-number{font-size:22px!important}
+ .elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events .date-month{font-size:10px}
+ .elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events .tile-date{padding-inline:12px}
+ .elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events .tile-state .elf-icon{width:14px;height:14px}
+ .elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events strong{font-size:13px!important}
+ .elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events small{font-size:12px!important}
 }
-@media(max-width:380px){.elf-w3.elf-frost-ui #eventsView .all-events .date-month{font-size:10px}.elf-w3.elf-frost-ui #eventsView .all-events .tile-date{padding-inline:0}.elf-w3.elf-frost-ui #eventsView .all-events .tile-state{right:-1px}}
+@media(max-width:380px){.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events .date-month{font-size:10px}.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events .tile-date{padding-inline:0}.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events .tile-state{right:-1px}}
 </style>
 <script src="./games/shared/elf-confirm.js?v=1"></script>
 <style id="attemptNoticeAndButtonFinish">
@@ -206,7 +205,7 @@ if (location.hostname === "chipbutt.github.io" && /^\/Advent2026\/?$/.test(locat
     </div>
   </section>
   <section class="view" id="eventsView" hidden><div class="page-banner"><span class="kicker">THE NORTH POLE · WINTER GAMES</span><h1>The event calendar</h1><p hidden>A new event unlocks every day from 1 December. Past events stay open until Christmas Eve.</p></div><div class="wrap content"><div id="allEvents" class="all-events"></div></div></section>
-  <section class="view" id="standingsView" hidden><div class="page-banner"><span class="kicker">LIVE CHAMPIONSHIP</span><h1><span class="elf-icon elf-icon--trophy" aria-hidden="true"></span>Overall standings</h1></div><div class="wrap content"><p id="standingsInfo" role="status"></p><div id="overallTable" class="table-wrap"></div><div class="section-title section-gap"><h2><span class="elf-icon elf-icon--standings" aria-hidden="true"></span>Event leaderboards</h2></div><div id="leaderboardEvents" class="event-grid"></div></div></section>
+  <section class="view" id="standingsView" hidden><div class="page-banner"><span class="kicker">LIVE CHAMPIONSHIP</span><h1><span class="elf-icon elf-icon--trophy" aria-hidden="true"></span>Overall standings</h1></div><div class="wrap content"><p id="standingsInfo" role="status"></p><div id="overallTable" class="table-wrap"></div><div class="section-title section-gap"><h2><span class="elf-icon elf-icon--standings" aria-hidden="true"></span>Event leaderboards</h2></div><div id="leaderboardEvents" class="all-events"></div></div></section>
   <section class="view" id="profileView" hidden><div class="page-banner"><span class="kicker">YOUR ELFLYMPICS</span><h1><span class="elf-icon elf-icon--profile" aria-hidden="true"></span>Competitor profile</h1></div><div class="wrap content"><div id="profileContent"></div></div></section>
  </main>
  <nav class="bottom-nav" aria-label="Main navigation"><button class="active" data-nav="home" type="button"><span class="nav-mark"><span class="elf-icon elf-icon--home" aria-hidden="true"></span></span><span class="nav-label">Home</span></button><button data-nav="events" type="button"><span class="nav-mark"><span class="elf-icon elf-icon--events" aria-hidden="true"></span></span><span class="nav-label">Events</span></button><button data-nav="standings" type="button"><span class="nav-mark"><span class="elf-icon elf-icon--standings" aria-hidden="true"></span></span><span class="nav-label">Standings</span></button><button data-nav="profile" type="button"><span class="nav-mark"><span class="elf-icon elf-icon--profile" aria-hidden="true"></span></span><span class="nav-label">Profile</span></button></nav>
@@ -232,7 +231,7 @@ if (location.hostname === "chipbutt.github.io" && /^\/Advent2026\/?$/.test(locat
  <section id="raceResultBoard" class="race-result-board" aria-labelledby="raceBoardHeading"><div class="race-result-board-head"><div class="race-result-board-title"><span class="elf-icon elf-icon--standings" aria-hidden="true"></span><h3 id="raceBoardHeading">Event leaderboard</h3></div><button class="secondary" type="button" id="raceResultsRefresh" aria-label="Refresh standings">Refresh</button></div><div id="raceResultsTable" class="table-wrap" aria-live="polite"></div></section>
 </div></section></dialog>
 <dialog id="sharedRaceSettingsDialog" aria-labelledby="sharedSettingsTitle"><div class="shared-settings-panel"><header class="shared-settings-header"><h2 id="sharedSettingsTitle">Settings</h2><button id="sharedSettingsClose" type="button" aria-label="Close settings">×</button></header><button id="sharedHowTo" class="primary" type="button">How to play</button><label class="shared-sound-row" for="sharedSoundCheck"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M4 12h6l7-6v20l-7-6H4z" fill="currentColor"/><g id="sharedSpeakerWaves" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M21 11q5 5 0 10M25 7q9 9 0 18"/></g><g id="sharedSpeakerMute" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" hidden><path d="m21 12 8 8m0-8-8 8"/></g></svg><span>Sound <strong id="sharedSoundState">On</strong></span><input id="sharedSoundCheck" type="checkbox" aria-label="Sound on or off"></label></div></dialog>
-<dialog id="boardDialog" class="dialog"><div class="modal"><button class="close" data-close="boardDialog" type="button" aria-label="Close">×</button><span class="kicker dark">EVENT STANDINGS</span><h2 id="boardTitle"></h2><div id="eventTable" class="table-wrap"></div><p class="notice">Equal results share the same place and the same event points. Rankings stay provisional until Christmas Eve.</p></div></dialog>
+<dialog id="boardDialog" class="dialog"><div class="modal"><button class="close" data-close="boardDialog" type="button" aria-label="Close">×</button><span class="kicker dark">EVENT STANDINGS</span><h2 id="boardTitle"></h2><div id="eventTable" class="table-wrap"></div></div></dialog>
 <dialog id="howDialog" class="dialog"><div class="modal"><button class="close" data-close="howDialog" type="button" aria-label="Close">×</button><span class="kicker dark">HOW THE ELFLYMPICS WORK</span><h2>24 days. One champion.</h2><p>Each day from 1–24 December a new event opens. You can practise unlocked games without limit.</p><p>You get one official race per event each UK calendar day. Starting a race uses that day's attempt. Your latest official attempt counts — even if the result is worse than before.</p><p>All unlocked events remain playable until the competition finishes on Christmas Eve. Players tie when their results or total championship points are equal.</p><p>Each event is worth up to 100 championship points. Points are based on your rank among completed official results: first receives 100, and an untied last place receives 1. Ties share points. Unfinished or missing results earn zero. Points change as new results arrive; the maximum overall score is 2,400.</p><button class="primary full" data-close="howDialog" type="button"><span class="elf-icon elf-icon--unlocked" aria-hidden="true"></span>Got it</button></div></dialog>
 <dialog id="judgeIntroDialog" aria-labelledby="welcomeTitle">
   <div class="welcome-stage" id="welcomeStage">
@@ -273,5 +272,5 @@ if (location.hostname === "chipbutt.github.io" && /^\/Advent2026\/?$/.test(locat
     </nav>
   </section>
 </dialog><div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="./config.js?v=live-test-1"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=2-clean-source" defer></script><script src="./games/jigsaw/scoring.js?v=1" defer></script><script src="./games/jigsaw/catalog.js?v=1" defer></script><script src="./games/jigsaw/picker.js?v=1" defer></script><script src="./assets/elf-avatar/renderer.js?v=54" defer></script><script src="./app.js?v=live-cookie13-avatar54-default" defer></script>
+<script src="./config.js?v=live-test-1"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=2-clean-source" defer></script><script src="./games/jigsaw/scoring.js?v=1" defer></script><script src="./games/jigsaw/catalog.js?v=1" defer></script><script src="./games/jigsaw/picker.js?v=1" defer></script><script src="./assets/elf-avatar/renderer.js?v=54" defer></script><script src="./app.js?v=standings-calendar-2" defer></script>
 </body></html>

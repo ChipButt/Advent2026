@@ -35,13 +35,13 @@
 #overallTable tr.me td:nth-child(2){box-shadow:inset 3px 0 #2a784d}
 .elf-w3.elf-frost-ui #overallTable .empty{background:none!important;border:0!important;border-image:none!important;border-radius:0!important;padding:14px!important}
 .elf-w3.elf-frost-ui #eventsView :is(.calendar-caption,.section-subtle,.section-title,.day-number,.event-num){color:#22663e!important}
-.elf-w3.elf-frost-ui #eventsView .all-events button:nth-child(3n+1){border-image-source:var(--frost-panel-red,var(--frost-panel))!important}
-.elf-w3.elf-frost-ui #eventsView .all-events button:nth-child(3n+2){border-image-source:var(--frost-panel-green,var(--frost-panel))!important}
-.elf-w3.elf-frost-ui #eventsView .all-events button:nth-child(3n){border-image-source:var(--frost-panel-gold,var(--frost-panel))!important}
-.elf-w3.elf-frost-ui #eventsView .all-events button:disabled{filter:drop-shadow(0 3px 3px #163a4c35)!important;opacity:.72!important}
-.elf-w3.elf-frost-ui #eventsView .all-events button strong{color:#194b37!important;text-shadow:0 1px #ffffff66}
-.elf-w3.elf-frost-ui #eventsView .all-events button small{color:#244c3d!important}
-.elf-w3.elf-frost-ui #eventsView .all-events .tile-emblem{background:#ffffff95!important;color:#215c3b!important;border-color:#ffffffb0!important}
+.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events button:nth-child(3n+1){border-image-source:var(--frost-panel-red,var(--frost-panel))!important}
+.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events button:nth-child(3n+2){border-image-source:var(--frost-panel-green,var(--frost-panel))!important}
+.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events button:nth-child(3n){border-image-source:var(--frost-panel-gold,var(--frost-panel))!important}
+.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events button:disabled{filter:drop-shadow(0 3px 3px #163a4c35)!important;opacity:.72!important}
+.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events button strong{color:#194b37!important;text-shadow:0 1px #ffffff66}
+.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events button small{color:#244c3d!important}
+.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events .tile-emblem{background:#ffffff95!important;color:#215c3b!important;border-color:#ffffffb0!important}
 .elf-w3.elf-frost-ui #profileView .profile-card{padding:23px 18px 16px}
 .profile-name-details{margin:12px 0;border:1px solid #9cbfd4;border-radius:10px;background:#f4fbff;color:#23415d}
 .profile-name-details summary{cursor:pointer;list-style:none;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px;font-weight:750}
@@ -97,13 +97,13 @@
 #overallTable th:last-child,#overallTable td:last-child{border-right:0!important}
 #overallTable td{border-bottom-color:#b4cbda!important}
 #overallTable tr:last-child td{border-bottom:0!important}
-.elf-w3.elf-frost-ui #eventsView .all-events button:nth-child(n){border-image-source:var(--calendar-panel,var(--frost-panel))!important}
-#eventsView .all-events button[data-tone="red"]{--calendar-panel:var(--frost-panel-red,var(--frost-panel))}
-#eventsView .all-events button[data-tone="green"]{--calendar-panel:var(--frost-panel-green,var(--frost-panel))}
-#eventsView .all-events button[data-tone="gold"]{--calendar-panel:var(--frost-panel-gold,var(--frost-panel))}
-#eventsView .all-events button[data-tone="ice"]{--calendar-panel:var(--frost-panel)}
-.elf-w3.elf-frost-ui #eventsView .all-events button:disabled{opacity:.87!important}
-.elf-w3.elf-frost-ui #eventsView .all-events button strong{color:#213a2e!important;text-shadow:0 1px #ffffff90}
+.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events button:nth-child(n){border-image-source:var(--calendar-panel,var(--frost-panel))!important}
+:is(#eventsView,#standingsView) .all-events button[data-tone="red"]{--calendar-panel:var(--frost-panel-red,var(--frost-panel))}
+:is(#eventsView,#standingsView) .all-events button[data-tone="green"]{--calendar-panel:var(--frost-panel-green,var(--frost-panel))}
+:is(#eventsView,#standingsView) .all-events button[data-tone="gold"]{--calendar-panel:var(--frost-panel-gold,var(--frost-panel))}
+:is(#eventsView,#standingsView) .all-events button[data-tone="ice"]{--calendar-panel:var(--frost-panel)}
+.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events button:disabled{opacity:.87!important}
+.elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events button strong{color:#213a2e!important;text-shadow:0 1px #ffffff90}
 .elf-w3.elf-frost-ui #raceDialog.results-active .race-head #raceTitle{font:750 clamp(12px,3.5vw,19px)/1.12 system-ui,sans-serif!important;color:#23415d!important}
 .elf-w3.elf-frost-ui #raceDialog.results-active .race-head #raceType{font:650 clamp(8px,2.1vw,10px)/1.1 system-ui,sans-serif!important;color:#426882!important}
 .elf-w3.elf-frost-ui #raceDialog .race-results .race-result-stats{border-image-source:var(--frost-panel-green,var(--frost-panel))!important}
@@ -134,13 +134,40 @@
 .event-sprite{display:none;width:100%;height:100%;aspect-ratio:1;flex:none;background-image:url("./elflympics-icons-atlas.png");background-repeat:no-repeat;background-size:600% 400%;background-position:var(--event-sprite-x) var(--event-sprite-y)}
 html.event-sprites-ready .event-sprite{display:block}
 html.event-sprites-ready .event-glyph-fallback{display:none!important}
-html.event-sprites-ready .elf-w3.elf-frost-ui #eventsView .all-events .tile-emblem,
+html.event-sprites-ready .elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events .tile-emblem,
 html.event-sprites-ready .elf-w3.elf-frost-ui #homeView .clubhouse-today .clubhouse-event-mark,
 html.event-sprites-ready .elf-w3.elf-frost-ui .event-emblem,
 html.event-sprites-ready .elf-w3.elf-frost-ui .entry-emblem,
 html.event-sprites-ready .elf-w3.elf-frost-ui .race-result-emblem{background:transparent!important;border-color:transparent!important;box-shadow:none!important;border-radius:0!important;padding:0!important;overflow:visible}
-html.event-sprites-ready .elf-w3.elf-frost-ui #eventsView .all-events .tile-emblem{width:clamp(54px,17vw,90px)!important;height:clamp(54px,17vw,90px)!important;flex-shrink:0}
+html.event-sprites-ready .elf-w3.elf-frost-ui :is(#eventsView,#standingsView) .all-events .tile-emblem{width:clamp(54px,17vw,90px)!important;height:clamp(54px,17vw,90px)!important;flex-shrink:0}
 html.event-sprites-ready .elf-w3.elf-frost-ui #homeView .clubhouse-today .clubhouse-event{grid-template-columns:64px minmax(0,1fr)}
 html.event-sprites-ready .elf-w3.elf-frost-ui #homeView .clubhouse-today .clubhouse-event-mark{width:64px;height:64px}
 html.event-sprites-ready .elf-w3.elf-frost-ui .race-result-emblem{width:70px;height:70px}
 @media(max-width:600px){html.event-sprites-ready .elf-w3.elf-frost-ui .race-result-emblem{width:54px;height:54px}}
+
+/* Shared event leaderboard: fit the actual panel, including phone widths. */
+.elf-w3.elf-frost-ui #boardDialog{box-sizing:border-box;width:min(680px,calc(100% - 16px));max-width:calc(100% - 16px);min-width:0;overflow-x:hidden}
+.elf-w3.elf-frost-ui #boardDialog .modal{width:100%;min-width:0;max-width:100%;padding-inline:clamp(9px,3vw,24px);box-sizing:border-box}
+.elf-w3.elf-frost-ui #eventTable.table-wrap{width:100%;max-width:100%;min-width:0;box-sizing:border-box;overflow:hidden;padding:0!important;border:1px solid #b4ccdc!important;border-image:none!important;border-radius:10px!important;background:#f3f9fd!important}
+.elf-w3.elf-frost-ui :is(#eventTable,#raceResultsTable) table{width:100%!important;max-width:100%;min-width:0!important;table-layout:fixed!important;border-collapse:collapse;font:500 clamp(11px,3.2vw,15px)/1.25 Fredoka,system-ui,sans-serif}
+.elf-w3.elf-frost-ui :is(#eventTable,#raceResultsTable) :is(th,td){min-width:0;white-space:normal!important;overflow-wrap:anywhere;word-break:normal;padding:7px clamp(2px,1vw,8px)!important;vertical-align:middle;text-align:center;box-sizing:border-box;color:#23415d!important}
+.elf-w3.elf-frost-ui :is(#eventTable,#raceResultsTable) th{font:600 clamp(10px,2.8vw,13px)/1.2 Fredoka,system-ui,sans-serif!important;background:#c5e0f0!important;text-transform:none!important;letter-spacing:0!important}
+.elf-w3.elf-frost-ui :is(#eventTable,#raceResultsTable) th:nth-child(1){width:16%}
+.elf-w3.elf-frost-ui :is(#eventTable,#raceResultsTable) th:nth-child(2){width:42%}
+.elf-w3.elf-frost-ui :is(#eventTable,#raceResultsTable) th:nth-child(3){width:22%}
+.elf-w3.elf-frost-ui :is(#eventTable,#raceResultsTable) th:nth-child(4){width:20%}
+.elf-w3.elf-frost-ui :is(#eventTable,#raceResultsTable) :is(th,td):nth-child(2){text-align:left}
+.elf-w3.elf-frost-ui :is(#eventTable,#raceResultsTable) td:nth-child(n+3){font-variant-numeric:tabular-nums}
+.elf-w3.elf-frost-ui :is(#eventTable,#raceResultsTable) td{border-bottom:1px solid #b4ccdc!important}
+.elf-w3.elf-frost-ui :is(#eventTable,#raceResultsTable) tr:last-child td{border-bottom:0!important}
+.elf-w3.elf-frost-ui :is(#eventTable,#raceResultsTable) tr.me{background:#d4e9f5!important}
+.elf-w3.elf-frost-ui :is(#eventTable,#raceResultsTable) .rank-cell{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px;min-width:0}
+.elf-w3.elf-frost-ui :is(#eventTable,#raceResultsTable) .rank-cell .elf-icon{width:clamp(15px,5vw,23px);height:clamp(15px,5vw,23px);flex:none}
+.elf-w3.elf-frost-ui :is(#eventTable,#raceResultsTable) .rank-cell .tie-mark{width:12px;height:12px;flex:none}
+.elf-w3.elf-frost-ui :is(#eventTable,#raceResultsTable,#overallTable) .avatar-name{min-width:0;max-width:100%;gap:4px}
+.elf-w3.elf-frost-ui :is(#eventTable,#raceResultsTable,#overallTable) .avatar-name>span:last-child{min-width:0;overflow-wrap:anywhere}
+.elf-w3.elf-frost-ui :is(#eventTable,#raceResultsTable,#overallTable) .avatar-name :is(.competitor-avatar,.elf-icon){width:clamp(19px,6vw,32px);height:clamp(19px,6vw,32px);flex:none}
+.elf-w3.elf-frost-ui #raceResultsTable.table-wrap{overflow:hidden}
+#standingsInfo:empty{display:none}
+#leaderboardEvents .empty{grid-column:1/-1}
+@media(max-width:380px){.elf-w3.elf-frost-ui #boardDialog .modal{padding-inline:9px}.elf-w3.elf-frost-ui #leaderboardEvents small{font-size:11px!important}}
