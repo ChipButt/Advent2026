@@ -1,4 +1,4 @@
-import {shapes,names,colors,gridSize,roundSeconds,frostRadius,frostCorners,icingInset,bakeScore,bakeZones,standards,coverage,makeOrder,createOfficialOrderStream,createOrderStream,orderSignature,newCookie,cells,brush,place,inside,evaluate} from './engine.mjs?v=cookie11';
+import {shapes,names,colors,gridSize,roundSeconds,frostRadius,frostCorners,icingInset,bakeScore,bakeZones,standards,roundPoints,coverage,makeOrder,createOfficialOrderStream,createOrderStream,orderSignature,newCookie,cells,brush,place,inside,evaluate} from './engine.mjs?v=cookie12';
 function portrait(kind){
   const skin=kind==='santa'?'#f3bf9e':kind==='reindeer'?'#c99065':kind==='snow'?'#fff2e4':'#f2bb93';
   const hat=kind==='santa'?'#bb433e':kind==='snow'?'#3d6a68':'#268367';
@@ -60,7 +60,7 @@ import {createCookieFX} from './cookie-fx.mjs?v=1';
   if(colors[kind])return `<span class="frost-swatch" style="--swatch:${colors[kind]}"></span>`;
   if(kind==="sprinkles")return '<svg viewBox="0 0 36 36"><g stroke-width="4" stroke-linecap="round"><path d="M5 9l7 4m12 12 6 4" stroke="#eb5668"/><path d="M20 4l-3 7M7 26l6-5" stroke="#64bd88"/><path d="M22 16l7-5" stroke="#efb747"/><path d="M15 29l2-6" stroke="#699de9"/></g></svg>';
   if(kind==="chocolate")return '<svg viewBox="0 0 36 36"><path d="M4 27Q5 16 13 14Q18 11 18 4Q21 13 28 17Q33 21 32 27Q18 35 4 27Z" fill="#6b3828" stroke="#47271e" stroke-width="2"/><path d="M8 24q3-7 10-10" stroke="#a46c48" stroke-width="3" fill="none"/></svg>';
-  if(kind==="gummy")return '<svg viewBox="0 0 36 36"><g fill="#e85d69" stroke="#a73a46" stroke-width="1.3"><circle cx="12" cy="7" r="4"/><circle cx="24" cy="7" r="4"/><circle cx="18" cy="13" r="9"/><ellipse cx="18" cy="24" rx="9" ry="10"/><circle cx="8" cy="21" r="4"/><circle cx="28" cy="21" r="4"/><circle cx="12" cy="31" r="4"/><circle cx="24" cy="31" r="4"/></g><ellipse cx="15" cy="12" rx="3" ry="4" fill="#ffb0ab"/></svg>';
+  if(kind==="gummy")return '<svg viewBox="0 0 36 36"><g fill="#e85d69" stroke="#512941" stroke-width="1.8"><circle cx="12" cy="7" r="4"/><circle cx="24" cy="7" r="4"/><circle cx="18" cy="13" r="9"/><ellipse cx="18" cy="24" rx="9" ry="10"/><circle cx="8" cy="21" r="4"/><circle cx="28" cy="21" r="4"/><circle cx="12" cy="31" r="4"/><circle cx="24" cy="31" r="4"/></g><ellipse cx="15" cy="12" rx="3" ry="4" fill="#ffb0ab"/></svg>';
   return '<svg viewBox="0 0 36 36"><path d="M18 2l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2Z" fill="#ffd261" stroke="#c68b36" stroke-width="2"/></svg>';
  }
  function orderDescription(o){
@@ -128,11 +128,11 @@ import {createCookieFX} from './cookie-fx.mjs?v=1';
   card.className="completedReceipt"+(front?" receiptFront":" receiptBehind")+(r.accepted?"":" receiptRejected");
   if(!front){card.setAttribute("aria-hidden","true");return card;}
   const pct=n=>Math.floor(n*100)+"%";
-  const rows=[["Shape",r.shape+"/20"],["Bake",r.bake+"/25"],["Frost "+pct(r.coverage.correct),r.frost+"/25"],["Sprinkles "+pct(r.coverage.sprinkles),r.sprinkle+"/10"],["Sweets",r.sweets+"/20"]];
+  const rows=[["Shape",r.shape+"/20"],["Bake",r.bake+"/25"],["Frost "+pct(r.coverage.correct),r.frost+"/25"],[r.sprinklesRequested?"Sprinkles "+pct(r.coverage.sprinkles):"No sprinkles · "+pct(r.coverage.sprinkles),r.sprinkle+"/10"],["Sweets",r.sweets+"/20"]];
   card.innerHTML='<div class="completedReceiptHead"><b>ORDER #'+String(number).padStart(2,"0")+'</b><span>'+customer+'</span></div>'+
    '<div class="completedReceiptScore"><strong>'+r.points+'<small> PTS</small></strong><div><b>'+r.quality+'%</b><span>'+ (r.accepted?"ACCEPTED":"REJECTED")+'</span></div></div>'+
    '<div class="completedReceiptMarks">'+rows.map(([label,value])=>'<div><span>'+label+'</span><b>'+value+'</b></div>').join("")+'</div>'+
-   '<div class="completedReceiptNote">'+(r.accepted?(r.improvement?"Improve: "+r.improvement:"Perfect cookie!"):(r.reasons[0]||"Accuracy"))+'</div>';
+   '<div class="completedReceiptNote">'+(r.accepted?(r.improvement?"Next time: "+r.improvement:"Great cookie!"):(r.reasons[0]||"Accuracy"))+'</div>';
   card.setAttribute("aria-label","Order "+number+", "+r.points+" points, "+r.quality+" percent accuracy, "+(r.accepted?"accepted":"rejected"));
   return card;
  }
@@ -149,13 +149,13 @@ import {createCookieFX} from './cookie-fx.mjs?v=1';
  }
  function serveReward(r){
   if(demo)return;
-  if(!r.accepted){audio.play('error',{volume:.13,duration:.18});return;}
+  if(!r.accepted){audio.play('select',{volume:.10});return;}
   const receipt=$("receiptStack").querySelector(".receiptFront");
   if(receipt)receipt.classList.add(r.quality===100?"receiptPerfect":"receiptEarned");
   audio.play(r.quality===100?'counter-bell':'success',{volume:r.quality===100?.30:.22,duration:r.quality===100?.65:.30});
  }
  function serve(){
-  const r=evaluate(order,cookie);results.push(r);score+=r.points;if(r.accepted)accepted++;index++;last=r;
+  const r=evaluate(order,cookie);results.push(r);score=roundPoints(score+r.points);if(r.accepted)accepted++;index++;last=r;
   renderReceipts();
   newOrder();
   serveReward(r);
@@ -196,7 +196,12 @@ import {createCookieFX} from './cookie-fx.mjs?v=1';
  function sweet(t,i){
   const x=t.x*W,y=t.y*H,r=W*.027;
   if(t.kind==="chocolate"){ctx.fillStyle="#693b29";ctx.beginPath();ctx.moveTo(x-r,y+r*.7);ctx.quadraticCurveTo(x-r,y-r*.5,x,y-r*1.2);ctx.quadraticCurveTo(x+r,y-r*.4,x+r,y+r*.7);ctx.quadraticCurveTo(x,y+r*1.3,x-r,y+r*.7);ctx.fill();disk(x-r*.24,y-r*.25,r*.24,"#a16a49");}
-  else if(t.kind==="gummy"){const palette=["#f66d79","#ffbf56","#7cc86f","#b58bdf"],c=palette[i%4];disk(x-r*.43,y-r*.77,r*.38,c);disk(x+r*.43,y-r*.77,r*.38,c);disk(x,y-r*.25,r*.64,c);disk(x,y+r*.45,r*.75,c);disk(x-r*.65,y+r*.35,r*.31,c);disk(x+r*.65,y+r*.35,r*.31,c);disk(x-r*.36,y+r*1.02,r*.34,c);disk(x+r*.36,y+r*1.02,r*.34,c);disk(x-r*.2,y-r*.44,r*.19,"#ffffff88");}
+  else if(t.kind==="gummy"){const palette=["#f66d79","#ffbf56","#7cc86f","#b58bdf"],c=palette[i%4];
+   const parts=[[-.43,-.77,.38],[.43,-.77,.38],[0,-.25,.64],[0,.45,.75],[-.65,.35,.31],[.65,.35,.31],[-.36,1.02,.34],[.36,1.02,.34]];
+   // Light rim and dark outline separate every bear from all icing colours.
+   ctx.save();ctx.beginPath();for(const [dx,dy,rr] of parts){ctx.moveTo(x+(dx+rr)*r,y+dy*r);ctx.arc(x+dx*r,y+dy*r,rr*r,0,Math.PI*2);}
+   ctx.strokeStyle="#fff7d9";ctx.lineWidth=r*.32;ctx.stroke();ctx.strokeStyle="#512941";ctx.lineWidth=r*.18;ctx.stroke();ctx.fillStyle=c;ctx.fill();
+   disk(x-r*.2,y-r*.44,r*.19,"#ffffffbb");disk(x-r*.22,y-r*.17,r*.065,"#512941");disk(x+r*.22,y-r*.17,r*.065,"#512941");ctx.restore();}
   else {ctx.fillStyle="#ffd45f";ctx.strokeStyle="#b67d30";ctx.lineWidth=2;ctx.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r2=k%2?r*.48:r*1.12;const px=x+Math.cos(a)*r2,py=y+Math.sin(a)*r2;k?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath();ctx.fill();ctx.stroke();}
  }
  function shapePathOn(target,shape){
@@ -291,7 +296,7 @@ import {createCookieFX} from './cookie-fx.mjs?v=1';
   await d.say("Choose the requested sweets and tap to add the right amount.",'[data-ingredient="chocolate"]');await select("chocolate");
   for(const [x,y] of [[.5,.25],[.37,.51],[.63,.51]])await d.press(canvas,100,pt(x,y));
   await d.say("Tap Serve Cookie. Accuracy earns more points than rushing imperfect cookies.","#mainBtn");await d.tapAction("#mainBtn",()=>$("mainBtn").click());await d.wait(180);
-  await d.say("Your completed order receipt shows points and accuracy. New receipts stack on top.","#receiptStack");
+  await d.say("Your receipt rewards accuracy. Small mistakes still earn points; the closer you match the order, the higher your score.","#receiptStack");
   await d.say("Keep checking the next order: different cookies need different cutters, colours and sweets.","#orderPreview");
  });
 })();
