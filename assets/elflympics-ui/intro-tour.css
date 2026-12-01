@@ -16,3 +16,6 @@
 #introJudgeSpeech{white-space:pre-line}
 #introStage[data-long-speech="true"] .intro-dialogue{height:calc(9em + 1.5rem + 6px)}
 #introStage:not([data-long-speech="true"]) .intro-dialogue{height:calc(6.4em + 1.5rem + 6px)}
+
+/* Actual approved event screenshots: scale the entire image, never crop or scroll. */
+#introFeatureCard .intro-cookie-screenshot{display:block;width:100%;height:100%;max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain;object-position:center;pointer-events:none;filter:drop-shadow(0 4px 8px #05162383);}
