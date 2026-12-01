@@ -1,31 +1,22 @@
-name: Preserve approved Cookie Creation screenshots
+name: Verify approved intro screenshots
 on:
   push:
     branches: [qa-cookie-intro-screenshots-20261201]
 permissions:
-  contents: write
-  actions: read
+  contents: read
 jobs:
-  preserve:
+  verify:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: assets/elflympics-ui
-          sparse-checkout-cone-mode: true
-      - uses: actions/download-artifact@v4
+          sparse-checkout: qa-verify-intro.cjs
+          sparse-checkout-cone-mode: false
+      - run: npm install --no-save playwright
+      - run: node qa-verify-intro.cjs
+      - uses: actions/upload-artifact@v4
         with:
-          name: cookie-entry-screenshots
-          run-id: 46623781527
-          github-token: ${{ github.token }}
-          path: approved
-      - run: |
-          cp approved/how-to-play.png assets/elflympics-ui/intro-cookie-arrows.png
-          cp approved/practice-and-event-attempt.png assets/elflympics-ui/intro-cookie-attempts.png
-          sha256sum assets/elflympics-ui/intro-cookie-{arrows,attempts}.png
-          git add assets/elflympics-ui/intro-cookie-{arrows,attempts}.png
-          git config user.name 'github-actions[bot]'
-          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
-          git commit -m 'Preserve exact approved screenshots from QA artifact'
-          git push origin HEAD:qa-cookie-intro-screenshots-20261201
+          name: verified-intro-slides
+          path: screenshots/
+          retention-days: 3
