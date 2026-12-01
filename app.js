@@ -528,13 +528,6 @@ function openAvatarEditor(){
  avatarDialog.innerHTML='<div class="avatar-dialog-head"><h2>Edit My Elf</h2><button type="button" class="secondary" id="avatarClose">Close</button></div><iframe id="avatarFrame" title="Elf avatar dressing room" src="./assets/elf-avatar/index.html?v=6-compact"></iframe>';
  avatarEditFrame=$("avatarFrame");$("avatarClose").onclick=closeAvatarEditor;avatarDialog.showModal();
 }
-function addAvatarProfile(el){
- if(!window.ElfAvatar||(!workshop&&!state.session))return;
- const config=workshop?workshopAvatar:state.profile?.avatar_config;
- const card=document.createElement("div");card.className="profile-card avatar-profile-card";
- card.innerHTML='<div class="avatar-profile-preview">'+portraitMarkup(config||ElfAvatar.defaults(),"avatar-large")+'</div><div class="avatar-profile-copy"><h2 class="profile-heading">My Elf Avatar</h2><button class="primary" type="button" id="editElfAvatar">'+(config?"Edit My Elf":"Create My Elf")+'</button></div>';
- const button=card.querySelector("button");button.disabled=!workshop&&state.profile?.id!==state.session?.user?.id;button.onclick=openAvatarEditor;el.append(card);
-}
 window.addEventListener("message",async e=>{
  if(e.origin!==location.origin||!avatarDialog.open||!avatarEditFrame||e.source!==avatarEditFrame.contentWindow)return;
  const owner=avatarEditOwner,nonce=avatarEditNonce;const valid=()=>avatarDialog.open&&avatarEditNonce===nonce&&(workshop?owner==="workshop":state.session?.user?.id===owner);
@@ -560,16 +553,25 @@ window.addEventListener("message",async e=>{
  }catch(err){if(valid())reply({type:"elf-avatar-result",ok:false,error:err.message||"Unable to save avatar."});}
  finally{avatarEditBusy=false;if($("avatarClose"))$("avatarClose").disabled=false;}
 });
+const mainProfileKey="elflympics-main-profile-v1",previewProfileKey="elflympics-workshop-profile-v1";
+let previewProfile={name:"Elflympian",main:false};try{previewProfile={...previewProfile,...JSON.parse(localStorage.getItem(previewProfileKey)||"{}")};}catch(_){}
+function mainProfileId(){try{return localStorage.getItem(mainProfileKey)||null;}catch(_){return null;}}
+function rememberMainProfile(id){try{localStorage.setItem(mainProfileKey,id);}catch(_){}}
+function profileIsMain(id){return workshop?!!previewProfile.main:!!id&&(familyDevice?familyDevice.preferred===id:mainProfileId()===id);}
+function savePreviewProfile(){try{localStorage.setItem(previewProfileKey,JSON.stringify(previewProfile));}catch(_){}}
+function setMainProfile(){if(workshop){previewProfile.main=true;savePreviewProfile();}else{const id=state.session?.user?.id;if(!id)return;rememberMainProfile(id);if(familyDevice)saveFamilyDevice({...familyDevice,preferred:id});}renderProfile();toast("Main profile set for this device.");}
+async function profileSignOut(){if(familyDevice){await openFamilyPicker();return;}try{await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});}catch(_){}state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderClubhouseEvent();void refreshHomeBoards(true);show("profile");}
 function renderProfile(){
  const el=$("profileContent");
- if(workshop){el.innerHTML='<div class="profile-card"><h2>Workshop test environment</h2></div>';addAvatarProfile(el);addFamilyProfileControls(el);return;}if(!state.session){el.innerHTML='<div class="profile-card"><h2 class="profile-heading">'+icon("profile")+'Your competitor account</h2><button class="primary" id="profileSignIn">'+icon("sign-in")+'Create account / sign in</button></div>';el.querySelector("button").onclick=()=>familyDevice?void openFamilyPicker():openAuth("register");addFamilyProfileControls(el);return;}
- const current=state.attempts?.length||0;
- const name=activeCompetitorName();
- const editing=el.querySelector("#profileNameDetails[open]");if(editing&&editing.dataset.player===state.session.user?.id)return;
- el.innerHTML='<div class="profile-card"><span class="kicker dark">REGISTERED COMPETITOR</span><h2 class="profile-heading">'+icon("profile")+'Your account</h2><details class="profile-name-details" id="profileNameDetails" data-player="'+clean(state.session.user?.id||"")+'"><summary><span class="profile-current-name">'+clean(name)+'</span><span>Change name</span></summary><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(name)+'"><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form></details><p>Official attempts recorded: <strong>'+current+'</strong></p><div class="profile-account-row"><span class="profile-email">'+clean(familyChild()?"Family competitor":state.session.user?.email||"")+'</span><button class="secondary" id="signOut">'+(familyDevice?"Lock profile":"Sign out")+'</button></div></div>';
- $("profileNameForm").onsubmit=saveCompetitorName;
- $("signOut").onclick=async()=>{if(familyDevice){await openFamilyPicker();return;}try{await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});}catch(_){}state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderClubhouseEvent();void refreshHomeBoards(true);show("profile");};
- addAvatarProfile(el);addFamilyProfileControls(el);
+ if(!workshop&&!state.session){el.innerHTML='<div class="profile-card"><h2 class="profile-heading">'+icon("profile")+'Your competitor account</h2><button class="primary" id="profileSignIn">'+icon("sign-in")+'Create account / sign in</button></div>';el.querySelector("button").onclick=()=>familyDevice?void openFamilyPicker():openAuth("register");if(familyDevice)addFamilyProfileControls(el);return;}
+ const id=workshop?"workshop":state.session.user?.id,name=workshop?previewProfile.name:activeCompetitorName(),config=workshop?workshopAvatar:state.profile?.avatar_config;
+ const editing=el.querySelector("#profileNameDetails[open]");if(editing&&editing.dataset.player===id)return;
+ const main=profileIsMain(id),canEdit=workshop||state.profile?.id===id;
+ el.innerHTML='<section class="profile-card competitor-card"><div class="competitor-identity"><div class="competitor-circle">'+portraitMarkup(config,"avatar-large")+(main?familyPreferredCrown():"")+'</div><h2 class="competitor-title">'+clean(name)+'</h2></div><div class="competitor-actions"><details class="profile-name-details" id="profileNameDetails" data-player="'+clean(id)+'"><summary class="profile-action-summary">Change name</summary><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(name)+'"><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form></details><button class="secondary profile-action" type="button" id="editElfAvatar"'+(canEdit?"":" disabled")+'>Edit My Elf</button>'+(main?'':'<button class="secondary profile-action" type="button" id="setMainProfile">Set Main Profile for Device</button>')+'</div></section>';
+ $("profileNameForm").onsubmit=workshop?e=>{e.preventDefault();try{previewProfile.name=validateCompetitorName(e.currentTarget.elements.display_name.value);savePreviewProfile();$("profileNameDetails").open=false;renderProfile();}catch(err){$("profileNameStatus").textContent=err.message;}}:saveCompetitorName;
+ $("editElfAvatar").onclick=openAvatarEditor;$("setMainProfile")?.addEventListener("click",setMainProfile);
+ addFamilyProfileControls(el);
+ if(!workshop){const foot=document.createElement("div");foot.className="profile-session-actions";foot.innerHTML='<button type="button" class="text-button" id="signOut">'+(familyDevice?"Lock profile":"Sign out")+'</button>';el.append(foot);$("signOut").onclick=()=>void profileSignOut();}
 }
 function render(){renderCalendar();renderStandings();renderProfile();}
 function activeCompetitorName(){
@@ -1539,7 +1541,8 @@ async function openFamilyPicker(profiles=null){
   await familyRequest({action:"lock"},true);
   await familyEndSession();
   const rows=profiles|| (await familyRequest({action:"roster"},true)).profiles;
-  const preferred=familyDevice.preferred;
+  const remembered=mainProfileId();const preferred=rows.some(p=>p.id===remembered)?remembered:familyDevice.preferred;
+  if(preferred!==familyDevice.preferred)saveFamilyDevice({...familyDevice,preferred});
   const sorted=[...rows].sort((a,b)=>Number(b.id===preferred)-Number(a.id===preferred));
   familyModal("Who's competing?",'<div class="family-picker">'+sorted.map((p,i)=>'<button type="button" class="family-tile" data-family-select="'+i+'"'+(p.id===preferred?' aria-label="'+clean(p.name)+' — preferred competitor"':'')+'>'+(p.id===preferred?familyPreferredCrown():'')+portraitMarkup(p.avatar_config)+'<strong>'+clean(p.name)+'</strong></button>').join("")+'</div><p data-family-status role="status"></p><button class="text-button" type="button" id="familyForget">Sign out family</button>',true);
   familyDialog.querySelectorAll("[data-family-select]").forEach(b=>b.onclick=()=>openFamilyPin(sorted[Number(b.dataset.familySelect)]));
@@ -1560,7 +1563,7 @@ function openFamilyPin(p){
   try{
    const result=await familyRequest({action:"unlock",id:p.id,pin},true);
    if(!result.session?.access_token||result.session.user?.id!==p.id)throw Error("Could not unlock competitor.");
-   saveFamilyDevice({...familyDevice,preferred:p.id});
+   // Switching competitors does not change the main profile for this device.
    familyPlay=true;familyAuthPending=false;acceptSession(result.session);
    familyMustChoose=false;familyDialog.close();await routeSignedIn();updateAuthUI();
   }catch(err){if(err.status===401){pickerError(err);return;}familyStatus(err.message,true);familyBusy(false);form.elements.pin.focus();}
@@ -1575,7 +1578,7 @@ async function familyRouteAuth(){
  familyAuthPending=true;storageSet(null);
  let result;try{result=await familyRequest({action:"open"});}catch(e){await familyEndSession();throw e;}
  if(!result.family){familyAuthPending=false;saveFamilyDevice(null);storageSet(state.session);return false;}
- saveFamilyDevice({token:result.device,preferred:null});
+ saveFamilyDevice({token:result.device,preferred:mainProfileId()});
  clearPlaying();await openFamilyPicker(result.profiles);return true;
 }
 function openFamilyManage(){
@@ -1600,7 +1603,7 @@ function openFamilyManage(){
   try{
    const result=await familyRequest(body);
    form.reset();
-   if(result.activated){saveFamilyDevice({token:result.device,preferred:state.session?.user?.id});clearPlaying();familyBusyFlag=false;await openFamilyPicker();return;}
+   if(result.activated){saveFamilyDevice({token:result.device,preferred:mainProfileId()});clearPlaying();familyBusyFlag=false;await openFamilyPicker();return;}
    familyStatus("Competitor created.");await renderMembers();
   }catch(err){familyStatus(err.message,true);}
   finally{form.elements.password.value="";form.elements.pin.value="";if(form.elements.parentPin)form.elements.parentPin.value="";familyBusy(false);}
@@ -1624,9 +1627,9 @@ function openFamilyPreview(){familyModal("Who's competing?",'<div class="family-
 function addFamilyProfileControls(el){
  if(el.querySelector("[data-family-controls]"))return;
  if(!workshop&&!state.session&&!familyDevice)return;
- const box=document.createElement("div");box.className="profile-card family-controls";box.dataset.familyControls="true";
- box.innerHTML='<h2 class="profile-heading">Family Clubhouse</h2>'+(workshop?'<button type="button" class="secondary full" data-family-preview>Preview family accounts</button>':(state.session&&!familyChild()?'<button type="button" class="primary full" data-family-manage>Manage family</button>':'')+(familyDevice?'<button type="button" class="secondary full" data-family-login>Switch competitor</button>':''));
- el.append(box);box.querySelector("[data-family-manage]")?.addEventListener("click",openFamilyManage);box.querySelector("[data-family-login]")?.addEventListener("click",()=>void openFamilyPicker());box.querySelector("[data-family-preview]")?.addEventListener("click",openFamilyPreview);
+ const box=document.createElement("section");box.className="profile-card family-controls clubhouse-profile-card";box.dataset.familyControls="true";
+ box.innerHTML='<h2 class="profile-heading">Family Clubhouse</h2><div class="clubhouse-profile-actions">'+(workshop||state.session&&!familyChild()?'<button type="button" class="secondary full" data-family-manage>Manage Family</button>':'')+'<button type="button" class="primary full clubhouse-switch" data-family-login>Switch Competitor</button></div>';
+ el.append(box);box.querySelector("[data-family-manage]")?.addEventListener("click",openFamilyManage);box.querySelector("[data-family-login]")?.addEventListener("click",async()=>{if(workshop||familyDevice){await openFamilyPicker();return;}if(state.session){await profileSignOut();}openAuth("login");});
 }
 const familyStyle=document.createElement("style");
 familyStyle.textContent=".family-controls button{margin-top:8px}.family-member{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #b9d5dc;padding:10px 0}.family-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.family-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:112px;padding:10px;background:#17594b;color:#fff8e7;border:2px solid #e3bf75;border-radius:12px;box-shadow:0 3px 0 #123f37;overflow-wrap:anywhere;font-family:Fredoka,\"Arial Rounded MT Bold\",ui-rounded,system-ui,sans-serif!important;font-weight:600}.family-tile strong{font:600 1.18rem/1.15 Fredoka,ui-rounded,system-ui,sans-serif!important;letter-spacing:.015em}.family-tile .family-crown{position:absolute;top:7px;left:8px;width:26px;height:23px;filter:drop-shadow(0 1px 1px #102d26);pointer-events:none}.family-tile .elf-icon{width:34px;height:34px}.family-controls .full,#familyClubhouseDialog .full{width:100%;margin-top:6px}#familyClubhouseDialog h2{font-family:Fredoka,ui-rounded,system-ui,sans-serif!important;font-weight:650!important;letter-spacing:0!important}#familyClubhouseDialog input{font-size:16px}#familyClubhouseDialog [data-family-status]{min-height:1em}#familyClubhouseDialog [data-family-status][data-error=true]{color:#ae263c}";
