@@ -101,7 +101,7 @@ function mountFrame(host,frame,width,height,measure){
 function render(host,kind,source){
  cleanup();cleanup=()=>{};host.replaceChildren();host.setAttribute("aria-label",labels[kind]||"Elflympics");
  if(kind==="install"){
-  const image=document.createElement("img");image.className="intro-install-icon";image.src="./icon-192.png?v=2";image.alt="Elflympics app icon";host.append(image);return;
+  const image=document.createElement("img");image.className="intro-install-icon";image.src="./icon-192.png?v=3";image.alt="Elflympics app icon";host.append(image);return;
  }
  if(kind==="team"){
   const f=document.createElement("iframe");f.title=labels.team;f.setAttribute("sandbox","allow-scripts allow-same-origin");
