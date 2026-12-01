@@ -475,10 +475,11 @@ function homeMessage(host,copy,signIn=false){
  host.replaceChildren();const p=document.createElement("p");p.className="clubhouse-empty";p.textContent=copy;host.append(p);
  if(signIn){const b=document.createElement("button");b.type="button";b.className="secondary clubhouse-small";b.textContent="Sign in to see rankings";b.onclick=()=>openAuth();host.append(b);}
 }
+function standingNumber(label,fallback){return String(label??Math.trunc(Number(fallback))).replace(/^(-?\d+)/,digits=>digits.replace(/\B(?=(\d{3})+(?!\d))/g,","));}
 function topRows(data){const first=data.slice(0,5),mine=data.find(x=>x.player_id===state.session?.user?.id);if(mine&&!first.includes(mine))first.push(mine);return first;}
 function compactBoard(data,overall,game){
  const counts=new Map();data.forEach(x=>counts.set(x.position,(counts.get(x.position)||0)+1));
- return table(["Place","Competitor",overall?"Points":game?.measure==="seconds"?"Time (s)":"Score"],topRows(data).map(x=>'<tr class="'+(x.player_id===state.session?.user?.id?"me":"")+'"><td class="num">'+rankCell(x.position,(counts.get(x.position)||0)>1)+'</td><td>'+avatarName(x)+'</td><td><strong>'+clean(Number(overall?x.total_points:x.result).toLocaleString("en-GB",{maximumFractionDigits:3}))+'</strong></td></tr>'));
+ return table(["Place","Competitor",overall?"Points":game?.measure==="seconds"?"Time (s)":"Score"],topRows(data).map(x=>'<tr class="'+(x.player_id===state.session?.user?.id?"me":"")+'"><td class="num">'+rankCell(x.position,(counts.get(x.position)||0)>1)+'</td><td>'+avatarName(x)+'</td><td><strong>'+clean(standingNumber(overall?x.total_points_display:x.result_display,overall?x.total_points:x.result))+'</strong></td></tr>'));
 }
 function renderHomeOverall(){
  const host=$("homeOverall");if(workshop){homeMessage(host,"Workshop · unranked.");return;}
@@ -502,8 +503,8 @@ async function refreshHomeBoards(force=false){
  homeBoardLast=Date.now();homeBoardBusy=true;homeLiveStatus();
  if(!host.children.length)homeMessage(host,"Loading event standings…");
  try{
-  const eventRequest=g&&isPublicOpen(day)?api("event_standings?select=position,display_name,result,player_id,avatar_config,team_flag&day=eq."+day+"&order=position.asc"+filter):Promise.resolve([]);
-  const [overall,event]=await Promise.allSettled([api("overall_standings?select=position,display_name,total_points,player_id,avatar_config,team_flag&order=position.asc"+filter),eventRequest]);
+  const eventRequest=g&&isPublicOpen(day)?api("event_standings?select=position,display_name,result,result_display,player_id,avatar_config,team_flag&day=eq."+day+"&order=position.asc"+filter):Promise.resolve([]);
+  const [overall,event]=await Promise.allSettled([api("overall_standings?select=position,display_name,total_points,total_points_display,player_id,avatar_config,team_flag&order=position.asc"+filter),eventRequest]);
   if(token!==homeBoardVersion||state.session?.user?.id!==user||!state.session)return;
   homeFailed=overall.status==="rejected"||event.status==="rejected";
   if(overall.status==="fulfilled"){homeOverallRows=overall.value||[];homeOverallError=false;}else if(homeOverallRows===null&&!state.standings.length)homeOverallError=true;
@@ -521,7 +522,7 @@ function boardInterval(unchanged){return Date.now()-homeLastInteraction>600000?H
 async function refreshFullStandings(force=false){
  if(workshop||!ready||!state.session||document.hidden||state.view!=="standings"||document.querySelector("dialog[open]")||fullBoardBusy||(!force&&Date.now()-fullBoardLast<boardInterval(fullBoardUnchanged)))return;
  const user=state.session.user?.id;fullBoardBusy=true;fullBoardLast=Date.now();
- try{const data=await api("overall_standings?select=position,player_id,display_name,total_points,events_finished,avatar_config,team_flag&order=position.asc");if(state.session?.user?.id===user){state.standings=data||[];const signature=JSON.stringify(state.standings);fullBoardUnchanged=signature===fullBoardSignature?fullBoardUnchanged+1:0;fullBoardSignature=signature;renderStandings();}}catch(e){$("standingsInfo").textContent="Standings unavailable · retrying.";}finally{fullBoardBusy=false;}
+ try{const data=await api("overall_standings?select=position,player_id,display_name,total_points,total_points_display,events_finished,avatar_config,team_flag&order=position.asc");if(state.session?.user?.id===user){state.standings=data||[];const signature=JSON.stringify(state.standings);fullBoardUnchanged=signature===fullBoardSignature?fullBoardUnchanged+1:0;fullBoardSignature=signature;renderStandings();}}catch(e){$("standingsInfo").textContent="Standings unavailable · retrying.";}finally{fullBoardBusy=false;}
 }
 function renderStandings(){
  renderHomeOverall();
@@ -532,7 +533,7 @@ function renderStandings(){
  info.textContent="";
  if(!state.standings?.length){board.innerHTML='<div class="empty">No official results yet.</div>';return;}
  const posCounts=new Map();state.standings.forEach(r=>posCounts.set(r.position,(posCounts.get(r.position)||0)+1));
- board.innerHTML=table(["Place","Competitor","Points","Events"],state.standings.map(r=>'<tr data-place="'+clean(r.position)+'" class="'+(r.player_id===state.session?.user?.id?"me":"")+'"><td class="num">'+rankCell(r.position,(posCounts.get(r.position)||0)>1)+'</td><td>'+avatarName(r)+'</td><td><strong>'+clean(r.total_points)+'</strong></td><td>'+clean(r.events_finished)+'</td></tr>'));
+ board.innerHTML=table(["Place","Competitor","Points","Events"],state.standings.map(r=>'<tr data-place="'+clean(r.position)+'" class="'+(r.player_id===state.session?.user?.id?"me":"")+'"><td class="num">'+rankCell(r.position,(posCounts.get(r.position)||0)>1)+'</td><td>'+avatarName(r)+'</td><td><strong>'+clean(standingNumber(r.total_points_display,r.total_points))+'</strong></td><td>'+clean(r.events_finished)+'</td></tr>'));
 }
 function validateCompetitorName(value){
  const name=String(value||"").normalize("NFKC").trim();
@@ -1317,7 +1318,7 @@ async function exitRace(){
 }
 function resultsTable(data,measure){
  const posCounts=new Map();data.forEach(x=>posCounts.set(x.position,(posCounts.get(x.position)||0)+1));
- return data.length?table(["Place","Competitor",measure==="seconds"?"Time (s)":"Score","Event points"],data.map(x=>'<tr class="'+(x.player_id===state.session?.user?.id?"me":"")+'"><td class="num">'+rankCell(x.position,(posCounts.get(x.position)||0)>1)+'</td><td>'+avatarName(x)+'</td><td>'+clean(Number(x.result).toLocaleString())+'</td><td>'+clean(x.event_points)+'</td></tr>')):'<div class="empty">Nobody has completed an official race in this event yet.</div>';
+ return data.length?table(["Place","Competitor",measure==="seconds"?"Time (s)":"Score","Event points"],data.map(x=>'<tr class="'+(x.player_id===state.session?.user?.id?"me":"")+'"><td class="num">'+rankCell(x.position,(posCounts.get(x.position)||0)>1)+'</td><td>'+avatarName(x)+'</td><td>'+clean(standingNumber(x.result_display,x.result))+'</td><td>'+clean(standingNumber(x.event_points_display,x.event_points))+'</td></tr>')):'<div class="empty">Nobody has completed an official race in this event yet.</div>';
 }
 async function refreshRaceResults(r){
  if(state.race!==r||!r.done)return;
@@ -1326,7 +1327,7 @@ async function refreshRaceResults(r){
  try{
   if(!state.session){homeMessage(host,"Sign in to see official standings.");return;}
   if(!ready){host.innerHTML='<div class="empty">Standings unavailable.</div>';return;}
-  const data=await api("event_standings?select=position,display_name,result,event_points,player_id,avatar_config,team_flag&day=eq."+encodeURIComponent(r.day)+"&order=position.asc",{auth:!!state.session});
+  const data=await api("event_standings?select=position,display_name,result,result_display,event_points,event_points_display,player_id,avatar_config,team_flag&day=eq."+encodeURIComponent(r.day)+"&order=position.asc",{auth:!!state.session});
   if(state.race!==r)return;
   host.innerHTML=resultsTable(data||[],r.game.measure);
   const mine=(data||[]).find(x=>x.player_id===state.session?.user?.id);
@@ -1334,7 +1335,7 @@ async function refreshRaceResults(r){
   if(!place.hidden){
    const medal=Number(mine.position)===1?"medal-gold":Number(mine.position)===2?"medal-silver":Number(mine.position)===3?"medal-bronze":"standings";
    const mark=document.createElement("span");mark.className="elf-icon elf-icon--"+medal;mark.setAttribute("aria-hidden","true");
-   const label=document.createElement("span");label.textContent="Position "+mine.position+" of "+data.length+" · "+mine.event_points+" championship points";place.append(mark,label);
+   const label=document.createElement("span");label.textContent="Position "+mine.position+" of "+data.length+" · "+standingNumber(mine.event_points_display,mine.event_points)+" championship points";place.append(mark,label);
   }
  }catch(e){if(state.race===r)host.innerHTML='<div class="empty">Standings unavailable.</div>';}
  finally{if(state.race===r)$("raceResultsRefresh").disabled=false;}
@@ -1462,7 +1463,7 @@ async function refreshEventBoard(force=false){
  if(workshop||!ready||!state.session||document.hidden||!$("boardDialog").open||eventBoardBusy||(!force&&Date.now()-eventBoardLast<boardInterval(eventBoardUnchanged)))return;
  const day=state.boardDay,user=state.session.user?.id,token=eventBoardToken;eventBoardBusy=true;eventBoardLast=Date.now();
  try{
-  const data=await api("event_standings?select=position,display_name,result,event_points,player_id,avatar_config,team_flag&day=eq."+day+"&order=position.asc");
+  const data=await api("event_standings?select=position,display_name,result,result_display,event_points,event_points_display,player_id,avatar_config,team_flag&day=eq."+day+"&order=position.asc");
   if(token!==eventBoardToken||state.session?.user?.id!==user||!$("boardDialog").open)return;
   const signature=JSON.stringify(data);eventBoardUnchanged=signature===eventBoardSignature?eventBoardUnchanged+1:0;eventBoardSignature=signature;
   const markup=resultsTable(data||[],gameForEvent(day)?.measure),host=$("eventTable");if(host.innerHTML!==markup)host.innerHTML=markup;
