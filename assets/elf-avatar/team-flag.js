@@ -20,8 +20,25 @@ function fabric(raw){
  return '<defs><clipPath id="'+id+'"><path d="'+outline+'"/></clipPath><linearGradient id="'+id+'-shade" x1="0%" y1="0%" x2="100%" y2="25%"><stop stop-color="#000" stop-opacity=".20"/><stop offset=".35" stop-color="#fff" stop-opacity=".12"/><stop offset=".7" stop-color="#000" stop-opacity=".10"/><stop offset="1" stop-color="#fff" stop-opacity=".18"/></linearGradient></defs><g clip-path="url(#'+id+')"><rect width="120" height="76" fill="'+a+'"/>'+motif+'<g transform="translate(72 38)">'+art+'</g><rect width="120" height="76" fill="url(#'+id+'-shade)"/></g><path d="'+outline+'" fill="none" stroke="#263b48" stroke-opacity=".7" stroke-width="1.7" stroke-linejoin="round"/>';
 }
 function thumbnail(d){return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 124 80" aria-hidden="true">'+fabric(d)+'</svg>';}
-function pole(flag,full,animated){const d=normalize(flag?.design||flag);if(!d)return "";// Viewer-left shoulder: fabric extends left from the pole. Portrait inset keeps the flag inside the circular crop.
-const x=full?112:112,y=full?35:73,w=full?100:76,h=w*76/120,end=full?515:295;return '<g class="team-flag-art"><path d="M'+x+' '+(y-7)+'V'+end+'" fill="none" stroke="#584f43" stroke-width="5" stroke-linecap="round"/><path d="M'+(x-1)+' '+(y-7)+'V'+end+'" fill="none" stroke="#e1be75" stroke-width="1.7"/><circle cx="'+x+'" cy="'+(y-9)+'" r="5" fill="#e7c46b" stroke="#715331" stroke-width="1.5"/><g '+(animated?'class="flag-fabric" style="transform-box:view-box;transform-origin:'+x+'px '+y+'px"':'')+'><svg x="'+(x-w)+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="0 0 120 76" overflow="visible">'+fabric(d)+'</svg></g></g>';}
+function pole(flag,full,animated,ground){
+ const d=normalize(flag?.design||flag);if(!d)return "";
+ // The pole is planted on the snow bank behind the competitor, not on their foreground plane.
+ const x=full?112:112,y=full?34:73,w=full?103:76,h=w*76/120;
+ const end=full?Math.max(308,Math.min(409,(Number.isFinite(ground)?ground:426)-57)):244;
+ const top=y-8,thick=full?10:8,half=thick/2,cap=full?6.5:5.5,id="pole-"+(++seq);
+ const shaft='<defs><linearGradient id="'+id+'" x1="0%" y1="0%" x2="100%" y2="0%"><stop stop-color="#685039"/><stop offset=".25" stop-color="#b28b57"/><stop offset=".47" stop-color="#e2c18a"/><stop offset=".72" stop-color="#a17b4b"/><stop offset="1" stop-color="#634d38"/></linearGradient></defs>'
+ +'<ellipse cx="'+x+'" cy="'+(end+2)+'" rx="'+(full?18:12)+'" ry="'+(full?4.5:3.5)+'" fill="#385e70" opacity=".15"/>'
+ +'<path d="M'+(x-half-5)+' '+(end-1)+' Q'+x+' '+(end-8)+' '+(x+half+6)+' '+(end-1)+' Q'+x+' '+(end+5)+' '+(x-half-5)+' '+(end-1)+'Z" fill="#f1f8fa" opacity=".85"/>'
+ +'<rect x="'+(x-half)+'" y="'+top+'" width="'+thick+'" height="'+(end-top)+'" rx="'+half+'" fill="url(#'+id+')" stroke="#64523f" stroke-width=".9"/>'
+ +'<path d="M'+(x-half*.55)+' '+(top+5)+'V'+(end-5)+'" fill="none" stroke="#f6ddb0" stroke-width="1.1" opacity=".65"/>'
+ +'<ellipse cx="'+x+'" cy="'+(end-1)+'" rx="'+half+'" ry="1.5" fill="#9a7b50" opacity=".6"/>'
+ +'<rect x="'+(x-half-1)+'" y="'+(y-4)+'" width="'+(thick+2)+'" height="4" rx="1.8" fill="#b79252" stroke="#6d5537" stroke-width=".8"/>'
+ +'<circle cx="'+x+'" cy="'+(top-2)+'" r="'+cap+'" fill="#c5a35e" stroke="#715331" stroke-width="1.1"/>'
+ +'<ellipse cx="'+(x-1.8)+'" cy="'+(top-4)+'" rx="'+(cap*.44)+'" ry="'+(cap*.33)+'" fill="#f8e2a8" opacity=".85"/>';
+ // The flag extends left from its hoist, with short ties fixing it to the thicker pole.
+ const ties='<path d="M'+(x-half-3)+' '+(y+5)+'h'+(half+5)+' M'+(x-half-3)+' '+(y+h-5)+'h'+(half+5)+'" stroke="#cdb283" stroke-width="2.4" stroke-linecap="round"/>';
+ return '<g class="team-flag-art" data-pole-ground="'+end+'">'+shaft+'<g '+(animated?'class="flag-fabric" style="transform-box:view-box;transform-origin:'+x+'px '+y+'px"':'')+'><svg x="'+(x-w)+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="0 0 120 76" overflow="visible">'+fabric(d)+'</svg></g>'+ties+'</g>';
+}
 const localKey="elflympics-workshop-team-flags-v1";
 function localRequest(action,payload={}){
  let db={flags:[],current:null};try{db=JSON.parse(localStorage.getItem(localKey)||"null")||db}catch(_){}
