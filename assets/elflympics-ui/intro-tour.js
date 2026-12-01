@@ -1,49 +1,54 @@
 (function(){
 "use strict";
 // Read-only, isolated excerpts of the actual interface. No parallel mock UI.
-const labels={home:"Clubhouse",events:"Event calendar",guide:"How to play",practice:"Practice and Event Attempt",standings:"Championship standings (example results)",profile:"Competitor profile",team:"Elf Creator · Team Flag",family:"Family Clubhouse",install:"Elflympics app icon",help:"How it works and event Settings"};
+const labels={home:"Clubhouse",events:"Event calendar",guide:"How to play",practice:"Practice and Event Attempt",standings:"Championship standings (no results yet)",profile:"Competitor profile",team:"Elf Creator · Team Flag",family:"Family Clubhouse",install:"Elflympics app icon",help:"How it works and event Settings"};
 const exampleFlag={id:"intro-example",name:"Example team",design:{shape:"rectangle",pattern:"horizontal",symbol:"snowflake",primary:"#b92f45",secondary:"#22663e",emblem:"#f8f5ee"}};
 let cleanup=()=>{};
 const clone=s=>document.querySelector(s)?.cloneNode(true);
+const shellTemplate=clone(".app-shell"),entryTemplate=clone("#eventDialog"),settingsTemplate=clone("#sharedRaceSettingsDialog");
 const mark=(root,s)=>root.querySelectorAll(s).forEach(n=>n.classList.add("intro-focus"));
 const remove=(root,s)=>root.querySelectorAll(s).forEach(n=>n.remove());
 function page(kind,source){
- const shell=clone(".app-shell"),view=shell.querySelector("#"+(kind==="family"?"profile":kind)+"View");
+ const shell=shellTemplate.cloneNode(true),view=shell.querySelector("#"+(kind==="family"?"profile":kind)+"View");
  remove(shell,"main > .view:not(#"+(kind==="family"?"profile":kind)+"View),footer");
+ const account=shell.querySelector("#accountButton");
+ account.hidden=false;account.title="Player";account.setAttribute("aria-label","Player");account.innerHTML=source.portrait()+'<span class="account-name">Player</span>';
  view.hidden=false; const nav=shell.querySelector(".bottom-nav");
  nav.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===(kind==="family"?"profile":kind)));
  mark(nav,".active");
  if(kind==="home"){
   remove(view,".clubhouse-bottom");
+  view.querySelector("#clubhouseDate").textContent="Tuesday, 1 December 2026";
+  view.querySelector("#todayHeading").textContent=source.cookieName;
+  source.homeEvent(view.querySelector("#todayEvent"));
+  view.querySelector("#todayLeaderboard").innerHTML='<p class="clubhouse-empty">No official results yet.</p>';
+  view.querySelector("#homeOverall").innerHTML='<p class="clubhouse-empty">No official results yet.</p>';
   mark(view,".clubhouse-play");
-  view.querySelectorAll("tbody").forEach(t=>Array.from(t.children).slice(2).forEach(r=>r.remove()));
-  remove(view,".clubhouse-event-copy p");
  }else if(kind==="events"){
   const tiles=view.querySelector("#allEvents");
-  const day=Math.max(1,Math.min(24,source.day||1)),start=Math.min(day,21);
-  tiles.replaceChildren(...Array.from({length:4},(_,i)=>source.tile(start+i)));
+  tiles.replaceChildren(...Array.from({length:4},(_,i)=>source.tile(i+1)));
   mark(tiles,".active-day");
  }else if(kind==="standings"){
-  const podium=view.querySelector("#championshipPodium");
-  const rows=[{position:1,player_id:"intro-a",display_name:"Elf One",total_points:100,events_finished:1,avatar_config:{hat:2,outfit:3,outfitColor:2},team_flag:exampleFlag},{position:2,player_id:"intro-b",display_name:"Elf Two",total_points:75,events_finished:1,avatar_config:{hat:1,outfitColor:1}},{position:3,player_id:"intro-c",display_name:"Elf Three",total_points:50,events_finished:1,avatar_config:{hat:3,outfitColor:3}}];
-  window.ElfPodium?.render(podium,rows,false);podium.dataset.paused="true";
-  view.querySelector("#overallTable").innerHTML=source.standingsTable(rows);
-  remove(view,"#leaderboardEvents,.section-gap,#standingsInfo");
+  view.querySelector("#championshipPodium").hidden=true;
+  view.querySelector("#overallTable").innerHTML='<div class="empty">No official results yet.</div>';
+  view.querySelector("#leaderboardEvents").replaceChildren(source.tile(1,true));
+  remove(view,"#standingsInfo");
  }else if(kind==="profile"){
-  remove(view,"[data-family-controls],.profile-session-actions");
+  view.querySelector("#profileContent").innerHTML=source.profile();
   mark(view,"#editElfAvatar,#profileNameToggle");
  }else if(kind==="family"){
-  remove(view,".competitor-card,.profile-session-actions");
+  const section=document.createElement("section");section.className="profile-card family-controls clubhouse-profile-card";section.dataset.familyControls="true";
+  section.innerHTML=source.family();view.querySelector("#profileContent").append(section);
   mark(view,"[data-family-manage],[data-family-login]");
  }
  return shell;
 }
 function entry(kind,source){
- const dialog=clone("#eventDialog"),flow=dialog.querySelector(".entry-flow");
+ const dialog=entryTemplate.cloneNode(true),flow=dialog.querySelector(".entry-flow");
  dialog.open=true;dialog.removeAttribute("data-warming");dialog.removeAttribute("data-settings-help");
- flow.querySelector("#eventEyebrow").textContent="EVENT 04";
- flow.querySelector("#eventName").textContent=source.wordName;
- flow.querySelector("#entryEmblem").innerHTML=source.wordGlyph;
+ flow.querySelector("#eventEyebrow").textContent="EVENT 01";
+ flow.querySelector("#eventName").textContent=source.cookieName;
+ flow.querySelector("#entryEmblem").innerHTML=source.cookieGlyph;
  flow.querySelector("#entryStepTitle").textContent="How to play";
  flow.querySelector("#entryHow").hidden=false;
  flow.querySelector("#demoNav").hidden=false;
@@ -53,18 +58,17 @@ function entry(kind,source){
  flow.querySelector("#practiceButton").disabled=false;
  flow.querySelector("#demoPrev").disabled=false;
  flow.querySelector("#demoNext").disabled=false;
- remove(flow,"#entryHelpClose,#entryStart,#entrySetup,#entryBack");
- // Show only the real controls relevant to this instruction, never an invented game board.
- flow.querySelector(".entry-content").replaceChildren(flow.querySelector("#entryHow"));
- flow.querySelector("#entryHow").replaceChildren();
- flow.querySelector(".entry-content").style.display="none";
- if(kind==="guide"){remove(flow,".entry-footer");mark(flow,"#demoPrev,#demoNext");}
- else{remove(flow,"#demoNav");mark(flow,"#practiceButton,#officialButton");}
+ remove(flow,"#entryHelpClose,#entryStart,#entrySetup,#demoCaptionArea,#eventDescription,#eventStatus");
+ // The actual Cookie Creation demonstration, captured from the workshop.
+ const demo=flow.querySelector("#entryDemo");demo.replaceChildren();demo.classList.add("intro-cookie-demo","is-ready");
+ const picture=document.createElement("img");picture.src="./assets/elflympics-ui/intro-cookie-demo.webp";picture.alt="Actual Cookie Creation gameplay demonstration";picture.width=318;picture.height=477;demo.append(picture);
+ if(kind==="guide")mark(flow,"#demoPrev,#demoNext");
+ else mark(flow,"#practiceButton,#officialButton");
  dialog.classList.add("intro-entry-excerpt");
  return dialog;
 }
 function help(){
- const wrap=document.createElement("div"),head=clone(".masthead"),settings=clone("#sharedRaceSettingsDialog");
+ const wrap=document.createElement("div"),head=shellTemplate.querySelector(".masthead").cloneNode(true),settings=settingsTemplate.cloneNode(true);
  remove(head,"#accountButton");mark(head,"#heroHow");
  settings.open=true;settings.querySelector("#sharedSoundCheck").checked=true;
  settings.querySelector("#sharedSoundState").textContent="On";
@@ -76,7 +80,7 @@ function documentFor(node){
  const head=Array.from(document.head.querySelectorAll('link[rel="stylesheet"],style')).map(n=>n.outerHTML).join("");
  const classes=document.documentElement.className,body=document.body.className;
  return '<!doctype html><html class="'+classes+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="'+new URL("./",location.href).href+'">'+head+
- '<style>html,body{height:auto!important;min-height:0!important;overflow:hidden!important}body{margin:0!important}.app-shell{height:auto!important;min-height:0!important;padding-bottom:0!important}.app-shell main{min-height:0!important;padding-bottom:0!important}.bottom-nav{position:relative!important;inset:auto!important;width:100%!important;transform:none!important;margin:0!important}.view{min-height:0!important}.intro-focus{outline:3px solid #f1c24e!important;outline-offset:-3px!important}.intro-entry-excerpt,#sharedRaceSettingsDialog{position:relative!important;inset:auto!important;margin:6px auto!important;max-height:none!important;height:auto!important;overflow:visible!important}.intro-entry-excerpt .entry-flow{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}.intro-entry-excerpt .entry-heading{flex:none}.intro-entry-excerpt .entry-footer{flex:none}.masthead{position:relative!important;inset:auto!important}.elf-podium{animation:none!important}*{animation-play-state:paused!important;transition:none!important}</style></head><body class="'+body+'">'+node.outerHTML+'</body></html>';
+ '<style>html,body{height:auto!important;min-height:0!important;overflow:hidden!important}body{margin:0!important}.app-shell{height:auto!important;min-height:0!important;padding-bottom:0!important}.app-shell main{min-height:0!important;padding-bottom:0!important}.bottom-nav{position:relative!important;inset:auto!important;width:100%!important;transform:none!important;margin:0!important}.view{min-height:0!important}.intro-focus{outline:3px solid #f1c24e!important;outline-offset:-3px!important}.intro-entry-excerpt,#sharedRaceSettingsDialog{position:relative!important;inset:auto!important;margin:6px auto!important;max-height:none!important;height:auto!important;overflow:visible!important}.intro-entry-excerpt .entry-flow{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}.intro-entry-excerpt .entry-heading{flex:none}.intro-entry-excerpt .entry-footer{flex:none}.intro-entry-excerpt .entry-content{flex:none!important;height:auto!important;min-height:0!important;overflow:visible!important}.intro-entry-excerpt #entryHow{display:block!important;height:auto!important;min-height:0!important}.intro-entry-excerpt .intro-cookie-demo{height:auto!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;display:block!important;overflow:hidden!important}.intro-cookie-demo img{display:block;width:100%;height:auto;object-fit:contain}.masthead{position:relative!important;inset:auto!important}.elf-podium{animation:none!important}*{animation-play-state:paused!important;transition:none!important}</style></head><body class="'+body+'">'+node.outerHTML+'</body></html>';
 }
 function mountFrame(host,frame,width,height,measure){
  const holder=document.createElement("div");holder.className="intro-real-screen";

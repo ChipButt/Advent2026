@@ -410,16 +410,19 @@ function clubhouseSelection(){
  const p=ukParts(),before=today()<"2026-12-01",after=today()>"2026-12-24";
  return {day:before?1:after?24:Math.min(24,Math.max(1,p.day)),before,after};
 }
+function renderClubhouseEventTile(host,day,description,available,label){
+ host.replaceChildren();
+ const mark=document.createElement("div");mark.className="clubhouse-event-mark";mark.innerHTML=eventGlyph(day);host.append(mark);
+ const copy=document.createElement("div");copy.className="clubhouse-event-copy";copy.innerHTML='<strong>'+clean(day+" December · Event "+String(day).padStart(2,"0"))+'</strong><p>'+clean(description)+'</p>';host.append(copy);
+ const action=document.createElement("button");action.type="button";action.className="primary clubhouse-play";action.dataset.event=String(day);action.textContent=label;action.disabled=!available;host.append(action);return action;
+}
 function renderClubhouseEvent(){
  const {day,before,after}=clubhouseSelection();if(day!==clubhouseDay){homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeUnchanged=0;homeBoardSignature="";$("todayLeaderboard").replaceChildren();}clubhouseDay=day;
  const g=gameForEvent(day),available=!!g&&(workshop||isOpen(day)),host=$("todayEvent");
  $("clubhouseDate").textContent=new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/London"}).format(new Date());
  $("todayKicker").textContent=before?"THE OPENING DISCIPLINE":after?"CHRISTMAS EVE FINALE":"TODAY AT THE NORTH POLE";
  $("todayHeading").textContent=g?g.name:before?"Opening event":after?"Final event":"Event "+day;
- host.replaceChildren();
- const mark=document.createElement("div");mark.className="clubhouse-event-mark";mark.innerHTML=eventGlyph(day);host.append(mark);
- const copy=document.createElement("div");copy.className="clubhouse-event-copy";copy.innerHTML='<strong>'+clean(day+" December · Event "+String(day).padStart(2,"0"))+'</strong><p>'+clean(g?.desc||(before?"The first event opens on 1 December.":"Event details are not available yet."))+'</p>';host.append(copy);
- const action=document.createElement("button");action.type="button";action.className="primary clubhouse-play";action.dataset.event=String(day);action.textContent=available?(workshop?"Play event preview":after?"View event":"Play today's event"):before?"Opens 1 December":"Event unavailable";action.disabled=!available;action.onclick=()=>{if(available)openEvent(g,day)};host.append(action);
+ const action=renderClubhouseEventTile(host,day,g?.desc||(before?"The first event opens on 1 December.":"Event details are not available yet."),available,available?(workshop?"Play event preview":after?"View event":"Play today's event"):before?"Opens 1 December":"Event unavailable");action.onclick=()=>{if(available)openEvent(g,day)};
  homeLiveStatus();
 }
 function homeMessage(host,copy,signIn=false){
@@ -586,13 +589,14 @@ function profileIsMain(id){return workshop?!!previewProfile.main:!!id&&(familyDe
 function savePreviewProfile(){try{localStorage.setItem(previewProfileKey,JSON.stringify(previewProfile));}catch(_){}}
 function setMainProfile(){if(workshop){previewProfile.main=true;savePreviewProfile();}else{const id=state.session?.user?.id;if(!id)return;rememberMainProfile(id);if(familyDevice)saveFamilyDevice({...familyDevice,preferred:id});}renderProfile();toast("Main profile set for this device.");}
 async function profileSignOut(){activeFlagOverride=null;if(familyDevice){await openFamilyPicker();return;}try{await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});}catch(_){}state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderClubhouseEvent();void refreshHomeBoards(true);show("profile");}
+function competitorCardMarkup(id,name,config,main,canEdit,flag){return '<section class="profile-card competitor-card"><div class="competitor-identity"><div class="competitor-circle">'+portraitMarkup(config,"avatar-large",flag)+(main?familyPreferredCrown():"")+'</div><h2 class="competitor-title">'+clean(name)+'</h2></div><div class="competitor-actions"><button class="secondary profile-action" type="button" id="profileNameToggle" aria-expanded="false" aria-controls="profileNameDetails">Change Name</button><div class="profile-name-details" id="profileNameDetails" data-player="'+clean(id)+'" hidden><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(name)+'"><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form></div><button class="secondary profile-action" type="button" id="editElfAvatar"'+(canEdit?"":" disabled")+'>Edit My Elf</button>'+(main?'':'<button class="secondary profile-action" type="button" id="setMainProfile">Set Main Profile for Device</button>')+'</div></section>';}
 function renderProfile(){
  const el=$("profileContent");
  if(!workshop&&!state.session){el.innerHTML='<div class="profile-card"><h2 class="profile-heading">'+icon("profile")+'Your competitor account</h2><button class="primary" id="profileSignIn">'+icon("sign-in")+'Create account / sign in</button></div>';el.querySelector("button").onclick=()=>familyDevice?void openFamilyPicker():openAuth("register");if(familyDevice)addFamilyProfileControls(el);return;}
  const id=workshop?"workshop":state.session.user?.id,name=workshop?previewProfile.name:activeCompetitorName(),config=workshop?workshopAvatar:state.profile?.avatar_config;
  const editing=el.querySelector("#profileNameDetails:not([hidden])");if(editing&&editing.dataset.player===id)return;
  const main=profileIsMain(id),canEdit=workshop||state.profile?.id===id;
- el.innerHTML='<section class="profile-card competitor-card"><div class="competitor-identity"><div class="competitor-circle">'+portraitMarkup(config,"avatar-large",activeTeamFlag())+(main?familyPreferredCrown():"")+'</div><h2 class="competitor-title">'+clean(name)+'</h2></div><div class="competitor-actions"><button class="secondary profile-action" type="button" id="profileNameToggle" aria-expanded="false" aria-controls="profileNameDetails">Change Name</button><div class="profile-name-details" id="profileNameDetails" data-player="'+clean(id)+'" hidden><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(name)+'"><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form></div><button class="secondary profile-action" type="button" id="editElfAvatar"'+(canEdit?"":" disabled")+'>Edit My Elf</button>'+(main?'':'<button class="secondary profile-action" type="button" id="setMainProfile">Set Main Profile for Device</button>')+'</div></section>';
+ el.innerHTML=competitorCardMarkup(id,name,config,main,canEdit,activeTeamFlag());
  $("profileNameForm").onsubmit=workshop?e=>{e.preventDefault();try{previewProfile.name=validateCompetitorName(e.currentTarget.elements.display_name.value);savePreviewProfile();$("profileNameDetails").hidden=true;renderProfile();}catch(err){$("profileNameStatus").textContent=err.message;}}:saveCompetitorName;
  $("profileNameToggle").onclick=()=>{const panel=$("profileNameDetails");panel.hidden=!panel.hidden;$("profileNameToggle").setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden)$("profileDisplayName").focus({preventScroll:true});};
  $("editElfAvatar").onclick=openAvatarEditor;$("setMainProfile")?.addEventListener("click",setMainProfile);
@@ -658,12 +662,12 @@ const introLines=[
   [
     "cal",
     "left",
-    "Hello! I'm Callie Ender, but everyone calls me Cal. Welcome to the Elflympics!"
+    "Hello!\nI'm Callie Ender, but everyone calls me Cal.\n\nWelcome to the Elflympics!"
   ],
   [
     "ad",
     "right",
-    "And I'm Adam Venting. Call me Ad! Cal and I will be your judges throughout the championship."
+    "And I'm Adam Venting.\nCall me Ad!\n\nCal and I will be your judges throughout the championship."
   ],
   [
     "cal",
@@ -680,34 +684,29 @@ const introLines=[
   [
     "cal",
     "left",
-    "Every event has a How to Play guide. Use the arrows to move through the demonstrations at your own pace.",
+    "Every event has a How to Play guide. Use the arrows at the top to move through the demonstrations at your own pace.",
     "guide"
   ],
   [
     "ad",
     "right",
-    "Practise as often as you like! When you're ready to compete, choose Event Attempt. Practice scores don't count towards the championship.",
+    "Use the buttons at the bottom to practise or choose Event Attempt. Practise as often as you like; practice scores don't count.",
     "practice"
   ],
   [
     "cal",
     "left",
-    "You get one official attempt at each unlocked event per day, on UK time. Starting it uses that day's attempt, even if you leave early."
+    "You get one official attempt at each unlocked event per day. Starting it uses that day's attempt, even if you leave early."
   ],
   [
     "ad",
     "right",
-    "Come back tomorrow for another official go. Your latest official result replaces your previous one, even if it's worse."
+    "Come back tomorrow for another official go. Your latest result replaces your previous one, even if it's not as good.\n\nTake care — a poorer result could reduce your overall championship points."
   ],
   [
     "cal",
     "left",
-    "Your event ranking earns championship points. First place gets 100; an untied last place gets one."
-  ],
-  [
-    "ad",
-    "right",
-    "Ties share the points, and unfinished events earn zero. Across all 24 events, you can earn up to 2,400 points!"
+    "Your event ranking earns championship points. With 24 events, there's lots to play for!"
   ],
   [
     "cal",
@@ -793,13 +792,13 @@ function setIntroStage(slides){
 function showIntroPage(){
  const [judge,side,copy,visual]=introLines[introPage];
  const withVisual=!!visual;
- introStage.dataset.tutorial="false";
+ introStage.dataset.tutorial="false";introStage.dataset.longSpeech=String(introPage===0||introPage===1||introPage===7);
  $("introTutorialArt").hidden=true;$("introTutorialAd").hidden=true;$("introJudgeArt").hidden=withVisual;$("introFeatureVisual").hidden=!withVisual;
  const name=judge==="cal"?"Callie “Cal” Ender":"Adam “Ad” Venting";
  const art=$("introJudgeArt");
  art.src="./assets/elflympics-ui/judges/"+judge+"-full-"+(side==="left"?"right":"left")+".png";
  art.alt=name;introStage.dataset.side=side;
- if(withVisual){const featureJudge=$("introFeatureJudge");featureJudge.src=art.src;featureJudge.alt=name;window.ElfIntroVisual.render($("introFeatureCard"),visual,{day:clubhouseSelection().day,tile:day=>makeCalendarTile(day,gameForEvent(day)||games[day-1],isOpen(day),false),wordName:games[3].name,wordGlyph:eventGlyph(4),standingsTable:rows=>table(["Place","Competitor","Points","Events"],rows.map(r=>'<tr data-place="'+r.position+'"><td class="num">'+rankCell(r.position,false)+'</td><td>'+avatarName(r)+'</td><td><strong>'+r.total_points+'</strong></td><td>'+r.events_finished+'</td></tr>'))});}else{window.ElfIntroVisual.clear();$("introFeatureCard").replaceChildren();}
+ if(withVisual){const featureJudge=$("introFeatureJudge");featureJudge.src=art.src;featureJudge.alt=name;window.ElfIntroVisual.render($("introFeatureCard"),visual,{tile:(day,leaderboard=false)=>makeCalendarTile(day,games[day-1],day===1,leaderboard),cookieName:games[0].name,cookieGlyph:eventGlyph(1),homeEvent:host=>renderClubhouseEventTile(host,1,games[0].desc,true,"Play today\'s event"),portrait:()=>portraitMarkup(null),profile:()=>competitorCardMarkup("intro-player","Player",null,false,true,null),family:()=>familyControlsMarkup(true)});}else{window.ElfIntroVisual.clear();$("introFeatureCard").replaceChildren();}
  $("introJudgeName").textContent="– "+(judge==="cal"?"Cal":"Ad");$("introJudgeSpeech").textContent="“"+copy+"”";
  $("judgeIntroNext").textContent=introPage===introLines.length-1?"Let the games begin!":"Next →";
  const back=$("judgeIntroBack");
@@ -1683,11 +1682,12 @@ function openFamilyReset(p,fromPicker){
 }
 function familyPreferredCrown(){return '<svg class="family-crown" viewBox="0 0 32 28" aria-hidden="true" focusable="false"><path d="M4 8L10.5 14L16 4L21.5 14L28 8L24.5 23H7.5Z" fill="#f6ca58" stroke="#8b5a14" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 20H24M12 16L16 18L20 16" fill="none" stroke="#fff0ad" stroke-width="1.6" stroke-linecap="round"/><circle cx="4" cy="7" r="2.2" fill="#ffe6a0" stroke="#8b5a14"/><circle cx="16" cy="3.5" r="2.2" fill="#ffe6a0" stroke="#8b5a14"/><circle cx="28" cy="7" r="2.2" fill="#ffe6a0" stroke="#8b5a14"/></svg>';}
 function openFamilyPreview(){familyModal("Who's competing?",'<div class="family-picker"><button class="family-tile" type="button" data-demo="Chip">'+portraitMarkup(null)+'<strong>Chip</strong></button><button class="family-tile" type="button" data-demo="Watson" aria-label="Watson — preferred competitor">'+familyPreferredCrown()+portraitMarkup(null)+'<strong>Watson</strong></button></div><p>Workshop preview only.</p>');familyDialog.querySelectorAll("[data-demo]").forEach(b=>b.onclick=()=>{familyModal(b.dataset.demo,'<form id="familyPreviewPin"><label>Enter your six-digit PIN<input type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required></label><button type="submit" class="primary full">Enter Clubhouse</button></form><button type="button" class="secondary full" id="familyBack">Choose another competitor</button>');$("familyBack").onclick=openFamilyPreview;$("familyPreviewPin").onsubmit=e=>{e.preventDefault();familyDialog.close();};});}
+function familyControlsMarkup(manage){return '<h2 class="profile-heading">Family Clubhouse</h2><div class="clubhouse-profile-actions">'+(manage?'<button type="button" class="secondary full" data-family-manage>Manage Family</button>':'')+'<button type="button" class="primary full clubhouse-switch" data-family-login>Switch Competitor</button></div>';}
 function addFamilyProfileControls(el){
  if(el.querySelector("[data-family-controls]"))return;
  if(!workshop&&!state.session&&!familyDevice)return;
  const box=document.createElement("section");box.className="profile-card family-controls clubhouse-profile-card";box.dataset.familyControls="true";
- box.innerHTML='<h2 class="profile-heading">Family Clubhouse</h2><div class="clubhouse-profile-actions">'+(workshop||state.session&&!familyChild()?'<button type="button" class="secondary full" data-family-manage>Manage Family</button>':'')+'<button type="button" class="primary full clubhouse-switch" data-family-login>Switch Competitor</button></div>';
+ box.innerHTML=familyControlsMarkup(workshop||state.session&&!familyChild());
  el.append(box);box.querySelector("[data-family-manage]")?.addEventListener("click",openFamilyManage);box.querySelector("[data-family-login]")?.addEventListener("click",async()=>{if(workshop||familyDevice){await openFamilyPicker();return;}if(state.session){await profileSignOut();}openAuth("login");});
 }
 const familyStyle=document.createElement("style");
