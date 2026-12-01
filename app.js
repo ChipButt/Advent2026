@@ -1141,6 +1141,22 @@ function entryBack(){if(raceHelp){closeRaceHelp();return;}const s=state.selected
 function waitForGame(doc,selector,r,visible=true){
  return new Promise((resolve,reject)=>{const deadline=Date.now()+25000;const timer=setInterval(()=>{if(state.race!==r){clearInterval(timer);reject(new Error("Event closed"));return;}const b=doc.querySelector(selector);if(b&&!b.disabled&&(!visible||(b.getClientRects().length>0&&!b.closest("[hidden]")))){clearInterval(timer);resolve(b);}else if(Date.now()>deadline){clearInterval(timer);reject(new Error("Game did not become ready"));}},80);});
 }
+async function recordPracticeLaunch(r){
+ if(workshop||!ready||r.mode!=="practice"||!r.practiceId||!r.practiceOwner||r.practiceRecording||r.practiceRecorded)return;
+ r.practiceRecording=true;
+ // Identical UUID on retry prevents counting the same launch twice.
+ for(let i=0;i<3;i++){
+  try{
+   if(state.session?.user?.id!==r.practiceOwner||familyAuthPending)return;
+   await ensureSession();
+   if(state.session?.user?.id!==r.practiceOwner||familyAuthPending)return;
+   const res=await fetch(base+"/rest/v1/rpc/elf_record_practice",{method:"POST",headers:{apikey:conf.publishableKey,Authorization:"Bearer "+state.session.access_token,"Content-Type":"application/json"},body:JSON.stringify({p_id:r.practiceId,p_day:r.day}),keepalive:true});
+   if(res.ok){r.practiceRecorded=await res.json()===true;return;}
+   if(res.status<500&&res.status!==429)return;
+  }catch{}
+  if(i<2)await new Promise(resolve=>setTimeout(resolve,1000*(i+1)));
+ }
+}
 async function launchManagedGame(doc,r){
  const key=r.game.key,o=r.options||{};
  const click=async(selector,visible=true)=>{const b=await waitForGame(doc,selector,r,visible);b.click();return b;};
@@ -1152,7 +1168,7 @@ async function launchManagedGame(doc,r){
  else if(entryStarts[key])await click(entryStarts[key]);
  else if(key!=="fourfold"&&key!=="festive-blocks")throw Error("No launch adapter for "+key);
  if(state.race!==r)return;
- $("raceLoading").hidden=true;$("raceFrame").style.visibility="visible";
+ $("raceLoading").hidden=true;$("raceFrame").style.visibility="visible";void recordPracticeLaunch(r);
 }
 function openEvent(game,day){
  if(!Number.isInteger(day)||!isOpen(day)||!eventFor(day)?.is_published||eventFor(day)?.game_key!==game.key){toast("This event has not unlocked yet.");return;}
@@ -1252,6 +1268,7 @@ function openFrame(game,mode,day=null,attemptId=null,wordSaladPuzzle=null){
  if(mode==="official"&&!isPublicOpen(eventDay)){toast("Early access is practice only.");return;}
  if(!Number.isInteger(eventDay)||!isOpen(eventDay)||!eventFor(eventDay)?.is_published||eventFor(eventDay)?.game_key!==game.key){toast("This event is locked.");return;}
  state.race={game,mode,day:eventDay,attemptId,done:false,options:{...state.selected?.options}};
+ if(!workshop&&mode==="practice"&&state.session?.user?.id&&typeof crypto.randomUUID==="function"){state.race.practiceId=crypto.randomUUID();state.race.practiceOwner=state.session.user.id;}
  $("raceDialog").dataset.raceGame=game.key;$("raceDialog").style.setProperty("--race-width",(raceViewportWidths[game.key]||1200)+"px");
  $("quitRace").disabled=false;
  clearSharedRaceHeader();$("raceDialog").classList.remove("results-active");$("raceResults").hidden=true;$("raceResultsTable").innerHTML="";$("raceFrame").hidden=false;const potionRace=game.key==="christmas-potion-sort";$("raceDialog").classList.toggle("potion-race",potionRace);$("raceDialog").classList.toggle("sweets-race",game.key==="snowy-sweets");$("raceSettings").hidden=!potionRace;$("raceSettings").disabled=true;$("quitRace").textContent="Exit Event";
