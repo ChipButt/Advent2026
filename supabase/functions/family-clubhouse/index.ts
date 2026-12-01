@@ -47,9 +47,9 @@ Deno.serve(async(req)=>{
   const ownerPin=pins.some(p=>p.player_id===ownerId);
   const isFamily=ownerPin||members.length>0;
   const roster=async()=>{
-   const {data:p,error}=await admin.from("profiles").select("id,display_name").in("id",ids);
+   const {data:p,error}=await admin.from("profiles").select("id,display_name,avatar_config").in("id",ids);
    if(error)throw Error("Roster unavailable");
-   return ids.map(id=>({id,name:p.find(x=>x.id===id)?.display_name||"Competitor",owner:id===ownerId,hasPin:pins.some(x=>x.player_id===id)}));
+   return ids.map(id=>({id,name:p.find(x=>x.id===id)?.display_name||"Competitor",owner:id===ownerId,hasPin:pins.some(x=>x.player_id===id),avatar_config:p.find(x=>x.id===id)?.avatar_config??null}));
   };
   const makeDevice=async()=>{
    if(!ownerAuthToken)throw Error("Missing account session");
