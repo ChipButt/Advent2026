@@ -1,0 +1,36 @@
+/* North Pole sports daily — editorial front page. Loaded after the tab theme. */
+.elf-w3.elf-frost-ui #homeView .clubhouse-today{
+  --news-ink:#29231e;--news-rule:#776a56;--news-red:#8a292f;
+  background:repeating-linear-gradient(0deg,#57432305 0px,#57432305 1px,transparent 1px,transparent 4px),linear-gradient(110deg,#fffdf4 0%,#f6eedc 65%,#ece0c7 100%)!important;
+  color:var(--news-ink);border:1px solid #b3a18a!important;border-radius:1px!important;
+  padding:clamp(12px,2.2vw,22px)!important;box-shadow:2px 3px 0 #d1c3a8,4px 6px 0 #f3e9d7,5px 8px 10px #513a222b!important;
+}
+#homeView .bulletin-masthead{display:block;text-align:center;border:0;border-top:3px double var(--news-rule);padding:7px 0 0;color:var(--news-ink);letter-spacing:0}
+#homeView .bulletin-edition{display:flex;justify-content:space-between;align-items:center;gap:6px;font:700 9px/1.2 Georgia,serif;letter-spacing:.08em;text-transform:uppercase;color:var(--news-red)}
+#homeView .bulletin-name{font:900 clamp(29px,7vw,49px)/.98 Georgia,'Times New Roman',serif;letter-spacing:-.07em;text-transform:none;margin:7px 0 8px;white-space:normal;text-shadow:.35px 0 currentColor}
+#homeView .bulletin-issue{display:flex;justify-content:space-between;align-items:center;gap:6px;border-top:1px solid var(--news-rule);border-bottom:3px double var(--news-rule);padding:5px 0;color:var(--news-ink);font:700 10px/1.2 Georgia,serif;text-transform:uppercase;letter-spacing:.035em}
+#homeView .bulletin-headline{margin:14px 0 8px;text-align:left}
+#homeView .bulletin-headline #todayKicker{color:var(--news-red);font:800 10px/1.2 system-ui,sans-serif;letter-spacing:.12em;margin:0 0 5px}
+#homeView .bulletin-headline h2{font:900 clamp(32px,7.7vw,53px)/.95 Georgia,'Times New Roman',serif;letter-spacing:-.045em;color:var(--news-ink);margin:0;overflow-wrap:normal;text-wrap:balance;text-shadow:.45px 0 currentColor}
+#homeView .bulletin-standfirst{font:700 clamp(15px,3.8vw,19px)/1.25 Georgia,serif;color:#3c352b;margin:8px 0 0;text-wrap:pretty}
+#homeView .clubhouse-today .clubhouse-event.news-story{display:block!important;grid-template-columns:none!important;border:0!important;margin:10px 0 14px!important;padding:0!important}
+#homeView .news-feature{margin:0 0 10px}
+#homeView .news-illustration{height:clamp(126px,34vw,172px);display:grid;place-items:center;position:relative;overflow:hidden;border-block:1px solid var(--news-rule);background:repeating-linear-gradient(135deg,#44321b08 0px,#44321b08 1px,transparent 1px,transparent 5px),radial-gradient(ellipse at center,#fff9e9,#d3c2a3);isolation:isolate}
+#homeView .news-illustration:before{content:"";position:absolute;inset:7px;border:1px solid #87765a66;pointer-events:none}
+#homeView .news-art{width:clamp(112px,32vw,156px);height:clamp(112px,32vw,156px);z-index:1;display:grid;place-items:center}
+#homeView .news-art .event-sprite{filter:saturate(.76) contrast(1.08);mix-blend-mode:multiply}
+#homeView .news-art svg{width:74%;height:74%;color:#554432}
+#homeView .news-illustration .news-day{position:absolute;bottom:9px;right:12px;font:900 clamp(42px,12vw,70px)/1 Georgia,serif;color:#6c553825;letter-spacing:-.08em}
+#homeView .news-illustration .news-sport{position:absolute;top:11px;left:12px;font:700 9px/1 Georgia,serif;letter-spacing:.13em;text-transform:uppercase;color:#65513c;z-index:2}
+#homeView .news-feature figcaption{border-bottom:1px solid #b8a78c;padding:5px 0;font:italic 11px/1.25 Georgia,serif;color:#645647}
+#homeView .news-byline{font:800 10px/1.3 system-ui,sans-serif;text-transform:uppercase;letter-spacing:.055em;color:var(--news-red);margin:0 0 6px}
+#homeView .news-copy{font:400 15px/1.48 Georgia,'Times New Roman',serif;color:var(--news-ink);margin:0 0 12px;text-align:left;hyphens:auto}
+#homeView .news-copy:first-letter{float:left;font:900 44px/.79 Georgia,serif;margin:4px 5px 0 0;color:var(--news-red)}
+#homeView .news-action{border-block:1px solid var(--news-rule);padding:9px 0;margin-top:8px;display:grid;gap:5px}
+#homeView .news-action .clubhouse-play{width:100%;min-height:43px!important}
+#homeView .news-action-label{font:700 11px/1.2 Georgia,serif;letter-spacing:.07em;text-align:center;color:#65513c;text-transform:uppercase}
+#homeView .clubhouse-today .clubhouse-board-heading{border-top:3px double var(--news-rule);padding-top:9px}
+#homeView .clubhouse-today .clubhouse-board-heading h3{font:900 19px/1.1 Georgia,serif!important;color:var(--news-ink)!important}
+#homeView .clubhouse-today .clubhouse-board{min-height:0}
+@media(min-width:1020px){#homeView .news-copy{column-count:2;column-gap:18px;column-rule:1px solid #b9aa90;font-size:15px}}
+@media(max-width:360px){#homeView .bulletin-name{font-size:29px}#homeView .bulletin-headline h2{font-size:29px}#homeView .bulletin-issue{font-size:9px}#homeView .news-copy{font-size:14px}}
