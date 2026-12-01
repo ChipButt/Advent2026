@@ -1,4 +1,4 @@
-import {shapes,names,colors,gridSize,roundSeconds,frostRadius,frostCorners,icingInset,bakeScore,bakeZones,standards,coverage,makeOrder,createOfficialOrderStream,createOrderStream,orderSignature,newCookie,cells,brush,place,inside,evaluate} from './engine.mjs?v=cookie11';
+import {shapes,names,colors,gridSize,roundSeconds,frostRadius,frostCorners,icingInset,bakeScore,bakeZones,standards,weights,roundPoints,coverage,makeOrder,createOfficialOrderStream,createOrderStream,orderSignature,newCookie,cells,brush,place,inside,evaluate} from './engine.mjs?v=cookie13';
 function portrait(kind){
   const skin=kind==='santa'?'#f3bf9e':kind==='reindeer'?'#c99065':kind==='snow'?'#fff2e4':'#f2bb93';
   const hat=kind==='santa'?'#bb433e':kind==='snow'?'#3d6a68':'#268367';
@@ -48,7 +48,7 @@ import {createCookieFX} from './cookie-fx.mjs?v=1';
  $("cookieHow").onclick=()=>menuView("help");$("cookieHelpBack").onclick=()=>menuView("settings");$("cookieReplayBack").onclick=()=>menuView("help");
  $("cookieWatch").onclick=()=>{if(!menu.open||done)return;menuView("replay");replayToken="cookie-"+Date.now()+"-"+Math.random().toString(36).slice(2);$("cookieReplayCaption").textContent="Loading demonstration…";const url=new URL("index.html",location.href);url.search=new URLSearchParams({elfDemo:"1",elfGuided:"1",elfMode:"practice",demoToken:replayToken,demoSeed:"1234567"});replayFrame.src=url.href;};
  window.addEventListener("message",e=>{if(!menu.open||!replayToken||e.origin!==location.origin||e.source!==replayFrame.contentWindow||e.data?.demoToken!==replayToken)return;if(e.data.type==="elf-demo-step")$("cookieReplayCaption").textContent=e.data.text;else if(e.data.type==="elf-demo-replay")$("cookieReplayCaption").textContent="Ready to bake!";else if(e.data.type==="elf-demo-error"){$("cookieReplayCaption").textContent="Demonstration unavailable. Return to the instructions.";}});
- let cookie=newCookie(),order=makeOrder(0),stage="cut",selected=null,index=0,score=0,accepted=0,results=[],last=null,deadline=0,bakeStart=0,running=false,done=false,history=[],stroke=null;
+ let cookie=newCookie(),order=makeOrder(0),stage="cut",selected=null,index=0,score=0,perfect=0,results=[],last=null,deadline=0,bakeStart=0,running=false,done=false,history=[],stroke=null;
  const people=[["Holly","elf"],["Santa","santa"],["Rudy","reindeer"],["Frosty","snow"]];
  const stageNames={cut:"Cut",oven:"Bake",frost:"Frost",decorate:"Decorate"};
  function shapePath(shape,scale=1){
@@ -60,7 +60,7 @@ import {createCookieFX} from './cookie-fx.mjs?v=1';
   if(colors[kind])return `<span class="frost-swatch" style="--swatch:${colors[kind]}"></span>`;
   if(kind==="sprinkles")return '<svg viewBox="0 0 36 36"><g stroke-width="4" stroke-linecap="round"><path d="M5 9l7 4m12 12 6 4" stroke="#eb5668"/><path d="M20 4l-3 7M7 26l6-5" stroke="#64bd88"/><path d="M22 16l7-5" stroke="#efb747"/><path d="M15 29l2-6" stroke="#699de9"/></g></svg>';
   if(kind==="chocolate")return '<svg viewBox="0 0 36 36"><path d="M4 27Q5 16 13 14Q18 11 18 4Q21 13 28 17Q33 21 32 27Q18 35 4 27Z" fill="#6b3828" stroke="#47271e" stroke-width="2"/><path d="M8 24q3-7 10-10" stroke="#a46c48" stroke-width="3" fill="none"/></svg>';
-  if(kind==="gummy")return '<svg viewBox="0 0 36 36"><g fill="#e85d69" stroke="#a73a46" stroke-width="1.3"><circle cx="12" cy="7" r="4"/><circle cx="24" cy="7" r="4"/><circle cx="18" cy="13" r="9"/><ellipse cx="18" cy="24" rx="9" ry="10"/><circle cx="8" cy="21" r="4"/><circle cx="28" cy="21" r="4"/><circle cx="12" cy="31" r="4"/><circle cx="24" cy="31" r="4"/></g><ellipse cx="15" cy="12" rx="3" ry="4" fill="#ffb0ab"/></svg>';
+  if(kind==="gummy")return '<svg viewBox="0 0 36 36"><g fill="#e85d69" stroke="#512941" stroke-width="1.8"><circle cx="12" cy="7" r="4"/><circle cx="24" cy="7" r="4"/><circle cx="18" cy="13" r="9"/><ellipse cx="18" cy="24" rx="9" ry="10"/><circle cx="8" cy="21" r="4"/><circle cx="28" cy="21" r="4"/><circle cx="12" cy="31" r="4"/><circle cx="24" cy="31" r="4"/></g><ellipse cx="15" cy="12" rx="3" ry="4" fill="#ffb0ab"/></svg>';
   return '<svg viewBox="0 0 36 36"><path d="M18 2l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2Z" fill="#ffd261" stroke="#c68b36" stroke-width="2"/></svg>';
  }
  function orderDescription(o){
@@ -74,7 +74,7 @@ import {createCookieFX} from './cookie-fx.mjs?v=1';
   const preview=$("orderPreview");
   preview.style.setProperty("--recipe-count",String(3+sweets.length));
   preview.innerHTML=tile(order.shape,shapeLabel,"recipe-shape")+tile(order.frost,names[order.frost]+" frosting","recipe-frost")+tile("sprinkles",order.sprinkles?"Sprinkles":"No sprinkles","recipe-sprinkles"+(order.sprinkles?"":" recipe-none"))+sweets.map(([k,n])=>tile(k,names[k],"recipe-sweet"+(sweets.length===1?" recipe-only-sweet":""),n)).join("");
-  $("orderLabel").textContent=String(index+1).padStart(2,"0");$("cashLabel").textContent=String(score);$("bestLabel").textContent=String(accepted);
+  $("orderLabel").textContent=String(index+1).padStart(2,"0");$("cashLabel").textContent=String(score);$("bestLabel").textContent=String(perfect);
  }
  function choices(){
   const keys=stage==="cut"?Object.keys(shapes):stage==="frost"?Object.keys(colors):stage==="decorate"?["sprinkles","chocolate","gummy","stars"]:[];
@@ -115,25 +115,25 @@ import {createCookieFX} from './cookie-fx.mjs?v=1';
    }
    audio.unlock();fx.unlock();
   }
-  $("welcome").classList.remove("show");index=0;score=0;accepted=0;results=[];last=null;running=true;deadline=performance.now()+roundSeconds*1000;renderReceipts();newOrder();
+  $("welcome").classList.remove("show");index=0;score=0;perfect=0;results=[];last=null;running=true;deadline=performance.now()+roundSeconds*1000;renderReceipts();newOrder();
  }
  function finish(){
   if(done)return;done=true;running=false;stroke=null;closeMenu();audio.stopAll();fx.stopAll();$("dayLabel").textContent="0:00";$("mainBtn").disabled=true;
-  const details={served:index,accepted,rejected:index-accepted,accuracy:index?Math.round(results.reduce((a,r)=>a+r.quality,0)/index):0,best:results.reduce((a,r)=>Math.max(a,r.points),0)};
-  $("finalScore").textContent=String(score);$("finalAccepted").textContent=String(accepted);$("finalServed").textContent=String(index);$("finalRejected").textContent=String(details.rejected);$("finalAccuracy").textContent=details.accuracy+"%";$("finalBest").textContent=String(details.best);$("endDay").classList.add("show");
+  const details={served:index,perfect,accepted:index,rejected:0,accuracy:index?roundPoints(score/index):0,best:results.reduce((a,r)=>Math.max(a,r.points),0)};
+  $("finalScore").textContent=String(score);$("finalPerfect").textContent=String(perfect);$("finalServed").textContent=String(index);$("finalAccuracy").textContent=details.accuracy+"%";$("finalBest").textContent=String(details.best);$("endDay").classList.add("show");
   if(!demo&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"north-pole-pizzeria",attemptId:q.get("elfAttempt"),score,details},location.origin);
  }
  function receiptCard(r,number,customer,front){
   const card=document.createElement("article");
-  card.className="completedReceipt"+(front?" receiptFront":" receiptBehind")+(r.accepted?"":" receiptRejected");
+  card.className="completedReceipt"+(front?" receiptFront":" receiptBehind");
   if(!front){card.setAttribute("aria-hidden","true");return card;}
   const pct=n=>Math.floor(n*100)+"%";
-  const rows=[["Shape",r.shape+"/20"],["Bake",r.bake+"/25"],["Frost "+pct(r.coverage.correct),r.frost+"/25"],["Sprinkles "+pct(r.coverage.sprinkles),r.sprinkle+"/10"],["Sweets",r.sweets+"/20"]];
+  const rows=[["Shape",r.shape+"/"+weights.shape],["Bake",r.bake+"/"+weights.bake],["Frost "+pct(r.coverage.correct),r.frost+"/"+weights.frost],[r.sprinklesRequested?"Sprinkles "+pct(r.coverage.sprinkles):"No sprinkles · "+pct(r.coverage.sprinkles),r.sprinkle+"/"+weights.sprinkle],["Sweets",r.sweets+"/"+weights.sweets]];
   card.innerHTML='<div class="completedReceiptHead"><b>ORDER #'+String(number).padStart(2,"0")+'</b><span>'+customer+'</span></div>'+
-   '<div class="completedReceiptScore"><strong>'+r.points+'<small> PTS</small></strong><div><b>'+r.quality+'%</b><span>'+ (r.accepted?"ACCEPTED":"REJECTED")+'</span></div></div>'+
+   '<div class="completedReceiptScore"><strong>'+r.points+'<small> PTS</small></strong><div><b>'+r.quality+'%</b><span>'+ (r.quality===100?"PERFECT":"COMPLETED")+'</span></div></div>'+
    '<div class="completedReceiptMarks">'+rows.map(([label,value])=>'<div><span>'+label+'</span><b>'+value+'</b></div>').join("")+'</div>'+
-   '<div class="completedReceiptNote">'+(r.accepted?(r.improvement?"Improve: "+r.improvement:"Perfect cookie!"):(r.reasons[0]||"Accuracy"))+'</div>';
-  card.setAttribute("aria-label","Order "+number+", "+r.points+" points, "+r.quality+" percent accuracy, "+(r.accepted?"accepted":"rejected"));
+   '<div class="completedReceiptNote">'+(r.improvement?"Next time: "+r.improvement:"Great cookie!")+'</div>';
+  card.setAttribute("aria-label","Order "+number+", "+r.points+" points, "+r.quality+" percent accuracy, "+(r.quality===100?"perfect":"completed"));
   return card;
  }
  function renderReceipts(){
@@ -145,17 +145,16 @@ import {createCookieFX} from './cookie-fx.mjs?v=1';
    return receiptCard(r,number,people[(number-1)%people.length][0],i===a.length-1);
   });
   stack.replaceChildren(...cards);
-  const r=results.at(-1);$("receiptAnnouncement").textContent="Order "+results.length+": "+r.points+" points, "+r.quality+" percent accuracy. "+(r.accepted?"Accepted.":"Rejected: "+r.reasons[0]);
+  const r=results.at(-1);$("receiptAnnouncement").textContent="Order "+results.length+": "+r.points+" points, "+r.quality+" percent accuracy. "+(r.quality===100?"Perfect cookie.":"Order completed.");
  }
  function serveReward(r){
   if(demo)return;
-  if(!r.accepted){audio.play('error',{volume:.13,duration:.18});return;}
   const receipt=$("receiptStack").querySelector(".receiptFront");
   if(receipt)receipt.classList.add(r.quality===100?"receiptPerfect":"receiptEarned");
   audio.play(r.quality===100?'counter-bell':'success',{volume:r.quality===100?.30:.22,duration:r.quality===100?.65:.30});
  }
  function serve(){
-  const r=evaluate(order,cookie);results.push(r);score+=r.points;if(r.accepted)accepted++;index++;last=r;
+  const r=evaluate(order,cookie);results.push(r);score=roundPoints(score+r.points);if(r.quality===100)perfect++;index++;last=r;
   renderReceipts();
   newOrder();
   serveReward(r);
@@ -196,7 +195,12 @@ import {createCookieFX} from './cookie-fx.mjs?v=1';
  function sweet(t,i){
   const x=t.x*W,y=t.y*H,r=W*.027;
   if(t.kind==="chocolate"){ctx.fillStyle="#693b29";ctx.beginPath();ctx.moveTo(x-r,y+r*.7);ctx.quadraticCurveTo(x-r,y-r*.5,x,y-r*1.2);ctx.quadraticCurveTo(x+r,y-r*.4,x+r,y+r*.7);ctx.quadraticCurveTo(x,y+r*1.3,x-r,y+r*.7);ctx.fill();disk(x-r*.24,y-r*.25,r*.24,"#a16a49");}
-  else if(t.kind==="gummy"){const palette=["#f66d79","#ffbf56","#7cc86f","#b58bdf"],c=palette[i%4];disk(x-r*.43,y-r*.77,r*.38,c);disk(x+r*.43,y-r*.77,r*.38,c);disk(x,y-r*.25,r*.64,c);disk(x,y+r*.45,r*.75,c);disk(x-r*.65,y+r*.35,r*.31,c);disk(x+r*.65,y+r*.35,r*.31,c);disk(x-r*.36,y+r*1.02,r*.34,c);disk(x+r*.36,y+r*1.02,r*.34,c);disk(x-r*.2,y-r*.44,r*.19,"#ffffff88");}
+  else if(t.kind==="gummy"){const palette=["#f66d79","#ffbf56","#7cc86f","#b58bdf"],c=palette[i%4];
+   const parts=[[-.43,-.77,.38],[.43,-.77,.38],[0,-.25,.64],[0,.45,.75],[-.65,.35,.31],[.65,.35,.31],[-.36,1.02,.34],[.36,1.02,.34]];
+   // Light rim and dark outline separate every bear from all icing colours.
+   ctx.save();ctx.beginPath();for(const [dx,dy,rr] of parts){ctx.moveTo(x+(dx+rr)*r,y+dy*r);ctx.arc(x+dx*r,y+dy*r,rr*r,0,Math.PI*2);}
+   ctx.strokeStyle="#fff7d9";ctx.lineWidth=r*.32;ctx.stroke();ctx.strokeStyle="#512941";ctx.lineWidth=r*.18;ctx.stroke();ctx.fillStyle=c;ctx.fill();
+   disk(x-r*.2,y-r*.44,r*.19,"#ffffffbb");disk(x-r*.22,y-r*.17,r*.065,"#512941");disk(x+r*.22,y-r*.17,r*.065,"#512941");ctx.restore();}
   else {ctx.fillStyle="#ffd45f";ctx.strokeStyle="#b67d30";ctx.lineWidth=2;ctx.beginPath();for(let k=0;k<10;k++){const a=-Math.PI/2+k*Math.PI/5,r2=k%2?r*.48:r*1.12;const px=x+Math.cos(a)*r2,py=y+Math.sin(a)*r2;k?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.closePath();ctx.fill();ctx.stroke();}
  }
  function shapePathOn(target,shape){
@@ -262,7 +266,7 @@ import {createCookieFX} from './cookie-fx.mjs?v=1';
   if(menuPausedAt!==null){requestAnimationFrame(tick);return;}
   if(running&&!done){const left=Math.max(0,Math.ceil((deadline-performance.now())/1000));$("dayLabel").textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;$("dayLabel").classList.toggle("urgent",left<=15);if(menu.open)$("cookieMenuTime").textContent=$("dayLabel").textContent;
    if(left<=0){finish();return;}
-   if(stage==="oven"){const now=performance.now(),t=(now-bakeStart)/1000,z=bakeZones(order.bake),mark=bakeScore(order.bake,t);shownBake={seconds:t,at:now};if(!ovenDing&&mark===25){ovenDing=true;audio.play('oven-timer',{volume:.12,offset:.2,duration:.38});} $("ovenFill").style.left=`${Math.min(100,t/z.range*100)}%`; $("bakePercent").textContent=mark+"/25";const label=$("heatLabel");label.dataset.quality=mark===25?"perfect":mark>=standards.bakeMinimum?"close":"low";label.textContent=mark===25?"PERFECT · REMOVE":mark>=standards.bakeMinimum?(t<order.bake?"NEARLY READY":"SLIGHTLY OVER"):(t<order.bake?"UNDERBAKED":"OVERBAKED");draw();}
+   if(stage==="oven"){const now=performance.now(),t=(now-bakeStart)/1000,z=bakeZones(order.bake),mark=bakeScore(order.bake,t);shownBake={seconds:t,at:now};const green=t>=z.greenStart&&t<=z.greenEnd;if(!ovenDing&&green){ovenDing=true;audio.play('oven-timer',{volume:.12,offset:.2,duration:.38});} $("ovenFill").style.left=`${Math.min(100,t/z.range*100)}%`; $("bakePercent").textContent=mark+"/25";const label=$("heatLabel");label.dataset.quality=green?"perfect":mark>=standards.bakeMinimum?"close":"low";label.textContent=green?"READY · REMOVE":mark>=standards.bakeMinimum?(t<order.bake?"NEARLY READY":"SLIGHTLY OVER"):(t<order.bake?"UNDERBAKED":"OVERBAKED");draw();}
   }
   requestAnimationFrame(tick);
  }
@@ -291,7 +295,7 @@ import {createCookieFX} from './cookie-fx.mjs?v=1';
   await d.say("Choose the requested sweets and tap to add the right amount.",'[data-ingredient="chocolate"]');await select("chocolate");
   for(const [x,y] of [[.5,.25],[.37,.51],[.63,.51]])await d.press(canvas,100,pt(x,y));
   await d.say("Tap Serve Cookie. Accuracy earns more points than rushing imperfect cookies.","#mainBtn");await d.tapAction("#mainBtn",()=>$("mainBtn").click());await d.wait(180);
-  await d.say("Your completed order receipt shows points and accuracy. New receipts stack on top.","#receiptStack");
+  await d.say("Your receipt rewards accuracy. Every completed order earns its five marks out of 100; the closer you match the order, the higher your score.","#receiptStack");
   await d.say("Keep checking the next order: different cookies need different cutters, colours and sweets.","#orderPreview");
  });
 })();

@@ -8,23 +8,26 @@ export const recipes=[["star","green",true,{"chocolate":3},3.8],["tree","red",fa
 export const gridSize=32,roundSeconds=180;
 // A narrow piping nozzle: diameter is 11% of the board, formerly 23%.
 export const frostRadius=.055;
-export const standards=Object.freeze({bakePerfect:.30,bakeFalloff:.85,bakeMinimum:15,frostPerfect:.98,frostMinimum:.85,wrongFrostMaximum:.05,sprinklePerfect:.90,sprinkleMinimum:.65,extraSprinkleMaximum:.10,qualityMinimum:82});
+export const standards=Object.freeze({bakePerfect:.30,bakeFalloff:1.40,bakeMinimum:5,frostPerfect:.98,sprinklePerfect:.85});
+export const weights=Object.freeze({shape:5,bake:25,frost:25,sprinkle:25,sweets:20});
 export const icingInset=.014;
+export const roundPoints=n=>Math.round((n+Number.EPSILON)*100)/100;
+const clamp01=n=>Math.max(0,Math.min(1,n));
 export function edgeDistance(shape,x,y){
  const p=shapes[shape];if(!p)return 0;let min=Infinity;
  for(let i=0;i<p.length;i++){const a=p[i],b=p[(i+1)%p.length],dx=b[0]-a[0],dy=b[1]-a[1];const t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/(dx*dx+dy*dy)));min=Math.min(min,Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy));}
  return min;
 }
 export function bakeZones(target){
- const perfect=standards.bakePerfect,acceptable=perfect+standards.bakeFalloff*(1-standards.bakeMinimum/25);
+ const perfect=standards.bakePerfect,acceptable=perfect+standards.bakeFalloff*(1-standards.bakeMinimum/(weights.bake-.30));
  return {range:target+1.9,amberStart:target-acceptable,greenStart:target-perfect,greenEnd:target+perfect,amberEnd:target+acceptable};
 }
 export function bakeScore(target,elapsed){
  if(!Number.isFinite(elapsed))return 0;
  const z=bakeZones(target),error=Math.abs(elapsed-target);
- if(elapsed>=z.greenStart&&elapsed<=z.greenEnd)return 25;
- const value=Math.floor(25*Math.max(0,1-Math.max(0,error-standards.bakePerfect)/standards.bakeFalloff)+1e-8);
- return elapsed>=z.amberStart&&elapsed<=z.amberEnd?Math.max(15,Math.min(24,value)):Math.min(14,value);
+ if(elapsed>=z.greenStart&&elapsed<=z.greenEnd)return roundPoints(weights.bake-.30*clamp01(error/standards.bakePerfect));
+ const value=roundPoints((weights.bake-.30)*clamp01(1-Math.max(0,error-standards.bakePerfect)/standards.bakeFalloff));
+ return elapsed>=z.amberStart&&elapsed<=z.amberEnd?Math.max(standards.bakeMinimum,Math.min(weights.bake-.30,value)):Math.min(standards.bakeMinimum-.01,value);
 }
 // Rounded icing contour, inset from the baked cookie edge. The same geometry is
 // used by the renderer and coverage sampling, including the concave corners.
@@ -111,7 +114,8 @@ export function brush(cookie,kind,x,y){
    if(!insideFrost(cookie.shape,px,py))continue;
    if(cookie.sprinklePieces.some(p=>Math.hypot(p.x-px,p.y-py)<.010))continue;
    cookie.sprinklePieces.push({x:px,y:py,angle:rand()*Math.PI*2,color:Math.floor(rand()*6),length:.009+rand()*.009});
-   for(const c of list)if(Math.hypot(c.x-px,c.y-py)<=.048)cookie.sprinkles[c.key]="sprinkles";
+   // Measure the scattered area around visible pieces, not only the tiny candy footprint.
+   for(const c of list)if(Math.hypot(c.x-px,c.y-py)<=.085)cookie.sprinkles[c.key]="sprinkles";
   }
   return true;
  }
@@ -131,26 +135,23 @@ export function coverage(order,cookie){
  const list=cells(cookie.shape),n=Math.max(1,list.length);
  return {correct:list.filter(c=>cookie.frost[c.key]===order.frost).length/n,wrong:list.filter(c=>cookie.frost[c.key]&&cookie.frost[c.key]!==order.frost).length/n,sprinkles:list.filter(c=>cookie.sprinkles[c.key]).length/n};
 }
+// Every served order earns exactly the sum of its five independent marks.
+// Near-complete coverage earns almost full credit, with the last few
+// hundredths reserved for more accurate coverage.
+function coverageMark(fraction,target,max){
+ const f=clamp01(fraction);
+ return f<=target?(max-.50)*f/target:(max-.50)+.50*(f-target)/(1-target);
+}
 export function evaluate(order,cookie){
- const s=standards,shape=cookie.shape===order.shape?20:0;
- const bake=bakeScore(order.bake,cookie.bake);
- const cov=coverage(order,cookie);
- const frost=Math.floor(25*Math.max(0,Math.min(1,(cov.correct/s.frostPerfect)**1.35)-cov.wrong*2)+1e-8);
- const sprinkle=Math.floor(10*(order.sprinkles?Math.min(1,(cov.sprinkles/s.sprinklePerfect)**1.35):Math.max(0,1-cov.sprinkles/.20))+1e-8);
+ const s=standards,w=weights,shape=cookie.shape===order.shape?w.shape:0;
+ const bake=bakeScore(order.bake,cookie.bake),cov=coverage(order,cookie);
+ const frost=roundPoints(Math.max(0,coverageMark(cov.correct,s.frostPerfect,w.frost)-w.frost*cov.wrong*1.35));
+ const sprinkle=roundPoints(order.sprinkles?coverageMark(cov.sprinkles,s.sprinklePerfect,w.sprinkle):w.sprinkle*(1-cov.sprinkles));
  let mismatch=0;
- for(const kind of ["chocolate","gummy","stars"]){const need=order.toppings[kind]||0,have=cookie.toppings.filter(t=>t.kind===kind).length;mismatch+=Math.abs(need-have);}
- const sweets=Math.max(0,20-6*mismatch),decorations=sweets+sprinkle;
- const quality=shape+bake+frost+decorations;
- const reasons=[];
- if(shape!==20)reasons.push("Wrong shape");
- if(bake<s.bakeMinimum)reasons.push("Bake timing");
- if(cov.correct<s.frostMinimum)reasons.push("Frosting "+Math.floor(cov.correct*100)+"%");
- if(cov.wrong>s.wrongFrostMaximum)reasons.push("Wrong frosting");
- if(order.sprinkles&&cov.sprinkles<s.sprinkleMinimum)reasons.push("Sprinkles "+Math.floor(cov.sprinkles*100)+"%");
- if(!order.sprinkles&&cov.sprinkles>s.extraSprinkleMaximum)reasons.push("Extra sprinkles");
- if(quality<s.qualityMinimum)reasons.push("Accuracy below 82%");
- const accepted=reasons.length===0;
- const points=accepted?Math.floor(quality**3/10000):0;
- const improvement=shape!==20?"Shape":bake<25?"Bake":frost<25?"Frosting":sprinkle<10?"Sprinkles":sweets<20?"Sweets":"";
- return {shape,bake,frost,sprinkle,sweets,decorations,quality,accepted,points,coverage:cov,reasons,improvement};
+ for(const kind of kinds){const need=order.toppings[kind]||0,have=cookie.toppings.filter(t=>t.kind===kind).length;mismatch+=Math.abs(need-have);}
+ const sweets=Math.max(0,w.sweets-4*mismatch),decorations=roundPoints(sweets+sprinkle);
+ const quality=roundPoints(shape+bake+frost+decorations);
+ const marks=[["Shape",shape,w.shape],["Bake",bake,w.bake],["Frosting",frost,w.frost],["Sprinkles",sprinkle,w.sprinkle],["Sweets",sweets,w.sweets]];
+ const improvement=marks.filter(m=>m[1]<m[2]).sort((a,b)=>(b[2]-b[1])-(a[2]-a[1]))[0]?.[0]||"";
+ return {shape,bake,frost,sprinkle,sweets,decorations,quality,accepted:true,points:quality,coverage:cov,reasons:[],improvement,sprinklesRequested:order.sprinkles};
 }
