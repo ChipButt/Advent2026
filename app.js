@@ -511,8 +511,8 @@ async function saveCompetitorName(e){
 }
 const avatarCache=new Map();
 function portraitMarkup(config,extra=""){
- if(!config||!window.ElfAvatar)return icon("profile",extra);
- const normalized=ElfAvatar.normalize(config),key=JSON.stringify(normalized);
+ if(!window.ElfAvatar)return icon("profile",extra);
+ const normalized=ElfAvatar.normalize(config||ElfAvatar.defaults()),key=JSON.stringify(normalized);
  let uri=avatarCache.get(key);if(!uri){uri="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(ElfAvatar.portrait(normalized));if(avatarCache.size>=200)avatarCache.clear();avatarCache.set(key,uri);}
  return '<img class="competitor-avatar '+extra+'" alt="" src="'+clean(uri)+'" decoding="async">';
 }
@@ -1598,7 +1598,7 @@ function openFamilyReset(p,fromPicker){
  };
 }
 function familyPreferredCrown(){return '<svg class="family-crown" viewBox="0 0 32 28" aria-hidden="true" focusable="false"><path d="M4 8L10.5 14L16 4L21.5 14L28 8L24.5 23H7.5Z" fill="#f6ca58" stroke="#8b5a14" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 20H24M12 16L16 18L20 16" fill="none" stroke="#fff0ad" stroke-width="1.6" stroke-linecap="round"/><circle cx="4" cy="7" r="2.2" fill="#ffe6a0" stroke="#8b5a14"/><circle cx="16" cy="3.5" r="2.2" fill="#ffe6a0" stroke="#8b5a14"/><circle cx="28" cy="7" r="2.2" fill="#ffe6a0" stroke="#8b5a14"/></svg>';}
-function openFamilyPreview(){familyModal("Who's competing?",'<div class="family-picker"><button class="family-tile" type="button" data-demo="Chip">'+icon("profile")+'<strong>Chip</strong></button><button class="family-tile" type="button" data-demo="Watson" aria-label="Watson — preferred competitor">'+familyPreferredCrown()+icon("profile")+'<strong>Watson</strong></button></div><p>Workshop preview only.</p>');familyDialog.querySelectorAll("[data-demo]").forEach(b=>b.onclick=()=>{familyModal(b.dataset.demo,'<form id="familyPreviewPin"><label>Enter your six-digit PIN<input type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required></label><button type="submit" class="primary full">Enter Clubhouse</button></form><button type="button" class="secondary full" id="familyBack">Choose another competitor</button>');$("familyBack").onclick=openFamilyPreview;$("familyPreviewPin").onsubmit=e=>{e.preventDefault();familyDialog.close();};});}
+function openFamilyPreview(){familyModal("Who's competing?",'<div class="family-picker"><button class="family-tile" type="button" data-demo="Chip">'+portraitMarkup(null)+'<strong>Chip</strong></button><button class="family-tile" type="button" data-demo="Watson" aria-label="Watson — preferred competitor">'+familyPreferredCrown()+portraitMarkup(null)+'<strong>Watson</strong></button></div><p>Workshop preview only.</p>');familyDialog.querySelectorAll("[data-demo]").forEach(b=>b.onclick=()=>{familyModal(b.dataset.demo,'<form id="familyPreviewPin"><label>Enter your six-digit PIN<input type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required></label><button type="submit" class="primary full">Enter Clubhouse</button></form><button type="button" class="secondary full" id="familyBack">Choose another competitor</button>');$("familyBack").onclick=openFamilyPreview;$("familyPreviewPin").onsubmit=e=>{e.preventDefault();familyDialog.close();};});}
 function addFamilyProfileControls(el){
  if(el.querySelector("[data-family-controls]"))return;
  if(!workshop&&!state.session&&!familyDevice)return;
