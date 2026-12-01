@@ -130,7 +130,7 @@ import {createCookieFX} from './cookie-fx.mjs?v=1';
   const pct=n=>Math.floor(n*100)+"%";
   const rows=[["Shape",r.shape+"/"+weights.shape],["Bake",r.bake+"/"+weights.bake],["Frost "+pct(r.coverage.correct),r.frost+"/"+weights.frost],[r.sprinklesRequested?"Sprinkles "+pct(r.coverage.sprinkles):"No sprinkles · "+pct(r.coverage.sprinkles),r.sprinkle+"/"+weights.sprinkle],["Sweets",r.sweets+"/"+weights.sweets]];
   card.innerHTML='<div class="completedReceiptHead"><b>ORDER #'+String(number).padStart(2,"0")+'</b><span>'+customer+'</span></div>'+
-   '<div class="completedReceiptScore"><strong>'+r.points+'<small> PTS</small></strong><div><span>'+ (r.quality===100?"PERFECT":"COMPLETED")+'</span></div></div>'+
+   '<div class="completedReceiptScore"><strong>'+r.points+'<small> PTS</small></strong>'+(r.quality===100?'<div><span>PERFECT</span></div>':'')+'</div>'+
    '<div class="completedReceiptMarks">'+rows.map(([label,value])=>'<div><span>'+label+'</span><b>'+value+'</b></div>').join("")+'</div>'+
    '<div class="completedReceiptNote">'+(r.improvement?"Next time: "+r.improvement:"Great cookie!")+'</div>';
   card.setAttribute("aria-label","Order "+number+", "+r.points+" points, "+(r.quality===100?"perfect":"completed"));
