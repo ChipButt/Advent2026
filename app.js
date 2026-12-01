@@ -1381,7 +1381,7 @@ async function boot(){
    const response=await fetch(base+"/auth/v1/user",{headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});
    if(!response.ok)throw Error("Session expired");
    const user=await response.json();
-   if(user?.id){state.session.user=user;storageSet(state.session);await routeSignedIn();await loadPlayer();updateAuthUI();}
+   if(user?.id){state.session.user=user;storageSet(state.session);await routeSignedIn();updateAuthUI();}
    else throw Error("Session expired");
   }catch(_){state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderStandings();renderClubhouseEvent();void refreshHomeBoards(true);showWelcomeOrSignIn();}
   })();
@@ -1476,7 +1476,7 @@ function openFamilyPin(p){
    if(!result.session?.access_token||result.session.user?.id!==p.id)throw Error("Could not unlock competitor.");
    saveFamilyDevice({...familyDevice,preferred:p.id});
    familyPlay=true;familyAuthPending=false;acceptSession(result.session);
-   familyMustChoose=false;familyDialog.close();await routeSignedIn();await loadPlayer();updateAuthUI();
+   familyMustChoose=false;familyDialog.close();await routeSignedIn();updateAuthUI();
   }catch(err){if(err.status===401){pickerError(err);return;}familyStatus(err.message,true);familyBusy(false);form.elements.pin.focus();}
   finally{familyBusyFlag=false;}
  };
@@ -1487,7 +1487,7 @@ async function familyRouteAuth(){
  // A V1 child session is not a family sign-in. Require the parent's email/password once.
  if(familyChild()){await familyEndSession();saveFamilyDevice(null);openAuth("login");authStatus("Sign in with your family's email and password.",true);return true;}
  familyAuthPending=true;storageSet(null);
- const result=await familyRequest({action:"open"});
+ let result;try{result=await familyRequest({action:"open"});}catch(e){await familyEndSession();throw e;}
  if(!result.family){familyAuthPending=false;saveFamilyDevice(null);storageSet(state.session);return false;}
  saveFamilyDevice({token:result.device,preferred:null});
  clearPlaying();await openFamilyPicker(result.profiles);return true;
@@ -1533,7 +1533,7 @@ function openFamilyReset(p,fromPicker){
   }catch(err){familyStatus(err.message,true);}finally{form.elements.password.value="";form.elements.pin.value="";familyBusy(false);}
  };
 }
-function openFamilyPreview(){familyModal("Who's competing?",'<div class="family-picker"><button class="family-tile" type="button" data-demo="Chip">'+icon("profile")+'<strong>Chip</strong><span>PIN protected</span></button><button class="family-tile" type="button" data-demo="Watson">'+icon("profile")+'<strong>Watson</strong><span>Preferred competitor · PIN protected</span></button></div><p>Workshop preview only.</p>');familyDialog.querySelectorAll("[data-demo]").forEach(b=>b.onclick=()=>familyModal(b.dataset.demo,'<form id="familyPreviewPin"><label>Enter your six-digit PIN<input type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required></label><button type="submit" class="primary full">Enter Clubhouse</button></form><button type="button" class="secondary full" id="familyBack">Choose another competitor</button>'));familyDialog.addEventListener("submit",e=>{if(e.target.id==="familyPreviewPin"){e.preventDefault();familyDialog.close();}},{once:true});}
+function openFamilyPreview(){familyModal("Who's competing?",'<div class="family-picker"><button class="family-tile" type="button" data-demo="Chip">'+icon("profile")+'<strong>Chip</strong><span>PIN protected</span></button><button class="family-tile" type="button" data-demo="Watson">'+icon("profile")+'<strong>Watson</strong><span>Preferred competitor · PIN protected</span></button></div><p>Workshop preview only.</p>');familyDialog.querySelectorAll("[data-demo]").forEach(b=>b.onclick=()=>{familyModal(b.dataset.demo,'<form id="familyPreviewPin"><label>Enter your six-digit PIN<input type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required></label><button type="submit" class="primary full">Enter Clubhouse</button></form><button type="button" class="secondary full" id="familyBack">Choose another competitor</button>');$("familyBack").onclick=openFamilyPreview;$("familyPreviewPin").onsubmit=e=>{e.preventDefault();familyDialog.close();};});}
 function addFamilyProfileControls(el){
  if(el.querySelector("[data-family-controls]"))return;
  if(!workshop&&!state.session&&!familyDevice)return;
