@@ -64,7 +64,7 @@ import {createCookieFX} from './cookie-fx.mjs?v=1';
   return '<svg viewBox="0 0 36 36"><path d="M18 2l5 10 11 2-8 8 2 11-10-5-10 5 2-11-8-8 11-2Z" fill="#ffd261" stroke="#c68b36" stroke-width="2"/></svg>';
  }
  function orderDescription(o){
-  return `${names[o.shape]} · ${names[o.frost].toLowerCase()} frosting · ${[...(o.sprinkles?["rainbow sprinkles"]:["no sprinkles"]),...Object.entries(o.toppings).map(([k,n])=>`${n} ${names[k].toLowerCase()}`)].join(" + ")}`;
+  return `${names[o.shape]} · ${names[o.frost].toLowerCase()} frosting · ${[...(o.sprinkles?["sprinkles"]:["no sprinkles"]),...Object.entries(o.toppings).map(([k,n])=>`${n} ${names[k].toLowerCase()}`)].join(" + ")}`;
  }
  function refreshTicket(){
   const p=people[index%people.length];$("customerName").textContent=p[0].toUpperCase();$("customerPortrait").innerHTML=portrait(p[1]);const portraitEl=$("customerPortrait");portraitEl.classList.remove("customer-arrival");void portraitEl.offsetWidth;portraitEl.classList.add("customer-arrival");$("orderText").textContent=orderDescription(order);
