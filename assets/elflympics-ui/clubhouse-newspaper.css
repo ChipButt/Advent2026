@@ -45,7 +45,7 @@
 #homeView .news-article .news-day{font-size:35px;right:6px;bottom:4px}
 #homeView .news-article .news-sport{display:none}
 #homeView .news-article figcaption{font-size:10px;line-height:1.2;padding:4px 0}
-#homeView .news-article .news-copy{column-count:1;column-rule:none;margin:0;font:400 15px/1.46 Georgia,'Times New Roman',serif;text-align:justify;hyphens:auto}
+#homeView .news-article .news-copy{column-count:auto;column-width:auto;column-rule:none;margin:0;font:400 15px/1.46 Georgia,'Times New Roman',serif;text-align:left;hyphens:auto}
 #homeView .news-article .news-copy:first-letter{float:left;font:900 40px/.84 Georgia,serif;margin:3px 4px 0 0;color:var(--news-red)}
 @media(min-width:1020px){#homeView .news-article .news-feature{width:35%}#homeView .news-article .news-copy{font-size:16px}}
 @media(max-width:360px){#homeView .news-article .news-feature{width:37%;margin-left:9px}#homeView .news-article .news-copy{font-size:14px}}
