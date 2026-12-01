@@ -854,7 +854,7 @@ function finishRun(){
   const isBest=finalScore>best;
   if(isBest){best=finalScore;try{localStorage.setItem(BEST_KEY,String(best))}catch(_){}}
   finalScoreEl.textContent=finalScore;
-  runBreakdownEl.textContent=m+' distance + '+gates+' gate'+(gates===1?'':'s')+' × '+GATE_BONUS+' = +'+gatePoints+' · '+nearMisses+' near miss'+(nearMisses===1?'':'es');
+  runBreakdownEl.textContent='Distance: '+m+' · Gates: '+gates+' · Near misses: '+nearMisses;
   recordText.textContent=isBest?'NEW BEST SCORE!':'Best score: '+best;
   scoreEl.textContent=pad(finalScore,4);
   startBestEl.textContent=pad(best,4);

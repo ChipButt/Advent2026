@@ -988,7 +988,7 @@ function entryChooseMode(mode){
  $("startEventButton").disabled=false;$("setupError").hidden=true;
  const k=s.game.key,host=$("entryOptions");let fields="";
  if(difficultyGames.has(k)){
-  if(k!=="shift-in-maze")fields+=entrySelect("entryDifficulty",k==="jigsaw"?"Image difficulty":k==="christmas-village-hunt"?"Mischief elves":"Difficulty",k==="workshop-watch"?[["easy","Easy · ×0.8 points"],["medium","Medium · ×1 points"],["hard","Difficult · ×1.3 points"]]:difficultyChoices,k==="jigsaw"?"easy":"medium");
+  if(k!=="shift-in-maze")fields+=entrySelect("entryDifficulty",k==="jigsaw"?"Image difficulty":k==="christmas-village-hunt"?"Mischief elves":"Difficulty",k==="workshop-watch"?[["easy","Easy"],["medium","Medium"],["hard","Difficult"]]:difficultyChoices,k==="jigsaw"?"easy":"medium");
   if(k==="jigsaw"){
    if(mode==="practice")fields+='<fieldset class="entry-pictures"><legend>Choose your picture</legend><div id="entryPictures"></div></fieldset>';
    fields+=entrySelect("entryPieces","Number of pieces",Array.from({length:11},(_,i)=>[String(i+3),String((i+3)**2)+" pieces"]),"6");
@@ -998,7 +998,7 @@ function entryChooseMode(mode){
   }
  }
  $("setupIntro").hidden=true;$("setupIntro").textContent="";
- host.innerHTML=fields||'<div class="entry-fixed">Standard event</div>';
+ host.innerHTML=fields;
  if(k==="jigsaw"){if($("entryPictures")){$("entryDifficulty").onchange=entryImageChoices;entryImageChoices();}window.ElfJigsawPicker.enhance($("entryDifficulty"),"Image difficulty");window.ElfJigsawPicker.enhance($("entryPieces"),"Number of pieces");}
  $("entryStepTitle").focus({preventScroll:true});
 }
@@ -1239,13 +1239,13 @@ function displayRaceResults(r,score,details){
  const box=$("raceResultDetails");box.replaceChildren();
  const schemas={
   "chimney-drop-in":[["distance","Depth"," m"],["distancePoints","Descent points"," pts"],["pickupPoints","Pickup & combo points"," pts"],["presents","Presents",""],["cookies","Cookies",""],["milk","Milk",""],["bestCombo","Best combo",""]],
-  "workshop-watch":[["tracks","Tracks cleared"," / 3"],["waves","Waves cleared"," / 9"],["perfectWaves","Perfect waves",""],["defeated","Enemies defeated",""],["presents","Presents saved"," / 10"],["protectionBonus","Protection bonus"," pts"],["baseScore","Base score"," pts"],["multiplier","Difficulty multiplier","×"]],
+  "workshop-watch":[["tracks","Tracks cleared"," / 3"],["waves","Waves cleared"," / 9"],["perfectWaves","Perfect waves",""],["defeated","Enemies defeated",""],["presents","Presents saved"," / 10"],["protectionBonus","Protection bonus"," pts"],["baseScore","Base score"," pts"]],
  "jigsaw":[["pieces","Pieces",""],["elapsed","Time"," s"]],
   "tiny-ski-run":[["distance","Distance"," m"],["gates","Gates passed",""],["gatePoints","Gate bonus"," pts"]],
   "north-pole-pizzeria":[["served","Served",""],["perfect","Perfect cookies",""],["accuracy","Avg. accuracy","%"],["best","Best cookie"," pts"]],
   "santas-arrow-escape":[["boards","Puzzles cleared"," / 3"],["arrows","Arrows cleared",""],["mistakes","Mistakes",""],["hintsUsed","Hints used",""],["elapsed","Completion time"," s"]],
   "christmas-potion-sort":[["bottlePoints","Bottle points"," pts"],["orderPoints","Order completion bonus"," pts"],["efficiencyPoints","Unused move bonus"," pts"],["levels","Orders completed",""],["potions","Bottles completed",""],["unusedMoves","Unused moves earned",""],["moves","Moves used",""],["hints","Hints used"," / 3"]],
-  "word-salad":[["words","Words found",""],["elapsed","Completion time"," s"],["multiplier","Difficulty multiplier","×"],["hints","Hints used",""],["hintPenalty","Hint deduction","%"]],
+  "word-salad":[["words","Words found",""],["elapsed","Completion time"," s"],["hints","Hints used",""],["hintPenalty","Hint deduction","%"]],
   "shift-in-maze":[["relics","Treasures found",""],["target","Treasures required",""],["won","Won",""],["turns","Turns taken",""],["skipped","Turns skipped",""]],
   "snow-shoveller":[["cleared","Snow cleared","%"],["elapsed","Time"," s"],["helpers","Helpers rescued"," / 5"]],
   "snowball-knockdown":[["rounds","Rounds cleared",""],["reached","Round reached",""],["finalCans","Final-round cans knocked down",""],["finalTotal","Final-round total cans",""],["cans","Total cans knocked down",""],["throws","Snowballs thrown",""]],
