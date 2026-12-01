@@ -334,7 +334,7 @@ async function loadPlayer(){
   await ensureSession();
   const id=encodeURIComponent(state.session.user?.id||"");
   const [profile,attempts,standings]=await Promise.all([
-   api("profiles?select=id,display_name&id=eq."+id),
+   api("profiles?select=id,display_name,avatar_config&id=eq."+id),
    api("race_attempts?select=id,event_day,race_day,result,status,begun_at&player_id=eq."+id+"&order=begun_at.desc&limit=200"),
    api("overall_standings?select=*&order=position.asc")
   ]);
@@ -436,7 +436,7 @@ function homeMessage(host,copy,signIn=false){
 function topRows(data){const first=data.slice(0,5),mine=data.find(x=>x.player_id===state.session?.user?.id);if(mine&&!first.includes(mine))first.push(mine);return first;}
 function compactBoard(data,overall,game){
  const counts=new Map();data.forEach(x=>counts.set(x.position,(counts.get(x.position)||0)+1));
- return table(["Place","Competitor",overall?"Points":game?.measure==="seconds"?"Time (s)":"Score"],topRows(data).map(x=>'<tr class="'+(x.player_id===state.session?.user?.id?"me":"")+'"><td class="num">'+rankCell(x.position,(counts.get(x.position)||0)>1)+'</td><td>'+clean(x.display_name)+'</td><td><strong>'+clean(Number(overall?x.total_points:x.result).toLocaleString("en-GB",{maximumFractionDigits:3}))+'</strong></td></tr>'));
+ return table(["Place","Competitor",overall?"Points":game?.measure==="seconds"?"Time (s)":"Score"],topRows(data).map(x=>'<tr class="'+(x.player_id===state.session?.user?.id?"me":"")+'"><td class="num">'+rankCell(x.position,(counts.get(x.position)||0)>1)+'</td><td>'+avatarName(x)+'</td><td><strong>'+clean(Number(overall?x.total_points:x.result).toLocaleString("en-GB",{maximumFractionDigits:3}))+'</strong></td></tr>'));
 }
 function renderHomeOverall(){
  const host=$("homeOverall");if(workshop){homeMessage(host,"Workshop preview · official championship scores are not connected.");return;}
@@ -460,8 +460,8 @@ async function refreshHomeBoards(force=false){
  homeBoardLast=Date.now();homeBoardBusy=true;homeLiveStatus();
  if(!host.children.length)homeMessage(host,"Loading event standings…");
  try{
-  const eventRequest=g&&isOpen(day)?api("event_standings?select=position,display_name,result,player_id&day=eq."+day+"&order=position.asc"+filter):Promise.resolve([]);
-  const [overall,event]=await Promise.allSettled([api("overall_standings?select=position,display_name,total_points,player_id&order=position.asc"+filter),eventRequest]);
+  const eventRequest=g&&isOpen(day)?api("event_standings?select=position,display_name,result,player_id,avatar_config&day=eq."+day+"&order=position.asc"+filter):Promise.resolve([]);
+  const [overall,event]=await Promise.allSettled([api("overall_standings?select=position,display_name,total_points,player_id,avatar_config&order=position.asc"+filter),eventRequest]);
   if(token!==homeBoardVersion||state.session?.user?.id!==user||!state.session)return;
   homeFailed=overall.status==="rejected"||event.status==="rejected";
   if(overall.status==="fulfilled"){homeOverallRows=overall.value||[];homeOverallError=false;}else if(homeOverallRows===null&&!state.standings.length)homeOverallError=true;
@@ -479,7 +479,7 @@ function boardInterval(unchanged){return Date.now()-homeLastInteraction>600000?H
 async function refreshFullStandings(force=false){
  if(workshop||!ready||!state.session||document.hidden||state.view!=="standings"||document.querySelector("dialog[open]")||fullBoardBusy||(!force&&Date.now()-fullBoardLast<boardInterval(fullBoardUnchanged)))return;
  const user=state.session.user?.id;fullBoardBusy=true;fullBoardLast=Date.now();
- try{const data=await api("overall_standings?select=position,player_id,display_name,total_points,events_finished&order=position.asc");if(state.session?.user?.id===user){state.standings=data||[];const signature=JSON.stringify(state.standings);fullBoardUnchanged=signature===fullBoardSignature?fullBoardUnchanged+1:0;fullBoardSignature=signature;renderStandings();}}catch(e){$("standingsInfo").textContent="Standings refresh delayed. Retrying automatically.";}finally{fullBoardBusy=false;}
+ try{const data=await api("overall_standings?select=position,player_id,display_name,total_points,events_finished,avatar_config&order=position.asc");if(state.session?.user?.id===user){state.standings=data||[];const signature=JSON.stringify(state.standings);fullBoardUnchanged=signature===fullBoardSignature?fullBoardUnchanged+1:0;fullBoardSignature=signature;renderStandings();}}catch(e){$("standingsInfo").textContent="Standings refresh delayed. Retrying automatically.";}finally{fullBoardBusy=false;}
 }
 function renderStandings(){
  renderHomeOverall();
@@ -489,7 +489,7 @@ function renderStandings(){
  info.textContent="";
  if(!state.standings?.length){board.innerHTML='<div class="empty">No official results yet. The championship begins on 1 December.</div>';return;}
  const posCounts=new Map();state.standings.forEach(r=>posCounts.set(r.position,(posCounts.get(r.position)||0)+1));
- board.innerHTML=table(["Place","Competitor","Points","Events"],state.standings.map(r=>'<tr data-place="'+clean(r.position)+'" class="'+(r.player_id===state.session?.user?.id?"me":"")+'"><td class="num">'+rankCell(r.position,(posCounts.get(r.position)||0)>1)+'</td><td>'+clean(r.display_name)+'</td><td><strong>'+clean(r.total_points)+'</strong></td><td>'+clean(r.events_finished)+'</td></tr>'));
+ board.innerHTML=table(["Place","Competitor","Points","Events"],state.standings.map(r=>'<tr data-place="'+clean(r.position)+'" class="'+(r.player_id===state.session?.user?.id?"me":"")+'"><td class="num">'+rankCell(r.position,(posCounts.get(r.position)||0)>1)+'</td><td>'+avatarName(r)+'</td><td><strong>'+clean(r.total_points)+'</strong></td><td>'+clean(r.events_finished)+'</td></tr>'));
 }
 function validateCompetitorName(value){
  const name=String(value||"").normalize("NFKC").trim();
@@ -504,7 +504,7 @@ async function saveCompetitorName(e){
  button.disabled=true;status.dataset.error="false";status.textContent="Saving…";
  try{
   const name=validateCompetitorName(form.elements.display_name.value);
-  const data=await api("profiles?id=eq."+encodeURIComponent(id)+"&select=id,display_name",{method:"PATCH",body:{display_name:name},prefer:"return=representation"});
+  const data=await api("profiles?id=eq."+encodeURIComponent(id)+"&select=id,display_name,avatar_config",{method:"PATCH",body:{display_name:name},prefer:"return=representation"});
   if(state.session?.user?.id!==id)return;
   if(!Array.isArray(data)||data.length!==1||data[0].id!==id)throw Error("Your name could not be saved. Please try again.");
   profileRevision++;state.profile={...(state.profile?.id===id?state.profile:{}),...data[0]};renderAccountHeader();homeBoardLast=0;homeUnchanged=0;homeBoardSignature="";homeOverallRows=null;fullBoardLast=0;eventBoardLast=0;
@@ -513,16 +513,68 @@ async function saveCompetitorName(e){
  }catch(e){if(status.isConnected){status.dataset.error="true";status.textContent=e.message||"Unable to save your name.";}}
  finally{button.disabled=false;}
 }
+const avatarCache=new Map();
+function portraitMarkup(config,extra=""){
+ if(!window.ElfAvatar)return icon("profile",extra);
+ const normalized=ElfAvatar.normalize(config||ElfAvatar.defaults()),key=JSON.stringify(normalized);
+ let uri=avatarCache.get(key);if(!uri){uri="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(ElfAvatar.portrait(normalized));if(avatarCache.size>=200)avatarCache.clear();avatarCache.set(key,uri);}
+ return '<img class="competitor-avatar '+extra+'" alt="" src="'+clean(uri)+'" decoding="async">';
+}
+function avatarName(row){return '<span class="avatar-name">'+portraitMarkup(row.avatar_config)+'<span>'+clean(row.display_name)+'</span></span>';}
+let workshopAvatar=null;try{workshopAvatar=JSON.parse(localStorage.getItem("elflympics-workshop-avatar-v1")||"null");}catch(_){}
+const avatarDialog=document.createElement("dialog");avatarDialog.id="elfAvatarDialog";avatarDialog.className="avatar-dialog";document.body.append(avatarDialog);
+let avatarEditOwner=null,avatarEditFrame=null,avatarEditBusy=false,avatarEditNonce=0;
+function closeAvatarEditor(){if(avatarEditBusy)return;avatarDialog.close();}
+avatarDialog.addEventListener("cancel",e=>{if(avatarEditBusy)e.preventDefault();});
+avatarDialog.addEventListener("close",()=>{avatarEditNonce++;avatarEditOwner=null;avatarEditFrame=null;avatarDialog.replaceChildren();});
+function openAvatarEditor(){
+ if(!window.ElfAvatar||(!workshop&&(!state.session||state.profile?.id!==state.session.user?.id)))return;
+ avatarEditOwner=workshop?"workshop":state.session.user.id;avatarEditBusy=false;avatarEditNonce++;
+ avatarDialog.innerHTML='<div class="avatar-dialog-head"><h2>Edit My Elf</h2><button type="button" class="secondary" id="avatarClose">Close</button></div><iframe id="avatarFrame" title="Elf avatar dressing room" src="./assets/elf-avatar/index.html?v=54"></iframe>';
+ avatarEditFrame=$("avatarFrame");$("avatarClose").onclick=closeAvatarEditor;avatarDialog.showModal();
+}
+function addAvatarProfile(el){
+ if(!window.ElfAvatar||(!workshop&&!state.session))return;
+ const config=workshop?workshopAvatar:state.profile?.avatar_config;
+ const card=document.createElement("div");card.className="profile-card avatar-profile-card";
+ card.innerHTML='<div class="avatar-profile-preview">'+portraitMarkup(config||ElfAvatar.defaults(),"avatar-large")+'</div><div class="avatar-profile-copy"><h2 class="profile-heading">My Elf Avatar</h2><button class="primary" type="button" id="editElfAvatar">'+(config?"Edit My Elf":"Create My Elf")+'</button></div>';
+ const button=card.querySelector("button");button.disabled=!workshop&&state.profile?.id!==state.session?.user?.id;button.onclick=openAvatarEditor;el.append(card);
+}
+window.addEventListener("message",async e=>{
+ if(e.origin!==location.origin||!avatarDialog.open||!avatarEditFrame||e.source!==avatarEditFrame.contentWindow)return;
+ const owner=avatarEditOwner,nonce=avatarEditNonce;const valid=()=>avatarDialog.open&&avatarEditNonce===nonce&&(workshop?owner==="workshop":state.session?.user?.id===owner);
+ if(!valid())return;
+ const reply=data=>avatarEditFrame?.contentWindow?.postMessage(data,location.origin);
+ if(e.data?.type==="elf-avatar-ready"){reply({type:"elf-avatar-init",config:workshop?workshopAvatar:state.profile?.avatar_config});return;}
+ if(e.data?.type!=="elf-avatar-save"||avatarEditBusy)return;
+ avatarEditBusy=true;$("avatarClose").disabled=true;
+ try{
+  const config=ElfAvatar.normalize(e.data.config);
+  if(workshop){workshopAvatar=config;try{localStorage.setItem("elflympics-workshop-avatar-v1",JSON.stringify(config));}catch(_){}}
+  else{
+   const data=await api("profiles?id=eq."+encodeURIComponent(owner)+"&select=id,display_name,avatar_config",{method:"PATCH",body:{avatar_config:config},prefer:"return=representation"});
+   if(!valid())return;
+   if(!Array.isArray(data)||data.length!==1||data[0].id!==owner)throw Error("Your avatar could not be saved. Please try again.");
+   profileRevision++;state.profile={...(state.profile?.id===owner?state.profile:{}),...data[0]};
+   for(const row of state.standings)if(row.player_id===owner)row.avatar_config=config;
+   for(const row of homeOverallRows||[])if(row.player_id===owner)row.avatar_config=config;
+   homeBoardLast=0;homeBoardSignature="";homeUnchanged=0;fullBoardLast=0;eventBoardLast=0;
+  }
+  if(!valid())return;
+  reply({type:"elf-avatar-result",ok:true});avatarEditBusy=false;avatarDialog.close();updateAuthUI();renderStandings();void refreshHomeBoards(true);toast(workshop?"Preview avatar saved on this device.":"Your elf avatar is saved.");
+ }catch(err){if(valid())reply({type:"elf-avatar-result",ok:false,error:err.message||"Unable to save avatar."});}
+ finally{avatarEditBusy=false;if($("avatarClose"))$("avatarClose").disabled=false;}
+});
 function renderProfile(){
  const el=$("profileContent");
- if(workshop){el.innerHTML='<div class="profile-card"><h2>Workshop test environment</h2><p>No real accounts, official attempts, or leaderboards are accessible here. Review each game and its visual presentation before approving it.</p></div>';addFamilyProfileControls(el);return;}if(!state.session){el.innerHTML='<div class="profile-card"><h2 class="profile-heading">'+icon("profile")+'Your competitor account</h2><p>Create an account to enter official races, retain your results across devices and appear in the championship standings.</p><button class="primary" id="profileSignIn">'+icon("sign-in")+'Create account / sign in</button></div>';el.querySelector("button").onclick=()=>familyDevice?void openFamilyPicker():openAuth("register");addFamilyProfileControls(el);return;}
+ if(workshop){el.innerHTML='<div class="profile-card"><h2>Workshop test environment</h2><p>No real accounts, official attempts, or leaderboards are accessible here. Review each game and its visual presentation before approving it.</p></div>';addAvatarProfile(el);addFamilyProfileControls(el);return;}if(!state.session){el.innerHTML='<div class="profile-card"><h2 class="profile-heading">'+icon("profile")+'Your competitor account</h2><p>Create an account to enter official races, retain your results across devices and appear in the championship standings.</p><button class="primary" id="profileSignIn">'+icon("sign-in")+'Create account / sign in</button></div>';el.querySelector("button").onclick=()=>familyDevice?void openFamilyPicker():openAuth("register");addFamilyProfileControls(el);return;}
  const current=state.attempts?.length||0;
  const name=activeCompetitorName();
  const editing=el.querySelector("#profileNameDetails[open]");if(editing&&editing.dataset.player===state.session.user?.id)return;
  el.innerHTML='<div class="profile-card"><span class="kicker dark">REGISTERED COMPETITOR</span><h2 class="profile-heading">'+icon("profile")+'Your account</h2><details class="profile-name-details" id="profileNameDetails" data-player="'+clean(state.session.user?.id||"")+'"><summary><span class="profile-current-name">'+clean(name)+'</span><span>Change name</span></summary><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(name)+'"><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form></details><p>Official attempts recorded: <strong>'+current+'</strong></p><div class="profile-account-row"><span class="profile-email">'+clean(familyChild()?"Family competitor":state.session.user?.email||"")+'</span><button class="secondary" id="signOut">'+(familyDevice?"Lock profile":"Sign out")+'</button></div></div>';
  $("profileNameForm").onsubmit=saveCompetitorName;
  $("signOut").onclick=async()=>{if(familyDevice){await openFamilyPicker();return;}try{await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});}catch(_){}state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderClubhouseEvent();void refreshHomeBoards(true);show("profile");};
- addFamilyProfileControls(el);
+ addAvatarProfile(el);addFamilyProfileControls(el);
 }
 function render(){renderCalendar();renderStandings();renderProfile();}
 function activeCompetitorName(){
@@ -533,7 +585,7 @@ function activeCompetitorName(){
 function renderAccountHeader(){
  const button=$("accountButton");if(workshop){button.hidden=true;return;}
  const name=activeCompetitorName(),profile=state.profile?.id===state.session?.user?.id?state.profile:null;
- button.innerHTML=icon(state.session?"profile":"sign-in")+'<span class="account-name">'+clean(name)+'</span>';
+ button.innerHTML=(state.session?portraitMarkup(profile?.avatar_config):icon("sign-in"))+'<span class="account-name">'+clean(name)+'</span>';
  button.title=name;button.setAttribute("aria-label",name);
 }
 function updateAuthUI(){renderAccountHeader();renderProfile();}
@@ -1155,7 +1207,7 @@ async function exitRace(){
 }
 function resultsTable(data,measure){
  const posCounts=new Map();data.forEach(x=>posCounts.set(x.position,(posCounts.get(x.position)||0)+1));
- return data.length?table(["Place","Competitor",measure==="seconds"?"Time (s)":"Score","Event points"],data.map(x=>'<tr class="'+(x.player_id===state.session?.user?.id?"me":"")+'"><td class="num">'+rankCell(x.position,(posCounts.get(x.position)||0)>1)+'</td><td>'+clean(x.display_name)+'</td><td>'+clean(Number(x.result).toLocaleString())+'</td><td>'+clean(x.event_points)+'</td></tr>')):'<div class="empty">Nobody has completed an official race in this event yet.</div>';
+ return data.length?table(["Place","Competitor",measure==="seconds"?"Time (s)":"Score","Event points"],data.map(x=>'<tr class="'+(x.player_id===state.session?.user?.id?"me":"")+'"><td class="num">'+rankCell(x.position,(posCounts.get(x.position)||0)>1)+'</td><td>'+avatarName(x)+'</td><td>'+clean(Number(x.result).toLocaleString())+'</td><td>'+clean(x.event_points)+'</td></tr>')):'<div class="empty">Nobody has completed an official race in this event yet.</div>';
 }
 async function refreshRaceResults(r){
  if(state.race!==r||!r.done)return;
@@ -1164,7 +1216,7 @@ async function refreshRaceResults(r){
  try{
   if(!state.session){homeMessage(host,"Sign in to see official standings.");return;}
   if(!ready){host.innerHTML='<div class="empty">Official standings are not connected yet.</div>';return;}
-  const data=await api("event_standings?select=position,display_name,result,event_points,player_id&day=eq."+encodeURIComponent(r.day)+"&order=position.asc",{auth:!!state.session});
+  const data=await api("event_standings?select=position,display_name,result,event_points,player_id,avatar_config&day=eq."+encodeURIComponent(r.day)+"&order=position.asc",{auth:!!state.session});
   if(state.race!==r)return;
   host.innerHTML=resultsTable(data||[],r.game.measure);
   const mine=(data||[]).find(x=>x.player_id===state.session?.user?.id);
@@ -1300,7 +1352,7 @@ async function refreshEventBoard(force=false){
  if(workshop||!ready||!state.session||document.hidden||!$("boardDialog").open||eventBoardBusy||(!force&&Date.now()-eventBoardLast<boardInterval(eventBoardUnchanged)))return;
  const day=state.boardDay,user=state.session.user?.id,token=eventBoardToken;eventBoardBusy=true;eventBoardLast=Date.now();
  try{
-  const data=await api("event_standings?select=position,display_name,result,event_points,player_id&day=eq."+day+"&order=position.asc");
+  const data=await api("event_standings?select=position,display_name,result,event_points,player_id,avatar_config&day=eq."+day+"&order=position.asc");
   if(token!==eventBoardToken||state.session?.user?.id!==user||!$("boardDialog").open)return;
   const signature=JSON.stringify(data);eventBoardUnchanged=signature===eventBoardSignature?eventBoardUnchanged+1:0;eventBoardSignature=signature;
   const markup=resultsTable(data||[],gameForEvent(day)?.measure),host=$("eventTable");if(host.innerHTML!==markup)host.innerHTML=markup;
@@ -1497,7 +1549,7 @@ async function openFamilyPicker(profiles=null){
   const rows=profiles|| (await familyRequest({action:"roster"},true)).profiles;
   const preferred=familyDevice.preferred;
   const sorted=[...rows].sort((a,b)=>Number(b.id===preferred)-Number(a.id===preferred));
-  familyModal("Who's competing?",'<div class="family-picker">'+sorted.map((p,i)=>'<button type="button" class="family-tile" data-family-select="'+i+'"'+(p.id===preferred?' aria-label="'+clean(p.name)+' — preferred competitor"':'')+'>'+(p.id===preferred?familyPreferredCrown():'')+icon("profile")+'<strong>'+clean(p.name)+'</strong></button>').join("")+'</div><p data-family-status role="status"></p><button class="text-button" type="button" id="familyForget">Sign out family</button>',true);
+  familyModal("Who's competing?",'<div class="family-picker">'+sorted.map((p,i)=>'<button type="button" class="family-tile" data-family-select="'+i+'"'+(p.id===preferred?' aria-label="'+clean(p.name)+' — preferred competitor"':'')+'>'+(p.id===preferred?familyPreferredCrown():'')+portraitMarkup(p.avatar_config)+'<strong>'+clean(p.name)+'</strong></button>').join("")+'</div><p data-family-status role="status"></p><button class="text-button" type="button" id="familyForget">Sign out family</button>',true);
   familyDialog.querySelectorAll("[data-family-select]").forEach(b=>b.onclick=()=>openFamilyPin(sorted[Number(b.dataset.familySelect)]));
   $("familyForget").onclick=()=>void forgetFamily();
  }catch(e){pickerError(e);}
@@ -1576,7 +1628,7 @@ function openFamilyReset(p,fromPicker){
  };
 }
 function familyPreferredCrown(){return '<svg class="family-crown" viewBox="0 0 32 28" aria-hidden="true" focusable="false"><path d="M4 8L10.5 14L16 4L21.5 14L28 8L24.5 23H7.5Z" fill="#f6ca58" stroke="#8b5a14" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 20H24M12 16L16 18L20 16" fill="none" stroke="#fff0ad" stroke-width="1.6" stroke-linecap="round"/><circle cx="4" cy="7" r="2.2" fill="#ffe6a0" stroke="#8b5a14"/><circle cx="16" cy="3.5" r="2.2" fill="#ffe6a0" stroke="#8b5a14"/><circle cx="28" cy="7" r="2.2" fill="#ffe6a0" stroke="#8b5a14"/></svg>';}
-function openFamilyPreview(){familyModal("Who's competing?",'<div class="family-picker"><button class="family-tile" type="button" data-demo="Chip">'+icon("profile")+'<strong>Chip</strong></button><button class="family-tile" type="button" data-demo="Watson" aria-label="Watson — preferred competitor">'+familyPreferredCrown()+icon("profile")+'<strong>Watson</strong></button></div><p>Workshop preview only.</p>');familyDialog.querySelectorAll("[data-demo]").forEach(b=>b.onclick=()=>{familyModal(b.dataset.demo,'<form id="familyPreviewPin"><label>Enter your six-digit PIN<input type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required></label><button type="submit" class="primary full">Enter Clubhouse</button></form><button type="button" class="secondary full" id="familyBack">Choose another competitor</button>');$("familyBack").onclick=openFamilyPreview;$("familyPreviewPin").onsubmit=e=>{e.preventDefault();familyDialog.close();};});}
+function openFamilyPreview(){familyModal("Who's competing?",'<div class="family-picker"><button class="family-tile" type="button" data-demo="Chip">'+portraitMarkup(null)+'<strong>Chip</strong></button><button class="family-tile" type="button" data-demo="Watson" aria-label="Watson — preferred competitor">'+familyPreferredCrown()+portraitMarkup(null)+'<strong>Watson</strong></button></div><p>Workshop preview only.</p>');familyDialog.querySelectorAll("[data-demo]").forEach(b=>b.onclick=()=>{familyModal(b.dataset.demo,'<form id="familyPreviewPin"><label>Enter your six-digit PIN<input type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required></label><button type="submit" class="primary full">Enter Clubhouse</button></form><button type="button" class="secondary full" id="familyBack">Choose another competitor</button>');$("familyBack").onclick=openFamilyPreview;$("familyPreviewPin").onsubmit=e=>{e.preventDefault();familyDialog.close();};});}
 function addFamilyProfileControls(el){
  if(el.querySelector("[data-family-controls]"))return;
  if(!workshop&&!state.session&&!familyDevice)return;
