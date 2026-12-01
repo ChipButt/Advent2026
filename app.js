@@ -716,7 +716,7 @@ const introLines=[
   [
     "ad",
     "right",
-    "Use the buttons at the bottom to practise or choose Event Attempt. Practise as often as you like; practice scores don't count.",
+    "Choose the blue Practice button for unlimited practice, or the gold Event Attempt button to compete. Practice scores don't count.",
     "practice"
   ],
   [
@@ -767,6 +767,12 @@ const introLines=[
   [
     "ad",
     "right",
+    "Turn Notifications on in Profile and allow permission for daily event news and evening reminders. On iPhone, add Elflympics to your Home Screen first.",
+    "notifications"
+  ],
+  [
+    "cal",
+    "left",
     "Need a reminder? Use How it works to see us again, or open Settings during an event for sound and the How to Play guide.",
     "help"
   ],

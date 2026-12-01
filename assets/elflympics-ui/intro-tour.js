@@ -1,7 +1,7 @@
 (function(){
 "use strict";
 // Read-only, isolated excerpts of the actual interface. No parallel mock UI.
-const labels={home:"Clubhouse",events:"Event calendar",guide:"How to play",practice:"Practice and Event Attempt",standings:"Championship standings (no results yet)",profile:"Competitor profile",team:"Elf Creator · Team Flag",family:"Family Clubhouse",install:"Elflympics app icon",help:"How it works and event Settings"};
+const labels={home:"Clubhouse",events:"Event calendar",guide:"How to play",practice:"Practice and Event Attempt",standings:"Championship standings (no results yet)",profile:"Competitor profile",notifications:"Profile · Notifications",team:"Elf Creator · Team Flag",family:"Family Clubhouse",install:"Elflympics app icon",help:"How it works and event Settings"};
 const exampleFlag={id:"intro-example",name:"Example team",design:{shape:"rectangle",pattern:"horizontal",symbol:"snowflake",primary:"#b92f45",secondary:"#22663e",emblem:"#f8f5ee"}};
 let cleanup=()=>{};
 const clone=s=>document.querySelector(s)?.cloneNode(true);
@@ -18,9 +18,8 @@ function page(kind,source){
  mark(nav,".active");
  if(kind==="home"){
   remove(view,".clubhouse-bottom");
-  view.querySelector("#clubhouseDate").textContent="Tuesday, 1 December 2026";
-  view.querySelector("#todayHeading").textContent=source.cookieName;
-  source.homeEvent(view.querySelector("#todayEvent"));
+  const live=document.querySelector("#homeView .clubhouse-today");if(live){view.querySelector(".clubhouse-today").replaceWith(live.cloneNode(true));}
+  else{view.querySelector("#clubhouseDate").textContent="Tuesday, 1 December 2026";view.querySelector("#todayHeading").textContent=source.cookieName;source.homeEvent(view.querySelector("#todayEvent"));}
   view.querySelector("#todayLeaderboard").innerHTML='<p class="clubhouse-empty">No official results yet.</p>';
   view.querySelector("#homeOverall").innerHTML='<p class="clubhouse-empty">No official results yet.</p>';
   mark(view,".clubhouse-play");
@@ -45,27 +44,36 @@ function page(kind,source){
 }
 function entry(kind,source){
  const dialog=entryTemplate.cloneNode(true),flow=dialog.querySelector(".entry-flow");
- dialog.open=true;dialog.removeAttribute("data-warming");dialog.removeAttribute("data-settings-help");
+ dialog.open=true;dialog.classList.add("intro-entry-excerpt","intro-controls-excerpt",kind==="guide"?"intro-arrows-excerpt":"intro-attempt-excerpt");
  flow.querySelector("#eventEyebrow").textContent="EVENT 01";
  flow.querySelector("#eventName").textContent=source.cookieName;
  flow.querySelector("#entryEmblem").innerHTML=source.cookieGlyph;
  flow.querySelector("#entryStepTitle").textContent="How to play";
- flow.querySelector("#entryHow").hidden=false;
- flow.querySelector("#demoNav").hidden=false;
- flow.querySelector("#entryModes").hidden=false;
- flow.querySelector("#officialButton").disabled=false;
- flow.querySelector("#officialButton").textContent="Event Attempt";
- flow.querySelector("#practiceButton").disabled=false;
- flow.querySelector("#demoPrev").disabled=false;
- flow.querySelector("#demoNext").disabled=false;
- remove(flow,"#entryHelpClose,#entryStart,#entrySetup,#demoCaptionArea,#eventDescription,#eventStatus");
- // The actual Cookie Creation demonstration, captured from the workshop.
- const demo=flow.querySelector("#entryDemo");demo.replaceChildren();demo.classList.add("intro-cookie-demo","is-ready");
- const picture=document.createElement("img");picture.src="./assets/elflympics-ui/intro-cookie-demo.webp";picture.alt="Actual Cookie Creation gameplay demonstration";picture.width=318;picture.height=477;demo.append(picture);
- if(kind==="guide")mark(flow,"#demoPrev,#demoNext");
- else mark(flow,"#practiceButton,#officialButton");
- dialog.classList.add("intro-entry-excerpt");
+ // Retain the real heading grid and button styles without a full-height gameplay iframe.
+ const how=flow.querySelector("#entryHow");how.hidden=false;how.replaceChildren();
+ remove(flow,"#entryHelpClose,#entryStart,#entrySetup,#entryEmblem");
+ if(kind==="guide"){
+  remove(flow,".entry-footer");
+  flow.querySelector("#demoNav").hidden=false;
+  flow.querySelector("#demoPrev").disabled=false;flow.querySelector("#demoNext").disabled=false;
+  mark(flow,"#demoPrev,#demoNext");
+ }else{
+  remove(flow,"#demoNav,#entryStepTitle,#entryBack");
+  flow.querySelector("#entryModes").hidden=false;
+  flow.querySelector("#practiceButton").disabled=false;
+  flow.querySelector("#officialButton").disabled=false;
+  flow.querySelector("#officialButton").textContent="Event Attempt";
+ }
  return dialog;
+}
+function notificationExcerpt(source){
+ const shell=shellTemplate.cloneNode(true),view=shell.querySelector("#profileView");
+ remove(shell,"main > .view:not(#profileView),footer,.masthead");
+ view.hidden=false;view.querySelector("#profileContent").innerHTML=source.profile();
+ const actions=view.querySelector(".competitor-actions");actions.replaceChildren(window.ElfNotifications.preview());
+ remove(view,".competitor-identity,#profileInstall");
+ const nav=shell.querySelector(".bottom-nav");nav.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav==="profile"));mark(nav,".active");
+ mark(view,"[data-push-toggle]");return shell;
 }
 function help(){
  const wrap=document.createElement("div"),head=shellTemplate.querySelector(".masthead").cloneNode(true),settings=settingsTemplate.cloneNode(true);
@@ -80,13 +88,14 @@ function documentFor(node){
  const head=Array.from(document.head.querySelectorAll('link[rel="stylesheet"],style')).map(n=>n.outerHTML).join("");
  const classes=document.documentElement.className,body=document.body.className;
  return '<!doctype html><html class="'+classes+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="'+new URL("./",location.href).href+'">'+head+
- '<style>html,body{height:auto!important;min-height:0!important;overflow:hidden!important}body{margin:0!important}.app-shell{height:auto!important;min-height:0!important;padding-bottom:0!important}.app-shell main{min-height:0!important;padding-bottom:0!important}.bottom-nav{position:relative!important;inset:auto!important;width:100%!important;transform:none!important;margin:0!important}.view{min-height:0!important}.intro-focus{outline:3px solid #f1c24e!important;outline-offset:-3px!important}.intro-entry-excerpt,#sharedRaceSettingsDialog{position:relative!important;inset:auto!important;margin:6px auto!important;max-height:none!important;height:auto!important;overflow:visible!important}.intro-entry-excerpt .entry-flow{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}.intro-entry-excerpt .entry-heading{flex:none}.intro-entry-excerpt .entry-footer{flex:none}.intro-entry-excerpt .entry-content{flex:none!important;height:auto!important;min-height:0!important;overflow:visible!important}.intro-entry-excerpt #entryHow{display:block!important;height:auto!important;min-height:0!important}.intro-entry-excerpt .intro-cookie-demo{height:auto!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;display:block!important;overflow:hidden!important}.intro-cookie-demo img{display:block;width:100%;height:auto;object-fit:contain}.masthead{position:relative!important;inset:auto!important}.elf-podium{animation:none!important}*{animation-play-state:paused!important;transition:none!important}</style></head><body class="'+body+'">'+node.outerHTML+'</body></html>';
+ '<style>html,body{height:auto!important;min-height:0!important;overflow:hidden!important}body{margin:0!important}.app-shell{height:auto!important;min-height:0!important;padding-bottom:0!important}.app-shell main{min-height:0!important;padding-bottom:0!important}.bottom-nav{position:relative!important;inset:auto!important;width:100%!important;transform:none!important;margin:0!important}.view{min-height:0!important}.intro-focus{outline:3px solid #f1c24e!important;outline-offset:-3px!important}.intro-entry-excerpt,#sharedRaceSettingsDialog{position:relative!important;inset:auto!important;margin:6px auto!important;max-height:none!important;height:auto!important;overflow:visible!important}.intro-entry-excerpt .entry-flow{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}.intro-entry-excerpt .entry-heading{flex:none}.intro-entry-excerpt .entry-footer{flex:none}.intro-entry-excerpt .entry-content{flex:none!important;height:auto!important;min-height:0!important;overflow:visible!important}.intro-entry-excerpt #entryHow{display:block!important;height:auto!important;min-height:0!important}.intro-entry-excerpt .intro-cookie-demo{height:auto!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;display:block!important;overflow:hidden!important}.intro-cookie-demo img{display:block;width:100%;height:auto;object-fit:contain}.intro-controls-excerpt{width:100%!important;max-width:100%!important;box-sizing:border-box!important}.intro-controls-excerpt .entry-flow{padding:14px 12px!important;gap:8px!important}.intro-controls-excerpt .entry-content{height:0!important;min-height:0!important;padding:0!important;flex:none!important}.intro-controls-excerpt #entryHow{height:0!important;overflow:hidden!important}.intro-arrows-excerpt .entry-heading{grid-template-columns:50px minmax(0,1fr) 50px!important;grid-template-rows:auto 56px auto!important}.intro-arrows-excerpt #demoNav{height:56px!important}.intro-arrows-excerpt #demoNav button.iconButton{width:50px!important;min-width:50px!important;height:50px!important;min-height:50px!important}.intro-arrows-excerpt #demoNav img{width:26px!important;height:26px!important}.intro-attempt-excerpt .entry-heading{display:flex!important;flex-direction:column!important;align-items:center!important}.intro-attempt-excerpt #entryModes{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important}.intro-attempt-excerpt #entryModes button{font-size:16px!important;min-height:54px!important;white-space:nowrap!important;padding:7px 4px 11px!important}.intro-attempt-excerpt .entry-footer{margin-top:8px!important;width:100%!important}.masthead{position:relative!important;inset:auto!important}.elf-podium{animation:none!important}*{animation-play-state:paused!important;transition:none!important}</style></head><body class="'+body+'">'+node.outerHTML+'</body></html>';
 }
 function mountFrame(host,frame,width,height,measure){
  const holder=document.createElement("div");holder.className="intro-real-screen";
  frame.className="intro-real-frame";frame.width=String(width);frame.height=String(height);frame.tabIndex=-1;frame.setAttribute("aria-hidden","true");frame.style.width=width+"px";frame.style.height=height+"px";
  holder.append(frame);host.append(holder);
- let observer,disposed=false;
+ let observer,themeObserver,disposed=false;
+ function syncTheme(){try{const d=frame.contentDocument;if(!d?.body)return;for(const [src,dst] of [[document.body,d.body],[document.documentElement,d.documentElement]]){for(let i=0;i<src.style.length;i++){const prop=src.style.item(i);if(prop.startsWith("--"))dst.style.setProperty(prop,src.style.getPropertyValue(prop),src.style.getPropertyPriority(prop));}}}catch(_){}}
  function fit(){
   if(disposed||!host.isConnected)return;
   if(measure){try{const d=frame.contentDocument;if(d?.body){height=Math.max(120,Math.ceil(d.body.getBoundingClientRect().height),d.body.scrollHeight);frame.style.height=height+"px";}}catch(_){}}
@@ -94,9 +103,10 @@ function mountFrame(host,frame,width,height,measure){
   if(scale<=0)return;
   holder.style.width=width*scale+"px";holder.style.height=height*scale+"px";frame.style.transform="scale("+scale+")";
  }
- frame.addEventListener("load",()=>{fit();try{frame.contentDocument?.fonts?.ready.then(fit);}catch(_){}});
+ frame.addEventListener("load",()=>{if(measure)syncTheme();fit();try{frame.contentDocument?.fonts?.ready.then(fit);}catch(_){}});
+ if(measure){themeObserver=new MutationObserver(()=>{syncTheme();fit()});themeObserver.observe(document.body,{attributes:true,attributeFilter:["style"]});themeObserver.observe(document.documentElement,{attributes:true,attributeFilter:["style"]});}
  observer=new ResizeObserver(fit);observer.observe(host);fit();
- return ()=>{disposed=true;observer.disconnect();frame.remove();};
+ return ()=>{disposed=true;observer.disconnect();themeObserver?.disconnect();frame.remove();};
 }
 function render(host,kind,source){
  cleanup();cleanup=()=>{};host.replaceChildren();host.setAttribute("aria-label",labels[kind]||"Elflympics");
@@ -118,9 +128,9 @@ function render(host,kind,source){
   f.src="./assets/elf-avatar/index.html?v=13.6-closeup-scale";
   const dispose=mountFrame(host,f,390,670,false);cleanup=()=>{window.removeEventListener("message",onMessage);dispose();};return;
  }
- const node=kind==="guide"||kind==="practice"?entry(kind,source):kind==="help"?help():page(kind,source);
+ const node=kind==="guide"||kind==="practice"?entry(kind,source):kind==="help"?help():kind==="notifications"?notificationExcerpt(source):page(kind,source);
  const f=document.createElement("iframe");f.title=labels[kind];f.setAttribute("sandbox","allow-same-origin");f.srcdoc=documentFor(node);
- cleanup=mountFrame(host,f,360,560,true);
+ cleanup=mountFrame(host,f,["guide","practice","notifications"].includes(kind)?320:360,["guide","practice","notifications"].includes(kind)?200:560,true);
 }
 function clear(){cleanup();cleanup=()=>{};}
 window.ElfIntroVisual=Object.freeze({render,clear});
