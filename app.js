@@ -381,6 +381,7 @@ function makeGameCard(game,day,training=false){
  button.disabled=!active;
  if(active)button.addEventListener("click",()=>openEvent(game,day));return button;
 }
+function calendarOrdinal(day){const n=day%100;return String(day)+((n>=11&&n<=13)?"th":({1:"st",2:"nd",3:"rd"}[day%10]||"th"));}
 function renderCalendar(){
  const revision=today()+"|"+state.events.map(e=>[e.day,e.is_published,e.game_key,e.testing_unlocked].join(":")).join("|");
  if(calendarRevision===revision)return;
@@ -394,7 +395,7 @@ function renderCalendar(){
  for(let day=1;day<=24;day++){
   const open=isOpen(day),g=gameForEvent(day),published=!!g;
   const b=document.createElement("button");b.id="day-"+day;b.type="button";b.disabled=!(published&&open);if(open&&published)b.className="active-day";
-  b.dataset.event=String(day);b.dataset.tone=["red","green","ice","gold","red","green","green","gold","red","ice","green","red","gold","red","ice","green","red","gold","red","ice","green","green","gold","red"][day-1];b.innerHTML='<div class="tile-header"><span class="day-number">'+String(day).padStart(2,"0")+'</span><span class="tile-state">'+(open&&published?'':'<span aria-label="Locked">'+icon("locked")+'</span>')+'</span></div><span class="tile-emblem">'+eventGlyph(day)+'</span><strong>'+(published?clean(g.name):"Event "+day)+'</strong><small>'+(open&&published?'PLAY <span aria-hidden="true">→</span>':"Unlocks "+day+" Dec")+"</small>";
+  b.dataset.event=String(day);b.dataset.tone=["red","green","ice","gold","red","green","green","gold","red","ice","green","red","gold","red","ice","green","red","gold","red","ice","green","green","gold","red"][day-1];b.innerHTML='<div class="tile-header"><time class="tile-date" datetime="2026-12-'+String(day).padStart(2,"0")+'"><span class="day-number">'+calendarOrdinal(day)+'</span><span class="date-month">of December</span></time><span class="tile-state">'+(open&&published?'':'<span aria-label="Locked">'+icon("locked")+'</span>')+'</span></div><span class="tile-emblem">'+eventGlyph(day)+'</span><strong>'+(published?clean(g.name):"Event "+day)+'</strong><small>'+(open&&published?"Play Event":"Locked")+"</small>";
   if(open&&published)b.onclick=()=>openEvent(g,day);all.append(b);
  }
  const linked=$("leaderboardEvents");linked.replaceChildren();state.events.filter(e=>e.is_published&&isOpen(e.day)&&getGame(e.game_key)).forEach(e=>{const g=getGame(e.game_key),b=makeGameCard(g,e.day).cloneNode(true);b.querySelector(".status").textContent="View leaderboard →";b.onclick=()=>void showBoard(e.day,g.name);linked.append(b);});
