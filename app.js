@@ -336,7 +336,7 @@ async function loadPlayer(){
    api("race_attempts?select=id,event_day,race_day,result,status,begun_at&player_id=eq."+id+"&order=begun_at.desc&limit=200"),
    api("overall_standings?select=*&order=position.asc")
   ]);
-  if(!state.session)return;
+  if(!state.session||encodeURIComponent(state.session.user?.id||"")!==id)return;
   state.profile=profile?.[0]||null;
   state.attempts=attempts||[];
   state.standings=standings||[];homeOverallRows=state.standings;homeOverallError=false;homeBoardLast=0;homeUnchanged=0;
@@ -507,13 +507,14 @@ async function saveCompetitorName(e){
 }
 function renderProfile(){
  const el=$("profileContent");
- if(workshop){el.innerHTML='<div class="profile-card"><h2>Workshop test environment</h2><p>No real accounts, official attempts, or leaderboards are accessible here. Review each game and its visual presentation before approving it.</p></div>';return;}if(!state.session){el.innerHTML='<div class="profile-card"><h2 class="profile-heading">'+icon("profile")+'Your competitor account</h2><p>Create an account to enter official races, retain your results across devices and appear in the championship standings.</p><button class="primary" id="profileSignIn">'+icon("sign-in")+'Create account / sign in</button></div>';el.querySelector("button").onclick=()=>openAuth("register");return;}
+ if(workshop){el.innerHTML='<div class="profile-card"><h2>Workshop test environment</h2><p>No real accounts, official attempts, or leaderboards are accessible here. Review each game and its visual presentation before approving it.</p></div>';addFamilyProfileControls(el);return;}if(!state.session){el.innerHTML='<div class="profile-card"><h2 class="profile-heading">'+icon("profile")+'Your competitor account</h2><p>Create an account to enter official races, retain your results across devices and appear in the championship standings.</p><button class="primary" id="profileSignIn">'+icon("sign-in")+'Create account / sign in</button></div>';el.querySelector("button").onclick=()=>openAuth("register");addFamilyProfileControls(el);return;}
  const current=state.attempts?.length||0;
  const name=state.profile?.display_name||state.session.user?.user_metadata?.display_name||"Elflympian";
  const editing=el.querySelector("#profileNameDetails[open]");if(editing&&editing.dataset.player===state.session.user?.id)return;
- el.innerHTML='<div class="profile-card"><span class="kicker dark">REGISTERED COMPETITOR</span><h2 class="profile-heading">'+icon("profile")+'Your account</h2><details class="profile-name-details" id="profileNameDetails" data-player="'+clean(state.session.user?.id||"")+'"><summary><span class="profile-current-name">'+clean(name)+'</span><span>Change name</span></summary><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(name)+'"><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form></details><p>Official attempts recorded: <strong>'+current+'</strong></p><div class="profile-account-row"><span class="profile-email">'+clean(state.session.user?.email||"")+'</span><button class="secondary" id="signOut">Sign out</button></div></div>';
+ el.innerHTML='<div class="profile-card"><span class="kicker dark">REGISTERED COMPETITOR</span><h2 class="profile-heading">'+icon("profile")+'Your account</h2><details class="profile-name-details" id="profileNameDetails" data-player="'+clean(state.session.user?.id||"")+'"><summary><span class="profile-current-name">'+clean(name)+'</span><span>Change name</span></summary><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(name)+'"><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form></details><p>Official attempts recorded: <strong>'+current+'</strong></p><div class="profile-account-row"><span class="profile-email">'+clean(familyChild()?"Family competitor":state.session.user?.email||"")+'</span><button class="secondary" id="signOut">Sign out</button></div></div>';
  $("profileNameForm").onsubmit=saveCompetitorName;
- $("signOut").onclick=async()=>{try{await fetch(base+"/auth/v1/logout",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});}catch(_){}state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderClubhouseEvent();void refreshHomeBoards(true);show("profile");};
+ $("signOut").onclick=async()=>{try{await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});}catch(_){}state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderClubhouseEvent();void refreshHomeBoards(true);show("profile");};
+ addFamilyProfileControls(el);
 }
 function render(){renderCalendar();renderStandings();renderProfile();}
 function updateAuthUI(){if(workshop){$("accountButton").hidden=true;renderProfile();return;}$("accountButton").innerHTML=icon(state.session?"profile":"sign-in")+"<span>"+clean(state.profile?.display_name||state.session?.user?.user_metadata?.display_name||(ready?"Sign in":"Accounts pending"))+"</span>";renderProfile();}
@@ -1362,5 +1363,110 @@ async function boot(){
 }
 for(const type of ["pointerover","focusin","touchstart"]){document.addEventListener(type,e=>{const b=e.target.closest?.("button[data-event]");if(!b||b.disabled)return;const day=Number(b.dataset.event),g=gameForEvent(day);if(g&&isOpen(day))queueGameWarm(g,type==="pointerover"?90:0);},{passive:true});}
 if(window.ElfJudges?.preload)void ElfJudges.preload();
+/* Family Clubhouse: independent Supabase sessions, no shared parent tokens. */
+const familyChild=()=>state.session?.user?.app_metadata?.elf_family_child===true;
+const familyCodeKey="elflympics-family-codes-v1";
+function rememberedFamily(){
+ try{const a=JSON.parse(localStorage.getItem(familyCodeKey)||"[]");return Array.isArray(a)?a.filter(x=>/^[a-f0-9]{32}$/.test(x.code)&&typeof x.name==="string").slice(0,12):[];}catch(_){return [];}
+}
+function rememberFamily(code,name,remember){
+ try{const a=rememberedFamily().filter(x=>x.code!==code);if(remember)a.unshift({code,name});localStorage.setItem(familyCodeKey,JSON.stringify(a.slice(0,12)));}catch(_){}
+}
+const familyDialog=document.createElement("dialog");
+familyDialog.id="familyClubhouseDialog";familyDialog.className="dialog";
+document.body.append(familyDialog);
+function familyModal(title,content){
+ familyDialog.innerHTML='<div class="modal"><button class="close" type="button" aria-label="Close" data-family-close>×</button><img class="modal-crest" src="./assets/elflympics-logo-approved.png" alt="Elflympics"><span class="kicker dark">FAMILY CLUBHOUSE</span><h2>'+clean(title)+'</h2>'+content+'</div>';
+ familyDialog.querySelector("[data-family-close]").onclick=()=>familyDialog.close();
+ if(!familyDialog.open)familyDialog.showModal();
+}
+familyDialog.addEventListener("close",()=>{familyDialog.replaceChildren();});
+function familyStatus(message,error=false){
+ const el=familyDialog.querySelector("[data-family-status]");if(el){el.textContent=message;el.dataset.error=String(error);}
+}
+function familyBusy(on){familyDialog.querySelectorAll("button,input").forEach(x=>x.disabled=on);}
+async function familyRequest(body){
+ await ensureSession();
+ const r=await fetch(base+"/functions/v1/family-clubhouse",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token,"Content-Type":"application/json"},body:JSON.stringify(body)});
+ const j=await r.json().catch(()=>({}));if(!r.ok)throw Error(j.error||"Family Clubhouse is temporarily unavailable.");return j;
+}
+function openFamilyLogin(code="",name=""){
+ if(workshop){openFamilyPreview();return;}
+ if(state.race){toast("Finish your current race before switching competitors.");return;}
+ const remembered=rememberedFamily();
+ familyModal("Switch competitor",'<p>Enter your private competitor code and PIN. Your parent can find the code in Family Clubhouse.</p>'+ (remembered.length?'<div class="family-remembered">'+remembered.map((x,i)=>'<button type="button" class="secondary" data-family-remembered="'+i+'">'+clean(x.name)+'</button>').join("")+'</div>':'')+'<form id="familyLoginForm"><label>Competitor code<input name="code" autocomplete="off" autocapitalize="none" spellcheck="false" required maxlength="40" value="'+clean(code)+'"></label><label>Six-digit PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label><label class="family-check"><input name="remember" type="checkbox" checked> Remember competitor for future switching</label><p data-family-status role="status"></p><button class="primary full" type="submit">Enter Clubhouse</button></form><button type="button" class="text-button" id="familyParentLogin">Sign in with email and password instead</button>');
+ const form=$("familyLoginForm");
+ familyDialog.querySelectorAll("[data-family-remembered]").forEach(b=>b.onclick=()=>{const x=remembered[Number(b.dataset.familyRemembered)];form.elements.code.value=x.code;form.elements.pin.focus();});
+ $("familyParentLogin").onclick=async()=>{
+  familyDialog.close();
+  if(state.session&&$("signOut")?.onclick)await $("signOut").onclick();
+  if(!state.session)openAuth("login");
+ };
+ form.onsubmit=async e=>{
+  e.preventDefault();const c=form.elements.code.value.toLowerCase().replace(/[\s-]/g,""),pin=form.elements.pin.value,remember=form.elements.remember.checked;
+  if(!/^[a-f0-9]{32}$/.test(c)||!/^\d{6}$/.test(pin)){familyStatus("Check your competitor code and six-digit PIN.",true);return;}
+  if(state.race){familyStatus("Finish your current race first.",true);return;}
+  familyBusy(true);familyStatus("Signing in…");
+  try{
+   const next=await authRequest("token?grant_type=password",{email:c+"@elflympics.invalid",password:c+":"+pin});
+   if(!next.access_token||next.user?.app_metadata?.elf_family_child!==true)throw Error("This is not a family competitor.");
+   // Never retain a parent or other competitor's session when switching.
+   const old=state.session;
+   if(old?.access_token){const logout=await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+old.access_token}}).catch(()=>null);if(!logout?.ok&&logout?.status!==401&&logout?.status!==403)throw Error("Could not securely switch profiles. Try again.");}
+   rememberFamily(c,next.user?.user_metadata?.display_name||name||"Competitor",remember);
+   storageSet(null);acceptSession(next);location.reload();
+  }catch(err){familyStatus(err?.code==="invalid_credentials"?"Code or PIN not recognised.":friendlyAuthError(err),true);form.elements.pin.value="";familyBusy(false);}
+ };
+}
+function openFamilyManage(){
+ if(workshop){openFamilyPreview();return;}
+ if(!state.session||familyChild()){openFamilyLogin();return;}
+ if(state.race){toast("Finish your current race first.");return;}
+ familyModal("Manage family",'<p>Add up to five additional competitors without email addresses. Each has a private code, six-digit PIN and their own results.</p><form id="familyManageForm"><label>Your account password<input name="password" type="password" autocomplete="current-password" required></label><label>New competitor name<input name="name" autocomplete="off" minlength="3" maxlength="28"></label><label>New competitor PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6"></label><p data-family-status role="status"></p><button class="primary full" type="submit">Add competitor</button><button class="secondary full" id="familyListButton" type="button">Show family profiles</button></form><div id="familyMembers"></div>');
+ const form=$("familyManageForm"),list=$("familyMembers");
+ function renderMembers(members){
+  list.innerHTML=members.map((m,i)=>'<div class="profile-card family-member"><strong>'+clean(m.name)+'</strong><label>Private competitor code<input readonly value="'+clean(m.code)+'"></label><button type="button" class="secondary" data-family-copy="'+i+'">Copy code</button><button type="button" class="secondary" data-family-switch="'+i+'">Switch to '+clean(m.name)+'</button><button type="button" class="text-button" data-family-reset="'+i+'">Reset PIN</button></div>').join("")||"<p>No additional competitors yet.</p>";
+  list.querySelectorAll("[data-family-copy]").forEach(b=>b.onclick=async()=>{const m=members[Number(b.dataset.familyCopy)];try{await navigator.clipboard.writeText(m.code);toast("Competitor code copied.");}catch(_){b.parentElement.querySelector("input").select();}});
+  list.querySelectorAll("[data-family-switch]").forEach(b=>b.onclick=()=>{const m=members[Number(b.dataset.familySwitch)];form.reset();openFamilyLogin(m.code,m.name);});
+  list.querySelectorAll("[data-family-reset]").forEach(b=>b.onclick=()=>openFamilyReset(members[Number(b.dataset.familyReset)]));
+ }
+ async function submit(action){
+  const password=form.elements.password.value;let name,pin;
+  if(!password){familyStatus("Enter your account password.",true);form.elements.password.focus();return;}
+  if(action==="create"){try{name=validateCompetitorName(form.elements.name.value);}catch(e){familyStatus(e.message,true);return;}pin=form.elements.pin.value;if(!/^\d{6}$/.test(pin)){familyStatus("Choose a six-digit PIN.",true);return;}}
+  familyBusy(true);familyStatus(action==="create"?"Creating competitor…":"Loading family…");
+  try{const result=await familyRequest({action,password,name,pin});if(action==="create"){renderMembers([result]);form.elements.name.value="";form.elements.pin.value="";familyStatus("Competitor created. Copy the private code to their device.");}else{renderMembers(result.members||[]);familyStatus("");}}
+  catch(e){familyStatus(e.message,true);}finally{form.elements.password.value="";familyBusy(false);}
+ }
+ form.onsubmit=e=>{e.preventDefault();void submit("create");};$("familyListButton").onclick=()=>void submit("list");
+}
+function openFamilyReset(member){
+ familyModal("Reset competitor PIN",'<p>'+clean(member.name)+'</p><form id="familyResetForm"><label>Account password<input name="password" type="password" autocomplete="current-password" required></label><label>New six-digit PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label><p data-family-status role="status"></p><button class="primary full" type="submit">Save PIN</button></form><button class="text-button" type="button" id="familyResetBack">Back</button>');
+ $("familyResetBack").onclick=openFamilyManage;const form=$("familyResetForm");form.onsubmit=async e=>{e.preventDefault();familyBusy(true);try{await familyRequest({action:"reset",id:member.id,password:form.elements.password.value,pin:form.elements.pin.value});form.reset();familyStatus("PIN updated for future sign-ins.");}catch(err){familyStatus(err.message,true);}finally{form.elements.password.value="";familyBusy(false);}};
+}
+function openFamilyPreview(){familyModal("Family Clubhouse preview",'<p>Workshop preview only. The live account service is not connected here.</p><div class="profile-card"><strong>Parent competitor</strong><p>SnowySam · protected profile</p><p>JingleJess · protected profile</p></div><p>On live, the parent creates profiles using their account password, then each child signs in with their own private code and PIN.</p>');}
+function addFamilyProfileControls(el){
+ if(el.querySelector("[data-family-controls]"))return;
+ const box=document.createElement("div");box.className="profile-card family-controls";box.dataset.familyControls="true";
+ box.innerHTML='<h2 class="profile-heading">Family Clubhouse</h2>'+ (workshop?'<button type="button" class="secondary full" data-family-preview>Preview family accounts</button>':(!state.session?'<button type="button" class="secondary full" data-family-login>Family competitor sign in</button>':(familyChild()?'':'<button type="button" class="primary full" data-family-manage>Manage family</button>')+'<button type="button" class="secondary full" data-family-login>Switch competitor</button>'));
+ el.append(box);
+ box.querySelector("[data-family-manage]")?.addEventListener("click",openFamilyManage);
+ box.querySelector("[data-family-login]")?.addEventListener("click",()=>openFamilyLogin());
+ box.querySelector("[data-family-preview]")?.addEventListener("click",openFamilyPreview);
+}
+const familyStyle=document.createElement("style");
+familyStyle.textContent=".family-controls button,.family-member button{margin-top:8px}.family-member input{width:100%;font-size:16px}.family-member{margin-top:12px}.family-remembered{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}.family-check{display:flex!important;align-items:center;gap:8px}.family-check input{width:auto!important}.family-controls .full,#familyClubhouseDialog .full{width:100%}#familyClubhouseDialog input{font-size:16px}#familyClubhouseDialog [data-family-status]{min-height:1em}#familyClubhouseDialog [data-family-status][data-error=true]{color:#ae263c}";
+document.head.append(familyStyle);
+// Reload other tabs on this device when the active authenticated identity changes.
+window.addEventListener("storage",e=>{
+ if(e.key!=="elflympics-session")return;
+ try{const old=JSON.parse(e.oldValue||"null"),next=JSON.parse(e.newValue||"null");
+ if(old?.user?.id!==next?.user?.id&&state.session?.user?.id!==next?.user?.id)location.reload();}catch(_){}
+});
+const familyAuthButton=document.createElement("button");
+familyAuthButton.className="secondary full";familyAuthButton.type="button";familyAuthButton.textContent="Family competitor sign in";
+$("authForm").after(familyAuthButton);familyAuthButton.onclick=()=>{$("authDialog").close();openFamilyLogin();};
+
+
 boot().catch(e=>toast(e.message));
 })();
