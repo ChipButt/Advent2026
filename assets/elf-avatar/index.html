@@ -1,4 +1,4 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Elf Creator V9 · Elflympics</title><link rel="stylesheet" href="../elflympics-ui/theme.css?v=4"><link rel="stylesheet" href="../elflympics-ui/frost-w4.css?v=8"><style>/* Elf Creator V7 — fixed preview and drill-down navigation */
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><title>Elf Creator V10 · Elflympics</title><link rel="stylesheet" href="../elflympics-ui/theme.css?v=4"><link rel="stylesheet" href="../elflympics-ui/frost-w4.css?v=8"><style>/* Elf Creator V7 — fixed preview and drill-down navigation */
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html,body{height:100%;width:100%;margin:0;overflow:hidden;color:#23415d;background:#e3f0f7;font-family:Fredoka,"Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif}
@@ -80,7 +80,22 @@ main{--control-h:clamp(27px,4.7dvh,38px);--control-gap:4px;grid-template-rows:mi
 .elf-frost-ui .actions #save{border-image-source:var(--frost-green-normal,var(--frost-button))!important}
 .elf-frost-ui .actions #random{border-image-source:var(--frost-button)!important}
 .elf-frost-ui .actions #random:hover{border-image-source:var(--frost-hover,var(--frost-button))!important}
-</style><script src="../elflympics-ui/mode-tints.js?v=2-clean-source" defer></script></head><body class="elf-cozy-ui elf-frost-ui"><header><small>THE ELFLYMPICS</small><h1>Elf Creator</h1><div class="version">V9 · Elf dressing room</div></header><main><div class="top"><section class="panel navigation" aria-label="Avatar navigation"><button type="button" id="navBack" class="nav-btn nav-back active" hidden></button><nav id="tabs" class="tabs" aria-label="Avatar categories"></nav></section><section class="panel preview" aria-label="Live avatar preview"><div class="preview-stage"><div id="avatar" class="portrait"></div></div></section></div><section class="panel editor"><div id="fields" class="fields" role="group" aria-label="Customisation details"></div><div class="section-head"><h2 id="section-title"></h2><div class="pager" id="pager" hidden><button id="prevPage" type="button" aria-label="Previous options">‹</button><span id="pageCount"></span><button id="nextPage" type="button" aria-label="Next options">›</button></div></div><div id="choices" class="choices" role="group" aria-labelledby="section-title"></div></section><div class="actions"><button class="secondary avatar-action" id="random" type="button">Randomise</button><button class="secondary avatar-action" id="reset" type="button">Reset</button><button class="secondary avatar-action" id="save" type="button">Save Avatar</button></div></main><div id="toast" role="status" class="toast"></div><script>(function(){
+
+/* V10: root categories fill their panel; drilled-down controls never stretch. */
+.navigation[data-level="root"] .tabs{flex:1 1 0;grid-template-rows:repeat(6,minmax(0,1fr));grid-auto-rows:unset;align-content:stretch;min-height:0}
+.navigation[data-level="root"] .nav-btn{height:100%;min-height:0;max-height:none}
+.editor{grid-template-rows:auto minmax(0,1fr) auto;gap:5px}
+.editor .fields{grid-row:1;grid-template-columns:repeat(3,minmax(0,1fr))}
+.editor .choices{grid-row:2;grid-auto-rows:var(--control-h);gap:4px;min-height:0;align-content:start;padding-bottom:2px}
+.editor .choices .choice{height:var(--control-h);min-height:var(--control-h);max-height:var(--control-h)}
+.editor .section-head{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);min-height:0}
+.inline-colours{grid-row:3;display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:7px;padding:5px 2px 3px;border-top:1px solid #a7c6d8;min-width:0}
+.inline-colours .colour-choice{display:grid;place-items:center;box-sizing:border-box;width:clamp(23px,7vw,33px);height:clamp(23px,7vw,33px);min-width:0;min-height:0;padding:2px;border:1px solid #718da4;border-radius:50%;background:#f7fcff;box-shadow:none;position:relative}
+.inline-colours .colour-choice.selected{border:2px solid #156b48;padding:2px;outline:2px solid #ffd64a;outline-offset:1px;box-shadow:0 0 7px 2px #ffdc69;z-index:1}
+.inline-colours .swatch{width:100%;height:100%;border-radius:50%}
+@media(max-height:550px){.editor{gap:3px}.editor .choices{gap:3px}.inline-colours{gap:5px;padding:4px 2px 2px}.inline-colours .colour-choice{width:23px;height:23px}}
+.elf-frost-ui .actions #reset.asset-fallback,.elf-frost-ui .actions #reset.asset-fallback:hover,.elf-frost-ui .actions #reset.asset-fallback:active{border-image-source:var(--frost-button)!important;color:#23415d!important}
+</style><script src="../elflympics-ui/mode-tints.js?v=2-clean-source" defer></script></head><body class="elf-cozy-ui elf-frost-ui"><header><small>THE ELFLYMPICS</small><h1>Elf Creator</h1><div class="version">V10 · Elf dressing room</div></header><main><div class="top"><section class="panel navigation" aria-label="Avatar navigation"><button type="button" id="navBack" class="nav-btn nav-back active" hidden></button><nav id="tabs" class="tabs" aria-label="Avatar categories"></nav></section><section class="panel preview" aria-label="Live avatar preview"><div class="preview-stage"><div id="avatar" class="portrait"></div></div></section></div><section class="panel editor"><div id="fields" class="fields" role="group" aria-label="Customisation details"></div><div class="section-head"><h2 id="section-title"></h2><div class="pager" id="pager" hidden><button id="prevPage" type="button" aria-label="Previous options">‹</button><span id="pageCount"></span><button id="nextPage" type="button" aria-label="Next options">›</button></div></div><div id="choices" class="choices" role="group" aria-labelledby="section-title"></div><div id="inlineColours" class="inline-colours" role="group" aria-label="Colour choices" hidden></div></section><div class="actions"><button class="secondary avatar-action" id="random" type="button">Randomise</button><button class="secondary avatar-action" id="reset" type="button">Reset</button><button class="secondary avatar-action" id="save" type="button">Save Avatar</button></div></main><div id="toast" role="status" class="toast"></div><script>(function(){
 const options={
 skin:{label:'Skin tone',names:['Porcelain','Peach','Golden','Honey','Tan','Caramel','Mocha','Deep'],colors:['#fce0c4','#f3be97','#e8ac77','#cc905d','#b77c51','#98603f','#75462e','#563324']},
 face:{label:'Face shape',names:['Classic','Round','Oval','Cheeky']},
@@ -232,6 +247,7 @@ const handD=`M${wristX-fore+2} ${wrist-1} Q${wristX+fore-1} ${wrist-2} ${wristX+
 let handR=p(handD,handSkin,sl,1.6)+p(`M${wristX-fore+4} ${handY+2} q3 4 3 7`,'none',shade(sk,-36),1.2);hands=handR+mirror(handR);
 const nx=neck+1, ny=chin+5, neckBase=chin+17;
 let torsoD=`M${160-nx} ${ny} Q${160-shoulder*.68} ${shoulderY-7} ${160-shoulder} ${shoulderY+1} Q${160-chest} ${shoulderY+27} ${160-chest} ${shoulderY+34} Q${160-belly} ${waist-14} ${160-belly} ${waist} Q${160-hip-5} ${hem-2} ${160-hip} ${hem} Q160 ${hem+9} ${160+hip} ${hem} Q${160+hip+5} ${hem-2} ${160+belly} ${waist} Q${160+belly} ${waist-14} ${160+chest} ${shoulderY+34} Q${160+chest} ${shoulderY+27} ${160+shoulder} ${shoulderY+1} Q${160+shoulder*.68} ${shoulderY-7} ${160+nx} ${ny} Q160 ${neckBase} ${160-nx} ${ny}Z`;
+const underlyingTorso=top===10?p(torsoD,skin,sl,1.5):'';
 if(top===10){const hem2=waist-4;torsoD=`M${160-nx} ${ny} Q${160-shoulder*.68} ${shoulderY-7} ${160-shoulder} ${shoulderY+1} Q${160-chest} ${shoulderY+27} ${160-chest} ${shoulderY+34} Q${160-belly} ${hem2-5} ${160-belly} ${hem2} Q160 ${hem2+5} ${160+belly} ${hem2} Q${160+belly} ${hem2-5} ${160+chest} ${shoulderY+34} Q${160+chest} ${shoulderY+27} ${160+shoulder} ${shoulderY+1} Q${160+shoulder*.68} ${shoulderY-7} ${160+nx} ${ny} Q160 ${neckBase} ${160-nx} ${ny}Z`;}
 
 const collarY=ny, cw=nx+4;
@@ -278,7 +294,7 @@ if(dress||separateSkirt){
 }
 if(coordinated&&s.fullOutfit===2){const bib=`M${160-chest*.58} ${shoulderY+18} H${160+chest*.58} L${160+belly*.8} ${hem} Q160 ${hem+5} ${160-belly*.8} ${hem}Z`;front+=p(`M${160-shoulder+8} ${shoulderY+1} L${160-chest*.45} ${shoulderY+31} M${160+shoulder-8} ${shoulderY+1} L${160+chest*.45} ${shoulderY+31}`,'none',coat,9)+p(bib,coat,cl,1.7)+c(160-chest*.46,shoulderY+25,4,gold)+c(160+chest*.46,shoulderY+25,4,gold)+p(`M144 ${shoulderY+43} H176 V${shoulderY+62} Q160 ${shoulderY+71} 144 ${shoulderY+62}Z`,shade(co,-12),cl,1.4)}
 if(coordinated&&s.fullOutfit===3)front+=p(`M160 ${collarY+11} V${hem}`,'none',gold,2.5)+p(`M${160-chest+4} ${shoulderY+33} L140 ${shoulderY+48} M${160+chest-4} ${shoulderY+33} L180 ${shoulderY+48}`,'none',shade(co,65),4);
-const body=legs+shoes+arms+neckline+p(torsoD,coat,cl,2)+clip('torso',torsoD,deco)+front+skirt;
+const body=underlyingTorso+legs+shoes+arms+neckline+p(torsoD,coat,cl,2)+clip('torso',torsoD,deco)+front+skirt;
 
 const es=[.66,1,1.24,1.49][s.ear], earRoot=160-temple+4, tip=earRoot-39*es, earY=151-19*es;
 const earD=`M${earRoot+5} 148 Q${earRoot-12*es} ${earY+7} ${tip} ${earY-12} Q${tip+4*es} ${earY+32*es} ${earRoot+3} 181Z`;
@@ -497,27 +513,30 @@ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${full?'0 0 320 530':'0
 const $=id=>document.getElementById(id);
 const separateKeys=['outfit','outfitColor','trousers','bottomColor'];
 function candidate(key,value){let next={...state,[key]:value};if(key==='mouth')next.eyes=[0,0,4,2,0,4,0,0,2,3,0,5,5,0,1,1,0,2,3,0][value]??0;if(separateKeys.includes(key))next.fullOutfit=0;if(key==='fullColor'&&next.fullOutfit===0)next.fullOutfit=1;return next}
-function isPalette(){return !!options[cat].colors&&cat!=='bg';}
-function pageSize(){const columns=isPalette()?(innerWidth>660?8:5):(innerWidth>660?4:3);return columns*(innerHeight<=550?2:3);}
-function revealSelected(){page=Math.floor(state[cat]/pageSize());}
+const colourFor={face:'skin',eyes:'eyeColor',hair:'hairColor',outfit:'outfitColor',trousers:'bottomColor',fullOutfit:'fullColor',boots:'shoeColor',hat:'hatColor'};
+const hiddenColourKeys=new Set(Object.values(colourFor));
+const visibleFields=section=>section.keys.filter(k=>!hiddenColourKeys.has(k));
+function revealSelected(){page=0;}
 function setPreview(){ $('avatar').innerHTML=avatar(state,fullPreview,true); }
 function choosePreview(){fullPreview=!['face','hair'].includes(groupId);if(groupId==='accessories'&&cat!=='held')fullPreview=false;}
 function drawChoices(){
- const opt=options[cat],palette=isPalette(),size=pageSize(),count=Math.ceil(opt.names.length/size);page=Math.max(0,Math.min(page,count-1));
- $('section-title').textContent=opt.label;
- $('pager').hidden=count<=1;$('pageCount').textContent=(page+1)+' / '+count;$('prevPage').disabled=page===0;$('nextPage').disabled=page===count-1;
- $('choices').classList.toggle('palette',palette);
- $('choices').innerHTML=opt.names.slice(page*size,(page+1)*size).map((name,j)=>{const i=page*size+j;return `<button type="button" class="choice ${palette?'colour-choice ':''}${i===state[cat]?'selected':''}" data-value="${i}" aria-label="${name}" title="${name}" aria-pressed="${i===state[cat]}">${palette?'<span class="swatch" style="--swatch:'+opt.colors[i]+'" aria-hidden="true"></span>':name}</button>`}).join('');
- $('choices').querySelectorAll('button').forEach(b=>b.onclick=()=>{const value=+b.dataset.value;state=candidate(cat,value);setPreview();drawChoices();$('choices').querySelector('[data-value="'+value+'"]')?.focus({preventScroll:true});});
+ const opt=options[cat],host=$('choices'),palette=$('inlineColours'),colourKey=colourFor[cat],col=options[colourKey];
+ $('section-title').textContent=opt.label;$('pager').hidden=true;
+ const scroll=host.scrollTop;host.classList.remove('palette');
+ host.innerHTML=opt.names.map((name,i)=>`<button type="button" class="choice ${i===state[cat]?'selected':''}" data-value="${i}" aria-label="${name}" title="${name}" aria-pressed="${i===state[cat]}">${name}</button>`).join('');
+ palette.hidden=!col;palette.innerHTML=col?col.names.map((name,i)=>`<button type="button" class="colour-choice ${i===state[colourKey]?'selected':''}" data-value="${i}" aria-label="${col.label}: ${name}" title="${name}" aria-pressed="${i===state[colourKey]}"><span class="swatch" style="--swatch:${col.colors[i]}" aria-hidden="true"></span></button>`).join(''):'';
+ host.scrollTop=scroll;
+ function bind(el,key){el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const value=+b.dataset.value;state=candidate(key,value);setPreview();drawChoices();el.querySelector('[data-value="'+value+'"]')?.focus({preventScroll:true});});}
+ bind(host,cat);if(col)bind(palette,colourKey);
 }
 function selectGroup(id){
  remembered[groupId]={sectionId,cat};groupId=id;const g=groups.find(x=>x.id===groupId),prior=remembered[groupId];sectionId=prior?.sectionId||g.sections[0].id;
- cat=prior?.cat||g.sections.find(s=>s.id===sectionId).keys[0];navLevel='group';choosePreview();revealSelected();draw();
+ cat=prior?.cat||visibleFields(g.sections.find(s=>s.id===sectionId))[0];if(hiddenColourKeys.has(cat))cat=Object.keys(colourFor).find(k=>colourFor[k]===cat);$('choices').scrollTop=0;navLevel='group';choosePreview();revealSelected();draw();
 }
-function selectField(k){cat=k;choosePreview();revealSelected();draw();}
+function selectField(k){cat=k;$('choices').scrollTop=0;choosePreview();revealSelected();draw();}
 function draw(){
  setPreview();const group=groups.find(g=>g.id===groupId),section=group.sections.find(s=>s.id===sectionId),root=navLevel==='root',many=group.sections.length>1;
- $('navBack').hidden=root;$('navBack').innerHTML='<span aria-hidden="true">‹</span> '+group.label;$('navBack').onclick=()=>{navLevel='root';draw();};
+ $('tabs').parentElement.dataset.level=root?'root':'group';$('navBack').hidden=root;$('navBack').innerHTML='<span aria-hidden="true">‹</span> '+group.label;$('navBack').onclick=()=>{navLevel='root';draw();};
  if(root){
  $('tabs').innerHTML=groups.map(g=>`<button type="button" class="nav-btn ${g.id===groupId?'active':''}" data-group="${g.id}" aria-pressed="${g.id===groupId}">${g.label}</button>`).join('');
  $('tabs').querySelectorAll('[data-group]').forEach(b=>b.onclick=()=>selectGroup(b.dataset.group));
@@ -525,15 +544,15 @@ function draw(){
  $('tabs').innerHTML=group.sections.map(s=>`<button type="button" class="nav-btn ${s.id===sectionId?'active':''}" data-section="${s.id}" aria-pressed="${s.id===sectionId}">${s.label}</button>`).join('');
  $('tabs').querySelectorAll('[data-section]').forEach(b=>b.onclick=()=>{sectionId=b.dataset.section;selectField(group.sections.find(s=>s.id===sectionId).keys[0]);});
  }else{
- $('tabs').innerHTML=section.keys.map(k=>`<button type="button" class="nav-btn ${k===cat?'active':''}" data-cat="${k}" aria-pressed="${k===cat}">${fieldLabels[k]}</button>`).join('');
+ $('tabs').innerHTML=visibleFields(section).map(k=>`<button type="button" class="nav-btn ${k===cat?'active':''}" data-cat="${k}" aria-pressed="${k===cat}">${fieldLabels[k]}</button>`).join('');
  $('tabs').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>selectField(b.dataset.cat));
  }
- const showFields=(root||many)&&section.keys.length>1;$('fields').hidden=!showFields;
- $('fields').innerHTML=showFields?section.keys.map(k=>`<button type="button" class="field ${k===cat?'active':''}" data-cat="${k}" aria-pressed="${k===cat}">${fieldLabels[k]}</button>`).join(''):'';
+ const available=visibleFields(section),showFields=(root||many)&&available.length>1;$('fields').hidden=!showFields;
+ $('fields').innerHTML=showFields?available.map(k=>`<button type="button" class="field ${k===cat?'active':''}" data-cat="${k}" aria-pressed="${k===cat}">${fieldLabels[k]}</button>`).join(''):'';
  $('fields').querySelectorAll('[data-cat]').forEach(b=>b.onclick=()=>selectField(b.dataset.cat));
  drawChoices();
 }
-$('prevPage').onclick=()=>{page--;drawChoices()};$('nextPage').onclick=()=>{page++;drawChoices()};
+
 let lastWidth=innerWidth,lastHeight=innerHeight;window.addEventListener('resize',()=>{if(innerWidth!==lastWidth||innerHeight!==lastHeight){lastWidth=innerWidth;lastHeight=innerHeight;revealSelected();drawChoices()}});
 const resetAsset=new Image();resetAsset.onerror=()=>$('reset').classList.add('asset-fallback');resetAsset.src='../elflympics-ui/frost-red-normal.png';
 let timer;function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
