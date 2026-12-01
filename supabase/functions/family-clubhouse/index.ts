@@ -53,13 +53,7 @@ Deno.serve(async(req)=>{
    const {error}=await admin.auth.admin.updateUserById(member.child_id,{password:credential(member.login_code,body.pin)});
    return error?reply(400,{error:"PIN could not be updated."}):reply(200,{ok:true});
   }
-  if(body.action==="delete"){
-   // Refuse deletion of a competitor with an official attempt to prevent replaying a race.
-   const {count,error}=await admin.from("race_attempts").select("id",{head:true,count:"exact"}).eq("player_id",member.child_id);
-   if(error||count!==0)return reply(409,{error:"Competitors with official attempts cannot be removed during the championship."});
-   const {error:deletionError}=await admin.auth.admin.deleteUser(member.child_id);
-   return deletionError?reply(400,{error:"Competitor could not be removed."}):reply(200,{ok:true});
-  }
+  // Profile removal is intentionally not available during the competition: it could erase official attempts.
   return reply(400,{error:"Unknown action."});
  }catch(_){return reply(500,{error:"Family service temporarily unavailable."});}
 });
