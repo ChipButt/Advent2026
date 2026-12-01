@@ -14,3 +14,5 @@
 
 #elfInstallDialog .install-header{padding:max(4px,env(safe-area-inset-top)) 10px 4px}
 #elfInstallClose{min-height:38px;padding:5px 10px}
+
+#elfInstallDialog .install-header strong{line-height:1.15}#elfInstallClose{flex:none}
