@@ -1230,7 +1230,7 @@ function displayRaceResults(r,score,details){
   "workshop-watch":[["tracks","Tracks cleared"," / 3"],["waves","Waves cleared"," / 9"],["perfectWaves","Perfect waves",""],["defeated","Enemies defeated",""],["presents","Presents saved"," / 10"],["protectionBonus","Protection bonus"," pts"],["baseScore","Base score"," pts"],["multiplier","Difficulty multiplier","×"]],
  "jigsaw":[["pieces","Pieces",""],["elapsed","Time"," s"]],
   "tiny-ski-run":[["distance","Distance"," m"],["gates","Gates passed",""],["gatePoints","Gate bonus"," pts"]],
-  "north-pole-pizzeria":[["served","Served",""],["accepted","Accepted",""],["rejected","Rejected",""],["accuracy","Avg. accuracy","%"],["best","Best cookie"," pts"]],
+  "north-pole-pizzeria":[["served","Served",""],["perfect","Perfect cookies",""],["accuracy","Avg. accuracy","%"],["best","Best cookie"," pts"]],
   "santas-arrow-escape":[["boards","Puzzles cleared"," / 3"],["arrows","Arrows cleared",""],["mistakes","Mistakes",""],["hintsUsed","Hints used",""],["elapsed","Completion time"," s"]],
   "christmas-potion-sort":[["bottlePoints","Bottle points"," pts"],["orderPoints","Order completion bonus"," pts"],["efficiencyPoints","Unused move bonus"," pts"],["levels","Orders completed",""],["potions","Bottles completed",""],["unusedMoves","Unused moves earned",""],["moves","Moves used",""],["hints","Hints used"," / 3"]],
   "word-salad":[["words","Words found",""],["elapsed","Completion time"," s"],["multiplier","Difficulty multiplier","×"],["hints","Hints used",""],["hintPenalty","Hint deduction","%"]],
