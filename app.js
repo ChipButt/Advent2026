@@ -822,6 +822,7 @@ function showWelcomeOrSignIn(){
 }
 async function routeSignedIn(pending=null){
  if(!state.session?.user?.id)return;
+ if(state.session.user.app_metadata?.elf_force_password_change===true){openForcedPasswordChange();return;}
  if(await familyRouteAuth())return;
  const notificationOwner=state.session?.user?.id;
  window.ElfNotifications?.setAccount(async()=>{if(!notificationOwner||familyAuthPending||state.session?.user?.id!==notificationOwner)return null;await ensureSession();return state.session?.user?.id===notificationOwner&&!familyAuthPending?state.session.access_token:null;});
@@ -1530,7 +1531,27 @@ async function requestAccountEmail(kind){
 }
 $("resetPassword").onclick=()=>requestAccountEmail("recover");
 $("resendConfirmation").onclick=()=>requestAccountEmail("confirmation");
-function cancelRecovery(){recoveryToken=null;$("recoveryForm").reset();$("recoveryDialog").close();openAuth();}
+function configureRecovery(forced){
+ const d=$("recoveryDialog"),f=$("recoveryForm");
+ d.querySelector("h2").textContent=forced?"Choose your own password":"Choose a new password";
+ d.querySelector(".auth-modal-scroll > p").textContent=forced?"Your administrator set a temporary password. Choose a new password with at least 12 characters, including letters and numbers.":"Enter your new password, then sign in again.";
+ f.elements.new_password.minLength=forced?12:8;f.elements.confirm_password.minLength=forced?12:8;
+ $("recoveryCancel").textContent=forced?"Sign out":"Cancel recovery";
+}
+function openForcedPasswordChange(){
+ recoveryToken=state.session?.access_token||null;
+ clearPlaying();saveFamilyDevice(null);
+ if($("authDialog").open)$("authDialog").close();
+ if(familyDialog.open)familyDialog.close();
+ if(welcomeDialog.open)welcomeDialog.close();
+ configureRecovery(true);$("recoveryForm").reset();$("recoveryStatus").textContent="";
+ if(!$("recoveryDialog").open)$("recoveryDialog").showModal();
+}
+function cancelRecovery(){
+ const old=recoveryToken;recoveryToken=null;
+ if(old)void fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:conf.publishableKey,Authorization:"Bearer "+old}}).catch(()=>{});
+ $("recoveryForm").reset();$("recoveryDialog").close();configureRecovery(false);openAuth();
+}
 $("recoveryCancel").onclick=cancelRecovery;
 $("recoveryDialog").addEventListener("cancel",e=>{e.preventDefault();cancelRecovery();});
 $("recoveryForm").addEventListener("submit",async e=>{
@@ -1539,9 +1560,16 @@ $("recoveryForm").addEventListener("submit",async e=>{
  if(!recoveryToken){status.textContent="Recovery link expired. Request another link.";return;}
  btn.disabled=true;status.textContent="Updating password…";
  try{
-  const r=await fetch(base+"/auth/v1/user",{method:"PUT",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+recoveryToken,"Content-Type":"application/json"},body:JSON.stringify({password:pw})});
-  const body=await r.json().catch(()=>({}));if(!r.ok)throw Error(body.msg||body.message||"Password could not be updated. Request a new recovery link if expired.");
-  recoveryToken=null;f.reset();$("recoveryDialog").close();openAuth();authStatus("Password updated. Sign in with your new password.");
+  const access=recoveryToken,headers={"apikey":conf.publishableKey,"Authorization":"Bearer "+access,"Content-Type":"application/json"};
+  const check=await fetch(base+"/auth/v1/user",{headers,cache:"no-store"});
+  if(!check.ok)throw Error("Your recovery session has expired. Sign in again or request a new link.");
+  const user=await check.json();
+  const forced=user.app_metadata?.elf_force_password_change===true;
+  if(forced){configureRecovery(true);if(pw.length<12||new TextEncoder().encode(pw).length>72||!/[A-Za-z]/.test(pw)||!/\d/.test(pw)){status.textContent="Use at least 12 characters, including letters and numbers (maximum 72 bytes).";return;}}
+  if(recoveryToken!==access)return;
+  const r=await fetch(base+(forced?"/rest/v1/rpc/elf_finish_temporary_password":"/auth/v1/user"),{method:forced?"POST":"PUT",headers,body:JSON.stringify(forced?{p_password:pw}:{password:pw})});
+  const body=await r.json().catch(()=>({}));if(!r.ok||(forced&&body!==true))throw Error(body.msg||body.message||"Password could not be updated. Request a new recovery link if expired.");
+  recoveryToken=null;f.reset();$("recoveryDialog").close();configureRecovery(false);saveFamilyDevice(null);openAuth();authStatus("Password updated. Sign in with your new password.");
  }catch(err){status.textContent=friendlyAuthError(err);}finally{btn.disabled=false;}
 });
 $("practiceButton").onclick=()=>entryChooseMode("practice");
@@ -1601,7 +1629,7 @@ async function boot(){
  }
  // Render and make navigation interactive immediately. Network setup runs in parallel.
  updateAuthUI();render();
- if(recoveryToken){$("recoveryForm").reset();$("recoveryStatus").textContent="";$("recoveryDialog").showModal();}
+ if(recoveryToken){configureRecovery(false);$("recoveryForm").reset();$("recoveryStatus").textContent="";$("recoveryDialog").showModal();}
  const eventsPromise=loadEvents().then(()=>renderCalendar());
  if(ready&&state.session){
   void (async()=>{try{
