@@ -1,6 +1,6 @@
 (()=>{"use strict";
  const logo=new URL("../elflympics-logo-approved.png",document.currentScript.src).href;
- const contact="jameschipbutt@hotmail.com";
+ const contact="jamesbutt.chipin@gmail.com";
  const states={
  suspended:{title:"Account suspended",message:"Your participation in the Elflympics has been temporarily suspended.",tag:"TEMPORARY RESTRICTION",color:"#b66b1e"},
  banned:{title:"Account banned",message:"Your account has been banned from the Elflympics. You can no longer take part.",tag:"ACCOUNT RESTRICTED",color:"#a32b35"},
