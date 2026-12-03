@@ -630,7 +630,7 @@ function rememberMainProfile(id){try{localStorage.setItem(mainProfileKey,id);}ca
 function profileIsMain(id){return workshop?!!previewProfile.main:!!id&&(familyDevice?familyDevice.preferred===id:mainProfileId()===id);}
 function savePreviewProfile(){try{localStorage.setItem(previewProfileKey,JSON.stringify(previewProfile));}catch(_){}}
 function setMainProfile(){if(workshop){previewProfile.main=true;savePreviewProfile();}else{const id=state.session?.user?.id;if(!id)return;rememberMainProfile(id);if(familyDevice)saveFamilyDevice({...familyDevice,preferred:id});}renderProfile();toast("Main profile set for this device.");}
-async function profileSignOut(){activeFlagOverride=null;window.ElfNotifications?.setAccount(null);if(familyDevice){await openFamilyPicker();return;}try{await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});}catch(_){}resetEarlyAccess();state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderClubhouseEvent();void refreshHomeBoards(true);show("profile");}
+async function profileSignOut(){if(moderationLocked())return;activeFlagOverride=null;window.ElfNotifications?.setAccount(null);if(familyDevice){await openFamilyPicker();return;}try{await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});}catch(_){}resetEarlyAccess();state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderClubhouseEvent();void refreshHomeBoards(true);show("profile");}
 function competitorCardMarkup(id,name,config,main,canEdit,flag){return '<section class="profile-card competitor-card"><div class="competitor-identity"><div class="competitor-circle">'+portraitMarkup(config,"avatar-large",flag)+(main?familyPreferredCrown():"")+'</div><h2 class="competitor-title">'+clean(name)+'</h2></div><div class="competitor-actions"><button class="secondary profile-action" type="button" id="profileNameToggle" aria-expanded="false" aria-controls="profileNameDetails">Change Name</button><div class="profile-name-details" id="profileNameDetails" data-player="'+clean(id)+'" hidden><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(name)+'"><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form></div><button class="secondary profile-action" type="button" id="editElfAvatar"'+(canEdit?"":" disabled")+'>Edit My Elf</button>'+(main?'':'<button class="secondary profile-action" type="button" id="setMainProfile">Set Main Profile for Device</button>')+'</div></section>';}
 function renderProfile(){
  const el=$("profileContent");
@@ -815,10 +815,88 @@ function showWelcomeOrSignIn(){
  if(seen){openAuth("login");return;}
  introReplay=false;setIntroStage(false);welcomeDialog.showModal();
 }
+
+let moderationOwner=null,moderationState=null,moderationRequest=null,moderationPollAt=0,moderationReloading=false;
+function moderationLocked(){return !!(moderationState&&moderationState.status!=="active");}
+function freezeForModeration(){
+ window.ElfNotifications?.setAccount(null);
+ const r=state.race,frame=$("raceFrame");
+ if(r){
+  // Stop all race completion handlers before pausing the visible game.
+  state.race=null;
+  let paused=false;
+  try{
+   const doc=frame.contentDocument,adapter=raceSettingsAdapters[r.game.key];
+   if(doc&&adapter?.[0]&&$("raceLoading").hidden){
+    if(!nativeSettingsVisible(doc,adapter[3]))doc.querySelector(adapter[0])?.click();
+    paused=nativeSettingsVisible(doc,adapter[3]);
+    if(paused&&(adapter[3]==="#overlay"||adapter[3]==="#dialog"))paused=/\bresume\b/i.test(doc.querySelector(adapter[1])?.textContent||"");
+   }
+  }catch{}
+  frame.style.pointerEvents="none";
+  if(!paused){try{frame.src="about:blank";$("raceDialog").close();}catch{}show("home");}
+ }
+ // A modal makes the entire underlying document inert. Close secondary dialogs
+ // so a help or account dialog cannot subsequently appear above the notice.
+ for(const d of document.querySelectorAll("dialog[open]"))if(d.id!=="elfModerationNotice"&&d.id!=="raceDialog")try{d.close();}catch{}
+}
+function applyModeration(owner,data){
+ if(state.session?.user?.id!==owner)return false;
+ const old=moderationState,wasLocked=moderationLocked();
+ moderationOwner=owner;moderationState=data;
+ if(data.status==="active"){
+  if(wasLocked&&!moderationReloading){moderationReloading=true;window.ElfModerationNotice.clear();location.reload();return false;}
+  return true;
+ }
+ if(!wasLocked)freezeForModeration();
+ if(!wasLocked||old?.revision!==data.revision||old?.status!==data.status||old?.message!==data.message||old?.until!==data.until)window.ElfModerationNotice.show(data);
+ return false;
+}
+async function checkModeration(force=false){
+ if(workshop)return !moderationLocked();
+ const owner=state.session?.user?.id;if(!owner)return false;
+ if(moderationRequest?.owner===owner)return moderationRequest.promise;
+ if(!force&&moderationOwner===owner&&Date.now()-moderationPollAt<5000)return !moderationLocked();
+ const promise=(async()=>{
+  try{
+   const data=await rpc("elf_my_moderation",{});
+   if(!data||!["active","suspended","banned","disqualified","removed"].includes(data.status))throw Error("Account status unavailable");
+   if(state.session?.user?.id!==owner)return false;
+   moderationPollAt=Date.now();return applyModeration(owner,data);
+  }catch(_){return false;}
+ })();
+ moderationRequest={owner,promise};
+ try{return await promise;}finally{if(moderationRequest?.promise===promise)moderationRequest=null;}
+}
+function moderationPreview(){
+ if(!workshop)return false;
+ const status=new URLSearchParams(location.search).get("moderationPreview");
+ if(!window.ElfModerationNotice?.states[status])return false;
+ const showPreview=data=>{
+  if(!window.ElfModerationNotice.states[data.status])return;
+  moderationState={status:data.status,message:String(data.message||"").slice(0,1000),until:data.until||null,revision:0};
+  window.ElfModerationNotice.show(moderationState);
+ };
+ show("home");
+ showPreview({status,until:status==="suspended"?new Date(Date.now()+86400000).toISOString():null});
+ window.addEventListener("message",e=>{
+  if(e.source!==parent||!["https://advent2026.chipinworks.co.uk","https://elflympics-workshop-2026.pages.dev"].includes(e.origin)||e.data?.type!=="elf-moderation-preview")return;
+  showPreview(e.data);
+ });
+ return true;
+}
+function installModerationChecks(){
+ if(workshop)return;
+ const poll=()=>{if(!document.hidden&&state.session?.user?.id&&!familyAuthPending)void checkModeration(true);};
+ setInterval(poll,10000);window.addEventListener("focus",poll);window.addEventListener("online",poll);document.addEventListener("visibilitychange",poll);
+}
+
 async function routeSignedIn(pending=null){
  if(!state.session?.user?.id)return;
+ if(moderationLocked())return;
  if(state.session.user.app_metadata?.elf_force_password_change===true){openForcedPasswordChange();return;}
  if(await familyRouteAuth())return;
+ if(!workshop&&!(await checkModeration(true))){if(!moderationLocked())throw Error("Account status unavailable. Please sign in again.");return;}
  const notificationOwner=state.session?.user?.id;
  window.ElfNotifications?.setAccount(async()=>{if(!notificationOwner||familyAuthPending||state.session?.user?.id!==notificationOwner)return null;await ensureSession();return state.session?.user?.id===notificationOwner&&!familyAuthPending?state.session.access_token:null;});
  updateAuthUI();void loadPlayer();
@@ -1123,6 +1201,9 @@ function entryStart(){
  launchEntry(s);
 }
 async function launchEntry(s){
+ if(moderationLocked())return;
+ if(!workshop&&!(await checkModeration(true))){if(!moderationLocked())toast("Account status unavailable. Please try again.");return;}
+ if(state.selected!==s)return;
  if(!workshop){if(s.mode==="practice"&&!isPublicOpen(s.day)){await loadEarlyAccess();if(state.selected!==s||!isOpen(s.day)){toast("Early access is no longer available.");return;}}else if(s.mode!=="practice"&&!isPublicOpen(s.day)){toast("Early access is practice only.");return;}}
  if(workshop&&s.game.key==="word-salad"&&s.mode!=="practice"){
   const button=$("startEventButton");button.disabled=true;
@@ -1172,6 +1253,7 @@ async function launchManagedGame(doc,r){
  $("raceLoading").hidden=true;$("raceFrame").style.visibility="visible";void recordPracticeLaunch(r);
 }
 function openEvent(game,day){
+ if(moderationLocked())return;
  if(!Number.isInteger(day)||!isOpen(day)||!eventFor(day)?.is_published||eventFor(day)?.game_key!==game.key){toast("This event has not unlocked yet.");return;}
  if(!workshop&&!state.session){pendingAuthEvent={game,day};if($("eventDialog").open)$("eventDialog").close();openAuth();return;}
  state.selected={game,day,step:"how",release:latestRelease||loadedRelease||"initial"};
@@ -1265,6 +1347,7 @@ function focusRaceGameplay(r){if(state.race===r&&!r.done&&!sharedSettings&&!race
  document.addEventListener("keyup",e=>chimneyRaceKey(e,false),true);
  window.addEventListener("blur",()=>{const r=state.race;if(r?.game.key==="chimney-drop-in"&&!r.done)$("raceFrame").contentWindow?.postMessage({type:"elflympics-chimney-release",game:r.game.key},location.origin);});
 function openFrame(game,mode,day=null,attemptId=null,wordSaladPuzzle=null){
+ if(moderationLocked())return;
  const eventDay=day??state.selected?.day;
  if(mode==="official"&&!isPublicOpen(eventDay)){toast("Early access is practice only.");return;}
  if(!Number.isInteger(eventDay)||!isOpen(eventDay)||!eventFor(eventDay)?.is_published||eventFor(eventDay)?.game_key!==game.key){toast("This event is locked.");return;}
@@ -1290,6 +1373,7 @@ function openFrame(game,mode,day=null,attemptId=null,wordSaladPuzzle=null){
 }
 let officialStartBusy=false;
 async function startOfficial(){
+ if(moderationLocked())return;
  const s=state.selected;if(!s?.day||!state.session||officialStartBusy||!isPublicOpen(s.day))return;
  officialStartBusy=true;$("startEventButton").disabled=true;$("officialButton").disabled=true;
  try{
@@ -1622,6 +1706,8 @@ async function boot(){
  }
  // Render and make navigation interactive immediately. Network setup runs in parallel.
  updateAuthUI();render();
+ if(moderationPreview())return;
+ installModerationChecks();
  if(recoveryToken){configureRecovery(false);$("recoveryForm").reset();$("recoveryStatus").textContent="";$("recoveryDialog").showModal();}
  const eventsPromise=loadEvents().then(()=>renderCalendar());
  if(ready&&state.session){
@@ -1696,6 +1782,7 @@ function pickerError(e){
  familyStatus(e.message,true);$("familyCancel")?.addEventListener("click",cancelFamilySwitch);$("familyRetry").onclick=()=>void openFamilyPicker(null,cancellable);$("familyForget").onclick=()=>void forgetFamily();
 }
 async function openFamilyPicker(profiles=null,allowCancel=false){
+ if(moderationLocked())return;
  if(workshop){openFamilyPreview();return;}
  if(!familyDevice){openAuth("login");return;}
  if(state.race){toast("Finish your current race before switching competitors.");return;}
