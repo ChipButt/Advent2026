@@ -228,7 +228,7 @@ const base=String(conf.supabaseUrl||"").replace(/\/$/,"");
 const state={session:null,profile:null,events:[],attempts:[],standings:[],selected:null,boardDay:null,race:null,view:"home",authMode:"login"};
 const UK_FORMATTER=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"});
 let cachedUkDate=null,cachedUkAt=0,calendarRevision="";
-let toastTimer=null;
+let toastTimer=null,recoveryToken=null;
  let authBusy=false,authLinkError="";const authDraftKey="elflympics-auth-draft-v3",authCooldownKey="elflympics-auth-cooldown-v3";
 function toast(s){const t=$("toast");t.textContent=s;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("on"),3600);}
 const today=()=>{const p=ukParts();return String(p.year)+"-"+String(p.month).padStart(2,"0")+"-"+String(p.day).padStart(2,"0");};
@@ -817,6 +817,7 @@ function showWelcomeOrSignIn(){
 }
 async function routeSignedIn(pending=null){
  if(!state.session?.user?.id)return;
+ if(state.session.user.app_metadata?.elf_force_password_change===true){openForcedPasswordChange();return;}
  if(await familyRouteAuth())return;
  const notificationOwner=state.session?.user?.id;
  window.ElfNotifications?.setAccount(async()=>{if(!notificationOwner||familyAuthPending||state.session?.user?.id!==notificationOwner)return null;await ensureSession();return state.session?.user?.id===notificationOwner&&!familyAuthPending?state.session.access_token:null;});
@@ -1523,6 +1524,47 @@ async function requestAccountEmail(kind){
 }
 $("resetPassword").onclick=()=>requestAccountEmail("recover");
 $("resendConfirmation").onclick=()=>requestAccountEmail("confirmation");
+function configureRecovery(forced){
+ const d=$("recoveryDialog"),f=$("recoveryForm");
+ d.querySelector("h2").textContent=forced?"Choose your own password":"Choose a new password";
+ d.querySelector(".auth-modal-scroll > p").textContent=forced?"Your administrator set a temporary password. Choose a new password with at least 12 characters, including letters and numbers.":"Enter your new password, then sign in again.";
+ f.elements.new_password.minLength=forced?12:8;f.elements.confirm_password.minLength=forced?12:8;
+ $("recoveryCancel").textContent=forced?"Sign out":"Cancel recovery";
+}
+function openForcedPasswordChange(){
+ recoveryToken=state.session?.access_token||null;
+ clearPlaying();saveFamilyDevice(null);
+ if($("authDialog").open)$("authDialog").close();
+ if(familyDialog.open)familyDialog.close();
+ if(welcomeDialog.open)welcomeDialog.close();
+ configureRecovery(true);$("recoveryForm").reset();$("recoveryStatus").textContent="";
+ if(!$("recoveryDialog").open)$("recoveryDialog").showModal();
+}
+function cancelRecovery(){
+ const old=recoveryToken;recoveryToken=null;
+ if(old)void fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:conf.publishableKey,Authorization:"Bearer "+old}}).catch(()=>{});
+ $("recoveryForm").reset();$("recoveryDialog").close();configureRecovery(false);openAuth();
+}
+$("recoveryCancel").onclick=cancelRecovery;
+$("recoveryDialog").addEventListener("cancel",e=>{e.preventDefault();cancelRecovery();});
+$("recoveryForm").addEventListener("submit",async e=>{
+ e.preventDefault();const f=e.currentTarget,pw=f.elements.new_password.value,confirmPw=f.elements.confirm_password.value,status=$("recoveryStatus"),btn=$("recoverySubmit");
+ if(pw!==confirmPw){status.textContent="Passwords do not match.";return;}
+ if(!recoveryToken){status.textContent="Recovery link expired. Request another link.";return;}
+ btn.disabled=true;status.textContent="Updating password…";
+ try{
+  const access=recoveryToken,headers={"apikey":conf.publishableKey,"Authorization":"Bearer "+access,"Content-Type":"application/json"};
+  const check=await fetch(base+"/auth/v1/user",{headers,cache:"no-store"});
+  if(!check.ok)throw Error("Your recovery session has expired. Sign in again or request a new link.");
+  const user=await check.json();
+  const forced=user.app_metadata?.elf_force_password_change===true;
+  if(forced){configureRecovery(true);if(pw.length<12||new TextEncoder().encode(pw).length>72||!/[A-Za-z]/.test(pw)||!/\d/.test(pw)){status.textContent="Use at least 12 characters, including letters and numbers (maximum 72 bytes).";return;}}
+  if(recoveryToken!==access)return;
+  const r=await fetch(base+(forced?"/rest/v1/rpc/elf_finish_temporary_password":"/auth/v1/user"),{method:forced?"POST":"PUT",headers,body:JSON.stringify(forced?{p_password:pw}:{password:pw})});
+  const body=await r.json().catch(()=>({}));if(!r.ok||(forced&&body!==true))throw Error(body.msg||body.message||"Password could not be updated. Request a new recovery link if expired.");
+  recoveryToken=null;f.reset();$("recoveryDialog").close();configureRecovery(false);saveFamilyDevice(null);openAuth();authStatus("Password updated. Sign in with your new password.");
+ }catch(err){status.textContent=friendlyAuthError(err);}finally{btn.disabled=false;}
+});
 $("practiceButton").onclick=()=>entryChooseMode("practice");
 $("officialButton").onclick=()=>entryChooseMode("event");
 $("entryBack").onclick=entryBack;$("entryHelpClose").onclick=closeRaceHelp;$("startEventButton").onclick=entryStart;$("raceRetryBack").onclick=exitRace;
@@ -1569,10 +1611,18 @@ async function boot(){
  state.session=workshop||familyDevice?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){
-  saveFamilyDevice(null);familyAuthPending=true;acceptSession({access_token:hash.get("access_token"),refresh_token:hash.get("refresh_token"),expires_in:Number(hash.get("expires_in"))||3600});history.replaceState(null,"",location.pathname+location.search);toast("Email confirmed. Welcome to Elflympics.");
+  if(hash.get("type")==="recovery"){
+   recoveryToken=hash.get("access_token");state.session=null;storageSet(null);
+   history.replaceState(null,"",location.pathname+location.search);
+  }else{
+   saveFamilyDevice(null);familyAuthPending=true;acceptSession({access_token:hash.get("access_token"),refresh_token:hash.get("refresh_token"),expires_in:Number(hash.get("expires_in"))||3600});history.replaceState(null,"",location.pathname+location.search);toast("Email confirmed. Welcome to Elflympics.");
+  }
+ }else if(hash.has("error")||hash.has("error_code")){
+  history.replaceState(null,"",location.pathname+location.search);authLinkError="This email link has expired or already been used. Sign in if you already confirmed your email, or request a new confirmation or password reset email.";
  }
  // Render and make navigation interactive immediately. Network setup runs in parallel.
  updateAuthUI();render();
+ if(recoveryToken){configureRecovery(false);$("recoveryForm").reset();$("recoveryStatus").textContent="";$("recoveryDialog").showModal();}
  const eventsPromise=loadEvents().then(()=>renderCalendar());
  if(ready&&state.session){
   void (async()=>{try{
