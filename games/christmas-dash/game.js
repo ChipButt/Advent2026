@@ -275,7 +275,7 @@ function inputs(){
     if(Math.abs(dx)>=32 && Math.abs(dx)>Math.abs(dy)*1.25)
       action(dx<0?'left':'right');
   },{passive:true});
-  canvas.addEventListener('pointercancel',e=>{
+  for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{
     if(gesture?.id===e.pointerId)gesture=null;
   },{passive:true});
   let duckPointerId=null;
