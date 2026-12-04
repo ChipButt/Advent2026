@@ -455,7 +455,7 @@ function renderCredentials(d){
  if(!credentialData){$("credentialAdmin").hidden=true;clearCredentialForm();return;}
  $("credentialAdmin").hidden=false;
  $("sendResetEmail").hidden=!d.password_allowed;$("setTempPassword").hidden=!d.password_allowed;$("resetFamilyPin").hidden=!d.pin_allowed;
- $("credentialInfo").textContent=d.must_change?"Temporary password active · competitor must choose a new password before playing.":d.password_allowed?"Send a secure reset link or set a temporary password. Existing passwords are never visible.":d.pin_allowed?"Reset this competitor’s six-digit family PIN. To reset the family account password, open the parent account.":"Recovery is unavailable for this account. Unconfirmed accounts must confirm their email first; administrator accounts use their own recovery process.";
+ $("credentialInfo").textContent=d.must_change?(d.temporary_expires_at&&Date.parse(d.temporary_expires_at)<=Date.now()?"Temporary password expired · issue a new one or send a reset email.":"Temporary password active · competitor must choose a new password before playing."+(d.temporary_expires_at?" Change by "+date(d.temporary_expires_at)+".":"")):d.password_allowed?"Send a secure reset link or set a temporary password. Existing passwords are never visible.":d.pin_allowed?"Reset this competitor’s six-digit family PIN. To reset the family account password, open the parent account.":"Recovery is unavailable for this account. Unconfirmed accounts must confirm their email first; administrator accounts use their own recovery process.";
  if((credentialMode==="password"&&!d.password_allowed)||(credentialMode==="pin"&&!d.pin_allowed))clearCredentialForm();
  const names={reset_email_requested:"Password reset email requested",temporary_password_set:"Temporary password set",temporary_password_changed:"Competitor chose a new password",pin_reset:"Competitor PIN reset"};
  $("credentialAudit").innerHTML=(d.history||[]).map(a=>'<tr><td>'+esc(names[a.action]||a.action)+'</td><td>'+esc(date(a.changed_at))+'</td></tr>').join("")||'<tr><td colspan="2" class="empty">No recovery actions yet.</td></tr>';
@@ -465,8 +465,8 @@ function openCredentialForm(mode){
  if(busy||credentialBusy||!credentialData||!(mode==="password"?credentialData.password_allowed:credentialData.pin_allowed))return;
  clearCredentialForm();credentialMode=mode;const pin=mode==="pin",input=$("credentialSecret");
  $("credentialLabel").textContent=pin?"New six-digit PIN":"Temporary password";
- input.minLength=pin?6:12;input.maxLength=pin?6:72;input.inputMode=pin?"numeric":"text";input.pattern=pin?"[0-9]{6}":"";
- $("credentialHelp").textContent=pin?"The previous PIN will stop working. The competitor must unlock their profile using the new PIN.":"Use at least 12 characters with letters and numbers. Share this temporary password privately. The player must choose a different password at next sign-in. Existing sessions will be signed out.";
+ input.minLength=6;input.maxLength=pin?6:72;input.inputMode=pin?"numeric":"text";if(pin)input.setAttribute("pattern","[0-9]{6}");else input.removeAttribute("pattern");
+ $("credentialHelp").textContent=pin?"The previous PIN will stop working. The competitor must unlock their profile using the new PIN.":"Use at least 6 characters with letters and numbers. Passwords under 12 characters must be changed within 1 hour. Share it privately. The player must choose a different password at next sign-in. Existing sessions will be signed out.";
  $("saveCredential").textContent=pin?"Save new PIN":"Save temporary password";$("credentialForm").hidden=false;status("credentialStatus","");input.focus();
 }
 $("setTempPassword").onclick=()=>openCredentialForm("password");
@@ -482,7 +482,7 @@ async function credentialWrite(action,secret){
  if(busy||credentialBusy||!selectedRow||!credentialData)return;
  const id=selected,ep=authEpoch,p=selectedRow;
  if(action==="email"&&!credentialData.password_allowed||action==="password"&&!credentialData.password_allowed||action==="pin"&&!credentialData.pin_allowed)return;
- if(action==="password"&&(secret.length<12||new TextEncoder().encode(secret).length>72||!/[A-Za-z]/.test(secret)||!/\d/.test(secret))){status("credentialStatus","Use at least 12 characters with letters and numbers (maximum 72 bytes).",true);return;}
+ if(action==="password"&&(secret.length<6||new TextEncoder().encode(secret).length>72||!/[A-Za-z]/.test(secret)||!/\d/.test(secret))){status("credentialStatus","Use at least 6 characters with letters and numbers (maximum 72 bytes).",true);return;}
  if(action==="pin"&&!/^\d{6}$/.test(secret)){status("credentialStatus","Enter exactly six digits.",true);return;}
  const message=action==="email"?"Request a password reset email for "+p.display_name+" at "+p.email+"?":action==="password"?"Replace "+p.display_name+"'s password with this temporary password? Their existing sessions will be signed out.": "Reset "+p.display_name+"'s competitor PIN? Their existing playing sessions will be signed out.";
  if(!confirm((demo?"Workshop simulation: ":"")+message))return;
@@ -508,13 +508,13 @@ async function credentialWrite(action,secret){
 $("credentialForm").onsubmit=e=>{e.preventDefault();if(credentialMode)void credentialWrite(credentialMode,$("credentialSecret").value);};
 $("sendResetEmail").onclick=()=>void credentialWrite("email","");
 function mockCredentialStatus(p){
- return {password_allowed:p.confirmed&&p.account_type==="Account",pin_allowed:p.confirmed&&(p.account_type==="Family competitor"||p.id==="demo-1"),must_change:!!p.must_change,history:credentialMockAudit[p.id]||[]};
+ return {password_allowed:p.confirmed&&p.account_type==="Account",pin_allowed:p.confirmed&&(p.account_type==="Family competitor"||p.id==="demo-1"),must_change:!!p.must_change,temporary_expires_at:p.temporary_expires_at||null,history:credentialMockAudit[p.id]||[]};
 }
 function mockCredentialAction(name,b){
  const p=demoPlayers.find(x=>x.id===b.p_player);if(!p)throw Error("Account unavailable");
  const s=mockCredentialStatus(p),action=name==="elf_admin_request_password_reset"?"reset_email_requested":name==="elf_admin_set_temporary_password"?"temporary_password_set":"pin_reset";
  if(action==="pin_reset"?!s.pin_allowed:!s.password_allowed)throw Error("Recovery unavailable");
- if(action==="temporary_password_set")p.must_change=true;
+ if(action==="temporary_password_set"){p.must_change=true;p.temporary_expires_at=b.p_password.length<12?new Date(Date.now()+3600000).toISOString():null;}
  (credentialMockAudit[p.id]||(credentialMockAudit[p.id]=[])).unshift({action,changed_at:new Date().toISOString()});
  return action==="reset_email_requested"?p.email:true;
 }
