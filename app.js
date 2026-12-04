@@ -647,6 +647,7 @@ function renderProfile(){
  $("profileNameForm").onsubmit=workshop?e=>{e.preventDefault();try{previewProfile.name=validateCompetitorName(e.currentTarget.elements.display_name.value);savePreviewProfile();$("profileNameDetails").hidden=true;renderProfile();}catch(err){$("profileNameStatus").textContent=err.message;}}:saveCompetitorName;
  $("profileNameToggle").onclick=()=>{const panel=$("profileNameDetails");panel.hidden=!panel.hidden;$("profileNameToggle").setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden)$("profileDisplayName").focus({preventScroll:true});};
  $("editElfAvatar").onclick=openAvatarEditor;$("setMainProfile")?.addEventListener("click",setMainProfile);
+ if(workshop||(!familyChild()&&state.session?.user?.email)){const change=document.createElement("button");change.type="button";change.className="secondary profile-action";change.id="profileChangePassword";change.textContent="Change Password";change.onclick=openChangePassword;el.querySelector(".competitor-actions").append(change);}
  window.ElfNotifications?.mount(el.querySelector(".competitor-actions"));
  addFamilyProfileControls(el);
  if(!workshop&&!familyDevice){const foot=document.createElement("div");foot.className="profile-session-actions";foot.innerHTML='<button type="button" class="text-button" id="signOut">Sign out</button>';el.append(foot);$("signOut").onclick=()=>void profileSignOut();}
@@ -1657,6 +1658,53 @@ $("recoveryForm").addEventListener("submit",async e=>{
   recoveryToken=null;f.reset();$("recoveryDialog").close();configureRecovery(false);saveFamilyDevice(null);openAuth();authStatus("Password updated. Sign in with your new password.");
  }catch(err){status.textContent=friendlyAuthError(err);}finally{btn.disabled=false;}
 });
+
+let changePasswordOwner=null,changePasswordBusy=false;
+function openChangePassword(){
+ if(moderationLocked()||state.race||changePasswordBusy)return;
+ if(!workshop&&(!state.session?.user?.id||!state.session.user.email||familyChild()))return;
+ changePasswordOwner=workshop?"workshop":state.session.user.id;
+ $("changePasswordForm").reset();$("changePasswordStatus").textContent="";
+ if(!$("changePasswordDialog").open)$("changePasswordDialog").showModal();
+}
+function closeChangePassword(){
+ if(changePasswordBusy)return;
+ $("changePasswordForm").reset();$("changePasswordStatus").textContent="";changePasswordOwner=null;$("changePasswordDialog").close();
+}
+$("changePasswordCancel").onclick=closeChangePassword;
+$("changePasswordDialog").addEventListener("cancel",e=>{e.preventDefault();closeChangePassword();});
+$("changePasswordDialog").addEventListener("close",()=>{$("changePasswordForm").reset();changePasswordOwner=null;});
+$("changePasswordForm").onsubmit=async e=>{
+ e.preventDefault();if(changePasswordBusy||moderationLocked())return;
+ const form=e.currentTarget,owner=changePasswordOwner,current=form.elements.current_password.value,pw=form.elements.new_password.value,confirmation=form.elements.confirm_password.value,out=$("changePasswordStatus");
+ if(!owner||(!workshop&&state.session?.user?.id!==owner))return;
+ if(pw!==confirmation){out.textContent="Passwords do not match.";return;}
+ if(pw.length<12||new TextEncoder().encode(pw).length>72||!/[A-Za-z]/.test(pw)||!/\d/.test(pw)){out.textContent="Use at least 12 characters with letters and numbers (maximum 72 bytes).";return;}
+ if(current===pw){out.textContent="Choose a password different from your current one.";return;}
+ if(workshop){form.reset();out.textContent="Workshop preview: password change simulated. No account was changed.";return;}
+ const email=state.session.user.email,originalToken=state.session.access_token;
+ let fresh=null,changed=false;
+ changePasswordBusy=true;$("changePasswordSubmit").disabled=true;$("changePasswordCancel").disabled=true;out.textContent="Updating password…";
+ form.reset();
+ const logout=async(token,scope="local")=>{if(token)await fetch(base+"/auth/v1/logout?scope="+scope,{method:"POST",headers:{apikey:conf.publishableKey,Authorization:"Bearer "+token}}).catch(()=>{});};
+ try{
+  fresh=await authRequest("token?grant_type=password",{email,password:current});
+  if(!fresh?.access_token||fresh.user?.id!==owner||state.session?.user?.id!==owner||changePasswordOwner!==owner||moderationLocked())throw Error("Sign in again before changing your password.");
+  if(fresh.user.app_metadata?.elf_force_password_change===true)throw Error("A temporary password is active. Sign in again to choose your new password.");
+  const response=await fetch(base+"/auth/v1/user",{method:"PUT",headers:{apikey:conf.publishableKey,Authorization:"Bearer "+fresh.access_token,"Content-Type":"application/json"},body:JSON.stringify({password:pw})});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||result.id!==owner)throw Error(result.msg||result.message||"Password could not be updated. Try again.");
+  changed=true;
+  // The account password has changed. Clear the remembered device on this browser.
+  if(familyDevice&&state.session?.user?.id===owner){try{await familyRequest({action:"forget"},true);}catch(_){}}
+  await logout(fresh.access_token,"global");await logout(originalToken);
+  if(state.session?.user?.id===owner&&!moderationLocked()){
+   saveFamilyDevice(null);clearPlaying();$("changePasswordDialog").close();openAuth("login");$("authForm").elements.email.value=email;authStatus("Password updated. Sign in with your new password.");
+  }
+ }catch(err){if(!changed)out.textContent=err?.code==="invalid_credentials"?"Current password is incorrect.":friendlyAuthError(err);}
+ finally{if(fresh?.access_token&&!changed)await logout(fresh.access_token);changePasswordBusy=false;$("changePasswordSubmit").disabled=false;$("changePasswordCancel").disabled=false;}
+};
+
 $("practiceButton").onclick=()=>entryChooseMode("practice");
 $("officialButton").onclick=()=>entryChooseMode("event");
 $("entryBack").onclick=entryBack;$("entryHelpClose").onclick=closeRaceHelp;$("startEventButton").onclick=entryStart;$("raceRetryBack").onclick=exitRace;
