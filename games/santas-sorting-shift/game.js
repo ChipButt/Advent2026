@@ -424,7 +424,7 @@ canvas.addEventListener("mousedown",e=>{if(!drag)beginDrag(e,"mouse");});
 window.addEventListener("mousemove",e=>moveDrag(e,true));
 window.addEventListener("mouseup",e=>{if(e.button===0)drop(e,false,true);});
 // Losing pointer capture does not mean a mouse was released over no bin.
-canvas.addEventListener("lostpointercapture",()=>{});
+canvas.addEventListener("lostpointercapture",e=>{if(drag?.kind==="touch"&&drag.pointer===e.pointerId)drop(e,true);});
 window.addEventListener("blur",()=>{
  if(!drag)return;
  game.release(drag.id);drag=null;
