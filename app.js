@@ -664,6 +664,7 @@ function openAuth(mode="login",preserveEmail=false){
  const form=$("authForm"),emailInput=form.elements.email,savedEmail=preserveEmail?emailInput.value:"";
  state.authMode=mode;$("authStatus").dataset.error="false";$("authStatus").textContent="";form.reset();emailInput.value=savedEmail;
  const reg=mode==="register";$("nameField").hidden=!reg;$('nameField').querySelector("input").required=reg;
+ form.elements.password.minLength=reg?8:6;
  form.elements.password.autocomplete=reg?"new-password":"current-password";
  $("authTitle").textContent=reg?"Create your account":"Welcome back";$("authIntro").textContent=reg?"Choose your Elflympics competitor name. Your email stays private.":"Sign in to play events and see your results.";
  $("authSubmit").innerHTML=icon("sign-in")+(reg?"Create account":"Sign in");$("authSwitch").textContent=reg?"Already registered? Sign in":"New competitor? Create account";
