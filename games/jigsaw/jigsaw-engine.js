@@ -134,8 +134,12 @@
       this.boundDown=e=>this.pointerDown(e);
       this.boundMove=e=>this.pointerMove(e);
       this.boundUp=e=>this.pointerUp(e);
-      this.boundBlur=()=>{if(this.dragging)this.pointerUp({pointerId:this.dragging.pointerId,type:'pointercancel',preventDefault(){}});};
+      this.boundBlur=()=>this.cancelDrag();
+      this.boundLost=e=>{if(this.dragging?.pointerId===e.pointerId)this.cancelDrag();};
+      this.boundVisibility=()=>{if(document.hidden)this.cancelDrag();};
       this.canvas.addEventListener('pointerdown',this.boundDown);
+      this.canvas.addEventListener('lostpointercapture',this.boundLost);
+      document.addEventListener('visibilitychange',this.boundVisibility);
       window.addEventListener('pointermove',this.boundMove,true);
       window.addEventListener('pointerup',this.boundUp,true);
       window.addEventListener('pointercancel',this.boundUp,true);
@@ -404,7 +408,10 @@
     }
 
     pointerDown(e){
-      if(this.completed||this.dragging||!this.pieces.length||e.isPrimary===false||(e.pointerType==='mouse'&&e.button!==0)) return;
+      if(this.completed||!this.pieces.length||e.isPrimary===false||(e.pointerType==='mouse'&&e.button!==0)) return;
+      // A new primary press is a fresh gesture, even if iOS swallowed the previous release.
+      if(this.dragging)this.cancelDrag();
+      if(e.cancelable!==false)e.preventDefault();
       const pt=this.pointerPos(e);
       const candidates=this.pieces.filter(p=>!p.locked&&!p.anim).sort((a,b)=>b.z-a.z);
       const p=candidates.find(piece=>{
@@ -413,7 +420,6 @@
           (e.pointerType==='touch' && pt.x>=piece.x-5 && pt.x<=piece.x+piece.w+5 && pt.y>=piece.y-5 && pt.y<=piece.y+piece.h+5);
       });
       if(!p) return;
-      e.preventDefault();
       if(!e.demo){try{this.canvas.setPointerCapture(e.pointerId);}catch(_){}}
       const maxZ=Math.max(0,...this.pieces.map(q=>q.z));
       p.z=maxZ+1;
@@ -435,14 +441,18 @@
       }
     }
 
+    cancelDrag(){
+      if(this.dragging)this.pointerUp({pointerId:this.dragging.pointerId,type:'pointercancel',preventDefault(){}});
+    }
+
     pointerUp(e){
       if(!this.dragging||e.pointerId!==this.dragging.pointerId) return;
       e.preventDefault();
       if(e.type!=='pointercancel'&&Number.isFinite(e.clientX)&&Number.isFinite(e.clientY))this.pointerMove(e);
       const p=this.dragging.piece;
+      this.dragging=null; // Clear before release, which can trigger lostpointercapture.
       try{ this.canvas.releasePointerCapture(e.pointerId); }catch(_){ }
       if(this.dragFrame){ cancelAnimationFrame(this.dragFrame); this.dragFrame=0; }
-      this.dragging=null;
       this.dragCacheReady=false;
       const distance=Math.hypot(p.x-p.targetX,p.y-p.targetY);
       const threshold=Math.min(p.w,p.h)*this.options.snapTolerance;
@@ -647,6 +657,8 @@
       if(this.frame) cancelAnimationFrame(this.frame);
       if(this.dragFrame) cancelAnimationFrame(this.dragFrame);
       this.canvas.removeEventListener('pointerdown',this.boundDown);
+      this.canvas.removeEventListener('lostpointercapture',this.boundLost);
+      document.removeEventListener('visibilitychange',this.boundVisibility);
       window.removeEventListener('pointermove',this.boundMove,true);
       window.removeEventListener('pointerup',this.boundUp,true);
       window.removeEventListener('pointercancel',this.boundUp,true);
