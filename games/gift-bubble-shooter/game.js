@@ -279,7 +279,8 @@ canvas.addEventListener('pointerup',e=>{
  pointerActive=false;
  setAim(point(e).x,point(e).y);shoot();
 });
-canvas.addEventListener('pointercancel',()=>{pointerActive=false});
+for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,()=>{pointerActive=false});
+ window.addEventListener('blur',()=>{pointerActive=false});
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape'){if($('menuSheet').classList.contains('open'))resume();else if(mode==='playing')pause();return}
  if(visibleSheets())return;
