@@ -1339,6 +1339,7 @@ function releaseJoy(e){
 }
 $('joystick').addEventListener('pointerup',releaseJoy);
 $('joystick').addEventListener('pointercancel',releaseJoy);
+ $('joystick').addEventListener('lostpointercapture',releaseJoy);
 let lastLook=0;
 canvas.addEventListener('pointerdown',e=>{
  if(state.mode!=='running')return;
@@ -1350,7 +1351,7 @@ canvas.addEventListener('pointermove',e=>{
  lastLook=e.clientX;
 });
 canvas.addEventListener('pointerup',e=>{if(e.pointerId===lookPointer)lookPointer=null;});
-canvas.addEventListener('pointercancel',e=>{if(e.pointerId===lookPointer)lookPointer=null;});
+for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(e.pointerId===lookPointer)lookPointer=null;});
 $('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jump();});
 $('jumpBtn').addEventListener('click',e=>{if(e.detail===0)jump();});
 const runBtn=$('runBtn');
@@ -1381,7 +1382,7 @@ window.addEventListener('keydown',e=>{
  if(e.code==='Enter'&&state.mode==='menu'&&ready)resetRun('challenge');
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
-window.addEventListener('blur',()=>{keys.clear();touchSprint=false;joyX=joyY=0;if(state.mode==='running')pause();});
+window.addEventListener('blur',()=>{keys.clear();touchSprint=false;joyPointer=null;lookPointer=null;joyX=joyY=0;$('knob').style.transform='translate(0,0)';if(state.mode==='running')pause();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.mode==='running')pause();});
 let cameraReady=false;
 function tick(){

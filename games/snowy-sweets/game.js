@@ -831,6 +831,8 @@
   boardEl.addEventListener("pointerdown",e=>{
     const button=e.target.closest(".cell");
     if(!button||mode!=="playing"||hasOverlay())return;
+    if(e.isPrimary===false)return;
+    clearDrag(touch);
     touch={i:Number(button.dataset.index),x:e.clientX,y:e.clientY,pointer:e.pointerId,
       b:null,dx:0,dy:0,didDrag:false,step:cellStride()};
     try{boardEl.setPointerCapture(e.pointerId)}catch(_){}
@@ -875,7 +877,8 @@
       if(!drag.didDrag)clickCell(drag.i);
     }
   });
-  boardEl.addEventListener("pointercancel",()=>{clearDrag(touch);touch=null;});
+  for(const type of ["pointercancel","lostpointercapture"])boardEl.addEventListener(type,e=>{if(touch?.pointer===e.pointerId){clearDrag(touch);touch=null;}});
+  window.addEventListener("blur",()=>{clearDrag(touch);touch=null;});
   boardEl.addEventListener("keydown",e=>{
     const b=e.target.closest(".cell");if(!b)return;
     const i=Number(b.dataset.index),next={ArrowRight:i+1,ArrowLeft:i-1,ArrowDown:i+N,ArrowUp:i-N}[e.key];

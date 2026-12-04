@@ -262,7 +262,8 @@ function release(ev){
 }
 window.addEventListener('pointerup',release,true);
 function cancelDrag(ev){if(active&&(!ev||active.id===ev.pointerId)){active=null;hover=null;canvas.classList.remove('dragging');draw();}}
-window.addEventListener('pointercancel',cancelDrag,true);window.addEventListener('blur',()=>cancelDrag());
+window.addEventListener('pointercancel',cancelDrag,true);canvas.addEventListener('lostpointercapture',cancelDrag);window.addEventListener('blur',()=>cancelDrag());
+ document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelDrag();});
 
 function update(dt,now){
  particles=particles.filter(function(p){p.life-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=55*dt;return p.life>0;});
