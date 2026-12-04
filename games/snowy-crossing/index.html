@@ -654,7 +654,7 @@ for(const button of document.querySelectorAll('[data-move]')){
 let down=null;
 cvs.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};try{cvs.setPointerCapture(e.pointerId)}catch(err){}});
 cvs.addEventListener('pointerup',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down=null;if(Math.max(Math.abs(dx),Math.abs(dy))<12){move('up');return}if(Math.abs(dx)>Math.abs(dy))move(dx>0?'right':'left');else if(dy<0)move('up')});
-cvs.addEventListener('pointercancel',()=>down=null);
+for(const type of ['pointercancel','lostpointercapture'])cvs.addEventListener(type,()=>down=null);
 loadAll();requestAnimationFrame(loop);
 
 if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#start");await d.wait(180);const btn=dir=>`[data-move="${dir}"]`;for(const [dir,copy] of [["left","Tap the left arrow to hop left."],["right","Tap the right arrow to hop right."],["up","Tap the up arrow to hop forwards."]]){const before=[player.x,player.row];await d.say(copy,btn(dir));await d.press(btn(dir),140);await d.wait(250);if(before[0]===player.x&&before[1]===player.row)throw Error("Hop not demonstrated: "+dir)}await d.say("Keep hopping forwards. The snowstorm never stops!",btn("up"));await d.press(btn("up"),120);await d.wait(450);});
