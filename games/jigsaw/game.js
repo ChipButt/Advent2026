@@ -23,7 +23,8 @@ const ICON_BASE='../assets/gamebox/kenney/icons/Game Icons/White/2x/',CHECK_EMPT
 const format=ms=>{const ticks=Math.max(0,Math.floor(ms/100+1e-9));return String(Math.floor(ticks/600)).padStart(2,'0')+':'+String(Math.floor(ticks/10)%60).padStart(2,'0')+'.'+ticks%10;};
 let settingsPausedAt=null;
 function paintTime(){const ms=finished!==null?finished:started!==null?(settingsPausedAt??performance.now())-started:0;$('raceTime').textContent=format(ms);}
-function setInput(on){canvas.style.pointerEvents=on?'auto':'none';$('recallPieces').disabled=!on;}
+function clearGameSelection(){const selection=window.getSelection?.();if(selection&&!selection.isCollapsed)selection.removeAllRanges();}
+function setInput(on){if(!on)puzzle.cancelDrag();clearGameSelection();canvas.style.pointerEvents=on?'auto':'none';$('recallPieces').disabled=!on;}
 function hideBoard(on){canvas.style.visibility=on?'hidden':'visible';}
 function closeMenu(){if(settingsPausedAt!==null){if(started!==null&&finished===null)started+=performance.now()-settingsPausedAt;settingsPausedAt=null;}menu.classList.remove('show');}
 function openMenu(){if(!busy&&!(puzzle.completed&&!win.classList.contains('show'))){if(managed&&started!==null&&finished===null&&settingsPausedAt===null)settingsPausedAt=performance.now();menu.classList.add('show');}}
@@ -49,6 +50,11 @@ function complete(){
  },4800);
  }
 const puzzle=GameBoxJigsaw.create({canvas,image:active.src,rows:grid,columns:grid,guideOpacity:0,snapTolerance:.24,snapDuration:125,seed:'elflympics-jigsaw-fixed-v1',sound:true,vibration:true,onProgress,onComplete:complete});
+// iOS Safari and installed PWAs share WebKit's selection and callout behaviour.
+const isEditable=target=>target instanceof Element&&!!target.closest('input,textarea,select,[contenteditable="true"]');
+document.addEventListener('selectstart',e=>{if(!isEditable(e.target)){e.preventDefault();clearGameSelection();}},true);
+document.addEventListener('contextmenu',e=>{if(!isEditable(e.target)){e.preventDefault();puzzle.cancelDrag();clearGameSelection();}},true);
+document.addEventListener('selectionchange',()=>{const selection=window.getSelection?.();if(selection&&!selection.isCollapsed&&!isEditable(selection.anchorNode?.parentElement)){puzzle.cancelDrag();clearGameSelection();}});
 setInput(false);hideBoard(true);start.disabled=true;
 function showStart(message){
  syncModeUI();started=null;finished=null;submitted=false;$('menuButton').disabled=false;paintTime();setInput(false);hideBoard(true);win.classList.remove('show');closeMenu();howTo.classList.add('show');status.textContent=unavailable()?'Official attempt unavailable. Return to the championship.':message;refreshControls();}
@@ -133,7 +139,7 @@ function restartPractice(){if(busy||official)return;returnToModes('Choose your c
 difficulty.onchange=()=>{if(!official&&!busy)void selectArt(defaultArt(difficulty.value,preview));};
 pieceCount.onchange=()=>{if(official||busy||!ready)return;grid=validGrid(Number(pieceCount.value));puzzle.setGrid(grid,grid);syncStageArt();updateHeading();showStart('Ready to start.');};
 retry.onclick=()=>{if(!busy)void selectArt(active,false);};
-$('recallPieces').onclick=()=>{if(started===null||finished!==null||busy||menu.classList.contains('show'))return;puzzle.recallLoosePieces();};
+$('recallPieces').onclick=()=>{if(started===null||finished!==null||busy||menu.classList.contains('show'))return;puzzle.cancelDrag();clearGameSelection();puzzle.recallLoosePieces();};
 $('menuButton').onclick=openMenu;$('closeMenu').onclick=closeMenu;menu.addEventListener('click',e=>{if(e.target===menu)closeMenu();});start.onclick=begin;
 $('winRestart').onclick=restartPractice;$('winHome').onclick=exitToElflympics;
 $('soundButton').onclick=()=>{sound=!sound;puzzle.setSound(sound);updateSoundVisual();};
