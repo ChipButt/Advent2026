@@ -13,6 +13,12 @@
 <script src="../shared/instruction-demo.js?v=w11-0"></script>
 <link rel="stylesheet" href="../../assets/elflympics-ui/judges.css?v=2"><script src="../../assets/elflympics-ui/judges.js?v=2"></script>
 <link rel="stylesheet" href="picker.css?v=1">
+<style>
+/* Prevent native WebKit long-press selection and callouts across the whole game. */
+html,body,.app,.app *, .sheet,.sheet *, .winOverlay,.winOverlay *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-user-drag:none;}
+.stage,.stage *{touch-action:none!important;}
+input,textarea,[contenteditable="true"]{-webkit-user-select:text!important;user-select:text!important;}
+</style>
 </head>
 <body class="elf-cozy-ui elf-cozy-jigsaw elf-w3 elf-frost-ui">
 <div class="app">
@@ -76,7 +82,7 @@
   </section>
 </div>
 
-<script src="jigsaw-engine.js?v=release-fix-2"></script>
-<script src="scoring.js?v=1"></script><script src="catalog.js?v=1"></script><script src="picker.js?v=1"></script><script src="game.js?v=shared-settings-pause-v1"></script>
+<script src="jigsaw-engine.js?v=ios-selection-recovery-1"></script>
+<script src="scoring.js?v=1"></script><script src="catalog.js?v=1"></script><script src="picker.js?v=1"></script><script src="game.js?v=ios-selection-recovery-1"></script>
 </body>
 </html>
