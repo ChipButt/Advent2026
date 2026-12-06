@@ -38,7 +38,7 @@ const initial={skin:1,face:0,hair:0,hairColor:0,eyes:0,eyeColor:2,mouth:0,hat:0,
 function normalize(v){const result={...initial};if(v&&typeof v==='object'&&!Array.isArray(v)){for(const k of Object.keys(options)){const i=v[k];if(Number.isInteger(i)&&i>=0&&i<options[k].names.length)result[k]=i;}}return result;}
 let seq=0;
 const shade=(hex,a)=>'#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(hex.slice(i,i+2),16)+a))).toString(16).padStart(2,'0')).join('');
-function avatar(s,full=false,teamFlag=null,preview=false,snowHits=[]){
+function avatar(s,full=false,teamFlag=null,preview=false,snowHits=[],sampleOnly=false){
 const id='elf'+(++seq), C=(k)=>options[k].colors[s[k]], sk=C('skin'),hc=C('hairColor'),ht=C('hatColor'),co=s.fullOutfit?C('fullColor'):C('outfitColor'),bg=C('bg'),ic=C('eyeColor'), ink='#35313b',g=n=>`url(#${id}-${n})`;
 const p=(d,f='none',st='none',w=1.8,op=1)=>`<path d="${d}" fill="${f}" stroke="${st}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
 const e=(x,y,rx,ry,f,st='none',w=1.5)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" stroke="${st}" stroke-width="${w}"/>`;
@@ -59,6 +59,17 @@ const neck=15+Math.max(-1,b)*2-(curved?2:0), shoulderY=chin+13, shoulder=48+b*2.
 const elbow=shoulderY+40+h*4, wrist=hem+6+h*5, handY=wrist+8, upper=13+b*2.2, fore=10+b*1.6;
 const shoulderX=160+shoulder, elbowX=160+Math.max(shoulder+12,belly+8), wristX=160+Math.max(shoulder+16,belly+13);
 const legTop=hem-11, knee=legTop+47+h*9, ankle=knee+38+h*9, sole=ankle+23, gap=18+b*1.3+(curved?2:0), thigh=17+b*2.9+(curved?2:athletic?1:0), calf=11+b*2, ankleW=8.5+b*.7;
+if(sampleOnly){
+ const y0=sole-488,make=(part,group,coords)=>coords.map(([x,y],i)=>({x,y:y-y0,part,group,seed:9261+Math.round(x*13+y*29)+i*193}));
+ const rarm=s.held?"body":"arm";
+ return [
+ ...make("head","head",[[160,70],[130,98],[190,98],[160-eyeGap,eyeY],[160+eyeGap,eyeY],[160,176],[160-cheek*.65,193],[160+cheek*.65,193],[160,chin-8],[160-temple-14,140],[160+temple+14,140]]),
+ ...make("body","torso",[[160-shoulder*.66,shoulderY+9],[160+shoulder*.66,shoulderY+9],[160,shoulderY+24],[160-chest*.63,shoulderY+51],[160+chest*.63,shoulderY+51],[160,waist-5],[160-belly*.65,hem-7],[160+belly*.65,hem-7]]),
+ ...make("left","arms",[[320-shoulderX-5,shoulderY+16],[320-elbowX,elbow],[320-wristX,wrist-3],[320-wristX,handY+4]]),
+ ...make(rarm,"arms",[[shoulderX+5,shoulderY+16],[elbowX,elbow],[wristX,wrist-3],[wristX,handY+4]]),
+ ...make("body","legs",[[160-gap,legTop+26],[160+gap,legTop+26],[160-gap-2,knee],[160+gap+2,knee],[160-gap-3,ankle-11],[160+gap+3,ankle-11],[160-gap-12,ankle+12],[160+gap+12,ankle+12]])
+ ];
+}
 const legCol=coordinated?co:C('bottomColor');
 defs+=grad('leg',legCol,32,-38);
 const leg=g('leg');
@@ -139,7 +150,7 @@ if(preview&&full){
  legs=legs.slice(0,legStart);shoes=shoes.slice(0,shoeStart);
  const upperArt=clip('rig-upper-'+tag,`M0 0 H320 V${knee+overlap} H0Z`,art);
  const lowerArt=clip('rig-lower-'+tag,`M0 ${knee-overlap} H320 V600 H0Z`,art);
- legs+=motionLayer('elf-leg-motion elf-hip-'+tag,x,legTop,motionLayer('elf-leg-motion elf-knee-'+tag,k,knee,lowerArt+foot)+upperArt);
+ legs+=motionLayer('elf-leg-motion elf-hip-'+tag,x,legTop,motionLayer('elf-leg-motion elf-knee-'+tag,k,knee,withHitSnow(lowerArt+foot,'body'))+withHitSnow(upperArt,'body'));
 }
 }
 
@@ -206,7 +217,7 @@ if(dress||separateSkirt){
 }
 if(coordinated&&s.fullOutfit===2){const bib=`M${160-chest*.58} ${shoulderY+18} H${160+chest*.58} L${160+belly*.8} ${hem} Q160 ${hem+5} ${160-belly*.8} ${hem}Z`;front+=p(`M${160-shoulder+8} ${shoulderY+1} L${160-chest*.45} ${shoulderY+31} M${160+shoulder-8} ${shoulderY+1} L${160+chest*.45} ${shoulderY+31}`,'none',coat,9)+p(bib,coat,cl,1.7)+c(160-chest*.46,shoulderY+25,4,gold)+c(160+chest*.46,shoulderY+25,4,gold)+p(`M144 ${shoulderY+43} H176 V${shoulderY+62} Q160 ${shoulderY+71} 144 ${shoulderY+62}Z`,shade(co,-12),cl,1.4)}
 if(coordinated&&s.fullOutfit===3)front+=p(`M160 ${collarY+11} V${hem}`,'none',gold,2.5)+p(`M${160-chest+4} ${shoulderY+33} L140 ${shoulderY+48} M${160+chest-4} ${shoulderY+33} L180 ${shoulderY+48}`,'none',shade(co,65),4);
-const body=underlyingTorso+legs+shoes+arms+neckline+p(torsoD,coat,cl,2)+clip('torso',torsoD,deco)+front+skirt;
+const body=withHitSnow(underlyingTorso,'body')+(preview?legs:withHitSnow(legs,'body'))+(preview?shoes:withHitSnow(shoes,'body'))+arms+withHitSnow(neckline+p(torsoD,coat,cl,2)+clip('torso',torsoD,deco)+front+skirt,'body');
 
 const es=[.66,1,1.24,1.49][s.ear], earRoot=160-temple+4, tip=earRoot-39*es, earY=151-19*es;
 const earD=`M${earRoot+5} 148 Q${earRoot-12*es} ${earY+7} ${tip} ${earY-12} Q${tip+4*es} ${earY+32*es} ${earRoot+3} 181Z`;
@@ -490,10 +501,10 @@ case 7:scene=p('M0 249 Q82 216 160 248 T320 235 V530 H0Z','#edf6fa');for(let i=0
 }
 for(let i=0;i<(s.bg===3?8:24);i++){let x=19+((i*71+33)%281),y=20+((i*61+17)%(full?484:280));snow+=i%4===0?star(x,y,3.2,'#f8ffff'):c(x,y,1.5+(i%3)*.4,'#f5ffff')}
 const headMotion=art=>preview?motionLayer('elf-head-motion',160,chin-3,withHitSnow(art,'head')):withHitSnow(art,'head');
-const silhouetteArt=headMotion(back)+withHitSnow(body,'body')+(s.held?(preview?freeArm(handR):withHitSnow(mirror(handR),'left'))+withHitSnow(posedArm+heldArt+grip,'body'):hands)+headMotion(head);
+const silhouetteArt=headMotion(back)+body+(s.held?(preview?freeArm(handR):withHitSnow(mirror(handR),'left'))+withHitSnow(posedArm+heldArt+grip,'body'):hands)+headMotion(head);
 if(preview)return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${sole-488} 320 492" class="podium-elf-svg" aria-hidden="true" data-held="${s.held}" data-sole="${sole}"><defs>${defs}</defs><ellipse class="elf-podium-contact" cx="160" cy="${sole+1}" rx="${52+Math.max(0,b)*4}" ry="5.5" fill="#263226" opacity=".55"/>${motionLayer('elf-motion',160,sole,motionLayer('elf-reaction',160,waist,silhouetteArt))}</svg>`;
 
 return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${full?'0 0 320 530':'0 0 320 320'}" role="img" aria-label="Custom elf portrait" data-build="${s.build}" data-hair="${s.hair}" data-boots="${s.boots}" data-backdrop="${s.bg}" data-eyewear="${s.eyewear}" data-facial-hair="${s.facialHair}" data-freckles="${s.freckles}" data-earrings="${s.earrings}" data-held="${s.held}" data-top="${s.outfit}" data-bottom="${s.trousers}" data-top-colour="${s.outfitColor}" data-bottom-colour="${s.bottomColor}" data-full-outfit="${s.fullOutfit}" data-full-colour="${s.fullColor}" data-silhouette="${s.silhouette}" data-height="${s.height}" data-cheek="${cheek}" data-belly="${belly}" data-thigh="${thigh}" data-arm="${upper}" data-ankle="${ankleW}" data-sole="${sole}" data-eye-gap="${eyeGap}"><defs>${defs}</defs>${backdrop}<g clip-path="${g(full?'frame':'portrait')}">${scene}${snow}${window.ElfTeamFlag?.pole(teamFlag,full,false,sole)||""}${full?e(160,sole+7,65+Math.max(0,b)*6,8,shade(bg,-55)) : ''}${silhouetteArt}</g>${full?'':c(160,160,153,'none','#fff4dc',1.3)}</svg>`;
 }
 
-window.ElfAvatar=Object.freeze({normalize,defaults:()=>({...initial}),portrait:(v,flag,hits)=>avatar(normalize(v),false,flag,false,hits),full:(v,flag,hits)=>avatar(normalize(v),true,flag,false,hits),playtestPose:(v,expression=1,eyes=0,flag=null)=>{const s=normalize({...v,mouth:expression,eyes});return avatar(s,true,flag,true);},celebration:(v,flag,variation=0,hits)=>{const s=normalize(v);s.mouth=[2,1,8,16][((variation%4)+4)%4];s.eyes=variation%3===0?4:0;if(flag?.design&&window.ElfTeamFlag?.normalize(flag.design))s.held=3;return avatar(s,true,flag,true,hits);}});})();
+window.ElfAvatar=Object.freeze({normalize,defaults:()=>({...initial}),snowCoverageSample:(v,flag)=>avatar(normalize(v),true,flag,true,[],true),portrait:(v,flag,hits)=>avatar(normalize(v),false,flag,false,hits),full:(v,flag,hits)=>avatar(normalize(v),true,flag,false,hits),playtestPose:(v,expression=1,eyes=0,flag=null)=>{const s=normalize({...v,mouth:expression,eyes});return avatar(s,true,flag,true);},celebration:(v,flag,variation=0,hits)=>{const s=normalize(v);s.mouth=[2,1,8,16][((variation%4)+4)%4];s.eyes=variation%3===0?4:0;if(flag?.design&&window.ElfTeamFlag?.normalize(flag.design))s.held=3;return avatar(s,true,flag,true,hits);}});})();
