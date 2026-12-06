@@ -261,7 +261,7 @@ async function authRequest(path,body){
  const r=await fetch(base+"/auth/v1/"+path,{method:"POST",headers:{"apikey":conf.publishableKey,"Content-Type":"application/json"},body:JSON.stringify(body)});
  const data=await r.json().catch(()=>({}));if(!r.ok){const err=Error(data.msg||data.error_description||data.message||"Authentication failed");err.code=data.error_code||data.code;err.status=r.status;err.retryAfter=r.headers.get("Retry-After");throw err;}return data;
 }
-function acceptSession(s){if(!s?.access_token)return;state.session={access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(s.expires_in||3600),user:s.user||state.session?.user};storageSet(state.session);}
+function acceptSession(s){if(!s?.access_token)return;if(s.user?.id&&messageOwner&&s.user.id!==messageOwner)clearCompetitorMessages();state.session={access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(s.expires_in||3600),user:s.user||state.session?.user};storageSet(state.session);}
 async function ensureSession(){
  if(!state.session)throw Error("Sign in to enter an official race.");
  if((state.session.expires_at||0)<Date.now()/1000+90){
@@ -636,7 +636,7 @@ function rememberMainProfile(id){try{localStorage.setItem(mainProfileKey,id);}ca
 function profileIsMain(id){return workshop?!!previewProfile.main:!!id&&(familyDevice?familyDevice.preferred===id:mainProfileId()===id);}
 function savePreviewProfile(){try{localStorage.setItem(previewProfileKey,JSON.stringify(previewProfile));}catch(_){}}
 function setMainProfile(){if(workshop){previewProfile.main=true;savePreviewProfile();}else{const id=state.session?.user?.id;if(!id)return;rememberMainProfile(id);if(familyDevice)saveFamilyDevice({...familyDevice,preferred:id});}renderProfile();toast("Main profile set for this device.");}
-async function profileSignOut(){if(moderationLocked())return;activeFlagOverride=null;window.ElfNotifications?.setAccount(null);if(familyDevice){await openFamilyPicker();return;}try{await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});}catch(_){}resetEarlyAccess();state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderClubhouseEvent();void refreshHomeBoards(true);show("profile");}
+async function profileSignOut(){if(moderationLocked())return;clearCompetitorMessages();activeFlagOverride=null;window.ElfNotifications?.setAccount(null);if(familyDevice){await openFamilyPicker();return;}try{await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});}catch(_){}resetEarlyAccess();state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderClubhouseEvent();void refreshHomeBoards(true);show("profile");}
 function competitorCardMarkup(id,name,config,main,canEdit,flag){return '<section class="profile-card competitor-card"><div class="competitor-identity"><div class="competitor-circle">'+portraitMarkup(config,"avatar-large",flag)+(main?familyPreferredCrown():"")+'</div><h2 class="competitor-title">'+clean(name)+'</h2></div><div class="competitor-actions"><button class="secondary profile-action" type="button" id="profileNameToggle" aria-expanded="false" aria-controls="profileNameDetails">Change Name</button><div class="profile-name-details" id="profileNameDetails" data-player="'+clean(id)+'" hidden><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(name)+'"><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form></div><button class="secondary profile-action" type="button" id="editElfAvatar"'+(canEdit?"":" disabled")+'>Edit My Elf</button>'+(main?'':'<button class="secondary profile-action" type="button" id="setMainProfile">Set Main Profile for Device</button>')+'</div></section>';}
 function renderProfile(){
  const el=$("profileContent");
@@ -848,15 +848,55 @@ function freezeForModeration(){
  // so a help or account dialog cannot subsequently appear above the notice.
  for(const d of document.querySelectorAll("dialog[open]"))if(d.id!=="elfModerationNotice"&&d.id!=="raceDialog")try{d.close();}catch{}
 }
+
+let messageOwner=null,messageQueue=[],shownMessage=null,messageAckBusy=false,messageGeneration=0;
+function clearCompetitorMessages(){
+ messageGeneration++;messageOwner=null;messageQueue=[];shownMessage=null;messageAckBusy=false;
+ const d=$("competitorMessageDialog");if(d.open)d.close();
+ $("competitorMessageTitle").textContent="";$("competitorMessageBody").textContent="";$("competitorMessageStatus").textContent="";$("competitorMessageAck").disabled=false;
+}
+function syncCompetitorMessages(owner,rows){
+ if(workshop||owner!==state.session?.user?.id)return;
+ if(messageOwner!==owner){clearCompetitorMessages();messageOwner=owner;}
+ if(!Array.isArray(rows))return;
+ messageQueue=rows.filter(x=>x&&typeof x.id==="string"&&typeof x.title==="string"&&typeof x.body==="string");
+ if(shownMessage&&!messageAckBusy&&!messageQueue.some(x=>x.id===shownMessage.id)){
+  shownMessage=null;$("competitorMessageDialog").close();
+ }
+ showNextCompetitorMessage();
+}
+function showNextCompetitorMessage(){
+ if(workshop||document.hidden||!messageOwner||messageOwner!==state.session?.user?.id||familyAuthPending||familyBusyFlag||moderationLocked()||state.race||officialStartBusy||pendingOfficialSaves||shownMessage||messageAckBusy||document.querySelector("dialog[open]")||!messageQueue.length)return;
+ const m=messageQueue[0];shownMessage=m;
+ $("competitorMessageTitle").textContent=m.title;$("competitorMessageBody").textContent=m.body;$("competitorMessageStatus").textContent="";
+ $("competitorMessageAck").disabled=false;$("competitorMessageDialog").showModal();
+}
+$("competitorMessageDialog").addEventListener("cancel",e=>e.preventDefault());
+$("competitorMessageDialog").addEventListener("close",()=>{if(! $("competitorMessageDialog").open){$("competitorMessageTitle").textContent="";$("competitorMessageBody").textContent="";$("competitorMessageStatus").textContent="";shownMessage=null;}});
+$("competitorMessageAck").onclick=async()=>{
+ if(messageAckBusy||!shownMessage||messageOwner!==state.session?.user?.id||moderationLocked())return;
+ const id=shownMessage.id,owner=messageOwner,generation=messageGeneration;
+ messageAckBusy=true;$("competitorMessageAck").disabled=true;$("competitorMessageStatus").textContent="Saving…";
+ try{
+  const ok=await rpc("elf_ack_competitor_message",{p_id:id});
+  if(generation!==messageGeneration||owner!==state.session?.user?.id)return;
+  // False means the organiser withdrew the message before acknowledgement.
+  if(ok!==true&&ok!==false)throw Error("Unable to confirm message");
+  messageQueue=messageQueue.filter(x=>x.id!==id);shownMessage=null;$("competitorMessageDialog").close();
+  // The next existing account poll displays any remaining queued notices.
+ }catch(e){if(generation===messageGeneration&&owner===state.session?.user?.id)$("competitorMessageStatus").textContent="Unable to confirm. Please try again.";}
+ finally{if(generation===messageGeneration){messageAckBusy=false;$("competitorMessageAck").disabled=false;}}
+};
+
 function applyModeration(owner,data){
  if(state.session?.user?.id!==owner)return false;
  const old=moderationState,wasLocked=moderationLocked();
  moderationOwner=owner;moderationState=data;
  if(data.status==="active"){
   if(wasLocked&&!moderationReloading){moderationReloading=true;window.ElfModerationNotice.clear();location.reload();return false;}
-  return true;
+  syncCompetitorMessages(owner,data.messages);return true;
  }
- if(!wasLocked)freezeForModeration();
+ clearCompetitorMessages();if(!wasLocked)freezeForModeration();
  if(!wasLocked||old?.revision!==data.revision||old?.status!==data.status||old?.message!==data.message||old?.until!==data.until)window.ElfModerationNotice.show(data);
  return false;
 }
@@ -912,6 +952,7 @@ async function routeSignedIn(pending=null){
  if(welcomeDialog.open)welcomeDialog.close();
  if(!introCompleteFor(state.session.user)){show("home");openJudgeIntro(false);return;}
  if(pending)openEvent(pending.game,pending.day);else show("home");
+ showNextCompetitorMessage();
 }
 async function saveAccountIntro(){
  await ensureSession();
@@ -1839,6 +1880,7 @@ async function familyRequest(body,device=false){
  const j=await r.json().catch(()=>({}));if(!r.ok){const err=Error(j.error||"Family Clubhouse is temporarily unavailable.");err.status=r.status;throw err;}return j;
 }
 function clearPlaying(){
+ clearCompetitorMessages();
  window.ElfNotifications?.setAccount(null);
  activeFlagOverride=null;
  resetEarlyAccess();state.session=null;state.profile=null;state.attempts=[];state.standings=[];state.selected=null;
