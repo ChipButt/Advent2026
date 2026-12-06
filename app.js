@@ -244,7 +244,7 @@ function snowPreviewPaint(){
  const enabled=snowPreviewEnabled(),owner=enabled?state.session.user.id:null;
  if(snowFrameOwner&&snowFrameOwner!==owner)snowPreviewDrop();
  button.hidden=!enabled;$("heroHow").hidden=enabled;
- if(!enabled){snowNoticeSeen="";if(snowNotice?.open)snowNotice.close();snowCoverageSerial++;if(snowCoverageDialog?.open)snowCoverageDialog.close();snowPreviewRefreshArtwork();if(state.view==="snowball")show("home");return;}
+ if(!enabled){if(creatorTour)finishCreatorTour(false);if(state.view==="help"){show("home");return;}snowNoticeSeen="";if(snowNotice?.open)snowNotice.close();snowCoverageSerial++;if(snowCoverageDialog?.open)snowCoverageDialog.close();snowPreviewRefreshArtwork();if(state.view==="snowball")show("home");return;}
  const data=snowPreviewData||snowPreviewRead(owner);
  $("snowballBalance").textContent=String(data.balance);
  button.setAttribute("aria-label",data.balance+" snowballs. Open Snowball Fight");
@@ -253,7 +253,7 @@ function snowPreviewPaint(){
 }
 function snowPreviewProfile(host){
  if(!snowPreviewEnabled()||!host)return;
- const how=document.createElement("button");how.type="button";how.className="secondary profile-action";how.textContent="How it works";how.onclick=()=>openJudgeIntro(true);host.append(how);
+ const how=document.createElement("button");how.type="button";how.id="creatorHowButton";how.className="secondary profile-action";how.textContent="How it works";how.onclick=openCreatorHelp;host.append(how);
  const reset=document.createElement("button");reset.type="button";reset.className="secondary profile-action";reset.textContent="Reset private snowball test";reset.onclick=()=>{if(!snowPreviewEnabled()||!confirm("Reset your private snowball balance and snow coverage?"))return;const owner=state.session.user.id;snowPreviewDrop();try{localStorage.removeItem(snowPreviewKey+owner);}catch(_){}snowNoticeSeen="";if(snowNotice?.open)snowNotice.close();updateAuthUI();snowPreviewRefreshArtwork();toast("Private snowball test reset.");};host.append(reset);
  const incoming=document.createElement("button");incoming.type="button";incoming.className="secondary profile-action";incoming.textContent="Simulate incoming snowball";incoming.onclick=()=>void snowPreviewSimulateIncoming();host.append(incoming);
  const coverage=document.createElement("button");coverage.type="button";coverage.className="secondary profile-action";coverage.textContent="Snow coverage preview";coverage.onclick=snowPreviewOpenCoverage;host.append(coverage);
@@ -264,11 +264,17 @@ async function snowPreviewSimulateIncoming(){
  try{const rows=await api("overall_standings?select=player_id,display_name&order=position.asc",{expectedOwner:owner});if(!snowPreviewEnabled()||state.session.user.id!==owner)return;
  const others=(rows||[]).filter(p=>p.player_id&&p.player_id!==owner);if(!others.length){toast("No other competitors are available.");return;}
  const sender=others[Math.floor(Math.random()*others.length)],data=snowPreviewData||snowPreviewRead(owner),recent=Array.isArray(data.recentIds)?data.recentIds:[];
- const config=state.profile?.avatar_config||{},art=ElfAvatar.playtestPose(config,1,0),minY=Number(art.match(/viewBox="0 (-?[\d.]+) 320 492"/)?.[1])||0;
- const prior=Array.isArray(data.hits?.[owner])?data.hits[owner]:[],key=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
- const spot=prior.length%2?{x:185,y:246-minY,part:"body"}:{x:136,y:151-minY,part:"head"};
- const incoming=Array.isArray(data.incoming)?data.incoming:[];
- const next={...data,hits:{...data.hits,[owner]:[...prior,{...spot,seed:Math.floor(Math.random()*2147483647)}].slice(-60)},recentIds:[sender.player_id,...recent.filter(id=>id!==sender.player_id)].slice(0,20),incoming:[...incoming,{key,name:sender.display_name||"An elf",id:sender.player_id}].slice(-20)};
+ const config=state.profile?.avatar_config||{},samples=await snowPreviewCoverageHits(config,activeTeamFlag());
+ if(!snowPreviewEnabled()||state.session.user.id!==owner)return;
+ const latest=snowPreviewData||snowPreviewRead(owner),prior=Array.isArray(latest.hits?.[owner])?latest.hits[owner]:[],key=Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+ const visible=samples.filter(q=>["head","torso"].includes(q.group)),candidates=visible.length?visible:samples;
+ if(!candidates.length)throw Error("No visible snow targets");
+ // Start with an eye/face hit, then favour the uncovered location farthest from all previous hits.
+ const gap=q=>prior.length?Math.min(...prior.map(h=>Math.hypot(h.x-q.x,h.y-q.y))):0;
+ const head=candidates.filter(q=>q.group==="head"),first=head.find(q=>q.x<155&&q.x>120&&q.y>90)||head[0]||candidates[0];
+ const spot=prior.length?[...candidates].sort((a,b)=>gap(b)-gap(a))[0]:first;
+ const incoming=Array.isArray(latest.incoming)?latest.incoming:[];
+ const next={...latest,hits:{...latest.hits,[owner]:[...prior,{...spot,seed:Math.floor(Math.random()*2147483647)}].slice(-60)},recentIds:[sender.player_id,...(latest.recentIds||[]).filter(id=>id!==sender.player_id)].slice(0,20),incoming:[...incoming,{key,name:sender.display_name||"An elf",id:sender.player_id}].slice(-20)};
  snowPreviewDrop();snowPreviewWrite(owner,next);updateAuthUI();snowPreviewRefreshArtwork();
  }catch(_){toast("Unable to simulate a snowball. Try again.");}
 }
@@ -321,7 +327,7 @@ function snowPreviewShowIncoming(){
  const owner=state.session.user.id,data=snowPreviewData||snowPreviewRead(owner);if(!data.incoming?.length)return;
  if(!snowNotice){snowNotice=document.createElement("dialog");snowNotice.id="snowPreviewNotice";snowNotice.className="dialog";document.body.append(snowNotice);}
  const names=[...new Set(data.incoming.map(x=>x.name))].join(", ");
- snowNotice.innerHTML='<div class="modal"><div class="auth-modal-scroll"><h2>You’ve been snowballed!</h2><div class="snow-notice-portrait">'+portraitMarkup(state.profile?.avatar_config,"avatar-large",activeTeamFlag(),owner)+'</div><p>'+clean(names)+'</p><button class="primary full" type="button" id="snowWipe">Wipe snow off</button><button class="text-button" type="button" id="snowLater">Later</button></div></div>';
+ snowNotice.innerHTML='<div class="modal"><div class="auth-modal-scroll"><h2>You’ve been snowballed by</h2><div class="snow-notice-sender" style="font-size:clamp(22px,6vw,32px);font-weight:900;text-align:center;line-height:1.1;margin:8px 0">'+clean(names)+'</div><div class="snow-notice-portrait">'+portraitMarkup(state.profile?.avatar_config,"avatar-large",activeTeamFlag(),owner)+'</div><button class="primary full" type="button" id="snowWipe">Wipe snow off</button><button class="secondary full" type="button" id="snowLater" style="margin-top:8px">Leave the evidence</button></div></div>';
  $("snowLater").onclick=()=>snowNotice.close();
  $("snowWipe").onclick=()=>{if(!snowPreviewEnabled()||state.session.user.id!==owner)return;const latest=snowPreviewData||snowPreviewRead(owner),hits={...latest.hits};delete hits[owner];snowPreviewDrop();snowPreviewWrite(owner,{...latest,hits,incoming:[]});snowNotice.close();updateAuthUI();snowPreviewRefreshArtwork();};
  if(!snowNotice.open)snowNotice.showModal();
@@ -343,7 +349,7 @@ async function openSnowPreview(){
   const seen=new Set(),roster=(rows||[]).filter(p=>p.player_id&&p.player_id!==owner&&!seen.has(p.player_id)&&seen.add(p.player_id)).map(p=>({id:p.player_id,name:p.display_name||"Elflympian",cfg:p.avatar_config||{},flag:p.team_flag||null}));
   if(!roster.length){toast("No other competitors are available.");return;}
   snowFrameOwner=owner;snowPreviewData=snowPreviewRead(owner);
-  const frame=document.createElement("iframe");frame.title="Snowball Fight";frame.id="privateSnowFrame";frame.setAttribute("sandbox","allow-scripts");frame.referrerPolicy="same-origin";frame.src="./assets/snowball-fight/preview.html?v=5";
+  const frame=document.createElement("iframe");frame.title="Snowball Fight";frame.id="privateSnowFrame";frame.setAttribute("sandbox","allow-scripts");frame.referrerPolicy="same-origin";frame.src="./assets/snowball-fight/preview.html?v=6";
   frame.addEventListener("load",()=>{if(frame!==snowFrame||!snowPreviewEnabled()||state.session.user.id!==owner)return;frame.contentWindow.postMessage({type:"elf-snow-preview-init",roster,balance:snowPreviewData.balance,hits:snowPreviewData.hits,recentIds:snowPreviewData.recentIds||[]},"*");});
   snowFrame=frame;$("snowballView").replaceChildren(frame);show("snowball");snowPreviewSize();
  }catch(e){if(serial===snowOpenSerial)toast("Snowball Fight could not load. Please try again.");}
@@ -508,7 +514,7 @@ function gameForEvent(day){const e=eventFor(day);return e?.is_published?getGame(
 function latest(day){return (state.attempts||[]).filter(a=>a.event_day===day).sort((a,b)=>new Date(b.begun_at)-new Date(a.begun_at))[0]||null;}
 function usedToday(day){return (state.attempts||[]).some(a=>a.event_day===day&&a.race_day===today());}
 function show(view){
- if(!["home","events","standings","profile","snowball"].includes(view)||(view==="snowball"&&!snowPreviewEnabled()))return;
+ if(!["home","events","standings","profile","snowball","help"].includes(view)||(["snowball","help"].includes(view)&&!snowPreviewEnabled()))return;
  state.view=view;const podium=$("championshipPodium");if(podium)podium.dataset.paused=String(view!=="standings"||document.hidden);document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!==view+"View");
  document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===view));
  snowPreviewPaint();
@@ -1111,7 +1117,8 @@ function setIntroStage(slides){
  welcomeDialog.setAttribute("aria-labelledby",slides?"introJudgeName":"welcomeTitle");
 }
 function showIntroPage(){
- const [judge,side,copy,visual]=introLines[introPage];
+ const active=creatorIntroSlides||introLines;
+ const [judge,side,copy,visual]=active[introPage];
  const withVisual=!!visual;
  introStage.dataset.tutorial="false";introStage.dataset.longSpeech=String(introPage===0||introPage===1||introPage===7);
  $("introTutorialArt").hidden=true;$("introTutorialAd").hidden=true;$("introJudgeArt").hidden=withVisual;$("introFeatureVisual").hidden=!withVisual;
@@ -1121,14 +1128,14 @@ function showIntroPage(){
  art.alt=name;introStage.dataset.side=side;
  if(withVisual){const featureJudge=$("introFeatureJudge");featureJudge.src=art.src;featureJudge.alt=name;window.ElfIntroVisual.render($("introFeatureCard"),visual,{tile:(day,leaderboard=false)=>makeCalendarTile(day,games[day-1],day===1,leaderboard),cookieName:games[0].name,cookieGlyph:eventGlyph(1),homeEvent:host=>renderClubhouseEventTile(host,1,games[0].desc,true,"Play today\'s event"),portrait:()=>portraitMarkup(null),profile:()=>competitorCardMarkup("intro-player","Player",null,false,true,null),family:()=>familyControlsMarkup(true)});}else{window.ElfIntroVisual.clear();$("introFeatureCard").replaceChildren();}
  $("introJudgeName").textContent="– "+(judge==="cal"?"Cal":"Ad");$("introJudgeSpeech").textContent="“"+copy+"”";
- $("judgeIntroNext").textContent=introPage===introLines.length-1?"Let the games begin!":"Next →";
+ $("judgeIntroNext").textContent=introPage===active.length-1?(creatorIntroSlides?(creatorIntroLaunch?"Start walkthrough →":"Done"):"Let the games begin!"):"Next →";
  const back=$("judgeIntroBack");
  back.hidden=introPage===0&&!introReplay;
- back.textContent=introPage===0?"Clubhouse":"← Back";
+ back.textContent=introPage===0?(creatorIntroSlides?"How it works":"Clubhouse"):"← Back";
 }
 function openJudgeIntro(replay=false){
  if(!workshop&&!state.session?.user?.id){if(welcomeDialog.open)welcomeDialog.close();if(!restoreAuthDraft())openAuth("login");return;}
- introReplay=replay;introPage=0;setIntroStage(true);showIntroPage();
+ creatorIntroSlides=null;creatorIntroLaunch=false;introReplay=replay;introPage=0;setIntroStage(true);showIntroPage();
  if(!welcomeDialog.open)welcomeDialog.showModal();
  $("judgeIntroNext").focus({preventScroll:true});
 }
@@ -1139,7 +1146,8 @@ $("welcomeEnter").onclick=()=>{
 };
 $("judgeIntroNext").onclick=async()=>{
  if(introSaving)return;
- if(introPage!==introLines.length-1){introPage++;showIntroPage();return;}
+ if(introPage!==(creatorIntroSlides||introLines).length-1){introPage++;showIntroPage();return;}
+ if(creatorIntroSlides){const launch=creatorIntroLaunch;creatorIntroSlides=null;creatorIntroLaunch=false;welcomeDialog.close();if(launch)startCreatorTour();else if(snowPreviewEnabled())openCreatorHelp();return;}
  if(workshop){try{localStorage.setItem(introCompleteKey,"1");}catch(e){}}
  else if(state.session?.user?.id&&!introCompleteFor(state.session.user)){
   introSaving=true;const next=$("judgeIntroNext"),back=$("judgeIntroBack");
@@ -1153,10 +1161,179 @@ $("judgeIntroNext").onclick=async()=>{
 $("judgeIntroBack").onclick=()=>{
  if(introSaving)return;
  if(introPage>0){introPage--;showIntroPage();}
- else if(introReplay)welcomeDialog.close();
+ else if(introReplay){creatorIntroSlides=null;creatorIntroLaunch=false;welcomeDialog.close();}
 };
-welcomeDialog.addEventListener("cancel",e=>{if(!introReplay||introSaving)e.preventDefault();});
+welcomeDialog.addEventListener("cancel",e=>{if(!introReplay||introSaving)e.preventDefault();else{creatorIntroSlides=null;creatorIntroLaunch=false;}});
 
+
+
+/* Creator-only review: FAQ and a replayable coach-mark tour of the live shell.
+   No onboarding metadata, account settings, official attempts or snowballs are changed. */
+let creatorIntroSlides=null,creatorIntroLaunch=false,creatorTour=null;
+function creatorHelpSlides(slides,launch=false){
+ if(!snowPreviewEnabled())return;
+ creatorIntroSlides=slides;creatorIntroLaunch=launch;introReplay=true;introPage=0;setIntroStage(true);showIntroPage();
+ if(!welcomeDialog.open)welcomeDialog.showModal();
+ $("judgeIntroNext").focus({preventScroll:true});
+}
+function creatorHelpSlide(judge,copy,visual){return [judge,judge==="cal"?"left":"right",copy,visual];}
+function openCreatorHelp(){
+ if(!snowPreviewEnabled())return;
+ let page=$("helpView");
+ if(!page){
+  page=document.createElement("section");page.className="view";page.id="helpView";page.hidden=true;
+  page.innerHTML='<div class="page-banner"><span class="kicker">YOUR ELFLYMPICS</span><h1>How it works</h1></div><div class="wrap content"><section class="profile-card"><div class="competitor-actions" id="creatorHelpTopics"></div></section><button type="button" class="secondary full" id="creatorHelpBack">← Profile</button></div>';
+  document.querySelector(".app-shell main").append(page);
+  $("creatorHelpBack").onclick=()=>show("profile");
+ }
+ const slide=creatorHelpSlide,topics=[
+ ["Introduction to the app",()=>creatorHelpSlides(introLines.slice(0,2),true)],
+ ["How do I find my way around?",[introLines[2],introLines[3],introLines[9],introLines[10]]],
+ ["How do I practise an event?",[introLines[3],introLines[4],introLines[5]]],
+ ["How do official event attempts work?",[introLines[5],introLines[6],introLines[7]]],
+ ["How are championship points calculated?",[introLines[8],slide("ad","First place earns 100 points and an untied last place earns one. Ties share points. Missing or unfinished results earn zero. Points change as new results arrive."),introLines[9]]],
+ ["How do I see the podium and leaderboards?",[introLines[9],slide("ad","Choose an unlocked event under Event leaderboards to see its individual results.","standings")]],
+ ["How do I change my competitor name?",[introLines[10],slide("cal","In Profile, tap Change Name, enter your new name and save it.","profile")]],
+ ["How do I update my elf avatar?",[introLines[10],slide("cal","Tap Edit My Elf. Choose Face, Hair, Body, Clothing, Accessories or Backdrop, then choose your options. Tap Save to keep your changes.","profile")]],
+ ["How do I create or join a team?",[introLines[11],slide("ad","Use Backdrop → Team Flag. Create your own flag or enter a shared team's code.","team")]],
+ ["How do I switch family competitors?",[introLines[12],slide("cal","Choose Switch Competitor in Family Clubhouse. Each competitor has their own elf and scores.","family")]],
+ ["How do I install the app on my Home Screen?",()=>{if(!snowPreviewEnabled())return;const d=$("elfInstallDialog");$("elfInstallFrame").src="./install-guide.html?embedded=1&v=2.5";if(!d.open)d.showModal();}],
+ ["How do I turn notifications on or off?",[introLines[14],slide("cal","Return to Profile and use the Notifications switch at any time.","notifications")]],
+ ["How do I throw snowballs?",[slide("ad","Tap the snowball at the top of the app. Choose an opponent, then slide your finger from the snowball to aim. The crosshair shows where your throw will land."),slide("cal","Release to throw at the crosshair. Try to catch your opponent when they pop up from behind the snow walls. Each throw costs one snowball.")]],
+ ["How do I earn snowballs?",[slide("cal","Proposed rewards: one for a daily visit, three for completing an official event, one for practising or improving your practice best, and two for an event podium."),slide("ad","Practice rewards are proposed to be capped at three per day. These are not active in this private preview: it uses five resettable test snowballs.")]],
+ ["What happens when someone snowballs me?",[slide("cal","Snow remains on your elf wherever you are hit, including in your profile and on the championship podium."),slide("ad","The notice shows who snowballed you. Choose Wipe snow off to clear it, or Leave the evidence to keep your snow.")]],
+ ["Where are event settings and instructions?",[introLines[4],introLines[15]]],
+ ["How do I play on another device?",[introLines[13]]]
+ ];
+ const host=$("creatorHelpTopics");host.replaceChildren();
+ topics.forEach(([label,action],i)=>{const button=document.createElement("button");button.type="button";button.className=(i===0?"primary":"secondary")+" full profile-action";button.textContent=label;button.onclick=typeof action==="function"?action:()=>creatorHelpSlides(action);host.append(button);});
+ show("help");
+}
+const creatorTourStyle=`
+#creatorTourLayer{position:fixed;inset:0;z-index:2147483640;pointer-events:none;overflow:visible}
+#creatorTourLayer[hidden]{display:none!important}
+#creatorTourShade{position:fixed;inset:0;background:rgba(8,26,39,.66)}
+#creatorTourFocus{position:fixed;border-radius:10px;border:3px solid #f4cd65;box-shadow:0 0 0 150vmax rgba(8,26,39,.66),0 0 12px #f2cb59;pointer-events:none}
+#creatorTourCard{position:fixed;left:50%;transform:translateX(-50%);width:min(calc(100vw - 20px),470px);box-sizing:border-box;border:2px solid #d6b35e;border-radius:16px;background:#f7fbf8;color:#234c3c;padding:10px 12px;pointer-events:auto;box-shadow:0 6px 24px #102c4180;font:inherit;display:grid;gap:7px}
+#creatorTourSpeaker{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center}
+#creatorTourSpeaker img{width:76px;height:100px;object-fit:contain;object-position:center bottom}
+#creatorTourSpeaker p{font-size:15px;line-height:1.32;margin:4px 0;white-space:pre-line}
+#creatorTourSpeaker strong{font-size:16px}
+#creatorTourActions{display:flex;align-items:center;gap:8px}
+#creatorTourActions button{flex:1;min-width:0;font-size:14px;padding:8px 5px}
+#creatorTourActions .tour-exit{flex:0 0 auto;color:#285342}
+#creatorTourLayer .tour-instruction{font-weight:750;text-align:center;font-size:13px}
+#creatorTourFocus[hidden],#creatorTourShade[hidden],#creatorTourActions [hidden]{display:none!important}
+`;
+function startCreatorTour(){
+ if(!snowPreviewEnabled()||creatorTour)return;
+ const owner=state.session.user.id;
+ const style=document.createElement("style");style.textContent=creatorTourStyle;document.head.append(style);
+ const layer=document.createElement("div");layer.id="creatorTourLayer";layer.setAttribute("aria-label","Guided app introduction");
+ layer.innerHTML='<div id="creatorTourShade"></div><div id="creatorTourFocus" hidden></div><div id="creatorTourCard" role="region" aria-live="polite"><div id="creatorTourSpeaker"><img alt=""><div><strong></strong><p></p></div></div><div class="tour-instruction"></div><div id="creatorTourActions"><button type="button" class="secondary tour-exit">Exit</button><button type="button" class="secondary tour-back">← Back</button><button type="button" class="primary tour-next">Next →</button></div></div>';
+ document.body.append(layer);
+ creatorTour={owner,layer,style,index:0,target:null,ownedEvent:false,steps:[],timer:null,returning:false};
+ const t=creatorTour;
+ const daySelector=()=>"#allEvents button.active-day:not(:disabled)";
+ const base=(judge,copy,selector,action=false,view=null)=>({judge,copy,selector,action,view});
+ t.steps=[
+ base("cal",introLines[2][2],"#homeView .clubhouse-today",false,"home"),
+ base("ad","Tap Home whenever you want to return to the Clubhouse.",'[data-nav="home"]'),
+ base("cal","This is Events. Tap it to open the event calendar.",'[data-nav="events"]',true),
+ base("ad",introLines[3][2],"#allEvents",false,"events"),
+ base("cal","Tap an unlocked event to see how to play.",daySelector,true),
+ base("cal",introLines[4][2],"#demoNav"),
+ base("ad","The Practice button lets you practise as often as you like. Practice scores do not count towards the championship.","#practiceButton"),
+ base("cal",introLines[6][2],"#officialButton"),
+ base("ad",introLines[7][2],"#officialButton"),
+ base("cal","Return to the event calendar.","#entryBack",true),
+ base("ad","Tap Standings to see how everyone is doing.",'[data-nav="standings"]',true),
+ base("cal",introLines[8][2],"#championshipPodium"),
+ base("ad",introLines[9][2],"#overallTable"),
+ base("cal","Choose an event under Event leaderboards to see the results for that event.","#leaderboardEvents"),
+ base("ad","Tap Profile to find your competitor settings.",'[data-nav="profile"]',true),
+ base("cal",introLines[10][2],"#profileContent .competitor-identity"),
+ base("ad","Tap Change Name to edit your competitor name.","#profileNameToggle"),
+ base("cal","Edit My Elf is where you customise your character.","#editElfAvatar"),
+ base("ad",introLines[11][2],"#editElfAvatar"),
+ base("cal",introLines[12][2],"[data-family-controls]"),
+ base("ad",introLines[13][2],"#profileInstall"),
+ base("cal",introLines[14][2],"[data-push-toggle]"),
+ base("ad",introLines[15][2],"#creatorHowButton"),
+ base("cal","The snowball at the top is where you can challenge other competitors to a snowball fight.","#snowballButton"),
+ base("cal",introLines[16][2],null)
+ ];
+ layer.querySelector(".tour-exit").onclick=()=>finishCreatorTour();
+ layer.querySelector(".tour-back").onclick=()=>creatorTourAdvance(-1);
+ layer.querySelector(".tour-next").onclick=()=>creatorTourAdvance(1);
+ t.onClick=e=>{
+  if(creatorTour!==t)return;
+  if(!snowPreviewEnabled()||state.session?.user?.id!==t.owner){finishCreatorTour(false);return;}
+  if(t.layer.contains(e.target))return;
+  const step=t.steps[t.index];
+  if(step?.action&&t.target?.contains(e.target)){
+   // Let the actual navigation or event tile handler run, not a screenshot.
+   if(step.selector===daySelector)t.ownedEvent=true;
+   setTimeout(()=>{if(creatorTour!==t)return;if(step.selector===daySelector&&state.selected&&!$("eventDialog").open)$("eventDialog").showModal();creatorTourAdvance(1);},0);
+   return;
+  }
+  e.preventDefault();e.stopImmediatePropagation();
+ };
+ t.onKey=e=>{if(creatorTour!==t)return;if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();finishCreatorTour();}else if(["Enter"," "].includes(e.key)&&!t.layer.contains(e.target)&&!(t.steps[t.index]?.action&&t.target?.contains(e.target))){e.preventDefault();e.stopImmediatePropagation();}};
+ document.addEventListener("click",t.onClick,true);document.addEventListener("keydown",t.onKey,true);
+ t.reposition=()=>creatorTourPosition();window.addEventListener("resize",t.reposition);window.addEventListener("scroll",t.reposition,true);
+ t.timer=setInterval(()=>{if(!snowPreviewEnabled()||state.session?.user?.id!==t.owner){finishCreatorTour(false);return;}creatorTourPosition();},180);
+ show("home");creatorTourPaint();
+}
+function creatorTourAdvance(delta){
+ const t=creatorTour;if(!t)return;
+ const next=t.index+delta;
+ if(next>=t.steps.length){finishCreatorTour();return;}
+ if(next<0)return;
+ if(delta<0){
+  // Backward movement restores the real page without making an attempt.
+  if(t.ownedEvent&&next<=4&&$("eventDialog").open){entryBack();t.ownedEvent=false;}
+  if(next<=2)show("home");else if(next<=4)show("events");else if(next>=10&&next<=13)show("standings");else if(next>=14)show("profile");
+  if(next>=5&&next<=9&&!$("eventDialog").open){show("events");const day=Number(document.querySelector("#allEvents button.active-day:not(:disabled)")?.dataset.event);const game=gameForEvent(day);if(game){openEvent(game,day);if(state.selected&&!$("eventDialog").open)$("eventDialog").showModal();t.ownedEvent=true;}}
+ }
+ t.index=next;creatorTourPaint();
+}
+function creatorTourPaint(){
+ const t=creatorTour;if(!t)return;const step=t.steps[t.index];
+ if(step.view&&state.view!==step.view)show(step.view);
+ const card=t.layer.querySelector("#creatorTourCard"),image=card.querySelector("img");
+ image.src="./assets/elflympics-ui/judges/"+step.judge+"-full-"+(step.judge==="cal"?"right":"left")+".png";image.alt=step.judge==="cal"?"Cal":"Ad";
+ card.querySelector("strong").textContent=step.judge==="cal"?"Cal":"Ad";card.querySelector("p").textContent=step.copy;
+ card.querySelector(".tour-instruction").textContent=step.action?"Tap the highlighted button to continue":"";
+ card.querySelector(".tour-next").hidden=step.action;card.querySelector(".tour-next").textContent=t.index===t.steps.length-1?"Finish":"Next →";
+ card.querySelector(".tour-back").disabled=t.index===0;
+ creatorTourPosition(true);
+}
+function creatorTourPosition(scroll=false){
+ const t=creatorTour;if(!t)return;
+ const step=t.steps[t.index],selector=typeof step.selector==="function"?step.selector():step.selector;
+ let target=selector?document.querySelector(selector):null;
+ if(target&&(!target.getClientRects().length||target.closest("[hidden]")))target=null;
+ if(step.action&&!target){const next=t.layer.querySelector(".tour-next");next.hidden=false;t.layer.querySelector(".tour-instruction").textContent="This control is currently unavailable. Continue to the next step.";}
+ t.target=target;
+ const host=$("eventDialog").open?$("eventDialog"):document.body;
+ if(t.layer.parentNode!==host)host.append(t.layer);
+ if(scroll&&target)target.scrollIntoView({block:"nearest",inline:"nearest"});
+ const focus=t.layer.querySelector("#creatorTourFocus"),shade=t.layer.querySelector("#creatorTourShade"),card=t.layer.querySelector("#creatorTourCard");
+ let rect=target?.getBoundingClientRect();
+ if(rect&&rect.width&&rect.height){const left=Math.max(3,rect.left-3),top=Math.max(3,rect.top-3),right=Math.min(innerWidth-3,rect.right+3),bottom=Math.min(innerHeight-3,rect.bottom+3);if(right>left&&bottom>top){focus.hidden=false;shade.hidden=true;Object.assign(focus.style,{left:left+"px",top:top+"px",width:right-left+"px",height:bottom-top+"px"});}else rect=null;}
+ if(!rect){focus.hidden=true;shade.hidden=false;}
+ const height=card.offsetHeight||180,above=rect?rect.top:0,below=rect?innerHeight-rect.bottom:innerHeight;
+ const y=rect&&above>height+14?Math.max(8,rect.top-height-8):rect&&below>height+14?Math.min(innerHeight-height-8,rect.bottom+8):rect&&rect.top>innerHeight/2?8:Math.max(8,innerHeight-height-8);
+ card.style.top=y+"px";
+}
+function finishCreatorTour(back=true){
+ const t=creatorTour;if(!t)return;creatorTour=null;
+ clearInterval(t.timer);document.removeEventListener("click",t.onClick,true);document.removeEventListener("keydown",t.onKey,true);
+ window.removeEventListener("resize",t.reposition);window.removeEventListener("scroll",t.reposition,true);t.layer.remove();t.style.remove();
+ if(t.ownedEvent&&$("eventDialog").open)entryBack();
+ if(back&&snowPreviewEnabled())openCreatorHelp();
+}
 
 let demoTimeout=null,demoSerial=0,demoStep=0,demoTotal=0,demoManual=false,demoPending=0,demoSeed=0,demoCaption=null,demoAtGoal=false;
 let demoFrame=$("demoFrame"),activeDemo=null,pendingDemo=null,openSequence=0,tokenSequence=0;
