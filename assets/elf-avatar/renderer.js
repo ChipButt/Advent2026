@@ -38,7 +38,7 @@ const initial={skin:1,face:0,hair:0,hairColor:0,eyes:0,eyeColor:2,mouth:0,hat:0,
 function normalize(v){const result={...initial};if(v&&typeof v==='object'&&!Array.isArray(v)){for(const k of Object.keys(options)){const i=v[k];if(Number.isInteger(i)&&i>=0&&i<options[k].names.length)result[k]=i;}}return result;}
 let seq=0;
 const shade=(hex,a)=>'#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(hex.slice(i,i+2),16)+a))).toString(16).padStart(2,'0')).join('');
-function avatar(s,full=false,teamFlag=null,preview=false){
+function avatar(s,full=false,teamFlag=null,preview=false,snowHits=[]){
 const id='elf'+(++seq), C=(k)=>options[k].colors[s[k]], sk=C('skin'),hc=C('hairColor'),ht=C('hatColor'),co=s.fullOutfit?C('fullColor'):C('outfitColor'),bg=C('bg'),ic=C('eyeColor'), ink='#35313b',g=n=>`url(#${id}-${n})`;
 const p=(d,f='none',st='none',w=1.8,op=1)=>`<path d="${d}" fill="${f}" stroke="${st}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
 const e=(x,y,rx,ry,f,st='none',w=1.5)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" stroke="${st}" stroke-width="${w}"/>`;
@@ -62,6 +62,33 @@ const legTop=hem-11, knee=legTop+47+h*9, ankle=knee+38+h*9, sole=ankle+23, gap=1
 const legCol=coordinated?co:C('bottomColor');
 defs+=grad('leg',legCol,32,-38);
 const leg=g('leg');
+
+const hits=Array.isArray(snowHits)?snowHits.slice(-60).filter(q=>q&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&Number.isFinite(q.seed)&&Math.abs(q.x)<1000&&Math.abs(q.y)<1000&&["body","head","arm","left"].includes(q.part)):[];
+let snowMaskSerial=0;
+if(hits.length)defs+=`<linearGradient id="${id}-hitSnow" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#fff"/><stop offset=".52" stop-color="#f5fcff"/><stop offset="1" stop-color="#bbd8e5"/></linearGradient>`;
+function hitRng(seed){let n=seed>>>0;return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
+function hitClump(x,y,rx,ry,seed){
+ const rnd=hitRng(seed),pts=[];for(let i=0;i<15;i++){const a=i/15*Math.PI*2,k=.75+rnd()*.35;pts.push([x+Math.cos(a)*rx*k,y+Math.sin(a)*ry*k]);}
+ const n=v=>v.toFixed(2),mid=(a,b)=>n((a[0]+b[0])/2)+" "+n((a[1]+b[1])/2);let d="M"+mid(pts.at(-1),pts[0]);for(let i=0;i<pts.length;i++)d+="Q"+n(pts[i][0])+" "+n(pts[i][1])+" "+mid(pts[i],pts[(i+1)%pts.length]);d+="Z";
+ return `<path d="${d}" fill="#3e6c84" opacity=".32" transform="translate(0 2)"/><path d="${d}" fill="${g('hitSnow')}"/>`;
+}
+const snowArt={body:"",head:"",arm:"",left:""};
+for(const q of hits){
+ const x=q.x,y=q.y+sole-488,rnd=hitRng(q.seed),size=26+rnd()*7;
+ let art=hitClump(x,y,size,size*.75,q.seed);
+ for(let j=0;j<5;j++){const a=rnd()*Math.PI*2,d=size*(.35+rnd()*.42);art+=hitClump(x+Math.cos(a)*d,y+Math.sin(a)*d,6+rnd()*8,4+rnd()*7,q.seed+j*77+17);}
+ for(let j=0;j<9;j++){const a=rnd()*Math.PI*2,d=size*(.85+rnd()*.55);art+=hitClump(x+Math.cos(a)*d,y+Math.sin(a)*d,1.7+rnd()*2.7,1.6+rnd()*2.4,q.seed+j*39+313);}
+ snowArt[q.part]+=art;
+}
+function withHitSnow(art,part){
+ if(!art||!snowArt[part])return art;
+ const key="hit-mask-"+(++snowMaskSerial);
+ // Preserve the real silhouette (including its clip paths and transparency).
+ // Motion is applied to the whole outer layer, so the snow moves with the limb.
+ defs+=`<mask id="${id}-${key}" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="-100" y="-150" width="520" height="850" style="mask-type:alpha">${art.replace(/ class="[^"]*"/g,"")}</mask>`;
+ return art+`<g class="elf-hit-snow" aria-hidden="true" mask="${g(key)}">${snowArt[part]}</g>`;
+}
+
 const mirror=(art)=>`<g transform="translate(320 0) scale(-1 1)">${art}</g>`;
 const motionLayer=(cls,x,y,art)=>`<g class="${cls}" style="--pivot:${x}px ${y}px">${art}</g>`;
 let legs='',shoes='',arms='',hands='',skirt='';
@@ -124,12 +151,12 @@ if([8,9].includes(top)){
  let cuffY=shoulderY+(top===9?27:21), sleeveD=`M${shoulderX-8} ${shoulderY+2} Q${shoulderX+upper+(top===9?5:0)} ${shoulderY-4} ${elbowX+upper+(top===9?3:0)} ${cuffY-5} L${elbowX+upper-2} ${cuffY+3} Q${elbowX} ${cuffY+7} ${elbowX-upper} ${cuffY+1} Q${shoulderX-upper} ${shoulderY+16} ${shoulderX-8} ${shoulderY+2}Z`;
  armR=p(armD,skin,sl,1.6)+p(sleeveD,coat,cl,1.8)+clip('shortSleeve',sleeveD,p(`M${shoulderX+3} ${shoulderY+5} Q${elbowX+upper} ${cuffY-13} ${elbowX+upper-3} ${cuffY-3}`,'none',shade(co,50),2.2,.65));
 }
-const freeArm=art=>motionLayer('elf-arm-motion elf-free-arm',320-shoulderX,shoulderY+5,mirror(art));
-const otherArm=art=>motionLayer('elf-arm-motion elf-other-arm',shoulderX,shoulderY+5,art);
-arms=preview?(s.held?'':otherArm(armR))+freeArm(armR):(s.held?'':armR)+mirror(armR);
+const freeArm=art=>motionLayer('elf-arm-motion elf-free-arm',320-shoulderX,shoulderY+5,withHitSnow(mirror(art),'left'));
+const otherArm=art=>motionLayer('elf-arm-motion elf-other-arm',shoulderX,shoulderY+5,withHitSnow(art,'arm'));
+arms=preview?(s.held?'':otherArm(armR))+freeArm(armR):(s.held?'':withHitSnow(armR,'arm'))+withHitSnow(mirror(armR),'left');
 
 const handD=`M${wristX-fore+2} ${wrist-1} Q${wristX+fore-1} ${wrist-2} ${wristX+fore-1} ${handY+1} Q${wristX+fore+1} ${handY+11} ${wristX+3} ${handY+12} Q${wristX-4} ${handY+14} ${wristX-fore+1} ${handY+7} Q${wristX-fore-5} ${handY+2} ${wristX-fore+2} ${wrist-1}Z`;
-let handR=p(handD,handSkin,sl,1.6)+p(`M${wristX-fore+4} ${handY+2} q3 4 3 7`,'none',shade(sk,-36),1.2);hands=preview?otherArm(handR)+freeArm(handR):handR+mirror(handR);
+let handR=p(handD,handSkin,sl,1.6)+p(`M${wristX-fore+4} ${handY+2} q3 4 3 7`,'none',shade(sk,-36),1.2);hands=preview?otherArm(handR)+freeArm(handR):withHitSnow(handR,'arm')+withHitSnow(mirror(handR),'left');
 const nx=neck+1, ny=chin+5, neckBase=chin+17;
 let torsoD=`M${160-nx} ${ny} Q${160-shoulder*.68} ${shoulderY-7} ${160-shoulder} ${shoulderY+1} Q${160-chest} ${shoulderY+27} ${160-chest} ${shoulderY+34} Q${160-belly} ${waist-14} ${160-belly} ${waist} Q${160-hip-5} ${hem-2} ${160-hip} ${hem} Q160 ${hem+9} ${160+hip} ${hem} Q${160+hip+5} ${hem-2} ${160+belly} ${waist} Q${160+belly} ${waist-14} ${160+chest} ${shoulderY+34} Q${160+chest} ${shoulderY+27} ${160+shoulder} ${shoulderY+1} Q${160+shoulder*.68} ${shoulderY-7} ${160+nx} ${ny} Q160 ${neckBase} ${160-nx} ${ny}Z`;
 const underlyingTorso=top===10?p(torsoD,skin,sl,1.5):'';
@@ -462,11 +489,11 @@ case 6:scene=p('M0 214 Q80 182 160 208 T320 202 V530 H0Z','#9cbec0');for(let i=0
 case 7:scene=p('M0 249 Q82 216 160 248 T320 235 V530 H0Z','#edf6fa');for(let i=0;i<5;i++)scene+=pine(12+i*75,258,1.1,'#6a9a91');scene+=p(`M0 ${yBase-24} Q160 ${yBase-40} 320 ${yBase-24} V530 H0Z`,'#fffaf3');break;
 }
 for(let i=0;i<(s.bg===3?8:24);i++){let x=19+((i*71+33)%281),y=20+((i*61+17)%(full?484:280));snow+=i%4===0?star(x,y,3.2,'#f8ffff'):c(x,y,1.5+(i%3)*.4,'#f5ffff')}
-const headMotion=art=>preview?motionLayer('elf-head-motion',160,chin-3,art):art;
-const silhouetteArt=headMotion(back)+body+(s.held?(preview?freeArm(handR):mirror(handR))+posedArm+heldArt+grip:hands)+headMotion(head);
+const headMotion=art=>preview?motionLayer('elf-head-motion',160,chin-3,withHitSnow(art,'head')):withHitSnow(art,'head');
+const silhouetteArt=headMotion(back)+withHitSnow(body,'body')+(s.held?(preview?freeArm(handR):withHitSnow(mirror(handR),'left'))+withHitSnow(posedArm+heldArt+grip,'body'):hands)+headMotion(head);
 if(preview)return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${sole-488} 320 492" class="podium-elf-svg" aria-hidden="true" data-held="${s.held}" data-sole="${sole}"><defs>${defs}</defs><ellipse class="elf-podium-contact" cx="160" cy="${sole+1}" rx="${52+Math.max(0,b)*4}" ry="5.5" fill="#263226" opacity=".55"/>${motionLayer('elf-motion',160,sole,motionLayer('elf-reaction',160,waist,silhouetteArt))}</svg>`;
 
 return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${full?'0 0 320 530':'0 0 320 320'}" role="img" aria-label="Custom elf portrait" data-build="${s.build}" data-hair="${s.hair}" data-boots="${s.boots}" data-backdrop="${s.bg}" data-eyewear="${s.eyewear}" data-facial-hair="${s.facialHair}" data-freckles="${s.freckles}" data-earrings="${s.earrings}" data-held="${s.held}" data-top="${s.outfit}" data-bottom="${s.trousers}" data-top-colour="${s.outfitColor}" data-bottom-colour="${s.bottomColor}" data-full-outfit="${s.fullOutfit}" data-full-colour="${s.fullColor}" data-silhouette="${s.silhouette}" data-height="${s.height}" data-cheek="${cheek}" data-belly="${belly}" data-thigh="${thigh}" data-arm="${upper}" data-ankle="${ankleW}" data-sole="${sole}" data-eye-gap="${eyeGap}"><defs>${defs}</defs>${backdrop}<g clip-path="${g(full?'frame':'portrait')}">${scene}${snow}${window.ElfTeamFlag?.pole(teamFlag,full,false,sole)||""}${full?e(160,sole+7,65+Math.max(0,b)*6,8,shade(bg,-55)) : ''}${silhouetteArt}</g>${full?'':c(160,160,153,'none','#fff4dc',1.3)}</svg>`;
 }
 
-window.ElfAvatar=Object.freeze({normalize,defaults:()=>({...initial}),portrait:(v,flag)=>avatar(normalize(v),false,flag),full:(v,flag)=>avatar(normalize(v),true,flag),playtestPose:(v,expression=1,eyes=0,flag=null)=>{const s=normalize({...v,mouth:expression,eyes});return avatar(s,true,flag,true);},celebration:(v,flag,variation=0)=>{const s=normalize(v);s.mouth=[2,1,8,16][((variation%4)+4)%4];s.eyes=variation%3===0?4:0;if(flag?.design&&window.ElfTeamFlag?.normalize(flag.design))s.held=3;return avatar(s,true,flag,true);}});})();
+window.ElfAvatar=Object.freeze({normalize,defaults:()=>({...initial}),portrait:(v,flag,hits)=>avatar(normalize(v),false,flag,false,hits),full:(v,flag,hits)=>avatar(normalize(v),true,flag,false,hits),playtestPose:(v,expression=1,eyes=0,flag=null)=>{const s=normalize({...v,mouth:expression,eyes});return avatar(s,true,flag,true);},celebration:(v,flag,variation=0,hits)=>{const s=normalize(v);s.mouth=[2,1,8,16][((variation%4)+4)%4];s.eyes=variation%3===0?4:0;if(flag?.design&&window.ElfTeamFlag?.normalize(flag.design))s.held=3;return avatar(s,true,flag,true,hits);}});})();

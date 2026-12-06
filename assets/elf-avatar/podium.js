@@ -43,18 +43,19 @@ function tierArt(rank,ordinal,points,uid){
 }
 
 const signatures=new WeakMap();
-function render(host,rows,preview=false){
+function render(host,rows,preview=false,hitLookup=null){
  if(!host)return;
  const ranked=(preview?demo:rows||[]).filter(r=>Number(r.events_finished)>0&&[1,2,3].includes(Number(r.position))).sort((a,b)=>Number(a.position)-Number(b.position)||String(a.player_id).localeCompare(String(b.player_id)));
  if(!ranked.length||!window.ElfAvatar?.celebration){host.hidden=true;host.replaceChildren();signatures.delete(host);return;}
- const signature=JSON.stringify([preview,ranked.map(r=>[r.player_id,r.position,r.display_name,r.total_points,r.total_points_display,r.avatar_config,r.team_flag?.design])]);
+ const hitsFor=r=>!preview&&typeof hitLookup==='function'?(hitLookup(r.player_id)||[]):[];
+ const signature=JSON.stringify([preview,ranked.map(r=>[r.player_id,r.position,r.display_name,r.total_points,r.total_points_display,r.avatar_config,r.team_flag?.design,hitsFor(r)])]);
  host.hidden=false;if(signatures.get(host)===signature)return;signatures.set(host,signature);
  const uid=++stageSerial;
  let html='<h2 class="elf-podium-title">'+(preview?'Podium preview':'Championship podium')+'</h2><span aria-hidden="true" class="elf-podium-spark">✦</span><span aria-hidden="true" class="elf-podium-spark">✧</span><span aria-hidden="true" class="elf-podium-spark">✦</span><div class="elf-podium-stage">';
  for(const rank of [2,1,3]){
   const group=ranked.filter(r=>Number(r.position)===rank),visible=group.slice(0,3),count=visible.length,ordinal=rank===1?'1st':rank===2?'2nd':'3rd';
   html+='<section class="elf-podium-place" data-rank="'+rank+'" aria-label="'+ordinal+' place'+(group.length>1?' (tied)':'')+'"><div class="elf-podium-occupants" data-count="'+count+'">';
-  visible.forEach((r,i)=>{html+='<figure class="elf-podium-figure" style="--podium-delay:-'+(rank*1.23+i*.87).toFixed(2)+'s"><figcaption title="'+safe(r.display_name)+'">'+safe(r.display_name)+'</figcaption>'+ElfAvatar.celebration(r.avatar_config,r.team_flag,rank+i)+'</figure>';});
+  visible.forEach((r,i)=>{html+='<figure class="elf-podium-figure" style="--podium-delay:-'+(rank*1.23+i*.87).toFixed(2)+'s"><figcaption title="'+safe(r.display_name)+'">'+safe(r.display_name)+'</figcaption>'+ElfAvatar.celebration(r.avatar_config,r.team_flag,rank+i,hitsFor(r))+'</figure>';});
   if(group.length>visible.length)html+='<span class="elf-podium-extra">+'+(group.length-visible.length)+' tied</span>';
   html+='</div><div class="elf-podium-tier">'+tierArt(rank,ordinal,group.length?String(group[0].total_points_display??group[0].total_points).replace(/^(-?\d+)/,digits=>digits.replace(/\B(?=(\d{3})+(?!\d))/g,",")):null,uid)+'</div></section>';
  }
