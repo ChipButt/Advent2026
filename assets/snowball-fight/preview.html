@@ -10,8 +10,8 @@
 (async()=>{
 const init=await new Promise(resolve=>{if(parent===window){document.body.textContent="Open Snowball Fight from Elflympics.";return;}function receive(e){if(e.source!==parent||e.origin!==location.origin||e.data?.type!=="elf-snow-preview-init"||!Array.isArray(e.data.roster)||!e.data.roster.length)return;window.removeEventListener("message",receive);resolve(e.data);}window.addEventListener("message",receive);});
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-const roster=init.roster.map(p=>{const splats=Array.isArray(init.hits?.[p.id])?init.hits[p.id].slice(-60):[];return {id:p.id,name:String(p.name),cfg:p.cfg||{},flag:p.flag||null,snow:splats.length,splats};});const recentSenders=[];let masksReady=false;let currentPose=0,currentWall=-1,loadingSelection=false;
-let selected=0,wallet=Number.isInteger(init.balance)?clamp(init.balance,0,5):5,target,gesture=null;
+const roster=init.roster.map(p=>{const splats=Array.isArray(init.hits?.[p.id])?init.hits[p.id].slice(-60):[];return {id:p.id,name:String(p.name),cfg:p.cfg||{},flag:p.flag||null,snow:splats.length,splats};});const recentSenders=(Array.isArray(init.recentIds)?init.recentIds:[]).map(id=>roster.findIndex(p=>p.id===id)).filter(i=>i>=0);let masksReady=false;let currentPose=0,currentWall=-1,loadingSelection=false;
+let selected=recentSenders[0]??0,wallet=Number.isInteger(init.balance)?clamp(init.balance,0,5):5,target,gesture=null;
 const origin={x:180,y:359};let activeShots=0,throwCount=0,hitCount=0;
 function avatar(p,portrait=false){return portrait?ElfAvatar.portrait(p.cfg,p.flag):ElfAvatar.celebration(p.cfg,p.flag,1);}
 // Rasterise the full-body elf without its contact shadow. The same actual
@@ -51,6 +51,8 @@ async function raster(svg){
 }
 async function prepareElf(p){
  if(p.poses)return;
+ // Keep at most three complete pose caches; snow contacts remain in lightweight state.
+ const cached=roster.filter(q=>q!==p&&q.poses);while(cached.length>=3){const old=cached.shift();delete old.poses;delete old.snowPoses;delete old.snowCanvas;delete old.mask;}
  const base=ElfAvatar.playtestPose(p.cfg,1,0,p.flag).replace(/<ellipse class="elf-podium-contact"[^>]*\/>/,"");
  const minY=Number(base.match(/viewBox="0 (-?[\d.]+) 320 492"/)?.[1]);if(!Number.isFinite(minY))throw Error("Unexpected avatar viewBox");
  const left=pivot(base,"elf-free-arm");

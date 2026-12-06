@@ -232,9 +232,10 @@ let snowFrameOwner=null,snowPreviewData=null,snowFrame=null,snowOpenSerial=0,sno
 function snowPreviewEnabled(){return !workshop&&!!state.session?.user?.id&&state.session.user.app_metadata?.elf_snowball_preview===true&&!familyAuthPending&&!moderationLocked();}
 function snowPreviewRead(owner){
  try{const data=JSON.parse(localStorage.getItem(snowPreviewKey+owner)||"null");if(data&&Number.isInteger(data.balance)&&data.balance>=0&&data.balance<=5&&data.hits&&typeof data.hits==="object"&&!Array.isArray(data.hits))return data;}catch(_){}
- return {balance:5,hits:{}};
+ return {balance:5,hits:{},recentIds:[]};
 }
-function snowPreviewSave(){if(!snowFrameOwner||!snowPreviewData)return;try{localStorage.setItem(snowPreviewKey+snowFrameOwner,JSON.stringify(snowPreviewData));}catch(_){}}
+function snowPreviewWrite(owner,data){try{localStorage.setItem(snowPreviewKey+owner,JSON.stringify(data));}catch(_){}}
+function snowPreviewSave(){if(snowFrameOwner&&snowPreviewData)snowPreviewWrite(snowFrameOwner,snowPreviewData);}
 function snowPreviewDrop(){snowOpenSerial++;snowOpening=false;snowFrame?.remove();snowFrame=null;snowFrameOwner=null;snowPreviewData=null;}
 function snowPreviewPaint(){
  const button=$("snowballButton");if(!button)return;
@@ -251,6 +252,16 @@ function snowPreviewProfile(host){
  if(!snowPreviewEnabled()||!host)return;
  const how=document.createElement("button");how.type="button";how.className="secondary profile-action";how.textContent="How it works";how.onclick=()=>openJudgeIntro(true);host.append(how);
  const reset=document.createElement("button");reset.type="button";reset.className="secondary profile-action";reset.textContent="Reset private snowball test";reset.onclick=()=>{if(!snowPreviewEnabled()||!confirm("Reset your private snowball balance and snow coverage?"))return;const owner=state.session.user.id;snowPreviewDrop();try{localStorage.removeItem(snowPreviewKey+owner);}catch(_){}snowPreviewPaint();toast("Private snowball test reset.");};host.append(reset);
+ const incoming=document.createElement("button");incoming.type="button";incoming.className="secondary profile-action";incoming.textContent="Simulate incoming snowball";incoming.onclick=()=>void snowPreviewSimulateIncoming();host.append(incoming);
+}
+async function snowPreviewSimulateIncoming(){
+ if(!snowPreviewEnabled())return;const owner=state.session.user.id;
+ try{const rows=await api("overall_standings?select=player_id,display_name&order=position.asc",{expectedOwner:owner});if(!snowPreviewEnabled()||state.session.user.id!==owner)return;
+ const others=(rows||[]).filter(p=>p.player_id&&p.player_id!==owner);if(!others.length){toast("No other competitors are available.");return;}
+ const sender=others[Math.floor(Math.random()*others.length)],data=snowPreviewData||snowPreviewRead(owner),recent=Array.isArray(data.recentIds)?data.recentIds:[];
+ const next={...data,recentIds:[sender.player_id,...recent.filter(id=>id!==sender.player_id)].slice(0,20)};
+ snowPreviewDrop();snowPreviewWrite(owner,next);snowPreviewPaint();toast((sender.display_name||"An elf")+" hit your elf with a snowball! (Private test)");
+ }catch(_){toast("Unable to simulate a snowball. Try again.");}
 }
 function snowPreviewSize(){
  if(!snowFrame)return;
@@ -269,8 +280,8 @@ async function openSnowPreview(){
   const seen=new Set(),roster=(rows||[]).filter(p=>p.player_id&&p.player_id!==owner&&!seen.has(p.player_id)&&seen.add(p.player_id)).map(p=>({id:p.player_id,name:p.display_name||"Elflympian",cfg:p.avatar_config||{},flag:p.team_flag||null}));
   if(!roster.length){toast("No other competitors are available.");return;}
   snowFrameOwner=owner;snowPreviewData=snowPreviewRead(owner);
-  const frame=document.createElement("iframe");frame.title="Snowball Fight";frame.id="privateSnowFrame";frame.setAttribute("sandbox","allow-scripts");frame.referrerPolicy="same-origin";frame.src="./assets/snowball-fight/preview.html?v=1";
-  frame.addEventListener("load",()=>{if(frame!==snowFrame||!snowPreviewEnabled()||state.session.user.id!==owner)return;frame.contentWindow.postMessage({type:"elf-snow-preview-init",roster,balance:snowPreviewData.balance,hits:snowPreviewData.hits},"*");});
+  const frame=document.createElement("iframe");frame.title="Snowball Fight";frame.id="privateSnowFrame";frame.setAttribute("sandbox","allow-scripts");frame.referrerPolicy="same-origin";frame.src="./assets/snowball-fight/preview.html?v=2";
+  frame.addEventListener("load",()=>{if(frame!==snowFrame||!snowPreviewEnabled()||state.session.user.id!==owner)return;frame.contentWindow.postMessage({type:"elf-snow-preview-init",roster,balance:snowPreviewData.balance,hits:snowPreviewData.hits,recentIds:snowPreviewData.recentIds||[]},"*");});
   snowFrame=frame;$("snowballView").replaceChildren(frame);show("snowball");snowPreviewSize();
  }catch(e){if(serial===snowOpenSerial)toast("Snowball Fight could not load. Please try again.");}
  finally{if(serial===snowOpenSerial)snowOpening=false;}
@@ -282,7 +293,7 @@ window.addEventListener("message",e=>{
   if(!/^[0-9a-f-]{36}$/i.test(id)||!Array.isArray(list))continue;
   hits[id]=list.slice(-60).filter(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.abs(p.x)<1000&&Math.abs(p.y)<1000&&Number.isFinite(p.seed)&&["body","head","arm","left"].includes(p.part)).map(p=>({x:p.x,y:p.y,seed:p.seed,part:p.part}));
  }
- snowPreviewData={balance:b,hits};snowPreviewSave();snowPreviewPaint();
+ snowPreviewData={balance:b,hits,recentIds:snowPreviewData.recentIds||[]};snowPreviewSave();snowPreviewPaint();
 });
 window.addEventListener("resize",snowPreviewSize);window.visualViewport?.addEventListener("resize",snowPreviewSize);
 
