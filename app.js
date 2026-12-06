@@ -226,6 +226,66 @@ const workshop=conf.environment==="workshop";
 const ready=!!(conf.supabaseUrl&&conf.publishableKey);
 const base=String(conf.supabaseUrl||"").replace(/\/$/,"");
 const state={session:null,profile:null,events:[],attempts:[],standings:[],selected:null,boardDay:null,race:null,view:"home",authMode:"login"};
+
+const snowPreviewKey="elflympics-private-snow-v1:";
+let snowFrameOwner=null,snowPreviewData=null,snowFrame=null,snowOpenSerial=0,snowOpening=false;
+function snowPreviewEnabled(){return !workshop&&!!state.session?.user?.id&&state.session.user.app_metadata?.elf_snowball_preview===true&&!familyAuthPending&&!moderationLocked();}
+function snowPreviewRead(owner){
+ try{const data=JSON.parse(localStorage.getItem(snowPreviewKey+owner)||"null");if(data&&Number.isInteger(data.balance)&&data.balance>=0&&data.balance<=5&&data.hits&&typeof data.hits==="object"&&!Array.isArray(data.hits))return data;}catch(_){}
+ return {balance:5,hits:{}};
+}
+function snowPreviewSave(){if(!snowFrameOwner||!snowPreviewData)return;try{localStorage.setItem(snowPreviewKey+snowFrameOwner,JSON.stringify(snowPreviewData));}catch(_){}}
+function snowPreviewDrop(){snowOpenSerial++;snowOpening=false;snowFrame?.remove();snowFrame=null;snowFrameOwner=null;snowPreviewData=null;}
+function snowPreviewPaint(){
+ const button=$("snowballButton");if(!button)return;
+ const enabled=snowPreviewEnabled(),owner=enabled?state.session.user.id:null;
+ if(snowFrameOwner&&snowFrameOwner!==owner)snowPreviewDrop();
+ button.hidden=!enabled;$("heroHow").hidden=enabled;
+ if(!enabled){if(state.view==="snowball")show("home");return;}
+ const data=snowPreviewData||snowPreviewRead(owner);
+ $("snowballBalance").textContent=String(data.balance);
+ button.setAttribute("aria-label",data.balance+" snowballs. Open Snowball Fight");
+ button.setAttribute("aria-pressed",String(state.view==="snowball"));
+}
+function snowPreviewProfile(host){
+ if(!snowPreviewEnabled()||!host)return;
+ const how=document.createElement("button");how.type="button";how.className="secondary profile-action";how.textContent="How it works";how.onclick=()=>openJudgeIntro(true);host.append(how);
+ const reset=document.createElement("button");reset.type="button";reset.className="secondary profile-action";reset.textContent="Reset private snowball test";reset.onclick=()=>{if(!snowPreviewEnabled()||!confirm("Reset your private snowball balance and snow coverage?"))return;const owner=state.session.user.id;snowPreviewDrop();try{localStorage.removeItem(snowPreviewKey+owner);}catch(_){}snowPreviewPaint();toast("Private snowball test reset.");};host.append(reset);
+}
+function snowPreviewSize(){
+ if(!snowFrame)return;
+ const header=document.querySelector(".masthead"),nav=document.querySelector(".bottom-nav"),viewport=window.visualViewport?.height||window.innerHeight;
+ const available=Math.max(220,Math.floor(viewport-header.getBoundingClientRect().height-nav.getBoundingClientRect().height-10));
+ snowFrame.style.height=available+"px";
+}
+async function openSnowPreview(){
+ if(!snowPreviewEnabled()||snowOpening)return;
+ const owner=state.session.user.id;
+ if(snowFrame&&snowFrameOwner===owner){show("snowball");snowPreviewSize();return;}
+ const serial=++snowOpenSerial;snowOpening=true;
+ try{
+  const rows=await api("overall_standings?select=player_id,display_name,avatar_config,team_flag&order=position.asc",{expectedOwner:owner});
+  if(serial!==snowOpenSerial||!snowPreviewEnabled()||state.session.user.id!==owner)return;
+  const seen=new Set(),roster=(rows||[]).filter(p=>p.player_id&&p.player_id!==owner&&!seen.has(p.player_id)&&seen.add(p.player_id)).map(p=>({id:p.player_id,name:p.display_name||"Elflympian",cfg:p.avatar_config||{},flag:p.team_flag||null}));
+  if(!roster.length){toast("No other competitors are available.");return;}
+  snowFrameOwner=owner;snowPreviewData=snowPreviewRead(owner);
+  const frame=document.createElement("iframe");frame.title="Snowball Fight";frame.id="privateSnowFrame";frame.setAttribute("sandbox","allow-scripts");frame.referrerPolicy="same-origin";frame.src="./assets/snowball-fight/preview.html?v=1";
+  frame.addEventListener("load",()=>{if(frame!==snowFrame||!snowPreviewEnabled()||state.session.user.id!==owner)return;frame.contentWindow.postMessage({type:"elf-snow-preview-init",roster,balance:snowPreviewData.balance,hits:snowPreviewData.hits},"*");});
+  snowFrame=frame;$("snowballView").replaceChildren(frame);show("snowball");snowPreviewSize();
+ }catch(e){if(serial===snowOpenSerial)toast("Snowball Fight could not load. Please try again.");}
+ finally{if(serial===snowOpenSerial)snowOpening=false;}
+}
+window.addEventListener("message",e=>{
+ if(!snowFrame||e.source!==snowFrame.contentWindow||e.origin!=="null"||!snowPreviewEnabled()||snowFrameOwner!==state.session.user.id||!snowPreviewData||e.data?.type!=="elf-snow-preview-state")return;
+ const b=e.data.balance;if(!Number.isInteger(b)||b<0||b>snowPreviewData.balance)return;
+ const hits={};for(const [id,list] of Object.entries(e.data.hits||{}).slice(0,500)){
+  if(!/^[0-9a-f-]{36}$/i.test(id)||!Array.isArray(list))continue;
+  hits[id]=list.slice(-60).filter(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.abs(p.x)<1000&&Math.abs(p.y)<1000&&Number.isFinite(p.seed)&&["body","head","arm","left"].includes(p.part)).map(p=>({x:p.x,y:p.y,seed:p.seed,part:p.part}));
+ }
+ snowPreviewData={balance:b,hits};snowPreviewSave();snowPreviewPaint();
+});
+window.addEventListener("resize",snowPreviewSize);window.visualViewport?.addEventListener("resize",snowPreviewSize);
+
 const UK_FORMATTER=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"});
 let cachedUkDate=null,cachedUkAt=0,calendarRevision="";
 let toastTimer=null,recoveryToken=null;
@@ -373,9 +433,10 @@ function gameForEvent(day){const e=eventFor(day);return e?.is_published?getGame(
 function latest(day){return (state.attempts||[]).filter(a=>a.event_day===day).sort((a,b)=>new Date(b.begun_at)-new Date(a.begun_at))[0]||null;}
 function usedToday(day){return (state.attempts||[]).some(a=>a.event_day===day&&a.race_day===today());}
 function show(view){
- if(!["home","events","standings","profile"].includes(view))return;
+ if(!["home","events","standings","profile","snowball"].includes(view)||(view==="snowball"&&!snowPreviewEnabled()))return;
  state.view=view;const podium=$("championshipPodium");if(podium)podium.dataset.paused=String(view!=="standings"||document.hidden);document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!==view+"View");
  document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===view));
+ snowPreviewPaint();
  window.scrollTo(0,0);
  if(view==="events"){renderCalendar();void loadEarlyAccess();}
  if(view==="home"){homeLastInteraction=Date.now();homeUnchanged=0;renderClubhouseEvent();void refreshHomeBoards(true);}else if(view==="standings"){homeLastInteraction=Date.now();renderStandings();void refreshFullStandings(true);}
@@ -650,6 +711,7 @@ function renderProfile(){
  $("editElfAvatar").onclick=openAvatarEditor;$("setMainProfile")?.addEventListener("click",setMainProfile);
  if(workshop||(!familyChild()&&state.session?.user?.email)){const change=document.createElement("button");change.type="button";change.className="secondary profile-action";change.id="profileChangePassword";change.textContent="Change Password";change.onclick=openChangePassword;el.querySelector(".competitor-actions").append(change);}
  window.ElfNotifications?.mount(el.querySelector(".competitor-actions"));
+ snowPreviewProfile(el.querySelector(".competitor-actions"));
  addFamilyProfileControls(el);
  if(!workshop&&!familyDevice){const foot=document.createElement("div");foot.className="profile-session-actions";foot.innerHTML='<button type="button" class="text-button" id="signOut">Sign out</button>';el.append(foot);$("signOut").onclick=()=>void profileSignOut();}
 }
@@ -665,7 +727,7 @@ function renderAccountHeader(){
  button.innerHTML=(state.session?portraitMarkup(profile?.avatar_config,"",activeTeamFlag()):icon("sign-in"))+'<span class="account-name">'+clean(name)+'</span>';
  button.title=name;button.setAttribute("aria-label",name);
 }
-function updateAuthUI(){renderAccountHeader();renderProfile();}
+function updateAuthUI(){renderAccountHeader();renderProfile();snowPreviewPaint();}
 function openAuth(mode="login",preserveEmail=false){
  if(!ready){toast("Player accounts need the dedicated Supabase project connected first.");return;}
  const form=$("authForm"),emailInput=form.elements.email,savedEmail=preserveEmail?emailInput.value:"";
@@ -1620,6 +1682,7 @@ document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{const d=$(b.dataset.close);if(d?.open)d.close();}));
 $("accountButton").onclick=()=>state.session?show("profile"):familyDevice?void openFamilyPicker():openAuth();
 $("heroHow").onclick=()=>openJudgeIntro(true);
+$("snowballButton").onclick=()=>void openSnowPreview();
 $("authDialog").addEventListener("close",()=>{pendingAuthEvent=null;});
 $("authDialog").addEventListener("cancel",e=>{if(authBusy)e.preventDefault();});
 $("authSwitch").onclick=()=>{if(!authBusy)openAuth(state.authMode==="register"?"login":"register",true);};
