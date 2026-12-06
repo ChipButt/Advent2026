@@ -241,33 +241,18 @@ async function select(i){
 }
 function arenaRect(){const a=$("arena"),r=a.getBoundingClientRect();return {left:r.left+(a.clientLeft||0),top:r.top+(a.clientTop||0),width:a.clientWidth||r.width,height:a.clientHeight||r.height};}
 function point(e,r){const stamp=Number(e.timeStamp);return {x:(e.clientX-r.left)/r.width*360,y:(e.clientY-r.top)/r.height*410,t:Number.isFinite(stamp)&&stamp>0?stamp:performance.now()};}
-function flickVector(samples){
- const first=samples[0];if(!first||samples.length<2)return null;
- // Choose the longest meaningful displacement, even if release rebounds.
- let last=first,furthest=0;
- for(const p of samples){const d=Math.hypot(p.x-first.x,p.y-first.y);if(d>furthest){furthest=d;last=p;}}
- let dx=last.x-first.x,dy=last.y-first.y,len=Math.hypot(dx,dy);
- if(len<7)return null;
- // Downward pulls work like a slingshot; upward flicks throw directly.
- if(dy>0){dx=-dx;dy=-dy;}
- // Near-horizontal drags still produce a visible short, wide throw.
- dy=-Math.max(Math.abs(dy),len*.16);
- const direction=Math.hypot(dx,dy),elapsed=Math.max(35,last.t-first.t);
- const recent=samples.find(p=>p.t>=last.t-110&&last.t-p.t>=25)||first;
- const recentSpeed=Math.hypot(last.x-recent.x,last.y-recent.y)/Math.max(35,last.t-recent.t);
- const speed=.55*(len/elapsed)+.45*recentSpeed;
- const range=clamp(len*.92+speed*62,22,430);
- return {x:dx/direction,y:dy/direction,range,speed};
-}
-function endPoint(v){return {x:origin.x+v.x*v.range,y:origin.y+v.y*v.range};}
-function updateAimReticle(samples){
- const marker=$("aimReticle"),v=wallet>0&&masksReady?flickVector(samples):null;
- if(!v){marker.setAttribute("visibility","hidden");return;}
- const p=endPoint(v);
- // An off-board aim is shown faintly at the edge, never snapped onto an elf.
- const outside=p.x<12||p.x>348||p.y<12||p.y>398;
- marker.setAttribute("transform","translate("+clamp(p.x,12,348)+" "+clamp(p.y,12,398)+")");
- marker.setAttribute("opacity",outside?".3":".66");
+function endPoint(v){return v.landing;}
+function updateAimReticle(g,p){
+ const marker=$("aimReticle");
+ if(!g||wallet<=0||!masksReady){marker.setAttribute("visibility","hidden");return;}
+ // Offset in actual CSS pixels, independent of the arena's responsive scale.
+ const offset=48*410/g.rect.height;
+ const landing={x:clamp(p.x,12,348),y:clamp(p.y-offset,12,398)};
+ g.aim={landing,range:Math.hypot(landing.x-origin.x,landing.y-origin.y)};
+ const first=g.samples[0];
+ if(Math.hypot(p.x-first.x,p.y-first.y)>=7)g.moved=true;
+ marker.setAttribute("transform","translate("+landing.x+" "+landing.y+")");
+ marker.setAttribute("opacity",".8");
  marker.setAttribute("visibility","visible");
 }
 function hitAt(t,p,ball,now){
@@ -313,7 +298,7 @@ function cancelGesture(message){
 function startGesture(e,id){
  if(!masksReady)return;if(wallet<=0){setStatus("No snowballs left");return;}if(gesture)cancelGesture();
  const rect=arenaRect(),p=point(e,rect);if(!Number.isFinite(p.x)||!Number.isFinite(p.y))return;
- gesture={id,rect,samples:[p]};$("arena").classList.add("flicking");setStatus("");
+ gesture={id,rect,samples:[p],aim:null,moved:false};$("arena").classList.add("flicking");setStatus("");updateAimReticle(gesture,p);
 }
 function appendSample(p){
  const g=gesture;if(!g||!Number.isFinite(p.x)||!Number.isFinite(p.y))return;
@@ -329,14 +314,14 @@ function moveGesture(e,id){
  // Coalesced points provide accurate velocity for fast mobile flicks.
  let points=[];try{points=e.getCoalescedEvents?.()||[];}catch(_){}
  for(const item of points)appendSample(point(item,g.rect));
- const p=point(e,g.rect);appendSample(p);updateAimReticle(g.samples);
+ const p=point(e,g.rect);appendSample(p);updateAimReticle(g,p);
  const first=g.samples[0],dx=p.x-first.x,dy=p.y-first.y,len=Math.hypot(dx,dy),n=Math.min(1,48/Math.max(1,len));
  $("trail").setAttribute("d","M"+origin.x+" "+origin.y+"L"+(origin.x+dx*n)+" "+(origin.y+dy*n));
  $("launch").setAttribute("transform","translate("+(origin.x+dx*n*.32)+" "+(origin.y+Math.min(0,dy*n*.32))+")");
 }
 function endGesture(e,id){
  if(!gesture||gesture.id!==id)return;
- appendSample(point(e,gesture.rect));const v=flickVector(gesture.samples);cancelGesture();
+ const v=gesture.moved?gesture.aim:null;cancelGesture();
  if(v)launch(v);
 }
 const arena=$("arena"),surface=$("inputSurface");
