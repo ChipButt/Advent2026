@@ -1,9 +1,9 @@
 <!doctype html><html lang="en-GB"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>Elflympics Snowball Fight · Playtest</title><script src="../assets/elf-avatar/renderer.js"></script><style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;background:#d7e8ef;color:#234839;font:15px "Trebuchet MS",system-ui,sans-serif}main{width:min(100%,480px);margin:auto;background:#f4fbfc;min-height:100dvh;display:grid;align-content:start;gap:8px;padding:0 12px 14px}header{margin:0 -12px;padding:12px 14px;background:#194d3b;color:white;border-bottom:3px solid #d7b459;display:flex;justify-content:space-between;align-items:center}header small{display:block;letter-spacing:1.4px;font-size:10px;color:#f5d47e}header b{font-size:20px}.wallet{display:flex;align-items:center;gap:7px;font-weight:900;font-size:24px}.ball{width:26px;height:26px;border-radius:50%;background:radial-gradient(circle at 30% 24%,#fff 15%,#f7fdff 45%,#9dbbcc 100%);border:1px solid #c4dce7}button{font:inherit;cursor:pointer;color:#234839;touch-action:manipulation}button:disabled{opacity:.5;cursor:default}button:focus-visible,#arena:focus-visible{outline:3px solid #e1b33d;outline-offset:2px}#roster{display:flex;gap:7px;overflow:auto}.person{flex:1;min-width:78px;border:2px solid #b8d3cd;background:#e4f1ef;border-radius:12px;font-size:12px;font-weight:800;padding:6px 2px;display:grid;justify-items:center;gap:3px}.person.active{background:#f9e8b0;border-color:#be943e}.portrait{width:48px;height:48px;position:relative}.portrait svg,.elf svg{width:100%;height:100%;display:block}.snowCount{position:absolute;bottom:0;right:0;background:#fff;border:1px solid #a3c5d6;border-radius:10px;padding:1px 4px;font-size:10px}#arena{width:100%;aspect-ratio:360/410;position:relative;isolation:isolate;overflow:hidden;border:2px solid #a9cbd7;border-radius:17px;touch-action:none;user-select:none;background:#deedf4}.scene,.fx{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}.elf{position:absolute;transform:translate(-50%,-100%);transform-origin:bottom center;pointer-events:none;z-index:2}.elf.splat{animation:shake .4s ease-out}@keyframes shake{25%{rotate:8deg}55%{rotate:-7deg}80%{rotate:3deg}}.snowLayer{position:absolute;inset:0;pointer-events:none}.nameplate{position:absolute;z-index:3;transform:translate(-50%,-50%);white-space:nowrap;background:#194d3b;color:#fff;border:1px solid #f3d17c;border-radius:14px;padding:4px 9px;font-size:12px;font-weight:800;pointer-events:none}.distance{position:absolute;top:10px;left:10px;z-index:3;background:#fff9e4;border:1px solid #cbaa62;border-radius:9px;padding:7px 10px;font-size:12px;font-weight:800}.hint{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:#194d3bed;color:white;border-radius:14px;padding:6px 10px;white-space:nowrap;font-size:11px;font-weight:700;pointer-events:none;z-index:4}.controls{border:1px solid #bfd4cb;background:#e5f0ed;border-radius:14px;padding:9px;display:grid;gap:6px}.powerHead{display:flex;justify-content:space-between;font-size:12px;font-weight:800}.meter{height:23px;border-radius:8px;border:2px solid #285b45;background:linear-gradient(90deg,#a7d4ed,#77afcc 35%,#efc858 75%,#cd6855);position:relative;overflow:hidden}.zone{position:absolute;top:0;bottom:0;background:#fff8;border:2px dashed #fff}.needle{position:absolute;top:0;bottom:0;width:4px;transform:translateX(-50%);background:#183d35;box-shadow:0 0 0 1px #fff}.scale{display:flex;justify-content:space-between;font-size:10px;color:#416b59}.throw{border:1px solid #a2762f;background:linear-gradient(#f8e3a8,#e2b44c);box-shadow:0 3px 0 #a5792e;color:#503412;border-radius:10px;font-weight:900;padding:13px;touch-action:none;user-select:none}.throw.charging{transform:translateY(2px);box-shadow:0 1px 0 #a5792e}.secondary{border:1px solid #aacbbb;background:white;border-radius:9px;padding:9px;font-weight:700;font-size:12px}.actions{display:grid;grid-template-columns:1fr 1fr;gap:7px}#status{min-height:35px;display:grid;place-items:center;text-align:center;font-size:14px;font-weight:800}.rewards{display:flex;gap:5px;justify-content:center;flex-wrap:wrap}.rewards button{font-size:11px;padding:7px}.notice{font-size:11px;color:#507466;text-align:center}.dialog{position:fixed;inset:0;background:#173e3a80;display:grid;place-items:center;z-index:20;padding:20px}.dialog[hidden]{display:none}.card{width:min(100%,330px);background:#f7fcfd;border:2px solid #ddbf76;border-radius:18px;padding:18px;text-align:center;box-shadow:0 10px 40px #1236}.card h2{margin:0}.card .portrait{width:110px;height:110px;margin:12px auto}.card .throw{font-size:12px}@media(max-height:740px){#arena{aspect-ratio:360/410}.portrait{width:42px;height:42px}main{gap:5px}header{padding:8px 12px}.controls{gap:4px}.throw{padding:10px}}
-.arenaTip{font-size:12px;color:#416b59;text-align:center}.launch{filter:drop-shadow(0 3px 2px #47748755)}#arena{cursor:grab}#arena.flicking{cursor:grabbing}</style></head><body><main><header><div><small>ELFLYMPICS · PLAYTEST V2</small><b>Snowball Fight</b></div><div class="wallet"><span class="ball"></span><span id="wallet">5</span></div></header><div id="roster" aria-label="Choose competitor"></div><div id="arena" tabindex="0" aria-label="Swipe the snowball towards the elf">
+.arenaTip{font-size:12px;color:#416b59;text-align:center}.launch{filter:drop-shadow(0 3px 2px #47748755)}#arena{cursor:grab}#arena.flicking{cursor:grabbing}#arena,#arena *{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}#arena{overscroll-behavior:contain}#arena.flicking .launch{filter:drop-shadow(0 0 7px #e5ac33)}.arenaTip{min-height:16px}#status{min-height:42px} </style></head><body><main><header><div><small>ELFLYMPICS · PLAYTEST V3</small><b>Snowball Fight</b></div><div class="wallet"><span class="ball"></span><span id="wallet">5</span></div></header><div id="roster" aria-label="Choose competitor"></div><div id="arena" tabindex="0" aria-label="Swipe the snowball towards the elf">
 <svg class="scene" viewBox="0 0 360 410" preserveAspectRatio="none"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a0cce3"/><stop offset="1" stop-color="#eef8fc"/></linearGradient><g id="tree"><path d="M-4 0H4V22H-4Z" fill="#786250"/><path d="M0 -87L-28 -44H-15L-35 -19H-20L-43 7H43L20 -19H35L15 -44H28Z" fill="#3a7461"/><path d="M0 -87L-15 -64L0 -70L15 -64ZM0 -50L-23 -27L-7 -34L13 -30L23 -27ZM0 -23L-34 -1L-12 -8L8 -5L34 -1Z" fill="#f3fbfc"/></g></defs><rect width="360" height="410" fill="url(#sky)"/><path d="M0 140L65 63 128 135 214 45 300 126 360 82V190H0Z" fill="#88adc3"/><path d="M30 105L65 63 104 105 76 95 63 106 51 95ZM165 96L214 45 259 87 230 78 211 94 198 80Z" fill="#f1f9fc"/><path d="M0 167Q90 139 180 167T360 155V410H0Z" fill="#edf7fa"/><g><use href="#tree" transform="translate(25 173) scale(.85)"/><use href="#tree" transform="translate(335 167) scale(.74)"/><use href="#tree" transform="translate(88 145) scale(.42)"/><use href="#tree" transform="translate(282 148) scale(.44)"/></g><path d="M0 243Q90 221 180 235T360 230M0 324Q95 300 180 318T360 310" stroke="#c1dce8" stroke-width="2" fill="none"/><path d="M0 381Q180 360 360 381V410H0Z" fill="#fff"/><g fill="#fff" opacity=".8"><circle cx="43" cy="48" r="2"/><circle cx="290" cy="38" r="2"/><circle cx="158" cy="76" r="2.5"/><circle cx="230" cy="117" r="2"/></g></svg>
-<div id="elf" class="elf"></div><div id="nameplate" class="nameplate"></div><div id="distance" class="distance"></div><svg class="fx" style="z-index:5" viewBox="0 0 360 410" preserveAspectRatio="none"><path id="trail" d="" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 6"/><g id="launch" class="launch" transform="translate(180 359)"><ellipse cy="16" rx="24" ry="6" fill="#7ea1b7" opacity=".27"/><circle r="23" fill="#fff" stroke="#8db8ce" stroke-width="2"/><path d="M-15 -6Q-9 -16 4 -15M8 10Q14 6 16 -2" fill="none" stroke="#d1e5ee" stroke-width="3" stroke-linecap="round"/></g><g id="projectile" visibility="hidden"><circle r="11" fill="#faffff" stroke="#88b4cd" stroke-width="1.5"/><path d="M-5 -5Q0 -9 5 -5" fill="none" stroke="#d0e6ed" stroke-width="2"/></g><g id="burst"></g></svg><div id="hint" class="hint">Swipe up from the snowball</div></div>
-<section class="controls"><div class="arenaTip">Flick towards the elf. Speed controls distance.</div><div id="status" role="status" aria-live="polite"></div><div class="actions"><button id="next" class="secondary">New position</button><button id="refill" class="secondary">Refill test snowballs</button></div></section>
+<div id="elf" class="elf"></div><div id="nameplate" class="nameplate"></div><div id="distance" class="distance"></div><svg class="fx" style="z-index:5" viewBox="0 0 360 410" preserveAspectRatio="none"><path id="trail" d="" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 6"/><g id="launch" class="launch" transform="translate(180 359)"><ellipse cy="16" rx="24" ry="6" fill="#7ea1b7" opacity=".27"/><circle r="23" fill="#fff" stroke="#8db8ce" stroke-width="2"/><path d="M-15 -6Q-9 -16 4 -15M8 10Q14 6 16 -2" fill="none" stroke="#d1e5ee" stroke-width="3" stroke-linecap="round"/></g><g id="projectile" visibility="hidden"><circle r="11" fill="#faffff" stroke="#88b4cd" stroke-width="1.5"/><path d="M-5 -5Q0 -9 5 -5" fill="none" stroke="#d0e6ed" stroke-width="2"/></g><g id="burst"></g></svg><div id="hint" class="hint">Swipe upwards anywhere in the arena</div></div>
+<section class="controls"><div class="arenaTip">Swipe towards the elf. Faster and longer throws travel further.</div><div id="status" role="status" aria-live="polite"></div><div class="actions"><button id="next" class="secondary">New position</button><button id="refill" class="secondary">Refill test snowballs</button></div></section>
 <div class="rewards"><button id="visit" class="secondary">Daily visit +1</button><button id="practice" class="secondary">Practice +1</button><button id="event" class="secondary">Event +3</button><button id="incoming" class="secondary">Simulate being hit</button></div><div class="notice">Workshop only · Sample competitors · No real scores or account changes</div></main>
 <div id="inbox" class="dialog" hidden><div class="card"><h2>You've been snowballed!</h2><div id="myElf" class="portrait"></div><p id="incomingText"></p><div class="actions"><button id="brush" class="secondary">Brush off snow</button><button id="retaliate" class="throw">Throw one back</button></div></div></div>
 <script>
@@ -26,12 +26,18 @@ function targetAt(t,now){return {x:t.base+Math.sin(now*t.frequency+t.offset)*t.a
 function positionTarget(now){if(!target)return;const q=targetAt(target,now);target.x=q.x;$("elf").style.left=q.x/360*100+"%";$("nameplate").style.left=q.x/360*100+"%";}
 function showTarget(){const p=roster[selected],t=target,elf=$("elf");elf.style.top=t.foot/410*100+"%";elf.style.width=t.h*320/492/360*100+"%";elf.style.height=t.h/410*100+"%";elf.innerHTML=avatar(p.cfg)+'<div class="snowLayer">'+snowArt(p.snow)+'</div>';$("nameplate").style.top=(t.foot+15)/410*100+"%";$("nameplate").textContent=p.name+(p.snow?" · "+p.snow+" hits":"");$("distance").textContent=t.distance+" m away";positionTarget(performance.now());}
 function animateTarget(now){if(phase!=="impact")positionTarget(now);requestAnimationFrame(animateTarget);}
-function resetPosition(){if(phase!=="aim")return;target=chooseTarget();showTarget();$("hint").textContent="Swipe up from the snowball";setStatus(wallet?"Lead the moving elf!":"No snowballs left.");}
-function select(i){if(phase!=="aim")return;selected=i;renderRoster();resetPosition();}
-function point(e){const r=$("arena").getBoundingClientRect();return {x:(e.clientX-r.left)/r.width*360,y:(e.clientY-r.top)/r.height*410,t:performance.now()};}
+function resetPosition(){if(phase!=="aim")return;cancelGesture();target=chooseTarget();showTarget();$("hint").textContent="Swipe upwards anywhere in the arena";setStatus(wallet?"Lead the moving elf!":"No snowballs left.");}
+function select(i){if(phase!=="aim")return;cancelGesture();selected=i;renderRoster();resetPosition();}
+function arenaRect(){const a=$("arena"),r=a.getBoundingClientRect();return {left:r.left+(a.clientLeft||0),top:r.top+(a.clientTop||0),width:a.clientWidth||r.width,height:a.clientHeight||r.height};}
+function point(e,r){const stamp=Number(e.timeStamp);return {x:(e.clientX-r.left)/r.width*360,y:(e.clientY-r.top)/r.height*410,t:Number.isFinite(stamp)&&stamp>0?stamp:performance.now()};}
 function flickVector(samples){
- const first=samples[0],last=samples[samples.length-1],dx=last.x-first.x,dy=last.y-first.y,len=Math.hypot(dx,dy),elapsed=Math.max(35,last.t-first.t);
- if(len<25||dy>-20||-dy/len<.55)return null;
+ const first=samples[0];if(!first||samples.length<2)return null;
+ // Touch release can arrive with a tiny rebound or a stale coordinate.
+ // Use the furthest upward point, rather than discarding an otherwise valid flick.
+ let last=first;
+ for(const p of samples){if(first.y-p.y>first.y-last.y)last=p;}
+ const dx=last.x-first.x,dy=last.y-first.y,len=Math.hypot(dx,dy),elapsed=Math.max(35,last.t-first.t);
+ if(len<14||dy>-11||-dy/len<.32)return null;
  const recent=samples.find(p=>p.t>=last.t-110&&last.t-p.t>=25)||first;
  const recentSpeed=Math.hypot(last.x-recent.x,last.y-recent.y)/Math.max(35,last.t-recent.t);
  const speed=.55*(len/elapsed)+.45*recentSpeed;
@@ -53,16 +59,68 @@ function launch(v){
  impact({hit,reason},clamp(landing.x,5,355),clamp(landing.y,5,405));
  }requestAnimationFrame(frame);
 }
-function cancelGesture(){gesture=null;$("arena").classList.remove("flicking");$("trail").setAttribute("d","");}
-$("arena").addEventListener("pointerdown",e=>{
- if(phase!=="aim"||!wallet||gesture)return;const p=point(e);if(Math.hypot(p.x-origin.x,p.y-origin.y)>35)return;
- e.preventDefault();gesture={id:e.pointerId,samples:[p]};$("arena").setPointerCapture(e.pointerId);$("arena").classList.add("flicking");
-});
-$("arena").addEventListener("pointermove",e=>{if(!gesture||gesture.id!==e.pointerId)return;const p=point(e);gesture.samples.push(p);const first=gesture.samples[0],dx=p.x-first.x,dy=p.y-first.y,len=Math.hypot(dx,dy),n=Math.min(1,45/Math.max(1,len));$("trail").setAttribute("d","M"+origin.x+" "+origin.y+"L"+(origin.x+dx*n)+" "+(origin.y+dy*n));});
-$("arena").addEventListener("pointerup",e=>{if(!gesture||gesture.id!==e.pointerId)return;gesture.samples.push(point(e));const v=flickVector(gesture.samples);cancelGesture();if(v)launch(v);else setStatus("Flick the snowball upwards to throw.");});
-for(const type of ["pointercancel","lostpointercapture"])$("arena").addEventListener(type,e=>{if(gesture?.id===e.pointerId)cancelGesture();});
-window.addEventListener("blur",cancelGesture);
-function impact(result,x,y){const p=roster[selected];if(result.hit){p.snow=Math.min(9,p.snow+1);showTarget();$("elf").classList.remove("splat");void $("elf").offsetWidth;$("elf").classList.add("splat");setStatus("Direct hit! "+p.name+" is getting snowy.");}else setStatus("Miss! "+result.reason+".");$("hint").textContent=result.hit?"SPLAT!":"Missed!";const burst=$("burst");burst.innerHTML=Array.from({length:13},(_,i)=>{const a=i/13*Math.PI*2,r=9+Math.random()*19;return '<circle cx="'+(x+Math.cos(a)*r)+'" cy="'+(y+Math.sin(a)*r)+'" r="'+(2+Math.random()*3)+'" fill="#fff" stroke="#afd0de" stroke-width=".5"/>';}).join("");setTimeout(()=>{burst.replaceChildren();phase="aim";renderRoster();renderWallet();$("hint").textContent="Swipe up from the snowball";},650);}
+function cancelGesture(message){
+ const was=gesture;gesture=null;$("arena").classList.remove("flicking");$("trail").setAttribute("d","");$("launch").setAttribute("transform","translate(180 359)");
+ if(was&&message){$("hint").textContent="Swipe again";setStatus(message);}
+}
+function startGesture(e,id){
+ if(gesture)return;
+ if(phase!=="aim"){if(phase==="impact")setStatus("Ready for your next throw in a moment.");return;}
+ if(!wallet){setStatus("No snowballs left. Refill to keep testing.");return;}
+ const rect=arenaRect(),p=point(e,rect);if(!Number.isFinite(p.x)||!Number.isFinite(p.y))return;
+ gesture={id,rect,samples:[p]};$("arena").classList.add("flicking");$("hint").textContent="Release to throw";setStatus("Swipe detected · release to throw");
+}
+function appendSample(p){
+ const g=gesture;if(!g||!Number.isFinite(p.x)||!Number.isFinite(p.y))return;
+ const previous=g.samples[g.samples.length-1];
+ p.t=Math.max(previous.t,p.t);
+ if(Math.hypot(p.x-previous.x,p.y-previous.y)<.3&&p.t-previous.t<12)return;
+ g.samples.push(p);
+ if(g.samples.length>240)g.samples.splice(1,1);
+}
+function moveGesture(e,id){
+ if(!gesture||gesture.id!==id)return;
+ const g=gesture;
+ // Coalesced points provide accurate velocity for fast mobile flicks.
+ let points=[];try{points=e.getCoalescedEvents?.()||[];}catch(_){}
+ for(const item of points)appendSample(point(item,g.rect));
+ const p=point(e,g.rect);appendSample(p);
+ const first=g.samples[0],dx=p.x-first.x,dy=p.y-first.y,len=Math.hypot(dx,dy),n=Math.min(1,48/Math.max(1,len));
+ $("trail").setAttribute("d","M"+origin.x+" "+origin.y+"L"+(origin.x+dx*n)+" "+(origin.y+dy*n));
+ $("launch").setAttribute("transform","translate("+(origin.x+dx*n*.32)+" "+(origin.y+Math.min(0,dy*n*.32))+")");
+}
+function endGesture(e,id){
+ if(!gesture||gesture.id!==id)return;
+ appendSample(point(e,gesture.rect));const v=flickVector(gesture.samples);cancelGesture();
+ if(v)launch(v);else{$("hint").textContent="Swipe upwards again";setStatus("Swipe too short or not upwards. No snowball used.");}
+}
+const arena=$("arena");
+const stop=e=>{if(e.cancelable)e.preventDefault();};
+if("PointerEvent" in window){
+ arena.addEventListener("pointerdown",e=>{
+  if(e.pointerType==="mouse"&&e.button!==0)return;
+  stop(e);startGesture(e,e.pointerId);
+  if(gesture?.id===e.pointerId)try{arena.setPointerCapture(e.pointerId);}catch(_){}
+ });
+ // Listen at window level too: releasing beyond the playing area still throws.
+ window.addEventListener("pointermove",e=>{if(gesture?.id===e.pointerId){stop(e);moveGesture(e,e.pointerId);}}, {capture:true,passive:false});
+ window.addEventListener("pointerup",e=>{if(gesture?.id===e.pointerId){stop(e);endGesture(e,e.pointerId);}}, {capture:true,passive:false});
+ window.addEventListener("pointercancel",e=>{if(gesture?.id===e.pointerId)cancelGesture("Swipe interrupted. No snowball used.");},true);
+ // Losing capture alone is not cancellation: the window listeners remain active.
+}else{
+ arena.addEventListener("touchstart",e=>{if(gesture)return;const t=e.changedTouches[0];if(t){stop(e);startGesture({clientX:t.clientX,clientY:t.clientY,timeStamp:e.timeStamp},t.identifier);}}, {passive:false});
+ const touchPoint=(e,t)=>({clientX:t.clientX,clientY:t.clientY,timeStamp:e.timeStamp});
+ window.addEventListener("touchmove",e=>{for(const t of e.changedTouches)if(gesture?.id===t.identifier){stop(e);moveGesture(touchPoint(e,t),t.identifier);break;}}, {capture:true,passive:false});
+ window.addEventListener("touchend",e=>{for(const t of e.changedTouches)if(gesture?.id===t.identifier){stop(e);endGesture(touchPoint(e,t),t.identifier);break;}}, {capture:true,passive:false});
+ window.addEventListener("touchcancel",e=>{for(const t of e.changedTouches)if(gesture?.id===t.identifier)cancelGesture("Swipe interrupted. No snowball used.");},true);
+ arena.addEventListener("mousedown",e=>{if(e.button===0){stop(e);startGesture(e,"mouse");}});
+ window.addEventListener("mousemove",e=>{if(gesture?.id==="mouse"){stop(e);moveGesture(e,"mouse");}},true);
+ window.addEventListener("mouseup",e=>{if(gesture?.id==="mouse"){stop(e);endGesture(e,"mouse");}},true);
+}
+arena.addEventListener("contextmenu",stop);
+window.addEventListener("blur",()=>cancelGesture("Swipe interrupted. No snowball used."));
+document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelGesture();});
+function impact(result,x,y){const p=roster[selected];if(result.hit){p.snow=Math.min(9,p.snow+1);showTarget();$("elf").classList.remove("splat");void $("elf").offsetWidth;$("elf").classList.add("splat");setStatus("Direct hit! "+p.name+" is getting snowy.");}else setStatus("Miss! "+result.reason+".");$("hint").textContent=result.hit?"SPLAT!":"Missed!";const burst=$("burst");burst.innerHTML=Array.from({length:13},(_,i)=>{const a=i/13*Math.PI*2,r=9+Math.random()*19;return '<circle cx="'+(x+Math.cos(a)*r)+'" cy="'+(y+Math.sin(a)*r)+'" r="'+(2+Math.random()*3)+'" fill="#fff" stroke="#afd0de" stroke-width=".5"/>';}).join("");setTimeout(()=>{burst.replaceChildren();phase="aim";renderRoster();renderWallet();$("hint").textContent="Swipe upwards anywhere in the arena";},260);}
 $("next").onclick=resetPosition;$("refill").onclick=()=>{wallet=5;renderWallet();setStatus("Test snowballs refilled.");};$("visit").onclick=()=>{if(usedVisit)return;usedVisit=true;wallet++;renderWallet();setStatus("Daily visit reward: +1 snowball.");};$("practice").onclick=()=>{if(practiceRewards>=3)return;practiceRewards++;wallet++;renderWallet();setStatus("Practice reward: +1 snowball ("+practiceRewards+"/3).");};$("event").onclick=()=>{if(usedEvent)return;usedEvent=true;wallet+=3;renderWallet();setStatus("Official event reward: +3 snowballs.");};
 $("incoming").onclick=()=>{if(phase!=="aim")return;ownSnow=Math.min(9,ownSnow+1);incomingFrom=Math.floor(Math.random()*roster.length);$("myElf").innerHTML=avatar({hat:0,outfit:0,outfitColor:0},true)+'<div class="snowLayer">'+snowArt(ownSnow,true)+'</div>';$("incomingText").textContent=roster[incomingFrom].name+" hit your elf! Snow hits: "+ownSnow+".";$("inbox").hidden=false;};$("brush").onclick=()=>{ownSnow=0;$("inbox").hidden=true;setStatus("Snow brushed off.");};$("retaliate").onclick=()=>{$("inbox").hidden=true;select(incomingFrom);setStatus("Time to throw one back!");};
 renderRoster();renderWallet();resetPosition();requestAnimationFrame(animateTarget);
