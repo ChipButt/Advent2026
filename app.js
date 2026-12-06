@@ -249,13 +249,14 @@ function snowPreviewPaint(){
  $("snowballBalance").textContent=String(data.balance);
  button.setAttribute("aria-label",data.balance+" snowballs. Open Snowball Fight");
  button.setAttribute("aria-pressed",String(state.view==="snowball"));
- if(data.incoming?.length){const signature=owner+"|"+data.incoming.map(x=>x.key).join(",");if(snowNoticeSeen!==signature){snowNoticeSeen=signature;queueMicrotask(()=>{if(snowPreviewEnabled()&&state.session.user.id===owner)snowPreviewShowIncoming();});}}
+ if(data.incoming?.length&&state.profile?.id===owner){const signature=owner+"|"+data.incoming.map(x=>x.key).join(",");if(snowNoticeSeen!==signature){snowNoticeSeen=signature;queueMicrotask(()=>{if(snowPreviewEnabled()&&state.session.user.id===owner)snowPreviewShowIncoming();});}}
 }
 function snowPreviewProfile(host){
  if(!snowPreviewEnabled()||!host)return;
  const how=document.createElement("button");how.type="button";how.className="secondary profile-action";how.textContent="How it works";how.onclick=()=>openJudgeIntro(true);host.append(how);
  const reset=document.createElement("button");reset.type="button";reset.className="secondary profile-action";reset.textContent="Reset private snowball test";reset.onclick=()=>{if(!snowPreviewEnabled()||!confirm("Reset your private snowball balance and snow coverage?"))return;const owner=state.session.user.id;snowPreviewDrop();try{localStorage.removeItem(snowPreviewKey+owner);}catch(_){}snowNoticeSeen="";if(snowNotice?.open)snowNotice.close();updateAuthUI();snowPreviewRefreshArtwork();toast("Private snowball test reset.");};host.append(reset);
  const incoming=document.createElement("button");incoming.type="button";incoming.className="secondary profile-action";incoming.textContent="Simulate incoming snowball";incoming.onclick=()=>void snowPreviewSimulateIncoming();host.append(incoming);
+ const data=snowPreviewData||snowPreviewRead(state.session.user.id);if(data.incoming?.length){const wipe=document.createElement("button");wipe.type="button";wipe.className="secondary profile-action";wipe.textContent="Wipe snow off";wipe.onclick=snowPreviewShowIncoming;host.append(wipe);}
 }
 async function snowPreviewSimulateIncoming(){
  if(!snowPreviewEnabled())return;const owner=state.session.user.id;
@@ -449,7 +450,7 @@ async function loadPlayer(){
   renderAccountHeader();
   state.attempts=attempts||[];schedulePendingScores();
   state.standings=standings||[];activeFlagOverride=null;renderAccountHeader();homeOverallRows=state.standings;homeOverallError=false;homeBoardLast=0;homeUnchanged=0;
-  renderProfile();renderStandings();renderClubhouseEvent();void refreshHomeBoards(true);
+  renderProfile();renderStandings();renderClubhouseEvent();snowPreviewPaint();void refreshHomeBoards(true);
  }catch(e){toast(e.message);}
 }
 async function loadEvents(){
