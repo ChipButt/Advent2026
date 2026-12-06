@@ -83,21 +83,26 @@ function hitClump(x,y,rx,ry,seed){
  const n=v=>v.toFixed(2),mid=(a,b)=>n((a[0]+b[0])/2)+" "+n((a[1]+b[1])/2);let d="M"+mid(pts.at(-1),pts[0]);for(let i=0;i<pts.length;i++)d+="Q"+n(pts[i][0])+" "+n(pts[i][1])+" "+mid(pts[i],pts[(i+1)%pts.length]);d+="Z";
  return `<path d="${d}" fill="#3e6c84" opacity=".32" transform="translate(0 2)"/><path d="${d}" fill="${g('hitSnow')}"/>`;
 }
-const snowArt={body:"",head:"",arm:"",left:""};
+const snowArt={body:{main:"",flecks:""},head:{main:"",flecks:""},arm:{main:"",flecks:""},left:{main:"",flecks:""}};
+if(hits.length){
+ defs+=`<filter id="${id}-snowOverhang" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feMorphology operator="dilate" radius="4"/></filter><filter id="${id}-snowFleckInset" x="-25%" y="-25%" width="150%" height="150%"><feMorphology operator="erode" radius="2"/></filter>`;
+ defs+=`<mask id="${id}-snowEyeOpen" maskUnits="userSpaceOnUse" x="-100" y="-150" width="520" height="850" style="mask-type:luminance"><rect x="-100" y="-150" width="520" height="850" fill="white"/><ellipse cx="${160-eyeGap}" cy="${eyeY}" rx="14" ry="12" fill="black"/><ellipse cx="${160+eyeGap}" cy="${eyeY}" rx="14" ry="12" fill="black"/></mask>`;
+}
 for(const q of hits){
  const x=q.x,y=q.y+sole-488,rnd=hitRng(q.seed),size=26+rnd()*7;
- let art=hitClump(x,y,size,size*.75,q.seed);
- for(let j=0;j<5;j++){const a=rnd()*Math.PI*2,d=size*(.35+rnd()*.42);art+=hitClump(x+Math.cos(a)*d,y+Math.sin(a)*d,6+rnd()*8,4+rnd()*7,q.seed+j*77+17);}
- for(let j=0;j<9;j++){const a=rnd()*Math.PI*2,d=size*(.85+rnd()*.55);art+=hitClump(x+Math.cos(a)*d,y+Math.sin(a)*d,1.7+rnd()*2.7,1.6+rnd()*2.4,q.seed+j*39+313);}
- snowArt[q.part]+=art;
+ let main=hitClump(x,y,size,size*.75,q.seed),flecks="";
+ for(let j=0;j<5;j++){const a=rnd()*Math.PI*2,d=size*(.35+rnd()*.42);main+=hitClump(x+Math.cos(a)*d,y+Math.sin(a)*d,6+rnd()*8,4+rnd()*7,q.seed+j*77+17);}
+ for(let j=0;j<9;j++){const a=rnd()*Math.PI*2,d=size*(.85+rnd()*.55);flecks+=hitClump(x+Math.cos(a)*d,y+Math.sin(a)*d,1.7+rnd()*2.7,1.6+rnd()*2.4,q.seed+j*39+313);}
+ snowArt[q.part].main+=main;snowArt[q.part].flecks+=flecks;
 }
 function withHitSnow(art,part){
- if(!art||!snowArt[part])return art;
- const key="hit-mask-"+(++snowMaskSerial);
- // Preserve the real silhouette (including its clip paths and transparency).
- // Motion is applied to the whole outer layer, so the snow moves with the limb.
- defs+=`<mask id="${id}-${key}" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="-100" y="-150" width="520" height="850" style="mask-type:alpha">${art.replace(/ class="[^"]*"/g,"")}</mask>`;
- return art+`<g class="elf-hit-snow" aria-hidden="true" mask="${g(key)}">${snowArt[part]}</g>`;
+ const snow=snowArt[part];
+ if(!art||!snow?.main)return art;
+ const key="hit-mask-"+(++snowMaskSerial),shape=art.replace(/ class="[^"]*"/g,"");
+ const mask=(suffix,filter)=>`<mask id="${id}-${key}-${suffix}" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="-100" y="-150" width="520" height="850" style="mask-type:alpha"><g filter="${g(filter)}">${shape}</g></mask>`;
+ defs+=mask("main","snowOverhang")+mask("flecks","snowFleckInset");
+ const snowGroup=`<g class="elf-hit-snow" aria-hidden="true"${part==="head"?` mask="${g('snowEyeOpen')}"`:""}><g mask="${g(key+'-main')}">${snow.main}</g><g mask="${g(key+'-flecks')}">${snow.flecks}</g></g>`;
+ return art+snowGroup;
 }
 
 const mirror=(art)=>`<g transform="translate(320 0) scale(-1 1)">${art}</g>`;
@@ -502,7 +507,7 @@ case 7:scene=p('M0 249 Q82 216 160 248 T320 235 V530 H0Z','#edf6fa');for(let i=0
 for(let i=0;i<(s.bg===3?8:24);i++){let x=19+((i*71+33)%281),y=20+((i*61+17)%(full?484:280));snow+=i%4===0?star(x,y,3.2,'#f8ffff'):c(x,y,1.5+(i%3)*.4,'#f5ffff')}
 const headMotion=art=>preview?motionLayer('elf-head-motion',160,chin-3,withHitSnow(art,'head')):withHitSnow(art,'head');
 const silhouetteArt=headMotion(back)+body+(s.held?(preview?freeArm(handR):withHitSnow(mirror(handR),'left'))+withHitSnow(posedArm+heldArt+grip,'body'):hands)+headMotion(head);
-if(preview)return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${sole-488} 320 492" class="podium-elf-svg" aria-hidden="true" data-held="${s.held}" data-sole="${sole}"><defs>${defs}</defs><ellipse class="elf-podium-contact" cx="160" cy="${sole+1}" rx="${52+Math.max(0,b)*4}" ry="5.5" fill="#263226" opacity=".55"/>${motionLayer('elf-motion',160,sole,motionLayer('elf-reaction',160,waist,silhouetteArt))}</svg>`;
+if(preview)return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${sole-488} 320 492" class="podium-elf-svg" aria-hidden="true" data-held="${s.held}" data-sole="${sole}" data-eye-gap="${eyeGap}" data-eye-y="${eyeY}"><defs>${defs}</defs><ellipse class="elf-podium-contact" cx="160" cy="${sole+1}" rx="${52+Math.max(0,b)*4}" ry="5.5" fill="#263226" opacity=".55"/>${motionLayer('elf-motion',160,sole,motionLayer('elf-reaction',160,waist,silhouetteArt))}</svg>`;
 
 return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${full?'0 0 320 530':'0 0 320 320'}" role="img" aria-label="Custom elf portrait" data-build="${s.build}" data-hair="${s.hair}" data-boots="${s.boots}" data-backdrop="${s.bg}" data-eyewear="${s.eyewear}" data-facial-hair="${s.facialHair}" data-freckles="${s.freckles}" data-earrings="${s.earrings}" data-held="${s.held}" data-top="${s.outfit}" data-bottom="${s.trousers}" data-top-colour="${s.outfitColor}" data-bottom-colour="${s.bottomColor}" data-full-outfit="${s.fullOutfit}" data-full-colour="${s.fullColor}" data-silhouette="${s.silhouette}" data-height="${s.height}" data-cheek="${cheek}" data-belly="${belly}" data-thigh="${thigh}" data-arm="${upper}" data-ankle="${ankleW}" data-sole="${sole}" data-eye-gap="${eyeGap}"><defs>${defs}</defs>${backdrop}<g clip-path="${g(full?'frame':'portrait')}">${scene}${snow}${window.ElfTeamFlag?.pole(teamFlag,full,false,sole)||""}${full?e(160,sole+7,65+Math.max(0,b)*6,8,shade(bg,-55)) : ''}${silhouetteArt}</g>${full?'':c(160,160,153,'none','#fff4dc',1.3)}</svg>`;
 }
