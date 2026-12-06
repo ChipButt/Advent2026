@@ -272,10 +272,11 @@ async function api(path,options={}){
  if(!ready)throw Error("The Elflympics account service is not connected yet.");
  const authenticated=options.auth!==false;
  if(authenticated)await ensureSession();
+ if(options.expectedOwner&&state.session?.user?.id!==options.expectedOwner)throw Error("Select the original competitor.");
  const headers={"apikey":conf.publishableKey,"Content-Type":"application/json"};
  if(authenticated)headers.Authorization="Bearer "+state.session.access_token;
  if(options.prefer)headers.Prefer=options.prefer;
- const response=await fetch(base+"/rest/v1/"+path,{method:options.method||"GET",headers,body:options.body?JSON.stringify(options.body):undefined});
+ const response=await fetch(base+"/rest/v1/"+path,{method:options.method||"GET",headers,body:options.body?JSON.stringify(options.body):undefined,signal:options.signal});
  if(!response.ok){const err=await response.json().catch(()=>({}));throw Error(err.message||err.details||"The score service could not be reached.");}
  if(response.status===204)return null;
  return response.json();
@@ -357,7 +358,7 @@ async function loadPlayer(){
   void loadEarlyAccess();
   if(revision===profileRevision)state.profile=profile?.[0]||null;
   renderAccountHeader();
-  state.attempts=attempts||[];
+  state.attempts=attempts||[];schedulePendingScores();
   state.standings=standings||[];activeFlagOverride=null;renderAccountHeader();homeOverallRows=state.standings;homeOverallError=false;homeBoardLast=0;homeUnchanged=0;
   renderProfile();renderStandings();renderClubhouseEvent();void refreshHomeBoards(true);
  }catch(e){toast(e.message);}
@@ -1359,7 +1360,7 @@ function openFrame(game,mode,day=null,attemptId=null,wordSaladPuzzle=null){
  const eventDay=day??state.selected?.day;
  if(mode==="official"&&!isPublicOpen(eventDay)){toast("Early access is practice only.");return;}
  if(!Number.isInteger(eventDay)||!isOpen(eventDay)||!eventFor(eventDay)?.is_published||eventFor(eventDay)?.game_key!==game.key){toast("This event is locked.");return;}
- state.race={game,mode,day:eventDay,attemptId,done:false,options:{...state.selected?.options}};
+ state.race={game,mode,day:eventDay,attemptId,owner:state.session?.user?.id,done:false,options:{...state.selected?.options}};
  if(!workshop&&mode==="practice"&&state.session?.user?.id&&typeof crypto.randomUUID==="function"){state.race.practiceId=crypto.randomUUID();state.race.practiceOwner=state.session.user.id;}
  $("raceDialog").dataset.raceGame=game.key;$("raceDialog").style.setProperty("--race-width",(raceViewportWidths[game.key]||1200)+"px");
  $("quitRace").disabled=false;
@@ -1420,7 +1421,7 @@ async function exitRace(){
  }
  $("raceDialog").close();
  $("raceFrame").elfWordSaladPuzzle=null;$("raceFrame").src="about:blank";
- if(r.mode==="official")loadPlayer().then(()=>{toast(r.saved?"Official result recorded.":r.done?"Official result was not confirmed saved. Contact the organiser.":"Official attempt used. You can practise or retry tomorrow.");});
+ if(r.mode==="official")loadPlayer().then(()=>{toast(r.saved?"Official result recorded.":r.done?(r.pendingStored?"Result kept on this device; it will retry automatically.":"Result not confirmed saved. Contact the organiser."):"Official attempt used. You can practise or retry tomorrow.");});
 }
 function resultsTable(data,measure){
  const posCounts=new Map();data.forEach(x=>posCounts.set(x.position,(posCounts.get(x.position)||0)+1));
@@ -1497,7 +1498,7 @@ function displayRaceResults(r,score,details){
   const result=$("raceResultUnit");result.textContent="GAME POINTS";
  }
  setRaceResultStatus(r.mode==="official"?"saving":workshop?"preview":"practice",workshop&&provisionalUnits[r.game.key]?"Test metric · scoring pending approval":r.mode==="official"?"Saving official result…":workshop?"Workshop · not ranked":"Practice · not ranked");
- $("raceResultsRefresh").onclick=()=>void refreshRaceResults(r);
+ $("raceResultsRefresh").onclick=()=>{void recoverPendingScores().then(()=>refreshRaceResults(r));};
 }
 async function finishedGame(event){
  const r=state.race;
@@ -1528,6 +1529,7 @@ async function finishedGame(event){
   if(!d||d.difficulty!==selected||d.multiplier!==multiplier||!Number.isSafeInteger(d.baseScore)||d.baseScore<0||score!==Math.round(d.baseScore*multiplier))return;
  }
  r.done=true;
+ const save=r.mode==="official"?saveOfficialScore(r,score).then(()=>{r.saved=true;return null;},e=>e):Promise.resolve(null);
  if(r.exitConfirmPending)ElfConfirm.dismiss();
  if(raceHelp)closeRaceHelp();if(sharedSettings)closeSharedRaceSettings(false);
  // Save a completed Jigsaw immediately, but leave the solved artwork on
@@ -1535,10 +1537,7 @@ async function finishedGame(event){
  if(r.game.key==="jigsaw"){
   r.celebrating=true;
   $("quitRace").disabled=true;
-  const save=r.mode==="official"?(async()=>{
-   try{await saveOfficialScore(r,score);r.saved=true;void loadPlayer().catch(()=>{});return null;}
-   catch(e){return e;}
-  })():Promise.resolve(null);
+  // Shared score delivery has already started.
   await new Promise(resolve=>setTimeout(resolve,4800));
   r.celebrating=false;
   if(state.race!==r)return;
@@ -1546,14 +1545,13 @@ async function finishedGame(event){
   displayRaceResults(r,score,payload.details);
   const error=await save;
   if(state.race!==r)return;
-  if(r.mode==="official")setRaceResultStatus(error?"error":"saved",error?"Official result not saved: "+error.message+" Contact the organiser.":"Official result recorded");
+  if(r.mode==="official"){showOfficialSaveStatus(r);if(r.saved)void loadPlayer();}
   await refreshRaceResults(r);
   return;
  }
  displayRaceResults(r,score,payload.details);
  if(r.mode==="official"){
-  try{await saveOfficialScore(r,score);r.saved=true;if(state.race===r)setRaceResultStatus("saved","Official result recorded");await loadPlayer();}
-  catch(e){if(state.race===r)setRaceResultStatus("error","Official result not saved: "+e.message+" Contact the organiser.");}
+  await save;if(state.race===r)showOfficialSaveStatus(r);if(r.saved)await loadPlayer();
  }
  if(state.race===r)await refreshRaceResults(r);
 }
@@ -2016,11 +2014,97 @@ function checkRelease(force=false){
  })().finally(()=>{releaseCheck=null;});
  return releaseCheck;
 }
-async function saveOfficialScore(r,score){
- pendingOfficialSaves++;paintReleaseUpdate();
- try{return await rpc("complete_elf_race",{p_attempt_id:r.attemptId,p_score:score});}
- finally{pendingOfficialSaves--;paintReleaseUpdate();}
+// Durable per-attempt outbox; only the original competitor can deliver it.
+const pendingScorePrefix="elflympics-official-result-v1:";
+const pendingScoreMemory=new Map(),pendingScoreFlights=new Map(),pendingScoreBackoff=new Map();
+let pendingScoreTimer=null,pendingScoreSweep=false;
+const validPendingScore=p=>p&&/^[a-f0-9-]{36}$/i.test(p.attemptId)&&/^[a-f0-9-]{36}$/i.test(p.owner)&&Number.isInteger(p.day)&&p.day>=1&&p.day<=24&&Number.isFinite(p.score)&&p.score>=0&&p.score<=1000000000&&Number.isFinite(p.expiresAt);
+function rememberPendingScore(p){
+ pendingScoreMemory.set(p.attemptId,p);
+ try{localStorage.setItem(pendingScorePrefix+p.attemptId,JSON.stringify(p));return true;}catch(_){return false;}
 }
+function pendingScores(){
+ const rows=new Map(pendingScoreMemory);
+ try{for(let i=0;i<localStorage.length;i++){
+  const key=localStorage.key(i);if(!key?.startsWith(pendingScorePrefix))continue;
+  try{const p=JSON.parse(localStorage.getItem(key));if(validPendingScore(p)&&key===pendingScorePrefix+p.attemptId&&!rows.has(p.attemptId))rows.set(p.attemptId,p);}catch(_){}
+ }}catch(_){}
+ return [...rows.values()].filter(validPendingScore);
+}
+function forgetPendingScore(p){
+ pendingScoreMemory.delete(p.attemptId);pendingScoreBackoff.delete(p.attemptId);
+ try{const key=pendingScorePrefix+p.attemptId,stored=JSON.parse(localStorage.getItem(key)||"null");if(stored?.owner===p.owner&&stored?.score===p.score)localStorage.removeItem(key);}catch(_){}
+}
+function showOfficialSaveStatus(r){
+ if(state.race!==r)return;
+ if(r.saved){setRaceResultStatus("saved","Official result recorded");return;}
+ const stopped=pendingScoreBackoff.get(r.attemptId)===Infinity;
+ setRaceResultStatus("error",stopped?"Result needs organiser recovery. Please keep a screenshot.":r.pendingStored?"Result kept on this device. Retrying automatically.":"Result not confirmed saved. Keep this app open or contact the organiser.");
+}
+async function scoreRequest(path,p,body){
+ if(state.session?.user?.id!==p.owner||familyAuthPending)throw Error("Select the original competitor.");
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),12000);
+ try{return await api(path,{expectedOwner:p.owner,signal:controller.signal,...(body?{method:"POST",body}:{})});}
+ finally{clearTimeout(timeout);}
+}
+function deliverPendingScore(p){
+ if(pendingScoreFlights.has(p.attemptId))return pendingScoreFlights.get(p.attemptId);
+ const flight=(async()=>{
+  pendingOfficialSaves++;paintReleaseUpdate();
+  try{
+   let error=null;
+   if(Date.now()<=p.expiresAt){
+    try{
+     const response=await scoreRequest("rpc/complete_elf_race",p,{p_attempt_id:p.attemptId,p_score:p.score});
+     if(response?.saved===true&&Number(response.result)===p.score&&Number(response.event_day)===p.day){forgetPendingScore(p);return;}
+     error=Error("Score not confirmed.");
+    }catch(e){error=e;}
+   }
+   const rows=await scoreRequest("race_attempts?select=id,player_id,event_day,status,result&id=eq."+encodeURIComponent(p.attemptId)+"&player_id=eq."+encodeURIComponent(p.owner),p);
+   const row=rows?.[0];
+   if(row?.status==="finished"&&row.result!==null&&Number(row.result)===p.score&&Number(row.event_day)===p.day){forgetPendingScore(p);return;}
+   if(row?.status==="finished"||Date.now()>p.expiresAt){pendingScoreBackoff.set(p.attemptId,Infinity);throw Error("Contact the organiser to recover this result.");}
+   throw error||Error("Score not confirmed.");
+  }finally{pendingOfficialSaves--;paintReleaseUpdate();}
+ })().finally(()=>pendingScoreFlights.delete(p.attemptId));
+ pendingScoreFlights.set(p.attemptId,flight);return flight;
+}
+async function saveOfficialScore(r,score){
+ const attempt=state.attempts.find(a=>a.id===r.attemptId);
+ const begun=Date.parse(attempt?.begun_at||"");
+ const p={attemptId:r.attemptId,owner:r.owner,day:r.day,score,expiresAt:(Number.isFinite(begun)?begun:Date.now())+14400000};
+ if(!validPendingScore(p)||state.session?.user?.id!==p.owner)throw Error("Invalid official result.");
+ r.pendingStored=rememberPendingScore(p);
+ try{await deliverPendingScore(p);}
+ catch(e){if(pendingScoreBackoff.get(p.attemptId)!==Infinity)pendingScoreBackoff.set(p.attemptId,Date.now()+3000);schedulePendingScores(3500);throw e;}
+}
+function schedulePendingScores(delay=1000){
+ if(workshop||pendingScoreTimer!==null)return;
+ pendingScoreTimer=setTimeout(()=>{pendingScoreTimer=null;void recoverPendingScores();},delay);
+}
+async function recoverPendingScores(){
+ if(workshop||!ready||!state.session?.user?.id||familyAuthPending||familyBusyFlag||document.hidden||pendingScoreSweep||(state.race&&!state.race.done))return;
+ const owner=state.session.user.id;pendingScoreSweep=true;let changed=false;
+ try{
+  for(const p of pendingScores()){
+   if(state.session?.user?.id!==owner||familyAuthPending||(state.race&&!state.race.done))break;
+   if(p.owner!==owner||pendingScoreFlights.has(p.attemptId)||(pendingScoreBackoff.get(p.attemptId)||0)>Date.now())continue;
+   try{
+    await deliverPendingScore(p);changed=true;
+    const r=state.race;if(r?.attemptId===p.attemptId&&r.owner===owner){r.saved=true;showOfficialSaveStatus(r);void refreshRaceResults(r);}
+   }catch(e){
+    if(pendingScoreBackoff.get(p.attemptId)!==Infinity)pendingScoreBackoff.set(p.attemptId,Date.now()+30000);
+    if(state.race?.attemptId===p.attemptId)showOfficialSaveStatus(state.race);
+   }
+  }
+  if(changed&&state.session?.user?.id===owner){await loadPlayer();toast("Pending official result recovered.");}
+ }finally{pendingScoreSweep=false;}
+}
+window.addEventListener("online",()=>schedulePendingScores(0));
+window.addEventListener("pageshow",()=>schedulePendingScores(0));
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)schedulePendingScores(0);});
+window.addEventListener("storage",e=>{if(e.key?.startsWith(pendingScorePrefix))schedulePendingScores();});
+setInterval(()=>{void recoverPendingScores();},30000);
 function installReleaseChecks(){
  if(!loadedRelease||!loadedShell)return;
  releaseButton=document.createElement("button");releaseButton.type="button";releaseButton.id="elfReleaseUpdate";releaseButton.hidden=true;
