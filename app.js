@@ -483,6 +483,8 @@ const awardsDirectory="./assets/elf-awards/";
 const awardUnits={events:"official events completed",fashion:"outfit changes",practice:"successful practices",sniper:"snowballs landed",magnet:"snowballs received",streak:"consecutive days",podium:"event podiums",gold:"event wins"};
 let awardCatalogue=null,awardPreviewOwner=null,awardMetrics=null,awardLoadSerial=0,awardReturnView="profile";
 function awardOwner(){return snowPreviewEnabled()?state.session.user.id:null;}
+const creatorProgressOwner="0bc676da-1194-4ead-96a5-0551de3c8579";
+function creatorProgressAllowed(owner){return !workshop&&owner===creatorProgressOwner&&awardOwner()===owner;}
 function awardReset(){awardLoadSerial++;awardPreviewOwner=null;awardMetrics=null;}
 function awardRequirement(id,n){
  switch(id){
@@ -709,6 +711,31 @@ function awardStyle(){
  #awardsView[hidden],#elfAwardsEntry[hidden]{display:none!important}
  #elfAwardsEntry{margin:12px 0 18px}
  .award-collection{margin:0 0 16px;padding:15px;text-align:center}
+ #creatorEventProgress{margin:0 0 14px;padding:13px 12px;text-align:center;border:1px solid #d5dfcc;border-radius:16px;background:linear-gradient(160deg,#fffdf5,#f5faf4)}
+ #creatorEventProgress[hidden]{display:none!important}
+ .event-progress-heading{margin:0 0 3px;font:700 1.18rem/1.2 Fredoka,system-ui,sans-serif;color:#235b3c}
+ .event-progress-count{font-weight:700;font-size:.86rem;color:#235b3c;margin:0 0 8px}
+ .event-progress-track{height:6px;border-radius:8px;background:#dfe9dd;overflow:hidden;margin:0 3px 12px}
+ .event-progress-track span{display:block;height:100%;background:linear-gradient(90deg,#28734b,#58a45f);border-radius:8px}
+ .event-progress-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px;margin:0 0 9px}
+ .event-progress-day{min-width:0;min-height:42px;border:1px solid #c5d3ca;border-radius:9px;padding:4px 1px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:#edf0ec;color:#65736c;font:inherit;line-height:1}
+ .event-progress-day strong{font-size:.92rem;font-weight:750}
+ .event-progress-day span{font-size:.75rem;font-weight:800;line-height:1}
+ .event-progress-day[data-status=completed]{color:#fff;background:#347c49;border-color:#24653a}
+ .event-progress-day[data-status=missing]{color:#a52f3c;background:#fcebec;border-color:#e8b9be}
+ .event-progress-day[data-status=practice]{color:#22587c;background:#e8f3fb;border-color:#a8c9df}
+ .event-progress-day[data-status=attempted]{color:#7d5315;background:#fff0d6;border-color:#e6c68b}
+ .event-progress-day[aria-pressed=true]{outline:2px solid #b48c3d;outline-offset:1px}
+ .event-progress-day:focus-visible{outline:2px solid #b48c3d;outline-offset:2px}
+ .event-progress-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 9px;font-size:.66rem;font-weight:650;color:#486259;margin:0 0 9px}
+ .event-progress-legend span{display:inline-flex;align-items:center;gap:3px}
+ .event-progress-legend i{display:inline-grid;place-items:center;width:12px;height:12px;border-radius:3px;font-size:9px;font-style:normal;color:white;background:#347c49}
+ .event-progress-legend .practice i{background:#3577a0}.event-progress-legend .missing i{background:#af4450}.event-progress-legend .attempted i{background:#9c6b28}.event-progress-legend .locked i{background:#77867d}
+ .event-progress-detail{border-top:1px solid #d9e4d7;padding-top:8px;color:#234e3a;font-size:.8rem;line-height:1.25}
+ .event-progress-detail strong{display:block;font-size:.89rem;margin:0 0 2px}
+ .event-progress-detail span{display:block;color:#587167}
+ .event-progress-lock{width:10px;height:10px;display:inline-block;vertical-align:middle}
+ @media(max-width:340px){.event-progress-grid{gap:3px}.event-progress-day{min-height:38px}}
  .award-collection h2{font-size:1.18rem;margin:0 0 10px}
  .award-grid{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:8px}
  .award-tile{position:relative;flex:0 0 calc((100% - 16px)/3);max-width:118px;min-width:0;background:transparent;border:1px solid transparent;border-radius:12px;padding:4px 2px 8px;color:inherit;font:inherit;text-align:center;display:flex;align-items:center;flex-direction:column;gap:2px}
@@ -797,6 +824,52 @@ async function awardReadMetrics(owner){
  }catch(_){}
  return current;
 }
+const creatorProgressLabels={completed:"Completed",practice:"Practice only",missing:"Not completed",attempted:"Attempted · no completed result",locked:"Locked"};
+function creatorProgressStatus(row){
+ return row.completed?"completed":!row.open?"locked":row.attempted?"attempted":row.practiced?"practice":"missing";
+}
+function paintCreatorProgress(rows,owner,serial){
+ const host=$("creatorEventProgress");if(!host||serial!==awardLoadSerial||!creatorProgressAllowed(owner)||state.view!=="awards")return;
+ const events=rows.slice().sort((a,b)=>Number(a.day)-Number(b.day)),open=events.filter(e=>e.open),completed=open.filter(e=>e.completed).length;
+ if(events.length!==24||new Set(events.map(e=>Number(e.day))).size!==24)throw Error("Incomplete event schedule");
+ const title=document.createElement("h2");title.className="event-progress-heading";title.textContent="Event Progress";
+ const count=document.createElement("p");count.className="event-progress-count";count.textContent=completed+" / "+open.length+" available events completed";
+ const track=document.createElement("div");track.className="event-progress-track";track.setAttribute("role","progressbar");track.setAttribute("aria-label","Official event completion");track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax",String(Math.max(1,open.length)));track.setAttribute("aria-valuenow",String(completed));
+ const fill=document.createElement("span");fill.style.width=(open.length?completed/open.length*100:0)+"%";track.append(fill);
+ const grid=document.createElement("div");grid.className="event-progress-grid";grid.setAttribute("aria-label","Advent event progress");
+ const detail=document.createElement("div");detail.className="event-progress-detail";detail.setAttribute("aria-live","polite");
+ const detailTitle=document.createElement("strong"),detailStatus=document.createElement("span");detail.append(detailTitle,detailStatus);
+ const statuses={completed:"✓",practice:"P",missing:"–",attempted:"!",locked:""};
+ const select=(row,button)=>{
+  for(const b of grid.children)b.setAttribute("aria-pressed",String(b===button));
+  detailTitle.textContent="Day "+row.day+" · "+(getGame(row.game_key)?.name||games[Number(row.day)-1]?.name||"Event");
+  detailStatus.textContent=creatorProgressLabels[creatorProgressStatus(row)];
+ };
+ for(const row of events){
+  const status=creatorProgressStatus(row),button=document.createElement("button"),number=document.createElement("strong"),mark=document.createElement("span");
+  button.type="button";button.className="event-progress-day";button.dataset.status=status;button.setAttribute("aria-pressed","false");number.textContent=String(row.day);
+  mark.setAttribute("aria-hidden","true");if(status==="locked"){mark.innerHTML='<svg class="event-progress-lock" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="7" width="9" height="7" rx="1.5"/><path d="M5.5 7V4.5a2.5 2.5 0 0 1 5 0V7"/></svg>';}else mark.textContent=statuses[status];
+  const name=getGame(row.game_key)?.name||games[Number(row.day)-1]?.name||"Event";button.setAttribute("aria-label","Day "+row.day+" · "+name+" · "+creatorProgressLabels[status]);button.onclick=()=>select(row,button);button.append(number,mark);grid.append(button);
+ }
+ const legend=document.createElement("div");legend.className="event-progress-legend";
+ for(const [key,label] of [["completed","Completed"],["practice","Practice only"],["missing","Not completed"],["attempted","Attempted"],["locked","Locked"]]){
+  const item=document.createElement("span");item.className=key;const icon=document.createElement("i");icon.textContent=statuses[key]||"·";icon.setAttribute("aria-hidden","true");item.append(icon,document.createTextNode(label));legend.append(item);
+ }
+ host.replaceChildren(title,count,track,grid,legend,detail);host.hidden=false;
+ const initial=open.find(e=>!e.completed)||open[open.length-1]||events[0];if(initial)select(initial,grid.children[events.indexOf(initial)]);
+}
+async function loadCreatorProgress(owner,serial){
+ const host=$("creatorEventProgress");if(!host||!creatorProgressAllowed(owner))return;
+ host.hidden=false;host.textContent="Loading event progress…";
+ try{
+  const rows=await api("rpc/elf_creator_event_progress",{method:"POST",body:{},expectedOwner:owner});
+  if(!Array.isArray(rows))throw Error("Invalid progress response");
+  paintCreatorProgress(rows,owner,serial);
+ }catch(_){
+  if(serial!==awardLoadSerial||!creatorProgressAllowed(owner)||state.view!=="awards")return;
+  host.textContent="Event progress temporarily unavailable. ";const retry=document.createElement("button");retry.type="button";retry.className="secondary";retry.textContent="Retry";retry.onclick=()=>void loadCreatorProgress(owner,serial);host.append(retry);
+ }
+}
 async function openAwards(){
  const owner=awardOwner();if(!owner)return;
  awardReturnView=state.view==="standings"?"standings":"profile";
@@ -804,8 +877,9 @@ async function openAwards(){
  if(awardPreviewOwner!==owner){awardReset();awardPreviewOwner=owner;}
  const serial=++awardLoadSerial;
  let view=$("awardsView");if(!view){view=document.createElement("section");view.className="view";view.id="awardsView";view.hidden=true;document.querySelector(".app-shell main").append(view);}
- view.innerHTML='<div class="page-banner"><span class="kicker">YOUR ELFLYMPICS</span><h1>Personal Awards</h1></div><div class="wrap content"><div id="awardContent" aria-live="polite">Loading awards…</div><button type="button" id="awardsBack" class="secondary full">Back</button></div>';
+ view.innerHTML='<div class="page-banner"><span class="kicker">YOUR ELFLYMPICS</span><h1>Personal Awards</h1></div><div class="wrap content"><section class="profile-card" id="creatorEventProgress" hidden aria-label="Event progress"></section><div id="awardContent" aria-live="polite">Loading awards…</div><button type="button" id="awardsBack" class="secondary full">Back</button></div>';
  $("awardsBack").textContent=awardReturnView==="profile"?"Back to Profile":"Back to Standings";$("awardsBack").onclick=()=>show(awardReturnView);show("awards");
+ if(creatorProgressAllowed(owner))void loadCreatorProgress(owner,serial);
  try{
   const cached=winterSnapshot(owner),local=awardCachedMetrics?.owner===owner&&awardCachedMetrics.live===winterServerActive(owner)?awardCachedMetrics.metrics:null;
   const [catalogue,metrics]=await Promise.all([readAwardCatalogue(),cached?Promise.resolve({...cached.metrics,_earned:cached.earned}):local?Promise.resolve(local):awardReadMetrics(owner),preloadAwardAtlas()]);
