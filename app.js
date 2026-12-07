@@ -265,9 +265,29 @@ function awardEntryPaint(){
  if(awardPreviewOwner&&awardPreviewOwner!==awardOwner())awardReset();
  if(!awardOwner()&&state.view==="awards"){show("home");return;}
 }
+const dailyVisitCache=new Map(),dailyVisitPending=new Map(),dailyVisitRetry=new Map();
+async function trackDailyVisit(){
+ const owner=state.session?.user?.id;
+ if(workshop||!ready||!owner||document.hidden||familyAuthPending||familyBusyFlag||moderationLocked()||state.profile?.id!==owner)return null;
+ const day=today(),key=owner+":"+day;
+ if(day<"2026-12-01"||day>"2026-12-24")return null;
+ if(dailyVisitCache.has(key))return dailyVisitCache.get(key);
+ if(dailyVisitPending.has(key))return dailyVisitPending.get(key);
+ if((dailyVisitRetry.get(key)||0)>Date.now())return null;
+ const pending=(async()=>{
+  try{
+   const visit=await api("rpc/elf_winter_track_visit",{method:"POST",body:{},expectedOwner:owner});
+   if(visit?.day===day&&Number.isInteger(visit.best_streak)&&Number.isInteger(visit.streak)){dailyVisitCache.set(key,visit);return visit;}
+  }catch(_){}
+  dailyVisitRetry.set(key,Date.now()+30000);return null;
+ })();
+ dailyVisitPending.set(key,pending);
+ try{return await pending;}finally{dailyVisitPending.delete(key);}
+}
 async function awardReadMetrics(owner){
  const snow=snowPreviewData||snowPreviewRead(owner);
  const current={events:new Set((state.attempts||[]).filter(a=>a.status==="finished"&&a.result!=null).map(a=>a.event_day)).size,fashion:0,practice:Array.isArray(snow.practiceCredits)?snow.practiceCredits.length:0,sniper:0,magnet:0,streak:0,podium:0,gold:0};
+ const visit=await trackDailyVisit();if(state.session?.user?.id===owner&&visit)current.streak=visit.best_streak;
  try{
   const rows=await api("event_standings?select=day,position&player_id=eq."+encodeURIComponent(owner)+"&position=lte.3",{expectedOwner:owner});
   current.podium=new Set((rows||[]).map(r=>r.day)).size;current.gold=new Set((rows||[]).filter(r=>Number(r.position)===1).map(r=>r.day)).size;
@@ -615,7 +635,7 @@ async function loadPlayer(){
   renderAccountHeader();
   state.attempts=attempts||[];schedulePendingScores();
   state.standings=standings||[];activeFlagOverride=null;renderAccountHeader();homeOverallRows=state.standings;homeOverallError=false;homeBoardLast=0;homeUnchanged=0;
-  renderProfile();renderStandings();renderClubhouseEvent();snowPreviewPaint();void refreshHomeBoards(true);
+  renderProfile();renderStandings();renderClubhouseEvent();snowPreviewPaint();void trackDailyVisit();void refreshHomeBoards(true);
  }catch(e){toast(e.message);}
 }
 async function loadEvents(){
@@ -2284,10 +2304,10 @@ window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void
 // Only visible, signed-in leaderboard screens request data. No Workers or scheduled jobs.
 document.addEventListener("visibilitychange",()=>{const podium=$("championshipPodium");if(podium)podium.dataset.paused=String(document.hidden||state.view!=="standings");});
 function refreshVisibleBoards(){if(document.hidden)return;if($("boardDialog").open)void refreshEventBoard();else if(homeVisible())void refreshHomeBoards();else if(state.view==="standings")void refreshFullStandings();}
-setInterval(()=>{if(document.hidden)return;const previous=calendarRevision.split("|",1)[0];if(previous!==today()){calendarRevision="";homeBoardLast=0;void loadEvents().then(renderCalendar);}refreshVisibleBoards();},5000);
+setInterval(()=>{if(document.hidden)return;void trackDailyVisit();const previous=calendarRevision.split("|",1)[0];if(previous!==today()){calendarRevision="";homeBoardLast=0;void loadEvents().then(renderCalendar);}refreshVisibleBoards();},5000);
 for(const type of ["pointerdown","keydown","touchstart"])document.addEventListener(type,()=>{const wasIdle=Date.now()-homeLastInteraction>600000;homeLastInteraction=Date.now();if(wasIdle){homeUnchanged=0;fullBoardUnchanged=0;eventBoardUnchanged=0;refreshVisibleBoards();}},{passive:true});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){if($("authDialog").open)updateAuthControls();homeLastInteraction=Date.now();homeUnchanged=0;refreshVisibleBoards();}});
-window.addEventListener("focus",()=>{homeLastInteraction=Date.now();refreshVisibleBoards();});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){if($("authDialog").open)updateAuthControls();homeLastInteraction=Date.now();homeUnchanged=0;refreshVisibleBoards();void trackDailyVisit();}});
+window.addEventListener("focus",()=>{homeLastInteraction=Date.now();refreshVisibleBoards();void trackDailyVisit();});
 document.addEventListener("close",()=>{setTimeout(refreshVisibleBoards,0);},true);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)void loadEarlyAccess();});
 window.addEventListener("focus",()=>void loadEarlyAccess());
