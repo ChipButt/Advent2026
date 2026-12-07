@@ -95,9 +95,9 @@
   } catch (_) {}
   if (!settings.stars || typeof settings.stars !== "object") settings.stars = {};
   if (!settings.levelBest || typeof settings.levelBest !== "object") settings.levelBest = {};
-  const save = () => {try{localStorage.setItem("gamebox-snowy-sweets-v1",JSON.stringify(settings));}catch(_){}};
+  const save = () => {if(eventDemo)return;try{localStorage.setItem("gamebox-snowy-sweets-v1",JSON.stringify(settings));}catch(_){}};
   const sleep = (ms) => new Promise(resolve => setTimeout(resolve,ms));
-  const rand = (n) => {if(!official)return Math.floor(Math.random()*n);seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n);};
+  const rand = (n) => {if(!official&&!eventDemo)return Math.floor(Math.random()*n);seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n);};
   let candyIdentity=0;
   const makeSweet = () => ({id:++candyIdentity,t:rand(ART.length),s:null});
   const neighbours = (i) => {
@@ -166,8 +166,8 @@
   function startLevel(index) {
     if(official&&generation>0)return;
     generation++;
-    if(official){seed=2166136261;for(const c of (launch.get("elfRaceDate")||"snowy-sweets"))seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0;}
-    if(eventRules){index=official?dailyChallenge(launch.get("elfRaceDate")||"snowy-sweets"):Math.floor(Math.random()*LEVELS.length);reported=false;}
+    if(official||eventDemo){seed=2166136261;for(const c of (eventDemo?"demo:"+ (launch.get("demoSeed")||"1234567"):(launch.get("elfRaceDate")||"snowy-sweets")))seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0;}
+    if(eventRules){index=official?dailyChallenge(launch.get("elfRaceDate")||"snowy-sweets"):eventDemo?dailyChallenge("demo:"+(launch.get("demoSeed")||"1234567")):Math.floor(Math.random()*LEVELS.length);reported=false;}
     currentLevel=Math.max(0,Math.min(LEVELS.length-1,index));
     settings.last=currentLevel;save();
     const config=LEVELS[currentLevel];
@@ -786,7 +786,7 @@
     return share>=.43?3:share>=.18?2:1;
   }
   function finish(won){
-    if(managed&&reported)return;
+    if(eventRules&&reported)return;
     if(eventRules){reported=true;if(progress>=goal)score+=MISSION_BONUS;}
     mode=won?"won":"lost";
     settings.best=Math.max(settings.best,score);
