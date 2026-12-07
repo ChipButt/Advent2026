@@ -35,29 +35,39 @@
     "name": "Fashion Icon",
     "awards": [
       {
+        "milestone": 1,
+        "name": "First Fitting",
+        "file": "02-fashion-icon/01-first-fitting.png"
+      },
+      {
+        "milestone": 3,
+        "name": "Festive Dresser",
+        "file": "02-fashion-icon/03-festive-dresser.png"
+      },
+      {
         "milestone": 5,
         "name": "Style Starter",
-        "file": "02-fashion-icon/01-style-starter.png"
+        "file": "02-fashion-icon/05-style-starter.png"
       },
       {
         "milestone": 10,
         "name": "Fashion Icon",
-        "file": "02-fashion-icon/02-fashion-icon.png"
+        "file": "02-fashion-icon/10-fashion-icon.png"
+      },
+      {
+        "milestone": 15,
+        "name": "Style Superstar",
+        "file": "02-fashion-icon/15-style-superstar.png"
       },
       {
         "milestone": 20,
         "name": "Wardrobe Wizard",
-        "file": "02-fashion-icon/03-wardrobe-wizard.png"
+        "file": "02-fashion-icon/20-wardrobe-wizard.png"
       },
       {
-        "milestone": 30,
-        "name": "Style Superstar",
-        "file": "02-fashion-icon/04-style-superstar.png"
-      },
-      {
-        "milestone": 50,
+        "milestone": 25,
         "name": "Fashion Royalty",
-        "file": "02-fashion-icon/05-fashion-royalty.png"
+        "file": "02-fashion-icon/25-fashion-royalty.png"
       }
     ]
   },

@@ -237,6 +237,7 @@ const awardUnits={events:"official events completed",fashion:"outfit changes",pr
 let awardCatalogue=null,awardPreviewOwner=null,awardMetrics=null,awardLoadSerial=0,awardReturnView="profile";
 function awardOwner(){return snowPreviewEnabled()?state.session.user.id:null;}
 function awardReset(){awardLoadSerial++;awardPreviewOwner=null;awardMetrics=null;}
+function awardUnit(id,milestone){return id==="fashion"&&milestone===1?"outfit change":awardUnits[id];}
 function awardArtwork(a){return awardsDirectory+a.file;}
 function awardStyle(){
  if($("elfAwardsStyle"))return;
@@ -287,7 +288,9 @@ async function trackDailyVisit(){
 async function awardReadMetrics(owner){
  const snow=snowPreviewData||snowPreviewRead(owner);
  const current={events:new Set((state.attempts||[]).filter(a=>a.status==="finished"&&a.result!=null).map(a=>a.event_day)).size,fashion:0,practice:Array.isArray(snow.practiceCredits)?snow.practiceCredits.length:0,sniper:0,magnet:0,streak:0,podium:0,gold:0};
- const visit=await trackDailyVisit();if(state.session?.user?.id===owner&&visit)current.streak=visit.best_streak;
+ const [visit,fashion]=await Promise.all([trackDailyVisit(),api("rpc/elf_fashion_change_count",{method:"POST",body:{},expectedOwner:owner})]);
+ current.fashion=Number(fashion);
+ if(state.session?.user?.id===owner&&visit)current.streak=visit.best_streak;
  try{
   const rows=await api("event_standings?select=day,position&player_id=eq."+encodeURIComponent(owner)+"&position=lte.3",{expectedOwner:owner});
   current.podium=new Set((rows||[]).map(r=>r.day)).size;current.gold=new Set((rows||[]).filter(r=>Number(r.position)===1).map(r=>r.day)).size;
@@ -306,7 +309,7 @@ async function openAwards(){
  try{
   const [catalogue,metrics]=await Promise.all([awardCatalogue||fetch(awardsDirectory+"catalogue.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("Catalogue unavailable");return r.json();}),awardReadMetrics(owner)]);
   if(serial!==awardLoadSerial||awardOwner()!==owner)return;
-  if(!Array.isArray(catalogue)||catalogue.length!==8||catalogue.reduce((n,c)=>n+c.awards.length,0)!==51)throw Error("Award collection incomplete");
+  if(!Array.isArray(catalogue)||catalogue.length!==8||catalogue.reduce((n,c)=>n+c.awards.length,0)!==53)throw Error("Award collection incomplete");
   awardCatalogue=catalogue;awardMetrics=metrics;awardRender();
  }catch(_){if(serial===awardLoadSerial&&awardOwner()===owner)$("awardContent").textContent="Awards could not load. Go back and try again.";}
 }
@@ -319,7 +322,7 @@ function awardRender(){
   const grid=document.createElement("div");grid.className="award-grid";
   for(const a of c.awards){
    const earned=Number(awardMetrics[c.id]||0)>=a.milestone;
-   const button=document.createElement("button");button.type="button";button.className="award-tile "+(earned?"earned":"locked");button.setAttribute("aria-label",a.name+", "+a.milestone+" "+awardUnits[c.id]+", "+(earned?"earned":"locked"));
+   const button=document.createElement("button");button.type="button";button.className="award-tile "+(earned?"earned":"locked");button.setAttribute("aria-label",a.name+", "+a.milestone+" "+awardUnit(c.id,a.milestone)+", "+(earned?"earned":"locked"));
    const img=document.createElement("img");img.src=awardArtwork(a);img.alt="";img.loading="lazy";img.decoding="async";
    button.append(img);button.onclick=()=>awardDetail(c,a,earned,owner);grid.append(button);
   }
@@ -330,7 +333,7 @@ function awardDetail(c,a,earned,owner){
  if(awardOwner()!==owner)return;
  let d=$("awardDetailDialog");if(d)d.remove();
  d=document.createElement("dialog");d.id="awardDetailDialog";d.className="dialog";d.innerHTML='<div class="modal award-detail"><img alt=""><h2></h2><p></p><button type="button" class="secondary full" id="awardDetailClose">Close</button></div>';
- d.querySelector("img").src=awardArtwork(a);d.querySelector("h2").textContent=a.name;d.querySelector("p").textContent=a.milestone+" "+awardUnits[c.id]+" · "+(earned?"Earned":"Locked");
+ d.querySelector("img").src=awardArtwork(a);d.querySelector("h2").textContent=a.name;d.querySelector("p").textContent=a.milestone+" "+awardUnit(c.id,a.milestone)+" · "+(earned?"Earned":"Locked");
  document.body.append(d);
  $("awardDetailClose").onclick=()=>d.close();d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();
 }
