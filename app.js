@@ -1849,7 +1849,7 @@ function showIntroPage(){
  const [judge,side,copy,visual]=active[introPage];
  const withVisual=!!visual;
  introStage.dataset.tutorial="false";introStage.dataset.longSpeech=String(!releaseIntro&&(introPage===0||introPage===1||introPage===7));
- introStage.dataset.releaseAnnouncement=String(!!releaseIntro);
+ introStage.dataset.releaseAnnouncement=String(!!releaseIntro);introStage.dataset.releaseOpening=String(!!releaseIntro&&introPage===0);
  $("introTutorialArt").hidden=true;$("introTutorialAd").hidden=true;$("introJudgeArt").hidden=withVisual;$("introFeatureVisual").hidden=!withVisual;
  const name=judge==="cal"?"Callie “Cal” Ender":"Adam “Ad” Venting";
  const art=$("introJudgeArt");
@@ -1857,6 +1857,7 @@ function showIntroPage(){
  art.alt=name;introStage.dataset.side=side;
  if(withVisual){const featureJudge=$("introFeatureJudge");featureJudge.src=art.src;featureJudge.alt=name;window.ElfIntroVisual.render($("introFeatureCard"),visual,{tile:(day,leaderboard=false)=>makeCalendarTile(day,games[day-1],day===1,leaderboard),cookieName:games[0].name,cookieGlyph:eventGlyph(1),homeEvent:host=>renderClubhouseEventTile(host,1,games[0].desc,true,"Play today\'s event"),portrait:()=>portraitMarkup(null),profile:()=>competitorCardMarkup("intro-player","Player",null,false,true,null),family:()=>familyControlsMarkup(true)});}else{window.ElfIntroVisual.clear();$("introFeatureCard").replaceChildren();}
  $("introJudgeName").textContent="– "+(judge==="cal"?"Cal":"Ad");$("introJudgeSpeech").textContent="“"+copy+"”";
+ if(releaseIntro&&visual==="releasefaq"){const label="‘How it works’",pos=copy.indexOf(label);if(pos>=0){const strong=document.createElement("strong");strong.className="intro-button-reference";strong.textContent=label;$("introJudgeSpeech").replaceChildren(document.createTextNode("“"+copy.slice(0,pos)),strong,document.createTextNode(copy.slice(pos+label.length)+"”"));}}
  $("judgeIntroNext").textContent=releaseIntro?(introPage===active.length-1?(releaseIntro.preview||latestShell!==loadedShell?"Update app":"Let’s play!"):"Next →"):introPage===active.length-1?(creatorIntroSlides?(creatorIntroLaunch?"Start walkthrough →":"Done"):"Let the games begin!"):"Next →";
  const back=$("judgeIntroBack");
  back.hidden=!!releaseIntro||creatorIntroLaunch||(introPage===0&&!introReplay);
@@ -3137,7 +3138,7 @@ const releaseAnnouncementMemory=new Set();
 const RELEASE_ANNOUNCEMENT_ID="winter-features-2026";
 const releaseAnnouncementSlides=(preview=false)=>[
  creatorHelpSlide("cal","We've got a little Christmas update for you! There are some exciting new things to explore in your Elflympics app."),
- creatorHelpSlide("ad","How it works is now in Profile. Choose a question or replay the introduction.","releasefaq"),
+ creatorHelpSlide("ad","The ‘How it works’ button is now in Profile. Choose a question or replay the introduction.","releasefaq"),
  creatorHelpSlide("cal","Tap the snowball in the top bar to challenge another elf!","releasesnow"),
  creatorHelpSlide("ad","Touch the snowball, slide to aim and release to throw at the crosshair.","snowthrow"),
  creatorHelpSlide("cal","Everyone starts with five snowballs! Earn five more for a completed official event and two for a successful practice. Come back every day for a snowball gift. Keep your streak going to earn up to five snowballs every day!"),
