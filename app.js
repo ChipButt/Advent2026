@@ -488,11 +488,106 @@ function awardChime(){
   [523.25,659.25,783.99,1046.5].forEach((hz,i)=>{const o=awardAudio.createOscillator(),g=awardAudio.createGain(),start=t+i*.105;o.type="sine";o.frequency.value=hz;g.gain.setValueAtTime(0,start);g.gain.linearRampToValueAtTime(.08,start+.018);g.gain.exponentialRampToValueAtTime(.001,start+.42);o.connect(g);g.connect(awardAudio.destination);o.start(start);o.stop(start+.44);});
  }catch(_){}
 }
+
+const initialCollectionPending=new Set(),initialCollectionMemory=new Set();
+const collectionSeenKey=owner=>"elflympics-initial-awards-v1:"+owner;
+function collectionSeen(owner){return initialCollectionMemory.has(owner)||giftSeen(collectionSeenKey(owner));}
+async function acknowledgeInitialCollection(owner){
+ if(initialCollectionPending.has(owner)||!winterCurrent(owner)||!winterServerActive(owner))return;
+ initialCollectionPending.add(owner);
+ try{
+  if(await winterRPC(owner,"elf_winter_ack_collection",{},1)!==true)return;
+  const data=winterSnapshot(owner);
+  if(data){const keys=new Set((data.initial_collection||[]).map(x=>x.collection+":"+x.milestone));for(const row of data.earned||[])if(keys.has(row.collection+":"+row.milestone))row.shown_at=row.shown_at||new Date().toISOString();data.initial_collection=null;}
+ }catch(_){}finally{initialCollectionPending.delete(owner);}
+}
+function collectionItems(catalogue,keys){
+ const items=[];let index=0;
+ for(const c of catalogue)for(const a of c.awards){const key=awardId(c,a);if(keys.has(key))items.push({c,a,key,index});index++;}
+ return items;
+}
+function pulseCollectionTarget(target){
+ if(!target)return;
+ target.classList.remove("award-tab-pulse");void target.offsetWidth;target.classList.add("award-tab-pulse");
+}
+async function playInitialCollection(q){
+ awardStyle();
+ const target=document.querySelector('[data-nav="standings"] .nav-mark')||document.querySelector('[data-nav="standings"]');
+ const overlay=document.createElement("div");overlay.className="award-unlock-overlay award-collection-celebration";overlay.dataset.awardOwner=q.owner;overlay.setAttribute("role","status");overlay.setAttribute("aria-live","polite");
+ const stage=document.createElement("div");stage.className="initial-collection-stage";
+ const heading=document.createElement("h2");heading.textContent="Look what you’ve already earned!";
+ const copy=document.createElement("p");copy.textContent="Your Personal Awards collection starts here. How many more can you unlock?";
+ const grid=document.createElement("div");grid.className="initial-collection-grid";
+ grid.style.setProperty("--initial-cols",String(Math.min(q.items.length,q.items.length>20?7:q.items.length>12?5:q.items.length>6?4:3)));
+ grid.style.setProperty("--initial-rows",String(Math.ceil(q.items.length/Number(grid.style.getPropertyValue("--initial-cols")))));
+ const tiles=[];
+ const valid=()=>awardOwner()===q.owner&&!!q.live===winterServerActive(q.owner)&&!document.hidden&&!state.race;
+ const wait=ms=>new Promise(r=>setTimeout(r,ms));
+ let completed=false;
+ try{
+  await preloadAwardAtlas();
+  if(!valid()||document.querySelector("dialog[open]")||state.view==="snowball")return;
+  for(const item of q.items){
+   const tile=document.createElement("div");tile.className="initial-collection-badge";tile.setAttribute("aria-label",item.a.name);
+   if(awardAtlasReady){tile.style.backgroundImage="url("+awardAtlasUrl+")";tile.style.backgroundPosition=(item.index%8/7*100)+"% "+(Math.floor(item.index/8)/6*100)+"%";tile.style.backgroundSize="800% 700%";tile.style.backgroundRepeat="no-repeat";}
+   else {const img=document.createElement("img");img.src=awardArtwork(item.a);img.alt="";tile.append(img);}
+   tiles.push(tile);grid.append(tile);
+  }
+  stage.append(heading,copy,grid);overlay.append(stage);
+  if(!awardAtlasReady)await Promise.race([Promise.all(tiles.map(t=>t.firstChild?.decode?.().catch(()=>{}))),wait(1500)]);
+  if(!valid())return;
+  document.body.append(overlay);awardChime();
+  const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  await wait(reduced?1400:2400);
+  for(const tile of tiles){
+   if(!valid())return;
+   const from=tile.getBoundingClientRect(),to=target?.getBoundingClientRect();
+   if(!reduced&&to?.width&&from.width&&typeof tile.animate==="function"){
+    const dx=to.left+to.width/2-from.left-from.width/2,dy=to.top+to.height/2-from.top-from.height/2,k=Math.min(.55,Math.max(.12,to.width/from.width*.65));
+    const end="translate("+dx+"px,"+dy+"px) scale("+k+")";
+    const anim=tile.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:end,opacity:1,offset:.9},{transform:end,opacity:0}],{duration:360,easing:"cubic-bezier(.3,.05,.2,1)",fill:"forwards"});
+    await Promise.race([anim.finished.catch(()=>{}),wait(500)]);
+   }else await wait(100);
+   if(!valid())return;
+   tile.style.visibility="hidden";pulseCollectionTarget(target);
+   await wait(reduced?40:65);
+  }
+  await wait(350);
+  if(!valid())return;
+  if(!q.demo){initialCollectionMemory.add(q.owner);giftMark(collectionSeenKey(q.owner));void acknowledgeInitialCollection(q.owner);}
+  completed=true;
+ }catch(_){}finally{
+  overlay.remove();target?.classList.remove("award-tab-pulse");awardPlaying=null;
+  if(!completed&&!q.demo&&awardOwner()===q.owner&&winterServerActive(q.owner)&&!awardQueue.some(x=>x.batch&&x.owner===q.owner))awardQueue.unshift(q);
+  if(!awardPumpTimer)awardPumpTimer=setTimeout(()=>{awardPumpTimer=null;awardPump();},350);
+ }
+}
+async function previewInitialCollection(button){
+ const owner=awardOwner();
+ if(!owner||state.session.user.app_metadata?.elf_snowball_preview!==true||awardPlaying||awardQueue.some(q=>q.demo))return;
+ awardAudioUnlock();button.disabled=true;
+ try{
+  const [catalogue,metrics]=await Promise.all([readAwardCatalogue(),awardReadMetrics(owner)]);
+  if(awardOwner()!==owner)return;
+  const live=winterServerActive(owner),keys=new Set(live?(metrics._earned||[]).map(x=>x.collection+":"+x.milestone):(awardHistory(owner)?.earned||[]));
+  if(!live)for(const c of catalogue)for(const a of c.awards)if(Number(metrics[c.id]||0)>=a.milestone)keys.add(awardId(c,a));
+  const items=collectionItems(catalogue,keys);
+  if(!items.length){toast("No Personal Awards earned yet.");return;}
+  awardQueue.unshift({owner,key:"initial-collection-preview",items,live,batch:true,demo:true});awardPump();
+ }catch(_){if(awardOwner()===owner)toast("Awards could not load. Please try again.");}
+ finally{button.disabled=false;}
+}
+
 function awardMerge(owner,catalogue,metrics){
  if(winterServerActive(owner)){
-  const entries=new Map((metrics._earned||[]).map(a=>[a.collection+":"+a.milestone,a]));
-  awardQueue=awardQueue.filter(q=>q.owner!==owner||(q.live&&entries.has(q.key)&&!entries.get(q.key).shown_at&&!winterAckPending.has(owner+":"+q.key)));
-  for(const c of catalogue)for(const a of c.awards){const key=awardId(c,a),row=entries.get(key);if(row&&!row.shown_at&&!winterAckPending.has(owner+":"+key)&&!(awardPlaying?.owner===owner&&awardPlaying?.key===key)&&!awardQueue.some(q=>q.owner===owner&&q.key===key))awardQueue.push({owner,key,c,a,live:true});}
+  const entries=new Map((metrics._earned||[]).map(a=>[a.collection+":"+a.milestone,a])),initial=new Set((winterSnapshot(owner)?.initial_collection||[]).map(x=>x.collection+":"+x.milestone));
+  const seen=collectionSeen(owner);
+  awardQueue=awardQueue.filter(q=>q.owner!==owner||q.demo||(q.batch?initial.size>0&&!seen:q.live&&entries.has(q.key)&&!entries.get(q.key).shown_at&&!initial.has(q.key)&&!winterAckPending.has(owner+":"+q.key)));
+  if(initial.size){
+   if(seen)void acknowledgeInitialCollection(owner);
+   else if(!(awardPlaying?.owner===owner&&awardPlaying.batch)&&!awardQueue.some(q=>q.owner===owner&&q.batch)){const items=collectionItems(catalogue,initial);if(items.length)awardQueue.unshift({owner,key:"initial-collection",items,live:true,batch:true});}
+  }
+  for(const c of catalogue)for(const a of c.awards){const key=awardId(c,a),row=entries.get(key);if(row&&!row.shown_at&&!initial.has(key)&&!winterAckPending.has(owner+":"+key)&&!(awardPlaying?.owner===owner&&awardPlaying?.key===key)&&!awardQueue.some(q=>q.owner===owner&&q.key===key))awardQueue.push({owner,key,c,a,live:true});}
   awardPump();return;
  }
  const old=awardHistory(owner),h=old||{earned:[],shown:[],snowReset:2},earned=new Set(h.earned),shown=new Set(h.shown);
@@ -520,7 +615,7 @@ function awardPump(){
  const owner=awardOwner();if(!owner){awardQueue=[];return;}
  if(document.hidden||state.race||document.querySelector("dialog[open]")||state.view==="snowball"||familyBusyFlag){if(!awardPumpTimer)awardPumpTimer=setTimeout(()=>{awardPumpTimer=null;awardPump();},800);return;}
  const q=awardQueue.shift();if(q.owner!==owner||!!q.live!==winterServerActive(owner)){awardPump();return;}
- awardPlaying=q;void playAward(q);
+ awardPlaying=q;if(q.batch)void playInitialCollection(q);else void playAward(q);
 }
 async function playAward(q){
  awardStyle();
@@ -603,6 +698,13 @@ function awardStyle(){
  .award-unlock-depart .award-unlock-badge{animation:none}
  .award-unlock-depart .award-unlock-glow,.award-unlock-depart .award-unlock-sparkles,.award-unlock-depart .award-unlock-name{opacity:0;transition:opacity .25s;animation:none}
  .award-tab-pulse{animation:awardTabPulse .6s ease-out}
+ .initial-collection-stage{display:flex;flex-direction:column;align-items:center;gap:9px;width:min(92vw,540px);color:#fff4c8;text-align:center;padding:10px;box-sizing:border-box}
+ .initial-collection-stage h2{margin:0;color:#fff4c8;font:700 clamp(1.35rem,5vw,2rem)/1.1 Fredoka,system-ui,sans-serif;text-shadow:0 2px 4px #152f28}
+ .initial-collection-stage p{margin:0 0 4px;color:#fff9e7;font:500 .96rem/1.25 Fredoka,system-ui,sans-serif}
+ .initial-collection-grid{display:grid;grid-template-columns:repeat(var(--initial-cols),minmax(0,1fr));gap:5px;width:min(100%,calc((min(16vw,106px) + 5px)*var(--initial-cols)),calc((min(62dvh,470px) / var(--initial-rows))*var(--initial-cols)));justify-content:center}
+ .initial-collection-badge{aspect-ratio:1;width:100%;min-width:0;filter:drop-shadow(0 0 6px #f9d36e99);animation:awardArrive .65s cubic-bezier(.16,1,.3,1) both;transform-origin:center;position:relative;z-index:1}
+ .initial-collection-badge img{display:block;width:100%;height:100%;object-fit:contain}
+ @media(prefers-reduced-motion:reduce){.initial-collection-badge{animation:none}}
  @keyframes awardArrive{0%{opacity:0;transform:translateY(48px) scale(.25) rotate(-12deg)}65%{opacity:1;transform:translateY(-4px) scale(1.07) rotate(3deg)}100%{opacity:1;transform:none}}
  @keyframes awardName{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
  @keyframes awardGlow{0%{opacity:0;scale:.3}40%{opacity:1;scale:1.05}100%{opacity:.8;scale:1}}
@@ -1372,6 +1474,7 @@ function renderProfile(){
  $("editElfAvatar").onclick=openAvatarEditor;$("setMainProfile")?.addEventListener("click",setMainProfile);
  if(workshop||(!familyChild()&&state.session?.user?.email)){const change=document.createElement("button");change.type="button";change.className="secondary profile-action";change.id="profileChangePassword";change.textContent="Change Password";change.onclick=openChangePassword;settingsHost.append(change);}
  window.ElfNotifications?.mount(settingsHost);
+ if(settings&&state.session?.user?.app_metadata?.elf_snowball_preview===true&&!winterServerActive()){const preview=document.createElement("button");preview.type="button";preview.id="previewInitialAwards";preview.className="secondary profile-action";preview.textContent="Preview Awards Collection";preview.onclick=()=>void previewInitialCollection(preview);settingsHost.append(preview);}
  snowPreviewProfile(el.querySelector(".competitor-actions"));
  addFamilyProfileControls(el);
  if(!workshop&&!familyDevice){const foot=document.createElement("div");foot.className="profile-session-actions";foot.innerHTML='<button type="button" class="text-button" id="signOut">Sign out</button>';el.append(foot);$("signOut").onclick=()=>void profileSignOut();}
