@@ -243,10 +243,8 @@ function awardStyle(){
  const st=document.createElement("style");st.id="elfAwardsStyle";st.textContent=`
  #awardsView[hidden],#elfAwardsEntry[hidden]{display:none!important}
  #elfAwardsEntry{margin:12px 0 18px}
- .awards-summary{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:12px}
  .award-collection{margin:0 0 16px;padding:15px;text-align:center}
- .award-collection h2{font-size:1.18rem;margin:0 0 4px}
- .award-progress{margin:0 0 10px;font-size:.85rem;font-weight:700}
+ .award-collection h2{font-size:1.18rem;margin:0 0 10px}
  .award-grid{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:8px}
  .award-tile{position:relative;flex:0 0 calc((100% - 16px)/3);max-width:118px;min-width:0;background:transparent;border:1px solid transparent;border-radius:12px;padding:4px 2px 8px;color:inherit;font:inherit;text-align:center;display:flex;align-items:center;flex-direction:column;gap:2px}
  .award-tile img{display:block;width:100%;max-width:118px;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 2px 3px #25463745)}
@@ -262,7 +260,7 @@ function awardStyle(){
 function awardEntryPaint(){
  const host=$("overallTable");if(!host)return;
  let button=$("elfAwardsEntry");
- if(!button&&awardOwner()){awardStyle();button=document.createElement("button");button.id="elfAwardsEntry";button.type="button";button.className="primary full";button.textContent="Awards";button.onclick=()=>void openAwards();host.before(button);}
+ if(!button&&awardOwner()){awardStyle();button=document.createElement("button");button.id="elfAwardsEntry";button.type="button";button.className="primary full";button.textContent="Personal Awards";button.onclick=()=>void openAwards();host.before(button);}
  if(button)button.hidden=!awardOwner();
  if(awardPreviewOwner&&awardPreviewOwner!==awardOwner())awardReset();
  if(!awardOwner()&&state.view==="awards"){show("home");return;}
@@ -283,7 +281,7 @@ async function openAwards(){
  if(awardPreviewOwner!==owner){awardReset();awardPreviewOwner=owner;}
  const serial=++awardLoadSerial;
  let view=$("awardsView");if(!view){view=document.createElement("section");view.className="view";view.id="awardsView";view.hidden=true;document.querySelector(".app-shell main").append(view);}
- view.innerHTML='<div class="page-banner"><span class="kicker">YOUR ELFLYMPICS</span><h1>Elflympics Awards</h1></div><div class="wrap content"><div id="awardContent" aria-live="polite">Loading awards…</div><button type="button" id="awardsBack" class="secondary full">Back</button></div>';
+ view.innerHTML='<div class="page-banner"><span class="kicker">YOUR ELFLYMPICS</span><h1>Personal Awards</h1></div><div class="wrap content"><div id="awardContent" aria-live="polite">Loading awards…</div><button type="button" id="awardsBack" class="secondary full">Back</button></div>';
  $("awardsBack").textContent=awardReturnView==="profile"?"Back to Profile":"Back to Standings";$("awardsBack").onclick=()=>show(awardReturnView);show("awards");
  try{
   const [catalogue,metrics]=await Promise.all([awardCatalogue||fetch(awardsDirectory+"catalogue.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("Catalogue unavailable");return r.json();}),awardReadMetrics(owner)]);
@@ -294,15 +292,10 @@ async function openAwards(){
 }
 function awardRender(){
  const owner=awardOwner(),host=$("awardContent");if(!owner||owner!==awardPreviewOwner||!host||!awardCatalogue||!awardMetrics)return;
- const total=awardCatalogue.reduce((n,c)=>n+c.awards.filter(a=>Number(awardMetrics[c.id]||0)>=a.milestone).length,0);
  host.replaceChildren();
- const summary=document.createElement("div");summary.className="awards-summary";
- const count=document.createElement("strong");count.textContent=total+" / 51 awards";
- summary.append(count);host.append(summary);
  for(const c of awardCatalogue){
   const card=document.createElement("section");card.className="profile-card award-collection";
   const title=document.createElement("h2");title.textContent=c.name;
-  const progress=document.createElement("p");progress.className="award-progress";progress.textContent=c.awards.filter(a=>Number(awardMetrics[c.id]||0)>=a.milestone).length+" / "+c.awards.length;
   const grid=document.createElement("div");grid.className="award-grid";
   for(const a of c.awards){
    const earned=Number(awardMetrics[c.id]||0)>=a.milestone;
@@ -310,7 +303,7 @@ function awardRender(){
    const img=document.createElement("img");img.src=awardArtwork(a);img.alt="";img.loading="lazy";img.decoding="async";
    button.append(img);button.onclick=()=>awardDetail(c,a,earned,owner);grid.append(button);
   }
-  card.append(title,progress,grid);host.append(card);
+  card.append(title,grid);host.append(card);
  }
 }
 function awardDetail(c,a,earned,owner){
@@ -360,7 +353,7 @@ function snowPreviewPaint(){
 }
 function snowPreviewProfile(host){
  if(!snowPreviewEnabled()||!host)return;
- const awards=document.createElement("button");awards.type="button";awards.id="creatorAwardsButton";awards.className="secondary profile-action";awards.textContent="Awards";awards.onclick=()=>void openAwards();host.append(awards);
+ const awards=document.createElement("button");awards.type="button";awards.id="creatorAwardsButton";awards.className="secondary profile-action";awards.textContent="Personal Awards";awards.onclick=()=>void openAwards();host.append(awards);
  const how=document.createElement("button");how.type="button";how.id="creatorHowButton";how.className="secondary profile-action";how.textContent="How it works";how.onclick=openCreatorHelp;host.append(how);
  const data=snowPreviewData||snowPreviewRead(state.session.user.id);if(data.incoming?.length){const wipe=document.createElement("button");wipe.type="button";wipe.className="secondary profile-action";wipe.textContent="Wipe snow off";wipe.onclick=snowPreviewShowIncoming;host.append(wipe);}
 }
@@ -2526,7 +2519,7 @@ const releaseAnnouncementSlides=()=>[
  creatorHelpSlide("cal","See the snowball in the top bar? Tap it to challenge your fellow elves to a snowball fight!","releasesnow"),
  creatorHelpSlide("ad","Touch the snowball, slide your finger to aim, then release to throw at the crosshair. Try to catch an elf before they duck behind the snow!","snowthrow"),
  creatorHelpSlide("cal","You can earn five snowballs for a completed official event and two for a successful practice. Come back each day for a daily snowball bonus, growing as you build your streak."),
- creatorHelpSlide("ad","There's also a new collection of Elflympics Awards! Discover them in Standings or Profile, earn badges as you play, and see how much of your collection you've completed.","releaseawards"),
+ creatorHelpSlide("ad","Discover Personal Awards in Standings or Profile and collect badges as you play!","releaseawards"),
  creatorHelpSlide("cal","Ready to explore? Tap Update app to get all the new features. Your existing progress and results will stay right where they are.")
 ];
 const releaseAnnouncementKey=owner=>"elflympics-release-announcement:"+RELEASE_ANNOUNCEMENT_ID+":"+owner;
