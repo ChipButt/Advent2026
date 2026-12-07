@@ -261,7 +261,7 @@ function snowPreviewProfile(host){
 }
 async function snowPreviewSimulateIncoming(){
  if(!snowPreviewEnabled())return;const owner=state.session.user.id;
- try{const rows=await api("overall_standings?select=player_id,display_name&order=position.asc",{expectedOwner:owner});if(!snowPreviewEnabled()||state.session.user.id!==owner)return;
+ try{const rows=await api("overall_standings?select=player_id,display_name,avatar_config,team_flag&order=position.asc",{expectedOwner:owner});if(!snowPreviewEnabled()||state.session.user.id!==owner)return;
  const others=(rows||[]).filter(p=>p.player_id&&p.player_id!==owner);if(!others.length){toast("No other competitors are available.");return;}
  const sender=others[Math.floor(Math.random()*others.length)],data=snowPreviewData||snowPreviewRead(owner),recent=Array.isArray(data.recentIds)?data.recentIds:[];
  const config=state.profile?.avatar_config||{},samples=await snowPreviewCoverageHits(config,activeTeamFlag());
@@ -274,7 +274,7 @@ async function snowPreviewSimulateIncoming(){
  const head=candidates.filter(q=>q.group==="head"),first=head.find(q=>q.x<155&&q.x>120&&q.y>90)||head[0]||candidates[0];
  const spot=prior.length?[...candidates].sort((a,b)=>gap(b)-gap(a))[0]:first;
  const incoming=Array.isArray(latest.incoming)?latest.incoming:[];
- const next={...latest,hits:{...latest.hits,[owner]:[...prior,{...spot,seed:Math.floor(Math.random()*2147483647)}].slice(-60)},recentIds:[sender.player_id,...(latest.recentIds||[]).filter(id=>id!==sender.player_id)].slice(0,20),incoming:[...incoming,{key,name:sender.display_name||"An elf",id:sender.player_id}].slice(-20)};
+ const next={...latest,hits:{...latest.hits,[owner]:[...prior,{...spot,seed:Math.floor(Math.random()*2147483647)}].slice(-60)},recentIds:[sender.player_id,...(latest.recentIds||[]).filter(id=>id!==sender.player_id)].slice(0,20),incoming:snowIncomingGroups([...incoming,{key,name:sender.display_name||"An elf",id:sender.player_id,avatar:sender.avatar_config,flag:sender.team_flag||null,count:1}])};
  snowPreviewDrop();snowPreviewWrite(owner,next);updateAuthUI();snowPreviewRefreshArtwork();
  }catch(_){toast("Unable to simulate a snowball. Try again.");}
 }
@@ -322,12 +322,28 @@ function snowPreviewOpenCoverage(){
  $("snowCoverageClose").onclick=()=>snowCoverageDialog.close();
  if(!snowCoverageDialog.open)snowCoverageDialog.showModal();void paint();
 }
+function snowIncomingGroups(entries){
+ const groups=new Map();
+ for(const entry of Array.isArray(entries)?entries:[]){
+  if(!entry||!entry.name)continue;
+  const id=entry.id||"name:"+entry.name,previous=groups.get(id);
+  const count=Number.isSafeInteger(entry.count)&&entry.count>0?entry.count:1;
+  groups.set(id,{...previous,...entry,count:(previous?.count||0)+count});
+ }
+ return [...groups.values()];
+}
 function snowPreviewShowIncoming(){
  if(!snowPreviewEnabled())return;
  const owner=state.session.user.id,data=snowPreviewData||snowPreviewRead(owner);if(!data.incoming?.length)return;
  if(!snowNotice){snowNotice=document.createElement("dialog");snowNotice.id="snowPreviewNotice";snowNotice.className="dialog";document.body.append(snowNotice);}
- const names=[...new Set(data.incoming.map(x=>x.name))].join(", ");
- snowNotice.innerHTML='<div class="modal"><div class="auth-modal-scroll"><h2>You’ve been snowballed by</h2><div class="snow-notice-sender" style="font-size:clamp(22px,6vw,32px);font-weight:900;text-align:center;line-height:1.1;margin:8px 0">'+clean(names)+'</div><div class="snow-notice-portrait">'+portraitMarkup(state.profile?.avatar_config,"avatar-large",activeTeamFlag(),owner)+'</div><button class="primary full" type="button" id="snowWipe">Wipe snow off</button><button class="secondary full" type="button" id="snowLater" style="margin-top:8px">Leave the evidence</button></div></div>';
+ const senders=snowIncomingGroups(data.incoming),roster=new Map((state.standings||[]).map(row=>[row.player_id,row]));
+ const rows=senders.map(sender=>{
+  const profile=roster.get(sender.id),name=profile?.display_name||sender.name;
+  const avatar=portraitMarkup(profile?.avatar_config??sender.avatar??null,"snow-notice-sender-avatar",profile?.team_flag??sender.flag??null,sender.id||null);
+  return '<li class="snow-notice-row"><div class="snow-notice-person">'+avatar+'<strong>'+clean(name)+'</strong></div><span class="snow-notice-count" aria-label="'+sender.count+' snowball '+(sender.count===1?'hit':'hits')+'"><img src="./assets/elflympics-ui/snowball-icon.png" alt="" aria-hidden="true"><span>'+sender.count+'</span></span></li>';
+ }).join("");
+ snowNotice.innerHTML='<div class="modal"><div class="auth-modal-scroll snow-notice-body"><h2 class="snow-notice-headline">You’ve been snowballed!</h2><p class="snow-notice-by">by</p><ul class="snow-notice-senders" aria-label="Snowball senders">'+rows+'</ul><div class="snow-notice-portrait">'+portraitMarkup(state.profile?.avatar_config,"avatar-large",activeTeamFlag(),owner)+'</div><button class="primary full" type="button" id="snowWipe">Wipe snow off</button><button class="secondary full" type="button" id="snowLater" style="margin-top:8px">Leave the evidence</button></div></div>';
+
  $("snowLater").onclick=()=>snowNotice.close();
  $("snowWipe").onclick=()=>{if(!snowPreviewEnabled()||state.session.user.id!==owner)return;const latest=snowPreviewData||snowPreviewRead(owner),hits={...latest.hits};delete hits[owner];snowPreviewDrop();snowPreviewWrite(owner,{...latest,hits,incoming:[]});snowNotice.close();updateAuthUI();snowPreviewRefreshArtwork();};
  if(!snowNotice.open)snowNotice.showModal();
