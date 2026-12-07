@@ -231,24 +231,17 @@ const snowPreviewKey="elflympics-private-snow-v1:";
 let snowFrameOwner=null,snowPreviewData=null,snowFrame=null,snowOpenSerial=0,snowOpening=false,snowNoticeSeen='',snowNotice=null,snowCoverageDialog=null,snowCoverageSerial=0;
 function snowPreviewEnabled(){return !workshop&&!!state.session?.user?.id&&state.session.user.app_metadata?.elf_snowball_preview===true&&!familyAuthPending&&!moderationLocked();}
 
-/* Creator-only award collection. Preview selections never modify live scores or rewards. */
+/* Creator-only award collection. Preview progress never modifies live scores or rewards. */
 const awardsDirectory="./assets/elf-awards/";
 const awardUnits={events:"official events completed",fashion:"outfit changes",practice:"successful practices",sniper:"snowballs landed",magnet:"snowballs received",streak:"consecutive days",podium:"event podiums",gold:"event wins"};
 let awardCatalogue=null,awardPreviewOwner=null,awardMetrics=null,awardTest=false,awardLoadSerial=0,awardReturnView="profile";
 function awardOwner(){return snowPreviewEnabled()?state.session.user.id:null;}
 function awardReset(){awardLoadSerial++;awardPreviewOwner=null;awardMetrics=null;awardTest=false;}
-function awardKey(c,a){return c.id+":"+a.milestone;}
-function awardStorageKey(owner,test){return "elflympics-awards-private:"+owner+(test?":test":":earned");}
-function awardFeatured(){
- const owner=awardOwner();if(!owner||owner!==awardPreviewOwner||!awardCatalogue)return null;
- try{const k=localStorage.getItem(awardStorageKey(owner,awardTest));for(const c of awardCatalogue)for(const a of c.awards)if(awardKey(c,a)===k&&(awardTest||Number(awardMetrics?.[c.id]||0)>=a.milestone))return {c,a};}catch(_){}
- return null;
-}
 function awardArtwork(a){return awardsDirectory+a.file;}
 function awardStyle(){
  if($("elfAwardsStyle"))return;
  const st=document.createElement("style");st.id="elfAwardsStyle";st.textContent=`
- #awardsView[hidden],#elfAwardsEntry[hidden],#awardFeatureButton[hidden]{display:none!important}
+ #awardsView[hidden],#elfAwardsEntry[hidden]{display:none!important}
  #elfAwardsEntry{margin:12px 0 18px}
  .awards-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
  .award-collection{margin:0 0 16px;padding:15px}
@@ -259,12 +252,8 @@ function awardStyle(){
  .award-tile img{display:block;width:100%;max-width:118px;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 2px 3px #25463745)}
  .award-tile.locked img{filter:grayscale(1);opacity:.43}
  .award-tile.earned img{filter:drop-shadow(0 2px 4px #bd8b2b77)}
- .award-tile.featured{border:2px solid #d1a83c;background:#ffedb32b}
  .award-tile span{font-size:.7rem;line-height:1.15;font-weight:750;overflow-wrap:anywhere}
  .award-tile small{font-size:.65rem;line-height:1.15}
- .award-profile-feature{display:flex;align-items:center;gap:8px;justify-content:center;margin:8px 0}
- .award-profile-feature img{width:76px;height:76px;object-fit:contain}
- .award-profile-feature span{font-size:.8rem;font-weight:700}
  .award-detail img{width:min(65vw,220px);height:auto;margin:auto;display:block}
  .award-detail h2,.award-detail p{text-align:center}
  @media(min-width:650px){.award-grid{grid-template-columns:repeat(5,minmax(0,1fr));}}
@@ -277,23 +266,6 @@ function awardEntryPaint(){
  if(button)button.hidden=!awardOwner();
  if(awardPreviewOwner&&awardPreviewOwner!==awardOwner())awardReset();
  if(!awardOwner()&&state.view==="awards"){show("home");return;}
-}
-function awardProfilePaint(){
- const identity=$("profileContent")?.querySelector(".competitor-identity");if(!identity)return;
- identity.querySelector(".award-profile-feature")?.remove();
- const owner=awardOwner();if(!owner)return;
- if(awardPreviewOwner!==owner||!awardMetrics||!awardCatalogue){
-  let saved=false;try{saved=!!localStorage.getItem(awardStorageKey(owner,false));}catch(_){}
-  if(saved&&state.view!=="awards"&&awardPreviewOwner!==owner){
-   awardReset();awardPreviewOwner=owner;const serial=++awardLoadSerial;
-   Promise.all([awardCatalogue||fetch(awardsDirectory+"catalogue.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("Catalogue unavailable");return r.json();}),awardReadMetrics(owner)]).then(([c,m])=>{if(serial!==awardLoadSerial||awardOwner()!==owner)return;awardCatalogue=c;awardMetrics=m;awardProfilePaint();}).catch(()=>{if(serial===awardLoadSerial)awardReset();});
-  }return;
- }
- const selected=awardFeatured();if(!selected)return;
- const feature=document.createElement("div");feature.className="award-profile-feature";
- const img=document.createElement("img");img.src=awardArtwork(selected.a);img.alt=selected.a.name;
- const label=document.createElement("span");label.textContent=selected.a.name+(awardTest?" · Preview":"");
- feature.append(img,label);identity.append(feature);
 }
 async function awardReadMetrics(owner){
  const current={events:new Set((state.attempts||[]).filter(a=>a.status==="finished"&&a.result!=null).map(a=>a.event_day)).size,fashion:0,practice:0,sniper:0,magnet:0,streak:0,podium:0,gold:0};
@@ -321,24 +293,24 @@ async function openAwards(){
 }
 function awardRender(){
  const owner=awardOwner(),host=$("awardContent");if(!owner||owner!==awardPreviewOwner||!host||!awardCatalogue||!awardMetrics)return;
- const chosen=awardFeatured(),total=awardCatalogue.reduce((n,c)=>n+c.awards.filter(a=>awardTest||Number(awardMetrics[c.id]||0)>=a.milestone).length,0);
+ const total=awardCatalogue.reduce((n,c)=>n+c.awards.filter(a=>awardTest||Number(awardMetrics[c.id]||0)>=a.milestone).length,0);
  host.replaceChildren();
  const summary=document.createElement("div");summary.className="awards-summary";
  const count=document.createElement("strong");count.textContent=total+" / 51 awards"+(awardTest?" · Test mode":"");
- const toggle=document.createElement("button");toggle.type="button";toggle.className="secondary";toggle.textContent=awardTest?"Show real progress":"Test all earned";toggle.onclick=()=>{if(awardOwner()!==owner)return;awardTest=!awardTest;awardRender();awardProfilePaint();};
+ const toggle=document.createElement("button");toggle.type="button";toggle.className="secondary";toggle.textContent=awardTest?"Show real progress":"Test all earned";toggle.onclick=()=>{if(awardOwner()!==owner)return;awardTest=!awardTest;awardRender();};
  summary.append(count,toggle);host.append(summary);
- const note=document.createElement("p");note.className="tiny";note.textContent=awardTest?"Private test: selections are not real awards.":"Private preview: official events and current podium results only; new activity tracking is not active.";host.append(note);
+ const note=document.createElement("p");note.className="tiny";note.textContent=awardTest?"Private test: these are not real earned awards.":"Private preview: official events and current podium results only; new activity tracking is not active.";host.append(note);
  for(const c of awardCatalogue){
   const card=document.createElement("section");card.className="profile-card award-collection";
   const title=document.createElement("h2");title.textContent=c.name;
   const progress=document.createElement("p");progress.className="award-progress";progress.textContent=(awardTest?c.awards.at(-1).milestone:Number(awardMetrics[c.id]||0))+" "+awardUnits[c.id];
   const grid=document.createElement("div");grid.className="award-grid";
   for(const a of c.awards){
-   const earned=awardTest||Number(awardMetrics[c.id]||0)>=a.milestone,featured=chosen&&awardKey(chosen.c,chosen.a)===awardKey(c,a);
-   const button=document.createElement("button");button.type="button";button.className="award-tile "+(earned?"earned":"locked")+(featured?" featured":"");button.setAttribute("aria-label",a.name+", "+a.milestone+" "+awardUnits[c.id]+", "+(featured?"featured":earned?"earned":"locked"));
+   const earned=awardTest||Number(awardMetrics[c.id]||0)>=a.milestone;
+   const button=document.createElement("button");button.type="button";button.className="award-tile "+(earned?"earned":"locked");button.setAttribute("aria-label",a.name+", "+a.milestone+" "+awardUnits[c.id]+", "+(earned?"earned":"locked"));
    const img=document.createElement("img");img.src=awardArtwork(a);img.alt="";img.loading="lazy";img.decoding="async";
    const name=document.createElement("span");name.textContent=a.name;
-   const requirement=document.createElement("small");requirement.textContent=featured?"Featured":a.milestone+" · "+(earned?"Earned":"Locked");
+   const requirement=document.createElement("small");requirement.textContent=a.milestone+" · "+(earned?"Earned":"Locked");
    button.append(img,name,requirement);button.onclick=()=>awardDetail(c,a,earned,owner);grid.append(button);
   }
   card.append(title,progress,grid);host.append(card);
@@ -347,11 +319,9 @@ function awardRender(){
 function awardDetail(c,a,earned,owner){
  if(awardOwner()!==owner)return;
  let d=$("awardDetailDialog");if(d)d.remove();
- d=document.createElement("dialog");d.id="awardDetailDialog";d.className="dialog";d.innerHTML='<div class="modal award-detail"><img alt=""><h2></h2><p></p><button type="button" class="primary full" id="awardFeatureButton"></button><button type="button" class="secondary full" id="awardDetailClose">Close</button></div>';
+ d=document.createElement("dialog");d.id="awardDetailDialog";d.className="dialog";d.innerHTML='<div class="modal award-detail"><img alt=""><h2></h2><p></p><button type="button" class="secondary full" id="awardDetailClose">Close</button></div>';
  d.querySelector("img").src=awardArtwork(a);d.querySelector("h2").textContent=a.name;d.querySelector("p").textContent=a.milestone+" "+awardUnits[c.id]+" · "+(earned?"Earned":"Locked");
- document.body.append(d);const feature=$("awardFeatureButton");feature.hidden=!earned;const selected=awardFeatured();const isFeatured=selected&&awardKey(selected.c,selected.a)===awardKey(c,a);
- feature.textContent=isFeatured?"Remove from profile":"Display on my profile";
- feature.onclick=()=>{if(awardOwner()!==owner||(!awardTest&&Number(awardMetrics?.[c.id]||0)<a.milestone))return;try{const k=awardStorageKey(owner,awardTest);if(isFeatured)localStorage.removeItem(k);else localStorage.setItem(k,awardKey(c,a));}catch(_){}d.close();awardRender();awardProfilePaint();};
+ document.body.append(d);
  $("awardDetailClose").onclick=()=>d.close();d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();
 }
 
@@ -942,7 +912,6 @@ function renderProfile(){
  if(workshop||(!familyChild()&&state.session?.user?.email)){const change=document.createElement("button");change.type="button";change.className="secondary profile-action";change.id="profileChangePassword";change.textContent="Change Password";change.onclick=openChangePassword;el.querySelector(".competitor-actions").append(change);}
  window.ElfNotifications?.mount(el.querySelector(".competitor-actions"));
  snowPreviewProfile(el.querySelector(".competitor-actions"));
- awardProfilePaint();
  addFamilyProfileControls(el);
  if(!workshop&&!familyDevice){const foot=document.createElement("div");foot.className="profile-session-actions";foot.innerHTML='<button type="button" class="text-button" id="signOut">Sign out</button>';el.append(foot);$("signOut").onclick=()=>void profileSignOut();}
 }
@@ -2548,7 +2517,7 @@ const releaseAnnouncementSlides=()=>[
  creatorHelpSlide("cal","See the snowball in the top bar? Tap it to challenge your fellow elves to a snowball fight!","releasesnow"),
  creatorHelpSlide("ad","Touch the snowball, slide your finger to aim, then release to throw at the crosshair. Try to catch an elf before they duck behind the snow!","snowthrow"),
  creatorHelpSlide("cal","You can earn five snowballs for a completed official event and three for a successful practice. Come back each day for a daily snowball bonus, growing as you build your streak."),
- creatorHelpSlide("ad","There's also a new collection of Elflympics Awards! Discover them in Standings, earn badges as you play, and choose your favourite to show on your profile.","releaseawards"),
+ creatorHelpSlide("ad","There's also a new collection of Elflympics Awards! Discover them in Standings or Profile, earn badges as you play, and see how much of your collection you've completed.","releaseawards"),
  creatorHelpSlide("cal","Ready to explore? Tap Update app to get all the new features. Your existing progress and results will stay right where they are.")
 ];
 const releaseAnnouncementKey=owner=>"elflympics-release-announcement:"+RELEASE_ANNOUNCEMENT_ID+":"+owner;
