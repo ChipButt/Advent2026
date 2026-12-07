@@ -4,8 +4,10 @@
   const N = 8;
   const launch=new URLSearchParams(location.search);
   const managed=launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1";
+  const eventDemo=launch.get("elfDemo")==="1", eventRules=managed||eventDemo;
   const official=managed&&launch.get("elfMode")==="official";
-  const RACE_MOVES=24, ICE_BONUS=1000;
+  const RACE_MOVES=24, MISSION_BONUS=1000;
+  function dailyChallenge(date){let hash=2166136261;for(const c of "sweets-mission:"+date)hash=Math.imul(hash^c.charCodeAt(0),16777619)>>>0;return hash%LEVELS.length;}
   let seed=0, reported=false;
   document.body.classList.toggle("elf-managed",managed);
   document.body.classList.toggle("elf-embedded",managed&&window.parent!==window);
@@ -165,7 +167,7 @@
     if(official&&generation>0)return;
     generation++;
     if(official){seed=2166136261;for(const c of (launch.get("elfRaceDate")||"snowy-sweets"))seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0;}
-    if(managed){index=3;reported=false;}
+    if(eventRules){index=official?dailyChallenge(launch.get("elfRaceDate")||"snowy-sweets"):Math.floor(Math.random()*LEVELS.length);reported=false;}
     currentLevel=Math.max(0,Math.min(LEVELS.length-1,index));
     settings.last=currentLevel;save();
     const config=LEVELS[currentLevel];
@@ -178,12 +180,12 @@
       }
     }
     goal=goalAmount(config);
-    progress=0;moves=managed?RACE_MOVES:config.moves;score=0;selected=-1;touch=null;mode="playing";
+    progress=0;moves=eventRules?RACE_MOVES:config.moves;score=0;selected=-1;touch=null;mode="playing";
     hideAll();render();updateHUD();
   }
   function updateHUD() {
     const level=LEVELS[currentLevel];
-    $("levelNumber").textContent=managed?"07":String(currentLevel+1).padStart(2,"0");
+    $("levelNumber").textContent=eventRules?"07":String(currentLevel+1).padStart(2,"0");
     $("movesValue").textContent=moves;
     const scoreNode=$("scoreValue");
     const lastScore=Number(scoreNode.dataset.previousScore||0);
@@ -202,9 +204,9 @@
     $("missionLabel").textContent=label;
     $("missionIcon").src=level.kind==="collect"?ART[level.target]:level.kind==="ice"?GLASS:ART[0];
     $("movesValue").classList.toggle("lowMoves",moves<=5);
-    $("missionProgress").textContent=managed&&progress>=goal?"BONUS EARNED":level.kind==="ice"?Math.max(0,goal-progress)+" ICE HITS LEFT":progress.toLocaleString("en-GB")+" / "+goal.toLocaleString("en-GB");
+    $("missionProgress").textContent=eventRules&&progress>=goal?"BONUS EARNED":level.kind==="ice"?Math.max(0,goal-progress)+" ICE HITS LEFT":progress.toLocaleString("en-GB")+" / "+goal.toLocaleString("en-GB");
     $("missionFill").style.width=(Math.min(1,progress/goal)*100)+"%";
-    if(managed)return;
+    if(eventRules)return;
     const thresholds=[0.35,0.65,0.9];
     thresholds.forEach((ratio,i)=>{
       const star=$("star"+(i+1)),earned=progress>=goal*ratio;
@@ -761,15 +763,15 @@
     }while((groups.length>0) && chain<40);
     if(currentGeneration!==generation)return;
     render();updateHUD();
-    if(!managed&&progress>=goal && !REDUCED_MOTION){
+    if(!eventRules&&progress>=goal && !REDUCED_MOTION){
       // Let the winning clear visibly land before opening the result sheet.
       await sleep(MOTION.celebrate);
       if(currentGeneration!==generation)return;
     }
-    if(!managed&&progress>=goal){
+    if(!eventRules&&progress>=goal){
       finish(true);
     }else if(moves<=0){
-      finish(managed&&progress>=goal);
+      finish(eventRules&&progress>=goal);
     }else{
       mode="playing";
       if(!findMove(board)){
@@ -785,7 +787,7 @@
   }
   function finish(won){
     if(managed&&reported)return;
-    if(managed){reported=true;if(progress>=goal)score+=ICE_BONUS;}
+    if(eventRules){reported=true;if(progress>=goal)score+=MISSION_BONUS;}
     mode=won?"won":"lost";
     settings.best=Math.max(settings.best,score);
     settings.levelBest[currentLevel]=Math.max(settings.levelBest[currentLevel]||0,score);
@@ -801,7 +803,7 @@
     $("resultScore").textContent=score.toLocaleString("en-GB");
     $("resultBest").textContent=settings.levelBest[currentLevel].toLocaleString("en-GB");
     $("resultMessage").textContent=won?"Goal cleared with "+moves+" moves left!":"You were "+Math.max(0,goal-progress).toLocaleString("en-GB")+" away from the goal.";
-    if(managed)$("resultMessage").textContent=progress>=goal?"Ice cleared: +1,000 bonus points!":"All 24 moves used.";
+    if(eventRules)$("resultMessage").textContent=progress>=goal?"Challenge complete: +1,000 bonus points!":"All 24 moves used.";
     $("resultPrimaryLabel").textContent=won?(currentLevel===LEVELS.length-1?"All Levels Complete":"Next Level"):"Try Again";
     if(won){tone(760,.16);setTimeout(()=>tone(960,.22),130);}
     else tone(190,.26,"triangle");
@@ -946,7 +948,7 @@
   startLevel(Math.min(LEVELS.length-1,Math.max(0,Number(settings.last)||0)));
   $("startSheet").classList.add("show");
   $("playButton").textContent=managed?"Start 24-move run":"Play Level "+(currentLevel+1);
-  if(managed){$("levelPicker").disabled=true;$("levelPicker").querySelector("small").textContent="EVENT";$("startSheet").querySelector("p").textContent="Make as many matches as you can in 24 moves. Clear every ice tile for a 1,000-point bonus.";}
+  if(eventRules){$("levelPicker").disabled=true;$("levelPicker").querySelector("small").textContent="EVENT";$("startSheet").querySelector("p").textContent="Make as many matches as you can in 24 moves. Complete the challenge shown above the board for a 1,000-point bonus."; }
   document.querySelectorAll(".splashPieces img").forEach((img,i)=>img.src=ART[[0,1,4,5][i]]);
   $("soundLabel").textContent="Sound "+(settings.sound?"On":"Off");
   $("soundButton").querySelector("img").src="../assets/gamebox/kenney/icons/Game Icons/White/2x/"+(settings.sound?"audioOn":"audioOff")+".png";
@@ -955,5 +957,5 @@
     const img=new Image();img.src=artwork;
   }
 
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#playButton");await d.wait(180);const pair=findMove(board);if(!pair)throw Error("No match available");await d.say("Tap a sweet to select it.",cellAt(pair[0]));await d.tapAction(cellAt(pair[0]),()=>clickCell(pair[0]));await d.say("Tap the neighbouring sweet to swap them and make a row of three.",cellAt(pair[1]));await d.tapAction(cellAt(pair[1]),()=>clickCell(pair[1]));while(mode==="busy")await d.wait(80);await d.wait(300);await d.say("See how the matching sweets disappear and new ones fall down?");const nextPair=findMove(board);if(nextPair&&mode==="playing"){await d.say("You can also swipe a sweet towards its neighbour.",cellAt(nextPair[0]));await d.gesture(cellAt(nextPair[0]),cellAt(nextPair[0]),cellAt(nextPair[1]),330);while(mode==="busy")await d.wait(80)}await d.say("Make as many matches as you can in 24 moves. Clear all the ice for a 1,000-point bonus.");});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#playButton");await d.wait(180);const pair=findMove(board);if(!pair)throw Error("No match available");await d.say("Tap a sweet to select it.",cellAt(pair[0]));await d.tapAction(cellAt(pair[0]),()=>clickCell(pair[0]));await d.say("Tap the neighbouring sweet to swap them and make a row of three.",cellAt(pair[1]));await d.tapAction(cellAt(pair[1]),()=>clickCell(pair[1]));while(mode==="busy")await d.wait(80);await d.wait(300);await d.say("See how the matching sweets disappear and new ones fall down?");const nextPair=findMove(board);if(nextPair&&mode==="playing"){await d.say("You can also swipe a sweet towards its neighbour.",cellAt(nextPair[0]));await d.gesture(cellAt(nextPair[0]),cellAt(nextPair[0]),cellAt(nextPair[1]),330);while(mode==="busy")await d.wait(80)}await d.say("Check your challenge above the board. It could be collecting sweets, clearing ice or reaching a score.",$("missionLabel"));await d.say("You have 24 moves. Complete your challenge for 1,000 bonus points, and keep matching to build your score.",$("missionProgress"));});
 })();
