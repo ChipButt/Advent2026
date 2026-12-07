@@ -140,6 +140,7 @@ create or replace function elf_admin_private.winter_sync() returns jsonb languag
  values(a,awards->'earned',case when jsonb_array_length(awards->'earned')=0 then now() else null end)
  on conflict(player_id) do nothing;
  return awards||jsonb_build_object('initial_collection',(select initial_awards from elf_admin_private.winter_collection_reveals where player_id=a and revealed_at is null),'enabled',true,'balance',coalesce((select balance from elf_admin_private.snowball_wallets where player_id=a),0),'streak',coalesce(st,0),'server_time',now(),'daily_gift',(select jsonb_build_object('kind',kind,'source',source,'amount',amount,'streak',coalesce(st,0)) from elf_admin_private.winter_credits where player_id=a and shown_at is null and ((kind='visit' and source=d::text) or (kind='starter' and (created_at at time zone 'Europe/London')::date=d)) order by case when kind='starter' then 0 else 1 end limit 1),
+ 'event_rewards',coalesce((select jsonb_agg(jsonb_build_object('kind',kind,'source',source,'amount',amount) order by created_at,kind,source) from elf_admin_private.winter_credits where player_id=a and kind in ('practice','official') and shown_at is null),'[]'::jsonb),
  'hits',coalesce((select jsonb_object_agg(target,splats) from (select target,jsonb_agg(hit order by created_at) splats from (select target,hit,created_at,row_number() over(partition by target order by created_at desc) n from elf_admin_private.winter_shots where hit is not null and wiped_at is null) h where n<=60 group by target) z),'{}'::jsonb),
  'incoming',coalesce((select jsonb_agg(jsonb_build_object('id',sender,'name',display_name,'count',n,'key',latest) order by latest desc) from (select s.sender,p.display_name,count(*) n,max(s.resolved_at) latest from elf_admin_private.winter_shots s join public.profiles p on p.id=s.sender where s.target=a and s.hit is not null and s.seen_at is null and s.wiped_at is null group by s.sender,p.display_name) i),'[]'::jsonb),
  'featured_all',coalesce((select jsonb_object_agg(player_id,jsonb_build_object('collection',collection,'milestone',milestone)) from elf_admin_private.winter_featured),'{}'::jsonb));
@@ -285,3 +286,17 @@ end $$;
 create or replace function public.elf_winter_preview_collection() returns jsonb language sql stable set search_path='' as $$ select elf_admin_private.winter_preview_collection() $$;
 revoke all on function elf_admin_private.winter_preview_collection(),public.elf_winter_preview_collection() from public,anon,authenticated;
 grant execute on function elf_admin_private.winter_preview_collection(),public.elf_winter_preview_collection() to authenticated;
+
+-- Acknowledge only the current competitor's already credited practice/official rewards.
+create or replace function elf_admin_private.winter_ack_rewards(p_rewards jsonb) returns boolean language plpgsql security definer set search_path='' as $$
+declare a uuid:=elf_admin_private.winter_actor();
+begin
+ if jsonb_typeof(p_rewards) is distinct from 'array' then return false; end if;
+ if jsonb_array_length(p_rewards)>500 then return false; end if;
+ update elf_admin_private.winter_credits c set shown_at=coalesce(c.shown_at,now())
+ where c.player_id=a and c.kind in ('practice','official') and exists (select 1 from jsonb_array_elements(p_rewards) q where q->>'kind'=c.kind and q->>'source'=c.source);
+ return true;
+end $$;
+create or replace function public.elf_winter_ack_rewards(p_rewards jsonb) returns boolean language sql set search_path='' as $$ select elf_admin_private.winter_ack_rewards(p_rewards) $$;
+revoke all on function elf_admin_private.winter_ack_rewards(jsonb),public.elf_winter_ack_rewards(jsonb) from public,anon,authenticated;
+grant execute on function elf_admin_private.winter_ack_rewards(jsonb),public.elf_winter_ack_rewards(jsonb) to authenticated;

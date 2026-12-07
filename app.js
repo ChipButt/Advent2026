@@ -274,7 +274,7 @@ async function deliverWinterPractices(owner){
    if(ok===true||ok===false)winterForget(winterPracticePrefix,winterPracticeMemory,p);
   }catch(_){break;}
  }}finally{winterPracticeBusy=false;}
- if(count&&winterCurrent(owner))toast("+"+(count*2)+" snowballs");
+ // Server-confirmed practice credits are animated together after leaving the event.
 }
 async function queueWinterPractice(r){
  const owner=r.practiceOwner;
@@ -337,11 +337,12 @@ async function winterRefresh(force=false){
  await winterSync(force);if(!document.hidden){
   const owner=state.session?.user?.id;
   if(owner&&!releaseAnnouncementSeen(owner)&&releaseManifestOwner!==owner){if(releaseCheck)await releaseCheck;if(releaseManifestOwner!==owner)await checkRelease(true);}
-  paintReleaseUpdate();if(releaseIntro||releaseAnnouncementPending(owner))return;await dailyGiftPump();void scanAwards(force);
+  paintReleaseUpdate();if(releaseIntro||releaseAnnouncementPending(owner))return;await dailyGiftPump();void ackEventRewards(owner);void eventRewardPump();void scanAwards(force);
  }
 }
 
 let dailyGiftDialog=null,dailyGiftOpening=false,dailyGiftOwner=null,dailyGiftVisual=null,updateJourneyPreview=null;
+let eventRewardVisual=null,eventRewardAckFlight=null,eventRewardAckAt=0;
 const dailyGiftPreviewKey=owner=>"elflympics-creator-daily-gift-preview-v3:"+owner;
 const dailyGiftAcks=new Map(),dailyGiftSeenMemory=new Set();
 const giftKey=(owner,g)=>"elflympics-daily-gift-v1:"+owner+":"+g.kind+":"+g.source;
@@ -354,12 +355,58 @@ async function ackDailyGift(owner,g){
   const data=winterSnapshot(owner);if(data?.daily_gift?.source===g.source&&data.daily_gift.kind===g.kind)data.daily_gift=null;
  }}catch(_){}finally{dailyGiftAcks.delete(key);}
 }
-function giftSafe(owner){return winterCurrent(owner)&&introCompleteFor(state.session.user)&&snowPreviewEnabled()&&!document.hidden&&!state.race&&!awardPlaying&&!creatorTour&&!snowOpening&&!dailyGiftVisual&&state.view!=="snowball"&&!document.querySelector("dialog[open]");}
+function giftSafe(owner){return !eventRewardVisual&&winterCurrent(owner)&&introCompleteFor(state.session.user)&&snowPreviewEnabled()&&!document.hidden&&!state.race&&!awardPlaying&&!creatorTour&&!snowOpening&&!dailyGiftVisual&&state.view!=="snowball"&&!document.querySelector("dialog[open]");}
 function pendingDailyGift(owner){const g=winterSnapshot(owner)?.daily_gift;return !!(g&&Number.isInteger(g.amount)&&g.amount>0&&g.amount<=5&&!giftSeen(giftKey(owner,g)));}
+function eventRewardMain(){return ["home","events","standings","profile"].includes(state.view);}
+function eventRewardKey(owner,r){return "elflympics-event-snowball-reward-v1:"+owner+":"+r.kind+":"+r.source;}
+function eventRewardRows(owner){const rows=winterSnapshot(owner)?.event_rewards;const unique=new Map();for(const r of Array.isArray(rows)?rows:[]){if(!r||!["practice","official"].includes(r.kind)||!winterUUID(r.source)||!Number.isSafeInteger(r.amount)||r.amount!==(r.kind==="practice"?2:5))continue;unique.set(r.kind+":"+r.source,r);}return [...unique.values()];}
+function eventRewardPending(owner){return eventRewardRows(owner).filter(r=>!giftSeen(eventRewardKey(owner,r)));}
+function eventRewardTotal(rows){return rows.reduce((n,r)=>n+r.amount,0);}
+function eventRewardSafe(owner,active=false){
+ return !!owner&&winterCurrent(owner)&&snowPreviewEnabled()&&introCompleteFor(state.session.user)&&eventRewardMain()&&!document.hidden&&!state.race&&!awardPlaying&&!dailyGiftVisual&&!dailyGiftOpening&&!pendingDailyGift(owner)&&!releaseIntro&&!releaseAnnouncementPending(owner)&&!officialStartBusy&&!pendingOfficialSaves&&!winterPracticeBusy&&!winterShotBusy&&!snowOpening&&!familyBusyFlag&&!familyAuthPending&&!document.querySelector("dialog[open]")&&(active||!eventRewardVisual)&&!$("snowballButton")?.hidden;
+}
+async function ackEventRewards(owner,force=false){
+ if(!winterCurrent(owner)||!winterServerActive(owner)||eventRewardAckFlight||(!force&&Date.now()-eventRewardAckAt<15000))return;
+ const rows=eventRewardRows(owner).filter(r=>giftSeen(eventRewardKey(owner,r)));if(!rows.length)return;
+ eventRewardAckAt=Date.now();const flight=(async()=>{try{
+  for(let offset=0;offset<rows.length;offset+=500){if(!winterCurrent(owner))return;const batch=rows.slice(offset,offset+500).map(({kind,source})=>({kind,source}));
+   if(await winterRPC(owner,"elf_winter_ack_rewards",{p_rewards:batch},1)!==true)return;
+   const live=winterSnapshot(owner);if(live&&Array.isArray(live.event_rewards)){const keys=new Set(batch.map(r=>r.kind+":"+r.source));live.event_rewards=live.event_rewards.filter(r=>!keys.has(r.kind+":"+r.source));}
+  }
+ }catch(_){}finally{eventRewardAckFlight=null;}})();eventRewardAckFlight=flight;return flight;
+}
+async function eventRewardPump(){
+ const owner=state.session?.user?.id;if(!eventRewardSafe(owner))return;
+ const rows=eventRewardPending(owner),total=eventRewardTotal(rows);if(!total)return;
+ const visual={owner,rows,total,overlay:null};eventRewardVisual=visual;
+ const valid=()=>eventRewardVisual===visual&&eventRewardSafe(owner,true);
+ const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
+ const cover=document.createElement("div");cover.className="event-snowball-reward";cover.setAttribute("role","status");cover.setAttribute("aria-label",total+" snowballs earned");cover.style.cssText="position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;touch-action:none;overflow:hidden;pointer-events:auto;background:transparent;";
+ const stage=document.createElement("div");stage.style.cssText="position:relative;display:grid;place-items:center;width:clamp(104px,32vw,160px);aspect-ratio:1;isolation:isolate;pointer-events:none;";
+ const img=document.createElement("img");img.src="./assets/elflympics-ui/snowball-icon.png";img.alt="";img.style.cssText="width:100%;height:100%;object-fit:contain;grid-area:1/1;filter:drop-shadow(0 3px 12px #fff9);";
+ const number=document.createElement("strong");number.textContent="+"+total;number.style.cssText="grid-area:1/1;z-index:1;font:750 clamp(28px,9vw,44px)/1 Fredoka,system-ui,sans-serif;color:#173e2b;text-shadow:0 1px 2px #fff;";stage.append(img,number);
+ const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches||typeof stage.animate!=="function";
+ for(let n=0;n<8;n++){const star=document.createElement("i"),angle=(n/8)*Math.PI*2;star.setAttribute("aria-hidden","true");star.style.cssText="position:absolute;left:"+(50+Math.cos(angle)*53)+"%;top:"+(50+Math.sin(angle)*53)+"%;width:"+(n%2?7:11)+"px;aspect-ratio:1;background:#fff8d7;filter:drop-shadow(0 0 4px #f7d67b);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);transform:translate(-50%,-50%);opacity:.45;";stage.append(star);if(!reduce)star.animate([{opacity:0,scale:".6"},{opacity:.85,scale:"1.1"},{opacity:0,scale:".7"}],{duration:800,delay:n*70,iterations:2,fill:"both"});}
+ cover.append(stage);document.body.append(cover);visual.overlay=cover;
+ try{
+  if(!reduce)stage.animate([{transform:"scale(.65)",opacity:0},{transform:"scale(1.04)",opacity:1},{transform:"scale(1)",opacity:1}],{duration:330,easing:"ease-out",fill:"both"});
+  await wait(reduce?1050:1100);if(!valid())return;
+  const button=$("snowballButton"),dest=(button?.querySelector("img")||button)?.getBoundingClientRect(),from=stage.getBoundingClientRect();if(!dest?.width||!dest?.height||!from.width)return;
+  if(!reduce){const dx=dest.left+dest.width/2-from.left-from.width/2,dy=dest.top+dest.height/2-from.top-from.height/2,scale=Math.min(1,dest.width/from.width*.85);
+   const flight=stage.animate([{transform:"translate(0px,0px) scale(1)",opacity:1},{transform:"translate("+dx+"px,"+dy+"px) scale("+scale+")",opacity:1,offset:.94},{transform:"translate("+dx+"px,"+dy+"px) scale("+scale+")",opacity:0}],{duration:700,easing:"cubic-bezier(.3,.05,.2,1)",fill:"forwards"});
+   await Promise.race([flight.finished.catch(()=>{}),wait(900)]);
+  }
+  if(!valid())return;
+  for(const row of rows)giftMark(eventRewardKey(owner,row));
+  snowPreviewPaint();
+  if(!reduce&&typeof button.animate==="function")button.animate([{transform:"scale(1)"},{transform:"scale(1.13)"},{transform:"scale(1)"}],{duration:400,easing:"ease-out"});
+  void ackEventRewards(owner,true);
+ }finally{cover.remove();if(eventRewardVisual===visual)eventRewardVisual=null;snowPreviewPaint();awardPump();}
+}
 function giftDisplayBalance(owner,data){
  const preview=updateJourneyPreview;
  if(preview?.owner===owner&&preview.phase!=="intro")return preview.phase==="gift"?0:5;
- const balance=Number(data.balance)||0,visual=dailyGiftVisual;
+ const balance=Math.max(0,(Number(data.balance)||0)-eventRewardTotal(eventRewardPending(owner))),visual=dailyGiftVisual;
  if(visual?.owner===owner)return Math.max(0,balance-visual.amount);
  const gift=winterSnapshot(owner)?.daily_gift;
  if(gift&&Number.isInteger(gift.amount)&&gift.amount>0&&gift.amount<=5&&!giftSeen(giftKey(owner,gift)))return Math.max(0,balance-gift.amount);
@@ -599,6 +646,7 @@ async function scanAwards(force=false){
 }
 function awardPump(){
  if(updateJourneyPreview||awardPlaying||!awardQueue.length)return;
+ if(eventRewardVisual||(eventRewardMain()&&eventRewardPending(awardOwner()).length)){if(!awardPumpTimer)awardPumpTimer=setTimeout(()=>{awardPumpTimer=null;awardPump();},800);return;}
  if(dailyGiftDialog?.open||dailyGiftOpening||dailyGiftVisual||releaseIntro||pendingDailyGift(awardOwner())){if(!awardPumpTimer)awardPumpTimer=setTimeout(()=>{awardPumpTimer=null;awardPump();},800);return;}
  const owner=awardOwner();if(!owner){awardQueue=[];return;}
  if(document.hidden||state.race||document.querySelector("dialog[open]")||state.view==="snowball"||familyBusyFlag){if(!awardPumpTimer)awardPumpTimer=setTimeout(()=>{awardPumpTimer=null;awardPump();},800);return;}
@@ -835,7 +883,7 @@ function snowPreviewPaint(){
  $("snowballBalance").textContent=String(displayedBalance);
  button.setAttribute("aria-label",displayedBalance===0?"No snowballs left. Find out how to earn more":displayedBalance+" snowballs. Open Snowball Fight");
  button.setAttribute("aria-pressed",String(state.view==="snowball"));
- if(data.incoming?.length&&state.profile?.id===owner&&!updateJourneyPreview&&!dailyGiftOpening&&!dailyGiftDialog?.open&&!dailyGiftVisual&&!pendingDailyGift(owner)&&!snowOpening&&!state.race&&!awardPlaying&&!document.hidden&&!document.querySelector("dialog[open]")&&state.view!=="snowball"){const signature=owner+"|"+data.incoming.map(x=>x.key).join(",");if(snowNoticeSeen!==signature){snowNoticeSeen=signature;queueMicrotask(()=>{if(snowPreviewEnabled()&&state.session.user.id===owner&&!updateJourneyPreview&&!dailyGiftOpening&&!dailyGiftDialog?.open&&!dailyGiftVisual&&!pendingDailyGift(owner)&&!snowOpening&&!state.race&&!document.querySelector("dialog[open]"))snowPreviewShowIncoming();else snowNoticeSeen="";});}}
+ if(data.incoming?.length&&state.profile?.id===owner&&!eventRewardVisual&&!eventRewardPending(owner).length&&!updateJourneyPreview&&!dailyGiftOpening&&!dailyGiftDialog?.open&&!dailyGiftVisual&&!pendingDailyGift(owner)&&!snowOpening&&!state.race&&!awardPlaying&&!document.hidden&&!document.querySelector("dialog[open]")&&state.view!=="snowball"){const signature=owner+"|"+data.incoming.map(x=>x.key).join(",");if(snowNoticeSeen!==signature){snowNoticeSeen=signature;queueMicrotask(()=>{if(snowPreviewEnabled()&&state.session.user.id===owner&&!eventRewardVisual&&!eventRewardPending(owner).length&&!updateJourneyPreview&&!dailyGiftOpening&&!dailyGiftDialog?.open&&!dailyGiftVisual&&!pendingDailyGift(owner)&&!snowOpening&&!state.race&&!document.querySelector("dialog[open]"))snowPreviewShowIncoming();else snowNoticeSeen="";});}}
 }
 // These four tiles own their finish; generic frost-sprite rules must never repaint them.
 function applyProfileTileColours(host){
@@ -1123,6 +1171,7 @@ function show(view){
  document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===(view==="awards"?"standings":view)));
  snowPreviewPaint();
  window.scrollTo(0,0);
+ if(eventRewardMain())setTimeout(()=>void eventRewardPump(),0);
  if(view==="events"){renderCalendar();void loadEarlyAccess();}
  if(view==="home"){homeLastInteraction=Date.now();homeUnchanged=0;renderClubhouseEvent();void refreshHomeBoards(true);}else if(view==="standings"){homeLastInteraction=Date.now();renderStandings();void refreshFullStandings(true);}
 }
@@ -2799,7 +2848,7 @@ setInterval(()=>{if(document.hidden)return;void trackDailyVisit();void winterRef
 for(const type of ["pointerdown","keydown","touchstart"])document.addEventListener(type,()=>{const wasIdle=Date.now()-homeLastInteraction>600000;homeLastInteraction=Date.now();if(wasIdle){homeUnchanged=0;fullBoardUnchanged=0;eventBoardUnchanged=0;refreshVisibleBoards();}},{passive:true});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){if($("authDialog").open)updateAuthControls();homeLastInteraction=Date.now();homeUnchanged=0;refreshVisibleBoards();void trackDailyVisit();}});
 window.addEventListener("focus",()=>{homeLastInteraction=Date.now();refreshVisibleBoards();void trackDailyVisit();});
-document.addEventListener("close",()=>{setTimeout(refreshVisibleBoards,0);setTimeout(awardPump,0);},true);
+document.addEventListener("close",e=>{setTimeout(refreshVisibleBoards,0);setTimeout(awardPump,0);if(e.target.id==="eventDialog"&&!state.race&&eventRewardMain())setTimeout(()=>{if(eventRewardMain()&&!state.race&&!document.querySelector("dialog[open]"))void winterRefresh(true);},0);else setTimeout(()=>void eventRewardPump(),0);},true);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)void loadEarlyAccess();});
 window.addEventListener("focus",()=>void loadEarlyAccess());
 setInterval(()=>{if(!document.hidden)void loadEarlyAccess();},60000);
@@ -3020,7 +3069,7 @@ function gameRelease(g){
  return state.selected?.game?.key===g.key&&state.selected.release?state.selected.release:latestRelease||loadedRelease||"initial";
 }
 function updateSafe(){
- return !document.hidden&&state.view==="home"&&!state.race&&!awardPlaying&&!updateJourneyPreview&&!dailyGiftVisual&&!winterShotBusy&&!winterPracticeBusy&&!officialStartBusy&&!pendingOfficialSaves&&!familyBusyFlag&&!familyAuthPending&&!document.querySelector("dialog[open]")&&!location.hash.includes("access_token");
+ return !document.hidden&&state.view==="home"&&!state.race&&!awardPlaying&&!eventRewardVisual&&!updateJourneyPreview&&!dailyGiftVisual&&!winterShotBusy&&!winterPracticeBusy&&!officialStartBusy&&!pendingOfficialSaves&&!familyBusyFlag&&!familyAuthPending&&!document.querySelector("dialog[open]")&&!location.hash.includes("access_token");
 }
 const RELEASE_ANNOUNCEMENT_ID="winter-features-2026";
 let releaseButton=null,releaseAnnouncement=workshop?null:{id:RELEASE_ANNOUNCEMENT_ID,enabled:true},releaseManifestOwner=null;
