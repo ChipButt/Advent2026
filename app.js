@@ -598,14 +598,18 @@ function snowPreviewRead(owner){
 }
 function snowPreviewWrite(owner,data){if(winterServerActive(owner))return;try{localStorage.setItem(snowPreviewKey+owner,JSON.stringify(data));}catch(_){}}
 function snowPracticeReward(r,score,details){
- if(!snowPreviewEnabled()||r.mode!=="practice"||r.practiceRewarded||!r.practiceId||r.practiceOwner!==state.session.user.id)return;
+ if(!winterCurrent(r.practiceOwner)||r.mode!=="practice"||r.practiceRewarded||!winterUUID(r.practiceId))return;
  const d=details&&typeof details==="object"?details:{};
  if(d.completed===false||d.aborted===true||["abort","aborted","quit","cancelled","give-up","giveup"].includes(String(d.reason||"").toLowerCase()))return;
  if(r.game.key==="shift-in-maze"&&d.won!==true&&d.won!==1)return;
- if(r.game.key==="ice-links"&&d.completed!==true&&d.completed!==1&&!(Number(d.puzzles)>=5))return;
+ if(r.game.key==="ice-links"&&d.completed!==true&&!(Number(d.puzzles)>0&&Number(d.completed)>=Number(d.puzzles)))return;
+ if(r.game.key==="fourfold"&&Number(d.groups)!==4)return;
+ if(r.game.key==="santas-arrow-escape"&&Number(d.boards)!==3)return;
  const puzzle=["jigsaw","word-salad","ice-links","fourfold","santas-arrow-escape","shift-in-maze"].includes(r.game.key);
  if(!puzzle&&(Date.now()-(r.practiceStartedAt||Date.now())<10000||score<=0))return;
- const owner=r.practiceOwner;if(winterServerActive(owner)){r.practiceRewarded=true;void queueWinterPractice(r);return;}const old=snowPreviewData||snowPreviewRead(owner),credits=Array.isArray(old.practiceCredits)?old.practiceCredits:[];
+ const owner=r.practiceOwner;if(winterServerActive(owner)){r.practiceRewarded=true;void queueWinterPractice(r);return;}
+ if(!snowPreviewEnabled()){r.practiceRewarded=true;void winterSync(true).then(data=>{if(data?.enabled&&winterCurrent(owner)&&winterServerActive(owner))void queueWinterPractice(r);});return;}
+ const old=snowPreviewData||snowPreviewRead(owner),credits=Array.isArray(old.practiceCredits)?old.practiceCredits:[];
  if(credits.includes(r.practiceId))return;
  r.practiceRewarded=true;
  const next={...old,balance:old.balance+2,practiceCredits:[...credits,r.practiceId]};
@@ -627,7 +631,7 @@ function snowPreviewPaint(){
  $("snowballBalance").textContent=String(data.balance);
  button.setAttribute("aria-label",data.balance+" snowballs. Open Snowball Fight");
  button.setAttribute("aria-pressed",String(state.view==="snowball"));
- if(data.incoming?.length&&state.profile?.id===owner&&!state.race&&!awardPlaying&&!document.hidden&&!document.querySelector("dialog[open]")&&state.view!=="snowball"){const signature=owner+"|"+data.incoming.map(x=>x.key).join(",");if(snowNoticeSeen!==signature){snowNoticeSeen=signature;queueMicrotask(()=>{if(snowPreviewEnabled()&&state.session.user.id===owner&&!state.race&&!document.querySelector("dialog[open]"))snowPreviewShowIncoming();else snowNoticeSeen="";});}}
+ if(data.incoming?.length&&state.profile?.id===owner&&!snowOpening&&!state.race&&!awardPlaying&&!document.hidden&&!document.querySelector("dialog[open]")&&state.view!=="snowball"){const signature=owner+"|"+data.incoming.map(x=>x.key).join(",");if(snowNoticeSeen!==signature){snowNoticeSeen=signature;queueMicrotask(()=>{if(snowPreviewEnabled()&&state.session.user.id===owner&&!snowOpening&&!state.race&&!document.querySelector("dialog[open]"))snowPreviewShowIncoming();else snowNoticeSeen="";});}}
 }
 function snowPreviewProfile(host){
  if(!snowPreviewEnabled()||!host)return;
