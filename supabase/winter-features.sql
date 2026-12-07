@@ -80,7 +80,7 @@ create or replace function elf_admin_private.winter_complete_practice(p_id uuid,
   if now()-r.started_at<interval '10 seconds' or p_details->>'completed' is distinct from 'true' then return false; end if;
  end if;
  insert into elf_admin_private.winter_practices(id,player_id) values(p_id,a) on conflict do nothing;
- perform elf_admin_private.winter_credit(a,'practice',p_id::text,3);
+ perform elf_admin_private.winter_credit(a,'practice',p_id::text,2);
  return true;
 end $$;
 create or replace function elf_admin_private.winter_reserve(p_id uuid,p_target uuid) returns integer language plpgsql security definer set search_path='' as $$ declare a uuid:=elf_admin_private.winter_actor(); r elf_admin_private.winter_shots%rowtype; b integer; begin
