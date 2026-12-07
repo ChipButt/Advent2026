@@ -257,6 +257,37 @@ html.elf-w3.elf-frost-ui #profileView .competitor-card-modern .competitor-action
 #profileView #profileSettingsToggle[aria-expanded="true"] .profile-settings-chevron{transform:translateY(-20%) rotate(225deg)}
 #profileView .profile-tile:disabled{opacity:.55}
 </style>
+<style id="daily-gift-style">
+html.elf-w3.elf-frost-ui #dailyGiftDialog,#dailyGiftDialog{width:min(370px,calc(100% - 30px));max-width:calc(100% - 30px);max-height:calc(100dvh - 36px);padding:0!important;border:2px solid #e3bf74!important;border-image:none!important;background:#f7f1df!important;color:#244c39!important;border-radius:19px!important;overflow:auto;box-shadow:0 12px 60px #0b29299c!important}
+#dailyGiftDialog::backdrop{background:#092d29b5}
+html.elf-w3.elf-frost-ui #dailyGiftDialog .daily-gift-card,#dailyGiftDialog .daily-gift-card{display:grid;justify-items:center;gap:8px;position:relative;text-align:center;padding:20px 16px 16px!important;background:linear-gradient(165deg,#fff9e7,#edf6ee 75%)!important;border:0!important;border-image:none!important;border-radius:16px!important;box-shadow:none!important;min-width:0;overflow:hidden}
+#dailyGiftDialog .gift-eyebrow{font:700 .72rem/1.2 Fredoka,system-ui,sans-serif;letter-spacing:.08em;color:#23643c}
+#dailyGiftDialog .daily-gift-card h2{font:700 clamp(1.4rem,6vw,1.9rem)/1.1 Fredoka,system-ui,sans-serif!important;margin:0!important;color:#205138!important;text-shadow:none!important}
+#dailyGiftDialog .daily-gift-card h3{font:700 1.16rem/1.2 Fredoka,system-ui,sans-serif;margin:0;color:#26583e}
+#dailyGiftDialog .gift-reveal{height:122px;width:184px;position:relative;display:flex;justify-content:center;align-items:center;isolation:isolate;margin:2px auto;background:radial-gradient(ellipse,#f5ca6666,transparent 70%)}
+#dailyGiftDialog .gift-snowball{width:102px;height:102px;animation:giftBall .65s cubic-bezier(.18,1.4,.4,1) both;filter:drop-shadow(0 6px 8px #3a655d55)}
+#dailyGiftDialog .gift-snowball img{width:100%;height:100%;object-fit:contain}
+#dailyGiftDialog .gift-reveal>strong{position:absolute;bottom:4px;right:12px;font:750 2.8rem/1 Fredoka,system-ui,sans-serif;color:#a87815;-webkit-text-stroke:1px #fff0b6;text-shadow:0 2px 0 #ffedb0;animation:giftBall .6s .2s both}
+#dailyGiftDialog .gift-star{position:absolute;color:#d7a634;font-size:25px;animation:giftStar 1.8s ease-in-out infinite}
+#dailyGiftDialog .gift-star-a{top:10px;left:8px}
+#dailyGiftDialog .gift-star-b{right:8px;top:12px;animation-delay:.35s}
+#dailyGiftDialog .gift-star-c{left:23px;bottom:9px;font-size:17px;animation-delay:.65s}
+#dailyGiftDialog .gift-streak{font:650 1rem/1.25 Fredoka,system-ui,sans-serif;border-radius:30px;padding:5px 15px;background:#e1ecd9;color:#246037}
+#dailyGiftDialog .gift-streak-flame{color:#b17d15}
+#dailyGiftDialog .gift-track{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px;width:100%;margin:5px 0}
+#dailyGiftDialog .gift-day{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;padding:6px 1px;background:#edf0ed;border:1px solid #c4cdc7;border-radius:8px;color:#62736d;font:600 .72rem/1.2 Fredoka,system-ui,sans-serif}
+#dailyGiftDialog .gift-day>div{display:flex;align-items:center;gap:2px;font-size:1rem}
+#dailyGiftDialog .gift-day img{width:17px;height:17px;object-fit:contain}
+#dailyGiftDialog .gift-day-done{background:#dcead9;color:#225b3a;border-color:#8caf90}
+#dailyGiftDialog .gift-day-current{border:2px solid #b98725;padding:5px 0;background:#fff0c0;color:#855b16}
+#dailyGiftDialog .gift-tomorrow{margin:1px 0 4px!important;font:500 .96rem/1.3 Fredoka,system-ui,sans-serif;color:#315e49}
+#dailyGiftDialog .gift-tomorrow strong{color:#916115}
+#dailyGiftDialog #dailyGiftContinue{width:100%;min-height:46px!important}
+@keyframes giftBall{0%{opacity:0;transform:scale(.35)}100%{opacity:1;transform:scale(1)}}
+@keyframes giftStar{0%,100%{opacity:.5;transform:scale(.8)}50%{opacity:1;transform:scale(1.2)}}
+@media(prefers-reduced-motion:reduce){#dailyGiftDialog .gift-star,#dailyGiftDialog .gift-snowball,#dailyGiftDialog .gift-reveal>strong{animation:none}}
+@media(max-height:550px){#dailyGiftDialog .daily-gift-card{padding:12px!important;gap:5px}#dailyGiftDialog .gift-reveal{height:90px}#dailyGiftDialog .gift-snowball{width:76px;height:76px}}
+</style>
 </head><body class="elf-cozy-ui elf-w3 elf-frost-ui">
 <div id="workshopRibbon" class="workshop-ribbon" hidden>WORKSHOP W10.11 · ALL EVENTS UNLOCKED · NO LIVE DATA</div>
 <div class="app-shell">
@@ -357,7 +388,7 @@ html.elf-w3.elf-frost-ui #profileView .competitor-card-modern .competitor-action
     </nav>
   </section>
 </dialog><div id="toast" class="toast" role="status" aria-live="polite"></div>
-<script src="./config.js?v=live-test-1"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=2-clean-source" defer></script><script src="./games/jigsaw/scoring.js?v=1" defer></script><script src="./games/jigsaw/catalog.js?v=1" defer></script><script src="./games/jigsaw/picker.js?v=1" defer></script><script src="./assets/elf-avatar/team-flag.js?v=7-closeup-scale" defer></script><script src="./assets/elf-avatar/renderer.js?v=66-snow-eyewear" defer></script><script src="./assets/elf-avatar/podium.js?v=private-snow-v2" defer></script><script src="./assets/elflympics-ui/intro-tour.js?v=10-release-awards" defer></script><script src="./assets/elflympics-ui/moderation-notice.js?v=2" defer></script>
-<script src="./app.js?v=winter-profile-tiles-v18" defer></script>
+<script src="./config.js?v=live-test-1"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=2-clean-source" defer></script><script src="./games/jigsaw/scoring.js?v=1" defer></script><script src="./games/jigsaw/catalog.js?v=1" defer></script><script src="./games/jigsaw/picker.js?v=1" defer></script><script src="./assets/elf-avatar/team-flag.js?v=7-closeup-scale" defer></script><script src="./assets/elf-avatar/renderer.js?v=66-snow-eyewear" defer></script><script src="./assets/elf-avatar/podium.js?v=private-snow-v2" defer></script><script src="./assets/elflympics-ui/intro-tour.js?v=11-settings-awards" defer></script><script src="./assets/elflympics-ui/moderation-notice.js?v=2" defer></script>
+<script src="./app.js?v=winter-gift-awards-fast-v19" defer></script>
 <dialog id="elfInstallDialog" aria-labelledby="elfInstallTitle"><div class="install-header"><strong id="elfInstallTitle">How to Install the Elflympics App</strong><button id="elfInstallClose" type="button" aria-label="Close installation guide">Close ×</button></div><iframe id="elfInstallFrame" title="Elflympics installation walkthrough" referrerpolicy="same-origin"></iframe></dialog><script src="./assets/elflympics-ui/install-help.js?v=4" defer></script>
 </body></html>
