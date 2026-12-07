@@ -92,8 +92,10 @@ create or replace function elf_admin_private.winter_sync() returns jsonb languag
  a:=elf_family_private.current_competitor();
  if not elf_admin_private.winter_enabled() then return jsonb_build_object('enabled',false); end if;
  perform pg_advisory_xact_lock(hashtextextended(a::text,715));
+ -- Exactly one starter grant per competitor; no preview or pre-release credit.
+ perform elf_admin_private.winter_credit(a,'starter','initial',5);
  st:=(elf_admin_private.winter_track_visit()->>'streak')::integer;
- if st>0 and d>=(select (enabled_at at time zone 'Europe/London')::date from elf_admin_private.winter_gate where singleton) then
+ if st>0 and d>=(select (enabled_at at time zone 'Europe/London')::date from elf_admin_private.winter_gate where singleton) and d>(select (created_at at time zone 'Europe/London')::date from elf_admin_private.winter_credits where player_id=a and kind='starter' and source='initial') then
  perform elf_admin_private.winter_credit(a,'visit',d::text,least(st,5));
  end if;
  for r in select id from public.race_attempts where player_id=a and status='finished' and result is not null and ended_at >= (select enabled_at from elf_admin_private.winter_gate where singleton) and not exists(select 1 from elf_admin_private.winter_credits where player_id=a and kind='official' and source=race_attempts.id::text) loop perform elf_admin_private.winter_credit(a,'official',r.id::text,5); end loop;
