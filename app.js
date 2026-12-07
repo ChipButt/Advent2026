@@ -307,7 +307,7 @@ async function winterSync(force=false){
  if(winterSyncFlight&&winterSyncOwner===owner)return winterSyncFlight;
  if(!force&&(state.race||state.view==="snowball"||winterShotBusy))return winterSnapshot(owner);
  if(winterCheckOwner!==owner){winterCheckOwner=owner;winterLastCheck=0;}
- if(!force&&Date.now()-winterLastCheck<(winterServerActive(owner)?60000:180000))return winterSnapshot(owner);
+ if(!force&&Date.now()-winterLastCheck<(eventRewardMain()&&eventRewardAwaiting(owner)?5000:winterServerActive(owner)?60000:180000))return winterSnapshot(owner);
  winterLastCheck=Date.now();winterSyncOwner=owner;
  const p=(async()=>{
   try{
@@ -315,6 +315,7 @@ async function winterSync(force=false){
     await deliverWinterPractices(owner);await deliverWinterShots(owner);
     for(const a of [...winterAckPending.values()])if(a.owner===owner)await winterAck(owner,a.c,a.m);
    }
+   const rewardGeneration=eventRewardNeedsSync.get(owner);
    const result=await winterRPC(owner,"elf_winter_sync",{},1);
    if(!winterCurrent(owner))return null;
    const previous=winterSnapshot(owner),was=!!previous;
@@ -322,6 +323,7 @@ async function winterSync(force=false){
    if(result?.enabled!==true||!Number.isSafeInteger(result.balance)||result.balance<0||!result.metrics||!Array.isArray(result.earned)||!Array.isArray(result.incoming)||!result.hits)throw Error("Invalid winter state");
    const changed=JSON.stringify(previous?.hits||{})!==JSON.stringify(result.hits),noticeChanged=JSON.stringify(previous?.incoming||[])!==JSON.stringify(result.incoming);
    winterLive={owner,data:result};
+   if(Array.isArray(result.event_rewards))eventRewardConfirmSync(owner,rewardGeneration);
    if(!was){snowPreviewDrop();awardReset();awardQueue=[];awardScanAt=0;renderProfile();renderStandings();}
    else if(noticeChanged||changed)renderProfile();
    snowPreviewPaint();
@@ -342,7 +344,8 @@ async function winterRefresh(force=false){
 }
 
 let dailyGiftDialog=null,dailyGiftOpening=false,dailyGiftOwner=null,dailyGiftVisual=null,updateJourneyPreview=null;
-let eventRewardVisual=null,eventRewardAckFlight=null,eventRewardAckAt=0;
+let eventRewardVisual=null,eventRewardAckFlight=null,eventRewardAckAt=0,eventRewardOpenChecking=null,eventRewardGeneration=0;
+const eventRewardNeedsSync=new Map();
 const dailyGiftPreviewKey=owner=>"elflympics-creator-daily-gift-preview-v3:"+owner;
 const dailyGiftAcks=new Map(),dailyGiftSeenMemory=new Set();
 const giftKey=(owner,g)=>"elflympics-daily-gift-v1:"+owner+":"+g.kind+":"+g.source;
@@ -358,12 +361,20 @@ async function ackDailyGift(owner,g){
 function giftSafe(owner){return !eventRewardVisual&&winterCurrent(owner)&&introCompleteFor(state.session.user)&&snowPreviewEnabled()&&!document.hidden&&!state.race&&!awardPlaying&&!creatorTour&&!snowOpening&&!dailyGiftVisual&&state.view!=="snowball"&&!document.querySelector("dialog[open]");}
 function pendingDailyGift(owner){const g=winterSnapshot(owner)?.daily_gift;return !!(g&&Number.isInteger(g.amount)&&g.amount>0&&g.amount<=5&&!giftSeen(giftKey(owner,g)));}
 function eventRewardMain(){return ["home","events","standings","profile"].includes(state.view);}
+function eventRewardMark(owner){if(owner)eventRewardNeedsSync.set(owner,++eventRewardGeneration);}
+function eventRewardOutstanding(owner){
+ if(!owner)return false;
+ return winterPracticeBusy||pendingOfficialSaves>0||winterStored(winterPracticePrefix,winterPracticeMemory,owner).some(p=>p.expiresAt>Date.now())||pendingScores().some(p=>p.owner===owner&&p.expiresAt>Date.now()&&pendingScoreBackoff.get(p.attemptId)!==Infinity);
+}
+function eventRewardAwaiting(owner){return !!owner&&(eventRewardNeedsSync.has(owner)||eventRewardOutstanding(owner));}
+function eventRewardBlocksSnow(owner){return !!owner&&(eventRewardAwaiting(owner)||eventRewardVisual?.owner===owner||eventRewardPending(owner).length>0);}
+function eventRewardConfirmSync(owner,generation){if(eventRewardNeedsSync.get(owner)===generation&&!eventRewardOutstanding(owner))eventRewardNeedsSync.delete(owner);}
 function eventRewardKey(owner,r){return "elflympics-event-snowball-reward-v1:"+owner+":"+r.kind+":"+r.source;}
 function eventRewardRows(owner){const rows=winterSnapshot(owner)?.event_rewards;const unique=new Map();for(const r of Array.isArray(rows)?rows:[]){if(!r||!["practice","official"].includes(r.kind)||!winterUUID(r.source)||!Number.isSafeInteger(r.amount)||r.amount!==(r.kind==="practice"?2:5))continue;unique.set(r.kind+":"+r.source,r);}return [...unique.values()];}
 function eventRewardPending(owner){return eventRewardRows(owner).filter(r=>!giftSeen(eventRewardKey(owner,r)));}
 function eventRewardTotal(rows){return rows.reduce((n,r)=>n+r.amount,0);}
 function eventRewardSafe(owner,active=false){
- return !!owner&&winterCurrent(owner)&&snowPreviewEnabled()&&introCompleteFor(state.session.user)&&eventRewardMain()&&!document.hidden&&!state.race&&!awardPlaying&&!dailyGiftVisual&&!dailyGiftOpening&&!pendingDailyGift(owner)&&!releaseIntro&&!releaseAnnouncementPending(owner)&&!officialStartBusy&&!pendingOfficialSaves&&!winterPracticeBusy&&!winterShotBusy&&!snowOpening&&!familyBusyFlag&&!familyAuthPending&&!document.querySelector("dialog[open]")&&(active||!eventRewardVisual)&&!$("snowballButton")?.hidden;
+ return !!owner&&winterCurrent(owner)&&snowPreviewEnabled()&&introCompleteFor(state.session.user)&&eventRewardMain()&&!eventRewardAwaiting(owner)&&!document.hidden&&!state.race&&!awardPlaying&&!dailyGiftVisual&&!dailyGiftOpening&&!pendingDailyGift(owner)&&!releaseIntro&&!releaseAnnouncementPending(owner)&&!officialStartBusy&&!pendingOfficialSaves&&!winterPracticeBusy&&!winterShotBusy&&!snowOpening&&!familyBusyFlag&&!familyAuthPending&&!document.querySelector("dialog[open]")&&(active||!eventRewardVisual)&&!$("snowballButton")?.hidden;
 }
 async function ackEventRewards(owner,force=false){
  if(!winterCurrent(owner)||!winterServerActive(owner)||eventRewardAckFlight||(!force&&Date.now()-eventRewardAckAt<15000))return;
@@ -646,7 +657,7 @@ async function scanAwards(force=false){
 }
 function awardPump(){
  if(updateJourneyPreview||awardPlaying||!awardQueue.length)return;
- if(eventRewardVisual||(eventRewardMain()&&eventRewardPending(awardOwner()).length)){if(!awardPumpTimer)awardPumpTimer=setTimeout(()=>{awardPumpTimer=null;awardPump();},800);return;}
+ if(eventRewardVisual||(eventRewardMain()&&(eventRewardAwaiting(awardOwner())||eventRewardPending(awardOwner()).length))){if(!awardPumpTimer)awardPumpTimer=setTimeout(()=>{awardPumpTimer=null;awardPump();},800);return;}
  if(dailyGiftDialog?.open||dailyGiftOpening||dailyGiftVisual||releaseIntro||pendingDailyGift(awardOwner())){if(!awardPumpTimer)awardPumpTimer=setTimeout(()=>{awardPumpTimer=null;awardPump();},800);return;}
  const owner=awardOwner();if(!owner){awardQueue=[];return;}
  if(document.hidden||state.race||document.querySelector("dialog[open]")||state.view==="snowball"||familyBusyFlag){if(!awardPumpTimer)awardPumpTimer=setTimeout(()=>{awardPumpTimer=null;awardPump();},800);return;}
@@ -857,7 +868,7 @@ function snowPracticeReward(r,score,details){
  if(r.game.key==="santas-arrow-escape"&&Number(d.boards)!==3)return;
  const puzzle=["jigsaw","word-salad","ice-links","fourfold","santas-arrow-escape","shift-in-maze"].includes(r.game.key);
  if(!puzzle&&(Date.now()-(r.practiceStartedAt||Date.now())<10000||score<=0))return;
- const owner=r.practiceOwner;if(winterServerActive(owner)){r.practiceRewarded=true;void queueWinterPractice(r);return;}
+ const owner=r.practiceOwner;eventRewardMark(owner);if(winterServerActive(owner)){r.practiceRewarded=true;void queueWinterPractice(r);return;}
  if(!snowPreviewEnabled()){r.practiceRewarded=true;void winterSync(true).then(data=>{if(data?.enabled&&winterCurrent(owner)&&winterServerActive(owner))void queueWinterPractice(r);});return;}
  const old=snowPreviewData||snowPreviewRead(owner),credits=Array.isArray(old.practiceCredits)?old.practiceCredits:[];
  if(credits.includes(r.practiceId))return;
@@ -875,7 +886,7 @@ function snowPreviewPaint(){
  const enabled=snowPreviewEnabled(),owner=enabled?state.session.user.id:null;
  if(winterUiOwner!==owner){if(updateJourneyPreview&&updateJourneyPreview.owner!==owner){updateJourneyPreview.giftDone?.(false);updateJourneyPreview=null;}if(dailyGiftVisual&&dailyGiftVisual.owner!==owner){dailyGiftVisual.overlay?.remove();dailyGiftVisual=null;}if(dailyGiftDialog&&dailyGiftOwner!==owner){dailyGiftDialog.close();dailyGiftDialog.remove();dailyGiftDialog=null;dailyGiftOwner=null;}winterUiOwner=owner;snowNoticeSeen="";if(snowEmptyDialog?.open)snowEmptyDialog.close();if(snowNotice?.open)snowNotice.close();$("awardDetailDialog")?.close();awardQueue=[];document.querySelectorAll(".award-unlock-overlay").forEach(x=>{if(x.dataset.awardOwner!==owner)x.remove();});}
  if(snowFrameOwner&&snowFrameOwner!==owner)snowPreviewDrop();
- button.hidden=!enabled;$("heroHow").hidden=enabled;awardEntryPaint();
+ button.hidden=!enabled;button.disabled=eventRewardBlocksSnow(owner)||eventRewardOpenChecking===owner&&!!owner;$("heroHow").hidden=enabled;awardEntryPaint();
  if(!enabled){$("awardDetailDialog")?.close();if(creatorTour)finishCreatorTour(false);if(state.view==="help"){show("home");return;}snowNoticeSeen="";if(snowNotice?.open)snowNotice.close();snowCoverageSerial++;if(snowCoverageDialog?.open)snowCoverageDialog.close();snowPreviewRefreshArtwork();if(state.view==="snowball")show("home");return;}
  const data=winterSnapshot(owner)||snowPreviewData||snowPreviewRead(owner);
  const displayedBalance=giftDisplayBalance(owner,data);
@@ -960,18 +971,28 @@ window.addEventListener("message",e=>{
  showSnowEmpty(owner);
 });
 async function openSnowPreview(){
- if(!snowPreviewEnabled()||snowOpening||updateJourneyPreview||dailyGiftVisual)return;
+ if(!snowPreviewEnabled()||snowOpening||eventRewardOpenChecking||updateJourneyPreview||dailyGiftVisual||!eventRewardMain()||state.race||document.querySelector("dialog[open]"))return;
  const owner=state.session.user.id;
- const current=winterSnapshot(owner)||snowPreviewData||snowPreviewRead(owner);
- if(current.balance===0){if(winterServerActive(owner)&&state.view!=="snowball")await winterSync(true);if(!winterCurrent(owner))return;const latest=winterSnapshot(owner)||snowPreviewData||snowPreviewRead(owner);if(latest.balance===0){showSnowEmpty(owner);return;}}
- if(snowFrame&&snowFrameOwner===owner){if(state.view==="snowball"||!winterServerActive(owner)){show("snowball");snowPreviewSize();return;}snowPreviewDrop();}
+ // Check confirmed credits BEFORE allowing entry, not after setting snowOpening.
+ // A quick tap, a late score save, or a slow practice receipt must not bypass
+ // the main-tab reward animation. Failed syncs never unlock the fight.
+ if(eventRewardBlocksSnow(owner)){void winterRefresh(true);return;}
+ eventRewardOpenChecking=owner;snowPreviewPaint();
+ let fresh=null;
+ try{const before=winterSnapshot(owner);fresh=await winterSync(true);if(fresh===before||!Array.isArray(fresh?.event_rewards))fresh=null;}
+ finally{if(eventRewardOpenChecking===owner)eventRewardOpenChecking=null;snowPreviewPaint();}
+ if(!winterCurrent(owner)||!snowPreviewEnabled()||!eventRewardMain()||state.race)return;
+ if(eventRewardBlocksSnow(owner)){void eventRewardPump();return;}
+ if(document.querySelector("dialog[open]")||dailyGiftVisual||pendingDailyGift(owner)||awardPlaying){void winterRefresh();return;}
+ if(!fresh){toast("Could not check snowballs. Please try again.");return;}
+ if(fresh.balance===0){showSnowEmpty(owner);return;}
+ if(snowFrame&&snowFrameOwner===owner)snowPreviewDrop();
  const serial=++snowOpenSerial;snowOpening=true;
  try{
-  if(winterServerActive(owner))await winterSync(true);
-  if(!winterCurrent(owner)||serial!==snowOpenSerial)return;
+  if(!winterCurrent(owner)||serial!==snowOpenSerial||eventRewardBlocksSnow(owner))return;
   if((winterSnapshot(owner)||snowPreviewData||snowPreviewRead(owner)).balance===0){showSnowEmpty(owner);return;}
   const rows=await api("overall_standings?select=player_id,display_name,avatar_config,team_flag&order=position.asc",{expectedOwner:owner});
-  if(serial!==snowOpenSerial||!snowPreviewEnabled()||state.session.user.id!==owner)return;
+  if(serial!==snowOpenSerial||!snowPreviewEnabled()||state.session.user.id!==owner||!eventRewardMain()||state.race||document.querySelector("dialog[open]")||eventRewardBlocksSnow(owner))return;
   const seen=new Set(),roster=(rows||[]).filter(p=>p.player_id&&p.player_id!==owner&&!seen.has(p.player_id)&&seen.add(p.player_id)).map(p=>({id:p.player_id,name:p.display_name||"Elflympian",cfg:p.avatar_config||{},flag:p.team_flag||null}));
   if(!roster.length){toast("No other competitors are available.");return;}
   snowFrameOwner=owner;snowPreviewData=snowPreviewRead(owner);
@@ -979,7 +1000,7 @@ async function openSnowPreview(){
   frame.addEventListener("load",()=>{if(frame!==snowFrame||!snowPreviewEnabled()||state.session.user.id!==owner)return;frame.contentWindow.postMessage({type:"elf-snow-preview-init",roster,live:winterServerActive(owner),balance:snowPreviewData.balance,hits:snowPreviewData.hits,recentIds:(snowPreviewData.incoming||[]).map(x=>x.id).concat(snowPreviewData.recentIds||[])},"*");});
   snowFrame=frame;$("snowballView").replaceChildren(frame);show("snowball");snowPreviewSize();
  }catch(e){if(serial===snowOpenSerial)toast("Snowball Fight could not load. Please try again.");}
- finally{if(serial===snowOpenSerial)snowOpening=false;}
+ finally{if(serial===snowOpenSerial){snowOpening=false;snowPreviewPaint();void eventRewardPump();}}
 }
 window.addEventListener("message",e=>{
  if(!snowFrame||e.source!==snowFrame.contentWindow||e.origin!=="null"||!snowPreviewEnabled()||snowFrameOwner!==state.session.user.id||!snowPreviewData||e.data?.type!=="elf-snow-preview-state"||winterServerActive())return;
@@ -3207,7 +3228,7 @@ async function saveOfficialScore(r,score){
  const begun=Date.parse(attempt?.begun_at||"");
  const p={attemptId:r.attemptId,owner:r.owner,day:r.day,score,expiresAt:(Number.isFinite(begun)?begun:Date.now())+14400000};
  if(!validPendingScore(p)||state.session?.user?.id!==p.owner)throw Error("Invalid official result.");
- r.pendingStored=rememberPendingScore(p);
+ r.pendingStored=rememberPendingScore(p);eventRewardMark(p.owner);
  try{await deliverPendingScore(p);}
  catch(e){if(pendingScoreBackoff.get(p.attemptId)!==Infinity)pendingScoreBackoff.set(p.attemptId,Date.now()+3000);schedulePendingScores(3500);throw e;}
 }
