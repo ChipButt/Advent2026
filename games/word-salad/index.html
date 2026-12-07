@@ -120,8 +120,9 @@ function cellAt(x,y,strict=false){
  if(!w||!h)return null;
  const col=Math.round((x-pts[0].x)/w),row=Math.round((y-pts[0].y)/h);
  if(col<0||col>3||row<0||row>3)return null;
- const i=row*4+col,p=pts[i],limit=strict?.37:.5;
- return Math.abs(x-p.x)<=w*limit&&Math.abs(y-p.y)<=h*limit?i:null;
+ const i=row*4+col,p=pts[i],nx=(x-p.x)/w,ny=(y-p.y)/h;
+ // Full tile for taps; generous round drag targets reject accidental corner hits.
+ return (strict?nx*nx+ny*ny<=.49*.49:Math.abs(nx)<=.5&&Math.abs(ny)<=.5)?i:null;
 }
 function visitCell(i){
  if(i===null||i===gestureCell)return;
@@ -132,14 +133,15 @@ function visitCell(i){
   // still allows continuing and backtracking an existing selection.
   if(gestureBefore.length&&gestureBefore.at(-1)!==gestureStart){selected=[gestureStart]}
  }
- gestureCell=i;extend(i,true);
+ const before=selected.length;extend(i,true);
+ if(selected.length!==before||selected.at(-1)===i)gestureCell=i;
 }
 function moveThrough(e,includeEndpoint=true){
  const next={x:e.clientX,y:e.clientY};
  if(!gesturePoint){gesturePoint=next;return}
  const pts=gestureBounds||measureCells(),pitch=Math.min(Math.abs(pts[1].x-pts[0].x),Math.abs(pts[4].y-pts[0].y));
- const dx=next.x-gesturePoint.x,dy=next.y-gesturePoint.y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/Math.max(2,pitch/5)));
- for(let k=1;k<=n;k++){const x=gesturePoint.x+dx*k/n,y=gesturePoint.y+dy*k/n;visitCell(cellAt(x,y,k<n||!includeEndpoint))}
+ const dx=next.x-gesturePoint.x,dy=next.y-gesturePoint.y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/Math.max(1,pitch/10)));
+ for(let k=1;k<=n;k++){const x=gesturePoint.x+dx*k/n,y=gesturePoint.y+dy*k/n;visitCell(cellAt(x,y,true))}
  gesturePoint=next;
 }
 const boardEl=$("board");
@@ -159,7 +161,7 @@ function endGesture(){pointer=null;gestureStart=null;gestureCell=null;gesturePoi
 boardEl.addEventListener("pointerup",e=>{
  if(e.pointerId!==pointer)return;
  const i=cellAt(e.clientX,e.clientY);
- if(i!==null&&i!==gestureCell)moveThrough(e);
+ moveThrough(e);
  const reset=!gestureMoved&&gestureWasStart&&i===gestureStart;
  endGesture();if(reset){clear();return}submit();
 });
