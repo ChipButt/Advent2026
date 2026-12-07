@@ -110,10 +110,6 @@ function releaseExcerpt(kind,source){
  if(kind==="releaseawards"){
   const examples=[{"name":"Event Explorer","file":"01-event-explorer/01-jack-of-all-trades.png"},{"name":"Fashion Icon","file":"02-fashion-icon/01-first-fitting.png"},{"name":"Practice Makes Perfect","file":"03-practice-makes-perfect/01-getting-started.png"},{"name":"Snowball Sniper","file":"04-snowball-sniper/01-snowball-sniper.png"},{"name":"Snow Magnet","file":"05-snow-magnet/01-first-target.png"},{"name":"Creature of Habit","file":"06-creature-of-habit/01-well-started.png"},{"name":"Podium Regular","file":"07-podium-regular/01-first-podium.png"},{"name":"Golden Elf","file":"08-golden-elf/01-golden-elf.png"}];
   const main=document.createElement("main");main.className="intro-feature-panel intro-award-examples";
-  const speaker=document.createElement("div");speaker.className="intro-award-speaker";
-  const speech=document.createElement("p");speech.textContent="Collect 53 Personal Awards by playing events, practising, changing your elf, visiting daily, throwing snowballs and reaching the podium.";
-  const portrait=document.createElement("img");portrait.src="./assets/elflympics-ui/judges/ad-full-left.png";portrait.alt="Adam “Ad” Venting";
-  speaker.append(speech,portrait);main.append(speaker);
   const title=document.createElement("h2");title.textContent="PERSONAL AWARDS";main.append(title);
   const grid=document.createElement("div");grid.className="intro-award-example-grid";
   for(const example of examples){const tile=document.createElement("div");const img=document.createElement("img");img.src="./assets/elf-awards/"+example.file;img.alt="";const name=document.createElement("span");name.textContent=example.name;tile.append(img,name);grid.append(tile);}
@@ -174,6 +170,8 @@ function mountFrame(host,frame,width,height,measure){
  function fit(){
   if(disposed||!host.isConnected)return;
   if(measure){try{const d=frame.contentDocument;if(d?.body){const root=d.body.firstElementChild;height=tight&&root?Math.max(1,Math.ceil(root.getBoundingClientRect().height)):Math.max(120,Math.ceil(d.body.getBoundingClientRect().height),d.body.scrollHeight);frame.style.height=height+"px";}}catch(_){}}
+  const stage=host.closest("#introStage");
+  if(stage?.dataset.dualAwards==="true"&&host.clientWidth>0){const desired=Math.round(Math.min(host.clientWidth/width,2)*height)+"px";if(stage.style.getPropertyValue("--award-visual-height")!==desired)stage.style.setProperty("--award-visual-height",desired);}
   const scale=Math.min((host.clientWidth-(release?0:4))/width,(host.clientHeight-(release?0:4))/height,release?2:1);
   if(scale<=0)return;
   holder.style.width=width*scale+"px";holder.style.height=height*scale+"px";frame.style.transform="scale("+scale+")";

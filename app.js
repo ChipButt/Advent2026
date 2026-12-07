@@ -1850,6 +1850,7 @@ function showIntroPage(){
  const withVisual=!!visual;
  introStage.dataset.tutorial="false";introStage.dataset.longSpeech=String(!releaseIntro&&(introPage===0||introPage===1||introPage===7));
  introStage.dataset.releaseAnnouncement=String(!!releaseIntro);introStage.dataset.releaseOpening=String(!!releaseIntro&&introPage===0);
+ const dualAwards=!!releaseIntro&&visual==="releaseawards";introStage.dataset.dualAwards=String(dualAwards);$("introAwardReply").hidden=!dualAwards;
  $("introTutorialArt").hidden=true;$("introTutorialAd").hidden=true;$("introJudgeArt").hidden=withVisual;$("introFeatureVisual").hidden=!withVisual;
  const name=judge==="cal"?"Callie “Cal” Ender":"Adam “Ad” Venting";
  const art=$("introJudgeArt");

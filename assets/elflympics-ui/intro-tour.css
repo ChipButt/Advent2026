@@ -55,7 +55,11 @@
 #introStage[data-release-announcement="true"][data-side="left"] .intro-feature:has(#introJudgeArt:not([hidden])){height:54%;align-self:start;align-items:center}
 #introStage[data-release-announcement="true"] .intro-button-reference{font-weight:800;color:#ffe7af}
 
-/* Two presenters explain Personal Awards together on the same update slide. */
-.intro-award-speaker{display:grid;grid-template-columns:minmax(0,1fr) clamp(48px,13vw,68px);gap:8px;align-items:center;text-align:left;max-width:100%;margin:0 auto 6px;padding:5px 8px;background:#fff;border:1px solid #d4e6dc;border-radius:10px;box-sizing:border-box}
-.intro-award-speaker p{margin:0;font:650 clamp(12px,3.4vw,15px)/1.25 system-ui,sans-serif;color:#245544}
-.intro-award-speaker img{display:block;width:100%;height:76px;object-fit:contain;object-position:center bottom;filter:drop-shadow(0 2px 3px #1235)}
+/* Cal, the full-width badge visual, and Ad are separate rows of the same slide. */
+#introAwardReply[hidden]{display:none!important}
+#introStage[data-release-announcement="true"][data-dual-awards="true"] .intro-feature:has(#introFeatureVisual:not([hidden])){grid-template-rows:auto minmax(0,var(--award-visual-height,1fr)) auto;align-content:start;row-gap:8px}
+#introStage[data-release-announcement="true"][data-dual-awards="true"] #introFeatureCard{align-items:center}
+#introStage[data-release-announcement="true"][data-dual-awards="true"] #introAwardReply{grid-column:1/-1;grid-row:3;width:100%;min-width:0;display:grid;grid-template-columns:minmax(0,1fr) clamp(60px,19vw,116px);gap:8px;align-items:center}
+#introAwardReplySpeech{margin:0;color:#fffaf1;font:italic 500 clamp(16px,4.5vw,25px)/1.28 Georgia,serif;text-shadow:0 2px 7px #05162d;text-align:left}
+#introAwardReply img{width:100%;height:clamp(72px,15dvh,124px);object-fit:contain;object-position:center;filter:drop-shadow(0 4px 8px #05162383)}
+@media(max-height:550px){#introAwardReplySpeech{font-size:15px}#introAwardReply img{height:64px}#introStage[data-dual-awards="true"] .intro-feature{row-gap:5px}}
