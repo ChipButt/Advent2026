@@ -124,9 +124,10 @@ function releaseExcerpt(kind,source){
  }
  if(standingKind){
   const view=shell.querySelector("#standingsView"),content=view.querySelector(".wrap.content");
-  const current=document.querySelector("#championshipPodium"),podium=view.querySelector("#championshipPodium");
-  if(current&&!current.hidden&&current.children.length){podium.replaceWith(current.cloneNode(true));}
-  else{window.ElfPodium?.render(podium,[],true);}
+  const podium=view.querySelector("#championshipPodium");
+  // Always use the official clean demo podium, never live competitor data.
+  window.ElfPodium?.render(podium,[],true);
+  const title=podium.querySelector(".elf-podium-title");if(title)title.textContent="Championship podium";
   const button=document.querySelector("#elfAwardsEntry")?.cloneNode(true)||document.createElement("button");
   button.id="elfAwardsEntry";button.type="button";button.className="primary full intro-focus";button.textContent="Personal Awards";button.hidden=false;
   remove(content,"#standingsInfo,#overallTable,.section-title,#leaderboardEvents");content.append(button);
