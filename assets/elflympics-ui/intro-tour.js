@@ -84,11 +84,15 @@ function help(){
  wrap.append(head,settings);return wrap;
 }
 function releaseExcerpt(kind,source){
- const shell=page(kind==="releasefaq"?"profile":"home",source);
+ const shell=page(kind==="releasefaq"?"profile":kind==="releaseawards"?"standings":"home",source);
  const old=shell.querySelector("#heroHow"),ball=shell.querySelector("#snowballButton");
  if(old)old.hidden=true;
  if(ball){ball.hidden=false;ball.querySelector("#snowballBalance").textContent="5";}
  if(kind==="releasesnow"){mark(shell,"#snowballButton");return shell;}
+ if(kind==="releaseawards"){
+  const view=shell.querySelector("#standingsView"),table=view.querySelector("#overallTable");
+  const button=document.createElement("button");button.type="button";button.className="primary full profile-action";button.textContent="Awards";button.style.marginBlock="8px";table.before(button);button.classList.add("intro-focus");return shell;
+ }
  const content=shell.querySelector("#profileContent"),card=document.createElement("section");
  card.className="profile-card";card.id="helpView";
  const h=document.createElement("h2");h.textContent="How it works";card.append(h);
@@ -155,8 +159,8 @@ function render(host,kind,source){
   f.src="./assets/elf-avatar/index.html?v=13.6-closeup-scale";
   const dispose=mountFrame(host,f,390,670,false);cleanup=()=>{window.removeEventListener("message",onMessage);dispose();};return;
  }
- const node=kind==="releasefaq"||kind==="releasesnow"?releaseExcerpt(kind,source):kind==="help"?help():kind==="notifications"?notificationExcerpt(source):page(kind,source);
- const f=document.createElement("iframe");f.title=labels[kind]||(kind==="releasefaq"?"New How it works menu":"Snowball in the top bar");f.setAttribute("sandbox","allow-same-origin");f.srcdoc=documentFor(node);
+ const node=["releasefaq","releasesnow","releaseawards"].includes(kind)?releaseExcerpt(kind,source):kind==="help"?help():kind==="notifications"?notificationExcerpt(source):page(kind,source);
+ const f=document.createElement("iframe");f.title=labels[kind]||(kind==="releasefaq"?"New How it works menu":kind==="releaseawards"?"Awards in Standings":"Snowball in the top bar");f.setAttribute("sandbox","allow-same-origin");f.srcdoc=documentFor(node);
  cleanup=mountFrame(host,f,["guide","practice","notifications"].includes(kind)?320:360,["guide","practice","notifications"].includes(kind)?200:560,true);
 }
 function clear(){cleanup();cleanup=()=>{};}
