@@ -230,7 +230,7 @@ const state={session:null,profile:null,events:[],attempts:[],standings:[],select
 const snowPreviewKey="elflympics-private-snow-clean-v2:";
 let snowFrameOwner=null,snowPreviewData=null,snowFrame=null,snowOpenSerial=0,snowOpening=false,snowNoticeSeen='',snowNotice=null,snowCoverageDialog=null,snowCoverageSerial=0;
 
-let winterLive=null,winterLastCheck=0,winterCheckOwner=null,winterSyncFlight=null,winterSyncOwner=null,winterPracticeBusy=false,winterShotBusy=0;
+let winterLive=null,winterUiOwner=null,winterLastCheck=0,winterCheckOwner=null,winterSyncFlight=null,winterSyncOwner=null,winterPracticeBusy=false,winterShotBusy=0;
 const winterAckPending=new Map(),winterPracticeMemory=new Map(),winterShotMemory=new Map();
 const winterUUID=x=>typeof x==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(x);
 function winterSnapshot(owner=state.session?.user?.id){return winterLive?.owner===owner&&winterLive?.data?.enabled===true?winterLive.data:null;}
@@ -268,6 +268,7 @@ async function deliverWinterPractices(owner){
  try{for(const p of winterStored(winterPracticePrefix,winterPracticeMemory,owner)){
   if(!winterCurrent(owner))break;
   if(p.expiresAt<=Date.now()){winterForget(winterPracticePrefix,winterPracticeMemory,p);continue;}
+  if(Number(p.notBefore||0)>Date.now())continue;
   try{const ok=await winterRPC(owner,"elf_winter_complete_practice",{p_id:p.id,p_details:{completed:true}},1);
    if(ok===true)count++;
    if(ok===true||ok===false)winterForget(winterPracticePrefix,winterPracticeMemory,p);
@@ -277,11 +278,13 @@ async function deliverWinterPractices(owner){
 }
 async function queueWinterPractice(r){
  const owner=r.practiceOwner;
- // Await the same launch registration; an unregistered launch cannot receive a reward.
- try{await r.practiceRecordPromise;}catch(_){}
- if(!r.practiceRecorded||!winterCurrent(owner)||!winterServerActive(owner))return;
- const p={owner,id:r.practiceId,expiresAt:(r.practiceStartedAt||Date.now())+14400000};
+ // Persist the completion before waiting for its registered launch.
+ // The server will only credit a matching, already registered launch.
+ const p={owner,id:r.practiceId,expiresAt:(r.practiceStartedAt||Date.now())+14400000,notBefore:Date.now()+20000};
  winterStore(winterPracticePrefix,winterPracticeMemory,p);
+ try{await r.practiceRecordPromise;}catch(_){}
+ p.notBefore=0;winterStore(winterPracticePrefix,winterPracticeMemory,p);
+ if(!winterCurrent(owner)||!winterServerActive(owner))return;
  await deliverWinterPractices(owner);if(winterCurrent(owner))void winterRefresh(true);
 }
 async function deliverWinterShots(owner){
@@ -330,6 +333,7 @@ async function winterSync(force=false){
  try{return await p;}finally{if(winterSyncFlight===p){winterSyncFlight=null;winterSyncOwner=null;}}
 }
 async function winterRefresh(force=false){
+ if(state.race&&!state.race.done&&!force)return;
  await winterSync(force);if(!document.hidden)void scanAwards(force);
 }
 
@@ -385,6 +389,7 @@ function awardChime(){
 function awardMerge(owner,catalogue,metrics){
  if(winterServerActive(owner)){
   const entries=new Map((metrics._earned||[]).map(a=>[a.collection+":"+a.milestone,a]));
+  awardQueue=awardQueue.filter(q=>q.owner!==owner||(q.live&&entries.has(q.key)&&!entries.get(q.key).shown_at&&!winterAckPending.has(owner+":"+q.key)));
   for(const c of catalogue)for(const a of c.awards){const key=awardId(c,a),row=entries.get(key);if(row&&!row.shown_at&&!winterAckPending.has(owner+":"+key)&&!(awardPlaying?.owner===owner&&awardPlaying?.key===key)&&!awardQueue.some(q=>q.owner===owner&&q.key===key))awardQueue.push({owner,key,c,a,live:true});}
   awardPump();return;
  }
@@ -410,13 +415,13 @@ function awardPump(){
  if(awardPlaying||!awardQueue.length)return;
  const owner=awardOwner();if(!owner){awardQueue=[];return;}
  if(document.hidden||state.race||document.querySelector("dialog[open]")||state.view==="snowball"||familyBusyFlag){if(!awardPumpTimer)awardPumpTimer=setTimeout(()=>{awardPumpTimer=null;awardPump();},800);return;}
- const q=awardQueue.shift();if(q.owner!==owner){awardPump();return;}
+ const q=awardQueue.shift();if(q.owner!==owner||!!q.live!==winterServerActive(owner)){awardPump();return;}
  awardPlaying=q;void playAward(q);
 }
 async function playAward(q){
  awardStyle();
  const target=document.querySelector('[data-nav="standings"] .nav-mark')||document.querySelector('[data-nav="standings"]');
- const overlay=document.createElement("div");overlay.className="award-unlock-overlay";overlay.setAttribute("role","status");overlay.setAttribute("aria-live","polite");
+ const overlay=document.createElement("div");overlay.className="award-unlock-overlay";overlay.dataset.awardOwner=q.owner;overlay.setAttribute("role","status");overlay.setAttribute("aria-live","polite");
  const stage=document.createElement("div");stage.className="award-unlock-stage";
  const glow=document.createElement("div");glow.className="award-unlock-glow";glow.setAttribute("aria-hidden","true");
  const sparkles=document.createElement("div");sparkles.className="award-unlock-sparkles";sparkles.setAttribute("aria-hidden","true");
@@ -597,7 +602,7 @@ function snowPracticeReward(r,score,details){
  const d=details&&typeof details==="object"?details:{};
  if(d.completed===false||d.aborted===true||["abort","aborted","quit","cancelled","give-up","giveup"].includes(String(d.reason||"").toLowerCase()))return;
  if(r.game.key==="shift-in-maze"&&d.won!==true&&d.won!==1)return;
- if(r.game.key==="ice-links"&&d.completed!==true&&d.completed!==1&&Number(d.puzzles)<5)return;
+ if(r.game.key==="ice-links"&&d.completed!==true&&d.completed!==1&&!(Number(d.puzzles)>=5))return;
  const puzzle=["jigsaw","word-salad","ice-links","fourfold","santas-arrow-escape","shift-in-maze"].includes(r.game.key);
  if(!puzzle&&(Date.now()-(r.practiceStartedAt||Date.now())<10000||score<=0))return;
  const owner=r.practiceOwner;if(winterServerActive(owner)){r.practiceRewarded=true;void queueWinterPractice(r);return;}const old=snowPreviewData||snowPreviewRead(owner),credits=Array.isArray(old.practiceCredits)?old.practiceCredits:[];
@@ -614,6 +619,7 @@ function snowPreviewDrop(){snowOpenSerial++;snowOpening=false;snowFrame?.remove(
 function snowPreviewPaint(){
  const button=$("snowballButton");if(!button)return;
  const enabled=snowPreviewEnabled(),owner=enabled?state.session.user.id:null;
+ if(winterUiOwner!==owner){winterUiOwner=owner;snowNoticeSeen="";if(snowNotice?.open)snowNotice.close();$("awardDetailDialog")?.close();awardQueue=[];document.querySelectorAll(".award-unlock-overlay").forEach(x=>{if(x.dataset.awardOwner!==owner)x.remove();});}
  if(snowFrameOwner&&snowFrameOwner!==owner)snowPreviewDrop();
  button.hidden=!enabled;$("heroHow").hidden=enabled;awardEntryPaint();
  if(!enabled){$("awardDetailDialog")?.close();if(creatorTour)finishCreatorTour(false);if(state.view==="help"){show("home");return;}snowNoticeSeen="";if(snowNotice?.open)snowNotice.close();snowCoverageSerial++;if(snowCoverageDialog?.open)snowCoverageDialog.close();snowPreviewRefreshArtwork();if(state.view==="snowball")show("home");return;}
@@ -2058,18 +2064,21 @@ function waitForGame(doc,selector,r,visible=true){
 async function recordPracticeLaunch(r){
  if(workshop||!ready||r.mode!=="practice"||!r.practiceId||!r.practiceOwner||r.practiceRecording||r.practiceRecorded)return;
  r.practiceRecording=true;
+ try{
  // Identical UUID on retry prevents counting the same launch twice.
  for(let i=0;i<3;i++){
   try{
    if(state.session?.user?.id!==r.practiceOwner||familyAuthPending)return;
    await ensureSession();
    if(state.session?.user?.id!==r.practiceOwner||familyAuthPending)return;
-   const res=await fetch(base+"/rest/v1/rpc/elf_record_practice",{method:"POST",headers:{apikey:conf.publishableKey,Authorization:"Bearer "+state.session.access_token,"Content-Type":"application/json"},body:JSON.stringify({p_id:r.practiceId,p_day:r.day}),keepalive:true});
+   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6000);
+   let res;try{res=await fetch(base+"/rest/v1/rpc/elf_record_practice",{method:"POST",headers:{apikey:conf.publishableKey,Authorization:"Bearer "+state.session.access_token,"Content-Type":"application/json"},body:JSON.stringify({p_id:r.practiceId,p_day:r.day}),keepalive:true,signal:controller.signal});}finally{clearTimeout(timeout);}
    if(res.ok){r.practiceRecorded=await res.json()===true;return;}
    if(res.status<500&&res.status!==429)return;
   }catch{}
   if(i<2)await new Promise(resolve=>setTimeout(resolve,1000*(i+1)));
  }
+ }finally{r.practiceRecording=false;}
 }
 async function launchManagedGame(doc,r){
  const key=r.game.key,o=r.options||{};
