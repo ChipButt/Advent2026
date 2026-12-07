@@ -3137,12 +3137,13 @@ const releaseAnnouncementMemory=new Set();
 const RELEASE_ANNOUNCEMENT_ID="winter-features-2026";
 const releaseAnnouncementSlides=(preview=false)=>[
  creatorHelpSlide("cal","We've got a little Christmas update for you! There are some exciting new things to explore in your Elflympics app."),
- creatorHelpSlide("ad","Looking for How it works? Don't worry, it hasn't gone! You'll now find it in Profile, where you can choose an individual question or replay the introduction.","releasefaq"),
- creatorHelpSlide("cal","See the snowball in the top bar? Tap it to challenge your fellow elves to a snowball fight!","releasesnow"),
- creatorHelpSlide("ad","Touch the snowball, slide your finger to aim, then release to throw at the crosshair. Try to catch an elf before they duck behind the snow!","snowthrow"),
+ creatorHelpSlide("ad","How it works is now in Profile. Choose a question or replay the introduction.","releasefaq"),
+ creatorHelpSlide("cal","Tap the snowball in the top bar to challenge another elf!","releasesnow"),
+ creatorHelpSlide("ad","Touch the snowball, slide to aim and release to throw at the crosshair.","snowthrow"),
  creatorHelpSlide("cal","Everyone starts with five snowballs! Earn five more for a completed official event and two for a successful practice. Come back every day for a snowball gift. Keep your streak going to earn up to five snowballs every day!"),
- creatorHelpSlide("ad","Introducing Personal Awards! There are 53 badges across eight collections. Earn them by completing events and practices, changing your outfit, visiting daily, hitting other elves with snowballs, getting hit yourself and reaching the podium.","releaseawards"),
- creatorHelpSlide("cal","Already earned some? They’ll pop up when you update. Find your Personal Awards in Profile or Standings. Tap any badge to see how to unlock it. Grey badges are still to earn.","releaseawardlocation"),
+ creatorHelpSlide("ad","Collect 53 Personal Awards by playing events, practising, changing your elf, visiting daily, throwing snowballs and reaching the podium.","releaseawards"),
+ creatorHelpSlide("cal","Find Personal Awards in Standings, just below the podium.","releaseawardstandings"),
+ creatorHelpSlide("ad","You can also find Personal Awards in Profile. Tap a badge to see how to unlock it.","releaseawardprofile"),
  creatorHelpSlide("cal",preview||latestShell!==loadedShell?"Ready to explore? Tap Update app to get all the new features. Your existing progress and results will stay right where they are.":"Ready to explore? Your new features are here! Your existing progress and results are safe. Let the snowball fights begin!")
 ];
 const releaseAnnouncementKey=owner=>"elflympics-release-announcement:"+RELEASE_ANNOUNCEMENT_ID+":"+owner;

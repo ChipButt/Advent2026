@@ -84,7 +84,8 @@ function help(){
  wrap.append(head,settings);return wrap;
 }
 function releaseExcerpt(kind,source){
- const shell=page(kind==="releasefaq"?"profile":kind==="releaseawardlocation"?"standings":"home",source);
+ const profileKind=kind==="releasefaq"||kind==="releaseawardprofile",standingKind=kind==="releaseawardstandings"||kind==="releaseawardlocation";
+ const shell=page(profileKind?"profile":standingKind?"standings":"home",source);
  const old=shell.querySelector("#heroHow"),ball=shell.querySelector("#snowballButton");
  if(old)old.hidden=true;
  if(ball){ball.hidden=false;ball.querySelector("#snowballBalance").textContent="5";}
@@ -101,26 +102,52 @@ function releaseExcerpt(kind,source){
   for(const example of examples){const tile=document.createElement("div");const img=document.createElement("img");img.src="./assets/elf-awards/"+example.file;img.alt="";const name=document.createElement("span");name.textContent=example.name;tile.append(img,name);grid.append(tile);}
   main.append(grid);crop.append(main);return crop;
  }
- if(kind==="releaseawardlocation"){
-  const view=shell.querySelector("#standingsView");
-  const button=document.querySelector("#elfAwardsEntry")?.cloneNode(true)||document.createElement("button");
-  button.type="button";button.className="primary full profile-action intro-focus";button.textContent="Personal Awards";button.hidden=false;
-  const main=document.createElement("main");main.className="intro-feature-panel";const banner=view.querySelector(".page-banner");if(banner)main.append(banner);main.append(button);const profileLabel=document.createElement("h2");profileLabel.textContent="Profile";profileLabel.className="intro-award-location-label";const profileButton=document.querySelector("#creatorAwardsButton")?.cloneNode(true)||document.createElement("button");profileButton.type="button";profileButton.className="secondary profile-action profile-tile profile-tile-gold intro-focus";profileButton.textContent="Personal Awards";profileButton.hidden=false;main.append(profileLabel,profileButton);crop.append(main);return crop;
+ // Preserve the real page structure, styles and controls rather than combining
+ // unrelated buttons into an invented page. The real bottom navigation is a separate crop.
+ function appendNavigation(active){
+  const nav=shell.querySelector(".bottom-nav");
+  nav.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===active));
+  mark(nav,'[data-nav="'+active+'"]');nav.classList.add("intro-cropped-nav");crop.append(nav);
  }
- const view=shell.querySelector("#profileView"),main=document.createElement("main");main.id="profileView";main.className="intro-feature-panel";
- const card=document.createElement("section");card.className="profile-card competitor-card competitor-card-modern";
- const actions=document.createElement("div");actions.className="competitor-actions";
- const how=document.querySelector("#creatorHowButton")?.cloneNode(true)||document.createElement("button");how.id="creatorHowButton";how.type="button";how.className="profile-action profile-tile profile-tile-green intro-focus";how.textContent="How it works";how.style.setProperty("background","linear-gradient(180deg,#388451,#1b6036)","important");how.style.setProperty("color","#fff8eb","important");how.style.setProperty("border-image","none","important");actions.append(how);card.append(actions);
- const banner=view.querySelector(".page-banner");if(banner)main.append(banner);main.append(card);crop.append(main);return crop;
+ if(standingKind){
+  const view=shell.querySelector("#standingsView"),content=view.querySelector(".wrap.content");
+  const current=document.querySelector("#championshipPodium"),podium=view.querySelector("#championshipPodium");
+  if(current&&!current.hidden&&current.children.length){podium.replaceWith(current.cloneNode(true));}
+  else{window.ElfPodium?.render(podium,[],true);}
+  const button=document.querySelector("#elfAwardsEntry")?.cloneNode(true)||document.createElement("button");
+  button.id="elfAwardsEntry";button.type="button";button.className="primary full intro-focus";button.textContent="Personal Awards";button.hidden=false;
+  remove(content,"#standingsInfo,#overallTable,.section-title,#leaderboardEvents");content.append(button);
+  view.classList.add("intro-feature-panel");crop.append(view);appendNavigation("standings");return crop;
+ }
+ const view=shell.querySelector("#profileView"),content=view.querySelector("#profileContent");
+ const current=document.querySelector("#profileView .competitor-card-modern");
+ if(current)content.replaceChildren(current.cloneNode(true));
+ const card=content.querySelector(".competitor-card");card.classList.add("competitor-card-modern");
+ const actions=card.querySelector(".competitor-actions");
+ remove(card,".competitor-identity,#profileSettingsPanel,#profileNameToggle,#profileNameDetails,#setMainProfile,#profileChangePassword,[hidden]");
+ function ensureTile(id,classes,label,first=false){
+  let b=actions.querySelector("#"+id);
+  if(!b){b=document.createElement("button");b.id=id;b.type="button";b.className=classes;b.textContent=label;first?actions.prepend(b):actions.append(b);}
+  b.hidden=false;return b;
+ }
+ const award=ensureTile("creatorAwardsButton","profile-action profile-tile profile-tile-gold","Personal Awards",true);
+ const how=ensureTile("creatorHowButton","profile-action profile-tile profile-tile-green","How it works");
+ const settings=actions.querySelector("#profileSettingsToggle");if(settings){settings.setAttribute("aria-expanded","false");actions.append(settings);}
+ // Existing template focus markers are not relevant to this slide.
+ card.querySelectorAll(".intro-focus").forEach(n=>n.classList.remove("intro-focus"));
+ (kind==="releasefaq"?how:award).classList.add("intro-focus");
+ remove(view,"#profileInstall");view.classList.add("intro-feature-panel");crop.append(view);appendNavigation("profile");return crop;
 }
 function documentFor(node){
  // The same CSS cascade, theme assets, IDs and mobile layout as the real app.
  const head=Array.from(document.head.querySelectorAll('link[rel="stylesheet"],style')).map(n=>n.outerHTML).join("");
  const classes=document.documentElement.className,body=document.body.className;
  return '<!doctype html><html class="'+classes+'"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><base href="'+new URL("./",location.href).href+'">'+head+
- '<style>html,body{height:auto!important;min-height:0!important;overflow:hidden!important}body{margin:0!important}.app-shell{height:auto!important;min-height:0!important;padding-bottom:0!important}.app-shell main{min-height:0!important;padding-bottom:0!important}.bottom-nav{position:relative!important;inset:auto!important;width:100%!important;transform:none!important;margin:0!important}.view{min-height:0!important}.intro-focus{outline:3px solid #f1c24e!important;outline-offset:-3px!important}.intro-entry-excerpt,#sharedRaceSettingsDialog{position:relative!important;inset:auto!important;margin:6px auto!important;max-height:none!important;height:auto!important;overflow:visible!important}.intro-entry-excerpt .entry-flow{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}.intro-entry-excerpt .entry-heading{flex:none}.intro-entry-excerpt .entry-footer{flex:none}.intro-entry-excerpt .entry-content{flex:none!important;height:auto!important;min-height:0!important;overflow:visible!important}.intro-entry-excerpt #entryHow{display:block!important;height:auto!important;min-height:0!important}.intro-entry-excerpt .intro-cookie-demo{height:auto!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;display:block!important;overflow:hidden!important}.intro-cookie-demo img{display:block;width:100%;height:auto;object-fit:contain}.intro-controls-excerpt{width:100%!important;max-width:100%!important;box-sizing:border-box!important}.intro-controls-excerpt .entry-flow{padding:14px 12px!important;gap:8px!important}.intro-controls-excerpt .entry-content{height:0!important;min-height:0!important;padding:0!important;flex:none!important}.intro-controls-excerpt #entryHow{height:0!important;overflow:hidden!important}.intro-arrows-excerpt .entry-heading{grid-template-columns:50px minmax(0,1fr) 50px!important;grid-template-rows:auto 56px auto!important}.intro-arrows-excerpt #demoNav{height:56px!important}.intro-arrows-excerpt #demoNav button.iconButton{width:50px!important;min-width:50px!important;height:50px!important;min-height:50px!important}.intro-arrows-excerpt #demoNav img{width:26px!important;height:26px!important}.intro-attempt-excerpt .entry-heading{display:flex!important;flex-direction:column!important;align-items:center!important}.intro-attempt-excerpt #entryModes{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important}.intro-attempt-excerpt #entryModes button{font-size:16px!important;min-height:54px!important;white-space:nowrap!important;padding:7px 4px 11px!important}.intro-attempt-excerpt .entry-footer{margin-top:8px!important;width:100%!important}.masthead{position:relative!important;inset:auto!important}.intro-feature-crop{display:block!important;min-height:0!important;height:auto!important;width:100%!important;overflow:hidden!important;padding:0!important}.intro-feature-crop .intro-feature-panel{display:block!important;padding:8px!important;min-height:0!important}.intro-feature-crop .page-banner{margin:0 0 8px!important;padding:8px!important}.intro-feature-crop .competitor-card{margin:0!important;padding:10px!important}.intro-feature-crop .profile-tile{width:100%!important;min-height:48px!important}.intro-feature-crop .intro-focus{outline-offset:-2px!important}.intro-award-examples{background:#f1f7f2;border-radius:12px;color:#245544;text-align:center}.intro-award-examples h2,.intro-award-location-label{font:700 18px Fredoka,system-ui,sans-serif;margin:4px 0 8px;text-align:center}.intro-award-example-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 4px}.intro-award-example-grid>div{display:flex;flex-direction:column;align-items:center;gap:2px}.intro-award-example-grid img{width:100%;max-width:76px;aspect-ratio:1;object-fit:contain}.intro-award-example-grid span{font:650 10px/1.15 system-ui,sans-serif;text-align:center}.intro-award-location-label{margin-top:12px}.elf-podium{animation:none!important}*{animation-play-state:paused!important;transition:none!important}</style></head><body class="'+body+'">'+node.outerHTML+'</body></html>';
+ '<style>html,body{height:auto!important;min-height:0!important;overflow:hidden!important}body{margin:0!important}.app-shell{height:auto!important;min-height:0!important;padding-bottom:0!important}.app-shell main{min-height:0!important;padding-bottom:0!important}.bottom-nav{position:relative!important;inset:auto!important;width:100%!important;transform:none!important;margin:0!important}.view{min-height:0!important}.intro-focus{outline:3px solid #f1c24e!important;outline-offset:-3px!important}.intro-entry-excerpt,#sharedRaceSettingsDialog{position:relative!important;inset:auto!important;margin:6px auto!important;max-height:none!important;height:auto!important;overflow:visible!important}.intro-entry-excerpt .entry-flow{height:auto!important;min-height:0!important;max-height:none!important;overflow:visible!important}.intro-entry-excerpt .entry-heading{flex:none}.intro-entry-excerpt .entry-footer{flex:none}.intro-entry-excerpt .entry-content{flex:none!important;height:auto!important;min-height:0!important;overflow:visible!important}.intro-entry-excerpt #entryHow{display:block!important;height:auto!important;min-height:0!important}.intro-entry-excerpt .intro-cookie-demo{height:auto!important;max-height:none!important;min-height:0!important;aspect-ratio:auto!important;display:block!important;overflow:hidden!important}.intro-cookie-demo img{display:block;width:100%;height:auto;object-fit:contain}.intro-controls-excerpt{width:100%!important;max-width:100%!important;box-sizing:border-box!important}.intro-controls-excerpt .entry-flow{padding:14px 12px!important;gap:8px!important}.intro-controls-excerpt .entry-content{height:0!important;min-height:0!important;padding:0!important;flex:none!important}.intro-controls-excerpt #entryHow{height:0!important;overflow:hidden!important}.intro-arrows-excerpt .entry-heading{grid-template-columns:50px minmax(0,1fr) 50px!important;grid-template-rows:auto 56px auto!important}.intro-arrows-excerpt #demoNav{height:56px!important}.intro-arrows-excerpt #demoNav button.iconButton{width:50px!important;min-width:50px!important;height:50px!important;min-height:50px!important}.intro-arrows-excerpt #demoNav img{width:26px!important;height:26px!important}.intro-attempt-excerpt .entry-heading{display:flex!important;flex-direction:column!important;align-items:center!important}.intro-attempt-excerpt #entryModes{display:grid!important;grid-template-columns:1fr 1fr!important;gap:6px!important}.intro-attempt-excerpt #entryModes button{font-size:16px!important;min-height:54px!important;white-space:nowrap!important;padding:7px 4px 11px!important}.intro-attempt-excerpt .entry-footer{margin-top:8px!important;width:100%!important}.masthead{position:relative!important;inset:auto!important}.intro-feature-crop{display:block!important;min-height:0!important;height:auto!important;width:100%!important;overflow:hidden!important;padding:0!important}.intro-feature-crop .intro-feature-panel{display:block!important;padding:8px!important;min-height:0!important}.intro-feature-crop .page-banner{margin:0 0 8px!important;padding:8px!important}.intro-feature-crop .competitor-card{margin:0!important;padding:10px!important}.intro-feature-crop .profile-tile{width:100%!important;min-height:48px!important}.intro-feature-crop .intro-focus{outline-offset:-2px!important}.intro-feature-crop .intro-feature-panel .wrap.content{width:100%!important;max-width:none!important;padding:0!important;margin:0!important}.intro-feature-crop #elfAwardsEntry{margin:8px 0 0!important}.intro-feature-crop .intro-cropped-nav{margin:8px 0 0!important}.intro-feature-crop #championshipPodium{margin:0!important}.intro-feature-crop .profile-card{width:100%!important;max-width:none!important}.intro-award-examples{background:#f1f7f2;border-radius:12px;color:#245544;text-align:center}.intro-award-examples h2,.intro-award-location-label{font:700 18px Fredoka,system-ui,sans-serif;margin:4px 0 8px;text-align:center}.intro-award-example-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px 4px}.intro-award-example-grid>div{display:flex;flex-direction:column;align-items:center;gap:2px}.intro-award-example-grid img{width:100%;max-width:76px;aspect-ratio:1;object-fit:contain}.intro-award-example-grid span{font:650 10px/1.15 system-ui,sans-serif;text-align:center}.intro-award-location-label{margin-top:12px}.elf-podium{animation:none!important}*{animation-play-state:paused!important;transition:none!important}</style></head><body class="'+body+'">'+node.outerHTML+'</body></html>';
 }
 function mountFrame(host,frame,width,height,measure){
+ const release=host.closest("#introStage")?.dataset.releaseAnnouncement==="true";
+ const tight=measure&&release;
  const holder=document.createElement("div");holder.className="intro-real-screen";
  frame.className="intro-real-frame";frame.width=String(width);frame.height=String(height);frame.tabIndex=-1;frame.setAttribute("aria-hidden","true");frame.style.width=width+"px";frame.style.height=height+"px";
  holder.append(frame);host.append(holder);
@@ -128,8 +155,8 @@ function mountFrame(host,frame,width,height,measure){
  function syncTheme(){try{const d=frame.contentDocument;if(!d?.body)return;for(const [src,dst] of [[document.body,d.body],[document.documentElement,d.documentElement]]){for(let i=0;i<src.style.length;i++){const prop=src.style.item(i);if(prop.startsWith("--"))dst.style.setProperty(prop,src.style.getPropertyValue(prop),src.style.getPropertyPriority(prop));}}}catch(_){}}
  function fit(){
   if(disposed||!host.isConnected)return;
-  if(measure){try{const d=frame.contentDocument;if(d?.body){height=Math.max(120,Math.ceil(d.body.getBoundingClientRect().height),d.body.scrollHeight);frame.style.height=height+"px";}}catch(_){}}
-  const scale=Math.min((host.clientWidth-4)/width,(host.clientHeight-4)/height,1);
+  if(measure){try{const d=frame.contentDocument;if(d?.body){const root=d.body.firstElementChild;height=tight&&root?Math.max(1,Math.ceil(root.getBoundingClientRect().height)):Math.max(120,Math.ceil(d.body.getBoundingClientRect().height),d.body.scrollHeight);frame.style.height=height+"px";}}catch(_){}}
+  const scale=Math.min((host.clientWidth-(release?0:4))/width,(host.clientHeight-(release?0:4))/height,release?2:1);
   if(scale<=0)return;
   holder.style.width=width*scale+"px";holder.style.height=height*scale+"px";frame.style.transform="scale("+scale+")";
  }
@@ -172,9 +199,9 @@ function render(host,kind,source){
   f.src="./assets/elf-avatar/index.html?v=13.6-closeup-scale";
   const dispose=mountFrame(host,f,390,670,false);cleanup=()=>{window.removeEventListener("message",onMessage);dispose();};return;
  }
- const node=["releasefaq","releasesnow","releaseawards","releaseawardlocation"].includes(kind)?releaseExcerpt(kind,source):kind==="help"?help():kind==="notifications"?notificationExcerpt(source):page(kind,source);
- const f=document.createElement("iframe");f.title=labels[kind]||(kind==="releasefaq"?"New How it works menu":kind==="releaseawards"?"Examples of all eight Personal Award collections":kind==="releaseawardlocation"?"Personal Awards in Profile and Standings":"Snowball in the top bar");f.setAttribute("sandbox","allow-same-origin");f.srcdoc=documentFor(node);
- const tight=["releasefaq","releasesnow","releaseawards","releaseawardlocation"].includes(kind);
+ const node=["releasefaq","releasesnow","releaseawards","releaseawardlocation","releaseawardstandings","releaseawardprofile"].includes(kind)?releaseExcerpt(kind,source):kind==="help"?help():kind==="notifications"?notificationExcerpt(source):page(kind,source);
+ const f=document.createElement("iframe");f.title=labels[kind]||(kind==="releasefaq"?"New How it works menu":kind==="releaseawards"?"Examples of all eight Personal Award collections":kind==="releaseawardprofile"?"Personal Awards in Profile":kind==="releaseawardstandings"||kind==="releaseawardlocation"?"Personal Awards below the Championship podium and Standings tab":"Snowball in the top bar");f.setAttribute("sandbox","allow-same-origin");f.srcdoc=documentFor(node);
+ const tight=["releasefaq","releasesnow","releaseawards","releaseawardlocation","releaseawardstandings","releaseawardprofile"].includes(kind);
  cleanup=mountFrame(host,f,tight?340:["guide","practice","notifications"].includes(kind)?320:360,tight?120:["guide","practice","notifications"].includes(kind)?200:560,true);
 }
 function clear(){cleanup();cleanup=()=>{};}
