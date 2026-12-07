@@ -64,12 +64,13 @@ create or replace function elf_admin_private.winter_metrics(a uuid) returns json
  'podium',(select count(*) from elf_admin_private.winter_placements where player_id=a and best_position<=3),
  'gold',(select count(*) from elf_admin_private.winter_placements where player_id=a and best_position=1))
 $$;
+alter table elf_admin_private.winter_earned add column if not exists shown_at timestamptz;
 create or replace function elf_admin_private.winter_awards(a uuid) returns jsonb language plpgsql security definer set search_path='' as $$ declare m jsonb; begin
- insert into elf_admin_private.winter_placements(player_id,day,best_position) select a,day,position::integer from public.event_standings where player_id=a and position<=3 on conflict(player_id,day) do update set best_position=least(elf_admin_private.winter_placements.best_position,excluded.best_position);
+ insert into elf_admin_private.winter_placements(player_id,day,best_position) select a,day,position::integer from public.event_standings where player_id=a and position<=3 on conflict(player_id,day) do update set best_position=excluded.best_position where excluded.best_position<elf_admin_private.winter_placements.best_position;
  m:=elf_admin_private.winter_metrics(a);
  insert into elf_admin_private.winter_earned(player_id,collection,milestone)
  select a,c,n from (values ('events',array[5,10,15,20,24]),('fashion',array[1,3,5,10,15,20,25]),('practice',array[10,25,50,100,150,200]),('magnet',array[10,20,30,40,50,60,70,80,90,100]),('sniper',array[10,20,30,40,50,60,70,80,90,100]),('streak',array[3,5,7,14,20,24]),('podium',array[1,3,5,10,15]),('gold',array[1,3,5,10])) t(c,ns) cross join lateral unnest(ns) n where (m->>c)::integer>=n on conflict do nothing;
- return jsonb_build_object('metrics',m,'earned',coalesce((select jsonb_agg(jsonb_build_object('collection',collection,'milestone',milestone,'earned_at',earned_at) order by collection,milestone) from elf_admin_private.winter_earned where player_id=a),'[]'::jsonb),'featured',(select jsonb_build_object('collection',collection,'milestone',milestone) from elf_admin_private.winter_featured where player_id=a));
+ return jsonb_build_object('metrics',m,'earned',coalesce((select jsonb_agg(jsonb_build_object('collection',collection,'milestone',milestone,'earned_at',earned_at,'shown_at',shown_at) order by collection,milestone) from elf_admin_private.winter_earned where player_id=a),'[]'::jsonb),'featured',(select jsonb_build_object('collection',collection,'milestone',milestone) from elf_admin_private.winter_featured where player_id=a));
 end $$;
 -- Daily visit tracking is independent of the public winter feature gate.
 create or replace function elf_admin_private.winter_track_visit() returns jsonb language plpgsql security definer set search_path='' as $$
@@ -94,13 +95,14 @@ create or replace function elf_admin_private.winter_sync() returns jsonb languag
  perform pg_advisory_xact_lock(hashtextextended(a::text,715));
  -- Exactly one starter grant per competitor; no preview or pre-release credit.
  perform elf_admin_private.winter_credit(a,'starter','initial',5);
+ perform elf_admin_private.winter_refund_expired(a);
  st:=(elf_admin_private.winter_track_visit()->>'streak')::integer;
  if st>0 and d>=(select (enabled_at at time zone 'Europe/London')::date from elf_admin_private.winter_gate where singleton) and d>(select (created_at at time zone 'Europe/London')::date from elf_admin_private.winter_credits where player_id=a and kind='starter' and source='initial') then
  perform elf_admin_private.winter_credit(a,'visit',d::text,least(st,5));
  end if;
  for r in select id from public.race_attempts where player_id=a and status='finished' and result is not null and ended_at >= (select enabled_at from elf_admin_private.winter_gate where singleton) and not exists(select 1 from elf_admin_private.winter_credits where player_id=a and kind='official' and source=race_attempts.id::text) loop perform elf_admin_private.winter_credit(a,'official',r.id::text,5); end loop;
  awards:=elf_admin_private.winter_awards(a);
- return awards||jsonb_build_object('enabled',true,'balance',coalesce((select balance from elf_admin_private.snowball_wallets where player_id=a),0),'streak',coalesce(st,0),
+ return awards||jsonb_build_object('enabled',true,'balance',coalesce((select balance from elf_admin_private.snowball_wallets where player_id=a),0),'streak',coalesce(st,0),'server_time',now(),
  'hits',coalesce((select jsonb_object_agg(target,splats) from (select target,jsonb_agg(hit order by created_at) splats from (select target,hit,created_at,row_number() over(partition by target order by created_at desc) n from elf_admin_private.winter_shots where hit is not null and wiped_at is null) h where n<=60 group by target) z),'{}'::jsonb),
  'incoming',coalesce((select jsonb_agg(jsonb_build_object('id',sender,'name',display_name,'count',n,'key',latest) order by latest desc) from (select s.sender,p.display_name,count(*) n,max(s.resolved_at) latest from elf_admin_private.winter_shots s join public.profiles p on p.id=s.sender where s.target=a and s.hit is not null and s.seen_at is null and s.wiped_at is null group by s.sender,p.display_name) i),'[]'::jsonb),
  'featured_all',coalesce((select jsonb_object_agg(player_id,jsonb_build_object('collection',collection,'milestone',milestone)) from elf_admin_private.winter_featured),'{}'::jsonb));
@@ -122,6 +124,7 @@ end $$;
 create or replace function elf_admin_private.winter_reserve(p_id uuid,p_target uuid) returns integer language plpgsql security definer set search_path='' as $$ declare a uuid:=elf_admin_private.winter_actor(); r elf_admin_private.winter_shots%rowtype; b integer; begin
  if p_id is null or p_target is null or p_target=a or not exists(select 1 from public.profiles where id=p_target) or elf_admin_private.moderation_state(p_target)->>'status'<>'active' then raise exception 'Competitor unavailable'; end if;
  perform pg_advisory_xact_lock(hashtextextended(a::text,715));
+ perform elf_admin_private.winter_refund_expired(a);
  select * into r from elf_admin_private.winter_shots where id=p_id;
  if found then if r.sender<>a or r.target<>p_target then raise exception 'Invalid shot'; end if; return coalesce((select balance from elf_admin_private.snowball_wallets where player_id=a),0); end if;
  update elf_admin_private.snowball_wallets set balance=balance-1,updated_at=now() where player_id=a and balance>0 returning balance into b;
@@ -130,12 +133,14 @@ create or replace function elf_admin_private.winter_reserve(p_id uuid,p_target u
  return b;
 end $$;
 create or replace function elf_admin_private.winter_resolve(p_id uuid,p_hit jsonb default null) returns boolean language plpgsql security definer set search_path='' as $$ declare a uuid:=elf_admin_private.winter_actor(); r elf_admin_private.winter_shots%rowtype; h jsonb; begin
+ perform pg_advisory_xact_lock(hashtextextended(a::text,715));
+ perform elf_admin_private.winter_refund_expired(a);
  select * into r from elf_admin_private.winter_shots where id=p_id and sender=a for update;
  if not found then raise exception 'Shot unavailable'; end if;
  if r.resolved_at is not null then return r.hit is not null; end if;
  if now()-r.created_at>interval '2 minutes' then raise exception 'Shot expired'; end if;
  if p_hit is not null and p_hit<>'null'::jsonb then
-  if jsonb_typeof(p_hit)<>'object' or jsonb_typeof(p_hit->'x')<>'number' or jsonb_typeof(p_hit->'y')<>'number' or jsonb_typeof(p_hit->'seed')<>'number' or coalesce(p_hit->>'part','') not in ('body','head','arm','left') or (p_hit->>'x')::numeric not between 0 and 320 or (p_hit->>'y')::numeric not between 0 and 492 or (p_hit->>'seed')::numeric not between 0 and 2147483647 then raise exception 'Invalid snow position'; end if;
+  if jsonb_typeof(p_hit)<>'object' or jsonb_typeof(p_hit->'x') is distinct from 'number' or jsonb_typeof(p_hit->'y') is distinct from 'number' or jsonb_typeof(p_hit->'seed') is distinct from 'number' or coalesce(p_hit->>'part','') not in ('body','head','arm','left') or (p_hit->>'x')::numeric not between 0 and 320 or (p_hit->>'y')::numeric not between 0 and 492 or (p_hit->>'seed')::numeric not between 0 and 2147483647 then raise exception 'Invalid snow position'; end if;
   h:=jsonb_build_object('x',p_hit->'x','y',p_hit->'y','seed',p_hit->'seed','part',p_hit->'part');
  end if;
  update elf_admin_private.winter_shots set resolved_at=now(),hit=h where id=p_id;
@@ -161,7 +166,7 @@ create or replace function public.elf_winter_feature(p_collection text,p_milesto
 do $$ declare r record; begin
  for r in select p.oid::regprocedure sig, n.nspname ns,p.proname name from pg_proc p join pg_namespace n on n.oid=p.pronamespace where (n.nspname='elf_admin_private' and p.proname like 'winter_%') or (n.nspname='public' and p.proname like 'elf_winter_%') loop
  execute format('revoke all on function %s from public,anon,authenticated',r.sig);
- if r.ns='public' or r.name in ('winter_sync','winter_complete_practice','winter_reserve','winter_resolve','winter_notice','winter_feature','winter_track_visit') then execute format('grant execute on function %s to authenticated',r.sig); end if;
+ if r.ns='public' or r.name in ('winter_sync','winter_complete_practice','winter_reserve','winter_resolve','winter_notice','winter_feature','winter_track_visit','winter_ack_award') then execute format('grant execute on function %s to authenticated',r.sig); end if;
  end loop;
 end $$;
 
@@ -181,3 +186,52 @@ with evidence(player_id,d) as (
  select player_id,d,(row_number() over(partition by player_id,island order by d))::integer as streak from groups
 )
 insert into elf_admin_private.winter_visits(player_id,day,streak) select player_id,d,streak from calculated on conflict(player_id,day) do update set streak=excluded.streak;
+
+
+-- Capture best placements as results are recorded, even before release.
+-- Award tracking is ancillary: a failure cannot prevent an official score being saved.
+create or replace function elf_admin_private.winter_capture_placements() returns trigger language plpgsql security definer set search_path='' as $$
+begin
+ if TG_OP='UPDATE' and new.result is not distinct from old.result and new.status is not distinct from old.status and new.event_day=old.event_day then return new; end if;
+ insert into elf_admin_private.winter_placements(player_id,day,best_position)
+ select player_id,day,position::integer from public.event_standings where day=new.event_day and position<=3 and result is not null order by player_id
+ on conflict(player_id,day) do update set best_position=excluded.best_position where excluded.best_position<elf_admin_private.winter_placements.best_position;
+ return new;
+ exception when others then raise warning 'Winter placement capture skipped: %',SQLSTATE; return new;
+end $$;
+drop trigger if exists winter_capture_placements on public.race_attempts;
+create trigger winter_capture_placements after insert or update of result,status on public.race_attempts for each row execute function elf_admin_private.winter_capture_placements();
+-- Replay the historical leaderboard using recorded attempt start/end times.
+with snapshots as (
+ select distinct event_day,ended_at as as_of from public.race_attempts where status='finished' and result is not null and ended_at is not null
+), latest as (
+ select distinct on (s.event_day,s.as_of,a.player_id) s.event_day,s.as_of,a.player_id,a.result,a.status,a.ended_at
+ from snapshots s join public.race_attempts a on a.event_day=s.event_day and a.begun_at<=s.as_of
+ order by s.event_day,s.as_of,a.player_id,a.begun_at desc,a.id desc
+), ranked as (
+ select l.event_day,l.player_id,rank() over(partition by l.event_day,l.as_of order by case when e.higher_is_better then l.result end desc nulls last,case when not e.higher_is_better then l.result end) as position
+ from latest l join public.events e on e.day=l.event_day
+ where l.status='finished' and l.result is not null and l.ended_at<=l.as_of and elf_admin_private.moderation_eligible(l.player_id)
+), best as (
+ select player_id,event_day,min(position)::integer as best_position from ranked where position<=3 group by player_id,event_day
+)
+insert into elf_admin_private.winter_placements(player_id,day,best_position)
+select player_id,event_day,best_position from best
+on conflict(player_id,day) do update set best_position=excluded.best_position where excluded.best_position<elf_admin_private.winter_placements.best_position;
+
+-- Acknowledgements are persisted per competitor, not per browser.
+create or replace function elf_admin_private.winter_ack_award(p_collection text,p_milestone integer) returns boolean language plpgsql security definer set search_path='' as $$ declare a uuid:=elf_admin_private.winter_actor(); begin
+ update elf_admin_private.winter_earned set shown_at=coalesce(shown_at,now()) where player_id=a and collection=p_collection and milestone=p_milestone;
+ return found;
+end $$;
+create or replace function public.elf_winter_ack_award(p_collection text,p_milestone integer) returns boolean language sql set search_path='' as $$ select elf_admin_private.winter_ack_award(p_collection,p_milestone) $$;
+revoke all on function elf_admin_private.winter_capture_placements(),elf_admin_private.winter_ack_award(text,integer),public.elf_winter_ack_award(text,integer) from public,anon,authenticated;
+grant execute on function elf_admin_private.winter_ack_award(text,integer),public.elf_winter_ack_award(text,integer) to authenticated;
+
+-- Refund an abandoned reservation once, without counting it as a hit.
+create or replace function elf_admin_private.winter_refund_expired(a uuid) returns void language plpgsql security definer set search_path='' as $$ declare r record; begin
+ for r in update elf_admin_private.winter_shots set resolved_at=now() where sender=a and resolved_at is null and created_at<now()-interval '2 minutes' returning id loop
+  perform elf_admin_private.winter_credit(a,'refund',r.id::text,1);
+ end loop;
+end $$;
+revoke all on function elf_admin_private.winter_refund_expired(uuid) from public,anon,authenticated;
