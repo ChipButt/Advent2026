@@ -110,6 +110,10 @@ function releaseExcerpt(kind,source){
  if(kind==="releaseawards"){
   const examples=[{"name":"Event Explorer","file":"01-event-explorer/01-jack-of-all-trades.png"},{"name":"Fashion Icon","file":"02-fashion-icon/01-first-fitting.png"},{"name":"Practice Makes Perfect","file":"03-practice-makes-perfect/01-getting-started.png"},{"name":"Snowball Sniper","file":"04-snowball-sniper/01-snowball-sniper.png"},{"name":"Snow Magnet","file":"05-snow-magnet/01-first-target.png"},{"name":"Creature of Habit","file":"06-creature-of-habit/01-well-started.png"},{"name":"Podium Regular","file":"07-podium-regular/01-first-podium.png"},{"name":"Golden Elf","file":"08-golden-elf/01-golden-elf.png"}];
   const main=document.createElement("main");main.className="intro-feature-panel intro-award-examples";
+  const speaker=document.createElement("div");speaker.className="intro-award-speaker";
+  const speech=document.createElement("p");speech.textContent="Collect 53 Personal Awards by playing events, practising, changing your elf, visiting daily, throwing snowballs and reaching the podium.";
+  const portrait=document.createElement("img");portrait.src="./assets/elflympics-ui/judges/ad-full-left.png";portrait.alt="Adam “Ad” Venting";
+  speaker.append(speech,portrait);main.append(speaker);
   const title=document.createElement("h2");title.textContent="PERSONAL AWARDS";main.append(title);
   const grid=document.createElement("div");grid.className="intro-award-example-grid";
   for(const example of examples){const tile=document.createElement("div");const img=document.createElement("img");img.src="./assets/elf-awards/"+example.file;img.alt="";const name=document.createElement("span");name.textContent=example.name;tile.append(img,name);grid.append(tile);}

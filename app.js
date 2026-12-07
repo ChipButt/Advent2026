@@ -3143,7 +3143,7 @@ const releaseAnnouncementSlides=(preview=false)=>[
  creatorHelpSlide("ad","Touch the snowball, slide to aim and release to throw at the crosshair. Catch your opponent as they pop out from behind the snow walls!","snowthrow"),
  creatorHelpSlide("cal","Direct hit! Snow stays on their elf, even on the championship podium. Been snowballed yourself? Wipe it off or leave the evidence and get your own back!","releasesnowhit"),
  creatorHelpSlide("cal","You start with five snowballs. Top up with five for an official event, two for a successful practice and your daily gift."),
- creatorHelpSlide("ad","Collect 53 Personal Awards by playing events, practising, changing your elf, visiting daily, throwing snowballs and reaching the podium.","releaseawards"),
+ creatorHelpSlide("cal","Ever wanted proof that you’re amazing? Well, with the new Personal Awards, we can tell you just how amazing you are to us!","releaseawards"),
  creatorHelpSlide("cal","Find Personal Awards in Standings, just below the podium.","releaseawardstandings"),
  creatorHelpSlide("ad","You can also find Personal Awards in Profile. Tap a badge to see how to unlock it.","releaseawardprofile"),
  creatorHelpSlide("cal",preview||latestShell!==loadedShell?"Ready to explore? Tap Update app to get all the new features. Your existing progress and results will stay right where they are.":"Ready to explore? Your new features are here! Your existing progress and results are safe. Let the snowball fights begin!")
