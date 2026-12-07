@@ -52,14 +52,29 @@ create or replace function elf_admin_private.winter_awards(a uuid) returns jsonb
  select a,c,n from (values ('events',array[5,10,15,20,24]),('fashion',array[5,10,20,30,50]),('practice',array[10,25,50,100,150,200]),('magnet',array[10,20,30,40,50,60,70,80,90,100]),('sniper',array[10,20,30,40,50,60,70,80,90,100]),('streak',array[3,5,7,14,20,24]),('podium',array[1,3,5,10,15]),('gold',array[1,3,5,10])) t(c,ns) cross join lateral unnest(ns) n where (m->>c)::integer>=n on conflict do nothing;
  return jsonb_build_object('metrics',m,'earned',coalesce((select jsonb_agg(jsonb_build_object('collection',collection,'milestone',milestone,'earned_at',earned_at) order by collection,milestone) from elf_admin_private.winter_earned where player_id=a),'[]'::jsonb),'featured',(select jsonb_build_object('collection',collection,'milestone',milestone) from elf_admin_private.winter_featured where player_id=a));
 end $$;
+-- Daily visit tracking is independent of the public winter feature gate.
+create or replace function elf_admin_private.winter_track_visit() returns jsonb language plpgsql security definer set search_path='' as $$
+declare a uuid:=elf_family_private.current_competitor(); d date:=(now() at time zone 'Europe/London')::date; st integer;
+begin
+ if d between date '2026-12-01' and date '2026-12-24' then
+  perform pg_advisory_xact_lock(hashtextextended(a::text,715));
+  select streak into st from elf_admin_private.winter_visits where player_id=a and day=d;
+  if not found then
+   st:=coalesce((select streak from elf_admin_private.winter_visits where player_id=a and day=d-1),0)+1;
+   insert into elf_admin_private.winter_visits(player_id,day,streak) values(a,d,st) on conflict do nothing;
+  end if;
+ end if;
+ return jsonb_build_object('day',d,'streak',coalesce(st,0),'best_streak',coalesce((select max(streak) from elf_admin_private.winter_visits where player_id=a),0));
+end $$;
+create or replace function public.elf_winter_track_visit() returns jsonb language sql set search_path='' as $$ select elf_admin_private.winter_track_visit() $$;
+revoke all on function elf_admin_private.winter_track_visit(),public.elf_winter_track_visit() from public,anon,authenticated;
+grant execute on function elf_admin_private.winter_track_visit(),public.elf_winter_track_visit() to authenticated;
 create or replace function elf_admin_private.winter_sync() returns jsonb language plpgsql security definer set search_path='' as $$ declare a uuid; d date:=(now() at time zone 'Europe/London')::date; st integer; r record; awards jsonb; begin
  a:=elf_family_private.current_competitor();
  if not elf_admin_private.winter_enabled() then return jsonb_build_object('enabled',false); end if;
  perform pg_advisory_xact_lock(hashtextextended(a::text,715));
- select streak into st from elf_admin_private.winter_visits where player_id=a and day=d;
- if not found and d between date '2026-12-01' and date '2026-12-24' then
- select coalesce((select streak from elf_admin_private.winter_visits where player_id=a and day=d-1),0)+1 into st;
- insert into elf_admin_private.winter_visits(player_id,day,streak) values(a,d,st);
+ st:=(elf_admin_private.winter_track_visit()->>'streak')::integer;
+ if st>0 and d>=(select (enabled_at at time zone 'Europe/London')::date from elf_admin_private.winter_gate where singleton) then
  perform elf_admin_private.winter_credit(a,'visit',d::text,least(st,5));
  end if;
  for r in select id from public.race_attempts where player_id=a and status='finished' and result is not null and ended_at >= (select enabled_at from elf_admin_private.winter_gate where singleton) and not exists(select 1 from elf_admin_private.winter_credits where player_id=a and kind='official' and source=race_attempts.id::text) loop perform elf_admin_private.winter_credit(a,'official',r.id::text,5); end loop;
@@ -125,6 +140,23 @@ create or replace function public.elf_winter_feature(p_collection text,p_milesto
 do $$ declare r record; begin
  for r in select p.oid::regprocedure sig, n.nspname ns,p.proname name from pg_proc p join pg_namespace n on n.oid=p.pronamespace where (n.nspname='elf_admin_private' and p.proname like 'winter_%') or (n.nspname='public' and p.proname like 'elf_winter_%') loop
  execute format('revoke all on function %s from public,anon,authenticated',r.sig);
- if r.ns='public' or r.name in ('winter_sync','winter_complete_practice','winter_reserve','winter_resolve','winter_notice','winter_feature') then execute format('grant execute on function %s to authenticated',r.sig); end if;
+ if r.ns='public' or r.name in ('winter_sync','winter_complete_practice','winter_reserve','winter_resolve','winter_notice','winter_feature','winter_track_visit') then execute format('grant execute on function %s to authenticated',r.sig); end if;
  end loop;
 end $$;
+
+-- Reconstruct provable activity dates without crediting retrospective snowball rewards.
+with evidence(player_id,d) as (
+ select player_id,(started_at at time zone 'Europe/London')::date from elf_admin_private.practice_plays
+ union select player_id,(begun_at at time zone 'Europe/London')::date from public.race_attempts
+ union select player_id,(observed_at at time zone 'Europe/London')::date from elf_admin_private.account_network_observations where action in ('login','signup')
+ union select id,(joined_at at time zone 'Europe/London')::date from public.profiles
+ union select user_id,(created_at at time zone 'Europe/London')::date from auth.sessions
+ union select player_id,day from elf_admin_private.winter_visits
+), valid as (
+ select e.player_id,e.d from evidence e join public.profiles p on p.id=e.player_id where e.d between date '2026-12-01' and least(date '2026-12-24',(now() at time zone 'Europe/London')::date)
+), groups as (
+ select player_id,d,d-(row_number() over(partition by player_id order by d))::integer as island from valid
+), calculated as (
+ select player_id,d,(row_number() over(partition by player_id,island order by d))::integer as streak from groups
+)
+insert into elf_admin_private.winter_visits(player_id,day,streak) select player_id,d,streak from calculated on conflict(player_id,day) do update set streak=excluded.streak;
