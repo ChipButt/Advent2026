@@ -288,8 +288,8 @@ async function trackDailyVisit(){
 async function awardReadMetrics(owner){
  const snow=snowPreviewData||snowPreviewRead(owner);
  const current={events:new Set((state.attempts||[]).filter(a=>a.status==="finished"&&a.result!=null).map(a=>a.event_day)).size,fashion:0,practice:Array.isArray(snow.practiceCredits)?snow.practiceCredits.length:0,sniper:0,magnet:0,streak:0,podium:0,gold:0};
- const [visit,fashion]=await Promise.all([trackDailyVisit(),api("rpc/elf_fashion_change_count",{method:"POST",body:{},expectedOwner:owner})]);
- current.fashion=Number(fashion);
+ const [visit,fashion]=await Promise.all([trackDailyVisit().catch(()=>null),api("rpc/elf_fashion_change_count",{method:"POST",body:{},expectedOwner:owner}).catch(()=>null)]);
+ if(fashion!=null&&Number.isFinite(Number(fashion)))current.fashion=Number(fashion);
  if(state.session?.user?.id===owner&&visit)current.streak=visit.best_streak;
  try{
   const rows=await api("event_standings?select=day,position&player_id=eq."+encodeURIComponent(owner)+"&position=lte.3",{expectedOwner:owner});
@@ -307,9 +307,9 @@ async function openAwards(){
  view.innerHTML='<div class="page-banner"><span class="kicker">YOUR ELFLYMPICS</span><h1>Personal Awards</h1></div><div class="wrap content"><div id="awardContent" aria-live="polite">Loading awards…</div><button type="button" id="awardsBack" class="secondary full">Back</button></div>';
  $("awardsBack").textContent=awardReturnView==="profile"?"Back to Profile":"Back to Standings";$("awardsBack").onclick=()=>show(awardReturnView);show("awards");
  try{
-  const [catalogue,metrics]=await Promise.all([awardCatalogue||fetch(awardsDirectory+"catalogue.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("Catalogue unavailable");return r.json();}),awardReadMetrics(owner)]);
+  const [catalogue,metrics]=await Promise.all([awardCatalogue||fetch(awardsDirectory+"catalogue.json?v=53-fashion-seven",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Catalogue unavailable");return r.json();}),awardReadMetrics(owner)]);
   if(serial!==awardLoadSerial||awardOwner()!==owner)return;
-  if(!Array.isArray(catalogue)||catalogue.length!==8||catalogue.reduce((n,c)=>n+c.awards.length,0)!==53)throw Error("Award collection incomplete");
+  if(!Array.isArray(catalogue)||catalogue.length!==8||catalogue.some(c=>!c||typeof c.id!=="string"||typeof c.name!=="string"||!Array.isArray(c.awards)||!c.awards.length||c.awards.some(a=>!a||typeof a.name!=="string"||typeof a.file!=="string"||!Number.isInteger(a.milestone))))throw Error("Award collection incomplete");
   awardCatalogue=catalogue;awardMetrics=metrics;awardRender();
  }catch(_){if(serial===awardLoadSerial&&awardOwner()===owner)$("awardContent").textContent="Awards could not load. Go back and try again.";}
 }
