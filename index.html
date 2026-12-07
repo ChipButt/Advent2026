@@ -243,7 +243,21 @@ if (location.hostname === "chipbutt.github.io" && /^\/Advent2026\/?$/.test(locat
 #introStage[data-release-announcement="true"] #judgeIntroNext{min-width:min(230px,80%);margin-inline:auto}
 #introStage[data-release-announcement="true"] #judgeIntroBack{display:none!important}
 #introStage[data-release-announcement="true"] #introFeatureCard{pointer-events:none}
-</style></head><body class="elf-cozy-ui elf-w3 elf-frost-ui">
+</style><style id="profile-modern-tiles">
+#profileView .competitor-card-modern .competitor-actions{gap:8px}
+#profileView .competitor-card-modern .profile-settings-panel{display:grid;gap:6px;padding:8px 9px 10px;background:#eef1f1;border:1px solid #a4b0b6;border-radius:10px;min-width:0}
+#profileView .competitor-card-modern .profile-settings-panel[hidden],#profileView .competitor-card-modern .profile-name-details[hidden]{display:none!important}
+html.elf-w3.elf-frost-ui #profileView .competitor-card-modern .competitor-actions button.profile-tile,#profileView .competitor-card-modern .competitor-actions button.profile-tile{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:48px!important;height:auto!important;padding:11px 36px!important;border:1px solid var(--tile-edge)!important;border-image:none!important;background:linear-gradient(180deg,var(--tile-top),var(--tile-bottom))!important;color:var(--tile-text)!important;border-radius:10px!important;box-shadow:inset 0 1px 0 #ffffff45,0 2px 0 var(--tile-shadow)!important;text-shadow:var(--tile-text-shadow)!important;font:650 16px/1.2 Fredoka,ui-rounded,system-ui,sans-serif!important;text-align:center}
+#profileView .profile-tile-silver{--tile-top:#e7ebee;--tile-bottom:#b9c2c9;--tile-edge:#8997a0;--tile-shadow:#78868e;--tile-text:#26363e;--tile-text-shadow:0 1px 0 #fff8}
+#profileView .profile-tile-red{--tile-top:#cc3d4c;--tile-bottom:#9c2132;--tile-edge:#851a29;--tile-shadow:#741725;--tile-text:#fff8eb;--tile-text-shadow:0 1px 2px #54141d}
+#profileView .profile-tile-green{--tile-top:#388451;--tile-bottom:#1b6036;--tile-edge:#175130;--tile-shadow:#16462b;--tile-text:#fff8eb;--tile-text-shadow:0 1px 2px #123e26}
+#profileView .profile-tile-gold{--tile-top:#f8dc8c;--tile-bottom:#d9a939;--tile-edge:#ae7c20;--tile-shadow:#97701d;--tile-text:#513811;--tile-text-shadow:0 1px 0 #fff6}
+#profileView .profile-tile .elf-icon{width:22px;height:22px;flex:none}
+#profileView .profile-settings-chevron{position:absolute;right:17px;top:50%;width:9px;height:9px;border:solid currentColor;border-width:0 2px 2px 0;transform:translateY(-70%) rotate(45deg);transition:transform .18s}
+#profileView #profileSettingsToggle[aria-expanded="true"] .profile-settings-chevron{transform:translateY(-20%) rotate(225deg)}
+#profileView .profile-tile:disabled{opacity:.55}
+</style>
+</head><body class="elf-cozy-ui elf-w3 elf-frost-ui">
 <div id="workshopRibbon" class="workshop-ribbon" hidden>WORKSHOP W10.11 · ALL EVENTS UNLOCKED · NO LIVE DATA</div>
 <div class="app-shell">
  <header class="masthead">
@@ -344,6 +358,6 @@ if (location.hostname === "chipbutt.github.io" && /^\/Advent2026\/?$/.test(locat
   </section>
 </dialog><div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="./config.js?v=live-test-1"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=2-clean-source" defer></script><script src="./games/jigsaw/scoring.js?v=1" defer></script><script src="./games/jigsaw/catalog.js?v=1" defer></script><script src="./games/jigsaw/picker.js?v=1" defer></script><script src="./assets/elf-avatar/team-flag.js?v=7-closeup-scale" defer></script><script src="./assets/elf-avatar/renderer.js?v=66-snow-eyewear" defer></script><script src="./assets/elf-avatar/podium.js?v=private-snow-v2" defer></script><script src="./assets/elflympics-ui/intro-tour.js?v=10-release-awards" defer></script><script src="./assets/elflympics-ui/moderation-notice.js?v=2" defer></script>
-<script src="./app.js?v=winter-shared-ready-v17" defer></script>
+<script src="./app.js?v=winter-profile-tiles-v18" defer></script>
 <dialog id="elfInstallDialog" aria-labelledby="elfInstallTitle"><div class="install-header"><strong id="elfInstallTitle">How to Install the Elflympics App</strong><button id="elfInstallClose" type="button" aria-label="Close installation guide">Close ×</button></div><iframe id="elfInstallFrame" title="Elflympics installation walkthrough" referrerpolicy="same-origin"></iframe></dialog><script src="./assets/elflympics-ui/install-help.js?v=4" defer></script>
 </body></html>
