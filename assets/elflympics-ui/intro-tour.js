@@ -119,6 +119,11 @@ function render(host,kind,source){
   screenshot.width=704;screenshot.height=1588;screenshot.draggable=false;
   host.append(screenshot);return;
  }
+ if(kind==="snowthrow"){
+  const f=document.createElement("iframe");f.title="Snowball Fight — demonstration of touching, aiming and releasing";f.setAttribute("sandbox","allow-scripts allow-same-origin");
+  f.src="./assets/snowball-fight/preview.html?tutorial=throw&v=8";
+  cleanup=mountFrame(host,f,390,720,false);return;
+ }
  if(kind==="install"){
   const image=document.createElement("img");image.className="intro-install-icon";image.src="./icon-192.png?v=3";image.alt="Elflympics app icon";host.append(image);return;
  }
