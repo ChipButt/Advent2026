@@ -288,6 +288,15 @@ html.elf-w3.elf-frost-ui #dailyGiftDialog .daily-gift-card,#dailyGiftDialog .dai
 @media(prefers-reduced-motion:reduce){#dailyGiftDialog .gift-star,#dailyGiftDialog .gift-snowball,#dailyGiftDialog .gift-reveal>strong{animation:none}}
 @media(max-height:550px){#dailyGiftDialog .daily-gift-card{padding:12px!important;gap:5px}#dailyGiftDialog .gift-reveal{height:90px}#dailyGiftDialog .gift-snowball{width:76px;height:76px}}
 </style>
+<style id="snow-empty-style">
+#snowballButton.snowball-empty img{filter:grayscale(1)!important;opacity:.55}
+#snowballButton.snowball-empty #snowballBalance{color:#59666b}
+#snowEmptyDialog .snow-empty-card{text-align:center;display:grid;gap:12px;justify-items:center}
+#snowEmptyDialog .snow-empty-card>img{width:90px;height:90px;object-fit:contain;filter:grayscale(1);opacity:.7}
+#snowEmptyDialog .snow-empty-card h2{margin:0;color:#254f3a;font:700 1.55rem/1.15 Fredoka,system-ui,sans-serif}
+#snowEmptyDialog .snow-empty-card p{margin:0 0 6px;line-height:1.45}
+#snowEmptyDialog .snow-empty-card button{width:100%}
+</style>
 </head><body class="elf-cozy-ui elf-w3 elf-frost-ui">
 <div id="workshopRibbon" class="workshop-ribbon" hidden>WORKSHOP W10.11 · ALL EVENTS UNLOCKED · NO LIVE DATA</div>
 <div class="app-shell">
@@ -389,6 +398,6 @@ html.elf-w3.elf-frost-ui #dailyGiftDialog .daily-gift-card,#dailyGiftDialog .dai
   </section>
 </dialog><div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="./config.js?v=live-test-1"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=2-clean-source" defer></script><script src="./games/jigsaw/scoring.js?v=1" defer></script><script src="./games/jigsaw/catalog.js?v=1" defer></script><script src="./games/jigsaw/picker.js?v=1" defer></script><script src="./assets/elf-avatar/team-flag.js?v=7-closeup-scale" defer></script><script src="./assets/elf-avatar/renderer.js?v=67-snow-silhouette" defer></script><script src="./assets/elf-avatar/podium.js?v=private-snow-v2" defer></script><script src="./assets/elflympics-ui/intro-tour.js?v=11-settings-awards" defer></script><script src="./assets/elflympics-ui/moderation-notice.js?v=2" defer></script>
-<script src="./app.js?v=winter-collection-reveal-v21" defer></script>
+<script src="./app.js?v=winter-journey-preview-v22" defer></script>
 <dialog id="elfInstallDialog" aria-labelledby="elfInstallTitle"><div class="install-header"><strong id="elfInstallTitle">How to Install the Elflympics App</strong><button id="elfInstallClose" type="button" aria-label="Close installation guide">Close ×</button></div><iframe id="elfInstallFrame" title="Elflympics installation walkthrough" referrerpolicy="same-origin"></iframe></dialog><script src="./assets/elflympics-ui/install-help.js?v=4" defer></script>
 </body></html>
