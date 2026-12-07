@@ -14,6 +14,28 @@ const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v))
 const roster=init.roster.map(p=>{const splats=Array.isArray(init.hits?.[p.id])?init.hits[p.id].slice(-60):[];return {id:p.id,name:String(p.name),cfg:p.cfg||{},flag:p.flag||null,snow:splats.length,splats};});const recentSenders=(Array.isArray(init.recentIds)?init.recentIds:[]).map(id=>roster.findIndex(p=>p.id===id)).filter(i=>i>=0);let masksReady=false;let currentPose=0,currentWall=-1,loadingSelection=false;
 let selected=recentSenders[0]??0,wallet=Number.isSafeInteger(init.balance)?Math.max(0,init.balance):5,target,gesture=null;
 const origin={x:180,y:432};let activeShots=0,throwCount=0,hitCount=0;
+const live=init.live===true&&!tutorial;
+const pendingShotRequests=new Map();
+function shotUUID(){
+ if(typeof crypto.randomUUID==="function")return crypto.randomUUID();
+ const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;
+ const h=Array.from(b,v=>v.toString(16).padStart(2,"0")).join("");return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);
+}
+function shotRequest(action,id,data){
+ const key=action+":"+id;
+ return new Promise((resolve,reject)=>{
+  const timer=setTimeout(()=>{pendingShotRequests.delete(key);reject(Error("Connection interrupted."));},19000);
+  pendingShotRequests.set(key,{resolve,reject,timer});
+  parent.postMessage({type:"elf-winter-shot",action,id,...data},location.origin);
+ });
+}
+window.addEventListener("message",e=>{
+ const d=e.data;
+ if(!live||e.source!==parent||e.origin!==location.origin||d?.type!=="elf-winter-shot-reply")return;
+ const key=d.action+":"+d.id,p=pendingShotRequests.get(key);if(!p)return;
+ pendingShotRequests.delete(key);clearTimeout(p.timer);
+ if(d.ok===true)p.resolve(d);else p.reject(Error(d.error||"Connection interrupted."));
+});
 function avatar(p,portrait=false){return portrait?ElfAvatar.portrait(p.cfg,p.flag):ElfAvatar.celebration(p.cfg,p.flag,1);}
 // Rasterise the full-body elf without its contact shadow. The same actual
 // silhouette drives collision testing and the accumulated snow layer.
@@ -117,8 +139,12 @@ function snowForPose(p,pose){
  p.snowPoses.set(pose,canvas);return canvas;
 }
 function refreshSnow(p){if(!p.mask)return;p.snowPoses.clear();p.snowCanvas=snowForPose(p,0);}
-function addSnow(p,pt){
- const rest=contactRest(p,pt);p.snow=Math.min(99,p.snow+1);p.splats.push({...rest,seed:9261+(p.splats.length+1)*193+Math.round(rest.x)*13+Math.round(rest.y)*29});if(p.splats.length>60)p.splats.shift();refreshSnow(p);return rest.part;
+function hitData(p,pt){
+ const rest=contactRest(p,pt);const x=clamp(rest.x,0,320),y=clamp(rest.y,0,492);
+ return {x,y,part:rest.part,seed:Math.max(0,9261+(p.splats.length+1)*193+Math.round(x)*13+Math.round(y)*29)};
+}
+function addSnow(p,pt,confirmed){
+ const rest=confirmed||hitData(p,pt);p.snow=Math.min(99,p.snow+1);p.splats.push(rest);if(p.splats.length>60)p.splats.shift();refreshSnow(p);return rest.part;
 }
 function snowOverlay(p,portrait=false,pose=0){
  if(!p.snow||!p.mask)return null;const c=makeCanvas(MW,portrait?320:MH);c.className="snowLayer";const ctx=c.getContext("2d");
@@ -167,7 +193,7 @@ function renderWallet(){
  $("launch").setAttribute("visibility",wallet>0?"visible":"hidden");
  $("arena").classList.toggle("empty",wallet<=0);
  $("wallet").parentElement.classList.toggle("empty",wallet<=0);
- if(!tutorial)parent.postMessage({type:"elf-snow-preview-state",balance:wallet,hits:Object.fromEntries(roster.filter(p=>p.splats.length).map(p=>[p.id,p.splats]))},location.origin);
+ if(!tutorial&&!live)parent.postMessage({type:"elf-snow-preview-state",balance:wallet,hits:Object.fromEntries(roster.filter(p=>p.splats.length).map(p=>[p.id,p.splats]))},location.origin);
 }
 function setStatus(s){const el=$("status");el.textContent=s;el.dataset.error=String(/^Unable to load/.test(s));}
 // Draw in depth order: far right, mid-left, then near centre.
@@ -282,12 +308,18 @@ function hitAt(t,p,ball,now){
 function wallAt(ball){return [...WALLS].reverse().find(w=>Math.abs(ball.x-w.x)<=w.width/2+5&&ball.y>=crest(w,ball.x)&&ball.y<=w.top+w.height); }
 function flightPoint(landing,u){const carry=Math.hypot(landing.x-origin.x,landing.y-origin.y);return {x:origin.x+(landing.x-origin.x)*u,y:origin.y+(landing.y-origin.y)*u-Math.sin(Math.PI*u)*Math.min(54,carry*.19)};}
 function contactPoint(t,contact,now){const q=targetAt(t,now);if(!q.visible||q.wall!==contact.wall)return null;const scale=q.h/MH;return {x:q.x+(contact.x-MW/2)*scale,y:q.foot-q.h+contact.y*scale};}
-function launch(v){
- if(!v||!masksReady||!target||wallet<=0)return;
- wallet--;throwCount++;activeShots++;renderWallet();
+async function launch(v){
+ if(!v||!masksReady||!target||wallet<=0||activeShots)return;
+ activeShots++;renderRoster();
+ const shotPlayer=selected,shotTarget=target,shotId=live?shotUUID():null;
+ if(live){
+  try{const r=await shotRequest("reserve",shotId,{target:roster[shotPlayer].id});if(!Number.isSafeInteger(r.balance)||r.balance<0)throw Error("Balance unavailable");wallet=r.balance;}
+  catch(err){activeShots=Math.max(0,activeShots-1);renderRoster();renderWallet();setStatus(err.message||"Could not throw. Please try again.");return;}
+ }else wallet--;
+ throwCount++;renderWallet();
  for(const button of $("roster").children)button.disabled=true;$("findCompetitor").disabled=true;
  $("trail").setAttribute("d","");setStatus("");
- const landing=endPoint(v),start=performance.now(),duration=clamp(450+v.range*1.15,480,920),shotTarget=target,shotPlayer=selected;
+ const landing=endPoint(v),start=performance.now(),duration=clamp(450+v.range*1.15,480,920);
  const ball=$("projectile").cloneNode(true);ball.removeAttribute("id");ball.setAttribute("visibility","visible");$("shots").append(ball);
  ball.setAttribute("transform","translate("+origin.x+" "+origin.y+") scale(1.8)");
  let arrived=false;
@@ -301,10 +333,16 @@ function launch(v){
   const where=contact?(contactPoint(shotTarget,contact,now)||landing):landing;
   if(contact)ball.setAttribute("transform","translate("+where.x+" "+where.y+") scale(.40)");
   // Render the ball at the contact point before switching to the splat.
-  requestAnimationFrame(impactNow=>{
-   ball.remove();activeShots=Math.max(0,activeShots-1);
+  requestAnimationFrame(async impactNow=>{
+   ball.remove();
    const spot=contact?(contactPoint(shotTarget,contact,impactNow)||where):where;
-   impact({hit:!!contact,contact,reason},spot.x,spot.y,shotPlayer);
+   let landed=!!contact,confirmed=null;
+   if(live){
+    try{confirmed=contact?hitData(roster[shotPlayer],contact):null;const r=await shotRequest("resolve",shotId,{hit:confirmed});landed=r.landed===true&&!!contact;}
+    catch(err){activeShots=Math.max(0,activeShots-1);renderRoster();renderWallet();setStatus(err.message||"Shot awaiting confirmation. Reconnecting…");return;}
+   }
+   activeShots=Math.max(0,activeShots-1);
+   impact({hit:landed,contact,reason,confirmed},spot.x,spot.y,shotPlayer);
   });
  }requestAnimationFrame(frame);
 }
@@ -313,7 +351,7 @@ function cancelGesture(message){
  if(was&&message)setStatus("");
 }
 function startGesture(e,id){
- if(!masksReady)return;if(wallet<=0){setStatus("No snowballs left");return;}if(gesture)cancelGesture();
+ if(!masksReady||activeShots)return;if(wallet<=0){setStatus("No snowballs left");return;}if(gesture)cancelGesture();
  const rect=arenaRect(),p=point(e,rect);if(!Number.isFinite(p.x)||!Number.isFinite(p.y))return;
  gesture={id,rect,samples:[p],aim:null,moved:false};$("arena").classList.add("flicking");setStatus("");updateAimReticle(gesture,p);
 }
@@ -368,7 +406,7 @@ window.addEventListener("blur",()=>cancelGesture("Swipe interrupted. No snowball
 document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelGesture();});
 function impact(result,x,y,player){
  const p=roster[player];if(result.hit){
-  hitCount++;const part=addSnow(p,result.contact);
+  hitCount++;const part=addSnow(p,result.contact,result.confirmed);
   if(player===selected){
    const start=performance.now(),side=result.contact.x<MW/2?1:-1,pose=part==="head"?(side===1?7:8):part==="arm"?9:part==="left"?10:(side===1?11:12);
    target.reaction={wall:result.contact.wall,start,until:start+460,pose};showTarget();
