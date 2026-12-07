@@ -520,6 +520,9 @@ async function playInitialCollection(q){
  const overlay=document.createElement("div");overlay.className="award-unlock-overlay award-collection-celebration";overlay.dataset.awardOwner=q.owner;overlay.setAttribute("role","status");overlay.setAttribute("aria-live","polite");
  const stage=document.createElement("div");stage.className="award-unlock-stage initial-collection-stage";
  const glow=document.createElement("div");glow.className="award-unlock-glow";glow.setAttribute("aria-hidden","true");stage.append(glow);
+ const sparkles=document.createElement("div");sparkles.className="award-unlock-sparkles";sparkles.setAttribute("aria-hidden","true");
+ for(let i=0;i<24;i++){const p=document.createElement("i"),angle=(i/24)*Math.PI*2;p.style.setProperty("--sx",Math.cos(angle)*(85+((i*37)%65))+"px");p.style.setProperty("--sy",Math.sin(angle)*(85+((i*37)%65))+"px");p.style.setProperty("--delay",((i%5)*45)+"ms");sparkles.append(p);}
+ stage.append(sparkles);
  const heading=document.createElement("h2");heading.className="award-unlock-name";heading.textContent="PERSONAL AWARDS";
  
  const grid=document.createElement("div");grid.className="initial-collection-grid";
@@ -727,7 +730,7 @@ function awardStyle(){
  .initial-collection-stage p{margin:0 0 4px;color:#fff9e7;font:500 .96rem/1.25 Fredoka,system-ui,sans-serif}
  .initial-collection-grid{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;width:100%;margin:0 auto}
  .award-collection-celebration.collection-departing{background:rgba(10,37,34,.20)}
- .collection-departing .initial-collection-stage h2,.collection-departing .initial-collection-stage .award-unlock-glow{opacity:0;transition:opacity .25s;animation:none}
+ .collection-departing .initial-collection-stage h2,.collection-departing .initial-collection-stage .award-unlock-glow,.collection-departing .initial-collection-stage .award-unlock-sparkles{opacity:0;transition:opacity .25s;animation:none}
  .initial-collection-badge{aspect-ratio:1;flex:0 0 var(--initial-size);width:var(--initial-size);min-width:0;filter:drop-shadow(0 0 6px #f9d36e99);animation:awardArrive .65s cubic-bezier(.16,1,.3,1) both;transform-origin:center;position:relative;z-index:1}
  .initial-collection-badge img{display:block;width:100%;height:100%;object-fit:contain}
  @media(prefers-reduced-motion:reduce){.initial-collection-badge{animation:none}}
@@ -1924,7 +1927,7 @@ function openCreatorHelp(){
  ["How do official event attempts work?",[introLines[5],introLines[6],introLines[7]]],
  ["How are championship points calculated?",[introLines[8],slide("ad","First place earns 100 points and an untied last place earns one. Ties share points. Missing or unfinished results earn zero. Points change as new results arrive."),introLines[9]]],
  ["How do I see the podium and leaderboards?",[introLines[9],slide("ad","Choose an unlocked event under Event leaderboards to see its individual results.","standings")]],
- ["How do I earn Personal Awards?",[slide("cal","Think you can collect them all? Open Personal Awards in Standings or Profile to discover 53 festive badges. Tap any badge to reveal your next challenge!","releaseawards"),slide("ad","Dress up your elf, master your favourite games, climb the leaderboards or start a snowball fight. Even coming back every day can earn you a badge. See how many you can collect before Christmas!"),slide("cal","Look out for a little celebration when you unlock one! Each new badge lights up, flies into Standings and stays in your collection for good. Can you become an Unstoppable Elf?")]],
+ ["How do I earn Personal Awards?",[slide("cal","Think you can collect them all? Open Personal Awards in Standings or Profile to discover 53 festive badges. Tap any badge to reveal your next challenge!","releaseawardlocation"),slide("ad","Dress up your elf, master your favourite games, climb the leaderboards or start a snowball fight. Even coming back every day can earn you a badge. See how many you can collect before Christmas!"),slide("cal","Look out for a little celebration when you unlock one! Each new badge lights up, flies into Standings and stays in your collection for good. Can you become an Unstoppable Elf?")]],
  ["How do I change my competitor name?",[introLines[10],slide("cal","In Profile, open Settings, tap Change Name, enter your new name and save it.","profile")]],
  ["How do I update my elf avatar?",[introLines[10],slide("cal","Tap Edit My Elf. Choose Face, Hair, Body, Clothing, Accessories or Backdrop, then choose your options. Tap Save to keep your changes.","profile")]],
  ["How do I create or join a team?",[introLines[11],slide("ad","Use Backdrop → Team Flag. Create your own flag or enter a shared team's code.","team")]],
@@ -3138,7 +3141,7 @@ const releaseAnnouncementSlides=(preview=false)=>[
  creatorHelpSlide("cal","See the snowball in the top bar? Tap it to challenge your fellow elves to a snowball fight!","releasesnow"),
  creatorHelpSlide("ad","Touch the snowball, slide your finger to aim, then release to throw at the crosshair. Try to catch an elf before they duck behind the snow!","snowthrow"),
  creatorHelpSlide("cal","Everyone starts with five snowballs! Earn five more for a completed official event and two for a successful practice. Come back every day for a snowball gift. Keep your streak going to earn up to five snowballs every day!"),
- creatorHelpSlide("ad","Introducing Personal Awards! There are 53 badges across eight collections. Earn them by completing events and practices, changing your elf’s outfit, visiting daily, throwing snowballs and reaching the podium.","releaseawards"),
+ creatorHelpSlide("ad","Introducing Personal Awards! There are 53 badges across eight collections. Earn them by completing events and practices, changing your outfit, visiting daily, hitting other elves with snowballs, getting hit yourself and reaching the podium.","releaseawards"),
  creatorHelpSlide("cal","Already earned some? They’ll pop up when you update. Find your Personal Awards in Profile or Standings. Tap any badge to see how to unlock it. Grey badges are still to earn.","releaseawardlocation"),
  creatorHelpSlide("cal",preview||latestShell!==loadedShell?"Ready to explore? Tap Update app to get all the new features. Your existing progress and results will stay right where they are.":"Ready to explore? Your new features are here! Your existing progress and results are safe. Let the snowball fights begin!")
 ];
