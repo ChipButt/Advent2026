@@ -334,7 +334,7 @@ async function winterSync(force=false){
 }
 async function winterRefresh(force=false){
  if(state.race&&!state.race.done&&!force)return;
- await winterSync(force);if(!document.hidden){await dailyGiftPump();void scanAwards(force);}
+ await winterSync(force);if(!document.hidden){await checkRelease();paintReleaseUpdate();if(releaseIntro)return;await dailyGiftPump();void scanAwards(force);}
 }
 
 let dailyGiftDialog=null,dailyGiftOpening=false,dailyGiftOwner=null,dailyGiftVisual=null;
@@ -350,7 +350,8 @@ async function ackDailyGift(owner,g){
   const data=winterSnapshot(owner);if(data?.daily_gift?.source===g.source&&data.daily_gift.kind===g.kind)data.daily_gift=null;
  }}catch(_){}finally{dailyGiftAcks.delete(key);}
 }
-function giftSafe(owner){return winterCurrent(owner)&&snowPreviewEnabled()&&!document.hidden&&!state.race&&!awardPlaying&&!creatorTour&&!snowOpening&&!dailyGiftVisual&&state.view!=="snowball"&&!document.querySelector("dialog[open]");}
+function giftSafe(owner){return winterCurrent(owner)&&introCompleteFor(state.session.user)&&snowPreviewEnabled()&&!document.hidden&&!state.race&&!awardPlaying&&!creatorTour&&!snowOpening&&!dailyGiftVisual&&state.view!=="snowball"&&!document.querySelector("dialog[open]");}
+function pendingDailyGift(owner){const g=winterSnapshot(owner)?.daily_gift;return !!(g&&Number.isInteger(g.amount)&&g.amount>0&&g.amount<=5&&!giftSeen(giftKey(owner,g)));}
 function giftDisplayBalance(owner,data){
  const balance=Number(data.balance)||0,visual=dailyGiftVisual;
  if(visual?.owner===owner)return Math.max(0,balance-visual.amount);
@@ -399,7 +400,7 @@ function showDailyGift(owner,g,demo){
  };
  d.querySelector("#dailyGiftContinue").onclick=()=>{awardAudioUnlock();finish();};
  d.addEventListener("cancel",e=>{e.preventDefault();finish();});
- d.addEventListener("close",()=>{d.remove();if(dailyGiftDialog===d){dailyGiftDialog=null;dailyGiftOwner=null;}});
+ d.addEventListener("close",()=>{d.remove();if(dailyGiftDialog===d){dailyGiftDialog=null;dailyGiftOwner=null;}if(!finished&&dailyGiftVisual===visual){dailyGiftVisual=null;snowPreviewPaint();}});
  d.showModal();snowPreviewPaint();awardChime();return true;
 }
 async function dailyGiftPump(){
@@ -511,7 +512,7 @@ async function scanAwards(force=false){
 }
 function awardPump(){
  if(awardPlaying||!awardQueue.length)return;
- if(dailyGiftDialog?.open||dailyGiftOpening||dailyGiftVisual){if(!awardPumpTimer)awardPumpTimer=setTimeout(()=>{awardPumpTimer=null;awardPump();},800);return;}
+ if(dailyGiftDialog?.open||dailyGiftOpening||dailyGiftVisual||releaseIntro||pendingDailyGift(awardOwner())){if(!awardPumpTimer)awardPumpTimer=setTimeout(()=>{awardPumpTimer=null;awardPump();},800);return;}
  const owner=awardOwner();if(!owner){awardQueue=[];return;}
  if(document.hidden||state.race||document.querySelector("dialog[open]")||state.view==="snowball"||familyBusyFlag){if(!awardPumpTimer)awardPumpTimer=setTimeout(()=>{awardPumpTimer=null;awardPump();},800);return;}
  const q=awardQueue.shift();if(q.owner!==owner||!!q.live!==winterServerActive(owner)){awardPump();return;}
@@ -746,7 +747,7 @@ function snowPreviewPaint(){
  $("snowballBalance").textContent=String(displayedBalance);
  button.setAttribute("aria-label",displayedBalance+" snowballs. Open Snowball Fight");
  button.setAttribute("aria-pressed",String(state.view==="snowball"));
- if(data.incoming?.length&&state.profile?.id===owner&&!dailyGiftOpening&&!dailyGiftDialog?.open&&!dailyGiftVisual&&!snowOpening&&!state.race&&!awardPlaying&&!document.hidden&&!document.querySelector("dialog[open]")&&state.view!=="snowball"){const signature=owner+"|"+data.incoming.map(x=>x.key).join(",");if(snowNoticeSeen!==signature){snowNoticeSeen=signature;queueMicrotask(()=>{if(snowPreviewEnabled()&&state.session.user.id===owner&&!dailyGiftOpening&&!dailyGiftDialog?.open&&!dailyGiftVisual&&!snowOpening&&!state.race&&!document.querySelector("dialog[open]"))snowPreviewShowIncoming();else snowNoticeSeen="";});}}
+ if(data.incoming?.length&&state.profile?.id===owner&&!dailyGiftOpening&&!dailyGiftDialog?.open&&!dailyGiftVisual&&!pendingDailyGift(owner)&&!snowOpening&&!state.race&&!awardPlaying&&!document.hidden&&!document.querySelector("dialog[open]")&&state.view!=="snowball"){const signature=owner+"|"+data.incoming.map(x=>x.key).join(",");if(snowNoticeSeen!==signature){snowNoticeSeen=signature;queueMicrotask(()=>{if(snowPreviewEnabled()&&state.session.user.id===owner&&!dailyGiftOpening&&!dailyGiftDialog?.open&&!dailyGiftVisual&&!pendingDailyGift(owner)&&!snowOpening&&!state.race&&!document.querySelector("dialog[open]"))snowPreviewShowIncoming();else snowNoticeSeen="";});}}
 }
 // These four tiles own their finish; generic frost-sprite rules must never repaint them.
 function applyProfileTileColours(host){
@@ -1699,7 +1700,7 @@ function showIntroPage(){
  art.alt=name;introStage.dataset.side=side;
  if(withVisual){const featureJudge=$("introFeatureJudge");featureJudge.src=art.src;featureJudge.alt=name;window.ElfIntroVisual.render($("introFeatureCard"),visual,{tile:(day,leaderboard=false)=>makeCalendarTile(day,games[day-1],day===1,leaderboard),cookieName:games[0].name,cookieGlyph:eventGlyph(1),homeEvent:host=>renderClubhouseEventTile(host,1,games[0].desc,true,"Play today\'s event"),portrait:()=>portraitMarkup(null),profile:()=>competitorCardMarkup("intro-player","Player",null,false,true,null),family:()=>familyControlsMarkup(true)});}else{window.ElfIntroVisual.clear();$("introFeatureCard").replaceChildren();}
  $("introJudgeName").textContent="– "+(judge==="cal"?"Cal":"Ad");$("introJudgeSpeech").textContent="“"+copy+"”";
- $("judgeIntroNext").textContent=releaseIntro?(introPage===active.length-1?"Update app":"Next →"):introPage===active.length-1?(creatorIntroSlides?(creatorIntroLaunch?"Start walkthrough →":"Done"):"Let the games begin!"):"Next →";
+ $("judgeIntroNext").textContent=releaseIntro?(introPage===active.length-1?(latestShell!==loadedShell?"Update app":"Let’s play!"):"Next →"):introPage===active.length-1?(creatorIntroSlides?(creatorIntroLaunch?"Start walkthrough →":"Done"):"Let the games begin!"):"Next →";
  const back=$("judgeIntroBack");
  back.hidden=!!releaseIntro||creatorIntroLaunch||(introPage===0&&!introReplay);
  back.textContent=introPage===0?(creatorIntroSlides?"How it works":"Clubhouse"):"← Back";
@@ -2981,14 +2982,14 @@ const releaseAnnouncementSlides=()=>[
  creatorHelpSlide("ad","Touch the snowball, slide your finger to aim, then release to throw at the crosshair. Try to catch an elf before they duck behind the snow!","snowthrow"),
  creatorHelpSlide("cal","Everyone starts with five snowballs! Earn five more for a completed official event and two for a successful practice. Come back every day for a snowball gift. Keep your streak going to earn up to five snowballs every day!"),
  creatorHelpSlide("ad","Think you can collect all 53 Personal Awards? Unlock festive badges as you play and find your next challenge in Standings or Profile!","releaseawards"),
- creatorHelpSlide("cal","Ready to explore? Tap Update app to get all the new features. Your existing progress and results will stay right where they are.")
+ creatorHelpSlide("cal",latestShell!==loadedShell?"Ready to explore? Tap Update app to get all the new features. Your existing progress and results will stay right where they are.":"Ready to explore? Your new features are here! Your existing progress and results are safe. Let the snowball fights begin!")
 ];
 const releaseAnnouncementKey=owner=>"elflympics-release-announcement:"+RELEASE_ANNOUNCEMENT_ID+":"+owner;
 function releaseAnnouncementSeen(owner){try{return localStorage.getItem(releaseAnnouncementKey(owner))==="1";}catch(_){return false;}}
 function openReleaseAnnouncement(preview=false){
  const owner=state.session?.user?.id;
  if(!owner||welcomeDialog.open||state.race||officialStartBusy||pendingOfficialSaves||familyBusyFlag||familyAuthPending||moderationLocked())return false;
- if(preview?!snowPreviewEnabled():(!updateSafe()||!releaseAnnouncement?.enabled||latestShell===loadedShell||releaseAnnouncementSeen(owner)))return false;
+ if(preview?!snowPreviewEnabled():(!updateSafe()||!winterCurrent(owner)||!releaseAnnouncement?.enabled||releaseAnnouncementSeen(owner)))return false;
  releaseIntro={preview,owner,slides:releaseAnnouncementSlides()};
  creatorIntroSlides=null;creatorIntroLaunch=false;introReplay=true;introPage=0;setIntroStage(true);showIntroPage();
  welcomeDialog.showModal();$("judgeIntroNext").focus({preventScroll:true});return true;
@@ -2997,9 +2998,9 @@ function finishReleaseAnnouncement(){
  const notice=releaseIntro;if(!notice)return;
  releaseIntro=null;window.ElfIntroVisual.clear();introStage.dataset.releaseAnnouncement="false";welcomeDialog.close();
  if(notice.preview){toast("Update announcement preview complete.");return;}
- if(state.session?.user?.id!==notice.owner||!updateSafe()||latestShell===loadedShell)return;
+ if(state.session?.user?.id!==notice.owner||!updateSafe())return;
  try{localStorage.setItem(releaseAnnouncementKey(notice.owner),"1");}catch(_){}
- location.reload();
+ if(latestShell!==loadedShell)location.reload();else void winterRefresh(true);
 }
 
 function paintReleaseUpdate(){
@@ -3007,7 +3008,7 @@ function paintReleaseUpdate(){
  const available=!!loadedShell&&!!latestShell&&latestShell!==loadedShell;
  const show=available&&updateSafe();
  const owner=state.session?.user?.id;
- if(show&&owner&&!workshop&&releaseAnnouncement?.enabled&&!releaseAnnouncementSeen(owner)&&!moderationLocked()&&introCompleteFor(state.session.user)){if(openReleaseAnnouncement(false)){releaseButton.hidden=true;return;}}
+ if(updateSafe()&&owner&&!workshop&&releaseAnnouncement?.enabled&&!releaseAnnouncementSeen(owner)&&!moderationLocked()&&introCompleteFor(state.session.user)){if(openReleaseAnnouncement(false)){releaseButton.hidden=true;return;}}
  // Avoid touching layout or attributes on unchanged polling results.
  if(releaseButton.hidden===show)releaseButton.hidden=!show;
 }
@@ -3024,7 +3025,7 @@ function checkRelease(force=false){
    const data=await response.json();
    if(!/^[a-f0-9]{40}$/i.test(data?.release)||!/^[a-f0-9]{20}$/i.test(data?.shell))return;
    latestRelease=data.release;latestShell=data.shell;
-   if(latestShell!==loadedShell&&!workshop){
+   if(!workshop&&(latestShell!==loadedShell||(state.session?.user?.id&&!releaseAnnouncementSeen(state.session.user.id)))){
     try{const info=await fetch("./release-announcement.json",{cache:"no-store",credentials:"same-origin",signal:controller.signal});const manifest=info.ok?await info.json():null;releaseAnnouncement=manifest?.id===RELEASE_ANNOUNCEMENT_ID&&manifest.enabled===true?manifest:null;}catch(_){releaseAnnouncement=null;}
    }else releaseAnnouncement=null;
    paintReleaseUpdate();
