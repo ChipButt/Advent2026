@@ -272,3 +272,16 @@ create or replace function elf_admin_private.winter_refund_expired(a uuid) retur
  end loop;
 end $$;
 revoke all on function elf_admin_private.winter_refund_expired(uuid) from public,anon,authenticated;
+
+-- Read-only Creator preview of the real first-release collection.
+create or replace function elf_admin_private.winter_preview_collection() returns jsonb language plpgsql stable security definer set search_path='' as $$
+declare a uuid:=elf_family_private.current_competitor(); m jsonb; d date:=(now() at time zone 'Europe/London')::date;
+begin
+ if not exists(select 1 from auth.users u where u.id=a and u.raw_app_meta_data->'elf_snowball_preview'='true'::jsonb) then raise exception 'Preview unavailable' using errcode='42501'; end if;
+ m:=elf_admin_private.winter_metrics(a);
+ return jsonb_build_object('streak',coalesce((select streak from elf_admin_private.winter_visits where player_id=a and day=d),0),
+ 'earned',coalesce((select jsonb_agg(jsonb_build_object('collection',c,'milestone',n) order by c,n) from (values ('events',array[5,10,15,20,24]),('fashion',array[1,3,5,10,15,20,25]),('practice',array[10,25,50,100,150,200]),('magnet',array[10,20,30,40,50,60,70,80,90,100]),('sniper',array[10,20,30,40,50,60,70,80,90,100]),('streak',array[3,5,7,14,20,24]),('podium',array[1,3,5,10,15]),('gold',array[1,3,5,10])) t(c,ns) cross join lateral unnest(ns) n where coalesce((m->>c)::integer,0)>=n or exists(select 1 from elf_admin_private.winter_earned e where e.player_id=a and e.collection=c and e.milestone=n)),'[]'::jsonb));
+end $$;
+create or replace function public.elf_winter_preview_collection() returns jsonb language sql stable set search_path='' as $$ select elf_admin_private.winter_preview_collection() $$;
+revoke all on function elf_admin_private.winter_preview_collection(),public.elf_winter_preview_collection() from public,anon,authenticated;
+grant execute on function elf_admin_private.winter_preview_collection(),public.elf_winter_preview_collection() to authenticated;
