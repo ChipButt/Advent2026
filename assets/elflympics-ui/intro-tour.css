@@ -51,6 +51,6 @@
 #introStage[data-release-announcement="true"][data-side="right"] .intro-feature:has(#introJudgeArt:not([hidden])) .intro-dialogue{grid-column:1}
 #introStage[data-release-announcement="true"][data-side="right"] #introJudgeArt:not([hidden]){grid-column:2}
 
-/* Opening announcement: keep Cal and her message above the village roofs. */
-#introStage[data-release-announcement="true"][data-release-opening="true"] .intro-feature:has(#introJudgeArt:not([hidden])){height:54%;align-self:start;align-items:center}
+/* All Cal-only update announcements: keep Cal and her message above the village roofs. */
+#introStage[data-release-announcement="true"][data-side="left"] .intro-feature:has(#introJudgeArt:not([hidden])){height:54%;align-self:start;align-items:center}
 #introStage[data-release-announcement="true"] .intro-button-reference{font-weight:800;color:#ffe7af}
