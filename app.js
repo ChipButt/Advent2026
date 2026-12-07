@@ -724,13 +724,12 @@ function awardStyle(){
  .event-progress-day[data-status=completed]{color:#fff;background:#347c49;border-color:#24653a}
  .event-progress-day[data-status=missing]{color:#a52f3c;background:#fcebec;border-color:#e8b9be}
  .event-progress-day[data-status=practice]{color:#22587c;background:#e8f3fb;border-color:#a8c9df}
- .event-progress-day[data-status=attempted]{color:#7d5315;background:#fff0d6;border-color:#e6c68b}
  .event-progress-day[aria-pressed=true]{outline:2px solid #b48c3d;outline-offset:1px}
  .event-progress-day:focus-visible{outline:2px solid #b48c3d;outline-offset:2px}
  .event-progress-legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 9px;font-size:.66rem;font-weight:650;color:#486259;margin:0 0 9px}
  .event-progress-legend span{display:inline-flex;align-items:center;gap:3px}
  .event-progress-legend i{display:inline-grid;place-items:center;width:12px;height:12px;border-radius:3px;font-size:9px;font-style:normal;color:white;background:#347c49}
- .event-progress-legend .practice i{background:#3577a0}.event-progress-legend .missing i{background:#af4450}.event-progress-legend .attempted i{background:#9c6b28}.event-progress-legend .locked i{background:#77867d}
+ .event-progress-legend .practice i{background:#3577a0}.event-progress-legend .missing i{background:#af4450}.event-progress-legend .locked i{background:#77867d}
  .event-progress-detail{border-top:1px solid #d9e4d7;padding-top:8px;color:#234e3a;font-size:.8rem;line-height:1.25}
  .event-progress-detail strong{display:block;font-size:.89rem;margin:0 0 2px}
  .event-progress-detail span{display:block;color:#587167}
@@ -824,9 +823,9 @@ async function awardReadMetrics(owner){
  }catch(_){}
  return current;
 }
-const creatorProgressLabels={completed:"Completed",practice:"Practice only",missing:"Not completed",attempted:"Attempted · no completed result",locked:"Locked"};
+const creatorProgressLabels={completed:"Completed",practice:"Practice only",missing:"Not completed",locked:"Locked"};
 function creatorProgressStatus(row){
- return row.completed?"completed":!row.open?"locked":row.attempted?"attempted":row.practiced?"practice":"missing";
+ return row.completed?"completed":!row.open?"locked":row.attempted?"missing":row.practiced?"practice":"missing";
 }
 function paintCreatorProgress(rows,owner,serial){
  const host=$("creatorEventProgress");if(!host||serial!==awardLoadSerial||!creatorProgressAllowed(owner)||state.view!=="awards")return;
@@ -839,7 +838,7 @@ function paintCreatorProgress(rows,owner,serial){
  const grid=document.createElement("div");grid.className="event-progress-grid";grid.setAttribute("aria-label","Advent event progress");
  const detail=document.createElement("div");detail.className="event-progress-detail";detail.setAttribute("aria-live","polite");
  const detailTitle=document.createElement("strong"),detailStatus=document.createElement("span");detail.append(detailTitle,detailStatus);
- const statuses={completed:"✓",practice:"P",missing:"–",attempted:"!",locked:""};
+ const statuses={completed:"✓",practice:"P",missing:"–",locked:""};
  const select=(row,button)=>{
   for(const b of grid.children)b.setAttribute("aria-pressed",String(b===button));
   detailTitle.textContent="Day "+row.day+" · "+(getGame(row.game_key)?.name||games[Number(row.day)-1]?.name||"Event");
@@ -852,7 +851,7 @@ function paintCreatorProgress(rows,owner,serial){
   const name=getGame(row.game_key)?.name||games[Number(row.day)-1]?.name||"Event";button.setAttribute("aria-label","Day "+row.day+" · "+name+" · "+creatorProgressLabels[status]);button.onclick=()=>select(row,button);button.append(number,mark);grid.append(button);
  }
  const legend=document.createElement("div");legend.className="event-progress-legend";
- for(const [key,label] of [["completed","Completed"],["practice","Practice only"],["missing","Not completed"],["attempted","Attempted"],["locked","Locked"]]){
+ for(const [key,label] of [["completed","Completed"],["practice","Practice only"],["missing","Not completed"],["locked","Locked"]]){
   const item=document.createElement("span");item.className=key;const icon=document.createElement("i");icon.textContent=statuses[key]||"·";icon.setAttribute("aria-hidden","true");item.append(icon,document.createTextNode(label));legend.append(item);
  }
  host.replaceChildren(title,count,track,grid,legend,detail);host.hidden=false;
