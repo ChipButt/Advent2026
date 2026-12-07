@@ -237,7 +237,19 @@ const awardUnits={events:"official events completed",fashion:"outfit changes",pr
 let awardCatalogue=null,awardPreviewOwner=null,awardMetrics=null,awardLoadSerial=0,awardReturnView="profile";
 function awardOwner(){return snowPreviewEnabled()?state.session.user.id:null;}
 function awardReset(){awardLoadSerial++;awardPreviewOwner=null;awardMetrics=null;}
-function awardUnit(id,milestone){return id==="fashion"&&milestone===1?"outfit change":awardUnits[id];}
+function awardRequirement(id,n){
+ switch(id){
+  case "events":return "Successfully Completed "+n+" Official "+(n===1?"Event":"Events");
+  case "fashion":return "Changed Your Elf's Outfit "+n+" "+(n===1?"Time":"Times");
+  case "practice":return "Successfully Completed "+n+" Practice "+(n===1?"Attempt":"Attempts");
+  case "sniper":return "Successfully Hit Other Elves with "+n+" "+(n===1?"Snowball":"Snowballs");
+  case "magnet":return "Been Hit by "+n+" "+(n===1?"Snowball":"Snowballs")+" from Other Elves";
+  case "streak":return "Visited the Elflympics for "+n+" Consecutive "+(n===1?"Day":"Days");
+  case "podium":return "Reached the Top 3 in "+n+" Different Official "+(n===1?"Event":"Events");
+  case "gold":return "Reached 1st Place in "+n+" Different Official "+(n===1?"Event":"Events");
+  default:return n+" "+(awardUnits[id]||"Achievements");
+ }
+}
 function awardArtwork(a){return awardsDirectory+a.file;}
 
 const awardCelebrationKey="elflympics-award-unlocks-v1:";
@@ -357,6 +369,10 @@ function awardStyle(){
  .award-tile small{font-size:.65rem;line-height:1.15}
  .award-detail img{width:min(65vw,220px);height:auto;margin:auto;display:block}
  .award-detail h2,.award-detail p{text-align:center}
+ .award-detail .award-requirement{margin:4px 0 12px;font-weight:600}
+ .award-detail .award-achievement-status{margin:0 0 16px;font-weight:600;color:#647a73}
+ .award-detail .award-achievement-status[hidden]{display:none!important}
+ .award-detail img.locked{filter:grayscale(1);opacity:.43}
 
  .award-unlock-overlay{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:rgba(10,37,34,.70);transition:background .35s;touch-action:none;overflow:hidden}
  .award-unlock-stage{position:relative;display:flex;align-items:center;flex-direction:column;isolation:isolate;max-width:90vw;gap:12px;transform:translateY(-12px)}
@@ -443,7 +459,7 @@ function awardRender(){
   const grid=document.createElement("div");grid.className="award-grid";
   for(const a of c.awards){
    const earned=Number(awardMetrics[c.id]||0)>=a.milestone||(awardHistory(owner)?.earned||[]).includes(awardId(c,a));
-   const button=document.createElement("button");button.type="button";button.className="award-tile "+(earned?"earned":"locked");button.setAttribute("aria-label",a.name+", "+a.milestone+" "+awardUnit(c.id,a.milestone)+", "+(earned?"earned":"locked"));
+   const button=document.createElement("button");button.type="button";button.className="award-tile "+(earned?"earned":"locked");button.setAttribute("aria-label",a.name+", "+awardRequirement(c.id,a.milestone)+", "+(earned?"Unlocked":"Still to achieve"));
    const img=document.createElement("img");img.src=awardArtwork(a);img.alt="";img.loading="lazy";img.decoding="async";
    button.append(img);button.onclick=()=>awardDetail(c,a,earned,owner);grid.append(button);
   }
@@ -453,8 +469,8 @@ function awardRender(){
 function awardDetail(c,a,earned,owner){
  if(awardOwner()!==owner)return;
  let d=$("awardDetailDialog");if(d)d.remove();
- d=document.createElement("dialog");d.id="awardDetailDialog";d.className="dialog";d.innerHTML='<div class="modal award-detail"><img alt=""><h2></h2><p></p><button type="button" class="secondary full" id="awardDetailClose">Close</button></div>';
- d.querySelector("img").src=awardArtwork(a);d.querySelector("h2").textContent=a.name;d.querySelector("p").textContent=a.milestone+" "+awardUnit(c.id,a.milestone)+" · "+(earned?"Earned":"Locked");
+ d=document.createElement("dialog");d.id="awardDetailDialog";d.className="dialog";d.innerHTML='<div class="modal award-detail"><img alt=""><h2></h2><p class="award-requirement"></p><p class="award-achievement-status" hidden>Still to achieve</p><button type="button" class="secondary full" id="awardDetailClose">Close</button></div>';
+ const img=d.querySelector("img");img.src=awardArtwork(a);img.classList.toggle("locked",!earned);d.querySelector("h2").textContent=a.name;d.querySelector(".award-requirement").textContent=awardRequirement(c.id,a.milestone);d.querySelector(".award-achievement-status").hidden=earned;
  document.body.append(d);
  $("awardDetailClose").onclick=()=>d.close();d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();
 }
