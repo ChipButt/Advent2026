@@ -234,21 +234,21 @@ function snowPreviewEnabled(){return !workshop&&!!state.session?.user?.id&&state
 /* Creator-only award collection. Preview progress never modifies live scores or rewards. */
 const awardsDirectory="./assets/elf-awards/";
 const awardUnits={events:"official events completed",fashion:"outfit changes",practice:"successful practices",sniper:"snowballs landed",magnet:"snowballs received",streak:"consecutive days",podium:"event podiums",gold:"event wins"};
-let awardCatalogue=null,awardPreviewOwner=null,awardMetrics=null,awardTest=false,awardLoadSerial=0,awardReturnView="profile";
+let awardCatalogue=null,awardPreviewOwner=null,awardMetrics=null,awardLoadSerial=0,awardReturnView="profile";
 function awardOwner(){return snowPreviewEnabled()?state.session.user.id:null;}
-function awardReset(){awardLoadSerial++;awardPreviewOwner=null;awardMetrics=null;awardTest=false;}
+function awardReset(){awardLoadSerial++;awardPreviewOwner=null;awardMetrics=null;}
 function awardArtwork(a){return awardsDirectory+a.file;}
 function awardStyle(){
  if($("elfAwardsStyle"))return;
  const st=document.createElement("style");st.id="elfAwardsStyle";st.textContent=`
  #awardsView[hidden],#elfAwardsEntry[hidden]{display:none!important}
  #elfAwardsEntry{margin:12px 0 18px}
- .awards-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
- .award-collection{margin:0 0 16px;padding:15px}
+ .awards-summary{display:flex;justify-content:center;align-items:center;gap:10px;margin-bottom:12px}
+ .award-collection{margin:0 0 16px;padding:15px;text-align:center}
  .award-collection h2{font-size:1.18rem;margin:0 0 4px}
  .award-progress{margin:0 0 10px;font-size:.85rem;font-weight:700}
- .award-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
- .award-tile{position:relative;min-width:0;background:transparent;border:1px solid transparent;border-radius:12px;padding:4px 2px 8px;color:inherit;font:inherit;text-align:center;display:flex;align-items:center;flex-direction:column;gap:2px}
+ .award-grid{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:8px}
+ .award-tile{position:relative;flex:0 0 calc((100% - 16px)/3);max-width:118px;min-width:0;background:transparent;border:1px solid transparent;border-radius:12px;padding:4px 2px 8px;color:inherit;font:inherit;text-align:center;display:flex;align-items:center;flex-direction:column;gap:2px}
  .award-tile img{display:block;width:100%;max-width:118px;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 2px 3px #25463745)}
  .award-tile.locked img{filter:grayscale(1);opacity:.43}
  .award-tile.earned img{filter:drop-shadow(0 2px 4px #bd8b2b77)}
@@ -256,7 +256,7 @@ function awardStyle(){
  .award-tile small{font-size:.65rem;line-height:1.15}
  .award-detail img{width:min(65vw,220px);height:auto;margin:auto;display:block}
  .award-detail h2,.award-detail p{text-align:center}
- @media(min-width:650px){.award-grid{grid-template-columns:repeat(5,minmax(0,1fr));}}
+ @media(min-width:650px){.award-tile{flex-basis:calc((100% - 32px)/5);}}
  `;document.head.append(st);
 }
 function awardEntryPaint(){
@@ -293,25 +293,21 @@ async function openAwards(){
 }
 function awardRender(){
  const owner=awardOwner(),host=$("awardContent");if(!owner||owner!==awardPreviewOwner||!host||!awardCatalogue||!awardMetrics)return;
- const total=awardCatalogue.reduce((n,c)=>n+c.awards.filter(a=>awardTest||Number(awardMetrics[c.id]||0)>=a.milestone).length,0);
+ const total=awardCatalogue.reduce((n,c)=>n+c.awards.filter(a=>Number(awardMetrics[c.id]||0)>=a.milestone).length,0);
  host.replaceChildren();
  const summary=document.createElement("div");summary.className="awards-summary";
- const count=document.createElement("strong");count.textContent=total+" / 51 awards"+(awardTest?" · Test mode":"");
- const toggle=document.createElement("button");toggle.type="button";toggle.className="secondary";toggle.textContent=awardTest?"Show real progress":"Test all earned";toggle.onclick=()=>{if(awardOwner()!==owner)return;awardTest=!awardTest;awardRender();};
- summary.append(count,toggle);host.append(summary);
- const note=document.createElement("p");note.className="tiny";note.textContent=awardTest?"Private test: these are not real earned awards.":"Private preview: official events and current podium results only; new activity tracking is not active.";host.append(note);
+ const count=document.createElement("strong");count.textContent=total+" / 51 awards";
+ summary.append(count);host.append(summary);
  for(const c of awardCatalogue){
   const card=document.createElement("section");card.className="profile-card award-collection";
   const title=document.createElement("h2");title.textContent=c.name;
-  const progress=document.createElement("p");progress.className="award-progress";progress.textContent=(awardTest?c.awards.at(-1).milestone:Number(awardMetrics[c.id]||0))+" "+awardUnits[c.id];
+  const progress=document.createElement("p");progress.className="award-progress";progress.textContent=c.awards.filter(a=>Number(awardMetrics[c.id]||0)>=a.milestone).length+" / "+c.awards.length;
   const grid=document.createElement("div");grid.className="award-grid";
   for(const a of c.awards){
-   const earned=awardTest||Number(awardMetrics[c.id]||0)>=a.milestone;
+   const earned=Number(awardMetrics[c.id]||0)>=a.milestone;
    const button=document.createElement("button");button.type="button";button.className="award-tile "+(earned?"earned":"locked");button.setAttribute("aria-label",a.name+", "+a.milestone+" "+awardUnits[c.id]+", "+(earned?"earned":"locked"));
    const img=document.createElement("img");img.src=awardArtwork(a);img.alt="";img.loading="lazy";img.decoding="async";
-   const name=document.createElement("span");name.textContent=a.name;
-   const requirement=document.createElement("small");requirement.textContent=a.milestone+" · "+(earned?"Earned":"Locked");
-   button.append(img,name,requirement);button.onclick=()=>awardDetail(c,a,earned,owner);grid.append(button);
+   button.append(img);button.onclick=()=>awardDetail(c,a,earned,owner);grid.append(button);
   }
   card.append(title,progress,grid);host.append(card);
  }
@@ -350,10 +346,6 @@ function snowPreviewProfile(host){
  if(!snowPreviewEnabled()||!host)return;
  const awards=document.createElement("button");awards.type="button";awards.id="creatorAwardsButton";awards.className="secondary profile-action";awards.textContent="Awards";awards.onclick=()=>void openAwards();host.append(awards);
  const how=document.createElement("button");how.type="button";how.id="creatorHowButton";how.className="secondary profile-action";how.textContent="How it works";how.onclick=openCreatorHelp;host.append(how);
- const updatePreview=document.createElement("button");updatePreview.type="button";updatePreview.className="secondary profile-action";updatePreview.textContent="Preview update announcement";updatePreview.onclick=()=>openReleaseAnnouncement(true);host.append(updatePreview);
- const reset=document.createElement("button");reset.type="button";reset.className="secondary profile-action";reset.textContent="Reset private snowball test";reset.onclick=()=>{if(!snowPreviewEnabled()||!confirm("Reset your private snowball balance and snow coverage?"))return;const owner=state.session.user.id;snowPreviewDrop();try{localStorage.removeItem(snowPreviewKey+owner);}catch(_){}snowNoticeSeen="";if(snowNotice?.open)snowNotice.close();updateAuthUI();snowPreviewRefreshArtwork();toast("Private snowball test reset.");};host.append(reset);
- const incoming=document.createElement("button");incoming.type="button";incoming.className="secondary profile-action";incoming.textContent="Simulate incoming snowball";incoming.onclick=()=>void snowPreviewSimulateIncoming();host.append(incoming);
- const coverage=document.createElement("button");coverage.type="button";coverage.className="secondary profile-action";coverage.textContent="Snow coverage preview";coverage.onclick=snowPreviewOpenCoverage;host.append(coverage);
  const data=snowPreviewData||snowPreviewRead(state.session.user.id);if(data.incoming?.length){const wipe=document.createElement("button");wipe.type="button";wipe.className="secondary profile-action";wipe.textContent="Wipe snow off";wipe.onclick=snowPreviewShowIncoming;host.append(wipe);}
 }
 async function snowPreviewSimulateIncoming(){
@@ -1320,7 +1312,7 @@ function openCreatorHelp(){
  ["How do I install the app on my Home Screen?",()=>{if(!snowPreviewEnabled())return;const d=$("elfInstallDialog");$("elfInstallFrame").src="./install-guide.html?embedded=1&v=2.5";if(!d.open)d.showModal();}],
  ["How do I turn notifications on or off?",[introLines[14],slide("cal","Return to Profile and use the Notifications switch at any time.","notifications")]],
  ["How do I throw snowballs?",[slide("ad","Tap the snowball at the top of the app. Choose an opponent, then slide your finger from the snowball to aim. The crosshair shows where your throw will land.","snowthrow"),slide("cal","Release to throw at the crosshair. Try to catch your opponent when they pop up from behind the snow walls. Each throw costs one snowball.","snowthrow")]],
- ["How do I earn snowballs?",[slide("cal","Proposed rewards: one for a daily visit, three for completing an official event, one for practising or improving your practice best, and two for an event podium."),slide("ad","Practice rewards are proposed to be capped at three per day. These are not active in this private preview: it uses five resettable test snowballs.")]],
+ ["How do I earn snowballs?",[slide("cal","Earn five snowballs for completing an official event and two for completing a successful practice."),slide("ad","Visit every day to earn a daily snowball bonus that grows as you build your streak.")]],
  ["What happens when someone snowballs me?",[slide("cal","Snow remains on your elf wherever you are hit, including in your profile and on the championship podium."),slide("ad","The notice shows who snowballed you. Choose Wipe snow off to clear it, or Leave the evidence to keep your snow.")]],
  ["Where are event settings and instructions?",[introLines[4],introLines[15]]],
  ["How do I play on another device?",[introLines[13]]]
@@ -2516,7 +2508,7 @@ const releaseAnnouncementSlides=()=>[
  creatorHelpSlide("ad","Looking for How it works? Don't worry, it hasn't gone! You'll now find it in Profile, where you can choose an individual question or replay the introduction.","releasefaq"),
  creatorHelpSlide("cal","See the snowball in the top bar? Tap it to challenge your fellow elves to a snowball fight!","releasesnow"),
  creatorHelpSlide("ad","Touch the snowball, slide your finger to aim, then release to throw at the crosshair. Try to catch an elf before they duck behind the snow!","snowthrow"),
- creatorHelpSlide("cal","You can earn five snowballs for a completed official event and three for a successful practice. Come back each day for a daily snowball bonus, growing as you build your streak."),
+ creatorHelpSlide("cal","You can earn five snowballs for a completed official event and two for a successful practice. Come back each day for a daily snowball bonus, growing as you build your streak."),
  creatorHelpSlide("ad","There's also a new collection of Elflympics Awards! Discover them in Standings or Profile, earn badges as you play, and see how much of your collection you've completed.","releaseawards"),
  creatorHelpSlide("cal","Ready to explore? Tap Update app to get all the new features. Your existing progress and results will stay right where they are.")
 ];
