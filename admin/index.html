@@ -96,6 +96,15 @@ header{background:linear-gradient(110deg,#123d32,#1d5942 70%,#214936);border-bot
  #accountActivity #accountMeta{grid-template-columns:repeat(2,minmax(0,1fr))}
  .workspace[data-pane=calendar] .day-top{flex-wrap:wrap}.workspace[data-pane=calendar] .day .pill{font-size:9px}
 }
+
+/* Keep the individual profile focused on the selected competitor. */
+#dashboard:has(.workspace[data-pane=detail])>#stats{display:none}
+#details #detailStatus{min-height:0;margin:5px 0;font-size:12px}
+#details #detailStatus:empty{display:none}
+.profile-sections{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:start}
+.profile-sections>.profile-fold,.profile-sections>#accountActivity{margin:0;min-width:0}
+.profile-sections>details[open]{grid-column:1/-1}
+@media(max-width:700px){.profile-sections{grid-template-columns:1fr}.profile-sections>details[open]{grid-column:auto}}
 </style></head><body><header><div class="head"><div class="head-title"><img src="../assets/elflympics-logo-approved.png" alt="Elflympics"><div><h1>Admin HQ</h1><small>2026 · North Pole Winter Championship</small></div></div><button id="signout" hidden>Sign out</button></div></header>
 <main><section class="panel signin" id="login"><h2>Organiser sign in</h2><p class="muted">Private dashboard for authorised organisers.</p><form id="loginForm"><label>Email address<input type="email" name="email" required autocomplete="username"></label><label>Password<input type="password" name="password" required autocomplete="current-password"></label><button class="primary" id="loginBtn">Sign in</button></form><p class="status" id="loginStatus" role="status"></p><a href="../">Back to Elflympics</a></section>
 <section id="dashboard" hidden><div class="sectionhead"><div><h2>Championship overview</h2><p class="muted" id="subtitle">Live championship activity</p><p class="tiny live-indicator" id="liveStatus">Automatic refresh every 10 seconds</p></div><button id="refresh">Refresh data</button></div><p class="status" id="status" role="status"></p><div id="stats" class="stats"></div><nav class="workspace-nav" aria-label="Admin sections"><button type="button" data-pane="overview" aria-pressed="true">Overview</button><button type="button" data-pane="calendar" aria-pressed="false">Calendar</button><button type="button" data-pane="practice" aria-pressed="false">Practice</button><button type="button" data-pane="snowballs" aria-pressed="false">Snowballs</button><button type="button" data-pane="notifications" aria-pressed="false">Notifications <span class="nav-count" id="navPushCount">—</span></button><button type="button" data-pane="schedule" aria-pressed="false">Schedule</button><button type="button" data-pane="detail" id="detailTab" aria-pressed="false" hidden>Profile</button></nav><div class="workspace" id="workspace" data-pane="overview">
@@ -929,6 +938,7 @@ function buildProfileLayout(){
  const grants=$("grants"),heading=grants.previousElementSibling.previousElementSibling,description=grants.previousElementSibling,audit=host.querySelector(".audit");
  fold("Early event access & history",[heading,description,grants,audit],heading);
  const tables=host.querySelector(".detailtables");fold("Official results & attempt history",[tables],tables);
+ const groups=document.createElement("div");groups.className="profile-sections";host.insertBefore(groups,account);groups.append(account,...[...host.children].filter(el=>el.classList.contains("profile-fold")));host.insertBefore($("detailStatus"),quick);
 }
 function syncSnowAmount(){
  const n=Number($("adminSnowAmount").value),b=$("adminSnowApply"),negative=n<0;
