@@ -34,7 +34,7 @@ function page(kind,source){
   remove(view,"#standingsInfo");
  }else if(kind==="profile"){
   view.querySelector("#profileContent").innerHTML=source.profile();
-  mark(view,"#editElfAvatar,#profileNameToggle");
+  mark(view,"#editElfAvatar,#profileSettingsToggle,#profileNameToggle");
  }else if(kind==="family"){
   const section=document.createElement("section");section.className="profile-card family-controls clubhouse-profile-card";section.dataset.familyControls="true";
   section.innerHTML=source.family();view.querySelector("#profileContent").append(section);
@@ -70,7 +70,7 @@ function notificationExcerpt(source){
  const shell=shellTemplate.cloneNode(true),view=shell.querySelector("#profileView");
  remove(shell,"main > .view:not(#profileView),footer,.masthead");
  view.hidden=false;view.querySelector("#profileContent").innerHTML=source.profile();
- const actions=view.querySelector(".competitor-actions");actions.replaceChildren(window.ElfNotifications.preview());
+ const actions=view.querySelector(".competitor-actions"),settings=view.querySelector("#profileSettingsPanel"),toggle=view.querySelector("#profileSettingsToggle");if(settings&&toggle){settings.hidden=false;toggle.setAttribute("aria-expanded","true");settings.replaceChildren(window.ElfNotifications.preview());actions.replaceChildren(toggle,settings);}else actions.replaceChildren(window.ElfNotifications.preview());
  remove(view,".competitor-identity,#profileInstall");
  const nav=shell.querySelector(".bottom-nav");nav.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav==="profile"));mark(nav,".active");
  mark(view,"[data-push-toggle]");return shell;
@@ -97,7 +97,7 @@ function releaseExcerpt(kind,source){
  card.className="profile-card";card.id="helpView";
  const h=document.createElement("h2");h.textContent="How it works";card.append(h);
  const actions=document.createElement("div");actions.className="competitor-actions";card.append(actions);
- ["Introduction to the app","How do I practise an event?","How do I update my elf avatar?","How do I throw snowballs?","How do I earn snowballs?"].forEach((label,i)=>{const b=document.createElement("button");b.type="button";b.className=(i===0?"primary":"secondary")+" full profile-action";b.textContent=label;b.style.textAlign="center";actions.append(b);});
+ ["Introduction to the app","How do I practise an event?","How do I update my elf avatar?","How do I throw snowballs?","How do I earn snowballs?","How do I earn Personal Awards?"].forEach((label,i)=>{const b=document.createElement("button");b.type="button";b.className=(i===0?"primary":"secondary")+" full profile-action";b.textContent=label;b.style.textAlign="center";actions.append(b);});
  content.replaceChildren(card);mark(card,".competitor-actions");return shell;
 }
 function documentFor(node){
