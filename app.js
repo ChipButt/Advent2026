@@ -635,8 +635,8 @@ function snowPreviewPaint(){
 }
 function snowPreviewProfile(host){
  if(!snowPreviewEnabled()||!host)return;
- const awards=document.createElement("button");awards.type="button";awards.id="creatorAwardsButton";awards.className="secondary profile-action";awards.textContent="Personal Awards";awards.onclick=()=>void openAwards();host.append(awards);
- const how=document.createElement("button");how.type="button";how.id="creatorHowButton";how.className="secondary profile-action";how.textContent="How it works";how.onclick=openCreatorHelp;host.append(how);
+ const how=document.createElement("button");how.type="button";how.id="creatorHowButton";how.className="secondary profile-action profile-tile profile-tile-green";how.textContent="How it works";how.onclick=openCreatorHelp;host.append(how);
+ const awards=document.createElement("button");awards.type="button";awards.id="creatorAwardsButton";awards.className="secondary profile-action profile-tile profile-tile-gold";awards.textContent="Personal Awards";awards.onclick=()=>void openAwards();host.append(awards);
  const data=winterSnapshot()||snowPreviewData||snowPreviewRead(state.session.user.id);if(data.incoming?.length||data.hits?.[state.session.user.id]?.length){const wipe=document.createElement("button");wipe.type="button";wipe.className="secondary profile-action";wipe.textContent="Wipe snow off";wipe.onclick=snowPreviewShowIncoming;host.append(wipe);}
 }
 async function snowPreviewSimulateIncoming(){
@@ -1211,19 +1211,30 @@ function profileIsMain(id){return workshop?!!previewProfile.main:!!id&&(familyDe
 function savePreviewProfile(){try{localStorage.setItem(previewProfileKey,JSON.stringify(previewProfile));}catch(_){}}
 function setMainProfile(){if(workshop){previewProfile.main=true;savePreviewProfile();}else{const id=state.session?.user?.id;if(!id)return;rememberMainProfile(id);if(familyDevice)saveFamilyDevice({...familyDevice,preferred:id});}renderProfile();toast("Main profile set for this device.");}
 async function profileSignOut(){if(moderationLocked())return;clearCompetitorMessages();activeFlagOverride=null;window.ElfNotifications?.setAccount(null);if(familyDevice){await openFamilyPicker();return;}try{await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});}catch(_){}resetEarlyAccess();state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderClubhouseEvent();void refreshHomeBoards(true);show("profile");}
-function competitorCardMarkup(id,name,config,main,canEdit,flag){return '<section class="profile-card competitor-card"><div class="competitor-identity"><div class="competitor-circle">'+portraitMarkup(config,"avatar-large",flag,id)+(main?familyPreferredCrown():"")+'</div><h2 class="competitor-title">'+clean(name)+'</h2></div><div class="competitor-actions"><button class="secondary profile-action" type="button" id="profileNameToggle" aria-expanded="false" aria-controls="profileNameDetails">Change Name</button><div class="profile-name-details" id="profileNameDetails" data-player="'+clean(id)+'" hidden><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(name)+'"><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form></div><button class="secondary profile-action" type="button" id="editElfAvatar"'+(canEdit?"":" disabled")+'>Edit My Elf</button>'+(main?'':'<button class="secondary profile-action" type="button" id="setMainProfile">Set Main Profile for Device</button>')+'</div></section>';}
+function competitorCardMarkup(id,name,config,main,canEdit,flag,modern=snowPreviewEnabled()){
+ const identity='<section class="profile-card competitor-card'+(modern?' competitor-card-modern':'')+'"><div class="competitor-identity"><div class="competitor-circle">'+portraitMarkup(config,"avatar-large",flag,id)+(main?familyPreferredCrown():"")+'</div><h2 class="competitor-title">'+clean(name)+'</h2></div><div class="competitor-actions">';
+ const nameControls='<button class="secondary profile-action" type="button" id="profileNameToggle" aria-expanded="false" aria-controls="profileNameDetails">Change Name</button><div class="profile-name-details" id="profileNameDetails" data-player="'+clean(id)+'" hidden><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(name)+'"><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form></div>';
+ const edit='<button class="secondary profile-action'+(modern?' profile-tile profile-tile-red':'')+'" type="button" id="editElfAvatar"'+(canEdit?"":" disabled")+'>Edit My Elf</button>';
+ const preferred=main?'':'<button class="secondary profile-action" type="button" id="setMainProfile">Set Main Profile for Device</button>';
+ const settings=modern?'<button class="secondary profile-action profile-tile profile-tile-silver" type="button" id="profileSettingsToggle" aria-expanded="false" aria-controls="profileSettingsPanel">'+icon("settings")+'<span>Settings</span><span class="profile-settings-chevron" aria-hidden="true"></span></button><div class="profile-settings-panel" id="profileSettingsPanel" data-player="'+clean(id)+'" hidden>'+nameControls+'</div>':nameControls;
+ return identity+settings+edit+preferred+'</div></section>';
+}
 function renderProfile(){
  const el=$("profileContent");
  if(!workshop&&!state.session){el.innerHTML='<div class="profile-card"><h2 class="profile-heading">'+icon("profile")+'Your competitor account</h2><button class="primary" id="profileSignIn">'+icon("sign-in")+'Create account / sign in</button></div>';el.querySelector("button").onclick=()=>familyDevice?void openFamilyPicker():openAuth("register");if(familyDevice)addFamilyProfileControls(el);return;}
  const id=workshop?"workshop":state.session.user?.id,name=workshop?previewProfile.name:activeCompetitorName(),config=workshop?workshopAvatar:state.profile?.avatar_config;
  const editing=el.querySelector("#profileNameDetails:not([hidden])");if(editing&&editing.dataset.player===id)return;
  const main=profileIsMain(id),canEdit=workshop||state.profile?.id===id;
+ const settingsWasOpen=el.querySelector("#profileSettingsPanel:not([hidden])")?.dataset.player===id;
  el.innerHTML=competitorCardMarkup(id,name,config,main,canEdit,activeTeamFlag());
+ const settings=$("profileSettingsPanel"),settingsToggle=$("profileSettingsToggle");
+ if(settings&&settingsToggle){const expand=open=>{settings.hidden=!open;settingsToggle.setAttribute("aria-expanded",String(open));if(!open){$("profileNameDetails").hidden=true;$("profileNameToggle").setAttribute("aria-expanded","false");}};settingsToggle.onclick=()=>expand(settings.hidden);expand(settingsWasOpen);}
+ const settingsHost=settings||el.querySelector(".competitor-actions");
  $("profileNameForm").onsubmit=workshop?e=>{e.preventDefault();try{previewProfile.name=validateCompetitorName(e.currentTarget.elements.display_name.value);savePreviewProfile();$("profileNameDetails").hidden=true;renderProfile();}catch(err){$("profileNameStatus").textContent=err.message;}}:saveCompetitorName;
  $("profileNameToggle").onclick=()=>{const panel=$("profileNameDetails");panel.hidden=!panel.hidden;$("profileNameToggle").setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden)$("profileDisplayName").focus({preventScroll:true});};
  $("editElfAvatar").onclick=openAvatarEditor;$("setMainProfile")?.addEventListener("click",setMainProfile);
- if(workshop||(!familyChild()&&state.session?.user?.email)){const change=document.createElement("button");change.type="button";change.className="secondary profile-action";change.id="profileChangePassword";change.textContent="Change Password";change.onclick=openChangePassword;el.querySelector(".competitor-actions").append(change);}
- window.ElfNotifications?.mount(el.querySelector(".competitor-actions"));
+ if(workshop||(!familyChild()&&state.session?.user?.email)){const change=document.createElement("button");change.type="button";change.className="secondary profile-action";change.id="profileChangePassword";change.textContent="Change Password";change.onclick=openChangePassword;settingsHost.append(change);}
+ window.ElfNotifications?.mount(settingsHost);
  snowPreviewProfile(el.querySelector(".competitor-actions"));
  addFamilyProfileControls(el);
  if(!workshop&&!familyDevice){const foot=document.createElement("div");foot.className="profile-session-actions";foot.innerHTML='<button type="button" class="text-button" id="signOut">Sign out</button>';el.append(foot);$("signOut").onclick=()=>void profileSignOut();}
@@ -1367,7 +1378,7 @@ const introLines=[
   [
     "ad",
     "right",
-    "Turn Notifications on in Profile and allow permission for daily event news and evening reminders. On iPhone, add Elflympics to your Home Screen first.",
+    "Turn Notifications on from your Profile and allow permission for daily event news and evening reminders. On iPhone, add Elflympics to your Home Screen first.",
     "notifications"
   ],
   [
@@ -1627,12 +1638,12 @@ function openCreatorHelp(){
  ["How are championship points calculated?",[introLines[8],slide("ad","First place earns 100 points and an untied last place earns one. Ties share points. Missing or unfinished results earn zero. Points change as new results arrive."),introLines[9]]],
  ["How do I see the podium and leaderboards?",[introLines[9],slide("ad","Choose an unlocked event under Event leaderboards to see its individual results.","standings")]],
  ["How do I earn Personal Awards?",[slide("cal","Open Personal Awards from Standings or Profile to see your collection. Tap any badge to find out what you need to do to earn it.","releaseawards"),slide("ad","Earn badges by completing official events and practices, changing outfits, visiting on consecutive days, reaching the podium or first place, and throwing or receiving snowballs. Earned badges light up and stay in your collection."),slide("cal","When you earn a new award, it appears in the centre of your screen before flying into the Standings tab.")]],
- ["How do I change my competitor name?",[introLines[10],slide("cal","In Profile, tap Change Name, enter your new name and save it.","profile")]],
+ ["How do I change my competitor name?",[introLines[10],slide("cal","In Profile, open Settings, tap Change Name, enter your new name and save it.","profile")]],
  ["How do I update my elf avatar?",[introLines[10],slide("cal","Tap Edit My Elf. Choose Face, Hair, Body, Clothing, Accessories or Backdrop, then choose your options. Tap Save to keep your changes.","profile")]],
  ["How do I create or join a team?",[introLines[11],slide("ad","Use Backdrop → Team Flag. Create your own flag or enter a shared team's code.","team")]],
  ["How do I switch family competitors?",[introLines[12],slide("cal","Choose Switch Competitor in Family Clubhouse. Each competitor has their own elf and scores.","family")]],
  ["How do I install the app on my Home Screen?",()=>{if(!snowPreviewEnabled())return;const d=$("elfInstallDialog");$("elfInstallFrame").src="./install-guide.html?embedded=1&v=2.5";if(!d.open)d.showModal();}],
- ["How do I turn notifications on or off?",[introLines[14],slide("cal","Return to Profile and use the Notifications switch at any time.","notifications")]],
+ ["How do I turn notifications on or off?",[introLines[14],slide("cal","In Profile, open Settings and use the Notifications switch at any time.","notifications")]],
  ["How do I throw snowballs?",[slide("ad","Tap the snowball at the top of the app. Choose an opponent, then slide your finger from the snowball to aim. The crosshair shows where your throw will land.","snowthrow"),slide("cal","Release to throw at the crosshair. Try to catch your opponent when they pop up from behind the snow walls. Each throw costs one snowball.","snowthrow")]],
  ["How do I earn snowballs?",[slide("cal","Every competitor starts with five snowballs. Earn five more for completing an official event and two for completing a successful practice."),slide("ad","Visit every day to earn a daily snowball bonus that grows as you build your streak.")]],
  ["What happens when someone snowballs me?",[slide("cal","Snow remains on your elf wherever you are hit, including in your profile and on the championship podium."),slide("ad","The notice shows who snowballed you. Choose Wipe snow off to clear it, or Leave the evidence to keep your snow.")]],
