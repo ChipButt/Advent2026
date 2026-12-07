@@ -518,9 +518,10 @@ async function playInitialCollection(q){
  awardStyle();
  const target=document.querySelector('[data-nav="standings"] .nav-mark')||document.querySelector('[data-nav="standings"]');
  const overlay=document.createElement("div");overlay.className="award-unlock-overlay award-collection-celebration";overlay.dataset.awardOwner=q.owner;overlay.setAttribute("role","status");overlay.setAttribute("aria-live","polite");
- const stage=document.createElement("div");stage.className="initial-collection-stage";
- const heading=document.createElement("h2");heading.textContent="Look what you’ve already earned!";
- const copy=document.createElement("p");copy.textContent="Your Personal Awards collection starts here. How many more can you unlock?";
+ const stage=document.createElement("div");stage.className="award-unlock-stage initial-collection-stage";
+ const glow=document.createElement("div");glow.className="award-unlock-glow";glow.setAttribute("aria-hidden","true");stage.append(glow);
+ const heading=document.createElement("h2");heading.className="award-unlock-name";heading.textContent="PERSONAL AWARDS";
+ 
  const grid=document.createElement("div");grid.className="initial-collection-grid";
  const cols=Math.min(q.items.length,q.items.length>20?7:q.items.length>12?5:q.items.length>6?4:3),rows=Math.ceil(q.items.length/cols);
  grid.style.setProperty("--initial-size","min(106px,calc((92vw - "+(20+5*(cols-1))+"px) / "+cols+"),calc((min(60dvh,470px) - "+(5*(rows-1))+"px) / "+rows+"))");
@@ -538,12 +539,12 @@ async function playInitialCollection(q){
    else {const img=document.createElement("img");img.src=awardArtwork(item.a);img.alt="";tile.append(img);}
    tiles.push(tile);grid.append(tile);
   }
-  stage.append(heading,copy,grid);overlay.append(stage);
+  stage.append(heading,grid);overlay.append(stage);
   if(!awardAtlasReady)await Promise.race([Promise.all(tiles.map(t=>t.firstChild?.decode?.().catch(()=>{}))),wait(1500)]);
   if(!valid())return;
   document.body.append(overlay);awardChime();
   const reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  await wait(reduced?1400:2400);
+  await wait(reduced?2000:Math.max(3000,Math.min(5000,2000+q.items.length*100)));
   overlay.classList.add("collection-departing");
   for(const tile of tiles){
    if(!valid())return;
@@ -722,11 +723,11 @@ function awardStyle(){
  .award-unlock-depart .award-unlock-glow,.award-unlock-depart .award-unlock-sparkles,.award-unlock-depart .award-unlock-name{opacity:0;transition:opacity .25s;animation:none}
  .award-tab-pulse{animation:awardTabPulse .6s ease-out}
  .initial-collection-stage{display:flex;flex-direction:column;align-items:center;gap:9px;width:min(92vw,540px);color:#fff4c8;text-align:center;padding:10px;box-sizing:border-box}
- .initial-collection-stage h2{margin:0;color:#fff4c8;font:700 clamp(1.35rem,5vw,2rem)/1.1 Fredoka,system-ui,sans-serif;text-shadow:0 2px 4px #152f28}
+ .initial-collection-stage h2{margin:0 0 8px;color:#fff4c8;font:700 clamp(1.35rem,5vw,2rem)/1.1 Fredoka,system-ui,sans-serif;text-shadow:0 2px 4px #152f28}
  .initial-collection-stage p{margin:0 0 4px;color:#fff9e7;font:500 .96rem/1.25 Fredoka,system-ui,sans-serif}
  .initial-collection-grid{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:5px;width:100%;margin:0 auto}
  .award-collection-celebration.collection-departing{background:rgba(10,37,34,.20)}
- .collection-departing .initial-collection-stage h2,.collection-departing .initial-collection-stage p{opacity:0;transition:opacity .25s}
+ .collection-departing .initial-collection-stage h2,.collection-departing .initial-collection-stage .award-unlock-glow{opacity:0;transition:opacity .25s;animation:none}
  .initial-collection-badge{aspect-ratio:1;flex:0 0 var(--initial-size);width:var(--initial-size);min-width:0;filter:drop-shadow(0 0 6px #f9d36e99);animation:awardArrive .65s cubic-bezier(.16,1,.3,1) both;transform-origin:center;position:relative;z-index:1}
  .initial-collection-badge img{display:block;width:100%;height:100%;object-fit:contain}
  @media(prefers-reduced-motion:reduce){.initial-collection-badge{animation:none}}
@@ -2123,7 +2124,7 @@ function updateDemoNav(){
  navStatus.setAttribute("aria-busy",String(busy));
 }
 // Stable virtual viewports sized for the full gameplay UI, not a cropped recording.
-const demoDimensions=Object.freeze({"tiny-ski-run":[390,1000],"jigsaw":[340,350],"santa-letter-sort":[390,690],"chimney-drop-in":[390,620],"santas-sorting-shift":[390,620],"word-salad":[390,665],"fourfold":[390,600],"bridgebound":[390,560]});
+const demoDimensions=Object.freeze({"tiny-ski-run":[390,1000],"jigsaw":[340,395],"santa-letter-sort":[390,690],"chimney-drop-in":[390,620],"santas-sorting-shift":[390,620],"word-salad":[390,665],"fourfold":[390,600],"bridgebound":[390,560]});
 function demoSize(g){return demoDimensions[g]||[390,540]}
 // Crop only a measured, separate HUD band, never the interactive board or controls.
 const demoHudFrames=Object.freeze({"workshop-watch":"#gameCanvas","santa-invaders":"#game","christmas-dash":"#world","snowy-crossing":"#game","santas-arrow-escape":"#board","christmas-village-hunt":"#world"});
@@ -2187,7 +2188,7 @@ function makeWarmDemo(g,seed,target){
  if(g.key==="shift-in-maze")query.set("tutorialBuild","maze-treasure-long-move-v4");
  if(g.key==="present-stack")query.set("tutorialBuild","present-stack-powerups-v1");
  if(g.key==="snowy-sweets")query.set("tutorialBuild","sweets-challenges-v18");
- if(g.key==="jigsaw")query.set("tutorialBuild","jigsaw-recall-v2");
+ if(g.key==="jigsaw")query.set("tutorialBuild","jigsaw-recall-v3");
  query.set("elfRelease",gameRelease(g));
  frame.src="./games/"+encodeURIComponent(g.path||g.key)+"/"+(g.entry?encodeURIComponent(g.entry):"")+"?"+query;
  demoStage.prepend(frame);fitEntryDemo();
@@ -3137,7 +3138,8 @@ const releaseAnnouncementSlides=(preview=false)=>[
  creatorHelpSlide("cal","See the snowball in the top bar? Tap it to challenge your fellow elves to a snowball fight!","releasesnow"),
  creatorHelpSlide("ad","Touch the snowball, slide your finger to aim, then release to throw at the crosshair. Try to catch an elf before they duck behind the snow!","snowthrow"),
  creatorHelpSlide("cal","Everyone starts with five snowballs! Earn five more for a completed official event and two for a successful practice. Come back every day for a snowball gift. Keep your streak going to earn up to five snowballs every day!"),
- creatorHelpSlide("ad","Think you can collect all 53 Personal Awards? Unlock festive badges as you play and find your next challenge in Standings or Profile!","releaseawards"),
+ creatorHelpSlide("ad","Introducing Personal Awards! There are 53 badges across eight collections. Earn them by completing events and practices, changing your elf’s outfit, visiting daily, throwing snowballs and reaching the podium.","releaseawards"),
+ creatorHelpSlide("cal","Already earned some? They’ll pop up when you update. Find your Personal Awards in Profile or Standings. Tap any badge to see how to unlock it. Grey badges are still to earn.","releaseawardlocation"),
  creatorHelpSlide("cal",preview||latestShell!==loadedShell?"Ready to explore? Tap Update app to get all the new features. Your existing progress and results will stay right where they are.":"Ready to explore? Your new features are here! Your existing progress and results are safe. Let the snowball fights begin!")
 ];
 const releaseAnnouncementKey=owner=>"elflympics-release-announcement:"+RELEASE_ANNOUNCEMENT_ID+":"+owner;

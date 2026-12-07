@@ -197,7 +197,7 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
   await d.tapAction(demoStart,()=>{setup.remove();});
   puzzle.resize(true);syncStageArt();
   chosen=true;puzzle.setSound(false);sound=false;puzzle.options.vibration=false;puzzle.options.snapDuration=400;
-  begin();setInput(false);
+  begin();setInput(false);$('recallPieces').disabled=false;
  const overlay=document.createElement("div");overlay.className="tutorial-overlay";overlay.setAttribute("aria-hidden","true");stage.append(overlay);
  const finger=document.createElement("div");finger.className="tutorial-finger";overlay.append(finger);
  const at=(el,x,y)=>{el.style.left=x+"px";el.style.top=y+"px"};
