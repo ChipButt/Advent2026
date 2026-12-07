@@ -234,7 +234,7 @@ function snowPreviewEnabled(){return !workshop&&!!state.session?.user?.id&&state
 /* Creator-only award collection. Preview selections never modify live scores or rewards. */
 const awardsDirectory="./assets/elf-awards/";
 const awardUnits={events:"official events completed",fashion:"outfit changes",practice:"successful practices",sniper:"snowballs landed",magnet:"snowballs received",streak:"consecutive days",podium:"event podiums",gold:"event wins"};
-let awardCatalogue=null,awardPreviewOwner=null,awardMetrics=null,awardTest=false,awardLoadSerial=0;
+let awardCatalogue=null,awardPreviewOwner=null,awardMetrics=null,awardTest=false,awardLoadSerial=0,awardReturnView="profile";
 function awardOwner(){return snowPreviewEnabled()?state.session.user.id:null;}
 function awardReset(){awardLoadSerial++;awardPreviewOwner=null;awardMetrics=null;awardTest=false;}
 function awardKey(c,a){return c.id+":"+a.milestone;}
@@ -305,18 +305,19 @@ async function awardReadMetrics(owner){
 }
 async function openAwards(){
  const owner=awardOwner();if(!owner)return;
+ awardReturnView=state.view==="standings"?"standings":"profile";
  awardStyle();
  if(awardPreviewOwner!==owner){awardReset();awardPreviewOwner=owner;}
  const serial=++awardLoadSerial;
  let view=$("awardsView");if(!view){view=document.createElement("section");view.className="view";view.id="awardsView";view.hidden=true;document.querySelector(".app-shell main").append(view);}
- view.innerHTML='<div class="page-banner"><span class="kicker">YOUR ELFLYMPICS</span><h1>Elflympics Awards</h1></div><div class="wrap content"><div id="awardContent" aria-live="polite">Loading awards…</div><button type="button" id="awardsBack" class="secondary full">Back to Standings</button></div>';
- $("awardsBack").onclick=()=>show("standings");show("awards");
+ view.innerHTML='<div class="page-banner"><span class="kicker">YOUR ELFLYMPICS</span><h1>Elflympics Awards</h1></div><div class="wrap content"><div id="awardContent" aria-live="polite">Loading awards…</div><button type="button" id="awardsBack" class="secondary full">Back</button></div>';
+ $("awardsBack").textContent=awardReturnView==="profile"?"Back to Profile":"Back to Standings";$("awardsBack").onclick=()=>show(awardReturnView);show("awards");
  try{
   const [catalogue,metrics]=await Promise.all([awardCatalogue||fetch(awardsDirectory+"catalogue.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("Catalogue unavailable");return r.json();}),awardReadMetrics(owner)]);
   if(serial!==awardLoadSerial||awardOwner()!==owner)return;
   if(!Array.isArray(catalogue)||catalogue.length!==8||catalogue.reduce((n,c)=>n+c.awards.length,0)!==51)throw Error("Award collection incomplete");
   awardCatalogue=catalogue;awardMetrics=metrics;awardRender();
- }catch(_){if(serial===awardLoadSerial&&awardOwner()===owner)$("awardContent").textContent="Awards could not load. Return to Standings and try again.";}
+ }catch(_){if(serial===awardLoadSerial&&awardOwner()===owner)$("awardContent").textContent="Awards could not load. Go back and try again.";}
 }
 function awardRender(){
  const owner=awardOwner(),host=$("awardContent");if(!owner||owner!==awardPreviewOwner||!host||!awardCatalogue||!awardMetrics)return;
@@ -377,6 +378,7 @@ function snowPreviewPaint(){
 }
 function snowPreviewProfile(host){
  if(!snowPreviewEnabled()||!host)return;
+ const awards=document.createElement("button");awards.type="button";awards.id="creatorAwardsButton";awards.className="secondary profile-action";awards.textContent="Awards";awards.onclick=()=>void openAwards();host.append(awards);
  const how=document.createElement("button");how.type="button";how.id="creatorHowButton";how.className="secondary profile-action";how.textContent="How it works";how.onclick=openCreatorHelp;host.append(how);
  const updatePreview=document.createElement("button");updatePreview.type="button";updatePreview.className="secondary profile-action";updatePreview.textContent="Preview update announcement";updatePreview.onclick=()=>openReleaseAnnouncement(true);host.append(updatePreview);
  const reset=document.createElement("button");reset.type="button";reset.className="secondary profile-action";reset.textContent="Reset private snowball test";reset.onclick=()=>{if(!snowPreviewEnabled()||!confirm("Reset your private snowball balance and snow coverage?"))return;const owner=state.session.user.id;snowPreviewDrop();try{localStorage.removeItem(snowPreviewKey+owner);}catch(_){}snowNoticeSeen="";if(snowNotice?.open)snowNotice.close();updateAuthUI();snowPreviewRefreshArtwork();toast("Private snowball test reset.");};host.append(reset);
