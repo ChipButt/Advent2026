@@ -227,7 +227,7 @@ const ready=!!(conf.supabaseUrl&&conf.publishableKey);
 const base=String(conf.supabaseUrl||"").replace(/\/$/,"");
 const state={session:null,profile:null,events:[],attempts:[],standings:[],selected:null,boardDay:null,race:null,view:"home",authMode:"login"};
 
-const snowPreviewKey="elflympics-private-snow-v1:";
+const snowPreviewKey="elflympics-private-snow-clean-v2:";
 let snowFrameOwner=null,snowPreviewData=null,snowFrame=null,snowOpenSerial=0,snowOpening=false,snowNoticeSeen='',snowNotice=null,snowCoverageDialog=null,snowCoverageSerial=0;
 function snowPreviewEnabled(){return !workshop&&!!state.session?.user?.id&&state.session.user.app_metadata?.elf_snowball_preview===true&&!familyAuthPending&&!moderationLocked();}
 
@@ -256,7 +256,7 @@ const awardCelebrationKey="elflympics-award-unlocks-v1:";
 let awardScanOwner=null,awardScanPromise=null,awardScanAgain=false,awardScanAt=0,awardQueue=[],awardPlaying=null,awardAudio=null,awardPumpTimer=null,awardCatalogueFlight=null;
 const awardId=(c,a)=>c.id+":"+a.milestone;
 function awardHistory(owner){
- try{const h=JSON.parse(localStorage.getItem(awardCelebrationKey+owner)||"null");if(h&&Array.isArray(h.earned)&&Array.isArray(h.shown))return h;}catch(_){}
+ try{const h=JSON.parse(localStorage.getItem(awardCelebrationKey+owner)||"null");if(h&&Array.isArray(h.earned)&&Array.isArray(h.shown)){if(h.snowReset!==2){const keep=k=>typeof k==="string"&&!/^(sniper|magnet):/.test(k);h.earned=h.earned.filter(keep);h.shown=h.shown.filter(keep);h.snowReset=2;saveAwardHistory(owner,h);}return h;}}catch(_){}
  return null;
 }
 function saveAwardHistory(owner,h){try{localStorage.setItem(awardCelebrationKey+owner,JSON.stringify(h));}catch(_){}}
@@ -280,7 +280,7 @@ function awardChime(){
  }catch(_){}
 }
 function awardMerge(owner,catalogue,metrics){
- const old=awardHistory(owner),h=old||{earned:[],shown:[]},earned=new Set(h.earned),shown=new Set(h.shown);
+ const old=awardHistory(owner),h=old||{earned:[],shown:[],snowReset:2},earned=new Set(h.earned),shown=new Set(h.shown);
  for(const c of catalogue)for(const a of c.awards)if(Number(metrics[c.id]||0)>=a.milestone)earned.add(awardId(c,a));
  // Establish existing achievements without replaying old awards on installation.
  if(!old)for(const k of earned)shown.add(k);
@@ -476,7 +476,7 @@ function awardDetail(c,a,earned,owner){
 }
 
 function snowPreviewRead(owner){
- try{const data=JSON.parse(localStorage.getItem(snowPreviewKey+owner)||"null");if(data&&Number.isSafeInteger(data.balance)&&data.balance>=0&&data.hits&&typeof data.hits==="object"&&!Array.isArray(data.hits))return data;}catch(_){}
+ try{if(localStorage.getItem(snowPreviewKey+owner)===null){const legacy=JSON.parse(localStorage.getItem("elflympics-private-snow-v1:"+owner)||"null");const clean={balance:5,hits:{},recentIds:[],incoming:[],practiceCredits:Array.isArray(legacy?.practiceCredits)?legacy.practiceCredits:[]};snowPreviewWrite(owner,clean);localStorage.removeItem("elflympics-private-snow-v1:"+owner);return clean;}const data=JSON.parse(localStorage.getItem(snowPreviewKey+owner)||"null");if(data&&Number.isSafeInteger(data.balance)&&data.balance>=0&&data.hits&&typeof data.hits==="object"&&!Array.isArray(data.hits))return data;}catch(_){}
  return {balance:5,hits:{},recentIds:[],incoming:[]};
 }
 function snowPreviewWrite(owner,data){try{localStorage.setItem(snowPreviewKey+owner,JSON.stringify(data));}catch(_){}}
@@ -514,7 +514,6 @@ function snowPreviewPaint(){
 function snowPreviewProfile(host){
  if(!snowPreviewEnabled()||!host)return;
  const awards=document.createElement("button");awards.type="button";awards.id="creatorAwardsButton";awards.className="secondary profile-action";awards.textContent="Personal Awards";awards.onclick=()=>void openAwards();host.append(awards);
- const testAward=document.createElement("button");testAward.type="button";testAward.id="creatorTestAward";testAward.className="secondary profile-action";testAward.textContent="Test Award Celebration";testAward.onclick=()=>void testAwardCelebration(testAward);host.append(testAward);
  const how=document.createElement("button");how.type="button";how.id="creatorHowButton";how.className="secondary profile-action";how.textContent="How it works";how.onclick=openCreatorHelp;host.append(how);
  const data=snowPreviewData||snowPreviewRead(state.session.user.id);if(data.incoming?.length){const wipe=document.createElement("button");wipe.type="button";wipe.className="secondary profile-action";wipe.textContent="Wipe snow off";wipe.onclick=snowPreviewShowIncoming;host.append(wipe);}
 }
@@ -1464,7 +1463,7 @@ function openCreatorHelp(){
  let page=$("helpView");
  if(!page){
   page=document.createElement("section");page.className="view";page.id="helpView";page.hidden=true;
-  page.innerHTML='<div class="page-banner"><span class="kicker">YOUR ELFLYMPICS</span><h1>How it works</h1></div><div class="wrap content"><section class="profile-card"><div class="competitor-actions" id="creatorHelpTopics"></div></section><button type="button" class="secondary full" id="creatorHelpBack">← Profile</button></div>';
+  page.innerHTML='<div class="page-banner"><span class="kicker">YOUR ELFLYMPICS</span><h1>How it works</h1></div><div class="wrap content"><button type="button" class="secondary full" id="creatorHelpBack" style="margin-bottom:12px">Return to Profile</button><section class="profile-card"><div class="competitor-actions" id="creatorHelpTopics"></div></section></div>';
   document.querySelector(".app-shell main").append(page);
   $("creatorHelpBack").onclick=()=>show("profile");
  }
@@ -1475,6 +1474,7 @@ function openCreatorHelp(){
  ["How do official event attempts work?",[introLines[5],introLines[6],introLines[7]]],
  ["How are championship points calculated?",[introLines[8],slide("ad","First place earns 100 points and an untied last place earns one. Ties share points. Missing or unfinished results earn zero. Points change as new results arrive."),introLines[9]]],
  ["How do I see the podium and leaderboards?",[introLines[9],slide("ad","Choose an unlocked event under Event leaderboards to see its individual results.","standings")]],
+ ["How do I earn Personal Awards?",[slide("cal","Open Personal Awards from Standings or Profile to see your collection. Tap any badge to find out what you need to do to earn it.","releaseawards"),slide("ad","Earn badges by completing official events and practices, changing outfits, visiting on consecutive days, reaching the podium or first place, and throwing or receiving snowballs. Earned badges light up and stay in your collection."),slide("cal","When you earn a new award, it appears in the centre of your screen before flying into the Standings tab.")]],
  ["How do I change my competitor name?",[introLines[10],slide("cal","In Profile, tap Change Name, enter your new name and save it.","profile")]],
  ["How do I update my elf avatar?",[introLines[10],slide("cal","Tap Edit My Elf. Choose Face, Hair, Body, Clothing, Accessories or Backdrop, then choose your options. Tap Save to keep your changes.","profile")]],
  ["How do I create or join a team?",[introLines[11],slide("ad","Use Backdrop → Team Flag. Create your own flag or enter a shared team's code.","team")]],
@@ -1482,7 +1482,7 @@ function openCreatorHelp(){
  ["How do I install the app on my Home Screen?",()=>{if(!snowPreviewEnabled())return;const d=$("elfInstallDialog");$("elfInstallFrame").src="./install-guide.html?embedded=1&v=2.5";if(!d.open)d.showModal();}],
  ["How do I turn notifications on or off?",[introLines[14],slide("cal","Return to Profile and use the Notifications switch at any time.","notifications")]],
  ["How do I throw snowballs?",[slide("ad","Tap the snowball at the top of the app. Choose an opponent, then slide your finger from the snowball to aim. The crosshair shows where your throw will land.","snowthrow"),slide("cal","Release to throw at the crosshair. Try to catch your opponent when they pop up from behind the snow walls. Each throw costs one snowball.","snowthrow")]],
- ["How do I earn snowballs?",[slide("cal","Earn five snowballs for completing an official event and two for completing a successful practice."),slide("ad","Visit every day to earn a daily snowball bonus that grows as you build your streak.")]],
+ ["How do I earn snowballs?",[slide("cal","Every competitor starts with five snowballs. Earn five more for completing an official event and two for completing a successful practice."),slide("ad","Visit every day to earn a daily snowball bonus that grows as you build your streak.")]],
  ["What happens when someone snowballs me?",[slide("cal","Snow remains on your elf wherever you are hit, including in your profile and on the championship podium."),slide("ad","The notice shows who snowballed you. Choose Wipe snow off to clear it, or Leave the evidence to keep your snow.")]],
  ["Where are event settings and instructions?",[introLines[4],introLines[15]]],
  ["How do I play on another device?",[introLines[13]]]
@@ -2679,7 +2679,7 @@ const releaseAnnouncementSlides=()=>[
  creatorHelpSlide("ad","Looking for How it works? Don't worry, it hasn't gone! You'll now find it in Profile, where you can choose an individual question or replay the introduction.","releasefaq"),
  creatorHelpSlide("cal","See the snowball in the top bar? Tap it to challenge your fellow elves to a snowball fight!","releasesnow"),
  creatorHelpSlide("ad","Touch the snowball, slide your finger to aim, then release to throw at the crosshair. Try to catch an elf before they duck behind the snow!","snowthrow"),
- creatorHelpSlide("cal","You can earn five snowballs for a completed official event and two for a successful practice. Come back each day for a daily snowball bonus, growing as you build your streak."),
+ creatorHelpSlide("cal","Everyone starts with five snowballs! Earn five more for a completed official event and two for a successful practice. Come back each day for a daily snowball bonus, growing as you build your streak."),
  creatorHelpSlide("ad","Discover Personal Awards in Standings or Profile and collect badges as you play!","releaseawards"),
  creatorHelpSlide("cal","Ready to explore? Tap Update app to get all the new features. Your existing progress and results will stay right where they are.")
 ];
