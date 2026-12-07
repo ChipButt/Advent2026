@@ -3139,9 +3139,10 @@ const RELEASE_ANNOUNCEMENT_ID="winter-features-2026";
 const releaseAnnouncementSlides=(preview=false)=>[
  creatorHelpSlide("cal","We've got a little Christmas update for you! There are some exciting new things to explore in your Elflympics app."),
  creatorHelpSlide("ad","The ‘How it works’ button is now in Profile. Choose a question or replay the introduction.","releasefaq"),
- creatorHelpSlide("cal","Tap the snowball in the top bar to challenge another elf!","releasesnow"),
- creatorHelpSlide("ad","Touch the snowball, slide to aim and release to throw at the crosshair.","snowthrow"),
- creatorHelpSlide("cal","Everyone starts with five snowballs! Earn five more for a completed official event and two for a successful practice. Come back every day for a snowball gift. Keep your streak going to earn up to five snowballs every day!"),
+ creatorHelpSlide("cal","Snowball fights are here! Tap the snowball in the top bar, pick a friend or rival and see if you can catch them out.","releasesnow"),
+ creatorHelpSlide("ad","Touch the snowball, slide to aim and release to throw at the crosshair. Catch your opponent as they pop out from behind the snow walls!","snowthrow"),
+ creatorHelpSlide("cal","Direct hit! Snow stays on their elf, even on the championship podium. Been snowballed yourself? Wipe it off or leave the evidence and get your own back!","releasesnowhit"),
+ creatorHelpSlide("cal","You start with five snowballs. Top up with five for an official event, two for a successful practice and your daily gift."),
  creatorHelpSlide("ad","Collect 53 Personal Awards by playing events, practising, changing your elf, visiting daily, throwing snowballs and reaching the podium.","releaseawards"),
  creatorHelpSlide("cal","Find Personal Awards in Standings, just below the podium.","releaseawardstandings"),
  creatorHelpSlide("ad","You can also find Personal Awards in Profile. Tap a badge to see how to unlock it.","releaseawardprofile"),
