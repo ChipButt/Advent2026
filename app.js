@@ -334,7 +334,11 @@ async function winterSync(force=false){
 }
 async function winterRefresh(force=false){
  if(state.race&&!state.race.done&&!force)return;
- await winterSync(force);if(!document.hidden){await checkRelease();paintReleaseUpdate();if(releaseIntro)return;await dailyGiftPump();void scanAwards(force);}
+ await winterSync(force);if(!document.hidden){
+  const owner=state.session?.user?.id;
+  if(owner&&!releaseAnnouncementSeen(owner)&&releaseManifestOwner!==owner){if(releaseCheck)await releaseCheck;if(releaseManifestOwner!==owner)await checkRelease(true);}
+  paintReleaseUpdate();if(releaseIntro)return;await dailyGiftPump();void scanAwards(force);
+ }
 }
 
 let dailyGiftDialog=null,dailyGiftOpening=false,dailyGiftOwner=null,dailyGiftVisual=null;
@@ -2973,7 +2977,8 @@ function gameRelease(g){
 function updateSafe(){
  return !document.hidden&&state.view==="home"&&!state.race&&!awardPlaying&&!dailyGiftVisual&&!winterShotBusy&&!winterPracticeBusy&&!officialStartBusy&&!pendingOfficialSaves&&!familyBusyFlag&&!familyAuthPending&&!document.querySelector("dialog[open]")&&!location.hash.includes("access_token");
 }
-let releaseButton=null,releaseAnnouncement=null;
+let releaseButton=null,releaseAnnouncement=null,releaseManifestOwner=null;
+const releaseAnnouncementMemory=new Set();
 const RELEASE_ANNOUNCEMENT_ID="winter-features-2026";
 const releaseAnnouncementSlides=()=>[
  creatorHelpSlide("cal","We've got a little Christmas update for you! There are some exciting new things to explore in your Elflympics app."),
@@ -2985,7 +2990,7 @@ const releaseAnnouncementSlides=()=>[
  creatorHelpSlide("cal",latestShell!==loadedShell?"Ready to explore? Tap Update app to get all the new features. Your existing progress and results will stay right where they are.":"Ready to explore? Your new features are here! Your existing progress and results are safe. Let the snowball fights begin!")
 ];
 const releaseAnnouncementKey=owner=>"elflympics-release-announcement:"+RELEASE_ANNOUNCEMENT_ID+":"+owner;
-function releaseAnnouncementSeen(owner){try{return localStorage.getItem(releaseAnnouncementKey(owner))==="1";}catch(_){return false;}}
+function releaseAnnouncementSeen(owner){if(releaseAnnouncementMemory.has(owner))return true;try{return localStorage.getItem(releaseAnnouncementKey(owner))==="1";}catch(_){return false;}}
 function openReleaseAnnouncement(preview=false){
  const owner=state.session?.user?.id;
  if(!owner||welcomeDialog.open||state.race||officialStartBusy||pendingOfficialSaves||familyBusyFlag||familyAuthPending||moderationLocked())return false;
@@ -2999,7 +3004,7 @@ function finishReleaseAnnouncement(){
  releaseIntro=null;window.ElfIntroVisual.clear();introStage.dataset.releaseAnnouncement="false";welcomeDialog.close();
  if(notice.preview){toast("Update announcement preview complete.");return;}
  if(state.session?.user?.id!==notice.owner||!updateSafe())return;
- try{localStorage.setItem(releaseAnnouncementKey(notice.owner),"1");}catch(_){}
+ releaseAnnouncementMemory.add(notice.owner);try{localStorage.setItem(releaseAnnouncementKey(notice.owner),"1");}catch(_){}
  if(latestShell!==loadedShell)location.reload();else void winterRefresh(true);
 }
 
@@ -3025,11 +3030,12 @@ function checkRelease(force=false){
    const data=await response.json();
    if(!/^[a-f0-9]{40}$/i.test(data?.release)||!/^[a-f0-9]{20}$/i.test(data?.shell))return;
    latestRelease=data.release;latestShell=data.shell;
+   releaseManifestOwner=state.session?.user?.id||null;
    if(!workshop&&(latestShell!==loadedShell||(state.session?.user?.id&&!releaseAnnouncementSeen(state.session.user.id)))){
     try{const info=await fetch("./release-announcement.json",{cache:"no-store",credentials:"same-origin",signal:controller.signal});const manifest=info.ok?await info.json():null;releaseAnnouncement=manifest?.id===RELEASE_ANNOUNCEMENT_ID&&manifest.enabled===true?manifest:null;}catch(_){releaseAnnouncement=null;}
    }else releaseAnnouncement=null;
    paintReleaseUpdate();
-  }catch(_){/* Offline or temporarily unavailable: keep current app and race. */}
+  }catch(_){releaseManifestOwner=state.session?.user?.id||null;/* Offline or temporarily unavailable: keep current app and race. */}
   finally{clearTimeout(timeout);}
  })().finally(()=>{releaseCheck=null;});
  return releaseCheck;
