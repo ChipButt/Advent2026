@@ -229,6 +229,15 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  d.contact(pt(tx,ty),true);await d.wait(200);puzzle.pointerUp(touch("pointerup",tx,ty));d.contact(pt(tx,ty),false);
  await d.wait(1350);d.clearCue();
  if(!p.locked)throw Error("Tutorial drop did not snap into position");
+ // Illustrate the actual Recall control using an unplaced piece on the board.
+ const loose=puzzle.pieces.find(piece=>!piece.locked&&!piece.anim);
+ if(loose){
+  const l=puzzle.layout;loose.x=l.boardX+l.boardSize*.65-loose.w*.5;loose.y=l.boardY+l.boardSize*.65-loose.h*.5;loose.z=1000;puzzle.render();
+  const recall=$("recallPieces");recall.disabled=false;
+  await d.say("Loose pieces covering the picture? Tap Recall to return them to the tray. Correctly placed pieces stay put.",recall);
+  await d.tapAction(recall,()=>recall.click());await d.wait(650);d.clearCue();
+ }
+
  
  
  
