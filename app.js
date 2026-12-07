@@ -268,7 +268,8 @@ function awardEntryPaint(){
  if(!awardOwner()&&state.view==="awards"){show("home");return;}
 }
 async function awardReadMetrics(owner){
- const current={events:new Set((state.attempts||[]).filter(a=>a.status==="finished"&&a.result!=null).map(a=>a.event_day)).size,fashion:0,practice:0,sniper:0,magnet:0,streak:0,podium:0,gold:0};
+ const snow=snowPreviewData||snowPreviewRead(owner);
+ const current={events:new Set((state.attempts||[]).filter(a=>a.status==="finished"&&a.result!=null).map(a=>a.event_day)).size,fashion:0,practice:Array.isArray(snow.practiceCredits)?snow.practiceCredits.length:0,sniper:0,magnet:0,streak:0,podium:0,gold:0};
  try{
   const rows=await api("event_standings?select=day,position&player_id=eq."+encodeURIComponent(owner)+"&position=lte.3",{expectedOwner:owner});
   current.podium=new Set((rows||[]).map(r=>r.day)).size;current.gold=new Set((rows||[]).filter(r=>Number(r.position)===1).map(r=>r.day)).size;
@@ -322,10 +323,25 @@ function awardDetail(c,a,earned,owner){
 }
 
 function snowPreviewRead(owner){
- try{const data=JSON.parse(localStorage.getItem(snowPreviewKey+owner)||"null");if(data&&Number.isInteger(data.balance)&&data.balance>=0&&data.balance<=5&&data.hits&&typeof data.hits==="object"&&!Array.isArray(data.hits))return data;}catch(_){}
+ try{const data=JSON.parse(localStorage.getItem(snowPreviewKey+owner)||"null");if(data&&Number.isSafeInteger(data.balance)&&data.balance>=0&&data.hits&&typeof data.hits==="object"&&!Array.isArray(data.hits))return data;}catch(_){}
  return {balance:5,hits:{},recentIds:[],incoming:[]};
 }
 function snowPreviewWrite(owner,data){try{localStorage.setItem(snowPreviewKey+owner,JSON.stringify(data));}catch(_){}}
+function snowPracticeReward(r,score,details){
+ if(!snowPreviewEnabled()||r.mode!=="practice"||r.practiceRewarded||!r.practiceId||r.practiceOwner!==state.session.user.id)return;
+ const d=details&&typeof details==="object"?details:{};
+ if(d.completed===false||d.aborted===true||["abort","aborted","quit","cancelled","give-up","giveup"].includes(String(d.reason||"").toLowerCase()))return;
+ if(r.game.key==="shift-in-maze"&&d.won!==true&&d.won!==1)return;
+ if(r.game.key==="ice-links"&&d.completed!==true&&d.completed!==1&&Number(d.puzzles)<5)return;
+ const puzzle=["jigsaw","word-salad","ice-links","fourfold","santas-arrow-escape","shift-in-maze"].includes(r.game.key);
+ if(!puzzle&&(Date.now()-(r.practiceStartedAt||Date.now())<10000||score<=0))return;
+ const owner=r.practiceOwner,old=snowPreviewData||snowPreviewRead(owner),credits=Array.isArray(old.practiceCredits)?old.practiceCredits:[];
+ if(credits.includes(r.practiceId))return;
+ r.practiceRewarded=true;
+ const next={...old,balance:old.balance+2,practiceCredits:[...credits,r.practiceId]};
+ snowPreviewDrop();snowPreviewWrite(owner,next);snowPreviewPaint();
+ toast("+2 snowballs");
+}
 function snowPreviewHits(id){if(!id||!snowPreviewEnabled())return [];const data=snowPreviewData||snowPreviewRead(state.session.user.id);return Array.isArray(data.hits?.[id])?data.hits[id]:[];}
 function snowPreviewRefreshArtwork(){for(const img of document.querySelectorAll('img[data-snow-player]')){const id=img.dataset.snowPlayer,source=snowPortraitSources.get(id);if(source)img.src=portraitUri(source.normalized,source.flag,snowPreviewHits(id));if(!snowPreviewEnabled())delete img.dataset.snowPlayer;}window.ElfPodium?.render($("championshipPodium"),ready&&state.session?state.standings:[],workshop,snowPreviewHits);}
 function snowPreviewSave(){if(snowFrameOwner&&snowPreviewData)snowPreviewWrite(snowFrameOwner,snowPreviewData);}
@@ -454,7 +470,7 @@ async function openSnowPreview(){
   const seen=new Set(),roster=(rows||[]).filter(p=>p.player_id&&p.player_id!==owner&&!seen.has(p.player_id)&&seen.add(p.player_id)).map(p=>({id:p.player_id,name:p.display_name||"Elflympian",cfg:p.avatar_config||{},flag:p.team_flag||null}));
   if(!roster.length){toast("No other competitors are available.");return;}
   snowFrameOwner=owner;snowPreviewData=snowPreviewRead(owner);
-  const frame=document.createElement("iframe");frame.title="Snowball Fight";frame.id="privateSnowFrame";frame.setAttribute("sandbox","allow-scripts");frame.referrerPolicy="same-origin";frame.src="./assets/snowball-fight/preview.html?v=7";
+  const frame=document.createElement("iframe");frame.title="Snowball Fight";frame.id="privateSnowFrame";frame.setAttribute("sandbox","allow-scripts");frame.referrerPolicy="same-origin";frame.src="./assets/snowball-fight/preview.html?v=8";
   frame.addEventListener("load",()=>{if(frame!==snowFrame||!snowPreviewEnabled()||state.session.user.id!==owner)return;frame.contentWindow.postMessage({type:"elf-snow-preview-init",roster,balance:snowPreviewData.balance,hits:snowPreviewData.hits,recentIds:snowPreviewData.recentIds||[]},"*");});
   snowFrame=frame;$("snowballView").replaceChildren(frame);show("snowball");snowPreviewSize();
  }catch(e){if(serial===snowOpenSerial)toast("Snowball Fight could not load. Please try again.");}
@@ -468,7 +484,7 @@ window.addEventListener("message",e=>{
   hits[id]=list.slice(-60).filter(p=>p&&Number.isFinite(p.x)&&Number.isFinite(p.y)&&Math.abs(p.x)<1000&&Math.abs(p.y)<1000&&Number.isFinite(p.seed)&&["body","head","arm","left"].includes(p.part)).map(p=>({x:p.x,y:p.y,seed:p.seed,part:p.part}));
  }
  const own=state.session.user.id,ownHits=snowPreviewData.hits?.[own];if(Array.isArray(ownHits)&&ownHits.length)hits[own]=ownHits;else delete hits[own];
- const changed=JSON.stringify(hits)!==JSON.stringify(snowPreviewData.hits);snowPreviewData={balance:b,hits,recentIds:snowPreviewData.recentIds||[],incoming:snowPreviewData.incoming||[]};snowPreviewSave();snowPreviewPaint();if(changed)snowPreviewRefreshArtwork();
+ const changed=JSON.stringify(hits)!==JSON.stringify(snowPreviewData.hits);snowPreviewData={...snowPreviewData,balance:b,hits,recentIds:snowPreviewData.recentIds||[],incoming:snowPreviewData.incoming||[]};snowPreviewSave();snowPreviewPaint();if(changed)snowPreviewRefreshArtwork();
 });
 window.addEventListener("resize",snowPreviewSize);window.visualViewport?.addEventListener("resize",snowPreviewSize);
 
@@ -1770,7 +1786,7 @@ async function launchManagedGame(doc,r){
  else if(entryStarts[key])await click(entryStarts[key]);
  else if(key!=="fourfold"&&key!=="festive-blocks")throw Error("No launch adapter for "+key);
  if(state.race!==r)return;
- $("raceLoading").hidden=true;$("raceFrame").style.visibility="visible";void recordPracticeLaunch(r);
+ $("raceLoading").hidden=true;$("raceFrame").style.visibility="visible";if(r.mode==="practice")r.practiceStartedAt=Date.now();void recordPracticeLaunch(r);
 }
 function openEvent(game,day){
  if(moderationLocked())return;
@@ -2041,6 +2057,7 @@ async function finishedGame(event){
   if(!d||d.difficulty!==selected||d.multiplier!==multiplier||!Number.isSafeInteger(d.baseScore)||d.baseScore<0||score!==Math.round(d.baseScore*multiplier))return;
  }
  r.done=true;
+ if(r.mode==="practice")snowPracticeReward(r,score,payload.details);
  const save=r.mode==="official"?saveOfficialScore(r,score).then(()=>{r.saved=true;return null;},e=>e):Promise.resolve(null);
  if(r.exitConfirmPending)ElfConfirm.dismiss();
  if(raceHelp)closeRaceHelp();if(sharedSettings)closeSharedRaceSettings(false);
