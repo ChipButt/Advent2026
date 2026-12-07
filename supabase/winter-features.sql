@@ -89,6 +89,18 @@ end $$;
 create or replace function public.elf_winter_track_visit() returns jsonb language sql set search_path='' as $$ select elf_admin_private.winter_track_visit() $$;
 revoke all on function elf_admin_private.winter_track_visit(),public.elf_winter_track_visit() from public,anon,authenticated;
 grant execute on function elf_admin_private.winter_track_visit(),public.elf_winter_track_visit() to authenticated;
+alter table elf_admin_private.winter_credits add column if not exists shown_at timestamptz;
+create or replace function elf_admin_private.winter_ack_gift(p_kind text,p_source text) returns boolean language plpgsql security definer set search_path='' as $$
+declare a uuid:=elf_admin_private.winter_actor();
+begin
+ if p_kind not in ('starter','visit') or p_source is null then return false; end if;
+ update elf_admin_private.winter_credits set shown_at=coalesce(shown_at,now()) where player_id=a and kind=p_kind and source=p_source;
+ return found;
+end $$;
+create or replace function public.elf_winter_ack_gift(p_kind text,p_source text) returns boolean language sql set search_path='' as $$ select elf_admin_private.winter_ack_gift(p_kind,p_source) $$;
+revoke all on function elf_admin_private.winter_ack_gift(text,text),public.elf_winter_ack_gift(text,text) from public,anon,authenticated;
+grant execute on function elf_admin_private.winter_ack_gift(text,text),public.elf_winter_ack_gift(text,text) to authenticated;
+
 create or replace function elf_admin_private.winter_sync() returns jsonb language plpgsql security definer set search_path='' as $$ declare a uuid; d date:=(now() at time zone 'Europe/London')::date; st integer; r record; awards jsonb; begin
  a:=elf_family_private.current_competitor();
  if not elf_admin_private.winter_enabled() then return jsonb_build_object('enabled',false); end if;
@@ -102,7 +114,7 @@ create or replace function elf_admin_private.winter_sync() returns jsonb languag
  end if;
  for r in select id from public.race_attempts where player_id=a and status='finished' and result is not null and ended_at >= (select enabled_at from elf_admin_private.winter_gate where singleton) and not exists(select 1 from elf_admin_private.winter_credits where player_id=a and kind='official' and source=race_attempts.id::text) loop perform elf_admin_private.winter_credit(a,'official',r.id::text,5); end loop;
  awards:=elf_admin_private.winter_awards(a);
- return awards||jsonb_build_object('enabled',true,'balance',coalesce((select balance from elf_admin_private.snowball_wallets where player_id=a),0),'streak',coalesce(st,0),'server_time',now(),
+ return awards||jsonb_build_object('enabled',true,'balance',coalesce((select balance from elf_admin_private.snowball_wallets where player_id=a),0),'streak',coalesce(st,0),'server_time',now(),'daily_gift',(select jsonb_build_object('kind',kind,'source',source,'amount',amount,'streak',coalesce(st,0)) from elf_admin_private.winter_credits where player_id=a and shown_at is null and ((kind='visit' and source=d::text) or (kind='starter' and (created_at at time zone 'Europe/London')::date=d)) order by case when kind='starter' then 0 else 1 end limit 1),
  'hits',coalesce((select jsonb_object_agg(target,splats) from (select target,jsonb_agg(hit order by created_at) splats from (select target,hit,created_at,row_number() over(partition by target order by created_at desc) n from elf_admin_private.winter_shots where hit is not null and wiped_at is null) h where n<=60 group by target) z),'{}'::jsonb),
  'incoming',coalesce((select jsonb_agg(jsonb_build_object('id',sender,'name',display_name,'count',n,'key',latest) order by latest desc) from (select s.sender,p.display_name,count(*) n,max(s.resolved_at) latest from elf_admin_private.winter_shots s join public.profiles p on p.id=s.sender where s.target=a and s.hit is not null and s.seen_at is null and s.wiped_at is null group by s.sender,p.display_name) i),'[]'::jsonb),
  'featured_all',coalesce((select jsonb_object_agg(player_id,jsonb_build_object('collection',collection,'milestone',milestone)) from elf_admin_private.winter_featured),'{}'::jsonb));
@@ -166,7 +178,7 @@ create or replace function public.elf_winter_feature(p_collection text,p_milesto
 do $$ declare r record; begin
  for r in select p.oid::regprocedure sig, n.nspname ns,p.proname name from pg_proc p join pg_namespace n on n.oid=p.pronamespace where (n.nspname='elf_admin_private' and p.proname like 'winter_%') or (n.nspname='public' and p.proname like 'elf_winter_%') loop
  execute format('revoke all on function %s from public,anon,authenticated',r.sig);
- if r.ns='public' or r.name in ('winter_sync','winter_complete_practice','winter_reserve','winter_resolve','winter_notice','winter_feature','winter_track_visit','winter_ack_award') then execute format('grant execute on function %s to authenticated',r.sig); end if;
+ if r.ns='public' or r.name in ('winter_sync','winter_complete_practice','winter_reserve','winter_resolve','winter_notice','winter_feature','winter_track_visit','winter_ack_award','winter_ack_gift') then execute format('grant execute on function %s to authenticated',r.sig); end if;
  end loop;
 end $$;
 
