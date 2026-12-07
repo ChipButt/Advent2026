@@ -748,11 +748,27 @@ function snowPreviewPaint(){
  button.setAttribute("aria-pressed",String(state.view==="snowball"));
  if(data.incoming?.length&&state.profile?.id===owner&&!dailyGiftOpening&&!dailyGiftDialog?.open&&!dailyGiftVisual&&!snowOpening&&!state.race&&!awardPlaying&&!document.hidden&&!document.querySelector("dialog[open]")&&state.view!=="snowball"){const signature=owner+"|"+data.incoming.map(x=>x.key).join(",");if(snowNoticeSeen!==signature){snowNoticeSeen=signature;queueMicrotask(()=>{if(snowPreviewEnabled()&&state.session.user.id===owner&&!dailyGiftOpening&&!dailyGiftDialog?.open&&!dailyGiftVisual&&!snowOpening&&!state.race&&!document.querySelector("dialog[open]"))snowPreviewShowIncoming();else snowNoticeSeen="";});}}
 }
+// These four tiles own their finish; generic frost-sprite rules must never repaint them.
+function applyProfileTileColours(host){
+ const styles=[
+  ["creatorAwardsButton","#f8dc8c","#d9a939","#ae7c20","#97701d","#513811","0 1px 0 #fff6"],
+  ["editElfAvatar","#cc3d4c","#9c2132","#851a29","#741725","#fff8eb","0 1px 2px #54141d"],
+  ["creatorHowButton","#388451","#1b6036","#175130","#16462b","#fff8eb","0 1px 2px #123e26"],
+  ["profileSettingsToggle","#e7ebee","#b9c2c9","#8997a0","#78868e","#26363e","0 1px 0 #fff8"]
+ ];
+ for(const [id,top,bottom,edge,shadow,ink,textShadow] of styles){
+  const b=host.querySelector("#"+id);if(!b)continue;
+  b.classList.remove("secondary");b.classList.add("profile-tile");
+  const props={appearance:"none","-webkit-appearance":"none","border-image":"none","border-image-source":"none",border:"1px solid "+edge,background:"linear-gradient(180deg,"+top+","+bottom+")","background-color":bottom,color:ink,"border-radius":"10px","box-shadow":"inset 0 1px 0 #ffffff45,0 2px 0 "+shadow,"text-shadow":textShadow,filter:"none",display:"flex","align-items":"center","justify-content":"center",gap:"8px",width:"100%","min-height":"48px",height:"auto",position:"relative",padding:"11px 36px",font:"650 16px/1.2 Fredoka,ui-rounded,system-ui,sans-serif"};
+  for(const [name,value] of Object.entries(props))b.style.setProperty(name,value,"important");
+ }
+}
 function snowPreviewProfile(host){
  if(!snowPreviewEnabled()||!host)return;
  const how=document.createElement("button");how.type="button";how.id="creatorHowButton";how.className="secondary profile-action profile-tile profile-tile-green";how.textContent="How it works";how.onclick=openCreatorHelp;host.append(how);
  const awards=document.createElement("button");awards.type="button";awards.id="creatorAwardsButton";awards.className="secondary profile-action profile-tile profile-tile-gold";awards.textContent="Personal Awards";awards.onclick=()=>void openAwards();host.prepend(awards);
  const settingsToggle=host.querySelector("#profileSettingsToggle"),settingsPanel=host.querySelector("#profileSettingsPanel");if(settingsToggle&&settingsPanel)host.append(settingsToggle,settingsPanel);
+ applyProfileTileColours(host);
  const data=winterSnapshot()||snowPreviewData||snowPreviewRead(state.session.user.id);if(data.incoming?.length||data.hits?.[state.session.user.id]?.length){const wipe=document.createElement("button");wipe.type="button";wipe.className="secondary profile-action";wipe.textContent="Wipe snow off";wipe.onclick=snowPreviewShowIncoming;host.append(wipe);}
 }
 async function snowPreviewSimulateIncoming(){
