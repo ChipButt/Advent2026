@@ -349,7 +349,7 @@ async function openSnowPreview(){
   const seen=new Set(),roster=(rows||[]).filter(p=>p.player_id&&p.player_id!==owner&&!seen.has(p.player_id)&&seen.add(p.player_id)).map(p=>({id:p.player_id,name:p.display_name||"Elflympian",cfg:p.avatar_config||{},flag:p.team_flag||null}));
   if(!roster.length){toast("No other competitors are available.");return;}
   snowFrameOwner=owner;snowPreviewData=snowPreviewRead(owner);
-  const frame=document.createElement("iframe");frame.title="Snowball Fight";frame.id="privateSnowFrame";frame.setAttribute("sandbox","allow-scripts");frame.referrerPolicy="same-origin";frame.src="./assets/snowball-fight/preview.html?v=6";
+  const frame=document.createElement("iframe");frame.title="Snowball Fight";frame.id="privateSnowFrame";frame.setAttribute("sandbox","allow-scripts");frame.referrerPolicy="same-origin";frame.src="./assets/snowball-fight/preview.html?v=7";
   frame.addEventListener("load",()=>{if(frame!==snowFrame||!snowPreviewEnabled()||state.session.user.id!==owner)return;frame.contentWindow.postMessage({type:"elf-snow-preview-init",roster,balance:snowPreviewData.balance,hits:snowPreviewData.hits,recentIds:snowPreviewData.recentIds||[]},"*");});
   snowFrame=frame;$("snowballView").replaceChildren(frame);show("snowball");snowPreviewSize();
  }catch(e){if(serial===snowOpenSerial)toast("Snowball Fight could not load. Please try again.");}
@@ -1130,7 +1130,7 @@ function showIntroPage(){
  $("introJudgeName").textContent="– "+(judge==="cal"?"Cal":"Ad");$("introJudgeSpeech").textContent="“"+copy+"”";
  $("judgeIntroNext").textContent=introPage===active.length-1?(creatorIntroSlides?(creatorIntroLaunch?"Start walkthrough →":"Done"):"Let the games begin!"):"Next →";
  const back=$("judgeIntroBack");
- back.hidden=introPage===0&&!introReplay;
+ back.hidden=creatorIntroLaunch||(introPage===0&&!introReplay);
  back.textContent=introPage===0?(creatorIntroSlides?"How it works":"Clubhouse"):"← Back";
 }
 function openJudgeIntro(replay=false){
@@ -1163,7 +1163,7 @@ $("judgeIntroBack").onclick=()=>{
  if(introPage>0){introPage--;showIntroPage();}
  else if(introReplay){creatorIntroSlides=null;creatorIntroLaunch=false;welcomeDialog.close();}
 };
-welcomeDialog.addEventListener("cancel",e=>{if(!introReplay||introSaving)e.preventDefault();else{creatorIntroSlides=null;creatorIntroLaunch=false;}});
+welcomeDialog.addEventListener("cancel",e=>{if(!introReplay||introSaving||creatorIntroLaunch)e.preventDefault();else{creatorIntroSlides=null;creatorIntroLaunch=false;}});
 
 
 
@@ -1212,27 +1212,37 @@ function openCreatorHelp(){
 const creatorTourStyle=`
 #creatorTourLayer{position:fixed;inset:0;z-index:2147483640;pointer-events:none;overflow:visible}
 #creatorTourLayer[hidden]{display:none!important}
-#creatorTourShade{position:fixed;inset:0;background:rgba(8,26,39,.66)}
-#creatorTourFocus{position:fixed;border-radius:10px;border:3px solid #f4cd65;box-shadow:0 0 0 150vmax rgba(8,26,39,.66),0 0 12px #f2cb59;pointer-events:none}
-#creatorTourCard{position:fixed;left:50%;transform:translateX(-50%);width:min(calc(100vw - 20px),470px);box-sizing:border-box;border:2px solid #d6b35e;border-radius:16px;background:#f7fbf8;color:#234c3c;padding:10px 12px;pointer-events:auto;box-shadow:0 6px 24px #102c4180;font:inherit;display:grid;gap:7px}
-#creatorTourSpeaker{display:grid;grid-template-columns:76px minmax(0,1fr);gap:10px;align-items:center}
-#creatorTourSpeaker img{width:76px;height:100px;object-fit:contain;object-position:center bottom}
-#creatorTourSpeaker p{font-size:15px;line-height:1.32;margin:4px 0;white-space:pre-line}
-#creatorTourSpeaker strong{font-size:16px}
-#creatorTourActions{display:flex;align-items:center;gap:8px}
-#creatorTourActions button{flex:1;min-width:0;font-size:14px;padding:8px 5px}
-#creatorTourActions .tour-exit{flex:0 0 auto;color:#285342}
-#creatorTourLayer .tour-instruction{font-weight:750;text-align:center;font-size:13px}
-#creatorTourFocus[hidden],#creatorTourShade[hidden],#creatorTourActions [hidden]{display:none!important}
+#creatorTourShade{position:fixed;inset:0;background:rgba(8,26,39,.58);pointer-events:none}
+#creatorTourFocus{position:fixed;border-radius:10px;border:3px solid #f4cd65;box-shadow:0 0 0 150vmax rgba(8,26,39,.58),0 0 10px #f2cb59;pointer-events:none}
+#creatorTourCard{position:fixed;left:50%;transform:translateX(-50%);width:min(calc(100vw - 20px),470px);box-sizing:border-box;pointer-events:auto;font:inherit;display:block;isolation:isolate;z-index:2}
+#creatorTourCard[data-anchor="top"]{top:max(12px,calc(env(safe-area-inset-top,0px) + 8px));bottom:auto}
+#creatorTourCard[data-anchor="bottom"]{bottom:max(12px,calc(env(safe-area-inset-bottom,0px) + 8px));top:auto}
+#creatorTourSpeaker{display:flex;align-items:flex-start;gap:9px;min-width:0}
+#creatorTourCard[data-judge="ad"] #creatorTourSpeaker{flex-direction:row-reverse}
+#creatorTourSpeaker img{flex:0 0 82px;width:82px;height:104px;object-fit:contain;object-position:center top;filter:drop-shadow(0 3px 2px #102c4144);pointer-events:none}
+#creatorTourSpeech{position:relative;flex:1;min-width:0;margin-top:7px;padding:12px 13px 8px;background:#fffdf5;color:#234c3c;border:2px solid #cba85d;border-radius:16px;box-shadow:0 4px 18px #102c414d}
+#creatorTourSpeech:before,#creatorTourSpeech:after{content:"";position:absolute;top:22px;width:0;height:0;border:10px solid transparent;pointer-events:none}
+#creatorTourSpeech:before{left:-21px;border-right-color:#cba85d}
+#creatorTourSpeech:after{left:-18px;border-right-color:#fffdf5}
+#creatorTourCard[data-judge="ad"] #creatorTourSpeech:before{left:auto;right:-21px;border-right-color:transparent;border-left-color:#cba85d}
+#creatorTourCard[data-judge="ad"] #creatorTourSpeech:after{left:auto;right:-18px;border-right-color:transparent;border-left-color:#fffdf5}
+#creatorTourSpeaker p{font-size:15px;line-height:1.36;margin:0;white-space:pre-line}
+#creatorTourSpeaker strong{font-size:14px;display:block;color:#39715a;margin-bottom:3px}
+#creatorTourActions{display:flex;align-items:center;justify-content:flex-end;margin-top:7px;gap:8px}
+#creatorTourActions button{font-size:14px;min-height:36px;padding:5px 14px}
+#creatorTourLayer .tour-instruction{font-size:12px;line-height:1.2;font-weight:650;margin-top:6px;color:#39715a}
+#creatorTourLayer .tour-instruction:empty{display:none}
+#creatorTourFocus[hidden],#creatorTourShade[hidden]{display:none!important}
+@media(max-width:340px){#creatorTourSpeaker img{width:62px;flex-basis:62px;height:88px}#creatorTourSpeaker p{font-size:14px}#creatorTourSpeech{padding:10px}}
 `;
 function startCreatorTour(){
  if(!snowPreviewEnabled()||creatorTour)return;
  const owner=state.session.user.id;
  const style=document.createElement("style");style.textContent=creatorTourStyle;document.head.append(style);
  const layer=document.createElement("div");layer.id="creatorTourLayer";layer.setAttribute("aria-label","Guided app introduction");
- layer.innerHTML='<div id="creatorTourShade"></div><div id="creatorTourFocus" hidden></div><div id="creatorTourCard" role="region" aria-live="polite"><div id="creatorTourSpeaker"><img alt=""><div><strong></strong><p></p></div></div><div class="tour-instruction"></div><div id="creatorTourActions"><button type="button" class="secondary tour-exit">Exit</button><button type="button" class="secondary tour-back">← Back</button><button type="button" class="primary tour-next">Next →</button></div></div>';
+ layer.innerHTML='<div id="creatorTourShade"></div><div id="creatorTourFocus" hidden></div><div id="creatorTourCard" role="region" aria-live="polite" data-anchor="bottom"><div id="creatorTourSpeaker"><img alt=""><div id="creatorTourSpeech"><strong></strong><p></p><div class="tour-instruction"></div><div id="creatorTourActions"><button type="button" class="primary tour-next">Next →</button></div></div></div></div>';
  document.body.append(layer);
- creatorTour={owner,layer,style,index:0,target:null,ownedEvent:false,steps:[],timer:null,returning:false};
+ creatorTour={owner,layer,style,index:0,target:null,ownedEvent:false,steps:[],timer:null,advancing:false};
  const t=creatorTour;
  const daySelector=()=>"#allEvents button.active-day:not(:disabled)";
  const base=(judge,copy,selector,action=false,view=null)=>({judge,copy,selector,action,view});
@@ -1263,50 +1273,51 @@ function startCreatorTour(){
  base("cal","The snowball at the top is where you can challenge other competitors to a snowball fight.","#snowballButton"),
  base("cal",introLines[16][2],null)
  ];
- layer.querySelector(".tour-exit").onclick=()=>finishCreatorTour();
- layer.querySelector(".tour-back").onclick=()=>creatorTourAdvance(-1);
- layer.querySelector(".tour-next").onclick=()=>creatorTourAdvance(1);
+ const nextButton=layer.querySelector(".tour-next");
+ nextButton.onclick=()=>{
+  if(creatorTour!==t||t.advancing)return;
+  const step=t.steps[t.index];
+  if(step.action&&t.target?.isConnected&&!t.target.disabled){t.target.click();return;}
+  creatorTourAdvance(1);
+ };
+ // A tap anywhere on the dialogue advances, so players can read at their own pace.
+ layer.querySelector("#creatorTourSpeech").addEventListener("click",e=>{if(!e.target.closest("button"))nextButton.click();});
  t.onClick=e=>{
   if(creatorTour!==t)return;
   if(!snowPreviewEnabled()||state.session?.user?.id!==t.owner){finishCreatorTour(false);return;}
   if(t.layer.contains(e.target))return;
   const step=t.steps[t.index];
   if(step?.action&&t.target?.contains(e.target)){
-   // Let the actual navigation or event tile handler run, not a screenshot.
+   if(t.advancing){e.preventDefault();e.stopImmediatePropagation();return;}
+   // Only the four safe navigation actions can be invoked by the tour.
+   t.advancing=true;
    if(step.selector===daySelector)t.ownedEvent=true;
-   setTimeout(()=>{if(creatorTour!==t)return;if(step.selector===daySelector&&state.selected&&!$("eventDialog").open)$("eventDialog").showModal();creatorTourAdvance(1);},0);
+   setTimeout(()=>{if(creatorTour!==t)return;if(step.selector===daySelector&&state.selected&&!$("eventDialog").open)$("eventDialog").showModal();t.advancing=false;creatorTourAdvance(1);},0);
    return;
   }
   e.preventDefault();e.stopImmediatePropagation();
  };
- t.onKey=e=>{if(creatorTour!==t)return;if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();finishCreatorTour();}else if(["Enter"," "].includes(e.key)&&!t.layer.contains(e.target)&&!(t.steps[t.index]?.action&&t.target?.contains(e.target))){e.preventDefault();e.stopImmediatePropagation();}};
- document.addEventListener("click",t.onClick,true);document.addEventListener("keydown",t.onKey,true);
+ t.onKey=e=>{if(creatorTour!==t)return;if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();}else if(["Enter"," "].includes(e.key)&&!t.layer.contains(e.target)&&!(t.steps[t.index]?.action&&t.target?.contains(e.target))){e.preventDefault();e.stopImmediatePropagation();}};
+ t.onCancel=e=>{if(creatorTour===t){e.preventDefault();e.stopImmediatePropagation();}};
+ document.addEventListener("click",t.onClick,true);document.addEventListener("keydown",t.onKey,true);document.addEventListener("cancel",t.onCancel,true);
  t.reposition=()=>creatorTourPosition();window.addEventListener("resize",t.reposition);window.addEventListener("scroll",t.reposition,true);
  t.timer=setInterval(()=>{if(!snowPreviewEnabled()||state.session?.user?.id!==t.owner){finishCreatorTour(false);return;}creatorTourPosition();},180);
  show("home");creatorTourPaint();
 }
 function creatorTourAdvance(delta){
- const t=creatorTour;if(!t)return;
- const next=t.index+delta;
+ const t=creatorTour;if(!t||delta!==1)return;
+ const next=t.index+1;
  if(next>=t.steps.length){finishCreatorTour();return;}
- if(next<0)return;
- if(delta<0){
-  // Backward movement restores the real page without making an attempt.
-  if(t.ownedEvent&&next<=4&&$("eventDialog").open){entryBack();t.ownedEvent=false;}
-  if(next<=2)show("home");else if(next<=4)show("events");else if(next>=10&&next<=13)show("standings");else if(next>=14)show("profile");
-  if(next>=5&&next<=9&&!$("eventDialog").open){show("events");const day=Number(document.querySelector("#allEvents button.active-day:not(:disabled)")?.dataset.event);const game=gameForEvent(day);if(game){openEvent(game,day);if(state.selected&&!$("eventDialog").open)$("eventDialog").showModal();t.ownedEvent=true;}}
- }
  t.index=next;creatorTourPaint();
 }
 function creatorTourPaint(){
  const t=creatorTour;if(!t)return;const step=t.steps[t.index];
  if(step.view&&state.view!==step.view)show(step.view);
  const card=t.layer.querySelector("#creatorTourCard"),image=card.querySelector("img");
- image.src="./assets/elflympics-ui/judges/"+step.judge+"-full-"+(step.judge==="cal"?"right":"left")+".png";image.alt=step.judge==="cal"?"Cal":"Ad";
+ image.src="./assets/elflympics-ui/judges/"+step.judge+"-badge-"+(step.judge==="cal"?"right":"left")+".png";image.alt=step.judge==="cal"?"Cal":"Ad";card.dataset.judge=step.judge;
  card.querySelector("strong").textContent=step.judge==="cal"?"Cal":"Ad";card.querySelector("p").textContent=step.copy;
  card.querySelector(".tour-instruction").textContent=step.action?"Tap the highlighted button to continue":"";
- card.querySelector(".tour-next").hidden=step.action;card.querySelector(".tour-next").textContent=t.index===t.steps.length-1?"Finish":"Next →";
- card.querySelector(".tour-back").disabled=t.index===0;
+ card.querySelector(".tour-next").textContent=t.index===t.steps.length-1?"Finish":"Next →";
  creatorTourPosition(true);
 }
 function creatorTourPosition(scroll=false){
@@ -1318,18 +1329,23 @@ function creatorTourPosition(scroll=false){
  t.target=target;
  const host=$("eventDialog").open?$("eventDialog"):document.body;
  if(t.layer.parentNode!==host)host.append(t.layer);
- if(scroll&&target)target.scrollIntoView({block:"nearest",inline:"nearest"});
+ if(scroll&&target&&!target.matches("[data-nav],#snowballButton"))target.scrollIntoView({block:"nearest",inline:"nearest",behavior:"instant"});
  const focus=t.layer.querySelector("#creatorTourFocus"),shade=t.layer.querySelector("#creatorTourShade"),card=t.layer.querySelector("#creatorTourCard");
  let rect=target?.getBoundingClientRect();
  if(rect&&rect.width&&rect.height){const left=Math.max(3,rect.left-3),top=Math.max(3,rect.top-3),right=Math.min(innerWidth-3,rect.right+3),bottom=Math.min(innerHeight-3,rect.bottom+3);if(right>left&&bottom>top){focus.hidden=false;shade.hidden=true;Object.assign(focus.style,{left:left+"px",top:top+"px",width:right-left+"px",height:bottom-top+"px"});}else rect=null;}
  if(!rect){focus.hidden=true;shade.hidden=false;}
- const height=card.offsetHeight||180,above=rect?rect.top:0,below=rect?innerHeight-rect.bottom:innerHeight;
- const y=rect&&above>height+14?Math.max(8,rect.top-height-8):rect&&below>height+14?Math.min(innerHeight-height-8,rect.bottom+8):rect&&rect.top>innerHeight/2?8:Math.max(8,innerHeight-height-8);
- card.style.top=y+"px";
+ // Choose the speech position only when the instruction changes.
+ // Scroll/resize updates the focus outline, never moves the dialogue to the other edge.
+ if(scroll){
+  if(target?.matches('[data-nav],#practiceButton,#officialButton,#entryBack'))card.dataset.anchor="top";
+  else if(target?.matches('#snowballButton,#demoNav'))card.dataset.anchor="bottom";
+  else if(rect)card.dataset.anchor=(rect.top+rect.bottom)/2>innerHeight/2?"top":"bottom";
+ }
+
 }
 function finishCreatorTour(back=true){
  const t=creatorTour;if(!t)return;creatorTour=null;
- clearInterval(t.timer);document.removeEventListener("click",t.onClick,true);document.removeEventListener("keydown",t.onKey,true);
+ clearInterval(t.timer);document.removeEventListener("click",t.onClick,true);document.removeEventListener("keydown",t.onKey,true);document.removeEventListener("cancel",t.onCancel,true);
  window.removeEventListener("resize",t.reposition);window.removeEventListener("scroll",t.reposition,true);t.layer.remove();t.style.remove();
  if(t.ownedEvent&&$("eventDialog").open)entryBack();
  if(back&&snowPreviewEnabled())openCreatorHelp();
