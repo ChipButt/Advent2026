@@ -178,8 +178,8 @@ function render(host,kind,source){
  }
  if(kind==="snowthrow"){
   const f=document.createElement("iframe");f.title="Snowball Fight — demonstration of touching, aiming and releasing";f.setAttribute("sandbox","allow-scripts allow-same-origin");
-  f.src="./assets/snowball-fight/preview.html?tutorial=throw&introCrop=1&v=12";
-  cleanup=mountFrame(host,f,360,480,false);return;
+  f.src="./assets/snowball-fight/preview.html?tutorial=throw&introCrop=1&v=13-no-caption";
+  cleanup=mountFrame(host,f,360,440,false);return;
  }
  if(kind==="install"){
   const image=document.createElement("img");image.className="intro-install-icon";image.src="./icon-192.png?v=3";image.alt="Elflympics app icon";host.append(image);return;

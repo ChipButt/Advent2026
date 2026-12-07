@@ -35,3 +35,18 @@
 #introStage[data-release-announcement="true"] .intro-controls{grid-template-columns:1fr}
 #introStage[data-release-announcement="true"] #judgeIntroNext{grid-column:1;justify-self:center}
 @media(max-height:550px){#introStage[data-release-announcement="true"] .intro-dialogue{font-size:15px}#introStage[data-release-announcement="true"] #introFeatureJudge{height:64px}}
+
+/* Update presenters face their speech: Cal on the left, Ad on the right.
+   Keep the full-width visual on its own row. */
+#introStage[data-release-announcement="true"][data-side="right"] .intro-feature:has(#introFeatureVisual:not([hidden])){grid-template-columns:minmax(0,1fr) clamp(60px,19vw,116px)}
+#introStage[data-release-announcement="true"][data-side="right"] .intro-feature:has(#introFeatureVisual:not([hidden])) .intro-dialogue{grid-column:1}
+#introStage[data-release-announcement="true"][data-side="right"] #introFeatureJudge{grid-column:2}
+/* The name remains available as the dialog's accessible label, not visible copy. */
+#introStage[data-release-announcement="true"] #introJudgeName{position:absolute;width:1px;height:1px;padding:0;margin:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+/* On speech-only slides the same left/right relationship applies. */
+#introStage[data-release-announcement="true"] .intro-feature:has(#introJudgeArt:not([hidden])){grid-template-columns:minmax(0,2fr) minmax(0,3fr);grid-template-rows:minmax(0,1fr);align-items:center;column-gap:10px}
+#introStage[data-release-announcement="true"] .intro-feature:has(#introJudgeArt:not([hidden])) .intro-dialogue{grid-column:2;grid-row:1;text-align:left;align-items:flex-start}
+#introStage[data-release-announcement="true"] #introJudgeArt:not([hidden]){grid-column:1;grid-row:1;width:100%;height:auto;max-height:100%;align-self:center;object-position:center}
+#introStage[data-release-announcement="true"][data-side="right"] .intro-feature:has(#introJudgeArt:not([hidden])){grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+#introStage[data-release-announcement="true"][data-side="right"] .intro-feature:has(#introJudgeArt:not([hidden])) .intro-dialogue{grid-column:1}
+#introStage[data-release-announcement="true"][data-side="right"] #introJudgeArt:not([hidden]){grid-column:2}
