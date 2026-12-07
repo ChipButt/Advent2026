@@ -248,7 +248,7 @@ function awardArtwork(a){return awardsDirectory+a.file;}
 function awardStyle(){
  if($("elfAwardsStyle"))return;
  const st=document.createElement("style");st.id="elfAwardsStyle";st.textContent=`
- #awardsView[hidden],#elfAwardsEntry[hidden]{display:none!important}
+ #awardsView[hidden],#elfAwardsEntry[hidden],#awardFeatureButton[hidden]{display:none!important}
  #elfAwardsEntry{margin:12px 0 18px}
  .awards-summary{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px}
  .award-collection{margin:0 0 16px;padding:15px}
@@ -273,13 +273,22 @@ function awardStyle(){
 function awardEntryPaint(){
  const host=$("overallTable");if(!host)return;
  let button=$("elfAwardsEntry");
- if(!button&&awardOwner()){awardStyle();button=document.createElement("button");button.id="elfAwardsEntry";button.type="button";button.className="primary full";button.textContent="Elflympics Awards";button.onclick=()=>void openAwards();host.after(button);}
+ if(!button&&awardOwner()){awardStyle();button=document.createElement("button");button.id="elfAwardsEntry";button.type="button";button.className="primary full";button.textContent="Awards";button.onclick=()=>void openAwards();host.before(button);}
  if(button)button.hidden=!awardOwner();
- if(!awardOwner()){if(awardPreviewOwner)awardReset();if(state.view==="awards"){show("home");return;}}
+ if(awardPreviewOwner&&awardPreviewOwner!==awardOwner())awardReset();
+ if(!awardOwner()&&state.view==="awards"){show("home");return;}
 }
 function awardProfilePaint(){
  const identity=$("profileContent")?.querySelector(".competitor-identity");if(!identity)return;
  identity.querySelector(".award-profile-feature")?.remove();
+ const owner=awardOwner();if(!owner)return;
+ if(awardPreviewOwner!==owner||!awardMetrics||!awardCatalogue){
+  let saved=false;try{saved=!!localStorage.getItem(awardStorageKey(owner,false));}catch(_){}
+  if(saved&&state.view!=="awards"&&awardPreviewOwner!==owner){
+   awardReset();awardPreviewOwner=owner;const serial=++awardLoadSerial;
+   Promise.all([awardCatalogue||fetch(awardsDirectory+"catalogue.json",{cache:"no-cache"}).then(r=>{if(!r.ok)throw Error("Catalogue unavailable");return r.json();}),awardReadMetrics(owner)]).then(([c,m])=>{if(serial!==awardLoadSerial||awardOwner()!==owner)return;awardCatalogue=c;awardMetrics=m;awardProfilePaint();}).catch(()=>{if(serial===awardLoadSerial)awardReset();});
+  }return;
+ }
  const selected=awardFeatured();if(!selected)return;
  const feature=document.createElement("div");feature.className="award-profile-feature";
  const img=document.createElement("img");img.src=awardArtwork(selected.a);img.alt=selected.a.name;
