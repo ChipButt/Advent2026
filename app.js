@@ -1164,6 +1164,7 @@ $("welcomeEnter").onclick=()=>{
 };
 $("judgeIntroNext").onclick=async()=>{
  if(introSaving)return;
+ if(releaseIntro&&(state.session?.user?.id!==releaseIntro.owner||(releaseIntro.preview&&!snowPreviewEnabled())||moderationLocked())){releaseIntro=null;window.ElfIntroVisual.clear();welcomeDialog.close();return;}
  if(introPage!==(releaseIntro?.slides||creatorIntroSlides||introLines).length-1){introPage++;showIntroPage();return;}
  if(releaseIntro){finishReleaseAnnouncement();return;}
  if(creatorIntroSlides){const launch=creatorIntroLaunch;creatorIntroSlides=null;creatorIntroLaunch=false;welcomeDialog.close();if(launch)startCreatorTour();else if(snowPreviewEnabled())openCreatorHelp();return;}
@@ -1177,6 +1178,7 @@ $("judgeIntroNext").onclick=async()=>{
  }
  welcomeDialog.close();show("home");
 };
+introStage.addEventListener("click",e=>{if(!releaseIntro||introPage>=releaseIntro.slides.length-1||e.target.closest("button,a,input,select,textarea"))return; e.preventDefault();$("judgeIntroNext").click();});
 $("judgeIntroBack").onclick=()=>{
  if(introSaving)return;
  if(releaseIntro)return;
@@ -2418,7 +2420,7 @@ const releaseAnnouncementSlides=()=>[
  creatorHelpSlide("cal","See the snowball in the top bar? Tap it to challenge your fellow elves to a snowball fight!","releasesnow"),
  creatorHelpSlide("ad","Touch the snowball, slide your finger to aim, then release to throw at the crosshair. Try to catch an elf before they duck behind the snow!","snowthrow"),
  creatorHelpSlide("cal","You can earn five snowballs for a completed official event and three for a successful practice. Come back each day for a daily snowball bonus, growing as you build your streak."),
- creatorHelpSlide("ad","There's also a new collection of Elflympics Awards! Discover them in Standings, earn badges as you play, and choose your favourite to show on your profile."),
+ creatorHelpSlide("ad","There's also a new collection of Elflympics Awards! Discover them in Standings, earn badges as you play, and choose your favourite to show on your profile.","releaseawards"),
  creatorHelpSlide("cal","Ready to explore? Tap Update app to get all the new features. Your existing progress and results will stay right where they are.")
 ];
 const releaseAnnouncementKey=owner=>"elflympics-release-announcement:"+RELEASE_ANNOUNCEMENT_ID+":"+owner;
