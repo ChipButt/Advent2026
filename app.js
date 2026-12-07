@@ -720,7 +720,8 @@ function snowPreviewPaint(){
 function snowPreviewProfile(host){
  if(!snowPreviewEnabled()||!host)return;
  const how=document.createElement("button");how.type="button";how.id="creatorHowButton";how.className="secondary profile-action profile-tile profile-tile-green";how.textContent="How it works";how.onclick=openCreatorHelp;host.append(how);
- const awards=document.createElement("button");awards.type="button";awards.id="creatorAwardsButton";awards.className="secondary profile-action profile-tile profile-tile-gold";awards.textContent="Personal Awards";awards.onclick=()=>void openAwards();host.append(awards);
+ const awards=document.createElement("button");awards.type="button";awards.id="creatorAwardsButton";awards.className="secondary profile-action profile-tile profile-tile-gold";awards.textContent="Personal Awards";awards.onclick=()=>void openAwards();host.prepend(awards);
+ const settingsToggle=host.querySelector("#profileSettingsToggle"),settingsPanel=host.querySelector("#profileSettingsPanel");if(settingsToggle&&settingsPanel)host.append(settingsToggle,settingsPanel);
  const data=winterSnapshot()||snowPreviewData||snowPreviewRead(state.session.user.id);if(data.incoming?.length||data.hits?.[state.session.user.id]?.length){const wipe=document.createElement("button");wipe.type="button";wipe.className="secondary profile-action";wipe.textContent="Wipe snow off";wipe.onclick=snowPreviewShowIncoming;host.append(wipe);}
 }
 async function snowPreviewSimulateIncoming(){
