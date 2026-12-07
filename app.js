@@ -483,8 +483,7 @@ const awardsDirectory="./assets/elf-awards/";
 const awardUnits={events:"official events completed",fashion:"outfit changes",practice:"successful practices",sniper:"snowballs landed",magnet:"snowballs received",streak:"consecutive days",podium:"event podiums",gold:"event wins"};
 let awardCatalogue=null,awardPreviewOwner=null,awardMetrics=null,awardLoadSerial=0,awardReturnView="profile";
 function awardOwner(){return snowPreviewEnabled()?state.session.user.id:null;}
-const creatorProgressOwner="0bc676da-1194-4ead-96a5-0551de3c8579";
-function creatorProgressAllowed(owner){return !workshop&&owner===creatorProgressOwner&&awardOwner()===owner;}
+function eventProgressAllowed(owner){return !workshop&&!!owner&&awardOwner()===owner;}
 function awardReset(){awardLoadSerial++;awardPreviewOwner=null;awardMetrics=null;}
 function awardRequirement(id,n){
  switch(id){
@@ -711,8 +710,8 @@ function awardStyle(){
  #awardsView[hidden],#elfAwardsEntry[hidden]{display:none!important}
  #elfAwardsEntry{margin:12px 0 18px}
  .award-collection{margin:0 0 16px;padding:15px;text-align:center}
- #creatorEventProgress{margin:0 0 14px;padding:13px 12px;text-align:center;border:1px solid #d5dfcc;border-radius:16px;background:linear-gradient(160deg,#fffdf5,#f5faf4)}
- #creatorEventProgress[hidden]{display:none!important}
+ #personalEventProgress{margin:0 0 14px;padding:13px 12px;text-align:center;border:1px solid #d5dfcc;border-radius:16px;background:linear-gradient(160deg,#fffdf5,#f5faf4)}
+ #personalEventProgress[hidden]{display:none!important}
  .event-progress-heading{margin:0 0 3px;font:700 1.18rem/1.2 Fredoka,system-ui,sans-serif;color:#235b3c}
  .event-progress-count{font-weight:700;font-size:.86rem;color:#235b3c;margin:0 0 8px}
  .event-progress-track{height:6px;border-radius:8px;background:#dfe9dd;overflow:hidden;margin:0 3px 12px}
@@ -823,12 +822,12 @@ async function awardReadMetrics(owner){
  }catch(_){}
  return current;
 }
-const creatorProgressLabels={completed:"Completed",practice:"Practice only",missing:"Not completed",locked:"Locked"};
-function creatorProgressStatus(row){
+const eventProgressLabels={completed:"Completed",practice:"Practice only",missing:"Not completed",locked:"Locked"};
+function eventProgressStatus(row){
  return row.completed?"completed":!row.open?"locked":row.attempted?"missing":row.practiced?"practice":"missing";
 }
-function paintCreatorProgress(rows,owner,serial){
- const host=$("creatorEventProgress");if(!host||serial!==awardLoadSerial||!creatorProgressAllowed(owner)||state.view!=="awards")return;
+function paintEventProgress(rows,owner,serial){
+ const host=$("personalEventProgress");if(!host||serial!==awardLoadSerial||!eventProgressAllowed(owner)||state.view!=="awards")return;
  const events=rows.slice().sort((a,b)=>Number(a.day)-Number(b.day)),open=events.filter(e=>e.open),completed=open.filter(e=>e.completed).length;
  if(events.length!==24||new Set(events.map(e=>Number(e.day))).size!==24)throw Error("Incomplete event schedule");
  const title=document.createElement("h2");title.className="event-progress-heading";title.textContent="Event Progress";
@@ -842,13 +841,13 @@ function paintCreatorProgress(rows,owner,serial){
  const select=(row,button)=>{
   for(const b of grid.children)b.setAttribute("aria-pressed",String(b===button));
   detailTitle.textContent="Day "+row.day+" · "+(getGame(row.game_key)?.name||games[Number(row.day)-1]?.name||"Event");
-  detailStatus.textContent=creatorProgressLabels[creatorProgressStatus(row)];
+  detailStatus.textContent=eventProgressLabels[eventProgressStatus(row)];
  };
  for(const row of events){
-  const status=creatorProgressStatus(row),button=document.createElement("button"),number=document.createElement("strong"),mark=document.createElement("span");
+  const status=eventProgressStatus(row),button=document.createElement("button"),number=document.createElement("strong"),mark=document.createElement("span");
   button.type="button";button.className="event-progress-day";button.dataset.status=status;button.setAttribute("aria-pressed","false");number.textContent=String(row.day);
   mark.setAttribute("aria-hidden","true");if(status==="locked"){mark.innerHTML='<svg class="event-progress-lock" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="3.5" y="7" width="9" height="7" rx="1.5"/><path d="M5.5 7V4.5a2.5 2.5 0 0 1 5 0V7"/></svg>';}else mark.textContent=statuses[status];
-  const name=getGame(row.game_key)?.name||games[Number(row.day)-1]?.name||"Event";button.setAttribute("aria-label","Day "+row.day+" · "+name+" · "+creatorProgressLabels[status]);button.onclick=()=>select(row,button);button.append(number,mark);grid.append(button);
+  const name=getGame(row.game_key)?.name||games[Number(row.day)-1]?.name||"Event";button.setAttribute("aria-label","Day "+row.day+" · "+name+" · "+eventProgressLabels[status]);button.onclick=()=>select(row,button);button.append(number,mark);grid.append(button);
  }
  const legend=document.createElement("div");legend.className="event-progress-legend";
  for(const [key,label] of [["completed","Completed"],["practice","Practice only"],["missing","Not completed"],["locked","Locked"]]){
@@ -857,16 +856,16 @@ function paintCreatorProgress(rows,owner,serial){
  host.replaceChildren(title,count,track,grid,legend,detail);host.hidden=false;
  const initial=open.find(e=>!e.completed)||open[open.length-1]||events[0];if(initial)select(initial,grid.children[events.indexOf(initial)]);
 }
-async function loadCreatorProgress(owner,serial){
- const host=$("creatorEventProgress");if(!host||!creatorProgressAllowed(owner))return;
+async function loadEventProgress(owner,serial){
+ const host=$("personalEventProgress");if(!host||!eventProgressAllowed(owner))return;
  host.hidden=false;host.textContent="Loading event progress…";
  try{
-  const rows=await api("rpc/elf_creator_event_progress",{method:"POST",body:{},expectedOwner:owner});
+  const rows=await api("rpc/elf_event_progress",{method:"POST",body:{},expectedOwner:owner});
   if(!Array.isArray(rows))throw Error("Invalid progress response");
-  paintCreatorProgress(rows,owner,serial);
+  paintEventProgress(rows,owner,serial);
  }catch(_){
-  if(serial!==awardLoadSerial||!creatorProgressAllowed(owner)||state.view!=="awards")return;
-  host.textContent="Event progress temporarily unavailable. ";const retry=document.createElement("button");retry.type="button";retry.className="secondary";retry.textContent="Retry";retry.onclick=()=>void loadCreatorProgress(owner,serial);host.append(retry);
+  if(serial!==awardLoadSerial||!eventProgressAllowed(owner)||state.view!=="awards")return;
+  host.textContent="Event progress temporarily unavailable. ";const retry=document.createElement("button");retry.type="button";retry.className="secondary";retry.textContent="Retry";retry.onclick=()=>void loadEventProgress(owner,serial);host.append(retry);
  }
 }
 async function openAwards(){
@@ -876,9 +875,9 @@ async function openAwards(){
  if(awardPreviewOwner!==owner){awardReset();awardPreviewOwner=owner;}
  const serial=++awardLoadSerial;
  let view=$("awardsView");if(!view){view=document.createElement("section");view.className="view";view.id="awardsView";view.hidden=true;document.querySelector(".app-shell main").append(view);}
- view.innerHTML='<div class="page-banner"><span class="kicker">YOUR ELFLYMPICS</span><h1>Personal Awards</h1></div><div class="wrap content"><section class="profile-card" id="creatorEventProgress" hidden aria-label="Event progress"></section><div id="awardContent" aria-live="polite">Loading awards…</div><button type="button" id="awardsBack" class="secondary full">Back</button></div>';
+ view.innerHTML='<div class="page-banner"><span class="kicker">YOUR ELFLYMPICS</span><h1>Personal Awards</h1></div><div class="wrap content"><section class="profile-card" id="personalEventProgress" hidden aria-label="Event progress"></section><div id="awardContent" aria-live="polite">Loading awards…</div><button type="button" id="awardsBack" class="secondary full">Back</button></div>';
  $("awardsBack").textContent=awardReturnView==="profile"?"Back to Profile":"Back to Standings";$("awardsBack").onclick=()=>show(awardReturnView);show("awards");
- if(creatorProgressAllowed(owner))void loadCreatorProgress(owner,serial);
+ if(eventProgressAllowed(owner))void loadEventProgress(owner,serial);
  try{
   const cached=winterSnapshot(owner),local=awardCachedMetrics?.owner===owner&&awardCachedMetrics.live===winterServerActive(owner)?awardCachedMetrics.metrics:null;
   const [catalogue,metrics]=await Promise.all([readAwardCatalogue(),cached?Promise.resolve({...cached.metrics,_earned:cached.earned}):local?Promise.resolve(local):awardReadMetrics(owner),preloadAwardAtlas()]);
