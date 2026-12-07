@@ -367,6 +367,24 @@ function awardHistory(owner){
  return null;
 }
 function saveAwardHistory(owner,h){try{localStorage.setItem(awardCelebrationKey+owner,JSON.stringify(h));}catch(_){}}
+
+const awardAtlasUrl=awardsDirectory+"collection-atlas-v1.png";
+let awardAtlasImage=null,awardAtlasFlight=null,awardAtlasReady=false,awardCachedMetrics=null;
+function preloadAwardAtlas(){
+ if(awardAtlasReady)return Promise.resolve(true);
+ if(awardAtlasFlight)return awardAtlasFlight;
+ awardAtlasFlight=new Promise(resolve=>{
+  const img=new Image();awardAtlasImage=img;
+  img.onload=()=>{const finish=()=>{awardAtlasReady=true;resolve(true);};if(img.decode)img.decode().then(finish,finish);else finish();};
+  img.onerror=()=>{awardAtlasImage=null;resolve(false);};
+  img.src=awardAtlasUrl;
+ }).finally(()=>{awardAtlasFlight=null;});return awardAtlasFlight;
+}
+function prepareAwardCollection(owner){
+ if(awardOwner()!==owner)return;
+ void readAwardCatalogue().then(()=>preloadAwardAtlas()).catch(()=>{});
+}
+
 function readAwardCatalogue(){
  if(awardCatalogue)return Promise.resolve(awardCatalogue);
  if(!awardCatalogueFlight)awardCatalogueFlight=fetch(awardsDirectory+"catalogue.json?v=53-fashion-seven",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Catalogue unavailable");return r.json();}).then(c=>{
@@ -407,7 +425,8 @@ async function scanAwards(force=false){
  if(awardScanPromise){if(force)awardScanAgain=true;return awardScanPromise;}
  if(!force&&Date.now()-awardScanAt<60000){awardPump();return;}
  awardScanAt=Date.now();
- const p=(async()=>{try{const [c,m]=await Promise.all([readAwardCatalogue(),awardReadMetrics(owner)]);if(awardOwner()!==owner)return;awardMerge(owner,c,m);if(state.view==="awards"&&awardPreviewOwner===owner&&$("awardContent")){awardMetrics=m;awardRender();}}catch(_){}})();
+ prepareAwardCollection(owner);
+ const p=(async()=>{try{const [c,m]=await Promise.all([readAwardCatalogue(),awardReadMetrics(owner)]);if(awardOwner()!==owner)return;awardCachedMetrics={owner,live:winterServerActive(owner),metrics:m};awardMerge(owner,c,m);if(state.view==="awards"&&awardPreviewOwner===owner&&$("awardContent")&&$("awardContent").dataset.ready==="true"){awardMetrics=m;awardRender();}}catch(_){}})();
  awardScanPromise=p;
  try{await p;}finally{if(awardScanPromise===p){awardScanPromise=null;if(awardScanAgain){awardScanAgain=false;void scanAwards(true);}}}
 }
@@ -476,8 +495,9 @@ function awardStyle(){
  .award-grid{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:8px}
  .award-tile{position:relative;flex:0 0 calc((100% - 16px)/3);max-width:118px;min-width:0;background:transparent;border:1px solid transparent;border-radius:12px;padding:4px 2px 8px;color:inherit;font:inherit;text-align:center;display:flex;align-items:center;flex-direction:column;gap:2px}
  .award-tile img{display:block;width:100%;max-width:118px;aspect-ratio:1;object-fit:contain;filter:drop-shadow(0 2px 3px #25463745)}
- .award-tile.locked img{filter:grayscale(1);opacity:.43}
- .award-tile.earned img{filter:drop-shadow(0 2px 4px #bd8b2b77)}
+ .award-tile .award-atlas-tile{display:block;width:100%;max-width:118px;aspect-ratio:1;background-image:url("./assets/elf-awards/collection-atlas-v1.png");background-size:800% 700%;background-repeat:no-repeat;filter:drop-shadow(0 2px 3px #25463745)}
+ .award-tile.locked .award-atlas-tile,.award-tile.locked img{filter:grayscale(1);opacity:.43}
+ .award-tile.earned .award-atlas-tile,.award-tile.earned img{filter:drop-shadow(0 2px 4px #bd8b2b77)}
  .award-tile span{font-size:.7rem;line-height:1.15;font-weight:750;overflow-wrap:anywhere}
  .award-tile small{font-size:.65rem;line-height:1.15}
  .award-detail img{width:min(65vw,220px);height:auto;margin:auto;display:block}
@@ -560,27 +580,41 @@ async function openAwards(){
  view.innerHTML='<div class="page-banner"><span class="kicker">YOUR ELFLYMPICS</span><h1>Personal Awards</h1></div><div class="wrap content"><div id="awardContent" aria-live="polite">Loading awards…</div><button type="button" id="awardsBack" class="secondary full">Back</button></div>';
  $("awardsBack").textContent=awardReturnView==="profile"?"Back to Profile":"Back to Standings";$("awardsBack").onclick=()=>show(awardReturnView);show("awards");
  try{
-  const [catalogue,metrics]=await Promise.all([readAwardCatalogue(),awardReadMetrics(owner)]);
+  const cached=winterSnapshot(owner),local=awardCachedMetrics?.owner===owner&&awardCachedMetrics.live===winterServerActive(owner)?awardCachedMetrics.metrics:null;
+  const [catalogue,metrics]=await Promise.all([readAwardCatalogue(),cached?Promise.resolve({...cached.metrics,_earned:cached.earned}):local?Promise.resolve(local):awardReadMetrics(owner),preloadAwardAtlas()]);
   if(serial!==awardLoadSerial||awardOwner()!==owner)return;
   if(!Array.isArray(catalogue)||catalogue.length!==8||catalogue.some(c=>!c||typeof c.id!=="string"||typeof c.name!=="string"||!Array.isArray(c.awards)||!c.awards.length||c.awards.some(a=>!a||typeof a.name!=="string"||typeof a.file!=="string"||!Number.isInteger(a.milestone))))throw Error("Award collection incomplete");
-  awardCatalogue=catalogue;awardMetrics=metrics;awardMerge(owner,catalogue,metrics);awardRender();
+  awardCatalogue=catalogue;awardMetrics=metrics;awardCachedMetrics={owner,live:winterServerActive(owner),metrics};awardMerge(owner,catalogue,metrics);awardRender();void scanAwards();
  }catch(_){if(serial===awardLoadSerial&&awardOwner()===owner)$("awardContent").textContent="Awards could not load. Go back and try again.";}
 }
 function awardRender(){
  const owner=awardOwner(),host=$("awardContent");if(!owner||owner!==awardPreviewOwner||!host||!awardCatalogue||!awardMetrics)return;
- host.replaceChildren();
+ const live=winterServerActive(owner),earnedKeys=new Set(live?(awardMetrics._earned||[]).map(x=>x.collection+":"+x.milestone):(awardHistory(owner)?.earned||[]));
+ const earned=(c,a)=>earnedKeys.has(awardId(c,a))||(!live&&Number(awardMetrics[c.id]||0)>=a.milestone);
+ const refresh=(button,c,a)=>{
+  const has=earned(c,a);button.classList.toggle("earned",has);button.classList.toggle("locked",!has);button.setAttribute("aria-label",a.name+", "+awardRequirement(c.id,a.milestone)+", "+(has?"Unlocked":"Still to achieve"));button.onclick=()=>awardDetail(c,a,has,owner);
+ };
+ if(host.dataset.ready==="true"&&host.dataset.owner===owner){
+  for(const c of awardCatalogue)for(const a of c.awards){const b=host.querySelector('[data-award-key="'+awardId(c,a)+'"]');if(b)refresh(b,c,a);}
+  return;
+ }
+ const fragment=document.createDocumentFragment();let index=0;
  for(const c of awardCatalogue){
   const card=document.createElement("section");card.className="profile-card award-collection";
   const title=document.createElement("h2");title.textContent=c.name;
   const grid=document.createElement("div");grid.className="award-grid";
   for(const a of c.awards){
-   const earned=winterServerActive(owner)?(awardMetrics._earned||[]).some(x=>x.collection===c.id&&x.milestone===a.milestone):Number(awardMetrics[c.id]||0)>=a.milestone||(awardHistory(owner)?.earned||[]).includes(awardId(c,a));
-   const button=document.createElement("button");button.type="button";button.className="award-tile "+(earned?"earned":"locked");button.setAttribute("aria-label",a.name+", "+awardRequirement(c.id,a.milestone)+", "+(earned?"Unlocked":"Still to achieve"));
-   const img=document.createElement("img");img.src=awardArtwork(a);img.alt="";img.loading="lazy";img.decoding="async";
-   button.append(img);button.onclick=()=>awardDetail(c,a,earned,owner);grid.append(button);
+   const button=document.createElement("button");button.type="button";button.className="award-tile";button.dataset.awardKey=awardId(c,a);refresh(button,c,a);
+   if(awardAtlasReady){
+    const art=document.createElement("span");art.className="award-atlas-tile";art.setAttribute("aria-hidden","true");art.style.backgroundPosition=(index%8/7*100)+"% "+(Math.floor(index/8)/6*100)+"%";button.append(art);
+   }else{
+    const img=document.createElement("img");img.src=awardArtwork(a);img.alt="";img.loading="lazy";img.decoding="async";button.append(img);
+   }
+   index++;grid.append(button);
   }
-  card.append(title,grid);host.append(card);
+  card.append(title,grid);fragment.append(card);
  }
+ host.replaceChildren(fragment);host.dataset.owner=owner;host.dataset.ready="true";
 }
 function awardDetail(c,a,earned,owner){
  if(awardOwner()!==owner)return;
@@ -1637,7 +1671,7 @@ function openCreatorHelp(){
  ["How do official event attempts work?",[introLines[5],introLines[6],introLines[7]]],
  ["How are championship points calculated?",[introLines[8],slide("ad","First place earns 100 points and an untied last place earns one. Ties share points. Missing or unfinished results earn zero. Points change as new results arrive."),introLines[9]]],
  ["How do I see the podium and leaderboards?",[introLines[9],slide("ad","Choose an unlocked event under Event leaderboards to see its individual results.","standings")]],
- ["How do I earn Personal Awards?",[slide("cal","Open Personal Awards from Standings or Profile to see your collection. Tap any badge to find out what you need to do to earn it.","releaseawards"),slide("ad","Earn badges by completing official events and practices, changing outfits, visiting on consecutive days, reaching the podium or first place, and throwing or receiving snowballs. Earned badges light up and stay in your collection."),slide("cal","When you earn a new award, it appears in the centre of your screen before flying into the Standings tab.")]],
+ ["How do I earn Personal Awards?",[slide("cal","Think you can collect them all? Open Personal Awards in Standings or Profile to discover 53 festive badges. Tap any badge to reveal your next challenge!","releaseawards"),slide("ad","Dress up your elf, master your favourite games, climb the leaderboards or start a snowball fight. Even coming back every day can earn you a badge. See how many you can collect before Christmas!"),slide("cal","Look out for a little celebration when you unlock one! Each new badge lights up, flies into Standings and stays in your collection for good. Can you become an Unstoppable Elf?")]],
  ["How do I change my competitor name?",[introLines[10],slide("cal","In Profile, open Settings, tap Change Name, enter your new name and save it.","profile")]],
  ["How do I update my elf avatar?",[introLines[10],slide("cal","Tap Edit My Elf. Choose Face, Hair, Body, Clothing, Accessories or Backdrop, then choose your options. Tap Save to keep your changes.","profile")]],
  ["How do I create or join a team?",[introLines[11],slide("ad","Use Backdrop → Team Flag. Create your own flag or enter a shared team's code.","team")]],
@@ -1645,7 +1679,7 @@ function openCreatorHelp(){
  ["How do I install the app on my Home Screen?",()=>{if(!snowPreviewEnabled())return;const d=$("elfInstallDialog");$("elfInstallFrame").src="./install-guide.html?embedded=1&v=2.5";if(!d.open)d.showModal();}],
  ["How do I turn notifications on or off?",[introLines[14],slide("cal","In Profile, open Settings and use the Notifications switch at any time.","notifications")]],
  ["How do I throw snowballs?",[slide("ad","Tap the snowball at the top of the app. Choose an opponent, then slide your finger from the snowball to aim. The crosshair shows where your throw will land.","snowthrow"),slide("cal","Release to throw at the crosshair. Try to catch your opponent when they pop up from behind the snow walls. Each throw costs one snowball.","snowthrow")]],
- ["How do I earn snowballs?",[slide("cal","Every competitor starts with five snowballs. Earn five more for completing an official event and two for completing a successful practice."),slide("ad","Visit every day to earn a daily snowball bonus that grows as you build your streak.")]],
+ ["How do I earn snowballs?",[slide("cal","Every competitor starts with five snowballs. Earn five more for completing an official event and two for completing a successful practice."),slide("ad","Come back every day to unwrap your daily snowball gift! Your consecutive-day streak earns 1, 2, 3, 4 and then 5 snowballs. Keep visiting to earn five a day.")]],
  ["What happens when someone snowballs me?",[slide("cal","Snow remains on your elf wherever you are hit, including in your profile and on the championship podium."),slide("ad","The notice shows who snowballed you. Choose Wipe snow off to clear it, or Leave the evidence to keep your snow.")]],
  ["Where are event settings and instructions?",[introLines[4],introLines[15]]],
  ["How do I play on another device?",[introLines[13]]]
@@ -1712,6 +1746,7 @@ function startCreatorTour(){
  base("cal","Choose an event under Event leaderboards to see the results for that event.","#leaderboardEvents"),
  base("ad","Tap Profile to find your competitor settings.",'[data-nav="profile"]',true),
  base("cal",introLines[10][2],"#profileContent .competitor-identity"),
+ base("ad","Open Settings to change your competitor name, password or notifications.","#profileSettingsToggle",true),
  base("ad","Tap Change Name to edit your competitor name.","#profileNameToggle"),
  base("cal","Edit My Elf is where you customise your character.","#editElfAvatar"),
  base("ad",introLines[11][2],"#editElfAvatar"),
@@ -1783,6 +1818,7 @@ function creatorTourPaint(){
 function creatorTourPosition(scroll=false){
  const t=creatorTour;if(!t)return;
  const step=t.steps[t.index],selector=typeof step.selector==="function"?step.selector():step.selector;
+ if(scroll&&["#profileNameToggle","[data-push-toggle]"].includes(selector)&&$("profileSettingsPanel")?.hidden)$("profileSettingsToggle")?.click();
  let target=selector?document.querySelector(selector):null;
  if(target&&(!target.getClientRects().length||target.closest("[hidden]")))target=null;
  const usable=!!target&&!target.disabled;
@@ -2845,8 +2881,8 @@ const releaseAnnouncementSlides=()=>[
  creatorHelpSlide("ad","Looking for How it works? Don't worry, it hasn't gone! You'll now find it in Profile, where you can choose an individual question or replay the introduction.","releasefaq"),
  creatorHelpSlide("cal","See the snowball in the top bar? Tap it to challenge your fellow elves to a snowball fight!","releasesnow"),
  creatorHelpSlide("ad","Touch the snowball, slide your finger to aim, then release to throw at the crosshair. Try to catch an elf before they duck behind the snow!","snowthrow"),
- creatorHelpSlide("cal","Everyone starts with five snowballs! Earn five more for a completed official event and two for a successful practice. Come back each day for a daily snowball bonus, growing as you build your streak."),
- creatorHelpSlide("ad","Discover Personal Awards in Standings or Profile and collect badges as you play!","releaseawards"),
+ creatorHelpSlide("cal","Everyone starts with five snowballs! Earn five more for a completed official event and two for a successful practice. Come back every day for a snowball gift. Keep your streak going to earn up to five snowballs every day!"),
+ creatorHelpSlide("ad","Think you can collect all 53 Personal Awards? Unlock festive badges as you play and find your next challenge in Standings or Profile!","releaseawards"),
  creatorHelpSlide("cal","Ready to explore? Tap Update app to get all the new features. Your existing progress and results will stay right where they are.")
 ];
 const releaseAnnouncementKey=owner=>"elflympics-release-announcement:"+RELEASE_ANNOUNCEMENT_ID+":"+owner;
