@@ -59,7 +59,7 @@ function reset(){resetSnowReport();resetSnowballs();resetPrivateMessages();reset
 function showDashboard(){ document.body.classList.add("admin-active");const first=$("dashboard").hidden;$("login").hidden=true;$("dashboard").hidden=false;$("signout").hidden=demo;if(first)void refreshPush(true); }
 function fakeData(){if(demoPlayers)return;const now=new Date().toISOString();demoPlayers=[{id:"demo-1",display_name:"Workshop Tester",email:"tester@example.test",account_type:"Account",registered_at:now,confirmed:true,last_sign_in_at:now,total_points:100,position:1,events_finished:1,attempt_count:1,finished_count:1,last_attempt_at:now,early_days:[2]},{id:"demo-2",display_name:"Sample Family Elf",email:"parent@example.test",account_type:"Family competitor",registered_at:now,confirmed:true,last_sign_in_at:now,total_points:70,position:2,events_finished:1,attempt_count:2,finished_count:1,last_attempt_at:now,early_days:[]},{id:"demo-3",display_name:"Sample Pending Elf",email:"pending@example.con",account_type:"Account",registered_at:now,confirmed:false,last_sign_in_at:null,total_points:0,position:null,events_finished:0,attempt_count:0,finished_count:0,last_attempt_at:null,early_days:[]}];}
 function demoRpc(name,b){fakeData();if(name==="elf_admin_snowball_report")return mockSnowReport(b);if(name==="elf_admin_snowball_history")return mockSnowHistory(b);if(name==="elf_admin_adjust_snowballs")return demoSnowAdjustment(b);if(name==='elf_admin_send_competitor_message'||name==='elf_admin_cancel_competitor_message')return demoPrivateMessageAction(name,b);if(name==="elf_admin_delete_competitor")return mockDeleteAccount(b);if(name==="elf_admin_moderate")return mockModAction(b);if(["elf_admin_request_password_reset","elf_admin_set_temporary_password","elf_admin_reset_competitor_pin"].includes(name))return mockCredentialAction(name,b);if(name==="elf_admin_correct_email"||name==="elf_admin_pending_email"){const p=demoPlayers.find(x=>x.id===b.p_player);if(!canCorrectEmail(p)||p.email!==b.p_expected)throw Error("Account unavailable or changed");if(name==="elf_admin_pending_email")return p.email;if(demoPlayers.some(x=>x.id!==p.id&&x.email.toLowerCase()===b.p_email.toLowerCase()))throw Error("That email is already registered");p.email=b.p_email;return {email:p.email,confirmed:false};}if(name==="elf_admin_snapshot"||name==="elf_admin_filtered_snapshot"){const all=filterDemoPlayers(demoPlayers,b);return {today:"2026-12-01",summary:{competitors:demoPlayers.length,new_today:demoPlayers.length,confirmed:demoPlayers.filter(p=>p.confirmed).length,played:2,finished_attempts:2,early_testers:demoPlayers.filter(p=>p.early_days.length).length},filtered_count:all.length,players:all.slice(b.p_offset,b.p_offset+b.p_limit).map(p=>({...p,early_days:[...p.early_days]})),events:names.map((n,i)=>({day:i+1,opens_on:"2026-12-"+String(i+1).padStart(2,"0"),published:true,open:i===0,participants:i===0?2:0,attempts:i===0?3:0,testers:demoPlayers.filter(p=>p.early_days.includes(i+1)).length}))};}if(name==="elf_admin_detail"){return {results:[{day:1,result:85.57,position:1,event_points:100}],attempts:[{event_day:1,begun_at:new Date().toISOString(),status:"finished",result:85.57}],access_history:demoAudit.filter(x=>x.id===b.p_player),account_activity:{provider:"email",confirmed_at:demoPlayers.find(x=>x.id===b.p_player)?.confirmed?new Date().toISOString():null,session_count:0,sessions:[]},credentials:mockCredentialStatus(demoPlayers.find(x=>x.id===b.p_player)),moderation:mockModDetail(b.p_player),deletion:mockDeletionDetails(b.p_player),messages:demoPrivateMessages[b.p_player]||[],snowball_activity:mockSnowActivity(b.p_player),snowballs:demoSnowWallets.get(b.p_player)||{balance:0,history:[]}};}if(name==="elf_admin_set_access"){const p=demoPlayers.find(p=>p.id===b.p_player);p.early_days=p.early_days.filter(d=>d!==b.p_day);if(b.p_enabled)p.early_days.push(b.p_day);demoAudit.unshift({id:p.id,event_day:b.p_day,granted:b.p_enabled,changed_at:new Date().toISOString()});return {changed:true};}throw Error("Unsupported workshop action");}
-function setPane(pane){if((emailBusy||credentialBusy||modBusy||privateMessageBusy)&&pane!=="detail")return;
+function setPane(pane){if((emailBusy||credentialBusy||modBusy||privateMessageBusy||adminSnowBusy)&&pane!=="detail")return;
  if(!["overview","calendar","practice","snowballs","notifications","schedule","detail"].includes(pane))return;
  if(pane==="detail"&&$("detailTab").hidden)return;
  const host=$("workspace");if(host.dataset.pane===pane)return;
@@ -68,7 +68,7 @@ function setPane(pane){if((emailBusy||credentialBusy||modBusy||privateMessageBus
  if(window.matchMedia("(max-width:1049px), (max-height:599px)").matches)window.scrollTo({top:0,behavior:"instant"});
 }
 document.querySelectorAll(".workspace-nav [data-pane]").forEach(b=>b.onclick=()=>setPane(b.dataset.pane));
-function closeDetailPane(){if(emailBusy||credentialBusy||modBusy||privateMessageBusy)return;resetSnowActivity();resetPrivateMessages();resetModeration();resetCredentialControls();resetEmailControls();selected=selectedRow=null;detailSeq++;$("details").hidden=true;$("detailTab").hidden=true;if($("workspace").dataset.pane==="detail")setPane("overview");}
+function closeDetailPane(){if(emailBusy||credentialBusy||modBusy||privateMessageBusy||adminSnowBusy)return;resetSnowballs();resetSnowActivity();resetPrivateMessages();resetModeration();resetCredentialControls();resetEmailControls();selected=selectedRow=null;detailSeq++;$("details").hidden=true;$("detailTab").hidden=true;if($("workspace").dataset.pane==="detail")setPane("overview");}
 function renderSnapshot(s){snapshot=s;refreshFilterSummary(s);syncSortControls();renderPracticeEvents(s);const q=s.summary;$("stats").innerHTML=[["Competitors",q.competitors],["New today",q.new_today],["Email confirmed",q.confirmed],["Entered an event",q.played],["Practice plays",q.practice_plays||0],["Finished attempts",q.finished_attempts],["Early testers",q.early_testers]].map(([a,b])=>'<div class="stat"><strong>'+fmt(b)+'</strong><span>'+esc(a)+'</span></div>').join("");
 $("players").innerHTML=s.players.length?s.players.map((p,i)=>'<tr class="'+(selected===p.id?"selected":"")+'"><td><span class="name">'+esc(p.display_name)+'</span><span class="email">'+esc(p.email||"No email")+(p.account_type==="Family competitor"?" · Parent email":"")+'</span></td><td>'+esc(date(p.registered_at))+'</td><td><span class="pill '+(p.suspended?"warn":p.confirmed?"ok":"warn")+'">'+esc(modStateLabel(p))+'</span>'+(p.disqualified&&p.moderation_status!=="disqualified"?'<span class="pill warn">Disqualified</span>':'')+'</td><td class="num">'+fmt(p.total_points)+'</td><td class="num">'+fmt(p.position)+'</td><td class="num">'+fmt(p.events_finished)+'</td><td class="num">'+fmt(p.practice_plays||0)+'</td><td data-push-player="'+esc(p.id)+'">—</td><td>'+(p.early_days.length?'<span class="pill early">'+p.early_days.map(d=>"Day "+fmt(d)).join(", ")+'</span>':"—")+'</td><td><button data-player="'+i+'">View</button></td></tr>').join(""):'<tr><td colspan="10" class="empty">No matching competitors.</td></tr>';
 for(const row of $("players").querySelectorAll("tr")){const cells=row.querySelectorAll("td");if(cells.length===10)["","Registered","Account","Points","Place","Events finished","Practice plays","Notifications","Early access",""].forEach((label,i)=>{if(label)cells[i].dataset.label=label;});}$("players").querySelectorAll("[data-player]").forEach(b=>b.onclick=()=>void openDetail(s.players[Number(b.dataset.player)]));paintDeviceCounts();
@@ -252,37 +252,6 @@ function refreshFilterSummary(s){
 }
 function resetCompetitorTools(){
  competitorFilters=defaultFilters();competitorSort="registered";competitorDir="desc";deviceSortCounts=null;deviceCountsSignature="";query="";offset=0;$("search").value="";$("filterTray").hidden=true;$("filterToggle").setAttribute("aria-expanded","false");$("filterSummary").textContent="";
-const demoSnowWallets=new Map(),demoSnowRequests=new Set();
-let adminSnowOwner=null,adminSnowBusy=false,adminSnowDraft=null,adminSnowData=null;
-function resetSnowballs(){$("adminSnowForm").querySelectorAll("button,input").forEach(el=>el.disabled=false);adminSnowOwner=null;adminSnowDraft=null;adminSnowData=null;adminSnowBusy=false;$("snowballAdmin").hidden=true;$("adminSnowForm").reset();status("adminSnowStatus","");}
-function renderSnowballs(data){
- if(!data||!selected){$("snowballAdmin").hidden=true;return;}
- if(adminSnowOwner!==selected){adminSnowOwner=selected;adminSnowDraft=null;$("adminSnowForm").reset();status("adminSnowStatus","");}
- if(adminSnowBusy)return;
- adminSnowData=data;$("snowballAdmin").hidden=false;$("adminSnowBalance").textContent=fmt(data.balance);
- $("adminSnowHistory").innerHTML=(data.history||[]).map(x=>'<tr><td>'+esc((x.delta>0?"+":"")+x.delta)+'</td><td>'+esc(fmt(x.balance_after))+'</td><td>'+esc(x.reason||"—")+'</td><td>'+esc(date(x.created_at))+'</td></tr>').join("")||'<tr><td colspan="4" class="empty">No adjustments yet.</td></tr>';
-}
-function demoSnowAdjustment(b){
- if(!demoPlayers.some(p=>p.id===b.p_player))throw Error("Competitor unavailable");
- const old=demoSnowWallets.get(b.p_player)||{balance:0,history:[]};if(demoSnowRequests.has(b.p_request))return old;
- const balance=old.balance+b.p_delta;if(balance<0)throw Error("Not enough snowballs to remove");
- const data={balance,history:[{delta:b.p_delta,balance_after:balance,reason:b.p_reason,created_at:new Date().toISOString()},...old.history]};demoSnowWallets.set(b.p_player,data);demoSnowRequests.add(b.p_request);return data;
-}
-$("adminSnowForm").onsubmit=async e=>{
- e.preventDefault();if(adminSnowBusy||!selected||!adminSnowData||selected!==adminSnowOwner)return;
- const id=selected,epoch=authEpoch,amount=Number($("adminSnowAmount").value),delta=e.submitter?.value==="remove"?-amount:amount,reason=$("adminSnowReason").value.trim();
- if(!Number.isSafeInteger(amount)||amount<1||amount>10000){status("adminSnowStatus","Enter a whole number between 1 and 10,000.",true);return;}
- if(delta<0&&amount>adminSnowData.balance){status("adminSnowStatus","Not enough snowballs to remove.",true);return;}
- if(!confirm((delta>0?"Gift ":"Remove ")+amount+" snowball"+(amount===1?"":"s")+(delta>0?" to ":" from ")+selectedRow.display_name+"?"))return;
- const signature=JSON.stringify([id,delta,reason]);if(adminSnowDraft?.signature!==signature)adminSnowDraft={signature,id:crypto.randomUUID()};
- const req=adminSnowDraft.id;adminSnowBusy=true;$("adminSnowForm").querySelectorAll("button,input").forEach(el=>el.disabled=true);status("adminSnowStatus","Saving…");
- try{
-  const data=await rpc("elf_admin_adjust_snowballs",{p_player:id,p_delta:delta,p_request:req,p_reason:reason});
-  if(epoch!==authEpoch||selected!==id)return;
-  adminSnowBusy=false;adminSnowDraft=null;renderSnowballs(data);$("adminSnowForm").reset();status("adminSnowStatus",delta>0?"Snowballs gifted.":"Snowballs removed.");
- }catch(err){if(epoch===authEpoch&&selected===id)status("adminSnowStatus",err.message,true);}
- finally{if(epoch===authEpoch&&adminSnowOwner===id){adminSnowBusy=false;$("adminSnowForm").querySelectorAll("button,input").forEach(el=>el.disabled=false);}}
-};
 
 syncSortControls();syncFilterControls();setDeviceControls();
 }
@@ -816,6 +785,38 @@ function mockSnowHistory(b){
  const rows=Array.from({length:d.history_count},(_,i)=>{const outgoing=i<d.thrown,j=outgoing?i:i-d.thrown,hit=j<(outgoing?d.hits:d.received);return {id:String(i),created_at:new Date(Date.parse("2026-12-06T12:00:00Z")-i*60000).toISOString(),direction:outgoing?"outgoing":"incoming",opponent:other,outcome:hit?"hit":"miss",part:hit?"body":null,seen_at:hit?"2026-12-06T12:01:00Z":null,wiped_at:null};});
  return {total:rows.length,rows:rows.slice(b.p_offset,b.p_offset+b.p_limit)};
 }
+
+const demoSnowWallets=new Map(),demoSnowRequests=new Set();
+let adminSnowOwner=null,adminSnowBusy=false,adminSnowDraft=null,adminSnowData=null;
+function resetSnowballs(){$("adminSnowForm").querySelectorAll("button,input").forEach(el=>el.disabled=false);adminSnowOwner=null;adminSnowDraft=null;adminSnowData=null;adminSnowBusy=false;$("snowballAdmin").hidden=true;$("adminSnowForm").reset();status("adminSnowStatus","");}
+function renderSnowballs(data){
+ if(!data||!selected){$("snowballAdmin").hidden=true;return;}
+ if(adminSnowOwner!==selected){adminSnowOwner=selected;adminSnowDraft=null;$("adminSnowForm").reset();status("adminSnowStatus","");}
+ if(adminSnowBusy)return;
+ adminSnowData=data;$("snowballAdmin").hidden=false;$("adminSnowBalance").textContent=fmt(data.balance);
+ $("adminSnowHistory").innerHTML=(data.history||[]).map(x=>'<tr><td>'+esc((x.delta>0?"+":"")+x.delta)+'</td><td>'+esc(fmt(x.balance_after))+'</td><td>'+esc(x.reason||"—")+'</td><td>'+esc(date(x.created_at))+'</td></tr>').join("")||'<tr><td colspan="4" class="empty">No adjustments yet.</td></tr>';
+}
+function demoSnowAdjustment(b){
+ if(!demoPlayers.some(p=>p.id===b.p_player))throw Error("Competitor unavailable");
+ const old=demoSnowWallets.get(b.p_player)||{balance:0,history:[]};if(demoSnowRequests.has(b.p_request))return old;
+ const balance=old.balance+b.p_delta;if(balance<0)throw Error("Not enough snowballs to remove");
+ const data={balance,history:[{delta:b.p_delta,balance_after:balance,reason:b.p_reason,created_at:new Date().toISOString()},...old.history]};demoSnowWallets.set(b.p_player,data);demoSnowRequests.add(b.p_request);return data;
+}
+$("adminSnowForm").onsubmit=async e=>{
+ e.preventDefault();if(adminSnowBusy||!selected||!adminSnowData||selected!==adminSnowOwner)return;
+ const id=selected,epoch=authEpoch,amount=Number($("adminSnowAmount").value),delta=e.submitter?.value==="remove"?-amount:amount,reason=$("adminSnowReason").value.trim();
+ if(!Number.isSafeInteger(amount)||amount<1||amount>10000){status("adminSnowStatus","Enter a whole number between 1 and 10,000.",true);return;}
+ if(delta<0&&amount>adminSnowData.balance){status("adminSnowStatus","Not enough snowballs to remove.",true);return;}
+ if(!confirm((delta>0?"Gift ":"Remove ")+amount+" snowball"+(amount===1?"":"s")+(delta>0?" to ":" from ")+selectedRow.display_name+"?"))return;
+ const signature=JSON.stringify([id,delta,reason]);if(adminSnowDraft?.signature!==signature)adminSnowDraft={signature,id:crypto.randomUUID()};
+ const req=adminSnowDraft.id;adminSnowBusy=true;$("adminSnowForm").querySelectorAll("button,input").forEach(el=>el.disabled=true);status("adminSnowStatus","Saving…");
+ try{
+  const data=await rpc("elf_admin_adjust_snowballs",{p_player:id,p_delta:delta,p_request:req,p_reason:reason});
+  if(epoch!==authEpoch||selected!==id)return;
+  adminSnowBusy=false;adminSnowDraft=null;renderSnowballs(data);$("adminSnowForm").reset();status("adminSnowStatus",delta>0?"Snowballs gifted.":"Snowballs removed.");
+ }catch(err){if(epoch===authEpoch&&selected===id)status("adminSnowStatus",err.message,true);}
+ finally{if(epoch===authEpoch&&adminSnowOwner===id){adminSnowBusy=false;$("adminSnowForm").querySelectorAll("button,input").forEach(el=>el.disabled=false);}}
+};
 
 syncSortControls();syncFilterControls();setDeviceControls();
 if(demo){$("subtitle").textContent="Workshop preview · no production accounts or scores";void load().catch(()=>{});}
