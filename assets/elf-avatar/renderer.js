@@ -86,7 +86,7 @@ function hitClump(x,y,rx,ry,seed){
 }
 const snowArt={body:{main:"",flecks:""},head:{main:"",flecks:""},arm:{main:"",flecks:""},left:{main:"",flecks:""}};
 if(hits.length){
- defs+=`<filter id="${id}-snowOverhang" x="-25%" y="-25%" width="150%" height="150%" color-interpolation-filters="sRGB"><feMorphology operator="dilate" radius="4"/></filter><filter id="${id}-snowFleckInset" x="-25%" y="-25%" width="150%" height="150%"><feMorphology operator="erode" radius="2"/></filter>`;
+ defs+=`<filter id="${id}-snowFleckInset" x="-25%" y="-25%" width="150%" height="150%"><feMorphology operator="erode" radius="2"/></filter>`;
  if(!s.eyewear)defs+=`<mask id="${id}-snowEyeOpen" maskUnits="userSpaceOnUse" x="-100" y="-150" width="520" height="850" style="mask-type:luminance"><rect x="-100" y="-150" width="520" height="850" fill="white"/><ellipse cx="${160-eyeGap}" cy="${eyeY}" rx="14" ry="12" fill="black"/><ellipse cx="${160+eyeGap}" cy="${eyeY}" rx="14" ry="12" fill="black"/></mask>`;
 }
 for(const q of hits){
@@ -100,8 +100,9 @@ function withHitSnow(art,part){
  const snow=snowArt[part];
  if(!art||!snow?.main)return art;
  const key="hit-mask-"+(++snowMaskSerial),shape=art.replace(/ class="[^"]*"/g,"");
- const mask=(suffix,filter)=>`<mask id="${id}-${key}-${suffix}" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="-100" y="-150" width="520" height="850" style="mask-type:alpha"><g filter="${g(filter)}">${shape}</g></mask>`;
- defs+=mask("main","snowOverhang")+mask("flecks","snowFleckInset");
+ const mask=(suffix,filter)=>`<mask id="${id}-${key}-${suffix}" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="-100" y="-150" width="520" height="850" style="mask-type:alpha"><g${filter?` filter="${g(filter)}"`:""}>${shape}</g></mask>`;
+ // Settled snow follows the exact opaque avatar artwork, never an expanded outline.
+ defs+=mask("main")+mask("flecks","snowFleckInset");
  const snowGroup=`<g class="elf-hit-snow" aria-hidden="true"${part==="head"&&!s.eyewear?` mask="${g('snowEyeOpen')}"`:""}><g mask="${g(key+'-main')}">${snow.main}</g><g mask="${g(key+'-flecks')}">${snow.flecks}</g></g>`;
  return art+snowGroup;
 }
