@@ -1215,7 +1215,7 @@ function openCreatorHelp(){
  ["How do I switch family competitors?",[introLines[12],slide("cal","Choose Switch Competitor in Family Clubhouse. Each competitor has their own elf and scores.","family")]],
  ["How do I install the app on my Home Screen?",()=>{if(!snowPreviewEnabled())return;const d=$("elfInstallDialog");$("elfInstallFrame").src="./install-guide.html?embedded=1&v=2.5";if(!d.open)d.showModal();}],
  ["How do I turn notifications on or off?",[introLines[14],slide("cal","Return to Profile and use the Notifications switch at any time.","notifications")]],
- ["How do I throw snowballs?",[slide("ad","Tap the snowball at the top of the app. Choose an opponent, then slide your finger from the snowball to aim. The crosshair shows where your throw will land."),slide("cal","Release to throw at the crosshair. Try to catch your opponent when they pop up from behind the snow walls. Each throw costs one snowball.")]],
+ ["How do I throw snowballs?",[slide("ad","Tap the snowball at the top of the app. Choose an opponent, then slide your finger from the snowball to aim. The crosshair shows where your throw will land.","snowthrow"),slide("cal","Release to throw at the crosshair. Try to catch your opponent when they pop up from behind the snow walls. Each throw costs one snowball.","snowthrow")]],
  ["How do I earn snowballs?",[slide("cal","Proposed rewards: one for a daily visit, three for completing an official event, one for practising or improving your practice best, and two for an event podium."),slide("ad","Practice rewards are proposed to be capped at three per day. These are not active in this private preview: it uses five resettable test snowballs.")]],
  ["What happens when someone snowballs me?",[slide("cal","Snow remains on your elf wherever you are hit, including in your profile and on the championship podium."),slide("ad","The notice shows who snowballed you. Choose Wipe snow off to clear it, or Leave the evidence to keep your snow.")]],
  ["Where are event settings and instructions?",[introLines[4],introLines[15]]],
@@ -1304,8 +1304,9 @@ function startCreatorTour(){
  t.onClick=e=>{
   if(creatorTour!==t)return;
   if(!snowPreviewEnabled()||state.session?.user?.id!==t.owner){finishCreatorTour(false);return;}
-  if(t.layer.contains(e.target))return;
   const step=t.steps[t.index];
+  if(!step.action){e.preventDefault();e.stopImmediatePropagation();if(!t.advancing){t.advancing=true;creatorTourAdvance(1);requestAnimationFrame(()=>{if(creatorTour===t)t.advancing=false;});}return;}
+  if(t.layer.contains(e.target))return;
   if(step?.action&&t.target?.contains(e.target)){
    if(t.advancing){e.preventDefault();e.stopImmediatePropagation();return;}
    // Only the four safe navigation actions can be invoked by the tour.
