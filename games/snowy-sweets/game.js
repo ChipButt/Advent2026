@@ -163,11 +163,11 @@
     if(config.kind!=="ice")return config.goal;
     return ice.reduce((sum,n)=>sum+n,0);
   }
-  function startLevel(index) {
+  function startLevel(index,demoLesson=false) {
     if(official&&generation>0)return;
     generation++;
     if(official||eventDemo){seed=2166136261;for(const c of (eventDemo?"demo:"+ (launch.get("demoSeed")||"1234567"):(launch.get("elfRaceDate")||"snowy-sweets")))seed=Math.imul(seed^c.charCodeAt(0),16777619)>>>0;}
-    if(eventRules){index=official?dailyChallenge(launch.get("elfRaceDate")||"snowy-sweets"):eventDemo?dailyChallenge("demo:"+(launch.get("demoSeed")||"1234567")):Math.floor(Math.random()*LEVELS.length);reported=false;}
+    if(eventRules){if(!(eventDemo&&demoLesson))index=official?dailyChallenge(launch.get("elfRaceDate")||"snowy-sweets"):eventDemo?dailyChallenge("demo:"+(launch.get("demoSeed")||"1234567")):Math.floor(Math.random()*LEVELS.length);reported=false;}
     currentLevel=Math.max(0,Math.min(LEVELS.length-1,index));
     settings.last=currentLevel;save();
     const config=LEVELS[currentLevel];
@@ -957,5 +957,55 @@
     const img=new Image();img.src=artwork;
   }
 
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#playButton");await d.wait(180);const pair=findMove(board);if(!pair)throw Error("No match available");await d.say("Tap a sweet to select it.",cellAt(pair[0]));await d.tapAction(cellAt(pair[0]),()=>clickCell(pair[0]));await d.say("Tap the neighbouring sweet to swap them and make a row of three.",cellAt(pair[1]));await d.tapAction(cellAt(pair[1]),()=>clickCell(pair[1]));while(mode==="busy")await d.wait(80);await d.wait(300);await d.say("See how the matching sweets disappear and new ones fall down?");const nextPair=findMove(board);if(nextPair&&mode==="playing"){await d.say("You can also swipe a sweet towards its neighbour.",cellAt(nextPair[0]));await d.gesture(cellAt(nextPair[0]),cellAt(nextPair[0]),cellAt(nextPair[1]),330);while(mode==="busy")await d.wait(80)}await d.say("Check your challenge above the board. It could be collecting sweets, clearing ice or reaching a score.",$("missionLabel"));await d.say("You have 24 moves. Complete your challenge for 1,000 bonus points, and keep matching to build your score.",$("missionProgress"));});
+
+  // The guide deliberately visits all three mission types. These are real game
+  // boards and turns, isolated to ElfDemo; normal race selection is untouched.
+  function lessonMove(cells,accept){
+    for(let a=0;a<N*N;a++)for(const b of [a+1,a+N]){
+      if(b>=N*N||!adjacent(a,b))continue;
+      const tmp=cells[a];cells[a]=cells[b];cells[b]=tmp;
+      const groups=matches(cells),hit=groups.length===1&&groups[0].indexes.length===3?groups[0].indexes:null;
+      const target=hit?accept(hit,cells):null;
+      cells[b]=cells[a];cells[a]=tmp;
+      if(Number.isInteger(target)&&target>=0)return {pair:[a,b],target};
+    }
+    return null;
+  }
+  function prepareLesson(index,accept){
+    startLevel(index,true);
+    for(let tries=0;tries<120;tries++){
+      const move=lessonMove(board,accept);
+      if(move){render();updateHUD();return move;}
+      clearSpriteNodes();board=newBoard();
+    }
+    throw Error("No challenge demonstration match available");
+  }
+  if(window.ElfDemo)window.ElfDemo.run(async d=>{
+    await d.click("#playButton");await d.wait(180);
+    const turn=async pair=>{await d.gesture(cellAt(pair[0]),cellAt(pair[0]),cellAt(pair[1]),330);while(mode==="busy")await d.wait(80);};
+    const pair=findMove(board);if(!pair)throw Error("No match available");
+    await d.say("Tap a sweet to select it.",cellAt(pair[0]));
+    await d.tapAction(cellAt(pair[0]),()=>clickCell(pair[0]));
+    await d.say("Tap a neighbouring sweet to swap them and match three or more.",cellAt(pair[1]));
+    await d.tapAction(cellAt(pair[1]),()=>clickCell(pair[1]));
+    while(mode==="busy")await d.wait(80);
+    await d.wait(180);
+    await d.say("Matched sweets disappear and new ones fall down.");
+    const nextPair=findMove(board);
+    if(nextPair&&mode==="playing"){await d.say("You can also swipe a sweet towards its neighbour.",cellAt(nextPair[0]));await turn(nextPair);}
+    await d.say("Your bonus challenge is shown above the board. There are three types.",$("missionLabel"));
+    const collect=prepareLesson(0,(hit,cells)=>cells[hit[0]].t===LEVELS[0].target?hit[0]:null);
+    await d.say("COLLECT: Match the sweet pictured in your challenge to collect it.",$("missionIcon"));
+    await d.say("Watch the collection counter increase as these matching sweets disappear.",cellAt(collect.target));
+    await turn(collect.pair);
+    const frozen=prepareLesson(9,(hit)=>hit.find(i=>ice[i]===2)??null);
+    await d.say("BREAK ICE: Clear sweets on frozen squares to break the ice. Dark blue ice needs two hits.",cellAt(frozen.target));
+    await turn(frozen.pair);
+    await d.say("The ice counter shows how many hits are left. Special sweets can break ice too.",$("missionProgress"));
+    const scoreMove=prepareLesson(2,hit=>hit[0]);
+    await d.say("REACH A SCORE: Keep matching sweets until you reach the target shown.",$("missionProgress"));
+    await turn(scoreMove.pair);
+    await d.say("You have 24 moves. Complete your challenge for 1,000 bonus points, and keep matching to build your score.",$("missionProgress"));
+  });
+
 })();
