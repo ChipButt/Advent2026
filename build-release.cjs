@@ -4,11 +4,12 @@ const crypto=require('node:crypto');
 const cp=require('node:child_process');
 // Cloudflare Pages executes this before publishing. Only deployment output
 // is stamped; Git source and the production database are never modified.
+const awardFiles=require('./build-awards.cjs')();
 const tracked=cp.execFileSync('git',['ls-files','-z'],{maxBuffer:32*1024*1024}).toString().split('\0').filter(Boolean).sort();
 const rootRuntime=/^[^/]+\.(?:html|js|mjs|css|json|webmanifest|png|svg|ico|webp|woff2?)$/i;
 const shellFiles=tracked.filter(p=>rootRuntime.test(p)&&p!=='release.json'||p.startsWith('assets/')||p==='games/shared/elf-confirm.js'||/^games\/jigsaw\/(?:picker\.(?:css|js)|scoring\.js|catalog\.js)$/.test(p));
 const digest=crypto.createHash('sha256');
-for(const p of shellFiles){if(!fs.existsSync(p))continue;digest.update(p+'\0');digest.update(fs.readFileSync(p));digest.update('\0');}
+for(const p of [...new Set([...shellFiles,...awardFiles])].sort()){if(!fs.existsSync(p))continue;digest.update(p+'\0');digest.update(fs.readFileSync(p));digest.update('\0');}
 const shell=digest.digest('hex').slice(0,20);
 const release=String(process.env.CF_PAGES_COMMIT_SHA||cp.execFileSync('git',['rev-parse','HEAD']).toString().trim());
 if(!/^[a-f0-9]{40}$/i.test(release))throw Error('Missing valid release commit');

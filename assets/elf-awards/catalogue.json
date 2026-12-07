@@ -1,0 +1,305 @@
+[
+  {
+    "id": "events",
+    "name": "Event Explorer",
+    "awards": [
+      {
+        "milestone": 5,
+        "name": "Jack of All Trades",
+        "file": "01-event-explorer/01-jack-of-all-trades.png"
+      },
+      {
+        "milestone": 10,
+        "name": "Festive All-Rounder",
+        "file": "01-event-explorer/02-festive-all-rounder.png"
+      },
+      {
+        "milestone": 15,
+        "name": "Workshop Wonder",
+        "file": "01-event-explorer/03-workshop-wonder.png"
+      },
+      {
+        "milestone": 20,
+        "name": "Elf Extraordinaire",
+        "file": "01-event-explorer/04-elf-extraordinaire.png"
+      },
+      {
+        "milestone": 24,
+        "name": "The Full Christmas",
+        "file": "01-event-explorer/05-the-full-christmas.png"
+      }
+    ]
+  },
+  {
+    "id": "fashion",
+    "name": "Fashion Icon",
+    "awards": [
+      {
+        "milestone": 5,
+        "name": "Style Starter",
+        "file": "02-fashion-icon/01-style-starter.png"
+      },
+      {
+        "milestone": 10,
+        "name": "Fashion Icon",
+        "file": "02-fashion-icon/02-fashion-icon.png"
+      },
+      {
+        "milestone": 20,
+        "name": "Wardrobe Wizard",
+        "file": "02-fashion-icon/03-wardrobe-wizard.png"
+      },
+      {
+        "milestone": 30,
+        "name": "Style Superstar",
+        "file": "02-fashion-icon/04-style-superstar.png"
+      },
+      {
+        "milestone": 50,
+        "name": "Fashion Royalty",
+        "file": "02-fashion-icon/05-fashion-royalty.png"
+      }
+    ]
+  },
+  {
+    "id": "practice",
+    "name": "Practice Makes Perfect",
+    "awards": [
+      {
+        "milestone": 10,
+        "name": "Getting Started",
+        "file": "03-practice-makes-perfect/01-getting-started.png"
+      },
+      {
+        "milestone": 25,
+        "name": "Practice Pro",
+        "file": "03-practice-makes-perfect/02-practice-pro.png"
+      },
+      {
+        "milestone": 50,
+        "name": "Dedicated Trainer",
+        "file": "03-practice-makes-perfect/03-dedicated-trainer.png"
+      },
+      {
+        "milestone": 100,
+        "name": "Practice Makes Perfect",
+        "file": "03-practice-makes-perfect/04-practice-makes-perfect.png"
+      },
+      {
+        "milestone": 150,
+        "name": "Training Legend",
+        "file": "03-practice-makes-perfect/05-training-legend.png"
+      },
+      {
+        "milestone": 200,
+        "name": "Practice Champion",
+        "file": "03-practice-makes-perfect/06-practice-champion.png"
+      }
+    ]
+  },
+  {
+    "id": "sniper",
+    "name": "Snowball Sniper",
+    "awards": [
+      {
+        "milestone": 10,
+        "name": "Snowball Sniper",
+        "file": "04-snowball-sniper/01-snowball-sniper.png"
+      },
+      {
+        "milestone": 20,
+        "name": "Sharpshooter",
+        "file": "04-snowball-sniper/02-sharpshooter.png"
+      },
+      {
+        "milestone": 30,
+        "name": "Cold Marksman",
+        "file": "04-snowball-sniper/03-cold-marksman.png"
+      },
+      {
+        "milestone": 40,
+        "name": "Frosty Precision",
+        "file": "04-snowball-sniper/04-frosty-precision.png"
+      },
+      {
+        "milestone": 50,
+        "name": "Snowball Specialist",
+        "file": "04-snowball-sniper/05-snowball-specialist.png"
+      },
+      {
+        "milestone": 60,
+        "name": "Arctic Ace",
+        "file": "04-snowball-sniper/06-arctic-ace.png"
+      },
+      {
+        "milestone": 70,
+        "name": "Snow Commander",
+        "file": "04-snowball-sniper/07-snow-commander.png"
+      },
+      {
+        "milestone": 80,
+        "name": "Blizzard Expert",
+        "file": "04-snowball-sniper/08-blizzard-expert.png"
+      },
+      {
+        "milestone": 90,
+        "name": "Snowball Master",
+        "file": "04-snowball-sniper/09-snowball-master.png"
+      },
+      {
+        "milestone": 100,
+        "name": "Snowball Legend",
+        "file": "04-snowball-sniper/10-snowball-legend.png"
+      }
+    ]
+  },
+  {
+    "id": "magnet",
+    "name": "Snow Magnet",
+    "awards": [
+      {
+        "milestone": 10,
+        "name": "First Target",
+        "file": "05-snow-magnet/01-first-target.png"
+      },
+      {
+        "milestone": 20,
+        "name": "Snow Magnet",
+        "file": "05-snow-magnet/02-snow-magnet.png"
+      },
+      {
+        "milestone": 30,
+        "name": "Snow Soaked",
+        "file": "05-snow-magnet/03-snow-soaked.png"
+      },
+      {
+        "milestone": 40,
+        "name": "Chilly Champion",
+        "file": "05-snow-magnet/04-chilly-champion.png"
+      },
+      {
+        "milestone": 50,
+        "name": "Snowball Favourite",
+        "file": "05-snow-magnet/05-snowball-favourite.png"
+      },
+      {
+        "milestone": 60,
+        "name": "Walking Target",
+        "file": "05-snow-magnet/06-walking-target.png"
+      },
+      {
+        "milestone": 70,
+        "name": "Snow Collector",
+        "file": "05-snow-magnet/07-snow-collector.png"
+      },
+      {
+        "milestone": 80,
+        "name": "Blizzard Buddy",
+        "file": "05-snow-magnet/08-blizzard-buddy.png"
+      },
+      {
+        "milestone": 90,
+        "name": "Human Snowball",
+        "file": "05-snow-magnet/09-human-snowball.png"
+      },
+      {
+        "milestone": 100,
+        "name": "Ultimate Snow Magnet",
+        "file": "05-snow-magnet/10-ultimate-snow-magnet.png"
+      }
+    ]
+  },
+  {
+    "id": "streak",
+    "name": "Creature of Habit",
+    "awards": [
+      {
+        "milestone": 3,
+        "name": "Well Started",
+        "file": "06-creature-of-habit/01-well-started.png"
+      },
+      {
+        "milestone": 5,
+        "name": "Keeping Going",
+        "file": "06-creature-of-habit/02-keeping-going.png"
+      },
+      {
+        "milestone": 7,
+        "name": "Creature of Habit",
+        "file": "06-creature-of-habit/03-creature-of-habit.png"
+      },
+      {
+        "milestone": 14,
+        "name": "Fortnight of Festivities",
+        "file": "06-creature-of-habit/04-fortnight-of-festivities.png"
+      },
+      {
+        "milestone": 20,
+        "name": "Twenty-Day Wonder",
+        "file": "06-creature-of-habit/05-twenty-day-wonder.png"
+      },
+      {
+        "milestone": 24,
+        "name": "Unstoppable Elf",
+        "file": "06-creature-of-habit/06-unstoppable-elf.png"
+      }
+    ]
+  },
+  {
+    "id": "podium",
+    "name": "Podium Regular",
+    "awards": [
+      {
+        "milestone": 1,
+        "name": "First Podium",
+        "file": "07-podium-regular/01-first-podium.png"
+      },
+      {
+        "milestone": 3,
+        "name": "Podium Contender",
+        "file": "07-podium-regular/02-podium-contender.png"
+      },
+      {
+        "milestone": 5,
+        "name": "Podium Performer",
+        "file": "07-podium-regular/03-podium-performer.png"
+      },
+      {
+        "milestone": 10,
+        "name": "Podium Regular",
+        "file": "07-podium-regular/04-podium-regular.png"
+      },
+      {
+        "milestone": 15,
+        "name": "Podium Veteran",
+        "file": "07-podium-regular/05-podium-veteran.png"
+      }
+    ]
+  },
+  {
+    "id": "gold",
+    "name": "Golden Elf",
+    "awards": [
+      {
+        "milestone": 1,
+        "name": "Golden Elf",
+        "file": "08-golden-elf/01-golden-elf.png"
+      },
+      {
+        "milestone": 3,
+        "name": "Triple Champion",
+        "file": "08-golden-elf/02-triple-champion.png"
+      },
+      {
+        "milestone": 5,
+        "name": "Event Champion",
+        "file": "08-golden-elf/03-event-champion.png"
+      },
+      {
+        "milestone": 10,
+        "name": "Elflympic Legend",
+        "file": "08-golden-elf/04-elflympic-legend.png"
+      }
+    ]
+  }
+]
