@@ -1,5 +1,47 @@
 'use strict';
 const fs=require('node:fs'),path=require('node:path'),crypto=require('node:crypto'),zlib=require('node:zlib');
+
+const crcTable=Uint32Array.from({length:256},(_,n)=>{for(let i=0;i<8;i++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0;});
+function chunk(type,data){
+ const t=Buffer.from(type),b=Buffer.alloc(data.length+12);b.writeUInt32BE(data.length);t.copy(b,4);data.copy(b,8);
+ let crc=0xffffffff;for(let i=4;i<b.length-4;i++)crc=crcTable[(crc^b[i])&255]^(crc>>>8);b.writeUInt32BE((crc^0xffffffff)>>>0,b.length-4);return b;
+}
+function paeth(a,b,c){const p=a+b-c,pa=Math.abs(p-a),pb=Math.abs(p-b),pc=Math.abs(p-c);return pa<=pb&&pa<=pc?a:pb<=pc?b:c;}
+function rgba(png){
+ if(png[24]!==8||png[25]!==6||png[28]!==0)throw Error('Unsupported award PNG format');
+ const w=png.readUInt32BE(16),h=png.readUInt32BE(20),pieces=[];let p=8;
+ while(p+12<=png.length){const n=png.readUInt32BE(p),t=png.toString('ascii',p+4,p+8);if(p+n+12>png.length)throw Error('Invalid PNG chunk');if(t==='IDAT')pieces.push(png.subarray(p+8,p+8+n));p+=n+12;if(t==='IEND')break;}
+ const row=w*4,raw=zlib.inflateSync(Buffer.concat(pieces),{maxOutputLength:(row+1)*h}),out=Buffer.alloc(row*h);
+ if(raw.length!==(row+1)*h)throw Error('Invalid PNG scanlines');
+ for(let y=0;y<h;y++){const off=y*(row+1),f=raw[off];if(f>4)throw Error('Invalid PNG filter');
+  for(let x=0;x<row;x++){const k=y*row+x,a=x>=4?out[k-4]:0,b=y?out[k-row]:0,c=y&&x>=4?out[k-row-4]:0;
+   out[k]=(raw[off+1+x]+(f===1?a:f===2?b:f===3?Math.floor((a+b)/2):f===4?paeth(a,b,c):0))&255;
+  }
+ }
+ return {w,h,out};
+}
+function createAtlas(dest,expected){
+ const cell=192,cols=8,rows=Math.ceil(expected.length/cols),w=cols*cell,h=rows*cell,pixels=Buffer.alloc(w*h*4);
+ expected.forEach((name,i)=>{
+  const {w:sw,h:sh,out}=rgba(fs.readFileSync(path.join(dest,name)));
+  if(!out.some((v,k)=>k%4===3&&v===0)||!out.some((v,k)=>k%4===3&&v>0))throw Error('Badge alpha invalid: '+name);
+  const ox=(i%cols)*cell,oy=Math.floor(i/cols)*cell;
+  for(let y=0;y<cell;y++)for(let x=0;x<cell;x++){
+   const x0=Math.floor(x*sw/cell),x1=Math.floor((x+1)*sw/cell),y0=Math.floor(y*sh/cell),y1=Math.floor((y+1)*sh/cell);
+   let r=0,g=0,b=0,a=0,n=0;
+   for(let sy=y0;sy<y1;sy++)for(let sx=x0;sx<x1;sx++){const j=(sy*sw+sx)*4,alpha=out[j+3];r+=out[j]*alpha;g+=out[j+1]*alpha;b+=out[j+2]*alpha;a+=alpha;n++;}
+   const j=((oy+y)*w+ox+x)*4;
+   if(a){pixels[j]=Math.round(r/a);pixels[j+1]=Math.round(g/a);pixels[j+2]=Math.round(b/a);}
+   pixels[j+3]=Math.round(a/n);
+  }
+ });
+ const stride=w*4,raw=Buffer.alloc((stride+1)*h);
+ for(let y=0;y<h;y++){const k=y*(stride+1);raw[k]=1;for(let x=0;x<stride;x++)raw[k+1+x]=(pixels[y*stride+x]-(x>=4?pixels[y*stride+x-4]:0))&255;}
+ const ihdr=Buffer.alloc(13);ihdr.writeUInt32BE(w,0);ihdr.writeUInt32BE(h,4);ihdr[8]=8;ihdr[9]=6;
+ const png=Buffer.concat([Buffer.from('89504e470d0a1a0a','hex'),chunk('IHDR',ihdr),chunk('IDAT',zlib.deflateSync(raw,{level:9})),chunk('IEND',Buffer.alloc(0))]);
+ const file=path.join(dest,'collection-atlas-v1.png');fs.writeFileSync(file,png);console.log('Award collection atlas: '+png.length+' bytes, true RGBA');return file;
+}
+
 module.exports=function installAwards(){
  const dir='assets/elf-awards-source',dest='assets/elf-awards';
  if(!fs.existsSync(dir))return [];
@@ -28,5 +70,6 @@ module.exports=function installAwards(){
  // Only remove transfer chunks in the deployment checkout; local builds keep the source.
  if(process.env.CF_PAGES==='1')fs.rmSync(dir,{recursive:true,force:true});
  console.log('Validated and extracted all 53 transparent badges');
+ written.push(createAtlas(dest,expected));
  return written;
 };
