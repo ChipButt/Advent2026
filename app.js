@@ -1226,6 +1226,9 @@ function openCreatorHelp(){
  show("help");
 }
 const creatorTourStyle=`
+html.creator-tour-lock,html.creator-tour-lock body{overflow:hidden!important;overscroll-behavior:none!important;scroll-behavior:auto!important}
+html.creator-tour-lock .app-shell,html.creator-tour-lock .app-shell main,html.creator-tour-lock .app-shell .view,html.creator-tour-lock #eventDialog,html.creator-tour-lock #eventDialog .entry-content{overscroll-behavior:none!important;scroll-behavior:auto!important;touch-action:none!important}
+html.creator-tour-lock #eventDialog iframe{pointer-events:none!important}
 #creatorTourLayer{position:fixed;inset:0;z-index:2147483640;pointer-events:none;overflow:visible}
 #creatorTourLayer[hidden]{display:none!important}
 #creatorTourShade{position:fixed;inset:0;background:rgba(8,26,39,.58);pointer-events:none}
@@ -1248,7 +1251,7 @@ const creatorTourStyle=`
 #creatorTourActions button{font-size:14px;min-height:36px;padding:5px 14px}
 #creatorTourLayer .tour-instruction{font-size:12px;line-height:1.2;font-weight:650;margin-top:6px;color:#39715a}
 #creatorTourLayer .tour-instruction:empty{display:none}
-#creatorTourFocus[hidden],#creatorTourShade[hidden]{display:none!important}
+#creatorTourFocus[hidden],#creatorTourShade[hidden],#creatorTourActions[hidden],#creatorTourActions [hidden]{display:none!important}
 @media(max-width:340px){#creatorTourSpeaker img{width:62px;flex-basis:62px;height:88px}#creatorTourSpeaker p{font-size:14px}#creatorTourSpeech{padding:10px}}
 `;
 function startCreatorTour(){
@@ -1258,12 +1261,13 @@ function startCreatorTour(){
  const layer=document.createElement("div");layer.id="creatorTourLayer";layer.setAttribute("aria-label","Guided app introduction");
  layer.innerHTML='<div id="creatorTourShade"></div><div id="creatorTourFocus" hidden></div><div id="creatorTourCard" role="region" aria-live="polite" data-anchor="bottom"><div id="creatorTourSpeaker"><img alt=""><div id="creatorTourSpeech"><strong></strong><p></p><div class="tour-instruction"></div><div id="creatorTourActions"><button type="button" class="primary tour-next">Next →</button></div></div></div></div>';
  document.body.append(layer);
- creatorTour={owner,layer,style,index:0,target:null,ownedEvent:false,steps:[],timer:null,advancing:false};
+ creatorTour={owner,layer,style,index:0,target:null,ownedEvent:false,steps:[],timer:null,advancing:false,positionFrame:0,observedTarget:null};
+ document.documentElement.classList.add("creator-tour-lock");
  const t=creatorTour;
  const daySelector=()=>"#allEvents button.active-day:not(:disabled)";
  const base=(judge,copy,selector,action=false,view=null)=>({judge,copy,selector,action,view});
  t.steps=[
- base("cal",introLines[2][2],"#homeView .clubhouse-today",false,"home"),
+ base("cal","Your Home tab is your Clubhouse. See today’s featured event, its leaderboard and the overall championship standings in the Elflympics Times.","#homeView .clubhouse-today",false,"home"),
  base("ad","Tap Home whenever you want to return to the Clubhouse.",'[data-nav="home"]'),
  base("cal","This is Events. Tap it to open the event calendar.",'[data-nav="events"]',true),
  base("ad",introLines[3][2],"#allEvents",false,"events"),
@@ -1293,11 +1297,10 @@ function startCreatorTour(){
  nextButton.onclick=()=>{
   if(creatorTour!==t||t.advancing)return;
   const step=t.steps[t.index];
-  if(step.action&&t.target?.isConnected&&!t.target.disabled){t.target.click();return;}
+  if(step.action&&t.target?.isConnected&&!t.target.disabled)return;
   creatorTourAdvance(1);
  };
- // A tap anywhere on the dialogue advances, so players can read at their own pace.
- layer.querySelector("#creatorTourSpeech").addEventListener("click",e=>{if(!e.target.closest("button"))nextButton.click();});
+ // Explanations advance only with Next; action steps require the real highlighted control.
  t.onClick=e=>{
   if(creatorTour!==t)return;
   if(!snowPreviewEnabled()||state.session?.user?.id!==t.owner){finishCreatorTour(false);return;}
@@ -1313,11 +1316,21 @@ function startCreatorTour(){
   }
   e.preventDefault();e.stopImmediatePropagation();
  };
- t.onKey=e=>{if(creatorTour!==t)return;if(e.key==="Escape"){e.preventDefault();e.stopImmediatePropagation();}else if(["Enter"," "].includes(e.key)&&!t.layer.contains(e.target)&&!(t.steps[t.index]?.action&&t.target?.contains(e.target))){e.preventDefault();e.stopImmediatePropagation();}};
+ t.onKey=e=>{if(creatorTour!==t)return;
+  const allowed=t.layer.contains(e.target)||(t.steps[t.index]?.action&&t.target?.contains(e.target));
+  if(["Escape","ArrowUp","ArrowDown","ArrowLeft","ArrowRight","PageUp","PageDown","Home","End"].includes(e.key)||(["Enter"," "].includes(e.key)&&!allowed)){e.preventDefault();e.stopImmediatePropagation();}
+ };
+ t.blockScroll=e=>{if(creatorTour===t&&e.cancelable)e.preventDefault();};
  t.onCancel=e=>{if(creatorTour===t){e.preventDefault();e.stopImmediatePropagation();}};
  document.addEventListener("click",t.onClick,true);document.addEventListener("keydown",t.onKey,true);document.addEventListener("cancel",t.onCancel,true);
- t.reposition=()=>creatorTourPosition();window.addEventListener("resize",t.reposition);window.addEventListener("scroll",t.reposition,true);
- t.timer=setInterval(()=>{if(!snowPreviewEnabled()||state.session?.user?.id!==t.owner){finishCreatorTour(false);return;}creatorTourPosition();},180);
+ // Lock manual scrolling while keeping scripted scrollIntoView available.
+ document.addEventListener("touchmove",t.blockScroll,{capture:true,passive:false});
+ document.addEventListener("wheel",t.blockScroll,{capture:true,passive:false});
+ t.reposition=()=>{if(creatorTour!==t||t.positionFrame)return;t.positionFrame=requestAnimationFrame(()=>{t.positionFrame=0;creatorTourPosition();});};
+ window.addEventListener("resize",t.reposition);window.addEventListener("scroll",t.reposition,true);
+ window.visualViewport?.addEventListener("resize",t.reposition);window.visualViewport?.addEventListener("scroll",t.reposition);
+ if(window.ResizeObserver){t.observer=new ResizeObserver(t.reposition);t.observer.observe(document.documentElement);}
+ t.timer=setInterval(()=>{if(!snowPreviewEnabled()||state.session?.user?.id!==t.owner){finishCreatorTour(false);return;}t.reposition();},180);
  show("home");creatorTourPaint();
 }
 function creatorTourAdvance(delta){
@@ -1334,6 +1347,7 @@ function creatorTourPaint(){
  card.querySelector("strong").textContent=step.judge==="cal"?"Cal":"Ad";card.querySelector("p").textContent=step.copy;
  card.querySelector(".tour-instruction").textContent=step.action?"Tap the highlighted button to continue":"";
  card.querySelector(".tour-next").textContent=t.index===t.steps.length-1?"Finish":"Next →";
+ card.querySelector("#creatorTourActions").hidden=!!step.action;
  creatorTourPosition(true);
 }
 function creatorTourPosition(scroll=false){
@@ -1341,11 +1355,16 @@ function creatorTourPosition(scroll=false){
  const step=t.steps[t.index],selector=typeof step.selector==="function"?step.selector():step.selector;
  let target=selector?document.querySelector(selector):null;
  if(target&&(!target.getClientRects().length||target.closest("[hidden]")))target=null;
- if(step.action&&!target){const next=t.layer.querySelector(".tour-next");next.hidden=false;t.layer.querySelector(".tour-instruction").textContent="This control is currently unavailable. Continue to the next step.";}
+ const usable=!!target&&!target.disabled;
+ if(step.action){t.layer.querySelector("#creatorTourActions").hidden=usable;t.layer.querySelector(".tour-instruction").textContent=usable?"Tap the highlighted button to continue":"This control is currently unavailable. Continue to the next step.";}
+ if(t.observedTarget!==target){if(t.observedTarget)t.observer?.unobserve(t.observedTarget);if(target)t.observer?.observe(target);t.observedTarget=target;}
  t.target=target;
  const host=$("eventDialog").open?$("eventDialog"):document.body;
  if(t.layer.parentNode!==host)host.append(t.layer);
- if(scroll&&target&&!target.matches("[data-nav],#snowballButton"))target.scrollIntoView({block:"nearest",inline:"nearest",behavior:"instant"});
+ if(scroll&&target&&!target.matches("[data-nav],#snowballButton")){
+  const bounds=target.getBoundingClientRect();
+  target.scrollIntoView({block:bounds.height>innerHeight*.7?"start":"center",inline:"nearest",behavior:"instant"});
+ }
  const focus=t.layer.querySelector("#creatorTourFocus"),shade=t.layer.querySelector("#creatorTourShade"),card=t.layer.querySelector("#creatorTourCard");
  let rect=target?.getBoundingClientRect();
  if(rect&&rect.width&&rect.height){const left=Math.max(3,rect.left-3),top=Math.max(3,rect.top-3),right=Math.min(innerWidth-3,rect.right+3),bottom=Math.min(innerHeight-3,rect.bottom+3);if(right>left&&bottom>top){focus.hidden=false;shade.hidden=true;Object.assign(focus.style,{left:left+"px",top:top+"px",width:right-left+"px",height:bottom-top+"px"});}else rect=null;}
@@ -1362,7 +1381,11 @@ function creatorTourPosition(scroll=false){
 function finishCreatorTour(back=true){
  const t=creatorTour;if(!t)return;creatorTour=null;
  clearInterval(t.timer);document.removeEventListener("click",t.onClick,true);document.removeEventListener("keydown",t.onKey,true);document.removeEventListener("cancel",t.onCancel,true);
- window.removeEventListener("resize",t.reposition);window.removeEventListener("scroll",t.reposition,true);t.layer.remove();t.style.remove();
+ window.removeEventListener("resize",t.reposition);window.removeEventListener("scroll",t.reposition,true);
+ window.visualViewport?.removeEventListener("resize",t.reposition);window.visualViewport?.removeEventListener("scroll",t.reposition);
+ document.removeEventListener("touchmove",t.blockScroll,true);document.removeEventListener("wheel",t.blockScroll,true);
+ if(t.positionFrame)cancelAnimationFrame(t.positionFrame);t.observer?.disconnect();
+ document.documentElement.classList.remove("creator-tour-lock");t.layer.remove();t.style.remove();
  if(t.ownedEvent&&$("eventDialog").open)entryBack();
  if(back&&snowPreviewEnabled())openCreatorHelp();
 }
