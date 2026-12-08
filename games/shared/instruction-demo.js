@@ -1,3 +1,29 @@
+/* Native selection protection for every managed Elflympics game.
+ * Runs in the game document BEFORE the game or tutorial code starts. */
+(function(){
+"use strict";
+const q=new URLSearchParams(location.search);
+if(q.get("elfManaged")!=="1"||q.get("elfDemo")==="1")return;
+const root=document.documentElement;
+if(!root||root.dataset.elfNativeSelectionGuard==="1")return;
+root.dataset.elfNativeSelectionGuard="1";
+const editable='textarea,input:not([type]),input[type="text"],input[type="search"],input[type="email"],input[type="url"],input[type="tel"],input[type="password"],input[type="number"],[contenteditable]:not([contenteditable="false"])';
+const element=n=>n?.nodeType===1?n:n?.parentElement;
+const canEdit=n=>!!element(n)?.closest(editable);
+const style=document.createElement("style");style.id="elfNativeSelectionGuard";
+style.textContent='html,body,body *,html::before,html::after{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent!important;}'+
+'body :is('+editable+'),body :is('+editable+') *{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important;}';
+(document.head||root).append(style);
+function clearNativeSelection(){
+ const selection=window.getSelection?.();
+ if(!selection||selection.isCollapsed||canEdit(selection.anchorNode)||canEdit(selection.focusNode))return;
+ selection.removeAllRanges();
+ document.dispatchEvent(new Event("elf-native-selection-cleared"));
+}
+for(const type of ["selectstart","contextmenu"])document.addEventListener(type,e=>{if(!canEdit(e.target)){e.preventDefault();clearNativeSelection();}},true);
+document.addEventListener("dragstart",e=>{const el=element(e.target);if(el?.matches("img,canvas,svg")&&!el.closest('[draggable="true"]')&&!canEdit(el))e.preventDefault();},true);
+document.addEventListener("selectionchange",clearNativeSelection);
+})();
 /* Workshop instruction demo isolation. Loaded before game scripts. */
 (function(){
 "use strict";

@@ -185,3 +185,6 @@ body.elf-managed #againButton{display:none}
 .countdownCard[hidden]{display:none}
 .waveAction .startWave{font-size:10px;min-height:42px;line-height:1.1}
 @media(max-width:360px){.countdownCard{width:66px;padding:3px}.countdownCard small{font-size:6px;letter-spacing:0}.waveAction .startWave{font-size:9px}}
+
+/* Native browser gestures must not take ownership of the board or draggable controls. */
+.boardWrap,#gameCanvas,.towerChoices,.towerChoice{touch-action:none;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}

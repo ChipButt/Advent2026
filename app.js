@@ -2550,7 +2550,7 @@ function openFrame(game,mode,day=null,attemptId=null,wordSaladPuzzle=null){
  if(game.key==="christmas-village-hunt")query.set("elfGameBuild","village-maps-v8");if(game.key==="word-salad")query.set("elfGameBuild","touch-2");if(game.key==="chimney-drop-in")query.set("elfGameBuild","chimney-v3");
  for(const [key,value] of Object.entries(state.race.options))if(value!==undefined)query.set(key,value);
  if(game.key==="shift-in-maze")query.set("mazeBuild","treasure-long-move-v4");
- query.set("elfRelease",latestRelease||loadedRelease||"initial");
+ query.set("elfRelease",latestRelease||loadedRelease||"initial");query.set("elfTouchGuard","2");
  $("raceFrame").src="./games/"+encodeURIComponent(game.path||game.key)+"/"+(game.entry?encodeURIComponent(game.entry):"")+"?"+query;
  $("eventDialog").close();$("raceDialog").showModal();
 }
@@ -2888,13 +2888,13 @@ $("raceSettings").onclick=()=>openSharedRaceSettings();$("sharedSettingsClose").
 $("raceDialog").addEventListener("cancel",e=>{e.preventDefault();exitRace();});
 // Native WebKit selection can steal a gameplay gesture in Safari and installed PWAs.
 const protectedRaceDocuments=new WeakSet();
-function installRaceSelectionGuard(doc,root=doc.body){
- if(!doc?.head||!root||protectedRaceDocuments.has(root))return;
+function installRaceSelectionGuard(doc,root=doc?.documentElement){
+ if(!doc?.head||!root||protectedRaceDocuments.has(root)||(root===doc.documentElement&&root.dataset.elfNativeSelectionGuard==='1'))return;
  protectedRaceDocuments.add(root);
- const scope=root===doc.body?"body":"#raceDialog .race-head";
- const editable='input,textarea,select,[contenteditable]:not([contenteditable="false"])';
+ const scope=root===doc.documentElement?"html":"#raceDialog";
+ const editable='textarea,input:not([type]),input[type="text"],input[type="search"],input[type="email"],input[type="url"],input[type="tel"],input[type="password"],input[type="number"],[contenteditable]:not([contenteditable="false"])';
  const style=doc.createElement("style");
- style.textContent=scope+","+scope+" *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;}"+
+ style.textContent=scope+","+scope+" *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent!important;}"+
   scope+" :is("+editable+"),"+scope+" :is("+editable+") *{-webkit-user-select:text!important;user-select:text!important;-webkit-touch-callout:default!important;}";
  doc.head.append(style);
  const element=n=>n?.nodeType===1?n:n?.parentElement;
@@ -2904,12 +2904,13 @@ function installRaceSelectionGuard(doc,root=doc.body){
   const selection=doc.defaultView?.getSelection();
   if(!selection||selection.isCollapsed||(!inside(selection.anchorNode)&&!inside(selection.focusNode))||canEdit(selection.anchorNode)||canEdit(selection.focusNode))return;
   selection.removeAllRanges();
+  doc.dispatchEvent(new Event("elf-native-selection-cleared"));
  };
  root.addEventListener("selectstart",e=>{if(!canEdit(e.target)){e.preventDefault();clearSelection();}},true);
  root.addEventListener("contextmenu",e=>{if(!canEdit(e.target)){e.preventDefault();clearSelection();}},true);
  doc.addEventListener("selectionchange",clearSelection);
 }
-installRaceSelectionGuard(document,$("raceDialog").querySelector(".race-head"));
+installRaceSelectionGuard(document,$("raceDialog"));
 // Remove GameBox-only exit links inside the locally hosted games. Elflympics owns navigation.
 $("raceFrame").addEventListener("load",()=>{
  const doc=$("raceFrame").contentDocument;

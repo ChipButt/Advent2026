@@ -1054,7 +1054,8 @@ function pointerToGame(e){
 }
 
 function handleCanvasPointer(e){
-  if(gameEnded||paused||dragBuild)return;
+  if(gameEnded||paused||dragBuild||(e.isTrusted&&e.isPrimary===false))return;
+  if(e.pointerType==='touch'&&e.cancelable)e.preventDefault();
   const p=pointerToGame(e);
   pointer={x:p.x,y:p.y,inside:true};
 
@@ -1140,6 +1141,18 @@ function updateDragPointer(e){
   pointer={x:p.x,y:p.y,inside:dragBuild.moved&&e.clientX>=rect.left&&e.clientX<=rect.right&&e.clientY>=rect.top&&e.clientY<=rect.bottom};
 }
 let suppressShopClickUntil=0;
+function recoverInterruptedBuild(){
+ const active=!!dragBuild,wasInside=pointer.inside;
+ if(active){suppressShopClickUntil=performance.now()+350;cancelBuildDrag();}
+ pointer.inside=false;
+ if(active)updateUI();
+ if(active||wasInside)draw();
+}
+window.addEventListener('blur',recoverInterruptedBuild);
+window.addEventListener('pagehide',recoverInterruptedBuild);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)recoverInterruptedBuild()});
+document.addEventListener('elf-native-selection-cleared',recoverInterruptedBuild);
+canvas.addEventListener('pointercancel',recoverInterruptedBuild);
 towerChoices.forEach(b=>{
   b.addEventListener('pointerdown',e=>{
     if(b.disabled||paused||gameEnded||dragBuild||e.button!==0)return;
@@ -1161,8 +1174,8 @@ towerChoices.forEach(b=>{
     else buildType=previous===b.dataset.tower?null:b.dataset.tower;
     pointer.inside=false;updateUI();draw();
   });
-  b.addEventListener('pointercancel',e=>{if(dragBuild?.id===e.pointerId){cancelBuildDrag();updateUI();draw()}});
-  b.addEventListener('lostpointercapture',e=>{if(dragBuild?.id===e.pointerId){cancelBuildDrag();updateUI();draw()}});
+  b.addEventListener('pointercancel',e=>{if(dragBuild?.id===e.pointerId)recoverInterruptedBuild()});
+  b.addEventListener('lostpointercapture',e=>{if(dragBuild?.id===e.pointerId)recoverInterruptedBuild()});
   b.addEventListener('click',e=>{if(!e.isTrusted||performance.now()>suppressShopClickUntil)chooseBuildType(b.dataset.tower)});
 });
 upgradeButton.addEventListener('click',upgradeSelected);
