@@ -256,7 +256,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#244467 0%,#112744 40%,#09192f
       </svg>
       <div id="toast" class="toast" role="status" aria-live="polite"></div>
     </div>
-      <div class="heatResult" id="heatResult" role="status" aria-live="assertive" hidden><strong id="heatPoints">+0 POINTS</strong><span id="heatAward">PUZZLE COMPLETE</span></div>
+      <div class="heatResult" id="heatResult" role="status" aria-live="assertive" hidden><strong id="heatPoints">+0 POINTS</strong><span id="heatAward">PUZZLE COMPLETE</span><button id="retryHeatBtn" class="menuBtn" type="button" style="pointer-events:auto;margin:12px auto 0;min-height:44px" hidden>Retry next puzzle</button></div>
     </div>
   </main>
   <div id="progressLine" class="progressLine" role="status" aria-live="polite"></div>
@@ -429,7 +429,7 @@ function generate(level){
  // Never present a puzzle whose unique solution has not been proved.
  throw Error('Could not generate a unique puzzle. Reload to retry.');
 }
-var state=null,selected=-1,dragStart=null,toastTimer=null,advanceTimer=null,layout=null,layoutPending=false;
+var state=null,selected=-1,dragStart=null,toastTimer=null,advanceTimer=null,layout=null,layoutPending=false,advanceFailures=0;
 var soundEnabled=true,audioContext=null,soundKey='elflympics.ice-links.sound';
 try{soundEnabled=localStorage.getItem(soundKey)!=='off';}catch(_){}
 function soundButton(){var b=$('soundBtn');b.textContent='Sound: '+(soundEnabled?'On':'Off');b.setAttribute('aria-pressed',String(soundEnabled));}
@@ -575,14 +575,14 @@ function chooseIsland(index){
 }
 function undo(){
  if(!state.history.length||state.won)return;
- state.values=state.history.pop();state.moves=Math.max(0,state.moves-1);selected=-1;save();render();
+ state.values=state.history.pop();state.moves=Math.max(0,state.moves-1);selected=-1;save();render();checkWin();
 }
 function hint(){
  if(state.won)return;
  var edges=state.graph.edges,wrong=[];
  for(var i=0;i<edges.length;i++)if(state.values[i]!==edges[i].answer&&state.values[i]>0)wrong.push(i);
  if(!wrong.length)for(var j=0;j<edges.length;j++)if(state.values[j]!==edges[j].answer)wrong.push(j);
- if(!wrong.length){notify('Every bridge is correct.');return;}
+ if(!wrong.length){checkWin();if(!state.won)notify('Every bridge is correct.');return;}
  var chosen=wrong[rand(wrong.length)],answer=edges[chosen].answer;
  record();state.values[chosen]=answer;state.hints++;startClock();state.moves++;selected=-1;save();render();
  notify(answer?'A correct ice track has been revealed.':'An incorrect track was cleared.');
@@ -595,7 +595,19 @@ function nextHeat(){
  cancelAdvance();
  if(!state||!state.won||state.finished)return;
  var p={score:state.score,completed:state.completed,streak:state.streak,startLevel:state.startLevel};
- initNew(p.startLevel,p);
+ var next;
+ try{next=blank(p.startLevel,p);}
+ catch(err){
+  advanceFailures++;
+  console.error('Ice Links next puzzle generation failed',err);
+  $('heatResult').hidden=false;
+  $('heatPoints').textContent='PUZZLE '+state.completed+' COMPLETE';
+  $('heatAward').textContent=advanceFailures<3?'Preparing next puzzle — retrying…':'Progress saved. Tap below to continue.';
+  $('retryHeatBtn').hidden=advanceFailures<3;
+  if(advanceFailures<3)advanceTimer=setTimeout(nextHeat,1000);
+  return;
+ }
+ initNew(p.startLevel,p,next);
 }
 function showFinal(){
  cancelAdvance();
@@ -623,11 +635,12 @@ function checkWin(){
  $('heatPoints').textContent='+'+award.toLocaleString('en-GB')+' POINTS';
  $('heatAward').textContent='PUZZLE '+state.completed+' / '+RUN_LENGTH+' COMPLETE';
  $('heatResult').hidden=false;
- cancelAdvance();advanceTimer=setTimeout(nextHeat,1000);
+ $('retryHeatBtn').hidden=true;
+ advanceFailures=0;cancelAdvance();advanceTimer=setTimeout(nextHeat,1000);
 }
-function initNew(level,progress){
- cancelAdvance();state=blank(level,progress);selected=-1;dragStart=null;
- $('heatResult').hidden=true;closeAll();save();render();
+function initNew(level,progress,prepared){
+ cancelAdvance();state=prepared||blank(level,progress);selected=-1;dragStart=null;advanceFailures=0;
+ $('retryHeatBtn').hidden=true;$('heatResult').hidden=true;closeAll();save();render();
 }
 function open(id){closeAll();$(id).hidden=false;}
 function closeAll(){document.querySelectorAll('.overlay').forEach(function(e){e.hidden=true;});var frame=$('localDemo');if(frame&&frame.getAttribute('src')!=='about:blank')frame.setAttribute('src','about:blank');}
@@ -725,6 +738,7 @@ board.addEventListener('keydown',function(e){
 });
 $('menuBtn').addEventListener('click',showMenu);
 $('undoBtn').addEventListener('click',undo);$('hintBtn').addEventListener('click',hint);
+$('retryHeatBtn').addEventListener('click',function(){if(!state||!state.won||state.finished)return;this.hidden=true;advanceFailures=0;nextHeat();});
 $('playAgainBtn').addEventListener('click',function(){if(mode!=='official')initNew(state.startLevel);});
 $('rulesBtn').addEventListener('click',showHelp);
 $('soundBtn').addEventListener('click',function(){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch(_){}soundButton();if(soundEnabled)playSound('add');});
@@ -732,7 +746,7 @@ document.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener
 document.querySelectorAll('.overlay').forEach(function(el){el.addEventListener('pointerdown',function(e){if(e.target===el&&el.id!=='finalOverlay')closeAll();});});
 window.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();return;}if(e.target instanceof HTMLElement&&e.target.closest('.overlay:not([hidden])'))return;if((e.key==='z'&&(e.ctrlKey||e.metaKey))||e.key==='Backspace'){if(e.key==='Backspace'&&e.target.tagName==='INPUT')return;e.preventDefault();undo();}});
 setInterval(function(){if(state&&state.started&&!state.won&&!state.finished){refreshClock();$('timeLabel').textContent=timeText(state.seconds);save();}},1000);
-try{var saved=load(),requested=SETTINGS[launchDifficulty]?launchDifficulty:null;state=saved&&(!requested||saved.startLevel===requested||mode==='official')?saved:blank(requested||'easy');save();render();board.setAttribute('data-ready','true');if(state.finished)showFinal();else if(state.won)nextHeat();}
+try{var saved=load(),requested=SETTINGS[launchDifficulty]?launchDifficulty:null;state=saved&&(!requested||saved.startLevel===requested||mode==='official')?saved:blank(requested||'easy');save();render();board.setAttribute('data-ready','true');if(state.finished)showFinal();else if(state.won)nextHeat();else checkWin();}
 catch(err){$('progressLine').classList.add('error');$('progressLine').textContent='Unable to create a puzzle. Reload the page to retry.';console.error('Bridgebound puzzle generation error',err);}
 
 if(typeof ResizeObserver!=='undefined'){var resizeObserver=new ResizeObserver(function(){if(!state)return;var next=measureLayout();if(!layout||Math.abs(next.w-layout.w)>.5||Math.abs(next.h-layout.h)>.5){if(dragStart){layoutPending=true;return;}render();}});resizeObserver.observe(board);}
