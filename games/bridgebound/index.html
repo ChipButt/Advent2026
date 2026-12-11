@@ -203,6 +203,10 @@ body{background:radial-gradient(ellipse at 50% 0%,#244467 0%,#112744 40%,#09192f
 .action:focus-visible{outline:2px solid #b5d7ee;outline-offset:2px}
 .progressLine{position:absolute;width:1px;height:1px;min-height:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 .progressLine.error{position:static;width:auto;height:auto;clip-path:none;white-space:normal;color:#ffe1df;overflow:visible}
+.progressLine.disconnected{position:static;width:100%;height:auto;min-height:0;clip-path:none;white-space:normal;overflow:visible;flex:none;margin:0;padding:7px 9px;border:1px solid #f3c56a;border-radius:9px;background:#342a19;color:#fff1c9;font-size:13px;line-height:1.25;box-sizing:border-box}
+.island[data-link-group] .islandOuter{stroke:var(--link-group-color);stroke-width:3.6;filter:none}
+.island[data-link-group] .linkGroupLabel{font:800 10px 'Outfit',system-ui,sans-serif;fill:#163651;stroke:none;pointer-events:none}
+@media(max-height:420px){.progressLine.disconnected{font-size:11px;padding:4px 6px}}
 .toast{border:0;border-radius:11px;background:#102c48ed;font-size:12px;top:12px;padding:10px 12px}
 .heatResult{border:0;border-radius:17px;background:#102c48ef;box-shadow:0 10px 35px #09213c80}.heatResult strong{color:#fff}.heatResult span{color:#c2e5ef;letter-spacing:.035em}
 @media(max-width:390px){.app{padding-left:8px;padding-right:8px}.hudCell strong{font-size:19px}.difficulty strong{font-size:17px}}
@@ -477,6 +481,17 @@ function connected(){
  while(stack.length){var n=stack.pop();edges.forEach(function(e,i){if(state.values[i]<1)return;var dest=e.a===n?e.b:e.b===n?e.a:-1;if(dest>=0&&!seen.has(dest)){seen.add(dest);stack.push(dest);}});}
  return seen.size===state.graph.nodes.length;
 }
+// UI-only grouping; the existing win condition remains unchanged.
+function linkGroups(){
+ var groups=state.graph.nodes.map(function(){return -1;}),count=0,edges=state.graph.edges;
+ groups.forEach(function(value,start){
+  if(groups[start]>=0)return;
+  var stack=[start];groups[start]=count;
+  while(stack.length){var n=stack.pop();edges.forEach(function(e,i){if(state.values[i]<1)return;var dest=e.a===n?e.b:e.b===n?e.a:-1;if(dest>=0&&groups[dest]<0){groups[dest]=count;stack.push(dest);}});}
+  count++;
+ });
+ return {groups:groups,count:count};
+}
 function isSolved(){var sum=sums();return sum.every(function(n,i){return n===state.graph.nodes[i].n;})&&connected();}
 function svgEl(tag,attrs){
  var el=document.createElementNS('http://www.w3.org/2000/svg',tag);
@@ -517,10 +532,11 @@ function render(){
  $('timeLabel').textContent=timeText(state.seconds);
  $('undoBtn').disabled=state.won||state.history.length===0;
  $('hintBtn').disabled=state.won;
- var line=$('progressLine');
+ var line=$('progressLine'),split=!state.won&&complete===nodes.length&&!connected(),grouping=split?linkGroups():null;
+ line.classList.toggle('disconnected',split);
  if(state.won)line.innerHTML=state.finished?'<b>Event complete · Final score recorded locally.</b>':'<b>Points awarded · Next puzzle incoming.</b>';
  else if(counts.some(function(n,i){return n>nodes[i].n;}))line.textContent='An island has too many bridges. Try removing one.';
- else if(complete===nodes.length&&!connected())line.textContent='Counts complete — join the separate island groups.';
+ else if(split)line.textContent='All numbers match, but there are '+grouping.count+' separate groups. Change bridges to join every island into ONE network.';
  else if(selected>=0)line.textContent='Choose a neighbouring island to build a bridge.';
  else if(state.moves===0)line.textContent='Link the numbered checkpoints to start your heat.';
  else line.textContent=complete+' of '+nodes.length+' checkpoints linked · Keep going.';
@@ -541,11 +557,13 @@ function render(){
  nodes.forEach(function(node,i){
    var p=point(node),klass='island'+(counts[i]===node.n?' complete':'')+(counts[i]>node.n?' over':'')+(selected===i?' active':'');
    var g=svgEl('g',{transform:'translate('+p.x+' '+p.y+')','class':klass,'data-island':i,'role':'button','tabindex':state.won?'-1':'0','aria-label':'Island '+node.n+', '+counts[i]+' bridges, '+(selected===i?'selected':'tap to select')});
+   if(grouping){var group=grouping.groups[i],letter=String.fromCharCode(65+group);g.setAttribute('data-link-group',letter);g.style.setProperty('--link-group-color',['#c45c11','#315cbd','#8a3c98','#ad2450','#007f92','#69572b'][group%6]);g.setAttribute('aria-label',g.getAttribute('aria-label')+', disconnected group '+letter);}
    g.appendChild(svgEl('path',{d:'M -16 -28 H 16 L 28 -16 V 16 L 16 28 H -16 L -28 16 V -16 Z',fill:'transparent'}));
    g.appendChild(svgEl('path',{d:'M -12 -24 H 12 L 24 -12 V 12 L 12 24 H -12 L -24 12 V -12 Z',fill:'#174b85',stroke:'#e4f3ff','stroke-width':2.6,'class':'islandOuter'}));
    g.appendChild(svgEl('path',{d:'M -11 -20 H 11 L 20 -11 V 11 L 11 20 H -11 L -20 11 V -11 Z',fill:'url(#sand)',stroke:'#9ccbe7','stroke-width':1.5,'class':'islandFace'}));
    g.appendChild(svgEl('path',{d:'M -12 -19 L -19 -12 M 12 -19 L 19 -12',stroke:'#ffffff',opacity:'.95','stroke-width':1.7,fill:'none'}));
-   g.appendChild(svgEl('path',{d:'M -8 15 H 8',stroke:'#729fc2',opacity:'.72','stroke-width':1.4,'stroke-linecap':'round'}));
+   if(grouping){var groupLabel=svgEl('text',{x:0,y:15,'class':'linkGroupLabel','aria-hidden':'true'});groupLabel.textContent=String.fromCharCode(65+grouping.groups[i]);g.appendChild(groupLabel);}
+   else g.appendChild(svgEl('path',{d:'M -8 15 H 8',stroke:'#729fc2',opacity:'.72','stroke-width':1.4,'stroke-linecap':'round'}));
    var text=svgEl('text',{x:0,y:1,fill:'#123b67'});text.textContent=node.n;g.appendChild(text);islands.appendChild(g);
  });
 }
@@ -735,7 +753,7 @@ try{var saved=load(),requested=SETTINGS[launchDifficulty]?launchDifficulty:null;
 catch(err){$('progressLine').classList.add('error');$('progressLine').textContent='Unable to create a puzzle. Reload the page to retry.';console.error('Bridgebound puzzle generation error',err);}
 
 if(typeof ResizeObserver!=='undefined'){var resizeObserver=new ResizeObserver(function(){if(!state)return;var next=measureLayout();if(!layout||Math.abs(next.w-layout.w)>.5||Math.abs(next.h-layout.h)>.5){if(dragStart){layoutPending=true;return;}render();}});resizeObserver.observe(board);}
-if(window.ElfDemo)window.ElfDemo.run(async d=>{if(!state)throw Error("Puzzle unavailable");closeAll();await d.wait(180);for(let i=0;i<4&&!state.won;i++){const e=state.graph.edges.findIndex((e,n)=>e.answer>0&&state.values[n]!==e.answer);if(e<0)break;const edge=state.graph.edges[e],island=n=>document.querySelector(`[data-island="${n}"]`);if(i===0)await d.say("The number on each island tells you how many bridges it needs.",island(edge.a));if(i===0)await d.say("Tap the first island to select it.",island(edge.a));await d.tapAction(island(edge.a),()=>chooseIsland(edge.a));if(i===0)await d.say("Tap a neighbouring island to build a bridge between them.",island(edge.b));await d.tapAction(island(edge.b),()=>chooseIsland(edge.b));await d.wait(500);if(i===0)await d.say("You can also drag between two neighbouring checkpoints.");}await d.say("Connect every island, match its number, and never let bridges cross.");if(!state.won){const e=state.graph.edges.findIndex((e,n)=>state.values[n]===1);if(e>=0){const route=()=>document.querySelector('[data-edge="'+e+'"]');await d.say("Tap an existing bridge to turn it into a double bridge.",route());await d.tapAction(route(),()=>cycle(e));await d.wait(350);await d.say("Tap it again to remove both tracks.",route());await d.tapAction(route(),()=>cycle(e));await d.wait(350);await d.say("Tap Undo if you want to reverse your last change.","#undoBtn");await d.tapAction("#undoBtn",()=>document.getElementById("undoBtn").click());await d.wait(350)}await d.say("Tap Hint if you get stuck. Hints reduce your score.","#hintBtn");await d.tapAction("#hintBtn",()=>document.getElementById("hintBtn").click());await d.wait(450)}});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{if(!state)throw Error("Puzzle unavailable");closeAll();await d.wait(180);for(let i=0;i<4&&!state.won;i++){const e=state.graph.edges.findIndex((e,n)=>e.answer>0&&state.values[n]!==e.answer);if(e<0)break;const edge=state.graph.edges[e],island=n=>document.querySelector(`[data-island="${n}"]`);if(i===0)await d.say("The number on each island tells you how many bridges it needs.",island(edge.a));if(i===0)await d.say("Tap the first island to select it.",island(edge.a));await d.tapAction(island(edge.a),()=>chooseIsland(edge.a));if(i===0)await d.say("Tap a neighbouring island to build a bridge between them.",island(edge.b));await d.tapAction(island(edge.b),()=>chooseIsland(edge.b));await d.wait(500);if(i===0)await d.say("You can also drag between two neighbouring checkpoints.");}await d.say("Green means an island has the right number of bridges, not that the puzzle is solved.");await d.say("Every island must belong to ONE connected network. No separate groups, and no crossing bridges.");if(!state.won){const e=state.graph.edges.findIndex((e,n)=>state.values[n]===1);if(e>=0){const route=()=>document.querySelector('[data-edge="'+e+'"]');await d.say("Tap an existing bridge to turn it into a double bridge.",route());await d.tapAction(route(),()=>cycle(e));await d.wait(350);await d.say("Tap it again to remove both tracks.",route());await d.tapAction(route(),()=>cycle(e));await d.wait(350);await d.say("Tap Undo if you want to reverse your last change.","#undoBtn");await d.tapAction("#undoBtn",()=>document.getElementById("undoBtn").click());await d.wait(350)}await d.say("Tap Hint if you get stuck. Hints reduce your score.","#hintBtn");await d.tapAction("#hintBtn",()=>document.getElementById("hintBtn").click());await d.wait(450)}});
 })();
 </script>
 </body>
