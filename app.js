@@ -370,7 +370,7 @@ function eventRewardAwaiting(owner){return !!owner&&(eventRewardNeedsSync.has(ow
 function eventRewardBlocksSnow(owner){return !!owner&&(eventRewardAwaiting(owner)||eventRewardVisual?.owner===owner||eventRewardPending(owner).length>0);}
 function eventRewardConfirmSync(owner,generation){if(eventRewardNeedsSync.get(owner)===generation&&!eventRewardOutstanding(owner))eventRewardNeedsSync.delete(owner);}
 function eventRewardKey(owner,r){return "elflympics-event-snowball-reward-v1:"+owner+":"+r.kind+":"+r.source;}
-function eventRewardRows(owner){const rows=winterSnapshot(owner)?.event_rewards;const unique=new Map();for(const r of Array.isArray(rows)?rows:[]){if(!r||!["practice","official"].includes(r.kind)||!winterUUID(r.source)||!Number.isSafeInteger(r.amount)||r.amount!==(r.kind==="practice"?2:5))continue;unique.set(r.kind+":"+r.source,r);}return [...unique.values()];}
+function eventRewardRows(owner){const rows=winterSnapshot(owner)?.event_rewards;const unique=new Map();for(const r of Array.isArray(rows)?rows:[]){if(!r||!["practice","official","admin"].includes(r.kind)||!winterUUID(r.source)||!Number.isSafeInteger(r.amount)||(r.kind==="admin"?(r.amount<1||r.amount>10000):r.amount!==(r.kind==="practice"?2:5)))continue;unique.set(r.kind+":"+r.source,r);}return [...unique.values()];}
 function eventRewardPending(owner){return eventRewardRows(owner).filter(r=>!giftSeen(eventRewardKey(owner,r)));}
 function eventRewardTotal(rows){return rows.reduce((n,r)=>n+r.amount,0);}
 function eventRewardSafe(owner,active=false){
@@ -392,7 +392,7 @@ async function eventRewardPump(){
  const visual={owner,rows,total,overlay:null};eventRewardVisual=visual;
  const valid=()=>eventRewardVisual===visual&&eventRewardSafe(owner,true);
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
- const cover=document.createElement("div");cover.className="event-snowball-reward";cover.setAttribute("role","status");cover.setAttribute("aria-label",total+" snowballs earned");cover.style.cssText="position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;touch-action:none;overflow:hidden;pointer-events:auto;background:transparent;";
+ const cover=document.createElement("div");cover.className="event-snowball-reward";cover.setAttribute("role","status");cover.setAttribute("aria-label",total+" snowballs added");cover.style.cssText="position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;touch-action:none;overflow:hidden;pointer-events:auto;background:transparent;";
  const stage=document.createElement("div");stage.style.cssText="position:relative;display:grid;place-items:center;width:clamp(104px,32vw,160px);aspect-ratio:1;isolation:isolate;pointer-events:none;";
  const img=document.createElement("img");img.src="./assets/elflympics-ui/snowball-icon.png";img.alt="";img.style.cssText="width:100%;height:100%;object-fit:contain;grid-area:1/1;filter:drop-shadow(0 3px 12px #fff9);";
  const number=document.createElement("strong");number.textContent="+"+total;number.style.cssText="grid-area:1/1;z-index:1;font:750 clamp(28px,9vw,44px)/1 Fredoka,system-ui,sans-serif;color:#173e2b;text-shadow:0 1px 2px #fff;";stage.append(img,number);
