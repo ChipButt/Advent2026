@@ -2517,7 +2517,23 @@ function setInvadersRaceHeader(active){
  if(active){$("invadersRaceScore").textContent="0";$("invadersRaceLives").textContent="♥ ♥ ♥";}
 }
 const raceViewportWidths=Object.freeze({"north-pole-pizzeria":1040,"jigsaw":820,"tiny-ski-run":430,"word-salad":650,"santa-invaders":540,"christmas-potion-sort":960,"snowy-sweets":900,"workshop-watch":480,"christmas-dash":540,"ice-links":870,"snowball-knockdown":560,"festive-blocks":520,"santas-sorting-shift":460,"fourfold":720,"snowy-crossing":500,"santas-arrow-escape":900,"block-breaker":820,"snow-shoveller":960,"gift-bubble-shooter":900,"santa-letter-sort":600,"chimney-drop-in":480,"present-stack":520,"shift-in-maze":1050,"christmas-village-hunt":1200});
-function focusRaceGameplay(r){if(state.race===r&&!r.done&&!sharedSettings&&!raceHelp&&window.matchMedia("(pointer:fine)").matches)try{const frame=$("raceFrame");if(r.game.key==="chimney-drop-in"){frame.focus({preventScroll:true});frame.contentDocument?.getElementById("world")?.focus({preventScroll:true});}else frame.contentWindow?.focus();}catch(_){}}
+function focusRaceGameplay(r){if(state.race===r&&!r.done&&!sharedSettings&&!raceHelp&&(window.matchMedia("(pointer:fine)").matches||(r.game.key==="santa-invaders"&&window.matchMedia("(any-pointer:fine)").matches)))try{const frame=$("raceFrame");if(r.game.key==="chimney-drop-in"){frame.focus({preventScroll:true});frame.contentDocument?.getElementById("world")?.focus({preventScroll:true});}else if(r.game.key==="santa-invaders"){frame.focus({preventScroll:true});frame.contentWindow?.focus();const canvas=frame.contentDocument?.getElementById("game");if(canvas){canvas.tabIndex=-1;canvas.focus({preventScroll:true});}}else frame.contentWindow?.focus();}catch(_){}}
+// Snowball Defence: the official confirmation may leave desktop focus in the host.
+// Route only gameplay keys from the parent to the existing game input handlers.
+function invadersRaceKey(e,down){
+ const r=state.race,key=e.key?.toLowerCase();
+ if(!r||r.game.key!=="santa-invaders"||r.done||r.celebrating||r.exitConfirmPending||sharedSettings||raceHelp||!$("raceLoading").hidden||!$("raceDialog").open||e.altKey||e.ctrlKey||e.metaKey||!["arrowleft","arrowright","a","d"," "].includes(key))return;
+ if(e.target?.closest?.("input,textarea,select,[contenteditable]:not([contenteditable=false])"))return;
+ if(Array.from(document.querySelectorAll("dialog[open]")).some(d=>d!==$("raceDialog")))return;
+ const doc=$("raceFrame").contentDocument,overlay=doc?.getElementById("overlay");
+ if(!doc?.defaultView||!overlay||(down&&overlay.classList.contains("show")))return;
+ e.preventDefault();
+ e.stopPropagation();
+ doc.dispatchEvent(new doc.defaultView.KeyboardEvent(down?"keydown":"keyup",{key:e.key,code:e.code,repeat:!!e.repeat,bubbles:true,cancelable:true}));
+}
+document.addEventListener("keydown",e=>invadersRaceKey(e,true),true);
+document.addEventListener("keyup",e=>invadersRaceKey(e,false),true);
+window.addEventListener("blur",()=>{const r=state.race;if(r?.game.key!=="santa-invaders"||r.done)return;const doc=$("raceFrame").contentDocument;if(!doc?.defaultView)return;for(const key of ["ArrowLeft","ArrowRight"," "])doc.dispatchEvent(new doc.defaultView.KeyboardEvent("keyup",{key,bubbles:true}));});
  // Desktop arrows can land in the parent dialog (especially after a settings click).
  // Forward only Event 21 steering keys while its race is active.
  function chimneyRaceKey(e,down){
