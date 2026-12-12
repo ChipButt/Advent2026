@@ -478,8 +478,32 @@ function openGardenLayoutEditor(){
  for(const key of defaultOrder){const b=objects[key].getBBox();baseBoxes[key]={x:b.x,y:b.y,w:Math.max(1,b.width),h:Math.max(1,b.height)}}
  const defaultTransform=()=>({dx:0,dy:0,sx:1,sy:1});
  function fresh(){return {order:[...defaultOrder],items:Object.fromEntries(defaultOrder.map(k=>[k,defaultTransform()]))}}
- const key='elflympics-garden-layout-editor-v1';
- let data={version:1,profiles:{mobile:fresh(),desktop:fresh()}},mode='mobile',selected='house',preview=false,gesture=null;
+ // Owner's approved mobile composition. Fit the same foreground arrangement to the shorter, wider desktop stage.
+ const mobileSeed=fresh();
+ Object.assign(mobileSeed.items,{
+ house:{dx:8.621,dy:9.39,sx:1,sy:1},
+ tree:{dx:-14.17,dy:-3.685,sx:1.192,sy:1.192},
+ mound1:{dx:-96.009,dy:29.733,sx:1,sy:1},
+ mound2:{dx:-59.155,dy:7.46,sx:1,sy:1},
+ mound3:{dx:-70.538,dy:17.101,sx:1,sy:1},
+ player:{dx:-8.076,dy:73.553,sx:1,sy:1},
+ noticeboard:{dx:-72.641,dy:-43.199,sx:1.81,sy:1.81}
+ });
+ const desktopSeed=fresh(),foreground=['house','tree','mound1','mound2','mound3','player','noticeboard'];
+ const mobileRects=foreground.map(k=>{const b=baseBoxes[k],t=mobileSeed.items[k];return {k,x:b.x+t.dx,y:b.y+t.dy,w:b.w*t.sx,h:b.h*t.sy}});
+ const left=Math.min(...mobileRects.map(b=>b.x)),right=Math.max(...mobileRects.map(b=>b.x+b.w)),top=Math.min(...mobileRects.map(b=>b.y)),bottom=Math.max(...mobileRects.map(b=>b.y+b.h));
+ const [vx,vy,vw,vh]=profiles.desktop.viewBox;
+ const fit=Math.min(1,(vh-24)/Math.max(1,bottom-top),(vw-32)/Math.max(1,right-left));
+ const spread=Math.max(fit,Math.min(1.45,(vw-32)/Math.max(1,right-left)));
+ const rounded=n=>Math.round(n*1000)/1000;
+ for(const r of mobileRects){const b=baseBoxes[r.k],t=mobileSeed.items[r.k],w=r.w*fit,h=r.h*fit;
+ const x=vx+vw/2+(r.x+r.w/2-(left+right)/2)*spread-w/2;
+ const y=vy+vh/2+(r.y+r.h/2-(top+bottom)/2)*fit-h/2;
+ desktopSeed.items[r.k]={dx:rounded(x-b.x),dy:rounded(y-b.y),sx:rounded(t.sx*fit),sy:rounded(t.sy*fit)};
+ }
+ const seeds={mobile:mobileSeed,desktop:desktopSeed};
+ const key='elflympics-garden-layout-editor-v1-owner-layout-20261212';
+ let data={version:1,profiles:structuredClone(seeds)},mode='desktop',selected='house',preview=false,gesture=null;
  function validate(v){if(v?.version!==1||!v.profiles)throw Error('Expected layout editor V1 JSON');const out={version:1,profiles:{}};for(const m of Object.keys(profiles)){const p=v.profiles[m];if(!p?.items||!Array.isArray(p.order)||p.order.length!==defaultOrder.length||new Set(p.order).size!==defaultOrder.length||p.order.some(k=>!objects[k]))throw Error('Invalid '+m+' layers');const items={};for(const k of defaultOrder){const t=p.items[k];if(!t||!['dx','dy','sx','sy'].every(f=>Number.isFinite(t[f]))||t.sx<.05||t.sy<.05||t.sx>20||t.sy>20||Math.abs(t.dx)>5000||Math.abs(t.dy)>5000)throw Error('Invalid '+k+' transform');items[k]={dx:t.dx,dy:t.dy,sx:t.sx,sy:t.sy}}out.profiles[m]={order:[...p.order],items}}return out}
  try{const saved=localStorage.getItem(key);if(saved)data=validate(JSON.parse(saved))}catch{}
  const profile=()=>data.profiles[mode],round=n=>Math.round(n*1000)/1000;
@@ -506,8 +530,8 @@ function openGardenLayoutEditor(){
  E('glePreview').onclick=()=>{preview=!preview;E('glePreview').classList.toggle('active',preview);E('glePreview').textContent=preview?'Edit layout':'Preview';draw()};
  function order(dir){const a=profile().order,i=a.indexOf(selected),j=i+dir;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];draw();persist()}
  E('gleBack').onclick=()=>order(-1);E('gleFront').onclick=()=>order(1);
- E('gleResetItem').onclick=()=>{profile().items[selected]=defaultTransform();draw();persist()};
- E('gleReset').onclick=()=>{if(confirm('Reset the '+mode+' layout?')){data.profiles[mode]=fresh();draw();persist()}};
+ E('gleResetItem').onclick=()=>{profile().items[selected]={...seeds[mode].items[selected]};draw();persist()};
+ E('gleReset').onclick=()=>{if(confirm('Reset the '+mode+' layout?')){data.profiles[mode]=structuredClone(seeds[mode]);draw();persist()}};
  E('gleCopy').onclick=async()=>{persist();try{await navigator.clipboard.writeText(json.value);status.textContent='Both layouts copied.'}catch{json.focus();json.select();status.textContent='Select and copy the JSON.'}};
  E('gleImport').onclick=()=>{try{data=validate(JSON.parse(json.value));draw();persist();status.textContent='Both layouts imported.'}catch(e){status.textContent=e.message}};
  new ResizeObserver(draw).observe(stage);switchMode(mode);
