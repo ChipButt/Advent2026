@@ -78,13 +78,13 @@ async function raster(svg){
 async function prepareElf(p){
  if(p.poses)return;
  // Keep at most three complete pose caches; snow contacts remain in lightweight state.
- const cached=roster.filter(q=>q!==p&&q.poses);while(cached.length>=3){const old=cached.shift();delete old.poses;delete old.snowPoses;delete old.snowLayers;delete old.mask;}
+ const cached=roster.filter(q=>q!==p&&q.poses);while(cached.length>=3){const old=cached.shift();delete old.poses;delete old.snowPoses;delete old.snowCanvas;delete old.mask;}
  const base=ElfAvatar.playtestPose(p.cfg,1,0,p.flag).replace(/<ellipse class="elf-podium-contact"[^>]*\/>/,"");
  const minY=Number(base.match(/viewBox="0 (-?[\d.]+) 320 492"/)?.[1]);if(!Number.isFinite(minY))throw Error("Unexpected avatar viewBox");
  const left=pivot(base,"elf-free-arm");
  p.pivots={arm:p.cfg.held?{x:320-left.x,y:left.y}:pivot(base,"elf-other-arm"),left,head:pivot(base,"elf-head-motion"),body:pivot(base,"elf-reaction")};
  p.poses=await Promise.all(POSES.map(async (spec,i)=>{const svg=i===0?base:ElfAvatar.playtestPose(p.cfg,spec.expr,spec.eyes,p.flag).replace(/<ellipse class="elf-podium-contact"[^>]*\/>/,"");const art=poseSvg(svg,spec),mask=await raster(art);return {...mask,minY,art,spec};}));
- p.eyes={gap:Number(base.match(/data-eye-gap="([^"]+)"/)?.[1])||24,y:Number(base.match(/data-eye-y="([^"]+)"/)?.[1])||151,eyewear:Number(base.match(/data-eyewear="([^"]+)"/)?.[1])||0};p.mask=p.poses[0];p.snowPoses=new Map();p.snowLayers=new Map();
+ p.eyes={gap:Number(base.match(/data-eye-gap="([^"]+)"/)?.[1])||24,y:Number(base.match(/data-eye-y="([^"]+)"/)?.[1])||151,eyewear:Number(base.match(/data-eyewear="([^"]+)"/)?.[1])||0};p.mask=p.poses[0];p.snowCanvas=makeCanvas(MW,MH);p.snowPoses=new Map();
 }
 function rotateAround(pt,pivot,angle){
  if(!angle)return {x:pt.x,y:pt.y};
@@ -119,16 +119,9 @@ function clump(ctx,x,y,rx,ry,seed){
 }
 function topEdge(mask,x,min,max){for(let y=min;y<max;y++)if(at(mask,x,y)&&at(mask,x,y+4))return y;return null;}
 function snowForPose(p,pose){
- const cached=p.snowPoses.get(pose);
- if(cached?.splats===p.splats)return cached.canvas;
- // Keep a small LRU of unmasked layers. Adding a hit only draws the new
- // clumps where the old hit list is still a prefix (never after a wipe).
- let layers=p.snowLayers.get(pose);
- if(!layers||layers.splats.length>p.splats.length||!layers.splats.every((spot,i)=>spot===p.splats[i])){
-  layers={main:makeCanvas(MW,MH),flecks:makeCanvas(MW,MH),splats:[]};
- }
- const ctx=layers.main.getContext("2d"),fctx=layers.flecks.getContext("2d"),mask=p.poses[pose];
- for(const spot of p.splats.slice(layers.splats.length)){
+ if(p.snowPoses.has(pose))return p.snowPoses.get(pose);
+ const canvas=makeCanvas(MW,MH),ctx=canvas.getContext("2d"),flecks=makeCanvas(MW,MH),fctx=flecks.getContext("2d"),mask=p.poses[pose];
+ for(const spot of p.splats){
   const pt=posedSpot(p,spot,pose),rand=rng(spot.seed),size=26+rand()*7;
   clump(ctx,pt.x,pt.y,size,size*.75,spot.seed);
   for(let j=0;j<5;j++){const a=rand()*Math.PI*2,d=size*(.35+rand()*.42),x=pt.x+Math.cos(a)*d,y=pt.y+Math.sin(a)*d,rx=6+rand()*8,ry=4+rand()*7;clump(ctx,x,y,rx,ry,spot.seed+j*77+17);}
@@ -136,30 +129,31 @@ function snowForPose(p,pose){
  }
  // The transient impact burst is separate. Clip all settled snow (including
  // flecks and clump shadows) to the exact silhouette of this moving pose.
- layers.splats=p.splats;p.snowLayers.delete(pose);p.snowLayers.set(pose,layers);
- while(p.snowLayers.size>8)p.snowLayers.delete(p.snowLayers.keys().next().value);
- const canvas=cached?.canvas||makeCanvas(MW,MH),out=canvas.getContext("2d");
- out.clearRect(0,0,MW,MH);out.drawImage(layers.main,0,0);out.drawImage(layers.flecks,0,0);
- out.globalCompositeOperation="destination-in";out.drawImage(mask.canvas,0,0);
- out.globalCompositeOperation="source-over";
+ ctx.drawImage(flecks,0,0);
+ ctx.globalCompositeOperation="destination-in";ctx.drawImage(mask.canvas,0,0);
+ ctx.globalCompositeOperation="source-over";
  // Impact poses briefly cover the eyes; settled snow exposes the actual moving eyes again.
  if(!p.eyes.eyewear&&!(pose>=7&&pose<=12)){
-  out.globalCompositeOperation="destination-out";
-  for(const side of [-1,1]){const eye=posedSpot(p,{x:160+side*p.eyes.gap,y:p.eyes.y-p.mask.minY,part:"head"},pose);out.beginPath();out.ellipse(eye.x,eye.y,14,12,((POSES[pose].head||0)+(POSES[pose].body||0))*Math.PI/180,0,Math.PI*2);out.fill();}
-  out.globalCompositeOperation="source-over";
+  ctx.globalCompositeOperation="destination-out";
+  for(const side of [-1,1]){const eye=posedSpot(p,{x:160+side*p.eyes.gap,y:p.eyes.y-p.mask.minY,part:"head"},pose);ctx.beginPath();ctx.ellipse(eye.x,eye.y,14,12,((POSES[pose].head||0)+(POSES[pose].body||0))*Math.PI/180,0,Math.PI*2);ctx.fill();}
+  ctx.globalCompositeOperation="source-over";
  }
- canvas.className="snowLayer";p.snowPoses.set(pose,{splats:p.splats,canvas});return canvas;
+ p.snowPoses.set(pose,canvas);return canvas;
 }
-function refreshSnow(p){if(!p.mask)return;p.snowPoses.clear();p.snowLayers.clear();}
+function refreshSnow(p){if(!p.mask)return;p.snowPoses.clear();p.snowCanvas=snowForPose(p,0);}
 function hitData(p,pt){
  const rest=contactRest(p,pt);const x=clamp(rest.x,0,320),y=clamp(rest.y,0,492);
  return {x,y,part:rest.part,seed:Math.max(0,9261+(p.splats.length+1)*193+Math.round(x)*13+Math.round(y)*29)};
 }
 function addSnow(p,pt,confirmed){
- const rest=confirmed||hitData(p,pt);p.snow=Math.min(99,p.snow+1);p.splats=[...p.splats,rest].slice(-60);return rest.part;
+ const rest=confirmed||hitData(p,pt);p.snow=Math.min(99,p.snow+1);p.splats.push(rest);if(p.splats.length>60)p.splats.shift();refreshSnow(p);return rest.part;
 }
-function snowOverlay(p,pose=0){return p.snow&&p.mask?snowForPose(p,pose):null;}
-function renderPortrait(host,p){host.innerHTML=ElfAvatar.portrait(p.cfg,p.flag,p.splats);host.snowRevision=p.splats;}
+function snowOverlay(p,portrait=false,pose=0){
+ if(!p.snow||!p.mask)return null;const c=makeCanvas(MW,portrait?320:MH);c.className="snowLayer";const ctx=c.getContext("2d");
+ if(portrait){ctx.beginPath();ctx.arc(160,160,153,0,Math.PI*2);ctx.clip();}
+ ctx.drawImage(snowForPose(p,portrait?0:pose),0,portrait?p.mask.minY:0);return c;
+}
+function renderPortrait(host,p){host.innerHTML=ElfAvatar.portrait(p.cfg,p.flag,p.splats);}
 function competitorOrder(){
  const recent=recentSenders.filter((i,n,a)=>a.indexOf(i)===n);
  return [...recent,...roster.map((_,i)=>i).filter(i=>!recent.includes(i))];
@@ -170,18 +164,11 @@ function competitorTile(i){
  
  const name=document.createElement("span");name.textContent=p.name;b.append(portrait,name);b.dataset.index=i;b.onclick=()=>{closePicker();select(i);};return b;
 }
-function updateCompetitorTile(b,i){
- const p=roster[i],portrait=b.firstElementChild;
- b.classList.toggle("active",i===selected);b.disabled=activeShots>0||loadingSelection;b.setAttribute("aria-pressed",String(i===selected));
- if(portrait.snowRevision!==p.splats)renderPortrait(portrait,p);
-}
 function rosterArrows(){
  const row=$("roster");$("rosterPrev").disabled=row.scrollLeft<=2;$("rosterNext").disabled=row.scrollLeft+row.clientWidth>=row.scrollWidth-2;
 }
 function renderRoster(reveal=false){
- const row=$("roster"),offset=row.scrollLeft,order=competitorOrder();
- if(row.children.length!==order.length||order.some((i,n)=>Number(row.children[n].dataset.index)!==i)){row.replaceChildren();for(const i of order)row.append(competitorTile(i));}
- else order.forEach((i,n)=>updateCompetitorTile(row.children[n],i));
+ const row=$("roster"),offset=row.scrollLeft,order=competitorOrder();row.replaceChildren();for(const i of order)row.append(competitorTile(i));
  $("selectedName").textContent=roster[selected].name;$("competitorCount").textContent="· "+roster.length+" elves";
  $("findCompetitor").disabled=activeShots>0||loadingSelection;
  row.scrollLeft=offset;
@@ -271,20 +258,16 @@ function targetAt(t,now){
  return {visible:rise>.015,wall:entry.wall,pose,x:w.x,foot,h:w.h,cover:crest(w,w.x),distance:w.distance,y:foot-w.h*.5};
 }
 function renderPose(p,pose){
- const elf=$("elf"),art=p.poses[pose];
- if(!art.node){const template=document.createElement("template");template.innerHTML=art.art;art.node=template.content.firstElementChild;}
- const snow=snowOverlay(p,pose);elf.replaceChildren(art.node);if(snow)elf.append(snow);currentPose=pose;
+ const elf=$("elf");elf.innerHTML=p.poses[pose].art;const snow=snowOverlay(p,false,pose);if(snow)elf.append(snow);currentPose=pose;
  const irritated=!p.eyes.eyewear&&p.splats.some(q=>q.part==="head"&&[-1,1].some(side=>Math.hypot(q.x-(160+side*p.eyes.gap),q.y+p.mask.minY-p.eyes.y)<42));
  const cycle=irritated?2.4:5.8,phase=(performance.now()/1000+selected*.71)%cycle;
  for(const eye of elf.querySelectorAll(".elf-eyelid")){eye.style.animationDuration=cycle+"s";eye.style.animationDelay="-"+phase+"s";if(pose>=7&&pose<=12)eye.style.animationName="none";}
 }
-let lastFoot=null;
 function positionTarget(now){
  if(!target)return;const q=targetAt(target,now),elf=$("elf");
  if(!q.visible){elf.style.visibility="hidden";currentWall=-1;return;}
  if(currentPose!==q.pose||currentWall!==q.wall)renderPose(roster[selected],q.pose);
- const geometryChanged=currentWall!==q.wall||lastFoot!==q.foot;
- currentWall=q.wall;elf.style.visibility="visible";if(!geometryChanged)return;lastFoot=q.foot;elf.style.left=q.x/360*100+"%";elf.style.top=q.foot/480*100+"%";
+ currentWall=q.wall;elf.style.visibility="visible";elf.style.left=q.x/360*100+"%";elf.style.top=q.foot/480*100+"%";
  elf.style.width=q.h*320/492/360*100+"%";elf.style.height=q.h/480*100+"%";
  // Clip exactly at the top of the wall, even while ducking.
  const w=WALLS[q.wall],half=q.h*320/492/2,points=["0% 0%","100% 0%"];
@@ -298,7 +281,7 @@ function resetPosition(){if(activeShots||!masksReady)return;cancelGesture();targ
 async function select(i){
  if(activeShots||loadingSelection||!masksReady||!roster[i])return;
  cancelGesture();if(i===selected){renderRoster(true);return;}
- loadingSelection=true;masksReady=false;target=null;roster[selected].snowLayers?.clear();$("elf").style.visibility="hidden";selected=i;renderRoster(true);setStatus("Loading…");
+ loadingSelection=true;masksReady=false;target=null;$("elf").style.visibility="hidden";selected=i;renderRoster(true);setStatus("Loading…");
  try{await prepareElf(roster[i]);masksReady=true;loadingSelection=false;renderRoster(true);resetPosition();}
  catch(e){loadingSelection=false;setStatus("Unable to load elf. Please reopen.");console.error(e);}
 }
@@ -328,55 +311,41 @@ function hitAt(t,p,ball,now){
 function wallAt(ball){return [...WALLS].reverse().find(w=>Math.abs(ball.x-w.x)<=w.width/2+5&&ball.y>=crest(w,ball.x)&&ball.y<=w.top+w.height); }
 function flightPoint(landing,u){const carry=Math.hypot(landing.x-origin.x,landing.y-origin.y);return {x:origin.x+(landing.x-origin.x)*u,y:origin.y+(landing.y-origin.y)*u-Math.sin(Math.PI*u)*Math.min(54,carry*.19)};}
 function contactPoint(t,contact,now){const q=targetAt(t,now);if(!q.visible||q.wall!==contact.wall)return null;const scale=q.h/MH;return {x:q.x+(contact.x-MW/2)*scale,y:q.foot-q.h+contact.y*scale};}
-function launch(v){
+async function launch(v){
  if(!v||!masksReady||!target||wallet<=0||activeShots)return;
  activeShots++;renderRoster();
- const shotPlayer=selected,shotTarget=target,shotId=live?shotUUID():null,p=roster[shotPlayer];
- const landing=endPoint(v),start=performance.now(),duration=clamp(450+v.range*1.15,480,920);
- // Start the same reservation immediately, but do not block local flight.
- // The wallet is still server-authoritative and a second throw stays locked.
- let reservationError=null;
- const reservation=live?shotRequest("reserve",shotId,{target:p.id}).then(r=>{
-  if(!Number.isSafeInteger(r.balance)||r.balance<0)throw Error("Balance unavailable");
-  wallet=r.balance;renderWallet();return true;
- }).catch(err=>{reservationError=err;return false;}):Promise.resolve(true);
- if(!live)wallet--;
+ const shotPlayer=selected,shotTarget=target,shotId=live?shotUUID():null;
+ if(live){
+  try{const r=await shotRequest("reserve",shotId,{target:roster[shotPlayer].id});if(!Number.isSafeInteger(r.balance)||r.balance<0)throw Error("Balance unavailable");wallet=r.balance;}
+  catch(err){activeShots=Math.max(0,activeShots-1);renderRoster();renderWallet();setStatus(err.message||"Could not throw. Please try again.");return;}
+ }else wallet--;
  throwCount++;renderWallet();
+ for(const button of $("roster").children)button.disabled=true;$("findCompetitor").disabled=true;
  $("trail").setAttribute("d","");setStatus("");
+ const landing=endPoint(v),start=performance.now(),duration=clamp(450+v.range*1.15,480,920);
  const ball=$("projectile").cloneNode(true);ball.removeAttribute("id");ball.setAttribute("visibility","visible");$("shots").append(ball);
  ball.setAttribute("transform","translate("+origin.x+" "+origin.y+") scale(1.8)");
  let arrived=false;
- const unlock=()=>{activeShots=Math.max(0,activeShots-1);renderRoster();renderWallet();};
- const failReserve=()=>{throwCount--;unlock();setStatus(reservationError?.message||"Could not throw. Please try again.");};
  function frame(now){
-  if(reservationError){ball.remove();failReserve();return;}
   const u=clamp((now-start)/duration,0,1),pt=flightPoint(landing,u),scale=1.8-1.40*u;
   ball.setAttribute("transform","translate("+pt.x+" "+pt.y+") scale("+scale+")");
   if(u<1){requestAnimationFrame(frame);return;}
   if(arrived)return;arrived=true;
-  const contact=hitAt(shotTarget,p,landing,now);
+  const contact=hitAt(shotTarget,roster[shotPlayer],landing,now);
   const reason=wallAt(landing)?"Hit the snow wall":"Off target";
   const where=contact?(contactPoint(shotTarget,contact,now)||landing):landing;
   if(contact)ball.setAttribute("transform","translate("+where.x+" "+where.y+") scale(.40)");
+  // Render the ball at the contact point before switching to the splat.
   requestAnimationFrame(async impactNow=>{
    ball.remove();
-   if(reservationError){failReserve();return;}
    const spot=contact?(contactPoint(shotTarget,contact,impactNow)||where):where;
-   const confirmed=contact?hitData(p,contact):null;
-   if(!live){activeShots=Math.max(0,activeShots-1);impact({hit:!!contact,contact,reason,confirmed},spot.x,spot.y,shotPlayer);return;}
-   // Paint the hit now, but keep the prior local state until the same
-   // reserve + resolve transaction is confirmed. No extra RPCs or polling.
-   const before={splats:p.splats,snow:p.snow,reaction:shotTarget.reaction};
-   const burst=impact({hit:!!contact,contact,reason,confirmed},spot.x,spot.y,shotPlayer);
-   const rollback=()=>{if(!contact)return;hitCount--;p.splats=before.splats;p.snow=before.snow;shotTarget.reaction=before.reaction;burst?.remove();if(playerStillHere())showTarget();};
-   const playerStillHere=()=>selected===shotPlayer&&target===shotTarget;
-   if(!await reservation){rollback();failReserve();return;}
-   try{
-    const r=await shotRequest("resolve",shotId,{hit:confirmed});
-    if(r.landed!==true&&contact){rollback();setStatus(reason==="Hit the snow wall"?"Blocked!":"Missed!");}
-    unlock();
-    if(wallet<=0)setStatus($("status").textContent+" · No snowballs left");
-   }catch(err){rollback();unlock();setStatus(err.message||"Shot awaiting confirmation. Reconnecting…");}
+   let landed=!!contact,confirmed=null;
+   if(live){
+    try{confirmed=contact?hitData(roster[shotPlayer],contact):null;const r=await shotRequest("resolve",shotId,{hit:confirmed});landed=r.landed===true&&!!contact;}
+    catch(err){activeShots=Math.max(0,activeShots-1);renderRoster();renderWallet();setStatus(err.message||"Shot awaiting confirmation. Reconnecting…");return;}
+   }
+   activeShots=Math.max(0,activeShots-1);
+   impact({hit:landed,contact,reason,confirmed},spot.x,spot.y,shotPlayer);
   });
  }requestAnimationFrame(frame);
 }
@@ -448,13 +417,13 @@ function impact(result,x,y,player){
   setStatus("Direct hit!");
  }else setStatus(result.reason==="Hit the snow wall"?"Blocked!":"Missed!");
  if(wallet<=0&&!activeShots)setStatus((result.hit?"Direct hit!":result.reason==="Hit the snow wall"?"Blocked!":"Missed!")+" · No snowballs left");
- const visible=x>=0&&x<=360&&y>=0&&y<=480;let burst=null;
+ const visible=x>=0&&x<=360&&y>=0&&y<=480;
  if(visible&&(result.hit||result.reason==="Hit the snow wall")){
-  burst=document.createElementNS("http://www.w3.org/2000/svg","g"),rand=rng(throwCount*141+hitCount*97),count=result.hit?12:5;
+  const burst=document.createElementNS("http://www.w3.org/2000/svg","g"),rand=rng(throwCount*141+hitCount*97),count=result.hit?12:5;
   burst.innerHTML=Array.from({length:count},(_,i)=>{const a=i/count*Math.PI*2,r=(result.hit?5:3)+rand()*(result.hit?9:5),size=1+rand()*(result.hit?2:1.4);return '<circle cx="'+(x+Math.cos(a)*r)+'" cy="'+(y+Math.sin(a)*r)+'" r="'+size+'" fill="#f8fdff" stroke="#afd0de" stroke-width=".35" opacity=".95"/>';}).join("");
   $("burst").append(burst);setTimeout(()=>burst.remove(),200);
  }
- renderRoster();renderWallet();return burst;
+ renderRoster();renderWallet();
 }
 function startThrowTutorial(){
  const svg=$("aimReticle").parentNode,ns="http://www.w3.org/2000/svg",finger=document.createElementNS(ns,"g");
