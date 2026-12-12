@@ -369,7 +369,7 @@ function renderShop(c){c.className='village-content';c.replaceChildren();const t
 
 $('directory').onclick=()=>{if(placing)leavePlacement(false);openDirectory()};$('close').onclick=()=>{if($('overlay').classList.contains('inline-editor'))exitZoom();else closePanel()};$('overlay').onclick=e=>{if(e.target===$('overlay'))closePanel()};document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(placing)leavePlacement(true);else if(villageMode&&$('overlay').hidden)villageBack();else if(!$('overlay').hidden&&!$('overlay').classList.contains('inline-editor'))closePanel();else if(zoomZone)exitZoom();else closePanel()}});$('actions').onclick=e=>{let a=e.target.closest('button')?.dataset.action;if(!a)return;({house:openHouse,tree:openTree,elf:openElf,pet:openPet,inbox:openInbox,directory:openDirectory,gift:openGift,home:()=>visit('me'),finish:()=>{placing=null;render()},throw:()=>{if(!state.balance)return notify('No snowballs left');openZone('snow');}}[a])?.()};
 
-const villagePending=new Map();let villageSeq=0,villageStandings=[],villageLoaded=false,villageStoreFrame=null,lastCottage="",cottageWrites=Promise.resolve(),shopMine=false,companionEditFromCottage=false;
+const villagePending=new Map();let villageSeq=0,villageStandings=[],villageLoaded=false,villageStoreFrame=null,lastCottage="",cottageWrites=Promise.resolve(),cottageWritesPending=0,shopMine=false,companionEditFromCottage=false;
 function villageRequest(method,args={}){
  if(parent===window)return Promise.reject(Error("Open the Village from your Elflympics account."));
  const id="v-"+(++villageSeq)+"-"+Date.now();
@@ -391,7 +391,7 @@ save=function(){
  if(!villageLoaded||current!=="me")return;
  const design=cottageDesign(),serialized=JSON.stringify(design);
  if(lastCottage===serialized)return;lastCottage=serialized;
- cottageWrites=cottageWrites.catch(()=>{}).then(()=>villageRequest("cottage",{p_design:design})).catch(e=>{lastCottage="";notify("Cottage save failed: "+e.message);});
+ cottageWritesPending++;cottageWrites=cottageWrites.catch(()=>{}).then(()=>villageRequest("cottage",{p_design:design})).catch(e=>{lastCottage="";notify("Cottage save failed: "+e.message);}).finally(()=>{cottageWritesPending--;});
 };
 openElf=function(){parent.postMessage({type:"elf-village-request",method:"edit-elf"},location.origin);};
 openPet=function(){if(current!=='me'||!plot().companion)return;companionEditFromCottage=true;shopMine=true;showVillage('shop');};
@@ -566,6 +566,7 @@ function openGardenLayoutEditor(){
  E('gleImport').onclick=()=>{try{data=validate(JSON.parse(json.value));draw();persist();status.textContent='Both layouts imported.'}catch(e){status.textContent=e.message}};
  new ResizeObserver(draw).observe(stage);switchMode(mode);
 }
+window.ElfVillageUpdateSafe=()=>!!villageLoaded&&!villagePending.size&&!cottageWritesPending&&lastCottage!==''&&!placing&&!movingDecoration&&!drag&&!lightDraft.length&&!shotBusy&&zoomZone!=='snow'&&!retailBusy&&!villageStoreFrame;
 if(new URLSearchParams(location.search).get('layout')==='1'&&window===parent)openGardenLayoutEditor();else{render();measureGardenReference();void connectVillage();}
 
 
