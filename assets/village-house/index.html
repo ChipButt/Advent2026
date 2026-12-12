@@ -343,7 +343,7 @@ renderShop=function(c){
  const f=document.createElement("iframe");f.title="Adoption Center and companion wardrobe";f.style.cssText="flex:1;min-height:0;width:100%;border:0;background:#e7eee9";f.src="../companion-rig/index.html?store=1&connected=1"+(shopMine?"&tab=mine":"");c.append(f);villageStoreFrame=f;shopMine=false;
 };
 const previousShow=showVillage;
-showVillage=function(view){villageStoreFrame=null;$("villageContent").style.padding="";previousShow(view);};
+showVillage=function(view){villageStoreFrame?.remove();villageStoreFrame=null;$("villageContent").style.padding="";previousShow(view);};
 const previousLeave=leaveVillage;
 leaveVillage=function(){villageStoreFrame?.remove();villageStoreFrame=null;$("villageContent").style.padding="";previousLeave();};
 async function connectVillage(){
