@@ -11,10 +11,17 @@ edit('admin/index.html',s=>s.replaceAll('https://advent2026.chipinworks.co.uk/',
 edit('assets/elflympics-ui/notifications.js',s=>s.replace('const API="https://elflympics-push.goldplushighdefinition.workers.dev";','const API="";').replace('async function call(path,data){','async function call(path,data){throw Error("Workshop push service is not configured");/*').replace('return result}','return result*/}').replace('async function init(force=false){','async function init(force=false){\n  unsupported="Workshop push service is not configured.";loaded=true;enabled=false;paint();return;'));
 edit('index.html',s=>s.replaceAll('https://advent2026.chipinworks.co.uk/',origin+'/').replace('<title>Elflympics 2026 · North Pole Winter Championship</title>','<title>Elflympics Workshop</title>').replace('name="apple-mobile-web-app-title" content="Elflympics"','name="apple-mobile-web-app-title" content="Elflympics Workshop"').replace('manifest.webmanifest?v=3','manifest.webmanifest?v=workshop-1').replace('config.js?v=live-test-1','config.js?v=isolated-workshop-1'));
 edit('manifest.webmanifest',s=>{const m=JSON.parse(s);m.name='Elflympics Workshop';m.short_name='Elflympics Workshop';m.id='./';return JSON.stringify(m,null,2)+'\n';});
+edit('app.js',s=>{const point='boot().catch(e=>toast(e.message)).finally(installReleaseChecks);';if(!s.includes(point))throw Error('Village boot anchor missing');return s.replace(point,fs.readFileSync('assets/village-house/app-bridge.source.js','utf8')+'\n'+point);});
 require('./build-release.cjs');
 const out='workshop-dist';fs.mkdirSync(out,{recursive:true});
 const allowed=p=>!/(?:^|\/)(?:\.git|elf-awards-source)(?:\/|$)|\.(?:md|sql|ts|bin)$/i.test(p);
 for(const dir of ['assets','games','admin','auth'])fs.cpSync(dir,path.join(out,dir),{recursive:true,filter:allowed});
 for(const p of fs.readdirSync('.'))if(fs.statSync(p).isFile()&&(/^[^/]+\.(?:html|js|mjs|css|json|webmanifest|png|svg|ico|webp|woff2?)$/i.test(p)||p==='_headers'))fs.copyFileSync(p,path.join(out,p));
+// Pin the preview's rig models into the static deployment, never fetch them during gameplay.
+for(const model of ['fox.glb','owl.glb']){
+ const target=path.join(out,'assets','companion-rig',model);
+ cp.execFileSync('curl',['--fail','--silent','--show-error','--location','--max-time','90','--output',target,'https://elflympics-3d-companion-preview.goldplushighdefinition.workers.dev/'+model],{stdio:'inherit'});
+ const bytes=fs.readFileSync(target);if(bytes.length<20||bytes.length>25*1024*1024||bytes.toString('ascii',0,4)!=='glTF'||bytes.readUInt32LE(8)!==bytes.length)throw Error('Invalid companion model '+model);
+}
 fs.appendFileSync(path.join(out,'_headers'),'\n/*\n  X-Robots-Tag: noindex, nofollow\n');
 console.log('Isolated workshop runtime built; production resources excluded.');
