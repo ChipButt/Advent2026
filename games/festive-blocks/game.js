@@ -282,5 +282,31 @@ document.getElementById('restartButton').addEventListener('click',function(){set
 document.getElementById('playAgainButton').addEventListener('click',newGame);
 
 board=emptyBoard();refillTray();settingsHighScore.textContent=String(high);requestAnimationFrame(loop);
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.wait(180);const i=tray.findIndex(p=>!p.used);if(i<0)throw Error("No block");const b=bounds(tray[i].cells),r=0,c=0,sx=SLOT_X[i]+SLOT_W/2,sy=TRAY_Y+SLOT_H/2,ex=BOARD_X+c*STEP+(b.w*STEP-STEP)/2+CELL/2,ey=BOARD_Y+r*STEP+(b.h*STEP-STEP)/2+CELL/2+66;const pt=(x,y)=>d.at(x,y-viewTop,W,viewHeight,canvas);board=Array.from({length:BOARD_N},()=>Array(BOARD_N).fill(0));const missing=new Set(tray[i].cells.filter(p=>p[1]===0).map(p=>p[0]));for(let j=0;j<BOARD_N;j++)if(!missing.has(j))board[0][j]=tray[i].color;draw();await d.say("Touch a block in the tray and keep your finger down.",pt(sx,sy));await d.say("Drag the block into the empty space to finish the row.",pt(ex,ey));await d.gesture(canvas,pt(sx,sy),pt(ex,ey),700);await d.wait(650);if(board[0].some(Boolean))throw Error("Row clear not demonstrated");await d.say("The whole row disappears when you fill it. That's how you make more space and earn points!");});
+if(demo&&window.ElfDemo)window.ElfDemo.run(async d=>{
+ await d.wait(180);
+ // A mixed-colour row and column, using the actual drag and clear engine.
+ board=emptyBoard();
+ tray=[
+  {cells:[[0,0],[1,0],[2,0]],color:'red',used:false},
+  {cells:[[0,0],[0,1],[0,2]],color:'blue',used:false},
+  {cells:[[0,0],[1,0],[0,1],[1,1]],color:'green',used:false}
+ ];
+ for(let c=3;c<BOARD_N;c++)board[0][c]=COLORS[(c-3)%COLORS.length];
+ for(let r=3;r<BOARD_N;r++)board[r][7]=COLORS[(r-2)%COLORS.length];
+ const pt=(x,y)=>d.at(x,y-viewTop,W,viewHeight,canvas);
+ const source=i=>pt(SLOT_X[i]+SLOT_W/2,TRAY_Y+SLOT_H/2);
+ const target=(i,r,c)=>{const b=bounds(tray[i].cells);return pt(BOARD_X+c*STEP+(b.w*STEP-STEP)/2+CELL/2,BOARD_Y+r*STEP+(b.h*STEP-STEP)/2+CELL/2+66);};
+ draw();
+ await d.say("Touch a block in the tray and keep your finger down.",source(0));
+ await d.say("Drag it into the gap to complete the row. Colours do not need to match!",target(0,0,0));
+ await d.gesture(canvas,source(0),target(0,0,0),700);
+ await d.wait(650);
+ if(board[0].some(Boolean))throw Error("Mixed-colour row clear not demonstrated");
+ await d.say("The whole row clears, even with different colours.");
+ await d.say("Fill a column with any colours in exactly the same way.",target(1,0,7));
+ await d.gesture(canvas,source(1),target(1,0,7),700);
+ await d.wait(650);
+ if(board.some(row=>row[7]))throw Error("Mixed-colour column clear not demonstrated");
+ await d.say("Complete rows or columns to earn points. No colour matching needed!");
+});
 })();
