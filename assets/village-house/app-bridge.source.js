@@ -3,24 +3,27 @@ function installVillage(){
  if(!conf.isolated)return;
  const main=document.querySelector(".app-shell > main"),nav=document.querySelector(".bottom-nav");if(!main||!nav)return;
  const host=document.createElement("section");host.id="villageView";host.className="view";host.hidden=true;host.setAttribute("aria-label","Elflympics Village");main.prepend(host);
- const cottageHero=document.createElement("div");cottageHero.className="clubhouse-banner workshop-cottage-hero";cottageHero.hidden=true;cottageHero.innerHTML='<div class="wrap clubhouse-heading"><div><h1>My Cottage</h1></div></div>';host.append(cottageHero);
+ const cottageHero=document.createElement("div");cottageHero.className="clubhouse-banner workshop-cottage-hero";cottageHero.hidden=true;cottageHero.innerHTML='<div class="wrap clubhouse-heading"><div><span class="clubhouse-kicker">NORTH POLE WINTER CHAMPIONSHIP</span><h1>My Cottage</h1><p id="cottageDate"></p></div></div>';host.append(cottageHero);
+ function syncCottageDate(){const date=new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/London"}).format(new Date());$("clubhouseDate").textContent=date;cottageHero.querySelector("#cottageDate").textContent=date;}
+ syncCottageDate();
+ const originalClubhouseRender=renderClubhouseEvent;renderClubhouseEvent=function(...args){const result=originalClubhouseRender.apply(this,args);syncCottageDate();return result;};
  const button=document.createElement("button");button.type="button";button.dataset.nav="village";button.innerHTML='<span class="nav-mark"><span class="elf-icon elf-icon--home" aria-hidden="true"></span></span><span class="nav-label">Village</span>';nav.prepend(button);
  const home=nav.querySelector('[data-nav="home"] .nav-label');if(home)home.textContent="Clubhouse";
  const style=document.createElement("style");style.textContent='body.village-main .app-shell{height:100dvh!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}body.village-main .app-shell>main{flex:1;min-height:0;overflow:hidden;padding:0!important;margin:0!important;display:flex;flex-direction:column}body.village-main .app-shell>.masthead{flex:none}body.village-main .bottom-nav{position:relative!important;inset:auto!important;flex:none;width:100%!important;margin:0!important;transform:none!important}body.village-main .app-shell>footer{display:none!important}body.village-main .app-shell,body.village-main .app-shell>main{width:100%!important;max-width:none!important;margin:0!important}#villageView{flex:1;min-width:0;max-width:none!important;min-height:0;display:flex;flex-direction:column;width:100%;overflow:hidden;margin:0!important;padding:0!important}#villageView[hidden]{display:none!important}#villageView iframe{width:100%;flex:1;min-height:0;border:0;display:block;background:#dce9ed}@media(max-width:600px){.bottom-nav [data-nav] .nav-mark{width:35px!important;height:35px!important}.bottom-nav [data-nav] .nav-label{font-size:9px!important}.bottom-nav [data-nav]{padding-inline:1px!important}}';document.head.append(style);
- const heroStyle=document.createElement("style");heroStyle.textContent='#villageView>.workshop-cottage-hero{flex:0 0 auto!important;flex-shrink:0!important;width:100%;background-image:linear-gradient(90deg,#3a2119b8 0%,#3a211966 32%,transparent 75%),url("./assets/elflympics-ui/clubhouse-banner.webp"),url("./assets/elflympics-village-desktop.avif")!important;background-size:cover!important;background-position:center!important;border-bottom-color:#a87945!important;color:#fff8e9!important}#villageView>.workshop-cottage-hero h1{color:#fff8e9!important;text-shadow:0 2px 4px #3a2119!important}#villageView>.workshop-cottage-hero[hidden]{display:none!important}';document.head.append(heroStyle);
+ const heroStyle=document.createElement("style");heroStyle.textContent='#villageView>.workshop-cottage-hero{flex:0 0 auto!important;flex-shrink:0!important;width:100%;background-image:linear-gradient(90deg,#3a2119b8 0%,#3a211966 32%,transparent 75%),url("./assets/elflympics-ui/clubhouse-banner.webp"),url("./assets/elflympics-village-desktop.avif")!important;background-size:cover!important;background-position:center!important;border-bottom-color:#a87945!important;color:#fff8e9!important}#villageView>.workshop-cottage-hero :is(h1,p,.clubhouse-kicker){color:#fff8e9!important;text-shadow:0 2px 4px #3a2119!important}#villageView>.workshop-cottage-hero[hidden]{display:none!important}';document.head.append(heroStyle);
  let frame=null,owner=null,autoOwner=null,activeVillageTab="village";
  function villageNav(action){if(!frame)return;const w=winterSnapshot(owner),row=state.standings?.find(r=>r.player_id===owner);frame.contentWindow?.postMessage({type:"elf-village-navigation",action,owner,avatar:state.profile?.avatar_config||row?.avatar_config,flag:row?.team_flag,balance:w?.balance},location.origin);}
  function suspendVillage(){cottageHero.hidden=true;if(state.view==="village")villageNav(activeVillageTab==="home"?"cottage":"map");document.body.classList.remove("village-main");host.hidden=true;}
  const standingsMenu=installWorkshopStandings(),newspaper=installWorkshopNewspaper();
- const oldHomeVisible=homeVisible;homeVisible=function(){return !!document.querySelector("#workshopNewspaper[open]")||oldHomeVisible();};
+ homeVisible=function(){return !!document.querySelector("#workshopNewspaper[open]")&&!document.hidden;};
  document.querySelector("#homeView .clubhouse-overall")?.setAttribute("hidden","");
- const cottageStyle=document.createElement("style");cottageStyle.textContent="#homeView .clubhouse-overall{display:none!important}#profileView #editElfAvatar{display:none!important}";document.head.append(cottageStyle);
+ const cottageStyle=document.createElement("style");cottageStyle.textContent="#homeView .clubhouse-content{display:none!important}#profileView #editElfAvatar{display:none!important}";document.head.append(cottageStyle);
  function closeVillage(){cottageHero.hidden=true;frame?.remove();frame=null;owner=null;document.body.classList.remove("village-main");host.hidden=true;}
  const originalShow=show;
  show=function(view){
   const cottage=view==="home"&&winterCurrent(state.session?.user?.id)&&introCompleteFor(state.session.user);
   if(view!=="village"&&!cottage){newspaper?.close();if(frame)suspendVillage();if(view==="standings")standingsMenu("menu");return originalShow(view);}
-  newspaper?.close();activeVillageTab=cottage?"home":"village";const destination=cottage?"cottage":"map";cottageHero.hidden=true;
+  newspaper?.close();activeVillageTab=cottage?"home":"village";const destination=cottage?"cottage":"map";syncCottageDate();cottageHero.hidden=!cottage;
   const id=state.session?.user?.id;if(!id){openAuth("login");return;}
   if(!winterCurrent(id)){toast("Your competitor profile is still loading. Try again.");return;}
   if(frame&&owner!==id)closeVillage();
@@ -29,13 +32,13 @@ function installVillage(){
   document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===activeVillageTab));
   const podium=$("championshipPodium");if(podium)podium.dataset.paused="true";
   document.body.classList.add("village-main");host.hidden=false;window.scrollTo(0,0);
-  if(!frame){frame=document.createElement("iframe");frame.title="Elflympics Village and Clubhouse";frame.referrerPolicy="same-origin";frame.src="./assets/village-house/index.html?connected=1&embedded=1&v=14&parentHero=1&start="+destination;host.append(frame);}else villageNav(destination);snowPreviewPaint();
+  if(!frame){frame=document.createElement("iframe");frame.title="Elflympics Village and Clubhouse";frame.referrerPolicy="same-origin";frame.src="./assets/village-house/index.html?connected=1&embedded=1&v=15&parentHero=1&start="+destination;host.append(frame);}else villageNav(destination);snowPreviewPaint();
  };
  button.onclick=()=>show("village");
  avatarDialog.addEventListener("close",()=>{if(frame&&state.view==="village")villageNav("refresh-cottage")});
  const oldMain=eventRewardMain;eventRewardMain=function(){return state.view==="village"||oldMain();};
- const oldLoad=loadPlayer;loadPlayer=async function(...args){const result=await oldLoad.apply(this,args);const id=state.session?.user?.id;if(winterCurrent(id)&&autoOwner!==id&&introCompleteFor(state.session.user)&&state.view==="home"&&!document.querySelector("dialog[open]")){autoOwner=id;show("home");}return result;};
- const oldAuth=updateAuthUI;updateAuthUI=function(...args){if(frame&&!winterCurrent(owner)){closeVillage();originalShow("home");}if(!state.session)autoOwner=null;return oldAuth.apply(this,args);};
+ const oldLoad=loadPlayer;loadPlayer=async function(...args){const result=await oldLoad.apply(this,args);const id=state.session?.user?.id;if(winterCurrent(id)&&introCompleteFor(state.session.user)&&state.view==="home"){autoOwner=id;show("home");}return result;};
+ const oldAuth=updateAuthUI;updateAuthUI=function(...args){if(frame&&!winterCurrent(owner)){closeVillage();originalShow("home");}if(!state.session)autoOwner=null;const startup=$("cottageStartup");if(startup)startup.textContent=state.session||familyDevice?"Opening your cottage…":"Sign in to open your cottage.";return oldAuth.apply(this,args);};
  window.addEventListener("message",async e=>{
   const target=frame,d=e.data,id=owner;if(!target||e.source!==target.contentWindow||e.origin!==location.origin||!winterCurrent(id)||d?.type!=="elf-village-request")return;
   if(d.method==="cottage-hero"){cottageHero.hidden=!(d.visible===true&&state.view==="village");return;}
