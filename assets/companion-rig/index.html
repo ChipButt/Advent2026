@@ -1473,6 +1473,6 @@ if(connectedMode){
  catch(e){storeMessage=e.message;renderStore();}
  document.documentElement.classList.remove('retail-loading');
 }
-window.preview={ready:true,clips:clips.map(x=>x.name),materials:materials.length,meshes:meshes.map(x=>x.name),reskin,play,root,holder,setStyle,scarf,setArtwork,selectSpecies,birdRoot,relativeSizes,defaultSizes,looks,setLook,birdClips:birdClips.map(c=>c.name)};
+window.preview={ready:true,gardenThumb:(spec,appearance)=>{if(!Object.hasOwn(defaultSizes,spec))return '';return thumb(spec,appearance||{},'garden:'+spec+':'+JSON.stringify(appearance||{}));},clips:clips.map(x=>x.name),materials:materials.length,meshes:meshes.map(x=>x.name),reskin,play,root,holder,setStyle,scarf,setArtwork,selectSpecies,birdRoot,relativeSizes,defaultSizes,looks,setLook,birdClips:birdClips.map(c=>c.name)};
 }catch(e){document.documentElement.classList.add('retail-error');console.error(e);$('#status').textContent='Model unavailable: '+e.message;window.preview={error:e.message}}
 </script></body></html>
