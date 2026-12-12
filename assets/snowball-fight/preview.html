@@ -202,9 +202,10 @@ function renderWallet(){
 }
 function setStatus(s){const el=$("status");el.textContent=s;el.dataset.error=String(/^Unable to load/.test(s));}
 // Draw in depth order: far right, mid-left, then near centre.
+const villageArena=document.documentElement.classList.contains('village-arena');
 const WALLS=[
- {x:284,top:157,width:99,height:59,h:117,distance:28,seed:3},
- {x:73,top:230,width:117,height:66,h:150,distance:20,seed:2},
+ {x:284,top:157+(villageArena?36:0),width:99,height:59,h:117,distance:28,seed:3},
+ {x:73,top:230+(villageArena?18:0),width:117,height:66,h:150,distance:20,seed:2},
  {x:180,top:314,width:145,height:76,h:184,distance:12,seed:1}
 ];
 const POP_UP=310,POP_DOWN=260;
