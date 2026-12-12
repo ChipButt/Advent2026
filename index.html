@@ -297,7 +297,7 @@ html.elf-w3.elf-frost-ui #dailyGiftDialog .daily-gift-card,#dailyGiftDialog .dai
 #snowEmptyDialog .snow-empty-card p{margin:0 0 6px;line-height:1.45}
 #snowEmptyDialog .snow-empty-card button{width:100%}
 </style>
-</head><body class="elf-cozy-ui elf-w3 elf-frost-ui">
+<style>#homeView .clubhouse-content{display:none!important}</style></head><body class="elf-cozy-ui elf-w3 elf-frost-ui">
 <div id="workshopRibbon" class="workshop-ribbon" hidden>WORKSHOP W10.11 · ALL EVENTS UNLOCKED · NO LIVE DATA</div>
 <div class="app-shell">
  <header class="masthead">
@@ -306,8 +306,9 @@ html.elf-w3.elf-frost-ui #dailyGiftDialog .daily-gift-card,#dailyGiftDialog .dai
  </header>
  <main>
   <section class="view" id="homeView">
-    <div class="clubhouse-banner"><div class="wrap clubhouse-heading"><div><span class="clubhouse-kicker">NORTH POLE WINTER CHAMPIONSHIP</span><h1>Elflympics Clubhouse</h1><p id="clubhouseDate"></p></div></div></div>
-    <div class="wrap content clubhouse-content">
+    <div class="clubhouse-banner"><div class="wrap clubhouse-heading"><div><span class="clubhouse-kicker">NORTH POLE WINTER CHAMPIONSHIP</span><h1>My Cottage</h1><p id="clubhouseDate"></p></div></div></div>
+    <div class="wrap content" id="cottageStartup" role="status" aria-live="polite" style="text-align:center;padding:24px 15px;color:#234839">Opening your cottage…</div>
+    <div class="wrap content clubhouse-content" hidden style="display:none!important">
       <div class="clubhouse-grid">
         <section class="clubhouse-panel clubhouse-today" aria-labelledby="todayHeading">
           <div class="bulletin-masthead"><div class="bulletin-edition"><span>North Pole edition</span><span>Winter sports daily</span></div><div class="bulletin-name">The Elflympics Times</div><div class="bulletin-issue"><time id="bulletinDate">1 December 2026</time><span id="bulletinIssue">No. 01 · Championship</span></div></div><div class="bulletin-headline"><span id="todayKicker" class="clubhouse-kicker">TODAY AT THE NORTH POLE</span><h2 id="todayHeading">Today's event</h2><p id="bulletinStandfirst" class="bulletin-standfirst"></p></div>
