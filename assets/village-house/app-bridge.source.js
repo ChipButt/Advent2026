@@ -1,22 +1,40 @@
-
+// Workshop-only Village main navigation integration.
 function installVillage(){
  if(!conf.isolated)return;
- const host=document.querySelector("#homeView .clubhouse-content");if(!host)return;
- const button=document.createElement("button");button.type="button";button.className="primary full";button.textContent="Elflympics Village";button.style.cssText="margin-bottom:10px;width:100%";host.prepend(button);
- const dlg=document.createElement("dialog");dlg.id="elfVillageDialog";dlg.style.cssText="padding:0;width:min(100vw,1000px);height:100dvh;max-width:100vw;max-height:100dvh;border:0;background:#183f3e;color:white;overflow:hidden";
- const header=document.createElement("div");header.style.cssText="display:flex;justify-content:flex-end;padding:7px;background:#183f3e";const exit=document.createElement("button");exit.type="button";exit.className="secondary";exit.textContent="Exit Village";header.append(exit);dlg.append(header);document.body.append(dlg);
- let frame=null,owner=null;function close(){if(dlg.open)dlg.close();}
- exit.onclick=close;dlg.addEventListener("close",()=>{frame?.remove();frame=null;const old=owner;owner=null;if(winterCurrent(old))void winterRefresh(true);});
- button.onclick=()=>{const id=state.session?.user?.id;if(!id){openAuth("login");return;}if(!winterCurrent(id)){toast("Your competitor profile is still loading. Try again.");return;}if(dlg.open)return;owner=id;frame=document.createElement("iframe");frame.title="Elflympics Village";frame.style.cssText="display:block;border:0;width:100%;height:calc(100% - 54px);background:#183f3e";frame.referrerPolicy="same-origin";frame.src="./assets/village-house/index.html?connected=1";dlg.append(frame);dlg.showModal();};
+ const main=document.querySelector(".app-shell > main"),nav=document.querySelector(".bottom-nav");if(!main||!nav)return;
+ const host=document.createElement("section");host.id="villageView";host.className="view";host.hidden=true;host.setAttribute("aria-label","Elflympics Village");main.prepend(host);
+ const button=document.createElement("button");button.type="button";button.dataset.nav="village";button.innerHTML='<span class="nav-mark"><span class="elf-icon elf-icon--home" aria-hidden="true"></span></span><span class="nav-label">Village</span>';nav.prepend(button);
+ const home=nav.querySelector('[data-nav="home"] .nav-label');if(home)home.textContent="Clubhouse";
+ const style=document.createElement("style");style.textContent='body.village-main .app-shell{height:100dvh!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}body.village-main .app-shell>main{flex:1;min-height:0;overflow:hidden;padding:0!important;margin:0!important;display:flex;flex-direction:column}body.village-main .app-shell>.masthead{flex:none}body.village-main .bottom-nav{position:relative!important;inset:auto!important;flex:none;width:100%!important;margin:0!important;transform:none!important}body.village-main .app-shell>footer{display:none!important}#villageView{flex:1;min-height:0;display:flex;flex-direction:column;width:100%;overflow:hidden;margin:0!important;padding:0!important}#villageView[hidden]{display:none!important}#villageView iframe{width:100%;flex:1;min-height:0;border:0;display:block;background:#dce9ed}@media(max-width:600px){.bottom-nav [data-nav] .nav-mark{width:35px!important;height:35px!important}.bottom-nav [data-nav] .nav-label{font-size:9px!important}.bottom-nav [data-nav]{padding-inline:1px!important}}';document.head.append(style);
+ let frame=null,owner=null,autoOwner=null;
+ function closeVillage(){frame?.remove();frame=null;owner=null;document.body.classList.remove("village-main");host.hidden=true;}
+ const originalShow=show;
+ show=function(view){
+  if(view!=="village"){if(frame){closeVillage();}return originalShow(view);}
+  const id=state.session?.user?.id;if(!id){openAuth("login");return;}
+  if(!winterCurrent(id)){toast("Your competitor profile is still loading. Try again.");return;}
+  if(frame&&owner===id&&state.view==="village")return;
+  if(state.view==="snowball"&&winterServerActive())snowPreviewDrop();
+  closeVillage();owner=id;state.view="village";document.querySelectorAll(".view").forEach(x=>x.hidden=x!==host);
+  document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b===button));
+  const podium=$("championshipPodium");if(podium)podium.dataset.paused="true";
+  document.body.classList.add("village-main");host.hidden=false;window.scrollTo(0,0);
+  frame=document.createElement("iframe");frame.title="Elflympics Village";frame.referrerPolicy="same-origin";frame.src="./assets/village-house/index.html?connected=1&embedded=1&v=2";host.append(frame);snowPreviewPaint();
+ };
+ button.onclick=()=>show("village");
+ const oldMain=eventRewardMain;eventRewardMain=function(){return state.view==="village"||oldMain();};
+ const oldLoad=loadPlayer;loadPlayer=async function(...args){const result=await oldLoad.apply(this,args);const id=state.session?.user?.id;if(winterCurrent(id)&&autoOwner!==id&&introCompleteFor(state.session.user)&&state.view==="home"&&!document.querySelector("dialog[open]")){autoOwner=id;show("village");}return result;};
+ const oldAuth=updateAuthUI;updateAuthUI=function(...args){if(frame&&!winterCurrent(owner)){closeVillage();originalShow("home");}if(!state.session)autoOwner=null;return oldAuth.apply(this,args);};
  window.addEventListener("message",async e=>{
-  const target=frame,d=e.data,id=owner;if(!target||e.source!==target.contentWindow||e.origin!==location.origin||!dlg.open||!winterCurrent(id)||d?.type!=="elf-village-request")return;
-  if(d.method==="edit-elf"){close();openAvatarEditor();return;}if(d.method==="exit"){close();return;}
+  const target=frame,d=e.data,id=owner;if(!target||e.source!==target.contentWindow||e.origin!==location.origin||state.view!=="village"||!winterCurrent(id)||d?.type!=="elf-village-request")return;
+  if(d.method==="edit-elf"){show("profile");openAvatarEditor();return;}if(d.method==="exit"){show("home");return;}
+  if(d.method==="open-event"){const b=document.querySelector("#homeView .clubhouse-play");if(b&&!b.disabled&&String(b.dataset.event)===String(d.args?.day)){show("home");b.click();}return;}
   if(typeof d.id!=="string"||d.id.length>100)return;
-  const reply=(ok,data)=>{if(frame===target&&owner===id&&dlg.open)target.contentWindow.postMessage({type:"elf-village-reply",id:d.id,ok,...data},location.origin);};
+  const reply=(ok,data)=>{if(frame===target&&owner===id&&state.view==="village")target.contentWindow.postMessage({type:"elf-village-reply",id:d.id,ok,...data},location.origin);};
   const methods={directory:"elf_village_directory",store:"elf_village_store",purchase:"elf_village_purchase",look:"elf_village_save_look",cottage:"elf_village_save_cottage"};
   if(!Object.hasOwn(methods,d.method)){reply(false,{error:"Unknown village operation"});return;}
   try{const body=d.args&&typeof d.args==="object"?d.args:{};const result=await api("rpc/"+methods[d.method],{method:"POST",body,expectedOwner:id});if(!winterCurrent(id))return;
-   if(d.method==="directory")result.standings=await api("overall_standings?select=*&order=position.asc",{expectedOwner:id});
+   if(d.method==="directory"){result.standings=await api("overall_standings?select=position,player_id,display_name,total_points,total_points_display,events_finished,avatar_config,team_flag&order=position.asc",{expectedOwner:id});}
    if(d.method==="purchase"){const n=Number(result?.balance),w=winterSnapshot(id);if(w&&Number.isSafeInteger(n)&&n>=0){w.balance=n;snowPreviewPaint();}}
    reply(true,{data:result});
   }catch(err){reply(false,{error:err?.message||"Village unavailable"});}
