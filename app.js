@@ -950,7 +950,7 @@ function snowPracticeReward(r,score,details){
  toast("+2 snowballs");void scanAwards(true);
 }
 function snowPreviewHits(id){if(!id||!snowPreviewEnabled())return [];const data=winterSnapshot()||snowPreviewData||snowPreviewRead(state.session.user.id);return Array.isArray(data.hits?.[id])?data.hits[id]:[];}
-function snowPreviewRefreshArtwork(){for(const img of document.querySelectorAll('img[data-snow-player]')){const id=img.dataset.snowPlayer,source=snowPortraitSources.get(id);if(source)img.src=portraitUri(source.normalized,source.flag,snowPreviewHits(id));if(!snowPreviewEnabled())delete img.dataset.snowPlayer;}window.ElfPodium?.render($("championshipPodium"),ready&&state.session?state.standings:[],workshop,snowPreviewHits);}
+function snowPreviewRefreshArtwork(){for(const img of document.querySelectorAll('img[data-snow-player]')){const id=img.dataset.snowPlayer,source=snowPortraitSources.get(id);if(source)img.src=portraitUri(source.normalized,source.flag,snowPreviewHits(id));if(!snowPreviewEnabled())delete img.dataset.snowPlayer;}window.ElfPodium?.render($("championshipPodium"),ready&&state.session?state.standings:[],workshop&&!conf.isolated,snowPreviewHits);}
 function snowPreviewSave(){if(snowFrameOwner&&snowPreviewData)snowPreviewWrite(snowFrameOwner,snowPreviewData);}
 function snowPreviewDrop(){snowOpenSerial++;snowOpening=false;snowFrame?.remove();snowFrame=null;snowFrameOwner=null;snowPreviewData=null;}
 function snowPreviewPaint(){
@@ -1416,7 +1416,7 @@ async function refreshFullStandings(force=false){
 function renderStandings(){
  awardEntryPaint();
  renderHomeOverall();
- window.ElfPodium?.render($("championshipPodium"),ready&&state.session?state.standings:[],workshop,snowPreviewHits);
+ window.ElfPodium?.render($("championshipPodium"),ready&&state.session?state.standings:[],workshop&&!conf.isolated,snowPreviewHits);
  const info=$("standingsInfo"),board=$("overallTable");
  if(workshop){info.textContent="";board.innerHTML="<div class=\"empty\">Workshop · unranked.</div>";return;}
  if(!ready){info.textContent="";board.innerHTML='<div class="empty">Standings unavailable.</div>';return;}

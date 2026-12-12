@@ -46,7 +46,7 @@ const signatures=new WeakMap();
 function render(host,rows,preview=false,hitLookup=null){
  if(!host)return;
  const ranked=(preview?demo:rows||[]).filter(r=>Number(r.events_finished)>0&&[1,2,3].includes(Number(r.position))).sort((a,b)=>Number(a.position)-Number(b.position)||String(a.player_id).localeCompare(String(b.player_id)));
- if(!ranked.length||!window.ElfAvatar?.celebration){host.hidden=true;host.replaceChildren();signatures.delete(host);return;}
+ if(ranked.length&&!window.ElfAvatar?.celebration){host.hidden=true;host.replaceChildren();signatures.delete(host);return;}
  const hitsFor=r=>!preview&&typeof hitLookup==='function'?(hitLookup(r.player_id)||[]):[];
  const signature=JSON.stringify([preview,ranked.map(r=>[r.player_id,r.position,r.display_name,r.total_points,r.total_points_display,r.avatar_config,r.team_flag?.design,hitsFor(r)])]);
  host.hidden=false;if(signatures.get(host)===signature)return;signatures.set(host,signature);
