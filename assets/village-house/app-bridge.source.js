@@ -19,7 +19,7 @@ function installVillage(){
   document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b===button));
   const podium=$("championshipPodium");if(podium)podium.dataset.paused="true";
   document.body.classList.add("village-main");host.hidden=false;window.scrollTo(0,0);
-  frame=document.createElement("iframe");frame.title="Elflympics Village";frame.referrerPolicy="same-origin";frame.src="./assets/village-house/index.html?connected=1&embedded=1&v=4";host.append(frame);snowPreviewPaint();
+  frame=document.createElement("iframe");frame.title="Elflympics Village";frame.referrerPolicy="same-origin";frame.src="./assets/village-house/index.html?connected=1&embedded=1&v=5";host.append(frame);snowPreviewPaint();
  };
  button.onclick=()=>show("village");
  const oldMain=eventRewardMain;eventRewardMain=function(){return state.view==="village"||oldMain();};
@@ -31,7 +31,12 @@ function installVillage(){
   if(d.method==="open-event"){const b=document.querySelector("#homeView .clubhouse-play");if(b&&!b.disabled&&String(b.dataset.event)===String(d.args?.day)){show("home");b.click();}return;}
   if(typeof d.id!=="string"||d.id.length>100)return;
   const reply=(ok,data)=>{if(frame===target&&owner===id&&state.view==="village")target.contentWindow.postMessage({type:"elf-village-reply",id:d.id,ok,...data},location.origin);};
-  const methods={directory:"elf_village_directory",store:"elf_village_store",purchase:"elf_village_purchase",look:"elf_village_save_look",cottage:"elf_village_save_cottage",shop:"elf_village_shop",shopBuy:"elf_village_shop_buy",shopEquip:"elf_village_shop_equip",checkout:"elf_village_checkout"};
+  if(d.method==="arenaState"||d.method==="arenaShot"){
+  try{const a=d.args||{},target=a.target;if(!winterUUID(target)||target===id)throw Error("Invalid competitor");if(d.method==="arenaState"){const data=await winterRPC(id,"elf_winter_sync",{},1);if(!data?.enabled||!Number.isSafeInteger(data.balance))throw Error("Snowball arena unavailable");reply(true,{data:{balance:data.balance,hits:data.hits||{}}});return;}
+   if(!winterUUID(a.id)||!["reserve","resolve"].includes(a.action))throw Error("Invalid shot");winterShotBusy++;try{if(a.action==="reserve"){const balance=await winterRPC(id,"elf_winter_reserve",{p_id:a.id,p_target:target},2);if(!Number.isSafeInteger(balance)||balance<0)throw Error("Balance unavailable");const w=winterSnapshot(id);if(w){w.balance=balance;snowPreviewPaint();}reply(true,{data:{balance}});}else{const hit=a.hit;if(hit!==null&&(!hit||!Number.isFinite(hit.x)||hit.x<0||hit.x>320||!Number.isFinite(hit.y)||hit.y<0||hit.y>492||!Number.isFinite(hit.seed)||hit.seed<0||hit.seed>2147483647||!["body","head","arm","left"].includes(hit.part)))throw Error("Invalid shot");const pending={owner:id,id:a.id,hit,expiresAt:Date.now()+110000};winterStore(winterShotPrefix,winterShotMemory,pending);const landed=await winterRPC(id,"elf_winter_resolve",{p_id:a.id,p_hit:hit},2);if(typeof landed!=="boolean")throw Error("Invalid result");winterForget(winterShotPrefix,winterShotMemory,pending);reply(true,{data:{landed}});}}finally{winterShotBusy--;if(a.action==="resolve"&&winterCurrent(id))void winterRefresh(true);}
+  }catch(err){reply(false,{error:err.message||"Snowball service unavailable"});}return;
+ }
+ const methods={directory:"elf_village_directory",store:"elf_village_store",purchase:"elf_village_purchase",look:"elf_village_save_look",cottage:"elf_village_save_cottage",shop:"elf_village_shop",shopBuy:"elf_village_shop_buy",shopEquip:"elf_village_shop_equip",checkout:"elf_village_checkout"};
   if(!Object.hasOwn(methods,d.method)){reply(false,{error:"Unknown village operation"});return;}
   try{const body=d.args&&typeof d.args==="object"?d.args:{};const result=await api("rpc/"+methods[d.method],{method:"POST",body,expectedOwner:id});if(!winterCurrent(id))return;
    if(d.method==="directory"){result.shop=await api("rpc/elf_village_shop",{method:"POST",body:{},expectedOwner:id});result.standings=await api("overall_standings?select=position,player_id,display_name,total_points,total_points_display,events_finished,avatar_config,team_flag&order=position.asc",{expectedOwner:id});}
