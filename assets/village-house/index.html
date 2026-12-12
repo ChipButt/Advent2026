@@ -114,14 +114,49 @@ function gardenSnow(){const elf=window.ElfAvatar?ElfAvatar.playtestPose(avatarCo
 function gardenNoticeboard(){return '<g transform="translate(294 319) scale(1.45)" aria-hidden="true"><ellipse cx="18" cy="38" rx="24" ry="5" fill="#92b1c1" opacity=".5"/><path d="M4 12V38M31 12V38" stroke="#75513b" stroke-width="4" stroke-linecap="round"/><rect x="0" y="1" width="36" height="28" rx="2" fill="#77513a" stroke="#4d3929"/><rect x="3" y="4" width="30" height="22" fill="#f6ecd5" stroke="#bba27e"/><path d="M-3 1L18 -5 39 1 37 4H-1Z" fill="#fffdf6" stroke="#b0c8d0" stroke-width=".7"/><text x="18" y="10" text-anchor="middle" font-size="3.5" font-weight="bold" font-family="Georgia,serif" fill="#553a2b">ELFLYMPICS</text><text x="18" y="14" text-anchor="middle" font-size="4" font-weight="bold" font-family="Georgia,serif" fill="#553a2b">TIMES</text><path d="M6 16H30M6 19H16M6 21H16M6 23H16M19 19H30M19 21H30M19 23H30" stroke="#8e795d" stroke-width=".7"/><circle cx="5" cy="6" r="1" fill="#a13b3a"/><circle cx="31" cy="6" r="1" fill="#a13b3a"/></g>'}
 function noticeboardHit(){return '<g class="garden-zone" data-zone="newspaper" role="button" tabindex="0" aria-label="Read The Elflympics Times"><rect class="zone-hit" x="285" y="309" width="70" height="70"/></g>'}
 function openGardenNewspaper(){
- try{if(parent!==window){const doc=parent.document,paper=doc.querySelector('#workshopNewspaper'),home=doc.querySelector('.bottom-nav [data-nav="home"]');if(paper&&home){home.click();paper.open=true;parent.requestAnimationFrame(()=>paper.scrollIntoView({block:'start',behavior:'smooth'}));return;}}}catch{}
- notify('The Elflympics Times is available in the Clubhouse.');
+ if(parent!==window){parent.postMessage({type:'elf-village-request',method:'open-newspaper'},location.origin);return;}
+ notify('Open the Village from your Elflympics account.');
 }
-function gardenScene(exclude='',includeSnow=false){return svg.querySelector('defs').outerHTML+gardenScenery()+gardenObjects(exclude)+(includeSnow?gardenSnow():'')+gardenNoticeboard()}
+const approvedGardenLayout={"version":1,"profiles":{"mobile":{"order":["sky","moon","mountains","ground","firs","tracks","flakes","house","tree","mound1","mound2","mound3","player","noticeboard"],"items":{"sky":{"dx":0,"dy":0,"sx":1,"sy":1},"moon":{"dx":0,"dy":0,"sx":1,"sy":1},"mountains":{"dx":0,"dy":0,"sx":1,"sy":1},"ground":{"dx":0,"dy":0,"sx":1,"sy":1},"firs":{"dx":0,"dy":0,"sx":1,"sy":1},"tracks":{"dx":0,"dy":0,"sx":1,"sy":1},"flakes":{"dx":0,"dy":0,"sx":1,"sy":1},"house":{"dx":8.621,"dy":9.39,"sx":1,"sy":1},"tree":{"dx":-14.17,"dy":-3.685,"sx":1.192,"sy":1.192},"mound1":{"dx":-96.009,"dy":29.733,"sx":1,"sy":1},"mound2":{"dx":-59.155,"dy":7.46,"sx":1,"sy":1},"mound3":{"dx":-70.538,"dy":17.101,"sx":1,"sy":1},"player":{"dx":-8.076,"dy":73.553,"sx":1,"sy":1},"noticeboard":{"dx":-72.641,"dy":-43.199,"sx":1.81,"sy":1.81}}},"desktop":{"order":["sky","moon","mountains","ground","firs","tracks","flakes","house","tree","mound1","mound2","mound3","player","noticeboard"],"items":{"sky":{"dx":0,"dy":0,"sx":1,"sy":1},"moon":{"dx":0,"dy":0,"sx":1,"sy":1},"mountains":{"dx":0,"dy":0,"sx":1,"sy":1},"ground":{"dx":0,"dy":0,"sx":1,"sy":1},"firs":{"dx":0,"dy":0,"sx":1,"sy":1},"tracks":{"dx":0,"dy":0,"sx":1,"sy":1},"flakes":{"dx":0,"dy":0,"sx":1,"sy":1},"house":{"dx":-0.54,"dy":49.6,"sx":0.765,"sy":0.765},"tree":{"dx":54.472,"dy":25.167,"sx":0.912,"sy":0.912},"mound1":{"dx":-87.412,"dy":9.667,"sx":0.765,"sy":0.765},"mound2":{"dx":-100.814,"dy":-16.469,"sx":0.765,"sy":0.765},"mound3":{"dx":-80.312,"dy":-20.122,"sx":0.765,"sy":0.765},"player":{"dx":64.586,"dy":0.381,"sx":0.765,"sy":0.765},"noticeboard":{"dx":-8.749,"dy":-72.764,"sx":1.384,"sy":1.384}}}}};
+const gardenPreviewSizes={mobile:[390,620],desktop:[1000,560]};
+let gardenReferenceBoxes=null;
+function gardenDevice(){return matchMedia('(max-width: 760px)').matches?'mobile':'desktop'}
+function gardenViewport(mode){const [width,height]=gardenPreviewSizes[mode],a=width/height,w=Math.max(380,390*a),h=Math.max(390,380/a);return [(360-w)/2,(390-h)/2,w,h]}
+function gardenLayerMarkup(sample=false){
+ const temp=node('g',{},null);temp.innerHTML=gardenScenery();const sc=[...temp.children];
+ const markup=parts=>parts.filter(Boolean).map(n=>n.outerHTML).join('');
+ const layers={sky:markup(sc.slice(0,2)),moon:markup([sc[2]]),mountains:markup(sc.slice(3,5)),ground:markup([sc[5]]),firs:markup([sc[6]]),tracks:markup([sc[7]]),flakes:markup([sc[8]]),house:gardenObjects('tree'),tree:gardenObjects('house')};
+ const banks=node('g',{},null);banks.innerHTML=snowBanksArt;[...banks.children].forEach((b,i)=>layers['mound'+(i+1)]='<g transform="translate(50 61) scale(.72)">'+b.outerHTML+'</g>');
+ layers.player=window.ElfAvatar?ElfAvatar.playtestPose(avatarConfig(plot()),1,0,plot().teamFlag||null,sample?[]:arenaHits[current]||[]).replace(/<ellipse class="elf-podium-contact"[^>]*\/>/,'').replace('<svg ','<svg x="119" y="191" width="122" height="187" '):'';
+ layers.noticeboard=gardenNoticeboard();return layers;
+}
+function measureGardenReference(){
+ const fixture=node('svg',{xmlns:NS,width:390,height:620},null);fixture.style.cssText='position:fixed;left:-10000px;top:0;visibility:hidden;pointer-events:none';
+ fixture.innerHTML=prefixSvg(svg.querySelector('defs').outerHTML,'measure-garden-');document.body.append(fixture);
+ const layers=gardenLayerMarkup(true),boxes={};
+ try{for(const k of approvedGardenLayout.profiles.mobile.order){const g=node('g',{},fixture);g.innerHTML=prefixSvg(layers[k],'measure-garden-');g.querySelectorAll('svg').forEach(n=>n.style.overflow='visible');const b=g.getBBox();boxes[k]={x:b.x,y:b.y,w:Math.max(1,b.width),h:Math.max(1,b.height)};}gardenReferenceBoxes=boxes;}finally{fixture.remove()}
+}
+function gardenLayerMatrix(k,mode=gardenDevice()){
+ const t=approvedGardenLayout.profiles[mode].items[k],b=gardenReferenceBoxes[k];
+ return {sx:t.sx,sy:t.sy,tx:b.x+t.dx-b.x*t.sx,ty:b.y+t.dy-b.y*t.sy};
+}
+function matrixMarkup(m){return 'matrix('+m.sx+' 0 0 '+m.sy+' '+m.tx+' '+m.ty+')'}
+function gardenScene(exclude='',includeSnow=false,interactive=false,mode=gardenDevice()){
+ if(!gardenReferenceBoxes)return svg.querySelector('defs').outerHTML+gardenScenery()+gardenObjects(exclude)+(includeSnow?gardenSnow():'')+gardenNoticeboard();
+ const layers=gardenLayerMarkup(),labels={house:'Open house',tree:'Open Christmas tree',player:'Open snowball game',mound1:'Open snowball game',mound2:'Open snowball game',mound3:'Open snowball game',noticeboard:'Read The Elflympics Times'};
+ const zone=k=>k==='noticeboard'?'newspaper':k==='house'||k==='tree'?k:'snow';
+ const markup=approvedGardenLayout.profiles[mode].order.filter(k=>k!==exclude&&(includeSnow||!['mound1','mound2','mound3','player'].includes(k))).map(k=>{
+ const m=gardenLayerMatrix(k,mode),b=gardenReferenceBoxes[k],click=interactive&&labels[k];
+ const hit=click?'<rect class="zone-hit" x="'+(b.x-3)+'" y="'+(b.y-3)+'" width="'+(b.w+6)+'" height="'+(b.h+6)+'"/>':'';
+ return '<g transform="'+matrixMarkup(m)+'"'+(click?' class="garden-zone" data-zone="'+zone(k)+'" role="button" tabindex="'+(k.startsWith('mound')?'-1':'0')+'" aria-label="'+labels[k]+'"':'')+'>'+layers[k]+hit+'</g>';
+ }).join('');
+ return svg.querySelector('defs').outerHTML+markup;
+}
 function arenaBackdrop(){return prefixSvg(gardenScene(),'arena-garden-')}
 function focusScene(){
  const old=$('focusGarden');if(old)old.remove();if(!gardenLayout[zoomZone])return;
- const q=gardenLayout[zoomZone],group=node('g',{id:'focusGarden','pointer-events':'none',transform:'translate('+q.cx+' '+q.cy+') scale('+(1/q.k)+') translate('+(-q.x)+' '+(-q.y)+')'},null);
+ const q=gardenLayout[zoomZone],mode=gardenDevice(),m=gardenReferenceBoxes?gardenLayerMatrix(zoomZone,mode):{sx:1,sy:1,tx:0,ty:0};
+ const group=node('g',{id:'focusGarden','pointer-events':'none',transform:'translate('+q.cx+' '+q.cy+') scale('+(1/q.k)+') translate('+(-q.x)+' '+(-q.y)+') matrix('+(1/m.sx)+' 0 0 '+(1/m.sy)+' '+(-m.tx/m.sx)+' '+(-m.ty/m.sy)+')'},null);
  group.innerHTML=prefixSvg(gardenScene(zoomZone,true),'focus-garden-');$('house').before(group);
  // The live editable object stays in its original coordinates; only the camera moves.
  // Tight, object-space bounds preserve decoration coordinates and include the cottage noticeboard.
@@ -140,11 +175,10 @@ function updateOverview(){
  if(zoomZone||villageMode)return;
  const garden=$('garden'),r=$('overview').getBoundingClientRect();if(r.width<1||r.height<1)return;
  // Keep every object at the same world position on every screen size.
- const aspect=r.width/r.height,w=Math.max(380,390*aspect),h=Math.max(390,380/aspect);
- garden.setAttribute('viewBox',[(360-w)/2,(390-h)/2,w,h].join(' '));
- const hits=[['house',-10,-12,194,224,'Open house'],['tree',184,-12,186,224,'Open Christmas tree'],['snow',-10,212,380,174,'Open snowball game']];
- const zones=hits.map(([z,x,y,w,h,label])=>'<g class="garden-zone" data-zone="'+z+'" role="button" tabindex="0" aria-label="'+label+'"><rect class="zone-hit" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/></g>').join('');
- garden.innerHTML=prefixSvg(gardenScene('',true)+zones+noticeboardHit(),'garden-');
+ const mode=gardenDevice(),[x,y,bw,bh]=gardenViewport(mode),aspect=r.width/r.height,w=Math.max(bw,bh*aspect),h=Math.max(bh,bw/aspect);
+ garden.setAttribute('viewBox',[x+(bw-w)/2,y+(bh-h)/2,w,h].join(' '));
+ if(!gardenReferenceBoxes)return;
+ garden.innerHTML=prefixSvg(gardenScene('',true,true,mode),'garden-');
 }
 const gardenResize=new ResizeObserver(()=>updateOverview());gardenResize.observe($('overview'));const focusResize=new ResizeObserver(applyFocusCamera);focusResize.observe($('scene'));
 $('garden').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const z=e.target.closest('[data-zone]');if(z){e.preventDefault();if(z.dataset.zone==='newspaper')openGardenNewspaper();else openZone(z.dataset.zone)}}});
@@ -478,31 +512,8 @@ function openGardenLayoutEditor(){
  for(const key of defaultOrder){const b=objects[key].getBBox();baseBoxes[key]={x:b.x,y:b.y,w:Math.max(1,b.width),h:Math.max(1,b.height)}}
  const defaultTransform=()=>({dx:0,dy:0,sx:1,sy:1});
  function fresh(){return {order:[...defaultOrder],items:Object.fromEntries(defaultOrder.map(k=>[k,defaultTransform()]))}}
- // Owner's approved mobile composition. Fit the same foreground arrangement to the shorter, wider desktop stage.
- const mobileSeed=fresh();
- Object.assign(mobileSeed.items,{
- house:{dx:8.621,dy:9.39,sx:1,sy:1},
- tree:{dx:-14.17,dy:-3.685,sx:1.192,sy:1.192},
- mound1:{dx:-96.009,dy:29.733,sx:1,sy:1},
- mound2:{dx:-59.155,dy:7.46,sx:1,sy:1},
- mound3:{dx:-70.538,dy:17.101,sx:1,sy:1},
- player:{dx:-8.076,dy:73.553,sx:1,sy:1},
- noticeboard:{dx:-72.641,dy:-43.199,sx:1.81,sy:1.81}
- });
- const desktopSeed=fresh(),foreground=['house','tree','mound1','mound2','mound3','player','noticeboard'];
- const mobileRects=foreground.map(k=>{const b=baseBoxes[k],t=mobileSeed.items[k];return {k,x:b.x+t.dx,y:b.y+t.dy,w:b.w*t.sx,h:b.h*t.sy}});
- const left=Math.min(...mobileRects.map(b=>b.x)),right=Math.max(...mobileRects.map(b=>b.x+b.w)),top=Math.min(...mobileRects.map(b=>b.y)),bottom=Math.max(...mobileRects.map(b=>b.y+b.h));
- const [vx,vy,vw,vh]=profiles.desktop.viewBox;
- const fit=Math.min(1,(vh-24)/Math.max(1,bottom-top),(vw-32)/Math.max(1,right-left));
- const spread=Math.max(fit,Math.min(1.45,(vw-32)/Math.max(1,right-left)));
- const rounded=n=>Math.round(n*1000)/1000;
- for(const r of mobileRects){const b=baseBoxes[r.k],t=mobileSeed.items[r.k],w=r.w*fit,h=r.h*fit;
- const x=vx+vw/2+(r.x+r.w/2-(left+right)/2)*spread-w/2;
- const y=vy+vh/2+(r.y+r.h/2-(top+bottom)/2)*fit-h/2;
- desktopSeed.items[r.k]={dx:rounded(x-b.x),dy:rounded(y-b.y),sx:rounded(t.sx*fit),sy:rounded(t.sy*fit)};
- }
- const seeds={mobile:mobileSeed,desktop:desktopSeed};
- const key='elflympics-garden-layout-editor-v1-owner-layout-20261212';
+ const seeds=approvedGardenLayout.profiles;
+ const key='elflympics-garden-layout-editor-v1-approved-20261212';
  let data={version:1,profiles:structuredClone(seeds)},mode='desktop',selected='house',preview=false,gesture=null;
  function validate(v){if(v?.version!==1||!v.profiles)throw Error('Expected layout editor V1 JSON');const out={version:1,profiles:{}};for(const m of Object.keys(profiles)){const p=v.profiles[m];if(!p?.items||!Array.isArray(p.order)||p.order.length!==defaultOrder.length||new Set(p.order).size!==defaultOrder.length||p.order.some(k=>!objects[k]))throw Error('Invalid '+m+' layers');const items={};for(const k of defaultOrder){const t=p.items[k];if(!t||!['dx','dy','sx','sy'].every(f=>Number.isFinite(t[f]))||t.sx<.05||t.sy<.05||t.sx>20||t.sy>20||Math.abs(t.dx)>5000||Math.abs(t.dy)>5000)throw Error('Invalid '+k+' transform');items[k]={dx:t.dx,dy:t.dy,sx:t.sx,sy:t.sy}}out.profiles[m]={order:[...p.order],items}}return out}
  try{const saved=localStorage.getItem(key);if(saved)data=validate(JSON.parse(saved))}catch{}
@@ -536,7 +547,7 @@ function openGardenLayoutEditor(){
  E('gleImport').onclick=()=>{try{data=validate(JSON.parse(json.value));draw();persist();status.textContent='Both layouts imported.'}catch(e){status.textContent=e.message}};
  new ResizeObserver(draw).observe(stage);switchMode(mode);
 }
-if(new URLSearchParams(location.search).get('layout')==='1'&&window===parent)openGardenLayoutEditor();else void connectVillage();
+if(new URLSearchParams(location.search).get('layout')==='1'&&window===parent)openGardenLayoutEditor();else{render();measureGardenReference();void connectVillage();}
 
 
 </script></body></html>
