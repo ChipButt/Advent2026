@@ -19,7 +19,7 @@ function installVillage(){
   document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b===button));
   const podium=$("championshipPodium");if(podium)podium.dataset.paused="true";
   document.body.classList.add("village-main");host.hidden=false;window.scrollTo(0,0);
-  frame=document.createElement("iframe");frame.title="Elflympics Village";frame.referrerPolicy="same-origin";frame.src="./assets/village-house/index.html?connected=1&embedded=1&v=8";host.append(frame);snowPreviewPaint();
+  frame=document.createElement("iframe");frame.title="Elflympics Village";frame.referrerPolicy="same-origin";frame.src="./assets/village-house/index.html?connected=1&embedded=1&v=9";host.append(frame);snowPreviewPaint();
  };
  button.onclick=()=>show("village");
  const oldMain=eventRewardMain;eventRewardMain=function(){return state.view==="village"||oldMain();};

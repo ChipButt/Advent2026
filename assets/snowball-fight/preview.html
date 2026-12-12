@@ -15,11 +15,11 @@ const tutorial=new URLSearchParams(location.search).get("tutorial")==="throw";
 if(tutorial&&new URLSearchParams(location.search).get("introCrop")==="1")document.documentElement.classList.add("snowTutorialCrop");
 const init=tutorial?{roster:[{id:"demo-1",name:"Example elf",cfg:{}},{id:"demo-2",name:"Elf Two",cfg:{hat:2}},{id:"demo-3",name:"Elf Three",cfg:{outfit:3}},{id:"demo-4",name:"Elf Four",cfg:{hat:1}}],balance:5,hits:{}}:await new Promise(resolve=>{if(parent===window){document.body.textContent="Open Snowball Fight from Elflympics.";return;}function receive(e){if(e.source!==parent||e.origin!==location.origin||e.data?.type!=="elf-snow-preview-init"||!Array.isArray(e.data.roster)||!e.data.roster.length)return;window.removeEventListener("message",receive);resolve(e.data);}window.addEventListener("message",receive);if(document.documentElement.classList.contains("village-arena"))parent.postMessage({type:"elf-village-arena-ready"},location.origin);});
 const $=id=>document.getElementById(id),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-if(document.documentElement.classList.contains('village-arena')&&typeof init.background==='string'){const layer=document.createElementNS('http://www.w3.org/2000/svg','g');layer.setAttribute('pointer-events','none');layer.innerHTML=init.background;document.querySelector('#arena .scene').append(layer);}
+if(document.documentElement.classList.contains('village-arena')&&typeof init.background==='string'){const layer=document.createElementNS('http://www.w3.org/2000/svg','g');layer.setAttribute('pointer-events','none');layer.innerHTML=init.background;document.querySelector('#arena .scene').replaceChildren(layer);}
 const roster=init.roster.map(p=>{const splats=Array.isArray(init.hits?.[p.id])?init.hits[p.id].slice(-60):[];return {id:p.id,name:String(p.name),cfg:p.cfg||{},flag:p.flag||null,snow:splats.length,splats};});const recentSenders=(Array.isArray(init.recentIds)?init.recentIds:[]).map(id=>roster.findIndex(p=>p.id===id)).filter(i=>i>=0);let masksReady=false;let currentPose=0,currentWall=-1,loadingSelection=false;
 let selected=recentSenders[0]??0,wallet=Number.isSafeInteger(init.balance)?Math.max(0,init.balance):5,target,gesture=null;
 const origin={x:180,y:432};let activeShots=0,throwCount=0,hitCount=0;
-const live=init.live===true&&!tutorial;
+const live=init.live===true&&!tutorial;const readOnly=init.readOnly===true&&!tutorial;
 const pendingShotRequests=new Map();
 function shotUUID(){
  if(typeof crypto.randomUUID==="function")return crypto.randomUUID();
@@ -194,11 +194,11 @@ $("rosterPrev").onclick=()=>{$("roster").scrollBy({left:-$("roster").clientWidth
 $("rosterNext").onclick=()=>{$("roster").scrollBy({left:$("roster").clientWidth,behavior:"smooth"});};
 function renderWallet(){
  $("wallet").textContent=wallet;
- $("launch").setAttribute("visibility","visible");
+ $("launch").setAttribute("visibility",readOnly?"hidden":"visible");
  $("launch").classList.toggle("snowball-empty",wallet<=0);
  $("arena").classList.toggle("empty",wallet<=0);
  $("wallet").parentElement.classList.toggle("empty",wallet<=0);
- if(!tutorial&&!live)parent.postMessage({type:"elf-snow-preview-state",balance:wallet,hits:Object.fromEntries(roster.filter(p=>p.splats.length).map(p=>[p.id,p.splats]))},location.origin);
+ if(!tutorial&&!live&&!readOnly)parent.postMessage({type:"elf-snow-preview-state",balance:wallet,hits:Object.fromEntries(roster.filter(p=>p.splats.length).map(p=>[p.id,p.splats]))},location.origin);
 }
 function setStatus(s){const el=$("status");el.textContent=s;el.dataset.error=String(/^Unable to load/.test(s));}
 // Draw in depth order: far right, mid-left, then near centre.
@@ -279,7 +279,7 @@ function positionTarget(now){
 }
 function showTarget(){currentPose=-1;currentWall=-1;positionTarget(performance.now());}
 function animateTarget(now){if(target&&now>target.schedule[target.schedule.length-1].until+500)target=chooseTarget();positionTarget(now);requestAnimationFrame(animateTarget);}
-function resetPosition(){if(activeShots||!masksReady)return;cancelGesture();target=chooseTarget();showTarget();setStatus(wallet>0?"":"No snowballs left");}
+function resetPosition(){if(activeShots||!masksReady)return;cancelGesture();target=chooseTarget();showTarget();setStatus(readOnly?"Visit another cottage to throw snowballs.":wallet>0?"":"No snowballs left");}
 async function select(i){
  if(activeShots||loadingSelection||!masksReady||!roster[i])return;
  cancelGesture();if(i===selected){renderRoster(true);return;}
@@ -314,7 +314,7 @@ function wallAt(ball){return [...WALLS].reverse().find(w=>Math.abs(ball.x-w.x)<=
 function flightPoint(landing,u){const carry=Math.hypot(landing.x-origin.x,landing.y-origin.y);return {x:origin.x+(landing.x-origin.x)*u,y:origin.y+(landing.y-origin.y)*u-Math.sin(Math.PI*u)*Math.min(54,carry*.19)};}
 function contactPoint(t,contact,now){const q=targetAt(t,now);if(!q.visible||q.wall!==contact.wall)return null;const scale=q.h/MH;return {x:q.x+(contact.x-MW/2)*scale,y:q.foot-q.h+contact.y*scale};}
 async function launch(v){
- if(!v||!masksReady||!target||wallet<=0||activeShots)return;
+ if(readOnly||!v||!masksReady||!target||wallet<=0||activeShots)return;
  activeShots++;renderRoster();
  const shotPlayer=selected,shotTarget=target,shotId=live?shotUUID():null;
  if(live){
@@ -356,7 +356,7 @@ function cancelGesture(message){
  if(was&&message)setStatus("");
 }
 function startGesture(e,id){
- if(!masksReady||activeShots)return;if(wallet<=0){if(!tutorial)parent.postMessage({type:"elf-snow-empty"},location.origin);setStatus("No snowballs left");return;}if(gesture)cancelGesture();
+ if(readOnly||!masksReady||activeShots)return;if(wallet<=0){if(!tutorial)parent.postMessage({type:"elf-snow-empty"},location.origin);setStatus("No snowballs left");return;}if(gesture)cancelGesture();
  const rect=arenaRect(),p=point(e,rect);if(!Number.isFinite(p.x)||!Number.isFinite(p.y))return;
  gesture={id,rect,samples:[p],aim:null,moved:false};$("arena").classList.add("flicking");setStatus("");updateAimReticle(gesture,p);
 }
