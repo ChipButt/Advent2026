@@ -3,7 +3,9 @@
 .elf-w3.elf-frost-ui .masthead{gap:7px;justify-content:space-between}
 .elf-w3.elf-frost-ui .masthead #heroHow{flex:none;min-height:40px;padding:7px 10px;font-size:12px;white-space:nowrap;color:#22663e!important;background:linear-gradient(#fff,#cde6d5)!important;border:1px solid #8bb89a!important;border-bottom:3px solid #609773!important;border-image:none!important;border-radius:9px!important}
 .elf-w3.elf-frost-ui .masthead .brand img.brand-logo{width:clamp(100px,35vw,195px);max-width:100%}
-.elf-w3.elf-frost-ui .view>.page-banner,.elf-w3.elf-frost-ui .view>.clubhouse-banner{height:clamp(112px,18vw,170px)!important;min-height:0!important;max-height:none!important;display:flex;flex-direction:column;justify-content:center;padding:12px max(15px,calc((100vw - 1100px)/2))!important;box-sizing:border-box}
+:root{--elf-tab-hero-height:clamp(112px,18vw,170px)}
+@media(max-width:600px){:root{--elf-tab-hero-height:clamp(112px,32.2580645vw,140px)}}
+.elf-w3.elf-frost-ui .view>.page-banner,.elf-w3.elf-frost-ui .view>.clubhouse-banner{height:var(--elf-tab-hero-height)!important;min-height:0!important;max-height:none!important;display:flex;flex-direction:column;justify-content:center;padding:12px max(15px,calc((100vw - 1100px)/2))!important;box-sizing:border-box}
 .elf-w3.elf-frost-ui .clubhouse-banner .wrap{margin:0;width:100%;max-width:none;padding:0}
 .elf-w3.elf-frost-ui :is(.page-banner,.clubhouse-banner) h1{font:650 clamp(25px,5vw,44px)/1.08 Fredoka,system-ui,sans-serif!important;margin:4px 0!important}
 .elf-w3.elf-frost-ui :is(.page-banner,.clubhouse-banner) .kicker{color:var(--christmas-green)!important}
