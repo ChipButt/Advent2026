@@ -1,18 +1,9 @@
 # Elflympics release instructions
 
-## Pre-launch — until the owner confirms public launch
-The owner has explicitly confirmed the app has not launched publicly and that **all requested gameplay and UI changes must be applied to Live and Workshop**. Live is the primary playtest environment. The calendar date alone does not trigger a release freeze.
-- Live: `main` → Cloudflare Pages `chipin-elflympics` → https://advent2026.chipinworks.co.uk/
-- Workshop: `workshop` → Cloudflare Pages `elflympics-workshop-2026` → https://elflympics-workshop-2026.pages.dev/
-- For each requested change, read both branch heads, apply the same intended gameplay/UI changes to both, validate, and verify both deployments. Do not report a live update until the production deployment succeeds.
-- Preserve live-specific auth, password recovery, Supabase public configuration, official race reservation, score persistence, date gates and testing settings. Preserve workshop-only previews, unlocked calendar, and no production score writes.
-- Branch histories intentionally diverge. Never overwrite a whole branch, force-push, or copy config.js wholesale. Reconcile affected files or precise hunks, use non-forced expected-head updates, and verify shared game file parity.
-- Database-dependent changes require verifying production schema/RPC compatibility before deploying callers. Never copy workshop preview answer banks to public assets.
-
-## After the owner confirms public launch
-Default to Workshop development and testing. A live release requires the owner's explicit approval of the specific tested change. Review the exact diff, reconcile it into the latest main, verify schema migrations, publish, and confirm the production deployment. Preserve the previous main commit for rollback.
-- Never reset, purge or alter live player records or scores as a side effect of releasing a game.
-- Do not change testing flags without separate instruction.
-
-## Scope
-Deployable games live under games/. The workshop-games/ archive and import tooling are not production assets. Do not re-import GameBox over reviewed work.
+The app is live. The owner requires workshop-first development; never deploy individual tweaks to production without explicit release approval.
+- Production: main → chipin-elflympics → https://advent2026.chipinworks.co.uk/.
+- New workshop development branch: workshop-next. The old workshop branch is preserved as an archive; do not merge it wholesale.
+- Workshop must use the same app and API contract as live, but entirely separate test Auth, database, storage and notification destinations. Fail closed if missing isolated configuration. Do not use the legacy local-only workshop mode for end-to-end tests.
+- Before a release, review exact changes, confirm schema compatibility and additive migrations, verify workshop login/gameplay with test accounts, and obtain the owner's explicit approval. Deploy the tested code to main once; never copy test records or credentials to production. Preserve the previous production commit for rollback.
+- Keep preview-only configuration separate from shared feature code. Do not publish unreviewed test controls or answer banks.
+- Preserve player data, scores, accounts, balances, and all live gameplay behavior unless expressly requested.
