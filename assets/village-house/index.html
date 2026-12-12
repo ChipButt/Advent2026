@@ -431,6 +431,88 @@ async function connectVillage(){
   arenaHits={...(d.hits||{}),me:d.hits?.[d.owner]||[]};lastCottage=JSON.stringify(cottageDesign());villageLoaded=true;current="me";render();showVillage("map");cover.remove();
  }catch(e){cover.textContent=e.message;const b=document.createElement("button");b.textContent="Return to Elflympics";b.onclick=()=>parent.postMessage({type:"elf-village-request",method:"exit"},location.origin);cover.append(b);}
 }
-void connectVillage();
+
+function openGardenLayoutEditor(){
+ // This tool uses fixture artwork only, never calls villageRequest or writes cottage data.
+ document.title='Player Garden Layout Editor V1';
+ render();
+ const root=document.createElement('div');root.id='gardenLayoutEditor';root.innerHTML=
+ '<header><div><h1>Player Garden Layout Editor V1</h1><small>Workshop · visual layout only</small></div><button id="gleCopy" class="gle-primary">Copy JSON</button></header>'+
+ '<div class="gle-toolbar"><button data-mode="mobile">Mobile</button><button data-mode="desktop">Desktop</button><button id="glePreview">Preview</button><button id="gleReset">Reset layout</button><button id="gleImport">Import JSON</button></div>'+
+ '<div class="gle-main"><div class="gle-canvas"><div id="gleFrame"></div><small id="gleSize"></small></div><aside><label>Component<select id="gleSelect"></select></label><div class="gle-fields"><label>X<input id="gleX" type="number" step="1"></label><label>Y<input id="gleY" type="number" step="1"></label><label>Width<input id="gleW" type="number" min="1" step="1"></label><label>Height<input id="gleH" type="number" min="1" step="1"></label></div><label class="gle-check"><input type="checkbox" id="gleLock" checked> Lock proportions</label><div class="gle-toolbar"><button id="gleBack">Send back</button><button id="gleFront">Bring forward</button><button id="gleResetItem">Reset item</button></div><small>Drag an object or its blue outline. Drag the corner to resize. Use the numbers for exact placement.</small><textarea id="gleJson" spellcheck="false" aria-label="Layout JSON" rows="10"></textarea><span id="gleStatus" role="status"></span></aside></div>';
+ const css=document.createElement('style');css.textContent='#gardenLayoutEditor{height:100dvh;overflow:auto;background:#142f34;color:#fff8df;font:14px system-ui,sans-serif;padding:12px;display:flex;flex-direction:column;gap:10px}#gardenLayoutEditor header{display:flex;justify-content:space-between;align-items:center;gap:10px}#gardenLayoutEditor h1{font-size:clamp(18px,3vw,25px);margin:0}#gardenLayoutEditor small{display:block;color:#c2d5cf;line-height:1.4}#gardenLayoutEditor button{background:#f2e7cc;color:#234339;border:1px solid #ac9872;border-radius:7px;padding:9px 12px;font-weight:700;min-height:38px}#gardenLayoutEditor button.active,#gardenLayoutEditor .gle-primary{background:#26764d;color:#fff;border-color:#4db785}#gardenLayoutEditor .gle-toolbar{display:flex;flex-wrap:wrap;gap:6px}#gardenLayoutEditor .gle-main{display:grid;grid-template-columns:minmax(0,1fr) minmax(230px,290px);gap:14px;flex:1;min-height:0}#gardenLayoutEditor .gle-canvas{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:5px;min-width:0}#gleFrame{width:100%;max-width:390px;aspect-ratio:390/620;background:#a0cce3;box-shadow:0 0 0 2px #d7c69c;overflow:hidden;border-radius:9px;touch-action:none;flex:none}#gleFrame svg.gle-stage{width:100%;height:100%;display:block;touch-action:none;user-select:none}#gardenLayoutEditor aside{display:flex;flex-direction:column;gap:10px;min-width:0;overflow:auto;padding:10px;background:#21464a;border-radius:9px}#gardenLayoutEditor label{display:grid;gap:5px;font-size:12px;font-weight:700}#gardenLayoutEditor input:not([type=checkbox]),#gardenLayoutEditor select,#gardenLayoutEditor textarea{width:100%;min-width:0;padding:8px;border:1px solid #afc4bd;border-radius:5px;color:#203b37;background:#fbf8ef;font:16px system-ui}#gardenLayoutEditor textarea{font:11px monospace;resize:vertical;min-height:100px}#gardenLayoutEditor .gle-fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}#gardenLayoutEditor .gle-check{display:flex;align-items:center;gap:7px}#gardenLayoutEditor #gleStatus{min-height:1.3em;color:#d6eacb;font-size:12px}#gardenLayoutEditor .gle-object{cursor:move}#gardenLayoutEditor .gle-object svg{overflow:visible}#gardenLayoutEditor .gle-stage .gle-handle{cursor:nwse-resize;touch-action:none}#gardenLayoutEditor .gle-stage .gle-outline{cursor:move;touch-action:none}@media(max-width:760px){#gardenLayoutEditor .gle-main{display:flex;flex-direction:column;overflow:visible}#gardenLayoutEditor aside{overflow:visible}#gleFrame{max-width:min(100%,390px)}}';
+ document.head.append(css);document.querySelector('main.app').hidden=true;document.querySelector('main.app').style.display='none';document.body.append(root);
+ const E=id=>root.querySelector('#'+id),frame=E('gleFrame'),sel=E('gleSelect'),status=E('gleStatus'),json=E('gleJson');
+ const profiles={mobile:{width:390,height:620},desktop:{width:1000,height:560}};
+ for(const p of Object.values(profiles)){const a=p.width/p.height,w=Math.max(380,390*a),h=Math.max(390,380/a);p.viewBox=[(360-w)/2,(390-h)/2,w,h]}
+ const stage=node('svg',{class:'gle-stage',xmlns:NS,'aria-label':'Editable player garden'},frame);
+ stage.innerHTML=prefixSvg(svg.querySelector('defs').outerHTML,'gle-');
+ const art=node('g',{},stage),overlay=node('g',{},stage);
+ const temp=node('g',{},null);temp.innerHTML=gardenScenery();
+ const scenery=[...temp.children];
+ const sceneItems=[
+ ['sky','Sky',scenery.slice(0,2),true],
+ ['moon','Moon',[scenery[2]],false],
+ ['mountains','Mountains',scenery.slice(3,5),true],
+ ['ground','Snow ground',[scenery[5]],true],
+ ['firs','Background fir trees',[scenery[6]],true],
+ ['tracks','Snow contours',[scenery[7]],false],
+ ['flakes','Sky snowflakes',[scenery[8]],false]
+ ];
+ const objects={},labels={},baseBoxes={},defaultOrder=[];
+ function add(key,label,markup,background=false){
+  const wrap=node('g',{'data-item':key,class:'gle-object'},art);
+  wrap.innerHTML=prefixSvg(markup,'gle-');objects[key]=wrap;labels[key]=label;defaultOrder.push(key);
+  if(background)wrap.style.pointerEvents='none';
+  const opt=document.createElement('option');opt.value=key;opt.textContent=label;sel.append(opt);
+ }
+ for(const [key,label,parts,bg] of sceneItems)add(key,label,parts.filter(Boolean).map(n=>n.outerHTML).join(''),bg);
+ for(const key of ['house','tree'])add(key,key==='house'?'Player house':'Christmas tree',gardenObjects(key==='house'?'tree':'house'));
+ const banks=node('g',{},null);banks.innerHTML=snowBanksArt;
+ [...banks.children].forEach((b,i)=>add('mound'+(i+1),['Right snow mound','Left snow mound','Front snow mound'][i]||'Snow mound '+(i+1),'<g transform="translate(50 61) scale(.72)">'+b.outerHTML+'</g>'));
+ const player=window.ElfAvatar?ElfAvatar.playtestPose(avatarConfig(plot()),1,0,plot().teamFlag||null,[]).replace(/<ellipse class="elf-podium-contact"[^>]*\/>/,'').replace('<svg ','<svg x="119" y="191" width="122" height="187" '):'';
+ add('player','Player elf',player);
+ add('noticeboard','Newspaper noticeboard',gardenNoticeboard());
+ // The large SVG sky and ground extend outside the scene. Use the visible stage bounds for their handles.
+ const sceneBounds=new Set(['sky','mountains','ground','firs']);
+ for(const key of defaultOrder){const b=objects[key].getBBox();baseBoxes[key]={x:b.x,y:b.y,w:Math.max(1,b.width),h:Math.max(1,b.height)}}
+ const defaultTransform=()=>({dx:0,dy:0,sx:1,sy:1});
+ function fresh(){return {order:[...defaultOrder],items:Object.fromEntries(defaultOrder.map(k=>[k,defaultTransform()]))}}
+ const key='elflympics-garden-layout-editor-v1';
+ let data={version:1,profiles:{mobile:fresh(),desktop:fresh()}},mode='mobile',selected='house',preview=false,gesture=null;
+ function validate(v){if(v?.version!==1||!v.profiles)throw Error('Expected layout editor V1 JSON');const out={version:1,profiles:{}};for(const m of Object.keys(profiles)){const p=v.profiles[m];if(!p?.items||!Array.isArray(p.order)||p.order.length!==defaultOrder.length||new Set(p.order).size!==defaultOrder.length||p.order.some(k=>!objects[k]))throw Error('Invalid '+m+' layers');const items={};for(const k of defaultOrder){const t=p.items[k];if(!t||!['dx','dy','sx','sy'].every(f=>Number.isFinite(t[f]))||t.sx<.05||t.sy<.05||t.sx>20||t.sy>20||Math.abs(t.dx)>5000||Math.abs(t.dy)>5000)throw Error('Invalid '+k+' transform');items[k]={dx:t.dx,dy:t.dy,sx:t.sx,sy:t.sy}}out.profiles[m]={order:[...p.order],items}}return out}
+ try{const saved=localStorage.getItem(key);if(saved)data=validate(JSON.parse(saved))}catch{}
+ const profile=()=>data.profiles[mode],round=n=>Math.round(n*1000)/1000;
+ function bbox(k){if(!sceneBounds.has(k))return baseBoxes[k];const [x,y,w,h]=profiles[mode].viewBox;return{x,y,w,h}}
+ function rect(k){const b=bbox(k),t=profile().items[k];return{x:b.x+t.dx,y:b.y+t.dy,w:b.w*t.sx,h:b.h*t.sy}}
+ function persist(){const out=JSON.stringify(data,null,2);json.value=out;try{localStorage.setItem(key,out)}catch{}}
+ function draw(){for(const k of profile().order){const t=profile().items[k],b=bbox(k),el=objects[k];el.setAttribute('transform','translate('+ (b.x+t.dx)+' '+(b.y+t.dy)+') scale('+t.sx+' '+t.sy+') translate('+(-b.x)+' '+(-b.y)+')');art.append(el)}
+ overlay.replaceChildren();const b=rect(selected);
+ if(!preview){const unit=profiles[mode].viewBox[2]/Math.max(1,stage.clientWidth),r=Math.max(5,unit*8);
+ node('rect',{class:'gle-outline',x:b.x,y:b.y,width:b.w,height:b.h,fill:'transparent',stroke:'#037aff','stroke-width':2,'vector-effect':'non-scaling-stroke','stroke-dasharray':'5 3','data-drag':'move'},overlay);
+ node('rect',{class:'gle-handle',x:b.x+b.w-r,y:b.y+b.h-r,width:r*2,height:r*2,rx:r*.25,fill:'#037aff',stroke:'white','stroke-width':2,'vector-effect':'non-scaling-stroke','data-drag':'resize'},overlay);
+ }
+ sel.value=selected;for(const [id,n] of [['gleX',b.x],['gleY',b.y],['gleW',b.w],['gleH',b.h]])if(document.activeElement!==E(id))E(id).value=round(n);
+ }
+ function switchMode(m){mode=m;const p=profiles[m];frame.style.maxWidth=m==='mobile'?'390px':'1000px';frame.style.aspectRatio=p.width+'/'+p.height;stage.setAttribute('viewBox',p.viewBox.join(' '));E('gleSize').textContent=p.width+' × '+p.height+' preview';root.querySelectorAll('[data-mode]').forEach(b=>b.classList.toggle('active',b.dataset.mode===m));draw();persist()}
+ function pos(e){const p=stage.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(stage.getScreenCTM().inverse())}
+ function resize(t,b,w,h,locked){let sx=Math.max(.05,Math.min(20,w/b.w)),sy=Math.max(.05,Math.min(20,h/b.h));if(locked){sy=sx}t.sx=round(sx);t.sy=round(sy)}
+ stage.addEventListener('pointerdown',e=>{if(preview||e.button!==0)return;const grip=e.target.closest('[data-drag]'),obj=e.target.closest('[data-item]');if(!grip&&!obj)return;e.preventDefault();if(obj)selected=obj.dataset.item;const p=pos(e);gesture={id:e.pointerId,kind:grip?.dataset.drag||'move',x:p.x,y:p.y,initial:{...profile().items[selected]},rect:rect(selected)};stage.setPointerCapture(e.pointerId);draw()});
+ stage.addEventListener('pointermove',e=>{if(!gesture||gesture.id!==e.pointerId)return;const p=pos(e),g=gesture,t=profile().items[selected],dx=p.x-g.x,dy=p.y-g.y;if(g.kind==='move'){t.dx=round(g.initial.dx+dx);t.dy=round(g.initial.dy+dy)}else{const b=bbox(selected),locked=E('gleLock').checked;let w=g.rect.w+dx,h=g.rect.h+dy;if(locked&&Math.abs(dy/g.rect.h)>Math.abs(dx/g.rect.w))w=g.rect.w*h/g.rect.h;resize(t,b,w,h,locked)}draw()});
+ function end(e){if(gesture?.id===e.pointerId){gesture=null;persist();if(stage.hasPointerCapture(e.pointerId))stage.releasePointerCapture(e.pointerId)}}stage.addEventListener('pointerup',end);stage.addEventListener('pointercancel',end);
+ sel.onchange=()=>{selected=sel.value;draw()};
+ for(const [id,f] of [['gleX','x'],['gleY','y'],['gleW','w'],['gleH','h']])E(id).addEventListener('change',()=>{const n=Number(E(id).value),b=bbox(selected),t=profile().items[selected];if(!Number.isFinite(n))return;if(f==='x')t.dx=round(n-b.x);if(f==='y')t.dy=round(n-b.y);if(f==='w')resize(t,b,n,b.h*t.sy,E('gleLock').checked);if(f==='h'){const sy=Math.max(.05,Math.min(20,n/b.h));t.sy=round(sy);if(E('gleLock').checked)t.sx=t.sy}E(id).blur();draw();persist()});
+ root.querySelectorAll('[data-mode]').forEach(b=>b.onclick=()=>switchMode(b.dataset.mode));
+ E('glePreview').onclick=()=>{preview=!preview;E('glePreview').classList.toggle('active',preview);E('glePreview').textContent=preview?'Edit layout':'Preview';draw()};
+ function order(dir){const a=profile().order,i=a.indexOf(selected),j=i+dir;if(j<0||j>=a.length)return;[a[i],a[j]]=[a[j],a[i]];draw();persist()}
+ E('gleBack').onclick=()=>order(-1);E('gleFront').onclick=()=>order(1);
+ E('gleResetItem').onclick=()=>{profile().items[selected]=defaultTransform();draw();persist()};
+ E('gleReset').onclick=()=>{if(confirm('Reset the '+mode+' layout?')){data.profiles[mode]=fresh();draw();persist()}};
+ E('gleCopy').onclick=async()=>{persist();try{await navigator.clipboard.writeText(json.value);status.textContent='Both layouts copied.'}catch{json.focus();json.select();status.textContent='Select and copy the JSON.'}};
+ E('gleImport').onclick=()=>{try{data=validate(JSON.parse(json.value));draw();persist();status.textContent='Both layouts imported.'}catch(e){status.textContent=e.message}};
+ new ResizeObserver(draw).observe(stage);switchMode(mode);
+}
+if(new URLSearchParams(location.search).get('layout')==='1'&&window===parent)openGardenLayoutEditor();else void connectVillage();
+
 
 </script></body></html>
