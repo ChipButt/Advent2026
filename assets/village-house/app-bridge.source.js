@@ -77,8 +77,15 @@ function installVillage(){
   const h=document.createElement("h1");h.textContent="Edit My Elf";
   const date=document.createElement("p");date.className="workshop-hero-date";date.textContent=new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/London"}).format(new Date());
   heading.append(kicker,h,date);
-  const controls=document.createElement("div");controls.className="hero-controls";back.textContent="‹ My Cottage";back.setAttribute("aria-label","Back to My Cottage");controls.append(back);
-  head.classList.add("workshop-avatar-hero");head.replaceChildren(heading,controls);
+  const controls=document.createElement("div");controls.className="workshop-avatar-toolbar";controls.setAttribute("aria-label","Elf editor actions");back.textContent="‹ My Cottage";back.setAttribute("aria-label","Back to My Cottage");
+  const editorFrame=$("avatarFrame");
+  for(const [id,label] of [["reset","Reset"],["random","Randomise"]]){
+   const button=document.createElement("button");button.type="button";button.id="avatarToolbar"+id;button.className="secondary";button.textContent=label;button.disabled=true;
+   button.onclick=()=>{if(!avatarDialog.open||$("avatarFrame")!==editorFrame||avatarEditClosing)return;try{const target=editorFrame.contentDocument?.getElementById(id);if(editorFrame.contentWindow?.ElfAvatarEditor?.snapshot()?.ready&&target&&!target.disabled)target.click();}catch(_){}};
+   controls.append(button);
+  }
+  controls.append(back);
+  head.classList.add("workshop-avatar-hero");head.replaceChildren(heading);head.after(controls);
   fitAvatarToApp();
   requestAnimationFrame(fitAvatarToApp);
   return result;
@@ -94,6 +101,7 @@ function installVillage(){
   avatarDialog.style.setProperty("--avatar-app-left",Math.max(0,r.left)+"px");
   avatarDialog.style.setProperty("--avatar-app-width",r.width+"px");
  }
+ window.addEventListener("message",e=>{if(e.origin!==location.origin||!avatarDialog.open||e.source!==$("avatarFrame")?.contentWindow||e.data?.type!=="elf-avatar-toolbar-ready")return;for(const id of ["avatarToolbarreset","avatarToolbarrandom"]){const button=$(id);if(button)button.disabled=false;}});
  const avatarAppResize=new ResizeObserver(fitAvatarToApp);avatarAppResize.observe(main);avatarAppResize.observe(nav);avatarAppResize.observe(document.querySelector(".app-shell>.masthead"));
  window.addEventListener("resize",fitAvatarToApp);
  const avatarHeroStyle=document.createElement("style");
@@ -111,7 +119,14 @@ function installVillage(){
  #elfAvatarDialog .workshop-avatar-hero h1{font:650 clamp(25px,5vw,44px)/1.08 Fredoka,system-ui,sans-serif!important;margin:4px 0!important}
  #elfAvatarDialog .workshop-avatar-hero .workshop-hero-kicker{display:block!important;font:600 11px/1.15 Fredoka,system-ui,sans-serif!important;letter-spacing:.065em;margin:0!important}
  #elfAvatarDialog .workshop-avatar-hero .workshop-hero-date{display:block!important;font:500 13px/1.15 Fredoka,system-ui,sans-serif!important;margin:0!important}
- .elf-w3.elf-frost-ui #elfAvatarDialog.workshop-avatar-cottage .workshop-avatar-hero #avatarClose{position:relative!important;inset:auto!important;transform:none!important;flex:none;width:auto!important;max-width:clamp(96px,33vw,152px)!important;min-height:42px!important;margin:0!important;padding:8px 12px 11px!important;border:1px solid transparent!important;border-image:var(--frost-button) 40 40 32 40 fill / 12px 13px 11px 13px / 0 stretch!important;background:transparent!important;border-radius:0!important;box-shadow:none!important;color:#23415d!important;text-shadow:none!important;font:600 clamp(11px,2.8vw,14px)/1.15 Fredoka,system-ui,sans-serif!important;white-space:normal;text-align:center}
+ .elf-w3.elf-frost-ui #elfAvatarDialog.workshop-avatar-cottage .workshop-avatar-toolbar button{position:relative!important;inset:auto!important;transform:none!important;flex:0 1 auto;width:auto!important;max-width:none!important;min-width:0!important;min-height:42px!important;margin:0!important;padding:8px 12px 11px!important;border:1px solid transparent!important;border-image:var(--frost-button) 40 40 32 40 fill / 12px 13px 11px 13px / 0 stretch!important;background:transparent!important;border-radius:0!important;box-shadow:none!important;color:#23415d!important;text-shadow:none!important;font:600 clamp(11px,2.8vw,14px)/1.15 Fredoka,system-ui,sans-serif!important;white-space:normal;text-align:center}
+ 
+ #elfAvatarDialog .workshop-avatar-toolbar{display:flex;flex:0 0 auto;align-items:center;gap:5px;min-width:0;padding:3px 9px;background:#edf4f1;box-sizing:border-box}
+ #elfAvatarDialog .workshop-avatar-toolbar #avatarClose{margin-left:auto!important}
+ .elf-w3.elf-frost-ui #elfAvatarDialog .workshop-avatar-toolbar #avatarToolbarreset{border-image-source:url("./assets/elflympics-ui/frost-red-normal.png")!important;color:#fff!important}
+ .elf-w3.elf-frost-ui #elfAvatarDialog .workshop-avatar-toolbar #avatarToolbarreset:hover{border-image-source:url("./assets/elflympics-ui/frost-red-hover.png")!important}
+ #elfAvatarDialog .workshop-avatar-toolbar button:disabled{opacity:.5}
+ @media(max-width:360px){.elf-w3.elf-frost-ui #elfAvatarDialog.workshop-avatar-cottage .workshop-avatar-toolbar button{padding-inline:8px!important;font-size:11px!important}}
  #elfAvatarDialog.workshop-avatar-cottage>iframe{width:100%;flex:1;min-height:0;border:0;display:block;overscroll-behavior:none}`;
  document.head.append(avatarHeroStyle);
  avatarDialog.addEventListener("close",()=>{document.documentElement.classList.remove("workshop-elf-editor-open");main.inert=false;if(frame&&state.view==="village"&&!avatarTabNavigation){frame.contentWindow?.postMessage({type:"elf-village-visibility",active:true},location.origin);villageNav("refresh-cottage")}});
