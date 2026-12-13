@@ -963,9 +963,9 @@ function snowPreviewPaint(){
  const data=winterSnapshot(owner)||snowPreviewData||snowPreviewRead(owner);
  const displayedBalance=giftDisplayBalance(owner,data);
  button.classList.toggle("snowball-empty",displayedBalance===0);
- $("snowballBalance").textContent=String(displayedBalance);
- button.setAttribute("aria-label",displayedBalance===0?"No snowballs left. Find out how to earn more":displayedBalance+" snowballs. Open Snowball Fight");
- button.setAttribute("aria-pressed",String(state.view==="snowball"));
+ if($("snowballBalance").textContent!==String(displayedBalance))$("snowballBalance").textContent=String(displayedBalance);
+ const snowLabel=displayedBalance===0?"No snowballs left. Find out how to earn more":displayedBalance+" snowballs. Open Snowball Fight";if(button.getAttribute("aria-label")!==snowLabel)button.setAttribute("aria-label",snowLabel);
+ const pressed=String(state.view==="snowball");if(button.getAttribute("aria-pressed")!==pressed)button.setAttribute("aria-pressed",pressed);
  if(data.incoming?.length&&state.profile?.id===owner&&!eventRewardVisual&&!eventRewardPending(owner).length&&!updateJourneyPreview&&!dailyGiftOpening&&!dailyGiftDialog?.open&&!dailyGiftVisual&&!pendingDailyGift(owner)&&!snowOpening&&!state.race&&!awardPlaying&&!document.hidden&&!document.querySelector("dialog[open]")&&state.view!=="snowball"){const signature=owner+"|"+data.incoming.map(x=>x.key).join(",");if(snowNoticeSeen!==signature){snowNoticeSeen=signature;queueMicrotask(()=>{if(snowPreviewEnabled()&&state.session.user.id===owner&&!eventRewardVisual&&!eventRewardPending(owner).length&&!updateJourneyPreview&&!dailyGiftOpening&&!dailyGiftDialog?.open&&!dailyGiftVisual&&!pendingDailyGift(owner)&&!snowOpening&&!state.race&&!document.querySelector("dialog[open]"))snowPreviewShowIncoming();else snowNoticeSeen="";});}}
 }
 // These four tiles own their finish; generic frost-sprite rules must never repaint them.
