@@ -578,9 +578,19 @@ function showRetail(c,dept){setVillageHero('shop');
  for(const p of products.filter(p=>retailCategory==='all'||p.category===retailCategory)){const card=button(grid,'',()=>{retailSelected=p.id;tryOn=false;retailMessage='';showRetail(c,dept)},'retail-product');productArt(p,card);const info=document.createElement('div');info.className='retail-info';const title=document.createElement('strong');title.textContent=p.name;info.append(title);if(p.reusable&&ownedShop(p.id)){const line=document.createElement('span');line.className='retail-price';line.textContent='Owned';info.append(line)}else snowPrice(info,p.price,basket[p.id]?'In basket':'›');card.append(info);}
 }
 
+// The companion close-up uses the same decorated plot and world coordinates as My Cottage.
+window.ElfCompanionGardenView=function(width,height){
+ if(villageMode!=='companion'||current!=='me'||!gardenReferenceBoxes||!(width>0&&height>0))return '';
+ const mode=gardenDevice(),b=gardenReferenceBoxes.player,m=gardenLayerMatrix('player',mode);
+ const cx=b.x*m.sx+m.tx+b.w*m.sx*.83+28,foot=b.y*m.sy+m.ty+b.h*m.sy+2;
+ const h=220,w=h*width/height,keys=['sky','moon','mountains','ground','firs','tracks','flakes','house','tree'],layers=gardenLayerMarkup();
+ const art=keys.map(k=>'<g transform="'+matrixMarkup(gardenLayerMatrix(k,mode))+'">'+layers[k]+'</g>').join('');
+ const markup=prefixSvg(svg.querySelector('defs').outerHTML+art,'care-garden-');
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[cx-w/2,foot-h*.82,w,h].join(' ')+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+markup+'</svg>';
+};
 function renderCompanionCare(c){
  c.replaceChildren();c.style.padding='0';$('title').textContent='My Companion';const back=$('zoomBack');back.hidden=false;back.disabled=false;back.textContent='‹ My Cottage';back.setAttribute('aria-label','Back to My Cottage');syncSharedHeroHeight();
- const f=document.createElement('iframe');f.title='My Companion';f.style.cssText='flex:1;min-height:0;width:100%;border:0;background:#f7f1e5';f.src='../companion-rig/index.html?store=1&connected=1&embedded=1&care=1&v=47';c.append(f);villageStoreFrame=f;
+ const f=document.createElement('iframe');f.title='My Companion';f.style.cssText='flex:1;min-height:0;width:100%;border:0;background:#f7f1e5';f.src='../companion-rig/index.html?store=1&connected=1&embedded=1&care=1&v=48';c.append(f);villageStoreFrame=f;
 }
 renderShop=function(c){
  c.className="village-content";c.replaceChildren();c.style.padding="0";$('zoomBack').disabled=false;$('zoomBack').textContent='‹ Village';
