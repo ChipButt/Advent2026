@@ -252,7 +252,7 @@ function loadGardenCompanion(p){
  if(!villageSceneActive||document.hidden)return;
  const key=companionGardenKey(p);if(!key||companionGardenCache.has(key)||companionThumbKey===key)return;
  companionThumbFrame?.remove();companionThumbKey=key;
- const f=document.createElement('iframe');companionThumbFrame=f;f.title='Companion artwork renderer';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-10000px;top:0;width:420px;height:480px;visibility:hidden;pointer-events:none';f.src='../companion-rig/index.html?garden=1&v=61';document.body.append(f);
+ const f=document.createElement('iframe');companionThumbFrame=f;f.title='Companion artwork renderer';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-10000px;top:0;width:420px;height:480px;visibility:hidden;pointer-events:none';f.src='../companion-rig/index.html?garden=1&v=62';document.body.append(f);
  const spec=p.companion.species,appearance=p.companion.appearance||{},deadline=Date.now()+25000;
  const validPng=v=>typeof v==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(v);
  function refresh(){if(companionGardenKey(plot())===key&&!zoomZone&&!villageMode)updateOverview();}
@@ -260,8 +260,7 @@ function loadGardenCompanion(p){
   while(companionAnimationCache.size>8)companionAnimationCache.delete(companionAnimationCache.keys().next().value);while(companionGardenCache.size>12)companionGardenCache.delete(companionGardenCache.keys().next().value);
   f.remove();companionThumbFrame=null;companionThumbKey=null;refresh();}
  function check(){if(companionThumbFrame!==f)return;try{const rig=f.contentWindow.preview;if(rig?.ready&&rig.gardenIdleAtlas){
-  const still=rig.gardenThumb?.(spec,appearance);if(validPng(still)){companionGardenCache.set(key,still);refresh();}
-  Promise.resolve(rig.gardenIdleAtlas(spec,appearance)).then(finish).catch(()=>finish(null));return;
+  Promise.resolve(rig.gardenIdleAtlas(spec,appearance,still=>{if(companionThumbFrame!==f||!validPng(still))return;companionGardenCache.set(key,still);refresh();})).then(finish).catch(()=>finish(null));return;
  }if(rig?.error){finish(null);return;}}catch{}if(Date.now()>deadline){finish(null);return;}setTimeout(check,150)}check();
 }
 function gardenIdleMarkup(a,x,y,w,h){const boxes=Array.from({length:a.count},(_,i)=>[(i%a.cols)*a.cell,Math.floor(i/a.cols)*a.cell,a.cell,a.cell].join(' '));return '<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="'+boxes[0]+'" preserveAspectRatio="xMidYMax meet" overflow="hidden"><image href="'+a.atlas+'" width="'+a.cell*a.cols+'" height="'+a.cell*Math.ceil(a.count/a.cols)+'" preserveAspectRatio="none"/><animate attributeName="viewBox" calcMode="discrete" values="'+boxes.join(';')+'" dur="'+(a.count/a.fps)+'s" repeatCount="indefinite"/></svg>';}
@@ -269,8 +268,8 @@ function gardenCompanionMarkup(mode,interactive){
  const p=plot();if(!p.companion)return '';
  const key=companionGardenKey(p),image=companionGardenCache.get(key),animation=interactive?companionAnimationCache.get(key):null,b=gardenReferenceBoxes.player,m=gardenLayerMatrix('player',mode);
  const x=b.x*m.sx+m.tx+b.w*m.sx*.83,y=b.y*m.sy+m.ty+b.h*m.sy-46,w=56,h=48;
- const own=current==='me'&&interactive,animals={husky:'🐕',deer:'🦌',penguin:'🐧',fox:'🦊',polar:'🐻‍❄️',owl:'🦉',hare:'🐇'};
- const art=animation&&!matchMedia('(prefers-reduced-motion: reduce)').matches?gardenIdleMarkup(animation,x,y,w,h):image?'<image href="'+image+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMax meet"/>':'<text x="'+(x+w/2)+'" y="'+(y+h-5)+'" text-anchor="middle" font-size="34">'+(animals[p.companion.species]||'🐾')+'</text>';
+ const own=current==='me'&&interactive;
+ const art=animation&&!matchMedia('(prefers-reduced-motion: reduce)').matches?gardenIdleMarkup(animation,x,y,w,h):image?'<image href="'+image+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMax meet"/>':'';
  return '<g'+(own?' class="garden-zone" data-zone="pet" role="button" tabindex="0" aria-label="Edit my companion"':'')+'>'+art+(own?'<rect class="zone-hit" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>':'')+'</g>';
 }
 function gardenScene(exclude='',includeSnow=false,interactive=false,mode=gardenDevice()){
