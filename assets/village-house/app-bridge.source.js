@@ -66,21 +66,39 @@ function installVillage(){
   const head=avatarDialog.querySelector(".avatar-dialog-head"),back=$("avatarClose");
   if(!head||!back)return result;
   avatarDialog.classList.add("workshop-avatar-cottage");
-  const heading=document.createElement("div");heading.className="workshop-avatar-heading";
-  const kicker=document.createElement("span");kicker.className="workshop-hero-kicker";kicker.textContent="NORTH POLE WINTER CHAMPIONSHIP";
-  const h=document.createElement("h1");h.textContent="Edit My Elf";
-  const date=document.createElement("p");date.className="workshop-hero-date";date.textContent=new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/London"}).format(new Date());
-  heading.append(kicker,h,date);back.textContent="Back to Cottage";back.setAttribute("aria-label","Back to Cottage");
-  head.replaceChildren(heading,back);return result;
+  // Use the same structure, artwork, typography and sizing as the real Cottage hero.
+  const copy=cottageHero.cloneNode(true),heading=copy.querySelector(".clubhouse-heading"),date=copy.querySelector(".workshop-hero-date");
+  heading.querySelector("h1").textContent="Edit My Elf";
+  if(date){date.removeAttribute("id");date.textContent=new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/London"}).format(new Date());}
+  back.textContent="Back to Cottage";back.setAttribute("aria-label","Back to Cottage");
+  head.classList.add("clubhouse-banner","workshop-cottage-hero","workshop-avatar-hero");
+  head.replaceChildren(heading,back);
+  fitAvatarToApp();
+  return result;
  };
+ function fitAvatarToApp(){
+  if(!avatarDialog.open||!avatarDialog.classList.contains("workshop-avatar-cottage"))return;
+  const r=main.getBoundingClientRect(),masthead=document.querySelector(".app-shell>.masthead"),bottom=nav.getBoundingClientRect();
+  const top=Math.max(0,masthead?.getBoundingClientRect().bottom||r.top,r.top);
+  const end=bottom.top>top?Math.min(bottom.top,r.bottom):r.bottom;
+  avatarDialog.style.setProperty("--avatar-app-top",top+"px");
+  avatarDialog.style.setProperty("--avatar-app-height",Math.max(0,end-top)+"px");
+  avatarDialog.style.setProperty("--avatar-app-left",Math.max(0,r.left)+"px");
+  avatarDialog.style.setProperty("--avatar-app-width",r.width+"px");
+ }
+ const avatarAppResize=new ResizeObserver(fitAvatarToApp);avatarAppResize.observe(main);avatarAppResize.observe(nav);
+ window.addEventListener("resize",fitAvatarToApp);
  const avatarHeroStyle=document.createElement("style");
- avatarHeroStyle.textContent=`#avatarDialog.workshop-avatar-cottage{width:100vw;height:100dvh;max-width:100vw;max-height:100dvh;border:0;border-radius:0;padding:0;margin:auto;overflow:hidden;background:#f7f1e5}
- #avatarDialog.workshop-avatar-cottage>.avatar-dialog-head{position:relative;flex:0 0 var(--elf-tab-hero-height,clamp(112px,18vw,170px));height:var(--elf-tab-hero-height,clamp(112px,18vw,170px));min-height:0;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:12px max(15px,calc((100vw - 1100px)/2));border-bottom:2px solid #a87945;background:linear-gradient(90deg,#3a2119b8 0%,#3a211966 32%,transparent 75%),url("./assets/elflympics-ui/clubhouse-banner.webp") center/cover!important}
- #avatarDialog .workshop-avatar-heading{min-width:0;flex:1;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;color:#fff8e9;text-shadow:0 2px 4px #3a2119}
- #avatarDialog .workshop-avatar-heading h1{font:650 clamp(25px,5vw,44px)/1.08 Fredoka,system-ui,sans-serif;color:inherit;margin:4px 0;letter-spacing:0}
- #avatarDialog .workshop-avatar-heading .workshop-hero-kicker{font:600 11px/1.15 Fredoka,system-ui,sans-serif;letter-spacing:.065em;color:inherit;text-shadow:inherit}
- #avatarDialog .workshop-avatar-heading .workshop-hero-date{font:500 13px/1.15 Fredoka,system-ui,sans-serif;margin:0;color:inherit;text-shadow:inherit}
- .elf-w3.elf-frost-ui #avatarDialog.workshop-avatar-cottage .avatar-dialog-head #avatarClose{position:relative;align-self:flex-end;flex:none;width:auto;max-width:clamp(96px,33vw,152px);min-height:42px!important;margin:0!important;padding:8px 12px 11px!important;border:1px solid transparent!important;border-image:var(--frost-button) 40 40 32 40 fill / 12px 13px 11px 13px / 0 stretch!important;background:transparent!important;border-radius:0!important;box-shadow:none!important;color:#23415d!important;text-shadow:none!important;font:600 clamp(11px,2.8vw,14px)/1.15 Fredoka,system-ui,sans-serif!important;white-space:normal;text-align:center}
+ avatarHeroStyle.textContent=`#avatarDialog.workshop-avatar-cottage{position:fixed;inset:auto;top:var(--avatar-app-top,0px);left:var(--avatar-app-left,0px);width:var(--avatar-app-width,100vw);height:var(--avatar-app-height,100dvh);max-width:100vw;max-height:100dvh;border:0;border-radius:0;padding:0;margin:0;overflow:hidden;background:#f7f1e5}
+ #avatarDialog.workshop-avatar-cottage::backdrop{background:transparent}
+ .elf-w3.elf-frost-ui #avatarDialog.workshop-avatar-cottage>.workshop-avatar-hero{position:relative;flex:0 0 var(--elf-tab-hero-height);height:var(--elf-tab-hero-height)!important;min-height:0!important;max-height:none!important;width:100%;box-sizing:border-box;display:flex;flex-direction:column;justify-content:center;padding:12px max(15px,calc((100vw - 1100px)/2))!important;gap:0;border-bottom:2px solid #a87945;background-image:linear-gradient(90deg,#3a2119b8 0%,#3a211966 32%,transparent 75%),url("./assets/elflympics-ui/clubhouse-banner.webp"),url("./assets/elflympics-village-desktop.avif")!important;background-size:cover!important;background-position:center!important}
+ #avatarDialog .workshop-avatar-hero .clubhouse-heading{margin:0;width:100%;max-width:none;padding:0;display:flex;align-items:center;justify-content:space-between}
+ #avatarDialog .workshop-avatar-hero .clubhouse-heading>div{min-width:0;max-width:calc(100% - clamp(100px,33vw,152px));color:#fff8e9!important;text-shadow:0 2px 4px #3a2119!important}
+ #avatarDialog .workshop-avatar-hero :is(h1,p,.clubhouse-kicker){color:#fff8e9!important;text-shadow:0 2px 4px #3a2119!important}
+ #avatarDialog .workshop-avatar-hero h1{font:650 clamp(25px,5vw,44px)/1.08 Fredoka,system-ui,sans-serif!important;margin:4px 0!important}
+ #avatarDialog .workshop-avatar-hero .workshop-hero-kicker{display:block!important;font:600 11px/1.15 Fredoka,system-ui,sans-serif!important;letter-spacing:.065em;margin:0!important}
+ #avatarDialog .workshop-avatar-hero .workshop-hero-date{display:block!important;font:500 13px/1.15 Fredoka,system-ui,sans-serif!important;margin:0!important}
+ .elf-w3.elf-frost-ui #avatarDialog.workshop-avatar-cottage .workshop-avatar-hero #avatarClose{position:absolute!important;right:max(15px,calc((100vw - 1100px)/2));bottom:12px;top:auto!important;transform:none!important;flex:none;width:auto!important;max-width:clamp(96px,33vw,152px)!important;min-height:42px!important;margin:0!important;padding:8px 12px 11px!important;border:1px solid transparent!important;border-image:var(--frost-button) 40 40 32 40 fill / 12px 13px 11px 13px / 0 stretch!important;background:transparent!important;border-radius:0!important;box-shadow:none!important;color:#23415d!important;text-shadow:none!important;font:600 clamp(11px,2.8vw,14px)/1.15 Fredoka,system-ui,sans-serif!important;white-space:normal;text-align:center}
  #avatarDialog.workshop-avatar-cottage>iframe{width:100%;flex:1;min-height:0;border:0}`;
  document.head.append(avatarHeroStyle);
  avatarDialog.addEventListener("close",()=>{if(frame&&state.view==="village")villageNav("refresh-cottage")});
