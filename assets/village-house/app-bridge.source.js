@@ -34,14 +34,16 @@ function installVillage(){
  `;document.head.append(sharedStyle);syncCottageDate();
  let frame=null,owner=null,autoOwner=null,activeVillageTab="village";
  function villageNav(action){if(!frame)return;const w=winterSnapshot(owner),row=state.standings?.find(r=>r.player_id===owner);frame.contentWindow?.postMessage({type:"elf-village-navigation",action,owner,avatar:state.profile?.avatar_config||row?.avatar_config,flag:row?.team_flag,balance:w?.balance},location.origin);}
- function suspendVillage(){cottageHero.hidden=true;if(state.view==="village")villageNav(activeVillageTab==="home"?"cottage":"map");document.body.classList.remove("village-main");host.hidden=true;}
+ function suspendVillage(){cottageHero.hidden=true;frame?.contentWindow?.postMessage({type:"elf-village-visibility",active:false},location.origin);document.body.classList.remove("village-main");host.hidden=true;}
  const standingsMenu=installWorkshopStandings(),newspaper=installWorkshopNewspaper();
  homeVisible=function(){return !!document.querySelector("#workshopNewspaper[open]")&&!document.hidden;};
  document.querySelector("#homeView .clubhouse-overall")?.setAttribute("hidden","");
  const cottageStyle=document.createElement("style");cottageStyle.textContent="#homeView .clubhouse-content{display:none!important}#profileView #editElfAvatar{display:none!important}";document.head.append(cottageStyle);
  function closeVillage(){cottageHero.hidden=true;frame?.remove();frame=null;owner=null;document.body.classList.remove("village-main");host.hidden=true;}
  const originalShow=show;
+ let avatarTabNavigation=false;
  show=function(view){
+  if(avatarDialog.open&&avatarDialog.classList.contains('workshop-avatar-cottage')){if(avatarTabNavigation)return;avatarTabNavigation=true;void(async()=>{try{await closeAvatarEditor();if(!avatarDialog.open){document.documentElement.classList.remove('workshop-elf-editor-open');main.inert=false;show(view);}}finally{avatarTabNavigation=false;}})();return;}
   syncCottageDate();
   const cottage=view==="home"&&winterCurrent(state.session?.user?.id)&&introCompleteFor(state.session.user);
   if(view!=="village"&&!cottage){newspaper?.close();if(frame)suspendVillage();if(view==="standings")standingsMenu("menu");return originalShow(view);}
@@ -54,7 +56,7 @@ function installVillage(){
   document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===activeVillageTab));
   const podium=$("championshipPodium");if(podium)podium.dataset.paused="true";
   document.body.classList.add("village-main");host.hidden=false;window.scrollTo(0,0);
-  if(!frame){frame=document.createElement("iframe");frame.title="Elflympics Village and Clubhouse";frame.referrerPolicy="same-origin";frame.src="./assets/village-house/index.html?connected=1&embedded=1&v=23&parentHero=1&start="+destination;host.append(frame);}else villageNav(destination);snowPreviewPaint();
+  if(!frame){frame=document.createElement("iframe");frame.title="Elflympics Village and Clubhouse";frame.referrerPolicy="same-origin";frame.src="./assets/village-house/index.html?connected=1&embedded=1&v=24&parentHero=1&start="+destination;host.append(frame);}else{frame.contentWindow?.postMessage({type:"elf-village-visibility",active:true},location.origin);villageNav(destination);}snowPreviewPaint();
  };
  button.onclick=()=>show("village");
 
@@ -66,7 +68,8 @@ function installVillage(){
   const head=avatarDialog.querySelector(".avatar-dialog-head"),back=$("avatarClose");
   if(!head||!back)return result;
   avatarDialog.classList.add("workshop-avatar-cottage");
-  document.documentElement.classList.add("workshop-elf-editor-open");
+  document.documentElement.classList.add("workshop-elf-editor-open");main.inert=true;
+  frame?.contentWindow?.postMessage({type:"elf-village-visibility",active:false},location.origin);
   window.scrollTo({top:0,left:0,behavior:"instant"});
   main.scrollTop=0;
   const heading=document.createElement("div");heading.className="village-title";
@@ -98,8 +101,8 @@ function installVillage(){
  html.workshop-elf-editor-open body{position:fixed!important;inset:0!important;margin:0!important}
  html.workshop-elf-editor-open .app-shell{height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important}
  html.workshop-elf-editor-open .app-shell>main{margin:0!important;padding:0!important;overflow:hidden!important;overscroll-behavior:none!important;visibility:hidden!important;pointer-events:none!important}
- html.workshop-elf-editor-open .app-shell>:is(.masthead,.bottom-nav){flex-shrink:0!important;touch-action:none!important}
- #elfAvatarDialog.workshop-avatar-cottage{position:fixed!important;inset:auto!important;top:var(--avatar-app-top,0px)!important;left:var(--avatar-app-left,0px)!important;width:var(--avatar-app-width,100vw);height:var(--avatar-app-height,100dvh);max-width:100vw;max-height:100dvh;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;transform:none!important;translate:none!important;overflow:hidden;background:#f7f1e5}
+ html.workshop-elf-editor-open .app-shell>:is(.masthead,.bottom-nav){flex-shrink:0!important;touch-action:manipulation!important}
+ #elfAvatarDialog.workshop-avatar-cottage{position:fixed!important;z-index:100!important;inset:auto!important;top:var(--avatar-app-top,0px)!important;left:var(--avatar-app-left,0px)!important;width:var(--avatar-app-width,100vw);height:var(--avatar-app-height,100dvh);max-width:100vw;max-height:100dvh;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;transform:none!important;translate:none!important;overflow:hidden;background:#f7f1e5}
  #elfAvatarDialog.workshop-avatar-cottage::backdrop{background:transparent;touch-action:none;overscroll-behavior:none}
  .elf-w3.elf-frost-ui #elfAvatarDialog.workshop-avatar-cottage>.workshop-avatar-hero{position:relative;flex:0 0 var(--elf-tab-hero-height);height:var(--elf-tab-hero-height)!important;min-height:0!important;max-height:none!important;width:100%;box-sizing:border-box;display:flex;flex-direction:row;align-items:center;justify-content:space-between;padding:12px max(15px,calc((100vw - 1100px)/2))!important;gap:8px;border-bottom:2px solid #a87945;background-image:linear-gradient(90deg,#3a2119b8 0%,#3a211966 32%,transparent 75%),url("./assets/elflympics-ui/clubhouse-banner.webp"),url("./assets/elflympics-village-desktop.avif")!important;background-size:cover!important;background-position:center!important}
  #elfAvatarDialog .workshop-avatar-hero .village-title{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:0;color:#fff8e9;text-shadow:0 2px 4px #142c3a}
@@ -111,7 +114,7 @@ function installVillage(){
  .elf-w3.elf-frost-ui #elfAvatarDialog.workshop-avatar-cottage .workshop-avatar-hero #avatarClose{position:relative!important;inset:auto!important;transform:none!important;flex:none;width:auto!important;max-width:clamp(96px,33vw,152px)!important;min-height:42px!important;margin:0!important;padding:8px 12px 11px!important;border:1px solid transparent!important;border-image:var(--frost-button) 40 40 32 40 fill / 12px 13px 11px 13px / 0 stretch!important;background:transparent!important;border-radius:0!important;box-shadow:none!important;color:#23415d!important;text-shadow:none!important;font:600 clamp(11px,2.8vw,14px)/1.15 Fredoka,system-ui,sans-serif!important;white-space:normal;text-align:center}
  #elfAvatarDialog.workshop-avatar-cottage>iframe{width:100%;flex:1;min-height:0;border:0;display:block;overscroll-behavior:none}`;
  document.head.append(avatarHeroStyle);
- avatarDialog.addEventListener("close",()=>{document.documentElement.classList.remove("workshop-elf-editor-open");if(frame&&state.view==="village")villageNav("refresh-cottage")});
+ avatarDialog.addEventListener("close",()=>{document.documentElement.classList.remove("workshop-elf-editor-open");main.inert=false;if(frame&&state.view==="village"&&!avatarTabNavigation){frame.contentWindow?.postMessage({type:"elf-village-visibility",active:true},location.origin);villageNav("refresh-cottage")}});
  const oldMain=eventRewardMain;eventRewardMain=function(){return state.view==="village"||oldMain();};
  const oldLoad=loadPlayer;loadPlayer=async function(...args){const result=await oldLoad.apply(this,args);const id=state.session?.user?.id;if(winterCurrent(id)&&introCompleteFor(state.session.user)&&state.view==="home"){autoOwner=id;show("home");}return result;};
  const oldAuth=updateAuthUI;updateAuthUI=function(...args){if(frame&&!winterCurrent(owner)){closeVillage();originalShow("home");}if(!state.session)autoOwner=null;const startup=$("cottageStartup");if(startup)startup.textContent=state.session||familyDevice?"Opening your cottage…":"Sign in to open your cottage.";return oldAuth.apply(this,args);};
