@@ -256,15 +256,15 @@ if(preview&&full){
  // Two overlapping segments ensure that stripes, shorts, bare skin and boots
  // follow the same knee and hip joints without detaching from the costume.
  // Paint the shin and boot first so the thigh always overlaps the knee seam.
- const art=legs.slice(legStart),foot=shoes.slice(shoeStart),tag=side<0?'left':'right',overlap=9;
+ const art=legs.slice(legStart),foot=shoes.slice(shoeStart),tag=side<0?'left':'right',jointRadius=cwLeg+2;
  legs=legs.slice(0,legStart);shoes=shoes.slice(0,shoeStart);
- const upperArt=clip('rig-upper-'+tag,`M0 0 H320 V${knee+overlap} H0Z`,art);
- const lowerArt=clip('rig-lower-'+tag,`M0 ${knee-overlap} H320 V600 H0Z`,art);
+ const upperArt=clip('rig-upper-'+tag,`M0 0 H320 V${knee} H${k+jointRadius} A${jointRadius} ${jointRadius} 0 0 1 ${k-jointRadius} ${knee} H0Z`,art);
+ const lowerArt=clip('rig-lower-'+tag,`M0 ${knee} H${k-jointRadius} A${jointRadius} ${jointRadius} 0 0 1 ${k+jointRadius} ${knee} H320 V600 H0Z`,art);
  legs+=motionLayer('elf-leg-motion elf-hip-'+tag,x,legTop,motionLayer('elf-leg-motion elf-knee-'+tag,k,knee,withHitSnow(lowerArt+foot,'body'))+withHitSnow(upperArt,'body'));
 }
 }
 
-const armD=`M${shoulderX-7} ${shoulderY+2} Q${shoulderX+upper} ${shoulderY-1} ${elbowX+upper} ${elbow-8} Q${elbowX+fore+4} ${elbow+9} ${wristX+fore} ${wrist} L${wristX-fore} ${wrist+1} Q${elbowX-fore-2} ${elbow+9} ${elbowX-upper} ${elbow-3} Q${shoulderX-upper} ${shoulderY+16} ${shoulderX-7} ${shoulderY+2}Z`;
+const armD=`M${shoulderX-7} ${shoulderY+2} C${shoulderX+upper} ${shoulderY-1} ${elbowX+upper-1} ${elbow-19} ${elbowX+upper} ${elbow-8} C${elbowX+upper+1} ${elbow+3} ${wristX+fore+1} ${wrist-11} ${wristX+fore} ${wrist} L${wristX-fore} ${wrist+1} C${wristX-fore-1} ${wrist-11} ${elbowX-upper+1} ${elbow+8} ${elbowX-upper} ${elbow-3} C${elbowX-upper-1} ${elbow-14} ${shoulderX-upper} ${shoulderY+16} ${shoulderX-7} ${shoulderY+2}Z`;
 let armDetail=p(`M${shoulderX+3} ${shoulderY+7} Q${elbowX+upper-4} ${elbow-2} ${wristX+fore-3} ${wrist-8}`,'none',shade(co,52),2.2,.6)+p(`M${wristX-fore-5} ${wrist-9} Q${wristX} ${wrist-4} ${wristX+fore+5} ${wrist-9} L${wristX+fore+5} ${wrist+5} H${wristX-fore-5}Z`,top===1?fur:hat,cl,1.2);
 
 let armR=p(armD,coat,cl,1.9)+clip('arm',armD,armDetail);
@@ -558,7 +558,7 @@ if(s.held){
  const ax=shoulderX,ay=shoulderY+7, sw=upper*.95,fw=fore*.83;
  const endA=[wx+nxA*fw,wy+nyA*fw],endB=[wx-nxA*fw,wy-nyA*fw];
  const elA=[ex-sw,ey+sw*.6],elB=[ex+sw,ey+sw*.6];
- const armPoseD=`M${ax-sw*.6} ${ay-4} Q${ax+sw*.6} ${ay-11} ${ax+sw} ${ay+4} Q${ex+sw+5} ${ey-16} ${ex+sw} ${ey-9} Q${endB[0]-4} ${endB[1]-7} ${endB[0]} ${endB[1]} L${endA[0]} ${endA[1]} Q${elB[0]+3} ${elB[1]} ${ex} ${ey+sw*.85} Q${elA[0]-1} ${elA[1]} ${ex-sw} ${ey-3} Q${ax-sw-5} ${ay+14} ${ax-sw*.6} ${ay-4}Z`;
+ const armPoseD=`M${ax-sw*.6} ${ay-4} Q${ax+sw*.6} ${ay-11} ${ax+sw} ${ay+4} Q${ex+sw+5} ${ey-16} ${ex+sw} ${ey-9} Q${endB[0]-4} ${endB[1]-7} ${endB[0]} ${endB[1]} L${endA[0]} ${endA[1]} C${elB[0]+1} ${elB[1]} ${ex+sw*.55} ${ey+sw*.85} ${ex} ${ey+sw*.85} C${ex-sw*.55} ${ey+sw*.85} ${elA[0]-1} ${elA[1]} ${ex-sw} ${ey-3} Q${ax-sw-5} ${ay+14} ${ax-sw*.6} ${ay-4}Z`;
  const cuffD=`M${endB[0]-ux*7} ${endB[1]-uy*7} L${endB[0]+ux*2} ${endB[1]+uy*2} L${endA[0]+ux*2} ${endA[1]+uy*2} L${endA[0]-ux*7} ${endA[1]-uy*7}Z`;
  if([8,9].includes(top)){
   const sy=ay+18, sleeveD=`M${ax-sw*.6} ${ay-4} Q${ax+sw*.6} ${ay-11} ${ax+sw+(top===9?4:0)} ${ay+4} Q${ax+sw+5} ${sy-4} ${ex+sw} ${sy+7} Q${ex} ${sy+11} ${ex-sw} ${sy+6} Q${ax-sw-6} ${ay+14} ${ax-sw*.6} ${ay-4}Z`;
