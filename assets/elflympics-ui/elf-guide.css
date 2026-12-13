@@ -46,3 +46,8 @@ html.elf-w3.elf-frost-ui .masthead #elfGuideHelp,.masthead #elfGuideHelp{display
 #elfTutorialDialog .tutorial-speech{padding:5px 7px;gap:7px;font-size:13px;line-height:1.25}
 #elfTutorialDialog .tutorial-speech p{flex:1;min-width:0}
 @media(max-height:450px){#elfGuidePanel{max-height:40dvh}}
+
+#elfGuidePanel .guide-actions{display:flex;flex-direction:column;align-items:stretch}
+#elfGuidePanel .guide-actions button{min-height:32px;text-align:left}
+#elfGuidePanel:has(.guide-actions button:nth-child(3)){max-height:48dvh}
+#elfGuidePanel .guide-character{align-self:start}
