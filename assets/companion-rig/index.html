@@ -633,7 +633,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {OutlineEffect} from 'three/addons/effects/OutlineEffect.js';
 const $=s=>document.querySelector(s);
 try{
-const stage=$('#stage'),gardenCaptureMode=new URLSearchParams(location.search).get('garden')==='1',light2D=gardenCaptureMode||document.documentElement.classList.contains('retail-mode');let gardenCapture=false,gardenAtlasDpr=1;let compare=!document.documentElement.classList.contains('retail-mode');stage.classList.toggle('solo',!compare);$('#elf-reference').innerHTML=window.ElfAvatar.playtestPose(window.ElfAvatar.defaults(),1,0);const scene=new T.Scene(),renderer=new T.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;stage.prepend(renderer.domElement);
+const stage=$('#stage'),gardenCaptureMode=new URLSearchParams(location.search).get('garden')==='1',light2D=gardenCaptureMode||document.documentElement.classList.contains('retail-mode');let gardenCapture=false,gardenAtlasDpr=1,gardenIdleCapture=false;let compare=!document.documentElement.classList.contains('retail-mode');stage.classList.toggle('solo',!compare);$('#elf-reference').innerHTML=window.ElfAvatar.playtestPose(window.ElfAvatar.defaults(),1,0);const scene=new T.Scene(),renderer=new T.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;stage.prepend(renderer.domElement);
 if(!light2D){const pmrem=new T.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;pmrem.dispose();}scene.environmentIntensity=.65;scene.add(new T.HemisphereLight(0xe7f4ff,0x70818e,1.0));const light=new T.DirectionalLight(0xfff6e4,2.1);light.position.set(3,5,4);light.castShadow=true;light.shadow.mapSize.set(1024,1024);light.shadow.camera.left=-3;light.shadow.camera.right=3;light.shadow.camera.top=3;light.shadow.camera.bottom=-3;light.shadow.normalBias=.02;scene.add(light);const rim=new T.DirectionalLight(0xb9dcff,.8);rim.position.set(-3,2,-3);scene.add(rim);
 const ground=new T.Mesh(new T.PlaneGeometry(30,30),new T.MeshStandardMaterial({color:0xf1f8fa,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.015;ground.receiveShadow=true;scene.add(ground);
 const camera=new T.PerspectiveCamera(34,1,.03,100),controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=2;controls.maxDistance=9;controls.maxPolarAngle=Math.PI*.49;controls.autoRotateSpeed=2;
@@ -914,6 +914,7 @@ try{const saved=connectedMode?{}:JSON.parse(localStorage.getItem(looksKey)||'{}'
 
 const hatMotion={key:'',time:0,px:0,py:0,rot:0,vx:0,vy:0,x:0,y:0,dx:0,dy:0};
 function hatDynamics(key,matrix,soft){
+ if(gardenIdleCapture)return {x:0,y:0};
  const s=hatMotion,now=performance.now()/1000,u=Math.max(.1,Math.hypot(matrix.a,matrix.b)),r=Math.atan2(matrix.b,matrix.a),raw=now-s.time;
  if(s.key!==key||raw>.25||raw<=0){Object.assign(s,{key,time:now,px:matrix.e,py:matrix.f,rot:r,vx:0,vy:0,x:0,y:0,dx:0,dy:0});return s;}
  const dt=Math.max(.006,Math.min(.045,raw)),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),vx=cl((matrix.e-s.px)/u/dt,-180,180),vy=cl((matrix.f-s.py)/u/dt,-240,240),dr=Math.atan2(Math.sin(r-s.rot),Math.cos(r-s.rot))/dt;
@@ -1193,7 +1194,7 @@ const spinning=false;const heading=spinning?Math.atan2(neck.x-hip.x,(neck.z-hip.
 const centre=mix(hip,neck,.48);
 const clamp=(v,a=0,b=1)=>Math.max(a,Math.min(b,v));
 const pulse=(t,c,r)=>Math.pow(Math.max(0,1-Math.abs(t-c)/r),2);
-const t=elapsed,phase=t%6.7,hitPhase=t;
+const t=elapsed,phase=t%6.7,hitPhase=t,quietIdle=gardenIdleCapture,cycle=t*Math.PI*2/6.7;
 const resting=activeName==='idle'||activeName==='sit'||activeName==='idle_alt';
 const petting=activeName==='pet',struck=activeName==='hit',calling=activeName==='call',eating=activeName==='eat',sleeping=activeName==='sleep';
 const smooth=(a,b,x=t)=>{const u=clamp((x-a)/(b-a));return u*u*(3-2*u);};
@@ -1202,18 +1203,18 @@ const flinch=struck?env(.20,.31,.40,.68):0;
 const surprise=struck?env(.46,.69,.98,1.32):0;
 const pout=struck?env(.92,1.12,1.48,1.95):0;
 const delight=petting?env(0,.38,2.04,2.65):0;
-const idleJoy=resting&&activeName==='idle'?env(4.5,4.85,5.25,5.6):0;
+const idleJoy=!quietIdle&&resting&&activeName==='idle'?env(4.5,4.85,5.25,5.6):0;
 const happy=activeName==='assist'||activeName==='jump';
 const smiling=happy||delight>.24||idleJoy>.4;
 const wag=petting?delight*Math.sin(t*17):happy?.5*Math.sin(t*9):idleJoy*.4*Math.sin(t*8);
 const reactionLean=struck?-.13*flinch+.045*surprise*Math.sin((t-.5)*15):petting?.052*delight*Math.sin(t*5):0;
 let blink=Math.max(pulse(phase,1.3,.14),pulse(phase,4.15,.16),pulse(phase,4.46,.10));
 const openness=sleeping?0:shaking?Math.max(.07,1-shakeEnv*1.3):struck?Math.max(.035,(1+.14*surprise-.96*flinch)*(1-blink*.65)):petting?Math.max(.035,1-delight*1.22):Math.max(.05,(happy?.78:1-idleJoy*.75)*(1-blink));
-const gaze=struck?3.0*(1-smooth(.25,.55))-.9*pout:petting?Math.sin(t*4)*.6:activeName==='idle_alt'?Math.sin(t*2.5)*2.5:resting?Math.sin(t*.95)*1.25:0;
+const gaze=quietIdle?.55*Math.sin(cycle):struck?3.0*(1-smooth(.25,.55))-.9*pout:petting?Math.sin(t*4)*.6:activeName==='idle_alt'?Math.sin(t*2.5)*2.5:resting?Math.sin(t*.95)*1.25:0;
 const browRaise=calling?2.4:happy?2.0:struck?4.1*surprise-2.0*flinch+1.4*pout:petting?1.1*delight:activeName==='idle_alt'?1.1*Math.sin(t*2.5):0;
-const earFlick=(side)=>{const k=(t+(side===1?0:1.85))%4.9;const twitch=pulse(k,1.8,.42)*.24-pulse(k,2.04,.21)*.12;const sway=Math.sin(t*1.8+(side===1?0:1.7))*.027;return shaking?.30*shakeWave(side===1?.9:2.1):sleeping?-.20+sway:struck?-.38*flinch+.12*surprise*Math.sin(t*18+side):petting?-.11*delight+.14*delight*Math.sin(t*8+side):calling?.15*Math.sin(t*5)+.10:eating?-.08+Math.sin(t*5)*.045:happy?.11*Math.sin(t*5+side):twitch+sway+(activeName==='idle_alt'?.10*Math.sin(t*2.4+side):0);};
+const earFlick=(side)=>{if(quietIdle)return .012*Math.sin(cycle+(side===1?0:1.7));const k=(t+(side===1?0:1.85))%4.9;const twitch=pulse(k,1.8,.42)*.24-pulse(k,2.04,.21)*.12;const sway=Math.sin(t*1.8+(side===1?0:1.7))*.027;return shaking?.30*shakeWave(side===1?.9:2.1):sleeping?-.20+sway:struck?-.38*flinch+.12*surprise*Math.sin(t*18+side):petting?-.11*delight+.14*delight*Math.sin(t*8+side):calling?.15*Math.sin(t*5)+.10:eating?-.08+Math.sin(t*5)*.045:happy?.11*Math.sin(t*5+side):twitch+sway+(activeName==='idle_alt'?.10*Math.sin(t*2.4+side):0);};
 const mouthAmount=sleeping?0:eating?(t<.42?.04:.18+.72*(.5+.5*Math.sin((t-.42)*12))):calling?.25+.75*Math.pow(Math.max(0,Math.sin(t*4.1)),.65):struck?.72*surprise:petting?.50*delight:happy?.30+.12*Math.sin(t*4):idleJoy*.34;
-const tilt=shaking?.19*shakeWave(.6):struck?-.085*flinch+.075*surprise:petting?.09*delight*Math.sin(t*3.8):resting?.055*Math.sin(t*1.1)+(activeName==='idle_alt'?.10*Math.sin(t*1.7):0):calling?.065*Math.sin(t*3):0;
+const tilt=quietIdle?.012*Math.sin(cycle):shaking?.19*shakeWave(.6):struck?-.085*flinch+.075*surprise:petting?.09*delight*Math.sin(t*3.8):resting?.055*Math.sin(t*1.1)+(activeName==='idle_alt'?.10*Math.sin(t*1.7):0):calling?.065*Math.sin(t*3):0;
 const expression=struck?(t<.24?'anticipating':t<.56?'flinch':t<1.05?'surprised':t<1.75?'pout':'recover'):petting?(delight>.3?'contented':'greeting'):smiling?'happy':sleeping?'sleepy':'relaxed';
 function pivot(x,y,a,fn){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.translate(-x,-y);fn();ctx.restore();}
 function drawLashes(x,y,r,open,stroke){
@@ -1352,7 +1353,7 @@ function drawBird(){
  const lift=H&&ref?Math.max(-9*ps,Math.min(65*ps,(H.y-ref.y*holder.scale.x)*scale)):0;
  const posX=baseX+(shaking?3*ps*shakeWave():0)+(H?Math.max(-5*ps,Math.min(5*ps,(H.x-holder.position.x)*scale)):0);
  const crouch=action==='sit'?Math.min(1,elapsed*3)*8:action==='sleep'?Math.min(1,elapsed*3)*7:0;
- const bob=action==='idle'?Math.sin(elapsed*2)*.65:0;
+ const bob=action==='idle'&&!gardenIdleCapture?Math.sin(elapsed*2)*.65:0;
  const originY=groundY-lift+bob;
  const headN=coords.Head,neckN=coords.Neck,headRest=birdRest.Head,neckRest=birdRest.Neck;
  const headShift=headN&&neckN&&headRest&&neckRest?Math.max(-3,Math.min(3,((headN.x-neckN.x)-(headRest.x-neckRest.x)*holder.scale.x)*scale/birdScale)):0;
@@ -1633,13 +1634,14 @@ async function gardenIdleAtlas(spec,appearance,onFirstFrame){
  if(!gardenCaptureMode||!Object.hasOwn(defaultSizes,spec))return null;
  // High resolution captures only during atlas creation; playback remains a lightweight SVG.
  const fps=16,cols=8,cell=['polar','deer'].includes(spec)?240:spec==='husky'?208:160,frames=[],bounds={x0:Infinity,y0:Infinity,x1:-1,y1:-1};
- gardenCapture=true;gardenAtlasDpr=3;thumbOverride={...blankLook(),...appearance};species=spec;compare=false;
+ gardenCapture=true;gardenAtlasDpr=3;gardenIdleCapture=true;thumbOverride={...blankLook(),...appearance};species=spec;compare=false;
  applyPetSize(Math.max(35,Math.min(42,thumbOverride.manual??Math.round(defaultSizes[spec]*(sizePresets[thumbOverride.size]||1)*4)/4)));festive=thumbOverride.neck!=='none';snowCover=0;
  mixer.stopAllAction();birdMixer.stopAllAction();active=null;birdAction=null;play('idle');holder.rotation.y=0;mixer.update(0);birdMixer.update(0);
- const duration=(isBird()?birdAction:active)?.getClip().duration||4,count=Math.max(24,Math.min(64,Math.round(duration*fps)));
+ const duration=6.7,count=64;
  try{
   for(let i=0;i<count;i++){
-   elapsed=i*duration/count;if(i){if(isBird())birdMixer.update(duration/count);else mixer.update(duration/count);}artFrame();
+   // Freeze the idle skeleton at its relaxed pose: no root/foot drift. The illustrated face and ears still animate on a seamless periodic cycle.
+   elapsed=i*duration/count;artFrame();
    const sw=canvas2d.width,sh=canvas2d.height,data=ctx.getImageData(0,0,sw,sh).data;let x0=sw,y0=sh,x1=-1,y1=-1;
    for(let y=0;y<sh;y+=2)for(let x=0;x<sw;x+=2)if(data[(y*sw+x)*4+3]>24){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
    if(x1<x0)return null;
@@ -1654,7 +1656,7 @@ async function gardenIdleAtlas(spec,appearance,onFirstFrame){
   ac.imageSmoothingQuality='high';const fc=first.getContext('2d');fc.imageSmoothingQuality='high';
   frames.forEach(({c,x,y},i)=>{const px=ox+(x-bounds.x0)*z,py=oy+(y-bounds.y0)*z;ac.drawImage(c,(i%cols)*cell+px,Math.floor(i/cols)*cell+py,c.width*z,c.height*z);if(i===0)fc.drawImage(c,px,py,c.width*z,c.height*z);c.width=c.height=1;});
   return {atlas:atlas.toDataURL('image/png'),still:first.toDataURL('image/png'),cell,cols,count,fps:count/duration};
- }finally{gardenCapture=false;gardenAtlasDpr=1;thumbOverride=null;}
+ }finally{gardenCapture=false;gardenAtlasDpr=1;gardenIdleCapture=false;thumbOverride=null;}
 }
 window.preview={ready:true,gardenIdleAtlas,accessoryArt:(prop,value,spec,colour)=>{if(!gardenCaptureMode||!Object.hasOwn(defaultSizes,spec)||!stock.some(([p,v])=>p===prop&&v===value)||!variantColours(prop,value).includes(colour))return '';gardenCapture=true;try{return accessoryThumb(prop,value,spec,colour);}finally{gardenCapture=false;}},gardenThumb:(spec,appearance)=>{if(!Object.hasOwn(defaultSizes,spec))return '';return thumb(spec,appearance||{},'garden:'+spec+':'+JSON.stringify(appearance||{}));},clips:clips.map(x=>x.name),materials:materials.length,meshes:meshes.map(x=>x.name),reskin,play,root,holder,setStyle,scarf,setArtwork,selectSpecies,birdRoot,relativeSizes,defaultSizes,looks,setLook,birdClips:birdClips.map(c=>c.name)};
 }catch(e){document.documentElement.classList.add('retail-error');console.error(e);$('#status').textContent='Model unavailable: '+e.message;window.preview={error:e.message}}
