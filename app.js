@@ -958,7 +958,7 @@ function snowPreviewPaint(){
  const enabled=snowPreviewEnabled(),owner=enabled?state.session.user.id:null;
  if(winterUiOwner!==owner){if(updateJourneyPreview&&updateJourneyPreview.owner!==owner){updateJourneyPreview.giftDone?.(false);updateJourneyPreview=null;}if(dailyGiftVisual&&dailyGiftVisual.owner!==owner){dailyGiftVisual.overlay?.remove();dailyGiftVisual=null;}if(dailyGiftDialog&&dailyGiftOwner!==owner){dailyGiftDialog.close();dailyGiftDialog.remove();dailyGiftDialog=null;dailyGiftOwner=null;}winterUiOwner=owner;snowNoticeSeen="";if(snowEmptyDialog?.open)snowEmptyDialog.close();if(snowNotice?.open)snowNotice.close();$("awardDetailDialog")?.close();awardQueue=[];document.querySelectorAll(".award-unlock-overlay").forEach(x=>{if(x.dataset.awardOwner!==owner)x.remove();});}
  if(snowFrameOwner&&snowFrameOwner!==owner)snowPreviewDrop();
- button.hidden=!enabled;button.disabled=eventRewardBlocksSnow(owner)||eventRewardOpenChecking===owner&&!!owner;$("heroHow").hidden=enabled;awardEntryPaint();
+ button.hidden=!enabled;button.disabled=eventRewardBlocksSnow(owner)||eventRewardOpenChecking===owner&&!!owner;$("heroHow").hidden=enabled||document.documentElement.classList.contains("elf-guide-ready");awardEntryPaint();
  if(!enabled){$("awardDetailDialog")?.close();if(creatorTour)finishCreatorTour(false);if(state.view==="help"){show("home");return;}snowNoticeSeen="";if(snowNotice?.open)snowNotice.close();snowCoverageSerial++;if(snowCoverageDialog?.open)snowCoverageDialog.close();snowPreviewRefreshArtwork();if(state.view==="snowball")show("home");return;}
  const data=winterSnapshot(owner)||snowPreviewData||snowPreviewRead(owner);
  const displayedBalance=giftDisplayBalance(owner,data);
@@ -3210,7 +3210,31 @@ document.addEventListener("visibilitychange",()=>{if(document.hidden){familyLast
 // iOS may suspend a background navigation and expose it on resume.
 const loadedRelease=document.querySelector('meta[name="elf-release"]')?.content||"";
 const loadedShell=document.querySelector('meta[name="elf-shell"]')?.content||"";
-let latestRelease=loadedRelease,latestShell=loadedShell,releaseCheck=null,lastReleaseCheck=0,pendingOfficialSaves=0;
+let latestRelease=loadedRelease,latestShell=loadedShell,releaseCheck=null,lastReleaseCheck=0,pendingOfficialSaves=0,releaseNavigating=false;
+function navigateToRelease(release){
+ if(!/^[a-f0-9]{40}$/i.test(release)||!updateSafe())return false;
+ const url=new URL(location.href);
+ url.searchParams.set("elf-update",release+"-"+Date.now());
+ releaseNavigating=true;
+ location.replace(url.href);return true;
+}
+async function installLatestRelease(){
+ if(releaseNavigating)return;
+ releaseNavigating=true;
+ if(releaseButton)releaseButton.disabled=true;
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),8000);
+ try{
+  const response=await fetch("./release.json?fresh="+Date.now(),{cache:"no-store",credentials:"same-origin",signal:controller.signal});
+  if(!response.ok)throw Error("Update unavailable");
+  const data=await response.json();
+  if(!/^[a-f0-9]{40}$/i.test(data?.release)||!/^[a-f0-9]{20}$/i.test(data?.shell))throw Error("Invalid update");
+  latestRelease=data.release;latestShell=data.shell;
+  if(!updateSafe()){toast("Finish your current activity before updating the app.");return;}
+  if(latestShell!==loadedShell&&navigateToRelease(latestRelease))return;
+  paintReleaseUpdate();
+ }catch(_){toast("Could not get the latest update. Please try again.");}
+ finally{clearTimeout(timer);releaseNavigating=false;if(releaseButton)releaseButton.disabled=false;}
+}
 function gameRelease(g){
  return state.selected?.game?.key===g.key&&state.selected.release?state.selected.release:latestRelease||loadedRelease||"initial";
 }
@@ -3258,8 +3282,7 @@ async function finishReleaseAnnouncement(){
   releaseIntro=null;window.ElfIntroVisual.clear();introStage.dataset.releaseAnnouncement="false";welcomeDialog.close();
   if(!updateSafe())return;
   releaseAnnouncementMemory.add(notice.owner);try{localStorage.setItem(releaseAnnouncementKey(notice.owner),"1");}catch(_){}
-  const url=new URL(location.href);url.searchParams.set("elf-update",String(Date.now()));
-  location.replace(url.href);
+  navigateToRelease(latestRelease);
  }catch(_){if(releaseIntro===notice)toast("Could not get the latest update. Please try again.");}
  finally{clearTimeout(timeout);introSaving=false;button.disabled=false;}
 }
@@ -3279,7 +3302,7 @@ function checkRelease(force=false){
  releaseCheck=(async()=>{
   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6000);
   try{
-   const response=await fetch("./release.json",{cache:"no-store",credentials:"same-origin",signal:controller.signal});
+   const response=await fetch("./release.json?fresh="+Date.now(),{cache:"no-store",credentials:"same-origin",signal:controller.signal});
    if(!response.ok)return;
    const data=await response.json();
    if(!/^[a-f0-9]{40}$/i.test(data?.release)||!/^[a-f0-9]{20}$/i.test(data?.shell))return;
@@ -3403,7 +3426,7 @@ function installReleaseChecks(){
  `;
  document.head.append(style);
  document.querySelector(".app-shell > .masthead")?.after(releaseButton);
- releaseButton.addEventListener("click",()=>{if(!updateSafe()){toast("Finish your current activity before updating the app.");return;}if(releaseAnnouncementPending()){paintReleaseUpdate();return;}if(latestShell!==loadedShell)location.reload();});
+ releaseButton.addEventListener("click",()=>{if(!updateSafe()){toast("Finish your current activity before updating the app.");return;}if(releaseAnnouncementPending()){paintReleaseUpdate();return;}if(latestShell!==loadedShell)void installLatestRelease();});
  const resume=()=>{if(!document.hidden){void checkRelease();paintReleaseUpdate();}};
  window.addEventListener("pageshow",resume);window.addEventListener("focus",resume);window.addEventListener("online",resume);
  document.addEventListener("visibilitychange",resume);
