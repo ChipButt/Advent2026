@@ -588,11 +588,11 @@ window.ElfCompanionGardenView=function(width,height){
  const h=220,w=h*width/height,keys=['sky','moon','mountains','ground','firs','tracks','flakes','house','tree'],layers=gardenLayerMarkup();
  const art=keys.map(k=>'<g transform="'+matrixMarkup(gardenLayerMatrix(k,mode))+'">'+layers[k]+'</g>').join('');
  const markup=prefixSvg(svg.querySelector('defs').outerHTML+art,'care-garden-');
- return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[cx-w/2,foot-h*.82,w,h].join(' ')+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+markup+'</svg>';
+ return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+[cx-w/2,foot-h*.92,w,h].join(' ')+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true">'+markup+'</svg>';
 };
 function renderCompanionCare(c){
  c.replaceChildren();c.style.padding='0';$('title').textContent='My Companion';const back=$('zoomBack');back.hidden=false;back.disabled=false;back.textContent='‹ My Cottage';back.setAttribute('aria-label','Back to My Cottage');syncSharedHeroHeight();
- const f=document.createElement('iframe');f.title='My Companion';f.style.cssText='flex:1;min-height:0;width:100%;border:0;background:#f7f1e5';f.src='../companion-rig/index.html?store=1&connected=1&embedded=1&care=1&v=49';c.append(f);villageStoreFrame=f;
+ const f=document.createElement('iframe');f.title='My Companion';f.style.cssText='flex:1;min-height:0;width:100%;border:0;background:#f7f1e5';f.src='../companion-rig/index.html?store=1&connected=1&embedded=1&care=1&v=50';c.append(f);villageStoreFrame=f;
 }
 renderShop=function(c){
  c.className="village-content";c.replaceChildren();c.style.padding="0";$('zoomBack').disabled=false;$('zoomBack').textContent='‹ Village';
