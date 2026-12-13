@@ -1239,44 +1239,20 @@ function collarName(x,y,maxWidth,height,curve=0,angle=0){
  let p=-total/2;for(let i=0;i<chars.length;i++){const cx=p+widths[i]/2,ratio=cx*2/total;ctx.save();ctx.translate(cx,-curve*ratio*ratio);ctx.rotate(-ratio*curve*.05);ctx.strokeText(chars[i],0,0);ctx.fillText(chars[i],0,0);ctx.restore();p+=widths[i];}
  ctx.restore();window.collarNameDrawn={species,name};
 }
-function drawCollar(x,y,unit,half,angle=0){if(!festive)return;local(x,y,unit,angle,1,()=>{path('M'+(-half)+' -4 Q0 3 '+half+' -4 L'+(half-1)+' 4 Q0 12 '+(-half+1)+' 4Z',collarGradient(-5,12,['#ed7075','#c73346','#942c3a']),'#76343a',1.2);collarName(0,3.6,half*1.65,5.5,1.8);const swing=shaking?shakeWave(1.7)*3:0;pivot(0,7,swing*.1,()=>{if(custom.neck==='bell'){ellipse(swing,10,4.9,5.5,grad(4,16,['#ffe5a1','#c3923c']),'#895f32',1.05);path('M'+(swing-2)+' 12 h4',null,'#805a31',1.05);}else charm(swing,10);});});window.collarPose={x,y,half,angle};}
-function drawFittedCollar(x,y,unit,half,angle=0){if(!festive)return;local(x,y,unit,angle,1,()=>{
-const d='M'+(-half)+' -4 Q'+(-half*.54)+' 3 0 3 Q'+(half*.54)+' 3 '+half+' -4 Q'+(half+1)+' 0 '+(half-1.6)+' 5 Q'+(half*.55)+' 12 0 12 Q'+(-half*.55)+' 12 '+(-half+1.6)+' 5 Q'+(-half-1)+' 0 '+(-half)+' -4Z';
-path(d,collarGradient(-5,12,['#ed7075','#c73346','#942c3a']),'#76343a',1.2);
-path('M'+(-half+2)+' -1 Q0 10 '+(half-2)+' -1',null,'#f38c8c',.65);
-const swing=shaking?shakeWave(1.7)*3:0;pivot(0,10,swing*.1,()=>{ellipse(swing,14,4.9,5.5,grad(8,20,['#ffe5a1','#c3923c']),'#895f32',1.05);path('M'+(swing-2)+' 16 h4',null,'#805a31',1.05);});});window.collarPose={x,y,half,angle,fitted:true};}
-function drawSpeciesCollar(x,y,unit,key,angle=0){if(!festive)return;
- const specs={
- deer:{w:17.5,top:25,mid:34,bottom:40,side:34,tag:43},
- fox:{w:23.5,top:28,mid:38,bottom:45,side:38,tag:48},
- polar:{w:30.5,top:28,mid:40,bottom:47,side:39,tag:50},
- hare:{w:22,top:29,mid:38,bottom:45,side:38,tag:48},
- penguin:{w:30,top:28,mid:39,bottom:46,side:38,tag:49},
- owl:{w:30,top:27,mid:37,bottom:45,side:37,tag:48}
- };
- const q=specs[key],w=q.w,t=q.top,m=q.mid,b=q.bottom,s=q.side;
- local(x,y,unit,angle,1,()=>{
- const band='M'+(-w)+' '+t+' C'+(-w*.75)+' '+(t+6)+' '+(-w*.43)+' '+m+' 0 '+m+' C'+(w*.43)+' '+m+' '+(w*.75)+' '+(t+6)+' '+w+' '+t+' Q'+(w+1.2)+' '+(s-4)+' '+(w-.7)+' '+s+' C'+(w*.63)+' '+(b-2)+' '+(w*.28)+' '+b+' 0 '+b+' C'+(-w*.28)+' '+b+' '+(-w*.63)+' '+(b-2)+' '+(-w+.7)+' '+s+' Q'+(-w-1.2)+' '+(s-4)+' '+(-w)+' '+t+'Z';
- path(band,collarGradient(t,b,['#e26369','#c73346','#942c3a']),'#76343a',1.2);
- collarName(0,(m+b)/2,w*1.42,Math.min(5.6,b-m-.7),2.1);const swing=shaking?shakeWave(1.7)*2.3:0;
- pivot(0,b-1,swing*.09,()=>{charm(swing,q.tag);});
- });window.collarPose={x,y,half:w,angle,fitted:true,key};}
-function drawDeerCollar(hc,a){
+// A collar is a short band on the upper torso, never a child of the head.
+function drawBodyCollar(x,y,unit,key,sideView=false){
  if(!festive)return;
- const w=16.8,dx=(hc.x-neck.x)/ps,ca=Math.cos(a),sa=Math.sin(a);
- const jaw=(x,y)=>({x:dx+x*ca-y*sa,y:x*sa+y*ca});
- const fixed=(x,y,k)=>{const p=jaw(x,y);return {x:x+(p.x-x)*k,y:y+(p.y-y)*k};};
- const xy=p=>p.x+' '+p.y;
- const L=fixed(-w,21,.65),R=fixed(w,21,.65),
-  LT=fixed(-12,25,.8),RT=fixed(12,25,.8),LC=fixed(-7,30,.85),RC=fixed(7,30,.85),T=fixed(0,30,.85),
-  BL=fixed(-w+.6,29,.25),BR=fixed(w-.6,29,.25),BLC=fixed(-12,35,.3),BRC=fixed(12,35,.3),BC=fixed(0,40,.32),B1=fixed(-6,40,.32),B2=fixed(6,40,.32);
- local(neck.x,hc.y+3*ps,ps,0,1,()=>{
- const band='M'+xy(L)+' C'+xy(LT)+' '+xy(LC)+' '+xy(T)+' C'+xy(RC)+' '+xy(RT)+' '+xy(R)+' Q'+xy(fixed(w+1,25,.45))+' '+xy(BR)+' C'+xy(BRC)+' '+xy(B2)+' '+xy(BC)+' C'+xy(B1)+' '+xy(BLC)+' '+xy(BL)+' Q'+xy(fixed(-w-1,25,.45))+' '+xy(L)+'Z';
- path(band,collarGradient(21,40,['#e26369','#c73346','#942c3a']),'#76343a',1.15);
- collarName((T.x+BC.x)/2,(T.y+BC.y)/2+1.6,w*1.38,5.1,1.4,a*.36);const swing=shaking?shakeWave(1.7)*2.3:0,bx=BC.x+swing,by=BC.y+3;
- pivot(BC.x,BC.y-1,swing*.09,()=>{charm(bx,by);});
+ const width={husky:19,fox:19,polar:25,hare:17,deer:15.5,penguin:24,owl:23}[key];
+ const w=sideView?width*.78:width,h=custom.neck==='scarf'?8:5.5,curve=sideView?2:3.5;
+ local(x,y,unit,0,1,()=>{
+  const band='M'+(-w)+' -3 Q0 '+curve+' '+w+' -3 L'+(w-.8)+' '+(h-3)+' Q0 '+(curve+h)+' '+(-w+.8)+' '+(h-3)+'Z';
+  path(band,collarGradient(-3,curve+h,['#ed7075','#c73346','#942c3a']),'#76343a',1);
+  path('M'+(-w+2)+' -1 Q0 '+(curve+2)+' '+(w-2)+' -1',null,neckColors[0],.55);
+  collarName(0,(curve+h)*.52,w*1.65,Math.min(h-1,4.8),curve*.55);
+  const swing=shaking?shakeWave(1.7)*2:0;
+  pivot(0,curve+h,swing*.12,()=>charm(swing,curve+h+(custom.neck==='scarf'?2:4)));
  });
- window.collarPose={x:neck.x,y:hc.y+3*ps,half:w,angle:a,key:'deer',fitted:true};
+ window.collarPose={x,y,half:w,angle:0,key,anchor:'body',fitted:true};
 }
 function drawSnow(x,y,unit,hx=x,hy=y-32*unit,hu=unit){
  const remaining=shaking?Math.max(0,1-shakeT*1.8):snowCover;
@@ -1353,7 +1329,7 @@ function drawBird(){
   });
   for(const s of [-1,1]){const foot=coords[s<0?'Foot_R':'Foot_L'],rest=birdRest[s<0?'Foot_R':'Foot_L'];const dy=foot&&H&&rest&&ref?Math.max(-5,Math.min(4,((foot.y-H.y)-(rest.y-ref.y)*holder.scale.x)*-scale/birdScale)):0;ctx.save();ctx.translate(s*13,dy);path(owl?'M-11 -4 Q-10 -12 0 -9 Q10 -11 11 -3 Q11 1 5 1 Q2 3 0 1 Q-3 3 -5 1 Q-11 2 -11 -4Z':'M-13 -3 Q-14 -9 -6 -11 Q0 -13 6 -10 Q14 -9 13 -2 Q8 3 0 1 Q-9 3 -13 -3Z',gold,'#84542f',1.3);path('M-4 -3 v3 M4 -3 v3',null,'#bb8040',.85);ctx.restore();}
   
-  drawSpeciesCollar(0,headY,1,owl?'owl':'penguin',shaking?.025*shakeWave(1):0);
+  drawBodyCollar(0,bodyY-8,1,owl?'owl':'penguin');
   local(headShift,headY,1,tilt,1,()=>{
    const fur=grad(-32,32,dark),mask=grad(-26,31,['#fffdf8','#f7f2e9','#dadddf']);
    if(owl){path(styledHead('M0 -32 Q-23 -35 -32 -19 Q-44 0 -32 20 Q-20 34 0 33 Q20 34 32 20 Q44 0 32 -19 Q23 -35 0 -32Z','owl'),fur,'#55535a',1.6);
@@ -1395,7 +1371,7 @@ function drawWinterQuad(){
  leg('Front','L',false);leg('Front','R',false);
  const hc=mix(head,earMid,.48);
 
- drawSpeciesCollar(centre.x+(hc.x-centre.x)*.22,hc.y,ps,species,tilt*.20);
+ drawBodyCollar(centre.x,centre.y-(bear?13:hare?14:15)*ps,ps,species);
  local(hc.x,hc.y,ps,tilt,1,()=>{
   const fur=grad(-52,35,furColors(bear?['#fffdf5','#ede9de','#d4d5ce']:['#fffefa','#e7e9e7','#c2cdd2']));
   const inner=grad(-78,-12,['#f4c2b5','#d29291']);
@@ -1506,7 +1482,7 @@ local(centre.x,centre.y,ps,angle,direction,()=>{const l=Math.max(22,Math.hypot(d
 }
 const hc=mix(head,earMid,.45),angle=Math.max(-.35,Math.min(.35,Math.atan2(earMid.x-head.x,head.y-earMid.y)));const deerHeadAngle=(spinning?assistHeadAngle(hc):angle)+tilt;
 if(spinning){assistNeck(hc,true);}else if(!front) local(neck.x,neck.y+1*ps,ps,0,1,()=>{const offset=(centre.y-neck.y)/ps-1;path('M-12 -19 Q0 -25 12 -19 L17 10 Q0 20 -17 10Z',grad(offset-25,offset+26,bodyColors),null);path('M-7 -19 Q0 -21 7 -19 L11 10 Q0 15 -11 10Z',grad(offset-20,offset+26,creamColors),null);});
-drawDeerCollar(hc,deerHeadAngle);
+drawBodyCollar(front?centre.x:neck.x,front?centre.y-15*ps:neck.y+2*ps,ps,'deer',!front);
 local(hc.x,hc.y,ps,deerHeadAngle,profile?direction:1,()=>{
 const brown=grad(-41,34,furColors(['#e3b57e','#c08b57','#a76a42'])),cream=grad(-10,30,['#fff5df','#e8d0ac','#d6b18a']),earPink=grad(-36,-10,['#eab0a1','#bd7c72']);
 const antler=grad(-72,-23,['#ae805b','#785138']);
@@ -1567,9 +1543,8 @@ const hc=mix(head,earMid,.49);const headAngle=profile?Math.max(-.38,Math.min(.38
 function eye(x,y,r){faceEye(x,y,r,['#91c5df','#438fc1','#24516d'],ink);}
 const mouthOpen=mouthAmount>.12;
 if(spinning)assistNeck(hc,false);
-// Paint neckwear behind the jaw and follow the head rotation, never over the face.
-const neckwearAngle=(spinning?assistHeadAngle(hc):headAngle)+tilt,neckwearDrop=(profile?31:36)*ps;
-drawCollar(hc.x-Math.sin(neckwearAngle)*neckwearDrop,hc.y+Math.cos(neckwearAngle)*neckwearDrop,ps,profile?17:21,neckwearAngle);
+// Use the torso position; the jaw is drawn in front afterwards.
+drawBodyCollar(profile?neck.x:centre.x,profile?neck.y+2*ps:centre.y-15*ps,ps,'husky',profile);
 local(hc.x,hc.y,ps,(spinning?assistHeadAngle(hc):headAngle)+tilt,profile?direction:1,()=>{
 const fur=grad(-47,33,pal),cream=grad(-15,33,['#fffef7','#e4e5e1','#cbd4db']),pink=grad(-48,-15,['#f3b7a6','#ca7f83']);
 if(rearView){const ear='M-26 -18 Q-42 -39 -33 -56 Q-18 -54 -10 -30Z';if(!hasEarHat())for(const side of [1,-1]){ctx.save();ctx.scale(side,1);earPivot(-22,-24,earFlick(side),()=>path(ear,fur));ctx.restore();}path('M0 -36 C-18 -36 -34 -24 -36 -8 Q-42 0 -39 10 Q-46 16 -39 19 Q-42 22 -38 25 Q-23 34 -15 31 Q-8 36 0 33 Q8 36 15 31 Q23 34 38 25 Q42 22 39 19 Q46 16 39 10 Q42 0 36 -8 C34 -24 18 -36 0 -36Z',fur);path('M-21 -20 Q-13 -25 -6 -25 M21 -20 Q13 -25 6 -25 M-14 21 Q0 26 14 21',null,'#83909d',1.1);return;}
