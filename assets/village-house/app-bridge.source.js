@@ -82,7 +82,8 @@ function installVillage(){
  function fitAvatarToApp(){
   if(!avatarDialog.open||!avatarDialog.classList.contains("workshop-avatar-cottage"))return;
   const r=main.getBoundingClientRect(),masthead=document.querySelector(".app-shell>.masthead"),bottom=nav.getBoundingClientRect();
-  const top=Math.max(0,masthead?.getBoundingClientRect().bottom||r.top,r.top);
+  // The subpage hero must start at the masthead border, not at main\'s inset.
+  const top=Math.max(0,masthead?masthead.getBoundingClientRect().bottom:r.top);
   const end=bottom.top>top?Math.min(bottom.top,r.bottom):r.bottom;
   avatarDialog.style.setProperty("--avatar-app-top",top+"px");
   avatarDialog.style.setProperty("--avatar-app-height",Math.max(0,end-top)+"px");
@@ -95,7 +96,7 @@ function installVillage(){
  avatarHeroStyle.textContent=`html.workshop-elf-editor-open,html.workshop-elf-editor-open body{width:100%;height:100%;max-height:100%;overflow:hidden!important;overscroll-behavior:none!important;scroll-behavior:auto!important}
  html.workshop-elf-editor-open body{position:fixed!important;inset:0!important;margin:0!important}
  html.workshop-elf-editor-open .app-shell{height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important}
- html.workshop-elf-editor-open .app-shell>main{overflow:hidden!important;overscroll-behavior:none!important;visibility:hidden!important;pointer-events:none!important}
+ html.workshop-elf-editor-open .app-shell>main{margin:0!important;padding:0!important;overflow:hidden!important;overscroll-behavior:none!important;visibility:hidden!important;pointer-events:none!important}
  html.workshop-elf-editor-open .app-shell>:is(.masthead,.bottom-nav){flex-shrink:0!important;touch-action:none!important}
  #elfAvatarDialog.workshop-avatar-cottage{position:fixed;inset:auto;top:var(--avatar-app-top,0px);left:var(--avatar-app-left,0px);width:var(--avatar-app-width,100vw);height:var(--avatar-app-height,100dvh);max-width:100vw;max-height:100dvh;border:0;border-radius:0;padding:0;margin:0;overflow:hidden;background:#f7f1e5}
  #elfAvatarDialog.workshop-avatar-cottage::backdrop{background:transparent;touch-action:none;overscroll-behavior:none}
