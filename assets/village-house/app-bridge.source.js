@@ -62,7 +62,11 @@ function installVillage(){
  };
  button.onclick=()=>show("village");
 
- // Keep the original editor lifecycle, save confirmation and team-flag bridge.
+ // The autosaving Workshop editor is a page, not a viewport-positioned modal.
+ // Make it a permanent sibling of main in the same flex shell as the masthead and nav.
+ // Moving it before opening also avoids reloading its iframe.
+ const shell=main.parentElement;
+ main.before(avatarDialog);
  const originalOpenAvatarEditor=openAvatarEditor;
  openAvatarEditor=function(...args){
   const result=originalOpenAvatarEditor.apply(this,args);
@@ -88,36 +92,17 @@ function installVillage(){
   }
   controls.append(back);
   head.classList.add("workshop-avatar-hero");head.replaceChildren(heading);head.after(controls);
-  fitAvatarToApp();
-  requestAnimationFrame(fitAvatarToApp);
   return result;
- };
- function fitAvatarToApp(){
-  if(!avatarDialog.open||!avatarDialog.classList.contains("workshop-avatar-cottage"))return;
-  const r=main.getBoundingClientRect(),masthead=document.querySelector(".app-shell>.masthead"),bottom=nav.getBoundingClientRect();
-  // The subpage hero must start at the masthead border, not at main\'s inset.
-  const top=Math.max(0,masthead?masthead.getBoundingClientRect().bottom:r.top);
-  const end=bottom.top>top?Math.min(bottom.top,r.bottom):r.bottom;
-  avatarDialog.style.setProperty("--avatar-app-top",top+"px");
-  avatarDialog.style.setProperty("--avatar-app-height",Math.max(0,end-top)+"px");
-  avatarDialog.style.setProperty("--avatar-app-left",Math.max(0,r.left)+"px");
-  avatarDialog.style.setProperty("--avatar-app-width",r.width+"px");
-  // Correct any offset introduced by inherited dialog/viewport positioning.
-  const hero=avatarDialog.querySelector(".workshop-avatar-hero");
-  const delta=hero?hero.getBoundingClientRect().top-top:0;
-  if(Math.abs(delta)>.5){avatarDialog.style.setProperty("--avatar-app-top",Math.max(0,top-delta)+"px");avatarDialog.style.setProperty("--avatar-app-height",Math.max(0,end-top+delta)+"px");}
  }
  window.addEventListener("message",e=>{if(e.origin!==location.origin||!avatarDialog.open||e.source!==$("avatarFrame")?.contentWindow||e.data?.type!=="elf-avatar-toolbar-ready")return;for(const id of ["avatarToolbarreset","avatarToolbarrandom"]){const button=$(id);if(button)button.disabled=false;}});
- const avatarAppResize=new ResizeObserver(fitAvatarToApp);avatarAppResize.observe(main);avatarAppResize.observe(nav);avatarAppResize.observe(document.querySelector(".app-shell>.masthead"));
- window.addEventListener("resize",fitAvatarToApp);
  const avatarHeroStyle=document.createElement("style");
  avatarHeroStyle.textContent=`html.workshop-elf-editor-open,html.workshop-elf-editor-open body{width:100%;height:100%;max-height:100%;overflow:hidden!important;overscroll-behavior:none!important;scroll-behavior:auto!important}
- html.workshop-elf-editor-open body{position:fixed!important;inset:0!important;margin:0!important}
- html.workshop-elf-editor-open .app-shell{height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important}
- html.workshop-elf-editor-open .app-shell>main{margin:0!important;padding:0!important;overflow:hidden!important;overscroll-behavior:none!important;visibility:hidden!important;pointer-events:none!important}
- html.workshop-elf-editor-open .app-shell>:is(.masthead,.bottom-nav){flex-shrink:0!important;touch-action:manipulation!important}
- #elfAvatarDialog.workshop-avatar-cottage{position:fixed!important;z-index:100!important;inset:auto!important;top:var(--avatar-app-top,0px)!important;left:var(--avatar-app-left,0px)!important;width:var(--avatar-app-width,100vw);height:var(--avatar-app-height,100dvh);max-width:100vw;max-height:100dvh;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;transform:none!important;translate:none!important;overflow:hidden;background:#f7f1e5;gap:0!important;justify-content:flex-start!important;align-items:stretch!important}
- #elfAvatarDialog.workshop-avatar-cottage::backdrop{background:transparent;touch-action:none;overscroll-behavior:none}
+ html.workshop-elf-editor-open .app-shell{display:flex!important;flex-direction:column!important;height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;overscroll-behavior:none!important;gap:0!important;justify-content:flex-start!important}
+ html.workshop-elf-editor-open .app-shell>main,html.workshop-elf-editor-open .app-shell>footer{display:none!important}
+ html.workshop-elf-editor-open .app-shell>.masthead{flex:0 0 auto!important;margin-block-end:0!important;touch-action:manipulation!important}
+ html.workshop-elf-editor-open .app-shell>.bottom-nav{position:relative!important;inset:auto!important;flex:0 0 auto!important;width:100%!important;margin:0!important;transform:none!important;touch-action:manipulation!important}
+ .app-shell>#elfAvatarDialog:not([open]){display:none!important}
+ .app-shell>#elfAvatarDialog.workshop-avatar-cottage[open]{position:static!important;display:flex!important;flex-direction:column!important;flex:1 1 0!important;min-height:0!important;min-width:0!important;width:100%!important;height:auto!important;max-width:none!important;max-height:none!important;box-sizing:border-box;inset:auto!important;border:0!important;border-radius:0!important;padding:0!important;margin:0!important;transform:none!important;translate:none!important;overflow:hidden;background:#f7f1e5;gap:0!important;justify-content:flex-start!important;align-items:stretch!important}
  .elf-w3.elf-frost-ui #elfAvatarDialog.workshop-avatar-cottage>.workshop-avatar-hero{position:relative;flex:0 0 var(--elf-tab-hero-height);margin:0!important;inset:auto!important;transform:none!important;height:var(--elf-tab-hero-height)!important;min-height:0!important;max-height:none!important;width:100%;box-sizing:border-box;display:flex;flex-direction:row;align-items:center;justify-content:space-between;padding:12px max(15px,calc((100vw - 1100px)/2))!important;gap:8px;border-bottom:2px solid #a87945;background-image:linear-gradient(90deg,#3a2119b8 0%,#3a211966 32%,transparent 75%),url("./assets/elflympics-ui/clubhouse-banner.webp"),url("./assets/elflympics-village-desktop.avif")!important;background-size:cover!important;background-position:center!important}
  #elfAvatarDialog .workshop-avatar-hero .village-title{display:flex;flex:1;min-width:0;flex-direction:column;align-items:flex-start;gap:0;color:#fff8e9;text-shadow:0 2px 4px #142c3a}
  #elfAvatarDialog .workshop-avatar-hero .hero-controls{align-self:flex-end;display:flex;flex:none;justify-content:flex-end;align-items:flex-end;gap:4px}
