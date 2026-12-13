@@ -758,7 +758,17 @@ async function connectVillage(){
   if(!state.plots.me)throw Error("Your competitor profile is unavailable");
   const store=d.store;state.balance=store.balance;applyShopState(d.shop||{balance:store.balance,inventory:{}});basketKey='elflympics-shop-basket-v1:'+d.owner;try{const saved=JSON.parse(sessionStorage.getItem(basketKey)||'{}');basket=saved.items||{};basketRequest=saved.request||null}catch{}
   if(store.adopted?.length){const k=store.adopted[0];state.plots.me.companion={species:k,name:store.looks?.[k]?.name||k,appearance:store.looks?.[k]||{}};}
-  arenaHits={...(d.hits||{}),me:d.hits?.[d.owner]||[]};lastCottage=JSON.stringify(cottageDesign());villageLoaded=true;current="me";render();if(requestedVillageAction==="cottage")visit("me");else showVillage("map");cover.remove();
+  arenaHits={...(d.hits||{}),me:d.hits?.[d.owner]||[]};lastCottage=JSON.stringify(cottageDesign());
+  // On the initial cottage screen paint the companion before revealing the
+  // garden. Keep the wait bounded so a failed artwork request cannot block play.
+  if(requestedVillageAction==='cottage'&&state.plots.me.companion){
+   const pet=state.plots.me.companion,key=companionGardenKey(state.plots.me);
+   try{
+    const rig=await Promise.race([warmGardenRig(),new Promise(resolve=>setTimeout(()=>resolve(null),1200))]);
+    if(rig){const canvas=document.createElement('canvas');canvas.width=canvas.height=192;const entry={spec:pet.species,appearance:{...(pet.appearance||{})},rect:null};if(rig.gardenDraw(entry,0,canvas))companionGardenCache.set(key,canvas);}
+   }catch{}
+  }
+  villageLoaded=true;current="me";render();if(requestedVillageAction==="cottage")visit("me");else showVillage("map");cover.remove();
  }catch(e){cover.textContent=e.message;const b=document.createElement("button");b.textContent="Return to Elflympics";b.onclick=()=>parent.postMessage({type:"elf-village-request",method:"exit"},location.origin);cover.append(b);}
 }
 
