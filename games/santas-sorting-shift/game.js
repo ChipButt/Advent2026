@@ -30,9 +30,9 @@ const catalogue=[...legacyBins,{id:"fragile",color:"#82d8ef",dark:"#164a70",text
 let binList=legacyBins;
 function layoutBins(){
  if(!eventMode)return;
- const ids=activeBins(game.level);
+ const ids=catalogue.map(b=>b.id);
  const order=ids.map(id=>catalogue.find(b=>b.id===id));
- // Stable positions throughout each run: newly opened bays are appended.
+ // All six bays are visible in fixed positions from the first frame; engine still stages parcel types.
  binList=order.map((b,i)=>({...b,x:10+(i%3)*116,w:108,y:ids.length>3?342+Math.floor(i/3)*85:385,h:ids.length>3?77:112}));
 }
 const giftColors=["red","blue","green","orange","yellow","lightBlue"];
@@ -173,22 +173,104 @@ function makeModernBackdrop(){
  for(let i=-4;i<7;i++)line(g,180+i*22,325,180+i*90,540,"#2d201e88",1);
  return c;
 }
-function drawModernParcel(g,type,x,y,size,variant=0){
- g.save();g.translate(x,y);g.scale(size/50,size/50);
- const col=type==="express"?"#f3b941":type==="fragile"?"#79d7ed":type==="oversize"?"#b88bdc":type==="returns"?"#e28b55":["#e6535d","#62aee4","#54b986","#e9a04e","#ecc75e","#77c9cf"][variant%6];
- if(type==="coal"){
-  g.beginPath();[[-22,8],[-18,-12],[-4,-23],[15,-18],[23,-4],[17,18],[-8,23]].forEach(([a,b],i)=>i?g.lineTo(a,b):g.moveTo(a,b));g.closePath();g.fillStyle=gradient(g,-20,-20,20,20,[[0,"#a1adb9"],[.35,"#4b5260"],[1,"#101a25"]]);g.fill();g.strokeStyle="#111b26";g.stroke();
-  g.fillStyle="#d7e5ee55";g.beginPath();g.moveTo(-17,-10);g.lineTo(-4,-19);g.lineTo(5,-7);g.lineTo(-12,1);g.fill();
- }else{
-  const wide=type==="oversize"?23:20;
-  if(type==="express"){g.shadowColor="#ffe383";g.shadowBlur=13;}
-  rounded(g,-wide,-14,wide*2,34,4,gradient(g,-wide,-14,wide,20,[[0,col],[.55,col],[1,"#27313e"]]),"#14252e");
-  rounded(g,-wide-2,-18,wide*2+4,10,3,col,"#f5e8ce77");g.shadowBlur=0;
-  g.fillStyle="#ffe9ac";g.fillRect(-3,-18,6,38);g.fillRect(-wide,1,wide*2,5);
-  g.strokeStyle="#ffebbc";g.lineWidth=3;g.beginPath();g.moveTo(0,-17);g.bezierCurveTo(-25,-36,-19,-11,0,-17);g.bezierCurveTo(19,-11,25,-36,0,-17);g.stroke();
-  if(type!=="gift"){circle(g,10,10,9,"#102d3d");text(g,{express:"★",fragile:"!",oversize:"↔",returns:"↶"}[type],10,10,15,"#fff8e2");}
+// V4 approved parcel artwork. Draw once per type/colour, reuse on belt and bay.
+// All geometry is code-drawn, with shallow matching top/right faces.
+const modernParcelCache=new Map();
+function makeModernParcel(type,variant){
+ const c=document.createElement("canvas");c.width=c.height=224;
+ const g=c.getContext("2d");g.translate(112,112);g.scale(2,2);g.lineJoin="round";g.lineCap="round";
+ const p=(d,f,s,w=1.5)=>{const a=new Path2D(d);if(f){g.fillStyle=f;g.fill(a);}if(s){g.strokeStyle=s;g.lineWidth=w;g.stroke(a);}};
+ const r=(x,y,w,h,f,s,rad=1.5)=>{g.beginPath();g.roundRect(x,y,w,h,rad);g.fillStyle=f;g.fill();if(s){g.strokeStyle=s;g.lineWidth=1.4;g.stroke();}};
+ const grad=(a,b,c,d,stops)=>{const q=g.createLinearGradient(a,b,c,d);stops.forEach(([n,col])=>q.addColorStop(n,col));return q;};
+ const ribbon=grad(-9,-30,9,30,[[0,"#e5a637"],[.4,"#fff1b3"],[.65,"#ffdb75"],[1,"#c48a2e"]]);
+ const star="M0 -12L5.3 -.4 18 1 8.6 9.5 11 22 0 16 -11 22 -8.6 9.5 -18 1 -5.3 -.4Z";
+ if(type==="gift"){
+  // Gold is reserved for Express. Six festive variations, same wrapping and silhouette.
+  const palettes=[["#f8716c","#a71c36","#962239","#ffaba0","#ee6265","#b73242","#8a2535"],["#7cb9fc","#26559a","#234b85","#b1d7ff","#5595df","#3765a4","#254c83"],["#76dd9b","#14774e","#1c6846","#b0f3bd","#42bd78","#28895a","#205e43"],["#ff9876","#b84432","#a13b2e","#ffc4a1","#e87852","#b34b35","#8a3e30"],["#f78c9f","#a52d67","#872a56","#ffc3d1","#e16b96","#a84073","#80294d"],["#7ed7d4","#237c85","#286c75","#b7f0e6","#48b8ba","#318d96","#24656d"]];
+  const [hi,lo,side,top,lid,lidside,edge]=palettes[((variant%6)+6)%6];
+  p("M29 -18L38 -25V23L29 30Z",side,edge);
+  r(-29,-18,58,48,grad(-28,-18,29,30,[[0,hi],[1,lo]]),edge);
+  for(const [x,y] of [[-22,-4],[-18,22],[20,-2],[23,23]])p("M"+x+" "+(y-3)+"v6m-3 -3h6",null,top,1.2);
+  p("M-29 7H29L38 0V9L29 16H-29Z",ribbon);
+  r(-6,-18,12,48,ribbon,null,0);
+  p("M-33 -26L-24 -33H42L33 -26Z",top,edge);
+  p("M33 -26L42 -33V-19L33 -12Z",lidside,edge);
+  r(-33,-26,66,14,lid,edge);
+  p("M-30 -23H30",null,top,1.5);
+  p("M-6 -26L3 -33H15L6 -26V-12H-6Z",ribbon);
+  p("M4 -30C-6 -45 -21 -48 -23 -39C-26 -31 -9 -27 4 -30Z",ribbon,"#ac7526");
+  p("M4 -30C14 -47 30 -47 30 -38C30 -30 13 -27 4 -30Z",ribbon,"#ac7526");
+  p("M-16 -39Q-5 -39 1 -32M10 -32Q19 -40 24 -38",null,"#fff0b6",2);
+  r(-1,-35,11,9,ribbon,"#c28e36",3);
+ }else if(type==="coal"){
+  p("M-37 14L-34 -7 -18 -27 0 -32 22 -24 37 -4 38 17 17 30 -13 30Z",grad(-30,-30,35,30,[[0,"#84909d"],[.45,"#414d5a"],[1,"#111c29"]]),"#101924",2);
+  p("M-34 -7L-18 -27 0 -32 10 -11 -13 1Z","#8b96a1");
+  p("M0 -32L22 -24 37 -4 10 -11Z","#606c7b");
+  p("M10 -11L37 -4 38 17 19 10Z","#424d5e");
+  p("M-13 1L10 -11 19 10 5 29 -13 30 -37 14Z","#303b49");
+  p("M19 10L38 17 17 30 5 29Z","#1a2431");
+  p("M-26 -12L-16 -23 -4 -26",null,"#adb7c0",2.4);
+  p("M-11 3L-3 9 -7 19M21 -19L24 -11",null,"#202b37",1.6);
+  p("M-29 11L-22 5M9 18L6 23",null,"#596573",1.6);
+ }else if(type==="express"){
+  const gold=grad(-26,-27,26,30,[[0,"#fff2a4"],[.35,"#ffcf49"],[1,"#d68b16"]]);
+  p("M26 -27L35 -34V23L26 30Z",grad(26,-30,35,30,[[0,"#d69424"],[1,"#9a5218"]]),"#90501b");
+  r(-26,-27,52,57,gold,"#90501b");
+  r(-21,-19,42,43,"#9b5a22","#fff1ac",4);
+  r(-17,-14,34,33,"#b77526",null,0);
+  p(star,ribbon,"#75421c",1.8);
+  p("M0 -8L4 2 12 3",null,"#fff9db",2);
+  p("M-30 -30L-21 -37H39L30 -30Z","#fff1a1","#a76a20");
+  p("M30 -30L39 -37V-23L30 -16Z","#cb8e23","#a76a20");
+  r(-30,-30,60,14,gold,"#a76a20");
+  p("M-5 -30L4 -37H14L5 -30V-16H-5Z","#fff7d9");
+  p("M5 -34C-7 -48 -20 -48 -20 -41C-20 -34 -7 -30 5 -34ZM5 -34C17 -49 30 -48 29 -40C28 -33 15 -30 5 -34Z","#fff1bc","#b9842d");
+  r(0,-38,11,8,"#fff9da","#d1a04d",3);
+  p("M-39 -16L-36 -9 -29 -6 -36 -3 -39 4 -42 -3 -49 -6 -42 -9Z","#ffe999");
+  p("M43 -24L45 -18 51 -16 45 -14 43 -8 41 -14 35 -16 41 -18Z","#fff3bc");
+ }else if(type==="fragile"){
+  p("M-24 -34L-15 -41H33L24 -34Z","#d8f7fb","#3e7896");
+  p("M24 -34L33 -41V23L24 30Z","#397c9e","#255774");
+  r(-24,-34,48,64,grad(-24,-34,24,30,[[0,"#c4f4fc"],[.6,"#85cede"],[1,"#4e99bf"]]),"#3e7896");
+  p("M-20 -30H20V26H-20Z",null,"#d6f4fc",2);
+  for(const x of [-24,16])for(const y of [-34,22]){r(x,y,8,8,"#3d7692","#2b5a75",1);g.beginPath();g.arc(x+4,y+4,1.4,0,Math.PI*2);g.fillStyle="#c6eaf5";g.fill();}
+  r(-18,-23,36,44,"#174866","#e5f9ff",3);
+  p("M-10 -16H10L8 -3Q6 4 0 4Q-6 4 -8 -3ZM0 4V14M-7 14H7",null,"#fff",2.8);
+  p("M2 -16L-3 -9 3 -5 0 1",null,"#fff",2);
+  p("M26 -23L31 -27M26 22L31 18",null,"#abd9eb",2);
+ }else if(type==="oversize"){
+  p("M-43 -19L-34 -26H52L43 -19Z","#ceafe8","#513772");
+  p("M43 -19L52 -26V23L43 30Z","#523375","#422957");
+  r(-43,-19,86,49,grad(-43,-19,43,30,[[0,"#a17bcc"],[1,"#69418f"]]),"#513772");
+  p("M-40 -15H40M-40 25H40",null,"#c8a9e5",2);
+  for(const x of [-35,26]){
+   p("M"+x+" -19l9 -7h9l-9 7v49h-9Z","#dcb88a","#805a3e",1);
+   p("M"+x+" -19l9 -7h9l-9 7Z","#f4d7ae");
+   r(x+1,1,7,10,"#e9d1ac","#73563d",1);r(x+3,3,3,6,"#96714b",null,0);
+  }
+  r(-21,-8,42,29,"#402c5e","#b995df",4);
+  p("M-14 6H14M-7 -1L-14 6 -7 13M7 -1L14 6 7 13",null,"#fff5dd",3.4);
+ }else if(type==="returns"){
+  p("M-30 -22L-21 -29H39L30 -22Z","#f4d8ae","#8a623d");
+  p("M30 -22L39 -29V23L30 30Z","#997047","#795237");
+  r(-30,-22,60,52,grad(-30,-22,30,30,[[0,"#f3d4a5"],[.5,"#d9ae78"],[1,"#b58450"]]),"#8a623d");
+  p("M-7 -22L2 -29H16L7 -22V-11L3 -13 -1 -11 -7 -12Z","#e89c48");
+  p("M-7 -22L2 -29H16L7 -22Z","#ffc077");
+  p("M-26 -17H-12M12 -17H26",null,"#fce3be",1.5);
+  r(-25,-6,50,29,"#fff4de","#b99567",3);
+  p("M-14 3H8Q19 3 19 11Q19 18 8 18H0",null,"#c34822",5);
+  p("M-7 -5L-20 3 -7 11Z","#c34822");
+  p("M-25 27h11M19 27h7",null,"#946b47",1.4);
+  p("M32 20L37 16M32 24L37 20",null,"#dbb283",1);
  }
- g.restore();
+ return c;
+}
+function drawModernParcel(g,type,x,y,size,variant=0){
+ const v=type==="gift"?((variant%6)+6)%6:0,key=type+":"+v;
+ if(!modernParcelCache.has(key))modernParcelCache.set(key,makeModernParcel(type,v));
+ // Match the approved gameplay preview; the artwork fills roughly 80–100% of size.
+ const d=size*1.15;
+ g.drawImage(modernParcelCache.get(key),x-d/2,y-d/2,d,d);
 }
 function drawModernBins(g,time){
  const hovered=drag&&(binAt(drag.pointerX,drag.pointerY)||binAt(drag.x,drag.y));
@@ -197,7 +279,7 @@ function drawModernBins(g,time){
   rounded(g,x,y,w,h,11,gradient(g,x,y,x+w,y+h,[[0,"#cfac75"],[.25,"#966139"],[1,"#4a3025"]]),selected?"#fff4b9":"#d8a66a");
   rounded(g,x+5,y+4,w-10,20,7,"#101e24",b.color);
   rounded(g,x+6,y+25,w-12,h-30,6,gradient(g,x,y+25,x,y+h,[[0,b.dark],[1,"#132b35"]]),b.color);
-  drawModernParcel(g,b.id,x+24,y+43,27,2);text(g,b.text,x+66,y+43,b.text.length>7?11:13,"#fff8df");
+  drawModernParcel(g,b.id,x+24,y+43,36,0);text(g,b.text,x+68,y+43,b.text.length>7?11:13,"#fff8df");
   if(selected){g.strokeStyle="#fff4c6";g.lineWidth=3;g.beginPath();g.roundRect(x,y,w,h,11);g.stroke();}
  }
 }
@@ -236,7 +318,7 @@ function uiUpdate(){
    ui.progressTrack.setAttribute("aria-label","Shift time elapsed");
    ui.progressTrack.setAttribute("aria-valuemax",EVENT_SECONDS);
    ui.progressTrack.setAttribute("aria-valuenow",elapsed);
-   ui.mission.textContent="STAGE "+String(game.level).padStart(2,"0")+" · "+activeBins(game.level).length+" SORTING BAYS";
+   ui.mission.textContent="STAGE "+String(game.level).padStart(2,"0")+" · "+binList.length+" SORTING BAYS";
    return;
  }
  const required=game.rule?.quota||11;
@@ -300,12 +382,12 @@ function handle(events){
    if(ev.type==="correct"){
      const b=binList.find(x=>x.id===ev.itemType);
      const cx=b.x+b.w/2;
-     addParticles(cx,390,b.color,14);floatText("+"+ev.points,cx,344,b.color);
+     addParticles(cx,eventMode?b.y+43:390,b.color,14);floatText("+"+ev.points,cx,eventMode?b.y+5:344,b.color);
      sound(ev.itemType==="express"?"gold":"good");
      if(ev.streak>2&&ev.streak%5===0)showToast(ev.streak+"× COMBO!","#ffe28a");
      glow=.4;
    }else if(ev.type==="stage"){
-     layoutBins();showToast([3,5,7].includes(ev.level)?"NEW SORTING BAY OPEN!":"BELT FASTER!","#ffe28a");sound("gold");
+     layoutBins();showToast([3,5,7].includes(ev.level)?"NEW PARCEL TYPE!":"BELT FASTER!","#ffe28a");sound("gold");
    }else if(ev.type==="wrong"||ev.type==="miss"){
      impact=.6;addParticles(ev.type==="miss"?329:180,285,"#ff7868",16);
      showToast(ev.type==="wrong"?"WRONG BIN! −1 CHANCE":"MISSED! −1 CHANCE","#ffa397");
@@ -494,7 +576,7 @@ function drawExpressPresent(g,x,y,size,clock){
  g.restore();
 }
 function drawItem(g,item,x,y,lift=false){
- if(eventMode){g.save();g.fillStyle="#071a276e";g.beginPath();g.ellipse(x,y+20,20,5,0,0,Math.PI*2);g.fill();drawModernParcel(g,item.type,x,y,lift?54:45,item.variant||0);g.restore();return;}
+ if(eventMode){g.save();g.fillStyle="#071a276e";g.beginPath();g.ellipse(x,y+20,20,5,0,0,Math.PI*2);g.fill();drawModernParcel(g,item.type,x,y,lift?61:52,item.variant||0);g.restore();return;}
  const scale=lift?1.18:1;
  if(!lift){rect(g,x-18,y+19,37,5,"#071a276e");}
  else{circle(g,x+2,y+36,20,"#061a2455");}
