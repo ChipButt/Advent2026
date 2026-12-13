@@ -750,7 +750,7 @@ function storeButton(text,act,opts={}){
  return b;
 }
 
-let accessoryOnly=null;
+let accessoryOnly=null,residentIdleCapture=false;
 function thumb(spec,appearance,key,item=null){
  if(cardThumbs.has(key))return cardThumbs.get(key);
  const oldSpecies=species,oldCompare=compare,oldSize=petScale*100,oldPos=holder.position.clone(),oldRot=holder.rotation.y,oldSnow=snowCover,oldFestive=festive,oldHat={...hatMotion};
@@ -759,10 +759,85 @@ function thumb(spec,appearance,key,item=null){
 function cropAnimal(source,item=false){const w=source.width,h=source.height;if(!w||!h)return '';const pixels=source.getContext('2d').getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;for(let y=0;y<h;y++)for(let x=0;x<w;x++){if(pixels[(y*w+x)*4+3]>48){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}}if(x1<x0)return '';const pad=Math.max(3,Math.ceil(Math.max(x1-x0,y1-y0)*(item?.24:.14)));x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(w-1,x1+pad);y1=Math.min(h-1,y1+pad);const out=document.createElement('canvas');out.width=x1-x0+1;out.height=y1-y0+1;out.getContext('2d').drawImage(source,x0,y0,out.width,out.height,0,0,out.width,out.height);return out.toDataURL('image/png');}
 function accessoryThumb(prop,value,sp,colour=defaultVariantColour(prop,value)){return thumb(sp,{...blankLook(),[prop]:value,...(colour==='fixed'?{}:{[companionColourField[prop]]:colour})},'item:'+sp+':'+prop+':'+value+':'+colour,prop);}
 function makeCardArt(parent,src){const a=document.createElement('div');a.className='card-art';if(src){const img=document.createElement('img');img.alt='';img.src=src;a.append(img);}parent.append(a);}
+// Adoption thumbnails: one shared renderer creates small local sprite strips, then
+// only visible cards play them. No extra rig, network request or database write.
+const residentSprite={cell:144,count:40,cols:8,duration:6700};
+let residentCards=[],residentTimer=0,residentObserver=null,residentBuildCursor=0;
+const residentAtlases=new Map(),residentMotion=matchMedia('(prefers-reduced-motion: reduce)');
+function clearResidentCards(){
+ if(residentTimer){clearTimeout(residentTimer);residentTimer=0;}
+ residentObserver?.disconnect();residentObserver=null;
+ residentCards=[];residentBuildCursor=0;
+}
+function residentCardsActive(){return connectedMode&&storeReady&&storeTab==='adopt'&&!selectedResident&&parentSceneActive&&!document.hidden&&!residentMotion.matches&&residentCards.some(r=>r.visible&&r.card.isConnected);}
+function scheduleResidentCards(){if(!residentTimer&&residentCardsActive())residentTimer=setTimeout(tickResidentCards,33);}
+function captureResidentFrame(entry){
+ const {cell,count,cols,duration}=residentSprite;
+ const old={species,compare,size:petScale*100,pos:holder.position.clone(),rot:holder.rotation.y,snow:snowCover,festive,hat:{...hatMotion},elapsed,activeName,thumbOverride,gardenCapture,gardenAtlasDpr,gardenIdleCapture,residentIdleCapture};
+ try{
+  species=entry.spec;compare=false;thumbOverride={...blankLook(),...entry.appearance};
+  applyPetSize(Math.min(42,thumbOverride.manual??Math.round(defaultSizes[species]*(sizePresets[thumbOverride.size]||1)*4)/4));
+  holder.position.set(0,0,0);holder.rotation.y=0;snowCover=0;festive=thumbOverride.neck!=='none';
+  gardenCapture=true;gardenAtlasDpr=2;gardenIdleCapture=true;residentIdleCapture=true;activeName='idle';
+  elapsed=entry.next*duration/count/1000;artFrame();
+  const w=canvas2d.width,h=canvas2d.height;
+  if(!entry.rect){
+   const px=ctx.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
+   for(let y=0;y<h;y+=2)for(let x=0;x<w;x+=2)if(px[(y*w+x)*4+3]>40){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
+   if(x1<x0)throw Error('Empty resident artwork');
+   const pad=Math.max(6,Math.ceil(Math.max(x1-x0,y1-y0)*.17));
+   x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(w-1,x1+pad);y1=Math.min(h-1,y1+pad);
+   entry.rect=[x0,y0,x1-x0+1,y1-y0+1];
+   entry.atlas=document.createElement('canvas');entry.atlas.width=cell*cols;entry.atlas.height=cell*Math.ceil(count/cols);
+  }
+  const [x,y,cw,ch]=entry.rect,z=Math.min(cell/cw,cell/ch),ax=(entry.next%cols)*cell,ay=Math.floor(entry.next/cols)*cell;
+  const ac=entry.atlas.getContext('2d');ac.imageSmoothingQuality='high';
+  ac.drawImage(canvas2d,x,y,cw,ch,ax+(cell-cw*z)/2,ay+(cell-ch*z)/2,cw*z,ch*z);
+  entry.next++;
+ }finally{
+  species=old.species;compare=old.compare;applyPetSize(old.size);holder.position.copy(old.pos);holder.rotation.y=old.rot;
+  snowCover=old.snow;festive=old.festive;Object.assign(hatMotion,old.hat);elapsed=old.elapsed;activeName=old.activeName;
+  thumbOverride=old.thumbOverride;gardenCapture=old.gardenCapture;gardenAtlasDpr=old.gardenAtlasDpr;gardenIdleCapture=old.gardenIdleCapture;residentIdleCapture=old.residentIdleCapture;
+ }
+}
+function tickResidentCards(){
+ residentTimer=0;if(!residentCardsActive())return;
+ const visible=residentCards.filter(r=>r.visible&&r.card.isConnected);
+ // Round-robin generation, one small frame per tick; do not block taps or scrolling.
+ const building=visible.filter(r=>!r.failed&&r.entry.next<residentSprite.count);
+ if(building.length){const r=building[residentBuildCursor++%building.length];try{captureResidentFrame(r.entry);}catch(e){r.failed=true;r.entry.failed=true;}}
+ const {cell,count,cols,duration}=residentSprite,now=performance.now();
+ for(const r of visible){
+  if(r.failed||r.entry.failed||r.entry.next!==count)continue;
+  const frame=Math.floor(((now+r.phase)%duration)/duration*count);
+  if(r.frame===frame)continue;r.frame=frame;
+  if(!r.canvas){const c=document.createElement('canvas');c.width=c.height=cell;c.setAttribute('aria-hidden','true');c.className='resident-idle-art';c.style.cssText='display:block;width:100%;height:100%;max-width:100%;max-height:100%;min-width:0;min-height:0;object-fit:contain;filter:drop-shadow(0 4px 4px #324d3c14)';r.art.replaceChildren(c);r.canvas=c;r.card.dataset.idleAnimated='true';}
+  const c=r.canvas.getContext('2d');c.clearRect(0,0,cell,cell);c.drawImage(r.entry.atlas,(frame%cols)*cell,Math.floor(frame/cols)*cell,cell,cell,0,0,cell,cell);
+ }
+ scheduleResidentCards();
+}
+function addResidentCard(card,resident,key){
+ if(residentMotion.matches)return;
+ let entry=residentAtlases.get(key);
+ if(!entry){entry={spec:resident.species,appearance:{...resident.appearance},next:0,atlas:null,rect:null};residentAtlases.set(key,entry);}
+ while(residentAtlases.size>10){const oldest=residentAtlases.keys().next().value;residentAtlases.delete(oldest);}
+ const r={card,art:card.querySelector('.card-art'),entry,phase:residentCards.length*937,visible:!('IntersectionObserver' in window),frame:-1,canvas:null,failed:!!entry.failed};
+ residentCards.push(r);
+ if('IntersectionObserver' in window){
+  if(!residentObserver)residentObserver=new IntersectionObserver(changes=>{for(const c of changes){const item=residentCards.find(r=>r.card===c.target);if(item)item.visible=c.isIntersecting;}scheduleResidentCards();},{threshold:.05});
+  residentObserver.observe(card);
+ }
+ scheduleResidentCards();
+}
+residentMotion.addEventListener?.('change',()=>{if(connectedMode&&storeReady&&storeTab==='adopt'&&!selectedResident)renderStore();});
+document.addEventListener('visibilitychange',scheduleResidentCards);
+window.addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='elf-companion-visibility'&&e.data.active===true)setTimeout(scheduleResidentCards,0);});
+
 function makeInfo(parent,name,detail,price){const box=document.createElement('div');box.className='card-info';const title=document.createElement('strong');title.textContent=name;const sub=document.createElement('small');sub.textContent=detail;box.append(title,sub);if(price!==null){const p=document.createElement('div');p.className='card-price';const im=document.createElement('img');im.src='../elflympics-ui/snowball-icon.png';im.alt='Snowballs';p.append(im,document.createTextNode(String(price)));box.append(p);}parent.append(box);return box;}
 function shopNote(parent,txt,cls='shop-sub'){const p=document.createElement('p');p.className=cls;p.textContent=txt;parent.append(p);}
 async function refreshResidents(){if(!storeReady||storeBusy||storeTab!=='adopt')return;storeBusy=true;try{await lookWrites;applyStoreState(await storeRequest('store'),true);if(selectedResident&&!residents.some(r=>r.id===selectedResident.id))selectedResident=null;}catch(e){storeMessage=e.message;}finally{storeBusy=false;renderStore();}}
 function renderConnectedStore(){
+ clearResidentCards();
  if(careMode)storeTab='mine';else if(suppliesMode)storeTab='supplies';else storeTab='adopt';
  const mine=storeTab==='mine',adopt=storeTab==='adopt',detail=adopt&&!!selectedResident,has=trial.adopted.length>0;
  if(parent!==window)parent.postMessage({type:'elf-companion-navigation',back:careMode?'My Cottage':pendingStore?'Cancel':detail?'Adopt':suppliesMode?'General Store':'Village',busy:!!storeBusy,refreshInParent:storeReady&&adopt&&!detail&&!has&&!pendingStore&&new URLSearchParams(location.search).get('parentNav')==='1'},location.origin);
@@ -774,7 +849,7 @@ function renderConnectedStore(){
   const heading=document.createElement('div');heading.className='resident-heading';const title=document.createElement('h3');title.textContent='Find your new friend';heading.append(title);if(has||parent===window||new URLSearchParams(location.search).get('parentNav')!=='1')heading.append(storeButton('Refresh','refresh',{disabled:storeBusy}));sum.append(heading);
   if(has){const own=looks[trial.adopted[0]],name=own?.name||speciesNames[trial.adopted[0]],notice=document.createElement('p');notice.className='shop-alert';notice.append(document.createTextNode('You already have '+name+'.'),document.createElement('br'),document.createTextNode('Rehome them before adopting another.'));const rehome=storeButton('Put '+name+' up for adoption','rehome',{className:'shop-danger',disabled:storeBusy||!companionId});const ownership=document.createElement('div');ownership.className='adoption-ownership';ownership.append(notice,rehome);sum.prepend(ownership);}
   const grid=document.createElement('div');grid.className='resident-grid';sum.append(grid);
-  for(const r of residents){const cfg=r.appearance;const card=storeButton('','resident',{className:'resident-card'});card.dataset.value=r.id;card.setAttribute('aria-label','Meet '+(cfg.name||speciesNames[r.species]));makeCardArt(card,thumb(r.species,cfg,r.id+JSON.stringify(cfg)));makeInfo(card,cfg.name||speciesNames[r.species],speciesNames[r.species]+' · '+label(cfg.size||'regular'),r.price??20);grid.append(card);}
+  for(const r of residents){const cfg=r.appearance;const card=storeButton('','resident',{className:'resident-card'});card.dataset.value=r.id;card.setAttribute('aria-label','Meet '+(cfg.name||speciesNames[r.species]));const key=r.id+JSON.stringify(cfg);makeCardArt(card,thumb(r.species,cfg,key));makeInfo(card,cfg.name||speciesNames[r.species],speciesNames[r.species]+' · '+label(cfg.size||'regular'),r.price??20);grid.append(card);addResidentCard(card,r,key);}
   if(!residents.length)shopNote(sum,'Refresh to meet the new arrivals.');
  }else if(detail){
   const r=selectedResident,cfg=r.appearance;const h=document.createElement('h3');h.className='animal-name';h.textContent='Meet '+(cfg.name||speciesNames[r.species]);sum.append(h);shopNote(sum,speciesNames[r.species]+' · '+label(cfg.size||'regular'));const row=document.createElement('div');row.className='meeting-actions';row.append(storeButton('Pet','pet-animal'),storeButton('Give a treat','treat-animal'));sum.append(row);const feedback=document.createElement('p');feedback.id='meetingFeedback';feedback.className='meeting-feedback';feedback.setAttribute('aria-live','polite');feedback.textContent=meetingFeedback||'Tap your new friend to say hello.';sum.append(feedback);
@@ -1206,15 +1281,15 @@ const delight=petting?env(0,.38,2.04,2.65):0;
 const idleJoy=!quietIdle&&resting&&activeName==='idle'?env(4.5,4.85,5.25,5.6):0;
 const happy=activeName==='assist'||activeName==='jump';
 const smiling=happy||delight>.24||idleJoy>.4;
-const wag=petting?delight*Math.sin(t*17):happy?.5*Math.sin(t*9):idleJoy*.4*Math.sin(t*8);
+const wag=residentIdleCapture?.19*Math.sin(cycle*3):petting?delight*Math.sin(t*17):happy?.5*Math.sin(t*9):idleJoy*.4*Math.sin(t*8);
 const reactionLean=struck?-.13*flinch+.045*surprise*Math.sin((t-.5)*15):petting?.052*delight*Math.sin(t*5):0;
 let blink=Math.max(pulse(phase,1.3,.14),pulse(phase,4.15,.16),pulse(phase,4.46,.10));
 const openness=sleeping?0:shaking?Math.max(.07,1-shakeEnv*1.3):struck?Math.max(.035,(1+.14*surprise-.96*flinch)*(1-blink*.65)):petting?Math.max(.035,1-delight*1.22):Math.max(.05,(happy?.78:1-idleJoy*.75)*(1-blink));
-const gaze=quietIdle?.55*Math.sin(cycle):struck?3.0*(1-smooth(.25,.55))-.9*pout:petting?Math.sin(t*4)*.6:activeName==='idle_alt'?Math.sin(t*2.5)*2.5:resting?Math.sin(t*.95)*1.25:0;
+const gaze=residentIdleCapture?1.3*Math.sin(cycle):quietIdle?.55*Math.sin(cycle):struck?3.0*(1-smooth(.25,.55))-.9*pout:petting?Math.sin(t*4)*.6:activeName==='idle_alt'?Math.sin(t*2.5)*2.5:resting?Math.sin(t*.95)*1.25:0;
 const browRaise=calling?2.4:happy?2.0:struck?4.1*surprise-2.0*flinch+1.4*pout:petting?1.1*delight:activeName==='idle_alt'?1.1*Math.sin(t*2.5):0;
-const earFlick=(side)=>{if(quietIdle)return .012*Math.sin(cycle+(side===1?0:1.7));const k=(t+(side===1?0:1.85))%4.9;const twitch=pulse(k,1.8,.42)*.24-pulse(k,2.04,.21)*.12;const sway=Math.sin(t*1.8+(side===1?0:1.7))*.027;return shaking?.30*shakeWave(side===1?.9:2.1):sleeping?-.20+sway:struck?-.38*flinch+.12*surprise*Math.sin(t*18+side):petting?-.11*delight+.14*delight*Math.sin(t*8+side):calling?.15*Math.sin(t*5)+.10:eating?-.08+Math.sin(t*5)*.045:happy?.11*Math.sin(t*5+side):twitch+sway+(activeName==='idle_alt'?.10*Math.sin(t*2.4+side):0);};
+const earFlick=(side)=>{if(residentIdleCapture)return .065*Math.sin(cycle+(side===1?0:1.7))+.14*pulse((phase+(side===1?0:2.1))%6.7,2.1,.48);if(quietIdle)return .012*Math.sin(cycle+(side===1?0:1.7));const k=(t+(side===1?0:1.85))%4.9;const twitch=pulse(k,1.8,.42)*.24-pulse(k,2.04,.21)*.12;const sway=Math.sin(t*1.8+(side===1?0:1.7))*.027;return shaking?.30*shakeWave(side===1?.9:2.1):sleeping?-.20+sway:struck?-.38*flinch+.12*surprise*Math.sin(t*18+side):petting?-.11*delight+.14*delight*Math.sin(t*8+side):calling?.15*Math.sin(t*5)+.10:eating?-.08+Math.sin(t*5)*.045:happy?.11*Math.sin(t*5+side):twitch+sway+(activeName==='idle_alt'?.10*Math.sin(t*2.4+side):0);};
 const mouthAmount=sleeping?0:eating?(t<.42?.04:.18+.72*(.5+.5*Math.sin((t-.42)*12))):calling?.25+.75*Math.pow(Math.max(0,Math.sin(t*4.1)),.65):struck?.72*surprise:petting?.50*delight:happy?.30+.12*Math.sin(t*4):idleJoy*.34;
-const tilt=quietIdle?.012*Math.sin(cycle):shaking?.19*shakeWave(.6):struck?-.085*flinch+.075*surprise:petting?.09*delight*Math.sin(t*3.8):resting?.055*Math.sin(t*1.1)+(activeName==='idle_alt'?.10*Math.sin(t*1.7):0):calling?.065*Math.sin(t*3):0;
+const tilt=residentIdleCapture?.045*Math.sin(cycle):quietIdle?.012*Math.sin(cycle):shaking?.19*shakeWave(.6):struck?-.085*flinch+.075*surprise:petting?.09*delight*Math.sin(t*3.8):resting?.055*Math.sin(t*1.1)+(activeName==='idle_alt'?.10*Math.sin(t*1.7):0):calling?.065*Math.sin(t*3):0;
 const expression=struck?(t<.24?'anticipating':t<.56?'flinch':t<1.05?'surprised':t<1.75?'pout':'recover'):petting?(delight>.3?'contented':'greeting'):smiling?'happy':sleeping?'sleepy':'relaxed';
 function pivot(x,y,a,fn){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.translate(-x,-y);fn();ctx.restore();}
 function drawLashes(x,y,r,open,stroke){
@@ -1355,11 +1430,11 @@ function drawBird(){
  const lift=H&&ref?Math.max(-9*ps,Math.min(65*ps,(H.y-ref.y*holder.scale.x)*scale)):0;
  const posX=baseX+(shaking?3*ps*shakeWave():0)+(H?Math.max(-5*ps,Math.min(5*ps,(H.x-holder.position.x)*scale)):0);
  const crouch=action==='sit'?Math.min(1,elapsed*3)*8:action==='sleep'?Math.min(1,elapsed*3)*7:0;
- const bob=action==='idle'&&!gardenIdleCapture?Math.sin(elapsed*2)*.65:0;
+ const bob=residentIdleCapture?Math.sin(cycle)*1.2:action==='idle'&&!gardenIdleCapture?Math.sin(elapsed*2)*.65:0;
  const originY=groundY-lift+bob;
  const headN=coords.Head,neckN=coords.Neck,headRest=birdRest.Head,neckRest=birdRest.Neck;
  const headShift=headN&&neckN&&headRest&&neckRest?Math.max(-3,Math.min(3,((headN.x-neckN.x)-(headRest.x-neckRest.x)*holder.scale.x)*scale/birdScale)):0;
- const wingMotion=side=>{const q=rots['Wing_'+side],r=birdRestQ['Wing_'+side];const diff=q&&r?q.angleTo(r):0;return Math.min(1.15,diff*.68)+(shaking?.23*shakeWave(side==='L'?0:1.4):0)+(struck?.37*flinch:petting?.16*delight*(1+Math.sin(t*8+(side==='L'?0:1))):0)+(action==='assist'?.23+.20*Math.sin(elapsed*9):action==='call'?.13*Math.sin(elapsed*6):0);};
+ const wingMotion=side=>{const q=rots['Wing_'+side],r=birdRestQ['Wing_'+side];const diff=q&&r?q.angleTo(r):0;return Math.min(1.15,diff*.68)+(residentIdleCapture?.08*Math.sin(cycle+(side==='L'?0:1.4)):0)+(shaking?.23*shakeWave(side==='L'?0:1.4):0)+(struck?.37*flinch:petting?.16*delight*(1+Math.sin(t*8+(side==='L'?0:1))):0)+(action==='assist'?.23+.20*Math.sin(elapsed*9):action==='call'?.13*Math.sin(elapsed*6):0);};
  const eyePal=owl?['#d0a066','#a97536','#694621']:['#9ec0d5','#6591aa','#39586c'];
  const dark=furColors(owl?['#eee9e2','#d1d2d1','#a2a8ac']:['#59616d','#3d4653','#272e3a']);
  const white=grad(-100,0,['#fffdf8','#f4f1e9','#d9dde0']);
