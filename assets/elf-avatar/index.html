@@ -247,10 +247,13 @@ html,body,main{overscroll-behavior:none;overflow:hidden}
 .wardrobe-item-label{min-width:0;font-size:clamp(9px,2.6vw,12px);line-height:1.02;display:flex;flex-direction:column;justify-content:center;overflow-wrap:normal;text-align:center}
 .wardrobe-item-label small{font-size:.88em;line-height:1.05;font-weight:500}
 
-/* Six equal navigation slots in every category; preserve the root button dimensions. */
-.navigation[data-level="group"]{display:grid;grid-template-rows:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:var(--control-gap);align-items:stretch}
-.navigation[data-level="group"] .tabs{display:contents}
-.navigation[data-level="group"] :is(.nav-btn,.nav-back){width:100%;height:100%;min-height:0!important;max-height:none!important;align-self:stretch}
+/* Six equal navigation slots in every category. Lower controls share the measured slot height. */
+.navigation:is([data-level="root"],[data-level="group"]){display:grid;grid-template-rows:repeat(6,minmax(0,1fr));grid-auto-rows:minmax(0,1fr);gap:var(--control-gap);align-items:stretch}
+.navigation:is([data-level="root"],[data-level="group"]) .tabs{display:contents}
+.navigation:is([data-level="root"],[data-level="group"]) :is(.nav-btn,.nav-back){width:100%;height:100%;min-height:0!important;max-height:none!important;align-self:stretch}
+.editor .fields .field,.editor .choices .choice:not(.colour-choice),#teamFlagPanel .choice{box-sizing:border-box;height:var(--control-h)!important;min-height:var(--control-h)!important;max-height:var(--control-h)!important;padding-block:2px;line-height:1.1}
+.editor .choices:not(.palette){grid-auto-rows:var(--control-h)}
+#teamFlagPanel .choice{overflow-wrap:anywhere}
 .elf-frost-ui .navigation[data-level="group"] #tabs .nav-btn{border:1px solid #79adce!important;border-image:none!important;border-radius:7px!important;background:linear-gradient(180deg,#f6fcff 0%,#e5f5ff 18%,#b9ddf0 55%,#95c6e3 100%)!important;box-shadow:inset 0 1px 0 #fff,inset 0 -2px 0 #75a9c7!important;color:#234766!important;text-shadow:0 1px 0 #ffffff8c!important}
 .elf-frost-ui .navigation[data-level="group"] #tabs .nav-btn.active{border-color:#487fa5!important;background:linear-gradient(#e3f6ff,#9fd1ee 40%,#76b4d9)!important;box-shadow:inset 0 0 0 2px #e9f9ff,inset 0 -2px 0 #659bbc!important;color:#173d5a!important}
 .elf-frost-ui .navigation[data-level="group"] #tabs .nav-btn:hover{border-color:#487fa5!important}
@@ -864,6 +867,16 @@ function draw(){
  drawChoices();
 }
 
+// One source of truth for control height: the six equal navigation slots.
+// The navigation panel is sized by the top grid, independent of lower choices.
+const navPanel=$('tabs').parentElement,editorMain=document.querySelector('main');
+function syncControlHeight(contentHeight){
+ const gap=parseFloat(getComputedStyle(navPanel).rowGap)||0;
+ const height=(contentHeight-gap*5)/6;
+ if(height>0){const value=height.toFixed(3)+'px';if(editorMain.style.getPropertyValue('--control-h')!==value)editorMain.style.setProperty('--control-h',value);}
+}
+const controlHeightObserver=new ResizeObserver(entries=>{for(const entry of entries)if(entry.target===navPanel)syncControlHeight(entry.contentRect.height);});
+controlHeightObserver.observe(navPanel);
 let lastWidth=innerWidth,lastHeight=innerHeight;window.addEventListener('resize',()=>{if(innerWidth!==lastWidth||innerHeight!==lastHeight){lastWidth=innerWidth;lastHeight=innerHeight;revealSelected();drawChoices();if(previewTeamFlag)setPreview()}});
 const resetAsset=new Image();resetAsset.onerror=()=>$('reset').classList.add('asset-fallback');resetAsset.src='../elflympics-ui/frost-red-normal.png';
 let timer;function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
