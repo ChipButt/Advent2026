@@ -12,7 +12,7 @@ html.village-arena #arena{width:min(100%,calc((100dvh - 22px)*.75));max-height:c
 html.village-arena .fightStatus{min-height:0;height:22px;margin:0;padding:2px 6px;line-height:18px;text-align:center}
 </style></head><body><main><header><div><small>ELFLYMPICS</small><b>Snowball Fight</b></div><div class="wallet"><img class="ball" src="../elflympics-ui/snowball-icon.png" alt=""><span id="wallet">5</span></div></header><section class="selector" aria-label="Choose competitor"><div class="selectorHead"><div><strong id="selectedName">Choose an elf</strong> <small id="competitorCount"></small></div><button id="findCompetitor" class="secondary" type="button" aria-label="Search all competitors"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg> Find elf</button></div><div class="selectorRow"><button id="rosterPrev" class="rosterArrow" aria-label="Previous competitors">‹</button><div id="roster" aria-label="Scroll through competitors"></div><button id="rosterNext" class="rosterArrow" aria-label="Next competitors">›</button></div></section><div id="arena" tabindex="0" aria-label="Swipe the snowball towards the elf">
 <svg class="scene" viewBox="0 0 360 480" preserveAspectRatio="none"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a0cce3"/><stop offset="1" stop-color="#eef8fc"/></linearGradient><g id="tree"><path d="M-4 0H4V22H-4Z" fill="#786250"/><path d="M0 -87L-28 -44H-15L-35 -19H-20L-43 7H43L20 -19H35L15 -44H28Z" fill="#3a7461"/><path d="M0 -87L-15 -64L0 -70L15 -64ZM0 -50L-23 -27L-7 -34L13 -30L23 -27ZM0 -23L-34 -1L-12 -8L8 -5L34 -1Z" fill="#f3fbfc"/></g></defs><rect width="360" height="410" fill="url(#sky)"/><path d="M0 140L65 63 128 135 214 45 300 126 360 82V190H0Z" fill="#88adc3"/><path d="M30 105L65 63 104 105 76 95 63 106 51 95ZM165 96L214 45 259 87 230 78 211 94 198 80Z" fill="#f1f9fc"/><path d="M0 167Q90 139 180 167T360 155V480H0Z" fill="#edf7fa"/><g><use href="#tree" transform="translate(25 173) scale(.85)"/><use href="#tree" transform="translate(335 167) scale(.74)"/><use href="#tree" transform="translate(88 145) scale(.42)"/><use href="#tree" transform="translate(282 148) scale(.44)"/></g><path d="M0 243Q90 221 180 235T360 230M0 324Q95 300 180 318T360 310M0 401Q90 380 180 394T360 388" stroke="#c1dce8" stroke-width="2" fill="none"/><path d="M0 453Q180 432 360 453V480H0Z" fill="#fff"/><g fill="#fff" opacity=".8"><circle cx="43" cy="48" r="2"/><circle cx="290" cy="38" r="2"/><circle cx="158" cy="76" r="2.5"/><circle cx="230" cy="117" r="2"/></g></svg>
-<div id="elf" class="elf"></div><svg class="wallLayer" viewBox="0 0 360 480" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wallFace" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f6fcff"/><stop offset=".55" stop-color="#d8eaf3"/><stop offset="1" stop-color="#b4d1e3"/></linearGradient><radialGradient id="wallMound" cx=".36" cy=".22" r=".85"><stop stop-color="#fff"/><stop offset=".53" stop-color="#eaf6fc"/><stop offset="1" stop-color="#b8d4e4"/></radialGradient><linearGradient id="wallSide" x1="0" x2="1"><stop stop-color="#d5e8f1"/><stop offset="1" stop-color="#a6c8dc"/></linearGradient></defs><g id="walls"></g></svg><svg class="fx" style="z-index:5" viewBox="0 0 360 480" preserveAspectRatio="none"><path id="trail" d="" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 6"/><g id="launch" class="launch" transform="translate(180 432)"><ellipse cy="16" rx="24" ry="6" fill="#7ea1b7" opacity=".27"/><image href="../elflympics-ui/snowball-icon.png" x="-25" y="-25" width="50" height="50" preserveAspectRatio="xMidYMid meet"/></g><g id="projectile" visibility="hidden"><image href="../elflympics-ui/snowball-icon.png" x="-12" y="-12" width="24" height="24" preserveAspectRatio="xMidYMid meet"/></g><g id="burst"></g><g id="shots"></g><g id="aimReticle" visibility="hidden" opacity=".66" pointer-events="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><circle r="8"/><path d="M-12 0h4 M8 0h4 M0 -12v4 M0 8v4"/></g><g fill="none" stroke="#315e70" stroke-width="1.15" stroke-linecap="round"><circle r="8"/><path d="M-12 0h4 M8 0h4 M0 -12v4 M0 8v4"/></g><circle r="1" fill="#315e70"/></g></svg><div id="inputSurface" aria-label="Drag and release to throw"></div></div>
+<div id="elf" class="elf"></div><canvas id="arenaCompanion" class="elf" aria-hidden="true" style="visibility:hidden"></canvas><svg class="wallLayer" viewBox="0 0 360 480" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wallFace" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f6fcff"/><stop offset=".55" stop-color="#d8eaf3"/><stop offset="1" stop-color="#b4d1e3"/></linearGradient><radialGradient id="wallMound" cx=".36" cy=".22" r=".85"><stop stop-color="#fff"/><stop offset=".53" stop-color="#eaf6fc"/><stop offset="1" stop-color="#b8d4e4"/></radialGradient><linearGradient id="wallSide" x1="0" x2="1"><stop stop-color="#d5e8f1"/><stop offset="1" stop-color="#a6c8dc"/></linearGradient></defs><g id="walls"></g></svg><svg class="fx" style="z-index:5" viewBox="0 0 360 480" preserveAspectRatio="none"><path id="trail" d="" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 6"/><g id="launch" class="launch" transform="translate(180 432)"><ellipse cy="16" rx="24" ry="6" fill="#7ea1b7" opacity=".27"/><image href="../elflympics-ui/snowball-icon.png" x="-25" y="-25" width="50" height="50" preserveAspectRatio="xMidYMid meet"/></g><g id="projectile" visibility="hidden"><image href="../elflympics-ui/snowball-icon.png" x="-12" y="-12" width="24" height="24" preserveAspectRatio="xMidYMid meet"/></g><g id="burst"></g><g id="shots"></g><g id="aimReticle" visibility="hidden" opacity=".66" pointer-events="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><circle r="8"/><path d="M-12 0h4 M8 0h4 M0 -12v4 M0 8v4"/></g><g fill="none" stroke="#315e70" stroke-width="1.15" stroke-linecap="round"><circle r="8"/><path d="M-12 0h4 M8 0h4 M0 -12v4 M0 8v4"/></g><circle r="1" fill="#315e70"/></g></svg><div id="inputSurface" aria-label="Drag and release to throw"></div></div>
 <div id="status" class="fightStatus" role="status" aria-live="polite"></div></main>
 <div id="competitorPicker" class="dialog" hidden><section class="card findCard" role="dialog" aria-modal="true" aria-labelledby="findTitle"><div class="findHead"><h2 id="findTitle">Choose a competitor</h2><button class="secondary" id="closePicker" aria-label="Close competitor picker">Close</button></div><input id="competitorSearch" type="search" autocomplete="off" placeholder="Search competitor name" aria-label="Search competitor name"><div id="findCount" class="findCount"></div><div id="findGrid" class="findGrid"></div></section></div>
 <script>
@@ -26,6 +26,28 @@ if(document.documentElement.classList.contains('village-arena')&&typeof init.bac
 const roster=init.roster.map(p=>{const splats=Array.isArray(init.hits?.[p.id])?init.hits[p.id].slice(-60):[];return {id:p.id,name:String(p.name),cfg:p.cfg||{},flag:p.flag||null,snow:splats.length,splats};});const recentSenders=(Array.isArray(init.recentIds)?init.recentIds:[]).map(id=>roster.findIndex(p=>p.id===id)).filter(i=>i>=0);let masksReady=false;let currentPose=0,currentWall=-1,loadingSelection=false;
 let selected=recentSenders[0]??0,wallet=Number.isSafeInteger(init.balance)?Math.max(0,init.balance):5,target,gesture=null;
 const origin={x:180,y:432};let activeShots=0,throwCount=0,hitCount=0;
+let arenaPet=null;
+async function loadArenaPet(d){
+ if(!document.documentElement.classList.contains('village-arena')||!init.companion||d.species!==init.companion.species||typeof d.art!=='string'||!d.art.startsWith('data:image/png;base64,'))return;
+ const img=new Image();img.src=d.art;await img.decode();
+ const art=makeCanvas(img.naturalWidth,img.naturalHeight),c=art.getContext('2d',{willReadFrequently:true});c.drawImage(img,0,0);
+ const pixels=c.getImageData(0,0,art.width,art.height).data,canvas=$('arenaCompanion');canvas.width=art.width;canvas.height=art.height;
+ arenaPet={art,pixels,canvas,species:d.species,splats:Array.isArray(init.companionHits)?init.companionHits.filter(q=>q.part==='companion').slice(-60):[],reactionUntil:0};
+ paintArenaPet();
+}
+window.addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='elf-village-arena-companion')loadArenaPet(e.data).catch(()=>{});});
+function paintArenaPet(){
+ if(!arenaPet)return;
+ const p=arenaPet,c=p.canvas.getContext('2d'),w=p.canvas.width,h=p.canvas.height;
+ c.clearRect(0,0,w,h);c.drawImage(p.art,0,0);
+ const snow=makeCanvas(w,h),sc=snow.getContext('2d');
+ for(const hit of p.splats){
+  const x=hit.x/320*w,y=hit.y/492*h,random=rng(hit.seed),radius=Math.max(6,Math.min(w,h)*.12);
+  sc.fillStyle='#f7fcff';sc.strokeStyle='#b1d3e2';sc.lineWidth=Math.max(1,radius*.055);
+  for(let i=0;i<9;i++){const a=random()*Math.PI*2,r=random()*radius*.65,sz=radius*(.2+random()*.35);sc.beginPath();sc.ellipse(x+Math.cos(a)*r,y+Math.sin(a)*r,sz,sz*.72,a,0,Math.PI*2);sc.fill();sc.stroke();}
+ }
+ sc.globalCompositeOperation='destination-in';sc.drawImage(p.art,0,0);c.drawImage(snow,0,0);
+}
 const live=init.live===true&&!tutorial;const readOnly=init.readOnly===true&&!tutorial;
 const pendingShotRequests=new Map();
 function shotUUID(){
@@ -265,7 +287,7 @@ function targetAt(t,now){
  if(t.reaction&&t.reaction.wall===entry.wall&&now<t.reaction.until&&now>=t.reaction.start){
   pose=now-t.reaction.start<250?t.reaction.pose:13;
  }
- return {visible:rise>.015,wall:entry.wall,pose,x:w.x,foot,h:w.h,cover:crest(w,w.x),distance:w.distance,y:foot-w.h*.5};
+ return {visible:rise>.015,wall:entry.wall,pose,rise,x:w.x,foot,h:w.h,cover:crest(w,w.x),distance:w.distance,y:foot-w.h*.5};
 }
 function renderPose(p,pose){
  const elf=$("elf");elf.innerHTML=p.poses[pose].art;const snow=snowOverlay(p,false,pose);if(snow)elf.append(snow);currentPose=pose;
@@ -285,8 +307,39 @@ function positionTarget(now){
  elf.style.clipPath="polygon("+points.join(",")+")";
 
 }
-function showTarget(){currentPose=-1;currentWall=-1;positionTarget(performance.now());}
-function animateTarget(now){if(target&&now>target.schedule[target.schedule.length-1].until+500)target=chooseTarget();positionTarget(now);requestAnimationFrame(animateTarget);}
+function showTarget(){currentPose=-1;currentWall=-1;const now=performance.now();positionTarget(now);positionArenaPet(now);}
+function animateTarget(now){if(target&&now>target.schedule[target.schedule.length-1].until+500)target=chooseTarget();positionTarget(now);positionArenaPet(now);requestAnimationFrame(animateTarget);}
+function arenaPetAt(t,now){
+ if(!arenaPet)return null;
+ const elf=targetAt(t,now);if(!elf.visible)return null;
+ const index=(elf.wall+1)%WALLS.length,w=WALLS[index],p=arenaPet;
+ const ratio={husky:.55,deer:.74,penguin:.46,fox:.48,polar:.68,owl:.43,hare:.38}[p.species]||.50;
+ const height=Math.min(w.h*ratio,w.width*.85*p.art.height/p.art.width),width=height*p.art.width/p.art.height;
+ const foot=w.top+height*(1.06-.90*elf.rise);
+ return {wall:index,x:w.x,foot,h:height,w:width,visible:true};
+}
+function positionArenaPet(now){
+ if(!arenaPet)return;
+ const q=target&&arenaPetAt(target,now),el=arenaPet.canvas;
+ if(!q){el.style.visibility='hidden';return;}
+ el.style.visibility='visible';el.style.left=q.x/360*100+'%';el.style.top=q.foot/480*100+'%';el.style.width=q.w/360*100+'%';el.style.height=q.h/480*100+'%';
+ const w=WALLS[q.wall],points=['0% 0%','100% 0%'];
+ for(let j=24;j>=0;j--){const u=j/24,x=q.x-q.w/2+q.w*u,y=clamp((crest(w,x)-(q.foot-q.h))/q.h*100,0,100);points.push((u*100).toFixed(2)+'% '+y.toFixed(2)+'%');}
+ el.style.clipPath='polygon('+points.join(',')+')';
+ el.style.rotate=now<arenaPet.reactionUntil?(Math.sin((arenaPet.reactionUntil-now)/35)*4*(arenaPet.reactionUntil-now)/420)+'deg':'0deg';
+}
+function arenaPetHit(t,ball,now){
+ const q=arenaPetAt(t,now);if(!q||ball.y>=crest(WALLS[q.wall],ball.x))return null;
+ const p=arenaPet,px=(ball.x-q.x+q.w/2)/q.w*p.art.width,py=(ball.y-q.foot+q.h)/q.h*p.art.height;
+ if(px<0||py<0||px>=p.art.width||py>=p.art.height)return null;
+ const x=Math.round(clamp(px,0,p.art.width-1)),y=Math.round(clamp(py,0,p.art.height-1));
+ if(p.pixels[(y*p.art.width+x)*4+3]<115)return null;
+ return {companion:true,wall:q.wall,x:x/p.art.width*320,y:y/p.art.height*492,part:'companion'};
+}
+function arenaPetHitData(contact){
+ const x=clamp(contact.x,0,320),y=clamp(contact.y,0,492);
+ return {x,y,part:'companion',seed:Math.max(0,9261+(arenaPet.splats.length+1)*193+Math.round(x)*13+Math.round(y)*29)};
+}
 function resetPosition(){if(activeShots||!masksReady)return;cancelGesture();target=chooseTarget();showTarget();setStatus(readOnly?"Visit another cottage to throw snowballs.":wallet>0?"":"No snowballs left");}
 async function select(i){
  if(activeShots||loadingSelection||!masksReady||!roster[i])return;
@@ -320,7 +373,7 @@ function hitAt(t,p,ball,now){
 }
 function wallAt(ball){return [...WALLS].reverse().find(w=>Math.abs(ball.x-w.x)<=w.width/2+5&&ball.y>=crest(w,ball.x)&&ball.y<=w.top+w.height); }
 function flightPoint(landing,u){const carry=Math.hypot(landing.x-origin.x,landing.y-origin.y);return {x:origin.x+(landing.x-origin.x)*u,y:origin.y+(landing.y-origin.y)*u-Math.sin(Math.PI*u)*Math.min(54,carry*.19)};}
-function contactPoint(t,contact,now){const q=targetAt(t,now);if(!q.visible||q.wall!==contact.wall)return null;const scale=q.h/MH;return {x:q.x+(contact.x-MW/2)*scale,y:q.foot-q.h+contact.y*scale};}
+function contactPoint(t,contact,now){if(contact.companion){const p=arenaPetAt(t,now);return p&&p.wall===contact.wall?{x:p.x-p.w/2+contact.x/320*p.w,y:p.foot-p.h+contact.y/492*p.h}:null;}const q=targetAt(t,now);if(!q.visible||q.wall!==contact.wall)return null;const scale=q.h/MH;return {x:q.x+(contact.x-MW/2)*scale,y:q.foot-q.h+contact.y*scale};}
 async function launch(v){
  if(readOnly||!v||!masksReady||!target||wallet<=0||activeShots)return;
  activeShots++;renderRoster();
@@ -341,7 +394,7 @@ async function launch(v){
   ball.setAttribute("transform","translate("+pt.x+" "+pt.y+") scale("+scale+")");
   if(u<1){requestAnimationFrame(frame);return;}
   if(arrived)return;arrived=true;
-  const contact=hitAt(shotTarget,roster[shotPlayer],landing,now);
+  const elfContact=hitAt(shotTarget,roster[shotPlayer],landing,now),petContact=arenaPetHit(shotTarget,landing,now);const contact=petContact&&(!elfContact||petContact.wall>elfContact.wall)?petContact:elfContact;
   const reason=wallAt(landing)?"Hit the snow wall":"Off target";
   const where=contact?(contactPoint(shotTarget,contact,now)||landing):landing;
   if(contact)ball.setAttribute("transform","translate("+where.x+" "+where.y+") scale(.40)");
@@ -351,7 +404,7 @@ async function launch(v){
    const spot=contact?(contactPoint(shotTarget,contact,impactNow)||where):where;
    let landed=!!contact,confirmed=null;
    if(live){
-    try{confirmed=contact?hitData(roster[shotPlayer],contact):null;const r=await shotRequest("resolve",shotId,{hit:confirmed});landed=r.landed===true&&!!contact;}
+    try{confirmed=contact?(contact.companion?arenaPetHitData(contact):hitData(roster[shotPlayer],contact)):null;const r=await shotRequest("resolve",shotId,{hit:confirmed});landed=r.landed===true&&!!contact;}
     catch(err){activeShots=Math.max(0,activeShots-1);renderRoster();renderWallet();setStatus(err.message||"Shot awaiting confirmation. Reconnecting…");return;}
    }
    activeShots=Math.max(0,activeShots-1);
@@ -419,12 +472,13 @@ window.addEventListener("blur",()=>cancelGesture("Swipe interrupted. No snowball
 document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelGesture();});
 function impact(result,x,y,player){
  const p=roster[player];if(result.hit){
-  hitCount++;const part=addSnow(p,result.contact,result.confirmed);
+  hitCount++;if(result.contact?.companion&&arenaPet){arenaPet.splats.push(result.confirmed||arenaPetHitData(result.contact));arenaPet.splats=arenaPet.splats.slice(-60);arenaPet.reactionUntil=performance.now()+420;paintArenaPet();setStatus('Companion hit!');}else{
+  const part=addSnow(p,result.contact,result.confirmed);
   if(player===selected){
    const start=performance.now(),side=result.contact.x<MW/2?1:-1,pose=part==="head"?(side===1?7:8):part==="arm"?9:part==="left"?10:(side===1?11:12);
    target.reaction={wall:result.contact.wall,start,until:start+460,pose};showTarget();
   }
-  setStatus("Direct hit!");
+  setStatus("Direct hit!");}
  }else setStatus(result.reason==="Hit the snow wall"?"Blocked!":"Missed!");
  if(wallet<=0&&!activeShots)setStatus((result.hit?"Direct hit!":result.reason==="Hit the snow wall"?"Blocked!":"Missed!")+" · No snowballs left");
  const visible=x>=0&&x<=360&&y>=0&&y<=480;
