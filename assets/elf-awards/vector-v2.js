@@ -60,7 +60,7 @@ function render(a){
  const value=a.value===null||a.value===undefined?"":String(a.value);
  const lines=wrap(a.requirement,value?27:28);if(lines.length>3)throw Error("Requirement too long");
  const nameSize=fit(a.title,282,25),collectionSize=fit(a.collection,267,17);
- const detail=value?lines.map((v,i)=>text(180,313+i*17,v,fit(v,267,15),dark,700)).join(""):lines.map((v,i)=>text(180,293+i*20,v,fit(v,267,17),dark,700)).join("");
+ const detail=value?lines.map((v,i)=>text(180,lines.length===3?315+i*11:321+i*15,v,fit(v,267,lines.length===3?11:14),dark,700)).join(""):lines.map((v,i)=>text(180,lines.length===3?306+i*14:310+i*18,v,fit(v,267,lines.length===3?14:17),dark,700)).join("");
  return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 360" role="img" aria-label="'+esc(a.title+" — "+(value?value+" ":"")+a.requirement)+'">'+
  '<title>'+esc(a.title)+'</title>'+
  c(180,170,151,"#75532c","#694a2a",3)+c(180,166,151,gold,"#a47530",2)+c(180,166,144,light,"none")+c(180,166,138,color,dark,3)+
