@@ -2231,6 +2231,27 @@ function fitEntryDemo(){
  const d=demoStage;if(!d.clientWidth||!d.clientHeight)return;
  for(const frame of d.querySelectorAll("iframe")){
   const width=Number(frame.dataset.demoWidth)||390,height=Number(frame.dataset.demoHeight)||540;
+  // Sorting Shift: keep the live animated canvas and its cue coordinates intact,
+  // but show only the conveyor and both rows of bins in the instruction iframe.
+  if(frame.dataset.game==="santas-sorting-shift"){
+   try{
+    const board=frame.contentDocument?.querySelector("#world");
+    const b=board?.getBoundingClientRect();
+    if(b&&b.width>0&&b.height>0){
+     const left=Math.max(0,b.left),right=Math.min(width,b.right);
+     const top=Math.max(0,b.top+b.height*204/540),bottom=Math.min(height,b.top+b.height*516/540);
+     if(right>left&&bottom>top){
+      const scale=Math.min(d.clientWidth/(right-left),d.clientHeight/(bottom-top));
+      const dx=(width/2-(left+right)/2)*scale,dy=(height/2-(top+bottom)/2)*scale;
+      const transform="translate(calc(-50% + "+dx+"px),calc(-50% + "+dy+"px)) scale("+scale+")";
+      frame.style.clipPath="inset("+top+"px "+(width-right)+"px "+(height-bottom)+"px "+left+"px)";
+      frame.style.transform=transform;frame.style.setProperty("--demo-fit",transform);
+      continue;
+     }
+    }
+   }catch(e){}
+  }
+  frame.style.removeProperty("clip-path");
   const {scale,shift}=demoFitGeometry(d.clientWidth,d.clientHeight,width,height,frame.dataset.game,demoHudCrop(frame,height));
   const transform="translate(-50%,calc(-50% - "+shift+"px)) scale("+scale+")";
   frame.style.transform=transform;frame.style.setProperty("--demo-fit",transform);
