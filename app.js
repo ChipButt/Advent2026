@@ -1588,7 +1588,7 @@ function renderProfile(){
  $("profileNameToggle").onclick=()=>{const panel=$("profileNameDetails");panel.hidden=!panel.hidden;$("profileNameToggle").setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden)$("profileDisplayName").focus({preventScroll:true});};
  $("editElfAvatar").onclick=openAvatarEditor;$("setMainProfile")?.addEventListener("click",setMainProfile);
  if(workshop||(!familyChild()&&state.session?.user?.email)){const change=document.createElement("button");change.type="button";change.className="secondary profile-action";change.id="profileChangePassword";change.textContent="Change Password";change.onclick=openChangePassword;settingsHost.append(change);}
- if(settingsHost){const report=document.createElement("button");report.type="button";report.className="secondary profile-action";report.id="profileHumbugReport";report.textContent="Report a Humbug";report.onclick=()=>openHumbugReport(humbugLastContext||humbugContext(null));settingsHost.append(report);}
+ if(settingsHost){const report=document.createElement("button");report.type="button";report.className="secondary profile-action";report.id="profileHumbugReport";report.textContent="Report a Humbug";report.onclick=()=>openHumbugReport((humbugLastContext?.owner===state.session?.user?.id?humbugLastContext.context:humbugContext(null)));settingsHost.append(report);}
  window.ElfNotifications?.mount(settingsHost);
  snowPreviewProfile(el.querySelector(".competitor-actions"));
  addFamilyProfileControls(el);
@@ -2635,7 +2635,7 @@ async function exitRace(){
    if(!approved||state.race!==r||r.done||r.celebrating){if(state.race===r&&!r.done&&pausedHere)doc.querySelector(adapter[1])?.click();if(state.race===r&&!r.done)focusRaceGameplay(r);return;}
   }finally{r.exitConfirmPending=false;}
  }
- humbugLastContext=humbugContext(r);
+ humbugLastContext={owner:state.session?.user?.id,context:humbugContext(r)};
  state.race=null;
  clearSharedRaceHeader();$("raceDialog").classList.remove("results-active","sweets-race");
  setInvadersRaceHeader(false);
