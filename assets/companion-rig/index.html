@@ -672,8 +672,8 @@ setStyle('illustrated');
 
 const mixer=new T.AnimationMixer(root);const clips=gltf.animations;let active=null,activeName='idle',elapsed=0,snowCover=0;const get=n=>clips.find(c=>c.name===n)||clips.find(c=>c.name.toLowerCase().endsWith(n));const companionPlaySequences={
  quad:{kind:'fetch',arrival:.82,catchAt:1.28,shakeStart:1.7,shakeEnd:2.58,jumpStart:2.8,jumpEnd:3.52,releaseAt:3.82,end:4.65},
- penguin:{kind:'keepups',arrival:.85,kickAt:1.12,headers:[1.90,2.62],releaseAt:3.34,catchAt:1.12,shakeStart:0,shakeEnd:0,jumpStart:3.12,jumpEnd:3.66,end:4.15},
- owl:{kind:'keepups',arrival:.85,kickAt:1.12,headers:[1.90,2.62],releaseAt:3.34,catchAt:1.12,shakeStart:0,shakeEnd:0,jumpStart:3.08,jumpEnd:3.7,end:4.15}
+ penguin:{kind:'keepups',arrival:.85,kickAt:1.12,headers:[1.90,2.40],releaseAt:2.90,catchAt:1.12,shakeStart:0,shakeEnd:0,jumpStart:2.68,jumpEnd:3.22,end:3.71},
+ owl:{kind:'keepups',arrival:.85,kickAt:1.12,headers:[1.90,2.40],releaseAt:2.90,catchAt:1.12,shakeStart:0,shakeEnd:0,jumpStart:2.64,jumpEnd:3.26,end:3.71}
 };
 function playSequenceFor(spec){return companionPlaySequences[spec==='penguin'?'penguin':spec==='owl'?'owl':'quad'];}
 function playMotionFor(spec,t){
@@ -681,8 +681,8 @@ function playMotionFor(spec,t){
  const env=(a,b,c,d)=>ease((t-a)/(b-a))*(1-ease((t-c)/(d-c)));
  const hop=t>=q.jumpStart&&t<=q.jumpEnd?Math.sin(Math.PI*(t-q.jumpStart)/(q.jumpEnd-q.jumpStart)):0;
  const bird=q.kind==='keepups',kick=bird?env(q.kickAt-.22,q.kickAt,q.kickAt+.09,q.kickAt+.3):0;
- const header=bird?Math.max(...[...q.headers,q.releaseAt].map(at=>env(at-.09,at+.035,at+.08,at+.23))):0;
- const windup=bird?Math.max(...[...q.headers,q.releaseAt].map(at=>env(at-.28,at-.16,at-.11,at-.035))):0;
+ const header=bird?Math.max(...[...q.headers,q.releaseAt].map(at=>env(at-.08,at+.025,at+.06,at+.17))):0;
+ const windup=bird?Math.max(...[...q.headers,q.releaseAt].map(at=>env(at-.21,at-.13,at-.09,at-.025))):0;
  const thrust=bird?env(q.releaseAt-.11,q.releaseAt+.045,q.releaseAt+.09,q.releaseAt+.28):0;
  const dip=bird?env(.62,.92,1.05,1.3):env(.65,1.25,1.3,1.68);
  const scrunch=q.kind==='fetch'?env(q.shakeStart,q.shakeStart+.12,q.shakeEnd-.15,q.shakeEnd):0;
