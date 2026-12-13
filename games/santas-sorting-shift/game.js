@@ -336,7 +336,7 @@ function menu(kind){
  const set=(title,desc,primary,secondary)=>{ui.title.innerHTML=title;ui.text.innerHTML=desc;ui.primary.innerHTML=primary+' <span>➜</span>';ui.secondary.textContent=secondary};
  if(kind==="home"&&eventMode){
    ui.kicker.textContent="ELFLYMPICS · EVENT 13";
-   set("CHRISTMAS <em>RUSH!</em>","Sort for two minutes. New sorting bays open as the belt accelerates. Match symbols, sort quickly and protect your three hearts.","START EVENT","HOW TO PLAY");
+   set("CHRISTMAS <em>RUSH!</em>","Sort every parcel by type, not colour. All six bays are ready. The belt speeds up every 10 seconds. You have two minutes and three hearts.","START EVENT","HOW TO PLAY");
    ui.stats.hidden=true;
  }else if(kind==="home"){
    ui.kicker.textContent="A NORTH POLE ORIGINAL";
@@ -357,7 +357,7 @@ function menu(kind){
  }else if(kind==="help"){
    ui.kicker.textContent="HOW TO PLAY";
    ui.stats.hidden=true;ui.sound.hidden=true;ui.secondary.hidden=true;
-   set("SORT <em>FAST!</em>","<b>1.</b> Touch a parcel on the moving belt.<br><b>2.</b> Drag it into the matching crate below.<br><b>3.</b> Don't let parcels escape at the right!<br><br><b>GREEN</b> for presents · <b>RED</b> for coal.<br><b>GOLD</b> for glowing express presents from Shift 1.<br><br>Three mistakes end your shift.","GOT IT","");
+   set("SORT <em>FAST!</em>",eventMode?"Drag each parcel into its matching bin.<br><b>Match the TYPE, not the colour.</b><br>All ribbon-wrapped gifts go in PRESENTS, except gold star gifts (EXPRESS).<br>Coal → COAL · glass → FRAGILE · wide purple box → LARGE · return arrow → RETURNS.<br><br>All six bins are ready. The belt speeds up every 10 seconds. New types appear as you progress.<br>Two minutes or three missed/wrong parcels ends the event.":"Drag each parcel into the correct bin. Ordinary gifts of any colour go in PRESENTS, coal in COAL and glowing gold gifts in EXPRESS. Three mistakes end your shift.","GOT IT","");
  }
  ui.sound.textContent=save.sound?"♪ SOUND ON":"♪ SOUND OFF";ui.sound.setAttribute("aria-pressed",String(save.sound));
  ui.pause.textContent="Ⅱ";uiUpdate();
@@ -691,5 +691,5 @@ function animate(now){
  requestAnimationFrame(animate);
 }
 game.start(1);layoutBins();menu("home");requestAnimationFrame(animate);
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#primaryButton");await d.wait(150);let taught=false;const deadline=Date.now()+10000;while(Date.now()<deadline&&screen==="game"){const item=game.items.find(x=>!x.held&&x.x>60);if(!item){await d.wait(100);continue}const bin=binList.find(b=>b.id===item.type);if(!bin){await d.wait(100);continue}const pt=(x,y)=>d.at(x,y,W,H,canvas);if(!taught)await d.say("Touch a parcel on the moving belt and keep your finger down.",pt(item.x,item.y));game.hold(item.id);drag={id:item.id,x:item.x,y:item.y,pointer:777,kind:"touch",pointerX:item.x,pointerY:item.y,dx:0,dy:0};const sx=item.x,sy=item.y,ex=bin.x+bin.w/2,ey=eventMode?bin.y+bin.h/2:390;if(!taught)await d.say("Drag it to the bin with the matching symbol.",pt(ex,ey));await d.trace(pt(sx,sy),pt(ex,ey),t=>{drag.x=drag.pointerX=sx+(ex-sx)*t;drag.y=drag.pointerY=sy+(ey-sy)*t},650);if(!taught)await d.say("Lift your finger to drop it into the correct bin.",pt(ex,ey));await d.tapAction(pt(ex,ey),()=>{game.sort(item.id,bin.id);drag=null;handle(game.consume())});await d.wait(250);if(!taught)await d.say("That's one parcel sorted. Keep going before the belt fills up!");taught=true;}});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#primaryButton");await d.wait(150);let taught=false;const deadline=Date.now()+10000;while(Date.now()<deadline&&screen==="game"){const item=game.items.find(x=>!x.held&&x.x>60);if(!item){await d.wait(100);continue}const bin=binList.find(b=>b.id===item.type);if(!bin){await d.wait(100);continue}const pt=(x,y)=>d.at(x,y,W,H,canvas);if(!taught)await d.say("Touch a parcel on the moving belt and keep your finger down.",pt(item.x,item.y));game.hold(item.id);drag={id:item.id,x:item.x,y:item.y,pointer:777,kind:"touch",pointerX:item.x,pointerY:item.y,dx:0,dy:0};const sx=item.x,sy=item.y,ex=bin.x+bin.w/2,ey=eventMode?bin.y+bin.h/2:390;if(!taught)await d.say("Drag it to the matching parcel TYPE, not colour.",pt(ex,ey));await d.trace(pt(sx,sy),pt(ex,ey),t=>{drag.x=drag.pointerX=sx+(ex-sx)*t;drag.y=drag.pointerY=sy+(ey-sy)*t},650);if(!taught)await d.say("Lift your finger to drop it into the correct bin.",pt(ex,ey));await d.tapAction(pt(ex,ey),()=>{game.sort(item.id,bin.id);drag=null;handle(game.consume())});await d.wait(250);if(!taught)await d.say("Ordinary wrapped presents can be different colours. They all go in PRESENTS.");taught=true;}});
 })();
