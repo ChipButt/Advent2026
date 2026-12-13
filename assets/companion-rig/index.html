@@ -670,9 +670,24 @@ $('#styles').onclick=e=>{const btn=e.target.closest('[data-style]');if(btn)setSt
 $('#festive').onclick=()=>{festive=!festive;scarf.visible=festive;$('#festive').setAttribute('aria-pressed',festive);$('#festive').textContent=festive?'Remove collar':'Add collar';};
 setStyle('illustrated');
 
-const mixer=new T.AnimationMixer(root);const clips=gltf.animations;let active=null,activeName='idle',elapsed=0,snowCover=0;const get=n=>clips.find(c=>c.name===n)||clips.find(c=>c.name.toLowerCase().endsWith(n));const playSequence={catchAt:.96,jumps:[[1.15,1.82],[1.99,2.66]],releaseAt:2.88,end:4.2};
-function playJumpHeight(t){for(const [start,end] of playSequence.jumps){if(t>=start&&t<=end)return Math.sin(Math.PI*(t-start)/(end-start));}return 0;}
-function play(n,settled=false){if(['shake','pet','hit'].includes(n)&&artMode!=='2d')setArtwork('2d');const c=get(['play','wake_shake','shake','pet','hit','grumpy'].includes(n)?'idle':n);if(!c)return;const next=mixer.clipAction(c);next.reset().play();next.setLoop(T.LoopRepeat,Infinity);if(active&&active!==next)next.crossFadeFrom(active,.23,false);active=next;activeName=n;elapsed=0;const bn=n==='assist'?'jump':['play','wake_shake','shake','pet','hit','grumpy'].includes(n)?'idle':n;const bc=birdClips.find(c=>c.name===bn);if(bc){const ba=birdMixer.clipAction(bc);ba.reset().setLoop(T.LoopRepeat,Infinity).play();if(birdAction&&birdAction!==ba)ba.crossFadeFrom(birdAction,.20,false);birdAction=ba;}if(n==='sleep'&&settled){next.time=c.duration*.7;if(bc&&birdAction)birdAction.time=bc.duration*.7;elapsed=2;mixer.update(0);birdMixer.update(0);}holder.position.set(compare?.68:0,0,0);holder.rotation.y=0;$('#clip').textContent=n==='hit'?'Snowball hit':n==='pet'?'Pet':n.replace('_',' ');document.querySelectorAll('[data-anim]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.anim===n))}
+const mixer=new T.AnimationMixer(root);const clips=gltf.animations;let active=null,activeName='idle',elapsed=0,snowCover=0;const get=n=>clips.find(c=>c.name===n)||clips.find(c=>c.name.toLowerCase().endsWith(n));const companionPlaySequences={
+ quad:{kind:'fetch',arrival:.82,catchAt:1.28,shakeStart:1.7,shakeEnd:2.58,jumpStart:2.8,jumpEnd:3.52,releaseAt:3.82,end:5.06},
+ penguin:{kind:'nudge',arrival:1.05,catchAt:1.12,shakeStart:0,shakeEnd:0,jumpStart:1.73,jumpEnd:2.23,releaseAt:1.42,end:3.15},
+ owl:{kind:'flutter',arrival:.92,catchAt:1.12,shakeStart:0,shakeEnd:0,jumpStart:1.48,jumpEnd:2.32,releaseAt:2.46,end:3.8}
+};
+function playSequenceFor(spec){return companionPlaySequences[spec==='penguin'?'penguin':spec==='owl'?'owl':'quad'];}
+function playMotionFor(spec,t){
+ const q=playSequenceFor(spec),clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v);};
+ const env=(a,b,c,d)=>ease((t-a)/(b-a))*(1-ease((t-c)/(d-c)));
+ const hop=t>=q.jumpStart&&t<=q.jumpEnd?Math.sin(Math.PI*(t-q.jumpStart)/(q.jumpEnd-q.jumpStart)):0;
+ const dip=spec==='penguin'?env(.75,1.08,1.16,1.5):spec==='owl'?env(.75,1.08,1.22,1.48):env(.65,1.25,1.3,1.68);
+ const shake=q.kind==='fetch'?env(q.shakeStart,q.shakeStart+.12,q.shakeEnd-.15,q.shakeEnd)*Math.sin((t-q.shakeStart)*23):0;
+ const flick=env(q.releaseAt-.2,q.releaseAt,q.releaseAt+.08,q.releaseAt+.28);
+ const flutter=q.kind==='flutter'?env(1.22,1.48,2.32,2.73):q.kind==='nudge'?env(1.48,1.72,2.24,2.65):0;
+ return {q,hop,dip,shake,flick,flutter};
+}
+let playReleaseAnchor=null;
+function play(n,settled=false){if(n==='play')playReleaseAnchor=null;if(['shake','pet','hit'].includes(n)&&artMode!=='2d')setArtwork('2d');const c=get(['play','wake_shake','shake','pet','hit','grumpy'].includes(n)?'idle':n);if(!c)return;const next=mixer.clipAction(c);next.reset().play();next.setLoop(T.LoopRepeat,Infinity);if(active&&active!==next)next.crossFadeFrom(active,.23,false);active=next;activeName=n;elapsed=0;const bn=n==='assist'?'jump':['play','wake_shake','shake','pet','hit','grumpy'].includes(n)?'idle':n;const bc=birdClips.find(c=>c.name===bn);if(bc){const ba=birdMixer.clipAction(bc);ba.reset().setLoop(T.LoopRepeat,Infinity).play();if(birdAction&&birdAction!==ba)ba.crossFadeFrom(birdAction,.20,false);birdAction=ba;}if(n==='sleep'&&settled){next.time=c.duration*.7;if(bc&&birdAction)birdAction.time=bc.duration*.7;elapsed=2;mixer.update(0);birdMixer.update(0);}holder.position.set(compare?.68:0,0,0);holder.rotation.y=0;$('#clip').textContent=n==='hit'?'Snowball hit':n==='pet'?'Pet':n.replace('_',' ');document.querySelectorAll('[data-anim]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.anim===n))}
 const choices=[['idle','Relax'],['idle_alt','Look around'],['jump','Jump'],['eat','Treat'],['sit','Sit'],['sleep','Sleep'],['call','Call'],['hit','Snowball hit'],['pet','Pet'],['shake','Shake'],['assist','Assist']];for(const [n,label] of choices){if(!['shake','pet','hit'].includes(n)&&!get(n))continue;const button=document.createElement('button');button.textContent=label;button.dataset.anim=n;button.onclick=()=>play(n);$('#anim').append(button)}
 function front(){controls.target.set(0,sy*.52,0);camera.position.set(0,sy*.75+0.25,4.6);controls.update()}$('#compare').onclick=()=>{compare=!compare;stage.classList.toggle('solo',!compare);$('#compare').textContent=compare?'Hide elf':'Show elf';$('#compare').setAttribute('aria-pressed',compare);holder.position.x=compare?.68:0;holder.scale.setScalar(petScale);front();};function resize(){if(light2D)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}new ResizeObserver(resize).observe(stage);resize();front();$('#front').onclick=front;$('#rotate').onclick=()=>{controls.autoRotate=!controls.autoRotate;$('#rotate').setAttribute('aria-pressed',controls.autoRotate)};$('#skins').onclick=e=>{const b=e.target.closest('button[data-skin]');if(b)reskin(b.dataset.skin)};
 
@@ -1132,7 +1147,8 @@ function artFrame(){
 const w=gardenCapture?240:stage.clientWidth,h=gardenCapture?240:stage.clientHeight,dpr=gardenCapture?gardenAtlasDpr:Math.min(devicePixelRatio||1,light2D?2:2);if(!w||!h)return;if(canvas2d.width!==Math.round(w*dpr)||canvas2d.height!==Math.round(h*dpr)){canvas2d.width=Math.round(w*dpr);canvas2d.height=Math.round(h*dpr);}
 ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);window.sleepEffectAnchor=null;window.sleepPose=null;window.collarNameDrawn=null;window.collarPose=null;window.hatFit=null;window.eyewearDrawn=null;window.hatEarFit=null;holder.updateMatrixWorld(true);
 const meeting=connectedMode&&storeTab==='adopt'&&!!selectedResident&&!thumbOverride;const close=(careMode||meeting)&&!thumbOverride&&careFit;const zoom=close?careFit.zoom:h/300*(meeting?Math.min(1.85,Math.max(.72,.53/Math.max(.15,petScale))):1),ps=holder.scale.x/.72*zoom;const scale=146*zoom;const groundY=h*(close?.92:.79);const baseX=w*(compare?.68:.50)+(close?careFit.offset:0);
-const playLift=activeName==='play'&&!fitMeasuring?playJumpHeight(elapsed)*Math.min(h*.125,32*ps):0;
+const playMotion=activeName==='play'&&!fitMeasuring?playMotionFor(species,elapsed):null;
+const playLift=playMotion?playMotion.hop*Math.min(h*(species==='owl'?.10:species==='penguin'?.055:.125),(species==='penguin'?13:species==='owl'?27:32)*ps):0;
 let playMouth=null;const project=v=>({x:baseX+(v.x-(compare?.68:0))*scale,y:groundY-v.y*scale+v.z*8*zoom-playLift,z:v.z});
 const B={};const frontAssist=activeName==='assist';
 let yaw=0,anchor=null;if(frontAssist){const h0=bones.Hips.getWorldPosition(new T.Vector3()),n0=bones.Neck.getWorldPosition(new T.Vector3());anchor=bones.Spine.getWorldPosition(new T.Vector3());yaw=Math.atan2(n0.x-h0.x,n0.z-h0.z);}
@@ -1142,6 +1158,14 @@ const shaking=activeName==='shake'||activeName==='wake_shake',shakeT=Math.min(1,
 if(species==='deer'){const legs=['FrontUpperLeg_L','FrontUpperLeg_R','BackUpperLeg_L','BackUpperLeg_R'];const ext=legs.map(n=>{const a=B[n],b=B[n.replace('Upper','Lower')];return Math.max(0,(b.y-a.y)*1.87);});const lift=Math.max(...ext)*.56;for(const n of boneNames){if(n!=='Root'&&B[n])B[n].y-=lift;}for(const n of legs){const a=B[n],b=B[n.replace('Upper','Lower')];b.x=a.x+(b.x-a.x)*1.56;b.y=a.y+(b.y-a.y)*1.56;}for(const n of ['Head','Jaw','Lids','Ear_L','Ear_R'])B[n].y-=6*ps;B.Neck.y-=2*ps;}
 if(species==='hare'){const raise=-11*ps;for(const n of boneNames){if(!B[n]||n==='Root'||/Leg/.test(n))continue;B[n].y-=raise;}for(const side of ['L','R'])for(const p of ['Front','Back']){const a=B[p+'UpperLeg_'+side],b=B[p+'LowerLeg_'+side];if(!a||!b)continue;a.y-=raise;b.y-=raise*(.87/1.87);}}
 if(shaking&&!isBird()){for(const n of boneNames){const a=B[n];if(!a||n==='Root')continue;let dx=3.4*ps*shakeWave(n.startsWith('Tail')?1.5:n==='Hips'?1.1:0);if(['Head','Jaw','Lids','Ear_L','Ear_R'].includes(n))dx=5.2*ps*shakeWave(.75);if(/LowerLeg/.test(n))dx*=.87/1.87;a.x+=dx;if(n==='Tail_2')a.y+=3.5*ps*shakeWave(1.7);}}
+// Fetch: lower the muzzle to the landed ball, then lift, shake and toss it.
+if(playMotion&&!isBird()){
+ const m=playMotion,headY=B.Head.y*.52+((B.Ear_L.y+B.Ear_R.y)*.5)*.48;
+ const dipY=Math.max(0,groundY-36*ps-headY)*m.dip;
+ const shakeX=10*ps*m.shake,reach=-8*ps*m.dip+9*ps*m.flick;
+ for(const n of ['Head','Jaw','Lids','Ear_L','Ear_R'])if(B[n]){B[n].y+=dipY-5*ps*m.flick;B[n].x+=reach+shakeX;}
+ for(const n of ['Neck','Spine','FrontUpperLeg_L','FrontUpperLeg_R'])if(B[n]){B[n].y+=dipY*(n==='Neck'?.63:.26);B[n].x+=reach*.33+shakeX*.14;}
+}
 // The front-facing artwork needs a dedicated resting silhouette: the model's
 // sleep clip alone leaves its illustrated head much too high above the paws.
 if(activeName==='sleep'&&!isBird()){
@@ -1358,14 +1382,14 @@ const idleJoy=!quietIdle&&resting&&activeName==='idle'?env(4.5,4.85,5.25,5.6):0;
 const happy=activeName==='assist'||activeName==='jump'||activeName==='play';
 const smiling=happy||delight>.24||idleJoy>.4;
 const wag=residentIdleCapture?.19*Math.sin(cycle*3):petting?delight*Math.sin(t*17):happy?.5*Math.sin(t*9):idleJoy*.4*Math.sin(t*8);
-const reactionLean=struck?-.13*flinch+.045*surprise*Math.sin((t-.5)*15):petting?.052*delight*Math.sin(t*5):0;
+const reactionLean=playMotion&&isBird()?(species==='penguin'?-.13*playMotion.dip+.1*playMotion.flick+.09*playMotion.flutter*Math.sin(t*9):-.05*playMotion.dip+.09*playMotion.flick):struck?-.13*flinch+.045*surprise*Math.sin((t-.5)*15):petting?.052*delight*Math.sin(t*5):0;
 let blink=Math.max(pulse(phase,1.3,.14),pulse(phase,4.15,.16),pulse(phase,4.46,.10));
 const openness=sleeping?0:grumpy?.22+.22*smooth(.7,1.25):shaking?Math.max(.07,1-shakeEnv*1.3):struck?Math.max(.035,(1+.14*surprise-.96*flinch)*(1-blink*.65)):petting?Math.max(.035,1-delight*1.22):Math.max(.05,(happy?.78:1-idleJoy*.75)*(1-blink));
 const gaze=residentIdleCapture?1.3*Math.sin(cycle):quietIdle?.55*Math.sin(cycle):struck?3.0*(1-smooth(.25,.55))-.9*pout:petting?Math.sin(t*4)*.6:activeName==='idle_alt'?Math.sin(t*2.5)*2.5:resting?Math.sin(t*.95)*1.25:0;
 const browRaise=grumpy?-2.5*pout:calling?2.4:happy?2.0:struck?4.1*surprise-2.0*flinch+1.4*pout:petting?1.1*delight:activeName==='idle_alt'?1.1*Math.sin(t*2.5):0;
 const earFlick=(side)=>{if(residentIdleCapture)return .065*Math.sin(cycle+(side===1?0:1.7))+.14*pulse((phase+(side===1?0:2.1))%6.7,2.1,.48);if(quietIdle)return .012*Math.sin(cycle+(side===1?0:1.7));const k=(t+(side===1?0:1.85))%4.9;const twitch=pulse(k,1.8,.42)*.24-pulse(k,2.04,.21)*.12;const sway=Math.sin(t*1.8+(side===1?0:1.7))*.027;return grumpy?-.24*pout:shaking?.30*shakeWave(side===1?.9:2.1):sleeping?-.20+sway:struck?-.38*flinch+.12*surprise*Math.sin(t*18+side):petting?-.11*delight+.14*delight*Math.sin(t*8+side):calling?.15*Math.sin(t*5)+.10:eating?-.08+Math.sin(t*5)*.045:happy?.11*Math.sin(t*5+side):twitch+sway+(activeName==='idle_alt'?.10*Math.sin(t*2.4+side):0);};
-const mouthAmount=activeName==='play'?(t<playSequence.catchAt?.32:t<playSequence.releaseAt?.06:.4):sleeping?0:eating?(t<.42?.04:.18+.72*(.5+.5*Math.sin((t-.42)*12))):calling?.25+.75*Math.pow(Math.max(0,Math.sin(t*4.1)),.65):struck?.72*surprise:petting?.50*delight:happy?.30+.12*Math.sin(t*4):idleJoy*.34;
-const tilt=residentIdleCapture?.045*Math.sin(cycle):quietIdle?.012*Math.sin(cycle):shaking?.19*shakeWave(.6):struck?-.085*flinch+.075*surprise:petting?.09*delight*Math.sin(t*3.8):resting?.055*Math.sin(t*1.1)+(activeName==='idle_alt'?.10*Math.sin(t*1.7):0):calling?.065*Math.sin(t*3):0;
+const mouthAmount=playMotion?(t<playMotion.q.catchAt?.36:t<playMotion.q.releaseAt?.08:.42):sleeping?0:eating?(t<.42?.04:.18+.72*(.5+.5*Math.sin((t-.42)*12))):calling?.25+.75*Math.pow(Math.max(0,Math.sin(t*4.1)),.65):struck?.72*surprise:petting?.50*delight:happy?.30+.12*Math.sin(t*4):idleJoy*.34;
+const tilt=playMotion?(.16*playMotion.dip+.28*playMotion.shake-.22*playMotion.flick):residentIdleCapture?.045*Math.sin(cycle):quietIdle?.012*Math.sin(cycle):shaking?.19*shakeWave(.6):struck?-.085*flinch+.075*surprise:petting?.09*delight*Math.sin(t*3.8):resting?.055*Math.sin(t*1.1)+(activeName==='idle_alt'?.10*Math.sin(t*1.7):0):calling?.065*Math.sin(t*3):0;
 const expression=grumpy?'grumpy':struck?(t<.24?'anticipating':t<.56?'flinch':t<1.05?'surprised':t<1.75?'pout':'recover'):petting?(delight>.3?'contented':'greeting'):smiling?'happy':sleeping?'sleepy':'relaxed';
 function pivot(x,y,a,fn){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.translate(-x,-y);fn();ctx.restore();}
 function drawLashes(x,y,r,open,stroke){
@@ -1450,31 +1474,42 @@ function drawSnow(x,y,unit,hx=x,hy=y-32*unit,hu=unit){
  if(activeName==='shake'&&snowCover>0){ctx.save();for(let i=0;i<28;i++){const delay=(i%7)*.035,age=elapsed-delay;if(age<0||age>.95)continue;const d=i%2===0?1:-1,progress=age/.95,px=x+d*(12+age*(58+(i%5)*11))*unit,py=y-((i%6)*8+age*(36+(i%4)*9)-age*age*70)*unit;ctx.globalAlpha=(1-progress)*.9;ellipse(px,py,(1.4+i%3)*unit,(1.1+i%2)*unit,'#fff', '#a9c7d6',.45*unit);}ctx.restore();}
  if(petting){for(let i=0;i<5;i++){const age=t-.23-i*.38;if(age<0||age>1.15)continue;const s=i%2?1:-1,alpha=Math.min(1,age*7)*(1-age/1.15),px=hx+s*(35+age*15)*hu,py=hy-13*hu-age*37*hu;ctx.save();ctx.globalAlpha=alpha;local(px,py,hu*(.65+.25*(i%3)),s*.18,1,()=>{path('M0 8 C-3 4 -11 -1 -9 -6 C-7 -10 -2 -10 0 -5 C2 -10 7 -10 9 -6 C11 -1 3 4 0 8Z',grad(-10,8,['#f9b4b9','#e16b7f','#c94a63']),'#b85a6a',.85);});ctx.restore();}}
  if(sleeping&&!gardenCapture&&!fitMeasuring)drawSleepZ(ctx,w,h,hx,hy,hu,t);
- // Ball travels from left to right, held at the actual drawn mouth during both jumps.
- if(activeName==='play'&&!thumbOverride&&t<playSequence.end){
-  const r=Math.max(7,Math.min(15,10*hu)),mouth=playMouth||{x:hx,y:hy+20*hu};
+ // Species-specific toy contact: fetch, beak nudge or airborne flutter-and-toss.
+ if(playMotion&&!thumbOverride&&t<playMotion.q.end){
+  const q=playMotion.q,r=Math.max(7,Math.min(15,10*hu)),mouth=playMouth||{x:hx,y:hy+20*hu};
   const base=groundY-r,lerp=(a,b,u)=>a+(b-a)*u,bounce=(u,n,height)=>Math.abs(Math.sin(u*Math.PI*n))*height;
+  const clamp=v=>Math.max(0,Math.min(1,v)),parkX=baseX-9*hu;
   let px,py,phase;
-  if(t<playSequence.catchAt){
-   const u=t/playSequence.catchAt;phase='incoming';px=lerp(-r*1.6,mouth.x,u);
-   if(u<.68)py=base-bounce(u/.68,2,Math.min(h*.19,58*hu));
-   else{const v=(u-.68)/.32;py=lerp(base,mouth.y,v)-Math.sin(v*Math.PI)*Math.min(h*.065,22*hu);}
-  }else if(t<playSequence.releaseAt){phase='caught';px=mouth.x;py=mouth.y;}
-  else{
-   phase='outgoing';const u=(t-playSequence.releaseAt)/(playSequence.end-playSequence.releaseAt);px=lerp(mouth.x,w+r*1.7,u);
-   if(u<.32){const v=u/.32;py=lerp(mouth.y,base,v)-Math.sin(v*Math.PI)*Math.min(h*.12,34*hu);}
-   else py=base-bounce((u-.32)/.68,2,Math.min(h*.16,45*hu));
+  if(q.kind==='fetch'){
+   if(t<q.arrival){const u=t/q.arrival;phase='incoming';px=lerp(-r*1.6,parkX,u);py=base-bounce(u,2,Math.min(h*.18,52*hu))*(1-u*.45);}
+   else if(t<q.catchAt){const u=clamp((t-q.arrival)/(q.catchAt-q.arrival));phase='pickup';px=lerp(parkX,mouth.x,u);py=lerp(base,mouth.y,u);}
+   else if(t<q.releaseAt){phase=t<q.shakeStart?'lift':t<q.shakeEnd?'mouth-shake':t<q.jumpStart?'hold':t<q.jumpEnd?'joy-jump':'ready-to-throw';px=mouth.x;py=mouth.y;}
+  }else if(q.kind==='nudge'){
+   if(t<q.catchAt){const u=t/q.catchAt;phase='incoming';px=lerp(-r*1.6,mouth.x,u);py=u<.64?base-bounce(u/.64,2,Math.min(h*.12,36*hu)):lerp(base,mouth.y,(u-.64)/.36);}
+   else if(t<q.releaseAt){phase='beak-nudge';px=mouth.x+r*.7*clamp((t-q.catchAt)/(q.releaseAt-q.catchAt));py=mouth.y;}
+  }else{
+   if(t<q.catchAt){const u=t/q.catchAt;phase='incoming';px=lerp(-r*1.6,mouth.x,u);py=u<.55?base-bounce(u/.55,1,Math.min(h*.15,42*hu)):lerp(base,mouth.y,(u-.55)/.45)-Math.sin(Math.PI*(u-.55)/.45)*17*hu;}
+   else if(t<q.releaseAt){phase='beak-flutter';px=mouth.x;py=mouth.y;}
   }
-  ctx.save();if(phase!=='caught')ellipse(px,base+r*.6,r*.7,r*.21,'#284b6130',null);
-  local(px,py,r/10,phase==='caught'?0:t*8,1,()=>{
+  if(t>=q.releaseAt){
+   // Capture release position once so a later hop or wobble cannot drag the thrown ball.
+   if(!playReleaseAnchor)playReleaseAnchor={x:mouth.x+(q.kind==='nudge'?r*.7:0),y:mouth.y};
+   const u=clamp((t-q.releaseAt)/(q.end-q.releaseAt)),start=playReleaseAnchor;
+   px=lerp(start.x,w+r*1.7,q.kind==='nudge'?1-(1-u)*(1-u):u);
+   if(q.kind==='nudge'){phase='slide';py=u<.26?lerp(start.y,base,u/.26):base-bounce((u-.26)/.74,1,Math.min(5*hu,h*.025))*(1-u);}
+   else{phase='throw';const drop=q.kind==='flutter'?.43:.34;py=u<drop?lerp(start.y,base,u/drop)-Math.sin(Math.PI*u/drop)*Math.min(h*.10,31*hu):base-bounce((u-drop)/(1-drop),2,Math.min(h*.14,40*hu))*(1-u*.55);}
+  }
+  const held=['lift','mouth-shake','hold','joy-jump','ready-to-throw','beak-nudge','beak-flutter'].includes(phase);
+  ctx.save();if(!held)ellipse(px,base+r*.6,r*.7,r*.21,'#284b6130',null);
+  local(px,py,r/10,held?playMotion.shake*.5:t*8,1,()=>{
    ellipse(0,0,10,10,grad(-10,10,['#ffad78','#e96a4d','#ba3c43']),'#853746',.85);
    path('M-9 -3 Q-1 -8 8 -5 Q11 0 8 4 Q0 -1 -9 4Z','#f9e1a2','#cba451',.55);
    ellipse(-3,-5,2.5,1.2,'#fff5d0',null);
   });ctx.restore();
-  window.playPose={phase,x:px,y:py,mouthX:mouth.x,mouthY:mouth.y,lift:playLift,jump:playSequence.jumps.findIndex(([a,b])=>t>=a&&t<=b)+1};
+  window.playPose={species,kind:q.kind,phase,x:px,y:py,mouthX:mouth.x,mouthY:mouth.y,lift:playLift,shake:playMotion.shake,flutter:playMotion.flutter};
  }
  window.shakePose={active:shaking,phase:shakeT,amplitude:shakeEnv,remaining};
- window.reactionEffects={state:activeName,flight:struck&&t<.27,splatter:struck&&t>=.27&&t<.88,hearts:petting&&t>.23&&t<2.9,playToy:activeName==='play'&&t<playSequence.end,sleepZ:sleeping,snow:remaining};
+ window.reactionEffects={state:activeName,flight:struck&&t<.27,splatter:struck&&t>=.27&&t<.88,hearts:petting&&t>.23&&t<2.9,playToy:!!playMotion&&t<playMotion.q.end,sleepZ:sleeping,snow:remaining};
 }
 function drawTreat(x,y){
  if(activeName==='play'){const m=ctx.getTransform();playMouth={x:(m.a*x+m.c*y+m.e)/dpr,y:(m.b*x+m.d*y+m.f)/dpr};}
@@ -1534,15 +1569,15 @@ function drawBird(){
  const bob=residentIdleCapture?Math.sin(cycle)*1.2:action==='idle'&&!gardenIdleCapture?Math.sin(elapsed*2)*.65:0;
  const originY=groundY-lift+bob-playLift;
  const headN=coords.Head,neckN=coords.Neck,headRest=birdRest.Head,neckRest=birdRest.Neck;
- const headShift=headN&&neckN&&headRest&&neckRest?Math.max(-3,Math.min(3,((headN.x-neckN.x)-(headRest.x-neckRest.x)*holder.scale.x)*scale/birdScale)):0;
- const wingMotion=side=>{const q=rots['Wing_'+side],r=birdRestQ['Wing_'+side];const diff=q&&r?q.angleTo(r):0;return Math.min(1.15,diff*.68)+(residentIdleCapture?.08*Math.sin(cycle+(side==='L'?0:1.4)):0)+(shaking?.23*shakeWave(side==='L'?0:1.4):0)+(struck?.37*flinch:petting?.16*delight*(1+Math.sin(t*8+(side==='L'?0:1))):0)+(action==='assist'?.23+.20*Math.sin(elapsed*9):action==='call'?.13*Math.sin(elapsed*6):0);};
+ const headShift=(headN&&neckN&&headRest&&neckRest?Math.max(-3,Math.min(3,((headN.x-neckN.x)-(headRest.x-neckRest.x)*holder.scale.x)*scale/birdScale)):0)+(playMotion?(-9*playMotion.dip+8*playMotion.flick):0);
+ const wingMotion=side=>{const q=rots['Wing_'+side],r=birdRestQ['Wing_'+side];const diff=q&&r?q.angleTo(r):0;return Math.min(1.15,diff*.68)+(residentIdleCapture?.08*Math.sin(cycle+(side==='L'?0:1.4)):0)+(shaking?.23*shakeWave(side==='L'?0:1.4):0)+(struck?.37*flinch:petting?.16*delight*(1+Math.sin(t*8+(side==='L'?0:1))):0)+(action==='assist'?.23+.20*Math.sin(elapsed*9):action==='call'?.13*Math.sin(elapsed*6):0)+(playMotion?playMotion.flutter*(species==='owl'?.58+.48*Math.sin(t*18):.3+.24*Math.sin(t*13)):0);};
  const eyePal=owl?['#d0a066','#a97536','#694621']:['#9ec0d5','#6591aa','#39586c'];
  const dark=furColors(owl?['#eee9e2','#d1d2d1','#a2a8ac']:['#59616d','#3d4653','#272e3a']);
  const white=grad(-100,0,['#fffdf8','#f4f1e9','#d9dde0']);
  ellipse(posX,groundY+2*ps,28*ps,4.5*ps,'#48647822',null);
  local(posX,originY,birdScale,reactionLean,1,()=>{
   const coat=grad(-100,0,dark),gold=grad(-16,5,['#ffe0a1','#e7a74d','#b77737']);
-  const bodyY=-45+crouch,wingY=-55+crouch,headY=-84+crouch;
+  const bodyY=-45+crouch+(playMotion?5*playMotion.dip:0),wingY=-55+crouch,headY=-84+crouch+(playMotion?playMotion.dip*(owl?9:17):0);
   function wing(s){ctx.save();ctx.translate(s*26,wingY);ctx.scale(s,1);ctx.rotate(-wingMotion(s<0?'R':'L'));const wingFill=grad(-8,44,dark);if(owl){coatPath('M-5 -7 C7 -12 16 -4 19 10 Q28 25 24 33 Q21 36 17 29 Q20 38 15 41 Q11 42 7 34 Q8 43 3 43 Q-2 38 -5 25 Q-13 7 -5 -7Z',wingFill,'#56545a',1.4);path('M6 4 Q17 12 17 21 M3 14 Q13 22 11 30 M0 22 Q7 28 6 34',null,'#a0a4a9',1.1);}else coatPath('M-5 -7 C8 -12 15 -1 18 13 Q24 30 17 37 Q12 40 6 28 Q-6 11 -5 -7Z',wingFill,'#30343d',1.4);ctx.restore();}
   wing(-1);wing(1);
   local(0,bodyY,1,0,1,()=>{coatPath(owl?'M0 -33 Q-29 -33 -32 -6 Q-39 24 -18 34 Q0 44 18 34 Q39 24 32 -6 Q29 -33 0 -33Z':'M0 -35 Q-26 -35 -32 -9 Q-42 21 -26 32 Q0 43 26 32 Q42 21 32 -9 Q26 -35 0 -35Z',coat,'#3d3c42',1.6);
@@ -1570,7 +1605,7 @@ function drawBird(){
 
   if(skeletonVisible){const j={Hips:[0,bodyY+15],Neck:[0,headY+22],Head:[headShift,headY],Wing_L:[26,wingY],Wing_R:[-26,wingY],Leg_L:[13,-15],Leg_R:[-13,-15],Foot_L:[13,-3],Foot_R:[-13,-3],Tail_1:[0,-12],Root:[0,0],Jaw:[headShift,headY+15],Lids:[headShift,headY-2]};const ed=[['Root','Hips'],['Hips','Neck'],['Neck','Head'],['Head','Jaw'],['Head','Lids'],['Hips','Tail_1'],['Hips','Wing_L'],['Hips','Wing_R'],['Hips','Leg_L'],['Hips','Leg_R'],['Leg_L','Foot_L'],['Leg_R','Foot_R']];for(const [a,b] of ed)path('M'+j[a].join(' ')+' L'+j[b].join(' '),null,'#dca33c',1.7);for(const p of Object.values(j))ellipse(p[0],p[1],2,2,'#fff5c4','#a36920',.8);}
  });
- drawSnow(posX,originY-50*birdScale,birdScale,posX+headShift*birdScale,originY+(-84+crouch)*birdScale,birdScale);window.previewArt={species,mode:artMode,boneCount:Object.keys(birdBones).filter(n=>birdBones[n]).length,head:[posX,originY-84*birdScale],frontLeg:[posX,originY],wingL:wingMotion('L'),wingR:wingMotion('R'),lift,frontAssist:action==='assist'};
+ drawSnow(posX,originY-50*birdScale,birdScale,posX+headShift*birdScale,originY+(-84+crouch+(playMotion?playMotion.dip*(owl?9:17):0))*birdScale,birdScale);window.previewArt={species,mode:artMode,boneCount:Object.keys(birdBones).filter(n=>birdBones[n]).length,head:[posX,originY-84*birdScale],frontLeg:[posX,originY],wingL:wingMotion('L'),wingR:wingMotion('R'),lift,frontAssist:action==='assist'};
 }
 
 
@@ -1799,7 +1834,7 @@ ctx.restore();window.assistPose={spinning,frontAssist,heading,profile,rearView,t
 setArtwork('2d');$('#fur-options').hidden=true;
 
 let parentSceneActive=true,frameCarry=0;window.addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='elf-companion-visibility'){parentSceneActive=e.data.active===true;frameCarry=0;}});
-const clock=new T.Clock();if(!gardenCaptureMode)renderer.setAnimationLoop(()=>{const raw=clock.getDelta();if(light2D&&(document.hidden||!parentSceneActive||!storeReady||document.body.classList.contains('shop-catalogue')||stage.clientWidth<1||stage.clientHeight<1)){frameCarry=0;return;}if(light2D){frameCarry+=raw;const target=activeName==='idle'?1/24:1/30;if(frameCarry<target-.002)return;}const dt=Math.min(light2D?.12:.05,light2D?frameCarry:raw);frameCarry=0;syncRestControls();elapsed+=dt;if(!light2D||!isBird())mixer.update(dt);if(!light2D||isBird())birdMixer.update(dt);if(activeName==='hit'&&elapsed>=.27)snowCover=1;if(activeName==='hit'&&elapsed>=2.15)play('idle');if(activeName==='pet'&&elapsed>=2.85)play('idle');if(activeName==='grumpy'&&elapsed>=1.3){play('wake_shake');}if(activeName==='wake_shake'&&elapsed>=1.45){const pending=pendingWakeInteraction;pendingWakeInteraction=null;play('idle');if(pending&&pending.key===interactionKey())doInteraction(pending.kind,pending.care);}if(activeName==='play'&&elapsed>=playSequence.end)play('idle');if(careMode&&['eat','jump','call','idle_alt','sit'].includes(activeName)&&elapsed>=2.5)play('idle');if(connectedMode&&(careMode||selectedResident)&&companionAsleep(interactionKey())&&activeName==='idle')play('sleep');if(connectedMode&&selectedResident&&storeTab==='adopt'){if(activeName==='eat'&&elapsed>=2.5)play('idle');if(['jump','call','idle_alt','assist'].includes(activeName)&&elapsed>=2.4)play('idle');if(activeName==='sit'&&elapsed>=2.5)play('idle');if(activeName==='idle'&&elapsed>=nextExcitement){const choices=['idle_alt','call'];play(choices[(meetingCycle++)%choices.length]);nextExcitement=2.1+(meetingCycle%3)*.65;}}if(activeName==='shake'&&elapsed>=1.45){snowCover=0;play('idle');}if(activeName==='walk'||activeName==='run'){let speed=activeName==='run'?1.6:.68;const t=elapsed*speed;holder.position.x=(compare?.68:0)+(compare?.16:.60)*Math.sin(t);holder.position.z=.25*Math.cos(t);holder.rotation.y=Math.atan2(.75*Math.cos(t),-.25*Math.sin(t));}if(!light2D)controls.update();if(artMode==='2d'){if(!connectedMode||!document.body.classList.contains('shop-catalogue')){if(careMode||selectedResident)fitCareFrame();else artFrame();}}else if(illustrated)outline.render(scene,camera);else renderer.render(scene,camera)});if(!light2D)reskin('silver');selectSpecies('penguin');
+const clock=new T.Clock();if(!gardenCaptureMode)renderer.setAnimationLoop(()=>{const raw=clock.getDelta();if(light2D&&(document.hidden||!parentSceneActive||!storeReady||document.body.classList.contains('shop-catalogue')||stage.clientWidth<1||stage.clientHeight<1)){frameCarry=0;return;}if(light2D){frameCarry+=raw;const target=activeName==='idle'?1/24:1/30;if(frameCarry<target-.002)return;}const dt=Math.min(light2D?.12:.05,light2D?frameCarry:raw);frameCarry=0;syncRestControls();elapsed+=dt;if(!light2D||!isBird())mixer.update(dt);if(!light2D||isBird())birdMixer.update(dt);if(activeName==='hit'&&elapsed>=.27)snowCover=1;if(activeName==='hit'&&elapsed>=2.15)play('idle');if(activeName==='pet'&&elapsed>=2.85)play('idle');if(activeName==='grumpy'&&elapsed>=1.3){play('wake_shake');}if(activeName==='wake_shake'&&elapsed>=1.45){const pending=pendingWakeInteraction;pendingWakeInteraction=null;play('idle');if(pending&&pending.key===interactionKey())doInteraction(pending.kind,pending.care);}if(activeName==='play'&&elapsed>=playSequenceFor(species).end)play('idle');if(careMode&&['eat','jump','call','idle_alt','sit'].includes(activeName)&&elapsed>=2.5)play('idle');if(connectedMode&&(careMode||selectedResident)&&companionAsleep(interactionKey())&&activeName==='idle')play('sleep');if(connectedMode&&selectedResident&&storeTab==='adopt'){if(activeName==='eat'&&elapsed>=2.5)play('idle');if(['jump','call','idle_alt','assist'].includes(activeName)&&elapsed>=2.4)play('idle');if(activeName==='sit'&&elapsed>=2.5)play('idle');if(activeName==='idle'&&elapsed>=nextExcitement){const choices=['idle_alt','call'];play(choices[(meetingCycle++)%choices.length]);nextExcitement=2.1+(meetingCycle%3)*.65;}}if(activeName==='shake'&&elapsed>=1.45){snowCover=0;play('idle');}if(activeName==='walk'||activeName==='run'){let speed=activeName==='run'?1.6:.68;const t=elapsed*speed;holder.position.x=(compare?.68:0)+(compare?.16:.60)*Math.sin(t);holder.position.z=.25*Math.cos(t);holder.rotation.y=Math.atan2(.75*Math.cos(t),-.25*Math.sin(t));}if(!light2D)controls.update();if(artMode==='2d'){if(!connectedMode||!document.body.classList.contains('shop-catalogue')){if(careMode||selectedResident)fitCareFrame();else artFrame();}}else if(illustrated)outline.render(scene,camera);else renderer.render(scene,camera)});if(!light2D)reskin('silver');selectSpecies('penguin');
 if(connectedMode){
  storeMessage="Connecting to your account…";renderStore();
  try{applyStoreState(await storeRequest("store"),true);storeReady=true;storeMessage="";storeTab=careMode?'mine':suppliesMode?'supplies':'adopt';if(trial.adopted.length)selectSpecies(trial.adopted[0]);else renderStore();}
