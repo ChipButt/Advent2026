@@ -707,7 +707,7 @@ function renderConnectedStore(){
   if(has)sum.append(storeButton('My companion','mine',{className:'back-catalogue'}));else if(trial.balance<(r.price??20))shopNote(sum,'You need '+((r.price??20)-trial.balance)+' more snowballs.');
  }else if(mine){
   const h=document.createElement('h3');h.textContent=has?(look().name||speciesNames[species]):'No companion yet';sum.append(h);
-  if(careMode){if(has){const row=document.createElement('div');row.className='meeting-actions';row.append(storeButton('Pet','care-pet'),storeButton('Give a treat','care-treat'));sum.append(row);const status=document.createElement('p');status.id='care-feedback';status.className='meeting-feedback';status.setAttribute('aria-live','polite');sum.append(status);}else shopNote(sum,'No companion adopted.');return;}
+  if(careMode){if(has){const row=document.createElement('div');row.className='meeting-actions';row.append(storeButton('Pet','care-pet'),storeButton('Give a treat','care-treat'));sum.append(row);const status=document.createElement('p');status.id='care-feedback';status.className='meeting-feedback';status.setAttribute('aria-live','polite');sum.append(status);}else shopNote(sum,'No companion adopted.');$('#store-message').textContent=storeMessage;return;}
   shopNote(sum,has?'Your companion lives at your cottage. Visit your cottage to spend time with them.':'Give an animal a home at the Adoption Center.');
   sum.append(storeButton(has?'Browse accessories':'Meet the animals',has?'supplies':'adopt-tab',{className:'store-adopt'}));
   if(has)sum.append(storeButton('Put up for adoption','rehome',{className:'shop-danger',disabled:storeBusy||!companionId}));
@@ -724,7 +724,7 @@ let meetingFeedback='',nextExcitement=2.5,meetingCycle=0;
 function meetReaction(kind){if(!selectedResident||storeTab!=='adopt'||!storeReady||(activeName==='eat'&&elapsed<2.1))return;meetingFeedback=kind==='eat'?'Yum! '+selectedResident.appearance.name+' loved that.':selectedResident.appearance.name+' loves the attention!';const feedback=$('#meetingFeedback');if(feedback)feedback.textContent=meetingFeedback;play(kind);nextExcitement=3.5;}
 function careReaction(kind){if(!careMode||!storeReady||!trial.adopted.length||(activeName==='eat'&&elapsed<2.1))return;play(kind);const feedback=$('#care-feedback');if(feedback)feedback.textContent=(look().name||speciesNames[species])+(kind==='eat'?' loved the treat!':' loves the attention!');}
 stage.addEventListener('pointerup',()=>{if(careMode)careReaction('pet');else if(document.body.classList.contains('meeting-animal'))meetReaction('pet');});
-window.addEventListener('message',async e=>{if(!connectedMode||e.source!==parent||e.origin!==location.origin||e.data?.type!=='elf-companion-back')return;if(storeBusy)return;if(e.data.returnToCottage){await lookWrites;if(!storeBusy)parent.postMessage({type:'elf-companion-exit'},location.origin);return;}if(pendingStore){pendingStore=null;renderStore();return;}if(selectedResident){selectedResident=null;meetingFeedback='';play('idle');renderStore();return;}if(storeTab!=='adopt'){storeSetTab('adopt');return;}parent.postMessage({type:'elf-companion-exit'},location.origin);});
+window.addEventListener('message',async e=>{if(!connectedMode||e.source!==parent||e.origin!==location.origin||e.data?.type!=='elf-companion-back')return;if(storeBusy)return;if(e.data.returnToCottage||careMode){await lookWrites;if(!storeBusy&&!storeMessage.startsWith('Companion save failed'))parent.postMessage({type:'elf-companion-exit'},location.origin);return;}if(pendingStore){pendingStore=null;renderStore();return;}if(selectedResident){selectedResident=null;meetingFeedback='';play('idle');renderStore();return;}if(storeTab!=='adopt'){storeSetTab('adopt');return;}parent.postMessage({type:'elf-companion-exit'},location.origin);});
 async function connectedAction(act,b){
  if(act==='retry'){location.reload();return;}
  if(!storeReady||storeBusy)return;
@@ -842,7 +842,7 @@ function saveLooks(){
  if(connectedMode){
   if(!storeReady||!storeAdopted(species)||storeTab==='adopt')return;
   const key=species,appearance=JSON.parse(JSON.stringify(looks[species]));
-  lookWrites=lookWrites.catch(()=>{}).then(()=>storeRequest("look",{p_species:key,p_appearance:appearance})).catch(e=>{storeMessage="Companion save failed: "+e.message;renderStore();});return;
+  lookWrites=lookWrites.catch(()=>{}).then(()=>storeRequest("look",{p_species:key,p_appearance:appearance})).then(()=>{if(storeMessage.startsWith('Companion save failed')){storeMessage='';renderStore();}}).catch(e=>{storeMessage="Companion save failed: "+e.message;renderStore();});return;
  }
  try{localStorage.setItem(looksKey,JSON.stringify(looks));}catch{}
 }
