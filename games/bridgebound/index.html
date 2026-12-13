@@ -527,7 +527,9 @@ function showFinal(){
  $('playAgainBtn').hidden=mode==='official';
  $('returnAdvent').textContent=mode==='standalone'?'Advent Playroom':'Back to Elflympics';
  $('returnAdvent').setAttribute('href',mode==='standalone'?'../advent-2026/':'../../');
- open('finalOverlay');
+ // In Elflympics the host keeps the completed puzzle visible before results.
+ if(mode==='standalone'||window.parent===window)open('finalOverlay');
+ else {closeAll();$('heatResult').hidden=true;}
  if(mode!=='standalone'&&window.parent!==window){
   window.parent.postMessage({type:'elflympics-finish',version:1,attemptId:new URLSearchParams(location.search).get('elfAttempt'),game:'ice-links',score:state.score,details:{difficulty:state.startLevel,puzzles:RUN_LENGTH,completed:state.completed}},location.origin);
  }

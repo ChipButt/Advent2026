@@ -2586,7 +2586,7 @@ function openFrame(game,mode,day=null,attemptId=null,wordSaladPuzzle=null){
  $("raceTitle").textContent=game.name;$("raceType").textContent=workshop?(mode==="preview"?"EVENT ATTEMPT · WORKSHOP TEST":"PRACTICE · WORKSHOP TEST"):mode==="official"?"OFFICIAL RACE · ATTEMPT RESERVED":"UNLIMITED PRACTICE";
  $("raceMessage").hidden=true;$("raceMessage").textContent="";
  $("raceLoading").hidden=false;$("raceLoadingText").textContent="Loading event…";$("raceRetryBack").hidden=true;
- $("raceFrame").style.pointerEvents="auto";$("raceFrame").style.visibility="hidden";
+ $("raceFrame").inert=false;$("raceFrame").style.pointerEvents="auto";$("raceFrame").style.visibility="hidden";
  const query=new URLSearchParams({elfMode:mode,elfManaged:"1",elfRaceDate:today()});if(workshop)query.set("elfWorkshop","1");if(game.key==="snowy-sweets")query.set("sweetsBuild","19-all-challenges");if(attemptId)query.set("elfAttempt",attemptId);
  $("raceFrame").elfWordSaladPuzzle=game.key==="word-salad"?wordSaladPuzzle:null;
  if(game.key==="word-salad"&&mode==="practice")query.set("elfPracticeKey",state.session?.user?.id||"local");
@@ -2687,6 +2687,7 @@ function displayRaceResults(r,score,details){
   "chimney-drop-in":[["distance","Depth"," m"],["distancePoints","Descent points"," pts"],["pickupPoints","Pickup & combo points"," pts"],["presents","Presents",""],["cookies","Cookies",""],["milk","Milk",""],["bestCombo","Best combo",""]],
   "workshop-watch":[["tracks","Tracks cleared"," / 3"],["waves","Waves cleared"," / 9"],["perfectWaves","Perfect waves",""],["defeated","Enemies defeated",""],["presents","Presents saved"," / 10"],["protectionBonus","Protection bonus"," pts"],["baseScore","Base score"," pts"]],
  "jigsaw":[["pieces","Pieces",""],["elapsed","Time"," s"]],
+  "fourfold":[["groups","Groups found"," / 4"],["seals","Tiles unlocked",""],["mistakes","Mistakes",""],["elapsed","Completion time"," s"]],
   "tiny-ski-run":[["distance","Distance"," m"],["gates","Gates passed",""],["gatePoints","Gate bonus"," pts"]],
   "north-pole-pizzeria":[["served","Served",""],["perfect","Perfect cookies",""],["accuracy","Avg. accuracy","%"],["best","Best cookie"," pts"]],
   "santas-arrow-escape":[["boards","Puzzles cleared"," / 3"],["arrows","Arrows cleared",""],["mistakes","Mistakes",""],["hintsUsed","Hints used",""],["elapsed","Completion time"," s"]],
@@ -2721,6 +2722,26 @@ function displayRaceResults(r,score,details){
  setRaceResultStatus(r.mode==="official"?"saving":workshop?"preview":"practice",workshop&&provisionalUnits[r.game.key]?"Test metric · scoring pending approval":r.mode==="official"?"Saving official result…":workshop?"Workshop · not ranked":"Practice · not ranked");
  $("raceResultsRefresh").onclick=()=>{void recoverPendingScores().then(()=>refreshRaceResults(r));};
 }
+// Keep the terminal gameplay view visible without delaying official score delivery.
+// Puzzles need longer to read; arcade endings need time to show the last action.
+function raceReviewDuration(key){
+ if(key==="jigsaw")return 4800;
+ return ["fourfold","word-salad","ice-links","santas-arrow-escape"].includes(key)?5000:3000;
+}
+function reviewFinishedRace(r){
+ const frame=$("raceFrame"),quit=$("quitRace");
+ r.celebrating=true;frame.inert=true;frame.style.pointerEvents="none";
+ $("raceSettings").disabled=true;quit.disabled=false;quit.textContent="View Results";
+ $("raceTitle").focus({preventScroll:true});
+ return new Promise(resolve=>{
+  let remaining=raceReviewDuration(r.game.key),started=null,timer=null,complete=false;
+  const stop=()=>{if(timer!==null){clearTimeout(timer);timer=null;}if(started!==null){remaining=Math.max(0,remaining-(performance.now()-started));started=null;}};
+  const finish=()=>{if(complete)return;complete=true;stop();document.removeEventListener("visibilitychange",visibility);r.finishReview=null;r.celebrating=false;resolve();};
+  const visibility=()=>{stop();if(state.race!==r||remaining<=0){finish();return;}if(!document.hidden){started=performance.now();timer=setTimeout(finish,remaining);}};
+  r.finishReview=finish;
+  document.addEventListener("visibilitychange",visibility);visibility();
+ });
+}
 async function finishedGame(event){
  const r=state.race;
  if(!r||event.origin!==location.origin||event.source!==$("raceFrame").contentWindow)return;
@@ -2754,23 +2775,9 @@ async function finishedGame(event){
  const save=r.mode==="official"?saveOfficialScore(r,score).then(()=>{r.saved=true;return null;},e=>e):Promise.resolve(null);
  if(r.exitConfirmPending)ElfConfirm.dismiss();
  if(raceHelp)closeRaceHelp();if(sharedSettings)closeSharedRaceSettings(false);
- // Save immediately; briefly leave the completed game visible for feedback.
- const sortingFinish=r.game.key==="santas-sorting-shift"&&["time","miss","wrong"].includes(payload.details?.endReason);
- if(r.game.key==="jigsaw"||sortingFinish){
-  r.celebrating=true;
-  $("quitRace").disabled=true;
-  // Shared score delivery has already started.
-  await new Promise(resolve=>setTimeout(resolve,sortingFinish?1800:4800));
-  r.celebrating=false;
-  if(state.race!==r)return;
-  $("quitRace").disabled=false;
-  displayRaceResults(r,score,payload.details);
-  const error=await save;
-  if(state.race!==r)return;
-  if(r.mode==="official"){showOfficialSaveStatus(r);if(r.saved)void loadPlayer();}
-  await refreshRaceResults(r);
-  return;
- }
+ // The save has already started. Keep the finished game visible and read-only.
+ await reviewFinishedRace(r);
+ if(state.race!==r)return;
  displayRaceResults(r,score,payload.details);
  if(r.mode==="official"){
   await save;if(state.race===r)showOfficialSaveStatus(r);if(r.saved)await loadPlayer();
@@ -2930,7 +2937,7 @@ $("practiceButton").onclick=()=>entryChooseMode("practice");
 $("officialButton").onclick=()=>entryChooseMode("event");
 $("entryBack").onclick=entryBack;$("entryHelpClose").onclick=closeRaceHelp;$("startEventButton").onclick=entryStart;$("raceRetryBack").onclick=()=>{if(protectedRaceLoad(state.race)&&state.race.loadFailed&&!state.race.launchStarted)retryRaceLoad();else void exitRace();};
 $("eventDialog").addEventListener("cancel",e=>{e.preventDefault();entryBack();});
-$("quitRace").onclick=exitRace;
+$("quitRace").onclick=()=>{const r=state.race;if(r?.finishReview)r.finishReview();else void exitRace();};
 $("raceSettings").onclick=()=>openSharedRaceSettings();$("sharedSettingsClose").onclick=()=>closeSharedRaceSettings();$("sharedRaceSettingsDialog").addEventListener("cancel",e=>{e.preventDefault();closeSharedRaceSettings();});$("sharedRaceSettingsDialog").addEventListener("close",()=>{if(sharedSettings&&!$("sharedRaceSettingsDialog").open)closeSharedRaceSettings();});$("sharedHowTo").onclick=()=>{if(sharedSettings)openRaceHelp(sharedSettings.race);};$("sharedSoundCheck").onchange=e=>{const s=sharedSettings;if(!s)return;const desired=e.currentTarget.checked,old=readRaceSound(s);if(old!==null&&old!==desired){if(s.adapter[2])settingsSoundButton(s)?.click();else s.doc.defaultView.ElfRaceAudio?.setEnabled(desired);}paintSharedSound();};
 $("raceDialog").addEventListener("cancel",e=>{e.preventDefault();exitRace();});
 // Native WebKit selection can steal a gameplay gesture in Safari and installed PWAs.

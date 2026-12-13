@@ -28,6 +28,7 @@ function completeRace(reason){
  if(reported||completed!==3)return;
  if(lastClock!==null&&!overlays.some(el=>el.classList.contains('show'))){elapsed+=Math.max(0,performance.now()-lastClock);lastClock=performance.now();}
  reported=true;winning=true;animation=null;advanceAt=0;updateRaceHud();
+ $('boardToast').textContent="All 3 puzzles complete!";$('boardToast').classList.add('show');clearTimeout(toastTimer);
  const score=currentScore(),duration=elapsedMs();
  window.parent.postMessage({type:'elflympics-finish',version:1,game:'santas-arrow-escape',attemptId:launch.get('elfAttempt'),score,details:{difficulty,arrows:cleared,boards:completed,mistakes,hintsUsed,elapsedMs:duration,elapsed:Math.round(duration/100)/10,reason}},location.origin);
 }

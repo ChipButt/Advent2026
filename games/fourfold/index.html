@@ -126,7 +126,7 @@ function raceRandom(){raceSeed=(Math.imul(raceSeed,1664525)+1013904223)>>>0;retu
 function racePaused(){if(document.hidden)return true;try{return window.parent.document.documentElement!==document.documentElement&&!!window.parent.document.getElementById('sharedRaceSettingsDialog')?.open}catch{return false}}
 function raceClock(){const now=performance.now(),paused=racePaused();if(!raceWasPaused&&!raceEnded&&!raceFinishing)raceElapsed+=Math.max(0,now-raceLast);raceLast=now;raceWasPaused=paused;}
 if(raceManaged){setInterval(raceClock,100);document.addEventListener('visibilitychange',raceClock);}
-function finishSoon(win,delay){if(raceManaged){if(raceFinishing||raceEnded)return;raceClock();raceFinishing=true;$('submit').disabled=true;}setTimeout(()=>end(win),delay);}
+function finishSoon(win,delay){if(raceManaged){if(raceFinishing||raceEnded)return;raceClock();raceFinishing=true;$('submit').disabled=true;end(win);return;}setTimeout(()=>end(win),delay);}
 function raceInputLocked(){return raceManaged&&(raceFinishing||raceEnded);}
 function fourfoldPoints(groups,seals,errors,ms){const base=groups*10000+seals*500;if(!base)return 0;return Math.max(1,Math.round(base*(.7+.3*300000/(300000+ms))/(1+.05*errors)));}
 const randArr=a=>ENGINE.shuffle(a);
@@ -206,10 +206,27 @@ function submit(){
  selected=[];message(near?'One away. Three belong together.':'Not a group. Look for another connection.','error');store();render();
  if(mistakes>=4)finishSoon(false,340)
 }
+function showRaceAnswers(win){
+ closeMini();selected=[];render();
+ $('board').hidden=true;
+ for(const id of board.groups.keys()){
+  if(solved.includes(id))continue;
+  const group=board.groups[id],row=document.createElement('div'),title=document.createElement('strong'),words=document.createElement('small');
+  row.className='solvedRow';title.textContent=group.name+' (not found)';words.textContent=group.words.join(' · ');row.append(title,words);$('solved').append(row);
+ }
+ for(const id of ['submit','shuffle','clear'])$(id).disabled=true;
+ $('endOverlay').hidden=true;
+ message(win?'All four groups found!': 'Event complete — here are all four connections.',win?'success':'error');
+}
 function end(win){
  if(raceManaged&&raceEnded)return;
  raceClock();raceEnded=true;
  const score=raceManaged?fourfoldPoints(solved.length,unlocked.length,mistakes+raceErrors,raceElapsed):solved.length*100;
+ if(raceManaged&&window.parent!==window){
+  showRaceAnswers(win);
+  window.parent.postMessage({type:"elflympics-finish",version:1,game:"fourfold",attemptId:raceLaunch.get("elfAttempt"),score:Number(score),details:{groups:solved.length,seals:unlocked.length,mistakes:mistakes+raceErrors,elapsed:Math.round(raceElapsed/100)/10}},location.origin);
+  return;
+ }
  $('endEyebrow').textContent=win?'BOARD CLEARED':'NO TRIES LEFT';
  $('endTitle').textContent=win?'Brilliant connections.':'The grid wins this time.';
  $('endCopy').textContent=win?'You found all four hidden links. Ready for a tougher challenge?': 'You found '+solved.length+' of four groups. The answers are shown below so you can learn from the board.';
