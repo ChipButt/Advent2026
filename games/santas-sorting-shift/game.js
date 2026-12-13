@@ -629,6 +629,7 @@ function drawBins(g,time){
    text(g,"↓",b.x+b.w/2,345,19,hovered?.id===b.id?"#ffe795":"#b8d9ca");
  }
 }
+let demoGuideParcels=null;
 function drawScene(time){
  ctx.drawImage(scene,0,0,W,H);
  // Workshop lamps are glass with a moving amber halo.
@@ -648,7 +649,7 @@ function drawScene(time){
    circle(ctx,318+Math.sin(i*4+t*4)*7,130-t*25,3+t*2,"#c9dbce"+(t>.65?"33":"66"));
  }
  if(eventMode){rounded(ctx,5,218,350,110,13,gradient(ctx,0,218,0,328,[[0,"#d5b37c"],[.15,"#596f75"],[.65,"#263a45"],[1,"#c39961"]]),"#f3cd8e");rounded(ctx,12,235,336,59,8,"#102b36");ctx.save();ctx.beginPath();ctx.roundRect(12,235,336,59,8);ctx.clip();for(let x=-24+(time*(game.rule?.speed||128))%24;x<370;x+=24){rounded(ctx,x,238,19,52,3,gradient(ctx,x,238,x,290,[[0,"#89a4a9"],[.45,"#4b6670"],[1,"#263e49"]]));}ctx.restore();for(let x=22;x<350;x+=31)circle(ctx,x,309,7,"#a6b9b4");rounded(ctx,337,232,13,65,4,"#bc4c46");}else drawBelt(ctx,time);
- let items=game.items;
+ let items=demoGuideParcels||game.items;
  if(screen==="home"){
    items=[{x:48+(time*50)%415-40,y:261,type:"gift",variant:0,phase:0},{x:130+(time*50)%415-40,y:261,type:"coal",variant:0,phase:2},{x:240+(time*50)%415-40,y:261,type:"express",variant:2,phase:3}];
  }
@@ -691,5 +692,22 @@ function animate(now){
  requestAnimationFrame(animate);
 }
 game.start(1);layoutBins();menu("home");requestAnimationFrame(animate);
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#primaryButton");await d.wait(150);let taught=false;const deadline=Date.now()+10000;while(Date.now()<deadline&&screen==="game"){const item=game.items.find(x=>!x.held&&x.x>60);if(!item){await d.wait(100);continue}const bin=binList.find(b=>b.id===item.type);if(!bin){await d.wait(100);continue}const pt=(x,y)=>d.at(x,y,W,H,canvas);if(!taught)await d.say("Touch a parcel on the moving belt and keep your finger down.",pt(item.x,item.y));game.hold(item.id);drag={id:item.id,x:item.x,y:item.y,pointer:777,kind:"touch",pointerX:item.x,pointerY:item.y,dx:0,dy:0};const sx=item.x,sy=item.y,ex=bin.x+bin.w/2,ey=eventMode?bin.y+bin.h/2:390;if(!taught)await d.say("Drag it to the matching parcel TYPE, not colour.",pt(ex,ey));await d.trace(pt(sx,sy),pt(ex,ey),t=>{drag.x=drag.pointerX=sx+(ex-sx)*t;drag.y=drag.pointerY=sy+(ey-sy)*t},650);if(!taught)await d.say("Lift your finger to drop it into the correct bin.",pt(ex,ey));await d.tapAction(pt(ex,ey),()=>{game.sort(item.id,bin.id);drag=null;handle(game.consume())});await d.wait(250);if(!taught)await d.say("Ordinary wrapped presents can be different colours. They all go in PRESENTS.");taught=true;}});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#primaryButton");await d.wait(150);let taught=false;const deadline=Date.now()+10000;while(Date.now()<deadline&&screen==="game"){const item=game.items.find(x=>!x.held&&x.x>60);if(!item){await d.wait(100);continue}const bin=binList.find(b=>b.id===item.type);if(!bin){await d.wait(100);continue}const pt=(x,y)=>d.at(x,y,W,H,canvas);if(!taught)await d.say("Touch a parcel on the moving belt and keep your finger down.",pt(item.x,item.y));game.hold(item.id);drag={id:item.id,x:item.x,y:item.y,pointer:777,kind:"touch",pointerX:item.x,pointerY:item.y,dx:0,dy:0};const sx=item.x,sy=item.y,ex=bin.x+bin.w/2,ey=eventMode?bin.y+bin.h/2:390;if(!taught)await d.say("Drag it to the matching parcel TYPE, not colour.",pt(ex,ey));await d.trace(pt(sx,sy),pt(ex,ey),t=>{drag.x=drag.pointerX=sx+(ex-sx)*t;drag.y=drag.pointerY=sy+(ey-sy)*t},650);if(!taught)await d.say("Lift your finger to drop it into the correct bin.",pt(ex,ey));await d.tapAction(pt(ex,ey),()=>{game.sort(item.id,bin.id);drag=null;handle(game.consume())});await d.wait(250);if(!taught){
+  // Guide-only display, never used by practice or official event gameplay.
+  const sample=(type,x,variant=0)=>({type,x,y:261,variant,phase:0});
+  const presents=binList.find(b=>b.id==="gift");
+  demoGuideParcels=[sample("gift",65,0),sample("gift",140,1),sample("gift",215,2),sample("gift",290,4)];
+  await d.wait(60);
+  await d.say("These ordinary wrapped presents are different colours, but ALL go in PRESENTS.",pt(presents.x+presents.w/2,presents.y+presents.h/2));
+  demoGuideParcels=[sample("express",65),sample("coal",140),sample("fragile",215),sample("oversize",290)];
+  await d.wait(60);
+  await d.say("Gold star gifts go in EXPRESS. Match coal, fragile glass and the wide purple parcel to their own bins.");
+  demoGuideParcels=[sample("returns",180)];
+  await d.wait(60);
+  const returns=binList.find(b=>b.id==="returns");
+  await d.say("The orange return arrow means RETURNS. All six bins are visible from the start.",pt(returns.x+returns.w/2,returns.y+returns.h/2));
+  demoGuideParcels=null;
+  await d.say("The belt speeds up every 10 seconds. New parcel types arrive as you progress. A wrong bin or missed parcel costs a heart.");
+  return;
+ }taught=true;}});
 })();
