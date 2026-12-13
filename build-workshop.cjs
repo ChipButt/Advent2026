@@ -14,6 +14,16 @@ edit('manifest.webmanifest',s=>{const m=JSON.parse(s);m.name='Elflympics Worksho
 edit('app.js',s=>{const point='boot().catch(e=>toast(e.message)).finally(installReleaseChecks);';if(!s.includes(point))throw Error('Village boot anchor missing');return s.replace(point,fs.readFileSync('assets/village-house/app-bridge.source.js','utf8')+'\n'+point);});
 edit('app.js',s=>{for(const [from,to] of [["Your Home tab is your Clubhouse. See today’s featured event, its leaderboard and the overall championship standings in the Elflympics Times.","Your Clubhouse opens My Cottage. Tap the garden noticeboard to read the Elflympics Times. The Standings tab has the leaderboards."],["\"#homeView .clubhouse-today\",false,\"home\"","'[data-nav=\"home\"]',false,\"home\""],["Edit My Elf is where you customise your character.","Tap your elf in My Cottage to customise your character."],["\"#editElfAvatar\"","'[data-nav=\"home\"]'"]]){if(!s.includes(from))throw Error('Workshop intro copy anchor missing');s=s.replaceAll(from,to);}return s;});
 require('./build-release.cjs');
+ // Bind shell script and stylesheet URLs to the exact built shell. A refreshed
+ // document must never execute a previous release's cached app.js or guide.
+ const shellVersion=JSON.parse(fs.readFileSync('release.json','utf8')).shell;
+ if(!/^[a-f0-9]{20}$/.test(shellVersion))throw Error('Invalid Workshop shell stamp');
+ edit('index.html',html=>html.replace(/<(?:script|link)\b[^>]*>/gi,tag=>tag.replace(/\b(src|href)=(["'])(\.\/[^"'?#]+\.(?:js|css))([^"']*)\2/gi,(_all,attr,quote,file,tail)=>{
+  const u=new URL(file+tail,'https://elflympics-workshop-2026.pages.dev/');
+  u.searchParams.set('elf-shell',shellVersion);
+  return attr+'='+quote+'.'+u.pathname+u.search+u.hash+quote;
+ })));
+
 const out='workshop-dist';fs.mkdirSync(out,{recursive:true});
 const allowed=p=>!/(?:^|\/)(?:\.git|elf-awards-source)(?:\/|$)|\.(?:md|sql|ts|bin)$/i.test(p);
 for(const dir of ['assets','games','admin','auth'])fs.cpSync(dir,path.join(out,dir),{recursive:true,filter:allowed});
