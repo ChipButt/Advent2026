@@ -54,6 +54,7 @@ html.companion-care #stage{flex:1 1 0;min-height:100px;height:auto!important;wid
 html.companion-care #care-garden{position:absolute;inset:0;pointer-events:none;z-index:0}
 html.companion-care #care-garden svg{width:100%;height:100%;display:block}
 html.companion-care #draw2d{z-index:2}
+html.companion-guest .store-mine:not(.shop-catalogue) .care-dock{display:none!important}html.companion-guest #customiser{display:none!important}html.companion-guest .care-pencil{display:none!important}
 html.companion-care .care-dock{flex:0 0 clamp(145px,32dvh,240px);min-height:0;overflow-y:auto;overscroll-behavior:contain;background:#f7f1e5;border-top:1px solid #cdb78a}
 html.companion-care #store-panel,html.companion-care #customiser{padding:8px 12px!important}
 html.companion-care #store-panel h3{margin:0;font-size:18px}
@@ -684,9 +685,10 @@ const clothingOptions={husky:['none','santa','beanie','bobble','holly','headbow'
 const names={none:'None',natural:'Natural',santa:'Santa hat',holly:'Holly sprig',headbow:'Hair bow',beanie:'Beanie',bobble:'Bobble hat',lights:'Antler lights',baubles:'Antler baubles',bell:'Bell collar',plain:'Plain collar',star:'Star collar',bow:'Bow tie',scarf:'Knitted scarf',tie:'Christmas necktie',iceblue:'Icy blue',dark:'Dark brown',ice:'Ice blue',jumper:'Festive jumper',coat:'Winter coat'};
 const label=k=>names[k]||k[0].toUpperCase()+k.slice(1);
 
-const query=new URLSearchParams(location.search),storeMode=query.get('store')==='1',connectedMode=storeMode&&query.get('connected')==='1',careMode=connectedMode&&query.get('care')==='1',suppliesMode=connectedMode&&query.get('tab')==='supplies';
+const query=new URLSearchParams(location.search),storeMode=query.get('store')==='1',connectedMode=storeMode&&query.get('connected')==='1',careMode=connectedMode&&query.get('care')==='1',suppliesMode=connectedMode&&query.get('tab')==='supplies',guestMode=careMode&&query.get('guest')==='1';
 const careFields=new Set(['name','texture','neck','collar','dress','dressColor','bodywear','bodyColor','eyewear','glassesColor']);
 if(careMode){
+ if(guestMode)document.documentElement.classList.add('companion-guest');
  document.documentElement.classList.add('companion-care');
  const dock=document.createElement('div');dock.className='care-dock';const panel=$('#store-panel'),custom=$('#customiser');panel.before(dock);dock.append(panel,custom);
  const viewerTop=document.createElement('div');viewerTop.id='care-viewer-top';viewerTop.setAttribute('aria-label','Companion care');stage.append(viewerTop);
@@ -840,7 +842,7 @@ function renderConnectedStore(){
  clearResidentCards();
  if(careMode)storeTab='mine';else if(suppliesMode)storeTab='supplies';else storeTab='adopt';
  const mine=storeTab==='mine',adopt=storeTab==='adopt',detail=adopt&&!!selectedResident,has=trial.adopted.length>0;
- if(parent!==window)parent.postMessage({type:'elf-companion-navigation',back:careMode?'My Cottage':pendingStore?'Cancel':detail?'Adopt':suppliesMode?'General Store':'Village',busy:!!storeBusy,refreshInParent:storeReady&&adopt&&!detail&&!has&&!pendingStore&&new URLSearchParams(location.search).get('parentNav')==='1'},location.origin);
+ if(parent!==window)parent.postMessage({type:'elf-companion-navigation',back:careMode?(guestMode?'Cottage':'My Cottage'):pendingStore?'Cancel':detail?'Adopt':suppliesMode?'General Store':'Village',busy:!!storeBusy,refreshInParent:storeReady&&adopt&&!detail&&!has&&!pendingStore&&new URLSearchParams(location.search).get('parentNav')==='1'},location.origin);
  document.body.classList.toggle('store-mine',mine);document.body.classList.toggle('store-empty',mine&&!has);document.body.classList.toggle('shop-catalogue',!storeReady||!((careMode&&mine&&has)||detail));document.body.classList.toggle('meeting-animal',detail);
  $('#store-balance').textContent=trial.balance;$('#store-top').hidden=true;$('#store-panel').hidden=false;
  const sum=$('#store-summary'),list=$('#store-stock'),confirm=$('#store-confirm');$('#store-panel').insertBefore(confirm,list);sum.replaceChildren();list.replaceChildren();confirm.replaceChildren();confirm.hidden=!pendingStore;
@@ -861,7 +863,7 @@ function renderConnectedStore(){
    if(has){
     const nameRow=document.createElement('div');nameRow.className='care-name-row';const title=document.createElement('strong');title.textContent=look().name||speciesNames[species];
     const edit=document.createElement('button');edit.type='button';edit.className='care-pencil';edit.setAttribute('aria-label','Edit companion name');edit.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m15 4 5 5M4 20l4.5-1 12-12a2 2 0 0 0-5-5l-12 12L4 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
-    edit.onclick=()=>{if(!storeReady||storeBusy)return;const form=document.createElement('form');form.className='care-name-form';const input=document.createElement('input');input.type='text';input.maxLength=16;input.required=true;input.value=look().name||speciesNames[species];input.setAttribute('aria-label','Companion name');const save=document.createElement('button');save.type='submit';save.textContent='Save';const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.onclick=()=>renderStore();form.append(input,save,cancel);form.onsubmit=e=>{e.preventDefault();const name=input.value.trim().slice(0,16);if(!name)return;setLook('name',name);renderStore();};nameRow.replaceChildren(form);input.focus();input.select();};nameRow.append(title,edit);top.append(nameRow);
+    edit.onclick=()=>{if(!storeReady||storeBusy)return;const form=document.createElement('form');form.className='care-name-form';const input=document.createElement('input');input.type='text';input.maxLength=16;input.required=true;input.value=look().name||speciesNames[species];input.setAttribute('aria-label','Companion name');const save=document.createElement('button');save.type='submit';save.textContent='Save';const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.onclick=()=>renderStore();form.append(input,save,cancel);form.onsubmit=e=>{e.preventDefault();const name=input.value.trim().slice(0,16);if(!name)return;setLook('name',name);renderStore();};nameRow.replaceChildren(form);input.focus();input.select();};nameRow.append(title);if(!guestMode)nameRow.append(edit);top.append(nameRow);
     const row=document.createElement('div');row.className='meeting-actions';const pet=storeButton('Pet','care-pet'),treat=storeButton('Give Treat','care-treat');pet.onclick=()=>careReaction('pet');treat.onclick=()=>careReaction('eat');row.append(treat,pet);top.append(row);
     const status=document.createElement('p');status.id='care-feedback';status.className='meeting-feedback';status.setAttribute('aria-live','polite');top.append(status);
    }else shopNote(top,'No companion adopted.');$('#store-message').textContent=storeMessage;return;
@@ -881,7 +883,7 @@ function renderConnectedStore(){
 }
 let meetingFeedback='',nextExcitement=2.5,meetingCycle=0;
 function meetReaction(kind){if(!selectedResident||storeTab!=='adopt'||!storeReady||(activeName==='eat'&&elapsed<2.1))return;meetingFeedback=kind==='eat'?'Yum! '+selectedResident.appearance.name+' loved that.':selectedResident.appearance.name+' loves the attention!';const feedback=$('#meetingFeedback');if(feedback)feedback.textContent=meetingFeedback;play(kind);nextExcitement=3.5;}
-function careReaction(kind){if(!careMode||!storeReady||!trial.adopted.length||(activeName==='eat'&&elapsed<2.1))return;play(kind);const feedback=$('#care-feedback');if(feedback)feedback.textContent=(look().name||speciesNames[species])+(kind==='eat'?' loved the treat!':' loves the attention!');}
+function careReaction(kind){if(!careMode||!storeReady||!trial.adopted.length||(activeName==='eat'&&elapsed<2.1)||(guestMode&&activeName==='pet'&&elapsed<.35))return;play(kind);const feedback=$('#care-feedback');if(feedback)feedback.textContent=(look().name||speciesNames[species])+(kind==='eat'?' loved the treat!':' loves the attention!');}
 stage.addEventListener('pointerup',e=>{if(careMode){if(!e.target.closest('#care-viewer-top'))careReaction('pet');}else if(document.body.classList.contains('meeting-animal'))meetReaction('pet');});
 window.addEventListener('message',e=>{if(connectedMode&&e.source===parent&&e.origin===location.origin&&e.data?.type==='elf-companion-refresh'&&storeTab==='adopt'&&!selectedResident&&!pendingStore&&!trial.adopted.length)void refreshResidents();});
 window.addEventListener('message',async e=>{if(!connectedMode||e.source!==parent||e.origin!==location.origin||e.data?.type!=='elf-companion-back')return;if(storeBusy)return;if(e.data.returnToCottage||careMode){await lookWrites;if(!storeBusy&&!storeMessage.startsWith('Companion save failed'))parent.postMessage({type:'elf-companion-exit'},location.origin);return;}if(pendingStore){pendingStore=null;renderStore();return;}if(selectedResident){selectedResident=null;meetingFeedback='';play('idle');renderStore();return;}if(storeTab!=='adopt'&&!suppliesMode){storeSetTab('adopt');return;}parent.postMessage({type:'elf-companion-exit'},location.origin);});
@@ -976,7 +978,7 @@ async function storeAction(act,b){
  renderStore();
 }
 if(storeMode){
- document.body.classList.add('store-mode');if(connectedMode)document.body.classList.add('connected-shop','shop-catalogue');document.querySelector('header h1').textContent='Adoption Center';document.querySelector('header small').textContent='ELFLYMPICS · COMPETITORS VILLAGE';document.title=careMode?'Elflympics · My Companion':suppliesMode?'Elflympics · Companion Accessories':'Elflympics · Adoption Center';
+ document.body.classList.add('store-mode');if(connectedMode)document.body.classList.add('connected-shop','shop-catalogue');document.querySelector('header h1').textContent='Adoption Center';document.querySelector('header small').textContent='ELFLYMPICS · COMPETITORS VILLAGE';document.title=careMode?(guestMode?'Elflympics · Visit Companion':'Elflympics · My Companion'):suppliesMode?'Elflympics · Companion Accessories':'Elflympics · Adoption Center';
  $('#store-top').hidden=false;$('#store-panel').hidden=false;$('#store-trial').hidden=connectedMode;
  $('#store-top').onclick=e=>{const b=e.target.closest('[data-store-tab]');if(b)storeSetTab(b.dataset.storeTab);};
  $('#store-panel').onclick=e=>{const b=e.target.closest('[data-store-action]');if(b){storeAction(b.dataset.storeAction,b);if(pendingStore){$('#store-confirm').scrollIntoView({block:'nearest'});$('#store-confirm [data-store-action=confirm]').focus({preventScroll:true});}}};
@@ -1000,6 +1002,7 @@ function hatDynamics(key,matrix,soft){
 
 const coatEdgeCache=new Map();let customTab=connectedMode?'coat':'body',careGroup='',carePage=0;const look=()=>thumbOverride||(connectedMode&&storeTab==='adopt'&&selectedResident?{...blankLook(),...selectedResident.appearance}:looks[species]);
 function saveLooks(){
+ if(guestMode)return;
  if(connectedMode){
   if(!storeReady||!storeAdopted(species)||storeTab==='adopt')return;
   const key=species,appearance=JSON.parse(JSON.stringify(looks[species]));
@@ -1008,8 +1011,8 @@ function saveLooks(){
  try{localStorage.setItem(looksKey,JSON.stringify(looks));}catch{}
 }
 function updateCollarToggle(){festive=look().neck!=='none';scarf.visible=festive;$('#festive').setAttribute('aria-pressed',festive);$('#festive').textContent=festive?'Remove collar':'Add collar';}
-function setLook(prop,value){if(connectedMode&&(!storeReady||storeBusy||!careFields.has(prop)||storeTab==='adopt'))return;if(storeMode&&(!storeAdopted(species)||(['neck','dress','eyewear','bodywear'].includes(prop)&&!storeOwned(prop,value))))return;const c=look();if(prop==='eyeMode'){c.eyeMode=value;if(value==='both')c.eyeR=c.eyeL;}else if(prop==='eyeBoth'){c.eyeL=c.eyeR=value;}else{c[prop]=value;if((prop==='eyeL'||prop==='eyeR')&&c.eyeMode==='both')c.eyeL=c.eyeR=value;}if(prop==='size'){c.manual=null;applyPetSize(Math.max(15,Math.min(110,Math.round(defaultSizes[species]*sizePresets[value]*4)/4)));}if(prop==='neck')updateCollarToggle();if(artMode!=='2d')setArtwork('2d');saveLooks();renderCustomiser();}
-function renderCustomiser(){const c=look();if(document.activeElement!==$('#companion-name'))$('#companion-name').value=c.name||'';const groups=[],g=(label,prop,choices)=>groups.push({label,prop,choices}),options=(keys,colors)=>keys.map(k=>[k,label(k),colors?.[k]?.[1]]);
+function setLook(prop,value){if(guestMode)return;if(connectedMode&&(!storeReady||storeBusy||!careFields.has(prop)||storeTab==='adopt'))return;if(storeMode&&(!storeAdopted(species)||(['neck','dress','eyewear','bodywear'].includes(prop)&&!storeOwned(prop,value))))return;const c=look();if(prop==='eyeMode'){c.eyeMode=value;if(value==='both')c.eyeR=c.eyeL;}else if(prop==='eyeBoth'){c.eyeL=c.eyeR=value;}else{c[prop]=value;if((prop==='eyeL'||prop==='eyeR')&&c.eyeMode==='both')c.eyeL=c.eyeR=value;}if(prop==='size'){c.manual=null;applyPetSize(Math.max(15,Math.min(110,Math.round(defaultSizes[species]*sizePresets[value]*4)/4)));}if(prop==='neck')updateCollarToggle();if(artMode!=='2d')setArtwork('2d');saveLooks();renderCustomiser();}
+function renderCustomiser(){if(guestMode){$('#customiser').hidden=true;return;}const c=look();if(document.activeElement!==$('#companion-name'))$('#companion-name').value=c.name||'';const groups=[],g=(label,prop,choices)=>groups.push({label,prop,choices}),options=(keys,colors)=>keys.map(k=>[k,label(k),colors?.[k]?.[1]]);
  if(!connectedMode&&customTab==='body')g('Size','size',options(Object.keys(sizePresets)));
  if(!connectedMode&&customTab==='face'){const eo=options(Object.keys(eyeOptions),eyeOptions);g('Eye colours','eyeMode',[['both','Both eyes'],['individual','Individual eyes']]);if(c.eyeMode==='both')g('Eye colour','eyeBoth',eo);else{g('Left eye','eyeL',eo);g('Right eye','eyeR',eo);}g('Eyelashes','lashes',[['off','No eyelashes'],['on','Eyelashes']]);if(!isBird())g('Ear size','ears',options(['small','regular','large']));g('Eyewear','eyewear',[['none','None'],['round','Round glasses'],['square','Square glasses'],['sunglasses','Sunglasses']]);if(!connectedMode&&c.eyewear!=='none')g('Frame colour','glassesColor',[['black','Black','#303541'],...options(Object.keys(collarColors),collarColors)]);}
  if(customTab==='coat'){if(!connectedMode)g(isBird()?'Feather colour':'Fur colour','coat',options(['natural',...coatChoices[species]],coatPalettes));g(connectedMode?'Grooming':isBird()?'Feather style':'Fur style','texture',isBird()?[['natural','Natural'],['neat','Smooth'],['fluffy','Fluffed']]:[['natural','Natural'],['neat','Neat'],['fluffy','Fluffy'],['shaggy','Shaggy']]);}
