@@ -765,7 +765,7 @@ function cropAnimal(source,item=false){const w=source.width,h=source.height;if(!
 function accessoryThumb(prop,value,sp,colour=defaultVariantColour(prop,value)){return thumb(sp,{...blankLook(),[prop]:value,...(colour==='fixed'?{}:{[companionColourField[prop]]:colour})},'item:'+sp+':'+prop+':'+value+':'+colour,prop);}
 function makeCardArt(parent,src){const a=document.createElement('div');a.className='card-art';if(src){const img=document.createElement('img');img.alt='';img.src=src;a.append(img);}parent.append(a);}
 // Draw directly into one canvas per resident: no intermediate images or atlases.
-const residentCell=192,residentInterval=1000/16;
+const residentCell=384,residentInterval=1000/16;
 let residentCards=[],residentTimer=0,residentObserver=null,residentCursor=0;
 const residentMotion=matchMedia('(prefers-reduced-motion: reduce)');
 function clearResidentCards(){
@@ -780,20 +780,20 @@ function drawResidentPose(entry,phase,target){
   species=entry.spec;compare=false;thumbOverride={...blankLook(),...entry.appearance};
   // Use the same fixed camera as the card and preserve its personalised look.
   const naturalSize=thumbOverride.manual??Math.round(defaultSizes[species]*(sizePresets[thumbOverride.size]||1)*4)/4;
-  const size=entry.garden?Math.max(35,Math.min(42,naturalSize)):Math.min(42,naturalSize);
+  const size=Math.max(35,Math.min(42,naturalSize));
   petScale=size/100;holder.scale.setScalar(petScale);holder.position.set(0,0,0);holder.rotation.y=0;snowCover=0;festive=thumbOverride.neck!=='none';
-  gardenCapture=true;gardenAtlasDpr=entry.garden?3:1;gardenIdleCapture=true;residentIdleCapture=!entry.garden;activeName='idle';elapsed=phase;artFrame();
+  gardenCapture=true;gardenAtlasDpr=3;gardenIdleCapture=true;residentIdleCapture=!entry.garden;activeName='idle';elapsed=phase;artFrame();
   const w=canvas2d.width,h=canvas2d.height;
   if(!entry.rect){
    const px=ctx.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
    for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(px[(y*w+x)*4+3]>40){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
    if(x1<x0)throw Error('Empty companion artwork');
-   const pad=entry.garden?Math.max(3,Math.ceil(Math.max(x1-x0,y1-y0)*.035)):Math.max(6,Math.ceil(Math.max(x1-x0,y1-y0)*.18));
+   const pad=entry.garden?Math.max(3,Math.ceil(Math.max(x1-x0,y1-y0)*.035)):Math.max(6,Math.ceil(Math.max(x1-x0,y1-y0)*.12));
    x0=Math.max(0,x0-pad);y0=Math.max(0,y0-pad);x1=Math.min(w-1,x1+pad);y1=Math.min(h-1,y1+(entry.garden?2:pad));
    entry.rect=[x0,y0,x1-x0+1,y1-y0+1];
   }
   const [x,y,cw,ch]=entry.rect,tw=target.width,th=target.height,z=Math.min((tw-(entry.garden?4:0))/cw,(th-(entry.garden?3:0))/ch);
-  const c=target.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.clearRect(0,0,tw,th);c.drawImage(canvas2d,x,y,cw,ch,(tw-cw*z)/2,entry.garden?th-ch*z-1:th-ch*z,cw*z,ch*z);
+  const c=target.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.clearRect(0,0,tw,th);c.drawImage(canvas2d,x,y,cw,ch,(tw-cw*z)/2,entry.garden?th-ch*z-1:(th-ch*z)/2,cw*z,ch*z);
  }finally{
   species=old.species;compare=old.compare;petScale=old.size/100;holder.scale.setScalar(petScale);holder.position.copy(old.pos);holder.rotation.y=old.rot;
   snowCover=old.snow;festive=old.festive;Object.assign(hatMotion,old.hat);elapsed=old.elapsed;activeName=old.activeName;
