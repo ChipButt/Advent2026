@@ -93,7 +93,7 @@ const avatarSteps=[
  done('Your new look is ready. Changes are saved using the usual Elf Editor rules.')
 ];
 const itemBasketSteps=[
- v('Choose Add to basket. This does not spend your snowballs.','#villageContent .retail-detail button','Add to basket',{skipIf:()=>!!find(villageDoc,'#villageContent .retail-detail button','View basket')().length&&!find(villageDoc,'#villageContent .retail-detail button','Add to basket')().length,unavailable:'This item is already owned or cannot be added to the basket. Choose another item.'}),
+ v('Choose Add to basket. This does not spend your snowballs.','#villageContent .retail-detail button','Add to basket',{skipIf:()=>!![...(villageDoc()?.querySelectorAll('#villageContent .retail-detail button')||[])].find(e=>norm(e.textContent)==='in basket'),unavailable:'This item is already owned or cannot be added to the basket. Choose another item.'}),
  v('Open Basket to review your item.','#villageContent .retail-header-controls button','Basket'),
  done('Your item is in the basket. Review the price and quantity. No snowballs are spent until you choose Checkout.')
 ];
