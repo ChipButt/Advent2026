@@ -62,6 +62,28 @@ function installVillage(){
  };
  button.onclick=()=>show("village");
 
+ // The banner snowball is now the currency guide, not a separate fight launcher.
+ let snowVillageOpening=false;
+ $("snowballButton").onclick=async()=>{
+  if(snowVillageOpening||!snowPreviewEnabled()||updateJourneyPreview||dailyGiftVisual||state.race||awardPlaying||document.querySelector("dialog[open]:not(#elfAvatarDialog)"))return;
+  const id=state.session?.user?.id;if(!winterCurrent(id))return;
+  if(eventRewardBlocksSnow(id)){void eventRewardPump();return;}
+  snowVillageOpening=true;
+  try{
+   if(avatarDialog.open){await closeAvatarEditor();if(avatarDialog.open)return;}
+   if(!winterCurrent(id)||eventRewardBlocksSnow(id)||document.querySelector("dialog[open]"))return;
+   show("village");if(state.view!=="village"||activeVillageTab!=="village"||host.hidden)return;
+   const balance=giftDisplayBalance(id,winterSnapshot(id)||snowPreviewData||snowPreviewRead(id));
+   if(!snowEmptyDialog){snowEmptyDialog=document.createElement("dialog");snowEmptyDialog.id="snowEmptyDialog";snowEmptyDialog.className="dialog";document.body.append(snowEmptyDialog);}
+   snowEmptyDialog.setAttribute("aria-labelledby","snowVillageTitle");
+   snowEmptyDialog.innerHTML='<div class="modal snow-empty-card snow-village-guide"><img src="./assets/elflympics-ui/snowball-icon.png" alt="" aria-hidden="true"><h2 id="snowVillageTitle">Your Snowballs</h2><p>Snowballs are the currency of the Elflympics Village!</p><div class="snow-village-uses"><p><strong>Adoption Center</strong><br>Adopt your very own companion.</p><p><strong>General Store</strong><br>Buy clothing, cottage decorations and companion accessories.</p><p><strong>Players’ Accommodation</strong><br>Visit other competitors and throw snowballs at their elves.</p></div>'+(balance===0?'<p>You’re out of snowballs! Earn more by playing events or collecting your daily gift.</p><button class="secondary full" type="button" id="snowVillageEvents">Go to Events</button>':'')+'<button class="primary full" type="button" id="snowVillageClose">Explore the Village</button></div>';
+   const events=$("snowVillageEvents");if(events)events.onclick=()=>{snowEmptyDialog.close();if(winterCurrent(id))show("events");};
+   $("snowVillageClose").onclick=()=>snowEmptyDialog.close();
+   snowEmptyDialog.showModal();
+  }finally{snowVillageOpening=false;}
+ };
+ const snowVillageStyle=document.createElement("style");snowVillageStyle.textContent=".snow-village-guide .snow-village-uses{display:grid;gap:8px;text-align:left;margin:10px 0}.snow-village-guide .snow-village-uses p{margin:0!important;padding:8px 10px;background:#e7f3f8;border-radius:7px;font-size:14px;line-height:1.3;color:#23415d}.snow-village-guide .snow-village-uses strong{font-size:15px}.snow-village-guide>img{width:54px!important;height:54px!important}.snow-village-guide>p{margin:6px 0!important}.snow-village-guide>button{margin-top:6px!important}";document.head.append(snowVillageStyle);
+
  // The autosaving Workshop editor is a page, not a viewport-positioned modal.
  // Make it a permanent sibling of main in the same flex shell as the masthead and nav.
  // Moving it before opening also avoids reloading its iframe.

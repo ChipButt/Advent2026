@@ -964,7 +964,7 @@ function snowPreviewPaint(){
  const displayedBalance=giftDisplayBalance(owner,data);
  button.classList.toggle("snowball-empty",displayedBalance===0);
  if($("snowballBalance").textContent!==String(displayedBalance))$("snowballBalance").textContent=String(displayedBalance);
- const snowLabel=displayedBalance===0?"No snowballs left. Find out how to earn more":displayedBalance+" snowballs. Open Snowball Fight";if(button.getAttribute("aria-label")!==snowLabel)button.setAttribute("aria-label",snowLabel);
+ const snowLabel=conf.isolated?(displayedBalance+" snowballs. Open Village and snowball guide"):(displayedBalance===0?"No snowballs left. Find out how to earn more":displayedBalance+" snowballs. Open Snowball Fight");if(button.getAttribute("aria-label")!==snowLabel)button.setAttribute("aria-label",snowLabel);
  const pressed=String(state.view==="snowball");if(button.getAttribute("aria-pressed")!==pressed)button.setAttribute("aria-pressed",pressed);
  if(data.incoming?.length&&state.profile?.id===owner&&!eventRewardVisual&&!eventRewardPending(owner).length&&!updateJourneyPreview&&!dailyGiftOpening&&!dailyGiftDialog?.open&&!dailyGiftVisual&&!pendingDailyGift(owner)&&!snowOpening&&!state.race&&!awardPlaying&&!document.hidden&&!document.querySelector("dialog[open]")&&state.view!=="snowball"){const signature=owner+"|"+data.incoming.map(x=>x.key).join(",");if(snowNoticeSeen!==signature){snowNoticeSeen=signature;queueMicrotask(()=>{if(snowPreviewEnabled()&&state.session.user.id===owner&&!eventRewardVisual&&!eventRewardPending(owner).length&&!updateJourneyPreview&&!dailyGiftOpening&&!dailyGiftDialog?.open&&!dailyGiftVisual&&!pendingDailyGift(owner)&&!snowOpening&&!state.race&&!document.querySelector("dialog[open]"))snowPreviewShowIncoming();else snowNoticeSeen="";});}}
 }
@@ -1989,7 +1989,7 @@ function openCreatorHelp(){
  ["How do I switch family competitors?",[introLines[12],slide("cal","Choose Switch Competitor in Family Clubhouse. Each competitor has their own elf and scores.","family")]],
  ["How do I install the app on my Home Screen?",()=>{if(!snowPreviewEnabled())return;const d=$("elfInstallDialog");$("elfInstallFrame").src="./install-guide.html?embedded=1&v=2.5";if(!d.open)d.showModal();}],
  ["How do I turn notifications on or off?",[introLines[14],slide("cal","In Profile, open Settings and use the Notifications switch at any time.","notifications")]],
- ["How do I throw snowballs?",[slide("ad","Tap the snowball at the top of the app. Choose an opponent, then slide your finger from the snowball to aim. The crosshair shows where your throw will land.","snowthrow"),slide("cal","Release to throw at the crosshair. Try to catch your opponent when they pop up from behind the snow walls. Each throw costs one snowball.","snowthrow")]],
+ ["How do I throw snowballs?",[slide("ad",conf.isolated?"Tap the snowball to open the Village. Visit Players’ Accommodation, choose a competitor and open their snowball arena. Slide from the snowball to aim.":"Tap the snowball at the top of the app. Choose an opponent, then slide your finger from the snowball to aim. The crosshair shows where your throw will land.","snowthrow"),slide("cal","Release to throw at the crosshair. Try to catch your opponent when they pop up from behind the snow walls. Each throw costs one snowball.","snowthrow")]],
  ["How do I earn snowballs?",[slide("cal","Every competitor starts with five snowballs. Earn five more for completing an official event and two for completing a successful practice."),slide("ad","Come back every day to unwrap your daily snowball gift! Your consecutive-day streak earns 1, 2, 3, 4 and then 5 snowballs. Keep visiting to earn five a day.")]],
  ["What happens when someone snowballs me?",[slide("cal","Snow remains on your elf wherever you are hit, including in your profile and on the championship podium."),slide("ad","The notice shows who snowballed you. Choose Wipe snow off to clear it, or Leave the evidence to keep your snow.")]],
  ["Where are event settings and instructions?",[introLines[4],introLines[15]]],
@@ -2065,7 +2065,7 @@ function startCreatorTour(){
  base("ad",introLines[13][2],"#profileInstall"),
  base("cal",introLines[14][2],"[data-push-toggle]"),
  base("ad",introLines[15][2],"#creatorHowButton"),
- base("cal","The snowball at the top is where you can challenge other competitors to a snowball fight.","#snowballButton"),
+ base("cal",conf.isolated?"Tap the snowball to visit the Village, spend snowballs or find competitors to throw them at.":"The snowball at the top is where you can challenge other competitors to a snowball fight.","#snowballButton"),
  base("cal",introLines[16][2],null)
  ];
  const nextButton=layer.querySelector(".tour-next");
