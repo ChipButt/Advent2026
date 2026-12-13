@@ -1466,6 +1466,7 @@ let workshopAvatar=null;try{workshopAvatar=JSON.parse(localStorage.getItem("elfl
 const avatarDialog=document.createElement("dialog");avatarDialog.id="elfAvatarDialog";avatarDialog.className="avatar-dialog";document.body.append(avatarDialog);
 let avatarEditOwner=null,avatarEditFrame=null,avatarEditBusy=false,avatarEditNonce=0,avatarEditClosing=false;
 let avatarAutoTimer=0,avatarAutoPending=null,avatarAutoFlight=null,avatarAutoSaved=null,avatarAutoChanged=false;
+let avatarFashionVisit=null,avatarFashionStart=null;
 const avatarAutosave=()=>!!conf.isolated;
 function avatarConfigKey(raw){return JSON.stringify(ElfAvatar.normalize(raw));}
 function queueAvatarAutosave(raw,owner,nonce){if(!avatarAutosave()||avatarEditClosing||!avatarDialog.open||avatarEditNonce!==nonce)return;avatarAutoPending=ElfAvatar.normalize(raw);clearTimeout(avatarAutoTimer);avatarAutoTimer=setTimeout(()=>{void flushAvatarAutosave(owner,nonce);},750);}
@@ -1487,6 +1488,11 @@ async function closeAvatarEditor(){
   try{if(avatarAutoFlight)await avatarAutoFlight;if(!avatarDialog.open||avatarEditNonce!==nonce||avatarEditOwner!==owner)return;
    // Re-read after a save in flight; the most recent choice always wins.
    for(;;){snap=avatarEditFrame?.contentWindow?.ElfAvatarEditor?.snapshot();if(!snap?.ready||avatarConfigKey(snap.config)===avatarAutoSaved)break;if(!await persistAvatar(snap.config,owner,nonce,true))return;if(!avatarDialog.open||avatarEditNonce!==nonce)return;}
+   if(avatarFashionVisit&&avatarFashionStart&&await avatarFashionStart){
+    if(!avatarDialog.open||avatarEditNonce!==nonce||avatarEditOwner!==owner)return;
+    await api("rpc/elf_fashion_editor",{method:"POST",body:{p_visit:avatarFashionVisit,p_finish:true},expectedOwner:owner});
+   }
+   if(!avatarDialog.open||avatarEditNonce!==nonce||avatarEditOwner!==owner)return;
    const changed=avatarAutoChanged;avatarDialog.close();if(changed)refreshAfterAvatarEdit();
   }catch(err){toast(err.message||"Unable to save your elf. Please try again.");}
   finally{avatarEditClosing=false;if($("avatarClose"))$("avatarClose").disabled=false;}return;
@@ -1501,10 +1507,15 @@ async function closeAvatarEditor(){
  }finally{avatarEditClosing=false;}
 }
 avatarDialog.addEventListener("cancel",e=>{e.preventDefault();void closeAvatarEditor();});
-avatarDialog.addEventListener("close",()=>{clearTimeout(avatarAutoTimer);avatarAutoPending=null;avatarAutoFlight=null;avatarAutoSaved=null;avatarAutoChanged=false;avatarEditNonce++;avatarEditOwner=null;avatarEditFrame=null;avatarDialog.replaceChildren();});
+avatarDialog.addEventListener("close",()=>{clearTimeout(avatarAutoTimer);avatarAutoPending=null;avatarAutoFlight=null;avatarAutoSaved=null;avatarAutoChanged=false;avatarEditNonce++;avatarEditOwner=null;avatarEditFrame=null;avatarFashionVisit=null;avatarFashionStart=null;avatarDialog.replaceChildren();});
 function openAvatarEditor(){
  if(!window.ElfAvatar||(!workshop&&(!state.session||state.profile?.id!==state.session.user?.id)))return;
  avatarEditOwner=workshop?"workshop":state.session.user.id;avatarEditBusy=false;avatarEditClosing=false;avatarEditNonce++;clearTimeout(avatarAutoTimer);avatarAutoPending=null;avatarAutoFlight=null;avatarAutoChanged=false;avatarAutoSaved=avatarConfigKey(workshop?workshopAvatar:state.profile?.avatar_config);
+ avatarFashionVisit=null;avatarFashionStart=null;
+ if(avatarAutosave()&&!workshop){
+  avatarFashionVisit=crypto.randomUUID();
+  avatarFashionStart=api("rpc/elf_fashion_editor",{method:"POST",body:{p_visit:avatarFashionVisit,p_finish:false},expectedOwner:avatarEditOwner}).then(()=>true,()=>false);
+ }
  avatarDialog.innerHTML='<div class="avatar-dialog-head"><h2>Edit My Elf</h2><button type="button" class="secondary" id="avatarClose">Close</button></div><iframe id="avatarFrame" title="Elf avatar dressing room" src="./assets/elf-avatar/index.html?v=24-shared-button-height'+(avatarAutosave()?'&autosave=1':'')+(conf.isolated&&avatarAutosave()?'&workshopToolbar=1':'')+'"></iframe>';
  avatarEditFrame=$("avatarFrame");$("avatarClose").onclick=closeAvatarEditor;if(avatarAutosave())avatarDialog.show();else avatarDialog.showModal();
 }
@@ -1513,7 +1524,7 @@ window.addEventListener("message",async e=>{
  const owner=avatarEditOwner,nonce=avatarEditNonce;const valid=()=>avatarDialog.open&&avatarEditNonce===nonce&&(workshop?owner==="workshop":state.session?.user?.id===owner);
  if(!valid())return;
  const reply=data=>avatarEditFrame?.contentWindow?.postMessage(data,location.origin);
- if(e.data?.type==="elf-avatar-ready"){let wardrobeInventory=null;if(conf.isolated&&!workshop){try{const shop=await api("rpc/elf_village_shop",{method:"POST",body:{},expectedOwner:owner});wardrobeInventory=shop?.inventory||{};}catch(err){wardrobeInventory={};toast("Wardrobe could not load. Reopen the editor to try again.");}}if(valid())reply({type:"elf-avatar-init",config:workshop?workshopAvatar:state.profile?.avatar_config,teamFlag:activeTeamFlag(),wardrobeInventory,autosave:avatarAutosave()});return;}
+ if(e.data?.type==="elf-avatar-ready"){if(avatarFashionStart&&!await avatarFashionStart){if(valid())toast("Could not start your outfit session. Close the editor and try again.");return;}if(!valid())return;let wardrobeInventory=null;if(conf.isolated&&!workshop){try{const shop=await api("rpc/elf_village_shop",{method:"POST",body:{},expectedOwner:owner});wardrobeInventory=shop?.inventory||{};}catch(err){wardrobeInventory={};toast("Wardrobe could not load. Reopen the editor to try again.");}}if(valid())reply({type:"elf-avatar-init",config:workshop?workshopAvatar:state.profile?.avatar_config,teamFlag:activeTeamFlag(),wardrobeInventory,autosave:avatarAutosave()});return;}
  if(e.data?.type==="elf-avatar-change"){queueAvatarAutosave(e.data.config,owner,nonce);return;}
  if(e.data?.type==="elf-team-request"){
   const {id,action,payload}=e.data;if(!Number.isSafeInteger(id)||!["current","browse","create","update","fly","join","leave"].includes(action)||avatarEditBusy||avatarEditClosing){reply({type:"elf-team-result",id,ok:false,error:"Team flag editor is busy."});return;}
