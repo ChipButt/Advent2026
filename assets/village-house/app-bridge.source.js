@@ -33,6 +33,8 @@ function installVillage(){
  .elf-w3.elf-frost-ui .view>.page-banner h1 .elf-icon[hidden]{display:none!important}
  `;document.head.append(sharedStyle);syncCottageDate();
  let frame=null,owner=null,autoOwner=null,activeVillageTab="village";
+ // A same-origin cottage return must switch both hero layers before either window paints.
+ window.ElfVillageCottageHero=(source,visible)=>{if(!frame||source!==frame.contentWindow||!winterCurrent(owner)||state.view!=="village"||host.hidden)return false;cottageHero.hidden=visible!==true;return true;};
  function villageNav(action){if(!frame)return;const w=winterSnapshot(owner),row=state.standings?.find(r=>r.player_id===owner);frame.contentWindow?.postMessage({type:"elf-village-navigation",action,owner,avatar:state.profile?.avatar_config||row?.avatar_config,flag:row?.team_flag,balance:w?.balance},location.origin);}
  function suspendVillage(){cottageHero.hidden=true;frame?.contentWindow?.postMessage({type:"elf-village-visibility",active:false},location.origin);if(state.view==="village")villageNav(activeVillageTab==="home"?"cottage":"map");document.body.classList.remove("village-main");host.hidden=true;}
  const standingsMenu=installWorkshopStandings(),newspaper=installWorkshopNewspaper();
@@ -56,7 +58,7 @@ function installVillage(){
   document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===activeVillageTab));
   const podium=$("championshipPodium");if(podium)podium.dataset.paused="true";
   document.body.classList.add("village-main");host.hidden=false;window.scrollTo(0,0);
-  if(!frame){frame=document.createElement("iframe");frame.title="Elflympics Village and Clubhouse";frame.referrerPolicy="same-origin";frame.src="./assets/village-house/index.html?connected=1&embedded=1&v=32&parentHero=1&start="+destination;host.append(frame);}else{frame.contentWindow?.postMessage({type:"elf-village-visibility",active:true},location.origin);villageNav(destination);}snowPreviewPaint();
+  if(!frame){frame=document.createElement("iframe");frame.title="Elflympics Village and Clubhouse";frame.referrerPolicy="same-origin";frame.src="./assets/village-house/index.html?connected=1&embedded=1&v=33&parentHero=1&start="+destination;host.append(frame);}else{frame.contentWindow?.postMessage({type:"elf-village-visibility",active:true},location.origin);villageNav(destination);}snowPreviewPaint();
  };
  button.onclick=()=>show("village");
 
