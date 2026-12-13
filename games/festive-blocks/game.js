@@ -4,7 +4,9 @@
 const W=390,H=650,SCALE=2;
 const launch=new URLSearchParams(location.search);
 const demo=launch.get('elfDemo')==='1'&&window.parent!==window;
-const managed=launch.get('elfManaged')==='1'&&!demo&&window.parent!==window;
+const tutorial=launch.get('elfTutorial')==='1'&&!demo&&window.parent!==window&&launch.get('elfManaged')!=='1';
+let tutorialStep=0;
+const managed=launch.get('elfManaged')==='1'&&!demo&&!tutorial&&window.parent!==window;
 const official=managed&&launch.get('elfMode')==='official';
 const viewTop=demo?86:0,viewHeight=demo?519:H;
 const canvas=document.getElementById('gameCanvas');
@@ -64,8 +66,8 @@ let active=null,hover=null,pointer={x:0,y:0},particles=[],clearFlash=[],lastTime
 const snow=Array.from({length:36},function(_,i){return{x:(i*47)%W,y:(i*83)%H,r:1+(i%3)*.45,s:7+(i%5)*2,phase:i*.7};});
 
 function emptyBoard(){return Array.from({length:BOARD_N},function(){return Array(BOARD_N).fill(null);});}
-function readHigh(){try{return Math.max(0,Number(localStorage.getItem('gamebox-festive-blocks-high'))||0);}catch(_){return 0;}}
-function saveHigh(){if(score>high){high=score;try{localStorage.setItem('gamebox-festive-blocks-high',String(high));}catch(_){}}settingsHighScore.textContent=String(high);}
+function readHigh(){if(tutorial)return 0;try{return Math.max(0,Number(localStorage.getItem('gamebox-festive-blocks-high'))||0);}catch(_){return 0;}}
+function saveHigh(){if(tutorial)return;if(score>high){high=score;try{localStorage.setItem('gamebox-festive-blocks-high',String(high));}catch(_){}}settingsHighScore.textContent=String(high);}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function bounds(cells){
  let maxX=0,maxY=0;cells.forEach(function(p){maxX=Math.max(maxX,p[0]);maxY=Math.max(maxY,p[1]);});
@@ -77,11 +79,12 @@ function randomPiece(){
 }
 function refillTray(){tray=[randomPiece(),randomPiece(),randomPiece()];}
 function newGame(){
- if(official)return;
+ if(official||tutorial)return;
  finishSent=false;board=emptyBoard();score=0;gameOver=false;particles=[];clearFlash=[];active=null;hover=null;refillTray();resultSheet.classList.remove('show');saveHigh();showToast('MERRY CHRISTMAS!');draw();
 }
 function canPlace(piece,row,col){
  if(!piece||piece.used)return false;
+ if(tutorial&&(tutorialStep>=2||piece!==tray[tutorialStep]||row!==0||col!==(tutorialStep===0?0:7)))return false;
  for(let i=0;i<piece.cells.length;i++){
   const x=col+piece.cells[i][0],y=row+piece.cells[i][1];
   if(x<0||x>=BOARD_N||y<0||y>=BOARD_N||board[y][x])return false;
@@ -99,6 +102,7 @@ function placePiece(index,row,col){
  piece.cells.forEach(function(p){board[row+p[1]][col+p[0]]=piece.color;});
  piece.used=true;score+=piece.cells.length*10;tone(440,.045,'sine',.025,620);
  clearCompleted();
+ if(tutorial){tutorialStep++;window.parent.postMessage({type:'elf-guide-festive-progress',step:tutorialStep},location.origin);if(tutorialStep===2)gameOver=true;return true;}
  if(tray.every(function(p){return p.used;}))refillTray();
  saveHigh();
  if(!availableMove())finishGame();
@@ -195,6 +199,7 @@ function drawBoard(){
    else{ctx.fillStyle='rgba(218,55,66,.34)';roundRect(ctx,x,y,CELL,CELL,6);ctx.fill();}
   });
  }
+ if(tutorial&&tutorialStep<2){ctx.save();ctx.strokeStyle='#d49b18';ctx.lineWidth=3;ctx.setLineDash([5,4]);const col=tutorialStep===0?0:7;for(let i=0;i<3;i++){const r=tutorialStep===0?0:i,c=tutorialStep===0?i:col;roundRect(ctx,BOARD_X+c*STEP+1,BOARD_Y+r*STEP+1,CELL-2,CELL-2,5);ctx.stroke();}ctx.restore();}
  clearFlash.forEach(function(f){ctx.fillStyle='rgba(255,255,255,'+(f.life/.28*.8)+')';roundRect(ctx,BOARD_X+f.c*STEP,BOARD_Y+f.r*STEP,CELL,CELL,6);ctx.fill();});
  ctx.restore();
 }
@@ -219,6 +224,7 @@ function drawTray(){
   const x=SLOT_X[i],y=TRAY_Y+9;
   ctx.fillStyle=piece.used?'rgba(255,255,255,.22)':'rgba(255,255,255,.72)';roundRect(ctx,x,y,SLOT_W,SLOT_H-12,16);ctx.fill();
   ctx.strokeStyle=piece.used?'rgba(80,130,150,.12)':'rgba(255,255,255,.84)';ctx.lineWidth=2;ctx.stroke();
+  if(tutorial&&i===tutorialStep){ctx.strokeStyle='#e8af36';ctx.lineWidth=4;roundRect(ctx,x,y,SLOT_W,SLOT_H-12,16);ctx.stroke();}
   if(piece.used)return;
   if(active&&active.index===i)return;
   const pos=trayPiecePosition(i,piece);
@@ -250,7 +256,7 @@ function updateHover(){
  hover={row:row,col:col};
 }
 canvas.addEventListener('pointerdown',function(ev){
- if(gameOver||active||ev.isPrimary===false||(ev.pointerType==='mouse'&&ev.button!==0))return;ensureAudio();const p=logicalPoint(ev),i=slotAt(p.x,p.y);if(i<0||tray[i].used)return;
+ if(gameOver||active||ev.isPrimary===false||(ev.pointerType==='mouse'&&ev.button!==0))return;ensureAudio();const p=logicalPoint(ev),i=slotAt(p.x,p.y);if(i<0||tray[i].used||(tutorial&&i!==tutorialStep))return;
  active={index:i,id:ev.pointerId};pointer=p;updateHover();canvas.classList.add('dragging');try{canvas.setPointerCapture(ev.pointerId);}catch(_){}draw();
 });
 window.addEventListener('pointermove',function(ev){if(!active||active.id!==ev.pointerId)return;pointer=logicalPoint(ev);updateHover();draw();},true);
@@ -281,7 +287,9 @@ document.getElementById('howToDone').addEventListener('click',function(){howToSh
 document.getElementById('restartButton').addEventListener('click',function(){settingsSheet.classList.remove('show');newGame();});
 document.getElementById('playAgainButton').addEventListener('click',newGame);
 
-board=emptyBoard();refillTray();settingsHighScore.textContent=String(high);requestAnimationFrame(loop);
+board=emptyBoard();refillTray();settingsHighScore.textContent=String(high);
+if(tutorial){sound=false;document.body.classList.add('festive-tutorial');document.querySelector('.hud').hidden=true;document.querySelector('.hud').style.display='none';tray=[{cells:[[0,0],[1,0],[2,0]],color:'red',used:false},{cells:[[0,0],[0,1],[0,2]],color:'blue',used:false},{cells:[[0,0]],color:'green',used:false}];for(let c=3;c<BOARD_N;c++)board[0][c]=COLORS[(c-3)%COLORS.length];for(let r=3;r<BOARD_N;r++)board[r][7]=COLORS[(r-2)%COLORS.length];}
+requestAnimationFrame(loop);
 if(demo&&window.ElfDemo)window.ElfDemo.run(async d=>{
  await d.wait(180);
  // A mixed-colour row and column, using the actual drag and clear engine.

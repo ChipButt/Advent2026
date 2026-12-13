@@ -1,0 +1,26 @@
+
+html.elf-w3.elf-frost-ui .masthead #elfGuideHelp,.masthead #elfGuideHelp{display:grid!important;place-items:center;flex:0 0 40px;width:40px;height:40px;min-height:40px!important;min-width:40px!important;margin:0!important;padding:0!important;border:2px solid #a17b37!important;border-image:none!important;border-radius:50%!important;background:linear-gradient(#fff7dd,#e6d29c)!important;box-shadow:0 2px 0 #80602b!important;color:#284e3a!important;text-shadow:none!important;font:750 25px/1 Fredoka,system-ui,sans-serif!important}
+@media(max-width:430px){.elf-w3.elf-frost-ui .masthead{gap:4px!important}.elf-w3.elf-frost-ui .masthead .brand{min-width:0;flex:1 1 auto}.elf-w3.elf-frost-ui .masthead .brand img.brand-logo{min-width:0;max-width:100%;object-fit:contain}.masthead #elfGuideHelp{flex-basis:36px;width:36px;height:36px;min-width:36px!important;min-height:36px!important}.masthead #heroHow{max-width:65px;white-space:normal!important}}
+#elfGuidePanel{position:fixed;z-index:2147483000;left:50%;transform:translateX(-50%);width:min(95vw,480px);max-height:48dvh;overflow:auto;box-sizing:border-box;background:#fffaf0;color:#234a35;border:2px solid #c6a45d;border-radius:15px;padding:12px;box-shadow:0 5px 24px #142e39aa;font:500 15px/1.35 Fredoka,system-ui,sans-serif;bottom:max(76px,calc(env(safe-area-inset-bottom) + 68px))}
+#elfGuidePanel[data-position="top"]{bottom:auto;top:max(6px,env(safe-area-inset-top))}
+#elfGuidePanel header{display:flex;align-items:flex-start;gap:9px;background:transparent!important;padding:0!important;position:static!important;color:inherit!important}
+#elfGuidePanel img{width:63px;height:76px;object-fit:contain;flex:none}
+#elfGuidePanel .guide-copy{flex:1;min-width:0}
+#elfGuidePanel h2{font-size:17px;margin:0 25px 4px 0;color:#20543c}
+#elfGuidePanel p{margin:3px 0 8px;color:#29483a}
+#elfGuidePanel button,#elfTutorialDialog button{font:650 14px/1.25 Fredoka,system-ui,sans-serif;min-height:38px;border:1px solid #b7a16a;border-radius:8px;color:#214b36;background:#f4e7c4;padding:7px 11px;cursor:pointer}
+#elfGuidePanel .guide-close{position:absolute;right:8px;top:8px;min-height:30px;width:30px;padding:0;font-size:22px}
+#elfGuidePanel .guide-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:7px}
+#elfGuidePanel .guide-actions button{flex:1 1 auto}
+#elfGuideHighlight{position:fixed;z-index:2147482999;pointer-events:none;border:3px solid #f2c750;border-radius:8px;box-shadow:0 0 0 2px #734f20;box-sizing:border-box}
+#elfGuidePanel[hidden],#elfGuideHighlight[hidden],#elfGuideTraining[hidden]{display:none!important}
+#elfTutorialDialog{box-sizing:border-box;margin:auto;width:min(100vw,550px);height:min(100dvh,850px);max-width:100vw;max-height:100dvh;background:#103b2e;color:#fff8e7;border:0;padding:8px;border-radius:12px;overflow:hidden}
+#elfTutorialDialog[open]{display:flex;flex-direction:column;gap:6px}
+#elfTutorialDialog::backdrop{background:#142a29b5}
+#elfTutorialDialog header{display:flex;justify-content:space-between;align-items:center;gap:6px;padding:4px}
+#elfTutorialDialog header strong{font:650 17px Fredoka,system-ui,sans-serif}
+#elfTutorialDialog iframe{width:100%;min-height:0;flex:1;border:0;background:#103b2e}
+#elfTutorialDialog .tutorial-speech{display:flex;gap:8px;align-items:center;background:#fffaf0;color:#234a35;border:2px solid #c6a45d;border-radius:12px;padding:8px;font:500 14px/1.3 Fredoka,system-ui,sans-serif}
+#elfTutorialDialog .tutorial-speech img{height:62px;width:52px;object-fit:contain}
+#elfTutorialDialog .tutorial-speech p{margin:0}
+#elfTutorialDialog .tutorial-speech button[hidden]{display:none!important}

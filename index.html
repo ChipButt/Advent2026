@@ -302,7 +302,7 @@ html.elf-w3.elf-frost-ui #dailyGiftDialog .daily-gift-card,#dailyGiftDialog .dai
 <div class="app-shell">
  <header class="masthead">
   <a href="./" class="brand" aria-label="Elflympics home"><img class="brand-logo" src="./assets/elflympics-logo-approved.png" alt="Elflympics 2026 — North Pole Winter Championship" width="1630" height="543"></a>
-  <button id="heroHow" type="button">How it works</button><button id="snowballButton" type="button" hidden aria-label="Snowball Fight"><img src="./assets/elflympics-ui/snowball-icon.png" width="48" height="48" alt="" aria-hidden="true"><span id="snowballBalance">5</span></button><button id="accountButton" class="head-account" type="button"><span class="elf-icon elf-icon--sign-in" aria-hidden="true"></span><span>Sign in</span></button>
+  <button id="heroHow" type="button">How it works</button><button id="elfGuideHelp" class="elf-guide-help" type="button" aria-label="On-demand assistance" title="On-demand assistance">?</button><button id="snowballButton" type="button" hidden aria-label="Snowball Fight"><img src="./assets/elflympics-ui/snowball-icon.png" width="48" height="48" alt="" aria-hidden="true"><span id="snowballBalance">5</span></button><button id="accountButton" class="head-account" type="button"><span class="elf-icon elf-icon--sign-in" aria-hidden="true"></span><span>Sign in</span></button>
  </header>
  <main>
   <section class="view" id="homeView">
@@ -346,7 +346,7 @@ html.elf-w3.elf-frost-ui #dailyGiftDialog .daily-gift-card,#dailyGiftDialog .dai
 </div>
 <div class="entry-footer">
 
-<div id="entryModes" class="entry-actions"><button id="practiceButton" class="secondary" type="button">Practice</button><button id="officialButton" class="primary" type="button">Event Attempt</button></div>
+<button id="elfGuideTraining" class="secondary full" type="button" hidden>Interactive Tutorial</button><div id="entryModes" class="entry-actions"><button id="practiceButton" class="secondary" type="button">Practice</button><button id="officialButton" class="primary" type="button">Event Attempt</button></div>
 <div id="entryStart" class="entry-actions" hidden><button id="startEventButton" class="primary" type="button">Start Practice</button></div>
 <button id="entryBack" class="entry-back" type="button">Back</button>
 </div></div></dialog>
@@ -401,6 +401,6 @@ html.elf-w3.elf-frost-ui #dailyGiftDialog .daily-gift-card,#dailyGiftDialog .dai
   </section>
 </dialog><div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="./config.js?v=live-test-1"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=2-clean-source" defer></script><script src="./games/jigsaw/scoring.js?v=1" defer></script><script src="./games/jigsaw/catalog.js?v=1" defer></script><script src="./games/jigsaw/picker.js?v=1" defer></script><script src="./assets/elf-avatar/team-flag.js?v=7-closeup-scale" defer></script><script src="./assets/elf-avatar/renderer.js?v=67-snow-silhouette" defer></script><script src="./assets/elf-avatar/podium.js?v=workshop-empty-v3" defer></script><script src="./assets/elflympics-ui/intro-tour.js?v=20-artwork-only" defer></script><script src="./assets/elflympics-ui/moderation-notice.js?v=2" defer></script>
-<script src="./app.js?v=workshop-village-v14-toppers" defer></script>
+<script src="./app.js?v=workshop-village-v14-toppers" defer></script><link rel="stylesheet" href="./assets/elflympics-ui/elf-guide.css?v=1"><script src="./assets/elflympics-ui/elf-guide.js?v=1" defer></script>
 <dialog id="elfInstallDialog" aria-labelledby="elfInstallTitle"><div class="install-header"><strong id="elfInstallTitle">How to Install the Elflympics App</strong><button id="elfInstallClose" type="button" aria-label="Close installation guide">Close ×</button></div><iframe id="elfInstallFrame" title="Elflympics installation walkthrough" referrerpolicy="same-origin"></iframe></dialog><script src="./assets/elflympics-ui/install-help.js?v=4" defer></script>
 </body></html>
