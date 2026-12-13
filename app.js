@@ -2399,8 +2399,33 @@ function openRaceHelp(r){
  if(!r||r!==state.race||r.done||raceHelp||eventModal.open)return;raceHelp={previous:state.selected,race:r,fromSettings:sharedSettings?.race===r};state.selected={game:r.game,day:r.day,step:"how"};$("eventEyebrow").textContent="EVENT "+String(r.day).padStart(2,"0");$("eventName").textContent=r.game.name;$("entryEmblem").innerHTML=eventGlyph(r.day);$("entryHow").hidden=false;$("demoNav").hidden=false;$("entrySetup").hidden=true;$("entryModes").hidden=true;$("entryStart").hidden=true;$("eventStatus").hidden=true;$("entryStepTitle").textContent="How to play";$("entryHelpClose").hidden=false;$("entryBack").hidden=true;eventModal.dataset.settingsHelp="true";eventModal.showModal();startEntryDemo();if(!activeDemo){$("demoLoading").textContent="Loading demonstration…";$("demoLoading").hidden=false;}$("entryStepTitle").focus({preventScroll:true});
 }
 function entryBack(){if(raceHelp){closeRaceHelp();return;}const s=state.selected;if(s?.step==="setup")entryShowHow();else{stopEntryDemo();$("eventDialog").close();state.selected=null;}}
-function waitForGame(doc,selector,r,visible=true){
- return new Promise((resolve,reject)=>{const deadline=Date.now()+25000;const timer=setInterval(()=>{if(state.race!==r){clearInterval(timer);reject(new Error("Event closed"));return;}const b=doc.querySelector(selector);if(b&&!b.disabled&&(!visible||(b.getClientRects().length>0&&!b.closest("[hidden]")))){clearInterval(timer);resolve(b);}else if(Date.now()>deadline){clearInterval(timer);reject(new Error("Game did not become ready"));}},80);});
+// Future events only: retry the same reserved attempt if the hidden game fails
+// before launch. Never permit a retry after the game has been started.
+function protectedRaceLoad(r){return !!r&&r.day>=14;}
+function currentRaceLoad(r,epoch,doc){return state.race===r&&(!protectedRaceLoad(r)||(r.loadEpoch===epoch&&!r.loadFailed&&(!doc||$("raceFrame").contentDocument===doc)));}
+function stopRaceLoadWatch(r){if(r?.loadWatchdog){clearTimeout(r.loadWatchdog);r.loadWatchdog=null;}}
+function raceLoadFailure(r,epoch,message){
+ if(!currentRaceLoad(r,epoch)||r.done||!protectedRaceLoad(r)||r.launchStarted)return;
+ stopRaceLoadWatch(r);r.loadFailed=true;
+ $("raceLoadingText").textContent="The event could not load. Retry this same attempt without using another one.";
+ $("raceRetryBack").textContent="Retry Loading";$("raceRetryBack").hidden=false;
+}
+function armRaceLoad(r){
+ stopRaceLoadWatch(r);r.loadEpoch=(r.loadEpoch||0)+1;r.loadFailed=false;r.launchStarted=false;
+ $("raceLoading").hidden=false;$("raceLoadingText").textContent="Loading event…";$("raceRetryBack").hidden=true;$("raceRetryBack").textContent="Back";
+ $("raceFrame").style.visibility="hidden";
+ const epoch=r.loadEpoch;
+ r.loadWatchdog=setTimeout(()=>raceLoadFailure(r,epoch,"Game load timed out"),30000);
+}
+function retryRaceLoad(){
+ const r=state.race;
+ if(!protectedRaceLoad(r)||!r.loadFailed||r.done||r.launchStarted||!r.frameUrl){void exitRace();return;}
+ if(r.mode==="official"&&r.owner!==state.session?.user?.id)return;
+ const url=new URL(r.frameUrl,location.href);url.searchParams.set("elfLoadRetry",String((r.loadEpoch||0)+1));r.frameUrl=url.href;
+ armRaceLoad(r);$("raceFrame").src=r.frameUrl;
+}
+function waitForGame(doc,selector,r,visible=true,epoch=r.loadEpoch){
+ return new Promise((resolve,reject)=>{const deadline=Date.now()+25000;const timer=setInterval(()=>{if(!currentRaceLoad(r,epoch,doc)){clearInterval(timer);reject(new Error("Event closed"));return;}const b=doc.querySelector(selector);if(b&&!b.disabled&&(!visible||(b.getClientRects().length>0&&!b.closest("[hidden]")))){clearInterval(timer);resolve(b);}else if(Date.now()>deadline){clearInterval(timer);reject(new Error("Game did not become ready"));}},80);});
 }
 async function recordPracticeLaunch(r){
  if(workshop||!ready||r.mode!=="practice"||!r.practiceId||!r.practiceOwner||r.practiceRecording||r.practiceRecorded)return;
@@ -2421,17 +2446,19 @@ async function recordPracticeLaunch(r){
  }
  }finally{r.practiceRecording=false;}
 }
-async function launchManagedGame(doc,r){
+async function launchManagedGame(doc,r,epoch=r.loadEpoch){
  const key=r.game.key,o=r.options||{};
- const click=async(selector,visible=true)=>{const b=await waitForGame(doc,selector,r,visible);b.click();return b;};
+ const markStarted=()=>{if(protectedRaceLoad(r)){if(!currentRaceLoad(r,epoch,doc))throw Error("Event closed");r.launchStarted=true;stopRaceLoadWatch(r);}};
+ const click=async(selector,visible=true,preparatory=false)=>{const b=await waitForGame(doc,selector,r,visible,epoch);if(!currentRaceLoad(r,epoch,doc))throw Error("Event closed");if(!preparatory)markStarted();b.click();return b;};
  const set=(id,value)=>{if(value===undefined)return;const e=doc.getElementById(id);if(!e)throw Error("Setting unavailable: "+id);e.value=value;if(e.value!==value)throw Error("Invalid setting: "+id);e.dispatchEvent(new doc.defaultView.Event("change",{bubbles:true}));};
  if(key==="jigsaw"){await click("#startPuzzleButton");}
- else if(key==="shift-in-maze"){await click("#soloMode");set("soloTargetCount",o.relics||"4");await click('[data-ai-skill-group=solo] [data-value="'+(["easy","medium","hard"].includes(o.ai)?o.ai:"medium")+'"]');await click("#startSoloBtn");}
+ else if(key==="shift-in-maze"){await click("#soloMode",true,true);set("soloTargetCount",o.relics||"4");await click('[data-ai-skill-group=solo] [data-value="'+(["easy","medium","hard"].includes(o.ai)?o.ai:"medium")+'"]',true,true);await click("#startSoloBtn");}
  else if(key==="word-salad"){set("difficulty",({easy:"Easy",medium:"Medium",hard:"Hard"})[o.difficulty]);}
  else if(key==="ice-links"){if(doc.getElementById("difficultyBtn")){await click("#difficultyBtn");await click('[data-difficulty="'+o.difficulty+'"]');const confirmation=doc.getElementById("confirmOverlay");if(confirmation&&!confirmation.hidden)await click("#confirmBtn");}else await waitForGame(doc,"#board[data-ready]",r); }
  else if(entryStarts[key])await click(entryStarts[key]);
+ else if(key==="fourfold"&&protectedRaceLoad(r)){await waitForGame(doc,"#board .tile",r,true,epoch);markStarted();}
  else if(key!=="fourfold"&&key!=="festive-blocks")throw Error("No launch adapter for "+key);
- if(state.race!==r)return;
+ if(!currentRaceLoad(r,epoch,doc))return;
  $("raceLoading").hidden=true;$("raceFrame").style.visibility="visible";if(r.mode==="practice"){r.practiceStartedAt=Date.now();r.practiceRecordPromise=recordPracticeLaunch(r);}
 }
 function openEvent(game,day){
@@ -2567,7 +2594,9 @@ function openFrame(game,mode,day=null,attemptId=null,wordSaladPuzzle=null){
  for(const [key,value] of Object.entries(state.race.options))if(value!==undefined)query.set(key,value);
  if(game.key==="shift-in-maze")query.set("mazeBuild","treasure-long-move-v4");
  query.set("elfRelease",latestRelease||loadedRelease||"initial");query.set("elfTouchGuard","2");
- $("raceFrame").src="./games/"+encodeURIComponent(game.path||game.key)+"/"+(game.entry?encodeURIComponent(game.entry):"")+"?"+query;
+ const frameUrl="./games/"+encodeURIComponent(game.path||game.key)+"/"+(game.entry?encodeURIComponent(game.entry):"")+"?"+query;
+ if(protectedRaceLoad(state.race)){state.race.frameUrl=new URL(frameUrl,location.href).href;armRaceLoad(state.race);}
+ $("raceFrame").src=frameUrl;
  $("eventDialog").close();$("raceDialog").showModal();
 }
 let officialStartBusy=false;
@@ -2899,7 +2928,7 @@ $("changePasswordForm").onsubmit=async e=>{
 
 $("practiceButton").onclick=()=>entryChooseMode("practice");
 $("officialButton").onclick=()=>entryChooseMode("event");
-$("entryBack").onclick=entryBack;$("entryHelpClose").onclick=closeRaceHelp;$("startEventButton").onclick=entryStart;$("raceRetryBack").onclick=exitRace;
+$("entryBack").onclick=entryBack;$("entryHelpClose").onclick=closeRaceHelp;$("startEventButton").onclick=entryStart;$("raceRetryBack").onclick=()=>{if(protectedRaceLoad(state.race)&&state.race.loadFailed&&!state.race.launchStarted)retryRaceLoad();else void exitRace();};
 $("eventDialog").addEventListener("cancel",e=>{e.preventDefault();entryBack();});
 $("quitRace").onclick=exitRace;
 $("raceSettings").onclick=()=>openSharedRaceSettings();$("sharedSettingsClose").onclick=()=>closeSharedRaceSettings();$("sharedRaceSettingsDialog").addEventListener("cancel",e=>{e.preventDefault();closeSharedRaceSettings();});$("sharedRaceSettingsDialog").addEventListener("close",()=>{if(sharedSettings&&!$("sharedRaceSettingsDialog").open)closeSharedRaceSettings();});$("sharedHowTo").onclick=()=>{if(sharedSettings)openRaceHelp(sharedSettings.race);};$("sharedSoundCheck").onchange=e=>{const s=sharedSettings;if(!s)return;const desired=e.currentTarget.checked,old=readRaceSound(s);if(old!==null&&old!==desired){if(s.adapter[2])settingsSoundButton(s)?.click();else s.doc.defaultView.ElfRaceAudio?.setEnabled(desired);}paintSharedSound();};
@@ -2933,7 +2962,13 @@ installRaceSelectionGuard(document,$("raceDialog"));
 $("raceFrame").addEventListener("load",()=>{
  const doc=$("raceFrame").contentDocument;
  if(!doc||!state.race||doc.URL==="about:blank")return;
- const r=state.race;
+ const r=state.race,epoch=r.loadEpoch;
+ if(protectedRaceLoad(r)){
+  if(r.loadFailed||r.launchStarted||r.loadingEpoch===epoch)return;
+  // Ignore a stale iframe load from an earlier retry.
+  if(doc.URL!==r.frameUrl)return;
+  r.loadingEpoch=epoch;
+ }
  installRaceSelectionGuard(doc);
  if(state.race&&doc.body&&doc.head){
   doc.body.classList.add("elf-cozy-ui","elf-frost-ui");
@@ -2948,7 +2983,7 @@ $("raceFrame").addEventListener("load",()=>{
   const label=(a.getAttribute("aria-label")||"")+" "+(a.textContent||"");
   if(/back to gamebox|return to gamebox|gamebox home/i.test(label))a.remove();
  });
- void launchManagedGame(doc,r).then(()=>{if(state.race===r){bindSharedRaceHeader(doc,r);focusRaceGameplay(r);}}).catch(e=>{if(state.race!==r)return;$("raceLoadingText").textContent="Unable to start this event. "+e.message;$("raceRetryBack").hidden=false;});
+ void launchManagedGame(doc,r,epoch).then(()=>{if(currentRaceLoad(r,epoch,doc)){bindSharedRaceHeader(doc,r);focusRaceGameplay(r);}}).catch(e=>{if(!currentRaceLoad(r,epoch,doc))return;if(protectedRaceLoad(r)&&!r.launchStarted){raceLoadFailure(r,epoch,e.message);return;}$("raceLoadingText").textContent="Unable to start this event. "+e.message;$("raceRetryBack").textContent="Back";$("raceRetryBack").hidden=false;});
 });
 window.addEventListener("message",finishedGame);
 window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void loadPlayer();if($("authDialog").open)updateAuthControls();});
