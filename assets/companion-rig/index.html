@@ -1249,7 +1249,9 @@ function collarName(x,y,maxWidth,height,curve=0,angle=0){
 function drawNeckCollar(key,sideView=false){
  const shoulder={husky:12,fox:12,polar:11,hare:11,deer:13}[key]||12;
  const x=sideView?neck.x+(centre.x-neck.x)*.18:centre.x+Math.max(-4*ps,Math.min(4*ps,(neck.x-centre.x)*.65));
- const y=sideView?neck.y+5*ps:Math.max(centre.y-18*ps,Math.min(centre.y-shoulder*ps,neck.y+3*ps));
+ const highY=sideView?neck.y+5*ps:Math.max(centre.y-18*ps,Math.min(centre.y-shoulder*ps,neck.y+3*ps));
+ // Husky: halfway between the earlier chest fit and the higher neck fit.
+ const y=key==='husky'?(highY+(sideView?neck.y+12*ps:centre.y+2*ps))*.5:highY;
  drawBodyCollar(x,y,ps,key,sideView);
 }
 // A collar is a short band at the base of the neck, never a child of the head.
