@@ -670,7 +670,9 @@ $('#styles').onclick=e=>{const btn=e.target.closest('[data-style]');if(btn)setSt
 $('#festive').onclick=()=>{festive=!festive;scarf.visible=festive;$('#festive').setAttribute('aria-pressed',festive);$('#festive').textContent=festive?'Remove collar':'Add collar';};
 setStyle('illustrated');
 
-const mixer=new T.AnimationMixer(root);const clips=gltf.animations;let active=null,activeName='idle',elapsed=0,snowCover=0;const get=n=>clips.find(c=>c.name===n)||clips.find(c=>c.name.toLowerCase().endsWith(n));function play(n){if(['shake','pet','hit'].includes(n)&&artMode!=='2d')setArtwork('2d');if(n==='shake')snowCover=1;const c=get(n==='play'?'jump':['shake','pet','hit','grumpy'].includes(n)?'idle':n);if(!c)return;const next=mixer.clipAction(c);next.reset().play();next.setLoop(T.LoopRepeat,Infinity);if(active&&active!==next)next.crossFadeFrom(active,.23,false);active=next;activeName=n;elapsed=0;const bn=n==='assist'||n==='play'?'jump':['shake','pet','hit','grumpy'].includes(n)?'idle':n;const bc=birdClips.find(c=>c.name===bn);if(bc){const ba=birdMixer.clipAction(bc);ba.reset().setLoop(T.LoopRepeat,Infinity).play();if(birdAction&&birdAction!==ba)ba.crossFadeFrom(birdAction,.20,false);birdAction=ba;}holder.position.set(compare?.68:0,0,0);holder.rotation.y=0;$('#clip').textContent=n==='hit'?'Snowball hit':n==='pet'?'Pet':n.replace('_',' ');document.querySelectorAll('[data-anim]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.anim===n))}
+const mixer=new T.AnimationMixer(root);const clips=gltf.animations;let active=null,activeName='idle',elapsed=0,snowCover=0;const get=n=>clips.find(c=>c.name===n)||clips.find(c=>c.name.toLowerCase().endsWith(n));const playSequence={catchAt:.96,jumps:[[1.15,1.82],[1.99,2.66]],releaseAt:2.88,end:4.2};
+function playJumpHeight(t){for(const [start,end] of playSequence.jumps){if(t>=start&&t<=end)return Math.sin(Math.PI*(t-start)/(end-start));}return 0;}
+function play(n){if(['shake','pet','hit'].includes(n)&&artMode!=='2d')setArtwork('2d');if(n==='shake')snowCover=1;const c=get(['play','wake_shake','shake','pet','hit','grumpy'].includes(n)?'idle':n);if(!c)return;const next=mixer.clipAction(c);next.reset().play();next.setLoop(T.LoopRepeat,Infinity);if(active&&active!==next)next.crossFadeFrom(active,.23,false);active=next;activeName=n;elapsed=0;const bn=n==='assist'?'jump':['play','wake_shake','shake','pet','hit','grumpy'].includes(n)?'idle':n;const bc=birdClips.find(c=>c.name===bn);if(bc){const ba=birdMixer.clipAction(bc);ba.reset().setLoop(T.LoopRepeat,Infinity).play();if(birdAction&&birdAction!==ba)ba.crossFadeFrom(birdAction,.20,false);birdAction=ba;}holder.position.set(compare?.68:0,0,0);holder.rotation.y=0;$('#clip').textContent=n==='hit'?'Snowball hit':n==='pet'?'Pet':n.replace('_',' ');document.querySelectorAll('[data-anim]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.anim===n))}
 const choices=[['idle','Relax'],['idle_alt','Look around'],['jump','Jump'],['eat','Treat'],['sit','Sit'],['sleep','Sleep'],['call','Call'],['hit','Snowball hit'],['pet','Pet'],['shake','Shake'],['assist','Assist']];for(const [n,label] of choices){if(!['shake','pet','hit'].includes(n)&&!get(n))continue;const button=document.createElement('button');button.textContent=label;button.dataset.anim=n;button.onclick=()=>play(n);$('#anim').append(button)}
 function front(){controls.target.set(0,sy*.52,0);camera.position.set(0,sy*.75+0.25,4.6);controls.update()}$('#compare').onclick=()=>{compare=!compare;stage.classList.toggle('solo',!compare);$('#compare').textContent=compare?'Hide elf':'Show elf';$('#compare').setAttribute('aria-pressed',compare);holder.position.x=compare?.68:0;holder.scale.setScalar(petScale);front();};function resize(){if(light2D)return;const w=stage.clientWidth,h=stage.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();}new ResizeObserver(resize).observe(stage);resize();front();$('#front').onclick=front;$('#rotate').onclick=()=>{controls.autoRotate=!controls.autoRotate;$('#rotate').setAttribute('aria-pressed',controls.autoRotate)};$('#skins').onclick=e=>{const b=e.target.closest('button[data-skin]');if(b)reskin(b.dataset.skin)};
 
@@ -776,9 +778,9 @@ function residentCardsActive(){return connectedMode&&storeReady&&storeTab==='ado
 function scheduleResidentCards(){if(!residentTimer&&residentCardsActive())residentTimer=requestAnimationFrame(tickResidentCards);}
 // Sample the existing sleep clip without interrupting the shared live mixer.
 const sleepPoseBindings=new Map();
-function applyResidentSleepPose(){
- const bird=isBird(),key=bird?'bird':'animal';let items=sleepPoseBindings.get(key);
- if(!items){const clip=bird?birdClips.find(c=>c.name==='sleep'):get('sleep');if(!clip)return ()=>{};const model=bird?birdRoot:root;items=[];for(const track of clip.tracks){if(!/\.(?:position|quaternion|scale)$/.test(track.name))continue;const binding=T.PropertyBinding.create(model,track.name);binding.bind();const value=track.createInterpolant().evaluate(Math.max(0,clip.duration*.7)).slice();items.push({binding,value,previous:new Float32Array(value.length)});}sleepPoseBindings.set(key,items);}
+function applyResidentPose(pose='sleep'){
+ const bird=isBird(),key=(bird?'bird':'animal')+':'+pose;let items=sleepPoseBindings.get(key);
+ if(!items){const clip=bird?birdClips.find(c=>c.name===pose):get(pose);if(!clip)return ()=>{};const model=bird?birdRoot:root;items=[];for(const track of clip.tracks){if(!/\.(?:position|quaternion|scale)$/.test(track.name))continue;const binding=T.PropertyBinding.create(model,track.name);binding.bind();const value=track.createInterpolant().evaluate(Math.max(0,clip.duration*(pose==='sleep'?.7:0))).slice();items.push({binding,value,previous:new Float32Array(value.length)});}sleepPoseBindings.set(key,items);}
  for(const item of items){item.binding.getValue(item.previous,0);item.binding.setValue(item.value,0);}return ()=>{for(const item of items)item.binding.setValue(item.previous,0);};
 }
 function drawResidentPose(entry,phase,target){
@@ -790,7 +792,7 @@ function drawResidentPose(entry,phase,target){
   const naturalSize=thumbOverride.manual??Math.round(defaultSizes[species]*(sizePresets[thumbOverride.size]||1)*4)/4;
   const size=Math.max(35,Math.min(42,naturalSize));
   petScale=size/100;holder.scale.setScalar(petScale);holder.position.set(0,0,0);holder.rotation.y=0;snowCover=0;festive=thumbOverride.neck!=='none';
-  gardenCapture=true;gardenAtlasDpr=3;gardenIdleCapture=true;residentIdleCapture=!entry.garden&&!entry.asleep;activeName=entry.asleep?'sleep':'idle';elapsed=entry.asleep?2+phase:phase;if(entry.asleep)restorePose=applyResidentSleepPose();artFrame();
+  gardenCapture=true;gardenAtlasDpr=3;gardenIdleCapture=true;residentIdleCapture=!entry.garden&&!entry.asleep;activeName=entry.asleep?'sleep':'idle';elapsed=entry.asleep?2+phase:phase;if(entry.asleep)restorePose=applyResidentPose('sleep');artFrame();
   const w=canvas2d.width,h=canvas2d.height;
   if(!entry.rect){
    const px=ctx.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
@@ -897,7 +899,7 @@ function doInteraction(kind,care){
  const key=interactionKey(),asleep=companionAsleep(key),name=look().name||speciesNames[species];
  if(!['pet','eat','play'].includes(kind))return;
  try{parent.ElfCompanionWake?.(key,true);}catch{}lastRestUI=key+'|false';
- if(activeName==='grumpy')return;
+ if(activeName==='grumpy'||activeName==='wake_shake')return;
  if(asleep){pendingWakeInteraction={key,kind,care};play('grumpy');const feedback=care?$('#care-feedback'):$('#meetingFeedback');if(feedback)feedback.textContent='';return;}
  if(activeName==='eat'&&elapsed<1.5)return;play(kind);nextExcitement=5;
  const messages={pet:name+' loves the attention!',eat:name+' loved the treat!',play:name+' loves playing with you!'};
@@ -1080,13 +1082,13 @@ function fitCareFrame(){
  const key=[w,h,species,meet,JSON.stringify(look())].join('|');
  if(!careFit||careFit.key!==key){
   careFit={key,zoom:Math.min(h/300,w/300)*.48/Math.max(.15,petScale),offset:0};
-  fitMeasuring=true;try{artFrame();}finally{fitMeasuring=false;}
+  const oldAction=activeName,oldElapsed=elapsed;let restoreFitPose=null;fitMeasuring=true;try{activeName='idle';elapsed=0;restoreFitPose=applyResidentPose('idle');artFrame();}finally{restoreFitPose?.();activeName=oldAction;elapsed=oldElapsed;fitMeasuring=false;}
   const cw=canvas2d.width,ch=canvas2d.height,d=ctx.getImageData(0,0,cw,ch).data;
   let x0=cw,y0=ch,x1=-1,y1=-1;
   for(let y=0;y<ch;y+=2)for(let x=0;x<cw;x+=2){if(d[(y*cw+x)*4+3]>100){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}}
   if(x1>x0&&y1>y0){
    const width=(x1-x0)/cw*w,top=y0/ch*h,bottom=y1/ch*h,center=(x0+x1)/2/cw*w,foot=h*.92;
-   const factor=meet?Math.min(w*.84/width,h*.73/Math.max(1,bottom-top),(foot-h*.12)/Math.max(1,foot-top),(h*.99-foot)/Math.max(1,bottom-foot)):Math.min(w*.78/width,h*.67/Math.max(1,bottom-top),(foot-Math.max(h*.22,Math.min(76,h*.34)))/Math.max(1,foot-top),(h*.99-foot)/Math.max(1,bottom-foot));
+   const factor=meet?Math.min(w*.84/width,h*.66/Math.max(1,bottom-top),(foot-h*.18)/Math.max(1,foot-top),(h*.99-foot)/Math.max(1,bottom-foot)):Math.min(w*.78/width,h*.67/Math.max(1,bottom-top),(foot-Math.max(h*.22,Math.min(76,h*.34)))/Math.max(1,foot-top),(h*.99-foot)/Math.max(1,bottom-foot));
    const scale=Math.max(.35,Math.min(5,factor));careFit.zoom*=scale;careFit.offset=(w/2-center)*scale;
   }
  }
@@ -1096,17 +1098,20 @@ function artFrame(){
 const w=gardenCapture?240:stage.clientWidth,h=gardenCapture?240:stage.clientHeight,dpr=gardenCapture?gardenAtlasDpr:Math.min(devicePixelRatio||1,light2D?2:2);if(!w||!h)return;if(canvas2d.width!==Math.round(w*dpr)||canvas2d.height!==Math.round(h*dpr)){canvas2d.width=Math.round(w*dpr);canvas2d.height=Math.round(h*dpr);}
 ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);window.collarNameDrawn=null;window.collarPose=null;window.hatFit=null;window.eyewearDrawn=null;window.hatEarFit=null;holder.updateMatrixWorld(true);
 const meeting=connectedMode&&storeTab==='adopt'&&!!selectedResident&&!thumbOverride;const close=(careMode||meeting)&&!thumbOverride&&careFit;const zoom=close?careFit.zoom:h/300*(meeting?Math.min(1.85,Math.max(.72,.53/Math.max(.15,petScale))):1),ps=holder.scale.x/.72*zoom;const scale=146*zoom;const groundY=h*(close?.92:.79);const baseX=w*(compare?.68:.50)+(close?careFit.offset:0);
-const project=v=>({x:baseX+(v.x-(compare?.68:0))*scale,y:groundY-v.y*scale+v.z*8*zoom,z:v.z});
+const playLift=activeName==='play'&&!fitMeasuring?playJumpHeight(elapsed)*Math.min(h*.125,32*ps):0;
+let playMouth=null;const project=v=>({x:baseX+(v.x-(compare?.68:0))*scale,y:groundY-v.y*scale+v.z*8*zoom-playLift,z:v.z});
 const B={};const frontAssist=activeName==='assist';
 let yaw=0,anchor=null;if(frontAssist){const h0=bones.Hips.getWorldPosition(new T.Vector3()),n0=bones.Neck.getWorldPosition(new T.Vector3());anchor=bones.Spine.getWorldPosition(new T.Vector3());yaw=Math.atan2(n0.x-h0.x,n0.z-h0.z);}
 for(const n of boneNames){if(bones[n]){W.setFromMatrixPosition(bones[n].matrixWorld);if(frontAssist){const dx=W.x-anchor.x,dz=W.z-anchor.z,c=Math.cos(yaw),s=Math.sin(yaw);W.x=anchor.x+dx*c-dz*s;W.z=anchor.z+dx*s+dz*c;}B[n]=project(W);}}
 if(!B.Head||!B.Hips)return;
-const shaking=activeName==='shake',shakeT=Math.min(1,elapsed/1.45),shakeEnv=shaking?Math.sin(Math.PI*shakeT)**.72:0;const shakeWave=(delay=0)=>shakeEnv*Math.sin(elapsed*35-delay);
+const shaking=activeName==='shake'||activeName==='wake_shake',shakeT=Math.min(1,elapsed/1.45),shakeEnv=shaking?Math.sin(Math.PI*shakeT)**.72:0;const shakeWave=(delay=0)=>shakeEnv*Math.sin(elapsed*35-delay);
 if(species==='deer'){const legs=['FrontUpperLeg_L','FrontUpperLeg_R','BackUpperLeg_L','BackUpperLeg_R'];const ext=legs.map(n=>{const a=B[n],b=B[n.replace('Upper','Lower')];return Math.max(0,(b.y-a.y)*1.87);});const lift=Math.max(...ext)*.56;for(const n of boneNames){if(n!=='Root'&&B[n])B[n].y-=lift;}for(const n of legs){const a=B[n],b=B[n.replace('Upper','Lower')];b.x=a.x+(b.x-a.x)*1.56;b.y=a.y+(b.y-a.y)*1.56;}for(const n of ['Head','Jaw','Lids','Ear_L','Ear_R'])B[n].y-=6*ps;B.Neck.y-=2*ps;}
 if(species==='hare'){const raise=-11*ps;for(const n of boneNames){if(!B[n]||n==='Root'||/Leg/.test(n))continue;B[n].y-=raise;}for(const side of ['L','R'])for(const p of ['Front','Back']){const a=B[p+'UpperLeg_'+side],b=B[p+'LowerLeg_'+side];if(!a||!b)continue;a.y-=raise;b.y-=raise*(.87/1.87);}}
 if(shaking&&!isBird()){for(const n of boneNames){const a=B[n];if(!a||n==='Root')continue;let dx=3.4*ps*shakeWave(n.startsWith('Tail')?1.5:n==='Hips'?1.1:0);if(['Head','Jaw','Lids','Ear_L','Ear_R'].includes(n))dx=5.2*ps*shakeWave(.75);if(/LowerLeg/.test(n))dx*=.87/1.87;a.x+=dx;if(n==='Tail_2')a.y+=3.5*ps*shakeWave(1.7);}}
 const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:a.z+(b.z-a.z)*t});
 const pt=(a,b,k)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k,z:a.z+(b.z-a.z)*k});
+// A resting leg must terminate on the same snow plane, rather than extrapolate a bent rig joint below it.
+function groundSleepLeg(a,k,p,side,back,sole){if(activeName!=='sleep')return;const sign=side==='L'?1:-1,body=B.Hips.x;const spread=species==='deer'?(back?18:12):species==='polar'?(back?20:14):back?16:11;const goalX=body+sign*spread*ps;const blend=Math.min(1,elapsed*3);p.x+=(goalX-p.x)*blend;p.y+=(groundY-sole-p.y)*blend;k.x+=(body+sign*(spread+(back?5:2))*ps-k.x)*blend;k.y+=(Math.min(groundY-sole-5*ps,Math.max(a.y+2*ps,groundY-sole-(back?9:7)*ps))-k.y)*blend;}
 
 const custom=look(),customCoat=coatPalettes[custom.coat];
 
@@ -1312,7 +1317,7 @@ const openness=sleeping?0:grumpy?.22+.22*smooth(.7,1.25):shaking?Math.max(.07,1-
 const gaze=residentIdleCapture?1.3*Math.sin(cycle):quietIdle?.55*Math.sin(cycle):struck?3.0*(1-smooth(.25,.55))-.9*pout:petting?Math.sin(t*4)*.6:activeName==='idle_alt'?Math.sin(t*2.5)*2.5:resting?Math.sin(t*.95)*1.25:0;
 const browRaise=grumpy?-2.5*pout:calling?2.4:happy?2.0:struck?4.1*surprise-2.0*flinch+1.4*pout:petting?1.1*delight:activeName==='idle_alt'?1.1*Math.sin(t*2.5):0;
 const earFlick=(side)=>{if(residentIdleCapture)return .065*Math.sin(cycle+(side===1?0:1.7))+.14*pulse((phase+(side===1?0:2.1))%6.7,2.1,.48);if(quietIdle)return .012*Math.sin(cycle+(side===1?0:1.7));const k=(t+(side===1?0:1.85))%4.9;const twitch=pulse(k,1.8,.42)*.24-pulse(k,2.04,.21)*.12;const sway=Math.sin(t*1.8+(side===1?0:1.7))*.027;return grumpy?-.24*pout:shaking?.30*shakeWave(side===1?.9:2.1):sleeping?-.20+sway:struck?-.38*flinch+.12*surprise*Math.sin(t*18+side):petting?-.11*delight+.14*delight*Math.sin(t*8+side):calling?.15*Math.sin(t*5)+.10:eating?-.08+Math.sin(t*5)*.045:happy?.11*Math.sin(t*5+side):twitch+sway+(activeName==='idle_alt'?.10*Math.sin(t*2.4+side):0);};
-const mouthAmount=sleeping?0:eating?(t<.42?.04:.18+.72*(.5+.5*Math.sin((t-.42)*12))):calling?.25+.75*Math.pow(Math.max(0,Math.sin(t*4.1)),.65):struck?.72*surprise:petting?.50*delight:happy?.30+.12*Math.sin(t*4):idleJoy*.34;
+const mouthAmount=activeName==='play'?(t<playSequence.catchAt?.32:t<playSequence.releaseAt?.06:.4):sleeping?0:eating?(t<.42?.04:.18+.72*(.5+.5*Math.sin((t-.42)*12))):calling?.25+.75*Math.pow(Math.max(0,Math.sin(t*4.1)),.65):struck?.72*surprise:petting?.50*delight:happy?.30+.12*Math.sin(t*4):idleJoy*.34;
 const tilt=residentIdleCapture?.045*Math.sin(cycle):quietIdle?.012*Math.sin(cycle):shaking?.19*shakeWave(.6):struck?-.085*flinch+.075*surprise:petting?.09*delight*Math.sin(t*3.8):resting?.055*Math.sin(t*1.1)+(activeName==='idle_alt'?.10*Math.sin(t*1.7):0):calling?.065*Math.sin(t*3):0;
 const expression=grumpy?'grumpy':struck?(t<.24?'anticipating':t<.56?'flinch':t<1.05?'surprised':t<1.75?'pout':'recover'):petting?(delight>.3?'contented':'greeting'):smiling?'happy':sleeping?'sleepy':'relaxed';
 function pivot(x,y,a,fn){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.translate(-x,-y);fn();ctx.restore();}
@@ -1394,27 +1399,37 @@ function drawSnow(x,y,unit,hx=x,hy=y-32*unit,hu=unit){
  for(const [dx,dy,r] of [[-16,-8,4.8],[15,-5,5.5],[-8,11,4.1],[18,18,3.5],[-19,18,3.4]])clump(x+dx*unit,y+dy*unit,r*unit);ctx.restore();}
  if(struck&&t<.27){const u=clamp(t/.27),sx=Math.min(w-8,hx+112*hu),sy=hy-22*hu,ex=hx+24*hu,ey=hy+5*hu,bx=sx+(ex-sx)*u,by=sy+(ey-sy)*u,r=(10-1.4*u)*hu;ctx.save();ctx.globalAlpha=.35;path('M'+(bx+r)+' '+by+' L'+Math.min(w-4,bx+r+14*hu)+' '+(by-5*hu),null,'#fff',2.4*hu);ctx.restore();ellipse(bx,by,r,r*.92,'#f5fcff','#9fc3d7',1.1*hu);ellipse(bx-r*.25,by-r*.32,r*.52,r*.37,'#fff',null);}
  if(struck&&t>=.27&&t<.88){const age=t-.27;ctx.save();for(let i=0;i<24;i++){const angle=i*2.399,speed=24+(i%7)*12,r=(1.4+i%3)*hu,px=hx+24*hu+Math.cos(angle)*age*speed*hu,py=hy+5*hu+Math.sin(angle)*age*speed*hu+age*age*70*hu;ctx.globalAlpha=Math.max(0,1-age/.61);ellipse(px,py,r,r*.72,'#f9fdff','#abc9d8',.55*hu);}ctx.restore();}
- if(shaking){ctx.save();for(let i=0;i<28;i++){const delay=(i%7)*.035,age=elapsed-delay;if(age<0||age>.95)continue;const d=i%2===0?1:-1,progress=age/.95,px=x+d*(12+age*(58+(i%5)*11))*unit,py=y-((i%6)*8+age*(36+(i%4)*9)-age*age*70)*unit;ctx.globalAlpha=(1-progress)*.9;ellipse(px,py,(1.4+i%3)*unit,(1.1+i%2)*unit,'#fff', '#a9c7d6',.45*unit);}ctx.restore();}
+ if(activeName==='shake'){ctx.save();for(let i=0;i<28;i++){const delay=(i%7)*.035,age=elapsed-delay;if(age<0||age>.95)continue;const d=i%2===0?1:-1,progress=age/.95,px=x+d*(12+age*(58+(i%5)*11))*unit,py=y-((i%6)*8+age*(36+(i%4)*9)-age*age*70)*unit;ctx.globalAlpha=(1-progress)*.9;ellipse(px,py,(1.4+i%3)*unit,(1.1+i%2)*unit,'#fff', '#a9c7d6',.45*unit);}ctx.restore();}
  if(petting){for(let i=0;i<5;i++){const age=t-.23-i*.38;if(age<0||age>1.15)continue;const s=i%2?1:-1,alpha=Math.min(1,age*7)*(1-age/1.15),px=hx+s*(35+age*15)*hu,py=hy-13*hu-age*37*hu;ctx.save();ctx.globalAlpha=alpha;local(px,py,hu*(.65+.25*(i%3)),s*.18,1,()=>{path('M0 8 C-3 4 -11 -1 -9 -6 C-7 -10 -2 -10 0 -5 C2 -10 7 -10 9 -6 C11 -1 3 4 0 8Z',grad(-10,8,['#f9b4b9','#e16b7f','#c94a63']),'#b85a6a',.85);});ctx.restore();}}
  if(sleeping&&!gardenCapture&&!fitMeasuring){for(let i=0;i<3;i++){const age=((t+.24-i*.60)%1.80+1.80)%1.80,u=age/1.80,alpha=Math.min(1,age/.18)*Math.min(1,(1.80-age)/.40),px=Math.min(w-12*hu,hx+(31+27*u)*hu),py=Math.max(12*hu,hy-(12+43*u)*hu);ctx.save();ctx.globalAlpha=alpha*.96;local(px,py,hu*(.72+.65*u),-.11+.06*Math.sin(age*3),1,()=>{path('M-5 -5 H5 L-5 5 H5',null,'#f4fbff',4.2);path('M-5 -5 H5 L-5 5 H5',null,'#587c9a',2.5);});ctx.restore();}}
- // A brightly coloured toy bounces towards the animal and back out.
- if(activeName==='play'&&!thumbOverride&&t<3.4){
-  const u=Math.min(1,t/3.4),r=Math.max(7,Math.min(15,11*hu)),side=hx<w*.5?1:-1;
-  const far=side>0?w-r-6:r+6,near=Math.max(r+4,Math.min(w-r-4,hx+side*27*hu));
-  const progress=u<.5?u*2:(1-u)*2,px=far+(near-far)*progress,base=Math.min(h-r-4,groundY-r);
-  const py=Math.max(r+4,base-Math.abs(Math.sin(u*Math.PI*4))*Math.min(h*.30,68*hu));
-  ctx.save();ctx.globalAlpha=Math.min(1,t*7,(3.4-t)*5);
-  ellipse(px,base+r*.6,r*.7,r*.21,'#284b6130',null);
-  local(px,py,r/10,u*9,1,()=>{
+ // Ball travels from left to right, held at the actual drawn mouth during both jumps.
+ if(activeName==='play'&&!thumbOverride&&t<playSequence.end){
+  const r=Math.max(7,Math.min(15,10*hu)),mouth=playMouth||{x:hx,y:hy+20*hu};
+  const base=groundY-r,lerp=(a,b,u)=>a+(b-a)*u,bounce=(u,n,height)=>Math.abs(Math.sin(u*Math.PI*n))*height;
+  let px,py,phase;
+  if(t<playSequence.catchAt){
+   const u=t/playSequence.catchAt;phase='incoming';px=lerp(-r*1.6,mouth.x,u);
+   if(u<.68)py=base-bounce(u/.68,2,Math.min(h*.19,58*hu));
+   else{const v=(u-.68)/.32;py=lerp(base,mouth.y,v)-Math.sin(v*Math.PI)*Math.min(h*.065,22*hu);}
+  }else if(t<playSequence.releaseAt){phase='caught';px=mouth.x;py=mouth.y;}
+  else{
+   phase='outgoing';const u=(t-playSequence.releaseAt)/(playSequence.end-playSequence.releaseAt);px=lerp(mouth.x,w+r*1.7,u);
+   if(u<.32){const v=u/.32;py=lerp(mouth.y,base,v)-Math.sin(v*Math.PI)*Math.min(h*.12,34*hu);}
+   else py=base-bounce((u-.32)/.68,2,Math.min(h*.16,45*hu));
+  }
+  ctx.save();if(phase!=='caught')ellipse(px,base+r*.6,r*.7,r*.21,'#284b6130',null);
+  local(px,py,r/10,phase==='caught'?0:t*8,1,()=>{
    ellipse(0,0,10,10,grad(-10,10,['#ffad78','#e96a4d','#ba3c43']),'#853746',.85);
    path('M-9 -3 Q-1 -8 8 -5 Q11 0 8 4 Q0 -1 -9 4Z','#f9e1a2','#cba451',.55);
    ellipse(-3,-5,2.5,1.2,'#fff5d0',null);
   });ctx.restore();
+  window.playPose={phase,x:px,y:py,mouthX:mouth.x,mouthY:mouth.y,lift:playLift,jump:playSequence.jumps.findIndex(([a,b])=>t>=a&&t<=b)+1};
  }
  window.shakePose={active:shaking,phase:shakeT,amplitude:shakeEnv,remaining};
- window.reactionEffects={state:activeName,flight:struck&&t<.27,splatter:struck&&t>=.27&&t<.88,hearts:petting&&t>.23&&t<2.9,playToy:activeName==='play'&&t<3.4,sleepZ:sleeping,snow:remaining};
+ window.reactionEffects={state:activeName,flight:struck&&t<.27,splatter:struck&&t>=.27&&t<.88,hearts:petting&&t>.23&&t<2.9,playToy:activeName==='play'&&t<playSequence.end,sleepZ:sleeping,snow:remaining};
 }
 function drawTreat(x,y){
+ if(activeName==='play'){const m=ctx.getTransform();playMouth={x:(m.a*x+m.c*y+m.e)/dpr,y:(m.b*x+m.d*y+m.f)/dpr};}
  if(!eating||thumbOverride||t>2.05)return;
  const approach=smooth(.08,.64),bite=Math.min(3,Math.floor(Math.max(0,t-.72)/.36)),remaining=[1,.76,.49,.22][bite]*(1-smooth(1.83,2.02));
  const side=profile?1:-1;
@@ -1469,7 +1484,7 @@ function drawBird(){
  const posX=baseX+(shaking?3*ps*shakeWave():0)+(H?Math.max(-5*ps,Math.min(5*ps,(H.x-holder.position.x)*scale)):0);
  const crouch=action==='sit'?Math.min(1,elapsed*3)*8:action==='sleep'?Math.min(1,elapsed*3)*7:0;
  const bob=residentIdleCapture?Math.sin(cycle)*1.2:action==='idle'&&!gardenIdleCapture?Math.sin(elapsed*2)*.65:0;
- const originY=groundY-lift+bob;
+ const originY=groundY-lift+bob-playLift;
  const headN=coords.Head,neckN=coords.Neck,headRest=birdRest.Head,neckRest=birdRest.Neck;
  const headShift=headN&&neckN&&headRest&&neckRest?Math.max(-3,Math.min(3,((headN.x-neckN.x)-(headRest.x-neckRest.x)*holder.scale.x)*scale/birdScale)):0;
  const wingMotion=side=>{const q=rots['Wing_'+side],r=birdRestQ['Wing_'+side];const diff=q&&r?q.angleTo(r):0;return Math.min(1.15,diff*.68)+(residentIdleCapture?.08*Math.sin(cycle+(side==='L'?0:1.4)):0)+(shaking?.23*shakeWave(side==='L'?0:1.4):0)+(struck?.37*flinch:petting?.16*delight*(1+Math.sin(t*8+(side==='L'?0:1))):0)+(action==='assist'?.23+.20*Math.sin(elapsed*9):action==='call'?.13*Math.sin(elapsed*6):0);};
@@ -1517,7 +1532,7 @@ function drawWinterQuad(){
  const shade=grad(-25,28,furColors(['#fdfbf4','#e1e2df','#c2cbd0']));
  function leg(prefix,side,far){const A=B[prefix+'UpperLeg_'+side],K=B[prefix+'LowerLeg_'+side];if(!A||!K)return;const s=side==='L'?1:-1,back=prefix==='Back',sitting=activeName==='sit'||activeName==='sleep';
   let a={...A},k={...K},p=pt(A,K,1.87);if(back){a.x+=s*(bear?7:hare?3:5)*ps;k.x+=s*(bear?7:hare?9:5)*ps;p.x+=s*(bear?7:hare?10:5)*ps;if(sitting){const f=Math.min(1,elapsed*4);k.x+=(hip.x+s*22*ps-k.x)*f;k.y+=(groundY-12*ps-k.y)*f;p.x+=(hip.x+s*18*ps-p.x)*f;p.y+=(groundY-2*ps-p.y)*f;}}
-  if(hare&&back){const thigh=mix(a,k,.30);ellipse(thigh.x,thigh.y,10.5*ps,12.5*ps,grad(thigh.y-13*ps,thigh.y+13*ps,furColors(['#edf0ed','#c2cbd0'])),'#656770',1.1*ps);}const r=(bear?10:hare?(back?7.4:5.8):7.1)*ps*coatWidth,pr=r*(hare&&back?1.12:back?1.04:.88);const norm=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1;return{x:-dy/l,y:dx/l}};const n=norm(a,k),v=norm(k,p),f=(p,n,r)=>({x:p.x+n.x*r,y:p.y+n.y*r}),xy=p=>p.x+' '+p.y;const l=f(a,n,r),rr=f(a,n,-r),kl=f(k,n,r*.82),kr=f(k,n,-r*.82),pl=f(p,v,pr*.8),prr=f(p,v,-pr*.8);
+  if(hare&&back){const thigh=mix(a,k,.30);ellipse(thigh.x,thigh.y,10.5*ps,12.5*ps,grad(thigh.y-13*ps,thigh.y+13*ps,furColors(['#edf0ed','#c2cbd0'])),'#656770',1.1*ps);}const r=(bear?10:hare?(back?7.4:5.8):7.1)*ps*coatWidth,pr=r*(hare&&back?1.12:back?1.04:.88);groundSleepLeg(a,k,p,side,back,pr*.62);const norm=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1;return{x:-dy/l,y:dx/l}};const n=norm(a,k),v=norm(k,p),f=(p,n,r)=>({x:p.x+n.x*r,y:p.y+n.y*r}),xy=p=>p.x+' '+p.y;const l=f(a,n,r),rr=f(a,n,-r),kl=f(k,n,r*.82),kr=f(k,n,-r*.82),pl=f(p,v,pr*.8),prr=f(p,v,-pr*.8);
   const d='M'+xy(l)+' Q'+xy(kl)+' '+xy(pl)+' Q'+(p.x-pr)+' '+(p.y+pr*.5)+' '+p.x+' '+(p.y+pr*.55)+' Q'+(p.x+pr)+' '+(p.y+pr*.5)+' '+xy(prr)+' Q'+xy(kr)+' '+xy(rr);
   const g=ctx.createLinearGradient(a.x,a.y,p.x,p.y);g.addColorStop(0,furTone(far?'#bfc8cd':'#e8e8e2',1));g.addColorStop(.55,furTone('#f7f6ef',1));g.addColorStop(1,furTone('#d8dcd9',2));path(d+'Z',g,null);path(d,null,'#656770',1.25*ps);
   legCoat(a,k,p,r,d+'Z');path('M'+(p.x-2.4*ps)+' '+p.y+' v'+(2.3*ps)+' M'+(p.x+2.4*ps)+' '+p.y+' v'+(2.3*ps),null,'#a0a3a5',.8*ps);
@@ -1586,7 +1601,7 @@ const seatAmount=activeName==='sit'&&!profile?Math.max(0,Math.min(1,((hip.y-neck
 const front=!profile,bodyColors=furColors(['#d6a36b','#b77948','#8c5434']),creamColors=['#fff1d5','#e4c7a0','#c29a74'];const bodyFill=grad(-25,26,bodyColors),creamFill=grad(-20,26,creamColors);const tone=(colors,t)=>{t=Math.max(0,Math.min(1,t))*2;const i=Math.min(1,Math.floor(t)),f=t-i;const a=parseInt(colors[i].slice(1),16),b=parseInt(colors[i+1].slice(1),16);return '#'+[16,8,0].map(k=>Math.round(((a>>k)&255)*(1-f)+((b>>k)&255)*f).toString(16).padStart(2,'0')).join('');};
 function deerLeg(prefix,side,far){
 const aa=B[prefix+'UpperLeg_'+side],bb=B[prefix+'LowerLeg_'+side];if(!aa||!bb)return;const spread=front&&prefix==='Back'?(side==='L'?1:-1)*5*ps:0;const a={...aa,x:aa.x+spread},b={...bb,x:bb.x+spread};if(spinning){const join=prefix==='Front'?neck:hip;a.x+=(join.x-a.x)*.32;a.y+=(join.y-a.y)*.42;}
-let foot=pt({...aa,x:aa.x+spread},b,1.87);
+let foot=pt({...aa,x:aa.x+spread},b,1.87);groundSleepLeg(a,b,foot,side,prefix==='Back',3.9*ps);
 if(prefix==='Back'&&seatAmount>.15){
  const t=seatAmount,sign=side==='L'?1:-1;
  const targetX=hip.x+sign*15*ps,targetY=groundY-3*ps;
@@ -1680,7 +1695,7 @@ function limb(prefix,side,back){
 const a0=B[prefix+'UpperLeg_'+side],b0=B[prefix+'LowerLeg_'+side];if(!a0||!b0)return;
 const offset=(!profile&&prefix==='Back')?(side==='L'?5:-5)*ps:0;
 const a={...a0,x:a0.x+offset},b={...b0,x:b0.x+offset};if(spinning){const join=prefix==='Front'?neck:hip;a.x+=(join.x-a.x)*.30;a.y+=(join.y-a.y)*.40;}let foot=pt({...a0,x:a0.x+offset},b,1.87);
-const r=(back?6.5:7.6)*ps*coatWidth,rr=r*.76;
+const r=(back?6.5:7.6)*ps*coatWidth,rr=r*.76;groundSleepLeg(a,b,foot,side,back,Math.max(rr,rr*.75-ps)+.65*ps);
 const n=(p,q)=>{const dx=q.x-p.x,dy=q.y-p.y,l=Math.hypot(dx,dy)||1;return{x:-dy/l,y:dx/l};};const u=n(a,b),v=n(b,foot);let m={x:(u.x+v.x)*.5,y:(u.y+v.y)*.5};const f=(p,v,t)=>({x:p.x+v.x*t,y:p.y+v.y*t});
 const al=f(a,u,r),ar=f(a,u,-r),bl=f(b,m,r*.82),br=f(b,m,-r*.82),fl=f(foot,v,rr),fr=f(foot,v,-rr);
 const xy=p=>p.x+' '+p.y;const pawX=foot.x+(profile?direction*2*ps:0),pawY=foot.y-1*ps;
@@ -1736,7 +1751,7 @@ ctx.restore();window.assistPose={spinning,frontAssist,heading,profile,rearView,t
 setArtwork('2d');$('#fur-options').hidden=true;
 
 let parentSceneActive=true,frameCarry=0;window.addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='elf-companion-visibility'){parentSceneActive=e.data.active===true;frameCarry=0;}});
-const clock=new T.Clock();if(!gardenCaptureMode)renderer.setAnimationLoop(()=>{const raw=clock.getDelta();if(light2D&&(document.hidden||!parentSceneActive||!storeReady||document.body.classList.contains('shop-catalogue')||stage.clientWidth<1||stage.clientHeight<1)){frameCarry=0;return;}if(light2D){frameCarry+=raw;const target=activeName==='idle'?1/24:1/30;if(frameCarry<target-.002)return;}const dt=Math.min(light2D?.12:.05,light2D?frameCarry:raw);frameCarry=0;syncRestControls();elapsed+=dt;if(!light2D||!isBird())mixer.update(dt);if(!light2D||isBird())birdMixer.update(dt);if(activeName==='hit'&&elapsed>=.27)snowCover=1;if(activeName==='hit'&&elapsed>=2.15)play('idle');if(activeName==='pet'&&elapsed>=2.85)play('idle');if(activeName==='grumpy'&&elapsed>=1.3){const pending=pendingWakeInteraction;pendingWakeInteraction=null;play('idle');if(pending&&pending.key===interactionKey())doInteraction(pending.kind,pending.care);}if(activeName==='play'&&elapsed>=3.4)play('idle');if(careMode&&['eat','jump','call','idle_alt','sit'].includes(activeName)&&elapsed>=2.5)play('idle');if(connectedMode&&(careMode||selectedResident)&&companionAsleep(interactionKey())&&activeName==='idle')play('sleep');if(connectedMode&&selectedResident&&storeTab==='adopt'){if(activeName==='eat'&&elapsed>=2.5)play('idle');if(['jump','call','idle_alt','assist'].includes(activeName)&&elapsed>=2.4)play('idle');if(activeName==='sit'&&elapsed>=2.5)play('idle');if(activeName==='idle'&&elapsed>=nextExcitement){const choices=['idle_alt','call'];play(choices[(meetingCycle++)%choices.length]);nextExcitement=2.1+(meetingCycle%3)*.65;}}if(activeName==='shake'&&elapsed>=1.45){snowCover=0;play('idle');}if(activeName==='walk'||activeName==='run'){let speed=activeName==='run'?1.6:.68;const t=elapsed*speed;holder.position.x=(compare?.68:0)+(compare?.16:.60)*Math.sin(t);holder.position.z=.25*Math.cos(t);holder.rotation.y=Math.atan2(.75*Math.cos(t),-.25*Math.sin(t));}if(!light2D)controls.update();if(artMode==='2d'){if(!connectedMode||!document.body.classList.contains('shop-catalogue')){if(careMode||selectedResident)fitCareFrame();else artFrame();}}else if(illustrated)outline.render(scene,camera);else renderer.render(scene,camera)});if(!light2D)reskin('silver');selectSpecies('penguin');
+const clock=new T.Clock();if(!gardenCaptureMode)renderer.setAnimationLoop(()=>{const raw=clock.getDelta();if(light2D&&(document.hidden||!parentSceneActive||!storeReady||document.body.classList.contains('shop-catalogue')||stage.clientWidth<1||stage.clientHeight<1)){frameCarry=0;return;}if(light2D){frameCarry+=raw;const target=activeName==='idle'?1/24:1/30;if(frameCarry<target-.002)return;}const dt=Math.min(light2D?.12:.05,light2D?frameCarry:raw);frameCarry=0;syncRestControls();elapsed+=dt;if(!light2D||!isBird())mixer.update(dt);if(!light2D||isBird())birdMixer.update(dt);if(activeName==='hit'&&elapsed>=.27)snowCover=1;if(activeName==='hit'&&elapsed>=2.15)play('idle');if(activeName==='pet'&&elapsed>=2.85)play('idle');if(activeName==='grumpy'&&elapsed>=1.3){play('wake_shake');}if(activeName==='wake_shake'&&elapsed>=1.45){const pending=pendingWakeInteraction;pendingWakeInteraction=null;play('idle');if(pending&&pending.key===interactionKey())doInteraction(pending.kind,pending.care);}if(activeName==='play'&&elapsed>=playSequence.end)play('idle');if(careMode&&['eat','jump','call','idle_alt','sit'].includes(activeName)&&elapsed>=2.5)play('idle');if(connectedMode&&(careMode||selectedResident)&&companionAsleep(interactionKey())&&activeName==='idle')play('sleep');if(connectedMode&&selectedResident&&storeTab==='adopt'){if(activeName==='eat'&&elapsed>=2.5)play('idle');if(['jump','call','idle_alt','assist'].includes(activeName)&&elapsed>=2.4)play('idle');if(activeName==='sit'&&elapsed>=2.5)play('idle');if(activeName==='idle'&&elapsed>=nextExcitement){const choices=['idle_alt','call'];play(choices[(meetingCycle++)%choices.length]);nextExcitement=2.1+(meetingCycle%3)*.65;}}if(activeName==='shake'&&elapsed>=1.45){snowCover=0;play('idle');}if(activeName==='walk'||activeName==='run'){let speed=activeName==='run'?1.6:.68;const t=elapsed*speed;holder.position.x=(compare?.68:0)+(compare?.16:.60)*Math.sin(t);holder.position.z=.25*Math.cos(t);holder.rotation.y=Math.atan2(.75*Math.cos(t),-.25*Math.sin(t));}if(!light2D)controls.update();if(artMode==='2d'){if(!connectedMode||!document.body.classList.contains('shop-catalogue')){if(careMode||selectedResident)fitCareFrame();else artFrame();}}else if(illustrated)outline.render(scene,camera);else renderer.render(scene,camera)});if(!light2D)reskin('silver');selectSpecies('penguin');
 if(connectedMode){
  storeMessage="Connecting to your account…";renderStore();
  try{applyStoreState(await storeRequest("store"),true);storeReady=true;storeMessage="";storeTab=careMode?'mine':suppliesMode?'supplies':'adopt';if(trial.adopted.length)selectSpecies(trial.adopted[0]);else renderStore();}
