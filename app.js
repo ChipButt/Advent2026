@@ -1236,7 +1236,7 @@ async function loadPlayer(){
   const id=encodeURIComponent(state.session.user?.id||"");
   const [profile,attempts,standings]=await Promise.all([
    api("profiles?select=id,display_name,avatar_config&id=eq."+id),
-   api("race_attempts?select=id,event_day,race_day,result,status,begun_at&player_id=eq."+id+"&order=begun_at.desc&limit=200"),
+   api("race_attempts?select=id,event_day,race_day,result,status,begun_at,attempt_slot,sorting_retry_granted&player_id=eq."+id+"&order=begun_at.desc&limit=200"),
    api("overall_standings?select=*&order=position.asc")
   ]);
   if(!state.session||state.session.user?.id!==owner||encodeURIComponent(state.session.user?.id||"")!==id||serial!==profileLoadSerial)return;
@@ -1256,7 +1256,8 @@ async function loadEvents(){
 function eventFor(day){return state.events.find(e=>Number(e.day)===Number(day));}
 function gameForEvent(day){const e=eventFor(day);return e?.is_published?getGame(e.game_key):null;}
 function latest(day){return (state.attempts||[]).filter(a=>a.event_day===day).sort((a,b)=>new Date(b.begun_at)-new Date(a.begun_at))[0]||null;}
-function usedToday(day){return (state.attempts||[]).some(a=>a.event_day===day&&a.race_day===today());}
+function sortingExtraAvailable(day){if(day!==13||today()!=="2026-12-13")return false;const rows=(state.attempts||[]).filter(a=>a.event_day===day&&a.race_day===today());return rows.some(a=>a.attempt_slot===1&&a.sorting_retry_granted===true)&&!rows.some(a=>a.attempt_slot===2);}
+function usedToday(day){return !sortingExtraAvailable(day)&&(state.attempts||[]).some(a=>a.event_day===day&&a.race_day===today());}
 function show(view){
  if(!["home","events","standings","profile","snowball","help","awards"].includes(view)||(["snowball","help","awards"].includes(view)&&!snowPreviewEnabled()))return;
  if(state.view==="snowball"&&view!=="snowball"&&winterServerActive())snowPreviewDrop();
@@ -2352,6 +2353,7 @@ function eventAttemptNotice(day){
  if(workshop)return [];
  if(hasEarlyAccess(day))return ["Early access · practice only","Official attempts open on "+day+" December."];
  if(isFinal())return ["The Elflympics event attempts have closed.","Practice remains available."];
+ if(sortingExtraAvailable(day))return ["Additional official attempt available today.","Your existing score is safe. Your highest score counts."];
  if(usedToday(day))return ["Today's event attempt has already been used.","Practice remains available.",today()<"2026-12-24"?"Come back tomorrow for another attempt to improve your score.":"Today is the final day of the Elflympics."];
  return state.session?[]:["Sign in to enter an event attempt."];
 }
@@ -2495,7 +2497,7 @@ function openEvent(game,day){
  
  const allowed=workshop||(isPublicOpen(day)&&!isFinal()&&!!state.session&&!usedToday(day));
  $("practiceButton").disabled=false;$("officialButton").disabled=!allowed;
- $("officialButton").textContent=hasEarlyAccess(day)?"Event Attempt Locked":allowed?"Event Attempt":usedToday(day)?"Event Attempt Used":"Event Attempt";
+ $("officialButton").textContent=hasEarlyAccess(day)?"Event Attempt Locked":allowed?(sortingExtraAvailable(day)?"Additional Attempt":"Event Attempt"):usedToday(day)?"Event Attempt Used":"Event Attempt";
  entryShowHow();
 }
 // Event 5 uses the existing host race bar instead of a second iframe HUD.
