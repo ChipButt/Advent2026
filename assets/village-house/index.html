@@ -200,22 +200,30 @@ function gardenLayerMatrix(k,mode=gardenDevice()){
  return {sx:t.sx,sy:t.sy,tx:b.x+t.dx-b.x*t.sx,ty:b.y+t.dy-b.y*t.sy};
 }
 function matrixMarkup(m){return 'matrix('+m.sx+' 0 0 '+m.sy+' '+m.tx+' '+m.ty+')'}
-const companionGardenCache=new Map();let companionThumbFrame=null,companionThumbKey=null;
+const companionGardenCache=new Map(),companionAnimationCache=new Map();let companionThumbFrame=null,companionThumbKey=null;
 function companionGardenKey(p){return p?.companion?JSON.stringify([p.companion.species,p.companion.appearance||{}]):null}
 function loadGardenCompanion(p){
  const key=companionGardenKey(p);if(!key||companionGardenCache.has(key)||companionThumbKey===key)return;
  companionThumbFrame?.remove();companionThumbKey=key;
- const f=document.createElement('iframe');companionThumbFrame=f;f.title='Companion artwork renderer';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-10000px;top:0;width:420px;height:480px;visibility:hidden;pointer-events:none';f.src='../companion-rig/index.html?garden=1&v=53';document.body.append(f);
+ const f=document.createElement('iframe');companionThumbFrame=f;f.title='Companion artwork renderer';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-10000px;top:0;width:420px;height:480px;visibility:hidden;pointer-events:none';f.src='../companion-rig/index.html?garden=1&v=54';document.body.append(f);
  const spec=p.companion.species,appearance=p.companion.appearance||{},deadline=Date.now()+25000;
- function finish(data){if(companionThumbFrame!==f)return;if(typeof data==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(data))companionGardenCache.set(key,data);else companionGardenCache.set(key,'');f.remove();companionThumbFrame=null;companionThumbKey=null;if(companionGardenKey(plot())===key)updateOverview();}
- function check(){if(companionThumbFrame!==f)return;try{const rig=f.contentWindow.preview;if(rig?.ready&&rig.gardenThumb){finish(rig.gardenThumb(spec,appearance));return;}if(rig?.error){finish('');return;}}catch{}if(Date.now()>deadline){finish('');return;}setTimeout(check,250)}check();
+ const validPng=v=>typeof v==='string'&&/^data:image\/png;base64,[A-Za-z0-9+/=]+$/.test(v);
+ function refresh(){if(companionGardenKey(plot())===key&&!zoomZone&&!villageMode)updateOverview();}
+ function finish(data){if(companionThumbFrame!==f)return;if(validPng(data?.atlas)&&validPng(data?.still)&&Number.isInteger(data.count)&&data.count>1){companionAnimationCache.set(key,data);companionGardenCache.set(key,data.still);}else if(!companionGardenCache.has(key))companionGardenCache.set(key,'');
+  while(companionAnimationCache.size>8)companionAnimationCache.delete(companionAnimationCache.keys().next().value);while(companionGardenCache.size>12)companionGardenCache.delete(companionGardenCache.keys().next().value);
+  f.remove();companionThumbFrame=null;companionThumbKey=null;refresh();}
+ function check(){if(companionThumbFrame!==f)return;try{const rig=f.contentWindow.preview;if(rig?.ready&&rig.gardenIdleAtlas){
+  const still=rig.gardenThumb?.(spec,appearance);if(validPng(still)){companionGardenCache.set(key,still);refresh();}
+  Promise.resolve(rig.gardenIdleAtlas(spec,appearance)).then(finish).catch(()=>finish(null));return;
+ }if(rig?.error){finish(null);return;}}catch{}if(Date.now()>deadline){finish(null);return;}setTimeout(check,150)}check();
 }
+function gardenIdleMarkup(a,x,y,w,h){const boxes=Array.from({length:a.count},(_,i)=>[(i%a.cols)*a.cell,Math.floor(i/a.cols)*a.cell,a.cell,a.cell].join(' '));return '<svg x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" viewBox="'+boxes[0]+'" preserveAspectRatio="xMidYMax meet" overflow="hidden"><image href="'+a.atlas+'" width="'+a.cell*a.cols+'" height="'+a.cell*Math.ceil(a.count/a.cols)+'" preserveAspectRatio="none"/><animate attributeName="viewBox" calcMode="discrete" values="'+boxes.join(';')+'" dur="'+(a.count/a.fps)+'s" repeatCount="indefinite"/></svg>';}
 function gardenCompanionMarkup(mode,interactive){
  const p=plot();if(!p.companion)return '';
- const key=companionGardenKey(p),image=companionGardenCache.get(key),b=gardenReferenceBoxes.player,m=gardenLayerMatrix('player',mode);
+ const key=companionGardenKey(p),image=companionGardenCache.get(key),animation=interactive?companionAnimationCache.get(key):null,b=gardenReferenceBoxes.player,m=gardenLayerMatrix('player',mode);
  const x=b.x*m.sx+m.tx+b.w*m.sx*.83,y=b.y*m.sy+m.ty+b.h*m.sy-46,w=56,h=48;
  const own=current==='me'&&interactive,animals={husky:'🐕',deer:'🦌',penguin:'🐧',fox:'🦊',polar:'🐻‍❄️',owl:'🦉',hare:'🐇'};
- const art=image?'<image href="'+image+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMax meet"/>':'<text x="'+(x+w/2)+'" y="'+(y+h-5)+'" text-anchor="middle" font-size="34">'+(animals[p.companion.species]||'🐾')+'</text>';
+ const art=animation&&!matchMedia('(prefers-reduced-motion: reduce)').matches?gardenIdleMarkup(animation,x,y,w,h):image?'<image href="'+image+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMax meet"/>':'<text x="'+(x+w/2)+'" y="'+(y+h-5)+'" text-anchor="middle" font-size="34">'+(animals[p.companion.species]||'🐾')+'</text>';
  return '<g'+(own?' class="garden-zone" data-zone="pet" role="button" tabindex="0" aria-label="Edit my companion"':'')+'>'+art+(own?'<rect class="zone-hit" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>':'')+'</g>';
 }
 function gardenScene(exclude='',includeSnow=false,interactive=false,mode=gardenDevice()){
@@ -596,11 +604,11 @@ window.ElfCompanionGardenView=function(width,height){
 };
 function renderCompanionCare(c){
  c.replaceChildren();c.style.padding='0';$('title').textContent='My Companion';const back=$('zoomBack');back.hidden=false;back.disabled=false;back.textContent='‹ My Cottage';back.setAttribute('aria-label','Back to My Cottage');syncSharedHeroHeight();
- const f=document.createElement('iframe');f.title='My Companion';f.style.cssText='flex:1;min-height:0;width:100%;border:0;background:#f7f1e5';f.src='../companion-rig/index.html?store=1&connected=1&embedded=1&care=1&v=53';c.append(f);villageStoreFrame=f;
+ const f=document.createElement('iframe');f.title='My Companion';f.style.cssText='flex:1;min-height:0;width:100%;border:0;background:#f7f1e5';f.src='../companion-rig/index.html?store=1&connected=1&embedded=1&care=1&v=54';c.append(f);villageStoreFrame=f;
 }
 renderShop=function(c){
  c.className="village-content";c.replaceChildren();c.style.padding="0";$('zoomBack').disabled=false;$('zoomBack').textContent='‹ Village';
- function enterAdoption(mine=false){shopDepartment='adoption';setVillageHero(mine&&companionEditFromCottage?"companion":"adoption");c.replaceChildren();$("title").textContent=mine&&companionEditFromCottage?"My Companion":"Adoption Center";$('zoomBack').textContent=mine?'‹ My Cottage':'‹ Village';$('zoomBack').setAttribute('aria-label',mine?'Back to My Cottage':'Back within Adoption Center or to Village');syncSharedHeroHeight();const f=document.createElement("iframe");f.title="Adoption Center";f.style.cssText="flex:1;min-height:0;width:100%;border:0;background:#f7f1e5";f.src="../companion-rig/index.html?store=1&connected=1&embedded=1&v=53"+(mine?"&tab=mine":"");c.append(f);villageStoreFrame=f;}
+ function enterAdoption(mine=false){shopDepartment='adoption';setVillageHero(mine&&companionEditFromCottage?"companion":"adoption");c.replaceChildren();$("title").textContent=mine&&companionEditFromCottage?"My Companion":"Adoption Center";$('zoomBack').textContent=mine?'‹ My Cottage':'‹ Village';$('zoomBack').setAttribute('aria-label',mine?'Back to My Cottage':'Back within Adoption Center or to Village');syncSharedHeroHeight();const f=document.createElement("iframe");f.title="Adoption Center";f.style.cssText="flex:1;min-height:0;width:100%;border:0;background:#f7f1e5";f.src="../companion-rig/index.html?store=1&connected=1&embedded=1&v=54"+(mine?"&tab=mine":"");c.append(f);villageStoreFrame=f;}
  if(shopMine){shopMine=false;enterAdoption(true);return;}
  if(shopDepartment==='adoption'){enterAdoption(false);return;}if(['decorations','clothing'].includes(shopDepartment)){showRetail(c,shopDepartment);return;}
  setVillageHero('shop');$('title').textContent='General Store';$('zoomBack').textContent='‹ Village';syncSharedHeroHeight();const grid=document.createElement("div");grid.className="shop-departments";c.append(grid);if(basketCount())basketButton(grid,"View basket ("+basketCount()+")",()=>{shopDepartment="clothing";basketFromMenu=true;basketOpen=true;retailSelected=null;showRetail(c,"clothing")});
