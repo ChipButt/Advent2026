@@ -22,10 +22,10 @@ function context(){
  if(village&&!village.hidden){const d=docOf(q('iframe',village));if(d){const nested=docOf(q('#villageContent iframe',d));const hero=q('#villageHero',d)?.dataset.hero||'';const heading=(q('.titlebar h1',d)?.textContent||q('.village-title h1',d)?.textContent||'').toLowerCase();if(nested&&/adopt|companion/i.test(heading))return {key:/adopt/i.test(heading)?'adoption':'companion',doc:nested,host:document.body};
  if(/adopt/.test(heading))return {key:'adoption',doc:d,host:document.body};
  if(/companion/.test(heading))return {key:'companion',doc:d,host:document.body};
- if(/shop|store/.test(hero+' '+heading))return {key:'shop',doc:d,host:document.body};
+ if(/shop|store/.test(hero+' '+heading)){const shopKey=visible(q('.basket-summary',d))||heading.includes('basket')?'basket':visible(q('.retail-detail',d))?'shopitem':visible(q('.retail-grid',d))?'catalogue':'shop';return {key:shopKey,doc:d,host:document.body};}
  if(/accommodation|directory/.test(hero+' '+heading))return {key:'accommodation',doc:d,host:document.body};
  const zone=q('#focusView',d)?.dataset.zone;
- if(zone==='tree'||zone==='house'||zone==='snow')return {key:zone,doc:d,host:document.body};
+ if(visible(q('#focusView',d))&&(zone==='tree'||zone==='house'||zone==='snow'))return {key:zone,doc:d,host:document.body};
  return {key:active==='home'?'cottage':'village',doc:d,host:document.body};}}
  if($('awardsView')&&!$('awardsView').hidden)return {key:'awards',doc:document,host:document.body};
  return {key:active,doc:document,host:document.body};
@@ -47,7 +47,7 @@ const c=(text,selector,label='',options={})=>stepDef(text,companionDoc,selector,
 const a=(text,selector,label='',options={})=>stepDef(text,avatarDoc,selector,label,options);
 const route=(label,steps)=>({label,steps});
 const treeSteps=[
- v('Choose Baubles.',' #decorContent .decor-menu button','Baubles'),
+ v('Choose Baubles.','#decorContent .decor-menu button','Baubles',{skipIf:()=>{const d=villageDoc();return !!d&&visible(q('#decorContent .decor-nav',d))&&norm(q('#decorContent .decor-nav strong',d)?.textContent)==='baubles';}}),
  v('Choose an available bauble.','#decorContent .decoration-tile:not(:disabled)','',{unavailable:'There are no available baubles here. Visit the General Store to buy more, or close this guide.'}),
  v('Tap an empty spot on the tree to hang your bauble.','#treeShape','',{snapshot:d=>d.querySelectorAll('#treeDecorations [data-decoration]').length,verified:(d,n)=>d.querySelectorAll('#treeDecorations [data-decoration]').length>n}),
  v('Tap Done to return to your cottage.','#placementDone,#decorContent .decor-nav button','Done'),
@@ -85,11 +85,17 @@ const careSteps=[
  done('Well done! Your companion keeps its own appearance, and you can change its wardrobe whenever you like.')
 ];
 const avatarSteps=[
+ a('Return to the main wardrobe categories.','#navBack','',{skipIf:()=>!visible(q('#navBack',avatarDoc()||document))}),
  a('Open Hair in the Elf Editor.','#tabs [data-group="hair"]'),
  a('Choose a different hairstyle.','#choices .choice:not(.selected)'),
  a('Choose a hair colour.','#inlineColours .colour-choice:not(.selected)'),
  a('Tap the back arrow to return to the main wardrobe.','#navBack'),
  done('Your new look is ready. Changes are saved using the usual Elf Editor rules.')
+];
+const itemBasketSteps=[
+ v('Choose Add to basket. This does not spend your snowballs.','#villageContent .retail-detail button','Add to basket',{skipIf:()=>!!find(villageDoc,'#villageContent .retail-detail button','View basket')().length&&!find(villageDoc,'#villageContent .retail-detail button','Add to basket')().length,unavailable:'This item is already owned or cannot be added to the basket. Choose another item.'}),
+ v('Open Basket to review your item.','#villageContent .retail-header-controls button','Basket'),
+ done('Your item is in the basket. Review the price and quantity. No snowballs are spent until you choose Checkout.')
 ];
 const visitSteps=[
  v('Select Players’ Accommodation on the village map.','[data-destination="accommodation"]'),
@@ -100,7 +106,10 @@ const routes={
  home:[route('Find and practise an event',[nav('events','Tap Events in the bottom navigation.'),...eventSteps]),route('Explore the village',[nav('village','Tap Village to open the map.'),...visitSteps])],
  cottage:[route('Decorate my tree',[v('Tap your Christmas tree.','#garden [data-zone="tree"]'),...treeSteps]),route('Decorate my cottage',[v('Tap your cottage.','#garden [data-zone="house"]'),...houseSteps]),route('Edit my elf',[v('Tap your elf.','#garden [data-zone="elf"]'),...avatarSteps]),route('Care for my companion',[v('Tap your companion.','#garden [data-zone="pet"]','',{unavailable:'You need to adopt a companion first. Open the Village and visit the Adoption Center.'}),...careSteps]),route('Visit another cottage',[nav('village','Tap Village to open the map.'),...visitSteps])],
  village:[route('Visit another cottage',visitSteps),route('Shop for clothing',[v('Tap General Store.','[data-destination="shop"][data-department="general"]'),...shopSteps]),route('Meet a companion',[v('Tap Adoption Center.','[data-destination="shop"][data-department="adoption"]'),...adoptionSteps])],
- shop:[route('Browse and try on clothing',shopSteps),route('Browse decorations',[v('Open Decorations.','#villageContent .shop-department','Decorations'),v('Choose an item to view its details.','#villageContent .retail-product'),v('Open Basket to review your items.','#villageContent .retail-header-controls button','Basket'),done('Review your basket before paying. You can return to the General Store at any time.')]),route('Review my basket',[v('Tap Basket.','#villageContent .retail-header-controls button,.shop-departments button','Basket'),done('You can change quantities and check the total. Only tap Checkout if you want to buy.')])],
+ shop:[route('Browse and try on clothing',shopSteps),route('Add a decoration to my basket',[v('Open Decorations.','#villageContent .shop-department','Decorations'),v('Choose a decoration.','#villageContent .retail-product','',{filter:e=>!norm(e.textContent).includes('owned')}),...itemBasketSteps]),route('Browse decorations',[v('Open Decorations.','#villageContent .shop-department','Decorations'),v('Choose an item to view its details.','#villageContent .retail-product'),v('Open Basket to review your items.','#villageContent .retail-header-controls button','Basket'),done('Review your basket before paying. You can return to the General Store at any time.')]),route('Review my basket',[v('Tap Basket.','#villageContent .retail-header-controls button,.shop-departments button','Basket'),done('You can change quantities and check the total. Only tap Checkout if you want to buy.')])],
+ catalogue:[route('Inspect an item and add it to my basket',[v('Choose an item.','#villageContent .retail-product'),...itemBasketSteps]),route('Review my basket',[v('Tap Basket.','#villageContent .retail-header-controls button','Basket'),done('Check your total before you decide whether to buy.')])],
+ shopitem:[route('Add this item to my basket',itemBasketSteps),route('Try this item on',[v('Tap Try on my elf.','#villageContent .retail-detail button','Try on my elf'),done('This is a preview only. Your saved elf has not changed.')])],
+ basket:[route('Review my basket',[done('Your basket shows the total cost and quantities. You can remove items before choosing Checkout. The guide never checks out for you.')])],
  adoption:[route('Meet an animal',adoptionSteps)],
  companion:[route('Care for my companion',careSteps)],
  tree:[route('Hang a bauble',treeSteps)],
@@ -143,12 +152,12 @@ function step(i){
  cleanup.push(cleanupWait);
  function getTargets(){const list=st.find?.()||[];return st.filter?list.filter(st.filter):list;}
  function refresh(){if(refreshId||current!==run||run.index!==i)return;refreshId=requestAnimationFrame(()=>{refreshId=0;bind();});}
- function observeWaiting(){if(observer)return;observer=new MutationObserver(refresh);for(const d of [document,villageDoc(),companionDoc(),avatarDoc()].filter(Boolean)){if(watchedDocs.has(d))continue;watchedDocs.add(d);d.addEventListener('load',refresh,true);if(d.body)observer.observe(d.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','disabled','open','aria-pressed','class']});}}
+ function observeWaiting(){if(!observer)observer=new MutationObserver(refresh);for(const d of [document,villageDoc(),companionDoc(),avatarDoc()].filter(Boolean)){if(watchedDocs.has(d))continue;watchedDocs.add(d);d.addEventListener('load',refresh,true);if(d.body)observer.observe(d.body,{childList:true,subtree:true,attributes:true,attributeFilter:['hidden','disabled','open','aria-pressed','class']});}}
  function bind(){
   if(current!==run||run.index!==i)return;
   const ctx=context();mount(ctx);const targets=getTargets();
   if(!targets.length){
-   if(!waiting){waiting=true;observeWaiting();waitTimer=setTimeout(()=>{if(current===run&&run.index===i&&!getTargets().length){copy.textContent=st.unavailable||'This control is not available on the current screen. Return to the relevant screen and try again.';actions.replaceChildren();button('Choose another guide',menu);positionPanel(null);}},1800);}
+   observeWaiting();if(!waiting){waiting=true;waitTimer=setTimeout(()=>{if(current===run&&run.index===i&&!getTargets().length){copy.textContent=st.unavailable||'This control is not available on the current screen. Return to the relevant screen and try again.';actions.replaceChildren();button('Choose another guide',menu);positionPanel(null);}},1800);}
    return;
   }
   if(waiting){cleanupWait();observer=null;waiting=false;copy.textContent=st.text;actions.replaceChildren();}
