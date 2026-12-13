@@ -987,7 +987,7 @@ function fitCareFrame(){
 }
 function artFrame(){
 const w=gardenCapture?240:stage.clientWidth,h=gardenCapture?240:stage.clientHeight,dpr=gardenCapture?1:Math.min(devicePixelRatio||1,light2D?1.5:2);if(!w||!h)return;if(canvas2d.width!==Math.round(w*dpr)||canvas2d.height!==Math.round(h*dpr)){canvas2d.width=Math.round(w*dpr);canvas2d.height=Math.round(h*dpr);}
-ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);window.collarNameDrawn=null;window.hatFit=null;window.eyewearDrawn=null;window.hatEarFit=null;holder.updateMatrixWorld(true);
+ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);window.collarNameDrawn=null;window.collarPose=null;window.hatFit=null;window.eyewearDrawn=null;window.hatEarFit=null;holder.updateMatrixWorld(true);
 const meeting=connectedMode&&storeTab==='adopt'&&!!selectedResident&&!thumbOverride;const close=careMode&&!thumbOverride&&careFit;const zoom=close?careFit.zoom:h/300*(meeting?Math.min(1.85,Math.max(.72,.53/Math.max(.15,petScale))):1),ps=holder.scale.x/.72*zoom;const scale=146*zoom;const groundY=h*(close?.92:.79);const baseX=w*(compare?.68:.50)+(close?careFit.offset:0);
 const project=v=>({x:baseX+(v.x-(compare?.68:0))*scale,y:groundY-v.y*scale+v.z*8*zoom,z:v.z});
 const B={};const frontAssist=activeName==='assist';
@@ -1240,8 +1240,8 @@ function collarName(x,y,maxWidth,height,curve=0,angle=0){
 }
 // A collar is a short band on the upper torso, never a child of the head.
 function drawBodyCollar(x,y,unit,key,sideView=false){
- if(!festive)return;
- const width={husky:19,fox:19,polar:25,hare:17,deer:15.5,penguin:24,owl:23}[key];
+ if(!custom.neck||custom.neck==='none')return;
+ const width={husky:20,fox:19,polar:25,hare:17,deer:16,penguin:24,owl:23}[key];
  const w=sideView?width*.78:width,h=custom.neck==='scarf'?8:5.5,curve=sideView?2:3.5;
  local(x,y,unit,0,1,()=>{
   const band='M'+(-w)+' -3 Q0 '+curve+' '+w+' -3 L'+(w-.8)+' '+(h-3)+' Q0 '+(curve+h)+' '+(-w+.8)+' '+(h-3)+'Z';
@@ -1328,7 +1328,6 @@ function drawBird(){
   });
   for(const s of [-1,1]){const foot=coords[s<0?'Foot_R':'Foot_L'],rest=birdRest[s<0?'Foot_R':'Foot_L'];const dy=foot&&H&&rest&&ref?Math.max(-5,Math.min(4,((foot.y-H.y)-(rest.y-ref.y)*holder.scale.x)*-scale/birdScale)):0;ctx.save();ctx.translate(s*13,dy);path(owl?'M-11 -4 Q-10 -12 0 -9 Q10 -11 11 -3 Q11 1 5 1 Q2 3 0 1 Q-3 3 -5 1 Q-11 2 -11 -4Z':'M-13 -3 Q-14 -9 -6 -11 Q0 -13 6 -10 Q14 -9 13 -2 Q8 3 0 1 Q-9 3 -13 -3Z',gold,'#84542f',1.3);path('M-4 -3 v3 M4 -3 v3',null,'#bb8040',.85);ctx.restore();}
   
-  drawBodyCollar(0,bodyY-8,1,owl?'owl':'penguin');
   local(headShift,headY,1,tilt,1,()=>{
    const fur=grad(-32,32,dark),mask=grad(-26,31,['#fffdf8','#f7f2e9','#dadddf']);
    if(owl){path(styledHead('M0 -32 Q-23 -35 -32 -19 Q-44 0 -32 20 Q-20 34 0 33 Q20 34 32 20 Q44 0 32 -19 Q23 -35 0 -32Z','owl'),fur,'#55535a',1.6);
@@ -1344,6 +1343,8 @@ function drawBird(){
    drawTreat(0,17);if(!owl){ellipse(-25,12,4,2,'#e7b3a9',null);ellipse(25,12,4,2,'#e7b3a9',null);}if(smiling){path('M-13 15 Q-10 19 -6 17 M6 17 Q10 19 13 15',null,owl?'#b49a89':'#a9755c',1.1);}furDetails(species);drawEyewear();drawHeadwear();
   });
   
+  // The upper breast is below the jaw; draw its band after the head.
+  drawBodyCollar(0,bodyY+1,1,owl?'owl':'penguin');
   if(skeletonVisible){const j={Hips:[0,bodyY+15],Neck:[0,headY+22],Head:[headShift,headY],Wing_L:[26,wingY],Wing_R:[-26,wingY],Leg_L:[13,-15],Leg_R:[-13,-15],Foot_L:[13,-3],Foot_R:[-13,-3],Tail_1:[0,-12],Root:[0,0],Jaw:[headShift,headY+15],Lids:[headShift,headY-2]};const ed=[['Root','Hips'],['Hips','Neck'],['Neck','Head'],['Head','Jaw'],['Head','Lids'],['Hips','Tail_1'],['Hips','Wing_L'],['Hips','Wing_R'],['Hips','Leg_L'],['Hips','Leg_R'],['Leg_L','Foot_L'],['Leg_R','Foot_R']];for(const [a,b] of ed)path('M'+j[a].join(' ')+' L'+j[b].join(' '),null,'#dca33c',1.7);for(const p of Object.values(j))ellipse(p[0],p[1],2,2,'#fff5c4','#a36920',.8);}
  });
  drawSnow(posX,originY-50*birdScale,birdScale,posX+headShift*birdScale,originY+(-84+crouch)*birdScale,birdScale);window.previewArt={species,mode:artMode,boneCount:Object.keys(birdBones).filter(n=>birdBones[n]).length,head:[posX,originY-84*birdScale],frontLeg:[posX,originY],wingL:wingMotion('L'),wingR:wingMotion('R'),lift,frontAssist:action==='assist'};
@@ -1370,7 +1371,6 @@ function drawWinterQuad(){
  leg('Front','L',false);leg('Front','R',false);
  const hc=mix(head,earMid,.48);
 
- drawBodyCollar(centre.x,centre.y-(bear?13:hare?14:15)*ps,ps,species);
  local(hc.x,hc.y,ps,tilt,1,()=>{
   const fur=grad(-52,35,furColors(bear?['#fffdf5','#ede9de','#d4d5ce']:['#fffefa','#e7e9e7','#c2cdd2']));
   const inner=grad(-78,-12,['#f4c2b5','#d29291']);
@@ -1384,6 +1384,8 @@ function drawWinterQuad(){
   path(hare?'M-6 10 Q0 6 6 10 Q7 13 0 18 Q-7 13 -6 10Z':'M-8 10 Q0 5 8 10 Q10 13 0 18 Q-10 13 -8 10Z',hare?grad(7,18,['#d89b9a','#b66f76']):grad(6,18,['#63636a','#303139']),'#58545b',1.05);ellipse(-2.3,10,2,1,'#eee8e2',null);mouth(0,20,hare?8:10,'#565158');ellipse(-27,13,3.5,2,'#e0b2aa',null);ellipse(27,13,3.5,2,'#e0b2aa',null);
   if(hare)path('M-25 14 l-10 -2 M-25 18 l-11 1 M25 14 l10 -2 M25 18 l11 1',null,'#a2a4a6',.75);furDetails(species);drawEyewear();drawHeadwear();
  });
+ // Front surface of the upper torso, independent of head angle.
+ drawBodyCollar(centre.x,centre.y+2*ps,ps,species);
  return hc;
 }
 
@@ -1481,7 +1483,6 @@ local(centre.x,centre.y,ps,angle,direction,()=>{const l=Math.max(22,Math.hypot(d
 }
 const hc=mix(head,earMid,.45),angle=Math.max(-.35,Math.min(.35,Math.atan2(earMid.x-head.x,head.y-earMid.y)));const deerHeadAngle=(spinning?assistHeadAngle(hc):angle)+tilt;
 if(spinning){assistNeck(hc,true);}else if(!front) local(neck.x,neck.y+1*ps,ps,0,1,()=>{const offset=(centre.y-neck.y)/ps-1;path('M-12 -19 Q0 -25 12 -19 L17 10 Q0 20 -17 10Z',grad(offset-25,offset+26,bodyColors),null);path('M-7 -19 Q0 -21 7 -19 L11 10 Q0 15 -11 10Z',grad(offset-20,offset+26,creamColors),null);});
-drawBodyCollar(front?centre.x:neck.x,front?centre.y-15*ps:neck.y+2*ps,ps,'deer',!front);
 local(hc.x,hc.y,ps,deerHeadAngle,profile?direction:1,()=>{
 const brown=grad(-41,34,furColors(['#e3b57e','#c08b57','#a76a42'])),cream=grad(-10,30,['#fff5df','#e8d0ac','#d6b18a']),earPink=grad(-36,-10,['#eab0a1','#bd7c72']);
 const antler=grad(-72,-23,['#ae805b','#785138']);
@@ -1510,7 +1511,8 @@ path('M-14 13 Q-14 5 0 7 Q14 5 14 13 Q16 25 0 28 Q-16 25 -14 13Z',grad(6,28,['#f
 path('M-8 10 Q0 5 8 10 Q10 13 0 18 Q-10 13 -8 10Z',grad(7,18,['#7a5546','#422e2c']),'#59392e',1.1);ellipse(-2,10,2.6,1.1,'#d7b7a0',null);
 mouth(0,21,9,'#674632');
 ellipse(-24,13,3.8,2,'#d9a08a',null);ellipse(24,13,3.8,2,'#d9a08a',null);furDetails('deer');drawEyewear();drawHeadwear();
-});return hc;
+});
+drawBodyCollar(front?centre.x:neck.x,front?centre.y+1*ps:neck.y+12*ps,ps,'deer',!front);return hc;
 }
 
 if(species==='deer'){const hc=drawDeer();drawSkeleton(hc);return;}
@@ -1542,8 +1544,6 @@ const hc=mix(head,earMid,.49);const headAngle=profile?Math.max(-.38,Math.min(.38
 function eye(x,y,r){faceEye(x,y,r,['#91c5df','#438fc1','#24516d'],ink);}
 const mouthOpen=mouthAmount>.12;
 if(spinning)assistNeck(hc,false);
-// Use the torso position; the jaw is drawn in front afterwards.
-drawBodyCollar(profile?neck.x:centre.x,profile?neck.y+2*ps:centre.y-15*ps,ps,'husky',profile);
 local(hc.x,hc.y,ps,(spinning?assistHeadAngle(hc):headAngle)+tilt,profile?direction:1,()=>{
 const fur=grad(-47,33,pal),cream=grad(-15,33,['#fffef7','#e4e5e1','#cbd4db']),pink=grad(-48,-15,['#f3b7a6','#ca7f83']);
 if(rearView){const ear='M-26 -18 Q-42 -39 -33 -56 Q-18 -54 -10 -30Z';if(!hasEarHat())for(const side of [1,-1]){ctx.save();ctx.scale(side,1);earPivot(-22,-24,earFlick(side),()=>path(ear,fur));ctx.restore();}path('M0 -36 C-18 -36 -34 -24 -36 -8 Q-42 0 -39 10 Q-46 16 -39 19 Q-42 22 -38 25 Q-23 34 -15 31 Q-8 36 0 33 Q8 36 15 31 Q23 34 38 25 Q42 22 39 19 Q46 16 39 10 Q42 0 36 -8 C34 -24 18 -36 0 -36Z',fur);path('M-21 -20 Q-13 -25 -6 -25 M21 -20 Q13 -25 6 -25 M-14 21 Q0 26 14 21',null,'#83909d',1.1);return;}
@@ -1567,7 +1567,7 @@ path('M35 7 Q43 5 46 10 Q47 14 40 17 Q35 15 35 7Z',grad(6,17,['#5f626b','#252631
 if(mouthOpen){path('M40 17 Q31 22 25 18 Q30 28 38 23Z','#4b2932',ink,1);ellipse(33,23,3,1.5,'#e1989b',null);}else path('M40 17 Q33 23 25 19',null,ink,1.5);drawTreat(34,19);
 }
 });
-local(hc.x,hc.y,ps,(spinning?assistHeadAngle(hc):headAngle)+tilt,profile?direction:1,()=>{furDetails('husky');if(!rearView)drawEyewear(profile);drawHeadwear();});drawSkeleton(hc);
+local(hc.x,hc.y,ps,(spinning?assistHeadAngle(hc):headAngle)+tilt,profile?direction:1,()=>{furDetails('husky');if(!rearView)drawEyewear(profile);drawHeadwear();});drawBodyCollar(profile?neck.x:centre.x,profile?neck.y+12*ps:centre.y+2*ps,ps,'husky',profile);drawSkeleton(hc);
 function drawSkeleton(hc){drawSnow(centre.x,centre.y-8*ps,ps,hc.x,hc.y,ps);if(skeletonVisible){const edges=[['Root','Spine'],['Hips','Spine'],['Spine','Neck'],['Neck','Head'],['Head','Ear_L'],['Head','Ear_R'],['Head','Jaw'],['Hips','Tail_1'],['Tail_1','Tail_2']];for(const side of ['L','R'])for(const p of ['Front','Back'])edges.push([p==='Front'?'Neck':'Hips',p+'UpperLeg_'+side],[p+'UpperLeg_'+side,p+'LowerLeg_'+side]);for(const [a,b] of edges){if(!B[a]||!B[b])continue;ctx.beginPath();ctx.moveTo(B[a].x,B[a].y);ctx.lineTo(B[b].x,B[b].y);ctx.strokeStyle='#da9f36';ctx.lineWidth=2;ctx.stroke();}for(const n of boneNames){if(B[n])ellipse(B[n].x,B[n].y,2.8,2.8,'#fff3bc','#a36920',1);}}
 ctx.restore();window.assistPose={spinning,frontAssist,heading,profile,rearView,tailBase:[B.Tail_1.x,B.Tail_1.y],hips:[hip.x,hip.y],centre:[centre.x,centre.y]};window.previewArt={boneCount:Object.keys(bones).filter(n=>bones[n]).length,head:[hc.x,hc.y],frontLeg:[B.FrontLowerLeg_L.x,B.FrontLowerLeg_L.y],mode:artMode,species,frontAssist};
 }
