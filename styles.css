@@ -295,3 +295,7 @@ body.elf-w3:not(.elf-cozy-jigsaw)::before{background:radial-gradient(ellipse at 
 #raceResultsTable tr.me{background:#fff2bf}
 .elf-w3.elf-frost-ui #raceResultsTable .empty{background:#fff0bf!important;color:#684b17!important}
 @media(max-width:350px){.race-result-details:has(>div:nth-child(5):last-child){gap:5px}.race-result-details:has(>div:nth-child(5):last-child)>div{padding:7px 3px}}
+
+/* Report a Humbug: prevent iOS focus auto-zoom; preserve user pinch zoom. */
+#humbugDialog #humbugMessage,#humbugDialog #humbugFile{font-family:inherit;font-size:16px!important;line-height:1.4;max-width:100%;min-width:0;scroll-margin-block:16px}
+#humbugDialog #humbugMessage{display:block;box-sizing:border-box;width:100%;-webkit-text-size-adjust:100%}
