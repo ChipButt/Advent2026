@@ -140,6 +140,7 @@ function menu(){
  say('What would you like me to show you?',ctx.key);
  for(const item of choices)button(item.label,()=>{current={route:item,index:-1};step(0);});
  if(ctx.key==='event'&&festiveReady())button('Interactive game tutorial',startTraining);
+ if(ctx.key==='home'&&$('heroHow'))button('Replay introduction',()=>{dismiss(false);$('heroHow').click();});
 }
 function step(i){
  clearStep();const run=current;if(!run?.route)return;
@@ -183,6 +184,7 @@ function step(i){
 function festiveReady(){try{return event.open&&state.selected?.game?.key==='festive-blocks'&&state.selected?.step==='how'&&!raceHelp&&!$('raceDialog').open;}catch{return false;}}
 function openHelp(e){if(!panel.hidden){dismiss();return;}previousFocus=e.currentTarget;menu();}
 help.addEventListener('click',openHelp);$('elfEventGuideHelp')?.addEventListener('click',openHelp);
+document.documentElement.classList.add('elf-guide-ready');const legacyHelp=$('heroHow');if(legacyHelp)legacyHelp.hidden=true;
 q('.guide-close',panel).onclick=()=>dismiss();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();dismiss();}},true);
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-nav]')&&current?.index===-1)dismiss(false);},true);
