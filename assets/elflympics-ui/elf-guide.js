@@ -33,7 +33,7 @@ const s=(text,selector=null,action=false,outer=false)=>({text,selector,action,ou
 const topics={
  home:{name:'Clubhouse',intro:'Welcome to your Clubhouse! I can show you around.',steps:[s('Open Events to choose a game.','[data-nav="events"]',true,true),s('Choose an unlocked event to see its instructions.','#allEvents button.active-day:not(:disabled)',true,true)]},
  cottage:{name:'My Cottage',intro:'Your cottage is your own little corner of the North Pole.',steps:[s('Tap your tree to open the decorating area.','[data-zone="tree"],#tree',true),s('Choose a decoration category. Your owned decorations are ready to place.','#decorContent')]},
- village:{name:'Elflympic Village',intro:'Explore the village, visit competitors and browse the General Store.',steps:[s('The village map is interactive. Tap a building to enter it.','#villageMap'),s('Use the Village tab whenever you want to return to the map.','[data-nav="village"]',true,true)]},
+ village:{name:'Elflympic Village',intro:'Explore the village, visit competitors and browse the General Store.',steps:[s('Tap Players’ Accommodation to find another competitor’s cottage.','[data-destination="accommodation"]',true),s('Use the Village tab whenever you want to return to the map.','[data-nav="village"]',true,true)]},
  shop:{name:'General Store',intro:'Use snowballs to purchase clothing and decorations.',steps:[s('Choose a department to browse its items.','#villageContent'),s('Add the items you want to your basket. Review the total before checking out.') ]},
  adoption:{name:'Adoption Centre',intro:'Find a companion to adopt and bring home.',steps:[s('Browse the available companions and select one to see its details.'),s('Check the cost before confirming adoption. Your own companion can be cared for from your cottage.') ]},
  companion:{name:'My Companion',intro:'Look after and dress up your companion.',steps:[s('Choose a grooming or wardrobe category to customise your companion.'),s('Pet or treat your companion using its care controls. Your companion keeps its own appearance.') ]},
@@ -43,7 +43,7 @@ const topics={
  snow:{name:'Snowball Arena',intro:'Aim at another elf and release to throw your snowball.',steps:[s('Drag to aim and release when the crosshair is where you want the snowball to go.'),s('Your snowball balance is shown in the main banner.','#snowballButton',false,true)]},
  snowball:{name:'Snowball Fight',intro:'Choose another competitor and aim a snowball at them.',steps:[s('Select a competitor and drag to aim. Release to throw.'),s('Earn more snowballs by practising and completing events.') ]},
  events:{name:'Events',intro:'Choose an unlocked event to learn how to play.',steps:[s('Tap an unlocked event.','#allEvents button.active-day:not(:disabled)',true),s('Practice as often as you like. An Event Attempt is your official score.','#practiceButton',false,true)]},
- event:{name:'Event instructions',intro:'Learn the rules before you play.',steps:[s('Use the arrows to watch the existing gameplay instructions.','#demoNav'),s('Choose Practice for an unranked run. Your official attempt is separate.','#practiceButton')]},
+ event:{name:'Event instructions',intro:'Learn the rules before you play.',steps:[s('Use the right arrow to move to the next instruction.','#demoNext',true),s('Choose Practice for an unranked run. Your official attempt is separate.','#practiceButton')]},
  standings:{name:'Standings',intro:'See your championship position, individual events and personal awards.',steps:[s('Choose a leaderboard or Personal Awards.','.workshop-standing-menu'),s('Use Back to Standings to return to the menu.') ]},
  awards:{name:'Personal Awards',intro:'Earn badges as you take part in the Elflympics.',steps:[s('Tap an award to discover what you need to achieve.'),s('Return to Standings using the back button.','#awardsBack',true)]},
  profile:{name:'Profile',intro:'Manage your competitor account and elf.',steps:[s('Open Settings to change your account details.','#profileSettingsToggle',true),s('Your name, password and notification controls are here.','#profileSettingsPanel')]},
@@ -62,7 +62,8 @@ function step(i){clearStep();if(!current)return;const run=current,{topic}=run;if
  if(target){watch(target);if(st.action&&!target.disabled){const clicked=()=>{target.removeEventListener('click',clicked,true);if(current!==run)return;requestAnimationFrame(()=>{if(current===run)step(i+1);});};target.addEventListener('click',clicked,true);cleanup.push(()=>target.removeEventListener('click',clicked,true));}else button('Next',()=>step(i+1));}else button('Next',()=>step(i+1));
  if(st.action&&target&&!target.disabled)button('Skip step',()=>step(i+1));button('Exit tutorial',()=>dismiss());}
 function festiveReady(){try{return event.open&&state.selected?.game?.key==='festive-blocks'&&state.selected?.step==='how'&&!raceHelp&&!$('raceDialog').open;}catch{return false;}}
-help.addEventListener('click',()=>{if(!panel.hidden){dismiss();return;}previousFocus=help;menu();});
+function openHelp(e){if(!panel.hidden){dismiss();return;}previousFocus=e.currentTarget;menu();}
+help.addEventListener('click',openHelp);$('elfEventGuideHelp')?.addEventListener('click',openHelp);
 q('.guide-close',panel).onclick=()=>dismiss();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();dismiss();}},true);
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-nav]')&&current?.index===-1)dismiss(false);},true);

@@ -24,3 +24,6 @@ html.elf-w3.elf-frost-ui .masthead #elfGuideHelp,.masthead #elfGuideHelp{display
 #elfTutorialDialog .tutorial-speech img{height:62px;width:52px;object-fit:contain}
 #elfTutorialDialog .tutorial-speech p{margin:0}
 #elfTutorialDialog .tutorial-speech button[hidden]{display:none!important}
+
+.elf-frost-ui #eventDialog .entry-heading #elfEventGuideHelp{grid-row:1;grid-column:3;justify-self:end;align-self:center;display:grid;place-items:center;width:32px;height:32px;min-width:32px!important;min-height:32px!important;padding:0!important;border:2px solid #a17b37!important;border-image:none!important;border-radius:50%!important;background:linear-gradient(#fff7dd,#e6d29c)!important;color:#284e3a!important;text-shadow:none!important;font:750 21px/1 Fredoka,system-ui,sans-serif!important}
+#eventDialog:has(#entryHelpClose:not([hidden])) #elfEventGuideHelp{display:none!important}
