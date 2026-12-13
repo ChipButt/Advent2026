@@ -730,7 +730,8 @@ function birdPlayBall(spec,t,w,h,ps,baseX,groundY,top){
  }else{
   phase='header-away';const u=clamp((t-q.releaseAt)/.67),x=lerp(last.x,w+r*2.4,1-(1-u)**1.18);
   // Launch immediately from the final impact, in the same direction as the head thrust.
-  const y= u<.78?arc(last,{x,y:base},u/.78,Math.min(h*.13,34*ps,Math.max(0,last.y-r-5))).y:base-Math.sin(Math.PI*(u-.78)/.22)*Math.min(h*.055,13*ps);
+  const apex=last.y-Math.min(h*.10,30*ps,Math.max(0,last.y-r-5));
+  const y=u<.24?lerp(last.y,apex,1-(1-u/.24)**2):u<.81?lerp(apex,base,((u-.24)/.57)**2):base-Math.sin(Math.PI*(u-.81)/.19)*Math.min(h*.055,13*ps);
   p={x,y};
  }
  return {...p,phase,r,contacts:[first,second,last]};
