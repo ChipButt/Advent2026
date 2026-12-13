@@ -633,7 +633,7 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {OutlineEffect} from 'three/addons/effects/OutlineEffect.js';
 const $=s=>document.querySelector(s);
 try{
-const stage=$('#stage'),gardenCaptureMode=new URLSearchParams(location.search).get('garden')==='1',light2D=gardenCaptureMode||document.documentElement.classList.contains('retail-mode');let gardenCapture=false;let compare=!document.documentElement.classList.contains('retail-mode');stage.classList.toggle('solo',!compare);$('#elf-reference').innerHTML=window.ElfAvatar.playtestPose(window.ElfAvatar.defaults(),1,0);const scene=new T.Scene(),renderer=new T.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;stage.prepend(renderer.domElement);
+const stage=$('#stage'),gardenCaptureMode=new URLSearchParams(location.search).get('garden')==='1',light2D=gardenCaptureMode||document.documentElement.classList.contains('retail-mode');let gardenCapture=false,gardenAtlasDpr=1;let compare=!document.documentElement.classList.contains('retail-mode');stage.classList.toggle('solo',!compare);$('#elf-reference').innerHTML=window.ElfAvatar.playtestPose(window.ElfAvatar.defaults(),1,0);const scene=new T.Scene(),renderer=new T.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;stage.prepend(renderer.domElement);
 if(!light2D){const pmrem=new T.PMREMGenerator(renderer);scene.environment=pmrem.fromScene(new RoomEnvironment(),.04).texture;pmrem.dispose();}scene.environmentIntensity=.65;scene.add(new T.HemisphereLight(0xe7f4ff,0x70818e,1.0));const light=new T.DirectionalLight(0xfff6e4,2.1);light.position.set(3,5,4);light.castShadow=true;light.shadow.mapSize.set(1024,1024);light.shadow.camera.left=-3;light.shadow.camera.right=3;light.shadow.camera.top=3;light.shadow.camera.bottom=-3;light.shadow.normalBias=.02;scene.add(light);const rim=new T.DirectionalLight(0xb9dcff,.8);rim.position.set(-3,2,-3);scene.add(rim);
 const ground=new T.Mesh(new T.PlaneGeometry(30,30),new T.MeshStandardMaterial({color:0xf1f8fa,roughness:1}));ground.rotation.x=-Math.PI/2;ground.position.y=-.015;ground.receiveShadow=true;scene.add(ground);
 const camera=new T.PerspectiveCamera(34,1,.03,100),controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=2;controls.maxDistance=9;controls.maxPolarAngle=Math.PI*.49;controls.autoRotateSpeed=2;
@@ -993,7 +993,7 @@ function fitCareFrame(){
  artFrame();
 }
 function artFrame(){
-const w=gardenCapture?240:stage.clientWidth,h=gardenCapture?240:stage.clientHeight,dpr=gardenCapture?1:Math.min(devicePixelRatio||1,light2D?1.5:2);if(!w||!h)return;if(canvas2d.width!==Math.round(w*dpr)||canvas2d.height!==Math.round(h*dpr)){canvas2d.width=Math.round(w*dpr);canvas2d.height=Math.round(h*dpr);}
+const w=gardenCapture?240:stage.clientWidth,h=gardenCapture?240:stage.clientHeight,dpr=gardenCapture?gardenAtlasDpr:Math.min(devicePixelRatio||1,light2D?1.5:2);if(!w||!h)return;if(canvas2d.width!==Math.round(w*dpr)||canvas2d.height!==Math.round(h*dpr)){canvas2d.width=Math.round(w*dpr);canvas2d.height=Math.round(h*dpr);}
 ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);window.collarNameDrawn=null;window.collarPose=null;window.hatFit=null;window.eyewearDrawn=null;window.hatEarFit=null;holder.updateMatrixWorld(true);
 const meeting=connectedMode&&storeTab==='adopt'&&!!selectedResident&&!thumbOverride;const close=careMode&&!thumbOverride&&careFit;const zoom=close?careFit.zoom:h/300*(meeting?Math.min(1.85,Math.max(.72,.53/Math.max(.15,petScale))):1),ps=holder.scale.x/.72*zoom;const scale=146*zoom;const groundY=h*(close?.92:.79);const baseX=w*(compare?.68:.50)+(close?careFit.offset:0);
 const project=v=>({x:baseX+(v.x-(compare?.68:0))*scale,y:groundY-v.y*scale+v.z*8*zoom,z:v.z});
@@ -1617,26 +1617,30 @@ if(connectedMode){
 // Generate a small transparent sprite atlas locally; the garden needs no live rig.
 async function gardenIdleAtlas(spec,appearance,onFirstFrame){
  if(!gardenCaptureMode||!Object.hasOwn(defaultSizes,spec))return null;
- const fps=20,cols=10,cell=96,frames=[],bounds={x0:240,y0:240,x1:-1,y1:-1};
- gardenCapture=true;thumbOverride={...blankLook(),...appearance};species=spec;compare=false;applyPetSize(Math.min(42,thumbOverride.manual??Math.round(defaultSizes[spec]*(sizePresets[thumbOverride.size]||1)*4)/4));festive=thumbOverride.neck!=='none';snowCover=0;
+ // High resolution captures only during atlas creation; playback remains a lightweight SVG.
+ const fps=16,cols=8,cell=['polar','deer'].includes(spec)?240:spec==='husky'?208:160,frames=[],bounds={x0:Infinity,y0:Infinity,x1:-1,y1:-1};
+ gardenCapture=true;gardenAtlasDpr=3;thumbOverride={...blankLook(),...appearance};species=spec;compare=false;
+ applyPetSize(Math.max(35,Math.min(42,thumbOverride.manual??Math.round(defaultSizes[spec]*(sizePresets[thumbOverride.size]||1)*4)/4)));festive=thumbOverride.neck!=='none';snowCover=0;
  mixer.stopAllAction();birdMixer.stopAllAction();active=null;birdAction=null;play('idle');holder.rotation.y=0;mixer.update(0);birdMixer.update(0);
- const duration=(isBird()?birdAction:active)?.getClip().duration||4,count=Math.max(40,Math.min(120,Math.round(duration*fps)));
+ const duration=(isBird()?birdAction:active)?.getClip().duration||4,count=Math.max(24,Math.min(64,Math.round(duration*fps)));
  try{
   for(let i=0;i<count;i++){
    elapsed=i*duration/count;if(i){if(isBird())birdMixer.update(duration/count);else mixer.update(duration/count);}artFrame();
-   const c=document.createElement('canvas');c.width=c.height=240;const cx=c.getContext('2d',{willReadFrequently:true});cx.drawImage(canvas2d,0,0);frames.push(c);
-   // The first visible image must come from the same front-facing idle pose as the atlas.
-   if(i===0&&typeof onFirstFrame==='function'){const still=cropAnimal(c);if(still)onFirstFrame(still);}
-   const data=cx.getImageData(0,0,240,240).data;for(let y=0;y<240;y+=2)for(let x=0;x<240;x+=2)if(data[(y*240+x)*4+3]>48){bounds.x0=Math.min(bounds.x0,x);bounds.x1=Math.max(bounds.x1,x);bounds.y0=Math.min(bounds.y0,y);bounds.y1=Math.max(bounds.y1,y);}
-   if(i%4===3)await new Promise(resolve=>setTimeout(resolve,0));
+   const sw=canvas2d.width,sh=canvas2d.height,data=ctx.getImageData(0,0,sw,sh).data;let x0=sw,y0=sh,x1=-1,y1=-1;
+   for(let y=0;y<sh;y+=2)for(let x=0;x<sw;x+=2)if(data[(y*sw+x)*4+3]>24){x0=Math.min(x0,x);x1=Math.max(x1,x);y0=Math.min(y0,y);y1=Math.max(y1,y);}
+   if(x1<x0)return null;
+   x0=Math.max(0,x0-3);y0=Math.max(0,y0-3);x1=Math.min(sw-1,x1+3);y1=Math.min(sh-1,y1+3);
+   bounds.x0=Math.min(bounds.x0,x0);bounds.y0=Math.min(bounds.y0,y0);bounds.x1=Math.max(bounds.x1,x1);bounds.y1=Math.max(bounds.y1,y1);
+   const c=document.createElement('canvas');c.width=x1-x0+1;c.height=y1-y0+1;c.getContext('2d').drawImage(canvas2d,x0,y0,c.width,c.height,0,0,c.width,c.height);frames.push({c,x:x0,y:y0});
+   if(i===0&&typeof onFirstFrame==='function'){const still=document.createElement('canvas');still.width=still.height=cell;const z=Math.min((cell-4)/c.width,(cell-3)/c.height);still.getContext('2d').drawImage(c,(cell-c.width*z)/2,cell-c.height*z-1,c.width*z,c.height*z);onFirstFrame(still.toDataURL('image/png'));}
+   if(i%3===2)await new Promise(resolve=>setTimeout(resolve,0));
   }
-  if(bounds.x1<bounds.x0)return null;
-  const pad=6,x=Math.max(0,bounds.x0-pad),y=Math.max(0,bounds.y0-pad),w=Math.min(240,bounds.x1+pad+2)-x,h=Math.min(240,bounds.y1+pad+2)-y;
-  const scale=Math.min((cell-4)/w,(cell-4)/h),dw=w*scale,dh=h*scale,ox=(cell-dw)/2,oy=cell-dh-2;
+  const w=bounds.x1-bounds.x0+1,h=bounds.y1-bounds.y0+1,z=Math.min((cell-4)/w,(cell-3)/h),ox=(cell-w*z)/2,oy=cell-h*z-1;
   const atlas=document.createElement('canvas');atlas.width=cell*cols;atlas.height=cell*Math.ceil(count/cols);const ac=atlas.getContext('2d'),first=document.createElement('canvas');first.width=first.height=cell;
-  frames.forEach((frame,i)=>{ac.drawImage(frame,x,y,w,h,(i%cols)*cell+ox,Math.floor(i/cols)*cell+oy,dw,dh);if(i===0)first.getContext('2d').drawImage(frame,x,y,w,h,ox,oy,dw,dh);});
+  ac.imageSmoothingQuality='high';const fc=first.getContext('2d');fc.imageSmoothingQuality='high';
+  frames.forEach(({c,x,y},i)=>{const px=ox+(x-bounds.x0)*z,py=oy+(y-bounds.y0)*z;ac.drawImage(c,(i%cols)*cell+px,Math.floor(i/cols)*cell+py,c.width*z,c.height*z);if(i===0)fc.drawImage(c,px,py,c.width*z,c.height*z);c.width=c.height=1;});
   return {atlas:atlas.toDataURL('image/png'),still:first.toDataURL('image/png'),cell,cols,count,fps:count/duration};
- }finally{gardenCapture=false;thumbOverride=null;}
+ }finally{gardenCapture=false;gardenAtlasDpr=1;thumbOverride=null;}
 }
 window.preview={ready:true,gardenIdleAtlas,accessoryArt:(prop,value,spec,colour)=>{if(!gardenCaptureMode||!Object.hasOwn(defaultSizes,spec)||!stock.some(([p,v])=>p===prop&&v===value)||!variantColours(prop,value).includes(colour))return '';gardenCapture=true;try{return accessoryThumb(prop,value,spec,colour);}finally{gardenCapture=false;}},gardenThumb:(spec,appearance)=>{if(!Object.hasOwn(defaultSizes,spec))return '';return thumb(spec,appearance||{},'garden:'+spec+':'+JSON.stringify(appearance||{}));},clips:clips.map(x=>x.name),materials:materials.length,meshes:meshes.map(x=>x.name),reskin,play,root,holder,setStyle,scarf,setArtwork,selectSpecies,birdRoot,relativeSizes,defaultSizes,looks,setLook,birdClips:birdClips.map(c=>c.name)};
 }catch(e){document.documentElement.classList.add('retail-error');console.error(e);$('#status').textContent='Model unavailable: '+e.message;window.preview={error:e.message}}
