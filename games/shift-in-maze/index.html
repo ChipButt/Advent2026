@@ -2382,8 +2382,10 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
   var shiftRequestPending=false;
   var pendingSnapshot=null;
   var targetRevealed=false;
-  var turnTimerInterval=null,settingsPauseAt=null,settingsPauseTotal=0;
+  var turnTimerInterval=null,settingsPauseAt=null,settingsPauseTotal=0,settingsClockPaused=false,backgroundClockPaused=false;
   function turnClock(){return (settingsPauseAt??Date.now())-settingsPauseTotal;}
+  function syncTurnPause(){var pause=settingsClockPaused||backgroundClockPaused;if(pause&&settingsPauseAt===null)settingsPauseAt=Date.now();else if(!pause&&settingsPauseAt!==null){settingsPauseTotal+=Date.now()-settingsPauseAt;settingsPauseAt=null;}}
+  function pauseManagedClock(reason,value){if(reason==="settings")settingsClockPaused=value;else backgroundClockPaused=value;syncTurnPause();}
   var lastTimerCue=null;
   var timerEnding=false;
   var aiTurnTimer=null;
@@ -2621,7 +2623,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
   function startSoloGame(){
     resetSession(false);stopTurnTimer();cancelAITurn();
     mode='solo';role=null;
-    var human={id:'elf-human',name:'You'}; finished=false;humanTurns=0;timedOut=0;humanTurnStarted=null;humanElapsed=0;bestApproach=0;settingsPauseAt=null;settingsPauseTotal=0;
+    var human={id:'elf-human',name:'You'}; finished=false;humanTurns=0;timedOut=0;humanTurnStarted=null;humanElapsed=0;bestApproach=0;settingsPauseAt=null;settingsPauseTotal=0;settingsClockPaused=false;backgroundClockPaused=launch.get("elfManaged")==="1"&&document.hidden;syncTurnPause();
     localPlayerId=human.id;
     var aiCount=3;
     var skill=aiSkillValue(),players=[{id:human.id,name:human.name,isAI:false}];
@@ -3299,8 +3301,9 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
     resetSession(false);stopTurnTimer();cancelAITurn();state.players=[];state.board=[];state.spare=null;state.winnerId=null;state.turnReady=false;state.turnDeadline=0;targetRevealed=false;mode='local';
     $('winner').classList.add('hidden');$('handoff').classList.add('hidden');$('gameMenu').classList.add('hidden');$('multiWaitOverlay').classList.add('hidden');showView('modeView');
   }
-  function openMenu(){if(launch.get('elfManaged')==='1'&&mode==='solo'&&settingsPauseAt===null)settingsPauseAt=Date.now();renderMenuPlayers();$('gameMenu').classList.remove('hidden');buzz(7)}
-  function closeMenu(){if(settingsPauseAt!==null){settingsPauseTotal+=Date.now()-settingsPauseAt;settingsPauseAt=null;renderTurnTimer();} $('gameMenu').classList.add('hidden')}
+  function openMenu(){if(launch.get('elfManaged')==='1'&&mode==='solo')pauseManagedClock('settings',true);renderMenuPlayers();$('gameMenu').classList.remove('hidden');buzz(7)}
+  function closeMenu(){if(settingsClockPaused){pauseManagedClock('settings',false);renderTurnTimer();} $('gameMenu').classList.add('hidden')}
+  document.addEventListener('visibilitychange',function(){if(launch.get('elfManaged')==='1'&&mode==='solo'){pauseManagedClock('background',document.hidden);renderTurnTimer();}});
 
   function updateMazeSound(){ $('mazeSound').textContent='Sound: '+(soundOn?'On':'Off');$('mazeSound').setAttribute('aria-pressed',String(soundOn)); }
   $('mazeSound').addEventListener('click',function(){soundOn=!soundOn;try{localStorage.setItem('elf-maze-sound',soundOn?'on':'off')}catch(e){}updateMazeSound();mazeTone(660)});
