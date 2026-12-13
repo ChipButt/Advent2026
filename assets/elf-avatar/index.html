@@ -232,6 +232,9 @@ main{--control-h:clamp(27px,4.7dvh,38px);--control-gap:4px;grid-template-rows:mi
 .team-submit{margin-top:auto}.team-primary{background:linear-gradient(#c9e9cd,#85c496)!important;color:#194e36!important;border-color:#78ad87!important}
 .team-code{display:flex;align-items:end;gap:5px}.team-code label{flex:1;min-width:0;font-size:11px}.team-code .choice{flex:0 0 60px}.team-code input{font-variant-numeric:tabular-nums;letter-spacing:.1em}
 #teamSearch,#teamJoin{display:flex;gap:5px;min-width:0;flex:1}.team-edit-head #teamSearch button{width:auto;flex:none}.team-list{display:grid;gap:4px}.team-row{display:grid;grid-template-columns:52px minmax(0,1fr) 70px;align-items:center;gap:5px;border-bottom:1px solid #b9d3e3;padding:3px 0}.team-row .choice{font-size:11px!important}.team-list p{font-size:13px;margin:4px 0}.team-status{font-size:12px;color:#9b293c;margin:0;min-height:0}.team-status:empty{display:none}
+/* Workshop autosave keeps the two remaining action buttons in their existing row. */
+html.avatar-autosave .elf-frost-ui .actions{grid-template-columns:repeat(2,minmax(0,1fr))}
+html.avatar-autosave .actions #save{display:none!important}
 /* Keep touch and wheel overscroll inside the editor, not its parent page. */
 html,body,main{overscroll-behavior:none;overflow:hidden}
 .navigation,.choices,#teamFlagPanel{overscroll-behavior:contain}
@@ -750,6 +753,9 @@ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${full?'0 0 320 530':'0
 const $=id=>document.getElementById(id);
 
 let teamMode=false,previewTeamFlag=null,flagRequestId=0;
+let autoSaveEnabled=new URLSearchParams(location.search).get('autosave')==='1',avatarInitialized=false,lastQueuedConfig='';
+document.documentElement.classList.toggle('avatar-autosave',autoSaveEnabled);
+function queueAutosave(){if(!autoSaveEnabled||!avatarInitialized||parent===window)return;const config=normalize(state),key=JSON.stringify(config);if(key===lastQueuedConfig)return;lastQueuedConfig=key;parent.postMessage({type:'elf-avatar-change',config},location.origin);}
 const flagPending=new Map();
 function requestTeamFlag(action,payload={}){
  if(parent===window)return Promise.resolve().then(()=>ElfTeamFlag.localRequest(action,payload));
@@ -798,7 +804,7 @@ function playMotion(kind){
  motionEnd=setTimeout(()=>{if(token===motionSerial)stopMotion(true)},g.ms+35);
 }
 function afterChange(key){
- clearTimeout(reactionTimer);scheduleIdle();
+ queueAutosave();clearTimeout(reactionTimer);scheduleIdle();
  if(!wearableKeys.has(key)&&key!=='random')return;
  reactionTimer=setTimeout(()=>{if(Date.now()-lastGesture<1800)return;playMotion(pickMotion(true))},300);
 }
@@ -816,7 +822,7 @@ function drawChoices(){
  host.innerHTML=opt.names.map((name,i)=>{if(paidStyle(cat,i))return ownedColours(cat,i).map(c=>`<button type="button" class="choice ${i===state[cat]&&c===state[colourKey]?'selected':''}" data-value="${i}" data-colour="${c}" aria-label="${col.names[c]} ${name}" title="${col.names[c]} ${name}" aria-pressed="${i===state[cat]&&c===state[colourKey]}"><span class="wardrobe-colour-dot" style="--wardrobe-colour:${col.colors[c]}" aria-hidden="true"></span><span class="wardrobe-item-label">${name}</span></button>`).join('');return `<button type="button" class="choice ${i===state[cat]?'selected':''}" data-value="${i}" aria-label="${name}" title="${name}" aria-pressed="${i===state[cat]}">${name}</button>`;}).join('');
  palette.hidden=!col||paidStyle(cat,state[cat]);palette.innerHTML=col&&!paidStyle(cat,state[cat])?col.names.map((name,i)=>`<button type="button" class="colour-choice ${i===state[colourKey]?'selected':''}" data-value="${i}" aria-label="${col.label}: ${name}" title="${name}" aria-pressed="${i===state[colourKey]}"><span class="swatch" style="--swatch:${col.colors[i]}" aria-hidden="true"></span></button>`).join(''):'';
  host.scrollTop=scroll;
- function bind(el,key){el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const value=+b.dataset.value,changed=state[key]!==value||(b.dataset.colour!==undefined&&state[colourFor[key]]!==+b.dataset.colour);state=wardrobeCandidate(key,value);if(b.dataset.colour!==undefined&&ownedColours(key,value).includes(+b.dataset.colour))state={...state,[colourFor[key]]:+b.dataset.colour};setPreview();drawChoices();if(changed)afterChange(key);el.querySelector('[data-value="'+value+'"]'+(b.dataset.colour!==undefined?'[data-colour="'+b.dataset.colour+'"]':''))?.focus({preventScroll:true});});}
+ function bind(el,key){el.querySelectorAll('button').forEach(b=>b.onclick=()=>{const value=+b.dataset.value,changed=state[key]!==value||(b.dataset.colour!==undefined&&state[colourFor[key]]!==+b.dataset.colour);state=wardrobeCandidate(key,value);if(b.dataset.colour!==undefined&&ownedColours(key,value).includes(+b.dataset.colour))state={...state,[colourFor[key]]:+b.dataset.colour};setPreview();drawChoices();if(changed)afterChange(key);else queueAutosave();el.querySelector('[data-value="'+value+'"]'+(b.dataset.colour!==undefined?'[data-colour="'+b.dataset.colour+'"]':''))?.focus({preventScroll:true});});}
  bind(host,cat);if(col)bind(palette,colourKey);
 }
 function selectGroup(id){
@@ -850,7 +856,7 @@ let lastWidth=innerWidth,lastHeight=innerHeight;window.addEventListener('resize'
 const resetAsset=new Image();resetAsset.onerror=()=>$('reset').classList.add('asset-fallback');resetAsset.src='../elflympics-ui/frost-red-normal.png';
 let timer;function toast(msg){$('toast').textContent=msg;$('toast').classList.add('show');clearTimeout(timer);timer=setTimeout(()=>$('toast').classList.remove('show'),2200)}
 $('random').onclick=()=>{for(const k of Object.keys(options))state[k]=Math.floor(Math.random()*options[k].names.length);if(wardrobeInventory!==null)for(const k of Object.keys(paidStyles)){const values=options[k].names.map((_,i)=>i).filter(i=>!paidStyle(k,i)||ownedColours(k,i).length);state[k]=values[Math.floor(Math.random()*values.length)];const cols=ownedColours(k,state[k]);state[colourFor[k]]=cols[Math.floor(Math.random()*cols.length)];}revealSelected();draw();afterChange('random')};
-$('reset').onclick=()=>{state={...initial};revealSelected();draw();toast('Elf reset')};
-$('save').onclick=()=>{if(flagUI.hasDraft){toast('Save Team Flag first, or go back.');return;}if(parent===window)return; $('save').disabled=true; parent.postMessage({type:'elf-avatar-save',config:normalize(state)},location.origin);};window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent)return;if(e.data?.type==='elf-avatar-init'){wardrobeInventory=e.data.wardrobeInventory&&typeof e.data.wardrobeInventory==='object'?e.data.wardrobeInventory:null;state=normalize(e.data.config);savedConfig=normalize(state);flagUI.setData({current:e.data.teamFlag||null});revealSelected();draw();}if(e.data?.type==='elf-avatar-result'){$('save').disabled=false;if(e.data.ok)savedConfig=normalize(state);toast(e.data.ok?'Avatar saved':String(e.data.error||'Unable to save avatar'));}});window.ElfAvatarEditor=Object.freeze({discardFlagDraft:()=>{flagUI.hide();teamMode=false;draw();},snapshot:()=>({config:normalize(state),dirty:JSON.stringify(normalize(state))!==JSON.stringify(savedConfig),flagDraft:flagUI.hasDraft})});if(parent!==window)parent.postMessage({type:'elf-avatar-ready'},location.origin);
+$('reset').onclick=()=>{state={...initial};revealSelected();draw();queueAutosave();toast('Elf reset')};
+$('save').onclick=()=>{if(flagUI.hasDraft){toast('Save Team Flag first, or go back.');return;}if(parent===window)return; $('save').disabled=true; parent.postMessage({type:'elf-avatar-save',config:normalize(state)},location.origin);};window.addEventListener('message',e=>{if(e.origin!==location.origin||e.source!==parent)return;if(e.data?.type==='elf-avatar-init'){wardrobeInventory=e.data.wardrobeInventory&&typeof e.data.wardrobeInventory==='object'?e.data.wardrobeInventory:null;state=normalize(e.data.config);savedConfig=normalize(state);autoSaveEnabled=e.data.autosave===true;document.documentElement.classList.toggle('avatar-autosave',autoSaveEnabled);avatarInitialized=true;lastQueuedConfig=JSON.stringify(savedConfig);flagUI.setData({current:e.data.teamFlag||null});revealSelected();draw();}if(e.data?.type==='elf-avatar-result'){$('save').disabled=false;if(e.data.ok){savedConfig=normalize(e.data.config||state);if(!e.data.auto)toast('Avatar saved');}else{lastQueuedConfig=JSON.stringify(savedConfig);toast(String(e.data.error||'Unable to save avatar. Try again.'));}}});window.ElfAvatarEditor=Object.freeze({discardFlagDraft:()=>{flagUI.hide();teamMode=false;draw();},snapshot:()=>({config:normalize(state),dirty:JSON.stringify(normalize(state))!==JSON.stringify(savedConfig),flagDraft:flagUI.hasDraft})});if(parent!==window)parent.postMessage({type:'elf-avatar-ready'},location.origin);
 revealSelected();draw();syncMotion();if(parent===window)requestTeamFlag('current').then(d=>flagUI.setData(d)).catch(()=>{});
 })();</script></body></html>
