@@ -672,20 +672,22 @@ setStyle('illustrated');
 
 const mixer=new T.AnimationMixer(root);const clips=gltf.animations;let active=null,activeName='idle',elapsed=0,snowCover=0;const get=n=>clips.find(c=>c.name===n)||clips.find(c=>c.name.toLowerCase().endsWith(n));const companionPlaySequences={
  quad:{kind:'fetch',arrival:.82,catchAt:1.28,shakeStart:1.7,shakeEnd:2.58,jumpStart:2.8,jumpEnd:3.52,releaseAt:3.82,end:4.65},
- penguin:{kind:'puck',arrival:1.05,catchAt:1.12,shakeStart:0,shakeEnd:0,jumpStart:1.75,jumpEnd:2.23,releaseAt:1.42,end:2.9},
- owl:{kind:'feather',arrival:.92,catchAt:1.12,shakeStart:0,shakeEnd:0,jumpStart:1.48,jumpEnd:2.32,releaseAt:1.91,end:3.4}
+ penguin:{kind:'keepups',arrival:.85,kickAt:1.12,headers:[1.82,2.47],releaseAt:3.12,catchAt:1.12,shakeStart:0,shakeEnd:0,jumpStart:2.89,jumpEnd:3.4,end:4.05},
+ owl:{kind:'keepups',arrival:.85,kickAt:1.12,headers:[1.82,2.47],releaseAt:3.12,catchAt:1.12,shakeStart:0,shakeEnd:0,jumpStart:2.84,jumpEnd:3.43,end:4.05}
 };
 function playSequenceFor(spec){return companionPlaySequences[spec==='penguin'?'penguin':spec==='owl'?'owl':'quad'];}
 function playMotionFor(spec,t){
  const q=playSequenceFor(spec),clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v);};
  const env=(a,b,c,d)=>ease((t-a)/(b-a))*(1-ease((t-c)/(d-c)));
  const hop=t>=q.jumpStart&&t<=q.jumpEnd?Math.sin(Math.PI*(t-q.jumpStart)/(q.jumpEnd-q.jumpStart)):0;
- const dip=spec==='penguin'?env(.75,1.08,1.16,1.5):spec==='owl'?env(.75,1.08,1.22,1.48):env(.65,1.25,1.3,1.68);
+ const bird=q.kind==='keepups',kick=bird?env(q.kickAt-.22,q.kickAt,q.kickAt+.09,q.kickAt+.3):0;
+ const header=bird?Math.max(...[...q.headers,q.releaseAt].map(at=>env(at-.17,at-.035,at+.07,at+.23))):0;
+ const dip=bird?env(.62,.92,1.05,1.3):env(.65,1.25,1.3,1.68);
  const scrunch=q.kind==='fetch'?env(q.shakeStart,q.shakeStart+.12,q.shakeEnd-.15,q.shakeEnd):0;
  const shake=scrunch*Math.sin((t-q.shakeStart)*23);
  const flick=env(q.releaseAt-.2,q.releaseAt,q.releaseAt+.08,q.releaseAt+.28);
- const flutter=q.kind==='feather'?env(1.1,1.48,2.32,2.73):q.kind==='puck'?env(1.48,1.72,2.24,2.65):0;
- return {q,hop,dip,shake,scrunch,flick,flutter};
+ const flutter=bird?Math.max(header*.9,kick*.45,hop*.8):0;
+ return {q,hop,dip,shake,scrunch,flick,flutter,kick,header};
 }
 let playReleaseAnchor=null;
 function play(n,settled=false){if(n==='play')playReleaseAnchor=null;if(['shake','pet','hit'].includes(n)&&artMode!=='2d')setArtwork('2d');const c=get(['play','wake_shake','shake','pet','hit','grumpy'].includes(n)?'idle':n);if(!c)return;const next=mixer.clipAction(c);next.reset().play();next.setLoop(T.LoopRepeat,Infinity);if(active&&active!==next)next.crossFadeFrom(active,.23,false);active=next;activeName=n;elapsed=0;const bn=n==='assist'?'jump':['play','wake_shake','shake','pet','hit','grumpy'].includes(n)?'idle':n;const bc=birdClips.find(c=>c.name===bn);if(bc){const ba=birdMixer.clipAction(bc);ba.reset().setLoop(T.LoopRepeat,Infinity).play();if(birdAction&&birdAction!==ba)ba.crossFadeFrom(birdAction,.20,false);birdAction=ba;}if(n==='sleep'&&settled){next.time=c.duration*.7;if(bc&&birdAction)birdAction.time=bc.duration*.7;elapsed=2;mixer.update(0);birdMixer.update(0);}holder.position.set(compare?.68:0,0,0);holder.rotation.y=0;$('#clip').textContent=n==='hit'?'Snowball hit':n==='pet'?'Pet':n.replace('_',' ');document.querySelectorAll('[data-anim]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.anim===n))}
@@ -1149,8 +1151,8 @@ const w=gardenCapture?240:stage.clientWidth,h=gardenCapture?240:stage.clientHeig
 ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);window.sleepEffectAnchor=null;window.sleepPose=null;window.collarNameDrawn=null;window.collarPose=null;window.hatFit=null;window.eyewearDrawn=null;window.hatEarFit=null;holder.updateMatrixWorld(true);
 const meeting=connectedMode&&storeTab==='adopt'&&!!selectedResident&&!thumbOverride;const close=(careMode||meeting)&&!thumbOverride&&careFit;const zoom=close?careFit.zoom:h/300*(meeting?Math.min(1.85,Math.max(.72,.53/Math.max(.15,petScale))):1),ps=holder.scale.x/.72*zoom;const scale=146*zoom;const groundY=h*(close?.92:.79);const baseX=w*(compare?.68:.50)+(close?careFit.offset:0);
 const playMotion=activeName==='play'&&!fitMeasuring?playMotionFor(species,elapsed):null;
-const playLift=playMotion?playMotion.hop*Math.min(h*(species==='owl'?.10:species==='penguin'?.055:.125),(species==='penguin'?13:species==='owl'?27:32)*ps):0;
-let playMouth=null,playFoot=null,playWing=null;const project=v=>({x:baseX+(v.x-(compare?.68:0))*scale,y:groundY-v.y*scale+v.z*8*zoom-playLift,z:v.z});
+const playLift=playMotion?playMotion.hop*Math.min(h*(species==='owl'?.07:species==='penguin'?.045:.125),(species==='penguin'?11:species==='owl'?18:32)*ps):0;
+let playMouth=null,playFoot=null,playWing=null,playCrown=null;const project=v=>({x:baseX+(v.x-(compare?.68:0))*scale,y:groundY-v.y*scale+v.z*8*zoom-playLift,z:v.z});
 const B={};const frontAssist=activeName==='assist';
 let yaw=0,anchor=null;if(frontAssist){const h0=bones.Hips.getWorldPosition(new T.Vector3()),n0=bones.Neck.getWorldPosition(new T.Vector3());anchor=bones.Spine.getWorldPosition(new T.Vector3());yaw=Math.atan2(n0.x-h0.x,n0.z-h0.z);}
 for(const n of boneNames){if(bones[n]){W.setFromMatrixPosition(bones[n].matrixWorld);if(frontAssist){const dx=W.x-anchor.x,dz=W.z-anchor.z,c=Math.cos(yaw),s=Math.sin(yaw);W.x=anchor.x+dx*c-dz*s;W.z=anchor.z+dx*s+dz*c;}B[n]=project(W);}}
@@ -1383,14 +1385,14 @@ const idleJoy=!quietIdle&&resting&&activeName==='idle'?env(4.5,4.85,5.25,5.6):0;
 const happy=activeName==='assist'||activeName==='jump'||activeName==='play';
 const smiling=happy||delight>.24||idleJoy>.4;
 const wag=residentIdleCapture?.19*Math.sin(cycle*3):petting?delight*Math.sin(t*17):happy?.5*Math.sin(t*9):idleJoy*.4*Math.sin(t*8);
-const reactionLean=playMotion&&isBird()?(species==='penguin'?-.13*playMotion.dip+.1*playMotion.flick+.09*playMotion.flutter*Math.sin(t*9):-.05*playMotion.dip+.09*playMotion.flick):struck?-.13*flinch+.045*surprise*Math.sin((t-.5)*15):petting?.052*delight*Math.sin(t*5):0;
+const reactionLean=playMotion&&isBird()?(-.07*playMotion.dip-.08*playMotion.kick+.09*playMotion.flick):struck?-.13*flinch+.045*surprise*Math.sin((t-.5)*15):petting?.052*delight*Math.sin(t*5):0;
 let blink=Math.max(pulse(phase,1.3,.14),pulse(phase,4.15,.16),pulse(phase,4.46,.10));
 const openness=playMotion&&playMotion.scrunch>.01?Math.max(.025,.78*(1-playMotion.scrunch)):sleeping?0:grumpy?.22+.22*smooth(.7,1.25):shaking?Math.max(.07,1-shakeEnv*1.3):struck?Math.max(.035,(1+.14*surprise-.96*flinch)*(1-blink*.65)):petting?Math.max(.035,1-delight*1.22):Math.max(.05,(happy?.78:1-idleJoy*.75)*(1-blink));
 const gaze=residentIdleCapture?1.3*Math.sin(cycle):quietIdle?.55*Math.sin(cycle):struck?3.0*(1-smooth(.25,.55))-.9*pout:petting?Math.sin(t*4)*.6:activeName==='idle_alt'?Math.sin(t*2.5)*2.5:resting?Math.sin(t*.95)*1.25:0;
 const browRaise=playMotion&&playMotion.scrunch>.01?-2.4*playMotion.scrunch:grumpy?-2.5*pout:calling?2.4:happy?2.0:struck?4.1*surprise-2.0*flinch+1.4*pout:petting?1.1*delight:activeName==='idle_alt'?1.1*Math.sin(t*2.5):0;
 const earFlick=(side)=>{if(residentIdleCapture)return .065*Math.sin(cycle+(side===1?0:1.7))+.14*pulse((phase+(side===1?0:2.1))%6.7,2.1,.48);if(quietIdle)return .012*Math.sin(cycle+(side===1?0:1.7));const k=(t+(side===1?0:1.85))%4.9;const twitch=pulse(k,1.8,.42)*.24-pulse(k,2.04,.21)*.12;const sway=Math.sin(t*1.8+(side===1?0:1.7))*.027;return grumpy?-.24*pout:shaking?.30*shakeWave(side===1?.9:2.1):sleeping?-.20+sway:struck?-.38*flinch+.12*surprise*Math.sin(t*18+side):petting?-.11*delight+.14*delight*Math.sin(t*8+side):calling?.15*Math.sin(t*5)+.10:eating?-.08+Math.sin(t*5)*.045:happy?.11*Math.sin(t*5+side):twitch+sway+(activeName==='idle_alt'?.10*Math.sin(t*2.4+side):0);};
 const mouthAmount=playMotion?(isBird()?.12+.18*playMotion.flutter:t<playMotion.q.catchAt?.36:t<playMotion.q.releaseAt?.08:.42):sleeping?0:eating?(t<.42?.04:.18+.72*(.5+.5*Math.sin((t-.42)*12))):calling?.25+.75*Math.pow(Math.max(0,Math.sin(t*4.1)),.65):struck?.72*surprise:petting?.50*delight:happy?.30+.12*Math.sin(t*4):idleJoy*.34;
-const tilt=playMotion?(.16*playMotion.dip+.28*playMotion.shake-.38*playMotion.flick):residentIdleCapture?.045*Math.sin(cycle):quietIdle?.012*Math.sin(cycle):shaking?.19*shakeWave(.6):struck?-.085*flinch+.075*surprise:petting?.09*delight*Math.sin(t*3.8):resting?.055*Math.sin(t*1.1)+(activeName==='idle_alt'?.10*Math.sin(t*1.7):0):calling?.065*Math.sin(t*3):0;
+const tilt=playMotion?(isBird()?-.08*playMotion.header+.14*playMotion.flick:.16*playMotion.dip+.28*playMotion.shake-.38*playMotion.flick):residentIdleCapture?.045*Math.sin(cycle):quietIdle?.012*Math.sin(cycle):shaking?.19*shakeWave(.6):struck?-.085*flinch+.075*surprise:petting?.09*delight*Math.sin(t*3.8):resting?.055*Math.sin(t*1.1)+(activeName==='idle_alt'?.10*Math.sin(t*1.7):0):calling?.065*Math.sin(t*3):0;
 const expression=playMotion&&playMotion.scrunch>.5?'play-scrunch':grumpy?'grumpy':struck?(t<.24?'anticipating':t<.56?'flinch':t<1.05?'surprised':t<1.75?'pout':'recover'):petting?(delight>.3?'contented':'greeting'):smiling?'happy':sleeping?'sleepy':'relaxed';
 function pivot(x,y,a,fn){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.translate(-x,-y);fn();ctx.restore();}
 function drawLashes(x,y,r,open,stroke){
@@ -1476,7 +1478,7 @@ function drawSnow(x,y,unit,hx=x,hy=y-32*unit,hu=unit){
  if(activeName==='shake'&&snowCover>0){ctx.save();for(let i=0;i<28;i++){const delay=(i%7)*.035,age=elapsed-delay;if(age<0||age>.95)continue;const d=i%2===0?1:-1,progress=age/.95,px=x+d*(12+age*(58+(i%5)*11))*unit,py=y-((i%6)*8+age*(36+(i%4)*9)-age*age*70)*unit;ctx.globalAlpha=(1-progress)*.9;ellipse(px,py,(1.4+i%3)*unit,(1.1+i%2)*unit,'#fff', '#a9c7d6',.45*unit);}ctx.restore();}
  if(petting){for(let i=0;i<5;i++){const age=t-.23-i*.38;if(age<0||age>1.15)continue;const s=i%2?1:-1,alpha=Math.min(1,age*7)*(1-age/1.15),px=hx+s*(35+age*15)*hu,py=hy-13*hu-age*37*hu;ctx.save();ctx.globalAlpha=alpha;local(px,py,hu*(.65+.25*(i%3)),s*.18,1,()=>{path('M0 8 C-3 4 -11 -1 -9 -6 C-7 -10 -2 -10 0 -5 C2 -10 7 -10 9 -6 C11 -1 3 4 0 8Z',grad(-10,8,['#f9b4b9','#e16b7f','#c94a63']),'#b85a6a',.85);});ctx.restore();}}
  if(sleeping&&!gardenCapture&&!fitMeasuring)drawSleepZ(ctx,w,h,hx,hy,hu,t);
- // Fetching animals retain the ball; birds play with a puck or drifting feather.
+ // Four-legged fetch is unchanged; birds play football-style keep-ups.
  if(playMotion&&!thumbOverride&&t<playMotion.q.end){
   const q=playMotion.q,r=Math.max(7,Math.min(15,10*hu)),mouth=playMouth||{x:hx,y:hy+20*hu};
   const base=groundY-r,lerp=(a,b,u)=>a+(b-a)*u,bounce=(u,n,height)=>Math.abs(Math.sin(u*Math.PI*n))*height;
@@ -1492,29 +1494,38 @@ function drawSnow(x,y,unit,hx=x,hy=y-32*unit,hu=unit){
     phase='throw';px=lerp(start.x,w+r*2.4,1-(1-u)**1.55);
     const drop=.68;py=u<drop?lerp(start.y,base,u/drop)-Math.sin(Math.PI*u/drop)*Math.min(h*.23,65*hu):base-bounce((u-drop)/(1-drop),1,Math.min(h*.08,18*hu));
    }
-  }else if(q.kind==='puck'){
-   const foot=playFoot||{x:baseX+16*hu,y:groundY};
-   const py0=groundY-3*hu,contactX=foot.x+r*.45;
-   if(t<q.releaseAt){phase=t<q.arrival?'puck-in':'foot-kick';const u=clamp(t/q.arrival);px=lerp(-r*1.8,baseX+12*hu,1-(1-u)**1.7);if(t>=q.arrival)px=lerp(baseX+12*hu,contactX,clamp((t-q.arrival)/(q.releaseAt-q.arrival)));py=py0;}
-   else{if(!playReleaseAnchor)playReleaseAnchor={x:contactX,y:py0};const u=clamp((t-q.releaseAt)/.85);phase='puck-slide';px=lerp(playReleaseAnchor.x,w+r*2.2,1-(1-u)**1.35);py=py0;}
   }else{
-   const wing=playWing||{x:baseX+45*hu,y:hy+48*hu};
-   if(t<q.releaseAt){const u=clamp(t/q.releaseAt);phase=t<1.2?'feather-drift':'wing-reach';px=lerp(-r*2,wing.x,u)+Math.sin(u*Math.PI*3)*14*hu*Math.sin(u*Math.PI);py=lerp(Math.max(18,hy-35*hu),wing.y,u)+Math.sin(u*Math.PI*4)*9*hu*Math.sin(u*Math.PI);}
-   else{if(!playReleaseAnchor)playReleaseAnchor={x:wing.x,y:wing.y};const u=clamp((t-q.releaseAt)/(q.end-q.releaseAt));phase='feather-flutter';px=lerp(playReleaseAnchor.x,w+r*2.7,u);py=lerp(playReleaseAnchor.y,Math.max(18,hy-18*hu),u)-Math.sin(u*Math.PI)*25*hu+Math.sin(u*Math.PI*5)*8*hu*Math.sin(u*Math.PI);}
+   const foot=playFoot||{x:baseX+13*hu,y:groundY-10*hu},crown=playCrown||{x:hx,y:hy-34*hu};
+   // All contact heights are measured from the actual drawn foot and crown.
+   const topY=crown.y-r,headX=crown.x;
+   const arc=(u,from,to,rise)=>lerp(from,to,u)-4*u*(1-u)*rise;
+   const rollTarget=baseX+13*hu,headroom=Math.max(0,topY-r-5),rise=Math.min(h*.105,30*hu,headroom*.85);
+   if(t<q.kickAt){
+    phase=t<q.arrival?'roll-in':'prepare-kick';const u=clamp(t/q.arrival);
+    px=lerp(-r*1.8,rollTarget,1-(1-u)**1.5);
+    if(t>=q.arrival){const v=clamp((t-q.arrival)/(q.kickAt-q.arrival));px=lerp(rollTarget,foot.x,v);py=lerp(base,foot.y-r,v);}else py=base;
+   }else if(t<q.headers[0]){
+    if(!playReleaseAnchor)playReleaseAnchor={x:foot.x,y:foot.y-r};
+    phase='kick-up';const u=clamp((t-q.kickAt)/(q.headers[0]-q.kickAt));
+    px=lerp(playReleaseAnchor.x,headX,u);py=arc(u,playReleaseAnchor.y,topY,Math.min(rise,18*hu));
+   }else if(t<q.releaseAt){
+    const i=t<q.headers[1]?0:1,from=q.headers[i],to=i===0?q.headers[1]:q.releaseAt;
+    const u=clamp((t-from)/(to-from));phase=i===0?'header-one':'header-two';
+    px=headX;py=topY-Math.sin(u*Math.PI)*rise;
+   }else{
+    if(!playReleaseAnchor||!playReleaseAnchor.final)playReleaseAnchor={x:headX,y:topY,final:true};
+    phase='header-away';const u=clamp((t-q.releaseAt)/.69),start=playReleaseAnchor;
+    px=lerp(start.x,w+r*2.4,1-(1-u)**1.35);
+    py=u<.7?arc(u/.7,start.y,base,Math.min(h*.09,24*hu)):base-bounce((u-.7)/.3,1,Math.min(h*.055,13*hu));
+   }
   }
   const held=q.kind==='fetch'&&['lift','mouth-shake','hold','joy-jump','ready-to-throw'].includes(phase);
   ctx.save();
-  if(q.kind==='puck'){
-   local(px,py,r/10,0,1,()=>{ellipse(0,2,12,4,'#29495c35',null);path('M-11 -3 L-11 1 Q0 7 11 1 L11 -3Z','#39798e','#254f63',.9);ellipse(0,-3,11,4,grad(-7,2,['#c4f0f7','#68b8d0','#368ba9']),'#326c84',.9);ellipse(-3,-4,4,1.25,'#ecfbff',null);});
-  }else if(q.kind==='feather'){
-   local(px,py,r/10,-.5+Math.sin(t*8)*.45,1,()=>{path('M-13 15 Q-7 1 -3 -10 Q2 -24 12 -21 Q18 -13 8 0 Q1 10 -13 15Z',grad(-22,15,['#fff3c4','#e7a9b7','#ba789d']),'#8e597b',.85);path('M-15 20 Q-6 4 10 -17 M-7 6 L-7 -5 M-3 1 L7 3 M2 -7 L1 -15 M6 -12 L12 -10',null,'#965d7f',.9);});
-  }else{
-   if(!held)ellipse(px,base+r*.6,r*.7,r*.21,'#284b6130',null);
-   if(phase==='throw'){ctx.save();ctx.globalAlpha=.23;for(let i=1;i<=3;i++){ellipse(px-r*i*1.35,py+r*i*.1,r*(.8-i*.13),r*(.8-i*.13),'#f3ad76',null);}ctx.restore();}
-   local(px,py,r/10,held?playMotion.shake*.5:t*15,1,()=>{ellipse(0,0,10,10,grad(-10,10,['#ffad78','#e96a4d','#ba3c43']),'#853746',.85);path('M-9 -3 Q-1 -8 8 -5 Q11 0 8 4 Q0 -1 -9 4Z','#f9e1a2','#cba451',.55);ellipse(-3,-5,2.5,1.2,'#fff5d0',null);});
-  }
+  if(!held)ellipse(px,base+r*.6,r*.7,r*.21,'#284b6130',null);
+  if(phase==='throw'||phase==='header-away'){ctx.save();ctx.globalAlpha=.23;for(let i=1;i<=3;i++){ellipse(px-r*i*1.35,py+r*i*.1,r*(.8-i*.13),r*(.8-i*.13),'#f3ad76',null);}ctx.restore();}
+  local(px,py,r/10,held?playMotion.shake*.5:t*(q.kind==='keepups'?9:15),1,()=>{ellipse(0,0,10,10,grad(-10,10,['#ffad78','#e96a4d','#ba3c43']),'#853746',.85);path('M-9 -3 Q-1 -8 8 -5 Q11 0 8 4 Q0 -1 -9 4Z','#f9e1a2','#cba451',.55);ellipse(-3,-5,2.5,1.2,'#fff5d0',null);});
   ctx.restore();
-  window.playPose={species,kind:q.kind,phase,x:px,y:py,mouthX:mouth.x,mouthY:mouth.y,lift:playLift,shake:playMotion.shake,scrunch:playMotion.scrunch,flutter:playMotion.flutter};
+  window.playPose={species,kind:q.kind,phase,x:px,y:py,mouthX:mouth.x,mouthY:mouth.y,lift:playLift,shake:playMotion.shake,scrunch:playMotion.scrunch,flutter:playMotion.flutter,header:playMotion.header,kick:playMotion.kick,crownY:playCrown?.y??null};
  }
  window.shakePose={active:shaking,phase:shakeT,amplitude:shakeEnv,remaining};
  window.reactionEffects={state:activeName,flight:struck&&t<.27,splatter:struck&&t>=.27&&t<.88,hearts:petting&&t>.23&&t<2.9,playToy:!!playMotion&&t<playMotion.q.end,sleepZ:sleeping,snow:remaining};
@@ -1577,7 +1588,7 @@ function drawBird(){
  const bob=residentIdleCapture?Math.sin(cycle)*1.2:action==='idle'&&!gardenIdleCapture?Math.sin(elapsed*2)*.65:0;
  const originY=groundY-lift+bob-playLift;
  const headN=coords.Head,neckN=coords.Neck,headRest=birdRest.Head,neckRest=birdRest.Neck;
- const headShift=(headN&&neckN&&headRest&&neckRest?Math.max(-3,Math.min(3,((headN.x-neckN.x)-(headRest.x-neckRest.x)*holder.scale.x)*scale/birdScale)):0)+(playMotion?(-9*playMotion.dip+8*playMotion.flick):0);
+ const headShift=(headN&&neckN&&headRest&&neckRest?Math.max(-3,Math.min(3,((headN.x-neckN.x)-(headRest.x-neckRest.x)*holder.scale.x)*scale/birdScale)):0)+(playMotion?(-4*playMotion.dip+8*playMotion.flick):0);
  const wingMotion=side=>{const q=rots['Wing_'+side],r=birdRestQ['Wing_'+side];const diff=q&&r?q.angleTo(r):0;return Math.min(1.15,diff*.68)+(residentIdleCapture?.08*Math.sin(cycle+(side==='L'?0:1.4)):0)+(shaking?.23*shakeWave(side==='L'?0:1.4):0)+(struck?.37*flinch:petting?.16*delight*(1+Math.sin(t*8+(side==='L'?0:1))):0)+(action==='assist'?.23+.20*Math.sin(elapsed*9):action==='call'?.13*Math.sin(elapsed*6):0)+(playMotion?playMotion.flutter*(species==='owl'?.58+.48*Math.sin(t*18):.3+.24*Math.sin(t*13)):0);};
  const eyePal=owl?['#d0a066','#a97536','#694621']:['#9ec0d5','#6591aa','#39586c'];
  const dark=furColors(owl?['#eee9e2','#d1d2d1','#a2a8ac']:['#59616d','#3d4653','#272e3a']);
@@ -1585,17 +1596,18 @@ function drawBird(){
  ellipse(posX,groundY+2*ps,28*ps,4.5*ps,'#48647822',null);
  local(posX,originY,birdScale,reactionLean,1,()=>{
   const coat=grad(-100,0,dark),gold=grad(-16,5,['#ffe0a1','#e7a74d','#b77737']);
-  const bodyY=-45+crouch+(playMotion?5*playMotion.dip:0),wingY=-55+crouch,headY=-84+crouch+(playMotion?playMotion.dip*(owl?9:17):0);
+  const bodyY=-45+crouch+(playMotion?5*playMotion.dip:0),wingY=-55+crouch,headY=-84+crouch+(playMotion?playMotion.dip*5-playMotion.header*7:0);
   function wing(s){ctx.save();ctx.translate(s*26,wingY);ctx.scale(s,1);ctx.rotate(-wingMotion(s<0?'R':'L')+(playMotion&&owl&&s===1?.45*playMotion.flick:0));if(playMotion&&owl&&s===1){const m=ctx.getTransform();playWing={x:(m.a*20+m.c*24+m.e)/dpr,y:(m.b*20+m.d*24+m.f)/dpr};}const wingFill=grad(-8,44,dark);if(owl){coatPath('M-5 -7 C7 -12 16 -4 19 10 Q28 25 24 33 Q21 36 17 29 Q20 38 15 41 Q11 42 7 34 Q8 43 3 43 Q-2 38 -5 25 Q-13 7 -5 -7Z',wingFill,'#56545a',1.4);path('M6 4 Q17 12 17 21 M3 14 Q13 22 11 30 M0 22 Q7 28 6 34',null,'#a0a4a9',1.1);}else coatPath('M-5 -7 C8 -12 15 -1 18 13 Q24 30 17 37 Q12 40 6 28 Q-6 11 -5 -7Z',wingFill,'#30343d',1.4);ctx.restore();}
   wing(-1);wing(1);
   local(0,bodyY,1,0,1,()=>{coatPath(owl?'M0 -33 Q-29 -33 -32 -6 Q-39 24 -18 34 Q0 44 18 34 Q39 24 32 -6 Q29 -33 0 -33Z':'M0 -35 Q-26 -35 -32 -9 Q-42 21 -26 32 Q0 43 26 32 Q42 21 32 -9 Q26 -35 0 -35Z',coat,'#3d3c42',1.6);
    coatPath('M0 -26 Q-24 -26 -25 -4 Q-29 24 -14 29 Q0 36 14 29 Q29 24 25 -4 Q24 -26 0 -26Z',grad(-27,34,['#fffdf8','#f5f0e8','#dddfe0']),null);
    if(owl){for(const y of [-8,6,20])for(const x of [-11,0,11])path('M'+(x-4)+' '+y+' q4 5 8 0',null,'#b8b8bc',.9);}coatDetails(29,32);drawBodywear(species);
   });
-  for(const s of [-1,1]){const foot=coords[s<0?'Foot_R':'Foot_L'],rest=birdRest[s<0?'Foot_R':'Foot_L'];const dy=foot&&H&&rest&&ref?Math.max(-5,Math.min(4,((foot.y-H.y)-(rest.y-ref.y)*holder.scale.x)*-scale/birdScale)):0;ctx.save();ctx.translate(s*13+(playMotion&&!owl&&s===1?16*playMotion.flick:0),dy-(playMotion&&!owl&&s===1?5*playMotion.flick:0));if(playMotion&&!owl&&s===1){const m=ctx.getTransform();playFoot={x:(m.a*8+m.e)/dpr,y:(m.b*8+m.f)/dpr};}path(owl?'M-11 -4 Q-10 -12 0 -9 Q10 -11 11 -3 Q11 1 5 1 Q2 3 0 1 Q-3 3 -5 1 Q-11 2 -11 -4Z':'M-13 -3 Q-14 -9 -6 -11 Q0 -13 6 -10 Q14 -9 13 -2 Q8 3 0 1 Q-9 3 -13 -3Z',gold,'#84542f',1.3);path('M-4 -3 v3 M4 -3 v3',null,'#bb8040',.85);ctx.restore();}
+  for(const s of [-1,1]){const foot=coords[s<0?'Foot_R':'Foot_L'],rest=birdRest[s<0?'Foot_R':'Foot_L'];const dy=foot&&H&&rest&&ref?Math.max(-5,Math.min(4,((foot.y-H.y)-(rest.y-ref.y)*holder.scale.x)*-scale/birdScale)):0;ctx.save();ctx.translate(s*13+(playMotion&&s===1?7*playMotion.kick:0),dy-(playMotion&&s===1?15*playMotion.kick:0));if(playMotion&&s===1){const m=ctx.getTransform();playFoot={x:(m.a*0+m.c*(-9)+m.e)/dpr,y:(m.b*0+m.d*(-9)+m.f)/dpr};}path(owl?'M-11 -4 Q-10 -12 0 -9 Q10 -11 11 -3 Q11 1 5 1 Q2 3 0 1 Q-3 3 -5 1 Q-11 2 -11 -4Z':'M-13 -3 Q-14 -9 -6 -11 Q0 -13 6 -10 Q14 -9 13 -2 Q8 3 0 1 Q-9 3 -13 -3Z',gold,'#84542f',1.3);path('M-4 -3 v3 M4 -3 v3',null,'#bb8040',.85);ctx.restore();}
   
   drawBodyCollar(0,headY+neckFit[species].jaw-2,1,species);
   local(headShift,headY,1,tilt,1,()=>{
+   if(playMotion){const m=ctx.getTransform(),top=custom.dress&&custom.dress!=='none'?-43:-34;playCrown={x:(m.c*top+m.e)/dpr,y:(m.d*top+m.f)/dpr};}
    const fur=grad(-32,32,dark),mask=grad(-26,31,['#fffdf8','#f7f2e9','#dadddf']);
    if(owl){path(styledHead('M0 -32 Q-23 -35 -32 -19 Q-44 0 -32 20 Q-20 34 0 33 Q20 34 32 20 Q44 0 32 -19 Q23 -35 0 -32Z','owl'),fur,'#55535a',1.6);
     path('M0 -17 Q-16 -33 -29 -15 Q-39 0 -23 18 Q-13 30 0 23 Q13 30 23 18 Q39 0 29 -15 Q16 -33 0 -17Z',mask,'#a3a3a6',1);
