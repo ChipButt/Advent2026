@@ -1505,7 +1505,7 @@ avatarDialog.addEventListener("close",()=>{clearTimeout(avatarAutoTimer);avatarA
 function openAvatarEditor(){
  if(!window.ElfAvatar||(!workshop&&(!state.session||state.profile?.id!==state.session.user?.id)))return;
  avatarEditOwner=workshop?"workshop":state.session.user.id;avatarEditBusy=false;avatarEditClosing=false;avatarEditNonce++;clearTimeout(avatarAutoTimer);avatarAutoPending=null;avatarAutoFlight=null;avatarAutoChanged=false;avatarAutoSaved=avatarConfigKey(workshop?workshopAvatar:state.profile?.avatar_config);
- avatarDialog.innerHTML='<div class="avatar-dialog-head"><h2>Edit My Elf</h2><button type="button" class="secondary" id="avatarClose">Close</button></div><iframe id="avatarFrame" title="Elf avatar dressing room" src="./assets/elf-avatar/index.html?v=22-rounded-joints'+(avatarAutosave()?'&autosave=1':'')+(conf.isolated&&avatarAutosave()?'&workshopToolbar=1':'')+'"></iframe>';
+ avatarDialog.innerHTML='<div class="avatar-dialog-head"><h2>Edit My Elf</h2><button type="button" class="secondary" id="avatarClose">Close</button></div><iframe id="avatarFrame" title="Elf avatar dressing room" src="./assets/elf-avatar/index.html?v=23-ice-categories'+(avatarAutosave()?'&autosave=1':'')+(conf.isolated&&avatarAutosave()?'&workshopToolbar=1':'')+'"></iframe>';
  avatarEditFrame=$("avatarFrame");$("avatarClose").onclick=closeAvatarEditor;if(avatarAutosave())avatarDialog.show();else avatarDialog.showModal();
 }
 window.addEventListener("message",async e=>{
