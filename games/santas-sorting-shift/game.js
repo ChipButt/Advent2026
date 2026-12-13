@@ -33,7 +33,7 @@ function layoutBins(){
  const ids=activeBins(game.level);
  const order=ids.map(id=>catalogue.find(b=>b.id===id));
  // Stable positions throughout each run: newly opened bays are appended.
- binList=order.map((b,i)=>({...b,x:10+(i%3)*116,w:108,y:ids.length>3?342+Math.floor(i/3)*85:385,h:ids.length>3?77:112}));
+ binList=order.map((b,i)=>({...b,x:10+(i%3)*116,w:108,y:342+Math.floor(i/3)*85,h:77}));
 }
 const giftColors=["red","blue","green","orange","yellow","lightBlue"];
 const giftImages=giftColors.map(name=>{const im=new Image();im.src="../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_"+name+".png";return im;});
@@ -381,7 +381,7 @@ function beginDrag(e,kind="pointer"){
  drag={
   id:best.id,pointer:kind==="pointer"?e.pointerId:null,
   kind:kind==="mouse"||e.pointerType==="mouse"?"mouse":"touch",
-  x:p.x,y:p.y,pointerX:p.x,pointerY:p.y,
+  x:eventMode?best.x:p.x,y:eventMode?best.y:p.y,pointerX:p.x,pointerY:p.y,
   dx:p.x-best.x,dy:p.y-best.y
  };
  // A desktop browser can abandon pointer capture during a mouse drag.
@@ -412,8 +412,10 @@ function drop(e,cancelled=false,mouseFallback=false){
  const p=worldPoint(e);
  // Desktop release position takes precedence over the off-centre item.
  // Retain the item's centre as a fallback for touch and mouse grabs.
+ // In managed events only the actual release can determine the drop; a stale
+ // move event must never sort into a crate the player has moved away from.
  const b=!cancelled&&(binAt(p.x,p.y)||binAt(p.x-d.dx,p.y-d.dy)
-   ||binAt(d.pointerX,d.pointerY)||binAt(d.x,d.y));
+   ||(!eventMode&&(binAt(d.pointerX,d.pointerY)||binAt(d.x,d.y))));
  if(d.pointer!==null){
   try{if(canvas.hasPointerCapture?.(d.pointer))canvas.releasePointerCapture(d.pointer);}catch(_){}
  }
