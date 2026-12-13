@@ -3050,7 +3050,13 @@ async function boot(){
   }catch(_){resetEarlyAccess();state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderStandings();renderClubhouseEvent();void refreshHomeBoards(true);showWelcomeOrSignIn();}
   })();
  }
- void eventsPromise.then(()=>{const open=state.events.filter(e=>e.is_published&&isOpen(e.day)&&getGame(e.game_key));const preferred=workshop?open.slice(0,2):open.slice(-2);for(const e of preferred)prewarmGame(getGame(e.game_key));});
+ void eventsPromise.then(()=>{
+  // The isolated Village has substantial initial artwork and account work.
+  // Warm tutorials only when the Events tab is actually entered or targeted.
+  if(conf.isolated)return;
+  const open=state.events.filter(e=>e.is_published&&isOpen(e.day)&&getGame(e.game_key));
+  const preferred=workshop?open.slice(0,2):open.slice(-2);for(const e of preferred)prewarmGame(getGame(e.game_key));
+ });
  if(workshop){
   let seenOpening=false;try{seenOpening=localStorage.getItem(introCompleteKey)==="1";}catch(e){}
   if(!seenOpening&&!document.querySelector("dialog[open]")){introReplay=false;setIntroStage(false);welcomeDialog.showModal();}
