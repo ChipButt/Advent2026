@@ -22,7 +22,7 @@
     <div class="stat life-stat"><span>CHANCES</span><strong id="lives">♥ ♥ ♥</strong></div>
   </section>
   <section class="playboard">
-    <canvas id="world" width="360" height="540" aria-label="Animated Santa's workshop conveyor game. Drag gifts to the GIFT crate, coal to COAL, and glowing Express presents to EXPRESS when unlocked."></canvas>
+    <canvas id="world" width="360" height="540" aria-label="Animated Santa's workshop conveyor game. Match parcel types, not colours, to the six sorting bays."></canvas>
     <div class="game-toast" id="toast" aria-live="polite"></div>
     <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
       <section class="menu-card">
@@ -33,7 +33,7 @@
           <img src="../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_blue.png" alt="">
         </div>
         <h2 id="overlayTitle">THE <em>CHRISTMAS</em><br>RUSH IS ON!</h2>
-        <p id="menuText">Presents and coal are pouring down Santa's conveyor. Grab each parcel and drag it into the right bin before it gets away.</p>
+        <p id="menuText">Match the parcel type, not the colour. All ordinary wrapped presents go in PRESENTS.</p>
         <div class="menu-stats" id="menuStats"><div><small>12</small><span>SHIFTS</span></div><div><small>3</small><span>CHANCES</span></div><div><small id="bestMenu">0</small><span>BEST SCORE</span></div></div>
         <button class="action-button primary" id="primaryButton" type="button">START SHIFT 01 <span>➜</span></button>
         <button class="action-button secondary" id="secondaryButton" type="button">HOW TO PLAY</button>
@@ -50,6 +50,6 @@
   <div class="sr-only" id="announce" aria-live="polite"></div>
 </main>
 <script src="engine.js?v=event13-4"></script>
-<script src="game.js?v=event13-5"></script>
+<script src="game.js?v=event13-live-v4-parcels-guide-1"></script>
 </body>
 </html>
