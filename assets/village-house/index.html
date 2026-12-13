@@ -710,17 +710,17 @@ window.addEventListener("resize",syncSharedHeroHeight);
 function syncCottageHero(visible){syncSharedHeroHeight();document.documentElement.classList.toggle('cottage-home',visible);const external=parent!==window&&new URLSearchParams(location.search).get('parentHero')==='1';document.documentElement.classList.toggle('parent-cottage-hero',external&&visible);if(external){let synced=false;try{synced=parent.ElfVillageCottageHero?.(window,visible)===true;}catch{}if(!synced)parent.postMessage({type:'elf-village-request',method:'cottage-hero',visible},location.origin);}}
 function placeShopBack(){const nav=$('shopVisitNav'),back=$('zoomBack');$('cottageVisitNav').hidden=true;nav.append(back);nav.hidden=false;back.hidden=false;$('adoptionRefresh').hidden=true;}
 $('adoptionRefresh').onclick=()=>{if(villageMode==='shop'&&shopDepartment==='adoption'&&villageStoreFrame&&!$('adoptionRefresh').disabled){$('adoptionRefresh').disabled=true;villageStoreFrame.contentWindow.postMessage({type:'elf-companion-refresh'},location.origin);}};
-function placeCottageBack(belowHero){$('shopVisitNav').hidden=true;$('adoptionRefresh').hidden=true;const nav=$('cottageVisitNav'),back=$('zoomBack'),controls=document.querySelector('.titlebar .hero-controls');if(belowHero){if(back.parentElement!==nav)nav.append(back);}else if(back.parentElement!==controls){controls.prepend(back);}nav.hidden=!belowHero;}
+function placeCottageBack(){ $('shopVisitNav').hidden=true;$('adoptionRefresh').hidden=true;const nav=$('cottageVisitNav'),back=$('zoomBack'),controls=document.querySelector('.titlebar .hero-controls');if(back.parentElement!==controls)controls.prepend(back);nav.hidden=true;}
 function syncCottageScreenHero(){
  const own=current==='me',overview=!zoomZone,externalOverview=own&&overview;
  syncCottageHero(externalOverview);
  document.documentElement.classList.toggle('cottage-arena',!externalOverview);
  const title=zoomZone==='snow'?'Snowball Arena':zoomZone==='house'?(own?'Decorate Your Cottage':'Cottage'):zoomZone==='tree'?(own?'Decorate Your Tree':'Christmas Tree'):names[current];
- const back=$('zoomBack');placeCottageBack(!own&&overview);$('title').textContent=title;back.hidden=externalOverview;back.disabled=false;
+ const back=$('zoomBack');placeCottageBack();$('title').textContent=title;back.hidden=externalOverview;back.disabled=false;
  const destination=overview?'Players’ Accommodation':own?'My Cottage':'Cottage';
  back.textContent='‹ '+destination;back.setAttribute('aria-label','Back to '+destination);$('directory').hidden=true;syncSharedHeroHeight();
 }
-function setVillageHero(kind){placeCottageBack(false);if(kind){document.documentElement.classList.remove('cottage-arena');syncCottageHero(false);}const hero=$("villageHero"),bar=document.querySelector(".titlebar");if(kind){hero.append(bar);}else{$("villagePage").before(bar);}hero.hidden=!kind;hero.dataset.hero=kind;syncSharedHeroHeight();}
+function setVillageHero(kind){placeCottageBack();if(kind){document.documentElement.classList.remove('cottage-arena');syncCottageHero(false);}const hero=$("villageHero"),bar=document.querySelector(".titlebar");if(kind){hero.append(bar);}else{$("villagePage").before(bar);}hero.hidden=!kind;hero.dataset.hero=kind;syncSharedHeroHeight();}
 const previousShow=showVillage;
 showVillage=function(view){if(view!=='companion')companionEditFromCottage=false;if(zoomZone)exitZoom();if(view!=="shop"){basketFromMenu=false;shopDepartment="";retailSelected=null;basketOpen=false;tryOn=false;}villageStoreFrame?.remove();villageStoreFrame=null;$("villageContent").style.padding="";setVillageHero(view);previousShow(view);};
 let requestedVillageAction=new URLSearchParams(location.search).get("start")==="cottage"?"cottage":"map";
