@@ -84,14 +84,15 @@ const careSteps=[
  c('Choose a different available wardrobe item.','#customiser [data-look]:not([aria-pressed="true"]):not(:disabled)','',{unavailable:'No other owned option is available here. Browse accessories in the General Store.'}),
  done('Well done! Your companion keeps its own appearance, and you can change its wardrobe whenever you like.')
 ];
-const avatarSteps=[
- a('Return to the main wardrobe categories.','#navBack','',{skipIf:()=>!visible(q('#navBack',avatarDoc()||document))}),
- a('Open Hair in the Elf Editor.','#tabs [data-group="hair"]'),
- a('Choose a different hairstyle.','#choices .choice:not(.selected)'),
- a('Choose a hair colour.','#inlineColours .colour-choice:not(.selected)'),
- a('Tap the back arrow to return to the main wardrobe.','#navBack'),
- done('Your new look is ready. Changes are saved using the usual Elf Editor rules.')
-];
+const avatarBack=()=>a('Return to the main wardrobe categories.','#navBack','',{skipIf:()=>!visible(q('#navBack',avatarDoc()||document))});
+const avatarFace=[avatarBack(),a('Open Face to customise your features.','#tabs [data-group="face"]'),a('Choose Features to see face shape, skin tone, ears and freckles.','#tabs [data-section="features"]'),a('Choose a face shape.','#choices .choice:not(.selected)'),a('Open Eyes to explore eye shape, colour and lashes.','#tabs [data-section="eyes"]'),a('Try a different eye shape.','#choices .choice:not(.selected)')];
+const avatarHair=[avatarBack(),a('Open Hair.','#tabs [data-group="hair"]'),a('Choose a hairstyle.','#choices .choice:not(.selected)'),a('Choose a hair colour.','#inlineColours .colour-choice:not(.selected)')];
+const avatarBody=[avatarBack(),a('Open Body to customise your elf’s proportions.','#tabs [data-group="body"]'),a('Choose Height.','#tabs [data-cat="height"]'),a('Choose a height.','#choices .choice:not(.selected)'),a('Open Build to adjust the body shape.','#tabs [data-cat="build"]')];
+const avatarClothes=[avatarBack(),a('Open Clothing. Tops, bottoms, full outfits, footwear and hats are here.','#tabs [data-group="wardrobe"]'),a('Open Tops.','#tabs [data-section="tops"]'),a('Choose a top from your available wardrobe.','#choices .choice:not(.selected)'),a('Open Hats to browse your headwear.','#tabs [data-section="hats"]')];
+const avatarAccessories=[avatarBack(),a('Open Accessories for eyewear, jewellery and held items.','#tabs [data-group="accessories"]'),a('Open Eyewear.','#tabs [data-section="eyewear"]'),a('Choose a pair of glasses or None.','#choices .choice:not(.selected)'),a('Open Jewellery to browse earrings.','#tabs [data-section="earrings"]'),a('Open Held items to browse the items your elf can carry.','#tabs [data-section="held"]')];
+const avatarBackdrop=[avatarBack(),a('Open Backdrop.','#tabs [data-group="backdrop"]'),a('Choose Backdrop to browse scenes for your elf.','#tabs [data-cat="bg"]'),a('Choose a backdrop.','#choices .choice:not(.selected)')];
+const avatarFinish=()=>done('Your changes save automatically in Workshop. You can use Randomise or Reset, return to My Cottage, or visit the General Store for more clothing.');
+const avatarSteps=[...avatarFace,...avatarHair,...avatarBody,...avatarClothes,...avatarAccessories,...avatarBackdrop,avatarBack(),avatarFinish()];
 const itemBasketSteps=[
  v('Choose Add to basket. This does not spend your snowballs.','#villageContent .retail-detail button','Add to basket',{skipIf:()=>!![...(villageDoc()?.querySelectorAll('#villageContent .retail-detail button')||[])].find(e=>norm(e.textContent)==='in basket'),unavailable:'This item is already owned or cannot be added to the basket. Choose another item.'}),
  v('Open Basket to review your item.','#villageContent .retail-header-controls button','Basket'),
@@ -120,7 +121,7 @@ const routes={
  standings:[route('View the overall leaderboard',[m('Tap Overall Leaderboard.','.workshop-standing-menu button','Overall Leaderboard'),m('Tap Back to Standings.','#standingsView .workshop-hero-back'),done('You can check your overall championship position at any time.')]),route('Explore event leaderboards',[m('Tap Event Leaderboards.','.workshop-standing-menu button','Event Leaderboards'),m('Choose an event.','#leaderboardEvents .active-day:not(:disabled)'),done('The selected event leaderboard is now open.')]),route('Explore personal awards',[m('Tap Personal Awards.','#elfAwardsEntry'),m('Choose any award to see what you need to achieve.','#awardContent .award-tile'),m('Close the award details.','#awardDetailClose'),done('Grey awards are still to achieve. Earned awards are shown in full colour.')])],
  awards:[route('Explore my awards',[m('Tap an award to inspect its requirements.','#awardContent .award-tile'),m('Close the award details.','#awardDetailClose'),done('You can open any badge to check your progress.')])],
  profile:[route('Find my settings',[m('Tap Settings.','#profileSettingsToggle','',{skipIf:()=>visible($('profileSettingsPanel'))}),m('Tap Change Name.','#profileNameToggle','',{skipIf:()=>visible($('profileNameDetails'))}),done('Your name can be edited here. Save only if you want to change it.')]),route('Edit my elf',[m('Tap Edit My Elf.','#editElfAvatar'),...avatarSteps])],
- avatar:[route('Change my hairstyle',avatarSteps)],
+ avatar:[route('Customise my elf',avatarSteps),route('Change my face',[...avatarFace,avatarBack(),avatarFinish()]),route('Change my hairstyle',[...avatarHair,avatarBack(),avatarFinish()]),route('Change my body',[...avatarBody,avatarBack(),avatarFinish()]),route('Change my clothing',[...avatarClothes,avatarBack(),avatarFinish()]),route('Choose accessories',[...avatarAccessories,avatarBack(),avatarFinish()]),route('Choose a backdrop',[...avatarBackdrop,avatarBack(),avatarFinish()])],
  snow:[route('Learn about aiming',[done('Drag from the snowball to aim and release at the crosshair. Each real throw uses one snowball. A separate no-cost interactive throwing tutorial is not available yet.')])],
  snowball:[route('Learn about aiming',[done('Choose a competitor, drag to aim and release. Each real throw costs one snowball. A separate training arena is not available yet.')])]
 };
