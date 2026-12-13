@@ -1465,11 +1465,32 @@ function avatarName(row){return '<span class="avatar-name">'+portraitMarkup(row.
 let workshopAvatar=null;try{workshopAvatar=JSON.parse(localStorage.getItem("elflympics-workshop-avatar-v1")||"null");}catch(_){}
 const avatarDialog=document.createElement("dialog");avatarDialog.id="elfAvatarDialog";avatarDialog.className="avatar-dialog";document.body.append(avatarDialog);
 let avatarEditOwner=null,avatarEditFrame=null,avatarEditBusy=false,avatarEditNonce=0,avatarEditClosing=false;
+let avatarAutoTimer=0,avatarAutoPending=null,avatarAutoFlight=null,avatarAutoSaved=null,avatarAutoChanged=false;
+const avatarAutosave=()=>!!conf.isolated;
+function avatarConfigKey(raw){return JSON.stringify(ElfAvatar.normalize(raw));}
+function queueAvatarAutosave(raw,owner,nonce){if(!avatarAutosave()||avatarEditClosing||!avatarDialog.open||avatarEditNonce!==nonce)return;avatarAutoPending=ElfAvatar.normalize(raw);clearTimeout(avatarAutoTimer);avatarAutoTimer=setTimeout(()=>{void flushAvatarAutosave(owner,nonce);},750);}
+async function flushAvatarAutosave(owner,nonce){
+ if(!avatarDialog.open||avatarEditNonce!==nonce||avatarEditOwner!==owner||avatarEditClosing)return;
+ if(avatarAutoFlight||avatarEditBusy){clearTimeout(avatarAutoTimer);avatarAutoTimer=setTimeout(()=>{void flushAvatarAutosave(owner,nonce);},300);return;}
+ const config=avatarAutoPending;avatarAutoPending=null;if(!config||avatarConfigKey(config)===avatarAutoSaved)return;
+ const flight=persistAvatar(config,owner,nonce,true);avatarAutoFlight=flight;try{await flight;}finally{if(avatarAutoFlight===flight)avatarAutoFlight=null;}
+ if(avatarAutoPending&&!avatarEditClosing&&avatarDialog.open&&avatarEditNonce===nonce){clearTimeout(avatarAutoTimer);avatarAutoTimer=setTimeout(()=>{void flushAvatarAutosave(owner,nonce);},300);}
+}
+function refreshAfterAvatarEdit(){updateAuthUI();renderStandings();void winterRefresh(true);void refreshHomeBoards(true);}
 async function closeAvatarEditor(){
- if(avatarEditBusy||avatarEditClosing||!avatarDialog.open)return;
+ if((avatarEditBusy&&!avatarAutoFlight)||avatarEditClosing||!avatarDialog.open)return;
  const owner=avatarEditOwner,nonce=avatarEditNonce;
  let snap;try{snap=avatarEditFrame?.contentWindow?.ElfAvatarEditor?.snapshot();}catch(_){}
  if(snap?.flagDraft){avatarEditClosing=true;let discard=false;try{discard=await ElfConfirm.ask({title:"Unsaved team flag",message:"Discard the unfinished flag design?",accept:"Discard",cancel:"Keep Editing",danger:true});}finally{avatarEditClosing=false;}if(!discard||!avatarDialog.open||avatarEditNonce!==nonce||avatarEditOwner!==owner)return;try{avatarEditFrame?.contentWindow?.ElfAvatarEditor?.discardFlagDraft();snap=avatarEditFrame?.contentWindow?.ElfAvatarEditor?.snapshot();}catch(_){}}
+ if(avatarAutosave()){
+  avatarEditClosing=true;clearTimeout(avatarAutoTimer);avatarAutoPending=null;const back=$("avatarClose");if(back)back.disabled=true;
+  try{if(avatarAutoFlight)await avatarAutoFlight;if(!avatarDialog.open||avatarEditNonce!==nonce||avatarEditOwner!==owner)return;
+   // Re-read after a save in flight; the most recent choice always wins.
+   for(;;){snap=avatarEditFrame?.contentWindow?.ElfAvatarEditor?.snapshot();if(!snap||avatarConfigKey(snap.config)===avatarAutoSaved)break;if(!await persistAvatar(snap.config,owner,nonce,true))return;if(!avatarDialog.open||avatarEditNonce!==nonce)return;}
+   const changed=avatarAutoChanged;avatarDialog.close();if(changed)refreshAfterAvatarEdit();
+  }catch(err){toast(err.message||"Unable to save your elf. Please try again.");}
+  finally{avatarEditClosing=false;if($("avatarClose"))$("avatarClose").disabled=false;}return;
+ }
  if(!snap?.dirty){avatarDialog.close();return;}
  avatarEditClosing=true;
  try{
@@ -1480,11 +1501,11 @@ async function closeAvatarEditor(){
  }finally{avatarEditClosing=false;}
 }
 avatarDialog.addEventListener("cancel",e=>{e.preventDefault();void closeAvatarEditor();});
-avatarDialog.addEventListener("close",()=>{avatarEditNonce++;avatarEditOwner=null;avatarEditFrame=null;avatarDialog.replaceChildren();});
+avatarDialog.addEventListener("close",()=>{clearTimeout(avatarAutoTimer);avatarAutoPending=null;avatarAutoFlight=null;avatarAutoSaved=null;avatarAutoChanged=false;avatarEditNonce++;avatarEditOwner=null;avatarEditFrame=null;avatarDialog.replaceChildren();});
 function openAvatarEditor(){
  if(!window.ElfAvatar||(!workshop&&(!state.session||state.profile?.id!==state.session.user?.id)))return;
- avatarEditOwner=workshop?"workshop":state.session.user.id;avatarEditBusy=false;avatarEditClosing=false;avatarEditNonce++;
- avatarDialog.innerHTML='<div class="avatar-dialog-head"><h2>Edit My Elf</h2><button type="button" class="secondary" id="avatarClose">Close</button></div><iframe id="avatarFrame" title="Elf avatar dressing room" src="./assets/elf-avatar/index.html?v=18-wardrobe-labels"></iframe>';
+ avatarEditOwner=workshop?"workshop":state.session.user.id;avatarEditBusy=false;avatarEditClosing=false;avatarEditNonce++;clearTimeout(avatarAutoTimer);avatarAutoPending=null;avatarAutoFlight=null;avatarAutoChanged=false;avatarAutoSaved=avatarConfigKey(workshop?workshopAvatar:state.profile?.avatar_config);
+ avatarDialog.innerHTML='<div class="avatar-dialog-head"><h2>Edit My Elf</h2><button type="button" class="secondary" id="avatarClose">Close</button></div><iframe id="avatarFrame" title="Elf avatar dressing room" src="./assets/elf-avatar/index.html?v=19-autosave'+(avatarAutosave()?'&autosave=1':'')+'"></iframe>';
  avatarEditFrame=$("avatarFrame");$("avatarClose").onclick=closeAvatarEditor;avatarDialog.showModal();
 }
 window.addEventListener("message",async e=>{
@@ -1492,7 +1513,8 @@ window.addEventListener("message",async e=>{
  const owner=avatarEditOwner,nonce=avatarEditNonce;const valid=()=>avatarDialog.open&&avatarEditNonce===nonce&&(workshop?owner==="workshop":state.session?.user?.id===owner);
  if(!valid())return;
  const reply=data=>avatarEditFrame?.contentWindow?.postMessage(data,location.origin);
- if(e.data?.type==="elf-avatar-ready"){let wardrobeInventory=null;if(conf.isolated&&!workshop){try{const shop=await api("rpc/elf_village_shop",{method:"POST",body:{},expectedOwner:owner});wardrobeInventory=shop?.inventory||{};}catch(err){wardrobeInventory={};toast("Wardrobe could not load. Reopen the editor to try again.");}}if(valid())reply({type:"elf-avatar-init",config:workshop?workshopAvatar:state.profile?.avatar_config,teamFlag:activeTeamFlag(),wardrobeInventory});return;}
+ if(e.data?.type==="elf-avatar-ready"){let wardrobeInventory=null;if(conf.isolated&&!workshop){try{const shop=await api("rpc/elf_village_shop",{method:"POST",body:{},expectedOwner:owner});wardrobeInventory=shop?.inventory||{};}catch(err){wardrobeInventory={};toast("Wardrobe could not load. Reopen the editor to try again.");}}if(valid())reply({type:"elf-avatar-init",config:workshop?workshopAvatar:state.profile?.avatar_config,teamFlag:activeTeamFlag(),wardrobeInventory,autosave:avatarAutosave()});return;}
+ if(e.data?.type==="elf-avatar-change"){queueAvatarAutosave(e.data.config,owner,nonce);return;}
  if(e.data?.type==="elf-team-request"){
   const {id,action,payload}=e.data;if(!Number.isSafeInteger(id)||!["current","browse","create","update","fly","join","leave"].includes(action)||avatarEditBusy||avatarEditClosing){reply({type:"elf-team-result",id,ok:false,error:"Team flag editor is busy."});return;}
   const write=!["current","browse"].includes(action);if(write){avatarEditBusy=true;$("avatarClose").disabled=true;}
@@ -1501,16 +1523,16 @@ window.addEventListener("message",async e=>{
  if(e.data?.type!=="elf-avatar-save"||avatarEditBusy||avatarEditClosing)return;
  await persistAvatar(e.data.config,owner,nonce);
 });
-async function persistAvatar(raw,owner,nonce){
+async function persistAvatar(raw,owner,nonce,auto=false){
  const valid=()=>avatarDialog.open&&avatarEditNonce===nonce&&(workshop?owner==="workshop":state.session?.user?.id===owner);
- if(!valid()||avatarEditBusy)return;
+ if(!valid()||avatarEditBusy)return false;
  const reply=data=>avatarEditFrame?.contentWindow?.postMessage(data,location.origin);
- avatarEditBusy=true;$("avatarClose").disabled=true;
+ avatarEditBusy=true;if(!auto||avatarEditClosing)$("avatarClose").disabled=true;
  try{
   const config=ElfAvatar.normalize(raw);
   if(workshop){workshopAvatar=config;try{localStorage.setItem("elflympics-workshop-avatar-v1",JSON.stringify(config));}catch(_){}}
   else{
-   const data=await api("profiles?id=eq."+encodeURIComponent(owner)+"&select=id,display_name,avatar_config",{method:"PATCH",body:{avatar_config:config},prefer:"return=representation"});
+   const data=await api("profiles?id=eq."+encodeURIComponent(owner)+"&select=id,display_name,avatar_config",{method:"PATCH",body:{avatar_config:config},prefer:"return=representation",expectedOwner:owner});
    if(!valid())return;
    if(!Array.isArray(data)||data.length!==1||data[0].id!==owner)throw Error("Your avatar could not be saved. Please try again.");
    profileRevision++;state.profile={...(state.profile?.id===owner?state.profile:{}),...data[0]};
@@ -1519,9 +1541,10 @@ async function persistAvatar(raw,owner,nonce){
    homeBoardLast=0;homeBoardSignature="";homeUnchanged=0;fullBoardLast=0;eventBoardLast=0;
   }
   if(!valid())return;
-  reply({type:"elf-avatar-result",ok:true});avatarEditBusy=false;avatarDialog.close();updateAuthUI();renderStandings();void winterRefresh(true);void refreshHomeBoards(true);toast(workshop?"Preview avatar saved on this device.":"Your elf avatar is saved.");
- }catch(err){if(valid())reply({type:"elf-avatar-result",ok:false,error:err.message||"Unable to save avatar."});}
- finally{avatarEditBusy=false;if($("avatarClose"))$("avatarClose").disabled=false;}
+  if(auto){avatarAutoSaved=avatarConfigKey(config);avatarAutoChanged=true;reply({type:"elf-avatar-result",ok:true,auto:true,config});return true;}
+  reply({type:"elf-avatar-result",ok:true,config});avatarEditBusy=false;avatarDialog.close();refreshAfterAvatarEdit();toast(workshop?"Preview avatar saved on this device.":"Your elf avatar is saved.");return true;
+ }catch(err){if(valid())reply({type:"elf-avatar-result",ok:false,auto,error:err.message||"Unable to save avatar."});return false;}
+ finally{if(avatarEditNonce===nonce){avatarEditBusy=false;if($("avatarClose")&&!avatarEditClosing)$("avatarClose").disabled=false;}}
 }
 const mainProfileKey="elflympics-main-profile-v1",previewProfileKey="elflympics-workshop-profile-v1";
 let previewProfile={name:"Elflympian",main:false};try{previewProfile={...previewProfile,...JSON.parse(localStorage.getItem(previewProfileKey)||"{}")};}catch(_){}
