@@ -68,7 +68,8 @@
         if(!item.held)item.x+=this.rule.speed*dt;
         if(this.event)item.age+=dt;
       }
-      const missing=this.items.filter(x=>(!x.held&&x.x>378)||(this.event&&x.age>409/this.rule.speed+1.2));
+      // Age is used for scoring only. A held parcel cannot leave the belt.
+      const missing=this.items.filter(x=>!x.held&&x.x>378);
       if(missing.length){
         this.items=this.items.filter(x=>!missing.includes(x));
         for(const item of missing)this.damage("miss",item);
