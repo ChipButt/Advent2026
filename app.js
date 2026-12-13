@@ -1484,7 +1484,7 @@ avatarDialog.addEventListener("close",()=>{avatarEditNonce++;avatarEditOwner=nul
 function openAvatarEditor(){
  if(!window.ElfAvatar||(!workshop&&(!state.session||state.profile?.id!==state.session.user?.id)))return;
  avatarEditOwner=workshop?"workshop":state.session.user.id;avatarEditBusy=false;avatarEditClosing=false;avatarEditNonce++;
- avatarDialog.innerHTML='<div class="avatar-dialog-head"><h2>Edit My Elf</h2><button type="button" class="secondary" id="avatarClose">Close</button></div><iframe id="avatarFrame" title="Elf avatar dressing room" src="./assets/elf-avatar/index.html?v=14-accessories"></iframe>';
+ avatarDialog.innerHTML='<div class="avatar-dialog-head"><h2>Edit My Elf</h2><button type="button" class="secondary" id="avatarClose">Close</button></div><iframe id="avatarFrame" title="Elf avatar dressing room" src="./assets/elf-avatar/index.html?v=15-owned-colours"></iframe>';
  avatarEditFrame=$("avatarFrame");$("avatarClose").onclick=closeAvatarEditor;avatarDialog.showModal();
 }
 window.addEventListener("message",async e=>{
@@ -1492,7 +1492,7 @@ window.addEventListener("message",async e=>{
  const owner=avatarEditOwner,nonce=avatarEditNonce;const valid=()=>avatarDialog.open&&avatarEditNonce===nonce&&(workshop?owner==="workshop":state.session?.user?.id===owner);
  if(!valid())return;
  const reply=data=>avatarEditFrame?.contentWindow?.postMessage(data,location.origin);
- if(e.data?.type==="elf-avatar-ready"){reply({type:"elf-avatar-init",config:workshop?workshopAvatar:state.profile?.avatar_config,teamFlag:activeTeamFlag()});return;}
+ if(e.data?.type==="elf-avatar-ready"){let wardrobeInventory=null;if(conf.isolated&&!workshop){try{const shop=await api("rpc/elf_village_shop",{method:"POST",body:{},expectedOwner:owner});wardrobeInventory=shop?.inventory||{};}catch(err){wardrobeInventory={};toast("Wardrobe could not load. Reopen the editor to try again.");}}if(valid())reply({type:"elf-avatar-init",config:workshop?workshopAvatar:state.profile?.avatar_config,teamFlag:activeTeamFlag(),wardrobeInventory});return;}
  if(e.data?.type==="elf-team-request"){
   const {id,action,payload}=e.data;if(!Number.isSafeInteger(id)||!["current","browse","create","update","fly","join","leave"].includes(action)||avatarEditBusy||avatarEditClosing){reply({type:"elf-team-result",id,ok:false,error:"Team flag editor is busy."});return;}
   const write=!["current","browse"].includes(action);if(write){avatarEditBusy=true;$("avatarClose").disabled=true;}
