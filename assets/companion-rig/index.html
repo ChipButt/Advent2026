@@ -1245,7 +1245,14 @@ function collarName(x,y,maxWidth,height,curve=0,angle=0){
  let p=-total/2;for(let i=0;i<chars.length;i++){const cx=p+widths[i]/2,ratio=cx*2/total;ctx.save();ctx.translate(cx,-curve*ratio*ratio);ctx.rotate(-ratio*curve*.05);ctx.strokeText(chars[i],0,0);ctx.fillText(chars[i],0,0);ctx.restore();p+=widths[i];}
  ctx.restore();window.collarNameDrawn={species,name};
 }
-// A collar is a short band on the upper torso, never a child of the head.
+// Use the lower neck joint, constrained to the shoulder line. No head rotation.
+function drawNeckCollar(key,sideView=false){
+ const shoulder={husky:12,fox:12,polar:11,hare:11,deer:13}[key]||12;
+ const x=sideView?neck.x+(centre.x-neck.x)*.18:centre.x+Math.max(-4*ps,Math.min(4*ps,(neck.x-centre.x)*.65));
+ const y=sideView?neck.y+5*ps:Math.max(centre.y-18*ps,Math.min(centre.y-shoulder*ps,neck.y+3*ps));
+ drawBodyCollar(x,y,ps,key,sideView);
+}
+// A collar is a short band at the base of the neck, never a child of the head.
 function drawBodyCollar(x,y,unit,key,sideView=false){
  if(!custom.neck||custom.neck==='none')return;
  const width={husky:20,fox:19,polar:25,hare:17,deer:16,penguin:24,owl:23}[key];
@@ -1260,7 +1267,7 @@ function drawBodyCollar(x,y,unit,key,sideView=false){
   const swing=shaking?shakeWave(1.7)*2:0;
   pivot(0,curve+h,swing*.12,()=>charm(swing,curve+h+(custom.neck==='scarf'?2:4)));
  });
- window.collarPose={x,y,half:w,angle:0,key,anchor:'body',fitted:true};
+ window.collarPose={x,y,half:w,angle:0,key,anchor:'neck-base',fitted:true};
 }
 function drawSnow(x,y,unit,hx=x,hy=y-32*unit,hu=unit){
  const remaining=shaking?Math.max(0,1-shakeT*1.8):snowCover;
@@ -1365,8 +1372,8 @@ function drawBird(){
    drawTreat(0,17);if(!owl){ellipse(-25,12,4,2,'#e7b3a9',null);ellipse(25,12,4,2,'#e7b3a9',null);}if(smiling){path('M-13 15 Q-10 19 -6 17 M6 17 Q10 19 13 15',null,owl?'#b49a89':'#a9755c',1.1);}furDetails(species);drawEyewear();drawHeadwear();
   });
   
-  // The upper breast is below the jaw; draw its band after the head.
-  drawBodyCollar(0,bodyY+1,1,owl?'owl':'penguin');
+  // Place the band immediately below the head on the bird's neck line.
+  drawBodyCollar(0,bodyY-2,1,owl?'owl':'penguin');
   if(skeletonVisible){const j={Hips:[0,bodyY+15],Neck:[0,headY+22],Head:[headShift,headY],Wing_L:[26,wingY],Wing_R:[-26,wingY],Leg_L:[13,-15],Leg_R:[-13,-15],Foot_L:[13,-3],Foot_R:[-13,-3],Tail_1:[0,-12],Root:[0,0],Jaw:[headShift,headY+15],Lids:[headShift,headY-2]};const ed=[['Root','Hips'],['Hips','Neck'],['Neck','Head'],['Head','Jaw'],['Head','Lids'],['Hips','Tail_1'],['Hips','Wing_L'],['Hips','Wing_R'],['Hips','Leg_L'],['Hips','Leg_R'],['Leg_L','Foot_L'],['Leg_R','Foot_R']];for(const [a,b] of ed)path('M'+j[a].join(' ')+' L'+j[b].join(' '),null,'#dca33c',1.7);for(const p of Object.values(j))ellipse(p[0],p[1],2,2,'#fff5c4','#a36920',.8);}
  });
  drawSnow(posX,originY-50*birdScale,birdScale,posX+headShift*birdScale,originY+(-84+crouch)*birdScale,birdScale);window.previewArt={species,mode:artMode,boneCount:Object.keys(birdBones).filter(n=>birdBones[n]).length,head:[posX,originY-84*birdScale],frontLeg:[posX,originY],wingL:wingMotion('L'),wingR:wingMotion('R'),lift,frontAssist:action==='assist'};
@@ -1406,8 +1413,8 @@ function drawWinterQuad(){
   path(hare?'M-6 10 Q0 6 6 10 Q7 13 0 18 Q-7 13 -6 10Z':'M-8 10 Q0 5 8 10 Q10 13 0 18 Q-10 13 -8 10Z',hare?grad(7,18,['#d89b9a','#b66f76']):grad(6,18,['#63636a','#303139']),'#58545b',1.05);ellipse(-2.3,10,2,1,'#eee8e2',null);mouth(0,20,hare?8:10,'#565158');ellipse(-27,13,3.5,2,'#e0b2aa',null);ellipse(27,13,3.5,2,'#e0b2aa',null);
   if(hare)path('M-25 14 l-10 -2 M-25 18 l-11 1 M25 14 l10 -2 M25 18 l11 1',null,'#a2a4a6',.75);furDetails(species);drawEyewear();drawHeadwear();
  });
- // Front surface of the upper torso, independent of head angle.
- drawBodyCollar(centre.x,centre.y+2*ps,ps,species);
+ // Fit the band to the lower neck, independent of head angle.
+ drawNeckCollar(species);
  return hc;
 }
 
@@ -1534,7 +1541,7 @@ path('M-8 10 Q0 5 8 10 Q10 13 0 18 Q-10 13 -8 10Z',grad(7,18,['#7a5546','#422e2c
 mouth(0,21,9,'#674632');
 ellipse(-24,13,3.8,2,'#d9a08a',null);ellipse(24,13,3.8,2,'#d9a08a',null);furDetails('deer');drawEyewear();drawHeadwear();
 });
-drawBodyCollar(front?centre.x:neck.x,front?centre.y+1*ps:neck.y+12*ps,ps,'deer',!front);return hc;
+drawNeckCollar('deer',!front);return hc;
 }
 
 if(species==='deer'){const hc=drawDeer();drawSkeleton(hc);return;}
@@ -1589,7 +1596,7 @@ path('M35 7 Q43 5 46 10 Q47 14 40 17 Q35 15 35 7Z',grad(6,17,['#5f626b','#252631
 if(mouthOpen){path('M40 17 Q31 22 25 18 Q30 28 38 23Z','#4b2932',ink,1);ellipse(33,23,3,1.5,'#e1989b',null);}else path('M40 17 Q33 23 25 19',null,ink,1.5);drawTreat(34,19);
 }
 });
-local(hc.x,hc.y,ps,(spinning?assistHeadAngle(hc):headAngle)+tilt,profile?direction:1,()=>{furDetails('husky');if(!rearView)drawEyewear(profile);drawHeadwear();});drawBodyCollar(profile?neck.x:centre.x,profile?neck.y+12*ps:centre.y+2*ps,ps,'husky',profile);drawSkeleton(hc);
+local(hc.x,hc.y,ps,(spinning?assistHeadAngle(hc):headAngle)+tilt,profile?direction:1,()=>{furDetails('husky');if(!rearView)drawEyewear(profile);drawHeadwear();});drawNeckCollar('husky',profile);drawSkeleton(hc);
 function drawSkeleton(hc){drawSnow(centre.x,centre.y-8*ps,ps,hc.x,hc.y,ps);if(skeletonVisible){const edges=[['Root','Spine'],['Hips','Spine'],['Spine','Neck'],['Neck','Head'],['Head','Ear_L'],['Head','Ear_R'],['Head','Jaw'],['Hips','Tail_1'],['Tail_1','Tail_2']];for(const side of ['L','R'])for(const p of ['Front','Back'])edges.push([p==='Front'?'Neck':'Hips',p+'UpperLeg_'+side],[p+'UpperLeg_'+side,p+'LowerLeg_'+side]);for(const [a,b] of edges){if(!B[a]||!B[b])continue;ctx.beginPath();ctx.moveTo(B[a].x,B[a].y);ctx.lineTo(B[b].x,B[b].y);ctx.strokeStyle='#da9f36';ctx.lineWidth=2;ctx.stroke();}for(const n of boneNames){if(B[n])ellipse(B[n].x,B[n].y,2.8,2.8,'#fff3bc','#a36920',1);}}
 ctx.restore();window.assistPose={spinning,frontAssist,heading,profile,rearView,tailBase:[B.Tail_1.x,B.Tail_1.y],hips:[hip.x,hip.y],centre:[centre.x,centre.y]};window.previewArt={boneCount:Object.keys(bones).filter(n=>bones[n]).length,head:[hc.x,hc.y],frontLeg:[B.FrontLowerLeg_L.x,B.FrontLowerLeg_L.y],mode:artMode,species,frontAssist};
 }
