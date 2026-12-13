@@ -1486,7 +1486,7 @@ async function closeAvatarEditor(){
   avatarEditClosing=true;clearTimeout(avatarAutoTimer);avatarAutoPending=null;const back=$("avatarClose");if(back)back.disabled=true;
   try{if(avatarAutoFlight)await avatarAutoFlight;if(!avatarDialog.open||avatarEditNonce!==nonce||avatarEditOwner!==owner)return;
    // Re-read after a save in flight; the most recent choice always wins.
-   for(;;){snap=avatarEditFrame?.contentWindow?.ElfAvatarEditor?.snapshot();if(!snap||avatarConfigKey(snap.config)===avatarAutoSaved)break;if(!await persistAvatar(snap.config,owner,nonce,true))return;if(!avatarDialog.open||avatarEditNonce!==nonce)return;}
+   for(;;){snap=avatarEditFrame?.contentWindow?.ElfAvatarEditor?.snapshot();if(!snap?.ready||avatarConfigKey(snap.config)===avatarAutoSaved)break;if(!await persistAvatar(snap.config,owner,nonce,true))return;if(!avatarDialog.open||avatarEditNonce!==nonce)return;}
    const changed=avatarAutoChanged;avatarDialog.close();if(changed)refreshAfterAvatarEdit();
   }catch(err){toast(err.message||"Unable to save your elf. Please try again.");}
   finally{avatarEditClosing=false;if($("avatarClose"))$("avatarClose").disabled=false;}return;
@@ -1505,7 +1505,7 @@ avatarDialog.addEventListener("close",()=>{clearTimeout(avatarAutoTimer);avatarA
 function openAvatarEditor(){
  if(!window.ElfAvatar||(!workshop&&(!state.session||state.profile?.id!==state.session.user?.id)))return;
  avatarEditOwner=workshop?"workshop":state.session.user.id;avatarEditBusy=false;avatarEditClosing=false;avatarEditNonce++;clearTimeout(avatarAutoTimer);avatarAutoPending=null;avatarAutoFlight=null;avatarAutoChanged=false;avatarAutoSaved=avatarConfigKey(workshop?workshopAvatar:state.profile?.avatar_config);
- avatarDialog.innerHTML='<div class="avatar-dialog-head"><h2>Edit My Elf</h2><button type="button" class="secondary" id="avatarClose">Close</button></div><iframe id="avatarFrame" title="Elf avatar dressing room" src="./assets/elf-avatar/index.html?v=19-autosave'+(avatarAutosave()?'&autosave=1':'')+'"></iframe>';
+ avatarDialog.innerHTML='<div class="avatar-dialog-head"><h2>Edit My Elf</h2><button type="button" class="secondary" id="avatarClose">Close</button></div><iframe id="avatarFrame" title="Elf avatar dressing room" src="./assets/elf-avatar/index.html?v=20-autosave'+(avatarAutosave()?'&autosave=1':'')+'"></iframe>';
  avatarEditFrame=$("avatarFrame");$("avatarClose").onclick=closeAvatarEditor;avatarDialog.showModal();
 }
 window.addEventListener("message",async e=>{
