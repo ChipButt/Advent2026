@@ -1588,6 +1588,7 @@ function renderProfile(){
  $("profileNameToggle").onclick=()=>{const panel=$("profileNameDetails");panel.hidden=!panel.hidden;$("profileNameToggle").setAttribute("aria-expanded",String(!panel.hidden));if(!panel.hidden)$("profileDisplayName").focus({preventScroll:true});};
  $("editElfAvatar").onclick=openAvatarEditor;$("setMainProfile")?.addEventListener("click",setMainProfile);
  if(workshop||(!familyChild()&&state.session?.user?.email)){const change=document.createElement("button");change.type="button";change.className="secondary profile-action";change.id="profileChangePassword";change.textContent="Change Password";change.onclick=openChangePassword;settingsHost.append(change);}
+ if(settingsHost){const report=document.createElement("button");report.type="button";report.className="secondary profile-action";report.id="profileHumbugReport";report.textContent="Report a Humbug";report.onclick=()=>openHumbugReport(humbugLastContext||humbugContext(null));settingsHost.append(report);}
  window.ElfNotifications?.mount(settingsHost);
  snowPreviewProfile(el.querySelector(".competitor-actions"));
  addFamilyProfileControls(el);
@@ -2634,6 +2635,7 @@ async function exitRace(){
    if(!approved||state.race!==r||r.done||r.celebrating){if(state.race===r&&!r.done&&pausedHere)doc.querySelector(adapter[1])?.click();if(state.race===r&&!r.done)focusRaceGameplay(r);return;}
   }finally{r.exitConfirmPending=false;}
  }
+ humbugLastContext=humbugContext(r);
  state.race=null;
  clearSharedRaceHeader();$("raceDialog").classList.remove("results-active","sweets-race");
  setInvadersRaceHeader(false);
@@ -3410,6 +3412,40 @@ function installReleaseChecks(){
  setInterval(()=>{if(!document.hidden){void checkRelease();paintReleaseUpdate();}},60000);
  void checkRelease(true);
 }
+
+
+// Humbug reports: isolated feature; no automatic player communications.
+let humbugDraft=null,humbugBusy=false,humbugImage=null,humbugImageBusy=false,humbugImageEpoch=0,humbugLastContext=null;
+function humbugContext(r=state.race){
+ const day=r?.day??state.selected?.day??null;
+ return {screen:r?"event":state.view,day,game:r?.game?.key??state.selected?.game?.key??null,mode:r?.mode??null,attempt:r?.attemptId??null,attemptState:r?(r.done?"finished":$("raceLoading").hidden?"active":"loading"):null,appVersion:loadedRelease||"unknown",device:navigator.userAgent.slice(0,350),viewport:window.innerWidth+"x"+window.innerHeight,environment:conf.isolated?"workshop":"live"};
+}
+function openHumbugReport(context){
+ if(!state.session?.user?.id||!ready){toast("Sign in to report a Humbug.");return;}
+ if(humbugBusy)return;
+ // Never introduce a new pause or consume gameplay time in a running official event.
+ if(state.race&&!state.race.done&&["official","preview"].includes(state.race.mode)&&$("raceLoading").hidden){toast("Report the Humbug after your event. Your official attempt is protected.");return;}
+ const d=$("humbugDialog");if(d.open)return;
+ humbugDraft={id:crypto.randomUUID(),owner:state.session.user.id,context:context||humbugContext()};
+ humbugImage=null;humbugImageBusy=false;humbugImageEpoch++;
+ $("humbugForm").reset();$("humbugStatus").textContent="";$("humbugPreview").hidden=true;$("humbugPreview").removeAttribute("src");$("humbugRemove").hidden=true;
+ $("humbugSend").disabled=false;$("humbugCancel").disabled=false;
+ $("humbugContext").textContent=humbugDraft.context.game?"Event "+humbugDraft.context.day+" · "+humbugDraft.context.game.replaceAll("-"," "):"App issue";
+ d.showModal();
+}
+async function humbugCompress(file){
+ if(!file||file.size>12*1024*1024||!["image/jpeg","image/png","image/webp"].includes(file.type))throw Error("Choose a PNG, JPEG or WebP screenshot under 12 MB.");
+ const url=URL.createObjectURL(file);
+ try{const img=new Image();img.src=url;await img.decode();const c=document.createElement("canvas"),ctx=c.getContext("2d");let scale=Math.min(1,1400/Math.max(img.width,img.height));for(let i=0;i<6;i++){c.width=Math.max(1,Math.round(img.width*scale));c.height=Math.max(1,Math.round(img.height*scale));ctx.fillStyle="#fff";ctx.fillRect(0,0,c.width,c.height);ctx.drawImage(img,0,0,c.width,c.height);const data=c.toDataURL("image/jpeg",.78-i*.065);if(data.length<=400000)return data;scale*=.78;}throw Error("Screenshot too large. Try a smaller image.");}finally{URL.revokeObjectURL(url);}
+}
+function clearHumbugImage(){humbugImageEpoch++;humbugImage=null;humbugImageBusy=false;$("humbugFile").value="";$("humbugPreview").hidden=true;$("humbugPreview").removeAttribute("src");$("humbugRemove").hidden=true;$("humbugSend").disabled=humbugBusy;}
+$("humbugFile").onchange=async()=>{const file=$("humbugFile").files[0],epoch=++humbugImageEpoch;humbugImage=null;$("humbugPreview").hidden=true;$("humbugPreview").removeAttribute("src");$("humbugRemove").hidden=true;if(!file){clearHumbugImage();return;}humbugImageBusy=true;$("humbugSend").disabled=true;$("humbugStatus").textContent="Preparing screenshot…";try{const image=await humbugCompress(file);if(epoch!==humbugImageEpoch)return;humbugImage=image;$("humbugPreview").src=image;$("humbugPreview").hidden=false;$("humbugRemove").hidden=false;$("humbugStatus").textContent="Screenshot attached.";}catch(e){if(epoch===humbugImageEpoch){$("humbugStatus").textContent=e.message;$("humbugFile").value="";}}finally{if(epoch===humbugImageEpoch){humbugImageBusy=false;$("humbugSend").disabled=humbugBusy;}}};
+$("humbugRemove").onclick=()=>{clearHumbugImage();$("humbugStatus").textContent="Screenshot removed.";};
+$("humbugCancel").onclick=()=>{if(!humbugBusy){clearHumbugImage();$("humbugDialog").close();}};
+$("humbugDialog").addEventListener("cancel",e=>{if(humbugBusy)e.preventDefault();else clearHumbugImage();});
+$("humbugForm").onsubmit=async e=>{e.preventDefault();const d=humbugDraft;if(!d||humbugBusy||humbugImageBusy)return;const message=$("humbugMessage").value.trim();if(message.length<5){$("humbugStatus").textContent="Please describe what happened.";return;}humbugBusy=true;$("humbugSend").disabled=true;$("humbugCancel").disabled=true;$("humbugFile").disabled=true;$("humbugRemove").disabled=true;$("humbugStatus").textContent="Sending report…";try{const id=await api("rpc/elf_humbug_submit",{method:"POST",expectedOwner:d.owner,body:{p_id:d.id,p_message:message,p_context:d.context,p_screenshot:humbugImage}});if(id!==d.id)throw Error("Report not confirmed. Please retry.");clearHumbugImage();$("humbugDialog").close();humbugDraft=null;toast("Humbug reported. Thank you!");}catch(e){$("humbugStatus").textContent=e.message||"Could not send. Please retry.";}finally{humbugBusy=false;$("humbugSend").disabled=false;$("humbugCancel").disabled=false;$("humbugFile").disabled=false;$("humbugRemove").disabled=false;}};
+$("humbugRaceReport").onclick=()=>openHumbugReport(humbugContext());
+$("humbugResultReport").onclick=()=>openHumbugReport(humbugContext());
 
 boot().catch(e=>toast(e.message)).finally(installReleaseChecks);
 })();
