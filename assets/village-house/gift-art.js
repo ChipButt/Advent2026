@@ -12,6 +12,16 @@ function giftCanvas(variant=0,part='whole'){
   // Gold is reserved for Express. Six festive variations, same wrapping and silhouette.
   const palettes=[["#f8716c","#a71c36","#962239","#ffaba0","#ee6265","#b73242","#8a2535"],["#7cb9fc","#26559a","#234b85","#b1d7ff","#5595df","#3765a4","#254c83"],["#76dd9b","#14774e","#1c6846","#b0f3bd","#42bd78","#28895a","#205e43"],["#ff9876","#b84432","#a13b2e","#ffc4a1","#e87852","#b34b35","#8a3e30"],["#f78c9f","#a52d67","#872a56","#ffc3d1","#e16b96","#a84073","#80294d"],["#7ed7d4","#237c85","#286c75","#b7f0e6","#48b8ba","#318d96","#24656d"]];
   const [hi,lo,side,top,lid,lidside,edge]=palettes[((variant%6)+6)%6];
+  // The opened box has a real rear wall, interior and side wall, behind the rising gift.
+  if(part==="rear"){
+   p("M-29 -18L-20 -31H38L29 -18Z",grad(-20,-31,29,-18,[[0,top],[1,lo]]),edge);
+   p("M-20 -31H38V-15H-20Z",grad(-20,-31,-20,-15,[[0,hi],[1,lo]]),edge);
+   p("M-29 -18L-20 -31V-15L-29 -5Z",side,edge);
+   p("M38 -31L29 -18V-5L38 -15Z",side,edge);
+   p("M-29 -18L-20 -15H38L29 -5H-29Z",grad(0,-18,0,-5,[[0,"#38202c"],[1,lo]]),edge);
+   p("M-20 -31H38L29 -18H-29Z",null,top,2);
+   return c;
+  }
   if(part!=="lid"){
   p("M29 -18L38 -25V23L29 30Z",side,edge);
   r(-29,-18,58,48,grad(-28,-18,29,30,[[0,hi],[1,lo]]),edge);
