@@ -519,7 +519,7 @@ function loadGardenCompanion(p){
   }catch(e){return;}
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   if(companionGardenTimer)return;
-  const tick=()=>{companionGardenTimer=0;if(entry!==companionGardenEntry||!canvas.isConnected||!villageSceneActive||document.hidden||zoomZone||villageMode)return;const now=performance.now();try{const asleep=window.ElfCompanionAsleep(cottageRestKey());if(entry.asleep!==asleep){entry.asleep=asleep;entry.rect=null;}rig.gardenDraw(entry,(now%6700)/1000,canvas);}catch(e){return;}companionGardenLast=now;companionGardenTimer=setTimeout(tick,Math.max(0,83-(performance.now()-now)));};
+  const tick=()=>{companionGardenTimer=0;if(entry!==companionGardenEntry||!canvas.isConnected||!villageSceneActive||document.hidden||zoomZone||villageMode)return;const now=performance.now();try{const asleep=window.ElfCompanionAsleep(cottageRestKey());if(entry.asleep!==asleep){entry.asleep=asleep;entry.rect=null;}rig.gardenDraw(entry,(now%6700)/1000,canvas);}catch(e){return;}companionGardenLast=now;companionGardenTimer=setTimeout(tick,Math.max(16,83-(performance.now()-now)));};
   companionGardenTimer=setTimeout(tick,83);
  });
 }
@@ -585,7 +585,7 @@ function sharedGardenViewBox(width,height,mode=gardenDevice()){
 
 let lastGardenMarkup='',gardenArtRevision=0,lastGardenKey='',lastVisualKey='';
 function updateOverview(){
- if(zoomZone||villageMode)return;
+ if(zoomZone||villageMode||!villageSceneActive||document.hidden)return;
  const garden=$('garden'),r=$('overview').getBoundingClientRect();if(r.width<1||r.height<1)return;
  // Keep every object at the same world position on every screen size.
  const mode=gardenDevice();
@@ -597,7 +597,7 @@ function updateOverview(){
 }
 const gardenResize=new ResizeObserver(()=>updateOverview());gardenResize.observe($('overview'));const focusResize=new ResizeObserver(applyFocusCamera);focusResize.observe($('scene'));
 $('garden').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const z=e.target.closest('[data-zone]');if(z){e.preventDefault();if(z.dataset.zone==='newspaper')openGardenNewspaper();else openZone(z.dataset.zone)}}});
-function setZoom(zone,deferRender=false){if(zone!==zoomZone&&(zone==='house'||zoomZone==='house')){houseHistory=[];houseArea='design';houseTab='Walls';houseTraySignature='';}if(zone!==zoomZone&&(zone==='tree'||zoomZone==='tree')){treeHistory=[];treeTraySignature='';treeGroup='';treeTab='Baubles';}if(zone)stopGardenCompanion();if(zone==='snow'&&current==='me')return;if(zoomZone===zone)return;cancelDecorationMove();clearLightDraft();placing=null;closePanel();unloadArena();zoomZone=zone;$('focusView').dataset.zone=zone||'';$('overview').hidden=!!zone;$('focusView').hidden=!zone;$('zoomBack').hidden=!zone;$('zoneNote').hidden=true;svg.setAttribute('viewBox',zone==='house'?'0 28 250 340':zone==='tree'?'205 100 198 255':'0 0 400 500');$('throwLaunch').setAttribute('visibility','hidden');if(!deferRender)render();if(zone==='snow')loadArena()}
+function setZoom(zone,deferRender=false){if(zone!==zoomZone&&(zone==='house'||zoomZone==='house')){houseHistory=[];houseArea='design';houseTab='Walls';houseTraySignature='';}if(zone!==zoomZone&&(zone==='tree'||zoomZone==='tree')){treeHistory=[];treeTraySignature='';treeGroup='';treeTab='Baubles';}if(zone)stopGardenCompanion();if(zone==='snow'&&current==='me')return;if(zoomZone===zone)return;cancelDecorationMove();clearLightDraft();placing=null;closePanel();unloadArena();zoomZone=zone;$('focusView').dataset.zone=zone||'';$('overview').hidden=!!zone;$('focusView').hidden=!zone;$('zoomBack').hidden=!zone;$('zoneNote').hidden=true;svg.setAttribute('viewBox',zone==='house'?'0 28 250 340':zone==='tree'?'205 100 198 255':'0 0 400 500');$('throwLaunch').setAttribute('visibility','hidden');if(!deferRender){render();syncVillageMotion();}if(zone==='snow')loadArena()}
 function unloadArena(){clearTimeout(arenaTimeout);const frame=$('gameFrame');frame.hidden=true;frame.onload=null;frame.classList.remove('loading');$('arenaFallback').hidden=true;if(frame.hasAttribute('src'))frame.removeAttribute('src');arenaOwner=null}
 let arenaTimeout;function sendArenaInit(){const f=$('gameFrame');if(zoomZone!=='snow'||arenaOwner!==current)return;f.contentWindow?.postMessage({type:'elf-snow-preview-init',roster:[{id:current,name:display[current],cfg:avatarConfig(plot()),flag:plot().teamFlag||null}],balance:state.balance,hits:arenaHits,background:arenaBackdrop(),live:false,readOnly:current==='me'},location.origin)}
 function showArenaFallback(){$('arenaFallbackArt').innerHTML=arenaBackdrop();$('arenaFallback').hidden=false;$('arenaLoading').textContent='Loading snowball arena…'}
@@ -1237,7 +1237,7 @@ function openGardenLayoutEditor(){
 window.ElfVillageUpdateSafe=()=>!!villageLoaded&&!villagePending.size&&!cottageWritesPending&&lastCottage!==''&&!placing&&!movingDecoration&&!drag&&!lightDraft.length&&!shotBusy&&zoomZone!=='snow'&&!retailBusy&&!villageStoreFrame;
 function syncVillageMotion(){
  const active=villageSceneActive&&!document.hidden;
- if(!active)stopGardenCompanion();else if(!zoomZone&&!villageMode&&plot()?.companion)loadGardenCompanion(plot());
+ if(!active)stopGardenCompanion();else if(!zoomZone&&!villageMode)updateOverview();
  if(!active&&accessoryArtFrame&&accessoryArtFrame.contentWindow?.preview?.ready)releaseAccessoryArt();
  document.documentElement.classList.toggle('village-motion-paused',!active);
  for(const [art,visible] of [[$('garden'),!zoomZone&&!villageMode],[$('world'),!!zoomZone&&zoomZone!=='snow'&&!villageMode],[$('villageMap')?.querySelector('svg'),villageMode==='map']]){if(active&&visible)art?.unpauseAnimations?.();else art?.pauseAnimations?.();}if(active&&villageMode==='map')scheduleVillageMap();
