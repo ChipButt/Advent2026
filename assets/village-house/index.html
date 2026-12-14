@@ -924,7 +924,39 @@ window.addEventListener('resize',scheduleVillageMap);if(typeof ResizeObserver===
 function activateVillageDestination(z){if(!z)return;if(z.dataset.destination==='shop'&&z.dataset.department==='general'){openShopDepartment('');return;}if(z.dataset.destination==='shop'&&z.dataset.department)openShopDepartment(z.dataset.department);else showVillage(z.dataset.destination);}
 $('villageMap').addEventListener('click',e=>activateVillageDestination(e.target.closest('[data-destination]')));
 $('villageMap').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const z=e.target.closest('[data-destination]');if(z){e.preventDefault();activateVillageDestination(z)}}});
-function renderAccommodation(c){c.classList.add('village-accommodation');const title=document.createElement('h2');title.textContent='Find a cottage';c.append(title);const input=document.createElement('input');input.className='search';input.placeholder='Search competitors…';input.setAttribute('aria-label','Search competitors');c.append(input);const list=document.createElement('div');c.append(list);function results(){list.replaceChildren();for(const k of Object.keys(names).filter(k=>k!=='me'&&(names[k].toLowerCase().includes(input.value.toLowerCase())||display[k].toLowerCase().includes(input.value.toLowerCase())))){const b=button(list,'',()=>visit(k),'wide accommodation-tile');const avatar=document.createElement('span');avatar.style.cssText='width:44px;height:44px;flex:none';avatar.innerHTML=ElfAvatar.portrait(avatarConfig(state.plots[k]));b.append(avatar);const label=document.createElement('span');label.textContent=names[k]+(k===current?' · Here':'');b.append(label);const arrow=document.createElement('span');arrow.textContent='›';b.append(arrow)}if(!list.children.length)list.textContent='No cottages found.'}input.oninput=results;results();button(c,'Visit a random competitor',()=>{let pool=Object.keys(names).filter(k=>k!=='me'&&k!==current);if(!pool.length){notify('No other cottages available');return;}visit(pool[Math.floor(Math.random()*pool.length)]);},'wide')}
+// Cache the existing portrait artwork and only paint rows near the viewport.
+let accommodationObserver=null;
+const accommodationPortraits=new Map();
+function stopAccommodationArt(){accommodationObserver?.disconnect();accommodationObserver=null;}
+function paintAccommodationPortrait(host,k){
+ if(!host.isConnected||!state.plots[k])return;
+ const cfg=avatarConfig(state.plots[k]),key=k+'|'+JSON.stringify(cfg);
+ let markup=accommodationPortraits.get(key);
+ if(markup===undefined){markup=ElfAvatar.portrait(cfg);accommodationPortraits.set(key,markup);while(accommodationPortraits.size>120)accommodationPortraits.delete(accommodationPortraits.keys().next().value);}
+ host.innerHTML=markup;host.dataset.painted='1';
+}
+function renderAccommodation(c){
+ stopAccommodationArt();c.classList.add('village-accommodation');
+ const title=document.createElement('h2');title.textContent='Find a cottage';c.append(title);
+ const input=document.createElement('input');input.className='search';input.placeholder='Search competitors…';input.setAttribute('aria-label','Search competitors');c.append(input);
+ const list=document.createElement('div');c.append(list);
+ function results(){
+  stopAccommodationArt();list.replaceChildren();const q=input.value.toLowerCase();
+  const keys=Object.keys(names).filter(k=>k!=='me'&&(names[k].toLowerCase().includes(q)||display[k].toLowerCase().includes(q)));
+  if('IntersectionObserver' in window){
+   accommodationObserver=new IntersectionObserver(entries=>{for(const e of entries){if(e.isIntersecting&&e.target.isConnected){paintAccommodationPortrait(e.target,e.target.dataset.player);accommodationObserver?.unobserve(e.target);}}},{root:c,rootMargin:'100px 0px',threshold:0});
+  }
+  for(const [i,k] of keys.entries()){
+   const b=button(list,'',()=>visit(k),'wide accommodation-tile'),avatar=document.createElement('span');avatar.style.cssText='width:44px;height:44px;flex:none';avatar.dataset.player=k;b.append(avatar);
+   const label=document.createElement('span');label.textContent=names[k]+(k===current?' · Here':'');b.append(label);
+   const arrow=document.createElement('span');arrow.textContent='›';b.append(arrow);
+   if(i<10||!accommodationObserver)paintAccommodationPortrait(avatar,k);else accommodationObserver.observe(avatar);
+  }
+  if(!list.children.length)list.textContent='No cottages found.';
+ }
+ input.oninput=results;results();
+ button(c,'Visit a random competitor',()=>{const pool=Object.keys(names).filter(k=>k!=='me'&&k!==current);if(!pool.length){notify('No other cottages available');return;}visit(pool[Math.floor(Math.random()*pool.length)]);},'wide');
+}
 
 const companionSpecies=[['husky','Husky',50],['reindeer','Reindeer',60],['penguin','Penguin',50],['polar-bear','Polar bear',75],['arctic-fox','Arctic fox',60],['snowy-owl','Snowy owl',60],['arctic-hare','Arctic hare',45]];
 const shopClothes=[["hat",3,"Winter bobble hat",6],["hat",5,"Reindeer hat",8],["hat",6,"Top hat",8],["hat",9,"Aurora earmuff hat",8],["outfit",2,"Scarf jumper",8],["outfit",3,"Champion jersey",8],["outfit",5,"Snowflake sweater",10],["outfit",6,"Royal waistcoat",8],["outfit",9,"Puff-sleeve blouse",8],["outfit",10,"Cropped jacket",8],["outfit",11,"Knitted cardigan",10],["outfit",12,"Aurora parka",10],["trousers",4,"Candy stripes",6],["trousers",5,"Champion leggings",6],["trousers",7,"Shorts",6],["trousers",8,"Wide-leg trousers",6],["trousers",9,"Flared skirt",6],["boots",1,"Snow boots",6],["boots",4,"Royal boots",10],["boots",7,"Aurora boots",10]];
@@ -1115,7 +1147,7 @@ function syncCottageScreenHero(){
 }
 function setVillageHero(kind){placeCottageBack();if(kind){document.documentElement.classList.remove('cottage-arena','tree-editor-fullscreen');syncCottageHero(false);}const hero=$("villageHero"),bar=document.querySelector(".titlebar");if(kind){hero.append(bar);}else{$("cottageVisitNav").before(bar);}hero.hidden=!kind;hero.dataset.hero=kind;syncSharedHeroHeight();}
 const previousShow=showVillage;
-showVillage=function(view){if(view!=='companion')companionEditFromCottage=false;if(zoomZone)setZoom(null,true);if(view!=="shop"){basketFromMenu=false;shopDepartment="";retailSelected=null;basketOpen=false;tryOn=false;}villageStoreFrame?.remove();villageStoreFrame=null;$("villageContent").style.padding="";setVillageHero(view);previousShow(view);syncVillageMotion();};
+showVillage=function(view){stopAccommodationArt();if(view!=='companion')companionEditFromCottage=false;if(zoomZone)setZoom(null,true);if(view!=="shop"){basketFromMenu=false;shopDepartment="";retailSelected=null;basketOpen=false;tryOn=false;}villageStoreFrame?.remove();villageStoreFrame=null;$("villageContent").style.padding="";setVillageHero(view);previousShow(view);syncVillageMotion();};
 let requestedVillageAction=new URLSearchParams(location.search).get("start")==="cottage"?"cottage":"map";
 window.addEventListener("message",e=>{const d=e.data;if(e.source!==parent||e.origin!==location.origin||d?.type!=="elf-village-navigation"||!["map","cottage","refresh-cottage"].includes(d.action))return;if(d.action!=="refresh-cottage")requestedVillageAction=d.action;if(!villageLoaded)return;const own=state.plots.me;if(own){if(d.avatar)own.avatarConfig=ElfAvatar.normalize(d.avatar);if(d.flag!==undefined)own.teamFlag=d.flag;}if(Number.isSafeInteger(d.balance)&&d.balance>=0){state.balance=d.balance;$("balance").textContent=d.balance;}if(d.action==="refresh-cottage"){if(current==="me"&&!villageMode)render();return;}companionEditFromCottage=false;if(d.action==="cottage")visit("me");else if(villageMode!=="map")showVillage("map");else{scheduleVillageMap();syncVillageMotion();}});
 // Switch directly from the saved companion to the cottage; keep the outgoing iframe
@@ -1126,7 +1158,7 @@ function returnFromCompanion(){
  try{visit(current);}finally{outgoing?.remove();}
 }
 const previousLeave=leaveVillage;
-leaveVillage=function(){basketFromMenu=false;shopDepartment="";retailSelected=null;basketOpen=false;tryOn=false;villageStoreFrame?.remove();villageStoreFrame=null;$("villageContent").style.padding="";setVillageHero("");previousLeave();};
+leaveVillage=function(){stopAccommodationArt();basketFromMenu=false;shopDepartment="";retailSelected=null;basketOpen=false;tryOn=false;villageStoreFrame?.remove();villageStoreFrame=null;$("villageContent").style.padding="";setVillageHero("");previousLeave();};
 async function connectVillage(){
  const cover=document.createElement("div");cover.style.cssText="position:fixed;inset:0;background:#183f3e;color:#fff8df;z-index:99999;display:grid;place-content:center;padding:24px;text-align:center";cover.textContent="Opening your village…";document.body.append(cover);
  try{
@@ -1260,7 +1292,7 @@ const newGiftItems=()=>new Set(giftEntries.filter(g=>g.opened).flatMap(g=>Object
 const waitGift=(ms)=>new Promise(resolve=>setTimeout(resolve,matchMedia('(prefers-reduced-motion: reduce)').matches?0:ms));
 function giftMotion(el,frames,opts){if(matchMedia('(prefers-reduced-motion: reduce)').matches){const f=frames.at(-1);Object.assign(el.style,f);return Promise.resolve();}return el.animate(frames,{fill:'forwards',...opts}).finished.catch(()=>{});}
 function giftIconState(){const count=unopenedGifts().length;giftButton.hidden=!villageLoaded||current!=='me'||!!villageMode||!!zoomZone;giftButton.classList.toggle('gift-new',count>0);giftCount.hidden=!count;giftCount.textContent=count;giftButton.setAttribute('aria-label','Presents · '+count+' unopened');}
-function updateGiftRows(rows){if(!Array.isArray(rows))return;giftEntries=rows;giftIconState();if(giftPanelOpen&&!giftBusy)paintGiftInbox();markGiftDecor();}
+function updateGiftRows(rows){if(!Array.isArray(rows)||JSON.stringify(rows)===JSON.stringify(giftEntries))return;giftEntries=rows;giftIconState();if(giftPanelOpen&&!giftBusy)paintGiftInbox();markGiftDecor();}
 async function refreshGiftInbox(){try{const seq=++giftListEpoch,d=await villageRequest('giftInbox');if(seq===giftListEpoch)updateGiftRows(d);}catch(e){if(giftPanelOpen)notify(e.message);}}
 function paintGiftInbox(){
  giftPanel.replaceChildren();const rows=unopenedGifts(),head=document.createElement('div');head.className='gift-inbox-head';const h=document.createElement('h2');h.textContent='Your presents · '+rows.length;head.append(h);button(head,'Close',closeGiftInbox,'retail-secondary');giftPanel.append(head);button(giftPanel,'Send a gift',async()=>{await closeGiftInbox();void openOwnedGiftPicker();},'retail-primary');
