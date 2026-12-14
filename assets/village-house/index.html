@@ -282,10 +282,9 @@ html.tree-editor-fullscreen #focusView[data-zone="house"] .house-light-styles .t
 @keyframes giftItemGlow{0%,100%{box-shadow:0 0 0 1px #edc056}50%{box-shadow:0 0 10px 2px #f4cc53}}
 @media(prefers-reduced-motion:reduce){#cottageGiftButton.gift-new canvas,.gift-new-item{animation:none!important}}
 
-/* Gift reveal: no button tile, festive scene, open box and uninterrupted item flight. */
+/* Gift reveal: overlay on the player's actual cottage, with uninterrupted item flight. */
 #cottageGiftButton{background:transparent!important;border:0!important;box-shadow:none!important}
-.gift-reveal-overlay{background-color:#0e263a;background:radial-gradient(ellipse at 50% 45%,#ffdf8650,transparent 48%),linear-gradient(160deg,#0a2336b8,#0e263ac9),url('hero-artwork.png') center/cover #0e263a;isolation:isolate}
-.gift-reveal-overlay::before{content:'';position:absolute;inset:0;pointer-events:none;background-image:radial-gradient(circle,#fff2c5 0 1px,transparent 2px),radial-gradient(circle,#fff 0 1px,transparent 2px);background-size:49px 71px,83px 53px;background-position:9px 13px,32px 9px;opacity:.55;z-index:-1}
+.gift-reveal-overlay{background:rgba(12,43,61,.32);isolation:isolate}
 .gift-reveal-card{background:none;border:0;box-shadow:none;overflow:visible;max-height:100%;padding:12px;width:min(100%,420px);gap:6px;text-shadow:0 2px 7px #071c2c}
 .gift-reveal-card h2{font-size:clamp(24px,7vw,34px);color:#fff5cf}
 .gift-reveal-card p{font-size:clamp(16px,4.8vw,22px);font-weight:700}
@@ -1287,7 +1286,7 @@ async function flyGiftItem(art,id,overlay){
 }
 async function openReceivedGift(g,variant){
  if(giftBusy)return;giftBusy=true;const overlay=document.createElement('div');overlay.className='gift-reveal-overlay';overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','Open your present');const card=document.createElement('div');card.className='gift-reveal-card';const title=document.createElement('h2');title.textContent='From '+g.sender;card.append(title);
- const stage=document.createElement('div');stage.className='gift-stage';const rear=giftCanvas(variant,'rear'),body=giftCanvas(variant,'body'),lid=giftCanvas(variant,'lid');rear.className='gift-rear';body.className='gift-body';lid.className='gift-lid';const rising=document.createElement('div');rising.className='gift-rising-art';stage.append(rear,rising,body,lid);card.append(stage);overlay.append(card);document.body.append(overlay);
+ const stage=document.createElement('div');stage.className='gift-stage';const rear=giftCanvas(variant,'rear'),body=giftCanvas(variant,'body'),lid=giftCanvas(variant,'lid');rear.className='gift-rear';body.className='gift-body';lid.className='gift-lid';const rising=document.createElement('div');rising.className='gift-rising-art';stage.append(rear,rising,body,lid);card.append(stage);overlay.append(card);giftPanel.hidden=true;document.body.append(overlay);
  try{
   await cottageWrites;const result=await villageRequest('giftOpen',{p_id:g.id});if(!result?.contents||!result.shop)throw Error('Gift contents unavailable');
   const entries=Object.entries(result.contents);if(!entries.length)throw Error('Gift is empty');
