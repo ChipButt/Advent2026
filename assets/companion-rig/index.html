@@ -888,7 +888,9 @@ function drawResidentPose(entry,phase,target){
   const naturalSize=thumbOverride.manual??Math.round(defaultSizes[species]*(sizePresets[thumbOverride.size]||1)*4)/4;
   const size=Math.max(35,Math.min(42,naturalSize));
   petScale=size/100;holder.scale.setScalar(petScale);holder.position.set(0,0,0);holder.rotation.y=0;snowCover=0;festive=thumbOverride.neck!=='none';
-  gardenCapture=true;gardenAtlasDpr=3;gardenIdleCapture=true;residentIdleCapture=!entry.garden&&!entry.asleep;
+  // The garden pet is much smaller than the full-screen companion. Retain a
+  // 480px source for its 384px target instead of redrawing a 720px source.
+  gardenCapture=true;gardenAtlasDpr=entry.garden?2:3;gardenIdleCapture=true;residentIdleCapture=!entry.garden&&!entry.asleep;
   function bounds(){
    const w=canvas2d.width,h=canvas2d.height,px=ctx.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
    for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(px[(y*w+x)*4+3]>40){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
