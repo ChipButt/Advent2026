@@ -59,7 +59,7 @@ function installVillage(){
   document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===activeVillageTab));
   const podium=$("championshipPodium");if(podium)podium.dataset.paused="true";
   document.body.classList.add("village-main");host.hidden=false;window.scrollTo(0,0);
-  if(!frame){frame=document.createElement("iframe");frame.title="Elflympics Village and Clubhouse";frame.referrerPolicy="same-origin";frame.src="./assets/village-house/index.html?connected=1&embedded=1&v=76-gift-cottage-overlay&parentHero=1&start="+destination;host.append(frame);}else{frame.contentWindow?.postMessage({type:"elf-village-visibility",active:true},location.origin);villageNav(destination);}snowPreviewPaint();
+  if(!frame){frame=document.createElement("iframe");frame.title="Elflympics Village and Clubhouse";frame.referrerPolicy="same-origin";frame.src="./assets/village-house/index.html?connected=1&embedded=1&v=77-village-performance&parentHero=1&start="+destination;host.append(frame);}else{villageNav(destination);frame.contentWindow?.postMessage({type:"elf-village-visibility",active:true},location.origin);}snowPreviewPaint();
  };
  button.onclick=()=>show("village");
 
@@ -181,7 +181,7 @@ function installVillage(){
   finally{art.remove();giftNotice.classList.remove("gift-flight");}
  }
  async function refreshVillageGifts(){
-  const id=state.session?.user?.id;if(!winterCurrent(id)||giftRefreshBusy)return;
+  const id=state.session?.user?.id;if(document.hidden||!winterCurrent(id)||giftRefreshBusy)return;
   if(giftOwner!==id){giftOwner=id;giftRows=[];giftNotice?.close();giftNoticeRows=[];}
   giftRefreshBusy=true;
   try{const rows=await api("rpc/elf_village_gift_inbox",{method:"POST",body:{},expectedOwner:id});if(!winterCurrent(id)||!Array.isArray(rows))return;giftRows=rows;publishGiftRows(id);
@@ -196,7 +196,15 @@ function installVillage(){
    giftNotice.close();giftNoticeRows=[];void refreshVillageGifts();}catch(e){p.textContent=e.message;b.disabled=false;}};
   }catch(e){/* A failed poll never consumes or acknowledges a gift. */}finally{giftRefreshBusy=false;}
  }
- setInterval(()=>void refreshVillageGifts(),7000);window.addEventListener("focus",()=>void refreshVillageGifts());
+ // One foreground poll per signed-in client, with jitter to avoid simultaneous bursts.
+ let giftPollTimer=0;
+ function scheduleGiftPoll(delay=7000+Math.random()*3000){
+  clearTimeout(giftPollTimer);giftPollTimer=0;if(document.hidden)return;
+  giftPollTimer=setTimeout(async()=>{giftPollTimer=0;try{await refreshVillageGifts();}finally{scheduleGiftPoll();}},delay);
+ }
+ scheduleGiftPoll(1000+Math.random()*2000);
+ document.addEventListener("visibilitychange",()=>scheduleGiftPoll(document.hidden?0:Math.random()*500));
+ window.addEventListener("focus",()=>scheduleGiftPoll(Math.random()*500));
  window.addEventListener("message",async e=>{if(e.origin!==location.origin)return;const id=state.session?.user?.id;if(!winterCurrent(id))return;
   if(e.source===avatarEditFrame?.contentWindow&&e.data?.type==="elf-avatar-gift-inventory"){await closeAvatarEditor();if(!avatarDialog.open&&winterCurrent(id)&&frame&&owner===id){show('home');frame.contentWindow.postMessage({type:'elf-village-owned-gift'},location.origin);}return;}
   if(e.source===avatarEditFrame?.contentWindow&&e.data?.type==="elf-avatar-gifts-ready"){publishGiftRows(id);void refreshVillageGifts();return;}
