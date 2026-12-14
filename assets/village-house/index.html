@@ -1251,7 +1251,7 @@ async function openGiftInbox(){if(giftPanelOpen||giftBusy||giftButton.hidden)ret
 async function closeGiftInbox(){if(!giftPanelOpen||giftBusy)return;giftPanelOpen=false;await giftMotion(giftPanel,[{transform:'scale(1)',opacity:1},{transform:'scale(.05)',opacity:0}],{duration:300,easing:'ease-in'});if(!giftPanelOpen)giftPanel.hidden=true;}
 giftButton.onclick=openGiftInbox;openInbox=openGiftInbox;
 function productForGift(id){for(const dept of ['decorations','clothing','accessories'])for(const p of shopProducts(dept)){if(p.id===id)return p;const variants=p.treeVariant?treeVariants(p):p.clothes?elfColourVariants(p):p.accessory?accessoryVariants(p):[];const found=variants.find(v=>v.id===id);if(found)return found;}return bundleComponent(id);}
-function giftLabel(id){const p=productForGift(id);if(p.clothes)return p.name+' · '+elfShopColourName(p.field,p.colour);if(p.accessory&&p.colour)return p.name+' · '+p.colour;if(p.treeVariant&&p.colour)return p.name+' · '+treeColourNames[p.colour];return p.name||id;}
+function giftLabel(id){const p=productForGift(id);if(p.clothes)return p.name+' · '+elfShopColourName(p.field,p.colour);if(p.accessory&&p.colour)return p.name+' · '+p.colour;if(p.treeVariant&&p.colour)return p.name;return p.name||id;}
 function giftItemArt(id,host){const p=productForGift(id);try{p.art?.(host)}catch{host.textContent=giftLabel(id)}}
 function destinationForGift(id){if(id.startsWith('house:')||id.startsWith('bundle:house'))return 'house';if(id.startsWith('tree:')||id.startsWith('bundle:tree'))return 'tree';if(id.startsWith('clothing:')||id.startsWith('bundle:clothes'))return 'elf';return state.plots.me.companion?'pet':'elf';}
 function giftTarget(zone){return $('garden').querySelector('[data-zone="'+zone+'"]')||$('garden').querySelector('[data-zone="elf"]')||giftButton;}
@@ -1263,13 +1263,13 @@ async function openReceivedGift(g,variant){
  try{
   await cottageWrites;const result=await villageRequest('giftOpen',{p_id:g.id});if(!result?.contents||!result.shop)throw Error('Gift contents unavailable');
   const entries=Object.entries(result.contents);if(!entries.length)throw Error('Gift is empty');
-  applyShopState(result.shop);giftEntries=giftEntries.map(x=>x.id===g.id?{...x,opened:true,announced:true,item:result.item,contents:result.contents,viewed:[]}:x);render();giftIconState();
+  giftPanel.hidden=true;applyShopState(result.shop);giftEntries=giftEntries.map(x=>x.id===g.id?{...x,opened:true,announced:true,item:result.item,contents:result.contents,viewed:[]}:x);render();giftIconState();
   giftItemArt(result.item,rising);await giftMotion(lid,[{transform:'translate(0,0) rotate(0)'},{transform:'translate(14%,-38%) rotate(14deg)'},{transform:'translate(45%,-63%) rotate(28deg)',opacity:0}],{duration:620,easing:'ease-out'});
   rising.style.zIndex='4';await Promise.all([giftMotion(rising,[{transform:'translateY(22%) scale(.5)',opacity:0},{transform:'translateY(-30%) scale(1.12)',opacity:1},{transform:'translateY(0) scale(1)',opacity:1}],{duration:550,easing:'ease-out'}),giftMotion(body,[{opacity:1},{opacity:0}],{duration:500,delay:150})]);
   title.textContent='New item added!';stage.classList.add('gift-new-item');const name=document.createElement('p');name.textContent=giftLabel(result.item);card.append(name);
   const list=document.createElement('div');list.className='gift-reveal-items';for(const [id,qty] of entries){const row=document.createElement('div');row.className='gift-reveal-item';const art=document.createElement('div');art.className='gift-item-art';giftItemArt(id,art);const label=document.createElement('span');label.textContent=giftLabel(id)+(qty>1?' ×'+qty:'');row.append(art,label);list.append(row);}card.append(list);
-  const done=button(card,'Collect',async()=>{if(done.disabled)return;done.disabled=true;await flyGiftCard(card,result.contents);overlay.remove();giftBusy=false;await refreshGiftInbox();if(unopenedGifts().length)paintGiftInbox();else await closeGiftInbox();},'retail-primary');done.focus();
- }catch(e){title.textContent='Could not open present';const p=document.createElement('p');p.textContent=e.message;card.append(p);button(card,'Back',()=>{overlay.remove();giftBusy=false;void refreshGiftInbox();},'retail-primary');}
+  const done=button(card,'Collect',async()=>{if(done.disabled)return;done.disabled=true;await flyGiftCard(card,result.contents);overlay.remove();giftBusy=false;await refreshGiftInbox();giftPanel.hidden=false;if(unopenedGifts().length)paintGiftInbox();else await closeGiftInbox();},'retail-primary');done.focus();
+ }catch(e){title.textContent='Could not open present';const p=document.createElement('p');p.textContent=e.message;card.append(p);button(card,'Back',()=>{overlay.remove();giftBusy=false;giftPanel.hidden=false;void refreshGiftInbox();},'retail-primary');}
 }
 function openGiftSend(p,quantity){
  const c=openPanel('gift-send','Send a gift');const form=document.createElement('div');form.className='gift-send-form';c.append(form);
