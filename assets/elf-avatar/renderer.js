@@ -143,7 +143,7 @@ const bootPaths=[
 bootPaths.push('M'+(-aw-3)+' -4 Q0 -10 '+(aw+3)+' -4 L12 6 Q29 7 31 16 Q32 25 19 25 H-13 Q-18 23 -16 15 Z','M'+(-aw-7)+' -31 Q0 -37 '+(aw+7)+' -31 L'+(aw+6)+' -2 Q28 5 31 17 Q32 25 20 25 H-14 Q-19 23 -17 15 Z');
 const sd=bootPaths[bootType];
 let bd=p('M-16 20 Q5 24 31 20','none',shade(bc,-66),5)+p('M-9 -25 Q-12 -4 -7 10 Q4 14 17 13','none',shade(bc,64),3,.58)+p('M2 19 Q17 19 24 15','none',shade(bc,33),1.4,.6);
-if(bootType===0)bd+=p('M-11 -5 Q0 -1 12 -5','none',gold,3)+p('M-9 5 Q0 7 9 5','none',tl,1.5);
+if(bootType===0)bd+=p('M-11 -5 Q0 -1 12 -5','none',gold,3)+p('M-9 5 Q0 7 9 5','none',shade(bc,-56),1.5);
 if(bootType===1){bd+=rect(-24,-34,48,14,5,fur,'#a3b7c0',1.2)+p('M-12 4 L13 4 M-12 11 L17 11','none','#344f62',4)+rect(-3,-13,12,11,2,gold)+p('M0 -10 h6','none','#493c34',2);}
 if(bootType===2){bd+=rect(-22,-30,44,13,4,fur)+p('M-14 -7 H15','none','#1d2027',6)+rect(0,-11,11,9,1,gold,'#8b6028')+rect(3,-9,5,5,1,'#332b2d');}
 if(bootType===3){bd+=p('M-19 20 H33','none','#faf6e8',5)+p('M-9 -1 L13 12','none','#eae8df',4)+p('M1 9 L15 9','none',shade(bc,-45),2);for(let j=0;j<3;j++)bd+=p('M'+(-3+j*3)+' '+(1+j*4)+' l12 -2','none','#fff6e1',2);}
@@ -165,7 +165,7 @@ if(preview&&full){
 }
 
 const armD=`M${shoulderX-7} ${shoulderY+2} C${shoulderX+upper} ${shoulderY-1} ${elbowX+upper-1} ${elbow-19} ${elbowX+upper} ${elbow-8} C${elbowX+upper+1} ${elbow+3} ${wristX+fore+1} ${wrist-11} ${wristX+fore} ${wrist} L${wristX-fore} ${wrist+1} C${wristX-fore-1} ${wrist-11} ${elbowX-upper+1} ${elbow+8} ${elbowX-upper} ${elbow-3} C${elbowX-upper-1} ${elbow-14} ${shoulderX-upper} ${shoulderY+16} ${shoulderX-7} ${shoulderY+2}Z`;
-let armDetail=p(`M${shoulderX+3} ${shoulderY+7} Q${elbowX+upper-4} ${elbow-2} ${wristX+fore-3} ${wrist-8}`,'none',shade(co,52),2.2,.6)+p(`M${wristX-fore-5} ${wrist-9} Q${wristX} ${wrist-4} ${wristX+fore+5} ${wrist-9} L${wristX+fore+5} ${wrist+5} H${wristX-fore-5}Z`,top===1?fur:hat,cl,1.2);
+let armDetail=p(`M${shoulderX+3} ${shoulderY+7} Q${elbowX+upper-4} ${elbow-2} ${wristX+fore-3} ${wrist-8}`,'none',shade(co,52),2.2,.6)+p(`M${wristX-fore-5} ${wrist-9} Q${wristX} ${wrist-4} ${wristX+fore+5} ${wrist-9} L${wristX+fore+5} ${wrist+5} H${wristX-fore-5}Z`,top===1?fur:shade(co,24),cl,1.2);
 
 let armR=p(armD,coat,cl,1.9)+clip('arm',armD,armDetail);
 if([8,9].includes(top)){
@@ -196,7 +196,7 @@ const belt=p(`M${160-belly-4} ${waist-3} Q160 ${waist+8} ${160+belly+4} ${waist-
 let deco=hemShadow+seam,front=snugRing(shade(co,-28),cl,5);
 if(top===0||top===5){
  deco+=p(`M160 ${neckBase+5} V${hem}`,'none',cl,1.6);
- front=snugPoint(hat,tl);
+ front=snugPoint(shade(co,24),cl);
  if(top===0){deco+=belt;for(let i=0;i<2;i++)deco+=c(160,ny+31+i*15,4.6,gold,'#a27a37',1)}
  else{let y=ny+40;for(let a=0;a<3;a++){let dx=Math.cos(a*Math.PI/3)*13,dy=Math.sin(a*Math.PI/3)*13;deco+=p(`M${160-dx} ${y-dy} L${160+dx} ${y+dy}`,'none','#effaff',2.2)}}
 }
@@ -205,12 +205,12 @@ if(top===2){
  const sx=nx+4, sy=chin+1;
  const scarfD=`M${160-sx} ${sy} Q160 ${sy+9} ${160+sx} ${sy} Q${160+sx+3} ${sy+6} ${160+sx+2} ${sy+14} Q160 ${sy+26} ${160-sx-2} ${sy+14} Q${160-sx-3} ${sy+6} ${160-sx} ${sy}Z`;
  const tailD=`M${160+sx-12} ${sy+13} Q${160+sx-4} ${sy+29} ${160+sx+3} ${sy+52} L${160+sx-15} ${sy+55} Q${160+sx-22} ${sy+30} ${160+sx-25} ${sy+15}Z`;
- let ribs='';for(let i=0;i<7;i++){let x=160-sx+4+i*(sx*2-8)/6;ribs+=p(`M${x} ${sy+1} Q${x+2} ${sy+10} ${x} ${sy+22}`,'none',shade(ht,-27),1,.48)}
- front=p(tailD,hat,tl,1.5)+clip('scarfTail',tailD,p(`M${160+sx-22} ${sy+42} l24 -5 M${160+sx-20} ${sy+49} l24 -5`,'none',shade(ht,50),2))+p(scarfD,hat,tl,1.6)+clip('scarfWrap',scarfD,ribs+p(`M${160-sx} ${sy+4} Q160 ${sy+15} ${160+sx} ${sy+4}`,'none',shade(ht,57),2.1,.8)+p(`M${160-sx} ${sy+12} Q160 ${sy+24} ${160+sx} ${sy+12}`,'none',shade(ht,-38),1.6,.8));
+ let ribs='';for(let i=0;i<7;i++){let x=160-sx+4+i*(sx*2-8)/6;ribs+=p(`M${x} ${sy+1} Q${x+2} ${sy+10} ${x} ${sy+22}`,'none',shade(co,-27),1,.48)}
+ front=p(tailD,coat,cl,1.5)+clip('scarfTail',tailD,p(`M${160+sx-22} ${sy+42} l24 -5 M${160+sx-20} ${sy+49} l24 -5`,'none',shade(co,50),2))+p(scarfD,coat,cl,1.6)+clip('scarfWrap',scarfD,ribs+p(`M${160-sx} ${sy+4} Q160 ${sy+15} ${160+sx} ${sy+4}`,'none',shade(co,57),2.1,.8)+p(`M${160-sx} ${sy+12} Q160 ${sy+24} ${160+sx} ${sy+12}`,'none',shade(co,-38),1.6,.8));
 }
 if(top===3){front=snugRing(gold,'#956729',4);deco+=p(`M${160-nx-3} ${ny+8} L160 ${ny+36} L${160+nx+3} ${ny+8}`,'none',gold,4)+star(160,ny+41,10,gold,'#96682a')+belt}
 if(top===4){front=snugRing(fur,'#d3c5a7',4);for(let y of [ny+25,hem-11])deco+=p(`M${160-belly-5} ${y} q8 -7 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0`,'none','#fff1d8',3.3);deco+=c(160,ny+43,5,'#d94c55','#9e3436')+c(160,ny+59,5,'#77c485','#3b8150')}
-if(top===6){deco+=p(`M${160-nx} ${ny+3} L${160-belly*.64} ${hem} H${160+belly*.64} L${160+nx} ${ny+3}Z`,hat,gold,1.6)+star(160,ny+35,12,gold)+belt;front=snugPoint(fur,'#ac9b84')}
+if(top===6){deco+=p(`M${160-nx} ${ny+3} L${160-belly*.64} ${hem} H${160+belly*.64} L${160+nx} ${ny+3}Z`,shade(co,24),gold,1.6)+star(160,ny+35,12,gold)+belt;front=snugPoint(fur,'#ac9b84')}
 if(top===7){deco+=p(`M160 ${neckBase+7} V${hem}`,'none',cl,2.2)+p(`M${160-belly*.6} ${waist-20} Q160 ${waist-9} ${160+belly*.6} ${waist-20} L${160+belly*.5} ${waist} H${160-belly*.5}Z`,shade(co,-22),cl,1.4);front=p(`M${160-nx} ${ny} Q160 ${neckBase+1} ${160+nx} ${ny} L${160-nx-4+nx*2+8} ${ny+9} Q160 ${neckBase+19} ${160-nx-4} ${ny+9}Z`,coat,cl,1.5)+p(`M${160-nx*.55} ${neckBase+7} v22 M${160+nx*.55} ${neckBase+7} v22`,'none','#f5e9ca',1.8)+c(160-nx*.55,neckBase+29,2,gold)+c(160+nx*.55,neckBase+29,2,gold)}
 if(top===8){front=snugRing(shade(co,-35),cl,4);deco+=star(160,ny+39,17,gold)}
 if(top===9){front=snugPoint(fur,'#b4a69b');deco+=p(`M160 ${ny+20} V${hem-5}`,'none',cl,1.4)+p(`M${160-belly-5} ${hem-9} Q160 ${hem+3} ${160+belly+5} ${hem-9}`,'none',fur,5);for(let i=0;i<3;i++)deco+=c(160,ny+32+i*13,3.4,gold,'#9e7032',.8)}
