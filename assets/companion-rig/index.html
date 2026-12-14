@@ -1196,7 +1196,7 @@ function fitCareFrame(){
 }
 function artFrame(){
 const w=gardenCapture?240:stage.clientWidth,h=gardenCapture?240:stage.clientHeight,dpr=gardenCapture?gardenAtlasDpr:Math.min(devicePixelRatio||1,light2D?2:2);if(!w||!h)return;if(canvas2d.width!==Math.round(w*dpr)||canvas2d.height!==Math.round(h*dpr)){canvas2d.width=Math.round(w*dpr);canvas2d.height=Math.round(h*dpr);}
-ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);window.sleepEffectAnchor=null;window.sleepPose=null;window.collarNameDrawn=null;window.collarPose=null;window.hatFit=null;window.eyewearDrawn=null;window.hatEarFit=null;holder.updateMatrixWorld(true);
+ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);window.playLegPose=null;window.sleepEffectAnchor=null;window.sleepPose=null;window.collarNameDrawn=null;window.collarPose=null;window.hatFit=null;window.eyewearDrawn=null;window.hatEarFit=null;holder.updateMatrixWorld(true);
 const meeting=connectedMode&&storeTab==='adopt'&&!!selectedResident&&!thumbOverride;const close=(careMode||meeting)&&!thumbOverride&&careFit;const zoom=close?careFit.zoom:h/300*(meeting?Math.min(1.85,Math.max(.72,.53/Math.max(.15,petScale))):1),ps=holder.scale.x/.72*zoom;const scale=146*zoom;const groundY=h*(close?.92:.79);const baseX=w*(compare?.68:.50)+(close?careFit.offset:0);
 const playMotion=activeName==='play'&&!fitMeasuring?playMotionFor(species,elapsed):null;
 const playLift=playMotion?playMotion.hop*Math.min(h*(species==='owl'?.07:species==='penguin'?.045:.125),(species==='penguin'?11:species==='owl'?18:32)*ps):0;
@@ -1211,14 +1211,14 @@ if(species==='hare'){const raise=-11*ps;for(const n of boneNames){if(!B[n]||n===
 if(shaking&&!isBird()){for(const n of boneNames){const a=B[n];if(!a||n==='Root')continue;let dx=3.4*ps*shakeWave(n.startsWith('Tail')?1.5:n==='Hips'?1.1:0);if(['Head','Jaw','Lids','Ear_L','Ear_R'].includes(n))dx=5.2*ps*shakeWave(.75);if(/LowerLeg/.test(n))dx*=.87/1.87;a.x+=dx;if(n==='Tail_2')a.y+=3.5*ps*shakeWave(1.7);}}
 // Keep the original foot placement before bending the front shoulders.
 const playFrontFeet={};
-if(playMotion&&!isBird())for(const side of ['L','R']){const a=B['FrontUpperLeg_'+side],k=B['FrontLowerLeg_'+side];if(a&&k)playFrontFeet[side]={x:a.x+(k.x-a.x)*1.87};}
+if(playMotion&&!isBird())for(const side of ['L','R']){const a=B['FrontUpperLeg_'+side],k=B['FrontLowerLeg_'+side];if(a&&k){const root={...a};tuckLegRoot(root,{x:B.Hips.x+(B.Neck.x-B.Hips.x)*.48,y:B.Hips.y+(B.Neck.y-B.Hips.y)*.48},false);playFrontFeet[side]={x:a.x+(k.x-a.x)*1.87,root,knee:{...k}};}}
 // Fetch: lower the muzzle to the landed ball, then lift, shake and toss it.
 if(playMotion&&!isBird()){
  const m=playMotion,headY=B.Head.y*.52+((B.Ear_L.y+B.Ear_R.y)*.5)*.48;
  const dipY=Math.max(0,groundY-36*ps-headY)*m.dip;
  const shakeX=10*ps*m.shake,reach=-8*ps*m.dip+16*ps*m.flick;
  for(const n of ['Head','Jaw','Lids','Ear_L','Ear_R'])if(B[n]){B[n].y+=dipY-9*ps*m.flick;B[n].x+=reach+shakeX;}
- for(const n of ['Neck','Spine','FrontUpperLeg_L','FrontUpperLeg_R'])if(B[n]){B[n].y+=dipY*(n==='Neck'?.63:.26);B[n].x+=reach*.33+shakeX*.14;}
+ for(const n of ['Neck','Spine','FrontUpperLeg_L','FrontUpperLeg_R'])if(B[n]){const side=n.endsWith('_L')?'L':n.endsWith('_R')?'R':null,ref=side&&playFrontFeet[side];const shoulderDrop=ref?Math.min(dipY*.26,Math.max(0,groundY-playLift-ref.root.y)*.16*m.dip):dipY*(n==='Neck'?.63:.16);B[n].y+=shoulderDrop;B[n].x+=reach*.33+shakeX*.14;}
 }
 // The front-facing artwork needs a dedicated resting silhouette: the model's
 // sleep clip alone leaves its illustrated head much too high above the paws.
@@ -1237,15 +1237,36 @@ const mix=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,z:a.z+(b.z-a.z)*t});
 const pt=(a,b,k)=>({x:a.x+(b.x-a.x)*k,y:a.y+(b.y-a.y)*k,z:a.z+(b.z-a.z)*k});
 // A resting leg must terminate on the same snow plane, rather than extrapolate a bent rig joint below it.
 // Plant front paws independently of shoulder motion; only lift during the actual jump.
+function solvePlantedElbow(a,k,p,ref,side,ps){
+ // Two fixed-length bones, solved by the intersection of two circles.
+ // The reference is the undipped stance at the same character scale.
+ const dx0=p.x-ref.root.x,dy0=p.y-ref.root.y,d0=Math.max(2*ps,Math.hypot(dx0,dy0));
+ const ratio=Math.max(.39,Math.min(.60,((ref.knee.x-ref.root.x)*dx0+(ref.knee.y-ref.root.y)*dy0)/(d0*d0)));
+ const length=d0*1.005,l1=length*ratio,l2=length*(1-ratio);
+ let dx=p.x-a.x,dy=p.y-a.y,d=Math.hypot(dx,dy);
+ if(d<1e-6){dx=0;dy=1;d=1;}
+ const ux=dx/d,uy=dy/d,min=Math.abs(l1-l2)+.001*ps,max=l1+l2-.001*ps;
+ const reach=Math.max(min,Math.min(max,d));
+ // Avoid stretching the bones when the torso reaches past the planted foot.
+ if(Math.abs(reach-d)>1e-7){a.x=p.x-ux*reach;a.y=p.y-uy*reach;d=reach;}
+ const along=(l1*l1-l2*l2+d*d)/(2*d),offset=Math.sqrt(Math.max(0,l1*l1-along*along));
+ const nx=-uy,ny=ux,sign=(side==='L'?1:-1)*(nx>=0?1:-1);
+ k.x=a.x+ux*along+nx*offset*sign;k.y=a.y+uy*along+ny*offset*sign;
+ return {upper:l1,lower:l2};
+}
 function plantPlayFrontLeg(a,k,p,prefix,side,sole){
  if(prefix!=='Front'||!playMotion||!playFrontFeet[side])return false;
- p.x=playFrontFeet[side].x;p.y=groundY-playLift-sole;
- const bend=playMotion.dip,sign=side==='L'?1:-1;
- // Shorten the upper/lower-leg chain through the elbow, not through the paw.
- const upper=Math.min(a.y,p.y-2*ps),span=Math.max(2*ps,p.y-upper);
- k.y=upper+span*(.48-.10*bend);
- k.x=a.x+(p.x-a.x)*.52+sign*5.5*ps*bend;
+ const ref=playFrontFeet[side];p.x=ref.x;p.y=groundY-playLift-sole;
+ const lengths=solvePlantedElbow(a,k,p,ref,side,ps);
+ (window.playLegPose||={})[side]={shoulder:{...a},elbow:{...k},paw:{...p},...lengths};
  return true;
+}
+// Follow the elbow itself, rounding the joint instead of using it only as a
+// Bezier control point (which visually cuts off the bent leg).
+function legEdge(a,k,p,planted){
+ const xy=v=>v.x+' '+v.y;if(!planted)return ' Q'+xy(k)+' '+xy(p);
+ const near={x:k.x+(a.x-k.x)*.14,y:k.y+(a.y-k.y)*.14},far={x:k.x+(p.x-k.x)*.14,y:k.y+(p.y-k.y)*.14};
+ return ' L'+xy(near)+' Q'+xy(k)+' '+xy(far)+' L'+xy(p);
 }
 function groundSleepLeg(a,k,p,side,back,sole){if(activeName!=='sleep')return;const sign=side==='L'?1:-1,body=B.Hips.x;const spread=species==='deer'?(back?18:12):species==='polar'?(back?20:14):back?16:11;const goalX=body+sign*spread*ps;const blend=Math.min(1,elapsed*3);p.x+=(goalX-p.x)*blend;p.y+=(groundY-sole-p.y)*blend;k.x+=(body+sign*(spread+(back?5:2))*ps-k.x)*blend;k.y+=(Math.min(groundY-sole-5*ps,Math.max(a.y+2*ps,groundY-sole-(back?9:7)*ps))-k.y)*blend;}
 
@@ -1715,7 +1736,7 @@ function drawWinterQuad(){
  function leg(prefix,side,far){const A=B[prefix+'UpperLeg_'+side],K=B[prefix+'LowerLeg_'+side];if(!A||!K)return;const s=side==='L'?1:-1,back=prefix==='Back',sitting=activeName==='sit'||activeName==='sleep';
   let a={...A},k={...K},p=pt(A,K,1.87);if(back){a.x+=s*(bear?7:hare?3:5)*ps;k.x+=s*(bear?7:hare?9:5)*ps;p.x+=s*(bear?7:hare?10:5)*ps;if(sitting){const f=Math.min(1,elapsed*4);k.x+=(hip.x+s*22*ps-k.x)*f;k.y+=(groundY-12*ps-k.y)*f;p.x+=(hip.x+s*18*ps-p.x)*f;p.y+=(groundY-2*ps-p.y)*f;}}
   tuckLegRoot(a,centre,back);const r=(bear?10:hare?(back?7.4:5.8):7.1)*ps*coatWidth,pr=r*(hare&&back?1.12:back?1.04:.88);groundSleepLeg(a,k,p,side,back,pr*.62);const planted=plantPlayFrontLeg(a,k,p,prefix,side,pr*.55+.625*ps);if(hare&&back){const thigh=mix(a,k,.23);ellipse(thigh.x,thigh.y,10.5*ps,12.5*ps,joinedLegFill(a,k,p,bodyColors,-45,40,bodyColors[1],bodyColors[2],r),'#656770',1.1*ps);}const norm=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1;return{x:-dy/l,y:dx/l}};const n=norm(a,k),v=planted?{x:-1,y:0}:norm(k,p),f=(p,n,r)=>({x:p.x+n.x*r,y:p.y+n.y*r}),xy=p=>p.x+' '+p.y;const l=f(a,n,r),rr=f(a,n,-r),kl=f(k,n,r*.82),kr=f(k,n,-r*.82),pl=f(p,v,pr*.8),prr=f(p,v,-pr*.8);
-  const d='M'+xy(l)+' Q'+xy(kl)+' '+xy(pl)+' Q'+(p.x-pr)+' '+(p.y+pr*.5)+' '+p.x+' '+(p.y+pr*.55)+' Q'+(p.x+pr)+' '+(p.y+pr*.5)+' '+xy(prr)+' Q'+xy(kr)+' '+xy(rr);
+  const d='M'+xy(l)+legEdge(l,kl,pl,planted)+' Q'+(p.x-pr)+' '+(p.y+pr*.5)+' '+p.x+' '+(p.y+pr*.55)+' Q'+(p.x+pr)+' '+(p.y+pr*.5)+' '+xy(prr)+legEdge(prr,kr,rr,planted);
   const shape=d+roundLegCap(a,k,l,rr,r,back)+'Z';const colors=back?bodyColors:chestColors;const g=joinedLegFill(a,k,p,colors,back?-45:-24,back?40:28,bear?bodyColors[1]:furTone('#f7f6ef',1),bear?bodyColors[2]:furTone('#d8dcd9',2),r);path(shape,g,null);path(back?shape:d,null,'#656770',1.25*ps);
   legCoat(a,k,p,r,shape);path('M'+(p.x-2.4*ps)+' '+p.y+' v'+(2.3*ps)+' M'+(p.x+2.4*ps)+' '+p.y+' v'+(2.3*ps),null,'#a0a3a5',.8*ps);
  }
@@ -1803,7 +1824,7 @@ const n=(p,q)=>{let x=q.x-p.x,y=q.y-p.y,l=Math.hypot(x,y)||1;return{x:-y/l,y:x/l
 const f=(p,v,r)=>({x:p.x+v.x*r,y:p.y+v.y*r}),xy=p=>p.x+' '+p.y;
 const al=f(a,u,w*1.35),ar=f(a,u,-w*1.35),bl=f(b,u,w*.78),br=f(b,u,-w*.78),fl=f(foot,v,w*.68),fr=f(foot,v,-w*.68);
 const hoofA=mix(b,foot,.73),hl=f(hoofA,v,w*.8),hr=f(hoofA,v,-w*.8);
-const d='M'+xy(al)+' Q'+xy(bl)+' '+xy(fl)+' Q'+foot.x+' '+(foot.y+3.4*ps)+' '+xy(fr)+' Q'+xy(br)+' '+xy(ar);
+const d='M'+xy(al)+legEdge(al,bl,fl,planted)+' Q'+foot.x+' '+(foot.y+3.4*ps)+' '+xy(fr)+legEdge(fr,br,ar,planted);
 const shape=d+roundLegCap(a,b,al,ar,w*1.35,prefix==='Back')+'Z';
 const fill=joinedLegFill(a,b,foot,bodyColors,-25,26,bodyColors[1],bodyColors[2],w*1.35);
 path(shape,fill,null);
@@ -1880,7 +1901,7 @@ const planted=plantPlayFrontLeg(a,b,foot,prefix,side,Math.max(0,rr*.75-ps)+.65*p
 const n=(p,q)=>{const dx=q.x-p.x,dy=q.y-p.y,l=Math.hypot(dx,dy)||1;return{x:-dy/l,y:dx/l};};const u=n(a,b),v=planted?{x:-1,y:0}:n(b,foot);let m={x:(u.x+v.x)*.5,y:(u.y+v.y)*.5};const f=(p,v,t)=>({x:p.x+v.x*t,y:p.y+v.y*t});
 const al=f(a,u,r),ar=f(a,u,-r),bl=f(b,m,r*.82),br=f(b,m,-r*.82),fl=f(foot,v,rr),fr=f(foot,v,-rr);
 const xy=p=>p.x+' '+p.y;const pawX=foot.x+(profile?direction*2*ps:0),pawY=foot.y-1*ps;
-const d='M'+xy(al)+' Q'+xy(bl)+' '+xy(fl)+' Q'+(pawX-rr)+' '+(pawY+rr*.75)+' '+pawX+' '+(pawY+rr*.75)+' Q'+(pawX+rr)+' '+(pawY+rr*.75)+' '+xy(fr)+' Q'+xy(br)+' '+xy(ar);const shape=d+roundLegCap(a,b,al,ar,r,prefix==='Back')+'Z';
+const d='M'+xy(al)+legEdge(al,bl,fl,planted)+' Q'+(pawX-rr)+' '+(pawY+rr*.75)+' '+pawX+' '+(pawY+rr*.75)+' Q'+(pawX+rr)+' '+(pawY+rr*.75)+' '+xy(fr)+legEdge(fr,br,ar,planted);const shape=d+roundLegCap(a,b,al,ar,r,prefix==='Back')+'Z';
 if(prefix==='Front'){const g=joinedLegFill(a,b,foot,['#fffef7','#d5dce1'],-20,25,'#fffdf4','#dadcdb',r);path(shape,g,null);const outer=a.x<centre.x?1:-1;const top=outer===1?al:ar,inner=outer===1?ar:al;const p1=mix(top,inner,.36),p2=mix(a,b,.36),p3=mix(a,b,.60),p4=f(p3,u,outer*r*.75),p5=f(p2,u,outer*r*.88);const mark='M'+xy(top)+' L'+xy(p1)+' Q'+xy(mix(p1,p2,.55))+' '+xy(p2)+' L'+xy(f(p2,u,outer*r*.39))+' L'+xy(f(p3,u,outer*r*.58))+' L'+xy(p4)+' Q'+xy(p5)+' '+xy(top)+'Z';ctx.save();ctx.clip(new Path2D(shape));path(mark,grad(centre.y-24*ps,centre.y+25*ps,pal),null);ctx.restore();path(d,null,ink,1.3*ps);}else{const g=joinedLegFill(a,b,foot,pal,-24,25,'#f5f3eb','#dadcdb',r);path(shape,g,ink,1.3*ps);}
 legCoat(a,b,foot,r,shape);path('M'+(pawX-2.7*ps)+' '+(pawY+1*ps)+'v'+(2.2*ps)+' M'+(pawX+2.4*ps)+' '+(pawY+1*ps)+'v'+(2.2*ps),null,'#92959a',.85*ps);
 }
