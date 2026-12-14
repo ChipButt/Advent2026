@@ -1304,6 +1304,27 @@ function legEdge(a,k,p,planted){
  return ' Q'+xy(lerp(first,lerp(a,k,.86),planted))+' '+xy(lerp(mid,k,planted))+' Q'+xy(lerp(last,lerp(k,p,.14),planted))+' '+xy(p);
 }
 // Keep the original paw outline orientation as well as its position.
+// Pigment and texture follow the exact same curves as the bent silhouette.
+function legSurface(left,jointLeft,pawLeft,right,jointRight,pawRight,bend){
+ const lerp=(a,b,t)=>({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t});
+ const quad=(a,b,c,t)=>lerp(lerp(a,b,t),lerp(b,c,t),t);
+ function edge(a,k,p,t){
+  if(t<=0)return a;if(t>=1)return p;
+  const first=lerp(a,k,.5),last=lerp(k,p,.5),mid=lerp(first,last,.5);
+  const c1=lerp(first,lerp(a,k,.86),bend),m=lerp(mid,k,bend),c2=lerp(last,lerp(k,p,.14),bend);
+  return t<=.5?quad(a,c1,m,t*2):quad(m,c2,p,(t-.5)*2);
+ }
+ return (t,across)=>{const l=edge(left,jointLeft,pawLeft,t),r=edge(right,jointRight,pawRight,t);return across===0?l:across===1?r:lerp(l,r,across);};
+}
+function surfaceMark(surface,side,knots){
+ const pt=(t,w)=>surface(t,side===0?w:1-w),xy=p=>p.x+' '+p.y;
+ const top=knots[0][0],end=knots.at(-1)[0];
+ let d='M'+xy(pt(top,0))+' L'+xy(pt(top,knots[0][1]));
+ for(let i=1;i<knots.length;i++){const [t0,w0]=knots[i-1],[t1,w1]=knots[i];const steps=Math.max(2,Math.ceil((t1-t0)*32));for(let j=1;j<=steps;j++){const q=j/steps;d+=' L'+xy(pt(t0+(t1-t0)*q,w0+(w1-w0)*q));}}
+ d+=' L'+xy(pt(end,0));
+ const steps=Math.max(2,Math.ceil((end-top)*32));for(let i=1;i<=steps;i++)d+=' L'+xy(pt(end-(end-top)*i/steps,0));
+ return d+'Z';
+}
 function playPawNormal(n,weight,prefix,side){
  const ref=prefix==='Front'&&playMotion&&playFrontFeet[side];if(!ref)return n;
  const dx=ref.paw.x-ref.knee.x,dy=ref.paw.y-ref.knee.y,len=Math.hypot(dx,dy)||1;
@@ -1347,11 +1368,15 @@ function coatDetails(rx,ry,kind='body'){
  for(const s of [-1,1])for(let i=0;i<n;i++){const yy=-ry*.36+i*ry*.66/Math.max(1,n-1),xx=s*rx*(.61+.07*Math.sin(i*2));const l=neat?3.2:shag?6.4:4.8;path('M'+(xx-s*l)+' '+(yy-2)+' Q'+(xx-s*1.5)+' '+(yy+1)+' '+xx+' '+(yy+l*.4),null,'#6a7378',.7);}
  ctx.restore();
 }
-function legCoat(a,b,foot,r,fillPath){
+function legCoat(a,b,foot,r,fillPath,surface){
  if(custom.texture==='natural')return;ctx.save();ctx.clip(new Path2D(fillPath));ctx.globalAlpha=custom.texture==='neat'?.20:.32;
  const dx=foot.x-a.x,dy=foot.y-a.y,len=Math.hypot(dx,dy)||1,nx=-dy/len,ny=dx/len,ux=dx/len,uy=dy/len;
  const n=custom.texture==='neat'?2:custom.texture==='shaggy'?4:3;
- for(const s of [-1,1])for(let i=0;i<n;i++){const f=.18+i*.56/Math.max(1,n-1),x=a.x+dx*f+nx*r*.49*s,y=a.y+dy*f+ny*r*.49*s;const z=ps*(custom.texture==='shaggy'?4:2.5);path('M'+(x-ux*z)+' '+(y-uy*z)+' Q'+(x+nx*z*.45*s)+' '+(y+ny*z*.45*s)+' '+(x+ux*z)+' '+(y+uy*z),null,'#6a7378',.6*ps);}ctx.restore();
+ for(const s of [-1,1])for(let i=0;i<n;i++){
+  const f=.18+i*.56/Math.max(1,n-1),z=ps*(custom.texture==='shaggy'?4:2.5);
+  if(surface){const across=.5-s*.245,dt=Math.min(.12,z/Math.max(ps,Math.hypot(b.x-a.x,b.y-a.y)+Math.hypot(foot.x-b.x,foot.y-b.y))),q=surface(f-dt,across),m=surface(f,across-s*.08),p=surface(f+dt,across);path('M'+q.x+' '+q.y+' Q'+m.x+' '+m.y+' '+p.x+' '+p.y,null,'#6a7378',.6*ps);}
+  else{const x=a.x+dx*f+nx*r*.49*s,y=a.y+dy*f+ny*r*.49*s;path('M'+(x-ux*z)+' '+(y-uy*z)+' Q'+(x+nx*z*.45*s)+' '+(y+ny*z*.45*s)+' '+(x+ux*z)+' '+(y+uy*z),null,'#6a7378',.6*ps);}
+ }ctx.restore();
 }
 
 const furColors=(base)=>customCoat||base;
@@ -1779,7 +1804,7 @@ function drawWinterQuad(){
   tuckLegRoot(a,centre,back);const r=(bear?10:hare?(back?7.4:5.8):7.1)*ps*coatWidth,pr=r*(hare&&back?1.12:back?1.04:.88);groundSleepLeg(a,k,p,side,back,pr*.62);const planted=plantPlayFrontLeg(a,k,p,prefix,side,pr*.55+.625*ps);if(hare&&back){const thigh=mix(a,k,.23);ellipse(thigh.x,thigh.y,10.5*ps,12.5*ps,joinedLegFill(a,k,p,bodyColors,-45,40,bodyColors[1],bodyColors[2],r),'#656770',1.1*ps);}const norm=(a,b)=>{const dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1;return{x:-dy/l,y:dx/l}};const n=norm(a,k),v=playPawNormal(norm(k,p),planted,prefix,side),f=(p,n,r)=>({x:p.x+n.x*r,y:p.y+n.y*r}),xy=p=>p.x+' '+p.y;const l=f(a,n,r),rr=f(a,n,-r),kl=f(k,n,r*.82),kr=f(k,n,-r*.82),pl=f(p,v,pr*.8),prr=f(p,v,-pr*.8);
   const d='M'+xy(l)+legEdge(l,kl,pl,planted)+' Q'+(p.x-pr)+' '+(p.y+pr*.5)+' '+p.x+' '+(p.y+pr*.55)+' Q'+(p.x+pr)+' '+(p.y+pr*.5)+' '+xy(prr)+legEdge(prr,kr,rr,planted);
   const shape=d+roundLegCap(a,k,l,rr,r,back)+'Z';const colors=back?bodyColors:chestColors;const g=joinedLegFill(a,k,p,colors,back?-45:-24,back?40:28,bear?bodyColors[1]:furTone('#f7f6ef',1),bear?bodyColors[2]:furTone('#d8dcd9',2),r);path(shape,g,null);path(back?shape:d,null,'#656770',1.25*ps);
-  legCoat(a,k,p,r,shape);path('M'+(p.x-2.4*ps)+' '+p.y+' v'+(2.3*ps)+' M'+(p.x+2.4*ps)+' '+p.y+' v'+(2.3*ps),null,'#a0a3a5',.8*ps);
+  legCoat(a,k,p,r,shape,back?null:legSurface(l,kl,pl,rr,kr,prr,planted));path('M'+(p.x-2.4*ps)+' '+p.y+' v'+(2.3*ps)+' M'+(p.x+2.4*ps)+' '+p.y+' v'+(2.3*ps),null,'#a0a3a5',.8*ps);
  }
  const tc=centre,tailA=B.Tail_1,tailB=B.Tail_2;
  if(fox){local(tc.x+22*ps,tc.y+5*ps,ps,Math.max(-.23,Math.min(.23,(tailB.x-tailA.x)/20))+.22*wag,1,()=>{coatPath('M-8 13 C12 22 37 13 44 -6 Q52 -28 31 -35 Q21 -40 18 -31 C33 -27 34 -13 24 -4 Q12 6 -8 0Z',grad(-36,20,furColors(['#fffef9','#dbe3e6','#aebdc7'])),'#59616a',1.6);path('M31 -35 Q21 -40 18 -31 C33 -27 34 -13 24 -4 Q39 -4 44 -14 Q47 -25 31 -35Z','#fffdf6',null);path('M9 13 Q26 14 36 3 M26 2 Q38 -5 39 -15',null,'#bac7cd',1);});}
@@ -1867,23 +1892,20 @@ const al=f(a,u,w*1.35),ar=f(a,u,-w*1.35),bl=f(b,u,w*.78),br=f(b,u,-w*.78),fl=f(f
 const hoofA=mix(b,foot,.73),hl=f(hoofA,v,w*.8),hr=f(hoofA,v,-w*.8);
 const d='M'+xy(al)+legEdge(al,bl,fl,planted)+' Q'+foot.x+' '+(foot.y+3.4*ps)+' '+xy(fr)+legEdge(fr,br,ar,planted);
 const shape=d+roundLegCap(a,b,al,ar,w*1.35,prefix==='Back')+'Z';
-const fill=joinedLegFill(a,b,foot,bodyColors,-25,26,bodyColors[1],bodyColors[2],w*1.35);
+const surface=legSurface(al,bl,fl,ar,br,fr,planted);const fill=joinedLegFill(a,b,foot,bodyColors,-25,26,bodyColors[1],bodyColors[2],w*1.35);
 path(shape,fill,null);
 if(prefix==='Front'&&!far){
- const inside=Math.abs(al.x-centre.x)<Math.abs(ar.x-centre.x)?al:ar;
- const outside=inside===al?ar:al;
- const inward=inside===al?1:-1;
+ const ref=playMotion&&playFrontFeet[side],root=ref?.root||a;
+ const bodyX=ref?B.Hips.x+(B.Neck.x-B.Hips.x)*.48:centre.x;
+ const inside=root.x<bodyX?1:0;
  const chestWidth=front?16*ps:20*ps;
- const ratio=front?Math.max(.12,Math.min(.94,(chestWidth-Math.abs(inside.x-centre.x))/Math.max(1,Math.abs(outside.x-inside.x)))):.75;
- const boundary=mix(inside,outside,ratio),mid=mix(a,b,.68),lower=mix(b,foot,.22);
- const innerMid=f(mid,u,inward*w*.86),innerLow=f(lower,v,inward*w*.70);
- const innerB=f(b,u,inward*w*.78),point=f(mid,u,inward*w*.15);
- const marking='M'+xy(inside)+' L'+xy(boundary)+' Q'+xy(mix(boundary,point,.52))+' '+xy(point)+' Q'+xy(mix(point,innerLow,.65))+' '+xy(innerLow)+' L'+xy(innerB)+' Q'+xy(innerMid)+' '+xy(inside)+'Z';
- const cg=ctx.createLinearGradient(a.x,a.y,lower.x,lower.y);
+ const ratio=front?Math.max(.12,Math.min(.94,(chestWidth-Math.max(0,Math.abs(root.x-bodyX)-w*1.35))/Math.max(1,w*2.7))):.75;
+ const marking=surfaceMark(surface,inside,[[0,ratio],[.16,ratio*.68],[.35,.30],[.50,.22],[.61,0]]);
+ const lower=surface(.61,.5),cg=ctx.createLinearGradient(a.x,a.y,lower.x,lower.y);
  cg.addColorStop(0,tone(creamColors,((a.y-centre.y)/ps+20)/46));cg.addColorStop(.58,'#e2c39b');cg.addColorStop(1,'#c29a74');
  ctx.save();ctx.clip(new Path2D(shape));path(marking,cg,null);ctx.restore();
 }
-path(prefix==='Back'?shape:d,null,'#5e3d2e',1.2*ps);legCoat(a,b,foot,w,shape);
+path(prefix==='Back'?shape:d,null,'#5e3d2e',1.2*ps);legCoat(a,b,foot,w,shape,prefix==='Front'?surface:null);
 const hoof='M'+xy(hl)+' L'+xy(fl)+' Q'+(foot.x-w*.85)+' '+(foot.y+3.4*ps)+' '+foot.x+' '+(foot.y+3.4*ps)+' Q'+(foot.x+w*.85)+' '+(foot.y+3.4*ps)+' '+xy(fr)+' L'+xy(hr)+' Q'+hoofA.x+' '+(hoofA.y+2*ps)+' '+xy(hl)+'Z';
 path(hoof,grad(hoofA.y,foot.y+3*ps,['#634a40','#3b3031']),'#503b34',.9*ps);path('M'+foot.x+' '+(foot.y-2*ps)+'v'+(4*ps),null,'#b09177',.65*ps);
 }
@@ -1943,8 +1965,14 @@ const n=(p,q)=>{const dx=q.x-p.x,dy=q.y-p.y,l=Math.hypot(dx,dy)||1;return{x:-dy/
 const al=f(a,u,r),ar=f(a,u,-r),bl=f(b,m,r*.82),br=f(b,m,-r*.82),fl=f(foot,v,rr),fr=f(foot,v,-rr);
 const xy=p=>p.x+' '+p.y;const pawX=foot.x+(profile?direction*2*ps:0),pawY=foot.y-1*ps;
 const d='M'+xy(al)+legEdge(al,bl,fl,planted)+' Q'+(pawX-rr)+' '+(pawY+rr*.75)+' '+pawX+' '+(pawY+rr*.75)+' Q'+(pawX+rr)+' '+(pawY+rr*.75)+' '+xy(fr)+legEdge(fr,br,ar,planted);const shape=d+roundLegCap(a,b,al,ar,r,prefix==='Back')+'Z';
-if(prefix==='Front'){const g=joinedLegFill(a,b,foot,['#fffef7','#d5dce1'],-20,25,'#fffdf4','#dadcdb',r);path(shape,g,null);const outer=a.x<centre.x?1:-1;const top=outer===1?al:ar,inner=outer===1?ar:al;const p1=mix(top,inner,.36),p2=mix(a,b,.36),p3=mix(a,b,.60),p4=f(p3,u,outer*r*.75),p5=f(p2,u,outer*r*.88);const mark='M'+xy(top)+' L'+xy(p1)+' Q'+xy(mix(p1,p2,.55))+' '+xy(p2)+' L'+xy(f(p2,u,outer*r*.39))+' L'+xy(f(p3,u,outer*r*.58))+' L'+xy(p4)+' Q'+xy(p5)+' '+xy(top)+'Z';ctx.save();ctx.clip(new Path2D(shape));path(mark,grad(centre.y-24*ps,centre.y+25*ps,pal),null);ctx.restore();path(d,null,ink,1.3*ps);}else{const g=joinedLegFill(a,b,foot,pal,-24,25,'#f5f3eb','#dadcdb',r);path(shape,g,ink,1.3*ps);}
-legCoat(a,b,foot,r,shape);path('M'+(pawX-2.7*ps)+' '+(pawY+1*ps)+'v'+(2.2*ps)+' M'+(pawX+2.4*ps)+' '+(pawY+1*ps)+'v'+(2.2*ps),null,'#92959a',.85*ps);
+const surface=legSurface(al,bl,fl,ar,br,fr,planted);
+if(prefix==='Front'){const g=joinedLegFill(a,b,foot,['#fffef7','#d5dce1'],-20,25,'#fffdf4','#dadcdb',r);path(shape,g,null);
+ const outer=(playMotion&&playFrontFeet[side]?playFrontFeet[side].root.x:a.x)<centre.x?0:1;
+ const mark=surfaceMark(surface,outer,[[0,.36],[.15,.34],[.24,.25],[.33,.13],[.39,0]]);
+ const end=surface(.39,.5),cg=ctx.createLinearGradient(a.x,a.y,end.x,end.y);pal.forEach((c,i)=>cg.addColorStop(i/(pal.length-1),c));
+ ctx.save();ctx.clip(new Path2D(shape));path(mark,cg,null);ctx.restore();path(d,null,ink,1.3*ps);
+}else{const g=joinedLegFill(a,b,foot,pal,-24,25,'#f5f3eb','#dadcdb',r);path(shape,g,ink,1.3*ps);}
+legCoat(a,b,foot,r,shape,prefix==='Front'?surface:null);path('M'+(pawX-2.7*ps)+' '+(pawY+1*ps)+'v'+(2.2*ps)+' M'+(pawX+2.4*ps)+' '+(pawY+1*ps)+'v'+(2.2*ps),null,'#92959a',.85*ps);
 }
 function tail(){const a=B.Tail_1,b=B.Tail_2;if(!a||!b)return;const dx=b.x-a.x,dy=b.y-a.y,ang=Math.atan2(dy,dx);const len=Math.max(13*ps,Math.hypot(dx,dy)+18*ps);if(spinning){const dir=Math.abs(dx)>2*ps?(dx>0?1:-1):1;const r=Math.max(13,Math.min(37,Math.hypot(dx,dy)/ps+10));local(a.x,a.y,ps,ang,1,()=>{path('M-5 -5 Q'+(r*.40)+' -12 '+(r*.69)+' -19 Q'+(r+5)+' -27 '+(r+9)+' -11 Q'+(r+10)+' 2 '+(r*.70)+' 7 Q'+(r*.33)+' 12 -5 6Z',grad(-25,12,pal));path('M'+(r*.70)+' -19 Q'+(r+5)+' -27 '+(r+9)+' -11 Q'+(r+10)+' 2 '+(r*.70)+' 7 Q'+(r*.80)+' -1 '+(r*.63)+' -4 Q'+(r*.78)+' -9 '+(r*.70)+' -19Z',grad(-25,10,['#fffdf5','#d7d8d7']),null);});return;}if(profile){local(a.x,a.y,ps,ang,1,()=>{const l=len/ps;path('M-3 -5 Q'+(l*.5)+' -20 '+(l*.8)+' -15 Q'+(l+11)+' -9 '+(l+3)+' 5 Q'+(l*.5)+' 15 -3 6Z',grad(-20,15,pal));path('M'+(l*.73)+' -15 Q'+(l+11)+' -9 '+(l+3)+' 5 Q'+(l*.84)+' 10 '+(l*.68)+' 10 L'+(l*.8)+' 4 L'+(l*.64)+' 0 L'+(l*.79)+' -5Z',grad(-15,10,['#fffdf5','#d7d8d7']),null);});}else{const x=centre.x+22*ps;local(x,centre.y+3*ps,ps,Math.max(-.25,Math.min(.25,(b.x-a.x)/20))+.22*wag,1,()=>{coatPath('M-10 15 C3 20 10 16 16 14 Q28 13 33 5 Q39 1 36 -3 Q40 -9 34 -13 C34 -24 25 -31 19 -32 Q12 -36 5 -24 C14 -26 19 -20 18 -13 Q20 -5 11 -2 Q2 2 -10 -3Z',grad(-30,20,pal));coatPath('M26 -28 Q20 -33 16 -33 Q9 -34 5 -24 C14 -26 18 -19 18 -13 Q22 -9 23 -15 Q26 -12 28 -18 Q32 -17 32 -21 Q30 -25 26 -28Z',grad(-30,-10,['#fffdf5','#dfded9']),null);path('M7 10 Q18 9 24 1 M16 5 Q25 1 29 -7 M19 -22 Q23 -21 25 -17',null,'#a3abb1',.85);});}}
 if(!rearView)tail();
