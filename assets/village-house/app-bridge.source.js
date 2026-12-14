@@ -59,7 +59,7 @@ function installVillage(){
   document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===activeVillageTab));
   const podium=$("championshipPodium");if(podium)podium.dataset.paused="true";
   document.body.classList.add("village-main");host.hidden=false;window.scrollTo(0,0);
-  if(!frame){frame=document.createElement("iframe");frame.title="Elflympics Village and Clubhouse";frame.referrerPolicy="same-origin";frame.src="./assets/village-house/index.html?connected=1&embedded=1&v=75-gift-transfers&parentHero=1&start="+destination;host.append(frame);}else{frame.contentWindow?.postMessage({type:"elf-village-visibility",active:true},location.origin);villageNav(destination);}snowPreviewPaint();
+  if(!frame){frame=document.createElement("iframe");frame.title="Elflympics Village and Clubhouse";frame.referrerPolicy="same-origin";frame.src="./assets/village-house/index.html?connected=1&embedded=1&v=76-gift-cottage-overlay&parentHero=1&start="+destination;host.append(frame);}else{frame.contentWindow?.postMessage({type:"elf-village-visibility",active:true},location.origin);villageNav(destination);}snowPreviewPaint();
  };
  button.onclick=()=>show("village");
 
@@ -148,10 +148,37 @@ function installVillage(){
  // Player gifts share the existing account-safe request and notification lifecycle.
  let giftRefreshBusy=false,giftNotice=null,giftOwner=null,giftNoticeRows=[],giftRows=[];
  const giftArtReady=new Promise(resolve=>{const a=document.createElement("script");a.src="./assets/village-house/gift-art.js?v=1";a.onload=resolve;a.onerror=resolve;document.head.append(a);});
- const giftNoticeStyle=document.createElement("style");giftNoticeStyle.textContent=".village-gift-notice{border:0!important;background:transparent!important;padding:0!important;max-width:min(90vw,400px)!important;color:#fff8e2!important;overflow:visible!important}.village-gift-notice::backdrop{background:#0a2330ac}.village-gift-card{display:grid;justify-items:center;gap:12px;text-align:center;background:linear-gradient(160deg,#1c5567,#153844);border:2px solid #f4d18a;border-radius:20px;padding:20px;box-shadow:0 8px 36px #081c2f99;color:#fff8e2}.village-gift-card h2,.village-gift-card p{margin:0!important;color:inherit!important}.village-gift-card canvas{width:180px;height:180px;filter:drop-shadow(0 0 16px #ffde80);animation:villageGiftTwinkle 1.6s ease-in-out infinite}.village-gift-card button{min-width:120px}@keyframes villageGiftTwinkle{50%{filter:drop-shadow(0 0 25px #fff3bd);transform:scale(1.05)}}";document.head.append(giftNoticeStyle);
+ const giftNoticeStyle=document.createElement("style");giftNoticeStyle.textContent=".village-gift-notice{border:0!important;background:transparent!important;padding:0!important;max-width:min(90vw,400px)!important;color:#fff8e2!important;overflow:visible!important}.village-gift-notice::backdrop{background:#0a2330ac}.village-gift-card{display:grid;justify-items:center;gap:12px;text-align:center;background:linear-gradient(160deg,#1c5567,#153844);border:2px solid #f4d18a;border-radius:20px;padding:20px;box-shadow:0 8px 36px #081c2f99;color:#fff8e2}.village-gift-card h2,.village-gift-card p{margin:0!important;color:inherit!important}.village-gift-card canvas{width:180px;height:180px;filter:drop-shadow(0 0 16px #ffde80);animation:villageGiftTwinkle 1.6s ease-in-out infinite}.village-gift-card button{min-width:120px}@keyframes villageGiftTwinkle{50%{filter:drop-shadow(0 0 25px #fff3bd);transform:scale(1.05)}}";giftNoticeStyle.textContent+=".village-gift-notice.gift-flight{overflow:visible!important}.village-gift-notice.gift-flight::backdrop{background:transparent!important}.village-gift-flying{position:fixed!important;max-width:none!important;max-height:none!important;margin:0!important;pointer-events:none!important;animation:none!important;transform-origin:center;filter:drop-shadow(0 0 8px #ffdc83)}";document.head.append(giftNoticeStyle);
  function publishGiftRows(id){
   if(frame&&owner===id)frame.contentWindow?.postMessage({type:"elf-village-gifts",rows:giftRows},location.origin);
   if(avatarDialog.open&&avatarEditFrame?.contentWindow)avatarEditFrame.contentWindow.postMessage({type:"elf-avatar-gifts",items:[...new Set(giftRows.filter(g=>g.opened).flatMap(g=>Object.keys(g.contents||{}).filter(k=>!(g.viewed||[]).includes(k)&&k.startsWith("clothing:"))))]},location.origin);
+ }
+ function incomingGiftTarget(){
+  if(state.view==="village"&&frame&&!host.hidden&&owner===giftOwner){
+   try{
+    const icon=frame.contentDocument?.getElementById("cottageGiftButton"),art=icon?.querySelector("canvas")||icon;
+    if(icon&&!icon.hidden&&art&&art.getClientRects().length&&frame.getClientRects().length){
+     const a=art.getBoundingClientRect(),f=frame.getBoundingClientRect();
+     if(a.width>0&&a.height>0&&a.left>=0&&a.top>=0&&a.right<=frame.clientWidth+1&&a.bottom<=frame.clientHeight+1){
+      const sx=f.width/frame.clientWidth,sy=f.height/frame.clientHeight;
+      return {x:f.left+a.left*sx,y:f.top+a.top*sy,width:a.width*sx,height:a.height*sy};
+     }
+    }
+   }catch{}
+  }
+  const target=nav.querySelector('[data-nav="home"] .nav-mark')||nav.querySelector('[data-nav="home"]');
+  return target?.getBoundingClientRect();
+ }
+ async function flyIncomingGift(card){
+  const art=card.querySelector("canvas"),z=incomingGiftTarget();
+  if(!art||!z||z.width<=0||z.height<=0||matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const a=art.getBoundingClientRect();if(!a.width||!a.height)return;
+  const dx=z.x+z.width/2-a.x-a.width/2,dy=z.y+z.height/2-a.y-a.height/2;
+  const scale=Math.min(z.width/a.width,z.height/a.height)*.85;
+  art.classList.add("village-gift-flying");art.style.cssText="left:"+a.left+"px;top:"+a.top+"px;width:"+a.width+"px;height:"+a.height+"px";
+  giftNotice.append(art);card.hidden=true;card.style.display="none";giftNotice.classList.add("gift-flight");
+  try{await art.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+dx*.14+"px,"+dy*.14+"px) scale(.92)",opacity:1,offset:.24},{transform:"translate("+dx+"px,"+dy+"px) scale("+scale+")",opacity:1}],{duration:800,easing:"cubic-bezier(.3,0,.6,1)",fill:"forwards"}).finished.catch(()=>{});}
+  finally{art.remove();giftNotice.classList.remove("gift-flight");}
  }
  async function refreshVillageGifts(){
   const id=state.session?.user?.id;if(!winterCurrent(id)||giftRefreshBusy)return;
@@ -165,7 +192,7 @@ function installVillage(){
    giftNoticeRows=pending;const card=document.createElement("div");card.className="village-gift-card";const h=document.createElement("h2");h.textContent=pending.length===1?"You’ve received a gift!":"You’ve received "+pending.length+" gifts!";card.append(h);if(window.ElfGiftArt)card.append(window.ElfGiftArt(0));
    const senders=new Map();for(const g of pending)senders.set(g.sender,(senders.get(g.sender)||0)+1);const p=document.createElement("p");p.textContent="From "+[...senders].map(([name,n])=>name+(n>1?" ×"+n:"")).join(" and ");card.append(p);const b=document.createElement("button");b.type="button";b.textContent="Tap to continue";card.append(b);giftNotice.replaceChildren(card);giftNotice.showModal();
    b.onclick=async()=>{if(b.disabled)return;b.disabled=true;try{await api("rpc/elf_village_gift_ack",{method:"POST",body:{p_ids:giftNoticeRows.map(g=>g.id)},expectedOwner:id});if(!winterCurrent(id))return;
-   const target=nav.querySelector('[data-nav="home"]'),a=card.getBoundingClientRect(),z=target?.getBoundingClientRect();if(z&&!matchMedia("(prefers-reduced-motion: reduce)").matches){await card.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+(z.x+z.width/2-a.x-a.width/2)+"px,"+(z.y+z.height/2-a.y-a.height/2)+"px) scale(.12)",opacity:0}],{duration:480,easing:"ease-in",fill:"forwards"}).finished.catch(()=>{});}
+   await flyIncomingGift(card);
    giftNotice.close();giftNoticeRows=[];void refreshVillageGifts();}catch(e){p.textContent=e.message;b.disabled=false;}};
   }catch(e){/* A failed poll never consumes or acknowledges a gift. */}finally{giftRefreshBusy=false;}
  }
