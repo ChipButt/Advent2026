@@ -8,9 +8,9 @@ hairColor:{label:'Hair colour',names:['Chocolate','Chestnut','Ginger','Gold','Bl
 eyes:{label:'Eyes',names:['Bright','Sleepy','Wide','Wink','Happy','Determined']},
 eyeColor:{label:'Eye colour',names:['Hazel','Blue','Green','Brown','Grey','Violet'],colors:['#9c773f','#438fc1','#4b906b','#673f29','#778b9c','#8061b3']},
 mouth:{label:'Expression',names:['Smile','Grin','Laugh','Surprised','Smirk','Merry','Pout','Neutral','Excited','Silly','Worried','Determined','Angry','Sad','Confused','Sleepy','Proud','Shocked','Cheeky wink','Whistling']},
-hat:{label:'Hat',names:['Classic elf','Santa','Jester','Winter bobble','Crown','Reindeer','Top hat','Snow cap','No hat']},
+hat:{label:'Hat',names:['Classic elf','Santa','Jester','Winter bobble','Crown','Reindeer','Top hat','Snow cap','No hat','Aurora earmuff hat']},
 hatColor:{label:'Hat colour',names:['Holly','Berry','Ice blue','Plum','Gold','Midnight','Cream'],colors:['#24925d','#ca3746','#489ac9','#8454a7','#d9a63e','#29486a','#e9e3d2']},
-outfit:{label:'Tops',names:['Elf tunic','Santa coat','Scarf jumper','Champion jersey','Gingerbread jumper','Snowflake sweater','Royal waistcoat','Hoodie','Short-sleeve tee','Puff-sleeve blouse','Cropped jacket','Knitted cardigan']},
+outfit:{label:'Tops',names:['Elf tunic','Santa coat','Scarf jumper','Champion jersey','Gingerbread jumper','Snowflake sweater','Royal waistcoat','Hoodie','Short-sleeve tee','Puff-sleeve blouse','Cropped jacket','Knitted cardigan','Aurora parka']},
 outfitColor:{label:'Top colour',names:['Holly','Berry','Ice blue','Plum','Gold','Midnight','Cream'],colors:['#248d56','#c73346','#479cce','#8454a7','#d8a73f','#29486a','#eee5d3']},
 eyewear:{label:'Glasses',names:['None','Round glasses','Star glasses','Snow goggles','Square glasses','Cat-eye glasses','Aviators','Browline glasses','Half-rim glasses','Heart sunglasses','Round sunglasses','Sport visor','Monocle','Snowflake glasses']},
  facialHair:{label:'Facial hair',names:['None','Full beard','Moustache','Goatee','Stubble','Short boxed beard','Balbo beard','Van Dyke','Handlebar moustache','Chevron moustache','Pencil moustache','Horseshoe moustache','Soul patch','Chin strap','Mutton chops','Long pointed beard','Ducktail beard','Santa beard','Braided beard','Heavy stubble']},
@@ -28,7 +28,7 @@ height:{label:'Height',names:['Tiny','Short','Average','Tall','Extra tall']},
 build:{label:'Body build',names:['Slender','Light','Average','Sturdy','Broad']},
 ear:{label:'Pointed ears',names:['Petite','Classic','Large','Extra large']},
 trousers:{label:'Legwear',names:['Striped tights','Tailored trousers','Snow trousers','Knickerbockers','Candy stripes','Champion leggings','Pleated skirt','Shorts','Wide-leg trousers','Flared skirt']},
-boots:{label:'Footwear',names:['Curled elf boots','Snow boots','Santa boots','Sport shoes','Royal boots','Gingerbread shoes']},
+boots:{label:'Footwear',names:['Curled elf boots','Snow boots','Santa boots','Sport shoes','Royal boots','Gingerbread shoes','Felt slippers','Aurora boots']},
 bg:{label:'Backdrop',names:['Snowy mountains','Pine forest','Christmas market','Golden workshop','Northern lights','Ice palace','Winter village','Snow globe'],colors:['#81bdd7','#397e78','#b66366','#e6b56c','#223c6d','#a2b9e2','#a2c9c7','#c4dce7']}
 };
 
@@ -140,6 +140,7 @@ const bootPaths=[
  'M'+(-aw-4)+' -24 Q0 -32 '+(aw+4)+' -24 L'+(aw+2)+' 3 Q16 10 27 12 L30 17 Q29 24 21 24 H-13 L-15 17 Z',
  'M'+(-aw-2)+' -7 Q0 -11 '+(aw+3)+' -7 L12 7 Q27 7 29 17 Q29 25 20 25 H-11 Q-16 22 -14 13 Z'
 ];
+bootPaths.push('M'+(-aw-3)+' -4 Q0 -10 '+(aw+3)+' -4 L12 6 Q29 7 31 16 Q32 25 19 25 H-13 Q-18 23 -16 15 Z','M'+(-aw-7)+' -31 Q0 -37 '+(aw+7)+' -31 L'+(aw+6)+' -2 Q28 5 31 17 Q32 25 20 25 H-14 Q-19 23 -17 15 Z');
 const sd=bootPaths[bootType];
 let bd=p('M-16 20 Q5 24 31 20','none',shade(bc,-66),5)+p('M-9 -25 Q-12 -4 -7 10 Q4 14 17 13','none',shade(bc,64),3,.58)+p('M2 19 Q17 19 24 15','none',shade(bc,33),1.4,.6);
 if(bootType===0)bd+=p('M-11 -5 Q0 -1 12 -5','none',gold,3)+p('M-9 5 Q0 7 9 5','none',tl,1.5);
@@ -148,6 +149,8 @@ if(bootType===2){bd+=rect(-22,-30,44,13,4,fur)+p('M-14 -7 H15','none','#1d2027',
 if(bootType===3){bd+=p('M-19 20 H33','none','#faf6e8',5)+p('M-9 -1 L13 12','none','#eae8df',4)+p('M1 9 L15 9','none',shade(bc,-45),2);for(let j=0;j<3;j++)bd+=p('M'+(-3+j*3)+' '+(1+j*4)+' l12 -2','none','#fff6e1',2);}
 if(bootType===4){bd+=p('M-18 -21 H19 M-17 -14 H18','none',gold,3)+p('M-8 0 Q0 8 10 5 L7 1','none',gold,2)+p('M12 14 Q21 12 24 17','none',gold,2);}
 if(bootType===5){bd+=p('M-16 -3 q5 -5 10 0 t10 0 t10 0 M-15 16 q5 -5 10 0 t10 0 t10 0 t10 0','none','#fff1d5',2.6)+c(11,10,3,'#bf3e43')+c(20,14,2.5,'#67a860');}
+if(bootType===6)bd+=p('M-16 -2 Q0 5 18 -1','none','#f5e5ca',5)+p('M-11 13 Q0 20 20 13','none',shade(bc,-40),1.6)+c(13,7,4,'#fff3dc');
+if(bootType===7){bd+=p('M-26 -29 H26 M-26 -24 H26','none','#d8ffec',4)+p('M-19 17 H32','none','#dae8ee',4);for(let j=0;j<3;j++)bd+=p('M-9 '+(-15+j*7)+' L11 '+(-11+j*7),'none','#f4f8e8',2.4);bd+=star(20,11,5,'#d6fff1','#527d86');}
 shoes+=local(p(sd,bootFill,ink,1.7)+clip('boot'+side,sd,bd)+(bootType===0?c(25,5,3.9,gold,'#96682a',1.3):''));
 if(preview&&full){
  // Two overlapping segments ensure that stripes, shorts, bare skin and boots
@@ -212,6 +215,7 @@ if(top===7){deco+=p(`M160 ${neckBase+7} V${hem}`,'none',cl,2.2)+p(`M${160-belly*
 if(top===8){front=snugRing(shade(co,-35),cl,4);deco+=star(160,ny+39,17,gold)}
 if(top===9){front=snugPoint(fur,'#b4a69b');deco+=p(`M160 ${ny+20} V${hem-5}`,'none',cl,1.4)+p(`M${160-belly-5} ${hem-9} Q160 ${hem+3} ${160+belly+5} ${hem-9}`,'none',fur,5);for(let i=0;i<3;i++)deco+=c(160,ny+32+i*13,3.4,gold,'#9e7032',.8)}
 if(top===10){front=snugPoint(shade(co,-25),cl);deco+=p(`M160 ${ny+12} V${waist-4} M${160-chest+8} ${shoulderY+24} l16 3 M${160+chest-8} ${shoulderY+24} l-16 3`,'none',cl,2.3)}
+if(top===12){front=snugRing(fur,'#b4b8b3',8);deco+=p(`M${160-belly-5} ${ny+32} Q160 ${ny+53} ${160+belly+5} ${ny+26} L${160+belly+5} ${ny+43} Q160 ${ny+70} ${160-belly-5} ${ny+49}Z`,'#8de3cc','none',1,.85)+p(`M160 ${ny+10} V${hem}`,'none',cl,3)+p(`M${160-belly+5} ${waist-14} l17 -5 M${160+belly-5} ${waist-14} l-17 -5`,'none','#edf8ee',3)+star(160+belly*.45,ny+22,7,'#f8ffff');}
 if(top===11){front=snugRing(shade(co,-38),cl,5);deco+=p(`M160 ${neckBase+5} V${hem}`,'none',cl,2)+p(`M${160-nx} ${ny+6} L160 ${ny+34} L${160+nx} ${ny+6}`,'none',shade(co,-55),4);for(let i=0;i<3;i++)deco+=c(160,ny+38+i*13,4,gold);for(let j=0;j<5;j++)deco+=p(`M${160-belly+7+j*5} ${hem-11} v12 M${160+belly-7-j*5} ${hem-11} v12`,'none',shade(co,-36),1.3)}
 
 const dress=coordinated&&[1,4,5].includes(s.fullOutfit), separateSkirt=!coordinated&&[6,9].includes(bottom);
@@ -438,10 +442,11 @@ case 5:capD=`M${brimL} 109 Q${brimL} 71 160 68 Q${brimR} 71 ${brimR} 109Z`;capTr
 case 6:capD=`M${brimL+16} 108 L${brimL+10} 43 Q160 33 ${brimR-10} 43 L${brimR-16} 108Z`;capTrim=p(`M${brimL-5} 104 Q160 93 ${brimR+5} 104 Q${brimR+8} 116 ${brimR} 119 Q160 110 ${brimL} 119 Q${brimL-8} 116 ${brimL-5} 104Z`,hat,tl,1.5);break;
 case 7:capD=`M${brimL} 107 Q${brimL} 59 150 47 Q192 41 ${brimR} 107Z`;capTrim=p(band,fur,'#b4b8b3',1.5);capDec=star(160,75,13,'#f7faff');break;
 }
+if(s.hat===9){capD=`M${brimL-3} 108 Q${brimL-5} 46 160 43 Q${brimR+5} 46 ${brimR+3} 108Z`;capTrim=p(band,fur,'#bac6c2',1.6)+p(`M${brimL+3} 97 Q160 78 ${brimR-3} 97`,'none','#8de3cc',7);capDec=p(`M${brimL+4} 101 Q${brimL-11} 103 ${brimL-6} 129 Q${brimL+4} 141 ${brimL+13} 124 L${brimL+16} 107Z`,fur,tl,1.5)+p(`M${brimR-4} 101 Q${brimR+11} 103 ${brimR+6} 129 Q${brimR-4} 141 ${brimR-13} 124 L${brimR-16} 107Z`,fur,tl,1.5)+star(160,70,11,'#d7fff0',tl);}
 if(capD){let capPattern=p(`M${brimL+12} 102 Q${brimL+15} 63 153 49`,'none',shade(ht,68),4,.65)+p(`M${brimL+19} 104 Q160 93 ${brimR-7} 104`,'none',shade(ht,-40),3,.65);if(s.hat===2)capPattern+=p('M141 84 Q145 44 160 29 Q175 44 179 84 L180 111 H140Z',gold);if(s.hat===6)capPattern+=rect(brimL,85,brimR-brimL,15,0,'#bf3e4a');if(s.hat===5){const ant=p('M116 91 Q91 73 92 45 M92 67 L75 51 M92 58 L108 36','none','#855335',7);cap=ant+mirror(ant)}cap+=p(capD,s.hat===4?gold:hat,s.hat===4?'#906127':tl,2)+clip('cap',capD,capPattern)+capTrim+capDec}
 
 
-if(productPart){const item=productPart==='hat'?cap:productPart==='boots'?shoes:armR+mirror(armR)+p(torsoD,coat,cl,2)+clip('productTorso',torsoD,deco)+front;const view=productPart==='hat'?'45 15 230 125':productPart==='boots'?'60 '+(ankle-40)+' 200 78':'35 '+(chin-14)+' 250 '+(hem-chin+38);return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+view+'" role="img" aria-label="Clothing item"><defs>'+defs+'</defs><g class="shop-garment">'+item+'</g></svg>';}
+if(productPart){const item=productPart==='hat'?cap:productPart==='boots'?shoes:productPart==='trousers'?legs:armR+mirror(armR)+p(torsoD,coat,cl,2)+clip('productTorso',torsoD,deco)+front;const view=productPart==='hat'?'45 15 230 125':productPart==='boots'?'60 '+(ankle-40)+' 200 78':productPart==='trousers'?'50 '+(waist-5)+' 220 '+(ankle-waist+14):'35 '+(chin-14)+' 250 '+(hem-chin+38);return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+view+'" role="img" aria-label="Clothing item"><defs>'+defs+'</defs><g class="shop-garment">'+item+'</g></svg>';}
 const head=rearArms+ears+faceArt+freckles+facial+nose+mouth+facialHair+glassArms+hd+eyewear+jewellery+cap;
 
 let heldArt='',grip='',posedArm='';
@@ -515,4 +520,4 @@ if(preview)return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${sole-488
 return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${full?'0 0 320 530':'0 0 320 320'}" role="img" aria-label="Custom elf portrait" data-build="${s.build}" data-hair="${s.hair}" data-boots="${s.boots}" data-backdrop="${s.bg}" data-eyewear="${s.eyewear}" data-facial-hair="${s.facialHair}" data-freckles="${s.freckles}" data-earrings="${s.earrings}" data-held="${s.held}" data-top="${s.outfit}" data-bottom="${s.trousers}" data-top-colour="${s.outfitColor}" data-bottom-colour="${s.bottomColor}" data-full-outfit="${s.fullOutfit}" data-full-colour="${s.fullColor}" data-silhouette="${s.silhouette}" data-height="${s.height}" data-cheek="${cheek}" data-belly="${belly}" data-thigh="${thigh}" data-arm="${upper}" data-ankle="${ankleW}" data-sole="${sole}" data-eye-gap="${eyeGap}"><defs>${defs}</defs>${backdrop}<g clip-path="${g(full?'frame':'portrait')}">${scene}${snow}${window.ElfTeamFlag?.pole(teamFlag,full,false,sole)||""}${full?e(160,sole+7,65+Math.max(0,b)*6,8,shade(bg,-55)) : ''}${silhouetteArt}</g>${full?'':c(160,160,153,'none','#fff4dc',1.3)}</svg>`;
 }
 
-window.ElfAvatar=Object.freeze({normalize,clothingItem:(v,field)=>['hat','outfit','boots'].includes(field)?avatar(normalize({...v,held:0,fullOutfit:0}),true,null,false,[],false,field):'',defaults:()=>({...initial}),snowCoverageSample:(v,flag)=>avatar(normalize(v),true,flag,true,[],true),portrait:(v,flag,hits)=>avatar(normalize(v),false,flag,false,hits),full:(v,flag,hits)=>avatar(normalize(v),true,flag,false,hits),playtestPose:(v,expression=1,eyes=0,flag=null,hits=[])=>{const s=normalize({...v,mouth:expression,eyes});return avatar(s,true,flag,true,hits);},celebration:(v,flag,variation=0,hits)=>{const s=normalize(v);s.mouth=[2,1,8,16][((variation%4)+4)%4];s.eyes=variation%3===0?4:0;if(flag?.design&&window.ElfTeamFlag?.normalize(flag.design))s.held=3;return avatar(s,true,flag,true,hits);}});})();
+window.ElfAvatar=Object.freeze({normalize,clothingItem:(v,field)=>['hat','outfit','boots','trousers'].includes(field)?avatar(normalize({...v,held:0,fullOutfit:0}),true,null,false,[],false,field):'',defaults:()=>({...initial}),snowCoverageSample:(v,flag)=>avatar(normalize(v),true,flag,true,[],true),portrait:(v,flag,hits)=>avatar(normalize(v),false,flag,false,hits),full:(v,flag,hits)=>avatar(normalize(v),true,flag,false,hits),playtestPose:(v,expression=1,eyes=0,flag=null,hits=[])=>{const s=normalize({...v,mouth:expression,eyes});return avatar(s,true,flag,true,hits);},celebration:(v,flag,variation=0,hits)=>{const s=normalize(v);s.mouth=[2,1,8,16][((variation%4)+4)%4];s.eyes=variation%3===0?4:0;if(flag?.design&&window.ElfTeamFlag?.normalize(flag.design))s.held=3;return avatar(s,true,flag,true,hits);}});})();
