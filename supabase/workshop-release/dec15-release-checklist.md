@@ -33,3 +33,7 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 ## 08:00 UTC release integrity repair
 - No unseen Humbug reports.
 - Workshop ordered SQL had four COMMIT and verification blocks, with SQL fragments after intermediate commits (unsafe, invalid package). Restored the clean preflight SQL whose 49 function hashes matched isolated Workshop, retained the extended awards, and appended the already-installed companion name protection migration and two function parity hashes. Single final COMMIT and verification block confirmed; synchronized standalone V7 migration with clean preflight source. No Live writes. Full disposable execution and browser acceptance remain mandatory; not release-ready.
+
+## 12:00 UTC preflight synchronization
+- No unseen Humbug reports. Workshop head `ed38c03bef64d4e950a51d41b8023ced4638ca65`: all 71 ordered function fingerprints match isolated Workshop; one final COMMIT. Synchronized exact ordered SQL and changed standalone Dec 15 SQL files into preflight without replacing its rehearsal harness or other files.
+- Existing Cal/Ad tour source covers 4 news slides and 13 tour slides. Browser verification and actual disposable SQL execution remain outstanding. No Live writes, notifications or paid infrastructure.
