@@ -1,0 +1,58 @@
+name: Premium merchandise regression
+on:
+  push:
+    branches: [qa/dec15-premium-merch]
+permissions:
+  contents: read
+jobs:
+  art:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check all edited JavaScript and render every new elf variant
+        run: |
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import vm from 'node:vm';
+          import cp from 'node:child_process';
+          import assert from 'node:assert/strict';
+          const r=fs.readFileSync('assets/elf-avatar/renderer.js','utf8');
+          const sandbox={window:{}};vm.createContext(sandbox);vm.runInContext(r,sandbox);
+          const api=sandbox.window.ElfAvatar;
+          const defaultConfig=api.defaults();
+          const check=svg=>{assert(svg.startsWith('<svg'));assert(!/NaN|undefined|\[object Object\]|stroke="null"/.test(svg),'Invalid SVG coordinates or styling');assert(svg.includes('merch-'),'Premium artwork missing');};
+          let n=0;
+          for(let outfit=13;outfit<=32;outfit++)for(let outfitColor=0;outfitColor<7;outfitColor++){
+            const cfg={...defaultConfig,outfit,outfitColor};
+            assert.equal(api.normalize(cfg).outfit,outfit);
+            check(api.full(cfg));check(api.clothingItem(cfg,'outfit'));n++;
+          }
+          for(let held=16;held<=38;held++){
+            const cfg={...defaultConfig,held};assert.equal(api.normalize(cfg).held,held);
+            check(api.full(cfg));check(api.clothingItem(cfg,'held'));check(api.portrait(cfg));n++;
+          }
+          console.log('PASS '+n+' elf colour/item combinations and product art');
+          for(const file of ['assets/village-house/index.html','assets/elf-avatar/index.html','assets/companion-rig/index.html']){
+            const s=fs.readFileSync(file,'utf8');
+            for(const [full,attr,body] of s.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)){
+              if(/src=|importmap|application\/json/.test(attr))continue;
+              if(/type="module"/.test(attr)){fs.writeFileSync('/tmp/premium-check.mjs',body);cp.execFileSync('node',['--check','/tmp/premium-check.mjs']);}else new vm.Script(body);
+            }
+            console.log('PASS script syntax '+file);
+          }
+          const v=fs.readFileSync('assets/village-house/index.html','utf8');
+          const data=v.match(/const premiumMerchArt=(\{.*?\});let premiumMerchSeq=/)[1];
+          const art=JSON.parse(data);
+          const tops=JSON.parse(v.match(/Object\.assign\(catalog,(\{"topperCrystalGold".*?\})\);/)[1]);
+          assert.equal(Object.keys(tops).length,56);
+          for(const spec of Object.values(tops))assert(art[spec.premiumKey]?.layers.length>2);
+          const p=fs.readFileSync('assets/companion-rig/index.html','utf8');
+          const keys=JSON.parse(p.match(/premiumPetKeys=(\{.*?\});/)[1]);
+          assert.equal(Object.keys(keys).length,20);
+          for(const key of Object.values(keys))assert(art[key]?.layers.length>2);
+          console.log('PASS 56 topper variants and 20 updated companion accessory designs');
+          JS
