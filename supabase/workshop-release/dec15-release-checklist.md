@@ -37,3 +37,8 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 ## 12:00 UTC preflight synchronization
 - No unseen Humbug reports. Workshop head `ed38c03bef64d4e950a51d41b8023ced4638ca65`: all 71 ordered function fingerprints match isolated Workshop; one final COMMIT. Synchronized exact ordered SQL and changed standalone Dec 15 SQL files into preflight without replacing its rehearsal harness or other files.
 - Existing Cal/Ad tour source covers 4 news slides and 13 tour slides. Browser verification and actual disposable SQL execution remain outstanding. No Live writes, notifications or paid infrastructure.
+
+## 16:00 UTC rehearsal coverage
+- Zero unseen Humbug reports. Workshop remains `ed38c03bef64d4e950a51d41b8023ced4638ca65` at inspection.
+- Strengthened local rehearsal harness to independently fingerprint all 14 preservation tables (rather than pooling five tables), and verify function/column schema fingerprints after unapproved execution and rollback. Replay rejection also checks data preservation. This is harness preparation, not execution evidence.
+- Local runtime has Chromium/Playwright but no PostgreSQL binaries or network DNS for Workshop; no paid browser or database branch started. Actual disposable baseline execution and authenticated browser acceptance remain outstanding. No Live writes or notifications.

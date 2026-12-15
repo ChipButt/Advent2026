@@ -13,17 +13,24 @@ p() { psql -X -v ON_ERROR_STOP=1 "$@"; }
 p -Atc "select current_database(), inet_server_addr()" 
 # Fail closed unless all core preservation fixtures are nonempty.
 p -c "do \$\$ begin if not exists(select 1 from auth.users) or not exists(select 1 from public.profiles) or not exists(select 1 from public.events) or not exists(select 1 from public.race_attempts) or not exists(select 1 from elf_admin_private.snowball_wallets) then raise exception 'Synthetic fixtures missing'; end if; end \$\$;"
+# Match every preservation table in the ordered release, retaining table identity.
 fingerprint() {
- p -Atc "select md5(coalesce(string_agg(x,'' order by x),'')) from (select md5(to_jsonb(t)::text) x from auth.users t union all select md5(to_jsonb(t)::text) from public.profiles t union all select md5(to_jsonb(t)::text) from public.events t union all select md5(to_jsonb(t)::text) from public.race_attempts t union all select md5(to_jsonb(t)::text) from elf_admin_private.snowball_wallets t) s;"
+ p -Atc "select 'auth.users' as table_name,count(*),md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' order by md5(to_jsonb(t)::text)),'')) from auth.users t union all select 'public.profiles' as table_name,count(*),md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' order by md5(to_jsonb(t)::text)),'')) from public.profiles t union all select 'public.events' as table_name,count(*),md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' order by md5(to_jsonb(t)::text)),'')) from public.events t union all select 'public.race_attempts' as table_name,count(*),md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' order by md5(to_jsonb(t)::text)),'')) from public.race_attempts t union all select 'public.elf_family_members' as table_name,count(*),md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' order by md5(to_jsonb(t)::text)),'')) from public.elf_family_members t union all select 'public.elf_family_devices' as table_name,count(*),md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' order by md5(to_jsonb(t)::text)),'')) from public.elf_family_devices t union all select 'public.elf_family_pins' as table_name,count(*),md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' order by md5(to_jsonb(t)::text)),'')) from public.elf_family_pins t union all select 'elf_admin_private.snowball_wallets' as table_name,count(*),md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' order by md5(to_jsonb(t)::text)),'')) from elf_admin_private.snowball_wallets t union all select 'elf_admin_private.winter_credits' as table_name,count(*),md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' order by md5(to_jsonb(t)::text)),'')) from elf_admin_private.winter_credits t union all select 'elf_admin_private.winter_earned' as table_name,count(*),md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' order by md5(to_jsonb(t)::text)),'')) from elf_admin_private.winter_earned t union all select 'elf_admin_private.winter_shots' as table_name,count(*),md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' order by md5(to_jsonb(t)::text)),'')) from elf_admin_private.winter_shots t union all select 'elf_admin_private.winter_visits' as table_name,count(*),md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' order by md5(to_jsonb(t)::text)),'')) from elf_admin_private.winter_visits t union all select 'elf_admin_private.winter_outfits' as table_name,count(*),md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' order by md5(to_jsonb(t)::text)),'')) from elf_admin_private.winter_outfits t union all select 'elf_admin_private.winter_collection_reveals' as table_name,count(*),md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' order by md5(to_jsonb(t)::text)),'')) from elf_admin_private.winter_collection_reveals t order by 1;"
 }
+# Check schema rollback too, excluding temporary objects and volatile statistics.
+schema_fingerprint() {
+ p -Atc "select md5(coalesce(string_agg(x,E'\\n' order by x),'')) from (select n.nspname||'.'||p.proname||'('||pg_get_function_identity_arguments(p.oid)||'):'||md5(pg_get_functiondef(p.oid)) x from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','elf_admin_private','elf_village_private','elf_family_private') and p.prokind='f' union all select table_schema||'.'||table_name||'.'||column_name||':'||data_type||':'||is_nullable||':'||coalesce(column_default,'') from information_schema.columns where table_schema in ('public','elf_admin_private','elf_village_private','elf_family_private')) s;"
+}
+schema_before=$(schema_fingerprint)
 before=$(fingerprint)
 if p -f "$sql" >"$tmp/unapproved.log" 2>&1; then echo "FAIL: unapproved release succeeded"; exit 1; fi
 grep -q 'Release approval missing' "$tmp/unapproved.log"
+[[ "$(fingerprint)" == "$before" && "$(schema_fingerprint)" == "$schema_before" ]]
 # Execute the full ordered SQL unchanged except the final transaction terminator.
 [[ "$(tail -n 1 "$sql")" == COMMIT\; ]] || { echo "Unexpected SQL terminator"; exit 1; }
 { echo "SET elflympics.release_approved = 'dec15';"; sed '$s/^COMMIT;$/ROLLBACK;/' "$sql"; } >"$tmp/rollback.sql"
 p -f "$tmp/rollback.sql"
-[[ "$(fingerprint)" == "$before" ]]
+[[ "$(fingerprint)" == "$before" && "$(schema_fingerprint)" == "$schema_before" ]]
 [[ "$(p -Atc "select to_regclass('elf_admin_private.humbug_reports') is null and not exists(select 1 from pg_namespace where nspname='elf_village_private')")" == t ]]
 # Execute exact file with approval only on this local synthetic database.
 p -c "SET elflympics.release_approved = 'dec15';" -f "$sql"
@@ -31,4 +38,5 @@ p -c "SET elflympics.release_approved = 'dec15';" -f "$sql"
 [[ "$(p -Atc "select to_regclass('elf_admin_private.humbug_reports') is not null and exists(select 1 from pg_namespace where nspname='elf_village_private')")" == t ]]
 if p -c "SET elflympics.release_approved = 'dec15';" -f "$sql" >"$tmp/replay.log" 2>&1; then echo "FAIL: replay succeeded"; exit 1; fi
 grep -q 'Partial/already applied schema' "$tmp/replay.log"
+[[ "$(fingerprint)" == "$before" ]]
 echo "PASS: approval gate, full rollback, exact commit, core fixture preservation, replay guard"
