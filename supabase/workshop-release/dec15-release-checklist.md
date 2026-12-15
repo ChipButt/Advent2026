@@ -12,3 +12,8 @@ Updated 2026-12-15 05:00 UTC. Candidate inspected: `7b985a1a862bd80d50bc482a277f
 - [ ] Verify latest main compatibility and exact candidate deployment after any further changes; obtain explicit owner approval before any Live write.
 
 Earlier candidate test results are not proof for the current head. No Live schema/data writes or player notifications performed.
+
+## 06:00 UTC preflight advance
+- Humbug inbox: zero unseen reports.
+- Current Workshop `b70e672fda6d5aa870d711c120015791d7637f0b` contains current main `dc7885710517ade306d10534685937960a9c1cab`; preflight head `bbfd8a0a80b78fee38a99ff3caf080f0a67f0460` is seven commits ahead of Workshop. Do not overwrite either branch.
+- Added `dec15-rehearse.sh`, a local-only disposable baseline test harness for approval rejection, full rollback, exact commit, nonempty core fixture preservation and replay rejection. It requires a sanitized baseline with synthetic fixtures and a local PostgreSQL service. No execution evidence yet: this runtime has no psql/postgres/docker. No Live writes or paid infrastructure.
