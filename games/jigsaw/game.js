@@ -167,12 +167,12 @@ if(window.ElfLearn){
   if(!seen.has('grab')){
    const p=puzzle.pieces.filter(p=>!p.locked&&!p.anim).sort((a,b)=>b.z-a.z)[0];if(!p)return;
    firstPieceId=p.id;
-   if(cue('grab','Grab the piece outlined in gold. Hold your finger or mouse down, drag it towards the dashed outline on the board and release. You can also move any other piece.',true,'cal',pieceMarks))return;
+   if(cue('grab','Grab the piece outlined in gold. Hold your finger or mouse down, drag it towards the dashed outline on the board and release. You can also move any other piece.',true,'cal',pieceMarks,'#puzzleCanvas'))return;
   }
   if(!firstPlaced&&placed>0){firstPlaced=true;clearHighlight();}
-  if(placed>0&&cue('snap','Well done! A correctly positioned piece snaps into place and stays there. Now use the picture and shapes to place the other pieces yourself.',true,'ad',()=>window.ElfLearn.canvasRect(canvas,puzzle.layout.boardX,puzzle.layout.boardY,puzzle.layout.boardSize,puzzle.layout.boardSize,puzzle.layout.width,puzzle.layout.height)))return;
+  if(placed>0&&cue('snap','Well done! A correctly positioned piece snaps into place and stays there. Now use the picture and shapes to place the other pieces yourself.',true,'ad',()=>window.ElfLearn.canvasRect(canvas,puzzle.layout.boardX,puzzle.layout.boardY,puzzle.layout.boardSize,puzzle.layout.boardSize,puzzle.layout.width,puzzle.layout.height),'#puzzleCanvas'))return;
   const loose=puzzle.pieces.some(p=>!p.locked&&!p.anim&&p.x<puzzle.layout.boardX+puzzle.layout.boardSize&&p.x+p.w>puzzle.layout.boardX&&p.y<puzzle.layout.boardY+puzzle.layout.boardSize&&p.y+p.h>puzzle.layout.boardY);
-  if(loose&&cue('recall','A loose piece is covering the puzzle. You can move it again, or tap Recall to return loose pieces to the tray. Correctly fitted pieces stay put.',true,'cal','#recallPieces'))return;
+  if(loose&&cue('recall','A loose piece is covering the puzzle. You can move it again, or tap Recall to return loose pieces to the tray. Correctly fitted pieces stay put.',true,'cal','#recallPieces',['#recallPieces','#puzzleCanvas']))return;
   if(seen.has('snap')&&placed>1&&!seen.has('recall'))clearHighlight();
  });
 }

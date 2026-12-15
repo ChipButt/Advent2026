@@ -83,3 +83,9 @@ html.elf-w3.elf-frost-ui .masthead #elfGuideHelp,.masthead #elfGuideHelp{display
 #elfTutorialDialog[data-native="true"][data-paused="true"] iframe{filter:none}
 
 #elfTutorialDialog[data-native="true"][data-anchor="top"] .tutorial-footer{top:calc(44px + var(--tutorial-speech-height, 100px));bottom:auto}
+
+/* Action cues: keep the game frozen but allow the real instructed input through. */
+#elfTutorialDialog[data-native="true"][data-paused="true"][data-direct="true"] iframe{pointer-events:auto}
+#elfTutorialDialog[data-native="true"][data-direct="true"] .tutorial-speech{pointer-events:none;bottom:10px}
+#elfTutorialDialog[data-native="true"][data-direct="true"][data-anchor="top"] .tutorial-speech{top:38px;bottom:auto}
+#elfTutorialDialog[data-native="true"][data-direct="true"] .tutorial-footer{display:none!important}

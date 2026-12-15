@@ -208,7 +208,7 @@ const tutorial=document.createElement('dialog');tutorial.id='elfTutorialDialog';
 const frame=q('iframe',tutorial),speech=q('p',tutorial),exit=q('.tutorial-exit',tutorial),finish=q('.tutorial-finish',tutorial);
 const actionHint=q(".tutorial-action",tutorial),nextTraining=q(".tutorial-next",tutorial);let trainingKey=null,trainingToken=null,trainingTimer=0,trainingStep=0;
 function tutorialSay(message,judge='cal'){speech.textContent=message;const img=q('.guide-character img',tutorial),name=q('figcaption',tutorial);img.src=art+judge+'-badge-right.png';name.textContent=judge==='cal'?'Cal':'Ad';}
-function completeTraining(message){tutorial.dataset.anchor='bottom';tutorialSay(message,'ad');q('.tutorial-speech',tutorial).hidden=false;tutorial.dataset.paused='true';nextTraining.hidden=true;finish.hidden=false;finish.focus({preventScroll:true});}
+function completeTraining(message){tutorial.dataset.direct='false';tutorial.dataset.anchor='bottom';tutorialSay(message,'ad');q('.tutorial-speech',tutorial).hidden=false;tutorial.dataset.paused='true';nextTraining.hidden=true;finish.hidden=false;finish.focus({preventScroll:true});}
 // Reuse the actual practice settings screen, including its real picture bank and controls.
 let tutorialSetup=null;
 function cancelTutorialSetup(){if(!tutorialSetup)return;tutorialSetup=null;dismiss(false);}
@@ -217,8 +217,7 @@ function showTutorialSetting(index){
  const item=run.steps[index];if(!item){cancelTutorialSetup();return;}
  run.index=index;const target=q(item[0]);say(item[1],'Practice tutorial',index%2?'ad':'cal');
  if(target)watch(target);
- if(index<run.steps.length-1)button('Continue',()=>showTutorialSetting(index+1));
- else button('Start tutorial',()=>launchTutorialFromSetup());
+ // The real setting or Start Practice button advances the walkthrough; no duplicate buttons.
 }
 function launchTutorialFromSetup(){
  const run=tutorialSetup;if(!run||state.selected!==run.selected)return;
@@ -229,7 +228,7 @@ function launchTutorialFromSetup(){
 event.addEventListener('click',e=>{
  const run=tutorialSetup;if(!run)return;
  if(e.target.closest('#entryBack,#entryHelpClose')){cancelTutorialSetup();return;}
- if(e.target.closest('#startEventButton')){e.preventDefault();e.stopImmediatePropagation();if(run.index<run.steps.length-1){showTutorialSetting(run.index+1);return;}launchTutorialFromSetup();return;}
+ if(e.target.closest('#startEventButton')){e.preventDefault();e.stopImmediatePropagation();launchTutorialFromSetup();return;}
  const index=run.index,item=run.steps[index];if(!item)return;
  if(e.target.closest('.jigsaw-picker-option')&&item[0].includes('picker-trigger')){setTimeout(()=>{if(tutorialSetup===run&&run.index===index)showTutorialSetting(index+1);},0);}
  else if(e.target.closest('.entry-picture')&&item[0]==='#entryPictures'){setTimeout(()=>{if(tutorialSetup===run&&run.index===index)showTutorialSetting(index+1);},0);}
@@ -242,17 +241,19 @@ function startTraining(){
  const selected=state.selected,game=selected.game;dismiss(false);
  if(difficultyGames.has(game.key)){
   entryChooseMode('practice');
+  // Use the existing accessible picker so selecting the current option also advances the guide.
+  if(game.key!=='jigsaw')for(const id of ['entryDifficulty','entryAi','entryRelics']){const el=$(id);if(el)window.ElfJigsawPicker.enhance(el,el.parentElement.querySelector('span')?.textContent||'Choose setting');}
   const steps=game.key==='jigsaw'?[
    ['[aria-controls="entryDifficulty-picker-menu"]','Choose the picture difficulty. Easy pictures have clearer colours and shapes; harder pictures earn more points.','entryDifficulty'],
    ['#entryPictures','Now choose the actual Christmas picture you want to solve. Tap any picture.'],
    ['[aria-controls="entryPieces-picker-menu"]','Choose how many pieces to use. Try nine pieces for your first puzzle, or pick a larger challenge. More pieces earn more points.','entryPieces'],
    ['#startEventButton','Your settings are ready. Tap Start Practice to solve this exact picture using the number of pieces you chose.']
   ]:game.key==='shift-in-maze'?[
-   ['#entryAi','Choose the difficulty of the rival elves. Easy is a good starting point.','entryAi'],
-   ['#entryRelics','Choose the number of treasures each elf must collect before returning home.','entryRelics'],
+   ['[aria-controls="entryAi-picker-menu"]','Choose the difficulty of the rival elves. Easy is a good starting point.','entryAi'],
+   ['[aria-controls="entryRelics-picker-menu"]','Choose the number of treasures each elf must collect before returning home.','entryRelics'],
    ['#startEventButton','Tap Start Practice to begin your guided game.']
   ]:[
-   ['#entryDifficulty',game.key==='christmas-village-hunt'?'Choose how challenging the mischief elves should be.':'Choose the difficulty for your practice tutorial. Harder settings can earn more points.','entryDifficulty'],
+   ['[aria-controls="entryDifficulty-picker-menu"]',game.key==='christmas-village-hunt'?'Choose how challenging the mischief elves should be.':'Choose the difficulty for your practice tutorial. Harder settings can earn more points.','entryDifficulty'],
    ['#startEventButton','Tap Start Practice to begin your guided game.']
   ];
   tutorialSetup={selected,steps,index:0};showTutorialSetting(0);return;
@@ -261,7 +262,7 @@ function startTraining(){
 }
 function openTrainingGame(game,options){
  trainingKey=game.key;tutorial.dataset.native='true';tutorial.dataset.guided='false';dismiss(false);
- finish.hidden=true;finish.textContent='End tutorial';nextTraining.hidden=true;actionHint.hidden=true;trainingStep=0;trainingToken=null;tutorial.dataset.paused='true';nextTraining.textContent='Continue playing';
+ finish.hidden=true;finish.textContent='End tutorial';nextTraining.hidden=true;actionHint.hidden=true;trainingStep=0;trainingToken=null;tutorial.dataset.paused='true';tutorial.dataset.direct='false';nextTraining.textContent='Continue playing';
  q('header strong',tutorial).textContent=game.name+' · Tutorial';tutorial.dataset.anchor='bottom';
  tutorialSay('Loading your practice tutorial…');q('.tutorial-speech',tutorial).hidden=false;stopEntryDemo();tutorial.showModal();resizeTutorial();
  trainingToken=String(++tokenSequence);
@@ -275,7 +276,8 @@ function openTrainingGame(game,options){
  frame.src='./games/'+encodeURIComponent(game.path||game.key)+'/'+(game.entry?encodeURIComponent(game.entry):'')+'?'+params;
  trainingTimer=setTimeout(()=>{if(trainingToken&&trainingStep===0)completeTraining('This tutorial could not load. Close it and try again.');},45000);
 }
-nextTraining.onclick=()=>{if(!trainingToken)return;nextTraining.hidden=true;q('.tutorial-speech',tutorial).hidden=true;tutorial.dataset.paused='false';frame.contentWindow?.postMessage({type:'elf-learn-resume',learnToken:trainingToken},location.origin);frame.focus({preventScroll:true});};
+function hideTutorialCue(){nextTraining.hidden=true;q('.tutorial-speech',tutorial).hidden=true;tutorial.dataset.paused='false';tutorial.dataset.direct='false';}
+nextTraining.onclick=()=>{if(!trainingToken)return;hideTutorialCue();frame.contentWindow?.postMessage({type:'elf-learn-resume',learnToken:trainingToken},location.origin);frame.focus({preventScroll:true});};
 function placeTutorialButtons(){const speechBox=q('.tutorial-speech',tutorial);if(!tutorial.open||speechBox.hidden)return;const h=speechBox.getBoundingClientRect().height;tutorial.style.setProperty('--tutorial-speech-height',h+'px');}
 function resizeTutorial(){if(!tutorial.open)return;const h=window.visualViewport?.height||window.innerHeight;tutorial.style.height=Math.min(850,h)+'px';requestAnimationFrame(placeTutorialButtons);}
 window.visualViewport?.addEventListener('resize',resizeTutorial);window.addEventListener('resize',resizeTutorial);
@@ -293,7 +295,8 @@ window.addEventListener('message',e=>{
  }
  if(d?.learnToken!==trainingToken)return;
  if(d.type==='elf-learn-ready'){clearTimeout(trainingTimer);}
- else if(d.type==='elf-learn-cue'){clearTimeout(trainingTimer);trainingStep=d.step;tutorial.dataset.anchor=d.anchor?.y>.53?'top':'bottom';tutorialSay(d.text,d.judge);q('.tutorial-speech',tutorial).hidden=false;tutorial.dataset.paused='true';nextTraining.hidden=false;finish.hidden=true;nextTraining.focus({preventScroll:true});requestAnimationFrame(placeTutorialButtons);}
+ else if(d.type==='elf-learn-cue'){clearTimeout(trainingTimer);trainingStep=d.step;tutorial.dataset.anchor=d.anchor?.y>.53?'top':'bottom';tutorialSay(d.text,d.judge);q('.tutorial-speech',tutorial).hidden=false;tutorial.dataset.paused='true';tutorial.dataset.direct=String(!!d.direct);nextTraining.hidden=!!d.direct;finish.hidden=true;if(!d.direct)nextTraining.focus({preventScroll:true});requestAnimationFrame(placeTutorialButtons);}
+ else if(d.type==='elf-learn-resumed'){hideTutorialCue();}
  else if(d.type==='elf-learn-complete'){completeTraining(d.text+' No official attempt or snowballs were used.');}
  else if(d.type==='elf-learn-error'){clearTimeout(trainingTimer);completeTraining(d.text||'The tutorial could not finish.');}
 });

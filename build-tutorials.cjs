@@ -4,7 +4,7 @@ const lessons=[
   [
     "north-pole-pizzeria",
     "game.mjs",
-    "Make one cookie from start to finish. Read the order and match the shape, frosting and decorations. Your real accuracy earns the score.",
+    "Make one cookie from start to finish. Read the order and match the shape, frosting and decorations. Your real accuracy earns the score. Tap the highlighted start button.",
     [
       [
         "cut",
@@ -12,18 +12,21 @@ const lessons=[
         "Choose the cutter shown on the order, then press it into the dough. Tap Bake Cookie when ready.",
         {
           "expr": "()=>document.querySelector('[data-ingredient=\"'+order.shape+'\"]')"
-        }
+        },
+        "#ingredients"
       ],
       [
         "cut-dough",
         "running&&stage==='cut'&&selected===order.shape&&!cookie.shape",
         "Now press the cutter into the dough on the worktop. Then bake your cookie.",
+        "#pizzaCanvas",
         "#pizzaCanvas"
       ],
       [
         "bake-button",
         "running&&stage==='cut'&&!!cookie.shape",
         "Your cookie is cut. Tap Bake Cookie to start cooking it.",
+        "#mainBtn",
         "#mainBtn"
       ],
       [
@@ -38,25 +41,36 @@ const lessons=[
         "Select the requested frosting colour. Drag your finger across the cookie to cover it. Then move to decorations.",
         {
           "expr": "()=>document.querySelector('[data-ingredient=\"'+order.frost+'\"]')"
-        }
+        },
+        "#ingredients"
       ],
       [
         "frost-drag",
         "running&&stage==='frost'&&selected===order.frost",
         "Drag over the cookie to spread the frosting. Cover the whole shape as evenly as you can.",
+        "#pizzaCanvas",
         "#pizzaCanvas"
       ],
       [
         "decorate",
         "running&&stage==='decorate'",
-        "Add sprinkles if requested and tap to place the requested sweets. Match the amount and type on the order. Serve the cookie when you are happy.",
-        "#ingredients"
+        "Check the order. If sprinkles are requested, select them and drag across the cookie. Select the requested sweets and tap to add the correct amount. Undo removes your last decoration.",
+        "#ingredients",
+        "#ingredients,#pizzaCanvas,#mainBtn"
+      ],
+      [
+        "serve",
+        "running&&stage==='decorate'&&cookie.toppings.length>0",
+        "When the decorations match the order, tap Serve Cookie. The receipt marks the shape, baking, frosting, sprinkles and sweets.",
+        "#mainBtn",
+        "#mainBtn,#pizzaCanvas,#ingredients"
       ]
     ],
     [
       "index>0",
       "You served a real cookie! Check the receipt to see how closely your cutter, baking, frosting, sprinkles and sweets matched the order."
     ],
+    "#playBtn",
     "#playBtn"
   ],
   [
@@ -79,7 +93,7 @@ const lessons=[
   [
     "tiny-ski-run",
     "game.js",
-    "Steer the skier by holding the left or right side of the screen. Ski between flags to earn extra points. A crash ends your run.",
+    "Steer the skier by holding the left or right side of the screen. Ski between flags to earn extra points. A crash ends your run. Tap the highlighted start button.",
     [
       [
         "steer",
@@ -87,12 +101,14 @@ const lessons=[
         "Try steering left and right while the course moves. Avoid trees, rocks and other skiers.",
         {
           "expr": "()=>window.ElfLearn.canvasRect(canvas,player.x-18,player.y-18,36,36,W,H,\"control\")"
-        }
+        },
+        "#gameCanvas"
       ],
       [
         "gate",
         "running&&!crashing&&courseGates.some(g=>!g.passed&&g.worldY-scroll-player.y>0&&g.worldY-scroll-player.y<260)",
         "Flags are coming up. Steer through the gap between them for bonus points.",
+        "#gameCanvas",
         "#gameCanvas"
       ],
       [
@@ -101,7 +117,8 @@ const lessons=[
         "An obstacle is ahead. Steer around it. Colliding can end your run.",
         {
           "expr": "()=>{const o=obstacles.find(o=>o.worldY-scroll-player.y>0&&o.worldY-scroll-player.y<160);if(!o)return null;const p=obstaclePosition(o);return window.ElfLearn.canvasRect(canvas,p.x-18,p.y-18,36,36,W,H,\"control\");}"
-        }
+        },
+        "#gameCanvas"
       ],
       [
         "boost",
@@ -109,7 +126,8 @@ const lessons=[
         "A boost pad is ahead. Ski over it for a speed boost.",
         {
           "expr": "()=>{const b=boostPads.find(b=>!b.used&&b.worldY-scroll-player.y>0&&b.worldY-scroll-player.y<220);if(!b)return null;const p=boostPadPosition(b);return window.ElfLearn.canvasRect(canvas,p.x-18,p.y-15,36,30,W,H,\"control\");}"
-        }
+        },
+        "#gameCanvas"
       ],
       [
         "yeti",
@@ -117,10 +135,12 @@ const lessons=[
         "Watch out for the yeti! Steer away from it and keep moving.",
         {
           "expr": "()=>monster?window.ElfLearn.canvasRect(canvas,monster.x-22,monster.worldY-scroll-22,44,44,W,H,\"control\"):null"
-        }
+        },
+        "#gameCanvas"
       ]
     ],
     null,
+    "#startButton",
     "#startButton"
   ],
   [
@@ -134,30 +154,41 @@ const lessons=[
         "Correct! Used letters disappear. Find the rest of the words using the remaining letters. Tap Hint if you get stuck, but hints reduce your score.",
         {
           "expr": "()=>document.querySelector('#hint')"
-        }
+        },
+        "#board,#hint"
       ],
       [
         "hint",
         "!!rec&&rec.found.length>0&&!rec.done",
         "If you get stuck, tap Hint once for the first letter, or again for the path. Every hint reduces your score.",
-        "#hint"
+        "#hint",
+        "#board,#hint"
+      ],
+      [
+        "backtrack",
+        "!!rec&&!rec.done&&selected.length>1",
+        "Drag back over the last letter to undo it, or tap the first selected letter again to clear your selection. Words must contain at least four letters.",
+        "#board",
+        "#board"
       ]
     ],
     null,
     {
       "expr": "()=>{const a=b.answers.find((a,j)=>!rec.found.includes(j));return a?cells[a.paths[0][0]]:null;}"
-    }
+    },
+    "#board"
   ],
   [
     "santa-invaders",
     "game.js",
-    "Defend the North Pole. Hold left or right to move, and FIRE to throw snowballs at the invaders. You have three hearts.",
+    "Defend the North Pole. Hold left or right to move, and FIRE to throw snowballs at the invaders. You have three hearts. Tap the highlighted start button.",
     [
       [
         "fire",
         "game.state==='playing'",
         "Hold FIRE in short bursts. Release to let the snowball meter cool. Keep moving so enemy snowballs miss you.",
-        "#fire"
+        "#fire",
+        "#fire,#moveLeft,#moveRight"
       ],
       [
         "hit",
@@ -173,12 +204,13 @@ const lessons=[
       ]
     ],
     null,
+    "#primaryButton",
     "#primaryButton"
   ],
   [
     "christmas-potion-sort",
     "index.html",
-    "Sort the syrup bottles by flavour. Tap a source bottle, then an empty bottle or one with the same flavour at the top. Each pour uses a move.",
+    "Sort the syrup bottles by flavour. Tap a source bottle, then an empty bottle or one with the same flavour at the top. Each pour uses a move. Tap the highlighted start button.",
     [
       [
         "pour",
@@ -186,25 +218,37 @@ const lessons=[
         "Tap a valid destination bottle. You can only pour onto the same colour or into an empty bottle.",
         {
           "expr": "()=>{if(selected===null)return null;const from=document.querySelector('[data-index=\"'+selected+'\"]'),j=board.findIndex((b,i)=>canPour(board,selected,i));return [from,j>=0?document.querySelector('[data-index=\"'+j+'\"]'):null];}"
-        }
+        },
+        "#bottles"
       ],
       [
         "moves",
         "moves>0&&!modal&&!busy",
         "Complete a bottle by filling it with one flavour. Undo costs another move; hints are limited. Running out of moves ends the event.",
         "#moves"
+      ],
+      [
+        "undo-hint",
+        "moves>1&&!modal&&!busy",
+        "Undo reverses your last pour but uses one move. Hint points out a possible move; you have a limited number of hints. Use them carefully.",
+        [
+          "#undo",
+          "#hint"
+        ],
+        "#bottles,#undo,#hint"
       ]
     ],
     [
       "comp.levels>0",
       "You completed a real syrup order! In the event, subsequent orders get harder and you keep scoring until your moves run out."
     ],
-    "#bottles"
+    "[data-act=\"play\"]",
+    "[data-act=\"play\"]"
   ],
   [
     "snowy-sweets",
     "game.js",
-    "Match three or more sweets by swapping neighbouring pieces. Check the challenge above the board and complete it within your available moves.",
+    "Match three or more sweets by swapping neighbouring pieces. Check the challenge above the board and complete it within your available moves. Tap the highlighted start button.",
     [
       [
         "swap",
@@ -212,7 +256,8 @@ const lessons=[
         "Try swapping these two highlighted sweets. Tap one then the other, or swipe from one to the other. A match of three or more removes the sweets.",
         {
           "expr": "(()=>{const pair=findMove(board);return ()=>pair?pair.map(cellAt):[];})()"
-        }
+        },
+        "#board"
       ],
       [
         "first",
@@ -220,22 +265,39 @@ const lessons=[
         "You've made a match. Keep working towards your displayed challenge: collect the shown sweet, break frozen ice by matching on it, or reach the target score. Special sweets can help.",
         {
           "expr": "()=>document.querySelector('#missionProgress')"
-        }
+        },
+        "#board"
       ],
       [
         "low",
         "mode==='playing'&&moves<=5&&moves>0",
         "Only a few moves remain. Plan a match that helps your challenge. Running out of moves ends the run.",
-        "#movesValue"
+        "#movesValue",
+        "#board"
+      ],
+      [
+        "mission",
+        "mode==='playing'&&score>0",
+        "Your goal is shown at the top. COLLECT means match the pictured sweet. BREAK ICE means match sweets on frozen cells (dark ice takes two hits). SCORE means reach the points target. You have 24 moves and completing your goal earns 1,000 bonus points.",
+        "#missionProgress",
+        "#board"
+      ],
+      [
+        "special",
+        "mode==='playing'&&score>0",
+        "Match four or more to make special sweets. Match or combine them to clear more sweets or break ice. Use Hint if you cannot spot a move.",
+        "#hintButton",
+        "#board,#hintButton"
       ]
     ],
     null,
+    "#playButton",
     "#playButton"
   ],
   [
     "workshop-watch",
     "game.js",
-    "Protect the workshop. Drag a snowman from the tray onto clear snow beside the path. Your baubles pay for defenders.",
+    "Protect the workshop. Drag a snowman from the tray onto clear snow beside the path. Your baubles pay for defenders. Tap the highlighted start button.",
     [
       [
         "build",
@@ -243,7 +305,8 @@ const lessons=[
         "Drag this BALLER snowman onto clear snow near the path. The dashed outline is one valid placement. It costs baubles to build a defender.",
         {
           "expr": "()=>{let best=null,dist=Infinity;for(let y=H-40;y>100;y-=8)for(let x=28;x<W-28;x+=8){if(!canPlaceTower(x,y))continue;const cost=distanceToActivePath(x,y)+Math.abs(y-419)*.85;if(cost<dist){best={x,y};dist=cost;}}return [document.querySelector('[data-tower=\"snowA\"]'),best?window.ElfLearn.canvasRect(canvas,best.x-13,best.y-13,26,26,W,H,\"destination\"):null];}"
-        }
+        },
+        ".towerChoice,#gameCanvas"
       ],
       [
         "placed",
@@ -251,7 +314,8 @@ const lessons=[
         "Tap a placed snowman to inspect, upgrade or sell it. Build strategically near the path. Start the wave when ready, or wait for the countdown.",
         {
           "expr": "()=>towers[0]?window.ElfLearn.canvasRect(canvas,towers[0].x-16,towers[0].y-16,32,32,W,H,\"control\"):null"
-        }
+        },
+        "#gameCanvas,#startWaveButton,.towerChoice"
       ],
       [
         "upgrade",
@@ -270,41 +334,53 @@ const lessons=[
         "lives<10&&lives>0",
         "An enemy reached the workshop. You lost presents. Spend baubles on more defenders or upgrade an existing one.",
         "#livesHud"
+      ],
+      [
+        "types",
+        "started&&towers.length>0&&!waveActive",
+        "Different snowmen have different costs, range and attacks. Tap a type to see its price; choose a mix of defenders and upgrade them as you earn baubles.",
+        "#towerChoices",
+        ".towerChoice,#gameCanvas,#startWaveButton"
       ]
     ],
     [
       "wavesCleared>0",
       "You defended your first real wave. In the full event, you must defend three waves on each track. Different snowmen fire faster, slow enemies or cover more area."
     ],
+    "#playButton",
     "#playButton"
   ],
   [
     "christmas-dash",
     "game.js",
-    "Swipe left and right to change lanes, tap Jump to leap over crates, and hold Duck to slide beneath arches. Collect presents and avoid obstacles.",
+    "Swipe left and right to change lanes, tap Jump to leap over crates, and hold Duck to slide beneath arches. Collect presents and avoid obstacles. Tap the highlighted start button.",
     [
       [
         "running",
         "currentRun.status==='running'",
         "Try changing lanes. Watch the lane ahead for crates, arches and presents.",
+        "#world",
         "#world"
       ],
       [
         "crate",
         "currentRun.status==='running'&&currentRun.objects.some(o=>o.kind==='crate'&&!o.hit)",
         "A crate is ahead. Change lanes or tap Jump to clear it. A collision can end the run.",
-        "[data-action=\"jump\"]"
+        "[data-action=\"jump\"]",
+        "#world,[data-action=\"jump\"]"
       ],
       [
         "arch",
         "currentRun.status==='running'&&currentRun.objects.some(o=>o.kind==='arch'&&!o.hit)",
         "An arch is ahead. Hold Duck or change lanes to avoid it.",
-        "[data-action=\"slide\"]"
+        "[data-action=\"slide\"]",
+        "#world,[data-action=\"slide\"]"
       ],
       [
         "snowman",
         "currentRun.status==='running'&&currentRun.objects.some(o=>o.kind==='snowman'&&!o.hit)",
         "A snowman is in the way. Change lanes to avoid it. Do not run straight into it.",
+        "#world",
         "#world"
       ],
       [
@@ -312,9 +388,17 @@ const lessons=[
         "currentRun.status==='running'&&currentRun.gifts>0",
         "You've collected a present! Keep picking them up and dodging obstacles to build your score.",
         "#gifts"
+      ],
+      [
+        "gift-ahead",
+        "currentRun.status==='running'&&currentRun.objects.some(o=>o.kind==='gift'&&!o.hit)",
+        "A present is coming! Swipe into its lane to collect it. Some are raised, so jump to collect them. Presents earn bonus points.",
+        "#world",
+        "#world,[data-action]"
       ]
     ],
     null,
+    "#startBtn",
     "#startBtn"
   ],
   [
@@ -328,7 +412,8 @@ const lessons=[
         "Tap a neighbouring island to build a bridge. You can also drag directly between neighbouring islands.",
         {
           "expr": "()=>{const e=state.graph.edges.find(e=>e.answer>0&&(e.a===selected||e.b===selected));return e?document.querySelector('[data-island=\"'+(e.a===selected?e.b:e.a)+'\"]'):null;}"
-        }
+        },
+        "#board"
       ],
       [
         "bridge",
@@ -336,13 +421,24 @@ const lessons=[
         "Tap an existing bridge to add a second track, and tap again to remove both. Green means the island has the right number, not that the network is connected.",
         {
           "expr": "()=>{const i=state.values.findIndex(v=>v===1);return i>=0?document.querySelector('[data-edge=\"'+i+'\"]'):null;}"
-        }
+        },
+        "#board"
       ],
       [
         "progress",
         "!!state&&!state.won&&state.values.filter(v=>v>0).length>=3",
         "Check every island can be reached from every other one. Undo reverses a move; Hint helps but reduces your score.",
         "#hintBtn"
+      ],
+      [
+        "undo-hint",
+        "!!state&&!state.won&&state.values.some(v=>v>0)",
+        "Use Undo to reverse a bridge change. Hint can help with a wrong or missing bridge, but reduces your score. All islands must be connected together, not just green.",
+        [
+          "#undoBtn",
+          "#hintBtn"
+        ],
+        "#board,#undoBtn,#hintBtn"
       ]
     ],
     [
@@ -351,12 +447,13 @@ const lessons=[
     ],
     {
       "expr": "()=>{const edge=state?.graph?.edges.find(e=>e.answer>0);return edge?document.querySelector('[data-island=\"'+edge.a+'\"]'):null;}"
-    }
+    },
+    "#board"
   ],
   [
     "snowball-knockdown",
     "index.html",
-    "Grab the loaded snowball, drag down and left to aim the catapult, then release. The dotted arc shows where the snowball will fly.",
+    "Grab the loaded snowball, drag down and left to aim the catapult, then release. The dotted arc shows where the snowball will fly. Tap the highlighted start button.",
     [
       [
         "aim",
@@ -364,12 +461,20 @@ const lessons=[
         "The longer the pull, the stronger the throw. Aim low to topple the cans, not just touch them. You can use all the snowballs supplied for this round.",
         {
           "expr": "()=>window.ElfLearn.canvasRect(cv,(E.START.x-16)*scale+ox,(E.START.y-16)*scale+oy,32*scale,32*scale,cv.width,cv.height,\"control\")"
-        }
+        },
+        "#game"
       ],
       [
         "throw",
         "started&&!complete&&s.used>0",
         "Watch which cans fall off the shelves. Each fallen can earns points; clearing the entire round earns a bonus.",
+        "#game"
+      ],
+      [
+        "scoring",
+        "started&&!complete&&s.used>0",
+        "Every fallen can earns 100 points. Clearing a round earns 1,000, plus 100 for each unused snowball. If you use all your snowballs with cans still standing, the event ends.",
+        "#game",
         "#game"
       ]
     ],
@@ -377,6 +482,7 @@ const lessons=[
       "roundsCleared>0",
       "You cleared your first real can tower! The event continues with increasingly difficult towers until you run out of snowballs."
     ],
+    "#playBtn",
     "#playBtn"
   ],
   [
@@ -390,24 +496,27 @@ const lessons=[
         "Try dragging this real tray piece into the outlined empty area. You can choose another place if you prefer. The piece must fit without overlapping other blocks.",
         {
           "expr": "(()=>{const i=tray.findIndex(p=>p&&!p.used),p=tray[i];if(!p)return null;let spot=null;for(let row=0;row<BOARD_N&&!spot;row++)for(let col=0;col<BOARD_N;col++)if(canPlace(p,row,col)){spot={row,col};break;}return ()=>{const size=bounds(p.cells);return [window.ElfLearn.canvasRect(canvas,SLOT_X[i],TRAY_Y-viewTop,SLOT_W,SLOT_H,W,viewHeight,\"control\"),spot?window.ElfLearn.canvasRect(canvas,BOARD_X+spot.col*STEP,BOARD_Y+spot.row*STEP-viewTop,size.w*STEP-GAP,size.h*STEP-GAP,W,viewHeight,\"destination\"):null];};})()"
-        }
+        },
+        "#gameCanvas"
       ],
       [
         "placed",
         "score>0&&!gameOver",
         "Keep filling gaps. Plan ahead so the next pieces will fit. The run ends when none of the available pieces fit anywhere.",
+        "#gameCanvas",
         "#gameCanvas"
       ]
     ],
     null,
     {
       "expr": "()=>window.ElfLearn.canvasRect(canvas,SLOT_X[0],TRAY_Y-viewTop,SLOT_W,SLOT_H,W,viewHeight,\"control\")"
-    }
+    },
+    "#gameCanvas"
   ],
   [
     "santas-sorting-shift",
     "game.js",
-    "Drag moving parcels into the matching TYPE of bin, not the matching colour. Ordinary presents can be different colours.",
+    "Drag moving parcels into the matching TYPE of bin, not the matching colour. Ordinary presents can be different colours. Tap the highlighted start button.",
     [
       [
         "sorting",
@@ -415,7 +524,8 @@ const lessons=[
         "Grab this highlighted parcel and drag it into the matching outlined bin, then release. Match the TYPE of parcel, not its colour. Wrong or missed parcels cost a heart.",
         {
           "expr": "(()=>{const id=game.items.find(item=>!item.held&&item.x>45)?.id;return ()=>{const item=game.items.find(x=>x.id===id);if(!item)return [];const bin=binList.find(b=>b.id===item.type);return [window.ElfLearn.canvasRect(canvas,item.x-19,item.y-19,38,38,W,H,\"control\"),bin?window.ElfLearn.canvasRect(canvas,bin.x,bin.y,bin.w,bin.h,W,H,\"destination\"):null];};})()"
-        }
+        },
+        "#world"
       ],
       [
         "first",
@@ -429,7 +539,8 @@ const lessons=[
         "The orange return arrow belongs in RETURNS. Drag it to the outlined bin.",
         {
           "expr": "()=>{const item=game.items.find(x=>!x.held&&x.type===\"returns\"&&x.x>45),bin=binList.find(b=>b.id===\"returns\");return [item?window.ElfLearn.canvasRect(canvas,item.x-19,item.y-19,38,38,W,H,\"control\"):null,bin?window.ElfLearn.canvasRect(canvas,bin.x,bin.y,bin.w,bin.h,W,H,\"destination\"):null];}"
-        }
+        },
+        "#world"
       ],
       [
         "type-oversize",
@@ -437,7 +548,8 @@ const lessons=[
         "The wide purple parcel belongs in OVERSIZE. Drag it to the outlined bin.",
         {
           "expr": "()=>{const item=game.items.find(x=>!x.held&&x.type===\"oversize\"&&x.x>45),bin=binList.find(b=>b.id===\"oversize\");return [item?window.ElfLearn.canvasRect(canvas,item.x-19,item.y-19,38,38,W,H,\"control\"):null,bin?window.ElfLearn.canvasRect(canvas,bin.x,bin.y,bin.w,bin.h,W,H,\"destination\"):null];}"
-        }
+        },
+        "#world"
       ],
       [
         "type-fragile",
@@ -445,7 +557,8 @@ const lessons=[
         "A fragile parcel belongs in FRAGILE, not ordinary presents. Drag it to the outlined bin.",
         {
           "expr": "()=>{const item=game.items.find(x=>!x.held&&x.type===\"fragile\"&&x.x>45),bin=binList.find(b=>b.id===\"fragile\");return [item?window.ElfLearn.canvasRect(canvas,item.x-19,item.y-19,38,38,W,H,\"control\"):null,bin?window.ElfLearn.canvasRect(canvas,bin.x,bin.y,bin.w,bin.h,W,H,\"destination\"):null];}"
-        }
+        },
+        "#world"
       ],
       [
         "type-coal",
@@ -453,7 +566,8 @@ const lessons=[
         "Coal belongs in the COAL bin. Drag it to the outlined bin.",
         {
           "expr": "()=>{const item=game.items.find(x=>!x.held&&x.type===\"coal\"&&x.x>45),bin=binList.find(b=>b.id===\"coal\");return [item?window.ElfLearn.canvasRect(canvas,item.x-19,item.y-19,38,38,W,H,\"control\"):null,bin?window.ElfLearn.canvasRect(canvas,bin.x,bin.y,bin.w,bin.h,W,H,\"destination\"):null];}"
-        }
+        },
+        "#world"
       ],
       [
         "type-express",
@@ -461,7 +575,8 @@ const lessons=[
         "The gold star parcel goes into EXPRESS. Drag it to the outlined bin.",
         {
           "expr": "()=>{const item=game.items.find(x=>!x.held&&x.type===\"express\"&&x.x>45),bin=binList.find(b=>b.id===\"express\");return [item?window.ElfLearn.canvasRect(canvas,item.x-19,item.y-19,38,38,W,H,\"control\"):null,bin?window.ElfLearn.canvasRect(canvas,bin.x,bin.y,bin.w,bin.h,W,H,\"destination\"):null];}"
-        }
+        },
+        "#world"
       ],
       [
         "error",
@@ -471,6 +586,7 @@ const lessons=[
       ]
     ],
     null,
+    "#primaryButton",
     "#primaryButton"
   ],
   [
@@ -484,7 +600,8 @@ const lessons=[
         "Some tiles hide words. Tap one of these locked tiles to open its mini puzzle. You can also solve visible groups first.",
         {
           "expr": "()=>document.querySelector('.tile.locked')"
-        }
+        },
+        "#board"
       ],
       [
         "cross",
@@ -492,7 +609,8 @@ const lessons=[
         "Solve the crossword by choosing any Across or Down clue and typing its answer into the highlighted word, letter by letter. Intersecting answers share letters. Tap Reveal tile when the crossword is complete.",
         {
           "expr": "()=>[document.querySelector('.crossClue.active'),document.querySelector('.crossSquare.active .crossInput')]"
-        }
+        },
+        "#crossword,#miniSubmit"
       ],
       [
         "wordle",
@@ -500,7 +618,8 @@ const lessons=[
         "Enter a real five-letter word. Green means the letter is correct and in the right place; yellow means it belongs elsewhere. Use the clues to work out the hidden word.",
         {
           "expr": "()=>document.querySelector('#wordle .wordlePanel')"
-        }
+        },
+        "#wordle,#miniSubmit"
       ],
       [
         "cipher",
@@ -508,19 +627,22 @@ const lessons=[
         "Use the alphabet key to decode the message. Type the decoded word and tap Reveal tile.",
         {
           "expr": "()=>document.querySelector('#cipher .cipherAnswerField')"
-        }
+        },
+        "#cipher,#miniSubmit"
       ],
       [
         "unlock",
         "!miniWord&&unlocked.length>0",
         "You unlocked a hidden word! Use it with the other words to find a group of four.",
+        "#board",
         "#board"
       ],
       [
         "group",
         "!miniWord&&solved.length>0&&solved.length<4",
         "A correct connection earns points. Find the remaining groups. Wrong groups cost one of your four attempts.",
-        "#submit"
+        "#submit",
+        "#board,#submit"
       ],
       [
         "mistake",
@@ -530,18 +652,29 @@ const lessons=[
       ]
     ],
     null,
+    "#board",
     "#board"
   ],
   [
     "snowy-crossing",
     "index.html",
-    "Tap the arrows to hop left, right, forward or back. Collect gifts and cross the snowy route without getting caught by hazards.",
+    "Use the left, up and right arrows, or swipe left, up and right. Hop onto presents for 15 bonus points each. Stay ahead of the snowstorm. Tap Start to begin.",
     [
       [
         "move",
         "mode==='playing'",
-        "Keep moving forward. Do not let the snowstorm catch you. Look ahead before you hop.",
-        "[data-move=\"up\"]"
+        "Tap the up arrow to hop forward. You can move left or right to line up with presents and safe crossings. Keep moving; the snowstorm is always advancing.",
+        "[data-move=\"up\"]",
+        "#game,[data-move]"
+      ],
+      [
+        "present",
+        "mode==='playing'&&Array.from(lanes.values()).some(l=>l.gift>=0&&l.row>=player.row&&l.row<=player.row+4)",
+        "See the highlighted present? Hop left or right to line up with it, then hop onto its square to collect it. Each present adds 15 bonus points. Don't risk falling into the water just to collect one.",
+        {
+          "expr": "()=>{const l=Array.from(lanes.values()).filter(l=>l.gift>=0&&l.row>=player.row&&l.row<=player.row+4).sort((a,b)=>a.row-b.row)[0];return l?window.ElfLearn.canvasRect(document.getElementById('game'),l.gift*T+3,worldY(l.row)+3,T-6,T-6,W,H):null;}"
+        },
+        "#game,[data-move]"
       ],
       [
         "river",
@@ -549,7 +682,8 @@ const lessons=[
         "Moving ice ahead! Hop onto an ice platform and ride it. Landing in the water ends the run.",
         {
           "expr": "()=>window.ElfLearn.canvasRect(document.getElementById('game'),0,worldY(player.row+1),W,T,W,H,\"control\")"
-        }
+        },
+        "#game,[data-move]"
       ],
       [
         "parade",
@@ -557,7 +691,8 @@ const lessons=[
         "Christmas creatures or rolling snowballs are ahead. Time your hop to avoid them. A collision ends the run.",
         {
           "expr": "()=>window.ElfLearn.canvasRect(document.getElementById('game'),0,worldY(player.row+1),W,T,W,H,\"control\")"
-        }
+        },
+        "#game,[data-move]"
       ],
       [
         "express",
@@ -565,16 +700,25 @@ const lessons=[
         "The Christmas Express crosses ahead. Wait until the track is clear, then hop across.",
         {
           "expr": "()=>window.ElfLearn.canvasRect(document.getElementById('game'),0,worldY(player.row+1),W,T,W,H,\"control\")"
-        }
+        },
+        "#game,[data-move]"
+      ],
+      [
+        "present-collected",
+        "mode==='playing'&&collect>0",
+        "You collected a present! Your presents counter has increased. Collect more as you travel, but reaching further also earns points.",
+        "#presents",
+        null
       ]
     ],
     null,
+    "#start",
     "#start"
   ],
   [
     "santas-arrow-escape",
     "game.mjs",
-    "Tap arrows that have a clear path in the direction their heads point. Remove every arrow to clear the puzzle. A blocked arrow costs a heart.",
+    "Tap arrows that have a clear path in the direction their heads point. Remove every arrow to clear the puzzle. A blocked arrow costs a heart. Tap the highlighted start button.",
     [
       [
         "move",
@@ -582,36 +726,47 @@ const lessons=[
         "Find a free arrow. The highlighted arrow has nothing blocking the direction its head points. Tap it to release it. You can choose a different free arrow too.",
         {
           "expr": "()=>{const p=freePaths(board)[0];if(!p)return null;const [x,y]=point(p.points.at(-1));return window.ElfLearn.canvasRect(canvas,x-12,y-12,24,24,geometry.width,geometry.height,\"control\");}"
-        }
+        },
+        "#board"
       ],
       [
         "first",
         "cleared>0&&!winning",
         "A clear arrow slides away. Removing it can free other arrows, so look for the next open route.",
-        "#remaining"
+        "#remaining",
+        "#board"
       ],
       [
         "error",
         "mistakes>0&&lives>0&&!winning",
         "That arrow was blocked. You lost a heart and points. Look for an arrow whose exit is completely clear.",
         "#lives"
+      ],
+      [
+        "hint",
+        "!!board&&raceStarted&&cleared>0&&!winning",
+        "Hint points out a free arrow if you are stuck, but reduces your score. Clear all three puzzles; faster and more accurate runs earn higher scores.",
+        "#hintBtn",
+        "#board,#hintBtn"
       ]
     ],
     [
       "completed>0",
       "You cleared your first real arrow puzzle. The full event contains three puzzles."
     ],
+    "#playBtn",
     "#playBtn"
   ],
   [
     "block-breaker",
     "game-christmas-v13.js",
-    "Tap the playfield to launch the snowball. Swipe left and right anywhere on the playfield to move the paddle and bounce the snowball into the ice.",
+    "Tap the playfield to launch the snowball. Swipe left and right anywhere on the playfield to move the paddle and bounce the snowball into the ice. Tap the highlighted start button.",
     [
       [
         "launch",
         "!paused&&state==='ready'&&balls.some(b=>b.stuck)",
         "Tap to launch, then move the paddle to keep the snowball in play. Relative swipes move it left or right.",
+        "#gameCanvas",
         "#gameCanvas"
       ],
       [
@@ -624,6 +779,14 @@ const lessons=[
         "life",
         "lives<3&&lives>0",
         "You lost a snowball because it fell past the paddle. Relaunch and follow the ball.",
+        "#gameCanvas",
+        "#gameCanvas"
+      ],
+      [
+        "power",
+        "powerups.length>0&&lives>0",
+        "A power-up is falling. Catch it with the paddle to activate it. Keep the ball in play while moving to collect it.",
+        "#gameCanvas",
         "#gameCanvas"
       ]
     ],
@@ -631,18 +794,20 @@ const lessons=[
       "state==='levelClear'||levelIndex>0",
       "You cleared your first real ice level! In the full event, the next level follows."
     ],
+    "#startGameButton",
     "#startGameButton"
   ],
   [
     "snow-shoveller",
     "index.html",
-    "Drag across the snow to move your elf in that direction. Your vacuum collects snow automatically as you move.",
+    "Drag across the snow to move your elf in that direction. Your vacuum collects snow automatically as you move. Tap the highlighted start button.",
     [
       [
         "running",
         "running&&!finished",
         "Walk through the snow, then return to the glowing furnace to empty your vacuum and earn coins. Rescue frozen helpers by walking up to them.",
-        "#furnaceTag"
+        "#furnaceTag",
+        "#world"
       ],
       [
         "helper",
@@ -654,16 +819,25 @@ const lessons=[
         "upgrade",
         "running&&!finished&&state.coins>0",
         "Coins pay for upgrades. Improve your vacuum, carrying capacity and helpers as soon as you can afford them.",
-        "#shopGrid"
+        "#shopGrid",
+        "#shopGrid,#world"
+      ],
+      [
+        "bag",
+        "running&&!finished&&state.coins>0",
+        "Snow is carried in your vacuum until you return to the furnace. Deliver it to earn coins. Rescue helpers from ice to vacuum more snow automatically.",
+        "#bagBox",
+        "#world,#shopGrid"
       ]
     ],
     null,
+    "#startBtn",
     "#startBtn"
   ],
   [
     "gift-bubble-shooter",
     "game.js",
-    "Match three or more ornaments of the same colour. Aim with your finger, then release to shoot. Tap the spare ornament to swap colours.",
+    "Match three or more ornaments of the same colour. Aim with your finger, then release to shoot. Tap the spare ornament to swap colours. Tap the highlighted start button.",
     [
       [
         "playing",
@@ -671,25 +845,35 @@ const lessons=[
         "Look at the colour in the launcher and aim at matching ornaments. You can use the sides to bounce shots.",
         {
           "expr": "()=>[window.ElfLearn.canvasRect(canvas,SHOOT_X-22,SHOOT_Y-22,44,44,W,H,\"control\"),window.ElfLearn.canvasRect(canvas,378,678,44,44,W,H,\"control\")]"
-        }
+        },
+        "#board"
       ],
       [
         "shot",
         "mode==='playing'&&shots>0",
         "Keep making groups of three or more to clear ornaments and free presents. Misses allow the ornaments to move down, so plan your shots.",
-        "#gifts"
+        "#gifts",
+        "#board"
+      ],
+      [
+        "swap",
+        "mode==='playing'&&shots>0",
+        "Tap the spare ornament next to your launcher to swap it with the current one. Aim for a matching group of three; use the side walls to bounce shots.",
+        "#board",
+        "#board"
       ]
     ],
     [
       "completed>0",
       "You cleared a real Bauble Burst level!"
     ],
+    "#startBtn",
     "#startBtn"
   ],
   [
     "santa-letter-sort",
     "game.js",
-    "Read the destination printed on each letter and tap the matching sack. You have three stamps. Be quick, but choose the correct sack.",
+    "Read the destination printed on each letter and tap the matching sack. You have three stamps. Be quick, but choose the correct sack. Tap the highlighted start button.",
     [
       [
         "destination",
@@ -697,7 +881,8 @@ const lessons=[
         "Read this destination, then tap the sack with the same destination printed on it.",
         {
           "expr": "()=>[ui.destination,ui.sacks.querySelector('[data-zone=\"'+state.letter?.zone?.id+'\"]')]"
-        }
+        },
+        "#sackGrid"
       ],
       [
         "first",
@@ -713,39 +898,51 @@ const lessons=[
       ]
     ],
     null,
+    "#startButton",
     "#startButton"
   ],
   [
     "chimney-drop-in",
     "game.js",
-    "Hold left or right, or drag across the chimney to steer Santa. Collect presents while avoiding chimney walls and obstacles.",
+    "Hold left or right, or drag across the chimney to steer Santa. Collect presents while avoiding chimney walls and obstacles. Tap the highlighted start button.",
     [
       [
         "playing",
         "mode==='play'",
         "Line Santa up with the gifts and move away from obstacles before they reach him. Collisions cost health and can end the run.",
-        "#moveLeft"
+        "#moveLeft",
+        "#moveLeft,#moveRight,#world"
       ],
       [
         "hit",
         "hits>0",
         "Santa hit something. Steer away from walls and obstacles to keep the run going.",
-        "#moveRight"
+        "#moveRight",
+        "#moveLeft,#moveRight,#world"
+      ],
+      [
+        "pickups",
+        "mode==='play'&&game.entities.some(e=>['gift','cookie','milk'].includes(e.kind)&&e.depth>=game.distance&&e.depth-game.distance<400)",
+        "Line Santa up with presents to collect them for points and combos. Cookies and milk are helpful pickups too. Avoid wreaths, baubles, embers and chimney ledges.",
+        "#world",
+        "#moveLeft,#moveRight,#world"
       ]
     ],
     null,
+    "#primaryButton",
     "#primaryButton"
   ],
   [
     "present-stack",
     "game.js",
-    "Move left or right to push presents, and tap Jump to climb over stacks. Fill complete rows to clear them and earn points. Watch out for falling presents.",
+    "Move left or right to push presents, and tap Jump to climb over stacks. Fill complete rows to clear them and earn points. Watch out for falling presents. Tap the highlighted start button.",
     [
       [
         "playing",
         "started&&!paused&&game.status==='playing'",
         "Push boxes into gaps to make complete rows. Landing on top of presents is safe, but a present hitting your head or body costs a heart.",
-        "[data-hold=\"jump\"]"
+        "[data-hold=\"jump\"]",
+        "[data-hold],#game"
       ],
       [
         "line",
@@ -759,28 +956,45 @@ const lessons=[
         "A glowing power-up has appeared. Jump into it or stand beneath it to collect it. Hammer crushes boxes, star protects you, and lightning lets you push two boxes.",
         {
           "expr": "()=>{const p=game.pickups[0];return p?window.ElfLearn.canvasRect(canvas,OX+(p.col+.5)*TILE-14,OY+(p.y+.36)*TILE-14,28,28,WIDTH,HEIGHT,\"control\"):null;}"
-        }
+        },
+        "[data-hold],#game"
       ],
       [
         "hurt",
         "game.lives<3&&game.lives>0",
         "You lost a heart. Move out of the path of falling presents and use Jump to escape.",
         "#game"
+      ],
+      [
+        "falling",
+        "started&&!paused&&game.status==='playing'&&game.incoming.length>0",
+        "Watch the warning marker above a falling present. Move out of that column before it lands. Push boxes into gaps and jump onto stacks to avoid getting trapped.",
+        "#game",
+        "[data-hold],#game"
       ]
     ],
     null,
+    "#start",
     "#start"
   ],
   [
     "shift-in-maze",
     "index.html",
-    "Race three elves to collect treasures and return home. Start a solo game. Each turn you have 60 seconds to shift the maze once, then move or Stay.",
+    "Race three elves to collect treasures and return home. Start a solo game. Each turn you have 60 seconds to shift the maze once, then move or Stay. Tap the highlighted start button.",
     [
+      [
+        "start-solo",
+        "!document.getElementById('soloSetup').classList.contains('hidden')&&mode!=='solo'",
+        "Your selected settings are ready. Tap Start Event to begin this practice tutorial.",
+        "#startSoloBtn",
+        "#startSoloBtn"
+      ],
       [
         "shift",
         "mode==='solo'&&state.board?.length>0&&state.current===0&&state.phase==='shift'&&!moving",
         "Your red elf has a golden glow. Check the Treasure panel. Rotate your spare tile to line up its path, then tap a red arrow to slide a row or column.",
-        "#rotateRight"
+        "#rotateRight",
+        "#rotateRight,.insert,.shiftBtn"
       ],
       [
         "move",
@@ -788,7 +1002,8 @@ const lessons=[
         "Tap any cyan highlighted tile you can reach along connected paths. You do not have to tap every step. Finish on your target treasure to collect it, or use Stay.",
         {
           "expr": "()=>{const you=ownPlayer(),target=you&&currentTarget(you),pos=target&&findRelicOnBoard(state.board,target.id);return pos?cellAt(pos.r,pos.c):document.querySelector('#stayBtn');}"
-        }
+        },
+        "#stayBtn,.cell"
       ],
       [
         "rivals",
@@ -801,27 +1016,37 @@ const lessons=[
         "mode==='solo'&&ownPlayer()?.collected?.length>0&&state.current===0&&!moving",
         "You've collected a treasure. Check the panel for your next target. After all treasures are collected, return to your starting house to win.",
         "#targetZone"
+      ],
+      [
+        "return",
+        "mode==='solo'&&state.current===0&&!!ownPlayer()&&ownPlayer().collected.length>=state.targetCount",
+        "You have collected all your treasures. Shift the maze to create a path back to your starting house, then move there to win.",
+        "#stayBtn",
+        ".cell,#rotateRight,#stayBtn,.shiftBtn"
       ]
     ],
     null,
+    "#soloMode",
     "#soloMode"
   ],
   [
     "christmas-village-hunt",
     "game-v4.js",
-    "Explore the village and fill Santa's sleigh with twelve presents. Move with the joystick, drag the scene to turn, and use Jump and Sprint to get around.",
+    "Explore the village and fill Santa's sleigh with twelve presents. Move with the joystick, drag the scene to turn, and use Jump and Sprint to get around. Tap the highlighted start button.",
     [
       [
         "running",
         "state.mode==='running'",
         "Look for presents around the village. Mischief elves can chase and hit you; use your movement and sprint to avoid them. The sleigh platform is safe.",
+        "#joystick",
         "#joystick"
       ],
       [
         "gift",
         "state.mode==='running'&&!!state.near",
         "A present is nearby. Collect it, then carry it back to the sleigh. You can unload whenever you have presents.",
-        "#joystick"
+        "#joystick",
+        "#joystick,#collectBtn"
       ],
       [
         "delivery",
@@ -834,27 +1059,42 @@ const lessons=[
         "state.mode==='running'&&state.lives<3&&state.lives>0",
         "A mischief elf hit you. You've lost a heart. Escape with sprint and return to the raised sleigh platform if needed.",
         "#hearts"
+      ],
+      [
+        "sleigh",
+        "state.mode==='running'&&state.carried.length>0",
+        "Carry presents back to Santa's raised sleigh platform to deliver them. It is safe from mischief elves. Fill the sleigh with twelve presents before the timer runs out.",
+        "#gifts",
+        "#joystick"
+      ],
+      [
+        "cottage",
+        "state.mode==='running'&&!!state.house",
+        "Cottage deliveries are optional bonus points. Leave an extra present beneath a tree if you choose, but beware: mischief elves can trap you inside.",
+        "#joystick",
+        "#joystick,#collectBtn"
       ]
     ],
     null,
+    "#startBtn",
     "#startBtn"
   ]
 ];
 const markCode=mark=>mark&&typeof mark==='object'&&mark.expr?'('+mark.expr+')':JSON.stringify(mark||null);
 module.exports=function(){
- for(const [game,file,intro,steps,end,introTarget] of lessons){
+ for(const [game,file,intro,steps,end,introTarget,introAction] of lessons){
   const target=path.join('games',game,file),source=fs.readFileSync(target,'utf8');
   const marker=/(?:if\(demo&&window\.ElfDemo\)|if\(window\.ElfDemo\)|if\(demo\))window\.ElfDemo\.run\(/;
   if(!marker.test(source))throw Error('Native tutorial hook missing: '+target);
-  const code=game==='jigsaw'?'':'\nif(window.ElfLearn)window.ElfLearn.watch('+JSON.stringify(intro)+',({cue,done,seen})=>{\n'+steps.map(([id,condition,text,mark])=>' if(!seen.has('+JSON.stringify(id)+')&&('+condition+')&&cue('+JSON.stringify(id)+','+JSON.stringify(text)+',true,undefined,'+markCode(mark)+'))return;').join('\n')+(end?'\n if('+end[0]+')done('+JSON.stringify(end[1])+');':'')+'\n},'+markCode(introTarget)+');\n';
+  const code=game==='jigsaw'?'':'\nif(window.ElfLearn)window.ElfLearn.watch('+JSON.stringify(intro)+',({cue,done,seen})=>{\n'+steps.map(([id,condition,text,mark,action])=>' if(!seen.has('+JSON.stringify(id)+')&&('+condition+')&&cue('+JSON.stringify(id)+','+JSON.stringify(text)+',true,undefined,'+markCode(mark)+','+markCode(action)+'))return;').join('\n')+(end?'\n if('+end[0]+')done('+JSON.stringify(end[1])+');':'')+'\n},'+markCode(introTarget)+','+markCode(introAction)+');\n';
   fs.writeFileSync(target,source.replace(marker,m=>code+m));
   const html=path.join('games',game,game==='christmas-village-hunt'?'v4.html':'index.html');let markup=fs.readFileSync(html,'utf8');
   const anchor=/<script\s+src=["']([^"']*instruction-demo\.js)[^"']*["'][^>]*><\/script>/;
   if(!anchor.test(markup))throw Error('Tutorial loader missing: '+html);
   // The maze has a base href=../, so the existing shared path is authoritative.
-  markup=markup.replace(anchor,(m,src)=>m+'<script src="'+src.replace('instruction-demo.js','learn.js')+'?v=native-5"></script>');
+  markup=markup.replace(anchor,(m,src)=>m+'<script src="'+src.replace('instruction-demo.js','learn.js')+'?v=native-6"></script>');
   // Bust the ordinary game script cache: tutorial hooks are built into the original game, not a player.
-  if(file!=='index.html')markup=markup.replace(new RegExp('((?:\\./)?'+file.replace(/[.*+?^$\{\}()|[\]\\]/g,'\\$&')+')\\?[^"\']+','g'),'$1?v=native-tutorial-5');
+  if(file!=='index.html')markup=markup.replace(new RegExp('((?:\\./)?'+file.replace(/[.*+?^$\{\}()|[\]\\]/g,'\\$&')+')\\?[^"\']+','g'),'$1?v=native-tutorial-6');
   fs.writeFileSync(html,markup);
  }
  console.log('Installed '+lessons.length+' native practice tutorial monitors');

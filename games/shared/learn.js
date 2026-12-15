@@ -32,10 +32,45 @@ for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addE
 window.addEventListener('keydown',e=>{if(!paused&&!e.target?.closest?.('input,textarea,select,[contenteditable=true]'))heldKeys.add(e.code||e.key);},true);
 window.addEventListener('keyup',e=>heldKeys.delete(e.code||e.key),true);
 window.addEventListener('blur',()=>{activePointers.clear();heldKeys.clear();});
-for(const type of ['pointerdown','pointermove','click','dblclick','touchstart','touchmove','keydown','beforeinput','input','submit','wheel'])window.addEventListener(type,e=>{if(!paused)return;if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();},{capture:true,passive:false});
+// The player's actual input dismisses an actionable cue and reaches the original game handler.
+let pendingAction=null;
+function resolveAction(source){
+ try{const v=typeof source==='function'?source():source;return (Array.isArray(v)?v:[v]).flatMap(x=>typeof x==='string'?[...document.querySelectorAll(x)]:x?[x]:[]).filter(x=>!x.disabled&&!x.closest?.('[hidden],[inert]'));}catch{return [];}
+}
+function actionableValues(source){return resolveAction(source).filter(x=>{
+ const r=x.getBoundingClientRect?.()||x;
+ if(!(r.width>0&&r.height>0))return false;
+ if(x.getBoundingClientRect){const style=window.getComputedStyle(x);if(style.visibility==='hidden'||style.display==='none'||style.pointerEvents==='none')return false;}
+ return true;
+});}
+function actionMatches(e){
+ if(!pendingAction||!e.isTrusted)return false;
+ const key=e.type==='keydown';
+ if(key&&!['Enter',' ','Spacebar','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','w','a','s','d','W','A','S','D'].includes(e.key))return false;
+ const p=e.changedTouches?.[0]||e;
+ return actionableValues(pendingAction).some(x=>{
+  if(x.contains?.(e.target))return true;
+  if(key)return x.tagName==='CANVAS'&&(e.target===document.body||e.target===document.documentElement||e.target===x);
+  if(x.getBoundingClientRect)return false;
+  return Number.isFinite(p.clientX)&&p.clientX>=(x.x??x.left)-5&&p.clientX<=(x.x??x.left)+x.width+5&&p.clientY>=(x.y??x.top)-5&&p.clientY<=(x.y??x.top)+x.height+5;
+ });
+}
+function resumeFromAction(e){
+ const keepHighlight=typeof highlightSource==='function';
+ pendingAction=null;resume();
+ if(!keepHighlight)clearHighlight();
+ if(e.type==='pointerdown')activePointers.add(e.pointerId);
+ if(e.type==='keydown')heldKeys.add(e.code||e.key);
+ send('elf-learn-resumed');
+}
+for(const type of ['pointerdown','pointermove','click','dblclick','touchstart','touchmove','keydown','beforeinput','input','submit','wheel'])window.addEventListener(type,e=>{
+ if(!paused)return;
+ if(['pointerdown','click','touchstart','keydown'].includes(type)&&actionMatches(e)){resumeFromAction(e);return;}
+ if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();
+},{capture:true,passive:false});
 const css=document.createElement('style');css.textContent='html.elf-learn-paused *,html.elf-learn-paused *::before,html.elf-learn-paused *::after{animation-play-state:paused!important}input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{font-size:16px!important}';(document.head||document.documentElement).append(css);
 function pause(){if(paused)return;gameTime=now();paused=true;for(const f of frames.values()){if(f.native!=null)caf(f.native);f.native=null;}animations=(document.getAnimations?.()||[]).filter(a=>a.playState==='running');for(const a of animations)try{a.pause();}catch{}document.documentElement.classList.add('elf-learn-paused');const el=document.activeElement;if(el?.matches?.('input,textarea,[contenteditable=true]'))el.blur();}
-function resume(){if(!paused||ended)return;clockStart=realNow();lastCueAt=clockStart;paused=false;document.documentElement.classList.remove('elf-learn-paused');for(const a of animations)try{a.play();}catch{}animations=[];for(const [id,f] of Array.from(frames))scheduleFrame(id,f.cb);}
+function resume(){if(!paused||ended)return;pendingAction=null;clockStart=realNow();lastCueAt=clockStart;paused=false;document.documentElement.classList.remove('elf-learn-paused');for(const a of animations)try{a.play();}catch{}animations=[];for(const [id,f] of Array.from(frames))scheduleFrame(id,f.cb);}
 // Draw outlines around actual DOM controls or live canvas-space objects. They never intercept input.
 let highlightSource=null,highlightNodes=[];
 function targetRects(source){
@@ -63,11 +98,11 @@ function canvasRect(canvas,x,y,w,h,logicalW,logicalH,kind='control'){
  return {x:r.left+x*r.width/logicalW,y:r.top+y*r.height/logicalH,width:w*r.width/logicalW,height:h*r.height/logicalH,kind};
 }
 interval(()=>{if(highlightSource)refreshHighlights();},60);
-const seen=new Set();let step=0,monitor=null,introText='',introTarget=null,errorReported=false,lastCueAt=0;
-function cue(id,text,condition=true,judge,target=null){if(!condition||paused||ended||seen.has(id)||activePointers.size||heldKeys.size)return false;seen.add(id);const marks=highlight(target);pause();lastCueAt=realNow();send('elf-learn-cue',{id,step:++step,text,judge:judge||(step%2?'cal':'ad'),anchor:marks[0]?{y:(marks[0].y+marks[0].h/2)/innerHeight}:null});return true;}
+const seen=new Set();let step=0,monitor=null,introText='',introTarget=null,introAction=null,errorReported=false,lastCueAt=0;
+function cue(id,text,condition=true,judge,target=null,action=null){if(!condition||paused||ended||seen.has(id)||activePointers.size||heldKeys.size)return false;const source=action===true?target:action;const direct=!!source&&actionableValues(source).length>0;seen.add(id);const marks=highlight(target);pause();pendingAction=direct?source:null;lastCueAt=realNow();send('elf-learn-cue',{id,step:++step,text,judge:judge||(step%2?'cal':'ad'),direct,anchor:marks[0]?{y:(marks[0].y+marks[0].h/2)/innerHeight}:null});return true;}
 function done(text='That practice run is finished. You can try again whenever you like.'){if(ended)return;clearHighlight();pause();ended=true;send('elf-learn-complete',{text});}
-function watch(intro,fn,target=null){if(monitor)throw Error('Duplicate tutorial monitor');monitor=fn;introText=intro;introTarget=target;timeout(()=>{if(introText){send('elf-learn-ready');cue('intro',introText,true,'cal',introTarget);}else seen.add('intro');},80);}
-interval(()=>{if(!monitor||paused||ended||realNow()-lastCueAt<500)return;try{if(!seen.has('intro')){if(introText){cue('intro',introText,true,'cal',introTarget);return;}seen.add('intro');}monitor({cue,done,seen,highlight,clearHighlight,canvasRect});}catch(e){if(!errorReported){errorReported=true;console.error('Tutorial monitor',e);send('elf-learn-error',{text:'The guide encountered a problem. Close this tutorial and try again.'});pause();}}},100);
+function watch(intro,fn,target=null,action=null){if(monitor)throw Error('Duplicate tutorial monitor');monitor=fn;introText=intro;introTarget=target;introAction=action;timeout(()=>{if(!introText)seen.add('intro');},80);}
+interval(()=>{if(!monitor||paused||ended||realNow()-lastCueAt<500)return;try{if(!seen.has('intro')){if(introText){const source=introAction===true?introTarget:introAction;if(source&&!actionableValues(source).length)return;cue('intro',introText,true,'cal',introTarget,introAction);return;}seen.add('intro');}monitor({cue,done,seen,highlight,clearHighlight,canvasRect});}catch(e){if(!errorReported){errorReported=true;console.error('Tutorial monitor',e);send('elf-learn-error',{text:'The guide encountered a problem. Close this tutorial and try again.'});pause();}}},100);
 window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.learnToken!==token)return;if(e.data.type==='elf-learn-resume')resume();else if(e.data.type==='elf-learn-finish')done(e.data.text);});
 window.ElfLearn={watch,cue,done,highlight,clearHighlight,canvasRect,get paused(){return paused;},get ended(){return ended;}};
 })();
