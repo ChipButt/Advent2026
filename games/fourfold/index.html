@@ -165,6 +165,8 @@ function resetBoard(newPuzzle=true){
  if(newPuzzle){
   const next=ENGINE.generate(BANK,history,window.FOURFOLD_WORDLE_WORDS,raceOfficial?raceRandom:Math.random);
   if(board)level++;
+  // Make the tutorial teach the crossword on a separate randomly generated practice board. Never alter regular practice or official boards.
+  if(window.ElfLearn&&raceManaged&&!raceOfficial&&!Object.values(next.seals).some(p=>p.kind==='cross')){const word=Object.keys(next.seals)[0];next.seals[word]=ENGINE.buildCrossword(history);}
   board=next;history=ENGINE.record(history,next);
  }
  if(!board)throw Error('Cannot start without a FourFold board');
