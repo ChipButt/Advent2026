@@ -323,7 +323,7 @@ html.tree-editor-fullscreen #focusView[data-zone="house"] .house-light-styles .t
 <g id="elf" class="target" data-target="elf" transform="translate(157 398)"><ellipse cy="2" rx="25" ry="6" fill="#8caabd" opacity=".46"/><g id="elfMotion" class="idle"><g id="elfActual"></g></g></g>
 <g id="pet" class="target" data-target="pet" transform="translate(285 394)"><g id="petMotion"><g id="companionActual"></g></g><text id="companionPending" class="companion-pending" y="-13">Companion not adopted</text></g>
 <g id="giftPile"></g><g id="throwLaunch" visibility="hidden" data-launch="true" cursor="grab"><ellipse cy="13" rx="22" ry="5" fill="#7ea1b7" opacity=".27"/><image href="../elflympics-ui/snowball-icon.png" x="-20" y="-20" width="40" height="40"/><circle r="24" fill="transparent"/></g><g id="particles" pointer-events="none"></g><g id="aim" visibility="hidden" pointer-events="none"><circle r="16" fill="#fff2" stroke="#9f363d" stroke-width="2" stroke-dasharray="4 4"/><path d="M-6 0H6M0 -6V6" stroke="#9f363d" stroke-width="2"/></g><path id="trajectory" visibility="hidden" fill="none" stroke="#fff" stroke-opacity=".85" stroke-width="2" stroke-dasharray="4 5" pointer-events="none"/><g id="effects" pointer-events="none"></g><g id="drawPreview" pointer-events="none"></g></svg><div class="hint" id="hint">Tap the cottage or tree to decorate</div></div><div id="arenaFallback" hidden><div id="arenaFallbackArt"></div><div id="arenaLoading" role="status">Loading snowball arena…</div></div><iframe id="gameFrame" class="game-frame" title="Elflympics snowball arena" hidden></iframe></div><div class="actions" id="actions"></div></main><div class="overlay" id="overlay" hidden><section class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle"><button class="close" id="close" aria-label="Close">×</button><h2 id="sheetTitle"></h2><div id="sheetContent"></div></section></div><div id="toast" class="toast" role="status" hidden></div><script>
-'use strict';if(new URLSearchParams(location.search).get("embedded")==="1")document.documentElement.classList.add("embedded-village");const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';const storageKey='elflympics-village-house-preview-v1';const roofColors=[['#bf6252','#75383b'],['#668e70','#315649'],['#7294b0','#3a5a77'],['#a68b65','#6c533c']];const walls=['#e4bc84','#d5a1a0','#dce2d0','#a4bfcb','#eee0bd'];const doors=['#426e54','#a64444','#496b96','#885839'];const elfColors=['#528d61','#ac494f','#597ca8','#b38b46'];const collarColors=['#b84648','#4f8b67','#527fa8','#d4a951'];const ornamentColors={red:'#cb4449',gold:'#f3c65b',blue:'#65a9c4',pink:'#d67ea2'};const starterOrnaments=[{x:291,y:209,c:'red'},{x:321,y:245,c:'red'},{x:270,y:276,c:'gold'},{x:306,y:281,c:'blue'},{x:340,y:282,c:'red'},{x:275,y:241,c:'gold'},{x:319,y:208,c:'blue'},{x:304,y:190,c:'gold'},{x:330,y:265,c:'gold'}];
+'use strict';const introParams=new URLSearchParams(location.search),introView=window!==parent&&introParams.get("intro")==="1"?introParams.get("start"):"";if(new URLSearchParams(location.search).get("embedded")==="1")document.documentElement.classList.add("embedded-village");const $=id=>document.getElementById(id),NS='http://www.w3.org/2000/svg';const storageKey='elflympics-village-house-preview-v1';const roofColors=[['#bf6252','#75383b'],['#668e70','#315649'],['#7294b0','#3a5a77'],['#a68b65','#6c533c']];const walls=['#e4bc84','#d5a1a0','#dce2d0','#a4bfcb','#eee0bd'];const doors=['#426e54','#a64444','#496b96','#885839'];const elfColors=['#528d61','#ac494f','#597ca8','#b38b46'];const collarColors=['#b84648','#4f8b67','#527fa8','#d4a951'];const ornamentColors={red:'#cb4449',gold:'#f3c65b',blue:'#65a9c4',pink:'#d67ea2'};const starterOrnaments=[{x:291,y:209,c:'red'},{x:321,y:245,c:'red'},{x:270,y:276,c:'gold'},{x:306,y:281,c:'blue'},{x:340,y:282,c:'red'},{x:275,y:241,c:'gold'},{x:319,y:208,c:'blue'},{x:304,y:190,c:'gold'},{x:330,y:265,c:'gold'}];
 const catalog={
  red:{label:'Red bauble',area:'tree',color:ornamentColors.red,count:8},gold:{label:'Gold bauble',area:'tree',color:ornamentColors.gold,count:8},blue:{label:'Blue bauble',area:'tree',color:ornamentColors.blue,count:8},pink:{label:'Pink bauble',area:'tree',color:ornamentColors.pink,count:8},
  treeWarm:{label:'Warm tree lights',area:'tree',kind:'light',length:105,palette:['#ffe294'],count:3},treeMulti:{label:'Multi-coloured tree lights',area:'tree',kind:'light',length:105,palette:['#f25b58','#f7d46e','#79d6ef','#91d89c'],count:3},
@@ -991,7 +991,26 @@ function renderShop(c){c.className='village-content';c.replaceChildren();const t
 $('directory').onclick=()=>{if(placing)leavePlacement(false);openDirectory()};$('close').onclick=()=>{if($('overlay').classList.contains('inline-editor'))exitZoom();else closePanel()};$('overlay').onclick=e=>{if(e.target===$('overlay'))closePanel()};document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(placing)leavePlacement(true);else if(villageMode&&$('overlay').hidden)villageBack();else if(!$('overlay').hidden&&!$('overlay').classList.contains('inline-editor'))closePanel();else if(zoomZone)exitZoom();else closePanel()}});$('actions').onclick=e=>{let a=e.target.closest('button')?.dataset.action;if(!a)return;({house:openHouse,tree:openTree,elf:openElf,pet:openPet,inbox:openInbox,directory:openDirectory,gift:openGift,home:()=>visit('me'),finish:()=>{placing=null;render()},throw:()=>{if(!state.balance)return notify('No snowballs left');openZone('snow');}}[a])?.()};
 
 const villagePending=new Map();let villageSeq=0,villageStandings=[],villageLoaded=false,villageStoreFrame=null,lastCottage="",cottageWrites=Promise.resolve(),cottageWritesPending=0,shopMine=false,companionEditFromCottage=false;
+function villageIntroData(method){
+ const id="intro-elf",friend="intro-friend",avatar=ElfAvatar.defaults();
+ const makeLook=(name,coat)=>({name,coat,size:"regular",texture:"natural",eyeMode:"both",eyeL:"natural",eyeR:"natural",lashes:"off",ears:"regular",neck:"none",dress:"none",eyewear:"none",bodywear:"none"});
+ const pet=makeLook("Flurry","snow");pet.neck="plain";pet.collar="red";
+ const companion={species:"husky",name:"Flurry",appearance:pet};
+ const species=["husky","deer","penguin","fox","polar","owl","hare","husky","deer","penguin"];
+ const coats=["snow","chestnut","midnight","ginger","snow","silver","cream","charcoal","golden","slate"];
+ const residentNames=["Snowdrop","Pippin","Pebble","Juniper","Cloud","Holly","Biscuit","Frost","Mistletoe","Twinkle"];
+ const residents=species.map((sp,i)=>({id:"intro-resident-"+i,species:sp,appearance:makeLook(residentNames[i],coats[i]),price:20}));
+ const adopted=introView!=="adoption";
+ const store={balance:25,adopted:adopted?["husky"]:[],owned:adopted?["neck:plain:red"]:[],looks:adopted?{husky:pet}:{},residents,companionId:adopted?"intro-flurry":null};
+ const inventory={"tree:red":4,"tree:gold":4,"tree:baubleClassicGreen":4,"tree:treeWarm":5,"tree:tinselGold":1,"tree:star":1,"house:wreath:classic":1,"house:boxes:red":1,"house:mat:classic":1,"house:stickers:flakes":1};
+ const shop={balance:25,inventory,avatar};
+ const cottage={...base(),houseStyles:{wreath:"classic",boxes:"red",mat:"classic",stickers:"flakes"},houseLighting:{},decorations:[{key:"red",x:282,y:240},{key:"gold",x:264,y:277},{key:"baubleClassicGreen",x:303,y:275}]};
+ if(method==="directory")return {owner:id,players:[{id,name:"You",avatar,cottage,companion:adopted?companion:null},{id:friend,name:"Merry",avatar:{...avatar,hatColor:2,outfitColor:2},cottage:{...base(),roof:1,wall:3},companion:null}],store,shop,standings:[],hits:{},companionHits:{}};
+ if(method==="store")return store;if(method==="shop")return shop;if(method==="giftInbox")return [];if(method==="arenaState")return {balance:25,hits:{},companionHits:{}};
+ throw Error("This is a read-only tour.");
+}
 function villageRequest(method,args={}){
+ if(introView){try{return Promise.resolve(villageIntroData(method));}catch(e){return Promise.reject(e);}}
  if(parent===window)return Promise.reject(Error("Open the Village from your Elflympics account."));
  const id="v-"+(++villageSeq)+"-"+Date.now();
  return new Promise((resolve,reject)=>{const timer=setTimeout(()=>{villagePending.delete(id);reject(Error("Village connection timed out."));},15000);villagePending.set(id,{resolve,reject,timer});parent.postMessage({type:"elf-village-request",id,method,args},location.origin);});
@@ -1019,7 +1038,7 @@ window.addEventListener("message",async e=>{
 });
 function cottageDesign(){const p=state.plots.me;return {treeStyle:treeStyleKey(p.treeStyle),roof:p.roof,wall:p.wall,door:p.door,wallStyle:p.wallStyle,decorations:structuredClone(p.decorations||[]),houseStyles:{...p.houseStyles},houseLighting:{...p.houseLighting}};}
 save=function(){
- $("balance").textContent=villageLoaded?state.balance:"—";
+ $("balance").textContent=villageLoaded?state.balance:"—";if(introView)return;
  if(!villageLoaded||current!=="me")return;
  const design=cottageDesign(),serialized=JSON.stringify(design);
  if(lastCottage===serialized)return;lastCottage=serialized;
@@ -1205,7 +1224,7 @@ async function connectVillage(){
   villageStandings=Array.isArray(d.standings)?d.standings:[];
   for(const p of d.players){const own=p.id===d.owner,key=own?"me":p.id;const c={...base(),...p.cottage,avatarConfig:p.avatar,houseStyles:{...Object.fromEntries(Object.keys(houseStyles).filter(k=>k!=="lights").map(k=>[k,"none"])),...(p.cottage?.houseStyles||{})},houseLighting:{...(p.cottage?.houseLighting||{})},teamFlag:villageStandings.find(r=>r.player_id===p.id)?.team_flag||null,companion:p.companion||null};state.plots[key]=c;display[key]=own?"You":p.name;names[key]=own?"My Cottage":p.name+"’s Cottage";}
   if(!state.plots.me)throw Error("Your competitor profile is unavailable");
-  const store=d.store;state.balance=store.balance;applyShopState(d.shop||{balance:store.balance,inventory:{}});basketKey='elflympics-shop-basket-v1:'+d.owner;try{const saved=JSON.parse(sessionStorage.getItem(basketKey)||'{}');basket=saved.items||{};basketRequest=saved.request||null}catch{}
+  const store=d.store;state.balance=store.balance;applyShopState(d.shop||{balance:store.balance,inventory:{}});basketKey=introView?null:'elflympics-shop-basket-v1:'+d.owner;if(!introView)try{const saved=JSON.parse(sessionStorage.getItem(basketKey)||'{}');basket=saved.items||{};basketRequest=saved.request||null}catch{}
   if(store.adopted?.length){const k=store.adopted[0];state.plots.me.companion={species:k,name:store.looks?.[k]?.name||k,appearance:store.looks?.[k]||{}};}
   arenaHits={...(d.hits||{}),me:d.hits?.[d.owner]||[]};arenaCompanionHits={...(d.companionHits||{}),me:d.companionHits?.[d.owner]||[]};lastCottage=JSON.stringify(cottageDesign());
   // On the initial cottage screen paint the companion before revealing the
@@ -1217,7 +1236,17 @@ async function connectVillage(){
     if(rig){const canvas=document.createElement('canvas');canvas.width=canvas.height=384;const entry={spec:pet.species,appearance:{...(pet.appearance||{})},snowHits:(arenaCompanionHits.me||[]).slice(),rect:null,asleep:window.ElfCompanionAsleep(cottageRestKey('me'))};if(rig.gardenDraw(entry,0,canvas))companionGardenCache.set(key+'|'+entry.asleep,canvas);}
    }catch{}
   }
-  villageLoaded=true;current="me";render();if(requestedVillageAction==="cottage")visit("me");else showVillage("map");cover.remove();void refreshGiftInbox();
+  villageLoaded=true;current="me";render();
+ if(introView){
+  if(introView==="cottage"||introView==="tree"){visit("me");if(introView==="tree")openTree();}
+  else if(introView==="shop")showVillage("shop");
+  else if(introView==="adoption"){shopDepartment="adoption";showVillage("shop");}
+  else if(introView==="companion"){companionEditFromCottage=true;showVillage("companion");}
+  else if(introView==="visit")showVillage("accommodation");
+  else showVillage("map");
+  document.body.inert=true;
+ }else if(requestedVillageAction==="cottage")visit("me");else showVillage("map");
+ cover.remove();if(!introView)void refreshGiftInbox();
  }catch(e){cover.textContent=e.message;const b=document.createElement("button");b.textContent="Return to Elflympics";b.onclick=()=>parent.postMessage({type:"elf-village-request",method:"exit"},location.origin);cover.append(b);}
 }
 

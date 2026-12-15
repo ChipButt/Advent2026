@@ -183,6 +183,13 @@ function mountFrame(host,frame,width,height,measure){
 }
 function render(host,kind,source){
  cleanup();cleanup=()=>{};host.replaceChildren();host.setAttribute("aria-label",labels[kind]||"Elflympics");
+ const villageViews={"village-map":["map","Elflympics Village"],"village-cottage":["cottage","My Cottage"],"village-tree":["tree","Decorate your tree"],"village-shop":["shop","General Store"],"village-adoption":["adoption","Adoption Center"],"village-companion":["companion","My Companion"],"village-visit":["visit","Players’ Accommodation"]};
+ if(Object.hasOwn(villageViews,kind)){
+  const [view,label]=villageViews[kind];host.setAttribute("aria-label",label+" — illustrated example");
+  const f=document.createElement("iframe");f.title=label;f.setAttribute("sandbox","allow-scripts allow-same-origin");f.style.pointerEvents="none";
+  f.src="./assets/village-house/index.html?embedded=1&intro=1&start="+view+"&v=release-tour-1";
+  cleanup=mountFrame(host,f,390,540,false);return;
+ }
  // The two approved images are exact screenshots, not reconstructed dialogs.
  if(kind==="guide"||kind==="practice"){
   const screenshot=document.createElement("img");

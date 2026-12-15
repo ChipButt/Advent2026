@@ -341,7 +341,7 @@ async function winterRefresh(force=false){
  await winterSync(force);if(!document.hidden){
   const owner=state.session?.user?.id;
   if(owner&&!releaseAnnouncementSeen(owner)&&releaseManifestOwner!==owner){if(releaseCheck)await releaseCheck;if(releaseManifestOwner!==owner)await checkRelease(true);}
-  paintReleaseUpdate();if(releaseIntro||releaseAnnouncementPending(owner))return;await dailyGiftPump();void ackEventRewards(owner);void eventRewardPump();void scanAwards(force);
+  paintReleaseUpdate();if(villageReleaseTour||villageTourPending(owner)||releaseIntro||releaseAnnouncementPending(owner))return;await dailyGiftPump();void ackEventRewards(owner);void eventRewardPump();void scanAwards(force);
  }
 }
 
@@ -1944,11 +1944,11 @@ function setIntroStage(slides){
  welcomeDialog.setAttribute("aria-labelledby",slides?"introJudgeName":"welcomeTitle");
 }
 function showIntroPage(){
- const active=releaseIntro?.slides||creatorIntroSlides||introLines;
+ const active=villageReleaseTour?.slides||releaseIntro?.slides||creatorIntroSlides||introLines;
  const [judge,side,copy,visual]=active[introPage];
  const withVisual=!!visual;
  introStage.dataset.tutorial="false";introStage.dataset.longSpeech=String(!releaseIntro&&(introPage===0||introPage===1||introPage===7));
- introStage.dataset.releaseAnnouncement=String(!!releaseIntro);introStage.dataset.releaseOpening=String(!!releaseIntro&&introPage===0);
+ introStage.dataset.releaseAnnouncement=String(!!releaseIntro||!!villageReleaseTour);introStage.dataset.releaseOpening=String((!!releaseIntro||!!villageReleaseTour)&&introPage===0);introStage.dataset.villageRelease=String(!!villageReleaseTour);
  const dualAwards=!!releaseIntro&&visual==="releaseawards";introStage.dataset.dualAwards=String(dualAwards);$("introAwardReply").hidden=!dualAwards;
  $("introTutorialArt").hidden=true;$("introTutorialAd").hidden=true;$("introJudgeArt").hidden=withVisual;$("introFeatureVisual").hidden=!withVisual;
  const name=judge==="cal"?"Callie “Cal” Ender":"Adam “Ad” Venting";
@@ -1958,9 +1958,10 @@ function showIntroPage(){
  if(withVisual){const featureJudge=$("introFeatureJudge");featureJudge.src=art.src;featureJudge.alt=name;window.ElfIntroVisual.render($("introFeatureCard"),visual,{tile:(day,leaderboard=false)=>makeCalendarTile(day,games[day-1],day===1,leaderboard),cookieName:games[0].name,cookieGlyph:eventGlyph(1),homeEvent:host=>renderClubhouseEventTile(host,1,games[0].desc,true,"Play today\'s event"),portrait:()=>portraitMarkup(null),profile:()=>competitorCardMarkup("intro-player","Player",null,false,true,null),family:()=>familyControlsMarkup(true)});}else{window.ElfIntroVisual.clear();$("introFeatureCard").replaceChildren();}
  $("introJudgeName").textContent="– "+(judge==="cal"?"Cal":"Ad");$("introJudgeSpeech").textContent="“"+copy+"”";
  if(releaseIntro&&visual==="releasefaq"){const label="‘How it works’",pos=copy.indexOf(label);if(pos>=0){const strong=document.createElement("strong");strong.className="intro-button-reference";strong.textContent=label;$("introJudgeSpeech").replaceChildren(document.createTextNode("“"+copy.slice(0,pos)),strong,document.createTextNode(copy.slice(pos+label.length)+"”"));}}
- $("judgeIntroNext").textContent=releaseIntro?(introPage===active.length-1?"Update app":"Next →"):introPage===active.length-1?(creatorIntroSlides?(creatorIntroLaunch?"Start walkthrough →":"Done"):"Let the games begin!"):"Next →";
+ $("judgeIntroNext").textContent=villageReleaseTour?(introPage===active.length-1?(villageReleaseTour.phase==="news"?"Show me around →":"Let’s explore!"):"Next →"):releaseIntro?(introPage===active.length-1?"Update app":"Next →"):introPage===active.length-1?(creatorIntroSlides?(creatorIntroLaunch?"Start walkthrough →":"Done"):"Let the games begin!"):"Next →";
+ const updateTitle=$("villageUpdateTitle");if(updateTitle){updateTitle.hidden=!villageReleaseTour;updateTitle.textContent=villageReleaseTour?.phase==="news"?"NEWS FROM THE NORTH POLE":"EXPLORE YOUR NEW VILLAGE";}
  const back=$("judgeIntroBack");
- back.hidden=!!releaseIntro||creatorIntroLaunch||(introPage===0&&!introReplay);
+ back.hidden=villageReleaseTour?introPage===0:!!releaseIntro||creatorIntroLaunch||(introPage===0&&!introReplay);
  back.textContent=introPage===0?(creatorIntroSlides?"How it works":"Clubhouse"):"← Back";
 }
 function openJudgeIntro(replay=false){
@@ -1976,6 +1977,7 @@ $("welcomeEnter").onclick=()=>{
 };
 $("judgeIntroNext").onclick=async()=>{
  if(introSaving)return;
+ if(villageReleaseTour){if(!villageReleaseTour.preview&&(state.session?.user?.id!==villageReleaseTour.owner||moderationLocked())){villageReleaseTour=null;welcomeDialog.close();return;}if(introPage<villageReleaseTour.slides.length-1){introPage++;showIntroPage();}else if(villageReleaseTour.phase==="news"){villageReleaseTour.phase="tour";villageReleaseTour.slides=villageTourSlides();introPage=0;showIntroPage();}else finishVillageReleaseTour();return;}
  if(releaseIntro&&(state.session?.user?.id!==releaseIntro.owner||moderationLocked())){releaseIntro=null;window.ElfIntroVisual.clear();welcomeDialog.close();return;}
  if(introPage!==(releaseIntro?.slides||creatorIntroSlides||introLines).length-1){introPage++;showIntroPage();return;}
  if(releaseIntro){void finishReleaseAnnouncement();return;}
@@ -1993,18 +1995,19 @@ $("judgeIntroNext").onclick=async()=>{
 introStage.addEventListener("click",e=>{if(!releaseIntro||introPage>=releaseIntro.slides.length-1||e.target.closest("button,a,input,select,textarea"))return; e.preventDefault();$("judgeIntroNext").click();});
 $("judgeIntroBack").onclick=()=>{
  if(introSaving)return;
+ if(villageReleaseTour){if(introPage>0){introPage--;showIntroPage();}return;}
  if(releaseIntro)return;
  if(introPage>0){introPage--;showIntroPage();}
  else if(introReplay){creatorIntroSlides=null;creatorIntroLaunch=false;welcomeDialog.close();}
 };
-welcomeDialog.addEventListener("cancel",e=>{if(releaseIntro){e.preventDefault();return;}if(!introReplay||introSaving||creatorIntroLaunch)e.preventDefault();else{creatorIntroSlides=null;creatorIntroLaunch=false;}});
+welcomeDialog.addEventListener("cancel",e=>{if(villageReleaseTour){e.preventDefault();return;}if(releaseIntro){e.preventDefault();return;}if(!introReplay||introSaving||creatorIntroLaunch)e.preventDefault();else{creatorIntroSlides=null;creatorIntroLaunch=false;}});
 welcomeDialog.addEventListener("close",()=>{if(releaseIntro){releaseIntro=null;window.ElfIntroVisual.clear();introStage.dataset.releaseAnnouncement="false";}});
 
 
 
 /* Creator-only review: FAQ and a replayable coach-mark tour of the live shell.
    No onboarding metadata, account settings, official attempts or snowballs are changed. */
-let creatorIntroSlides=null,creatorIntroLaunch=false,creatorTour=null,releaseIntro=null;
+let creatorIntroSlides=null,creatorIntroLaunch=false,creatorTour=null,releaseIntro=null,villageReleaseTour=null;
 function creatorHelpSlides(slides,launch=false){
  if(!snowPreviewEnabled())return;
  creatorIntroSlides=slides;creatorIntroLaunch=launch;introReplay=true;introPage=0;setIntroStage(true);showIntroPage();
@@ -3099,6 +3102,9 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)void loadE
 window.addEventListener("focus",()=>void loadEarlyAccess());
 setInterval(()=>{if(!document.hidden)void loadEarlyAccess();},60000);
 async function boot(){
+ // Explicit Workshop URL replays the actual player tour without signing in,
+ // writing acknowledgements, running account RPCs or sending notifications.
+ if(conf.isolated&&location.hostname==="elflympics-workshop-2026.pages.dev"&&new URLSearchParams(location.search).get("preview-update")==="1"){openVillageReleaseTour(true);return;}
  if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W10.11";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";}
  state.session=workshop||familyDevice?null:storageGet();
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
@@ -3365,7 +3371,7 @@ const releaseAnnouncementSlides=()=>[
 ];
 const releaseAnnouncementKey=owner=>"elflympics-release-announcement:"+RELEASE_ANNOUNCEMENT_ID+":"+owner;
 function releaseAnnouncementSeen(owner){if(releaseAnnouncementMemory.has(owner))return true;try{return localStorage.getItem(releaseAnnouncementKey(owner))==="1";}catch(_){return false;}}
-function releaseAnnouncementPending(owner=state.session?.user?.id){return !workshop&&!!owner&&releaseAnnouncement?.enabled===true&&!releaseAnnouncementSeen(owner);}
+function releaseAnnouncementPending(owner=state.session?.user?.id){return !expandedFeatures&&!workshop&&!!owner&&releaseAnnouncement?.enabled===true&&!releaseAnnouncementSeen(owner);}
 function openReleaseAnnouncement(){
  const owner=state.session?.user?.id;
  if(!owner||welcomeDialog.open||!updateSafe()||!winterCurrent(owner)||!releaseAnnouncementPending(owner)||!introCompleteFor(state.session.user))return false;
@@ -3392,8 +3398,56 @@ async function finishReleaseAnnouncement(){
  }catch(_){if(releaseIntro===notice)toast("Could not get the latest update. Please try again.");}
  finally{clearTimeout(timeout);introSaving=false;button.disabled=false;}
 }
+// Separate from the December snowball announcement; existing acknowledgements remain intact.
+const VILLAGE_TOUR_ID="village-expansion-2026-12-15";
+const villageTourKey=owner=>"elflympics-post-update-tour:"+VILLAGE_TOUR_ID+":"+owner;
+const villageTourSeen=new Set();
+const villageNewsSlides=()=>[
+ creatorHelpSlide("cal","Oh, what a week! We found some very curious little animals wandering into our event zones. One penguin even tried to join the Snowy Crossing!"),
+ creatorHelpSlide("ad","We’ve brought them somewhere safe, given them lots of love and made them a cosy home at our new Adoption Center. They’re ready to meet their very own elf!","village-adoption"),
+ creatorHelpSlide("cal","And there’s another little problem… the Village is running short of snow! Our shopkeepers are now accepting snowballs in exchange for goodies.","village-shop"),
+ creatorHelpSlide("ad","The elves have been busy building cottages, decorating the Village and stocking the General Store. Everything you’ve earned in the championship is still yours. Shall we show you around?","village-map")
+];
+const villageTourSlides=()=>[
+ creatorHelpSlide("cal","Welcome to My Cottage! This is your new Clubhouse. Tap the noticeboard in your garden for the Elflympics Times and today’s event.","village-cottage"),
+ creatorHelpSlide("ad","Tap your elf to open your wardrobe. Your existing outfits are safe, and there are new colours and clothes to discover."),
+ creatorHelpSlide("cal","Tap your Christmas tree or cottage to decorate it. We’ve left some decorations to get you started. Make it feel like home!","village-tree"),
+ creatorHelpSlide("ad","The new Village tab takes you to the Adoption Center, General Store and Players’ Accommodation. Tap a building or its sign to visit.","village-map"),
+ creatorHelpSlide("cal","Meet the animals looking for homes at the Adoption Center. Each has their own looks and personality. Adoption costs 20 snowballs.","village-adoption"),
+ creatorHelpSlide("ad","Once you’ve adopted a companion, tap them in your garden to give them a name, dress them up, groom them, play or give them a treat.","village-companion"),
+ creatorHelpSlide("cal","The General Store has decorations, elf clothes and companion accessories. Choose your colours, add goodies to your basket and pay with snowballs.","village-shop"),
+ creatorHelpSlide("ad","Feeling generous? Buy a present for another elf or gift an eligible item you already own. Their gifts arrive at their cottage."),
+ creatorHelpSlide("cal","Visit your friends through Players’ Accommodation. You can admire their cottages, meet their companions and challenge them to a snowball fight!","village-visit"),
+ creatorHelpSlide("ad","Keep your snowballs topped up with your daily gifts, official events and successful practice runs. Spend them in the Village or save them for a snowy ambush!"),
+ creatorHelpSlide("cal","Your championship is still going strong! The Events tab holds all the challenges, and Standings has the leaderboards and your Personal Awards."),
+ creatorHelpSlide("ad","Not sure what to do? Tap the question mark for a little help. Choose Play Tutorial on an event to practise with us without using an official attempt."),
+ creatorHelpSlide("cal","Right, we’d better check the Adoption Center for any more little escape artists! Have a wonderful time exploring your Village.")
+];
+function villageTourPending(owner){
+ if(!expandedFeatures||!owner||!introCompleteFor(state.session?.user)||villageTourSeen.has(owner))return false;
+ try{return localStorage.getItem(villageTourKey(owner))!=="1";}catch{return true;}
+}
+function openVillageReleaseTour(preview=false){
+ const owner=state.session?.user?.id||null;
+ if(!expandedFeatures||(!preview&&(!winterCurrent(owner)||!villageTourPending(owner)||!updateSafe())))return false;
+ releaseIntro=null;creatorIntroSlides=null;creatorIntroLaunch=false;introReplay=true;
+ villageReleaseTour={owner,preview,phase:"news",slides:villageNewsSlides()};introPage=0;setIntroStage(true);showIntroPage();
+ if(!welcomeDialog.open)welcomeDialog.showModal();
+ $("judgeIntroNext").focus({preventScroll:true});return true;
+}
+function finishVillageReleaseTour(){
+ const tour=villageReleaseTour;if(!tour)return;
+ villageReleaseTour=null;window.ElfIntroVisual.clear();introStage.dataset.villageRelease="false";introStage.dataset.releaseAnnouncement="false";$("villageUpdateTitle").hidden=true;welcomeDialog.close();
+ if(tour.preview){const url=new URL(location.href);url.searchParams.delete("preview-update");location.replace(url.href);return;}
+ if(state.session?.user?.id!==tour.owner)return;
+ villageTourSeen.add(tour.owner);releaseAnnouncementMemory.add(tour.owner);
+ try{localStorage.setItem(villageTourKey(tour.owner),"1");localStorage.setItem(releaseAnnouncementKey(tour.owner),"1");}catch{}
+ show("home");void winterRefresh(true);void reportLoadedVersion();
+}
 function paintReleaseUpdate(){
  if(!releaseButton)return;
+ if(villageReleaseTour)return;
+ if(villageTourPending(state.session?.user?.id)){releaseButton.hidden=true;openVillageReleaseTour();return;}
  const owner=state.session?.user?.id;
  if(releaseAnnouncementPending(owner)){releaseButton.hidden=true;if(updateSafe())openReleaseAnnouncement();return;}
  const available=!!loadedShell&&!!latestShell&&latestShell!==loadedShell;
