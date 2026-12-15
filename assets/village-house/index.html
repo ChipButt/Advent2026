@@ -535,6 +535,15 @@ function warmGardenRig(){
  companionReady=new Promise((resolve,reject)=>{const deadline=Date.now()+25000;function check(){try{const rig=f.contentWindow.preview;if(rig?.ready&&rig.gardenDraw){resolve(rig);return;}if(rig?.error)throw Error(rig.error);}catch(e){reject(e);return;}if(Date.now()>deadline){reject(Error('Companion artwork timed out'));return;}setTimeout(check,60);}check();}).catch(e=>{if(companionThumbFrame===f){f.remove();companionThumbFrame=null;companionReady=null;}return null;});return companionReady;
 }
 function stopGardenCompanion(){if(companionGardenTimer){clearTimeout(companionGardenTimer);companionGardenTimer=0;}companionGardenLast=0;}
+function retryGardenDraw(entry){
+ if(entry!==companionGardenEntry||!entry.canvas.isConnected||!villageSceneActive||document.hidden||zoomZone||villageMode||companionGardenTimer)return;
+ entry.failures=(entry.failures||0)+1;
+ if(entry.failures>2)return;
+ companionGardenTimer=setTimeout(()=>{
+  companionGardenTimer=0;
+  if(entry===companionGardenEntry&&entry.canvas.isConnected)loadGardenCompanion(plot());
+ },500*entry.failures);
+}
 function loadGardenCompanion(p){
  if(!villageSceneActive||document.hidden||zoomZone||villageMode||!p?.companion){stopGardenCompanion();return;}
  const key=companionGardenKey(p),canvas=$('garden').querySelector('canvas[data-garden-companion]');
@@ -548,11 +557,13 @@ function loadGardenCompanion(p){
  entry.pending=true;
  warmGardenRig().then(rig=>{
   entry.pending=false;
-  if(!rig||entry!==companionGardenEntry||!canvas.isConnected||!villageSceneActive||document.hidden||zoomZone||villageMode)return;
+  if(!rig)return retryGardenDraw(entry);
+  if(entry!==companionGardenEntry||!canvas.isConnected||!villageSceneActive||document.hidden||zoomZone||villageMode)return;
   try{
-   entry.asleep=window.ElfCompanionAsleep(cottageRestKey());rig.gardenDraw(entry,0,canvas);
+   entry.asleep=window.ElfCompanionAsleep(cottageRestKey());if(!rig.gardenDraw(entry,0,canvas))return retryGardenDraw(entry);
    const cacheKey=key+'|'+entry.asleep;if(!companionGardenCache.has(cacheKey)){const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;c.getContext('2d').drawImage(canvas,0,0);companionGardenCache.set(cacheKey,c);while(companionGardenCache.size>12)companionGardenCache.delete(companionGardenCache.keys().next().value);}
-  }catch(e){return;}
+  }catch(e){return retryGardenDraw(entry);}
+  entry.failures=0;
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   if(companionGardenTimer)return;
   const tick=()=>{companionGardenTimer=0;if(entry!==companionGardenEntry||!canvas.isConnected||!villageSceneActive||document.hidden||zoomZone||villageMode)return;const now=performance.now();try{const asleep=window.ElfCompanionAsleep(cottageRestKey());if(entry.asleep!==asleep){const was=entry.asleep;entry.asleep=asleep;entry.rect=null;if(was&&!asleep){entry.wakeStart=now;if(entry.snowHits?.length&&villageLoaded){entry.wakeHits=entry.snowHits.slice();entry.wakePending=true;void refreshCompanionSnow(current,true,{deferRender:true}).then(hits=>{if(entry===companionGardenEntry){entry.afterWakeHits=hits;entry.wakePending=false;}}).catch(()=>{if(entry===companionGardenEntry){entry.afterWakeHits=entry.wakeHits;entry.wakePending=false;}});}}}if(entry.wakeStart!=null){entry.wake=(now-entry.wakeStart)/1000;if(entry.wake>=1.45&&entry.wakePending)entry.wake=1.44;if(entry.wake>=1.45){entry.wake=null;entry.wakeStart=null;if(entry.afterWakeHits){entry.snowHits=entry.afterWakeHits;entry.afterWakeHits=null;}entry.wakeHits=null;entry.key=companionGardenKey(plot());}}rig.gardenDraw(entry,(now%6700)/1000,canvas);}catch(e){return;}companionGardenLast=now;companionGardenTimer=setTimeout(tick,Math.max(16,83-(performance.now()-now)));};
@@ -1032,6 +1043,16 @@ function villageIntroData(method){
  if(method==="store")return store;if(method==="shop")return shop;if(method==="companionSnow")return [];if(method==="giftInbox")return [{id:"intro-gift-1",sender:"Merry",opened:false,contents:{"tree:red":1}},{id:"intro-gift-2",sender:"Jingle",opened:false,contents:{"clothing:hat:3:0":1}}];if(method==="arenaState")return {balance:25,hits:{},companionHits:{}};
  throw Error("This is a read-only tour.");
 }
+// A confirmed adoption or edit belongs to this competitor even when the
+// player has already closed the submitting frame.
+let petWriteSerial=0,petAppliedSerial=0;
+function reconcileCottagePet(data,serial,owner){
+ if(!owner||owner!==state.plots.me||serial<petAppliedSerial||!Array.isArray(data?.adopted))return;
+ petAppliedSerial=serial;
+ const species=data.adopted[0],appearance=data.looks?.[species]||{};
+ owner.companion=species?{species,name:appearance.name||species,appearance}:null;
+ if(current==='me'&&!villageMode&&!zoomZone)updateOverview();
+}
 function villageRequest(method,args={}){
  if(introView){try{return Promise.resolve(villageIntroData(method));}catch(e){return Promise.reject(e);}}
  if(parent===window)return Promise.reject(Error("Open the Village from your Elflympics account."));
@@ -1056,7 +1077,10 @@ window.addEventListener("message",async e=>{
    const appearance={...(pet.appearance||{}),name:pet.appearance?.name||pet.name||pet.species};const hits=await refreshCompanionSnow(current);if(villageStoreFrame!==f)return;
    f.contentWindow.postMessage({type:'elf-companion-reply',id:d.id,ok:true,data:{balance:0,adopted:[pet.species],owned:[],looks:{[pet.species]:appearance},residents:[],snowHits:await normalizedCareSnow(current,hits)}},location.origin);return;
   }
-  let args=d.args||{};if(villageMode==='companion'&&d.method==='purchase')throw Error('Visit the Adoption Center for purchases.');if(d.method==='look'){const pet=state.plots.me?.companion;if(!pet||args.p_species!==pet.species||!pet.appearance)throw Error('Companion not available.');const editable=['texture','neck','collar','dress','dressColor','bodywear','bodyColor','eyewear','glassesColor'];const proposed=args.p_appearance||{},appearance={...pet.appearance};for(const k of editable)if(typeof proposed[k]==='string')appearance[k]=proposed[k];if(villageMode==='companion'&&typeof proposed.name==='string'&&proposed.name.trim())appearance.name=proposed.name.trim().slice(0,16);args={p_species:pet.species,p_appearance:appearance};}let data;if(d.method==='look'&&petAward){const task=petAwardWrites.catch(()=>{}).then(()=>villageRequest(d.method,args));petAwardWrites=task.catch(()=>{});data=await task;}else data=await villageRequest(d.method,args);if(villageStoreFrame!==f)return;if(villageMode==='companion'&&d.method==='store'){const hits=await refreshCompanionSnow(current);if(villageStoreFrame!==f)return;data.snowHits=await normalizedCareSnow(current,hits);}if(Number.isSafeInteger(data?.balance)){state.balance=data.balance;$("balance").textContent=state.balance;}if(Array.isArray(data?.owned)){for(const key of Object.keys(shopInventory))if(/^(neck|dress|eyewear|bodywear):/.test(key))delete shopInventory[key];for(const key of data.owned)shopInventory[key]=1;}if(Array.isArray(data?.adopted)){state.plots.me.companion=data.adopted.length?{species:data.adopted[0],name:data.looks?.[data.adopted[0]]?.name||data.adopted[0],appearance:data.looks?.[data.adopted[0]]}:null;}f.contentWindow.postMessage({type:"elf-companion-reply",id:d.id,ok:true,data},location.origin);}
+  let args=d.args||{};if(villageMode==='companion'&&d.method==='purchase')throw Error('Visit the Adoption Center for purchases.');if(d.method==='look'){const pet=state.plots.me?.companion;if(!pet||args.p_species!==pet.species||!pet.appearance)throw Error('Companion not available.');const editable=['texture','neck','collar','dress','dressColor','bodywear','bodyColor','eyewear','glassesColor'];const proposed=args.p_appearance||{},appearance={...pet.appearance};for(const k of editable)if(typeof proposed[k]==='string')appearance[k]=proposed[k];if(villageMode==='companion'&&typeof proposed.name==='string'&&proposed.name.trim())appearance.name=proposed.name.trim().slice(0,16);args={p_species:pet.species,p_appearance:appearance};}const writing=d.method==='purchase'||d.method==='look',petOwner=state.plots.me,serial=writing?++petWriteSerial:petWriteSerial;
+  let data;if(d.method==='look'&&petAward){const task=petAwardWrites.catch(()=>{}).then(()=>villageRequest(d.method,args));petAwardWrites=task.catch(()=>{});data=await task;}else data=await villageRequest(d.method,args);
+  if(writing||villageStoreFrame===f)reconcileCottagePet(data,serial,petOwner);
+  if(villageStoreFrame!==f)return;if(villageMode==='companion'&&d.method==='store'){const hits=await refreshCompanionSnow(current);if(villageStoreFrame!==f)return;data.snowHits=await normalizedCareSnow(current,hits);}if(Number.isSafeInteger(data?.balance)){state.balance=data.balance;$("balance").textContent=state.balance;}if(Array.isArray(data?.owned)){for(const key of Object.keys(shopInventory))if(/^(neck|dress|eyewear|bodywear):/.test(key))delete shopInventory[key];for(const key of data.owned)shopInventory[key]=1;}f.contentWindow.postMessage({type:"elf-companion-reply",id:d.id,ok:true,data},location.origin);}
   catch(err){if(villageStoreFrame===f)f.contentWindow.postMessage({type:"elf-companion-reply",id:d.id,ok:false,error:err.message},location.origin);}
  }
 });
