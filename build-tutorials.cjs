@@ -626,7 +626,7 @@ const lessons=[
   [
     "fourfold",
     "index.html",
-    "Find four words with a common connection, select them and submit. Some words are hidden behind mini puzzles. You must work out the actual answers yourself. A wrong group costs one of your four attempts.",
+    "Find four words with a common connection, select them and submit. Some words are hidden behind mini puzzles. The tutorial will guide you through a sample mini crossword. A wrong group costs one of your four attempts.",
     [
       [
         "locked",
@@ -636,15 +636,6 @@ const lessons=[
           "expr": "()=>document.querySelector('.tile.locked')"
         },
         "#board"
-      ],
-      [
-        "cross",
-        "!!miniWord&&board.seals[miniWord]?.kind==='cross'",
-        "Solve the crossword by choosing any Across or Down clue and typing its answer into the highlighted word, letter by letter. Intersecting answers share letters. Tap Reveal tile when the crossword is complete.",
-        {
-          "expr": "()=>[document.querySelector('.crossClue.active'),document.querySelector('.crossSquare.active .crossInput')]"
-        },
-        "#crossword,#miniSubmit"
       ],
       [
         "wordle",
@@ -1236,7 +1227,7 @@ module.exports=function(){
   const target=path.join('games',game,file),source=fs.readFileSync(target,'utf8');
   const marker=/(?:if\(demo&&window\.ElfDemo\)|if\(window\.ElfDemo\)|if\(demo\))window\.ElfDemo\.run\(/;
   if(!marker.test(source))throw Error('Native tutorial hook missing: '+target);
-  const code=game==='jigsaw'?'':'\nif(window.ElfLearn)window.ElfLearn.watch('+JSON.stringify(intro)+',({cue,done,seen})=>{\n'+steps.map(([id,condition,text,mark,action])=>' if(!seen.has('+JSON.stringify(id)+')&&('+condition+')&&cue('+JSON.stringify(id)+','+JSON.stringify(text)+',true,undefined,'+markCode(mark)+','+markCode(action)+'))return;').join('\n')+(end?'\n if('+end[0]+')done('+JSON.stringify(end[1])+');':'')+'\n},'+markCode(introTarget)+','+markCode(introAction)+');\n';
+  const code=game==='jigsaw'?'':'\nif(window.ElfLearn)window.ElfLearn.watch('+JSON.stringify(intro)+',({cue,done,seen})=>{\n'+(game==='fourfold'?' if(fourfoldTutorialCross({cue}))return;\n':'')+steps.map(([id,condition,text,mark,action])=>' if(!seen.has('+JSON.stringify(id)+')&&('+condition+')&&cue('+JSON.stringify(id)+','+JSON.stringify(text)+',true,undefined,'+markCode(mark)+','+markCode(action)+'))return;').join('\n')+(end?'\n if('+end[0]+')done('+JSON.stringify(end[1])+');':'')+'\n},'+markCode(introTarget)+','+markCode(introAction)+');\n';
   fs.writeFileSync(target,source.replace(marker,m=>code+m));
   const html=path.join('games',game,game==='christmas-village-hunt'?'v4.html':'index.html');let markup=fs.readFileSync(html,'utf8');
   const anchor=/<script\s+src=["']([^"']*instruction-demo\.js)[^"']*["'][^>]*><\/script>/;

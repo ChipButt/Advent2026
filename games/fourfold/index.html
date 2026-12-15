@@ -369,6 +369,35 @@ function renderCipher(p){
  input.setAttribute('aria-label','Decoded word');input.setAttribute('autocapitalize','characters');input.autocomplete='off';input.spellcheck=false;
  panel.append(title,explanation,mapping,message,answerLabel,input);root.append(panel);miniInputs=[input]
 }
+let tutorialCross=null,tutorialCrossSequence=0;
+function fourfoldTutorialCross({cue}){
+ if(!window.ElfLearn||!raceManaged||raceOfficial||!miniWord||board.seals[miniWord]?.kind!=='cross'||!tutorialCross)return false;
+ const run=tutorialCross,p=board.seals[miniWord],entry=run.entry,tag='cross-'+run.id+'-';
+ const keys=Array.from(entry.answer,(_,i)=>crossKey(entry.r+(entry.dir==='down'?i:0),entry.c+(entry.dir==='across'?i:0)));
+ const first=()=>crossCells[keys[0]]?.input;
+ const marks=()=>[crossClueButtons.find(v=>v.entry===entry)?.button,first()];
+ if(run.stage===0){
+  if(cue(tag+'explain','Choose an Across or Down clue, then type its answer into the highlighted squares, one letter at a time. Crossing words share letters.',true,'cal',marks)){run.stage=1;}
+  return true;
+ }
+ if(run.stage===1){
+  selectCrossEntry(entry,false);
+  const text='For '+entry.number+' '+entry.dir+', the answer is '+entry.answer+'. Tap the highlighted first square and type '+entry.answer+' one letter at a time.';
+  if(cue(tag+'answer',text,true,'ad',marks,()=>keys.map(k=>crossCells[k]?.input))){run.stage=2;document.querySelector('.crossGuide').textContent='Type '+entry.answer+' for '+entry.number+' '+entry.dir+'.';}
+  return true;
+ }
+ if(run.stage===2){
+  if(!keys.every((key,i)=>crossCells[key]?.input.value===entry.answer[i]))return true;
+  // Only the isolated tutorial can supply solutions. Do not submit the tile for the player.
+  crosswordFill[miniWord]??={};
+  for(const [key,cell] of Object.entries(crossCells)){const [r,c]=key.split(',').map(Number),letter=p.layout.rows[r][c];cell.input.value=letter;crosswordFill[miniWord][key]=letter;}
+  const complete=p.layout.rows.every((row,r)=>[...row].every((letter,c)=>letter==='#'||crossCells[crossKey(r,c)]?.input.value===letter));
+  if(!complete)return true;
+  $('miniSubmit').disabled=false;document.querySelector('.crossGuide').textContent='All answers correct. Tap Reveal tile.';run.stage=3;
+ }
+ if(run.stage===3){if(cue(tag+'reveal','Well done! I’ve filled in the remaining answers. Every answer is correct. Now tap Reveal tile to unlock the hidden word.',true,'cal','#miniSubmit','#miniSubmit'))run.stage=4;return true;}
+ return true;
+}
 function openMini(w){
  miniWord=w;miniInputs=[];miniEntry='';crossCells={};crossEntry=null;crossClueButtons=[];
  let p=board.seals[w];
@@ -380,14 +409,14 @@ function openMini(w){
  $('crossword').hidden=p.kind!=='cross';$('cipher').hidden=p.kind!=='cipher';$('wordle').hidden=p.kind!=='wordle';
  $('miniTitle').textContent=p.kind==='cross'?'Mini crossword':p.kind==='cipher'?'Cipher wheel':'Wordle';
  $('miniSubmit').textContent='Reveal tile';$('miniSubmit').disabled=false;
- if(p.kind==='cross')renderCrossword(p);
+ if(p.kind==='cross'){renderCrossword(p);if(window.ElfLearn&&raceManaged&&!raceOfficial&&crossEntry){tutorialCross={id:++tutorialCrossSequence,entry:crossEntry,stage:0};$('miniSubmit').disabled=true;}}
  else if(p.kind==='cipher')renderCipher(p);
  else renderWordle();
  $('miniOverlay').hidden=false;
  if(!window.ElfLearn){if(p.kind==='cross'&&crossEntry)selectCrossEntry(crossEntry,true);else miniInputs[0]?.focus({preventScroll:true});}
 }
-function closeMini(){if($('miniOverlay').contains(document.activeElement))document.activeElement.blur();$('miniOverlay').hidden=true;miniWord=null;miniInputs=[];miniEntry=''}
-function miniSubmit(){if(raceInputLocked()||!miniWord)return;const p=board.seals[miniWord];
+function closeMini(){tutorialCross=null;if($('miniOverlay').contains(document.activeElement))document.activeElement.blur();$('miniOverlay').hidden=true;miniWord=null;miniInputs=[];miniEntry=''}
+function miniSubmit(){if(raceInputLocked()||!miniWord||(tutorialCross&&tutorialCross.stage<3))return;const p=board.seals[miniWord];
  if(p.kind==='wordle'){
    let guesses=wordleTries[miniWord]||[];
    if(guesses.length>=6){wordleTries[miniWord]=[];miniEntry='';$('miniError').textContent='New attempt started.';store();renderWordle();return}
