@@ -534,7 +534,7 @@ function prepareAwardCollection(owner){
 
 function readAwardCatalogue(){
  if(awardCatalogue)return Promise.resolve(awardCatalogue);
- if(!awardCatalogueFlight)awardCatalogueFlight=fetch(awardsDirectory+(expandedFeatures?"catalogue-v7.json?v=98-v7":"catalogue.json?v=53-fashion-seven"),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Catalogue unavailable");return r.json();}).then(c=>{
+ if(!awardCatalogueFlight)awardCatalogueFlight=fetch(awardsDirectory+(expandedFeatures?"catalogue-v7.json?v=107-v7":"catalogue.json?v=53-fashion-seven"),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Catalogue unavailable");return r.json();}).then(c=>{
   if(!Array.isArray(c)||c.length!==(expandedFeatures?16:8)||c.some(x=>!x||typeof x.id!=="string"||typeof x.name!=="string"||!Array.isArray(x.awards)||!x.awards.length||x.awards.some(a=>!a||typeof a.name!=="string"||typeof a.file!=="string"||!Number.isInteger(a.milestone))))throw Error("Award collection incomplete");
   awardCatalogue=c;return c;
  }).finally(()=>{awardCatalogueFlight=null;});

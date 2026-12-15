@@ -82,6 +82,31 @@ window.ElfAwardsV2Catalogue=[
         "name": "Fashion Royalty",
         "file": "02-fashion-icon/25-fashion-royalty.png",
         "icon": "fashion"
+      },
+      {
+        "milestone": 30,
+        "name": "Runway Ready",
+        "icon": "fashion"
+      },
+      {
+        "milestone": 40,
+        "name": "Festive Trendsetter",
+        "icon": "fashion"
+      },
+      {
+        "milestone": 50,
+        "name": "Style Maestro",
+        "icon": "fashion"
+      },
+      {
+        "milestone": 75,
+        "name": "Couture Elf",
+        "icon": "fashion"
+      },
+      {
+        "milestone": 100,
+        "name": "North Pole Icon",
+        "icon": "fashion"
       }
     ],
     "existing": true,
@@ -194,6 +219,16 @@ window.ElfAwardsV2Catalogue=[
         "name": "Snowball Legend",
         "file": "04-snowball-sniper/10-snowball-legend.png",
         "icon": "sniper"
+      },
+      {
+        "milestone": 250,
+        "name": "Blizzard Champion",
+        "icon": "sniper"
+      },
+      {
+        "milestone": 500,
+        "name": "Snowball Supreme",
+        "icon": "sniper"
       }
     ],
     "existing": true,
@@ -261,6 +296,16 @@ window.ElfAwardsV2Catalogue=[
         "milestone": 100,
         "name": "Ultimate Snow Magnet",
         "file": "05-snow-magnet/10-ultimate-snow-magnet.png",
+        "icon": "magnet"
+      },
+      {
+        "milestone": 250,
+        "name": "Snowdrift Royalty",
+        "icon": "magnet"
+      },
+      {
+        "milestone": 500,
+        "name": "Avalanche Magnet",
         "icon": "magnet"
       }
     ],
