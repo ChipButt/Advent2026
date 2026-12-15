@@ -46,20 +46,28 @@ const m=(text,selector,label='',options={})=>stepDef(text,main,selector,label,op
 const c=(text,selector,label='',options={})=>stepDef(text,companionDoc,selector,label,options);
 const a=(text,selector,label='',options={})=>stepDef(text,avatarDoc,selector,label,options);
 const route=(label,steps)=>({label,steps});
-const treeSteps=[
- v('Choose Baubles.','#decorContent .decor-menu button','Baubles',{skipIf:()=>{const d=villageDoc();return !!d&&visible(q('#decorContent .decor-nav',d))&&norm(q('#decorContent .decor-nav strong',d)?.textContent)==='baubles';}}),
- v('Choose an available bauble.','#decorContent .decoration-tile:not(:disabled)','',{unavailable:'There are no available baubles here. Visit the General Store to buy more, or close this guide.'}),
- v('Tap an empty spot on the tree to hang your bauble.','#treeShape','',{snapshot:d=>d.querySelectorAll('#treeDecorations [data-decoration]').length,verified:(d,n)=>d.querySelectorAll('#treeDecorations [data-decoration]').length>n}),
- v('Tap Done to return to your cottage.','#placementDone,#decorContent .decor-nav button','Done'),
- done('Lovely! You have decorated your tree. You can repeat this with other decorations.')
-];
-const houseSteps=[
- v('Open Wall colour.','#decorContent .decor-menu button','Wall colour'),
- v('Pick a different wall colour.','#decorContent .swatch:not(.selected)'),
- v('Tap Categories to return to the decoration menu.','#decorContent .decor-nav button','‹ Categories'),
- v('Tap Done to return to your cottage.','#decorContent .decor-footer button','Done'),
- done('Your cottage is ready! You can change its style and decorations whenever you like.')
-];
+const treeTab=label=>v('Open '+label+'.','#decorContent .tree-tabs .tree-tab',label);
+const ownedGroup=v('Choose a style that has decorations available.','#decorContent .tree-shelf .tree-item','',{filter:e=>parseInt(e.querySelector('small')?.textContent||'0',10)>0||e.classList.contains('active')&&!!e.ownerDocument.querySelector('.tree-colours .tree-colour:not(:disabled)'),unavailable:'You have no decorations of this type available. Choose Buy more decorations from the help menu.'});
+const treeColour=v('Tap a colour with decorations available.','#decorContent .tree-colours .tree-colour:not(:disabled)');
+const decorationState=d=>d.querySelector('#treeDecorations')?.innerHTML||'';
+const treeAction=(text,selector,label='',options={})=>v(text,selector,label,options);
+const treeSteps=[treeTab('Ornaments'),ownedGroup,treeColour,treeAction('Tap an empty spot on the tree to hang your decoration.','#world','',{snapshot:decorationState,verified:(d,n)=>decorationState(d)!==n,unavailable:'Choose an available ornament first.'}),done('Lovely! Tap more places to use your remaining ornaments. Changes save automatically.')];
+const strandSteps=label=>[treeTab(label),ownedGroup,treeColour,treeAction('Start on the tree, drag across the branches and release to hang your strand. You can continue from its end, or start another strand.','#world','',{gesture:true,snapshot:decorationState,verified:(d,n)=>decorationState(d)!==n}),done('The strand is on your tree. You can extend it, move it or use Undo. Try Wrap for automatic placement.')];
+const wrapSteps=[treeTab('Lights'),ownedGroup,treeColour,treeAction('Tap Wrap to hang a strand automatically.','#decorContent .tree-tools button','Wrap',{snapshot:decorationState,verified:(d,n)=>decorationState(d)!==n}),done('Your lights are wrapped around the tree.')];
+const topperSteps=[treeTab('Toppers'),ownedGroup,treeColour,done('Your chosen topper is fitted automatically. Choosing another replaces it and returns the previous one to your inventory.')];
+const treeStyleSteps=[treeTab('Trees'),v('Choose a different tree style. Your existing decorations stay with the tree.','#decorContent .tree-shelf .tree-item:not(.active)'),done('Your tree style has changed.')];
+const removeSteps=[v('Tap Remove to switch into removal mode.','#decorContent .tree-tools button','Remove',{filter:e=>norm(e.textContent)==='remove',skipIf:()=>!!villageDoc()?.querySelector('#scene.remove-mode')}),v('Tap a decoration to return it to your inventory.','#treeDecorations [data-decoration]','',{snapshot:decorationState,verified:(d,n)=>decorationState(d)!==n}),v('Tap Stop removing to leave removal mode.','#decorContent .tree-tools button','Stop removing'),done('The removed decoration is back in your inventory.')];
+const undoSteps=[v('Tap Undo to reverse the last change.','#decorContent .tree-tools button','Undo',{unavailable:'There is no change to undo in this editing session.'}),done('Your last change has been reversed.')];
+const clearSteps=[v('Tap Remove all. Confirm only if you want to return all decorations to your inventory.','#decorContent .editor-remove-all','',{snapshot:decorationState,verified:(d,n)=>decorationState(d)!==n,unavailable:'There are no decorations to remove.'}),done('You can decorate again using your returned items, or undo the change.')];
+const shopFromEditor=[v('Tap the blue Shop button.','#decorContent .editor-shop'),v('Choose a decoration to view its details.','#villageContent .retail-product')];
+const houseAreaStep=label=>v('Open '+label+'.','#decorContent .house-editor-areas .tree-tab',label);
+const houseTabStep=label=>v('Choose '+label+'.','#decorContent .house-category-tabs .tree-tab',label);
+const houseColourSteps=label=>[houseAreaStep('House Design'),houseTabStep(label),v('Choose a different colour.','#decorContent .tree-colour:not(.active)'),done('Your changes save automatically. Tap My Cottage to return.')];
+const houseSteps=houseColourSteps('Walls');
+const houseDecorSteps=label=>[houseAreaStep('Decorations'),houseTabStep(label),v('Choose an owned decoration to place it on your cottage.','#decorContent .tree-shelf .tree-item:not(.active):not(:disabled)','',{filter:e=>!/^none$/i.test(e.getAttribute('aria-label')||''),unavailable:'No other owned decoration is available. Use the Shop button to get more.'}),done('Your decoration has been applied and saved.')];
+const houseLightSteps=[houseAreaStep('Decorations'),houseTabStep('Lights'),v('Choose a light style.','#decorContent .house-light-styles .tree-item'),v('Choose a colour with lights available.','#decorContent .tree-colour','',{filter:e=>parseInt(e.querySelector('span')?.textContent||'0',10)>0}),v('Tap a highlighted cottage light position.','#world [data-light-zone]','',{unavailable:'Choose All lights instead if the individual positions are unavailable.'}),done('You can tap individual positions to toggle them, or use All lights and Remove lights.')];
+const houseAllLights=[houseAreaStep('Decorations'),houseTabStep('Lights'),v('Choose a light style.','#decorContent .house-light-styles .tree-item'),v('Choose a colour with lights available.','#decorContent .tree-colour','',{filter:e=>parseInt(e.querySelector('span')?.textContent||'0',10)>0}),v('Tap All lights to decorate the whole cottage. You need enough strings.','#decorContent .tree-tools button','All lights'),done('Lights are shared with your tree. You can buy more from the Shop.')];
+const returnCottage=[nav('home','Tap My Cottage in the bottom navigation.'),done('Your changes have already saved.')];
 const eventSteps=[
  m('Choose any unlocked event.','#allEvents .active-day:not(:disabled)'),
  m('Tap Practice. It never uses your official attempt.','#practiceButton'),
@@ -113,8 +121,8 @@ const routes={
  basket:[route('Review my basket',[done('Your basket shows the total cost and quantities. You can remove items before choosing Checkout. The guide never checks out for you.')])],
  adoption:[route('Meet an animal',adoptionSteps)],
  companion:[route('Care for my companion',careSteps)],
- tree:[route('Hang a bauble',treeSteps)],
- house:[route('Change my wall colour',houseSteps)],
+ tree:[route('Hang an ornament or bauble',treeSteps),route('Hang lights by hand',strandSteps('Lights')),route('Wrap lights automatically',wrapSteps),route('Hang tinsel or garlands',strandSteps('Garlands')),route('Add or change a topper',topperSteps),route('Change my tree style',treeStyleSteps),route('Remove a decoration',removeSteps),route('Undo a change',undoSteps),route('Remove all decorations',clearSteps),route('Buy more decorations',[...shopFromEditor,...itemBasketSteps]),route('Surprise me',[v('Tap Surprise me to decorate with your available items.','#decorContent .tree-tools button','Surprise me'),done('You can use Undo if you prefer your previous design.')]),route('Return to My Cottage',returnCottage)],
+ house:[route('Change my wall colour',houseSteps),route('Change my roof colour',houseColourSteps('Roof')),route('Change my door colour',houseColourSteps('Door')),route('Change my wall style',[houseAreaStep('House Design'),houseTabStep('Walls'),v('Choose a wall style.','#decorContent .tree-shelf .tree-item:not(.active)'),done('Your wall style is saved.')]),route('Hang cottage lights',houseAllLights),...['Wreaths','Boxes','Mats','Stickers'].map(label=>route('Add '+label.toLowerCase(),houseDecorSteps(label))),route('Remove cottage lights',[houseAreaStep('Decorations'),houseTabStep('Lights'),v('Tap Remove lights.','#decorContent .tree-tools button','Remove lights'),done('The lights return to your shared inventory.')]),route('Undo a change',undoSteps),route('Remove all cottage decorations',[houseAreaStep('Decorations'),v('Tap Remove all and confirm only if you want to remove the decorations and lights.','#decorContent .editor-remove-all'),done('Your cottage design and colours remain unchanged.')]),route('Buy more decorations',[houseAreaStep('Decorations'),...shopFromEditor,...itemBasketSteps]),route('Return to My Cottage',returnCottage)],
  accommodation:[route('Visit a competitor',visitSteps.slice(1))],
  events:[route('Find and practise an event',eventSteps)],
  event:[route('Start a practice',[...eventSteps.slice(1)]),route('Use the instructions',[m('Tap the right arrow to advance the gameplay demonstration.','#demoNext'),m('Tap the left arrow to repeat the previous instruction.','#demoPrev'),done('You can replay each instruction as often as you like.')])],
@@ -139,7 +147,7 @@ function menu(){
  clearStep();const ctx=context(),choices=routes[ctx.key]||routes.home;current={ctx,index:-1};mount(ctx);
  say('What would you like me to show you?',ctx.key);
  for(const item of choices)button(item.label,()=>{current={route:item,index:-1};step(0);});
- if(ctx.key==='event'&&festiveReady())button('Interactive game tutorial',startTraining);
+ if(ctx.key==='event'&&trainingReady())button('Play tutorial',startTraining);
  if(ctx.key==='home'&&$('heroHow'))button('Replay introduction',()=>{dismiss(false);$('heroHow').click();});
 }
 function step(i){
@@ -148,7 +156,7 @@ function step(i){
  run.index=i;
  if(st.skipIf?.()){step(i+1);return;}
  const ctx=context();mount(ctx);say(st.text,item.label,i%2?'ad':'cal');
- if(st.done)return;
+ if(st.done){button('End walkthrough',()=>dismiss(false));return;}
  let target=null,waiting=false,attempting=false,retryButton=null,observer=null,refreshId=0,waitTimer=0,watchedDocs=new Set();
  function cleanupWait(){if(refreshId)cancelAnimationFrame(refreshId);if(waitTimer)clearTimeout(waitTimer);observer?.disconnect();for(const d of watchedDocs)d.removeEventListener('load',refresh,true);watchedDocs.clear();}
  cleanup.push(cleanupWait);
@@ -172,16 +180,22 @@ function step(i){
    const before=st.snapshot?.(root);attempting=true;
    requestAnimationFrame(()=>requestAnimationFrame(()=>{
     if(current!==run||run.index!==i)return;attempting=false;
-    if(st.verified&&!st.verified(root,before)){copy.textContent='Try an empty spot inside the highlighted area.';return;}
+    if(st.verified&&!st.verified(root,before)){copy.textContent='Try the highlighted action again.';return;}
     if(st.endOnAction){dismiss(false);return;}
     step(i+1);
    }));
   };
-  root.addEventListener('click',clicked,true);cleanup.push(()=>root.removeEventListener('click',clicked,true));
+  if(st.gesture){
+   let before=null,pointer=null;
+   const down=e=>{if(current!==run||run.index!==i||!getTargets().some(el=>el===e.target||el.contains(e.target)))return;before=st.snapshot?.(root);pointer=e.pointerId;};
+   const up=e=>{if(pointer!==e.pointerId)return;pointer=null;requestAnimationFrame(()=>requestAnimationFrame(()=>{if(current!==run||run.index!==i)return;if(st.verified&&!st.verified(root,before)){copy.textContent='Try drawing a strand across the branches and release.';return;}step(i+1);}));};
+   root.addEventListener('pointerdown',down,true);root.addEventListener('pointerup',up,true);cleanup.push(()=>{root.removeEventListener('pointerdown',down,true);root.removeEventListener('pointerup',up,true);});
+  }else{root.addEventListener('click',clicked,true);cleanup.push(()=>root.removeEventListener('click',clicked,true));}
  }
  bind();
 }
-function festiveReady(){try{return event.open&&state.selected?.game?.key==='festive-blocks'&&state.selected?.step==='how'&&!raceHelp&&!$('raceDialog').open;}catch{return false;}}
+const tutorials={'festive-blocks':{name:'Festive Blocks',src:'./games/festive-blocks/index.html?elfTutorial=1&v=1',intro:'Step 1 of 2: Drag the highlighted red piece into the gold outline to complete the top row. Colours do not need to match!'},'word-salad':{name:'Word Salad',src:'./games/word-salad/index.html?elfTutorial=1&v=1',intro:'Find SNOW. Swipe from the highlighted S diagonally through N, O and W, then release.'}};
+function trainingReady(){try{return event.open&&!!tutorials[state.selected?.game?.key]&&state.selected?.step==='how'&&!raceHelp&&!$('raceDialog').open;}catch{return false;}}
 function openHelp(e){if(!panel.hidden){dismiss();return;}previousFocus=e.currentTarget;menu();}
 help.addEventListener('click',openHelp);$('elfEventGuideHelp')?.addEventListener('click',openHelp);
 document.documentElement.classList.add('elf-guide-ready');const legacyHelp=$('heroHow');if(legacyHelp)legacyHelp.hidden=true;
@@ -189,12 +203,16 @@ q('.guide-close',panel).onclick=()=>dismiss();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();dismiss();}},true);
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-nav]')&&current?.index===-1)dismiss(false);},true);
 event.addEventListener('close',()=>{if(current?.index===-1&&panel.parentNode===event)dismiss(false);training.hidden=true;});
-const updateTraining=()=>{training.hidden=!festiveReady();};new MutationObserver(updateTraining).observe(event,{attributes:true,attributeFilter:['open']});new MutationObserver(updateTraining).observe($('entryHow'),{attributes:true,attributeFilter:['hidden']});
-const tutorial=document.createElement('dialog');tutorial.id='elfTutorialDialog';tutorial.setAttribute('aria-label','Festive Blocks interactive tutorial');tutorial.innerHTML='<header><strong>Festive Blocks · Training</strong><button type="button" class="tutorial-exit" aria-label="Close tutorial">×</button></header><div class="tutorial-speech"><figure class="guide-character"><img src="'+art+'cal-badge-right.png" alt=""><figcaption>Cal</figcaption></figure><p aria-live="polite"></p></div><iframe title="Interactive Festive Blocks training"></iframe>';document.body.append(tutorial);
-const frame=q('iframe',tutorial),speech=q('p',tutorial),exit=q('.tutorial-exit',tutorial);
-function startTraining(){if(!festiveReady()||tutorial.open)return;dismiss(false);speech.textContent='Step 1 of 2: Drag the highlighted red piece into the gold outline to complete the top row. Colours do not need to match!';exit.setAttribute('aria-label','Close tutorial');tutorial.showModal();frame.src='./games/festive-blocks/index.html?elfTutorial=1&v=1';}
+const updateTraining=()=>{training.hidden=!trainingReady();};new MutationObserver(updateTraining).observe(event,{attributes:true,attributeFilter:['open']});new MutationObserver(updateTraining).observe($('entryHow'),{attributes:true,attributeFilter:['hidden']});
+const tutorial=document.createElement('dialog');tutorial.id='elfTutorialDialog';tutorial.setAttribute('aria-label','Interactive event tutorial');tutorial.innerHTML='<header><strong>Play tutorial</strong><button type="button" class="tutorial-exit" aria-label="Close tutorial">×</button></header><div class="tutorial-speech"><figure class="guide-character"><img src="'+art+'cal-badge-right.png" alt=""><figcaption>Cal</figcaption></figure><p aria-live="polite"></p></div><iframe title="Interactive event tutorial"></iframe><button type="button" class="tutorial-finish" hidden>End tutorial</button>';document.body.append(tutorial);
+const frame=q('iframe',tutorial),speech=q('p',tutorial),exit=q('.tutorial-exit',tutorial),finish=q('.tutorial-finish',tutorial);
+let trainingKey=null;
+function tutorialSay(message,judge='cal'){speech.textContent=message;const img=q('.guide-character img',tutorial),name=q('figcaption',tutorial);img.src=art+judge+'-badge-right.png';name.textContent=judge==='cal'?'Cal':'Ad';}
+function completeTraining(message){tutorialSay(message,'ad');finish.hidden=false;finish.focus({preventScroll:true});}
+function startTraining(){if(!trainingReady()||tutorial.open)return;trainingKey=state.selected.game.key;const spec=tutorials[trainingKey];dismiss(false);finish.hidden=true;q('header strong',tutorial).textContent=spec.name+' · Tutorial';tutorialSay(spec.intro);stopEntryDemo();tutorial.showModal();frame.src=spec.src;}
 training.onclick=startTraining;
-exit.onclick=()=>tutorial.close();tutorial.addEventListener('close',()=>{frame.removeAttribute('src');frame.src='about:blank';if(event.open)training.focus({preventScroll:true});});
-window.addEventListener('message',e=>{if(!tutorial.open||e.origin!==location.origin||e.source!==frame.contentWindow||e.data?.type!=='elf-guide-festive-progress')return;if(e.data.step===1)speech.textContent='Step 2 of 2: Well done! Now drag the highlighted blue piece into the gold outline to complete the column.';if(e.data.step===2){speech.textContent='Brilliant! You cleared a row and a column using different colours. Training complete!';exit.setAttribute('aria-label','Finish tutorial');exit.focus({preventScroll:true});}});
+exit.onclick=()=>tutorial.close();finish.onclick=()=>tutorial.close();
+tutorial.addEventListener('close',()=>{trainingKey=null;frame.removeAttribute('src');frame.src='about:blank';finish.hidden=true;if(event.open){startEntryDemo();training.focus({preventScroll:true});}});
+window.addEventListener('message',e=>{if(!tutorial.open||e.origin!==location.origin||e.source!==frame.contentWindow)return;const d=e.data;if(trainingKey==='festive-blocks'&&d?.type==='elf-guide-festive-progress'){if(d.step===1)tutorialSay('Step 2 of 2: Well done! Drag the highlighted blue piece into the gold outline to complete the column.','ad');if(d.step===2)completeTraining('Brilliant! You cleared a row and a column. Tutorial complete!');}if(trainingKey==='word-salad'&&d?.type==='elf-guide-word-progress'){if(d.step===1)tutorialSay('Great! Tap Hint to highlight the first letter of STAR. Tap Hint again to reveal its path, then swipe or tap the letters.','ad');if(d.step===2)tutorialSay('Now find GIFT. You can also tap neighbouring letters one at a time. Drag backwards to correct a letter.');if(d.step===3)tutorialSay('Finish by finding TREE. Use all the remaining letters.','ad');if(d.step===4)completeTraining('Well done! You used every letter. Tutorial complete!');}});
 updateTraining();
 })();
