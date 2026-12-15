@@ -197,7 +197,7 @@ function render(host,kind,source){
    const activate=()=>{try{const d=f.contentDocument,b=d?.querySelector('[data-group="wardrobe"]');if(b){b.click();d.body.inert=true;}}catch{}};
    requestAnimationFrame(()=>requestAnimationFrame(activate));
   };
-  window.addEventListener("message",onMessage);f.src="./assets/elf-avatar/index.html?intro=1&v=release-tour-3";
+  window.addEventListener("message",onMessage);f.src="./assets/elf-avatar/index.html?intro=1&v=release-tour-4";
   const dispose=mountFrame(host,f,390,600,false);cleanup=()=>{window.removeEventListener("message",onMessage);dispose();};return;
  }
  if(kind==="village-snowballs"||kind==="village-help"){
@@ -249,7 +249,7 @@ function render(host,kind,source){
   };
   window.addEventListener("message",onMessage);
   f.addEventListener("load",()=>{const d=f.contentDocument;if(!d)return;d.querySelector('[data-group="backdrop"]')?.click();d.querySelector("#teamFlagNav")?.click();});
-  f.src="./assets/elf-avatar/index.html?v=26-aurora-ear-cups";
+  f.src="./assets/elf-avatar/index.html?v=27-aurora-integrated";
   const dispose=mountFrame(host,f,390,670,false);cleanup=()=>{window.removeEventListener("message",onMessage);dispose();};return;
  }
  const node=["releasefaq","releasesnow","releasesnowhit","releaseawards","releaseawardlocation","releaseawardstandings","releaseawardprofile"].includes(kind)?releaseExcerpt(kind,source):kind==="help"?help():kind==="notifications"?notificationExcerpt(source):page(kind,source);

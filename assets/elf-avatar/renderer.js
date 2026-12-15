@@ -443,16 +443,15 @@ case 6:capD=`M${brimL+16} 108 L${brimL+10} 43 Q160 33 ${brimR-10} 43 L${brimR-16
 case 7:capD=`M${brimL} 107 Q${brimL} 59 150 47 Q192 41 ${brimR} 107Z`;capTrim=p(band,fur,'#b4b8b3',1.5);capDec=star(160,75,13,'#f7faff');break;
 }
 if(s.hat===9){
- // A warm aviator-style hat: the pointed ears tuck inside the padded cups.
- // Anchor the cups to the head sides rather than drawing narrow sideburns.
- const padX=earRoot-12*es,padY=153,padW=15+2*es,padH=19+2*es,join=brimL+3;
- capD=`M${brimL-3} 108 Q${brimL-5} 46 160 43 Q${brimR+5} 46 ${brimR+3} 108Z`;
- capTrim=p(band,fur,'#bac6c2',1.6)+p(`M${brimL+3} 97 Q160 78 ${brimR-3} 97`,'none','#8de3cc',7);
- const flap=p(`M${join+2} 104 Q${padX-padW+3} 113 ${padX-padW-1} ${padY-5} Q${padX-padW-4} ${padY+padH+4} ${padX} ${padY+padH+4} Q${padX+padW+4} ${padY+padH+4} ${padX+padW+2} ${padY-5} L${join+12} 115Z`,hat,tl,1.8)
- +e(padX,padY,padW,padH,fur,'#bac6c2',1.5)
- +e(padX,padY,padW-4,padH-4,'none','#fffdf5',1.3)
- +p(`M${padX-6} ${padY-10} Q${padX-12} ${padY} ${padX-6} ${padY+10}`,'none','#fffdf5',2,.8);
- capDec='<g data-part="aurora-ear-cups">'+flap+mirror(flap)+'</g>'+star(160,70,11,'#d7fff0',tl);
+ // One continuous trapper-hat shell, with integral fabric earflaps and
+ // a continuous fleece lining around the face opening. No separate cups.
+ const outer=brimL-10-3*es,inner=brimL+9,tipY=177+2*es,lining=outer+9;
+ const ro=320-outer,ri=320-inner,rl=320-lining;
+ capD=`M${outer} 121 C${outer-3} 74 127 43 160 43 C193 43 ${ro+3} 74 ${ro} 121 L${ro+2} ${tipY-19} Q${ro+3} ${tipY} ${ro-12} ${tipY} Q${ri-3} ${tipY} ${ri} ${tipY-15} L${ri} 119 Q160 105 ${inner} 119 L${inner} ${tipY-15} Q${inner+3} ${tipY} ${outer+12} ${tipY} Q${outer-3} ${tipY} ${outer-2} ${tipY-19}Z`;
+ const fleece=`M${lining} 105 Q160 88 ${rl} 105 L${rl+2} ${tipY-20} Q${rl+5} ${tipY-2} ${ro-12} ${tipY-2} Q${ri-3} ${tipY-2} ${ri-1} ${tipY-15} L${ri-1} 119 Q160 105 ${inner+1} 119 L${inner+1} ${tipY-15} Q${inner+3} ${tipY-2} ${outer+12} ${tipY-2} Q${lining-5} ${tipY-2} ${lining-2} ${tipY-20}Z`;
+ capTrim='<g data-part="aurora-integrated-lining">'+clip('auroraFleece',capD,p(fleece,fur,'#bac6c2',1.25)+p(`M${lining+3} 112 Q160 95 ${rl-3} 112`,'none','#fffdf5',1.7,.8))+'</g>';
+ const seam=p(`M${outer+4} 115 Q${outer+2} 143 ${outer+4} ${tipY-20}`,'none',shade(ht,-30),1.4,.8);
+ capDec=clip('auroraShellDetails',capD,p(`M${brimL+3} 94 Q160 78 ${brimR-3} 94`,'none','#8de3cc',7)+seam+mirror(seam)+star(160,70,11,'#d7fff0',tl));
 }
 if(capD){let capPattern=p(`M${brimL+12} 102 Q${brimL+15} 63 153 49`,'none',shade(ht,68),4,.65)+p(`M${brimL+19} 104 Q160 93 ${brimR-7} 104`,'none',shade(ht,-40),3,.65);if(s.hat===2)capPattern+=p('M141 84 Q145 44 160 29 Q175 44 179 84 L180 111 H140Z',gold);if(s.hat===6)capPattern+=rect(brimL,85,brimR-brimL,15,0,'#bf3e4a');if(s.hat===5){const ant=p('M116 91 Q91 73 92 45 M92 67 L75 51 M92 58 L108 36','none','#855335',7);cap=ant+mirror(ant)}cap+=p(capD,s.hat===4?gold:hat,s.hat===4?'#906127':tl,2)+clip('cap',capD,capPattern)+capTrim+capDec}
 
