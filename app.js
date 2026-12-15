@@ -2001,7 +2001,7 @@ $("judgeIntroBack").onclick=()=>{
  else if(introReplay){creatorIntroSlides=null;creatorIntroLaunch=false;welcomeDialog.close();}
 };
 welcomeDialog.addEventListener("cancel",e=>{if(villageReleaseTour){e.preventDefault();return;}if(releaseIntro){e.preventDefault();return;}if(!introReplay||introSaving||creatorIntroLaunch)e.preventDefault();else{creatorIntroSlides=null;creatorIntroLaunch=false;}});
-welcomeDialog.addEventListener("close",()=>{if(releaseIntro){releaseIntro=null;window.ElfIntroVisual.clear();introStage.dataset.releaseAnnouncement="false";}});
+welcomeDialog.addEventListener("close",()=>{if(welcomeDialog.open)return;if(villageReleaseTour){villageReleaseTour=null;introStage.dataset.villageRelease="false";introStage.dataset.releaseAnnouncement="false";$("villageUpdateTitle").hidden=true;}if(releaseIntro){releaseIntro=null;window.ElfIntroVisual.clear();introStage.dataset.releaseAnnouncement="false";}});
 
 
 
