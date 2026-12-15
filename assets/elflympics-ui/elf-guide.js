@@ -301,7 +301,7 @@ window.addEventListener('message',e=>{
  if(d.type==='elf-learn-ready'){clearTimeout(trainingTimer);}
  else if(d.type==='elf-learn-cue'){clearTimeout(trainingTimer);trainingStep=d.step;tutorial.dataset.opening=String(d.id==='intro');tutorial.dataset.anchor=d.anchor?.y>.53?'top':'bottom';tutorialSay(d.text,d.judge);q('.tutorial-speech',tutorial).hidden=false;tutorial.dataset.paused='true';tutorial.dataset.direct=String(!!d.direct);nextTraining.hidden=!!d.direct;finish.hidden=true;if(!d.direct)nextTraining.focus({preventScroll:true});requestAnimationFrame(placeTutorialButtons);}
  else if(d.type==='elf-learn-resumed'){hideTutorialCue();}
- else if(d.type==='elf-learn-complete'){completeTraining(d.text+' No official attempt or snowballs were used.');}
+ else if(d.type==='elf-learn-complete'){const advice='Why not try a Practice before attempting the main event?';completeTraining(d.text+(d.text.includes(advice)?'':' '+advice)+' No official attempt or snowballs were used.');finish.textContent='Back to event';}
  else if(d.type==='elf-learn-error'){clearTimeout(trainingTimer);completeTraining(d.text||'The tutorial could not finish.');}
 });
 updateTraining();

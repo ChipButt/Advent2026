@@ -161,7 +161,7 @@ if(window.ElfLearn){
    window.ElfLearn.canvasRect(canvas,p.targetX,p.targetY,p.w,p.h,layout.width,layout.height,'destination')
   ];
  };
- window.ElfLearn.watch('',({cue,seen,clearHighlight})=>{
+ window.ElfLearn.watch('',({cue,seen,clearHighlight,wrapUp})=>{
   if(started===null||!ready||busy||finished!==null||!puzzle.layout)return;
   const placed=puzzle.pieces.filter(p=>p.locked).length;
   if(!seen.has('grab')){
@@ -174,6 +174,7 @@ if(window.ElfLearn){
   const loose=puzzle.pieces.some(p=>!p.locked&&!p.anim&&p.x<puzzle.layout.boardX+puzzle.layout.boardSize&&p.x+p.w>puzzle.layout.boardX&&p.y<puzzle.layout.boardY+puzzle.layout.boardSize&&p.y+p.h>puzzle.layout.boardY);
   if(loose&&cue('recall','A loose piece is covering the puzzle. You can move it again, or tap Recall to return loose pieces to the tray. Correctly fitted pieces stay put.',true,'cal','#recallPieces',['#recallPieces','#puzzleCanvas']))return;
   if(seen.has('snap')&&placed>1&&!seen.has('recall'))clearHighlight();
+  wrapUp({required:['grab','snap'],all:['grab','snap','recall'],recap:'Correctly placed pieces stay put. If loose pieces cover the picture, use Recall to return them to the tray. Harder puzzles and more pieces earn more points.',progress:()=>puzzle.pieces.filter(p=>p.locked).length});
  });
 }
 if(window.ElfDemo)window.ElfDemo.run(async d=>{

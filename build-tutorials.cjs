@@ -1221,13 +1221,190 @@ const lessons=[
     "#startBtn"
   ]
 ];
+const closingPolicies={
+  "north-pole-pizzeria": {
+    "required": [
+      "cut",
+      "oven",
+      "frost",
+      "decorate"
+    ],
+    "ready": "index>0",
+    "recap": "Match the order’s cutter, baking, frosting, sprinkles and sweets. Take the cookie out in the green baking zone, serve it, and check the receipt for all five marks. Each order earns points for accuracy."
+  },
+  "tiny-ski-run": {
+    "required": [
+      "steer",
+      "gate"
+    ],
+    "recap": "Avoid trees, rocks, other skiers and the yeti. Ski through flags for bonus points and over boost pads for speed. A crash ends the run."
+  },
+  "word-salad": {
+    "required": [
+      "found"
+    ],
+    "progress": "rec.found.length",
+    "recap": "Use every letter; trace neighbouring squares, including diagonals. Drag back to undo a letter or tap the first letter to clear. Hint reveals a starting letter or path, but reduces your score."
+  },
+  "santa-invaders": {
+    "required": [
+      "fire"
+    ],
+    "recap": "Fire in bursts to avoid overheating, move to dodge snowballs, and protect your three hearts. Later waves get harder."
+  },
+  "christmas-potion-sort": {
+    "required": [
+      "pour",
+      "moves"
+    ],
+    "progress": "moves",
+    "recap": "Only pour onto the same top colour or into an empty bottle. Fill a bottle with one flavour. Undo costs a move and hints are limited; use them before running out of moves."
+  },
+  "snowy-sweets": {
+    "required": [
+      "swap",
+      "first",
+      "mission"
+    ],
+    "progress": "moves",
+    "recap": "Match four or more to create specials. Row and column sweets clear lines, burst sweets clear nearby cells, and ultimate sweets clear a colour. Swap specials to combine them. Collect the required sweets, break frozen cells or hit the target before the moves run out; hints can help."
+  },
+  "workshop-watch": {
+    "required": [
+      "build",
+      "placed",
+      "wave"
+    ],
+    "recap": "Choose a mix of snowmen and place them near the paths. Tap a placed defender to upgrade or sell it. Spend baubles between waves; enemies that reach the workshop cost presents. Clear three waves per track, three tracks in total."
+  },
+  "christmas-dash": {
+    "required": [
+      "running",
+      "crate",
+      "arch"
+    ],
+    "recap": "Change lanes to dodge snowmen, jump crates or hold Duck under arches. Collect presents, including raised ones by jumping. A crash can end the run."
+  },
+  "bridgebound": {
+    "required": [
+      "select",
+      "bridge"
+    ],
+    "progress": "state.values.join(',')",
+    "recap": "Each island’s number is its required bridge count. Tap a bridge to add a second or remove both. Green is not enough: every island must connect into one network without crossing bridges. Undo reverses a move and Hint costs points."
+  },
+  "snowball-knockdown": {
+    "required": [
+      "aim",
+      "throw",
+      "scoring"
+    ],
+    "progress": "s.used",
+    "recap": "Pull farther for a stronger throw and aim low to knock cans off the shelf. Each round gives you snowballs; knock all the cans down to progress."
+  },
+  "festive-blocks": {
+    "required": [
+      "drag",
+      "placed"
+    ],
+    "recap": "Fill an entire row or column to clear it, regardless of colour. Keep space available for new pieces; the game ends when none fit."
+  },
+  "santas-sorting-shift": {
+    "required": [
+      "sorting",
+      "first"
+    ],
+    "recap": "Sort parcels by type, not colour: normal presents, returns, oversize, fragile, coal and express each belong in their corresponding bin. Wrong bins cost lives; keep up with the moving parcels."
+  },
+  "fourfold": {
+    "required": [
+      "locked",
+      "cross-1-reveal",
+      "unlock",
+      "group"
+    ],
+    "ready": "!miniWord",
+    "progress": "JSON.stringify([selected,solved,unlocked,mistakes])",
+    "recap": "For Wordle, enter five-letter guesses; green is correct position, yellow means elsewhere. For a cipher, use the alphabet key to decode the word. Reveal locked tiles, select four connected words and submit; a wrong group costs one of four attempts."
+  },
+  "snowy-crossing": {
+    "required": [
+      "move"
+    ],
+    "recap": "Use left, up and right or swipe. Hop onto moving ice to cross water, dodge creatures and snowballs, and wait for trains when tracks flash. Collect presents for 15 bonus points, but keep ahead of the storm; snowy checkpoints do not stop it."
+  },
+  "santas-arrow-escape": {
+    "required": [
+      "move",
+      "first"
+    ],
+    "progress": "cleared",
+    "recap": "Remove arrows only when their exit is clear. Blocked arrows cost hearts and points; hints show a free arrow at a score cost. Clear all three puzzles quickly and accurately."
+  },
+  "block-breaker": {
+    "required": [
+      "launch",
+      "hit"
+    ],
+    "recap": "Keep the ball on your paddle and relaunch after losing one. Catch power-ups: Multi splits the ball, Wide widens the paddle, Slow slows it, Speed speeds it up, Life restores a ball, Fire breaks through ice, Laser fires shots, and Catch holds the ball for relaunch."
+  },
+  "snow-shoveller": {
+    "required": [
+      "running"
+    ],
+    "recap": "Return to the furnace to empty your vacuum and earn coins. Rescue frozen helpers so they collect and deliver automatically. Spend coins on vacuum power, capacity and helpers."
+  },
+  "gift-bubble-shooter": {
+    "required": [
+      "playing",
+      "shot"
+    ],
+    "progress": "shots",
+    "recap": "Match three or more ornaments of the same colour, aim off walls for bank shots, and tap the spare ornament to swap. Misses move ornaments down; clear them to free presents."
+  },
+  "santa-letter-sort": {
+    "required": [
+      "destination",
+      "first"
+    ],
+    "recap": "Read the destination on every letter and tap its matching sack before the timer runs out. Fast correct deliveries earn bonus points; wrong or late deliveries lose stamps."
+  },
+  "chimney-drop-in": {
+    "required": [
+      "playing"
+    ],
+    "recap": "Steer to collect gifts and combos. Cookies shield Santa and milk boosts speed. Avoid wreaths, baubles, embers, ledges and chimney walls; collisions cost health."
+  },
+  "present-stack": {
+    "required": [
+      "playing",
+      "falling"
+    ],
+    "recap": "Push boxes into gaps to clear full rows. Jump onto presents safely or break them from underneath. Move away from falling boxes. Hammer crushes gifts for 15 seconds, Star shields for 60 seconds, and Strength pushes two presents for 20 seconds."
+  },
+  "shift-in-maze": {
+    "required": [
+      "shift",
+      "shift-arrows",
+      "move"
+    ],
+    "recap": "Shift once per turn, rotate the spare tile first, then move to any reachable tile or Stay. You cannot reverse the previous shift or move bolted tiles. Rivals change the maze. Collect your treasures and return to your starting house within the turn timer."
+  },
+  "christmas-village-hunt": {
+    "required": [
+      "running",
+      "jump"
+    ],
+    "recap": "Use the joystick and drag the scene to turn, jump and sprint as needed. Collect presents and deliver twelve to Santa’s raised sleigh platform, which is safe from mischief elves. Cottage deliveries are optional bonus points; beware of being trapped. Avoid losing hearts and watch stamina."
+  }
+};
 const markCode=mark=>mark&&typeof mark==='object'&&mark.expr?'('+mark.expr+')':JSON.stringify(mark||null);
 module.exports=function(){
  for(const [game,file,intro,steps,end,introTarget,introAction] of lessons){
   const target=path.join('games',game,file),source=fs.readFileSync(target,'utf8');
   const marker=/(?:if\(demo&&window\.ElfDemo\)|if\(window\.ElfDemo\)|if\(demo\))window\.ElfDemo\.run\(/;
   if(!marker.test(source))throw Error('Native tutorial hook missing: '+target);
-  const code=game==='jigsaw'?'':'\nif(window.ElfLearn)window.ElfLearn.watch('+JSON.stringify(intro)+',({cue,done,seen})=>{\n'+(game==='fourfold'?' if(fourfoldTutorialCross({cue}))return;\n':'')+steps.map(([id,condition,text,mark,action])=>' if(!seen.has('+JSON.stringify(id)+')&&('+condition+')&&cue('+JSON.stringify(id)+','+JSON.stringify(text)+',true,undefined,'+markCode(mark)+','+markCode(action)+'))return;').join('\n')+(end?'\n if('+end[0]+')done('+JSON.stringify(end[1])+');':'')+'\n},'+markCode(introTarget)+','+markCode(introAction)+');\n';
+  const code=game==='jigsaw'?'':'\nif(window.ElfLearn)window.ElfLearn.watch('+JSON.stringify(intro)+',({cue,done,seen,wrapUp})=>{\n'+(game==='fourfold'?' if(fourfoldTutorialCross({cue}))return;\n':'')+steps.map(([id,condition,text,mark,action])=>' if(!seen.has('+JSON.stringify(id)+')&&('+condition+')&&cue('+JSON.stringify(id)+','+JSON.stringify(text)+',true,undefined,'+markCode(mark)+','+markCode(action)+'))return;').join('\n')+(closingPolicies[game]?'\n wrapUp({required:'+JSON.stringify(closingPolicies[game].required)+',all:'+JSON.stringify([...steps.map(s=>s[0]),...(game==='fourfold'?['cross-1-reveal']:[])])+',recap:'+JSON.stringify(closingPolicies[game].recap)+',ready:'+ (closingPolicies[game].ready||'true')+(closingPolicies[game].progress?',progress:()=>('+closingPolicies[game].progress+')':'')+'});':'')+'\n},'+markCode(introTarget)+','+markCode(introAction)+');\n';
   fs.writeFileSync(target,source.replace(marker,m=>code+m));
   const html=path.join('games',game,game==='christmas-village-hunt'?'v4.html':'index.html');let markup=fs.readFileSync(html,'utf8');
   const anchor=/<script\s+src=["']([^"']*instruction-demo\.js)[^"']*["'][^>]*><\/script>/;
