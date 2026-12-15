@@ -1001,7 +1001,7 @@ window.addEventListener("message",async e=>{
  if(e.source===parent&&d.type==="elf-village-reply"){const q=villagePending.get(d.id);if(!q)return;villagePending.delete(d.id);clearTimeout(q.timer);d.ok?q.resolve(d.data):q.reject(Error(d.error));return;}
  const f=villageStoreFrame;
  if(f&&e.source===f.contentWindow&&d.type==='elf-companion-navigation'&&(['adoption','accessories'].includes(shopDepartment)||villageMode==='companion')){
- const back=$('zoomBack'),label=companionEditFromCottage?(current==='me'?'My Cottage':'Cottage'):(['Cancel','Adopt','Village','General Store'].includes(d.back)?d.back:'Village');back.textContent=label==='Cancel'?'Cancel':'‹ '+label;back.disabled=!!d.busy;back.setAttribute('aria-label',label==='Cancel'?'Cancel':'Back to '+label);const refresh=$('adoptionRefresh'),nav=$('shopVisitNav');back.hidden=hasVillageTab()&&shopDepartment==='adoption'&&!companionEditFromCottage&&label==='Village';refresh.hidden=!(shopDepartment==='adoption'&&d.refreshInParent===true);refresh.disabled=!!d.busy;nav.hidden=back.hidden&&refresh.hidden;return;}
+ const back=$('zoomBack'),label=companionEditFromCottage?(current==='me'?'My Cottage':'Cottage'):(['Cancel','Adopt','Village','General Store'].includes(d.back)?d.back:'Village');back.textContent=label==='Cancel'?'Cancel':'‹ '+label;back.disabled=!!d.busy;back.setAttribute('aria-label',label==='Cancel'?'Cancel':'Back to '+label);const refresh=$('adoptionRefresh'),nav=$('shopVisitNav');back.hidden=hasVillageTab()&&((villageMode==='companion'&&current==='me')||(shopDepartment==='adoption'&&!companionEditFromCottage&&label==='Village'));refresh.hidden=!(shopDepartment==='adoption'&&d.refreshInParent===true);refresh.disabled=!!d.busy;nav.hidden=back.hidden&&refresh.hidden;return;}
  if(f&&e.source===f.contentWindow&&d.type==='elf-companion-exit'){if(villageMode==='companion'||companionEditFromCottage){companionEditFromCottage=false;returnFromCompanion();return;}const destination=shopDepartment==='accessories'?'shop':'map';shopDepartment='';showVillage(destination);return;}
  if(f&&e.source===f.contentWindow&&d.type==="elf-companion-request"&&["store","purchase","look","snowClear"].includes(d.method)&&typeof d.id==="string"){
   try{
@@ -1151,7 +1151,7 @@ window.ElfCompanionGardenView=function(width,height){
 };
 function renderCompanionCare(c){
  const guest=current!=='me',destination=guest?'Cottage':'My Cottage';
- c.replaceChildren();c.style.padding='0';$('title').textContent=guest?'Visit Companion':'My Companion';const back=$('zoomBack');back.hidden=false;back.disabled=false;back.textContent='‹ '+destination;back.setAttribute('aria-label','Back to '+destination);placeShopBack();syncSharedHeroHeight();
+ c.replaceChildren();c.style.padding='0';$('title').textContent=guest?'Visit Companion':'My Companion';const back=$('zoomBack');back.hidden=false;back.disabled=false;back.textContent='‹ '+destination;back.setAttribute('aria-label','Back to '+destination);placeShopBack(guest||!hasVillageTab());syncSharedHeroHeight();
  const f=document.createElement('iframe');f.title=guest?'Visit Companion':'My Companion';f.style.cssText='flex:1;min-height:0;width:100%;border:0;background:#f7f1e5';f.src='../companion-rig/index.html?store=1&connected=1&embedded=1&care=1&v=98-rig-splats&restKey='+encodeURIComponent(cottageRestKey())+(guest?'&guest=1':'');c.append(f);villageStoreFrame=f;
 }
 renderShop=function(c){
