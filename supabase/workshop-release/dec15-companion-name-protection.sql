@@ -8,7 +8,7 @@ begin
  if char_length(v_name) not between 1 and 16 or v_name !~ '^[[:alnum:]]([[:alnum:] ._''’-]*[[:alnum:]])?$' then
   raise exception 'Choose a companion name of 1–16 characters using letters, numbers, spaces, apostrophes, dots, underscores or hyphens.' using errcode='22023';
  end if;
- v_check:=translate(lower(regexp_replace(normalize(v_name,NFKD),'[̀-ͯ]','','g')),'01345789аесорхуіјѕԁɡαεορτυχικν','oieastbgaecopxyijsdgaeoptyxikv');
+ v_check:=translate(lower(regexp_replace(normalize(v_name,NFKD),'[̀-ͯ]','','g')),'01345789аесорхуіјѕԁɡαεορτυχικνкмнвтпβμη','oieastbgaecopxyijsdgaeoptuxiknkmhbtnbmn');
  v_check:=regexp_replace(v_check,'[^a-z0-9]+',' ','g');
  v_joined:=regexp_replace(v_check,'[^a-z0-9]','','g');
  if v_check ~ '(^| )(fuck[a-z]*|fuk|fucc|shit[a-z]*|bitch[a-z]*|cunt[a-z]*|ass|asshole[a-z]*|arse|arsehole[a-z]*|wank[a-z]*|twat[a-z]*|dick|dickhead|cock|piss[a-z]*|bastard[a-z]*|slut[a-z]*|whore[a-z]*|nigg[a-z]*|fagg[a-z]*|retard[a-z]*|nazi[a-z]*|pedo[a-z]*|paedo[a-z]*|bollocks|prick|tosser|penis|vagina|porn[a-z]*|cum|jizz|rapist|rape|slag)( |$)' or v_joined ~ '(f+u+c+k+|motherf[a-z]*cker|s+h+i+t+|bitch|asshole|arsehole|dickhead|wanker|nigger|nigga|faggot|paedophile|pedophile|bollocks|retard|rapist)' or v_joined ~ '(^|[0-9])(cunt|twat|slut|whore|nazi|piss|porn|jizz)([a-z0-9]*$)|^(mr|mrs|miss|dr|sir|lord|lady)(cunt|twat|slut|whore|nazi|dick|cock|ass|arse|prick)[a-z0-9]*$|^(cunt|twat|slut|whore|nazi|piss|porn|jizz)[a-z0-9]*$|^(cock|dick|ass|arse|cum|prick)[0-9]*$'
