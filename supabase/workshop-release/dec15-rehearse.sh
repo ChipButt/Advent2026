@@ -19,10 +19,13 @@ fingerprint() {
 }
 # Check schema rollback too, excluding temporary objects and volatile statistics.
 schema_fingerprint() {
- p -Atc "select md5(coalesce(string_agg(x,E'\\n' order by x),'')) from (select n.nspname||'.'||p.proname||'('||pg_get_function_identity_arguments(p.oid)||'):'||md5(pg_get_functiondef(p.oid)) x from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','elf_admin_private','elf_village_private','elf_family_private') and p.prokind='f' union all select table_schema||'.'||table_name||'.'||column_name||':'||data_type||':'||is_nullable||':'||coalesce(column_default,'') from information_schema.columns where table_schema in ('public','elf_admin_private','elf_village_private','elf_family_private')) s;"
+ p -Atc "select md5(coalesce(string_agg(x,E'\\n' order by x),'')) from (select n.nspname||'.'||p.proname||'('||pg_get_function_identity_arguments(p.oid)||'):'||md5(pg_get_functiondef(p.oid))||':'||coalesce(p.proacl::text,'') x from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','elf_admin_private','elf_village_private','elf_family_private') and p.prokind='f' union all select table_schema||'.'||table_name||'.'||column_name||':'||data_type||':'||is_nullable||':'||coalesce(column_default,'') from information_schema.columns where table_schema in ('public','elf_admin_private','elf_village_private','elf_family_private')) s;"
 }
 schema_before=$(schema_fingerprint)
 before=$(fingerprint)
+# Require nonempty synthetic rows in every preservation table, not only core tables.
+[[ $(printf '%s\n' "$before" | wc -l) -eq 14 ]] || { echo 'Missing preservation table'; exit 1; }
+if printf '%s\n' "$before" | awk -F '|' '$2 == 0 {print "Missing synthetic fixture: " $1; missing=1} END {exit !missing}'; then exit 1; fi
 if p -f "$sql" >"$tmp/unapproved.log" 2>&1; then echo "FAIL: unapproved release succeeded"; exit 1; fi
 grep -q 'Release approval missing' "$tmp/unapproved.log"
 [[ "$(fingerprint)" == "$before" && "$(schema_fingerprint)" == "$schema_before" ]]

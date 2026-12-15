@@ -42,3 +42,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 - Zero unseen Humbug reports. Workshop remains `ed38c03bef64d4e950a51d41b8023ced4638ca65` at inspection.
 - Strengthened local rehearsal harness to independently fingerprint all 14 preservation tables (rather than pooling five tables), and verify function/column schema fingerprints after unapproved execution and rollback. Replay rejection also checks data preservation. This is harness preparation, not execution evidence.
 - Local runtime has Chromium/Playwright but no PostgreSQL binaries or network DNS for Workshop; no paid browser or database branch started. Actual disposable baseline execution and authenticated browser acceptance remain outstanding. No Live writes or notifications.
+
+## 17:00 UTC fixture coverage
+- No unseen Humbug reports. Hardened the disposable rehearsal to reject empty fixtures in any of the 14 preservation tables, and include function execution ACLs in rollback fingerprints. This prevents empty-table false confidence and detects function permission drift after rollback. No PostgreSQL runtime available here; actual exact SQL rehearsal and mobile acceptance still outstanding. No Live writes or notifications.
