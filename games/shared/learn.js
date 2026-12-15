@@ -112,16 +112,16 @@ function wrapUp(config){
  const missing=(config.all||[]).some(id=>!seen.has(id));
  if(missing&&!recapShown&&now()-coreReadyAt<12000)return false;
  if(missing&&!recapShown&&config.recap){
-  if(cue('final-mechanics',config.recap+' Try a little more on your own now.',true,'ad')){recapShown=true;freePlay={config,start:null,last:null,moves:0};return true;}
+  if(cue('final-mechanics',config.recap+' Try a little more on your own now.',true,'ad')){recapShown=true;freePlay={config,start:null,last:null,moves:0,elapsed:0};return true;}
   return false;
  }
- freePlay={config,start:null,last:null,moves:0};clearHighlight();return true;
+ freePlay={config,start:null,last:null,moves:0,elapsed:0};clearHighlight();return true;
 }
 function freePlayTick(){
  const run=freePlay;if(!run||paused||ended||document.hidden)return;
- if(run.start===null){run.start=now();run.last=run.config.progress?.();clearHighlight();return;}
+ if(run.start===null){run.start=now();run.lastTick=run.start;run.last=run.config.progress?.();clearHighlight();return;}
  const current=run.config.progress?.();if(run.config.progress&&current!==run.last){run.moves++;run.last=current;}
- const elapsed=now()-run.start;
+ const tick=now();run.elapsed+=Math.min(250,Math.max(0,tick-run.lastTick));run.lastTick=tick;const elapsed=run.elapsed;
  // In a turn-based game allow three further real game-state changes; in a live game let the clock run.
  if(activePointers.size||heldKeys.size)return;
  if(run.config.progress?(run.moves>=3&&elapsed>=3000):elapsed>=15000)done('Now you know how to play! Why not try a Practice before attempting the main event?');

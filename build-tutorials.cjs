@@ -1319,7 +1319,7 @@ const closingPolicies={
   "fourfold": {
     "required": [
       "locked",
-      "cross-1-reveal",
+      "cross-reveal",
       "unlock",
       "group"
     ],
@@ -1404,7 +1404,7 @@ module.exports=function(){
   const target=path.join('games',game,file),source=fs.readFileSync(target,'utf8');
   const marker=/(?:if\(demo&&window\.ElfDemo\)|if\(window\.ElfDemo\)|if\(demo\))window\.ElfDemo\.run\(/;
   if(!marker.test(source))throw Error('Native tutorial hook missing: '+target);
-  const code=game==='jigsaw'?'':'\nif(window.ElfLearn)window.ElfLearn.watch('+JSON.stringify(intro)+',({cue,done,seen,wrapUp})=>{\n'+(game==='fourfold'?' if(fourfoldTutorialCross({cue}))return;\n':'')+steps.map(([id,condition,text,mark,action])=>' if(!seen.has('+JSON.stringify(id)+')&&('+condition+')&&cue('+JSON.stringify(id)+','+JSON.stringify(text)+',true,undefined,'+markCode(mark)+','+markCode(action)+'))return;').join('\n')+(closingPolicies[game]?'\n wrapUp({required:'+JSON.stringify(closingPolicies[game].required)+',all:'+JSON.stringify([...steps.map(s=>s[0]),...(game==='fourfold'?['cross-1-reveal']:[])])+',recap:'+JSON.stringify(closingPolicies[game].recap)+',ready:'+ (closingPolicies[game].ready||'true')+(closingPolicies[game].progress?',progress:()=>('+closingPolicies[game].progress+')':'')+'});':'')+'\n},'+markCode(introTarget)+','+markCode(introAction)+');\n';
+  const code=game==='jigsaw'?'':'\nif(window.ElfLearn)window.ElfLearn.watch('+JSON.stringify(intro)+',({cue,done,seen,wrapUp})=>{\n'+(game==='fourfold'?' if(fourfoldTutorialCross({cue,seen}))return;\n':'')+steps.map(([id,condition,text,mark,action])=>' if(!seen.has('+JSON.stringify(id)+')&&('+condition+')&&cue('+JSON.stringify(id)+','+JSON.stringify(text)+',true,undefined,'+markCode(mark)+','+markCode(action)+'))return;').join('\n')+(closingPolicies[game]?'\n wrapUp({required:'+JSON.stringify(closingPolicies[game].required)+',all:'+JSON.stringify([...steps.map(s=>s[0]),...(game==='fourfold'?['cross-reveal']:[])])+',recap:'+JSON.stringify(closingPolicies[game].recap)+',ready:'+ (closingPolicies[game].ready||'true')+(closingPolicies[game].progress?',progress:()=>('+closingPolicies[game].progress+')':'')+'});':'')+'\n},'+markCode(introTarget)+','+markCode(introAction)+');\n';
   fs.writeFileSync(target,source.replace(marker,m=>code+m));
   const html=path.join('games',game,game==='christmas-village-hunt'?'v4.html':'index.html');let markup=fs.readFileSync(html,'utf8');
   const anchor=/<script\s+src=["']([^"']*instruction-demo\.js)[^"']*["'][^>]*><\/script>/;

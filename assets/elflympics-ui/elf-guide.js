@@ -107,7 +107,8 @@ const itemBasketSteps=[
  done('Your item is in the basket. Review the price and quantity. No snowballs are spent until you choose Checkout.')
 ];
 const snowArenaStep=v('Tap the elf or a snow mound in this competitor’s garden to open their Snowball Arena.','#garden [data-zone="snow"]','',{unavailable:'Choose another competitor’s cottage first.'});
-const snowAimSteps=[done('Press and hold the snowball at the bottom of the arena. Slide your finger to aim; the crosshair appears just above your finger. Follow the elf or companion as they pop up from the snow mounds, then release when the crosshair is on your target. Each throw costs one snowball. You can leave the arena without throwing.')];
+const arenaDoc=()=>docOf(q('#gameFrame',villageDoc()||document));
+const snowAimSteps=[{...done('Press and hold the snowball at the bottom of the arena. Slide your finger to aim; the crosshair appears just above your finger. Follow the elf or companion as they pop up from the snow mounds, then release when the crosshair is on your target. Each throw costs one snowball. You can leave the arena without throwing.'),find:find(arenaDoc,'#launch')}];
 const visitSteps=[
  v('Select Players’ Accommodation on the village map.','[data-destination="accommodation"]'),
  v('Choose a competitor’s cottage.','#villageContent .accommodation-tile','',{filter:e=>!norm(e.textContent).includes('my cottage')&&!norm(e.textContent).includes('· here')}),
@@ -160,7 +161,7 @@ function step(i){
  run.index=i;
  if(st.skipIf?.()){step(i+1);return;}
  const ctx=context();mount(ctx);say(st.text,item.label,i%2?'ad':'cal');
- if(st.done){button('End walkthrough',()=>dismiss(false));return;}
+ if(st.done){button('End walkthrough',()=>dismiss(false));if(st.find){const pointAt=()=>{if(current!==run||run.index!==i)return;const target=st.find()[0];if(target)watch(target);else{const timer=setTimeout(pointAt,200);cleanup.push(()=>clearTimeout(timer));}};pointAt();}return;}
  let target=null,waiting=false,attempting=false,retryButton=null,observer=null,refreshId=0,waitTimer=0,watchedDocs=new Set();
  function cleanupWait(){if(refreshId)cancelAnimationFrame(refreshId);if(waitTimer)clearTimeout(waitTimer);observer?.disconnect();for(const d of watchedDocs)d.removeEventListener('load',refresh,true);watchedDocs.clear();}
  cleanup.push(cleanupWait);

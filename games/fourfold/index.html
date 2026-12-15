@@ -372,7 +372,7 @@ function renderCipher(p){
  panel.append(title,explanation,mapping,message,answerLabel,input);root.append(panel);miniInputs=[input]
 }
 let tutorialCross=null,tutorialCrossSequence=0;
-function fourfoldTutorialCross({cue}){
+function fourfoldTutorialCross({cue,seen}){
  if(!window.ElfLearn||!raceManaged||raceOfficial||!miniWord||board.seals[miniWord]?.kind!=='cross'||!tutorialCross)return false;
  const run=tutorialCross,p=board.seals[miniWord],entry=run.entry,tag='cross-'+run.id+'-';
  const keys=Array.from(entry.answer,(_,i)=>crossKey(entry.r+(entry.dir==='down'?i:0),entry.c+(entry.dir==='across'?i:0)));
@@ -397,7 +397,7 @@ function fourfoldTutorialCross({cue}){
   if(!complete)return true;
   $('miniSubmit').disabled=false;document.querySelector('.crossGuide').textContent='All answers correct. Tap Reveal tile.';run.stage=3;
  }
- if(run.stage===3){if(cue(tag+'reveal','Well done! I’ve filled in the remaining answers. Every answer is correct. Now tap Reveal tile to unlock the hidden word.',true,'cal','#miniSubmit','#miniSubmit'))run.stage=4;return true;}
+ if(run.stage===3){if(cue(tag+'reveal','Well done! I’ve filled in the remaining answers. Every answer is correct. Now tap Reveal tile to unlock the hidden word.',true,'cal','#miniSubmit','#miniSubmit')){run.stage=4;seen.add('cross-reveal');}return true;}
  return true;
 }
 function openMini(w){
