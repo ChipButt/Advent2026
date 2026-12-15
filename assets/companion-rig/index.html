@@ -948,7 +948,7 @@ function drawResidentPose(entry,phase,target){
    // Composite after the fixed body crop so Zs never affect pet scale,
    // position or ground contact. Garden captures use DPR 2, cards DPR 3.
    const a=window.sleepEffectAnchor,hx=ox+(a.x*gardenAtlasDpr-x)*z,hy=oy+(a.y*gardenAtlasDpr-y)*z;
-   const unit=entry.garden?Math.max(tw/96,a.unit*gardenAtlasDpr*z):a.unit*gardenAtlasDpr*z;
+   const unit=entry.garden?.55*Math.max(tw/96,a.unit*gardenAtlasDpr*z):a.unit*gardenAtlasDpr*z;
    drawSleepZ(c,tw,th,hx,hy,unit,elapsed);
   }
  }finally{
