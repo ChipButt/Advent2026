@@ -13,6 +13,6 @@ module.exports=function buildV7Awards(){
   if(!svg.startsWith('<svg')||!svg.endsWith('</svg>')||/NaN|undefined/.test(svg))throw Error('Invalid award art '+key);
   fs.mkdirSync(path.dirname(target),{recursive:true});fs.writeFileSync(target,svg);files.push(target);return {...a,file};
  })}));
- if(catalogue.length!==16||keys.size!==98||old.flatMap(c=>c.awards.map(a=>c.id+':'+a.milestone)).some(k=>!keys.has(k)))throw Error('V7 catalogue must preserve all 53 original award keys and contain 98 total');
- const index=path.join(root,'catalogue-v7.json');fs.writeFileSync(index,JSON.stringify(catalogue));files.push(index);console.log('Built 98 deterministic V7 shield badges across 16 collections');return files;
+ if(catalogue.length!==16||keys.size!==107||old.flatMap(c=>c.awards.map(a=>c.id+':'+a.milestone)).some(k=>!keys.has(k)))throw Error('V7 catalogue must preserve all 53 original award keys and contain 107 total');
+ const index=path.join(root,'catalogue-v7.json');fs.writeFileSync(index,JSON.stringify(catalogue));files.push(index);console.log('Built 107 deterministic V7 shield badges across 16 collections');return files;
 };

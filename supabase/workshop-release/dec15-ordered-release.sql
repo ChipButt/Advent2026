@@ -2116,6 +2116,24 @@ end $function$
 
 
 -- Release verification: all intended new/updated functions must equal the audited Workshop definitions.
+-- Workshop extension: nine additional personal award milestones
+CREATE OR REPLACE FUNCTION elf_admin_private.winter_awards(a uuid)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$ declare m jsonb; begin
+ insert into elf_admin_private.winter_placements(player_id,day,best_position) select a,day,position::integer from public.event_standings where player_id=a and position<=3 on conflict(player_id,day) do update set best_position=excluded.best_position where excluded.best_position<elf_admin_private.winter_placements.best_position;
+ m:=elf_admin_private.winter_metrics(a)||elf_village_private.award_metrics(a);
+ insert into elf_admin_private.winter_earned(player_id,collection,milestone)
+ select a,c,n from (values ('events',array[5,10,15,20,24]),('fashion',array[1,3,5,10,15,20,25,30,40,50,75,100]),('practice',array[10,25,50,100,150,200]),('magnet',array[10,20,30,40,50,60,70,80,90,100,250,500]),('sniper',array[10,20,30,40,50,60,70,80,90,100,250,500]),('streak',array[3,5,7,14,20,24]),('podium',array[1,3,5,10,15]),('gold',array[1,3,5,10])) t(c,ns) cross join lateral unnest(ns) n where (m->>c)::integer>=n on conflict do nothing;
+ insert into elf_admin_private.winter_earned(player_id,collection,milestone)
+ select a,c,n from (values ('tree',array[5,15,30,50,100]),('house',array[5,15,30,50,100]),('social',array[10,25,50,100,250]),('spender',array[100,250,500,1000,2000]),('care',array[3,7,12,18,24]),('petfashion',array[5,15,30,50,100]),('explore',array[5,10,20,35,50])) t(c,ns) cross join lateral unnest(ns) n where (m->>c)::bigint>=n on conflict do nothing;
+ insert into elf_admin_private.winter_earned(player_id,collection,milestone) select a,'firsts',value::integer from jsonb_array_elements_text(m->'firsts') where value::integer between 1 and 10 on conflict do nothing;
+ return jsonb_build_object('metrics',m,'earned',coalesce((select jsonb_agg(jsonb_build_object('collection',collection,'milestone',milestone,'earned_at',earned_at,'shown_at',shown_at) order by collection,milestone) from elf_admin_private.winter_earned where player_id=a),'[]'::jsonb),'featured',(select jsonb_build_object('collection',collection,'milestone',milestone) from elf_admin_private.winter_featured where player_id=a));
+end $function$
+;
+
 CREATE TEMP TABLE elf_release_expected (name text PRIMARY KEY, hash text NOT NULL) ON COMMIT DROP;
 INSERT INTO elf_release_expected VALUES
 ('elf_admin_private.companion_snow(p_target uuid, p_clear boolean)','1407b41657f3b25168049b1468acf775'),
@@ -2172,7 +2190,7 @@ INSERT INTO elf_release_expected VALUES
 ('public.elf_village_store()','88e7833e76658550e6d6a27b723f8f9b'),
 ('public.elf_winter_companion_snow(p_target uuid, p_clear boolean)','086d8b7220da9aba086a60fc4455a9c8');
 INSERT INTO elf_release_expected (name, hash) VALUES
-('elf_admin_private.winter_awards(a uuid)', '76c72cde6c022258e806e34ffc2c8191'),
+('elf_admin_private.winter_awards(a uuid)', 'f9a1d03e1f8416181066d8390068fe5a'),
 ('elf_village_private.award_action(p_kind text, p_action text, p_id uuid, p_target uuid)', 'a882f9e0fca17f7e6f415c141a7aea29'),
 ('elf_village_private.award_care_day(a uuid)', '47d8ba48b4b4d32c34d69ba52a37f55d'),
 ('elf_village_private.award_cottage_firsts(a uuid, d jsonb)', '5eb25c5bdb830475c8294717ce27baff'),

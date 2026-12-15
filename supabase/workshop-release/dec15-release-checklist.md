@@ -25,3 +25,6 @@ Earlier candidate test results are not proof for the current head. No Live schem
 
 
 V7 follow-up: authenticated rollback test passed (cottage save/session idempotency, visit deduplication, self-visit rejection, pet care and first-award unlock). The release migration uses the tested actor-scoped security-definer RPC, with private helper execution revoked. SQL dollar quotes preserved and all 17 audited function hashes updated. Full amended ordered release must be rehearsed before Live approval; no Live changes made.
+
+## Extended fashion and snowball awards
+- Nine additional milestones: Fashion 30, 40, 50, 75, 100; Sniper and Magnet 250, 500 each. 107 total V7 awards. Workshop migration applied and function hash verified. Original earned identities retained. Latest candidate requires deployment, browser acceptance and full ordered migration rehearsal; not approved for Live.
