@@ -526,7 +526,7 @@ const companionGardenCache=new Map();
 function companionGardenKey(p){return p?.companion?JSON.stringify([current,p.companion.species,p.companion.appearance||{},arenaCompanionHits[current]||[]]):null}
 function warmGardenRig(){
  if(companionReady)return companionReady;
- const f=document.createElement('iframe');companionThumbFrame=f;f.title='Companion artwork renderer';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-10000px;top:0;width:240px;height:240px;visibility:hidden;pointer-events:none';f.src='../companion-rig/index.html?garden=1&v=98-rig-splats';document.body.append(f);
+ const f=document.createElement('iframe');companionThumbFrame=f;f.title='Companion artwork renderer';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-10000px;top:0;width:240px;height:240px;visibility:hidden;pointer-events:none';f.src='../companion-rig/index.html?garden=1&v=101-cottage-sleep-z';document.body.append(f);
  companionReady=new Promise((resolve,reject)=>{const deadline=Date.now()+25000;function check(){try{const rig=f.contentWindow.preview;if(rig?.ready&&rig.gardenDraw){resolve(rig);return;}if(rig?.error)throw Error(rig.error);}catch(e){reject(e);return;}if(Date.now()>deadline){reject(Error('Companion artwork timed out'));return;}setTimeout(check,60);}check();}).catch(e=>{if(companionThumbFrame===f){f.remove();companionThumbFrame=null;companionReady=null;}return null;});return companionReady;
 }
 function stopGardenCompanion(){if(companionGardenTimer){clearTimeout(companionGardenTimer);companionGardenTimer=0;}companionGardenLast=0;}

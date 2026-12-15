@@ -944,9 +944,11 @@ function drawResidentPose(entry,phase,target){
   const ox=(tw-cw*z)/2,oy=entry.garden?th-ch*z-1:(th-ch*z)/2;
   entry.snowMap={anchors:window.companionSnowAnchors||[],x,y,z,ox,oy,dpr:gardenAtlasDpr};
   const c=target.getContext('2d');c.imageSmoothingEnabled=true;c.imageSmoothingQuality='high';c.clearRect(0,0,tw,th);c.drawImage(canvas2d,x,y,cw,ch,ox,oy,cw*z,ch*z);
-  if(entry.asleep&&!entry.garden&&window.sleepEffectAnchor){
-   const a=window.sleepEffectAnchor,hx=ox+(a.x*3-x)*z,hy=oy+(a.y*3-y)*z;
-   const unit=a.unit*3*z;
+  if(entry.asleep&&window.sleepEffectAnchor){
+   // Composite after the fixed body crop so Zs never affect pet scale,
+   // position or ground contact. Garden captures use DPR 2, cards DPR 3.
+   const a=window.sleepEffectAnchor,hx=ox+(a.x*gardenAtlasDpr-x)*z,hy=oy+(a.y*gardenAtlasDpr-y)*z;
+   const unit=entry.garden?Math.max(tw/96,a.unit*gardenAtlasDpr*z):a.unit*gardenAtlasDpr*z;
    drawSleepZ(c,tw,th,hx,hy,unit,elapsed);
   }
  }finally{
