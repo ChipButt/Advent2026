@@ -47,9 +47,9 @@ if p_target is null or p_target=a or not exists(select 1 from public.profiles wh
 insert into elf_village_private.award_activity(player_id,kind,activity_key,target) values(a,'visit',p_id::text,p_target) on conflict do nothing;perform elf_village_private.award_first(a,10);return true;
 elsif p_kind='care' and p_action in ('pet','eat','play') then
 if not exists(select 1 from elf_village_private.companions where player_id=a) then return false;end if;perform elf_village_private.award_care_day(a);if p_action='eat' then perform elf_village_private.award_first(a,3);end if;return true;end if;raise exception 'Invalid achievement action';end$$;
-create function public.elf_village_award_action(p_kind text,p_action text,p_id uuid,p_target uuid default null) returns boolean language sql security invoker set search_path='' as $$select elf_village_private.award_action(p_kind,p_action,p_id,p_target)$$;
+create function public.elf_village_award_action(p_kind text,p_action text,p_id uuid,p_target uuid default null) returns boolean language sql security definer set search_path='' as $$select elf_village_private.award_action(p_kind,p_action,p_id,p_target)$$;
 revoke all on function elf_village_private.award_first(uuid,integer),elf_village_private.award_care_day(uuid),elf_village_private.award_spend(uuid,integer,boolean),elf_village_private.award_pet_style(jsonb),elf_village_private.award_cottage_style(jsonb,text),elf_village_private.award_snapshot(uuid,text),elf_village_private.award_cottage_firsts(uuid,jsonb),elf_village_private.award_cottage_trigger(),elf_village_private.award_pet_trigger(),elf_village_private.award_action(text,text,uuid,uuid),public.elf_village_award_action(text,text,uuid,uuid) from public,anon,authenticated;
-grant execute on function elf_village_private.award_action(text,text,uuid,uuid),public.elf_village_award_action(text,text,uuid,uuid) to authenticated;
+grant execute on function public.elf_village_award_action(text,text,uuid,uuid) to authenticated;
 -- Backfill only verifiable current facts; historical editor visits are not available.
 select elf_village_private.award_first(player_id,1) from elf_village_private.companions;
 select elf_village_private.award_cottage_firsts(player_id,design) from elf_village_private.cottages;

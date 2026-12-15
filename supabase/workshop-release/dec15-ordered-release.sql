@@ -1904,144 +1904,38 @@ create or replace function public.elf_admin_hq_v2_gift(p_player uuid,p_item text
 revoke all on function elf_admin_private.report_release(text,text),elf_admin_private.hq_v2_profile(uuid),elf_admin_private.hq_v2_versions(),elf_admin_private.hq_v2_gift(uuid,text,integer,uuid),public.elf_report_app_release(text,text),public.elf_admin_hq_v2_profile(uuid),public.elf_admin_hq_v2_versions(),public.elf_admin_hq_v2_gift(uuid,text,integer,uuid) from public,anon,authenticated;
 grant execute on function elf_admin_private.report_release(text,text),elf_admin_private.hq_v2_profile(uuid),elf_admin_private.hq_v2_versions(),elf_admin_private.hq_v2_gift(uuid,text,integer,uuid),public.elf_report_app_release(text,text),public.elf_admin_hq_v2_profile(uuid),public.elf_admin_hq_v2_versions(),public.elf_admin_hq_v2_gift(uuid,text,integer,uuid) to authenticated;
 
--- Workshop: V7 personal awards and actual village achievement tracking
+-- V7 award collections and village activity tracking
 -- V7 village achievements; keep all existing award keys and history.
 create table elf_village_private.award_activity(player_id uuid not null references public.profiles(id) on delete cascade,kind text not null check(kind in ('tree','house','petfashion','visit','care','spend','first')),activity_key text not null,value integer not null default 1 check(value>0),target uuid,day date not null default ((now() at time zone 'Europe/London')::date),created_at timestamptz not null default now(),primary key(player_id,kind,activity_key));
 create table elf_village_private.award_editor_sessions(player_id uuid not null references public.profiles(id) on delete cascade,kind text not null check(kind in ('tree','house','petfashion')),visit_id uuid not null,baseline jsonb not null,finished boolean not null default false,counted boolean not null default false,primary key(player_id,kind));
 alter table elf_village_private.award_activity enable row level security;
 alter table elf_village_private.award_editor_sessions enable row level security;
 revoke all on elf_village_private.award_activity,elf_village_private.award_editor_sessions from public,anon,authenticated;
-create function elf_village_private.award_first(a uuid,n integer) returns void language sql security definer set search_path='' as $ insert into elf_village_private.award_activity(player_id,kind,activity_key,value) values(a,'first',n::text,n) on conflict do nothing; $;
-create function elf_village_private.award_care_day(a uuid) returns void language sql security definer set search_path='' as $ insert into elf_village_private.award_activity(player_id,kind,activity_key) values(a,'care',((now() at time zone 'Europe/London')::date)::text) on conflict do nothing; $;
-create function elf_village_private.award_spend(a uuid,n integer,retail boolean) returns void language plpgsql security definer set search_path='' as $begin if n<=0 then return;end if; insert into elf_village_private.award_activity(player_id,kind,activity_key,value) values(a,'spend',gen_random_uuid()::text,n);if retail then perform elf_village_private.award_first(a,9);end if;end$;
-create function elf_village_private.award_pet_style(d jsonb) returns jsonb language sql immutable set search_path='' as $
-select jsonb_build_object('neck',coalesce(d->>'neck','none'),'collar',case when coalesce(d->>'neck','none')<>'none' then coalesce(d->>'collar','red') end,'dress',coalesce(d->>'dress','none'),'dressColor',case when coalesce(d->>'dress','none') not in ('none','holly','lights','baubles') then coalesce(d->>'dressColor','red') end,'bodywear',coalesce(d->>'bodywear','none'),'bodyColor',case when coalesce(d->>'bodywear','none')<>'none' then coalesce(d->>'bodyColor','green') end,'eyewear',coalesce(d->>'eyewear','none'),'glassesColor',case when coalesce(d->>'eyewear','none')<>'none' then coalesce(d->>'glassesColor','black') end);$;
-create function elf_village_private.award_cottage_style(d jsonb,k text) returns jsonb language sql immutable set search_path='' as $
+create function elf_village_private.award_first(a uuid,n integer) returns void language sql security definer set search_path='' as $$ insert into elf_village_private.award_activity(player_id,kind,activity_key,value) values(a,'first',n::text,n) on conflict do nothing; $$;
+create function elf_village_private.award_care_day(a uuid) returns void language sql security definer set search_path='' as $$ insert into elf_village_private.award_activity(player_id,kind,activity_key) values(a,'care',((now() at time zone 'Europe/London')::date)::text) on conflict do nothing; $$;
+create function elf_village_private.award_spend(a uuid,n integer,retail boolean) returns void language plpgsql security definer set search_path='' as $$begin if n<=0 then return;end if; insert into elf_village_private.award_activity(player_id,kind,activity_key,value) values(a,'spend',gen_random_uuid()::text,n);if retail then perform elf_village_private.award_first(a,9);end if;end$$;
+create function elf_village_private.award_pet_style(d jsonb) returns jsonb language sql immutable set search_path='' as $$
+select jsonb_build_object('neck',coalesce(d->>'neck','none'),'collar',case when coalesce(d->>'neck','none')<>'none' then coalesce(d->>'collar','red') end,'dress',coalesce(d->>'dress','none'),'dressColor',case when coalesce(d->>'dress','none') not in ('none','holly','lights','baubles') then coalesce(d->>'dressColor','red') end,'bodywear',coalesce(d->>'bodywear','none'),'bodyColor',case when coalesce(d->>'bodywear','none')<>'none' then coalesce(d->>'bodyColor','green') end,'eyewear',coalesce(d->>'eyewear','none'),'glassesColor',case when coalesce(d->>'eyewear','none')<>'none' then coalesce(d->>'glassesColor','black') end);$$;
+create function elf_village_private.award_cottage_style(d jsonb,k text) returns jsonb language sql immutable set search_path='' as $$
 select case when k='tree' then jsonb_build_object('treeStyle',coalesce(d->>'treeStyle','frosted'),'decorations',coalesce(d->'decorations','[]'::jsonb))
-else jsonb_build_object('roof',coalesce(d->>'roof','0'),'wall',coalesce(d->>'wall','0'),'door',coalesce(d->>'door','0'),'wallStyle',coalesce(d->>'wallStyle','panels'),'houseStyles',coalesce((select jsonb_object_agg(key,value) from jsonb_each_text(coalesce(d->'houseStyles','{}'::jsonb)) where value<>'none'),'{}'::jsonb),'houseLighting',coalesce(d->'houseLighting','{}'::jsonb)) end;$;
-create function elf_village_private.award_snapshot(a uuid,k text) returns jsonb language sql stable security definer set search_path='' as $
-select case when k='petfashion' then coalesce((select jsonb_build_object('resident',resident_id,'style',elf_village_private.award_pet_style(appearance)) from elf_village_private.companions where player_id=a),'{}'::jsonb) else elf_village_private.award_cottage_style(coalesce((select design from elf_village_private.cottages where player_id=a),'{}'::jsonb),k) end;$;
-create function elf_village_private.award_cottage_firsts(a uuid,d jsonb) returns void language plpgsql security definer set search_path='' as $begin
+else jsonb_build_object('roof',coalesce(d->>'roof','0'),'wall',coalesce(d->>'wall','0'),'door',coalesce(d->>'door','0'),'wallStyle',coalesce(d->>'wallStyle','panels'),'houseStyles',coalesce((select jsonb_object_agg(key,value) from jsonb_each_text(coalesce(d->'houseStyles','{}'::jsonb)) where value<>'none'),'{}'::jsonb),'houseLighting',coalesce(d->'houseLighting','{}'::jsonb)) end;$$;
+create function elf_village_private.award_snapshot(a uuid,k text) returns jsonb language sql stable security definer set search_path='' as $$
+select case when k='petfashion' then coalesce((select jsonb_build_object('resident',resident_id,'style',elf_village_private.award_pet_style(appearance)) from elf_village_private.companions where player_id=a),'{}'::jsonb) else elf_village_private.award_cottage_style(coalesce((select design from elf_village_private.cottages where player_id=a),'{}'::jsonb),k) end;$$;
+create function elf_village_private.award_cottage_firsts(a uuid,d jsonb) returns void language plpgsql security definer set search_path='' as $$begin
 if exists(select 1 from jsonb_array_elements(coalesce(d->'decorations','[]'::jsonb)) e where coalesce(e->>'key','')<>'') then perform elf_village_private.award_first(a,5);end if;
-if exists(select 1 from jsonb_array_elements(coalesce(d->'decorations','[]'::jsonb)) e where e->>'key' ~ '^(star|bow|fairy|angel)(Red|Gold|Blue|Pink|Green|Silver|Purple)?
-CREATE TEMP TABLE elf_release_expected (name text PRIMARY KEY, hash text NOT NULL) ON COMMIT DROP;
-INSERT INTO elf_release_expected VALUES
-('elf_admin_private.companion_snow(p_target uuid, p_clear boolean)','1407b41657f3b25168049b1468acf775'),
-('elf_admin_private.fashion_editor(p_visit uuid, p_finish boolean)','157ad5c21a7902ccc18332cf9d2c9662'),
-('elf_admin_private.hq_v2_gift(p_player uuid, p_item text, p_qty integer, p_request uuid)','25d54c0fe77ac6b5e48bc03e6b307413'),
-('elf_admin_private.hq_v2_profile(p_player uuid)','6e7bc6d59326fec826e0fdc17e7d3604'),
-('elf_admin_private.hq_v2_versions()','c8f955b7b6c7363b27d803464f452966'),
-('elf_admin_private.humbug_image(p_id uuid)','e941bc9dbb8f5dfcbafc54bc131c88eb'),
-('elf_admin_private.humbug_list()','c79e9d1ac72a3e4d45b4806675d71539'),
-('elf_admin_private.humbug_status(p_id uuid, p_status text)','81fc1aea4eb8fe097b77ef115837a762'),
-('elf_admin_private.humbug_submit(p_id uuid, p_message text, p_context jsonb, p_screenshot text)','8371d0b4b1db7579fdfbc383d7758606'),
-('elf_admin_private.report_release(p_release text, p_mode text)','c7b83e73676cb114133ec43d164049a8'),
-('elf_admin_private.winter_outfit_trigger()','650994ae43c13aaa67cd4300bec446c3'),
-('elf_admin_private.winter_resolve(p_id uuid, p_hit jsonb)','23e10ebe7ba34eb382242d34793b96ee'),
-('elf_admin_private.winter_sync()','7d6cba7ad73ec1753174b9dc23d8a2ec'),
-('elf_village_private.check_elf_clothing_variant()','be2c740c26b96c9fcbf7caf92d5fba86'),
-('elf_village_private.companion_checkout_price(p_item text)','c3329bf55f3eb496ad603a92cd115914'),
-('elf_village_private.companion_item_colour_field(p text)','d32a7dfaa9eddb219014d0b7aefa8ff2'),
-('elf_village_private.companion_variant(p text, v text, c text)','8ca85195c9da4d9404affb4ef2dfed69'),
-('elf_village_private.elf_colour_field(p text)','e361d736c69c8fffebfb4c650ec52423'),
-('elf_village_private.gift_owned_available(a uuid, p_item text)','d026e62f2105f69f2b23aa1c1293b336'),
-('elf_village_private.gift_quote(a uuid, p_item text, p_qty integer)','c78f93c78db7b0e72d73cfb8290d9827'),
-('elf_village_private.grant_starter_collar()','549b020da1616b98e5a76df055b19cb8'),
-('elf_village_private.grant_starter_decorations(a uuid)','4c03b19a8f20c758d5f3624935dc7da7'),
-('elf_village_private.refill_adoptions()','ba27a5bcc7c62b1b7f985d5dcd3b81fe'),
-('elf_village_private.shop_state(a uuid)','8ffd11f0769ede660ee9c4ed2f831ead'),
-('elf_village_private.store_state(a uuid)','33b8f55bfb550b97973b62b422e1b4bd'),
-('public.elf_admin_hq_v2_gift(p_player uuid, p_item text, p_qty integer, p_request uuid)','7cff2d0e3fb8b05d2bae4d4b6efd34c9'),
-('public.elf_admin_hq_v2_profile(p_player uuid)','71630630e758cb3a94057fab9f4081b7'),
-('public.elf_admin_hq_v2_versions()','3d9a6c6fbb47e9d82639ad7129ee8f4b'),
-('public.elf_admin_humbug_image(p_id uuid)','056486e032222df365f80da14df520c0'),
-('public.elf_admin_humbug_list()','f7746ae572b078cbfb84b5fd23689577'),
-('public.elf_admin_humbug_status(p_id uuid, p_status text)','3f6a568dcc7b81df1aeafad96ef3b702'),
-('public.elf_fashion_editor(p_visit uuid, p_finish boolean)','14bc957864f7014c9abdf976d2bb4503'),
-('public.elf_humbug_submit(p_id uuid, p_message text, p_context jsonb, p_screenshot text)','a71693ac79b4547acd129c89512abbc5'),
-('public.elf_report_app_release(p_release text, p_mode text)','4ce25981fae53cdd85859d0af15ef604'),
-('public.elf_village_checkout(p_items jsonb, p_request uuid)','dfd6e635c38d6e3d7a0170415c7172e0'),
-('public.elf_village_directory()','84f3317f94d520e98f8570c4ceb4eadb'),
-('public.elf_village_gift_ack(p_ids uuid[])','abb0ea378a41946afda671f15b9d7d9f'),
-('public.elf_village_gift_inbox()','f586b2e1b3940261cde6ee08528d9f95'),
-('public.elf_village_gift_inventory()','edb9dc8e6633d44367ea2f1b8270c9e9'),
-('public.elf_village_gift_open(p_id uuid)','7fec9ebd9e5a401a53c6a716a205e4a2'),
-('public.elf_village_gift_quote(p_recipient uuid, p_item text, p_qty integer)','161ac60d9a94614743fdaaf0fe3dafae'),
-('public.elf_village_gift_send(p_recipient uuid, p_item text, p_qty integer, p_request uuid)','5a911b69ecd856f01cea621783ae0cc4'),
-('public.elf_village_gift_transfer(p_recipient uuid, p_item text, p_qty integer, p_request uuid)','2b31277d008e2b071dbaaa80486a256c'),
-('public.elf_village_gift_transfer_quote(p_recipient uuid, p_item text, p_qty integer)','5cfe041b9a39e0c99387fc6adfb64752'),
-('public.elf_village_gift_view(p_item text)','ce9bafe6227b9dae6c100448d4db19a3'),
-('public.elf_village_purchase(p_kind text, p_item text)','4a10c54974d140bfdbe130e786ffabe6'),
-('public.elf_village_save_cottage(p_design jsonb)','478221c5c8ab25fe4023c1ed226d1e93'),
-('public.elf_village_save_look(p_species text, p_appearance jsonb)','d908b08922f59063954fc4bbaa857dfc'),
-('public.elf_village_shop()','79d3674bf056b6eb62fd997ff946d93d'),
-('public.elf_village_shop_buy(p_item text, p_request uuid)','72edd20b011dd380b82d87e62ba7c448'),
-('public.elf_village_shop_equip(p_item text)','ca5b1cd5cc762aa9ff76dee6c542e921'),
-('public.elf_village_store()','88e7833e76658550e6d6a27b723f8f9b'),
-('public.elf_winter_companion_snow(p_target uuid, p_clear boolean)','086d8b7220da9aba086a60fc4455a9c8');
-INSERT INTO elf_release_expected VALUES
-('elf_admin_private.winter_awards(a uuid)','76c72cde6c022258e806e34ffc2c8191'),
-('elf_village_private.award_action(p_kind text, p_action text, p_id uuid, p_target uuid)','a882f9e0fca17f7e6f415c141a7aea29'),
-('elf_village_private.award_care_day(a uuid)','47d8ba48b4b4d32c34d69ba52a37f55d'),
-('elf_village_private.award_cottage_firsts(a uuid, d jsonb)','5eb25c5bdb830475c8294717ce27baff'),
-('elf_village_private.award_cottage_style(d jsonb, k text)','79ac52dc0762f101be2bce91aca7b569'),
-('elf_village_private.award_cottage_trigger()','fd87c6da712d201078aaca4f26ed4871'),
-('elf_village_private.award_first(a uuid, n integer)','ab1e6ea6508dd7136643b14d02a6e0eb'),
-('elf_village_private.award_metrics(a uuid)','f56182841b1fb8961d1667bde5ad4184'),
-('elf_village_private.award_pet_style(d jsonb)','3cfa2645852e556871d98cef2151dd18'),
-('elf_village_private.award_pet_trigger()','69af5483e9e2e8cef2e7f706f5b2e6fb'),
-('elf_village_private.award_snapshot(a uuid, k text)','d29b18a689656727ae9cc165298329ba'),
-('elf_village_private.award_spend(a uuid, n integer, retail boolean)','0c13828210bf1ce681d7530b4254925a'),
-('public.elf_village_award_action(p_kind text, p_action text, p_id uuid, p_target uuid)','6184be92b818269d5035c3f3baa33f34');
-DO $verify$
-DECLARE missing text;
-BEGIN
- SELECT string_agg(e.name, ', ') INTO missing FROM elf_release_expected e LEFT JOIN ( select n.nspname::text||'.'||p.proname::text||'('||pg_get_function_identity_arguments(p.oid)||')' as name,md5(pg_get_functiondef(p.oid)) as hash from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','elf_admin_private','elf_village_private') and p.prokind='f' ) actual USING(name) WHERE actual.hash IS DISTINCT FROM e.hash;
- IF missing IS NOT NULL THEN RAISE EXCEPTION 'Function parity failed: %',missing; END IF;
- IF (SELECT md5(pg_get_functiondef('public.begin_elf_race(integer)'::regprocedure))) IS DISTINCT FROM 'd0991f972c0a384727b9539f8e4a86e4' THEN RAISE EXCEPTION 'Live attempt/retry logic changed'; END IF;
- IF EXISTS(SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='elf_village_private' AND c.relkind IN ('r','p') AND NOT c.relrowsecurity) THEN RAISE EXCEPTION 'Village table without row security'; END IF;
- IF EXISTS(SELECT 1 FROM elf_release_before b FULL JOIN (select 'auth.users'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from auth.users t
-union all
-select 'public.profiles'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from public.profiles t
-union all
-select 'public.events'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from public.events t
-union all
-select 'public.race_attempts'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from public.race_attempts t
-union all
-select 'public.elf_family_members'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from public.elf_family_members t
-union all
-select 'public.elf_family_devices'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from public.elf_family_devices t
-union all
-select 'public.elf_family_pins'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from public.elf_family_pins t
-union all
-select 'elf_admin_private.snowball_wallets'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from elf_admin_private.snowball_wallets t
-union all
-select 'elf_admin_private.winter_credits'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from elf_admin_private.winter_credits t
-union all
-select 'elf_admin_private.winter_earned'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from elf_admin_private.winter_earned t
-union all
-select 'elf_admin_private.winter_shots'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from elf_admin_private.winter_shots t
-union all
-select 'elf_admin_private.winter_visits'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from elf_admin_private.winter_visits t
-union all
-select 'elf_admin_private.winter_outfits'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from elf_admin_private.winter_outfits t
-union all
-select 'elf_admin_private.winter_collection_reveals'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from elf_admin_private.winter_collection_reveals t) a USING(table_name) WHERE a.row_count IS DISTINCT FROM b.row_count OR a.fingerprint IS DISTINCT FROM b.fingerprint) THEN RAISE EXCEPTION 'Existing player/account/event/wallet data changed'; END IF;
-END $verify$;
-COMMIT;
-) then perform elf_village_private.award_first(a,6);end if;
+if exists(select 1 from jsonb_array_elements(coalesce(d->'decorations','[]'::jsonb)) e where e->>'key' ~ '^(star|bow|fairy|angel)(Red|Gold|Blue|Pink|Green|Silver|Purple)?$') then perform elf_village_private.award_first(a,6);end if;
 if exists(select 1 from jsonb_array_elements(coalesce(d->'decorations','[]'::jsonb)) e where e->>'key' ~ '^(treeWarm|treeMulti|treeLight)') or coalesce(d->'houseLighting','{}'::jsonb)<>'{}'::jsonb then perform elf_village_private.award_first(a,7);end if;
-if elf_village_private.award_cottage_style(d,'house')<>elf_village_private.award_cottage_style('{}'::jsonb,'house') then perform elf_village_private.award_first(a,8);end if;end$;
-create function elf_village_private.award_cottage_trigger() returns trigger language plpgsql security definer set search_path='' as $begin if tg_op='INSERT' or new.design is distinct from old.design then perform elf_village_private.award_cottage_firsts(new.player_id,new.design);end if;return new;end$;
+if elf_village_private.award_cottage_style(d,'house')<>elf_village_private.award_cottage_style('{}'::jsonb,'house') then perform elf_village_private.award_first(a,8);end if;end$$;
+create function elf_village_private.award_cottage_trigger() returns trigger language plpgsql security definer set search_path='' as $$begin if tg_op='INSERT' or new.design is distinct from old.design then perform elf_village_private.award_cottage_firsts(new.player_id,new.design);end if;return new;end$$;
 create trigger village_award_cottage_firsts after insert or update of design on elf_village_private.cottages for each row execute function elf_village_private.award_cottage_trigger();
-create function elf_village_private.award_pet_trigger() returns trigger language plpgsql security definer set search_path='' as $begin
+create function elf_village_private.award_pet_trigger() returns trigger language plpgsql security definer set search_path='' as $$begin
 if tg_op='INSERT' then perform elf_village_private.award_first(new.player_id,1);
 else
 if new.appearance->>'texture' is distinct from old.appearance->>'texture' then perform elf_village_private.award_first(new.player_id,2);perform elf_village_private.award_care_day(new.player_id);end if;
 if elf_village_private.award_pet_style(new.appearance) is distinct from elf_village_private.award_pet_style(old.appearance) and exists(select 1 from unnest(array['neck','dress','bodywear','eyewear']) k where coalesce(new.appearance->>k,'none')<>'none' and (new.appearance->>k is distinct from old.appearance->>k or new.appearance->>(case k when 'neck' then 'collar' when 'dress' then 'dressColor' when 'bodywear' then 'bodyColor' else 'glassesColor' end) is distinct from old.appearance->>(case k when 'neck' then 'collar' when 'dress' then 'dressColor' when 'bodywear' then 'bodyColor' else 'glassesColor' end))) then perform elf_village_private.award_first(new.player_id,4);end if;
-end if;return new;end$;
+end if;return new;end$$;
 create trigger village_award_pet_firsts after insert or update of appearance on elf_village_private.companions for each row execute function elf_village_private.award_pet_trigger();
-create function elf_village_private.award_action(p_kind text,p_action text,p_id uuid,p_target uuid default null) returns boolean language plpgsql security definer set search_path='' as $
+create function elf_village_private.award_action(p_kind text,p_action text,p_id uuid,p_target uuid default null) returns boolean language plpgsql security definer set search_path='' as $$
 declare a uuid:=elf_admin_private.winter_actor();s elf_village_private.award_editor_sessions%rowtype;current_style jsonb;changed boolean;
 begin if p_id is null then raise exception 'Invalid achievement session';end if;perform pg_advisory_xact_lock(hashtextextended(a::text,715));
 if p_kind in ('tree','house','petfashion') and p_action in ('begin','finish') then
@@ -2059,19 +1953,19 @@ elsif p_kind='visit' and p_action='record' then
 if p_target is null or p_target=a or not exists(select 1 from public.profiles where id=p_target and elf_admin_private.moderation_state(id)->>'status'='active') then return false;end if;
 insert into elf_village_private.award_activity(player_id,kind,activity_key,target) values(a,'visit',p_id::text,p_target) on conflict do nothing;perform elf_village_private.award_first(a,10);return true;
 elsif p_kind='care' and p_action in ('pet','eat','play') then
-if not exists(select 1 from elf_village_private.companions where player_id=a) then return false;end if;perform elf_village_private.award_care_day(a);if p_action='eat' then perform elf_village_private.award_first(a,3);end if;return true;end if;raise exception 'Invalid achievement action';end$;
-create function public.elf_village_award_action(p_kind text,p_action text,p_id uuid,p_target uuid default null) returns boolean language sql security invoker set search_path='' as $select elf_village_private.award_action(p_kind,p_action,p_id,p_target)$;
+if not exists(select 1 from elf_village_private.companions where player_id=a) then return false;end if;perform elf_village_private.award_care_day(a);if p_action='eat' then perform elf_village_private.award_first(a,3);end if;return true;end if;raise exception 'Invalid achievement action';end$$;
+create function public.elf_village_award_action(p_kind text,p_action text,p_id uuid,p_target uuid default null) returns boolean language sql security definer set search_path='' as $$select elf_village_private.award_action(p_kind,p_action,p_id,p_target)$$;
 revoke all on function elf_village_private.award_first(uuid,integer),elf_village_private.award_care_day(uuid),elf_village_private.award_spend(uuid,integer,boolean),elf_village_private.award_pet_style(jsonb),elf_village_private.award_cottage_style(jsonb,text),elf_village_private.award_snapshot(uuid,text),elf_village_private.award_cottage_firsts(uuid,jsonb),elf_village_private.award_cottage_trigger(),elf_village_private.award_pet_trigger(),elf_village_private.award_action(text,text,uuid,uuid),public.elf_village_award_action(text,text,uuid,uuid) from public,anon,authenticated;
-grant execute on function elf_village_private.award_action(text,text,uuid,uuid),public.elf_village_award_action(text,text,uuid,uuid) to authenticated;
+grant execute on function public.elf_village_award_action(text,text,uuid,uuid) to authenticated;
 -- Backfill only verifiable current facts; historical editor visits are not available.
 select elf_village_private.award_first(player_id,1) from elf_village_private.companions;
 select elf_village_private.award_cottage_firsts(player_id,design) from elf_village_private.cottages;
 insert into elf_village_private.award_activity(player_id,kind,activity_key,value) select sender,'spend','gift:'||id,cost from elf_village_private.player_gifts where cost>0 on conflict do nothing;
 select elf_village_private.award_first(sender,9) from elf_village_private.player_gifts where cost>0;
 select elf_village_private.award_first(player_id,9) from elf_village_private.shop_receipts;
-create function elf_village_private.award_metrics(a uuid) returns jsonb language sql stable security definer set search_path='' as $
+create function elf_village_private.award_metrics(a uuid) returns jsonb language sql stable security definer set search_path='' as $$
 with logs as (select * from elf_village_private.award_activity where player_id=a),care_days as (select distinct day from logs where kind='care'),islands as (select day,day-row_number() over(order by day)::integer as grp from care_days),streaks as (select count(*) as n from islands group by grp)
-select jsonb_build_object('tree',(select count(*) from logs where kind='tree'),'house',(select count(*) from logs where kind='house'),'petfashion',(select count(*) from logs where kind='petfashion'),'social',(select count(*) from logs where kind='visit'),'explore',(select count(distinct target) from logs where kind='visit'),'spender',coalesce((select sum(value) from logs where kind='spend'),0),'care',coalesce((select max(n) from streaks),0),'firsts',coalesce((select jsonb_agg(value order by value) from logs where kind='first'),'[]'::jsonb));$;
+select jsonb_build_object('tree',(select count(*) from logs where kind='tree'),'house',(select count(*) from logs where kind='house'),'petfashion',(select count(*) from logs where kind='petfashion'),'social',(select count(*) from logs where kind='visit'),'explore',(select count(distinct target) from logs where kind='visit'),'spender',coalesce((select sum(value) from logs where kind='spend'),0),'care',coalesce((select max(n) from streaks),0),'firsts',coalesce((select jsonb_agg(value order by value) from logs where kind='first'),'[]'::jsonb));$$;
 revoke all on function elf_village_private.award_metrics(uuid) from public,anon,authenticated;
 CREATE OR REPLACE FUNCTION public.elf_village_gift_send(p_recipient uuid, p_item text, p_qty integer, p_request uuid)
  RETURNS jsonb
@@ -2163,99 +2057,7 @@ begin
  if exists(select 1 from elf_village_private.shop_receipts where player_id=a and request_id=p_request) then return elf_village_private.shop_state(a);end if;
  ordinary:=p_items;
  for r in select j.key,j.value from jsonb_each(p_items) j where j.key like 'bundle:%' order by j.key collate "C" loop
- if not (bundle_defs ? r.key) or jsonb_typeof(r.value)<>'number' or r.value::text !~ '^[0-9]{1,2}
-CREATE TEMP TABLE elf_release_expected (name text PRIMARY KEY, hash text NOT NULL) ON COMMIT DROP;
-INSERT INTO elf_release_expected VALUES
-('elf_admin_private.companion_snow(p_target uuid, p_clear boolean)','1407b41657f3b25168049b1468acf775'),
-('elf_admin_private.fashion_editor(p_visit uuid, p_finish boolean)','157ad5c21a7902ccc18332cf9d2c9662'),
-('elf_admin_private.hq_v2_gift(p_player uuid, p_item text, p_qty integer, p_request uuid)','25d54c0fe77ac6b5e48bc03e6b307413'),
-('elf_admin_private.hq_v2_profile(p_player uuid)','6e7bc6d59326fec826e0fdc17e7d3604'),
-('elf_admin_private.hq_v2_versions()','c8f955b7b6c7363b27d803464f452966'),
-('elf_admin_private.humbug_image(p_id uuid)','e941bc9dbb8f5dfcbafc54bc131c88eb'),
-('elf_admin_private.humbug_list()','c79e9d1ac72a3e4d45b4806675d71539'),
-('elf_admin_private.humbug_status(p_id uuid, p_status text)','81fc1aea4eb8fe097b77ef115837a762'),
-('elf_admin_private.humbug_submit(p_id uuid, p_message text, p_context jsonb, p_screenshot text)','8371d0b4b1db7579fdfbc383d7758606'),
-('elf_admin_private.report_release(p_release text, p_mode text)','c7b83e73676cb114133ec43d164049a8'),
-('elf_admin_private.winter_outfit_trigger()','650994ae43c13aaa67cd4300bec446c3'),
-('elf_admin_private.winter_resolve(p_id uuid, p_hit jsonb)','23e10ebe7ba34eb382242d34793b96ee'),
-('elf_admin_private.winter_sync()','7d6cba7ad73ec1753174b9dc23d8a2ec'),
-('elf_village_private.check_elf_clothing_variant()','be2c740c26b96c9fcbf7caf92d5fba86'),
-('elf_village_private.companion_checkout_price(p_item text)','c3329bf55f3eb496ad603a92cd115914'),
-('elf_village_private.companion_item_colour_field(p text)','d32a7dfaa9eddb219014d0b7aefa8ff2'),
-('elf_village_private.companion_variant(p text, v text, c text)','8ca85195c9da4d9404affb4ef2dfed69'),
-('elf_village_private.elf_colour_field(p text)','e361d736c69c8fffebfb4c650ec52423'),
-('elf_village_private.gift_owned_available(a uuid, p_item text)','d026e62f2105f69f2b23aa1c1293b336'),
-('elf_village_private.gift_quote(a uuid, p_item text, p_qty integer)','c78f93c78db7b0e72d73cfb8290d9827'),
-('elf_village_private.grant_starter_collar()','549b020da1616b98e5a76df055b19cb8'),
-('elf_village_private.grant_starter_decorations(a uuid)','4c03b19a8f20c758d5f3624935dc7da7'),
-('elf_village_private.refill_adoptions()','ba27a5bcc7c62b1b7f985d5dcd3b81fe'),
-('elf_village_private.shop_state(a uuid)','8ffd11f0769ede660ee9c4ed2f831ead'),
-('elf_village_private.store_state(a uuid)','33b8f55bfb550b97973b62b422e1b4bd'),
-('public.elf_admin_hq_v2_gift(p_player uuid, p_item text, p_qty integer, p_request uuid)','7cff2d0e3fb8b05d2bae4d4b6efd34c9'),
-('public.elf_admin_hq_v2_profile(p_player uuid)','71630630e758cb3a94057fab9f4081b7'),
-('public.elf_admin_hq_v2_versions()','3d9a6c6fbb47e9d82639ad7129ee8f4b'),
-('public.elf_admin_humbug_image(p_id uuid)','056486e032222df365f80da14df520c0'),
-('public.elf_admin_humbug_list()','f7746ae572b078cbfb84b5fd23689577'),
-('public.elf_admin_humbug_status(p_id uuid, p_status text)','3f6a568dcc7b81df1aeafad96ef3b702'),
-('public.elf_fashion_editor(p_visit uuid, p_finish boolean)','14bc957864f7014c9abdf976d2bb4503'),
-('public.elf_humbug_submit(p_id uuid, p_message text, p_context jsonb, p_screenshot text)','a71693ac79b4547acd129c89512abbc5'),
-('public.elf_report_app_release(p_release text, p_mode text)','4ce25981fae53cdd85859d0af15ef604'),
-('public.elf_village_checkout(p_items jsonb, p_request uuid)','63ef62939998c66df118262f27b73839'),
-('public.elf_village_directory()','84f3317f94d520e98f8570c4ceb4eadb'),
-('public.elf_village_gift_ack(p_ids uuid[])','abb0ea378a41946afda671f15b9d7d9f'),
-('public.elf_village_gift_inbox()','f586b2e1b3940261cde6ee08528d9f95'),
-('public.elf_village_gift_inventory()','edb9dc8e6633d44367ea2f1b8270c9e9'),
-('public.elf_village_gift_open(p_id uuid)','7fec9ebd9e5a401a53c6a716a205e4a2'),
-('public.elf_village_gift_quote(p_recipient uuid, p_item text, p_qty integer)','161ac60d9a94614743fdaaf0fe3dafae'),
-('public.elf_village_gift_send(p_recipient uuid, p_item text, p_qty integer, p_request uuid)','2d85c24728fcb2bcb0052fe113dad2f7'),
-('public.elf_village_gift_transfer(p_recipient uuid, p_item text, p_qty integer, p_request uuid)','2b31277d008e2b071dbaaa80486a256c'),
-('public.elf_village_gift_transfer_quote(p_recipient uuid, p_item text, p_qty integer)','5cfe041b9a39e0c99387fc6adfb64752'),
-('public.elf_village_gift_view(p_item text)','ce9bafe6227b9dae6c100448d4db19a3'),
-('public.elf_village_purchase(p_kind text, p_item text)','87899b131cb6c08d62d388b9642ac885'),
-('public.elf_village_save_cottage(p_design jsonb)','478221c5c8ab25fe4023c1ed226d1e93'),
-('public.elf_village_save_look(p_species text, p_appearance jsonb)','d908b08922f59063954fc4bbaa857dfc'),
-('public.elf_village_shop()','79d3674bf056b6eb62fd997ff946d93d'),
-('public.elf_village_shop_buy(p_item text, p_request uuid)','37ffce86f0778e60a96a8c6c1639c0bb'),
-('public.elf_village_shop_equip(p_item text)','ca5b1cd5cc762aa9ff76dee6c542e921'),
-('public.elf_village_store()','88e7833e76658550e6d6a27b723f8f9b'),
-('public.elf_winter_companion_snow(p_target uuid, p_clear boolean)','086d8b7220da9aba086a60fc4455a9c8');
-DO $verify$
-DECLARE missing text;
-BEGIN
- SELECT string_agg(e.name, ', ') INTO missing FROM elf_release_expected e LEFT JOIN ( select n.nspname::text||'.'||p.proname::text||'('||pg_get_function_identity_arguments(p.oid)||')' as name,md5(pg_get_functiondef(p.oid)) as hash from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','elf_admin_private','elf_village_private') and p.prokind='f' ) actual USING(name) WHERE actual.hash IS DISTINCT FROM e.hash;
- IF missing IS NOT NULL THEN RAISE EXCEPTION 'Function parity failed: %',missing; END IF;
- IF (SELECT md5(pg_get_functiondef('public.begin_elf_race(integer)'::regprocedure))) IS DISTINCT FROM 'd0991f972c0a384727b9539f8e4a86e4' THEN RAISE EXCEPTION 'Live attempt/retry logic changed'; END IF;
- IF EXISTS(SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='elf_village_private' AND c.relkind IN ('r','p') AND NOT c.relrowsecurity) THEN RAISE EXCEPTION 'Village table without row security'; END IF;
- IF EXISTS(SELECT 1 FROM elf_release_before b FULL JOIN (select 'auth.users'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from auth.users t
-union all
-select 'public.profiles'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from public.profiles t
-union all
-select 'public.events'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from public.events t
-union all
-select 'public.race_attempts'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from public.race_attempts t
-union all
-select 'public.elf_family_members'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from public.elf_family_members t
-union all
-select 'public.elf_family_devices'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from public.elf_family_devices t
-union all
-select 'public.elf_family_pins'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from public.elf_family_pins t
-union all
-select 'elf_admin_private.snowball_wallets'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from elf_admin_private.snowball_wallets t
-union all
-select 'elf_admin_private.winter_credits'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from elf_admin_private.winter_credits t
-union all
-select 'elf_admin_private.winter_earned'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from elf_admin_private.winter_earned t
-union all
-select 'elf_admin_private.winter_shots'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from elf_admin_private.winter_shots t
-union all
-select 'elf_admin_private.winter_visits'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from elf_admin_private.winter_visits t
-union all
-select 'elf_admin_private.winter_outfits'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from elf_admin_private.winter_outfits t
-union all
-select 'elf_admin_private.winter_collection_reveals'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from elf_admin_private.winter_collection_reveals t) a USING(table_name) WHERE a.row_count IS DISTINCT FROM b.row_count OR a.fingerprint IS DISTINCT FROM b.fingerprint) THEN RAISE EXCEPTION 'Existing player/account/event/wallet data changed'; END IF;
-END $verify$;
-COMMIT;
- then raise exception 'Invalid bundle';end if;
+ if not (bundle_defs ? r.key) or jsonb_typeof(r.value)<>'number' or r.value::text !~ '^[0-9]{1,2}$' then raise exception 'Invalid bundle';end if;
  bundle_qty:=r.value::text::integer;
  if bundle_qty not between 1 and 20 then raise exception 'Invalid bundle quantity';end if;
  subtotal:=0;
@@ -2275,99 +2077,7 @@ COMMIT;
  ordinary:=ordinary-r.key;
  end loop;
  for r in select j.key,j.value,coalesce(c.price,elf_village_private.companion_checkout_price(j.key)) as price,coalesce(c.reusable,true) as reusable,c.item is null as companion from jsonb_each(ordinary) j left join elf_village_private.shop_catalog c on c.item=j.key and (c.category<>'clothes' or split_part(c.item,':',4)<>'') loop
- if r.price is null or jsonb_typeof(r.value)<>'number' or r.value::text !~ '^[0-9]{1,2}
-CREATE TEMP TABLE elf_release_expected (name text PRIMARY KEY, hash text NOT NULL) ON COMMIT DROP;
-INSERT INTO elf_release_expected VALUES
-('elf_admin_private.companion_snow(p_target uuid, p_clear boolean)','1407b41657f3b25168049b1468acf775'),
-('elf_admin_private.fashion_editor(p_visit uuid, p_finish boolean)','157ad5c21a7902ccc18332cf9d2c9662'),
-('elf_admin_private.hq_v2_gift(p_player uuid, p_item text, p_qty integer, p_request uuid)','25d54c0fe77ac6b5e48bc03e6b307413'),
-('elf_admin_private.hq_v2_profile(p_player uuid)','6e7bc6d59326fec826e0fdc17e7d3604'),
-('elf_admin_private.hq_v2_versions()','c8f955b7b6c7363b27d803464f452966'),
-('elf_admin_private.humbug_image(p_id uuid)','e941bc9dbb8f5dfcbafc54bc131c88eb'),
-('elf_admin_private.humbug_list()','c79e9d1ac72a3e4d45b4806675d71539'),
-('elf_admin_private.humbug_status(p_id uuid, p_status text)','81fc1aea4eb8fe097b77ef115837a762'),
-('elf_admin_private.humbug_submit(p_id uuid, p_message text, p_context jsonb, p_screenshot text)','8371d0b4b1db7579fdfbc383d7758606'),
-('elf_admin_private.report_release(p_release text, p_mode text)','c7b83e73676cb114133ec43d164049a8'),
-('elf_admin_private.winter_outfit_trigger()','650994ae43c13aaa67cd4300bec446c3'),
-('elf_admin_private.winter_resolve(p_id uuid, p_hit jsonb)','23e10ebe7ba34eb382242d34793b96ee'),
-('elf_admin_private.winter_sync()','7d6cba7ad73ec1753174b9dc23d8a2ec'),
-('elf_village_private.check_elf_clothing_variant()','be2c740c26b96c9fcbf7caf92d5fba86'),
-('elf_village_private.companion_checkout_price(p_item text)','c3329bf55f3eb496ad603a92cd115914'),
-('elf_village_private.companion_item_colour_field(p text)','d32a7dfaa9eddb219014d0b7aefa8ff2'),
-('elf_village_private.companion_variant(p text, v text, c text)','8ca85195c9da4d9404affb4ef2dfed69'),
-('elf_village_private.elf_colour_field(p text)','e361d736c69c8fffebfb4c650ec52423'),
-('elf_village_private.gift_owned_available(a uuid, p_item text)','d026e62f2105f69f2b23aa1c1293b336'),
-('elf_village_private.gift_quote(a uuid, p_item text, p_qty integer)','c78f93c78db7b0e72d73cfb8290d9827'),
-('elf_village_private.grant_starter_collar()','549b020da1616b98e5a76df055b19cb8'),
-('elf_village_private.grant_starter_decorations(a uuid)','4c03b19a8f20c758d5f3624935dc7da7'),
-('elf_village_private.refill_adoptions()','ba27a5bcc7c62b1b7f985d5dcd3b81fe'),
-('elf_village_private.shop_state(a uuid)','8ffd11f0769ede660ee9c4ed2f831ead'),
-('elf_village_private.store_state(a uuid)','33b8f55bfb550b97973b62b422e1b4bd'),
-('public.elf_admin_hq_v2_gift(p_player uuid, p_item text, p_qty integer, p_request uuid)','7cff2d0e3fb8b05d2bae4d4b6efd34c9'),
-('public.elf_admin_hq_v2_profile(p_player uuid)','71630630e758cb3a94057fab9f4081b7'),
-('public.elf_admin_hq_v2_versions()','3d9a6c6fbb47e9d82639ad7129ee8f4b'),
-('public.elf_admin_humbug_image(p_id uuid)','056486e032222df365f80da14df520c0'),
-('public.elf_admin_humbug_list()','f7746ae572b078cbfb84b5fd23689577'),
-('public.elf_admin_humbug_status(p_id uuid, p_status text)','3f6a568dcc7b81df1aeafad96ef3b702'),
-('public.elf_fashion_editor(p_visit uuid, p_finish boolean)','14bc957864f7014c9abdf976d2bb4503'),
-('public.elf_humbug_submit(p_id uuid, p_message text, p_context jsonb, p_screenshot text)','a71693ac79b4547acd129c89512abbc5'),
-('public.elf_report_app_release(p_release text, p_mode text)','4ce25981fae53cdd85859d0af15ef604'),
-('public.elf_village_checkout(p_items jsonb, p_request uuid)','63ef62939998c66df118262f27b73839'),
-('public.elf_village_directory()','84f3317f94d520e98f8570c4ceb4eadb'),
-('public.elf_village_gift_ack(p_ids uuid[])','abb0ea378a41946afda671f15b9d7d9f'),
-('public.elf_village_gift_inbox()','f586b2e1b3940261cde6ee08528d9f95'),
-('public.elf_village_gift_inventory()','edb9dc8e6633d44367ea2f1b8270c9e9'),
-('public.elf_village_gift_open(p_id uuid)','7fec9ebd9e5a401a53c6a716a205e4a2'),
-('public.elf_village_gift_quote(p_recipient uuid, p_item text, p_qty integer)','161ac60d9a94614743fdaaf0fe3dafae'),
-('public.elf_village_gift_send(p_recipient uuid, p_item text, p_qty integer, p_request uuid)','2d85c24728fcb2bcb0052fe113dad2f7'),
-('public.elf_village_gift_transfer(p_recipient uuid, p_item text, p_qty integer, p_request uuid)','2b31277d008e2b071dbaaa80486a256c'),
-('public.elf_village_gift_transfer_quote(p_recipient uuid, p_item text, p_qty integer)','5cfe041b9a39e0c99387fc6adfb64752'),
-('public.elf_village_gift_view(p_item text)','ce9bafe6227b9dae6c100448d4db19a3'),
-('public.elf_village_purchase(p_kind text, p_item text)','87899b131cb6c08d62d388b9642ac885'),
-('public.elf_village_save_cottage(p_design jsonb)','478221c5c8ab25fe4023c1ed226d1e93'),
-('public.elf_village_save_look(p_species text, p_appearance jsonb)','d908b08922f59063954fc4bbaa857dfc'),
-('public.elf_village_shop()','79d3674bf056b6eb62fd997ff946d93d'),
-('public.elf_village_shop_buy(p_item text, p_request uuid)','37ffce86f0778e60a96a8c6c1639c0bb'),
-('public.elf_village_shop_equip(p_item text)','ca5b1cd5cc762aa9ff76dee6c542e921'),
-('public.elf_village_store()','88e7833e76658550e6d6a27b723f8f9b'),
-('public.elf_winter_companion_snow(p_target uuid, p_clear boolean)','086d8b7220da9aba086a60fc4455a9c8');
-DO $verify$
-DECLARE missing text;
-BEGIN
- SELECT string_agg(e.name, ', ') INTO missing FROM elf_release_expected e LEFT JOIN ( select n.nspname::text||'.'||p.proname::text||'('||pg_get_function_identity_arguments(p.oid)||')' as name,md5(pg_get_functiondef(p.oid)) as hash from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','elf_admin_private','elf_village_private') and p.prokind='f' ) actual USING(name) WHERE actual.hash IS DISTINCT FROM e.hash;
- IF missing IS NOT NULL THEN RAISE EXCEPTION 'Function parity failed: %',missing; END IF;
- IF (SELECT md5(pg_get_functiondef('public.begin_elf_race(integer)'::regprocedure))) IS DISTINCT FROM 'd0991f972c0a384727b9539f8e4a86e4' THEN RAISE EXCEPTION 'Live attempt/retry logic changed'; END IF;
- IF EXISTS(SELECT 1 FROM pg_class c JOIN pg_namespace n ON n.oid=c.relnamespace WHERE n.nspname='elf_village_private' AND c.relkind IN ('r','p') AND NOT c.relrowsecurity) THEN RAISE EXCEPTION 'Village table without row security'; END IF;
- IF EXISTS(SELECT 1 FROM elf_release_before b FULL JOIN (select 'auth.users'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from auth.users t
-union all
-select 'public.profiles'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from public.profiles t
-union all
-select 'public.events'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from public.events t
-union all
-select 'public.race_attempts'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from public.race_attempts t
-union all
-select 'public.elf_family_members'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from public.elf_family_members t
-union all
-select 'public.elf_family_devices'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from public.elf_family_devices t
-union all
-select 'public.elf_family_pins'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from public.elf_family_pins t
-union all
-select 'elf_admin_private.snowball_wallets'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from elf_admin_private.snowball_wallets t
-union all
-select 'elf_admin_private.winter_credits'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from elf_admin_private.winter_credits t
-union all
-select 'elf_admin_private.winter_earned'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from elf_admin_private.winter_earned t
-union all
-select 'elf_admin_private.winter_shots'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from elf_admin_private.winter_shots t
-union all
-select 'elf_admin_private.winter_visits'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from elf_admin_private.winter_visits t
-union all
-select 'elf_admin_private.winter_outfits'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from elf_admin_private.winter_outfits t
-union all
-select 'elf_admin_private.winter_collection_reveals'::text as table_name, count(*) as row_count, md5(coalesce(string_agg(md5(to_jsonb(t)::text), '' order by md5(to_jsonb(t)::text)), '')) as fingerprint from elf_admin_private.winter_collection_reveals t) a USING(table_name) WHERE a.row_count IS DISTINCT FROM b.row_count OR a.fingerprint IS DISTINCT FROM b.fingerprint) THEN RAISE EXCEPTION 'Existing player/account/event/wallet data changed'; END IF;
-END $verify$;
-COMMIT;
- then raise exception 'Invalid item';end if;
+ if r.price is null or jsonb_typeof(r.value)<>'number' or r.value::text !~ '^[0-9]{1,2}$' then raise exception 'Invalid item';end if;
  qty:=r.value::text::integer;
  if qty<1 or qty>20 or (r.reusable and qty<>1) then raise exception 'Invalid quantity';end if;
  if r.companion then select case when exists(select 1 from elf_village_private.wardrobe where player_id=a and item=r.key) then 1 else 0 end into existing;else select coalesce((select quantity from elf_village_private.shop_inventory where player_id=a and item=r.key),0) into existing;end if;
@@ -2403,6 +2113,7 @@ AS $function$ declare m jsonb; begin
  return jsonb_build_object('metrics',m,'earned',coalesce((select jsonb_agg(jsonb_build_object('collection',collection,'milestone',milestone,'earned_at',earned_at,'shown_at',shown_at) order by collection,milestone) from elf_admin_private.winter_earned where player_id=a),'[]'::jsonb),'featured',(select jsonb_build_object('collection',collection,'milestone',milestone) from elf_admin_private.winter_featured where player_id=a));
 end $function$
 ;
+
 
 -- Release verification: all intended new/updated functions must equal the audited Workshop definitions.
 CREATE TEMP TABLE elf_release_expected (name text PRIMARY KEY, hash text NOT NULL) ON COMMIT DROP;
@@ -2441,25 +2152,40 @@ INSERT INTO elf_release_expected VALUES
 ('public.elf_fashion_editor(p_visit uuid, p_finish boolean)','14bc957864f7014c9abdf976d2bb4503'),
 ('public.elf_humbug_submit(p_id uuid, p_message text, p_context jsonb, p_screenshot text)','a71693ac79b4547acd129c89512abbc5'),
 ('public.elf_report_app_release(p_release text, p_mode text)','4ce25981fae53cdd85859d0af15ef604'),
-('public.elf_village_checkout(p_items jsonb, p_request uuid)','63ef62939998c66df118262f27b73839'),
+('public.elf_village_checkout(p_items jsonb, p_request uuid)', 'dfd6e635c38d6e3d7a0170415c7172e0'),
 ('public.elf_village_directory()','84f3317f94d520e98f8570c4ceb4eadb'),
 ('public.elf_village_gift_ack(p_ids uuid[])','abb0ea378a41946afda671f15b9d7d9f'),
 ('public.elf_village_gift_inbox()','f586b2e1b3940261cde6ee08528d9f95'),
 ('public.elf_village_gift_inventory()','edb9dc8e6633d44367ea2f1b8270c9e9'),
 ('public.elf_village_gift_open(p_id uuid)','7fec9ebd9e5a401a53c6a716a205e4a2'),
 ('public.elf_village_gift_quote(p_recipient uuid, p_item text, p_qty integer)','161ac60d9a94614743fdaaf0fe3dafae'),
-('public.elf_village_gift_send(p_recipient uuid, p_item text, p_qty integer, p_request uuid)','2d85c24728fcb2bcb0052fe113dad2f7'),
+('public.elf_village_gift_send(p_recipient uuid, p_item text, p_qty integer, p_request uuid)', '5a911b69ecd856f01cea621783ae0cc4'),
 ('public.elf_village_gift_transfer(p_recipient uuid, p_item text, p_qty integer, p_request uuid)','2b31277d008e2b071dbaaa80486a256c'),
 ('public.elf_village_gift_transfer_quote(p_recipient uuid, p_item text, p_qty integer)','5cfe041b9a39e0c99387fc6adfb64752'),
 ('public.elf_village_gift_view(p_item text)','ce9bafe6227b9dae6c100448d4db19a3'),
-('public.elf_village_purchase(p_kind text, p_item text)','87899b131cb6c08d62d388b9642ac885'),
+('public.elf_village_purchase(p_kind text, p_item text)', '4a10c54974d140bfdbe130e786ffabe6'),
 ('public.elf_village_save_cottage(p_design jsonb)','478221c5c8ab25fe4023c1ed226d1e93'),
 ('public.elf_village_save_look(p_species text, p_appearance jsonb)','d908b08922f59063954fc4bbaa857dfc'),
 ('public.elf_village_shop()','79d3674bf056b6eb62fd997ff946d93d'),
-('public.elf_village_shop_buy(p_item text, p_request uuid)','37ffce86f0778e60a96a8c6c1639c0bb'),
+('public.elf_village_shop_buy(p_item text, p_request uuid)', '72edd20b011dd380b82d87e62ba7c448'),
 ('public.elf_village_shop_equip(p_item text)','ca5b1cd5cc762aa9ff76dee6c542e921'),
 ('public.elf_village_store()','88e7833e76658550e6d6a27b723f8f9b'),
 ('public.elf_winter_companion_snow(p_target uuid, p_clear boolean)','086d8b7220da9aba086a60fc4455a9c8');
+INSERT INTO elf_release_expected (name, hash) VALUES
+('elf_admin_private.winter_awards(a uuid)', '76c72cde6c022258e806e34ffc2c8191'),
+('elf_village_private.award_action(p_kind text, p_action text, p_id uuid, p_target uuid)', 'a882f9e0fca17f7e6f415c141a7aea29'),
+('elf_village_private.award_care_day(a uuid)', '47d8ba48b4b4d32c34d69ba52a37f55d'),
+('elf_village_private.award_cottage_firsts(a uuid, d jsonb)', '5eb25c5bdb830475c8294717ce27baff'),
+('elf_village_private.award_cottage_style(d jsonb, k text)', '79ac52dc0762f101be2bce91aca7b569'),
+('elf_village_private.award_cottage_trigger()', 'fd87c6da712d201078aaca4f26ed4871'),
+('elf_village_private.award_first(a uuid, n integer)', 'ab1e6ea6508dd7136643b14d02a6e0eb'),
+('elf_village_private.award_metrics(a uuid)', 'f56182841b1fb8961d1667bde5ad4184'),
+('elf_village_private.award_pet_style(d jsonb)', '3cfa2645852e556871d98cef2151dd18'),
+('elf_village_private.award_pet_trigger()', '69af5483e9e2e8cef2e7f706f5b2e6fb'),
+('elf_village_private.award_snapshot(a uuid, k text)', 'd29b18a689656727ae9cc165298329ba'),
+('elf_village_private.award_spend(a uuid, n integer, retail boolean)', '0c13828210bf1ce681d7530b4254925a'),
+('public.elf_village_award_action(p_kind text, p_action text, p_id uuid, p_target uuid)', '0ab6f2e9737aa6e1bbb4a6c8fe4324bd');
+
 DO $verify$
 DECLARE missing text;
 BEGIN

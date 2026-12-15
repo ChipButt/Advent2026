@@ -22,3 +22,6 @@ Earlier candidate test results are not proof for the current head. No Live schem
 - Workshop candidate `165248a86e9373fca6d81e534b923989a6bfe838`: generated 98 V7 badge SVGs from the approved catalogue, preserved all 53 prior award identities, and added 45 new village awards.
 - Workshop-only migration applied; rollback rehearsal verified new cumulative metrics, distinct visits, care streaks, independent firsts and earned records. The ordered Live migration now includes this exact migration before the final function and existing-data preservation checks, with 17 award-related function hashes checked. The amended full Live package requires a fresh disposable rehearsal before approval. No Live writes.
 - Browser deployment/real interaction verification remains required; no claim of complete authenticated acceptance.
+
+
+V7 follow-up: authenticated rollback test passed (cottage save/session idempotency, visit deduplication, self-visit rejection, pet care and first-award unlock). The release migration uses the tested actor-scoped security-definer RPC, with private helper execution revoked. SQL dollar quotes preserved and all 17 audited function hashes updated. Full amended ordered release must be rehearsed before Live approval; no Live changes made.
