@@ -25,7 +25,7 @@ const charm=pet.slice(pet.indexOf('function charm(x,y)'),pet.indexOf('function d
 const start=pet.indexOf("else if(accessoryOnly==='neck'){");
 const end=pet.indexOf(" });return;",start);
 const block=pet.slice(start+"else ".length,end);
-const canvasHelpers=String.raw
+const canvasHelpers=
 "'use strict';\nconst canvas=document.createElement('canvas');canvas.width=360;canvas.height=360;const ctx=canvas.getContext('2d');let custom={neck:'heart',collar:'red'},accessoryOnly='neck',neckColors=['#ed7075','#c73346','#942c3a'],species='husky',t=0,wag=0,shaking=false;\nfunction local(x,y,s,a,f,fn){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.scale(s*f,s);fn();ctx.restore();}\nfunction grad(y0,y1,cs){const g=ctx.createLinearGradient(0,y0,0,y1);cs.forEach((c,i)=>g.addColorStop(i/(cs.length-1),c));return g;}\nfunction path(d,fill,stroke='#35313b',line=1.65){const p=new Path2D(d);if(fill){ctx.fillStyle=fill;ctx.fill(p);}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke(p);}}\nfunction ellipse(x,y,rx,ry,fill,stroke=null,line=1.65){ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=line;ctx.stroke()}}\n";
 
 const companionItems=await page.evaluate(({src,keys})=>{
