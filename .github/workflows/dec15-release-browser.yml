@@ -1,4 +1,4 @@
-name: Workshop tour visual regression
+name: General Store product hero verification
 on:
   push:
     branches: [qa/dec15-browser-check]
@@ -14,20 +14,20 @@ jobs:
           node-version: '22'
       - run: npm install playwright
       - run: npx playwright install --with-deps chromium
-      - name: Verify every visible tour illustration and nested frame
+      - name: Verify actual catalogue art and working department buttons
         run: |
           node --input-type=module <<'JS'
           import { chromium } from 'playwright';
           import assert from 'node:assert/strict';
           const base='https://elflympics-workshop-2026.pages.dev/';
-          const expected='819596124c4aa81e7d973f10451cf2f66c214ae6';
+          const expected='88b28dfd4f93ed33e2f65bd9e5fe22d819c408bb';
           let release;
-          for(let n=0;n<30;n++){
+          for(let n=0;n<40;n++){
             release=await fetch(base+'release.json?qa='+Date.now(),{cache:'no-store'}).then(r=>r.json());
             if(release.release===expected)break;
             await new Promise(r=>setTimeout(r,2000));
           }
-          assert.equal(release.release,expected,'Check actual deployed revision');
+          assert.equal(release.release,expected);
           const browser=await chromium.launch({headless:true});
           try{
             for(const viewport of [{width:390,height:844},{width:1440,height:900}]){
@@ -35,52 +35,38 @@ jobs:
               const errors=[];
               page.on('pageerror',e=>errors.push(e.message));
               await page.goto(base+'?preview-update=1',{waitUntil:'domcontentloaded'});
-              await page.locator('#judgeIntroNext').waitFor({state:'visible'});
-              for(let i=0;i<17;i++){
-                const button=page.locator('#judgeIntroNext');
-                const root=page.locator('#introFeatureCard');
-                const expectedVisual=[1,2,3,4,5,6,7,8,9,10,11,12,13,14,15].includes(i);
-                if(expectedVisual){
-                  const frame=root.locator('iframe').first();
-                  await frame.waitFor({state:'visible',timeout:15000});
-                  const inner=frame.contentFrame();
-                  if(i===1||i===8){
-                    await inner.frameLocator('iframe[title="Adoption Center"]').locator('.resident-card').first().waitFor({state:'visible',timeout:25000});
-                  }else if(i===9){
-                    const care=inner.frameLocator('iframe[title="My Companion"]');
-                    await care.locator('.care-name-row strong').filter({hasText:'Flurry'}).waitFor({state:'visible',timeout:25000});
-                    await care.locator('#stage canvas').first().waitFor({state:'visible'});
-                    await care.locator('#custom-tabs').waitFor({state:'visible'});
-                  }else if(i===5){
-                    await inner.locator('.navigation[data-level="group"]').waitFor({state:'visible',timeout:15000});
-                    await inner.getByText('Wardrobe',{exact:true}).count();
-                  }else if(i===11){
-                    await inner.locator('#cottageGifts .gift-sender').first().waitFor({state:'visible'});
-                    assert.equal(await inner.locator('#cottageGifts .gift-sender').count(),2);
-                  }else if(i===13){
-                    await inner.locator('.daily-gift-card').waitFor({state:'visible'});
-                    assert.match(await inner.locator('.daily-gift-card').innerText(),/3 snowballs added/);
-                  }else if(i===14){
-                    await inner.locator('#elfAwardsEntry').waitFor({state:'visible'});
-                  }else if(i===15){
-                    await inner.locator('#elfGuideTraining').waitFor({state:'visible'});
-                    await inner.locator('#elfGuideHelp').waitFor({state:'visible'});
-                  }else{
-                    await inner.locator('body').waitFor({state:'visible'});
-                    await page.waitForTimeout(700);
+              const next=page.locator('#judgeIntroNext');
+              await next.waitFor({state:'visible'});
+              await next.click();await next.click();
+              const inner=page.frameLocator('#introFeatureCard iframe').first();
+              const cards=inner.locator('.shop-department-hero');
+              await cards.first().waitFor({state:'visible',timeout:25000});
+              assert.equal(await cards.count(),3);
+              for(const dep of ['decorations','clothing','accessories']){
+                const card=inner.locator('.shop-department-hero[data-department="'+dep+'"]');
+                const items=card.locator('.department-product');
+                assert.equal(await items.count(),5,'five actual products '+dep);
+                if(dep==='accessories'){
+                  for(let i=0;i<5;i++){
+                    await items.nth(i).locator('img').evaluate(img=>new Promise((resolve,reject)=>{
+                      if(img.complete&&img.naturalWidth>0){resolve();return;}
+                      const t=setTimeout(()=>reject(Error('accessory image not rendered')),35000);
+                      img.addEventListener('load',()=>{clearTimeout(t);resolve();},{once:true});
+                    }));
                   }
-                  for(const child of page.frames().slice(1)){
-                    const txt=await child.locator('body').innerText().catch(()=> '');
-                    assert(!/This is a read-only tour|Try again|Village connection timed out|Model unavailable|Opening your village…/.test(txt),'Error/loading state on slide '+(i+1)+': '+txt.slice(0,200));
-                  }
-                }
-                const box=await button.boundingBox();
-                assert(box&&box.y>=0&&box.y+box.height<=viewport.height,'Next fits slide '+i);
-                console.log('PASS '+viewport.width+' slide '+(i+1)+(expectedVisual?' — visual rendered':''));
-                if(i<16)await button.click();
+                }else assert.equal(await items.locator('svg').count(),5);
+                const art=await card.locator('.department-montage').boundingBox();
+                assert(art.width>0&&art.height>0);
+                console.log('PASS '+viewport.width+' '+dep+' — '+JSON.stringify(await items.evaluateAll(nodes=>nodes.map(n=>n.dataset.product))));
               }
+              await page.screenshot({path:'store-'+viewport.width+'.png'});
               assert.deepEqual(errors,[]);
               await page.close();
             }
           }finally{await browser.close();}
           JS
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: general-store-hero-check
+          path: store-*.png
