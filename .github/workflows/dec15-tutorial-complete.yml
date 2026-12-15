@@ -1,0 +1,127 @@
+name: Tutorial closing and cottage guide regression
+on:
+  push:
+    branches: [qa/dec15-tutorial-complete]
+permissions:
+  contents: read
+jobs:
+  tutorial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright && npx playwright install chromium
+      - name: Check tutorial and normal practice isolation
+        run: |
+          node -e "require('./build-tutorials.cjs')()"
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+          const root=process.cwd(),origin='https://elflympics-workshop-2026.pages.dev';
+          for(const mode of ['tutorial','practice','official']){
+            const page=await browser.newPage({viewport:{width:390,height:844}});
+            let writes=0,day=14;
+            page.on('pageerror',e=>console.log('PAGE ERROR '+e.message));
+            await page.route('**/*',async route=>{
+              const req=route.request(),u=new URL(req.url());
+              if(req.method()!=='GET'&&req.method()!=='HEAD'){writes++;return route.abort();}
+              if(u.origin!==origin)return route.abort();
+              if(u.pathname==='/qa-harness'){
+                const query='elfManaged=1&elfMode='+(mode==='official'?'official':'practice')+'&elfRaceDate=2026-12-'+String(day).padStart(2,'0')+(mode==='practice'?'':'&elfLearn=1&learnToken=qa');
+                return route.fulfill({contentType:'text/html',body:'<style>iframe{width:375px;height:780px;border:0}</style><script>window.messages=[];addEventListener("message",e=>messages.push(e.data));window.resume=()=>document.querySelector("iframe").contentWindow.postMessage({type:"elf-learn-resume",learnToken:"qa"},location.origin)</script><iframe sandbox="allow-scripts allow-same-origin" src="/games/fourfold/index.html?'+query+'"></iframe>'});
+              }
+              let file=path.resolve(root,'.'+decodeURIComponent(u.pathname));
+              if(!file.startsWith(root+path.sep))return route.abort();
+              if(fs.existsSync(file)&&fs.statSync(file).isDirectory())file=path.join(file,'index.html');
+              if(!fs.existsSync(file))return route.fulfill({status:404,body:'not found'});
+              const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.json':'application/json'};
+              return route.fulfill({path:file,contentType:mime[path.extname(file)]||'application/octet-stream'});
+            });
+            await page.goto(origin+'/qa-harness');
+            const frame=page.frameLocator('iframe'),cross=frame.locator('.tile.locked:has(.crossPreview)').first();
+            await frame.locator('.tile').first().waitFor();
+            for(let i=0;i<24&&!(await cross.count());i++){day=i+1;await page.reload();await frame.locator('.tile').first().waitFor();}
+            await cross.waitFor({timeout:5000});
+            if(mode==='tutorial')await page.waitForFunction(()=>messages.some(m=>m.id==='intro'));
+            await cross.click();
+            if(mode==='tutorial'){
+              const wait=id=>page.waitForFunction(id=>messages.some(m=>m.id===id),id,{timeout:12000});
+              await wait('cross-1-explain');
+              await page.evaluate(()=>resume());
+              await wait('cross-1-answer');
+              const text=await page.evaluate(()=>messages.find(m=>m.id==='cross-1-answer').text);
+              const word=text.match(/the answer is ([A-Z]+)\./)[1];
+              assert(word.length>=3);
+              assert(await frame.locator('#miniSubmit').isDisabled());
+              const input=frame.locator('.crossSquare.active .crossInput').first();
+              await input.click();
+              await page.keyboard.type(word.slice(0,-1),{delay:80});
+              assert(await frame.locator('#miniSubmit').isDisabled());
+              assert(await frame.locator('.crossGuide').textContent().then(t=>t.includes(word)));
+              await page.keyboard.type(word.slice(-1));
+              await wait('cross-1-reveal');
+              assert(await frame.locator('#miniSubmit').isEnabled());
+              assert.equal(await frame.locator('.crossInput').evaluateAll(els=>els.every(e=>/^[A-Z]$/.test(e.value))),true);
+              await frame.locator('#miniSubmit').click();
+              await frame.locator('#miniOverlay').waitFor({state:'hidden'});
+              assert.equal(await frame.locator('#notice').textContent().then(t=>t.includes('Word revealed')),true);
+              console.log('PASS tutorial: exact first answer, typed by player, auto-fill, correctly revealed');
+            }else{
+              assert.equal(await page.frames()[1].evaluate(()=>!!window.ElfLearn),false);
+              assert(await frame.locator('#miniSubmit').isEnabled());
+              assert.equal(await frame.locator('.crossInput').evaluateAll(els=>els.every(e=>!e.value)),true);
+              await frame.locator('#miniSubmit').click();
+              assert(await frame.locator('#miniOverlay').isVisible());
+              console.log('PASS '+mode+': blank grid, no tutorial, incomplete answers rejected');
+            }
+            assert.equal(writes,0);
+            await page.close();
+          }
+          await browser.close();
+          JS
+          node --input-type=module <<'JS'
+          import {chromium} from 'playwright';
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+          const origin='https://elflympics-workshop-2026.pages.dev',learn=fs.readFileSync('games/shared/learn.js','utf8'),guide=fs.readFileSync('assets/elflympics-ui/elf-guide.js','utf8');
+          const page=await browser.newPage({viewport:{width:390,height:844}});
+          const testMarkup='<script>window.messages=[];addEventListener("message",e=>messages.push(e.data));window.resume=()=>document.querySelector("iframe").contentWindow.postMessage({type:"elf-learn-resume",learnToken:"qa"},location.origin)</script><iframe style="width:375px;height:700px" src="/game?elfLearn=1&elfManaged=1&elfMode=practice&learnToken=qa"></iframe>';
+          const gameMarkup='<button id="move">Move</button><script src="/learn.js"></script><script>let moves=0;document.querySelector("#move").onclick=()=>moves++;ElfLearn.watch("Opening",({cue,seen,wrapUp})=>{if(!seen.has("core")){cue("core","Core lesson");return;}wrapUp({required:["core"],all:["core"],progress:()=>moves});});</script>';
+          await page.route('**/*',r=>{const u=new URL(r.request().url());return r.fulfill({contentType:u.pathname==='/learn.js'?'text/javascript':'text/html',body:u.pathname==='/learn.js'?learn:u.pathname==='/game'?gameMarkup:testMarkup});});
+          await page.goto(origin+'/harness');
+          await page.waitForFunction(()=>messages.some(m=>m.id==='intro'));await page.evaluate(()=>resume());
+          await page.waitForFunction(()=>messages.some(m=>m.id==='core'));await page.evaluate(()=>resume());
+          await page.waitForTimeout(1000);
+          const btn=page.frameLocator('iframe').locator('#move');
+          for(let i=0;i<2;i++){await btn.click();await page.waitForTimeout(1100);}
+          assert.equal(await page.evaluate(()=>messages.some(m=>m.type==='elf-learn-complete')),false);
+          await btn.click();await page.waitForFunction(()=>messages.some(m=>m.type==='elf-learn-complete'),{},{timeout:7000});
+          assert.match(await page.evaluate(()=>messages.find(m=>m.type==='elf-learn-complete').text),/Practice before attempting the main event/);
+          console.log('PASS closing phase: waits for three further state changes, then practice recommendation');
+          await page.close();
+          const cottage=await browser.newPage({viewport:{width:390,height:844}});
+          const main='<style>#villageView iframe{width:350px;height:500px}#elfGuidePanel{position:fixed;bottom:0;z-index:10}button{padding:8px}</style><button id="elfGuideHelp">?</button><button id="elfGuideTraining"></button><dialog id="eventDialog"><div id="entryHow"></div></dialog><div class="bottom-nav"><button class="active" data-nav="home">Home</button><button data-nav="village">Village</button></div><section id="villageView"><iframe src="/own"></iframe></section><script>const expandedFeatures=true;document.querySelector("[data-nav=village]").onclick=()=>{document.querySelector("#villageView iframe").src="/map"};</script><script src="/guide.js"></script>';
+          const own='<h1 id="title">My Cottage</h1><div id="overview"><div id="garden">My garden</div></div>';
+          const map='<h1 id="title">Village</h1><button data-destination="accommodation" onclick="location.href=\'/directory\'">Players’ Accommodation</button>';
+          const directory='<h1 id="title">Players’ Accommodation</h1><div id="villageContent"><button class="accommodation-tile" onclick="location.href=\'/guest\'">Another elf</button></div>';
+          const guest='<h1 id="title">Another elf’s Cottage</h1><div id="overview"><div id="garden"><button data-zone="snow" onclick="location.href=\'/arena\'">Snow mound</button></div></div>';
+          const arena='<h1 id="title">Snowball Arena</h1><div id="focusView" data-zone="snow"><iframe id="gameFrame" src="/aim"></iframe></div>';
+          await cottage.route('**/*',r=>{const u=new URL(r.request().url()),docs={'/':main,'/own':own,'/map':map,'/directory':directory,'/guest':guest,'/arena':arena,'/aim':'<button id="launch">Snowball</button>','/guide.js':guide};return r.fulfill({contentType:u.pathname==='/guide.js'?'text/javascript':'text/html',body:docs[u.pathname]||''});});
+          await cottage.goto(origin+'/');
+          const help=cottage.locator('#elfGuideHelp'),frame=cottage.frameLocator('#villageView iframe'),panel=cottage.locator('#elfGuidePanel');
+          await frame.locator('#title').waitFor();await help.click();
+          await panel.getByRole('button',{name:'Challenge a competitor',exact:true}).click();
+          await cottage.locator('[data-nav=village]').click();await frame.locator('[data-destination=accommodation]').click();await frame.locator('.accommodation-tile').click();await frame.locator('[data-zone=snow]').waitFor();
+          await frame.locator('[data-zone=snow]').click();await panel.getByText(/crosshair appears just above/).waitFor();await panel.getByRole('button',{name:'End walkthrough'}).click();
+          await help.click();await panel.getByRole('button',{name:'How to throw snowballs',exact:true}).waitFor();
+          await help.click();await cottage.locator('#villageView iframe').evaluate(e=>e.src='/guest');await frame.locator('#overview').waitFor();await help.click();await panel.getByRole('button',{name:'Challenge this competitor',exact:true}).waitFor();
+          console.log('PASS cottage menus: own, visitor and arena guide navigation');
+          await browser.close();
+          JS
