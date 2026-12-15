@@ -46,5 +46,26 @@ jobs:
               assert.deepEqual(errors,[],'No uncaught browser errors');
               await page.close();
             }
+            const games=['north-pole-pizzeria','jigsaw','tiny-ski-run','word-salad','santa-invaders','christmas-potion-sort','snowy-sweets','workshop-watch','christmas-dash','bridgebound','snowball-knockdown','festive-blocks','santas-sorting-shift','fourfold','snowy-crossing','santas-arrow-escape','block-breaker','snow-shoveller','gift-bubble-shooter','santa-letter-sort','chimney-drop-in','present-stack','shift-in-maze','christmas-village-hunt/v4.html'];
+            const outcomes=await Promise.all(games.map(async (game,i)=>{
+              const page=await browser.newPage({viewport:{width:390,height:844}});
+              try{
+                await page.route(base+'qa-tutorial-harness',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><html><body></body></html>'}));
+                await page.goto(base+'qa-tutorial-harness');
+                const p=new URLSearchParams({elfLearn:'1',learnToken:String(i+1),elfManaged:'1',elfMode:'practice',elfWorkshop:'1',elfRaceDate:'2026-12-15',elfTouchGuard:'2',sweetsBuild:'19-all-challenges',mazeBuild:'treasure-long-move-v4',elfGameBuild:game.includes('village-hunt')?'village-maps-v8':game==='word-salad'?'touch-2':game==='chimney-drop-in'?'chimney-v3':''});
+                const src=base+'games/'+game+(game.endsWith('.html')?'':'/')+'?'+p;
+                const outcome=await page.evaluate(({src,token})=>new Promise(resolve=>{
+                  const frame=document.createElement('iframe');
+                  frame.style.cssText='width:390px;height:844px;border:0';
+                  let done=false;const finish=value=>{if(done)return;done=true;clearTimeout(timer);resolve(value);};
+                  const timer=setTimeout(()=>finish('no ready event'),30000);
+                  window.addEventListener('message',e=>{if(e.source!==frame.contentWindow||e.origin!==location.origin||e.data?.learnToken!==token)return;if(e.data.type==='elf-learn-ready'||e.data.type==='elf-learn-cue')finish('ready');else if(e.data.type==='elf-learn-error')finish('error: '+e.data.text);});
+                  frame.src=src;document.body.append(frame);
+                }),{src,token:String(i+1)});
+                return {game,outcome};
+              }catch(e){return {game,outcome:e.message};}finally{await page.close();}
+            }));
+            for(const r of outcomes)console.log('TUTORIAL '+r.game+': '+r.outcome);
+            assert(outcomes.every(r=>r.outcome==='ready'),JSON.stringify(outcomes.filter(r=>r.outcome!=='ready')));
           } finally {await browser.close();}
           JS
