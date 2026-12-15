@@ -3306,7 +3306,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
   $('mazeSound').addEventListener('click',function(){soundOn=!soundOn;try{localStorage.setItem('elf-maze-sound',soundOn?'on':'off')}catch(e){}updateMazeSound();mazeTone(660)});
   $('mazeHelp').addEventListener('click',function(){closeMenu();if(launch.get('elfManaged')==='1'&&window.parent!==window)window.parent.postMessage({type:'elflympics-how-to',game:'shift-in-maze'},location.origin);else $('gameMenu').classList.toggle('showRules',true),openMenu()});updateMazeSound();
   $('homeBtn').addEventListener('click',function(){resetSession(true);location.href='index.html'});
-  $('soloMode').addEventListener('click',function(){populatePlayerSelect('soloPlayer');showView('soloSetup')});
+  $('soloMode').addEventListener('click',function(){populatePlayerSelect('soloPlayer');if(window.ElfLearn){var count=launch.get('relics'),skill=launch.get('ai');if(['3','4','5'].includes(count))$('soloTargetCount').value=count;if(['easy','medium','hard'].includes(skill))document.querySelectorAll('[data-ai-skill-group="solo"] .difficultyChoice').forEach(function(b){b.classList.toggle('selected',b.dataset.value===skill);b.setAttribute('aria-pressed',String(b.dataset.value===skill))});}showView('soloSetup')});
   $('passMode').addEventListener('click',function(){mode='local';renderPlayerPicker();showView('passSetup')});
   $('multiMode').addEventListener('click',function(){showView('multiRole')});
   document.querySelectorAll('[data-view-target]').forEach(function(b){b.addEventListener('click',function(){showView(b.dataset.viewTarget)})});

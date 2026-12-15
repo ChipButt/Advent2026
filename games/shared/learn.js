@@ -27,7 +27,7 @@ window.setTimeout=(fn,ms,...args)=>schedule(fn,ms,false,args);window.setInterval
 window.clearTimeout=window.clearInterval=id=>{if(!timers.delete(id)){clearTimer(id);clearIntervalReal(id);}};
 interval(()=>{if(paused||ended)return;const t=now();for(const [id,rec] of Array.from(timers)){if(paused||ended)break;if(rec.due>t||!timers.has(id))continue;if(rec.repeat)rec.due=t+rec.ms;else timers.delete(id);try{rec.fn(...rec.args);}catch(e){timeout(()=>{throw e;},0);}}},8);
 const activePointers=new Set(),heldKeys=new Set();
-window.addEventListener('pointerdown',e=>{if(e.isTrusted&&!paused)activePointers.add(e.pointerId);},true);
+window.addEventListener('pointerdown',e=>{if(e.isTrusted&&!paused){activePointers.add(e.pointerId);if(highlightSource&&typeof highlightSource!=='function')clearHighlight();}},true);
 for(const type of ['pointerup','pointercancel','lostpointercapture'])window.addEventListener(type,e=>activePointers.delete(e.pointerId),true);
 window.addEventListener('keydown',e=>{if(!paused&&!e.target?.closest?.('input,textarea,select,[contenteditable=true]'))heldKeys.add(e.code||e.key);},true);
 window.addEventListener('keyup',e=>heldKeys.delete(e.code||e.key),true);
