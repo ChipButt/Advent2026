@@ -13,7 +13,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save playwright && npx playwright install chromium webkit
+      - run: npm install --no-save playwright && npx playwright install --with-deps chromium webkit
       - name: Build and verify coverage
         run: |
           node -e "require('./build-touch-guard.cjs')()"
@@ -25,7 +25,7 @@ jobs:
           const covered=files.filter(p=>fs.readFileSync(p,'utf8').includes('player-touch-guard.js?v='));
           const games=covered.filter(p=>/^games\/[^/]+\/.*\.html$/.test(p));
           console.log('Covered '+covered.length+' screens; '+games.length+' game HTML pages');
-          console.log(covered.filter(p=>p.startsWith('assets/')).join('\n'));
+          console.log(covered.filter(p=>p.startsWith('assets/')).join('\n'));console.log('Uncovered: '+files.filter(p=>!covered.includes(p)).join(', '));
           assert(games.length>=24);
           for(const p of covered){const html=fs.readFileSync(p,'utf8');assert(html.includes('maximum-scale=1, user-scalable=no'));}
           JS
