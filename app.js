@@ -1951,6 +1951,7 @@ function showIntroPage(){
  const active=villageReleaseTour?.slides||releaseIntro?.slides||creatorIntroSlides||introLines;
  const [judge,side,copy,visual]=active[introPage];
  const withVisual=!!visual;
+ $("introOpeningBrand").hidden=introPage!==0;
  introStage.dataset.tutorial="false";introStage.dataset.longSpeech=String(!releaseIntro&&(introPage===0||introPage===1||introPage===7));
  introStage.dataset.releaseAnnouncement=String(!!releaseIntro||!!villageReleaseTour);introStage.dataset.releaseOpening=String((!!releaseIntro||!!villageReleaseTour)&&introPage===0);introStage.dataset.villageRelease=String(!!villageReleaseTour);
  const dualAwards=!!releaseIntro&&visual==="releaseawards";introStage.dataset.dualAwards=String(dualAwards);$("introAwardReply").hidden=!dualAwards;

@@ -89,3 +89,5 @@ html.elf-w3.elf-frost-ui .masthead #elfGuideHelp,.masthead #elfGuideHelp{display
 #elfTutorialDialog[data-native="true"][data-direct="true"] .tutorial-speech{pointer-events:none;bottom:10px}
 #elfTutorialDialog[data-native="true"][data-direct="true"][data-anchor="top"] .tutorial-speech{top:38px;bottom:auto}
 #elfTutorialDialog[data-native="true"][data-direct="true"] .tutorial-footer{display:none!important}
+
+#elfTutorialDialog .tutorial-heading{display:flex;flex-direction:column;gap:1px;min-width:0}#elfTutorialDialog .tutorial-brand{font:600 10px/1.1 Fredoka,system-ui,sans-serif;letter-spacing:.055em;color:#ffe4a4}#elfTutorialDialog:not([data-opening="true"]) .tutorial-brand{display:none}
