@@ -78,7 +78,7 @@
    stands beside it and behind the elf, including its cheering arms. */
 .elf-podium-figure.has-companion{isolation:isolate}
  .elf-podium-figure.has-companion .podium-elf-svg{position:relative;z-index:2;transform:translateX(8%);}
-.elf-podium-companion{position:absolute;display:block;z-index:1;bottom:3%;left:var(--podium-pet-x,25%);height:var(--podium-pet-height);width:auto;aspect-ratio:1;max-width:none;transform:translateX(-50%);transform-origin:50% 100%;pointer-events:none;filter:drop-shadow(0 1px 1px #283b4620)}
+.elf-podium-companion{position:absolute;display:block;z-index:1;bottom:1.65%;left:var(--podium-pet-x,25%);height:var(--podium-pet-height);width:auto;aspect-ratio:1;max-width:none;transform:translateX(-50%);transform-origin:50% 100%;pointer-events:none;filter:drop-shadow(0 1px 1px #283b4620)}
 .elf-podium-companion.podium-pet-ready{animation:podium-pet-cheer 6.7s ease-in-out infinite;animation-delay:var(--podium-delay,0s)}
 @keyframes podium-pet-cheer{0%,12%,28%,44%,66%,86%,100%{transform:translateX(-50%) translateY(0)}16%{transform:translateX(-50%) translateY(0) scaleY(.95)}20%{transform:translateX(-50%) translateY(-7%) scaleY(1.02)}24%{transform:translateX(-50%) translateY(0) scaleY(.96)}32%{transform:translateX(-50%) translateY(-5%)}36%{transform:translateX(-50%) translateY(0)}}
 @media(prefers-reduced-motion:reduce){.elf-podium-companion.podium-pet-ready{animation:none!important}}

@@ -934,7 +934,6 @@ function drawResidentPose(entry,phase,target){
   artFrame();
   if(!entry.rect){
    const b=bounds();
-   if(entry.podium){const originalW=b[2],originalH=b[3],p=Math.ceil(Math.max(b[2],b[3])*.09);const x=Math.max(0,b[0]-p),y=Math.max(0,b[1]-p);b[2]=Math.min(canvas2d.width-x,b[2]+(b[0]-x)+p);b[3]+=b[1]-y;b[0]=x;b[1]=y;const tw=target.width,th=target.height;entry.podiumCropScale=Math.min((tw-4)/originalW,(th-3)/originalH)/Math.min((tw-4)/b[2],(th-3)/b[3]);}
    if(!entry.asleep){entry.awakeRect=b;entry.rect=b;}
    else if(entry.awakeRect){
     const a=entry.awakeRect,x=Math.min(a[0],b[0]),y=Math.min(a[1],b[1]);
