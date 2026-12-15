@@ -19,7 +19,7 @@ function context(){
  if(event.open)return {key:'event',doc:document,host:event};
  const active=q('.bottom-nav [data-nav].active')?.dataset.nav||'home';
  const village=$('villageView');
- if(village&&!village.hidden){const d=docOf(q('iframe',village));if(d){const nested=docOf(q('#villageContent iframe',d));const hero=q('#villageHero',d)?.dataset.hero||'';const heading=(q('.titlebar h1',d)?.textContent||q('.village-title h1',d)?.textContent||'').toLowerCase();if(nested&&/adopt|companion/i.test(heading))return {key:/adopt/i.test(heading)?'adoption':'companion',doc:nested,host:document.body};
+ if(village&&!village.hidden){const d=docOf(q('iframe',village));if(d){if(visible(q('#overview',d)))return {key:q('#title',d)?.textContent.trim()==='My Cottage'?'cottage':'visitor',doc:d,host:document.body};if(visible(q('#focusView[data-zone="snow"]',d)))return {key:'snow',doc:d,host:document.body};const nested=docOf(q('#villageContent iframe',d));const hero=q('#villageHero',d)?.dataset.hero||'';const heading=(q('.titlebar h1',d)?.textContent||q('.village-title h1',d)?.textContent||'').toLowerCase();if(nested&&/adopt|companion/i.test(heading))return {key:/adopt/i.test(heading)?'adoption':'companion',doc:nested,host:document.body};
  if(/adopt/.test(heading))return {key:'adoption',doc:d,host:document.body};
  if(/companion/.test(heading))return {key:'companion',doc:d,host:document.body};
  if(/shop|store/.test(hero+' '+heading)){const shopKey=visible(q('.basket-summary',d))||heading.includes('basket')?'basket':visible(q('.retail-detail',d))?'shopitem':visible(q('.retail-grid',d))?'catalogue':'shop';return {key:shopKey,doc:d,host:document.body};}
@@ -106,14 +106,19 @@ const itemBasketSteps=[
  v('Open Basket to review your item.','#villageContent .retail-header-controls button','Basket'),
  done('Your item is in the basket. Review the price and quantity. No snowballs are spent until you choose Checkout.')
 ];
+const snowArenaStep=v('Tap the elf or a snow mound in this competitor’s garden to open their Snowball Arena.','#garden [data-zone="snow"]','',{unavailable:'Choose another competitor’s cottage first.'});
+const arenaDoc=()=>docOf(q('#gameFrame',villageDoc()||document));
+const snowAimSteps=[{...done('Press and hold the snowball at the bottom of the arena. Slide your finger to aim; the crosshair appears just above your finger. Follow the elf or companion as they pop up from the snow mounds, then release when the crosshair is on your target. Each throw costs one snowball. You can leave the arena without throwing.'),find:find(arenaDoc,'#launch')}];
 const visitSteps=[
  v('Select Players’ Accommodation on the village map.','[data-destination="accommodation"]'),
  v('Choose a competitor’s cottage.','#villageContent .accommodation-tile','',{filter:e=>!norm(e.textContent).includes('my cottage')&&!norm(e.textContent).includes('· here')}),
  done('You are visiting another cottage. Explore their decorations or open their snowball arena when you choose.')
 ];
+const challengeSteps=[nav('village','Tap Village in the bottom navigation.'),...visitSteps.slice(0,2),snowArenaStep,...snowAimSteps];
 const routes={
  home:[route('Find and practise an event',[nav('events','Tap Events in the bottom navigation.'),...eventSteps]),route('Explore the village',[nav('village','Tap Village to open the map.'),...visitSteps])],
- cottage:[route('Decorate my tree',[v('Tap your Christmas tree.','#garden [data-zone="tree"]'),...treeSteps]),route('Decorate my cottage',[v('Tap your cottage.','#garden [data-zone="house"]'),...houseSteps]),route('Edit my elf',[v('Tap your elf.','#garden [data-zone="elf"]'),...avatarSteps]),route('Care for my companion',[v('Tap your companion.','#garden [data-zone="pet"]','',{unavailable:'You need to adopt a companion first. Open the Village and visit the Adoption Center.'}),...careSteps]),route('Visit another cottage',[nav('village','Tap Village to open the map.'),...visitSteps])],
+ cottage:[route('Challenge a competitor',challengeSteps),route('How to throw snowballs',challengeSteps),route('Decorate my tree',[v('Tap your Christmas tree.','#garden [data-zone="tree"]'),...treeSteps]),route('Decorate my cottage',[v('Tap your cottage.','#garden [data-zone="house"]'),...houseSteps]),route('Edit my elf',[v('Tap your elf.','#garden [data-zone="elf"]'),...avatarSteps]),route('Care for my companion',[v('Tap your companion.','#garden [data-zone="pet"]','',{unavailable:'You need to adopt a companion first. Open the Village and visit the Adoption Center.'}),...careSteps]),route('Visit another cottage',[nav('village','Tap Village to open the map.'),...visitSteps])],
+ visitor:[route('Challenge this competitor',[snowArenaStep,...snowAimSteps]),route('How to throw snowballs',[snowArenaStep,...snowAimSteps]),route('Visit another competitor',[v('Tap Back to Players’ Accommodation.','#zoomBack'),...visitSteps.slice(1)])],
  village:[route('Visit another cottage',visitSteps),route('Shop for clothing',[v('Tap General Store.','[data-destination="shop"][data-department="general"]'),...shopSteps]),route('Meet a companion',[v('Tap Adoption Center.','[data-destination="shop"][data-department="adoption"]'),...adoptionSteps])],
  shop:[route('Browse and try on clothing',shopSteps),route('Add a decoration to my basket',[v('Open Decorations.','#villageContent .shop-department','Decorations'),v('Choose a decoration.','#villageContent .retail-product','',{filter:e=>!norm(e.textContent).includes('owned')}),...itemBasketSteps]),route('Browse decorations',[v('Open Decorations.','#villageContent .shop-department','Decorations'),v('Choose an item to view its details.','#villageContent .retail-product'),v('Open Basket to review your items.','#villageContent .retail-header-controls button','Basket'),done('Review your basket before paying. You can return to the General Store at any time.')]),route('Review my basket',[v('Tap Basket.','#villageContent .retail-header-controls button,.shop-departments button','Basket'),done('You can change quantities and check the total. Only tap Checkout if you want to buy.')])],
  catalogue:[route('Inspect an item and add it to my basket',[v('Choose an item.','#villageContent .retail-product'),...itemBasketSteps]),route('Review my basket',[v('Tap Basket.','#villageContent .retail-header-controls button','Basket'),done('Check your total before you decide whether to buy.')])],
@@ -130,7 +135,7 @@ const routes={
  awards:[route('Explore my awards',[m('Tap an award to inspect its requirements.','#awardContent .award-tile'),m('Close the award details.','#awardDetailClose'),done('You can open any badge to check your progress.')])],
  profile:[route('Find my settings',[m('Tap Settings.','#profileSettingsToggle','',{skipIf:()=>visible($('profileSettingsPanel'))}),m('Tap Change Name.','#profileNameToggle','',{skipIf:()=>visible($('profileNameDetails'))}),done('Your name can be edited here. Save only if you want to change it.')]),route('Edit my elf',[m('Tap Edit My Elf.','#editElfAvatar'),...avatarSteps])],
  avatar:[route('Customise my elf',avatarSteps),route('Change my face',[...avatarFace,avatarBack(),avatarFinish()]),route('Change my hairstyle',[...avatarHair,avatarBack(),avatarFinish()]),route('Change my body',[...avatarBody,avatarBack(),avatarFinish()]),route('Change my clothing',[...avatarClothes,avatarBack(),avatarFinish()]),route('Choose accessories',[...avatarAccessories,avatarBack(),avatarFinish()]),route('Choose a backdrop',[...avatarBackdrop,avatarBack(),avatarFinish()])],
- snow:[route('Learn about aiming',[done('Drag from the snowball to aim and release at the crosshair. Each real throw uses one snowball. A separate no-cost interactive throwing tutorial is not available yet.')])],
+ snow:[route('How to throw snowballs',snowAimSteps)],
  snowball:[route('Learn about aiming',[done('Choose a competitor, drag to aim and release. Each real throw costs one snowball. A separate training arena is not available yet.')])]
 };
 function clearStep(){cleanup.splice(0).forEach(f=>f());if(raf)cancelAnimationFrame(raf);raf=0;ring.hidden=true;highlight=null;}
@@ -156,7 +161,7 @@ function step(i){
  run.index=i;
  if(st.skipIf?.()){step(i+1);return;}
  const ctx=context();mount(ctx);say(st.text,item.label,i%2?'ad':'cal');
- if(st.done){button('End walkthrough',()=>dismiss(false));return;}
+ if(st.done){button('End walkthrough',()=>dismiss(false));if(st.find){const pointAt=()=>{if(current!==run||run.index!==i)return;const target=st.find()[0];if(target)watch(target);else{const timer=setTimeout(pointAt,200);cleanup.push(()=>clearTimeout(timer));}};pointAt();}return;}
  let target=null,waiting=false,attempting=false,retryButton=null,observer=null,refreshId=0,waitTimer=0,watchedDocs=new Set();
  function cleanupWait(){if(refreshId)cancelAnimationFrame(refreshId);if(waitTimer)clearTimeout(waitTimer);observer?.disconnect();for(const d of watchedDocs)d.removeEventListener('load',refresh,true);watchedDocs.clear();}
  cleanup.push(cleanupWait);
@@ -297,7 +302,7 @@ window.addEventListener('message',e=>{
  if(d.type==='elf-learn-ready'){clearTimeout(trainingTimer);}
  else if(d.type==='elf-learn-cue'){clearTimeout(trainingTimer);trainingStep=d.step;tutorial.dataset.opening=String(d.id==='intro');tutorial.dataset.anchor=d.anchor?.y>.53?'top':'bottom';tutorialSay(d.text,d.judge);q('.tutorial-speech',tutorial).hidden=false;tutorial.dataset.paused='true';tutorial.dataset.direct=String(!!d.direct);nextTraining.hidden=!!d.direct;finish.hidden=true;if(!d.direct)nextTraining.focus({preventScroll:true});requestAnimationFrame(placeTutorialButtons);}
  else if(d.type==='elf-learn-resumed'){hideTutorialCue();}
- else if(d.type==='elf-learn-complete'){completeTraining(d.text+' No official attempt or snowballs were used.');}
+ else if(d.type==='elf-learn-complete'){const advice='Why not try a Practice before attempting the main event?';completeTraining(d.text+(d.text.includes(advice)?'':' '+advice)+' No official attempt or snowballs were used.');finish.textContent='Back to event';}
  else if(d.type==='elf-learn-error'){clearTimeout(trainingTimer);completeTraining(d.text||'The tutorial could not finish.');}
 });
 updateTraining();

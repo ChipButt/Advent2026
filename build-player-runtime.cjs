@@ -18,6 +18,7 @@ for(const p of fs.readdirSync('games',{withFileTypes:true}).filter(d=>d.isDirect
  }
 }
 require('./build-tutorials.cjs')();
+require('./build-touch-guard.cjs')();
 
 new vm.Script(fs.readFileSync('app.js','utf8'),{filename:'built app.js'});
 }

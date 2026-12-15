@@ -104,8 +104,30 @@ interval(()=>{if(highlightSource)refreshHighlights();},60);
 const seen=new Set();let step=0,monitor=null,introText='',introTarget=null,introAction=null,errorReported=false,lastCueAt=0;
 function cue(id,text,condition=true,judge,target=null,action=null){if(!condition||paused||ended||seen.has(id)||activePointers.size||heldKeys.size)return false;const source=action===true?target:action;const direct=!!source&&actionableValues(source).length>0;seen.add(id);const marks=highlight(target);pause();pendingAction=direct?source:null;lastCueAt=realNow();send('elf-learn-cue',{id,step:++step,text,judge:judge||(step%2?'cal':'ad'),direct,anchor:marks[0]?{y:(marks[0].y+marks[0].h/2)/innerHeight}:null});return true;}
 function done(text='That practice run is finished. You can try again whenever you like.'){if(ended)return;clearHighlight();pause();ended=true;send('elf-learn-complete',{text});}
+// All timers use the tutorial's active clock; reading a cue never consumes free-play time.
+let coreReadyAt=null,freePlay=null,recapShown=false;
+function wrapUp(config){
+ if(ended||paused||freePlay||!config.required.every(id=>seen.has(id))||config.ready===false)return false;
+ if(coreReadyAt===null)coreReadyAt=now();
+ const missing=(config.all||[]).some(id=>!seen.has(id));
+ if(missing&&!recapShown&&now()-coreReadyAt<12000)return false;
+ if(missing&&!recapShown&&config.recap){
+  if(cue('final-mechanics',config.recap+' Try a little more on your own now.',true,'ad')){recapShown=true;freePlay={config,start:null,last:null,moves:0,elapsed:0};return true;}
+  return false;
+ }
+ freePlay={config,start:null,last:null,moves:0,elapsed:0};clearHighlight();return true;
+}
+function freePlayTick(){
+ const run=freePlay;if(!run||paused||ended||document.hidden)return;
+ if(run.start===null){run.start=now();run.lastTick=run.start;run.last=run.config.progress?.();clearHighlight();return;}
+ const current=run.config.progress?.();if(run.config.progress&&current!==run.last){run.moves++;run.last=current;}
+ const tick=now();run.elapsed+=Math.min(250,Math.max(0,tick-run.lastTick));run.lastTick=tick;const elapsed=run.elapsed;
+ // In a turn-based game allow three further real game-state changes; in a live game let the clock run.
+ if(activePointers.size||heldKeys.size)return;
+ if(run.config.progress?(run.moves>=3&&elapsed>=3000):elapsed>=15000)done('Now you know how to play! Why not try a Practice before attempting the main event?');
+}
 function watch(intro,fn,target=null,action=null){if(monitor)throw Error('Duplicate tutorial monitor');monitor=fn;introText=intro;introTarget=target;introAction=action;timeout(()=>{if(!introText)seen.add('intro');},80);}
-interval(()=>{if(!monitor||paused||ended||realNow()-lastCueAt<500)return;try{if(!seen.has('intro')){if(introText){const source=introAction===true?introTarget:introAction;if(source&&!actionableValues(source).length)return;cue('intro',introText,true,'cal',introTarget,introAction);return;}seen.add('intro');}monitor({cue,done,seen,highlight,clearHighlight,canvasRect});}catch(e){if(!errorReported){errorReported=true;console.error('Tutorial monitor',e);send('elf-learn-error',{text:'The guide encountered a problem. Close this tutorial and try again.'});pause();}}},100);
+interval(()=>{if(!monitor||paused||ended||document.hidden||realNow()-lastCueAt<500)return;try{if(freePlay){freePlayTick();return;}if(!seen.has('intro')){if(introText){const source=introAction===true?introTarget:introAction;if(source&&!actionableValues(source).length)return;cue('intro',introText,true,'cal',introTarget,introAction);return;}seen.add('intro');}monitor({cue,done,seen,highlight,clearHighlight,canvasRect,wrapUp});}catch(e){if(!errorReported){errorReported=true;console.error('Tutorial monitor',e);send('elf-learn-error',{text:'The guide encountered a problem. Close this tutorial and try again.'});pause();}}},100);
 window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.learnToken!==token)return;if(e.data.type==='elf-learn-resume')resume();else if(e.data.type==='elf-learn-finish')done(e.data.text);});
 window.ElfLearn={watch,cue,done,highlight,clearHighlight,canvasRect,get paused(){return paused;},get ended(){return ended;}};
 })();
