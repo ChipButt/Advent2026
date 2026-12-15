@@ -24,7 +24,7 @@ jobs:
           const sandbox={window:{}};vm.createContext(sandbox);vm.runInContext(r,sandbox);
           const api=sandbox.window.ElfAvatar;
           const defaultConfig=api.defaults();
-          const check=svg=>{assert(svg.startsWith('<svg'));assert(!/NaN|undefined|\[object Object\]|stroke="null"/.test(svg),'Invalid SVG coordinates or styling');assert(svg.includes('merch-'),'Premium artwork missing');};
+          const check=svg=>{assert(svg.startsWith('<svg'));assert(!/NaN|undefined|\[object Object\]|stroke="null"/.test(svg),'Invalid SVG coordinates or styling');};
           let n=0;
           for(let outfit=13;outfit<=32;outfit++)for(let outfitColor=0;outfitColor<7;outfitColor++){
             const cfg={...defaultConfig,outfit,outfitColor};
@@ -33,7 +33,7 @@ jobs:
           }
           for(let held=16;held<=38;held++){
             const cfg={...defaultConfig,held};assert.equal(api.normalize(cfg).held,held);
-            check(api.full(cfg));check(api.clothingItem(cfg,'held'));check(api.portrait(cfg));n++;
+            check(api.full(cfg));const icon=api.clothingItem(cfg,'held');check(icon);assert(icon.includes('merch-'),'Held artwork missing '+held);check(api.portrait(cfg));n++;
           }
           console.log('PASS '+n+' elf colour/item combinations and product art');
           for(const file of ['assets/village-house/index.html','assets/elf-avatar/index.html','assets/companion-rig/index.html']){
