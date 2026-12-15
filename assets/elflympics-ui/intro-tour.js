@@ -183,12 +183,42 @@ function mountFrame(host,frame,width,height,measure){
 }
 function render(host,kind,source){
  cleanup();cleanup=()=>{};host.replaceChildren();host.setAttribute("aria-label",labels[kind]||"Elflympics");
- const villageViews={"village-map":["map","Elflympics Village"],"village-cottage":["cottage","My Cottage"],"village-tree":["tree","Decorate your tree"],"village-shop":["shop","General Store"],"village-adoption":["adoption","Adoption Center"],"village-companion":["companion","My Companion"],"village-visit":["visit","Players’ Accommodation"]};
+ const villageViews={"village-map":["map","Elflympics Village"],"village-cottage":["cottage","My Cottage"],"village-tree":["tree","Decorate your tree"],"village-shop":["shop","General Store"],"village-adoption":["adoption","Adoption Center"],"village-companion":["companion","My Companion"],"village-visit":["visit","Players’ Accommodation"],"village-gifts":["gifts","Your presents"]};
  if(Object.hasOwn(villageViews,kind)){
   const [view,label]=villageViews[kind];host.setAttribute("aria-label",label+" — illustrated example");
   const f=document.createElement("iframe");f.title=label;f.setAttribute("sandbox","allow-scripts allow-same-origin");f.style.pointerEvents="none";
-  f.src="./assets/village-house/index.html?embedded=1&intro=1&start="+view+"&v=release-tour-1";
+  f.src="./assets/village-house/index.html?embedded=1&intro=1&start="+view+"&v=release-tour-2";
   cleanup=mountFrame(host,f,390,540,false);return;
+ }
+ if(kind==="village-wardrobe"){
+  const f=document.createElement("iframe");f.title="Elf wardrobe";f.setAttribute("sandbox","allow-scripts allow-same-origin");f.style.pointerEvents="none";
+  const onMessage=e=>{if(e.origin!==location.origin||e.source!==f.contentWindow||e.data?.type!=="elf-avatar-ready")return;
+   f.contentWindow.postMessage({type:"elf-avatar-init",config:ElfAvatar.defaults(),wardrobeInventory:{"clothing:hat:3:0":1,"clothing:hat:3:2":1,"clothing:outfit:2:0":1,"clothing:boots:1:0":1}},location.origin);
+   const activate=()=>{try{const d=f.contentDocument,b=d?.querySelector('[data-group="wardrobe"]');if(b){b.click();d.body.inert=true;}}catch{}};
+   requestAnimationFrame(()=>requestAnimationFrame(activate));
+  };
+  window.addEventListener("message",onMessage);f.src="./assets/elf-avatar/index.html?intro=1&v=release-tour-2";
+  const dispose=mountFrame(host,f,390,600,false);cleanup=()=>{window.removeEventListener("message",onMessage);dispose();};return;
+ }
+ if(kind==="village-snowballs"||kind==="village-help"){
+  const crop=document.createElement("div");crop.className="app-shell intro-feature-crop";
+  const shell=page("home",source),head=shell.querySelector(".masthead"),ball=head.querySelector("#snowballButton");
+  if(head.querySelector("#heroHow"))head.querySelector("#heroHow").hidden=true;
+  if(ball){ball.hidden=false;ball.querySelector("#snowballBalance").textContent="25";}
+  crop.append(head);
+  if(kind==="village-snowballs"){
+   mark(head,"#snowballButton");
+   const panel=document.createElement("div");panel.className="daily-gift-dialog intro-feature-panel";panel.style.cssText="display:block;position:relative;width:100%;margin:0;max-width:none;padding:5px;box-sizing:border-box";
+   panel.innerHTML=source.snowGift();
+   panel.querySelector(".modal")?.style.setProperty("width","100%");
+   crop.append(panel);
+  }else{
+   mark(head,"#elfGuideHelp");
+   const event=entry("practice",source),training=event.querySelector("#elfGuideTraining");training.hidden=false;training.classList.add("intro-focus");
+   crop.append(event);
+  }
+  const f=document.createElement("iframe");f.title=kind==="village-snowballs"?"Snowball balance and daily gift":"Help and Play Tutorial";f.setAttribute("sandbox","allow-same-origin");f.srcdoc=documentFor(crop);f.style.pointerEvents="none";
+  cleanup=mountFrame(host,f,360,340,true);return;
  }
  // The two approved images are exact screenshots, not reconstructed dialogs.
  if(kind==="guide"||kind==="practice"){

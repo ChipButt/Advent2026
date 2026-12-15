@@ -1955,7 +1955,7 @@ function showIntroPage(){
  const art=$("introJudgeArt");
  art.src="./assets/elflympics-ui/judges/"+judge+"-full-"+(side==="left"?"right":"left")+".png";
  art.alt=name;introStage.dataset.side=side;
- if(withVisual){const featureJudge=$("introFeatureJudge");featureJudge.src=art.src;featureJudge.alt=name;window.ElfIntroVisual.render($("introFeatureCard"),visual,{tile:(day,leaderboard=false)=>makeCalendarTile(day,games[day-1],day===1,leaderboard),cookieName:games[0].name,cookieGlyph:eventGlyph(1),homeEvent:host=>renderClubhouseEventTile(host,1,games[0].desc,true,"Play today\'s event"),portrait:()=>portraitMarkup(null),profile:()=>competitorCardMarkup("intro-player","Player",null,false,true,null),family:()=>familyControlsMarkup(true)});}else{window.ElfIntroVisual.clear();$("introFeatureCard").replaceChildren();}
+ if(withVisual){const featureJudge=$("introFeatureJudge");featureJudge.src=art.src;featureJudge.alt=name;window.ElfIntroVisual.render($("introFeatureCard"),visual,{tile:(day,leaderboard=false)=>makeCalendarTile(day,games[day-1],day===1,leaderboard),cookieName:games[0].name,cookieGlyph:eventGlyph(1),homeEvent:host=>renderClubhouseEventTile(host,1,games[0].desc,true,"Play today\'s event"),portrait:()=>portraitMarkup(null),snowGift:()=>snowGiftMarkup({kind:"daily",streak:3,amount:3}),profile:()=>competitorCardMarkup("intro-player","Player",null,false,true,null),family:()=>familyControlsMarkup(true)});}else{window.ElfIntroVisual.clear();$("introFeatureCard").replaceChildren();}
  $("introJudgeName").textContent="– "+(judge==="cal"?"Cal":"Ad");$("introJudgeSpeech").textContent="“"+copy+"”";
  if(releaseIntro&&visual==="releasefaq"){const label="‘How it works’",pos=copy.indexOf(label);if(pos>=0){const strong=document.createElement("strong");strong.className="intro-button-reference";strong.textContent=label;$("introJudgeSpeech").replaceChildren(document.createTextNode("“"+copy.slice(0,pos)),strong,document.createTextNode(copy.slice(pos+label.length)+"”"));}}
  $("judgeIntroNext").textContent=villageReleaseTour?(introPage===active.length-1?(villageReleaseTour.phase==="news"?"Show me around →":"Let’s explore!"):"Next →"):releaseIntro?(introPage===active.length-1?"Update app":"Next →"):introPage===active.length-1?(creatorIntroSlides?(creatorIntroLaunch?"Start walkthrough →":"Done"):"Let the games begin!"):"Next →";
@@ -3410,17 +3410,17 @@ const villageNewsSlides=()=>[
 ];
 const villageTourSlides=()=>[
  creatorHelpSlide("cal","Welcome to My Cottage! This is your new Clubhouse. Tap the noticeboard in your garden for the Elflympics Times and today’s event.","village-cottage"),
- creatorHelpSlide("ad","Tap your elf to open your wardrobe. Your existing outfits are safe, and there are new colours and clothes to discover."),
+ creatorHelpSlide("ad","Tap your elf to open your wardrobe. Your existing outfits are safe, and there are new colours and clothes to discover.","village-wardrobe"),
  creatorHelpSlide("cal","Tap your Christmas tree or cottage to decorate it. We’ve left some decorations to get you started. Make it feel like home!","village-tree"),
  creatorHelpSlide("ad","The new Village tab takes you to the Adoption Center, General Store and Players’ Accommodation. Tap a building or its sign to visit.","village-map"),
  creatorHelpSlide("cal","Meet the animals looking for homes at the Adoption Center. Each has their own looks and personality. Adoption costs 20 snowballs.","village-adoption"),
  creatorHelpSlide("ad","Once you’ve adopted a companion, tap them in your garden to give them a name, dress them up, groom them, play or give them a treat.","village-companion"),
  creatorHelpSlide("cal","The General Store has decorations, elf clothes and companion accessories. Choose your colours, add goodies to your basket and pay with snowballs.","village-shop"),
- creatorHelpSlide("ad","Feeling generous? Buy a present for another elf or gift an eligible item you already own. Their gifts arrive at their cottage."),
+ creatorHelpSlide("ad","Feeling generous? Buy a present for another elf or gift an eligible item you already own. Their gifts arrive at their cottage.","village-gifts"),
  creatorHelpSlide("cal","Visit your friends through Players’ Accommodation. You can admire their cottages, meet their companions and challenge them to a snowball fight!","village-visit"),
- creatorHelpSlide("ad","Keep your snowballs topped up with your daily gifts, official events and successful practice runs. Spend them in the Village or save them for a snowy ambush!"),
- creatorHelpSlide("cal","Your championship is still going strong! The Events tab holds all the challenges, and Standings has the leaderboards and your Personal Awards."),
- creatorHelpSlide("ad","Not sure what to do? Tap the question mark for a little help. Choose Play Tutorial on an event to practise with us without using an official attempt."),
+ creatorHelpSlide("ad","Keep your snowballs topped up with your daily gifts, official events and successful practice runs. Spend them in the Village or save them for a snowy ambush!","village-snowballs"),
+ creatorHelpSlide("cal","Your championship is still going strong! The Events tab holds all the challenges, and Standings has the leaderboards and your Personal Awards.","releaseawardstandings"),
+ creatorHelpSlide("ad","Not sure what to do? Tap the question mark for a little help. Choose Play Tutorial on an event to practise with us without using an official attempt.","village-help"),
  creatorHelpSlide("cal","Right, we’d better check the Adoption Center for any more little escape artists! Have a wonderful time exploring your Village.")
 ];
 function villageTourPending(owner){

@@ -1006,7 +1006,7 @@ function villageIntroData(method){
  const shop={balance:25,inventory,avatar};
  const cottage={...base(),houseStyles:{wreath:"classic",boxes:"red",mat:"classic",stickers:"flakes"},houseLighting:{},decorations:[{key:"red",x:282,y:240},{key:"gold",x:264,y:277},{key:"baubleClassicGreen",x:303,y:275}]};
  if(method==="directory")return {owner:id,players:[{id,name:"You",avatar,cottage,companion:adopted?companion:null},{id:friend,name:"Merry",avatar:{...avatar,hatColor:2,outfitColor:2},cottage:{...base(),roof:1,wall:3},companion:null}],store,shop,standings:[],hits:{},companionHits:{}};
- if(method==="store")return store;if(method==="shop")return shop;if(method==="giftInbox")return [];if(method==="arenaState")return {balance:25,hits:{},companionHits:{}};
+ if(method==="store")return store;if(method==="shop")return shop;if(method==="companionSnow")return [];if(method==="giftInbox")return [{id:"intro-gift-1",sender:"Merry",opened:false,contents:{"tree:red":1}},{id:"intro-gift-2",sender:"Jingle",opened:false,contents:{"clothing:hat:3:0":1}}];if(method==="arenaState")return {balance:25,hits:{},companionHits:{}};
  throw Error("This is a read-only tour.");
 }
 function villageRequest(method,args={}){
@@ -1238,7 +1238,7 @@ async function connectVillage(){
   }
   villageLoaded=true;current="me";render();
  if(introView){
-  if(introView==="cottage"||introView==="tree"){visit("me");if(introView==="tree")openTree();}
+  if(introView==="cottage"||introView==="tree"||introView==="gifts"){visit("me");if(introView==="tree")openTree();if(introView==="gifts"){updateGiftRows(villageIntroData("giftInbox"));giftPanelOpen=true;giftPanel.hidden=false;paintGiftInbox();}}
   else if(introView==="shop")showVillage("shop");
   else if(introView==="adoption"){shopDepartment="adoption";showVillage("shop");}
   else if(introView==="companion"){companionEditFromCottage=true;showVillage("companion");}
