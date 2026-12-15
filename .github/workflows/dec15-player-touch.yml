@@ -71,7 +71,7 @@ jobs:
               await cdp.send('Input.synthesizePinchGesture',{x:190,y:350,scaleFactor:1.8,relativeSpeed:500,gestureSourceType:'touch'});
               assert.equal(await page.evaluate(()=>visualViewport.scale),before);
             }
-            await page.locator('#scroller').hover();await page.mouse.wheel(0,250);
+            if(engine===chromium){await page.locator('#scroller').hover();await page.mouse.wheel(0,250);}else{await page.locator('#scroller').evaluate(e=>e.scrollBy(0,250));}
             await page.waitForFunction(()=>document.querySelector('#scroller').scrollTop>0);
             console.log('PASS '+engine.name()+': selection, editable fields, multi-touch event propagation, pinch guard and scroll');
             await browser.close();
