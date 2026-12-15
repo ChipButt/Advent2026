@@ -1,0 +1,79 @@
+name: Player touch protection
+on:
+  push:
+    branches: [qa/dec15-player-touch]
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright && npx playwright install chromium webkit
+      - name: Build and verify coverage
+        run: |
+          node -e "require('./build-touch-guard.cjs')()"
+          node --input-type=module <<'JS'
+          import fs from 'node:fs';
+          import cp from 'node:child_process';
+          import assert from 'node:assert/strict';
+          const files=cp.execFileSync('git',['ls-files','-z']).toString().split('\0').filter(p=>p==='index.html'||/^(assets|games)\/.*\.html$/i.test(p));
+          const covered=files.filter(p=>fs.readFileSync(p,'utf8').includes('player-touch-guard.js?v='));
+          const games=covered.filter(p=>/^games\/[^/]+\/.*\.html$/.test(p));
+          console.log('Covered '+covered.length+' screens; '+games.length+' game HTML pages');
+          console.log(covered.filter(p=>p.startsWith('assets/')).join('\n'));
+          assert(games.length>=24);
+          for(const p of covered){const html=fs.readFileSync(p,'utf8');assert(html.includes('maximum-scale=1, user-scalable=no'));}
+          JS
+      - name: Verify touch guard in Chromium and WebKit
+        run: |
+          node --input-type=module <<'JS'
+          import {chromium,webkit} from 'playwright';
+          import fs from 'node:fs';
+          import assert from 'node:assert/strict';
+          const origin='https://elflympics-workshop-2026.pages.dev',guard=fs.readFileSync('assets/elflympics-ui/player-touch-guard.js','utf8');
+          const inject=html=>html.match(/<meta name="viewport"[^>]*><script src="\/assets\/elflympics-ui\/player-touch-guard\.js[^"]*"><\/script>/)[0];
+          const fixture=file=>'<html><head>'+inject(fs.readFileSync(file,'utf8'))+'</head><body style="margin:0"><p id="copy">Hold this text to test native selection</p><input id="field" value="Player name"><textarea id="note">Editable text</textarea><div id="scroller" style="height:120px;overflow:auto"><div style="height:900px">Scroll area</div></div><canvas id="game" style="touch-action:none"></canvas><div id="controls"><button id="a">Move</button><button id="b">Fire</button></div></body></html>';
+          for(const engine of [chromium,webkit]){
+            const browser=await engine.launch({headless:true});
+            const page=await browser.newPage({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+            await page.route('**/*',r=>{
+              const u=new URL(r.request().url());
+              if(u.pathname.endsWith('player-touch-guard.js'))return r.fulfill({contentType:'text/javascript',body:guard});
+              const files={'/':'index.html','/cottage':'assets/village-house/index.html','/arena':'assets/snowball-fight/preview.html','/jigsaw':'games/jigsaw/index.html'};
+              if(u.pathname==='/')return r.fulfill({contentType:'text/html',body:fixture(files['/']).replace('</body>','<iframe style="width:350px;height:270px" src="/cottage"></iframe></body>')});
+              return r.fulfill({contentType:'text/html',body:fixture(files[u.pathname]||files['/jigsaw'])});
+            });
+            await page.goto(origin);
+            const frames=[page.mainFrame(),page.frames()[1]];
+            for(const frame of frames){
+              await frame.waitForFunction(()=>document.documentElement.dataset.elfPlayerTouchGuard==='1');
+              const res=await frame.evaluate(()=>{
+                const p=document.querySelector('#copy'),i=document.querySelector('#field'),game=document.querySelector('#game');
+                const test=(el,type,props={})=>{const ev=new Event(type,{bubbles:true,cancelable:true});for(const [k,v] of Object.entries(props))Object.defineProperty(ev,k,{value:v});return !el.dispatchEvent(ev);};
+                let received=0;p.addEventListener('touchstart',()=>received++);
+                const one=test(p,'touchstart',{touches:[{}]}),two=test(p,'touchstart',{touches:[{},{}]});
+                return {selection:getComputedStyle(p).userSelect,input:getComputedStyle(i).userSelect,gameTouch:getComputedStyle(game).touchAction,selectBlocked:test(p,'selectstart'),contextBlocked:test(p,'contextmenu'),inputContextBlocked:test(i,'contextmenu'),one,two,received,gesture:test(p,'gesturestart'),wheel:test(p,'wheel',{ctrlKey:true}),scrollWheel:test(p,'wheel',{ctrlKey:false})};
+              });
+              assert.equal(res.selection,'none');assert.equal(res.input,'text');assert.equal(res.gameTouch,'none');assert(res.selectBlocked&&res.contextBlocked&&res.two&&res.gesture&&res.wheel);assert(!res.inputContextBlocked&&!res.one&&!res.scrollWheel);assert.equal(res.received,2);
+              await frame.locator('#field').fill('Working name');assert.equal(await frame.locator('#field').inputValue(),'Working name');
+              await frame.evaluate(()=>{const p=document.querySelector('#copy');window.getSelection().selectAllChildren(p);});
+              await frame.waitForFunction(()=>getSelection().isCollapsed);
+            }
+            await page.goto(origin+'/arena');await page.waitForFunction(()=>document.documentElement.dataset.elfPlayerTouchGuard==='1');
+            const before=await page.evaluate(()=>visualViewport.scale);
+            if(engine===chromium){
+              const cdp=await page.context().newCDPSession(page);
+              await cdp.send('Input.synthesizePinchGesture',{x:190,y:350,scaleFactor:1.8,relativeSpeed:500,gestureSourceType:'touch'});
+              assert.equal(await page.evaluate(()=>visualViewport.scale),before);
+            }
+            await page.locator('#scroller').hover();await page.mouse.wheel(0,250);
+            await page.waitForFunction(()=>document.querySelector('#scroller').scrollTop>0);
+            console.log('PASS '+engine.name()+': selection, editable fields, multi-touch event propagation, pinch guard and scroll');
+            await browser.close();
+          }
+          JS
