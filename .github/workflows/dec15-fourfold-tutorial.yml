@@ -26,14 +26,14 @@ jobs:
           const root=process.cwd(),origin='https://elflympics-workshop-2026.pages.dev';
           for(const mode of ['tutorial','practice','official']){
             const page=await browser.newPage({viewport:{width:390,height:844}});
-            let writes=0;
+            let writes=0,day=14;
             page.on('pageerror',e=>console.log('PAGE ERROR '+e.message));
             await page.route('**/*',async route=>{
               const req=route.request(),u=new URL(req.url());
               if(req.method()!=='GET'&&req.method()!=='HEAD'){writes++;return route.abort();}
               if(u.origin!==origin)return route.abort();
               if(u.pathname==='/qa-harness'){
-                const query='elfManaged=1&elfMode='+(mode==='official'?'official':'practice')+'&elfRaceDate=2026-12-14'+(mode==='practice'?'':'&elfLearn=1&learnToken=qa');
+                const query='elfManaged=1&elfMode='+(mode==='official'?'official':'practice')+'&elfRaceDate=2026-12-'+String(day).padStart(2,'0')+(mode==='practice'?'':'&elfLearn=1&learnToken=qa');
                 return route.fulfill({contentType:'text/html',body:'<style>iframe{width:375px;height:780px;border:0}</style><script>window.messages=[];addEventListener("message",e=>messages.push(e.data));window.resume=()=>document.querySelector("iframe").contentWindow.postMessage({type:"elf-learn-resume",learnToken:"qa"},location.origin)</script><iframe sandbox="allow-scripts allow-same-origin" src="/games/fourfold/index.html?'+query+'"></iframe>'});
               }
               let file=path.resolve(root,'.'+decodeURIComponent(u.pathname));
@@ -44,8 +44,10 @@ jobs:
               return route.fulfill({path:file,contentType:mime[path.extname(file)]||'application/octet-stream'});
             });
             await page.goto(origin+'/qa-harness');
-            const frame=page.frameLocator('iframe'),cross=frame.locator('.tile.locked').filter({has:frame.locator('.crossPreview')}).first();
-            await cross.waitFor();
+            const frame=page.frameLocator('iframe'),cross=frame.locator('.tile.locked:has(.crossPreview)').first();
+            await frame.locator('.tile').first().waitFor();
+            for(let i=0;i<24&&!(await cross.count());i++){day=i+1;await page.reload();await frame.locator('.tile').first().waitFor();}
+            await cross.waitFor({timeout:5000});
             if(mode==='tutorial')await page.waitForFunction(()=>messages.some(m=>m.id==='intro'));
             await cross.click();
             if(mode==='tutorial'){
