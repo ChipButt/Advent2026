@@ -126,7 +126,7 @@ declare a uuid:=elf_admin_private.winter_actor();k text;v text;begin
  end loop;
  insert into elf_village_private.cottages(player_id,design) values(a,p_design) on conflict(player_id) do update set design=excluded.design,updated_at=now();
  return p_design;
-end $function$
+end $function$;
 
 -- Workshop 20261212200859 village_individual_adoptions
 create table elf_village_private.adoption_residents (
@@ -329,7 +329,7 @@ begin
  if used>coalesce((select quantity from elf_village_private.shop_inventory where player_id=a and item='houseStrings'),0) then raise exception 'Not enough light strings';end if;end if;
  insert into elf_village_private.cottages(player_id,design) values(a,p_design) on conflict(player_id) do update set design=excluded.design,updated_at=now();
  return p_design;
-end $function$
+end $function$;
 
 -- Workshop 20261212204356 village_atomic_basket_checkout
 create or replace function public.elf_village_checkout(p_items jsonb,p_request uuid) returns jsonb language plpgsql security definer set search_path='' as $$
