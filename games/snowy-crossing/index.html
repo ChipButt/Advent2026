@@ -208,13 +208,24 @@ const ZONES=[
 function stageIndex(row){return Math.max(0,Math.floor((row-2)/ZONE_LENGTH))}
 function zoneFor(row){return ZONES[stageIndex(row)%ZONES.length]}
 function stageSlot(row){return Math.max(0,(row-2)%ZONE_LENGTH)}
+// Difficulty is independent of the scenery cycle. Each new zone retains or
+// increases its hazard density, even after the six visual themes repeat.
+const CROSSING_PATTERNS=["SSSSPSRSPSRSPSRSPS","SSPSRSPRSESRSPSRPS","SSPRSRPSESRRSBSPRS","SSRPRSBRSEPSRRSBRS","SSRRPSBRPSEBSRRSBS","SSRRBSBRPSEBRSRRBS","SSRRBSBRESRBRSERBS"];
 function difficultyFor(row){return Math.min(8,stageIndex(row)+stageSlot(row)/ZONE_LENGTH)}
+function laneCode(row){
+ const stage=stageIndex(row),slot=stageSlot(row);
+ return row<=5?'S':CROSSING_PATTERNS[Math.min(stage,CROSSING_PATTERNS.length-1)][slot]||'S';
+}
+function riverSettings(d){
+ // Three separated floes throughout: adding a fourth used to fill almost
+ // the entire loop with overlapping ice and make later crossings easier.
+ const minWidth=Math.max(1.48,3.15-.209*d);
+ return {count:3,minWidth,maxWidth:minWidth+.30,minSpeed:.47+d*.14,maxSpeed:.59+d*.14};
+}
 function makeLane(row){
- const stage=stageIndex(row),slot=stageSlot(row),zone=zoneFor(row),difficulty=difficultyFor(row);
- // Fixed safety rhythm, with per-run variation inside hazard slots.
- let code=row<=5?'S':zone.pattern[slot]||'S';
- if(slot===0||slot===1||slot===17)code='S';
- if(stage===0&&slot>=4&&code==='P'&&rng()<.18)code='R';
+ const stage=stageIndex(row),slot=stageSlot(row),difficulty=difficultyFor(row);
+ let code=laneCode(row);
+ // Variation affects the hazard type, not how many safe rows the player gets.
  if(stage>=3&&code==='P'&&rng()<.30)code='B';
  const type={S:'snow',P:'parade',R:'river',B:'parade',E:'express'}[code]||'snow';
  const dir=rng()<.5?-1:1;
@@ -225,14 +236,13 @@ function makeLane(row){
   const period=WRAP,offset=rng()*period;
   for(let i=0;i<count;i++)lane.objects.push({x:offset+i*period/count-48,speed,kind:code==='B'?'snowball':rng()<.45?'slime':rng()<.65?'ginger':'devil',phase:rng()*8});
  }else if(type==='river'){
-  const count=3+(difficulty>=2?1:0);
-  const speed=(.38+rng()*.27+difficulty*.105)*T*dir;
+  const {count,minWidth,maxWidth,minSpeed,maxSpeed}=riverSettings(difficulty);
+  const speed=(minSpeed+rng()*(maxSpeed-minSpeed))*T*dir;
   const period=WRAP,offset=rng()*period;
-  const minWidth=Math.max(1.9,3.25-difficulty*.17),maxWidth=minWidth+.55;
   for(let i=0;i<count;i++)lane.objects.push({x:offset+i*period/count-48,speed,width:(minWidth+rng()*(maxWidth-minWidth))*T,phase:0});
  }else if(type==='express'){
-  lane.period=Math.max(5.8,8.6-difficulty*.34);
-  lane.offset=rng()*lane.period;lane.speed=150+difficulty*13;lane.width=110+Math.min(3,Math.floor(difficulty/2))*22;
+  lane.period=Math.max(5.4,8.6-difficulty*.40);
+  lane.offset=rng()*lane.period;lane.speed=150+difficulty*9;lane.width=110+difficulty*18;
  }else{
   for(let x=0;x<COLS;x++){
    if((x===0||x===COLS-1)&&row>5&&!lane.checkpoint&&rng()<.36)lane.trees.push(x);
@@ -284,7 +294,7 @@ function move(dir){
  if(lane&&lane.trees.includes(x))return;
  player.fromX=player.x;player.fromRow=player.row;player.x=x;player.row=row;player.hop=.16;player.dir=dir;
  lastMove=worldTime;
- if(row>maxRow){const oldStage=stageIndex(maxRow);maxRow=row;camAim=Math.max(camAim,maxRow-4.5);ensureRows(maxRow+ROWS+5);updateHud();if(stageIndex(row)>oldStage){blip(780,.18,'sine',.035);buzz([12,30,12])}}
+ if(row>maxRow){const oldStage=stageIndex(maxRow);maxRow=row;camAim=Math.max(camAim,maxRow-4.5);ensureRows(maxRow+ROWS+5);updateHud();if(stageIndex(row)>oldStage){toast(zoneFor(row).name.toUpperCase()+' · STAGE '+(stageIndex(row)+1));blip(780,.18,'sine',.035);buzz([12,30,12])}}
  blip(290+(row%5)*20,.045,'triangle',.012);
 }
 function entityX(o,now){const period=WRAP,dist=((o.x+o.speed*now+48)%period+period)%period;return dist-48}
@@ -362,7 +372,7 @@ function tick(dt){
  }
  // Continuous treadmill: the camera advances even if the player waits or moves sideways.
  // A short opening grace period lets players get their bearings.
- if(worldTime>1.2&&!isDemo)camAim+=dt*(.50+difficultyFor(maxRow)*.10);
+ if(worldTime>1.2&&!isDemo)camAim+=dt*(.50+difficultyFor(maxRow)*.085);
  camAim=Math.max(camAim,maxRow-4.5);
  camera+=(camAim-camera)*Math.min(1,dt*5.5);
  storm=camera+.55;
@@ -392,7 +402,7 @@ function onLanding(){
  if(!lane)return;
  // Floe drift stops immediately when the character reaches dry ground.
  if(lane.type!=='river')player.floater=0;
- if(lane.type==='river'&&!platformAt(lane,(player.x+.5)*T)){death('You missed the moving ice!','water');return}
+ if(lane.type==='river'&&!platformAt(lane,(player.x+(player.floater||0)+.5)*T)){death('You missed the moving ice!','water');return}
  if(lane.type==='parade'&&hitMonster(lane)){death(lane.objects[0]?.kind==='snowball'?'A rolling snowball knocked you out!':'You bumped into a Christmas creature!');return}
  if(lane.type==='express'&&hitExpress(lane)){death('The Christmas Express caught you!');return}
  if(lane.type==='snow'&&lane.gift===player.x){
