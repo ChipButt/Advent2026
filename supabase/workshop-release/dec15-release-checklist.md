@@ -53,3 +53,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 ## 19:00 UTC structural rollback coverage
 - Zero unseen Humbug reports. Workshop head remains `ed38c03bef64d4e950a51d41b8023ced4638ca65`.
 - Added constraint definitions and validation state, index definitions, and user-trigger definitions/enabled state to the disposable rehearsal schema fingerprint. This detects structural changes that column and ACL checks alone miss. Actual disposable SQL execution and authenticated mobile acceptance are still outstanding; no Live writes, paid infrastructure or notifications.
+
+## 22:00 UTC adoption parity repair
+- No unseen Humbug reports. Current Workshop f7df33c96e1d0a8c3be93afbb79b8a32f5194b3d had 70/71 matching ordered function hashes; refill_adoptions differed. Appended exact existing hourly adoption migration before final verification and updated its expected hash to the installed Workshop definition (3af9192e1aa69a17bcc3122e4ff7784d). No database writes. Exact disposable execution and authenticated mobile acceptance still required; not release-ready.
