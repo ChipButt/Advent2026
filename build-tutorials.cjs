@@ -84,13 +84,8 @@ const lessons=[
   [
     "word-salad",
     "index.html",
-    "Find every word in the puzzle using all the letters. The theme and list of word lengths help you work out which words to find.",
+    "Find every word in the puzzle using all the letters. The theme and word lengths help you work them out. Swipe through neighbouring letters horizontally, vertically or diagonally, or tap them one by one. Release to submit.",
     [
-      [
-        "first",
-        "!!b&&!!rec&&!rec.done",
-        "Swipe through neighbouring letters to spell a word. You can go horizontally, vertically or diagonally, or tap letters one at a time. Release to submit the word."
-      ],
       [
         "found",
         "!!rec&&rec.found.length>0&&!rec.done",
@@ -105,7 +100,7 @@ const lessons=[
     [
       [
         "fire",
-        "game.state==='playing'||game.state==='running'",
+        "game.state==='playing'",
         "Hold FIRE in short bursts. Release to let the snowball meter cool. Keep moving so enemy snowballs miss you."
       ],
       [
@@ -149,7 +144,7 @@ const lessons=[
       [
         "swap",
         "mode==='playing'",
-        "Tap a sweet then its neighbour, or swipe between them. A valid match removes the sweets and new ones fall down."
+        "Tap a sweet and then its neighbour, or swipe between them. A valid match removes the sweets and new ones fall down. Check which challenge you have before spending moves."
       ],
       [
         "first",
@@ -181,7 +176,7 @@ const lessons=[
       [
         "wave",
         "waveActive",
-        "Enemies are coming! Defenders attack automatically. Enemies that reach the workshop cost presents; defeated enemies earn baubles and score."
+        "Enemies are coming! Defenders attack automatically. Enemies that reach the workshop cost presents; defeated enemies earn baubles and score. You can still place defenders during a wave."
       ],
       [
         "hit",
@@ -213,6 +208,11 @@ const lessons=[
         "arch",
         "currentRun.status==='running'&&currentRun.objects.some(o=>o.kind==='arch'&&!o.hit)",
         "An arch is ahead. Hold Duck or change lanes to avoid it."
+      ],
+      [
+        "snowman",
+        "currentRun.status==='running'&&currentRun.objects.some(o=>o.kind==='snowman'&&!o.hit)",
+        "A snowman is in the way. Change lanes to avoid it. Do not run straight into it."
       ],
       [
         "gift",
@@ -274,6 +274,11 @@ const lessons=[
     "Drag any available piece into the grid. Fill an entire row or column to clear it. Colours do not need to match.",
     [
       [
+        "drag",
+        "!gameOver&&score===0",
+        "Choose any piece from your tray and drag it onto an empty space. Release to place it. Look at its shape rather than its colour."
+      ],
+      [
         "placed",
         "score>0&&!gameOver",
         "Keep filling gaps. Plan ahead so the next pieces will fit. The run ends when none of the available pieces fit anywhere."
@@ -305,7 +310,7 @@ const lessons=[
   [
     "fourfold",
     "index.html",
-    "Find four words with a common connection, select them and submit. Some words are hidden behind mini puzzles. You must work out the actual answers yourself.",
+    "Find four words with a common connection, select them and submit. Some words are hidden behind mini puzzles. You must work out the actual answers yourself. A wrong group costs one of your four attempts.",
     [
       [
         "cross",
@@ -399,7 +404,7 @@ const lessons=[
     [
       [
         "launch",
-        "!paused&&state==='playing'&&balls.some(b=>b.stuck)",
+        "!paused&&state==='ready'&&balls.some(b=>b.stuck)",
         "Tap to launch, then move the paddle to keep the snowball in play. Relative swipes move it left or right."
       ],
       [
@@ -414,7 +419,7 @@ const lessons=[
       ]
     ],
     [
-      "levelIndex>0",
+      "state==='levelClear'||levelIndex>0",
       "You cleared your first real ice level! In the full event, the next level follows."
     ]
   ],
@@ -480,7 +485,7 @@ const lessons=[
     [
       [
         "playing",
-        "mode==='game'||mode==='playing'",
+        "mode==='play'",
         "Line Santa up with the gifts and move away from obstacles before they reach him. Collisions cost health and can end the run."
       ],
       [
@@ -583,9 +588,9 @@ module.exports=function(){
   const anchor=/<script\s+src=["']([^"']*instruction-demo\.js)[^"']*["'][^>]*><\/script>/;
   if(!anchor.test(markup))throw Error('Tutorial loader missing: '+html);
   // The maze has a base href=../, so the existing shared path is authoritative.
-  markup=markup.replace(anchor,(m,src)=>m+'<script src="'+src.replace('instruction-demo.js','learn.js')+'?v=native-1"></script>');
+  markup=markup.replace(anchor,(m,src)=>m+'<script src="'+src.replace('instruction-demo.js','learn.js')+'?v=native-2"></script>');
   // Bust the ordinary game script cache: tutorial hooks are built into the original game, not a player.
-  if(file!=='index.html')markup=markup.replace(new RegExp('((?:\\./)?'+file.replace(/[.*+?^$\{\}()|[\]\\]/g,'\\$&')+')\\?[^"\']+','g'),'$1?v=native-tutorial-1');
+  if(file!=='index.html')markup=markup.replace(new RegExp('((?:\\./)?'+file.replace(/[.*+?^$\{\}()|[\]\\]/g,'\\$&')+')\\?[^"\']+','g'),'$1?v=native-tutorial-2');
   fs.writeFileSync(html,markup);
  }
  console.log('Installed '+lessons.length+' native practice tutorial monitors');

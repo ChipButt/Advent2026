@@ -234,9 +234,11 @@ tutorial.addEventListener('close',()=>{clearTimeout(trainingTimer);trainingToken
 window.addEventListener('message',e=>{
  if(!tutorial.open||e.origin!==location.origin||e.source!==frame.contentWindow||!trainingToken)return;
  const d=e.data;
+ if(d?.type==='elflympics-exit'&&d.game===trainingKey){tutorial.close();return;}
+ if(d?.type==='elflympics-how-to'&&d.game===trainingKey){frame.contentWindow?.postMessage({type:'elflympics-how-to-close',game:trainingKey},location.origin);return;}
  if(d?.type==='elflympics-finish'||d?.type==='elflympics-practice-complete'){
   if(d.game!==trainingKey)return;
-  frame.contentWindow?.postMessage({type:'elf-learn-finish',learnToken:trainingToken,text:'Your practice run has finished. You can replay the tutorial at any time. No official attempt or snowballs were used.'},location.origin);return;
+  frame.contentWindow?.postMessage({type:'elf-learn-finish',learnToken:trainingToken,text:'Your practice run has finished. You can replay the tutorial at any time.'},location.origin);return;
  }
  if(d?.learnToken!==trainingToken)return;
  if(d.type==='elf-learn-ready'){clearTimeout(trainingTimer);}

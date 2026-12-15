@@ -265,7 +265,7 @@ function selectCrossEntry(e,focus=false,r=e.r,c=e.c){
   v.box.classList.toggle('active',entryCovers(e,rr,cc));v.box.classList.toggle('crossSelected',rr===r&&cc===c)
  }
  crossClueButtons.forEach(v=>v.button.classList.toggle('active',v.entry===e));
- if(focus)crossCells[crossKey(r,c)]?.input.focus({preventScroll:true})
+ if(focus){const input=crossCells[crossKey(r,c)]?.input;if(input){input.focus({preventScroll:true});try{input.setSelectionRange(0,input.value.length)}catch{}}}
 }
 function crossNavigate(e,r,c,step){
  if(!e)return;const index=e.dir==='across'?c-e.c:r-e.r;
@@ -289,7 +289,7 @@ function renderCrossword(p){
   input.setAttribute('aria-label','Crossword square '+(r+1)+', '+(c+1));
   input.setAttribute('autocapitalize','characters');input.value=crosswordFill[miniWord]?.[key]||'';
   input.addEventListener('focus',()=>{const matches=layout.entries.filter(e=>entryCovers(e,r,c));const chosen=matches.find(e=>crossEntry&&e.dir===crossEntry.dir)||matches[0];if(chosen)selectCrossEntry(chosen,false,r,c)});
-  let alreadyFocused=false;input.addEventListener('pointerdown',()=>{alreadyFocused=document.activeElement===input});input.addEventListener('click',()=>{const matches=layout.entries.filter(e=>entryCovers(e,r,c));const current=matches.find(e=>e===crossEntry);const chosen=alreadyFocused&&matches.length===2&&current?matches.find(e=>e!==current):current||matches[0];alreadyFocused=false;if(chosen)selectCrossEntry(chosen,false,r,c)});
+  let alreadyFocused=false;input.addEventListener('pointerdown',()=>{alreadyFocused=document.activeElement===input});input.addEventListener('click',()=>{const matches=layout.entries.filter(e=>entryCovers(e,r,c));const current=matches.find(e=>e===crossEntry);const chosen=alreadyFocused&&matches.length===2&&current?matches.find(e=>e!==current):current||matches[0];alreadyFocused=false;if(chosen)selectCrossEntry(chosen,false,r,c);try{input.setSelectionRange(0,input.value.length)}catch{}});
   input.addEventListener('input',()=>{const letter=input.value.toUpperCase().replace(/[^A-Z]/g,'').slice(-1);input.value=letter;
    if(!crosswordFill[miniWord])crosswordFill[miniWord]={};
    if(letter)crosswordFill[miniWord][key]=letter;else delete crosswordFill[miniWord][key];
