@@ -1,0 +1,14 @@
+# December 15 release checklist
+
+Updated 2026-12-15 05:00 UTC. Candidate inspected: `7b985a1a862bd80d50bc482a277f1f3f4462240e` (both workshop-next and release/elflympics-dec15-preflight at inspection). **Not approved for Live.**
+
+## Evidence
+- [x] Read-only Live compatibility check: latest migration 20261213183438; begin_elf_race(integer) MD5 d0991f972c0a384727b9539f8e4a86e4; Village schema, Humbug table and release observations table absent. All match the ordered migration guard.
+- [x] Ordered SQL inspected: 31 labelled Workshop migration sections; explicit approval setting, baseline guard, single outer transaction, preservation fingerprints and final verification. Static inspection only, not execution evidence.
+- [x] Workshop Humbug inbox checked; no unseen reports.
+- [ ] Execute exact ordered SQL on free disposable sanitized baseline, prove rollback and preservation with synthetic nonempty fixtures. Do not copy production rows, secrets or answer banks. No paid branch.
+- [ ] Authenticated mobile smoke tests across 24 event flows, gifts/regifts, shop, companions, inventory, cottage, snowballs, awards, HQ, update/reload.
+- [ ] Verify actual Workshop notification and Cal/Ad guided tour on current candidate, including interrupted/resumed flow and progress preservation.
+- [ ] Verify latest main compatibility and exact candidate deployment after any further changes; obtain explicit owner approval before any Live write.
+
+Earlier candidate test results are not proof for the current head. No Live schema/data writes or player notifications performed.
