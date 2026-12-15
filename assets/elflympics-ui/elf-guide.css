@@ -56,3 +56,13 @@ html.elf-w3.elf-frost-ui .masthead #elfGuideHelp,.masthead #elfGuideHelp{display
 #elfGuidePanel:has(.guide-actions button:nth-child(6)){max-height:60dvh}
 
 #elfTutorialDialog .tutorial-action{flex:none;margin:0;padding:5px 8px;text-align:center;font:600 12px/1.3 Fredoka,system-ui,sans-serif;color:#fff4c7;background:#1f5443;border-radius:6px}#elfTutorialDialog .tutorial-next{flex:none;width:100%;min-height:40px;background:#f4e7c4;color:#214b36;font-weight:750}#elfTutorialDialog .tutorial-next[hidden],#elfTutorialDialog .tutorial-action[hidden]{display:none!important}
+
+/* Keep a stable frame size while the caption, action cue and Continue button change. */
+#elfTutorialDialog .tutorial-footer{display:grid;flex:none;min-height:42px}
+#elfTutorialDialog .tutorial-footer>button{grid-area:1/1}
+#elfTutorialDialog:not([data-guided="true"]) .tutorial-footer:not(:has(button:not([hidden]))){display:none}
+#elfTutorialDialog[data-guided="true"] .tutorial-speech{box-sizing:border-box;flex:none;height:clamp(80px,14dvh,104px);overflow:hidden}
+#elfTutorialDialog[data-guided="true"] .tutorial-speech p{max-height:100%;overflow:auto}
+#elfTutorialDialog[data-guided="true"] .tutorial-action{box-sizing:border-box;height:36px;display:flex!important;align-items:center;justify-content:center;overflow:hidden}
+#elfTutorialDialog[data-guided="true"] .tutorial-action[hidden]{visibility:hidden}
+#elfTutorialDialog[data-guided="true"] .tutorial-footer{height:42px}

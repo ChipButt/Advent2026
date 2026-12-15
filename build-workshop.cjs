@@ -20,7 +20,7 @@ edit('index.html',s=>s.replace(/<script src="\.\/assets\/elflympics-ui\/elf-guid
 for(const p of fs.readdirSync('games',{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name)){
  for(const name of fs.readdirSync(path.join('games',p)).filter(n=>n.endsWith('.html'))){
   const file=path.join('games',p,name),s=fs.readFileSync(file,'utf8');
-  let next=s.replace(/(instruction-demo\.js\?v=)[^"'& ]+/g,'$1w12-interactive-training-1');
+  let next=s.replace(/(instruction-demo\.js\?v=)[^"'& ]+/g,'$1w12-interactive-training-2');
   if(p==='jigsaw')next=next.replace('game.js?v=ios-selection-recall-guide-3','game.js?v=ios-selection-recall-training-4');
   if(p==='santas-sorting-shift')next=next.replace('game.js?v=event13-v4-parcels-guide-3','game.js?v=event13-v4-parcels-training-4');
   if(next!==s)fs.writeFileSync(file,next);

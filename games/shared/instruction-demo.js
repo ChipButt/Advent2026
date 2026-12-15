@@ -177,12 +177,12 @@ const paint=()=>new Promise(resolve=>realRAF(()=>realRAF(resolve)));
    e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();
    if(!gate)return;const p={x:e.clientX,y:e.clientY};
    if(type==='pointerdown'){
-    if(nearTraining(p,gate.from)){trainingStart={...p,id:e.pointerId,time:realNow()};contact(gate.from,true);}
+    if(nearTraining(p,gate.from)){trainingStart={...p,id:e.pointerId,time:realNow()};try{document.documentElement.setPointerCapture(e.pointerId);}catch{}contact(gate.from,true);}
     else notify('elf-training-action',{id:serial,message:'Start on the highlighted control.'});
    }else if(type==='pointermove'&&trainingStart?.id===e.pointerId&&gate.kind==='drag'){contact({...p,r:15},true);}
    else if(type==='pointercancel'){trainingStart=null;contact(gate.from,false);}
    else if(type==='pointerup'&&trainingStart?.id===e.pointerId){
-    const start=trainingStart;trainingStart=null;
+    const start=trainingStart;trainingStart=null;try{document.documentElement.releasePointerCapture(e.pointerId);}catch{}
     const good=gate.kind==='drag'?nearTraining(p,gate.to)&&Math.hypot(p.x-start.x,p.y-start.y)>=Math.min(15,Math.hypot(gate.to.x-gate.from.x,gate.to.y-gate.from.y)*.35):nearTraining(p,gate.from)&&(gate.kind!=='hold'||realNow()-start.time>=Math.min(250,gate.ms*.55));
     if(good)finishTrainingInput();else{contact(gate.from,false);notify('elf-training-action',{id:serial,message:gate.kind==='drag'?'Follow the highlighted route and release at the dashed circle.':gate.kind==='hold'?'Hold a little longer, then release.':'Try tapping the highlighted control again.'});}
    }
