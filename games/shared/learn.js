@@ -3,7 +3,8 @@
 (function(){
 'use strict';
 const q=new URLSearchParams(location.search);
-if(q.get('elfLearn')!=='1'||q.get('elfManaged')!=='1'||q.get('elfMode')!=='practice'||parent===window||!/(^|\.)elflympics-workshop-2026\.pages\.dev$/.test(location.hostname))return;
+const allowedOrigins=new Set(['https://advent2026.chipinworks.co.uk','https://chipin-elflympics.pages.dev','https://elflympics-workshop-2026.pages.dev']);
+if(q.get('elfLearn')!=='1'||q.get('elfManaged')!=='1'||q.get('elfMode')!=='practice'||parent===window||!allowedOrigins.has(location.origin))return;
 const token=q.get('learnToken');if(!token)return;
 const send=(type,data={})=>parent.postMessage({type,learnToken:token,...data},location.origin);
 const realNow=performance.now.bind(performance),realDate=Date.now.bind(Date);

@@ -204,7 +204,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.pr
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-nav]')&&current?.index===-1)dismiss(false);},true);
 event.addEventListener('close',()=>{if(current?.index===-1&&panel.parentNode===event)dismiss(false);training.hidden=true;});
 const updateTraining=()=>{training.hidden=!trainingReady();training.textContent='Play Tutorial';};new MutationObserver(updateTraining).observe(event,{attributes:true,attributeFilter:['open']});new MutationObserver(updateTraining).observe($('entryHow'),{attributes:true,attributeFilter:['hidden']});
-const tutorial=document.createElement('dialog');tutorial.id='elfTutorialDialog';tutorial.setAttribute('aria-label','Interactive event tutorial');tutorial.innerHTML='<header><strong>Play tutorial</strong><button type="button" class="tutorial-exit" aria-label="Close tutorial">×</button></header><div class="tutorial-speech"><figure class="guide-character"><img src="'+art+'cal-badge-right.png" alt=""><figcaption>Cal</figcaption></figure><p aria-live="polite"></p></div><p class="tutorial-action" aria-live="polite" hidden></p><iframe title="Interactive event tutorial" sandbox="allow-scripts allow-same-origin" referrerpolicy="same-origin"></iframe><footer class="tutorial-footer"><button type="button" class="tutorial-next" hidden>Continue</button><button type="button" class="tutorial-finish" hidden>End tutorial</button></footer>';document.body.append(tutorial);
+const tutorial=document.createElement('dialog');tutorial.id='elfTutorialDialog';tutorial.setAttribute('aria-label','Interactive event tutorial');tutorial.innerHTML='<header><div class="tutorial-heading"><span class="tutorial-brand">Chip In Game Box</span><strong>Play tutorial</strong></div><button type="button" class="tutorial-exit" aria-label="Close tutorial">×</button></header><div class="tutorial-speech"><figure class="guide-character"><img src="'+art+'cal-badge-right.png" alt=""><figcaption>Cal</figcaption></figure><p aria-live="polite"></p></div><p class="tutorial-action" aria-live="polite" hidden></p><iframe title="Interactive event tutorial" sandbox="allow-scripts allow-same-origin" referrerpolicy="same-origin"></iframe><footer class="tutorial-footer"><button type="button" class="tutorial-next" hidden>Continue</button><button type="button" class="tutorial-finish" hidden>End tutorial</button></footer>';document.body.append(tutorial);
 const frame=q('iframe',tutorial),speech=q('p',tutorial),exit=q('.tutorial-exit',tutorial),finish=q('.tutorial-finish',tutorial);
 const actionHint=q(".tutorial-action",tutorial),nextTraining=q(".tutorial-next",tutorial);let trainingKey=null,trainingToken=null,trainingTimer=0,trainingStep=0;
 function tutorialSay(message,judge='cal'){speech.textContent=message;const img=q('.guide-character img',tutorial),name=q('figcaption',tutorial);img.src=art+judge+'-badge-right.png';name.textContent=judge==='cal'?'Cal':'Ad';}
@@ -262,7 +262,7 @@ function startTraining(){
 }
 function openTrainingGame(game,options){
  trainingKey=game.key;tutorial.dataset.native='true';tutorial.dataset.guided='false';dismiss(false);
- finish.hidden=true;finish.textContent='End tutorial';nextTraining.hidden=true;actionHint.hidden=true;trainingStep=0;trainingToken=null;tutorial.dataset.paused='true';tutorial.dataset.direct='false';nextTraining.textContent='Continue playing';
+ finish.hidden=true;finish.textContent='End tutorial';nextTraining.hidden=true;actionHint.hidden=true;trainingStep=0;trainingToken=null;tutorial.dataset.opening='true';tutorial.dataset.paused='true';tutorial.dataset.direct='false';nextTraining.textContent='Continue playing';
  q('header strong',tutorial).textContent=game.name+' · Tutorial';tutorial.dataset.anchor='bottom';
  tutorialSay('Loading your practice tutorial…');q('.tutorial-speech',tutorial).hidden=false;stopEntryDemo();tutorial.showModal();resizeTutorial();
  trainingToken=String(++tokenSequence);
@@ -276,7 +276,7 @@ function openTrainingGame(game,options){
  frame.src='./games/'+encodeURIComponent(game.path||game.key)+'/'+(game.entry?encodeURIComponent(game.entry):'')+'?'+params;
  trainingTimer=setTimeout(()=>{if(trainingToken&&trainingStep===0)completeTraining('This tutorial could not load. Close it and try again.');},45000);
 }
-function hideTutorialCue(){nextTraining.hidden=true;q('.tutorial-speech',tutorial).hidden=true;tutorial.dataset.paused='false';tutorial.dataset.direct='false';}
+function hideTutorialCue(){tutorial.dataset.opening='false';nextTraining.hidden=true;q('.tutorial-speech',tutorial).hidden=true;tutorial.dataset.paused='false';tutorial.dataset.direct='false';}
 nextTraining.onclick=()=>{if(!trainingToken)return;hideTutorialCue();frame.contentWindow?.postMessage({type:'elf-learn-resume',learnToken:trainingToken},location.origin);frame.focus({preventScroll:true});};
 function placeTutorialButtons(){const speechBox=q('.tutorial-speech',tutorial);if(!tutorial.open||speechBox.hidden)return;const h=speechBox.getBoundingClientRect().height;tutorial.style.setProperty('--tutorial-speech-height',h+'px');}
 function resizeTutorial(){if(!tutorial.open)return;const h=window.visualViewport?.height||window.innerHeight;tutorial.style.height=Math.min(850,h)+'px';requestAnimationFrame(placeTutorialButtons);}
@@ -295,7 +295,7 @@ window.addEventListener('message',e=>{
  }
  if(d?.learnToken!==trainingToken)return;
  if(d.type==='elf-learn-ready'){clearTimeout(trainingTimer);}
- else if(d.type==='elf-learn-cue'){clearTimeout(trainingTimer);trainingStep=d.step;tutorial.dataset.anchor=d.anchor?.y>.53?'top':'bottom';tutorialSay(d.text,d.judge);q('.tutorial-speech',tutorial).hidden=false;tutorial.dataset.paused='true';tutorial.dataset.direct=String(!!d.direct);nextTraining.hidden=!!d.direct;finish.hidden=true;if(!d.direct)nextTraining.focus({preventScroll:true});requestAnimationFrame(placeTutorialButtons);}
+ else if(d.type==='elf-learn-cue'){clearTimeout(trainingTimer);trainingStep=d.step;tutorial.dataset.opening=String(d.id==='intro');tutorial.dataset.anchor=d.anchor?.y>.53?'top':'bottom';tutorialSay(d.text,d.judge);q('.tutorial-speech',tutorial).hidden=false;tutorial.dataset.paused='true';tutorial.dataset.direct=String(!!d.direct);nextTraining.hidden=!!d.direct;finish.hidden=true;if(!d.direct)nextTraining.focus({preventScroll:true});requestAnimationFrame(placeTutorialButtons);}
  else if(d.type==='elf-learn-resumed'){hideTutorialCue();}
  else if(d.type==='elf-learn-complete'){completeTraining(d.text+' No official attempt or snowballs were used.');}
  else if(d.type==='elf-learn-error'){clearTimeout(trainingTimer);completeTraining(d.text||'The tutorial could not finish.');}
