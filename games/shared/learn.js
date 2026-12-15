@@ -46,7 +46,8 @@ function actionableValues(source){return resolveAction(source).filter(x=>{
 function actionMatches(e){
  if(!pendingAction||!e.isTrusted)return false;
  const key=e.type==='keydown';
- if(key&&!['Enter',' ','Spacebar','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','w','a','s','d','W','A','S','D'].includes(e.key))return false;
+ const editable=e.target?.closest?.('input,textarea,[contenteditable=true]');
+ if(key&&!['Enter',' ','Spacebar','ArrowLeft','ArrowRight','ArrowUp','ArrowDown','w','a','s','d','W','A','S','D'].includes(e.key)&&!(editable&&e.key?.length===1&&!e.ctrlKey&&!e.metaKey))return false;
  const p=e.changedTouches?.[0]||e;
  return actionableValues(pendingAction).some(x=>{
   if(x.contains?.(e.target))return true;
@@ -65,7 +66,8 @@ function resumeFromAction(e){
 }
 for(const type of ['pointerdown','pointermove','click','dblclick','touchstart','touchmove','keydown','beforeinput','input','submit','wheel'])window.addEventListener(type,e=>{
  if(!paused)return;
- if(['pointerdown','click','touchstart','keydown'].includes(type)&&actionMatches(e)){resumeFromAction(e);return;}
+ if(pendingAction&&type==='keydown'&&e.key==='Tab')return;
+ if(['pointerdown','click','touchstart','keydown','beforeinput'].includes(type)&&actionMatches(e)){resumeFromAction(e);return;}
  if(e.cancelable)e.preventDefault();e.stopImmediatePropagation();
 },{capture:true,passive:false});
 const css=document.createElement('style');css.textContent='html.elf-learn-paused *,html.elf-learn-paused *::before,html.elf-learn-paused *::after{animation-play-state:paused!important}input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{font-size:16px!important}';(document.head||document.documentElement).append(css);

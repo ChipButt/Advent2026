@@ -238,10 +238,7 @@ const lessons=[
         "#bottles,#undo,#hint"
       ]
     ],
-    [
-      "comp.levels>0",
-      "You completed a real syrup order! In the event, subsequent orders get harder and you keep scoring until your moves run out."
-    ],
+    null,
     "[data-act=\"play\"]",
     "[data-act=\"play\"]"
   ],
@@ -284,10 +281,48 @@ const lessons=[
       ],
       [
         "special",
-        "mode==='playing'&&score>0",
-        "Match four or more to make special sweets. Match or combine them to clear more sweets or break ice. Use Hint if you cannot spot a move.",
-        "#hintButton",
+        "mode==='playing'&&board.some(p=>p?.s)",
+        "Match four or more to create special sweets. Swap them to activate their effects. Use Hint if you cannot spot a move.",
+        {
+          "expr": "()=>{const i=board.findIndex(p=>p?.s);return i>=0?cellAt(i):document.querySelector('#hintButton');}"
+        },
         "#board,#hintButton"
+      ],
+      [
+        "special-row",
+        "mode==='playing'&&board.some(p=>p?.s===\"row\")",
+        "This striped sweet clears its entire row when activated. Swap it with an adjacent sweet to use it.",
+        {
+          "expr": "()=>{const i=board.findIndex(p=>p?.s===\"row\");return i>=0?cellAt(i):null;}"
+        },
+        "#board"
+      ],
+      [
+        "special-col",
+        "mode==='playing'&&board.some(p=>p?.s===\"col\")",
+        "This striped sweet clears its entire column when activated. Swap it with an adjacent sweet to use it.",
+        {
+          "expr": "()=>{const i=board.findIndex(p=>p?.s===\"col\");return i>=0?cellAt(i):null;}"
+        },
+        "#board"
+      ],
+      [
+        "special-burst",
+        "mode==='playing'&&board.some(p=>p?.s===\"burst\")",
+        "This special sweet bursts the sweets around it. Swap it with an adjacent sweet to use it.",
+        {
+          "expr": "()=>{const i=board.findIndex(p=>p?.s===\"burst\");return i>=0?cellAt(i):null;}"
+        },
+        "#board"
+      ],
+      [
+        "special-ultimate",
+        "mode==='playing'&&board.some(p=>p?.s===\"ultimate\")",
+        "This ultimate sweet clears sweets of the colour you swap it with. Combining special sweets can create larger clears. Swap it with an adjacent sweet to use it.",
+        {
+          "expr": "()=>{const i=board.findIndex(p=>p?.s===\"ultimate\");return i>=0?cellAt(i):null;}"
+        },
+        "#board"
       ]
     ],
     null,
@@ -311,7 +346,7 @@ const lessons=[
       [
         "placed",
         "started&&towers.length>0&&!waveActive",
-        "Tap a placed snowman to inspect, upgrade or sell it. Build strategically near the path. Start the wave when ready, or wait for the countdown.",
+        "Tap a placed snowman to inspect, upgrade or sell it. Build strategically near the path. Tap Start Now if ready, or let the countdown start the wave automatically.",
         {
           "expr": "()=>towers[0]?window.ElfLearn.canvasRect(canvas,towers[0].x-16,towers[0].y-16,32,32,W,H,\"control\"):null"
         },
@@ -320,13 +355,14 @@ const lessons=[
       [
         "upgrade",
         "started&&selectedTower>=0&&towers[selectedTower]&&!waveActive",
-        "The snowman's panel shows its abilities. Upgrade to improve damage and range, or Sell to get some baubles back.",
-        "#upgradeButton"
+        "Upgrade to improve a snowman's damage and range, or Sell to get some baubles back. Rank marks show its upgrade level, with gold marks indicating the highest tier.",
+        "#upgradeButton",
+        "#upgradeButton,#sellButton,#gameCanvas,.towerChoice,#startWaveButton"
       ],
       [
         "wave",
         "waveActive",
-        "Enemies are coming! Defenders attack automatically. Enemies that reach the workshop cost presents; defeated enemies earn baubles and score. You can still place defenders during a wave.",
+        "Enemies are coming! Defenders attack automatically. Defeating enemies earns baubles and score. Enemies reaching the workshop cost presents, which carry between tracks. Three waves clear a track; there are three tracks.",
         "#waveProgress"
       ],
       [
@@ -341,12 +377,16 @@ const lessons=[
         "Different snowmen have different costs, range and attacks. Tap a type to see its price; choose a mix of defenders and upgrade them as you earn baubles.",
         "#towerChoices",
         ".towerChoice,#gameCanvas,#startWaveButton"
+      ],
+      [
+        "between",
+        "started&&!waveActive&&wavesCleared>0&&!gameEnded",
+        "Prepare for the next wave. The countdown gives you time to spend earned baubles on more defenders or upgrades.",
+        "#startWaveButton",
+        "#startWaveButton,.towerChoice,#gameCanvas"
       ]
     ],
-    [
-      "wavesCleared>0",
-      "You defended your first real wave. In the full event, you must defend three waves on each track. Different snowmen fire faster, slow enemies or cover more area."
-    ],
+    null,
     "#playButton",
     "#playButton"
   ],
@@ -441,10 +481,7 @@ const lessons=[
         "#board,#undoBtn,#hintBtn"
       ]
     ],
-    [
-      "!!state&&state.completed>0",
-      "You completed a real Ice Links puzzle! The full event has five puzzles."
-    ],
+    null,
     {
       "expr": "()=>{const edge=state?.graph?.edges.find(e=>e.answer>0);return edge?document.querySelector('[data-island=\"'+edge.a+'\"]'):null;}"
     },
@@ -478,10 +515,7 @@ const lessons=[
         "#game"
       ]
     ],
-    [
-      "roundsCleared>0",
-      "You cleared your first real can tower! The event continues with increasingly difficult towers until you run out of snowballs."
-    ],
+    null,
     "#playBtn",
     "#playBtn"
   ],
@@ -679,7 +713,7 @@ const lessons=[
       [
         "river",
         "mode==='playing'&&lanes.get(player.row+1)?.type==='river'",
-        "Moving ice ahead! Hop onto an ice platform and ride it. Landing in the water ends the run.",
+        "Moving ice ahead! The whole visible top of each moving floe is safe. Hop onto one and ride it sideways if needed. Landing in water ends the run.",
         {
           "expr": "()=>window.ElfLearn.canvasRect(document.getElementById('game'),0,worldY(player.row+1),W,T,W,H,\"control\")"
         },
@@ -688,7 +722,7 @@ const lessons=[
       [
         "parade",
         "mode==='playing'&&lanes.get(player.row+1)?.type==='parade'",
-        "Christmas creatures or rolling snowballs are ahead. Time your hop to avoid them. A collision ends the run.",
+        "Christmas creatures or rolling snowballs are ahead. Watch their direction and speed, and hop through a safe gap. A collision ends the run.",
         {
           "expr": "()=>window.ElfLearn.canvasRect(document.getElementById('game'),0,worldY(player.row+1),W,T,W,H,\"control\")"
         },
@@ -697,7 +731,7 @@ const lessons=[
       [
         "express",
         "mode==='playing'&&lanes.get(player.row+1)?.type==='express'",
-        "The Christmas Express crosses ahead. Wait until the track is clear, then hop across.",
+        "The Christmas Express crosses ahead. Flashing red tracks warn that the train is approaching. Wait for it to pass before hopping across, while staying ahead of the snowstorm.",
         {
           "expr": "()=>window.ElfLearn.canvasRect(document.getElementById('game'),0,worldY(player.row+1),W,T,W,H,\"control\")"
         },
@@ -706,9 +740,18 @@ const lessons=[
       [
         "present-collected",
         "mode==='playing'&&collect>0",
-        "You collected a present! Your presents counter has increased. Collect more as you travel, but reaching further also earns points.",
+        "You collected a present! Your score increases by 15 points plus one point for every row of forward progress. Collect more as you travel, but don't let the storm catch up.",
         "#presents",
         null
+      ],
+      [
+        "checkpoint",
+        "mode==='playing'&&Array.from(lanes.values()).some(l=>l.checkpoint&&l.row>player.row&&l.row<=player.row+3)",
+        "A snowy checkpoint is ahead. It is a safe snow row with a present in the centre. Keep going: the snowstorm does not stop at checkpoints.",
+        {
+          "expr": "()=>{const l=Array.from(lanes.values()).find(l=>l.checkpoint&&l.row>player.row&&l.row<=player.row+3);return l?window.ElfLearn.canvasRect(document.getElementById('game'),0,worldY(l.row),W,T,W,H):null;}"
+        },
+        "#game,[data-move]"
       ]
     ],
     null,
@@ -750,10 +793,7 @@ const lessons=[
         "#board,#hintBtn"
       ]
     ],
-    [
-      "completed>0",
-      "You cleared your first real arrow puzzle. The full event contains three puzzles."
-    ],
+    null,
     "#playBtn",
     "#playBtn"
   ],
@@ -786,14 +826,85 @@ const lessons=[
         "power",
         "powerups.length>0&&lives>0",
         "A power-up is falling. Catch it with the paddle to activate it. Keep the ball in play while moving to collect it.",
-        "#gameCanvas",
+        {
+          "expr": "()=>{const p=powerups[0];return p?window.ElfLearn.canvasRect(canvas,p.x-18,p.y-18,36,36,W,H):null;}"
+        },
+        "#gameCanvas"
+      ],
+      [
+        "pickup-multi",
+        "state==='playing'&&lives>0&&powerups.some(p=>p.type===\"multi\")",
+        "Multiball splits your ball into several snowballs. Keep at least one in play. Move the paddle beneath the highlighted pickup.",
+        {
+          "expr": "()=>{const p=powerups.find(p=>p.type===\"multi\");return p?window.ElfLearn.canvasRect(canvas,p.x-18,p.y-18,36,36,W,H):null;}"
+        },
+        "#gameCanvas"
+      ],
+      [
+        "pickup-wide",
+        "state==='playing'&&lives>0&&powerups.some(p=>p.type===\"wide\")",
+        "Wide Paddle temporarily makes your paddle larger. Move the paddle beneath the highlighted pickup.",
+        {
+          "expr": "()=>{const p=powerups.find(p=>p.type===\"wide\");return p?window.ElfLearn.canvasRect(canvas,p.x-18,p.y-18,36,36,W,H):null;}"
+        },
+        "#gameCanvas"
+      ],
+      [
+        "pickup-slow",
+        "state==='playing'&&lives>0&&powerups.some(p=>p.type===\"slow\")",
+        "Slow Ball temporarily slows the snowball down. Move the paddle beneath the highlighted pickup.",
+        {
+          "expr": "()=>{const p=powerups.find(p=>p.type===\"slow\");return p?window.ElfLearn.canvasRect(canvas,p.x-18,p.y-18,36,36,W,H):null;}"
+        },
+        "#gameCanvas"
+      ],
+      [
+        "pickup-boost",
+        "state==='playing'&&lives>0&&powerups.some(p=>p.type===\"boost\")",
+        "Speed x2 temporarily makes the snowball faster. React quickly. Move the paddle beneath the highlighted pickup.",
+        {
+          "expr": "()=>{const p=powerups.find(p=>p.type===\"boost\");return p?window.ElfLearn.canvasRect(canvas,p.x-18,p.y-18,36,36,W,H):null;}"
+        },
+        "#gameCanvas"
+      ],
+      [
+        "pickup-life",
+        "state==='playing'&&lives>0&&powerups.some(p=>p.type===\"life\")",
+        "Extra Life restores a snowball, up to five. Move the paddle beneath the highlighted pickup.",
+        {
+          "expr": "()=>{const p=powerups.find(p=>p.type===\"life\");return p?window.ElfLearn.canvasRect(canvas,p.x-18,p.y-18,36,36,W,H):null;}"
+        },
+        "#gameCanvas"
+      ],
+      [
+        "pickup-fire",
+        "state==='playing'&&lives>0&&powerups.some(p=>p.type===\"fire\")",
+        "Fireball breaks through ice and creates a blast. Move the paddle beneath the highlighted pickup.",
+        {
+          "expr": "()=>{const p=powerups.find(p=>p.type===\"fire\");return p?window.ElfLearn.canvasRect(canvas,p.x-18,p.y-18,36,36,W,H):null;}"
+        },
+        "#gameCanvas"
+      ],
+      [
+        "pickup-laser",
+        "state==='playing'&&lives>0&&powerups.some(p=>p.type===\"laser\")",
+        "Snow Shot lets your paddle fire snow projectiles. Move the paddle beneath the highlighted pickup.",
+        {
+          "expr": "()=>{const p=powerups.find(p=>p.type===\"laser\");return p?window.ElfLearn.canvasRect(canvas,p.x-18,p.y-18,36,36,W,H):null;}"
+        },
+        "#gameCanvas"
+      ],
+      [
+        "pickup-catch",
+        "state==='playing'&&lives>0&&powerups.some(p=>p.type===\"catch\")",
+        "Catch allows the paddle to hold the ball before relaunching. Move the paddle beneath the highlighted pickup.",
+        {
+          "expr": "()=>{const p=powerups.find(p=>p.type===\"catch\");return p?window.ElfLearn.canvasRect(canvas,p.x-18,p.y-18,36,36,W,H):null;}"
+        },
         "#gameCanvas"
       ]
     ],
-    [
-      "state==='levelClear'||levelIndex>0",
-      "You cleared your first real ice level! In the full event, the next level follows."
-    ],
+    null,
     "#startGameButton",
     "#startGameButton"
   ],
@@ -863,10 +974,7 @@ const lessons=[
         "#board"
       ]
     ],
-    [
-      "completed>0",
-      "You cleared a real Bauble Burst level!"
-    ],
+    null,
     "#startBtn",
     "#startBtn"
   ],
@@ -923,7 +1031,7 @@ const lessons=[
       [
         "pickups",
         "mode==='play'&&game.entities.some(e=>['gift','cookie','milk'].includes(e.kind)&&e.depth>=game.distance&&e.depth-game.distance<400)",
-        "Line Santa up with presents to collect them for points and combos. Cookies and milk are helpful pickups too. Avoid wreaths, baubles, embers and chimney ledges.",
+        "Line Santa up with presents to collect points and combos. Cookies give him a protective shield; milk gives a speed boost. Avoid wreaths, baubles, embers and chimney ledges.",
         "#world",
         "#moveLeft,#moveRight,#world"
       ]
@@ -940,7 +1048,7 @@ const lessons=[
       [
         "playing",
         "started&&!paused&&game.status==='playing'",
-        "Push boxes into gaps to make complete rows. Landing on top of presents is safe, but a present hitting your head or body costs a heart.",
+        "Hold either arrow to move and push boxes into gaps. Tap Jump to climb onto boxes or break a box from underneath. Landing on top of a present is safe, but being hit in the head or body costs a heart.",
         "[data-hold=\"jump\"]",
         "[data-hold],#game"
       ],
@@ -953,7 +1061,7 @@ const lessons=[
       [
         "power",
         "game.pickups.length>0&&game.status==='playing'",
-        "A glowing power-up has appeared. Jump into it or stand beneath it to collect it. Hammer crushes boxes, star protects you, and lightning lets you push two boxes.",
+        "A glowing power-up is ahead. Jump into it or stand beneath it to collect it. Its effect depends on the symbol.",
         {
           "expr": "()=>{const p=game.pickups[0];return p?window.ElfLearn.canvasRect(canvas,OX+(p.col+.5)*TILE-14,OY+(p.y+.36)*TILE-14,28,28,WIDTH,HEIGHT,\"control\"):null;}"
         },
@@ -969,6 +1077,27 @@ const lessons=[
         "falling",
         "started&&!paused&&game.status==='playing'&&game.incoming.length>0",
         "Watch the warning marker above a falling present. Move out of that column before it lands. Push boxes into gaps and jump onto stacks to avoid getting trapped.",
+        "#game",
+        "[data-hold],#game"
+      ],
+      [
+        "power-smash",
+        "started&&!paused&&game.status==='playing'&&game.powers[\"smash\"]>0",
+        "The orange hammer gives Gift Crusher for 15 seconds. Walk into presents to smash them instead of pushing them.",
+        "#game",
+        "[data-hold],#game"
+      ],
+      [
+        "power-shield",
+        "started&&!paused&&game.status==='playing'&&game.powers[\"shield\"]>0",
+        "The golden star gives Star Shield for 60 seconds. Falling presents cannot cost hearts, but a full stack can still end your run.",
+        "#game",
+        "[data-hold],#game"
+      ],
+      [
+        "power-strength",
+        "started&&!paused&&game.status==='playing'&&game.powers[\"strength\"]>0",
+        "Green lightning gives Super Strength for 20 seconds. You can push two presents together. Watch the shrinking power-up bar.",
         "#game",
         "[data-hold],#game"
       ]
@@ -992,16 +1121,23 @@ const lessons=[
       [
         "shift",
         "mode==='solo'&&state.board?.length>0&&state.current===0&&state.phase==='shift'&&!moving",
-        "Your red elf has a golden glow. Check the Treasure panel. Rotate your spare tile to line up its path, then tap a red arrow to slide a row or column.",
+        "You are the red elf. Check the Treasure panel, then rotate your spare tile and tap a red arrow to shift the maze. Bolted tiles cannot move, and you cannot immediately reverse the previous shift.",
         "#rotateRight",
-        "#rotateRight,.insert,.shiftBtn"
+        "#rotateRight,.insertBtn:not(:disabled)"
+      ],
+      [
+        "shift-arrows",
+        "mode==='solo'&&state.phase==='shift'&&state.current===0&&!moving&&seen.has('shift')",
+        "Now tap a red insertion arrow to slide a row or column. The tile at the opposite end becomes your new spare tile.",
+        ".insertBtn:not(:disabled)",
+        ".insertBtn:not(:disabled),#rotateRight"
       ],
       [
         "move",
         "mode==='solo'&&state.phase==='move'&&state.current===0&&!moving",
         "Tap any cyan highlighted tile you can reach along connected paths. You do not have to tap every step. Finish on your target treasure to collect it, or use Stay.",
         {
-          "expr": "()=>{const you=ownPlayer(),target=you&&currentTarget(you),pos=target&&findRelicOnBoard(state.board,target.id);return pos?cellAt(pos.r,pos.c):document.querySelector('#stayBtn');}"
+          "expr": "()=>{const target=currentTarget(ownPlayer()),pos=target&&findRelicOnBoard(state.board,target.id),tile=pos&&cellAt(pos.r,pos.c);return tile&&!tile.disabled?tile:document.querySelector('.cell.reachable')||document.querySelector('#stayBtn');}"
         },
         "#stayBtn,.cell"
       ],
@@ -1022,7 +1158,7 @@ const lessons=[
         "mode==='solo'&&state.current===0&&!!ownPlayer()&&ownPlayer().collected.length>=state.targetCount",
         "You have collected all your treasures. Shift the maze to create a path back to your starting house, then move there to win.",
         "#stayBtn",
-        ".cell,#rotateRight,#stayBtn,.shiftBtn"
+        ".cell,#rotateRight,#stayBtn,.insertBtn:not(:disabled)"
       ]
     ],
     null,
@@ -1037,16 +1173,23 @@ const lessons=[
       [
         "running",
         "state.mode==='running'",
-        "Look for presents around the village. Mischief elves can chase and hit you; use your movement and sprint to avoid them. The sleigh platform is safe.",
+        "Move the joystick in any direction. Drag the village scene to turn and look around, and use the minimap to locate presents. Mischief elves chase you; return to the sleigh platform for safety.",
         "#joystick",
-        "#joystick"
+        "#joystick,#world,#jumpBtn,#runBtn"
+      ],
+      [
+        "jump",
+        "state.mode==='running'&&seen.has('running')",
+        "Tap Jump to leap over low obstacles or reach the raised sleigh platform. You can move while jumping.",
+        "#jumpBtn",
+        "#jumpBtn,#joystick,#world"
       ],
       [
         "gift",
         "state.mode==='running'&&!!state.near",
-        "A present is nearby. Collect it, then carry it back to the sleigh. You can unload whenever you have presents.",
+        "A present is nearby. Walk up close to collect it automatically. Carry it back to the raised sleigh platform to deliver it.",
         "#joystick",
-        "#joystick,#collectBtn"
+        "#joystick,#world,#jumpBtn,#runBtn"
       ],
       [
         "delivery",
@@ -1065,14 +1208,21 @@ const lessons=[
         "state.mode==='running'&&state.carried.length>0",
         "Carry presents back to Santa's raised sleigh platform to deliver them. It is safe from mischief elves. Fill the sleigh with twelve presents before the timer runs out.",
         "#gifts",
-        "#joystick"
+        "#joystick,#world,#jumpBtn,#runBtn"
       ],
       [
         "cottage",
         "state.mode==='running'&&!!state.house",
         "Cottage deliveries are optional bonus points. Leave an extra present beneath a tree if you choose, but beware: mischief elves can trap you inside.",
         "#joystick",
-        "#joystick,#collectBtn"
+        "#joystick,#world,#jumpBtn,#runBtn"
+      ],
+      [
+        "sprint",
+        "state.mode==='running'&&state.chase",
+        "A mischief elf is chasing you. Hold Sprint while moving to escape, but watch your stamina meter. Let it recover when you are safe.",
+        "#runBtn",
+        "#joystick,#runBtn,#world,#jumpBtn"
       ]
     ],
     null,
@@ -1092,9 +1242,9 @@ module.exports=function(){
   const anchor=/<script\s+src=["']([^"']*instruction-demo\.js)[^"']*["'][^>]*><\/script>/;
   if(!anchor.test(markup))throw Error('Tutorial loader missing: '+html);
   // The maze has a base href=../, so the existing shared path is authoritative.
-  markup=markup.replace(anchor,(m,src)=>m+'<script src="'+src.replace('instruction-demo.js','learn.js')+'?v=native-6"></script>');
+  markup=markup.replace(anchor,(m,src)=>m+'<script src="'+src.replace('instruction-demo.js','learn.js')+'?v=native-7"></script>');
   // Bust the ordinary game script cache: tutorial hooks are built into the original game, not a player.
-  if(file!=='index.html')markup=markup.replace(new RegExp('((?:\\./)?'+file.replace(/[.*+?^$\{\}()|[\]\\]/g,'\\$&')+')\\?[^"\']+','g'),'$1?v=native-tutorial-6');
+  if(file!=='index.html')markup=markup.replace(new RegExp('((?:\\./)?'+file.replace(/[.*+?^$\{\}()|[\]\\]/g,'\\$&')+')\\?[^"\']+','g'),'$1?v=native-tutorial-7');
   fs.writeFileSync(html,markup);
  }
  console.log('Installed '+lessons.length+' native practice tutorial monitors');
