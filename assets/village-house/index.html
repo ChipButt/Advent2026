@@ -988,7 +988,7 @@ function renderAccommodation(c){
   }
   for(const [i,k] of keys.entries()){
    const b=button(list,'',()=>visitCompetitor(k),'wide accommodation-tile'),avatar=document.createElement('span');avatar.style.cssText='width:44px;height:44px;flex:none';avatar.dataset.player=k;b.append(avatar);
-   const label=document.createElement('span');label.textContent=names[k]+(k===current?' · Here':'');b.append(label);
+   const label=document.createElement('span');label.textContent=names[k]+(state.plots[k]?.cottageName?' · '+display[k]:'')+(k===current?' · Here':'');b.append(label);
    const arrow=document.createElement('span');arrow.textContent='›';b.append(arrow);
    if(i<10||!accommodationObserver)paintAccommodationPortrait(avatar,k);else accommodationObserver.observe(avatar);
   }
@@ -1230,12 +1230,26 @@ renderShop=function(c){
 
 function syncSharedHeroHeight(){const heading=$('title'),bar=heading?.closest('.titlebar');if(bar){const style=getComputedStyle(heading);bar.style.setProperty('--workshop-hero-ink',style.color);bar.style.setProperty('--workshop-hero-shadow',style.textShadow);}const date=$('villageHeroDate');if(date)date.textContent=new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/London"}).format(new Date());if(parent===window)return;try{const value=parent.getComputedStyle(parent.document.documentElement).getPropertyValue("--elf-tab-hero-height").trim();const probe=parent.document.querySelector("#villageView>.workshop-cottage-hero");if(value){const height=parent.getComputedStyle(probe).height;if(height&&height!=="auto"&&parseFloat(height)>0)document.documentElement.style.setProperty("--elf-tab-hero-height",height);else{const vw=parent.innerWidth,h=vw<=600?Math.max(112,Math.min(140,vw/3.1)):Math.max(112,Math.min(170,vw*.18));document.documentElement.style.setProperty("--elf-tab-hero-height",h+"px")}}}catch{}}
 window.addEventListener("resize",syncSharedHeroHeight);
-function syncCottageHero(visible){syncSharedHeroHeight();document.documentElement.classList.toggle('cottage-home',visible);const external=parent!==window&&new URLSearchParams(location.search).get('parentHero')==='1';document.documentElement.classList.toggle('parent-cottage-hero',external&&visible);if(external){let synced=false;try{synced=parent.ElfVillageCottageHero?.(window,visible)===true;}catch{}if(!synced)parent.postMessage({type:'elf-village-request',method:'cottage-hero',visible},location.origin);}}
+function syncCottageHero(visible){syncSharedHeroHeight();document.documentElement.classList.toggle('cottage-home',visible);const external=parent!==window&&new URLSearchParams(location.search).get('parentHero')==='1';document.documentElement.classList.toggle('parent-cottage-hero',external&&visible);if(external){let synced=false;try{synced=parent.ElfVillageCottageHero?.(window,visible,names.me||'My Cottage')===true;}catch{}if(!synced)parent.postMessage({type:'elf-village-request',method:'cottage-hero',visible,name:names.me||'My Cottage'},location.origin);}}
 function hasVillageTab(){return parent!==window&&document.documentElement.classList.contains('embedded-village');}
 function placeShopBack(showBack=true){const nav=$('shopVisitNav'),back=$('zoomBack');$('cottageVisitNav').hidden=true;nav.append(back);nav.hidden=!showBack;back.hidden=!showBack;}
 function placeCottageBack(belowHero=false){$('shopVisitNav').hidden=true;const nav=$('cottageVisitNav'),back=$('zoomBack'),bar=document.querySelector('.titlebar'),controls=bar.querySelector('.hero-controls');if(belowHero){bar.after(nav);if(back.parentElement!==nav)nav.append(back);}else if(back.parentElement!==controls){controls.prepend(back);}nav.hidden=!belowHero;}
+function renameCottage(){
+ if(current!=='me'||villageMode||zoomZone||!villageLoaded||introView)return;
+ const content=openPanel('cottage-name','Name your cottage');
+ const form=document.createElement('form'),label=document.createElement('label'),input=document.createElement('input'),status=document.createElement('p'),actions=document.createElement('div');
+ label.textContent='Cottage name';input.className='search';input.maxLength=28;input.placeholder='My Cottage';input.value=plot().cottageName||'';label.append(input);
+ status.setAttribute('role','status');status.className='retail-status';status.textContent='Leave blank to use My Cottage.';actions.style.cssText='display:flex;gap:8px;justify-content:center';
+ const submit=button(actions,'Save name',()=>{},'choice');submit.type='submit';const cancel=button(actions,'Cancel',closePanel,'choice');cancel.type='button';
+ form.append(label,status,actions);content.append(form);
+ form.onsubmit=async e=>{e.preventDefault();if(submit.disabled)return;submit.disabled=cancel.disabled=input.disabled=true;status.textContent='Saving…';
+ try{const saved=await villageRequest('renameCottage',{p_name:input.value.trim()});if(saved!==null&&typeof saved!=='string')throw Error('Unexpected name response');state.plots.me.cottageName=saved;names.me=saved||'My Cottage';closePanel();render(true);}
+ catch(err){status.textContent=err.message||'Could not save your cottage name.';submit.disabled=cancel.disabled=input.disabled=false;input.focus();}
+ };input.focus();
+}
+window.addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='elf-cottage-rename')renameCottage();});
 function syncCottageScreenHero(){
- const own=current==='me',overview=!zoomZone,externalOverview=own&&overview,treeEditor=own&&(zoomZone==='tree'||zoomZone==='house');
+ const own=current==='me',overview=!zoomZone,externalOverview=own&&overview,treeEditor=own&&(zoomZone==='tree'||zoomZone==='house');document.documentElement.dataset.cottageOwner=own?'self':'guest';
  document.documentElement.classList.toggle('tree-editor-fullscreen',treeEditor);
  syncCottageHero(externalOverview);
  document.documentElement.classList.toggle('cottage-arena',!externalOverview);
@@ -1266,7 +1280,7 @@ async function connectVillage(){
   if(!d?.owner||!Array.isArray(d.players)||!d.store)throw Error("Village data unavailable");
   state.plots={};for(const k of Object.keys(names))delete names[k];for(const k of Object.keys(display))delete display[k];
   villageStandings=Array.isArray(d.standings)?d.standings:[];
-  for(const p of d.players){const own=p.id===d.owner,key=own?"me":p.id;const c={...base(),...p.cottage,avatarConfig:p.avatar,houseStyles:{...Object.fromEntries(Object.keys(houseStyles).filter(k=>k!=="lights").map(k=>[k,"none"])),...(p.cottage?.houseStyles||{})},houseLighting:{...(p.cottage?.houseLighting||{})},teamFlag:villageStandings.find(r=>r.player_id===p.id)?.team_flag||null,companion:p.companion||null};state.plots[key]=c;display[key]=own?"You":p.name;names[key]=own?"My Cottage":p.name+"’s Cottage";}
+  for(const p of d.players){const own=p.id===d.owner,key=own?"me":p.id;const c={...base(),...p.cottage,avatarConfig:p.avatar,houseStyles:{...Object.fromEntries(Object.keys(houseStyles).filter(k=>k!=="lights").map(k=>[k,"none"])),...(p.cottage?.houseStyles||{})},houseLighting:{...(p.cottage?.houseLighting||{})},teamFlag:villageStandings.find(r=>r.player_id===p.id)?.team_flag||null,companion:p.companion||null};state.plots[key]=c;display[key]=own?"You":p.name;c.cottageName=typeof p.cottage_name==='string'?p.cottage_name:null;names[key]=c.cottageName||(own?"My Cottage":p.name+"’s Cottage");}
   if(!state.plots.me)throw Error("Your competitor profile is unavailable");
   const store=d.store;state.balance=store.balance;applyShopState(d.shop||{balance:store.balance,inventory:{}});basketKey=introView?null:'elflympics-shop-basket-v1:'+d.owner;if(!introView)try{const saved=JSON.parse(sessionStorage.getItem(basketKey)||'{}');basket=saved.items||{};basketRequest=saved.request||null}catch{}
   if(store.adopted?.length){const k=store.adopted[0];state.plots.me.companion={species:k,name:store.looks?.[k]?.name||k,appearance:store.looks?.[k]||{}};}
