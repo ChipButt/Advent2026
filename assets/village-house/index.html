@@ -540,6 +540,12 @@ function retryGardenDraw(entry){
  if(entry!==companionGardenEntry||!entry.canvas.isConnected||!villageSceneActive||document.hidden||zoomZone||villageMode||companionGardenTimer)return;
  entry.failures=(entry.failures||0)+1;
  if(entry.failures>2)return;
+ // A second failed draw can mean the hidden renderer lost its context.
+ // Rebuild it once and use only the original animation.
+ if(entry.failures===2&&companionThumbFrame){
+  companionThumbFrame.remove();companionThumbFrame=null;companionReady=null;
+ }
+ entry.rect=null;
  companionGardenTimer=setTimeout(()=>{
   companionGardenTimer=0;
   if(entry===companionGardenEntry&&entry.canvas.isConnected)loadGardenCompanion(plot());
@@ -565,10 +571,9 @@ function loadGardenCompanion(p){
    showPetCanvas(canvas,true);petSignal('ready');
    const cacheKey=key+'|'+entry.asleep;if(!companionGardenCache.has(cacheKey)){const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;c.getContext('2d').drawImage(canvas,0,0);companionGardenCache.set(cacheKey,c);while(companionGardenCache.size>12)companionGardenCache.delete(companionGardenCache.keys().next().value);}
   }catch(e){showPetCanvas(canvas,false);petSignal('drawing');return retryGardenDraw(entry);}
-  entry.failures=0;
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){entry.failures=0;return;}
   if(companionGardenTimer)return;
-  const tick=()=>{companionGardenTimer=0;if(entry!==companionGardenEntry||!canvas.isConnected||!villageSceneActive||document.hidden||zoomZone||villageMode)return;const now=performance.now();try{const asleep=window.ElfCompanionAsleep(cottageRestKey());if(entry.asleep!==asleep){const was=entry.asleep;entry.asleep=asleep;entry.rect=null;if(was&&!asleep){entry.wakeStart=now;if(entry.snowHits?.length&&villageLoaded){entry.wakeHits=entry.snowHits.slice();entry.wakePending=true;void refreshCompanionSnow(current,true,{deferRender:true}).then(hits=>{if(entry===companionGardenEntry){entry.afterWakeHits=hits;entry.wakePending=false;}}).catch(()=>{if(entry===companionGardenEntry){entry.afterWakeHits=entry.wakeHits;entry.wakePending=false;}});}}}if(entry.wakeStart!=null){entry.wake=(now-entry.wakeStart)/1000;if(entry.wake>=1.45&&entry.wakePending)entry.wake=1.44;if(entry.wake>=1.45){entry.wake=null;entry.wakeStart=null;if(entry.afterWakeHits){entry.snowHits=entry.afterWakeHits;entry.afterWakeHits=null;}entry.wakeHits=null;entry.key=companionGardenKey(plot());}}if(!rig.gardenDraw(entry,(now%6700)/1000,canvas))throw Error('No pose');}catch(e){showPetCanvas(canvas,false);petSignal('drawing');return;}companionGardenLast=now;companionGardenTimer=setTimeout(tick,Math.max(16,83-(performance.now()-now)));};
+  const tick=()=>{companionGardenTimer=0;if(entry!==companionGardenEntry||!canvas.isConnected||!villageSceneActive||document.hidden||zoomZone||villageMode)return;const now=performance.now();try{const asleep=window.ElfCompanionAsleep(cottageRestKey());if(entry.asleep!==asleep){const was=entry.asleep;entry.asleep=asleep;entry.rect=null;if(was&&!asleep){entry.wakeStart=now;if(entry.snowHits?.length&&villageLoaded){entry.wakeHits=entry.snowHits.slice();entry.wakePending=true;void refreshCompanionSnow(current,true,{deferRender:true}).then(hits=>{if(entry===companionGardenEntry){entry.afterWakeHits=hits;entry.wakePending=false;}}).catch(()=>{if(entry===companionGardenEntry){entry.afterWakeHits=entry.wakeHits;entry.wakePending=false;}});}}}if(entry.wakeStart!=null){entry.wake=(now-entry.wakeStart)/1000;if(entry.wake>=1.45&&entry.wakePending)entry.wake=1.44;if(entry.wake>=1.45){entry.wake=null;entry.wakeStart=null;if(entry.afterWakeHits){entry.snowHits=entry.afterWakeHits;entry.afterWakeHits=null;}entry.wakeHits=null;entry.key=companionGardenKey(plot());}}if(!rig.gardenDraw(entry,(now%6700)/1000,canvas))throw Error('No pose');entry.failures=0;}catch(e){showPetCanvas(canvas,false);petSignal('drawing');return retryGardenDraw(entry);}companionGardenLast=now;companionGardenTimer=setTimeout(tick,Math.max(16,83-(performance.now()-now)));};
   companionGardenTimer=setTimeout(tick,83);
  });
 }
@@ -579,20 +584,6 @@ function petSignal(code){
  void villageRequest('companionDiagnostic',{p_state:code}).catch(()=>petSignals.delete(code));
 }
 // A native button keeps touch handling independent of SVG canvas compositing.
-function petFallback(pet){
- const sp=pet.species,a=pet.appearance||{},owl=sp==='owl',bird=owl||sp==='penguin';
- const tone=({snow:'#e6edf5',silver:'#adbed0',cream:'#ecdbb9',ginger:'#db773d',dusky:'#707c94',charcoal:'#485164',tawny:'#b78751',chestnut:'#a96948',midnight:'#293c58',brown:'#956448',iceblue:'#86accd'})[a.coat]||({polar:'#e9f2f9',fox:'#df7441',deer:'#aa724a',penguin:'#293d54',hare:'#c7d5df'})[sp]||'#71849a';
- const dark='#364256',ivory='#fff6df',gold='#f6ab40';
- const oval=(x,y,w,h,c)=>'<ellipse cx="'+x+'" cy="'+y+'" rx="'+w+'" ry="'+h+'" fill="'+c+'"/>';
- const side=sign=>'<g transform="translate(50 0) scale('+sign+' 1)">'+
- (bird?'<path fill="'+tone+'" d="M19 40Q46 53 43 79Q30 83 24 73Z"/>':sp==='hare'?oval(15,23,9,21,tone)+oval(15,23,4,17,'#e6a49b'):sp==='polar'?oval(21,25,10,10,tone):sp==='deer'?'<path d="M11 35Q25 18 22 6M18 23L10 13M21 16L31 9" fill="none" stroke="#835238" stroke-width="6"/>'+oval(30,36,12,7,tone):'<path fill="'+tone+'" d="M10 29L29 9Q37 21 31 43Z"/>')+
- oval(13,91,11,5,bird?gold:ivory)+'</g>';
- const eye=x=>oval(x,43,5,6,dark)+oval(x-1,41,1.6,1.6,'white');
- return '<svg aria-hidden="true" viewBox="0 0 100 100" style="display:block;width:100%;height:100%"><g stroke="'+dark+'" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round">'+side(1)+side(-1)+oval(50,67,30,25,tone)+oval(50,70,22,20,ivory)+
- (a.neck&&a.neck!=='none'?'<path d="M27 59Q50 74 73 59" fill="none" stroke="#c5333d" stroke-width="6"/>'+oval(50,67,4,4,gold):'')+
- oval(50,42,34,27,tone)+'<g stroke="none">'+oval(38,45,16,17,ivory)+oval(62,45,16,17,ivory)+eye(37)+eye(63)+'</g>'+
- (bird?'<path d="M43 50Q50 44 57 50L50 57Z" fill="'+gold+'"/>':oval(50,51,5,3,dark))+'</g></svg>';
-}
 function petBox(mode){
  const p=plot(),b=gardenReferenceBoxes.player,m=gardenLayerMatrix('player',mode);
  const sizes={husky:45,deer:51.75,penguin:40,fox:36,polar:60.75,owl:35,hare:20.25},presets={mini:.78,small:.89,regular:1,large:1.17,giant:1.32},ratios={husky:.43,deer:.66,penguin:.36,fox:.34,polar:.62,owl:.29,hare:.24},spec=p.companion.species,look=p.companion.appearance||{};
@@ -624,7 +615,7 @@ function syncPetLayer(mode,r){
   button=document.createElement('button');button.id='cottagePet';button.type='button';button.dataset.zone='pet';button.petKey=key;
   button.setAttribute('aria-label',current==='me'?'Edit my companion':'Visit companion');
   button.style.cssText='all:unset;display:block;position:absolute;z-index:3;cursor:pointer;touch-action:manipulation;box-sizing:border-box;pointer-events:auto';
-  button.innerHTML='<span style="display:block;position:absolute;bottom:0;left:50%;transform:translateX(-50%);pointer-events:none"><span style="display:block;width:100%;height:100%">'+petFallback(p.companion)+'</span><canvas data-garden-companion="1" width="384" height="384" style="position:absolute;inset:0;width:100%;height:100%;visibility:hidden"></canvas></span>';
+  button.innerHTML='<span style="display:block;position:absolute;bottom:0;left:50%;transform:translateX(-50%);pointer-events:none"><canvas data-garden-companion="1" width="384" height="384" style="position:absolute;inset:0;width:100%;height:100%;visibility:hidden"></canvas></span>';
   button.onclick=e=>{e.stopPropagation();petSignal('care');openZone('pet');};
   host.append(button);
   const canvas=button.querySelector('canvas');
@@ -637,7 +628,6 @@ function syncPetLayer(mode,r){
 }
 function showPetCanvas(canvas,visible){
  canvas.style.visibility=visible?'visible':'hidden';
- canvas.previousElementSibling.style.visibility=visible?'hidden':'visible';
 }
 function petHasPixels(canvas){
  const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
