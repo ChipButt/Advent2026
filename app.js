@@ -488,6 +488,9 @@ function awardOwner(){return snowPreviewEnabled()?state.session.user.id:null;}
 function eventProgressAllowed(owner){return !workshop&&!!owner&&awardOwner()===owner;}
 function awardReset(){awardLoadSerial++;awardPreviewOwner=null;awardMetrics=null;}
 function awardRequirement(id,n){
+ const collection=awardCatalogue?.find(c=>c.id===id),award=collection?.awards.find(a=>a.milestone===n);
+ if(id==="firsts")return award?.requirement||"Complete the festive first";
+ if(collection&&!collection.existing&&collection.unit)return n+" "+collection.unit;
  switch(id){
   case "events":return "Successfully Completed "+n+" Official "+(n===1?"Event":"Events");
   case "fashion":return "Changed Your Elf's Outfit "+n+" "+(n===1?"Time":"Times");
@@ -514,6 +517,7 @@ function saveAwardHistory(owner,h){try{localStorage.setItem(awardCelebrationKey+
 const awardAtlasUrl=awardsDirectory+"collection-atlas-v1.png";
 let awardAtlasImage=null,awardAtlasFlight=null,awardAtlasReady=false,awardCachedMetrics=null;
 function preloadAwardAtlas(){
+ if(expandedFeatures)return Promise.resolve(false);
  if(awardAtlasReady)return Promise.resolve(true);
  if(awardAtlasFlight)return awardAtlasFlight;
  awardAtlasFlight=new Promise(resolve=>{
@@ -530,8 +534,8 @@ function prepareAwardCollection(owner){
 
 function readAwardCatalogue(){
  if(awardCatalogue)return Promise.resolve(awardCatalogue);
- if(!awardCatalogueFlight)awardCatalogueFlight=fetch(awardsDirectory+"catalogue.json?v=53-fashion-seven",{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Catalogue unavailable");return r.json();}).then(c=>{
-  if(!Array.isArray(c)||c.length!==8||c.some(x=>!x||typeof x.id!=="string"||typeof x.name!=="string"||!Array.isArray(x.awards)||!x.awards.length||x.awards.some(a=>!a||typeof a.name!=="string"||typeof a.file!=="string"||!Number.isInteger(a.milestone))))throw Error("Award collection incomplete");
+ if(!awardCatalogueFlight)awardCatalogueFlight=fetch(awardsDirectory+(expandedFeatures?"catalogue-v7.json?v=98-v7":"catalogue.json?v=53-fashion-seven"),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Catalogue unavailable");return r.json();}).then(c=>{
+  if(!Array.isArray(c)||c.length!==(expandedFeatures?16:8)||c.some(x=>!x||typeof x.id!=="string"||typeof x.name!=="string"||!Array.isArray(x.awards)||!x.awards.length||x.awards.some(a=>!a||typeof a.name!=="string"||typeof a.file!=="string"||!Number.isInteger(a.milestone))))throw Error("Award collection incomplete");
   awardCatalogue=c;return c;
  }).finally(()=>{awardCatalogueFlight=null;});
  return awardCatalogueFlight;
@@ -640,7 +644,7 @@ function awardMerge(owner,catalogue,metrics){
   awardPump();return;
  }
  const old=awardHistory(owner),h=old||{earned:[],shown:[],snowReset:2},earned=new Set(h.earned),shown=new Set(h.shown);
- for(const c of catalogue)for(const a of c.awards)if(Number(metrics[c.id]||0)>=a.milestone)earned.add(awardId(c,a));
+ for(const c of catalogue)for(const a of c.awards)if((c.id==="firsts"?Array.isArray(metrics.firsts)&&metrics.firsts.includes(a.milestone):Number(metrics[c.id]||0)>=a.milestone))earned.add(awardId(c,a));
  // Establish existing achievements without replaying old awards on installation.
  if(!old)for(const k of earned)shown.add(k);
  h.earned=[...earned];h.shown=[...shown];saveAwardHistory(owner,h);
@@ -884,14 +888,14 @@ async function openAwards(){
   const cached=winterSnapshot(owner),local=awardCachedMetrics?.owner===owner&&awardCachedMetrics.live===winterServerActive(owner)?awardCachedMetrics.metrics:null;
   const [catalogue,metrics]=await Promise.all([readAwardCatalogue(),cached?Promise.resolve({...cached.metrics,_earned:cached.earned}):local?Promise.resolve(local):awardReadMetrics(owner),preloadAwardAtlas()]);
   if(serial!==awardLoadSerial||awardOwner()!==owner)return;
-  if(!Array.isArray(catalogue)||catalogue.length!==8||catalogue.some(c=>!c||typeof c.id!=="string"||typeof c.name!=="string"||!Array.isArray(c.awards)||!c.awards.length||c.awards.some(a=>!a||typeof a.name!=="string"||typeof a.file!=="string"||!Number.isInteger(a.milestone))))throw Error("Award collection incomplete");
+  if(!Array.isArray(catalogue)||catalogue.length!==(expandedFeatures?16:8)||catalogue.some(c=>!c||typeof c.id!=="string"||typeof c.name!=="string"||!Array.isArray(c.awards)||!c.awards.length||c.awards.some(a=>!a||typeof a.name!=="string"||typeof a.file!=="string"||!Number.isInteger(a.milestone))))throw Error("Award collection incomplete");
   awardCatalogue=catalogue;awardMetrics=metrics;awardCachedMetrics={owner,live:winterServerActive(owner),metrics};awardMerge(owner,catalogue,metrics);awardRender();void scanAwards();
  }catch(_){if(serial===awardLoadSerial&&awardOwner()===owner)$("awardContent").textContent="Awards could not load. Go back and try again.";}
 }
 function awardRender(){
  const owner=awardOwner(),host=$("awardContent");if(!owner||owner!==awardPreviewOwner||!host||!awardCatalogue||!awardMetrics)return;
  const live=winterServerActive(owner),earnedKeys=new Set(live?(awardMetrics._earned||[]).map(x=>x.collection+":"+x.milestone):(awardHistory(owner)?.earned||[]));
- const earned=(c,a)=>earnedKeys.has(awardId(c,a))||(!live&&Number(awardMetrics[c.id]||0)>=a.milestone);
+ const earned=(c,a)=>earnedKeys.has(awardId(c,a))||(!live&&(c.id==="firsts"?Array.isArray(awardMetrics.firsts)&&awardMetrics.firsts.includes(a.milestone):Number(awardMetrics[c.id]||0)>=a.milestone));
  const refresh=(button,c,a)=>{
   const has=earned(c,a);button.classList.toggle("earned",has);button.classList.toggle("locked",!has);button.setAttribute("aria-label",a.name+", "+awardRequirement(c.id,a.milestone)+", "+(has?"Unlocked":"Still to achieve"));button.onclick=()=>awardDetail(c,a,has,owner);
  };

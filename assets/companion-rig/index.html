@@ -1052,6 +1052,8 @@ function interactionButtons(care){
  return options.map(([label,kind])=>{const act=care?(kind==='eat'?'care-treat':'care-'+kind):(kind==='pet'?'pet-animal':kind==='eat'?'treat-animal':'meet-'+kind);const b=storeButton(label,act);if(care)b.onclick=()=>careReaction(kind);return b;});
 }
 function syncRestControls(){if(!connectedMode||!storeReady||(!careMode&&!selectedResident))return;const asleep=companionAsleep(interactionKey()),key=interactionKey()+'|'+asleep+'|'+careSnow;if(lastRestUI===key)return;lastRestUI=key;if(asleep&&activeName!=='sleep')play('sleep');else if(!asleep&&activeName==='sleep'){if(careMode&&careSnow)void clearCareSnow('wake_shake');else play('wake_shake');}const row=(careMode?$('#care-viewer-top'):$('#store-summary'))?.querySelector('.meeting-actions');if(row)row.replaceChildren(...interactionButtons(careMode));const feedback=careMode?$('#care-feedback'):$('#meetingFeedback');if(feedback&&asleep)feedback.textContent='';}
+const careAwardSent=new Set();
+function recordCareAward(kind){if(!careMode||guestMode||!['pet','eat','play'].includes(kind))return;const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),key=date+':'+kind;if(careAwardSent.has(key))return;careAwardSent.add(key);void storeRequest('awardCare',{kind}).catch(()=>careAwardSent.delete(key));}
 function doInteraction(kind,care){
  if(care?(!careMode||!trial.adopted.length):(!selectedResident||storeTab!=='adopt'))return;
  if(!storeReady||storeBusy)return;
@@ -1062,12 +1064,12 @@ function doInteraction(kind,care){
  if(asleep){pendingWakeInteraction={key,kind,care};play('grumpy');const feedback=care?$('#care-feedback'):$('#meetingFeedback');if(feedback)feedback.textContent='';return;}
  if(activeName==='eat'&&elapsed<1.5||careSnowBusy)return;
  if(care&&careSnow&&['pet','shake'].includes(kind)){void clearCareSnow(kind);return;}
- play(kind);nextExcitement=5;
+ play(kind);nextExcitement=5;if(care)recordCareAward(kind);
  const messages={pet:name+' loves the attention!',eat:name+' loved the treat!',play:name+' loves playing with you!'};
  const feedback=care?$('#care-feedback'):$('#meetingFeedback');if(!care)meetingFeedback=messages[kind];if(feedback)feedback.textContent=messages[kind]||'';
 }
 async function clearCareSnow(kind){
- careSnowBusy=true;const feedback=$('#care-feedback'),old=careSnowHits.slice();try{const d=await storeRequest('snowClear');careSnowHits=ElfCompanionSnow.valid(d.snowHits);careSnow=careSnowHits.length>0;snowFadeHits=old.filter(h=>!careSnowHits.some(q=>q.seed===h.seed&&q.x===h.x&&q.y===h.y));play(kind);nextExcitement=5;if(feedback)feedback.textContent=kind==='shake'||kind==='wake_shake'?'Snow shaken off!':(look().name||speciesNames[species])+' loves the attention!';lastRestUI='';}catch(e){if(kind==='wake_shake')play('wake_shake');if(feedback)feedback.textContent='Could not remove snow. Try again.';}finally{careSnowBusy=false;}}
+ careSnowBusy=true;const feedback=$('#care-feedback'),old=careSnowHits.slice();try{const d=await storeRequest('snowClear');careSnowHits=ElfCompanionSnow.valid(d.snowHits);careSnow=careSnowHits.length>0;snowFadeHits=old.filter(h=>!careSnowHits.some(q=>q.seed===h.seed&&q.x===h.x&&q.y===h.y));play(kind);nextExcitement=5;recordCareAward(kind);if(feedback)feedback.textContent=kind==='shake'||kind==='wake_shake'?'Snow shaken off!':(look().name||speciesNames[species])+' loves the attention!';lastRestUI='';}catch(e){if(kind==='wake_shake')play('wake_shake');if(feedback)feedback.textContent='Could not remove snow. Try again.';}finally{careSnowBusy=false;}}
 function meetReaction(kind){doInteraction(kind,false);}
 function careReaction(kind){doInteraction(kind,true);}
 stage.addEventListener('pointerup',e=>{if(careMode){if(!e.target.closest('#care-viewer-top'))careReaction('pet');}else if(document.body.classList.contains('meeting-animal'))meetReaction('pet');});

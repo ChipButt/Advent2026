@@ -108,7 +108,7 @@ function releaseExcerpt(kind,source){
   main.append(grid);crop.append(main);return crop;
  }
  if(kind==="releaseawards"){
-  const examples=[{"name":"Event Explorer","file":"01-event-explorer/01-jack-of-all-trades.png"},{"name":"Fashion Icon","file":"02-fashion-icon/01-first-fitting.png"},{"name":"Practice Makes Perfect","file":"03-practice-makes-perfect/01-getting-started.png"},{"name":"Snowball Sniper","file":"04-snowball-sniper/01-snowball-sniper.png"},{"name":"Snow Magnet","file":"05-snow-magnet/01-first-target.png"},{"name":"Creature of Habit","file":"06-creature-of-habit/01-well-started.png"},{"name":"Podium Regular","file":"07-podium-regular/01-first-podium.png"},{"name":"Golden Elf","file":"08-golden-elf/01-golden-elf.png"}];
+  const examples=[{"name":"Event Explorer","file":"v7/events-5.svg"},{"name":"Fashion Icon","file":"v7/fashion-1.svg"},{"name":"Practice Makes Perfect","file":"v7/practice-10.svg"},{"name":"Snowball Sniper","file":"v7/sniper-10.svg"},{"name":"Snow Magnet","file":"v7/magnet-10.svg"},{"name":"Creature of Habit","file":"v7/streak-3.svg"},{"name":"Podium Regular","file":"v7/podium-1.svg"},{"name":"Golden Elf","file":"v7/gold-1.svg"}];
   const main=document.createElement("main");main.className="intro-feature-panel intro-award-examples";
   const title=document.createElement("h2");title.textContent="PERSONAL AWARDS";main.append(title);
   const grid=document.createElement("div");grid.className="intro-award-example-grid";
