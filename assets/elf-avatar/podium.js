@@ -48,9 +48,9 @@ const speciesSizes={husky:45,deer:51.75,penguin:40,fox:36,polar:60.75,owl:35,har
 const speciesHeight={husky:.43,deer:.66,penguin:.36,fox:.34,polar:.62,owl:.29,hare:.24};
 const presets={mini:.78,small:.89,regular:1,large:1.17,giant:1.32};
 function petScale(p){const look=p.appearance||{},factor=Number.isFinite(look.manual)?look.manual/speciesSizes[p.species]:presets[look.size]||1;return speciesHeight[p.species]*Math.max(.6,Math.min(1.5,factor));}
-// Match the cottage scene's scale against the elf's 320x492 viewBox.
-// Fit the pair together, never squeeze just the pet or stretch its canvas.
-function pairLayout(ratio,aspect){const elfWidth=.59,petWidth=ratio*492/320*Math.min(1,Math.max(.2,aspect)),gap=.025,fit=Math.min(1,.94/(elfWidth+gap+petWidth));const used=(elfWidth+gap+petWidth)*fit,left=(1-used)/2;return {fit,elfX:left+(petWidth+gap+elfWidth/2)*fit,petX:left+petWidth*fit/2,height:ratio*fit};}
+// The elf retains its original full-size centred viewBox and foreground.
+// Keep the companion at the side of the deck, behind the elf's gestures.
+function pairLayout(ratio,aspect){const a=Math.min(1,Math.max(.2,aspect)),width=ratio*492/320*a,height=ratio*Math.min(1,.42/width),petWidth=height*492/320*a;return {fit:1,elfX:.5,petX:.045+petWidth/2,height};}
 function layoutPair(e){const f=e.canvas.closest('figure');if(!f)return;const r=e.rect,aspect=r?Math.min(1,r[2]/r[3]):1;const l=pairLayout(e.ratio,aspect);f.style.setProperty('--podium-pair-scale',l.fit);f.style.setProperty('--podium-elf-x',(l.elfX*100)+'%');f.style.setProperty('--podium-pet-x',(l.petX*100)+'%');f.style.setProperty('--podium-pet-height',(l.height*100)+'%');}
 const safePet=p=>p&&Object.hasOwn(speciesHeight,p.species)?p:null;
 function warmRig(){if(rigPromise)return rigPromise;rigPromise=new Promise((resolve,reject)=>{const f=document.createElement('iframe');rigFrame=f;f.title='Podium companion artwork';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-10000px;top:0;width:240px;height:240px;visibility:hidden;pointer-events:none';f.src='./assets/companion-rig/index.html?garden=1&v=100-podium-motion';document.body.append(f);const deadline=Date.now()+25000;function check(){try{const rig=f.contentWindow?.preview;if(rig?.ready&&rig.gardenDraw){resolve(rig);return;}if(rig?.error)throw Error(rig.error);}catch(e){reject(e);return;}if(Date.now()>deadline){reject(Error('Companion artwork unavailable'));return;}setTimeout(check,100);}check();}).catch(()=>{rigFrame?.remove();rigFrame=null;rigPromise=null;return null;});return rigPromise;}
