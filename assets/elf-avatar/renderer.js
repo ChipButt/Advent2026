@@ -443,20 +443,22 @@ case 6:capD=`M${brimL+16} 108 L${brimL+10} 43 Q160 33 ${brimR-10} 43 L${brimR-16
 case 7:capD=`M${brimL} 107 Q${brimL} 59 150 47 Q192 41 ${brimR} 107Z`;capTrim=p(band,fur,'#b4b8b3',1.5);capDec=star(160,75,13,'#f7faff');break;
 }
 if(s.hat===9){
- // The crown sits on the head; the two ear pads follow the actual ear
- // roots and ear size instead of stopping at the temples above the ears.
- const padX=earRoot-9*es,padY=154,join=brimL+7,padW=11+2*es,padH=18+3*es;
+ // A warm aviator-style hat: the pointed ears tuck inside the padded cups.
+ // Anchor the cups to the head sides rather than drawing narrow sideburns.
+ const padX=earRoot-12*es,padY=153,padW=15+2*es,padH=19+2*es,join=brimL+3;
  capD=`M${brimL-3} 108 Q${brimL-5} 46 160 43 Q${brimR+5} 46 ${brimR+3} 108Z`;
  capTrim=p(band,fur,'#bac6c2',1.6)+p(`M${brimL+3} 97 Q160 78 ${brimR-3} 97`,'none','#8de3cc',7);
- const flap=p(`M${join-5} 104 Q${padX-7} 113 ${padX-padW} ${padY-7} Q${padX-padW-2} ${padY+padH} ${padX} ${padY+padH} Q${padX+padW+2} ${padY+padH} ${padX+padW} ${padY-7} L${join+10} 115Z`,hat,tl,1.8)
- +e(padX,padY,padW-2,padH-3,fur,'#bac6c2',1.5)+p(`M${padX-5} ${padY-10} Q${padX-10} ${padY} ${padX-5} ${padY+9}`,'none','#fffdf5',2,.8);
- capDec=flap+mirror(flap)+star(160,70,11,'#d7fff0',tl);
+ const flap=p(`M${join+2} 104 Q${padX-padW+3} 113 ${padX-padW-1} ${padY-5} Q${padX-padW-4} ${padY+padH+4} ${padX} ${padY+padH+4} Q${padX+padW+4} ${padY+padH+4} ${padX+padW+2} ${padY-5} L${join+12} 115Z`,hat,tl,1.8)
+ +e(padX,padY,padW,padH,fur,'#bac6c2',1.5)
+ +e(padX,padY,padW-4,padH-4,'none','#fffdf5',1.3)
+ +p(`M${padX-6} ${padY-10} Q${padX-12} ${padY} ${padX-6} ${padY+10}`,'none','#fffdf5',2,.8);
+ capDec='<g data-part="aurora-ear-cups">'+flap+mirror(flap)+'</g>'+star(160,70,11,'#d7fff0',tl);
 }
 if(capD){let capPattern=p(`M${brimL+12} 102 Q${brimL+15} 63 153 49`,'none',shade(ht,68),4,.65)+p(`M${brimL+19} 104 Q160 93 ${brimR-7} 104`,'none',shade(ht,-40),3,.65);if(s.hat===2)capPattern+=p('M141 84 Q145 44 160 29 Q175 44 179 84 L180 111 H140Z',gold);if(s.hat===6)capPattern+=rect(brimL,85,brimR-brimL,15,0,'#bf3e4a');if(s.hat===5){const ant=p('M116 91 Q91 73 92 45 M92 67 L75 51 M92 58 L108 36','none','#855335',7);cap=ant+mirror(ant)}cap+=p(capD,s.hat===4?gold:hat,s.hat===4?'#906127':tl,2)+clip('cap',capD,capPattern)+capTrim+capDec}
 
 
 if(productPart){const item=productPart==='hat'?cap:productPart==='boots'?shoes:productPart==='trousers'?legs:armR+mirror(armR)+p(torsoD,coat,cl,2)+clip('productTorso',torsoD,deco)+front;const view=productPart==='hat'?(s.hat===9?'35 15 250 175':'45 15 230 125'):productPart==='boots'?'60 '+(ankle-40)+' 200 78':productPart==='trousers'?'50 '+(waist-5)+' 220 '+(ankle-waist+14):'35 '+(chin-14)+' 250 '+(hem-chin+38);return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+view+'" role="img" aria-label="Clothing item"><defs>'+defs+'</defs><g class="shop-garment">'+item+'</g></svg>';}
-const head=rearArms+ears+faceArt+freckles+facial+nose+mouth+facialHair+glassArms+hd+eyewear+jewellery+cap;
+const head=rearArms+(s.hat===9?'':ears)+faceArt+freckles+facial+nose+mouth+facialHair+glassArms+hd+eyewear+(s.hat===9?'':jewellery)+cap;
 
 let heldArt='',grip='',posedArm='';
 if(s.held){
