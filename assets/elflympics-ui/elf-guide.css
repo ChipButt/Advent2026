@@ -66,3 +66,13 @@ html.elf-w3.elf-frost-ui .masthead #elfGuideHelp,.masthead #elfGuideHelp{display
 #elfTutorialDialog[data-guided="true"] .tutorial-action{box-sizing:border-box;height:36px;display:flex!important;align-items:center;justify-content:center;overflow:hidden}
 #elfTutorialDialog[data-guided="true"] .tutorial-action[hidden]{visibility:hidden}
 #elfTutorialDialog[data-guided="true"] .tutorial-footer{height:42px}
+
+/* Native practice: the guide floats over the paused game. Nothing resizes when it speaks. */
+#elfTutorialDialog[data-native="true"]{position:relative;margin:auto;overflow:hidden}
+#elfTutorialDialog[data-native="true"] .tutorial-speech{position:absolute;bottom:57px;left:10px;right:10px;z-index:5;padding:12px;max-height:45%;overflow:auto;box-shadow:0 8px 34px #0008}
+#elfTutorialDialog[data-native="true"] .tutorial-speech[hidden]{display:none!important}
+#elfTutorialDialog[data-native="true"] .tutorial-footer{position:absolute;left:10px;right:10px;bottom:10px;z-index:5;min-height:42px}
+#elfTutorialDialog[data-native="true"][data-paused="false"] .tutorial-footer{display:none}
+#elfTutorialDialog[data-native="true"] .tutorial-action{display:none!important}
+#elfTutorialDialog[data-native="true"][data-paused="true"] iframe{filter:brightness(.70);pointer-events:none}
+#elfTutorialDialog[data-native="true"] iframe{flex:1;min-height:0;display:block}

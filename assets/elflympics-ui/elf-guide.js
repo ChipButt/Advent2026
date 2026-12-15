@@ -194,7 +194,7 @@ function step(i){
  }
  bind();
 }
-const tutorials={'festive-blocks':{name:'Festive Blocks',src:'./games/festive-blocks/index.html?elfTutorial=1&v=1',intro:'Step 1 of 2: Drag the highlighted red piece into the gold outline to complete the top row. Colours do not need to match!'},'word-salad':{name:'Word Salad',src:'./games/word-salad/index.html?elfTutorial=1&v=1',intro:'Find SNOW. Swipe from the highlighted S diagonally through N, O and W, then release.'}};
+// Tutorials launch genuine isolated practice games, never the demonstration player.
 function trainingReady(){try{return event.open&&!!state.selected?.game?.key&&state.selected?.step==='how'&&!raceHelp&&!$('raceDialog').open;}catch{return false;}}
 function openHelp(e){if(!panel.hidden){dismiss();return;}previousFocus=e.currentTarget;menu();}
 help.addEventListener('click',openHelp);$('elfEventGuideHelp')?.addEventListener('click',openHelp);
@@ -208,25 +208,41 @@ const tutorial=document.createElement('dialog');tutorial.id='elfTutorialDialog';
 const frame=q('iframe',tutorial),speech=q('p',tutorial),exit=q('.tutorial-exit',tutorial),finish=q('.tutorial-finish',tutorial);
 const actionHint=q(".tutorial-action",tutorial),nextTraining=q(".tutorial-next",tutorial);let trainingKey=null,trainingToken=null,trainingTimer=0,trainingStep=0;
 function tutorialSay(message,judge='cal'){speech.textContent=message;const img=q('.guide-character img',tutorial),name=q('figcaption',tutorial);img.src=art+judge+'-badge-right.png';name.textContent=judge==='cal'?'Cal':'Ad';}
-function completeTraining(message){tutorialSay(message,'ad');finish.hidden=false;finish.focus({preventScroll:true});}
+function completeTraining(message){tutorialSay(message,'ad');q('.tutorial-speech',tutorial).hidden=false;tutorial.dataset.paused='true';nextTraining.hidden=true;finish.hidden=false;finish.focus({preventScroll:true});}
 function startTraining(){
  if(!trainingReady()||tutorial.open)return;
- const game=state.selected.game;trainingKey=game.key;const spec=tutorials[trainingKey];tutorial.dataset.guided=String(!spec);dismiss(false);
- finish.hidden=true;finish.textContent='End tutorial';nextTraining.hidden=true;actionHint.hidden=true;trainingStep=0;trainingToken=null;
+ const game=state.selected.game;trainingKey=game.key;tutorial.dataset.native='true';tutorial.dataset.guided='false';dismiss(false);
+ finish.hidden=true;finish.textContent='End tutorial';nextTraining.hidden=true;actionHint.hidden=true;trainingStep=0;trainingToken=null;tutorial.dataset.paused='true';nextTraining.textContent='Continue playing';
  q('header strong',tutorial).textContent=game.name+' · Tutorial';
- tutorialSay(spec?.intro||'Loading your interactive lesson…');stopEntryDemo();tutorial.showModal();
- if(spec){frame.src=spec.src;return;}
+ tutorialSay('Loading your practice tutorial…');q('.tutorial-speech',tutorial).hidden=false;stopEntryDemo();tutorial.showModal();resizeTutorial();
  trainingToken=String(++tokenSequence);
- const params=new URLSearchParams({elfTraining:'1',elfDemo:'1',elfWorkshop:'1',elfMode:'practice',demoToken:trainingToken,elfGuided:'1',tutorialBuild:'11.2-arrows',demoSeed:String(seedFor(game)),demoTarget:'1',demoPrewarm:'0',demoManual:'0',elfRelease:gameRelease(game)});
- const special={'christmas-village-hunt':'village-maps-v8','shift-in-maze':'maze-treasure-long-move-v4','present-stack':'present-stack-powerups-v1','snowy-sweets':'sweets-challenges-v19','jigsaw':'jigsaw-recall-v3'};
- if(special[game.key])params.set('tutorialBuild',special[game.key]);
+ const params=new URLSearchParams({elfLearn:'1',learnToken:trainingToken,elfManaged:'1',elfMode:'practice',elfWorkshop:'1',elfRaceDate:today(),elfRelease:gameRelease(game),elfTouchGuard:'2',difficulty:'easy',pieces:'3'});
+ if(game.key==='snowy-sweets')params.set('sweetsBuild','19-all-challenges');
+ if(game.key==='christmas-village-hunt')params.set('elfGameBuild','village-maps-v8');
+ if(game.key==='word-salad')params.set('elfGameBuild','touch-2');
+ if(game.key==='chimney-drop-in')params.set('elfGameBuild','chimney-v3');
+ if(game.key==='shift-in-maze')params.set('mazeBuild','treasure-long-move-v4');
  frame.src='./games/'+encodeURIComponent(game.path||game.key)+'/'+(game.entry?encodeURIComponent(game.entry):'')+'?'+params;
- trainingTimer=setTimeout(()=>{if(trainingToken&&trainingStep===0){tutorialSay('This lesson could not load. Close it and try again.');finish.hidden=false;}},45000);
+ trainingTimer=setTimeout(()=>{if(trainingToken&&trainingStep===0)completeTraining('This tutorial could not load. Close it and try again.');},45000);
 }
-nextTraining.onclick=()=>{if(!trainingToken)return;nextTraining.hidden=true;frame.contentWindow?.postMessage({type:'elf-training-next',demoToken:trainingToken},location.origin);};
+nextTraining.onclick=()=>{if(!trainingToken)return;nextTraining.hidden=true;q('.tutorial-speech',tutorial).hidden=true;tutorial.dataset.paused='false';frame.contentWindow?.postMessage({type:'elf-learn-resume',learnToken:trainingToken},location.origin);frame.focus({preventScroll:true});};
+function resizeTutorial(){if(!tutorial.open)return;const h=window.visualViewport?.height||window.innerHeight;tutorial.style.height=Math.min(850,h)+'px';}
+window.visualViewport?.addEventListener('resize',resizeTutorial);window.addEventListener('resize',resizeTutorial);
 training.onclick=startTraining;
 exit.onclick=()=>tutorial.close();finish.onclick=()=>tutorial.close();
-tutorial.addEventListener('close',()=>{clearTimeout(trainingTimer);trainingToken=null;trainingKey=null;nextTraining.hidden=true;actionHint.hidden=true;frame.removeAttribute('src');frame.src='about:blank';finish.hidden=true;if(event.open){startEntryDemo();training.focus({preventScroll:true});}});
-window.addEventListener('message',e=>{if(!tutorial.open||e.origin!==location.origin||e.source!==frame.contentWindow)return;const d=e.data;if(trainingToken&&d?.demoToken===trainingToken){if(d.type==='elf-training-caption'){clearTimeout(trainingTimer);trainingStep=d.id;tutorialSay('Step '+d.id+' · '+d.text,d.id%2?'cal':'ad');nextTraining.hidden=!d.advance;actionHint.hidden=true;}else if(d.type==='elf-training-action'){actionHint.textContent=d.message||'';actionHint.hidden=!d.message;nextTraining.hidden=true;}else if(d.type==='elf-training-complete'){nextTraining.hidden=true;actionHint.hidden=true;completeTraining('Well done! Tutorial complete. No event attempt or snowballs were used.');}else if(d.type==='elf-training-error'){clearTimeout(trainingTimer);nextTraining.hidden=true;actionHint.hidden=true;tutorialSay('This tutorial could not finish. Close it and try again.','ad');finish.hidden=false;console.error(d.error);}return;}if(trainingKey==='festive-blocks'&&d?.type==='elf-guide-festive-progress'){if(d.step===1)tutorialSay('Step 2 of 2: Well done! Drag the highlighted blue piece into the gold outline to complete the column.','ad');if(d.step===2)completeTraining('Brilliant! You cleared a row and a column. Tutorial complete!');}if(trainingKey==='word-salad'&&d?.type==='elf-guide-word-progress'){if(d.step===1)tutorialSay('Great! Tap Hint to highlight the first letter of STAR. Tap Hint again to reveal its path, then swipe or tap the letters.','ad');if(d.step===2)tutorialSay('Now find GIFT. You can also tap neighbouring letters one at a time. Drag backwards to correct a letter.');if(d.step===3)tutorialSay('Finish by finding TREE. Use all the remaining letters.','ad');if(d.step===4)completeTraining('Well done! You used every letter. Tutorial complete!');}});
+tutorial.addEventListener('close',()=>{clearTimeout(trainingTimer);trainingToken=null;trainingKey=null;nextTraining.hidden=true;actionHint.hidden=true;tutorial.style.height='';frame.removeAttribute('src');frame.src='about:blank';finish.hidden=true;if(event.open){startEntryDemo();training.focus({preventScroll:true});}});
+window.addEventListener('message',e=>{
+ if(!tutorial.open||e.origin!==location.origin||e.source!==frame.contentWindow||!trainingToken)return;
+ const d=e.data;
+ if(d?.type==='elflympics-finish'||d?.type==='elflympics-practice-complete'){
+  if(d.game!==trainingKey)return;
+  frame.contentWindow?.postMessage({type:'elf-learn-finish',learnToken:trainingToken,text:'Your practice run has finished. You can replay the tutorial at any time. No official attempt or snowballs were used.'},location.origin);return;
+ }
+ if(d?.learnToken!==trainingToken)return;
+ if(d.type==='elf-learn-ready'){clearTimeout(trainingTimer);}
+ else if(d.type==='elf-learn-cue'){clearTimeout(trainingTimer);trainingStep=d.step;tutorialSay(d.text,d.judge);q('.tutorial-speech',tutorial).hidden=false;tutorial.dataset.paused='true';nextTraining.hidden=false;finish.hidden=true;nextTraining.focus({preventScroll:true});}
+ else if(d.type==='elf-learn-complete'){completeTraining(d.text+' No official attempt or snowballs were used.');}
+ else if(d.type==='elf-learn-error'){clearTimeout(trainingTimer);completeTraining(d.text||'The tutorial could not finish.');}
+});
 updateTraining();
 })();

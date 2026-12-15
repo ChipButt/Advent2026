@@ -35,7 +35,7 @@ button,input{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-vis
 .crossSquare.active{background:#fff0b3}
 .crossSquare.crossSelected{box-shadow:inset 0 0 0 2px #c09243}
 .crossSquare .crossNum{position:absolute;left:2px;top:1px;font:800 8px/1 sans-serif;color:#34415f;pointer-events:none}
-.crossSquare .crossInput{appearance:none;display:block;width:100%;height:100%;border:0;outline:none;background:transparent;color:#17264c;font:900 clamp(12px,3.7vw,21px) 'Outfit',sans-serif;text-align:center;padding:7px 0 0;text-transform:uppercase;border-radius:1px;caret-color:#264c96}
+.crossSquare .crossInput{appearance:none;display:block;width:100%;height:100%;border:0;outline:none;background:transparent;color:#17264c;font:900 clamp(16px,3.7vw,21px) 'Outfit',sans-serif;text-align:center;padding:7px 0 0;text-transform:uppercase;border-radius:1px;caret-color:#264c96}
 .crossSquare:focus-within{outline:2px solid #ffc85f;z-index:1}
 .crossClueColumns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .crossClueHeading{color:#ffd28b;font-size:10px;font-weight:900;letter-spacing:.12em;margin:3px 0 6px}
@@ -265,7 +265,7 @@ function selectCrossEntry(e,focus=false,r=e.r,c=e.c){
   v.box.classList.toggle('active',entryCovers(e,rr,cc));v.box.classList.toggle('crossSelected',rr===r&&cc===c)
  }
  crossClueButtons.forEach(v=>v.button.classList.toggle('active',v.entry===e));
- if(focus)crossCells[crossKey(r,c)]?.input.focus()
+ if(focus)crossCells[crossKey(r,c)]?.input.focus({preventScroll:true})
 }
 function crossNavigate(e,r,c,step){
  if(!e)return;const index=e.dir==='across'?c-e.c:r-e.r;
@@ -289,7 +289,7 @@ function renderCrossword(p){
   input.setAttribute('aria-label','Crossword square '+(r+1)+', '+(c+1));
   input.setAttribute('autocapitalize','characters');input.value=crosswordFill[miniWord]?.[key]||'';
   input.addEventListener('focus',()=>{const matches=layout.entries.filter(e=>entryCovers(e,r,c));const chosen=matches.find(e=>crossEntry&&e.dir===crossEntry.dir)||matches[0];if(chosen)selectCrossEntry(chosen,false,r,c)});
-  input.addEventListener('click',()=>{const matches=layout.entries.filter(e=>entryCovers(e,r,c));const chosen=matches.length===2&&crossEntry===matches[0]?matches[1]:matches.find(e=>e===crossEntry)||matches[0];if(chosen)selectCrossEntry(chosen,false,r,c)});
+  let alreadyFocused=false;input.addEventListener('pointerdown',()=>{alreadyFocused=document.activeElement===input});input.addEventListener('click',()=>{const matches=layout.entries.filter(e=>entryCovers(e,r,c));const current=matches.find(e=>e===crossEntry);const chosen=alreadyFocused&&matches.length===2&&current?matches.find(e=>e!==current):current||matches[0];alreadyFocused=false;if(chosen)selectCrossEntry(chosen,false,r,c)});
   input.addEventListener('input',()=>{const letter=input.value.toUpperCase().replace(/[^A-Z]/g,'').slice(-1);input.value=letter;
    if(!crosswordFill[miniWord])crosswordFill[miniWord]={};
    if(letter)crosswordFill[miniWord][key]=letter;else delete crosswordFill[miniWord][key];
@@ -364,10 +364,9 @@ function openMini(w){
  else if(p.kind==='cipher')renderCipher(p);
  else renderWordle();
  $('miniOverlay').hidden=false;
- if(p.kind==='cross'&&crossEntry)selectCrossEntry(crossEntry,true);
- else miniInputs[0]?.focus()
+ if(!window.ElfLearn){if(p.kind==='cross'&&crossEntry)selectCrossEntry(crossEntry,true);else miniInputs[0]?.focus({preventScroll:true});}
 }
-function closeMini(){$('miniOverlay').hidden=true;miniWord=null;miniInputs=[];miniEntry=''}
+function closeMini(){if($('miniOverlay').contains(document.activeElement))document.activeElement.blur();$('miniOverlay').hidden=true;miniWord=null;miniInputs=[];miniEntry=''}
 function miniSubmit(){if(!miniWord)return;const p=board.seals[miniWord];
  if(p.kind==='wordle'){
    let guesses=wordleTries[miniWord]||[];

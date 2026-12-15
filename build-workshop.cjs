@@ -26,6 +26,7 @@ for(const p of fs.readdirSync('games',{withFileTypes:true}).filter(d=>d.isDirect
   if(next!==s)fs.writeFileSync(file,next);
  }
 }
+require('./build-tutorials.cjs')();
 require('./build-release.cjs');
  // Bind shell script and stylesheet URLs to the exact built shell. A refreshed
  // document must never execute a previous release's cached app.js or guide.
