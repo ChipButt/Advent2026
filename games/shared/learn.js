@@ -51,7 +51,7 @@ function targetRects(source){
  });
 }
 function refreshHighlights(){
- const rects=targetRects(highlightSource);
+ let rects=[];try{rects=targetRects(highlightSource);}catch(e){console.warn('Tutorial highlight unavailable',e);}
  while(highlightNodes.length<rects.length){const el=document.createElement('div');el.setAttribute('aria-hidden','true');el.style.cssText='position:fixed;pointer-events:none;z-index:2147483647;box-sizing:border-box;border:3px solid #ffdf6e;border-radius:8px;box-shadow:0 0 0 2px #61441d,0 0 12px #ffe58c;';document.body.append(el);highlightNodes.push(el);}
  for(let i=0;i<highlightNodes.length;i++){const el=highlightNodes[i],r=rects[i];el.hidden=!r;if(!r)continue;Object.assign(el.style,{left:Math.max(0,r.x-3)+'px',top:Math.max(0,r.y-3)+'px',width:Math.min(innerWidth-Math.max(0,r.x-3),r.w+6)+'px',height:Math.min(innerHeight-Math.max(0,r.y-3),r.h+6)+'px',borderStyle:r.kind==='destination'?'dashed':'solid'});}
  return rects;
@@ -66,7 +66,7 @@ interval(()=>{if(highlightSource)refreshHighlights();},60);
 const seen=new Set();let step=0,monitor=null,introText='',introTarget=null,errorReported=false,lastCueAt=0;
 function cue(id,text,condition=true,judge,target=null){if(!condition||paused||ended||seen.has(id)||activePointers.size||heldKeys.size)return false;seen.add(id);const marks=highlight(target);pause();lastCueAt=realNow();send('elf-learn-cue',{id,step:++step,text,judge:judge||(step%2?'cal':'ad'),anchor:marks[0]?{y:(marks[0].y+marks[0].h/2)/innerHeight}:null});return true;}
 function done(text='That practice run is finished. You can try again whenever you like.'){if(ended)return;clearHighlight();pause();ended=true;send('elf-learn-complete',{text});}
-function watch(intro,fn,target=null){if(monitor)throw Error('Duplicate tutorial monitor');monitor=fn;introText=intro;introTarget=target;timeout(()=>{send('elf-learn-ready');if(introText)cue('intro',introText,true,'cal',introTarget);else seen.add('intro');},80);}
+function watch(intro,fn,target=null){if(monitor)throw Error('Duplicate tutorial monitor');monitor=fn;introText=intro;introTarget=target;timeout(()=>{if(introText){send('elf-learn-ready');cue('intro',introText,true,'cal',introTarget);}else seen.add('intro');},80);}
 interval(()=>{if(!monitor||paused||ended||realNow()-lastCueAt<500)return;try{if(!seen.has('intro')){if(introText){cue('intro',introText,true,'cal',introTarget);return;}seen.add('intro');}monitor({cue,done,seen,highlight,clearHighlight,canvasRect});}catch(e){if(!errorReported){errorReported=true;console.error('Tutorial monitor',e);send('elf-learn-error',{text:'The guide encountered a problem. Close this tutorial and try again.'});pause();}}},100);
 window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.learnToken!==token)return;if(e.data.type==='elf-learn-resume')resume();else if(e.data.type==='elf-learn-finish')done(e.data.text);});
 window.ElfLearn={watch,cue,done,highlight,clearHighlight,canvasRect,get paused(){return paused;},get ended(){return ended;}};

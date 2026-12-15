@@ -699,9 +699,9 @@ module.exports=function(){
   const anchor=/<script\s+src=["']([^"']*instruction-demo\.js)[^"']*["'][^>]*><\/script>/;
   if(!anchor.test(markup))throw Error('Tutorial loader missing: '+html);
   // The maze has a base href=../, so the existing shared path is authoritative.
-  markup=markup.replace(anchor,(m,src)=>m+'<script src="'+src.replace('instruction-demo.js','learn.js')+'?v=native-3"></script>');
+  markup=markup.replace(anchor,(m,src)=>m+'<script src="'+src.replace('instruction-demo.js','learn.js')+'?v=native-4"></script>');
   // Bust the ordinary game script cache: tutorial hooks are built into the original game, not a player.
-  if(file!=='index.html')markup=markup.replace(new RegExp('((?:\\./)?'+file.replace(/[.*+?^$\{\}()|[\]\\]/g,'\\$&')+')\\?[^"\']+','g'),'$1?v=native-tutorial-3');
+  if(file!=='index.html')markup=markup.replace(new RegExp('((?:\\./)?'+file.replace(/[.*+?^$\{\}()|[\]\\]/g,'\\$&')+')\\?[^"\']+','g'),'$1?v=native-tutorial-4');
   fs.writeFileSync(html,markup);
  }
  console.log('Installed '+lessons.length+' native practice tutorial monitors');

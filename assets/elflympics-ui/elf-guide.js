@@ -229,10 +229,10 @@ function launchTutorialFromSetup(){
 event.addEventListener('click',e=>{
  const run=tutorialSetup;if(!run)return;
  if(e.target.closest('#entryBack,#entryHelpClose')){cancelTutorialSetup();return;}
- if(e.target.closest('#startEventButton')){e.preventDefault();e.stopImmediatePropagation();launchTutorialFromSetup();return;}
- const item=run.steps[run.index];if(!item)return;
- if(e.target.closest('.jigsaw-picker-option')&&item[0].includes('picker-trigger')){setTimeout(()=>{if(tutorialSetup===run)showTutorialSetting(run.index+1);},0);}
- else if(e.target.closest('.entry-picture')&&item[0]==='#entryPictures'){setTimeout(()=>{if(tutorialSetup===run)showTutorialSetting(run.index+1);},0);}
+ if(e.target.closest('#startEventButton')){e.preventDefault();e.stopImmediatePropagation();if(run.index<run.steps.length-1){showTutorialSetting(run.index+1);return;}launchTutorialFromSetup();return;}
+ const index=run.index,item=run.steps[index];if(!item)return;
+ if(e.target.closest('.jigsaw-picker-option')&&item[0].includes('picker-trigger')){setTimeout(()=>{if(tutorialSetup===run&&run.index===index)showTutorialSetting(index+1);},0);}
+ else if(e.target.closest('.entry-picture')&&item[0]==='#entryPictures'){setTimeout(()=>{if(tutorialSetup===run&&run.index===index)showTutorialSetting(index+1);},0);}
 },true);
 // Picker popovers are mounted in the event dialog; ordinary select changes are also real actions.
 event.addEventListener('change',e=>{const run=tutorialSetup;if(!run)return;const item=run.steps[run.index];if(item?.[2]&&e.target.id===item[2]){const i=run.index;setTimeout(()=>{if(tutorialSetup===run&&run.index===i)showTutorialSetting(i+1);},0);}},true);
@@ -276,7 +276,8 @@ function openTrainingGame(game,options){
  trainingTimer=setTimeout(()=>{if(trainingToken&&trainingStep===0)completeTraining('This tutorial could not load. Close it and try again.');},45000);
 }
 nextTraining.onclick=()=>{if(!trainingToken)return;nextTraining.hidden=true;q('.tutorial-speech',tutorial).hidden=true;tutorial.dataset.paused='false';frame.contentWindow?.postMessage({type:'elf-learn-resume',learnToken:trainingToken},location.origin);frame.focus({preventScroll:true});};
-function resizeTutorial(){if(!tutorial.open)return;const h=window.visualViewport?.height||window.innerHeight;tutorial.style.height=Math.min(850,h)+'px';}
+function placeTutorialButtons(){const speechBox=q('.tutorial-speech',tutorial);if(!tutorial.open||speechBox.hidden)return;const h=speechBox.getBoundingClientRect().height;tutorial.style.setProperty('--tutorial-speech-height',h+'px');}
+function resizeTutorial(){if(!tutorial.open)return;const h=window.visualViewport?.height||window.innerHeight;tutorial.style.height=Math.min(850,h)+'px';requestAnimationFrame(placeTutorialButtons);}
 window.visualViewport?.addEventListener('resize',resizeTutorial);window.addEventListener('resize',resizeTutorial);
 training.onclick=startTraining;
 exit.onclick=()=>tutorial.close();finish.onclick=()=>tutorial.close();
@@ -292,7 +293,7 @@ window.addEventListener('message',e=>{
  }
  if(d?.learnToken!==trainingToken)return;
  if(d.type==='elf-learn-ready'){clearTimeout(trainingTimer);}
- else if(d.type==='elf-learn-cue'){clearTimeout(trainingTimer);trainingStep=d.step;tutorial.dataset.anchor=d.anchor?.y>.53?'top':'bottom';tutorialSay(d.text,d.judge);q('.tutorial-speech',tutorial).hidden=false;tutorial.dataset.paused='true';nextTraining.hidden=false;finish.hidden=true;nextTraining.focus({preventScroll:true});}
+ else if(d.type==='elf-learn-cue'){clearTimeout(trainingTimer);trainingStep=d.step;tutorial.dataset.anchor=d.anchor?.y>.53?'top':'bottom';tutorialSay(d.text,d.judge);q('.tutorial-speech',tutorial).hidden=false;tutorial.dataset.paused='true';nextTraining.hidden=false;finish.hidden=true;nextTraining.focus({preventScroll:true});requestAnimationFrame(placeTutorialButtons);}
  else if(d.type==='elf-learn-complete'){completeTraining(d.text+' No official attempt or snowballs were used.');}
  else if(d.type==='elf-learn-error'){clearTimeout(trainingTimer);completeTraining(d.text||'The tutorial could not finish.');}
 });
