@@ -13,6 +13,9 @@ edit('index.html',s=>s.replaceAll('https://advent2026.chipinworks.co.uk/',origin
 edit('manifest.webmanifest',s=>{const m=JSON.parse(s);m.name='Elflympics Workshop';m.short_name='Elflympics Workshop';m.id='./';return JSON.stringify(m,null,2)+'\n';});
 edit('app.js',s=>{const point='boot().catch(e=>toast(e.message)).finally(installReleaseChecks);';if(!s.includes(point))throw Error('Village boot anchor missing');return s.replace(point,fs.readFileSync('assets/village-house/app-bridge.source.js','utf8')+'\n'+point);});
 edit('app.js',s=>{for(const [from,to] of [["Your Home tab is your Clubhouse. See today’s featured event, its leaderboard and the overall championship standings in the Elflympics Times.","Your Clubhouse opens My Cottage. Tap the garden noticeboard to read the Elflympics Times. The Standings tab has the leaderboards."],["\"#homeView .clubhouse-today\",false,\"home\"","'[data-nav=\"home\"]',false,\"home\""],["Edit My Elf is where you customise your character.","Tap your elf in My Cottage to customise your character."],["\"#editElfAvatar\"","'[data-nav=\"home\"]'"]]){if(!s.includes(from))throw Error('Workshop intro copy anchor missing');s=s.replaceAll(from,to);}return s;});
+// The guide needs the shell's private state and demo lifecycle. Include it inside the app closure only in Workshop.
+edit('app.js',s=>s.replace('boot().catch(e=>toast(e.message)).finally(installReleaseChecks);',fs.readFileSync('assets/elflympics-ui/elf-guide.js','utf8')+'\nboot().catch(e=>toast(e.message)).finally(installReleaseChecks);'));
+edit('index.html',s=>s.replace(/<script src="\.\/assets\/elflympics-ui\/elf-guide\.js[^"]*" defer><\/script>/,''));
 require('./build-release.cjs');
  // Bind shell script and stylesheet URLs to the exact built shell. A refreshed
  // document must never execute a previous release's cached app.js or guide.

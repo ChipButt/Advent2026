@@ -59,7 +59,7 @@ function installVillage(){
   document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===activeVillageTab));
   const podium=$("championshipPodium");if(podium)podium.dataset.paused="true";
   document.body.classList.add("village-main");host.hidden=false;window.scrollTo(0,0);
-  if(!frame){frame=document.createElement("iframe");frame.title="Elflympics Village and Clubhouse";frame.referrerPolicy="same-origin";frame.src="./assets/village-house/index.html?connected=1&embedded=1&v=82-arena-gift-light-fixes&parentHero=1&start="+destination;host.append(frame);}else{villageNav(destination);frame.contentWindow?.postMessage({type:"elf-village-visibility",active:true},location.origin);}snowPreviewPaint();
+  if(!frame){frame=document.createElement("iframe");frame.title="Elflympics Village and Clubhouse";frame.referrerPolicy="same-origin";frame.src="./assets/village-house/index.html?connected=1&embedded=1&v=83-companion-snow&parentHero=1&start="+destination;host.append(frame);}else{villageNav(destination);frame.contentWindow?.postMessage({type:"elf-village-visibility",active:true},location.origin);}snowPreviewPaint();
  };
  button.onclick=()=>show("village");
 
@@ -227,7 +227,7 @@ function installVillage(){
    if(!winterUUID(a.id)||!["reserve","resolve"].includes(a.action))throw Error("Invalid shot");winterShotBusy++;try{if(a.action==="reserve"){const balance=await winterRPC(id,"elf_winter_reserve",{p_id:a.id,p_target:target},2);if(!Number.isSafeInteger(balance)||balance<0)throw Error("Balance unavailable");const w=winterSnapshot(id);if(w){w.balance=balance;snowPreviewPaint();}reply(true,{data:{balance}});}else{const hit=a.hit;if(hit!==null&&(!hit||!Number.isFinite(hit.x)||hit.x<0||hit.x>320||!Number.isFinite(hit.y)||hit.y<0||hit.y>492||!Number.isFinite(hit.seed)||hit.seed<0||hit.seed>2147483647||!["body","head","arm","left","companion"].includes(hit.part)))throw Error("Invalid shot");const pending={owner:id,id:a.id,hit,expiresAt:Date.now()+110000};winterStore(winterShotPrefix,winterShotMemory,pending);const landed=await winterRPC(id,"elf_winter_resolve",{p_id:a.id,p_hit:hit},2);if(typeof landed!=="boolean")throw Error("Invalid result");winterForget(winterShotPrefix,winterShotMemory,pending);reply(true,{data:{landed}});}}finally{winterShotBusy--;if(a.action==="resolve"&&winterCurrent(id))void winterRefresh(true);}
   }catch(err){reply(false,{error:err.message||"Snowball service unavailable"});}return;
  }
- const methods={directory:"elf_village_directory",store:"elf_village_store",purchase:"elf_village_purchase",look:"elf_village_save_look",cottage:"elf_village_save_cottage",shop:"elf_village_shop",shopBuy:"elf_village_shop_buy",shopEquip:"elf_village_shop_equip",checkout:"elf_village_checkout",giftInventory:"elf_village_gift_inventory",giftTransferQuote:"elf_village_gift_transfer_quote",giftTransfer:"elf_village_gift_transfer",giftInbox:"elf_village_gift_inbox",giftQuote:"elf_village_gift_quote",giftSend:"elf_village_gift_send",giftOpen:"elf_village_gift_open",giftView:"elf_village_gift_view"};
+ const methods={companionSnow:"elf_winter_companion_snow",directory:"elf_village_directory",store:"elf_village_store",purchase:"elf_village_purchase",look:"elf_village_save_look",cottage:"elf_village_save_cottage",shop:"elf_village_shop",shopBuy:"elf_village_shop_buy",shopEquip:"elf_village_shop_equip",checkout:"elf_village_checkout",giftInventory:"elf_village_gift_inventory",giftTransferQuote:"elf_village_gift_transfer_quote",giftTransfer:"elf_village_gift_transfer",giftInbox:"elf_village_gift_inbox",giftQuote:"elf_village_gift_quote",giftSend:"elf_village_gift_send",giftOpen:"elf_village_gift_open",giftView:"elf_village_gift_view"};
   if(!Object.hasOwn(methods,d.method)){reply(false,{error:"Unknown village operation"});return;}
   try{const body=d.args&&typeof d.args==="object"?d.args:{};
    let result;
@@ -240,6 +240,7 @@ function installVillage(){
     if(!winterCurrent(id))return;
     result={...directory,hits:winterSnapshot(id)?.hits||{},companionHits:winterSnapshot(id)?.companion_hits||{},shop,standings};
    }else result=await api("rpc/"+methods[d.method],{method:"POST",body,expectedOwner:id});
+   if(d.method==="companionSnow"&&Array.isArray(result)){const w=winterSnapshot(id);if(w&&winterUUID(body.p_target)){w.companion_hits={...(w.companion_hits||{}),[body.p_target]:result};}}
    if(!winterCurrent(id))return;
    if(["purchase","shopBuy","shopEquip","shop","checkout","giftSend","giftTransfer","giftOpen"].includes(d.method)){const n=Number(result?.shop?.balance??result?.balance),w=winterSnapshot(id);if(w&&Number.isSafeInteger(n)&&n>=0){w.balance=n;snowPreviewPaint();}}
    if(d.method==="shopEquip"&&result?.avatar){const cfg=ElfAvatar.normalize(result.avatar);if(state.profile)state.profile.avatar_config=cfg;profileRevision++;profileLoadSerial++;for(const row of state.standings||[])if(row.player_id===id)row.avatar_config=cfg;for(const row of homeOverallRows||[])if(row.player_id===id)row.avatar_config=cfg;homeBoardLast=0;fullBoardLast=0;updateAuthUI();}

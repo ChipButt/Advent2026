@@ -780,7 +780,7 @@ if(careMode){
  function syncCareGarden(){if(!stage.clientWidth||!stage.clientHeight)return;try{const art=parent.ElfCompanionGardenView?.(stage.clientWidth,stage.clientHeight);if(art)garden.innerHTML=art;}catch{}}
  new ResizeObserver(syncCareGarden).observe(stage);syncCareGarden();
 }
-let storeReady=!connectedMode,storeBusy=false,lookWrites=Promise.resolve(),bridgeSeq=0;let residents=[],selectedResident=null,companionId=null,thumbOverride=null;const cardThumbs=new Map();const bridgePending=new Map();
+let careSnow=false,careSnowBusy=false;let storeReady=!connectedMode,storeBusy=false,lookWrites=Promise.resolve(),bridgeSeq=0;let residents=[],selectedResident=null,companionId=null,thumbOverride=null;const cardThumbs=new Map();const bridgePending=new Map();
 function storeRequest(method,args={}){
  if(parent===window)return Promise.reject(Error("Open Adoption Center from the Elflympics Village."));
  const id="c-"+(++bridgeSeq)+"-"+Date.now();
@@ -790,6 +790,7 @@ window.addEventListener("message",e=>{const d=e.data||{};if(e.origin!==location.
 function applyStoreState(d,loadLooks=false){
  if(!d||!Number.isSafeInteger(d.balance)||d.balance<0||!Array.isArray(d.adopted)||!Array.isArray(d.owned))throw Error("Invalid store response");
  trial={balance:d.balance,adopted:d.adopted.filter(s=>s in defaultSizes),owned:d.owned.filter(k=>stock.some(([p,v])=>connectedMode?variantColours(p,v).some(c=>variantKey(p,v,c)===k):stockKey(p,v)===k))};if(connectedMode){residents=Array.isArray(d.residents)?d.residents.filter(r=>r&&typeof r.id==="string"&&r.species in defaultSizes&&r.appearance):[];companionId=d.companionId||null;}
+ if(careMode&&typeof d.snow==='boolean')careSnow=d.snow;
  if(loadLooks)for(const k in looks){looks[k]=blankLook();const saved=d.looks?.[k];if(saved&&typeof saved==="object"){for(const p in looks[k])if(typeof saved[p]===typeof looks[k][p])looks[k][p]=saved[p];if(Number.isFinite(saved.manual))looks[k].manual=Math.max(15,Math.min(110,saved.manual));}}
 }
 
@@ -888,7 +889,7 @@ function drawResidentPose(entry,phase,target){
   // Use the same fixed camera as the card and preserve its personalised look.
   const naturalSize=thumbOverride.manual??Math.round(defaultSizes[species]*(sizePresets[thumbOverride.size]||1)*4)/4;
   const size=Math.max(35,Math.min(42,naturalSize));
-  petScale=size/100;holder.scale.setScalar(petScale);holder.position.set(0,0,0);holder.rotation.y=0;snowCover=0;festive=thumbOverride.neck!=='none';
+  petScale=size/100;holder.scale.setScalar(petScale);holder.position.set(0,0,0);holder.rotation.y=0;snowCover=entry.snow?1:0;festive=thumbOverride.neck!=='none';
   // The garden pet is much smaller than the full-screen companion. Retain a
   // 480px source for its 384px target instead of redrawing a 720px source.
   gardenCapture=true;gardenAtlasDpr=entry.arena?3:entry.garden?2:3;gardenIdleCapture=true;residentIdleCapture=entry.arena?entry.arena.hit==null:!entry.garden&&!entry.asleep;
@@ -1023,23 +1024,27 @@ let meetingFeedback='',nextExcitement=2.5,meetingCycle=0,lastRestUI=null,pending
 function companionAsleep(key){try{return parent!==window&&typeof parent.ElfCompanionAsleep==='function'?parent.ElfCompanionAsleep(key):false;}catch{return false;}}
 function interactionKey(){return careMode?(query.get('restKey')||'cottage:me'):'resident:'+(selectedResident?.id||'');}
 function interactionButtons(care){
- const asleep=companionAsleep(interactionKey());lastRestUI=interactionKey()+'|'+asleep;
- const options=[['Give Treat','eat'],['Pet','pet'],['Play','play']];
+ const asleep=companionAsleep(interactionKey());lastRestUI=interactionKey()+'|'+asleep+'|'+careSnow;
+ const options=[['Give Treat','eat'],['Pet','pet'],['Play','play']];if(care&&careSnow)options.push(['Shake','shake']);
  return options.map(([label,kind])=>{const act=care?(kind==='eat'?'care-treat':'care-'+kind):(kind==='pet'?'pet-animal':kind==='eat'?'treat-animal':'meet-'+kind);const b=storeButton(label,act);if(care)b.onclick=()=>careReaction(kind);return b;});
 }
-function syncRestControls(){if(!connectedMode||!storeReady||(!careMode&&!selectedResident))return;const asleep=companionAsleep(interactionKey()),key=interactionKey()+'|'+asleep;if(lastRestUI===key)return;lastRestUI=key;if(asleep&&activeName!=='sleep')play('sleep');else if(!asleep&&activeName==='sleep')play('idle');const row=(careMode?$('#care-viewer-top'):$('#store-summary'))?.querySelector('.meeting-actions');if(row)row.replaceChildren(...interactionButtons(careMode));const feedback=careMode?$('#care-feedback'):$('#meetingFeedback');if(feedback&&asleep)feedback.textContent='';}
+function syncRestControls(){if(!connectedMode||!storeReady||(!careMode&&!selectedResident))return;const asleep=companionAsleep(interactionKey()),key=interactionKey()+'|'+asleep+'|'+careSnow;if(lastRestUI===key)return;lastRestUI=key;if(asleep&&activeName!=='sleep')play('sleep');else if(!asleep&&activeName==='sleep')play('idle');const row=(careMode?$('#care-viewer-top'):$('#store-summary'))?.querySelector('.meeting-actions');if(row)row.replaceChildren(...interactionButtons(careMode));const feedback=careMode?$('#care-feedback'):$('#meetingFeedback');if(feedback&&asleep)feedback.textContent='';}
 function doInteraction(kind,care){
  if(care?(!careMode||!trial.adopted.length):(!selectedResident||storeTab!=='adopt'))return;
  if(!storeReady||storeBusy)return;
  const key=interactionKey(),asleep=companionAsleep(key),name=look().name||speciesNames[species];
- if(!['pet','eat','play'].includes(kind))return;
- try{parent.ElfCompanionWake?.(key,true);}catch{}lastRestUI=key+'|false';
+ if(!['pet','eat','play','shake'].includes(kind)||kind==='shake'&&(!care||!careSnow))return;
+ try{parent.ElfCompanionWake?.(key,true);}catch{}lastRestUI=key+'|false|'+careSnow;
  if(activeName==='grumpy'||activeName==='wake_shake')return;
  if(asleep){pendingWakeInteraction={key,kind,care};play('grumpy');const feedback=care?$('#care-feedback'):$('#meetingFeedback');if(feedback)feedback.textContent='';return;}
- if(activeName==='eat'&&elapsed<1.5)return;play(kind);nextExcitement=5;
+ if(activeName==='eat'&&elapsed<1.5||careSnowBusy)return;
+ if(care&&careSnow&&['pet','shake'].includes(kind)){void clearCareSnow(kind);return;}
+ play(kind);nextExcitement=5;
  const messages={pet:name+' loves the attention!',eat:name+' loved the treat!',play:name+' loves playing with you!'};
  const feedback=care?$('#care-feedback'):$('#meetingFeedback');if(!care)meetingFeedback=messages[kind];if(feedback)feedback.textContent=messages[kind]||'';
 }
+async function clearCareSnow(kind){
+ careSnowBusy=true;const feedback=$('#care-feedback');try{const d=await storeRequest('snowClear');careSnow=!!d.snow;play(kind);nextExcitement=5;if(feedback)feedback.textContent=kind==='shake'?'Snow shaken off!':(look().name||speciesNames[species])+' loves the attention!';lastRestUI='';}catch(e){if(feedback)feedback.textContent='Could not remove snow. Try again.';}finally{careSnowBusy=false;}}
 function meetReaction(kind){doInteraction(kind,false);}
 function careReaction(kind){doInteraction(kind,true);}
 stage.addEventListener('pointerup',e=>{if(careMode){if(!e.target.closest('#care-viewer-top'))careReaction('pet');}else if(document.body.classList.contains('meeting-animal'))meetReaction('pet');});
@@ -1209,7 +1214,7 @@ $('#reset-look').onclick=()=>{if(connectedMode)return;const name=look().name;loo
 $('#pet-size').oninput=e=>{if(connectedMode)return;applyPetSize(Number(e.target.value));look().manual=Number(e.target.value);saveLooks();renderCustomiser();};
 $('#festive').onclick=()=>setLook('neck',look().neck==='none'?'bell':'none');
 
-function selectSpecies(v){if(storeMode){pendingStore=null;storeMessage='';}snowCover=0;species=v;const c=look();applyPetSize(c.manual??Math.round(defaultSizes[v]*(sizePresets[c.size]||1)*4)/4);updateCollarToggle();if(light2D){mixer.stopAllAction();birdMixer.stopAllAction();active=null;birdAction=null;play(connectedMode&&(careMode||selectedResident)&&companionAsleep(interactionKey())?'sleep':'idle',true);holder.rotation.y=0;mixer.update(0);birdMixer.update(0);}renderCustomiser();document.querySelectorAll('[data-species]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.species===v));$('#fur-options').hidden=true;document.querySelector('[data-art="2d"]').textContent='2D '+speciesNames[v].toLowerCase();canvas2d.setAttribute('aria-label','Animated 2D '+v);setArtwork('2d');if(!light2D)play('idle');if(storeMode)renderStore();if(light2D&&!gardenCaptureMode&&storeReady&&!document.body.classList.contains('shop-catalogue')){if(careMode||selectedResident)fitCareFrame();else artFrame();}}$('#species').onclick=e=>{const b=e.target.closest('[data-species]');if(b)selectSpecies(b.dataset.species);};
+function selectSpecies(v){if(storeMode){pendingStore=null;storeMessage='';}snowCover=careMode&&careSnow?1:0;species=v;const c=look();applyPetSize(c.manual??Math.round(defaultSizes[v]*(sizePresets[c.size]||1)*4)/4);updateCollarToggle();if(light2D){mixer.stopAllAction();birdMixer.stopAllAction();active=null;birdAction=null;play(connectedMode&&(careMode||selectedResident)&&companionAsleep(interactionKey())?'sleep':'idle',true);holder.rotation.y=0;mixer.update(0);birdMixer.update(0);}renderCustomiser();document.querySelectorAll('[data-species]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.species===v));$('#fur-options').hidden=true;document.querySelector('[data-art="2d"]').textContent='2D '+speciesNames[v].toLowerCase();canvas2d.setAttribute('aria-label','Animated 2D '+v);setArtwork('2d');if(!light2D)play('idle');if(storeMode)renderStore();if(light2D&&!gardenCaptureMode&&storeReady&&!document.body.classList.contains('shop-catalogue')){if(careMode||selectedResident)fitCareFrame();else artFrame();}}$('#species').onclick=e=>{const b=e.target.closest('[data-species]');if(b)selectSpecies(b.dataset.species);};
 let careFit=null,fitMeasuring=false;
 function fitCareFrame(){
  const meet=!!selectedResident&&storeTab==='adopt';if((!careMode&&!meet)||thumbOverride||!storeReady||(!meet&&!trial.adopted.length)){artFrame();return;}
@@ -1667,7 +1672,7 @@ function drawBodyCollar(x,y,unit,key,sideView=false){
 }
 function drawSnow(x,y,unit,hx=x,hy=y-32*unit,hu=unit){
  if(sleeping)window.sleepEffectAnchor={x:hx,y:hy,unit:hu};
- const remaining=activeName==='shake'?Math.max(0,snowCover*(1-shakeT*1.8)):snowCover;
+ const remaining=(activeName==='shake'||activeName==='pet'&&careMode&&!careSnow)?Math.max(0,snowCover*(1-(activeName==='shake'?shakeT*1.8:t/1.2))):snowCover;
  function clump(cx,cy,r){ellipse(cx,cy,r*1.2,r*.70,'#f4fbff','#b4d1df',.55*unit);ellipse(cx-r*.45,cy-r*.25,r*.63,r*.5,'#fff',null);ellipse(cx+r*.30,cy+r*.13,r*.69,r*.45,'#eaf5fc',null);}
  if(remaining>0){ctx.save();ctx.globalCompositeOperation='source-atop';ctx.globalAlpha=remaining*.94;
  for(const [dx,dy,r] of [[-16,-24,5.2],[7,-29,4.4],[24,-20,5.5],[-31,9,4.3],[29,14,4.8],[-8,-34,2.3],[17,-27,2.1]])clump(hx+dx*hu,hy+dy*hu,r*hu);
@@ -2042,7 +2047,7 @@ ctx.restore();window.assistPose={spinning,frontAssist,heading,profile,rearView,t
 setArtwork('2d');$('#fur-options').hidden=true;
 
 let parentSceneActive=true,frameCarry=0;window.addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='elf-companion-visibility'){parentSceneActive=e.data.active===true;frameCarry=0;}});
-const clock=new T.Clock();if(!gardenCaptureMode)renderer.setAnimationLoop(()=>{const raw=clock.getDelta();if(light2D&&(document.hidden||!parentSceneActive||!storeReady||document.body.classList.contains('shop-catalogue')||stage.clientWidth<1||stage.clientHeight<1)){frameCarry=0;return;}if(light2D){frameCarry+=raw;const target=activeName==='idle'?1/24:1/30;if(frameCarry<target-.002)return;}const dt=Math.min(light2D?.12:.05,light2D?frameCarry:raw);frameCarry=0;syncRestControls();elapsed+=dt;if((!light2D||!isBird())&&!(activeName==='play'&&!isBird()))mixer.update(dt);if(!light2D||isBird())birdMixer.update(dt);if(activeName==='hit'&&elapsed>=.27)snowCover=1;if(activeName==='hit'&&elapsed>=2.15)play('idle');if(activeName==='pet'&&elapsed>=2.85)play('idle');if(activeName==='grumpy'&&elapsed>=1.3){play('wake_shake');}if(activeName==='wake_shake'&&elapsed>=1.45){const pending=pendingWakeInteraction;pendingWakeInteraction=null;play('idle');if(pending&&pending.key===interactionKey())doInteraction(pending.kind,pending.care);}if(activeName==='play'&&elapsed>=playSequenceFor(species).end)play('idle');if(careMode&&['eat','jump','call','idle_alt','sit'].includes(activeName)&&elapsed>=2.5)play('idle');if(connectedMode&&(careMode||selectedResident)&&companionAsleep(interactionKey())&&activeName==='idle')play('sleep');if(connectedMode&&selectedResident&&storeTab==='adopt'){if(activeName==='eat'&&elapsed>=2.5)play('idle');if(['jump','call','idle_alt','assist'].includes(activeName)&&elapsed>=2.4)play('idle');if(activeName==='sit'&&elapsed>=2.5)play('idle');if(activeName==='idle'&&elapsed>=nextExcitement){const choices=['idle_alt','call'];play(choices[(meetingCycle++)%choices.length]);nextExcitement=2.1+(meetingCycle%3)*.65;}}if(activeName==='shake'&&elapsed>=1.45){snowCover=0;play('idle');}if(activeName==='walk'||activeName==='run'){let speed=activeName==='run'?1.6:.68;const t=elapsed*speed;holder.position.x=(compare?.68:0)+(compare?.16:.60)*Math.sin(t);holder.position.z=.25*Math.cos(t);holder.rotation.y=Math.atan2(.75*Math.cos(t),-.25*Math.sin(t));}if(!light2D)controls.update();if(artMode==='2d'){if(!connectedMode||!document.body.classList.contains('shop-catalogue')){if(careMode||selectedResident)fitCareFrame();else artFrame();}}else if(illustrated)outline.render(scene,camera);else renderer.render(scene,camera)});if(!light2D)reskin('silver');selectSpecies('penguin');
+const clock=new T.Clock();if(!gardenCaptureMode)renderer.setAnimationLoop(()=>{const raw=clock.getDelta();if(light2D&&(document.hidden||!parentSceneActive||!storeReady||document.body.classList.contains('shop-catalogue')||stage.clientWidth<1||stage.clientHeight<1)){frameCarry=0;return;}if(light2D){frameCarry+=raw;const target=activeName==='idle'?1/24:1/30;if(frameCarry<target-.002)return;}const dt=Math.min(light2D?.12:.05,light2D?frameCarry:raw);frameCarry=0;syncRestControls();elapsed+=dt;if((!light2D||!isBird())&&!(activeName==='play'&&!isBird()))mixer.update(dt);if(!light2D||isBird())birdMixer.update(dt);if(activeName==='hit'&&elapsed>=.27)snowCover=1;if(activeName==='hit'&&elapsed>=2.15)play('idle');if(activeName==='pet'&&elapsed>=2.85){if(careMode)snowCover=careSnow?1:0;play('idle');}if(activeName==='grumpy'&&elapsed>=1.3){play('wake_shake');}if(activeName==='wake_shake'&&elapsed>=1.45){const pending=pendingWakeInteraction;pendingWakeInteraction=null;play('idle');if(pending&&pending.key===interactionKey())doInteraction(pending.kind,pending.care);}if(activeName==='play'&&elapsed>=playSequenceFor(species).end)play('idle');if(careMode&&['eat','jump','call','idle_alt','sit'].includes(activeName)&&elapsed>=2.5)play('idle');if(connectedMode&&(careMode||selectedResident)&&companionAsleep(interactionKey())&&activeName==='idle')play('sleep');if(connectedMode&&selectedResident&&storeTab==='adopt'){if(activeName==='eat'&&elapsed>=2.5)play('idle');if(['jump','call','idle_alt','assist'].includes(activeName)&&elapsed>=2.4)play('idle');if(activeName==='sit'&&elapsed>=2.5)play('idle');if(activeName==='idle'&&elapsed>=nextExcitement){const choices=['idle_alt','call'];play(choices[(meetingCycle++)%choices.length]);nextExcitement=2.1+(meetingCycle%3)*.65;}}if(activeName==='shake'&&elapsed>=1.45){snowCover=careMode&&careSnow?1:0;play('idle');}if(activeName==='walk'||activeName==='run'){let speed=activeName==='run'?1.6:.68;const t=elapsed*speed;holder.position.x=(compare?.68:0)+(compare?.16:.60)*Math.sin(t);holder.position.z=.25*Math.cos(t);holder.rotation.y=Math.atan2(.75*Math.cos(t),-.25*Math.sin(t));}if(!light2D)controls.update();if(artMode==='2d'){if(!connectedMode||!document.body.classList.contains('shop-catalogue')){if(careMode||selectedResident)fitCareFrame();else artFrame();}}else if(illustrated)outline.render(scene,camera);else renderer.render(scene,camera)});if(!light2D)reskin('silver');selectSpecies('penguin');
 if(connectedMode){
  storeMessage="Connecting to your account…";renderStore();
  try{applyStoreState(await storeRequest("store"),true);storeReady=true;storeMessage="";storeTab=careMode?'mine':suppliesMode?'supplies':'adopt';if(trial.adopted.length)selectSpecies(trial.adopted[0]);else renderStore();}

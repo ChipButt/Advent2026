@@ -195,7 +195,7 @@ function step(i){
  bind();
 }
 const tutorials={'festive-blocks':{name:'Festive Blocks',src:'./games/festive-blocks/index.html?elfTutorial=1&v=1',intro:'Step 1 of 2: Drag the highlighted red piece into the gold outline to complete the top row. Colours do not need to match!'},'word-salad':{name:'Word Salad',src:'./games/word-salad/index.html?elfTutorial=1&v=1',intro:'Find SNOW. Swipe from the highlighted S diagonally through N, O and W, then release.'}};
-function trainingReady(){try{return event.open&&!!tutorials[state.selected?.game?.key]&&state.selected?.step==='how'&&!raceHelp&&!$('raceDialog').open;}catch{return false;}}
+function trainingReady(){try{return event.open&&!!state.selected?.game?.key&&state.selected?.step==='how'&&!raceHelp&&!$('raceDialog').open;}catch{return false;}}
 function openHelp(e){if(!panel.hidden){dismiss();return;}previousFocus=e.currentTarget;menu();}
 help.addEventListener('click',openHelp);$('elfEventGuideHelp')?.addEventListener('click',openHelp);
 document.documentElement.classList.add('elf-guide-ready');const legacyHelp=$('heroHow');if(legacyHelp)legacyHelp.hidden=true;
@@ -203,13 +203,13 @@ q('.guide-close',panel).onclick=()=>dismiss();
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!panel.hidden){e.preventDefault();dismiss();}},true);
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-nav]')&&current?.index===-1)dismiss(false);},true);
 event.addEventListener('close',()=>{if(current?.index===-1&&panel.parentNode===event)dismiss(false);training.hidden=true;});
-const updateTraining=()=>{training.hidden=!trainingReady();};new MutationObserver(updateTraining).observe(event,{attributes:true,attributeFilter:['open']});new MutationObserver(updateTraining).observe($('entryHow'),{attributes:true,attributeFilter:['hidden']});
+const updateTraining=()=>{training.hidden=!trainingReady();training.textContent=tutorials[state.selected?.game?.key]?'Play Tutorial':'Tutorial';};new MutationObserver(updateTraining).observe(event,{attributes:true,attributeFilter:['open']});new MutationObserver(updateTraining).observe($('entryHow'),{attributes:true,attributeFilter:['hidden']});
 const tutorial=document.createElement('dialog');tutorial.id='elfTutorialDialog';tutorial.setAttribute('aria-label','Interactive event tutorial');tutorial.innerHTML='<header><strong>Play tutorial</strong><button type="button" class="tutorial-exit" aria-label="Close tutorial">×</button></header><div class="tutorial-speech"><figure class="guide-character"><img src="'+art+'cal-badge-right.png" alt=""><figcaption>Cal</figcaption></figure><p aria-live="polite"></p></div><iframe title="Interactive event tutorial"></iframe><button type="button" class="tutorial-finish" hidden>End tutorial</button>';document.body.append(tutorial);
 const frame=q('iframe',tutorial),speech=q('p',tutorial),exit=q('.tutorial-exit',tutorial),finish=q('.tutorial-finish',tutorial);
 let trainingKey=null;
 function tutorialSay(message,judge='cal'){speech.textContent=message;const img=q('.guide-character img',tutorial),name=q('figcaption',tutorial);img.src=art+judge+'-badge-right.png';name.textContent=judge==='cal'?'Cal':'Ad';}
 function completeTraining(message){tutorialSay(message,'ad');finish.hidden=false;finish.focus({preventScroll:true});}
-function startTraining(){if(!trainingReady()||tutorial.open)return;trainingKey=state.selected.game.key;const spec=tutorials[trainingKey];dismiss(false);finish.hidden=true;q('header strong',tutorial).textContent=spec.name+' · Tutorial';tutorialSay(spec.intro);stopEntryDemo();tutorial.showModal();frame.src=spec.src;}
+function startTraining(){if(!trainingReady()||tutorial.open)return;trainingKey=state.selected.game.key;const spec=tutorials[trainingKey];dismiss(false);if(!spec){trainingKey=null;startEntryDemo(1,true,false);$('entryStepTitle').textContent='Tutorial';$('entryStepTitle').focus({preventScroll:true});return;}finish.hidden=true;q('header strong',tutorial).textContent=spec.name+' · Tutorial';tutorialSay(spec.intro);stopEntryDemo();tutorial.showModal();frame.src=spec.src;}
 training.onclick=startTraining;
 exit.onclick=()=>tutorial.close();finish.onclick=()=>tutorial.close();
 tutorial.addEventListener('close',()=>{trainingKey=null;frame.removeAttribute('src');frame.src='about:blank';finish.hidden=true;if(event.open){startEntryDemo();training.focus({preventScroll:true});}});
