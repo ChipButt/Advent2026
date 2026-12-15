@@ -950,7 +950,38 @@ function snowPracticeReward(r,score,details){
  toast("+2 snowballs");void scanAwards(true);
 }
 function snowPreviewHits(id){if(!id||!snowPreviewEnabled())return [];const data=winterSnapshot()||snowPreviewData||snowPreviewRead(state.session.user.id);return Array.isArray(data.hits?.[id])?data.hits[id]:[];}
-function snowPreviewRefreshArtwork(){for(const img of document.querySelectorAll('img[data-snow-player]')){const id=img.dataset.snowPlayer,source=snowPortraitSources.get(id);if(source)img.src=portraitUri(source.normalized,source.flag,snowPreviewHits(id));if(!snowPreviewEnabled())delete img.dataset.snowPlayer;}window.ElfPodium?.render($("championshipPodium"),ready&&state.session?state.standings:[],workshop&&!conf.isolated,snowPreviewHits);}
+let podiumCompanionsOwner=null,podiumCompanions=new Map(),podiumCompanionsAt=0,podiumCompanionsFlight=null,podiumCompanionsKey="";
+function podiumCompanionFor(id){
+ if(podiumCompanionsOwner!==state.session?.user?.id)return null;
+ const pet=podiumCompanions.get(id);if(!pet)return null;
+ const hits=winterSnapshot()?.companion_hits?.[id];
+ return {...pet,snowHits:Array.isArray(hits)?hits:[]};
+}
+function renderChampionshipPodium(){
+ window.ElfPodium?.render($("championshipPodium"),ready&&state.session?state.standings:[],workshop&&!conf.isolated,snowPreviewHits,podiumCompanionFor);
+}
+async function refreshPodiumCompanions(force=false){
+ const owner=state.session?.user?.id;
+ if(podiumCompanionsOwner!==owner){podiumCompanionsOwner=owner;podiumCompanions=new Map();podiumCompanionsAt=0;podiumCompanionsKey="";podiumCompanionsFlight=null;}
+ if(!owner||!conf.isolated||!ready||state.view!=="standings"||document.hidden||!winterCurrent(owner))return;
+ const ranked=(state.standings||[]).filter(r=>Number(r.events_finished)>0&&[1,2,3].includes(Number(r.position)));
+ const ids=new Set([1,2,3].flatMap(rank=>ranked.filter(r=>Number(r.position)===rank).sort((a,b)=>String(a.player_id).localeCompare(String(b.player_id))).slice(0,3).map(r=>r.player_id)));
+ if(!ids.size||podiumCompanionsFlight)return;
+ const key=[...ids].sort().join(",");
+ if(!force&&key===podiumCompanionsKey&&Date.now()-podiumCompanionsAt<90000)return;
+ podiumCompanionsAt=Date.now();podiumCompanionsKey=key;
+ const token={};podiumCompanionsFlight=token;
+ try{
+  // Reuse the existing authenticated public-appearance directory. No new
+  // database writes or additional background polling on other tabs.
+  const data=await winterRPC(owner,"elf_village_directory",{},1);
+  if(podiumCompanionsFlight!==token||state.session?.user?.id!==owner||!Array.isArray(data?.players))return;
+  const next=new Map();
+  for(const p of data.players){if(!ids.has(p.id)||!p.companion||!["husky","deer","penguin","fox","polar","owl","hare"].includes(p.companion.species))continue;next.set(p.id,{species:p.companion.species,appearance:p.companion.appearance||{},name:p.companion.appearance?.name||p.companion.name||p.companion.species});}
+  podiumCompanions=next;renderChampionshipPodium();
+ }catch{}finally{if(podiumCompanionsFlight===token)podiumCompanionsFlight=null;}
+}
+function snowPreviewRefreshArtwork(){for(const img of document.querySelectorAll('img[data-snow-player]')){const id=img.dataset.snowPlayer,source=snowPortraitSources.get(id);if(source)img.src=portraitUri(source.normalized,source.flag,snowPreviewHits(id));if(!snowPreviewEnabled())delete img.dataset.snowPlayer;}renderChampionshipPodium();}
 function snowPreviewSave(){if(snowFrameOwner&&snowPreviewData)snowPreviewWrite(snowFrameOwner,snowPreviewData);}
 function snowPreviewDrop(){snowOpenSerial++;snowOpening=false;snowFrame?.remove();snowFrame=null;snowFrameOwner=null;snowPreviewData=null;}
 function snowPreviewPaint(){
@@ -1266,7 +1297,7 @@ function show(view){
  window.scrollTo(0,0);
  if(eventRewardMain())setTimeout(()=>void eventRewardPump(),0);
  if(view==="events"){renderCalendar();void loadEarlyAccess();}
- if(view==="home"){homeLastInteraction=Date.now();homeUnchanged=0;renderClubhouseEvent();void refreshHomeBoards(true);}else if(view==="standings"){homeLastInteraction=Date.now();renderStandings();void refreshFullStandings(true);}
+ if(view==="home"){homeLastInteraction=Date.now();homeUnchanged=0;renderClubhouseEvent();void refreshHomeBoards(true);}else if(view==="standings"){homeLastInteraction=Date.now();podiumCompanionsAt=0;renderStandings();void refreshFullStandings(true);}
 }
 const eventGlyphs={"jigsaw":"M4 4h6v3a2 2 0 0 0 4 0V4h6v6h-3a2 2 0 0 0 0 4h3v6h-6v-3a2 2 0 0 0-4 0v3H4v-6h3a2 2 0 0 0 0-4H4Z","tiny-ski-run":"M3 19 11 3l4 8 3-5 4 13M4 21h16M11 3l-2 7 4-2","workshop-watch":"M3 9 12 3l9 6v11H3ZM9 20v-6h6v6M6 10h2m8 0h2","block-breaker":"M3 5h18v4H3Zm0 6h8v4H3Zm10 0h8v4h-8ZM7 19h10m-5-2v4","santa-invaders":"M4 8h16v9H4Zm3-4v4m10-4v4M2 12h2m16 0h2M8 12h1m6 0h1M7 21l3-4m7 4-3-4","festive-blocks":"M3 3h8v8H3Zm10 0h8v8h-8ZM3 13h8v8H3Zm10 4h8v4h-8Z","santa-letter-sort":"M3 5h18v14H3Zm0 1 9 7 9-7","christmas-dash":"M4 18h7l3-4 6 2M7 13l3-5 4 2 3 2M11 5a2 2 0 1 0 4 0 2 2 0 0 0-4 0","north-pole-pizzeria":"M12 3 3 20h18ZM8 13h1m6 2h1m-5 3h1M5 16h14","snowy-crossing":"M3 9h18M3 15h18M6 4v5m12 6v5M3 4l3 2 3-2m6 16 3-2 3 2","present-stack":"M4 9h16v12H4ZM3 5h18v4H3Zm9 0v16M12 5C7 5 5 2 8 2c2 0 4 3 4 3Zm0 0c5 0 7-3 4-3-2 0-4 3-4 3Z","chimney-drop-in":"M4 4h16v5H4ZM6 9h12v12H6ZM6 14h12M12 9v5","santas-sorting-shift":"M3 4h8v8H3Zm10 0h8v8h-8ZM3 14h8v7H3Zm10 0h8v7h-8Z","snow-shoveller":"M12 3v18M4 7l16 10M4 17 20 7M8 3l4 4 4-4M8 21l4-4 4 4","snowball-knockdown":"M3 17h18M8 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm9-7a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z","santas-arrow-escape":"M4 12h16m-6-6 6 6-6 6M4 5h5M4 19h5","christmas-potion-sort":"M10 3h4v4l3 4v9a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-9l3-4V3ZM7 13h10M7 17h10","gift-bubble-shooter":"M7 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm10 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM7 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z","snowy-sweets":"M7 3h10v5H7Zm-3 5h16v8H4Zm3 8h10v5H7ZM7 3 3 1m14 2 4-2","shift-in-maze":"M3 3h18v18H3ZM7 3v7h7v5H7v6M17 3v8h4","ice-links":"M3 18h18M4 18V9m16 9V9M4 9c4 7 12 7 16 0M8 12v6m8-6v6","christmas-village-hunt":"M3 10 12 3l9 7v11H3ZM8 21v-8h8v8M12 3v5","word-salad":"M4 20 9 4l5 16M6 14h6m3-10h5l-5 8h5","fourfold":"M3 3h8v8H3Zm10 0h8v8h-8ZM3 13h8v8H3Zm10 0h8v8h-8Z"};
 const eventSpriteKeys=Object.freeze(["north-pole-pizzeria","jigsaw","tiny-ski-run","word-salad","santa-invaders","christmas-potion-sort","snowy-sweets","workshop-watch","christmas-dash","ice-links","snowball-knockdown","festive-blocks","santas-sorting-shift","fourfold","snowy-crossing","santas-arrow-escape","block-breaker","snow-shoveller","gift-bubble-shooter","santa-letter-sort","chimney-drop-in","present-stack","shift-in-maze","christmas-village-hunt"]);
@@ -1416,7 +1447,7 @@ async function refreshFullStandings(force=false){
 function renderStandings(){
  awardEntryPaint();
  renderHomeOverall();
- window.ElfPodium?.render($("championshipPodium"),ready&&state.session?state.standings:[],workshop&&!conf.isolated,snowPreviewHits);
+ renderChampionshipPodium();void refreshPodiumCompanions();
  const info=$("standingsInfo"),board=$("overallTable");
  if(workshop){info.textContent="";board.innerHTML="<div class=\"empty\">Workshop · unranked.</div>";return;}
  if(!ready){info.textContent="";board.innerHTML='<div class="empty">Standings unavailable.</div>';return;}

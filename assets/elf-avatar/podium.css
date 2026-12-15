@@ -73,3 +73,10 @@
 @keyframes podium-contact{0%,12%,22%,30%,42%,65%,78%,100%{opacity:.55;transform:scale(1)}17%,26%{opacity:.25;transform:scale(.78)}36%{opacity:.35;transform:scale(.88)}56%{opacity:.45;transform:scale(.94)}}
 @media(prefers-reduced-motion:reduce){.elf-podium .elf-podium-contact{animation:none!important}}
 @media(min-width:661px){.elf-podium{padding:18px}.elf-podium-stage{gap:5px}.elf-podium-figure .podium-elf-svg{max-height:none}}
+
+/* Each companion stands beside its own elf, on the same deck. The elf and
+   rank retain their original vertical sizing, including tied competitors. */
+.elf-podium-figure.has-companion{isolation:isolate}
+.elf-podium-figure.has-companion .podium-elf-svg{transform:translateX(-12%);}
+.elf-podium-companion{position:absolute;display:block;z-index:1;bottom:4%;right:-4%;height:var(--podium-pet-height);width:auto;aspect-ratio:1;max-width:64%;object-fit:contain;object-position:bottom center;pointer-events:none;filter:drop-shadow(0 1px 1px #283b4620)}
+.elf-podium-occupants[data-count="2"] .elf-podium-companion,.elf-podium-occupants[data-count="3"] .elf-podium-companion{right:-6%;max-width:66%}
