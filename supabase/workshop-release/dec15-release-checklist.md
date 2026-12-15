@@ -28,3 +28,8 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## Extended fashion and snowball awards
 - Nine additional milestones: Fashion 30, 40, 50, 75, 100; Sniper and Magnet 250, 500 each. 107 total V7 awards. Workshop migration applied and function hash verified. Original earned identities retained. Latest candidate requires deployment, browser acceptance and full ordered migration rehearsal; not approved for Live.
+
+
+## 08:00 UTC release integrity repair
+- No unseen Humbug reports.
+- Workshop ordered SQL had four COMMIT and verification blocks, with SQL fragments after intermediate commits (unsafe, invalid package). Restored the clean preflight SQL whose 49 function hashes matched isolated Workshop, retained the extended awards, and appended the already-installed companion name protection migration and two function parity hashes. Single final COMMIT and verification block confirmed; synchronized standalone V7 migration with clean preflight source. No Live writes. Full disposable execution and browser acceptance remain mandatory; not release-ready.
