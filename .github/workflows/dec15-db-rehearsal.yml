@@ -1,0 +1,38 @@
+name: Disposable PostgreSQL release rehearsal
+on:
+  push:
+    branches: [qa/dec15-db-rehearsal]
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: rehearsal_only
+          POSTGRES_DB: elf_rehearsal_dec15
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: rehearsal_only
+      PGDATABASE: elf_rehearsal_dec15
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify PostgreSQL and initialize schema-only fixture
+        run: |
+          psql -X -v ON_ERROR_STOP=1 -c 'select version()'
+          psql -X -v ON_ERROR_STOP=1 -f supabase/workshop-release/dec15-rehearsal-baseline.sql
+      - name: Rehearse exact release
+        run: bash supabase/workshop-release/dec15-rehearse.sh
