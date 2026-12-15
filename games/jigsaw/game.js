@@ -219,13 +219,15 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  const p=resetScene(),x=p.x+p.w*.5,y=p.y+p.h*.5;
  const pt=(xx,yy)=>d.at(xx,yy,stage.clientWidth,stage.clientHeight,canvas);
  await d.say("Tap a puzzle piece to pick it up.",pt(x,y));
+ if(d.training)await d.requireTap(pt(x,y));
  d.contact(pt(x,y),true);puzzle.pointerDown(touch("pointerdown",x,y));
  if(puzzle.dragging?.piece!==p)throw Error("Tutorial selection did not select the highlighted piece");
  await d.wait(450);
  await d.say("Keep your finger down and drag the piece onto the board.",pt(x,y));
  const offset=Math.min(p.w,p.h)*.14,tx=p.targetX+p.w*.5+offset,ty=p.targetY+p.h*.5+offset;
+ if(d.training)await d.requireGesture(pt(x,y),pt(tx,ty));
  await move(x,y,tx,ty,1450);
- await d.say("Let go in the right spot and the piece will snap into place!",pt(tx,ty));
+ if(!d.training)await d.say("Let go in the right spot and the piece will snap into place!",pt(tx,ty));
  d.contact(pt(tx,ty),true);await d.wait(200);puzzle.pointerUp(touch("pointerup",tx,ty));d.contact(pt(tx,ty),false);
  await d.wait(1350);d.clearCue();
  if(!p.locked)throw Error("Tutorial drop did not snap into position");

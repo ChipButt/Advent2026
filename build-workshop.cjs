@@ -16,6 +16,16 @@ edit('app.js',s=>{for(const [from,to] of [["Your Home tab is your Clubhouse. See
 // The guide needs the shell's private state and demo lifecycle. Include it inside the app closure only in Workshop.
 edit('app.js',s=>s.replace('boot().catch(e=>toast(e.message)).finally(installReleaseChecks);',fs.readFileSync('assets/elflympics-ui/elf-guide.js','utf8')+'\nboot().catch(e=>toast(e.message)).finally(installReleaseChecks);'));
 edit('index.html',s=>s.replace(/<script src="\.\/assets\/elflympics-ui\/elf-guide\.js[^"]*" defer><\/script>/,''));
+// Refresh the shared lesson runtime in every deployed game without touching live.
+for(const p of fs.readdirSync('games',{withFileTypes:true}).filter(d=>d.isDirectory()).map(d=>d.name)){
+ for(const name of fs.readdirSync(path.join('games',p)).filter(n=>n.endsWith('.html'))){
+  const file=path.join('games',p,name),s=fs.readFileSync(file,'utf8');
+  let next=s.replace(/(instruction-demo\.js\?v=)[^"'& ]+/g,'$1w12-interactive-training-1');
+  if(p==='jigsaw')next=next.replace('game.js?v=ios-selection-recall-guide-3','game.js?v=ios-selection-recall-training-4');
+  if(p==='santas-sorting-shift')next=next.replace('game.js?v=event13-v4-parcels-guide-3','game.js?v=event13-v4-parcels-training-4');
+  if(next!==s)fs.writeFileSync(file,next);
+ }
+}
 require('./build-release.cjs');
  // Bind shell script and stylesheet URLs to the exact built shell. A refreshed
  // document must never execute a previous release's cached app.js or guide.

@@ -81,7 +81,7 @@ async function wait(ms){
   const now=realNow();remaining-=Math.max(0,now-last)*speed;last=now;
  }
 }
-const guided=q.get("elfGuided")==="1";
+const guided=q.get("elfGuided")==="1",training=guided&&q.get("elfTraining")==="1";
 if(guided){
  document.documentElement.style.visibility="hidden";
  // Synthetic tutorial pointers cannot acquire native capture. Only in a demo
@@ -145,18 +145,66 @@ function point(target){
 function clearCue(){realClear(cueTimer);cueDown=false;if(cue)cue.hidden=true}
 function contact(target,down){cueDown=down;return point(target)}
 const paint=()=>new Promise(resolve=>realRAF(()=>realRAF(resolve)));
-function control(target){const el=typeof target==="string"?document.querySelector(target):target;if(!el||!el.getBoundingClientRect)throw Error("Tutorial control unavailable: "+target);return el}
+// Training uses the same isolated, seeded game scenes as the demonstration,
+ // but a real player action must unlock the next scripted gameplay action.
+ // Never allow a trusted event to execute a second copy of that action.
+ let trainingGate=null,trainingNext=null,trainingActions=new Set(),trainingStart=null,trainingDest=null;
+ function trainingCaption(text){
+  return /^(tap|hold|swipe|drag|touch|push|lift|choose|select|pour|grab|find four|enter a|fill in|decode|you can also (swipe|drag)|when the frosting|if sprinkles|watch the bake meter|watch the collection counter|a blocked arrow|keep hopping|keep your finger|let go|follow the dotted|return to the glowing|walk up|with super strength|gift crusher lasts|look out for glowing|a regular present|harder puzzles|start with your spare|watch: i tap|you must still shift|loose pieces|read the cookie order and)/i.test(text);
+ }
+ function trainingMark(p){
+  if(!trainingDest){trainingDest=document.createElement('div');trainingDest.setAttribute('aria-hidden','true');trainingDest.style.cssText='position:fixed;z-index:2147483647;pointer-events:none;border:3px dashed #ffdf77;border-radius:50%;box-shadow:0 0 0 4px #102e3566;transform:translate(-50%,-50%);';document.body.append(trainingDest);}
+  trainingDest.hidden=!p;if(p){trainingDest.style.left=p.x+'px';trainingDest.style.top=p.y+'px';trainingDest.style.width=Math.max(38,(p.r||18)*2)+'px';trainingDest.style.height=trainingDest.style.width;}
+ }
+ const nearTraining=(p,t)=>Math.hypot(p.x-t.x,p.y-t.y)<=Math.max(28,(t.r||18)+14,Math.min(44,Math.min(innerWidth,innerHeight)*.1));
+ function trainingPrompt(kind,from,to,ms){
+  if(!training||serial===0||!from)return Promise.resolve();
+  const key=kind==='tap'?kind+':'+Math.round(from.x/8)+':'+Math.round(from.y/8):kind;
+  if(trainingActions.has(key))return Promise.resolve();trainingActions.add(key);
+  pause();point(from);trainingMark(to);
+  const message=kind==='drag'?'Drag from the highlighted circle to the dashed circle, then release.':kind==='hold'?'Press and hold the highlighted control.':kind==='text'?'Type the highlighted answer.':'Tap the highlighted control.';
+  notify('elf-training-action',{id:serial,message});
+  return new Promise(resolve=>{trainingGate={kind,from,to,ms,resolve};trainingStart=null;document.documentElement.classList.add('elf-training-input');});
+ }
+ function finishTrainingInput(){
+  const gate=trainingGate;if(!gate)return;trainingGate=null;trainingStart=null;trainingMark(null);clearCue();document.documentElement.classList.remove('elf-training-input');notify('elf-training-action',{id:serial,message:''});resume();gate.resolve();
+ }
+ if(training){
+  const inputStyle=document.createElement('style');inputStyle.textContent='html.elf-training-input,html.elf-training-input body,html.elf-training-input body *{touch-action:none!important;user-select:none!important;-webkit-user-select:none!important}';document.head.append(inputStyle);
+  for(const type of ['pointerdown','pointermove','pointerup','pointercancel','click','dblclick','contextmenu'])window.addEventListener(type,e=>{
+   if(!e.isTrusted)return;
+   const gate=trainingGate;
+   e.stopImmediatePropagation();if(e.cancelable)e.preventDefault();
+   if(!gate)return;const p={x:e.clientX,y:e.clientY};
+   if(type==='pointerdown'){
+    if(nearTraining(p,gate.from)){trainingStart={...p,id:e.pointerId,time:realNow()};contact(gate.from,true);}
+    else notify('elf-training-action',{id:serial,message:'Start on the highlighted control.'});
+   }else if(type==='pointermove'&&trainingStart?.id===e.pointerId&&gate.kind==='drag'){contact({...p,r:15},true);}
+   else if(type==='pointercancel'){trainingStart=null;contact(gate.from,false);}
+   else if(type==='pointerup'&&trainingStart?.id===e.pointerId){
+    const start=trainingStart;trainingStart=null;
+    const good=gate.kind==='drag'?nearTraining(p,gate.to)&&Math.hypot(p.x-start.x,p.y-start.y)>=Math.min(15,Math.hypot(gate.to.x-gate.from.x,gate.to.y-gate.from.y)*.35):nearTraining(p,gate.from)&&(gate.kind!=='hold'||realNow()-start.time>=Math.min(250,gate.ms*.55));
+    if(good)finishTrainingInput();else{contact(gate.from,false);notify('elf-training-action',{id:serial,message:gate.kind==='drag'?'Follow the highlighted route and release at the dashed circle.':gate.kind==='hold'?'Hold a little longer, then release.':'Try tapping the highlighted control again.'});}
+   }
+  },{capture:true,passive:false});
+  // A tutorial never allows normal gameplay keyboard input to run alongside the scripted scene.
+  for(const type of ['keydown','keyup'])window.addEventListener(type,e=>{if(!e.isTrusted)return;e.stopImmediatePropagation();e.preventDefault();if(type==='keydown'&&!e.repeat&&trainingGate&&trainingGate.kind==='tap'&&['Enter',' '].includes(e.key))finishTrainingInput();},true);
+  window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.demoToken!==token)return;if(e.data.type==='elf-training-next'&&trainingNext){const next=trainingNext;trainingNext=null;next();}});
+ }
+ function requireTap(target,ms=0){return trainingPrompt(ms>=250?'hold':'tap',locate(target),null,ms);}
+ function requireGesture(from,to){return trainingPrompt('drag',locate(from),locate(to),0);}
+ function control(target){const el=typeof target==="string"?document.querySelector(target):target;if(!el||!el.getBoundingClientRect)throw Error("Tutorial control unavailable: "+target);return el}
 function dispatch(el,type,p){
  el.dispatchEvent(new PointerEvent(type,{clientX:p.x,clientY:p.y,pointerId:777,pointerType:"touch",isPrimary:true,button:0,buttons:type==="pointerup"?0:1,bubbles:true,cancelable:true}));
 }
 async function press(target,ms=170,xy=null){
  const el=control(target),p=xy||locate(el);if(!p)throw Error("Tutorial control not visible");
- contact(p,false);await wait(140);contact(p,true);dispatch(el,"pointerdown",p);
+ await requireTap(p,ms);contact(p,false);await wait(140);contact(p,true);dispatch(el,"pointerdown",p);
  await wait(ms);dispatch(el,"pointerup",p);contact(p,false);await wait(150);clearCue();
 }
 async function gesture(target,from,to,ms=450){
  const el=control(target),a=locate(from),b=locate(to);if(!a||!b)throw Error("Tutorial gesture unavailable");
- contact(a,false);await wait(140);contact(a,true);dispatch(el,"pointerdown",a);
+ await requireGesture(a,b);contact(a,false);await wait(140);contact(a,true);dispatch(el,"pointerdown",a);
  const start=virtualNow(),duration=Math.max(1,ms);
  while(virtualNow()-start<duration){
   const n=Math.min(1,(virtualNow()-start)/duration),p={x:a.x+(b.x-a.x)*n,y:a.y+(b.y-a.y)*n,r:16};
@@ -166,17 +214,26 @@ async function gesture(target,from,to,ms=450){
 }
 async function tapAction(target,fn,ms=160){
  if(!locate(target)){fn();return}
- contact(target,false);await wait(140);contact(target,true);fn();await wait(ms);contact(target,false);await wait(150);clearCue();
+ await requireTap(target);contact(target,false);await wait(140);contact(target,true);fn();await wait(ms);contact(target,false);await wait(150);clearCue();
 }
 async function trace(from,to,fn,ms=500){
  const a=locate(from),b=locate(to);if(!a||!b){fn(1);return}
- contact(a,true);const start=virtualNow(),duration=Math.max(1,ms);
+ await requireGesture(a,b);contact(a,true);const start=virtualNow(),duration=Math.max(1,ms);
  while(virtualNow()-start<duration){const t=Math.min(1,(virtualNow()-start)/duration);contact({x:a.x+(b.x-a.x)*t,y:a.y+(b.y-a.y)*t,r:16},true);fn(t);await wait(25)}
  contact(b,true);fn(1);await wait(120);contact(b,false);clearCue();
 }
 async function say(text,target=null,hold=0){
  if(!guided)return;
  const id=++serial;
+ if(training){
+  trainingActions.clear();if(!signalled)await paint();
+  const p=point(target);if(!p)clearCue();pause();window.ElfDemo.ready();
+  const active=trainingCaption(text);
+  notify('elf-training-caption',{id,text,advance:!active});
+  if(!active)await new Promise(resolve=>{trainingNext=resolve});
+  else await rawWait(180);
+  clearCue();resume();return;
+ }
  if(id<targetStep){setRate(seekRate);return;}
  if(manualMode&&id>targetStep){
   pause();clearCue();notify("elf-demo-step-complete",{id:id-1,nextId:id});
@@ -199,5 +256,5 @@ async function click(selector,timeout=18000){const until=realNow()+timeout;while
 function key(code,down=true){const key=code.startsWith("Key")?code.slice(3).toLowerCase():code==="Space"?" ":code;document.dispatchEvent(new KeyboardEvent(down?"keydown":"keyup",{key,code,bubbles:true,cancelable:true}))}
 function pointer(el,type,x,y){const r=el.getBoundingClientRect();el.dispatchEvent(new PointerEvent(type,{clientX:r.left+r.width*x,clientY:r.top+r.height*y,pointerId:1,pointerType:"mouse",button:0,buttons:type==="pointerup"?0:1,bubbles:true,cancelable:true}))}
 let signalled=false;
-window.ElfDemo={wait,click,key,pointer,say,point,at,clearCue,press,gesture,tapAction,trace,contact,ready(){if(!signalled){signalled=true;if(guided)document.documentElement.style.visibility="";notify("elf-demo-ready")}},run(fn){realTimeout(async()=>{try{await fn(window.ElfDemo);window.ElfDemo.ready();await wait(1000);clearCue();if(guided){pause();if(manualMode&&serial>=targetStep){notify("elf-demo-step-complete",{id:serial,nextId:serial+1});await new Promise(resolve=>{navigationGate=resolve})}setRate(1);window.ElfDemo.ready();notify("elf-demo-replay",{id:serial+1})}else location.reload()}catch(e){resume();clearCue();console.error("Demo error",e);notify("elf-demo-error",{error:String(e)})}},prewarming?0:350)}};
+window.ElfDemo={training,requireTap,requireGesture,wait,click,key,pointer,say,point,at,clearCue,press,gesture,tapAction,trace,contact,ready(){if(!signalled){signalled=true;if(guided)document.documentElement.style.visibility="";notify("elf-demo-ready")}},run(fn){realTimeout(async()=>{try{await fn(window.ElfDemo);window.ElfDemo.ready();await wait(1000);clearCue();if(training){pause();trainingMark(null);notify("elf-training-complete",{id:serial});return;}if(guided){pause();if(manualMode&&serial>=targetStep){notify("elf-demo-step-complete",{id:serial,nextId:serial+1});await new Promise(resolve=>{navigationGate=resolve})}setRate(1);window.ElfDemo.ready();notify("elf-demo-replay",{id:serial+1})}else location.reload()}catch(e){resume();clearCue();console.error("Demo error",e);notify(training?"elf-training-error":"elf-demo-error",{error:String(e)})}},prewarming?0:350)}};
 })();
