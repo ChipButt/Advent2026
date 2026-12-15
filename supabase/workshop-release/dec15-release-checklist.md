@@ -49,3 +49,7 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 ## 18:00 UTC security rollback coverage
 - No unseen Humbug reports. Workshop head unchanged at `ed38c03bef64d4e950a51d41b8023ced4638ca65`.
 - Extended disposable rehearsal schema fingerprints to include relation ACLs, RLS enable/force flags and policy definitions, and compare the committed schema after rejected replay. This is a test-harness improvement, not executed migration evidence. Full disposable rehearsal and authenticated mobile acceptance remain outstanding. No Live writes or notifications.
+
+## 19:00 UTC structural rollback coverage
+- Zero unseen Humbug reports. Workshop head remains `ed38c03bef64d4e950a51d41b8023ced4638ca65`.
+- Added constraint definitions and validation state, index definitions, and user-trigger definitions/enabled state to the disposable rehearsal schema fingerprint. This detects structural changes that column and ACL checks alone miss. Actual disposable SQL execution and authenticated mobile acceptance are still outstanding; no Live writes, paid infrastructure or notifications.
