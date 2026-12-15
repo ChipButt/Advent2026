@@ -76,3 +76,8 @@ html.elf-w3.elf-frost-ui .masthead #elfGuideHelp,.masthead #elfGuideHelp{display
 #elfTutorialDialog[data-native="true"] .tutorial-action{display:none!important}
 #elfTutorialDialog[data-native="true"][data-paused="true"] iframe{filter:brightness(.70);pointer-events:none}
 #elfTutorialDialog[data-native="true"] iframe{flex:1;min-height:0;display:block}
+
+/* Keep the actual highlighted object visible when the judge speaks. */
+#elfTutorialDialog[data-native="true"][data-anchor="top"] .tutorial-speech{top:38px;bottom:auto}
+#elfTutorialDialog[data-native="true"][data-anchor="top"] .tutorial-footer{top:calc(38px + min(45%, 120px));bottom:auto}
+#elfTutorialDialog[data-native="true"][data-paused="true"] iframe{filter:none}

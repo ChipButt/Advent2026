@@ -36,11 +36,38 @@ for(const type of ['pointerdown','pointermove','click','dblclick','touchstart','
 const css=document.createElement('style');css.textContent='html.elf-learn-paused *,html.elf-learn-paused *::before,html.elf-learn-paused *::after{animation-play-state:paused!important}input:not([type=checkbox]):not([type=radio]):not([type=range]),textarea,select{font-size:16px!important}';(document.head||document.documentElement).append(css);
 function pause(){if(paused)return;gameTime=now();paused=true;for(const f of frames.values()){if(f.native!=null)caf(f.native);f.native=null;}animations=(document.getAnimations?.()||[]).filter(a=>a.playState==='running');for(const a of animations)try{a.pause();}catch{}document.documentElement.classList.add('elf-learn-paused');const el=document.activeElement;if(el?.matches?.('input,textarea,[contenteditable=true]'))el.blur();}
 function resume(){if(!paused||ended)return;clockStart=realNow();lastCueAt=clockStart;paused=false;document.documentElement.classList.remove('elf-learn-paused');for(const a of animations)try{a.play();}catch{}animations=[];for(const [id,f] of Array.from(frames))scheduleFrame(id,f.cb);}
-const seen=new Set();let step=0,monitor=null,introText='',errorReported=false,lastCueAt=0;
-function cue(id,text,condition=true,judge){if(!condition||paused||ended||seen.has(id)||activePointers.size||heldKeys.size)return false;seen.add(id);pause();lastCueAt=realNow();send('elf-learn-cue',{id,step:++step,text,judge:judge||(step%2?'cal':'ad')});return true;}
-function done(text='That practice run is finished. You can try again whenever you like.'){if(ended)return;pause();ended=true;send('elf-learn-complete',{text});}
-function watch(intro,fn){if(monitor)throw Error('Duplicate tutorial monitor');monitor=fn;introText=intro;timeout(()=>{send('elf-learn-ready');cue('intro',introText,true,'cal');},80);}
-interval(()=>{if(!monitor||paused||ended||realNow()-lastCueAt<500)return;try{if(!seen.has('intro')){cue('intro',introText,true,'cal');return;}monitor({cue,done,seen});}catch(e){if(!errorReported){errorReported=true;console.error('Tutorial monitor',e);send('elf-learn-error',{text:'The guide encountered a problem. Close this tutorial and try again.'});pause();}}},100);
+// Draw outlines around actual DOM controls or live canvas-space objects. They never intercept input.
+let highlightSource=null,highlightNodes=[];
+function targetRects(source){
+ const values=typeof source==='function'?source():source;
+ return (Array.isArray(values)?values:[values]).flatMap(value=>{
+  if(!value)return [];
+  const el=typeof value==='string'?document.querySelector(value):value;
+  const r=el?.getBoundingClientRect?el.getBoundingClientRect():value;
+  if(!r||!Number.isFinite(r.left??r.x)||!(r.width>0&&r.height>0))return [];
+  const x=r.left??r.x,y=r.top??r.y;
+  if(x+r.width<=0||x>=innerWidth||y+r.height<=0||y>=innerHeight)return [];
+  return [{x,y,w:r.width,h:r.height,kind:value.kind||'control'}];
+ });
+}
+function refreshHighlights(){
+ const rects=targetRects(highlightSource);
+ while(highlightNodes.length<rects.length){const el=document.createElement('div');el.setAttribute('aria-hidden','true');el.style.cssText='position:fixed;pointer-events:none;z-index:2147483647;box-sizing:border-box;border:3px solid #ffdf6e;border-radius:8px;box-shadow:0 0 0 2px #61441d,0 0 12px #ffe58c;';document.body.append(el);highlightNodes.push(el);}
+ for(let i=0;i<highlightNodes.length;i++){const el=highlightNodes[i],r=rects[i];el.hidden=!r;if(!r)continue;Object.assign(el.style,{left:Math.max(0,r.x-3)+'px',top:Math.max(0,r.y-3)+'px',width:Math.min(innerWidth-Math.max(0,r.x-3),r.w+6)+'px',height:Math.min(innerHeight-Math.max(0,r.y-3),r.h+6)+'px',borderStyle:r.kind==='destination'?'dashed':'solid'});}
+ return rects;
+}
+function highlight(source){highlightSource=source;return refreshHighlights();}
+function clearHighlight(){highlight(null);}
+function canvasRect(canvas,x,y,w,h,logicalW,logicalH,kind='control'){
+ if(!canvas||!logicalW||!logicalH)return null;const r=canvas.getBoundingClientRect();
+ return {x:r.left+x*r.width/logicalW,y:r.top+y*r.height/logicalH,width:w*r.width/logicalW,height:h*r.height/logicalH,kind};
+}
+interval(()=>{if(highlightSource)refreshHighlights();},60);
+const seen=new Set();let step=0,monitor=null,introText='',introTarget=null,errorReported=false,lastCueAt=0;
+function cue(id,text,condition=true,judge,target=null){if(!condition||paused||ended||seen.has(id)||activePointers.size||heldKeys.size)return false;seen.add(id);const marks=highlight(target);pause();lastCueAt=realNow();send('elf-learn-cue',{id,step:++step,text,judge:judge||(step%2?'cal':'ad'),anchor:marks[0]?{y:(marks[0].y+marks[0].h/2)/innerHeight}:null});return true;}
+function done(text='That practice run is finished. You can try again whenever you like.'){if(ended)return;clearHighlight();pause();ended=true;send('elf-learn-complete',{text});}
+function watch(intro,fn,target=null){if(monitor)throw Error('Duplicate tutorial monitor');monitor=fn;introText=intro;introTarget=target;timeout(()=>{send('elf-learn-ready');if(introText)cue('intro',introText,true,'cal',introTarget);else seen.add('intro');},80);}
+interval(()=>{if(!monitor||paused||ended||realNow()-lastCueAt<500)return;try{if(!seen.has('intro')){if(introText){cue('intro',introText,true,'cal',introTarget);return;}seen.add('intro');}monitor({cue,done,seen,highlight,clearHighlight,canvasRect});}catch(e){if(!errorReported){errorReported=true;console.error('Tutorial monitor',e);send('elf-learn-error',{text:'The guide encountered a problem. Close this tutorial and try again.'});pause();}}},100);
 window.addEventListener('message',e=>{if(e.source!==parent||e.origin!==location.origin||e.data?.learnToken!==token)return;if(e.data.type==='elf-learn-resume')resume();else if(e.data.type==='elf-learn-finish')done(e.data.text);});
-window.ElfLearn={watch,cue,done,get paused(){return paused;},get ended(){return ended;}};
+window.ElfLearn={watch,cue,done,highlight,clearHighlight,canvasRect,get paused(){return paused;},get ended(){return ended;}};
 })();

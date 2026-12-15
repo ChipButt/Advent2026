@@ -38,6 +38,7 @@ function complete(){
  submitted=true;
  const score=ElfJigsawScoring.points(active.difficulty,grid,finished);
  const details={difficulty:active.difficulty,pieces:grid*grid,elapsed:Math.round(finished/100)/10};
+ if(window.ElfLearn){setTimeout(()=>window.ElfLearn.done('Puzzle complete! You placed all '+details.pieces+' pieces yourself. Your time was '+format(finished)+'. Harder pictures and more pieces earn higher scores.'),900);return;}
  if(practice&&managed){window.parent.postMessage({type:'elflympics-practice-complete',game:'jigsaw',score,details},location.origin);return;}
  if((official||preview)&&embedded){window.parent.postMessage({type:'elflympics-finish',version:1,game:'jigsaw',attemptId:attempt,score,details},location.origin);return;}
  // Standalone games also hold the finished picture before showing results.
@@ -147,8 +148,34 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('standaloneHe
 if(practice){$('challengeRules').innerHTML='<strong>Practice</strong><span>Choose a picture and piece count. Drag every piece into its correct position as quickly as you can.</span>';}
 if(!embedded){document.querySelector('.hud a').href='../../';document.querySelector('.hud a').setAttribute('aria-label','Back to Elflympics');$('winHome').querySelector('span').textContent='Back to Elflympics';}
 difficulty.value=initialDifficulty;pieceCount.value=String(grid);window.ElfJigsawPicker.enhance(difficulty,"Image difficulty");window.ElfJigsawPicker.enhance(pieceCount,"Number of pieces");syncModeUI();updateSoundVisual();updateHeading();renderChoices();
-Promise.resolve(puzzle.ready).then(async()=>{busy=false;ready=true;syncStageArt();if(managed||official){chosen=true;const selected=catalog.find(x=>x.id===launch.get('picture')&&x.difficulty===initialDifficulty);await selectArt(practice&&selected?selected:active);}else{showStart('Ready to start.');renderChoices();}}).catch(()=>{busy=false;failed=true;showStart('Picture could not be loaded. Retry to continue.');});
+Promise.resolve(puzzle.ready).then(async()=>{busy=false;ready=true;syncStageArt();if(managed||official){chosen=true;const selected=catalog.find(x=>x.id===launch.get('picture')&&x.difficulty===initialDifficulty);await selectArt(practice&&selected?selected:active);if(window.ElfLearn&&ready&&!busy)begin();}else{showStart('Ready to start.');renderChoices();}}).catch(()=>{busy=false;failed=true;showStart('Picture could not be loaded. Retry to continue.');});
 window.addEventListener('resize',()=>requestAnimationFrame(syncStageArt),{passive:true});setInterval(paintTime,100);
+if(window.ElfLearn){
+ let firstPieceId=null,firstPlaced=false;
+ const pieceMarks=()=>{
+  if(firstPieceId===null)return [];
+  const p=puzzle.pieces.find(p=>p.id===firstPieceId),layout=puzzle.layout;
+  if(!p||p.locked||p.anim||!layout)return [];
+  return [
+   window.ElfLearn.canvasRect(canvas,p.x-p.pad,p.y-p.pad,p.w+p.pad*2,p.h+p.pad*2,layout.width,layout.height),
+   window.ElfLearn.canvasRect(canvas,p.targetX,p.targetY,p.w,p.h,layout.width,layout.height,'destination')
+  ];
+ };
+ window.ElfLearn.watch('',({cue,seen,clearHighlight})=>{
+  if(started===null||!ready||busy||finished!==null||!puzzle.layout)return;
+  const placed=puzzle.pieces.filter(p=>p.locked).length;
+  if(!seen.has('grab')){
+   const p=puzzle.pieces.filter(p=>!p.locked&&!p.anim).sort((a,b)=>b.z-a.z)[0];if(!p)return;
+   firstPieceId=p.id;
+   if(cue('grab','Grab the piece outlined in gold. Hold your finger or mouse down, drag it towards the dashed outline on the board and release. You can also move any other piece.',true,'cal',pieceMarks))return;
+  }
+  if(!firstPlaced&&placed>0){firstPlaced=true;clearHighlight();}
+  if(placed>0&&cue('snap','Well done! A correctly positioned piece snaps into place and stays there. Now use the picture and shapes to place the other pieces yourself.',true,'ad',()=>window.ElfLearn.canvasRect(canvas,puzzle.layout.boardX,puzzle.layout.boardY,puzzle.layout.boardSize,puzzle.layout.boardSize,puzzle.layout.width,puzzle.layout.height)))return;
+  const loose=puzzle.pieces.some(p=>!p.locked&&!p.anim&&p.x<puzzle.layout.boardX+puzzle.layout.boardSize&&p.x+p.w>puzzle.layout.boardX&&p.y<puzzle.layout.boardY+puzzle.layout.boardSize&&p.y+p.h>puzzle.layout.boardY);
+  if(loose&&cue('recall','A loose piece is covering the puzzle. You can move it again, or tap Recall to return loose pieces to the tray. Correctly fitted pieces stay put.',true,'cal','#recallPieces'))return;
+  if(seen.has('snap')&&placed>1&&!seen.has('recall'))clearHighlight();
+ });
+}
 if(window.ElfDemo)window.ElfDemo.run(async d=>{
  await puzzle.ready;while(busy)await d.wait(80);
  if(!ready)throw Error("Puzzle artwork not ready");
