@@ -505,10 +505,10 @@ function matrixMarkup(m){return 'matrix('+m.sx+' 0 0 '+m.sy+' '+m.tx+' '+m.ty+')
 // stable canvas directly, instead of generating and swapping large sprite atlases.
 let companionThumbFrame=null,companionReady=null,companionGardenTimer=0,companionGardenEntry=null,companionGardenLast=0;
 const companionGardenCache=new Map();
-function companionGardenKey(p){return p?.companion?JSON.stringify([current,p.companion.species,p.companion.appearance||{},(arenaCompanionHits[current]||[]).length>0]):null}
+function companionGardenKey(p){return p?.companion?JSON.stringify([current,p.companion.species,p.companion.appearance||{},arenaCompanionHits[current]||[]]):null}
 function warmGardenRig(){
  if(companionReady)return companionReady;
- const f=document.createElement('iframe');companionThumbFrame=f;f.title='Companion artwork renderer';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-10000px;top:0;width:240px;height:240px;visibility:hidden;pointer-events:none';f.src='../companion-rig/index.html?garden=1&v=96-companion-snow';document.body.append(f);
+ const f=document.createElement('iframe');companionThumbFrame=f;f.title='Companion artwork renderer';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-10000px;top:0;width:240px;height:240px;visibility:hidden;pointer-events:none';f.src='../companion-rig/index.html?garden=1&v=97-rig-splats';document.body.append(f);
  companionReady=new Promise((resolve,reject)=>{const deadline=Date.now()+25000;function check(){try{const rig=f.contentWindow.preview;if(rig?.ready&&rig.gardenDraw){resolve(rig);return;}if(rig?.error)throw Error(rig.error);}catch(e){reject(e);return;}if(Date.now()>deadline){reject(Error('Companion artwork timed out'));return;}setTimeout(check,60);}check();}).catch(e=>{if(companionThumbFrame===f){f.remove();companionThumbFrame=null;companionReady=null;}return null;});return companionReady;
 }
 function stopGardenCompanion(){if(companionGardenTimer){clearTimeout(companionGardenTimer);companionGardenTimer=0;}companionGardenLast=0;}
@@ -517,7 +517,7 @@ function loadGardenCompanion(p){
  const key=companionGardenKey(p),canvas=$('garden').querySelector('canvas[data-garden-companion]');
  if(!canvas)return;
  if(companionGardenEntry?.key!==key||companionGardenEntry.canvas!==canvas){
-  stopGardenCompanion();companionGardenEntry={key,canvas,spec:p.companion.species,appearance:{...(p.companion.appearance||{})},snow:(arenaCompanionHits[current]||[]).length>0,rect:null,asleep:window.ElfCompanionAsleep(cottageRestKey())};
+  stopGardenCompanion();companionGardenEntry={key,canvas,spec:p.companion.species,appearance:{...(p.companion.appearance||{})},snowHits:(arenaCompanionHits[current]||[]).slice(),rect:null,asleep:window.ElfCompanionAsleep(cottageRestKey())};
   const cached=companionGardenCache.get(key+'|'+companionGardenEntry.asleep);if(cached)canvas.getContext('2d').drawImage(cached,0,0,canvas.width,canvas.height);
  }
  const entry=companionGardenEntry;
@@ -532,7 +532,7 @@ function loadGardenCompanion(p){
   }catch(e){return;}
   if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
   if(companionGardenTimer)return;
-  const tick=()=>{companionGardenTimer=0;if(entry!==companionGardenEntry||!canvas.isConnected||!villageSceneActive||document.hidden||zoomZone||villageMode)return;const now=performance.now();try{const asleep=window.ElfCompanionAsleep(cottageRestKey());if(entry.asleep!==asleep){entry.asleep=asleep;entry.rect=null;}rig.gardenDraw(entry,(now%6700)/1000,canvas);}catch(e){return;}companionGardenLast=now;companionGardenTimer=setTimeout(tick,Math.max(16,83-(performance.now()-now)));};
+  const tick=()=>{companionGardenTimer=0;if(entry!==companionGardenEntry||!canvas.isConnected||!villageSceneActive||document.hidden||zoomZone||villageMode)return;const now=performance.now();try{const asleep=window.ElfCompanionAsleep(cottageRestKey());if(entry.asleep!==asleep){const was=entry.asleep;entry.asleep=asleep;entry.rect=null;if(was&&!asleep){entry.wakeStart=now;if(entry.snowHits?.length&&villageLoaded){entry.wakeHits=entry.snowHits.slice();void refreshCompanionSnow(current,true,{deferRender:true}).then(hits=>{if(entry===companionGardenEntry){entry.afterWakeHits=hits;}}).catch(()=>{if(entry===companionGardenEntry)entry.afterWakeHits=entry.wakeHits;});}}}if(entry.wakeStart!=null){entry.wake=(now-entry.wakeStart)/1000;if(entry.wake>=1.45){entry.wake=null;entry.wakeStart=null;if(entry.afterWakeHits){entry.snowHits=entry.afterWakeHits;entry.afterWakeHits=null;}entry.wakeHits=null;entry.key=companionGardenKey(plot());}}rig.gardenDraw(entry,(now%6700)/1000,canvas);}catch(e){return;}companionGardenLast=now;companionGardenTimer=setTimeout(tick,Math.max(16,83-(performance.now()-now)));};
   companionGardenTimer=setTimeout(tick,83);
  });
 }
@@ -611,7 +611,7 @@ function updateOverview(){
 const gardenResize=new ResizeObserver(()=>updateOverview());gardenResize.observe($('overview'));const focusResize=new ResizeObserver(applyFocusCamera);focusResize.observe($('scene'));
 $('garden').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const z=e.target.closest('[data-zone]');if(z){e.preventDefault();if(z.dataset.zone==='newspaper')openGardenNewspaper();else openZone(z.dataset.zone)}}});
 function setZoom(zone,deferRender=false){if(zone!==zoomZone&&(zone==='house'||zoomZone==='house')){houseHistory=[];houseArea='design';houseTab='Walls';houseTraySignature='';}if(zone!==zoomZone&&(zone==='tree'||zoomZone==='tree')){treeHistory=[];treeTraySignature='';treeGroup='';treeTab='Baubles';}if(zone)stopGardenCompanion();if(zone==='snow'&&current==='me')return;if(zoomZone===zone)return;cancelDecorationMove();clearLightDraft();placing=null;closePanel();unloadArena();zoomZone=zone;$('focusView').dataset.zone=zone||'';$('overview').hidden=!!zone;$('focusView').hidden=!zone;$('zoomBack').hidden=!zone;$('zoneNote').hidden=true;svg.setAttribute('viewBox',zone==='house'?'0 28 250 340':zone==='tree'?'205 100 198 255':'0 0 400 500');$('throwLaunch').setAttribute('visibility','hidden');if(!deferRender){render();syncVillageMotion();}if(zone==='snow')loadArena()}
-function unloadArena(){window.drawVillageArenaPet=null;clearTimeout(arenaTimeout);const frame=$('gameFrame');frame.hidden=true;frame.onload=null;frame.classList.remove('loading');$('arenaFallback').hidden=true;if(frame.hasAttribute('src'))frame.removeAttribute('src');arenaOwner=null}
+function unloadArena(){window.drawVillageArenaPet=null;window.mapVillageArenaPetHit=null;clearTimeout(arenaTimeout);const frame=$('gameFrame');frame.hidden=true;frame.onload=null;frame.classList.remove('loading');$('arenaFallback').hidden=true;if(frame.hasAttribute('src'))frame.removeAttribute('src');arenaOwner=null}
 let arenaTimeout;function sendArenaInit(){const f=$('gameFrame');if(zoomZone!=='snow'||arenaOwner!==current)return;f.contentWindow?.postMessage({type:'elf-snow-preview-init',roster:[{id:current,name:display[current],cfg:avatarConfig(plot()),flag:plot().teamFlag||null}],balance:state.balance,hits:arenaHits,background:arenaBackdrop(),live:false,readOnly:current==='me'},location.origin)}
 function showArenaFallback(){$('arenaFallbackArt').innerHTML=arenaBackdrop();$('arenaFallback').hidden=false;$('arenaLoading').textContent='Loading snowball arena…'}
 async function sendArenaCompanion(){
@@ -620,7 +620,7 @@ async function sendArenaCompanion(){
  if(!rig||serial!==arenaSerial||owner!==current||zoomZone!=='snow')return;
  try{
   const c=document.createElement('canvas');c.width=c.height=480;
-  const entry={spec:pet.species,appearance:{...(pet.appearance||{})},snow:(arenaCompanionHits.me||[]).length>0,rect:null,asleep:false,arena:{}};
+  const entry={spec:pet.species,appearance:{...(pet.appearance||{})},snowHits:(arenaCompanionHits[owner]||[]).slice(),rect:null,asleep:false,arena:{}};
   if(!rig.gardenDraw(entry,0,c))return;
   const data=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let x0=c.width,y0=c.height,x1=-1,y1=-1;
   for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(data[(y*c.width+x)*4+3]>100){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
@@ -629,10 +629,11 @@ async function sendArenaCompanion(){
   const art=document.createElement('canvas');art.width=x1-x0+1;art.height=y1-y0+1;art.getContext('2d').drawImage(c,x0,y0,art.width,art.height,0,0,art.width,art.height);
   window.drawVillageArenaPet=(canvas,pose)=>{
    if(serial!==arenaSerial||owner!==current||zoomZone!=='snow'||!villageSceneActive||document.hidden||canvas?.ownerDocument?.defaultView!==f.contentWindow)return false;
-   entry.arena={hit:pose.hit,side:pose.side,head:pose.head,gaze:pose.gaze?{x:(x0+pose.gaze.x*art.width)/c.width,y:(y0+pose.gaze.y*art.height)/c.height}:null};
+   entry.snowHits=Array.isArray(pose.snowHits)?pose.snowHits:arenaCompanionHits[owner]||[];entry.arena={hit:pose.hit,side:pose.side,head:pose.head,gaze:pose.gaze?{x:(x0+pose.gaze.x*art.width)/c.width,y:(y0+pose.gaze.y*art.height)/c.height}:null};
    if(!rig.gardenDraw(entry,pose.phase,c))return false;
    const ctx=canvas.getContext('2d');ctx.clearRect(0,0,canvas.width,canvas.height);ctx.drawImage(c,x0,y0,art.width,art.height,0,0,canvas.width,canvas.height);return true;
   };
+  window.mapVillageArenaPetHit=(x,y,seed)=>{if(serial!==arenaSerial||owner!==current||zoomZone!=='snow')return null;return rig.gardenHit(entry,x0+x*art.width,y0+y*art.height,seed);};
   f.contentWindow?.postMessage({type:'elf-village-arena-companion',species:pet.species,art:art.toDataURL('image/png')},location.origin);
  }catch(e){console.warn('Companion arena art unavailable',e);}
 }
@@ -1004,15 +1005,15 @@ window.addEventListener("message",async e=>{
  if(f&&e.source===f.contentWindow&&d.type==='elf-companion-exit'){if(villageMode==='companion'||companionEditFromCottage){companionEditFromCottage=false;returnFromCompanion();return;}const destination=shopDepartment==='accessories'?'shop':'map';shopDepartment='';showVillage(destination);return;}
  if(f&&e.source===f.contentWindow&&d.type==="elf-companion-request"&&["store","purchase","look","snowClear"].includes(d.method)&&typeof d.id==="string"){
   try{
-  if(villageMode==='companion'&&d.method==='snowClear'){const hits=await refreshCompanionSnow(current,true);if(villageStoreFrame===f)f.contentWindow.postMessage({type:'elf-companion-reply',id:d.id,ok:true,data:{snow:hits.length>0}},location.origin);return;}
+  if(villageMode==='companion'&&d.method==='snowClear'){const hits=await refreshCompanionSnow(current,true);if(villageStoreFrame===f)f.contentWindow.postMessage({type:'elf-companion-reply',id:d.id,ok:true,data:{snowHits:hits}},location.origin);return;}
   if(villageMode==='companion'&&current!=='me'){
    const pet=plot()?.companion;
    if(d.method!=='store')throw Error('Visitor companion is read-only.');
    if(!pet||!['husky','deer','penguin','fox','polar','owl','hare'].includes(pet.species))throw Error('Companion not available.');
    const appearance={...(pet.appearance||{}),name:pet.appearance?.name||pet.name||pet.species};const hits=await refreshCompanionSnow(current);if(villageStoreFrame!==f)return;
-   f.contentWindow.postMessage({type:'elf-companion-reply',id:d.id,ok:true,data:{balance:0,adopted:[pet.species],owned:[],looks:{[pet.species]:appearance},residents:[],snow:hits.length>0}},location.origin);return;
+   f.contentWindow.postMessage({type:'elf-companion-reply',id:d.id,ok:true,data:{balance:0,adopted:[pet.species],owned:[],looks:{[pet.species]:appearance},residents:[],snowHits:hits}},location.origin);return;
   }
-  let args=d.args||{};if(villageMode==='companion'&&d.method==='purchase')throw Error('Visit the Adoption Center for purchases.');if(d.method==='look'){const pet=state.plots.me?.companion;if(!pet||args.p_species!==pet.species||!pet.appearance)throw Error('Companion not available.');const editable=['texture','neck','collar','dress','dressColor','bodywear','bodyColor','eyewear','glassesColor'];const proposed=args.p_appearance||{},appearance={...pet.appearance};for(const k of editable)if(typeof proposed[k]==='string')appearance[k]=proposed[k];if(villageMode==='companion'&&typeof proposed.name==='string'&&proposed.name.trim())appearance.name=proposed.name.trim().slice(0,16);args={p_species:pet.species,p_appearance:appearance};}const data=await villageRequest(d.method,args);if(villageStoreFrame!==f)return;if(villageMode==='companion'&&d.method==='store'){const hits=await refreshCompanionSnow(current);if(villageStoreFrame!==f)return;data.snow=hits.length>0;}if(Number.isSafeInteger(data?.balance)){state.balance=data.balance;$("balance").textContent=state.balance;}if(Array.isArray(data?.owned)){for(const key of Object.keys(shopInventory))if(/^(neck|dress|eyewear|bodywear):/.test(key))delete shopInventory[key];for(const key of data.owned)shopInventory[key]=1;}if(Array.isArray(data?.adopted)){state.plots.me.companion=data.adopted.length?{species:data.adopted[0],name:data.looks?.[data.adopted[0]]?.name||data.adopted[0],appearance:data.looks?.[data.adopted[0]]}:null;}f.contentWindow.postMessage({type:"elf-companion-reply",id:d.id,ok:true,data},location.origin);}
+  let args=d.args||{};if(villageMode==='companion'&&d.method==='purchase')throw Error('Visit the Adoption Center for purchases.');if(d.method==='look'){const pet=state.plots.me?.companion;if(!pet||args.p_species!==pet.species||!pet.appearance)throw Error('Companion not available.');const editable=['texture','neck','collar','dress','dressColor','bodywear','bodyColor','eyewear','glassesColor'];const proposed=args.p_appearance||{},appearance={...pet.appearance};for(const k of editable)if(typeof proposed[k]==='string')appearance[k]=proposed[k];if(villageMode==='companion'&&typeof proposed.name==='string'&&proposed.name.trim())appearance.name=proposed.name.trim().slice(0,16);args={p_species:pet.species,p_appearance:appearance};}const data=await villageRequest(d.method,args);if(villageStoreFrame!==f)return;if(villageMode==='companion'&&d.method==='store'){const hits=await refreshCompanionSnow(current);if(villageStoreFrame!==f)return;data.snowHits=hits;}if(Number.isSafeInteger(data?.balance)){state.balance=data.balance;$("balance").textContent=state.balance;}if(Array.isArray(data?.owned)){for(const key of Object.keys(shopInventory))if(/^(neck|dress|eyewear|bodywear):/.test(key))delete shopInventory[key];for(const key of data.owned)shopInventory[key]=1;}if(Array.isArray(data?.adopted)){state.plots.me.companion=data.adopted.length?{species:data.adopted[0],name:data.looks?.[data.adopted[0]]?.name||data.adopted[0],appearance:data.looks?.[data.adopted[0]]}:null;}f.contentWindow.postMessage({type:"elf-companion-reply",id:d.id,ok:true,data},location.origin);}
   catch(err){if(villageStoreFrame===f)f.contentWindow.postMessage({type:"elf-companion-reply",id:d.id,ok:false,error:err.message},location.origin);}
  }
 });
@@ -1031,18 +1032,18 @@ openInbox=function(){notify("Village gifts are not connected yet.");};
 fire=function(){notify("Throw snowballs at the elf in their snowball arena.");};
 let arenaData=null,arenaSerial=0,arenaCompanionHits={};
 let companionSnowEpoch=0;
-async function refreshCompanionSnow(key=current,clear=false){
+async function refreshCompanionSnow(key=current,clear=false,options={}){
  const target=key==='me'?companionRestOwner:key,epoch=++companionSnowEpoch;
  const hits=await villageRequest('companionSnow',{p_target:target,p_clear:clear});
  if(!Array.isArray(hits))throw Error('Companion snow unavailable');
- if(epoch===companionSnowEpoch){arenaCompanionHits[key]=hits;if(key==='me')arenaCompanionHits[target]=hits;if(current===key&&!zoomZone&&!villageMode)updateOverview();}
+ if(epoch===companionSnowEpoch){arenaCompanionHits[key]=hits;if(key==='me')arenaCompanionHits[target]=hits;if(current===key&&!zoomZone&&!villageMode&&!options.deferRender)updateOverview();}
  return hits;
 }
 const originalVisitCompanionSnow=visit;
 visit=function(k){originalVisitCompanionSnow(k);if(villageLoaded&&plot()?.companion)void refreshCompanionSnow(k).catch(()=>{});};
 const baseUnloadArena=unloadArena;unloadArena=function(){arenaSerial++;arenaData=null;baseUnloadArena();};
 sendArenaInit=function(){const f=$("gameFrame");if(zoomZone!=="snow"||arenaOwner!==current||!arenaData)return;f.contentWindow?.postMessage({type:"elf-snow-preview-init",roster:[{id:current,name:display[current],cfg:avatarConfig(plot()),flag:plot().teamFlag||null}],balance:arenaData.balance,hits:arenaData.hits||{},companion:plot().companion?{species:plot().companion.species,name:plot().companion.name}:null,companionHits:arenaData.companionHits?.[current]||[],background:arenaBackdrop(),live:current!=="me",readOnly:current==="me"},location.origin);};
-loadArena=function(){const target=current,serial=++arenaSerial,f=$("gameFrame");arenaOwner=target;showArenaFallback();const request=target==="me"?Promise.resolve({balance:state.balance,hits:arenaHits,companionHits:arenaCompanionHits}):villageRequest("arenaState",{target});request.then(d=>{if(serial!==arenaSerial||current!==target||zoomZone!=="snow")return;arenaData=d;arenaCompanionHits[target]=Array.isArray(d.companionHits?.[target])?d.companionHits[target].slice(-60):[];arenaHits[target]=Array.isArray(d.hits?.[target])?d.hits[target].slice(-60):[];state.balance=d.balance;f.hidden=false;f.classList.add("loading");f.onload=sendArenaInit;f.src="../snowball-fight/preview.html?village=1&v=53-arena-viewport";clearTimeout(arenaTimeout);arenaTimeout=setTimeout(()=>{if(zoomZone==="snow"&&f.classList.contains("loading"))$("arenaLoading").textContent="Arena could not load. Tap Back and try again.";},15000);}).catch(e=>{if(serial===arenaSerial)$("arenaLoading").textContent=e.message;});};
+loadArena=function(){const target=current,serial=++arenaSerial,f=$("gameFrame");arenaOwner=target;showArenaFallback();const request=target==="me"?Promise.resolve({balance:state.balance,hits:arenaHits,companionHits:arenaCompanionHits}):villageRequest("arenaState",{target});request.then(d=>{if(serial!==arenaSerial||current!==target||zoomZone!=="snow")return;arenaData=d;arenaCompanionHits[target]=Array.isArray(d.companionHits?.[target])?d.companionHits[target].slice(-60):[];arenaHits[target]=Array.isArray(d.hits?.[target])?d.hits[target].slice(-60):[];state.balance=d.balance;f.hidden=false;f.classList.add("loading");f.onload=sendArenaInit;f.src="../snowball-fight/preview.html?village=1&v=54-rig-splats";clearTimeout(arenaTimeout);arenaTimeout=setTimeout(()=>{if(zoomZone==="snow"&&f.classList.contains("loading"))$("arenaLoading").textContent="Arena could not load. Tap Back and try again.";},15000);}).catch(e=>{if(serial===arenaSerial)$("arenaLoading").textContent=e.message;});};
 window.addEventListener("message",async e=>{const f=$("gameFrame"),d=e.data;if(e.origin!==location.origin||e.source!==f.contentWindow||zoomZone!=="snow"||arenaOwner!==current||current==="me"||d?.type!=="elf-winter-shot"||!arenaData)return;const target=current;try{const result=await villageRequest("arenaShot",{target,id:d.id,action:d.action,hit:d.hit??null});if(d.action==="resolve"&&result.landed&&d.hit){const collection=d.hit.part==="companion"?arenaCompanionHits:arenaHits,prev=collection[target]||[];if(!prev.some(q=>q.seed===d.hit.seed&&q.x===d.hit.x&&q.y===d.hit.y&&q.part===d.hit.part))collection[target]=[...prev,d.hit].slice(-60);if(current===target&&!zoomZone)updateOverview();}if(current!==target||zoomZone!=="snow"||e.source!==f.contentWindow)return;if(Number.isSafeInteger(result.balance)){state.balance=result.balance;$("balance").textContent=state.balance;}f.contentWindow.postMessage({type:"elf-winter-shot-reply",id:d.id,action:d.action,ok:true,...result},location.origin);}catch(err){if(current===target&&zoomZone==="snow"&&e.source===f.contentWindow)f.contentWindow.postMessage({type:"elf-winter-shot-reply",id:d.id,action:d.action,ok:false,error:err.message},location.origin);}});
 zoneNote=function(zone){const n=$("zoneNote");n.replaceChildren();n.hidden=true;if(zone==="snow")return; n.hidden=false;const p=document.createElement("p");p.textContent=current==="me"?"Your cottage garden.":"Visiting "+display[current]+".";n.append(p);};
 renderCharacters=(function(original){return function(p){original(p);if(p.companion){$("companionPending").textContent=p.companion.name+" · adopted";}else{$("companionPending").textContent="No companion adopted";}};})(renderCharacters);
@@ -1150,7 +1151,7 @@ window.ElfCompanionGardenView=function(width,height){
 function renderCompanionCare(c){
  const guest=current!=='me',destination=guest?'Cottage':'My Cottage';
  c.replaceChildren();c.style.padding='0';$('title').textContent=guest?'Visit Companion':'My Companion';const back=$('zoomBack');back.hidden=false;back.disabled=false;back.textContent='‹ '+destination;back.setAttribute('aria-label','Back to '+destination);placeShopBack();syncSharedHeroHeight();
- const f=document.createElement('iframe');f.title=guest?'Visit Companion':'My Companion';f.style.cssText='flex:1;min-height:0;width:100%;border:0;background:#f7f1e5';f.src='../companion-rig/index.html?store=1&connected=1&embedded=1&care=1&v=93-companion-snow&restKey='+encodeURIComponent(cottageRestKey())+(guest?'&guest=1':'');c.append(f);villageStoreFrame=f;
+ const f=document.createElement('iframe');f.title=guest?'Visit Companion':'My Companion';f.style.cssText='flex:1;min-height:0;width:100%;border:0;background:#f7f1e5';f.src='../companion-rig/index.html?store=1&connected=1&embedded=1&care=1&v=97-rig-splats&restKey='+encodeURIComponent(cottageRestKey())+(guest?'&guest=1':'');c.append(f);villageStoreFrame=f;
 }
 renderShop=function(c){
  c.className="village-content";c.replaceChildren();c.style.padding="0";$('zoomBack').disabled=false;$('zoomBack').textContent='‹ Village';
@@ -1212,7 +1213,7 @@ async function connectVillage(){
    const pet=state.plots.me.companion,key=companionGardenKey(state.plots.me);
    try{
     const rig=await Promise.race([warmGardenRig(),new Promise(resolve=>setTimeout(()=>resolve(null),1200))]);
-    if(rig){const canvas=document.createElement('canvas');canvas.width=canvas.height=384;const entry={spec:pet.species,appearance:{...(pet.appearance||{})},rect:null,asleep:window.ElfCompanionAsleep(cottageRestKey('me'))};if(rig.gardenDraw(entry,0,canvas))companionGardenCache.set(key+'|'+entry.asleep,canvas);}
+    if(rig){const canvas=document.createElement('canvas');canvas.width=canvas.height=384;const entry={spec:pet.species,appearance:{...(pet.appearance||{})},snowHits:(arenaCompanionHits.me||[]).slice(),rect:null,asleep:window.ElfCompanionAsleep(cottageRestKey('me'))};if(rig.gardenDraw(entry,0,canvas))companionGardenCache.set(key+'|'+entry.asleep,canvas);}
    }catch{}
   }
   villageLoaded=true;current="me";render();if(requestedVillageAction==="cottage")visit("me");else showVillage("map");cover.remove();void refreshGiftInbox();

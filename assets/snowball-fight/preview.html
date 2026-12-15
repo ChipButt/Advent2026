@@ -41,16 +41,9 @@ function paintArenaPet(q=null,now=performance.now()){
  if(!arenaPet)return;
  const p=arenaPet,c=p.canvas.getContext('2d'),w=p.canvas.width,h=p.canvas.height;
  const reaction=p.reaction&&now-p.reaction.start<620?p.reaction:null;
- let art=p.art;p.pixels=p.staticPixels;if(q){const point=arenaGaze||origin;try{if(parent.drawVillageArenaPet?.(p.frame,{phase:(now%6700)/1000,hit:reaction?(now-reaction.start)/1000:null,side:reaction?.side,head:reaction?.head,gaze:{x:(point.x-q.x+q.w/2)/q.w,y:(point.y-q.foot+q.h)/q.h}})){art=p.frame;p.pixels=p.frame.getContext('2d').getImageData(0,0,w,h).data;}}catch(e){/* static artwork remains usable */}}
+ let art=p.art;p.pixels=p.staticPixels;if(q){const point=arenaGaze||origin;try{if(parent.drawVillageArenaPet?.(p.frame,{phase:(now%6700)/1000,hit:reaction?(now-reaction.start)/1000:null,side:reaction?.side,head:reaction?.head,snowHits:p.splats,gaze:{x:(point.x-q.x+q.w/2)/q.w,y:(point.y-q.foot+q.h)/q.h}})){art=p.frame;p.pixels=p.frame.getContext('2d').getImageData(0,0,w,h).data;}}catch(e){/* static artwork remains usable */}}
  c.clearRect(0,0,w,h);c.drawImage(art,0,0);
- if(!p.snow){const snow=makeCanvas(w,h),sc=snow.getContext('2d');
- for(const hit of p.splats){
-  const x=hit.x/320*w,y=hit.y/492*h,random=rng(hit.seed),radius=Math.max(6,Math.min(w,h)*.12);
-  sc.fillStyle='#f7fcff';sc.strokeStyle='#b1d3e2';sc.lineWidth=Math.max(1,radius*.055);
-  for(let i=0;i<9;i++){const a=random()*Math.PI*2,r=random()*radius*.65,sz=radius*(.2+random()*.35);sc.beginPath();sc.ellipse(x+Math.cos(a)*r,y+Math.sin(a)*r,sz,sz*.72,a,0,Math.PI*2);sc.fill();sc.stroke();}
- }
- p.snow=snow;}
- const sc=p.maskedSnow.getContext('2d');sc.globalCompositeOperation='source-over';sc.clearRect(0,0,w,h);sc.drawImage(p.snow,0,0);sc.globalCompositeOperation='destination-in';sc.drawImage(art,0,0);sc.globalCompositeOperation='source-over';c.drawImage(p.maskedSnow,0,0);
+
 }
 const live=init.live===true&&!tutorial;const readOnly=init.readOnly===true&&!tutorial;
 const pendingShotRequests=new Map();
@@ -339,9 +332,10 @@ function arenaPetHit(t,ball,now){
  if(px<0||py<0||px>=p.art.width||py>=p.art.height)return null;
  const x=Math.round(clamp(px,0,p.art.width-1)),y=Math.round(clamp(py,0,p.art.height-1));
  if(p.pixels[(y*p.art.width+x)*4+3]<115)return null;
- return {companion:true,wall:q.wall,x:x/p.art.width*320,y:y/p.art.height*492,part:'companion'};
+ const nx=x/p.art.width,ny=y/p.art.height,seed=(9261+(p.splats.length+1)*193+Math.round(nx*320)*13+Math.round(ny*492)*29+Math.floor(now))%1000000;let anchored=null;try{anchored=parent.mapVillageArenaPetHit?.(nx,ny,seed)||null;}catch{}return {companion:true,wall:q.wall,x:nx*320,y:ny*492,part:'companion',anchored};
 }
 function arenaPetHitData(contact){
+ if(contact.anchored)return contact.anchored;
  const x=clamp(contact.x,0,320),y=clamp(contact.y,0,492);
  return {x,y,part:'companion',seed:Math.max(0,9261+(arenaPet.splats.length+1)*193+Math.round(x)*13+Math.round(y)*29)};
 }
@@ -477,7 +471,7 @@ window.addEventListener("blur",()=>cancelGesture("Swipe interrupted. No snowball
 document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelGesture();});
 function impact(result,x,y,player){
  const p=roster[player];if(result.hit){
-  hitCount++;if(result.contact?.companion&&arenaPet){arenaPet.splats.push(result.confirmed||arenaPetHitData(result.contact));arenaPet.splats=arenaPet.splats.slice(-60);arenaPet.reaction={start:performance.now(),side:result.contact.x<160?1:-1,head:result.contact.y<235};arenaPet.snow=null;arenaPet.lastDraw=0;positionArenaPet(performance.now());setStatus('Companion hit!');}else{
+  hitCount++;if(result.contact?.companion&&arenaPet){arenaPet.splats.push(result.confirmed||arenaPetHitData(result.contact));arenaPet.splats=arenaPet.splats.slice(-60);arenaPet.reaction={start:performance.now(),side:result.contact.x<160?1:-1,head:result.contact.y<235};arenaPet.lastDraw=0;positionArenaPet(performance.now());setStatus('Companion hit!');}else{
   const part=addSnow(p,result.contact,result.confirmed);
   if(player===selected){
    const start=performance.now(),side=result.contact.x<MW/2?1:-1,pose=part==="head"?(side===1?7:8):part==="arm"?9:part==="left"?10:(side===1?11:12);
