@@ -28,6 +28,7 @@ function completeRace(reason){
  if(reported||completed!==3)return;
  if(lastClock!==null&&!overlays.some(el=>el.classList.contains('show'))){elapsed+=Math.max(0,performance.now()-lastClock);lastClock=performance.now();}
  reported=true;winning=true;animation=null;advanceAt=0;updateRaceHud();
+ $('boardToast').textContent="All 3 puzzles complete!";$('boardToast').classList.add('show');clearTimeout(toastTimer);
  const score=currentScore(),duration=elapsedMs();
  window.parent.postMessage({type:'elflympics-finish',version:1,game:'santas-arrow-escape',attemptId:launch.get('elfAttempt'),score,details:{difficulty,arrows:cleared,boards:completed,mistakes,hintsUsed,elapsedMs:duration,elapsed:Math.round(duration/100)/10,reason}},location.origin);
 }
@@ -319,12 +320,17 @@ if(!demo&&(managed||!progress.seen))overlay('intro'); // Host launch adapter cli
 if(managed){$('soundBtn').textContent='SOUND: '+(progress.sound?'ON':'OFF');$('introTitle').textContent='Arrow Escape';}
 const observer=new ResizeObserver(resize);observer.observe(canvas);
 window.addEventListener('resize',resize);
-let lastFrame=0;
+let lastFrame=0,hiddenAt=null;
+if(managed)document.addEventListener("visibilitychange",()=>{
+ const now=performance.now();
+ if(document.hidden){if(hiddenAt!==null)return;hiddenAt=now;if(raceStarted&&!reported&&lastClock!==null&&!overlays.some(el=>el.classList.contains("show")))elapsed+=Math.max(0,now-lastClock);lastClock=null;}
+ else{if(hiddenAt!==null&&advanceAt)advanceAt+=Math.max(0,now-hiddenAt);hiddenAt=null;lastClock=now;}
+});
 function tick(now){
  if(managed&&raceStarted&&!reported){
-   const paused=overlays.some(el=>el.classList.contains('show'));
+   const paused=document.hidden||overlays.some(el=>el.classList.contains('show'));
    if(lastClock!==null&&!paused)elapsed+=Math.max(0,now-lastClock);
-   lastClock=now;updateRaceHud();
+   lastClock=document.hidden?null:now;updateRaceHud();
    if(!paused&&advanceAt&&now>=advanceAt){raceIndex++;loadRaceBoard();}
  }
  if(now-lastFrame>=22){lastFrame=now;draw(now);}

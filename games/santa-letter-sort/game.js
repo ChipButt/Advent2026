@@ -553,7 +553,7 @@
     if (button) sortLetter(button.dataset.zone);
   });
   document.addEventListener("keydown", (event) => {
-    if (state.screen !== "game" || !/^[1-6]$/.test(event.key)) return;
+    if (state.screen !== "game" || event.repeat || event.ctrlKey || event.metaKey || event.altKey || !/^[1-6]$/.test(event.key)) return;
     const button = ui.sacks.querySelectorAll("[data-zone]")[Number(event.key) - 1];
     if (button) sortLetter(button.dataset.zone);
   });
@@ -563,10 +563,12 @@
   animationFrame = requestAnimationFrame(drawWorld);
   timerFrame = requestAnimationFrame(updateTimer);
 
-  window.addEventListener("pagehide", () => {
+  document.addEventListener("visibilitychange", () => { if (document.hidden) pauseGame(); });
+  window.addEventListener("pagehide", (event) => {
+    if (event.persisted) { pauseGame(); return; }
     cancelAnimationFrame(animationFrame);
     cancelAnimationFrame(timerFrame);
     stage.destroy();
-  }, { once: true });
+  });
 if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startButton");await d.wait(180);for(let i=0;i<3&&state.screen==="game";i++){await d.say(i===0?"Read the destination printed on the letter.": "Here's the next letter. Look at its destination.",ui.destination);const sack=()=>ui.sacks.querySelector(`[data-zone="${state.letter.zone.id}"]`);await d.say("Tap the sack with that matching destination.",sack());await d.tapAction(sack(),()=>sack().click());await d.wait(300);if(i===0)await d.say("Correct! Each delivered letter earns points. Sort them before time runs out.");}});
 })();

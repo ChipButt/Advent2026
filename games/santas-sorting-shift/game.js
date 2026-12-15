@@ -10,11 +10,11 @@ const launch=new URLSearchParams(location.search);
 const eventMode=launch.get("elfManaged")==="1"||launch.get("elfDemo")==="1";
 const W=360,H=540,game=new SortingShift(Math.random,{event:eventMode,seed:launch.get("elfMode")==="practice"&&launch.get("elfDemo")!=="1"?Math.floor(Math.random()*4294967296):0x53414e54});
 canvas.width=W*2;canvas.height=H*2;ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=true;
-let finishSent=false;
+let finishSent=false,lastMistake="",warningUntil=0;
 function finishEvent(){
  if(!eventMode||finishSent||launch.get("elfDemo")==="1"||window.parent===window)return;
  finishSent=true;
- window.parent.postMessage({type:"elflympics-finish",version:1,game:"santas-sorting-shift",attemptId:launch.get("elfAttempt"),score:game.score,details:{sorted:game.sorted,bestStreak:game.bestStreak,stage:game.level,errors:game.errors}},location.origin);
+ window.parent.postMessage({type:"elflympics-finish",version:1,game:"santas-sorting-shift",attemptId:launch.get("elfAttempt"),score:game.score,details:{sorted:game.sorted,bestStreak:game.bestStreak,stage:game.level,errors:game.errors,lives:game.lives,missed:game.missed,endReason:game.status==="cleared"?"time":lastMistake==="miss"?"miss":"wrong"}},location.origin);
 }
 // Local-only, read-only test telemetry keeps drag tests accurate as belt speed changes.
 if(location.hostname==="127.0.0.1"||location.hostname==="localhost"){
@@ -33,7 +33,7 @@ function layoutBins(){
  const ids=catalogue.map(b=>b.id);
  const order=ids.map(id=>catalogue.find(b=>b.id===id));
  // All six bays are visible in fixed positions from the first frame; engine still stages parcel types.
- binList=order.map((b,i)=>({...b,x:10+(i%3)*116,w:108,y:ids.length>3?342+Math.floor(i/3)*85:385,h:ids.length>3?77:112}));
+ binList=order.map((b,i)=>({...b,x:10+(i%3)*116,w:108,y:342+Math.floor(i/3)*85,h:77}));
 }
 const giftColors=["red","blue","green","orange","yellow","lightBlue"];
 const giftImages=giftColors.map(name=>{const im=new Image();im.src="../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_"+name+".png";return im;});
@@ -283,9 +283,13 @@ function drawModernBins(g,time){
   if(selected){g.strokeStyle="#fff4c6";g.lineWidth=3;g.beginPath();g.roundRect(x,y,w,h,11);g.stroke();}
  }
 }
-function showToast(s,colour="#fff4cf"){
+function showToast(s,colour="#fff4cf",warning=false){
+ if(eventMode&&!warning&&performance.now()<warningUntil)return;
+ const duration=eventMode&&warning?1450:720;
+ if(eventMode&&warning)warningUntil=performance.now()+duration;
  ui.toast.textContent=s;ui.toast.style.color=colour;ui.toast.classList.add("visible");
- clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>ui.toast.classList.remove("visible"),720);
+ if(eventMode&&warning)ui.announce.textContent=s;
+ clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>ui.toast.classList.remove("visible"),duration);
 }
 function sound(kind){
  if(!save.sound)return;
@@ -308,7 +312,9 @@ function uiUpdate(){
  ui.score.textContent=String(game.score).padStart(6,"0");
  ui.shift.textContent=String(game.level).padStart(2,"0")+" / 12";
  ui.streak.textContent="×"+(game.streak||0);
- ui.lives.textContent="♥ ".repeat(Math.max(0,game.lives??3)).trim()||"—";
+ const hearts=Math.max(0,Math.min(3,game.lives??3));
+ ui.lives.textContent=eventMode?("♥ ".repeat(hearts)+"♡ ".repeat(3-hearts)).trim():("♥ ".repeat(hearts).trim()||"—");
+ if(eventMode)ui.lives.setAttribute("aria-label",hearts+" of 3 hearts remaining");
  const sec=Math.ceil(game.timeLeft||0);ui.timer.textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
  ui.timer.style.color=sec<10?"#ff847c":"#ffdf9b";
  if(eventMode){
@@ -346,7 +352,7 @@ function menu(kind){
    set("SHIFT <em>PAUSED</em>","Take a moment. The conveyor is stopped until you're ready to return.","RESUME SHIFT","HOW TO PLAY");
  }else if(eventMode&&(kind==="cleared"||kind==="failed")){
    ui.kicker.textContent="EVENT COMPLETE";
-   set("SHIFT <em>FINISHED!</em>","Sorted <b>"+game.sorted+"</b> parcels · stage <b>"+game.level+"</b> · best streak <b>×"+game.bestStreak+"</b><br>Score <b>"+game.score.toLocaleString("en-GB")+"</b>","EVENT COMPLETE","");
+   set("SHIFT <em>FINISHED!</em>",(kind==="cleared"?"Time is up!":lastMistake==="miss"?"All hearts lost. A parcel escaped the belt.":"All hearts lost. A parcel went into the wrong bay.")+"<br>Sorted <b>"+game.sorted+"</b> parcels · stage <b>"+game.level+"</b> · best streak <b>×"+game.bestStreak+"</b><br>Score <b>"+game.score.toLocaleString("en-GB")+"</b>","EVENT COMPLETE","");
    ui.primary.hidden=true;ui.secondary.hidden=true;ui.sound.hidden=true;ui.stats.hidden=true;
  }else if(kind==="cleared"){
    ui.kicker.textContent=game.level===MAX_SHIFT?"ALL TWELVE SHIFTS COMPLETE":"SHIFT COMPLETE";
@@ -363,7 +369,7 @@ function menu(kind){
  ui.pause.textContent="Ⅱ";uiUpdate();
 }
 function start(level){
- finishSent=false;game.start(eventMode?1:level);layoutBins();particles=[];floaters=[];glow=0;impact=0;drag=null;
+ finishSent=false;lastMistake="";warningUntil=0;game.start(eventMode?1:level);layoutBins();particles=[];floaters=[];glow=0;impact=0;drag=null;
  screen="game";ui.overlay.hidden=true;ui.pause.textContent="Ⅱ";last=performance.now();uiUpdate();showToast("SHIFT "+String(game.level).padStart(2,"0")+" · GO!","#fff2c1");
  sound("clear");
 }
@@ -390,11 +396,12 @@ function handle(events){
      layoutBins();showToast([3,5,7].includes(ev.level)?"NEW PARCEL TYPE!":"BELT FASTER!","#ffe28a");sound("gold");
    }else if(ev.type==="wrong"||ev.type==="miss"){
      impact=.6;addParticles(ev.type==="miss"?329:180,285,"#ff7868",16);
-     showToast(ev.type==="wrong"?"WRONG BIN! −1 CHANCE":"MISSED! −1 CHANCE","#ffa397");
+     lastMistake=ev.type;
+      showToast(eventMode?(ev.type==="wrong"?"WRONG BAY":"PARCEL MISSED")+" · "+ev.lives+" / 3 HEARTS LEFT":(ev.type==="wrong"?"WRONG BIN! −1 CHANCE":"MISSED! −1 CHANCE"),"#ffa397",eventMode);
      sound("bad");
    }else if(ev.type==="cleared"){
      if(!eventMode){save.best=Math.max(save.best,game.score);save.unlocked=Math.max(save.unlocked,Math.min(MAX_SHIFT,game.level+1));persist();}
-     sound("clear");showToast("SHIFT COMPLETE!","#ffe59a");menu("cleared");
+     sound("clear");warningUntil=0;showToast("SHIFT COMPLETE!","#ffe59a");menu("cleared");
      finishEvent();
 
    }else if(ev.type==="failed"){
@@ -456,7 +463,7 @@ function beginDrag(e,kind="pointer"){
  drag={
   id:best.id,pointer:kind==="pointer"?e.pointerId:null,
   kind:kind==="mouse"||e.pointerType==="mouse"?"mouse":"touch",
-  x:p.x,y:p.y,pointerX:p.x,pointerY:p.y,
+  x:eventMode?best.x:p.x,y:eventMode?best.y:p.y,pointerX:p.x,pointerY:p.y,
   dx:p.x-best.x,dy:p.y-best.y
  };
  // A desktop browser can abandon pointer capture during a mouse drag.
@@ -487,8 +494,10 @@ function drop(e,cancelled=false,mouseFallback=false){
  const p=worldPoint(e);
  // Desktop release position takes precedence over the off-centre item.
  // Retain the item's centre as a fallback for touch and mouse grabs.
+ // In managed events only the actual release can determine the drop; a stale
+ // move event must never sort into a crate the player has moved away from.
  const b=!cancelled&&(binAt(p.x,p.y)||binAt(p.x-d.dx,p.y-d.dy)
-   ||binAt(d.pointerX,d.pointerY)||binAt(d.x,d.y));
+   ||(!eventMode&&(binAt(d.pointerX,d.pointerY)||binAt(d.x,d.y))));
  if(d.pointer!==null){
   try{if(canvas.hasPointerCapture?.(d.pointer))canvas.releasePointerCapture(d.pointer);}catch(_){}
  }

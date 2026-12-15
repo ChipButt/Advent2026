@@ -88,3 +88,25 @@ test("event fails on third mistake and retains points net of penalties",()=>{
 });
 
 test("event introduces six distinct bays and rewards speed",()=>{const {activeBins}=require("./engine.js");assert.equal(activeBins(1).length,3);assert.equal(activeBins(3).length,4);assert.equal(activeBins(5).length,5);assert.equal(activeBins(7).length,6);const a=new SortingShift(Math.random,{event:true}).start(),b=new SortingShift(Math.random,{event:true}).start();const p=a.spawn("gift"),q=b.spawn("gift");q.age=2;a.sort(p.id,"gift");b.sort(q.id,"gift");assert.ok(a.score>b.score);});
+
+test("event held parcel cannot expire, even across speed changes",()=>{
+ const g=new SortingShift(Math.random,{event:true}).start();
+ const held=g.spawn("gift");g.hold(held.id);
+ for(let i=0;i<1001;i++){g.step(.05);for(const item of [...g.items])if(item!==held)g.sort(item.id,item.type);}
+ assert.equal(g.level,6);assert.equal(g.lives,3);assert.ok(g.items.includes(held));assert.equal(g.sort(held.id,"gift").type,"correct");
+});
+test("old parcels are not expired by a stage speed change",()=>{
+ const g=new SortingShift(Math.random,{event:true}).start();g.elapsed=19.99;g.timeLeft=100;
+ const item=g.spawn("gift");item.x=80;item.age=20;g.step(.05);
+ assert.equal(g.level,3);assert.equal(g.lives,3);assert.ok(g.items.includes(item));
+});
+test("released parcel can still miss when it exits and costs exactly one heart",()=>{
+ const g=new SortingShift(Math.random,{event:true}).start();const item=g.spawn("gift");item.x=377;g.hold(item.id);g.step(.05);
+ assert.equal(g.lives,3);g.release(item.id);g.step(.05);assert.equal(g.lives,2);assert.equal(g.missed,1);g.step(.05);assert.equal(g.lives,2);
+});
+test("perfect event runs reach the timer across 100 practice seeds",()=>{
+ for(let seed=0;seed<100;seed++){const g=new SortingShift(Math.random,{event:true,seed}).start();
+  for(let i=0;i<2401&&g.status==="playing";i++){g.step(.05);for(const item of [...g.items])if(item.x>=30)g.sort(item.id,item.type);}
+  assert.equal(g.status,"cleared");assert.equal(g.lives,3);assert.equal(g.timeLeft,0);
+ }
+});
