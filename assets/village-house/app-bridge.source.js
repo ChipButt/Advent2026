@@ -1,6 +1,6 @@
-// Workshop-only Village main navigation integration.
+// Village main navigation integration.
 function installVillage(){
- if(!conf.isolated)return;
+ if(!expandedFeatures)return;
  const main=document.querySelector(".app-shell > main"),nav=document.querySelector(".bottom-nav");if(!main||!nav)return;
  const host=document.createElement("section");host.id="villageView";host.className="view";host.hidden=true;host.setAttribute("aria-label","Elflympics Village");main.prepend(host);
  const cottageHero=document.createElement("div");cottageHero.className="clubhouse-banner workshop-cottage-hero";cottageHero.hidden=true;cottageHero.innerHTML='<div class="wrap clubhouse-heading"><div><span class="clubhouse-kicker">NORTH POLE WINTER CHAMPIONSHIP</span><h1>My Cottage</h1><p id="cottageDate"></p></div></div>';host.append(cottageHero);

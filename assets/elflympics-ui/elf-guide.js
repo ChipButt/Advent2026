@@ -1,7 +1,7 @@
 
 (function(){
 'use strict';
-if(location.hostname!=='elflympics-workshop-2026.pages.dev'&&!location.hostname.endsWith('.elflympics-workshop-2026.pages.dev'))return;
+if(typeof expandedFeatures==='undefined'||!expandedFeatures)return;
 const $=id=>document.getElementById(id),q=(s,d=document)=>d.querySelector(s);
 const art='./assets/elflympics-ui/judges/';
 const help=$('elfGuideHelp'),training=$('elfGuideTraining'),event=$('eventDialog');

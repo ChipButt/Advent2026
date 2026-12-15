@@ -224,6 +224,8 @@ const games=[
 const conf=window.ELFLYMPICS_CONFIG||{};
 const workshop=conf.environment==="workshop";
 const ready=!!(conf.supabaseUrl&&conf.publishableKey);
+// Feature availability is independent of environment isolation.
+const expandedFeatures=ready&&!workshop&&(conf.expandedFeatures===true||conf.isolated===true);
 const base=String(conf.supabaseUrl||"").replace(/\/$/,"");
 const state={session:null,profile:null,events:[],attempts:[],standings:[],selected:null,boardDay:null,race:null,view:"home",authMode:"login"};
 
@@ -963,7 +965,7 @@ function renderChampionshipPodium(){
 async function refreshPodiumCompanions(force=false){
  const owner=state.session?.user?.id;
  if(podiumCompanionsOwner!==owner){podiumCompanionsOwner=owner;podiumCompanions=new Map();podiumCompanionsAt=0;podiumCompanionsKey="";podiumCompanionsFlight=null;}
- if(!owner||!conf.isolated||!ready||state.view!=="standings"||document.hidden||!winterCurrent(owner))return;
+ if(!owner||!expandedFeatures||!ready||state.view!=="standings"||document.hidden||!winterCurrent(owner))return;
  const ranked=(state.standings||[]).filter(r=>Number(r.events_finished)>0&&[1,2,3].includes(Number(r.position)));
  const ids=new Set([1,2,3].flatMap(rank=>ranked.filter(r=>Number(r.position)===rank).sort((a,b)=>String(a.player_id).localeCompare(String(b.player_id))).slice(0,3).map(r=>r.player_id)));
  if(!ids.size||podiumCompanionsFlight)return;
@@ -995,7 +997,7 @@ function snowPreviewPaint(){
  const displayedBalance=giftDisplayBalance(owner,data);
  button.classList.toggle("snowball-empty",displayedBalance===0);
  if($("snowballBalance").textContent!==String(displayedBalance))$("snowballBalance").textContent=String(displayedBalance);
- const snowLabel=conf.isolated?(displayedBalance+" snowballs. Open Village and snowball guide"):(displayedBalance===0?"No snowballs left. Find out how to earn more":displayedBalance+" snowballs. Open Snowball Fight");if(button.getAttribute("aria-label")!==snowLabel)button.setAttribute("aria-label",snowLabel);
+ const snowLabel=expandedFeatures?(displayedBalance+" snowballs. Open Village and snowball guide"):(displayedBalance===0?"No snowballs left. Find out how to earn more":displayedBalance+" snowballs. Open Snowball Fight");if(button.getAttribute("aria-label")!==snowLabel)button.setAttribute("aria-label",snowLabel);
  const pressed=String(state.view==="snowball");if(button.getAttribute("aria-pressed")!==pressed)button.setAttribute("aria-pressed",pressed);
  if(data.incoming?.length&&state.profile?.id===owner&&!eventRewardVisual&&!eventRewardPending(owner).length&&!updateJourneyPreview&&!dailyGiftOpening&&!dailyGiftDialog?.open&&!dailyGiftVisual&&!pendingDailyGift(owner)&&!snowOpening&&!state.race&&!awardPlaying&&!document.hidden&&!document.querySelector("dialog[open]")&&state.view!=="snowball"){const signature=owner+"|"+data.incoming.map(x=>x.key).join(",");if(snowNoticeSeen!==signature){snowNoticeSeen=signature;queueMicrotask(()=>{if(snowPreviewEnabled()&&state.session.user.id===owner&&!eventRewardVisual&&!eventRewardPending(owner).length&&!updateJourneyPreview&&!dailyGiftOpening&&!dailyGiftDialog?.open&&!dailyGiftVisual&&!pendingDailyGift(owner)&&!snowOpening&&!state.race&&!document.querySelector("dialog[open]"))snowPreviewShowIncoming();else snowNoticeSeen="";});}}
 }
@@ -1499,7 +1501,7 @@ const avatarDialog=document.createElement("dialog");avatarDialog.id="elfAvatarDi
 let avatarEditOwner=null,avatarEditFrame=null,avatarEditBusy=false,avatarEditNonce=0,avatarEditClosing=false;
 let avatarAutoTimer=0,avatarAutoPending=null,avatarAutoFlight=null,avatarAutoSaved=null,avatarAutoChanged=false;
 let avatarFashionVisit=null,avatarFashionStart=null;
-const avatarAutosave=()=>!!conf.isolated;
+const avatarAutosave=()=>expandedFeatures;
 function avatarConfigKey(raw){return JSON.stringify(ElfAvatar.normalize(raw));}
 function queueAvatarAutosave(raw,owner,nonce){if(!avatarAutosave()||avatarEditClosing||!avatarDialog.open||avatarEditNonce!==nonce)return;avatarAutoPending=ElfAvatar.normalize(raw);clearTimeout(avatarAutoTimer);avatarAutoTimer=setTimeout(()=>{void flushAvatarAutosave(owner,nonce);},750);}
 async function flushAvatarAutosave(owner,nonce){
@@ -1548,7 +1550,7 @@ function openAvatarEditor(){
   avatarFashionVisit=crypto.randomUUID();
   avatarFashionStart=api("rpc/elf_fashion_editor",{method:"POST",body:{p_visit:avatarFashionVisit,p_finish:false},expectedOwner:avatarEditOwner}).then(()=>true,()=>false);
  }
- avatarDialog.innerHTML='<div class="avatar-dialog-head"><h2>Edit My Elf</h2><button type="button" class="secondary" id="avatarClose">Close</button></div><iframe id="avatarFrame" title="Elf avatar dressing room" src="./assets/elf-avatar/index.html?v=25-inventory-gifts'+(avatarAutosave()?'&autosave=1':'')+(conf.isolated&&avatarAutosave()?'&workshopToolbar=1':'')+'"></iframe>';
+ avatarDialog.innerHTML='<div class="avatar-dialog-head"><h2>Edit My Elf</h2><button type="button" class="secondary" id="avatarClose">Close</button></div><iframe id="avatarFrame" title="Elf avatar dressing room" src="./assets/elf-avatar/index.html?v=25-inventory-gifts'+(avatarAutosave()?'&autosave=1':'')+(expandedFeatures&&avatarAutosave()?'&workshopToolbar=1':'')+'"></iframe>';
  avatarEditFrame=$("avatarFrame");$("avatarClose").onclick=closeAvatarEditor;if(avatarAutosave())avatarDialog.show();else avatarDialog.showModal();
 }
 window.addEventListener("message",async e=>{
@@ -1556,7 +1558,7 @@ window.addEventListener("message",async e=>{
  const owner=avatarEditOwner,nonce=avatarEditNonce;const valid=()=>avatarDialog.open&&avatarEditNonce===nonce&&(workshop?owner==="workshop":state.session?.user?.id===owner);
  if(!valid())return;
  const reply=data=>avatarEditFrame?.contentWindow?.postMessage(data,location.origin);
- if(e.data?.type==="elf-avatar-ready"){if(avatarFashionStart&&!await avatarFashionStart){if(valid())toast("Could not start your outfit session. Close the editor and try again.");return;}if(!valid())return;let wardrobeInventory=null;if(conf.isolated&&!workshop){try{const shop=await api("rpc/elf_village_shop",{method:"POST",body:{},expectedOwner:owner});wardrobeInventory=shop?.inventory||{};}catch(err){wardrobeInventory={};toast("Wardrobe could not load. Reopen the editor to try again.");}}if(valid())reply({type:"elf-avatar-init",config:workshop?workshopAvatar:state.profile?.avatar_config,teamFlag:activeTeamFlag(),wardrobeInventory,autosave:avatarAutosave()});return;}
+ if(e.data?.type==="elf-avatar-ready"){if(avatarFashionStart&&!await avatarFashionStart){if(valid())toast("Could not start your outfit session. Close the editor and try again.");return;}if(!valid())return;let wardrobeInventory=null;if(expandedFeatures&&!workshop){try{const shop=await api("rpc/elf_village_shop",{method:"POST",body:{},expectedOwner:owner});wardrobeInventory=shop?.inventory||{};}catch(err){wardrobeInventory={};toast("Wardrobe could not load. Reopen the editor to try again.");}}if(valid())reply({type:"elf-avatar-init",config:workshop?workshopAvatar:state.profile?.avatar_config,teamFlag:activeTeamFlag(),wardrobeInventory,autosave:avatarAutosave()});return;}
  if(e.data?.type==="elf-avatar-change"){queueAvatarAutosave(e.data.config,owner,nonce);return;}
  if(e.data?.type==="elf-team-request"){
   const {id,action,payload}=e.data;if(!Number.isSafeInteger(id)||!["current","browse","create","update","fly","join","leave"].includes(action)||avatarEditBusy||avatarEditClosing){reply({type:"elf-team-result",id,ok:false,error:"Team flag editor is busy."});return;}
@@ -2033,7 +2035,7 @@ function openCreatorHelp(){
  ["How do I switch family competitors?",[introLines[12],slide("cal","Choose Switch Competitor in Family Clubhouse. Each competitor has their own elf and scores.","family")]],
  ["How do I install the app on my Home Screen?",()=>{if(!snowPreviewEnabled())return;const d=$("elfInstallDialog");$("elfInstallFrame").src="./install-guide.html?embedded=1&v=2.5";if(!d.open)d.showModal();}],
  ["How do I turn notifications on or off?",[introLines[14],slide("cal","In Profile, open Settings and use the Notifications switch at any time.","notifications")]],
- ["How do I throw snowballs?",[slide("ad",conf.isolated?"Tap the snowball to open the Village. Visit Players’ Accommodation, choose a competitor and open their snowball arena. Slide from the snowball to aim.":"Tap the snowball at the top of the app. Choose an opponent, then slide your finger from the snowball to aim. The crosshair shows where your throw will land.","snowthrow"),slide("cal","Release to throw at the crosshair. Try to catch your opponent when they pop up from behind the snow walls. Each throw costs one snowball.","snowthrow")]],
+ ["How do I throw snowballs?",[slide("ad",expandedFeatures?"Tap the snowball to open the Village. Visit Players’ Accommodation, choose a competitor and open their snowball arena. Slide from the snowball to aim.":"Tap the snowball at the top of the app. Choose an opponent, then slide your finger from the snowball to aim. The crosshair shows where your throw will land.","snowthrow"),slide("cal","Release to throw at the crosshair. Try to catch your opponent when they pop up from behind the snow walls. Each throw costs one snowball.","snowthrow")]],
  ["How do I earn snowballs?",[slide("cal","Every competitor starts with five snowballs. Earn five more for completing an official event and two for completing a successful practice."),slide("ad","Come back every day to unwrap your daily snowball gift! Your consecutive-day streak earns 1, 2, 3, 4 and then 5 snowballs. Keep visiting to earn five a day.")]],
  ["What happens when someone snowballs me?",[slide("cal","Snow remains on your elf wherever you are hit, including in your profile and on the championship podium."),slide("ad","The notice shows who snowballed you. Choose Wipe snow off to clear it, or Leave the evidence to keep your snow.")]],
  ["Where are event settings and instructions?",[introLines[4],introLines[15]]],
@@ -2109,7 +2111,7 @@ function startCreatorTour(){
  base("ad",introLines[13][2],"#profileInstall"),
  base("cal",introLines[14][2],"[data-push-toggle]"),
  base("ad",introLines[15][2],"#creatorHowButton"),
- base("cal",conf.isolated?"Tap the snowball to visit the Village, spend snowballs or find competitors to throw them at.":"The snowball at the top is where you can challenge other competitors to a snowball fight.","#snowballButton"),
+ base("cal",expandedFeatures?"Tap the snowball to visit the Village, spend snowballs or find competitors to throw them at.":"The snowball at the top is where you can challenge other competitors to a snowball fight.","#snowballButton"),
  base("cal",introLines[16][2],null)
  ];
  const nextButton=layer.querySelector(".tour-next");
@@ -3130,7 +3132,7 @@ async function boot(){
  void eventsPromise.then(()=>{
   // The isolated Village has substantial initial artwork and account work.
   // Warm tutorials only when the Events tab is actually entered or targeted.
-  if(conf.isolated)return;
+  if(expandedFeatures)return;
   const open=state.events.filter(e=>e.is_published&&isOpen(e.day)&&getGame(e.game_key));
   const preferred=workshop?open.slice(0,2):open.slice(-2);for(const e of preferred)prewarmGame(getGame(e.game_key));
  });
@@ -3512,6 +3514,20 @@ window.addEventListener("pageshow",()=>schedulePendingScores(0));
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)schedulePendingScores(0);});
 window.addEventListener("storage",e=>{if(e.key?.startsWith(pendingScorePrefix))schedulePendingScores();});
 setInterval(()=>{void recoverPendingScores();},30000);
+// Report the actual loaded build. Best-effort, never blocks play.
+let versionReportFlight=null,versionReportKey="",versionReportAt=0;
+async function reportLoadedVersion(){
+ const owner=state.session?.user?.id;
+ if(!expandedFeatures||!owner||state.profile?.id!==owner||familyAuthPending||familyBusyFlag||document.hidden||!loadedRelease||versionReportFlight)return;
+ const mode=(navigator.standalone===true||matchMedia("(display-mode: standalone)").matches)?"installed":"browser";
+ const key=owner+":"+loadedRelease+":"+mode;
+ if(key===versionReportKey&&Date.now()-versionReportAt<240000)return;
+ const request={owner},controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6000);
+ versionReportFlight=request;versionReportKey=key;versionReportAt=Date.now();
+ try{await api("rpc/elf_report_app_release",{method:"POST",body:{p_release:loadedRelease,p_mode:mode},expectedOwner:owner,signal:controller.signal});}
+ catch(_){if(versionReportKey===key)versionReportAt=Date.now()-180000;}
+ finally{clearTimeout(timeout);if(versionReportFlight===request)versionReportFlight=null;}
+}
 function installReleaseChecks(){
  if(!loadedRelease||!loadedShell)return;
  releaseButton=document.createElement("button");releaseButton.type="button";releaseButton.id="elfReleaseUpdate";releaseButton.hidden=true;
@@ -3531,13 +3547,13 @@ function installReleaseChecks(){
  document.head.append(style);
  document.querySelector(".app-shell > .masthead")?.after(releaseButton);
  releaseButton.addEventListener("click",()=>{if(!updateSafe()){toast("Finish your current activity before updating the app.");return;}if(releaseAnnouncementPending()){paintReleaseUpdate();return;}if(latestShell!==loadedShell)void installLatestRelease();});
- const resume=()=>{if(!document.hidden){void checkRelease();paintReleaseUpdate();}};
+ const resume=()=>{if(!document.hidden){void checkRelease();void reportLoadedVersion();paintReleaseUpdate();}};
  window.addEventListener("pageshow",resume);window.addEventListener("focus",resume);window.addEventListener("online",resume);
  document.addEventListener("visibilitychange",resume);
  document.addEventListener("close",()=>setTimeout(paintReleaseUpdate,0),true);
  document.addEventListener("click",()=>setTimeout(paintReleaseUpdate,0),true);
- setInterval(()=>{if(!document.hidden){void checkRelease();paintReleaseUpdate();}},60000);
- void checkRelease(true);
+ setInterval(resume,60000);
+ void checkRelease(true);void reportLoadedVersion();
 }
 
 
