@@ -1152,7 +1152,7 @@ window.ElfCompanionGardenView=function(width,height){
 function renderCompanionCare(c){
  const guest=current!=='me',destination=guest?'Cottage':'My Cottage';
  c.replaceChildren();c.style.padding='0';$('title').textContent=guest?'Visit Companion':'My Companion';const back=$('zoomBack');back.hidden=false;back.disabled=false;back.textContent='‹ '+destination;back.setAttribute('aria-label','Back to '+destination);placeShopBack(guest||!hasVillageTab());syncSharedHeroHeight();
- const f=document.createElement('iframe');f.title=guest?'Visit Companion':'My Companion';f.style.cssText='flex:1;min-height:0;width:100%;border:0;background:#f7f1e5';f.src='../companion-rig/index.html?store=1&connected=1&embedded=1&care=1&v=98-rig-splats&restKey='+encodeURIComponent(cottageRestKey())+(guest?'&guest=1':'');c.append(f);villageStoreFrame=f;
+ const f=document.createElement('iframe');f.title=guest?'Visit Companion':'My Companion';f.style.cssText='flex:1;min-height:0;width:100%;border:0;background:#f7f1e5';f.src='../companion-rig/index.html?store=1&connected=1&embedded=1&care=1&v=99-centered-name&restKey='+encodeURIComponent(cottageRestKey())+(guest?'&guest=1':'');c.append(f);villageStoreFrame=f;
 }
 renderShop=function(c){
  c.className="village-content";c.replaceChildren();c.style.padding="0";$('zoomBack').disabled=false;$('zoomBack').textContent='‹ Village';

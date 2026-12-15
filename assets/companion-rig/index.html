@@ -86,18 +86,17 @@ html.companion-care .care-tile span{font-size:clamp(10px,2.7vw,12px);line-height
 html.companion-care .care-tile-empty{border:1px dashed #d9cdb5;border-radius:9px;aspect-ratio:1}
 html.companion-care .care-arrow{padding:0;min-height:40px;font-size:24px;line-height:1;background:#fffaf0;border:1px solid #c7b896;border-radius:6px}
 html.companion-care .care-arrow:disabled{opacity:.25}
-html.companion-care #care-viewer-top{position:absolute;z-index:4;top:5px;left:8px;right:8px;text-align:center;color:#23415d;pointer-events:none}
+html.companion-care #care-viewer-top{position:absolute;z-index:4;top:5px;left:8px;right:8px;text-align:center;color:#23415d;pointer-events:none;display:grid;grid-template-columns:minmax(0,1fr) clamp(82px,24vw,112px);align-items:start;row-gap:4px}
 html.companion-care #care-viewer-top button,html.companion-care #care-viewer-top input{pointer-events:auto}
-html.companion-care .care-name-row{display:flex;justify-content:center;align-items:center;gap:6px}
-html.companion-care .care-name-row strong{font:700 clamp(19px,5vw,27px)/1.15 system-ui;text-shadow:0 1px 3px #fff}
-html.companion-care .care-pencil{display:grid;place-items:center;width:32px;height:30px;padding:0;background:#fffaf0e8;border-color:#bcb18c}
-html.companion-care .care-name-form{display:flex;gap:4px;justify-content:center;max-width:100%}
+html.companion-care .care-name-row{grid-column:1/-1;grid-row:1;display:grid;grid-template-columns:minmax(38px,1fr) minmax(0,max-content) minmax(38px,1fr);align-items:center;min-height:32px;column-gap:6px}
+html.companion-care .care-name-row strong{grid-column:2;grid-row:1;min-width:0;overflow-wrap:anywhere;text-align:center;font:700 clamp(19px,5vw,27px)/1.15 system-ui;text-shadow:0 1px 3px #fff}
+html.companion-care .care-pencil{grid-column:1;grid-row:1;justify-self:end;display:grid;place-items:center;width:32px;height:30px;padding:0;background:#fffaf0e8;border-color:#bcb18c}
+html.companion-care .care-name-form{grid-column:1/-1;grid-row:1;display:flex;gap:4px;justify-content:center;max-width:100%}
 html.companion-care .care-name-form input{min-width:0;width:145px;font-size:16px;padding:4px;border:1px solid #bcb18c;border-radius:5px}
 html.companion-care .care-name-form button{min-height:32px;padding:5px 8px}
-html.companion-care #care-viewer-top .meeting-actions{position:absolute;right:0;top:0;display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0;width:clamp(82px,24vw,112px)}
+html.companion-care #care-viewer-top .meeting-actions{grid-column:2;grid-row:2;position:relative;display:flex;flex-direction:column;align-items:stretch;gap:6px;margin:0;width:100%}
 html.companion-care #care-viewer-top .meeting-actions button{min-height:34px;padding:4px 5px;background:#fffaf0e8;border-color:#bcb18c;font-size:12px}
-html.companion-care #care-viewer-top .care-name-row,html.companion-care #care-viewer-top .meeting-feedback{margin-right:clamp(88px,25vw,118px)}
-html.companion-care #care-viewer-top .meeting-feedback{margin:2px 0;font-size:11px;text-shadow:0 1px 3px white}
+html.companion-care #care-viewer-top .meeting-feedback{grid-column:1;grid-row:2;margin:2px 4px 0 0;font-size:11px;text-shadow:0 1px 3px white}
 @media(min-width:760px) and (orientation:landscape){html.companion-care .care-dock{--care-tile:clamp(59px,calc((36vw - 76px)/3),86px);flex:0 0 min(340px,36vw)}html.companion-care .care-choices .care-tile{min-height:0}}
 @media(max-width:360px){html.companion-care .care-dock{--care-tile:clamp(61px,min(23vw,18dvh),84px)}html.companion-care .care-carousel{grid-template-columns:20px minmax(0,1fr) 20px;gap:2px}}
 html.retail-mode .accessory-card .accessory-colours{display:flex;flex-wrap:wrap;gap:4px;padding:0 8px 7px}html.retail-mode .accessory-card .accessory-swatch{width:22px;height:22px;min-height:22px;margin:0;padding:0;border-radius:50%;background:var(--item-colour);border:2px solid white;box-shadow:0 0 0 1px #b8aa90}html.retail-mode .accessory-card .accessory-swatch[aria-pressed=true]{box-shadow:0 0 0 2px #245b48}
@@ -1023,7 +1022,7 @@ function renderConnectedStore(){
    if(has){
     const nameRow=document.createElement('div');nameRow.className='care-name-row';const title=document.createElement('strong');title.textContent=look().name||speciesNames[species];
     const edit=document.createElement('button');edit.type='button';edit.className='care-pencil';edit.setAttribute('aria-label','Edit companion name');edit.innerHTML='<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="m15 4 5 5M4 20l4.5-1 12-12a2 2 0 0 0-5-5l-12 12L4 20Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>';
-    edit.onclick=()=>{if(!storeReady||storeBusy)return;const form=document.createElement('form');form.className='care-name-form';const input=document.createElement('input');input.type='text';input.maxLength=16;input.required=true;input.value=look().name||speciesNames[species];input.setAttribute('aria-label','Companion name');const save=document.createElement('button');save.type='submit';save.textContent='Save';const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.onclick=()=>renderStore();form.append(input,save,cancel);form.onsubmit=e=>{e.preventDefault();const name=input.value.trim().slice(0,16);if(!name)return;setLook('name',name);renderStore();};nameRow.replaceChildren(form);input.focus();input.select();};nameRow.append(title);if(!guestMode)nameRow.append(edit);top.append(nameRow);
+    edit.onclick=()=>{if(!storeReady||storeBusy)return;const form=document.createElement('form');form.className='care-name-form';const input=document.createElement('input');input.type='text';input.maxLength=16;input.required=true;input.value=look().name||speciesNames[species];input.setAttribute('aria-label','Companion name');const save=document.createElement('button');save.type='submit';save.textContent='Save';const cancel=document.createElement('button');cancel.type='button';cancel.textContent='Cancel';cancel.onclick=()=>renderStore();form.append(input,save,cancel);form.onsubmit=e=>{e.preventDefault();const name=input.value.trim().slice(0,16);if(!name)return;setLook('name',name);renderStore();};nameRow.replaceChildren(form);input.focus();input.select();};if(!guestMode)nameRow.append(edit);nameRow.append(title);top.append(nameRow);
     const row=document.createElement('div');row.className='meeting-actions';row.append(...interactionButtons(true));top.append(row);
     const status=document.createElement('p');status.id='care-feedback';status.className='meeting-feedback';status.setAttribute('aria-live','polite');status.textContent='';top.append(status);
    }else shopNote(top,'No companion adopted.');$('#store-message').textContent=storeMessage;return;
