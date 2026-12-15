@@ -1,0 +1,64 @@
+name: Native tutorial production-origin regression
+on:
+  push:
+    branches: [qa/dec15-tutorial-hotfix]
+permissions:
+  contents: read
+jobs:
+  tutorial:
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright && npx playwright install chromium
+      - name: Test actual built tutorial in isolated browser
+        run: |
+          node -e "require('./build-tutorials.cjs')()"
+          node --input-type=module <<'JS'
+          import { chromium } from 'playwright';
+          import fs from 'node:fs';
+          import path from 'node:path';
+          import assert from 'node:assert/strict';
+          const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
+          const root=process.cwd(),origins=['https://advent2026.chipinworks.co.uk','https://chipin-elflympics.pages.dev','https://elflympics-workshop-2026.pages.dev','https://unapproved.example'];
+          for(const origin of origins){
+            const p=await browser.newPage({viewport:{width:390,height:844}});
+            let attemptedWrites=0,errors=[];
+            p.on('pageerror',e=>errors.push(String(e)));
+            await p.route('**/*',async route=>{
+              const req=route.request(),u=new URL(req.url());
+              if(req.method()!=='GET'&&req.method()!=='HEAD'){attemptedWrites++;return route.abort();}
+              if(u.origin!==origin)return route.abort();
+              if(u.pathname==='/qa-harness'){
+                const query='elfLearn=1&learnToken=qa15&elfManaged=1&elfMode=practice&elfWorkshop=1&elfRaceDate=2026-12-15';
+                return route.fulfill({contentType:'text/html',body:'<style>iframe{width:375px;height:730px;border:0}</style><script>window.messages=[];addEventListener("message",e=>messages.push(e.data))</script><iframe sandbox="allow-scripts allow-same-origin" src="/games/snowy-crossing/index.html?'+query+'"></iframe>'});
+              }
+              let file=path.resolve(root,'.'+decodeURIComponent(u.pathname));
+              if(!file.startsWith(root+path.sep))return route.abort();
+              if(fs.existsSync(file)&&fs.statSync(file).isDirectory())file=path.join(file,'index.html');
+              if(!fs.existsSync(file))return route.fulfill({status:404,body:'not found'});
+              const mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.png':'image/png','.webp':'image/webp','.jpg':'image/jpeg','.svg':'image/svg+xml','.json':'application/json','.woff2':'font/woff2'};
+              return route.fulfill({path:file,contentType:mime[path.extname(file)]||'application/octet-stream'});
+            });
+            await p.goto(origin+'/qa-harness');
+            const f=p.frameLocator('iframe');
+            await f.locator('#start').waitFor({state:'visible'});
+            if(origin===origins[3]){assert.equal(await p.frames()[1].evaluate(()=>!!window.ElfLearn),false);console.log('PASS rejects unapproved origin');}
+            else{
+              await p.waitForFunction(()=>messages.some(m=>m.type==='elf-learn-cue'&&m.id==='intro'),{},{timeout:20000});
+              const cue=await p.evaluate(()=>messages.find(m=>m.type==='elf-learn-cue'&&m.id==='intro'));
+              assert(cue.direct);assert.equal(cue.learnToken,'qa15');
+              await f.locator('#start').click();
+              await p.waitForFunction(()=>messages.some(m=>m.type==='elf-learn-cue'&&m.id==='move'),{},{timeout:10000});
+              assert.equal(attemptedWrites,0);
+              console.log('PASS '+origin+' opening cue, start, movement cue, zero network writes');
+            }
+            await p.close();
+          }
+          assert(fs.readFileSync('assets/elflympics-ui/elf-guide.js','utf8').includes('Chip In Game Box'));
+          assert(fs.readFileSync('index.html','utf8').includes('Chip In Game Box'));
+          await browser.close();
+          JS
