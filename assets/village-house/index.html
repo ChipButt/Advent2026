@@ -524,16 +524,23 @@ function matrixMarkup(m){return 'matrix('+m.sx+' 0 0 '+m.sy+' '+m.tx+' '+m.ty+')
 let companionThumbFrame=null,companionReady=null,companionGardenTimer=0,companionGardenEntry=null,companionGardenLast=0;
 const companionGardenCache=new Map();
 function companionGardenKey(p){return p?.companion?JSON.stringify([current,p.companion.species,p.companion.appearance||{},arenaCompanionHits[current]||[]]):null}
+let companionLoadError='load';
 function warmGardenRig(){
  if(companionReady)return companionReady;
- const f=document.createElement('iframe');companionThumbFrame=f;f.title='Companion artwork renderer';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-10000px;top:0;width:240px;height:240px;visibility:hidden;pointer-events:none';f.src='../companion-rig/index.html?garden=1&v=102-smaller-sleep-z';document.body.append(f);
- companionReady=new Promise((resolve,reject)=>{const deadline=Date.now()+25000;function check(){try{const rig=f.contentWindow.preview;if(rig?.ready&&rig.gardenDraw){resolve(rig);return;}if(rig?.error)throw Error(rig.error);}catch(e){reject(e);return;}if(Date.now()>deadline){reject(Error('Companion artwork timed out'));return;}setTimeout(check,60);}check();}).catch(e=>{if(companionThumbFrame===f){f.remove();companionThumbFrame=null;companionReady=null;}return null;});return companionReady;
+ const f=document.createElement('iframe');companionThumbFrame=f;f.title='Companion artwork renderer';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-10000px;top:0;width:240px;height:240px;visibility:hidden;pointer-events:none';f.src='../companion-rig/index.html?garden=1&v=103-native-pet&shell='+encodeURIComponent(introParams.get('shell')||'');document.body.append(f);
+ companionReady=new Promise((resolve,reject)=>{const deadline=Date.now()+25000;function check(){try{const rig=f.contentWindow.preview;if(rig?.ready&&rig.gardenDraw){resolve(rig);return;}if(rig?.error)throw Error(rig.error);}catch(e){reject(e);return;}if(Date.now()>deadline){reject(Error('Companion artwork timed out'));return;}setTimeout(check,60);}check();}).catch(e=>{if(companionThumbFrame===f){companionLoadError=e?.message==='Companion artwork timed out'?'timeout':'load';f.remove();companionThumbFrame=null;companionReady=null;}return null;});return companionReady;
 }
 function stopGardenCompanion(){if(companionGardenTimer){clearTimeout(companionGardenTimer);companionGardenTimer=0;}companionGardenLast=0;}
 function retryGardenDraw(entry){
  if(entry!==companionGardenEntry||!entry.canvas.isConnected||!villageSceneActive||document.hidden||zoomZone||villageMode||companionGardenTimer)return;
  entry.failures=(entry.failures||0)+1;
  if(entry.failures>2)return;
+ // A second failed draw can mean the hidden renderer lost its context.
+ // Rebuild it once and use only the original animation.
+ if(entry.failures===2&&companionThumbFrame){
+  companionThumbFrame.remove();companionThumbFrame=null;companionReady=null;
+ }
+ entry.rect=null;
  companionGardenTimer=setTimeout(()=>{
   companionGardenTimer=0;
   if(entry===companionGardenEntry&&entry.canvas.isConnected)loadGardenCompanion(plot());
@@ -541,43 +548,91 @@ function retryGardenDraw(entry){
 }
 function loadGardenCompanion(p){
  if(!villageSceneActive||document.hidden||zoomZone||villageMode||!p?.companion){stopGardenCompanion();return;}
- const key=companionGardenKey(p),canvas=$('garden').querySelector('canvas[data-garden-companion]');
- if(!canvas)return;
+ const key=companionGardenKey(p),canvas=$('cottagePet')?.querySelector('canvas[data-garden-companion]');
+ if(!canvas){petSignal("missing");return;}
  if(companionGardenEntry?.key!==key||companionGardenEntry.canvas!==canvas){
   stopGardenCompanion();companionGardenEntry={key,canvas,spec:p.companion.species,appearance:{...(p.companion.appearance||{})},snowHits:(arenaCompanionHits[current]||[]).slice(),rect:null,asleep:window.ElfCompanionAsleep(cottageRestKey())};
-  const cached=companionGardenCache.get(key+'|'+companionGardenEntry.asleep);if(cached)canvas.getContext('2d').drawImage(cached,0,0,canvas.width,canvas.height);
+  const cached=companionGardenCache.get(key+'|'+companionGardenEntry.asleep);if(cached)try{canvas.getContext('2d').drawImage(cached,0,0,canvas.width,canvas.height);if(petHasPixels(canvas))showPetCanvas(canvas,true);}catch{petSignal('context');}
  }
  const entry=companionGardenEntry;
  if(entry.pending||companionGardenTimer)return;
  entry.pending=true;
  warmGardenRig().then(rig=>{
   entry.pending=false;
-  if(!rig)return retryGardenDraw(entry);
+  if(!rig){if(entry===companionGardenEntry&&canvas.isConnected){petSignal(!window.HTMLScriptElement?.supports?.('importmap')?'modules':companionLoadError);retryGardenDraw(entry);}return;}
   if(entry!==companionGardenEntry||!canvas.isConnected||!villageSceneActive||document.hidden||zoomZone||villageMode)return;
   try{
-   entry.asleep=window.ElfCompanionAsleep(cottageRestKey());if(!rig.gardenDraw(entry,0,canvas))return retryGardenDraw(entry);
+   entry.asleep=window.ElfCompanionAsleep(cottageRestKey());if(!rig.gardenDraw(entry,0,canvas)||!petHasPixels(canvas)){showPetCanvas(canvas,false);petSignal('blank');return retryGardenDraw(entry);}
+   showPetCanvas(canvas,true);petSignal('ready');
    const cacheKey=key+'|'+entry.asleep;if(!companionGardenCache.has(cacheKey)){const c=document.createElement('canvas');c.width=canvas.width;c.height=canvas.height;c.getContext('2d').drawImage(canvas,0,0);companionGardenCache.set(cacheKey,c);while(companionGardenCache.size>12)companionGardenCache.delete(companionGardenCache.keys().next().value);}
-  }catch(e){return retryGardenDraw(entry);}
-  entry.failures=0;
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  }catch(e){showPetCanvas(canvas,false);petSignal('drawing');return retryGardenDraw(entry);}
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches){entry.failures=0;return;}
   if(companionGardenTimer)return;
-  const tick=()=>{companionGardenTimer=0;if(entry!==companionGardenEntry||!canvas.isConnected||!villageSceneActive||document.hidden||zoomZone||villageMode)return;const now=performance.now();try{const asleep=window.ElfCompanionAsleep(cottageRestKey());if(entry.asleep!==asleep){const was=entry.asleep;entry.asleep=asleep;entry.rect=null;if(was&&!asleep){entry.wakeStart=now;if(entry.snowHits?.length&&villageLoaded){entry.wakeHits=entry.snowHits.slice();entry.wakePending=true;void refreshCompanionSnow(current,true,{deferRender:true}).then(hits=>{if(entry===companionGardenEntry){entry.afterWakeHits=hits;entry.wakePending=false;}}).catch(()=>{if(entry===companionGardenEntry){entry.afterWakeHits=entry.wakeHits;entry.wakePending=false;}});}}}if(entry.wakeStart!=null){entry.wake=(now-entry.wakeStart)/1000;if(entry.wake>=1.45&&entry.wakePending)entry.wake=1.44;if(entry.wake>=1.45){entry.wake=null;entry.wakeStart=null;if(entry.afterWakeHits){entry.snowHits=entry.afterWakeHits;entry.afterWakeHits=null;}entry.wakeHits=null;entry.key=companionGardenKey(plot());}}rig.gardenDraw(entry,(now%6700)/1000,canvas);}catch(e){return;}companionGardenLast=now;companionGardenTimer=setTimeout(tick,Math.max(16,83-(performance.now()-now)));};
+  const tick=()=>{companionGardenTimer=0;if(entry!==companionGardenEntry||!canvas.isConnected||!villageSceneActive||document.hidden||zoomZone||villageMode)return;const now=performance.now();try{const asleep=window.ElfCompanionAsleep(cottageRestKey());if(entry.asleep!==asleep){const was=entry.asleep;entry.asleep=asleep;entry.rect=null;if(was&&!asleep){entry.wakeStart=now;if(entry.snowHits?.length&&villageLoaded){entry.wakeHits=entry.snowHits.slice();entry.wakePending=true;void refreshCompanionSnow(current,true,{deferRender:true}).then(hits=>{if(entry===companionGardenEntry){entry.afterWakeHits=hits;entry.wakePending=false;}}).catch(()=>{if(entry===companionGardenEntry){entry.afterWakeHits=entry.wakeHits;entry.wakePending=false;}});}}}if(entry.wakeStart!=null){entry.wake=(now-entry.wakeStart)/1000;if(entry.wake>=1.45&&entry.wakePending)entry.wake=1.44;if(entry.wake>=1.45){entry.wake=null;entry.wakeStart=null;if(entry.afterWakeHits){entry.snowHits=entry.afterWakeHits;entry.afterWakeHits=null;}entry.wakeHits=null;entry.key=companionGardenKey(plot());}}if(!rig.gardenDraw(entry,(now%6700)/1000,canvas))throw Error('No pose');entry.failures=0;}catch(e){showPetCanvas(canvas,false);petSignal('drawing');return retryGardenDraw(entry);}companionGardenLast=now;companionGardenTimer=setTimeout(tick,Math.max(16,83-(performance.now()-now)));};
   companionGardenTimer=setTimeout(tick,83);
  });
 }
-function gardenCompanionMarkup(mode,interactive){
- const p=plot();if(!p.companion)return '';
- const key=companionGardenKey(p),b=gardenReferenceBoxes.player,m=gardenLayerMatrix('player',mode);
- // World scale is relative to the same elf reference, not a fixed thumbnail box.
+const petSignals=new Set();
+function petSignal(code){
+ if(introView||current!=='me'||!villageLoaded||petSignals.has(code))return;
+ petSignals.add(code);
+ void villageRequest('companionDiagnostic',{p_state:code}).catch(()=>petSignals.delete(code));
+}
+// A native button keeps touch handling independent of SVG canvas compositing.
+function petBox(mode){
+ const p=plot(),b=gardenReferenceBoxes.player,m=gardenLayerMatrix('player',mode);
  const sizes={husky:45,deer:51.75,penguin:40,fox:36,polar:60.75,owl:35,hare:20.25},presets={mini:.78,small:.89,regular:1,large:1.17,giant:1.32},ratios={husky:.43,deer:.66,penguin:.36,fox:.34,polar:.62,owl:.29,hare:.24},spec=p.companion.species,look=p.companion.appearance||{};
- const sizeFactor=Number.isFinite(look.manual)?look.manual/(sizes[spec]||45):presets[look.size]||1;
- const h=b.h*m.sy*(ratios[spec]||.43)*Math.max(.6,Math.min(1.5,sizeFactor)),w=h;
- // Elf preview viewBox is 492 high, with its sole 488 units down.
- const soleY=m.ty+(191+187*488/492)*m.sy;
- const x=b.x*m.sx+m.tx+b.w*m.sx*.17-w,y=soleY-h+1;
- const own=current==='me',clickable=interactive;
- const cached=companionGardenCache.get(key+'|'+window.ElfCompanionAsleep(cottageRestKey()));const art=interactive?'<foreignObject x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" pointer-events="none"><canvas xmlns="http://www.w3.org/1999/xhtml" data-garden-companion="1" width="384" height="384" style="display:block;width:100%;height:100%;pointer-events:none"></canvas></foreignObject>':cached?'<image href="'+cached.toDataURL('image/png')+'" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'" preserveAspectRatio="xMidYMax meet"/>':'';
- return '<g'+(clickable?' class="garden-zone" data-zone="pet" role="button" tabindex="0" aria-label="'+(own?'Edit my companion':'Visit companion')+'"':'')+'>'+art+(clickable?'<rect class="zone-hit" x="'+x+'" y="'+y+'" width="'+w+'" height="'+h+'"/>':'')+'</g>';
+ const factor=Number.isFinite(look.manual)?look.manual/(sizes[spec]||45):presets[look.size]||1;
+ const height=b.h>75&&b.h<245?b.h:187;
+ const h=height*m.sy*(ratios[spec]||.43)*Math.max(.6,Math.min(1.5,factor));
+ const sole=m.ty+(191+187*488/492)*m.sy;
+ const right=b.w>32&&b.w<190?b.x+b.w*.17:140;
+ return {x:right*m.sx+m.tx-h,y:sole-h+1,h};
+}
+function locatePet(box,view,width,height){
+ const [vx,vy,vw,vh]=view,z=Math.min(width/vw,height/vh);
+ const size=Math.min(width,height,Math.max(32,box.h*z)),hit=Math.max(44,size);
+ const x=(box.x-vx)*z+(width-vw*z)/2+box.h*z-size;
+ const y=(box.y-vy)*z+(height-vh*z)/2+box.h*z-size;
+ const valid=Number.isFinite(x+y+hit)&&x>=-2&&y>=-2&&x+size<=width+2&&y+size<=height+2;
+ const w=valid?size:48,t=valid?hit:48;
+ return {size:w,hit:t,left:Math.max(0,Math.min(width-t,valid?x-(t-w)/2:width*.32-24)),top:Math.max(0,Math.min(height-t,valid?y+w-t:height*.9-48)),valid};
+}
+function syncPetLayer(mode,r){
+ const host=$('overview'),p=plot();
+ let button=$('cottagePet');
+ if(!p?.companion){button?.remove();return;}
+ const pos=locatePet(petBox(mode),$('garden').getAttribute('viewBox').split(' ').map(Number),r.width,r.height);
+ if(!pos.valid)petSignal('layout');
+ const key=companionGardenKey(p);
+ if(!button||button.petKey!==key){
+  button?.remove();
+  button=document.createElement('button');button.id='cottagePet';button.type='button';button.dataset.zone='pet';button.petKey=key;
+  button.setAttribute('aria-label',current==='me'?'Edit my companion':'Visit companion');
+  button.style.cssText='all:unset;display:block;position:absolute;z-index:3;cursor:pointer;touch-action:manipulation;box-sizing:border-box;pointer-events:auto';
+  button.innerHTML='<span style="display:block;position:absolute;bottom:0;left:50%;transform:translateX(-50%);pointer-events:none"><canvas data-garden-companion="1" width="384" height="384" style="position:absolute;inset:0;width:100%;height:100%;visibility:hidden"></canvas></span>';
+  button.onclick=e=>{e.stopPropagation();petSignal('care');openZone('pet');};
+  host.append(button);
+  const canvas=button.querySelector('canvas');
+  canvas.addEventListener('contextlost',()=>{if(canvas.isConnected){showPetCanvas(canvas,false);petSignal('context');stopGardenCompanion();}});
+  canvas.addEventListener('contextrestored',()=>{if(canvas.isConnected)updateOverview();});
+  setTimeout(()=>{if(canvas.isConnected&&canvas.style.visibility==='hidden'&&!document.hidden&&!villageMode&&!zoomZone&&villageSceneActive)petSignal('slow');},6000);
+ }
+ Object.assign(button.style,{left:pos.left+'px',top:pos.top+'px',width:pos.hit+'px',height:pos.hit+'px'});
+ button.firstChild.style.width=button.firstChild.style.height=pos.size+'px';
+}
+function showPetCanvas(canvas,visible){
+ canvas.style.visibility=visible?'visible':'hidden';
+}
+function petHasPixels(canvas){
+ const pixels=canvas.getContext('2d').getImageData(0,0,canvas.width,canvas.height).data;
+ for(let i=3;i<pixels.length;i+=64)if(pixels[i]>32)return true;
+ return false;
+}
+function gardenCompanionMarkup(mode,interactive){
+ const p=plot();if(interactive||!p.companion)return '';
+ const {x,y,h}=petBox(mode),cached=companionGardenCache.get(companionGardenKey(p)+'|'+window.ElfCompanionAsleep(cottageRestKey()));
+ return cached?'<image href="'+cached.toDataURL('image/png')+'" x="'+x+'" y="'+y+'" width="'+h+'" height="'+h+'" preserveAspectRatio="xMidYMax meet"/>':'';
 }
 function gardenScene(exclude='',includeSnow=false,interactive=false,mode=gardenDevice()){
  if(!gardenReferenceBoxes)return svg.querySelector('defs').outerHTML+gardenScenery()+gardenObjects(exclude)+(includeSnow?gardenSnow():'')+gardenNoticeboard();
@@ -635,7 +690,7 @@ function updateOverview(){
  if(!gardenReferenceBoxes)return;
  const key=JSON.stringify([gardenArtRevision,current,mode,arenaHits[current]||[],companionGardenKey(plot())]);
  if(key!==lastGardenKey){const markup=prefixSvg(gardenScene('',true,true,mode),'garden-');if(markup!==lastGardenMarkup){garden.innerHTML=markup;lastGardenMarkup=markup;}lastGardenKey=key;}
- if(plot().companion)loadGardenCompanion(plot());else stopGardenCompanion();
+ syncPetLayer(mode,r);if(plot().companion)loadGardenCompanion(plot());else stopGardenCompanion();
 }
 const gardenResize=new ResizeObserver(()=>updateOverview());gardenResize.observe($('overview'));const focusResize=new ResizeObserver(applyFocusCamera);focusResize.observe($('scene'));
 $('garden').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const z=e.target.closest('[data-zone]');if(z){e.preventDefault();if(z.dataset.zone==='newspaper')openGardenNewspaper();else openZone(z.dataset.zone)}}});
@@ -1223,7 +1278,7 @@ window.ElfCompanionGardenView=function(width,height){
 function renderCompanionCare(c){
  const guest=current!=='me',destination=guest?'Cottage':'My Cottage';if(!guest)openPetAward();
  c.replaceChildren();c.style.padding='0';$('title').textContent=guest?'Visit Companion':'My Companion';const back=$('zoomBack');back.hidden=false;back.disabled=false;back.textContent='‹ '+destination;back.setAttribute('aria-label','Back to '+destination);placeShopBack(guest||!hasVillageTab());syncSharedHeroHeight();
- const f=document.createElement('iframe');f.title=guest?'Visit Companion':'My Companion';f.style.cssText='flex:1;min-height:0;width:100%;border:0;background:#f7f1e5';f.src='../companion-rig/index.html?store=1&connected=1&embedded=1&care=1&v=100-award-care&restKey='+encodeURIComponent(cottageRestKey())+(guest?'&guest=1':'');c.append(f);villageStoreFrame=f;
+ const f=document.createElement('iframe');f.title=guest?'Visit Companion':'My Companion';f.style.cssText='flex:1;min-height:0;width:100%;border:0;background:#f7f1e5';f.src='../companion-rig/index.html?store=1&connected=1&embedded=1&care=1&v=100-award-care&shell='+encodeURIComponent(introParams.get('shell')||'')+'&restKey='+encodeURIComponent(cottageRestKey())+(guest?'&guest=1':'');c.append(f);villageStoreFrame=f;
 }
 
 // Compose the hero directly from the same item renderers used in the catalogue.
@@ -1319,6 +1374,11 @@ async function connectVillage(){
    }catch{}
   }
   villageLoaded=true;current="me";render();
+  if(!state.plots.me.companion&&store.companionId&&!introView){
+   petSignal('missing');
+   const owner=state.plots.me,serial=petWriteSerial;
+   void villageRequest('store').then(data=>{if(serial===petWriteSerial)reconcileCottagePet(data,serial,owner);}).catch(()=>{});
+  }
  if(introView){
   if(introView==="cottage"||introView==="tree"||introView==="gifts"){visit("me");if(introView==="tree")openTree();if(introView==="gifts"){updateGiftRows(villageIntroData("giftInbox"));giftPanelOpen=true;giftPanel.hidden=false;paintGiftInbox();}}
   else if(introView==="shop")showVillage("shop");
