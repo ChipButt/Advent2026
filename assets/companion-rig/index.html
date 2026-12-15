@@ -879,9 +879,10 @@ function applyResidentPose(pose='sleep'){
  if(!items){const clip=bird?birdClips.find(c=>c.name===pose):get(pose);if(!clip)return ()=>{};const model=bird?birdRoot:root;items=[];for(const track of clip.tracks){if(!/\.(?:position|quaternion|scale)$/.test(track.name))continue;const binding=T.PropertyBinding.create(model,track.name);binding.bind();const value=track.createInterpolant().evaluate(Math.max(0,clip.duration*(pose==='sleep'?.7:0))).slice();items.push({binding,value,previous:new Float32Array(value.length)});}sleepPoseBindings.set(key,items);}
  for(const item of items){item.binding.getValue(item.previous,0);item.binding.setValue(item.value,0);}return ()=>{for(const item of items)item.binding.setValue(item.previous,0);};
 }
+let arenaPose=null;
 function drawResidentPose(entry,phase,target){
  let restorePose=null;
- const old={species,compare,size:petScale*100,pos:holder.position.clone(),rot:holder.rotation.y,snow:snowCover,festive,hat:{...hatMotion},elapsed,activeName,thumbOverride,gardenCapture,gardenAtlasDpr,gardenIdleCapture,residentIdleCapture};
+ const old={species,compare,size:petScale*100,pos:holder.position.clone(),rot:holder.rotation.y,snow:snowCover,festive,hat:{...hatMotion},elapsed,activeName,thumbOverride,gardenCapture,gardenAtlasDpr,gardenIdleCapture,residentIdleCapture,arenaPose};
  try{
   species=entry.spec;compare=false;thumbOverride={...blankLook(),...entry.appearance};
   // Use the same fixed camera as the card and preserve its personalised look.
@@ -890,7 +891,9 @@ function drawResidentPose(entry,phase,target){
   petScale=size/100;holder.scale.setScalar(petScale);holder.position.set(0,0,0);holder.rotation.y=0;snowCover=0;festive=thumbOverride.neck!=='none';
   // The garden pet is much smaller than the full-screen companion. Retain a
   // 480px source for its 384px target instead of redrawing a 720px source.
-  gardenCapture=true;gardenAtlasDpr=entry.garden?2:3;gardenIdleCapture=true;residentIdleCapture=!entry.garden&&!entry.asleep;
+  gardenCapture=true;gardenAtlasDpr=entry.arena?1:entry.garden?2:3;gardenIdleCapture=true;residentIdleCapture=entry.arena?entry.arena.hit==null:!entry.garden&&!entry.asleep;
+  arenaPose=entry.arena?{...entry.arena}:null;
+  if(arenaPose?.gaze&&entry.rect){const [x,y,cw,ch]=entry.rect,tw=target.width,th=target.height,z=Math.min((tw-4)/cw,(th-3)/ch),ox=(tw-cw*z)/2,oy=th-ch*z-1;arenaPose.eyeTarget={x:(x+(arenaPose.gaze.x*tw-ox)/z)/gardenAtlasDpr,y:(y+(arenaPose.gaze.y*th-oy)/z)/gardenAtlasDpr};}
   function bounds(){
    const w=canvas2d.width,h=canvas2d.height,px=ctx.getImageData(0,0,w,h).data;let x0=w,y0=h,x1=-1,y1=-1;
    for(let y=0;y<h;y++)for(let x=0;x<w;x++)if(px[(y*w+x)*4+3]>40){x0=Math.min(x0,x);y0=Math.min(y0,y);x1=Math.max(x1,x);y1=Math.max(y1,y);}
@@ -905,7 +908,7 @@ function drawResidentPose(entry,phase,target){
    activeName='idle';elapsed=0;const undo=applyResidentPose('idle');
    try{artFrame();entry.awakeRect=bounds();}finally{undo();}
   }
-  activeName=entry.asleep?'sleep':'idle';elapsed=entry.asleep?2+phase:phase;
+  activeName=entry.asleep?'sleep':arenaPose?.hit!=null?'hit':'idle';elapsed=entry.asleep?2+phase:arenaPose?.hit!=null?0.30+arenaPose.hit:phase;
   if(entry.asleep)restorePose=applyResidentPose('sleep');
   artFrame();
   if(!entry.rect){
@@ -927,7 +930,7 @@ function drawResidentPose(entry,phase,target){
  }finally{
   restorePose?.();species=old.species;compare=old.compare;petScale=old.size/100;holder.scale.setScalar(petScale);holder.position.copy(old.pos);holder.rotation.y=old.rot;
   snowCover=old.snow;festive=old.festive;Object.assign(hatMotion,old.hat);elapsed=old.elapsed;activeName=old.activeName;
-  thumbOverride=old.thumbOverride;gardenCapture=old.gardenCapture;gardenAtlasDpr=old.gardenAtlasDpr;gardenIdleCapture=old.gardenIdleCapture;residentIdleCapture=old.residentIdleCapture;
+  thumbOverride=old.thumbOverride;gardenCapture=old.gardenCapture;gardenAtlasDpr=old.gardenAtlasDpr;gardenIdleCapture=old.gardenIdleCapture;residentIdleCapture=old.residentIdleCapture;arenaPose=old.arenaPose;
  }
 }
 // Use the original close-up sleep effect in every companion preview.
@@ -1353,6 +1356,7 @@ const birdHatTop=['santa','beanie','bobble'].includes(custom.dress)?-58:custom.d
 const birdPlay=playMotion&&isBird()?birdPlayGeometry(species,elapsed,h,ps,baseX,groundY,birdHatTop):null;
 const birdBall=birdPlay?birdPlayBall(species,elapsed,w,h,ps,baseX,groundY,birdHatTop):null;
 if(playMotion){if(birdBall)playEyeTarget=birdBall;else if(window.playPose?.species===species)playEyeTarget=window.playPose;else playEyeTarget={x:-10,y:groundY};}
+if(arenaPose?.eyeTarget)playEyeTarget=arenaPose.eyeTarget;
 
 const earScale=({small:.76,regular:1,large:1.28})[custom.ears]||1;
 const coatWidth=custom.texture==='fluffy'?1.12:custom.texture==='shaggy'?1.20:custom.texture==='neat'?.97:1;
@@ -1575,14 +1579,14 @@ const idleJoy=!quietIdle&&resting&&activeName==='idle'?env(4.5,4.85,5.25,5.6):0;
 const happy=activeName==='assist'||activeName==='jump'||activeName==='play';
 const smiling=happy||delight>.24||idleJoy>.4;
 const wag=residentIdleCapture?.19*Math.sin(cycle*3):petting?delight*Math.sin(t*17):happy?.5*Math.sin(t*9):idleJoy*.4*Math.sin(t*8);
-const reactionLean=birdPlay?birdPlay.lean:struck?-.13*flinch+.045*surprise*Math.sin((t-.5)*15):petting?.052*delight*Math.sin(t*5):0;
+const reactionLean=arenaPose&&struck?(arenaPose.side||1)*(arenaPose.head?.055:.17)*flinch:birdPlay?birdPlay.lean:struck?-.13*flinch+.045*surprise*Math.sin((t-.5)*15):petting?.052*delight*Math.sin(t*5):0;
 let blink=Math.max(pulse(phase,1.3,.14),pulse(phase,4.15,.16),pulse(phase,4.46,.10));
 const openness=playMotion&&playMotion.scrunch>.01?Math.max(.025,.78*(1-playMotion.scrunch)):sleeping?0:grumpy?.22+.22*smooth(.7,1.25):shaking?Math.max(.07,1-shakeEnv*1.3):struck?Math.max(.035,(1+.14*surprise-.96*flinch)*(1-blink*.65)):petting?Math.max(.035,1-delight*1.22):Math.max(.05,(happy?.78:1-idleJoy*.75)*(1-blink));
 const gaze=residentIdleCapture?1.3*Math.sin(cycle):quietIdle?.55*Math.sin(cycle):struck?3.0*(1-smooth(.25,.55))-.9*pout:petting?Math.sin(t*4)*.6:activeName==='idle_alt'?Math.sin(t*2.5)*2.5:resting?Math.sin(t*.95)*1.25:0;
 const browRaise=playMotion&&playMotion.scrunch>.01?-2.4*playMotion.scrunch:grumpy?-2.5*pout:calling?2.4:happy?2.0:struck?4.1*surprise-2.0*flinch+1.4*pout:petting?1.1*delight:activeName==='idle_alt'?1.1*Math.sin(t*2.5):0;
 const earFlick=(side)=>{if(residentIdleCapture)return .065*Math.sin(cycle+(side===1?0:1.7))+.14*pulse((phase+(side===1?0:2.1))%6.7,2.1,.48);if(quietIdle)return .012*Math.sin(cycle+(side===1?0:1.7));const k=(t+(side===1?0:1.85))%4.9;const twitch=pulse(k,1.8,.42)*.24-pulse(k,2.04,.21)*.12;const sway=Math.sin(t*1.8+(side===1?0:1.7))*.027;return grumpy?-.24*pout:shaking?.30*shakeWave(side===1?.9:2.1):sleeping?-.20+sway:struck?-.38*flinch+.12*surprise*Math.sin(t*18+side):petting?-.11*delight+.14*delight*Math.sin(t*8+side):calling?.15*Math.sin(t*5)+.10:eating?-.08+Math.sin(t*5)*.045:happy?.11*Math.sin(t*5+side):twitch+sway+(activeName==='idle_alt'?.10*Math.sin(t*2.4+side):0);};
 const mouthAmount=playMotion?(isBird()?.12+.18*playMotion.flutter:t<playMotion.q.catchAt?.36:t<playMotion.q.releaseAt?.08:.42):sleeping?0:eating?(t<.42?.04:.18+.72*(.5+.5*Math.sin((t-.42)*12))):calling?.25+.75*Math.pow(Math.max(0,Math.sin(t*4.1)),.65):struck?.72*surprise:petting?.50*delight:happy?.30+.12*Math.sin(t*4):idleJoy*.34;
-const tilt=playMotion?(birdPlay?birdPlay.tilt:.16*playMotion.dip+.28*playMotion.shake-.38*playMotion.flick):residentIdleCapture?.045*Math.sin(cycle):quietIdle?.012*Math.sin(cycle):shaking?.19*shakeWave(.6):struck?-.085*flinch+.075*surprise:petting?.09*delight*Math.sin(t*3.8):resting?.055*Math.sin(t*1.1)+(activeName==='idle_alt'?.10*Math.sin(t*1.7):0):calling?.065*Math.sin(t*3):0;
+const tilt=arenaPose?(struck?(arenaPose.side||1)*(arenaPose.head?.25:.09)*flinch:.065*Math.sin(cycle)+.035*Math.sin(cycle*2)):playMotion?(birdPlay?birdPlay.tilt:.16*playMotion.dip+.28*playMotion.shake-.38*playMotion.flick):residentIdleCapture?.045*Math.sin(cycle):quietIdle?.012*Math.sin(cycle):shaking?.19*shakeWave(.6):struck?-.085*flinch+.075*surprise:petting?.09*delight*Math.sin(t*3.8):resting?.055*Math.sin(t*1.1)+(activeName==='idle_alt'?.10*Math.sin(t*1.7):0):calling?.065*Math.sin(t*3):0;
 const expression=playMotion&&playMotion.scrunch>.5?'play-scrunch':grumpy?'grumpy':struck?(t<.24?'anticipating':t<.56?'flinch':t<1.05?'surprised':t<1.75?'pout':'recover'):petting?(delight>.3?'contented':'greeting'):smiling?'happy':sleeping?'sleepy':'relaxed';
 function pivot(x,y,a,fn){ctx.save();ctx.translate(x,y);ctx.rotate(a);ctx.translate(-x,-y);fn();ctx.restore();}
 function drawLashes(x,y,r,open,stroke){
@@ -1603,7 +1607,7 @@ function treatPosition(x,y,side,t){
 function faceEye(x,y,r,palette,stroke){palette=eyeOptions[x<0?custom.eyeR:custom.eyeL]||palette;
  if(delight>.04||idleJoy>.1){ctx.save();ctx.globalAlpha=.58*Math.max(delight,idleJoy);ellipse(x*1.42,y+14,5,2.7,'#eaa49d',null);ctx.restore();}
  const open=struck&&t>.65&&t<.94&&x<0?Math.max(.1,openness*(.6+.4*smooth(.65,.94))):openness;
- if(playMotion&&playMotion.scrunch>.68){const sign=x<0?-1:1;path('M'+(x-r)+' '+(y-2)+' L'+(x+sign*2)+' '+(y+1)+' L'+(x+r)+' '+(y-3)+' M'+(x+sign*2)+' '+(y+1)+' l'+(-sign*3)+' 3',null,stroke,1.9);drawLashes(x,y,r,0,stroke);return;}
+ if((arenaPose&&struck&&flinch>.55)||(playMotion&&playMotion.scrunch>.68)){const sign=x<0?-1:1;path('M'+(x-r)+' '+(y-2)+' L'+(x+sign*2)+' '+(y+1)+' L'+(x+r)+' '+(y-3)+' M'+(x+sign*2)+' '+(y+1)+' l'+(-sign*3)+' 3',null,stroke,1.9);drawLashes(x,y,r,0,stroke);return;}
  if(open<.18){path('M'+(x-r)+' '+y+' Q'+x+' '+(y+(smiling?-7:flinch>0?2.5:3.4))+' '+(x+r)+' '+y,null,stroke,1.8);if(smiling)path('M'+(x-r)+' '+y+' l-1.8 1.8 M'+(x+r)+' '+y+' l1.8 1.8',null,stroke,1.05);drawLashes(x,y,r,open,stroke);return;}
  let eyeDX=gaze,eyeDY=0;if(eating&&t<2.05){const mouthX=profile&&!isBird()?species==='deer'?32:34:0,mouthY=isBird()?17:species==='deer'?21:species==='husky'?19:20;const target=treatPosition(mouthX,mouthY,profile?1:-1,t),dx=target.x-x,dy=target.y-y,mag=Math.max(12,Math.hypot(dx,dy));eyeDX=dx/mag*r*.52;eyeDY=dy/mag*r*.58;}else if(playEyeTarget){const m=ctx.getTransform(),det=m.a*m.d-m.b*m.c;if(Math.abs(det)>.00001){const dx=playEyeTarget.x*dpr-(m.a*x+m.c*y+m.e),dy=playEyeTarget.y*dpr-(m.b*x+m.d*y+m.f),lx=(m.d*dx-m.c*dy)/det,ly=(-m.b*dx+m.a*dy)/det,mag=Math.max(12,Math.hypot(lx,ly));eyeDX=lx/mag*r*.52;eyeDY=ly/mag*r*.58;}}
  ctx.save();ctx.translate(x,y);ctx.scale(1,open);ctx.translate(-x,-y);ellipse(x,y,r+1.6,r+2.5,'#fefcf8',stroke,1.2);ctx.save();ctx.beginPath();ctx.ellipse(x,y,r+.8,r+1.8,0,0,Math.PI*2);ctx.clip();

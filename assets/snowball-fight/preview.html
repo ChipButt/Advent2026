@@ -10,6 +10,7 @@ html.village-arena main{padding:0;gap:0;justify-content:center;background:#edf7f
 html.village-arena header{display:none!important}
 html.village-arena #arena{width:min(100%,calc((100dvh - 22px)*.75));max-height:calc(100dvh - 22px);flex:0 0 auto;border-radius:0;border:0}
 html.village-arena .fightStatus{min-height:0;height:22px;margin:0;padding:2px 6px;line-height:18px;text-align:center}
+@media(orientation:portrait){html.village-arena #arena{width:100%;height:100%;max-height:none;aspect-ratio:auto;flex:1 1 0}}
 </style></head><body><main><header><div><small>ELFLYMPICS</small><b>Snowball Fight</b></div><div class="wallet"><img class="ball" src="../elflympics-ui/snowball-icon.png" alt=""><span id="wallet">5</span></div></header><section class="selector" aria-label="Choose competitor"><div class="selectorHead"><div><strong id="selectedName">Choose an elf</strong> <small id="competitorCount"></small></div><button id="findCompetitor" class="secondary" type="button" aria-label="Search all competitors"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg> Find elf</button></div><div class="selectorRow"><button id="rosterPrev" class="rosterArrow" aria-label="Previous competitors">‹</button><div id="roster" aria-label="Scroll through competitors"></div><button id="rosterNext" class="rosterArrow" aria-label="Next competitors">›</button></div></section><div id="arena" tabindex="0" aria-label="Swipe the snowball towards the elf">
 <svg class="scene" viewBox="0 0 360 480" preserveAspectRatio="none"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a0cce3"/><stop offset="1" stop-color="#eef8fc"/></linearGradient><g id="tree"><path d="M-4 0H4V22H-4Z" fill="#786250"/><path d="M0 -87L-28 -44H-15L-35 -19H-20L-43 7H43L20 -19H35L15 -44H28Z" fill="#3a7461"/><path d="M0 -87L-15 -64L0 -70L15 -64ZM0 -50L-23 -27L-7 -34L13 -30L23 -27ZM0 -23L-34 -1L-12 -8L8 -5L34 -1Z" fill="#f3fbfc"/></g></defs><rect width="360" height="410" fill="url(#sky)"/><path d="M0 140L65 63 128 135 214 45 300 126 360 82V190H0Z" fill="#88adc3"/><path d="M30 105L65 63 104 105 76 95 63 106 51 95ZM165 96L214 45 259 87 230 78 211 94 198 80Z" fill="#f1f9fc"/><path d="M0 167Q90 139 180 167T360 155V480H0Z" fill="#edf7fa"/><g><use href="#tree" transform="translate(25 173) scale(.85)"/><use href="#tree" transform="translate(335 167) scale(.74)"/><use href="#tree" transform="translate(88 145) scale(.42)"/><use href="#tree" transform="translate(282 148) scale(.44)"/></g><path d="M0 243Q90 221 180 235T360 230M0 324Q95 300 180 318T360 310M0 401Q90 380 180 394T360 388" stroke="#c1dce8" stroke-width="2" fill="none"/><path d="M0 453Q180 432 360 453V480H0Z" fill="#fff"/><g fill="#fff" opacity=".8"><circle cx="43" cy="48" r="2"/><circle cx="290" cy="38" r="2"/><circle cx="158" cy="76" r="2.5"/><circle cx="230" cy="117" r="2"/></g></svg>
 <div id="elf" class="elf"></div><canvas id="arenaCompanion" class="elf" aria-hidden="true" style="visibility:hidden"></canvas><svg class="wallLayer" viewBox="0 0 360 480" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="wallFace" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#f6fcff"/><stop offset=".55" stop-color="#d8eaf3"/><stop offset="1" stop-color="#b4d1e3"/></linearGradient><radialGradient id="wallMound" cx=".36" cy=".22" r=".85"><stop stop-color="#fff"/><stop offset=".53" stop-color="#eaf6fc"/><stop offset="1" stop-color="#b8d4e4"/></radialGradient><linearGradient id="wallSide" x1="0" x2="1"><stop stop-color="#d5e8f1"/><stop offset="1" stop-color="#a6c8dc"/></linearGradient></defs><g id="walls"></g></svg><svg class="fx" style="z-index:5" viewBox="0 0 360 480" preserveAspectRatio="none"><path id="trail" d="" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-dasharray="5 6"/><g id="launch" class="launch" transform="translate(180 432)"><ellipse cy="16" rx="24" ry="6" fill="#7ea1b7" opacity=".27"/><image href="../elflympics-ui/snowball-icon.png" x="-25" y="-25" width="50" height="50" preserveAspectRatio="xMidYMid meet"/></g><g id="projectile" visibility="hidden"><image href="../elflympics-ui/snowball-icon.png" x="-12" y="-12" width="24" height="24" preserveAspectRatio="xMidYMid meet"/></g><g id="burst"></g><g id="shots"></g><g id="aimReticle" visibility="hidden" opacity=".66" pointer-events="none" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"><circle r="8"/><path d="M-12 0h4 M8 0h4 M0 -12v4 M0 8v4"/></g><g fill="none" stroke="#315e70" stroke-width="1.15" stroke-linecap="round"><circle r="8"/><path d="M-12 0h4 M8 0h4 M0 -12v4 M0 8v4"/></g><circle r="1" fill="#315e70"/></g></svg><div id="inputSurface" aria-label="Drag and release to throw"></div></div>
@@ -26,27 +27,30 @@ if(document.documentElement.classList.contains('village-arena')&&typeof init.bac
 const roster=init.roster.map(p=>{const splats=Array.isArray(init.hits?.[p.id])?init.hits[p.id].slice(-60):[];return {id:p.id,name:String(p.name),cfg:p.cfg||{},flag:p.flag||null,snow:splats.length,splats};});const recentSenders=(Array.isArray(init.recentIds)?init.recentIds:[]).map(id=>roster.findIndex(p=>p.id===id)).filter(i=>i>=0);let masksReady=false;let currentPose=0,currentWall=-1,loadingSelection=false;
 let selected=recentSenders[0]??0,wallet=Number.isSafeInteger(init.balance)?Math.max(0,init.balance):5,target,gesture=null;
 const origin={x:180,y:432};let activeShots=0,throwCount=0,hitCount=0;
-let arenaPet=null;
+let arenaPet=null,arenaGaze=null;
 async function loadArenaPet(d){
  if(!document.documentElement.classList.contains('village-arena')||!init.companion||d.species!==init.companion.species||typeof d.art!=='string'||!d.art.startsWith('data:image/png;base64,'))return;
  const img=new Image();img.src=d.art;await img.decode();
  const art=makeCanvas(img.naturalWidth,img.naturalHeight),c=art.getContext('2d',{willReadFrequently:true});c.drawImage(img,0,0);
  const pixels=c.getImageData(0,0,art.width,art.height).data,canvas=$('arenaCompanion');canvas.width=art.width;canvas.height=art.height;
- arenaPet={art,pixels,canvas,species:d.species,splats:Array.isArray(init.companionHits)?init.companionHits.filter(q=>q.part==='companion').slice(-60):[],reactionUntil:0};
+ const frame=makeCanvas(art.width,art.height);frame.getContext('2d',{willReadFrequently:true});arenaPet={art,pixels,staticPixels:pixels,canvas,species:d.species,splats:Array.isArray(init.companionHits)?init.companionHits.filter(q=>q.part==='companion').slice(-60):[],reaction:null,lastDraw:0,frame,snow:null,maskedSnow:makeCanvas(art.width,art.height)};
  paintArenaPet();
 }
 window.addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='elf-village-arena-companion')loadArenaPet(e.data).catch(()=>{});});
-function paintArenaPet(){
+function paintArenaPet(q=null,now=performance.now()){
  if(!arenaPet)return;
  const p=arenaPet,c=p.canvas.getContext('2d'),w=p.canvas.width,h=p.canvas.height;
- c.clearRect(0,0,w,h);c.drawImage(p.art,0,0);
- const snow=makeCanvas(w,h),sc=snow.getContext('2d');
+ const reaction=p.reaction&&now-p.reaction.start<620?p.reaction:null;
+ let art=p.art;p.pixels=p.staticPixels;if(q){const point=arenaGaze||origin;try{if(parent.drawVillageArenaPet?.(p.frame,{phase:(now%6700)/1000,hit:reaction?(now-reaction.start)/1000:null,side:reaction?.side,head:reaction?.head,gaze:{x:(point.x-q.x+q.w/2)/q.w,y:(point.y-q.foot+q.h)/q.h}})){art=p.frame;p.pixels=p.frame.getContext('2d').getImageData(0,0,w,h).data;}}catch(e){/* static artwork remains usable */}}
+ c.clearRect(0,0,w,h);c.drawImage(art,0,0);
+ if(!p.snow){const snow=makeCanvas(w,h),sc=snow.getContext('2d');
  for(const hit of p.splats){
   const x=hit.x/320*w,y=hit.y/492*h,random=rng(hit.seed),radius=Math.max(6,Math.min(w,h)*.12);
   sc.fillStyle='#f7fcff';sc.strokeStyle='#b1d3e2';sc.lineWidth=Math.max(1,radius*.055);
   for(let i=0;i<9;i++){const a=random()*Math.PI*2,r=random()*radius*.65,sz=radius*(.2+random()*.35);sc.beginPath();sc.ellipse(x+Math.cos(a)*r,y+Math.sin(a)*r,sz,sz*.72,a,0,Math.PI*2);sc.fill();sc.stroke();}
  }
- sc.globalCompositeOperation='destination-in';sc.drawImage(p.art,0,0);c.drawImage(snow,0,0);
+ p.snow=snow;}
+ const sc=p.maskedSnow.getContext('2d');sc.globalCompositeOperation='source-over';sc.clearRect(0,0,w,h);sc.drawImage(p.snow,0,0);sc.globalCompositeOperation='destination-in';sc.drawImage(art,0,0);sc.globalCompositeOperation='source-over';c.drawImage(p.maskedSnow,0,0);
 }
 const live=init.live===true&&!tutorial;const readOnly=init.readOnly===true&&!tutorial;
 const pendingShotRequests=new Map();
@@ -315,18 +319,19 @@ function arenaPetAt(t,now){
  const index=(elf.wall+1)%WALLS.length,w=WALLS[index],p=arenaPet;
  const ratio={husky:.55,deer:.74,penguin:.46,fox:.48,polar:.68,owl:.43,hare:.38}[p.species]||.50;
  const height=Math.min(w.h*ratio,w.width*.85*p.art.height/p.art.width),width=height*p.art.width/p.art.height;
- const foot=w.top+height*(1.06-.90*elf.rise);
+ const idleDip=elf.rise>.97?height*.035*Math.pow(Math.max(0,Math.sin(now/550)),4):0;const foot=w.top+height*(1.06-.90*elf.rise)+idleDip;
  return {wall:index,x:w.x,foot,h:height,w:width,visible:true};
 }
 function positionArenaPet(now){
  if(!arenaPet)return;
  const q=target&&arenaPetAt(target,now),el=arenaPet.canvas;
- if(!q){el.style.visibility='hidden';return;}
+ if(!q||document.hidden){el.style.visibility='hidden';return;}
+ const interval=arenaPet.reaction&&now-arenaPet.reaction.start<620?50:83;if(now-arenaPet.lastDraw>=interval){arenaPet.lastDraw=now;paintArenaPet(q,now);}
  el.style.visibility='visible';el.style.left=q.x/360*100+'%';el.style.top=q.foot/480*100+'%';el.style.width=q.w/360*100+'%';el.style.height=q.h/480*100+'%';
  const w=WALLS[q.wall],points=['0% 0%','100% 0%'];
  for(let j=24;j>=0;j--){const u=j/24,x=q.x-q.w/2+q.w*u,y=clamp((crest(w,x)-(q.foot-q.h))/q.h*100,0,100);points.push((u*100).toFixed(2)+'% '+y.toFixed(2)+'%');}
  el.style.clipPath='polygon('+points.join(',')+')';
- el.style.rotate=now<arenaPet.reactionUntil?(Math.sin((arenaPet.reactionUntil-now)/35)*4*(arenaPet.reactionUntil-now)/420)+'deg':'0deg';
+ el.style.rotate='0deg';
 }
 function arenaPetHit(t,ball,now){
  const q=arenaPetAt(t,now);if(!q||ball.y>=crest(WALLS[q.wall],ball.x))return null;
@@ -391,7 +396,7 @@ async function launch(v){
  let arrived=false;
  function frame(now){
   const u=clamp((now-start)/duration,0,1),pt=flightPoint(landing,u),scale=1.8-1.40*u;
-  ball.setAttribute("transform","translate("+pt.x+" "+pt.y+") scale("+scale+")");
+  arenaGaze=pt;ball.setAttribute("transform","translate("+pt.x+" "+pt.y+") scale("+scale+")");
   if(u<1){requestAnimationFrame(frame);return;}
   if(arrived)return;arrived=true;
   const elfContact=hitAt(shotTarget,roster[shotPlayer],landing,now),petContact=arenaPetHit(shotTarget,landing,now);const contact=petContact&&(!elfContact||petContact.wall>elfContact.wall)?petContact:elfContact;
@@ -400,7 +405,7 @@ async function launch(v){
   if(contact)ball.setAttribute("transform","translate("+where.x+" "+where.y+") scale(.40)");
   // Render the ball at the contact point before switching to the splat.
   requestAnimationFrame(async impactNow=>{
-   ball.remove();
+   ball.remove();arenaGaze=null;
    const spot=contact?(contactPoint(shotTarget,contact,impactNow)||where):where;
    let landed=!!contact,confirmed=null;
    if(live){
@@ -413,7 +418,7 @@ async function launch(v){
  }requestAnimationFrame(frame);
 }
 function cancelGesture(message){
- const was=gesture;gesture=null;$("aimReticle").setAttribute("visibility","hidden");$("arena").classList.remove("flicking");$("trail").setAttribute("d","");$("launch").setAttribute("transform","translate(180 432)");
+ const was=gesture;gesture=null;arenaGaze=null;$("aimReticle").setAttribute("visibility","hidden");$("arena").classList.remove("flicking");$("trail").setAttribute("d","");$("launch").setAttribute("transform","translate(180 432)");
  if(was&&message)setStatus("");
 }
 function startGesture(e,id){
@@ -435,7 +440,7 @@ function moveGesture(e,id){
  // Coalesced points provide accurate velocity for fast mobile flicks.
  let points=[];try{points=e.getCoalescedEvents?.()||[];}catch(_){}
  for(const item of points)appendSample(point(item,g.rect));
- const p=point(e,g.rect);appendSample(p);updateAimReticle(g,p);
+ const p=point(e,g.rect);appendSample(p);updateAimReticle(g,p);arenaGaze=p;
  const first=g.samples[0],dx=p.x-first.x,dy=p.y-first.y,len=Math.hypot(dx,dy),n=Math.min(1,48/Math.max(1,len));
  $("trail").setAttribute("d","M"+origin.x+" "+origin.y+"L"+(origin.x+dx*n)+" "+(origin.y+dy*n));
  $("launch").setAttribute("transform","translate("+(origin.x+dx*n*.32)+" "+(origin.y+Math.min(0,dy*n*.32))+")");
@@ -472,7 +477,7 @@ window.addEventListener("blur",()=>cancelGesture("Swipe interrupted. No snowball
 document.addEventListener("visibilitychange",()=>{if(document.hidden)cancelGesture();});
 function impact(result,x,y,player){
  const p=roster[player];if(result.hit){
-  hitCount++;if(result.contact?.companion&&arenaPet){arenaPet.splats.push(result.confirmed||arenaPetHitData(result.contact));arenaPet.splats=arenaPet.splats.slice(-60);arenaPet.reactionUntil=performance.now()+420;paintArenaPet();setStatus('Companion hit!');}else{
+  hitCount++;if(result.contact?.companion&&arenaPet){arenaPet.splats.push(result.confirmed||arenaPetHitData(result.contact));arenaPet.splats=arenaPet.splats.slice(-60);arenaPet.reaction={start:performance.now(),side:result.contact.x<160?1:-1,head:result.contact.y<235};arenaPet.snow=null;arenaPet.lastDraw=0;positionArenaPet(performance.now());setStatus('Companion hit!');}else{
   const part=addSnow(p,result.contact,result.confirmed);
   if(player===selected){
    const start=performance.now(),side=result.contact.x<MW/2?1:-1,pose=part==="head"?(side===1?7:8):part==="arm"?9:part==="left"?10:(side===1?11:12);
