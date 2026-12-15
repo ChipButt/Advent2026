@@ -998,7 +998,42 @@ window.addEventListener('message',e=>{if(e.source===parent&&e.origin===location.
 
 function makeInfo(parent,name,detail,price){const box=document.createElement('div');box.className='card-info';const title=document.createElement('strong');title.textContent=name;const sub=document.createElement('small');sub.textContent=detail;box.append(title,sub);if(price!==null){const p=document.createElement('div');p.className='card-price';const im=document.createElement('img');im.src='../elflympics-ui/snowball-icon.png';im.alt='Snowballs';p.append(im,document.createTextNode(String(price)));box.append(p);}parent.append(box);return box;}
 function shopNote(parent,txt,cls='shop-sub'){const p=document.createElement('p');p.className=cls;p.textContent=txt;parent.append(p);}
-async function refreshResidents(){if(!storeReady||storeBusy||storeTab!=='adopt')return;storeBusy=true;try{await lookWrites;applyStoreState(await storeRequest('store'),true);if(selectedResident&&!residents.some(r=>r.id===selectedResident.id))selectedResident=null;}catch(e){storeMessage=e.message;}finally{storeBusy=false;renderStore();}}
+async function refreshResidents(){
+ if(!storeReady||storeBusy||storeTab!=='adopt')return false;
+ storeBusy=true;
+ try{
+  await lookWrites;
+  applyStoreState(await storeRequest('store'),true);
+  if(selectedResident&&!residents.some(r=>r.id===selectedResident.id)){
+   selectedResident=null;
+   if(pendingStore?.type==='adopt')pendingStore=null;
+   storeMessage='The selection has changed. Choose a new companion.';
+  }
+  return true;
+ }catch(e){storeMessage=e.message;return false;}
+ finally{storeBusy=false;renderStore();}
+}
+function startHourlyArrivals(){
+ if(!connectedMode||careMode||suppliesMode)return;
+ const hour=3600000;
+ let last=Math.floor(Date.now()/hour),timer=0,loading=false;
+ async function check(){
+  clearTimeout(timer);
+  if(document.hidden||!parentSceneActive||loading)return;
+  const slot=Math.floor(Date.now()/hour);
+  if(slot!==last){
+   loading=true;
+   try{if(await refreshResidents())last=slot;}finally{loading=false;}
+  }
+  if(!document.hidden&&parentSceneActive)timer=setTimeout(check,last===Math.floor(Date.now()/hour)?hour-Date.now()%hour+1200:storeBusy?2000:15000);
+ }
+ document.addEventListener('visibilitychange',check);
+ window.addEventListener('pageshow',check);
+ window.addEventListener('message',e=>{
+  if(e.source===parent&&e.origin===location.origin&&e.data?.type==='elf-companion-visibility')void check();
+ });
+ void check();
+}
 function renderConnectedStore(){
  clearResidentCards();
  if(careMode)storeTab='mine';else if(suppliesMode)storeTab='supplies';else storeTab='adopt';
@@ -2105,6 +2140,7 @@ ctx.restore();window.assistPose={spinning,frontAssist,heading,profile,rearView,t
 setArtwork('2d');$('#fur-options').hidden=true;
 
 let parentSceneActive=true,frameCarry=0;window.addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='elf-companion-visibility'){parentSceneActive=e.data.active===true;frameCarry=0;}});
+startHourlyArrivals();
 const clock=new T.Clock();if(!gardenCaptureMode)renderer.setAnimationLoop(()=>{const raw=clock.getDelta();if(light2D&&(document.hidden||!parentSceneActive||!storeReady||document.body.classList.contains('shop-catalogue')||stage.clientWidth<1||stage.clientHeight<1)){frameCarry=0;return;}if(light2D){frameCarry+=raw;const target=activeName==='idle'?1/24:1/30;if(frameCarry<target-.002)return;}const dt=Math.min(light2D?.12:.05,light2D?frameCarry:raw);frameCarry=0;syncRestControls();elapsed+=dt;if((!light2D||!isBird())&&!(activeName==='play'&&!isBird()))mixer.update(dt);if(!light2D||isBird())birdMixer.update(dt);if(activeName==='hit'&&elapsed>=.27&&!careMode)snowCover=1;if(activeName==='hit'&&elapsed>=2.15)play('idle');if(activeName==='pet'&&elapsed>=2.85){if(careMode){snowCover=0;snowFadeHits=[];}play('idle');}if(activeName==='grumpy'&&elapsed>=1.3){if(careMode&&careSnow&&!careSnowBusy)void clearCareSnow('wake_shake');else if(!careSnowBusy)play('wake_shake');}if(activeName==='wake_shake'&&elapsed>=1.45){const pending=pendingWakeInteraction;pendingWakeInteraction=null;snowFadeHits=[];play('idle');if(pending&&pending.key===interactionKey()&&pending.kind!=='shake')doInteraction(pending.kind,pending.care);}if(activeName==='play'&&elapsed>=playSequenceFor(species).end)play('idle');if(careMode&&['eat','jump','call','idle_alt','sit'].includes(activeName)&&elapsed>=2.5)play('idle');if(connectedMode&&(careMode||selectedResident)&&companionAsleep(interactionKey())&&activeName==='idle')play('sleep');if(connectedMode&&selectedResident&&storeTab==='adopt'){if(activeName==='eat'&&elapsed>=2.5)play('idle');if(['jump','call','idle_alt','assist'].includes(activeName)&&elapsed>=2.4)play('idle');if(activeName==='sit'&&elapsed>=2.5)play('idle');if(activeName==='idle'&&elapsed>=nextExcitement){const choices=['idle_alt','call'];play(choices[(meetingCycle++)%choices.length]);nextExcitement=2.1+(meetingCycle%3)*.65;}}if(activeName==='shake'&&elapsed>=1.45){snowCover=0;snowFadeHits=[];play('idle');}if(activeName==='walk'||activeName==='run'){let speed=activeName==='run'?1.6:.68;const t=elapsed*speed;holder.position.x=(compare?.68:0)+(compare?.16:.60)*Math.sin(t);holder.position.z=.25*Math.cos(t);holder.rotation.y=Math.atan2(.75*Math.cos(t),-.25*Math.sin(t));}if(!light2D)controls.update();if(artMode==='2d'){if(!connectedMode||!document.body.classList.contains('shop-catalogue')){if(careMode||selectedResident)fitCareFrame();else artFrame();}}else if(illustrated)outline.render(scene,camera);else renderer.render(scene,camera)});if(!light2D)reskin('silver');selectSpecies('penguin');
 if(connectedMode){
  storeMessage="Connecting to your account…";renderStore();
