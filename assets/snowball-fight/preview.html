@@ -8,7 +8,7 @@ html.village-arena,html.village-arena body{height:100%;overflow:hidden}html.vill
    Recover that vertical space without stretching the hit-test coordinate system. */
 html.village-arena main{padding:0;gap:0;justify-content:center;background:#edf7fa}
 html.village-arena header{display:none!important}
-html.village-arena #arena{width:min(100%,calc((100dvh - 22px)*.75));max-height:calc(100dvh - 22px);flex:0 0 auto;border-radius:0;border:0}
+html.village-arena #arena{width:100%;height:100%;min-height:0;max-height:none;flex:1 1 0;aspect-ratio:auto;border-radius:0;border:0}
 html.village-arena .fightStatus{min-height:0;height:22px;margin:0;padding:2px 6px;line-height:18px;text-align:center}
 @media(orientation:portrait){html.village-arena #arena{width:100%;height:100%;max-height:none;aspect-ratio:auto;flex:1 1 0}}
 </style></head><body><main><header><div><small>ELFLYMPICS</small><b>Snowball Fight</b></div><div class="wallet"><img class="ball" src="../elflympics-ui/snowball-icon.png" alt=""><span id="wallet">5</span></div></header><section class="selector" aria-label="Choose competitor"><div class="selectorHead"><div><strong id="selectedName">Choose an elf</strong> <small id="competitorCount"></small></div><button id="findCompetitor" class="secondary" type="button" aria-label="Search all competitors"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg> Find elf</button></div><div class="selectorRow"><button id="rosterPrev" class="rosterArrow" aria-label="Previous competitors">‹</button><div id="roster" aria-label="Scroll through competitors"></div><button id="rosterNext" class="rosterArrow" aria-label="Next competitors">›</button></div></section><div id="arena" tabindex="0" aria-label="Swipe the snowball towards the elf">
@@ -77,7 +77,7 @@ window.addEventListener("message",e=>{
 function avatar(p,portrait=false){return portrait?ElfAvatar.portrait(p.cfg,p.flag):ElfAvatar.celebration(p.cfg,p.flag,1);}
 // Rasterise the full-body elf without its contact shadow. The same actual
 // silhouette drives collision testing and the accumulated snow layer.
-const MW=320,MH=492;
+const MW=320,MH=492,APAD=document.documentElement.classList.contains('village-arena')?48:0,AMW=MW+APAD*2;
 function makeCanvas(w,h){const c=document.createElement("canvas");c.width=w;c.height=h;return c;}
 // Use the same positive-angle free-arm wave as the approved podium.
  // The other arm (and anything held in it) is never waved.
@@ -103,11 +103,11 @@ function pivot(svg,cls){
 function poseSvg(svg,spec){
  const rotations=[["elf-other-arm",spec.arm],["elf-free-arm",spec.left],["elf-head-motion",spec.head],["elf-reaction",spec.body]];
  for(const [cls,angle] of rotations)if(angle){const re=new RegExp('(<g class="[^"]*'+cls+'[^"]*" style="--pivot:([\\d.]+)px ([\\d.]+)px")>',"g");svg=svg.replace(re,(_,tag,x,y)=>tag+' transform="rotate('+angle+' '+x+' '+y+')">');}
- return svg;
+ return APAD?svg.replace(/viewBox="0 (-?[\d.]+) 320 492"/,(_,y)=>'viewBox="'+(-APAD)+' '+y+' '+AMW+' 492"').replace(/<svg\b([^>]*)>/,(_,attrs)=>'<svg'+attrs.replace(/\swidth="[^"]*"/,'').replace(/\sheight="[^"]*"/,'').replace(/\spreserveAspectRatio="[^"]*"/,'')+' width="'+AMW+'" height="'+MH+'" preserveAspectRatio="none">'):svg;
 }
 async function raster(svg){
  const image=new Image();await new Promise((resolve,reject)=>{image.onload=resolve;image.onerror=()=>reject(Error("Avatar image unavailable"));image.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(svg);});
- const canvas=makeCanvas(MW,MH),ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(image,0,0,MW,MH);const rgba=ctx.getImageData(0,0,MW,MH).data,alpha=new Uint8Array(MW*MH);for(let i=0;i<alpha.length;i++)alpha[i]=rgba[i*4+3];
+ const canvas=makeCanvas(AMW,MH),ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(image,0,0,AMW,MH);const rgba=ctx.getImageData(0,0,AMW,MH).data,alpha=new Uint8Array(AMW*MH);for(let i=0;i<alpha.length;i++)alpha[i]=rgba[i*4+3];
  if(!alpha.some(x=>x>128))throw Error("Empty avatar silhouette");return {canvas,alpha};
 }
 async function prepareElf(p){
@@ -140,9 +140,9 @@ function posedSpot(p,spot,pose){
  if(spot.part&&spot.part!=="body")q=rotateAround(q,pv[spot.part],spec[spot.part]||0);
  q=rotateAround(q,pv.body,spec.body||0);return {x:q.x,y:q.y-p.mask.minY};
 }
-function at(mask,x,y){const ix=Math.round(x),iy=Math.round(y);return ix>=0&&ix<MW&&iy>=0&&iy<MH&&mask.alpha[iy*MW+ix]>110;}
+function at(mask,x,y){const ix=Math.round(x),iy=Math.round(y);return ix>=-APAD&&ix<MW+APAD&&iy>=0&&iy<MH&&mask.alpha[iy*AMW+ix+APAD]>110;}
 function nearestSurface(mask,x,y,radius){
- let best=null,d2=Infinity;for(let iy=Math.max(0,Math.floor(y-radius));iy<=Math.min(MH-1,Math.ceil(y+radius));iy++)for(let ix=Math.max(0,Math.floor(x-radius));ix<=Math.min(MW-1,Math.ceil(x+radius));ix++){const d=(ix-x)**2+(iy-y)**2;if(d>d2||d>radius*radius||!at(mask,ix,iy))continue;best={x:ix,y:iy};d2=d;}return best;
+ let best=null,d2=Infinity;for(let iy=Math.max(0,Math.floor(y-radius));iy<=Math.min(MH-1,Math.ceil(y+radius));iy++)for(let ix=Math.max(-APAD,Math.floor(x-radius));ix<=Math.min(MW+APAD-1,Math.ceil(x+radius));ix++){const d=(ix-x)**2+(iy-y)**2;if(d>d2||d>radius*radius||!at(mask,ix,iy))continue;best={x:ix,y:iy};d2=d;}return best;
 }
 function rng(seed){let n=seed>>>0;return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
 function clump(ctx,x,y,rx,ry,seed){
@@ -155,7 +155,7 @@ function clump(ctx,x,y,rx,ry,seed){
 function topEdge(mask,x,min,max){for(let y=min;y<max;y++)if(at(mask,x,y)&&at(mask,x,y+4))return y;return null;}
 function snowForPose(p,pose){
  if(p.snowPoses.has(pose))return p.snowPoses.get(pose);
- const canvas=makeCanvas(MW,MH),ctx=canvas.getContext("2d"),flecks=makeCanvas(MW,MH),fctx=flecks.getContext("2d"),mask=p.poses[pose];
+ const canvas=makeCanvas(AMW,MH),ctx=canvas.getContext("2d"),flecks=makeCanvas(AMW,MH),fctx=flecks.getContext("2d"),mask=p.poses[pose];ctx.translate(APAD,0);fctx.translate(APAD,0);
  for(const spot of p.splats){
   const pt=posedSpot(p,spot,pose),rand=rng(spot.seed),size=26+rand()*7;
   clump(ctx,pt.x,pt.y,size,size*.75,spot.seed);
@@ -164,8 +164,8 @@ function snowForPose(p,pose){
  }
  // The transient impact burst is separate. Clip all settled snow (including
  // flecks and clump shadows) to the exact silhouette of this moving pose.
- ctx.drawImage(flecks,0,0);
- ctx.globalCompositeOperation="destination-in";ctx.drawImage(mask.canvas,0,0);
+ ctx.drawImage(flecks,-APAD,0);
+ ctx.globalCompositeOperation="destination-in";ctx.drawImage(mask.canvas,-APAD,0);
  ctx.globalCompositeOperation="source-over";
  // Impact poses briefly cover the eyes; settled snow exposes the actual moving eyes again.
  if(!p.eyes.eyewear&&!(pose>=7&&pose<=12)){
@@ -184,9 +184,9 @@ function addSnow(p,pt,confirmed){
  const rest=confirmed||hitData(p,pt);p.snow=Math.min(99,p.snow+1);p.splats.push(rest);if(p.splats.length>60)p.splats.shift();refreshSnow(p);return rest.part;
 }
 function snowOverlay(p,portrait=false,pose=0){
- if(!p.snow||!p.mask)return null;const c=makeCanvas(MW,portrait?320:MH);c.className="snowLayer";const ctx=c.getContext("2d");
+ if(!p.snow||!p.mask)return null;const c=makeCanvas(portrait?MW:AMW,portrait?320:MH);c.className="snowLayer";const ctx=c.getContext("2d");
  if(portrait){ctx.beginPath();ctx.arc(160,160,153,0,Math.PI*2);ctx.clip();}
- ctx.drawImage(snowForPose(p,portrait?0:pose),0,portrait?p.mask.minY:0);return c;
+ ctx.drawImage(snowForPose(p,portrait?0:pose),portrait?-APAD:0,portrait?p.mask.minY:0);return c;
 }
 function renderPortrait(host,p){host.innerHTML=ElfAvatar.portrait(p.cfg,p.flag,p.splats);}
 function competitorOrder(){
@@ -304,9 +304,9 @@ function positionTarget(now){
  if(!q.visible){elf.style.visibility="hidden";currentWall=-1;return;}
  if(currentPose!==q.pose||currentWall!==q.wall)renderPose(roster[selected],q.pose);
  currentWall=q.wall;elf.style.visibility="visible";elf.style.left=q.x/360*100+"%";elf.style.top=q.foot/480*100+"%";
- elf.style.width=q.h*320/492/360*100+"%";elf.style.height=q.h/480*100+"%";
+ elf.style.width=q.h*AMW/MH/360*100+"%";elf.style.height=q.h/480*100+"%";
  // Clip exactly at the top of the wall, even while ducking.
- const w=WALLS[q.wall],half=q.h*320/492/2,points=["0% 0%","100% 0%"];
+ const w=WALLS[q.wall],half=q.h*AMW/MH/2,points=["0% 0%","100% 0%"];
  for(let j=24;j>=0;j--){const u=j/24,x=q.x-half+2*half*u,y=clamp((crest(w,x)-(q.foot-q.h))/q.h*100,0,100);points.push((u*100).toFixed(2)+"% "+y.toFixed(2)+"%");}
  elf.style.clipPath="polygon("+points.join(",")+")";
 
