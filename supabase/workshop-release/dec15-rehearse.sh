@@ -19,7 +19,7 @@ fingerprint() {
 }
 # Check schema rollback too, excluding temporary objects and volatile statistics.
 schema_fingerprint() {
- p -Atc "select md5(coalesce(string_agg(x,E'\\n' order by x),'')) from (select n.nspname||'.'||p.proname||'('||pg_get_function_identity_arguments(p.oid)||'):'||md5(pg_get_functiondef(p.oid))||':'||coalesce(p.proacl::text,'') x from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','elf_admin_private','elf_village_private','elf_family_private') and p.prokind='f' union all select table_schema||'.'||table_name||'.'||column_name||':'||data_type||':'||is_nullable||':'||coalesce(column_default,'') from information_schema.columns where table_schema in ('public','elf_admin_private','elf_village_private','elf_family_private')) s;"
+ p -Atc "select md5(coalesce(string_agg(x,E'\\n' order by x),'')) from (select n.nspname||'.'||p.proname||'('||pg_get_function_identity_arguments(p.oid)||'):'||md5(pg_get_functiondef(p.oid))||':'||coalesce(p.proacl::text,'') x from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','elf_admin_private','elf_village_private','elf_family_private') and p.prokind='f' union all select table_schema||'.'||table_name||'.'||column_name||':'||data_type||':'||is_nullable||':'||coalesce(column_default,'') from information_schema.columns where table_schema in ('public','elf_admin_private','elf_village_private','elf_family_private') union all select n.nspname||'.'||c.relname||':relation:'||c.relkind::text||':'||c.relrowsecurity::text||':'||c.relforcerowsecurity::text||':'||coalesce(c.relacl::text,'') from pg_class c join pg_namespace n on n.oid=c.relnamespace where n.nspname in ('public','elf_admin_private','elf_village_private','elf_family_private') union all select schemaname||'.'||tablename||':policy:'||policyname||':'||md5(to_jsonb(p)::text) from pg_policies p where schemaname in ('public','elf_admin_private','elf_village_private','elf_family_private')) s;"
 }
 schema_before=$(schema_fingerprint)
 before=$(fingerprint)
@@ -39,7 +39,8 @@ p -f "$tmp/rollback.sql"
 p -c "SET elflympics.release_approved = 'dec15';" -f "$sql"
 [[ "$(fingerprint)" == "$before" ]]
 [[ "$(p -Atc "select to_regclass('elf_admin_private.humbug_reports') is not null and exists(select 1 from pg_namespace where nspname='elf_village_private')")" == t ]]
+schema_after=$(schema_fingerprint)
 if p -c "SET elflympics.release_approved = 'dec15';" -f "$sql" >"$tmp/replay.log" 2>&1; then echo "FAIL: replay succeeded"; exit 1; fi
 grep -q 'Partial/already applied schema' "$tmp/replay.log"
-[[ "$(fingerprint)" == "$before" ]]
+[[ "$(fingerprint)" == "$before" && "$(schema_fingerprint)" == "$schema_after" ]]
 echo "PASS: approval gate, full rollback, exact commit, core fixture preservation, replay guard"

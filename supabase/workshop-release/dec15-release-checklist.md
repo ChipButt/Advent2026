@@ -45,3 +45,7 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## 17:00 UTC fixture coverage
 - No unseen Humbug reports. Hardened the disposable rehearsal to reject empty fixtures in any of the 14 preservation tables, and include function execution ACLs in rollback fingerprints. This prevents empty-table false confidence and detects function permission drift after rollback. No PostgreSQL runtime available here; actual exact SQL rehearsal and mobile acceptance still outstanding. No Live writes or notifications.
+
+## 18:00 UTC security rollback coverage
+- No unseen Humbug reports. Workshop head unchanged at `ed38c03bef64d4e950a51d41b8023ced4638ca65`.
+- Extended disposable rehearsal schema fingerprints to include relation ACLs, RLS enable/force flags and policy definitions, and compare the committed schema after rejected replay. This is a test-harness improvement, not executed migration evidence. Full disposable rehearsal and authenticated mobile acceptance remain outstanding. No Live writes or notifications.
