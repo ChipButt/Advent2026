@@ -1,0 +1,22 @@
+name: Held items V2 artwork review
+on:
+  push:
+    branches: [qa/dec15-held-v2-art]
+permissions:
+  contents: read
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save playwright && npx playwright install chromium
+      - run: node qa-held-v2.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: held-v2-art-review
+          path: held-review/*.png
+          retention-days: 5
