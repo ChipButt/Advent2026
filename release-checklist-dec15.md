@@ -8,3 +8,7 @@
 ## 08:00 UTC release integrity repair
 - No unseen Humbug reports.
 - Workshop ordered SQL had four COMMIT and verification blocks, with SQL fragments after intermediate commits (unsafe, invalid package). Restored the clean preflight SQL whose 49 function hashes matched isolated Workshop, retained the extended awards, and appended the already-installed companion name protection migration and two function parity hashes. Single final COMMIT and verification block confirmed; synchronized standalone V7 migration with clean preflight source. No Live writes. Full disposable execution and browser acceptance remain mandatory; not release-ready.
+
+## 10:00 UTC release parity repair
+- No unseen Humbug reports. Workshop and preflight diverged; no branch reset or merge attempted.
+- Seven existing function parity hashes were stale after cottage names and merchandise updates. Added three exact standalone cottage-name, merchandise expansion and premium catalogue migrations in order before final verification; refreshed audited hashes for all 10 functions defined by these migrations, including new functions. Single final COMMIT retained. Static integration only; full disposable rehearsal and authenticated mobile acceptance remain mandatory. No Live writes.
