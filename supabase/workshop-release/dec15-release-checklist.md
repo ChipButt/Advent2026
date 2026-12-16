@@ -68,3 +68,8 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 16 02:00 UTC — incremental merchandise review
 - Zero unseen Humbug reports. Compared all six divergent function definitions and avatar constraint; checked 262 catalogue keys against Live read-only, with 0 conflicts. Recorded exact baseline hashes and incremental scope in `dec15-incremental-review.md`. No executable migration or Live writes. Rehearsal and mobile acceptance remain outstanding.
+
+## December 16 03:00 UTC — constraint and ACL compatibility
+- Rechecked both databases read-only. The avatar constraint differs only in allowed numeric values: outfit IDs 13–32 and held IDs 16–38 are added; no existing values removed and the remaining expression is identical after normalizing numeric arrays. This proves widening, not arbitrary constraint replacement.
+- Six divergent function hashes rechecked; 6/6 function ACL strings match between environments. No ACL differences. Preserve existing Live ACLs in any incremental migration.
+- No unseen Workshop Humbugs. No Live writes. Incremental SQL execution and authenticated acceptance remain unverified.

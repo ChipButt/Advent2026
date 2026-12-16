@@ -16,3 +16,8 @@ The two standalone merchandise migrations contain 262 distinct catalogue keys; 0
 | public.elf_village_shop_equip(p_item text) | ca5b1cd5cc762aa9ff76dee6c542e921 | e87c83c526c4c56e6d9ce8e33e756b19 |
 
 Remaining: reconcile newer main client fixes, disposable incremental rehearsal, authenticated mobile acceptance, tour verification. No Live writes or notifications.
+
+## December 16 03:00 UTC — constraint and ACL compatibility
+- Rechecked both databases read-only. The avatar constraint differs only in allowed numeric values: outfit IDs 13–32 and held IDs 16–38 are added; no existing values removed and the remaining expression is identical after normalizing numeric arrays. This proves widening, not arbitrary constraint replacement.
+- Six divergent function hashes rechecked; 6/6 function ACL strings match between environments. No ACL differences. Preserve existing Live ACLs in any incremental migration.
+- No unseen Workshop Humbugs. No Live writes. Incremental SQL execution and authenticated acceptance remain unverified.
