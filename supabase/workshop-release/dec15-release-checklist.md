@@ -130,3 +130,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 16 22:00 UTC — actual tour navigation defect
 - Zero unseen Workshop Humbugs. Mobile CI run 49903719647 reached the deployed preview and failed on slide 2: Back was hidden by the generic release-announcement CSS despite the village tour enabling it in JavaScript. Fixed the conflicting selector and scoped two-button layout to the village tour in Workshop commit `95fb6d149a8c5738bbf9c2a5c00ff5f445fe9ed0`; generic announcement behavior remains unchanged. Retrying browser smoke with deployment propagation wait. Authenticated gameplay acceptance remains outstanding. No Live writes or notifications.
+
+## December 16 23:00 UTC — deployment propagation diagnostics
+- Zero unseen Workshop Humbugs. Mobile CI run 49915707014 failed at the deployment marker gate before browser navigation; no acceptance claim. The scoped CSS fix is present in Workshop source. Added cache-busted probes and release/cache diagnostics to distinguish stale deployment from stale cached HTML, retaining all navigation assertions. Cloudflare account inspection requires interactive authorization unavailable in this run. No Live writes or notifications; authenticated gameplay acceptance remains outstanding.

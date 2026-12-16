@@ -18,12 +18,15 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  const url='https://elflympics-workshop-2026.pages.dev/?preview-update=1';
  let deployed=false;
  for(let attempt=0;attempt<24;attempt++){
- const response=await context.request.get(url,{headers:{'Cache-Control':'no-cache'}});
- if(response.ok()&&(await response.text()).includes('#introStage[data-village-release="true"] #judgeIntroBack:not([hidden])')){deployed=true;break;}
+ const probe=url+'&release-probe='+Date.now();
+ const response=await context.request.get(probe,{headers:{'Cache-Control':'no-cache'}});
+ const html=await response.text();
+ console.log('Workshop probe',attempt,response.status(),html.match(/<meta[^>]*name="elf-release"[^>]*>/)?.[0]||'no release meta',response.headers()['cf-cache-status']||'no cache status');
+ if(response.ok()&&html.includes('#introStage[data-village-release="true"] #judgeIntroBack:not([hidden])')){deployed=true;break;}
  await new Promise(resolve=>setTimeout(resolve,10000));
  }
  assert.ok(deployed,'Workshop navigation fix has not propagated');
- await page.goto(url,{waitUntil:'domcontentloaded'});
+ await page.goto(url+'&release-probe='+Date.now(),{waitUntil:'domcontentloaded'});
  const next=page.locator('#judgeIntroNext'),title=page.locator('#villageUpdateTitle');
  await next.waitFor({state:'visible',timeout:30000});
  const expected=['wandering into our event zones','Adoption Center','short of snow','Everything you’ve earned','My Cottage','wardrobe','decorate','Village tab','Adoption costs','companion','General Store','present','Accommodation','snowballs','Personal Awards','question mark','escape artists'];
