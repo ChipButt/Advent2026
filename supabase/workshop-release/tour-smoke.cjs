@@ -14,7 +14,16 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  if(u.hostname==='qkxjvcsnqgpgpdwvdron.supabase.co'&&!['GET','HEAD','OPTIONS'].includes(route.request().method()))return route.abort();
  return route.continue();
  });
- await page.goto('https://elflympics-workshop-2026.pages.dev/?preview-update=1',{waitUntil:'domcontentloaded'});
+ // Wait for the scoped navigation fix to propagate; never bypass visibility assertions.
+ const url='https://elflympics-workshop-2026.pages.dev/?preview-update=1';
+ let deployed=false;
+ for(let attempt=0;attempt<24;attempt++){
+ const response=await context.request.get(url,{headers:{'Cache-Control':'no-cache'}});
+ if(response.ok()&&(await response.text()).includes('#introStage[data-village-release="true"] #judgeIntroBack:not([hidden])')){deployed=true;break;}
+ await new Promise(resolve=>setTimeout(resolve,10000));
+ }
+ assert.ok(deployed,'Workshop navigation fix has not propagated');
+ await page.goto(url,{waitUntil:'domcontentloaded'});
  const next=page.locator('#judgeIntroNext'),title=page.locator('#villageUpdateTitle');
  await next.waitFor({state:'visible',timeout:30000});
  const expected=['wandering into our event zones','Adoption Center','short of snow','Everything you’ve earned','My Cottage','wardrobe','decorate','Village tab','Adoption costs','companion','General Store','present','Accommodation','snowballs','Personal Awards','question mark','escape artists'];
