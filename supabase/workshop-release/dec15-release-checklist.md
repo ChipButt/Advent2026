@@ -85,3 +85,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 16 06:00 UTC — guarded incremental draft
 - Zero unseen Workshop Humbugs. Drafted incremental SQL using exact six Workshop definitions and 262 catalogue keys, with baseline hashes, explicit approval, overlap rejection and transaction preservation checks. Not executed or approved. Validate column names, ACL preservation, full preservation scope and disposable rollback before use. No Live writes or notifications.
+
+## December 16 07:00 UTC — incremental preservation expansion
+- Zero unseen Workshop Humbugs. Read-only Live metadata confirms all four catalogue columns and all 18 additional preservation relations exist. Expanded incremental draft from 8 to 26 protected tables, including family sessions, events, award activity, gifts, receipts, practice history and winter ledgers; matching locks and before/after fingerprints added. No row contents retrieved. This is static hardening, not a successful rehearsal. ACL postcondition, disposable execution and authenticated acceptance remain outstanding. No Live writes or notifications.
