@@ -117,3 +117,7 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 16 18:00 UTC — disposable network guard correction
 - Zero unseen Workshop Humbugs. CI run 49853573555 reconstructed the baseline and synthetic fixtures successfully, then stopped before the incremental migration because PostgreSQL reports its Docker container address rather than the host loopback address. Retained the localhost client and exact disposable database guards; the CI-only exception requires the exact independently inspected PostgreSQL service container IP. Retrying exact rehearsal. No Live writes or notifications; authenticated acceptance remains outstanding.
+
+## December 16 19:00 UTC — disposable incremental rehearsal passed
+- Zero unseen Workshop Humbugs. GitHub Actions [run 49866376333](https://github.com/ChipButt/Advent2026/actions/runs/49866376333), job 153664552939, completed successfully against PostgreSQL 17. Verified job log explicitly reports PASS: incremental approval gate, rollback, exact commit, 28 fixture fingerprints, catalogue growth (+262), replay rejection. Both baseline reconstruction and exact incremental rehearsal succeeded. This is synthetic baseline evidence, not a Live clone or authorization to deploy.
+- Authenticated mobile/event acceptance and actual Workshop tour/notification preview verification remain required. No Live writes or notifications.
