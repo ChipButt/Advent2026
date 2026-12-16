@@ -77,3 +77,8 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 ## December 16 04:00 UTC — incremental dependency parity
 - No unseen Workshop Humbugs. Compared direct helper dependencies of the six divergent merchandise functions against both databases read-only. All eight unchanged helper definitions match exactly: winter_actor, award_spend, companion_item_colour_field, companion_variant, elf_colour_field, refill_adoptions, shop_state and store_state. The other referenced functions are within the six-function incremental scope. This closes the direct helper definition compatibility check; relation/trigger compatibility and exact incremental rehearsal remain required.
 - No Live writes, notifications or paid infrastructure. Not release-ready.
+
+## December 16 05:00 UTC — incremental relation compatibility
+- No unseen Workshop Humbugs. Workshop and main heads unchanged from 01:00 UTC.
+- Read-only comparison of all eight directly referenced relations in the six-function merchandise delta: profiles, snowball_wallets, adoption_residents, companions, cottages, shop_catalog, shop_inventory and wardrobe. All 8/8 fingerprints match across Live and Workshop, covering column names/types/defaults/nullability, constraints and validation state (excluding the separately reviewed avatar widening), user triggers and enable state, RLS flags, relation ACLs and policies. This closes direct relation compatibility; no row contents were retrieved.
+- No Live writes or notifications. Incremental guarded package, disposable execution, client reconciliation and authenticated acceptance remain outstanding. Not release-ready.
