@@ -114,3 +114,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 16 17:00 UTC — CI fixture repair
 - Zero unseen Workshop Humbugs. Disposable PostgreSQL 17 run 49840508293 successfully committed the full ordered fresh-install SQL on the synthetic baseline, but incremental fixture reconstruction failed at line 170 because the synthetic companion appearance omitted the now-required name. Added a valid synthetic name to both resident and companion inserts, retaining the actual moderation trigger. Retrying incremental rehearsal; no claim of incremental success yet. No Live writes or notifications.
+
+## December 16 18:00 UTC — disposable network guard correction
+- Zero unseen Workshop Humbugs. CI run 49853573555 reconstructed the baseline and synthetic fixtures successfully, then stopped before the incremental migration because PostgreSQL reports its Docker container address rather than the host loopback address. Retained the localhost client and exact disposable database guards; the CI-only exception requires the exact independently inspected PostgreSQL service container IP. Retrying exact rehearsal. No Live writes or notifications; authenticated acceptance remains outstanding.

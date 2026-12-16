@@ -44,4 +44,8 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -c "SET elflympics.release_approved = 'dec15';" -f supabase/workshop-release/dec15-ordered-release.sql
           psql -X -v ON_ERROR_STOP=1 -f supabase/workshop-release/dec15-incremental-fixture.sql
       - name: Rehearse exact incremental package
-        run: bash supabase/workshop-release/dec15-rehearse-incremental.sh
+        env:
+          REHEARSAL_CONTAINER_ID: ${{ job.services.postgres.id }}
+        run: |
+          export REHEARSAL_CONTAINER_IP="$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$REHEARSAL_CONTAINER_ID")"
+          bash supabase/workshop-release/dec15-rehearse-incremental.sh
