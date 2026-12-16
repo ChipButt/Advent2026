@@ -241,7 +241,10 @@ if (location.hostname === "chipbutt.github.io" && /^\/Advent2026\/?$/.test(locat
 #judgeIntroDialog:has(#introStage[data-release-announcement="true"]){position:fixed;inset:0;width:100%;max-width:100%;height:100%;height:100dvh;max-height:100dvh;margin:0;border-radius:0;box-sizing:border-box}
 #introStage[data-release-announcement="true"] .intro-controls{justify-content:center}
 #introStage[data-release-announcement="true"] #judgeIntroNext{min-width:min(230px,80%);margin-inline:auto}
-#introStage[data-release-announcement="true"] #judgeIntroBack{display:none!important}
+#introStage[data-release-announcement="true"]:not([data-village-release="true"]) #judgeIntroBack{display:none!important}
+#introStage[data-village-release="true"] .intro-controls{justify-content:space-between;gap:8px}
+#introStage[data-village-release="true"] #judgeIntroNext{min-width:0;margin-inline:0;flex:1}
+#introStage[data-village-release="true"] #judgeIntroBack:not([hidden]){display:block;flex:0 0 auto}
 #introStage[data-release-announcement="true"] #introFeatureCard{pointer-events:none}
 </style><style id="profile-modern-tiles">
 #profileView .competitor-card-modern .competitor-actions{gap:8px}
