@@ -1555,7 +1555,7 @@ function premiumFabric(key,w){
   const x=Math.min(5,w*.22),len=Math.min(21,w*1.1),wide=Math.min(8,w*.39),d=`M${x-wide/2} 0Q${x} 1 ${x+wide/2} -1L${x+wide*.7} ${len}Q${x} ${len+2} ${x-wide/2} ${len}Z`;
   P(d,cloth);ctx.save();ctx.clip(new Path2D(d));for(let y=1;y<len;y+=4){L(`M${x-4} ${y}q4 -2 8 0M${x-3} ${y+2}q3 -1 6 0`,neckColors[0],.8);L(`M${x-3} ${y+3}h6`,neckColors[2],.55)}ctx.restore();for(let j=0;j<5;j++)L(`M${x-wide/2+j*wide/4} ${len}v2.7`,neckColors[1],1.05);L(`M${x-wide/2+1} 2L${x-wide/2+1} ${len-2}`,pale,.45);
  }else{
-  const wide=w*.86,len=Math.min(23,w*1.25),d=`M${-wide} -1Q0 5 ${wide} -1Q${wide*.68} ${len*.7} 0 ${len}Q${-wide*.68} ${len*.7} ${-wide} -1Z`;
+  const wide=w*.86,len=Math.min(23,w*1.25),d=`M${-wide} -5.5Q0 4.5 ${wide} -5.5Q${wide*.68} ${len*.7} 0 ${len}Q${-wide*.68} ${len*.7} ${-wide} -5.5Z`;
   P(d,cloth);ctx.save();ctx.clip(new Path2D(d));
   if(key==='tartanBandana'){for(let i=-4;i<=4;i++){let x=i*7;L(`M${x} -5l25 32`,'#f5e0b7',1.65);L(`M${x+2} -5l25 32`,neckColors[2],.7);L(`M${x} -5l-25 32`,'#b6b7a5',1.65);L(`M${x+2} -5l-25 32`,neckColors[2],.7)}}
   else{for(const [x,y] of [[-wide*.5,7],[wide*.5,7],[0,len*.63]]){ellipse(x,y,1.1,1.1,pale,null);L(`M${x-2} ${y}h4M${x} ${y-2}v4`,pale,.65)}}
