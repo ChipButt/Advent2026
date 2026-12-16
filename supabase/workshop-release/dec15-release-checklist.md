@@ -59,3 +59,9 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 16 00:00 UTC parity recheck
 - Zero unseen Humbug reports. Workshop ff38af8b34bcc7a2cfe4442f3ea321fb91c56c82: all 71 ordered function hashes match isolated Workshop. Preflight SQL already identical. Included standalone hourly adoption migration. No database writes. Disposable baseline execution and authenticated mobile acceptance remain outstanding; not release-ready.
+
+## December 16 01:00 UTC — baseline changed; do not replay
+- Zero unseen Workshop Humbug reports. Read-only Live compatibility check now shows migration 20261215214913, Village and Humbug already present; race function hash unchanged. The original fresh-install package is intentionally blocked by its partial/already-applied guard. Do not remove the guard or replay the package.
+- Main 3fd5030363e63889e101af95f0a492f6fcad5aa5 and Workshop ff38af8b34bcc7a2cfe4442f3ea321fb91c56c82 diverged (20 main-only, 23 Workshop-only commits). Main includes newer companion display/animation, cottage naming, adoption refresh and tutorial fixes. Preserve those fixes when reconciling.
+- Read-only function parity: 65 of 71 candidate hashes match Live, six differ, none missing. Differences: check_elf_clothing_variant, companion_checkout_price, gift_owned_available, elf_village_purchase, elf_village_save_cottage, elf_village_shop_equip. Compare definitions and catalogue/schema changes before constructing a guarded incremental migration against the new baseline. Do not assume Workshop definitions supersede newer Live changes.
+- Full fresh-install rehearsal is no longer sufficient for the current Live baseline; require incremental rehearsal and authenticated acceptance. No Live writes, notifications or paid infrastructure. Release remains unapproved.
