@@ -88,3 +88,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 16 07:00 UTC — incremental preservation expansion
 - Zero unseen Workshop Humbugs. Read-only Live metadata confirms all four catalogue columns and all 18 additional preservation relations exist. Expanded incremental draft from 8 to 26 protected tables, including family sessions, events, award activity, gifts, receipts, practice history and winter ledgers; matching locks and before/after fingerprints added. No row contents retrieved. This is static hardening, not a successful rehearsal. ACL postcondition, disposable execution and authenticated acceptance remain outstanding. No Live writes or notifications.
+
+## December 16 08:00 UTC — incremental function security postcondition
+- Zero unseen Workshop Humbugs. Added a six-function security snapshot and bidirectional postcondition to the incremental draft, covering ownership, ACL, security-definer and leakproof flags, and function configuration. Missing baseline functions abort; security metadata drift aborts before commit. This is static hardening only; exact disposable execution and authenticated mobile acceptance remain outstanding. No Live writes or notifications.
