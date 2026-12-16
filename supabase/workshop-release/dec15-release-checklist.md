@@ -121,3 +121,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 ## December 16 19:00 UTC — disposable incremental rehearsal passed
 - Zero unseen Workshop Humbugs. GitHub Actions [run 49866376333](https://github.com/ChipButt/Advent2026/actions/runs/49866376333), job 153664552939, completed successfully against PostgreSQL 17. Verified job log explicitly reports PASS: incremental approval gate, rollback, exact commit, 28 fixture fingerprints, catalogue growth (+262), replay rejection. Both baseline reconstruction and exact incremental rehearsal succeeded. This is synthetic baseline evidence, not a Live clone or authorization to deploy.
 - Authenticated mobile/event acceptance and actual Workshop tour/notification preview verification remain required. No Live writes or notifications.
+
+## December 16 20:00 UTC — Workshop tour browser acceptance attempt
+- Zero unseen Workshop Humbugs. Added a preflight-only mobile Chromium smoke workflow for the actual isolated Workshop preview URL, with all 17 slides, back navigation, visual assets, preview exit and production-network isolation checks. No account credentials or writes; authenticated gameplay acceptance remains separate. CI pending. No Live writes or notifications.
