@@ -111,3 +111,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 16 16:00 UTC — disposable CI execution attempt
 - Zero unseen Workshop Humbugs. Located successful prior sanitized PostgreSQL rehearsal (run 49482926414). Added a preflight-only PostgreSQL 17 workflow that reconstructs the synthetic baseline, applies the current ordered package locally, restores the six exact read-only Live function definitions and avatar constraint, removes the 262 new catalogue keys and seeds the remaining protected fixture relations. Runs the exact incremental harness without production credentials or records. CI result pending; reconstruction is not a full Live clone and authenticated acceptance remains outstanding. No Live writes or notifications.
+
+## December 16 17:00 UTC — CI fixture repair
+- Zero unseen Workshop Humbugs. Disposable PostgreSQL 17 run 49840508293 successfully committed the full ordered fresh-install SQL on the synthetic baseline, but incremental fixture reconstruction failed at line 170 because the synthetic companion appearance omitted the now-required name. Added a valid synthetic name to both resident and companion inserts, retaining the actual moderation trigger. Retrying incremental rehearsal; no claim of incremental success yet. No Live writes or notifications.

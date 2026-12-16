@@ -167,8 +167,8 @@ INSERT INTO auth.sessions(id,user_id) VALUES ('00000000-0000-4000-8000-000000000
 INSERT INTO public.elf_family_play_sessions(session_id,player_id,device_hash) VALUES ('00000000-0000-4000-8000-000000000010','00000000-0000-4000-8000-000000000002',repeat('b',64)) ON CONFLICT DO NOTHING;
 INSERT INTO elf_admin_private.practice_plays(id,player_id,event_day) VALUES ('00000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000001',1) ON CONFLICT DO NOTHING;
 INSERT INTO elf_admin_private.winter_practices(id,player_id) VALUES ('00000000-0000-4000-8000-000000000011','00000000-0000-4000-8000-000000000001') ON CONFLICT DO NOTHING;
-INSERT INTO elf_village_private.adoption_residents(id,species,appearance) VALUES ('00000000-0000-4000-8000-000000000012','husky','{}') ON CONFLICT DO NOTHING;
-INSERT INTO elf_village_private.companions(player_id,species,appearance,resident_id) VALUES ('00000000-0000-4000-8000-000000000001','husky','{}','00000000-0000-4000-8000-000000000012') ON CONFLICT DO NOTHING;
+INSERT INTO elf_village_private.adoption_residents(id,species,appearance) VALUES ('00000000-0000-4000-8000-000000000012','husky','{"name":"Fixture Husky"}') ON CONFLICT DO NOTHING;
+INSERT INTO elf_village_private.companions(player_id,species,appearance,resident_id) VALUES ('00000000-0000-4000-8000-000000000001','husky','{"name":"Fixture Husky"}','00000000-0000-4000-8000-000000000012') ON CONFLICT DO NOTHING;
 INSERT INTO elf_village_private.cottages(player_id,design) VALUES ('00000000-0000-4000-8000-000000000001','{}') ON CONFLICT DO NOTHING;
 INSERT INTO elf_village_private.shop_inventory(player_id,item,quantity) SELECT '00000000-0000-4000-8000-000000000001',item,1 FROM elf_village_private.shop_catalog ORDER BY item LIMIT 1 ON CONFLICT DO NOTHING;
 INSERT INTO elf_village_private.wardrobe(player_id,item) SELECT '00000000-0000-4000-8000-000000000001',item FROM elf_village_private.shop_catalog WHERE category='clothes' ORDER BY item LIMIT 1 ON CONFLICT DO NOTHING;
