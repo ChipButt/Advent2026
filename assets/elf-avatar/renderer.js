@@ -308,7 +308,13 @@ if(top>=13&&top<=32){
  else if(kind===2||kind===14){const d='M'+(160-belly*.65)+' '+Y+' H'+(160+belly*.65)+' L'+(R-7)+' '+H+' H'+(L+7)+'Z';deco+=p(d,kind===2?'#c6945c':shade(co,28),cl,1.4)+stitch(d)+line('M'+(160-nx)+' '+ny+' L'+(160-belly*.65)+' '+Y+' M'+(160+nx)+' '+ny+' L'+(160+belly*.65)+' '+Y,shade(co,55),6)+pocket(150,pocketY)+motif(kind===2?'cookie':'train',160,Y+25,.65);}
  else if(kind===3||kind===16){deco+=knit();front=snugRing(shade(co,-28),cl,10);if(kind===16)deco+=motif('nutcracker',160,Y+30,.62);}
  else if(kind===7||kind===9||kind===13||kind===17){deco+=zipper()+pocket(L+10,pocketY)+pocket(R-30,pocketY);front=snugPoint(shade(co,32),cl);if(kind===7){deco+=line('M'+L+' '+(Y+12)+' H'+R,gold,4)+line('M'+L+' '+(Y+24)+' H'+R,gold,2);}if(kind===9)deco+=motif('holly',R-27,Y+14,.38);if(kind===13)for(let x=L;x<R;x+=13)deco+=line('M'+x+' '+Y+' V'+H,'#e6cba1',2);if(kind===17)for(let j=0;j<3;j++)deco+=rect(151,Y+12+j*15,18,4,2,gold,cl,.6);}
- else{const motifs=['crystal','crystal','cookie','crystal','medal','crystal','reindeer','crown','pudding','holly','crystal','candy','crystal','holly','train','snowman','nutcracker','burst','gem','bauble'];deco+=motif(motifs[kind],160,Y+26,.85);if(kind===0||kind===6||kind===11||kind===19){for(const y of [Y+3,H-13]){deco+=line('M'+L+' '+y+' H'+R,'#f6edd9',2);for(let x=L+5;x<R;x+=13)deco+=p('M'+x+' '+(y-5)+'l5 5 -5 5 -5 -5Z','#f1d18b',shade(co,-34),.7);}}if(kind===19)for(let j=0;j<8;j++){let x=L+8+j*(R-L-16)/7;deco+=c(x,Y+5+Math.sin(j)*6,3,['#f6cf68','#ed7a8c','#93dce9','#7fcea0'][j%4],cl,.7);}}
+ else{const motifs=['crystal','crystal','cookie','crystal','medal','crystal','reindeer','crown','pudding','holly','crystal','candy','crystal','holly','train','snowman','nutcracker','burst','gem','bauble'];if([11,15,19].includes(kind)){
+ const bounds=kind===11?[-27,28,-7,26]:kind===15?[-37,30,-20,20]:[-26,25,-23,23];
+ const panelTop=Y+3+8,panelBottom=H-13-8;
+ const k=Math.min(.85,Math.max(.2,(panelBottom-panelTop)/(bounds[1]-bounds[0]+1)));
+ const mid=(panelTop+panelBottom)/2;
+ deco+=motif(motifs[kind],160-(bounds[2]+bounds[3])*k/2,mid-(bounds[0]+bounds[1])*k/2,k);
+ }else deco+=motif(motifs[kind],160,Y+26,.85);if(kind===0||kind===6||kind===11||kind===19){for(const y of [Y+3,H-13]){deco+=line('M'+L+' '+y+' H'+R,'#f6edd9',2);for(let x=L+5;x<R;x+=13)deco+=p('M'+x+' '+(y-5)+'l5 5 -5 5 -5 -5Z','#f1d18b',shade(co,-34),.7);}}if(kind===19)for(let j=0;j<8;j++){let x=L+8+j*(R-L-16)/7;deco+=c(x,Y+5+Math.sin(j)*6,3,['#f6cf68','#ed7a8c','#93dce9','#7fcea0'][j%4],cl,.7);}}
 }
 
 const dress=coordinated&&[1,4,5].includes(s.fullOutfit), separateSkirt=!coordinated&&[6,9].includes(bottom);
