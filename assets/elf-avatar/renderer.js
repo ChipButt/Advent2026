@@ -253,6 +253,17 @@ let handR=p(handD,handSkin,sl,1.6)+p(`M${wristX-fore+4} ${handY+2} q3 4 3 7`,'no
 const nx=neck+1, ny=chin+5, neckBase=chin+17;
 let torsoD=`M${160-nx} ${ny} Q${160-shoulder*.68} ${shoulderY-7} ${160-shoulder} ${shoulderY+1} Q${160-chest} ${shoulderY+27} ${160-chest} ${shoulderY+34} Q${160-belly} ${waist-14} ${160-belly} ${waist} Q${160-hip-5} ${hem-2} ${160-hip} ${hem} Q160 ${hem+9} ${160+hip} ${hem} Q${160+hip+5} ${hem-2} ${160+belly} ${waist} Q${160+belly} ${waist-14} ${160+chest} ${shoulderY+34} Q${160+chest} ${shoulderY+27} ${160+shoulder} ${shoulderY+1} Q${160+shoulder*.68} ${shoulderY-7} ${160+nx} ${ny} Q160 ${neckBase} ${160-nx} ${ny}Z`;
 const underlyingTorso=top===10?p(torsoD,skin,sl,1.5):'';
+// The premium garments use one continuous fabric fill across the sleeve joins.
+// Preserve the outside silhouette; mask only the part of the torso outline covered by a sleeve.
+const seamlessTop=top>=13&&top<=32;
+let garmentTorso;
+if(seamlessTop){
+ const maskId=id+'-sleeve-join';
+ const maskSleeve=p(armD,'black','black',3);
+ defs+='<mask id="'+maskId+'" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="600"><rect width="320" height="600" fill="white"/>'+mirror(maskSleeve)+((!s.held||productPart==='outfit')?maskSleeve:'')+'</mask>';
+ garmentTorso=p(torsoD,coat,'none')+p(torsoD,'none',shade(co,-27),.85,.42)+'<g mask="url(#'+maskId+')">'+p(torsoD,'none',cl,1.9)+'</g>';
+}else garmentTorso=p(torsoD,coat,cl,2);
+
 if(top===10){const hem2=waist-4;torsoD=`M${160-nx} ${ny} Q${160-shoulder*.68} ${shoulderY-7} ${160-shoulder} ${shoulderY+1} Q${160-chest} ${shoulderY+27} ${160-chest} ${shoulderY+34} Q${160-belly} ${hem2-5} ${160-belly} ${hem2} Q160 ${hem2+5} ${160+belly} ${hem2} Q${160+belly} ${hem2-5} ${160+chest} ${shoulderY+34} Q${160+chest} ${shoulderY+27} ${160+shoulder} ${shoulderY+1} Q${160+shoulder*.68} ${shoulderY-7} ${160+nx} ${ny} Q160 ${neckBase} ${160-nx} ${ny}Z`;}
 
 const collarY=ny, cw=nx+4;
@@ -327,7 +338,7 @@ if(dress||separateSkirt){
 }
 if(coordinated&&s.fullOutfit===2){const bib=`M${160-chest*.58} ${shoulderY+18} H${160+chest*.58} L${160+belly*.8} ${hem} Q160 ${hem+5} ${160-belly*.8} ${hem}Z`;front+=p(`M${160-shoulder+8} ${shoulderY+1} L${160-chest*.45} ${shoulderY+31} M${160+shoulder-8} ${shoulderY+1} L${160+chest*.45} ${shoulderY+31}`,'none',coat,9)+p(bib,coat,cl,1.7)+c(160-chest*.46,shoulderY+25,4,gold)+c(160+chest*.46,shoulderY+25,4,gold)+p(`M144 ${shoulderY+43} H176 V${shoulderY+62} Q160 ${shoulderY+71} 144 ${shoulderY+62}Z`,shade(co,-12),cl,1.4)}
 if(coordinated&&s.fullOutfit===3)front+=p(`M160 ${collarY+11} V${hem}`,'none',gold,2.5)+p(`M${160-chest+4} ${shoulderY+33} L140 ${shoulderY+48} M${160+chest-4} ${shoulderY+33} L180 ${shoulderY+48}`,'none',shade(co,65),4);
-const body=withHitSnow(underlyingTorso,'body')+(preview?legs:withHitSnow(legs,'body'))+(preview?shoes:withHitSnow(shoes,'body'))+arms+withHitSnow(neckline+p(torsoD,coat,cl,2)+clip('torso',torsoD,deco)+front+skirt,'body');
+const body=withHitSnow(underlyingTorso,'body')+(preview?legs:withHitSnow(legs,'body'))+(preview?shoes:withHitSnow(shoes,'body'))+arms+withHitSnow(neckline+(seamlessTop?garmentTorso:p(torsoD,coat,cl,2))+clip('torso',torsoD,deco)+front+skirt,'body');
 
 const es=[.66,1,1.24,1.49][s.ear], earRoot=160-temple+4, tip=earRoot-39*es, earY=151-19*es;
 const earD=`M${earRoot+5} 148 Q${earRoot-12*es} ${earY+7} ${tip} ${earY-12} Q${tip+4*es} ${earY+32*es} ${earRoot+3} 181Z`;
@@ -555,7 +566,7 @@ if(s.hat===9){
 if(capD){let capPattern=p(`M${brimL+12} 102 Q${brimL+15} 63 153 49`,'none',shade(ht,68),4,.65)+p(`M${brimL+19} 104 Q160 93 ${brimR-7} 104`,'none',shade(ht,-40),3,.65);if(s.hat===2)capPattern+=p('M141 84 Q145 44 160 29 Q175 44 179 84 L180 111 H140Z',gold);if(s.hat===6)capPattern+=rect(brimL,85,brimR-brimL,15,0,'#bf3e4a');if(s.hat===5){const ant=p('M116 91 Q91 73 92 45 M92 67 L75 51 M92 58 L108 36','none','#855335',7);cap=ant+mirror(ant)}cap+=p(capD,s.hat===4?gold:hat,s.hat===4?'#906127':tl,2)+clip('cap',capD,capPattern)+capTrim+capDec}
 
 
-if(productPart&&productPart!=='held'){const item=productPart==='hat'?cap:productPart==='boots'?shoes:productPart==='trousers'?legs:armR+mirror(armR)+p(torsoD,coat,cl,2)+clip('productTorso',torsoD,deco)+front;const view=productPart==='hat'?(s.hat===9?'35 15 250 175':'45 15 230 125'):productPart==='boots'?'60 '+(ankle-40)+' 200 78':productPart==='trousers'?'50 '+(waist-5)+' 220 '+(ankle-waist+14):'35 '+(chin-14)+' 250 '+(hem-chin+38);return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+view+'" role="img" aria-label="Clothing item"><defs>'+defs+'</defs><g class="shop-garment">'+item+'</g></svg>';}
+if(productPart&&productPart!=='held'){const item=productPart==='hat'?cap:productPart==='boots'?shoes:productPart==='trousers'?legs:armR+mirror(armR)+(seamlessTop?garmentTorso:p(torsoD,coat,cl,2))+clip('productTorso',torsoD,deco)+front;const view=productPart==='hat'?(s.hat===9?'35 15 250 175':'45 15 230 125'):productPart==='boots'?'60 '+(ankle-40)+' 200 78':productPart==='trousers'?'50 '+(waist-5)+' 220 '+(ankle-waist+14):'35 '+(chin-14)+' 250 '+(hem-chin+38);return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+view+'" role="img" aria-label="Clothing item"><defs>'+defs+'</defs><g class="shop-garment">'+item+'</g></svg>';}
 const head=rearArms+(s.hat===9?'':ears)+faceArt+freckles+facial+nose+mouth+facialHair+glassArms+hd+eyewear+(s.hat===9?'':jewellery)+cap;
 
 let heldArt='',grip='',posedArm='',heldInFront=false;
@@ -575,7 +586,16 @@ if(s.held){
  if([8,9].includes(top)){
   const sy=ay+18, sleeveD=`M${ax-sw*.6} ${ay-4} Q${ax+sw*.6} ${ay-11} ${ax+sw+(top===9?4:0)} ${ay+4} Q${ax+sw+5} ${sy-4} ${ex+sw} ${sy+7} Q${ex} ${sy+11} ${ex-sw} ${sy+6} Q${ax-sw-6} ${ay+14} ${ax-sw*.6} ${ay-4}Z`;
   posedArm=p(armPoseD,handSkin,sl,1.6)+p(sleeveD,coat,cl,1.7);
- }else posedArm=p(armPoseD,coat,cl,1.8)+clip('posedSleeve',armPoseD,p(`M${ax+sw*.3} ${ay+1} Q${ex+sw*.65} ${ey-9} ${wx-ux*6} ${wy-uy*6}`,'none',shade(co,51),2.2,.64)+p(cuffD,top===1?fur:hat,cl,1.4));
+ }else{
+ let posedSleeve=p(armPoseD,coat,cl,1.8);
+ if(seamlessTop){
+  const maskId=id+'-posed-sleeve-join';
+  const upperClip=id+'-posed-join-area';
+  defs+='<clipPath id="'+upperClip+'"><rect width="320" height="'+(shoulderY+28)+'"/></clipPath><mask id="'+maskId+'" maskUnits="userSpaceOnUse" x="0" y="0" width="320" height="600"><rect width="320" height="600" fill="white"/><g clip-path="url(#'+upperClip+')">'+p(torsoD,'black','black',3)+'</g></mask>';
+  posedSleeve=p(armPoseD,coat,'none')+p(armPoseD,'none',shade(co,-27),.85,.42)+'<g mask="url(#'+maskId+')">'+p(armPoseD,'none',cl,1.8)+'</g>';
+ }
+ posedArm=posedSleeve+clip('posedSleeve',armPoseD,p(`M${ax+sw*.3} ${ay+1} Q${ex+sw*.65} ${ey-9} ${wx-ux*6} ${wy-uy*6}`,'none',shade(co,51),2.2,.64)+p(cuffD,top===1?fur:hat,cl,1.4));
+ }
  // The raised hand replaces the resting hand. There is one skin silhouette, with finger detail clipped to it.
  const local=art=>`<g transform="translate(${gx} ${gy})">${art}</g>`;
  const shaft=(d,col,width=8)=>p(d,'none',shade(col,-58),width+2)+p(d,'none',col,width)+p(d,'none',shade(col,55),1.6,.65);
