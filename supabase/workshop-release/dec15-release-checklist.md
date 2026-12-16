@@ -82,3 +82,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 - No unseen Workshop Humbugs. Workshop and main heads unchanged from 01:00 UTC.
 - Read-only comparison of all eight directly referenced relations in the six-function merchandise delta: profiles, snowball_wallets, adoption_residents, companions, cottages, shop_catalog, shop_inventory and wardrobe. All 8/8 fingerprints match across Live and Workshop, covering column names/types/defaults/nullability, constraints and validation state (excluding the separately reviewed avatar widening), user triggers and enable state, RLS flags, relation ACLs and policies. This closes direct relation compatibility; no row contents were retrieved.
 - No Live writes or notifications. Incremental guarded package, disposable execution, client reconciliation and authenticated acceptance remain outstanding. Not release-ready.
+
+## December 16 06:00 UTC — guarded incremental draft
+- Zero unseen Workshop Humbugs. Drafted incremental SQL using exact six Workshop definitions and 262 catalogue keys, with baseline hashes, explicit approval, overlap rejection and transaction preservation checks. Not executed or approved. Validate column names, ACL preservation, full preservation scope and disposable rollback before use. No Live writes or notifications.
