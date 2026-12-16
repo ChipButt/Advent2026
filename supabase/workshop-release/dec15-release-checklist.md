@@ -56,3 +56,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## 22:00 UTC adoption parity repair
 - No unseen Humbug reports. Current Workshop f7df33c96e1d0a8c3be93afbb79b8a32f5194b3d had 70/71 matching ordered function hashes; refill_adoptions differed. Appended exact existing hourly adoption migration before final verification and updated its expected hash to the installed Workshop definition (3af9192e1aa69a17bcc3122e4ff7784d). No database writes. Exact disposable execution and authenticated mobile acceptance still required; not release-ready.
+
+## December 16 00:00 UTC parity recheck
+- Zero unseen Humbug reports. Workshop ff38af8b34bcc7a2cfe4442f3ea321fb91c56c82: all 71 ordered function hashes match isolated Workshop. Preflight SQL already identical. Included standalone hourly adoption migration. No database writes. Disposable baseline execution and authenticated mobile acceptance remain outstanding; not release-ready.
