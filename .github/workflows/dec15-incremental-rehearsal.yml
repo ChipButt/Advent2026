@@ -1,0 +1,47 @@
+name: Disposable incremental release rehearsal
+on:
+  push:
+    branches: [release/elflympics-dec15-preflight]
+    paths:
+      - '.github/workflows/dec15-incremental-rehearsal.yml'
+      - 'supabase/workshop-release/dec15-incremental-*.sql'
+      - 'supabase/workshop-release/dec15-rehearse-incremental.sh'
+      - 'supabase/workshop-release/dec15-ordered-release.sql'
+permissions:
+  contents: read
+jobs:
+  rehearsal:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: rehearsal_only
+          POSTGRES_DB: elf_rehearsal_dec15
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: rehearsal_only
+      PGDATABASE: elf_rehearsal_dec15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Reconstruct sanitized baseline
+        run: |
+          git show 79efff8a6990029ed97b427e7c961ce511b614b6:supabase/workshop-release/dec15-rehearsal-baseline.sql > /tmp/baseline.sql
+          psql -X -v ON_ERROR_STOP=1 -f /tmp/baseline.sql
+          psql -X -v ON_ERROR_STOP=1 -c "SET elflympics.release_approved = 'dec15';" -f supabase/workshop-release/dec15-ordered-release.sql
+          psql -X -v ON_ERROR_STOP=1 -f supabase/workshop-release/dec15-incremental-fixture.sql
+      - name: Rehearse exact incremental package
+        run: bash supabase/workshop-release/dec15-rehearse-incremental.sh

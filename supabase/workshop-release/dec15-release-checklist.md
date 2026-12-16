@@ -108,3 +108,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 16 13:00 UTC — account and report preservation
 - Zero unseen Workshop Humbugs. Read-only Live metadata confirms auth.users and the Humbug table exist. Added both to the incremental migration locks and before/after fingerprints, and the local rehearsal fixture requirements (28 protected tables). Added an actual server-address/database-name check to the local harness. No database writes. Disposable execution and authenticated mobile acceptance remain outstanding; not release-ready.
+
+## December 16 16:00 UTC — disposable CI execution attempt
+- Zero unseen Workshop Humbugs. Located successful prior sanitized PostgreSQL rehearsal (run 49482926414). Added a preflight-only PostgreSQL 17 workflow that reconstructs the synthetic baseline, applies the current ordered package locally, restores the six exact read-only Live function definitions and avatar constraint, removes the 262 new catalogue keys and seeds the remaining protected fixture relations. Runs the exact incremental harness without production credentials or records. CI result pending; reconstruction is not a full Live clone and authenticated acceptance remains outstanding. No Live writes or notifications.
