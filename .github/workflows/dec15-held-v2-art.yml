@@ -1,7 +1,7 @@
 name: Held items V2 artwork review
 on:
   push:
-    branches: [qa/dec15-held-v2-art]
+    branches: [qa/dec16-held-v3-art]
 permissions:
   contents: read
 jobs:
@@ -17,6 +17,6 @@ jobs:
       - run: node qa-held-v2.mjs
       - uses: actions/upload-artifact@v4
         with:
-          name: held-v2-art-review
+          name: held-v3-art-review
           path: held-review/*.png
           retention-days: 5
