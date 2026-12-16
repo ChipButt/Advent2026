@@ -97,3 +97,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 16 10:00 UTC — exact catalogue parity
 - Zero unseen Workshop Humbugs. Read-only comparison of every draft catalogue tuple (item, price, category, reusable): 262/262 exact matches in Workshop, zero keys present in Live. Added a transaction postcondition checking all new tuple values, not just row counts, to catch trigger or default interference. No database writes. Exact incremental rehearsal and authenticated mobile acceptance remain outstanding; not release-ready.
+
+## December 16 11:00 UTC — incremental rehearsal harness
+- Zero unseen Workshop Humbugs. Added a separate local-only incremental rehearsal harness for the changed Live baseline, retaining the original fresh-install harness. Requires nonempty synthetic fixtures in all 26 protected tables and existing catalogue, checks approval rejection, full rollback (including schema and catalogue), exact commit, +262 catalogue rows and rejected replay. This is harness preparation, not execution evidence; sanitized baseline and authenticated mobile acceptance remain outstanding. No Live writes or notifications.
