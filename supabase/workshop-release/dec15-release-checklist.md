@@ -73,3 +73,7 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 - Rechecked both databases read-only. The avatar constraint differs only in allowed numeric values: outfit IDs 13–32 and held IDs 16–38 are added; no existing values removed and the remaining expression is identical after normalizing numeric arrays. This proves widening, not arbitrary constraint replacement.
 - Six divergent function hashes rechecked; 6/6 function ACL strings match between environments. No ACL differences. Preserve existing Live ACLs in any incremental migration.
 - No unseen Workshop Humbugs. No Live writes. Incremental SQL execution and authenticated acceptance remain unverified.
+
+## December 16 04:00 UTC — incremental dependency parity
+- No unseen Workshop Humbugs. Compared direct helper dependencies of the six divergent merchandise functions against both databases read-only. All eight unchanged helper definitions match exactly: winter_actor, award_spend, companion_item_colour_field, companion_variant, elf_colour_field, refill_adoptions, shop_state and store_state. The other referenced functions are within the six-function incremental scope. This closes the direct helper definition compatibility check; relation/trigger compatibility and exact incremental rehearsal remain required.
+- No Live writes, notifications or paid infrastructure. Not release-ready.
