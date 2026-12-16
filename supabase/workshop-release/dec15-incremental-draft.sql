@@ -566,5 +566,6 @@ UNION ALL
 SELECT 'elf_village_private.starter_decoration_grants' AS name,count(*) AS n,md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS hash FROM elf_village_private.starter_decoration_grants t) x) THEN RAISE EXCEPTION 'Existing player data changed'; END IF;
 IF EXISTS(SELECT * FROM incremental_catalog_before EXCEPT SELECT * FROM elf_village_private.shop_catalog) THEN RAISE EXCEPTION 'Existing catalogue changed'; END IF;
 IF (SELECT count(*) FROM elf_village_private.shop_catalog)<>(SELECT count(*) FROM incremental_catalog_before)+262 THEN RAISE EXCEPTION 'Catalogue count mismatch'; END IF;
+IF EXISTS(SELECT item,price,category,reusable FROM incremental_catalog EXCEPT SELECT item,price,category,reusable FROM elf_village_private.shop_catalog) THEN RAISE EXCEPTION 'New catalogue values mismatch'; END IF;
 END $verify$;
 COMMIT;

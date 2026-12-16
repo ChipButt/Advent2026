@@ -94,3 +94,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 16 09:00 UTC — executable signature correction
 - Zero unseen Workshop Humbugs. Found a concrete PostgreSQL syntax error: to_regprocedure rejects named arguments in identity strings (verified read-only on Workshop, SQLSTATE 42601). Corrected all 25 affected references in incremental baseline guards, security snapshots and postconditions to type-only signatures. All six corrected signatures resolve on Workshop. Function declarations unchanged. Full disposable rehearsal and authenticated mobile acceptance remain outstanding. No Live writes or notifications.
+
+## December 16 10:00 UTC — exact catalogue parity
+- Zero unseen Workshop Humbugs. Read-only comparison of every draft catalogue tuple (item, price, category, reusable): 262/262 exact matches in Workshop, zero keys present in Live. Added a transaction postcondition checking all new tuple values, not just row counts, to catch trigger or default interference. No database writes. Exact incremental rehearsal and authenticated mobile acceptance remain outstanding; not release-ready.
