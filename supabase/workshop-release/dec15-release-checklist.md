@@ -124,3 +124,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 16 20:00 UTC — Workshop tour browser acceptance attempt
 - Zero unseen Workshop Humbugs. Added a preflight-only mobile Chromium smoke workflow for the actual isolated Workshop preview URL, with all 17 slides, back navigation, visual assets, preview exit and production-network isolation checks. No account credentials or writes; authenticated gameplay acceptance remains separate. CI pending. No Live writes or notifications.
+
+## December 16 21:00 UTC — mobile runner compatibility
+- Zero unseen Workshop Humbugs. Tour smoke run 49891633748 failed before browser launch: ubuntu-latest resolved to Ubuntu 26.04, unsupported by pinned Playwright 1.51.1. Pinned the workflow to Ubuntu 24.04, retaining all existing browser assertions and isolation guards. Retrying; no browser acceptance claimed. No Live writes or notifications.
