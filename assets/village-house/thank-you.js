@@ -57,7 +57,7 @@ window.installVillageThanks=function installVillageThanks(){
  const unread=()=>data.received.filter(c=>!c.read).length;
  const label=(id)=>{try{return giftLabel(id)}catch{return String(id)}};
  const btn=(host,text,fn,cls)=>{const b=node('button',cls,text);b.type='button';b.onclick=fn;host.append(b);return b;};
- function iconState(){postButton.hidden=giftButton.hidden;count.hidden=unread()===0;count.textContent=unread();postButton.classList.toggle('gift-new',unread()>0);postButton.setAttribute('aria-label','Thank-you cards · '+unread()+' unopened');if(postButton.hidden&&opened)hide();}
+ function iconState(){postButton.hidden=giftButton.hidden;count.hidden=unread()===0;count.textContent=unread();postButton.classList.toggle('gift-new',unread()>0);postButton.setAttribute('aria-label','Thank-you cards · '+unread()+' unopened');if(postButton.hidden&&(opened||layer))hide();}
  function hide(){opened=false;panel.hidden=true;layer?.remove();layer=null;busy=false;}
  const oldIcon=giftIconState;giftIconState=function(...a){oldIcon(...a);iconState();};
  function update(d){if(!Array.isArray(d?.received)||!Array.isArray(d?.eligible))return;if(typeof d.name==='string')window.ElfThanksOwnName=d.name;data=d;iconState();if(opened&&!busy&&!layer)paint();}
@@ -120,7 +120,7 @@ window.installVillageThanks=function installVillageThanks(){
   const finish=()=>{closeLayer();if(immediate&&unopenedGifts().length)void openGiftInbox();};
   if(preview){
    const send=btn(paper,'Send a Thank You',async()=>{if(send.disabled)return;send.disabled=true;cancel.disabled=true;try{
-    await cottageWrites;await villageRequest('thanksSend',{p_id:c.id});c.sent=true;
+    await cottageWrites;await villageRequest('thanksSend',{p_id:c.id});c.sent=true;data.eligible=data.eligible.map(x=>x.id===c.id?{...x,sent:true}:x);
     paper.replaceChildren(node('h1','','Thank You!'),envelope(),node('p','','Card sent to '+c.sender+'!'));paper.classList.add('thanks-confirm');const img=paper.querySelector('img');
     await giftMotion(img,[{transform:'scale(.5)',opacity:0},{transform:'scale(1) rotate(-5deg)',opacity:1,offset:.35},{transform:'translate(115px,-95px) scale(.12) rotate(18deg)',opacity:0}],{duration:1200,easing:'ease-in-out'});
     finish();void refresh().catch(()=>{});
