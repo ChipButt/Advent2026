@@ -1052,7 +1052,7 @@ function snowPreviewShowIncoming(){
 
  const through=data.server_time||null;
  if(!data.incoming?.length){snowNotice.querySelector(".snow-notice-headline").textContent="Snow on your elf";snowNotice.querySelector(".snow-notice-by").hidden=true;snowNotice.querySelector(".snow-notice-senders").hidden=true;}
- const serverNotice=async wipe=>{const controls=[$("snowLater"),$("snowWipe")];controls.forEach(b=>b.disabled=true);try{await winterRPC(owner,"elf_winter_notice",{p_wipe:wipe,p_through:through},2);if(!winterCurrent(owner))return;snowNotice.close();await winterRefresh(true);}catch(_){if(winterCurrent(owner)){controls.forEach(b=>b.disabled=false);toast("Could not update snow. Please try again.");}}};
+ const serverNotice=async wipe=>{const controls=[$("snowLater"),$("snowWipe")];controls.forEach(b=>b.disabled=true);try{await winterRPC(owner,"elf_winter_notice",{p_wipe:wipe,p_through:through},2);if(!winterCurrent(owner))return;snowNotice.close();if(winterSyncFlight&&winterSyncOwner===owner)await winterSyncFlight;if(winterCurrent(owner))await winterRefresh(true);}catch(_){if(winterCurrent(owner)){controls.forEach(b=>b.disabled=false);toast("Could not update snow. Please try again.");}}};
  $("snowLater").onclick=()=>{if(winterServerActive(owner))void serverNotice(false);else snowNotice.close();};
  $("snowWipe").onclick=()=>{if(!snowPreviewEnabled()||state.session.user.id!==owner)return;if(winterServerActive(owner)){void serverNotice(true);return;}const latest=snowPreviewData||snowPreviewRead(owner),hits={...latest.hits};delete hits[owner];snowPreviewDrop();snowPreviewWrite(owner,{...latest,hits,incoming:[]});snowNotice.close();updateAuthUI();snowPreviewRefreshArtwork();};
  if(!snowNotice.open)snowNotice.showModal();
