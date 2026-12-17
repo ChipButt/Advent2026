@@ -62,13 +62,12 @@ const saveKey='chipin-snow-shoveller-v1';
         const snapshot=sessionStorage.getItem('snow-shoveller-test-fixture');
         if(snapshot){localStorage.setItem(key,snapshot);sessionStorage.removeItem('snow-shoveller-test-fixture');}
       },saveKey);
-      await page.locator('#shopBtn').click();
-      assert(await page.locator('#shop').isVisible());
+      assert(await page.locator('#shopGrid').isVisible());
       const upgrade=page.locator('#shopGrid .upgrade').first();
       assert(!await upgrade.isDisabled(),'Shovel upgrade should be affordable after deposit');
       await upgrade.click();
       assert.match(await upgrade.innerText(),/LV 2/,'Purchased shovel power increases');
-      await page.locator('#shopClose').click();
+      
       await page.evaluate(key=>{
         const s=JSON.parse(localStorage.getItem(key));
         const first=s.ice[0];if(!first)throw Error('Frozen character must be available');

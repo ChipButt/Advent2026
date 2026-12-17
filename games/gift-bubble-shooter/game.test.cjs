@@ -28,7 +28,7 @@ function boot(){
     get:()=>({level,phase,board,score,mode,misses,shot,unlocked})
   };\n})();`;
   const fn=new Function('document','window','Image','localStorage','performance','requestAnimationFrame','setTimeout','clearTimeout','return '+exposed);
-  return {api:fn(document,{},Image,storage,{now:()=>0},()=>{},fn=>{pending.push(fn);return pending.length},()=>{}),pending};
+  return {api:fn(document,{addEventListener(){}},Image,storage,{now:()=>0},()=>{},fn=>{pending.push(fn);return pending.length},()=>{}),pending};
 }
 
 test('Every level begins with gifts and selectable ornament colours',()=>{

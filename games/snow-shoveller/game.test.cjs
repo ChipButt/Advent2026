@@ -72,6 +72,7 @@ test('tiny furnace loads cannot mint extra currency',()=>{
 test('upgrade purchases subtract money and increase capacity/power',()=>{
   const {engine:e,el}=game();
   e.state.coins=400;
+  el('startBtn').listeners.click();
   e.buildShop();
   assert.equal(el('shopGrid').children.length,4);
   const shovel=el('shopGrid').children[0],pack=el('shopGrid').children[1];

@@ -13,7 +13,7 @@ if(!executablePath)throw Error("No Chromium executable");
    page.on("response",r=>{if(r.status()===404&&r.url().includes("127.0.0.1:8787"))missing.push(r.url())});
    const response=await page.goto("http://127.0.0.1:8787/christmas-potion-sort/",{waitUntil:"networkidle"});
    assert.equal(response.status(),200);
-   assert.match(await page.title(),/Santa.s Potion Sort/);
+   assert.match(await page.title(),/Santa.s Syrup Sort/);
    assert.ok(await page.locator(".dialog .gifts img").count()===3,"Local Kenney gifts on intro");
    await page.screenshot({path:"christmas-potion-sort/intro-"+viewport.width+".png"});
    await page.locator('[data-act="play"]').click();
@@ -59,7 +59,7 @@ if(!executablePath)throw Error("No Chromium executable");
      await page.waitForFunction(n=>Number(document.querySelector("#moves").textContent)===n,proof.indexOf(step)+1);
     }
     await page.locator(".dialog .trophy").waitFor({state:"visible"});
-    assert.match(await page.locator(".dialog h2").innerText(),/POTION/);
+    assert.match(await page.locator(".dialog h2").innerText(),/SYRUP/);
     await page.screenshot({path:"christmas-potion-sort/win-390.png"});
     await page.locator('[data-act="next"]').click();
     assert.equal(await page.locator("#level").innerText(),"02");
