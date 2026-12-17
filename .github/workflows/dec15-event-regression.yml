@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 95fb6d149a8c5738bbf9c2a5c00ff5f445fe9ed0
+          ref: 0f56d51cef371ba8abc7c61709f5d7cec9bc17f8
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -23,6 +23,7 @@ jobs:
         run: |
           find games -type f -name '*.test.*' -print0 | xargs -0 node --test
       - name: Existing local browser regression suite
+        if: always()
         shell: bash
         run: |
           set -euo pipefail
