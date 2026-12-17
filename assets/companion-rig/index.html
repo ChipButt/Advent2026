@@ -687,14 +687,23 @@ const mixer=new T.AnimationMixer(root);const clips=gltf.animations;let active=nu
  owl:{kind:'keepups',arrival:.85,kickAt:1.12,headers:[1.90,2.40],releaseAt:2.90,catchAt:1.12,shakeStart:0,shakeEnd:0,jumpStart:2.64,jumpEnd:3.26,end:3.71}
 };
 function playSequenceFor(spec){return companionPlaySequences[spec==='penguin'?'penguin':spec==='owl'?'owl':'quad'];}
-// Brake the ball during pickup, lock its orientation in the mouth, and resume spin on release.
+// A continuous incoming bounce: no parked ball or separate pull into the mouth.
+function fetchBallPath(q,t,mouth,base,r,h,unit){
+ const u=Math.max(0,Math.min(1,t/q.catchAt)),start=-r*1.6;
+ const x=start+(mouth.x-start)*u;
+ // Two progressively lower bounces, then one short rising/falling arc into the muzzle.
+ const half=q.arrival*.5;
+ let y;
+ if(t<half){const f=t/half;y=base-Math.min(h*.18,52*unit)*4*f*(1-f);}
+ else if(t<q.arrival){const f=(t-half)/half;y=base-Math.min(h*.12,34*unit)*4*f*(1-f);}
+ else{const f=Math.max(0,Math.min(1,(t-q.arrival)/(q.catchAt-q.arrival)));y=base+(mouth.y-base)*f-Math.min(h*.055,15*unit)*4*f*(1-f);}
+ return {x,y};
+}
+// Rotate continuously while approaching, then lock at the instant of contact.
 function playBallAngle(q,t){
  if(q.kind!=='fetch')return t*9;
- const speed=15,span=q.catchAt-q.arrival;
- if(t<=q.arrival)return t*speed;
- const u=Math.max(0,Math.min(1,(t-q.arrival)/span));
- const caught=speed*(q.arrival+span*.5);
- if(t<q.catchAt)return speed*(q.arrival+span*(u-u*u*.5));
+ const speed=13,caught=q.catchAt*speed;
+ if(t<q.catchAt)return t*speed;
  if(t<=q.releaseAt)return caught;
  const after=t-q.releaseAt,ramp=.10;
  return caught+speed*(after<ramp?after*after/(2*ramp):after-ramp*.5);
@@ -707,7 +716,7 @@ function playMotionFor(spec,t){
  const header=bird?Math.max(...[...q.headers,q.releaseAt].map(at=>env(at-.08,at+.025,at+.06,at+.17))):0;
  const windup=bird?Math.max(...[...q.headers,q.releaseAt].map(at=>env(at-.21,at-.13,at-.09,at-.025))):0;
  const thrust=bird?env(q.releaseAt-.11,q.releaseAt+.045,q.releaseAt+.09,q.releaseAt+.28):0;
- const dip=bird?env(.62,.92,1.05,1.3):env(.65,1.25,1.3,1.68);
+ const dip=bird?env(.62,.92,1.05,1.3):env(.30,.94,1.30,1.68);
  const scrunch=q.kind==='fetch'?env(q.shakeStart,q.shakeStart+.12,q.shakeEnd-.15,q.shakeEnd):0;
  const shake=scrunch*Math.sin((t-q.shakeStart)*23);
  const flick=env(q.releaseAt-.2,q.releaseAt,q.releaseAt+.08,q.releaseAt+.28);
@@ -1356,7 +1365,7 @@ if(playMotion&&!isBird())for(const side of ['L','R']){const a=B['FrontUpperLeg_'
 // Lower the body while keeping every original leg bone and foot anchor intact.
 const jumpDrop=playMotion&&!isBird()?playMotion.jumpCrouch*Math.min(5.5*ps,Math.min(...Object.values(playFrontFeet).map(r=>Math.hypot(r.paw.x-r.root.x,r.paw.y-r.root.y)))*.17):0;
 if(jumpDrop)for(const n of boneNames){if(B[n]&&n!=='Root'&&!n.includes('Leg'))B[n].y+=jumpDrop;}
-// Fetch: lower the muzzle to the landed ball, then lift, shake and toss it.
+// Fetch: lower the muzzle early to intercept the continuously bouncing ball.
 if(playMotion&&!isBird()){
  const m=playMotion,headY=B.Head.y*.52+((B.Ear_L.y+B.Ear_R.y)*.5)*.48;
  const dipY=Math.max(0,groundY-36*ps-headY)*m.dip;
@@ -1806,15 +1815,14 @@ function drawSnow(x,y,unit,hx=x,hy=y-32*unit,hu=unit){
  if((activeName==='shake'||activeName==='wake_shake')&&((thumbOverride?actualHits.length:snowFadeHits.length)||snowCover>0)){ctx.save();for(let i=0;i<28;i++){const delay=(i%7)*.035,age=elapsed-delay;if(age<0||age>.95)continue;const d=i%2===0?1:-1,progress=age/.95,px=x+d*(12+age*(58+(i%5)*11))*unit,py=y-((i%6)*8+age*(36+(i%4)*9)-age*age*70)*unit;ctx.globalAlpha=(1-progress)*.9;ellipse(px,py,(1.4+i%3)*unit,(1.1+i%2)*unit,'#fff', '#a9c7d6',.45*unit);}ctx.restore();}
  if(petting){for(let i=0;i<5;i++){const age=t-.23-i*.38;if(age<0||age>1.15)continue;const s=i%2?1:-1,alpha=Math.min(1,age*7)*(1-age/1.15),px=hx+s*(35+age*15)*hu,py=hy-13*hu-age*37*hu;ctx.save();ctx.globalAlpha=alpha;local(px,py,hu*(.65+.25*(i%3)),s*.18,1,()=>{path('M0 8 C-3 4 -11 -1 -9 -6 C-7 -10 -2 -10 0 -5 C2 -10 7 -10 9 -6 C11 -1 3 4 0 8Z',grad(-10,8,['#f9b4b9','#e16b7f','#c94a63']),'#b85a6a',.85);});ctx.restore();}}
  if(sleeping&&!gardenCapture&&!fitMeasuring)drawSleepZ(ctx,w,h,hx,hy,hu,t);
- // Four-legged fetch is unchanged; birds play football-style keep-ups.
+ // Four-legged fetch intercepts the incoming ball; birds keep their original football-style keep-ups.
  if(playMotion&&!thumbOverride&&t<playMotion.q.end){
   const q=playMotion.q,r=Math.max(7,Math.min(15,10*hu)),mouth=playMouth||{x:hx,y:hy+20*hu};
   const base=groundY-r,lerp=(a,b,u)=>a+(b-a)*u,bounce=(u,n,height)=>Math.abs(Math.sin(u*Math.PI*n))*height;
-  const clamp=v=>Math.max(0,Math.min(1,v)),parkX=baseX-9*hu;
+  const clamp=v=>Math.max(0,Math.min(1,v));
   let px,py,phase;
   if(q.kind==='fetch'){
-   if(t<q.arrival){const u=t/q.arrival;phase='incoming';px=lerp(-r*1.6,parkX,u);py=base-bounce(u,2,Math.min(h*.18,52*hu))*(1-u*.45);}
-   else if(t<q.catchAt){const u=clamp((t-q.arrival)/(q.catchAt-q.arrival));phase='pickup';px=lerp(parkX,mouth.x,u);py=lerp(base,mouth.y,u);}
+   if(t<q.catchAt){const p=fetchBallPath(q,t,mouth,base,r,h,hu);phase=t<q.arrival?'incoming':'pickup';px=p.x;py=p.y;}
    else if(t<q.releaseAt){phase=t<q.shakeStart?'lift':t<q.shakeEnd?'mouth-shake':t<q.jumpStart?'hold':t<q.jumpEnd?'joy-jump':'ready-to-throw';px=mouth.x;py=mouth.y;}
    else{
     if(!playReleaseAnchor)playReleaseAnchor={x:mouth.x,y:mouth.y};
