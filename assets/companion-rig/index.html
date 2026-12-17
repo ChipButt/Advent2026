@@ -687,6 +687,18 @@ const mixer=new T.AnimationMixer(root);const clips=gltf.animations;let active=nu
  owl:{kind:'keepups',arrival:.85,kickAt:1.12,headers:[1.90,2.40],releaseAt:2.90,catchAt:1.12,shakeStart:0,shakeEnd:0,jumpStart:2.64,jumpEnd:3.26,end:3.71}
 };
 function playSequenceFor(spec){return companionPlaySequences[spec==='penguin'?'penguin':spec==='owl'?'owl':'quad'];}
+// Brake the ball during pickup, lock its orientation in the mouth, and resume spin on release.
+function playBallAngle(q,t){
+ if(q.kind!=='fetch')return t*9;
+ const speed=15,span=q.catchAt-q.arrival;
+ if(t<=q.arrival)return t*speed;
+ const u=Math.max(0,Math.min(1,(t-q.arrival)/span));
+ const caught=speed*(q.arrival+span*.5);
+ if(t<q.catchAt)return speed*(q.arrival+span*(u-u*u*.5));
+ if(t<=q.releaseAt)return caught;
+ const after=t-q.releaseAt,ramp=.10;
+ return caught+speed*(after<ramp?after*after/(2*ramp):after-ramp*.5);
+}
 function playMotionFor(spec,t){
  const q=playSequenceFor(spec),clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v);};
  const env=(a,b,c,d)=>ease((t-a)/(b-a))*(1-ease((t-c)/(d-c)));
@@ -1817,9 +1829,10 @@ function drawSnow(x,y,unit,hx=x,hy=y-32*unit,hu=unit){
   const held=q.kind==='fetch'&&['lift','mouth-shake','hold','joy-jump','ready-to-throw'].includes(phase);
   ctx.save();
   if(!held)ellipse(px,base+r*.6,r*.7,r*.21,'#284b6130',null);
-  local(px,py,r/10,held?playMotion.shake*.5:t*(q.kind==='keepups'?9:15),1,()=>{const skin=look().ballSkin||'classic';if(skin!=='classic'&&window.ElfToyBalls.byKey[skin]){window.ElfToyBalls.draw(ctx,skin);return;}ellipse(0,0,10,10,grad(-10,10,['#ffad78','#e96a4d','#ba3c43']),'#853746',.85);path('M-9 -3 Q-1 -8 8 -5 Q11 0 8 4 Q0 -1 -9 4Z','#f9e1a2','#cba451',.55);ellipse(-3,-5,2.5,1.2,'#fff5d0',null);});
+  const ballAngle=playBallAngle(q,t);
+  local(px,py,r/10,ballAngle,1,()=>{const skin=look().ballSkin||'classic';if(skin!=='classic'&&window.ElfToyBalls.byKey[skin]){window.ElfToyBalls.draw(ctx,skin);return;}ellipse(0,0,10,10,grad(-10,10,['#ffad78','#e96a4d','#ba3c43']),'#853746',.85);path('M-9 -3 Q-1 -8 8 -5 Q11 0 8 4 Q0 -1 -9 4Z','#f9e1a2','#cba451',.55);ellipse(-3,-5,2.5,1.2,'#fff5d0',null);});
   ctx.restore();
-  window.playPose={species,ballSkin:look().ballSkin||"classic",kind:q.kind,phase,x:px,y:py,mouthX:mouth.x,mouthY:mouth.y,lift:playLift,shake:playMotion.shake,scrunch:playMotion.scrunch,flutter:playMotion.flutter,header:playMotion.header,kick:playMotion.kick,crownY:playCrown?.y??null};
+  window.playPose={species,ballSkin:look().ballSkin||"classic",kind:q.kind,phase,ballAngle,x:px,y:py,mouthX:mouth.x,mouthY:mouth.y,lift:playLift,shake:playMotion.shake,scrunch:playMotion.scrunch,flutter:playMotion.flutter,header:playMotion.header,kick:playMotion.kick,crownY:playCrown?.y??null};
  }
  window.shakePose={active:shaking,phase:shakeT,amplitude:shakeEnv,remaining};
  window.reactionEffects={state:activeName,flight:struck&&t<.27,splatter:struck&&t>=.27&&t<.88,hearts:petting&&t>.23&&t<2.9,playToy:!!playMotion&&t<playMotion.q.end,sleepZ:sleeping,snow:remaining};
