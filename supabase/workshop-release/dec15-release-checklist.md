@@ -149,3 +149,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 17 04:00 UTC — final two browser test contract corrections
 - Zero unseen Workshop Humbugs. Run 49964083196 passed all 129 engine tests and six of eight browser scripts. Syrup Sort menu no longer exposes pattern mode; test now exercises the actual sound toggle and restoration. Knockdown stage exactly fits the 844px viewport (bottom=844); corrected strict inequality to allow the boundary with 1px rounding tolerance. Test-only Workshop commit `e69def7e0e076196e1589aa8376d7d343334b883`; rerun pending. Authenticated gameplay acceptance remains outstanding. No Live writes or notifications.
+
+## December 17 05:00 UTC — browser fixture asset routing
+- Zero unseen Workshop Humbugs. Run 49972273589 passed 129/129 engine tests and six browser scripts; the remaining two reached their final asset assertions but the games-only HTTP root could not serve shared root UI assets. All four missing files exist in current Workshop. Updated the disposable CI server to expose the real shared UI directory via a symlink, retaining strict asset assertions. Pinned current Workshop 1aa7324d2d3310cca94c5f5f6433f1fcb7b2353a. Rerun pending; authenticated acceptance remains outstanding. No Live writes or notifications.

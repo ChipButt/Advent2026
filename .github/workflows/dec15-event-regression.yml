@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: e69def7e0e076196e1589aa8376d7d343334b883
+          ref: 1aa7324d2d3310cca94c5f5f6433f1fcb7b2353a
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
@@ -28,6 +28,10 @@ jobs:
         run: |
           set -euo pipefail
           export CHROME_BIN="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+          # Mirror root UI assets into the games-only test server without changing source.
+          mkdir -p games/assets
+          test ! -e games/assets/elflympics-ui
+          ln -s ../../assets/elflympics-ui games/assets/elflympics-ui
           cd games
           python3 -m http.server 8787 --bind 127.0.0.1 > /tmp/elf-games-server.log 2>&1 &
           trap 'kill $! 2>/dev/null || true' EXIT
