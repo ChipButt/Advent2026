@@ -194,3 +194,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 17 21:00 UTC — thank-you acceptance and sender lifecycle
 - Zero unseen Workshop Humbugs. [Run 50144944696](https://github.com/ChipButt/Advent2026/actions/runs/50144944696) passed incremental and December 17 delta rehearsal including thank-you eligibility, usage snapshot, replay and recipient denial. Added synthetic sender session and positive receipt, announcement deduplication and read persistence assertions. CI pending; current-head reconciliation and authenticated mobile acceptance remain outstanding. No Live writes or notifications.
+
+## December 17 22:00 UTC — sender family-session fixture repair
+- Zero unseen Workshop Humbugs. Run 50156681746 passed exact incremental and pinned authenticated smoke, but sender lifecycle fixture violated the unique device-hash constraint by inserting a second simultaneous play session on the same family device. Replace the recipient's synthetic play session before switching to sender, matching single-active-competitor semantics. All sender assertions retained; retry pending. Current-head reconciliation and authenticated mobile acceptance remain outstanding. No Live writes or notifications.

@@ -512,6 +512,8 @@ DO $$ BEGIN
 END $$;
 -- Verify the actual sender can receive, announce and read the card exactly once.
 INSERT INTO auth.sessions(id,user_id) VALUES ('00000000-0000-4000-8000-000000000096','00000000-0000-4000-8000-000000000001');
+-- Switching competitor on the same synthetic family device replaces its active play session.
+DELETE FROM public.elf_family_play_sessions WHERE device_hash=repeat('b',64) AND player_id='00000000-0000-4000-8000-000000000002';
 INSERT INTO public.elf_family_play_sessions(session_id,player_id,device_hash) VALUES ('00000000-0000-4000-8000-000000000096','00000000-0000-4000-8000-000000000001',repeat('b',64));
 SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000001","session_id":"00000000-0000-4000-8000-000000000096","role":"authenticated"}',true);
