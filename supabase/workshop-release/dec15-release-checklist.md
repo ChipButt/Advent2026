@@ -191,3 +191,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 17 20:00 UTC — delta acceptance and thank-you coverage
 - Zero unseen Workshop Humbugs. [Run 50132921105](https://github.com/ChipButt/Advent2026/actions/runs/50132921105) passed the disposable incremental and December 17 delta suite, including adoption price, toy ownership/replay, coat persistence and equipped gift safety. Extended rollback-only delta smoke with thank-you eligibility, usage snapshot, idempotency and sender-only acknowledgement permissions. CI pending. Current-head reconciliation and authenticated mobile acceptance remain outstanding. No Live writes or notifications.
+
+## December 17 21:00 UTC — thank-you acceptance and sender lifecycle
+- Zero unseen Workshop Humbugs. [Run 50144944696](https://github.com/ChipButt/Advent2026/actions/runs/50144944696) passed incremental and December 17 delta rehearsal including thank-you eligibility, usage snapshot, replay and recipient denial. Added synthetic sender session and positive receipt, announcement deduplication and read persistence assertions. CI pending; current-head reconciliation and authenticated mobile acceptance remain outstanding. No Live writes or notifications.

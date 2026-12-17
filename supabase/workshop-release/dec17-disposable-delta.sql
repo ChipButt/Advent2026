@@ -510,4 +510,22 @@ DO $$ BEGIN
  IF (SELECT count(*) FROM elf_village_private.gift_thanks WHERE gift_id='00000000-0000-4000-8000-000000000013' AND read_at IS NULL AND announced_at IS NULL)<>1 THEN RAISE EXCEPTION 'Card replay or privacy failure'; END IF;
  RAISE NOTICE 'PASS: authenticated thank-you eligibility, usage, replay and sender-only acknowledgement';
 END $$;
+-- Verify the actual sender can receive, announce and read the card exactly once.
+INSERT INTO auth.sessions(id,user_id) VALUES ('00000000-0000-4000-8000-000000000096','00000000-0000-4000-8000-000000000001');
+INSERT INTO public.elf_family_play_sessions(session_id,player_id,device_hash) VALUES ('00000000-0000-4000-8000-000000000096','00000000-0000-4000-8000-000000000001',repeat('b',64));
+SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000001',true);
+SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000001","session_id":"00000000-0000-4000-8000-000000000096","role":"authenticated"}',true);
+SET LOCAL ROLE authenticated;
+DO $sender$
+DECLARE g uuid:='00000000-0000-4000-8000-000000000013'; d jsonb;
+BEGIN
+ d:=public.elf_village_thanks_list();
+ IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(d->'received') e WHERE e->>'id'=g::text AND e->>'read'='false' AND e->>'announced'='false' AND e->>'usage_zone'='pet') THEN RAISE EXCEPTION 'Sender card missing'; END IF;
+ IF public.elf_village_thanks_announce(ARRAY[g]) IS DISTINCT FROM 1 OR public.elf_village_thanks_announce(ARRAY[g]) IS DISTINCT FROM 0 THEN RAISE EXCEPTION 'Sender announcement replay mismatch'; END IF;
+ IF public.elf_village_thanks_read(g) IS DISTINCT FROM true THEN RAISE EXCEPTION 'Sender read failed'; END IF;
+ d:=public.elf_village_thanks_list();
+ IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(d->'received') e WHERE e->>'id'=g::text AND e->>'read'='true' AND e->>'announced'='true') THEN RAISE EXCEPTION 'Sender read not persisted'; END IF;
+ RAISE NOTICE 'PASS: sender thank-you receipt, announcement deduplication and read';
+END $sender$;
+RESET ROLE;
 ROLLBACK;
