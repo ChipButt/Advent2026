@@ -8,6 +8,7 @@ on:
       - 'supabase/workshop-release/dec15-rehearse-incremental.sh'
       - 'supabase/workshop-release/dec15-ordered-release.sql'
       - 'supabase/workshop-release/dec15-authenticated-smoke.sql'
+      - 'supabase/workshop-release/dec17-disposable-delta.sql'
 permissions:
   contents: read
 jobs:
@@ -53,3 +54,6 @@ jobs:
 
       - name: Authenticated synthetic RPC smoke
         run: psql -X -v ON_ERROR_STOP=1 -f supabase/workshop-release/dec15-authenticated-smoke.sql
+
+      - name: Reconcile December 17 Workshop delta (rollback only)
+        run: psql -X -v ON_ERROR_STOP=1 -f supabase/workshop-release/dec17-disposable-delta.sql
