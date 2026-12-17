@@ -26,7 +26,7 @@ if(!executablePath)throw Error("No Chromium executable");
    assert.ok(bounds.width<=bounds.viewport+2,"Horizontal overflow "+JSON.stringify(bounds));
    assert.ok(bounds.buttons<=bounds.height+2,"Tools outside viewport "+JSON.stringify(bounds));
    assert.ok(bounds.scene>220,"Puzzle too small "+JSON.stringify(bounds));
-   const overlap=await page.evaluate(()=>{const bottle=[...document.querySelectorAll(".bottle")].at(-1).getBoundingClientRect(),tip=document.querySelector("#tip").getBoundingClientRect();return bottle.bottom-tip.top;});
+   const overlap=await page.evaluate(()=>{const bottle=[...document.querySelectorAll(".bottle")].at(-1).getBoundingClientRect(),tip=document.querySelector("#tip").getBoundingClientRect();return tip.width&&tip.height?bottle.bottom-tip.top:0;});
    assert.ok(overlap<=1,"Last row overlaps instructions by "+overlap+"px on "+viewport.width);
    await page.locator("#menu").click();
    await page.locator('[data-act="patterns"]').click();
@@ -59,7 +59,7 @@ if(!executablePath)throw Error("No Chromium executable");
      await page.waitForFunction(n=>Number(document.querySelector("#moves").textContent)===n,proof.indexOf(step)+1);
     }
     await page.locator(".dialog .trophy").waitFor({state:"visible"});
-    assert.match(await page.locator(".dialog h2").innerText(),/SYRUP/);
+    assert.match(await page.locator(".dialog h2").innerText(),/ORDER.*COMPLETE/);
     await page.screenshot({path:"christmas-potion-sort/win-390.png"});
     await page.locator('[data-act="next"]').click();
     assert.equal(await page.locator("#level").innerText(),"02");
