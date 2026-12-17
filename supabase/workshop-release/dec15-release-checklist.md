@@ -164,3 +164,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 17 10:00 UTC — authenticated CI trigger repair
 - Zero unseen Workshop Humbugs. The gift/cottage smoke extension did not trigger CI because the workflow path filter omitted `dec15-authenticated-smoke.sql`. Added that exact path to the preflight-only workflow; this workflow change itself triggers the pending gift/cottage test. Prior successful run does not validate the extension. Authenticated mobile acceptance remains outstanding. No Live writes or notifications.
+
+## December 17 11:00 UTC — gift/cottage acceptance and shop replay coverage
+- Zero unseen Workshop Humbugs. [Run 50026652561](https://github.com/ChipButt/Advent2026/actions/runs/50026652561), job 154213501394, passed the exact incremental rehearsal and authenticated gift/cottage smoke. Extended the rollback-only synthetic RPC test with shop purchase, replay, equip, wallet debit and inventory assertions. CI pending; authenticated mobile acceptance remains outstanding. No Live writes or notifications.

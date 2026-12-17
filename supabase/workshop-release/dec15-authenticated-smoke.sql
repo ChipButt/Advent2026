@@ -5,6 +5,8 @@ SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002'
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000002","session_id":"00000000-0000-4000-8000-000000000010","role":"authenticated"}',true);
 -- Give the synthetic recipient a real catalogue item, only inside this rollback.
 UPDATE elf_village_private.player_gifts SET item='clothing:held:24',contents='{"clothing:held:24":1}' WHERE id='00000000-0000-4000-8000-000000000013';
+-- Fund only the disposable synthetic wallet for the purchase/replay test.
+INSERT INTO elf_admin_private.snowball_wallets(player_id,balance) VALUES ('00000000-0000-4000-8000-000000000002',1000) ON CONFLICT(player_id) DO UPDATE SET balance=1000;
 SET LOCAL ROLE authenticated;
 DO $test$
 DECLARE d jsonb; denied boolean:=false;
@@ -37,7 +39,21 @@ BEGIN
  IF d IS DISTINCT FROM design THEN RAISE EXCEPTION 'Cottage save mismatch'; END IF;
  RAISE NOTICE 'PASS: authenticated gift acknowledgement/open/replay/view and cottage save';
 END $gift$;
+DO $shop$
+DECLARE d jsonb; request_id uuid:='00000000-0000-4000-8000-000000000099';
+BEGIN
+ d:=public.elf_village_shop_buy('clothing:held:25:0',request_id);
+ PERFORM public.elf_village_shop_buy('clothing:held:25:0',request_id);
+ PERFORM public.elf_village_shop_equip('clothing:held:25:0');
+ RAISE NOTICE 'PASS: authenticated shop purchase/replay/equip';
+END $shop$;
 RESET ROLE;
+DO $shop_verify$
+BEGIN
+ IF (SELECT quantity FROM elf_village_private.shop_inventory WHERE player_id='00000000-0000-4000-8000-000000000002' AND item='clothing:held:25:0') IS DISTINCT FROM 1 THEN RAISE EXCEPTION 'Purchase replay inventory mismatch'; END IF;
+ IF (SELECT balance FROM elf_admin_private.snowball_wallets WHERE player_id='00000000-0000-4000-8000-000000000002') IS DISTINCT FROM (1000-(SELECT price FROM elf_village_private.shop_catalog WHERE item='clothing:held:25:0')) THEN RAISE EXCEPTION 'Purchase replay wallet mismatch'; END IF;
+ IF (SELECT avatar_config->>'held' FROM public.profiles WHERE id='00000000-0000-4000-8000-000000000002') IS DISTINCT FROM '25' THEN RAISE EXCEPTION 'Equip not persisted'; END IF;
+END $shop_verify$;
 DO $verify$
 BEGIN
  IF (SELECT quantity FROM elf_village_private.shop_inventory WHERE player_id='00000000-0000-4000-8000-000000000002' AND item='clothing:held:24') IS DISTINCT FROM 1 THEN RAISE EXCEPTION 'Gift replay duplicated or lost inventory'; END IF;
