@@ -67,12 +67,12 @@ DO $companion$
 BEGIN
  PERFORM public.elf_village_purchase('adopt','00000000-0000-4000-8000-000000000098');
  PERFORM public.elf_village_purchase('buy','neck:plain:red');
- PERFORM public.elf_village_save_look('husky','{"name":"Fixture Pup","ballSkin":"classic"}');
+ PERFORM public.elf_village_save_look('husky','{"name":"Fixture Pup","eyeMode":"same"}');
 END $companion$;
 RESET ROLE;
 DO $companion_verify$
 BEGIN
- IF NOT EXISTS(SELECT 1 FROM elf_village_private.companions WHERE player_id='00000000-0000-4000-8000-000000000002' AND resident_id='00000000-0000-4000-8000-000000000098' AND appearance->>'ballSkin'='classic') THEN RAISE EXCEPTION 'Adoption or appearance not persisted'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM elf_village_private.companions WHERE player_id='00000000-0000-4000-8000-000000000002' AND resident_id='00000000-0000-4000-8000-000000000098' AND appearance->>'eyeMode'='same' AND appearance->>'name'='Fixture Pup') THEN RAISE EXCEPTION 'Adoption or appearance not persisted'; END IF;
  IF NOT EXISTS(SELECT 1 FROM elf_village_private.wardrobe WHERE player_id='00000000-0000-4000-8000-000000000002' AND item='neck:plain:red') THEN RAISE EXCEPTION 'Starter collar missing'; END IF;
  IF (SELECT balance FROM elf_admin_private.snowball_wallets WHERE player_id='00000000-0000-4000-8000-000000000002') IS DISTINCT FROM (975-(SELECT price FROM elf_village_private.shop_catalog WHERE item='clothing:held:25:0')) THEN RAISE EXCEPTION 'Adoption or starter collar debit mismatch'; END IF;
 END $companion_verify$;
