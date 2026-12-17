@@ -38,7 +38,9 @@ function installVillage(){
  let frame=null,owner=null,autoOwner=null,activeVillageTab="village";
  // A same-origin cottage return must switch both hero layers before either window paints.
  window.ElfVillageCottageHero=(source,visible,name)=>{if(!frame||source!==frame.contentWindow||!winterCurrent(owner)||state.view!=="village"||host.hidden)return false;cottageHero.hidden=visible!==true;if(visible===true)cottageHero.querySelector('#cottageHeading').textContent=typeof name==='string'&&name?name:'My Cottage';return true;};
- function villageNav(action){if(!frame)return;const w=winterSnapshot(owner),row=state.standings?.find(r=>r.player_id===owner);frame.contentWindow?.postMessage({type:"elf-village-navigation",action,owner,avatar:state.profile?.avatar_config||row?.avatar_config,flag:row?.team_flag,balance:w?.balance},location.origin);}
+ function villageNav(action){if(!frame||!winterCurrent(owner))return;const w=winterSnapshot(owner),row=state.standings?.find(r=>r.player_id===owner);frame.contentWindow?.postMessage({type:"elf-village-navigation",action,owner,avatar:state.profile?.avatar_config||row?.avatar_config,flag:row?.team_flag,balance:w?.balance,ownSnowHits:w?Array.isArray(w.hits?.[owner])?w.hits[owner]:[]:undefined},location.origin);}
+ // The retained cottage iframe must receive authoritative avatar snow changes, including an empty array after a wipe.
+ const originalSnowArtworkRefresh=snowPreviewRefreshArtwork;snowPreviewRefreshArtwork=function(...args){const result=originalSnowArtworkRefresh.apply(this,args);villageNav("sync-snow");return result;};
  function suspendVillage(){cottageHero.hidden=true;frame?.contentWindow?.postMessage({type:"elf-village-visibility",active:false},location.origin);if(state.view==="village")villageNav(activeVillageTab==="home"?"cottage":"map");document.body.classList.remove("village-main");host.hidden=true;}
  const standingsMenu=installWorkshopStandings(),newspaper=installWorkshopNewspaper();
  homeVisible=function(){return !!document.querySelector("#workshopNewspaper[open]")&&!document.hidden;};
