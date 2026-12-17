@@ -80,6 +80,7 @@ window.installVillageThanks=function installVillageThanks(){
  const oldGiftOpen=giftButton.onclick;giftButton.onclick=function(...a){hide();return oldGiftOpen.apply(this,a);};
  function wording(c,preview){
   const n=c.companion_name||(preview?state.plots.me.companion?.appearance?.name:null)||'my companion';
+  if(c.item?.startsWith('toy:')&&c.usage_zone==='pet')return [(n==='my companion'?'My companion':n)+' loves playing with it! Pop by and join in the fun.',n==='my companion'?'Come and see my companion':'Come and see '+n,'pet'];
   switch(c.usage_zone){
    case 'elf':return ['I love it so much I put it straight on. Pop by and see me if you want to see how it fits.','Come and see me','elf'];
    case 'pet':return ['It looks adorable on '+n+'! Pop by and see us if you want to see how it looks.',n==='my companion'?'Come and see my companion':'Come and see '+n,'pet'];
