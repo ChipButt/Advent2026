@@ -49,3 +49,6 @@ jobs:
         run: |
           export REHEARSAL_CONTAINER_IP="$(docker inspect --format '{{range .NetworkSettings.Networks}}{{.IPAddress}}{{end}}' "$REHEARSAL_CONTAINER_ID")"
           bash supabase/workshop-release/dec15-rehearse-incremental.sh
+
+      - name: Authenticated synthetic RPC smoke
+        run: psql -X -v ON_ERROR_STOP=1 -f supabase/workshop-release/dec15-authenticated-smoke.sql
