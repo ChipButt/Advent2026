@@ -457,6 +457,8 @@ SELECT 'elf_village_private.companions' AS name, md5(coalesce(string_agg(md5(to_
 SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000002","session_id":"00000000-0000-4000-8000-000000000010","role":"authenticated"}',true);
 INSERT INTO elf_admin_private.snowball_wallets(player_id,balance) VALUES ('00000000-0000-4000-8000-000000000002',1000) ON CONFLICT(player_id) DO UPDATE SET balance=1000;
+-- Align synthetic fixture with the hourly adoption rotation before inserting the known resident.
+SELECT elf_village_private.refill_adoptions();
 INSERT INTO elf_village_private.adoption_residents(id,species,appearance) VALUES ('00000000-0000-4000-8000-000000000098','husky','{"name":"Fixture Pup"}');
 SET LOCAL ROLE authenticated;
 DO $delta_test$

@@ -185,3 +185,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 17 18:00 UTC — delta rehearsal passed; authenticated delta coverage
 - Zero unseen Workshop Humbugs. [Run 50108541413](https://github.com/ChipButt/Advent2026/actions/runs/50108541413), job 154498980396, passed exact incremental rehearsal, authenticated pinned RPC smoke and six December 17 migrations with protected fingerprints. Extended disposable rollback-only delta test with updated adoption price, unowned toy rejection, toy purchase replay, coat persistence and equipped toy gift safety. CI pending; current-head reconciliation and authenticated mobile acceptance remain outstanding. No Live writes or notifications.
+
+## December 17 19:00 UTC — adoption rotation fixture repair
+- Zero unseen Workshop Humbugs. Run 50120752141 failed before delta ownership assertions: the synthetic resident was inserted before the hourly adoption rotation, which deletes unadopted residents when the slot changes. Verified refill_adoptions definition in isolated Workshop. Initialize the rotation before inserting the known synthetic resident; retain all pricing, ownership, replay and gift-safety assertions. Preflight-only test change; retry pending. Current-head reconciliation and authenticated mobile acceptance remain outstanding. No Live writes or notifications.
