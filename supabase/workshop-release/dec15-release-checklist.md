@@ -133,3 +133,7 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 16 23:00 UTC — deployment propagation diagnostics
 - Zero unseen Workshop Humbugs. Mobile CI run 49915707014 failed at the deployment marker gate before browser navigation; no acceptance claim. The scoped CSS fix is present in Workshop source. Added cache-busted probes and release/cache diagnostics to distinguish stale deployment from stale cached HTML, retaining all navigation assertions. Cloudflare account inspection requires interactive authorization unavailable in this run. No Live writes or notifications; authenticated gameplay acceptance remains outstanding.
+
+## December 17 00:00 UTC — deployed mobile tour acceptance
+- Zero unseen Workshop Humbugs. [Run 49926950237](https://github.com/ChipButt/Advent2026/actions/runs/49926950237), job 153880185772, passed all 17 slides, Back, exit, image decoding and production-network isolation at 375×667 and 390×844 on actual deployed Workshop. No page errors. This closes unauthenticated tour preview smoke, not authenticated gameplay acceptance.
+- Added a separate preflight-only CI workflow pinned to Workshop 95fb6d149a8c5738bbf9c2a5c00ff5f445fe9ed0, executing existing engine tests and eight local browser regression scripts against a loopback static server. No credentials or database writes. Results pending; authenticated app flows remain outstanding. No Live writes or notifications.

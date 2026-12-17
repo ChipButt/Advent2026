@@ -1,0 +1,40 @@
+name: Workshop event regression
+on:
+  push:
+    branches: [release/elflympics-dec15-preflight]
+    paths: ['.github/workflows/dec15-event-regression.yml']
+permissions:
+  contents: read
+jobs:
+  events:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 95fb6d149a8c5738bbf9c2a5c00ff5f445fe9ed0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Existing engine regression suite
+        run: |
+          find games -type f -name '*.test.*' -print0 | xargs -0 node --test
+      - name: Existing local browser regression suite
+        shell: bash
+        run: |
+          set -euo pipefail
+          export CHROME_BIN="$(node -e "console.log(require('playwright').chromium.executablePath())")"
+          cd games
+          python3 -m http.server 8787 --bind 127.0.0.1 > /tmp/elf-games-server.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8787/ >/dev/null && break; sleep 1; done
+          failed=0
+          for test in */browser-smoke.cjs; do
+            echo "::group::$test"
+            if node "$test"; then echo "PASS $test"; else echo "FAIL $test"; failed=1; fi
+            echo "::endgroup::"
+          done
+          exit "$failed"
