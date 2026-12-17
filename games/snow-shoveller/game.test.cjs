@@ -17,8 +17,9 @@ function game(existing=new Map()){
         classList:{data:new Set(),add(n){this.data.add(n);},remove(n){this.data.delete(n);},contains(n){return this.data.has(n);},toggle(n,v){v?this.add(n):this.remove(n);}},
         append(...nodes){this.children.push(...nodes);},appendChild(node){this.children.push(node);},
         addEventListener(n,fn){this.listeners[n]=fn;},focus(){},getBoundingClientRect(){return {width:390,height:650,left:0,top:0};},
-        getContext(){return new Proxy({createLinearGradient(){return {addColorStop(){}};}},{get(obj,key){return obj[key]??(()=>{});}});}
+        getContext(){return new Proxy({createImageData(w,h){return {data:new Uint8ClampedArray(w*h*4)};},createLinearGradient(){return {addColorStop(){}};}},{get(obj,key){return obj[key]??(()=>{});}});}
       };
+      Object.defineProperty(node,'innerHTML',{get(){return this._html||'';},set(value){this._html=value;this.children=[];}});
       elements[id]=node;
     }
     return elements[id];
