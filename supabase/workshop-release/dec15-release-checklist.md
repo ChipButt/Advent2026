@@ -167,3 +167,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 17 11:00 UTC — gift/cottage acceptance and shop replay coverage
 - Zero unseen Workshop Humbugs. [Run 50026652561](https://github.com/ChipButt/Advent2026/actions/runs/50026652561), job 154213501394, passed the exact incremental rehearsal and authenticated gift/cottage smoke. Extended the rollback-only synthetic RPC test with shop purchase, replay, equip, wallet debit and inventory assertions. CI pending; authenticated mobile acceptance remains outstanding. No Live writes or notifications.
+
+## December 17 12:00 UTC — shop acceptance and companion lifecycle coverage
+- Zero unseen Workshop Humbugs. [Run 50037430177](https://github.com/ChipButt/Advent2026/actions/runs/50037430177), job 154250566878, passed exact incremental rehearsal and authenticated shop purchase/replay/equip assertions. Extended rollback-only synthetic RPC smoke with adoption, free starter collar, appearance persistence, wallet debit, rehome and preservation of another player's companion. CI pending; authenticated mobile acceptance remains outstanding. No Live writes or notifications.

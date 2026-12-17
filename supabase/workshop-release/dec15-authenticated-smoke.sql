@@ -60,4 +60,29 @@ BEGIN
  IF NOT EXISTS(SELECT 1 FROM elf_village_private.player_gifts WHERE id='00000000-0000-4000-8000-000000000013' AND opened_at IS NOT NULL AND announced_at IS NOT NULL AND viewed_items ? 'clothing:held:24') THEN RAISE EXCEPTION 'Gift state not persisted'; END IF;
  IF NOT EXISTS(SELECT 1 FROM elf_village_private.cottages WHERE player_id='00000000-0000-4000-8000-000000000002' AND design->>'treeStyle'='fir') THEN RAISE EXCEPTION 'Cottage state not persisted'; END IF;
 END $verify$;
+-- Exercise adoption, free starter collar, appearance persistence and rehome.
+INSERT INTO elf_village_private.adoption_residents(id,species,appearance) VALUES ('00000000-0000-4000-8000-000000000098','husky','{"name":"Fixture Pup"}');
+SET LOCAL ROLE authenticated;
+DO $companion$
+BEGIN
+ PERFORM public.elf_village_purchase('adopt','00000000-0000-4000-8000-000000000098');
+ PERFORM public.elf_village_purchase('buy','neck:plain:red');
+ PERFORM public.elf_village_save_look('husky','{"name":"Fixture Pup","ballSkin":"classic"}');
+END $companion$;
+RESET ROLE;
+DO $companion_verify$
+BEGIN
+ IF NOT EXISTS(SELECT 1 FROM elf_village_private.companions WHERE player_id='00000000-0000-4000-8000-000000000002' AND resident_id='00000000-0000-4000-8000-000000000098' AND appearance->>'ballSkin'='classic') THEN RAISE EXCEPTION 'Adoption or appearance not persisted'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM elf_village_private.wardrobe WHERE player_id='00000000-0000-4000-8000-000000000002' AND item='neck:plain:red') THEN RAISE EXCEPTION 'Starter collar missing'; END IF;
+ IF (SELECT balance FROM elf_admin_private.snowball_wallets WHERE player_id='00000000-0000-4000-8000-000000000002') IS DISTINCT FROM (975-(SELECT price FROM elf_village_private.shop_catalog WHERE item='clothing:held:25:0')) THEN RAISE EXCEPTION 'Adoption or starter collar debit mismatch'; END IF;
+END $companion_verify$;
+SET LOCAL ROLE authenticated;
+SELECT public.elf_village_purchase('rehome','00000000-0000-4000-8000-000000000098') IS NOT NULL AS rehome_response;
+RESET ROLE;
+DO $rehome_verify$
+BEGIN
+ IF EXISTS(SELECT 1 FROM elf_village_private.companions WHERE player_id='00000000-0000-4000-8000-000000000002') THEN RAISE EXCEPTION 'Rehome failed'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM elf_village_private.companions WHERE player_id='00000000-0000-4000-8000-000000000001' AND resident_id='00000000-0000-4000-8000-000000000012') THEN RAISE EXCEPTION 'Other companion affected'; END IF;
+ RAISE NOTICE 'PASS: authenticated adoption, starter collar, appearance and rehome';
+END $rehome_verify$;
 ROLLBACK;
