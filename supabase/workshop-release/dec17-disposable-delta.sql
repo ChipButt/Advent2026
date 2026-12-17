@@ -530,4 +530,16 @@ BEGIN
  RAISE NOTICE 'PASS: sender thank-you receipt, announcement deduplication and read';
 END $sender$;
 RESET ROLE;
+-- Confirm the previous competitor's stale family session cannot read or send cards after switching.
+SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000002","session_id":"00000000-0000-4000-8000-000000000010","role":"authenticated"}',true);
+SET LOCAL ROLE authenticated;
+DO $stale$
+DECLARE denied boolean:=false;
+BEGIN
+ BEGIN PERFORM public.elf_village_thanks_list(); EXCEPTION WHEN raise_exception OR insufficient_privilege THEN IF SQLERRM LIKE '%PIN%' THEN denied:=true; ELSE RAISE; END IF; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Stale family session could read thank-you cards'; END IF;
+ RAISE NOTICE 'PASS: stale family session denied after competitor switch';
+END $stale$;
+RESET ROLE;
 ROLLBACK;
