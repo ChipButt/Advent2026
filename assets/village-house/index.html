@@ -1341,7 +1341,9 @@ function setVillageHero(kind){placeCottageBack();if(kind){document.documentEleme
 const previousShow=showVillage;
 showVillage=function(view){closePetAward();stopAccommodationArt();if(view!=='companion')companionEditFromCottage=false;if(zoomZone)setZoom(null,true);if(view!=="shop"){basketFromMenu=false;shopDepartment="";retailSelected=null;basketOpen=false;tryOn=false;}villageStoreFrame?.remove();villageStoreFrame=null;$("villageContent").style.padding="";setVillageHero(view);previousShow(view);syncVillageMotion();};
 let requestedVillageAction=new URLSearchParams(location.search).get("start")==="cottage"?"cottage":"map";
-window.addEventListener("message",e=>{const d=e.data;if(e.source!==parent||e.origin!==location.origin||d?.type!=="elf-village-navigation"||!["map","cottage","refresh-cottage"].includes(d.action))return;if(d.action!=="refresh-cottage")requestedVillageAction=d.action;if(!villageLoaded)return;const own=state.plots.me;if(own){if(d.avatar)own.avatarConfig=ElfAvatar.normalize(d.avatar);if(d.flag!==undefined)own.teamFlag=d.flag;}if(Number.isSafeInteger(d.balance)&&d.balance>=0){state.balance=d.balance;$("balance").textContent=d.balance;}if(d.action==="refresh-cottage"){if(current==="me"&&!villageMode)render();return;}companionEditFromCottage=false;if(d.action==="cottage")visit("me");else if(villageMode!=="map")showVillage("map");else{scheduleVillageMap();syncVillageMotion();}});
+let pendingOwnSnowHits;
+function applyOwnSnowHits(hits,owner){if(!Array.isArray(hits))return false;const changed=JSON.stringify(arenaHits.me||[])!==JSON.stringify(hits);arenaHits.me=hits.slice();if(owner)arenaHits[owner]=hits.slice();return changed;}
+window.addEventListener("message",e=>{const d=e.data;if(e.source!==parent||e.origin!==location.origin||d?.type!=="elf-village-navigation"||!["map","cottage","refresh-cottage","sync-snow"].includes(d.action))return;if(d.action==="map"||d.action==="cottage")requestedVillageAction=d.action;if(!villageLoaded){if(Array.isArray(d.ownSnowHits))pendingOwnSnowHits={hits:d.ownSnowHits,owner:d.owner};return;}const snowChanged=applyOwnSnowHits(d.ownSnowHits,d.owner);if(d.action==="sync-snow"){if(snowChanged&&current==="me"&&!villageMode&&villageSceneActive)render();return;}const own=state.plots.me;if(own){if(d.avatar)own.avatarConfig=ElfAvatar.normalize(d.avatar);if(d.flag!==undefined)own.teamFlag=d.flag;}if(Number.isSafeInteger(d.balance)&&d.balance>=0){state.balance=d.balance;$("balance").textContent=d.balance;}if(d.action==="refresh-cottage"){if(current==="me"&&!villageMode)render();return;}companionEditFromCottage=false;if(d.action==="cottage")visit("me");else if(villageMode!=="map")showVillage("map");else{scheduleVillageMap();syncVillageMotion();}});
 // Switch directly from the saved companion to the cottage; keep the outgoing iframe
 // attached until its replacement is laid out, then release the companion renderer.
 function returnFromCompanion(){
@@ -1363,7 +1365,7 @@ async function connectVillage(){
   if(!state.plots.me)throw Error("Your competitor profile is unavailable");
   const store=d.store;state.balance=store.balance;applyShopState(d.shop||{balance:store.balance,inventory:{}});basketKey=introView?null:'elflympics-shop-basket-v1:'+d.owner;if(!introView)try{const saved=JSON.parse(sessionStorage.getItem(basketKey)||'{}');basket=saved.items||{};basketRequest=saved.request||null}catch{}
   if(store.adopted?.length){const k=store.adopted[0];state.plots.me.companion={species:k,name:store.looks?.[k]?.name||k,appearance:store.looks?.[k]||{}};}
-  arenaHits={...(d.hits||{}),me:d.hits?.[d.owner]||[]};arenaCompanionHits={...(d.companionHits||{}),me:d.companionHits?.[d.owner]||[]};lastCottage=JSON.stringify(cottageDesign());
+  arenaHits={...(d.hits||{}),me:d.hits?.[d.owner]||[]};pendingOwnSnowHits=undefined;arenaCompanionHits={...(d.companionHits||{}),me:d.companionHits?.[d.owner]||[]};lastCottage=JSON.stringify(cottageDesign());
   // On the initial cottage screen paint the companion before revealing the
   // garden. Keep the wait bounded so a failed artwork request cannot block play.
   if(requestedVillageAction==='cottage'&&state.plots.me.companion){
@@ -1373,6 +1375,7 @@ async function connectVillage(){
     if(rig){const canvas=document.createElement('canvas');canvas.width=canvas.height=384;const entry={spec:pet.species,appearance:{...(pet.appearance||{})},snowHits:(arenaCompanionHits.me||[]).slice(),rect:null,asleep:window.ElfCompanionAsleep(cottageRestKey('me'))};if(rig.gardenDraw(entry,0,canvas))companionGardenCache.set(key+'|'+entry.asleep,canvas);}
    }catch{}
   }
+  if(pendingOwnSnowHits){applyOwnSnowHits(pendingOwnSnowHits.hits,pendingOwnSnowHits.owner);pendingOwnSnowHits=undefined;}
   villageLoaded=true;current="me";render();
   if(!state.plots.me.companion&&store.companionId&&!introView){
    petSignal('missing');
