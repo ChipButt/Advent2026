@@ -190,7 +190,7 @@ function installVillage(){
   try{
    const data=await api("rpc/elf_village_thanks_list",{method:"POST",body:{},expectedOwner:id});
    if(!winterCurrent(id)||!Array.isArray(data?.received))return;
-   if(frame&&owner===id)frame.contentWindow?.postMessage({type:"elf-village-thanks",rows:data},location.origin);
+   if(frame&&owner===id)frame.contentWindow?.postMessage({type:"elf-village-thanks",rows:{...data,name:state.profile?.display_name||""}},location.origin);
    const pending=data.received.filter(c=>!c.announced&&!c.read);
    if(!pending.length||state.race||awardPlaying||dailyGiftVisual||updateJourneyPreview||document.hidden||document.querySelector("dialog[open]"))return;
    if(!thanksNotice){thanksNotice=document.createElement("dialog");thanksNotice.className="village-gift-notice";thanksNotice.setAttribute("aria-label","Thank-you cards");thanksNotice.addEventListener("cancel",e=>e.preventDefault());document.body.append(thanksNotice);}
@@ -255,7 +255,7 @@ function installVillage(){
   }catch(err){reply(false,{error:err.message||"Snowball service unavailable"});}return;
  }
  const methods={companionDiagnostic:"elf_companion_display_status",awardAction:"elf_village_award_action",companionSnow:"elf_winter_companion_snow",directory:"elf_village_directory",store:"elf_village_store",purchase:"elf_village_purchase",look:"elf_village_save_look",cottage:"elf_village_save_cottage",renameCottage:"elf_village_rename_cottage",shop:"elf_village_shop",shopBuy:"elf_village_shop_buy",shopEquip:"elf_village_shop_equip",checkout:"elf_village_checkout",giftInventory:"elf_village_gift_inventory",giftTransferQuote:"elf_village_gift_transfer_quote",giftTransfer:"elf_village_gift_transfer",thanksList:"elf_village_thanks_list",thanksSend:"elf_village_thanks_send",thanksRead:"elf_village_thanks_read",giftInbox:"elf_village_gift_inbox",giftQuote:"elf_village_gift_quote",giftSend:"elf_village_gift_send",giftOpen:"elf_village_gift_open",giftView:"elf_village_gift_view"};
-  if(d.method.startsWith("thanks")&&!conf.isolated){reply(false,{error:"Thank-you cards are not released"});return;}if(!Object.hasOwn(methods,d.method)){reply(false,{error:"Unknown village operation"});return;}
+  if(typeof d.method==="string"&&d.method.startsWith("thanks")&&!conf.isolated){reply(false,{error:"Thank-you cards are not released"});return;}if(!Object.hasOwn(methods,d.method)){reply(false,{error:"Unknown village operation"});return;}
   try{const body=d.args&&typeof d.args==="object"?d.args:{};
    let result;
    if(d.method==="directory"){
@@ -271,7 +271,7 @@ function installVillage(){
    if(!winterCurrent(id))return;
    if(["purchase","shopBuy","shopEquip","shop","checkout","giftSend","giftTransfer","giftOpen"].includes(d.method)){const n=Number(result?.shop?.balance??result?.balance),w=winterSnapshot(id);if(w&&Number.isSafeInteger(n)&&n>=0){w.balance=n;snowPreviewPaint();}}
    if(d.method==="shopEquip"&&result?.avatar){const cfg=ElfAvatar.normalize(result.avatar);if(state.profile)state.profile.avatar_config=cfg;profileRevision++;profileLoadSerial++;for(const row of state.standings||[])if(row.player_id===id)row.avatar_config=cfg;for(const row of homeOverallRows||[])if(row.player_id===id)row.avatar_config=cfg;homeBoardLast=0;fullBoardLast=0;updateAuthUI();}
-   reply(true,{data:result});if(["thanksSend","thanksRead"].includes(d.method))void refreshVillageThanks();if(["giftOpen","giftView","giftSend","giftTransfer"].includes(d.method))void refreshVillageGifts();
+   if(d.method==="thanksList")result={...result,name:state.profile?.display_name||""};reply(true,{data:result});if(["thanksSend","thanksRead"].includes(d.method))void refreshVillageThanks();if(["giftOpen","giftView","giftSend","giftTransfer"].includes(d.method))void refreshVillageGifts();
    if((d.method==="awardAction"&&result===true&&body.p_action!=="begin")||["purchase","shopBuy","checkout","giftSend"].includes(d.method))queueVillageAwardRefresh(id);
   }catch(err){reply(false,{error:err?.message||"Village unavailable"});}
  });
