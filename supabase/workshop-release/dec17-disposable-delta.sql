@@ -480,4 +480,34 @@ BEGIN
  IF elf_village_private.gift_owned_available('00000000-0000-4000-8000-000000000002','toy:galaxy:fixed') IS DISTINCT FROM 0 THEN RAISE EXCEPTION 'Equipped toy can be gifted'; END IF;
  RAISE NOTICE 'PASS: December 17 authenticated adoption pricing, toy ownership/replay, coat and equipped gift safety';
 END $delta_verify$;
+
+-- Thank-you cards: unopened gifts cannot be thanked; collected gifts can be thanked once.
+UPDATE elf_village_private.player_gifts SET item='toy:galaxy:fixed',contents='{"toy:galaxy:fixed":1}',opened_at=NULL WHERE id='00000000-0000-4000-8000-000000000013';
+SET LOCAL ROLE authenticated;
+DO $thanks$
+DECLARE g uuid:='00000000-0000-4000-8000-000000000013'; denied boolean:=false; d jsonb; replay jsonb;
+BEGIN
+ BEGIN PERFORM public.elf_village_thanks_send(g); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Unopened gift thank accepted'; END IF;
+END $thanks$;
+RESET ROLE;
+UPDATE elf_village_private.player_gifts SET opened_at=now() WHERE id='00000000-0000-4000-8000-000000000013';
+SET LOCAL ROLE authenticated;
+DO $thanks$
+DECLARE g uuid:='00000000-0000-4000-8000-000000000013'; denied boolean:=false; d jsonb; replay jsonb;
+BEGIN
+ d:=public.elf_village_thanks_list();
+ IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(d->'eligible') e WHERE e->>'id'=g::text AND e->>'sent'='false' AND e->>'usage_zone'='pet') THEN RAISE EXCEPTION 'Eligible equipped gift missing'; END IF;
+ d:=public.elf_village_thanks_send(g);
+ replay:=public.elf_village_thanks_send(g);
+ IF d IS DISTINCT FROM replay OR d->>'usage_zone' IS DISTINCT FROM 'pet' OR d->>'companion_name' IS DISTINCT FROM 'Fixture Pup' THEN RAISE EXCEPTION 'Thank card usage or replay mismatch'; END IF;
+ BEGIN PERFORM public.elf_village_thanks_read(g); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Recipient could mark sender card read'; END IF;
+ IF public.elf_village_thanks_announce(ARRAY[g]) IS DISTINCT FROM 0 THEN RAISE EXCEPTION 'Recipient could announce sender card'; END IF;
+END $thanks$;
+RESET ROLE;
+DO $$ BEGIN
+ IF (SELECT count(*) FROM elf_village_private.gift_thanks WHERE gift_id='00000000-0000-4000-8000-000000000013' AND read_at IS NULL AND announced_at IS NULL)<>1 THEN RAISE EXCEPTION 'Card replay or privacy failure'; END IF;
+ RAISE NOTICE 'PASS: authenticated thank-you eligibility, usage, replay and sender-only acknowledgement';
+END $$;
 ROLLBACK;
