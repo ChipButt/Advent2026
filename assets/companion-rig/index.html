@@ -635,7 +635,7 @@ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${full?'0 0 320 530':'0
 }
 
 window.ElfAvatar=Object.freeze({normalize,defaults:()=>({...initial}),snowCoverageSample:(v,flag)=>avatar(normalize(v),true,flag,true,[],true),portrait:(v,flag,hits)=>avatar(normalize(v),false,flag,false,hits),full:(v,flag,hits)=>avatar(normalize(v),true,flag,false,hits),playtestPose:(v,expression=1,eyes=0,flag=null)=>{const s=normalize({...v,mouth:expression,eyes});return avatar(s,true,flag,true);},celebration:(v,flag,variation=0,hits)=>{const s=normalize(v);s.mouth=[2,1,8,16][((variation%4)+4)%4];s.eyes=variation%3===0?4:0;if(flag?.design&&window.ElfTeamFlag?.normalize(flag.design))s.held=3;return avatar(s,true,flag,true,hits);}});})();
-</script><script src="snow.js?v=2"></script><script src="ball-skins.js?v=1"></script>
+</script><script src="snow.js?v=2"></script><script src="ball-skins.js?v=2"></script>
 <script type="module">
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
