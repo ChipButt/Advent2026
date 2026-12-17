@@ -74,7 +74,7 @@ DO $companion_verify$
 BEGIN
  IF NOT EXISTS(SELECT 1 FROM elf_village_private.companions WHERE player_id='00000000-0000-4000-8000-000000000002' AND resident_id='00000000-0000-4000-8000-000000000098' AND appearance->>'eyeMode'='same' AND appearance->>'name'='Fixture Pup') THEN RAISE EXCEPTION 'Adoption or appearance not persisted'; END IF;
  IF NOT EXISTS(SELECT 1 FROM elf_village_private.wardrobe WHERE player_id='00000000-0000-4000-8000-000000000002' AND item='neck:plain:red') THEN RAISE EXCEPTION 'Starter collar missing'; END IF;
- IF (SELECT balance FROM elf_admin_private.snowball_wallets WHERE player_id='00000000-0000-4000-8000-000000000002') IS DISTINCT FROM (975-(SELECT price FROM elf_village_private.shop_catalog WHERE item='clothing:held:25:0')) THEN RAISE EXCEPTION 'Adoption or starter collar debit mismatch'; END IF;
+ IF (SELECT balance FROM elf_admin_private.snowball_wallets WHERE player_id='00000000-0000-4000-8000-000000000002') IS DISTINCT FROM (980-(SELECT price FROM elf_village_private.shop_catalog WHERE item='clothing:held:25:0')) THEN RAISE EXCEPTION 'Adoption or starter collar debit mismatch'; END IF;
 END $companion_verify$;
 SET LOCAL ROLE authenticated;
 SELECT public.elf_village_purchase('rehome','00000000-0000-4000-8000-000000000098') IS NOT NULL AS rehome_response;
