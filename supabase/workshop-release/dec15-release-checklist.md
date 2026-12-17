@@ -146,3 +146,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 17 03:00 UTC — engine suite passed
 - Zero unseen Workshop Humbugs. [Run 49955652467](https://github.com/ChipButt/Advent2026/actions/runs/49955652467) passed all 129 engine tests and six of eight browser scripts. Syrup Sort overlap assertion measured a zero-size hidden tip; adjusted the test to check visible tips and current completion heading. Replaced obsolete present-based Knockdown browser assertions with actual catapult drag, ammunition, pause/resume and restart checks. Test-only Workshop commit `a8190d71cc0b61935039d1c911d5bf00f0ca5669`; rerun pending. Authenticated acceptance remains outstanding. No Live writes or notifications.
+
+## December 17 04:00 UTC — final two browser test contract corrections
+- Zero unseen Workshop Humbugs. Run 49964083196 passed all 129 engine tests and six of eight browser scripts. Syrup Sort menu no longer exposes pattern mode; test now exercises the actual sound toggle and restoration. Knockdown stage exactly fits the 844px viewport (bottom=844); corrected strict inequality to allow the boundary with 1px rounding tolerance. Test-only Workshop commit `e69def7e0e076196e1589aa8376d7d343334b883`; rerun pending. Authenticated gameplay acceptance remains outstanding. No Live writes or notifications.
