@@ -3,6 +3,8 @@ BEGIN;
 DO $$ BEGIN IF current_database() <> 'elf_rehearsal_dec15' THEN RAISE EXCEPTION 'Wrong database'; END IF; END $$;
 SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
 SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000002","session_id":"00000000-0000-4000-8000-000000000010","role":"authenticated"}',true);
+-- Give the synthetic recipient a real catalogue item, only inside this rollback.
+UPDATE elf_village_private.player_gifts SET item='clothing:held:24',contents='{"clothing:held:24":1}' WHERE id='00000000-0000-4000-8000-000000000013';
 SET LOCAL ROLE authenticated;
 DO $test$
 DECLARE d jsonb; denied boolean:=false;
@@ -21,5 +23,25 @@ BEGIN
  IF NOT denied THEN RAISE EXCEPTION 'Player could change report status'; END IF;
  RAISE NOTICE 'PASS: authenticated village directory/store and report authorization';
 END $test$;
+DO $gift$
+DECLARE d jsonb; gift_id uuid:='00000000-0000-4000-8000-000000000013'; design jsonb:='{"roof":1,"door":2,"treeStyle":"fir","decorations":[]}';
+BEGIN
+ d:=public.elf_village_gift_inbox();
+ IF NOT EXISTS(SELECT 1 FROM jsonb_array_elements(d) g WHERE g->>'id'=gift_id::text AND g->>'opened'='false' AND g->>'item' IS NULL) THEN RAISE EXCEPTION 'Unopened gift missing or exposed'; END IF;
+ PERFORM public.elf_village_gift_ack(ARRAY[gift_id]);
+ d:=public.elf_village_gift_open(gift_id);
+ IF d->>'item' IS DISTINCT FROM 'clothing:held:24' THEN RAISE EXCEPTION 'Gift item mismatch'; END IF;
+ PERFORM public.elf_village_gift_open(gift_id);
+ PERFORM public.elf_village_gift_view('clothing:held:24');
+ d:=public.elf_village_save_cottage(design);
+ IF d IS DISTINCT FROM design THEN RAISE EXCEPTION 'Cottage save mismatch'; END IF;
+ RAISE NOTICE 'PASS: authenticated gift acknowledgement/open/replay/view and cottage save';
+END $gift$;
 RESET ROLE;
+DO $verify$
+BEGIN
+ IF (SELECT quantity FROM elf_village_private.shop_inventory WHERE player_id='00000000-0000-4000-8000-000000000002' AND item='clothing:held:24') IS DISTINCT FROM 1 THEN RAISE EXCEPTION 'Gift replay duplicated or lost inventory'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM elf_village_private.player_gifts WHERE id='00000000-0000-4000-8000-000000000013' AND opened_at IS NOT NULL AND announced_at IS NOT NULL AND viewed_items ? 'clothing:held:24') THEN RAISE EXCEPTION 'Gift state not persisted'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM elf_village_private.cottages WHERE player_id='00000000-0000-4000-8000-000000000002' AND design->>'treeStyle'='fir') THEN RAISE EXCEPTION 'Cottage state not persisted'; END IF;
+END $verify$;
 ROLLBACK;

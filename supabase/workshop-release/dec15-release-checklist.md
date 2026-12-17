@@ -158,3 +158,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 17 08:00 UTC — event regression passed; authenticated RPC rehearsal
 - Zero unseen Workshop Humbugs. [Run 49988435124](https://github.com/ChipButt/Advent2026/actions/runs/49988435124), job 154085975641, passed both existing engine and local browser suites against Workshop d0ac13f71fc2d26152254c9b4ed73cfdf3350fcd. Added a disposable authenticated RPC smoke using the existing synthetic family session, verifying directory/store ownership and denying non-admin report list/image/status access. Runs after exact incremental rehearsal and rolls back; no real reports created. CI pending. Authenticated mobile acceptance remains outstanding. No Live writes or notifications.
+
+## December 17 09:00 UTC — authenticated gift and cottage rehearsal
+- Zero unseen Workshop Humbugs. [Run 50005929513](https://github.com/ChipButt/Advent2026/actions/runs/50005929513), job 154143286057, passed exact incremental rehearsal and authenticated directory/store plus report authorization checks. Extended the disposable rollback-only RPC test to cover unopened gift privacy, acknowledgement, opening/replay, inventory quantity, viewed state and cottage persistence. CI pending; authenticated mobile acceptance remains outstanding. No Live writes or notifications.
