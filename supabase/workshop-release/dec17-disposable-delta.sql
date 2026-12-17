@@ -452,4 +452,30 @@ UNION ALL
 SELECT 'elf_village_private.shop_inventory' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_village_private.shop_inventory t
 UNION ALL
 SELECT 'elf_village_private.companions' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_village_private.companions t) a USING(name) WHERE a.fingerprint IS DISTINCT FROM b.fingerprint) THEN RAISE EXCEPTION 'December 17 delta changed protected records'; END IF; RAISE NOTICE 'PASS: six December 17 migrations and five protected fingerprints'; END $$;
+
+-- Verify current delta pricing, ownership enforcement and persistence using only synthetic fixtures.
+SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000002","session_id":"00000000-0000-4000-8000-000000000010","role":"authenticated"}',true);
+INSERT INTO elf_admin_private.snowball_wallets(player_id,balance) VALUES ('00000000-0000-4000-8000-000000000002',1000) ON CONFLICT(player_id) DO UPDATE SET balance=1000;
+INSERT INTO elf_village_private.adoption_residents(id,species,appearance) VALUES ('00000000-0000-4000-8000-000000000098','husky','{"name":"Fixture Pup"}');
+SET LOCAL ROLE authenticated;
+DO $delta_test$
+DECLARE denied boolean:=false;
+BEGIN
+ PERFORM public.elf_village_purchase('adopt','00000000-0000-4000-8000-000000000098');
+ BEGIN PERFORM public.elf_village_save_look('husky','{"name":"Fixture Pup","ballSkin":"galaxy"}'); EXCEPTION WHEN raise_exception THEN IF SQLERRM='Toy not owned' THEN denied:=true; ELSE RAISE; END IF; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Unowned toy accepted'; END IF;
+ PERFORM public.elf_village_purchase('buy','toy:galaxy:fixed');
+ PERFORM public.elf_village_purchase('buy','toy:galaxy:fixed');
+ PERFORM public.elf_village_purchase('buy','bodywear:C11:fixed');
+ PERFORM public.elf_village_save_look('husky','{"name":"Fixture Pup","ballSkin":"galaxy","bodywear":"C11"}');
+END $delta_test$;
+RESET ROLE;
+DO $delta_verify$
+BEGIN
+ IF (SELECT balance FROM elf_admin_private.snowball_wallets WHERE player_id='00000000-0000-4000-8000-000000000002') IS DISTINCT FROM 942 THEN RAISE EXCEPTION 'Delta adoption/toy/coat price or replay mismatch'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM elf_village_private.companions WHERE player_id='00000000-0000-4000-8000-000000000002' AND appearance->>'ballSkin'='galaxy' AND appearance->>'bodywear'='C11') THEN RAISE EXCEPTION 'Delta appearance persistence failed'; END IF;
+ IF elf_village_private.gift_owned_available('00000000-0000-4000-8000-000000000002','toy:galaxy:fixed') IS DISTINCT FROM 0 THEN RAISE EXCEPTION 'Equipped toy can be gifted'; END IF;
+ RAISE NOTICE 'PASS: December 17 authenticated adoption pricing, toy ownership/replay, coat and equipped gift safety';
+END $delta_verify$;
 ROLLBACK;
