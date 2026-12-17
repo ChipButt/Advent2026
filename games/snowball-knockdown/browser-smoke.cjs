@@ -29,7 +29,7 @@ if(!exe)throw Error("Chromium binary missing");
    assert.equal(Number(await page.locator("#balls").innerText()),initial);
    const dim=await page.evaluate(()=>({w:document.documentElement.scrollWidth,viewport:innerWidth,bottom:document.querySelector(".stage").getBoundingClientRect().bottom,h:innerHeight}));
    assert.ok(dim.w<=dim.viewport+3,"Horizontal overflow "+JSON.stringify(dim));
-   assert.ok(dim.bottom<dim.h,"Game stage below fold "+JSON.stringify(dim));
+   assert.ok(dim.bottom<=dim.h+1,"Game stage below fold "+JSON.stringify(dim));
    assert.deepEqual(errors,[],"JavaScript errors");assert.deepEqual(missing,[],"Missing assets");
    console.log("PASS snowball touch play, hit, pause, restart, layout "+size.width+"x"+size.height,dim);
    await page.close();

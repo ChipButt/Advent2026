@@ -29,10 +29,12 @@ if(!executablePath)throw Error("No Chromium executable");
    const overlap=await page.evaluate(()=>{const bottle=[...document.querySelectorAll(".bottle")].at(-1).getBoundingClientRect(),tip=document.querySelector("#tip").getBoundingClientRect();return tip.width&&tip.height?bottle.bottom-tip.top:0;});
    assert.ok(overlap<=1,"Last row overlaps instructions by "+overlap+"px on "+viewport.width);
    await page.locator("#menu").click();
-   await page.locator('[data-act="patterns"]').click();
-   assert.equal(await page.locator(".bottles.patterns").count(),1);
-   await page.locator('[data-act="patterns"]').click();
-   assert.equal(await page.locator(".bottles.patterns").count(),0,"Label mode can be disabled for clean glass graphics");
+   const sound=page.locator('[data-act="sound"]');
+   const initialSound=await sound.innerText();
+   await sound.click();
+   assert.notEqual(await sound.innerText(),initialSound,"Sound toggle changes state");
+   await sound.click();
+   assert.equal(await sound.innerText(),initialSound,"Sound toggle restores state");
    await page.locator('[data-act="resume"]').click();
    await page.screenshot({path:"christmas-potion-sort/play-"+viewport.width+".png"});
    if(viewport.width===390){
