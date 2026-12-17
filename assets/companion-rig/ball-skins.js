@@ -1,25 +1,7 @@
 /* Shared artwork for shop, wardrobe and the unchanged companion play trajectories. */
 (function(){
 'use strict';
-const balls=[
- ['classic','Classic Ball',0],['tennis','Tennis Ball',3],['football','Football',5],['candy','Candy Cane Ball',5],['basketball','Basketball',5],['pudding','Festive Pudding Ball',8],['gold','Golden Ball',10],['championship','Elflympics Championship Ball',15],
- ["snow","Snowball",2],
- ["beach","Beach Ball",4],
- ["golf","Golf Ball",4],
- ["eight","Pool 8 Ball",5],
- ["rainbow","Rainbow Ball",5],
- ["watermelon","Watermelon Ball",5],
- ["ladybird","Ladybird Ball",5],
- ["ginger","Gingerbread Ball",6],
- ["flake","Snowflake Ball",6],
- ["bauble","Christmas Bauble Ball",7],
- ["present","Christmas Present Ball",7],
- ["disco","Disco Ball",8],
- ["earth","Planet Earth Ball",8],
- ["moon","Moon Ball",8],
- ["crystal","Ice Crystal Ball",10],
- ["galaxy","Galaxy Ball",12]
-].map(([key,name,price])=>Object.freeze({key,name,price,id:'toy:'+key+':fixed'}));
+const balls=[["classic","Classic Ball",0],["tennis","Tennis Ball",4],["football","Football",7],["candy","Candy Cane Ball",7],["basketball","Basketball",7],["pudding","Festive Pudding Ball",10],["gold","Golden Ball",15],["championship","Elflympics Championship Ball",25],["snow","Snowball",3],["beach","Beach Ball",5],["golf","Golf Ball",5],["eight","Pool 8 Ball",7],["rainbow","Rainbow Ball",7],["watermelon","Watermelon Ball",7],["ladybird","Ladybird Ball",7],["ginger","Gingerbread Ball",8],["flake","Snowflake Ball",8],["bauble","Christmas Bauble Ball",9],["present","Christmas Present Ball",9],["disco","Disco Ball",10],["earth","Planet Earth Ball",10],["moon","Moon Ball",10],["crystal","Ice Crystal Ball",15],["galaxy","Galaxy Ball",18]].map(([key,name,price])=>Object.freeze({key,name,price,id:'toy:'+key+':fixed'}));
 const byKey=Object.fromEntries(balls.map(b=>[b.key,b]));
 function draw(ctx,key){
  if(!byKey[key])key='classic';
