@@ -176,3 +176,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 17 14:00 UTC — companion debit contract
 - Zero unseen Workshop Humbugs. Run 50058814360 reached companion persistence and starter collar assertions but failed wallet arithmetic. Reviewed final pinned purchase function: adoption costs 20, red starter collar is free, so expected balance is 980 minus prior shop price, not 975. Corrected only the synthetic assertion, retaining exact debit and rehome checks. CI retry pending. Newer Workshop drift and authenticated mobile acceptance remain outstanding. No Live writes or notifications.
+
+## December 17 15:00 UTC — companion acceptance and care award coverage
+- Zero unseen Workshop Humbugs. [Run 50070326105](https://github.com/ChipButt/Advent2026/actions/runs/50070326105), job 154363830937, passed exact incremental rehearsal and authenticated adoption, free starter collar, appearance, wallet and rehome checks. Extended rollback-only synthetic RPC smoke to pet, treat and play care actions and daily award deduplication. CI pending. Workshop head has advanced to ade23efde59ae5537df627d5e84edc4668de2d0d; current-head reconciliation and authenticated mobile acceptance remain outstanding. No Live writes or notifications.

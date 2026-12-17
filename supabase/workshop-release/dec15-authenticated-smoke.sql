@@ -69,12 +69,21 @@ BEGIN
  PERFORM public.elf_village_purchase('buy','neck:plain:red');
  PERFORM public.elf_village_save_look('husky','{"name":"Fixture Pup","eyeMode":"same"}');
 END $companion$;
+DO $care$
+DECLARE a uuid:='00000000-0000-4000-8000-000000000002'; k uuid:='00000000-0000-4000-8000-000000000097';
+BEGIN
+ IF public.elf_village_award_action('care','pet',k) IS DISTINCT FROM true THEN RAISE EXCEPTION 'Pet care rejected'; END IF;
+ IF public.elf_village_award_action('care','eat',k) IS DISTINCT FROM true THEN RAISE EXCEPTION 'Treat care rejected'; END IF;
+ IF public.elf_village_award_action('care','play',k) IS DISTINCT FROM true THEN RAISE EXCEPTION 'Play care rejected'; END IF;
+END $care$;
 RESET ROLE;
 DO $companion_verify$
 BEGIN
  IF NOT EXISTS(SELECT 1 FROM elf_village_private.companions WHERE player_id='00000000-0000-4000-8000-000000000002' AND resident_id='00000000-0000-4000-8000-000000000098' AND appearance->>'eyeMode'='same' AND appearance->>'name'='Fixture Pup') THEN RAISE EXCEPTION 'Adoption or appearance not persisted'; END IF;
  IF NOT EXISTS(SELECT 1 FROM elf_village_private.wardrobe WHERE player_id='00000000-0000-4000-8000-000000000002' AND item='neck:plain:red') THEN RAISE EXCEPTION 'Starter collar missing'; END IF;
  IF (SELECT balance FROM elf_admin_private.snowball_wallets WHERE player_id='00000000-0000-4000-8000-000000000002') IS DISTINCT FROM (980-(SELECT price FROM elf_village_private.shop_catalog WHERE item='clothing:held:25:0')) THEN RAISE EXCEPTION 'Adoption or starter collar debit mismatch'; END IF;
+ IF (SELECT count(*) FROM elf_village_private.award_activity WHERE player_id='00000000-0000-4000-8000-000000000002' AND kind='care' AND day=current_date) IS DISTINCT FROM 1::bigint THEN RAISE EXCEPTION 'Care day missing or duplicated'; END IF;
+ RAISE NOTICE 'PASS: authenticated companion care and daily award deduplication';
 END $companion_verify$;
 SET LOCAL ROLE authenticated;
 SELECT public.elf_village_purchase('rehome','00000000-0000-4000-8000-000000000098') IS NOT NULL AS rehome_response;
