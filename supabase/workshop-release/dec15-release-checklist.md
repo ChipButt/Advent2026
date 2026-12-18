@@ -245,3 +245,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 18 14:00 UTC — topper acceptance and anonymous mutation coverage
 - Zero unseen Workshop Humbugs. [Run 50300553559](https://github.com/ChipButt/Advent2026/actions/runs/50300553559) passed exact guarded December 18 installation and authenticated topper ownership, replay, wallet debit, single-topper restriction and persistence. Added disposable rollback-only anonymous denial checks for legwear purchase/equip and topper save. CI pending; authenticated mobile acceptance remains outstanding. No Live writes or notifications.
+
+## December 18 15:00 UTC — anonymous mutation acceptance and newer Workshop regression
+- Zero unseen Workshop Humbugs. [Run 50310632826](https://github.com/ChipButt/Advent2026/actions/runs/50310632826) passed the disposable rehearsal including anonymous legwear purchase/equip and topper save denial. Re-pinned event regression to current Workshop 814891d073db9a89df57ca16dec31481e0ddcec9. Current tree also contains a separate approved companion-accessories SQL candidate requiring independent rehearsal. CI pending; authenticated mobile acceptance remains outstanding. No Live writes or notifications.
