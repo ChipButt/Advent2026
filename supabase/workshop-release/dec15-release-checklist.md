@@ -230,3 +230,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 18 09:00 UTC — exact December 18 package rehearsal
 - Zero unseen Workshop Humbugs. [Run 50252908940](https://github.com/ChipButt/Advent2026/actions/runs/50252908940) passed current-head event regression. Pinned the exact December 18 SQL blob from Workshop a03fcc742de85a96cc2fb66cefd454b0d0887332 into preflight and added a separate disposable database cloned from the rehearsed baseline before the December 17 candidate is committed. Tests require missing-approval rejection, exact guarded installation and 200 legwear/140 topper catalogue entries. CI pending; any preflight hash mismatch must be investigated, not bypassed. Authenticated mobile acceptance remains outstanding. No Live writes or notifications.
+
+## December 18 10:00 UTC — repair invalid rehearsal workflow
+- Zero unseen Workshop Humbugs. Run 50262028341 failed before creating any jobs: the workflow contained duplicated YAML fragments inside SQL regex assertions. Replaced the malformed block with two complete anchored catalogue queries; verified the exact candidate inserts 20 trousers keys (10–29), not 200, and 140 topper keys. The exact SQL candidate is unchanged. Retry pending; authenticated mobile acceptance remains outstanding. No Live writes or notifications.
