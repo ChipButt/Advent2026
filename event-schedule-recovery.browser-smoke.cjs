@@ -64,7 +64,7 @@ async function run(browser,options,label){
   assert.equal(await page.locator('#practiceButton').isDisabled(),false);
   await page.locator('#entryBack').click({timeout:50000});
   await page.locator('#day-17').click();
-  await page.waitForFunction(()=>document.querySelector('#eventName')?.textContent==='Block Breaker');
+  await page.waitForFunction(()=>document.querySelector('#eventName')?.textContent==='Ice Breaker');
   assert.equal(await page.locator('#officialButton').isDisabled(),false);
   assert.equal(await page.locator('#practiceButton').isDisabled(),false);
   await page.locator('#entryBack').click({timeout:50000});
