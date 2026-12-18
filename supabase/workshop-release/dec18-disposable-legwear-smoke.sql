@@ -1,0 +1,24 @@
+-- Disposable synthetic fixture only.
+BEGIN;
+DO $$ BEGIN IF current_database() <> 'elf_rehearsal_dec18' THEN RAISE EXCEPTION 'Wrong database'; END IF; END $$;
+SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);
+SELECT set_config('request.jwt.claims','{"sub":"00000000-0000-4000-8000-000000000002","session_id":"00000000-0000-4000-8000-000000000010","role":"authenticated"}',true);
+INSERT INTO elf_admin_private.snowball_wallets(player_id,balance) VALUES ('00000000-0000-4000-8000-000000000002',1000) ON CONFLICT(player_id) DO UPDATE SET balance=1000;
+SET LOCAL ROLE authenticated;
+DO $test$
+DECLARE denied boolean:=false; req uuid:='00000000-0000-4000-8000-000000000098';
+BEGIN
+ BEGIN PERFORM public.elf_village_shop_equip('clothing:trousers:10:3'); EXCEPTION WHEN raise_exception THEN IF SQLERRM='Item not owned' THEN denied:=true; ELSE RAISE; END IF; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Unowned legwear equipped'; END IF;
+ PERFORM public.elf_village_shop_buy('clothing:trousers:10:3',req);
+ PERFORM public.elf_village_shop_buy('clothing:trousers:10:3',req);
+ PERFORM public.elf_village_shop_equip('clothing:trousers:10:3');
+END $test$;
+RESET ROLE;
+DO $verify$
+BEGIN
+ IF (SELECT quantity FROM elf_village_private.shop_inventory WHERE player_id='00000000-0000-4000-8000-000000000002' AND item='clothing:trousers:10:3') IS DISTINCT FROM 1 THEN RAISE EXCEPTION 'Legwear replay inventory mismatch'; END IF;
+ IF (SELECT balance FROM elf_admin_private.snowball_wallets WHERE player_id='00000000-0000-4000-8000-000000000002') IS DISTINCT FROM (1000-(SELECT price FROM elf_village_private.shop_catalog WHERE item='clothing:trousers:10:3')) THEN RAISE EXCEPTION 'Legwear replay debit mismatch'; END IF;
+ IF NOT EXISTS(SELECT 1 FROM public.profiles WHERE id='00000000-0000-4000-8000-000000000002' AND avatar_config->>'trousers'='10' AND avatar_config->>'bottomColor'='3' AND avatar_config->>'fullOutfit'='0') THEN RAISE EXCEPTION 'Legwear equip persistence mismatch'; END IF;
+END $verify$;
+ROLLBACK;

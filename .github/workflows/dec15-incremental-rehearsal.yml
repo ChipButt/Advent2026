@@ -12,6 +12,7 @@ on:
       - 'supabase/workshop-release/dec17-ordered-candidate.sql'
       - 'supabase/workshop-release/dec18-incremental-release.sql'
       - 'supabase/workshop-release/dec18-disposable-baseline-functions.sql'
+      - 'supabase/workshop-release/dec18-disposable-legwear-smoke.sql'
 permissions:
   contents: read
 jobs:
@@ -72,6 +73,9 @@ jobs:
           psql -X -v ON_ERROR_STOP=1 -c "SET elflympics.release_approved = 'dec18';" -f supabase/workshop-release/dec18-incremental-release.sql
           psql -X -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM elf_village_private.shop_catalog WHERE item ~ '^clothing:trousers:(1[0-9]|2[0-9])$'" | grep -x 20
           psql -X -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM elf_village_private.shop_catalog WHERE item ~ '^tree:topperT(0[1-9]|1[0-9]|20)(Gold|Silver|Red|Green|Blue|Pink|Purple)$'" | grep -x 140
+
+      - name: Authenticated December 18 legwear ownership and replay
+        run: PGDATABASE=elf_rehearsal_dec18 psql -X -v ON_ERROR_STOP=1 -f supabase/workshop-release/dec18-disposable-legwear-smoke.sql
 
       - name: Verify guarded December 17 candidate commits on disposable database
         run: |

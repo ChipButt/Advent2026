@@ -236,3 +236,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 18 11:00 UTC — reconcile disposable baseline function drift
 - Zero unseen Workshop Humbugs. Run 50271826299 correctly rejected the December 18 candidate on the older disposable baseline. Read-only Live metadata confirms all nine expected function hashes match the candidate guard exactly. Added those nine schema-only definitions to the separate disposable December 18 fixture (database-name guard); no credentials or records copied, candidate and approval/hash guards unchanged. CI retry pending; other schema differences may still require reconciliation. Authenticated mobile acceptance remains outstanding. No Live writes or notifications.
+
+## December 18 12:00 UTC — exact December 18 candidate acceptance and legwear RPC coverage
+- Zero unseen Workshop Humbugs. [Run 50281512970](https://github.com/ChipButt/Advent2026/actions/runs/50281512970) passed exact guarded December 18 installation on the reconciled disposable baseline, plus previous rehearsal suites. Added rollback-only authenticated legwear unowned-equip rejection, purchase replay, wallet debit and avatar persistence checks on the installed December 18 candidate. CI pending; authenticated mobile acceptance remains outstanding. No Live writes or notifications.
