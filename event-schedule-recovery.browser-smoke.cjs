@@ -12,7 +12,12 @@ async function run(browser,options,label){
  const page=await context.newPage();
  page.on('pageerror',error=>console.error('APP ERROR:',error.message));
  await page.clock.install({time:new Date('2026-12-18T12:00:00Z')});
- await page.addInitScript(()=>localStorage.setItem('elflympics-welcome-seen-2026','1'));
+ await page.addInitScript(id=>{
+  localStorage.setItem('elflympics-welcome-seen-2026','1');
+  // Returning competitor has acknowledged the earlier winter and Village tours.
+  localStorage.setItem('elflympics-release-announcement:winter-features-2026:'+id,'1');
+  localStorage.setItem('elflympics-post-update-tour:village-expansion-2026-12-15:'+id,'1');
+ },user.id);
  await context.route('**/*',async route=>{
   const url=new URL(route.request().url());
   if(url.origin!==origin)return route.abort(); // never contact a deployed service
