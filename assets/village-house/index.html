@@ -1530,8 +1530,21 @@ giftButton.onclick=openGiftInbox;openInbox=openGiftInbox;
 function productForGift(id){for(const dept of ['decorations','clothing','accessories','toys'])for(const p of shopProducts(dept)){if(p.id===id)return p;const variants=p.treeVariant?treeVariants(p):p.clothes?elfColourVariants(p):p.accessory?accessoryVariants(p):[];const found=variants.find(v=>v.id===id);if(found)return found;}return bundleComponent(id);}
 function giftLabel(id){const p=productForGift(id);if(p.clothes)return p.name+(p.field==='held'?'':' · '+elfShopColourName(p.field,p.colour));if(p.accessory&&p.colour)return p.name+(p.colour==='fixed'?'':' · '+p.colour);if(p.treeVariant&&p.colour)return p.name;return p.name||id;}
 function giftItemArt(id,host){const p=productForGift(id);try{p.art?.(host)}catch{host.textContent=giftLabel(id)}}
-function destinationForGift(id){if(id.startsWith('house:')||id.startsWith('bundle:house'))return 'house';if(id.startsWith('tree:')||id.startsWith('bundle:tree'))return 'tree';if(id.startsWith('clothing:')||id.startsWith('bundle:clothes'))return 'elf';return state.plots.me.companion?'pet':'elf';}
-function giftTarget(zone){return $('garden').querySelector('[data-zone="'+zone+'"]')||$('garden').querySelector('[data-zone="elf"]')||giftButton;}
+function destinationForGift(id){if(id.startsWith('house:')||id.startsWith('bundle:house'))return 'house';if(id.startsWith('tree:')||id.startsWith('bundle:tree'))return 'tree';if(id.startsWith('clothing:')||id.startsWith('bundle:clothes'))return 'elf';return 'pet';}
+function giftTarget(zone){
+ if(zone==='pet'){
+  // The native cottage companion is a sibling of the garden SVG, not an SVG zone.
+  // Aim at its artwork, not the larger minimum-size interaction hit area.
+  const pet=$('cottagePet'),canvas=pet?.querySelector('canvas[data-garden-companion]');
+  for(const candidate of [canvas,pet]){
+   const rect=candidate?.getBoundingClientRect();if(candidate?.isConnected&&rect?.width>0&&rect.height>0)return candidate;
+  }
+  // An accessory may be gifted before adoption or while the renderer is unavailable.
+  // Keep that gift associated with the presents inbox, never the elf.
+  return giftButton;
+ }
+ return $('garden').querySelector('[data-zone="'+zone+'"]')||giftButton;
+}
 async function flyGiftItem(art,id,overlay){
  const start=art.getBoundingClientRect(),target=giftTarget(destinationForGift(id)).getBoundingClientRect();
  // Move the actual revealed item, not a duplicate. Remove every other element before it moves.
