@@ -1,0 +1,31 @@
+name: Desktop and mobile calendar recovery
+on:
+  push:
+    branches: [release/elflympics-dec15-preflight]
+    paths: ['.github/workflows/dec18-calendar-recovery.yml']
+permissions:
+  contents: read
+jobs:
+  calendar:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 6
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 8e64e61a7653f38b7f01798d700c39139c25405c
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - name: Build isolated release shell (no deployment)
+        run: ELF_WORKSHOP_BUILD=1 node build-release.cjs
+      - name: Signed-in calendar recovery
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8791 --bind 127.0.0.1 > /tmp/elf-calendar-server.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8791/ >/dev/null && break; sleep 1; done
+          node event-schedule-recovery.browser-smoke.cjs
