@@ -551,4 +551,24 @@ BEGIN
  RAISE NOTICE 'PASS: stale family session denied all four thank-you RPCs after competitor switch';
 END $stale$;
 RESET ROLE;
+-- Ensure anonymous callers cannot invoke the new thank-you endpoints.
+SET LOCAL ROLE anon;
+DO $anonymous$
+DECLARE denied boolean;
+BEGIN
+ denied:=false;
+ BEGIN PERFORM public.elf_village_thanks_list(); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Anonymous thank-you list allowed'; END IF;
+ denied:=false;
+ BEGIN PERFORM public.elf_village_thanks_send('00000000-0000-4000-8000-000000000013'); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Anonymous thank-you send allowed'; END IF;
+ denied:=false;
+ BEGIN PERFORM public.elf_village_thanks_read('00000000-0000-4000-8000-000000000013'); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Anonymous thank-you read allowed'; END IF;
+ denied:=false;
+ BEGIN PERFORM public.elf_village_thanks_announce(ARRAY['00000000-0000-4000-8000-000000000013'::uuid]); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Anonymous thank-you announcement allowed'; END IF;
+ RAISE NOTICE 'PASS: anonymous role denied all four thank-you RPCs';
+END $anonymous$;
+RESET ROLE;
 ROLLBACK;
