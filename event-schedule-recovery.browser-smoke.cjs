@@ -10,6 +10,7 @@ async function run(browser,options,label){
  const context=await browser.newContext({...options,serviceWorkers:'block'});
  let requests=0,mode='fail',officialStarts=0;
  const page=await context.newPage();
+ page.on('pageerror',error=>console.error('APP ERROR:',error.message));
  await page.clock.install({time:new Date('2026-12-18T12:00:00Z')});
  await page.addInitScript(u=>{
   localStorage.setItem('elflympics-session',JSON.stringify({access_token:'fake-local-only',refresh_token:'fake-local-only',expires_at:Math.floor(Date.now()/1000)+3600,user:u}));
@@ -80,7 +81,7 @@ async function run(browser,options,label){
   await page.waitForFunction(()=>eventScheduleStatus==='ready');
   assert.equal(officialStarts,0);
   console.log('PASS '+label+': signed-in initial failure, tab retry, invalid response, manual retry, 18 unlocked/6 locked, official reuse protection, cached schedule preservation, automatic and online recovery');
- }finally{await context.close();}
+ }catch(error){console.error(label+' failure state:',await page.evaluate(()=>({view:typeof state==='undefined'?null:state.view,session:typeof state==='undefined'?null:!!state.session,profile:typeof state==='undefined'?null:!!state.profile,schedule:typeof eventScheduleStatus==='undefined'?null:eventScheduleStatus,dialogs:[...document.querySelectorAll('dialog[open]')].map(d=>d.id),toast:document.querySelector('#toast')?.textContent})).catch(()=>null),'event requests:',requests);throw error;}finally{await context.close();}
 }
 (async()=>{
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
