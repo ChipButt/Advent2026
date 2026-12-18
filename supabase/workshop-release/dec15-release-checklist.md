@@ -239,3 +239,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 18 12:00 UTC — exact December 18 candidate acceptance and legwear RPC coverage
 - Zero unseen Workshop Humbugs. [Run 50281512970](https://github.com/ChipButt/Advent2026/actions/runs/50281512970) passed exact guarded December 18 installation on the reconciled disposable baseline, plus previous rehearsal suites. Added rollback-only authenticated legwear unowned-equip rejection, purchase replay, wallet debit and avatar persistence checks on the installed December 18 candidate. CI pending; authenticated mobile acceptance remains outstanding. No Live writes or notifications.
+
+## December 18 13:00 UTC — legwear acceptance and topper ownership coverage
+- Zero unseen Workshop Humbugs. [Run 50290965576](https://github.com/ChipButt/Advent2026/actions/runs/50290965576) passed exact guarded December 18 installation and authenticated legwear ownership, replay, debit and persistence assertions. Extended disposable rollback-only smoke with topper ownership, replay, wallet debit, single-topper restriction and persistence. CI pending; authenticated mobile acceptance remains outstanding. No Live writes or notifications.
