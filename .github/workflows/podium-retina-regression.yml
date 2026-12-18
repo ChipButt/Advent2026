@@ -1,0 +1,49 @@
+name: Podium retina artwork regression
+on:
+  push:
+    branches: ['release/elflympics-dec15-preflight']
+    paths: ['.github/workflows/podium-retina-regression.yml']
+jobs:
+  retina:
+    strategy:
+      matrix:
+        engine: [chromium, webkit]
+      fail-fast: false
+    runs-on: ubuntu-latest
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 65ff89b14fc1bb6dd7fcb5e6915cbf5faff78877
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --ignore-scripts playwright@1.51.1 three@0.170.0
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: ELF_WORKSHOP_BUILD=1 node build-release.cjs
+      - name: Compare real companion artwork with original resolution
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          python3 -m http.server 8794 --bind 127.0.0.1 >/tmp/podium-server.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          node <<'JS'
+          const assert=require('node:assert/strict'),path=require('path'),{chromium,webkit}=require('playwright');
+          (async()=>{const engine=process.env.ENGINE;const browser=await ({chromium,webkit})[engine].launch();
+          try{
+           const p=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:3,reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+           await p.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**',async route=>{const relative=new URL(route.request().url()).pathname.split('/three@0.170.0/')[1],local=path.resolve('node_modules/three',relative);assert(local.startsWith(path.resolve('node_modules/three')+path.sep));await route.fulfill({path:local,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'}});});
+           await p.route('http://127.0.0.1:8794/podium-fixture',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><div id="championshipPodium" class="elf-podium" data-paused="false"></div><div style="height:1500px"></div>'}));
+           await p.goto('http://127.0.0.1:8794/podium-fixture');
+           await p.addStyleTag({path:'assets/elf-avatar/podium.css'});await p.addScriptTag({path:'assets/elf-avatar/team-flag.js'});await p.addScriptTag({path:'assets/elf-avatar/renderer.js'});await p.addScriptTag({path:'assets/elf-avatar/podium.js'});
+           await p.evaluate(()=>{const rows=[1,2,3].map(i=>({player_id:'p'+i,position:i,display_name:'Demo elf '+i,total_points:100-i,events_finished:1,avatar_config:{hat:i,outfit:i}}));window.pets={p1:{species:'husky',name:'Jingle',appearance:{dress:'beanie',dressColor:'green',eyewear:'round',glassesColor:'black',size:'regular'},snowHits:[]},p2:{species:'deer',name:'Dasher',appearance:{dress:'lights',bodywear:'jumper',bodyColor:'red',size:'regular'},snowHits:[]},p3:{species:'owl',name:'Noodle',appearance:{bodywear:'jumper',bodyColor:'blue',size:'small'},snowHits:[]}};window.__blits=0;window.__captures=[];const draw=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(...a){if(this.canvas.classList.contains('elf-podium-companion'))window.__blits++;else if(a.length===5&&a[0] instanceof HTMLCanvasElement)window.__captures.push(a[0].width);return draw.apply(this,a)};ElfPodium.render(document.querySelector('#championshipPodium'),rows,false,()=>[],id=>pets[id]);});
+           await p.waitForFunction(()=>document.querySelectorAll('.podium-pet-ready').length===3,{},{timeout:50000});
+           const result=await p.evaluate(()=>{const rig=document.querySelector('iframe[title="Podium companion artwork"]').contentWindow.preview;
+           const comparisons=[...document.querySelectorAll('.elf-podium-companion')].map(c=>{const name=c.getAttribute('aria-label'),pet=Object.values(pets).find(x=>x.name===name);const orig=document.createElement('canvas');orig.width=orig.height=384;rig.gardenDraw({spec:pet.species,appearance:pet.appearance,snowHits:pet.snowHits,podium:true,asleep:false,rect:null},0,orig);const expected=document.createElement('canvas');expected.width=expected.height=c.width;const ctx=expected.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(orig,0,0,c.width,c.height);const a=c.getContext('2d').getImageData(0,0,c.width,c.height).data,b=ctx.getImageData(0,0,c.width,c.height).data;let diff=0,visible=0;for(let i=0;i<a.length;i+=4){if(a[i+3]>32)visible++;for(let k=0;k<3;k++)diff+=Math.abs(a[i+k]*a[i+3]/255-b[i+k]*b[i+3]/255);diff+=Math.abs(a[i+3]-b[i+3]);}return {name,width:c.width,native:c.offsetWidth*devicePixelRatio,visible,meanDiff:diff/a.length};});return {comparisons,captures:__captures.slice(0,3)};});
+           console.log('Original 384px artwork comparison and 3x density',JSON.stringify(result));assert(result.comparisons.every(x=>x.width>=x.native&&x.visible>100&&x.meanDiff<2.5),'resolution or visible artwork regression');assert(result.comparisons.some(x=>x.width>128),'old cap still applied');assert(result.captures.length===3&&result.captures.every(x=>x>=384),'reduced source capture');
+           await p.setViewportSize({width:800,height:900});await p.waitForFunction(()=>[...document.querySelectorAll('.elf-podium-companion')].every(c=>c.width>=c.offsetWidth*devicePixelRatio),{},{timeout:50000});console.log('Resize density PASS');
+           await p.setViewportSize({width:390,height:844});await p.emulateMedia({reducedMotion:'no-preference'});const before=await p.evaluate(()=>__blits);await p.waitForFunction(n=>__blits>n+8,before,{timeout:65000});
+           await p.evaluate(()=>document.querySelector('#championshipPodium').dataset.paused='true');await p.waitForTimeout(300);const paused=await p.evaluate(()=>__blits);await p.waitForTimeout(500);assert.equal(await p.evaluate(()=>__blits),paused);assert.deepEqual(errors,[]);console.log('Native resolution animation and pause PASS');
+          }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
+          
+          JS
