@@ -10,6 +10,7 @@ on:
       - 'supabase/workshop-release/dec15-authenticated-smoke.sql'
       - 'supabase/workshop-release/dec17-disposable-delta.sql'
       - 'supabase/workshop-release/dec17-ordered-candidate.sql'
+      - 'supabase/workshop-release/dec18-incremental-release.sql'
 permissions:
   contents: read
 jobs:
@@ -58,6 +59,31 @@ jobs:
 
       - name: Reconcile December 17 Workshop delta (rollback only)
         run: psql -X -v ON_ERROR_STOP=1 -f supabase/workshop-release/dec17-disposable-delta.sql
+
+      - name: Rehearse exact December 18 candidate on separate disposable database
+        run: |
+          createdb -T "$PGDATABASE" elf_rehearsal_dec18
+          export PGDATABASE=elf_rehearsal_dec18
+          if psql -X -v ON_ERROR_STOP=1 -f supabase/workshop-release/dec18-incremental-release.sql; then
+            echo 'Missing approval guard'; exit 1
+          fi
+          psql -X -v ON_ERROR_STOP=1 -c "SET elflympics.release_approved = 'dec18';" -f supabase/workshop-release/dec18-incremental-release.sql
+          psql -X -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM elf_village_private.shop_catalog WHERE item ~ '^clothing:trousers:(1[0-9]|2[0-9]):[0-9] commits on disposable database
+        run: |
+          if psql -X -v ON_ERROR_STOP=1 -f supabase/workshop-release/dec17-ordered-candidate.sql; then
+            echo 'Missing approval guard'; exit 1
+          fi
+          psql -X -v ON_ERROR_STOP=1 -c "SET elflympics.release_approved = 'dec17';" -f supabase/workshop-release/dec17-ordered-candidate.sql
+          psql -X -v ON_ERROR_STOP=1 -c "SELECT to_regclass('elf_village_private.gift_thanks') IS NOT NULL AS installed" | grep -Eq '^ t *$'
+" | grep -x 200
+          psql -X -v ON_ERROR_STOP=1 -Atc "SELECT count(*) FROM elf_village_private.shop_catalog WHERE item ~ '^tree:topperT(0[1-9]|1[0-9]|20)(Gold|Silver|Red|Green|Blue|Pink|Purple) commits on disposable database
+        run: |
+          if psql -X -v ON_ERROR_STOP=1 -f supabase/workshop-release/dec17-ordered-candidate.sql; then
+            echo 'Missing approval guard'; exit 1
+          fi
+          psql -X -v ON_ERROR_STOP=1 -c "SET elflympics.release_approved = 'dec17';" -f supabase/workshop-release/dec17-ordered-candidate.sql
+          psql -X -v ON_ERROR_STOP=1 -c "SELECT to_regclass('elf_village_private.gift_thanks') IS NOT NULL AS installed" | grep -Eq '^ t *$'
+" | grep -x 140
 
       - name: Verify guarded December 17 candidate commits on disposable database
         run: |
