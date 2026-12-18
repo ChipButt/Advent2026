@@ -88,3 +88,7 @@
 .elf-podium-companion.podium-pet-ready{will-change:transform}
 .elf-podium[data-paused="true"] .elf-podium-companion,.elf-podium[data-podium-in-view="false"] .elf-podium-companion{will-change:auto}
 @media(prefers-reduced-motion:reduce){.elf-podium-companion.podium-pet-ready{will-change:auto}}
+
+/* Preserve the original square footprint, with no broken-image placeholder during preparation. */
+.podium-native-image{visibility:hidden;object-fit:contain}
+.podium-native-image.podium-pet-ready{visibility:visible}
