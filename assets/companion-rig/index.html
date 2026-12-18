@@ -1,4 +1,8 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Elflympics • 2D Companion Rig V41</title><script>if(new URLSearchParams(location.search).get("connected")==="1"&&new URLSearchParams(location.search).get("store")==="1"){document.documentElement.classList.add("retail-mode","retail-loading");if(new URLSearchParams(location.search).get("care")==="1")document.documentElement.classList.add("companion-care");}</script><style>
+html.ball-preview body{background:#e7eee9}html.ball-preview main{max-width:580px;padding:10px}html.ball-preview .card{display:flex;flex-direction:column}html.ball-preview .card>section:not(#ball-preview-controls),html.ball-preview .card>.row,html.ball-preview .card>.foot,html.ball-preview .card>.store-trial{display:none!important}
+html.ball-preview #stage{height:clamp(245px,53dvh,420px);order:2;margin:0;border-radius:0;background:linear-gradient(#8bbfd3 0%,#c5e1e9 62%,#f1f8fa 62%,#e7f1f5 100%)}
+html.ball-preview #stage #status{display:none}html.ball-preview #stage #clip{left:50%}
+html.ball-preview #ball-preview-controls{order:1;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;align-items:end}html.ball-preview #ball-preview-controls label{font-weight:700;display:grid;gap:5px;min-width:0}html.ball-preview #ball-preview-controls select{width:100%;min-width:0;background:#fff;color:#194b3c;font:600 14px system-ui;padding:10px 7px;border:1px solid #bdcbbf;border-radius:8px}html.ball-preview #ball-preview-controls button{background:#246448;color:#fff;border-color:#246448;grid-column:1/-1;font-size:15px}html.ball-preview #ball-preview-controls .ball-preview-info{grid-column:1/-1;display:flex;align-items:center;justify-content:center;gap:8px;font-size:12px;color:#355c51}html.ball-preview .ball-preview-art{width:44px;height:44px;flex:none}html.ball-preview #ball-preview-controls[hidden]{display:none!important}
 *{box-sizing:border-box}body{margin:0;background:#e7eee9;color:#26483d;font:14px system-ui,sans-serif}header{text-align:center;background:#194b3c;border-bottom:4px solid #d8b76a;color:#fff8e5;padding:14px}header small{font-weight:800;letter-spacing:3px;color:#f0d48e;font-size:10px}h1{font:bold 25px Georgia;margin:4px 0}main{max-width:660px;margin:auto;padding:10px}.card{background:#fffaf0;border:1px solid #b9c9bc;border-radius:16px;overflow:hidden}.stage{height:clamp(300px,62vw,480px);position:relative;background:linear-gradient(#83b5cb,#d7eef3 75%,#f4fbf9 75%)}canvas{display:block;width:100%;height:100%;touch-action:none}#status{position:absolute;top:12px;left:12px;padding:6px 10px;background:#fffaf0dc;border-radius:8px;font-weight:750;pointer-events:none}#clip{position:absolute;bottom:10px;left:50%;transform:translateX(-50%);background:#194b3ce8;color:#fff;padding:5px 12px;border-radius:18px;pointer-events:none}section{padding:12px}h2{font-size:12px;letter-spacing:1px;text-transform:uppercase;margin:0 0 8px}.buttons{display:grid;grid-template-columns:repeat(3,1fr);gap:6px}button{font:600 13px system-ui;color:#194b3c;background:white;border:1px solid #bdcbbf;border-radius:9px;padding:11px 4px;cursor:pointer;touch-action:manipulation}button[aria-pressed=true]{background:#246448;color:white;border-color:#246448}button:disabled{opacity:.5}#anim{grid-template-columns:repeat(4,1fr)}.foot{padding:0 12px 12px;font-size:12px;color:#657a71}.row{display:flex;justify-content:space-between;align-items:center;gap:8px}.row button{padding:7px 10px}.swatch{width:13px;height:13px;display:inline-block;border:1px solid #0002;border-radius:50%;vertical-align:-2px;margin-right:4px}p{margin:6px 0}
 #elf-reference{position:absolute;z-index:2;left:29%;bottom:19%;height:77%;width:48%;transform:translateX(-50%);pointer-events:none}#elf-reference svg{width:100%;height:100%;overflow:visible}#stage #status{left:auto;right:10px;z-index:3}#stage #clip{left:72%;z-index:3}#stage canvas{position:absolute;inset:0}#stage.solo #elf-reference{display:none}#stage.solo #clip{left:50%}.size-control{padding:9px 12px 0;display:flex;align-items:center;gap:12px}.size-control label{font-size:12px;font-weight:650;white-space:nowrap}.size-control output{font-variant-numeric:tabular-nums;color:#526c60}.size-control input{width:100%;accent-color:#246448;min-width:0}#draw2d{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none}#stage{background:linear-gradient(#8bbfd3 0%,#c5e1e9 62%,#f1f8fa 62%,#e7f1f5 100%)}#elf-reference{z-index:2}#customiser{border-block:1px solid #d9dfd4;background:#fbf8ee}.custom-tabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin-bottom:10px}.custom-tabs button{font-size:11px;padding:9px 1px}.custom-group{margin:9px 0 13px}.custom-label{font-size:12px;font-weight:750;margin-bottom:6px}.custom-choices{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.custom-choices button{min-height:36px;padding:7px 2px;font-size:12px}.custom-choices .swatch{height:15px;width:15px;margin-right:4px}#reset-look{font-size:11px;padding:6px 10px;background:transparent;border-color:#cbd3c8;color:#567267}#fur-options[hidden]{display:none}.name-field{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;margin:0 0 12px}.name-field label{font-size:12px;font-weight:750}.name-field input{width:100%;min-width:0;border:1px solid #bdcbbf;border-radius:9px;background:#fff;padding:9px 10px;font:16px system-ui;color:#194b3c}
 [hidden]{display:none!important}
@@ -46,7 +50,7 @@ html.retail-mode{background:#f7f1e5}html.retail-mode body{background:#f7f1e5;col
 html.retail-mode #store-panel{padding:12px 14px 20px}html.retail-mode .resident-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}html.retail-mode .resident-card{border-radius:16px;background:#fffaf0;border:1px solid #d6c6a7;box-shadow:none;position:relative}html.retail-mode .resident-card .card-art{height:clamp(155px,44vw,230px);padding:13px 10px 6px;background:radial-gradient(ellipse at 50% 80%,#e2e9dc 0,#f4f2e6 70%)}html.retail-mode .resident-card .card-art img{object-fit:contain;max-width:100%;max-height:100%;filter:drop-shadow(0 4px 4px #324d3c14)}html.retail-mode .resident-card .card-info{padding:10px 12px 12px;gap:3px}html.retail-mode .resident-card .card-info strong{font:700 21px Georgia,serif}html.retail-mode .resident-card .card-price{border:0;padding-top:8px;margin-top:4px}html.retail-mode .resident-card .card-price:after{content:"Meet ›";background:#245b48;color:#fff8e8;border-radius:5px;padding:6px 10px}html.retail-mode .adoption-hero .card-art{height:clamp(230px,65vw,380px);padding:20px 18px;border-radius:14px;background:radial-gradient(ellipse at 50% 80%,#dfebde,#f6f2e6 73%)}html.retail-mode .adoption-hero .card-art img{width:100%;height:100%;object-fit:contain}html.retail-mode .animal-name{font:700 29px Georgia,serif;margin:15px 0 3px;color:#245b48}html.retail-mode .adoption-ready{font-weight:750;color:#326348;font-size:14px;margin:14px 0}html.retail-mode .shop-catalogue .stage{width:480px!important;height:380px!important}html.retail-mode .accessory-card .card-art{height:140px;padding:12px}html.retail-mode .resident-heading h3{font-size:25px}@media(max-width:350px){html.retail-mode .resident-grid{grid-template-columns:1fr}html.retail-mode .resident-card .card-art{height:200px}}
 html.retail-mode .resident-card .card-art{height:clamp(142px,39vw,205px);padding:16px 17px 10px}html.retail-mode .resident-card .card-art img{width:100%;height:100%;object-fit:contain;min-width:0;min-height:0}html.retail-mode .resident-card .card-info strong{font-size:19px}html.retail-mode .resident-grid{grid-template-columns:repeat(2,minmax(0,1fr))}html.retail-mode body,html.retail-mode main,html.retail-mode .card{min-width:0;max-width:100%;width:100%}html.retail-mode body{overflow-x:hidden}html.retail-mode .meeting-animal #stage{height:clamp(215px,47dvh,390px);margin:8px 12px 0;background:linear-gradient(#d0e5e6 0%,#e7f1ed 65%,#f8f3e3 65%);border:1px solid #c8d6ce;border-radius:15px;touch-action:pan-y;cursor:pointer}html.retail-mode .meeting-animal #stage canvas{touch-action:pan-y}html.retail-mode .meeting-animal .animal-name{margin:0 0 5px;font-size:24px}html.retail-mode .meeting-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:7px 0}html.retail-mode .meeting-actions button{background:#fffaf0;border-color:#bcb18c;min-height:40px}html.retail-mode .meeting-feedback{min-height:20px;font-size:12px;color:#4a6856;margin:5px 0 10px}html.retail-mode #store-panel{padding-bottom:18px}html.retail-mode .store-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}html.retail-mode .store-tabs button{white-space:normal;min-width:0}html.retail-mode #store-confirm{position:relative;bottom:auto}html.retail-mode .store-adopt{white-space:normal}html.retail-mode .resident-card .card-price:after{padding:5px 6px}html.retail-mode .resident-card .card-info{min-width:0;padding:8px}html.retail-mode .resident-card .card-price{flex-wrap:wrap}html.retail-mode .card-info strong{overflow-wrap:anywhere}
 html.retail-mode .accessory-card .card-art{background:#f5f0e4;padding:16px}.stock-item .card-art{width:64px;height:60px;flex:none}.stock-item .card-art img{width:100%;height:100%;object-fit:contain}
-html.retail-mode #custom-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}html.retail-mode #custom-tabs :is([data-tab="body"],[data-tab="face"]),html.retail-mode #customiser .name-field,html.retail-mode #reset-look{display:none!important}html.retail-mode:not(.companion-care) #customiser{display:none!important}html.companion-care #store-top{display:none!important}html.companion-care #stage{height:clamp(190px,40dvh,300px);cursor:pointer;touch-action:pan-y}html.companion-care #store-panel{padding:8px 12px}html.companion-care.retail-loading body:before{content:"Opening My Companion…"}html.companion-care.retail-error body:before{content:"Your companion could not open. Return to your cottage and try again."}
+html.retail-mode #custom-tabs{grid-template-columns:repeat(3,minmax(0,1fr))}html.toy-enabled.retail-mode #custom-tabs{grid-template-columns:repeat(4,minmax(0,1fr))}#custom-tabs [hidden]{display:none!important}html.retail-mode #custom-tabs :is([data-tab="body"],[data-tab="face"]),html.retail-mode #customiser .name-field,html.retail-mode #reset-look{display:none!important}html.retail-mode:not(.companion-care) #customiser{display:none!important}html.companion-care #store-top{display:none!important}html.companion-care #stage{height:clamp(190px,40dvh,300px);cursor:pointer;touch-action:pan-y}html.companion-care #store-panel{padding:8px 12px}html.companion-care.retail-loading body:before{content:"Opening My Companion…"}html.companion-care.retail-error body:before{content:"Your companion could not open. Return to your cottage and try again."}
 html.companion-care,html.companion-care body{height:100%;overflow:hidden}
 html.companion-care main{height:100dvh;width:100%;max-width:none!important;margin:0;padding:0!important}
 html.companion-care .card{height:100%;display:flex;flex-direction:column;overflow:hidden;min-height:0}
@@ -113,525 +117,8 @@ html.retail-mode:not(.companion-care) .resident-card,
 html.retail-mode:not(.companion-care) .accessory-card{touch-action:pan-y}
 html.retail-mode:not(.companion-care) .card-art canvas,
 html.retail-mode:not(.companion-care) .card-art img{touch-action:pan-y;pointer-events:none;user-select:none;-webkit-user-drag:none}
-</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head><body><header><small>ELFLYMPICS · WORKSHOP</small><h1>2D Companion Rig V41</h1></header><main><div class="card"><section id="store-top" hidden><div class="store-wallet"><div><h2>Adoption Center</h2><p>Find your festive companion</p></div><div class="store-balance" aria-label="Snowball balance"><span class="snow-token"></span><strong id="store-balance">100</strong><small>Snowballs</small></div></div><div class="store-tabs"><button data-store-tab="adopt" aria-pressed="true">Adopt</button><button data-store-tab="supplies">Accessories</button><button data-store-tab="mine">My companions</button></div></section><div class="stage" id="stage"><div id="elf-reference" aria-label="Original Elflympics elf"></div><div id="status">Loading husky…</div><div id="clip">Idle</div></div><section class="size-control"><label for="pet-size">Companion size <output id="size-value">45%</output></label><input id="pet-size" type="range" min="15" max="110" value="45" step="0.25"></section><section id="species-section"><h2 id="species-title">Companion</h2><div class="buttons" id="species"><button data-species="husky" aria-pressed="false">Husky</button><button data-species="deer" aria-pressed="false">Reindeer</button><button data-species="penguin" aria-pressed="true">Penguin</button><button data-species="fox" aria-pressed="false">Arctic fox</button><button data-species="polar" aria-pressed="false">Polar bear</button><button data-species="owl" aria-pressed="false">Snowy owl</button><button data-species="hare" aria-pressed="false">Arctic hare</button></div></section><section id="store-panel" hidden><div id="store-summary"></div><div id="store-confirm" hidden></div><div id="store-stock"></div><p id="store-message" role="status" aria-live="polite"></p></section><section id="customiser"><h2>Personalise companion</h2><div class="name-field"><label for="companion-name">Companion name</label><input id="companion-name" type="text" maxlength="16" placeholder="Enter a name" autocomplete="off" autocapitalize="words"></div><div id="custom-tabs" class="custom-tabs"><button data-tab="body">Body</button><button data-tab="face">Face</button><button data-tab="coat">Coat</button><button data-tab="neck">Neckwear</button><button data-tab="dress">Dress up</button></div><div id="custom-options"></div><button id="reset-look">Reset appearance</button></section><section id="artwork-section"><h2>Artwork</h2><div class="buttons" id="artstyles"><button data-art="2d" aria-pressed="true">2D penguin</button><button data-art="3d" aria-pressed="false">Original rig</button><button id="skeleton" aria-pressed="false">Skeleton</button></div><div id="styles" hidden></div><div class="row" style="margin-top:6px"><button id="festive" aria-pressed="true">Remove collar</button></div></section><section id="fur-options"><h2>Fur colour</h2><div class="buttons" id="skins"><button data-skin="original" aria-pressed="true"><i class="swatch" style="background:#ba6833"></i>Ginger</button><button data-skin="arctic"><i class="swatch" style="background:#e4e9e8"></i>Arctic</button><button data-skin="silver"><i class="swatch" style="background:#8596a6"></i>Husky</button></div></section><section><h2>Companion animations</h2><div class="buttons" id="anim"></div></section><section class="row"><button id="compare" aria-pressed="true">Hide elf</button><button id="front">Front view</button><button id="rotate" aria-pressed="false">Auto rotate</button></section><div class="store-trial" id="store-trial" hidden><span>Workshop trial · no live snowballs used</span><button data-store-action="reset">Reset trial</button></div><div class="foot">2D artwork · shared Vuena CC0 quadruped and bird rigs · original Elflympics elf alongside</div></div></main>
-<script>/* Elf Creator V5.4 – approved renderer. */
-(function(){'use strict';
-const options={
-skin:{label:'Skin tone',names:['Porcelain','Peach','Golden','Honey','Tan','Caramel','Mocha','Deep'],colors:['#fce0c4','#f3be97','#e8ac77','#cc905d','#b77c51','#98603f','#75462e','#563324']},
-face:{label:'Face shape',names:['Classic','Round','Oval','Cheeky']},
-hair:{label:'Hairstyle',names:['Side sweep','Curls','Quiff','Bob','Pigtails','Spikes','Long waves','Buzz cut','Bun','Bald','Pixie cut','Straight fringe','Side part','Curtains','High ponytail','Twin braids','Long straight','Afro curls','Undercut','Low bun','Side braid','Curly bob','Mohawk','Wavy crop']},
-hairColor:{label:'Hair colour',names:['Chocolate','Chestnut','Ginger','Gold','Black','Silver','Plum','Ice blue'],colors:['#55301e','#a45d37','#cb642d','#f4c66b','#25212e','#c6c5cd','#773956','#77b7d4']},
-eyes:{label:'Eyes',names:['Bright','Sleepy','Wide','Wink','Happy','Determined']},
-eyeColor:{label:'Eye colour',names:['Hazel','Blue','Green','Brown','Grey','Violet'],colors:['#9c773f','#438fc1','#4b906b','#673f29','#778b9c','#8061b3']},
-mouth:{label:'Expression',names:['Smile','Grin','Laugh','Surprised','Smirk','Merry','Pout','Neutral','Excited','Silly','Worried','Determined','Angry','Sad','Confused','Sleepy','Proud','Shocked','Cheeky wink','Whistling']},
-hat:{label:'Hat',names:['Classic elf','Santa','Jester','Winter bobble','Crown','Reindeer','Top hat','Snow cap','No hat']},
-hatColor:{label:'Hat colour',names:['Holly','Berry','Ice blue','Plum','Gold','Midnight','Cream'],colors:['#24925d','#ca3746','#489ac9','#8454a7','#d9a63e','#29486a','#e9e3d2']},
-outfit:{label:'Tops',names:['Elf tunic','Santa coat','Scarf jumper','Champion jersey','Gingerbread jumper','Snowflake sweater','Royal waistcoat','Hoodie','Short-sleeve tee','Puff-sleeve blouse','Cropped jacket','Knitted cardigan']},
-outfitColor:{label:'Top colour',names:['Holly','Berry','Ice blue','Plum','Gold','Midnight','Cream'],colors:['#248d56','#c73346','#479cce','#8454a7','#d8a73f','#29486a','#eee5d3']},
-eyewear:{label:'Glasses',names:['None','Round glasses','Star glasses','Snow goggles','Square glasses','Cat-eye glasses','Aviators','Browline glasses','Half-rim glasses','Heart sunglasses','Round sunglasses','Sport visor','Monocle','Snowflake glasses']},
- facialHair:{label:'Facial hair',names:['None','Full beard','Moustache','Goatee','Stubble','Short boxed beard','Balbo beard','Van Dyke','Handlebar moustache','Chevron moustache','Pencil moustache','Horseshoe moustache','Soul patch','Chin strap','Mutton chops','Long pointed beard','Ducktail beard','Santa beard','Braided beard','Heavy stubble']},
- freckles:{label:'Freckles',names:['None','Light','Lots']},
- earrings:{label:'Earrings',names:['None','Gold hoops','Silver studs','Star drops','Festive baubles','Pearl studs','Ruby studs','Emerald studs','Silver hoops','Snowflake drops','Candy cane drops','Holly drops','Gold cuff']},
- held:{label:'Held item',names:['None','Candy cane','Gift bag','Flag','Lollipop','Golden bell','Hot chocolate','Wrapped present','Snowball','Trophy','Gingerbread biscuit','Christmas lantern','Ski pole','Snowflake wand','Christmas stocking','Mini Christmas tree']},
- silhouette:{label:'Body shape',names:['Straight','Curved','Athletic']},
- lashes:{label:'Eyelashes',names:['Natural','Long','Winged']},
- lips:{label:'Lip style',names:['Natural','Soft rose','Berry','Glossy']},
- fullOutfit:{label:'Full outfits',names:['Mix & match','Elf dress','Dungarees','Ski suit','Skating dress','Party gown']},
- fullColor:{label:'Full outfit colour',names:['Holly','Berry','Ice blue','Plum','Gold','Midnight','Cream'],colors:['#248d56','#c73346','#479cce','#8454a7','#d8a73f','#29486a','#eee5d3']},
- bottomColor:{label:'Bottom colour',names:['Holly','Berry','Ice blue','Plum','Gold','Midnight','Cream','Charcoal','Denim','Pink'],colors:['#248d56','#c73346','#479cce','#8454a7','#d8a73f','#29486a','#eee5d3','#41434d','#557b99','#d27da1']},
- shoeColor:{label:'Footwear colour',names:['Holly','Berry','Ice blue','Plum','Gold','Midnight','Cream','Leather','Charcoal'],colors:['#248d56','#c73346','#479cce','#8454a7','#d8a73f','#29486a','#eee5d3','#98613d','#41434d']},
-height:{label:'Height',names:['Tiny','Short','Average','Tall','Extra tall']},
-build:{label:'Body build',names:['Slender','Light','Average','Sturdy','Broad']},
-ear:{label:'Pointed ears',names:['Petite','Classic','Large','Extra large']},
-trousers:{label:'Legwear',names:['Striped tights','Tailored trousers','Snow trousers','Knickerbockers','Candy stripes','Champion leggings','Pleated skirt','Shorts','Wide-leg trousers','Flared skirt']},
-boots:{label:'Footwear',names:['Curled elf boots','Snow boots','Santa boots','Sport shoes','Royal boots','Gingerbread shoes']},
-bg:{label:'Backdrop',names:['Snowy mountains','Pine forest','Christmas market','Golden workshop','Northern lights','Ice palace','Winter village','Snow globe'],colors:['#81bdd7','#397e78','#b66366','#e6b56c','#223c6d','#a2b9e2','#a2c9c7','#c4dce7']}
-};
-
-
-const initial={skin:1,face:0,hair:0,hairColor:0,eyes:0,eyeColor:2,mouth:0,hat:0,hatColor:0,outfit:0,outfitColor:1,eyewear:0,facialHair:0,freckles:0,earrings:0,held:0,silhouette:0,lashes:0,lips:0,fullOutfit:0,fullColor:1,bottomColor:0,shoeColor:0,height:2,build:2,ear:1,trousers:0,boots:0,bg:0};
-
-function normalize(v){const result={...initial};if(v&&typeof v==='object'&&!Array.isArray(v)){for(const k of Object.keys(options)){const i=v[k];if(Number.isInteger(i)&&i>=0&&i<options[k].names.length)result[k]=i;}}return result;}
-let seq=0;
-const shade=(hex,a)=>'#'+[1,3,5].map(i=>Math.max(0,Math.min(255,Math.round(parseInt(hex.slice(i,i+2),16)+a))).toString(16).padStart(2,'0')).join('');
-function avatar(s,full=false,teamFlag=null,preview=false,snowHits=[],sampleOnly=false){
-const id='elf'+(++seq), C=(k)=>options[k].colors[s[k]], sk=C('skin'),hc=C('hairColor'),ht=C('hatColor'),co=s.fullOutfit?C('fullColor'):C('outfitColor'),bg=C('bg'),ic=C('eyeColor'), ink='#35313b',g=n=>`url(#${id}-${n})`;
-const p=(d,f='none',st='none',w=1.8,op=1)=>`<path d="${d}" fill="${f}" stroke="${st}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
-const e=(x,y,rx,ry,f,st='none',w=1.5)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" stroke="${st}" stroke-width="${w}"/>`;
-const c=(x,y,r,f,st='none',w=1.5)=>e(x,y,r,r,f,st,w);
-const rect=(x,y,w,h,r,f,st='none',sw=1.5)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}" stroke="${st}" stroke-width="${sw}"/>`;
-const star=(x,y,r,f,st='none')=>p(Array.from({length:10},(_,i)=>{const a=i*Math.PI/5-Math.PI/2,t=i%2?r*.44:r;return `${i?'L':'M'}${x+Math.cos(a)*t} ${y+Math.sin(a)*t}`}).join(' ')+'Z',f,st,1.2);
-const grad=(n,col,a=40,b=-40)=>`<linearGradient id="${id}-${n}" x1="8%" y1="0%" x2="92%" y2="100%"><stop stop-color="${shade(col,a)}"/><stop offset=".37" stop-color="${shade(col,12)}"/><stop offset=".72" stop-color="${col}"/><stop offset="1" stop-color="${shade(col,b)}"/></linearGradient>`;
-const radial=(n,col)=>`<radialGradient id="${id}-${n}" cx="35%" cy="28%" r="77%"><stop stop-color="${shade(col,35)}"/><stop offset=".48" stop-color="${shade(col,10)}"/><stop offset=".82" stop-color="${col}"/><stop offset="1" stop-color="${shade(col,-39)}"/></radialGradient>`;
-let defs=radial('skin',sk)+grad('hair',hc,48,-34)+grad('hat',ht,44,-47)+grad('coat',co,43,-47)+grad('gold','#d8a549',65,-58)+grad('fur','#e8e5d8',20,-29)+grad('dark','#51413d',35,-28)+radial('bg',bg)+`<radialGradient id="${id}-blush"><stop stop-color="#df646e" stop-opacity=".42"/><stop offset="1" stop-color="#df646e" stop-opacity="0"/></radialGradient>`;
-const clip=(n,d,art)=>{defs+=`<clipPath id="${id}-${n}"><path d="${d}"/></clipPath>`;return `<g clip-path="${g(n)}">${art}</g>`};
-defs+=grad('handSkin',sk,26,-24);const handSkin=g('handSkin');
-const skin=g('skin'),hair=g('hair'),hat=g('hat'),coat=g('coat'),gold=g('gold'),fur=g('fur'),dark=g('dark'),sl=shade(sk,-72),hl=shade(hc,-37),cl=shade(co,-58),tl=shade(ht,-56);
-const b=s.build-2, h=s.height-2, face=s.face, curved=s.silhouette===1, athletic=s.silhouette===2, coordinated=s.fullOutfit>0, top=coordinated?(s.fullOutfit===2?8:s.fullOutfit===3?7:9):s.outfit, bottom=coordinated?(s.fullOutfit===2?1:s.fullOutfit===3?2:5):s.trousers;
-const headTop=91, temple=53+[0,3,-2,0][face], cheek=57+[0,6,-4,2][face]+b*4.5, jaw=33+[0,6,-3,6][face]+b*4-(curved?5:0)+(athletic?2:0), chin=225+[0,-5,7,2][face]+Math.max(0,b)*2;
-const eyeY=151+[0,-1,2,0][face], eyeGap=24+[0,2,-1,1][face], mx=160, noseY=174+[0,0,2,0][face], mouthY=192+(chin-225)*.32;
-const headD=`M160 ${headTop} C${160-temple*.76} ${headTop-2} ${160-temple} 112 ${160-temple} 139 C${160-cheek-4} 157 ${160-cheek-2} 182 ${160-cheek*.8} 196 Q${160-jaw} ${chin-4} 160 ${chin} Q${160+jaw} ${chin-4} ${160+cheek*.8} 196 C${160+cheek+2} 182 ${160+cheek+4} 157 ${160+temple} 139 C${160+temple} 112 ${160+temple*.76} ${headTop-2} 160 ${headTop}Z`;
-const neck=15+Math.max(-1,b)*2-(curved?2:0), shoulderY=chin+13, shoulder=48+b*2.8+(athletic?6:curved?-5:0), chest=45+b*3+(curved?4:athletic?5:0), belly=46+b*7.2-(curved?7:athletic?3:0), hip=43+b*4.8+(curved?8:0), hem=shoulderY+91+h*5, waist=hem-15;
-const elbow=shoulderY+40+h*4, wrist=hem+6+h*5, handY=wrist+8, upper=13+b*2.2, fore=10+b*1.6;
-const shoulderX=160+shoulder, elbowX=160+Math.max(shoulder+12,belly+8), wristX=160+Math.max(shoulder+16,belly+13);
-const legTop=hem-11, knee=legTop+47+h*9, ankle=knee+38+h*9, sole=ankle+23, gap=18+b*1.3+(curved?2:0), thigh=17+b*2.9+(curved?2:athletic?1:0), calf=11+b*2, ankleW=8.5+b*.7;
-if(sampleOnly){
- const y0=sole-488,make=(part,group,coords)=>coords.map(([x,y],i)=>({x,y:y-y0,part,group,seed:9261+Math.round(x*13+y*29)+i*193}));
- const rarm=s.held?"body":"arm";
- return [
- ...make("head","head",[[160,70],[130,98],[190,98],[160-eyeGap,eyeY],[160+eyeGap,eyeY],[160,176],[160-cheek*.65,193],[160+cheek*.65,193],[160,chin-8],[160-temple-14,140],[160+temple+14,140]]),
- ...make("body","torso",[[160-shoulder*.66,shoulderY+9],[160+shoulder*.66,shoulderY+9],[160,shoulderY+24],[160-chest*.63,shoulderY+51],[160+chest*.63,shoulderY+51],[160,waist-5],[160-belly*.65,hem-7],[160+belly*.65,hem-7]]),
- ...make("left","arms",[[320-shoulderX-5,shoulderY+16],[320-elbowX,elbow],[320-wristX,wrist-3],[320-wristX,handY+4]]),
- ...make(rarm,"arms",[[shoulderX+5,shoulderY+16],[elbowX,elbow],[wristX,wrist-3],[wristX,handY+4]]),
- ...make("body","legs",[[160-gap,legTop+26],[160+gap,legTop+26],[160-gap-2,knee],[160+gap+2,knee],[160-gap-3,ankle-11],[160+gap+3,ankle-11],[160-gap-12,ankle+12],[160+gap+12,ankle+12]])
- ];
-}
-const legCol=coordinated?co:C('bottomColor');
-defs+=grad('leg',legCol,32,-38);
-const leg=g('leg');
-
-const hits=Array.isArray(snowHits)?snowHits.slice(-60).filter(q=>q&&Number.isFinite(q.x)&&Number.isFinite(q.y)&&Number.isFinite(q.seed)&&Math.abs(q.x)<1000&&Math.abs(q.y)<1000&&["body","head","arm","left"].includes(q.part)):[];
-let snowMaskSerial=0;
-const snowInEyes=!s.eyewear&&hits.some(q=>q.part==="head"&&[-1,1].some(side=>Math.hypot(q.x-(160+side*eyeGap),q.y+sole-488-eyeY)<42));
-if(hits.length)defs+=`<linearGradient id="${id}-hitSnow" x1="0%" y1="0%" x2="0%" y2="100%"><stop stop-color="#fff"/><stop offset=".52" stop-color="#f5fcff"/><stop offset="1" stop-color="#bbd8e5"/></linearGradient>`;
-function hitRng(seed){let n=seed>>>0;return ()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;};}
-function hitClump(x,y,rx,ry,seed){
- const rnd=hitRng(seed),pts=[];for(let i=0;i<15;i++){const a=i/15*Math.PI*2,k=.75+rnd()*.35;pts.push([x+Math.cos(a)*rx*k,y+Math.sin(a)*ry*k]);}
- const n=v=>v.toFixed(2),mid=(a,b)=>n((a[0]+b[0])/2)+" "+n((a[1]+b[1])/2);let d="M"+mid(pts.at(-1),pts[0]);for(let i=0;i<pts.length;i++)d+="Q"+n(pts[i][0])+" "+n(pts[i][1])+" "+mid(pts[i],pts[(i+1)%pts.length]);d+="Z";
- return `<path d="${d}" fill="#3e6c84" opacity=".32" transform="translate(0 2)"/><path d="${d}" fill="${g('hitSnow')}"/>`;
-}
-const snowArt={body:{main:"",flecks:""},head:{main:"",flecks:""},arm:{main:"",flecks:""},left:{main:"",flecks:""}};
-if(hits.length){
- defs+=`<filter id="${id}-snowFleckInset" x="-25%" y="-25%" width="150%" height="150%"><feMorphology operator="erode" radius="2"/></filter>`;
- if(!s.eyewear)defs+=`<mask id="${id}-snowEyeOpen" maskUnits="userSpaceOnUse" x="-100" y="-150" width="520" height="850" style="mask-type:luminance"><rect x="-100" y="-150" width="520" height="850" fill="white"/><ellipse cx="${160-eyeGap}" cy="${eyeY}" rx="14" ry="12" fill="black"/><ellipse cx="${160+eyeGap}" cy="${eyeY}" rx="14" ry="12" fill="black"/></mask>`;
-}
-for(const q of hits){
- const x=q.x,y=q.y+sole-488,rnd=hitRng(q.seed),size=26+rnd()*7;
- let main=hitClump(x,y,size,size*.75,q.seed),flecks="";
- for(let j=0;j<5;j++){const a=rnd()*Math.PI*2,d=size*(.35+rnd()*.42);main+=hitClump(x+Math.cos(a)*d,y+Math.sin(a)*d,6+rnd()*8,4+rnd()*7,q.seed+j*77+17);}
- for(let j=0;j<9;j++){const a=rnd()*Math.PI*2,d=size*(.85+rnd()*.55);flecks+=hitClump(x+Math.cos(a)*d,y+Math.sin(a)*d,1.7+rnd()*2.7,1.6+rnd()*2.4,q.seed+j*39+313);}
- snowArt[q.part].main+=main;snowArt[q.part].flecks+=flecks;
-}
-function withHitSnow(art,part){
- const snow=snowArt[part];
- if(!art||!snow?.main)return art;
- const key="hit-mask-"+(++snowMaskSerial),shape=art.replace(/ class="[^"]*"/g,"");
- const mask=(suffix,filter)=>`<mask id="${id}-${key}-${suffix}" maskUnits="userSpaceOnUse" maskContentUnits="userSpaceOnUse" x="-100" y="-150" width="520" height="850" style="mask-type:alpha"><g${filter?` filter="${g(filter)}"`:""}>${shape}</g></mask>`;
- // Settled snow follows the exact opaque avatar artwork, never an expanded outline.
- defs+=mask("main")+mask("flecks","snowFleckInset");
- const snowGroup=`<g class="elf-hit-snow" aria-hidden="true"${part==="head"&&!s.eyewear?` mask="${g('snowEyeOpen')}"`:""}><g mask="${g(key+'-main')}">${snow.main}</g><g mask="${g(key+'-flecks')}">${snow.flecks}</g></g>`;
- return art+snowGroup;
-}
-
-const mirror=(art)=>`<g transform="translate(320 0) scale(-1 1)">${art}</g>`;
-const motionLayer=(cls,x,y,art)=>`<g class="${cls}" style="--pivot:${x}px ${y}px">${art}</g>`;
-let legs='',shoes='',arms='',hands='',skirt='';
-for(let side of [-1,1]){
-const legStart=legs.length,shoeStart=shoes.length;
-const x=160+side*gap, k=x+side*2, a=x+side*3;
-let lw=bottom===2||bottom===8?thigh+4:bottom===5?thigh-2:thigh, cwLeg=bottom===8?calf+7:bottom===2?calf+4:calf, awLeg=bottom===8?ankleW+9:bottom===2?ankleW+3:ankleW; const ld=`M${x-lw} ${legTop} Q${x-lw-2} ${knee-24} ${k-cwLeg} ${knee} Q${k-cwLeg-1} ${knee+16} ${a-awLeg} ${ankle} L${a+awLeg} ${ankle} Q${k+cwLeg+1} ${knee+15} ${k+cwLeg} ${knee} Q${x+lw+2} ${knee-24} ${x+lw} ${legTop}Z`;
-let detail=p(`M${x-7} ${legTop+5} Q${k-8} ${knee} ${a-4} ${ankle-3}`,'none',shade(legCol,52),2.4,.55);
-if(!coordinated&&(bottom===0||bottom===4)){for(let y=legTop+7;y<ankle;y+=13)detail+=p(`M${x-35} ${y} Q${x} ${y+11} ${x+35} ${y}`,'none',bottom===4?'#f6e8d3':shade(legCol,-65),5)}
-if(bottom===3)detail+=p(`M${x-30} ${knee-5} Q${x} ${knee+1} ${x+30} ${knee-5}`,'none',gold,5);
-if(bottom===5&&!coordinated)detail+=p(`M${x+side*10} ${legTop+3} L${a+side*6} ${ankle}`,'none',gold,3);
-
-const shorts=bottom===7||bottom===3, dress=coordinated&&[1,4,5].includes(s.fullOutfit), separateSkirt=!coordinated&&[6,9].includes(bottom);
-if(shorts||dress||separateSkirt){
- const skinLeg=p(ld,skin,sl,1.5);legs+=skinLeg;
- if(shorts){const yy=bottom===3?knee+2:knee-12,sd=`M${x-lw-2} ${legTop} L${x+lw+2} ${legTop} Q${x+lw+3} ${yy-8} ${x+lw-1} ${yy} Q${x} ${yy+5} ${x-lw+1} ${yy}Z`;legs+=p(sd,leg,ink,1.8)+clip('short'+side,sd,p(`M${x-lw+5} ${legTop+4} V${yy-3}`,'none',shade(legCol,45),2)+p(`M${x-lw-5} ${yy-5} Q${x} ${yy+1} ${x+lw+5} ${yy-5}`,'none',shade(legCol,-45),2))}
-}else legs+=p(ld,leg,ink,1.8)+clip('leg'+side,ld,detail);
-
-
-const bootType=s.boots, aw=ankleW;
-const local=(art)=>'<g transform="translate('+a+' '+ankle+') scale('+side+' 1)">'+art+'</g>';
-const bootColors=[ht,'#527f96','#352e3e',ht,'#765034','#a56840'];
-const bc=C('shoeColor');
-defs+=grad('shoe'+side,bc,58,-42);
-const bootFill=g('shoe'+side);
-const bootPaths=[
- 'M'+(-aw-2)+' -9 L'+(aw+3)+' -9 Q'+(aw+3)+' 3 12 8 C19 12 23 9 24 2 Q31 4 30 13 C29 23 15 25 -7 23 Q-15 21 -14 14 L'+(-aw-2)+' -9 Z',
- 'M'+(-aw-5)+' -28 Q0 -33 '+(aw+6)+' -28 L'+(aw+7)+' 1 Q26 5 28 13 Q31 22 23 25 L-12 25 Q-17 22 -16 15 Z',
- 'M'+(-aw-4)+' -25 Q0 -29 '+(aw+4)+' -25 L'+(aw+3)+' 2 Q15 8 26 10 Q30 14 29 20 Q27 25 19 25 H-13 Q-17 23 -15 17 Z',
- 'M'+(-aw-3)+' -3 Q0 -9 '+(aw+2)+' -3 L15 7 Q27 8 30 16 Q32 24 23 25 H-12 Q-17 23 -15 17 Z',
- 'M'+(-aw-4)+' -24 Q0 -32 '+(aw+4)+' -24 L'+(aw+2)+' 3 Q16 10 27 12 L30 17 Q29 24 21 24 H-13 L-15 17 Z',
- 'M'+(-aw-2)+' -7 Q0 -11 '+(aw+3)+' -7 L12 7 Q27 7 29 17 Q29 25 20 25 H-11 Q-16 22 -14 13 Z'
-];
-const sd=bootPaths[bootType];
-let bd=p('M-16 20 Q5 24 31 20','none',shade(bc,-66),5)+p('M-9 -25 Q-12 -4 -7 10 Q4 14 17 13','none',shade(bc,64),3,.58)+p('M2 19 Q17 19 24 15','none',shade(bc,33),1.4,.6);
-if(bootType===0)bd+=p('M-11 -5 Q0 -1 12 -5','none',gold,3)+p('M-9 5 Q0 7 9 5','none',tl,1.5);
-if(bootType===1){bd+=rect(-24,-34,48,14,5,fur,'#a3b7c0',1.2)+p('M-12 4 L13 4 M-12 11 L17 11','none','#344f62',4)+rect(-3,-13,12,11,2,gold)+p('M0 -10 h6','none','#493c34',2);}
-if(bootType===2){bd+=rect(-22,-30,44,13,4,fur)+p('M-14 -7 H15','none','#1d2027',6)+rect(0,-11,11,9,1,gold,'#8b6028')+rect(3,-9,5,5,1,'#332b2d');}
-if(bootType===3){bd+=p('M-19 20 H33','none','#faf6e8',5)+p('M-9 -1 L13 12','none','#eae8df',4)+p('M1 9 L15 9','none',shade(bc,-45),2);for(let j=0;j<3;j++)bd+=p('M'+(-3+j*3)+' '+(1+j*4)+' l12 -2','none','#fff6e1',2);}
-if(bootType===4){bd+=p('M-18 -21 H19 M-17 -14 H18','none',gold,3)+p('M-8 0 Q0 8 10 5 L7 1','none',gold,2)+p('M12 14 Q21 12 24 17','none',gold,2);}
-if(bootType===5){bd+=p('M-16 -3 q5 -5 10 0 t10 0 t10 0 M-15 16 q5 -5 10 0 t10 0 t10 0 t10 0','none','#fff1d5',2.6)+c(11,10,3,'#bf3e43')+c(20,14,2.5,'#67a860');}
-shoes+=local(p(sd,bootFill,ink,1.7)+clip('boot'+side,sd,bd)+(bootType===0?c(25,5,3.9,gold,'#96682a',1.3):''));
-if(preview&&full){
- // Two overlapping segments ensure that stripes, shorts, bare skin and boots
- // follow the same knee and hip joints without detaching from the costume.
- // Paint the shin and boot first so the thigh always overlaps the knee seam.
- const art=legs.slice(legStart),foot=shoes.slice(shoeStart),tag=side<0?'left':'right',jointRadius=cwLeg+2;
- legs=legs.slice(0,legStart);shoes=shoes.slice(0,shoeStart);
- const upperArt=clip('rig-upper-'+tag,`M0 0 H320 V${knee} H${k+jointRadius} A${jointRadius} ${jointRadius} 0 0 1 ${k-jointRadius} ${knee} H0Z`,art);
- const lowerArt=clip('rig-lower-'+tag,`M0 ${knee} H${k-jointRadius} A${jointRadius} ${jointRadius} 0 0 1 ${k+jointRadius} ${knee} H320 V600 H0Z`,art);
- legs+=motionLayer('elf-leg-motion elf-hip-'+tag,x,legTop,motionLayer('elf-leg-motion elf-knee-'+tag,k,knee,withHitSnow(lowerArt+foot,'body'))+withHitSnow(upperArt,'body'));
-}
-}
-
-const armD=`M${shoulderX-7} ${shoulderY+2} C${shoulderX+upper} ${shoulderY-1} ${elbowX+upper-1} ${elbow-19} ${elbowX+upper} ${elbow-8} C${elbowX+upper+1} ${elbow+3} ${wristX+fore+1} ${wrist-11} ${wristX+fore} ${wrist} L${wristX-fore} ${wrist+1} C${wristX-fore-1} ${wrist-11} ${elbowX-upper+1} ${elbow+8} ${elbowX-upper} ${elbow-3} C${elbowX-upper-1} ${elbow-14} ${shoulderX-upper} ${shoulderY+16} ${shoulderX-7} ${shoulderY+2}Z`;
-let armDetail=p(`M${shoulderX+3} ${shoulderY+7} Q${elbowX+upper-4} ${elbow-2} ${wristX+fore-3} ${wrist-8}`,'none',shade(co,52),2.2,.6)+p(`M${wristX-fore-5} ${wrist-9} Q${wristX} ${wrist-4} ${wristX+fore+5} ${wrist-9} L${wristX+fore+5} ${wrist+5} H${wristX-fore-5}Z`,top===1?fur:hat,cl,1.2);
-
-let armR=p(armD,coat,cl,1.9)+clip('arm',armD,armDetail);
-if([8,9].includes(top)){
- let cuffY=shoulderY+(top===9?27:21), sleeveD=`M${shoulderX-8} ${shoulderY+2} Q${shoulderX+upper+(top===9?5:0)} ${shoulderY-4} ${elbowX+upper+(top===9?3:0)} ${cuffY-5} L${elbowX+upper-2} ${cuffY+3} Q${elbowX} ${cuffY+7} ${elbowX-upper} ${cuffY+1} Q${shoulderX-upper} ${shoulderY+16} ${shoulderX-8} ${shoulderY+2}Z`;
- armR=p(armD,skin,sl,1.6)+p(sleeveD,coat,cl,1.8)+clip('shortSleeve',sleeveD,p(`M${shoulderX+3} ${shoulderY+5} Q${elbowX+upper} ${cuffY-13} ${elbowX+upper-3} ${cuffY-3}`,'none',shade(co,50),2.2,.65));
-}
-const freeArm=art=>motionLayer('elf-arm-motion elf-free-arm',320-shoulderX,shoulderY+5,withHitSnow(mirror(art),'left'));
-const otherArm=art=>motionLayer('elf-arm-motion elf-other-arm',shoulderX,shoulderY+5,withHitSnow(art,'arm'));
-arms=preview?(s.held?'':otherArm(armR))+freeArm(armR):(s.held?'':withHitSnow(armR,'arm'))+withHitSnow(mirror(armR),'left');
-
-const handD=`M${wristX-fore+2} ${wrist-1} Q${wristX+fore-1} ${wrist-2} ${wristX+fore-1} ${handY+1} Q${wristX+fore+1} ${handY+11} ${wristX+3} ${handY+12} Q${wristX-4} ${handY+14} ${wristX-fore+1} ${handY+7} Q${wristX-fore-5} ${handY+2} ${wristX-fore+2} ${wrist-1}Z`;
-let handR=p(handD,handSkin,sl,1.6)+p(`M${wristX-fore+4} ${handY+2} q3 4 3 7`,'none',shade(sk,-36),1.2);hands=preview?otherArm(handR)+freeArm(handR):withHitSnow(handR,'arm')+withHitSnow(mirror(handR),'left');
-const nx=neck+1, ny=chin+5, neckBase=chin+17;
-let torsoD=`M${160-nx} ${ny} Q${160-shoulder*.68} ${shoulderY-7} ${160-shoulder} ${shoulderY+1} Q${160-chest} ${shoulderY+27} ${160-chest} ${shoulderY+34} Q${160-belly} ${waist-14} ${160-belly} ${waist} Q${160-hip-5} ${hem-2} ${160-hip} ${hem} Q160 ${hem+9} ${160+hip} ${hem} Q${160+hip+5} ${hem-2} ${160+belly} ${waist} Q${160+belly} ${waist-14} ${160+chest} ${shoulderY+34} Q${160+chest} ${shoulderY+27} ${160+shoulder} ${shoulderY+1} Q${160+shoulder*.68} ${shoulderY-7} ${160+nx} ${ny} Q160 ${neckBase} ${160-nx} ${ny}Z`;
-const underlyingTorso=top===10?p(torsoD,skin,sl,1.5):'';
-if(top===10){const hem2=waist-4;torsoD=`M${160-nx} ${ny} Q${160-shoulder*.68} ${shoulderY-7} ${160-shoulder} ${shoulderY+1} Q${160-chest} ${shoulderY+27} ${160-chest} ${shoulderY+34} Q${160-belly} ${hem2-5} ${160-belly} ${hem2} Q160 ${hem2+5} ${160+belly} ${hem2} Q${160+belly} ${hem2-5} ${160+chest} ${shoulderY+34} Q${160+chest} ${shoulderY+27} ${160+shoulder} ${shoulderY+1} Q${160+shoulder*.68} ${shoulderY-7} ${160+nx} ${ny} Q160 ${neckBase} ${160-nx} ${ny}Z`;}
-
-const collarY=ny, cw=nx+4;
-const neckD=`M${160-neck} ${chin-11} Q160 ${chin-7} ${160+neck} ${chin-11} L${160+neck} ${ny+7} Q160 ${neckBase+9} ${160-neck} ${ny+7}Z`;
-const neckline=p(neckD,skin,sl,1.4)+clip('neckShade',neckD,p(`M${160-neck-2} ${chin-3} Q160 ${chin+7} ${160+neck+2} ${chin-3}`,'none',shade(sk,-42),4,.5));
-const snugRing=(col,stroke,depth=7)=>p(`M${160-nx} ${ny} Q160 ${neckBase} ${160+nx} ${ny} L${160+nx+2} ${ny+depth} Q160 ${neckBase+depth} ${160-nx-2} ${ny+depth}Z`,col,stroke,1.3);
-const snugPoint=(col,stroke)=>p(`M${160-nx} ${ny-1} L${160-nx-10} ${ny+8} L${160-nx*.58} ${ny+22} L160 ${neckBase-1} L${160+nx*.58} ${ny+22} L${160+nx+10} ${ny+8} L${160+nx} ${ny-1} Q160 ${neckBase} ${160-nx} ${ny-1}Z`,col,stroke,1.4);
-
-const hemShadow=p(`M${160-belly-10} ${hem-5} Q160 ${hem+9} ${160+belly+10} ${hem-5}`,'none',shade(co,-40),3,.6);
-const seam=p(`M${160-shoulder+9} ${shoulderY+17} Q${160-chest+11} ${shoulderY+43} ${160-belly+12} ${waist-4}`,'none',shade(co,62),2.8,.42);
-const belt=p(`M${160-belly-4} ${waist-3} Q160 ${waist+8} ${160+belly+4} ${waist-3} L${160+belly+4} ${waist+9} Q160 ${waist+19} ${160-belly-4} ${waist+9}Z`,dark)+rect(148,waist+1,24,15,3,gold,'#8c622d')+rect(153,waist+4,14,8,1,'#493438');
-
-let deco=hemShadow+seam,front=snugRing(shade(co,-28),cl,5);
-if(top===0||top===5){
- deco+=p(`M160 ${neckBase+5} V${hem}`,'none',cl,1.6);
- front=snugPoint(hat,tl);
- if(top===0){deco+=belt;for(let i=0;i<2;i++)deco+=c(160,ny+31+i*15,4.6,gold,'#a27a37',1)}
- else{let y=ny+40;for(let a=0;a<3;a++){let dx=Math.cos(a*Math.PI/3)*13,dy=Math.sin(a*Math.PI/3)*13;deco+=p(`M${160-dx} ${y-dy} L${160+dx} ${y+dy}`,'none','#effaff',2.2)}}
-}
-if(top===1){deco+=rect(153,ny+11,14,hem-ny,1,fur)+belt;front=snugRing(fur,'#aaa99e',10)+p(`M${160-nx-1} ${ny+4} Q160 ${neckBase+5} ${160+nx+1} ${ny+4}`,'none','#fffdf4',1.9,.75)}
-if(top===2){
- const sx=nx+4, sy=chin+1;
- const scarfD=`M${160-sx} ${sy} Q160 ${sy+9} ${160+sx} ${sy} Q${160+sx+3} ${sy+6} ${160+sx+2} ${sy+14} Q160 ${sy+26} ${160-sx-2} ${sy+14} Q${160-sx-3} ${sy+6} ${160-sx} ${sy}Z`;
- const tailD=`M${160+sx-12} ${sy+13} Q${160+sx-4} ${sy+29} ${160+sx+3} ${sy+52} L${160+sx-15} ${sy+55} Q${160+sx-22} ${sy+30} ${160+sx-25} ${sy+15}Z`;
- let ribs='';for(let i=0;i<7;i++){let x=160-sx+4+i*(sx*2-8)/6;ribs+=p(`M${x} ${sy+1} Q${x+2} ${sy+10} ${x} ${sy+22}`,'none',shade(ht,-27),1,.48)}
- front=p(tailD,hat,tl,1.5)+clip('scarfTail',tailD,p(`M${160+sx-22} ${sy+42} l24 -5 M${160+sx-20} ${sy+49} l24 -5`,'none',shade(ht,50),2))+p(scarfD,hat,tl,1.6)+clip('scarfWrap',scarfD,ribs+p(`M${160-sx} ${sy+4} Q160 ${sy+15} ${160+sx} ${sy+4}`,'none',shade(ht,57),2.1,.8)+p(`M${160-sx} ${sy+12} Q160 ${sy+24} ${160+sx} ${sy+12}`,'none',shade(ht,-38),1.6,.8));
-}
-if(top===3){front=snugRing(gold,'#956729',4);deco+=p(`M${160-nx-3} ${ny+8} L160 ${ny+36} L${160+nx+3} ${ny+8}`,'none',gold,4)+star(160,ny+41,10,gold,'#96682a')+belt}
-if(top===4){front=snugRing(fur,'#d3c5a7',4);for(let y of [ny+25,hem-11])deco+=p(`M${160-belly-5} ${y} q8 -7 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0`,'none','#fff1d8',3.3);deco+=c(160,ny+43,5,'#d94c55','#9e3436')+c(160,ny+59,5,'#77c485','#3b8150')}
-if(top===6){deco+=p(`M${160-nx} ${ny+3} L${160-belly*.64} ${hem} H${160+belly*.64} L${160+nx} ${ny+3}Z`,hat,gold,1.6)+star(160,ny+35,12,gold)+belt;front=snugPoint(fur,'#ac9b84')}
-if(top===7){deco+=p(`M160 ${neckBase+7} V${hem}`,'none',cl,2.2)+p(`M${160-belly*.6} ${waist-20} Q160 ${waist-9} ${160+belly*.6} ${waist-20} L${160+belly*.5} ${waist} H${160-belly*.5}Z`,shade(co,-22),cl,1.4);front=p(`M${160-nx} ${ny} Q160 ${neckBase+1} ${160+nx} ${ny} L${160-nx-4+nx*2+8} ${ny+9} Q160 ${neckBase+19} ${160-nx-4} ${ny+9}Z`,coat,cl,1.5)+p(`M${160-nx*.55} ${neckBase+7} v22 M${160+nx*.55} ${neckBase+7} v22`,'none','#f5e9ca',1.8)+c(160-nx*.55,neckBase+29,2,gold)+c(160+nx*.55,neckBase+29,2,gold)}
-if(top===8){front=snugRing(shade(co,-35),cl,4);deco+=star(160,ny+39,17,gold)}
-if(top===9){front=snugPoint(fur,'#b4a69b');deco+=p(`M160 ${ny+20} V${hem-5}`,'none',cl,1.4)+p(`M${160-belly-5} ${hem-9} Q160 ${hem+3} ${160+belly+5} ${hem-9}`,'none',fur,5);for(let i=0;i<3;i++)deco+=c(160,ny+32+i*13,3.4,gold,'#9e7032',.8)}
-if(top===10){front=snugPoint(shade(co,-25),cl);deco+=p(`M160 ${ny+12} V${waist-4} M${160-chest+8} ${shoulderY+24} l16 3 M${160+chest-8} ${shoulderY+24} l-16 3`,'none',cl,2.3)}
-if(top===11){front=snugRing(shade(co,-38),cl,5);deco+=p(`M160 ${neckBase+5} V${hem}`,'none',cl,2)+p(`M${160-nx} ${ny+6} L160 ${ny+34} L${160+nx} ${ny+6}`,'none',shade(co,-55),4);for(let i=0;i<3;i++)deco+=c(160,ny+38+i*13,4,gold);for(let j=0;j<5;j++)deco+=p(`M${160-belly+7+j*5} ${hem-11} v12 M${160+belly-7-j*5} ${hem-11} v12`,'none',shade(co,-36),1.3)}
-
-const dress=coordinated&&[1,4,5].includes(s.fullOutfit), separateSkirt=!coordinated&&[6,9].includes(bottom);
-if(dress||separateSkirt){
- const sy=dress?waist-18:hem-5, end=dress?(s.fullOutfit===5?ankle-4:s.fullOutfit===4?knee-6:knee+9):(bottom===9?knee+15:knee-5), flare=hip+(dress?(s.fullOutfit===5?28:21):bottom===9?23:15), sw=belly-2;
- const sd=`M${160-sw} ${sy} Q${160-hip} ${sy+20} ${160-flare} ${end} Q160 ${end+18} ${160+flare} ${end} Q${160+hip} ${sy+20} ${160+sw} ${sy} Q160 ${sy+8} ${160-sw} ${sy}Z`;
- const scol=dress?co:legCol;let pleats=p(`M${160-flare-2} ${end-5} Q160 ${end+12} ${160+flare+2} ${end-5}`,'none',dress?gold:shade(scol,-45),dress?5:3);
- for(let j=-2;j<=2;j++)pleats+=p(`M${160+j*sw*.34} ${sy+7} Q${160+j*flare*.38} ${sy+27} ${160+j*flare*.42} ${end+4}`,'none',shade(scol,j%2?39:-35),2,.55);
- skirt=p(sd,dress?coat:leg,cl,1.8)+clip('skirt',sd,pleats)+p(`M${160-sw} ${sy} Q160 ${sy+9} ${160+sw} ${sy} L${160+sw+1} ${sy+8} Q160 ${sy+17} ${160-sw-1} ${sy+8}Z`,dress?gold:shade(scol,-30),cl,1.3);
-}
-if(coordinated&&s.fullOutfit===2){const bib=`M${160-chest*.58} ${shoulderY+18} H${160+chest*.58} L${160+belly*.8} ${hem} Q160 ${hem+5} ${160-belly*.8} ${hem}Z`;front+=p(`M${160-shoulder+8} ${shoulderY+1} L${160-chest*.45} ${shoulderY+31} M${160+shoulder-8} ${shoulderY+1} L${160+chest*.45} ${shoulderY+31}`,'none',coat,9)+p(bib,coat,cl,1.7)+c(160-chest*.46,shoulderY+25,4,gold)+c(160+chest*.46,shoulderY+25,4,gold)+p(`M144 ${shoulderY+43} H176 V${shoulderY+62} Q160 ${shoulderY+71} 144 ${shoulderY+62}Z`,shade(co,-12),cl,1.4)}
-if(coordinated&&s.fullOutfit===3)front+=p(`M160 ${collarY+11} V${hem}`,'none',gold,2.5)+p(`M${160-chest+4} ${shoulderY+33} L140 ${shoulderY+48} M${160+chest-4} ${shoulderY+33} L180 ${shoulderY+48}`,'none',shade(co,65),4);
-const body=withHitSnow(underlyingTorso,'body')+(preview?legs:withHitSnow(legs,'body'))+(preview?shoes:withHitSnow(shoes,'body'))+arms+withHitSnow(neckline+p(torsoD,coat,cl,2)+clip('torso',torsoD,deco)+front+skirt,'body');
-
-const es=[.66,1,1.24,1.49][s.ear], earRoot=160-temple+4, tip=earRoot-39*es, earY=151-19*es;
-const earD=`M${earRoot+5} 148 Q${earRoot-12*es} ${earY+7} ${tip} ${earY-12} Q${tip+4*es} ${earY+32*es} ${earRoot+3} 181Z`;
-const earL=p(earD,skin,sl,1.8)+clip('ear',earD,p(`M${earRoot-1} 157 Q${earRoot-13*es} ${earY+12} ${tip+7*es} ${earY-2} Q${tip+13*es} ${earY+24*es} ${earRoot-1} 173Z`,shade(sk,-23))+p(`M${earRoot-3} 160 Q${earRoot-12*es} ${earY+16} ${tip+11*es} ${earY+5}`,'none',shade(sk,36),1.5,.7));
-const ears=earL+mirror(earL);
-const L=160-temple-4,R=160+temple+4;
-let back='',hd='';
-const H=(d)=>p(d,hair,hl,1.8);
-const fringe=[
-`M${L} 137 Q${L-5} 98 ${L+16} 84 Q160 59 ${R-14} 82 Q${R+5} 96 ${R} 138 Q${R-10} 127 ${R-18} 108 Q173 128 137 103 Q121 126 ${L} 137Z`,
-`M${L} 137 Q${L-12} 116 ${L+3} 105 Q${L-6} 88 ${L+15} 82 Q${L+19} 65 139 76 Q153 58 169 75 Q191 63 202 81 Q${R+4} 79 ${R-2} 102 Q${R+13} 115 ${R} 139 Q${R-10} 126 ${R-17} 111 Q184 126 170 110 Q151 125 138 108 Q119 125 111 113Z`,
-`M${L} 139 Q${L-4} 99 125 88 Q130 70 150 73 Q171 39 194 57 Q211 72 192 88 Q${R+9} 86 ${R} 139 Q202 113 188 103 Q164 127 128 109Z`,
-`M${L} 145 Q${L-6} 102 117 86 Q160 59 205 86 Q${R+8} 101 ${R} 145 L${R-13} 118 Q181 130 160 102 Q138 130 ${L+13} 118Z`,
-`M${L} 139 Q${L-7} 90 125 80 Q160 62 195 80 Q${R+7} 90 ${R} 139 Q190 124 160 96 Q130 124 ${L} 139Z`,
-`M${L} 140 L${L-7} 110 ${L+8} 105 ${L+4} 79 131 87 143 64 160 81 183 60 187 85 209 75 208 98 ${R+6} 106 ${R} 139 198 113 178 120 160 105 139 120 119 110Z`,
-`M${L} 145 Q${L-9} 99 120 84 Q145 66 160 88 Q175 66 200 84 Q${R+9} 99 ${R} 145 Q201 117 160 103 Q119 117 ${L} 145Z`,
-`M${L+1} 129 Q${L-3} 78 160 78 Q${R+3} 78 ${R-1} 129 Q188 105 160 105 Q132 105 ${L+1} 129Z`,
-`M${L} 140 Q${L-4} 80 160 80 Q${R+4} 80 ${R} 140 Q201 111 191 107 Q160 127 129 107Z`,''];
-
-fringe.push(
- `M${L} 132 Q${L-6} 100 ${L+15} 85 Q153 65 189 78 Q${R+7} 85 ${R} 132 Q191 111 182 104 Q154 122 133 101 Q121 120 ${L} 132Z`,
- `M${L} 138 Q${L-7} 88 160 75 Q${R+7} 88 ${R} 138 L${R-10} 122 Q183 126 174 119 Q160 125 148 119 Q134 127 119 121Z`,
- `M${L} 137 Q${L-5} 97 122 84 Q153 67 184 78 Q${R+3} 82 ${R} 137 Q196 114 183 104 Q142 125 125 105 Q117 128 ${L} 137Z`,
- `M${L} 140 Q${L-10} 95 124 79 Q145 66 160 84 Q175 66 196 79 Q${R+10} 95 ${R} 140 Q195 119 160 94 Q125 119 ${L} 140Z`,
- `M${L} 136 Q${L-7} 85 160 77 Q${R+7} 85 ${R} 136 Q199 109 160 104 Q121 109 ${L} 136Z`,
- `M${L} 136 Q${L-4} 91 126 82 Q149 72 160 89 Q171 72 194 82 Q${R+4} 91 ${R} 136 Q193 108 160 97 Q127 108 ${L} 136Z`,
- `M${L} 142 Q${L-5} 91 126 80 Q150 68 160 87 Q170 68 194 80 Q${R+5} 91 ${R} 142 Q198 113 160 100 Q122 113 ${L} 142Z`,
- `M${L-7} 139 Q${L-18} 123 ${L-5} 111 Q${L-18} 94 ${L+5} 85 Q${L-4} 65 129 68 Q140 47 160 64 Q180 47 191 68 Q${R+4} 65 ${R-5} 85 Q${R+18} 94 ${R+5} 111 Q${R+18} 123 ${R+7} 139 Q196 127 181 110 Q160 126 139 110 Q124 127 ${L-7} 139Z`,
- `M${L+1} 129 L${L+2} 100 Q124 79 144 75 Q179 46 197 62 Q212 73 194 86 Q${R-3} 94 ${R-1} 129 L${R-10} 112 Q175 127 132 105Z`,
- `M${L} 138 Q${L-3} 82 160 79 Q${R+3} 82 ${R} 138 Q200 118 160 102 Q120 118 ${L} 138Z`,
- `M${L} 140 Q${L-6} 92 126 82 Q155 64 191 82 Q${R+3} 95 ${R} 139 Q199 116 186 108 Q151 126 124 106Z`,
- `M${L} 143 Q${L-13} 126 ${L-1} 112 Q${L-11} 90 ${L+11} 88 Q${L+8} 68 137 77 Q151 60 169 76 Q188 63 199 82 Q${R+9} 82 ${R-2} 108 Q${R+11} 124 ${R} 143 Q191 127 179 113 Q160 126 141 113 Q123 128 ${L} 143Z`,
- `M${L+11} 119 Q${L+11} 90 141 85 L138 63 L155 73 L160 43 L175 68 L192 55 L189 81 Q${R-11} 92 ${R-11} 119 Q160 104 ${L+11} 119Z`,
- `M${L} 132 Q${L-7} 100 ${L+6} 94 Q123 68 144 80 Q163 57 180 77 Q203 70 ${R+1} 99 Q${R+8} 115 ${R} 132 Q196 116 180 104 Q162 120 141 108 Q125 121 ${L} 132Z`
-);
-const braid=(x, y, n)=>{let art='';for(let i=0;i<n;i++){let yy=y+i*10;art+=e(x+(i%2?3:-3),yy,9-i*.55,9,hair,hl,1.25)+p('M'+(x-5)+' '+(yy-3)+' q5 -4 9 0','none',shade(hc,43),1.2,.6)}return art+rect(x-5,y+n*10-8,10,5,2,gold)+p('M'+(x-5)+' '+(y+n*10-3)+' q-4 12 5 16 q8 -4 5 -16Z',hair,hl,1.2)};
-const longD=(bottom,wave)=>`M${L-1} 115 Q${L-12} 65 160 66 Q${R+12} 65 ${R+1} 115 Q${R+13} 161 ${R+6} 200 Q${R+wave} ${bottom-11} ${R-3} ${bottom} Q184 ${bottom+7} 160 ${bottom-5} Q136 ${bottom+7} ${L+3} ${bottom} Q${L-wave} ${bottom-11} ${L-6} 200 Q${L-13} 161 ${L-1} 115Z`;
-
-if([3,6,16,21].includes(s.hair)){let bottom=s.hair===3?chin+3:s.hair===21?chin+9:s.hair===16?chin+49:chin+36;let d=longD(bottom,s.hair===16?7:22);back=H(d);let streak='';for(let i=0;i<4;i++){let x=L-4+i*7;streak+=p(`M${x} 102 Q${x-11} 167 ${x+3} ${bottom-8}`,'none',shade(hc,42),2,.55)+p(`M${320-x} 102 Q${331-x} 167 ${317-x} ${bottom-8}`,'none',shade(hc,42),2,.55)}back+=clip('backHair',d,streak)}
-if(s.hair===14){let d=`M190 80 Q244 61 253 105 Q265 142 247 181 Q237 211 215 210 Q230 177 224 148 Q217 116 192 113Z`;back=H(d)+clip('pony',d,p('M218 85 Q257 106 239 185','none',shade(hc,50),3,.7))+c(214,94,6,gold)}
-if(s.hair===15)back=braid(L-10,157,7)+braid(R+10,157,7);
-if(s.hair===19)back=e(160,188,45,36,hair,hl,1.6);
-if(s.hair===20)back=braid(R+7,151,9);
-
-if(s.hair===4){const pony=H(`M${L+5} 112 Q${L-20} 104 ${L-32} 134 Q${L-45} 173 ${L-21} 196 Q${L+5} 205 ${L+10} 161Z`)+c(L-12,123,6,gold);back=pony+mirror(pony)}
-if(s.hair===8)back=c(160,69,25,hair,hl,1.8)+p('M143 61 Q160 46 178 64','none',shade(hc,47),2.1,.65);
-if(fringe[s.hair]){hd=H(fringe[s.hair]);let strands='';for(let i=0;i<7;i++){let x=L-2+i*(R-L+5)/6;strands+=p(`M${x-12} 139 Q${x+1} 111 ${x+13} 77`,'none',shade(hc,55),2.4,.48)+p(`M${x-7} 137 Q${x+6} 112 ${x+17} 85`,'none',hl,1.1,.42)}hd+=clip('fringe',fringe[s.hair],strands)}
-
-if(s.hat!==8){
- const lowerHair=`M0 143 L${L-8} 125 Q${L-3} 112 ${L+2} 101 Q160 85 ${R-2} 101 Q${R+3} 112 ${R+8} 125 L320 143 V530 H0 Z`;
- back=clip('hatBackHair',lowerHair,back);
- hd=clip('hatFrontHair',lowerHair,hd);
-}
-let facial='';
-for(let side of [-1,1]){
-let x=160+side*eyeGap, y=eyeY;
-let open=s.eyes===4||(s.eyes===3&&side===1)?0:[10,6,13,10,0,8][s.eyes];
-
-const expr=s.mouth;
-let by=y-19, outer=by,inner=by,arch=6;
-if([3,8,17].includes(expr)){outer-=5;inner-=5;arch=8}
-if([10,13].includes(expr)){inner-=5;outer+=3;arch=3}
-if([11,12].includes(expr)||s.eyes===5){inner+=5;outer-=3;arch=1}
-if([4,14,18].includes(expr)&&side===-1){outer-=6;inner-=3;arch=6}
-if(expr===15){outer+=3;inner+=2;arch=2}
-if(expr===16){outer-=1;inner-=2;arch=4}
-const yL=side===-1?outer:inner,yR=side===-1?inner:outer;
-let browD=`M${x-10} ${yL} Q${x} ${(yL+yR)/2-arch} ${x+10} ${yR}`;
-facial+=p(browD,'none',hl,curved?2.3:3.1);
-if(!open){facial+=p(`M${x-10} ${y} Q${x} ${y-8} ${x+10} ${y}`,'none','#49313b',2.8);if(s.lashes)facial+=p(`M${x+side*9} ${y-1} l${side*5} -5`,'none','#49313b',2);continue}
-const eyeStart=facial.length;
-let eyeD=`M${x-12} ${y} Q${x} ${y-open*1.65} ${x+12} ${y} Q${x} ${y+open*1.45} ${x-12} ${y}Z`;
-facial+=e(x,y+1,13,open*.9+2,shade(sk,-18))+p(eyeD,'#fffaf1')+clip('eye'+side,eyeD,e(x+1,y+.4,6.8,8,shade(ic,-35))+e(x+1,y+.7,5.7,6.8,ic)+e(x+1,y,3.3,5,'#252733')+c(x+3,y-3,2.1,'#fff')+c(x-1,y+3,1,'#fff'))+p(`M${x-12} ${y} Q${x} ${y-open*1.65} ${x+12} ${y}`,'none','#49313b',s.lashes?2.7:2.1);if(s.lashes)for(let k=0;k<(s.lashes===2?3:2);k++)facial+=p(`M${x+side*(10-k*3)} ${y-2-k*3} q${side*3} -1 ${side*(5-k)} -${5+k}`,'none','#49313b',1.7);
-if(preview)facial=facial.slice(0,eyeStart)+motionLayer('elf-eyelid',x,y,facial.slice(eyeStart));
-}
-const m=mouthY, nose=p(`M157 ${noseY-9} Q151 ${noseY+1} 155 ${noseY+4} Q160 ${noseY+8} 166 ${noseY+3}`,'none',shade(sk,-49),1.8)+e(158,noseY-1,4,2,shade(sk,32));
-
-let mouth='';
-const expression=s.mouth;
-const lipColor=['#873d43','#b86a75','#9d334e','#c87d92'][s.lips];
-const outlineLip=s.lips?lipColor:'#873d43';
-const lipWeight=s.lips?3.0:2.5;
-const closed=d=>p(d,'none',outlineLip,lipWeight);
-const openMouth=(d,inside)=>p(d,'#69313b')+clip('mouth',d,inside)+p(d,'none',outlineLip,s.lips?2:1.35);
-const teeth=(half,top,bottom)=>p(`M${160-half} ${m+top} Q160 ${m+top+5} ${160+half} ${m+top} L${160+half-3} ${m+bottom} Q160 ${m+bottom+4} ${160-half+3} ${m+bottom}Z`,'#fffaf0');
-const tongue=(x,y,rx,ry)=>e(x,y,rx,ry,'#e78389');
-switch(expression){
-case 0:mouth=closed(`M144 ${m} Q160 ${m+15} 176 ${m}`);break;
-case 1:mouth=openMouth(`M140 ${m-4} Q160 ${m+2} 180 ${m-4} Q176 ${m+14} 160 ${m+16} Q144 ${m+14} 140 ${m-4}Z`,teeth(22,-6,5)+tongue(160,m+16,9,4));break;
-case 2:mouth=openMouth(`M138 ${m-5} Q160 ${m+4} 182 ${m-5} C180 ${m+14} 173 ${m+23} 160 ${m+23} C147 ${m+23} 140 ${m+14} 138 ${m-5}Z`,teeth(24,-7,3)+tongue(160,m+19,12,5));break;
-case 3:mouth=openMouth(`M160 ${m-5} C150 ${m-5} 150 ${m+16} 160 ${m+16} C170 ${m+16} 170 ${m-5} 160 ${m-5}Z`,tongue(160,m+13,5,3));break;
-case 4:mouth=closed(`M145 ${m+4} Q167 ${m+8} 176 ${m-5}`);break;
-case 5:mouth=closed(`M139 ${m-2} Q160 ${m+22} 181 ${m-2}`);break;
-case 6:mouth=closed(`M149 ${m+5} Q160 ${m-3} 171 ${m+5}`);break;
-case 7:mouth=closed(`M149 ${m+4} Q160 ${m+3} 171 ${m+4}`);break;
-case 8:mouth=openMouth(`M137 ${m-4} Q160 ${m+7} 183 ${m-4} Q182 ${m+20} 160 ${m+22} Q138 ${m+20} 137 ${m-4}Z`,teeth(24,-7,4)+tongue(160,m+19,11,5));break;
-case 9:mouth=openMouth(`M141 ${m-1} Q160 ${m+9} 179 ${m-3} Q174 ${m+19} 157 ${m+17} Q145 ${m+14} 141 ${m-1}Z`,teeth(22,-6,2)+p(`M156 ${m+7} Q164 ${m+5} 170 ${m+10} L170 ${m+23} Q163 ${m+29} 157 ${m+23}Z`,'#e9848c'));break;
-case 10:mouth=closed(`M144 ${m+9} Q160 ${m-6} 176 ${m+9}`);break;
-case 11:mouth=closed(`M144 ${m+5} Q154 ${m+1} 165 ${m+3} L176 ${m+1}`);break;
-case 12:mouth=openMouth(`M143 ${m+7} Q160 ${m-9} 177 ${m+7} L173 ${m+15} Q160 ${m+8} 147 ${m+15}Z`,p(`M140 ${m-4} H180 V${m+8} Q160 ${m+1} 140 ${m+8}Z`,'#fffaf0'));break;
-case 13:mouth=closed(`M146 ${m+10} Q160 ${m-5} 174 ${m+10}`);break;
-case 14:mouth=closed(`M146 ${m+5} Q152 ${m-2} 160 ${m+4} T174 ${m+1}`);break;
-case 15:mouth=openMouth(`M160 ${m-3} Q147 ${m-3} 148 ${m+8} Q148 ${m+18} 160 ${m+18} Q172 ${m+18} 172 ${m+8} Q173 ${m-3} 160 ${m-3}Z`,tongue(160,m+15,7,3));break;
-case 16:mouth=closed(`M145 ${m+1} Q158 ${m+13} 175 ${m-1}`);break;
-case 17:mouth=openMouth(`M160 ${m-8} C145 ${m-8} 145 ${m+21} 160 ${m+21} C175 ${m+21} 175 ${m-8} 160 ${m-8}Z`,tongue(160,m+17,7,4));break;
-case 18:mouth=closed(`M142 ${m+1} Q160 ${m+17} 179 ${m-4}`);break;
-case 19:mouth=openMouth(`M160 ${m-1} Q151 ${m-1} 152 ${m+6} Q160 ${m+13} 168 ${m+6} Q169 ${m-1} 160 ${m-1}Z`,tongue(160,m+7,4,2));break;
-}
-const faceArt=p(headD,skin,sl,1.9)+clip('face',headD,e(160-cheek*.64,178,18,12,g('blush'))+e(160+cheek*.64,178,18,12,g('blush'))+p(`M${160-temple+8} 131 Q${160-temple+5} 114 ${160-temple+23} 104`,'none',shade(sk,55),2.1,.55)+ (b>0?p(`M${160-jaw*.8} ${chin-11} Q160 ${chin+1} ${160+jaw*.8} ${chin-11}`,'none',shade(sk,-24),1.3,.65):''));
-
-
-let eyewear='',jewellery='',freckles='',facialHair='',glassArms='',rearArms='';
-const armL=earRoot-2,armY=149;
-const temples=(col,w)=>{let d=`M${160-eyeGap-13} ${eyeY-2} Q${160-temple+7} ${eyeY-8} ${armL-7} ${armY-6} Q${armL-12} ${armY-4} ${armL-11} ${armY+6}`;let left=p(d,'none',shade(col,-24),w+1)+p(d,'none',col,w);rearArms=left+mirror(left);glassArms=clip('templeFace',headD,left+mirror(left));};
-if(s.eyewear===1){const col='#714a36';temples(col,2.5);eyewear=c(160-eyeGap,eyeY,15,'#fff8ed22',col,2.8)+c(160+eyeGap,eyeY,15,'#fff8ed22',col,2.8)+p(`M${175-eyeGap} ${eyeY} Q160 ${eyeY-6} ${145+eyeGap} ${eyeY}`,'none',col,2.6)+p(`M${160-eyeGap-10} ${eyeY-8} l6 -3 M${160+eyeGap-10} ${eyeY-8} l6 -3`,'none','#fff',1.4,.65)}
-if(s.eyewear===2){temples('#ac783a',2.6);eyewear=star(160-eyeGap,eyeY,18,gold,'#95672c')+star(160+eyeGap,eyeY,18,gold,'#95672c')+p(`M${174-eyeGap} ${eyeY} H${146+eyeGap}`,'none','#ac783a',3)+star(160-eyeGap,eyeY,11,'#49516c')+star(160+eyeGap,eyeY,11,'#49516c')}
-if(s.eyewear===3){temples('#43566c',5);let gd=`M${160-eyeGap-16} ${eyeY-13} Q160 ${eyeY-24} ${160+eyeGap+16} ${eyeY-13} L${160+eyeGap+15} ${eyeY+10} Q${160+eyeGap} ${eyeY+23} 160 ${eyeY+4} Q${160-eyeGap} ${eyeY+23} ${160-eyeGap-15} ${eyeY+10}Z`;eyewear=p(gd,'#68b8d2','#43566c',2.5)+clip('goggle',gd,p(`M110 ${eyeY-16} L180 ${eyeY-23} 139 ${eyeY+23} 122 ${eyeY+20}Z`,'#e2f7ff','none',1,.45))}
-if(s.eyewear>=4&&s.eyewear<=5){let col=s.eyewear===4?'#3d414e':'#9d3d62';temples(col,2.5);for(let side of [-1,1]){let x=160+side*eyeGap;eyewear+=s.eyewear===4?rect(x-15,eyeY-11,30,23,4,'#fff8ed22',col,2.8):p(`M${x+side*16} ${eyeY-13} Q${x+side*18} ${eyeY+6} ${x+side*6} ${eyeY+12} Q${x-side*12} ${eyeY+13} ${x-side*14} ${eyeY-5} Q${x} ${eyeY-10} ${x+side*16} ${eyeY-13}Z`,'#fff8ed22',col,2.8)}eyewear+=p(`M${175-eyeGap} ${eyeY-3} Q160 ${eyeY-8} ${145+eyeGap} ${eyeY-3}`,'none',col,2.4)}
-
-if(s.eyewear>=6){
- const k=s.eyewear,col=['#a87b3d','#382d30','#5c6775','#b33561','#343041','#315e78','#bd903c','#437a9b'][k-6],lens=k===9||k===10?'#404257':k===11?'#69bdd8':'#fff8ed22';
- if(k!==12)temples(col,k===11?4:2.5);
- const bridge=p('M'+(175-eyeGap)+' '+(eyeY-3)+' Q160 '+(eyeY-9)+' '+(145+eyeGap)+' '+(eyeY-3),'none',col,2.4);
- for(const side of [-1,1]){
-  const x=160+side*eyeGap,y=eyeY;
-  if(k===6)eyewear+=p('M'+(x-16)+' '+(y-10)+' Q'+x+' '+(y-15)+' '+(x+16)+' '+(y-10)+' Q'+(x+15)+' '+(y+18)+' '+x+' '+(y+15)+' Q'+(x-13)+' '+(y+12)+' '+(x-16)+' '+(y-10)+'Z','#b6d4c977',col,2.4);
-  if(k===7)eyewear+=rect(x-15,y-11,30,24,6,lens,col,1.6)+p('M'+(x-15)+' '+(y-5)+' V'+(y-10)+' Q'+x+' '+(y-15)+' '+(x+15)+' '+(y-10)+' V'+(y-5),'none',col,4);
-  if(k===8)eyewear+=rect(x-15,y-9,30,20,5,lens,col,1.2)+p('M'+(x-15)+' '+(y-3)+' V'+(y+6)+' Q'+x+' '+(y+15)+' '+(x+15)+' '+(y+6)+' V'+(y-3),'none',col,3);
-  if(k===9)eyewear+=p('M'+x+' '+(y+15)+' C'+(x-30)+' '+(y-2)+' '+(x-12)+' '+(y-23)+' '+x+' '+(y-9)+' C'+(x+12)+' '+(y-23)+' '+(x+30)+' '+(y-2)+' '+x+' '+(y+15)+'Z',lens,col,3);
-  if(k===10)eyewear+=c(x,y,16,lens,col,3)+p('M'+(x-9)+' '+(y-8)+' l10 -3','none','#bac4d2',1.8,.7);
-  if(k===12&&side===1)eyewear+=c(x,y,16,lens,col,3)+c(x,y,13,'none','#ffdd96',1)+p('M'+(x+12)+' '+(y+10)+' Q'+(x+28)+' '+(y+40)+' '+(x+9)+' '+(y+59),'none',col,1.5);
-  if(k===13){eyewear+=c(x,y,15,'#d9f5ff44',col,2.5);for(let j=0;j<6;j++){const a=j*Math.PI/3,xx=x+Math.cos(a)*17,yy=y+Math.sin(a)*17;eyewear+=p('M'+(x+Math.cos(a)*12)+' '+(y+Math.sin(a)*12)+' L'+xx+' '+yy,'none',col,3)+c(xx,yy,2,'#f4fcff',col,.8)}}
- }
- if(k===11)eyewear=p('M'+(160-eyeGap-18)+' '+(eyeY-11)+' Q160 '+(eyeY-19)+' '+(160+eyeGap+18)+' '+(eyeY-11)+' L'+(160+eyeGap+14)+' '+(eyeY+8)+' Q160 '+(eyeY+18)+' '+(160-eyeGap-14)+' '+(eyeY+8)+'Z',lens,col,3)+p('M122 '+(eyeY-7)+' Q160 '+(eyeY-15)+' 198 '+(eyeY-7),'none','#e2f7ff',2,.75);
- else if(k!==12)eyewear+=bridge;
-}
-
-if(s.freckles){let f='';for(let side of [-1,1])for(let j=0;j<(s.freckles===2?9:5);j++)f+=c(160+side*(cheek*.49+(j%5)*3),173+Math.floor(j/5)*5+(j%2)*3,1.3,shade(sk,-53));freckles=clip('freckles',headD,f)}
-if(s.facialHair===1){const t=.64,u=1-t;const ax=u*u*u*(160-temple)+3*u*u*t*(160-cheek-4)+3*u*t*t*(160-cheek-2)+t*t*t*(160-cheek*.8);const ay=u*u*u*139+3*u*u*t*157+3*u*t*t*182+t*t*t*196;const ox=320-ax;const d=`M${ax} ${ay} Q${ax+6} ${m+6} ${160-jaw*.52} ${m+11} Q160 ${m+22} ${160+jaw*.52} ${m+11} Q${ox-6} ${m+6} ${ox} ${ay} C${ox+2} ${chin-9} ${160+jaw+4} ${chin+16} 160 ${chin+30} C${160-jaw-4} ${chin+16} ${ax-2} ${chin-9} ${ax} ${ay}Z`;facialHair=H(d)+clip('beard',d,Array.from({length:11},(_,i)=>p(`M${ax+i*(ox-ax)/10} ${ay+3} Q${ax+i*(ox-ax)/10} ${chin+4} ${130+i*6} ${chin+24}`,'none',shade(hc,43),1.6,.55)).join(''))}
-if(s.facialHair===2)facialHair=H(`M160 ${m-10} Q145 ${m-18} 130 ${m-5} Q137 ${m+4} 160 ${m-3} Q183 ${m+4} 190 ${m-5} Q175 ${m-18} 160 ${m-10}Z`);
-if(s.facialHair===3){const d=`M145 ${m+11} Q160 ${m+17} 175 ${m+11} Q179 ${chin+3} 160 ${chin+13} Q141 ${chin+3} 145 ${m+11}Z`;facialHair=H(d)+p(`M154 ${m+15} Q154 ${chin} 160 ${chin+7}`,'none',shade(hc,45),1.5)}
-if(s.facialHair===4){let d='';for(let j=0;j<70;j++){let x=160-cheek+((j*17)%Math.round(cheek*2)),y=m+7+((j*11)%Math.max(5,Math.round(chin-m-4)));d+=c(x,y,.75,hl)}facialHair=clip('stubble',headD,d)}
-
-if(s.facialHair>=5){
- const a=s.facialHair, x=160-cheek*.82, R=320-x, y=m-3, hL=shade(hc,44);
- const moustache=(kind)=>{
-  const d=[
-   'M160 -9 Q146 -17 133 -8 Q125 -4 120 -10 Q118 5 136 4 Q149 3 160 -3Z',
-   'M160 -10 Q146 -16 132 -8 L128 2 Q144 1 160 -4Z',
-   'M160 -7 Q147 -11 133 -5 L133 -2 Q147 -6 160 -4Z',
-   'M160 -10 Q145 -16 130 -9 Q124 -5 125 4 L126 20 Q130 24 134 20 L134 0 Q148 -1 160 -4Z'
-  ][kind];return '<g transform="translate(0 '+m+')">'+H(d)+mirror(H(d))+'</g>';
- };
- const trimmed=(depth,wide=1,point=false)=>{
- const xx=160-(160-x)*wide,rr=320-xx;
- const d='M'+xx+' '+(m+2)+' Q'+(xx+4)+' '+(m+15)+' '+(160-jaw*.5)+' '+(m+17)+' Q160 '+(m+24)+' '+(160+jaw*.5)+' '+(m+17)+' Q'+(rr-4)+' '+(m+15)+' '+rr+' '+(m+2)+' Q'+(rr+2)+' '+(chin+depth*.45)+' '+(point?160:160+jaw*.45)+' '+(chin+depth)+' Q160 '+(chin+depth+3)+' '+(point?160:160-jaw*.45)+' '+(chin+depth)+' Q'+(xx-2)+' '+(chin+depth*.45)+' '+xx+' '+(m+2)+'Z';
- return H(d)+clip('extraBeard',d,Array.from({length:10},(_,i)=>p('M'+(xx+i*(rr-xx)/9)+' '+(m+15)+' Q'+(xx+i*(rr-xx)/9)+' '+(chin+depth*.35)+' '+(160+(i-4.5)*5)+' '+(chin+depth-2),'none',hL,1.5,.55)).join(''));
- };
- const patch=(depth,width)=>H('M'+(160-width)+' '+(m+23)+' Q160 '+(m+28)+' '+(160+width)+' '+(m+23)+' Q'+(160+width+3)+' '+(chin+depth*.45)+' 160 '+(chin+depth)+' Q'+(160-width-3)+' '+(chin+depth*.45)+' '+(160-width)+' '+(m+23)+'Z');
- if(a===5)facialHair=trimmed(7)+moustache(1);
- if(a===6)facialHair=trimmed(15,.72)+moustache(1);
- if(a===7)facialHair=patch(22,11)+moustache(0);
- if(a>=8&&a<=11)facialHair=moustache(a-8);
- if(a===12)facialHair=H('M153 '+(m+24)+' Q160 '+(m+26)+' 167 '+(m+24)+' L164 '+(m+31)+' Q160 '+(m+34)+' 156 '+(m+31)+'Z');
- if(a===13){const d='M'+x+' '+(m-8)+' Q'+(x-1)+' '+(chin-8)+' 160 '+(chin+3)+' Q'+(R+1)+' '+(chin-8)+' '+R+' '+(m-8)+' L'+(R-6)+' '+(m-7)+' Q'+(R-7)+' '+(chin-14)+' 160 '+(chin-4)+' Q'+(x+7)+' '+(chin-14)+' '+(x+6)+' '+(m-7)+'Z';facialHair=H(d)}
- if(a===14){const d='M'+(x-3)+' '+(m-22)+' Q'+(x+7)+' '+(m-15)+' '+(x+10)+' '+(m+4)+' L'+(160-jaw*.45)+' '+(chin-5)+' Q'+(x-1)+' '+(chin+2)+' '+(x-5)+' '+(m+5)+'Z';facialHair=H(d)+mirror(H(d))}
- if(a===15)facialHair=trimmed(49,1,true)+moustache(1);
- if(a===16)facialHair=trimmed(32,.88,true)+moustache(1);
- if(a===17){const d='M'+(x-2)+' '+(m-11)+' Q'+(x+7)+' '+(m+13)+' 160 '+(m+22)+' Q'+(R-7)+' '+(m+13)+' '+(R+2)+' '+(m-11)+' Q'+(R+14)+' '+(chin+23)+' 190 '+(chin+42)+' Q181 '+(chin+48)+' 172 '+(chin+44)+' Q160 '+(chin+58)+' 148 '+(chin+44)+' Q139 '+(chin+48)+' 130 '+(chin+42)+' Q'+(x-14)+' '+(chin+23)+' '+(x-2)+' '+(m-11)+'Z';facialHair=H(d)+clip('santaExtra',d,Array.from({length:9},(_,i)=>p('M'+(x+5+i*(R-x-10)/8)+' '+(m+20)+' Q'+(130+i*7)+' '+(chin+22)+' '+(136+i*6)+' '+(chin+48),'none',hL,2,.66)).join(''))+moustache(0)}
- if(a===18){facialHair=trimmed(16,.83)+moustache(1);for(const xx of [148,172]){for(let n=0;n<4;n++)facialHair+=e(xx+(n%2?2:-2),chin+11+n*9,8-n*.8,7,hair,hl,1.4);facialHair+=rect(xx-6,chin+40,12,5,2,gold,'#94682d',1)+p('M'+(xx-5)+' '+(chin+45)+' Q'+xx+' '+(chin+58)+' '+(xx+5)+' '+(chin+45)+'Z',hair,hl,1)}}
- if(a===19){let dots='';for(let j=0;j<240;j++){const xx=160-cheek+((j*37)%Math.round(cheek*2)),yy=m-10+((j*23)%Math.max(5,Math.round(chin-m+8)));if(yy>m+21||Math.abs(xx-160)>25||yy<m-4)dots+=c(xx,yy,.72+(j%3)*.17,hl)}facialHair=clip('heavyStubble',headD,dots)}
-}
-
-if(s.earrings){
- // Attach to the middle of the lower outer ear edge, not the cheek or ear root.
- const q=.42,u=1-q;
- const ex=u*u*tip+2*u*q*(tip+4*es)+q*q*(earRoot+3);
- const ey=u*u*(earY-12)+2*u*q*(earY+32*es)+q*q*181;
- const studX=ex+1.6,studY=ey-2.2;
- const dropX=studX-2.5, dropY=studY+9;
- let left='';
- if(s.earrings===1)left=e(dropX,dropY,5,7.6,'none','#855c2a',3.3)+e(dropX,dropY-.5,5,7.6,'none','#f6d07f',1.5)+c(studX,studY,2.7,gold,'#926026',1);
- if(s.earrings===2)left=c(studX,studY,3.9,'#e9f4fa','#657c89',1.3)+c(studX-1.2,studY-1.2,1.35,'#fff');
- if(s.earrings===3)left=p(`M${studX} ${studY} L${dropX} ${dropY}`,'none','#95672c',2)+star(dropX,dropY+4,6.3,gold,'#95672c')+c(studX,studY,2.5,gold,'#926026',.9);
- if(s.earrings===4)left=p(`M${studX} ${studY} L${dropX} ${dropY}`,'none','#95672c',2)+c(dropX,dropY+3.5,6,'#c93a4c','#8e303d',1.4)+c(dropX-1.7,dropY+1.6,1.6,'#f6b7b6')+c(studX,studY,2.5,gold,'#926026',.9);
-
- if(s.earrings>=5){
-  const k=s.earrings,chain=p('M'+studX+' '+studY+' L'+dropX+' '+dropY,'none','#a57a42',1.8),stud=c(studX,studY,2.4,gold,'#926026',.9);
-  if(k===5)left=c(studX,studY,4.4,fur,'#9b9eaa',1)+c(studX-1.2,studY-1.4,1.7,'#fff');
-  if(k===6||k===7){const gem=k===6?'#ce3758':'#22a66b';left=p('M'+studX+' '+(studY-5)+' l5 4 -2 5 h-6 l-2 -5Z',gem,'#e6bf77',1.4)+c(studX-1,studY-1.7,1.3,'#fff')}
-  if(k===8)left=e(dropX,dropY,6,8,'none','#657d90',3.4)+e(dropX,dropY-.6,6,8,'none','#e8f6ff',1.5)+c(studX,studY,2.6,'#d5e3ee');
-  if(k===9){left=chain+stud;for(let j=0;j<6;j++){const a=j*Math.PI/3;left+=p('M'+dropX+' '+(dropY+4)+' l'+Math.cos(a)*7+' '+Math.sin(a)*7,'none','#effbff',2.4)}left+=c(dropX,dropY+4,2,'#80c7e9')}
-  if(k===10)left=chain+stud+p('M'+(dropX-2)+' '+(dropY+10)+' v-10 q0 -5 5 -5 q4 0 4 4','none','#fff0dd',4)+p('M'+(dropX-4)+' '+(dropY+5)+' l4 2 M'+(dropX-4)+' '+dropY+' l4 2','none','#bd3147',2.2);
-  if(k===11)left=chain+stud+p('M'+dropX+' '+(dropY+3)+' q-9 -8 -9 1 q5 4 9 -1 q9 -8 9 1 q-5 4 -9 -1Z','#25884e','#165c34',1)+c(dropX-2,dropY+5,2.6,'#d23846')+c(dropX+2,dropY+5,2.6,'#d23846');
-  if(k===12)left=p('M'+(studX-4)+' '+(studY-5)+' q-4 4 1 8','none','#95672c',5)+p('M'+(studX-4)+' '+(studY-5)+' q-4 4 1 8','none','#f9d589',2.6);
- }
-
- jewellery='<g data-part="mid-ear-jewellery">'+left+mirror(left)+'</g>';
-}
-
-const brimL=L-4,brimR=R+4,brimY=111;
-const band=`M${brimL} 104 Q160 88 ${brimR} 104 L${brimR-2} 120 Q160 107 ${brimL+2} 120Z`;
-let cap='', capD='',capTrim='',capDec='';
-switch(s.hat){
-case 0:capD=`M${brimL+3} 109 Q${brimL+5} 62 132 43 Q156 25 182 34 Q209 43 224 65 Q243 91 260 73 C263 94 249 107 233 103 Q218 99 210 84 Q206 94 ${brimR-3} 109Z`;capTrim=p(band,gold,'#9e7032',1.5)+star(160,104,8,'#fff1be');capDec=c(260,75,8,gold,'#96682d')+p('M256 76 q4 -7 8 0','none','#fff1b7',1.5);break;
-case 1:capD=`M${brimL+2} 108 Q${brimL} 63 132 46 Q175 19 209 53 Q229 71 244 87 L230 101 Q208 80 197 80 L${brimR-4} 108Z`;capTrim=p(band,fur,'#b4b8b3',1.5);capDec=c(244,87,12,fur,'#b4b8b3');break;
-case 2:capD=`M${brimL} 109 Q80 76 59 49 Q110 47 141 84 Q145 44 160 29 Q175 44 179 84 Q210 47 261 49 Q240 76 ${brimR} 109Z`;capTrim=p(band,gold,'#9e7032',1.5);capDec=c(59,49,7,gold)+c(160,29,7,gold)+c(261,49,7,gold);break;
-case 3:capD=`M${brimL} 109 Q${brimL} 49 160 49 Q${brimR} 49 ${brimR} 109Z`;capTrim=p(band,hat,tl,1.5)+clip('knit',band,Array.from({length:12},(_,i)=>p(`M${brimL+5+i*(brimR-brimL-10)/11} 96 v25`,'none',shade(ht,46),1.7,.8)).join(''));capDec=c(160,44,13,fur,'#c5c7ba');break;
-case 4:capD=`M${brimL} 110 L${brimL-8} 61 L125 82 L140 54 L160 79 L180 54 L195 82 L${brimR+8} 61 L${brimR} 110Z`;capTrim=p(band,gold,'#9e7032',1.5);capDec=star(160,96,9,'#fff2bf');break;
-case 5:capD=`M${brimL} 109 Q${brimL} 71 160 68 Q${brimR} 71 ${brimR} 109Z`;capTrim=p(band,hat,tl,1.5);capDec=c(160,99,7,'#bb3c42','#8f3038');break;
-case 6:capD=`M${brimL+16} 108 L${brimL+10} 43 Q160 33 ${brimR-10} 43 L${brimR-16} 108Z`;capTrim=p(`M${brimL-5} 104 Q160 93 ${brimR+5} 104 Q${brimR+8} 116 ${brimR} 119 Q160 110 ${brimL} 119 Q${brimL-8} 116 ${brimL-5} 104Z`,hat,tl,1.5);break;
-case 7:capD=`M${brimL} 107 Q${brimL} 59 150 47 Q192 41 ${brimR} 107Z`;capTrim=p(band,fur,'#b4b8b3',1.5);capDec=star(160,75,13,'#f7faff');break;
-}
-if(capD){let capPattern=p(`M${brimL+12} 102 Q${brimL+15} 63 153 49`,'none',shade(ht,68),4,.65)+p(`M${brimL+19} 104 Q160 93 ${brimR-7} 104`,'none',shade(ht,-40),3,.65);if(s.hat===2)capPattern+=p('M141 84 Q145 44 160 29 Q175 44 179 84 L180 111 H140Z',gold);if(s.hat===6)capPattern+=rect(brimL,85,brimR-brimL,15,0,'#bf3e4a');if(s.hat===5){const ant=p('M116 91 Q91 73 92 45 M92 67 L75 51 M92 58 L108 36','none','#855335',7);cap=ant+mirror(ant)}cap+=p(capD,s.hat===4?gold:hat,s.hat===4?'#906127':tl,2)+clip('cap',capD,capPattern)+capTrim+capDec}
-
-
-const head=rearArms+ears+faceArt+freckles+facial+nose+mouth+facialHair+glassArms+hd+eyewear+jewellery+cap;
-
-let heldArt='',grip='',posedArm='';
-if(s.held){
- const bag=s.held===2;
- const gx=Math.min(267,Math.max(160+belly+30,shoulderX+36));
- const gy=shoulderY+(bag?73:41)+h*3;
- const ex=Math.min(gx-17,shoulderX+14),ey=shoulderY+56+h*4;
- const dx=gx-ex,dy=gy-ey,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,nxA=-uy,nyA=ux;
- const handSize=Math.max(8,fore*.9);
- const wx=gx-ux*(handSize+1),wy=gy-uy*(handSize+1);
- const ax=shoulderX,ay=shoulderY+7, sw=upper*.95,fw=fore*.83;
- const endA=[wx+nxA*fw,wy+nyA*fw],endB=[wx-nxA*fw,wy-nyA*fw];
- const elA=[ex-sw,ey+sw*.6],elB=[ex+sw,ey+sw*.6];
- const armPoseD=`M${ax-sw*.6} ${ay-4} Q${ax+sw*.6} ${ay-11} ${ax+sw} ${ay+4} Q${ex+sw+5} ${ey-16} ${ex+sw} ${ey-9} Q${endB[0]-4} ${endB[1]-7} ${endB[0]} ${endB[1]} L${endA[0]} ${endA[1]} C${elB[0]+1} ${elB[1]} ${ex+sw*.55} ${ey+sw*.85} ${ex} ${ey+sw*.85} C${ex-sw*.55} ${ey+sw*.85} ${elA[0]-1} ${elA[1]} ${ex-sw} ${ey-3} Q${ax-sw-5} ${ay+14} ${ax-sw*.6} ${ay-4}Z`;
- const cuffD=`M${endB[0]-ux*7} ${endB[1]-uy*7} L${endB[0]+ux*2} ${endB[1]+uy*2} L${endA[0]+ux*2} ${endA[1]+uy*2} L${endA[0]-ux*7} ${endA[1]-uy*7}Z`;
- if([8,9].includes(top)){
-  const sy=ay+18, sleeveD=`M${ax-sw*.6} ${ay-4} Q${ax+sw*.6} ${ay-11} ${ax+sw+(top===9?4:0)} ${ay+4} Q${ax+sw+5} ${sy-4} ${ex+sw} ${sy+7} Q${ex} ${sy+11} ${ex-sw} ${sy+6} Q${ax-sw-6} ${ay+14} ${ax-sw*.6} ${ay-4}Z`;
-  posedArm=p(armPoseD,handSkin,sl,1.6)+p(sleeveD,coat,cl,1.7);
- }else posedArm=p(armPoseD,coat,cl,1.8)+clip('posedSleeve',armPoseD,p(`M${ax+sw*.3} ${ay+1} Q${ex+sw*.65} ${ey-9} ${wx-ux*6} ${wy-uy*6}`,'none',shade(co,51),2.2,.64)+p(cuffD,top===1?fur:hat,cl,1.4));
- // The raised hand replaces the resting hand. There is one skin silhouette, with finger detail clipped to it.
- const local=art=>`<g transform="translate(${gx} ${gy})">${art}</g>`;
- const shaft=(d,col,width=8)=>p(d,'none',shade(col,-58),width+2)+p(d,'none',col,width)+p(d,'none',shade(col,55),1.6,.65);
- if(s.held===1){const cd='M0 24 L0 -36 C0 -52 21 -52 21 -36 Q21 -30 16 -29';const maskId=id+'-caneMask';defs+=`<mask id="${maskId}" maskUnits="userSpaceOnUse" x="-18" y="-65" width="55" height="100"><path d="${cd}" stroke="white" stroke-width="8" stroke-linecap="round" fill="none"/></mask>`;let stripes='';for(let y=-58;y<29;y+=11)stripes+=p(`M-16 ${y-8} l54 24`,'none','#c93a4c',4);heldArt=local(shaft(cd,'#fff1d7')+`<g mask="url(#${maskId})">${stripes}${p(cd,'none','#fff',1.7,.5)}</g>`)}
- if(s.held===2)heldArt=local(p('M-3 6 Q-14 0 -17 14 L-21 39 Q-15 47 4 47 Q26 47 27 39 L20 14 Q15 0 4 6Z','#be4955','#783743',1.8)+p('M-7 12 Q0 21 10 12 M-7 7 Q-8 -5 2 -5 Q12 -5 12 7','none',gold,2.8)+star(4,30,8,gold));
- if(s.held===3){const shared=teamFlag?window.ElfTeamFlag?.handheld(teamFlag,310-gx-2):'';heldArt=local(shaft('M0 25 V-56','#d5b375',5)+(shared||p('M2 -54 Q14 -60 30 -51 L30 -29 Q14 -38 2 -32Z','#bd3d4a','#7d303b',1.6)+star(16,-44,6,gold)));}
- if(s.held===4)heldArt=local(shaft('M0 22 V-33','#f2dbb3',6)+c(0,-46,15,'#d85169','#8d354b',1.8)+p('M-11 -46 Q-11 -58 1 -57 Q12 -55 10 -44 Q7 -35 -2 -38 Q-8 -42 -3 -48 Q1 -51 4 -46','none','#ffe8d8',3));
- if(s.held===5)heldArt=local(shaft('M0 17 V-20','#a67b42',6)+p('M-12 -22 Q-8 -35 0 -35 Q8 -35 12 -22 L16 -15 Q0 -8 -16 -15Z',gold,'#9c682b',1.8)+e(0,-15,16,4,gold,'#9c682b')+c(0,-10,3.5,gold,'#8d612d')+p('M-7 -24 Q-5 -30 -1 -31','none','#fff3ba',1.8));
-
- if(s.held===6)heldArt=local(p('M-13 -26 H10 L8 6 Q0 11 -11 6Z','#c73b4f','#74313d',1.7)+e(-1,-26,12,4,'#57362e','#e7c9a8',1.5)+p('M10 -20 Q28 -24 22 -7 Q17 0 8 -2','none','#9a3445',5)+star(-1,-9,6,'#fff1d7')+p('M-7 -33 Q-13 -42 -5 -49 M4 -33 Q11 -40 4 -47','none','#fff7e1',2.1,.8));
- if(s.held===7)heldArt=local(rect(-18,-32,36,39,3,'#ca3d51','#813243',1.7)+rect(-21,-34,42,9,2,'#d8525e','#813243',1.4)+rect(-4,-34,8,41,1,gold)+p('M0 -33 Q-21 -53 -16 -39 Q-14 -31 0 -33 Q21 -53 16 -39 Q14 -31 0 -33Z',gold,'#9e7032',1.5));
- if(s.held===8)heldArt=local(c(0,-12,19,'#edfaff','#84b8cf',1.7)+e(-6,-20,7,4,'#fff')+c(7,-5,2,'#c6e2ef')+c(-8,-4,1.7,'#b7d9e8'));
- if(s.held===9)heldArt=local(p('M-16 -43 H16 Q16 -21 4 -17 L4 -8 H11 V-2 H-11 V-8 H-4 V-17 Q-16 -21 -16 -43Z',gold,'#946526',1.8)+p('M-16 -38 Q-31 -41 -23 -26 Q-19 -21 -10 -24 M16 -38 Q31 -41 23 -26 Q19 -21 10 -24','none','#bc8a35',4)+star(0,-31,8,'#fff1b7')+rect(-13,-3,26,6,2,'#724b38'));
- if(s.held===10)heldArt=local(c(0,-17,18,'#b97643','#714629',2)+c(0,-17,14,'none','#fff1d7',2)+p('M-10 -21 Q0 -9 10 -21 M-7 -27 l0 2 M7 -27 l0 2','none','#fff1d7',2.5)+c(0,-6,1.8,'#c43e4f'));
- if(s.held===11)heldArt=local(p('M-11 -28 Q-12 -42 0 -42 Q12 -42 11 -28','none','#815833',3)+rect(-14,-30,28,35,4,gold,'#825a2f',1.5)+rect(-10,-25,20,24,2,'#ffd87c','#916129',1.2)+p('M-10 -25 L10 -1 M10 -25 L-10 -1','none','#936b37',1.7)+rect(-17,3,34,5,2,'#986334'));
- if(s.held===12)heldArt=local(shaft('M0 -39 V78','#97c6dc',5)+rect(-5,-42,10,17,3,'#b4384b','#772d3e',1)+e(0,62,13,3,'#4e6374','#2d4558',1.4));
- if(s.held===13){let flake='';for(let n=0;n<6;n++){let a=n*Math.PI/3,xx=Math.cos(a),yy=Math.sin(a);flake+=p('M0 -42 l'+xx*18+' '+yy*18,'none','#eefaff',3.5)+c(xx*17,-42+yy*17,2.5,'#73c5e2','#d9f6ff',1)}heldArt=local(shaft('M0 25 V-42','#8ccce4',5)+c(0,-42,19,'#79bedb44','#559ebc',1.5)+flake+c(0,-42,4,'#fff'))}
- if(s.held===14)heldArt=local(p('M-12 -30 H11 V-5 Q22 -4 23 6 Q23 18 7 19 L-9 16 Q-14 13 -12 0Z','#c0384d','#81313f',1.8)+rect(-15,-35,29,12,3,fur,'#aaa9a0',1.3)+star(-1,-8,5,gold));
- if(s.held===15)heldArt=local(rect(-9,-4,18,12,2,'#916037','#62452d',1.5)+p('M0 -48 L-17 -25 H-9 L-24 -6 Q0 4 24 -6 L9 -25 H17Z','#25845b','#165640',1.6)+star(0,-48,6,gold)+c(-6,-25,3,'#dd4858')+c(8,-12,3,'#ffda7c')+c(-11,-10,2.7,'#dceef8'));
-
- const wristLX=endB[0]-gx,wristLY=endB[1]-gy,wristRX=endA[0]-gx,wristRY=endA[1]-gy;
- const scale=handSize/9;
- // Closed fist seen from the side, thumb folded on top, no second palm or floating thumb.
- const gripD=`M${wristLX} ${wristLY} Q${-9*scale} ${-8*scale} ${-4*scale} ${-9*scale} Q${1*scale} ${-11*scale} ${5*scale} ${-7*scale} Q${10*scale} ${-6*scale} ${10*scale} ${-1*scale} L${10*scale} ${5*scale} Q${9*scale} ${10*scale} ${4*scale} ${11*scale} Q${-4*scale} ${12*scale} ${-8*scale} ${7*scale} L${wristRX} ${wristRY}Z`;
- const lines=p(`M${-5*scale} ${-6*scale} Q${-1*scale} ${-8*scale} ${3*scale} ${-5*scale} Q${5*scale} ${-2*scale} ${1*scale} ${-1*scale} L${-3*scale} ${-1*scale}`,'none',shade(sk,-39),1.2)+p(`M${3*scale} ${2*scale} Q${6*scale} ${2.5*scale} ${9*scale} ${1*scale} M${3*scale} ${6*scale} Q${6*scale} ${6.5*scale} ${9*scale} ${5*scale}`,'none',shade(sk,-35),.95);
- grip=local(p(gripD,handSkin,sl,1.45)+clip('grip',gripD,lines));
-}
-
-defs+=`<clipPath id="${id}-portrait"><circle cx="160" cy="160" r="153"/></clipPath><clipPath id="${id}-frame"><rect x="4" y="4" width="312" height="522" rx="24"/></clipPath>`;
-const backdrop=full?rect(4,4,312,522,24,g('bg'),'#f6d38a',2.6):c(160,160,156,g('bg'),'#f6d38a',4);
-
-const yBase=full?sole+5:280;
-const pine=(x,y,z,col)=>{let d='';d+=rect(x-2*z,y-8*z,4*z,13*z,1,'#72594b');for(let j=0;j<3;j++){let top=y-(34-j*8)*z,wide=(11+j*4)*z;d+=p(`M${x} ${top} L${x-wide} ${top+21*z} Q${x} ${top+18*z} ${x+wide} ${top+21*z}Z`,col)+p(`M${x} ${top} L${x-wide*.48} ${top+10*z} Q${x} ${top+8*z} ${x+wide*.48} ${top+10*z}Z`,'#f4fbf4')}return d};
-const house=(x,y,z,col)=>{let wd=32*z,ht=26*z;return rect(x-wd/2,y-ht,wd,ht,2,col)+p(`M${x-wd*.65} ${y-ht} L${x} ${y-ht-20*z} L${x+wd*.65} ${y-ht}Z`,'#6a535c')+p(`M${x-wd*.65} ${y-ht} L${x} ${y-ht-20*z} L${x+wd*.65} ${y-ht}`,'none','#f5f4e8',4*z)+rect(x-9*z,y-17*z,6*z,7*z,1,'#ffdd85')+rect(x+3*z,y-17*z,6*z,7*z,1,'#ffdd85')+rect(x-3*z,y-9*z,6*z,9*z,1,'#68434a')};
-let scene='',snow='';
-switch(s.bg){
-case 0: scene=p('M0 193 L50 109 97 170 161 86 239 185 285 121 320 181 V530 H0Z','#81a6bd')+p('M18 161 L50 109 82 151 65 145 54 154 44 140 35 154Z M122 136 L161 86 203 143 181 132 161 141 150 120 139 143Z M262 153 L285 121 309 153 288 145 278 149Z','#edf7fb')+p(`M0 253 Q88 222 160 253 T320 253 V530 H0Z`,'#d9edf2')+p(`M0 ${yBase-24} Q100 ${yBase-54} 190 ${yBase-18} T320 ${yBase-32} V530 H0Z`,'#ecf8fa');break;
-case 1:scene=p('M0 226 Q90 182 160 213 T320 199 V530 H0Z','#b5d0cc');for(let i=0;i<9;i++)scene+=pine(7+i*39,235+(i%3)*15,1.7+(i%2)*.3,'#285e54');scene+=p(`M0 ${yBase-30} Q95 ${yBase-48} 185 ${yBase-20} T320 ${yBase-32} V530 H0Z`,'#e8f3ef');break;
-case 2:scene=p('M0 233 H320 V530 H0Z','#d6b3ad');for(let i=0;i<6;i++)scene+=house(14+i*60,245,1.2,['#aa4f51','#688270','#9c7357'][i%3]);scene+=p('M0 82 Q160 166 320 82','none','#534654',2);for(let i=0;i<12;i++){let x=9+i*27,y=82+40*Math.sin(x*Math.PI/320);scene+=c(x,y+8,3.3,'#ffe5a1')}scene+=p(`M0 ${yBase-28} Q160 ${yBase-45} 320 ${yBase-28} V530 H0Z`,'#f3e8df');break;
-case 3:scene=rect(0,65,320,465,0,'#bc8758')+p('M0 65 H320 V75 H0Z M0 205 H320 V215 H0Z','#926442')+rect(24,95,65,98,8,'#765b50')+rect(30,102,53,84,4,'#f3c97c')+p('M56 102 V186 M30 143 H83','none','#86684f',3)+rect(232,95,65,98,8,'#765b50')+rect(238,102,53,84,4,'#f3c97c')+p('M264 102 V186 M238 143 H291','none','#86684f',3)+p(`M0 ${yBase-34} H320 V530 H0Z`,'#ad7d5d');for(let i=0;i<8;i++)scene+=p(`M${i*47} ${yBase-34} L${i*47-45} 530`,'none','#8e674f',1.4);break;
-case 4:scene=p('M-40 109 C63 27 170 189 355 29 C197 143 113 67 -40 150Z','#5dcf9c','none',1,.48)+p('M-20 65 C96 11 197 140 355 3 C203 107 118 35 -20 100Z','#b8f0be','none',1,.28)+p('M0 242 L64 151 123 210 178 151 248 219 320 155 V530 H0Z','#435c86')+p(`M0 ${yBase-25} Q160 ${yBase-42} 320 ${yBase-25} V530 H0Z`,'#c2dce8');break;
-case 5:scene=p('M0 253 L22 124 54 172 89 91 125 182 160 66 195 182 231 91 266 172 298 124 320 253 V530 H0Z','#8faed8')+p('M89 91 L94 223 125 182 M160 66 L166 226 195 182 M231 91 L237 223 266 172','none','#e4f4fb',3,.72)+p(`M0 ${yBase-28} Q160 ${yBase-42} 320 ${yBase-28} V530 H0Z`,'#dceaf7');break;
-case 6:scene=p('M0 214 Q80 182 160 208 T320 202 V530 H0Z','#9cbec0');for(let i=0;i<5;i++){scene+=pine(16+i*74,229,1.35,'#527e73');scene+=house(45+i*67,260,1.0,['#ae7168','#7d8797','#ac916f'][i%3])}scene+=p(`M0 ${yBase-28} Q160 ${yBase-45} 320 ${yBase-28} V530 H0Z`,'#ecf4ee');break;
-case 7:scene=p('M0 249 Q82 216 160 248 T320 235 V530 H0Z','#edf6fa');for(let i=0;i<5;i++)scene+=pine(12+i*75,258,1.1,'#6a9a91');scene+=p(`M0 ${yBase-24} Q160 ${yBase-40} 320 ${yBase-24} V530 H0Z`,'#fffaf3');break;
-}
-for(let i=0;i<(s.bg===3?8:24);i++){let x=19+((i*71+33)%281),y=20+((i*61+17)%(full?484:280));snow+=i%4===0?star(x,y,3.2,'#f8ffff'):c(x,y,1.5+(i%3)*.4,'#f5ffff')}
-const headMotion=art=>preview?motionLayer('elf-head-motion',160,chin-3,withHitSnow(art,'head')):withHitSnow(art,'head');
-const silhouetteArt=headMotion(back)+body+(s.held?(preview?freeArm(handR):withHitSnow(mirror(handR),'left'))+withHitSnow(posedArm+heldArt+grip,'body'):hands)+headMotion(head);
-if(preview)return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${sole-488} 320 492" class="podium-elf-svg" aria-hidden="true" data-held="${s.held}" data-sole="${sole}" data-eye-gap="${eyeGap}" data-eye-y="${eyeY}" data-eyewear="${s.eyewear}" data-snow-eyes="${snowInEyes}"><defs>${defs}</defs><ellipse class="elf-podium-contact" cx="160" cy="${sole+1}" rx="${52+Math.max(0,b)*4}" ry="5.5" fill="#263226" opacity=".55"/>${motionLayer('elf-motion',160,sole,motionLayer('elf-reaction',160,waist,silhouetteArt))}</svg>`;
-
-return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${full?'0 0 320 530':'0 0 320 320'}" role="img" aria-label="Custom elf portrait" data-build="${s.build}" data-hair="${s.hair}" data-boots="${s.boots}" data-backdrop="${s.bg}" data-eyewear="${s.eyewear}" data-facial-hair="${s.facialHair}" data-freckles="${s.freckles}" data-earrings="${s.earrings}" data-held="${s.held}" data-top="${s.outfit}" data-bottom="${s.trousers}" data-top-colour="${s.outfitColor}" data-bottom-colour="${s.bottomColor}" data-full-outfit="${s.fullOutfit}" data-full-colour="${s.fullColor}" data-silhouette="${s.silhouette}" data-height="${s.height}" data-cheek="${cheek}" data-belly="${belly}" data-thigh="${thigh}" data-arm="${upper}" data-ankle="${ankleW}" data-sole="${sole}" data-eye-gap="${eyeGap}"><defs>${defs}</defs>${backdrop}<g clip-path="${g(full?'frame':'portrait')}">${scene}${snow}${window.ElfTeamFlag?.pole(teamFlag,full,false,sole)||""}${full?e(160,sole+7,65+Math.max(0,b)*6,8,shade(bg,-55)) : ''}${silhouetteArt}</g>${full?'':c(160,160,153,'none','#fff4dc',1.3)}</svg>`;
-}
-
-window.ElfAvatar=Object.freeze({normalize,defaults:()=>({...initial}),snowCoverageSample:(v,flag)=>avatar(normalize(v),true,flag,true,[],true),portrait:(v,flag,hits)=>avatar(normalize(v),false,flag,false,hits),full:(v,flag,hits)=>avatar(normalize(v),true,flag,false,hits),playtestPose:(v,expression=1,eyes=0,flag=null)=>{const s=normalize({...v,mouth:expression,eyes});return avatar(s,true,flag,true);},celebration:(v,flag,variation=0,hits)=>{const s=normalize(v);s.mouth=[2,1,8,16][((variation%4)+4)%4];s.eyes=variation%3===0?4:0;if(flag?.design&&window.ElfTeamFlag?.normalize(flag.design))s.held=3;return avatar(s,true,flag,true,hits);}});})();
-</script><script src="snow.js?v=2"></script>
+</style><script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script></head><body><header><small>ELFLYMPICS · WORKSHOP</small><h1>2D Companion Rig V41</h1></header><main><div class="card"><section id="store-top" hidden><div class="store-wallet"><div><h2>Adoption Center</h2><p>Find your festive companion</p></div><div class="store-balance" aria-label="Snowball balance"><span class="snow-token"></span><strong id="store-balance">100</strong><small>Snowballs</small></div></div><div class="store-tabs"><button data-store-tab="adopt" aria-pressed="true">Adopt</button><button data-store-tab="supplies">Accessories</button><button data-store-tab="mine">My companions</button></div></section><div class="stage" id="stage"><div id="elf-reference" aria-label="Original Elflympics elf"></div><div id="status">Loading husky…</div><div id="clip">Idle</div></div><section class="size-control"><label for="pet-size">Companion size <output id="size-value">45%</output></label><input id="pet-size" type="range" min="15" max="110" value="45" step="0.25"></section><section id="species-section"><h2 id="species-title">Companion</h2><div class="buttons" id="species"><button data-species="husky" aria-pressed="false">Husky</button><button data-species="deer" aria-pressed="false">Reindeer</button><button data-species="penguin" aria-pressed="true">Penguin</button><button data-species="fox" aria-pressed="false">Arctic fox</button><button data-species="polar" aria-pressed="false">Polar bear</button><button data-species="owl" aria-pressed="false">Snowy owl</button><button data-species="hare" aria-pressed="false">Arctic hare</button></div></section><section id="store-panel" hidden><div id="store-summary"></div><div id="store-confirm" hidden></div><div id="store-stock"></div><p id="store-message" role="status" aria-live="polite"></p></section><section id="customiser"><h2>Personalise companion</h2><div class="name-field"><label for="companion-name">Companion name</label><input id="companion-name" type="text" maxlength="16" placeholder="Enter a name" autocomplete="off" autocapitalize="words"></div><div id="custom-tabs" class="custom-tabs"><button data-tab="body">Body</button><button data-tab="face">Face</button><button data-tab="coat">Coat</button><button data-tab="neck">Neckwear</button><button data-tab="dress">Dress up</button><button data-tab="toys" hidden>Toys</button></div><div id="custom-options"></div><button id="reset-look">Reset appearance</button></section><section id="artwork-section"><h2>Artwork</h2><div class="buttons" id="artstyles"><button data-art="2d" aria-pressed="true">2D penguin</button><button data-art="3d" aria-pressed="false">Original rig</button><button id="skeleton" aria-pressed="false">Skeleton</button></div><div id="styles" hidden></div><div class="row" style="margin-top:6px"><button id="festive" aria-pressed="true">Remove collar</button></div></section><section id="fur-options"><h2>Fur colour</h2><div class="buttons" id="skins"><button data-skin="original" aria-pressed="true"><i class="swatch" style="background:#ba6833"></i>Ginger</button><button data-skin="arctic"><i class="swatch" style="background:#e4e9e8"></i>Arctic</button><button data-skin="silver"><i class="swatch" style="background:#8596a6"></i>Husky</button></div></section><section><h2>Companion animations</h2><div class="buttons" id="anim"></div></section><section class="row"><button id="compare" aria-pressed="true">Hide elf</button><button id="front">Front view</button><button id="rotate" aria-pressed="false">Auto rotate</button></section><div class="store-trial" id="store-trial" hidden><span>Workshop trial · no live snowballs used</span><button data-store-action="reset">Reset trial</button></div><div class="foot">2D artwork · shared Vuena CC0 quadruped and bird rigs · original Elflympics elf alongside</div></div></main>
+<script src="../elf-avatar/renderer.js?v=107-release-candidate"></script><script src="snow.js?v=2"></script><script src="ball-skins.js?v=3-prices"></script><script src="approved-accessories.js?v=1"></script>
 <script type="module">
 import * as T from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
@@ -641,7 +128,13 @@ import {RoomEnvironment} from 'three/addons/environments/RoomEnvironment.js';
 import {OutlineEffect} from 'three/addons/effects/OutlineEffect.js';
 const $=s=>document.querySelector(s);
 try{
-const stage=$('#stage'),gardenCaptureMode=new URLSearchParams(location.search).get('garden')==='1',light2D=gardenCaptureMode||document.documentElement.classList.contains('retail-mode');let gardenCapture=false,gardenAtlasDpr=1,gardenIdleCapture=false;let compare=!document.documentElement.classList.contains('retail-mode');stage.classList.toggle('solo',!compare);$('#elf-reference').innerHTML=window.ElfAvatar.playtestPose(window.ElfAvatar.defaults(),1,0);const scene=new T.Scene();
+const approvedArt=window.ElfApprovedCompanionArt;await approvedArt.ready;
+const clothingPreviewMode=location.origin==='https://elflympics-workshop-2026.pages.dev'&&new URLSearchParams(location.search).get('clothing-preview')==='1'&&new URLSearchParams(location.search).get('store')!=='1';
+const clothingDesigns=[
+['C01','Nordic snowflake','#c84e61','#942d43','#fce6ce','flake'],['C02','Evergreen forest','#51956c','#205940','#fff1ca','tree'],['C03','Gingerbread knit','#c28d54','#85512e','#fff2d5','ginger'],['C04','Peppermint stripe','#c54b58','#8b293e','#fff4e5','stripe'],['C05','Midnight stars','#536eaa','#263c69','#f7d778','stars'],['C06','Christmas pudding','#a3774d','#563525','#fff4df','pudding'],['C07','Frost argyle','#81c4d4','#3c779c','#e2f7f7','argyle'],['C08','Rosy hearts','#d980ab','#a64b76','#fff1e9','heart'],['C09','Highland tartan','#a74650','#622c3d','#edc475','tartan'],['C10','Aurora knit','#6269ae','#34335f','#9fddd6','aurora'],
+['C11','Ruby expedition','#cb5360','#8a3043','#fff0dc','parka'],['C12','Alpine quilt','#5e9a80','#285b51','#e3d7a8','quilt'],['C13','Frost puffer','#8bc6e3','#3979aa','#edf9ff','puffer'],['C14','Classic duffle','#be956b','#795238','#f3e3c9','duffle'],['C15','Midnight explorer','#4e6483','#253348','#d9b76d','zip'],['C16','Holly dress coat','#7ca067','#365a42','#e9c778','double'],['C17','Plum shearling','#b178a2','#704466','#f7e8d7','shear'],['C18','Festive tartan','#b54b50','#6e303a','#f1d09a','plaid'],['C19','Golden snow jacket','#d3a24e','#97632a','#fff1cf','belt'],['C20','Arctic silver','#aebfcf','#6d859c','#f8fcff','silver']];
+let previewClothing=null;
+const ballPreviewMode=clothingPreviewMode||location.origin==='https://elflympics-workshop-2026.pages.dev'&&new URLSearchParams(location.search).get('ball-preview')==='1'&&new URLSearchParams(location.search).get('store')!=='1';if(ballPreviewMode){document.documentElement.classList.add('ball-preview');document.title=clothingPreviewMode?'Elflympics · Companion Clothing Preview':'Elflympics · Companion Ball Preview';document.querySelector('header h1').textContent=clothingPreviewMode?'Companion Clothing Preview':'Companion Ball Preview';}const stage=$('#stage'),gardenCaptureMode=new URLSearchParams(location.search).get('garden')==='1',light2D=ballPreviewMode||gardenCaptureMode||document.documentElement.classList.contains('retail-mode');let gardenCapture=false,gardenAtlasDpr=1,gardenIdleCapture=false;let compare=!ballPreviewMode&&!document.documentElement.classList.contains('retail-mode');stage.classList.toggle('solo',!compare);$('#elf-reference').innerHTML=window.ElfAvatar.playtestPose(window.ElfAvatar.defaults(),1,0);const scene=new T.Scene();
 // Retail and garden artwork is entirely 2D. Do not allocate a WebGL context
 // just to calculate skeleton poses; this also works on devices without WebGL.
 const renderer=light2D?{domElement:document.createElement('canvas'),shadowMap:{},setPixelRatio(){},setAnimationLoop(fn){let token=0;const loop=()=>{if(!fn)return;fn();token=requestAnimationFrame(loop);};token=requestAnimationFrame(loop);},render(){}}:new T.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.outputColorSpace=T.SRGBColorSpace;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;stage.prepend(renderer.domElement);
@@ -683,6 +176,27 @@ const mixer=new T.AnimationMixer(root);const clips=gltf.animations;let active=nu
  owl:{kind:'keepups',arrival:.85,kickAt:1.12,headers:[1.90,2.40],releaseAt:2.90,catchAt:1.12,shakeStart:0,shakeEnd:0,jumpStart:2.64,jumpEnd:3.26,end:3.71}
 };
 function playSequenceFor(spec){return companionPlaySequences[spec==='penguin'?'penguin':spec==='owl'?'owl':'quad'];}
+// A continuous incoming bounce: no parked ball or separate pull into the mouth.
+function fetchBallPath(q,t,mouth,base,r,h,unit){
+ const u=Math.max(0,Math.min(1,t/q.catchAt)),start=-r*1.6;
+ const x=start+(mouth.x-start)*u;
+ // Two progressively lower bounces, then one short rising/falling arc into the muzzle.
+ const half=q.arrival*.5;
+ let y;
+ if(t<half){const f=t/half;y=base-Math.min(h*.18,52*unit)*4*f*(1-f);}
+ else if(t<q.arrival){const f=(t-half)/half;y=base-Math.min(h*.12,34*unit)*4*f*(1-f);}
+ else{const f=Math.max(0,Math.min(1,(t-q.arrival)/(q.catchAt-q.arrival)));y=base+(mouth.y-base)*f-Math.min(h*.055,15*unit)*4*f*(1-f);}
+ return {x,y};
+}
+// Rotate continuously while approaching, then lock at the instant of contact.
+function playBallAngle(q,t){
+ if(q.kind!=='fetch')return t*9;
+ const speed=13,caught=q.catchAt*speed;
+ if(t<q.catchAt)return t*speed;
+ if(t<=q.releaseAt)return caught;
+ const after=t-q.releaseAt,ramp=.10;
+ return caught+speed*(after<ramp?after*after/(2*ramp):after-ramp*.5);
+}
 function playMotionFor(spec,t){
  const q=playSequenceFor(spec),clamp=v=>Math.max(0,Math.min(1,v)),ease=v=>{v=clamp(v);return v*v*(3-2*v);};
  const env=(a,b,c,d)=>ease((t-a)/(b-a))*(1-ease((t-c)/(d-c)));
@@ -691,7 +205,7 @@ function playMotionFor(spec,t){
  const header=bird?Math.max(...[...q.headers,q.releaseAt].map(at=>env(at-.08,at+.025,at+.06,at+.17))):0;
  const windup=bird?Math.max(...[...q.headers,q.releaseAt].map(at=>env(at-.21,at-.13,at-.09,at-.025))):0;
  const thrust=bird?env(q.releaseAt-.11,q.releaseAt+.045,q.releaseAt+.09,q.releaseAt+.28):0;
- const dip=bird?env(.62,.92,1.05,1.3):env(.65,1.25,1.3,1.68);
+ const dip=bird?env(.62,.92,1.05,1.3):env(.30,.94,1.30,1.68);
  const scrunch=q.kind==='fetch'?env(q.shakeStart,q.shakeStart+.12,q.shakeEnd-.15,q.shakeEnd):0;
  const shake=scrunch*Math.sin((t-q.shakeStart)*23);
  const flick=env(q.releaseAt-.2,q.releaseAt,q.releaseAt+.08,q.releaseAt+.28);
@@ -766,11 +280,13 @@ const polarChestPalettes={natural:['#f4f6f8','#e0e5ea','#d0d9e1'],snow:['#f8fafc
 const coatChoices={husky:['snow','ginger','charcoal','cream'],deer:['chestnut','golden','snow','dark'],penguin:['midnight','slate','cocoa','iceblue'],fox:['silver','ginger','charcoal','cream'],polar:['snow','cream','silver','cocoa'],owl:['snow','silver','tawny','dusky'],hare:['silver','cream','brown','charcoal']};
 const collarColors={red:['#ed7075','#c73346','#942c3a'],green:['#8acb9b','#328655','#215e43'],blue:['#93c9e8','#3978b3','#27547f'],gold:['#ffe0a2','#cd9a45','#896126'],purple:['#cbb1eb','#8f68bb','#62428d'],pink:['#f7b9ce','#d77b9b','#a64f73'],ice:['#e0f5f7','#8dbfc8','#528390']};
 const clothingOptions={husky:['none','santa','beanie','bobble','holly','headbow'],deer:['none','lights','baubles','holly'],penguin:['none','beanie','bobble','santa','holly'],fox:['none','santa','beanie','bobble','holly','headbow'],polar:['none','beanie','bobble','santa','holly'],owl:['none','beanie','bobble','santa','holly'],hare:['none','santa','beanie','bobble','headbow','holly']};
-const names={none:'None',natural:'Natural',santa:'Santa hat',holly:'Holly sprig',headbow:'Hair bow',beanie:'Beanie',bobble:'Bobble hat',lights:'Antler lights',baubles:'Antler baubles',bell:'Bell collar',plain:'Plain collar',star:'Star collar',bow:'Bow tie',scarf:'Knitted scarf',tie:'Christmas necktie',iceblue:'Icy blue',dark:'Dark brown',ice:'Ice blue',jumper:'Festive jumper',coat:'Winter coat'};
+for(const i of approvedArt.items)if(i.prop==='dress')for(const sp of i.species)clothingOptions[sp].push(i.id);
+const names={...Object.fromEntries(approvedArt.items.map(i=>[i.id,i.name])),...{"hollyTag":"Holly charm","pawTag":"Paw-print tag","candyTag":"Candy cane charm","giftTag":"Present charm","treeTag":"Christmas tree charm","bellDuo":"Twin bells","crystalTag":"Ice crystal pendant","gemTag":"Gemstone pendant","cookieTag":"Gingerbread charm","ribbonTag":"Rosette collar","flowerTag":"Flower collar","crownTag":"Crown pendant","compassTag":"Explorer medallion","knitScarf":"Cable-knit scarf","tartanBandana":"Tartan bandana"},none:'None',natural:'Natural',santa:'Santa hat',holly:'Holly sprig',headbow:'Hair bow',beanie:'Beanie',bobble:'Bobble hat',lights:'Antler lights',baubles:'Antler baubles',bell:'Bell collar',plain:'Plain collar',star:'Star collar',bow:'Bow tie',scarf:'Knitted scarf',tie:'Christmas necktie',iceblue:'Icy blue',dark:'Dark brown',ice:'Ice blue',jumper:'Festive jumper',coat:'Winter coat'};
 const label=k=>names[k]||k[0].toUpperCase()+k.slice(1);
 
 const query=new URLSearchParams(location.search),storeMode=query.get('store')==='1',connectedMode=storeMode&&query.get('connected')==='1',careMode=connectedMode&&query.get('care')==='1',suppliesMode=connectedMode&&query.get('tab')==='supplies',guestMode=careMode&&query.get('guest')==='1';
-const careFields=new Set(['name','texture','neck','collar','dress','dressColor','bodywear','bodyColor','eyewear','glassesColor']);
+const toyEnabled=!!window.ElfToyBalls;if(toyEnabled){document.documentElement.classList.add("toy-enabled");document.querySelector('[data-tab="toys"]').hidden=false;}
+const careFields=new Set(["ballSkin",'name','texture','neck','collar','dress','dressColor','bodywear','bodyColor','eyewear','glassesColor']);
 if(careMode){
  if(guestMode)document.documentElement.classList.add('companion-guest');
  document.documentElement.classList.add('companion-care');
@@ -789,30 +305,27 @@ function storeRequest(method,args={}){
 window.addEventListener("message",e=>{const d=e.data||{};if(e.origin!==location.origin||e.source!==parent||d.type!=="elf-companion-reply")return;const q=bridgePending.get(d.id);if(!q)return;clearTimeout(q.timer);bridgePending.delete(d.id);d.ok?q.resolve(d.data):q.reject(Error(d.error));});
 function applyStoreState(d,loadLooks=false){
  if(!d||!Number.isSafeInteger(d.balance)||d.balance<0||!Array.isArray(d.adopted)||!Array.isArray(d.owned))throw Error("Invalid store response");
- trial={balance:d.balance,adopted:d.adopted.filter(s=>s in defaultSizes),owned:d.owned.filter(k=>stock.some(([p,v])=>connectedMode?variantColours(p,v).some(c=>variantKey(p,v,c)===k):stockKey(p,v)===k))};if(connectedMode){residents=Array.isArray(d.residents)?d.residents.filter(r=>r&&typeof r.id==="string"&&r.species in defaultSizes&&r.appearance):[];companionId=d.companionId||null;}
+ trial={balance:d.balance,adopted:d.adopted.filter(s=>s in defaultSizes),owned:d.owned.filter(k=>(toyEnabled&&window.ElfToyBalls.balls.some(b=>b.price>0&&b.id===k))||stock.some(([p,v])=>connectedMode?variantColours(p,v).some(c=>variantKey(p,v,c)===k):stockKey(p,v)===k))};if(connectedMode){residents=Array.isArray(d.residents)?d.residents.filter(r=>r&&typeof r.id==="string"&&r.species in defaultSizes&&r.appearance):[];companionId=d.companionId||null;}
  if(careMode&&Array.isArray(d.snowHits)){careSnowHits=ElfCompanionSnow.valid(d.snowHits);careSnow=careSnowHits.length>0;}
  if(loadLooks)for(const k in looks){looks[k]=blankLook();const saved=d.looks?.[k];if(saved&&typeof saved==="object"){for(const p in looks[k])if(typeof saved[p]===typeof looks[k][p])looks[k][p]=saved[p];if(Number.isFinite(saved.manual))looks[k].manual=Math.max(15,Math.min(110,saved.manual));}}
 }
 
 const looksKey=storeMode?'elflympics-companion-store-looks-v1':'elflympics-companion-looks-v1';
-const trialKey='elflympics-adoption-trial-v1',adoptCost=20;
-const stock=[
- ['neck','plain',4,'Collars & neckwear'],['neck','bell',5,'Collars & neckwear'],['neck','star',6,'Collars & neckwear'],['neck','bow',5,'Collars & neckwear'],['neck','scarf',7,'Collars & neckwear'],['neck','tie',7,'Collars & neckwear'],
- ['dress','santa',8,'Headwear'],['dress','beanie',7,'Headwear'],['dress','bobble',8,'Headwear'],['dress','headbow',5,'Headwear'],['dress','holly',4,'Headwear'],['dress','lights',10,'Headwear'],['dress','baubles',8,'Headwear'],
- ['eyewear','round',6,'Eyewear'],['eyewear','square',6,'Eyewear'],['eyewear','sunglasses',8,'Eyewear'],
- ['bodywear','jumper',10,'Clothing'],['bodywear','coat',12,'Clothing']
-];
+const trialKey='elflympics-adoption-trial-v1',adoptCost=25;
+const stock=[["neck","plain",5,"Collars & neckwear"],["neck","bell",7,"Collars & neckwear"],["neck","star",8,"Collars & neckwear"],["neck","bow",7,"Collars & neckwear"],["neck","scarf",9,"Collars & neckwear"],["neck","tie",9,"Collars & neckwear"],["neck","heart",8,"Collars & neckwear"],["neck","moon",8,"Collars & neckwear"],["neck","snowflake",9,"Collars & neckwear"],["neck","medal",9,"Collars & neckwear"],["neck","bandana",10,"Collars & neckwear"],["neck","hollyTag",9,"Collars & neckwear"],["neck","pawTag",8,"Collars & neckwear"],["neck","candyTag",8,"Collars & neckwear"],["neck","giftTag",9,"Collars & neckwear"],["neck","treeTag",9,"Collars & neckwear"],["neck","bellDuo",10,"Collars & neckwear"],["neck","crystalTag",10,"Collars & neckwear"],["neck","gemTag",10,"Collars & neckwear"],["neck","cookieTag",9,"Collars & neckwear"],["neck","ribbonTag",10,"Collars & neckwear"],["neck","flowerTag",9,"Collars & neckwear"],["neck","crownTag",10,"Collars & neckwear"],["neck","compassTag",10,"Collars & neckwear"],["neck","knitScarf",12,"Collars & neckwear"],["neck","tartanBandana",12,"Collars & neckwear"],["dress","santa",10,"Headwear"],["dress","beanie",9,"Headwear"],["dress","bobble",10,"Headwear"],["dress","headbow",7,"Headwear"],["dress","holly",6,"Headwear"],["dress","lights",12,"Headwear"],["dress","baubles",10,"Headwear"],["eyewear","round",8,"Eyewear"],["eyewear","square",8,"Eyewear"],["eyewear","sunglasses",10,"Eyewear"],["bodywear","jumper",12,"Coats"],["bodywear","coat",15,"Coats"],["bodywear","C01",12,"Coats"],["bodywear","C02",12,"Coats"],["bodywear","C03",12,"Coats"],["bodywear","C04",12,"Coats"],["bodywear","C05",12,"Coats"],["bodywear","C06",12,"Coats"],["bodywear","C07",12,"Coats"],["bodywear","C08",12,"Coats"],["bodywear","C09",12,"Coats"],["bodywear","C10",12,"Coats"],["bodywear","C11",15,"Coats"],["bodywear","C12",15,"Coats"],["bodywear","C13",15,"Coats"],["bodywear","C14",15,"Coats"],["bodywear","C15",15,"Coats"],["bodywear","C16",15,"Coats"],["bodywear","C17",15,"Coats"],["bodywear","C18",15,"Coats"],["bodywear","C19",15,"Coats"],["bodywear","C20",15,"Coats"]];
+stock.push(...approvedArt.items.map(i=>[i.prop,i.id,i.price,i.category]));
 const stockKey=(p,v)=>p+':'+v;
 const companionColourField={neck:'collar',dress:'dressColor',eyewear:'glassesColor',bodywear:'bodyColor'},companionShopColours=new Map();
-const variantColours=(p,v)=>p==='dress'&&['holly','lights','baubles'].includes(v)?['fixed']:p==='eyewear'?['black',...Object.keys(collarColors)]:Object.keys(collarColors);
+const isSharedCoat=v=>clothingDesigns.some(d=>d[0]===v);
+const variantColours=(p,v)=>approvedArt.fixed(p,v)?['fixed']:p==='bodywear'&&isSharedCoat(v)?['fixed']:p==='dress'&&['holly','lights','baubles'].includes(v)?['fixed']:p==='eyewear'?['black',...Object.keys(collarColors)]:Object.keys(collarColors);
 const defaultVariantColour=(p,v)=>variantColours(p,v)[0]==='fixed'?'fixed':p==='eyewear'?'black':p==='bodywear'?'green':'red';
 const variantKey=(p,v,c)=>stockKey(p,v)+':'+c;
 const variantName=(p,v,c)=>stockName(p,v);
 const variantOwn=(p,v,c)=>v==='none'||trial.owned.includes(variantKey(p,v,c));
 const variantWorn=(p,v,c)=>look()[p]===v&&(c==='fixed'||look()[companionColourField[p]]===c);
-function equipVariant(p,v,c){if(!storeReady||storeBusy||!storeAdopted(species)||!variantOwn(p,v,c)||(v!=='none'&&!compatible(p,v,species)))return;const a=look();a[p]=v;if(v!=='none'&&c!=='fixed')a[companionColourField[p]]=c;if(p==='neck')updateCollarToggle();saveLooks();renderCustomiser();}
+function equipVariant(p,v,c){if(!storeReady||storeBusy||!storeAdopted(species)||!variantOwn(p,v,c)||(v!=='none'&&!compatible(p,v,species)))return;const a=look();a[p]=v;if(v!=='none'&&(c!=='fixed'||p==='bodywear'))a[companionColourField[p]]=c;if(p==='neck')updateCollarToggle();saveLooks();renderCustomiser();}
 
-const stockName=(p,v)=>p==='eyewear'?({round:'Round glasses',square:'Square glasses',sunglasses:'Sunglasses'})[v]:label(v);
+const stockName=(p,v)=>approvedArt.name(p,v)||(p==='bodywear'?(clothingDesigns.find(d=>d[0]===v)?.[1]||({jumper:'Classic knit coat',coat:'Classic winter coat'})[v]||label(v)):p==='neck'&&({"heart":"Heart collar","moon":"Moon collar","snowflake":"Snowflake collar","medal":"Medal collar","bandana":"Bandana"})[v]?({"heart":"Heart collar","moon":"Moon collar","snowflake":"Snowflake collar","medal":"Medal collar","bandana":"Bandana"})[v]:p==='eyewear'?({round:'Round glasses',square:'Square glasses',sunglasses:'Sunglasses'})[v]:label(v));
 const newTrial=()=>({balance:100,adopted:[],owned:[]});
 let trial=connectedMode?{balance:0,adopted:[],owned:[]}:newTrial(),storeTab='adopt',pendingStore=null,storeMessage=connectedMode?'Connecting to your account…':'';
 if(storeMode&&!connectedMode){try{const a=JSON.parse(localStorage.getItem(trialKey)||'null');if(a&&Number.isSafeInteger(a.balance)&&a.balance>=0&&Array.isArray(a.adopted)&&Array.isArray(a.owned)){trial={balance:a.balance,adopted:[...new Set(a.adopted.filter(s=>s in defaultSizes))],owned:[...new Set(a.owned.filter(k=>stock.some(([p,v])=>stockKey(p,v)===k)))]};}}catch{}}
@@ -820,8 +333,9 @@ const storeOwned=(p,v)=>v==='none'||(connectedMode?variantColours(p,v).some(c=>v
 const storeAdopted=s=>trial.adopted.includes(s);
 function saveTrial(){if(connectedMode)return;try{localStorage.setItem(trialKey,JSON.stringify(trial));}catch{}}
 function compatible(p,v,s){
+ if(approvedArt.fixed(p,v))return approvedArt.fits(p,v,s);
  if(p==='dress')return clothingOptions[s].includes(v);
- if(p==='bodywear')return v==='jumper'?['penguin','owl'].includes(s):['husky','fox','polar'].includes(s);
+ if(p==='bodywear')return (v==='jumper'||v==='coat'||isSharedCoat(v))&&Object.hasOwn(defaultSizes,s);
  return true;
 }
 function storeSetTab(tab){
@@ -1047,12 +561,12 @@ function renderConnectedStore(){
   const heading=document.createElement('div');heading.className='resident-heading';const title=document.createElement('h3');title.textContent='Find your new friend';heading.append(title);sum.append(heading);
   if(has){const own=looks[trial.adopted[0]],name=own?.name||speciesNames[trial.adopted[0]],notice=document.createElement('p');notice.className='shop-alert';notice.append(document.createTextNode('You already have '+name+'.'),document.createElement('br'),document.createTextNode('Rehome them before adopting another.'));const rehome=storeButton('Put '+name+' up for adoption','rehome',{className:'shop-danger',disabled:storeBusy||!companionId});const ownership=document.createElement('div');ownership.className='adoption-ownership';ownership.append(notice,rehome);sum.prepend(ownership);}
   const grid=document.createElement('div');grid.className='resident-grid';sum.append(grid);
-  for(const r of residents){const cfg=r.appearance;const card=storeButton('','resident',{className:'resident-card'});card.dataset.value=r.id;card.setAttribute('aria-label','Meet '+(cfg.name||speciesNames[r.species]));makeCardArt(card,'');makeInfo(card,cfg.name||speciesNames[r.species],speciesNames[r.species]+' · '+label(cfg.size||'regular'),r.price??20);grid.append(card);addResidentCard(card,r);}
+  for(const r of residents){const cfg=r.appearance;const card=storeButton('','resident',{className:'resident-card'});card.dataset.value=r.id;card.setAttribute('aria-label','Meet '+(cfg.name||speciesNames[r.species]));makeCardArt(card,'');makeInfo(card,cfg.name||speciesNames[r.species],speciesNames[r.species]+' · '+label(cfg.size||'regular'),r.price??25);grid.append(card);addResidentCard(card,r);}
   if(!residents.length)shopNote(sum,'Refresh to meet the new arrivals.');
  }else if(detail){
   const r=selectedResident,cfg=r.appearance;const h=document.createElement('h3');h.className='animal-name';h.textContent='Meet '+(cfg.name||speciesNames[r.species]);sum.append(h);shopNote(sum,speciesNames[r.species]+' · '+label(cfg.size||'regular'));const row=document.createElement('div');row.className='meeting-actions';row.append(...interactionButtons(false));sum.append(row);const feedback=document.createElement('p');feedback.id='meetingFeedback';feedback.className='meeting-feedback';feedback.setAttribute('aria-live','polite');feedback.textContent=companionAsleep(interactionKey())?'':meetingFeedback||'Tap your new friend to say hello.';sum.append(feedback);
-  sum.append(storeButton(has?'Already have a companion':'Adopt · '+(r.price??20)+' snowballs','adopt',{className:'store-adopt',disabled:has||storeBusy||trial.balance<(r.price??20)}));
-  if(!has&&trial.balance<(r.price??20))shopNote(sum,'You need '+((r.price??20)-trial.balance)+' more snowballs.');
+  sum.append(storeButton(has?'Already have a companion':'Adopt · '+(r.price??25)+' snowballs','adopt',{className:'store-adopt',disabled:has||storeBusy||trial.balance<(r.price??25)}));
+  if(!has&&trial.balance<(r.price??25))shopNote(sum,'You need '+((r.price??25)-trial.balance)+' more snowballs.');
  }else if(mine){
   if(careMode){
    const top=$('#care-viewer-top');top.replaceChildren();
@@ -1074,7 +588,7 @@ function renderConnectedStore(){
    const card=document.createElement('article');card.className='accessory-card';g.append(card);const sp=has?species:(['jumper'].includes(value)?'penguin':value==='lights'||value==='baubles'?'deer':'husky');const colours=variantColours(prop,value),colour=companionShopColours.get(stockKey(prop,value))||defaultVariantColour(prop,value);makeCardArt(card,accessoryThumb(prop,value,sp,colour));const owned=variantOwn(prop,value,colour),starter=prop==='neck'&&value==='plain'&&colour==='red';makeInfo(card,variantName(prop,value,colour),owned?'In your wardrobe':starter?'Included with adoption':category,owned||starter?null:price);if(colours.length>1){const pal=document.createElement('div');pal.className='accessory-colours';for(const option of colours){const b=document.createElement('button');b.type='button';b.className='accessory-swatch';b.style.setProperty('--item-colour',option==='black'?'#303541':collarColors[option][1]);b.setAttribute('aria-label',label(option));b.title=label(option);b.setAttribute('aria-pressed',String(option===colour));b.onclick=()=>{companionShopColours.set(stockKey(prop,value),option);pendingStore=null;const y=window.scrollY;renderStore();window.scrollTo(0,y);};pal.append(b);}card.append(pal);}if(starter&&!owned){card.append(storeButton('Included with adoption','owned',{disabled:true}));continue;}card.append(storeButton(owned?(has?(variantWorn(prop,value,colour)?'Wearing':'Wear'):'Owned'):'Buy · '+price,owned?(has?'wear':'owned'):'buy',{prop,value,colour,disabled:storeBusy||(owned?(!has||variantWorn(prop,value,colour)):trial.balance<price)}));
   }
  }
- if(pendingStore){const p=document.createElement('p');p.textContent=pendingStore.type==='rehome'?'Put '+(looks[trial.adopted[0]]?.name||speciesNames[trial.adopted[0]])+' up for adoption? Another competitor can adopt them. Your accessories stay with you; there is no refund.':pendingStore.type==='adopt'?'Adopt '+(pendingStore.resident.appearance.name||speciesNames[pendingStore.resident.species])+' for '+(pendingStore.resident.price??20)+' snowballs?':'Buy '+variantName(pendingStore.prop,pendingStore.value,pendingStore.colour)+' for '+pendingStore.price+' snowballs?';const row=document.createElement('div');row.className='row';row.append(storeButton('Cancel','cancel'),storeButton('Confirm','confirm',{disabled:storeBusy}));confirm.append(p,row);if(pendingStore.type==='rehome')sum.prepend(confirm);}
+ if(pendingStore){const p=document.createElement('p');p.textContent=pendingStore.type==='rehome'?'Put '+(looks[trial.adopted[0]]?.name||speciesNames[trial.adopted[0]])+' up for adoption? Another competitor can adopt them. Your accessories stay with you; there is no refund.':pendingStore.type==='adopt'?'Adopt '+(pendingStore.resident.appearance.name||speciesNames[pendingStore.resident.species])+' for '+(pendingStore.resident.price??25)+' snowballs?':'Buy '+variantName(pendingStore.prop,pendingStore.value,pendingStore.colour)+' for '+pendingStore.price+' snowballs?';const row=document.createElement('div');row.className='row';row.append(storeButton('Cancel','cancel'),storeButton('Confirm','confirm',{disabled:storeBusy}));confirm.append(p,row);if(pendingStore.type==='rehome')sum.prepend(confirm);}
  $('#store-message').textContent=storeMessage;
 }
 let meetingFeedback='',nextExcitement=2.5,meetingCycle=0,lastRestUI=null,pendingWakeInteraction=null;
@@ -1120,7 +634,7 @@ async function connectedAction(act,b){
  if(act==='all'){selectedResident=null;pendingStore=null;return renderStore();}
  if(act==='resident'){const r=residents.find(r=>r.id===b.dataset.value);if(r){selectedResident=r;meetingFeedback='';meetingCycle=0;nextExcitement=1.7;selectSpecies(r.species);window.scrollTo(0,0);}return;}
  if(act==='cancel'){pendingStore=null;return renderStore();}
- if(act==='adopt'&&selectedResident&&!trial.adopted.length&&trial.balance>=(selectedResident.price??20)){pendingStore={type:'adopt',resident:selectedResident};return renderStore();}
+ if(act==='adopt'&&selectedResident&&!trial.adopted.length&&trial.balance>=(selectedResident.price??25)){pendingStore={type:'adopt',resident:selectedResident};return renderStore();}
  if(act==='rehome'&&companionId&&trial.adopted.length){pendingStore={type:'rehome',id:companionId};return renderStore();}
  if(act==='buy'){const item=stock.find(([p,v])=>p===b.dataset.prop&&v===b.dataset.value),colour=b.dataset.colour;if(item&&variantColours(item[0],item[1]).includes(colour)&&!variantOwn(item[0],item[1],colour)&&trial.balance>=item[2])pendingStore={type:'buy',prop:item[0],value:item[1],colour,price:item[2]};return renderStore();}
  if(act==='wear'){equipVariant(b.dataset.prop,b.dataset.value,b.dataset.colour);storeMessage='Item equipped.';return renderStore();}
@@ -1207,9 +721,9 @@ if(storeMode){
  $('#store-trial').onclick=e=>{const b=e.target.closest('[data-store-action]');if(b){storeAction(b.dataset.storeAction,b);if(pendingStore){$('#store-confirm').scrollIntoView({block:'nearest'});$('#store-confirm [data-store-action=confirm]').focus({preventScroll:true});}}};
 }
 
-const blankLook=()=>({name:'',size:'regular',manual:null,eyeMode:'both',eyeL:'natural',eyeR:'natural',lashes:'off',ears:'regular',eyewear:'none',glassesColor:'black',coat:'natural',texture:'natural',neck:storeMode?'none':'bell',collar:'red',dress:'none',dressColor:'red',bodywear:'none',bodyColor:'green'});
+const blankLook=()=>({name:'',size:'regular',manual:null,eyeMode:'both',eyeL:'natural',eyeR:'natural',lashes:'off',ears:'regular',eyewear:'none',glassesColor:'black',coat:'natural',texture:'natural',neck:storeMode?'none':'bell',collar:'red',dress:'none',dressColor:'red',bodywear:'none',bodyColor:'green',...(toyEnabled?{ballSkin:'classic'}:{})});
 const looks=Object.fromEntries(Object.keys(defaultSizes).map(k=>[k,blankLook()]));
-try{const saved=connectedMode?{}:JSON.parse(localStorage.getItem(looksKey)||'{}');for(const k in looks){if(saved[k]&&typeof saved[k]==='object'){for(const p in looks[k])if(typeof saved[k][p]===typeof looks[k][p])looks[k][p]=saved[k][p];if(!saved[k].eyeMode&&looks[k].eyeL!==looks[k].eyeR)looks[k].eyeMode='individual';if(Number.isFinite(saved[k].manual))looks[k].manual=Math.max(15,Math.min(110,saved[k].manual));}}}catch{}
+try{const saved=connectedMode||ballPreviewMode?{}:JSON.parse(localStorage.getItem(looksKey)||'{}');for(const k in looks){if(saved[k]&&typeof saved[k]==='object'){for(const p in looks[k])if(typeof saved[k][p]===typeof looks[k][p])looks[k][p]=saved[k][p];if(!saved[k].eyeMode&&looks[k].eyeL!==looks[k].eyeR)looks[k].eyeMode='individual';if(Number.isFinite(saved[k].manual))looks[k].manual=Math.max(15,Math.min(110,saved[k].manual));}}}catch{}
 
 const hatMotion={key:'',time:0,px:0,py:0,rot:0,vx:0,vy:0,x:0,y:0,dx:0,dy:0};
 function hatDynamics(key,matrix,soft){
@@ -1233,7 +747,7 @@ function validateCompanionName(value){
  return name;
 }
 function saveLooks(){
- if(guestMode)return;
+ if(guestMode||ballPreviewMode)return;
  if(connectedMode){
   if(!storeReady||!storeAdopted(species)||storeTab==='adopt')return;
   const key=species,appearance=JSON.parse(JSON.stringify(looks[species]));
@@ -1242,18 +756,19 @@ function saveLooks(){
  try{localStorage.setItem(looksKey,JSON.stringify(looks));}catch{}
 }
 function updateCollarToggle(){festive=look().neck!=='none';scarf.visible=festive;$('#festive').setAttribute('aria-pressed',festive);$('#festive').textContent=festive?'Remove collar':'Add collar';}
-function setLook(prop,value){if(guestMode)return;if(connectedMode&&(!storeReady||storeBusy||!careFields.has(prop)||storeTab==='adopt'))return;if(storeMode&&(!storeAdopted(species)||(['neck','dress','eyewear','bodywear'].includes(prop)&&!storeOwned(prop,value))))return;const c=look();if(prop==='eyeMode'){c.eyeMode=value;if(value==='both')c.eyeR=c.eyeL;}else if(prop==='eyeBoth'){c.eyeL=c.eyeR=value;}else{c[prop]=value;if((prop==='eyeL'||prop==='eyeR')&&c.eyeMode==='both')c.eyeL=c.eyeR=value;}if(prop==='size'){c.manual=null;applyPetSize(Math.max(15,Math.min(110,Math.round(defaultSizes[species]*sizePresets[value]*4)/4)));}if(prop==='neck')updateCollarToggle();if(artMode!=='2d')setArtwork('2d');saveLooks();renderCustomiser();}
+function setLook(prop,value){if(guestMode)return;if(connectedMode&&(!storeReady||storeBusy||!careFields.has(prop)||storeTab==='adopt'))return;if(storeMode&&(!storeAdopted(species)||(['neck','dress','eyewear','bodywear'].includes(prop)&&!storeOwned(prop,value))))return;if(prop==='ballSkin'&&(!toyEnabled||!window.ElfToyBalls.byKey[value]||(value!=='classic'&&!trial.owned.includes('toy:'+value+':fixed'))))return;const c=look();if(prop==='eyeMode'){c.eyeMode=value;if(value==='both')c.eyeR=c.eyeL;}else if(prop==='eyeBoth'){c.eyeL=c.eyeR=value;}else{c[prop]=value;if((prop==='eyeL'||prop==='eyeR')&&c.eyeMode==='both')c.eyeL=c.eyeR=value;}if(prop==='size'){c.manual=null;applyPetSize(Math.max(15,Math.min(110,Math.round(defaultSizes[species]*sizePresets[value]*4)/4)));}if(prop==='neck')updateCollarToggle();if(artMode!=='2d')setArtwork('2d');saveLooks();renderCustomiser();}
 function renderCustomiser(){if(guestMode){$('#customiser').hidden=true;return;}const c=look();if(document.activeElement!==$('#companion-name'))$('#companion-name').value=c.name||'';const groups=[],g=(label,prop,choices)=>groups.push({label,prop,choices}),options=(keys,colors)=>keys.map(k=>[k,label(k),colors?.[k]?.[1]]);
  if(!connectedMode&&customTab==='body')g('Size','size',options(Object.keys(sizePresets)));
- if(!connectedMode&&customTab==='face'){const eo=options(Object.keys(eyeOptions),eyeOptions);g('Eye colours','eyeMode',[['both','Both eyes'],['individual','Individual eyes']]);if(c.eyeMode==='both')g('Eye colour','eyeBoth',eo);else{g('Left eye','eyeL',eo);g('Right eye','eyeR',eo);}g('Eyelashes','lashes',[['off','No eyelashes'],['on','Eyelashes']]);if(!isBird())g('Ear size','ears',options(['small','regular','large']));g('Eyewear','eyewear',[['none','None'],['round','Round glasses'],['square','Square glasses'],['sunglasses','Sunglasses']]);if(!connectedMode&&c.eyewear!=='none')g('Frame colour','glassesColor',[['black','Black','#303541'],...options(Object.keys(collarColors),collarColors)]);}
+ if(!connectedMode&&customTab==='face'){const eo=options(Object.keys(eyeOptions),eyeOptions);g('Eye colours','eyeMode',[['both','Both eyes'],['individual','Individual eyes']]);if(c.eyeMode==='both')g('Eye colour','eyeBoth',eo);else{g('Left eye','eyeL',eo);g('Right eye','eyeR',eo);}g('Eyelashes','lashes',[['off','No eyelashes'],['on','Eyelashes']]);if(!isBird())g('Ear size','ears',options(['small','regular','large']));g('Eyewear','eyewear',[['none','None'],['round','Round glasses'],['square','Square glasses'],['sunglasses','Sunglasses'],...approvedArt.items.filter(i=>i.prop==='eyewear').map(i=>[i.id,i.name])]);if(!connectedMode&&c.eyewear!=='none'&&!approvedArt.fixed('eyewear',c.eyewear))g('Frame colour','glassesColor',[['black','Black','#303541'],...options(Object.keys(collarColors),collarColors)]);}
+ if(toyEnabled&&customTab==='toys')g('Ball','ballSkin',window.ElfToyBalls.balls.filter(b=>b.key==='classic'||trial.owned.includes(b.id)).map(b=>[b.key,b.name]));
  if(customTab==='coat'){if(!connectedMode)g(isBird()?'Feather colour':'Fur colour','coat',species==='polar'?Object.keys(polarWhitePalettes).map((k,i)=>[k,['Natural white','Snow white','Soft silver','Silver white','Frost white'][i],polarWhitePalettes[k][1]]):options(['natural',...coatChoices[species]],coatPalettes));g(connectedMode?'Grooming':isBird()?'Feather style':'Fur style','texture',isBird()?[['natural','Natural'],['neat','Smooth'],['fluffy','Fluffed']]:[['natural','Natural'],['neat','Neat'],['fluffy','Fluffy'],['shaggy','Shaggy']]);}
- if(customTab==='neck'){g('Neckwear','neck',options(['none','bell','plain','star','bow','scarf','tie']));if(!connectedMode&&c.neck!=='none')g('Colour','collar',options(Object.keys(collarColors),collarColors));}
- if(customTab==='dress'){if(connectedMode){g('Eyewear','eyewear',[['none','None'],['round','Round glasses'],['square','Square glasses'],['sunglasses','Sunglasses']]);if(!connectedMode&&c.eyewear!=='none')g('Frame colour','glassesColor',[['black','Black','#303541'],...options(Object.keys(collarColors),collarColors)]);}g('Accessories','dress',options(clothingOptions[species]));if(!['deer','hare'].includes(species)){g('Bodywear','bodywear',options(['none',isBird()?'jumper':'coat']));if(!connectedMode&&c.bodywear!=='none')g('Bodywear colour','bodyColor',options(Object.keys(collarColors),collarColors));}if(!connectedMode&&['santa','beanie','bobble','headbow'].includes(c.dress))g('Colour','dressColor',options(Object.keys(collarColors),collarColors));}
+ if(customTab==='neck'){g('Neckwear','neck',options(['none','bell','plain','star','bow','scarf','tie','heart','moon','snowflake','medal','bandana',"hollyTag","pawTag","candyTag","giftTag","treeTag","bellDuo","crystalTag","gemTag","cookieTag","ribbonTag","flowerTag","crownTag","compassTag","knitScarf","tartanBandana"]));if(!connectedMode&&c.neck!=='none')g('Colour','collar',options(Object.keys(collarColors),collarColors));}
+ if(customTab==='dress'){if(connectedMode){g('Eyewear','eyewear',[['none','None'],['round','Round glasses'],['square','Square glasses'],['sunglasses','Sunglasses'],...approvedArt.items.filter(i=>i.prop==='eyewear').map(i=>[i.id,i.name])]);if(!connectedMode&&c.eyewear!=='none'&&!approvedArt.fixed('eyewear',c.eyewear))g('Frame colour','glassesColor',[['black','Black','#303541'],...options(Object.keys(collarColors),collarColors)]);}g('Accessories','dress',options(clothingOptions[species]));{g('Coats','bodywear',[['none','None'],...['jumper','coat',...clothingDesigns.map(d=>d[0])].map(v=>[v,stockName('bodywear',v)])]);if(!connectedMode&&c.bodywear!=='none'&&!isSharedCoat(c.bodywear))g('Coat colour','bodyColor',options(Object.keys(collarColors),collarColors));}if(!connectedMode&&['santa','beanie','bobble','headbow'].includes(c.dress))g('Colour','dressColor',options(Object.keys(collarColors),collarColors));}
  const target=$('#custom-options');target.replaceChildren();
  if(careMode){
   if(!groups.some(g=>g.prop===careGroup)){careGroup=groups[0]?.prop||'';carePage=0;}
   const group=groups.find(g=>g.prop===careGroup);
-  if(groups.length){const row=document.createElement('div');row.className='care-group-picker';row.setAttribute('aria-label','Wardrobe category');const labels={neck:'Neckwear',collar:'Colour',dress:'Headwear',dressColor:'Hat colour',bodywear:'Clothing',bodyColor:'Clothing colour',eyewear:'Eyewear',glassesColor:'Frame colour',texture:'Grooming'};for(const g of groups){const b=document.createElement('button');b.type='button';b.textContent=labels[g.prop]||g.label;b.setAttribute('aria-pressed',String(g.prop===careGroup));b.onclick=()=>{careGroup=g.prop;carePage=0;renderCustomiser();};row.append(b);}target.append(row);}
+  if(groups.length){const row=document.createElement('div');row.className='care-group-picker';row.setAttribute('aria-label','Wardrobe category');const labels={neck:'Neckwear',collar:'Colour',dress:'Headwear',dressColor:'Hat colour',bodywear:'Coats',bodyColor:'Coat colour',eyewear:'Eyewear',glassesColor:'Frame colour',texture:'Grooming'};for(const g of groups){const b=document.createElement('button');b.type='button';b.textContent=labels[g.prop]||g.label;b.setAttribute('aria-pressed',String(g.prop===careGroup));b.onclick=()=>{careGroup=g.prop;carePage=0;renderCustomiser();};row.append(b);}target.append(row);}
   if(group){
    const wearable=['neck','dress','eyewear','bodywear'].includes(group.prop);
    const choices=wearable?group.choices.filter(([value])=>value!=='none'&&compatible(group.prop,value,species)).flatMap(([value])=>variantColours(group.prop,value).filter(colour=>variantOwn(group.prop,value,colour)).map(colour=>[value,variantName(group.prop,value,colour),null,colour])):group.choices;
@@ -1263,6 +778,7 @@ function renderCustomiser(){if(guestMode){$('#customiser').hidden=true;return;}c
    const grid=document.createElement('div');grid.className='care-choices';
    function tile(value,txt,col,colour){const b=document.createElement('button');b.type='button';b.className='care-tile';b.dataset.look=group.prop;b.dataset.value=value;if(wearable)b.dataset.variant=colour||'fixed';b.setAttribute('aria-pressed',String(wearable?(value==='none'?c[group.prop]==='none':variantWorn(group.prop,value,colour)):c[group.prop]===value));b.setAttribute('aria-label',txt);const art=document.createElement('div');art.className='care-art';
     if(value==='none'){art.innerHTML='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M10 10 30 30" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"/></svg>';}
+    else if(group.prop==='ballSkin'){window.ElfToyBalls.art(art,value);}
     else if(col){const sw=document.createElement('i');sw.className='swatch';sw.style.background=col;art.append(sw);}
     else{const src=wearable?accessoryThumb(group.prop,value,species,colour):thumb(species,{...c,[group.prop]:value},'care-groom-awake:'+species+':'+JSON.stringify({...c,[group.prop]:value}));if(src){const img=document.createElement('img');img.alt='';img.src=src;art.append(img);}}
     const label=document.createElement('span');label.textContent=txt;b.append(art,label);return b;}
@@ -1275,7 +791,7 @@ function renderCustomiser(){if(guestMode){$('#customiser').hidden=true;return;}c
    carousel.append(prev,grid,next);target.append(carousel);
   }
  }else for(const group of groups){const d=document.createElement('div');d.className='custom-group';const l=document.createElement('div');l.className='custom-label';l.textContent=group.label;const row=document.createElement('div');row.className='custom-choices';for(const [value,text,col] of group.choices){if(storeMode&&['neck','dress','eyewear','bodywear'].includes(group.prop)&&!storeOwned(group.prop,value))continue;const b=document.createElement('button');b.dataset.look=group.prop;b.dataset.value=value;b.setAttribute('aria-pressed',String((group.prop==='eyeBoth'?c.eyeL:c[group.prop])===value&&!(group.prop==='size'&&c.manual!==null)));if(col){const i=document.createElement('i');i.className='swatch';i.style.background=col;b.append(i);}b.append(document.createTextNode(text));row.append(b);}d.append(l,row);target.append(d);}document.querySelectorAll('[data-tab]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.tab===customTab)));}
-$('#custom-tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b&&(!connectedMode||['coat','neck','dress'].includes(b.dataset.tab))){customTab=b.dataset.tab;careGroup='';carePage=0;renderCustomiser();}};
+$('#custom-tabs').onclick=e=>{const b=e.target.closest('[data-tab]');if(b&&(!connectedMode||['coat','neck','dress',...(toyEnabled?['toys']:[])].includes(b.dataset.tab))){customTab=b.dataset.tab;careGroup='';carePage=0;renderCustomiser();}};
 $('#custom-options').onclick=e=>{const b=e.target.closest('[data-look]');if(b){if(connectedMode&&b.dataset.variant)equipVariant(b.dataset.look,b.dataset.value,b.dataset.variant);else setLook(b.dataset.look,b.dataset.value);}};
 $('#companion-name').oninput=e=>{if(connectedMode)return;look().name=e.target.value.slice(0,16);if(!connectedMode)saveLooks();};$('#companion-name').onchange=e=>{if(connectedMode)return;look().name=e.target.value.trim().slice(0,16);e.target.value=look().name;saveLooks();};
 $('#reset-look').onclick=()=>{if(connectedMode)return;const name=look().name;looks[species]=blankLook();looks[species].name=name;applyPetSize(defaultSizes[species]);updateCollarToggle();saveLooks();renderCustomiser();};
@@ -1337,7 +853,7 @@ if(playMotion&&!isBird())for(const side of ['L','R']){const a=B['FrontUpperLeg_'
 // Lower the body while keeping every original leg bone and foot anchor intact.
 const jumpDrop=playMotion&&!isBird()?playMotion.jumpCrouch*Math.min(5.5*ps,Math.min(...Object.values(playFrontFeet).map(r=>Math.hypot(r.paw.x-r.root.x,r.paw.y-r.root.y)))*.17):0;
 if(jumpDrop)for(const n of boneNames){if(B[n]&&n!=='Root'&&!n.includes('Leg'))B[n].y+=jumpDrop;}
-// Fetch: lower the muzzle to the landed ball, then lift, shake and toss it.
+// Fetch: lower the muzzle early to intercept the continuously bouncing ball.
 if(playMotion&&!isBird()){
  const m=playMotion,headY=B.Head.y*.52+((B.Ear_L.y+B.Ear_R.y)*.5)*.48;
  const dipY=Math.max(0,groundY-36*ps-headY)*m.dip;
@@ -1511,22 +1027,85 @@ function joinedLegFill(a,k,foot,colors,lo,hi,lower,tip,r){
 }
 const neckColors=collarColors[custom.collar]||collarColors.red,dressColors=collarColors[custom.dressColor]||collarColors.red;
 function collarGradient(y0,y1,base){return grad(y0,y1,custom.collar==='red'?base:neckColors);}
+const premiumPetArt={"globe":{"palette":["#82cbdc","#c4eaf6","#f8ffff","#477b9b"],"layers":[["M-23 -9a23 23 0 1 0 46 0a23 23 0 1 0 -46 0Z",0,1],["M-20 0Q0 -5 20 0L17 9Q0 15 -17 9Z",2,1],["M0 -27L-13 -9H-7L-18 7H18L7 -9H13Z",3,1],["M0.00 -33.00 L1.18 -29.62 L4.76 -29.55 L1.90 -27.38 L2.94 -23.95 L0.00 -26.00 L-2.94 -23.95 L-1.90 -27.38 L-4.76 -29.55 L-1.18 -29.62Z",1,1],["M-19 12H19Q22 12 22 15V19Q22 22 19 22H-19Q-22 22 -22 19V15Q-22 12 -19 12Z",3,1],["M-19 15H19M-17 20H17",2,0],["M-17 -18Q-12 -28 -4 -29",2,0],["M-15.7 -4a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0Z",2,0],["M-8.7 -8a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0Z",2,0],["M9.3 -12a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0Z",2,0],["M14.3 -16a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0Z",2,0]]},"drum":{"palette":["#c6384d","#e7bc69","#fff0d6","#2b8058"],"layers":[["M-16 -17H16Q22 -17 22 -11V10Q22 16 16 16H-16Q-22 16 -22 10V-11Q-22 -17 -16 -17Z",0,1],["M-22 -17a22 7 0 1 0 44 0a22 7 0 1 0 -44 0Z",2,1],["M-22 16a22 5 0 1 0 44 0a22 5 0 1 0 -44 0Z",1,1],["M-20 -12L-10 12 0 -12 10 12 20 -12",1,0],["M-20 -32L9 -8L12 -12 -17 -36Z M18 -34L-8 -8L-12 -12 14 -38Z",1,1]]},"bear":{"palette":["#ad7546","#e3b17d","#fff0d0","#735038"],"layers":[["M-16 9a16 18 0 1 0 32 0a16 18 0 1 0 -32 0Z",0,1],["M-20 -22a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z",0,1],["M4 -22a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z",0,1],["M-16 -22a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z",1,0],["M8 -22a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z",1,0],["M-18 -12a18 18 0 1 0 36 0a18 18 0 1 0 -36 0Z",0,1],["M-10 -5a10 7 0 1 0 20 0a10 7 0 1 0 -20 0Z",1,1],["M-8 -14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z",3,1],["M4 -14a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z",3,1],["M-3 -8a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",3,1],["M-6 -2Q0 4 6 -2",3,0],["M-20 20a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z",0,1],["M4 20a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z",0,1],["M0 4L-10 -2V10L0 4 10 -2V10Z",2,1]]},"cracker":{"palette":["#c6384d","#e7bc69","#fff0d6","#2b8058"],"layers":[["M-15 -19L-26 -31 -27 -10 -15 -13L15 13 27 10 26 31 15 19Z",1,1],["M-19 -18L-10 -25 19 18 10 25Z",0,1],["M-12 -21L-5 -12M5 12L12 21",2,0],["M0.00 -8.00 L1.76 -2.43 L7.61 -2.47 L2.85 0.93 L4.70 6.47 L0.00 3.00 L-4.70 6.47 L-2.85 0.93 L-7.61 -2.47 L-1.76 -2.43Z",1,1]]},"book":{"palette":["#338464","#d5b65f","#ffefd7","#bc3b4b"],"layers":[["M-25 -22Q-12 -26 0 -20Q12 -26 25 -22V23Q12 19 0 25Q-12 19 -25 23Z",0,1],["M-21 -19Q-9 -22 0 -16Q9 -22 21 -19V18Q9 15 0 21Q-9 15 -21 18Z",2,1],["M0 -16V21M-17 -9H-4M4 -9H17M-17 -3H-4M4 -3H17M-17 3H-4M4 3H17",3,0],["M0.00 4.00 L1.18 8.38 L5.71 8.15 L1.90 10.62 L3.53 14.85 L0.00 12.00 L-3.53 14.85 L-1.90 10.62 L-5.71 8.15 L-1.18 8.38Z",1,1]]},"lolly":{"palette":["#82cbdc","#c4eaf6","#f8ffff","#477b9b"],"layers":[["M-1 9H1Q4 9 4 12V28Q4 31 1 31H-1Q-4 31 -4 28V12Q-4 9 -1 9Z",3,1],["M-3 -30H3Q15 -30 15 -18V4Q15 16 3 16H-3Q-15 16 -15 4V-18Q-15 -30 -3 -30Z",0,1],["M-13 -8H13V5H-13Z",1,0],["M-9 -23V-14",2,0],["M3 -18a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z",2,0]]},"mistletoe":{"palette":["#338464","#d5b65f","#ffefd7","#bc3b4b"],"layers":[["M-3 26L0 -23 3 26Z",1,1],["M0 -16Q-24 -42 -22 -20Q-15 -10 0 -16Z",0,1],["M0 -1Q-24 -27 -22 -5Q-15 5 0 -1Z",0,1],["M0 11Q-24 -15 -22 7Q-15 17 0 11Z",0,1],["M0 -16Q24 -42 22 -20Q15 -10 0 -16Z",0,1],["M0 -1Q24 -27 22 -5Q15 5 0 -1Z",0,1],["M0 11Q24 -15 22 7Q15 17 0 11Z",0,1],["M-11 -4a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z",2,1],["M-4 -1a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z",2,1],["M3 2a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z",2,1],["M0 18L-13 10V25L0 18 13 10V25Z",3,1]]},"basket":{"palette":["#ad7546","#e3b17d","#fff0d0","#735038"],"layers":[["M-18 -3Q-28 -35 0 -35Q28 -35 18 -3L13 -3Q22 -30 0 -30Q-22 -30 -13 -3Z",1,1],["M-15 -22H-3Q0 -22 0 -19V-3Q0 0 -3 0H-15Q-18 0 -18 -3V-19Q-18 -22 -15 -22Z",2,1],["M6 -17H16Q19 -17 19 -14V-2Q19 1 16 1H6Q3 1 3 -2V-14Q3 -17 6 -17Z",3,1],["M-25 -5H25L19 24H-19Z",0,1],["M-16 -4L-12.8 23",1,0],["M-8 -4L-6.4 23",1,0],["M0 -4L0 23",1,0],["M8 -4L6.4 23",1,0],["M16 -4L12.8 23",1,0],["M-21 -1H21",3,0],["M-21 7H21",3,0],["M-21 15H21",3,0]]},"nutcracker":{"palette":["#c6384d","#e7bc69","#fff0d6","#2b8058"],"layers":[["M-12 -30H12Q15 -30 15 -27V-17Q15 -14 12 -14H-12Q-15 -14 -15 -17V-27Q-15 -30 -12 -30Z",3,1],["M-10 -14H10Q13 -14 13 -11V1Q13 4 10 4H-10Q-13 4 -13 1V-11Q-13 -14 -10 -14Z",2,1],["M-14 4H14Q17 4 17 7V22Q17 25 14 25H-14Q-17 25 -17 22V7Q-17 4 -14 4Z",0,1],["M-10 24H-5Q-2 24 -2 27V33Q-2 36 -5 36H-10Q-13 36 -13 33V27Q-13 24 -10 24Z",3,1],["M5 24H10Q13 24 13 27V33Q13 36 10 36H5Q2 36 2 33V27Q2 24 5 24Z",3,1],["M-16 -28H16V-23H-16ZM-15 8H15V12H-15ZM-15 18H15V21H-15Z",1,1],["M-7 -8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z",3,1],["M3 -8a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z",3,1],["M-9 -2H9V4H-9Z",1,1],["M0 8V24",2,0]]},"bauble":{"palette":["#c6384d","#e7bc69","#fff0d6","#2b8058"],"layers":[["M-23 2a23 23 0 1 0 46 0a23 23 0 1 0 -46 0Z",0,1],["M-4 -26H4Q7 -26 7 -23V-20Q7 -17 4 -17H-4Q-7 -17 -7 -20V-23Q-7 -26 -4 -26Z",1,1],["M-16 -6Q0 -15 16 -6M-19 9Q0 18 19 9",1,0],["M0.00 -9.00 L2.50 -2.33 L9.53 -3.50 L5.00 2.00 L9.53 7.50 L2.50 6.33 L0.00 13.00 L-2.50 6.33 L-9.53 7.50 L-5.00 2.00 L-9.53 -3.50 L-2.50 -2.33Z",2,1],["M-15 -10Q-11 -18 -5 -18",2,0]]},"gingerhouse":{"palette":["#ad7546","#e3b17d","#fff0d0","#735038"],"layers":[["M-22 -5L0 -29 22 -5V25H-22Z",0,1],["M-29 -6L0 -35 29 -6 24 0 0 -24 -24 0Z",2,1],["M-3 5H3Q8 5 8 10V20Q8 25 3 25H-3Q-8 25 -8 20V10Q-8 5 -3 5Z",3,1],["M-16 0H-13Q-10 0 -10 3V6Q-10 9 -13 9H-16Q-19 9 -19 6V3Q-19 0 -16 0Z",1,1],["M13 0H16Q19 0 19 3V6Q19 9 16 9H13Q10 9 10 6V3Q10 0 13 0Z",1,1],["M-21.8 -4a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0Z",1,1],["M-12.8 -12a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0Z",2,1],["M-2.8 -22a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0Z",1,1],["M7.2 -12a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0Z",2,1],["M16.2 -4a2.8 2.8 0 1 0 5.6 0a2.8 2.8 0 1 0 -5.6 0Z",1,1]]},"peppermint":{"palette":["#c6384d","#e7bc69","#fff0d6","#2b8058"],"layers":[["M-1 5H1Q4 5 4 8V28Q4 31 1 31H-1Q-4 31 -4 28V8Q-4 5 -1 5Z",1,1],["M-23 -12a23 23 0 1 0 46 0a23 23 0 1 0 -46 0Z",2,1],["M0 -12Q9 -12 21.316073277634185 -6.557112896400495L17.513843568079228 1.3141009261928698Q6.118737498275908 -6.846258502098472 0 -12Z",0,1],["M0 -12Q4.500000000000001 -4.205771365940053 5.94435813716922 9.181704519161578L-2.7734278465933353 9.824483910959742Q-1.4039023125828338 -4.124147138453857 0 -12Z",0,1],["M0 -12Q-4.499999999999998 -4.205771365940052 -15.371715140464962 3.73881741556208L-20.28727141467256 -3.4896170152331223Q-7.522639810858741 -9.277888636355382 0 -12Z",0,1],["M0 -12Q-9 -11.999999999999998 -21.316073277634185 -17.442887103599503L-17.51384356807923 -25.314100926192868Q-6.118737498275907 -17.153741497901528 0 -12Z",0,1],["M0 -12Q-4.5000000000000036 -19.794228634059944 -5.944358137169227 -33.18170451916158L2.773427846593333 -33.82448391095974Q1.403902312582833 -19.875852861546143 0 -12Z",0,1],["M0 -12Q4.500000000000001 -19.794228634059948 15.371715140464968 -27.738817415562075L20.287271414672567 -20.510382984766864Q7.522639810858744 -14.722111363644613 0 -12Z",0,1]]},"wreath":{"palette":["#338464","#d5b65f","#ffefd7","#bc3b4b"],"layers":[["M-25 0a25 25 0 1 0 50 0a25 25 0 1 0 -50 0ZM-14 0a14 14 0 1 1 28 0a14 14 0 1 1 -28 0Z",0,1],["M17 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",3,1],["M14.320508075688775 9.999999999999998a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",1,1],["M7.000000000000002 17.32050807568877a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",1,1],["M-2.9999999999999987 20a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",3,1],["M-12.999999999999996 17.320508075688775a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",1,1],["M-20.320508075688775 9.999999999999998a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",1,1],["M-23 2.4492935982947065e-15a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",3,1],["M-20.320508075688778 -9.999999999999995a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",1,1],["M-13.000000000000009 -17.320508075688767a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",1,1],["M-3.0000000000000036 -20a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",3,1],["M7.000000000000002 -17.32050807568877a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",1,1],["M14.320508075688767 -10.000000000000009a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",1,1],["M0 17L-12 11V27L0 21 12 27V11Z",3,1]]},"train":{"palette":["#c6384d","#e7bc69","#fff0d6","#2b8058"],"layers":[["M-21 -10H21Q24 -10 24 -7V13Q24 16 21 16H-21Q-24 16 -24 13V-7Q-24 -10 -21 -10Z",0,1],["M3 -26H16Q19 -26 19 -23V-3Q19 0 16 0H3Q0 0 0 -3V-23Q0 -26 3 -26Z",3,1],["M6 -22H13Q16 -22 16 -19V-14Q16 -11 13 -11H6Q3 -11 3 -14V-19Q3 -22 6 -22Z",2,1],["M-17 -18H-14Q-11 -18 -11 -15V-11Q-11 -8 -14 -8H-17Q-20 -8 -20 -11V-15Q-20 -18 -17 -18Z",1,1],["M-20 -23H-11Q-8 -23 -8 -20V-20Q-8 -17 -11 -17H-20Q-23 -17 -23 -20V-20Q-23 -23 -20 -23Z",1,1],["M-23 18a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z",3,1],["M-7 18a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z",3,1],["M9 18a8 8 0 1 0 16 0a8 8 0 1 0 -16 0Z",3,1],["M-23 5H23",1,0]]},"snowman":{"palette":["#82cbdc","#c4eaf6","#f8ffff","#477b9b"],"layers":[["M-20 11a20 19 0 1 0 40 0a20 19 0 1 0 -40 0Z",2,1],["M-15 -15a15 15 0 1 0 30 0a15 15 0 1 0 -30 0Z",2,1],["M-9 -37H9Q12 -37 12 -34V-26Q12 -23 9 -23H-9Q-12 -23 -12 -26V-34Q-12 -37 -9 -37Z",3,1],["M-16 -26H16Q19 -26 19 -23V-24Q19 -21 16 -21H-16Q-19 -21 -19 -24V-23Q-19 -26 -16 -26Z",3,1],["M-14 -1Q0 5 14 -1V6Q0 12 -14 6Z",1,1],["M6 4L15 18H7Z",1,1],["M-7 -17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z",3,1],["M3 -17a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z",3,1],["M0 -12L11 -9 0 -7Z",1,1],["M-2.5 11a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z",3,1],["M-2.5 21a2.5 2.5 0 1 0 5 0a2.5 2.5 0 1 0 -5 0Z",3,1]]},"penguin":{"palette":["#487ca8","#95d1e7","#f7ffff","#d6a64d"],"layers":[["M-20 3a20 28 0 1 0 40 0a20 28 0 1 0 -40 0Z",3,1],["M-14 8a14 19 0 1 0 28 0a14 19 0 1 0 -28 0Z",2,1],["M-16 -17a16 16 0 1 0 32 0a16 16 0 1 0 -32 0Z",3,1],["M-13 -14a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z",2,1],["M-1 -14a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z",2,1],["M-7 -16a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z",3,1],["M3 -16a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z",3,1],["M-5 -10H5L0 -4Z",1,1],["M-19 28a9 4 0 1 0 18 0a9 4 0 1 0 -18 0Z",1,1],["M1 28a9 4 0 1 0 18 0a9 4 0 1 0 -18 0Z",1,1]]},"letter":{"palette":["#c6384d","#e7bc69","#fff0d6","#2b8058"],"layers":[["M-22 -17H22Q25 -17 25 -14V15Q25 18 22 18H-22Q-25 18 -25 15V-14Q-25 -17 -22 -17Z",2,1],["M-24 -15L0 5 24 -15M-24 17L-9 0M24 17L9 0",3,0],["M-7 5a7 7 0 1 0 14 0a7 7 0 1 0 -14 0Z",0,1],["M0.00 1.00 L0.88 3.79 L3.80 3.76 L1.43 5.46 L2.35 8.24 L0.00 6.50 L-2.35 8.24 L-1.43 5.46 L-3.80 3.76 L-0.88 3.79Z",1,1],["M16 -12H18Q21 -12 21 -9V-6Q21 -3 18 -3H16Q13 -3 13 -6V-9Q13 -12 16 -12Z",1,1]]},"pudding":{"palette":["#ad7546","#e3b17d","#fff0d0","#735038"],"layers":[["M-24 4a24 23 0 1 0 48 0a24 23 0 1 0 -48 0Z",0,1],["M-23 -4Q0 -32 23 -4Q18 4 12 -2Q7 9 0 1Q-7 9 -12 -2Q-18 4 -23 -4Z",2,1],["M0 -17Q-21 -34 -19 -20Q-11 -13 0 -17Q21 -34 19 -20Q11 -13 0 -17Z",3,1],["M-8 -18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",1,1],["M-3 -21a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",1,1],["M2 -18a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",1,1],["M-15.7 9a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0Z",3,1],["M-7.7 17a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0Z",3,1],["M6.3 9a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0Z",3,1],["M14.3 17a1.7 1.7 0 1 0 3.4 0a1.7 1.7 0 1 0 -3.4 0Z",3,1]]},"bells":{"palette":["#d9a743","#fff0b8","#fffaf0","#946132"],"layers":[["M-3 -25Q-20 -27 -20 -8L-26 8Q-13 18 0 8L-5 -8Q-5 -23 -3 -25Z",0,1],["M3 -25Q20 -27 20 -8L26 8Q13 18 0 8L5 -8Q5 -23 3 -25Z",0,1],["M-17 13a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z",3,1],["M9 13a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z",3,1],["M0 -23L-15 -34V-17L0 -23 15 -34V-17Z",2,1],["M-18 -7L-20 4M12 -12L16 4",2,0]]},"skates":{"palette":["#82cbdc","#c4eaf6","#f8ffff","#477b9b"],"layers":[["M-20 -30H-4V-7Q12 -5 10 8H-22Z",0,1],["M2 -18H17V1Q29 2 26 15H0Z",1,1],["M-24 11H13Q16 17 10 19H-25Z",2,1],["M-2 18H28Q30 23 24 25H-3Z",2,1],["M-17 -23H-6M-17 -17H-6M-17 -11H-6M5 -12H15M5 -6H15",3,0]]},"bouquet":{"palette":["#338464","#d5b65f","#ffefd7","#bc3b4b"],"layers":[["M0 30L-17 -3H17Z",1,1],["M-28 -12a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z",3,1],["M-12 -24a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z",3,1],["M4 -12a12 12 0 1 0 24 0a12 12 0 1 0 -24 0Z",3,1],["M-16 -21.00 L-13.65 -15.24 L-7.4399999999999995 -14.78 L-12.2 -10.76 L-10.71 -4.72 L-16 -8.00 L-21.29 -4.72 L-19.8 -10.76 L-24.560000000000002 -14.78 L-18.35 -15.24Z",2,1],["M0 -33.00 L2.35 -27.24 L8.56 -26.78 L3.8 -22.76 L5.29 -16.72 L0 -20.00 L-5.29 -16.72 L-3.8 -22.76 L-8.56 -26.78 L-2.35 -27.24Z",2,1],["M16 -21.00 L18.35 -15.24 L24.560000000000002 -14.78 L19.8 -10.76 L21.29 -4.72 L16 -8.00 L10.71 -4.72 L12.2 -10.76 L7.4399999999999995 -14.78 L13.65 -15.24Z",2,1],["M-8 18L8 18",3,0]]},"rocket":{"palette":["#487ca8","#95d1e7","#f7ffff","#d6a64d"],"layers":[["M0 -36Q18 -17 16 15H-16Q-18 -17 0 -36Z",0,1],["M-16 0L-25 21 -13 16M16 0L25 21 13 16",3,1],["M-9 -10a9 9 0 1 0 18 0a9 9 0 1 0 -18 0Z",2,1],["M-5 -10a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z",3,1],["M-8 16L0 32 8 16Z",1,1],["M-12 7H12",1,0]]},"lantern":{"palette":["#d9a743","#fff0b8","#fffaf0","#946132"],"layers":[["M-11 -24Q-12 -40 0 -40Q12 -40 11 -24L7 -24Q7 -35 0 -35Q-7 -35 -7 -24Z",3,1],["M-17 -25H17Q20 -25 20 -22V-20Q20 -17 17 -17H-17Q-20 -17 -20 -20V-22Q-20 -25 -17 -25Z",0,1],["M-13 -17H13Q16 -17 16 -14V17Q16 20 13 20H-13Q-16 20 -16 17V-14Q-16 -17 -13 -17Z",2,1],["M-16 -17H16V20H-16Z M-16 -17L16 20M16 -17L-16 20",3,0],["M0 14Q-9 9 0 -6Q9 9 0 14Z",1,1],["M-17 20H17Q20 20 20 23V24Q20 27 17 27H-17Q-20 27 -20 24V23Q-20 20 -17 20Z",0,1]]},"heart":{"palette":["#dc679a","#f3c7df","#fff2e8","#aa3b68"],"layers":[["M0 23C-6 14 -32 -4 -21 -18Q-9 -30 0 -14Q9 -30 21 -18C32 -4 6 14 0 23Z",0,1],["M-17 -14Q-10 -21 -5 -14",2,0]]},"moon":{"palette":["#d9a743","#fff0b8","#fffaf0","#946132"],"layers":[["M11 -24A25 25 0 1 0 16 22Q-10 13 -10 -4Q-10 -18 11 -24Z",0,1],["M0.00 -18.00 L1.18 -13.62 L5.71 -13.85 L1.90 -11.38 L3.53 -7.15 L0.00 -10.00 L-3.53 -7.15 L-1.90 -11.38 L-5.71 -13.85 L-1.18 -13.62Z",2,1]]},"crystal":{"palette":["#82cbdc","#c4eaf6","#f8ffff","#477b9b"],"layers":[["M0 -27L8 -13 0 -4 -8 -13Z",0,1],["M0 -3L0 -23M6 -15L0 -22 -6 -15",0,0],["M2.598076211353316 -1.5000000000000004L19.918584287042087 -11.500000000000002M15.99038105676658 -2.3038475772933698L19.05255888325765 -11.000000000000002 9.990381056766577 -12.696152422706634",0,0],["M2.598076211353316 1.4999999999999993L19.91858428704209 11.499999999999995M9.990381056766582 12.696152422706628L19.052558883257653 10.999999999999995 15.990381056766578 2.3038475772933644",0,0],["M3.6739403974420594e-16 3L2.8166876380389124e-15 23M-5.999999999999998 15L2.6942229581241772e-15 22 6.000000000000002 15",0,0],["M-2.598076211353315 1.5000000000000013L-19.918584287042084 11.50000000000001M-15.99038105676658 2.303847577293377L-19.052558883257646 11.00000000000001 -9.990381056766573 12.696152422706637",0,0],["M-2.598076211353316 -1.5000000000000004L-19.918584287042087 -11.500000000000002M-9.990381056766577 -12.696152422706634L-19.05255888325765 -11.000000000000002 -15.99038105676658 -2.3038475772933698",0,0],["M-5 0a5 5 0 1 0 10 0a5 5 0 1 0 -10 0Z",2,1]]},"medal":{"palette":["#d9a743","#fff0b8","#fffaf0","#946132"],"layers":[["M-12 -30H12L4 -8H-4Z",3,1],["M-18 7a18 18 0 1 0 36 0a18 18 0 1 0 -36 0Z",0,1],["M-14 7a14 14 0 1 0 28 0a14 14 0 1 0 -28 0Z",1,1],["M0.00 -5.00 L2.94 2.95 L11.41 3.29 L4.76 8.55 L7.05 16.71 L0.00 12.00 L-7.05 16.71 L-4.76 8.55 L-11.41 3.29 L-2.94 2.95Z",0,1]]},"bandana":{"palette":["#c6384d","#e7bc69","#fff0d6","#2b8058"],"layers":[["M-26 -20Q0 -10 26 -20L17 6 0 30 -17 6Z",0,1],["M-20 -13L0 22 20 -13",2,0],["M0.00 -8.00 L1.76 -2.43 L7.61 -2.47 L2.85 0.93 L4.70 6.47 L0.00 3.00 L-4.70 6.47 L-2.85 0.93 L-7.61 -2.47 L-1.76 -2.43Z",1,1]]},"holly":{"palette":["#338464","#d5b65f","#ffefd7","#bc3b4b"],"layers":[["M0 4L-24 -18 -14 -19 -14 -29 -6 -22 0 -29 6 -12 24 -18 19 -8 26 -3 13 3 11 14Z",0,1],["M-12 4a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z",3,1],["M-3 8a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z",3,1],["M3 12a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z",3,1]]},"paw":{"palette":["#d9a743","#fff0b8","#fffaf0","#946132"],"layers":[["M-25 0a25 25 0 1 0 50 0a25 25 0 1 0 -50 0Z",0,1],["M-12 8a12 10 0 1 0 24 0a12 10 0 1 0 -24 0Z",3,1],["M-17.5 -6a4.5 6 0 1 0 9 0a4.5 6 0 1 0 -9 0Z",3,1],["M-9.5 -8a4.5 6 0 1 0 9 0a4.5 6 0 1 0 -9 0Z",3,1],["M0.5 -8a4.5 6 0 1 0 9 0a4.5 6 0 1 0 -9 0Z",3,1],["M8.5 -6a4.5 6 0 1 0 9 0a4.5 6 0 1 0 -9 0Z",3,1]]},"candy":{"palette":["#c6384d","#e7bc69","#fff0d6","#2b8058"],"layers":[["M-7 28V-11Q-7 -27 10 -27Q26 -27 26 -12L16 -10Q16 -20 10 -19Q3 -19 3 -10V28Z",2,1],["M-7 -7L3 -2V4L-7 -1Z",0,1],["M-7 5L3 10V16L-7 11Z",0,1],["M-7 17L3 22V28L-7 23Z",0,1],["M6 -27L13 -18 19 -21 12 -27Z",0,1]]},"present":{"palette":["#c6384d","#e7bc69","#fff0d6","#2b8058"],"layers":[["M-20 -15H20Q23 -15 23 -12V19Q23 22 20 22H-20Q-23 22 -23 19V-12Q-23 -15 -20 -15Z",0,1],["M-22 -19H22Q25 -19 25 -16V-14Q25 -11 22 -11H-22Q-25 -11 -25 -14V-16Q-25 -19 -22 -19Z",1,1],["M-5 -19H5V22H-5Z M-23 0H23V6H-23Z",1,1],["M0 -19Q-26 -39 -17 -25Q-10 -18 0 -19Q26 -39 17 -25Q10 -18 0 -19Z",1,1]]},"tree":{"palette":["#338464","#d5b65f","#ffefd7","#bc3b4b"],"layers":[["M0 -27L-16 -8H-9L-22 8H-12L-27 23H27L12 8H22L9 -8H16Z",0,1],["M0.00 -35.00 L1.76 -29.43 L7.61 -29.47 L2.85 -26.07 L4.70 -20.53 L0.00 -24.00 L-4.70 -20.53 L-2.85 -26.07 L-7.61 -29.47 L-1.76 -29.43Z",1,1],["M-16 8a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",3,1],["M-8 15a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",1,1],["M5 8a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",3,1],["M14 15a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",1,1]]},"gem":{"palette":["#487ca8","#95d1e7","#f7ffff","#d6a64d"],"layers":[["M0 -27L21 -10 16 15 0 28 -16 15 -21 -10Z",0,1],["M0 -27L8 -10H21L16 15 0 28 8 -10 -8 -10 -16 15 0 28Z",1,1],["M-8 -10L0 -27 8 -10 0 17Z",2,1]]},"cookie":{"palette":["#ad7546","#e3b17d","#fff0d0","#735038"],"layers":[["M-10 -17a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z",0,1],["M-8 -8L-24 2 -21 12 -8 7 -13 25 -3 29 0 16 3 29 13 25 8 7 21 12 24 2 8 -8Z",0,1],["M-5.8 -18a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0Z",2,1],["M2.2 -18a1.8 1.8 0 1 0 3.6 0a1.8 1.8 0 1 0 -3.6 0Z",2,1],["M-4 -13Q0 -9 4 -13",2,0],["M-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",1,1],["M-3 10a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",1,1]]},"rosette":{"palette":["#c6384d","#e7bc69","#fff0d6","#2b8058"],"layers":[["M0.00 -23.00 L4.40 -16.42 L11.50 -19.92 L12.02 -12.02 L19.92 -11.50 L16.42 -4.40 L23.00 0.00 L16.42 4.40 L19.92 11.50 L12.02 12.02 L11.50 19.92 L4.40 16.42 L0.00 23.00 L-4.40 16.42 L-11.50 19.92 L-12.02 12.02 L-19.92 11.50 L-16.42 4.40 L-23.00 0.00 L-16.42 -4.40 L-19.92 -11.50 L-12.02 -12.02 L-11.50 -19.92 L-4.40 -16.42Z",0,1],["M-10 12L-18 31 -6 26 0 31 7 13M10 12L18 31 6 26 0 31 -7 13",3,1],["M-15 0a15 15 0 1 0 30 0a15 15 0 1 0 -30 0Z",1,1],["M0.00 -10.00 L2.35 -3.24 L9.51 -3.09 L3.80 1.24 L5.88 8.09 L0.00 4.00 L-5.88 8.09 L-3.80 1.24 L-9.51 -3.09 L-2.35 -3.24Z",2,1]]},"flower":{"palette":["#dc679a","#f3c7df","#fff2e8","#aa3b68"],"layers":[["M4 0a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z",0,1],["M-0.10050506338833465 9.899494936611664a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z",0,1],["M-10 14a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z",0,1],["M-19.899494936611664 9.899494936611665a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z",0,1],["M-24 1.7145055188062944e-15a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z",0,1],["M-19.899494936611667 -9.899494936611664a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z",0,1],["M-10.000000000000002 -14a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z",0,1],["M-0.10050506338833642 -9.899494936611667a10 10 0 1 0 20 0a10 10 0 1 0 -20 0Z",0,1],["M-11 0a11 11 0 1 0 22 0a11 11 0 1 0 -22 0Z",1,1],["M-6 0a6 6 0 1 0 12 0a6 6 0 1 0 -12 0Z",2,1]]},"crown":{"palette":["#d9a743","#fff0b8","#fffaf0","#946132"],"layers":[["M-24 18L-28 -19 -13 -6 0 -27 13 -6 28 -19 24 18Z",0,1],["M-21 12H21Q24 12 24 15V19Q24 22 21 22H-21Q-24 22 -24 19V15Q-24 12 -21 12Z",1,1],["M-21 6a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z",2,1],["M-4 6a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z",3,1],["M13 6a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z",2,1],["M-32 -19a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z",1,1],["M-4 -27a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z",1,1],["M24 -19a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z",1,1]]},"compass":{"palette":["#d9a743","#fff0b8","#fffaf0","#946132"],"layers":[["M-25 0a25 25 0 1 0 50 0a25 25 0 1 0 -50 0Z",0,1],["M-20 0a20 20 0 1 0 40 0a20 20 0 1 0 -40 0Z",2,1],["M0.00 -18.00 L2.83 -2.83 L18.00 0.00 L2.83 2.83 L0.00 18.00 L-2.83 2.83 L-18.00 0.00 L-2.83 -2.83Z",3,1],["M0 -17L7 7 0 3 -7 7Z",0,1],["M-3 0a3 3 0 1 0 6 0a3 3 0 1 0 -6 0Z",1,1]]},"scarf":{"palette":["#c6384d","#e7bc69","#fff0d6","#2b8058"],"layers":[["M-25 -20Q0 -11 25 -20V-4Q0 6 -25 -4Z",0,1],["M7 -4H22L26 29H10Z",0,1],["M-12 -16l3 10",1,0],["M-5 -16l3 10",1,0],["M2 -16l3 10",1,0],["M9 -16l3 10",1,0],["M16 -16l3 10",1,0],["M12 -1l11 -3",2,0],["M12 6l11 -3",2,0],["M12 13l11 -3",2,0],["M12 20l11 -3",2,0]]},"tartan":{"palette":["#338464","#d5b65f","#ffefd7","#bc3b4b"],"layers":[["M-26 -20Q0 -10 26 -20L17 6 0 30 -17 6Z",0,1],["M-15 -15L10 15M-6 -13L17 6M3 -13L21 -2M-18 -2L6 -14M-11 10L20 -13M-4 20L23 -4",1,0],["M-20 -14L0 22 20 -14",2,0]]},"burst":{"palette":["#d9a743","#fff0b8","#fffaf0","#946132"],"layers":[["M0.00 -28.00 L2.85 -10.63 L14.00 -24.25 L7.78 -7.78 L24.25 -14.00 L10.63 -2.85 L28.00 0.00 L10.63 2.85 L24.25 14.00 L7.78 7.78 L14.00 24.25 L2.85 10.63 L0.00 28.00 L-2.85 10.63 L-14.00 24.25 L-7.78 7.78 L-24.25 14.00 L-10.63 2.85 L-28.00 0.00 L-10.63 -2.85 L-24.25 -14.00 L-7.78 -7.78 L-14.00 -24.25 L-2.85 -10.63Z",0,1],["M0.00 -21.00 L3.06 -7.39 L14.85 -14.85 L7.39 -3.06 L21.00 0.00 L7.39 3.06 L14.85 14.85 L3.06 7.39 L0.00 21.00 L-3.06 7.39 L-14.85 14.85 L-7.39 3.06 L-21.00 0.00 L-7.39 -3.06 L-14.85 -14.85 L-3.06 -7.39Z",1,1],["M0.00 -13.00 L2.83 -2.83 L13.00 0.00 L2.83 2.83 L0.00 13.00 L-2.83 2.83 L-13.00 0.00 L-2.83 -2.83Z",2,1],["M-4 0a4 4 0 1 0 8 0a4 4 0 1 0 -8 0Z",3,1]]},"dove":{"palette":["#82cbdc","#c4eaf6","#f8ffff","#477b9b"],"layers":[["M-27 5Q-10 -3 -4 -13Q2 -22 11 -16L25 -18 18 -9Q25 5 10 15Q-7 25 -22 12Z",2,1],["M-10 6Q-29 -9 -25 -26Q-4 -24 4 -9Q-2 3 -10 6Z",0,1],["M-23 -22Q-16 -5 -8 -5M-18 -24Q-11 -13 -4 -10",3,0],["M10 -11a2 2 0 1 0 4 0a2 2 0 1 0 -4 0Z",3,1],["M20 -8L28 -4 19 -2Z",1,1],["M22 -2L29 14",3,0]]},"finial":{"palette":["#d9a743","#fff0b8","#fffaf0","#946132"],"layers":[["M0 -30L8 -18 4 -10Q25 -1 18 10Q15 18 4 20L9 28H-9L-4 20Q-15 18 -18 10Q-25 -1 -4 -10L-8 -18Z",0,1],["M-12 -2Q0 -10 12 -2M-15 8Q0 17 15 8",1,0],["M-9 -1Q-15 4 -9 10",2,0]]}},premiumPetKeys={"heart":"heart","moon":"moon","snowflake":"crystal","medal":"medal","bandana":"bandana","hollyTag":"holly","pawTag":"paw","candyTag":"candy","giftTag":"present","treeTag":"tree","bellDuo":"bells","crystalTag":"burst","gemTag":"gem","cookieTag":"cookie","ribbonTag":"rosette","flowerTag":"flower","crownTag":"crown","compassTag":"compass","knitScarf":"scarf","tartanBandana":"tartan"};
 function charm(x,y){
+ const premium=premiumPetArt[premiumPetKeys[custom.neck]];
+ if(premium){const fabric=['bandana','knitScarf','tartanBandana'].includes(custom.neck),colors=fabric?[neckColors[1],neckColors[0], '#fff4e1',neckColors[2]]:premium.palette;
+ local(x,y,fabric?.55:.34,0,1,()=>{for(const [d,i,filled] of premium.layers){if(filled)path(d,grad(-30,32,['#fff8e8',colors[i],colors[i],'#62505a']),'#59464c',1.4);else path(d,null,colors[i],2.1);}});return;}
+
  if(custom.neck==='tie'){const len=species==='deer'?27:species==='hare'?19:23;local(x,y-2,1,.11*Math.sin(t*5)*(.3+Math.abs(wag))+(shaking?.19*shakeWave(1.8):0),1,()=>{const d='M-3 3 L3 3 L6 '+(len-6)+' L0 '+len+' L-6 '+(len-6)+'Z';path(d,grad(2,len,[neckColors[0],neckColors[1],neckColors[2]]),'#4b414b',1);ctx.save();ctx.clip(new Path2D(d));for(let j=7;j<len;j+=7){path('M-7 '+j+' L7 '+(j-5),null,'#f7e7bf',2);path('M-7 '+(j+2)+' L7 '+(j-3),null,'#31744f',1.1);}ctx.restore();path('M-5 -2 Q0 -4 5 -2 L3 5 L-3 5Z',grad(-4,5,neckColors),'#59404a',1);path('M-3 -1 Q0 0 3 -1 M-2 6 L-4 '+(len-6),null,neckColors[0],.7);path('M0 '+(len-2)+' L4 '+(len-6),null,neckColors[2],.65);});return;}
  
+
+ if(custom.neck==='heart'){local(x,y,1,0,1,()=>{path('M0 8 C-4 4 -12 -1 -9 -6 Q-5 -12 0 -5 Q5 -12 9 -6 C12 -1 4 4 0 8Z',grad(-9,8,['#ffd5d5','#d04b68']),'#8c394e',1);});return;}
+ if(custom.neck==='moon'){local(x,y,1,0,1,()=>{path('M4 -10 A10 10 0 1 0 5 9 Q-5 7 -5 -1 Q-4 -8 4 -10Z',grad(-10,9,['#fff5cd','#d5aa4e']),'#96723e',1);});return;}
+ if(custom.neck==='snowflake'){local(x,y,1,0,1,()=>{for(let i=0;i<6;i++){const a=i*Math.PI/3;local(0,0,1,a,1,()=>{path('M0 0 V-10 M0 -6 L-3 -9 M0 -6 L3 -9',null,'#dff9ff',2.3);path('M0 0 V-10',null,'#77b4cf',.6);});}ellipse(0,0,2.5,2.5,'#effaff','#78a8c1',.6);});return;}
+ if(custom.neck==='medal'){local(x,y,1,0,1,()=>{path('M-5 -10 L-1 -1 H1 L5 -10Z','#c94c5b','#85323e',1);ellipse(0,4,7,7,grad(-3,11,['#fff0a5','#c28b34']),'#91602b',1);path('M0 -1 L1 2 5 2 2 5 3 8 0 6 -3 8 -2 5 -5 2 -1 2Z','#fff0bd','#aa8136',.5);});return;}
+ if(custom.neck==='bandana'){local(x,y,1,0,1,()=>{path('M-14 -3 Q0 2 14 -3 L10 10 Q5 17 0 22 Q-8 15 -14 -3Z',grad(-3,22,neckColors),'#59404a',1);path('M-10 2 L0 16 10 2',null,'#fff4da',1.7);ellipse(0,5,2,2,'#fff4da');});return;}
  if(custom.neck==='plain'||custom.neck==='none')return;
  if(custom.neck==='star'){let d='';for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?2.8:6;d+=(i?' L':'M')+(x+Math.cos(a)*r)+' '+(y+Math.sin(a)*r);}path(d+'Z',grad(y-6,y+6,['#ffedaf','#d39c39']),'#946b32',1);return;}
  if(custom.neck==='bow'){local(x,y-1,1,0,1,()=>{path('M0 -2 Q-9 -9 -13 -6 L-12 6 Q-8 8 0 2 Q8 8 12 6 L13 -6 Q9 -9 0 -2Z',grad(-7,7,neckColors),'#59404a',1);ellipse(0,0,3,3,neckColors[1],'#59404a',.8);});return;}
  if(custom.neck==='scarf'){local(x+5,y-5,1,.08*Math.sin(t*4)+.10*wag,1,()=>{path('M-7 -3 Q0 -5 7 -3 L9 19 Q1 22 -6 19Z',grad(-5,22,neckColors),'#59404a',1);path('M-6 7 L7 6 M-6 11 L8 10 M-5 16 L8 15',null,'#fff6e4',1.2);for(let j=0;j<4;j++)path('M'+(-4+j*4)+' 19 v4',null,neckColors[2],1.4);});return;}
  ellipse(x,y,4.7,5.2,grad(y-5,y+5,['#ffe5a1','#c3923c']),'#895f32',1.05);path('M'+(x-2)+' '+(y+2)+' h4',null,'#805a31',1.05);
 }
-function drawBodywear(key){
- const item=custom.bodywear;if(!item||item==='none')return;
- const bird=key==='owl'||key==='penguin',w=bird?30:key==='polar'?27:key==='husky'?24:22,top=bird?-20:-14,bottom=bird?28:21;
- const colors=collarColors[custom.bodyColor]||collarColors.green;
+function clothingArt(){return clothingDesigns.find(d=>d[0]===custom.bodywear)||((clothingPreviewMode&&custom.bodywear!=='none')?previewClothing:null);}
+function garmentPalette(){const d=clothingArt();return d?[d[2],d[3],d[3]]:collarColors[custom.bodyColor]||collarColors.green;}
+function garmentPattern(d,w,top,bottom,bird){
+ const [,,light,dark,accent,style]=d;
+ const line=(x,y,X,Y,c,sw=1)=>path('M'+x+' '+y+' L'+X+' '+Y,null,c,sw);
+ const star=(x,y,r)=>{let p='';for(let i=0;i<10;i++){const a=i*Math.PI/5,rr=i%2?r*.43:r;p+=(i?' L':'M')+(x+Math.sin(a)*rr)+' '+(y-Math.cos(a)*rr);}path(p+'Z',accent,null);};
+ if(bird){
+ ctx.save();ctx.globalAlpha=.18;for(let x=-w;x<=w;x+=3.4)for(let y=top+3;y<bottom;y+=5)path('M'+(x-1.2)+' '+(y-1)+' q1.2 3 2.4 0',null,'#fff',.45);ctx.restore();
+ if(style==='stripe'){for(let x=-w-50;x<w+30;x+=13)line(x,top-10,x+50,bottom+10,accent,5);}
+ else if(style==='tartan'){for(let x=-w;x<w+5;x+=13){line(x,top,x,bottom,'#244b43',5);line(x+3,top,x+3,bottom,accent,.7);}for(let y=top;y<bottom;y+=13){line(-w,y,w,y,'#244b43',5);line(-w,y+3,w,y+3,accent,.7);}}
+ else if(style==='argyle'){for(let x=-w;x<w+5;x+=13){path('M'+x+' -4 l7 9 -7 9 -7 -9Z',accent,null);path('M'+(x+6)+' -4 l7 9 -7 9 -7 -9Z','#3c779c',accent,.55);}}
+ else if(style==='aurora'){for(const [y,c] of [[-4,'#76c1b4'],[1,'#b4a1e4'],[6,'#8ccfdf']])path('M-36 '+(y-4)+' Q-16 '+(y-13)+' 0 '+y+' T36 '+(y+4),null,c,3.5);star(-17,13,2);star(18,-8,2);}
+ else if(style==='pudding'){path('M-40 -26 H40 V-4 Q27 4 18 -3 Q9 7 0 -3 Q-10 7 -18 -3 Q-28 3 -40 -4Z',accent,null);for(let x=-20;x<=20;x+=10)ellipse(x,12,1.5,1.8,'#523427',null);ellipse(-3,-8,4,2,'#39724f',null);ellipse(3,-8,4,2,'#39724f',null);ellipse(0,-7,1.8,1.8,'#c64e52',null);}
+ else{for(let x=-20;x<=20;x+=10){
+ if(style==='flake'){for(let i=0;i<6;i++){const a=i*Math.PI/3;line(x,5,x+4*Math.cos(a),5+4*Math.sin(a),accent,.85);for(const b of [-1,1])line(x+2.5*Math.cos(a),5+2.5*Math.sin(a),x+2.5*Math.cos(a)+1.5*Math.cos(a+b*2.2),5+2.5*Math.sin(a)+1.5*Math.sin(a+b*2.2),accent,.65);}}
+ else if(style==='tree')path('M'+x+' -2 l-4 6 h2 l-4 5 h5 v3 h2 v-3 h5 l-4 -5 h2Z',accent,null);
+ else if(style==='ginger'){path('M'+(x-4)+' 4 q2 -5 4 0 t4 0',null,accent,1.5);ellipse(x,10,1,1,accent,null);}
+ else if(style==='stars')star(x,4,x===0?4:2.5);
+ else if(style==='heart')path('M'+x+' 8 C'+(x-8)+' 3 '+(x-4)+' 0 '+x+' 3 C'+(x+4)+' 0 '+(x+8)+' 3 '+x+' 8Z',accent,null);
+ }path('M-35 -4 Q0 0 35 -4 M-35 15 Q0 18 35 15',null,accent,1.1);}
+ for(const y of [top,bottom-5]){path('M'+(-w-4)+' '+y+' H'+(w+4)+' V'+(y+7)+' H'+(-w-4)+'Z',grad(y,y+7,[dark,light,dark]),null);for(let x=-w;x<=w;x+=2)line(x,y+.8,x,y+6,accent,.45);}
+ }else{
+ if(style==='quilt'||style==='silver')for(let x=-w-40;x<w+30;x+=10){line(x,top-8,x+55,bottom+8,dark,.65);line(x+55,top-8,x,bottom+8,dark,.65);}
+ if(style==='puffer')for(const y of [-4,5,14]){path('M'+(-w-5)+' '+(y-2)+' Q0 '+(y+2)+' '+(w+5)+' '+(y-2),null,dark,1.2);ctx.save();ctx.globalAlpha=.35;path('M'+(-w-5)+' '+y+' Q0 '+(y+4)+' '+(w+5)+' '+y,null,'#fff',.7);ctx.restore();}
+ if(style==='plaid'){for(let x=-w;x<w+5;x+=11){line(x,top,x,bottom,'#305747',4);line(x+3,top,x+3,bottom,accent,.65);}for(let y=top;y<bottom;y+=11){line(-w,y,w,y,'#305747',4);line(-w,y+3,w,y+3,accent,.65);}}
+ path('M'+(-w*.67)+' '+top+' Q0 '+(top+6)+' '+w*.67+' '+top+' L'+w*.64+' '+(top+5)+' Q0 '+(top+13)+' '+(-w*.64)+' '+(top+5)+'Z',['parka','shear','silver'].includes(style)?accent:dark,dark,.7);
+ for(const side of [-1,1]){const x=side*10;path('M'+x+' '+(top+3)+' Q'+side*(w-4)+' 1 '+side*(w-5)+' '+bottom,null,dark,.8);if(!['double','duffle'].includes(style)){path('M'+x+' 7 L'+side*(w-5)+' 7 L'+side*(w-7)+' 15 L'+x+' 15Z',light,dark,.8);line(x,8,side*(w-6),8,accent,.7);}}
+ line(0,top+5,0,bottom+2,dark,2.3);
+ if(['parka','puffer','zip','silver','quilt'].includes(style)){line(0,top+7,0,bottom,accent,.85);for(let y=top+7;y<bottom;y+=2)line(-.9,y,.9,y,dark,.45);path('M-1.6 '+(top+8)+' h3.2 v4 h-3.2Z',accent,null);}
+ else if(style==='duffle')for(const y of [-1,8,16]){path('M-6 '+y+' Q0 '+(y-4)+' 6 '+y,null,accent,1.2);path('M-3 '+(y-1.4)+' h6',null,'#e7bd7b',2.6);}
+ else if(style==='double')for(const y of [-1,8,16])for(const x of [-4,4])ellipse(x,y,1.6,1.6,accent,dark,.8);
+ else if(style==='belt'){path('M'+(-w)+' 8 H'+w+' V12 H'+(-w)+'Z',dark,null);path('M-3 7 h6 v6 h-6Z',accent,null);path('M-1.6 8.5 h3.2 v3 h-3.2Z',dark,null);}
+ else for(const y of [-1,8,16])ellipse(0,y,1.6,1.6,accent,dark,.8);
+ path('M'+(-w)+' '+(bottom-3)+' Q0 '+bottom+' '+w+' '+(bottom-3),null,style==='shear'?accent:dark,style==='shear'?5:2);
+ }
+}
+// Record the exact torso path in its original body transform, then paint after limbs.
+let clothingTorso=null;
+function captureClothingTorso(shape,w,top,bottom,fur=true){
+ if(!clothingArt()||custom.bodywear==='none')return;
+ clothingTorso={shape:fur?coatEdge(shape):shape,w,top,bottom,matrix:ctx.getTransform()};
+}
+function paintClothingTorso(){
+ if(!clothingTorso)return;
+ const {shape,w,top,bottom,matrix}=clothingTorso;clothingTorso=null;
+ const design=clothingArt();if(!design)return;
+ ctx.save();ctx.setTransform(matrix);
+ const colors=garmentPalette(),bird=species==='penguin'||species==='owl';
+ path(shape,grad(top,bottom,colors),null);
+ ctx.save();ctx.clip(new Path2D(shape));garmentPattern(design,w,top,bottom,Number(design[0].slice(1))<=10);ctx.restore();
+ path(shape,null,design[3],1.15);ctx.restore();
+}
+function drawBodywear(key,profileWidth=0){
+ const item=custom.bodywear;if(!item||item==='none'||(clothingArt()&&!accessoryOnly))return;
+ const bird=key==='owl'||key==='penguin',w=profileWidth||(bird?30:key==='polar'?27:key==='husky'?24:22),top=bird?-20:-14,bottom=bird?28:21;
+ const design=clothingArt(),colors=garmentPalette();
  const shape='M'+(-w*.68)+' '+top+' Q0 '+(top+5)+' '+(w*.68)+' '+top+' Q'+w+' '+(top+5)+' '+w+' 4 Q'+(w+1)+' '+(bottom-5)+' '+(w*.65)+' '+bottom+' Q0 '+(bottom+4)+' '+(-w*.65)+' '+bottom+' Q'+(-w-1)+' '+(bottom-5)+' '+(-w)+' 4 Q'+(-w)+' '+(top+5)+' '+(-w*.68)+' '+top+'Z';
  path(shape,grad(top,bottom,colors),'#4e5156',1.2);
- ctx.save();ctx.clip(new Path2D(shape));if(item==='jumper'){
+ ctx.save();ctx.clip(new Path2D(shape));if(design){garmentPattern(design,w,top,bottom,Number(design[0].slice(1))<=10);}else if(item==='jumper'){
  path('M'+(-w)+' -3 H'+w+' M'+(-w)+' 0 H'+w+' M'+(-w)+' '+(bottom-7)+' H'+w+' M'+(-w)+' '+(bottom-4)+' H'+w,null,'#fff8e7',1.3);
  for(let k=-w+5;k<w;k+=7)path('M'+(k-2)+' 5 l2 3 l2 -3 M'+k+' 12 l-2 2 l2 2 l2 -2 Z',null,'#fff8e7',.9);
  }else{path('M0 '+top+' V'+bottom,null,colors[2],2);for(const y of [-5,5,15])ellipse(0,y,2.3,2.3,'#f2d591','#8d6d42',.8);for(const s of [-1,1])path('M'+s*8+' 8 L'+s*(w-5)+' 8 L'+s*(w-7)+' 16 L'+s*8+' 16Z',colors[1],colors[2],.9);}
@@ -1535,7 +1114,8 @@ function drawBodywear(key){
 
 
 function drawEyewear(side=false){
- const kind=custom.eyewear;if(!kind||kind==='none')return;
+ let kind=custom.eyewear;if(!kind||kind==='none')return;
+ if(approvedArt.fixed('eyewear',kind)){if(approvedArt.draw(ctx,species,kind,side)){window.eyewearDrawn={species,kind};return;}if(!approvedArt.fits('eyewear',kind,species))return;kind='round';}
  const specs={husky:[18,-2,11.5,11.8,33],deer:[15,-6,10.6,11,28],penguin:[15,-2,11.4,11.8,31],owl:[15,-2,12,12.3,32],fox:[17.5,0,11,11.8,32],polar:[18,-4,12,12,38],hare:[17,-2,11.5,11.8,31]};
  const [x,y,rx,ry,edge]=specs[species],pal=collarColors[custom.glassesColor]||collarColors.ice;
  const frame=custom.glassesColor==='black'?'#303541':pal[2],light=custom.glassesColor==='black'?'#80878c':pal[0],tint=kind==='sunglasses'?'#283849cc':'#c9e7ef16';
@@ -1550,7 +1130,7 @@ function drawEyewear(side=false){
 }
 
 
-function hasEarHat(){return ['husky','fox','hare','polar'].includes(species)&&['santa','beanie','bobble'].includes(custom.dress);}
+function hasEarHat(){return ['husky','fox','hare','polar'].includes(species)&&(['santa','beanie','bobble'].includes(custom.dress)||approvedArt.isHat(custom.dress));}
 function drawFittedMammalKnit(type,bend,drop){
  const bear=species==='polar',fox=species==='fox',base=bear?37:fox?33:31,adjust=custom.texture==='shaggy'?1.4:custom.texture==='fluffy'?.8:0;
  const w=base+adjust,topW=w*.82,cy=bear?-29:fox?-28:-27,h=bear?25:fox?26:27;
@@ -1578,7 +1158,8 @@ function drawFittedMammalKnit(type,bend,drop){
 }
 
 function drawHeadwear(){
- const type=custom.dress;if(type==='none'||type==='lights'||type==='baubles')return;
+ let type=custom.dress;if(type==='none'||type==='lights'||type==='baubles')return;
+ if(approvedArt.fixed('dress',type)){if(approvedArt.draw(ctx,species,type))return;if(!approvedArt.fits('dress',type,species))return;type=approvedArt.get('dress',type).kind; if(type==='bow')type='headbow';}
  const bird=isBird(),bear=species==='polar';
  const top=species==='deer'?-32:species==='hare'?-32:bear?-36:bird?-32:-35;
  if(type==='holly'){local(species==='deer'?22:18,top+3,1,.2,1,()=>{path('M0 0 Q-12 -3 -10 -9 Q-5 -7 -3 -14 Q2 -8 3 -3 Q7 -10 13 -8 Q10 -3 14 1 Q6 5 0 0Z',grad(-14,3,['#8fc783','#367c4c','#235737']),'#345b40',1);ellipse(-2,0,3,3,'#d7444f','#9a3740',.8);ellipse(3,-2,3,3,'#e65d5f','#9a3740',.8);ellipse(3,4,3,3,'#b72f3f','#9a3740',.8);});return;}
@@ -1745,7 +1326,8 @@ function drawBodyCollar(x,y,unit,key,sideView=false){
   if(custom.neck==='bow')charm(0,bottom+2);
   else if(custom.neck==='tie')charm(0,bottom+1);
   else if(custom.neck==='scarf')charm(0,bottom+2);
-  else if(custom.neck==='bell'||custom.neck==='star'){
+  else if(['bandana','knitScarf','tartanBandana'].includes(custom.neck))charm(0,bottom+7);
+  else if((['bell','star'].includes(custom.neck)||!!premiumPetKeys[custom.neck])){
    ellipse(0,bottom+1.5,1.6,2,null,'#a47b3b',.9);
    pivot(0,bottom,swing*.12,()=>charm(swing,bottom+6));
   }
@@ -1775,15 +1357,14 @@ function drawSnow(x,y,unit,hx=x,hy=y-32*unit,hu=unit){
  if((activeName==='shake'||activeName==='wake_shake')&&((thumbOverride?actualHits.length:snowFadeHits.length)||snowCover>0)){ctx.save();for(let i=0;i<28;i++){const delay=(i%7)*.035,age=elapsed-delay;if(age<0||age>.95)continue;const d=i%2===0?1:-1,progress=age/.95,px=x+d*(12+age*(58+(i%5)*11))*unit,py=y-((i%6)*8+age*(36+(i%4)*9)-age*age*70)*unit;ctx.globalAlpha=(1-progress)*.9;ellipse(px,py,(1.4+i%3)*unit,(1.1+i%2)*unit,'#fff', '#a9c7d6',.45*unit);}ctx.restore();}
  if(petting){for(let i=0;i<5;i++){const age=t-.23-i*.38;if(age<0||age>1.15)continue;const s=i%2?1:-1,alpha=Math.min(1,age*7)*(1-age/1.15),px=hx+s*(35+age*15)*hu,py=hy-13*hu-age*37*hu;ctx.save();ctx.globalAlpha=alpha;local(px,py,hu*(.65+.25*(i%3)),s*.18,1,()=>{path('M0 8 C-3 4 -11 -1 -9 -6 C-7 -10 -2 -10 0 -5 C2 -10 7 -10 9 -6 C11 -1 3 4 0 8Z',grad(-10,8,['#f9b4b9','#e16b7f','#c94a63']),'#b85a6a',.85);});ctx.restore();}}
  if(sleeping&&!gardenCapture&&!fitMeasuring)drawSleepZ(ctx,w,h,hx,hy,hu,t);
- // Four-legged fetch is unchanged; birds play football-style keep-ups.
+ // Four-legged fetch intercepts the incoming ball; birds keep their original football-style keep-ups.
  if(playMotion&&!thumbOverride&&t<playMotion.q.end){
   const q=playMotion.q,r=Math.max(7,Math.min(15,10*hu)),mouth=playMouth||{x:hx,y:hy+20*hu};
   const base=groundY-r,lerp=(a,b,u)=>a+(b-a)*u,bounce=(u,n,height)=>Math.abs(Math.sin(u*Math.PI*n))*height;
-  const clamp=v=>Math.max(0,Math.min(1,v)),parkX=baseX-9*hu;
+  const clamp=v=>Math.max(0,Math.min(1,v));
   let px,py,phase;
   if(q.kind==='fetch'){
-   if(t<q.arrival){const u=t/q.arrival;phase='incoming';px=lerp(-r*1.6,parkX,u);py=base-bounce(u,2,Math.min(h*.18,52*hu))*(1-u*.45);}
-   else if(t<q.catchAt){const u=clamp((t-q.arrival)/(q.catchAt-q.arrival));phase='pickup';px=lerp(parkX,mouth.x,u);py=lerp(base,mouth.y,u);}
+   if(t<q.catchAt){const p=fetchBallPath(q,t,mouth,base,r,h,hu);phase=t<q.arrival?'incoming':'pickup';px=p.x;py=p.y;}
    else if(t<q.releaseAt){phase=t<q.shakeStart?'lift':t<q.shakeEnd?'mouth-shake':t<q.jumpStart?'hold':t<q.jumpEnd?'joy-jump':'ready-to-throw';px=mouth.x;py=mouth.y;}
    else{
     if(!playReleaseAnchor)playReleaseAnchor={x:mouth.x,y:mouth.y};
@@ -1798,9 +1379,10 @@ function drawSnow(x,y,unit,hx=x,hy=y-32*unit,hu=unit){
   const held=q.kind==='fetch'&&['lift','mouth-shake','hold','joy-jump','ready-to-throw'].includes(phase);
   ctx.save();
   if(!held)ellipse(px,base+r*.6,r*.7,r*.21,'#284b6130',null);
-  local(px,py,r/10,held?playMotion.shake*.5:t*(q.kind==='keepups'?9:15),1,()=>{ellipse(0,0,10,10,grad(-10,10,['#ffad78','#e96a4d','#ba3c43']),'#853746',.85);path('M-9 -3 Q-1 -8 8 -5 Q11 0 8 4 Q0 -1 -9 4Z','#f9e1a2','#cba451',.55);ellipse(-3,-5,2.5,1.2,'#fff5d0',null);});
+  const ballAngle=playBallAngle(q,t);
+  local(px,py,r/10,ballAngle,1,()=>{const skin=look().ballSkin||'classic';if(skin!=='classic'&&window.ElfToyBalls.byKey[skin]){window.ElfToyBalls.draw(ctx,skin);return;}ellipse(0,0,10,10,grad(-10,10,['#ffad78','#e96a4d','#ba3c43']),'#853746',.85);path('M-9 -3 Q-1 -8 8 -5 Q11 0 8 4 Q0 -1 -9 4Z','#f9e1a2','#cba451',.55);ellipse(-3,-5,2.5,1.2,'#fff5d0',null);});
   ctx.restore();
-  window.playPose={species,kind:q.kind,phase,x:px,y:py,mouthX:mouth.x,mouthY:mouth.y,lift:playLift,shake:playMotion.shake,scrunch:playMotion.scrunch,flutter:playMotion.flutter,header:playMotion.header,kick:playMotion.kick,crownY:playCrown?.y??null};
+  window.playPose={species,ballSkin:look().ballSkin||"classic",kind:q.kind,phase,ballAngle,x:px,y:py,mouthX:mouth.x,mouthY:mouth.y,lift:playLift,shake:playMotion.shake,scrunch:playMotion.scrunch,flutter:playMotion.flutter,header:playMotion.header,kick:playMotion.kick,crownY:playCrown?.y??null};
  }
  window.shakePose={active:shaking,phase:shakeT,amplitude:shakeEnv,remaining};
  window.reactionEffects={state:activeName,flight:struck&&t<.27,splatter:struck&&t>=.27&&t<.88,hearts:petting&&t>.23&&t<2.9,playToy:!!playMotion&&t<playMotion.q.end,sleepZ:sleeping,snow:remaining};
@@ -1840,7 +1422,7 @@ if(accessoryOnly){
  else if(accessoryOnly==='eyewear')drawEyewear(false);
  else if(accessoryOnly==='bodywear')drawBodywear(species);
  else if(accessoryOnly==='neck'){
-  if(custom.neck==='bow'||custom.neck==='tie'){local(0,-8,1.8,0,1,()=>charm(0,0));}
+  if(['bow','tie','bandana','knitScarf','tartanBandana'].includes(custom.neck)){local(0,-8,1.8,0,1,()=>charm(0,0));}
   else{
    const outer='M-36 -6 C-36 -17 -20 -23 0 -23 C20 -23 36 -17 36 -6 L36 4 C35 17 19 22 0 22 C-19 22 -35 17 -36 4Z';
    path(outer,grad(-23,22,neckColors),'#50424a',1.2);
@@ -1883,13 +1465,13 @@ function drawBird(){
   const bodyY=-45+crouch+(playMotion?5*playMotion.dip:0),wingY=-55+crouch,headY=birdPlay?birdPlay.headY:-84+crouch;
   function wing(s){ctx.save();ctx.translate(s*26,wingY);ctx.scale(s,1);ctx.rotate(-wingMotion(s<0?'R':'L')+(playMotion&&owl&&s===1?.45*playMotion.flick:0));registerSnow(s===1?'wingL':'wingR',13,26,7,18,-.05);if(playMotion&&owl&&s===1){const m=ctx.getTransform();playWing={x:(m.a*20+m.c*24+m.e)/dpr,y:(m.b*20+m.d*24+m.f)/dpr};}const wingFill=grad(-8,44,dark);if(owl){coatPath('M-5 -7 C7 -12 16 -4 19 10 Q28 25 24 33 Q21 36 17 29 Q20 38 15 41 Q11 42 7 34 Q8 43 3 43 Q-2 38 -5 25 Q-13 7 -5 -7Z',wingFill,'#56545a',1.4);path('M6 4 Q17 12 17 21 M3 14 Q13 22 11 30 M0 22 Q7 28 6 34',null,'#a0a4a9',1.1);}else coatPath('M-5 -7 C8 -12 15 -1 18 13 Q24 30 17 37 Q12 40 6 28 Q-6 11 -5 -7Z',wingFill,'#30343d',1.4);ctx.restore();}
   wing(-1);wing(1);
-  local(0,bodyY,1,0,1,()=>{registerSnow('body',32,36);coatPath(owl?'M0 -33 Q-29 -33 -32 -6 Q-39 24 -18 34 Q0 44 18 34 Q39 24 32 -6 Q29 -33 0 -33Z':'M0 -35 Q-26 -35 -32 -9 Q-42 21 -26 32 Q0 43 26 32 Q42 21 32 -9 Q26 -35 0 -35Z',coat,'#3d3c42',1.6);
+  local(0,bodyY,1,0,1,()=>{registerSnow('body',32,36);captureClothingTorso(owl?'M0 -33 Q-29 -33 -32 -6 Q-39 24 -18 34 Q0 44 18 34 Q39 24 32 -6 Q29 -33 0 -33Z':'M0 -35 Q-26 -35 -32 -9 Q-42 21 -26 32 Q0 43 26 32 Q42 21 32 -9 Q26 -35 0 -35Z',36,-35,38);coatPath(owl?'M0 -33 Q-29 -33 -32 -6 Q-39 24 -18 34 Q0 44 18 34 Q39 24 32 -6 Q29 -33 0 -33Z':'M0 -35 Q-26 -35 -32 -9 Q-42 21 -26 32 Q0 43 26 32 Q42 21 32 -9 Q26 -35 0 -35Z',coat,'#3d3c42',1.6);
    coatPath('M0 -26 Q-24 -26 -25 -4 Q-29 24 -14 29 Q0 36 14 29 Q29 24 25 -4 Q24 -26 0 -26Z',grad(-27,34,['#fffdf8','#f5f0e8','#dddfe0']),null);
    if(owl){for(const y of [-8,6,20])for(const x of [-11,0,11])path('M'+(x-4)+' '+y+' q4 5 8 0',null,'#b8b8bc',.9);}coatDetails(29,32);drawBodywear(species);
   });
   for(const s of [-1,1]){const foot=coords[s<0?'Foot_R':'Foot_L'],rest=birdRest[s<0?'Foot_R':'Foot_L'];const dy=birdPlay?0:foot&&H&&rest&&ref?Math.max(-5,Math.min(4,((foot.y-H.y)-(rest.y-ref.y)*holder.scale.x)*-scale/birdScale)):0;ctx.save();ctx.translate(s*13+(playMotion&&s===1?7*playMotion.kick:0),dy-(playMotion&&s===1?15*playMotion.kick:0));registerSnow(s===1?'footL':'footR',14,8,0,-4,-.15);if(playMotion&&s===1){const m=ctx.getTransform();playFoot={x:(m.a*0+m.c*(-9)+m.e)/dpr,y:(m.b*0+m.d*(-9)+m.f)/dpr};}path(owl?'M-11 -4 Q-10 -12 0 -9 Q10 -11 11 -3 Q11 1 5 1 Q2 3 0 1 Q-3 3 -5 1 Q-11 2 -11 -4Z':'M-13 -3 Q-14 -9 -6 -11 Q0 -13 6 -10 Q14 -9 13 -2 Q8 3 0 1 Q-9 3 -13 -3Z',gold,'#84542f',1.3);path('M-4 -3 v3 M4 -3 v3',null,'#bb8040',.85);ctx.restore();}
   
-  drawBodyCollar(0,headY+neckFit[species].jaw-2,1,species);
+  paintClothingTorso();drawBodyCollar(0,headY+neckFit[species].jaw-2,1,species);
   local(headShift,headY,1,tilt,1,()=>{
    registerSnow('head',40,37,0,0,-.1);if(playMotion){const m=ctx.getTransform(),top=birdHatTop;playCrown={x:(m.c*top+m.e)/dpr,y:(m.d*top+m.f)/dpr};}
    const fur=grad(-32,32,dark),mask=grad(-26,31,['#fffdf8','#f7f2e9','#dadddf']);
@@ -1929,8 +1511,8 @@ function drawWinterQuad(){
  else if(hare)local(tc.x+21*ps,tc.y+8*ps,ps,shaking?.2*shakeWave(1.5):.15*wag,1,()=>{registerSnow('tail',16,13,0,0,.05);coatPath('M-10 7 Q-16 -1 -8 -9 Q-6 -14 0 -11 Q7 -15 12 -7 Q19 -5 15 4 Q16 12 6 12 Q-2 15 -10 7Z',shade,'#777e85',1.3);});
  else{local(tc.x+33*ps,tc.y+11*ps,ps,.12*wag+(shaking?.16*shakeWave(1.5):0),1,()=>{registerSnow('tail',10,13,0,0,.05);coatPath('M-8 -4 C-7 -10 2 -11 7 -5 C12 0 9 9 3 11 Q-5 14 -9 7 Q-12 0 -8 -4Z',grad(-11,12,bodyColors),'#717277',1.25,'tail');path('M-1 -6 Q5 -7 7 -2',null,'#ffffff',1.3);});}
  leg('Back','L',true);leg('Back','R',true);
- local(tc.x,tc.y,ps,0,1,()=>{const w=bear?31:hare?23:24;registerSnow('body',w,27);coatPath('M0 -24 C'+(-w*.75)+' -26 '+(-w)+' -12 '+(-w)+' 4 Q'+(-w-2)+' 20 '+(-w*.5)+' 25 Q0 30 '+(w*.5)+' 25 Q'+(w+2)+' 20 '+w+' 4 C'+w+' -12 '+(w*.75)+' -26 0 -24Z',grad(-45,40,bodyColors),'#62646c',1.6);const chest=bear?'M0 -20 C-9 -23 -17 -16 -19 -7 Q-22 -3 -19 1 Q-23 6 -20 11 Q-17 19 -11 21 Q-6 26 0 24 Q6 26 11 21 Q17 19 20 11 Q23 6 19 1 Q22 -3 19 -7 C17 -16 9 -23 0 -20Z':'M0 -22 Q-15 -22 -19 -5 Q-23 13 -11 23 Q0 28 11 23 Q23 13 19 -5 Q15 -22 0 -22Z';coatPath(chest,grad(-24,28,chestColors),null);if(bear){path('M-11 14 Q-8 18 -5 17 M5 17 Q8 18 11 14',null,chestColors[2],.8);}coatDetails(w,24);drawBodywear(species);});
- leg('Front','L',false);leg('Front','R',false);
+ local(tc.x,tc.y,ps,0,1,()=>{const w=bear?31:hare?23:24;registerSnow('body',w,27);captureClothingTorso('M0 -24 C'+(-w*.75)+' -26 '+(-w)+' -12 '+(-w)+' 4 Q'+(-w-2)+' 20 '+(-w*.5)+' 25 Q0 30 '+(w*.5)+' 25 Q'+(w+2)+' 20 '+w+' 4 C'+w+' -12 '+(w*.75)+' -26 0 -24Z',w+2,-24,28);coatPath('M0 -24 C'+(-w*.75)+' -26 '+(-w)+' -12 '+(-w)+' 4 Q'+(-w-2)+' 20 '+(-w*.5)+' 25 Q0 30 '+(w*.5)+' 25 Q'+(w+2)+' 20 '+w+' 4 C'+w+' -12 '+(w*.75)+' -26 0 -24Z',grad(-45,40,bodyColors),'#62646c',1.6);const chest=bear?'M0 -20 C-9 -23 -17 -16 -19 -7 Q-22 -3 -19 1 Q-23 6 -20 11 Q-17 19 -11 21 Q-6 26 0 24 Q6 26 11 21 Q17 19 20 11 Q23 6 19 1 Q22 -3 19 -7 C17 -16 9 -23 0 -20Z':'M0 -22 Q-15 -22 -19 -5 Q-23 13 -11 23 Q0 28 11 23 Q23 13 19 -5 Q15 -22 0 -22Z';coatPath(chest,grad(-24,28,chestColors),null);if(bear){path('M-11 14 Q-8 18 -5 17 M5 17 Q8 18 11 14',null,chestColors[2],.8);}coatDetails(w,24);drawBodywear(species);});
+ leg('Front','L',false);leg('Front','R',false);paintClothingTorso();
  const hc=mix(head,earMid,.48);
  drawNeckCollar(species,hc);
  local(hc.x,hc.y,ps,tilt,1,()=>{
@@ -2031,13 +1613,13 @@ const tailA=B.Tail_1,tailB=B.Tail_2;
 function deerTail(){if(tailA&&tailB){const a=spinning?tailA:front?{x:centre.x+16*ps,y:centre.y+5*ps}:tailA;const turn=spinning?Math.atan2(tailB.y-tailA.y,tailB.x-tailA.x)+Math.PI*.48:front?-.35+.24*wag:Math.atan2(tailB.y-tailA.y,tailB.x-tailA.x);local(a.x,a.y,ps,turn,1,()=>{registerSnow('tail',12,12,5,-5,.05);coatPath('M-4 3 Q0 -10 10 -15 Q18 -9 13 0 Q8 8 -4 3Z',grad(-15,8,furColors(['#dba972','#a87047'])),'#674632',1.35);path('M6 -12 Q13 -17 14 -9 Q17 -4 10 2 Q7 -2 6 -12Z','#f7e5c8',null);});}}if(!rearView)deerTail();
 const farSide=spinning?(B.FrontUpperLeg_L.z<B.FrontUpperLeg_R.z?'L':'R'):facing>0?'R':'L',nearSide=farSide==='L'?'R':'L';deerLeg('Back',farSide,true);deerLeg('Front',farSide,true);if(front)deerLeg('Back',nearSide,true);
 if(front){
-local(centre.x,centre.y,ps,0,1,()=>{registerSnow('body',24,26);coatPath('M0 -24 C-14 -25 -21 -15 -23 -3 Q-27 8 -20 17 Q-11 25 0 24 Q11 25 20 17 Q27 8 23 -3 C21 -15 14 -25 0 -24Z',grad(-25,26,bodyColors),'#674632',1.6);if(!rearView)coatPath('M0 -23 Q-13 -21 -12 -9 Q-19 0 -15 8 Q-18 16 -9 21 Q0 26 9 21 Q18 16 15 8 Q19 0 12 -9 Q13 -21 0 -23Z',grad(-20,26,creamColors),null);ellipse(-17,1,2,1.4,'#f1d7ae',null);ellipse(17,1,2,1.4,'#f1d7ae',null);ellipse(-19,9,1.5,1.3,'#f1d7ae',null);ellipse(19,9,1.5,1.3,'#f1d7ae',null);coatDetails(23,24);});
+local(centre.x,centre.y,ps,0,1,()=>{registerSnow('body',24,26);captureClothingTorso('M0 -24 C-14 -25 -21 -15 -23 -3 Q-27 8 -20 17 Q-11 25 0 24 Q11 25 20 17 Q27 8 23 -3 C21 -15 14 -25 0 -24Z',25,-24,25);coatPath('M0 -24 C-14 -25 -21 -15 -23 -3 Q-27 8 -20 17 Q-11 25 0 24 Q11 25 20 17 Q27 8 23 -3 C21 -15 14 -25 0 -24Z',grad(-25,26,bodyColors),'#674632',1.6);if(!rearView)coatPath('M0 -23 Q-13 -21 -12 -9 Q-19 0 -15 8 Q-18 16 -9 21 Q0 26 9 21 Q18 16 15 8 Q19 0 12 -9 Q13 -21 0 -23Z',grad(-20,26,creamColors),null);ellipse(-17,1,2,1.4,'#f1d7ae',null);ellipse(17,1,2,1.4,'#f1d7ae',null);ellipse(-19,9,1.5,1.3,'#f1d7ae',null);ellipse(19,9,1.5,1.3,'#f1d7ae',null);coatDetails(23,24);if(clothingPreviewMode||custom.bodywear==='coat'||custom.bodywear==='jumper')drawBodywear('deer');});
 if(rearView){deerLeg('Back','L',false);deerLeg('Back','R',false);deerTail();}else{deerLeg('Front','L',false);deerLeg('Front','R',false);}
 }else{
 const dx=neck.x-hip.x,dy=neck.y-hip.y,angle=Math.atan2(dy,dx)-(direction<0?Math.PI:0);
-local(centre.x,centre.y,ps,angle,direction,()=>{const l=Math.max(22,Math.hypot(dx,dy)/ps*.5);registerSnow('body',l+12,24);path('M'+(-l-11)+' 0 Q'+(-l-16)+' -20 0 -19 Q'+(l+15)+' -22 '+(l+13)+' -5 Q'+(l+15)+' 12 '+(l+1)+' 17 Q0 13 '+(-l+1)+' 18 Q'+(-l-14)+' 14 '+(-l-11)+' 0Z',grad(-25,26,bodyColors),'#674632',1.5);path('M'+(-l-5)+' 7 Q0 12 '+(l+8)+' -7 Q'+(l+15)+' 12 '+(l+1)+' 17 Q0 13 '+(-l+1)+' 18Z',grad(-20,26,creamColors),null);for(let k=0;k<5;k++)ellipse(-l+5+k*8,-12+(k%2)*5,2,1.5,'#f3d9ae',null);});deerLeg('Back',nearSide,false);deerLeg('Front',nearSide,false);
+local(centre.x,centre.y,ps,angle,direction,()=>{const l=Math.max(22,Math.hypot(dx,dy)/ps*.5);registerSnow('body',l+12,24);captureClothingTorso('M'+(-l-11)+' 0 Q'+(-l-16)+' -20 0 -19 Q'+(l+15)+' -22 '+(l+13)+' -5 Q'+(l+15)+' 12 '+(l+1)+' 17 Q0 13 '+(-l+1)+' 18 Q'+(-l-14)+' 14 '+(-l-11)+' 0Z',l+16,-20,19,false);path('M'+(-l-11)+' 0 Q'+(-l-16)+' -20 0 -19 Q'+(l+15)+' -22 '+(l+13)+' -5 Q'+(l+15)+' 12 '+(l+1)+' 17 Q0 13 '+(-l+1)+' 18 Q'+(-l-14)+' 14 '+(-l-11)+' 0Z',grad(-25,26,bodyColors),'#674632',1.5);path('M'+(-l-5)+' 7 Q0 12 '+(l+8)+' -7 Q'+(l+15)+' 12 '+(l+1)+' 17 Q0 13 '+(-l+1)+' 18Z',grad(-20,26,creamColors),null);for(let k=0;k<5;k++)ellipse(-l+5+k*8,-12+(k%2)*5,2,1.5,'#f3d9ae',null);if(clothingPreviewMode||custom.bodywear==='coat'||custom.bodywear==='jumper')drawBodywear('deer',l+8);});deerLeg('Back',nearSide,false);deerLeg('Front',nearSide,false);
 }
-const hc=mix(head,earMid,.45),angle=Math.max(-.35,Math.min(.35,Math.atan2(earMid.x-head.x,head.y-earMid.y)));const deerHeadAngle=(spinning?assistHeadAngle(hc):angle)+tilt;
+paintClothingTorso();const hc=mix(head,earMid,.45),angle=Math.max(-.35,Math.min(.35,Math.atan2(earMid.x-head.x,head.y-earMid.y)));const deerHeadAngle=(spinning?assistHeadAngle(hc):angle)+tilt;
 if(spinning){assistNeck(hc,true);}else if(!front) local(neck.x,neck.y+1*ps,ps,0,1,()=>{const offset=(centre.y-neck.y)/ps-1;path('M-12 -19 Q0 -25 12 -19 L17 10 Q0 20 -17 10Z',grad(offset-25,offset+26,bodyColors),null);path('M-7 -19 Q0 -21 7 -19 L11 10 Q0 15 -11 10Z',grad(offset-20,offset+26,creamColors),null);});
 drawNeckCollar('deer',hc,!front);
 local(hc.x,hc.y,ps,deerHeadAngle,profile?direction:1,()=>{
@@ -2055,10 +1637,10 @@ path('M-24 4 Q-13 -13 0 -7 Q9 -2 14 9 Q22 -3 27 -5 Q32 1 39 6 Q44 12 36 20 Q29 2
 faceEye(9,-5,6.4,['#b7834f','#70452d','#483027'],'#624332');brow(9,-17,6,'#88583b');
 path('M33 6 Q39 3 42 8 Q44 12 37 15 Q33 14 33 6Z',grad(5,15,['#7a5546','#422e2c']),'#59392e',1);ellipse(37,7,1.6,1,'#d7b7a0',null);
 if(mouthAmount>.12){path('M36 16 Q30 20 23 18 Q29 '+(21+mouthAmount*7)+' 36 16Z','#644044','#674632',1);}else path('M37 16 Q31 22 24 19',null,'#674632',1.3);
-drawTreat(32,17);drawEyewear(true);return;
+drawTreat(32,17);drawEyewear(true);if(approvedArt.fixed('dress',custom.dress))drawHeadwear();return;
 }
 horn(1);horn(-1);ear(1);ear(-1);
-if(rearView){path(styledHead('M0 -34 Q-18 -35 -27 -23 C-36 -10 -32 5 -23 16 Q-15 32 0 33 Q15 32 23 16 C32 5 36 -10 27 -23 Q18 -35 0 -34Z','deer'),brown,'#674632',1.65);path('M-10 -27 Q0 -32 10 -27 M-7 -21 Q0 -24 7 -21',null,'#bd875d',1.1);return;}
+if(rearView){path(styledHead('M0 -34 Q-18 -35 -27 -23 C-36 -10 -32 5 -23 16 Q-15 32 0 33 Q15 32 23 16 C32 5 36 -10 27 -23 Q18 -35 0 -34Z','deer'),brown,'#674632',1.65);path('M-10 -27 Q0 -32 10 -27 M-7 -21 Q0 -24 7 -21',null,'#bd875d',1.1);if(approvedArt.fixed('dress',custom.dress))drawHeadwear();return;}
 path(styledHead('M0 -34 Q-18 -35 -27 -23 C-36 -10 -32 5 -23 16 Q-15 32 0 33 Q15 32 23 16 C32 5 36 -10 27 -23 Q18 -35 0 -34Z','deer'),brown,'#674632',1.65);
 path('M0 -17 Q-10 -25 -19 -17 Q-28 -8 -22 8 Q-18 19 -12 22 Q-6 32 0 32 Q6 32 12 22 Q18 19 22 8 Q28 -8 19 -17 Q10 -25 0 -17Z',cream,null);
 path('M-6 -30 Q0 -35 7 -30 Q3 -28 1 -22 Q-1 -26 -6 -30Z','#eccc9f',null);
@@ -2098,13 +1680,13 @@ const farSide=spinning?(B.FrontUpperLeg_L.z<B.FrontUpperLeg_R.z?'L':'R'):facing>
 limb('Back',farSide,true);limb('Front',farSide,true);if(!profile)limb('Back',nearSide,true);
 const dx=neck.x-hip.x,dy=neck.y-hip.y;
 if(profile){
-const angle=Math.atan2(dy,dx)-(direction<0?Math.PI:0);local(centre.x,centre.y,ps,angle,direction,()=>{const l=Math.max(22,Math.hypot(dx,dy)/ps*.5);registerSnow('body',l+13,24);path('M'+(-l-13)+' 0 C'+(-l-13)+' -19 '+(-l+3)+' -24 0 -20 Q'+(l+15)+' -25 '+(l+16)+' -4 Q'+(l+20)+' 15 '+(l+2)+' 18 Q0 14 '+(-l+1)+' 19 Q'+(-l-15)+' 16 '+(-l-13)+' 0Z',grad(-24,22,pal));path('M'+(-l-6)+' 7 Q0 15 '+(l+12)+' -7 L'+(l+16)+' 2 Q'+(l+12)+' 17 '+(l+2)+' 18 Q0 14 '+(-l+1)+' 19 L'+(-l-4)+' 16Z',grad(-8,22,['#fffdf4','#d7dcdf']),null);});
+const angle=Math.atan2(dy,dx)-(direction<0?Math.PI:0);local(centre.x,centre.y,ps,angle,direction,()=>{const l=Math.max(22,Math.hypot(dx,dy)/ps*.5);registerSnow('body',l+13,24);captureClothingTorso('M'+(-l-13)+' 0 C'+(-l-13)+' -19 '+(-l+3)+' -24 0 -20 Q'+(l+15)+' -25 '+(l+16)+' -4 Q'+(l+20)+' 15 '+(l+2)+' 18 Q0 14 '+(-l+1)+' 19 Q'+(-l-15)+' 16 '+(-l-13)+' 0Z',l+20,-24,20,false);path('M'+(-l-13)+' 0 C'+(-l-13)+' -19 '+(-l+3)+' -24 0 -20 Q'+(l+15)+' -25 '+(l+16)+' -4 Q'+(l+20)+' 15 '+(l+2)+' 18 Q0 14 '+(-l+1)+' 19 Q'+(-l-15)+' 16 '+(-l-13)+' 0Z',grad(-24,22,pal));path('M'+(-l-6)+' 7 Q0 15 '+(l+12)+' -7 L'+(l+16)+' 2 Q'+(l+12)+' 17 '+(l+2)+' 18 Q0 14 '+(-l+1)+' 19 L'+(-l-4)+' 16Z',grad(-8,22,['#fffdf4','#d7dcdf']),null);if(clothingPreviewMode||custom.bodywear==='coat'||custom.bodywear==='jumper')drawBodywear('husky',l+8);});
 limb('Back',nearSide,false);limb('Front',nearSide,false);
 }else{
-local(centre.x,centre.y,ps,0,1,()=>{registerSnow('body',27,28);coatPath('M0 -24 C-17 -25 -24 -14 -25 -6 Q-29 0 -26 5 Q-30 11 -25 15 C-23 22 -17 25 -10 25 Q-5 29 0 26 Q5 29 10 25 C17 25 23 22 25 15 Q30 11 26 5 Q29 0 25 -6 C24 -14 17 -25 0 -24Z',grad(-24,25,pal));if(!rearView)coatPath('M0 -22 C-12 -22 -16 -14 -16 -8 Q-17 -2 -21 1 Q-17 3 -19 7 Q-24 11 -17 12 Q-20 16 -16 20 C-12 23 -8 23 -6 24 Q-3 28 0 25 Q3 28 6 24 C8 23 12 23 16 20 Q20 16 17 12 Q24 11 19 7 Q17 3 21 1 Q17 -2 16 -8 C16 -14 12 -22 0 -22Z',grad(-20,25,['#fffef7','#d5dce1']),null);coatDetails(24,24);drawBodywear('husky');});
+local(centre.x,centre.y,ps,0,1,()=>{registerSnow('body',27,28);captureClothingTorso('M0 -24 C-17 -25 -24 -14 -25 -6 Q-29 0 -26 5 Q-30 11 -25 15 C-23 22 -17 25 -10 25 Q-5 29 0 26 Q5 29 10 25 C17 25 23 22 25 15 Q30 11 26 5 Q29 0 25 -6 C24 -14 17 -25 0 -24Z',29,-24,27);coatPath('M0 -24 C-17 -25 -24 -14 -25 -6 Q-29 0 -26 5 Q-30 11 -25 15 C-23 22 -17 25 -10 25 Q-5 29 0 26 Q5 29 10 25 C17 25 23 22 25 15 Q30 11 26 5 Q29 0 25 -6 C24 -14 17 -25 0 -24Z',grad(-24,25,pal));if(!rearView)coatPath('M0 -22 C-12 -22 -16 -14 -16 -8 Q-17 -2 -21 1 Q-17 3 -19 7 Q-24 11 -17 12 Q-20 16 -16 20 C-12 23 -8 23 -6 24 Q-3 28 0 25 Q3 28 6 24 C8 23 12 23 16 20 Q20 16 17 12 Q24 11 19 7 Q17 3 21 1 Q17 -2 16 -8 C16 -14 12 -22 0 -22Z',grad(-20,25,['#fffef7','#d5dce1']),null);coatDetails(24,24);drawBodywear('husky');});
 if(rearView){limb('Back','L',false);limb('Back','R',false);tail();}else{limb('Front','L',false);limb('Front','R',false);}
 }
-const hc=mix(head,earMid,.49);const headAngle=profile?Math.max(-.38,Math.min(.38,(head.y-neck.y)/Math.max(14*ps,Math.abs(head.x-neck.x))*.13))*direction:Math.max(-.35,Math.min(.35,Math.atan2(earMid.x-head.x,head.y-earMid.y)));
+paintClothingTorso();const hc=mix(head,earMid,.49);const headAngle=profile?Math.max(-.38,Math.min(.38,(head.y-neck.y)/Math.max(14*ps,Math.abs(head.x-neck.x))*.13))*direction:Math.max(-.35,Math.min(.35,Math.atan2(earMid.x-head.x,head.y-earMid.y)));
 function eye(x,y,r){faceEye(x,y,r,['#91c5df','#438fc1','#24516d'],ink);}
 const mouthOpen=mouthAmount>.12;
 if(spinning)assistNeck(hc,false);
@@ -2138,6 +1720,25 @@ ctx.restore();window.assistPose={spinning,frontAssist,heading,profile,rearView,t
 }
 }
 setArtwork('2d');$('#fur-options').hidden=true;
+if(clothingPreviewMode){
+ const controls=document.createElement('section');controls.id='ball-preview-controls';controls.setAttribute('aria-label','Clothing review controls');
+ function choice(label,items){const l=document.createElement('label');l.textContent=label;const c=document.createElement('select');c.setAttribute('aria-label',label);for(const [v,n] of items)c.add(new Option(n,v));l.append(c);controls.append(l);return c;}
+ const animal=choice('Companion',Object.entries(speciesNames)),outfit=choice('Outfit',[]),motion=choice('Animation',[['idle','Idle'],['play','Play'],['walk','Walk'],['jump','Jump'],['sit','Sit'],['sleep','Sleep'],['assist','Assist'],['shake','Shake']]);
+ const run=document.createElement('button');run.textContent='Replay animation';controls.append(run);stage.before(controls);
+ animal.value='husky';
+ function updateOptions(){const bird=['owl','penguin'].includes(animal.value);outfit.replaceChildren(new Option('Current outfit','original'),new Option('No outfit','none'));for(const d of clothingDesigns)outfit.add(new Option(d[0]+' · '+d[1],d[0]));outfit.value=bird?'C01':'C11';}
+ function apply(){if(species!==animal.value)selectSpecies(animal.value);previewClothing=clothingDesigns.find(d=>d[0]===outfit.value)||null;const c=look();c.bodywear=outfit.value==='none'?'none':outfit.value==='original'?(isBird()?'jumper':'coat'):outfit.value;c.bodyColor=isSharedCoat(c.bodywear)?'fixed':'green';c.neck='none';c.dress='none';c.eyewear='none';updateCollarToggle();setArtwork('2d');play(motion.value);}
+ animal.onchange=()=>{updateOptions();apply();};outfit.onchange=apply;motion.onchange=apply;run.onclick=apply;updateOptions();apply();
+}else if(ballPreviewMode){
+ const controls=document.createElement('section');controls.id='ball-preview-controls';controls.setAttribute('aria-label','Companion and ball selectors');
+ function select(label,items){const l=document.createElement('label');l.textContent=label;const s=document.createElement('select');s.setAttribute('aria-label',label);for(const [value,name] of items){const o=document.createElement('option');o.value=value;o.textContent=name;s.append(o);}l.append(s);controls.append(l);return s;}
+ const animal=select('Companion',Object.entries(speciesNames)),ball=select('Ball',ElfToyBalls.balls.map(b=>[b.key,b.name]));
+ const info=document.createElement('div');info.className='ball-preview-info';const art=document.createElement('div');art.className='ball-preview-art';const text=document.createElement('span');info.append(art,text);controls.append(info);
+ const replay=document.createElement('button');replay.type='button';replay.textContent='Play animation';controls.append(replay);stage.before(controls);
+ animal.value='husky';ball.value='classic';
+ function run(){if(species!==animal.value)selectSpecies(animal.value);look().ballSkin=ball.value;art.replaceChildren();ElfToyBalls.art(art,ball.value);text.textContent=isBird()?'Keep-ups, headers and kick':'Fetch, shake, jump and throw';play('play');}
+ selectSpecies(animal.value);look().ballSkin=ball.value;ElfToyBalls.art(art,ball.value);text.textContent='Fetch, shake, jump and throw';replay.onclick=run;animal.onchange=run;ball.onchange=run;
+}
 
 let parentSceneActive=true,frameCarry=0;window.addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='elf-companion-visibility'){parentSceneActive=e.data.active===true;frameCarry=0;}});
 startHourlyArrivals();

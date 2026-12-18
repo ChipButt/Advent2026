@@ -19,16 +19,16 @@ function boot(){
   const fakeStorage=new Map();
   const storage={getItem:k=>fakeStorage.get(k)||null,setItem:(k,v)=>fakeStorage.set(k,v)};
   class Image{constructor(){this.complete=true;this.naturalWidth=32}}
-  const signature='requestAnimationFrame(frame);\n})();';
-  assert.ok(source.endsWith(signature),'Keep test seam aligned with the game entrypoint');
-  const exposed=source.replace(signature,`return {
+  const signature='requestAnimationFrame(frame);\n\nif(window.ElfDemo)';
+  assert.ok(source.split(signature).length===2,'Keep test seam aligned with the game entrypoint');
+  const exposed=source.slice(0,source.indexOf(signature))+`return {
     makeBoard,neighbours,cell,cluster,supported,nearestSlot,arrive,pushRow,countGifts,step,finish,
     setBoard:(value)=>{board=value;phase=0},
     setShot:(value)=>{shot=value},
     get:()=>({level,phase,board,score,mode,misses,shot,unlocked})
-  };\n})();`);
+  };\n})();`;
   const fn=new Function('document','window','Image','localStorage','performance','requestAnimationFrame','setTimeout','clearTimeout','return '+exposed);
-  return {api:fn(document,{},Image,storage,{now:()=>0},()=>{},fn=>{pending.push(fn);return pending.length},()=>{}),pending};
+  return {api:fn(document,{addEventListener(){}},Image,storage,{now:()=>0},()=>{},fn=>{pending.push(fn);return pending.length},()=>{}),pending};
 }
 
 test('Every level begins with gifts and selectable ornament colours',()=>{

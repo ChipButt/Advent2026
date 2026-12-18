@@ -535,8 +535,15 @@ function finishRun(victory){
   resultTitle.textContent=victory?'12 Days Complete!':'Game Over';
   resultScore.textContent=String(score);resultBest.textContent=String(highScore);
   resultMessage.textContent=victory?'You cleared all 12 Days of Christmas. Best combo: '+comboBest+'.':'You reached level '+(levelIndex+1)+' of '+LEVELS.length+'. Best combo: '+comboBest+'.';
-  resultSheet.classList.add('show');
-  {const launch=new URLSearchParams(location.search);if(launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"block-breaker",attemptId:launch.get("elfAttempt"),score:Number(score)},location.origin);}
+  // Elflympics owns the results screen. Keep the final playfield visible during its review.
+  const launch=new URLSearchParams(location.search);
+  const managed=launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window;
+  if(managed){
+    resultSheet.classList.remove('show');
+    settingsSheet.classList.remove('show');
+    howToSheet.classList.remove('show');
+    window.parent.postMessage({type:"elflympics-finish",version:1,game:"block-breaker",attemptId:launch.get("elfAttempt"),score:Number(score)},location.origin);
+  }else resultSheet.classList.add('show');
 
   if(victory){tone(660,.32,'sine',.05,1320);vibrate([20,40,20,40,35]);}else tone(200,.3,'sawtooth',.035,90);
 }
@@ -825,7 +832,7 @@ document.addEventListener('keydown',function(e){
   if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){keyLeft=true;e.preventDefault();}
   if(e.key==='ArrowRight'||e.key==='d'||e.key==='D'){keyRight=true;e.preventDefault();}
   if(e.code==='Space'){ensureAudio();if(!paused&&(state==='ready'||balls.some(function(b){return b.stuck;})))launchStuck();e.preventDefault();}
-  if(e.key==='Escape'){if(howToSheet.classList.contains('show'))closeHowTo();else if(settingsSheet.classList.contains('show'))closeSettings();else if(!resultSheet.classList.contains('show'))openSettings();}
+  if(e.key==='Escape'){if(howToSheet.classList.contains('show'))closeHowTo();else if(settingsSheet.classList.contains('show'))closeSettings();else if(state!=='victory'&&state!=='gameOver'&&!resultSheet.classList.contains('show'))openSettings();}
 });
 document.addEventListener('keyup',function(e){if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A')keyLeft=false;if(e.key==='ArrowRight'||e.key==='d'||e.key==='D')keyRight=false;});
 
@@ -858,7 +865,7 @@ document.getElementById('restartRunButton').addEventListener('click',function(){
 document.getElementById('playAgainButton').addEventListener('click',function(){resultSheet.classList.remove('show');newRun();setPaused(false);});
 settingsSheet.addEventListener('click',function(e){if(e.target===settingsSheet)closeSettings();});
 howToSheet.addEventListener('click',function(e){if(e.target===howToSheet)closeHowTo();});
-document.addEventListener('visibilitychange',function(){if(document.hidden&&!resultSheet.classList.contains('show'))openSettings();});
+document.addEventListener('visibilitychange',function(){if(document.hidden&&state!=='victory'&&state!=='gameOver'&&!resultSheet.classList.contains('show'))openSettings();});
 
 settingsHighScore.textContent=String(highScore);updateSoundUi();
 newRun();paused=true;pausedAt=performance.now();lastTime=performance.now();requestAnimationFrame(loop);

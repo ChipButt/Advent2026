@@ -107,10 +107,10 @@
 
 /* W7: recoloured original button faces only. Snow and blue edging retain the original pixels. */
 .elf-frost-ui{
- --frost-red:url("./frost-red-normal.png");
- --frost-red-hover:url("./frost-red-hover.png");
- --frost-red-pressed:url("./frost-red-pressed.png");
- --frost-disabled:url("./frost-disabled-white-snow.png");
+ --frost-red:url("/assets/elflympics-ui/frost-red-normal.png");
+ --frost-red-hover:url("/assets/elflympics-ui/frost-red-hover.png");
+ --frost-red-pressed:url("/assets/elflympics-ui/frost-red-pressed.png");
+ --frost-disabled:url("/assets/elflympics-ui/frost-disabled-white-snow.png");
 }
 .elf-frost-ui :is(button,a):is(.dangerBtn,.dangerAction,.backButtonAsset,.backBtn):not(:disabled){
  --frost-state:var(--frost-red);

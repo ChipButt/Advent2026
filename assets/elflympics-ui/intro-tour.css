@@ -63,3 +63,9 @@
 #introAwardReplySpeech{margin:0;color:#fffaf1;font:italic 500 clamp(16px,4.5vw,25px)/1.28 Georgia,serif;text-shadow:0 2px 7px #05162d;text-align:left}
 #introAwardReply img{width:100%;height:clamp(72px,15dvh,124px);object-fit:contain;object-position:center;filter:drop-shadow(0 4px 8px #05162383)}
 @media(max-height:550px){#introAwardReplySpeech{font-size:15px}#introAwardReply img{height:64px}#introStage[data-dual-awards="true"] .intro-feature{row-gap:5px}}
+
+/* Village release has two controls; the earlier one-way announcement has only Next. */
+#introStage[data-release-announcement="true"][data-village-release="true"] .intro-controls{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+#introStage[data-release-announcement="true"][data-village-release="true"] #judgeIntroBack{grid-column:1;grid-row:1;justify-self:stretch;min-width:0}
+#introStage[data-release-announcement="true"][data-village-release="true"] #judgeIntroNext{grid-column:2;grid-row:1;justify-self:stretch;min-width:0}
+#introStage[data-release-announcement="true"][data-village-release="true"] .intro-controls:has(#judgeIntroBack[hidden]) #judgeIntroNext{grid-column:1/-1}
