@@ -56,11 +56,11 @@ function visibleElfFraction(config,flag){const fixture=document.createElement('d
 function pairLayout(ratio,aspect=1,elfFraction=.84){const height=ratio*elfFraction,visibleWidth=height*492/320*Math.max(.2,Math.min(1,aspect));return {fit:1,elfX:.58,petX:Math.max(.16,Math.min(.30,.025+visibleWidth/2)),height};}
 function layoutPair(e){const f=e.canvas.closest('figure');if(!f)return;const r=e.rect,aspect=r?Math.min(1,r[2]/r[3]):1;const l=pairLayout(e.ratio,aspect,e.elfFraction);f.style.setProperty('--podium-pair-scale',l.fit);f.style.setProperty('--podium-elf-x',(l.elfX*100)+'%');f.style.setProperty('--podium-pet-x',(l.petX*100)+'%');f.style.setProperty('--podium-pet-height',(l.height*100)+'%');}
 const safePet=p=>p&&Object.hasOwn(speciesHeight,p.species)?p:null;
-function warmRig(){if(rigPromise)return rigPromise;rigPromise=new Promise((resolve,reject)=>{const f=document.createElement('iframe');rigFrame=f;f.title='Podium companion artwork';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-10000px;top:0;width:240px;height:240px;visibility:hidden;pointer-events:none';f.src='./assets/companion-rig/index.html?garden=1&v=109-podium-pose-cache';document.body.append(f);const deadline=Date.now()+25000;function check(){try{const rig=f.contentWindow?.preview;if(rig?.ready&&rig.gardenDraw){resolve(rig);return;}if(rig?.error)throw Error(rig.error);}catch(e){reject(e);return;}if(Date.now()>deadline){reject(Error('Companion artwork unavailable'));return;}setTimeout(check,100);}check();}).catch(()=>{rigFrame?.remove();rigFrame=null;rigPromise=null;return null;});return rigPromise;}
+function warmRig(){if(rigPromise)return rigPromise;rigPromise=new Promise((resolve,reject)=>{const f=document.createElement('iframe');rigFrame=f;f.title='Podium companion artwork';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-10000px;top:0;width:240px;height:240px;visibility:hidden;pointer-events:none';f.src='./assets/companion-rig/index.html?garden=1&v=110-podium-native-resolution';document.body.append(f);const deadline=Date.now()+25000;function check(){try{const rig=f.contentWindow?.preview;if(rig?.ready&&rig.gardenDraw){resolve(rig);return;}if(rig?.error)throw Error(rig.error);}catch(e){reject(e);return;}if(Date.now()>deadline){reject(Error('Companion artwork unavailable'));return;}setTimeout(check,100);}check();}).catch(()=>{rigFrame?.remove();rigFrame=null;rigPromise=null;return null;});return rigPromise;}
 // Each pose is expensive to draw from the rig. Build a bounded sprite cache
 // in idle slices, then play only lightweight canvas blits. The CSS cheer
 // continues at the display refresh rate throughout preparation.
-const PET_DURATION=6.7,PET_FRAMES=160,PET_COLS=16;
+const PET_DURATION=6.7,PET_FRAMES=160;
 const petFrameOrder=[...Array.from({length:20},(_,i)=>i*8),...Array.from({length:20},(_,i)=>i*8+4),...Array.from({length:40},(_,i)=>i*4+2),...Array.from({length:80},(_,i)=>i*2+1)];
 let petFrame=0,captureIdle=0,activePets=[],petRig=null,lastCaptureMs=0;
 const motionQuery=window.matchMedia?.('(prefers-reduced-motion: reduce)');
@@ -70,13 +70,35 @@ function stopPetTimer(){if(petTimer){clearTimeout(petTimer);petTimer=0;}if(captu
 function getActivePets(){
  const list=[];for(const [host,entries] of companionEntries){if(!host.isConnected||!entries.length){companionEntries.delete(host);continue;}if(visibleHost(host))for(const e of entries)if(e.canvas.isConnected)list.push(e);}return list;
 }
+// Keep the original 384px artwork capture (480px internal source).
+// Cache enough pixels for the actual display density, including the cheer's
+// slight stretch and subpixel placement. Never cap Retina at 2x or at 128px.
+// Use untransformed layout dimensions so a mid-cheer squash cannot lower detail.
+function requiredCell(e){
+ const css=Math.max(e.canvas.offsetWidth,e.canvas.offsetHeight,1);
+ const dpr=Math.max(1,window.devicePixelRatio||1);
+ return Math.max(128,Math.ceil(css*dpr*1.15/8)*8);
+}
 function cacheFor(e){
  if(e.cache)return e.cache;
- const width=e.canvas.getBoundingClientRect().width,limit=activePets.length>3?96:128;
- const cell=Math.max(72,Math.min(limit,Math.ceil((width||48)*Math.min(devicePixelRatio||1,2)/8)*8));
- const atlas=document.createElement('canvas'),scratch=document.createElement('canvas');atlas.width=cell*PET_COLS;atlas.height=cell*Math.ceil(PET_FRAMES/PET_COLS);scratch.width=scratch.height=cell;
- e.cache={atlas,scratch,cell,pose:{spec:e.spec,appearance:e.appearance,snowHits:e.snowHits,asleep:false,podium:true,rect:null},made:0,failures:0,stride:PET_FRAMES};
+ const cell=requiredCell(e),captureSize=Math.max(384,cell);
+ const scratch=document.createElement('canvas');scratch.width=scratch.height=captureSize;
+ // Small lazily allocated pages stay within mobile Safari canvas dimensions;
+ // a crowded podium does not allocate a massive empty atlas for each pet.
+ const side=Math.max(1,Math.min(8,Math.floor(2048/cell)));
+ e.cache={pages:[],side,scratch,cell,pose:{spec:e.spec,appearance:e.appearance,snowHits:e.snowHits,asleep:false,podium:true,podiumDpr:Math.max(2,captureSize/240),rect:null},made:0,failures:0,stride:PET_FRAMES};
  return e.cache;
+}
+function frameSlot(cache,index,create=false){
+ const perPage=cache.side*cache.side,pageIndex=Math.floor(index/perPage),slot=index%perPage;
+ let page=cache.pages[pageIndex];
+ if(!page&&create){page=document.createElement('canvas');page.width=page.height=cache.side*cache.cell;cache.pages[pageIndex]=page;}
+ return {page,x:(slot%cache.side)*cache.cell,y:Math.floor(slot/cache.side)*cache.cell};
+}
+function ensureResolution(e){
+ // Keep the already visible frame while a larger cache warms after a resize.
+ // Never rebuild just because a window became smaller.
+ if(e.cache&&requiredCell(e)>e.cache.cell){e.cache=null;e.drawn=false;e.lastFrame=null;}
 }
 function drawCached(e,now){
  const cache=e.cache;if(!cache?.made||!e.canvas.isConnected)return;
@@ -84,7 +106,8 @@ function drawCached(e,now){
  const phase=((now/1000+e.phase)%PET_DURATION+PET_DURATION)%PET_DURATION;
  const index=motionQuery?.matches?0:Math.min(PET_FRAMES-cache.stride,Math.floor(phase/PET_DURATION*PET_FRAMES/cache.stride)*cache.stride);
  if(e.lastFrame===index)return;e.lastFrame=index;
- const ctx=e.canvas.getContext('2d');ctx.clearRect(0,0,cache.cell,cache.cell);ctx.drawImage(cache.atlas,(index%PET_COLS)*cache.cell,Math.floor(index/PET_COLS)*cache.cell,cache.cell,cache.cell,0,0,cache.cell,cache.cell);
+ const {page,x,y}=frameSlot(cache,index);if(!page)return;
+ const ctx=e.canvas.getContext('2d');ctx.clearRect(0,0,cache.cell,cache.cell);ctx.drawImage(page,x,y,cache.cell,cache.cell,0,0,cache.cell,cache.cell);
 }
 function playback(now){petFrame=0;if(document.hidden||!activePets.length)return;for(const e of activePets)drawCached(e,now);if(!motionQuery?.matches)petFrame=requestAnimationFrame(playback);}
 function startPlayback(){if(!petFrame&&activePets.length&&!document.hidden){if(motionQuery?.matches){for(const e of activePets)drawCached(e,performance.now());}else petFrame=requestAnimationFrame(playback);}}
@@ -97,7 +120,7 @@ function captureOne(){
  const cache=cacheFor(e),index=petFrameOrder[cache.made],start=performance.now();
  try{
   if(!petRig.gardenDraw(cache.pose,index/PET_FRAMES*PET_DURATION,cache.scratch))throw Error('Companion artwork unavailable');
-  const ctx=cache.atlas.getContext('2d');ctx.drawImage(cache.scratch,(index%PET_COLS)*cache.cell,Math.floor(index/PET_COLS)*cache.cell);cache.made++;cache.failures=0;
+  const {page,x,y}=frameSlot(cache,index,true),ctx=page.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.drawImage(cache.scratch,x,y,cache.cell,cache.cell);cache.made++;cache.failures=0;
   cache.stride=cache.made>=PET_FRAMES?1:cache.made>=80?2:cache.made>=40?4:cache.made>=20?8:PET_FRAMES;
   if(cache.made===PET_FRAMES){cache.scratch.width=cache.scratch.height=1;}
   if(!e.drawn||motionQuery?.matches)drawCached(e,performance.now());
@@ -112,13 +135,16 @@ function scheduleCapture(){if(petTimer||captureIdle||document.hidden||!petRig||!
 }
 async function paintPets(){
  activePets=getActivePets();if(!activePets.length){stopPetTimer();return;}
+ for(const e of activePets)ensureResolution(e);
  startPlayback();
  if(!petRig)petRig=await warmRig();
  activePets=getActivePets();if(!activePets.length){stopPetTimer();return;}
  if(petRig)scheduleCapture();
 }
 const podiumObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(rows=>{for(const row of rows)row.target.dataset.podiumInView=String(row.isIntersecting);void paintPets();}):null;
-function watchHost(host){if(host.dataset.petWatched)return;host.dataset.petWatched='true';new MutationObserver(()=>void paintPets()).observe(host,{attributes:true,attributeFilter:['data-paused','hidden']});podiumObserver?.observe(host);}
+const podiumResizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(()=>void paintPets()):null;
+function watchHost(host){if(host.dataset.petWatched)return;host.dataset.petWatched='true';new MutationObserver(()=>void paintPets()).observe(host,{attributes:true,attributeFilter:['data-paused','hidden']});podiumObserver?.observe(host);podiumResizeObserver?.observe(host);}
+window.addEventListener('resize',()=>void paintPets(),{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){activePets=[];stopPetTimer();}else void paintPets();});
 motionQuery?.addEventListener?.('change',()=>{stopPetTimer();for(const e of activePets)e.lastFrame=null;void paintPets();});
 function render(host,rows,preview=false,hitLookup=null,companionLookup=null){
