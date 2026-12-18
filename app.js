@@ -1150,6 +1150,7 @@ window.addEventListener("resize",snowPreviewSize);window.visualViewport?.addEven
 
 const UK_FORMATTER=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"});
 let cachedUkDate=null,cachedUkAt=0,calendarRevision="";
+let eventScheduleStatus="idle",eventScheduleFlight=null,eventScheduleLoadedDay=null,eventScheduleRetryAt=0,eventScheduleFailures=0;
 let toastTimer=null,recoveryToken=null;
  let authBusy=false,authLinkError="";const authDraftKey="elflympics-auth-draft-v3",authCooldownKey="elflympics-auth-cooldown-v3";
 function toast(s){const t=$("toast");t.textContent=s;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("on"),3600);}
@@ -1285,10 +1286,41 @@ async function loadPlayer(){
   renderProfile();renderStandings();renderClubhouseEvent();snowPreviewPaint();void trackDailyVisit();void winterRefresh(true);void refreshHomeBoards(true);
  }catch(e){toast(e.message);}
 }
-async function loadEvents(){
- if(workshop){state.events=Array.from({length:24},(_,i)=>({day:i+1,game_key:games[i]?.key||null,is_published:!!games[i],opens_on:"2026-12-"+String(i+1).padStart(2,"0"),higher_is_better:games[i]?.higher!==false}));return;}
- if(!ready)return;
- try{state.events=await api("events?select=day,game_key,is_published,opens_on,higher_is_better,testing_unlocked&order=day.asc",{auth:false});}catch(e){toast("Event schedule temporarily unavailable.");}
+function validEventSchedule(rows){
+ if(!Array.isArray(rows)||rows.length!==24)return false;
+ const days=new Set();
+ for(const row of rows){
+  const day=Number(row?.day);
+  if(!Number.isInteger(day)||day<1||day>24||days.has(day)||typeof row.is_published!=="boolean"||(row.is_published&&(typeof row.game_key!=="string"||!row.game_key)))return false;
+  days.add(day);
+ }
+ return true;
+}
+async function loadEvents({force=false}={}){
+ if(workshop){
+  state.events=Array.from({length:24},(_,i)=>({day:i+1,game_key:games[i]?.key||null,is_published:!!games[i],opens_on:"2026-12-"+String(i+1).padStart(2,"0"),higher_is_better:games[i]?.higher!==false}));
+  eventScheduleStatus="ready";eventScheduleLoadedDay=today();return true;
+ }
+ if(eventScheduleFlight)return eventScheduleFlight;
+ if(!force&&eventScheduleStatus==="ready"&&eventScheduleLoadedDay===today())return true;
+ if(!force&&Date.now()<eventScheduleRetryAt)return false;
+ if(!ready){eventScheduleStatus="error";eventScheduleRetryAt=Date.now()+30000;renderCalendar();return false;}
+ eventScheduleStatus="loading";renderCalendar();
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),8000);
+ const request=(async()=>{
+  try{
+   const rows=await api("events?select=day,game_key,is_published,opens_on,higher_is_better,testing_unlocked&order=day.asc",{auth:false,signal:controller.signal});
+   if(!validEventSchedule(rows))throw Error("Incomplete event schedule");
+   state.events=rows;eventScheduleStatus="ready";eventScheduleLoadedDay=today();eventScheduleFailures=0;eventScheduleRetryAt=0;return true;
+  }catch(_){
+   // Retain a previously valid schedule. Never represent a failed fetch as 24 locked events.
+   eventScheduleStatus="error";eventScheduleFailures++;eventScheduleRetryAt=Date.now()+Math.min(30000,5000*2**Math.min(eventScheduleFailures-1,3));return false;
+  }finally{clearTimeout(timeout);eventScheduleFlight=null;renderCalendar();}
+ })();
+ eventScheduleFlight=request;return request;
+}
+function retryEventScheduleOnReturn(){
+ if(!workshop&&!state.race&&!document.hidden&&eventScheduleStatus!=="ready")void loadEvents({force:eventScheduleStatus==="error"});
 }
 function eventFor(day){return state.events.find(e=>Number(e.day)===Number(day));}
 function gameForEvent(day){const e=eventFor(day);return e?.is_published?getGame(e.game_key):null;}
@@ -1303,7 +1335,7 @@ function show(view){
  snowPreviewPaint();
  window.scrollTo(0,0);
  if(eventRewardMain())setTimeout(()=>void eventRewardPump(),0);
- if(view==="events"){renderCalendar();void loadEarlyAccess();}
+ if(view==="events"){renderCalendar();if(!workshop&&eventScheduleStatus!=="ready")void loadEvents({force:eventScheduleStatus==="error"});else if(!workshop&&eventScheduleLoadedDay!==today())void loadEvents();void loadEarlyAccess();}
  if(view==="home"){homeLastInteraction=Date.now();homeUnchanged=0;renderClubhouseEvent();void refreshHomeBoards(true);}else if(view==="standings"){homeLastInteraction=Date.now();podiumCompanionsAt=0;renderStandings();void refreshFullStandings(true);}
 }
 const eventGlyphs={"jigsaw":"M4 4h6v3a2 2 0 0 0 4 0V4h6v6h-3a2 2 0 0 0 0 4h3v6h-6v-3a2 2 0 0 0-4 0v3H4v-6h3a2 2 0 0 0 0-4H4Z","tiny-ski-run":"M3 19 11 3l4 8 3-5 4 13M4 21h16M11 3l-2 7 4-2","workshop-watch":"M3 9 12 3l9 6v11H3ZM9 20v-6h6v6M6 10h2m8 0h2","block-breaker":"M3 5h18v4H3Zm0 6h8v4H3Zm10 0h8v4h-8ZM7 19h10m-5-2v4","santa-invaders":"M4 8h16v9H4Zm3-4v4m10-4v4M2 12h2m16 0h2M8 12h1m6 0h1M7 21l3-4m7 4-3-4","festive-blocks":"M3 3h8v8H3Zm10 0h8v8h-8ZM3 13h8v8H3Zm10 4h8v4h-8Z","santa-letter-sort":"M3 5h18v14H3Zm0 1 9 7 9-7","christmas-dash":"M4 18h7l3-4 6 2M7 13l3-5 4 2 3 2M11 5a2 2 0 1 0 4 0 2 2 0 0 0-4 0","north-pole-pizzeria":"M12 3 3 20h18ZM8 13h1m6 2h1m-5 3h1M5 16h14","snowy-crossing":"M3 9h18M3 15h18M6 4v5m12 6v5M3 4l3 2 3-2m6 16 3-2 3 2","present-stack":"M4 9h16v12H4ZM3 5h18v4H3Zm9 0v16M12 5C7 5 5 2 8 2c2 0 4 3 4 3Zm0 0c5 0 7-3 4-3-2 0-4 3-4 3Z","chimney-drop-in":"M4 4h16v5H4ZM6 9h12v12H6ZM6 14h12M12 9v5","santas-sorting-shift":"M3 4h8v8H3Zm10 0h8v8h-8ZM3 14h8v7H3Zm10 0h8v7h-8Z","snow-shoveller":"M12 3v18M4 7l16 10M4 17 20 7M8 3l4 4 4-4M8 21l4-4 4 4","snowball-knockdown":"M3 17h18M8 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm9-7a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z","santas-arrow-escape":"M4 12h16m-6-6 6 6-6 6M4 5h5M4 19h5","christmas-potion-sort":"M10 3h4v4l3 4v9a1 1 0 0 1-1 1H8a1 1 0 0 1-1-1v-9l3-4V3ZM7 13h10M7 17h10","gift-bubble-shooter":"M7 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8Zm10 5a4 4 0 1 0 0 8 4 4 0 0 0 0-8ZM7 15a3 3 0 1 0 0 6 3 3 0 0 0 0-6Z","snowy-sweets":"M7 3h10v5H7Zm-3 5h16v8H4Zm3 8h10v5H7ZM7 3 3 1m14 2 4-2","shift-in-maze":"M3 3h18v18H3ZM7 3v7h7v5H7v6M17 3v8h4","ice-links":"M3 18h18M4 18V9m16 9V9M4 9c4 7 12 7 16 0M8 12v6m8-6v6","christmas-village-hunt":"M3 10 12 3l9 7v11H3ZM8 21v-8h8v8M12 3v5","word-salad":"M4 20 9 4l5 16M6 14h6m3-10h5l-5 8h5","fourfold":"M3 3h8v8H3Zm10 0h8v8h-8ZM3 13h8v8H3Zm10 0h8v8h-8Z"};
@@ -1326,8 +1358,14 @@ function makeCalendarTile(day,g,open,leaderboard=false){
  if(open&&published)b.onclick=leaderboard?()=>void showBoard(day,g.name):()=>openEvent(g,day);
  return b;
 }
+function eventScheduleNotice(){
+ const notice=document.createElement("div");notice.className="empty";notice.style.gridColumn="1/-1";notice.id="eventScheduleStatus";notice.setAttribute("role","status");
+ const message=document.createElement("p");message.textContent=eventScheduleStatus==="error"?(state.events.length?"Could not refresh events. Showing the last loaded schedule.":"Could not load the event schedule. Please try again."):"Loading events…";notice.append(message);
+ if(eventScheduleStatus==="error"){const button=document.createElement("button");button.type="button";button.className="secondary";button.textContent="Retry";button.onclick=()=>void loadEvents({force:true});notice.append(button);}
+ return notice;
+}
 function renderCalendar(){
- const revision=today()+"|"+(earlyAccessOwner===state.session?.user?.id?[...earlyAccessDays].join(","):"")+"|"+state.events.map(e=>[e.day,e.is_published,e.game_key,e.testing_unlocked].join(":")).join("|");
+ const revision=today()+"|"+eventScheduleStatus+"|"+(earlyAccessOwner===state.session?.user?.id?[...earlyAccessDays].join(","):"")+"|"+state.events.map(e=>[e.day,e.is_published,e.game_key,e.testing_unlocked].join(":")).join("|");
  if(calendarRevision===revision)return;
  if(state.events.length===24 && state.events.every(e=>e.testing_unlocked)){
   document.querySelector("#eventsView .page-banner p").textContent="All 24 events are open for testing.";
@@ -1336,6 +1374,8 @@ function renderCalendar(){
  calendarRevision=revision;
  renderClubhouseEvent();void refreshHomeBoards(true);
  const all=$("allEvents"),linked=$("leaderboardEvents");all.replaceChildren();linked.replaceChildren();
+ if(!workshop&&!state.events.length){all.append(eventScheduleNotice());linked.innerHTML='<div class="empty">Event schedule not loaded yet.</div>';return;}
+ if(!workshop&&eventScheduleStatus==="error")all.append(eventScheduleNotice());
  for(let day=1;day<=24;day++){
   const open=isOpen(day),g=gameForEvent(day),published=!!g;
   all.append(makeCalendarTile(day,g,open,false));
@@ -1395,7 +1435,8 @@ function renderClubhouseEvent(){
  const g=gameForEvent(day),available=!!g&&(workshop||isOpen(day)),host=$("todayEvent");
  $("clubhouseDate").textContent=new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/London"}).format(new Date());
  $("todayKicker").textContent=before?"THE OPENING DISCIPLINE":after?"CHRISTMAS EVE FINALE":"TODAY AT THE NORTH POLE";
- const action=renderClubhouseNews(host,day,g,available,available?(workshop?"Play event preview":after?"View event":"Play today's event"):before?"Opens 1 December":"Event unavailable",before,after);action.onclick=()=>{if(available)openEvent(g,day)};
+ const scheduleMissing=!workshop&&!state.events.length,retry=scheduleMissing&&eventScheduleStatus==="error";
+ const action=renderClubhouseNews(host,day,g,available||retry,scheduleMissing?(retry?"Retry event schedule":"Loading events…"):available?(workshop?"Play event preview":after?"View event":"Play today's event"):before?"Opens 1 December":"Event unavailable",before,after);action.onclick=()=>{if(retry)void loadEvents({force:true});else if(available)openEvent(g,day)};
  homeLiveStatus();
 }
 function homeMessage(host,copy,signIn=false){
@@ -3098,7 +3139,10 @@ window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void
 // Only visible, signed-in leaderboard screens request data. No Workers or scheduled jobs.
 document.addEventListener("visibilitychange",()=>{const podium=$("championshipPodium");if(podium)podium.dataset.paused=String(document.hidden||state.view!=="standings");});
 function refreshVisibleBoards(){if(document.hidden)return;if($("boardDialog").open)void refreshEventBoard();else if(homeVisible())void refreshHomeBoards();else if(state.view==="standings")void refreshFullStandings();}
-setInterval(()=>{if(document.hidden)return;void trackDailyVisit();void winterRefresh();if(snowPreviewEnabled())snowPreviewPaint();const previous=calendarRevision.split("|",1)[0];if(previous!==today()){calendarRevision="";homeBoardLast=0;void loadEvents().then(renderCalendar);}refreshVisibleBoards();},5000);
+setInterval(()=>{if(document.hidden)return;void trackDailyVisit();void winterRefresh();if(snowPreviewEnabled())snowPreviewPaint();const previous=calendarRevision.split("|",1)[0];if(previous!==today()){calendarRevision="";homeBoardLast=0;renderCalendar();}if(!workshop&&!state.race&&["home","events","standings"].includes(state.view))void loadEvents();refreshVisibleBoards();},5000);
+window.addEventListener("online",retryEventScheduleOnReturn);
+window.addEventListener("focus",retryEventScheduleOnReturn);
+document.addEventListener("visibilitychange",retryEventScheduleOnReturn);
 for(const type of ["pointerdown","keydown","touchstart"])document.addEventListener(type,()=>{const wasIdle=Date.now()-homeLastInteraction>600000;homeLastInteraction=Date.now();if(wasIdle){homeUnchanged=0;fullBoardUnchanged=0;eventBoardUnchanged=0;refreshVisibleBoards();}},{passive:true});
 document.addEventListener("visibilitychange",()=>{if(!document.hidden){if($("authDialog").open)updateAuthControls();homeLastInteraction=Date.now();homeUnchanged=0;refreshVisibleBoards();void trackDailyVisit();}});
 window.addEventListener("focus",()=>{homeLastInteraction=Date.now();refreshVisibleBoards();void trackDailyVisit();});
