@@ -1,0 +1,71 @@
+name: Podium side effect audit
+on:
+  push:
+    branches: ['release/elflympics-dec15-preflight']
+    paths: ['.github/workflows/podium-side-effect-audit.yml']
+jobs:
+  audit:
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: 3cf3cd2db7f390c3c1b432d092f98afcab09ad46
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          git fetch --no-tags --depth=1 origin 43de6b069238bbedbb2dc0397e3e439bc0fc8740
+          git show 43de6b069238bbedbb2dc0397e3e439bc0fc8740:assets/companion-rig/index.html > /tmp/podium-original-rig.html
+      - run: npm install --no-save --ignore-scripts playwright@1.51.1 three@0.170.0
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: ELF_WORKSHOP_BUILD=1 node build-release.cjs
+      - name: Cross-renderer artwork and podium lifecycle
+        env:
+          ENGINE: ${{ matrix.engine }}
+        run: |
+          python3 -m http.server 8794 --bind 127.0.0.1 >/tmp/podium-server.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          node <<'JS'
+          const fs=require('fs'),path=require('path'),assert=require('node:assert/strict'),{chromium,webkit}=require('playwright');
+          const engine=process.env.ENGINE;
+          (async()=>{const browser=await ({chromium,webkit})[engine].launch();try{
+           // Compare the complete actual shared renderer before and after the podium update.
+           const p=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:3,reducedMotion:'reduce'});const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+           await p.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**',async route=>{const relative=new URL(route.request().url()).pathname.split('/three@0.170.0/')[1],local=path.resolve('node_modules/three',relative);assert(local.startsWith(path.resolve('node_modules/three')+path.sep));await route.fulfill({path:local,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'}});});
+           await p.route('http://127.0.0.1:8794/assets/companion-rig/index.html?garden=1&audit=before',r=>r.fulfill({contentType:'text/html',body:fs.readFileSync('/tmp/podium-original-rig.html','utf8')}));
+           await p.route('http://127.0.0.1:8794/audit-rig',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><iframe id="before" src="/assets/companion-rig/index.html?garden=1&audit=before" width="240" height="240"></iframe><iframe id="after" src="/assets/companion-rig/index.html?garden=1&audit=after" width="240" height="240"></iframe>'}));
+           await p.goto('http://127.0.0.1:8794/audit-rig');
+           await p.waitForFunction(()=>['before','after'].every(id=>document.querySelector('#'+id).contentWindow.preview?.ready),{},{timeout:50000});
+           const comparison=await p.evaluate(()=>{const pre=document.querySelector('#before').contentWindow.preview,post=document.querySelector('#after').contentWindow.preview;
+           const species=['husky','deer','penguin','fox','polar','owl','hare'],modes=['garden','sleep','arena','hit','podium'],results=[];
+           const canvas=()=>{const c=document.createElement('canvas');c.width=c.height=384;return c;};
+           const pixelDiff=(a,b)=>{const x=a.getContext('2d').getImageData(0,0,a.width,a.height).data,y=b.getContext('2d').getImageData(0,0,b.width,b.height).data;let difference=0,visible=0;for(let i=0;i<x.length;i+=4){visible+=x[i+3]>32?1:0;for(let j=0;j<3;j++)difference+=Math.abs(x[i+j]*x[i+3]/255-y[i+j]*y[i+3]/255);difference+=Math.abs(x[i+3]-y[i+3]);}return {difference:difference/x.length,visible};};
+           for(const spec of species)for(const mode of modes){const seed={spec,appearance:{size:'regular',neck:'bow',dress:'beanie',dressColor:'green',eyewear:'round',glassesColor:'black',bodywear:'jumper',bodyColor:'red',eyeL:'blue',eyeR:'brown'},snowHits:[],asleep:mode==='sleep',podium:mode==='podium',rect:null};if(mode==='arena'||mode==='hit')seed.arena={hit:mode==='hit'?.35:null,side:1,head:true,gaze:{x:.4,y:.4}};const a=canvas(),b=canvas(),e1=structuredClone(seed),e2=structuredClone(seed);if(!pre.gardenDraw(e1,.6,a)||!post.gardenDraw(e2,.6,b))throw Error('capture missing');const h1=pre.gardenHit(e1,192,192,42),h2=post.gardenHit(e2,192,192,42);if(h1&&h2){e1.snowHits=[h1];e2.snowHits=[h2];}pre.gardenDraw(e1,1.65,a);post.gardenDraw(e2,1.65,b);results.push({spec,mode,...pixelDiff(a,b)});a.width=a.height=b.width=b.height=1;}
+           return results;});
+           console.log(engine,'actual shared renderer',JSON.stringify(comparison));
+           assert.equal(comparison.length,35);assert(comparison.every(x=>x.visible>100&&x.difference<.1),'artwork changed in shared companion renderer');assert.deepEqual(errors,[]);await p.close();
+           // Test full cache lifetime, actual elf CSS, ranking, ties and scroll state.
+           const page=await browser.newPage({viewport:{width:390,height:844},deviceScaleFactor:3});const errors2=[];page.on('pageerror',e=>errors2.push(String(e)));
+           await page.route('http://127.0.0.1:8794/audit-podium',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><section id="championshipPodium" class="elf-podium" data-paused="false"></section><div style="height:2200px"></div>'}));
+           await page.route(/http:\/\/127\.0\.0\.1:8794\/assets\/companion-rig\/index\.html\?garden=1.*/,r=>r.fulfill({contentType:'text/html',body:'<script>window.preview={ready:true,gardenDraw(e,phase,c){parent.__calls.push({spec:e.spec,phase,look:e.appearance,snow:e.snowHits,source:c.width});e.rect=[40,40,280,280];const ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.fillStyle="hsl("+Math.round(phase*30)+",80%,50%)";ctx.fillRect(c.width*.2,c.height*.2,c.width*.6,c.height*.6);return true;}};<\/script>'}));
+           await page.goto('http://127.0.0.1:8794/audit-podium');
+           await page.addStyleTag({path:'assets/elf-avatar/podium.css'});await page.addScriptTag({path:'assets/elf-avatar/team-flag.js'});await page.addScriptTag({path:'assets/elf-avatar/renderer.js'});await page.addScriptTag({path:'assets/elf-avatar/podium.js'});
+           await page.evaluate(()=>{window.__calls=[];window.__blits=0;window.__created=[];const create=document.createElement.bind(document);document.createElement=function(...a){const n=create(...a);if(a[0]==='canvas')__created.push(n);return n;};const draw=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(...a){if(this.canvas.classList.contains('elf-podium-companion'))__blits++;return draw.apply(this,a);};window.rows=[1,2,3].map(i=>({player_id:'p'+i,position:i,display_name:'Test elf '+i,total_points:100-i,events_finished:1,avatar_config:{hat:i,outfit:i}}));window.pets={p1:{species:'deer',name:'Deer',appearance:{size:'giant'},snowHits:[]},p2:{species:'husky',name:'Husky',appearance:{size:'regular'},snowHits:[]},p3:{species:'penguin',name:'Penguin',appearance:{size:'regular'},snowHits:[]}};window.render=()=>ElfPodium.render(document.querySelector('#championshipPodium'),rows,false,()=>[],id=>pets[id]);render();});
+           await page.waitForFunction(()=>__calls.length>=60,{},{timeout:60000});
+           const partial=await page.evaluate(()=>({pages:__created.filter(c=>c.width>500&&c.height>500).length,source:Math.min(...__calls.map(c=>c.source))}));console.log('Progressive warm cache',JSON.stringify(partial));assert(partial.pages<=4&&partial.source>=384);
+           await page.waitForFunction(()=>__calls.length>=480,{},{timeout:100000});
+           const before=await page.evaluate(()=>({calls:__calls.length,blits:__blits,density:[...document.querySelectorAll('.elf-podium-companion')].map(c=>({size:c.width,native:c.offsetWidth*devicePixelRatio,alpha:c.getContext('2d').getImageData(Math.floor(c.width/2),Math.floor(c.height/2),1,1).data[3]}))}));
+           await page.waitForTimeout(1100);const steady=await page.evaluate(()=>({calls:__calls.length,blits:__blits}));assert.equal(steady.calls,480);assert(steady.blits-before.blits>=40);assert(before.density.every(c=>c.size>=c.native&&c.alpha>0));console.log('Native density steady playback PASS',JSON.stringify(before.density),'blits',steady.blits-before.blits);
+           await page.evaluate(()=>scrollTo(0,1700));await page.waitForFunction(()=>document.querySelector('#championshipPodium').dataset.podiumInView==='false');await page.waitForTimeout(200);const scroll=await page.evaluate(()=>({blits:__blits,css:getComputedStyle(document.querySelector('.elf-reaction')).animationPlayState}));await page.waitForTimeout(350);assert.equal(scroll.css,'paused');assert.equal(await page.evaluate(()=>__blits),scroll.blits);
+           await page.evaluate(()=>scrollTo(0,0));await page.waitForFunction(n=>__blits>n+3,scroll.blits);await page.evaluate(()=>{rows[0].total_points++;render()});await page.waitForTimeout(400);assert.equal(await page.evaluate(()=>__calls.length),480,'score change rebuilt cached art');
+           await page.evaluate(()=>{window.oldPages=__created.filter(c=>c.width>500&&c.height>500);pets.p1.appearance={...pets.p1.appearance,neck:'bow'};render();});await page.waitForFunction(()=>__calls.length>480);const disposal=await page.evaluate(()=>({released:oldPages.filter(c=>c.width===1&&c.height===1).length,retained:oldPages.filter(c=>c.width>1).length}));assert(disposal.released>0&&disposal.retained>0);console.log('Appearance-specific cache disposal PASS',JSON.stringify(disposal));
+           await page.evaluate(()=>{rows=[];render();});await page.waitForTimeout(300);assert.equal(await page.evaluate(()=>__created.filter(c=>c.width>500&&c.height>500).length),0);
+           await page.emulateMedia({reducedMotion:'reduce'});await page.evaluate(()=>{rows=[{player_id:'p1',position:1,display_name:'Winner',total_points:100,events_finished:1,avatar_config:{}},...Array.from({length:6},(_,i)=>({player_id:'tie'+i,position:2,display_name:'Tie '+i,total_points:80,events_finished:1,avatar_config:{hat:i}}))];pets={p1:{species:'deer',name:'Winner pet',appearance:{size:'large'}},tie0:{species:'owl',name:'Owl',appearance:{}},tie1:{species:'hare',name:'Hare',appearance:{}},tie2:null};render()});await page.waitForFunction(()=>document.querySelectorAll('.podium-pet-ready').length===3);const ties=await page.evaluate(()=>({figures:document.querySelectorAll('.elf-podium-figure').length,extra:document.querySelector('.elf-podium-extra')?.textContent,third:document.querySelector('[data-rank="3"] .elf-podium-occupants').dataset.count,pet:document.querySelectorAll('.elf-podium-companion').length}));assert.deepEqual(ties,{figures:4,extra:'+3 tied',third:'0',pet:3});assert.deepEqual(errors2,[]);console.log('Ties, missing companion, empty podium and offscreen CSS PASS');await page.close();
+          }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
+          
+          JS
