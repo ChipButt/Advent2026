@@ -9,7 +9,51 @@ SELECT 'elf_village_private.player_gifts' AS name, md5(coalesce(string_agg(md5(t
 UNION ALL
 SELECT 'elf_village_private.shop_inventory' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_village_private.shop_inventory t
 UNION ALL
-SELECT 'elf_village_private.companions' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_village_private.companions t;
+SELECT 'elf_village_private.companions' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_village_private.companions t
+UNION ALL
+SELECT 'public.race_attempts' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM public.race_attempts t
+UNION ALL
+SELECT 'public.events' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM public.events t
+UNION ALL
+SELECT 'public.elf_family_members' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM public.elf_family_members t
+UNION ALL
+SELECT 'public.elf_family_devices' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM public.elf_family_devices t
+UNION ALL
+SELECT 'public.elf_family_pins' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM public.elf_family_pins t
+UNION ALL
+SELECT 'public.elf_family_play_sessions' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM public.elf_family_play_sessions t
+UNION ALL
+SELECT 'elf_admin_private.winter_credits' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_admin_private.winter_credits t
+UNION ALL
+SELECT 'elf_admin_private.winter_earned' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_admin_private.winter_earned t
+UNION ALL
+SELECT 'elf_admin_private.winter_shots' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_admin_private.winter_shots t
+UNION ALL
+SELECT 'elf_admin_private.winter_visits' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_admin_private.winter_visits t
+UNION ALL
+SELECT 'elf_admin_private.winter_outfits' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_admin_private.winter_outfits t
+UNION ALL
+SELECT 'elf_admin_private.winter_collection_reveals' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_admin_private.winter_collection_reveals t
+UNION ALL
+SELECT 'elf_admin_private.winter_practices' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_admin_private.winter_practices t
+UNION ALL
+SELECT 'elf_admin_private.practice_plays' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_admin_private.practice_plays t
+UNION ALL
+SELECT 'elf_village_private.wardrobe' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_village_private.wardrobe t
+UNION ALL
+SELECT 'elf_village_private.cottages' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_village_private.cottages t
+UNION ALL
+SELECT 'elf_village_private.shop_receipts' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_village_private.shop_receipts t
+UNION ALL
+SELECT 'elf_village_private.award_activity' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_village_private.award_activity t
+UNION ALL
+SELECT 'elf_village_private.award_editor_sessions' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_village_private.award_editor_sessions t
+UNION ALL
+SELECT 'elf_village_private.starter_decoration_grants' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_village_private.starter_decoration_grants t
+UNION ALL
+SELECT 'auth.users' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM auth.users t
+UNION ALL
+SELECT 'elf_admin_private.humbug_reports' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_admin_private.humbug_reports t;
 -- 20261217013656 village_gift_thank_you_cards
 
 create table if not exists elf_village_private.gift_thanks (
@@ -451,7 +495,51 @@ SELECT 'elf_village_private.player_gifts' AS name, md5(coalesce(string_agg(md5(t
 UNION ALL
 SELECT 'elf_village_private.shop_inventory' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_village_private.shop_inventory t
 UNION ALL
-SELECT 'elf_village_private.companions' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_village_private.companions t) a USING(name) WHERE a.fingerprint IS DISTINCT FROM b.fingerprint) THEN RAISE EXCEPTION 'December 17 delta changed protected records'; END IF; RAISE NOTICE 'PASS: six December 17 migrations and five protected fingerprints'; END $$;
+SELECT 'elf_village_private.companions' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_village_private.companions t
+UNION ALL
+SELECT 'public.race_attempts' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM public.race_attempts t
+UNION ALL
+SELECT 'public.events' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM public.events t
+UNION ALL
+SELECT 'public.elf_family_members' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM public.elf_family_members t
+UNION ALL
+SELECT 'public.elf_family_devices' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM public.elf_family_devices t
+UNION ALL
+SELECT 'public.elf_family_pins' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM public.elf_family_pins t
+UNION ALL
+SELECT 'public.elf_family_play_sessions' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM public.elf_family_play_sessions t
+UNION ALL
+SELECT 'elf_admin_private.winter_credits' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_admin_private.winter_credits t
+UNION ALL
+SELECT 'elf_admin_private.winter_earned' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_admin_private.winter_earned t
+UNION ALL
+SELECT 'elf_admin_private.winter_shots' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_admin_private.winter_shots t
+UNION ALL
+SELECT 'elf_admin_private.winter_visits' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_admin_private.winter_visits t
+UNION ALL
+SELECT 'elf_admin_private.winter_outfits' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_admin_private.winter_outfits t
+UNION ALL
+SELECT 'elf_admin_private.winter_collection_reveals' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_admin_private.winter_collection_reveals t
+UNION ALL
+SELECT 'elf_admin_private.winter_practices' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_admin_private.winter_practices t
+UNION ALL
+SELECT 'elf_admin_private.practice_plays' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_admin_private.practice_plays t
+UNION ALL
+SELECT 'elf_village_private.wardrobe' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_village_private.wardrobe t
+UNION ALL
+SELECT 'elf_village_private.cottages' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_village_private.cottages t
+UNION ALL
+SELECT 'elf_village_private.shop_receipts' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_village_private.shop_receipts t
+UNION ALL
+SELECT 'elf_village_private.award_activity' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_village_private.award_activity t
+UNION ALL
+SELECT 'elf_village_private.award_editor_sessions' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_village_private.award_editor_sessions t
+UNION ALL
+SELECT 'elf_village_private.starter_decoration_grants' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_village_private.starter_decoration_grants t
+UNION ALL
+SELECT 'auth.users' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM auth.users t
+UNION ALL
+SELECT 'elf_admin_private.humbug_reports' AS name, md5(coalesce(string_agg(md5(to_jsonb(t)::text),'' ORDER BY md5(to_jsonb(t)::text)),'')) AS fingerprint FROM elf_admin_private.humbug_reports t) a USING(name) WHERE a.fingerprint IS DISTINCT FROM b.fingerprint) THEN RAISE EXCEPTION 'December 17 delta changed protected records'; END IF; RAISE NOTICE 'PASS: six December 17 migrations and 27 protected fingerprints'; END $$;
 
 -- Verify current delta pricing, ownership enforcement and persistence using only synthetic fixtures.
 SELECT set_config('request.jwt.claim.sub','00000000-0000-4000-8000-000000000002',true);

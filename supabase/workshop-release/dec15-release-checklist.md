@@ -212,3 +212,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 18 03:00 UTC — current-head event regression
 - Zero unseen Workshop Humbugs. [Run 50205859643](https://github.com/ChipButt/Advent2026/actions/runs/50205859643) passed exact incremental and December 17 delta rehearsal including anonymous companion mutation denial. Re-pinned existing engine and browser regression workflow to current Workshop ade23efde59ae5537df627d5e84edc4668de2d0d to detect regressions introduced since the earlier successful December 17 candidate. CI pending; current-head SQL packaging and authenticated mobile acceptance remain outstanding. No Live writes or notifications.
+
+## December 18 04:00 UTC — current-head regression passed; expanded delta preservation
+- Zero unseen Workshop Humbugs. [Run 50213836488](https://github.com/ChipButt/Advent2026/actions/runs/50213836488) passed current-head engine and browser regression against Workshop ade23efde59ae5537df627d5e84edc4668de2d0d. Expanded the disposable December 17 delta before/after fingerprint guard from five to 27 tables, including official attempts, events, family accounts, wardrobe, cottage, receipts, award activity, snowball history and Humbug reports. CI pending; this is not a production package or authenticated mobile acceptance. No Live writes or notifications.
