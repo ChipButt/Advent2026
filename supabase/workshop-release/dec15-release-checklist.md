@@ -261,3 +261,9 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 18 17:00 UTC — mobile Humbug acceptance and current-head regression
 - Zero unseen Workshop Humbugs. [Run 50333089325](https://github.com/ChipButt/Advent2026/actions/runs/50333089325) passed local mocked signed-in desktop/mobile Humbug form acceptance. Gift art and podium regression runs 50339203659, 50340777053, 50340901018 and 50342423502 also completed successfully. Re-pinned engine, calendar recovery and game browser regression to current Workshop 65ff89b14fc1bb6dd7fcb5e6915cbf5faff78877. CI pending; full authenticated mobile Village acceptance remains outstanding. No Live writes or notifications.
+
+## December 18 18:00 UTC — superseding release reconciliation
+- Main contains the December 18 Christmas Village release (3632b38b82af) and subsequent approved gift/podium release (d44e5cb8e3b3); Workshop head 4998251267dc is an ancestor of main. Do not replay the December 15 fresh-install migration.
+- Read-only Live schema compatibility check confirms Village and Humbug tables installed. No Live writes or report reads.
+- Successful CI evidence: [incremental disposable rehearsal](https://github.com/ChipButt/Advent2026/actions/runs/50325883166), [mobile tour](https://github.com/ChipButt/Advent2026/actions/runs/50244681996), [calendar recovery](https://github.com/ChipButt/Advent2026/actions/runs/50330633279), [Humbug mobile](https://github.com/ChipButt/Advent2026/actions/runs/50333089325), [event regression](https://github.com/ChipButt/Advent2026/actions/runs/50344458542), [native podium](https://github.com/ChipButt/Advent2026/actions/runs/50351043594). These are individual test results, not a fresh comprehensive acceptance run. Public site fetch unavailable in this check.
+- No unseen Workshop reports. The superseded December 15 release preparation must not be rerun against the now-released baseline.
