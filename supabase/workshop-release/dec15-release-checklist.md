@@ -209,3 +209,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 18 02:00 UTC — anonymous thank-you acceptance and companion authorization
 - Zero unseen Workshop Humbugs. [Run 50197477816](https://github.com/ChipButt/Advent2026/actions/runs/50197477816) passed incremental and December 17 delta rehearsal including anonymous denial of all four thank-you RPCs. Added anonymous companion purchase and appearance mutation denial assertions in disposable rollback-only CI. Current Workshop head remains ade23efde59ae5537df627d5e84edc4668de2d0d. CI pending; current-head reconciliation and authenticated mobile acceptance remain outstanding. No Live writes or notifications.
+
+## December 18 03:00 UTC — current-head event regression
+- Zero unseen Workshop Humbugs. [Run 50205859643](https://github.com/ChipButt/Advent2026/actions/runs/50205859643) passed exact incremental and December 17 delta rehearsal including anonymous companion mutation denial. Re-pinned existing engine and browser regression workflow to current Workshop ade23efde59ae5537df627d5e84edc4668de2d0d to detect regressions introduced since the earlier successful December 17 candidate. CI pending; current-head SQL packaging and authenticated mobile acceptance remain outstanding. No Live writes or notifications.
