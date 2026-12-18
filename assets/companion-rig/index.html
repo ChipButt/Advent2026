@@ -426,7 +426,7 @@ function drawResidentPose(entry,phase,target){
   petScale=size/100;holder.scale.setScalar(petScale);holder.position.set(0,0,0);holder.rotation.y=0;renderSnowHits=snowHits;snowCover=0;festive=thumbOverride.neck!=='none';
   // The garden pet is much smaller than the full-screen companion. Retain a
   // 480px source for its 384px target instead of redrawing a 720px source.
-  gardenCapture=true;gardenAtlasDpr=entry.arena?3:entry.garden?2:3;gardenIdleCapture=true;residentIdleCapture=entry.podium?true:entry.arena?entry.arena.hit==null:!entry.garden&&!entry.asleep;
+  gardenCapture=true;gardenAtlasDpr=entry.podium?1.5:entry.arena?3:entry.garden?2:3;gardenIdleCapture=true;residentIdleCapture=entry.podium?true:entry.arena?entry.arena.hit==null:!entry.garden&&!entry.asleep;
   arenaPose=entry.arena?{...entry.arena}:null;
   if(arenaPose?.gaze&&entry.rect){const [x,y,cw,ch]=entry.rect,tw=target.width,th=target.height,z=Math.min(tw/cw,th/ch),ox=(tw-cw*z)/2,oy=(th-ch*z)/2;arenaPose.eyeTarget={x:(x+(arenaPose.gaze.x*tw-ox)/z)/gardenAtlasDpr,y:(y+(arenaPose.gaze.y*th-oy)/z)/gardenAtlasDpr};}
   function bounds(){
