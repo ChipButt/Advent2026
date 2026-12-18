@@ -12,9 +12,7 @@ async function run(browser,options,label){
  const page=await context.newPage();
  page.on('pageerror',error=>console.error('APP ERROR:',error.message));
  await page.clock.install({time:new Date('2026-12-18T12:00:00Z')});
- await page.addInitScript(u=>{
-  localStorage.setItem('elflympics-session',JSON.stringify({access_token:'fake-local-only',refresh_token:'fake-local-only',expires_at:Math.floor(Date.now()/1000)+3600,user:u}));
- },user);
+ await page.addInitScript(()=>localStorage.setItem('elflympics-welcome-seen-2026','1'));
  await context.route('**/*',async route=>{
   const url=new URL(route.request().url());
   if(url.origin!==origin)return route.abort(); // never contact a deployed service
@@ -27,7 +25,8 @@ async function run(browser,options,label){
    if(mode==='fail')return route.fulfill({status:503,json:{message:'Simulated temporary schedule failure'}});
    if(mode==='empty')return route.fulfill({json:[]});
    output=rows;
-  }else if(path==='/auth/v1/user')output=user;
+  }else if(path==='/auth/v1/token')output={access_token:'fake-local-only',refresh_token:'fake-local-only',expires_in:3600,user};
+  else if(path==='/auth/v1/user')output=user;
   else if(path==='/functions/v1/family-clubhouse')output={family:false};
   else if(path==='/rest/v1/profiles')output=[{id:user.id,display_name:'Synthetic Competitor',avatar_config:null}];
   else if(path==='/rest/v1/race_attempts')output=[{id:'00000000-0000-4000-8000-000000000014',event_day:8,race_day:'2026-12-18',status:'finished',result:100,begun_at:'2026-12-18T09:00:00Z'}];
@@ -37,51 +36,56 @@ async function run(browser,options,label){
  });
  try{
   await page.goto(origin+'/',{waitUntil:'domcontentloaded'});
-  await page.waitForFunction(()=>eventScheduleStatus==='error'&&state.profile?.display_name==='Synthetic Competitor',{},{timeout:30000});
+  await page.locator('#authDialog[open]').waitFor({timeout:30000});
+  await page.locator('#authForm input[name="email"]').fill(user.email);
+  await page.locator('#authForm input[name="password"]').fill('local-test-password');
+  await page.locator('#authSubmit').click();
+  await page.locator('#accountButton').filter({hasText:'Synthetic Competitor'}).waitFor({timeout:30000});
+  await page.locator('#authDialog[open]').waitFor({state:'detached'});
+  await page.waitForFunction(()=>document.querySelector('#eventScheduleStatus')?.textContent.includes('Could not load'));
   assert.equal(await page.locator('#allEvents button[data-event]').count(),0,'Initial network failure must not show false lock icons');
-  // Enter the actual tab; a second, malformed response is rejected as well.
   mode='empty';
   const before=requests;
   await page.locator('[data-nav="events"]').first().click();
-  await page.waitForFunction(()=>eventScheduleStatus==='error');
+  await page.locator('#eventScheduleStatus button').waitFor({state:'visible'});
   assert(requests>before,'Events tab did not retry');
   assert.equal(await page.locator('#allEvents button[data-event]').count(),0);
-  await page.locator('#eventScheduleStatus').waitFor({state:'visible'});
   assert.match(await page.locator('#eventScheduleStatus').innerText(),/Could not load/);
   mode='ok';
   await page.locator('#eventScheduleStatus button').click();
-  await page.waitForFunction(()=>eventScheduleStatus==='ready');
+  await page.locator('#allEvents button.active-day:not(:disabled)').first().waitFor({state:'visible'});
   assert.equal(await page.locator('#allEvents button[data-event]').count(),24);
   assert.equal(await page.locator('#allEvents button.active-day:not(:disabled)').count(),18);
   assert.equal(await page.locator('#allEvents button[data-event]:disabled').count(),6);
-  // Entry into a valid event still uses the usual login/attempt policy.
-  await page.locator('#day-17').click();
-  await page.waitForFunction(()=>state.selected?.day===17);
-  assert.equal(await page.locator('#officialButton').isDisabled(),false);
-  assert.equal(await page.locator('#practiceButton').isDisabled(),false);
-  await page.evaluate(()=>entryBack());
+  // Use actual entry buttons and inspect the ordinary attempt eligibility controls without starting a race.
   await page.locator('#day-8').click();
-  await page.waitForFunction(()=>state.selected?.day===8);
+  await page.waitForFunction(()=>document.querySelector('#eventName')?.textContent==='Workshop Watch');
   assert.equal(await page.locator('#officialButton').isDisabled(),true,'Already-used attempt must remain disabled');
   assert.equal(await page.locator('#practiceButton').isDisabled(),false);
-  await page.evaluate(()=>entryBack());
-  // A refresh failure retains the validated calendar and retries on its own.
+  await page.locator('#entryBack').click({timeout:50000});
+  await page.locator('#day-17').click();
+  await page.waitForFunction(()=>document.querySelector('#eventName')?.textContent==='Block Breaker');
+  assert.equal(await page.locator('#officialButton').isDisabled(),false);
+  assert.equal(await page.locator('#practiceButton').isDisabled(),false);
+  await page.locator('#entryBack').click({timeout:50000});
+  // Midnight triggers a failed refresh. The valid schedule remains visible, with the new day unlocked.
   mode='fail';
-  await page.evaluate(()=>loadEvents({force:true}));
-  assert.equal(await page.locator('#allEvents button.active-day:not(:disabled)').count(),18);
-  assert.match(await page.locator('#eventScheduleStatus').innerText(),/last loaded schedule/);
+  await page.clock.setSystemTime(new Date('2026-12-19T00:01:00Z'));
+  await page.waitForFunction(()=>document.querySelector('#eventScheduleStatus')?.textContent.includes('last loaded schedule'),{},{timeout:18000});
+  assert.equal(await page.locator('#allEvents button.active-day:not(:disabled)').count(),19);
   mode='ok';
-  await page.waitForFunction(()=>eventScheduleStatus==='ready',{},{timeout:18000});
-  assert.equal(await page.locator('#allEvents button.active-day:not(:disabled)').count(),18);
-  // Reconnection also triggers immediate recovery; no official attempt has been consumed.
+  await page.waitForFunction(()=>!document.querySelector('#eventScheduleStatus'),{},{timeout:18000});
+  assert.equal(await page.locator('#allEvents button.active-day:not(:disabled)').count(),19);
+  // A subsequent failed refresh can be manually recovered by restoring connectivity.
   mode='fail';
-  await page.evaluate(()=>loadEvents({force:true}));
+  await page.clock.setSystemTime(new Date('2026-12-20T00:01:00Z'));
+  await page.waitForFunction(()=>document.querySelector('#eventScheduleStatus')?.textContent.includes('last loaded schedule'),{},{timeout:18000});
   mode='ok';
   await page.evaluate(()=>window.dispatchEvent(new Event('online')));
-  await page.waitForFunction(()=>eventScheduleStatus==='ready');
+  await page.waitForFunction(()=>!document.querySelector('#eventScheduleStatus'),{},{timeout:18000});
   assert.equal(officialStarts,0);
-  console.log('PASS '+label+': signed-in initial failure, tab retry, invalid response, manual retry, 18 unlocked/6 locked, official reuse protection, cached schedule preservation, automatic and online recovery');
- }catch(error){console.error(label+' failure state:',await page.evaluate(()=>({view:typeof state==='undefined'?null:state.view,session:typeof state==='undefined'?null:!!state.session,profile:typeof state==='undefined'?null:!!state.profile,schedule:typeof eventScheduleStatus==='undefined'?null:eventScheduleStatus,dialogs:[...document.querySelectorAll('dialog[open]')].map(d=>d.id),toast:document.querySelector('#toast')?.textContent})).catch(()=>null),'event requests:',requests);throw error;}finally{await context.close();}
+  console.log('PASS '+label+': signed-in initial failure, tab retry, invalid response, manual retry, correct date locks, official reuse protection, cached schedule preservation, automatic and online recovery');
+ }catch(error){console.error(label+' failure state:',await page.evaluate(()=>({account:document.querySelector('#accountButton')?.textContent,schedule:document.querySelector('#eventScheduleStatus')?.textContent,activeTab:document.querySelector('[data-nav].active')?.dataset.nav,dialogs:[...document.querySelectorAll('dialog[open]')].map(d=>d.id),toast:document.querySelector('#toast')?.textContent})).catch(()=>null),'event requests:',requests);throw error;}finally{await context.close();}
 }
 (async()=>{
  const browser=await chromium.launch({headless:true,args:['--no-sandbox']});
