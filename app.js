@@ -3649,5 +3649,17 @@ $("humbugForm").onsubmit=async e=>{e.preventDefault();const d=humbugDraft;if(!d|
 $("humbugRaceReport").onclick=()=>openHumbugReport(humbugContext());
 $("humbugResultReport").onclick=()=>openHumbugReport(humbugContext());
 
-boot().catch(e=>toast(e.message)).finally(installReleaseChecks);
+// Passive, best-effort observation of the build actually executing on this device.
+let hqReleaseLastOwner=null,hqReleaseLastAt=0,hqReleaseReporting=false;
+async function hqReportLoadedRelease(){
+ const owner=state.session?.user?.id,release=loadedRelease;
+ if(document.hidden||!ready||!owner||!release||workshop||familyAuthPending||familyBusyFlag||state.profile?.id!==owner||hqReleaseReporting)return;
+ if(owner===hqReleaseLastOwner&&Date.now()-hqReleaseLastAt<300000)return;
+ hqReleaseReporting=true;hqReleaseLastOwner=owner;hqReleaseLastAt=Date.now();
+ try{await api("rpc/elf_report_app_release",{method:"POST",expectedOwner:owner,body:{p_release:release,p_mode:window.matchMedia("(display-mode: standalone)").matches||navigator.standalone===true?"installed":"browser"},signal:AbortSignal.timeout(8000)});}catch(_){}finally{hqReleaseReporting=false;}
+}
+setInterval(hqReportLoadedRelease,60000);
+window.addEventListener("focus",hqReportLoadedRelease);
+document.addEventListener("visibilitychange",hqReportLoadedRelease);
+boot().catch(e=>toast(e.message)).finally(()=>{installReleaseChecks();void hqReportLoadedRelease();});
 })();
