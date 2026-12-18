@@ -4,7 +4,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  const browser=await chromium.launch({headless:true});
  fs.mkdirSync('tour-evidence',{recursive:true});
  try{
- for(const viewport of [{width:375,height:667},{width:390,height:844}]){
+ for(const viewport of [{width:320,height:568},{width:375,height:667},{width:390,height:844},{width:412,height:915}]){
  const context=await browser.newContext({viewport,isMobile:true,hasTouch:true,deviceScaleFactor:2});
  const page=await context.newPage(),errors=[],forbidden=[];
  page.on('pageerror',e=>errors.push(e.message));
@@ -34,6 +34,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  await page.waitForFunction(s=>document.querySelector('dialog[open]')?.innerText.includes(s),expected[i],{timeout:15000});
  assert.equal(await title.innerText(),i<4?'NEWS FROM THE NORTH POLE':'EXPLORE YOUR NEW VILLAGE');
  await page.locator('dialog[open] img:visible').evaluateAll(async imgs=>{await Promise.all(imgs.map(img=>img.decode()));});
+ assert.ok(await next.isVisible(),'Next control must remain visible');
  await page.screenshot({path:'tour-evidence/'+viewport.width+'-'+String(i+1).padStart(2,'0')+'.png'});
  if(i===1){const back=page.locator('#judgeIntroBack');await back.click();await page.waitForFunction(()=>document.querySelector('dialog[open]')?.innerText.includes('wandering into our event zones'));await next.click();await page.waitForFunction(()=>document.querySelector('dialog[open]')?.innerText.includes('Adoption Center'));}
  await next.click();
