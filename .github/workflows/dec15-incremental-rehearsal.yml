@@ -11,6 +11,7 @@ on:
       - 'supabase/workshop-release/dec17-disposable-delta.sql'
       - 'supabase/workshop-release/dec17-ordered-candidate.sql'
       - 'supabase/workshop-release/dec18-incremental-release.sql'
+      - 'supabase/workshop-release/dec18-disposable-baseline-functions.sql'
 permissions:
   contents: read
 jobs:
@@ -64,6 +65,7 @@ jobs:
         run: |
           createdb -T "$PGDATABASE" elf_rehearsal_dec18
           export PGDATABASE=elf_rehearsal_dec18
+          psql -X -v ON_ERROR_STOP=1 -f supabase/workshop-release/dec18-disposable-baseline-functions.sql
           if psql -X -v ON_ERROR_STOP=1 -f supabase/workshop-release/dec18-incremental-release.sql; then
             echo 'Missing approval guard'; exit 1
           fi

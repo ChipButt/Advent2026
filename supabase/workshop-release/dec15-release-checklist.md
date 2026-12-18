@@ -233,3 +233,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 18 10:00 UTC — repair invalid rehearsal workflow
 - Zero unseen Workshop Humbugs. Run 50262028341 failed before creating any jobs: the workflow contained duplicated YAML fragments inside SQL regex assertions. Replaced the malformed block with two complete anchored catalogue queries; verified the exact candidate inserts 20 trousers keys (10–29), not 200, and 140 topper keys. The exact SQL candidate is unchanged. Retry pending; authenticated mobile acceptance remains outstanding. No Live writes or notifications.
+
+## December 18 11:00 UTC — reconcile disposable baseline function drift
+- Zero unseen Workshop Humbugs. Run 50271826299 correctly rejected the December 18 candidate on the older disposable baseline. Read-only Live metadata confirms all nine expected function hashes match the candidate guard exactly. Added those nine schema-only definitions to the separate disposable December 18 fixture (database-name guard); no credentials or records copied, candidate and approval/hash guards unchanged. CI retry pending; other schema differences may still require reconciliation. Authenticated mobile acceptance remains outstanding. No Live writes or notifications.
