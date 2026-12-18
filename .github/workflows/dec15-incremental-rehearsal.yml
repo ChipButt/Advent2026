@@ -9,6 +9,7 @@ on:
       - 'supabase/workshop-release/dec15-ordered-release.sql'
       - 'supabase/workshop-release/dec15-authenticated-smoke.sql'
       - 'supabase/workshop-release/dec17-disposable-delta.sql'
+      - 'supabase/workshop-release/dec17-ordered-candidate.sql'
 permissions:
   contents: read
 jobs:
@@ -57,3 +58,11 @@ jobs:
 
       - name: Reconcile December 17 Workshop delta (rollback only)
         run: psql -X -v ON_ERROR_STOP=1 -f supabase/workshop-release/dec17-disposable-delta.sql
+
+      - name: Verify guarded December 17 candidate commits on disposable database
+        run: |
+          if psql -X -v ON_ERROR_STOP=1 -f supabase/workshop-release/dec17-ordered-candidate.sql; then
+            echo 'Missing approval guard'; exit 1
+          fi
+          psql -X -v ON_ERROR_STOP=1 -c "SET elflympics.release_approved = 'dec17';" -f supabase/workshop-release/dec17-ordered-candidate.sql
+          psql -X -v ON_ERROR_STOP=1 -c "SELECT to_regclass('elf_village_private.gift_thanks') IS NOT NULL AS installed" | grep -Eq '^ t *$'
