@@ -62,13 +62,24 @@ function warmRig(){if(rigPromise)return rigPromise;rigPromise=new Promise((resol
 // continues at the display refresh rate throughout preparation.
 const PET_DURATION=6.7,PET_FRAMES=160;
 const petFrameOrder=[...Array.from({length:20},(_,i)=>i*8),...Array.from({length:20},(_,i)=>i*8+4),...Array.from({length:40},(_,i)=>i*4+2),...Array.from({length:80},(_,i)=>i*2+1)];
+// Pack pages in capture order rather than timeline order, so sparse warm-up
+// poses occupy one page at a time instead of allocating the whole atlas.
+const petFrameSlot=Array(PET_FRAMES);petFrameOrder.forEach((frame,slot)=>petFrameSlot[frame]=slot);
 let petFrame=0,captureIdle=0,activePets=[],petRig=null,lastCaptureMs=0;
 const motionQuery=window.matchMedia?.('(prefers-reduced-motion: reduce)');
 const petKey=e=>JSON.stringify([e.spec,e.appearance,e.snowHits]);
 const visibleHost=host=>host.isConnected&&!document.hidden&&host.dataset.paused!=='true'&&host.dataset.podiumInView!=='false'&&!host.hidden&&host.getClientRects().length>0;
 function stopPetTimer(){if(petTimer){clearTimeout(petTimer);petTimer=0;}if(captureIdle){window.cancelIdleCallback?.(captureIdle);captureIdle=0;}if(petFrame){cancelAnimationFrame(petFrame);petFrame=0;}}
+function releaseUnusedCaches(entries){
+ const candidates=new Set(entries.map(e=>e.cache).filter(Boolean));
+ for(const live of companionEntries.values())for(const e of live)candidates.delete(e.cache);
+ // Canvas backing memory is expensive on phones. Release it explicitly when
+ // an appearance/ranking/resize genuinely supersedes a cache, not on tab flips.
+ for(const cache of candidates){for(const page of cache.pages)if(page)page.width=page.height=1;cache.pages.length=0;cache.scratch.width=cache.scratch.height=1;}
+}
+function removeHostEntries(host){const old=companionEntries.get(host)||[];companionEntries.delete(host);releaseUnusedCaches(old);}
 function getActivePets(){
- const list=[];for(const [host,entries] of companionEntries){if(!host.isConnected||!entries.length){companionEntries.delete(host);continue;}if(visibleHost(host))for(const e of entries)if(e.canvas.isConnected)list.push(e);}return list;
+ const list=[];for(const [host,entries] of companionEntries){if(!host.isConnected||!entries.length){removeHostEntries(host);continue;}if(visibleHost(host))for(const e of entries)if(e.canvas.isConnected)list.push(e);}return list;
 }
 // Keep the original 384px artwork capture (480px internal source).
 // Cache enough pixels for the actual display density, including the cheer's
@@ -90,15 +101,15 @@ function cacheFor(e){
  return e.cache;
 }
 function frameSlot(cache,index,create=false){
- const perPage=cache.side*cache.side,pageIndex=Math.floor(index/perPage),slot=index%perPage;
+ const perPage=cache.side*cache.side,packed=petFrameSlot[index],pageIndex=Math.floor(packed/perPage),slot=packed%perPage;
  let page=cache.pages[pageIndex];
- if(!page&&create){page=document.createElement('canvas');page.width=page.height=cache.side*cache.cell;cache.pages[pageIndex]=page;}
+ if(!page&&create){page=document.createElement('canvas');const remaining=Math.min(perPage,PET_FRAMES-pageIndex*perPage);page.width=Math.min(cache.side,remaining)*cache.cell;page.height=Math.ceil(remaining/cache.side)*cache.cell;cache.pages[pageIndex]=page;}
  return {page,x:(slot%cache.side)*cache.cell,y:Math.floor(slot/cache.side)*cache.cell};
 }
 function ensureResolution(e){
  // Keep the already visible frame while a larger cache warms after a resize.
  // Never rebuild just because a window became smaller.
- if(e.cache&&requiredCell(e)>e.cache.cell){e.cache=null;e.drawn=false;e.lastFrame=null;}
+ if(e.cache&&requiredCell(e)>e.cache.cell){const old=e.cache;e.cache=null;e.drawn=false;e.lastFrame=null;releaseUnusedCaches([{cache:old}]);}
 }
 function drawCached(e,now){
  const cache=e.cache;if(!cache?.made||!e.canvas.isConnected)return;
@@ -150,7 +161,7 @@ motionQuery?.addEventListener?.('change',()=>{stopPetTimer();for(const e of acti
 function render(host,rows,preview=false,hitLookup=null,companionLookup=null){
  if(!host)return;
  const ranked=(preview?demo:rows||[]).filter(r=>Number(r.events_finished)>0&&[1,2,3].includes(Number(r.position))).sort((a,b)=>Number(a.position)-Number(b.position)||String(a.player_id).localeCompare(String(b.player_id)));
- if(ranked.length&&!window.ElfAvatar?.celebration){host.hidden=true;host.replaceChildren();signatures.delete(host);companionEntries.delete(host);return;}
+ if(ranked.length&&!window.ElfAvatar?.celebration){host.hidden=true;host.replaceChildren();signatures.delete(host);removeHostEntries(host);void paintPets();return;}
  const hitsFor=r=>!preview&&typeof hitLookup==='function'?(hitLookup(r.player_id)||[]):[];
  const petFor=r=>!preview&&typeof companionLookup==='function'?safePet(companionLookup(r.player_id)):null;
  const signature=JSON.stringify([preview,ranked.map(r=>[r.player_id,r.position,r.display_name,r.total_points,r.total_points_display,r.avatar_config,r.team_flag?.design,hitsFor(r),petFor(r)])]);
@@ -173,7 +184,7 @@ function render(host,rows,preview=false,hitLookup=null,companionLookup=null){
   html+='</div><div class="elf-podium-tier">'+tierArt(rank,ordinal,group.length?String(group[0].total_points_display??group[0].total_points).replace(/^(-?\d+)/,digits=>digits.replace(/\B(?=(\d{3})+(?!\d))/g,",")):null,uid)+'</div></section>';
  }
  const previous=companionEntries.get(host)||[];
- host.innerHTML=html+'</div>';const canvases=host.querySelectorAll('[data-podium-pet]');for(const c of canvases){const entry=entries[Number(c.dataset.podiumPet)];if(entry){entry.canvas=c;const old=previous.find(e=>e.cache&&petKey(e)===petKey(entry));if(old)entry.cache=old.cache;}}companionEntries.set(host,entries.filter(e=>e.canvas));watchHost(host);void paintPets();
+ host.innerHTML=html+'</div>';const canvases=host.querySelectorAll('[data-podium-pet]');for(const c of canvases){const entry=entries[Number(c.dataset.podiumPet)];if(entry){entry.canvas=c;const old=previous.find(e=>e.cache&&petKey(e)===petKey(entry));if(old)entry.cache=old.cache;}}companionEntries.set(host,entries.filter(e=>e.canvas));releaseUnusedCaches(previous);watchHost(host);void paintPets();
 }
 window.ElfPodium=Object.freeze({render});
 })();
