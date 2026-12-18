@@ -1,0 +1,63 @@
+name: Podium animation performance regression
+on:
+  push:
+    branches: [release/elflympics-dec15-preflight]
+    paths: ['.github/workflows/dec18-podium-performance.yml']
+permissions:
+  contents: read
+jobs:
+  podium:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a5d0ce1825bcc3df795d9295a1704d04bdeba278
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.51.1 three@0.170.0
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - name: Verify three-pet cached playback, stability and accessibility
+        env:
+          ENGINE: ${{ matrix.engine }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          node <<'JS'
+          const fs=require('fs'),assert=require('node:assert/strict'),{[process.env.ENGINE]:engine}=require('playwright');
+          const fixture='<!doctype html><html><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}#championshipPodium{width:min(100%,600px)}</style></head><body><div class="elf-podium" id="championshipPodium" data-paused="false"></div><div style="height:1600px"></div></body></html>';
+          const mock='<!doctype html><body><script>window.preview={ready:true,gardenDraw(e,phase,c){const start=performance.now();while(performance.now()-start<3){};parent.__rigCalls.push({spec:e.spec,appearance:e.appearance,snow:e.snowHits,phase});e.rect=[0,0,e.spec==="deer"?100:110,120];const x=c.getContext("2d");x.clearRect(0,0,c.width,c.height);x.fillStyle=e.appearance.eyeL==="red"?"#c44":"#568";x.beginPath();x.arc(c.width/2+Math.sin(phase)*3,c.height/2,c.width*.36,0,Math.PI*2);x.fill();return true;}};<\/script></body>';
+          async function setup(browser,reduced){
+            const p=await browser.newPage({viewport:{width:375,height:667},reducedMotion:reduced}),errors=[];p.on('pageerror',e=>errors.push(e.message));
+            await p.route('http://podium.test/**',route=>route.fulfill({status:200,contentType:'text/html',body:route.request().url().includes('/assets/companion-rig/')?mock:fixture}));
+            await p.goto('http://podium.test/');
+            await p.addStyleTag({path:'assets/elf-avatar/podium.css'});
+            await p.addScriptTag({path:'assets/elf-avatar/team-flag.js'});await p.addScriptTag({path:'assets/elf-avatar/renderer.js'});
+            await p.evaluate(()=>{window.__rigCalls=[];window.__blits=0;const draw=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(...args){if(this.canvas.classList.contains('elf-podium-companion'))window.__blits++;return draw.apply(this,args);};window.rows=[1,2,3].map(i=>({player_id:'p'+i,position:i,display_name:'Test elf '+i,total_points:100-i,events_finished:1,avatar_config:{hat:2,outfit:3}}));window.pets={p1:{species:'husky',name:'Husky',appearance:{eyeL:'red',size:'regular'},snowHits:[{x:10,y:20}]},p2:{species:'deer',name:'Deer',appearance:{size:'regular'},snowHits:[]},p3:{species:'owl',name:'Owl',appearance:{size:'small'},snowHits:[]}};});
+            await p.addScriptTag({path:'assets/elf-avatar/podium.js'});
+            await p.evaluate(()=>ElfPodium.render(document.querySelector('#championshipPodium'),rows,false,()=>[],id=>pets[id]));
+            return {p,errors};
+          }
+          (async()=>{const browser=await engine.launch();try{
+            const {p,errors}=await setup(browser,'no-preference');
+            await p.waitForFunction(()=>document.querySelectorAll('.podium-pet-ready').length===3,{},{timeout:12000});
+            await p.evaluate(()=>document.querySelector('#championshipPodium').dataset.paused='true');
+            await p.waitForTimeout(200);const paused=await p.evaluate(()=>__rigCalls.length);await p.waitForTimeout(350);assert.equal(await p.evaluate(()=>__rigCalls.length),paused,'paused capture still running');
+            await p.evaluate(()=>document.querySelector('#championshipPodium').dataset.paused='false');
+            await p.waitForFunction(()=>__rigCalls.length===480,{},{timeout:100000});
+            const before=await p.evaluate(()=>({rig:__rigCalls.length,blits:__blits,poses:__rigCalls.reduce((a,x)=>(a[x.spec]=(a[x.spec]||0)+1,a),{}),look:__rigCalls.find(x=>x.spec==='husky')}));
+            await p.waitForTimeout(1100);const after=await p.evaluate(()=>({rig:__rigCalls.length,blits:__blits}));assert.equal(after.rig,480,'steady playback still renders rig');assert(after.blits-before.blits>=40,'cached playback stalled');assert.deepEqual(before.poses,{deer:160,husky:160,owl:160});assert.equal(before.look.appearance.eyeL,'red');assert.equal(before.look.snow.length,1);
+            await p.evaluate(()=>{rows[0].total_points+=10;ElfPodium.render(document.querySelector('#championshipPodium'),rows,false,()=>[],id=>pets[id]);});
+            await p.waitForFunction(()=>document.querySelectorAll('.podium-pet-ready').length===3);await p.waitForTimeout(500);assert.equal(await p.evaluate(()=>__rigCalls.length),480,'score change discarded pose cache');
+            await p.evaluate(()=>window.scrollTo(0,1100));await p.waitForTimeout(350);const off=await p.evaluate(()=>__blits);await p.waitForTimeout(350);assert.equal(await p.evaluate(()=>__blits),off,'offscreen playback still drawing');assert.deepEqual(errors,[]);
+            console.log(process.env.ENGINE,'3 pet caches',before.poses,'steady-state expensive renders',after.rig-before.rig,'canvas playback frames over 1.1s',after.blits-before.blits,'pause/offscreen/score cache PASS');
+            await p.close();
+            const reduced=await setup(browser,'reduce');await reduced.p.waitForFunction(()=>document.querySelectorAll('.podium-pet-ready').length===3);await reduced.p.waitForTimeout(600);assert.equal(await reduced.p.evaluate(()=>__rigCalls.length),3,'reduced motion must draw one still per pet');assert.deepEqual(reduced.errors,[]);console.log(process.env.ENGINE,'reduced motion PASS');
+          }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
+          JS
