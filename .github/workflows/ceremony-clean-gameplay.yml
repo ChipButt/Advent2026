@@ -1,0 +1,59 @@
+name: Clean gameplay recording
+on:
+  pull_request:
+    branches: [workshop]
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+jobs:
+  capture:
+    if: startsWith(github.head_ref, 'capture/ceremony-gameplay-clean')
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      max-parallel: 12
+      matrix:
+        game: [01-cookie, 02-jigsaw, 03-ski, 07-sweets, 08-tower, 09-runner, 11-cans, 17-ice-breaker, 18-vacuum, 21-chimney, 22-presents, 24-village]
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install capture tools
+        run: |
+          npm install --prefix /tmp/film-tools playwright --no-audit --no-fund
+          command -v google-chrome
+          command -v ffmpeg || (sudo apt-get update -qq && sudo apt-get install -y ffmpeg)
+      - name: Serve the unchanged workshop game files locally
+        run: |
+          python3 -m http.server 8765 --bind 127.0.0.1 >/tmp/film-server.log 2>&1 &
+          sleep 1
+      - name: Record genuine practice gameplay
+        env:
+          NODE_PATH: /tmp/film-tools/node_modules
+        run: node tools/ceremony-film/record-game.cjs ${{ matrix.game }}
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: gameplay-${{ matrix.game }}
+          path: gameplay-clips/
+          if-no-files-found: warn
+          retention-days: 7
+  collect:
+    if: always() && startsWith(github.head_ref, 'capture/ceremony-gameplay-clean')
+    needs: capture
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: gameplay-*
+          merge-multiple: true
+          path: clips/
+      - name: Inventory actual outputs
+        run: |
+          find clips -type f -maxdepth 1 -printf '%f %s bytes\n'
+          find clips -name '*.mp4' | wc -l
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Elflympics-clean-gameplay-clips
+          path: clips/
+          if-no-files-found: error
+          retention-days: 7
