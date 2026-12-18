@@ -56,11 +56,71 @@ function visibleElfFraction(config,flag){const fixture=document.createElement('d
 function pairLayout(ratio,aspect=1,elfFraction=.84){const height=ratio*elfFraction,visibleWidth=height*492/320*Math.max(.2,Math.min(1,aspect));return {fit:1,elfX:.58,petX:Math.max(.16,Math.min(.30,.025+visibleWidth/2)),height};}
 function layoutPair(e){const f=e.canvas.closest('figure');if(!f)return;const r=e.rect,aspect=r?Math.min(1,r[2]/r[3]):1;const l=pairLayout(e.ratio,aspect,e.elfFraction);f.style.setProperty('--podium-pair-scale',l.fit);f.style.setProperty('--podium-elf-x',(l.elfX*100)+'%');f.style.setProperty('--podium-pet-x',(l.petX*100)+'%');f.style.setProperty('--podium-pet-height',(l.height*100)+'%');}
 const safePet=p=>p&&Object.hasOwn(speciesHeight,p.species)?p:null;
-function warmRig(){if(rigPromise)return rigPromise;rigPromise=new Promise((resolve,reject)=>{const f=document.createElement('iframe');rigFrame=f;f.title='Podium companion artwork';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-10000px;top:0;width:240px;height:240px;visibility:hidden;pointer-events:none';f.src='./assets/companion-rig/index.html?garden=1&v=102-podium-cottage-scale';document.body.append(f);const deadline=Date.now()+25000;function check(){try{const rig=f.contentWindow?.preview;if(rig?.ready&&rig.gardenDraw){resolve(rig);return;}if(rig?.error)throw Error(rig.error);}catch(e){reject(e);return;}if(Date.now()>deadline){reject(Error('Companion artwork unavailable'));return;}setTimeout(check,100);}check();}).catch(()=>{rigFrame?.remove();rigFrame=null;rigPromise=null;return null;});return rigPromise;}
-function stopPetTimer(){if(petTimer){clearTimeout(petTimer);petTimer=0;}}
-async function paintPets(){stopPetTimer();for(const [host,entries] of companionEntries){if(!host.isConnected||!entries.length)companionEntries.delete(host);}const active=()=>[...companionEntries].filter(([host])=>!document.hidden&&host.dataset.paused!=='true'&&!host.hidden&&host.getClientRects().length);if(!active().length)return;const rig=await warmRig();if(!rig||petTimer)return;function tick(){petTimer=0;const hosts=active();if(!hosts.length)return;const now=performance.now(),reduced=window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;for(const [host,entries] of hosts){for(const e of entries){if(!e.canvas.isConnected)continue;try{if(!e.drawn||!reduced){const drawn=rig.gardenDraw(e,(now/1000+e.phase)%6.7,e.canvas);if(drawn&&!e.drawn){layoutPair(e);e.drawn=true;e.canvas.classList.add('podium-pet-ready');}}}catch{}}}if(!reduced)petTimer=setTimeout(tick,Math.max(16,66-(performance.now()-now)));}tick();}
-function watchHost(host){if(host.dataset.petWatched)return;host.dataset.petWatched='true';new MutationObserver(()=>{if(host.dataset.paused==='true')return;void paintPets();}).observe(host,{attributes:true,attributeFilter:['data-paused']});}
-document.addEventListener('visibilitychange',()=>{if(document.hidden)stopPetTimer();else void paintPets();});
+function warmRig(){if(rigPromise)return rigPromise;rigPromise=new Promise((resolve,reject)=>{const f=document.createElement('iframe');rigFrame=f;f.title='Podium companion artwork';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-10000px;top:0;width:240px;height:240px;visibility:hidden;pointer-events:none';f.src='./assets/companion-rig/index.html?garden=1&v=109-podium-pose-cache';document.body.append(f);const deadline=Date.now()+25000;function check(){try{const rig=f.contentWindow?.preview;if(rig?.ready&&rig.gardenDraw){resolve(rig);return;}if(rig?.error)throw Error(rig.error);}catch(e){reject(e);return;}if(Date.now()>deadline){reject(Error('Companion artwork unavailable'));return;}setTimeout(check,100);}check();}).catch(()=>{rigFrame?.remove();rigFrame=null;rigPromise=null;return null;});return rigPromise;}
+// Each pose is expensive to draw from the rig. Build a bounded sprite cache
+// in idle slices, then play only lightweight canvas blits. The CSS cheer
+// continues at the display refresh rate throughout preparation.
+const PET_DURATION=6.7,PET_FRAMES=160,PET_COLS=16;
+const petFrameOrder=[...Array.from({length:20},(_,i)=>i*8),...Array.from({length:20},(_,i)=>i*8+4),...Array.from({length:40},(_,i)=>i*4+2),...Array.from({length:80},(_,i)=>i*2+1)];
+let petFrame=0,captureIdle=0,activePets=[],petRig=null,lastCaptureMs=0;
+const motionQuery=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+const petKey=e=>JSON.stringify([e.spec,e.appearance,e.snowHits]);
+const visibleHost=host=>host.isConnected&&!document.hidden&&host.dataset.paused!=='true'&&host.dataset.podiumInView!=='false'&&!host.hidden&&host.getClientRects().length>0;
+function stopPetTimer(){if(petTimer){clearTimeout(petTimer);petTimer=0;}if(captureIdle){window.cancelIdleCallback?.(captureIdle);captureIdle=0;}if(petFrame){cancelAnimationFrame(petFrame);petFrame=0;}}
+function getActivePets(){
+ const list=[];for(const [host,entries] of companionEntries){if(!host.isConnected||!entries.length){companionEntries.delete(host);continue;}if(visibleHost(host))for(const e of entries)if(e.canvas.isConnected)list.push(e);}return list;
+}
+function cacheFor(e){
+ if(e.cache)return e.cache;
+ const width=e.canvas.getBoundingClientRect().width,limit=activePets.length>3?96:128;
+ const cell=Math.max(72,Math.min(limit,Math.ceil((width||48)*Math.min(devicePixelRatio||1,2)/8)*8));
+ const atlas=document.createElement('canvas'),scratch=document.createElement('canvas');atlas.width=cell*PET_COLS;atlas.height=cell*Math.ceil(PET_FRAMES/PET_COLS);scratch.width=scratch.height=cell;
+ e.cache={atlas,scratch,cell,pose:{spec:e.spec,appearance:e.appearance,snowHits:e.snowHits,asleep:false,podium:true,rect:null},made:0,failures:0,stride:PET_FRAMES};
+ return e.cache;
+}
+function drawCached(e,now){
+ const cache=e.cache;if(!cache?.made||!e.canvas.isConnected)return;
+ if(!e.drawn){e.canvas.width=e.canvas.height=cache.cell;e.rect=cache.pose.rect;layoutPair(e);e.drawn=true;e.canvas.classList.add('podium-pet-ready');}
+ const phase=((now/1000+e.phase)%PET_DURATION+PET_DURATION)%PET_DURATION;
+ const index=motionQuery?.matches?0:Math.min(PET_FRAMES-cache.stride,Math.floor(phase/PET_DURATION*PET_FRAMES/cache.stride)*cache.stride);
+ if(e.lastFrame===index)return;e.lastFrame=index;
+ const ctx=e.canvas.getContext('2d');ctx.clearRect(0,0,cache.cell,cache.cell);ctx.drawImage(cache.atlas,(index%PET_COLS)*cache.cell,Math.floor(index/PET_COLS)*cache.cell,cache.cell,cache.cell,0,0,cache.cell,cache.cell);
+}
+function playback(now){petFrame=0;if(document.hidden||!activePets.length)return;for(const e of activePets)drawCached(e,now);if(!motionQuery?.matches)petFrame=requestAnimationFrame(playback);}
+function startPlayback(){if(!petFrame&&activePets.length&&!document.hidden){if(motionQuery?.matches){for(const e of activePets)drawCached(e,performance.now());}else petFrame=requestAnimationFrame(playback);}}
+function needsCapture(e){return !e.cache||e.cache.failures<3&&e.cache.made<(motionQuery?.matches?1:PET_FRAMES);}
+function captureOne(){
+ captureIdle=0;if(document.hidden||!petRig||!activePets.length)return;
+ // Across tied places, each companion gets its first frame before any
+ // extra poses. Keep the build round-robin and never draw several rigs in one tick.
+ const e=activePets.filter(needsCapture).sort((a,b)=>(a.cache?.made||0)-(b.cache?.made||0))[0];if(!e)return;
+ const cache=cacheFor(e),index=petFrameOrder[cache.made],start=performance.now();
+ try{
+  if(!petRig.gardenDraw(cache.pose,index/PET_FRAMES*PET_DURATION,cache.scratch))throw Error('Companion artwork unavailable');
+  const ctx=cache.atlas.getContext('2d');ctx.drawImage(cache.scratch,(index%PET_COLS)*cache.cell,Math.floor(index/PET_COLS)*cache.cell);cache.made++;cache.failures=0;
+  cache.stride=cache.made>=PET_FRAMES?1:cache.made>=80?2:cache.made>=40?4:cache.made>=20?8:PET_FRAMES;
+  if(cache.made===PET_FRAMES){cache.scratch.width=cache.scratch.height=1;}
+  if(!e.drawn||motionQuery?.matches)drawCached(e,performance.now());
+ }catch{cache.failures++;}
+ lastCaptureMs=performance.now()-start;
+ startPlayback();scheduleCapture();
+}
+function scheduleCapture(){if(petTimer||captureIdle||document.hidden||!petRig||!activePets.some(needsCapture))return;
+ // Pace expensive work by its measured cost, allowing repaint/scroll/input
+ // between captures. The completed animation performs zero rig draws.
+ petTimer=setTimeout(()=>{petTimer=0;if(window.requestIdleCallback)captureIdle=window.requestIdleCallback(captureOne,{timeout:120});else captureOne();},Math.max(24,Math.min(150,Math.ceil(lastCaptureMs*4))));
+}
+async function paintPets(){
+ activePets=getActivePets();if(!activePets.length){stopPetTimer();return;}
+ startPlayback();
+ if(!petRig)petRig=await warmRig();
+ activePets=getActivePets();if(!activePets.length){stopPetTimer();return;}
+ if(petRig)scheduleCapture();
+}
+const podiumObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(rows=>{for(const row of rows)row.target.dataset.podiumInView=String(row.isIntersecting);void paintPets();}):null;
+function watchHost(host){if(host.dataset.petWatched)return;host.dataset.petWatched='true';new MutationObserver(()=>void paintPets()).observe(host,{attributes:true,attributeFilter:['data-paused','hidden']});podiumObserver?.observe(host);}
+document.addEventListener('visibilitychange',()=>{if(document.hidden){activePets=[];stopPetTimer();}else void paintPets();});
+motionQuery?.addEventListener?.('change',()=>{stopPetTimer();for(const e of activePets)e.lastFrame=null;void paintPets();});
 function render(host,rows,preview=false,hitLookup=null,companionLookup=null){
  if(!host)return;
  const ranked=(preview?demo:rows||[]).filter(r=>Number(r.events_finished)>0&&[1,2,3].includes(Number(r.position))).sort((a,b)=>Number(a.position)-Number(b.position)||String(a.player_id).localeCompare(String(b.player_id)));
@@ -86,7 +146,8 @@ function render(host,rows,preview=false,hitLookup=null,companionLookup=null){
   if(group.length>visible.length)html+='<span class="elf-podium-extra">+'+(group.length-visible.length)+' tied</span>';
   html+='</div><div class="elf-podium-tier">'+tierArt(rank,ordinal,group.length?String(group[0].total_points_display??group[0].total_points).replace(/^(-?\d+)/,digits=>digits.replace(/\B(?=(\d{3})+(?!\d))/g,",")):null,uid)+'</div></section>';
  }
- host.innerHTML=html+'</div>';const canvases=host.querySelectorAll('[data-podium-pet]');for(const c of canvases){const entry=entries[Number(c.dataset.podiumPet)];if(entry)entry.canvas=c;}companionEntries.set(host,entries.filter(e=>e.canvas));watchHost(host);void paintPets();
+ const previous=companionEntries.get(host)||[];
+ host.innerHTML=html+'</div>';const canvases=host.querySelectorAll('[data-podium-pet]');for(const c of canvases){const entry=entries[Number(c.dataset.podiumPet)];if(entry){entry.canvas=c;const old=previous.find(e=>e.cache&&petKey(e)===petKey(entry));if(old)entry.cache=old.cache;}}companionEntries.set(host,entries.filter(e=>e.canvas));watchHost(host);void paintPets();
 }
 window.ElfPodium=Object.freeze({render});
 })();
