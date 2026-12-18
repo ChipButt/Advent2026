@@ -1173,18 +1173,128 @@ DO $legwear$ BEGIN
  RAISE EXCEPTION 'Legwear colour variants incomplete'; END IF;
 END $legwear$;
 
+
+-- Approved companion merchandise: additive SKUs; existing ownership remains intact.
+CREATE OR REPLACE FUNCTION elf_village_private.companion_variant(p text, v text, c text)
+ RETURNS text
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+ select p||':'||v||':'||case when p='dress' and v in ('H01','H02','H07','H07L','H08','H08L','H13','H13L','H14','H14L','H15','H15L','H16','H16L','H17','H17L','H18','H18L','H19','H19L','H20','H20L','H21','H22','H23','H24','H25','H26','H27','H28','H29','H30','H31','H32','H33','H34','H35','H36','H37','H38','H39','H40') then 'fixed'
+ when p='eyewear' and v in ('G01','G02','G03','G04','G05','G06','G07','G08','G09','G10','G11','G12','G13','G14','G15','G16') then 'fixed'
+ when p='bodywear' and v ~ '^C(0[1-9]|1[0-9]|20)$' then 'fixed'
+ when p='dress' and v in ('holly','lights','baubles') then 'fixed'
+ when p='eyewear' and c in ('black','red','green','blue','gold','purple','pink','ice') then c
+ when p<>'eyewear' and c in ('red','green','blue','gold','purple','pink','ice') then c
+ when p='eyewear' then 'black' when p='bodywear' then 'green' else 'red' end
+$function$;
+
+CREATE OR REPLACE FUNCTION elf_village_private.companion_checkout_price(p_item text)
+ RETURNS integer
+ LANGUAGE sql
+ IMMUTABLE
+ SET search_path TO ''
+AS $function$
+ select case p_item when 'toy:tennis:fixed' then 4 when 'toy:football:fixed' then 7 when 'toy:candy:fixed' then 7 when 'toy:basketball:fixed' then 7 when 'toy:pudding:fixed' then 10 when 'toy:gold:fixed' then 15 when 'toy:championship:fixed' then 25 when 'toy:snow:fixed' then 3 when 'toy:beach:fixed' then 5 when 'toy:golf:fixed' then 5 when 'toy:eight:fixed' then 7 when 'toy:rainbow:fixed' then 7 when 'toy:watermelon:fixed' then 7 when 'toy:ladybird:fixed' then 7 when 'toy:ginger:fixed' then 8 when 'toy:flake:fixed' then 8 when 'toy:bauble:fixed' then 9 when 'toy:present:fixed' then 9 when 'toy:disco:fixed' then 10 when 'toy:earth:fixed' then 10 when 'toy:moon:fixed' then 10 when 'toy:crystal:fixed' then 15 when 'toy:galaxy:fixed' then 18 when 'dress:H01:fixed' then 10 when 'dress:H02:fixed' then 10 when 'dress:H07:fixed' then 7 when 'dress:H07L:fixed' then 7 when 'dress:H08:fixed' then 7 when 'dress:H08L:fixed' then 7 when 'dress:H13:fixed' then 7 when 'dress:H13L:fixed' then 7 when 'dress:H14:fixed' then 7 when 'dress:H14L:fixed' then 7 when 'dress:H15:fixed' then 7 when 'dress:H15L:fixed' then 7 when 'dress:H16:fixed' then 7 when 'dress:H16L:fixed' then 7 when 'dress:H17:fixed' then 7 when 'dress:H17L:fixed' then 7 when 'dress:H18:fixed' then 7 when 'dress:H18L:fixed' then 7 when 'dress:H19:fixed' then 7 when 'dress:H19L:fixed' then 7 when 'dress:H20:fixed' then 7 when 'dress:H20L:fixed' then 7 when 'dress:H21:fixed' then 9 when 'dress:H22:fixed' then 9 when 'dress:H23:fixed' then 9 when 'dress:H24:fixed' then 9 when 'dress:H25:fixed' then 9 when 'dress:H26:fixed' then 9 when 'dress:H27:fixed' then 9 when 'dress:H28:fixed' then 9 when 'dress:H29:fixed' then 9 when 'dress:H30:fixed' then 9 when 'dress:H31:fixed' then 10 when 'dress:H32:fixed' then 10 when 'dress:H33:fixed' then 10 when 'dress:H34:fixed' then 10 when 'dress:H35:fixed' then 10 when 'dress:H36:fixed' then 10 when 'dress:H37:fixed' then 10 when 'dress:H38:fixed' then 10 when 'dress:H39:fixed' then 10 when 'dress:H40:fixed' then 10 when 'eyewear:G01:fixed' then 8 when 'eyewear:G02:fixed' then 8 when 'eyewear:G03:fixed' then 8 when 'eyewear:G04:fixed' then 8 when 'eyewear:G05:fixed' then 10 when 'eyewear:G06:fixed' then 8 when 'eyewear:G07:fixed' then 10 when 'eyewear:G08:fixed' then 10 when 'eyewear:G09:fixed' then 8 when 'eyewear:G10:fixed' then 8 when 'eyewear:G11:fixed' then 8 when 'eyewear:G12:fixed' then 10 when 'eyewear:G13:fixed' then 10 when 'eyewear:G14:fixed' then 10 when 'eyewear:G15:fixed' then 10 when 'eyewear:G16:fixed' then 10 else (select v.cost from (values ('neck:plain',5),('neck:bell',7),('neck:star',8),('neck:bow',7),('neck:scarf',9),('neck:tie',9),('neck:heart',8),('neck:moon',8),('neck:snowflake',9),('neck:medal',9),('neck:bandana',10),('neck:hollyTag',9),('neck:pawTag',8),('neck:candyTag',8),('neck:giftTag',9),('neck:treeTag',9),('neck:bellDuo',10),('neck:crystalTag',10),('neck:gemTag',10),('neck:cookieTag',9),('neck:ribbonTag',10),('neck:flowerTag',9),('neck:crownTag',10),('neck:compassTag',10),('neck:knitScarf',12),('neck:tartanBandana',12),('dress:santa',10),('dress:beanie',9),('dress:bobble',10),('dress:headbow',7),('dress:holly',6),('dress:lights',12),('dress:baubles',10),('eyewear:round',8),('eyewear:square',8),('eyewear:sunglasses',10),('bodywear:jumper',12),('bodywear:coat',15),('bodywear:C01',12),('bodywear:C02',12),('bodywear:C03',12),('bodywear:C04',12),('bodywear:C05',12),('bodywear:C06',12),('bodywear:C07',12),('bodywear:C08',12),('bodywear:C09',12),('bodywear:C10',12),('bodywear:C11',15),('bodywear:C12',15),('bodywear:C13',15),('bodywear:C14',15),('bodywear:C15',15),('bodywear:C16',15),('bodywear:C17',15),('bodywear:C18',15),('bodywear:C19',15),('bodywear:C20',15)) v(item,cost)
+ where v.item=split_part(p_item,':',1)||':'||split_part(p_item,':',2)
+ and p_item=elf_village_private.companion_variant(split_part(p_item,':',1),split_part(p_item,':',2),split_part(p_item,':',3))
+ and p_item<>'neck:plain:red') end
+$function$;
+
+CREATE OR REPLACE FUNCTION public.elf_village_save_look(p_species text, p_appearance jsonb)
+ RETURNS jsonb
+ LANGUAGE plpgsql
+ SECURITY DEFINER
+ SET search_path TO ''
+AS $function$
+declare a uuid:=elf_admin_private.winter_actor();k text;v text;begin
+ perform pg_advisory_xact_lock(hashtextextended(a::text,715));
+ if p_appearance is null or jsonb_typeof(p_appearance)<>'object' or octet_length(p_appearance::text)>4000 then raise exception 'Invalid companion appearance';end if;
+ if not exists(select 1 from elf_village_private.companions where player_id=a and species=p_species) then raise exception 'Companion not adopted';end if;
+ for k,v in select key,value from jsonb_each_text(p_appearance) loop
+  if k not in ('name','size','manual','eyeMode','eyeL','eyeR','lashes','ears','eyewear','glassesColor','coat','texture','neck','collar','dress','dressColor','bodywear','bodyColor','ballSkin') or char_length(coalesce(v,''))>80 then raise exception 'Invalid companion setting';end if;
+  if k='ballSkin' and (v is null or (v<>'classic' and (elf_village_private.companion_checkout_price('toy:'||v||':fixed') is null or not exists(select 1 from elf_village_private.wardrobe where player_id=a and item='toy:'||v||':fixed')))) then raise exception 'Toy not owned';end if;
+  if k='dress' and p_species='deer' and v in ('H01','H02','H21','H22','H23','H24','H25','H26','H27','H28','H29','H30','H31','H32','H33','H34','H35','H36','H37','H38','H39','H40') then raise exception 'Headwear is not compatible with this companion';end if;
+  if k in ('neck','dress','eyewear','bodywear') and coalesce(v,'none')<>'none' and not exists(select 1 from elf_village_private.wardrobe where player_id=a and item=elf_village_private.companion_variant(k,v,p_appearance->>elf_village_private.companion_item_colour_field(k))) then raise exception 'Accessory not owned';end if;
+ end loop;
+ update elf_village_private.companions set appearance=p_appearance where player_id=a and species=p_species;
+ return elf_village_private.store_state(a);
+end $function$;
+
+
+DO $guard$ BEGIN
+ IF EXISTS (SELECT 1 FROM (VALUES ('dress','H01',10),
+('dress','H02',10),
+('dress','H07',7),
+('dress','H07L',7),
+('dress','H08',7),
+('dress','H08L',7),
+('dress','H13',7),
+('dress','H13L',7),
+('dress','H14',7),
+('dress','H14L',7),
+('dress','H15',7),
+('dress','H15L',7),
+('dress','H16',7),
+('dress','H16L',7),
+('dress','H17',7),
+('dress','H17L',7),
+('dress','H18',7),
+('dress','H18L',7),
+('dress','H19',7),
+('dress','H19L',7),
+('dress','H20',7),
+('dress','H20L',7),
+('dress','H21',9),
+('dress','H22',9),
+('dress','H23',9),
+('dress','H24',9),
+('dress','H25',9),
+('dress','H26',9),
+('dress','H27',9),
+('dress','H28',9),
+('dress','H29',9),
+('dress','H30',9),
+('dress','H31',10),
+('dress','H32',10),
+('dress','H33',10),
+('dress','H34',10),
+('dress','H35',10),
+('dress','H36',10),
+('dress','H37',10),
+('dress','H38',10),
+('dress','H39',10),
+('dress','H40',10),
+('eyewear','G01',8),
+('eyewear','G02',8),
+('eyewear','G03',8),
+('eyewear','G04',8),
+('eyewear','G05',10),
+('eyewear','G06',8),
+('eyewear','G07',10),
+('eyewear','G08',10),
+('eyewear','G09',8),
+('eyewear','G10',8),
+('eyewear','G11',8),
+('eyewear','G12',10),
+('eyewear','G13',10),
+('eyewear','G14',10),
+('eyewear','G15',10),
+('eyewear','G16',10)) AS x(prop,id,cost) WHERE elf_village_private.companion_checkout_price(x.prop||':'||x.id||':fixed') IS DISTINCT FROM x.cost OR elf_village_private.companion_variant(x.prop,x.id,'red') IS DISTINCT FROM x.prop||':'||x.id||':fixed' OR elf_village_private.companion_checkout_price(x.prop||':'||x.id||':red') IS NOT NULL) THEN RAISE EXCEPTION 'Approved companion catalogue incomplete'; END IF;
+END $guard$;
 DO $guard$
 DECLARE f record; actual text;
 BEGIN
  FOR f IN SELECT * FROM (VALUES ('elf_village_private.check_elf_clothing_variant()','2b97c083485e6bcb9706d5a1e9ff6e6a'),
-('elf_village_private.companion_checkout_price(p_item text)','bf3ac32b01edebb2fd8c58d75edf87f1'),
-('elf_village_private.companion_variant(p text, v text, c text)','47342ce4967b10cc2fac1d963a91dc5b'),
+('elf_village_private.companion_checkout_price(p_item text)','663f9069de2044b7ef44303b4a698803'),
+('elf_village_private.companion_variant(p text, v text, c text)','a63c5ff944a500a3fd3234803b417386'),
 ('elf_village_private.gift_owned_available(a uuid, p_item text)','fe1c060b570711d8c60408d8eac99247'),
 ('elf_village_private.gift_thanks_usage(a uuid, i text)','4a6583135992217dd728f2684bcc49d2'),
 ('elf_village_private.store_state(a uuid)','22d6cb08fbf14bde21222b76fe137b6c'),
 ('public.elf_village_purchase(p_kind text, p_item text)','459bffd79196c08635678fc0aa830503'),
 ('public.elf_village_save_cottage(p_design jsonb)','f67c96049493da83e472cdfabd4445fe'),
-('public.elf_village_save_look(p_species text, p_appearance jsonb)','b79bfce7fef802f6221e2f31c58385d5'),
+('public.elf_village_save_look(p_species text, p_appearance jsonb)','d0fbd02e5845b33d1105561dfd386f85'),
 ('public.elf_village_shop_equip(p_item text)','e87c83c526c4c56e6d9ce8e33e756b19'),
 ('public.elf_village_thanks_announce(p_ids uuid[])','4e8c20aaeb899011279354a8c72341a1'),
 ('public.elf_village_thanks_list()','1c989502bd12c7c5a233ed335ba2f1b2'),
