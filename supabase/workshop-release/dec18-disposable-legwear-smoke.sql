@@ -42,4 +42,22 @@ BEGIN
  IF (SELECT balance FROM elf_admin_private.snowball_wallets WHERE player_id='00000000-0000-4000-8000-000000000002') IS DISTINCT FROM (1000-(SELECT sum(price) FROM elf_village_private.shop_catalog WHERE item IN ('clothing:trousers:10:3','tree:topperCrystalGold','tree:topperCrystalSilver'))) THEN RAISE EXCEPTION 'Topper replay debit mismatch'; END IF;
  IF NOT EXISTS(SELECT 1 FROM elf_village_private.cottages WHERE player_id='00000000-0000-4000-8000-000000000002' AND design->'decorations'='[{"key":"topperCrystalGold","x":304,"y":130}]'::jsonb) THEN RAISE EXCEPTION 'Topper persistence mismatch'; END IF;
 END $verify_topper$;
+-- Verify anonymous callers cannot mutate the newly extended catalogue paths.
+SELECT set_config('request.jwt.claim.sub','',true);
+SELECT set_config('request.jwt.claims','{"role":"anon"}',true);
+SET LOCAL ROLE anon;
+DO $anon$
+DECLARE denied boolean;
+BEGIN
+ denied:=false;
+ BEGIN PERFORM public.elf_village_shop_buy('clothing:trousers:10:3','00000000-0000-4000-8000-000000000101'); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Anonymous legwear purchase accepted'; END IF;
+ denied:=false;
+ BEGIN PERFORM public.elf_village_shop_equip('clothing:trousers:10:3'); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Anonymous legwear equip accepted'; END IF;
+ denied:=false;
+ BEGIN PERFORM public.elf_village_save_cottage('{"roof":1,"door":2,"treeStyle":"fir","decorations":[{"key":"topperCrystalGold","x":304,"y":130}]}'::jsonb); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Anonymous topper save accepted'; END IF;
+END $anon$;
+RESET ROLE;
 ROLLBACK;
