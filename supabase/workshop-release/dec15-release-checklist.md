@@ -206,3 +206,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 18 01:00 UTC — stale-session write acceptance and anonymous access coverage
 - Zero unseen Workshop Humbugs. [Run 50188395524](https://github.com/ChipButt/Advent2026/actions/runs/50188395524) passed incremental and December 17 delta rehearsal, including stale-session write denial. Added rollback-only anonymous role denial checks for all four thank-you RPCs; CI pending. Current-head reconciliation and authenticated mobile acceptance remain outstanding. No Live writes or notifications.
+
+## December 18 02:00 UTC — anonymous thank-you acceptance and companion authorization
+- Zero unseen Workshop Humbugs. [Run 50197477816](https://github.com/ChipButt/Advent2026/actions/runs/50197477816) passed incremental and December 17 delta rehearsal including anonymous denial of all four thank-you RPCs. Added anonymous companion purchase and appearance mutation denial assertions in disposable rollback-only CI. Current Workshop head remains ade23efde59ae5537df627d5e84edc4668de2d0d. CI pending; current-head reconciliation and authenticated mobile acceptance remain outstanding. No Live writes or notifications.

@@ -571,4 +571,18 @@ BEGIN
  RAISE NOTICE 'PASS: anonymous role denied all four thank-you RPCs';
 END $anonymous$;
 RESET ROLE;
+-- Anonymous callers must also be denied the companion mutation endpoints.
+SET LOCAL ROLE anon;
+DO $anonymous_companion$
+DECLARE denied boolean;
+BEGIN
+ denied:=false;
+ BEGIN PERFORM public.elf_village_purchase('buy','toy:galaxy:fixed'); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Anonymous companion purchase allowed'; END IF;
+ denied:=false;
+ BEGIN PERFORM public.elf_village_save_look('husky','{"ballSkin":"galaxy"}'); EXCEPTION WHEN insufficient_privilege THEN denied:=true; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Anonymous companion appearance mutation allowed'; END IF;
+ RAISE NOTICE 'PASS: anonymous companion purchase and appearance mutation denied';
+END $anonymous_companion$;
+RESET ROLE;
 ROLLBACK;
