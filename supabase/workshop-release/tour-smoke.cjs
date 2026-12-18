@@ -22,7 +22,7 @@ const assert=require('node:assert/strict'),fs=require('node:fs');
  const response=await context.request.get(probe,{headers:{'Cache-Control':'no-cache'}});
  const html=await response.text();
  console.log('Workshop probe',attempt,response.status(),html.match(/<meta[^>]*name="elf-release"[^>]*>/)?.[0]||'no release meta',response.headers()['cf-cache-status']||'no cache status');
- if(response.ok()&&html.includes('#introStage[data-village-release="true"] #judgeIntroBack:not([hidden])')){deployed=true;break;}
+ if(response.ok()&&html.includes('#introStage[data-village-release="true"] #judgeIntroBack:not([hidden])')){const css=await context.request.get(new URL('/assets/elflympics-ui/intro-tour.css?probe='+Date.now(),url).href,{headers:{'Cache-Control':'no-cache'}});if(css.ok()&&(await css.text()).includes('Village release has two controls')){deployed=true;break;}}
  await new Promise(resolve=>setTimeout(resolve,10000));
  }
  assert.ok(deployed,'Workshop navigation fix has not propagated');
