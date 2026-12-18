@@ -13,6 +13,7 @@ on:
       - 'supabase/workshop-release/dec18-incremental-release.sql'
       - 'supabase/workshop-release/dec18-disposable-baseline-functions.sql'
       - 'supabase/workshop-release/dec18-disposable-legwear-smoke.sql'
+      - 'supabase/workshop-release/dec18-disposable-companion-accessories-smoke.sql'
 permissions:
   contents: read
 jobs:
@@ -76,6 +77,12 @@ jobs:
 
       - name: Authenticated December 18 legwear ownership and replay
         run: PGDATABASE=elf_rehearsal_dec18 psql -X -v ON_ERROR_STOP=1 -f supabase/workshop-release/dec18-disposable-legwear-smoke.sql
+
+      - name: Rehearse approved companion accessories against exact December 18 candidate
+        run: |
+          createdb -T elf_rehearsal_dec18 elf_rehearsal_dec18_accessories
+          git show 814891d073db9a89df57ca16dec31481e0ddcec9:supabase/workshop-release/dec18-approved-companion-accessories.sql > /tmp/dec18-companion-accessories.sql
+          PGDATABASE=elf_rehearsal_dec18_accessories psql -X -v ON_ERROR_STOP=1 -f supabase/workshop-release/dec18-disposable-companion-accessories-smoke.sql
 
       - name: Verify guarded December 17 candidate commits on disposable database
         run: |
