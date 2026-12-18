@@ -258,3 +258,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 18 16:00 UTC — local-only mobile Humbug acceptance
 - Zero unseen Workshop Humbugs. Added a preflight browser test pinned to Workshop 43de6b069238bbedbb2dc0397e3e439bc0fc8740 for signed-in desktop and mobile report form, real canvas screenshot compression, failed-request retry with unchanged id and attachment, acknowledgement, cancellation and zero official attempts. All API requests are intercepted locally; no synthetic reports reach Workshop or Live. CI pending. Full authenticated mobile Village acceptance remains outstanding. No Live writes or notifications.
+
+## December 18 17:00 UTC — mobile Humbug acceptance and current-head regression
+- Zero unseen Workshop Humbugs. [Run 50333089325](https://github.com/ChipButt/Advent2026/actions/runs/50333089325) passed local mocked signed-in desktop/mobile Humbug form acceptance. Gift art and podium regression runs 50339203659, 50340777053, 50340901018 and 50342423502 also completed successfully. Re-pinned engine, calendar recovery and game browser regression to current Workshop 65ff89b14fc1bb6dd7fcb5e6915cbf5faff78877. CI pending; full authenticated mobile Village acceptance remains outstanding. No Live writes or notifications.
