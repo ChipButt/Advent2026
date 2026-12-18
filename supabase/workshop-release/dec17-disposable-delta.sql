@@ -539,7 +539,16 @@ DECLARE denied boolean:=false;
 BEGIN
  BEGIN PERFORM public.elf_village_thanks_list(); EXCEPTION WHEN raise_exception OR insufficient_privilege THEN IF SQLERRM LIKE '%PIN%' THEN denied:=true; ELSE RAISE; END IF; END;
  IF NOT denied THEN RAISE EXCEPTION 'Stale family session could read thank-you cards'; END IF;
- RAISE NOTICE 'PASS: stale family session denied after competitor switch';
+ denied:=false;
+ BEGIN PERFORM public.elf_village_thanks_send('00000000-0000-4000-8000-000000000013'); EXCEPTION WHEN raise_exception OR insufficient_privilege THEN IF SQLERRM LIKE '%PIN%' THEN denied:=true; ELSE RAISE; END IF; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Stale family session could send thank-you cards'; END IF;
+ denied:=false;
+ BEGIN PERFORM public.elf_village_thanks_read('00000000-0000-4000-8000-000000000013'); EXCEPTION WHEN raise_exception OR insufficient_privilege THEN IF SQLERRM LIKE '%PIN%' THEN denied:=true; ELSE RAISE; END IF; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Stale family session could mark cards read'; END IF;
+ denied:=false;
+ BEGIN PERFORM public.elf_village_thanks_announce(ARRAY['00000000-0000-4000-8000-000000000013'::uuid]); EXCEPTION WHEN raise_exception OR insufficient_privilege THEN IF SQLERRM LIKE '%PIN%' THEN denied:=true; ELSE RAISE; END IF; END;
+ IF NOT denied THEN RAISE EXCEPTION 'Stale family session could announce cards'; END IF;
+ RAISE NOTICE 'PASS: stale family session denied all four thank-you RPCs after competitor switch';
 END $stale$;
 RESET ROLE;
 ROLLBACK;

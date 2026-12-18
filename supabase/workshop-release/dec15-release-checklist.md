@@ -200,3 +200,6 @@ V7 follow-up: authenticated rollback test passed (cottage save/session idempoten
 
 ## December 17 23:00 UTC — sender lifecycle acceptance and stale-session coverage
 - Zero unseen Workshop Humbugs. [Run 50168103818](https://github.com/ChipButt/Advent2026/actions/runs/50168103818) passed incremental and December 17 delta rehearsal, including sender receipt, announcement deduplication and read persistence. Extended disposable-only smoke to verify the previous competitor's stale family session cannot read cards after switching. CI pending. Current-head reconciliation and authenticated mobile acceptance remain outstanding. No Live writes or notifications.
+
+## December 18 00:00 UTC — stale-session read acceptance and write coverage
+- Zero unseen Workshop Humbugs. [Run 50178793801](https://github.com/ChipButt/Advent2026/actions/runs/50178793801) passed incremental and December 17 delta rehearsal including stale family session read denial. Extended the rollback-only test to cover stale-session send, read acknowledgement and announcement RPCs as well. Workshop migration history still ends with the six previously captured December 17 migrations; no newer recorded migrations. CI pending. Current-head reconciliation and authenticated mobile acceptance remain outstanding. No Live writes or notifications.
