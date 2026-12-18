@@ -12,13 +12,21 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: 814891d073db9a89df57ca16dec31481e0ddcec9
+          ref: 3509097e35a691e50d9e0303fcc1adbc0d2d032b
           persist-credentials: false
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
       - run: npm install --no-save --ignore-scripts playwright@1.51.1
       - run: npx playwright install --with-deps chromium
+      - name: Signed-in calendar recovery on desktop and mobile (mock API)
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8791 --bind 127.0.0.1 > /tmp/elf-calendar-server.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          for i in {1..20}; do curl -fsS http://127.0.0.1:8791/ >/dev/null && break; sleep 1; done
+          node event-schedule-recovery.browser-smoke.cjs
       - name: Existing engine regression suite
         run: |
           find games -type f -name '*.test.*' -print0 | xargs -0 node --test
