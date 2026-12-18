@@ -1,0 +1,48 @@
+name: Podium real companion artwork smoke
+on:
+  push:
+    branches: [release/elflympics-dec15-preflight]
+    paths: ['.github/workflows/dec18-podium-real-rig.yml']
+permissions:
+  contents: read
+jobs:
+  real-rig:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: a5d0ce1825bcc3df795d9295a1704d04bdeba278
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --ignore-scripts playwright@1.51.1 three@0.170.0
+      - run: npx playwright install --with-deps chromium
+      - name: Prepare local assets only
+        run: ELF_WORKSHOP_BUILD=1 node build-release.cjs
+      - name: Actual companion pose capture and playback
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 -m http.server 8794 --bind 127.0.0.1 >/tmp/podium-server.log 2>&1 &
+          trap 'kill $! 2>/dev/null || true' EXIT
+          node <<'JS'
+          const fs=require('fs'),path=require('path'),assert=require('node:assert/strict'),{chromium}=require('playwright');
+          (async()=>{const b=await chromium.launch();try{
+            const p=await b.newPage({viewport:{width:375,height:667},deviceScaleFactor:2});const errors=[];
+            p.on('pageerror',e=>errors.push(e.message));
+            await p.route('https://cdn.jsdelivr.net/npm/three@0.170.0/**',async route=>{
+              const relative=new URL(route.request().url()).pathname.split('/three@0.170.0/')[1],local=path.resolve('node_modules/three',relative);
+              assert(local.startsWith(path.resolve('node_modules/three')+path.sep));await route.fulfill({path:local,contentType:'application/javascript',headers:{'access-control-allow-origin':'*'}});
+            });
+            await p.route('http://127.0.0.1:8794/podium-fixture',r=>r.fulfill({contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><div id="championshipPodium" class="elf-podium" data-paused="false"></div>'}));
+            await p.goto('http://127.0.0.1:8794/podium-fixture');
+            await p.addStyleTag({path:'assets/elf-avatar/podium.css'});await p.addScriptTag({path:'assets/elf-avatar/team-flag.js'});await p.addScriptTag({path:'assets/elf-avatar/renderer.js'});await p.addScriptTag({path:'assets/elf-avatar/podium.js'});
+            await p.evaluate(()=>{const rows=[1,2,3].map(i=>({player_id:'p'+i,position:i,display_name:'Demo elf '+i,total_points:100-i,events_finished:1,avatar_config:{hat:i,outfit:i}}));const pets={p1:{species:'husky',name:'Jingle',appearance:{dress:'beanie',dressColor:'green',eyewear:'round',glassesColor:'black',size:'regular'},snowHits:[]},p2:{species:'deer',name:'Dasher',appearance:{dress:'lights',bodywear:'jumper',bodyColor:'red',size:'regular'},snowHits:[]},p3:{species:'owl',name:'Noodle',appearance:{bodywear:'jumper',bodyColor:'blue',size:'small'},snowHits:[]}};window.__blits=0;const draw=CanvasRenderingContext2D.prototype.drawImage;CanvasRenderingContext2D.prototype.drawImage=function(...a){if(this.canvas.classList.contains('elf-podium-companion'))window.__blits++;return draw.apply(this,a)};ElfPodium.render(document.querySelector('#championshipPodium'),rows,false,()=>[],id=>pets[id]);});
+            await p.waitForFunction(()=>document.querySelectorAll('.podium-pet-ready').length===3,{},{timeout:35000});
+            const result=await p.evaluate(()=>{const c=[...document.querySelectorAll('.elf-podium-companion')].map(c=>{const a=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let n=0;for(let i=3;i<a.length;i+=4)if(a[i]>32)n++;return {name:c.getAttribute('aria-label'),width:c.width,height:c.height,visiblePixels:n}});return {c,blits:__blits}});
+            assert(result.c.every(x=>x.visiblePixels>100),'blank real companion');await p.waitForTimeout(3500);const more=await p.evaluate(()=>__blits);assert(more>result.blits+3,'real rig frames did not advance');
+            await p.evaluate(()=>document.querySelector('#championshipPodium').dataset.paused='true');await p.waitForTimeout(250);const paused=await p.evaluate(()=>__blits);await p.waitForTimeout(400);assert.equal(await p.evaluate(()=>__blits),paused);assert.deepEqual(errors,[]);console.log('Actual 3-pet artwork and movement PASS',JSON.stringify(result.c),'additional sprite playback draws',more-result.blits);
+          }finally{await b.close()}})().catch(e=>{console.error(e);process.exit(1)});
+          JS
