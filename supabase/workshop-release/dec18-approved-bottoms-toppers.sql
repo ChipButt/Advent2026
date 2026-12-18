@@ -213,3 +213,14 @@ INSERT INTO elf_village_private.shop_catalog(item,price,category,reusable) VALUE
 ('tree:topperT20Pink',10,'tree',false),
 ('tree:topperT20Purple',10,'tree',false)
 ON CONFLICT (item) DO NOTHING;
+
+-- Each individual paid legwear colour must be purchasable, giftable and equippable.
+INSERT INTO elf_village_private.shop_catalog(item,price,category,reusable)
+SELECT s.item||':'||c.colour,s.price,s.category,s.reusable
+FROM elf_village_private.shop_catalog s CROSS JOIN generate_series(0,9) AS c(colour)
+WHERE s.item ~ '^clothing:trousers:(1[0-9]|2[0-9])$'
+ON CONFLICT(item) DO NOTHING;
+DO $legwear$ BEGIN
+ IF (SELECT count(*) FROM elf_village_private.shop_catalog WHERE item ~ '^clothing:trousers:(1[0-9]|2[0-9]):[0-9]$') <> 200 THEN
+ RAISE EXCEPTION 'Legwear colour variants incomplete'; END IF;
+END $legwear$;
