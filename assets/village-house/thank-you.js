@@ -1,7 +1,7 @@
 /* Workshop-only: gift thank-you post. Uses the existing cottage and parent RPC bridge. */
 window.installVillageThanks=function installVillageThanks(){
  'use strict';
- if(location.origin!=='https://elflympics-workshop-2026.pages.dev'||introView||parent===window)return;
+ if(introView||parent===window)return;
  const style=document.createElement('style');
  style.textContent=`
  #cottageThanksButton{position:absolute;z-index:9;top:74px;right:8px;width:62px;height:62px;display:grid;place-items:center;background:transparent!important;border:0!important;box-shadow:none!important;padding:0;overflow:visible;border-radius:0}

@@ -1,0 +1,30 @@
+# December 15 release checklist
+
+Updated 2026-12-15 05:00 UTC. Candidate inspected: `7b985a1a862bd80d50bc482a277f1f3f4462240e` (both workshop-next and release/elflympics-dec15-preflight at inspection). **Not approved for Live.**
+
+## Evidence
+- [x] Read-only Live compatibility check: latest migration 20261213183438; begin_elf_race(integer) MD5 d0991f972c0a384727b9539f8e4a86e4; Village schema, Humbug table and release observations table absent. All match the ordered migration guard.
+- [x] Ordered SQL inspected: 31 labelled Workshop migration sections; explicit approval setting, baseline guard, single outer transaction, preservation fingerprints and final verification. Static inspection only, not execution evidence.
+- [x] Workshop Humbug inbox checked; no unseen reports.
+- [ ] Execute exact ordered SQL on free disposable sanitized baseline, prove rollback and preservation with synthetic nonempty fixtures. Do not copy production rows, secrets or answer banks. No paid branch.
+- [ ] Authenticated mobile smoke tests across 24 event flows, gifts/regifts, shop, companions, inventory, cottage, snowballs, awards, HQ, update/reload.
+- [ ] Verify actual Workshop notification and Cal/Ad guided tour on current candidate, including interrupted/resumed flow and progress preservation.
+- [ ] Verify latest main compatibility and exact candidate deployment after any further changes; obtain explicit owner approval before any Live write.
+
+Earlier candidate test results are not proof for the current head. No Live schema/data writes or player notifications performed.
+
+## 06:00 UTC preflight advance
+- Humbug inbox: zero unseen reports.
+- Current Workshop `b70e672fda6d5aa870d711c120015791d7637f0b` contains current main `dc7885710517ade306d10534685937960a9c1cab`; preflight head `bbfd8a0a80b78fee38a99ff3caf080f0a67f0460` is seven commits ahead of Workshop. Do not overwrite either branch.
+- Added `dec15-rehearse.sh`, a local-only disposable baseline test harness for approval rejection, full rollback, exact commit, nonempty core fixture preservation and replay rejection. It requires a sanitized baseline with synthetic fixtures and a local PostgreSQL service. No execution evidence yet: this runtime has no psql/postgres/docker. No Live writes or paid infrastructure.
+
+## V7 Personal Awards integration
+- Workshop candidate `165248a86e9373fca6d81e534b923989a6bfe838`: generated 98 V7 badge SVGs from the approved catalogue, preserved all 53 prior award identities, and added 45 new village awards.
+- Workshop-only migration applied; rollback rehearsal verified new cumulative metrics, distinct visits, care streaks, independent firsts and earned records. The ordered Live migration now includes this exact migration before the final function and existing-data preservation checks, with 17 award-related function hashes checked. The amended full Live package requires a fresh disposable rehearsal before approval. No Live writes.
+- Browser deployment/real interaction verification remains required; no claim of complete authenticated acceptance.
+
+
+V7 follow-up: authenticated rollback test passed (cottage save/session idempotency, visit deduplication, self-visit rejection, pet care and first-award unlock). The release migration uses the tested actor-scoped security-definer RPC, with private helper execution revoked. SQL dollar quotes preserved and all 17 audited function hashes updated. Full amended ordered release must be rehearsed before Live approval; no Live changes made.
+
+## Extended fashion and snowball awards
+- Nine additional milestones: Fashion 30, 40, 50, 75, 100; Sniper and Magnet 250, 500 each. 107 total V7 awards. Workshop migration applied and function hash verified. Original earned identities retained. Latest candidate requires deployment, browser acceptance and full ordered migration rehearsal; not approved for Live.

@@ -38,7 +38,9 @@ function installVillage(){
  let frame=null,owner=null,autoOwner=null,activeVillageTab="village";
  // A same-origin cottage return must switch both hero layers before either window paints.
  window.ElfVillageCottageHero=(source,visible,name)=>{if(!frame||source!==frame.contentWindow||!winterCurrent(owner)||state.view!=="village"||host.hidden)return false;cottageHero.hidden=visible!==true;if(visible===true)cottageHero.querySelector('#cottageHeading').textContent=typeof name==='string'&&name?name:'My Cottage';return true;};
- function villageNav(action){if(!frame)return;const w=winterSnapshot(owner),row=state.standings?.find(r=>r.player_id===owner);frame.contentWindow?.postMessage({type:"elf-village-navigation",action,owner,avatar:state.profile?.avatar_config||row?.avatar_config,flag:row?.team_flag,balance:w?.balance},location.origin);}
+ function villageNav(action){if(!frame||!winterCurrent(owner))return;const w=winterSnapshot(owner),row=state.standings?.find(r=>r.player_id===owner);frame.contentWindow?.postMessage({type:"elf-village-navigation",action,owner,avatar:state.profile?.avatar_config||row?.avatar_config,flag:row?.team_flag,balance:w?.balance,ownSnowHits:w?Array.isArray(w.hits?.[owner])?w.hits[owner]:[]:undefined},location.origin);}
+ // The retained cottage iframe must receive authoritative avatar snow changes, including an empty array after a wipe.
+ const originalSnowArtworkRefresh=snowPreviewRefreshArtwork;snowPreviewRefreshArtwork=function(...args){const result=originalSnowArtworkRefresh.apply(this,args);villageNav("sync-snow");return result;};
  function suspendVillage(){cottageHero.hidden=true;frame?.contentWindow?.postMessage({type:"elf-village-visibility",active:false},location.origin);if(state.view==="village")villageNav(activeVillageTab==="home"?"cottage":"map");document.body.classList.remove("village-main");host.hidden=true;}
  const standingsMenu=installWorkshopStandings(),newspaper=installWorkshopNewspaper();
  homeVisible=function(){return !!document.querySelector("#workshopNewspaper[open]")&&!document.hidden;};
@@ -184,7 +186,7 @@ function installVillage(){
  }
  let thanksPollBusy=false,thanksNotice=null,thanksOwner=null;
  async function refreshVillageThanks(){
-  const id=state.session?.user?.id;if(document.hidden||!winterCurrent(id)||thanksPollBusy||!conf.isolated)return;
+  const id=state.session?.user?.id;if(document.hidden||!winterCurrent(id)||thanksPollBusy)return;
   if(thanksOwner!==id){thanksOwner=id;thanksNotice?.close();}
   thanksPollBusy=true;
   try{
@@ -255,7 +257,7 @@ function installVillage(){
   }catch(err){reply(false,{error:err.message||"Snowball service unavailable"});}return;
  }
  const methods={companionDiagnostic:"elf_companion_display_status",awardAction:"elf_village_award_action",companionSnow:"elf_winter_companion_snow",directory:"elf_village_directory",store:"elf_village_store",purchase:"elf_village_purchase",look:"elf_village_save_look",cottage:"elf_village_save_cottage",renameCottage:"elf_village_rename_cottage",shop:"elf_village_shop",shopBuy:"elf_village_shop_buy",shopEquip:"elf_village_shop_equip",checkout:"elf_village_checkout",giftInventory:"elf_village_gift_inventory",giftTransferQuote:"elf_village_gift_transfer_quote",giftTransfer:"elf_village_gift_transfer",thanksList:"elf_village_thanks_list",thanksSend:"elf_village_thanks_send",thanksRead:"elf_village_thanks_read",giftInbox:"elf_village_gift_inbox",giftQuote:"elf_village_gift_quote",giftSend:"elf_village_gift_send",giftOpen:"elf_village_gift_open",giftView:"elf_village_gift_view"};
-  if(typeof d.method==="string"&&d.method.startsWith("thanks")&&!conf.isolated){reply(false,{error:"Thank-you cards are not released"});return;}if(!Object.hasOwn(methods,d.method)){reply(false,{error:"Unknown village operation"});return;}
+  if(!Object.hasOwn(methods,d.method)){reply(false,{error:"Unknown village operation"});return;}
   try{const body=d.args&&typeof d.args==="object"?d.args:{};
    let result;
    if(d.method==="directory"){
