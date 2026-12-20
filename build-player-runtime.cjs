@@ -20,6 +20,8 @@ for(const p of fs.readdirSync('games',{withFileTypes:true}).filter(d=>d.isDirect
 require('./build-tutorials.cjs')();
 require('./build-touch-guard.cjs')();
 
+// Install the closing ceremony after the village and guide bridges.
+edit('app.js',s=>s.replace('boot().catch(e=>toast(e.message)).finally(installReleaseChecks);',fs.readFileSync('assets/elflympics-ui/finale.source.js','utf8')+'\nboot().catch(e=>toast(e.message)).finally(installReleaseChecks);'));
 new vm.Script(fs.readFileSync('app.js','utf8'),{filename:'built app.js'});
 }
 // Pin and validate the runtime models in both builds.
