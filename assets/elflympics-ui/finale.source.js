@@ -14,9 +14,8 @@ const awards=[
 ];
 const medalNames={3:"Bronze",2:"Silver",1:"Gold"};
 const logo="./assets/elflympics-logo-approved.png";
-const cal="./assets/elflympics-ui/judges/cal-full-right.png",ad="./assets/elflympics-ui/judges/ad-full-left.png";
 const dialog=document.createElement("dialog");dialog.id="elfFinale";dialog.setAttribute("aria-label","Elflympics Closing Ceremony");
-dialog.innerHTML='<div class="finale-shell"><header class="finale-header"><img src="'+logo+'" alt="Elflympics 2026"><strong>Closing Ceremony</strong><button class="finale-close" type="button" aria-label="Close ceremony">×</button></header><main class="finale-main"><div class="finale-arena" aria-label="Elflympics celebration arena"><div class="finale-sky" aria-hidden="true"></div><div class="finale-fireworks" aria-hidden="true"></div><div class="finale-mountains" aria-hidden="true"></div><div class="finale-forest" aria-hidden="true"></div><div class="finale-snowfield" aria-hidden="true"></div><div class="finale-stage-lights" aria-hidden="true"></div><div class="finale-stage"><section class="elf-podium finale-podium" aria-label="Medal podium" data-paused="true"></section><img class="finale-cal" src="'+cal+'" alt="Cal"><img class="finale-ad" src="'+ad+'" alt="Ad"></div><div class="finale-crowd-scroll" aria-label="Competitor crowd"><div class="finale-crowd"></div></div></div><div class="finale-announcement"><div class="finale-copy" aria-live="polite"></div><div class="finale-support"></div></div></main><footer class="finale-controls"><button type="button" class="finale-back">‹ Back</button><div class="finale-track" role="progressbar" aria-label="Ceremony progress"><i></i></div><span class="finale-counter"></span><button type="button" class="finale-next">Next ›</button></footer></div>';
+dialog.innerHTML='<div class="finale-shell"><header class="finale-header"><img src="'+logo+'" alt="Elflympics 2026"><strong>Closing Ceremony</strong><button class="finale-close" type="button" aria-label="Close ceremony">×</button></header><main class="finale-main"><div class="finale-arena" aria-label="Elflympics celebration arena"><div class="finale-sky" aria-hidden="true"></div><div class="finale-fireworks" aria-hidden="true"></div><div class="finale-mountains" aria-hidden="true"></div><div class="finale-forest" aria-hidden="true"></div><div class="finale-snowfield" aria-hidden="true"></div><div class="finale-stage-lights" aria-hidden="true"></div><div class="finale-stage"><section class="elf-podium finale-podium" aria-label="Medal podium" data-paused="true"></section></div><div class="finale-crowd-scroll" aria-label="Competitor crowd"><div class="finale-crowd"></div></div></div><div class="finale-announcement"><div class="finale-card"><div class="finale-copy" aria-live="polite"></div><div class="finale-support"></div></div></div></main><footer class="finale-controls"><button type="button" class="finale-back">‹ Back</button><div class="finale-track" role="progressbar" aria-label="Ceremony progress"><i></i></div><span class="finale-counter"></span><button type="button" class="finale-next">Next ›</button></footer></div>';
 document.body.append(dialog);
 const style=document.createElement("style");style.textContent=`
 #elfFinale{position:fixed;inset:0;margin:0!important;width:100%!important;max-width:none!important;height:100%;height:100dvh;max-height:none!important;padding:0!important;border:0!important;border-radius:0!important;color:#fff7e0;background:#0c243a;box-sizing:border-box;overflow:hidden;z-index:9999;font-family:inherit}
@@ -38,15 +37,13 @@ const style=document.createElement("style");style.textContent=`
 #elfFinale .finale-stage-lights{position:absolute;inset:0;background:conic-gradient(from 350deg at 0% 70%,transparent 0deg,#fff4b12e 25deg,transparent 41deg),conic-gradient(from 315deg at 100% 70%,transparent 0deg,#fff4b12b 21deg,transparent 35deg);pointer-events:none}
 #elfFinale .finale-stage{position:absolute;left:0;right:0;top:16%;bottom:29%;display:flex;align-items:end;justify-content:center;z-index:2;pointer-events:none}
 #elfFinale .finale-stage:before{position:absolute;content:"";width:82%;max-width:520px;height:20%;bottom:-4%;border-radius:50%;background:radial-gradient(ellipse,#284f6f65,#3b678780 49%,transparent 70%);z-index:-1}
-#elfFinale .finale-podium{position:relative!important;z-index:2;width:min(68%,370px);max-width:100%;margin:0!important;min-height:0!important;border:0!important;padding:0!important;border-radius:0!important;overflow:visible!important;box-shadow:none!important;background:transparent!important;isolation:auto!important}
+#elfFinale .finale-podium{position:relative!important;z-index:2;width:min(76%,390px);max-width:100%;margin:0!important;min-height:0!important;border:0!important;padding:0!important;border-radius:0!important;overflow:visible!important;box-shadow:none!important;background:transparent!important;isolation:auto!important}
 #elfFinale .finale-podium:before,#elfFinale .finale-podium:after,#elfFinale .elf-podium-spark,#elfFinale .elf-podium-title{display:none!important}
 #elfFinale .finale-podium .elf-podium-stage{min-height:0!important;max-width:none!important;padding:0!important;gap:1px}
 #elfFinale .finale-podium .elf-podium-place.is-revealing .elf-podium-figure{animation:finale-entrance .55s ease-out both}
 @keyframes finale-entrance{from{opacity:0;transform:translateY(18px) scale(.85)}to{opacity:1;transform:translateY(0) scale(1)}}
 #elfFinale .finale-podium .elf-podium-figure.is-spotlight .podium-elf-svg{filter:drop-shadow(0 0 6px #ffec9c)}
 #elfFinale .finale-podium .elf-podium-figure figcaption{font-size:clamp(9px,2.5vw,13px);color:#fff6d5;text-shadow:0 1px 3px #0a2540,0 1px 4px #0a2540}
-#elfFinale .finale-cal,#elfFinale .finale-ad{position:absolute;width:17%;max-width:78px;height:57%;object-fit:contain;object-position:center bottom;bottom:0;filter:drop-shadow(0 3px 2px #23415870);z-index:3}
-#elfFinale .finale-cal{left:1.5%}#elfFinale .finale-ad{right:1.5%}
 #elfFinale .finale-crowd-scroll{position:absolute;z-index:4;bottom:0;left:0;right:0;height:33%;display:flex;justify-content:safe center;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#b1d3e3 #244961;overscroll-behavior-x:contain}
 #elfFinale .finale-crowd{position:relative;flex:0 0 auto;width:max(100%,var(--crowd-width,100%));min-width:100%;height:100%;max-width:2500px}
 #elfFinale .crowd-row{position:absolute;inset-inline:0;bottom:var(--row-bottom);height:var(--row-height);display:flex;justify-content:center;align-items:end;gap:0;z-index:var(--row-z);transform:translateX(var(--row-shift,0px))}
@@ -80,9 +77,38 @@ const style=document.createElement("style");style.textContent=`
 @keyframes finale-burst{0%,8%{opacity:0;transform:scale(.03)}15%{opacity:1;transform:scale(.3)}38%{opacity:.95;transform:scale(1)}72%,100%{opacity:0;transform:scale(1.26) translateY(14px)}}
 @keyframes crowd-cheer{0%,100%{transform:translateY(0) rotate(-1deg)}28%{transform:translateY(-2%) rotate(1.5deg)}34%{transform:translateY(-7%) rotate(-2deg)}41%,65%{transform:translateY(0) rotate(1deg)}}
 @keyframes finale-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
-@media(max-height:640px){#elfFinale .finale-header img{width:32px;height:32px}#elfFinale .finale-header strong{font-size:17px}#elfFinale .finale-arena{min-height:230px;flex-basis:230px}#elfFinale .finale-announcement{padding:7px 10px 5px}#elfFinale h1{font-size:22px}#elfFinale p{font-size:12px}#elfFinale .finale-podium{width:min(59%,300px)}#elfFinale .finale-stat{min-width:65px}}
-@media(min-width:600px){#elfFinale .finale-stage{top:18%;bottom:27%}#elfFinale .finale-podium{width:min(56%,410px)}#elfFinale .finale-cal{left:12%}#elfFinale .finale-ad{right:12%}#elfFinale .finale-crowd-scroll{height:31%}}
+@media(max-height:640px){#elfFinale .finale-header img{width:32px;height:32px}#elfFinale .finale-header strong{font-size:17px}#elfFinale .finale-arena{min-height:230px;flex-basis:230px}#elfFinale .finale-announcement{padding:7px 10px 5px}#elfFinale h1{font-size:22px}#elfFinale p{font-size:12px}#elfFinale .finale-podium{width:min(66%,330px)}#elfFinale .finale-stat{min-width:65px}}
+@media(min-width:600px){#elfFinale .finale-stage{top:18%;bottom:27%}#elfFinale .finale-podium{width:min(62%,410px)}#elfFinale .finale-crowd-scroll{height:31%}}
 @media(prefers-reduced-motion:reduce){#elfFinale *,#elfFinale *::before,#elfFinale *::after{animation:none!important;transition:none!important}#elfFinale .finale-firework{opacity:.4}}
+
+/* Special awards and personal totals are discrete celebration cards over
+   the completed medal ceremony; the background is not another result card. */
+#elfFinale .finale-main.is-popup{overflow:hidden}
+#elfFinale .finale-main.is-popup .finale-announcement{position:absolute;inset:0;z-index:10;display:flex;align-items:center;justify-content:center;padding:14px;box-sizing:border-box;background:rgba(5,20,34,.70);box-shadow:none;overflow:hidden}
+#elfFinale .finale-main.is-popup .finale-card{width:min(100%,375px);max-height:100%;box-sizing:border-box;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;border-radius:25px;border:2px solid #d6b775;background:radial-gradient(ellipse at 50% 1%,#416573 0,transparent 55%),linear-gradient(155deg,#183b4c,#102a39 63%,#16313f);box-shadow:0 12px 45px #0009,inset 0 0 0 3px #efd08e19;position:relative;padding:22px 16px 17px;animation:finale-card-in .32s ease-out both}
+#elfFinale .finale-main.is-popup .finale-card:before{content:"";position:absolute;top:0;left:25%;right:25%;height:3px;background:linear-gradient(90deg,transparent,#fff1ab,transparent);pointer-events:none}
+#elfFinale .finale-main.is-popup .finale-eyebrow{font-size:11px;margin:5px 0 8px}
+#elfFinale .finale-main.is-popup h1{font-size:clamp(23px,6.5vw,32px);margin-bottom:7px}
+#elfFinale .finale-main.is-popup p{font-size:14px;line-height:1.35}
+#elfFinale .finale-main.is-popup .finale-award-icon{font-size:53px;line-height:1.05;margin-bottom:8px;filter:drop-shadow(0 0 10px #fbd4817a)}
+#elfFinale .finale-winners{display:flex;justify-content:center;flex-wrap:wrap;gap:8px;margin:15px 0 9px}
+#elfFinale .finale-winner{display:grid;justify-items:center;align-content:start;gap:6px;min-width:80px;max-width:145px;flex:1 1 86px;padding:4px;overflow-wrap:anywhere}
+#elfFinale .finale-winner img.competitor-avatar,#elfFinale .finale-player img.competitor-avatar{display:block;object-fit:contain;border-radius:50%;background:#d8eef1;border:3px solid #ecd09b;box-shadow:0 3px 8px #081d2a90}
+#elfFinale .finale-winner img.competitor-avatar{width:76px!important;height:76px!important}
+#elfFinale .finale-winner strong{font-size:15px;color:#fff1ce;line-height:1.2}
+#elfFinale .finale-player{display:grid;place-items:center;margin:12px 0}
+#elfFinale .finale-player img.competitor-avatar{width:90px!important;height:90px!important}
+#elfFinale .finale-main.is-popup .finale-stats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0 4px}
+#elfFinale .finale-main.is-popup .finale-stat{max-width:none;min-height:64px;padding:8px 4px;border:1px solid #d6b77566;border-radius:12px;background:#ffffff0a;box-sizing:border-box}
+#elfFinale .finale-main.is-popup .finale-stat:last-child{grid-column:1/-1}
+#elfFinale .finale-main.is-popup .finale-stat strong{font-size:clamp(22px,6vw,28px)}
+#elfFinale .finale-main.is-popup .finale-stat small{font-size:11px}
+#elfFinale .finale-main.is-popup .finale-arena .crowd-elf,#elfFinale .finale-main.is-popup .finale-firework{animation-play-state:paused!important}
+#elfFinale .finale-popup-value{color:#ffdf90;font-size:31px!important;line-height:1.05!important;margin:10px 0 3px!important;font-weight:800}
+#elfFinale .finale-popup-label{color:#fff1d3}
+@keyframes finale-card-in{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(max-height:620px){#elfFinale .finale-main.is-popup .finale-card{padding:12px 13px 10px}#elfFinale .finale-player img.competitor-avatar{width:64px!important;height:64px!important}#elfFinale .finale-main.is-popup .finale-stat{min-height:47px;padding:5px 3px}#elfFinale .finale-main.is-popup .finale-award-icon{font-size:37px}#elfFinale .finale-winner img.competitor-avatar{width:62px!important;height:62px!important}}
+@media(prefers-reduced-motion:reduce){#elfFinale .finale-main.is-popup .finale-card{animation:none!important}}
 `;
 document.head.append(style);
 const copy=dialog.querySelector(".finale-copy"),support=dialog.querySelector(".finale-support"),podium=dialog.querySelector(".finale-podium"),main=dialog.querySelector(".finale-main"),crowd=dialog.querySelector(".finale-crowd"),crowdScroll=dialog.querySelector(".finale-crowd-scroll"),forest=dialog.querySelector(".finale-forest"),fireworkLayer=dialog.querySelector(".finale-fireworks");
@@ -98,6 +124,7 @@ const safeToOpen=id=>winterCurrent(id)&&introCompleteFor(state.session.user)&&!d
 const mark=()=>{if(owner&&current()===owner&&finalReady()){try{localStorage.setItem(seenKey(owner),"complete")}catch{}}};
 const title=(eyebrow,heading,body="")=>'<span class="finale-eyebrow">'+clean(eyebrow)+'</span><h1>'+clean(heading)+'</h1>'+(body?'<p>'+clean(body)+'</p>':'');
 const names=rows=>'<div class="finale-names">'+rows.map(r=>'<span>'+clean(r.display_name)+'</span>').join("")+'</div>';
+const portrait=r=>portraitMarkup(r.avatar_config,"",r.team_flag||null,null);
 const points=r=>standingNumber(r.total_points_display,r.total_points);
 const stat=(value,label)=>'<div class="finale-stat"><strong>'+clean(value)+'</strong><small>'+clean(label)+'</small></div>';
 const ordinal=n=>{const k=Number(n);return k>0?k+([11,12,13].includes(k%100)?"th":({1:"st",2:"nd",3:"rd"}[k%10]||"th")):"Unranked"};
@@ -171,12 +198,13 @@ function paint(){
  if(!payload||!slides[index])return;
  const s=slides[index],me=payload.me||{},last=index===slides.length-1;
  copy.innerHTML="";support.innerHTML="";
+ const popup=s.type==="award"||s.type==="personal";main.classList.toggle("is-popup",popup);
  const ranks=slides.slice(0,index+1).filter(x=>x.type==="medal").map(x=>x.rank);
  const revealed=payload.medals.filter(r=>ranks.includes(Number(r.position)));
  const spot=new Set();
  if(s.type==="award")for(const r of payload.awards.filter(r=>r.kind===s.award[0]))spot.add(r.player_id);
  if(s.type==="personal")spot.add(owner);
- podium.hidden=false;podium.dataset.paused="false";
+ podium.hidden=false;podium.dataset.paused=String(popup);
  window.ElfPodium?.render(podium,revealed,false,()=>[],id=>revealed.find(r=>r.player_id===id)?.companion);
  renderCrowd(revealed,spot);
  for(const place of podium.querySelectorAll(".elf-podium-place")){
@@ -185,7 +213,7 @@ function paint(){
   place.querySelectorAll(".elf-podium-figure").forEach((f,i)=>f.classList.toggle("is-spotlight",spot.has(ranked[i]?.player_id)));
  }
  if(s.type==="intro"){
-  copy.innerHTML=title("The closing address","Welcome, competitors!","Twenty-four days of festive challenges, friendship and Christmas magic. Cal and Ad are here to celebrate every elf who took part.");
+  copy.innerHTML=title("The closing address","Welcome, competitors!","Twenty-four days of festive challenges, friendship and Christmas magic. Today we celebrate every elf who took part.");
   support.innerHTML='<p>Let the awards ceremony begin!</p>';
  }else if(s.type==="medal"){
   const rows=payload.medals.filter(r=>Number(r.position)===s.rank);
@@ -194,12 +222,12 @@ function paint(){
  }else if(s.type==="award"){
   const [kind,name,label,symbol]=s.award,rows=payload.awards.filter(r=>r.kind===kind);
   copy.innerHTML='<div class="finale-award-icon" aria-hidden="true">'+symbol+'</div>'+title("Special awards",name,kind==="dedication"?"For completing every official event":rows.length>1?"Joint winners":"Congratulations!");
-  support.innerHTML=names(rows)+'<p><strong>'+clean(rows[0].value)+'</strong> '+clean(kind==="dedication"?"events completed":label.toLowerCase())+'</p>';
+  support.innerHTML='<div class="finale-winners">'+rows.map(r=>'<div class="finale-winner">'+portrait(r)+'<strong>'+clean(r.display_name)+'</strong></div>').join("")+'</div><p class="finale-popup-value">'+clean(rows[0].value)+'</p><p class="finale-popup-label">'+clean(kind==="dedication"?"events completed":label.toLowerCase())+'</p>';
  }else if(s.type==="personal"){
   copy.innerHTML=title("Your Elflympics",me.display_name||"Competitor","Your championship in numbers");
-  support.innerHTML='<div class="finale-stats">'+stat(ordinal(me.position),"Final position")+stat(points(me),"Championship points")+stat((me.events_finished||0)+" / 24","Events completed")+stat(me.podiums||0,"Top-three finishes")+stat(me.personal_awards||0,"Personal awards")+'</div>';
+  support.innerHTML='<div class="finale-player">'+portrait(me)+'</div><div class="finale-stats">'+stat(ordinal(me.position),"Final position")+stat(points(me),"Championship points")+stat((me.events_finished||0)+" / 24","Events completed")+stat(me.podiums||0,"Top-three finishes")+stat(me.personal_awards||0,"Personal awards")+'</div>';
  }else if(s.type==="farewell"){
-  copy.innerHTML=title("From Cal & Ad","Merry Christmas!","Thank you for being part of the Elflympics 2026. You made the North Pole a little brighter.");
+  copy.innerHTML=title("Elflympics 2026","Merry Christmas!","Thank you for being part of the Elflympics 2026. You made the North Pole a little brighter.");
   support.innerHTML='<p>Until next time, keep the Christmas spirit alive!</p>';
  }else{
   copy.innerHTML=title("Elflympics 2026","That’s a wrap!","The ceremony is complete. You can watch it again from Standings.");
