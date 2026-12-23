@@ -1,0 +1,46 @@
+name: Day24 clarity, controls and heart bonus (isolated)
+on:
+  push:
+    branches: [test/day24-clarity-finale-20261223]
+permissions:
+  contents: read
+jobs:
+  redirect-test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - run: |
+          node --check app.js
+          python3 - <<'PY' > /tmp/day24-http.log 2>&1 &
+          from http.server import ThreadingHTTPServer, SimpleHTTPRequestHandler
+          class Pages(SimpleHTTPRequestHandler):
+              def do_GET(self):
+                  path,sep,query=self.path.partition('?')
+                  prefix='/games/christmas-village-hunt/v4'
+                  if path==prefix+'.html':
+                      self.send_response(308)
+                      self.send_header('Location',prefix+sep+query)
+                      self.end_headers()
+                      return
+                  if path==prefix:
+                      self.path=prefix+'.html'+sep+query
+                  super().do_GET()
+          ThreadingHTTPServer(('127.0.0.1',8080),Pages).serve_forever()
+          PY
+          trap 'kill $!' EXIT
+          for n in $(seq 1 20); do curl -fsS http://127.0.0.1:8080/ >/dev/null && break; sleep 1; done
+          node tests/day24-delivery-scoring-fixtures.mjs
+          node tests/day24-clarity-finale.mjs
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: day24-final-gameplay
+          path: day24-mobile-*.png
