@@ -239,5 +239,16 @@ button,a{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transpar
 <a href="../" class="secondary">BACK TO ELFLYMPICS</a>
 </div></section>
 </main>
-<script type="module" src="./game-v4.js?v=8-six-villages"></script>
+<script>
+document.addEventListener("error",function(event){
+ if(event.target?.id!=="villageGameModule")return;
+ const button=document.getElementById("startBtn");
+ if(button&&!button.dataset.loadError&&button.disabled){
+  const message="The 3D game could not load. Check your connection and retry.";
+  button.dataset.loadError=message;button.textContent="ARTWORK NOT READY";
+  document.getElementById("loading").textContent=message;
+ }
+},true);
+</script>
+<script id="villageGameModule" type="module" src="./game-v4.js?v=9-mobile-startup"></script>
 </body></html>
