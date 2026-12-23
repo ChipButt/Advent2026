@@ -1128,7 +1128,7 @@ function resetRun(chosenMode=state.playMode){
    if(f.swipe)f.swipe.visible=false;
    f.playing='';playAnim(f,'idle');
  });
- varyVillage();
+ foeGridEdges.clear();varyVillage();
  gifts.forEach(g=>{g.active=false;g.group.visible=false;});gifts.forEach(activateGift);
  $('startOverlay').classList.add('hidden');$('pauseOverlay').classList.add('hidden');$('endOverlay').classList.add('hidden');
  
