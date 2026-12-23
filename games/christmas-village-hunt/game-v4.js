@@ -183,7 +183,7 @@ function deliver(){
    const slot=state.sleighGifts++;
    const [x,z]=dockWorld((slot%3-1)*.64,25.12+(Math.floor(slot/3)%2)*.93),y=deckHeight+.89+Math.floor(slot/6)*.57;
    flyGift(gift.i,{x,y,z},n*.10,null,true);
-   if(slot<targetCount)points+=300;
+   if(slot<targetCount)points+=200;
   }
   const earned=awardPoints(points);window.ElfRaceAudio?.cue("good");
   toast(load.length+' PRESENT'+(load.length===1?'':'S')+' LOADED!'+(earned?' +'+earned:''),1.5);
@@ -270,7 +270,7 @@ function buildRescueTerrain(){
 }
 const workshopGifts=[],bonusGifts=[],mysteryLights=[];
 let secretRoom=null;
-const HOUSE_BONUS=200,ALL_BONUS=400,TREE_Z=-1.55,DOOR_HALF=1.03;
+const HOUSE_BONUS=100,ALL_BONUS=400,TREE_Z=-1.55,DOOR_HALF=1.03;
 const mysteryKey='gamebox.christmasVillage.discoveries.v3';
 let discovered=new Set();
 try{discovered=new Set(JSON.parse(localStorage.getItem(mysteryKey)||'[]'));}catch{}
@@ -1022,10 +1022,10 @@ function collect(g=state.near){
  state.lastPickup=state.elapsed;
  state.gifts++;
  const chase=state.chase?15:0,streak=(state.chain-1)*10,rare=g.i%5===0?45:0;
- const earned=state.playMode==='challenge'?100+(g.y>=4?80:g.y>0?40:0):60+chase+streak+rare;
+ const earned=state.playMode==='challenge'?100:60+chase+streak+rare;
  if(state.playMode==='challenge'){
   state.carried.push({i:g.i});
-  toast('PRESENT COLLECTED',.95);
+  const pickup=awardPoints(earned);toast('PRESENT COLLECTED! +'+pickup,.95);
   if(state.sleighGifts+carriedCount()>=targetCount)toast('ENOUGH PRESENTS! RETURN TO SANTA’S SLEIGH',2.2);
  }else{awardPoints(earned);toast('PRESENT SAVED! +'+earned,1.35);}
  window.ElfRaceAudio?.cue("good");pickupSparkles(g.x,g.z,g.y||0);
@@ -1050,7 +1050,7 @@ function finishRun(reason){
  $('best').textContent=best.toLocaleString('en-GB');
  $('introBest').textContent=best.toLocaleString('en-GB');
  $('endOverlay').classList.remove('hidden');
-{const launch=new URLSearchParams(location.search);if((state.playMode==='challenge')&&launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"christmas-village-hunt",attemptId:launch.get("elfAttempt"),score:Number(state.score),details:{gifts:state.gifts,target:targetCount,delivered:!!state.delivered,secondsRemaining:Math.ceil(state.time),lives:state.lives,trees:state.houseCount,sleighGifts:state.sleighGifts||0,village:profile.id,carried:carriedCount(),difficulty:state.difficulty,baseScore:state.baseScore,multiplier:elfDifficulty().multiplier}},location.origin);}
+{const launch=new URLSearchParams(location.search);if((state.playMode==='challenge')&&launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"christmas-village-hunt",attemptId:launch.get("elfAttempt"),score:Number(state.score),details:{gifts:state.gifts,target:targetCount,delivered:!!state.delivered,secondsRemaining:Math.ceil(state.time),lives:state.lives,trees:state.houseCount,sleighGifts:state.sleighGifts||0,village:profile.id,carried:carriedCount(),difficulty:state.difficulty,baseScore:state.baseScore,multiplier:elfDifficulty().multiplier,pickupPoints:state.gifts*100,sleighPoints:Math.min(state.sleighGifts,targetCount)*200,cottagePoints:state.houseCount*100+(state.houseCount===buildings.length?ALL_BONUS:0),completionPoints:state.delivered?750+Math.floor(state.time*3)+state.lives*100:0}},location.origin);}
 
 }
 function endRun(reason){
@@ -1599,4 +1599,4 @@ async function boot(){
  }
 }
 boot();
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startBtn");await d.wait(180);const joy=document.getElementById("joystick"),p=(x,y)=>d.at(x,y,1,1,joy),world=(x,y)=>d.at(x,y,1,1,canvas);await d.say("Push the joystick upwards to walk forwards.",joy);await d.press(joy,700,p(.5,.1));await d.say("Push it left to walk left.",p(.1,.5));await d.press(joy,450,p(.1,.5));await d.say("Push it right to walk right.",p(.9,.5));await d.press(joy,450,p(.9,.5));await d.say("Push it down to walk backwards.",p(.5,.9));await d.press(joy,450,p(.5,.9));await d.say("Drag across the scene to turn and look around.",world(.7,.55));await d.gesture(canvas,world(.7,.55),world(.3,.55),450);await d.say("Tap Jump to leap.", "#jumpBtn");await d.tapAction("#jumpBtn",()=>document.getElementById("jumpBtn").click());await d.wait(700);await d.say("Your main mission is to fill Santa’s sleigh with twelve presents. You can return to the sleigh whenever you have presents to unload.",canvas);await d.wait(500);await d.say("Return to the raised sleigh platform to unload automatically. Mischief elves cannot attack you there.",canvas);await d.say("Optional bonus: leave extra presents under cottage trees for more points. You do not need to visit any cottages. Elves can trap you inside, so pick your moment wisely.",canvas);});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startBtn");await d.wait(180);const joy=document.getElementById("joystick"),p=(x,y)=>d.at(x,y,1,1,joy),world=(x,y)=>d.at(x,y,1,1,canvas);await d.say("Push the joystick upwards to walk forwards.",joy);await d.press(joy,700,p(.5,.1));await d.say("Push it left to walk left.",p(.1,.5));await d.press(joy,450,p(.1,.5));await d.say("Push it right to walk right.",p(.9,.5));await d.press(joy,450,p(.9,.5));await d.say("Push it down to walk backwards.",p(.5,.9));await d.press(joy,450,p(.5,.9));await d.say("Drag across the scene to turn and look around.",world(.7,.55));await d.gesture(canvas,world(.7,.55),world(.3,.55),450);await d.say("Tap Jump to leap.", "#jumpBtn");await d.tapAction("#jumpBtn",()=>document.getElementById("jumpBtn").click());await d.wait(700);await d.say("Your main mission is to fill Santa’s sleigh with twelve presents. Collecting earns points, delivering earns more. Return to the sleigh often.",canvas);await d.wait(500);await d.say("Return to the raised sleigh platform to unload automatically. Mischief elves cannot attack you there.",canvas);await d.say("Optional bonus: leave extra presents under cottage trees for more points. You do not need to visit any cottages. Elves can trap you inside, so pick your moment wisely.",canvas);});
