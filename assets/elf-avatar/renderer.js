@@ -28,12 +28,14 @@ height:{label:'Height',names:['Tiny','Short','Average','Tall','Extra tall']},
 build:{label:'Body build',names:['Slender','Light','Average','Sturdy','Broad']},
 ear:{label:'Pointed ears',names:['Petite','Classic','Large','Extra large']},
 trousers:{label:'Legwear',names:['Striped tights','Tailored trousers','Snow trousers','Knickerbockers','Candy stripes','Champion leggings','Pleated skirt','Shorts','Wide-leg trousers','Flared skirt',"Highland tartan trousers","Winter cargo trousers","Denim jeans","Corduroy trousers","Nordic knit leggings","Quilted ski trousers","Velvet knee breeches","Peppermint shorts","Festive tartan skirt","Starlight layered skirt","Galaxy nebula trousers","Aurora ribbon leggings","Ice prism flares","Candy vortex shorts","Moonphase velvet skirt","Meteor trail joggers","Enchanted forest trousers","Rainbow crystal culottes","Firework harem trousers","Constellation ball skirt","Polar Bear pyjama bottoms","Traditional tartan pyjama bottoms"]},
-boots:{label:'Footwear',names:['Curled elf boots','Snow boots','Santa boots','Sport shoes','Royal boots','Gingerbread shoes','Felt slippers','Aurora boots']},
+boots:{label:'Footwear',names:['Curled elf boots','Snow boots','Santa boots','Sport shoes','Royal boots','Gingerbread shoes','Felt slippers','Aurora boots','Fluffy slippers']},
+ outerwear:{label:'Dressing gowns',names:['None','Fluffy dressing gown']},
+ outerColor:{label:'Gown colour',names:['Holly','Berry','Ice blue','Plum','Gold','Midnight','Cream'],colors:['#8fbba2','#cb6768','#a9ccdf','#bca4ca','#e5c784','#7896b7','#e9e4da']},
 bg:{label:'Backdrop',names:['Snowy mountains','Pine forest','Christmas market','Golden workshop','Northern lights','Ice palace','Winter village','Snow globe'],colors:['#81bdd7','#397e78','#b66366','#e6b56c','#223c6d','#a2b9e2','#a2c9c7','#c4dce7']}
 };
 
 
-const initial={skin:1,face:0,hair:0,hairColor:0,eyes:0,eyeColor:2,mouth:0,hat:0,hatColor:0,outfit:0,outfitColor:1,eyewear:0,facialHair:0,freckles:0,earrings:0,held:0,silhouette:0,lashes:0,lips:0,fullOutfit:0,fullColor:1,bottomColor:0,shoeColor:0,height:2,build:2,ear:1,trousers:0,boots:0,bg:0};
+const initial={skin:1,face:0,hair:0,hairColor:0,eyes:0,eyeColor:2,mouth:0,hat:0,hatColor:0,outfit:0,outfitColor:1,eyewear:0,facialHair:0,freckles:0,earrings:0,held:0,silhouette:0,lashes:0,lips:0,fullOutfit:0,fullColor:1,bottomColor:0,shoeColor:0,height:2,build:2,ear:1,trousers:0,boots:0,bg:0,outerwear:0,outerColor:6};
 
 function normalize(v){const result={...initial};if(v&&typeof v==='object'&&!Array.isArray(v)){for(const k of Object.keys(options)){const i=v[k];if(Number.isInteger(i)&&i>=0&&i<options[k].names.length)result[k]=i;}}if(result.trousers>=30&&result.bottomColor>6)result.bottomColor=6;return result;}
 let seq=0;
@@ -42,7 +44,7 @@ const premiumMerchArt={"reindeer":{"palette":["#b97c4d","#eac49a","#fff6e9","#52
 function premiumMerchSVG(key,palette=null){const a=premiumMerchArt[key];if(!a)return '';const colors=palette||a.palette,uid='merch-'+(++premiumMerchSeq);const shades=colors.map((color,i)=>'<linearGradient id="'+uid+'-'+i+'" x1="0%" y1="0%" x2="90%" y2="100%"><stop stop-color="#fff" stop-opacity=".9"/><stop offset=".22" stop-color="'+color+'"/><stop offset=".69" stop-color="'+color+'"/><stop offset="1" stop-color="'+color+'"/></linearGradient><linearGradient id="'+uid+'-shadow-'+i+'" x1="0%" x2="100%" y2="100%"><stop stop-color="#fff" stop-opacity=".15"/><stop offset="1" stop-color="#261d34" stop-opacity=".35"/></linearGradient>').join('');return '<g stroke-linejoin="round" stroke-linecap="round"><defs>'+shades+'</defs>'+a.layers.map(([d,i,filled])=>filled?'<path d="'+d+'" fill="url(#'+uid+'-'+i+')" stroke="#59423f" stroke-width=".85"/><path d="'+d+'" fill="url(#'+uid+'-shadow-'+i+')" stroke="none"/>':'<path d="'+d+'" fill="none" stroke="'+colors[i]+'" stroke-width="1.8"/>').join('')+'</g>';}
 
 function avatar(s,full=false,teamFlag=null,preview=false,snowHits=[],sampleOnly=false,productPart=null){
-const id='elf'+(++seq), C=(k)=>options[k].colors[s[k]], sk=C('skin'),hc=C('hairColor'),ht=C('hatColor'),pjTop=s.fullOutfit===6?1:s.fullOutfit===7?2:!s.fullOutfit&&s.outfit>=33?s.outfit-32:0,pjLeg=s.fullOutfit===6?1:s.fullOutfit===7?2:!s.fullOutfit&&s.trousers>=30?s.trousers-29:0,pjPalette=['#8fbba2','#cb6768','#a9ccdf','#bca4ca','#e5c784','#7896b7','#e9e4da'],tartanPalette=['#4a9969','#be424c','#80bcdc','#9764b7','#dab444','#3b6593','#eee5d3'],pjBase=(style,index)=>(style===2?tartanPalette:pjPalette)[index]||(style===2?tartanPalette:pjPalette)[6],pjLegBase=pjBase(pjLeg,s.fullOutfit?s.fullColor:s.bottomColor),co=pjTop?pjBase(pjTop,s.fullOutfit?s.fullColor:s.outfitColor):s.fullOutfit?C('fullColor'):C('outfitColor'),bg=C('bg'),ic=C('eyeColor'), ink='#35313b',g=n=>`url(#${id}-${n})`;
+const id='elf'+(++seq), C=(k)=>options[k].colors[s[k]], sk=C('skin'),hc=C('hairColor'),ht=C('hatColor'),pjTop=s.fullOutfit===6?1:s.fullOutfit===7?2:!s.fullOutfit&&s.outfit>=33?s.outfit-32:0,pjLeg=s.fullOutfit===6?1:s.fullOutfit===7?2:!s.fullOutfit&&s.trousers>=30?s.trousers-29:0,pjPalette=['#8fbba2','#cb6768','#a9ccdf','#bca4ca','#e5c784','#7896b7','#e9e4da'],tartanPalette=['#4a9969','#be424c','#80bcdc','#9764b7','#dab444','#3b6593','#eee5d3'],pjBase=(style,index)=>(style===2?tartanPalette:pjPalette)[index]||(style===2?tartanPalette:pjPalette)[6],pjLegBase=pjBase(pjLeg,s.fullOutfit?s.fullColor:s.bottomColor),co=pjTop?pjBase(pjTop,s.fullOutfit?s.fullColor:s.outfitColor):s.fullOutfit?C('fullColor'):C('outfitColor'),bg=C('bg'),ic=C('eyeColor'), ink='#35313b',robeOn=s.outerwear===1,robeColour=C('outerColor'),robeLine=shade(robeColour,-40),g=n=>`url(#${id}-${n})`;
 const p=(d,f='none',st='none',w=1.8,op=1)=>`<path d="${d}" fill="${f}" stroke="${st}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round" opacity="${op}"/>`;
 const e=(x,y,rx,ry,f,st='none',w=1.5)=>`<ellipse cx="${x}" cy="${y}" rx="${rx}" ry="${ry}" fill="${f}" stroke="${st}" stroke-width="${w}"/>`;
 const c=(x,y,r,f,st='none',w=1.5)=>e(x,y,r,r,f,st,w);
@@ -62,6 +64,7 @@ if(pjTop||pjLeg){
  if(pjLeg)defs+=fabric('pj-leg',pjLeg,pjLegBase);
  defs+=`<pattern id="${id}-pile" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#eee9de"/><circle cx="1.3" cy="1.3" r="1.2" fill="#fffdf7"/><circle cx="4" cy="4.3" r="1.4" fill="#ded7ca"/></pattern>`;
 }
+if(robeOn){defs+=grad('robe',robeColour,32,-28)+grad('robeTrim',shade(robeColour,23),28,-15);const tufts=Array.from({length:26},(_,i)=>e((i*13.7)%18,(i*7.3)%18,1,.7,i%3?'#fffaf0':shade(robeColour,-25),'none')).join('');defs+=`<pattern id="${id}-robeFleece" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="${robeColour}"/><g opacity=".55">${tufts}</g></pattern>`;}const robeFill=g('robeFleece'),robeTrim=g('robeTrim');
 const skin=g('skin'),hair=g('hair'),hat=g('hat'),coat=pjTop?g('pj-top'):g('coat'),gold=g('gold'),fur=g('fur'),dark=g('dark'),sl=shade(sk,-72),hl=shade(hc,-37),cl=pjTop?shade(co,-28):shade(co,-58),tl=shade(ht,-56);
 const b=s.build-2, h=s.height-2, face=s.face, curved=s.silhouette===1, athletic=s.silhouette===2, coordinated=s.fullOutfit>0, top=pjTop?7:coordinated?(s.fullOutfit===2?8:s.fullOutfit===3?7:9):s.outfit, bottom=pjLeg?2:coordinated?(s.fullOutfit===2?1:s.fullOutfit===3?2:5):s.trousers;
 const headTop=91, temple=53+[0,3,-2,0][face], cheek=57+[0,6,-4,2][face]+b*4.5, jaw=33+[0,6,-3,6][face]+b*4-(curved?5:0)+(athletic?2:0), chin=225+[0,-5,7,2][face]+Math.max(0,b)*2;
@@ -203,6 +206,7 @@ const bootPaths=[
  'M'+(-aw-2)+' -7 Q0 -11 '+(aw+3)+' -7 L12 7 Q27 7 29 17 Q29 25 20 25 H-11 Q-16 22 -14 13 Z'
 ];
 bootPaths.push('M'+(-aw-3)+' -4 Q0 -10 '+(aw+3)+' -4 L12 6 Q29 7 31 16 Q32 25 19 25 H-13 Q-18 23 -16 15 Z','M'+(-aw-7)+' -31 Q0 -37 '+(aw+7)+' -31 L'+(aw+6)+' -2 Q28 5 31 17 Q32 25 20 25 H-14 Q-19 23 -17 15 Z');
+bootPaths.push('M'+(-aw-3)+' 1 Q-3 -6 '+(aw+5)+' 3 Q15 3 23 5 Q33 7 34 17 Q33 24 23 25 Q7 27 -12 24 Q-18 21 -17 15 Q-16 7 '+(-aw-3)+' 1Z');
 const sd=bootPaths[bootType];
 let bd=p('M-16 20 Q5 24 31 20','none',shade(bc,-66),5)+p('M-9 -25 Q-12 -4 -7 10 Q4 14 17 13','none',shade(bc,64),3,.58)+p('M2 19 Q17 19 24 15','none',shade(bc,33),1.4,.6);
 if(bootType===0)bd+=p('M-11 -5 Q0 -1 12 -5','none',gold,3)+p('M-9 5 Q0 7 9 5','none',shade(bc,-56),1.5);
@@ -213,7 +217,11 @@ if(bootType===4){bd+=p('M-18 -21 H19 M-17 -14 H18','none',gold,3)+p('M-8 0 Q0 8 
 if(bootType===5){bd+=p('M-16 -3 q5 -5 10 0 t10 0 t10 0 M-15 16 q5 -5 10 0 t10 0 t10 0 t10 0','none','#fff1d5',2.6)+c(11,10,3,'#bf3e43')+c(20,14,2.5,'#67a860');}
 if(bootType===6)bd+=p('M-16 -2 Q0 5 18 -1','none','#f5e5ca',5)+p('M-11 13 Q0 20 20 13','none',shade(bc,-40),1.6)+c(13,7,4,'#fff3dc');
 if(bootType===7){bd+=p('M-26 -29 H26 M-26 -24 H26','none','#d8ffec',4)+p('M-19 17 H32','none','#dae8ee',4);for(let j=0;j<3;j++)bd+=p('M-9 '+(-15+j*7)+' L11 '+(-11+j*7),'none','#f4f8e8',2.4);bd+=star(20,11,5,'#d6fff1','#527d86');}
-shoes+=local(p(sd,bootFill,ink,1.7)+clip('boot'+side,sd,bd)+(bootType===0?c(25,5,3.9,gold,'#96682a',1.3):''));
+if(bootType===8){
+ const fluffy=Array.from({length:44},(_,i)=>{let x=4+((i*37+i*i*3)%290)/10,y=5+((i*47+i*i*2)%160)/10;return c(x,y,.85+(i%3)*.22,i%4===0?shade(bc,-13):shade(bc,46),'none',.5)}).join('');
+ bd=p('M-17 20 Q5 26 34 20 L34 25 H-17Z',shade(bc,-42),'none')+e(-3,5,10,5,shade(bc,-52),shade(bc,-26),1)+p('M-12 1 Q-3 -4 9 1 Q12 3 13 6 Q3 13 -11 8 Q-15 5 -12 1Z',fur,shade(bc,-28),.7)+p('M3 14 Q5 2 18 3 Q30 2 34 13 Q35 20 27 22 L4 22Z',shade(bc,18),shade(bc,-23),.7)+fluffy+p('M9 10 Q20 4 29 11','none',shade(bc,57),1.6,.6);
+}
+shoes+=local(p(sd,bootFill,bootType===8?shade(bc,-36):ink,bootType===8?1.0:1.7)+clip('boot'+side,sd,bd)+(bootType===0?c(25,5,3.9,gold,'#96682a',1.3):''));
 if(preview&&full){
  // Two overlapping segments ensure that stripes, shorts, bare skin and boots
  // follow the same knee and hip joints without detaching from the costume.
@@ -234,6 +242,7 @@ if([8,9].includes(top)){
  let cuffY=shoulderY+(top===9?27:21), sleeveD=`M${shoulderX-8} ${shoulderY+2} Q${shoulderX+upper+(top===9?5:0)} ${shoulderY-4} ${elbowX+upper+(top===9?3:0)} ${cuffY-5} L${elbowX+upper-2} ${cuffY+3} Q${elbowX} ${cuffY+7} ${elbowX-upper} ${cuffY+1} Q${shoulderX-upper} ${shoulderY+16} ${shoulderX-8} ${shoulderY+2}Z`;
  armR=p(armD,skin,sl,1.6)+p(sleeveD,coat,cl,1.8)+clip('shortSleeve',sleeveD,p(`M${shoulderX+3} ${shoulderY+5} Q${elbowX+upper} ${cuffY-13} ${elbowX+upper-3} ${cuffY-3}`,'none',shade(co,50),2.2,.65));
 }
+if(robeOn){const cuff=p(`M${wristX-fore-5} ${wrist-13} Q${wristX} ${wrist-9} ${wristX+fore+5} ${wrist-13} V${wrist+4} H${wristX-fore-5} Z`,robeTrim,robeLine,.8);armR=p(armD,robeFill,robeLine,1.3)+clip('robe-arm',armD,cuff);}
 const freeArm=art=>motionLayer('elf-arm-motion elf-free-arm',320-shoulderX,shoulderY+5,withHitSnow(mirror(art),'left'));
 const otherArm=art=>motionLayer('elf-arm-motion elf-other-arm',shoulderX,shoulderY+5,withHitSnow(art,'arm'));
 arms=preview?(s.held?'':otherArm(armR))+freeArm(armR):(s.held?'':withHitSnow(armR,'arm'))+withHitSnow(mirror(armR),'left');
@@ -314,7 +323,19 @@ if(dress||separateSkirt){
 }
 if(coordinated&&s.fullOutfit===2){const bib=`M${160-chest*.58} ${shoulderY+18} H${160+chest*.58} L${160+belly*.8} ${hem} Q160 ${hem+5} ${160-belly*.8} ${hem}Z`;front+=p(`M${160-shoulder+8} ${shoulderY+1} L${160-chest*.45} ${shoulderY+31} M${160+shoulder-8} ${shoulderY+1} L${160+chest*.45} ${shoulderY+31}`,'none',coat,9)+p(bib,coat,cl,1.7)+c(160-chest*.46,shoulderY+25,4,gold)+c(160+chest*.46,shoulderY+25,4,gold)+p(`M144 ${shoulderY+43} H176 V${shoulderY+62} Q160 ${shoulderY+71} 144 ${shoulderY+62}Z`,shade(co,-12),cl,1.4)}
 if(coordinated&&s.fullOutfit===3)front+=p(`M160 ${collarY+11} V${hem}`,'none',gold,2.5)+p(`M${160-chest+4} ${shoulderY+33} L140 ${shoulderY+48} M${160+chest-4} ${shoulderY+33} L180 ${shoulderY+48}`,'none',shade(co,65),4);
-const body=withHitSnow(underlyingTorso,'body')+(pjLeg&&!preview?withHitSnow(shoes,'body')+withHitSnow(legs,'body'):(preview?legs:withHitSnow(legs,'body'))+(preview?shoes:withHitSnow(shoes,'body')))+arms+withHitSnow(neckline+p(torsoD,coat,cl,pjTop?1.05:2)+clip('torso',torsoD,deco)+front+skirt,'body');
+let robeBody='',robeProductBack='';
+if(robeOn){
+ const rh=knee+5,ro=hip+14,ri=160-nx,ry=ny-1,inner=160-10;
+ const panelD=`M${ri} ${ry} Q${160-shoulder*.7} ${shoulderY-9} ${160-shoulder-2} ${shoulderY+1} Q${160-chest-5} ${shoulderY+31} ${160-belly-5} ${waist} Q${160-ro} ${rh-18} ${160-ro} ${rh} Q${160-ro*.65} ${rh+8} ${inner-7} ${rh+5} L${inner+4} ${waist-6} L${ri} ${ry}Z`;
+ const lapelD=`M${ri} ${ry} L${ri-11} ${ny+4} Q${ri-9} ${ny+24} ${inner+4} ${waist-6} L${inner+5} ${ny+29} Q${ri-2} ${ny+12} ${ri} ${ry}Z`;
+ const pocketX=160-belly*.7,pocketY=waist+18;
+ const panel=p(panelD,robeFill,robeLine,1.3)+clip('robe-panel',panelD,p(`M${160-ro-4} ${rh-8} Q${160-ro*.6} ${rh+3} ${inner-3} ${rh-2} L${inner-3} ${rh+10} H${160-ro-4}Z`,robeTrim,robeLine,.75)+p(`M${pocketX-12} ${pocketY} H${pocketX+9} L${pocketX+11} ${pocketY+20} Q${pocketX} ${pocketY+29} ${pocketX-12} ${pocketY+20}Z`,shade(robeColour,-5),robeLine,1)+p(`M${pocketX-12} ${pocketY+2} H${pocketX+9}`,'none',robeTrim,3))+p(lapelD,robeTrim,robeLine,1.15);
+ // Open front and loose sash ends keep the clothing underneath visible.
+ const tie=p(`M${160-belly-5} ${waist-6} Q${160-belly*.55} ${waist-1} ${inner} ${waist-4} L${inner} ${waist+6} Q${160-belly*.55} ${waist+11} ${160-belly-5} ${waist+4}Z`,robeTrim,robeLine,.85)+p(`M${inner-8} ${waist+1} Q${inner-5} ${waist+20} ${inner-15} ${waist+33} L${inner-24} ${waist+29} Q${inner-13} ${waist+13} ${inner-16} ${waist+3}Z`,robeTrim,robeLine,.8);
+ robeBody='<g data-part="dressing-gown">'+panel+mirror(panel)+tie+mirror(tie)+'</g>';
+ robeProductBack=p(`M${ri} ${ry} Q160 ${ny+7} ${320-ri} ${ry} L${160+shoulder} ${shoulderY+1} Q${160+ro} ${rh-15} ${160+ro} ${rh} Q160 ${rh+11} ${160-ro} ${rh} Q${160-ro} ${rh-15} ${160-shoulder} ${shoulderY+1}Z`,shade(robeColour,-18),robeLine,1.2);
+}
+const body=withHitSnow(underlyingTorso,'body')+(pjLeg&&!preview?withHitSnow(shoes,'body')+withHitSnow(legs,'body'):(preview?legs:withHitSnow(legs,'body'))+(preview?shoes:withHitSnow(shoes,'body')))+arms+withHitSnow(neckline+p(torsoD,coat,cl,pjTop?1.05:2)+clip('torso',torsoD,deco)+front+skirt+robeBody,'body');
 
 const es=[.66,1,1.24,1.49][s.ear], earRoot=160-temple+4, tip=earRoot-39*es, earY=151-19*es;
 const earD=`M${earRoot+5} 148 Q${earRoot-12*es} ${earY+7} ${tip} ${earY-12} Q${tip+4*es} ${earY+32*es} ${earRoot+3} 181Z`;
@@ -542,7 +563,7 @@ if(s.hat===9){
 if(capD){let capPattern=p(`M${brimL+12} 102 Q${brimL+15} 63 153 49`,'none',shade(ht,68),4,.65)+p(`M${brimL+19} 104 Q160 93 ${brimR-7} 104`,'none',shade(ht,-40),3,.65);if(s.hat===2)capPattern+=p('M141 84 Q145 44 160 29 Q175 44 179 84 L180 111 H140Z',gold);if(s.hat===6)capPattern+=rect(brimL,85,brimR-brimL,15,0,'#bf3e4a');if(s.hat===5){const ant=p('M116 91 Q91 73 92 45 M92 67 L75 51 M92 58 L108 36','none','#855335',7);cap=ant+mirror(ant)}cap+=p(capD,s.hat===4?gold:hat,s.hat===4?'#906127':tl,2)+clip('cap',capD,capPattern)+capTrim+capDec}
 
 
-if(productPart&&productPart!=='held'){const item=productPart==='hat'?cap:productPart==='boots'?shoes:productPart==='trousers'?legs+(s.trousers>=18?skirt:''):(productPart==='fullOutfit'?legs:'')+armR+mirror(armR)+p(torsoD,coat,cl,pjTop?1.05:2)+clip('productTorso',torsoD,deco)+front;const view=productPart==='hat'?(s.hat===9?'35 15 250 175':'45 15 230 125'):productPart==='boots'?'60 '+(ankle-40)+' 200 78':productPart==='trousers'?'50 '+(waist-5)+' 220 '+(ankle-waist+14):productPart==='fullOutfit'?'35 '+(chin-14)+' 250 '+(ankle-chin+30):'35 '+(chin-14)+' 250 '+(hem-chin+38);return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+view+'" role="img" aria-label="Clothing item"><defs>'+defs+'</defs><g class="shop-garment">'+item+'</g></svg>';}
+if(productPart&&productPart!=='held'){const item=productPart==='outerwear'?robeProductBack+armR+mirror(armR)+robeBody:productPart==='hat'?cap:productPart==='boots'?shoes:productPart==='trousers'?legs+(s.trousers>=18?skirt:''):(productPart==='fullOutfit'?legs:'')+armR+mirror(armR)+p(torsoD,coat,cl,pjTop?1.05:2)+clip('productTorso',torsoD,deco)+front;const view=productPart==='outerwear'?'35 '+(chin-14)+' 250 '+(knee-chin+40):productPart==='hat'?(s.hat===9?'35 15 250 175':'45 15 230 125'):productPart==='boots'?'60 '+(ankle-40)+' 200 78':productPart==='trousers'?'50 '+(waist-5)+' 220 '+(ankle-waist+14):productPart==='fullOutfit'?'35 '+(chin-14)+' 250 '+(ankle-chin+30):'35 '+(chin-14)+' 250 '+(hem-chin+38);return '<svg xmlns="http://www.w3.org/2000/svg" viewBox="'+view+'" role="img" aria-label="Clothing item"><defs>'+defs+'</defs><g class="shop-garment">'+item+'</g></svg>';}
 const head=rearArms+(s.hat===9?'':ears)+faceArt+freckles+facial+nose+mouth+facialHair+glassArms+hd+eyewear+(s.hat===9?'':jewellery)+cap;
 
 let heldArt='',grip='',posedArm='';
@@ -563,6 +584,7 @@ if(s.held){
   const sy=ay+18, sleeveD=`M${ax-sw*.6} ${ay-4} Q${ax+sw*.6} ${ay-11} ${ax+sw+(top===9?4:0)} ${ay+4} Q${ax+sw+5} ${sy-4} ${ex+sw} ${sy+7} Q${ex} ${sy+11} ${ex-sw} ${sy+6} Q${ax-sw-6} ${ay+14} ${ax-sw*.6} ${ay-4}Z`;
   posedArm=p(armPoseD,handSkin,sl,1.6)+p(sleeveD,coat,cl,1.7);
  }else posedArm=p(armPoseD,coat,cl,1.8)+clip('posedSleeve',armPoseD,p(`M${ax+sw*.3} ${ay+1} Q${ex+sw*.65} ${ey-9} ${wx-ux*6} ${wy-uy*6}`,'none',shade(co,51),2.2,.64)+p(cuffD,pjTop?g('pile'):top===1?fur:hat,cl,pjTop?.8:1.4));
+ if(robeOn)posedArm=p(armPoseD,robeFill,robeLine,1.3)+clip('robe-posed-sleeve',armPoseD,p(cuffD,robeTrim,robeLine,.8));
  // The raised hand replaces the resting hand. There is one skin silhouette, with finger detail clipped to it.
  const local=art=>`<g transform="translate(${gx} ${gy})">${art}</g>`;
  const shaft=(d,col,width=8)=>p(d,'none',shade(col,-58),width+2)+p(d,'none',col,width)+p(d,'none',shade(col,55),1.6,.65);
@@ -619,4 +641,4 @@ if(preview)return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ${sole-488
 return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${full?'0 0 320 530':'0 0 320 320'}" role="img" aria-label="Custom elf portrait" data-build="${s.build}" data-hair="${s.hair}" data-boots="${s.boots}" data-backdrop="${s.bg}" data-eyewear="${s.eyewear}" data-facial-hair="${s.facialHair}" data-freckles="${s.freckles}" data-earrings="${s.earrings}" data-held="${s.held}" data-top="${s.outfit}" data-bottom="${s.trousers}" data-top-colour="${s.outfitColor}" data-bottom-colour="${s.bottomColor}" data-full-outfit="${s.fullOutfit}" data-full-colour="${s.fullColor}" data-silhouette="${s.silhouette}" data-height="${s.height}" data-cheek="${cheek}" data-belly="${belly}" data-thigh="${thigh}" data-arm="${upper}" data-ankle="${ankleW}" data-sole="${sole}" data-eye-gap="${eyeGap}"><defs>${defs}</defs>${backdrop}<g clip-path="${g(full?'frame':'portrait')}">${scene}${snow}${window.ElfTeamFlag?.pole(teamFlag,full,false,sole)||""}${full?e(160,sole+7,65+Math.max(0,b)*6,8,shade(bg,-55)) : ''}${silhouetteArt}</g>${full?'':c(160,160,153,'none','#fff4dc',1.3)}</svg>`;
 }
 
-window.ElfAvatar=Object.freeze({normalize,clothingItem:(v,field)=>['hat','outfit','boots','trousers','held','fullOutfit'].includes(field)?avatar(normalize({...v,held:field==='held'?v.held:0,fullOutfit:field==='fullOutfit'?v.fullOutfit:0}),true,null,false,[],false,field):'',defaults:()=>({...initial}),snowCoverageSample:(v,flag)=>avatar(normalize(v),true,flag,true,[],true),portrait:(v,flag,hits)=>avatar(normalize(v),false,flag,false,hits),full:(v,flag,hits)=>avatar(normalize(v),true,flag,false,hits),playtestPose:(v,expression=1,eyes=0,flag=null,hits=[])=>{const s=normalize({...v,mouth:expression,eyes});return avatar(s,true,flag,true,hits);},celebration:(v,flag,variation=0,hits)=>{const s=normalize(v);s.mouth=[2,1,8,16][((variation%4)+4)%4];s.eyes=variation%3===0?4:0;if(flag?.design&&window.ElfTeamFlag?.normalize(flag.design))s.held=3;return avatar(s,true,flag,true,hits);}});})();
+window.ElfAvatar=Object.freeze({normalize,clothingItem:(v,field)=>['hat','outfit','boots','trousers','held','fullOutfit','outerwear'].includes(field)?avatar(normalize({...v,held:field==='held'?v.held:0,fullOutfit:field==='fullOutfit'?v.fullOutfit:0,outerwear:field==='outerwear'?v.outerwear:0}),true,null,false,[],false,field):'',defaults:()=>({...initial}),snowCoverageSample:(v,flag)=>avatar(normalize(v),true,flag,true,[],true),portrait:(v,flag,hits)=>avatar(normalize(v),false,flag,false,hits),full:(v,flag,hits)=>avatar(normalize(v),true,flag,false,hits),playtestPose:(v,expression=1,eyes=0,flag=null,hits=[])=>{const s=normalize({...v,mouth:expression,eyes});return avatar(s,true,flag,true,hits);},celebration:(v,flag,variation=0,hits)=>{const s=normalize(v);s.mouth=[2,1,8,16][((variation%4)+4)%4];s.eyes=variation%3===0?4:0;if(flag?.design&&window.ElfTeamFlag?.normalize(flag.design))s.held=3;return avatar(s,true,flag,true,hits);}});})();
