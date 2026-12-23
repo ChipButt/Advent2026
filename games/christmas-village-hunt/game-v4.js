@@ -1053,6 +1053,7 @@ function updateDeliveryReminder(){
  badge.classList.toggle('visible',elapsed<(state.reminderUntil||0));
 }
 function updateHud(){
+ const warning=$('finalSecondsNotice');if(warning){const show=state.mode==='running'&&state.playMode==='challenge'&&state.finalWarningAt!=null&&state.time>0&&state.activeElapsed-state.finalWarningAt<5;if(show&&warning.textContent!==state.finalWarningText)warning.textContent=state.finalWarningText;warning.classList.toggle('visible',show);}
  $('timerLabel').textContent=state.playMode==='explore'?'MODE':'TIME';
  const seconds=Math.ceil(state.time);
  $('timer').textContent=state.playMode==='explore'?'FREE':Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
@@ -1093,7 +1094,7 @@ function remainingHeartPoints(reason){return state.playMode==='challenge'&&(reas
 function finishRun(reason){
  if(state.mode==='ended')return;
  state.heartPoints=remainingHeartPoints(reason);if(state.heartPoints)awardPoints(state.heartPoints);
- state.mode='ended';clearSprintInput();$('deliveryReminder')?.classList.remove('visible');setThreatEdges([0,0,0,0]);
+ state.mode='ended';$('finalSecondsNotice')?.classList.remove('visible');clearSprintInput();$('deliveryReminder')?.classList.remove('visible');setThreatEdges([0,0,0,0]);
  $('endTitle').textContent=reason==='delivered'?'CHRISTMAS IS SAVED!':reason==='caught'?'THE MISCHIEF ELVES GOT YOU':'THE BELLS HAVE RUNG';
  $('endDetail').textContent=reason==='delivered'?'Santa’s sleigh is full! Completion bonus awarded.':reason==='caught'?'You ran out of hearts before filling the sleigh.':'Time ran out before the sleigh was full.';
  $('finalDelivery').textContent=Math.min(state.sleighGifts,targetCount)+' to the sleigh · '+state.houseCount+' under trees';
@@ -1115,7 +1116,7 @@ function finishRun(reason){
 function endRun(reason){
  if(state.mode==='ended'||state.mode==='dying')return;
  if(reason==='caught'){
-  state.mode='dying';clearSprintInput();state.deathTime=0;
+  state.mode='dying';$('finalSecondsNotice')?.classList.remove('visible');clearSprintInput();state.deathTime=0;
   hero.face.rotation.z=0;hero.face.position.y=0;
   playAnim(hero,'death');
   toast('THE ELF HAS FALLEN!',1.4);
@@ -1159,7 +1160,7 @@ function resetRun(chosenMode=state.playMode){
  state.house=null;state.houseCount=0;state.sleighGifts=0;state.carried=[];clearGiftFlights();
  state.difficulty=validDifficulty(managed?launch.get('difficulty'):$('elfDifficulty').value);
  for(const b of buildings){b.delivered=false;b.door.rotation.y=0;if(b.gift)b.gift.visible=false;if(b.ring)b.ring.material.color.set('#ffdc78');}
- state.mode='running';state.time=240;state.activeElapsed=0;state.elapsed=0;state.score=0;state.baseScore=0;state.deliveryTimePoints=0;state.heartPoints=0;state.firstCarryAt=null;state.lastReminderAt=-99;state.reminderUntil=0;state.gifts=0;state.lives=3;
+ state.mode='running';state.time=240;state.activeElapsed=0;state.elapsed=0;state.score=0;state.baseScore=0;state.deliveryTimePoints=0;state.heartPoints=0;state.firstCarryAt=null;state.lastReminderAt=-99;state.reminderUntil=0;state.finalWarningAt=null;state.finalWarningText='';state.gifts=0;state.lives=3;
  state.stamina=100;state.invulnerable=0;state.jump=0;state.jumpVel=0;state.grounded=true;state.delivered=false;keys.clear();joyX=joyY=0;clearSprintInput();
  state.near=null;state.nearSecret=null;state.lastAutoSecret=null;state.chase=false;state.hitTime=0;state.deathTime=0;state.chain=0;state.lastPickup=-50;
  state.freezeUntil=0;state.hiddenUntil=0;state.nextSurprise=44+Math.random()*27;state.insideSecret=false;
@@ -1192,7 +1193,7 @@ function resetRun(chosenMode=state.playMode){
 }
 function pause(){
  if(state.mode!=='running')return;
- state.mode='paused';$('deliveryReminder')?.classList.remove('visible');clearSprintInput();setThreatEdges([0,0,0,0]);$('pauseOverlay').classList.remove('hidden');
+ state.mode='paused';$('finalSecondsNotice')?.classList.remove('visible');$('deliveryReminder')?.classList.remove('visible');clearSprintInput();setThreatEdges([0,0,0,0]);$('pauseOverlay').classList.remove('hidden');
 }
 function resume(){
  if(state.mode!=='paused')return;
@@ -1530,8 +1531,13 @@ let cameraReady=false;
 // Real active time is independent of rendered frame rate. Physics remains clamped.
 function updateChallengeTime(state,rawDelta){
  if(state.mode!=='running'||state.playMode!=='challenge')return false;
+ const previousTime=state.time;
  state.activeElapsed+=Number.isFinite(rawDelta)?Math.max(0,rawDelta):0;
  state.time=Math.max(0,240-state.activeElapsed);
+ if(previousTime>15&&state.time<=15&&state.time>0&&state.finalWarningAt==null){
+  state.finalWarningAt=state.activeElapsed;
+  state.finalWarningText=state.carried?.length?'15 SECONDS LEFT — DELIVER YOUR PRESENTS!':'15 SECONDS LEFT — COLLECT AND DELIVER NOW!';
+ }
  return state.time<=0;
 }
 function tick(){
