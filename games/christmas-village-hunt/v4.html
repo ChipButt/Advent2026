@@ -166,6 +166,59 @@ button,a{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transpar
 #difficultySetup{display:flex;align-items:center;justify-content:center;gap:10px;margin:9px auto;color:#264550;font-weight:800}
 #difficultySetup[hidden]{display:none}#elfDifficulty{font:inherit;font-size:16px;border:1px solid #83b7b8;border-radius:8px;background:#edf9f6;color:#1b414b;padding:7px 12px}
 @media (any-pointer:fine){.desktop-key{display:block!important;font-size:9px!important;line-height:1!important;font-weight:900;color:#fff;margin:0!important}#runBtn{padding-bottom:7px}#runBtn .control-icon{height:22px;width:22px}#jumpBtn .control-icon{height:27px;width:27px}}
+
+/* Finale controls: readable, thumb-sized enamel buttons, no change to game input. */
+.controls{padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));bottom:calc(env(safe-area-inset-bottom) + 17px);align-items:flex-end;gap:12px}
+.joy{width:126px;height:126px;border:2px solid #e7cd8c;background:radial-gradient(circle at 42% 37%,#35636bca 0 35%,#183b49e8 37% 66%,#102d39ee 67%);box-shadow:0 3px 0 #132a31,0 8px 20px #0a172370,inset 0 0 0 4px #99c9c039,inset 0 0 0 10px #122b3c99}
+.joy:before{inset:13px;border:1px solid #eacb824c}
+.joy:after{bottom:5px;color:#f6ead3;font-size:9px;letter-spacing:.13em}
+.joy-guides{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);pointer-events:none;color:#fff0c1;opacity:.66}
+.knob{background:radial-gradient(circle at 33% 25%,#b4ded7,#559ca1 48%,#23545e 100%);border:2px solid #d2f1e7;box-shadow:0 5px 7px #071827a0,inset 0 2px 4px #ffffff78,inset 0 -5px 0 #183f4c88}
+.knob:after{content:'';position:absolute;inset:9px;border-radius:50%;border:1px solid #ddf8e338;pointer-events:none}
+.buttons{gap:10px;align-items:flex-end}
+.action{width:77px;height:77px;border:2px solid #e9c880;border-radius:23px;box-shadow:0 4px 0 #132a35,0 8px 17px #10232a84,inset 0 1px 0 #ffffff64,inset 0 -6px 0 #10293245;letter-spacing:.06em;font-size:11px;color:#fff6dd;text-shadow:0 1px 2px #18383d;gap:4px;position:relative;padding:8px 3px}
+.action .control-icon{width:32px;height:32px;margin:0;display:block}
+.action .control-icon svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 1px #14313788)}
+.action .control-label{font-size:11px;line-height:1;letter-spacing:.055em;display:block;margin:0;color:#fff7dd;font-weight:950}
+#runBtn{background:linear-gradient(160deg,#3d917b 0%,#236657 55%,#16463f);padding-bottom:14px}
+#runBtn .sprint-meter{bottom:5px;left:14%;width:72%;height:5px;border:1px solid #d1e2d536;background:#112e34;border-radius:6px}
+#runBtn .control-icon{width:30px;height:30px}
+#jumpBtn{width:88px;height:88px;border-radius:26px;font-size:12px;background:linear-gradient(160deg,#5d9bbb 0%,#326580 55%,#21475d)}
+#jumpBtn .control-icon{width:36px;height:36px}
+.action:active,.action.sprinting{transform:translateY(3px);box-shadow:0 1px 0 #132a35,0 4px 10px #10232a84,inset 0 1px 0 #ffffff5d;filter:brightness(1.16)}
+#jumpBtn.airborne{filter:saturate(.76) brightness(1.07)}
+.hud .home,.hud .hbtn{min-width:44px;width:44px;height:44px;border-radius:13px;box-shadow:0 3px 0 #132d33;background:linear-gradient(150deg,#346c6d,#17343e);border:1px solid #e1c584}
+.sidehud{right:max(10px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 59px)}
+header.hud[aria-hidden="true"]~.sidehud{top:calc(env(safe-area-inset-top) + 10px)}
+header.hud[aria-hidden="true"]~#danger{top:calc(env(safe-area-inset-top) + 14px);max-width:calc(100% - 114px);left:10px;transform:none}
+header.hud[aria-hidden="true"]~#toast{top:calc(env(safe-area-inset-top) + 60px);max-width:calc(100% - 112px);left:10px;transform:translateY(-10px)}
+header.hud[aria-hidden="true"]~#toast.visible{transform:none}
+.panel .primary,.panel .secondary{min-height:48px;border-radius:13px}
+.panel .primary{background:linear-gradient(165deg,#2b7566,#18504c);border:1px solid #d7b974;box-shadow:0 3px 0 #103933}
+.panel .secondary{background:linear-gradient(#f9f5e7,#dbe7dc);border:1px solid #b5c4b5;box-shadow:0 2px 0 #b3c8bf}
+@media(max-width:550px){
+ .controls{padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));bottom:calc(env(safe-area-inset-bottom) + 13px);gap:9px}
+ .joy{width:clamp(99px,29vw,114px);height:clamp(99px,29vw,114px)}
+ .knob{width:44px;height:44px;margin:-22px}
+ .buttons{gap:8px}
+ .action{width:64px;height:64px;border-radius:20px;padding:5px 3px;gap:3px}
+ .action .control-label{font-size:10px}
+ .action .control-icon,#runBtn .control-icon{width:25px;height:25px}
+ #runBtn{padding-bottom:12px}
+ #jumpBtn{width:74px;height:74px;border-radius:23px}
+ #jumpBtn .control-icon{width:30px;height:30px}
+ .hud:not([aria-hidden="true"]){display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr)) 44px;grid-template-rows:44px 31px;gap:4px;padding:calc(env(safe-area-inset-top) + 6px) 8px 0}
+ .hud .home{grid-column:1;grid-row:1}.hud .hbtn{grid-column:5;grid-row:1}
+ .hud .stat{grid-column:auto;grid-row:auto;padding:0 2px;text-align:center}
+ .hud .stat:nth-child(2){grid-column:2;grid-row:1}.hud .stat:nth-child(3){grid-column:3;grid-row:1}.hud .stat:nth-child(4){grid-column:4;grid-row:1}.hud .stat:nth-child(5){grid-column:2;grid-row:2}.hud .stat:nth-child(6){grid-column:3;grid-row:2}.hud .stat:nth-child(7){grid-column:4;grid-row:2}
+ .hud .stat small{font-size:8px}.hud .stat b{font-size:14px}
+ .sidehud{top:calc(env(safe-area-inset-top) + 88px);width:clamp(65px,21vw,88px)}
+ #danger{top:calc(env(safe-area-inset-top) + 88px)}#toast{top:calc(env(safe-area-inset-top) + 126px)}
+}
+@media(max-width:335px){.controls{padding-left:10px;padding-right:10px}.joy{width:99px;height:99px}.buttons{gap:7px}.action{width:60px;height:60px}.action .control-label{font-size:9px}#jumpBtn{width:70px;height:70px}}
+@media(max-height:475px) and (orientation:landscape){.joy{width:90px;height:90px}.action{width:62px;height:62px}#jumpBtn{width:70px;height:70px}.controls{bottom:calc(env(safe-area-inset-bottom) + 10px)}}
+
+#restartBtn[hidden],#retryBtn[hidden]{display:none!important}
 </style><script src="../shared/instruction-demo.js?v=w11-0"></script><script src="../shared/elf-race-sound.js?v=1"></script></head>
 <body><main id="game">
 <canvas id="world" aria-label="Third-person Christmas village exploration and gift collecting game"></canvas>
@@ -183,10 +236,10 @@ button,a{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transpar
 <div class="sidehud"><div class="mini"><canvas id="map" width="160" height="160" aria-label="Village minimap showing gifts and monsters"></canvas></div></div>
 <div id="danger" role="status"></div><div id="toast" role="status"></div>
 <div class="controls">
-<div id="joystick" class="joy" aria-label="Move the character"><div id="knob" class="knob"></div></div>
+<div id="joystick" class="joy" aria-label="Move the character"><svg class="joy-guides" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 7l-4 6h8zM7 50l6-4v8zM93 50l-6-4v8zM50 93l-4-6h8z" fill="currentColor"/><path d="M50 18v5m0 54v5M18 50h5m54 0h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><div id="knob" class="knob"></div></div>
 <div class="buttons">
-<button class="action" id="runBtn" aria-label="Hold to sprint"><span class="control-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9l8 7-8 7M15 9l8 7-8 7"/></svg></span>SPRINT<span class="desktop-key">SHIFT</span><span class="sprint-meter"><i id="staminaFill"></i></span></button>
-<button class="action" id="jumpBtn" aria-label="Jump"><span class="control-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 26V6M8 14l8-8 8 8M5 28h22"/></svg></span>JUMP<span class="desktop-key">SPACE</span></button>
+<button class="action" id="runBtn" aria-label="Hold to sprint"><span class="control-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l10 10L7 26M18 6l10 10-10 10"/><path d="M2 12h4m-4 8h4" stroke-width="2.3"/></svg></span><span class="control-label">SPRINT</span><span class="desktop-key">SHIFT</span><span class="sprint-meter"><i id="staminaFill"></i></span></button>
+<button class="action" id="jumpBtn" aria-label="Jump"><span class="control-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 24V4M7 13l9-9 9 9"/><path d="M5 28h22" stroke-width="2.8"/><path d="M5 23h5m12 0h5" stroke-width="2"/></svg></span><span class="control-label">JUMP</span><span class="desktop-key">SPACE</span></button>
 
 </div></div>
 <div id="hint">WASD / ARROWS MOVE · SHIFT SPRINT · SPACE JUMP · E INVESTIGATE · DRAG TO LOOK</div>
@@ -250,5 +303,5 @@ document.addEventListener("error",function(event){
  }
 },true);
 </script>
-<script id="villageGameModule" type="module" src="./game-v4.js?v=9-mobile-startup"></script>
+<script id="villageGameModule" type="module" src="./game-v4.js?v=10-finale-mobile"></script>
 </body></html>
