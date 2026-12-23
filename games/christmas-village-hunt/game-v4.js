@@ -80,6 +80,7 @@ const platforms=[], missionSites=[
 ];
 const targetCount=12,deckHeight=.68;
 const launch=new URLSearchParams(location.search), managed=launch.get('elfManaged')==='1';
+const officialManaged=managed&&launch.get('elfMode')==='official';let officialRunStarted=false;
 const villageProfiles=[
  {id:'lantern-square',name:'Lantern Square',dock:0,hill:0,roof:0,seed:1741,roads:[[0,0,8,69],[0,0,69,8],[-18,0,5,68],[18,0,5,68],[0,-18,70,5],[0,18,70,5]]},
  {id:'frostpine-lanes',name:'Frostpine Lanes',dock:2,hill:1,roof:1,seed:7823,roads:[[-11,0,6,69],[11,0,6,69],[0,-10,69,5],[0,10,69,5],[0,0,4,69]]},
@@ -296,7 +297,7 @@ const translucentHouses=[];
 let hero=null,ready=false,lookPointer=null,joyPointer=null,toastSecs=0,lastMap=0;
 let canvasYaw=0,joyX=0,joyY=0,keySprint=false,touchSprint=false;
 const keys=new Set();
-const state={mode:'menu',time:240,elapsed:0,score:0,baseScore:0,gifts:0,carried:[],sleighGifts:0,difficulty:validDifficulty(launch.get('difficulty')),lives:3,stamina:100,
+const state={mode:'menu',time:240,activeElapsed:0,elapsed:0,score:0,baseScore:0,gifts:0,carried:[],sleighGifts:0,difficulty:validDifficulty(launch.get('difficulty')),lives:3,stamina:100,
  invulnerable:0,jump:0,jumpVel:0,near:null,chase:false,hitTime:0,deathTime:0,chain:0,lastPickup:-50,
  playMode:'challenge',insideSecret:false,house:null,houseCount:0,houseThreatAt:0,nearSecret:null,freezeUntil:0,hiddenUntil:0,nextSurprise:55};
 const bestKey='gamebox.christmasVillageGiftHunt.rescue.v7';
@@ -1093,11 +1094,13 @@ function varyVillage(){
  }
 }
 function resetRun(chosenMode=state.playMode){
+ if(officialManaged&&officialRunStarted)return;
+ if(officialManaged){officialRunStarted=true;$('restartBtn').hidden=true;$('retryBtn').hidden=true;}
  state.playMode=managed?'challenge':typeof chosenMode==='string'?chosenMode:state.playMode;
  state.house=null;state.houseCount=0;state.sleighGifts=0;state.carried=[];clearGiftFlights();
  state.difficulty=validDifficulty(managed?launch.get('difficulty'):$('elfDifficulty').value);
  for(const b of buildings){b.delivered=false;b.door.rotation.y=0;if(b.gift)b.gift.visible=false;if(b.ring)b.ring.material.color.set('#ffdc78');}
- state.mode='running';state.time=240;state.elapsed=0;state.score=0;state.baseScore=0;state.gifts=0;state.lives=3;
+ state.mode='running';state.time=240;state.activeElapsed=0;state.elapsed=0;state.score=0;state.baseScore=0;state.gifts=0;state.lives=3;
  state.stamina=100;state.invulnerable=0;state.jump=0;state.jumpVel=0;state.grounded=true;state.delivered=false;keys.clear();joyX=joyY=0;touchSprint=false;
  state.near=null;state.nearSecret=null;state.lastAutoSecret=null;state.chase=false;state.hitTime=0;state.deathTime=0;state.chain=0;state.lastPickup=-50;
  state.freezeUntil=0;state.hiddenUntil=0;state.nextSurprise=44+Math.random()*27;state.insideSecret=false;
@@ -1407,16 +1410,20 @@ window.addEventListener('keyup',e=>keys.delete(e.code));
 window.addEventListener('blur',()=>{keys.clear();touchSprint=false;joyPointer=null;lookPointer=null;joyX=joyY=0;$('knob').style.transform='translate(0,0)';if(state.mode==='running')pause();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.mode==='running')pause();});
 let cameraReady=false;
+// Real active time is independent of rendered frame rate. Physics remains clamped.
+function updateChallengeTime(state,rawDelta){
+ if(state.mode!=='running'||state.playMode!=='challenge')return false;
+ state.activeElapsed+=Number.isFinite(rawDelta)?Math.max(0,rawDelta):0;
+ state.time=Math.max(0,240-state.activeElapsed);
+ return state.time<=0;
+}
 function tick(){
  if(villageDisposed)return;
  villageFrame=requestAnimationFrame(tick);
- const dt=Math.min(clock.getDelta(),.045);
+ const rawDelta=clock.getDelta(),dt=Math.min(rawDelta,.045);
  if(state.mode==='running'){
   state.elapsed+=dt;
-  if(state.playMode==='challenge'){
-   state.time=Math.max(0,240-state.elapsed);
-   if(state.time<=0){endRun('time');return;}
-  }
+  if(updateChallengeTime(state,rawDelta)){endRun('time');return;}
   if(state.invulnerable>0)state.invulnerable-=dt;
   if(state.hitTime>0)state.hitTime=Math.max(0,state.hitTime-dt);
   const mx=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)+joyX;
