@@ -1595,7 +1595,7 @@ function openAvatarEditor(){
   avatarFashionVisit=crypto.randomUUID();
   avatarFashionStart=api("rpc/elf_fashion_editor",{method:"POST",body:{p_visit:avatarFashionVisit,p_finish:false},expectedOwner:avatarEditOwner}).then(()=>true,()=>false);
  }
- avatarDialog.innerHTML='<div class="avatar-dialog-head"><h2>Edit My Elf</h2><button type="button" class="secondary" id="avatarClose">Close</button></div><iframe id="avatarFrame" title="Elf avatar dressing room" src="./assets/elf-avatar/index.html?v=pj-7-workshop'+(avatarAutosave()?'&autosave=1':'')+(expandedFeatures&&avatarAutosave()?'&workshopToolbar=1':'')+'"></iframe>';
+ avatarDialog.innerHTML='<div class="avatar-dialog-head"><h2>Edit My Elf</h2><button type="button" class="secondary" id="avatarClose">Close</button></div><iframe id="avatarFrame" title="Elf avatar dressing room" src="./assets/elf-avatar/index.html?v=pj-8-workshop'+(avatarAutosave()?'&autosave=1':'')+(expandedFeatures&&avatarAutosave()?'&workshopToolbar=1':'')+'"></iframe>';
  avatarEditFrame=$("avatarFrame");$("avatarClose").onclick=closeAvatarEditor;if(avatarAutosave())avatarDialog.show();else avatarDialog.showModal();
 }
 window.addEventListener("message",async e=>{

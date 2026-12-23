@@ -453,7 +453,7 @@ const bootPaths=[
  'M'+(-aw-2)+' -7 Q0 -11 '+(aw+3)+' -7 L12 7 Q27 7 29 17 Q29 25 20 25 H-11 Q-16 22 -14 13 Z'
 ];
 bootPaths.push('M'+(-aw-3)+' -4 Q0 -10 '+(aw+3)+' -4 L12 6 Q29 7 31 16 Q32 25 19 25 H-13 Q-18 23 -16 15 Z','M'+(-aw-7)+' -31 Q0 -37 '+(aw+7)+' -31 L'+(aw+6)+' -2 Q28 5 31 17 Q32 25 20 25 H-14 Q-19 23 -17 15 Z');
-bootPaths.push('M'+(-aw-3)+' 1 Q-3 -6 '+(aw+5)+' 3 Q15 3 23 5 Q33 7 34 17 Q33 24 23 25 Q7 27 -12 24 Q-18 21 -17 15 Q-16 7 '+(-aw-3)+' 1Z');
+const slipperHeel=pjLeg?1:-5;bootPaths.push('M'+(-aw-3)+' '+slipperHeel+' Q-3 '+(slipperHeel-7)+' '+(aw+5)+' 3 Q15 3 23 5 Q33 7 34 17 Q33 24 23 25 Q7 27 -12 24 Q-18 21 -17 15 Q-16 7 '+(-aw-3)+' '+slipperHeel+'Z');
 const sd=bootPaths[bootType];
 let bd=p('M-16 20 Q5 24 31 20','none',shade(bc,-66),5)+p('M-9 -25 Q-12 -4 -7 10 Q4 14 17 13','none',shade(bc,64),3,.58)+p('M2 19 Q17 19 24 15','none',shade(bc,33),1.4,.6);
 if(bootType===0)bd+=p('M-11 -5 Q0 -1 12 -5','none',gold,3)+p('M-9 5 Q0 7 9 5','none',shade(bc,-56),1.5);
@@ -466,7 +466,7 @@ if(bootType===6)bd+=p('M-16 -2 Q0 5 18 -1','none','#f5e5ca',5)+p('M-11 13 Q0 20 
 if(bootType===7){bd+=p('M-26 -29 H26 M-26 -24 H26','none','#d8ffec',4)+p('M-19 17 H32','none','#dae8ee',4);for(let j=0;j<3;j++)bd+=p('M-9 '+(-15+j*7)+' L11 '+(-11+j*7),'none','#f4f8e8',2.4);bd+=star(20,11,5,'#d6fff1','#527d86');}
 if(bootType===8){
  const fluffy=Array.from({length:44},(_,i)=>{let x=4+((i*37+i*i*3)%290)/10,y=5+((i*47+i*i*2)%160)/10;return c(x,y,.85+(i%3)*.22,i%4===0?shade(bc,-13):shade(bc,46),'none',.5)}).join('');
- bd=p('M-17 20 Q5 26 34 20 L34 25 H-17Z',shade(bc,-42),'none')+e(-3,5,10,5,shade(bc,-52),shade(bc,-26),1)+p('M-12 1 Q-3 -4 9 1 Q12 3 13 6 Q3 13 -11 8 Q-15 5 -12 1Z',fur,shade(bc,-28),.7)+p('M3 14 Q5 2 18 3 Q30 2 34 13 Q35 20 27 22 L4 22Z',shade(bc,18),shade(bc,-23),.7)+fluffy+p('M9 10 Q20 4 29 11','none',shade(bc,57),1.6,.6);
+ bd=p('M-17 20 Q5 26 34 20 L34 25 H-17Z',shade(bc,-42),'none')+e(-3,slipperHeel+4,aw+1,5,shade(bc,-52),shade(bc,-26),1)+p(`M${-aw-3} ${slipperHeel} Q-3 ${slipperHeel-5} ${aw+2} 1 Q${aw+5} 3 13 6 Q3 13 ${-aw-2} ${slipperHeel+7} Q${-aw-6} ${slipperHeel+4} ${-aw-3} ${slipperHeel}Z`,fur,shade(bc,-28),.7)+p('M3 14 Q5 2 18 3 Q30 2 34 13 Q35 20 27 22 L4 22Z',shade(bc,18),shade(bc,-23),.7)+fluffy+p('M9 10 Q20 4 29 11','none',shade(bc,57),1.6,.6);
 }
 shoes+=local(p(sd,bootFill,bootType===8?shade(bc,-36):ink,bootType===8?1.0:1.7)+clip('boot'+side,sd,bd)+(bootType===0?c(25,5,3.9,gold,'#96682a',1.3):''));
 if(preview&&full){
@@ -579,8 +579,13 @@ if(robeOn){
  const pocketX=160-belly*.7,pocketY=waist+18;
  const panel=p(panelD,robeFill,robeLine,1.3)+clip('robe-panel',panelD,p(`M${160-ro-4} ${rh-8} Q${160-ro*.6} ${rh+3} ${inner-3} ${rh-2} L${inner-3} ${rh+10} H${160-ro-4}Z`,robeTrim,robeLine,.75)+p(`M${pocketX-12} ${pocketY} H${pocketX+9} L${pocketX+11} ${pocketY+20} Q${pocketX} ${pocketY+29} ${pocketX-12} ${pocketY+20}Z`,shade(robeColour,-5),robeLine,1)+p(`M${pocketX-12} ${pocketY+2} H${pocketX+9}`,'none',robeTrim,3))+p(lapelD,robeTrim,robeLine,1.15);
  // Open front and loose sash ends keep the clothing underneath visible.
- const tie=p(`M${160-belly-5} ${waist-6} Q${160-belly*.55} ${waist-1} ${inner} ${waist-4} L${inner} ${waist+6} Q${160-belly*.55} ${waist+11} ${160-belly-5} ${waist+4}Z`,robeTrim,robeLine,.85)+p(`M${inner-8} ${waist+1} Q${inner-5} ${waist+20} ${inner-15} ${waist+33} L${inner-24} ${waist+29} Q${inner-13} ${waist+13} ${inner-16} ${waist+3}Z`,robeTrim,robeLine,.8);
- robeBody='<g data-part="dressing-gown">'+panel+mirror(panel)+tie+mirror(tie)+'</g>';
+ // A single fabric belt passes through side loops and ties at centre front.
+ const beltL=160-belly-5,beltR=160+belly+5,beltY=waist-5;
+ const sash=p(`M${beltL} ${beltY} Q160 ${beltY+5} ${beltR} ${beltY} L${beltR} ${beltY+10} Q160 ${beltY+15} ${beltL} ${beltY+10}Z`,robeTrim,robeLine,.9)+p(`M${beltL+3} ${beltY+2} Q160 ${beltY+7} ${beltR-3} ${beltY+2}`,'none',shade(robeColour,60),1,.8);
+ const loop=rect(beltL+8,beltY-3,6,16,2,robeFill,robeLine,.75);
+ const tails=p(`M157 ${beltY+9} Q153 ${beltY+21} 146 ${beltY+37} L136 ${beltY+32} Q146 ${beltY+18} 151 ${beltY+6}Z`,robeTrim,robeLine,.9)+p(`M164 ${beltY+8} Q169 ${beltY+18} 176 ${beltY+31} L186 ${beltY+27} Q174 ${beltY+13} 169 ${beltY+5}Z`,robeTrim,robeLine,.9);
+ const knot=p(`M160 ${beltY+4} Q149 ${beltY-4} 147 ${beltY+4} Q146 ${beltY+11} 158 ${beltY+10} Q173 ${beltY+13} 174 ${beltY+4} Q172 ${beltY-3} 160 ${beltY+4}Z`,robeTrim,robeLine,1)+rect(156,beltY+2,9,10,3,shade(robeColour,17),robeLine,.8);
+ robeBody='<g data-part="dressing-gown">'+panel+mirror(panel)+sash+loop+mirror(loop)+tails+knot+'</g>';
  robeProductBack=p(`M${ri} ${ry} Q160 ${ny+7} ${320-ri} ${ry} L${160+shoulder} ${shoulderY+1} Q${160+ro} ${rh-15} ${160+ro} ${rh} Q160 ${rh+11} ${160-ro} ${rh} Q${160-ro} ${rh-15} ${160-shoulder} ${shoulderY+1}Z`,shade(robeColour,-18),robeLine,1.2);
 }
 const body=underlyingTorso+(pjLeg?shoes+legs:legs+shoes)+arms+neckline+p(torsoD,coat,cl,pjTop?1.05:2)+clip('torso',torsoD,deco)+front+skirt+robeBody;
