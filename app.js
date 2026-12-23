@@ -2500,7 +2500,7 @@ function entryChooseMode(mode){
  $("startEventButton").disabled=false;$("setupError").hidden=true;
  const k=s.game.key,host=$("entryOptions");let fields="";
  if(difficultyGames.has(k)){
-  if(k!=="shift-in-maze")fields+=entrySelect("entryDifficulty",k==="jigsaw"?"Image difficulty":k==="christmas-village-hunt"?"Mischief elves":"Difficulty",k==="workshop-watch"?[["easy","Easy"],["medium","Medium"],["hard","Difficult"]]:difficultyChoices,k==="jigsaw"?"easy":"medium");
+  if(k!=="shift-in-maze")fields+=entrySelect("entryDifficulty",k==="jigsaw"?"Image difficulty":k==="christmas-village-hunt"?"Mischief elves":"Difficulty",k==="christmas-village-hunt"?[["easy","Easy ×0.8"],["medium","Medium ×1"],["hard","Difficult ×1.3"]]:k==="workshop-watch"?[["easy","Easy"],["medium","Medium"],["hard","Difficult"]]:difficultyChoices,k==="jigsaw"?"easy":"medium");
   if(k==="jigsaw"){
    if(mode==="practice")fields+='<fieldset class="entry-pictures"><legend>Choose your picture</legend><div id="entryPictures"></div></fieldset>';
    fields+=entrySelect("entryPieces","Number of pieces",Array.from({length:11},(_,i)=>[String(i+3),String((i+3)**2)+" pieces"]),"6");
@@ -2509,7 +2509,7 @@ function entryChooseMode(mode){
    fields+=entrySelect("entryAi","AI difficulty",difficultyChoices,"medium")+entrySelect("entryRelics","Treasures to collect",[["3","3 treasures"],["4","4 treasures"],["5","5 treasures"]],"4");
   }
  }
- $("setupIntro").hidden=true;$("setupIntro").textContent="";
+ $("setupIntro").hidden=k!=="christmas-village-hunt";$("setupIntro").textContent=k==="christmas-village-hunt"?"More aggressive mischief elves increase your score multiplier. The same scoring applies to practice and the official event.":"";
  host.innerHTML=fields;
  if(k==="jigsaw"){if($("entryPictures")){$("entryDifficulty").onchange=entryImageChoices;entryImageChoices();}window.ElfJigsawPicker.enhance($("entryDifficulty"),"Image difficulty");window.ElfJigsawPicker.enhance($("entryPieces"),"Number of pieces");}
  $("entryStepTitle").focus({preventScroll:true});
