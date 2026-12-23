@@ -230,7 +230,7 @@ if(preview&&full){
  legs=legs.slice(0,legStart);shoes=shoes.slice(0,shoeStart);
  const upperArt=clip('rig-upper-'+tag,`M0 0 H320 V${knee} H${k+jointRadius} A${jointRadius} ${jointRadius} 0 0 1 ${k-jointRadius} ${knee} H0Z`,art);
  const lowerArt=clip('rig-lower-'+tag,`M0 ${knee} H${k-jointRadius} A${jointRadius} ${jointRadius} 0 0 1 ${k+jointRadius} ${knee} H320 V600 H0Z`,art);
- legs+=motionLayer('elf-leg-motion elf-hip-'+tag,x,legTop,motionLayer('elf-leg-motion elf-knee-'+tag,k,knee,withHitSnow(pjLeg?foot+lowerArt:lowerArt+foot,'body'))+withHitSnow(upperArt,'body'));
+ legs+=motionLayer('elf-leg-motion elf-hip-'+tag,x,legTop,motionLayer('elf-leg-motion elf-knee-'+tag,k,knee,withHitSnow((pjLeg||bootType===8)?foot+lowerArt:lowerArt+foot,'body'))+withHitSnow(upperArt,'body'));
 }
 }
 
@@ -340,7 +340,7 @@ if(robeOn){
  robeBody='<g data-part="dressing-gown">'+panel+mirror(panel)+sash+loop+mirror(loop)+tails+knot+'</g>';
  robeProductBack=p(`M${ri} ${ry} Q160 ${ny+7} ${320-ri} ${ry} L${160+shoulder} ${shoulderY+1} Q${160+ro} ${rh-15} ${160+ro} ${rh} Q160 ${rh+11} ${160-ro} ${rh} Q${160-ro} ${rh-15} ${160-shoulder} ${shoulderY+1}Z`,shade(robeColour,-18),robeLine,1.2);
 }
-const body=withHitSnow(underlyingTorso,'body')+(pjLeg&&!preview?withHitSnow(shoes,'body')+withHitSnow(legs,'body'):(preview?legs:withHitSnow(legs,'body'))+(preview?shoes:withHitSnow(shoes,'body')))+arms+withHitSnow(neckline+p(torsoD,coat,cl,pjTop?1.05:2)+clip('torso',torsoD,deco)+front+skirt+robeBody,'body');
+const body=withHitSnow(underlyingTorso,'body')+((pjLeg||s.boots===8)&&!preview?withHitSnow(shoes,'body')+withHitSnow(legs,'body'):(preview?legs:withHitSnow(legs,'body'))+(preview?shoes:withHitSnow(shoes,'body')))+arms+withHitSnow(neckline+p(torsoD,coat,cl,pjTop?1.05:2)+clip('torso',torsoD,deco)+front+skirt+robeBody,'body');
 
 const es=[.66,1,1.24,1.49][s.ear], earRoot=160-temple+4, tip=earRoot-39*es, earY=151-19*es;
 const earD=`M${earRoot+5} 148 Q${earRoot-12*es} ${earY+7} ${tip} ${earY-12} Q${tip+4*es} ${earY+32*es} ${earRoot+3} 181Z`;
