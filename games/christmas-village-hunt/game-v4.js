@@ -1053,6 +1053,7 @@ function updateDeliveryReminder(){
  badge.classList.toggle('visible',elapsed<(state.reminderUntil||0));
 }
 function updateHud(){
+ const warning=$('finalSecondsNotice');if(warning){const show=state.mode==='running'&&state.playMode==='challenge'&&state.finalWarningAt!=null&&state.time>0&&state.activeElapsed-state.finalWarningAt<5;if(show&&warning.textContent!==state.finalWarningText)warning.textContent=state.finalWarningText;warning.classList.toggle('visible',show);}
  $('timerLabel').textContent=state.playMode==='explore'?'MODE':'TIME';
  const seconds=Math.ceil(state.time);
  $('timer').textContent=state.playMode==='explore'?'FREE':Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
@@ -1093,7 +1094,7 @@ function remainingHeartPoints(reason){return state.playMode==='challenge'&&(reas
 function finishRun(reason){
  if(state.mode==='ended')return;
  state.heartPoints=remainingHeartPoints(reason);if(state.heartPoints)awardPoints(state.heartPoints);
- state.mode='ended';clearSprintInput();$('deliveryReminder')?.classList.remove('visible');setThreatEdges([0,0,0,0]);
+ state.mode='ended';$('finalSecondsNotice')?.classList.remove('visible');clearSprintInput();$('deliveryReminder')?.classList.remove('visible');setThreatEdges([0,0,0,0]);
  $('endTitle').textContent=reason==='delivered'?'CHRISTMAS IS SAVED!':reason==='caught'?'THE MISCHIEF ELVES GOT YOU':'THE BELLS HAVE RUNG';
  $('endDetail').textContent=reason==='delivered'?'Santa’s sleigh is full! Completion bonus awarded.':reason==='caught'?'You ran out of hearts before filling the sleigh.':'Time ran out before the sleigh was full.';
  $('finalDelivery').textContent=Math.min(state.sleighGifts,targetCount)+' to the sleigh · '+state.houseCount+' under trees';
@@ -1115,7 +1116,7 @@ function finishRun(reason){
 function endRun(reason){
  if(state.mode==='ended'||state.mode==='dying')return;
  if(reason==='caught'){
-  state.mode='dying';clearSprintInput();state.deathTime=0;
+  state.mode='dying';$('finalSecondsNotice')?.classList.remove('visible');clearSprintInput();state.deathTime=0;
   hero.face.rotation.z=0;hero.face.position.y=0;
   playAnim(hero,'death');
   toast('THE ELF HAS FALLEN!',1.4);
@@ -1159,7 +1160,7 @@ function resetRun(chosenMode=state.playMode){
  state.house=null;state.houseCount=0;state.sleighGifts=0;state.carried=[];clearGiftFlights();
  state.difficulty=validDifficulty(managed?launch.get('difficulty'):$('elfDifficulty').value);
  for(const b of buildings){b.delivered=false;b.door.rotation.y=0;if(b.gift)b.gift.visible=false;if(b.ring)b.ring.material.color.set('#ffdc78');}
- state.mode='running';state.time=240;state.activeElapsed=0;state.elapsed=0;state.score=0;state.baseScore=0;state.deliveryTimePoints=0;state.heartPoints=0;state.firstCarryAt=null;state.lastReminderAt=-99;state.reminderUntil=0;state.gifts=0;state.lives=3;
+ state.mode='running';state.time=240;state.activeElapsed=0;state.elapsed=0;state.score=0;state.baseScore=0;state.deliveryTimePoints=0;state.heartPoints=0;state.firstCarryAt=null;state.lastReminderAt=-99;state.reminderUntil=0;state.finalWarningAt=null;state.finalWarningText='';state.gifts=0;state.lives=3;
  state.stamina=100;state.invulnerable=0;state.jump=0;state.jumpVel=0;state.grounded=true;state.delivered=false;keys.clear();joyX=joyY=0;clearSprintInput();
  state.near=null;state.nearSecret=null;state.lastAutoSecret=null;state.chase=false;state.hitTime=0;state.deathTime=0;state.chain=0;state.lastPickup=-50;
  state.freezeUntil=0;state.hiddenUntil=0;state.nextSurprise=44+Math.random()*27;state.insideSecret=false;
@@ -1192,7 +1193,7 @@ function resetRun(chosenMode=state.playMode){
 }
 function pause(){
  if(state.mode!=='running')return;
- state.mode='paused';$('deliveryReminder')?.classList.remove('visible');clearSprintInput();setThreatEdges([0,0,0,0]);$('pauseOverlay').classList.remove('hidden');
+ state.mode='paused';$('finalSecondsNotice')?.classList.remove('visible');$('deliveryReminder')?.classList.remove('visible');clearSprintInput();setThreatEdges([0,0,0,0]);$('pauseOverlay').classList.remove('hidden');
 }
 function resume(){
  if(state.mode!=='paused')return;
@@ -1530,8 +1531,13 @@ let cameraReady=false;
 // Real active time is independent of rendered frame rate. Physics remains clamped.
 function updateChallengeTime(state,rawDelta){
  if(state.mode!=='running'||state.playMode!=='challenge')return false;
+ const previousTime=state.time;
  state.activeElapsed+=Number.isFinite(rawDelta)?Math.max(0,rawDelta):0;
  state.time=Math.max(0,240-state.activeElapsed);
+ if(previousTime>15&&state.time<=15&&state.time>0&&state.finalWarningAt==null){
+  state.finalWarningAt=state.activeElapsed;
+  state.finalWarningText=state.carried?.length?'15 SECONDS LEFT — DELIVER YOUR PRESENTS!':'15 SECONDS LEFT — COLLECT AND DELIVER NOW!';
+ }
  return state.time<=0;
 }
 function tick(){
@@ -1722,24 +1728,28 @@ boot();
 if(window.ElfDemo)window.ElfDemo.run(async d=>{
  await d.click("#startBtn");await d.wait(180);
  const joy=$('joystick'),p=(x,y)=>d.at(x,y,1,1,joy),world=(x,y)=>d.at(x,y,1,1,canvas);
- await d.say("Your mission: find the 19 stolen presents and deliver 12 to Santa’s sleigh in four minutes. The run ends when the sleigh is full, time runs out or you lose all three hearts.",'#gifts');
- await d.say("The village map shows red presents, purple mischief elves, the green sleigh, cottage locations and your blue arrow. Practice layouts vary; the official village is the same for every competitor.",'.sidehud');
+ await d.say("Your mission: find the 19 stolen presents and deliver 12 to Santa’s sleigh. You have four minutes and three hearts.",'#gifts');
+ await d.say("The village map shows red presents, purple mischief elves, the green sleigh, cottages and your blue arrow.",'.sidehud');
  await d.say("Push the joystick forwards to walk. Move it in any direction to steer.",joy);await d.press(joy,700,p(.5,.1));
  await d.say("Push left or right to change direction.",p(.1,.5));await d.press(joy,450,p(.1,.5));await d.press(joy,450,p(.9,.5));
  await d.say("Drag across the scene to turn and look around.",world(.7,.55));await d.gesture(canvas,world(.7,.55),world(.3,.55),450);
  await d.say("Tap Jump to leap onto snowy platforms and reach higher presents.",'#jumpBtn');await d.tapAction('#jumpBtn',()=> $('jumpBtn').click());await d.wait(700);
- await d.say("Hold Sprint while moving to run faster. It uses stamina; release to walk and recharge. On a computer, use WASD or arrow keys, Shift and Space.",'#runBtn');await d.press('#runBtn',550);
+ await d.say("Hold Sprint while moving to run faster. It uses stamina; release to walk and recharge.",'#runBtn');await d.press('#runBtn',550);
+ await d.say("On a computer: WASD or arrow keys move, Shift sprints, and Space jumps.",'#runBtn');
  // Show actual collection and delivery mechanics in the isolated tutorial,
  // not a simulated score. Position changes are confined to ElfDemo's demo document.
  const example=gifts.find(g=>g.active&&g.y===0);
  if(example){hero.group.position.set(example.x,example.y,example.z);state.grounded=true;state.jumpVel=0;state.house=null;cameraReady=false;await d.wait(350);}
- await d.say("Presents are collected automatically when you get close. Each unique present earns 10 base points. The Carrying counter shows how many you have yet to deliver.",'#carryBadge');
+ await d.say("Presents are collected automatically when you get close. Each unique gift earns 10 base points. Carrying shows your undelivered gifts.",'#carryBadge');
  if(example&&example.active)collect(example);
- await d.say("Return to Santa’s raised sleigh platform to unload automatically. Each of the first 12 sleigh presents earns 20 points plus one point for every whole second remaining.",'#gifts');
+ await d.say("Santa’s raised sleigh platform unloads automatically. Each of the first 12 sleigh deliveries earns 20 points plus one per whole second left.",'#gifts');
  hero.group.position.set(sleigh.x,deckHeight,sleigh.z);state.house=null;state.grounded=true;state.jumpVel=0;cameraReady=false;deliver();await d.wait(300);
- await d.say("The sleigh platform is safe from attacks. Returning often banks your points sooner. Loading all 12 into Santa’s sleigh completes the game and adds 350 points.",'#gifts');
- await d.say("Cottages are optional. Walk inside with a present to leave one under the tree: 50 points plus one point per whole second remaining. All seven cottages add 100 extra points.",'.sidehud');
- await d.say("Red screen edges warn which direction a nearby mischief elf is coming from. An attack costs one heart; you keep your presents. Three hits end the run. Reindeer can distract chasing elves.",'#hearts');
- await d.say("If you finish or time runs out with at least one delivery, each remaining heart adds 50 points. Easy multiplies base points by 0.8, Medium by 1, and Difficult by 1.3; harder elves are faster and detect you sooner.",'#score');
- await d.say("Aim for a high score: collect gifts, bank them quickly, protect your hearts and complete the sleigh. The final score is rounded after your difficulty multiplier.",'#timer');
+ await d.say("The sleigh platform is safe. Returning often banks points sooner. Filling the sleigh with all 12 ends the game and adds 350 points.",'#gifts');
+ await d.say("Cottages are optional. Each accepts one gift under its tree: 50 points plus one per whole second left. All seven add 100 extra points.",'.sidehud');
+ await d.say("Red screen edges show the direction of nearby mischief elves. Each attack costs one heart; you keep your gifts. Losing all three ends the run.",'#hearts');
+ await d.say("Reindeer can distract chasing elves. The sleigh is safe, but elves may follow you into cottages.",'.sidehud');
+ await d.say("With at least one delivery, finishing the sleigh or reaching the time limit adds 50 points per remaining heart.",'#score');
+ await d.say("Easy multiplies your base score by 0.8, Medium by 1 and Difficult by 1.3. Harder elves run faster and detect you sooner.",'#score');
+ await d.say("Your difficulty multiplier is rounded to the final score. Practice layouts vary; every official attempt uses the same fixed map.",'#score');
+ await d.say("Aim for a high score: collect gifts, bank quickly, protect your hearts and complete Santa’s sleigh!",'#timer');
 });
