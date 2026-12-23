@@ -3109,6 +3109,19 @@ function installRaceSelectionGuard(doc,root=doc?.documentElement){
 }
 installRaceSelectionGuard(document,$("raceDialog"));
 // Remove GameBox-only exit links inside the locally hosted games. Elflympics owns navigation.
+// Pages removes .html from this one explicit race entry. Keep strict race/attempt
+// query and origin identity; only accept the known canonical alias for Day 24.
+function raceFrameMatches(r,doc){
+ if(doc.URL===r.frameUrl)return true;
+ if(r.game.key!=="christmas-village-hunt")return false;
+ try{
+  const expected=new URL(r.frameUrl,location.href),actual=new URL(doc.URL,location.href);
+  return expected.origin===location.origin&&actual.origin===expected.origin&&
+   expected.pathname==="/games/christmas-village-hunt/v4.html"&&
+   actual.pathname==="/games/christmas-village-hunt/v4"&&
+   actual.search===expected.search&&actual.hash===expected.hash;
+ }catch{return false;}
+}
 $("raceFrame").addEventListener("load",()=>{
  const doc=$("raceFrame").contentDocument;
  if(!doc||!state.race||doc.URL==="about:blank")return;
@@ -3116,7 +3129,7 @@ $("raceFrame").addEventListener("load",()=>{
  if(protectedRaceLoad(r)){
   if(r.loadFailed||r.launchStarted||r.loadingEpoch===epoch)return;
   // Ignore a stale iframe load from an earlier retry.
-  if(doc.URL!==r.frameUrl)return;
+  if(!raceFrameMatches(r,doc))return;
   r.loadingEpoch=epoch;
  }
  installRaceSelectionGuard(doc);
