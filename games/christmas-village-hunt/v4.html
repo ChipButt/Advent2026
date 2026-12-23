@@ -276,7 +276,7 @@ header.hud[aria-hidden=true]~#deliveryReminder{top:calc(env(safe-area-inset-top)
 <div class="controls">
 <div id="joystick" class="joy" aria-label="Move the character"><svg class="joy-guides" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 7l-4 6h8zM7 50l6-4v8zM93 50l-6-4v8zM50 93l-4-6h8z" fill="currentColor"/><path d="M50 18v5m0 54v5M18 50h5m54 0h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><div id="knob" class="knob"></div></div>
 <div class="buttons">
-<button class="action" id="runBtn" aria-label="Tap to toggle sprint on touch screens; hold on desktop" aria-pressed="false"><span class="control-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l10 10L7 26M18 6l10 10-10 10"/><path d="M2 12h4m-4 8h4" stroke-width="2.3"/></svg></span><span class="control-label">SPRINT</span><span class="desktop-key">SHIFT</span><span id="staminaValue" class="stamina-value">100%</span><span class="sprint-meter"><i id="staminaFill"></i></span></button>
+<button class="action" id="runBtn" aria-label="Hold to sprint; release to walk" aria-pressed="false"><span class="control-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l10 10L7 26M18 6l10 10-10 10"/><path d="M2 12h4m-4 8h4" stroke-width="2.3"/></svg></span><span class="control-label">SPRINT</span><span class="desktop-key">SHIFT</span><span id="staminaValue" class="stamina-value">100%</span><span class="sprint-meter"><i id="staminaFill"></i></span></button>
 <button class="action" id="jumpBtn" aria-label="Jump"><span class="control-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 24V4M7 13l9-9 9 9"/><path d="M5 28h22" stroke-width="2.8"/><path d="M5 23h5m12 0h5" stroke-width="2"/></svg></span><span class="control-label">JUMP</span><span class="desktop-key">SPACE</span></button>
 
 </div></div>
@@ -341,5 +341,5 @@ document.addEventListener("error",function(event){
  }
 },true);
 </script>
-<script id="villageGameModule" type="module" src="./game-v4.js?v=13-finale-delivery-scoring"></script>
+<script id="villageGameModule" type="module" src="./game-v4.js?v=14-held-sprint"></script>
 </body></html>
