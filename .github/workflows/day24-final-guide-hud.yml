@@ -1,0 +1,25 @@
+name: Day 24 final guide and HUD QA
+on:
+  push:
+    branches: ['test/day24-final-guide-hud-exact-20261223']
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 7
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install chromium
+      - run: |
+          python3 -m http.server 8080 >/tmp/guide-http.log 2>&1 &
+          sleep 1
+          node tests/day24-final-guide-hud.mjs
+          node tests/day24-held-sprint.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: final-guide-hud-preview
+          path: guide-artifacts/
