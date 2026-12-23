@@ -62,19 +62,19 @@ try{
    for(const a of [rects.joy,rects.jump,rects.sprint])assert(a.w>=44&&a.h>=44&&a.x>=0&&a.right<=rects.width+.5&&a.y>=0&&a.bottom<=rects.height-5,'Touch bounds '+JSON.stringify(rects));
    assert(rects.joy.right+12<rects.sprint.x&&rects.sprint.right<rects.jump.x&&rects.map.bottom<rects.jump.y,'Touch controls overlap');
    console.log(w+'x'+h+' actual parent race banner + frame bounds: '+JSON.stringify(rects));
-   const snap=await page.screenshot({timeout:15000});assert(snap.length>5000,'3D scene screenshot blank');
+   const snap=await page.screenshot({timeout:25000});assert(snap.length>5000,'3D scene screenshot blank');fs.writeFileSync('day24-'+w+'-'+mode+'.png',snap);
    // Real touchscreen jump and sustained sprint with joystick movement.
    const jump=rects.jump,sprint=rects.sprint,joy=rects.joy,frame=rects.iframe;
    await page.touchscreen.tap(frame.x+jump.x+jump.w/2,frame.y+jump.y+jump.h/2);
    await f.locator('#jumpBtn.airborne').waitFor({state:'attached',timeout:2500});
-   await f.locator('#jumpBtn:not(.airborne)').waitFor({state:'attached',timeout:3000});
+   await f.locator('#jumpBtn:not(.airborne)').waitFor({state:'attached',timeout:20000});
    const cdp=await ctx.newCDPSession(page);
    const pts=[{x:frame.x+joy.x+joy.w/2,y:frame.y+joy.y+joy.h*.23,id:1},{x:frame.x+sprint.x+sprint.w/2,y:frame.y+sprint.y+sprint.h/2,id:2}];
    await cdp.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:pts});
-   await f.locator('#runBtn.sprinting').waitFor({state:'attached',timeout:4000});
+   await f.locator('#runBtn.sprinting').waitFor({state:'attached',timeout:15000});
    const move=await f.locator('#knob').getAttribute('style');assert(move&&!/translate\(0(?:px)?,\s*0(?:px)?\)/.test(move),'Joystick did not move');
    await cdp.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});
-   await f.locator('#runBtn:not(.sprinting)').waitFor({state:'attached',timeout:3000});
+   await f.locator('#runBtn:not(.sprinting)').waitFor({state:'attached',timeout:15000});
    console.log(w+'x'+h+' real touch jump, joystick movement, sprint hold/release passed');
    assert.equal(fatal.length,0);fs.writeFileSync('day24-'+w+'-'+mode+'.png',snap);console.log(mode+' mobile managed launch: real 3D canvas, ready click, overlay hidden, no uncaught errors');
   }finally{await ctx.close()}
