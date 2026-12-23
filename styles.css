@@ -328,7 +328,3 @@ body.elf-w3:not(.elf-cozy-jigsaw)::before{background:radial-gradient(ellipse at 
  #raceResults[data-game="christmas-village-hunt"] .village-breakdown-points dd{font-size:14px}
 }
 
-#raceResults[data-game="christmas-village-hunt"] .race-results-inner>.race-result-hero{order:1}
-#raceResults[data-game="christmas-village-hunt"] .race-results-inner>.race-result-stats{order:2}
-#raceResults[data-game="christmas-village-hunt"] .race-results-inner>.race-result-board{order:3}
-#raceResults[data-game="christmas-village-hunt"] #humbugResultReport{order:4}
