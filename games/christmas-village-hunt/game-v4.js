@@ -751,7 +751,7 @@ function renderCarryGiftIcon(){
   iconCamera.position.set(3,2.75,4);iconCamera.lookAt(0,.72,0);
   target=new THREE.WebGLRenderTarget(size,size,{depthBuffer:true,stencilBuffer:false});target.texture.colorSpace=THREE.SRGBColorSpace;
   renderer.shadowMap.enabled=false;renderer.autoClear=true;
-  renderer.setRenderTarget(target);renderer.setViewport(0,0,size,size);renderer.setScissorTest(false);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(iconScene,iconCamera);
+  renderer.setRenderTarget(target);renderer.setScissorTest(false);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(iconScene,iconCamera);
   const rgba=new Uint8Array(size*size*4);renderer.readRenderTargetPixels(target,0,0,size,size,rgba);
   if(!rgba.some((v,i)=>i%4===3&&v>0))return;
   const context=targetCanvas.getContext('2d'),pixels=context.createImageData(size,size);
@@ -763,7 +763,7 @@ function renderCarryGiftIcon(){
   renderer.setClearColor(oldClear,oldAlpha);renderer.autoClear=oldAutoClear;renderer.shadowMap.enabled=oldShadow;
   target?.dispose();
   // Only dispose unique geometry created for this decorative render, never the shared box/materials.
-  gift?.traverse(o=>{if(o.isMesh&&o.geometry!==geometries.box)o.geometry.dispose();});
+  gift?.traverse(o=>{if(o.isMesh&&o.geometry!==geometries.box)o.geometry.dispose();});gift?.userData.halo.material.dispose();
  }
 }
 function localHouse(b,x,z){const dx=x-b.x,dz=z-b.z;return {x:dx*b.dz-dz*b.dx,z:dx*b.dx+dz*b.dz};}
@@ -1705,7 +1705,7 @@ async function boot(){
   populateReindeer();
   if(villageDisposed)return;
   // Reuse the existing context; the decorative icon has a static fallback.
-  if(!villageDisposed)renderCarryGiftIcon();
+  if(!villageDisposed){try{renderCarryGiftIcon();}catch(err){console.warn('Carrying icon skipped:',err);}}
   // Avoid continuous GPU work during asset loading; only reveal after first real render.
   tick();
   ready=true;
