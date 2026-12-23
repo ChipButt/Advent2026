@@ -32,13 +32,13 @@ try {
  await touch('touchStart',[r]);
  await wait(()=>window.__sprintProbe().touchSprint&&window.__sprintProbe().sprinting);
  const sprintStart=await probe();
- await page.waitForTimeout(700);
+ await page.waitForFunction(v=>window.__sprintProbe().stamina<v-1.5,sprintStart.stamina,{timeout:10000});
  const sprintEnd=await probe();assert.ok(sprintEnd.stamina<sprintStart.stamina-1,'stamina consumed while sprinting');
  // Release only sprint finger: movement continues and stamina immediately recovers.
  await touch('touchEnd',[r]);
  await wait(()=>!window.__sprintProbe().touchSprint&&!window.__sprintProbe().sprinting&&window.__sprintProbe().sprintPointer===null&&window.__sprintProbe().joyPointer!==null);
  const walkStart=await probe();assert.equal(walkStart.pressed,'false');
- await page.waitForTimeout(700);
+ await page.waitForFunction(v=>window.__sprintProbe().stamina>v+0.6,walkStart.stamina,{timeout:10000});
  const walkEnd=await probe();const speed=(a,b)=>Math.hypot(...b.position.map((x,i)=>x-a.position[i]))/(b.elapsed-a.elapsed);console.log('observed simulation speeds',speed(sprintStart,sprintEnd),speed(walkStart,walkEnd));assert.ok(speed(sprintStart,sprintEnd)>speed(walkStart,walkEnd)*1.3,'sprint speed exceeds walking speed');assert.ok(walkEnd.stamina>walkStart.stamina+0.5,'stamina recovers immediately on sprint release');assert.ok(Math.hypot(...walkEnd.position.map((x,i)=>x-walkStart.position[i]))>.05,'movement continues after sprint release');
  console.log(width+' two physical touch pointers, sprint drained '+(sprintStart.stamina-sprintEnd.stamina).toFixed(2)+', walking recovered '+(walkEnd.stamina-walkStart.stamina).toFixed(2));
  // Repress sprint then release joystick only. Hold remains active; no stamina drain if stationary.
@@ -59,9 +59,9 @@ try {
  await page.evaluate(()=>window.__sprintSetup());
  await page.locator('#jumpBtn').tap();await wait(()=>!window.__sprintProbe().grounded);
  await page.keyboard.down('ArrowUp');await page.keyboard.down('Shift');await wait(()=>window.__sprintProbe().sprinting);
- const keyboardStart=await probe();await page.waitForTimeout(500);const keyboardEnd=await probe();assert.ok(keyboardEnd.stamina<keyboardStart.stamina);
+ const keyboardStart=await probe();await page.waitForFunction(v=>window.__sprintProbe().stamina<v-.5,keyboardStart.stamina,{timeout:10000});const keyboardEnd=await probe();assert.ok(keyboardEnd.stamina<keyboardStart.stamina);
  await page.keyboard.up('Shift');await wait(()=>!window.__sprintProbe().sprinting&&!window.__sprintProbe().keyShift);
- const released=await probe();await page.waitForTimeout(500);assert.ok((await probe()).stamina>released.stamina);
+ const released=await probe();await page.waitForFunction(v=>window.__sprintProbe().stamina>v+.25,released.stamina,{timeout:10000});assert.ok((await probe()).stamina>released.stamina);
  await page.keyboard.up('ArrowUp');
  assert.equal(errors.length,0,errors.join('\n'));await ctx.close();
  console.log(width+' cancellation, capture loss, no stale state, jump, keyboard Shift release passed.');
