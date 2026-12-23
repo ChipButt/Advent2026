@@ -1062,7 +1062,7 @@ function remainingHeartPoints(reason){return state.playMode==='challenge'&&(reas
 function finishRun(reason){
  if(state.mode==='ended')return;
  state.heartPoints=remainingHeartPoints(reason);if(state.heartPoints)awardPoints(state.heartPoints);
- state.mode='ended';$('deliveryReminder')?.classList.remove('visible');setThreatEdges([0,0,0,0]);
+ state.mode='ended';clearSprintInput();$('deliveryReminder')?.classList.remove('visible');setThreatEdges([0,0,0,0]);
  $('endTitle').textContent=reason==='delivered'?'CHRISTMAS IS SAVED!':reason==='caught'?'THE MISCHIEF ELVES GOT YOU':'THE BELLS HAVE RUNG';
  $('endDetail').textContent=reason==='delivered'?'Santa’s sleigh is full! Completion bonus awarded.':reason==='caught'?'You ran out of hearts before filling the sleigh.':'Time ran out before the sleigh was full.';
  $('finalDelivery').textContent=Math.min(state.sleighGifts,targetCount)+' to the sleigh · '+state.houseCount+' under trees';
@@ -1084,7 +1084,7 @@ function finishRun(reason){
 function endRun(reason){
  if(state.mode==='ended'||state.mode==='dying')return;
  if(reason==='caught'){
-  state.mode='dying';state.deathTime=0;
+  state.mode='dying';clearSprintInput();state.deathTime=0;
   hero.face.rotation.z=0;hero.face.position.y=0;
   playAnim(hero,'death');
   toast('THE ELF HAS FALLEN!',1.4);
