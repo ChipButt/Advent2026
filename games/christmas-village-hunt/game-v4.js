@@ -169,6 +169,7 @@ function groundAt(x,z,foot=0){
  if(inside&&foot<3.75)return 0;
  let y=sleighGround(x,z);
  for(const p of platforms)if(Math.abs(x-p.x)<=p.w/2&&Math.abs(z-p.z)<=p.d/2)y=Math.max(y,p.h);
+ for(const p of treeBlockers)if(p.top&&Math.hypot(x-p.x,z-p.z)<p.radius+.38)y=Math.max(y,p.top);
  const [rx,rz]=localPoint(x,z,profile.roof);
  if(foot>=3.75&&Math.abs(rx-16)<=4.38&&Math.abs(rz-16)<=3.85)y=Math.max(y,6.55-Math.abs(rx-16)*.52);
  return y;
@@ -430,7 +431,7 @@ function snowSurface(){
  for(const [x,z] of (layout?layout.fixtures.filter(p=>p.kind==='stump').map(p=>[p.x,p.z]):[[-28,-28],[28,-28],[-28,28],[28,28],[0,31],[-7,0],[7,0]])){
   const g=new THREE.Group();g.position.set(x,0,z);world.add(g);
   cylinder(g,M.wood,0,.3,0,.55,.6);
- treeBlockers.push({x,z,radius:.55,height:.75});
+ treeBlockers.push({x,z,radius:.55,height:.80,top:.80});
   ball(g,M.snowLight,0,.65,0,.5).scale.y=.3;
  }
  stamp(world,profile.name.toUpperCase(),0,2.55,-31,7.0);
@@ -458,7 +459,7 @@ function populateChristmasScenery(){
    const twig=cylinder(g,M.wood,side*.65,1.25,0,.067,.95);
    twig.rotation.z=side*.88;
   }
-  treeBlockers.push({x,z,radius:.55});
+  treeBlockers.push({x,z,radius:.67,height:2.345,top:2.345});
  }
  if(layout)return;
  // A gateway in an open street, with clearance for sprinting underneath.
@@ -752,7 +753,7 @@ function canWalk(x,z,r=.38,foot=0){
   if(foot<2.7&&Math.hypot(p.x,p.z-TREE_Z)<.83+r)return false;
   if(foot<1.2&&([-2.8,2.8].some(a=>rectHit(p.x,p.z,r,a,-2.45,.55,.38))))return false;
  }
- for(const t of treeBlockers){const dx=x-t.x,dz=z-t.z;if(dx*dx+dz*dz<(t.radius+r)*(t.radius+r)&&foot<(t.height||3))return false;}
+ for(const t of treeBlockers){const dx=x-t.x,dz=z-t.z;if(dx*dx+dz*dz<(t.radius+r)*(t.radius+r)&&foot<(t.height||3)-.02)return false;}
  return true;
 }
 function clearPath(ax,az,bx,bz,r=.45,foot=0){const len=Math.hypot(bx-ax,bz-az),n=Math.max(1,Math.ceil(len/.28));for(let i=1;i<=n;i++)if(!canWalk(ax+(bx-ax)*i/n,az+(bz-az)*i/n,r,foot))return false;return true;}
@@ -1036,7 +1037,7 @@ function collect(g=state.near){
 }
 function finishRun(reason){
  if(state.mode==='ended')return;
- state.mode='ended';
+ state.mode='ended';setThreatEdges([0,0,0,0]);
  $('endTitle').textContent=reason==='delivered'?'CHRISTMAS IS SAVED!':reason==='caught'?'THE MISCHIEF ELVES GOT YOU':'THE BELLS HAVE RUNG';
  $('endDetail').textContent=reason==='delivered'?'Santa’s sleigh is full! Completion bonus awarded.':reason==='caught'?'You ran out of hearts before filling the sleigh.':'Time ran out before the sleigh was full.';
  $('finalDelivery').textContent=Math.min(state.sleighGifts,targetCount)+' to the sleigh · '+state.houseCount+' under trees';
@@ -1127,7 +1128,7 @@ function resetRun(chosenMode=state.playMode){
    if(f.swipe)f.swipe.visible=false;
    f.playing='';playAnim(f,'idle');
  });
- varyVillage();
+ foeGridEdges.clear();varyVillage();
  gifts.forEach(g=>{g.active=false;g.group.visible=false;});gifts.forEach(activateGift);
  $('startOverlay').classList.add('hidden');$('pauseOverlay').classList.add('hidden');$('endOverlay').classList.add('hidden');
  
@@ -1135,7 +1136,7 @@ function resetRun(chosenMode=state.playMode){
 }
 function pause(){
  if(state.mode!=='running')return;
- state.mode='paused';$('pauseOverlay').classList.remove('hidden');
+ state.mode='paused';touchSprint=false;runBtn.setAttribute('aria-pressed','false');setThreatEdges([0,0,0,0]);$('pauseOverlay').classList.remove('hidden');
 }
 function resume(){
  if(state.mode!=='paused')return;
@@ -1144,33 +1145,61 @@ function resume(){
 function togglePause(){
  if(state.mode==='running')pause();else if(state.mode==='paused')resume();
 }
-const CELL=2,GRID=33;
+const CELL=2,GRID=33,foeGridEdges=new Map();
 function gridPos(x){return Math.min(GRID-1,Math.max(0,Math.round((x+32)/CELL)));}
 function gridWorld(i){return i*CELL-32;}
 function canFoeWalk(x,z,r=.52){return !foeExclusion(x,z,r)&&canWalk(x,z,r,0);}
 function clearFoePath(ax,az,bx,bz,r=.52){const n=Math.max(1,Math.ceil(Math.hypot(bx-ax,bz-az)/.28));for(let i=1;i<=n;i++)if(!canFoeWalk(ax+(bx-ax)*i/n,az+(bz-az)*i/n,r))return false;return true;}
-function findRoute(ax,az,bx,bz){
- const start=gridPos(ax)+gridPos(az)*GRID,end=gridPos(bx)+gridPos(bz)*GRID;
- if(start===end)return [[bx,bz]];
- const prev=new Int32Array(GRID*GRID);prev.fill(-1);
- const seen=new Uint8Array(GRID*GRID),q=new Int32Array(GRID*GRID);
- let front=0,back=0;q[back++]=start;seen[start]=1;
- while(front<back){
-  const here=q[front++];if(here===end)break;
-  const gx=here%GRID,gz=Math.floor(here/GRID);
-  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
-   const nx=gx+dx,nz=gz+dz,ni=nx+nz*GRID;
-   if(nx<0||nz<0||nx>=GRID||nz>=GRID||seen[ni]||!canFoeWalk(gridWorld(nx),gridWorld(nz),.65))continue;
-   seen[ni]=1;prev[ni]=here;q[back++]=ni;
+function cottageRoute(b,ax,az,bx,bz){
+ const nodes=[[ax,az],[bx,bz]];
+ for(const x of [-2.45,-1.55,0,1.55,2.45])for(const z of [-1.75,-.45,.85,2.1,3.2,4.85]){
+  const p=housePoint(b,x,z);if(canFoeWalk(p.x,p.z,.52))nodes.push([p.x,p.z]);
+ }
+ const n=nodes.length,dist=Array(n).fill(Infinity),prev=Array(n).fill(-1),used=Array(n).fill(false);dist[0]=0;
+ for(let i=0;i<n;i++){
+  let u=-1;for(let j=0;j<n;j++)if(!used[j]&&(u<0||dist[j]<dist[u]))u=j;
+  if(u<0||!Number.isFinite(dist[u]))break;
+  if(u===1){const out=[];while(u>0){out.unshift(nodes[u]);u=prev[u];}return out;}
+  used[u]=true;
+  for(let v=1;v<n;v++){
+   const d=dist[u]+Math.hypot(nodes[u][0]-nodes[v][0],nodes[u][1]-nodes[v][1]);
+   if(!used[v]&&d<dist[v]&&clearFoePath(...nodes[u],...nodes[v],.52)){dist[v]=d;prev[v]=u;}
   }
  }
- if(!seen[end])return [[bx,bz]];
- const result=[];let index=end;
- while(index!==start&&result.length<110){
-  result.push([gridWorld(index%GRID),gridWorld(Math.floor(index/GRID))]);index=prev[index];
-  if(index<0)break;
+ return [];
+}
+function findRoute(ax,az,bx,bz){
+ const from=buildingAt(ax,az),to=buildingAt(bx,bz);
+ if(from||to){const route=cottageRoute(from||to,ax,az,bx,bz);if(route.length)return route;}
+ const prev=new Int32Array(GRID*GRID);prev.fill(-1);
+ const seen=new Uint8Array(GRID*GRID),q=new Int32Array(GRID*GRID);
+ let front=0,back=0;const sx=gridPos(ax),sz=gridPos(az);
+ for(let r=0;r<=2;r++)for(let gz=Math.max(0,sz-r);gz<=Math.min(GRID-1,sz+r);gz++)for(let gx=Math.max(0,sx-r);gx<=Math.min(GRID-1,sx+r);gx++){
+  const ni=gx+gz*GRID;if(seen[ni]||!clearFoePath(ax,az,gridWorld(gx),gridWorld(gz),.52))continue;seen[ni]=1;q[back++]=ni;
  }
- result.reverse();result.push([bx,bz]);return result;
+ let best=-1,bestDist=Infinity,finished=false;
+ while(front<back){
+  const here=q[front++],gx=here%GRID,gz=Math.floor(here/GRID),x=gridWorld(gx),z=gridWorld(gz),d=Math.hypot(x-bx,z-bz);
+  if(d<bestDist){best=here;bestDist=d;}
+  if(d<4.5&&clearFoePath(x,z,bx,bz,.52)){best=here;finished=true;break;}
+  for(const [dx,dz] of [[1,0],[-1,0],[0,1],[0,-1]]){
+   const nx=gx+dx,nz=gz+dz,ni=nx+nz*GRID;
+   if(nx<0||nz<0||nx>=GRID||nz>=GRID||seen[ni])continue;const key=Math.min(here,ni)*GRID*GRID+Math.max(here,ni);if(!foeGridEdges.has(key))foeGridEdges.set(key,clearFoePath(x,z,gridWorld(nx),gridWorld(nz),.52));if(!foeGridEdges.get(key))continue;seen[ni]=1;prev[ni]=here;q[back++]=ni;
+  }
+ }
+ if(best<0)return [];
+ const result=[];let index=best;
+ while(index>=0){result.push([gridWorld(index%GRID),gridWorld(Math.floor(index/GRID))]);index=prev[index];}
+ result.reverse();if(finished)result.push([bx,bz]);return result;
+}
+function threatEdges(px,pz,fx,fz,yaw){
+ const dx=fx-px,dz=fz-pz,d=Math.hypot(dx,dz);if(!d||d>=9)return [0,0,0,0];
+ const right=dx*Math.cos(yaw)-dz*Math.sin(yaw),forward=-dx*Math.sin(yaw)-dz*Math.cos(yaw),strength=.24+.76*(1-d/9);
+ return [Math.max(0,-right/d)*strength,Math.max(0,right/d)*strength,Math.max(0,forward/d)*strength,Math.max(0,-forward/d)*strength];
+}
+function setThreatEdges(edges){
+ const el=$('threatEdges');if(!el)return;
+ for(const [i,key] of ['left','right','top','bottom'].entries())el.style.setProperty('--'+key,edges[i].toFixed(3));
 }
 function damageHero(f){
  if(state.mode!=='running'||state.invulnerable>0)return;
@@ -1194,14 +1223,14 @@ function updateFoes(dt){
    if(f.swipe)f.swipe.visible=false;
    f.mixer?.update(dt*.23);
   }
-  state.chase=false;$('danger').classList.remove('visible');return;
+  state.chase=false;setThreatEdges([0,0,0,0]);$('danger').classList.remove('visible');return;
  }
- let nearest=99,anyChase=false;
+ let nearest=99,anyChase=false,edges=[0,0,0,0];
  const px=hero.group.position.x,pz=hero.group.position.z,protectedPlayer=safeSleigh(px,pz),diff=elfDifficulty();
  for(const f of foes){
   const x=f.group.position.x,z=f.group.position.z;
   const d=Math.hypot(px-x,pz-z), sameHeight=Math.abs(hero.group.position.y-f.group.position.y)<1.25;
-  nearest=Math.min(nearest,sameHeight?d:99);
+  
   const currentHouse=buildingAt(x,z),playerHouse=hero.group.position.y<3.75?buildingAt(px,pz):null;
   if(!protectedPlayer&&f.chasing&&state.elapsed>=(f.decoyCooldown||0)&&!currentHouse&&!playerHouse){
    const deer=ambientAnimals.find(a=>Math.hypot(a.group.position.x-x,a.group.position.z-z)<3.0&&Math.hypot(a.group.position.x-px,a.group.position.z-pz)<4.5&&clearPath(x,z,a.group.position.x,a.group.position.z,.25));
@@ -1214,7 +1243,7 @@ function updateFoes(dt){
   if(protectedPlayer){f.chasing=false;f.lost=0;f.attackTime=0;f.face.position.z=0;f.face.rotation.x=f.face.rotation.z=0;if(f.swipe)f.swipe.visible=false;}
   else if(d<diff.detect){f.chasing=true;f.lost=0;}
   else if(f.chasing){f.lost+=dt;if(f.lost>4.5&&d>diff.lose)f.chasing=false;}
-  if(f.chasing)anyChase=true;
+  if(f.chasing){anyChase=true;if(!protectedPlayer&&sameHeight){nearest=Math.min(nearest,d);const e=threatEdges(px,pz,x,z,canvasYaw);edges=edges.map((v,i)=>Math.max(v,e[i]));}}
   f.cooldown=Math.max(0,(f.cooldown||0)-dt);
   const patrol=layout?[...layout.starts,...layout.gifts.filter(p=>p[2]===0).slice(0,4).map(p=>p.slice(0,2))]:[[24,-26],[24,24],[-24,24],[-24,-26],[0,-18],[0,18]];
   const current=patrol[f.patrol%patrol.length];
@@ -1245,7 +1274,7 @@ function updateFoes(dt){
    const targetHouse=buildingAt(target[0],target[1]);
    let goal=target;
    if(currentHouse&&currentHouse!==targetHouse){
-    const p=localHouse(currentHouse,x,z);const w=housePoint(currentHouse,0,p.z<2.0?2.55:4.85);goal=[w.x,w.z];
+    const w=housePoint(currentHouse,0,4.85);goal=[w.x,w.z];
    }else if(targetHouse&&!currentHouse){
     const p=localHouse(targetHouse,x,z);
     const w=Math.abs(p.x)<.48&&p.z<5.25&&p.z>3.0?housePoint(targetHouse,0,2.45):housePoint(targetHouse,0,4.85);
@@ -1253,16 +1282,17 @@ function updateFoes(dt){
    }
    f.pathTimer-=dt;
    const direct=clearFoePath(x,z,goal[0],goal[1],.52);
-   if(direct){f.path=[];}else if(f.pathTimer<=0||!f.path.length){
+   if(direct){f.path=[];}else if(f.pathTimer<=0){
     f.path=findRoute(x,z,goal[0],goal[1]);f.pathTimer=f.chasing?.45:1.5;
    }
-   while(f.path.length&&Math.hypot(f.path[0][0]-x,f.path[0][1]-z)<.45)f.path.shift();
-   const to=direct?goal:(f.path[0]||goal),dx=to[0]-x,dz=to[1]-z,len=Math.hypot(dx,dz);
+   while(f.path.length&&Math.hypot(f.path[0][0]-x,f.path[0][1]-z)<.16)f.path.shift();
+   const to=direct?goal:(f.path[0]||[x,z]),dx=to[0]-x,dz=to[1]-z,len=Math.hypot(dx,dz);
    if(len>.08){
     const speed=f.chasing?Math.min(diff.max,diff.chase+state.elapsed/130):diff.patrol;
-    const stepx=dx/len*speed*dt,stepz=dz/len*speed*dt;
-    if(canFoeWalk(x+stepx,z,.52))f.group.position.x+=stepx;
-    if(canFoeWalk(f.group.position.x,z+stepz,.52))f.group.position.z+=stepz;
+    const step=Math.min(len,speed*dt),stepx=dx/len*step,stepz=dz/len*step;
+    if(canFoeWalk(x+stepx,z+stepz,.52)){f.group.position.x+=stepx;f.group.position.z+=stepz;}else {if(canFoeWalk(x+stepx,z,.52))f.group.position.x+=stepx;
+    if(canFoeWalk(f.group.position.x,z+stepz,.52))f.group.position.z+=stepz;}
+     if(Math.hypot(f.group.position.x-x,f.group.position.z-z)<.001){f.path=[];f.pathTimer=Math.min(f.pathTimer,.18);}
     const angle=Math.atan2(-stepx,-stepz);
     f.group.rotation.y+=Math.atan2(Math.sin(angle-f.group.rotation.y),Math.cos(angle-f.group.rotation.y))*Math.min(1,dt*8);
    }
@@ -1270,7 +1300,7 @@ function updateFoes(dt){
   playAnim(f,f.attackTime>0?'attack':'run');
   f.mixer?.update(dt*(f.chasing?1.13:.7));
  }
- state.chase=anyChase;
+ state.chase=anyChase;setThreatEdges(protectedPlayer?[0,0,0,0]:edges);
  $('danger').classList.toggle('visible',!protectedPlayer&&nearest<9);
  $('danger').textContent=nearest<4.8?'WATCH OUT! MISCHIEF ELF':nearest<9?'A MISCHIEF ELF IS CLOSE':'';
  $('vignette').classList.toggle('hurt',state.hitTime>0);
@@ -1352,12 +1382,12 @@ function resize(){
 window.addEventListener('resize',resize);resize();
 function joyMove(e){
  const r=$('joystick').getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;
- const len=Math.hypot(dx,dy),f=Math.min(1,40/Math.max(1,len));
- joyX=dx*f/40;joyY=-dy*f/40;
- $('knob').style.transform='translate('+joyX*40+'px,'+-joyY*40+'px)';
+ const len=Math.hypot(dx,dy),range=Math.max(30,r.width*.32),dead=7;const strength=Math.min(1,Math.max(0,(len-dead)/(range-dead)));
+ joyX=len?dx/len*strength:0;joyY=len?-dy/len*strength:0;
+ $('knob').style.transform='translate('+joyX*range+'px,'+-joyY*range+'px)';
 }
 $('joystick').addEventListener('pointerdown',e=>{
- joyPointer=e.pointerId;e.currentTarget.setPointerCapture(e.pointerId);joyMove(e);e.preventDefault();
+ if(joyPointer!==null)return;joyPointer=e.pointerId;e.currentTarget.setPointerCapture(e.pointerId);joyMove(e);e.preventDefault();
 });
 $('joystick').addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)joyMove(e);});
 function releaseJoy(e){
@@ -1370,7 +1400,7 @@ $('joystick').addEventListener('pointercancel',releaseJoy);
 let lastLook=0;
 canvas.addEventListener('pointerdown',e=>{
  if(state.mode!=='running')return;
- lookPointer=e.pointerId;lastLook=e.clientX;canvas.setPointerCapture(e.pointerId);
+ if(lookPointer!==null)return;lookPointer=e.pointerId;lastLook=e.clientX;canvas.setPointerCapture(e.pointerId);
 });
 canvas.addEventListener('pointermove',e=>{
  if(e.pointerId!==lookPointer)return;
@@ -1383,9 +1413,9 @@ $('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jump();});
 $('jumpBtn').addEventListener('click',e=>{if(e.detail===0)jump();});
 const runBtn=$('runBtn');
 runBtn.addEventListener('pointerdown',e=>{
- e.preventDefault();touchSprint=true;runBtn.setPointerCapture(e.pointerId);
+ e.preventDefault();if(e.pointerType==='touch'){touchSprint=!touchSprint;}else{touchSprint=true;runBtn.setPointerCapture(e.pointerId);}runBtn.setAttribute('aria-pressed',String(touchSprint));
 });
-for(const event of ['pointerup','pointercancel','lostpointercapture'])runBtn.addEventListener(event,()=>touchSprint=false);
+for(const event of ['pointerup','pointercancel','lostpointercapture'])runBtn.addEventListener(event,e=>{if(e.pointerType!=='touch'||event==='pointercancel'){touchSprint=false;runBtn.setAttribute('aria-pressed','false');}});
 function jump(){
  if(state.mode!=='running'||!state.grounded)return;
  state.grounded=false;state.jumpVel=9.5;
@@ -1434,6 +1464,7 @@ function tick(){
   const nx=magnitude?mx/Math.hypot(mx,mz):0,nz=magnitude?mz/Math.hypot(mx,mz):0;
   const sprint=(keys.has('ShiftLeft')||keys.has('ShiftRight')||touchSprint)&&state.stamina>5&&magnitude>.1;
   state.stamina=Math.max(0,Math.min(100,state.stamina+(sprint?-27:13)*dt));
+ if(touchSprint&&state.stamina<=5)touchSprint=false;runBtn.setAttribute('aria-pressed',String(touchSprint));
   const speed=sprint?7.05:4.72;
   const dx=(nx*Math.cos(canvasYaw)-nz*Math.sin(canvasYaw))*speed*magnitude*dt;
   const dz=(-nx*Math.sin(canvasYaw)-nz*Math.cos(canvasYaw))*speed*magnitude*dt;
