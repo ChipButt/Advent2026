@@ -345,9 +345,9 @@ let defs=radial('skin',sk)+grad('hair',hc,48,-34)+grad('hat',ht,44,-47)+grad('co
 const clip=(n,d,art)=>{defs+=`<clipPath id="${id}-${n}"><path d="${d}"/></clipPath>`;return `<g clip-path="${g(n)}">${art}</g>`};
 defs+=grad('handSkin',sk,26,-24);const handSkin=g('handSkin');
 if(pjTop||pjLeg){
- const fibers=Array.from({length:30},(_,i)=>{const x=(i*11.7)%24,y=(i*7.9)%24;return e(x,y,1.1+(i%3)*.35,.65+(i%2)*.3,i%3===0?'#c9c0b4':'#fffaf2','none')}).join('');
- const bear='<g transform="translate(8 8)"><circle cx="-3.6" cy="-4.2" r="2.7" fill="#aeb8c3"/><circle cx="3.6" cy="-4.2" r="2.7" fill="#aeb8c3"/><ellipse rx="5.4" ry="4.5" fill="#f9f8f3" stroke="#aeb8c3" stroke-width=".7"/><circle cx="-1.8" cy="-1" r=".7" fill="#59646e"/><circle cx="1.8" cy="-1" r=".7" fill="#59646e"/><ellipse cy="1.4" rx="1.3" ry=".8" fill="#89949c"/></g>';
- defs+=`<pattern id="${id}-pj" width="24" height="24" patternUnits="userSpaceOnUse"><rect width="24" height="24" fill="#e3ded5"/>${fibers}${bear}<path d="M19 13q-2 3-4 0m2 5q2-2 4 0" fill="none" stroke="#b2bfca" stroke-width="1.1" opacity=".7"/></pattern>`;
+ const fibers=Array.from({length:96},(_,i)=>{const x=((i*79+Math.floor(i*i*.71))%331)/10,y=((i*137+Math.floor(i*i*.43))%337)/10;return e(x,y,.7+(i%3)*.24,.65+(i%2)*.3,i%4===0?'#d5ccbe':'#fffaf1','none')}).join('');
+ const bear='<g transform="translate(10 10) scale(.93)"><circle cx="-3.6" cy="-4.2" r="2.7" fill="#aeb8c3"/><circle cx="3.6" cy="-4.2" r="2.7" fill="#aeb8c3"/><ellipse rx="5.4" ry="4.5" fill="#f9f8f3" stroke="#aeb8c3" stroke-width=".7"/><circle cx="-1.8" cy="-1" r=".7" fill="#59646e"/><circle cx="1.8" cy="-1" r=".7" fill="#59646e"/><ellipse cy="1.4" rx="1.3" ry=".8" fill="#89949c"/></g>';
+ defs+=`<pattern id="${id}-pj" width="34" height="34" patternUnits="userSpaceOnUse"><rect width="34" height="34" fill="#e9e4da"/>${fibers}${bear}<circle cx="26" cy="26" r="1.5" fill="#bdc9d0" opacity=".85"/></pattern>`;
  defs+=`<pattern id="${id}-pile" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#eee9de"/><circle cx="1.3" cy="1.3" r="1.2" fill="#fffdf7"/><circle cx="4" cy="4.3" r="1.4" fill="#ded7ca"/></pattern>`;
 }
 const skin=g('skin'),hair=g('hair'),hat=g('hat'),coat=pjTop?g('pj'):g('coat'),gold=g('gold'),fur=g('fur'),dark=g('dark'),sl=shade(sk,-72),hl=shade(hc,-37),cl=pjTop?'#b9afa3':shade(co,-58),tl=shade(ht,-56);
@@ -401,7 +401,7 @@ let legs='',shoes='',arms='',hands='',skirt='';
 for(let side of [-1,1]){
 const legStart=legs.length,shoeStart=shoes.length;
 const x=160+side*gap, k=x+side*2, a=x+side*3;
-let lw=[2,8,11,15,20,25,27,28].includes(bottom)?thigh+4:[5,14,21].includes(bottom)?thigh-2:bottom===16?thigh+3:thigh, cwLeg=[8,22,27,28].includes(bottom)?calf+7:[2,11,15,20,25].includes(bottom)?calf+4:[14,21].includes(bottom)?calf-1:calf, awLeg=[8,22,27].includes(bottom)?ankleW+9:[2,15].includes(bottom)?ankleW+4:[11,20].includes(bottom)?ankleW+2:ankleW; if(pjLeg){lw+=1.5;cwLeg+=1.8;awLeg+=2;}const ld=`M${x-lw} ${legTop} Q${x-lw-2} ${knee-24} ${k-cwLeg} ${knee} Q${k-cwLeg-1} ${knee+16} ${a-awLeg} ${ankle} L${a+awLeg} ${ankle} Q${k+cwLeg+1} ${knee+15} ${k+cwLeg} ${knee} Q${x+lw+2} ${knee-24} ${x+lw} ${legTop}Z`;
+let lw=[2,8,11,15,20,25,27,28].includes(bottom)?thigh+4:[5,14,21].includes(bottom)?thigh-2:bottom===16?thigh+3:thigh, cwLeg=[8,22,27,28].includes(bottom)?calf+7:[2,11,15,20,25].includes(bottom)?calf+4:[14,21].includes(bottom)?calf-1:calf, awLeg=[8,22,27].includes(bottom)?ankleW+9:[2,15].includes(bottom)?ankleW+4:[11,20].includes(bottom)?ankleW+2:ankleW; if(pjLeg){lw+=1.5;cwLeg+=1.8;awLeg=Math.max(awLeg+3,ankleW+8);}const trouserEnd=ankle+(pjLeg?11:0);const ld=`M${x-lw} ${legTop} Q${x-lw-2} ${knee-24} ${k-cwLeg} ${knee} Q${k-cwLeg-1} ${knee+16} ${a-awLeg} ${trouserEnd} L${a+awLeg} ${trouserEnd} Q${k+cwLeg+1} ${knee+15} ${k+cwLeg} ${knee} Q${x+lw+2} ${knee-24} ${x+lw} ${legTop}Z`;
 let detail=p(`M${x-7} ${legTop+5} Q${k-8} ${knee} ${a-4} ${ankle-3}`,'none',shade(legCol,52),2.4,.55);
 if(!coordinated&&(bottom===0||bottom===4)){for(let y=legTop+7;y<ankle;y+=13)detail+=p(`M${x-35} ${y} Q${x} ${y+11} ${x+35} ${y}`,'none',bottom===4?'#f6e8d3':shade(legCol,-65),5)}
 if(bottom===3)detail+=p(`M${x-30} ${knee-5} Q${x} ${knee+1} ${x+30} ${knee-5}`,'none',gold,5);
@@ -428,7 +428,7 @@ if(shorts||dress||separateSkirt){
  if(bottom===17){let d='';for(let xx=x-lw-48;xx<x+lw+35;xx+=16)d+=p(`M${xx} ${legTop-4} l42 ${yy-legTop+8}`,'none','#fff0da',7,.91)+p(`M${xx+6} ${legTop-4} l42 ${yy-legTop+8}`,'none',shade(legCol,-42),1);d+=p(`M${x-lw-7} ${yy-4} Q${x} ${yy+3} ${x+lw+7} ${yy-4}`,'none',shade(legCol,-43),5);legs+=clip('peppermint'+side,sd,d);}
  if([23,27].includes(bottom))legs+=clip('fantasyShort'+side,sd,fantasyBottom(bottom,x,legTop,lw*2.3,yy-legTop,'short'+side));}
 
-}else {if(pjLeg)detail+=p(`M${a-awLeg-3} ${ankle-12} Q${a} ${ankle-8} ${a+awLeg+3} ${ankle-12} V${ankle+2} H${a-awLeg-3}Z`,g('pile'),'#c8bdb0',.8)+p(`M${a-awLeg} ${ankle-11} Q${a} ${ankle-7} ${a+awLeg} ${ankle-11}`,'none','#fffcf4',1.2,.9);legs+=p(ld,leg,pjLeg?'#b9afa3':ink,pjLeg?1.0:1.8)+clip('leg'+side,ld,detail);}
+}else {if(pjLeg)detail+=p(`M${a-awLeg-3} ${trouserEnd-12} Q${a} ${trouserEnd-8} ${a+awLeg+3} ${trouserEnd-12} V${trouserEnd+2} H${a-awLeg-3}Z`,g('pile'),'#c8bdb0',.8)+p(`M${a-awLeg} ${trouserEnd-11} Q${a} ${trouserEnd-7} ${a+awLeg} ${trouserEnd-11}`,'none','#fffcf4',1.2,.9);legs+=p(ld,leg,pjLeg?'#b9afa3':ink,pjLeg?1.0:1.8)+clip('leg'+side,ld,detail);}
 
 
 const bootType=s.boots, aw=ankleW;
@@ -465,7 +465,7 @@ if(preview&&full){
  legs=legs.slice(0,legStart);shoes=shoes.slice(0,shoeStart);
  const upperArt=clip('rig-upper-'+tag,`M0 0 H320 V${knee} H${k+jointRadius} A${jointRadius} ${jointRadius} 0 0 1 ${k-jointRadius} ${knee} H0Z`,art);
  const lowerArt=clip('rig-lower-'+tag,`M0 ${knee} H${k-jointRadius} A${jointRadius} ${jointRadius} 0 0 1 ${k+jointRadius} ${knee} H320 V600 H0Z`,art);
- legs+=motionLayer('elf-leg-motion elf-hip-'+tag,x,legTop,motionLayer('elf-leg-motion elf-knee-'+tag,k,knee,lowerArt+foot)+upperArt);
+ legs+=motionLayer('elf-leg-motion elf-hip-'+tag,x,legTop,motionLayer('elf-leg-motion elf-knee-'+tag,k,knee,pjLeg?foot+lowerArt:lowerArt+foot)+upperArt);
 }
 }
 
@@ -517,7 +517,7 @@ if(top===2){
 if(top===3){front=snugRing(gold,'#956729',4);deco+=p(`M${160-nx-3} ${ny+8} L160 ${ny+36} L${160+nx+3} ${ny+8}`,'none',gold,4)+star(160,ny+41,10,gold,'#96682a')+belt}
 if(top===4){front=snugRing(fur,'#d3c5a7',4);for(let y of [ny+25,hem-11])deco+=p(`M${160-belly-5} ${y} q8 -7 16 0 t16 0 t16 0 t16 0 t16 0 t16 0 t16 0`,'none','#fff1d8',3.3);deco+=c(160,ny+43,5,'#d94c55','#9e3436')+c(160,ny+59,5,'#77c485','#3b8150')}
 if(top===6){deco+=p(`M${160-nx} ${ny+3} L${160-belly*.64} ${hem} H${160+belly*.64} L${160+nx} ${ny+3}Z`,shade(co,24),gold,1.6)+star(160,ny+35,12,gold)+belt;front=snugPoint(fur,'#ac9b84')}
-if(pjTop){deco=hemShadow+p(`M${160-hip-5} ${hem-9} Q160 ${hem+1} ${160+hip+5} ${hem-9} L${160+hip+5} ${hem+7} Q160 ${hem+12} ${160-hip-5} ${hem+7}Z`,g('pile'),'#c7bcb0',.8);front=snugRing(g('pile'),'#c7bcb0',8); }else if(top===7){deco+=p(`M160 ${neckBase+7} V${hem}`,'none',cl,2.2)+p(`M${160-belly*.6} ${waist-20} Q160 ${waist-9} ${160+belly*.6} ${waist-20} L${160+belly*.5} ${waist} H${160-belly*.5}Z`,shade(co,-22),cl,1.4);front=p(`M${160-nx} ${ny} Q160 ${neckBase+1} ${160+nx} ${ny} L${160-nx-4+nx*2+8} ${ny+9} Q160 ${neckBase+19} ${160-nx-4} ${ny+9}Z`,coat,cl,1.5)+p(`M${160-nx*.55} ${neckBase+7} v22 M${160+nx*.55} ${neckBase+7} v22`,'none','#f5e9ca',1.8)+c(160-nx*.55,neckBase+29,2,gold)+c(160+nx*.55,neckBase+29,2,gold)}
+if(pjTop){const pipe='#abbbc2';deco=hemShadow+p(`M${160-hip-5} ${hem-8} Q160 ${hem+1} ${160+hip+5} ${hem-8} L${160+hip+5} ${hem+7} Q160 ${hem+12} ${160-hip-5} ${hem+7}Z`,g('pile'),'#c7bcb0',.8)+p(`M160 ${ny+25} V${hem-4}`,'none',pipe,1.7);for(let j=0;j<4;j++)deco+=c(160,ny+35+j*14,2.4,'#f9f6ef','#a5b4be',.8);const px=160+belly*.35,py=ny+34;deco+=p(`M${px-10} ${py} h20 v14 q-10 5 -20 0Z`,coat,pipe,.9)+p(`M${px-10} ${py+2} h20`,'none',pipe,1.5);front=p(`M${160-nx} ${ny} L${160-nx-9} ${ny+10} L${160-8} ${ny+25} L160 ${ny+14} L${160+8} ${ny+25} L${160+nx+9} ${ny+10} L${160+nx} ${ny} Q160 ${neckBase} ${160-nx} ${ny}Z`,g('pile'),pipe,1.2)+p(`M${160-nx-7} ${ny+10} L${160-8} ${ny+23} M${160+nx+7} ${ny+10} L${160+8} ${ny+23}`,'none','#f9faf6',1.1); }else if(top===7){deco+=p(`M160 ${neckBase+7} V${hem}`,'none',cl,2.2)+p(`M${160-belly*.6} ${waist-20} Q160 ${waist-9} ${160+belly*.6} ${waist-20} L${160+belly*.5} ${waist} H${160-belly*.5}Z`,shade(co,-22),cl,1.4);front=p(`M${160-nx} ${ny} Q160 ${neckBase+1} ${160+nx} ${ny} L${160-nx-4+nx*2+8} ${ny+9} Q160 ${neckBase+19} ${160-nx-4} ${ny+9}Z`,coat,cl,1.5)+p(`M${160-nx*.55} ${neckBase+7} v22 M${160+nx*.55} ${neckBase+7} v22`,'none','#f5e9ca',1.8)+c(160-nx*.55,neckBase+29,2,gold)+c(160+nx*.55,neckBase+29,2,gold)}
 if(top===8){front=snugRing(shade(co,-35),cl,4);deco+=star(160,ny+39,17,gold)}
 if(top===9){front=snugPoint(fur,'#b4a69b');deco+=p(`M160 ${ny+20} V${hem-5}`,'none',cl,1.4)+p(`M${160-belly-5} ${hem-9} Q160 ${hem+3} ${160+belly+5} ${hem-9}`,'none',fur,5);for(let i=0;i<3;i++)deco+=c(160,ny+32+i*13,3.4,gold,'#9e7032',.8)}
 if(top===10){front=snugPoint(shade(co,-25),cl);deco+=p(`M160 ${ny+12} V${waist-4} M${160-chest+8} ${shoulderY+24} l16 3 M${160+chest-8} ${shoulderY+24} l-16 3`,'none',cl,2.3)}
@@ -558,7 +558,7 @@ if(dress||separateSkirt){
 }
 if(coordinated&&s.fullOutfit===2){const bib=`M${160-chest*.58} ${shoulderY+18} H${160+chest*.58} L${160+belly*.8} ${hem} Q160 ${hem+5} ${160-belly*.8} ${hem}Z`;front+=p(`M${160-shoulder+8} ${shoulderY+1} L${160-chest*.45} ${shoulderY+31} M${160+shoulder-8} ${shoulderY+1} L${160+chest*.45} ${shoulderY+31}`,'none',coat,9)+p(bib,coat,cl,1.7)+c(160-chest*.46,shoulderY+25,4,gold)+c(160+chest*.46,shoulderY+25,4,gold)+p(`M144 ${shoulderY+43} H176 V${shoulderY+62} Q160 ${shoulderY+71} 144 ${shoulderY+62}Z`,shade(co,-12),cl,1.4)}
 if(coordinated&&s.fullOutfit===3)front+=p(`M160 ${collarY+11} V${hem}`,'none',gold,2.5)+p(`M${160-chest+4} ${shoulderY+33} L140 ${shoulderY+48} M${160+chest-4} ${shoulderY+33} L180 ${shoulderY+48}`,'none',shade(co,65),4);
-const body=underlyingTorso+legs+shoes+arms+neckline+p(torsoD,coat,cl,pjTop?1.05:2)+clip('torso',torsoD,deco)+front+skirt;
+const body=underlyingTorso+(pjLeg?shoes+legs:legs+shoes)+arms+neckline+p(torsoD,coat,cl,pjTop?1.05:2)+clip('torso',torsoD,deco)+front+skirt;
 
 const es=[.66,1,1.24,1.49][s.ear], earRoot=160-temple+4, tip=earRoot-39*es, earY=151-19*es;
 const earD=`M${earRoot+5} 148 Q${earRoot-12*es} ${earY+7} ${tip} ${earY-12} Q${tip+4*es} ${earY+32*es} ${earRoot+3} 181Z`;
