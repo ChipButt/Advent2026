@@ -246,9 +246,9 @@ header.hud[aria-hidden="true"]~#toast.visible{transform:none}
 <section id="startOverlay" class="overlay"><div class="panel">
 <div class="eyebrow">SANTA’S RESCUE MISSION</div>
 <h1 class="title">CHRISTMAS<br><em>VILLAGE HUNT</em></h1>
-<p><strong>Main mission:</strong> Fill Santa’s sleigh with 12 stolen presents. Collect them around the village and return to the safe platform to unload automatically.</p>
+<p><strong>Main mission:</strong> Fill Santa’s sleigh with 12 stolen presents. Collect them around the village and return often to the safe platform to unload automatically. Each pickup earns 100 base points; each sleigh delivery adds 200.</p>
 <div class="decor"><span>12 presents</span><span>3 hearts</span><span>4 minutes</span></div>
-<p><strong>Optional bonus mission:</strong> Leave one extra present under each cottage tree for more points. You do not need to visit any cottages. Mischief elves can trap you inside, so pick your moment wisely.</p><div id="difficultySetup"><label for="elfDifficulty">Mischief elves</label><select id="elfDifficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Difficult</option></select></div>
+<p><strong>Optional bonus mission:</strong> Leave one extra present under each cottage tree for another 100 base points. You do not need to visit any cottages. Mischief elves can trap you inside, so pick your moment wisely.</p><div id="difficultySetup"><label for="elfDifficulty">Mischief elves</label><select id="elfDifficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Difficult</option></select></div>
 <button class="primary" id="startBtn" disabled>LOADING CHRISTMAS ARTWORK...</button>
 <button class="secondary" id="challengeBtn" type="button" disabled>FREE EXPLORATION</button>
 <span id="loading" class="note">Preparing the village…</span>
@@ -256,7 +256,7 @@ header.hud[aria-hidden="true"]~#toast.visible{transform:none}
 </div></section>
 <section id="pauseOverlay" class="overlay hidden"><div class="panel">
 <div class="eyebrow">CHRISTMAS VILLAGE HUNT</div><h2 class="title">PAUSED</h2>
-<p>Fill Santa’s sleigh with 12 presents. Cottage deliveries are optional bonuses; enter only when it is safe.</p>
+<p>Fill Santa’s sleigh with 12 presents. Collecting earns points and returning to the sleigh earns more. Cottage deliveries are optional bonuses; enter only when it is safe.</p>
 <button class="primary" id="resumeBtn">RESUME</button>
 <button class="secondary" id="journalBtn">MY DISCOVERY JOURNAL</button>
 <button class="secondary" id="restartBtn">RESTART</button>
@@ -303,5 +303,5 @@ document.addEventListener("error",function(event){
  }
 },true);
 </script>
-<script id="villageGameModule" type="module" src="./game-v4.js?v=10-finale-mobile"></script>
+<script id="villageGameModule" type="module" src="./game-v4.js?v=11-finale-scoring"></script>
 </body></html>
