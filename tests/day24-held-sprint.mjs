@@ -49,9 +49,11 @@ try {
  // A real pointer cancellation clears sprint, even without a normal release.
  await touch('touchStart',[r]);await wait(()=>window.__sprintProbe().touchSprint);await touch('touchCancel',[]);await wait(()=>!window.__sprintProbe().touchSprint&&window.__sprintProbe().sprintPointer===null);
  // Defensive capture-lost and blur logic through actual event handlers.
+ await page.evaluate(()=>{window.__sprintCaptureSeen=false;document.getElementById('runBtn').addEventListener('gotpointercapture',()=>window.__sprintCaptureSeen=true,{once:true});});
  await touch('touchStart',[r]);await wait(()=>window.__sprintProbe().touchSprint);
+ await touch('touchMove',[{...r,x:r.x+14}]);await wait(()=>window.__sprintCaptureSeen);
  await page.evaluate(()=>{const p=window.__sprintProbe().sprintPointer;document.getElementById('runBtn').releasePointerCapture(p);});
- await touch('touchMove',[{...r,x:r.x+2}]);await wait(()=>window.__sprintProbe().sprintPointer===null&&!window.__sprintProbe().touchSprint);
+ await touch('touchMove',[{...r,x:r.x-14}]);await wait(()=>window.__sprintProbe().sprintPointer===null&&!window.__sprintProbe().touchSprint);
  await touch('touchEnd',[]);
  // Jump still works; keyboard shift can be held/released on a touch-capable desktop.
  await page.evaluate(()=>window.__sprintSetup());
