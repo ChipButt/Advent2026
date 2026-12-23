@@ -229,7 +229,7 @@ header.hud[aria-hidden="true"]~#toast.visible{transform:none}
 <div class="stat"><small id="timerLabel">TIME</small><b id="timer">4:00</b></div>
 <div class="stat"><small>SLEIGH</small><b id="gifts">0/12</b></div><div class="stat" id="carryStat"><small>CARRY</small><b id="carryCount">0</b></div>
 <div class="stat"><small>SCORE</small><b id="score">0</b></div>
-<div class="stat heart"><b id="hearts" aria-label="Hearts remaining">♥♥♥</b></div><div class="stat" id="treeStat"><small>TREES</small><b id="treeCount">0/7</b></div>
+<div class="stat heart"><b id="hearts" aria-label="Hearts remaining">♥♥♥</b></div><div class="stat" id="treeStat"><small>COTTAGES</small><b id="treeCount">0/7</b></div>
 <button class="hbtn" id="pauseBtn" title="Pause" aria-label="Pause">Ⅱ</button>
 </header>
 <div id="combo">RECOVER THE STOLEN PRESENTS</div><div id="missionTrack" class="mission-track"><i id="missionFill"></i></div><div id="secretsBadge">DISCOVERIES <b id="secretsCount">0</b>/5</div>
@@ -246,9 +246,9 @@ header.hud[aria-hidden="true"]~#toast.visible{transform:none}
 <section id="startOverlay" class="overlay"><div class="panel">
 <div class="eyebrow">SANTA’S RESCUE MISSION</div>
 <h1 class="title">CHRISTMAS<br><em>VILLAGE HUNT</em></h1>
-<p><strong>Main mission:</strong> Fill Santa’s sleigh with 12 stolen presents. Collect them around the village and return to the safe platform to unload automatically.</p>
+<p><strong>Main mission:</strong> Fill Santa’s sleigh with 12 stolen presents. Find presents for 10 base points each. Return to the safe platform often: each of the first 12 sleigh deliveries adds 20 plus one point per whole second left. Fill the sleigh for a 350-point completion bonus.</p>
 <div class="decor"><span>12 presents</span><span>3 hearts</span><span>4 minutes</span></div>
-<p><strong>Optional bonus mission:</strong> Leave one extra present under each cottage tree for more points. You do not need to visit any cottages. Mischief elves can trap you inside, so pick your moment wisely.</p><div id="difficultySetup"><label for="elfDifficulty">Mischief elves</label><select id="elfDifficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Difficult</option></select></div>
+<p><strong>Optional bonus mission:</strong> Each cottage accepts one present and adds 50 plus one point per whole second left. Completing all seven cottages adds another 100. Mischief elves can trap you inside, so pick your moment wisely.</p><div id="difficultySetup"><label for="elfDifficulty">Mischief elves</label><select id="elfDifficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Difficult</option></select></div>
 <button class="primary" id="startBtn" disabled>LOADING CHRISTMAS ARTWORK...</button>
 <button class="secondary" id="challengeBtn" type="button" disabled>FREE EXPLORATION</button>
 <span id="loading" class="note">Preparing the village…</span>
@@ -256,7 +256,7 @@ header.hud[aria-hidden="true"]~#toast.visible{transform:none}
 </div></section>
 <section id="pauseOverlay" class="overlay hidden"><div class="panel">
 <div class="eyebrow">CHRISTMAS VILLAGE HUNT</div><h2 class="title">PAUSED</h2>
-<p>Fill Santa’s sleigh with 12 presents. Cottage deliveries are optional bonuses; enter only when it is safe.</p>
+<p>Find presents for 10 each. Each sleigh delivery adds 20 and each cottage delivery adds 50, plus one point per whole second left for each delivery. Cottages are optional.</p>
 <button class="primary" id="resumeBtn">RESUME</button>
 <button class="secondary" id="journalBtn">MY DISCOVERY JOURNAL</button>
 <button class="secondary" id="restartBtn">RESTART</button>
@@ -303,5 +303,5 @@ document.addEventListener("error",function(event){
  }
 },true);
 </script>
-<script id="villageGameModule" type="module" src="./game-v4.js?v=10-finale-mobile"></script>
+<script id="villageGameModule" type="module" src="./game-v4.js?v=13-finale-delivery-scoring"></script>
 </body></html>
