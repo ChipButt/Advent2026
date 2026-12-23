@@ -300,7 +300,80 @@ html.elf-w3.elf-frost-ui #dailyGiftDialog .daily-gift-card,#dailyGiftDialog .dai
 #snowEmptyDialog .snow-empty-card p{margin:0 0 6px;line-height:1.45}
 #snowEmptyDialog .snow-empty-card button{width:100%}
 </style>
-<style>#homeView .clubhouse-content{display:none!important}</style><link rel="stylesheet" href="./assets/elflympics-ui/finale-organiser.css?v=1"></head><body class="elf-cozy-ui elf-w3 elf-frost-ui">
+<style>#homeView .clubhouse-content{display:none!important}</style><link rel="stylesheet" href="./assets/elflympics-ui/finale-organiser.css?v=1">
+<!-- Day 24: a compact, single-band village mission dashboard. The shared event header remains unchanged elsewhere. -->
+<style>
+.elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) .race-head{
+ grid-template-columns:minmax(0,1fr) clamp(56px,18vw,100px) minmax(0,1fr)!important;
+ grid-template-rows:minmax(48px,auto) auto;gap:5px 4px!important;
+ align-items:center;padding:6px 7px 5px!important;
+ background:radial-gradient(ellipse at 50% -30%,#43766e 0%,transparent 63%),linear-gradient(145deg,#163e42,#132c37 80%)!important;
+ border-bottom:2px solid #c5a367!important;color:#fff7e4!important;
+ box-shadow:inset 0 1px 0 #c0d6c63d,inset 0 -4px 10px #071b25a6;min-height:0;isolation:isolate
+}
+.elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) .race-ident{gap:2px}
+.elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) #raceTitle{
+ font:600 clamp(13px,3.75vw,19px)/1.06 Fredoka,"Arial Rounded MT Bold",ui-rounded,system-ui,sans-serif!important;
+ color:#fff8e7!important;letter-spacing:0;text-shadow:0 1px 2px #071e25;overflow-wrap:normal;word-break:normal
+}
+.elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) #raceType{
+ font:600 clamp(8px,2.3vw,10px)/1.1 Fredoka,ui-rounded,system-ui,sans-serif!important;
+ color:#dfc68d!important;letter-spacing:.045em
+}
+.elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) .race-brand{
+ height:clamp(45px,14vw,63px)!important;object-fit:contain;filter:drop-shadow(0 2px 2px #0b2028b0)
+}
+.elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) .race-actions{gap:5px!important}
+.elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) #quitRace,
+.elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) #raceSettings{
+ flex:none;min-height:44px!important;height:44px!important;min-width:44px!important;
+ border-image:none!important;border-radius:10px!important;border:1px solid #dec18a!important;
+ border-bottom:4px solid #6e3635!important;
+ box-shadow:inset 0 1px 0 #ffffff35,0 2px 5px #091d26aa!important;
+ font:600 12px/1 Fredoka,ui-rounded,system-ui,sans-serif!important;color:#fffbea!important;
+ background:linear-gradient(155deg,#bb5c5b,#9f3c4b 65%,#823344)!important;
+ padding:0 7px!important;
+}
+.elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) #raceSettings{
+ width:44px!important;display:grid;place-items:center;padding:5px!important;
+ background:linear-gradient(155deg,#479a7c,#2f705b 65%,#245d50)!important;border-bottom-color:#244c40!important
+}
+.elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) #raceSettings .elf-icon{
+ width:26px!important;height:26px!important;display:block;filter:drop-shadow(0 1px 1px #142f29)
+}
+.elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) #quitRace:active:not(:disabled),
+.elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) #raceSettings:active:not(:disabled){
+ transform:translateY(2px);border-bottom-width:2px!important;filter:brightness(1.1)
+}
+.elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) #raceHudMirror{
+ display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:0;overflow:hidden;
+ align-items:stretch;justify-content:stretch;background:linear-gradient(180deg,#112c37,#14333d);
+ border:1px solid #6e8d7d85;border-radius:8px;box-shadow:inset 0 1px 3px #071e2685;color:#d8e8df;min-width:0
+}
+.elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) #raceHudMirror>span{
+ min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ gap:2px;padding:5px 1px 4px;border:0;border-right:1px solid #8ab3a32a;border-radius:0;
+ background:none;box-shadow:none;
+ font:500 clamp(8.5px,2.4vw,11px)/1 Fredoka,ui-rounded,system-ui,sans-serif!important;
+ color:#c0d6d1;white-space:nowrap;text-transform:uppercase;letter-spacing:0
+}
+.elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) #raceHudMirror>span:last-child{border-right:0}
+.elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) #raceHudMirror strong{
+ display:block;max-width:100%;font:600 clamp(13px,3.65vw,18px)/1 Fredoka,ui-rounded,system-ui,sans-serif!important;
+ color:#fff5dd!important;letter-spacing:-.02em;font-variant-numeric:tabular-nums
+}
+.elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) #raceHudMirror>span:first-child strong,
+.elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) #raceHudMirror>span:nth-child(4) strong{color:#f7d78e!important}
+.elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) #raceHudMirror>span:nth-child(5) strong{font-size:clamp(11px,3.2vw,17px)!important;color:#ffa4a5!important}
+.elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) #raceSettings[hidden],
+.elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) #raceHudMirror[hidden]{display:none!important}
+@media(max-width:350px){
+ .elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) .race-head{grid-template-columns:minmax(0,1fr) 56px minmax(0,1fr)!important;padding:5px 5px 4px!important;gap:4px 3px!important}
+ .elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) .race-actions{gap:3px!important}
+ .elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) #quitRace{font-size:11px!important;padding-inline:5px!important}
+}
+</style>
+</head><body class="elf-cozy-ui elf-w3 elf-frost-ui">
 <div id="workshopRibbon" class="workshop-ribbon" hidden>WORKSHOP W10.11 · ALL EVENTS UNLOCKED · NO LIVE DATA</div>
 <div class="app-shell">
  <header class="masthead">
@@ -406,6 +479,6 @@ html.elf-w3.elf-frost-ui #dailyGiftDialog .daily-gift-card,#dailyGiftDialog .dai
   </section>
 </dialog><div id="toast" class="toast" role="status" aria-live="polite"></div>
 <script src="./config.js?v=live-test-1"></script><script src="./assets/elflympics-ui/judges.js?v=5" defer></script><script src="./assets/elflympics-ui/mode-tints.js?v=2-clean-source" defer></script><script src="./games/jigsaw/scoring.js?v=1" defer></script><script src="./games/jigsaw/catalog.js?v=1" defer></script><script src="./games/jigsaw/picker.js?v=1" defer></script><script src="./assets/elf-avatar/team-flag.js?v=7-closeup-scale" defer></script><script src="./assets/elf-avatar/renderer.js?v=pj-9-live" defer></script><script src="./assets/elf-avatar/podium.js?v=workshop-companions-v8" defer></script><script src="./assets/elflympics-ui/intro-tour.js?v=20-artwork-only" defer></script><script src="./assets/elflympics-ui/moderation-notice.js?v=2" defer></script>
-<dialog id="humbugDialog" class="dialog" aria-labelledby="humbugTitle"><div class="modal"><div class="auth-modal-scroll"><span class="kicker dark">ELFLYMPICS HEADQUARTERS</span><h2 id="humbugTitle">Report a Humbug</h2><p id="humbugContext" class="tiny"></p><form id="humbugForm"><label>What's gone wrong?<textarea id="humbugMessage" required minlength="5" maxlength="2000" rows="5" placeholder="Tell us what happened…" style="width:100%;padding:10px;border-radius:8px;resize:vertical"></textarea></label><label>Screenshot (optional)<input id="humbugFile" type="file" accept="image/png,image/jpeg,image/webp"></label><img id="humbugPreview" alt="Attached screenshot preview" hidden style="max-height:150px;max-width:100%;object-fit:contain"><button id="humbugRemove" class="text-button" type="button" hidden>Remove screenshot</button><p class="tiny">Your competitor and event details are included. Please avoid screenshots containing private information. Reports are one-way.</p><p id="humbugStatus" role="status"></p><button id="humbugSend" class="primary full" type="submit">Send Report</button></form><button id="humbugCancel" class="text-button" type="button">Cancel</button></div></div></dialog><script src="./assets/elflympics-ui/finale-organiser.js?v=1" defer></script><script src="./app.js?v=finale-organiser-1-village-delivery-scoring-7" defer></script><link rel="stylesheet" href="./assets/elflympics-ui/elf-guide.css?v=5-guided"><script src="./assets/elflympics-ui/elf-guide.js?v=8-guided" defer></script>
+<dialog id="humbugDialog" class="dialog" aria-labelledby="humbugTitle"><div class="modal"><div class="auth-modal-scroll"><span class="kicker dark">ELFLYMPICS HEADQUARTERS</span><h2 id="humbugTitle">Report a Humbug</h2><p id="humbugContext" class="tiny"></p><form id="humbugForm"><label>What's gone wrong?<textarea id="humbugMessage" required minlength="5" maxlength="2000" rows="5" placeholder="Tell us what happened…" style="width:100%;padding:10px;border-radius:8px;resize:vertical"></textarea></label><label>Screenshot (optional)<input id="humbugFile" type="file" accept="image/png,image/jpeg,image/webp"></label><img id="humbugPreview" alt="Attached screenshot preview" hidden style="max-height:150px;max-width:100%;object-fit:contain"><button id="humbugRemove" class="text-button" type="button" hidden>Remove screenshot</button><p class="tiny">Your competitor and event details are included. Please avoid screenshots containing private information. Reports are one-way.</p><p id="humbugStatus" role="status"></p><button id="humbugSend" class="primary full" type="submit">Send Report</button></form><button id="humbugCancel" class="text-button" type="button">Cancel</button></div></div></dialog><script src="./assets/elflympics-ui/finale-organiser.js?v=1" defer></script><script src="./app.js?v=finale-organiser-1-village-mobile-gameplay-8" defer></script><link rel="stylesheet" href="./assets/elflympics-ui/elf-guide.css?v=5-guided"><script src="./assets/elflympics-ui/elf-guide.js?v=8-guided" defer></script>
 <dialog id="elfInstallDialog" aria-labelledby="elfInstallTitle"><div class="install-header"><strong id="elfInstallTitle">How to Install the Elflympics App</strong><button id="elfInstallClose" type="button" aria-label="Close installation guide">Close ×</button></div><iframe id="elfInstallFrame" title="Elflympics installation walkthrough" referrerpolicy="same-origin"></iframe></dialog><script src="./assets/elflympics-ui/install-help.js?v=4" defer></script>
 </body></html>
