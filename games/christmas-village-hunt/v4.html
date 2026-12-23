@@ -219,6 +219,17 @@ header.hud[aria-hidden="true"]~#toast.visible{transform:none}
 @media(max-height:475px) and (orientation:landscape){.joy{width:90px;height:90px}.action{width:62px;height:62px}#jumpBtn{width:70px;height:70px}.controls{bottom:calc(env(safe-area-inset-bottom) + 10px)}}
 
 #restartBtn[hidden],#retryBtn[hidden]{display:none!important}
+/* Day 24 mobile movement and camera-relative threat cues. */
+#threatEdges{position:absolute;inset:0;z-index:2;pointer-events:none;--left:0;--right:0;--top:0;--bottom:0}
+#threatEdges i{position:absolute;pointer-events:none;transition:opacity .12s linear}
+#threatEdges i:nth-child(1){left:0;top:13%;bottom:13%;width:34px;background:linear-gradient(90deg,#e12935,transparent);opacity:var(--left)}
+#threatEdges i:nth-child(2){right:0;top:13%;bottom:13%;width:34px;background:linear-gradient(270deg,#e12935,transparent);opacity:var(--right)}
+#threatEdges i:nth-child(3){top:0;left:13%;right:13%;height:29px;background:linear-gradient(180deg,#e12935,transparent);opacity:var(--top)}
+#threatEdges i:nth-child(4){bottom:0;left:13%;right:13%;height:29px;background:linear-gradient(0deg,#e12935,transparent);opacity:var(--bottom)}
+.joy::after{content:"";position:absolute;inset:-10px;border-radius:50%;touch-action:none}
+@media(max-width:650px) and (orientation:portrait){.controls{padding-left:max(17px,env(safe-area-inset-left));padding-right:max(13px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 20px)}.joy{width:clamp(106px,32vw,128px);height:clamp(106px,32vw,128px)}.buttons{gap:10px;align-items:center}#runBtn{width:65px;height:65px}#jumpBtn{width:78px;height:78px}}
+@media(max-width:335px) and (orientation:portrait){.joy{width:106px;height:106px}#runBtn{width:60px;height:60px}#jumpBtn{width:71px;height:71px}.buttons{gap:8px}}
+#runBtn[aria-pressed="true"]{outline:3px solid #f5db8f;filter:brightness(1.28)}
 </style><script src="../shared/instruction-demo.js?v=w11-0"></script><script src="../shared/elf-race-sound.js?v=1"></script></head>
 <body><main id="game">
 <canvas id="world" aria-label="Third-person Christmas village exploration and gift collecting game"></canvas>
@@ -234,11 +245,11 @@ header.hud[aria-hidden="true"]~#toast.visible{transform:none}
 </header>
 <div id="combo">RECOVER THE STOLEN PRESENTS</div><div id="missionTrack" class="mission-track"><i id="missionFill"></i></div><div id="secretsBadge">DISCOVERIES <b id="secretsCount">0</b>/5</div>
 <div class="sidehud"><div class="mini"><canvas id="map" width="160" height="160" aria-label="Village minimap showing gifts and monsters"></canvas></div></div>
-<div id="danger" role="status"></div><div id="toast" role="status"></div>
+<div id="threatEdges" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="danger" role="status"></div><div id="toast" role="status"></div>
 <div class="controls">
 <div id="joystick" class="joy" aria-label="Move the character"><svg class="joy-guides" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 7l-4 6h8zM7 50l6-4v8zM93 50l-6-4v8zM50 93l-4-6h8z" fill="currentColor"/><path d="M50 18v5m0 54v5M18 50h5m54 0h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><div id="knob" class="knob"></div></div>
 <div class="buttons">
-<button class="action" id="runBtn" aria-label="Hold to sprint"><span class="control-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l10 10L7 26M18 6l10 10-10 10"/><path d="M2 12h4m-4 8h4" stroke-width="2.3"/></svg></span><span class="control-label">SPRINT</span><span class="desktop-key">SHIFT</span><span class="sprint-meter"><i id="staminaFill"></i></span></button>
+<button class="action" id="runBtn" aria-label="Tap to toggle sprint on touch screens; hold on desktop" aria-pressed="false"><span class="control-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l10 10L7 26M18 6l10 10-10 10"/><path d="M2 12h4m-4 8h4" stroke-width="2.3"/></svg></span><span class="control-label">SPRINT</span><span class="desktop-key">SHIFT</span><span class="sprint-meter"><i id="staminaFill"></i></span></button>
 <button class="action" id="jumpBtn" aria-label="Jump"><span class="control-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 24V4M7 13l9-9 9 9"/><path d="M5 28h22" stroke-width="2.8"/><path d="M5 23h5m12 0h5" stroke-width="2"/></svg></span><span class="control-label">JUMP</span><span class="desktop-key">SPACE</span></button>
 
 </div></div>
