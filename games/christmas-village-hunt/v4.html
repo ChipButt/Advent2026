@@ -256,6 +256,26 @@ header.hud[aria-hidden=true]~#deliveryReminder{top:calc(env(safe-area-inset-top)
 #jumpBtn{width:88px;height:88px}
 @media(max-width:335px) and (orientation:portrait){#runBtn{width:68px;height:68px;padding-bottom:12px}#runBtn .control-icon{width:21px;height:21px}#runBtn .control-label{font-size:9px}#runBtn .stamina-value{font-size:10px}#jumpBtn{width:78px;height:78px}#jumpBtn .control-icon{width:32px;height:32px}}
 @media(max-height:475px) and (orientation:landscape){#runBtn{width:67px;height:67px;padding-bottom:11px}#runBtn .control-icon{width:20px;height:20px}#jumpBtn{width:78px;height:78px}}
+
+/* The parent owns the application header in managed play. Place both game
+   instruments directly in its content corners rather than inset a second time. */
+#carryBadge{left:max(6px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 88px);gap:5px;padding:4px 8px 4px 5px;border-radius:11px}
+#carryBadge :is(svg,canvas){display:block;width:42px;height:42px;opacity:.76;flex:none;object-fit:contain}
+#carryBadge :is(svg,canvas)[hidden]{display:none!important}
+#carryBadge.has-gifts :is(svg,canvas){opacity:1}
+#carryBadge small{font-size:9px;letter-spacing:.035em}
+#carryBadge strong{font-size:23px}
+.sidehud{right:max(6px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 88px);width:clamp(108px,31vw,132px);padding:4px;border-radius:10px}
+.map-title{line-height:12px}.map-key{gap:3px 2px;padding:4px 1px 0}
+header.hud[aria-hidden="true"]~.sidehud,header.hud[aria-hidden="true"]~#carryBadge{top:4px}
+header.hud[aria-hidden="true"]~#carryBadge{left:4px}
+header.hud[aria-hidden="true"]~.sidehud{right:4px}
+header.hud[aria-hidden="true"]~#danger{top:62px;left:5px;max-width:calc(100% - clamp(122px,35vw,148px))}
+header.hud[aria-hidden="true"]~#toast{top:106px;left:5px;max-width:calc(100% - clamp(122px,35vw,148px))}
+header.hud[aria-hidden="true"]~#deliveryReminder{top:155px;left:5px;max-width:calc(100% - clamp(122px,35vw,148px))}
+@media(max-width:335px){#carryBadge{padding:3px 6px 3px 4px}#carryBadge :is(svg,canvas){width:36px;height:36px}#carryBadge small{font-size:8px}#carryBadge strong{font-size:21px}}
+@media(min-width:651px){#carryBadge,.sidehud{top:calc(env(safe-area-inset-top) + 59px)}}
+@media(max-height:475px) and (orientation:landscape){.sidehud{width:94px}#carryBadge :is(svg,canvas){width:35px;height:35px}}
 </style><script src="../shared/instruction-demo.js?v=w11-0"></script><script src="../shared/elf-race-sound.js?v=1"></script></head>
 <body><main id="game">
 <canvas id="world" aria-label="Third-person Christmas village exploration and gift collecting game"></canvas>
@@ -271,7 +291,7 @@ header.hud[aria-hidden=true]~#deliveryReminder{top:calc(env(safe-area-inset-top)
 </header>
 <div id="combo">RECOVER THE STOLEN PRESENTS</div><div id="missionTrack" class="mission-track"><i id="missionFill"></i></div><div id="secretsBadge">DISCOVERIES <b id="secretsCount">0</b>/5</div>
 <div class="sidehud" aria-label="Village map"><div class="map-title">VILLAGE MAP</div><div class="mini"><canvas id="map" width="256" height="256" aria-label="Map: green sleigh, red presents, purple mischief elves, blue player arrow"></canvas></div><div class="map-key"><span><i class="key-sleigh"></i>Sleigh</span><span><i class="key-gift"></i>Present</span><span><i class="key-foe"></i>Mischief</span><span><i class="key-home"></i>Cottage</span></div></div>
-<div id="carryBadge" hidden aria-label="Presents carried"><svg viewBox="0 0 44 48" aria-hidden="true"><defs><linearGradient id="bagBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ce5555"/><stop offset="1" stop-color="#7a2539"/></linearGradient></defs><path d="M17 12 11 4Q22 1 33 4L27 12Q35 17 40 31Q44 46 22 46Q0 46 4 31Q9 17 17 12Z" fill="url(#bagBody)" stroke="#ffd78b" stroke-width="2"/><path d="M14 12Q22 15 30 12M18 16Q20 27 13 34" fill="none" stroke="#ffd78b" stroke-width="2.6" stroke-linecap="round"/><path d="M21 24v17M12 32h18" stroke="#ffcf78" stroke-width="2" opacity=".9"/></svg><div><small>CARRYING</small><strong id="carryBadgeNumber">0</strong></div></div><div id="deliveryReminder" role="status"></div>
+<div id="carryBadge" hidden aria-label="Presents carried"><svg id="carryGiftFallback" viewBox="0 0 52 52" aria-hidden="true"><defs><linearGradient id="giftFace" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#db5b61"/><stop offset="1" stop-color="#9b2b36"/></linearGradient><linearGradient id="giftGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff1b2"/><stop offset="1" stop-color="#caa348"/></linearGradient></defs><path d="M7 22L27 15 46 23 45 42 26 49 7 41Z" fill="url(#giftFace)" stroke="#73313c" stroke-width=".7"/><path d="M26 29L46 23 45 42 26 49Z" fill="#982e38"/><path d="M14 20L20 19 33 25 33 46 27 49 27 28Z" fill="#fff3d2"/><path d="M7 31L26 39 45 32V38L26 45 7 36Z" fill="#fff3d2"/><path d="M5 19L27 11 48 19 48 25 27 33 5 25Z" fill="url(#giftGold)" stroke="#d8b35b" stroke-width=".6"/><path d="M27 33L48 25V19L27 27Z" fill="#b58c45"/><path d="M14 16L20 14 40 22 34 25Z M33 13L39 16 18 25 12 22Z" fill="#fff3d2"/><path d="M27 18C9 17 13 2 22 9L27 18C34 1 43 12 27 18Z" fill="none" stroke="#fff3d2" stroke-width="3" stroke-linecap="round"/><path d="M25 16L29 16 30 20 25 21Z" fill="#fff3d2"/></svg><canvas id="carryGiftIcon" width="96" height="96" hidden aria-hidden="true"></canvas><div><small>CARRYING</small><strong id="carryBadgeNumber">0</strong></div></div><div id="deliveryReminder" role="status"></div>
 <div id="threatEdges" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="danger" role="status"></div><div id="toast" role="status"></div>
 <div class="controls">
 <div id="joystick" class="joy" aria-label="Move the character"><svg class="joy-guides" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 7l-4 6h8zM7 50l6-4v8zM93 50l-6-4v8zM50 93l-4-6h8z" fill="currentColor"/><path d="M50 18v5m0 54v5M18 50h5m54 0h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><div id="knob" class="knob"></div></div>
@@ -341,5 +361,5 @@ document.addEventListener("error",function(event){
  }
 },true);
 </script>
-<script id="villageGameModule" type="module" src="./game-v4.js?v=14-held-sprint"></script>
+<script id="villageGameModule" type="module" src="./game-v4.js?v=15-guide-present-icon"></script>
 </body></html>
