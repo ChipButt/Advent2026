@@ -193,7 +193,7 @@ function deliver(){
  }
  if(state.sleighGifts>=targetCount){
   state.delivered=true;awardPoints(COMPLETION_BONUS);
-  state.mode='unloading';state.unloadHold=.38;keys.clear();joyX=joyY=0;touchSprint=false;
+  state.mode='unloading';state.unloadHold=.38;keys.clear();joyX=joyY=0;clearSprintInput();
   updateHud();
  }
 }
@@ -297,7 +297,7 @@ let lastEncounter=null,previousMode='running',encounterReturn='running',previous
 const ambientAnimals=[];
 const translucentHouses=[];
 let hero=null,ready=false,lookPointer=null,joyPointer=null,toastSecs=0,lastMap=0;
-let canvasYaw=0,joyX=0,joyY=0,keySprint=false,touchSprint=false;
+let canvasYaw=0,joyX=0,joyY=0,keySprint=false,touchSprint=false,sprintPointer=null;
 const keys=new Set();
 const state={mode:'menu',time:240,activeElapsed:0,elapsed:0,score:0,baseScore:0,deliveryTimePoints:0,gifts:0,carried:[],sleighGifts:0,difficulty:validDifficulty(launch.get('difficulty')),lives:3,stamina:100,
  invulnerable:0,jump:0,jumpVel:0,near:null,chase:false,hitTime:0,deathTime:0,chain:0,lastPickup:-50,
@@ -1062,7 +1062,7 @@ function remainingHeartPoints(reason){return state.playMode==='challenge'&&(reas
 function finishRun(reason){
  if(state.mode==='ended')return;
  state.heartPoints=remainingHeartPoints(reason);if(state.heartPoints)awardPoints(state.heartPoints);
- state.mode='ended';$('deliveryReminder')?.classList.remove('visible');setThreatEdges([0,0,0,0]);
+ state.mode='ended';clearSprintInput();$('deliveryReminder')?.classList.remove('visible');setThreatEdges([0,0,0,0]);
  $('endTitle').textContent=reason==='delivered'?'CHRISTMAS IS SAVED!':reason==='caught'?'THE MISCHIEF ELVES GOT YOU':'THE BELLS HAVE RUNG';
  $('endDetail').textContent=reason==='delivered'?'Santa’s sleigh is full! Completion bonus awarded.':reason==='caught'?'You ran out of hearts before filling the sleigh.':'Time ran out before the sleigh was full.';
  $('finalDelivery').textContent=Math.min(state.sleighGifts,targetCount)+' to the sleigh · '+state.houseCount+' under trees';
@@ -1084,7 +1084,7 @@ function finishRun(reason){
 function endRun(reason){
  if(state.mode==='ended'||state.mode==='dying')return;
  if(reason==='caught'){
-  state.mode='dying';state.deathTime=0;
+  state.mode='dying';clearSprintInput();state.deathTime=0;
   hero.face.rotation.z=0;hero.face.position.y=0;
   playAnim(hero,'death');
   toast('THE ELF HAS FALLEN!',1.4);
@@ -1129,7 +1129,7 @@ function resetRun(chosenMode=state.playMode){
  state.difficulty=validDifficulty(managed?launch.get('difficulty'):$('elfDifficulty').value);
  for(const b of buildings){b.delivered=false;b.door.rotation.y=0;if(b.gift)b.gift.visible=false;if(b.ring)b.ring.material.color.set('#ffdc78');}
  state.mode='running';state.time=240;state.activeElapsed=0;state.elapsed=0;state.score=0;state.baseScore=0;state.deliveryTimePoints=0;state.heartPoints=0;state.firstCarryAt=null;state.lastReminderAt=-99;state.reminderUntil=0;state.gifts=0;state.lives=3;
- state.stamina=100;state.invulnerable=0;state.jump=0;state.jumpVel=0;state.grounded=true;state.delivered=false;keys.clear();joyX=joyY=0;touchSprint=false;
+ state.stamina=100;state.invulnerable=0;state.jump=0;state.jumpVel=0;state.grounded=true;state.delivered=false;keys.clear();joyX=joyY=0;clearSprintInput();
  state.near=null;state.nearSecret=null;state.lastAutoSecret=null;state.chase=false;state.hitTime=0;state.deathTime=0;state.chain=0;state.lastPickup=-50;
  state.freezeUntil=0;state.hiddenUntil=0;state.nextSurprise=44+Math.random()*27;state.insideSecret=false;
  scene.background.set('#abcdd7');
@@ -1161,7 +1161,7 @@ function resetRun(chosenMode=state.playMode){
 }
 function pause(){
  if(state.mode!=='running')return;
- state.mode='paused';$('deliveryReminder')?.classList.remove('visible');touchSprint=false;runBtn.setAttribute('aria-pressed','false');setThreatEdges([0,0,0,0]);$('pauseOverlay').classList.remove('hidden');
+ state.mode='paused';$('deliveryReminder')?.classList.remove('visible');clearSprintInput();setThreatEdges([0,0,0,0]);$('pauseOverlay').classList.remove('hidden');
 }
 function resume(){
  if(state.mode!=='paused')return;
@@ -1451,10 +1451,25 @@ for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener
 $('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jump();});
 $('jumpBtn').addEventListener('click',e=>{if(e.detail===0)jump();});
 const runBtn=$('runBtn');
+function clearSprintInput(){
+ const held=sprintPointer;sprintPointer=null;touchSprint=false;
+ runBtn.setAttribute('aria-pressed','false');
+ if(!keys.has('ShiftLeft')&&!keys.has('ShiftRight'))runBtn.classList.remove('sprinting');
+ if(held!==null){try{if(runBtn.hasPointerCapture(held))runBtn.releasePointerCapture(held);}catch{}}
+}
 runBtn.addEventListener('pointerdown',e=>{
- e.preventDefault();if(e.pointerType==='touch'){touchSprint=!touchSprint;}else{touchSprint=true;runBtn.setPointerCapture(e.pointerId);}runBtn.setAttribute('aria-pressed',String(touchSprint));
+ if(state.mode!=='running'||sprintPointer!==null||(e.pointerType==='mouse'&&e.button!==0))return;
+ e.preventDefault();sprintPointer=e.pointerId;touchSprint=true;
+ runBtn.setAttribute('aria-pressed','true');
+ try{runBtn.setPointerCapture(e.pointerId);}catch{}
 });
-for(const event of ['pointerup','pointercancel','lostpointercapture'])runBtn.addEventListener(event,e=>{if(e.pointerType!=='touch'||event==='pointercancel'){touchSprint=false;runBtn.setAttribute('aria-pressed','false');}});
+// Track the specific sprint finger, not the simultaneous movement or look finger.
+function releaseSprintPointer(e){if(e.pointerId===sprintPointer)clearSprintInput();}
+for(const event of ['pointerup','pointercancel'])window.addEventListener(event,releaseSprintPointer,true);
+runBtn.addEventListener('lostpointercapture',releaseSprintPointer);
+// Defensive fallback for WebKit touch cancellation/release when pointer capture is interrupted.
+function releaseSprintTouch(e){if(sprintPointer!==null&&![...e.touches].some(t=>runBtn.contains(t.target)))clearSprintInput();}
+for(const event of ['touchend','touchcancel'])window.addEventListener(event,releaseSprintTouch,{capture:true,passive:true});
 function jump(){
  if(state.mode!=='running'||!state.grounded)return;
  state.grounded=false;state.jumpVel=9.5;
@@ -1478,7 +1493,7 @@ window.addEventListener('keydown',e=>{
  if(e.code==='Enter'&&state.mode==='menu'&&ready)resetRun('challenge');
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
-window.addEventListener('blur',()=>{keys.clear();touchSprint=false;joyPointer=null;lookPointer=null;joyX=joyY=0;$('knob').style.transform='translate(0,0)';if(state.mode==='running')pause();});
+window.addEventListener('blur',()=>{keys.clear();clearSprintInput();joyPointer=null;lookPointer=null;joyX=joyY=0;$('knob').style.transform='translate(0,0)';if(state.mode==='running')pause();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.mode==='running')pause();});
 let cameraReady=false;
 // Real active time is independent of rendered frame rate. Physics remains clamped.
@@ -1503,7 +1518,7 @@ function tick(){
   const nx=magnitude?mx/Math.hypot(mx,mz):0,nz=magnitude?mz/Math.hypot(mx,mz):0;
   const sprint=(keys.has('ShiftLeft')||keys.has('ShiftRight')||touchSprint)&&state.stamina>5&&magnitude>.1;
   state.stamina=Math.max(0,Math.min(100,state.stamina+(sprint?-27:13)*dt));
- if(touchSprint&&state.stamina<=5)touchSprint=false;runBtn.setAttribute('aria-pressed',String(touchSprint));
+ if(touchSprint&&state.stamina<=5){touchSprint=false;runBtn.setAttribute('aria-pressed','false');}
   const speed=sprint?8.5:4.72;
   const dx=(nx*Math.cos(canvasYaw)-nz*Math.sin(canvasYaw))*speed*magnitude*dt;
   const dz=(-nx*Math.sin(canvasYaw)-nz*Math.cos(canvasYaw))*speed*magnitude*dt;
