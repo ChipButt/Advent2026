@@ -1872,7 +1872,7 @@ function freezeForModeration(){
 let messageOwner=null,messageQueue=[],shownMessage=null,messageAckBusy=false,messageGeneration=0;
 function clearCompetitorMessages(){
  messageGeneration++;messageOwner=null;messageQueue=[];shownMessage=null;messageAckBusy=false;
- const d=$("competitorMessageDialog");if(d.open)d.close();
+ const d=$("competitorMessageDialog");if(d.open)d.close();window.ElfFinaleAnnouncement?.reset(d);
  $("competitorMessageTitle").textContent="";$("competitorMessageBody").textContent="";$("competitorMessageStatus").textContent="";$("competitorMessageAck").disabled=false;
 }
 function syncCompetitorMessages(owner,rows){
@@ -1889,12 +1889,13 @@ function showNextCompetitorMessage(){
  if(workshop||document.hidden||!messageOwner||messageOwner!==state.session?.user?.id||familyAuthPending||familyBusyFlag||moderationLocked()||state.race||officialStartBusy||pendingOfficialSaves||shownMessage||messageAckBusy||document.querySelector("dialog[open]")||!messageQueue.length)return;
  const m=messageQueue[0];shownMessage=m;
  $("competitorMessageTitle").textContent=m.title;$("competitorMessageBody").textContent=m.body;$("competitorMessageStatus").textContent="";
- $("competitorMessageAck").disabled=false;$("competitorMessageDialog").showModal();
+ $("competitorMessageAck").disabled=false;window.ElfFinaleAnnouncement?.open($("competitorMessageDialog"),m);$("competitorMessageDialog").showModal();
 }
 $("competitorMessageDialog").addEventListener("cancel",e=>e.preventDefault());
-$("competitorMessageDialog").addEventListener("close",()=>{if(! $("competitorMessageDialog").open){$("competitorMessageTitle").textContent="";$("competitorMessageBody").textContent="";$("competitorMessageStatus").textContent="";shownMessage=null;}});
+$("competitorMessageDialog").addEventListener("close",()=>{if(! $("competitorMessageDialog").open){window.ElfFinaleAnnouncement?.reset($("competitorMessageDialog"));$("competitorMessageTitle").textContent="";$("competitorMessageBody").textContent="";$("competitorMessageStatus").textContent="";shownMessage=null;}});
 $("competitorMessageAck").onclick=async()=>{
  if(messageAckBusy||!shownMessage||messageOwner!==state.session?.user?.id||moderationLocked())return;
+ if(window.ElfFinaleAnnouncement?.advance($("competitorMessageDialog")))return;
  const id=shownMessage.id,owner=messageOwner,generation=messageGeneration;
  messageAckBusy=true;$("competitorMessageAck").disabled=true;$("competitorMessageStatus").textContent="Saving…";
  try{
