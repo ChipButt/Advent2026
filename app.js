@@ -2343,7 +2343,8 @@ function fitEntryDemo(){
 }
 new ResizeObserver(fitEntryDemo).observe(demoStage);
 function sendDemo(record,type,extra={}){record?.frame.contentWindow?.postMessage({type,demoToken:record.token,...extra},location.origin)}
-function dropDemo(record){if(!record)return;clearTimeout(record.timer);if(warmDemos.get(record.key)===record)warmDemos.delete(record.key);record.frame.remove();}
+function releaseVillageFrame(frame){try{const win=frame?.contentWindow;if(win)win.dispatchEvent(new win.Event("elf-village-release"));}catch{}}
+function dropDemo(record){if(!record)return;clearTimeout(record.timer);if(warmDemos.get(record.key)===record)warmDemos.delete(record.key);if(record.game?.key==="christmas-village-hunt")releaseVillageFrame(record.frame);record.frame.remove();}
 function clearWarm(except=null){for(const r of Array.from(warmDemos.values()))if(r!==except)dropDemo(r);}
 function stopEntryDemo(){
  openSequence++;resetEntryJudge();demoSerial=++tokenSequence;clearTimeout(demoTimeout);
@@ -2359,7 +2360,7 @@ function makeWarmDemo(g,seed,target){
  warmDemos.set(key,record);
  if(!eventModal.open){eventModal.dataset.warming="true";$("entryHow").hidden=false;$("entrySetup").hidden=true;demoStage.dataset.game=g.key;demoStage.dataset.guided="true";}
  const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:record.token,elfGuided:"1",tutorialBuild:"11.2-arrows",demoSeed:String(seed),demoTarget:String(target),demoPrewarm:"1",demoManual:"1"});
- if(g.key==="christmas-village-hunt")query.set("tutorialBuild","village-maps-v8");
+ if(g.key==="christmas-village-hunt")query.set("tutorialBuild","village-maps-v9-mobile-startup");
  if(g.key==="shift-in-maze")query.set("tutorialBuild","maze-treasure-long-move-v4");
  if(g.key==="present-stack")query.set("tutorialBuild","present-stack-powerups-v1");
  if(g.key==="snowy-sweets")query.set("tutorialBuild","sweets-challenges-v19");
@@ -2548,7 +2549,7 @@ function stopRaceLoadWatch(r){if(r?.loadWatchdog){clearTimeout(r.loadWatchdog);r
 function raceLoadFailure(r,epoch,message){
  if(!currentRaceLoad(r,epoch)||r.done||!protectedRaceLoad(r)||r.launchStarted)return;
  stopRaceLoadWatch(r);r.loadFailed=true;
- $("raceLoadingText").textContent="The event could not load. Retry this same attempt without using another one.";
+ $("raceLoadingText").textContent=r.game.key==="christmas-village-hunt"?(message==="Game load timed out"||message==="Game did not become ready"?"The Christmas village is taking too long to load.":message)+" Retry Loading reuses this same attempt.":"The event could not load. Retry this same attempt without using another one.";
  $("raceRetryBack").textContent="Retry Loading";$("raceRetryBack").hidden=false;
 }
 function armRaceLoad(r){
@@ -2556,17 +2557,17 @@ function armRaceLoad(r){
  $("raceLoading").hidden=false;$("raceLoadingText").textContent="Loading event…";$("raceRetryBack").hidden=true;$("raceRetryBack").textContent="Back";
  $("raceFrame").style.visibility="hidden";
  const epoch=r.loadEpoch;
- r.loadWatchdog=setTimeout(()=>raceLoadFailure(r,epoch,"Game load timed out"),30000);
+ r.loadWatchdog=setTimeout(()=>raceLoadFailure(r,epoch,"Game load timed out"),r.game.key==="christmas-village-hunt"?100000:30000);
 }
 function retryRaceLoad(){
  const r=state.race;
  if(!protectedRaceLoad(r)||!r.loadFailed||r.done||r.launchStarted||!r.frameUrl){void exitRace();return;}
  if(r.mode==="official"&&r.owner!==state.session?.user?.id)return;
  const url=new URL(r.frameUrl,location.href);url.searchParams.set("elfLoadRetry",String((r.loadEpoch||0)+1));r.frameUrl=url.href;
- armRaceLoad(r);$("raceFrame").src=r.frameUrl;
+ if(r.game.key==="christmas-village-hunt")releaseVillageFrame($("raceFrame"));armRaceLoad(r);$("raceFrame").src=r.frameUrl;
 }
 function waitForGame(doc,selector,r,visible=true,epoch=r.loadEpoch){
- return new Promise((resolve,reject)=>{const deadline=Date.now()+25000;const timer=setInterval(()=>{if(!currentRaceLoad(r,epoch,doc)){clearInterval(timer);reject(new Error("Event closed"));return;}const b=doc.querySelector(selector);if(b&&!b.disabled&&(!visible||(b.getClientRects().length>0&&!b.closest("[hidden]")))){clearInterval(timer);resolve(b);}else if(Date.now()>deadline){clearInterval(timer);reject(new Error("Game did not become ready"));}},80);});
+ return new Promise((resolve,reject)=>{const deadline=Date.now()+(r.game.key==="christmas-village-hunt"?90000:25000);const timer=setInterval(()=>{if(!currentRaceLoad(r,epoch,doc)){clearInterval(timer);reject(new Error("Event closed"));return;}const b=doc.querySelector(selector);if(r.game.key==="christmas-village-hunt"&&b?.dataset?.loadError){clearInterval(timer);reject(new Error(b.dataset.loadError));return;}if(b&&!b.disabled&&(!visible||(b.getClientRects().length>0&&!b.closest("[hidden]")))){clearInterval(timer);resolve(b);}else if(Date.now()>deadline){clearInterval(timer);reject(new Error("Game did not become ready"));}},80);});
 }
 async function recordPracticeLaunch(r){
  if(workshop||!ready||r.mode!=="practice"||!r.practiceId||!r.practiceOwner||r.practiceRecording||r.practiceRecorded)return;
@@ -2731,7 +2732,7 @@ function openFrame(game,mode,day=null,attemptId=null,wordSaladPuzzle=null){
  const query=new URLSearchParams({elfMode:mode,elfManaged:"1",elfRaceDate:today()});if(workshop)query.set("elfWorkshop","1");if(game.key==="snowy-sweets")query.set("sweetsBuild","19-all-challenges");if(attemptId)query.set("elfAttempt",attemptId);
  $("raceFrame").elfWordSaladPuzzle=game.key==="word-salad"?wordSaladPuzzle:null;
  if(game.key==="word-salad"&&mode==="practice")query.set("elfPracticeKey",state.session?.user?.id||"local");
- if(game.key==="christmas-village-hunt")query.set("elfGameBuild","village-maps-v8");if(game.key==="word-salad")query.set("elfGameBuild","touch-2");if(game.key==="chimney-drop-in")query.set("elfGameBuild","chimney-v3");
+ if(game.key==="christmas-village-hunt")query.set("elfGameBuild","village-maps-v9-mobile-startup");if(game.key==="word-salad")query.set("elfGameBuild","touch-2");if(game.key==="chimney-drop-in")query.set("elfGameBuild","chimney-v3");
  for(const [key,value] of Object.entries(state.race.options))if(value!==undefined)query.set(key,value);
  if(game.key==="shift-in-maze")query.set("mazeBuild","treasure-long-move-v4");
  query.set("elfRelease",latestRelease||loadedRelease||"initial");query.set("elfTouchGuard","2");
@@ -2781,7 +2782,7 @@ async function exitRace(){
   $("demoLoading").hidden=false;
  }
  $("raceDialog").close();
- $("raceFrame").elfWordSaladPuzzle=null;$("raceFrame").src="about:blank";
+ if(r.game.key==="christmas-village-hunt")releaseVillageFrame($("raceFrame"));$("raceFrame").elfWordSaladPuzzle=null;$("raceFrame").src="about:blank";
  if(r.mode==="official")loadPlayer().then(()=>{void winterRefresh(true);toast(r.saved?"Official result recorded.":r.done?(r.pendingStored?"Result kept on this device; it will retry automatically.":"Result not confirmed saved. Contact the organiser."):"Official attempt used. You can practise or retry tomorrow.");});
 }
 function resultsTable(data,measure){
