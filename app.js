@@ -2360,7 +2360,7 @@ function makeWarmDemo(g,seed,target){
  warmDemos.set(key,record);
  if(!eventModal.open){eventModal.dataset.warming="true";$("entryHow").hidden=false;$("entrySetup").hidden=true;demoStage.dataset.game=g.key;demoStage.dataset.guided="true";}
  const query=new URLSearchParams({elfDemo:"1",elfWorkshop:"1",elfMode:"practice",demoToken:record.token,elfGuided:"1",tutorialBuild:"11.2-arrows",demoSeed:String(seed),demoTarget:String(target),demoPrewarm:"1",demoManual:"1"});
- if(g.key==="christmas-village-hunt")query.set("tutorialBuild","village-maps-v9-mobile-startup");
+ if(g.key==="christmas-village-hunt")query.set("tutorialBuild","village-maps-v10-finale-mobile");
  if(g.key==="shift-in-maze")query.set("tutorialBuild","maze-treasure-long-move-v4");
  if(g.key==="present-stack")query.set("tutorialBuild","present-stack-powerups-v1");
  if(g.key==="snowy-sweets")query.set("tutorialBuild","sweets-challenges-v19");
@@ -2732,7 +2732,7 @@ function openFrame(game,mode,day=null,attemptId=null,wordSaladPuzzle=null){
  const query=new URLSearchParams({elfMode:mode,elfManaged:"1",elfRaceDate:today()});if(workshop)query.set("elfWorkshop","1");if(game.key==="snowy-sweets")query.set("sweetsBuild","19-all-challenges");if(attemptId)query.set("elfAttempt",attemptId);
  $("raceFrame").elfWordSaladPuzzle=game.key==="word-salad"?wordSaladPuzzle:null;
  if(game.key==="word-salad"&&mode==="practice")query.set("elfPracticeKey",state.session?.user?.id||"local");
- if(game.key==="christmas-village-hunt")query.set("elfGameBuild","village-maps-v9-mobile-startup");if(game.key==="word-salad")query.set("elfGameBuild","touch-2");if(game.key==="chimney-drop-in")query.set("elfGameBuild","chimney-v3");
+ if(game.key==="christmas-village-hunt")query.set("elfGameBuild","village-maps-v10-finale-mobile");if(game.key==="word-salad")query.set("elfGameBuild","touch-2");if(game.key==="chimney-drop-in")query.set("elfGameBuild","chimney-v3");
  for(const [key,value] of Object.entries(state.race.options))if(value!==undefined)query.set(key,value);
  if(game.key==="shift-in-maze")query.set("mazeBuild","treasure-long-move-v4");
  query.set("elfRelease",latestRelease||loadedRelease||"initial");query.set("elfTouchGuard","2");
