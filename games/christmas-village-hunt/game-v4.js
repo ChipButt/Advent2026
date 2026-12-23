@@ -1,12 +1,31 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import { loadThreeAsset } from '../shared/asset-pool/gamebox-asset-pool.js';
 
 const $=id=>document.getElementById(id);
 const canvas=$('world'), map=$('map'), ctx=map.getContext('2d');
 const clock=new THREE.Clock();
-const renderer=new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+function villageLoadError(message){
+ const button=$('startBtn');if(button){button.disabled=true;button.dataset.loadError=message;button.textContent='ARTWORK NOT READY';}
+ if($('loading'))$('loading').textContent=message;
+}
+function createVillageRenderer(){
+ try{return new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});}
+ catch(first){
+  try{return new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power'});}
+  catch(second){villageLoadError('3D graphics could not start on this device. Close other apps or tabs, then retry.');throw second;}
+ }
+}
+const renderer=createVillageRenderer();
+let villageDisposed=false,villageFrame=0;
+function releaseVillageRenderer(){
+ if(villageDisposed)return;villageDisposed=true;cancelAnimationFrame(villageFrame);
+ renderer.dispose();renderer.forceContextLoss();
+}
+window.addEventListener('elf-village-release',releaseVillageRenderer);
+window.addEventListener('pagehide',event=>{if(!event.persisted)releaseVillageRenderer();});
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.53;
@@ -587,9 +606,12 @@ function playAnim(actor,mode){
  actor.action.fadeIn(.17).play();
  actor.playing=mode;
 }
+const actorTemplates=new Map();
 async function loadActor(kind,x,z,height=2.15,enemy=0){
- const a=await loadThreeAsset('quaternius:ultimate-animated-character:'+kind,{GLTFLoader});
- const asset=normalized(a,height);
+ if(!actorTemplates.has(kind))actorTemplates.set(kind,loadThreeAsset('quaternius:ultimate-animated-character:'+kind,{GLTFLoader}));
+ const a=await actorTemplates.get(kind);
+ // Clone skeletons as well as meshes; each actor retains independent pose and mixer.
+ const asset=normalized({...a,object:cloneSkeleton(a.object)},height);
  // Keep Quaternius' real elf mesh, skeleton and animations; recolour costume materials.
   if(kind==='Elf')asset.traverse(n=>{
    if(!n.isMesh)return;
@@ -1386,7 +1408,8 @@ window.addEventListener('blur',()=>{keys.clear();touchSprint=false;joyPointer=nu
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.mode==='running')pause();});
 let cameraReady=false;
 function tick(){
- requestAnimationFrame(tick);
+ if(villageDisposed)return;
+ villageFrame=requestAnimationFrame(tick);
  const dt=Math.min(clock.getDelta(),.045);
  if(state.mode==='running'){
   state.elapsed+=dt;
@@ -1533,7 +1556,6 @@ async function populateReindeer(){
 }
 async function boot(){
  $('startBtn').disabled=true;$('startBtn').textContent='LOADING CHRISTMAS ARTWORK...';
- tick();
  try{
   const actorNames=['Elf','Elf','Elf','Elf','Elf'];
   const actorPromises=actorNames.map((name,i)=>loadActor(name,
@@ -1556,14 +1578,17 @@ async function boot(){
   buildSecretWorkshop();buildCottageInterior();
   $('secretsCount').textContent=discovered.size;
   populateReindeer();
+  if(villageDisposed)return;
+  // Avoid continuous GPU work during asset loading; only reveal after first real render.
+  tick();
   ready=true;
   $('startBtn').disabled=false;$('startBtn').textContent='RESCUE CHRISTMAS';
   $('challengeBtn').disabled=false;if(managed)$('challengeBtn').hidden=true;
   $('loading').textContent='Ready to play.';
  }catch(err){
   console.error('Christmas Village artwork failed:',err);
-  $('loading').textContent='A required 3D artwork asset could not load. Refresh to try again.';
-  $('startBtn').disabled=true;$('startBtn').textContent='ARTWORK NOT READY';
+  villageLoadError('The Christmas village artwork could not load. Check your connection and retry.');
+  releaseVillageRenderer();
  }
 }
 boot();
