@@ -2848,6 +2848,7 @@ function displayVillageBreakdown(box,details){
 function displayRaceResults(r,score,details){
  clearSharedRaceHeader();setInvadersRaceHeader(false);
  $("raceDialog").classList.add("results-active");$("raceDialog").classList.remove("potion-race");$("raceResults").dataset.mode=r.mode;$("raceResults").dataset.game=r.game.key;
+ const report=$("humbugResultReport"),resultsInner=report.parentElement;if(r.game.key==="christmas-village-hunt")resultsInner.append(report);else resultsInner.prepend(report);
  $("raceResultEmblem").innerHTML=eventGlyph(r.day);
  $("raceTitle").textContent=r.game.name; // Keep the existing raceType and header identity.
  $("raceResultsTitle").textContent=r.game.name;
