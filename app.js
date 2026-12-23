@@ -2814,9 +2814,40 @@ function setRaceResultStatus(status,message){
  $("raceResultStatusIcon").className="elf-icon elf-icon--"+({practice:"practice",preview:"practice",saving:"official-race",saved:"result-recorded",error:"notifications"}[status]||"practice");
  $("raceResultNotice").textContent=message;
 }
+// Day 24 has more metrics than the generic result grid. Group the received
+// values into a compact mission summary and readable points ledger; never
+// recompute or replace the score supplied by the game.
+function displayVillageBreakdown(box,details){
+ if(!details||typeof details!=="object")return;
+ const amount=n=>n.toLocaleString("en-GB",{maximumFractionDigits:3});
+ const valid=n=>Number.isFinite(n)&&n>=0;
+ const section=(heading,kind,rows)=>{
+  if(!rows.length)return;
+  const panel=document.createElement("section"),title=document.createElement("h4"),list=document.createElement("dl");
+  panel.className="village-breakdown-group village-breakdown-"+kind;title.textContent=heading;
+  for(const [label,value,emphasis] of rows){
+   const row=document.createElement("div"),term=document.createElement("dt"),definition=document.createElement("dd");
+   if(emphasis)row.className="village-breakdown-total";term.textContent=label;definition.textContent=value;row.append(term,definition);list.append(row);
+  }
+  panel.append(title,list);box.append(panel);
+ };
+ const progress=[];
+ for(const [key,label,suffix] of [["sleighGifts","Sleigh delivery"," / 12"],["trees","Cottages delivered"," / 7"],["gifts","Presents recovered"," / 19"],["carried","Undelivered presents",""],["secondsRemaining","Time remaining"," s"],["lives","Hearts left",""]]){
+  if(valid(details[key]))progress.push([label,amount(details[key])+suffix]);
+ }
+ if(["easy","medium","hard"].includes(details.difficulty))progress.push(["Difficulty",({easy:"Easy",medium:"Medium",hard:"Difficult"})[details.difficulty]]);
+ section("Village progress","progress",progress);
+ const points=[];
+ for(const [key,label] of [["pickupPoints","Present pickups"],["sleighPoints","Sleigh deliveries"],["cottagePoints","Cottage deliveries"],["deliveryTimePoints","Delivery time bonus"],["allCottagesPoints","All cottages bonus"],["completionPoints","Completion bonus"],["heartPoints","Remaining hearts bonus"]]){
+  const n=details[key];if(valid(n))points.push([label,amount(n)+(n===1?" pt":" pts")]);
+ }
+ if(valid(details.baseScore))points.push(["Base points",amount(details.baseScore)+(details.baseScore===1?" pt":" pts"),true]);
+ if(valid(details.multiplier))points.push(["Difficulty multiplier","×"+amount(details.multiplier),true]);
+ section("How you earned your points","points",points);
+}
 function displayRaceResults(r,score,details){
  clearSharedRaceHeader();setInvadersRaceHeader(false);
- $("raceDialog").classList.add("results-active");$("raceDialog").classList.remove("potion-race");$("raceResults").dataset.mode=r.mode;
+ $("raceDialog").classList.add("results-active");$("raceDialog").classList.remove("potion-race");$("raceResults").dataset.mode=r.mode;$("raceResults").dataset.game=r.game.key;
  $("raceResultEmblem").innerHTML=eventGlyph(r.day);
  $("raceTitle").textContent=r.game.name; // Keep the existing raceType and header identity.
  $("raceResultsTitle").textContent=r.game.name;
@@ -2839,12 +2870,12 @@ function displayRaceResults(r,score,details){
   "shift-in-maze":[["relics","Treasures found",""],["target","Treasures required",""],["won","Won",""],["turns","Turns taken",""],["skipped","Turns skipped",""]],
   "snow-shoveller":[["cleared","Snow cleared","%"],["elapsed","Time"," s"],["helpers","Helpers rescued"," / 5"]],
   "snowball-knockdown":[["rounds","Rounds cleared",""],["reached","Round reached",""],["finalCans","Final-round cans knocked down",""],["finalTotal","Final-round total cans",""],["cans","Total cans knocked down",""],["throws","Snowballs thrown",""]],
-  "ice-links":[["puzzles","Puzzles",""],["completed","Completed",""]],
-  "christmas-village-hunt":[["sleighGifts","Sleigh deliveries"," / 12"],["trees","Cottages delivered"," / 7"],["gifts","Presents recovered"," / 19"],["carried","Undelivered presents",""],["secondsRemaining","Time remaining"," s"],["lives","Hearts left",""],["pickupPoints","Pickup base points"," pts"],["sleighPoints","Sleigh base points"," pts"],["cottagePoints","Cottage base points"," pts"],["deliveryTimePoints","Delivery time bonus"," pts"],["allCottagesPoints","All cottages bonus"," pts"],["completionPoints","Completion bonus"," pts"],["heartPoints","Remaining hearts bonus"," pts"]]
+  "ice-links":[["puzzles","Puzzles",""],["completed","Completed",""]]
  };
  const provisionalUnits={};
  if(workshop&&provisionalUnits[r.game.key])$("raceResultUnit").textContent=provisionalUnits[r.game.key];
- if(details&&typeof details==="object"){
+ if(r.game.key==="christmas-village-hunt")displayVillageBreakdown(box,details);
+ else if(details&&typeof details==="object"){
  if(r.game.key==="santas-sorting-shift"&&["time","miss","wrong"].includes(details.endReason)){const item=document.createElement("div"),l=document.createElement("small"),v=document.createElement("strong");l.textContent="Event ended";v.textContent=({time:"Two minutes complete",miss:"All hearts lost · missed parcel",wrong:"All hearts lost · wrong bay"})[details.endReason];item.append(l,v);box.append(item);}
  if(r.game.key==="christmas-potion-sort"){
   const {potions,levels,unusedMoves}=details;
