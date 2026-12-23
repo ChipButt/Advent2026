@@ -230,6 +230,32 @@ header.hud[aria-hidden="true"]~#toast.visible{transform:none}
 @media(max-width:650px) and (orientation:portrait){.controls{padding-left:max(17px,env(safe-area-inset-left));padding-right:max(13px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 20px)}.joy{width:clamp(106px,32vw,128px);height:clamp(106px,32vw,128px)}.buttons{gap:10px;align-items:center}#runBtn{width:65px;height:65px}#jumpBtn{width:78px;height:78px}}
 @media(max-width:335px) and (orientation:portrait){.joy{width:106px;height:106px}#runBtn{width:60px;height:60px}#jumpBtn{width:71px;height:71px}.buttons{gap:8px}}
 #runBtn[aria-pressed="true"]{outline:3px solid #f5db8f;filter:brightness(1.28)}
+/* Final day expanded map and carried-present count. */
+.sidehud{width:clamp(108px,32vw,138px);background:#17343fe8;border:1px solid #e1c481;border-radius:12px;padding:5px;box-shadow:0 4px 12px #14303b6b;right:8px}
+.map-title{font-size:9px;font-weight:900;letter-spacing:.08em;text-align:center;color:#ffe5a5;line-height:14px}
+.sidehud .mini{width:100%;aspect-ratio:1;border-radius:7px;border:1px solid #c9e2dd;overflow:hidden;box-shadow:none}
+.map-key{display:grid;grid-template-columns:1fr 1fr;gap:4px 2px;padding:5px 1px 0;font-size:8px;font-weight:800;color:#fff8ec;line-height:1.1}
+.map-key span{display:flex;gap:4px;align-items:center;white-space:nowrap}.map-key i{display:inline-block;width:7px;height:7px;flex:none;border:1px solid #fff}
+.map-key .key-sleigh{border-radius:50%;background:#17694e}.map-key .key-gift{background:linear-gradient(90deg,#bd3f42 42%,#ffdc7f 42% 58%,#bd3f42 58%)}.map-key .key-foe{background:#923d6b;transform:rotate(45deg);scale:.8}.map-key .key-home{background:#aa8279;border-radius:1px}
+#carryBadge{position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 95px);z-index:4;pointer-events:none;display:flex;gap:8px;align-items:center;padding:6px 11px;background:linear-gradient(145deg,#183d46f5,#102b38ed);border:1px solid #d8c184;border-radius:14px;box-shadow:0 4px 0 #102c396d,0 6px 12px #142f4170;color:#fff5dc}
+#carryBadge[hidden]{display:none}#carryBadge svg{width:34px;height:38px;opacity:.68}#carryBadge.has-gifts svg{opacity:1}#carryBadge small{display:block;font-size:9px;font-weight:900;letter-spacing:.07em;color:#ead49e}#carryBadge strong{font-size:25px;line-height:1.05;font-weight:950;font-variant-numeric:tabular-nums}
+#deliveryReminder{position:absolute;z-index:5;left:10px;top:calc(env(safe-area-inset-top) + 228px);padding:8px 10px;max-width:calc(100% - 155px);border:1px solid #e5c56d;background:#204d3dea;box-shadow:0 3px 12px #18374570;color:#fff4d7;border-radius:11px;pointer-events:none;text-align:left;font-size:12px;font-weight:850;line-height:1.3;opacity:0;transition:opacity .18s}#deliveryReminder.visible{opacity:1}
+header.hud[aria-hidden=true]~#carryBadge{top:calc(env(safe-area-inset-top) + 10px)}
+header.hud[aria-hidden=true]~#danger{top:calc(env(safe-area-inset-top) + 72px);max-width:calc(100% - 154px);white-space:normal}
+header.hud[aria-hidden=true]~#toast{top:calc(env(safe-area-inset-top) + 115px);max-width:calc(100% - 154px)}
+header.hud[aria-hidden=true]~#deliveryReminder{top:calc(env(safe-area-inset-top) + 161px)}
+@media(max-width:335px){.sidehud{padding:4px;width:108px;right:7px}.map-key{font-size:7.5px}#carryBadge{padding:5px 8px}#carryBadge strong{font-size:22px}#carryBadge svg{width:28px;height:32px}#deliveryReminder,header.hud[aria-hidden=true]~#toast,header.hud[aria-hidden=true]~#danger{max-width:calc(100% - 130px)}}
+@media(max-height:475px) and (orientation:landscape){.sidehud{width:94px}.map-key{font-size:7px}}
+/* Reachable, clearly metered sprint and jump controls. */
+#runBtn{width:78px;height:78px;padding:5px 4px 13px;gap:1px}
+#runBtn .control-icon{width:25px;height:25px}
+#runBtn .control-label{font-size:10px}
+#runBtn .stamina-value{font-size:11px;font-weight:950;line-height:1;letter-spacing:.01em;color:#fffbe4;font-variant-numeric:tabular-nums}
+#runBtn .sprint-meter{bottom:5px;left:9%;width:82%;height:8px;background:#102c35;border:1px solid #e5e8c7a0;box-shadow:inset 0 1px 2px #0005}
+#runBtn .sprint-meter i{background:#c4f2b1;box-shadow:0 0 5px #ddf8bc70}
+#jumpBtn{width:88px;height:88px}
+@media(max-width:335px) and (orientation:portrait){#runBtn{width:68px;height:68px;padding-bottom:12px}#runBtn .control-icon{width:21px;height:21px}#runBtn .control-label{font-size:9px}#runBtn .stamina-value{font-size:10px}#jumpBtn{width:78px;height:78px}#jumpBtn .control-icon{width:32px;height:32px}}
+@media(max-height:475px) and (orientation:landscape){#runBtn{width:67px;height:67px;padding-bottom:11px}#runBtn .control-icon{width:20px;height:20px}#jumpBtn{width:78px;height:78px}}
 </style><script src="../shared/instruction-demo.js?v=w11-0"></script><script src="../shared/elf-race-sound.js?v=1"></script></head>
 <body><main id="game">
 <canvas id="world" aria-label="Third-person Christmas village exploration and gift collecting game"></canvas>
@@ -244,12 +270,13 @@ header.hud[aria-hidden="true"]~#toast.visible{transform:none}
 <button class="hbtn" id="pauseBtn" title="Pause" aria-label="Pause">Ⅱ</button>
 </header>
 <div id="combo">RECOVER THE STOLEN PRESENTS</div><div id="missionTrack" class="mission-track"><i id="missionFill"></i></div><div id="secretsBadge">DISCOVERIES <b id="secretsCount">0</b>/5</div>
-<div class="sidehud"><div class="mini"><canvas id="map" width="160" height="160" aria-label="Village minimap showing gifts and monsters"></canvas></div></div>
+<div class="sidehud" aria-label="Village map"><div class="map-title">VILLAGE MAP</div><div class="mini"><canvas id="map" width="256" height="256" aria-label="Map: green sleigh, red presents, purple mischief elves, blue player arrow"></canvas></div><div class="map-key"><span><i class="key-sleigh"></i>Sleigh</span><span><i class="key-gift"></i>Present</span><span><i class="key-foe"></i>Mischief</span><span><i class="key-home"></i>Cottage</span></div></div>
+<div id="carryBadge" hidden aria-label="Presents carried"><svg viewBox="0 0 44 48" aria-hidden="true"><defs><linearGradient id="bagBody" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ce5555"/><stop offset="1" stop-color="#7a2539"/></linearGradient></defs><path d="M17 12 11 4Q22 1 33 4L27 12Q35 17 40 31Q44 46 22 46Q0 46 4 31Q9 17 17 12Z" fill="url(#bagBody)" stroke="#ffd78b" stroke-width="2"/><path d="M14 12Q22 15 30 12M18 16Q20 27 13 34" fill="none" stroke="#ffd78b" stroke-width="2.6" stroke-linecap="round"/><path d="M21 24v17M12 32h18" stroke="#ffcf78" stroke-width="2" opacity=".9"/></svg><div><small>CARRYING</small><strong id="carryBadgeNumber">0</strong></div></div><div id="deliveryReminder" role="status"></div>
 <div id="threatEdges" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="danger" role="status"></div><div id="toast" role="status"></div>
 <div class="controls">
 <div id="joystick" class="joy" aria-label="Move the character"><svg class="joy-guides" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 7l-4 6h8zM7 50l6-4v8zM93 50l-6-4v8zM50 93l-4-6h8z" fill="currentColor"/><path d="M50 18v5m0 54v5M18 50h5m54 0h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><div id="knob" class="knob"></div></div>
 <div class="buttons">
-<button class="action" id="runBtn" aria-label="Tap to toggle sprint on touch screens; hold on desktop" aria-pressed="false"><span class="control-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l10 10L7 26M18 6l10 10-10 10"/><path d="M2 12h4m-4 8h4" stroke-width="2.3"/></svg></span><span class="control-label">SPRINT</span><span class="desktop-key">SHIFT</span><span class="sprint-meter"><i id="staminaFill"></i></span></button>
+<button class="action" id="runBtn" aria-label="Tap to toggle sprint on touch screens; hold on desktop" aria-pressed="false"><span class="control-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l10 10L7 26M18 6l10 10-10 10"/><path d="M2 12h4m-4 8h4" stroke-width="2.3"/></svg></span><span class="control-label">SPRINT</span><span class="desktop-key">SHIFT</span><span id="staminaValue" class="stamina-value">100%</span><span class="sprint-meter"><i id="staminaFill"></i></span></button>
 <button class="action" id="jumpBtn" aria-label="Jump"><span class="control-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 24V4M7 13l9-9 9 9"/><path d="M5 28h22" stroke-width="2.8"/><path d="M5 23h5m12 0h5" stroke-width="2"/></svg></span><span class="control-label">JUMP</span><span class="desktop-key">SPACE</span></button>
 
 </div></div>
@@ -257,7 +284,7 @@ header.hud[aria-hidden="true"]~#toast.visible{transform:none}
 <section id="startOverlay" class="overlay"><div class="panel">
 <div class="eyebrow">SANTA’S RESCUE MISSION</div>
 <h1 class="title">CHRISTMAS<br><em>VILLAGE HUNT</em></h1>
-<p><strong>Main mission:</strong> Fill Santa’s sleigh with 12 stolen presents. Find presents for 10 base points each. Return to the safe platform often: each of the first 12 sleigh deliveries adds 20 plus one point per whole second left. Fill the sleigh for a 350-point completion bonus.</p>
+<p><strong>Main mission:</strong> Fill Santa’s sleigh with 12 stolen presents. Find presents for 10 base points each. Return to the safe platform often: each of the first 12 sleigh deliveries adds 20 plus one point per whole second left. Fill the sleigh for a 350-point completion bonus. Finish with at least one delivery to earn 50 base points per remaining heart.</p>
 <div class="decor"><span>12 presents</span><span>3 hearts</span><span>4 minutes</span></div>
 <p><strong>Optional bonus mission:</strong> Each cottage accepts one present and adds 50 plus one point per whole second left. Completing all seven cottages adds another 100. Mischief elves can trap you inside, so pick your moment wisely.</p><div id="difficultySetup"><label for="elfDifficulty">Mischief elves</label><select id="elfDifficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Difficult</option></select></div>
 <button class="primary" id="startBtn" disabled>LOADING CHRISTMAS ARTWORK...</button>
