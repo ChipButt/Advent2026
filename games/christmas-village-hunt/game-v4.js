@@ -80,6 +80,7 @@ const platforms=[], missionSites=[
 ];
 const targetCount=12,deckHeight=.68;
 const launch=new URLSearchParams(location.search), managed=launch.get('elfManaged')==='1';
+const officialManaged=managed&&launch.get('elfMode')==='official';let officialRunStarted=false;
 const villageProfiles=[
  {id:'lantern-square',name:'Lantern Square',dock:0,hill:0,roof:0,seed:1741,roads:[[0,0,8,69],[0,0,69,8],[-18,0,5,68],[18,0,5,68],[0,-18,70,5],[0,18,70,5]]},
  {id:'frostpine-lanes',name:'Frostpine Lanes',dock:2,hill:1,roof:1,seed:7823,roads:[[-11,0,6,69],[11,0,6,69],[0,-10,69,5],[0,10,69,5],[0,0,4,69]]},
@@ -1093,6 +1094,8 @@ function varyVillage(){
  }
 }
 function resetRun(chosenMode=state.playMode){
+ if(officialManaged&&officialRunStarted)return;
+ if(officialManaged){officialRunStarted=true;$('restartBtn').hidden=true;$('retryBtn').hidden=true;}
  state.playMode=managed?'challenge':typeof chosenMode==='string'?chosenMode:state.playMode;
  state.house=null;state.houseCount=0;state.sleighGifts=0;state.carried=[];clearGiftFlights();
  state.difficulty=validDifficulty(managed?launch.get('difficulty'):$('elfDifficulty').value);
