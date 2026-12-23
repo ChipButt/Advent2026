@@ -156,6 +156,7 @@ const ELF_DIFFICULTY={
 const validDifficulty=v=>Object.hasOwn(ELF_DIFFICULTY,v)?v:'medium';
 const elfDifficulty=()=>ELF_DIFFICULTY[state.difficulty||'medium'];
 const carriedCount=()=>state.carried.length;
+function deliveryTimeBonus(seconds){return Math.floor(Math.max(0,Math.min(240,seconds)));}
 function awardPoints(points){
  const old=state.score;state.baseScore+=points;
  state.score=Math.round(state.baseScore*(state.playMode==='challenge'?elfDifficulty().multiplier:1));
@@ -178,19 +179,19 @@ function deliver(){
  if(state.mode!=='running'||state.playMode!=='challenge'||!atSleigh())return;
  const load=state.carried.splice(0);
  if(load.length){
-  let points=0;
+  let points=0;const timePoints=deliveryTimeBonus(state.time);
   for(const [n,gift] of load.entries()){
    const slot=state.sleighGifts++;
    const [x,z]=dockWorld((slot%3-1)*.64,25.12+(Math.floor(slot/3)%2)*.93),y=deckHeight+.89+Math.floor(slot/6)*.57;
    flyGift(gift.i,{x,y,z},n*.10,null,true);
-   if(slot<targetCount)points+=300;
+   if(slot<targetCount){points+=20+timePoints;state.deliveryTimePoints+=timePoints;}
   }
   const earned=awardPoints(points);window.ElfRaceAudio?.cue("good");
   toast(load.length+' PRESENT'+(load.length===1?'':'S')+' LOADED!'+(earned?' +'+earned:''),1.5);
   updateHud();
  }
  if(state.sleighGifts>=targetCount){
-  state.delivered=true;awardPoints(750+Math.floor(state.time*3)+state.lives*100);
+  state.delivered=true;awardPoints(COMPLETION_BONUS);
   state.mode='unloading';state.unloadHold=.38;keys.clear();joyX=joyY=0;touchSprint=false;
   updateHud();
  }
@@ -270,7 +271,7 @@ function buildRescueTerrain(){
 }
 const workshopGifts=[],bonusGifts=[],mysteryLights=[];
 let secretRoom=null;
-const HOUSE_BONUS=200,ALL_BONUS=400,TREE_Z=-1.55,DOOR_HALF=1.03;
+const HOUSE_BONUS=50,ALL_BONUS=100,COMPLETION_BONUS=350,TREE_Z=-1.55,DOOR_HALF=1.03;
 const mysteryKey='gamebox.christmasVillage.discoveries.v3';
 let discovered=new Set();
 try{discovered=new Set(JSON.parse(localStorage.getItem(mysteryKey)||'[]'));}catch{}
@@ -297,7 +298,7 @@ const translucentHouses=[];
 let hero=null,ready=false,lookPointer=null,joyPointer=null,toastSecs=0,lastMap=0;
 let canvasYaw=0,joyX=0,joyY=0,keySprint=false,touchSprint=false;
 const keys=new Set();
-const state={mode:'menu',time:240,activeElapsed:0,elapsed:0,score:0,baseScore:0,gifts:0,carried:[],sleighGifts:0,difficulty:validDifficulty(launch.get('difficulty')),lives:3,stamina:100,
+const state={mode:'menu',time:240,activeElapsed:0,elapsed:0,score:0,baseScore:0,deliveryTimePoints:0,gifts:0,carried:[],sleighGifts:0,difficulty:validDifficulty(launch.get('difficulty')),lives:3,stamina:100,
  invulnerable:0,jump:0,jumpVel:0,near:null,chase:false,hitTime:0,deathTime:0,chain:0,lastPickup:-50,
  playMode:'challenge',insideSecret:false,house:null,houseCount:0,houseThreatAt:0,nearSecret:null,freezeUntil:0,hiddenUntil:0,nextSurprise:55};
 const bestKey='gamebox.christmasVillageGiftHunt.rescue.v7';
@@ -869,7 +870,8 @@ function placeCottageGift(){
  b.delivered=true;state.houseCount++;b.ring.material.color.set('#95e4a8');
  const p=housePoint(b,.78,TREE_Z+.58);
  flyGift(gift.i,{x:p.x,y:.03,z:p.z},0,()=>{b.gift.visible=true;},false);
- const points=HOUSE_BONUS+(state.houseCount===buildings.length?ALL_BONUS:0);
+ const timePoints=deliveryTimeBonus(state.time);state.deliveryTimePoints+=timePoints;
+ const points=HOUSE_BONUS+timePoints+(state.houseCount===buildings.length?ALL_BONUS:0);
  const earned=awardPoints(points);window.ElfRaceAudio?.cue("good");
  toast('TREE DELIVERED! +'+earned,1.8);updateHud();
 }
@@ -1022,10 +1024,10 @@ function collect(g=state.near){
  state.lastPickup=state.elapsed;
  state.gifts++;
  const chase=state.chase?15:0,streak=(state.chain-1)*10,rare=g.i%5===0?45:0;
- const earned=state.playMode==='challenge'?100+(g.y>=4?80:g.y>0?40:0):60+chase+streak+rare;
+ const earned=state.playMode==='challenge'?10:60+chase+streak+rare;
  if(state.playMode==='challenge'){
   state.carried.push({i:g.i});
-  toast('PRESENT COLLECTED',.95);
+  const pickup=awardPoints(earned);toast('PRESENT COLLECTED! +'+pickup,.95);
   if(state.sleighGifts+carriedCount()>=targetCount)toast('ENOUGH PRESENTS! RETURN TO SANTA’S SLEIGH',2.2);
  }else{awardPoints(earned);toast('PRESENT SAVED! +'+earned,1.35);}
  window.ElfRaceAudio?.cue("good");pickupSparkles(g.x,g.z,g.y||0);
@@ -1036,8 +1038,8 @@ function finishRun(reason){
  if(state.mode==='ended')return;
  state.mode='ended';
  $('endTitle').textContent=reason==='delivered'?'CHRISTMAS IS SAVED!':reason==='caught'?'THE MISCHIEF ELVES GOT YOU':'THE BELLS HAVE RUNG';
- $('endDetail').textContent=reason==='delivered'?'Santa’s sleigh is full! Completion, time and remaining hearts bonus awarded.':reason==='caught'?'You ran out of hearts before filling the sleigh.':'Time ran out before the sleigh was full.';
- $('finalDelivery').textContent=state.sleighGifts+' to the sleigh · '+state.houseCount+' under trees';
+ $('endDetail').textContent=reason==='delivered'?'Santa’s sleigh is full! Completion bonus awarded.':reason==='caught'?'You ran out of hearts before filling the sleigh.':'Time ran out before the sleigh was full.';
+ $('finalDelivery').textContent=Math.min(state.sleighGifts,targetCount)+' to the sleigh · '+state.houseCount+' under trees';
  $('finalTime').textContent=Math.ceil(state.time)+'s remaining · '+state.lives+' hearts left';
  $('finalScore').textContent=state.score.toLocaleString('en-GB');
  $('finalGifts').textContent=state.gifts;
@@ -1050,7 +1052,7 @@ function finishRun(reason){
  $('best').textContent=best.toLocaleString('en-GB');
  $('introBest').textContent=best.toLocaleString('en-GB');
  $('endOverlay').classList.remove('hidden');
-{const launch=new URLSearchParams(location.search);if((state.playMode==='challenge')&&launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"christmas-village-hunt",attemptId:launch.get("elfAttempt"),score:Number(state.score),details:{gifts:state.gifts,target:targetCount,delivered:!!state.delivered,secondsRemaining:Math.ceil(state.time),lives:state.lives,trees:state.houseCount,sleighGifts:state.sleighGifts||0,village:profile.id,carried:carriedCount(),difficulty:state.difficulty,baseScore:state.baseScore,multiplier:elfDifficulty().multiplier}},location.origin);}
+{const launch=new URLSearchParams(location.search);if((state.playMode==='challenge')&&launch.get("elfManaged")==="1"&&launch.get("elfDemo")!=="1"&&window.parent!==window)window.parent.postMessage({type:"elflympics-finish",version:1,game:"christmas-village-hunt",attemptId:launch.get("elfAttempt"),score:Number(state.score),details:{gifts:state.gifts,target:targetCount,delivered:!!state.delivered,secondsRemaining:Math.ceil(state.time),lives:state.lives,trees:state.houseCount,sleighGifts:Math.min(state.sleighGifts,targetCount),village:profile.id,carried:carriedCount(),difficulty:state.difficulty,baseScore:state.baseScore,multiplier:elfDifficulty().multiplier,pickupPoints:state.gifts*10,sleighPoints:Math.min(state.sleighGifts,targetCount)*20,cottagePoints:state.houseCount*HOUSE_BONUS,deliveryTimePoints:state.deliveryTimePoints,allCottagesPoints:state.houseCount===buildings.length?ALL_BONUS:0,completionPoints:state.delivered?COMPLETION_BONUS:0}},location.origin);}
 
 }
 function endRun(reason){
@@ -1100,7 +1102,7 @@ function resetRun(chosenMode=state.playMode){
  state.house=null;state.houseCount=0;state.sleighGifts=0;state.carried=[];clearGiftFlights();
  state.difficulty=validDifficulty(managed?launch.get('difficulty'):$('elfDifficulty').value);
  for(const b of buildings){b.delivered=false;b.door.rotation.y=0;if(b.gift)b.gift.visible=false;if(b.ring)b.ring.material.color.set('#ffdc78');}
- state.mode='running';state.time=240;state.activeElapsed=0;state.elapsed=0;state.score=0;state.baseScore=0;state.gifts=0;state.lives=3;
+ state.mode='running';state.time=240;state.activeElapsed=0;state.elapsed=0;state.score=0;state.baseScore=0;state.deliveryTimePoints=0;state.gifts=0;state.lives=3;
  state.stamina=100;state.invulnerable=0;state.jump=0;state.jumpVel=0;state.grounded=true;state.delivered=false;keys.clear();joyX=joyY=0;touchSprint=false;
  state.near=null;state.nearSecret=null;state.lastAutoSecret=null;state.chase=false;state.hitTime=0;state.deathTime=0;state.chain=0;state.lastPickup=-50;
  state.freezeUntil=0;state.hiddenUntil=0;state.nextSurprise=44+Math.random()*27;state.insideSecret=false;
@@ -1599,4 +1601,4 @@ async function boot(){
  }
 }
 boot();
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startBtn");await d.wait(180);const joy=document.getElementById("joystick"),p=(x,y)=>d.at(x,y,1,1,joy),world=(x,y)=>d.at(x,y,1,1,canvas);await d.say("Push the joystick upwards to walk forwards.",joy);await d.press(joy,700,p(.5,.1));await d.say("Push it left to walk left.",p(.1,.5));await d.press(joy,450,p(.1,.5));await d.say("Push it right to walk right.",p(.9,.5));await d.press(joy,450,p(.9,.5));await d.say("Push it down to walk backwards.",p(.5,.9));await d.press(joy,450,p(.5,.9));await d.say("Drag across the scene to turn and look around.",world(.7,.55));await d.gesture(canvas,world(.7,.55),world(.3,.55),450);await d.say("Tap Jump to leap.", "#jumpBtn");await d.tapAction("#jumpBtn",()=>document.getElementById("jumpBtn").click());await d.wait(700);await d.say("Your main mission is to fill Santa’s sleigh with twelve presents. You can return to the sleigh whenever you have presents to unload.",canvas);await d.wait(500);await d.say("Return to the raised sleigh platform to unload automatically. Mischief elves cannot attack you there.",canvas);await d.say("Optional bonus: leave extra presents under cottage trees for more points. You do not need to visit any cottages. Elves can trap you inside, so pick your moment wisely.",canvas);});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startBtn");await d.wait(180);const joy=document.getElementById("joystick"),p=(x,y)=>d.at(x,y,1,1,joy),world=(x,y)=>d.at(x,y,1,1,canvas);await d.say("Push the joystick upwards to walk forwards.",joy);await d.press(joy,700,p(.5,.1));await d.say("Push it left to walk left.",p(.1,.5));await d.press(joy,450,p(.1,.5));await d.say("Push it right to walk right.",p(.9,.5));await d.press(joy,450,p(.9,.5));await d.say("Push it down to walk backwards.",p(.5,.9));await d.press(joy,450,p(.5,.9));await d.say("Drag across the scene to turn and look around.",world(.7,.55));await d.gesture(canvas,world(.7,.55),world(.3,.55),450);await d.say("Tap Jump to leap.", "#jumpBtn");await d.tapAction("#jumpBtn",()=>document.getElementById("jumpBtn").click());await d.wait(700);await d.say("Find presents for 10 base points each. Santa’s sleigh needs twelve; each credited sleigh delivery earns 20 plus one point for each whole second left. Return often.",canvas);await d.wait(500);await d.say("Return to the raised sleigh platform to unload automatically. Mischief elves cannot attack you there.",canvas);await d.say("Optional bonus: every cottage delivery earns 50 plus one point for each whole second left. Each cottage accepts one present. You do not need to visit any cottages. Elves can trap you inside, so pick your moment wisely.",canvas);});
