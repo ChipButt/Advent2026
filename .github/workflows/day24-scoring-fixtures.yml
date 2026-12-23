@@ -1,0 +1,19 @@
+name: Day 24 scoring fixtures (isolated candidate)
+on:
+  push:
+    branches: [hotfix/day24-finale-scoring-20261223]
+permissions:
+  contents: read
+jobs:
+  scores:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: |
+          node --check app.js
+          node --input-type=module --check < games/christmas-village-hunt/game-v4.js
+          node tests/day24-scoring-fixtures.mjs
