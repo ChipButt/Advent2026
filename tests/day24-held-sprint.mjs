@@ -10,7 +10,7 @@ try {
  const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
  const testProbe=`
  window.__sprintProbe=()=>({mode:state.mode,elapsed:state.elapsed,stamina:state.stamina,joyPointer,sprintPointer,touchSprint,joyX,joyY,position:hero?.group.position.toArray(),pressed:runBtn.getAttribute('aria-pressed'),sprinting:runBtn.classList.contains('sprinting'),keyShift:keys.has('ShiftLeft')||keys.has('ShiftRight'),grounded:state.grounded});
- window.__sprintSetup=()=>{hero.group.position.set(0,0,7);canvasYaw=0;};
+ window.__sprintSetup=()=>{for(let z=10;z<=23;z+=1)for(let x=-22;x<=22;x+=1){if(foes.some(f=>Math.hypot(f.group.position.x-x,f.group.position.z-z)<10))continue;let clear=true;for(let t=0;t<=10;t+=.25){for(const dx of [-.3,0,.3])if(buildingAt(x+dx,z-t)||!canWalk(x+dx,z-t,.38,0)||groundAt(x+dx,z-t,0)>.05){clear=false;break;}if(!clear)break;}if(clear){hero.group.position.set(x,0,z);canvasYaw=0;state.grounded=true;state.jumpVel=0;return [x,z];}}throw Error('No clear test lane in this practice map');};
  `;
  await page.route('**/game-v4.js?*',r=>r.fulfill({contentType:'text/javascript',body:source+testProbe}));
  await page.goto(origin+'/games/christmas-village-hunt/v4.html?elfMode=practice&elfManaged=1&elfRaceDate=2026-12-24&difficulty=easy',{waitUntil:'domcontentloaded'});
@@ -18,7 +18,7 @@ try {
  await page.waitForFunction(()=>!document.getElementById('startBtn').disabled,{},{timeout:90000});
  await page.locator('#startBtn').tap();
  await page.waitForFunction(()=>window.__sprintProbe?.().mode==='running');
- await page.evaluate(()=>window.__sprintSetup());
+ console.log('clear lane',await page.evaluate(()=>window.__sprintSetup()));
  const session=await ctx.newCDPSession(page);
  const joy=await page.locator('#joystick').boundingBox(),run=await page.locator('#runBtn').boundingBox(),jump=await page.locator('#jumpBtn').boundingBox();
  const j={x:Math.round(joy.x+joy.width/2),y:Math.round(joy.y+joy.height*.17),id:11};
