@@ -1728,7 +1728,7 @@ boot();
 if(window.ElfDemo)window.ElfDemo.run(async d=>{
  await d.click("#startBtn");await d.wait(180);
  const joy=$('joystick'),p=(x,y)=>d.at(x,y,1,1,joy),world=(x,y)=>d.at(x,y,1,1,canvas);
- await d.say("Your mission: find the 19 stolen presents and deliver 12 to Santa’s sleigh. You have four minutes and three hearts.",'#gifts');
+ await d.say("There are 19 stolen presents around the village. Deliver 12 to Santa’s sleigh in four minutes. You have three hearts.",'#gifts');
  await d.say("The village map shows red presents, purple mischief elves, the green sleigh, cottages and your blue arrow.",'.sidehud');
  await d.say("Push the joystick forwards to walk. Move it in any direction to steer.",joy);await d.press(joy,700,p(.5,.1));
  await d.say("Push left or right to change direction.",p(.1,.5));await d.press(joy,450,p(.1,.5));await d.press(joy,450,p(.9,.5));
