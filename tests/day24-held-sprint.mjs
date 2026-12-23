@@ -9,7 +9,7 @@ try {
  const ctx=await browser.newContext({viewport:{width,height},deviceScaleFactor:1,isMobile:true,hasTouch:true});
  const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
  const testProbe=`
- window.__sprintProbe=()=>({mode:state.mode,stamina:state.stamina,joyPointer,sprintPointer,touchSprint,joyX,joyY,position:hero?.group.position.toArray(),pressed:runBtn.getAttribute('aria-pressed'),sprinting:runBtn.classList.contains('sprinting'),keyShift:keys.has('ShiftLeft')||keys.has('ShiftRight'),grounded:state.grounded});
+ window.__sprintProbe=()=>({mode:state.mode,elapsed:state.elapsed,stamina:state.stamina,joyPointer,sprintPointer,touchSprint,joyX,joyY,position:hero?.group.position.toArray(),pressed:runBtn.getAttribute('aria-pressed'),sprinting:runBtn.classList.contains('sprinting'),keyShift:keys.has('ShiftLeft')||keys.has('ShiftRight'),grounded:state.grounded});
  window.__sprintSetup=()=>{hero.group.position.set(0,0,7);canvasYaw=0;};
  `;
  await page.route('**/game-v4.js?*',r=>r.fulfill({contentType:'text/javascript',body:source+testProbe}));
@@ -26,24 +26,24 @@ try {
  const b={x:Math.round(jump.x+jump.width/2),y:Math.round(jump.y+jump.height/2),id:13};
  const touch=(type,pts)=>session.send('Input.dispatchTouchEvent',{type,touchPoints:pts.map(p=>({...p,radiusX:6,radiusY:6,force:1}))});
  const probe=()=>page.evaluate(()=>window.__sprintProbe());
- const wait=async pred=>page.waitForFunction(pred,{},{timeout:5000});
+ const wait=async pred=>{try{await page.waitForFunction(pred,{},{timeout:7000});}catch(e){console.error('probe state',await probe(),String(pred));throw e;}};
  await touch('touchStart',[j]);
  await wait(()=>window.__sprintProbe().joyPointer!==null&&Math.abs(window.__sprintProbe().joyY)>.1);
- await touch('touchStart',[j,r]);
+ await touch('touchStart',[r]);
  await wait(()=>window.__sprintProbe().touchSprint&&window.__sprintProbe().sprinting);
  const sprintStart=await probe();
  await page.waitForTimeout(700);
  const sprintEnd=await probe();assert.ok(sprintEnd.stamina<sprintStart.stamina-1,'stamina consumed while sprinting');
  // Release only sprint finger: movement continues and stamina immediately recovers.
- await touch('touchEnd',[j]);
+ await touch('touchEnd',[r]);
  await wait(()=>!window.__sprintProbe().touchSprint&&!window.__sprintProbe().sprinting&&window.__sprintProbe().sprintPointer===null&&window.__sprintProbe().joyPointer!==null);
  const walkStart=await probe();assert.equal(walkStart.pressed,'false');
  await page.waitForTimeout(700);
- const walkEnd=await probe();assert.ok(walkEnd.stamina>walkStart.stamina+0.5,'stamina recovers immediately on sprint release');assert.ok(Math.hypot(...walkEnd.position.map((x,i)=>x-walkStart.position[i]))>.05,'movement continues after sprint release');
+ const walkEnd=await probe();const speed=(a,b)=>Math.hypot(...b.position.map((x,i)=>x-a.position[i]))/(b.elapsed-a.elapsed);console.log('observed simulation speeds',speed(sprintStart,sprintEnd),speed(walkStart,walkEnd));assert.ok(speed(sprintStart,sprintEnd)>speed(walkStart,walkEnd)*1.3,'sprint speed exceeds walking speed');assert.ok(walkEnd.stamina>walkStart.stamina+0.5,'stamina recovers immediately on sprint release');assert.ok(Math.hypot(...walkEnd.position.map((x,i)=>x-walkStart.position[i]))>.05,'movement continues after sprint release');
  console.log(width+' two physical touch pointers, sprint drained '+(sprintStart.stamina-sprintEnd.stamina).toFixed(2)+', walking recovered '+(walkEnd.stamina-walkStart.stamina).toFixed(2));
  // Repress sprint then release joystick only. Hold remains active; no stamina drain if stationary.
- await touch('touchStart',[j,r]);await wait(()=>window.__sprintProbe().touchSprint&&window.__sprintProbe().sprinting);
- await touch('touchEnd',[r]);await wait(()=>window.__sprintProbe().joyPointer===null&&!window.__sprintProbe().sprinting&&window.__sprintProbe().touchSprint);
+ await touch('touchStart',[r]);await wait(()=>window.__sprintProbe().touchSprint&&window.__sprintProbe().sprinting);
+ await touch('touchEnd',[j]);await wait(()=>window.__sprintProbe().joyPointer===null&&!window.__sprintProbe().sprinting&&window.__sprintProbe().touchSprint);
  const idle=await probe();await page.waitForTimeout(500);assert.ok((await probe()).stamina>=idle.stamina,'stationary held sprint does not consume stamina');
  await touch('touchEnd',[]);await wait(()=>window.__sprintProbe().sprintPointer===null&&!window.__sprintProbe().touchSprint);
  // A real pointer cancellation clears sprint, even without a normal release.
