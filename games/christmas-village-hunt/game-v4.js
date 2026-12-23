@@ -1722,24 +1722,28 @@ boot();
 if(window.ElfDemo)window.ElfDemo.run(async d=>{
  await d.click("#startBtn");await d.wait(180);
  const joy=$('joystick'),p=(x,y)=>d.at(x,y,1,1,joy),world=(x,y)=>d.at(x,y,1,1,canvas);
- await d.say("Your mission: find the 19 stolen presents and deliver 12 to Santa’s sleigh in four minutes. The run ends when the sleigh is full, time runs out or you lose all three hearts.",'#gifts');
- await d.say("The village map shows red presents, purple mischief elves, the green sleigh, cottage locations and your blue arrow. Practice layouts vary; the official village is the same for every competitor.",'.sidehud');
+ await d.say("Your mission: find the 19 stolen presents and deliver 12 to Santa’s sleigh. You have four minutes and three hearts.",'#gifts');
+ await d.say("The village map shows red presents, purple mischief elves, the green sleigh, cottages and your blue arrow.",'.sidehud');
  await d.say("Push the joystick forwards to walk. Move it in any direction to steer.",joy);await d.press(joy,700,p(.5,.1));
  await d.say("Push left or right to change direction.",p(.1,.5));await d.press(joy,450,p(.1,.5));await d.press(joy,450,p(.9,.5));
  await d.say("Drag across the scene to turn and look around.",world(.7,.55));await d.gesture(canvas,world(.7,.55),world(.3,.55),450);
  await d.say("Tap Jump to leap onto snowy platforms and reach higher presents.",'#jumpBtn');await d.tapAction('#jumpBtn',()=> $('jumpBtn').click());await d.wait(700);
- await d.say("Hold Sprint while moving to run faster. It uses stamina; release to walk and recharge. On a computer, use WASD or arrow keys, Shift and Space.",'#runBtn');await d.press('#runBtn',550);
+ await d.say("Hold Sprint while moving to run faster. It uses stamina; release to walk and recharge.",'#runBtn');await d.press('#runBtn',550);
+ await d.say("On a computer: WASD or arrow keys move, Shift sprints, and Space jumps.",'#runBtn');
  // Show actual collection and delivery mechanics in the isolated tutorial,
  // not a simulated score. Position changes are confined to ElfDemo's demo document.
  const example=gifts.find(g=>g.active&&g.y===0);
  if(example){hero.group.position.set(example.x,example.y,example.z);state.grounded=true;state.jumpVel=0;state.house=null;cameraReady=false;await d.wait(350);}
- await d.say("Presents are collected automatically when you get close. Each unique present earns 10 base points. The Carrying counter shows how many you have yet to deliver.",'#carryBadge');
+ await d.say("Presents are collected automatically when you get close. Each unique gift earns 10 base points. Carrying shows your undelivered gifts.",'#carryBadge');
  if(example&&example.active)collect(example);
- await d.say("Return to Santa’s raised sleigh platform to unload automatically. Each of the first 12 sleigh presents earns 20 points plus one point for every whole second remaining.",'#gifts');
+ await d.say("Santa’s raised sleigh platform unloads automatically. Each of the first 12 sleigh deliveries earns 20 points plus one per whole second left.",'#gifts');
  hero.group.position.set(sleigh.x,deckHeight,sleigh.z);state.house=null;state.grounded=true;state.jumpVel=0;cameraReady=false;deliver();await d.wait(300);
- await d.say("The sleigh platform is safe from attacks. Returning often banks your points sooner. Loading all 12 into Santa’s sleigh completes the game and adds 350 points.",'#gifts');
- await d.say("Cottages are optional. Walk inside with a present to leave one under the tree: 50 points plus one point per whole second remaining. All seven cottages add 100 extra points.",'.sidehud');
- await d.say("Red screen edges warn which direction a nearby mischief elf is coming from. An attack costs one heart; you keep your presents. Three hits end the run. Reindeer can distract chasing elves.",'#hearts');
- await d.say("If you finish or time runs out with at least one delivery, each remaining heart adds 50 points. Easy multiplies base points by 0.8, Medium by 1, and Difficult by 1.3; harder elves are faster and detect you sooner.",'#score');
- await d.say("Aim for a high score: collect gifts, bank them quickly, protect your hearts and complete the sleigh. The final score is rounded after your difficulty multiplier.",'#timer');
+ await d.say("The sleigh platform is safe. Returning often banks points sooner. Filling the sleigh with all 12 ends the game and adds 350 points.",'#gifts');
+ await d.say("Cottages are optional. Each accepts one gift under its tree: 50 points plus one per whole second left. All seven add 100 extra points.",'.sidehud');
+ await d.say("Red screen edges show the direction of nearby mischief elves. Each attack costs one heart; you keep your gifts. Losing all three ends the run.",'#hearts');
+ await d.say("Reindeer can distract chasing elves. The sleigh is safe, but elves may follow you into cottages.",'.sidehud');
+ await d.say("With at least one delivery, finishing the sleigh or reaching the time limit adds 50 points per remaining heart.",'#score');
+ await d.say("Easy multiplies your base score by 0.8, Medium by 1 and Difficult by 1.3. Harder elves run faster and detect you sooner.",'#score');
+ await d.say("Your difficulty multiplier is rounded to the final score. Practice layouts vary; every official attempt uses the same fixed map.",'#score');
+ await d.say("Aim for a high score: collect gifts, bank quickly, protect your hearts and complete Santa’s sleigh!",'#timer');
 });
