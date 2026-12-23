@@ -735,6 +735,37 @@ function makeGift(i){
  }
  return g;
 }
+// Render the genuine red present model into the Carrying badge once, using the
+// existing context. This is decoration only: failure leaves the static fallback.
+function renderCarryGiftIcon(){
+ const targetCanvas=$('carryGiftIcon');if(!targetCanvas)return;
+ const oldTarget=renderer.getRenderTarget(),oldClear=renderer.getClearColor(new THREE.Color()).clone(),oldAlpha=renderer.getClearAlpha();
+ const oldViewport=renderer.getViewport(new THREE.Vector4()).clone(),oldScissor=renderer.getScissor(new THREE.Vector4()).clone(),oldScissorTest=renderer.getScissorTest();
+ const oldAutoClear=renderer.autoClear,oldShadow=renderer.shadowMap.enabled;
+ let target=null,gift=null;
+ try{
+  const size=targetCanvas.width,iconScene=new THREE.Scene(),iconCamera=new THREE.OrthographicCamera(-1.04,1.04,1.04,-1.04,.1,12);
+  gift=makeGift(4);gift.userData.halo.visible=false;iconScene.add(gift);
+  iconScene.add(new THREE.HemisphereLight('#e9fbff','#84a6b0',2.05));
+  const key=new THREE.DirectionalLight('#fff3d6',2.7);key.position.set(-3,5,4);iconScene.add(key);
+  iconCamera.position.set(3,2.75,4);iconCamera.lookAt(0,.72,0);
+  target=new THREE.WebGLRenderTarget(size,size,{depthBuffer:true,stencilBuffer:false});target.texture.colorSpace=THREE.SRGBColorSpace;
+  renderer.shadowMap.enabled=false;renderer.autoClear=true;
+  renderer.setRenderTarget(target);renderer.setScissorTest(false);renderer.setClearColor(0x000000,0);renderer.clear();renderer.render(iconScene,iconCamera);
+  const rgba=new Uint8Array(size*size*4);renderer.readRenderTargetPixels(target,0,0,size,size,rgba);
+  if(!rgba.some((v,i)=>i%4===3&&v>0))return;
+  const context=targetCanvas.getContext('2d'),pixels=context.createImageData(size,size);
+  for(let y=0;y<size;y++)pixels.data.set(rgba.subarray((size-1-y)*size*4,(size-y)*size*4),y*size*4);
+  context.putImageData(pixels,0,0);targetCanvas.hidden=false;$('carryGiftFallback').hidden=true;
+ }catch(err){console.warn('Carrying present icon fallback:',err);}
+ finally{
+  renderer.setRenderTarget(oldTarget);renderer.setViewport(oldViewport);renderer.setScissor(oldScissor);renderer.setScissorTest(oldScissorTest);
+  renderer.setClearColor(oldClear,oldAlpha);renderer.autoClear=oldAutoClear;renderer.shadowMap.enabled=oldShadow;
+  target?.dispose();
+  // Only dispose unique geometry created for this decorative render, never the shared box/materials.
+  gift?.traverse(o=>{if(o.isMesh&&o.geometry!==geometries.box)o.geometry.dispose();});gift?.userData.halo.material.dispose();
+ }
+}
 function localHouse(b,x,z){const dx=x-b.x,dz=z-b.z;return {x:dx*b.dz-dz*b.dx,z:dx*b.dx+dz*b.dz};}
 function housePoint(b,x,z){return {x:b.x+x*b.dz+z*b.dx,z:b.z-x*b.dx+z*b.dz};}
 function buildingAt(x,z){return buildings.find(b=>{const p=localHouse(b,x,z);return Math.abs(p.x)<3.9&&Math.abs(p.z)<3.3;})||null;}
@@ -1673,6 +1704,8 @@ async function boot(){
   $('secretsCount').textContent=discovered.size;
   populateReindeer();
   if(villageDisposed)return;
+  // Reuse the existing context; the decorative icon has a static fallback.
+  if(!villageDisposed){try{renderCarryGiftIcon();}catch(err){console.warn('Carrying icon skipped:',err);}}
   // Avoid continuous GPU work during asset loading; only reveal after first real render.
   tick();
   ready=true;
@@ -1686,4 +1719,27 @@ async function boot(){
  }
 }
 boot();
-if(window.ElfDemo)window.ElfDemo.run(async d=>{await d.click("#startBtn");await d.wait(180);const joy=document.getElementById("joystick"),p=(x,y)=>d.at(x,y,1,1,joy),world=(x,y)=>d.at(x,y,1,1,canvas);await d.say("Push the joystick upwards to walk forwards.",joy);await d.press(joy,700,p(.5,.1));await d.say("Push it left to walk left.",p(.1,.5));await d.press(joy,450,p(.1,.5));await d.say("Push it right to walk right.",p(.9,.5));await d.press(joy,450,p(.9,.5));await d.say("Push it down to walk backwards.",p(.5,.9));await d.press(joy,450,p(.5,.9));await d.say("Drag across the scene to turn and look around.",world(.7,.55));await d.gesture(canvas,world(.7,.55),world(.3,.55),450);await d.say("Tap Jump to leap.", "#jumpBtn");await d.tapAction("#jumpBtn",()=>document.getElementById("jumpBtn").click());await d.wait(700);await d.say("Find presents for 10 base points each. Santa’s sleigh needs twelve; each credited sleigh delivery earns 20 plus one point for each whole second left. Return often.",canvas);await d.wait(500);await d.say("Return to the raised sleigh platform to unload automatically. Mischief elves cannot attack you there.",canvas);await d.say("Optional bonus: every cottage delivery earns 50 plus one point for each whole second left. Each cottage accepts one present. You do not need to visit any cottages. Elves can trap you inside, so pick your moment wisely.",canvas);});
+if(window.ElfDemo)window.ElfDemo.run(async d=>{
+ await d.click("#startBtn");await d.wait(180);
+ const joy=$('joystick'),p=(x,y)=>d.at(x,y,1,1,joy),world=(x,y)=>d.at(x,y,1,1,canvas);
+ await d.say("Your mission: find the 19 stolen presents and deliver 12 to Santa’s sleigh in four minutes. The run ends when the sleigh is full, time runs out or you lose all three hearts.",'#gifts');
+ await d.say("The village map shows red presents, purple mischief elves, the green sleigh, cottage locations and your blue arrow. Practice layouts vary; the official village is the same for every competitor.",'.sidehud');
+ await d.say("Push the joystick forwards to walk. Move it in any direction to steer.",joy);await d.press(joy,700,p(.5,.1));
+ await d.say("Push left or right to change direction.",p(.1,.5));await d.press(joy,450,p(.1,.5));await d.press(joy,450,p(.9,.5));
+ await d.say("Drag across the scene to turn and look around.",world(.7,.55));await d.gesture(canvas,world(.7,.55),world(.3,.55),450);
+ await d.say("Tap Jump to leap onto snowy platforms and reach higher presents.",'#jumpBtn');await d.tapAction('#jumpBtn',()=> $('jumpBtn').click());await d.wait(700);
+ await d.say("Hold Sprint while moving to run faster. It uses stamina; release to walk and recharge. On a computer, use WASD or arrow keys, Shift and Space.",'#runBtn');await d.press('#runBtn',550);
+ // Show actual collection and delivery mechanics in the isolated tutorial,
+ // not a simulated score. Position changes are confined to ElfDemo's demo document.
+ const example=gifts.find(g=>g.active&&g.y===0);
+ if(example){hero.group.position.set(example.x,example.y,example.z);state.grounded=true;state.jumpVel=0;state.house=null;cameraReady=false;await d.wait(350);}
+ await d.say("Presents are collected automatically when you get close. Each unique present earns 10 base points. The Carrying counter shows how many you have yet to deliver.",'#carryBadge');
+ if(example&&example.active)collect(example);
+ await d.say("Return to Santa’s raised sleigh platform to unload automatically. Each of the first 12 sleigh presents earns 20 points plus one point for every whole second remaining.",'#gifts');
+ hero.group.position.set(sleigh.x,deckHeight,sleigh.z);state.house=null;state.grounded=true;state.jumpVel=0;cameraReady=false;deliver();await d.wait(300);
+ await d.say("The sleigh platform is safe from attacks. Returning often banks your points sooner. Loading all 12 into Santa’s sleigh completes the game and adds 350 points.",'#gifts');
+ await d.say("Cottages are optional. Walk inside with a present to leave one under the tree: 50 points plus one point per whole second remaining. All seven cottages add 100 extra points.",'.sidehud');
+ await d.say("Red screen edges warn which direction a nearby mischief elf is coming from. An attack costs one heart; you keep your presents. Three hits end the run. Reindeer can distract chasing elves.",'#hearts');
+ await d.say("If you finish or time runs out with at least one delivery, each remaining heart adds 50 points. Easy multiplies base points by 0.8, Medium by 1, and Difficult by 1.3; harder elves are faster and detect you sooner.",'#score');
+ await d.say("Aim for a high score: collect gifts, bank them quickly, protect your hearts and complete the sleigh. The final score is rounded after your difficulty multiplier.",'#timer');
+});
