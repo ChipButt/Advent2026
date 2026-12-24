@@ -1399,7 +1399,7 @@ function paintElfingtonBrand(){
  const set=(el,key,value)=>{if(el&&el.getAttribute(key)!==value)el.setAttribute(key,value)};
  const title=changed?"Elfington":"Elflympics 2026 · North Pole Winter Championship";if(document.title!==title)document.title=title;
  const brand=document.querySelector(".masthead .brand"),logo=brand?.querySelector(".brand-logo");
- set(logo,"src",changed?"./assets/elfington/wordmark-dark.svg":"./assets/elflympics-logo-approved.png");
+ set(logo,"src",changed?"./assets/elfington/wordmark.svg":"./assets/elflympics-logo-approved.png");
  set(logo,"alt",changed?"Elfington":"Elflympics 2026 — North Pole Winter Championship");
  set(brand,"aria-label",changed?"Elfington home":"Elflympics home");
  set(document.querySelector('link[rel="manifest"]'),"href",changed?"./manifest.elfington.webmanifest?v=1":"./manifest.webmanifest?v=3");
