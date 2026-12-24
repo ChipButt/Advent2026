@@ -600,16 +600,14 @@ function installWorkshopNewspaper(){
   }
   // Substantive follow-up to the actual championship lead. The copy describes
   // confirmed competition rules, ceremony features and awards rather than imagined interviews.
-  const compactPortrait=compactPaper||((window.visualViewport?.height||window.innerHeight)<=790&&innerWidth>=375&&innerWidth<600);
-  const ceremonyContext="The closing ceremony brings the competitors together around the podium for the medal presentation, special awards and each player\'s own Elflympics review. A fireworks display marks the end of the championship, before the unveiling of the village\'s new identity.";
   const microPaper=compactPaper&&(innerWidth<=330||tightPaper);
   const closingReport=microPaper?[]:[
    compactPaper?"Christmas Village Hunt closed the first championship on Christmas Eve. The Elflympics will return as an annual event.":"Twenty-four days of official competition concluded with the Christmas Village Hunt on Christmas Eve. The final standings record the results of the winter championship, including the individual event leaderboards. The village can now look back on its first Elflympics as the games become an annual event.",
-   ...compactPortrait?[]:[ceremonyContext]
   ];
+  let deferredRecap=microPaper;
   for(const text of closingReport){
    let p=el("p","news-copy editorial-paragraph");p.textContent=text;sports.copyBody.append(p);
-   if(!fits(sports)){p.remove();sports=sportsPage(true);sports.paragraph.removeAttribute("data-championship-copy");sports.paragraph.className="news-copy editorial-paragraph";sports.paragraph.textContent=text;fits(sports);}
+   if(!fits(sports)){p.remove();deferredRecap=true;flowPage(sports.p);}
   }
   function nativeIllustration(key,src,alt,w,h){const img=el("img");img.dataset.editorialAsset=key;img.src=src;img.alt=alt;img.width=w;img.height=h;return img;}
   function currencyIllustration(){
@@ -617,7 +615,7 @@ function installWorkshopNewspaper(){
    const ticket=el("div","newspaper-asset-item"),ammo=el("div","newspaper-asset-item");
    ticket.append(nativeIllustration("tickets","./assets/elfington/ticket-price.svg","The approved purple Elfington Ticket",80,44),el("span","","Tickets"));
    ammo.append(nativeIllustration("snowballs","./assets/elflympics-ui/snowball-icon.png","The snowball ammunition icon",64,64),el("span","","Snowballs"));
-   strip.append(ticket,ammo);const caption=el("figcaption","",microPaper?"Tickets (left), snowball supply (right). Tap ? in the top banner for help.":"The village’s prize currency (left) and separate throwing supply (right).");if(microPaper)caption.dataset.updateKey="help";figure.append(strip,caption);return figure;
+   strip.append(ticket,ammo);const caption=el("figcaption","","Tickets (left), snowball supply (right). Tap ? in the top banner for help.");caption.dataset.updateKey="help";figure.append(strip,caption);return figure;
   }
   function arcadeIllustration(){
    const figure=el("figure","newspaper-asset-figure newspaper-arcade-figure"),image=el("div","newspaper-asset-image");
@@ -686,10 +684,10 @@ function installWorkshopNewspaper(){
   if(microPaper){const p=el("p","news-copy editorial-paragraph");p.dataset.updateKey="world";p.textContent=compactWorldText;sports.copyBody.append(p);if(fits(sports))worldOnFront=true;else{p.remove();flowPage(sports.p);}}
   addReport("updates",microPaper?"Tickets and snowballs":"Elfington enters a new era",microPaper?"":"A year-round village and a new prize currency.",[
    ...worldOnFront?[]:[["world",compactPaper?compactWorldText:"The village takes its new name: Elfington, a home throughout the year. Your elf, cottage, companion, purchases and awards remain yours."]],
-   ["village",compactPaper?"Word around the village is that the games will return for laughter and friendly challenges rather than medals.":around?.textContent||"Word around the village is that the games may return for enjoyment rather than competition."],
+   ["village",compactPaper?"Word around the village is that the games will return for laughter and friendly challenges rather than medals.":"Word around the village is that the games may not be packed away for long. There are whispers of their return for laughter and friendly challenges, rather than medals."],
    ["tickets",compactPaper?"Old snowball balances became purple Tickets, one for one. Spend them at the General Store or Adoption Center.":"The old snowball wallet has been exchanged, one for one, for purple Tickets. They are the village's new currency and may be spent at the General Store and Adoption Center."],
    ["snowballs",compactPaper?"Snowballs are separate ammunition: each throw uses one; one Ticket buys one. Both balances share the top banner. Tap snowballs to buy more or Tickets for the guide.":"Snowballs now have a separate supply: each throw uses one. One Ticket buys one snowball. The two balances sit side by side at the top: tap the snowball to buy more, or the Ticket for its guide."],
-   ...microPaper?[]:[["help",compactPaper?"Tap ? in the top banner for help anywhere.":"For help with the new arrangements, tap the ? in the top banner wherever you are."]]
+   
   ],currencyIllustration);
   addReport("arcade","Work under way at the Arcade","The games will return for enjoyment.",[
    ["arcade","Work is under way at the Arcade, which replaces the Events tab. When the games open, players will be able to earn Tickets by playing. A weekly game will award snowballs."],
@@ -709,7 +707,7 @@ function installWorkshopNewspaper(){
   function standingsPage(continued=false){
    const page=makePage("standings"),heading=clone(paper.querySelector(".clubhouse-board-heading")),container=el("div","clubhouse-board");
    page.body.append(el("div","editorial-section","SPORT · OFFICIAL RESULTS"));
-   if(!continued){const record=el("p","editorial-deck",microPaper?"Christmas Village Hunt closed the first championship on Christmas Eve. The Elflympics will return annually. The final table, event leaderboards and Personal Awards form the official record.":compactPaper?"The final table and event leaderboards record all 24 events; Personal Awards are part of the official record.":"The final championship table records the results from all twenty-four events. The individual event leaderboards and Personal Awards also form part of the official record.");record.dataset.updateKey="results";page.body.append(record);}
+   if(!continued){const record=el("p","editorial-deck",(deferredRecap?"Christmas Village Hunt closed the first championship on Christmas Eve. The Elflympics will return annually. ":"")+(compactPaper?"The final table, event leaderboards and Personal Awards form the official record of all 24 events.":"The final championship table records the results from all twenty-four events. The individual event leaderboards and Personal Awards also form part of the official record."));record.dataset.updateKey="results";page.body.append(record);}
    if(continued)heading.querySelector("h3").textContent+=" (continued)";page.body.append(heading,container);
    const t=tableSource?.cloneNode(false),tbody=el("tbody");
    if(t){if(tableSource.tHead)t.append(clone(tableSource.tHead));t.append(tbody);container.append(t);}
