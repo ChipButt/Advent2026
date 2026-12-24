@@ -15,7 +15,7 @@ const awards=[
 const medalNames={3:"Bronze",2:"Silver",1:"Gold"};
 const logo="./assets/elflympics-logo-approved.png";
 const dialog=document.createElement("dialog");dialog.id="elfFinale";dialog.setAttribute("aria-label","Elflympics Closing Ceremony");
-dialog.innerHTML='<div class="finale-shell"><header class="finale-header"><img src="'+logo+'" alt="Elflympics 2026"><strong>Closing Ceremony</strong><button class="finale-close" type="button" aria-label="Close ceremony">×</button></header><main class="finale-main"><div class="finale-arena" aria-label="Elflympics celebration arena"><div class="finale-sky" aria-hidden="true"></div><div class="finale-fireworks" aria-hidden="true"></div><div class="finale-mountains" aria-hidden="true"></div><div class="finale-forest" aria-hidden="true"></div><div class="finale-snowfield" aria-hidden="true"></div><div class="finale-stage-lights" aria-hidden="true"></div><div class="finale-stage"><section class="elf-podium finale-podium" aria-label="Medal podium" data-paused="true"></section></div><div class="finale-crowd-scroll" aria-label="Competitor crowd"><div class="finale-crowd"></div></div></div><div class="finale-announcement"><div class="finale-card"><div class="finale-copy" aria-live="polite"></div><div class="finale-support"></div></div></div></main><footer class="finale-controls"><button type="button" class="finale-back">‹ Back</button><button type="button" class="finale-show-action" hidden aria-pressed="false">Pause</button><div class="finale-track" role="progressbar" aria-label="Ceremony progress"><i></i></div><span class="finale-counter"></span><button type="button" class="finale-next">Next ›</button></footer></div>';
+dialog.innerHTML='<div class="finale-shell"><header class="finale-header"><img src="'+logo+'" alt="Elflympics 2026"><strong>Closing Ceremony</strong><button class="finale-sound" type="button" aria-label="Enable ceremony sound" aria-pressed="false">🔇</button><button class="finale-close" type="button" aria-label="Close ceremony">×</button></header><main class="finale-main"><div class="finale-arena" aria-label="Elflympics celebration arena"><div class="finale-sky" aria-hidden="true"></div><div class="finale-fireworks" aria-hidden="true"></div><div class="finale-mountains" aria-hidden="true"></div><div class="finale-forest" aria-hidden="true"></div><div class="finale-snowfield" aria-hidden="true"></div><div class="finale-stage-lights" aria-hidden="true"></div><div class="finale-stage"><section class="elf-podium finale-podium" aria-label="Medal podium" data-paused="true"></section></div><div class="finale-crowd-scroll" aria-label="Competitor crowd"><div class="finale-crowd"></div></div></div><div class="finale-announcement"><div class="finale-card"><div class="finale-copy" aria-live="polite"></div><div class="finale-support"></div></div></div></main><footer class="finale-controls"><button type="button" class="finale-back">‹ Back</button><button type="button" class="finale-show-action" hidden aria-pressed="false">Pause</button><div class="finale-track" role="progressbar" aria-label="Ceremony progress"><i></i></div><span class="finale-counter"></span><button type="button" class="finale-next">Next ›</button></footer></div>';
 document.body.append(dialog);
 const style=document.createElement("style");style.textContent=`
 #elfFinale{position:fixed;inset:0;margin:0!important;width:100%!important;max-width:none!important;height:100%;height:100dvh;max-height:none!important;padding:0!important;border:0!important;border-radius:0!important;color:#fff7e0;background:#0c243a;box-sizing:border-box;overflow:hidden;z-index:9999;font-family:inherit}
@@ -25,6 +25,7 @@ const style=document.createElement("style");style.textContent=`
 #elfFinale .finale-header img{width:83px;height:36px;object-fit:contain}#elfFinale .finale-header strong{flex:1;font-size:19px;text-align:center;line-height:1.1}
 #elfFinale button{font-family:inherit;cursor:pointer;border:0;border-radius:30px;min-height:42px;color:#fff4d5;background:#204354;font-weight:800;font-size:15px;padding:8px 15px}
 #elfFinale button:disabled{opacity:.35;cursor:default}#elfFinale .finale-close{font-size:25px;padding:0;width:42px;min-width:42px;background:transparent}
+#elfFinale .finale-sound{font-size:20px;width:40px;min-width:40px;padding:0;background:transparent}
 #elfFinale .finale-main{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;text-align:center;position:relative;background:#0a2234}
 #elfFinale .finale-arena{position:relative;flex:1 0 275px;min-height:275px;overflow:hidden;isolation:isolate;background:#1c4669}
 #elfFinale .finale-sky{position:absolute;inset:0;background:radial-gradient(ellipse at 48% 37%,#76c0c967 0%,transparent 43%),radial-gradient(ellipse at 17% 22%,#a3e0c960 0,transparent 30%),linear-gradient(180deg,#07142e 0%,#15365a 43%,#487f98 77%,#a0c3cc 100%)}
@@ -200,6 +201,48 @@ function buildScenery(){
 // One finite, deterministic display. No network, scoring, or account work
 // happens here. A single Canvas replaces the old perpetual DOM dot rings.
 const fireworksDuration=36;
+// Reuse the four supplied recordings. Drive effects from the visual clock,
+// never from a prerecorded soundscape or a wall-clock timer.
+const soundButton=dialog.querySelector(".finale-sound");
+const fwClipNames={launch:"rocket-launch-whistle",burst:"large-aerial-burst",crackle:"sparkling-crackle",finale:"grand-finale-boom"};
+let fwAudio=null,fwAudioLoad=null,fwAudioMuted=false,fwAudioGain=null,fwAudioReady=false;
+const fwBuffers={},fwSources=new Set();
+function fwSoundUI(){const on=!fwAudioMuted&&fwAudio?.state==="running";soundButton.textContent=on?"🔊":"🔇";soundButton.setAttribute("aria-pressed",String(!!on));soundButton.setAttribute("aria-label",on?"Mute ceremony sound":"Enable ceremony sound");}
+function fwAudioUnlock(){
+ if(fwAudioMuted)return;
+ try{
+  const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
+  if(!fwAudio){fwAudio=new C();fwAudioGain=fwAudio.createGain();fwAudioGain.gain.value=.76;fwAudioGain.connect(fwAudio.destination);
+   fwAudio.onstatechange=fwSoundUI;}
+  if(fwAudio.state!=="running")void fwAudio.resume().then(fwSoundUI).catch(()=>{});
+  if(!fwAudioLoad)fwAudioLoad=Promise.all(Object.entries(fwClipNames).map(async ([key,name])=>{const response=await fetch("./assets/elflympics-ui/finale-audio/"+name+".mp3");if(!response.ok)throw Error("Unavailable");fwBuffers[key]=await fwAudio.decodeAudioData(await response.arrayBuffer());})).then(()=>{fwAudioReady=true}).catch(()=>{fwAudioLoad=null});
+  fwSoundUI();
+ }catch{}
+}
+function fwSilence(){for(const node of fwSources){try{node.stop()}catch{}}fwSources.clear()}
+function fwSound(key,x=.5,volume=.4,rate=1){
+ if(fwAudioMuted||!fwAudioReady||fwAudio?.state!=="running"||fwPaused||document.hidden||!dialog.open)return;
+ try{const a=fwAudio.createBufferSource(),g=fwAudio.createGain();a.buffer=fwBuffers[key];a.playbackRate.value=rate;g.gain.value=volume;a.connect(g);
+  if(fwAudio.createStereoPanner){const pan=fwAudio.createStereoPanner();pan.pan.value=Math.max(-1,Math.min(1,(x-.5)*1.6));g.connect(pan);pan.connect(fwAudioGain)}else g.connect(fwAudioGain);
+  fwSources.add(a);a.onended=()=>fwSources.delete(a);a.start();
+ }catch{}
+}
+dialog.addEventListener("pointerdown",e=>{if(e.target!==soundButton)fwAudioUnlock()},{passive:true});
+dialog.addEventListener("keydown",e=>{if(e.target!==soundButton)fwAudioUnlock()});
+soundButton.onclick=()=>{if(!fwAudioMuted&&fwAudio?.state==="running"){fwAudioMuted=true;fwSilence()}else{fwAudioMuted=false;fwAudioUnlock()}fwSoundUI()};
+let fwFestivalSoundCue=0;
+const fwFestivalSounds=[];
+for(let group=0;group<6;group++)fwFestivalSounds.push([group*4.7,"launch"],[group*4.7+.85,"burst"]);
+fwFestivalSounds.push([28.2,"title-launch"],[29,"title-burst"]);
+function fwFestivalAudio(){
+ while(fwFestivalSoundCue<fwFestivalSounds.length&&fwFestivalSounds[fwFestivalSoundCue][0]<=fwTime){
+  const [at,kind]=fwFestivalSounds[fwFestivalSoundCue++];
+  if(kind==="launch"){fwSound("launch",.25,.28,1.75);fwSound("launch",.75,.28,1.94)}
+  else if(kind==="burst"){fwSound("burst",.28,.37,1);fwSound("burst",.72,.30,1.13);fwSound("crackle",.5,.23,1.06)}
+  else if(kind==="title-launch"){fwSound("launch",.15,.36,1.97);fwSound("launch",.85,.36,1.83)}
+  else{fwSound("finale",.5,.82);fwSound("crackle",.5,.40)}
+ }
+}
 const festivalNames=["Cookie Creation","Jigsaw","Frostpeak Downhill","Word Salad","Snowball Defence","Santa’s Syrup Sort","Snowy Sweets","Workshop Watch","North Pole Dash","Ice Links","Snowball Knockdown","Festive Blocks","Santa’s Sorting Shift","FourFold","Snowy Crossing","Santa’s Arrow Escape","Ice Breaker","Snow Vacuum","Bauble Burst","Santa’s Letter Sort","Chimney Drop-In","Santa’s Present Stack","Shifting Maze","Christmas Village Hunt"];
 const festivalAtlas=new Image();
 const festivalTargets=[];let festivalAtlasReady=false;
@@ -318,6 +361,7 @@ function fwParticle(x,y,vx,vy,color,life,kind,scale=1){
   kind,phase:fwRand()*Math.PI*2});
 }
 function fwBurst(q){
+ fwSound(q.kind==="willow"?"crackle":"burst",q.x,fwAmbient?.25:.32,1);
  const x=q.x*fwW,y=q.y*fwH,kind=q.kind,palette=fireworksPalettes[q.palette],scale=fwScale*q.size;
  fwBlooms.push({x,y,color:palette[0],radius:48*scale,age:0,life:.52});
  const a0=fwRand()*Math.PI*2;
@@ -376,11 +420,12 @@ function fwMove(dt){
 }
 function fwAdvance(dt){
  fwMove(dt);
- if(fwAmbient){while(ambientCue*1.8<=fwTime){const n=ambientCue++,xy=ambientPositions[n%ambientPositions.length];fwRockets.push({at:n*1.8,x:xy[0],y:xy[1],kind:n%3?"willow":"chrysanthemum",palette:["gold","ice","ruby","emerald"][n%4],size:.85,startX:n%2?.95:.05,flight:.85});}}
+ if(!fwAmbient)fwFestivalAudio();
+ if(fwAmbient){while(ambientCue*1.8<=fwTime){const n=ambientCue++,xy=ambientPositions[n%ambientPositions.length];fwRockets.push({at:n*1.8,x:xy[0],y:xy[1],kind:n%3?"willow":"chrysanthemum",palette:["gold","ice","ruby","emerald"][n%4],size:.85,startX:n%2?.95:.05,flight:.85});fwSound("launch",xy[0],.20,1.88);}}
  while(!fwAmbient&&fwCue<fireworksCues.length&&fireworksCues[fwCue][0]<=fwTime&&fwTime>=28.2){
   const [at,x,y,kind,palette,size]=fireworksCues[fwCue++];
   const startX=x<.46?.06:x>.54?.94:(fwCue%2?.24:.76),flight=.72+fwRand()*.24;
-  fwRockets.push({at,x,y,kind,palette,size,startX,flight});
+  fwRockets.push({at,x,y,kind,palette,size,startX,flight});fwSound("launch",x,.18,1.6/.85);
  }
  for(const q of fwRockets)if(fwTime-q.at>=q.flight&&!q.burst){q.burst=true;fwBurst(q)}
  fwRockets=fwRockets.filter(q=>!q.burst);
@@ -458,13 +503,13 @@ function fwTick(now){
  fwSchedule();
 }
 function stopFireworks(){
- fwRunning=false;fwFinished=false;fwPaused=false;fwStatic=false;fwAmbient=false;fwCancelFrame();fwParticles=[];fwRockets=[];fwBlooms=[];
+ fwSilence();fwRunning=false;fwFinished=false;fwPaused=false;fwStatic=false;fwAmbient=false;fwCancelFrame();fwParticles=[];fwRockets=[];fwBlooms=[];
  delete fireworkLayer.dataset.active;delete fireworkLayer.dataset.state;delete fireworkLayer.dataset.fallback;delete fireworkLayer.dataset.iconGroup;delete fireworkLayer.dataset.iconNames;delete fireworkLayer.dataset.word;
  if(fwCtx){fwCtx.setTransform(fwDpr,0,0,fwDpr,0,0);fwCtx.clearRect(0,0,fwW,fwH)}
  next.removeAttribute("aria-label");
 }
 function startFireworks(ambient=false){
- stopFireworks();fwRunning=true;fwAmbient=ambient;ambientCue=0;fireworkLayer.dataset.active="true";fwTime=0;fwCue=0;fwSeed=10524;fwUiAt=-1;
+ stopFireworks();fwRunning=true;fwAmbient=ambient;ambientCue=0;fwFestivalSoundCue=0;fireworkLayer.dataset.active="true";fwTime=0;fwCue=0;fwSeed=10524;fwUiAt=-1;
  fwSize();
  if(!fwCtx){fwFinished=true;fwStatic=true;fireworkLayer.dataset.fallback="true";if(!fwAmbient)fwUi();return}
  if(fwMotion?.matches){fwFinished=true;fwStatic=true;fwStill();if(!fwAmbient)fwUi();else fireworkLayer.dataset.state="static";return}
@@ -473,9 +518,9 @@ function startFireworks(ambient=false){
 showAction.onclick=()=>{
  if(!fwRunning||fwStatic)return;
  if(fwFinished){startFireworks();return}
- fwPaused=!fwPaused;if(fwPaused)fwCancelFrame();else fwSchedule();fwUi();
+ fwPaused=!fwPaused;if(fwPaused){fwCancelFrame();fwSilence()}else{fwAudioUnlock();fwSchedule()}fwUi();
 };
-function fireworksVisibility(){if(!fwRunning)return;if(document.hidden)fwCancelFrame();else fwSchedule()}
+function fireworksVisibility(){if(!fwRunning)return;if(document.hidden){fwCancelFrame();fwSilence()}else fwSchedule()}
 function fireworksResize(){if(!fwRunning)return;if(fwSize()){if(fwFinished)fwStill();else fwDraw()}}
 window.addEventListener("resize",fireworksResize);
 if(window.ResizeObserver)new ResizeObserver(fireworksResize).observe(fireworkLayer);
@@ -646,7 +691,7 @@ async function openCeremony(manual=false){
  }catch(e){if(manual)toast("Could not open the ceremony. Please try again.");console.warn("Elflympics ceremony:",e?.message||e)}
  finally{loading=false;paintEntry()}
 }
-entry.onclick=()=>void openCeremony(true);if(profilePreview)profilePreview.onclick=()=>void openCeremony(true);
+entry.onclick=()=>{fwAudioUnlock();void openCeremony(true)};if(profilePreview)profilePreview.onclick=()=>{fwAudioUnlock();void openCeremony(true)};
 function tick(){
  if(dialog.open&&(!winterCurrent(owner)||owner!==current())){dismiss();return}
  paintEntry();
