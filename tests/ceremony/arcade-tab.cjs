@@ -1,6 +1,6 @@
 const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('node:fs');
 (async()=>{const browser=await chromium.launch({headless:true});try{
- const source=fs.readFileSync('app.js','utf8'),doc=fs.readFileSync('index.html','utf8'),a=source.indexOf('function paintArcadeTab(){'),b=source.indexOf('function table(headers,rows)',a);
+ const source=fs.readFileSync('app.js','utf8'),doc=fs.readFileSync('index.html','utf8'),a=source.indexOf('function paintElfingtonBrand(){'),b=source.indexOf('function table(headers,rows)',a);
  assert.ok(a>=0&&b>a);const code=source.slice(a,b);
  const ev=doc.slice(doc.indexOf('<section class="view" id="eventsView"'),doc.indexOf('<section class="view" id="standingsView"'));
  const style=doc.match(/<style id="elfArcadeStyle">[\s\S]*?<\/style>/)[0];

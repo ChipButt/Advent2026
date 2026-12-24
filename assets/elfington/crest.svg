@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512" role="img"><title>Elfington village crest</title><desc>Original village crest in evergreen and antique brass, with storybook cottages, a star, and a winding path. Concept name; no text.</desc><defs>
+ <linearGradient id="field" x1="90" y1="30" x2="422" y2="498" gradientUnits="userSpaceOnUse"><stop stop-color="#142D3D"/><stop offset=".63" stop-color="#1D4A47"/><stop offset="1" stop-color="#123B35"/></linearGradient>
+ <linearGradient id="brass" x1="53" y1="86" x2="442" y2="467" gradientUnits="userSpaceOnUse"><stop stop-color="#F3DCA1"/><stop offset=".40" stop-color="#D6AA58"/><stop offset=".73" stop-color="#AF8547"/><stop offset="1" stop-color="#EAD09B"/></linearGradient>
+ <linearGradient id="ivory" x1="128" y1="170" x2="360" y2="344" gradientUnits="userSpaceOnUse"><stop stop-color="#FFF7E1"/><stop offset="1" stop-color="#E8D4A9"/></linearGradient>
+ <linearGradient id="roof" x1="174" y1="122" x2="333" y2="211" gradientUnits="userSpaceOnUse"><stop stop-color="#B05450"/><stop offset="1" stop-color="#793D40"/></linearGradient>
+ <clipPath id="shieldclip"><path d="M256 35 C218 68 150 81 76 85 L76 243 C76 352 144 419 256 474 C368 419 436 352 436 243 L436 85 C362 81 294 68 256 35Z"/></clipPath>
+</defs>
+<path fill="#132F36" d="M256 14 C218 51 145 68 53 69 L53 243 C53 366 133 438 256 497 C379 438 459 366 459 243 L459 69 C367 68 294 51 256 14Z"/>
+<path fill="url(#brass)" d="M256 21 C218 59 148 72 62 78 L62 243 C62 360 137 431 256 489 C375 431 450 360 450 243 L450 78 C364 72 294 59 256 21Z"/>
+<path fill="#14433F" d="M256 35 C218 68 150 81 76 85 L76 243 C76 352 144 419 256 474 C368 419 436 352 436 243 L436 85 C362 81 294 68 256 35Z"/>
+<path fill="url(#field)" d="M256 35 C218 68 150 81 76 85 L76 243 C76 352 144 419 256 474 C368 419 436 352 436 243 L436 85 C362 81 294 68 256 35Z"/>
+<g clip-path="url(#shieldclip)">
+ <!-- A single welcoming star, not seasonal: the village light. -->
+ <path d="M256 66 C260 87 265 92 286 96 C265 100 260 105 256 126 C252 105 247 100 226 96 C247 92 252 87 256 66Z" fill="#F8D892"/>
+ <path d="M256 78 V112 M239 96 H273" stroke="#FFF4D4" stroke-width="2.4" stroke-linecap="round"/>
+ <!-- Far slopes cradle the three cottages. -->
+ <path d="M70 280 C129 226 171 233 221 263 C287 217 357 224 445 273V400H65Z" fill="#315D54"/>
+ <path d="M74 316 C143 256 186 271 255 309 C319 269 374 266 440 312 V414H74Z" fill="#56796A"/>
+ <!-- Side cottages; sharp silhouette and carved eaves. -->
+ <g stroke="#142F32" stroke-width="5" stroke-linejoin="round">
+  <path d="M103 238 L150 190 L202 238 L192 238 V298 H111 V238Z" fill="#D8C59E"/>
+  <path d="M94 246 Q121 220 149 184 Q176 211 209 245 L190 246 Q169 222 149 204 Q130 226 111 246Z" fill="#294D4C"/>
+  <path d="M165 206 V183 H180 V222Z" fill="#B18B64"/>
+  <path d="M131 255 H145 V274 H131 Z M159 255 H173 V274 H159Z" fill="#F2C772" stroke-width="3.5"/>
+  <path d="M145 298 V282 Q152 270 159 282 V298" fill="#345C53" stroke-width="3.5"/>
+  <path d="M309 238 L360 188 L410 238 L400 238V298H319V238Z" fill="#D8C59E"/>
+  <path d="M301 246 Q334 217 360 182 Q389 216 418 246L398 246 Q378 221 360 203 Q340 222 321 246Z" fill="#294D4C"/>
+  <path d="M377 207 V184 H391 V221Z" fill="#B18B64"/>
+  <path d="M339 255 H353 V274 H339Z M367 255 H381 V274 H367Z" fill="#F5CD7B" stroke-width="3.5"/>
+  <path d="M353 298 V282 Q360 270 367 282 V298" fill="#365B53" stroke-width="3.5"/>
+ </g>
+ <!-- Centre village house with steep asymmetric storybook roof, warm window and open-looking door. -->
+ <path d="M182 216 Q185 201 205 187 L256 143 L327 214 L327 322 L185 322Z" fill="url(#ivory)" stroke="#142F32" stroke-width="5.5" stroke-linejoin="round"/>
+ <path d="M295 172 L295 136 313 136 313 191Z" fill="#BE976B" stroke="#142F32" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M289 137 H319 V144 H289Z" fill="#E9C99A" stroke="#142F32" stroke-width="3" stroke-linejoin="round"/>
+ <path d="M160 224 Q197 201 228 163 Q241 148 256 126 Q272 147 288 166 Q318 201 351 224 Q338 229 325 224 Q288 197 256 152 Q222 198 187 224 Q173 230 160 224Z" fill="url(#roof)" stroke="#132F32" stroke-width="6.2" stroke-linejoin="round"/>
+ <path d="M175 221 Q215 192 256 137 Q297 193 336 221" fill="none" stroke="#E59F83" stroke-width="3.1" stroke-linecap="round"/>
+ <!-- Half-timbered gable, lantern lit arch and threshold. -->
+ <path d="M206 215 H306 M222 193 L236 214 M290 193 L276 214" stroke="#856A4B" stroke-width="4.2" stroke-linecap="round" opacity=".84"/>
+ <path d="M245 191 Q256 180 267 191V207H245Z" fill="#D6A35C" stroke="#25483F" stroke-width="4"/>
+ <path d="M256 188 V207" stroke="#25483F" stroke-width="3"/>
+ <path d="M200 237 H226 V267 H200Z M286 237H312V267H286Z" fill="#EABF60" stroke="#294A42" stroke-width="5" stroke-linejoin="round"/>
+ <path d="M213 238V267 M201 252H226 M299 238V267 M287 252H312" stroke="#294A42" stroke-width="3.2"/>
+ <path d="M239 321 V284 Q239 267 256 258 Q273 267 273 284 V321Z" fill="#1D453F" stroke="#173A35" stroke-width="5.8" stroke-linejoin="round"/>
+ <path d="M244 318V286 Q244 275 256 267Q268 275 268 286V318Z" fill="#54806C"/>
+ <path d="M256 272V317 M243 291H269" stroke="#2C564A" stroke-width="2.7"/>
+ <circle cx="262" cy="300" r="2.6" fill="#F5D48C"/>
+ <path d="M233 321 H279 L284 330 H228Z" fill="#E0C38C" stroke="#244A43" stroke-width="3"/>
+ <!-- Foreground and gently winding ivory path, the route that ties the world together. -->
+ <path d="M63 322 Q144 295 228 323 Q251 333 285 323 Q368 297 450 322 V489H63Z" fill="#1E4B43"/>
+ <path d="M64 353 C132 309 188 325 230 338 C267 353 311 339 350 324 C389 309 415 330 448 343 V493H64Z" fill="#285A4B"/>
+ <path d="M244 325 C252 346 295 350 294 369 C292 389 224 402 223 431 C223 448 235 459 256 474 L292 454 C266 439 259 431 262 421 C266 403 332 387 329 365 C326 343 282 339 267 325Z" fill="#EAD6A1"/>
+ <path d="M253 329 C266 348 310 354 307 369 C302 390 239 400 242 428 C243 445 254 451 270 462" fill="none" stroke="#B39561" stroke-width="3.2" stroke-linecap="round" stroke-dasharray="7 8" opacity=".75"/>
+ <!-- The four paired leaves are deliberately broad enough to read at app-icon scale. -->
+ <g fill="#C0D0A3">
+  <path d="M127 365 Q153 344 174 362 Q150 383 127 365Z"/>
+  <path d="M150 386 Q179 368 198 385 Q173 405 150 386Z"/>
+  <path d="M385 365 Q359 344 338 362 Q362 383 385 365Z"/>
+  <path d="M362 386 Q333 368 314 385 Q339 405 362 386Z"/>
+ </g>
+ <path d="M122 350 Q158 382 194 410 M390 350Q354 382 318 410" stroke="#A4B885" stroke-width="4" stroke-linecap="round" fill="none"/>
+</g>
+<path d="M256 35 C218 68 150 81 76 85 L76 243 C76 352 144 419 256 474 C368 419 436 352 436 243 L436 85 C362 81 294 68 256 35Z" fill="none" stroke="#F5D89B" stroke-width="2.8" opacity=".7"/></svg>
