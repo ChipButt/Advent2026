@@ -1,0 +1,20 @@
+name: Elfington isolated newspaper animation proof
+on:
+  push:
+    branches: [candidate/transition-news-proof-20261224]
+jobs:
+  video:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/ceremony/transition-motion-proof.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: transition-motion
+          path: transition-motion/
