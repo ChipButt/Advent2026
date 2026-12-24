@@ -1,0 +1,17 @@
+name: Elfington actual body and Arcade proof
+on:
+  push:
+    branches: [candidate/production-elfington-correct-hero-20261224, candidate/final-standings-production-20261224]
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/ceremony/elfington-actual-hero-proof.cjs
+      - run: node tests/ceremony/preview-world.mjs
