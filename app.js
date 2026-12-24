@@ -394,9 +394,9 @@ async function eventRewardPump(){
  const visual={owner,rows,total,overlay:null};eventRewardVisual=visual;
  const valid=()=>eventRewardVisual===visual&&eventRewardSafe(owner,true);
  const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
- const cover=document.createElement("div");cover.className="event-snowball-reward";cover.setAttribute("role","status");cover.setAttribute("aria-label",total+" snowballs added");cover.style.cssText="position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;touch-action:none;overflow:hidden;pointer-events:auto;background:transparent;";
+ const cover=document.createElement("div");cover.className="event-snowball-reward";cover.setAttribute("role","status");cover.setAttribute("aria-label",ticketsActive()?walletAmount(total)+" added":total+" snowballs added");cover.style.cssText="position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;touch-action:none;overflow:hidden;pointer-events:auto;background:transparent;";
  const stage=document.createElement("div");stage.style.cssText="position:relative;display:grid;place-items:center;width:clamp(104px,32vw,160px);aspect-ratio:1;isolation:isolate;pointer-events:none;";
- const img=document.createElement("img");img.src="./assets/elflympics-ui/snowball-icon.png";img.alt="";img.style.cssText="width:100%;height:100%;object-fit:contain;grid-area:1/1;filter:drop-shadow(0 3px 12px #fff9);";
+ const img=document.createElement("img");img.src=walletIcon();img.alt="";img.style.cssText="width:100%;height:100%;object-fit:contain;grid-area:1/1;filter:drop-shadow(0 3px 12px #fff9);";
  const number=document.createElement("strong");number.textContent="+"+total;number.style.cssText="grid-area:1/1;z-index:1;font:750 clamp(28px,9vw,44px)/1 Fredoka,system-ui,sans-serif;color:#173e2b;text-shadow:0 1px 2px #fff;";stage.append(img,number);
  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches||typeof stage.animate!=="function";
  for(let n=0;n<8;n++){const star=document.createElement("i"),angle=(n/8)*Math.PI*2;star.setAttribute("aria-hidden","true");star.style.cssText="position:absolute;left:"+(50+Math.cos(angle)*53)+"%;top:"+(50+Math.sin(angle)*53)+"%;width:"+(n%2?7:11)+"px;aspect-ratio:1;background:#fff8d7;filter:drop-shadow(0 0 4px #f7d67b);clip-path:polygon(50% 0,60% 40%,100% 50%,60% 60%,50% 100%,40% 60%,0 50%,40% 40%);transform:translate(-50%,-50%);opacity:.45;";stage.append(star);if(!reduce)star.animate([{opacity:0,scale:".6"},{opacity:.85,scale:"1.1"},{opacity:0,scale:".7"}],{duration:800,delay:n*70,iterations:2,fill:"both"});}
@@ -404,7 +404,7 @@ async function eventRewardPump(){
  try{
   if(!reduce)stage.animate([{transform:"scale(.65)",opacity:0},{transform:"scale(1.04)",opacity:1},{transform:"scale(1)",opacity:1}],{duration:330,easing:"ease-out",fill:"both"});
   await wait(reduce?1050:1100);if(!valid())return;
-  const button=$("snowballButton"),dest=(button?.querySelector("img")||button)?.getBoundingClientRect(),from=stage.getBoundingClientRect();if(!dest?.width||!dest?.height||!from.width)return;
+  const button=walletButton(),dest=(button?.querySelector("img")||button)?.getBoundingClientRect(),from=stage.getBoundingClientRect();if(!dest?.width||!dest?.height||!from.width)return;
   if(!reduce){const dx=dest.left+dest.width/2-from.left-from.width/2,dy=dest.top+dest.height/2-from.top-from.height/2,scale=Math.min(1,dest.width/from.width*.85);
    const flight=stage.animate([{transform:"translate(0px,0px) scale(1)",opacity:1},{transform:"translate("+dx+"px,"+dy+"px) scale("+scale+")",opacity:1,offset:.94},{transform:"translate("+dx+"px,"+dy+"px) scale("+scale+")",opacity:0}],{duration:700,easing:"cubic-bezier(.3,.05,.2,1)",fill:"forwards"});
    await Promise.race([flight.finished.catch(()=>{}),wait(900)]);
@@ -429,16 +429,16 @@ async function flyDailyGift(visual,from,button){
  if(!from||!from.width||!button||button.hidden||window.matchMedia("(prefers-reduced-motion: reduce)").matches||typeof button.animate!=="function")return;
  const dest=(button.querySelector("img")||button).getBoundingClientRect();if(!dest.width||!dest.height)return;
  const cover=document.createElement("div");cover.setAttribute("aria-hidden","true");cover.style.cssText="position:fixed;inset:0;z-index:2147483000;touch-action:none;overflow:hidden;background:transparent;";
- const ball=document.createElement("img");ball.src="./assets/elflympics-ui/snowball-icon.png";ball.alt="";Object.assign(ball.style,{position:"absolute",left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px",objectFit:"contain",filter:"drop-shadow(0 0 12px #f5cd7b)",pointerEvents:"none"});
+ const ball=document.createElement("img");ball.src=walletIcon();ball.alt="";Object.assign(ball.style,{position:"absolute",left:from.left+"px",top:from.top+"px",width:from.width+"px",height:from.height+"px",objectFit:"contain",filter:"drop-shadow(0 0 12px #f5cd7b)",pointerEvents:"none"});
  cover.append(ball);document.body.append(cover);visual.overlay=cover;
  const dx=dest.left+dest.width/2-from.left-from.width/2,dy=dest.top+dest.height/2-from.top-from.height/2,scale=Math.min(1,dest.width/from.width*.85);
  try{const anim=ball.animate([{transform:"translate(0px,0px) scale(1)",opacity:1},{transform:"translate("+dx+"px,"+dy+"px) scale("+scale+")",opacity:1,offset:.94},{transform:"translate("+dx+"px,"+dy+"px) scale("+scale+")",opacity:0}],{duration:720,easing:"cubic-bezier(.3,.05,.2,1)",fill:"forwards"});await Promise.race([anim.finished.catch(()=>{}),new Promise(resolve=>setTimeout(resolve,900))]);}finally{cover.remove();visual.overlay=null;}
 }
 function snowGiftMarkup(g){
  const streak=Math.max(1,Number(g.streak)||1),amount=Number(g.amount),starter=g.kind==="starter",tomorrow=Math.min(streak+1,5);
- const icon='<img src="./assets/elflympics-ui/snowball-icon.png" alt="" aria-hidden="true">';
+ const icon='<img src="'+walletIcon()+'" alt="" aria-hidden="true">';
  const track=Array.from({length:5},(_,i)=>{const n=i+1,done=n<=streak;return '<div class="gift-day'+(done?' gift-day-done':'')+(n===Math.min(streak,5)?' gift-day-current':'')+'"><span>Day '+n+(n===5?'+':'')+'</span><div>'+icon+'<strong>'+n+'</strong></div></div>';}).join("");
- return '<div class="modal daily-gift-card"><div class="gift-eyebrow">'+(starter?'LET THE SNOWBALL FIGHTS BEGIN':'YOUR DAILY SNOWBALL GIFT')+'</div><h2>'+(starter?'Welcome to the snowball fight!':streak>=5?'You’re on a roll!':streak>1?'Keep that streak going!':'A little gift for you!')+'</h2><div class="gift-reveal" aria-hidden="true"><span class="gift-star gift-star-a">✦</span><span class="gift-star gift-star-b">✧</span><span class="gift-star gift-star-c">✦</span><div class="gift-snowball">'+icon+'</div><strong style="display:flex;align-items:center;gap:3px"><svg aria-hidden="true" viewBox="0 0 20 20" width="22" height="22" style="flex:none;overflow:visible;filter:drop-shadow(0 1px 0 #ffedb0)"><path d="M10 3.5v13M3.5 10h13" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg><span>'+amount+'</span></strong></div><h3>'+amount+' '+(amount===1?'snowball':'snowballs')+' added!</h3><div class="gift-streak"><span class="gift-streak-flame" aria-hidden="true">✦</span> '+streak+'-day streak</div><div class="gift-track" aria-label="Daily streak reward: one snowball on day one, increasing to five per day">'+track+'</div><p class="gift-tomorrow">'+(streak>=5?'Come back tomorrow to keep your streak and earn <strong>5 more snowballs!</strong>':'Come back tomorrow to earn <strong>'+tomorrow+' snowballs!</strong>')+'</p><button type="button" class="primary full" id="dailyGiftContinue">Continue</button></div>';
+ return '<div class="modal daily-gift-card"><div class="gift-eyebrow">'+(ticketsActive()?'YOUR DAILY TICKET GIFT':starter?'LET THE SNOWBALL FIGHTS BEGIN':'YOUR DAILY SNOWBALL GIFT')+'</div><h2>'+(starter?(ticketsActive()?'Welcome to Elfington!':'Welcome to the snowball fight!'):streak>=5?'You’re on a roll!':streak>1?'Keep that streak going!':'A little gift for you!')+'</h2><div class="gift-reveal" aria-hidden="true"><span class="gift-star gift-star-a">✦</span><span class="gift-star gift-star-b">✧</span><span class="gift-star gift-star-c">✦</span><div class="gift-snowball">'+icon+'</div><strong style="display:flex;align-items:center;gap:3px"><svg aria-hidden="true" viewBox="0 0 20 20" width="22" height="22" style="flex:none;overflow:visible;filter:drop-shadow(0 1px 0 #ffedb0)"><path d="M10 3.5v13M3.5 10h13" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round"/></svg><span>'+amount+'</span></strong></div><h3>'+walletAmount(amount)+' added!</h3><div class="gift-streak"><span class="gift-streak-flame" aria-hidden="true">✦</span> '+streak+'-day streak</div><div class="gift-track" aria-label="Daily streak reward: one '+(ticketsActive()?'ticket':'snowball')+' on day one, increasing to five per day">'+track+'</div><p class="gift-tomorrow">'+(streak>=5?'Come back tomorrow to keep your streak and earn <strong>5 more '+(ticketsActive()?'tickets':'snowballs')+'!</strong>':'Come back tomorrow to earn <strong>'+(ticketsActive()?walletAmount(tomorrow):tomorrow+' snowballs')+'!</strong>')+'</p><button type="button" class="primary full" id="dailyGiftContinue">Continue</button></div>';
 }
 function showDailyGift(owner,g,demo,journey=null){
  if(!giftSafe(owner)||!Number.isInteger(g.amount)||g.amount<1||g.amount>5)return false;
@@ -449,7 +449,7 @@ function showDailyGift(owner,g,demo,journey=null){
  let finished=false;
  const finish=async()=>{
   if(finished)return;finished=true;
-  const from=d.querySelector(".gift-snowball img")?.getBoundingClientRect(),button=$("snowballButton");
+  const from=d.querySelector(".gift-snowball img")?.getBoundingClientRect(),button=walletButton();
   d.close();d.remove();if(dailyGiftDialog===d){dailyGiftDialog=null;dailyGiftOwner=null;}
   try{if(winterCurrent(owner)&&dailyGiftVisual===visual)await flyDailyGift(visual,from,button);}catch(_){}
   finally{
@@ -998,12 +998,17 @@ function snowPreviewPaint(){
  if(winterUiOwner!==owner){if(updateJourneyPreview&&updateJourneyPreview.owner!==owner){updateJourneyPreview.giftDone?.(false);updateJourneyPreview=null;}if(dailyGiftVisual&&dailyGiftVisual.owner!==owner){dailyGiftVisual.overlay?.remove();dailyGiftVisual=null;}if(dailyGiftDialog&&dailyGiftOwner!==owner){dailyGiftDialog.close();dailyGiftDialog.remove();dailyGiftDialog=null;dailyGiftOwner=null;}winterUiOwner=owner;snowNoticeSeen="";if(snowEmptyDialog?.open)snowEmptyDialog.close();if(snowNotice?.open)snowNotice.close();$("awardDetailDialog")?.close();awardQueue=[];document.querySelectorAll(".award-unlock-overlay").forEach(x=>{if(x.dataset.awardOwner!==owner)x.remove();});}
  if(snowFrameOwner&&snowFrameOwner!==owner)snowPreviewDrop();
  button.hidden=!enabled;button.disabled=eventRewardBlocksSnow(owner)||eventRewardOpenChecking===owner&&!!owner;$("heroHow").hidden=enabled||document.documentElement.classList.contains("elf-guide-ready");awardEntryPaint();
- if(!enabled){$("awardDetailDialog")?.close();if(creatorTour)finishCreatorTour(false);if(state.view==="help"){show("home");return;}snowNoticeSeen="";if(snowNotice?.open)snowNotice.close();snowCoverageSerial++;if(snowCoverageDialog?.open)snowCoverageDialog.close();snowPreviewRefreshArtwork();if(state.view==="snowball")show("home");return;}
+ if(!enabled){if($("ticketButton"))$("ticketButton").hidden=true;$("awardDetailDialog")?.close();if(creatorTour)finishCreatorTour(false);if(state.view==="help"){show("home");return;}snowNoticeSeen="";if(snowNotice?.open)snowNotice.close();snowCoverageSerial++;if(snowCoverageDialog?.open)snowCoverageDialog.close();snowPreviewRefreshArtwork();if(state.view==="snowball")show("home");return;}
  const data=winterSnapshot(owner)||snowPreviewData||snowPreviewRead(owner);
  const displayedBalance=giftDisplayBalance(owner,data);
- button.classList.toggle("snowball-empty",displayedBalance===0);
- if($("snowballBalance").textContent!==String(displayedBalance))$("snowballBalance").textContent=String(displayedBalance);
- const snowLabel=expandedFeatures?(displayedBalance+" snowballs. Open Village and snowball guide"):(displayedBalance===0?"No snowballs left. Find out how to earn more":displayedBalance+" snowballs. Open Snowball Fight");if(button.getAttribute("aria-label")!==snowLabel)button.setAttribute("aria-label",snowLabel);
+ paintWalletIdentity();const ticket=$("ticketButton"),separate=ticketsActive();
+ const ammo=separate&&ammoHeaderOwner===owner?ammoHeaderCount:null;
+ if(ticket){ticket.hidden=!separate||!enabled;ticket.disabled=button.disabled;ticket.classList.toggle("ticket-empty",displayedBalance===0);$("ticketBalance").textContent=String(displayedBalance);ticket.dataset.digits=String(displayedBalance).length;ticket.setAttribute("aria-label",walletAmount(displayedBalance)+". Open Village ticket guide");}
+ if(separate)refreshAmmoHeader(owner);
+ const shown=separate?(ammo===null?"—":String(ammo)):String(displayedBalance);
+ button.classList.toggle("snowball-empty",separate?ammo===0:displayedBalance===0);
+ if($("snowballBalance").textContent!==shown)$("snowballBalance").textContent=shown;button.dataset.digits=shown.length;
+ const snowLabel=separate?(ammo===null?"Snowball supply loading":ammo+" "+(ammo===1?"snowball":"snowballs")+". Buy more snowballs"):expandedFeatures?(displayedBalance+" snowballs. Open Village and snowball guide"):(displayedBalance===0?"No snowballs left. Find out how to earn more":displayedBalance+" snowballs. Open Snowball Fight");if(button.getAttribute("aria-label")!==snowLabel)button.setAttribute("aria-label",snowLabel);
  const pressed=String(state.view==="snowball");if(button.getAttribute("aria-pressed")!==pressed)button.setAttribute("aria-pressed",pressed);
  if(data.incoming?.length&&state.profile?.id===owner&&!eventRewardVisual&&!eventRewardPending(owner).length&&!updateJourneyPreview&&!dailyGiftOpening&&!dailyGiftDialog?.open&&!dailyGiftVisual&&!pendingDailyGift(owner)&&!snowOpening&&!state.race&&!awardPlaying&&!document.hidden&&!document.querySelector("dialog[open]")&&state.view!=="snowball"){const signature=owner+"|"+data.incoming.map(x=>x.key).join(",");if(snowNoticeSeen!==signature){snowNoticeSeen=signature;queueMicrotask(()=>{if(snowPreviewEnabled()&&state.session.user.id===owner&&!eventRewardVisual&&!eventRewardPending(owner).length&&!updateJourneyPreview&&!dailyGiftOpening&&!dailyGiftDialog?.open&&!dailyGiftVisual&&!pendingDailyGift(owner)&&!snowOpening&&!state.race&&!document.querySelector("dialog[open]"))snowPreviewShowIncoming();else snowNoticeSeen="";});}}
 }
@@ -1082,6 +1087,7 @@ window.addEventListener("message",e=>{
  showSnowEmpty(owner);
 });
 async function openSnowPreview(){
+ if(ticketsActive()&&expandedFeatures){show("village");return;}
  if(!snowPreviewEnabled()||snowOpening||eventRewardOpenChecking||updateJourneyPreview||dailyGiftVisual||!eventRewardMain()||state.race||document.querySelector("dialog[open]"))return;
  const owner=state.session.user.id;
  // Check confirmed credits BEFORE allowing entry, not after setting snowOpening.
@@ -1132,9 +1138,9 @@ window.addEventListener("message",async e=>{
  winterShotBusy++;
  try{
   if(d.action==="reserve"){
-   const balance=await winterRPC(owner,"elf_winter_reserve",{p_id:d.id,p_target:d.target},2);
+   const separate=ticketsActive(),balance=await winterRPC(owner,separate?"elf_snowball_reserve":"elf_winter_reserve",{p_id:d.id,p_target:d.target},2);
    if(!Number.isSafeInteger(balance)||balance<0)throw Error("Invalid balance");
-   const data=winterSnapshot(owner);if(data){data.balance=balance;if(winterCurrent(owner))snowPreviewPaint();}
+   const data=winterSnapshot(owner);if(separate)updateAmmoHeader(owner,balance);else if(data){data.balance=balance;if(winterCurrent(owner))snowPreviewPaint();}
    reply(true,{balance});
   }else{
    const hit=d.hit===null?null:d.hit;
@@ -1193,6 +1199,64 @@ function finalBoardReady(){return finalPreviewActive()||!finalEventsLocked()||fi
 // World identity changes at the start of the silent logo-to-banner landing,
 // 106.2 seconds after the 00:30 scoring seal. Workshop activates it only on landing.
 function elfingtonWorldActive(){return finalPreviewActive()||(!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff+106200);}
+// Post-ceremony presentation only; legacy Snowball wallet becomes Tickets
+// without converting or rewriting the server balance. Throwing uses separate
+// authoritative ammunition RPCs. Weekly earning is not offered before Arcade opens.
+const ticketIcon="./assets/elfington/ticket.svg",snowCurrencyIcon="./assets/elflympics-ui/snowball-icon.png";
+const ticketsActive=()=>elfingtonWorldActive();
+const walletIcon=()=>ticketsActive()?ticketIcon:snowCurrencyIcon;
+const walletAmount=n=>String(n)+" "+(ticketsActive()?(Number(n)===1?"ticket":"tickets"):(Number(n)===1?"snowball":"snowballs"));
+const walletButton=()=>ticketsActive()?$("ticketButton"):$("snowballButton");
+let ammoHeaderOwner=null,ammoHeaderCount=null,ammoHeaderStamp=0,ammoHeaderFlight=null,ammoHeaderRevision=0;
+function paintWalletIdentity(){
+ const ticket=$("ticketButton"),snow=$("snowballButton");if(!ticket||!snow)return;
+ const active=ticketsActive();ticket.hidden=!active||snow.hidden;
+ const img=snow.querySelector("img");if(img&&img.getAttribute("src")!==snowCurrencyIcon)img.src=snowCurrencyIcon;
+}
+function refreshAmmoHeader(owner){
+ if(!ticketsActive()||!winterCurrent(owner))return;
+ if(ammoHeaderOwner!==owner){ammoHeaderOwner=owner;ammoHeaderCount=null;ammoHeaderStamp=0;ammoHeaderRevision++;}
+ if(ammoHeaderFlight||Date.now()-ammoHeaderStamp<15000)return;
+ ammoHeaderStamp=Date.now();const revision=ammoHeaderRevision;
+ const flight=winterRPC(owner,"elf_snowball_supply",{},1).then(result=>{if(winterCurrent(owner)&&ticketsActive()&&validSnowAmmo(result)&&revision===ammoHeaderRevision)updateAmmoHeader(owner,result.snowballs);}).catch(()=>{}).finally(()=>{if(ammoHeaderFlight===flight)ammoHeaderFlight=null;});
+ ammoHeaderFlight=flight;
+}
+function updateAmmoHeader(owner,count){
+ if(!winterCurrent(owner)||!Number.isSafeInteger(count)||count<0)return;
+ ammoHeaderOwner=owner;ammoHeaderCount=count;ammoHeaderStamp=Date.now();ammoHeaderRevision++;snowPreviewPaint();
+}
+function commerceError(message){const s=String(message||"");return ticketsActive()?s.replace(/\bsnowballs\b/gi,m=>m[0]==="S"?"Tickets":"tickets").replace(/\bsnowball balance\b/gi,"ticket balance"):s;}
+function validSnowAmmo(data){return data&&data.separate===true&&Number.isSafeInteger(data.tickets)&&data.tickets>=0&&Number.isSafeInteger(data.snowballs)&&data.snowballs>=0;}
+function updateSnowAmmoWallet(owner,data){
+ if(!validSnowAmmo(data)||!winterCurrent(owner))throw Error("Snowball supply unavailable.");
+ const w=winterSnapshot(owner);if(w)w.balance=data.tickets;updateAmmoHeader(owner,data.snowballs);
+ window.ElfSnowAmmoChanged?.(owner,{balance:data.tickets,ammo:data.snowballs});return data;
+}
+let ammoShopDialog=null,ammoShopBusy=false;
+const ammoPendingKey=owner=>"elfington-ammo-purchase-v1:"+owner;
+function ammoPending(owner){try{const p=JSON.parse(localStorage.getItem(ammoPendingKey(owner))||"null");return p&&winterUUID(p.id)&&Number.isSafeInteger(p.qty)&&p.qty>=1&&p.qty<=100?p:null}catch{return null}}
+async function openElfSnowAmmoShop(){
+ if(!ticketsActive()||ammoShopBusy||document.querySelector("dialog[open]"))return;
+ const owner=state.session?.user?.id;if(!winterCurrent(owner))return;
+ if(!ammoShopDialog){ammoShopDialog=document.createElement("dialog");ammoShopDialog.id="elfSnowAmmoShop";ammoShopDialog.className="dialog";document.body.append(ammoShopDialog);}
+ const d=ammoShopDialog;d.innerHTML='<div class="modal snow-empty-card"><img src="'+snowCurrencyIcon+'" alt=""><h2>Buy snowballs</h2><p>1 ticket buys 1 snowball. Your snowball supply is separate from your ticket balance.</p><p id="ammoWallet" role="status">Checking supply…</p><label>Quantity<select id="ammoQuantity" aria-label="Number of snowballs"><option value="1">1 snowball</option><option value="5" selected>5 snowballs</option><option value="10">10 snowballs</option><option value="20">20 snowballs</option></select></label><p id="ammoStatus" role="status"></p><button class="primary full" type="button" id="ammoBuy" disabled>Confirm purchase</button><button class="secondary full" type="button" id="ammoClose">Close</button><small>Weekly game snowball rewards will arrive with the Arcade.</small></div>';
+ const quantity=d.querySelector("#ammoQuantity"),buy=d.querySelector("#ammoBuy"),close=d.querySelector("#ammoClose"),wallet=d.querySelector("#ammoWallet"),status=d.querySelector("#ammoStatus");
+ let data=null,pending=ammoPending(owner);
+ const repaint=()=>{if(!data){buy.disabled=true;return}const n=pending?.qty||Number(quantity.value);quantity.disabled=ammoShopBusy||!!pending;buy.disabled=ammoShopBusy||(!pending&&n>data.tickets);buy.textContent=pending?"Retry "+walletAmount(n)+" purchase":"Confirm purchase · "+walletAmount(n);wallet.textContent=walletAmount(data.tickets)+" · "+data.snowballs+" "+(data.snowballs===1?"snowball":"snowballs")+" available";if(!pending&&!ammoShopBusy&&n>data.tickets)status.textContent="Not enough tickets.";else if(!pending&&!ammoShopBusy&&status.textContent==="Not enough tickets.")status.textContent="";close.disabled=ammoShopBusy;};
+ if(pending){if(![...quantity.options].some(o=>Number(o.value)===pending.qty))quantity.add(new Option(pending.qty+" snowballs",pending.qty));quantity.value=String(pending.qty);status.textContent="A previous purchase is awaiting confirmation. Retry to check the same purchase without paying twice.";}
+ d.oncancel=e=>{if(ammoShopBusy)e.preventDefault();};close.onclick=()=>{if(!ammoShopBusy)d.close();};quantity.onchange=repaint;
+ buy.onclick=async()=>{if(ammoShopBusy||!data||!winterCurrent(owner)||!ticketsActive())return;const qty=pending?.qty||Number(quantity.value);if(!Number.isSafeInteger(qty)||qty<1||qty>100||(!pending&&qty>data.tickets))return;
+  pending=pending||{id:crypto.randomUUID(),qty};try{localStorage.setItem(ammoPendingKey(owner),JSON.stringify(pending));}catch{}
+  ammoShopBusy=true;status.textContent="Confirming purchase…";repaint();
+  try{const result=await winterRPC(owner,"elf_snowball_buy",{p_quantity:qty,p_request:pending.id},2);if(!winterCurrent(owner)||!validSnowAmmo(result))throw Error("Purchase awaiting confirmation.");data=updateSnowAmmoWallet(owner,result);try{localStorage.removeItem(ammoPendingKey(owner));}catch{};pending=null;status.textContent="Purchased "+qty+" "+(qty===1?"snowball":"snowballs")+".";}
+  catch(err){status.textContent=commerceError(err.message||"Purchase awaiting confirmation.")+" Retry to check the same purchase.";}
+  finally{ammoShopBusy=false;if(!winterCurrent(owner)){d.close();return}repaint();}
+ };
+ d.showModal();
+ try{const result=await winterRPC(owner,"elf_snowball_supply",{},1);if(!d.open||!winterCurrent(owner))return;if(!validSnowAmmo(result))throw Error("Snowball supply unavailable.");data=updateSnowAmmoWallet(owner,result);repaint();}
+ catch(err){if(d.open)status.textContent=err.message||"Snowball supply unavailable. Close and try again.";}
+}
+window.ElfSnowAmmoShop=openElfSnowAmmoShop;
 function finalCalendarPhase(){return today()+"|"+(elfingtonWorldActive()?"arcade":finalEventsLocked()?"sealed":newOfficialClosed()?"grace":"open");}
 function finalEventGuard(mode="practice"){if(finalEventsLocked()){toast("The Elflympics 2026 events are now locked.");return false;}if(mode!=="practice"&&newOfficialClosed()){toast("New official attempts have closed.");return false;}return true;}
 // Workshop only: preserve the synthetic post-ceremony world for the signed-in
@@ -1410,7 +1474,7 @@ function eventScheduleNotice(){
 // newspaper, medals and event data retain their Elflympics identity.
 function paintElfingtonBrand(){
  const changed=elfingtonWorldActive(),root=document.documentElement;
- root.classList.toggle("elfington-world",changed);
+ root.classList.toggle("elfington-world",changed);if(typeof paintWalletIdentity==="function")paintWalletIdentity();
  const set=(el,key,value)=>{if(el&&el.getAttribute(key)!==value)el.setAttribute(key,value)};
  const title=changed?"Elfington":"Elflympics 2026 · North Pole Winter Championship";if(document.title!==title)document.title=title;
  const brand=document.querySelector(".masthead .brand"),logo=brand?.querySelector(".brand-logo");
@@ -2237,8 +2301,8 @@ function openCreatorHelp(){
  ["How do I switch family competitors?",[introLines[12],slide("cal","Choose Switch Competitor in Family Clubhouse. Each competitor has their own elf and scores.","family")]],
  ["How do I install the app on my Home Screen?",()=>{if(!snowPreviewEnabled())return;const d=$("elfInstallDialog");$("elfInstallFrame").src="./install-guide.html?embedded=1&v=2.5";if(!d.open)d.showModal();}],
  ["How do I turn notifications on or off?",[introLines[14],slide("cal","In Profile, open Settings and use the Notifications switch at any time.","notifications")]],
- ["How do I throw snowballs?",[slide("ad",expandedFeatures?"Tap the snowball to open the Village. Visit Players’ Accommodation, choose a competitor and open their snowball arena. Slide from the snowball to aim.":"Tap the snowball at the top of the app. Choose an opponent, then slide your finger from the snowball to aim. The crosshair shows where your throw will land.","snowthrow"),slide("cal","Release to throw at the crosshair. Try to catch your opponent when they pop up from behind the snow walls. Each throw costs one snowball.","snowthrow")]],
- ["How do I earn snowballs?",[slide("cal","Every competitor starts with five snowballs. Earn five more for completing an official event and two for completing a successful practice."),slide("ad","Come back every day to unwrap your daily snowball gift! Your consecutive-day streak earns 1, 2, 3, 4 and then 5 snowballs. Keep visiting to earn five a day.")]],
+ ["How do I throw snowballs?",[slide("ad",expandedFeatures?(ticketsActive()?"Visit Players’ Accommodation and choose a competitor’s snowball arena. Buy snowballs with Tickets if you need more, then slide from a snowball to aim.":"Tap the snowball to open the Village. Visit Players’ Accommodation, choose a competitor and open their snowball arena. Slide from the snowball to aim."):"Tap the snowball at the top of the app. Choose an opponent, then slide your finger from the snowball to aim. The crosshair shows where your throw will land.","snowthrow"),slide("cal","Release to throw at the crosshair. Try to catch your opponent when they pop up from behind the snow walls. Each throw costs one snowball.","snowthrow")]],
+ [ticketsActive()?"How do I earn Tickets and snowballs?":"How do I earn snowballs?",ticketsActive()?[slide("cal","Your existing village balance is now Tickets. Spend them on prizes in the General Store or Adoption Center. The Arcade will award Tickets once its games open."),slide("ad","Snowballs are a separate supply. Buy them with Tickets now; a future featured weekly Arcade game will also award snowballs.")]:[slide("cal","Every competitor starts with five snowballs. Earn five more for completing an official event and two for completing a successful practice."),slide("ad","Come back every day to unwrap your daily snowball gift! Your consecutive-day streak earns 1, 2, 3, 4 and then 5 snowballs. Keep visiting to earn five a day.")]],
  ["What happens when someone snowballs me?",[slide("cal","Snow remains on your elf wherever you are hit, including in your profile and on the championship podium."),slide("ad","The notice shows who snowballed you. Choose Wipe snow off to clear it, or Leave the evidence to keep your snow.")]],
  ["Where are event settings and instructions?",[introLines[4],introLines[15]]],
  ["How do I play on another device?",[introLines[13]]]
@@ -2313,7 +2377,7 @@ function startCreatorTour(){
  base("ad",introLines[13][2],"#profileInstall"),
  base("cal",introLines[14][2],"[data-push-toggle]"),
  base("ad",introLines[15][2],"#creatorHowButton"),
- base("cal",expandedFeatures?"Tap the snowball to visit the Village, spend snowballs or find competitors to throw them at.":"The snowball at the top is where you can challenge other competitors to a snowball fight.","#snowballButton"),
+ base("cal",expandedFeatures?(ticketsActive()?"Tap the purple Ticket to visit the Village, redeem Tickets or buy snowballs.":"Tap the snowball to visit the Village, spend snowballs or find competitors to throw them at."):"The snowball at the top is where you can challenge other competitors to a snowball fight.","#snowballButton"),
  base("cal",introLines[16][2],null)
  ];
  const nextButton=layer.querySelector(".tour-next");
