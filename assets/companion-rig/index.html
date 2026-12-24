@@ -14,7 +14,7 @@ html.ball-preview #ball-preview-controls{order:1;padding:12px;display:grid;grid-
 .store-balance{display:grid;grid-template-columns:23px auto;align-items:center;column-gap:5px;background:#edf6f7;border:1px solid #a9c9d0;border-radius:12px;padding:8px 10px;min-width:91px}
 .store-balance strong{font-size:22px;line-height:1;color:#244858;font-variant-numeric:tabular-nums}
 .store-balance small{grid-column:1/-1;font-size:10px;text-align:center;color:#56727d}
-.ticket-store .snow-token{background:url('../elfington/ticket.svg') center/contain no-repeat;border:0;border-radius:0;box-shadow:none}.ticket-store .store-balance{background:#f4edf7;border-color:#b6a5cb}.ticket-store .store-balance strong{color:#4a326b}.ticket-store .store-balance small{color:#654a84}
+.ticket-store .snow-token{background:url('../elfington/ticket-price.svg') center/contain no-repeat;border:0;border-radius:0;box-shadow:none}.ticket-store .store-balance{background:#f4edf7;border-color:#b6a5cb}.ticket-store .store-balance strong{color:#4a326b}.ticket-store .store-balance small{color:#654a84}
 .snow-token{width:19px;height:19px;display:inline-block;vertical-align:middle;border:1px solid #9abdc9;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff 15%,#e9f7ff 48%,#bad9e5 100%);box-shadow:inset -1px -2px 2px #739cac35}
 .store-tabs{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:5px}
 .store-tabs button{font-size:12px;padding:10px 3px}
@@ -518,7 +518,7 @@ residentMotion.addEventListener?.('change',()=>{if(connectedMode&&storeReady&&st
 document.addEventListener('visibilitychange',scheduleResidentCards);
 window.addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='elf-companion-visibility'&&e.data.active===true)setTimeout(scheduleResidentCards,0);});
 
-function makeInfo(parent,name,detail,price){const box=document.createElement('div');box.className='card-info';const title=document.createElement('strong');title.textContent=name;const sub=document.createElement('small');sub.textContent=detail;box.append(title,sub);if(price!==null){const p=document.createElement('div');p.className='card-price';const im=document.createElement('img');im.src=companionTicketMode?'../elfington/ticket.svg':'../elflympics-ui/snowball-icon.png';im.alt=companionTicketMode?(price===1?'Ticket':'Tickets'):'Snowballs';p.append(im,document.createTextNode(String(price)));box.append(p);}parent.append(box);return box;}
+function makeInfo(parent,name,detail,price){const box=document.createElement('div');box.className='card-info';const title=document.createElement('strong');title.textContent=name;const sub=document.createElement('small');sub.textContent=detail;box.append(title,sub);if(price!==null){const p=document.createElement('div');p.className='card-price';const im=document.createElement('img');im.src=companionTicketMode?'../elfington/ticket-price.svg':'../elflympics-ui/snowball-icon.png';im.alt=companionTicketMode?(price===1?'Ticket':'Tickets'):'Snowballs';p.append(im,document.createTextNode(String(price)));box.append(p);}parent.append(box);return box;}
 function shopNote(parent,txt,cls='shop-sub'){const p=document.createElement('p');p.className=cls;p.textContent=txt;parent.append(p);}
 async function refreshResidents(){
  if(!storeReady||storeBusy||storeTab!=='adopt')return false;
