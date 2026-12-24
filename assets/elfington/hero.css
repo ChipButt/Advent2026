@@ -3,12 +3,12 @@
 html.elfington-world {
   --elf-tab-hero-height: clamp(94px,9vw,116px);
   --elf-hero-art: url("./hero-village.svg");
-  --elf-hero-ground: #203e39;
+  --elf-hero-ground: #102e35;
   --elf-hero-shadow: #102722;
-  --elf-hero-wash: linear-gradient(90deg,#183831f5 0%,#183831e8 25%,#18383191 49%,#18383118 76%,transparent 100%);
+  --elf-hero-wash: linear-gradient(90deg,#102e35f5 0%,#102e35e8 25%,#102e3591 49%,#102e3518 76%,transparent 100%);
 }
 @media(max-width:600px) {
-  html.elfington-world { --elf-tab-hero-height:clamp(80px,22vw,90px);--elf-hero-wash:linear-gradient(90deg,#183831f7 0%,#183831df 25%,#1838319c 50%,#18383120 78%,transparent 100%); }
+  html.elfington-world { --elf-tab-hero-height:clamp(80px,22vw,90px);--elf-hero-wash:linear-gradient(90deg,#102e35f7 0%,#102e35df 25%,#102e359c 50%,#102e3520 78%,transparent 100%); }
 }
 /* Main app. Selector specificity intentionally exceeds both the legacy
    Frost stylesheet and JS-injected Workshop hero styles. */
