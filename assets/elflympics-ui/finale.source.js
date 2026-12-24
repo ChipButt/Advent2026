@@ -962,7 +962,7 @@ function paintEndReveal(t){
  const lerp=(a,b)=>a+(b-a)*motion;
  rebrandLogo.style.left=lerp(source.left,dest.left)+"px";rebrandLogo.style.top=lerp(source.top,dest.top)+"px";
  rebrandLogo.style.width=lerp(source.width,dest.width)+"px";rebrandLogo.style.height=lerp(source.height,dest.height)+"px";
- const blend=returning?smooth((k-.18)/.65):0;
+ const blend=returning?smooth((k-.66)/.32):0;
  rebrandDark.style.opacity=String(1-blend);rebrandLight.style.opacity=String(blend);
  rebrandLogo.style.opacity=String(returning&&(!landingTarget||fwMotion?.matches)?1-k:smooth((t-SHOW_REBRAND)/.78));
  if(returning)closingFade.style.opacity=String(1-k);
