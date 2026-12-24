@@ -207,16 +207,40 @@ const soundButton=dialog.querySelector(".finale-sound");
 const fwClipNames={launch:"rocket-launch-whistle",burst:"large-aerial-burst",crackle:"sparkling-crackle",finale:"grand-finale-boom"};
 let fwAudio=null,fwAudioLoad=null,fwAudioMuted=false,fwAudioGain=null,fwAudioReady=false;
 const fwBuffers={},fwSources=new Set();
+// User supplied the stereo ceremony recording. Keep music independent
+// from the short effects, and pause both when the display is paused.
+let musicBuffer=null,musicLoad=null,musicSource=null,musicGain=null,musicOffset=0,musicStarted=0;
+function musicPrepare(){
+ if(!fwAudio||musicLoad)return;
+ musicLoad=fetch("./assets/elflympics-ui/finale-audio/ceremony-music.m4a").then(r=>{if(!r.ok)throw Error("Unavailable");return r.arrayBuffer()}).then(b=>fwAudio.decodeAudioData(b)).then(b=>{musicBuffer=b;musicPlay()}).catch(()=>{musicLoad=null});
+}
+function musicPlay(){
+ if(!musicBuffer||musicSource||fwAudioMuted||fwAudio?.state!=="running"||fwPaused||ending||document.hidden||!dialog.open)return;
+ try{
+  const a=fwAudio.createBufferSource(),g=fwAudio.createGain(),now=fwAudio.currentTime;
+  a.buffer=musicBuffer;a.loop=true;g.gain.setValueAtTime(0,now);g.gain.linearRampToValueAtTime(.48,now+.35);
+  a.connect(g);g.connect(fwAudioGain);musicStarted=now;musicSource=a;musicGain=g;
+  a.start(0,musicOffset%musicBuffer.duration);
+ }catch{musicSource=null;musicGain=null}
+}
+function musicPause(reset=false){
+ if(musicSource){if(!reset&&musicBuffer)musicOffset=(musicOffset+Math.max(0,fwAudio.currentTime-musicStarted))%musicBuffer.duration;try{musicSource.stop()}catch{}musicSource=null;musicGain=null}
+ if(reset)musicOffset=0;
+}
+function musicFade(seconds){
+ if(!musicGain||!fwAudio)return;
+ const now=fwAudio.currentTime,p=musicGain.gain;p.cancelScheduledValues(now);p.setValueAtTime(p.value,now);p.linearRampToValueAtTime(0,now+seconds);
+}
 function fwSoundUI(){const on=!fwAudioMuted&&fwAudio?.state==="running";soundButton.textContent=on?"🔊":"🔇";soundButton.setAttribute("aria-pressed",String(!!on));soundButton.setAttribute("aria-label",on?"Mute ceremony sound":"Enable ceremony sound");}
 function fwAudioUnlock(){
  if(fwAudioMuted)return;
  try{
   const C=window.AudioContext||window.webkitAudioContext;if(!C)return;
   if(!fwAudio){fwAudio=new C();fwAudioGain=fwAudio.createGain();fwAudioGain.gain.value=.76;fwAudioGain.connect(fwAudio.destination);
-   fwAudio.onstatechange=fwSoundUI;}
-  if(fwAudio.state!=="running")void fwAudio.resume().then(fwSoundUI).catch(()=>{});
+   fwAudio.onstatechange=()=>{fwSoundUI();if(fwAudio.state==="running")musicPlay()};}
+  if(fwAudio.state!=="running")void fwAudio.resume().then(()=>{fwSoundUI();musicPlay()}).catch(()=>{});
   if(!fwAudioLoad)fwAudioLoad=Promise.all(Object.entries(fwClipNames).map(async ([key,name])=>{const response=await fetch("./assets/elflympics-ui/finale-audio/"+name+".mp3");if(!response.ok)throw Error("Unavailable");fwBuffers[key]=await fwAudio.decodeAudioData(await response.arrayBuffer());})).then(()=>{fwAudioReady=true}).catch(()=>{fwAudioLoad=null});
-  fwSoundUI();
+  musicPrepare();musicPlay();fwSoundUI();
  }catch{}
 }
 function fwSilence(){for(const node of fwSources){try{node.stop()}catch{}}fwSources.clear()}
@@ -229,7 +253,7 @@ function fwSound(key,x=.5,volume=.4,rate=1){
 }
 dialog.addEventListener("pointerdown",e=>{if(e.target!==soundButton)fwAudioUnlock()},{passive:true});
 dialog.addEventListener("keydown",e=>{if(e.target!==soundButton)fwAudioUnlock()});
-soundButton.onclick=()=>{if(!fwAudioMuted&&fwAudio?.state==="running"){fwAudioMuted=true;fwSilence()}else{fwAudioMuted=false;fwAudioUnlock()}fwSoundUI()};
+soundButton.onclick=()=>{if(!fwAudioMuted&&fwAudio?.state==="running"){fwAudioMuted=true;fwSilence();musicPause()}else{fwAudioMuted=false;fwAudioUnlock()}fwSoundUI()};
 let fwFestivalSoundCue=0;
 const fwFestivalSounds=[];
 for(let group=0;group<6;group++)fwFestivalSounds.push([group*4.7,"launch"],[group*4.7+.85,"burst"]);
@@ -518,9 +542,9 @@ function startFireworks(ambient=false){
 showAction.onclick=()=>{
  if(!fwRunning||fwStatic)return;
  if(fwFinished){startFireworks();return}
- fwPaused=!fwPaused;if(fwPaused){fwCancelFrame();fwSilence()}else{fwAudioUnlock();fwSchedule()}fwUi();
+ fwPaused=!fwPaused;if(fwPaused){fwCancelFrame();fwSilence();musicPause()}else{fwAudioUnlock();musicPlay();fwSchedule()}fwUi();
 };
-function fireworksVisibility(){if(!fwRunning)return;if(document.hidden){fwCancelFrame();fwSilence()}else fwSchedule()}
+function fireworksVisibility(){if(document.hidden)musicPause();else musicPlay();if(!fwRunning)return;if(document.hidden){fwCancelFrame();fwSilence()}else fwSchedule()}
 function fireworksResize(){if(!fwRunning)return;if(fwSize()){if(fwFinished)fwStill();else fwDraw()}}
 window.addEventListener("resize",fireworksResize);
 if(window.ResizeObserver)new ResizeObserver(fireworksResize).observe(fireworkLayer);
@@ -610,13 +634,13 @@ function paint(){
  track.setAttribute("aria-valuemin","1");track.setAttribute("aria-valuemax",String(slides.length));track.setAttribute("aria-valuenow",String(index+1));track.firstElementChild.style.width=((index+1)/slides.length*100)+"%";
  counter.textContent=(index+1)+" / "+slides.length;back.disabled=index===0;next.textContent=last?"Finish":s.type==="intro"?"Begin ›":"Next ›";
  main.scrollTop=0;
- if(display)startFireworks();else if(closingPopup&&!keepAmbient)startFireworks(true);
+ if(display)startFireworks();else if(closingPopup&&!keepAmbient)startFireworks(true);musicPlay();
 }
 function dismiss(){
  if(dialog.open)dialog.close();
 }
 dialog.addEventListener("close",()=>{
- stopFireworks();ending=false;for(const timer of endingTimers)clearTimeout(timer);endingTimers=[];closingFade.className="finale-ending";dialog.classList.remove("is-returning");main.classList.remove("is-fireworks","is-finishing","is-closing-popup");controls.classList.remove("is-fireworks","is-finishing");close.disabled=false;next.disabled=false;showAction.hidden=true;
+ stopFireworks();musicPause(true);ending=false;for(const timer of endingTimers)clearTimeout(timer);endingTimers=[];closingFade.className="finale-ending";dialog.classList.remove("is-returning");main.classList.remove("is-fireworks","is-finishing","is-closing-popup");controls.classList.remove("is-fireworks","is-finishing");close.disabled=false;next.disabled=false;showAction.hidden=true;
  podium.dataset.paused="true";window.ElfPodium?.render(podium,[],false);podium.hidden=true;
  if(owner)autoPausedOwner=owner;
  payload=null;slides=[];owner=null;index=0;crowd.replaceChildren();avatarCache.clear();crowdSignature="";
@@ -630,7 +654,7 @@ const closingFade=document.createElement("div");closingFade.className="finale-en
 function finishCeremony(){
  if(ending||!dialog.open)return;ending=true;mark();
  main.classList.add("is-finishing");controls.classList.add("is-finishing");close.disabled=true;back.disabled=true;next.disabled=true;
- const reduced=fwMotion?.matches;
+ const reduced=fwMotion?.matches;musicFade(reduced?1.4:3.3);
  const later=(fn,ms)=>endingTimers.push(setTimeout(()=>{if(ending&&dialog.open)fn()},ms));
  later(()=>closingFade.classList.add("to-black"),reduced?0:1900);
  later(()=>closingFade.classList.add("show-title"),reduced?100:3300);
@@ -687,7 +711,7 @@ async function openCeremony(manual=false){
   if(!safeToOpen(id))return;
   buildScenery();crowdSignature="";avatarCache.clear();
   previouslyFocused=document.activeElement;owner=id;payload=d;slides=makeSlides(d);index=0;
-  dialog.showModal();if(preview)previewOpened=true;paint();next.focus({preventScroll:true});
+  dialog.showModal();if(preview)previewOpened=true;paint();musicPlay();next.focus({preventScroll:true});
  }catch(e){if(manual)toast("Could not open the ceremony. Please try again.");console.warn("Elflympics ceremony:",e?.message||e)}
  finally{loading=false;paintEntry()}
 }
