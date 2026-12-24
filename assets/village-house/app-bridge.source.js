@@ -432,7 +432,15 @@ function installWorkshopNewspaper(){
   else{const running=el("div","newspaper-running-head");running.append(el("span","","The Elfington Times"),el("small","","25 December 2026"));p.append(running);}
   const body=el("div","newspaper-page-body");p.append(body);p.append(el("span","newspaper-page-folio"));pages.push(p);stage.replaceChildren(p);return {p,body};
  }
- function fits({p,body}){flowPage(p);return body.scrollHeight<=body.clientHeight+1&&p.scrollHeight<=p.clientHeight+1&&body.scrollWidth<=body.clientWidth+1}
+ function fits({p,body}){
+  flowPage(p);if(body.scrollHeight>body.clientHeight+1||p.scrollHeight>p.clientHeight+1||body.scrollWidth>body.clientWidth+1)return false;
+  // WebKit's scrollHeight can round text/drop-cap overflow. Measure actual
+  // rendered glyph line rectangles and reserved illustration frames as well.
+  const limit=body.getBoundingClientRect().bottom+1;
+  for(const el of body.querySelectorAll(".newspaper-columns,.newspaper-asset-figure,.newsprint-photo"))if(el.getBoundingClientRect().bottom>limit)return false;
+  for(const paragraph of body.querySelectorAll(".newspaper-column p")){if(!paragraph.textContent.trim())continue;const range=document.createRange();range.selectNodeContents(paragraph);for(const r of range.getClientRects())if(r.bottom>limit)return false;}
+  return true;
+ }
  let turnAnimation=null,turnDeadline=0,turnTimer=0,turnLeaf=null;
  function clearTurn(){clearTimeout(turnTimer);turnTimer=0;turnDeadline=0;const animation=turnAnimation;turnAnimation=null;if(animation)animation.cancel();turnLeaf?.remove();turnLeaf=null;}
  const curlWidth=113,curlHeight=65;
@@ -565,7 +573,14 @@ function installWorkshopNewspaper(){
     const words=text.match(/\S+\s*/g)||[];let at=0;
     while(at<words.length){let lo=1,hi=words.length-at,best=0;page.copyBody.append(paragraph);
      while(lo<=hi){const mid=(lo+hi)>>1;paragraph.textContent=words.slice(at,at+mid).join("").trim();if(fits(page)){best=mid;lo=mid+1}else hi=mid-1;}
-     best=Math.max(1,best);paragraph.textContent=words.slice(at,at+best).join("").trim();fits(page);at+=best;
+     if(!best){
+      paragraph.remove();flowPage(page.p);
+      if(page.copyBody.children.length||page.body.querySelector("figure,.editorial-deck")){
+       page=editorialPage(section,title,"",true);paragraph=el("p","news-copy editorial-paragraph is-continued");if(key)paragraph.dataset.updateKey=key;continue;
+      }
+      best=1;page.copyBody.append(paragraph);
+     }
+     paragraph.textContent=words.slice(at,at+best).join("").trim();fits(page);at+=best;
      if(at<words.length){page=editorialPage(section,title,"",true);paragraph=el("p","news-copy editorial-paragraph is-continued");if(key)paragraph.dataset.updateKey=key;}
     }
    }
