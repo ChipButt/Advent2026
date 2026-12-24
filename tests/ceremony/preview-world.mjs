@@ -37,7 +37,7 @@ try{
  // Refresh with the same signed-in Workshop browser: correct town + medal snapshot.
  await page.reload();await step(1800);await assertWorld(true);assert.equal(await page.locator('#elfFinale[open]').count(),0);assert.ok((await page.locator('#previewMedalNames').textContent()).includes('Fixture'));
  // Explicit replay is short, never resets town.
- await open('#elfFinaleReplay');assert.equal(await slider.getAttribute('max'),'96.1');await at(95.4);assert.equal(await page.locator('.finale-rebrand-logo').isVisible(),false);await at(96.5);await page.locator('#elfFinale[open]').waitFor({state:'hidden'});await assertWorld(true);
+ await open('#elfFinaleReplay');assert.equal(await slider.getAttribute('max'),'96.1');await at(95.4);assert.equal(await page.locator('.finale-rebrand-logo').isVisible(),false);await step(1400);await page.locator('#elfFinale[open]').waitFor({state:'hidden'});await assertWorld(true);assert.ok(await page.locator('#elfFinaleEntry').count(),'entry remains after replay');
  // Another full first-time journey deliberately returns to old world until landing.
  await open('#elfFinaleEntry');assert.equal(await slider.getAttribute('max'),'108.3');await assertWorld(false);await at(46.5);
  const progress=key+':progress-v2',saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),progress);assert.equal(saved.replay,false);assert.ok(saved.t>40);assert.equal(await page.evaluate(k=>localStorage.getItem(k),key),'complete');
