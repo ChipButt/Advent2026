@@ -690,15 +690,15 @@ function installWorkshopNewspaper(){
    "A warm congratulations is always welcome, though anyone still nursing a narrow defeat might prefer to deliver their compliments by snowball."
   ];
   addReport("village-sport","Trophies find a home","Champions bring their silverware back to the village.",sportsLife.map(text=>["",text]),trophyIllustration);
-  addReport("wardrobe","Commemorative kit for the competitors","Exclusive clothing marks the first championship.",[
+  addReport("wardrobe",compactPaper?"Commemorative kit":"Commemorative kit for the competitors","Exclusive clothing marks the first championship.",[
    ["wardrobe","Every elf who took part in an official 2026 Elflympics event has earned the commemorative 2026 beanie. The podium finishers have also earned a gold, silver or bronze champion jacket with their place number."],
-   ["","The waist-length jackets can be worn over existing clothes. Both kinds of award belong to their recipients and are not sold or available to gift. Open Edit My Elf to find them in your wardrobe."]
+   ["",compactPaper?"The waist-length jackets fit over existing clothes. Both awards belong to their recipients: neither is sold or giftable. Find them in Edit My Elf.":"The waist-length jackets can be worn over existing clothes. Both kinds of award belong to their recipients and are not sold or available to gift. Open Edit My Elf to find them in your wardrobe."]
   ],wardrobeIllustration);
   const board=paper.querySelector(".clubhouse-board"),tableSource=board?.querySelector("table");
   function standingsPage(continued=false){
    const page=makePage("standings"),heading=clone(paper.querySelector(".clubhouse-board-heading")),container=el("div","clubhouse-board");
    page.body.append(el("div","editorial-section","SPORT · OFFICIAL RESULTS"));
-   if(!continued){const record=el("p","editorial-deck","The final championship table records the results from all twenty-four events. The individual event leaderboards and Personal Awards also form part of the official record.");record.dataset.updateKey="results";page.body.append(record);}
+   if(!continued){const record=el("p","editorial-deck",compactPaper?"The final table and event leaderboards record all 24 events; Personal Awards are part of the official record.":"The final championship table records the results from all twenty-four events. The individual event leaderboards and Personal Awards also form part of the official record.");record.dataset.updateKey="results";page.body.append(record);}
    if(continued)heading.querySelector("h3").textContent+=" (continued)";page.body.append(heading,container);
    const t=tableSource?.cloneNode(false),tbody=el("tbody");
    if(t){if(tableSource.tHead)t.append(clone(tableSource.tHead));t.append(tbody);container.append(t);}
@@ -712,11 +712,11 @@ function installWorkshopNewspaper(){
   resultFeature.append(el("div","editorial-section","SPECIAL HONOURS"),el("h2","newspaper-section-title","Beyond the podium"));
   standings.body.append(resultFeature);let resultCopy=columnGroup(resultFeature);
   const extraSports=[
-   "Success at the Elflympics was not only measured in points. The Dedicated Competitor award celebrates completing the twenty-four events, while the Spirit of Christmas award recognises generosity through gifts sent. Snowball Champion recognises successful snowball hits and Personal Awards Champion recognises awards collected across the games.",
+   compactPaper?"Dedicated Competitor: all 24 events completed. Spirit of Christmas: generosity through gifts sent. Snowball Champion: successful snowball hits. Personal Awards Champion: awards collected across the games.":"Success at the Elflympics was not only measured in points. The Dedicated Competitor award celebrates completing the twenty-four events, while the Spirit of Christmas award recognises generosity through gifts sent. Snowball Champion recognises successful snowball hits and Personal Awards Champion recognises awards collected across the games.",
   ];
   for(const text of extraSports){
    const p=el("p","news-copy editorial-paragraph");p.textContent=text;resultCopy.append(p);
-   if(!fits(standings)){p.remove();if(!resultCopy.children.length)resultFeature.remove();standings=makePage("standings");resultFeature=el("section","editorial-article");resultFeature.append(el("div","editorial-section","SPECIAL HONOURS"),el("h2","newspaper-section-title","Beyond the podium (continued)"));standings.body.append(resultFeature);resultCopy=columnGroup(resultFeature);resultCopy.append(p);fits(standings);}
+   if(!fits(standings)){p.remove();if(!resultCopy.children.length)resultFeature.remove();standings=makePage("standings");resultFeature=el("section","editorial-article");resultFeature.append(el("div","editorial-section","SPECIAL HONOURS"),el("h2","newspaper-section-title","Beyond the podium"));standings.body.append(resultFeature);resultCopy=columnGroup(resultFeature);resultCopy.append(p);fits(standings);}
   }
   // Combine complete adjacent editorial sections rather than leave a thin page
   // at every section boundary. Each candidate stays whole unless it fits.
