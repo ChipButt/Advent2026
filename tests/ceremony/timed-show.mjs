@@ -62,7 +62,7 @@ try{
  await at(107.5);assert.equal(await page.locator('#elfFinale.is-returning').count(),1);const moving=await reveal.boundingBox();assert.ok(moving.y<initialLogo.y&&moving.width<initialLogo.width);const target=await page.locator('.masthead .brand-logo').boundingBox();assert.ok(target.width>0);assert.equal(await page.locator('.masthead .brand-logo').evaluate(x=>getComputedStyle(x).visibility),'hidden');assert.equal(await page.locator('.masthead .brand-logo').getAttribute('src'),'./assets/elfington/wordmark.svg');console.log('ELFINGTON_LANDING_SCREENSHOT:'+(await page.screenshot({type:'jpeg',quality:60})).toString('base64'));
  await at(108.14);const landed=await reveal.boundingBox();assert.ok(Math.abs(landed.x-target.x)<8&&Math.abs(landed.y-target.y)<8&&Math.abs(landed.width-target.width)<8,JSON.stringify({landed,target}));assert.ok(Number(await page.locator('.finale-rebrand-light').evaluate(x=>getComputedStyle(x).opacity))>.95);assert.equal(await page.evaluate(()=>window.started.length),audioStarts,'all reveal cards and logo landing stay silent');
  await at(108.65);await page.locator('#elfFinale[open]').waitFor({state:'hidden'});assert.equal(await page.locator('.masthead .brand-logo').evaluate(x=>getComputedStyle(x).visibility),'visible');
- await page.getByRole('button',{name:'Replay The 2026 Elflympics Closing Ceremony',exact:true}).waitFor();assert.equal(await page.locator('#elfFinaleEntry').innerText(),'Replay The 2026 Elflympics Closing Ceremony');await page.locator('#elfFinaleEntry').click();await page.locator('.finale-next').click();await step(500);assert.equal(await slider.getAttribute('max'),'96.1');assert.equal(await current(),'Welcome, competitors!');assert.equal(await page.locator('.finale-ending').evaluate(el=>getComputedStyle(el).opacity),'0');assert.ok(await page.evaluate(()=>window.started.at(-1).offset<1));
+ await page.locator('#elfFinaleReplay').waitFor();assert.equal(await page.locator('#elfFinaleEntry').innerText(),'Preview full closing ceremony (first-time)');await page.locator('#elfFinaleReplay').click();await page.locator('.finale-next').click();await step(500);assert.equal(await slider.getAttribute('max'),'96.1');assert.equal(await current(),'Welcome, competitors!');assert.equal(await page.locator('.finale-ending').evaluate(el=>getComputedStyle(el).opacity),'0');assert.ok(await page.evaluate(()=>window.started.at(-1).offset<1));
  // A real touch on the timeline rewinds and restarts the soundtrack at the same offset.
  await step(13500);assert.equal(await current(),'Silver Medal');await page.locator('.finale-main').tap({position:{x:8,y:8}});
  await tapTime(8);await step(250);
@@ -84,7 +84,7 @@ try{
  await tapTime(8);await step(250);
  assert.equal(await current(),'Bronze Medal');assert.equal(await page.locator('.finale-ending').evaluate(el=>getComputedStyle(el).opacity),'0');
  await page.locator('.finale-close').click();
- await page.locator('#elfFinaleEntry').click();await page.locator('.finale-next').click();await step(600);assert.equal(await slider.getAttribute('max'),'96.1');
+ await page.locator('#elfFinaleReplay').click();await page.locator('.finale-next').click();await step(600);assert.equal(await slider.getAttribute('max'),'96.1');
  await at(90.6);assert.equal(await page.locator('.finale-ending span').innerText(),'The Elflympics Will Return');
  await at(94.2);assert.equal(await page.locator('.finale-ending span').innerText(),'');assert.equal(await page.locator('.finale-rebrand-logo').isVisible(),false);
  await at(95.5);assert.equal(await page.locator('#elfFinale.is-returning').count(),1);assert.equal(await page.locator('.finale-rebrand-logo').isVisible(),false);assert.equal(await page.locator('.masthead .brand-logo').evaluate(x=>getComputedStyle(x).visibility),'visible');const replayFade=Number(await page.locator('.finale-ending').evaluate(x=>getComputedStyle(x).opacity));assert.ok(replayFade>0&&replayFade<1);console.log('REPLAY_END_SCREENSHOT:'+(await page.screenshot({type:'jpeg',quality:60})).toString('base64'));
@@ -96,10 +96,10 @@ try{
  // Simulate an actual browser reload during a replay and first viewing. Only a
  // local scoped position is restored; audio requires the explicit Resume tap.
  const key='elflympics-workshop-final-ceremony-v1:fixture-owner',progress=key+':progress-v2';
- const openAgain=async()=>{await page.locator('#elfFinaleEntry').click();await page.locator('.finale-next').click();await step(600)};
+ const openAgain=async replay=>{await page.locator(replay?'#elfFinaleReplay':'#elfFinaleEntry').click();await page.locator('.finale-next').click();await step(600)};
  for(const replay of [true,false]){
-  await page.evaluate(({key,progress,replay})=>{localStorage.removeItem(progress);if(!replay)localStorage.removeItem(key)},{key,progress,replay});
-  await step(1600);await openAgain();
+  await page.evaluate(({key,progress,replay})=>{localStorage.removeItem(progress);localStorage.setItem(key,'complete')},{key,progress,replay});
+  await step(1600);await openAgain(replay);
   assert.equal(await slider.getAttribute('max'),replay?'96.1':'108.3');
   await at(46.9);
   const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),progress);

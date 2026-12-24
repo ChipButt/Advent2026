@@ -965,8 +965,8 @@ function podiumCompanionFor(id){
 }
 function renderChampionshipPodium(){
  const host=$("championshipPodium");if(!finalBoardReady()){window.ElfPodium?.render(host,[]);if(host)host.hidden=true;return;}
- window.ElfPodium?.render(host,finalStandingsPreview?finalPreviewMedals:ready&&state.session?state.standings:[],workshop&&!conf.isolated,snowPreviewHits,id=>finalStandingsPreview?finalPreviewMedals.find(r=>r.player_id===id)?.companion:podiumCompanionFor(id),finalEventsLocked());
- if(finalStandingsPreview&&host?.querySelector(".elf-podium-title"))host.querySelector(".elf-podium-title").textContent="Final championship podium";
+ window.ElfPodium?.render(host,finalPreviewActive()?finalPreviewMedals:ready&&state.session?state.standings:[],workshop&&!conf.isolated,snowPreviewHits,id=>finalPreviewActive()?finalPreviewMedals.find(r=>r.player_id===id)?.companion:podiumCompanionFor(id),finalEventsLocked());
+ if(finalPreviewActive()&&host?.querySelector(".elf-podium-title"))host.querySelector(".elf-podium-title").textContent="Final championship podium";
 }
 async function refreshPodiumCompanions(force=false){
  const owner=state.session?.user?.id;
@@ -1180,26 +1180,41 @@ const officialCutoff=Date.parse("2026-12-25T00:00:00Z"),finalEventCutoff=Date.pa
 let finalStandingsPreview=false,finalBoardRows=null,finalPreviewMedals=[],finalPreviewMedalsOwner=null;
 const isolatedFinalPreview=conf.isolated===true&&location.hostname==="elflympics-workshop-2026.pages.dev";
 function isFinal(){return !workshop&&Date.now()>=officialCutoff;}
-function finalEventsLocked(){return finalStandingsPreview||(!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff);}
+function finalEventsLocked(){return finalPreviewActive()||(!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff);}
 function newOfficialClosed(){return finalEventsLocked()||isFinal();}
 // Only crown competitors using an overall standings response requested after
 // the grace period ended. A slower pre-cutoff request cannot replace final rows.
 function acceptStandingsRows(rows,requestedAt){
- const finalRead=finalEventsLocked()&&!finalStandingsPreview&&requestedAt>=finalEventCutoff;
+ const finalRead=finalEventsLocked()&&!finalPreviewActive()&&requestedAt>=finalEventCutoff;
  if(finalEventsLocked()&&!finalRead&&finalBoardRows===state.standings)return;
  state.standings=rows||[];finalBoardRows=finalRead?state.standings:null;
 }
-function finalBoardReady(){return finalStandingsPreview||!finalEventsLocked()||finalBoardRows===state.standings;}
+function finalBoardReady(){return finalPreviewActive()||!finalEventsLocked()||finalBoardRows===state.standings;}
 // World identity changes at the start of the silent logo-to-banner landing,
 // 106.2 seconds after the 00:30 scoring seal. Workshop activates it only on landing.
-function elfingtonWorldActive(){return finalStandingsPreview||(!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff+106200);}
+function elfingtonWorldActive(){return finalPreviewActive()||(!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff+106200);}
 function finalCalendarPhase(){return today()+"|"+(elfingtonWorldActive()?"arcade":finalEventsLocked()?"sealed":newOfficialClosed()?"grace":"open");}
 function finalEventGuard(mode="practice"){if(finalEventsLocked()){toast("The Elflympics 2026 events are now locked.");return false;}if(mode!=="practice"&&newOfficialClosed()){toast("New official attempts have closed.");return false;}return true;}
-// The simulation state is session-only. Reloading the Workshop clears it;
- // never add test navigation to any player-facing tab.
-function paintFinalPreviewExit(){document.querySelectorAll(".final-standings-preview-exit").forEach(button=>button.remove());}
-window.ElfSetFinalPreviewMedals=rows=>{if(!isolatedFinalPreview)return false;finalPreviewMedalsOwner=state.session?.user?.id;finalPreviewMedals=Array.isArray(rows)?rows.filter(r=>[1,2,3].includes(Number(r.position))&&r.player_id):[];return true;};
-window.ElfFinalStandingsPreview=()=>{if(!isolatedFinalPreview)return false;finalStandingsPreview=true;window.ElfCottageMedalsChanged?.();calendarRevision="";paintFinalPreviewExit();renderCalendar();renderStandings();return true;};
+// Workshop only: preserve the synthetic post-ceremony world for the signed-in
+// competitor on this browser until a fresh first-time preview is requested.
+// Never modify real ceremony history, scores or any server record.
+const previewWorldKey=id=>"elflympics-workshop-world-preview-v2:"+id;
+function previewMedalRows(rows){
+ return Array.isArray(rows)?rows.filter(r=>r&&[1,2,3].includes(Number(r.position))&&typeof r.player_id==="string"&&r.player_id).slice(0,9).map(r=>({player_id:r.player_id,display_name:r.display_name,position:Number(r.position),total_points:r.total_points,total_points_display:r.total_points_display,events_finished:r.events_finished,avatar_config:r.avatar_config,team_flag:r.team_flag,companion:r.companion})):[];
+}
+function finalPreviewActive(){
+ if(!isolatedFinalPreview)return false;
+ const id=state.session?.user?.id||null;
+ if(id!==finalPreviewMedalsOwner){
+  finalPreviewMedalsOwner=id;finalStandingsPreview=false;finalPreviewMedals=[];
+  if(id)try{const value=JSON.parse(localStorage.getItem(previewWorldKey(id))||"null");if(value?.v===2&&Array.isArray(value.medals)){finalPreviewMedals=previewMedalRows(value.medals);finalStandingsPreview=true}}catch{}
+ }
+ return finalStandingsPreview;
+}
+function repaintFinalPreview(){window.ElfCottageMedalsChanged?.();calendarRevision="";renderCalendar();renderStandings();}
+window.ElfSetFinalPreviewMedals=rows=>{if(!isolatedFinalPreview||!state.session?.user?.id)return false;finalPreviewActive();finalPreviewMedals=previewMedalRows(rows);return true;};
+window.ElfFinalStandingsPreview=()=>{if(!isolatedFinalPreview||!state.session?.user?.id)return false;finalPreviewActive();finalStandingsPreview=true;try{localStorage.setItem(previewWorldKey(finalPreviewMedalsOwner),JSON.stringify({v:2,medals:finalPreviewMedals}))}catch{};repaintFinalPreview();return true;};
+window.ElfResetFinalStandingsPreview=()=>{if(!isolatedFinalPreview||!state.session?.user?.id)return false;finalPreviewActive();try{localStorage.removeItem(previewWorldKey(finalPreviewMedalsOwner))}catch{};finalStandingsPreview=false;finalPreviewMedals=[];repaintFinalPreview();return true;};
 function getGame(key){return games.find(g=>g.key===key);}
 function clean(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
@@ -1409,7 +1424,7 @@ function paintElfingtonBrand(){
  set(document.querySelector('meta[name="apple-mobile-web-app-title"]'),"content",changed?"Elfington":"Elflympics");
  for(const selector of ["#profileInstall","#elfInstallTitle"]){const node=document.querySelector(selector);if(node)node.textContent=changed?"How to Install Elfington":"How to Install the Elflympics App";}
  set(document.querySelector("#elfInstallFrame"),"title",changed?"Elfington installation walkthrough":"Elflympics installation walkthrough");window.ElfVillageWorldBrand?.();
- const footer=document.querySelector(".app-shell > footer")||document.querySelector("footer");
+ const footer=document.querySelector(".app-shell > footer"); // Never rewrite the closing ceremony control footer.
  if(footer){if(changed){if(!footer.dataset.elfPreviousText)footer.dataset.elfPreviousText=footer.textContent;footer.textContent="ELFINGTON"}else if(footer.dataset.elfPreviousText){footer.textContent=footer.dataset.elfPreviousText;delete footer.dataset.elfPreviousText}}
  return changed;
 }
@@ -1514,13 +1529,13 @@ function renderClubhouseNews(host,day,g,available,label,before,after){
 }
 // Christmas Day's final edition must never publish provisional results from before the grace period.
 let finalNewspaperOwner=null,finalNewspaperMedals=null,finalNewspaperFlight=null,finalNewspaperRetryAt=0;
-function finalNewspaperActive(){return finalStandingsPreview&&isolatedFinalPreview&&finalPreviewMedalsOwner===state.session?.user?.id||!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff;}
+function finalNewspaperActive(){return finalPreviewActive()&&isolatedFinalPreview&&finalPreviewMedalsOwner===state.session?.user?.id||!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff;}
 function finalNewspaperRows(rows){
  return Array.isArray(rows)?rows.filter(r=>r?.player_id&&typeof r.display_name==="string"&&Number(r.events_finished)>0&&[1,2,3].includes(Number(r.position))).sort((a,b)=>Number(a.position)-Number(b.position)||a.display_name.localeCompare(b.display_name)||String(a.player_id).localeCompare(String(b.player_id))):null;
 }
 function finalNewspaperWinners(){
  const id=state.session?.user?.id;
- if(finalStandingsPreview&&isolatedFinalPreview&&finalPreviewMedalsOwner===id)return finalNewspaperRows(finalPreviewMedals);
+ if(finalPreviewActive()&&isolatedFinalPreview&&finalPreviewMedalsOwner===id)return finalNewspaperRows(finalPreviewMedals);
  return finalNewspaperOwner===id?finalNewspaperMedals:null;
 }
 function ensureFinalNewspaper(){
@@ -1623,7 +1638,7 @@ async function refreshHomeBoards(force=false){
 }
 function boardInterval(unchanged){return Date.now()-homeLastInteraction>600000?HOME_IDLE_MS:unchanged>=2?HOME_QUIET_MS:HOME_ACTIVE_MS;}
 async function refreshFullStandings(force=false){
- if(finalStandingsPreview||workshop||!ready||!state.session||document.hidden||state.view!=="standings"||document.querySelector("dialog[open]")||fullBoardBusy||(!force&&Date.now()-fullBoardLast<boardInterval(fullBoardUnchanged)))return;
+ if(finalPreviewActive()||workshop||!ready||!state.session||document.hidden||state.view!=="standings"||document.querySelector("dialog[open]")||fullBoardBusy||(!force&&Date.now()-fullBoardLast<boardInterval(fullBoardUnchanged)))return;
  const user=state.session.user?.id,requestedAt=Date.now();fullBoardBusy=true;fullBoardLast=requestedAt;
  try{const data=await api("overall_standings?select=position,player_id,display_name,total_points,total_points_display,events_finished,avatar_config,team_flag&order=position.asc");if(state.session?.user?.id===user){acceptStandingsRows(data,requestedAt);const signature=JSON.stringify(state.standings);fullBoardUnchanged=signature===fullBoardSignature?fullBoardUnchanged+1:0;fullBoardSignature=signature;renderStandings();}}catch(e){$("standingsInfo").textContent="Standings unavailable · retrying.";}finally{fullBoardBusy=false;}
 }
@@ -1632,7 +1647,7 @@ function renderStandings(){
  renderHomeOverall();
  renderChampionshipPodium();void refreshPodiumCompanions();
  const info=$("standingsInfo"),board=$("overallTable");
- if(finalStandingsPreview){info.textContent="Final championship standings";board.innerHTML=table(["Place","Competitor","Points"],finalPreviewMedals.map(r=>"<tr><td>"+clean(r.position)+"</td><td>"+clean(r.display_name)+"</td><td>"+clean(r.total_points)+"</td></tr>"));return;}
+ if(finalPreviewActive()){info.textContent="Final championship standings";board.innerHTML=table(["Place","Competitor","Points"],finalPreviewMedals.map(r=>"<tr><td>"+clean(r.position)+"</td><td>"+clean(r.display_name)+"</td><td>"+clean(r.total_points)+"</td></tr>"));return;}
  if(workshop){info.textContent="";board.innerHTML="<div class=\"empty\">Workshop · unranked.</div>";return;}
  if(!ready){info.textContent="";board.innerHTML='<div class="empty">Standings unavailable.</div>';return;}
  if(!finalBoardReady()){info.textContent="Loading final standings…";board.replaceChildren();return;}
