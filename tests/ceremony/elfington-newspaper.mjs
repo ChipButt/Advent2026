@@ -37,7 +37,8 @@ const browser=await chromium.launch({headless:true});try{
   assert.ok(await prev.isDisabled());const found=await collect(width<600);assert.equal(found.bullets.length,5);assert.deepEqual(found.winners,standard);assert.ok(found.article.join(' ').includes('Aurora')&&found.article.join(' ').includes('Frost')&&found.article.join(' ').includes('Holly'));assert.equal(found.reports.length,1);assert.equal(found.sectionKinds[0],'updates');assert.equal(found.sectionKinds.at(-1),'standings');
   await p.keyboard.press('ArrowLeft');assert.match(await counter.innerText(),new RegExp('^Page '+(found.i-1)+' of '));
   if(width<600){const stage=p.locator('.newspaper-stage');await stage.dispatchEvent('pointerdown',{pointerType:'touch',pointerId:11,clientX:220,clientY:150});await stage.dispatchEvent('pointerup',{pointerType:'touch',pointerId:11,clientX:100,clientY:154});assert.match(await counter.innerText(),new RegExp('^Page '+found.i+' of '));}
-  if(width===320)assert.equal(await p.locator('.newspaper-page').evaluate(e=>e.getAnimations().length),0);
+  if(width>=600){await p.keyboard.press("ArrowRight");assert.match(await counter.innerText(),new RegExp("^Page "+found.i+" of "));}
+   if(width===320)assert.equal(await p.locator('.newspaper-page').evaluate(e=>e.getAnimations().length),0);
   // Real async renderer update: preserve the current section and all tied rows.
   const tied=Array.from({length:24},(_,i)=>({player_id:'tied-'+i,display_name:'The Extra Long Champion '+String(i).padStart(2,'0'),position:i<12?1:i<20?2:3,total_points:i<12?2500:i<20?2400:2300,events_finished:24}));
   await p.evaluate(v=>test.medals(v),tied);await p.waitForTimeout(120);

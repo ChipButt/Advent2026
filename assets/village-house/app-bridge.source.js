@@ -414,7 +414,7 @@ function installWorkshopNewspaper(){
  }
  function changePage(direction){const i=pageIndex+direction;if(i<0||i>=pages.length)return;pageIndex=i;updatePage(direction);}
  previous.onclick=()=>changePage(-1);next.onclick=()=>changePage(1);
- dialog.addEventListener("keydown",e=>{if(dialog.dataset.pageMode!=="true")return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();changePage(e.key==="ArrowLeft"?-1:1)}});
+ document.addEventListener("keydown",e=>{if(!dialog.open||dialog.dataset.pageMode!=="true")return;if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();changePage(e.key==="ArrowLeft"?-1:1)}});
  let swipe=null;
  stage.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"||e.pointerType==="pen")swipe={x:e.clientX,y:e.clientY,id:e.pointerId}});
  stage.addEventListener("pointerup",e=>{if(!swipe||swipe.id!==e.pointerId)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;swipe=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)changePage(dx<0?1:-1)});
