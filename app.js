@@ -965,7 +965,8 @@ function podiumCompanionFor(id){
 }
 function renderChampionshipPodium(){
  const host=$("championshipPodium");if(!finalBoardReady()){window.ElfPodium?.render(host,[]);if(host)host.hidden=true;return;}
- window.ElfPodium?.render(host,ready&&state.session?state.standings:[],finalStandingsPreview||workshop&&!conf.isolated,snowPreviewHits,podiumCompanionFor,finalEventsLocked());
+ window.ElfPodium?.render(host,finalStandingsPreview?finalPreviewMedals:ready&&state.session?state.standings:[],workshop&&!conf.isolated,snowPreviewHits,id=>finalStandingsPreview?finalPreviewMedals.find(r=>r.player_id===id)?.companion:podiumCompanionFor(id),finalEventsLocked());
+ if(finalStandingsPreview&&host?.querySelector(".elf-podium-title"))host.querySelector(".elf-podium-title").textContent="Final championship podium";
 }
 async function refreshPodiumCompanions(force=false){
  const owner=state.session?.user?.id;
@@ -1176,7 +1177,7 @@ function resetEarlyAccess(){earlyAccessRequest++;earlyAccessOwner=null;earlyAcce
 // December UK time is GMT. Keep the official-start cutoff separate from the final lock:
  // an official attempt already reserved before midnight retains its existing save/retry path.
 const officialCutoff=Date.parse("2026-12-25T00:00:00Z"),finalEventCutoff=Date.parse("2026-12-25T00:30:00Z");
-let finalStandingsPreview=false,finalBoardRows=null;
+let finalStandingsPreview=false,finalBoardRows=null,finalPreviewMedals=[],finalPreviewMedalsOwner=null;
 const isolatedFinalPreview=conf.isolated===true&&location.hostname==="elflympics-workshop-2026.pages.dev";
 function isFinal(){return !workshop&&Date.now()>=officialCutoff;}
 function finalEventsLocked(){return finalStandingsPreview||(!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff);}
@@ -1196,10 +1197,11 @@ function paintFinalPreviewExit(){
   const view=$(id),host=view?.querySelector(".content")||view;if(!host)continue;
   let button=host.querySelector(".final-standings-preview-exit");
   if(!finalStandingsPreview){button?.remove();continue;}
-  if(!button){button=document.createElement("button");button.type="button";button.className="secondary full final-standings-preview-exit";button.textContent="Exit final standings preview";button.style.margin="0 0 10px";button.onclick=()=>{finalStandingsPreview=false;calendarRevision="";paintFinalPreviewExit();renderCalendar();renderStandings();show("profile");};host.prepend(button);}
+  if(!button){button=document.createElement("button");button.type="button";button.className="secondary full final-standings-preview-exit";button.textContent="Return to Workshop";button.style.margin="0 0 10px";button.onclick=()=>{finalStandingsPreview=false;finalPreviewMedals=[];finalPreviewMedalsOwner=null;window.ElfCottageMedalsChanged?.();calendarRevision="";paintFinalPreviewExit();renderCalendar();renderStandings();show("profile");};host.prepend(button);}
  }
 }
-window.ElfFinalStandingsPreview=()=>{if(!isolatedFinalPreview)return false;finalStandingsPreview=true;calendarRevision="";paintFinalPreviewExit();renderCalendar();renderStandings();return true;};
+window.ElfSetFinalPreviewMedals=rows=>{if(!isolatedFinalPreview)return false;finalPreviewMedalsOwner=state.session?.user?.id;finalPreviewMedals=Array.isArray(rows)?rows.filter(r=>[1,2,3].includes(Number(r.position))&&r.player_id):[];return true;};
+window.ElfFinalStandingsPreview=()=>{if(!isolatedFinalPreview)return false;finalStandingsPreview=true;window.ElfCottageMedalsChanged?.();calendarRevision="";paintFinalPreviewExit();renderCalendar();renderStandings();return true;};
 function getGame(key){return games.find(g=>g.key===key);}
 function clean(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
@@ -1457,7 +1459,59 @@ function renderClubhouseNews(host,day,g,available,label,before,after){
  host.innerHTML='<p class="news-byline">By the North Pole Sports Desk</p><div class="news-article"><figure class="news-feature"><div class="news-illustration"><span class="news-sport">Sports desk illustration</span><span class="news-day" aria-hidden="true">'+String(day).padStart(2,"0")+'</span><div class="news-art">'+eventGlyph(day)+'</div></div><figcaption>'+clean(g?g.name+" — Event "+String(day).padStart(2,"0"):"North Pole Winter Championship")+'</figcaption></figure><p class="news-copy">'+clean(article?.[2]||g?.desc||"Check the event calendar for the latest championship schedule.")+'</p></div><div class="news-action"><span class="news-action-label">'+clean(g?.name||"Championship event")+'</span></div>';
  const action=document.createElement("button");action.type="button";action.className="primary clubhouse-play";action.dataset.event=String(day);action.textContent=label;action.disabled=!available;host.querySelector(".news-action").append(action);return action;
 }
+// Christmas Day's final edition must never publish provisional results from before the grace period.
+let finalNewspaperOwner=null,finalNewspaperMedals=null,finalNewspaperFlight=null,finalNewspaperRetryAt=0;
+function finalNewspaperActive(){return finalStandingsPreview&&isolatedFinalPreview&&finalPreviewMedalsOwner===state.session?.user?.id||!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff;}
+function finalNewspaperRows(rows){
+ return Array.isArray(rows)?rows.filter(r=>r?.player_id&&typeof r.display_name==="string"&&Number(r.events_finished)>0&&[1,2,3].includes(Number(r.position))).sort((a,b)=>Number(a.position)-Number(b.position)||a.display_name.localeCompare(b.display_name)||String(a.player_id).localeCompare(String(b.player_id))):null;
+}
+function finalNewspaperWinners(){
+ const id=state.session?.user?.id;
+ if(finalStandingsPreview&&isolatedFinalPreview&&finalPreviewMedalsOwner===id)return finalNewspaperRows(finalPreviewMedals);
+ return finalNewspaperOwner===id?finalNewspaperMedals:null;
+}
+function ensureFinalNewspaper(){
+ const id=state.session?.user?.id;
+ if(!id||workshop||conf.isolated||!finalNewspaperActive()||finalNewspaperOwner===id&&finalNewspaperMedals!==null||finalNewspaperFlight?.owner===id||Date.now()<finalNewspaperRetryAt)return;
+ const request={owner:id};finalNewspaperFlight=request;
+ void api("rpc/elf_finale_summary",{method:"POST",body:{},expectedOwner:id}).then(d=>{
+  if(finalNewspaperFlight!==request||state.session?.user?.id!==id||!finalNewspaperActive()||d?.owner!==id||!Array.isArray(d.medals))return;
+  finalNewspaperOwner=id;finalNewspaperMedals=finalNewspaperRows(d.medals);if(homeVisible())renderClubhouseEvent();
+ }).catch(()=>{finalNewspaperRetryAt=Date.now()+15000;}).finally(()=>{if(finalNewspaperFlight===request)finalNewspaperFlight=null;});
+}
+function formatNewspaperNames(rows){
+ const names=rows.map(r=>r.display_name);
+ return new Intl.ListFormat("en-GB",{style:"long",type:"conjunction"}).format(names);
+}
+function finalNewspaperCopy(rows){
+ if(rows===null)return {headline:"A CHAMPIONSHIP TO REMEMBER",standfirst:"The winter games have drawn to a close. The Sports Desk is checking the final results.",lead:"The last official attempts have now closed. Our final results will be published here as soon as they are confirmed."};
+ if(!rows.length)return {headline:"A CHAMPIONSHIP TO REMEMBER",standfirst:"The North Pole Winter Championship has drawn to a close.",lead:"The final results are in. No official podium places were recorded. The Sports Desk thanks everyone who joined in the festivities over the past twenty-four days."};
+ const gold=rows.filter(r=>Number(r.position)===1),silver=rows.filter(r=>Number(r.position)===2),bronze=rows.filter(r=>Number(r.position)===3),lead=[];
+ if(gold.length)lead.push(formatNewspaperNames(gold)+(gold.length===1?" takes":" share")+" the championship crown");
+ if(silver.length)lead.push(formatNewspaperNames(silver)+(silver.length===1?" claims":" claim")+" silver");
+ if(bronze.length)lead.push(formatNewspaperNames(bronze)+(bronze.length===1?" secures":" secure")+" bronze");
+ return {headline:gold.length?"THE CHAMPIONS ARE CROWNED":"THE GAMES DRAW TO A CLOSE",standfirst:gold.length?"Final honours as the North Pole celebrates its 2026 winter champions.":"The final results of the North Pole Winter Championship are in.",lead:(lead.length?lead.join("; ")+". ":"")+"After twenty-four days of winter competition, the Sports Desk salutes every elf who took part, from the first practice run to the final official attempt."};
+}
+function renderFinalClubhouseNews(){
+ const paper=$("todayEvent").closest(".clubhouse-today"),host=$("todayEvent"),board=$("todayLeaderboard"),rows=finalNewspaperWinners(),copy=finalNewspaperCopy(rows);
+ if(paper.dataset.finalEdition!=="true"){homeBoardVersion++;homeBoardBusy=false;homeBoardSignature="";homeBoardLast=0;}
+ paper.dataset.finalEdition="true";
+ $("todayKicker").textContent="CHRISTMAS DAY · CHAMPIONSHIP FINALE";$("todayHeading").textContent=copy.headline;scheduleClubhouseHeadline();
+ $("bulletinStandfirst").textContent=copy.standfirst;$("bulletinDate").textContent="25 December 2026";$("bulletinDate").dateTime="2026-12-25";
+ $("bulletinIssue").textContent="No. 25 · Final edition";
+ host.classList.add("news-story");
+ const art='<svg viewBox="0 0 100 100" role="img" aria-label="Championship cup"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M28 14H72V39Q71 57 50 61Q29 57 28 39ZM28 19H16V27Q16 42 30 44M72 19H84V27Q84 42 70 44M46 61V76H54V61M32 85H68L62 76H38Z"/><path d="M29 91Q8 79 9 55M71 91Q92 79 91 55M13 69L6 64M17 78L10 77M24 86L20 92M87 69L94 64M83 78L90 77M76 86L80 92M40 25H60M39 31H61M39 37H61" stroke-width="1.6"/><path d="M33 87H67" stroke-width="1.4"/></g><path fill="currentColor" opacity=".12" d="M31 17H69V38Q68 52 50 57Q32 52 31 38Z"/></svg>';
+ host.innerHTML='<p class="news-byline">By the North Pole Sports Desk</p><div class="news-article"><figure class="news-feature"><div class="news-illustration"><span class="news-day" aria-hidden="true">25</span><div class="news-art">'+art+'</div></div><figcaption>Championship honours, Winter 2026</figcaption></figure><p class="news-copy">'+clean(copy.lead)+'</p></div><div class="news-action final-village-report"><span class="news-action-label">Around the village</span><p>Word around the village is that the games may not be packed away for long. There are whispers of them returning to the townsfolk, with less talk of medals and more time for laughter, friendly challenges and simply joining in.</p></div>';
+ paper.querySelector(".clubhouse-board-heading h3").textContent="Championship honours";
+ if(rows===null)homeMessage(board,"Awaiting confirmed results…");
+ else if(!rows.length)homeMessage(board,"No official podium places recorded.");
+ else{const counts=new Map();rows.forEach(r=>counts.set(r.position,(counts.get(r.position)||0)+1));board.innerHTML=table(["Place","Competitor","Points"],rows.map(r=>'<tr><td class="num">'+rankCell(r.position,(counts.get(r.position)||0)>1)+'</td><td>'+avatarName(r)+'</td><td><strong>'+clean(standingNumber(r.total_points_display,r.total_points))+'</strong></td></tr>'));}
+ ensureFinalNewspaper();
+}
 function renderClubhouseEvent(){
+ if(finalNewspaperActive()){renderFinalClubhouseNews();return;}
+ const paper=$("todayEvent")?.closest(".clubhouse-today");
+ if(paper?.dataset.finalEdition==="true"){delete paper.dataset.finalEdition;paper.querySelector(".clubhouse-board-heading h3").textContent="Event leaderboard";homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeBoardSignature="";$("todayLeaderboard").replaceChildren();}
  const {day,before,after}=clubhouseSelection();if(day!==clubhouseDay){homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeUnchanged=0;homeBoardSignature="";$("todayLeaderboard").replaceChildren();}clubhouseDay=day;
  const g=gameForEvent(day),available=!finalEventsLocked()&&!!g&&(workshop||isOpen(day)),host=$("todayEvent");
  $("clubhouseDate").textContent=new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/London"}).format(new Date());
@@ -1488,6 +1542,7 @@ function renderHomeOverall(){
 // One small ranked response per board. Never download the entire competition to update the Home preview.
 function compactFilter(){const id=state.session?.user?.id;return id?"&or="+encodeURIComponent("(position.lte.5,player_id.eq."+id+")"):"&position=lte.5";}
 async function refreshHomeBoards(force=false){
+ if(finalNewspaperActive()){ensureFinalNewspaper();return;}
  renderHomeOverall();const host=$("todayLeaderboard"),g=gameForEvent(clubhouseDay);
  homeLiveStatus();
  if(workshop){homeMessage(host,"Workshop · unranked.");return;}
@@ -1524,7 +1579,7 @@ function renderStandings(){
  renderHomeOverall();
  renderChampionshipPodium();void refreshPodiumCompanions();
  const info=$("standingsInfo"),board=$("overallTable");
- if(finalStandingsPreview){info.textContent="Preview only · sample standings";board.innerHTML=table(["Place","Competitor","Points"],(window.ElfPodium?.previewRows?.()||[]).map(r=>"<tr><td>"+clean(r.position)+"</td><td>"+clean(r.display_name)+"</td><td>"+clean(r.total_points)+"</td></tr>"));return;}
+ if(finalStandingsPreview){info.textContent="Final championship standings";board.innerHTML=table(["Place","Competitor","Points"],finalPreviewMedals.map(r=>"<tr><td>"+clean(r.position)+"</td><td>"+clean(r.display_name)+"</td><td>"+clean(r.total_points)+"</td></tr>"));return;}
  if(workshop){info.textContent="";board.innerHTML="<div class=\"empty\">Workshop · unranked.</div>";return;}
  if(!ready){info.textContent="";board.innerHTML='<div class="empty">Standings unavailable.</div>';return;}
  if(!finalBoardReady()){info.textContent="Loading final standings…";board.replaceChildren();return;}
