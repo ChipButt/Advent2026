@@ -216,7 +216,7 @@ const entryHost=document.querySelector("#standingsView .workshop-standing-menu")
 // Only the isolated Workshop has a separate preview/replay choice.
 const workshopButton=(id)=>{if(!isolated)return null;const b=document.createElement("button");b.id=id;b.type="button";b.className="secondary full";b.hidden=true;entry.after(b);return b};
 const replayEntry=workshopButton("elfFinaleReplay"),freshEntry=workshopButton("elfFinaleFresh");
-let requestedReplay=false;
+let requestedReplay=false,closingCeremony=false;
 let owner=null,payload=null,slides=[],index=0,loading=false,lastTry=0,previewOpened=false,autoPausedOwner=null,previouslyFocused=null,resumePoint=null,lastCheckpoint=-Infinity;
 const exclusive=on=>document.documentElement.classList.toggle("elf-finale-exclusive",!!on);
 const progressKey=id=>seenKey(id)+":progress-v2";
@@ -949,7 +949,7 @@ scrub.addEventListener("blur",finishScrub);
 function fireworksVisibility(){if(document.hidden)showPause(true);else if(dialog.classList.contains("is-returning")&&dialog.open)showSchedule();else if(showHiddenPause)showResume()}
 function dismiss(explicit=false){
  if(explicit)clearProgress(owner);else writeProgress(true);
- if(dialog.open)dialog.close();
+ if(dialog.open){closingCeremony=true;paintEntry();dialog.close();}
 }
 dialog.addEventListener("close",()=>{
  if(showFrame!==null)cancelAnimationFrame(showFrame);showFrame=null;resetControls();exclusive(false);resumePoint=null;lastCheckpoint=-Infinity;
@@ -958,7 +958,7 @@ dialog.addEventListener("close",()=>{
  copy.style.opacity="1";support.style.opacity="1";main.querySelector(".finale-announcement").style.opacity="1";close.disabled=false;close.hidden=false;next.disabled=false;next.hidden=false;back.hidden=true;showAction.hidden=true;
  podium.dataset.paused="true";window.ElfPodium?.render(podium,[],false);podium.hidden=true;
  if(owner)autoPausedOwner=owner;payload=null;slides=[];owner=null;index=0;crowd.replaceChildren();avatarCache.clear();crowdSignature="";
- if(previouslyFocused?.isConnected)previouslyFocused.focus({preventScroll:true});previouslyFocused=null;paintEntry();
+ if(previouslyFocused?.isConnected)previouslyFocused.focus({preventScroll:true});previouslyFocused=null;closingCeremony=false;paintEntry();
 });
 dialog.addEventListener("cancel",e=>{e.preventDefault();dismiss(true)});
 close.onclick=()=>dismiss(true);back.onclick=null;
@@ -1020,13 +1020,13 @@ function paintEndReveal(t){
 next.onclick=()=>void beginShow();
 function paintEntry(){
  entry.hidden=!(winterCurrent(current())&&(finalReady()||isolated));
- entry.disabled=loading;
+ entry.disabled=loading||closingCeremony;
  const complete=seen(current()),saved=readProgress(current());
  if(isolated){
   entry.textContent=loading?"Loading ceremony…":saved&&!saved.replay?"Resume full ceremony preview":"Preview full closing ceremony (first-time)";
-  replayEntry.hidden=entry.hidden||(!complete&&!saved?.replay);replayEntry.disabled=loading;
+  replayEntry.hidden=entry.hidden||(!complete&&!saved?.replay);replayEntry.disabled=loading||closingCeremony;
   replayEntry.textContent=saved?.replay?"Resume ceremony replay":"Replay closing ceremony (short ending)";
-  freshEntry.hidden=entry.hidden||!(saved&&!saved.replay);freshEntry.disabled=loading;freshEntry.textContent="Start full preview again";
+  freshEntry.hidden=entry.hidden||!(saved&&!saved.replay);freshEntry.disabled=loading||closingCeremony;freshEntry.textContent="Start full preview again";
  }else entry.textContent=loading?"Loading ceremony…":saved?"Resume The 2026 Elflympics Closing Ceremony":complete?"Replay The 2026 Elflympics Closing Ceremony":"2026 Elflympics Closing Ceremony";
 }
 async function loadCrowd(id){
@@ -1055,7 +1055,7 @@ function workshopCeremonyFixture(id,directory,standings){
 }
 async function openCeremony(manual=false,mode=null){
  const id=current(),preview=isolated;
- if(loading||(!finalReady()&&!preview)||!safeToOpen(id))return;
+ if(loading||closingCeremony||(!finalReady()&&!preview)||!safeToOpen(id))return;
  let saved=readProgress(id);
  if(!manual&&!(saved&&autoPausedOwner!==id)&&!(preview?previewRequested&&!previewOpened:!seen(id)&&autoPausedOwner!==id))return;
  const replay=preview?(mode==="replay"||(mode===null&&saved?.replay===true)):seen(id);

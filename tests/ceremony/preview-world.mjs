@@ -19,7 +19,7 @@ async function pageFor(origin,legacy=true){
  });
 
  if(legacy)await context.addInitScript(({isWorkshop})=>{const key=(isWorkshop?'elflympics-workshop-final-ceremony-v1:':'elflympics-final-ceremony-v1:')+'fixture-owner';localStorage.setItem(key,'complete')},{isWorkshop:origin===host});
- const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
+ const page=await context.newPage(),errors=[];page.on('pageerror',e=>{errors.push(String(e));console.log('FIXTURE_PAGE_ERROR',String(e))});page.on('console',m=>{if(m.type()==='warning'||m.type()==='error')console.log('FIXTURE_CONSOLE',m.text().slice(0,200))});page.on('framenavigated',fr=>{if(fr===page.mainFrame())console.log('FIXTURE_NAV',fr.url())});
  const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.m4a':'audio/mp4','.svg':'image/svg+xml'};
  await page.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!==origin)return r.abort();const f=path.join(root,u.pathname==='/'?'tests/ceremony/fixture.html':u.pathname.slice(1));if(!f.startsWith(root)||!fs.existsSync(f))return r.fulfill({status:404});return r.fulfill({status:200,contentType:mime[path.extname(f)]||'application/octet-stream',body:u.pathname==='/'?fixture:fs.readFileSync(f)})});
  await page.clock.install();await page.goto(origin+'/');await page.clock.fastForward(1600);return {context,page,errors};
@@ -27,7 +27,7 @@ async function pageFor(origin,legacy=true){
 try{
  const {context,page,errors}=await pageFor(host),slider=page.locator('.finale-scrub');
  const step=ms=>page.clock.fastForward(ms),at=async t=>step(Math.max(0,Math.round((t-Number(await slider.inputValue()))*1000)));
- const open=async id=>{await page.locator(id).click();await page.locator('.finale-next').click();await step(600)};
+ const open=async id=>{await page.clock.runFor(120);console.log('TEST_OPEN',id,await page.url(),await page.locator(id).innerText());await page.locator(id).click();await page.clock.runFor(200);try{await page.locator('.finale-next').click({timeout:6000})}catch(e){console.log('FIXTURE_STATE',await page.evaluate(()=>({url:location.href,html:document.body.innerHTML.slice(0,550),dialog:!!document.getElementById('elfFinale'),open:document.getElementById('elfFinale')?.open,calls:window.fixtureCalls,owner:typeof state==='undefined'?null:state.session?.user?.id})));throw e}await step(600)};
  const assertWorld=async(active)=>{assert.equal(await page.locator('html').evaluate(e=>e.classList.contains('elfington-world')),active);assert.equal(await page.locator('[data-nav=events] .nav-label').innerText(),active?'The Arcade':'Events');assert.equal(await page.locator('#arcadeConstruction').evaluate(e=>e.hidden),!active);assert.equal(await page.locator('#allEvents').evaluate(e=>e.hidden),active);assert.equal(await page.locator('.masthead .brand-logo').getAttribute('src'),active?'./assets/elfington/wordmark.svg':'./assets/elflympics-logo-approved.png')};
  const key='elflympics-workshop-final-ceremony-v1:fixture-owner',world='elflympics-workshop-world-preview-v2:fixture-owner';
  // An already-completed legacy test MUST still default to complete first view.
