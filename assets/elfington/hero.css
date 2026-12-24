@@ -3,21 +3,21 @@
 html.elfington-world {
   --elf-tab-hero-height: clamp(94px,9vw,116px);
   --elf-hero-art: url("./hero-village.svg");
-  --elf-hero-ground: #102e35;
-  --elf-hero-shadow: #102722;
-  --elf-hero-wash: linear-gradient(90deg,#102e35f5 0%,#102e35e8 25%,#102e3591 49%,#102e3518 76%,transparent 100%);
+  --elf-hero-ground: #122c37;
+  --elf-hero-shadow: #101e28;
+  --elf-hero-wash: linear-gradient(90deg,var(--elf-hero-ground) 0%,color-mix(in srgb,var(--elf-hero-ground) 83%,transparent) 24%,color-mix(in srgb,var(--elf-hero-ground) 25%,transparent) 48%,transparent 70%);
 }
 @media(max-width:600px) {
-  html.elfington-world { --elf-tab-hero-height:clamp(80px,22vw,90px);--elf-hero-wash:linear-gradient(90deg,#102e35f7 0%,#102e35df 25%,#102e359c 50%,#102e3520 78%,transparent 100%); }
+  html.elfington-world { --elf-tab-hero-height:clamp(80px,22vw,90px);--elf-hero-wash:linear-gradient(90deg,var(--elf-hero-ground) 0%,color-mix(in srgb,var(--elf-hero-ground) 70%,transparent) 36%,color-mix(in srgb,var(--elf-hero-ground) 18%,transparent) 57%,transparent 77%); }
 }
 /* Main app. Selector specificity intentionally exceeds both the legacy
    Frost stylesheet and JS-injected Workshop hero styles. */
 html.elfington-world.elf-w3.elf-frost-ui #homeView>.clubhouse-banner,
 html.elfington-world.elf-w3.elf-frost-ui #villageView>.workshop-cottage-hero,
-html.elfington-world.elf-w3.elf-frost-ui #elfAvatarDialog.workshop-avatar-cottage>.workshop-avatar-hero {--elf-hero-art:url("./hero-cottage.svg")}
-html.elfington-world.elf-w3.elf-frost-ui #eventsView>.page-banner {--elf-hero-art:url("./hero-arcade.svg")}
-html.elfington-world.elf-w3.elf-frost-ui :is(#standingsView,#awardsView)>.page-banner {--elf-hero-art:url("./hero-standings.svg")}
-html.elfington-world.elf-w3.elf-frost-ui #profileView>.page-banner {--elf-hero-art:url("./hero-profile.svg")}
+html.elfington-world.elf-w3.elf-frost-ui #elfAvatarDialog.workshop-avatar-cottage>.workshop-avatar-hero {--elf-hero-art:url("./hero-cottage.svg");--elf-hero-ground:#253c36}
+html.elfington-world.elf-w3.elf-frost-ui #eventsView>.page-banner {--elf-hero-art:url("./hero-arcade.svg");--elf-hero-ground:#22283e}
+html.elfington-world.elf-w3.elf-frost-ui :is(#standingsView,#awardsView)>.page-banner {--elf-hero-art:url("./hero-standings.svg");--elf-hero-ground:#26333e}
+html.elfington-world.elf-w3.elf-frost-ui #profileView>.page-banner {--elf-hero-art:url("./hero-profile.svg");--elf-hero-ground:#303749}
 html.elfington-world.elf-w3.elf-frost-ui .view>.page-banner,
 html.elfington-world.elf-w3.elf-frost-ui .view>.clubhouse-banner,
 html.elfington-world.elf-w3.elf-frost-ui #homeView>.clubhouse-banner,
@@ -51,11 +51,11 @@ html.elfington-world.elf-w3.elf-frost-ui :is(.view>.page-banner,.view>.clubhouse
 /* Dynamic avatar/cottage bridge rules may inject display!important later. */
 html.elfington-world.elf-w3.elf-frost-ui :is(.view>.page-banner,.view>.clubhouse-banner,#elfAvatarDialog .workshop-avatar-hero) :is(.kicker,.clubhouse-kicker,.workshop-hero-kicker) {display:none!important}
 /* The connected Village iframe loads this same scoped stylesheet. */
-html.elfington-world .app .village-hero[data-hero="map"],html.elfington-world .app .village-hero[data-hero="accommodation"] {--elf-hero-art:url("./hero-village.svg")}
-html.elfington-world .app .village-hero[data-hero="shop"] {--elf-hero-art:url("./hero-store.svg")}
-html.elfington-world .app .village-hero:is([data-hero="adoption"],[data-hero="companion"]) {--elf-hero-art:url("./hero-adoption.svg")}
+html.elfington-world .app .village-hero[data-hero="map"],html.elfington-world .app .village-hero[data-hero="accommodation"] {--elf-hero-art:url("./hero-village.svg");--elf-hero-ground:#122c37}
+html.elfington-world .app .village-hero[data-hero="shop"] {--elf-hero-art:url("./hero-store.svg");--elf-hero-ground:#3b352d}
+html.elfington-world .app .village-hero:is([data-hero="adoption"],[data-hero="companion"]) {--elf-hero-art:url("./hero-adoption.svg");--elf-hero-ground:#24433d}
 html.elfington-world.cottage-home .app>.titlebar,
-html.elfington-world.cottage-arena .app>.titlebar {--elf-hero-art:url("./hero-cottage.svg")}
+html.elfington-world.cottage-arena .app>.titlebar {--elf-hero-art:url("./hero-cottage.svg");--elf-hero-ground:#253c36}
 html.elfington-world .app .village-hero,
 html.elfington-world.cottage-home .app>.titlebar,
 html.elfington-world.cottage-arena .app>.titlebar {
