@@ -145,6 +145,8 @@ style.textContent+=`
 #elfFinale .finale-ending span{font-family:inherit;font-weight:700;font-size:clamp(20px,5.3vw,40px);line-height:1.3;color:#fff;padding:22px;opacity:0;transition:opacity 1.1s}
 #elfFinale .finale-ending.to-black{opacity:1;pointer-events:auto}
 #elfFinale .finale-ending.show-title span{opacity:1}
+#elfFinale.is-returning{opacity:0;transition:opacity 1.15s ease;pointer-events:none}
+#elfFinale.is-returning::backdrop{opacity:0;transition:opacity 1.15s ease}
 @keyframes finale-popup-fade{from{opacity:0}to{opacity:1}}
 `;
 document.head.append(style);
@@ -246,7 +248,7 @@ function festivalDraw(c){
  fireworkLayer.dataset.atlasReady=String(festivalAtlasReady);
  const time=fwTime,group=Math.min(5,Math.floor(time/4.7)),phase=time-group*4.7;
  if(time<28.2){
-  const side=Math.min(fwW*.35,fwH*.185),ys=[fwH*.19,fwH*.39],xs=[fwW*.28,fwW*.72];
+  const side=Math.min(fwW*.34,fwH*.17),ys=[fwH*.22,fwH*.40],xs=[fwW*.28,fwW*.72];
   fireworkLayer.dataset.iconGroup=String(group+1);
   fireworkLayer.dataset.iconNames=festivalNames.slice(group*4,group*4+4).join("|");
   for(let i=0;i<4;i++){
@@ -569,7 +571,7 @@ function dismiss(){
  if(dialog.open)dialog.close();
 }
 dialog.addEventListener("close",()=>{
- stopFireworks();ending=false;for(const timer of endingTimers)clearTimeout(timer);endingTimers=[];closingFade.className="finale-ending";main.classList.remove("is-fireworks","is-finishing","is-closing-popup");controls.classList.remove("is-fireworks","is-finishing");close.disabled=false;next.disabled=false;showAction.hidden=true;
+ stopFireworks();ending=false;for(const timer of endingTimers)clearTimeout(timer);endingTimers=[];closingFade.className="finale-ending";dialog.classList.remove("is-returning");main.classList.remove("is-fireworks","is-finishing","is-closing-popup");controls.classList.remove("is-fireworks","is-finishing");close.disabled=false;next.disabled=false;showAction.hidden=true;
  podium.dataset.paused="true";window.ElfPodium?.render(podium,[],false);podium.hidden=true;
  if(owner)autoPausedOwner=owner;
  payload=null;slides=[];owner=null;index=0;crowd.replaceChildren();avatarCache.clear();crowdSignature="";
@@ -588,7 +590,8 @@ function finishCeremony(){
  later(()=>closingFade.classList.add("to-black"),reduced?0:1900);
  later(()=>closingFade.classList.add("show-title"),reduced?100:3300);
  later(()=>closingFade.classList.remove("show-title"),reduced?1700:6600);
- later(()=>dismiss(),reduced?1800:8100);
+ later(()=>{if(isolated)window.ElfFinalStandingsPreview?.();if(typeof show==="function")show("standings");dialog.classList.add("is-returning")},reduced?1800:8100);
+ later(()=>dismiss(),reduced?1850:9400);
 }
 next.onclick=()=>{if(ending)return;if(index+1<slides.length){index++;paint()}else finishCeremony()};
 function paintEntry(){
