@@ -1633,11 +1633,19 @@ const elfingtonKeyUpdates=[
  ["The 2026 results are preserved","Standings holds the final championship, event leaderboards and Personal Awards. Replay the closing ceremony there whenever you like."]
 ];
 function renderTransitionNews(){return '<section class="elfington-key-updates" aria-labelledby="elfingtonNewsUpdates"><div class="news-action-label">SPECIAL REPORT · VILLAGE LIFE</div><h3 id="elfingtonNewsUpdates">What’s changed?</h3><ul>'+elfingtonKeyUpdates.map(([label,body])=>'<li><strong>'+clean(label)+'</strong><br>'+clean(body)+'</li>').join('')+'</ul><p class="news-help-note">Need a hand? Tap the ? in the top banner for help wherever you are.</p></section>';}
+function paintNewspaperIdentity(paper,changed){
+ if(!paper)return;
+ const name=changed?"The Elfington Times":"The Elflympics Times";
+ const masthead=paper.querySelector(".bulletin-name");if(masthead)masthead.textContent=name;
+ const edition=paper.querySelectorAll(".bulletin-edition span");
+ if(edition.length===2){edition[0].textContent=changed?"Elfington edition":"North Pole edition";edition[1].textContent=changed?"Village news":"Winter sports daily";}
+ paper.closest("dialog")?.setAttribute("aria-label",name+" noticeboard");
+}
 function renderFinalClubhouseNews(){
  const paper=$("todayEvent").closest(".clubhouse-today"),host=$("todayEvent"),board=$("todayLeaderboard"),rows=finalNewspaperWinners(),copy=finalNewspaperCopy(rows);
  if(paper.dataset.finalEdition!=="true"){homeBoardVersion++;homeBoardBusy=false;homeBoardSignature="";homeBoardLast=0;}
  paper.dataset.finalEdition="true";
- const newWorld=elfingtonWorldActive();$("todayKicker").textContent="CHRISTMAS DAY · CHAMPIONSHIP FINALE";$("todayHeading").textContent=newWorld?"A NEW CHAPTER FOR ELFINGTON":copy.headline;scheduleClubhouseHeadline();
+ const newWorld=elfingtonWorldActive();paintNewspaperIdentity(paper,newWorld);$("todayKicker").textContent="CHRISTMAS DAY · CHAMPIONSHIP FINALE";$("todayHeading").textContent=newWorld?"A NEW CHAPTER FOR ELFINGTON":copy.headline;scheduleClubhouseHeadline();
  $("bulletinStandfirst").textContent=newWorld?"The champions are celebrated as village life enters a new chapter.":copy.standfirst;$("bulletinDate").textContent="25 December 2026";$("bulletinDate").dateTime="2026-12-25";
  $("bulletinIssue").textContent=newWorld?"No. 25 · Special edition":"No. 25 · Final edition";
  host.classList.add("news-story");
@@ -1651,7 +1659,7 @@ function renderFinalClubhouseNews(){
 }
 function renderClubhouseEvent(){
  if(finalNewspaperActive()){renderFinalClubhouseNews();return;}
- const paper=$("todayEvent")?.closest(".clubhouse-today");
+ const paper=$("todayEvent")?.closest(".clubhouse-today");paintNewspaperIdentity(paper,false);
  if(paper?.dataset.finalEdition==="true"){delete paper.dataset.finalEdition;paper.querySelector(".clubhouse-board-heading h3").textContent="Event leaderboard";homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeBoardSignature="";$("todayLeaderboard").replaceChildren();}
  const {day,before,after}=clubhouseSelection();if(day!==clubhouseDay){homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeUnchanged=0;homeBoardSignature="";$("todayLeaderboard").replaceChildren();}clubhouseDay=day;
  const g=gameForEvent(day),available=!finalEventsLocked()&&!!g&&(workshop||isOpen(day)),host=$("todayEvent");

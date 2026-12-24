@@ -152,7 +152,7 @@ function watch(e){highlight=e;const schedule=()=>{if(!raf)raf=requestAnimationFr
 function postCeremonyChoices(key){
  const existing=routes[key]||routes.home;
  if(!document.documentElement.classList.contains("elfington-world"))return existing;
- const newspaper=route("What’s changed in Elfington?",[nav("home","Tap My Cottage to find the latest Elflympics Times."),v("Tap the noticeboard in your garden to read the special edition.","#garden [data-zone=newspaper]"),done("The latest Elflympics Times explains the key updates. Your previous progress is safe.")]);
+ const newspaper=route("What’s changed in Elfington?",[nav("home","Tap My Cottage to find the latest Elfington Times."),v("Tap the noticeboard in your garden to read the special edition.","#garden [data-zone=newspaper]"),done("The latest Elfington Times explains the key updates. Your previous progress is safe.")]);
  const ticket=route("How do Tickets work?",[done("Your old snowball wallet is now purple Tickets, one for one. Redeem Tickets for purchases at the General Store and Adoption Center. Arcade games will award Tickets when they open.")]);
  const ammo=route("Buy more snowballs",[done("Tap the snowball in the top banner, choose a quantity and confirm. Each snowball costs one Ticket. They are stored separately and used for throws.")]);
  const arcade=route("When can I play games?",[done("The Arcade has replaced Events and is under construction. Games will return for fun and Tickets. A future featured weekly game will award snowballs.")]);
