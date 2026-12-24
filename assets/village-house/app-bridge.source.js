@@ -48,7 +48,7 @@ function installVillage(){
   liveMedalsFlight=id;void api("rpc/elf_finale_summary",{method:"POST",body:{},expectedOwner:id}).then(d=>{if(!winterCurrent(id)||d?.owner!==id||!Array.isArray(d.medals))return;liveMedalsOwner=id;liveMedals=cottageMedals(d.medals);publishCottageMedals();}).catch(()=>{}).finally(()=>{if(liveMedalsFlight===id)liveMedalsFlight=null;});
  }
  window.ElfCottageMedalsChanged=publishCottageMedals;
- window.ElfVillageWorldBrand=()=>{if(frame&&winterCurrent(owner))frame.contentWindow?.postMessage({type:"elf-village-world-brand",elfington:elfingtonWorldActive()},location.origin);};
+ window.ElfVillageWorldBrand=()=>{if(frame&&winterCurrent(owner))frame.contentWindow?.postMessage({type:"elf-village-world-brand",elfington:elfingtonWorldActive(),arcadeOpen:window.ElfArcadeHub?.status().open===true},location.origin);};
  function villageNav(action){if(!frame||!winterCurrent(owner))return;const w=winterSnapshot(owner),row=state.standings?.find(r=>r.player_id===owner);frame.contentWindow?.postMessage({type:"elf-village-navigation",action,owner,avatar:state.profile?.avatar_config||row?.avatar_config,flag:row?.team_flag,balance:w?.balance,ownSnowHits:w?Array.isArray(w.hits?.[owner])?w.hits[owner]:[]:undefined},location.origin);publishCottageMedals();window.ElfVillageWorldBrand?.();}
  // The retained cottage iframe must receive authoritative avatar snow changes, including an empty array after a wipe.
  const originalSnowArtworkRefresh=snowPreviewRefreshArtwork;snowPreviewRefreshArtwork=function(...args){const result=originalSnowArtworkRefresh.apply(this,args);villageNav("sync-snow");return result;};
@@ -141,7 +141,7 @@ function installVillage(){
   document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===activeVillageTab));
   const podium=$("championshipPodium");if(podium)podium.dataset.paused="true";
   document.body.classList.add("village-main");host.hidden=false;window.scrollTo(0,0);
-  if(!frame){frame=document.createElement("iframe");frame.title="Elflympics Village and Clubhouse";frame.referrerPolicy="same-origin";frame.src="./assets/village-house/index.html?connected=1&embedded=1&v=elfington-tickets-ammo-v1&parentHero=1&start="+destination+"&shell="+encodeURIComponent(loadedShell);host.append(frame);}else{villageNav(destination);frame.contentWindow?.postMessage({type:"elf-village-visibility",active:true},location.origin);}snowPreviewPaint();
+  if(!frame){frame=document.createElement("iframe");frame.title="Elflympics Village and Clubhouse";frame.referrerPolicy="same-origin";frame.src="./assets/village-house/index.html?connected=1&embedded=1&v=elfington-tickets-ammo-v1&parentHero=1&start="+destination+"&shell="+encodeURIComponent(loadedShell);frame.addEventListener("load",()=>window.ElfVillageWorldBrand?.());host.append(frame);}else{villageNav(destination);frame.contentWindow?.postMessage({type:"elf-village-visibility",active:true},location.origin);}snowPreviewPaint();
  };
  button.onclick=()=>show("village");
  window.ElfSnowAmmoChanged=(id,data)=>{if(frame&&owner===id&&winterCurrent(id)&&ticketsActive())frame.contentWindow?.postMessage({type:"elf-village-ammo-update",balance:data.balance,ammo:data.ammo},location.origin);};
