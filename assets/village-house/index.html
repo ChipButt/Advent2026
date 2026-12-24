@@ -1011,12 +1011,47 @@ function villageMiniGardenSymbol(){
 function villageMiniPlot(x,y,w,h){
  return '<g class="map-mini-plot" transform="translate('+x+' '+y+')"><use href="#vMapMiniGarden" x="0" y="0" width="'+w+'" height="'+h+'"/></g>';
 }
+// A miniature, fixed construction site for the post-championship village only.
+function mapArcade(){
+ return '<g class="map-arcade-art" aria-hidden="true">'+
+ '<ellipse cx="0" cy="2" rx="82" ry="12" fill="#9bb4c0" opacity=".32"/>'+
+ '<path d="M-79 1Q-48 -7 -28 -2T12 -3Q42 -5 79 1L73 8H-74Z" fill="#f6fbfb" stroke="#ccdde3" stroke-width="1.1"/>'+
+ '<path d="M54 -65L75 -52V-1L56 4Z" fill="#a58a6c" stroke="#725943" stroke-width="1.4"/>'+
+ '<rect x="-59" y="-65" width="116" height="64" rx="2" fill="#c7ab86" stroke="#77583e" stroke-width="1.8"/>'+
+ '<path d="M-59 -52H57M-59 -39H57M-59 -25H57M-59 -12H57M60 -50L72 -44M60 -36L72 -30M60 -22L72 -16" stroke="#8d694c" opacity=".47" stroke-width="1"/>'+
+ '<path d="M-69 -64L-7 -103 67 -64Z" fill="#547d77" stroke="#3e5450" stroke-width="1.8"/>'+
+ '<path d="M-69 -64L-7 -103 15 -91 -22 -64Z" fill="#bfddd9" opacity=".53"/>'+
+ '<path d="M-69 -64L-7 -103 13 -91" fill="none" stroke="#f7ffff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>'+
+ '<path d="M-7 -103L67 -64H17L-6 -103Z" fill="#e0bd90" stroke="#76573c" stroke-width="1.3"/>'+
+ '<path d="M-7 -103L67 -64M6 -95L42 -64M20 -87L22 -64M36 -79L7 -64M-7 -103V-64M-17 -64H70" fill="none" stroke="#805b3d" stroke-width="2.6" stroke-linecap="round"/>'+
+ '<path d="M-69 -64H66" stroke="#6c5240" stroke-width="3.4" stroke-linecap="round"/>'+
+ '<rect x="-49" y="-59" width="97" height="21" rx="2" fill="#815431" stroke="#513722" stroke-width="1.2"/>'+
+ '<path d="M-46 -55H45M-46 -41H45" stroke="#ba926a" stroke-width=".7"/>'+
+ '<text x="0" y="-45.1" text-anchor="middle" font-family="Fredoka,Georgia,serif" font-size="15.3" font-weight="700" fill="#fff1d4">Arcade</text>'+
+ '<rect x="-51" y="-32" width="32" height="24" rx="1.4" fill="#f0d9a2" stroke="#624b33" stroke-width="1.6"/>'+
+ '<path d="M-35 -32V-8M-51 -20H-19" stroke="#79583c" stroke-width="1.2"/>'+
+ '<rect x="18" y="-33" width="30" height="25" rx="1.4" fill="#b6a481" stroke="#624b33" stroke-width="1.4"/>'+
+ '<path d="M18 -31L48 -12M18 -12L48 -31" stroke="#765536" stroke-width="3" stroke-linecap="round"/>'+
+ '<rect x="-11" y="-31" width="23" height="31" rx="1.1" fill="#6a6252" stroke="#5e4731" stroke-width="1.5"/>'+
+ '<path d="M-9 -27L10 -9M-9 -9L10 -27" stroke="#c49a69" stroke-width="4" stroke-linecap="round"/>'+
+ '<path d="M-11 0H13M-52 -6H-18" stroke="#f7ffff" stroke-width="2.5" stroke-linecap="round"/>'+
+ // Timber scaffold, diagonal braces and ladder. This is deliberately static.
+ '<g stroke-linecap="round" stroke-linejoin="round" fill="none"><path d="M52 -94V4M75 -75V4M49 -61H77M49 -36H77M49 -10H77" stroke="#75573d" stroke-width="4.1"/>'+
+ '<path d="M52 -92V2M75 -73V2M49 -59H77M49 -34H77M49 -8H77" stroke="#d8b57e" stroke-width="2.05"/>'+
+ '<path d="M53 -61L74 -36M53 -36L74 -10M75 -61L52 -36M75 -36L52 -10" stroke="#936b43" stroke-width="1.8"/>'+
+ '<path d="M57 -95L57 -7M65 -88L65 2M57 -83H65M57 -72H65M57 -61H65M57 -50H65M57 -39H65M57 -28H65M57 -17H65M57 -6H65" stroke="#795737" stroke-width="1.55"/></g>'+
+ '<path d="M49 -62H76M49 -37H76" stroke="#f2f8f9" stroke-width="2.4" stroke-linecap="round"/>'+
+ // A little sawhorse and stacked materials at the front, grounded in the snow.
+ '<g transform="translate(-66 -7)"><path d="M-7 7L-2 -5 3 7M1 -5L7 7" stroke="#785739" stroke-width="2.4" stroke-linecap="round"/><path d="M-9 -5H8" stroke="#c99c66" stroke-width="4.2" stroke-linecap="round"/><path d="M-8 -6H8" stroke="#f1e3cb" stroke-width="1.3"/></g>'+
+ '<g transform="translate(24 1)"><path d="M0 -2L28 -2 33 2 3 2Z" fill="#8c6641"/><path d="M-1 -5L26 -5 31 -1 2 -1Z" fill="#c99e65" stroke="#85613d" stroke-width=".8"/><path d="M2 -8L25 -8 30 -4 4 -4Z" fill="#dcb77f" stroke="#97714c" stroke-width=".8"/><path d="M3 -8L24 -8" stroke="#f5faf7" stroke-width="1.8" stroke-linecap="round"/></g>'+
+ '</g>';
+}
 let lastVillageMapKey='';
 function renderVillageMap(){
  if(villageMode!=='map'||!villageSceneActive||document.hidden)return;
  const map=$('villageMap'),rect=map.getBoundingClientRect();
  if(rect.width<1||rect.height<1)return;
- const key=JSON.stringify([Math.round(rect.width),Math.round(rect.height),gardenArtRevision,current,Object.keys(state.plots).length,!!gardenReferenceBoxes]);if(key===lastVillageMapKey&&map.firstElementChild)return;lastVillageMapKey=key;
+ const elfington=document.documentElement.classList.contains('elfington-world');const key=JSON.stringify([Math.round(rect.width),Math.round(rect.height),gardenArtRevision,current,Object.keys(state.plots).length,!!gardenReferenceBoxes,elfington]);if(key===lastVillageMapKey&&map.firstElementChild)return;lastVillageMapKey=key;
  const ratio=rect.width/rect.height,portrait=ratio<1.13,w=portrait?400:800,h=w/ratio;
  const horizon=h*.12,k=Math.min(portrait?1.12:1.55,w*.9/354,h*.42/185);
  const sx=w*.5,hx=w*.5,sy=h*.25+40*k,hy=h*.75+18*k;
@@ -1024,13 +1059,15 @@ function renderVillageMap(){
  const edge=w/(2*k);
  // A central lane ends at the shop entrances and splits into a residential access lane.
  const junction=hy-67*k,shopDoor=sy+5*k,shopLane=shopDoor+24*k,roadEnd=junction;
- const road='M'+(sx-65*k)+' '+shopDoor+' C'+(sx-70*k)+' '+(shopDoor+20*k)+' '+(sx-15*k)+' '+(shopLane+8*k)+' '+sx+' '+(shopLane+14*k)+' M'+(sx+73*k)+' '+shopDoor+' C'+(sx+80*k)+' '+(shopDoor+24*k)+' '+(sx+20*k)+' '+(shopLane+3*k)+' '+sx+' '+(shopLane+14*k)+' C'+(hx-35*k)+' '+(shopLane+32*k)+' '+(hx+30*k)+' '+(junction-25*k)+' '+hx+' '+junction+' M-16 '+(junction-7*k)+' C'+(w*.22)+' '+(junction+16*k)+' '+(w*.36)+' '+(junction-9*k)+' '+hx+' '+junction+' S'+(w*.80)+' '+(junction+13*k)+' '+(w+16)+' '+(junction-5*k);
+ // The Arcade replaces a decorative map row only; the real accommodation directory is unchanged.
+ const arcadeK=k*Math.min(1.02,Math.max(.7,(junction-shopDoor-22*k)/(109*k))),arcadeX=sx+99*k,arcadeY=junction-13*k;
+ const road='M'+(sx-65*k)+' '+shopDoor+' C'+(sx-70*k)+' '+(shopDoor+20*k)+' '+(sx-15*k)+' '+(shopLane+8*k)+' '+sx+' '+(shopLane+14*k)+' M'+(sx+73*k)+' '+shopDoor+' C'+(sx+80*k)+' '+(shopDoor+24*k)+' '+(sx+20*k)+' '+(shopLane+3*k)+' '+sx+' '+(shopLane+14*k)+' C'+(hx-35*k)+' '+(shopLane+32*k)+' '+(hx+30*k)+' '+(junction-25*k)+' '+hx+' '+junction+' M-16 '+(junction-7*k)+' C'+(w*.22)+' '+(junction+16*k)+' '+(w*.36)+' '+(junction-9*k)+' '+hx+' '+junction+' S'+(w*.80)+' '+(junction+13*k)+' '+(w+16)+' '+(junction-5*k)+(elfington?' M'+(arcadeX-1*k)+' '+(arcadeY+4*k)+' Q'+(arcadeX-3*k)+' '+(junction-3*k)+' '+(arcadeX+2*k)+' '+(junction+8*k):'');
  const path='<path d="'+road+'" fill="none" stroke="#b6cbd7" stroke-width="'+(13*k)+'" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><path d="'+road+'" fill="none" stroke="#f5f8f7" stroke-width="'+(9*k)+'" stroke-linecap="round" stroke-linejoin="round"/>';
  let trees='';const points=[[.055,.19,.68],[.94,.21,.84],[.12,.34,.51],[.87,.36,.68],[.035,.48,.78],[.97,.52,.63],[.08,.65,.7],[.93,.69,.57],[.06,.83,.87],[.95,.88,.78],[.19,.43,.48],[.81,.43,.55],[.30,.13,.52],[.70,.15,.44],[.16,.93,.5],[.84,.96,.55]];
  if(!portrait)points.push([.15,.23,.7],[.84,.22,.66],[.21,.55,.74],[.79,.59,.7],[.11,.73,.51],[.89,.78,.65],[.27,.38,.44],[.73,.39,.44]);
- for(const [px,py,scale] of points){const x=w*px,y=h*py;const shopBlocked=Math.abs(x-sx)<176*k&&y>sy-118*k&&y<sy+30*k,homesBlocked=y>hy-150*k,roadBlocked=Math.abs(x-hx)<24*k&&y>=shopDoor&&y<=roadEnd;if(!shopBlocked&&!homesBlocked&&!roadBlocked)trees+=mapTree(x,y,Math.min(1,k)*scale)}
+ for(const [px,py,scale] of points){const x=w*px,y=h*py;const shopBlocked=Math.abs(x-sx)<176*k&&y>sy-118*k&&y<sy+30*k,homesBlocked=y>hy-(elfington?65:150)*k,arcadeBlocked=elfington&&Math.abs(x-arcadeX)<85*arcadeK&&y>arcadeY-110*arcadeK&&y<arcadeY+16*arcadeK,roadBlocked=Math.abs(x-hx)<24*k&&y>=shopDoor&&y<=roadEnd;if(!shopBlocked&&!homesBlocked&&!arcadeBlocked&&!roadBlocked)trees+=mapTree(x,y,Math.min(1,k)*scale)}
 
- const wrap=(view,label,x,y,body,bounds)=>'<g class="map-hotspot" role="button" tabindex="0" aria-label="'+label+'" data-destination="'+view+'" transform="translate('+x+' '+y+') scale('+k+')"><rect x="'+bounds[0]+'" y="'+bounds[1]+'" width="'+bounds[2]+'" height="'+bounds[3]+'" rx="15" fill="transparent"/>'+body+'</g>';
+ const wrap=(view,label,x,y,body,bounds,sc=k)=>'<g class="map-hotspot" role="button" tabindex="0" aria-label="'+label+'" data-destination="'+view+'" transform="translate('+x+' '+y+') scale('+sc+')"><rect x="'+bounds[0]+'" y="'+bounds[1]+'" width="'+bounds[2]+'" height="'+bounds[3]+'" rx="15" fill="transparent"/>'+body+'</g>';
  const miniDefs=villageMiniGardenSymbol();
  const plotWidth=73,plotHeight=70;
  // Place the outer gardens partly outside the viewport rather than framing a finite estate.
@@ -1038,19 +1075,20 @@ function renderVillageMap(){
  const columns=Array.from({length:sideCount+1},(_,i)=>50+i*spacing).flatMap(x=>[-x,x]).sort((a,b)=>a-b);
  const signY=37,signLeft=-123,signRight=123,signTop=signY-16,signBottom=signY+29;
  const row=(y,offset=0)=>columns.map(cx=>cx+(cx<0?-offset:offset)).filter(cx=>!(y<signBottom+3&&y+plotHeight>signTop-3&&cx+plotWidth/2>signLeft-5&&cx-plotWidth/2<signRight+5)).map(cx=>villageMiniPlot(cx-plotWidth/2,y,plotWidth,plotHeight)).join('');
- let homeArt=row(-143)+row(-62,4);
+ let homeArt=(elfington?'':row(-143))+row(-62,4);
  const bottom=(h-hy)/k,partialBottom=bottom-25;
  for(let y=19;y<partialBottom-40;y+=81)homeArt+=row(y);
  homeArt+=row(Math.max(19,partialBottom),3)+mapLabel(0,signY,246,'Players’ Accommodation','Pop. '+Object.keys(state.plots).length);
- const shopArt=mapShop(0,0,1);
+ const shopArt=mapShop(0,0,1),homeBounds=elfington?[-edge-25,-65,2*edge+50,bottom+65]:[-edge-25,-147,2*edge+50,bottom+147];
+ const arcade=elfington?wrap('arcade','Arcade',arcadeX,arcadeY,mapArcade(),[-82,-108,164,116],arcadeK):'';
 
  const flakes=Array.from({length:45},(_,i)=>'<circle cx="'+((i*89+17)%w)+'" cy="'+((i*113+43)%h)+'" r="'+(i%3*.45+1)+'" fill="#fff" opacity=".66"/>').join('');
- map.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="xMidYMid meet" aria-label="Illustrated Elflympics village map">'+bg+miniDefs+trees+path+'<g transform="translate('+sx+' '+sy+') scale('+k+')">'+shopArt+'</g>'+wrap('accommodation','Players’ Accommodation',hx,hy,homeArt,[-edge-25,-147,2*edge+50,bottom+147])+'<g pointer-events="none">'+flakes+'</g></svg>';
+ map.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="xMidYMid meet" aria-label="Illustrated '+(elfington?'Elfington':'Elflympics')+' village map">'+bg+miniDefs+trees+path+'<g transform="translate('+sx+' '+sy+') scale('+k+')">'+shopArt+'</g>'+wrap('accommodation','Players’ Accommodation',hx,hy,homeArt,homeBounds)+arcade+'<g pointer-events="none">'+flakes+'</g></svg>';
 }
 
 let villageMapResizeFrame=0;function scheduleVillageMap(){if(villageMode!=='map'||!villageSceneActive||villageMapResizeFrame)return;villageMapResizeFrame=requestAnimationFrame(()=>{villageMapResizeFrame=0;renderVillageMap();});}
 window.addEventListener('resize',scheduleVillageMap);if(typeof ResizeObserver==='function')new ResizeObserver(scheduleVillageMap).observe($('villageMap'));
-function activateVillageDestination(z){if(!z)return;if(z.dataset.destination==='shop'&&z.dataset.department==='general'){openShopDepartment('');return;}if(z.dataset.destination==='shop'&&z.dataset.department)openShopDepartment(z.dataset.department);else showVillage(z.dataset.destination);}
+function activateVillageDestination(z){if(!z)return;if(z.dataset.destination==='arcade'){if(document.documentElement.classList.contains('elfington-world')&&villageMode==='map'&&villageSceneActive&&parent!==window)parent.postMessage({type:'elf-village-request',method:'open-arcade'},location.origin);return;}if(z.dataset.destination==='shop'&&z.dataset.department==='general'){openShopDepartment('');return;}if(z.dataset.destination==='shop'&&z.dataset.department)openShopDepartment(z.dataset.department);else showVillage(z.dataset.destination);}
 $('villageMap').addEventListener('click',e=>activateVillageDestination(e.target.closest('[data-destination]')));
 $('villageMap').addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const z=e.target.closest('[data-destination]');if(z){e.preventDefault();activateVillageDestination(z)}}});
 // Cache the existing portrait artwork and only paint rows near the viewport.
@@ -1350,7 +1388,7 @@ renderShop=function(c){
  for(const [name,desc,action,kind] of departments){const dept=kind==='decor'?'decorations':kind==='clothes'?'clothing':kind==='toys'?'toys':'accessories';const card=button(grid,"",()=>action?.(),"shop-department shop-department-hero");card.disabled=!action;card.dataset.department=dept;departmentMontage(dept,card);const t=document.createElement("div");t.className="department-copy";const title=document.createElement("strong");title.textContent=name;const d=document.createElement("small");d.textContent=desc;t.append(title,d);card.append(t);if(action){const ar=document.createElement("span");ar.className="arrow";ar.textContent="›";ar.setAttribute("aria-hidden","true");card.append(ar)}}
 };
 
-function syncVillageWorldBrand(active){const enabled=active===true;document.documentElement.classList.toggle("elfington-world",enabled);const kicker=document.querySelector(".titlebar .workshop-hero-kicker");if(kicker){kicker.hidden=enabled;kicker.textContent=enabled?"":"NORTH POLE WINTER CHAMPIONSHIP";}const logo=document.querySelector(".top .brand img");if(logo){const src=enabled?"../elfington/wordmark.svg":"../elflympics-logo-approved.png";if(logo.getAttribute("src")!==src)logo.setAttribute("src",src);logo.alt=enabled?"Elfington":"Elflympics";}}
+function syncVillageWorldBrand(active){const enabled=active===true,changed=document.documentElement.classList.contains("elfington-world")!==enabled;document.documentElement.classList.toggle("elfington-world",enabled);if(changed)requestAnimationFrame(scheduleVillageMap);const kicker=document.querySelector(".titlebar .workshop-hero-kicker");if(kicker){kicker.hidden=enabled;kicker.textContent=enabled?"":"NORTH POLE WINTER CHAMPIONSHIP";}const logo=document.querySelector(".top .brand img");if(logo){const src=enabled?"../elfington/wordmark.svg":"../elflympics-logo-approved.png";if(logo.getAttribute("src")!==src)logo.setAttribute("src",src);logo.alt=enabled?"Elfington":"Elflympics";}}
 window.addEventListener("message",e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==="elf-village-world-brand"&&typeof e.data.elfington==="boolean")syncVillageWorldBrand(e.data.elfington)});
 function syncSharedHeroHeight(){const heading=$('title'),bar=heading?.closest('.titlebar');if(bar){const style=getComputedStyle(heading);bar.style.setProperty('--workshop-hero-ink',style.color);bar.style.setProperty('--workshop-hero-shadow',style.textShadow);}const date=$('villageHeroDate');if(date)date.textContent=new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/London"}).format(new Date());if(parent===window)return;try{syncVillageWorldBrand(parent.document.documentElement.classList.contains("elfington-world"));const value=parent.getComputedStyle(parent.document.documentElement).getPropertyValue("--elf-tab-hero-height").trim();const probe=parent.document.querySelector("#villageView>.workshop-cottage-hero");if(value){const height=parent.getComputedStyle(probe).height;if(height&&height!=="auto"&&parseFloat(height)>0)document.documentElement.style.setProperty("--elf-tab-hero-height",height);else{const vw=parent.innerWidth,h=vw<=600?Math.max(112,Math.min(140,vw/3.1)):Math.max(112,Math.min(170,vw*.18));document.documentElement.style.setProperty("--elf-tab-hero-height",h+"px")}}}catch{}}
 window.addEventListener("resize",syncSharedHeroHeight);
