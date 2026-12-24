@@ -412,6 +412,12 @@ function installWorkshopNewspaper(){
   columnVersions.set(group,version);group.dataset.count=String(count);
   const left=el("div","newspaper-column"),right=count===2?el("div","newspaper-column"):null;group.replaceChildren(left);if(right)group.append(right);
   if(!right){left.append(...models.map(clone));return;}
+  // Keep the short Arcade news item as two complete editorial paragraphs.
+  // At this width both paragraphs fit independently; do not strand a few
+  // words of the original lead at the top of the neighbouring column.
+  if(models.length===2&&models[0].dataset.updateKey==="arcade"&&models[1].textContent.startsWith("The Arcade building stands")){
+   left.append(clone(models[0]));right.append(clone(models[1]));return;
+  }
   left.append(...models.map(clone));const total=left.getBoundingClientRect().height;left.replaceChildren();
   const target=Math.ceil(total/2)+4;let useRight=false;
   for(const model of models){
