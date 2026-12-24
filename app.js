@@ -1388,7 +1388,22 @@ function eventScheduleNotice(){
  if(eventScheduleStatus==="error"){const button=document.createElement("button");button.type="button";button.className="secondary";button.textContent="Retry";button.onclick=()=>void loadEvents({force:true});notice.append(button);}
  return notice;
 }
+// The Arcade replaces only the event calendar after the final grace period.
+function paintArcadeTab(){
+ const locked=finalEventsLocked(),view=$("eventsView"),art=$("arcadeConstruction"),calendar=$("allEvents");
+ if(!view||!art||!calendar)return locked;
+ art.hidden=!locked;calendar.hidden=locked;
+ const heading=view.querySelector(".page-banner h1"),kicker=view.querySelector(".page-banner .kicker");
+ if(heading)heading.textContent=locked?"The Arcade":"The event calendar";
+ if(kicker)kicker.textContent=locked?"THE VILLAGE · COMING SOON":"THE NORTH POLE · WINTER GAMES";
+ for(const nav of document.querySelectorAll('[data-nav="events"]')){
+  const label=nav.querySelector(".nav-label");if(label)label.textContent=locked?"The Arcade":"Events";
+  nav.setAttribute("aria-label",locked?"The Arcade":"Events");
+ }
+ return locked;
+}
 function renderCalendar(){
+ const arcadeActive=paintArcadeTab();
  const revision=finalCalendarPhase()+"|"+eventScheduleStatus+"|"+(earlyAccessOwner===state.session?.user?.id?[...earlyAccessDays].join(","):"")+"|"+state.events.map(e=>[e.day,e.is_published,e.game_key,e.testing_unlocked].join(":")).join("|");
  if(calendarRevision===revision)return;
  if(!finalEventsLocked()&&state.events.length===24 && state.events.every(e=>e.testing_unlocked)){
@@ -1398,11 +1413,11 @@ function renderCalendar(){
  calendarRevision=revision;
  renderClubhouseEvent();void refreshHomeBoards(true);
  const all=$("allEvents"),linked=$("leaderboardEvents");all.replaceChildren();linked.replaceChildren();
- if(!workshop&&!state.events.length){all.append(eventScheduleNotice());linked.innerHTML='<div class="empty">Event schedule not loaded yet.</div>';return;}
- if(!workshop&&eventScheduleStatus==="error")all.append(eventScheduleNotice());
+ if(!workshop&&!state.events.length){if(!arcadeActive)all.append(eventScheduleNotice());linked.innerHTML='<div class="empty">Event schedule not loaded yet.</div>';return;}
+ if(!arcadeActive&&!workshop&&eventScheduleStatus==="error")all.append(eventScheduleNotice());
  for(let day=1;day<=24;day++){
   const open=!finalEventsLocked()&&isOpen(day),g=gameForEvent(day),published=!!g;
-  all.append(makeCalendarTile(day,g,open,false));
+  if(!arcadeActive)all.append(makeCalendarTile(day,g,open,false));
   if(isPublicOpen(day)&&published)linked.append(makeCalendarTile(day,g,true,true));
  }
  if(!linked.children.length)linked.innerHTML='<div class="empty">No event leaderboards yet.</div>';

@@ -373,6 +373,16 @@ html.elf-w3.elf-frost-ui #dailyGiftDialog .daily-gift-card,#dailyGiftDialog .dai
  .elf-w3.elf-frost-ui #raceDialog[data-race-game="christmas-village-hunt"]:not(.results-active) #quitRace{font-size:11px!important;padding-inline:5px!important}
 }
 </style>
+<style id="elfArcadeStyle">
+#allEvents[hidden],#arcadeConstruction[hidden]{display:none!important}
+#eventsView .arcade-construction{max-width:570px;margin:12px auto 22px;box-sizing:border-box;display:grid;justify-items:center;text-align:center;padding:clamp(10px,3vw,18px);border:1px solid #9cb6b3;border-radius:18px;background:radial-gradient(ellipse at 50% 0,#fffff8,#e4f2ec 62%,#d5e5df);box-shadow:0 4px 14px #274e4620;overflow:hidden}
+#eventsView .arcade-construction-sign{width:100%;box-sizing:border-box;display:flex;justify-content:center;align-items:center;gap:10px;padding:12px 8px;border-radius:11px;border:2px solid #ffd887;background:linear-gradient(180deg,#195953,#123a39);color:#fff4d2;box-shadow:0 3px 0 #203b3b5a,inset 0 1px 2px #ffffff20}
+#eventsView .arcade-construction-sign h2{margin:0;font:750 clamp(21px,5vw,29px)/1.05 Fredoka,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.035em;color:#fff4d2;text-shadow:0 2px #0b2d2c}
+#eventsView .arcade-construction-sign span{font-size:14px;color:#ffd887}
+#eventsView .arcade-construction-art{display:block;width:100%;max-width:420px;height:auto;max-height:min(52dvh,360px);object-fit:contain}
+#eventsView .arcade-construction>p{font:650 clamp(15px,4vw,19px)/1.2 Fredoka,system-ui,sans-serif;margin:4px 0 0;color:#24524d}
+@media(max-height:650px){#eventsView .arcade-construction{padding:9px;margin:8px auto 14px}#eventsView .arcade-construction-sign{padding:8px}#eventsView .arcade-construction-art{max-height:43dvh}}
+</style>
 </head><body class="elf-cozy-ui elf-w3 elf-frost-ui">
 <div id="workshopRibbon" class="workshop-ribbon" hidden>WORKSHOP W10.11 · ALL EVENTS UNLOCKED · NO LIVE DATA</div>
 <div class="app-shell">
@@ -402,7 +412,7 @@ html.elf-w3.elf-frost-ui #dailyGiftDialog .daily-gift-card,#dailyGiftDialog .dai
       <div class="clubhouse-bottom"><span id="homeLiveStatus" class="clubhouse-live-status" aria-live="polite"></span></div>
     </div>
   </section>
-  <section class="view" id="eventsView" hidden><div class="page-banner"><span class="kicker">THE NORTH POLE · WINTER GAMES</span><h1>The event calendar</h1><p hidden>A new event unlocks every day from 1 December. Past events stay open until Christmas Eve.</p></div><div class="wrap content"><div id="allEvents" class="all-events"></div></div></section>
+  <section class="view" id="eventsView" hidden><div class="page-banner"><span class="kicker">THE NORTH POLE · WINTER GAMES</span><h1>The event calendar</h1><p hidden>A new event unlocks every day from 1 December. Past events stay open until Christmas Eve.</p></div><div class="wrap content"><div id="allEvents" class="all-events"></div><section id="arcadeConstruction" class="arcade-construction" hidden aria-labelledby="arcadeConstructionTitle"><div class="arcade-construction-sign"><span aria-hidden="true">✦</span><h2 id="arcadeConstructionTitle">Under construction</h2><span aria-hidden="true">✦</span></div><img class="arcade-construction-art" src="./assets/elflympics-ui/arcade-construction.svg" alt="" loading="lazy" decoding="async"><p>The Arcade is coming soon.</p></section></div></section>
   <section class="view" id="standingsView" hidden><div class="page-banner"><span class="kicker">LIVE CHAMPIONSHIP</span><h1><span class="elf-icon elf-icon--trophy" aria-hidden="true"></span>Overall standings</h1></div><div class="wrap content"><p id="standingsInfo" role="status"></p><section id="championshipPodium" class="elf-podium" aria-label="Championship podium" data-paused="true" hidden></section><div id="overallTable" class="table-wrap"></div><div class="section-title section-gap"><h2><span class="elf-icon elf-icon--standings" aria-hidden="true"></span>Event leaderboards</h2></div><div id="leaderboardEvents" class="all-events"></div></div></section>
   <section class="view" id="profileView" hidden><div class="page-banner"><span class="kicker">YOUR ELFLYMPICS</span><h1><span class="elf-icon elf-icon--profile" aria-hidden="true"></span>Competitor profile</h1></div><div class="wrap content"><div id="profileContent"></div><button type="button" id="profileInstall" class="elf-install-trigger primary full" hidden>How to Install the Elflympics App</button></div></section>
   <section class="view" id="snowballView" hidden aria-label="Snowball Fight"></section>
