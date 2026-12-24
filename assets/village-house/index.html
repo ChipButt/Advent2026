@@ -1049,7 +1049,7 @@ function renderVillageMap(){
  if(villageMode!=='map'||!villageSceneActive||document.hidden)return;
  const map=$('villageMap'),rect=map.getBoundingClientRect();
  if(rect.width<1||rect.height<1)return;
- const elfington=document.documentElement.classList.contains('elfington-world');const key=JSON.stringify([Math.round(rect.width),Math.round(rect.height),gardenArtRevision,current,Object.keys(state.plots).length,!!gardenReferenceBoxes,elfington]);if(key===lastVillageMapKey&&map.firstElementChild)return;lastVillageMapKey=key;
+ const elfington=document.documentElement.classList.contains('elfington-world');const key=JSON.stringify([Math.round(rect.width),Math.round(rect.height),gardenArtRevision,current,Object.keys(state.plots).length,!!gardenReferenceBoxes,elfington,elfington&&villageArcadeOpen]);if(key===lastVillageMapKey&&map.firstElementChild)return;lastVillageMapKey=key;
  const ratio=rect.width/rect.height,portrait=ratio<1.13,w=portrait?400:800,h=w/ratio;
  const horizon=h*.12,k=Math.min(portrait?1.12:1.55,w*.9/354,h*.42/185);
  const sx=w*.5,hx=w*.5,sy=h*.25+40*k,hy=h*.75+18*k;
