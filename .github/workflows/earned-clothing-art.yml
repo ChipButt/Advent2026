@@ -1,7 +1,7 @@
 name: Earned clothing proof
 on:
   push:
-    branches: [candidate/elfington-earned-clothing-art, candidate/ceremony-preview-world-20261224, candidate/final-standings-production-20261224]
+    branches: [candidate/elfington-earned-clothing-premium-v2, candidate/ceremony-preview-world-20261224, candidate/final-standings-production-20261224]
 jobs:
   render:
     runs-on: ubuntu-latest
