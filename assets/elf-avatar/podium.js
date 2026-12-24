@@ -229,11 +229,25 @@ function sleeveShape(a,b,c,w0,w1,w2){
  ' Q'+pt(off(m1,n1,-mix(w0,w1,.7)))+' '+pt(off(a,n1,-w0))+
  ' Q'+pt(cap)+' '+pt(off(a,n1,w0))+'Z';
 }
+// The sleeve shape is filled through the shoulder, but its edge is OPEN.
+// Do not draw the closed dark cap over the torso. Split the exact quadratic
+// shoulder segments so the remaining outer edge still matches the sleeve.
+function sleeveVisibleEdge(a,b,c,w0,w1,w2){
+ const n1=norm(a,b),n2=norm(b,c),n=plus(n1,n2),nl=Math.hypot(n[0],n[1])||1,nm=mul(n,1/nl),off=(q,v,w)=>plus(q,mul(v,w));
+ const m1=point(mix(a[0],b[0],.70),mix(a[1],b[1],.70)),m2=point(mix(b[0],c[0],.28),mix(b[1],c[1],.28));
+ const d2=point(n2[1],-n2[0]),tip=plus(c,mul(d2,w2*.3));
+ const lerp=(x,y,t)=>point(mix(x[0],y[0],t),mix(x[1],y[1],t));
+ const split=(x,q,y,t)=>{const l=lerp(x,q,t),r=lerp(q,y,t);return {at:lerp(l,r,t),left:l,right:r}};
+ const outerA=off(a,n1,w0),outerM=off(m1,n1,mix(w0,w1,.7)),outerB=off(b,nm,w1);
+ const innerA=off(a,n1,-w0),innerM=off(m1,n1,-mix(w0,w1,.7)),innerB=off(b,nm,-w1);
+ const outer=split(outerA,outerM,outerB,.38),inner=split(innerB,innerM,innerA,.62);
+ return 'M'+pt(outer.at)+' Q'+pt(outer.right)+' '+pt(outerB)+' Q'+pt(off(m2,n2,mix(w1,w2,.28)))+' '+pt(off(c,n2,w2))+' Q'+pt(tip)+' '+pt(off(c,n2,-w2))+' Q'+pt(off(m2,n2,-mix(w1,w2,.28)))+' '+pt(innerB)+' Q'+pt(inner.left)+' '+pt(inner.at);
+}
 function ceremonyPose(host,starts,elapsed,reduced=false){
  if(!host||host.hidden||!Number.isFinite(elapsed))return;
  let cache=ceremonyCache.get(host);
  if(!cache){cache={last:NaN,entries:[...host.querySelectorAll('.elf-ceremony-rig')].map(r=>{
-  const svg=r.closest('svg'),d=r.dataset;return {r,svg,arrivals:[...svg.querySelectorAll('.elf-ceremony-arrival')],rank:Number(d.ceremonyRank),sx:Number(d.shoulder),sy:Number(d.shoulderY),upper:Number(d.upper),fore:Number(d.fore),hem:Number(d.hem),y0:Number(d.y0),cup:r.querySelector('[data-ceremony-cup]'),trophy:r.querySelector('[data-ceremony-trophy]'),arms:[...r.querySelectorAll('[data-ceremony-arm]')].map(g=>({side:Number(g.dataset.ceremonyArm),shape:g.querySelector('[data-arm-shape]'),seam:g.querySelector('[data-arm-seam]'),short:g.querySelector('[data-arm-short]'),cuff:g.querySelector('[data-arm-cuff]')}))};
+  const svg=r.closest('svg'),d=r.dataset;return {r,svg,arrivals:[...svg.querySelectorAll('.elf-ceremony-arrival')],rank:Number(d.ceremonyRank),sx:Number(d.shoulder),sy:Number(d.shoulderY),upper:Number(d.upper),fore:Number(d.fore),hem:Number(d.hem),y0:Number(d.y0),cup:r.querySelector('[data-ceremony-cup]'),trophy:r.querySelector('[data-ceremony-trophy]'),arms:[...r.querySelectorAll('[data-ceremony-arm]')].map(g=>({side:Number(g.dataset.ceremonyArm),shape:g.querySelector('[data-arm-shape]'),outline:g.querySelector('[data-arm-outline]'),seam:g.querySelector('[data-arm-seam]'),short:g.querySelector('[data-arm-short]'),shortOutline:g.querySelector('[data-arm-short-outline]'),cuff:g.querySelector('[data-arm-cuff]')}))};
  })};ceremonyCache.set(host,cache);}
  // 15 Hz geometric solve: keep ceremony's existing 30 Hz audio/firework
  // tick untouched, and do no work between equal/near-equal pose samples.
@@ -247,9 +261,9 @@ function ceremonyPose(host,starts,elapsed,reduced=false){
   // Arms receive at waist height (after the entrance), raise to chest, then
   // lift gold overhead or gently sway silver/bronze from side to side.
   const receive=reduced?1:eased((t-.65)/.85),hold=eased((t-1.35)/.43),lift=e.rank===1?(reduced?1:eased((t-1.75)/1.25)):0;
-  const sway=reduced?0:Math.sin((t-1.65)*Math.PI*1.05)*hold*(e.rank===1?5:25);
-  const angle=reduced?0:Math.sin((t-1.65)*Math.PI*1.05)*hold*(e.rank===1?3:10);
-  const cx=160+sway,cy=mix(mix(e.hem+(e.rank===1?12:49),e.sy+(e.rank===1?66:104),receive),Math.max(60,e.y0+58),lift)+(reduced?0:Math.cos((t-1.65)*Math.PI*2.1)*hold*2.8);
+  const sway=reduced?0:Math.sin((t-1.65)*Math.PI*1.05)*hold*(e.rank===1?11:25);
+  const angle=reduced?0:Math.sin((t-1.65)*Math.PI*1.05)*hold*(e.rank===1?6:10);
+  const cx=160+sway,cy=mix(mix(e.hem+(e.rank===1?12:49),e.sy+(e.rank===1?66:104),receive),123,lift)+(reduced?0:Math.cos((t-1.65)*Math.PI*2.1)*hold*2.8);
   // A received trophy fades in at the exact grip point, in both hands.
   e.cup.setAttribute('transform','translate('+cx.toFixed(2)+' '+cy.toFixed(2)+') rotate('+angle.toFixed(2)+')');
   e.trophy.style.opacity=String(reduced?1:eased((t-.72)/.35));
@@ -258,12 +272,17 @@ function ceremonyPose(host,starts,elapsed,reduced=false){
    const side=arm.side,a=point(160+side*(e.sx-6),e.sy+3),c=e.rank===1?rotate(side*34,9):rotate(side*49,-42);
    // Elbows travel OUT around the large elf head when the gold cup rises.
    // The wrist remains geometrically attached to the corresponding hand.
-   const elbowX=160+side*mix(e.sx+14,Math.max(e.sx+31,80),lift);
-   const elbowY=mix(mix(e.sy+43,e.sy+37,receive),e.sy-60,lift);
-   const b=point(elbowX,elbowY);
+   const rest=point(160+side*(e.sx+14),mix(e.sy+43,e.sy+37,receive));
+   const dx=c[0]-a[0],dy=c[1]-a[1],dist=Math.hypot(dx,dy)||1;
+   // Gold grips the base at the forehead. Solve a two-bone bent elbow
+   // from native shoulder-to-hem proportions, not an extended sleeve.
+   const length=Math.max(106,e.hem-e.sy+38),half=Math.min(length/2,dist/2),bend=Math.sqrt(Math.max(0,(length/2)**2-half**2));
+   const raised=point((a[0]+c[0])/2+side*(-dy/dist)*bend,(a[1]+c[1])/2+side*(dx/dist)*bend);
+   const b=point(mix(rest[0],raised[0],lift),mix(rest[1],raised[1],lift));
    arm.shape.setAttribute('d',sleeveShape(a,b,c,e.upper*.94,e.upper*.73,e.fore*.8));
+   arm.outline?.setAttribute('d',sleeveVisibleEdge(a,b,c,e.upper*.94,e.upper*.73,e.fore*.8));
    const seam=point(mix(a[0],b[0],.76),mix(a[1],b[1],.76));arm.seam.setAttribute('d','M'+pt(seam)+' Q'+pt(b)+' '+pt(point(mix(b[0],c[0],.84),mix(b[1],c[1],.84))));
-   if(arm.short){const k=point(mix(a[0],b[0],.54),mix(a[1],b[1],.54)),j=point(mix(a[0],k[0],.65),mix(a[1],k[1],.65));arm.short.setAttribute('d',sleeveShape(a,j,k,e.upper*.96,e.upper*.88,e.fore+1));}
+   if(arm.short){const k=point(mix(a[0],b[0],.54),mix(a[1],b[1],.54)),j=point(mix(a[0],k[0],.65),mix(a[1],k[1],.65));arm.short.setAttribute('d',sleeveShape(a,j,k,e.upper*.96,e.upper*.88,e.fore+1));arm.shortOutline?.setAttribute('d',sleeveVisibleEdge(a,j,k,e.upper*.96,e.upper*.88,e.fore+1));}
    if(arm.cuff){const k=point(mix(b[0],c[0],.83),mix(b[1],c[1],.83)),j=point(mix(k[0],c[0],.55),mix(k[1],c[1],.55));arm.cuff.setAttribute('d',sleeveShape(k,j,c,e.fore+1,e.fore+1,e.fore));}
   }
  }
