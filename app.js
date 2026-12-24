@@ -1202,7 +1202,7 @@ function elfingtonWorldActive(){return finalPreviewActive()||(!workshop&&!conf.i
 // Post-ceremony presentation only; legacy Snowball wallet becomes Tickets
 // without converting or rewriting the server balance. Throwing uses separate
 // authoritative ammunition RPCs. Weekly earning is not offered before Arcade opens.
-const ticketIcon="./assets/elfington/ticket.svg",snowCurrencyIcon="./assets/elflympics-ui/snowball-icon.png";
+const ticketIcon="./assets/elfington/ticket-price.svg",snowCurrencyIcon="./assets/elflympics-ui/snowball-icon.png";
 const ticketsActive=()=>elfingtonWorldActive();
 const walletIcon=()=>ticketsActive()?ticketIcon:snowCurrencyIcon;
 const walletAmount=n=>String(n)+" "+(ticketsActive()?(Number(n)===1?"ticket":"tickets"):(Number(n)===1?"snowball":"snowballs"));
