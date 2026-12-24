@@ -1,0 +1,31 @@
+name: Elfington Ticket wallet and separate snowball client
+on:
+  push:
+    branches: [candidate/elfington-tickets-20261224, candidate/final-standings-production-20261224]
+jobs:
+  wallet:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright acorn
+      - run: npx playwright install --with-deps chromium
+      - run: node --check app.js && node --check assets/village-house/app-bridge.source.js && node --check assets/elflympics-ui/elf-guide.js
+      - run: node tests/ceremony/ticket-wallet.mjs
+      - run: node tests/ceremony/preview-world.mjs
+      - run: node tests/ceremony/timed-show.mjs
+      - run: node tests/ceremony/trophy-pose.mjs
+      - run: node tests/ceremony/cottage-trophies.cjs && node tests/ceremony/final-newspaper.cjs && node tests/ceremony/arcade-tab.cjs && node tests/ceremony/brand-switch.cjs && node tests/ceremony/thermal-lifecycle.cjs && node tests/ceremony/village-arcade.cjs && node tests/ceremony/elfington-hero.cjs
+      - run: node tests/tutorial/entry-caption-fit.cjs
+  soak:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/ceremony/soak.mjs

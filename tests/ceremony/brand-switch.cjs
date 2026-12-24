@@ -4,7 +4,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  assert.ok(a>=0&&b>a);
  const vm=require('node:vm'),phaseStart=source.indexOf('function elfingtonWorldActive(){'),phaseEnd=source.indexOf('function finalEventGuard',phaseStart);
  const state=vm.createContext({Date:{now:()=>Date.parse('2026-12-25T00:30:00Z')},finalEventCutoff:Date.parse('2026-12-25T00:30:00Z'),finalStandingsPreview:false,workshop:false,conf:{isolated:false},today:()=>'2026-12-25',finalEventsLocked:()=>true,newOfficialClosed:()=>true});
- state.finalPreviewActive=()=>state.finalStandingsPreview;vm.runInContext(source.slice(phaseStart,phaseEnd),state);assert.equal(vm.runInContext('elfingtonWorldActive()',state),false);assert.match(vm.runInContext('finalCalendarPhase()',state),/sealed$/);
+ state.finalPreviewActive=()=>state.finalStandingsPreview;state.window={};vm.runInContext(source.slice(phaseStart,phaseEnd),state);assert.equal(vm.runInContext('elfingtonWorldActive()',state),false);assert.match(vm.runInContext('finalCalendarPhase()',state),/sealed$/);
  state.Date.now=()=>Date.parse('2026-12-25T00:31:46.199Z');assert.equal(vm.runInContext('elfingtonWorldActive()',state),false);
  state.Date.now=()=>Date.parse('2026-12-25T00:31:46.200Z');assert.equal(vm.runInContext('elfingtonWorldActive()',state),true);assert.match(vm.runInContext('finalCalendarPhase()',state),/arcade$/);
  state.conf.isolated=true;assert.equal(vm.runInContext('elfingtonWorldActive()',state),false);state.finalStandingsPreview=true;assert.equal(vm.runInContext('elfingtonWorldActive()',state),true);

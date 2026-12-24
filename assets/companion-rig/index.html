@@ -14,6 +14,7 @@ html.ball-preview #ball-preview-controls{order:1;padding:12px;display:grid;grid-
 .store-balance{display:grid;grid-template-columns:23px auto;align-items:center;column-gap:5px;background:#edf6f7;border:1px solid #a9c9d0;border-radius:12px;padding:8px 10px;min-width:91px}
 .store-balance strong{font-size:22px;line-height:1;color:#244858;font-variant-numeric:tabular-nums}
 .store-balance small{grid-column:1/-1;font-size:10px;text-align:center;color:#56727d}
+.ticket-store .snow-token{background:url('../elfington/ticket.svg') center/contain no-repeat;border:0;border-radius:0;box-shadow:none}.ticket-store .store-balance{background:#f4edf7;border-color:#b6a5cb}.ticket-store .store-balance strong{color:#4a326b}.ticket-store .store-balance small{color:#654a84}
 .snow-token{width:19px;height:19px;display:inline-block;vertical-align:middle;border:1px solid #9abdc9;border-radius:50%;background:radial-gradient(circle at 30% 25%,#fff 15%,#e9f7ff 48%,#bad9e5 100%);box-shadow:inset -1px -2px 2px #739cac35}
 .store-tabs{display:grid;grid-template-columns:1fr 1fr 1.2fr;gap:5px}
 .store-tabs button{font-size:12px;padding:10px 3px}
@@ -285,6 +286,11 @@ const names={...Object.fromEntries(approvedArt.items.map(i=>[i.id,i.name])),...{
 const label=k=>names[k]||k[0].toUpperCase()+k.slice(1);
 
 const query=new URLSearchParams(location.search),storeMode=query.get('store')==='1',connectedMode=storeMode&&query.get('connected')==='1',careMode=connectedMode&&query.get('care')==='1',suppliesMode=connectedMode&&query.get('tab')==='supplies',guestMode=careMode&&query.get('guest')==='1';
+let companionTicketMode=false;try{companionTicketMode=connectedMode&&parent!==window&&parent.document.documentElement.classList.contains("elfington-world")}catch{}
+function companionCurrencyAmount(n){return String(n)+" "+(companionTicketMode?(Number(n)===1?"ticket":"tickets"):"snowballs")}
+function paintCompanionTicketMode(active){companionTicketMode=connectedMode&&active===true;document.documentElement.classList.toggle("ticket-store",companionTicketMode);const el=document.querySelector(".store-balance");if(el){el.setAttribute("aria-label",companionTicketMode?"Ticket balance":"Snowball balance");const small=el.querySelector("small");if(small)small.textContent=companionTicketMode?"Tickets":"Snowballs";}}
+paintCompanionTicketMode(companionTicketMode);
+window.addEventListener("message",e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==="elf-companion-world-brand"&&typeof e.data.elfington==="boolean"){const changed=companionTicketMode!==e.data.elfington;paintCompanionTicketMode(e.data.elfington);if(changed&&storeMode)renderStore();}});
 const toyEnabled=!!window.ElfToyBalls;if(toyEnabled){document.documentElement.classList.add("toy-enabled");document.querySelector('[data-tab="toys"]').hidden=false;}
 const careFields=new Set(["ballSkin",'name','texture','neck','collar','dress','dressColor','bodywear','bodyColor','eyewear','glassesColor']);
 if(careMode){
@@ -510,7 +516,7 @@ residentMotion.addEventListener?.('change',()=>{if(connectedMode&&storeReady&&st
 document.addEventListener('visibilitychange',scheduleResidentCards);
 window.addEventListener('message',e=>{if(e.source===parent&&e.origin===location.origin&&e.data?.type==='elf-companion-visibility'&&e.data.active===true)setTimeout(scheduleResidentCards,0);});
 
-function makeInfo(parent,name,detail,price){const box=document.createElement('div');box.className='card-info';const title=document.createElement('strong');title.textContent=name;const sub=document.createElement('small');sub.textContent=detail;box.append(title,sub);if(price!==null){const p=document.createElement('div');p.className='card-price';const im=document.createElement('img');im.src='../elflympics-ui/snowball-icon.png';im.alt='Snowballs';p.append(im,document.createTextNode(String(price)));box.append(p);}parent.append(box);return box;}
+function makeInfo(parent,name,detail,price){const box=document.createElement('div');box.className='card-info';const title=document.createElement('strong');title.textContent=name;const sub=document.createElement('small');sub.textContent=detail;box.append(title,sub);if(price!==null){const p=document.createElement('div');p.className='card-price';const im=document.createElement('img');im.src=companionTicketMode?'../elfington/ticket.svg':'../elflympics-ui/snowball-icon.png';im.alt=companionTicketMode?(price===1?'Ticket':'Tickets'):'Snowballs';p.append(im,document.createTextNode(String(price)));box.append(p);}parent.append(box);return box;}
 function shopNote(parent,txt,cls='shop-sub'){const p=document.createElement('p');p.className=cls;p.textContent=txt;parent.append(p);}
 async function refreshResidents(){
  if(!storeReady||storeBusy||storeTab!=='adopt')return false;
@@ -565,8 +571,8 @@ function renderConnectedStore(){
   if(!residents.length)shopNote(sum,'Refresh to meet the new arrivals.');
  }else if(detail){
   const r=selectedResident,cfg=r.appearance;const h=document.createElement('h3');h.className='animal-name';h.textContent='Meet '+(cfg.name||speciesNames[r.species]);sum.append(h);shopNote(sum,speciesNames[r.species]+' · '+label(cfg.size||'regular'));const row=document.createElement('div');row.className='meeting-actions';row.append(...interactionButtons(false));sum.append(row);const feedback=document.createElement('p');feedback.id='meetingFeedback';feedback.className='meeting-feedback';feedback.setAttribute('aria-live','polite');feedback.textContent=companionAsleep(interactionKey())?'':meetingFeedback||'Tap your new friend to say hello.';sum.append(feedback);
-  sum.append(storeButton(has?'Already have a companion':'Adopt · '+(r.price??25)+' snowballs','adopt',{className:'store-adopt',disabled:has||storeBusy||trial.balance<(r.price??25)}));
-  if(!has&&trial.balance<(r.price??25))shopNote(sum,'You need '+((r.price??25)-trial.balance)+' more snowballs.');
+  sum.append(storeButton(has?'Already have a companion':'Adopt · '+companionCurrencyAmount(r.price??25),'adopt',{className:'store-adopt',disabled:has||storeBusy||trial.balance<(r.price??25)}));
+  if(!has&&trial.balance<(r.price??25))shopNote(sum,'You need '+((r.price??25)-trial.balance)+' more '+(companionTicketMode?((r.price??25)-trial.balance===1?'ticket':'tickets'):'snowballs')+'.');
  }else if(mine){
   if(careMode){
    const top=$('#care-viewer-top');top.replaceChildren();
@@ -588,7 +594,7 @@ function renderConnectedStore(){
    const card=document.createElement('article');card.className='accessory-card';g.append(card);const sp=has?species:(['jumper'].includes(value)?'penguin':value==='lights'||value==='baubles'?'deer':'husky');const colours=variantColours(prop,value),colour=companionShopColours.get(stockKey(prop,value))||defaultVariantColour(prop,value);makeCardArt(card,accessoryThumb(prop,value,sp,colour));const owned=variantOwn(prop,value,colour),starter=prop==='neck'&&value==='plain'&&colour==='red';makeInfo(card,variantName(prop,value,colour),owned?'In your wardrobe':starter?'Included with adoption':category,owned||starter?null:price);if(colours.length>1){const pal=document.createElement('div');pal.className='accessory-colours';for(const option of colours){const b=document.createElement('button');b.type='button';b.className='accessory-swatch';b.style.setProperty('--item-colour',option==='black'?'#303541':collarColors[option][1]);b.setAttribute('aria-label',label(option));b.title=label(option);b.setAttribute('aria-pressed',String(option===colour));b.onclick=()=>{companionShopColours.set(stockKey(prop,value),option);pendingStore=null;const y=window.scrollY;renderStore();window.scrollTo(0,y);};pal.append(b);}card.append(pal);}if(starter&&!owned){card.append(storeButton('Included with adoption','owned',{disabled:true}));continue;}card.append(storeButton(owned?(has?(variantWorn(prop,value,colour)?'Wearing':'Wear'):'Owned'):'Buy · '+price,owned?(has?'wear':'owned'):'buy',{prop,value,colour,disabled:storeBusy||(owned?(!has||variantWorn(prop,value,colour)):trial.balance<price)}));
   }
  }
- if(pendingStore){const p=document.createElement('p');p.textContent=pendingStore.type==='rehome'?'Put '+(looks[trial.adopted[0]]?.name||speciesNames[trial.adopted[0]])+' up for adoption? Another competitor can adopt them. Your accessories stay with you; there is no refund.':pendingStore.type==='adopt'?'Adopt '+(pendingStore.resident.appearance.name||speciesNames[pendingStore.resident.species])+' for '+(pendingStore.resident.price??25)+' snowballs?':'Buy '+variantName(pendingStore.prop,pendingStore.value,pendingStore.colour)+' for '+pendingStore.price+' snowballs?';const row=document.createElement('div');row.className='row';row.append(storeButton('Cancel','cancel'),storeButton('Confirm','confirm',{disabled:storeBusy}));confirm.append(p,row);if(pendingStore.type==='rehome')sum.prepend(confirm);}
+ if(pendingStore){const p=document.createElement('p');p.textContent=pendingStore.type==='rehome'?'Put '+(looks[trial.adopted[0]]?.name||speciesNames[trial.adopted[0]])+' up for adoption? Another competitor can adopt them. Your accessories stay with you; there is no refund.':pendingStore.type==='adopt'?'Adopt '+(pendingStore.resident.appearance.name||speciesNames[pendingStore.resident.species])+' for '+companionCurrencyAmount(pendingStore.resident.price??25)+'?':'Buy '+variantName(pendingStore.prop,pendingStore.value,pendingStore.colour)+' for '+companionCurrencyAmount(pendingStore.price)+'?';const row=document.createElement('div');row.className='row';row.append(storeButton('Cancel','cancel'),storeButton('Confirm','confirm',{disabled:storeBusy}));confirm.append(p,row);if(pendingStore.type==='rehome')sum.prepend(confirm);}
  $('#store-message').textContent=storeMessage;
 }
 let meetingFeedback='',nextExcitement=2.5,meetingCycle=0,lastRestUI=null,pendingWakeInteraction=null;
@@ -655,21 +661,21 @@ function renderStore(){
  $('#species-title').textContent=storeTab==='mine'?'My companions':storeTab==='supplies'?'Shop for':'Meet the companions';
  document.querySelectorAll('[data-species]').forEach(b=>{
   const k=b.dataset.species;b.hidden=storeTab==='mine'&&!storeAdopted(k);b.replaceChildren(document.createTextNode(speciesNames[k]));
-  const sub=document.createElement('small');sub.textContent=storeAdopted(k)?'Adopted':storeTab==='adopt'?adoptCost+' snowballs':'';if(sub.textContent)b.append(sub);
+  const sub=document.createElement('small');sub.textContent=storeAdopted(k)?'Adopted':storeTab==='adopt'?companionCurrencyAmount(adoptCost):'';if(sub.textContent)b.append(sub);
  });
  const sum=$('#store-summary'),list=$('#store-stock'),confirm=$('#store-confirm');sum.replaceChildren();list.replaceChildren();
  const title=document.createElement('h3'),desc=document.createElement('p');
  if(storeTab==='adopt'){
   title.textContent=speciesNames[species];desc.textContent=storeAdopted(species)?'This companion already has a home with you.':'Adopt a basic companion, then personalise their look and choose accessories.';
   sum.append(title,desc);
-  sum.append(storeButton(storeAdopted(species)?'Visit my companion':'Adopt · '+adoptCost+' snowballs',storeAdopted(species)?'mine':'adopt',{className:'store-adopt',disabled:!storeAdopted(species)&&trial.balance<adoptCost}));
-  if(!storeAdopted(species)&&trial.balance<adoptCost){const p=document.createElement('p');p.textContent='You need '+(adoptCost-trial.balance)+' more snowballs.';sum.append(p);}
+  sum.append(storeButton(storeAdopted(species)?'Visit my companion':'Adopt · '+companionCurrencyAmount(adoptCost),storeAdopted(species)?'mine':'adopt',{className:'store-adopt',disabled:!storeAdopted(species)&&trial.balance<adoptCost}));
+  if(!storeAdopted(species)&&trial.balance<adoptCost){const p=document.createElement('p');p.textContent='You need '+(adoptCost-trial.balance)+' more '+(companionTicketMode?(adoptCost-trial.balance===1?'ticket':'tickets'):'snowballs')+'.';sum.append(p);}
  }else if(storeTab==='supplies'){
   title.textContent='Companion accessories';desc.textContent='Showing items that fit the '+speciesNames[species].toLowerCase()+'. Buy once, then use on any compatible companion.';sum.append(title,desc);
   const groups=new Map();for(const [prop,value,price,category] of stock){if(!compatible(prop,value,species))continue;
    if(!groups.has(category)){const g=document.createElement('div');g.className='stock-group';const head=document.createElement('h3');head.textContent=category;g.append(head);list.append(g);groups.set(category,g);}
    const row=document.createElement('div');row.className='stock-item';makeCardArt(row,accessoryThumb(prop,value,species));const t=document.createElement('div');t.className='item-title';t.textContent=stockName(prop,value);const owned=storeOwned(prop,value);
-   const detail=document.createElement('small');detail.textContent=owned?'In your wardrobe':price+' snowballs';t.append(detail);row.append(t);
+   const detail=document.createElement('small');detail.textContent=owned?'In your wardrobe':companionCurrencyAmount(price);t.append(detail);row.append(t);
    if(!owned){row.append(storeButton('Buy · '+price,'buy',{prop,value,className:'buy',disabled:trial.balance<price}));}
    else if(storeAdopted(species)){row.append(storeButton(look()[prop]===value?'Wearing':'Wear','wear',{prop,value,disabled:look()[prop]===value}));}
    else{row.append(storeButton('Owned','owned',{disabled:true}));}
@@ -681,7 +687,7 @@ function renderStore(){
   sum.append(storeButton(trial.adopted.length?'Shop for accessories':'Find a companion',trial.adopted.length?'supplies':'adopt-tab',{className:'store-adopt'}));
  }
  confirm.hidden=!pendingStore;confirm.replaceChildren();
- if(pendingStore){const p=document.createElement('p');p.textContent=pendingStore.type==='reset'?'Reset the trial snowballs, adoptions and wardrobe?':pendingStore.type==='adopt'?'Adopt '+speciesNames[pendingStore.species]+' for '+adoptCost+' snowballs?':'Buy '+stockName(pendingStore.prop,pendingStore.value)+' for '+pendingStore.price+' snowballs?';const row=document.createElement('div');row.className='row';row.append(storeButton('Cancel','cancel'),storeButton('Confirm','confirm'));confirm.append(p,row);}
+ if(pendingStore){const p=document.createElement('p');p.textContent=pendingStore.type==='reset'?'Reset the trial snowballs, adoptions and wardrobe?':pendingStore.type==='adopt'?'Adopt '+speciesNames[pendingStore.species]+' for '+companionCurrencyAmount(adoptCost)+'?':'Buy '+stockName(pendingStore.prop,pendingStore.value)+' for '+companionCurrencyAmount(pendingStore.price)+'?';const row=document.createElement('div');row.className='row';row.append(storeButton('Cancel','cancel'),storeButton('Confirm','confirm'));confirm.append(p,row);}
  $('#store-message').textContent=storeMessage;
 }
 async function storeAction(act,b){

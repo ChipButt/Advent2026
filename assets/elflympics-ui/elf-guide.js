@@ -141,7 +141,8 @@ const routes={
 function clearStep(){cleanup.splice(0).forEach(f=>f());if(raf)cancelAnimationFrame(raf);raf=0;ring.hidden=true;highlight=null;}
 function dismiss(restore=true){clearStep();current=null;panel.hidden=true;panel.removeAttribute('data-position');if(restore&&visible(previousFocus))previousFocus.focus({preventScroll:true});previousFocus=null;}
 function mount(ctx){const host=ctx.host||document.body;if(panel.parentNode!==host)host.append(panel,ring);}
-function say(text,name,judge='cal'){title.textContent=judge==='cal'?'Cal':'Ad';panel.setAttribute('aria-label','On-demand assistance: '+name);copy.textContent=text;image.src=art+judge+'-badge-right.png';image.alt=judge==='cal'?'Cal':'Ad';actions.replaceChildren();panel.hidden=false;positionPanel(null);}
+function guideWalletText(text){return document.documentElement.classList.contains("elfington-world")?String(text).replace("This does not spend your snowballs.","This does not spend your Tickets.").replace("No snowballs are spent until you choose Checkout.","No Tickets are spent until you choose Checkout."):text;}
+function say(text,name,judge='cal'){title.textContent=judge==='cal'?'Cal':'Ad';panel.setAttribute('aria-label','On-demand assistance: '+name);copy.textContent=guideWalletText(text);image.src=art+judge+'-badge-right.png';image.alt=judge==='cal'?'Cal':'Ad';actions.replaceChildren();panel.hidden=false;positionPanel(null);}
 function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;actions.append(b);positionPanel(highlight&&visible(highlight)?targetRect(highlight):null);return b;}
 function targetRect(e){let r=e.getBoundingClientRect(),x=r.left,y=r.top,w=r.width,h=r.height,win=e.ownerDocument.defaultView;while(win!==window){const f=win.frameElement;if(!f)return null;const a=f.getBoundingClientRect();const sx=a.width/(f.clientWidth||a.width),sy=a.height/(f.clientHeight||a.height);x=a.left+x*sx;y=a.top+y*sy;w*=sx;h*=sy;win=f.ownerDocument.defaultView;}return {x,y,w,h};}
 function positionPanel(r){const ctx=context();const topBar=ctx.host===event?q('.entry-heading',event):q('.masthead');const nav=q('.bottom-nav');const top=Math.max(8,topBar?.getBoundingClientRect().bottom||8)+5;const bottom=ctx.host===event?8:Math.max(8,innerHeight-(nav?.getBoundingClientRect().top||innerHeight)+6);panel.style.setProperty('--guide-top',top+'px');panel.style.setProperty('--guide-bottom',bottom+'px');const h=panel.getBoundingClientRect().height;const roomAbove=r?r.y-top:0,roomBelow=r?innerHeight-bottom-(r.y+r.h):innerHeight;panel.dataset.position=r&&roomAbove>=h+8&&(roomBelow<h+8||roomAbove>roomBelow)?'top':'bottom';}
@@ -175,7 +176,7 @@ function step(i){
    observeWaiting();if(!waiting){waiting=true;waitTimer=setTimeout(()=>{if(current===run&&run.index===i&&!getTargets().length){copy.textContent=st.unavailable||'This control is not available on the current screen. Return to the relevant screen and try again.';actions.replaceChildren();button('Choose another guide',menu);positionPanel(null);}},1800);}
    return;
   }
-  if(waiting){cleanupWait();observer=null;waiting=false;copy.textContent=st.text;actions.replaceChildren();}
+  if(waiting){cleanupWait();observer=null;waiting=false;copy.textContent=guideWalletText(st.text);actions.replaceChildren();}
   target=targets[0];watch(target);
   const root=target.ownerDocument;
   const clicked=e=>{

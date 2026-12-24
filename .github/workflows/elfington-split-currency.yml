@@ -1,0 +1,55 @@
+name: Elfington split currency regression
+on:
+  push:
+    branches: [candidate/elfington-ammo-20261224, candidate/elfington-tickets-20261224, candidate/final-standings-production-20261224]
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: fixture-only
+          POSTGRES_DB: fixture
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: fixture-only
+      PGDATABASE: fixture
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test migration in disposable Postgres
+        run: |
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-ammo-setup.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261224090000_elfington_separate_snowballs.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261224090000_elfington_separate_snowballs.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-ammo-regression.sql
+      - name: Race two identical purchases
+        run: |
+          cat > /tmp/race.sql <<'SQL'
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false),set_config('request.jwt.claim.session_id','10000000-0000-0000-0000-000000000001',false);
+          SELECT public.elf_snowball_buy(2,'20000000-0000-0000-0000-000000000009');
+          SQL
+          psql -v ON_ERROR_STOP=1 -f /tmp/race.sql & p1=$!
+          psql -v ON_ERROR_STOP=1 -f /tmp/race.sql & p2=$!
+          wait "$p1"; wait "$p2"
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$ BEGIN
+            ASSERT (SELECT balance FROM elf_admin_private.snowball_wallets WHERE player_id='00000000-0000-0000-0000-000000000001')=19;
+            ASSERT (SELECT balance FROM elf_admin_private.snowball_ammo WHERE player_id='00000000-0000-0000-0000-000000000001')=4;
+            ASSERT (SELECT count(*) FROM elf_admin_private.snowball_ammo_receipts WHERE request_id='20000000-0000-0000-0000-000000000009')=1;
+          END $$;
+          SQL
+          echo PASS concurrent idempotent debit/credit
