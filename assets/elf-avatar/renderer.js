@@ -64,7 +64,8 @@ if(pjTop||pjLeg){
  if(pjLeg)defs+=fabric('pj-leg',pjLeg,pjLegBase);
  defs+=`<pattern id="${id}-pile" width="6" height="6" patternUnits="userSpaceOnUse"><rect width="6" height="6" fill="#eee9de"/><circle cx="1.3" cy="1.3" r="1.2" fill="#fffdf7"/><circle cx="4" cy="4.3" r="1.4" fill="#ded7ca"/></pattern>`;
 }
-if(robeOn){defs+=grad('robe',robeColour,32,-28)+grad('robeTrim',shade(robeColour,23),28,-15);const tufts=Array.from({length:26},(_,i)=>e((i*13.7)%18,(i*7.3)%18,1,.7,i%3?'#fffaf0':shade(robeColour,-25),'none')).join('');defs+=`<pattern id="${id}-robeFleece" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="${robeColour}"/><g opacity=".55">${tufts}</g></pattern>`;}const robeFill=g('robeFleece'),robeTrim=g('robeTrim');if(champRank)defs+=grad('champion',champColour,30,-22)+grad('championTrim',champTrim,20,-17);const champFill=g('champion'),champKnit=g('championTrim');
+if(robeOn){defs+=grad('robe',robeColour,32,-28)+grad('robeTrim',shade(robeColour,23),28,-15);const tufts=Array.from({length:26},(_,i)=>e((i*13.7)%18,(i*7.3)%18,1,.7,i%3?'#fffaf0':shade(robeColour,-25),'none')).join('');defs+=`<pattern id="${id}-robeFleece" width="18" height="18" patternUnits="userSpaceOnUse"><rect width="18" height="18" fill="${robeColour}"/><g opacity=".55">${tufts}</g></pattern>`;}const robeFill=g('robeFleece'),robeTrim=g('robeTrim');if(champRank){defs+=grad('champion',champColour,54,-40)+grad('championTrim',champTrim,36,-30)+grad('championSleeve',shade(champColour,-8),48,-43)+grad('championPiping',shade(champColour,21),45,-36)+`<pattern id="${id}-championWeave" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M-1 4L4 -1M2 5L5 2" stroke="#fff5d9" stroke-width=".65" opacity=".18"/><path d="M0 2L2 0M2 4L4 2" stroke="${champShade}" stroke-width=".55" opacity=".16"/></pattern><pattern id="${id}-championRib" width="3.5" height="8" patternUnits="userSpaceOnUse"><path d="M1 0V8" stroke="#fff3d8" stroke-width=".8" opacity=".26"/><path d="M2.6 0V8" stroke="#182b25" stroke-width=".9" opacity=".48"/></pattern>`;}
+const champFill=g('champion'),champKnit=g('championTrim'),champSleeve=g('championSleeve'),champWeave=g('championWeave'),champRib=g('championRib');
 const skin=g('skin'),hair=g('hair'),hat=g('hat'),coat=pjTop?g('pj-top'):g('coat'),gold=g('gold'),fur=g('fur'),dark=g('dark'),sl=shade(sk,-72),hl=shade(hc,-37),cl=pjTop?shade(co,-28):shade(co,-58),tl=shade(ht,-56);
 const b=s.build-2, h=s.height-2, face=s.face, curved=s.silhouette===1, athletic=s.silhouette===2, coordinated=s.fullOutfit>0, top=pjTop?7:coordinated?(s.fullOutfit===2?8:s.fullOutfit===3?7:9):s.outfit, bottom=pjLeg?2:coordinated?(s.fullOutfit===2?1:s.fullOutfit===3?2:5):s.trousers;
 const headTop=91, temple=53+[0,3,-2,0][face], cheek=57+[0,6,-4,2][face]+b*4.5, jaw=33+[0,6,-3,6][face]+b*4-(curved?5:0)+(athletic?2:0), chin=225+[0,-5,7,2][face]+Math.max(0,b)*2;
@@ -242,7 +243,12 @@ if([8,9].includes(top)){
  let cuffY=shoulderY+(top===9?27:21), sleeveD=`M${shoulderX-8} ${shoulderY+2} Q${shoulderX+upper+(top===9?5:0)} ${shoulderY-4} ${elbowX+upper+(top===9?3:0)} ${cuffY-5} L${elbowX+upper-2} ${cuffY+3} Q${elbowX} ${cuffY+7} ${elbowX-upper} ${cuffY+1} Q${shoulderX-upper} ${shoulderY+16} ${shoulderX-8} ${shoulderY+2}Z`;
  armR=p(armD,skin,sl,1.6)+p(sleeveD,coat,cl,1.8)+clip('shortSleeve',sleeveD,p(`M${shoulderX+3} ${shoulderY+5} Q${elbowX+upper} ${cuffY-13} ${elbowX+upper-3} ${cuffY-3}`,'none',shade(co,50),2.2,.65));
 }
-if(champRank){const cuffD=`M${wristX-fore-5} ${wrist-12} Q${wristX} ${wrist-8} ${wristX+fore+5} ${wrist-12} V${wrist+4} H${wristX-fore-5}Z`;armR=p(armD,champFill,champShade,1.25)+clip('champSleeve',armD,p(`M${shoulderX+7} ${shoulderY+8} Q${elbowX+upper-2} ${elbow} ${wristX+fore-4} ${wrist-14}`,'none',shade(champColour,48),2.5,.7)+p(cuffD,champKnit,champShade,.7)+p(`M${wristX-fore-2} ${wrist-8} Q${wristX} ${wrist-4} ${wristX+fore+2} ${wrist-8}`,'none',champColour,1.4));}
+if(champRank){
+ const cuffD=`M${wristX-fore-5} ${wrist-15} Q${wristX} ${wrist-11} ${wristX+fore+5} ${wrist-15} V${wrist+4} H${wristX-fore-5}Z`;
+ const shoulderSeam=`M${shoulderX-2} ${shoulderY+3} Q${shoulderX+upper+4} ${shoulderY+7} ${elbowX+upper-1} ${elbow-10}`;
+ const sleeveSeam=`M${shoulderX+5} ${shoulderY+12} Q${elbowX+upper-3} ${elbow+2} ${wristX+fore-3} ${wrist-15}`;
+ armR=p(armD,champSleeve,champShade,1.45)+clip('champSleeve',armD,p(armD,champWeave)+p(shoulderSeam,'none',shade(champColour,-27),3,.62)+p(shoulderSeam,'none',shade(champColour,54),1.25,.76)+p(sleeveSeam,'none',shade(champColour,55),3.2,.46)+p(`M${elbowX-upper+3} ${elbow-6} q8 2 12 7 M${elbowX-upper+4} ${elbow+5} q6 -1 10 4`,'none',shade(champColour,-36),1.8,.5)+p(cuffD,champKnit,champShade,.9)+p(cuffD,champRib)+p(`M${wristX-fore-3} ${wrist-10} Q${wristX} ${wrist-6} ${wristX+fore+3} ${wrist-10} M${wristX-fore-3} ${wrist-5} Q${wristX} ${wrist-1} ${wristX+fore+3} ${wrist-5}`,'none',shade(champColour,25),1.3));
+}
 if(robeOn){const cuff=p(`M${wristX-fore-5} ${wrist-13} Q${wristX} ${wrist-9} ${wristX+fore+5} ${wrist-13} V${wrist+4} H${wristX-fore-5} Z`,robeTrim,robeLine,.8);armR=p(armD,robeFill,robeLine,1.3)+clip('robe-arm',armD,cuff);}
 const freeArm=art=>motionLayer('elf-arm-motion elf-free-arm',320-shoulderX,shoulderY+5,withHitSnow(mirror(art),'left'));
 const otherArm=art=>motionLayer('elf-arm-motion elf-other-arm',shoulderX,shoulderY+5,withHitSnow(art,'arm'));
@@ -342,13 +348,22 @@ if(robeOn){
  robeProductBack=p(`M${ri} ${ry} Q160 ${ny+7} ${320-ri} ${ry} L${160+shoulder} ${shoulderY+1} Q${160+ro} ${rh-15} ${160+ro} ${rh} Q160 ${rh+11} ${160-ro} ${rh} Q${160-ro} ${rh-15} ${160-shoulder} ${shoulderY+1}Z`,shade(robeColour,-18),robeLine,1.2);
 }
 if(champRank){
- const cy=ny+1,eh=waist+8,clx=160-nx-1,edge=160-belly-3,split=153,px=160+Math.max(18,chest*.53),py=shoulderY+26;
- const panelD=`M${clx} ${cy} Q${160-shoulder*.73} ${shoulderY-8} ${160-shoulder-2} ${shoulderY+2} Q${160-chest-3} ${shoulderY+30} ${edge} ${waist-8} Q${edge-1} ${eh-4} ${edge+3} ${eh-3} Q${160-belly*.5} ${eh+1} ${split} ${eh} L${split} ${ny+24}Z`;
- const rib=`M${edge-3} ${eh-12} Q${160-belly*.42} ${eh-5} ${split+2} ${eh-9} V${eh+4} H${edge-3}Z`,collar=`M${clx} ${cy} Q${clx-6} ${cy-7} ${clx-12} ${cy+3} Q${clx-8} ${cy+17} ${split} ${ny+24} L${split} ${ny+16}Z`;
- const side=p(panelD,champFill,champShade,1.15)+clip('champ-panel',panelD,p(rib,champKnit,champShade,.65)+p(`M${edge+1} ${eh-9} Q${160-belly*.45} ${eh-3} ${split} ${eh-7}`,'none',champColour,1.4)+p(`M${edge+10} ${waist-24} l19 -9`,'none',champShade,5)+p(`M${edge+11} ${waist-25} l17 -8`,'none',shade(champColour,46),1.4)+p(`M${split-2} ${ny+23} V${eh-1}`,'none',shade(champColour,-28),2.4)+p(`M${160-shoulder+6} ${shoulderY+3} Q${160-shoulder*.57} ${shoulderY+1} ${clx-4} ${cy+4}`,'none',shade(champColour,48),1.8,.75))+p(collar,champKnit,champShade,1);
+ const cy=ny+1,eh=hem-4,clx=160-nx-1,edge=160-belly-3,split=153,px=160+Math.max(18,chest*.53),py=shoulderY+26;
+ const panelD=`M${clx} ${cy} Q${160-shoulder*.73} ${shoulderY-8} ${160-shoulder-2} ${shoulderY+2} Q${160-chest-4} ${shoulderY+30} ${edge} ${waist-6} Q${edge-3} ${eh-3} ${edge+3} ${eh} Q${160-belly*.56} ${eh+5} ${split} ${eh+1} L${split} ${ny+24}Z`;
+ const rib=`M${edge-3} ${eh-15} Q${160-belly*.46} ${eh-8} ${split+1} ${eh-12} V${eh+6} H${edge-3}Z`;
+ const collar=`M${clx} ${cy} Q${clx-6} ${cy-7} ${clx-13} ${cy+2} Q${clx-10} ${cy+12} ${split} ${ny+26} L${split} ${ny+15} Q${clx+2} ${ny+9} ${clx} ${cy}Z`;
+ const topSeam=`M${160-shoulder+2} ${shoulderY+3} Q${160-shoulder*.55} ${shoulderY+6} ${clx-5} ${cy+7}`;
+ const underarm=`M${160-shoulder+3} ${shoulderY+8} Q${160-chest+11} ${shoulderY+25} ${edge+8} ${waist-9}`;
+ const pocketD=`M${edge+8} ${waist-18} Q${edge+17} ${waist-21} ${edge+26} ${waist-28} L${edge+29} ${waist-23} Q${edge+20} ${waist-15} ${edge+10} ${waist-12}Z`;
+ const zipD=`M${split-4} ${ny+23} L${split-4} ${eh-1}`;
+ let teeth='';for(let y=ny+24;y<eh-2;y+=3)teeth+=p(`M${split-5.1} ${y} h2.5`,'none','#eadcba',.8,.82);
+ const collarArt=p(collar,champKnit,champShade,.95)+clip('champ-collar-rib',collar,p(collar,champRib)+p(`M${clx-8} ${cy+2} Q${clx-5} ${ny+13} ${split} ${ny+22}`,'none',shade(champColour,32),1.5));
+ const side=p(panelD,champFill,champShade,1.55)+clip('champ-panel',panelD,p(panelD,champWeave)+p(topSeam,'none',shade(champColour,-35),4,.48)+p(topSeam,'none',shade(champColour,64),1.7,.85)+p(underarm,'none',shade(champColour,-37),2.6,.6)+p(underarm,'none',shade(champColour,48),.8,.9)+p(`M${edge+11} ${waist-5} q12 3 19 1`,'none',shade(champColour,-40),2,.56)+p(rib,champKnit,champShade,.85)+p(rib,champRib)+p(`M${edge+1} ${eh-11} Q${160-belly*.45} ${eh-4} ${split} ${eh-8} M${edge+1} ${eh-6} Q${160-belly*.45} ${eh+1} ${split} ${eh-3}`,'none',shade(champColour,32),1.3)+p(pocketD,shade(champColour,-44),champShade,.85)+p(`M${edge+10} ${waist-18} Q${edge+19} ${waist-22} ${edge+27} ${waist-27}`,'none',shade(champColour,53),2.1)+p(zipD,'none','#39413a',4)+teeth)+collarArt;
  const digits=['','M-3 -5 L1 -8 V8 M-4 8 H6','M-5 -5 Q-5 -10 1 -9 Q7 -8 5 -3 L-5 8 H6','M-5 -7 H1 Q8 -7 5 -1 Q9 5 3 8 H-5'];
- const patch=rect(px-10,py-11,20,23,4,champTrim,shade(champColour,42),1.1)+'<g transform="translate('+px+' '+py+')" data-champion-rank="'+champRank+'">'+p(digits[champRank],'none','#fff2c6',2.6)+'</g>';
- robeBody='<g data-part="champion-jacket" data-rank="'+champRank+'">'+side+mirror(side)+patch+'</g>';
+ const badge=`M${px-10} ${py-11} Q${px} ${py-13} ${px+10} ${py-11} V${py+9} Q${px} ${py+15} ${px-10} ${py+9}Z`;
+ const patch=p(badge,champKnit,champShade,1.3)+p(badge,'none',shade(champColour,60),.9)+`<path d="M${px-8} ${py-9} Q${px} ${py-11} ${px+8} ${py-9} V${py+8} Q${px} ${py+12} ${px-8} ${py+8}Z" stroke="#f0d9a5" fill="none" stroke-width=".65" stroke-dasharray="1.7 1.4"/>`+'<g transform="translate('+px+' '+py+')" data-champion-rank="'+champRank+'">'+p(digits[champRank],'none','#fff3d1',2.8)+'</g>';
+ const zipPull=rect(split-5,ny+23,4.4,9,1.2,'#e7d8ad','#484139',.7)+rect(split-4,ny+25,2.4,3,0,'#70624b');
+ robeBody='<g data-part="champion-jacket" data-rank="'+champRank+'">'+side+mirror(side)+zipPull+patch+'</g>';
  robeProductBack=p(`M${clx} ${cy} Q160 ${ny+7} ${320-clx} ${cy} L${160+shoulder} ${shoulderY+1} L${160+belly} ${eh} Q160 ${eh+4} ${160-belly} ${eh} L${160-shoulder} ${shoulderY+1}Z`,champFill,champShade,1.1);
 }
 if(ceremonyRank)arms='<g class="elf-ceremony-arrival">'+arms+'</g>';
@@ -578,11 +593,16 @@ if(s.hat===9){
  capDec=clip('auroraShellDetails',capD,p(`M${brimL+3} 94 Q160 78 ${brimR-3} 94`,'none','#8de3cc',7)+seam+mirror(seam)+star(160,70,11,'#d7fff0',tl));
 }
 if(s.hat===10){
- const shape=`M${brimL-1} 108 C${brimL-6} 65 128 45 160 45 C192 45 ${brimR+6} 65 ${brimR+1} 108 Q160 101 ${brimL-1} 108Z`;
- const cuff=`M${brimL-3} 95 Q160 84 ${brimR+3} 95 Q${brimR+7} 105 ${brimR+2} 121 Q160 106 ${brimL-2} 121 Q${brimL-7} 105 ${brimL-3} 95Z`;
- let knit='';for(let j=0;j<14;j++){let x=brimL+j*(brimR-brimL)/13;knit+=p(`M${x} 99 Q${160+(x-160)*.67} 70 ${160+(x-160)*.27} 46`,'none','#76a08c',1.4,.52);}
- let rib='';for(let j=0;j<20;j++){let x=brimL+j*(brimR-brimL)/19;rib+=p(`M${x} 92 Q${x-1} 107 ${x} 122`,'none','#729286',1,.4);}
- cap='<g data-part="elflympics-2026-beanie">'+p(shape,'#315d4e','#203f35',1.5)+clip('champKnit',shape,knit+p(`M${brimL} 83 Q160 67 ${brimR} 83`,'none','#d5a54b',4)+p(`M${brimL} 89 Q160 73 ${brimR} 89`,'none','#eed6a0',1.3))+e(160,45,12,10,'#cda34f','#755c31',1.2)+p('M151 44 Q160 35 170 44','none','#f3d790',1.3)+p(cuff,'#284d42','#203e32',1.1)+clip('champRib',cuff,rib)+rect(123,94,74,23,4,'#e7d4a7','#916b36',1.1)+'<text x="160" y="103.5" font-family="Arial,sans-serif" font-size="8.5" font-weight="900" fill="#294e42" text-anchor="middle">ELFLYMPICS</text><text x="160" y="113.2" font-family="Arial,sans-serif" font-size="9.5" font-weight="900" fill="#294e42" text-anchor="middle">2026</text></g>';
+ defs+=radial('awardBeanie','#315d4e')+grad('awardBrim','#284d42',34,-33)+radial('awardPom','#d4ad58');
+ const shape=`M${brimL-1} 108 C${brimL-8} 70 ${brimL+14} 47 143 43 Q160 38 178 43 C${brimR-14} 47 ${brimR+8} 70 ${brimR+1} 108 Q160 101 ${brimL-1} 108Z`;
+ const cuff=`M${brimL-3} 92 Q160 84 ${brimR+3} 92 Q${brimR+8} 104 ${brimR+2} 121 Q160 108 ${brimL-2} 121 Q${brimL-8} 104 ${brimL-3} 92Z`;
+ let knit='';for(let row=0;row<11;row++){const y=44+row*6.7,w=20+row*5.5;for(let j=-11;j<=11;j++){let x=160+j*5.3;if(Math.abs(x-160)>w)continue;knit+=p(`M${x-2.1} ${y-3} Q${x-3.3} ${y+1} ${x} ${y+3} Q${x+3.3} ${y+1} ${x+2.1} ${y-3}`,'none',row%2?'#6c9b80':'#89b19a',1.2,.42)+p(`M${x} ${y+2} L${x} ${y+4.1}`,'none','#132e28',.8,.38);}}
+ let rib='';for(let j=0;j<32;j++){let x=brimL+j*(brimR-brimL)/31;rib+=p(`M${x} 90 Q${x-1.5} 106 ${x} 122`,'none','#82a58c',1.55,.51)+p(`M${x+1.5} 90 Q${x} 106 ${x+1.5} 122`,'none','#142f29',.7,.6);}
+ let pom='';for(let j=0;j<30;j++){const a=j*2.39996,rad=3+(j%7)*1.4,x=160+Math.cos(a)*rad,y=41+Math.sin(a)*rad*.88;pom+=p(`M${x} ${y} q${Math.cos(a)*3} ${Math.sin(a)*3} ${Math.cos(a)*5} ${Math.sin(a)*4}`,'none',j%3===0?'#9b7132':'#f6d992',1.4,.85);}
+ const stripe=p(`M${brimL-2} 80 Q160 69 ${brimR+2} 80`,'none','#d5a54b',5)+p(`M${brimL-2} 79 Q160 68 ${brimR+2} 79`,'none','#f5d790',1.4)+p(`M${brimL-2} 86 Q160 75 ${brimR+2} 86`,'none','#e7c679',1.5);
+ const label=`M124 94 Q160 88 196 94 L196 113 Q160 108 124 115Z`;
+ const embroidery=p(label,'#204638','#122c25',.85)+`<path d="M126 95 Q160 91 194 95 V111 Q160 106 126 113Z" stroke="#e1bd72" stroke-width=".8" stroke-dasharray="1.5 1.5" fill="none"/><text x="160" y="101" fill="#fae7b3" font-family="Arial,sans-serif" font-size="8.8" font-weight="900" text-anchor="middle" letter-spacing=".18">ELFLYMPICS</text><text x="160" y="111.5" fill="#fff0c8" font-family="Arial,sans-serif" font-size="10" font-weight="900" text-anchor="middle">2026</text>`;
+ cap='<g data-part="elflympics-2026-beanie">'+p(shape,g('awardBeanie'),'#203f35',1.7)+clip('award-knit',shape,knit+stripe+p(`M${brimL+9} 70 Q${brimL+20} 49 145 47`,'none','#c2d6a7',3.6,.3))+e(160,41,13.5,11.8,g('awardPom'),'#89632e',1)+pom+p(cuff,g('awardBrim'),'#203e32',1.25)+clip('award-rib',cuff,rib+p(`M${brimL-1} 96 Q160 88 ${brimR+1} 96`,'none','#a2bfa0',1.5,.5)+p(`M${brimL-1} 119 Q160 106 ${brimR+1} 119`,'none','#132d28',1.6,.65))+embroidery+'</g>';
 }
 if(capD){let capPattern=p(`M${brimL+12} 102 Q${brimL+15} 63 153 49`,'none',shade(ht,68),4,.65)+p(`M${brimL+19} 104 Q160 93 ${brimR-7} 104`,'none',shade(ht,-40),3,.65);if(s.hat===2)capPattern+=p('M141 84 Q145 44 160 29 Q175 44 179 84 L180 111 H140Z',gold);if(s.hat===6)capPattern+=rect(brimL,85,brimR-brimL,15,0,'#bf3e4a');if(s.hat===5){const ant=p('M116 91 Q91 73 92 45 M92 67 L75 51 M92 58 L108 36','none','#855335',7);cap=ant+mirror(ant)}cap+=p(capD,s.hat===4?gold:hat,s.hat===4?'#906127':tl,2)+clip('cap',capD,capPattern)+capTrim+capDec}
 
@@ -608,7 +628,7 @@ if(s.held){
   const sy=ay+18, sleeveD=`M${ax-sw*.6} ${ay-4} Q${ax+sw*.6} ${ay-11} ${ax+sw+(top===9?4:0)} ${ay+4} Q${ax+sw+5} ${sy-4} ${ex+sw} ${sy+7} Q${ex} ${sy+11} ${ex-sw} ${sy+6} Q${ax-sw-6} ${ay+14} ${ax-sw*.6} ${ay-4}Z`;
   posedArm=p(armPoseD,handSkin,sl,1.6)+p(sleeveD,coat,cl,1.7);
  }else posedArm=p(armPoseD,coat,cl,1.8)+clip('posedSleeve',armPoseD,p(`M${ax+sw*.3} ${ay+1} Q${ex+sw*.65} ${ey-9} ${wx-ux*6} ${wy-uy*6}`,'none',shade(co,51),2.2,.64)+p(cuffD,pjTop?g('pile'):top===1?fur:hat,cl,pjTop?.8:1.4));
- if(robeOn)posedArm=p(armPoseD,robeFill,robeLine,1.3)+clip('robe-posed-sleeve',armPoseD,p(cuffD,robeTrim,robeLine,.8));if(champRank)posedArm=p(armPoseD,champFill,champShade,1.25)+clip('champ-posed-sleeve',armPoseD,p(cuffD,champKnit,champShade,.8));
+ if(robeOn)posedArm=p(armPoseD,robeFill,robeLine,1.3)+clip('robe-posed-sleeve',armPoseD,p(cuffD,robeTrim,robeLine,.8));if(champRank)posedArm=p(armPoseD,champSleeve,champShade,1.4)+clip('champ-posed-sleeve',armPoseD,p(armPoseD,champWeave)+p(cuffD,champKnit,champShade,.8)+p(cuffD,champRib));
  // The raised hand replaces the resting hand. There is one skin silhouette, with finger detail clipped to it.
  const local=art=>`<g transform="translate(${gx} ${gy})">${art}</g>`;
  const shaft=(d,col,width=8)=>p(d,'none',shade(col,-58),width+2)+p(d,'none',col,width)+p(d,'none',shade(col,55),1.6,.65);
@@ -667,7 +687,7 @@ if([1,2,3].includes(ceremonyRank)){
  const palette={1:['#fff9c6','#e9b942','#a36412','#69460c'],2:['#f6fcff','#b7c9da','#71879d','#445a70'],3:['#fff1d4','#da955d','#995125','#663819']}[ceremonyRank];
  const [shine,metal,shadow,edge]=palette;
  defs+=`<linearGradient id="${id}-ceremony-metal" x1="0%" y1="0%" x2="100%" y2="25%"><stop stop-color="${shadow}"/><stop offset=".22" stop-color="${metal}"/><stop offset=".40" stop-color="${shine}"/><stop offset=".57" stop-color="${metal}"/><stop offset=".86" stop-color="${shadow}"/><stop offset="1" stop-color="${metal}"/></linearGradient>`;
- const cupMetal=g('ceremony-metal'),sleeve=champRank?champFill:robeOn?robeFill:coat,sleeveLine=champRank?champShade:robeOn?robeLine:cl,cuff=champRank?champKnit:robeOn?robeTrim:pjTop?g('pile'):top===1?fur:shade(co,24),short=!champRank&&!robeOn&&[8,9].includes(top);
+ const cupMetal=g('ceremony-metal'),sleeve=champRank?champSleeve:robeOn?robeFill:coat,sleeveLine=champRank?champShade:robeOn?robeLine:cl,cuff=champRank?champKnit:robeOn?robeTrim:pjTop?g('pile'):top===1?fur:shade(co,24),short=!champRank&&!robeOn&&[8,9].includes(top);
  const cup=p('M-28 -70H-40Q-52 -69 -50 -54Q-48 -36 -30 -37 M28 -70H40Q52 -69 50 -54Q48 -36 30 -37','none',edge,7)+p('M-28 -70H-40Q-52 -69 -50 -54Q-48 -36 -30 -37 M28 -70H40Q52 -69 50 -54Q48 -36 30 -37','none',cupMetal,4.8)+p('M-33 -78H33L29 -50Q26 -35 7 -26L5 -17 17 -10H-17L-5 -17 -7 -26Q-26 -35 -29 -50Z',cupMetal,edge,1.8)+p('M-37 -80Q0 -87 37 -80V-73Q0 -68 -37 -73Z',cupMetal,edge,1.8)+p('M-24 -70L-21 -50Q-18 -40 -9 -35','none',shine,2.6,.85)+star(0,-54,10,shine,edge)+p('M-17 -11H17L25 -6H-25Z',cupMetal,edge,1.6)+rect(-27,-7,54,12,2,'#483b30',edge,1.4)+rect(-12,-4,24,5,1,metal);
  // Every hand is drawn directly around a cup handle, in the SAME transformed
  // group as the cup. Each sleeve endpoint is solved to that wrist coordinate.
