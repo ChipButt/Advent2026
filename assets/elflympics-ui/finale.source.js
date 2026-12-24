@@ -785,7 +785,7 @@ function paint(seek=false){
  if(s.type==="award")for(const r of payload.awards.filter(r=>r.kind===s.award[0]))spot.add(r.player_id);
  if(s.type==="personal")spot.add(owner);
  podium.hidden=false;podium.dataset.paused=String(popup&&!closingPopup);
- window.ElfPodium?.render(podium,revealed,false,()=>[],id=>revealed.find(r=>r.player_id===id)?.companion);
+ window.ElfPodium?.render(podium,revealed,false,()=>[],id=>revealed.find(r=>r.player_id===id)?.companion,false,true);
  renderCrowd(revealed,spot);
  for(const place of podium.querySelectorAll(".elf-podium-place")){
   place.classList.toggle("is-revealing",s.type==="medal"&&Number(place.dataset.rank)===s.rank);
@@ -825,6 +825,7 @@ function showSchedule(){if(showStarted&&!showPaused&&!document.hidden&&dialog.op
 function paintShowAt(seek=false){
  let target=0;for(let i=1;i<showPlan.length&&showElapsed>=showPlan[i].start;i++)target=i;
  if(target!==index||seek){index=target;paint(seek)}
+ window.ElfPodium?.ceremonyPose?.(podium,Object.fromEntries(showPlan.filter(x=>x.type==='medal').map(x=>[x.rank,x.start])),showElapsed,!!fwMotion?.matches);
  const start=showPlan[index].start,end=showPlan[index+1]?.start??SHOW_BLACK,alpha=showElapsed===0?0:Math.min(1,(showElapsed-start)/.52,Math.max(0,(end-showElapsed)/.52));
  const opacity=fwMotion?.matches?"1":String(Math.max(0,alpha));copy.style.opacity=opacity;support.style.opacity=opacity;
  if(slides[index].type==="award"||slides[index].type==="personal"||slides[index].type==="farewell")main.querySelector(".finale-announcement").style.opacity=opacity;
