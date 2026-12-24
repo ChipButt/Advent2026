@@ -16,3 +16,7 @@ jobs:
       - run: node tests/arcade/arcade-hub.cjs
       - if: always()
         run: node tests/arcade/arcade-practice-ports.cjs
+      - if: always()
+        run: node -e "require('./build-player-runtime.cjs').prepare()"
+      - if: always()
+        run: node tests/arcade/arcade-actual-app.mjs
