@@ -21,7 +21,7 @@ const browser=await chromium.launch({headless:true});try{
  await page.evaluate(()=>{test.setActive(true);test.maybeTransitionNews()});assert.equal(await page.locator('#elfingtonTransitionNews[open]').count(),0,'wait for ceremony completion');
  await page.evaluate(()=>{test.mark();document.getElementById('blocking').showModal();test.maybeTransitionNews()});assert.equal(await page.locator('#elfingtonTransitionNews[open]').count(),0,'never interrupt modal');
  await page.evaluate(()=>{document.getElementById('blocking').close();test.maybeTransitionNews()});await page.locator('#elfingtonTransitionNews[open]').waitFor();await page.waitForTimeout(1150);
- assert.equal(await page.locator('#transitionNewsHeadline').innerText(),'A new chapter\nfor Elfington');
+ assert.equal(await page.locator('#transitionNewsHeadline').innerText(),'A NEW CHAPTER\nFOR ELFINGTON');
  const bounds=await page.locator('.transition-paper').boundingBox();assert.ok(bounds.x>=0&&bounds.y>=0&&bounds.x+bounds.width<=width&&bounds.y+bounds.height<=height,'paper fits viewport');
  fs.mkdirSync('transition-news-proofs',{recursive:true});await page.screenshot({path:'transition-news-proofs/announcement-'+width+'.png'});
  await page.getByRole('button',{name:'Got it'}).click();assert.equal(await page.locator('#elfingtonTransitionNews').getAttribute('data-destination'),'cottage-tab');await page.locator('#elfingtonTransitionNews[open]').waitFor({state:'hidden'});assert.equal(await page.evaluate(()=>test.seen('fixture-owner')),true);
