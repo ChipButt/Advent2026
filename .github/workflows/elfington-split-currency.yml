@@ -1,7 +1,7 @@
 name: Elfington split currency regression
 on:
   push:
-    branches: [candidate/elfington-ammo-20261224]
+    branches: [candidate/elfington-ammo-20261224, candidate/elfington-tickets-20261224, candidate/final-standings-production-20261224]
 permissions:
   contents: read
 jobs:
