@@ -326,7 +326,7 @@ function fwAudioUnlock(){
 }
 function fwSilence(){for(const node of fwSources){try{node.stop()}catch{}}fwSources.clear()}
 function fwSound(key,x=.5,volume=.4,rate=1){
- if(fwAudioMuted||!fwAudioReady||fwAudio?.state!=="running"||showPaused||showElapsed>=SHOW_AUDIO_END||document.hidden||!dialog.open)return;
+ if(fwRebuilding||fwAudioMuted||!fwAudioReady||fwAudio?.state!=="running"||showPaused||showElapsed>=SHOW_AUDIO_END||document.hidden||!dialog.open)return;
  try{const a=fwAudio.createBufferSource(),g=fwAudio.createGain();a.buffer=fwBuffers[key];a.playbackRate.value=rate;g.gain.value=volume;a.connect(g);
   if(fwAudio.createStereoPanner){const pan=fwAudio.createStereoPanner();pan.pan.value=Math.max(-1,Math.min(1,(x-.5)*1.6));g.connect(pan);pan.connect(fwAudioGain)}else g.connect(fwAudioGain);
   fwSources.add(a);a.onended=()=>fwSources.delete(a);a.start();
@@ -381,10 +381,18 @@ const festivalGlyphs=[
  ["M16 16h128v128H16V49h96v30H46v34h98M48 16v33M112 79v34M80 49V16M79 113v31","M16 65v30M144 35v30"],
  ["M16 66 80 20 144 66H16ZM27 66v73h106V66M50 139v-43h29v43","M108 87a14 14 0 1 0 0 28 14 14 0 1 0 0-28Zm10 25 12 15"]
 ];
+const festivalColors=[
+ ["#ffd088","#fff3cf"],["#db9fff","#a7e9ff"],["#a8ecff","#ffffff"],["#ffbc72","#ff92b2"],
+ ["#a7f2ff","#d6f9ff"],["#ffc273","#ffecba"],["#ff91c8","#c3adff"],["#fff0a3","#9ef6df"],
+ ["#a1f6a1","#f9ec9c"],["#86dfff","#d7fcff"],["#ffb4b5","#e5f9ff"],["#c0afff","#fbd47d"],
+ ["#ffa886","#ffe7a8"],["#bca7ff","#a2ffe1"],["#a7e9ff","#e7f5c0"],["#ffab81","#b7f4ff"],
+ ["#83e5ff","#e7f9ff"],["#c5d7ff","#f5ffc7"],["#ff94bd","#ffd385"],["#ffdfac","#a6efd4"],
+ ["#ef9c83","#ffedcf"],["#a4f5c2","#ffb8b9"],["#d1acff","#fff0a3"],["#f4c17b","#baf3db"]
+];
 const festivalTargets=festivalGlyphs.map((paths,n)=>{
  const src=document.createElement("canvas");src.width=160;src.height=160;const c=src.getContext("2d",{willReadFrequently:true});
- c.lineCap="round";c.lineJoin="round";c.lineWidth=7;c.strokeStyle="#fff0cb";c.stroke(new Path2D(paths[0]));
- if(paths[1]){c.strokeStyle=["#ffd398","#98defb","#fda2ae","#abf1c1"][n%4];c.lineWidth=7;c.stroke(new Path2D(paths[1]));}
+ c.lineCap="round";c.lineJoin="round";c.lineWidth=7;c.strokeStyle=festivalColors[n][0];c.stroke(new Path2D(paths[0]));
+ if(paths[1]){c.strokeStyle=festivalColors[n][1];c.lineWidth=7;c.stroke(new Path2D(paths[1]));}
  const a=c.getImageData(0,0,160,160).data,pts=[];
  for(let y=3;y<157;y+=4)for(let x=3;x<157;x+=4){const k=(y*160+x)*4;if(a[k+3]<110)continue;pts.push({x:(x-80)/160,y:(y-80)/160,color:"rgb("+[a[k],a[k+1],a[k+2]].join(",")+")",edge:true,phase:(x*13+y*7)%37});}
  return pts;
@@ -412,15 +420,29 @@ function festivalTitle(){
 }
 let fwAmbient=false,ambientCue=0,fwMode="events";
 const ambientPositions=[[.16,.25],[.82,.22],[.51,.25],[.29,.30],[.72,.28],[.12,.35],[.88,.30]];
-// An opening gold-medal volley, followed by quieter traditional fireworks
-// around the edges of the sky. One uninterrupted clock spans the award cards.
+// Broad, staggered first-place volley followed by changing effects. The upper
+// sky remains clear of the award card; standard shells end before the event show.
 const celebrationCues=[
- {at:0,x:.15,y:.30,kind:"chrysanthemum",palette:"gold",size:.70,flight:.52,startX:.08},
- {at:.12,x:.84,y:.27,kind:"chrysanthemum",palette:"ice",size:.68,flight:.54,startX:.94},
- {at:.24,x:.24,y:.48,kind:"willow",palette:"ruby",size:.54,flight:.50,startX:.07},
- {at:.36,x:.76,y:.46,kind:"ring",palette:"gold",size:.56,flight:.51,startX:.93},
- ...Array.from({length:24},(_,i)=>({at:2.25+i*1.72,x:i%2?.84:.16,y:i<3?[.30,.37,.48][i]:[.105,.14,.085,.125][i%4],kind:["willow","chrysanthemum","ring","palm"][i%4],palette:["gold","ice","ruby","emerald"][i%4],size:i%3===0?.65:.50,flight:.66,startX:i%2?.94:.06}))
-];
+ {at:0,x:.18,y:.28,kind:"brocade",palette:"gold",size:1.02,flight:.56,startX:.045},
+ {at:.10,x:.82,y:.23,kind:"pistil",palette:"violet",size:.94,flight:.61,startX:.955},
+ {at:.22,x:.28,y:.43,kind:"palm",palette:"copper",size:.80,flight:.47,startX:.08},
+ {at:.35,x:.74,y:.43,kind:"ring",palette:"ice",size:.78,flight:.55,startX:.92},
+ {at:.93,x:.51,y:.15,kind:"peony",palette:"emerald",size:.87,flight:.62,startX:.50},
+ ...Array.from({length:22},(_,i)=>{
+  const types=["willow","peony","ring","crossette","brocade","pistil","palm","strobe","chrysanthemum","ring","crossette"];
+  const colors=["gold","ice","ruby","emerald","copper","violet","gold","silver","aqua","ruby","violet"];
+  const xs=[.22,.79,.35,.68,.14,.84,.49,.25,.75,.13,.85],x=xs[i%xs.length];
+  const y=i<3?[.36,.23,.40][i]:[.115,.17,.105,.13,.093,.155][i%6];
+  return {at:2.20+i*1.56+[0,.11,-.12,.24][i%4],x,y,kind:types[i%types.length],palette:colors[i%colors.length],
+   size:[.94,.78,.91,.73,1.10,.88,.65,.80][i%8],flight:[.67,.80,.53,.59,.74][i%5],startX:Math.max(.04,Math.min(.96,x+(i%2?.16:-.16)))};
+ }),
+ // An occasional second shell creates staggered layers rather than a metronome.
+ ...[{at:7.8,x:.82,y:.12,kind:"peony",palette:"ruby",size:.70,flight:.58,startX:.95},
+ {at:13.4,x:.19,y:.115,kind:"pistil",palette:"aqua",size:.86,flight:.56,startX:.05},
+ {at:19.5,x:.70,y:.13,kind:"palm",palette:"gold",size:.80,flight:.50,startX:.88},
+ {at:25.7,x:.27,y:.105,kind:"ring",palette:"violet",size:.78,flight:.60,startX:.10},
+ {at:30.8,x:.76,y:.12,kind:"strobe",palette:"silver",size:.84,flight:.58,startX:.93}]
+].sort((a,b)=>a.at-b.at);
 const celebrationStart=()=>showPlan.find(s=>s.type==="medal"&&s.rank===1)?.start;
 function festivalSpark(c,pt,x,y,scale,p,alpha,signature=false){
  const life=signature?3.5:1.04,age=Math.max(0,p),grow=1-Math.pow(1-Math.min(1,age/(signature?.78:.27)),3);
@@ -457,7 +479,7 @@ function eventFallout(c,index,x,y,scale,age){
   const [px,py]=point(age),[tx,ty]=point(Math.max(0,age-.13));
   const glow=Math.min(1,age*18)*Math.pow(Math.max(0,1-age/life),.8)*(.68+.32*Math.sin(age*27+n*1.9));
   if(glow<.025)continue;
-  c.lineCap="round";c.strokeStyle=age>.8?"#e69b46":"#ffe4a4";c.globalAlpha=glow*.25;c.lineWidth=3;c.beginPath();c.moveTo(tx,ty);c.lineTo(px,py);c.stroke();
+  c.lineCap="round";c.strokeStyle=age>.8?"#e69b46":festivalColors[index][n%2];c.globalAlpha=glow*.25;c.lineWidth=3;c.beginPath();c.moveTo(tx,ty);c.lineTo(px,py);c.stroke();
   c.globalAlpha=glow*.8;c.lineWidth=.9;c.beginPath();c.moveTo(tx,ty);c.lineTo(px,py);c.stroke();c.fillStyle="#fff5d9";c.beginPath();c.arc(px,py,.65,0,Math.PI*2);c.fill();drawn++;
  }
  return drawn;
@@ -526,14 +548,18 @@ const fireworksPalettes={
  ice:["#d9feff","#86dfff","#e5f4ff","#acd0ff"],
  ruby:["#ff9eaf","#ff6578","#ffe5db","#ffbd7e"],
  aurora:["#dbbaff","#95b8ff","#f7dfff","#e4faff"],
- emerald:["#a8ffcf","#53e3b4","#daffe9","#b5f8eb"]
+ emerald:["#acffbe","#35ef84","#edfff0","#54ffac"],
+ violet:["#e1b8ff","#b16dff","#f5c3ff","#8d91ff"],
+ copper:["#ffd496","#ff9e48","#fff0bd","#f58039"],
+ silver:["#ffffff","#d5edff","#f4f6ff","#b4d0f0"],
+ aqua:["#7cfff0","#32d9ec","#e2fffa","#9df8ec"]
 };
 const fwCanvas=document.createElement("canvas");
 fwCanvas.setAttribute("aria-hidden","true");fireworkLayer.append(fwCanvas);
 let fwCtx=null;try{fwCtx=fwCanvas.getContext("2d",{alpha:true})}catch{}
 const fwMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)");
 let fwFrame=null,fwRunning=false,fwPaused=false,fwFinished=false,fwStatic=false,fwLast=0,fwTime=0,fwCue=0,fwSeed=10524,fwW=0,fwH=0,fwScale=1,fwDpr=1,fwUiAt=-1;
-let fwRockets=[],fwParticles=[],fwBlooms=[];
+let fwRockets=[],fwParticles=[],fwBlooms=[],fwRebuilding=false,fwBurstKinds=new Set();
 const fwRand=()=>{fwSeed=(Math.imul(fwSeed,1664525)+1013904223)>>>0;return fwSeed/4294967296};
 const fwPick=a=>a[Math.floor(fwRand()*a.length)];
 const fwLimit=950;
@@ -548,68 +574,86 @@ function fwSize(){
  if(fwCtx)fwCtx.setTransform(dpr,0,0,dpr,0,0);
  return true;
 }
+const fwProfiles={
+ brocade:{drag:.987,gravity:47,width:1.15,tail:.19},willow:{drag:.989,gravity:62,width:.88,tail:.23},
+ palm:{drag:.985,gravity:42,width:1.5,tail:.18},chrysanthemum:{drag:.975,gravity:30,width:1.12,tail:.12},
+ peony:{drag:.973,gravity:24,width:1.55,tail:.027},pistil:{drag:.975,gravity:27,width:1.22,tail:.058},
+ ring:{drag:.98,gravity:24,width:1.25,tail:.045},crossette:{drag:.980,gravity:31,width:1.35,tail:.10},
+ crossStar:{drag:.95,gravity:34,width:1.15,tail:.075},strobe:{drag:.976,gravity:35,width:1.50,tail:.023},
+ core:{drag:.96,gravity:25,width:.85,tail:.045}
+};
 function fwParticle(x,y,vx,vy,color,life,kind,scale=1){
  if(fwParticles.length>=fwLimit)return;
- fwParticles.push({x,y,vx,vy,color,life,age:0,
-  drag:kind==="willow"?.988:kind==="palm"?.982:.971,
-  gravity:(kind==="willow"?43:kind==="palm"?35:24)*fwScale,
-  width:(kind==="willow"?.9:kind==="palm"?1.35:1.05)*Math.min(1.4,Math.max(.8,fwScale))*scale,
-  tail:kind==="willow"?.12:kind==="palm"?.10:.055,
-  kind,phase:fwRand()*Math.PI*2});
+ const p=fwProfiles[kind]||fwProfiles.chrysanthemum;
+ fwParticles.push({x,y,vx,vy,color,life,age:0,drag:p.drag,gravity:p.gravity*fwScale,
+  width:p.width*Math.min(1.45,Math.max(.8,fwScale))*scale,tail:p.tail,
+  kind,phase:fwRand()*Math.PI*2,split:false});
 }
 function fwBurst(q){
- fwSound(q.kind==="willow"?"crackle":"aerial",q.x,fwMode==="celebration"?(q.at<1?.42:.36):.36);
- const x=q.x*fwW,y=q.y*fwH,kind=q.kind,palette=fireworksPalettes[q.palette],scale=fwScale*q.size;
- fwBlooms.push({x,y,color:palette[0],radius:48*scale,age:0,life:.52});
- const a0=fwRand()*Math.PI*2;
- const launch=(angle,speed,life,color=fwPick(palette),size=1)=>fwParticle(x,y,Math.cos(angle)*speed*scale,Math.sin(angle)*speed*scale,color,life,kind,size);
- if(kind==="snowflake"){
-  // Six branching crystal arms, with a small starry core.
-  for(let a=0;a<6;a++){
-   const angle=a0+a*Math.PI/3;
-   for(let k=1;k<=7;k++)launch(angle+(fwRand()-.5)*.017,22+k*21,1.68+fwRand()*.32,palette[k%2],1.05);
-   for(const side of [-1,1])for(let k=1;k<=3;k++){
-    const vx=Math.cos(angle)*89+Math.cos(angle+side*Math.PI/3)*k*20,vy=Math.sin(angle)*89+Math.sin(angle+side*Math.PI/3)*k*20;
-    launch(Math.atan2(vy,vx),Math.hypot(vx,vy),1.62+fwRand()*.33,palette[0],.9);
-   }
-  }
- }else if(kind==="heart"){
-  for(let i=0;i<64;i++){
-   const t=i/64*Math.PI*2,dx=16*Math.pow(Math.sin(t),3),dy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
-   launch(Math.atan2(dy,dx),Math.hypot(dx,dy)*9.3,1.7+fwRand()*.45,palette[i%palette.length],1.08);
-  }
- }else if(kind==="star"){
-  for(let i=0;i<75;i++){
-   // Outline a five-point celestial star, not another circular peony.
-   const edge=Math.floor(i/7.5)%10,u=(i/7.5)%1,r1=edge%2===0?151:69,r2=edge%2===0?69:151;
-   const t=-Math.PI/2+edge*Math.PI/5,t2=t+Math.PI/5,dx=(1-u)*Math.cos(t)*r1+u*Math.cos(t2)*r2,dy=(1-u)*Math.sin(t)*r1+u*Math.sin(t2)*r2;
-   launch(Math.atan2(dy,dx),Math.hypot(dx,dy),1.6+fwRand()*.38,palette[i%palette.length],1.0);
-  }
- }else if(kind==="palm"){
-  for(let a=0;a<12;a++){
-   const angle=a0+a*Math.PI/6;
-   for(let k=0;k<4;k++)launch(angle+(k-1.5)*.035,96+k*19,2.05+fwRand()*.65,k%2?palette[0]:palette[1],1.15);
-  }
- }else if(kind==="willow"){
-  for(let k=0;k<82;k++){
-   const angle=a0+k/82*Math.PI*2+(fwRand()-.5)*.08;
-   launch(angle,77+fwRand()*81,2.2+fwRand()*1.0,palette[k%palette.length],.88+fwRand()*.26);
-  }
- }else{
-  const amount=kind==="chrysanthemum"?88:kind==="ring"?60:72;
-  for(let k=0;k<amount;k++){
-   const angle=a0+k/amount*Math.PI*2+(fwRand()-.5)*.06,
-    speed=kind==="ring"?135+fwRand()*6:96+fwRand()*57;
-   launch(angle,speed,1.3+fwRand()*.85,palette[k%palette.length],.8+fwRand()*.45);
-  }
+ const sound=q.kind==="willow"||q.kind==="brocade"?"aerial":q.kind==="strobe"||q.kind==="crossette"?"crackle":"burst";
+ const volume=fwMode==="celebration"?(q.at<1?.54:.43):.43;
+ if(fwTime-q.at-q.flight<.20){
+  fwSound(sound,q.x,volume,q.kind==="palm"?.87:q.kind==="peony"?1.12:1);
+  if(q.kind==="willow"||q.kind==="brocade"||q.kind==="strobe")fwSound("crackle",q.x,.21,.94);
  }
- // Tiny white/gold sparks illuminate the centres, then fade first.
- for(let k=0;k<13;k++)launch(fwRand()*Math.PI*2,18+fwRand()*42,.55+fwRand()*.6,"#fff0c7",.65);
+ const x=q.x*fwW,y=q.y*fwH,kind=q.kind,palette=fireworksPalettes[q.palette],scale=fwScale*q.size;
+ fwBurstKinds.add(kind);
+ fwBlooms.push({x,y,color:palette[0],radius:(kind==="brocade"?78:63)*scale,age:0,life:.45});
+ const a0=fwRand()*Math.PI*2,tau=Math.PI*2;
+ const launch=(angle,speed,life,color=fwPick(palette),size=1,k=kind)=>fwParticle(x,y,Math.cos(angle)*speed*scale,Math.sin(angle)*speed*scale,color,life,k,size);
+ const circle=(amount,speed,life,variance,colors=palette,size=1,k=kind)=>{
+  for(let i=0;i<amount;i++){const angle=a0+i*tau/amount+(fwRand()-.5)*.065;
+   launch(angle,speed+fwRand()*variance,life+fwRand()*.38,colors[i%colors.length],size*(.78+fwRand()*.33),k)}
+ };
+ if(kind==="brocade"){
+  circle(72,125,2.6,86,palette,.95);
+  circle(26,72,1.85,36,["#ffecc4","#ffbd65"],.72);
+ }else if(kind==="willow"){
+  // Long, softly curving gold waterfall, no evenly spaced ring.
+  for(let i=0;i<76;i++){const angle=a0+i*tau/76+(fwRand()-.5)*.12;launch(angle,106+fwRand()*98,2.55+fwRand()*.88,palette[i%palette.length],.74+fwRand()*.42)}
+ }else if(kind==="palm"){
+  for(let a=0;a<9;a++){const angle=a0+a*tau/9;
+   for(let k=0;k<5;k++)launch(angle+(k-2)*.028,105+k*24,1.9+fwRand()*.62,k%2?palette[0]:palette[1],1.09-(k*.07));
+  }
+ }else if(kind==="ring"){
+  // Two genuinely elliptical rings inclined on different planes.
+  const tilt=a0*.75;
+  for(let i=0;i<60;i++){const a=i*tau/60,xx=Math.cos(a)*187,yy=Math.sin(a)*102;
+   const vx=xx*Math.cos(tilt)-yy*Math.sin(tilt),vy=xx*Math.sin(tilt)+yy*Math.cos(tilt);
+   fwParticle(x,y,vx*scale,vy*scale,palette[i%palette.length],1.75+fwRand()*.22,kind,1.12);
+  }
+  for(let i=0;i<28;i++){const a=i*tau/28;launch(a,85,1.35+fwRand()*.25,"#fff1cc",.78)}
+ }else if(kind==="crossette"){
+  // A few large stars split into individual crosses while still travelling.
+  for(let i=0;i<15;i++)launch(a0+i*tau/15,165+fwRand()*35,1.44+fwRand()*.22,palette[i%palette.length],1.10);
+ }else if(kind==="peony"){
+  circle(69,152,1.60,43,palette,1.10);
+  circle(12,65,1.10,40,[palette[1],palette[0]],.82);
+ }else if(kind==="pistil"){
+  circle(63,165,1.8,25,[palette[1],palette[0],palette[1]],1.1);
+  circle(34,74,1.4,18,["#fff8d9","#ffd77e","#ffffff"],.97);
+ }else if(kind==="strobe"){
+  circle(76,115,2.1,90,palette,1);
+ }else{
+  circle(78,132,1.75,70,palette,1);
+ }
+ // Short white core, never as dominant as the differently coloured shell.
+ for(let k=0;k<(kind==="ring"?6:12);k++)launch(fwRand()*tau,22+fwRand()*52,.42+fwRand()*.36,"#fff4d4",.63,"core");
 }
 function fwMove(dt){
- for(const p of fwParticles){
-  p.age+=dt;const drag=Math.pow(p.drag,dt*60);
+ const count=fwParticles.length;
+ for(let i=0;i<count;i++){
+  const p=fwParticles[i];p.age+=dt;const drag=Math.pow(p.drag,dt*60);
   p.vx*=drag;p.vy=p.vy*drag+p.gravity*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+  if(p.kind==="crossette"&&!p.split&&p.age>=.51){
+   p.split=true;p.life=Math.min(p.life,p.age+.16);
+   const direction=p.phase,velocity=58*fwScale;
+   for(let j=0;j<4;j++){
+    const a=direction+j*Math.PI/2;
+    fwParticle(p.x,p.y,p.vx*.28+Math.cos(a)*velocity,p.vy*.25+Math.sin(a)*velocity,p.color,.76+fwRand()*.18,"crossStar",.86);
+   }
+   if(p.phase<.66&&!fwRebuilding)fwSound("crackle",p.x/fwW,.11,1.15);
+  }
  }
  fwParticles=fwParticles.filter(p=>p.age<p.life&&p.y<fwH+100&&p.x>-100&&p.x<fwW+100);
  for(const b of fwBlooms)b.age+=dt;
@@ -624,14 +668,14 @@ function fwAdvance(dt){
    const q=celebrationCues[ambientCue++];if(q.at+q.flight>=end-.35)continue;
    fwRockets.push({...q});if(fwTime-q.at<.24)fwSound("launch",q.x,.24);
   }
- }else if(fwAmbient){while(ambientCue*1.65<=fwTime){const n=ambientCue++,xy=ambientPositions[n%ambientPositions.length];fwRockets.push({at:n*1.65,x:xy[0],y:xy[1],kind:n%3?"willow":"chrysanthemum",palette:["gold","ice","ruby","emerald"][n%4],size:.65,startX:n%2?.95:.05,flight:.78});if(fwTime-n*1.65<.3)fwSound("launch",xy[0],.24);}}
+ }else if(fwAmbient){while(ambientCue*1.65<=fwTime){const n=ambientCue++,xy=ambientPositions[n%ambientPositions.length];fwRockets.push({at:n*1.65,x:xy[0],y:xy[1],kind:["brocade","pistil","palm","crossette","ring","strobe"][n%6],palette:["gold","violet","ice","emerald","ruby","silver"][n%6],size:[.95,.82,.79,.83,.90,.77][n%6],startX:n%2?.95:.05,flight:.78});if(fwTime-n*1.65<.3)fwSound("launch",xy[0],.24);}}
  for(const q of fwRockets)if(fwTime-q.at>=q.flight&&!q.burst){q.burst=true;fwBurst(q)}
  fwRockets=fwRockets.filter(q=>!q.burst);
- if(fwMode==="celebration"){fireworkLayer.dataset.celebrationCues=String(ambientCue);fireworkLayer.dataset.celebrationSparks=String(fwParticles.length);}
+ if(fwMode==="celebration"){fireworkLayer.dataset.celebrationCues=String(ambientCue);fireworkLayer.dataset.celebrationSparks=String(fwParticles.length);fireworkLayer.dataset.celebrationKinds=[...fwBurstKinds].join(",");}
 }
 function fwRocketPoint(q,p){
- p=Math.max(0,Math.min(1,p));const eased=1-Math.pow(1-p,1.24);
- return [fwW*(q.startX+(q.x-q.startX)*p),fwH*(.80+(q.y-.80)*eased)];
+ p=Math.max(0,Math.min(1,p));const eased=1-Math.pow(1-p,1.35),bow=(q.x-q.startX)*.32*Math.sin(Math.PI*p);
+ return [fwW*(q.startX+(q.x-q.startX)*p-bow),fwH*(.80+(q.y-.80)*eased)];
 }
 function fwDraw(){
  if(!fwCtx||!fwW||!fwH)return;
@@ -653,21 +697,24 @@ function fwDraw(){
   c.fillStyle="#fff5d3";c.globalAlpha=.98;c.beginPath();c.arc(head[0],head[1],Math.max(1.4,2.1*fwScale),0,Math.PI*2);c.fill();
  }
  for(const p of fwParticles){
-  const progress=p.age/p.life,fade=Math.pow(Math.max(0,1-progress),.85),sparkle=.72+.28*Math.sin(p.phase+p.age*(p.kind==="willow"?32:19)),alpha=fade*sparkle;
-  const tx=p.x-p.vx*p.tail,ty=p.y-p.vy*p.tail;
-  c.strokeStyle=p.color;c.globalAlpha=alpha*.17;c.lineWidth=p.width*3.8;
-  c.beginPath();c.moveTo(tx,ty);c.lineTo(p.x,p.y);c.stroke();
-  c.globalAlpha=alpha*.86;c.lineWidth=p.width;
-  c.beginPath();c.moveTo(tx,ty);c.lineTo(p.x,p.y);c.stroke();
-  if(alpha>.42){
-   c.globalAlpha=alpha*.8;c.fillStyle="#fff5d8";c.beginPath();c.arc(p.x,p.y,p.width*.62,0,Math.PI*2);c.fill();
-  }
+  const progress=p.age/p.life,fade=Math.pow(Math.max(0,1-progress),p.kind==="willow"?.70:1.08);
+  const wave=Math.sin(p.phase+p.age*(p.kind==="strobe"?34:p.kind==="brocade"?23:17));
+  const sparkle=p.kind==="strobe"?(wave>.18?1:.16):.79+.21*wave,alpha=fade*sparkle;
+  if(alpha<.025)continue;
+  const tx=p.x-p.vx*p.tail,ty=p.y-p.vy*p.tail+p.gravity*p.tail*p.tail*.5;
+  // Long moving embers, bending as they fall; peonies and strobes retain
+  // distinctive compact points instead of identical straight radial lines.
+  c.beginPath();c.moveTo(tx,ty);c.quadraticCurveTo(p.x-p.vx*p.tail*.56,p.y-p.vy*p.tail*.56,p.x,p.y);
+  c.strokeStyle=progress>.65&&(p.kind==="brocade"||p.kind==="willow"||p.kind==="palm"||p.kind==="chrysanthemum")?"#ffad62":p.color;
+  c.globalAlpha=alpha*.20;c.lineWidth=p.width*3.1;c.stroke();c.globalAlpha=alpha*.96;c.lineWidth=p.width;c.stroke();
+  c.globalAlpha=alpha*.91;c.fillStyle=p.color;c.beginPath();c.arc(p.x,p.y,p.width*.70,0,Math.PI*2);c.fill();
+  if(alpha>.50&&p.kind!=="peony"){c.globalAlpha=alpha*.85;c.fillStyle="#fff9df";c.beginPath();c.arc(p.x,p.y,p.width*.38,0,Math.PI*2);c.fill()}
  }
  festivalDraw(c);c.restore();
 }
 function stopFireworks(){
- fwSilence();fwRunning=false;fwAmbient=false;fwParticles=[];fwRockets=[];fwBlooms=[];
- delete fireworkLayer.dataset.active;delete fireworkLayer.dataset.state;delete fireworkLayer.dataset.fallback;delete fireworkLayer.dataset.iconIndex;delete fireworkLayer.dataset.iconSide;delete fireworkLayer.dataset.activeRockets;delete fireworkLayer.dataset.falloutCount;delete fireworkLayer.dataset.iconNames;delete fireworkLayer.dataset.word;delete fireworkLayer.dataset.celebrationCues;delete fireworkLayer.dataset.celebrationSparks;
+ fwSilence();fwRunning=false;fwAmbient=false;fwParticles=[];fwRockets=[];fwBlooms=[];fwBurstKinds.clear();
+ delete fireworkLayer.dataset.active;delete fireworkLayer.dataset.state;delete fireworkLayer.dataset.fallback;delete fireworkLayer.dataset.iconIndex;delete fireworkLayer.dataset.iconSide;delete fireworkLayer.dataset.activeRockets;delete fireworkLayer.dataset.falloutCount;delete fireworkLayer.dataset.iconNames;delete fireworkLayer.dataset.word;delete fireworkLayer.dataset.celebrationCues;delete fireworkLayer.dataset.celebrationSparks;delete fireworkLayer.dataset.celebrationKinds;
  if(fwCtx){fwCtx.setTransform(fwDpr,0,0,fwDpr,0,0);fwCtx.clearRect(0,0,fwW,fwH)}
 }
 function startFireworks(mode){
@@ -785,7 +832,7 @@ function paintShowAt(seek=false){
   if(seek&&fwAmbient){
    const from=fwMode==="celebration"?Math.max(0,elapsed-4):0;
    if(fwMode==="celebration"){ambientCue=celebrationCues.findIndex(q=>q.at>=from);if(ambientCue<0)ambientCue=celebrationCues.length;fwTime=from;}
-   for(let t=from+.06;t<elapsed;t+=.06){fwTime=t;fwAdvance(.06)}
+   fwRebuilding=true;try{for(let t=from+.06;t<elapsed;t+=.06){fwTime=t;fwAdvance(.06)}}finally{fwRebuilding=false}
   }
   renderFireworksAt(elapsed);
  }
