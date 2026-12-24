@@ -259,6 +259,7 @@ function installVillage(){
   if(d.method==="cottage-hero"){cottageHero.hidden=!(d.visible===true&&state.view==="village");if(!cottageHero.hidden)cottageHero.querySelector('#cottageHeading').textContent=typeof d.name==='string'&&d.name?d.name:'My Cottage';return;}
   if(d.method==="edit-elf"){if(state.view==="village"&&!avatarDialog.open)openAvatarEditor();return;}if(d.method==="exit"){if(state.view==="village")show("home");return;}
   if(d.method==="open-newspaper"){if(state.view==="village")newspaper?.open();return;}
+  if(d.method==="open-arcade"){if(elfingtonWorldActive()&&state.view==="village"&&activeVillageTab==="village"&&!host.hidden)show("events");return;}
   if(d.method==="open-event"){if(state.view!=="village")return;const b=document.querySelector("#workshopNewspaper .clubhouse-play");if(b&&!b.disabled&&String(b.dataset.event)===String(d.args?.day)){newspaper?.close();b.click();}return;}
   if(typeof d.id!=="string"||d.id.length>100)return;
   const reply=(ok,data)=>{if(frame===target&&owner===id&&winterCurrent(id))target.contentWindow.postMessage({type:"elf-village-reply",id:d.id,ok,...data},location.origin);};
