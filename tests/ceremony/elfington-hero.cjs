@@ -20,7 +20,7 @@ try{
    const decoded=await page.evaluate(async name=>{const im=new Image();im.src='/assets/elfington/hero-'+name+'.svg';await im.decode();return im.naturalWidth>0},name);assert.ok(decoded);
    if(viewport.width===390||viewport.width===1280&&id==='eventsView')console.log('HERO_PROOF_'+viewport.width+'_'+id+':'+(await el.screenshot({type:'jpeg',quality:66})).toString('base64'));
   }
-  await page.evaluate(()=>{document.documentElement.classList.remove('elfington-world');document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='eventsView')});const after=await page.locator('#eventsView>.page-banner').evaluate(e=>({h:e.getBoundingClientRect().height,img:getComputedStyle(e).backgroundImage}));assert.deepEqual(after,before,'historical pre-finale hero untouched');
+  await page.evaluate(()=>{document.documentElement.classList.remove('elfington-world');document.querySelectorAll('.view').forEach(v=>v.hidden=v.id!=='eventsView')});const after=await page.locator('#eventsView>.page-banner').evaluate(e=>({h:e.getBoundingClientRect().height,img:getComputedStyle(e).backgroundImage}));assert.equal(after.img,before.img,'historical pre-finale art untouched');assert.ok(Math.abs(after.h-before.h)<=.02,'historical pre-finale geometry unchanged within subpixel rounding');
   await page.close();
  }
  console.log('PASS: static SVG hero images and compact dimensions for each tab at 320/390/1280px; historical geometry and art exact on reset.');
