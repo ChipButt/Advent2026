@@ -1,0 +1,16 @@
+name: Ceremony revised anatomy and crowd
+on:
+  push:
+    branches: [candidate/ceremony-crowd-refine-20261224]
+jobs:
+  pose:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node --check assets/elf-avatar/renderer.js && node --check assets/elf-avatar/podium.js && node --check assets/elflympics-ui/finale.source.js
+      - run: node tests/ceremony/trophy-pose.mjs
