@@ -120,3 +120,7 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView .arcade-construction {
 html.elfington-world body.elf-w3.elf-frost-ui #eventsView .arcade-construction::before {content:"";flex:1 1 0;width:100%;min-height:0;background:linear-gradient(#cbdfe5,#cbdfe5)}
 html.elfington-world body.elf-w3.elf-frost-ui #eventsView .arcade-construction::after {content:"";flex:1 1 0;width:100%;min-height:0;background:linear-gradient(180deg,#98aab2 0%,#b7c7cd 40%,#dce7ea 100%)}
 html.elfington-world body.elf-w3.elf-frost-ui #eventsView .arcade-construction-art {flex-shrink:0;max-height:min(56dvh,500px);}
+
+/* Whole-roof framing makes the 75%-up controller anchor fully visible. */
+html.elfington-world body.elf-w3.elf-frost-ui #eventsView .arcade-construction-art {aspect-ratio:985/870!important;max-height:min(62dvh,580px);height:auto!important;object-fit:contain;}
+@media(max-height:650px){html.elfington-world body.elf-w3.elf-frost-ui #eventsView .arcade-construction-art{max-height:48dvh}}

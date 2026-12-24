@@ -1,0 +1,27 @@
+name: Same static Arcade facade at phone widths
+on:
+  push:
+    branches: [candidate/elfington-village-match-20261224, candidate/elfington-tickets-20261224, candidate/final-standings-production-20261224]
+jobs:
+  browser:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/ceremony/arcade-roof-ratio.cjs
+      - run: node tests/ceremony/elfington-actual-hero-proof.cjs
+      - run: node tests/ceremony/village-arcade.cjs
+      - run: node tests/ceremony/arcade-tab.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: native-arcade-proof
+          path: |
+            /tmp/village-after-*.png
+            /tmp/village-arcade-native-*.png
+            /tmp/arcade-roadside-native-390.png
