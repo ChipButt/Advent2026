@@ -24,10 +24,10 @@ try{
  assert.ok(await page.locator('.finale-counter').isVisible());
  assert.ok(await page.evaluate(()=>window.gainEvents.some(e=>e.kind==='ramp'&&e.v===0)));
  // All medals receive a long readable hold, not a few-second flash.
- await step(4500);assert.equal(await current(),'Bronze Medal');
+ await step(4500);assert.equal(await current(),'Bronze Medal');assert.equal(await page.locator('.finale-controls.is-hidden').count(),1);
  await step(6000);assert.equal(await current(),'Bronze Medal');
- await page.locator('.finale-show-action').click();const s=await page.evaluate(()=>window.started.length);
- await step(2200);assert.equal(await current(),'Bronze Medal');assert.equal(await page.evaluate(()=>window.started.length),s);
+ await page.locator('.finale-main').tap({position:{x:8,y:8}});assert.equal(await page.locator('.finale-controls.is-hidden').count(),0);await page.locator('.finale-show-action').click();const s=await page.evaluate(()=>window.started.length);
+ await step(3200);assert.equal(await current(),'Bronze Medal');assert.equal(await page.evaluate(()=>window.started.length),s);assert.equal(await page.locator('.finale-controls.is-hidden').count(),0,'paused controls stay visible');
  await page.locator('.finale-show-action').click();assert.ok(await page.evaluate(()=>window.started.at(-1).offset)>10);
  await step(2700);assert.equal(await current(),'Silver Medal');
  await step(6800);assert.equal(await current(),'Silver Medal');
@@ -49,12 +49,34 @@ try{
  await step(2900);assert.equal(await page.locator('.finale-ending.show-title').count(),1);assert.equal(await page.locator('.finale-ending').evaluate(el=>getComputedStyle(el).opacity),'1');
  await step(3900);assert.equal(await page.locator('.finale-ending.show-title').count(),0);
  await step(3000);await page.locator('#elfFinale[open]').waitFor({state:'hidden'});
- assert.equal(await page.locator('#elfFinaleProfileEntry').innerText(),'Replay The 2026 Elflympics Closing Ceremony');await page.locator('#elfFinaleProfileEntry').click();await page.locator('.finale-next').click();await step(500);assert.equal(await current(),'Welcome, competitors!');assert.equal(await page.locator('.finale-ending').evaluate(el=>getComputedStyle(el).opacity),'0');assert.ok(await page.evaluate(()=>window.started.at(-1).offset<1));await page.locator('.finale-close').click();
+ assert.equal(await page.locator('#elfFinaleProfileEntry').innerText(),'Replay The 2026 Elflympics Closing Ceremony');await page.locator('#elfFinaleProfileEntry').click();await page.locator('.finale-next').click();await step(500);assert.equal(await current(),'Welcome, competitors!');assert.equal(await page.locator('.finale-ending').evaluate(el=>getComputedStyle(el).opacity),'0');assert.ok(await page.evaluate(()=>window.started.at(-1).offset<1));
+ // A real touch on the timeline rewinds and restarts the soundtrack at the same offset.
+ await step(17500);assert.equal(await current(),'Silver Medal');await page.locator('.finale-main').tap({position:{x:8,y:8}});
+ const slider=page.locator('.finale-scrub'),box=await slider.boundingBox();
+ await slider.tap({position:{x:8+(box.width-16)*8/96.1,y:box.height/2}});await step(250);
+ assert.equal(await current(),'Bronze Medal');assert.ok(await page.evaluate(()=>window.started.at(-1).offset>6&&window.started.at(-1).offset<10));
+ // A tap far ahead cannot skip unwatched awards. Paused scrubbing stays paused.
+ await page.locator('.finale-show-action').click();const starts=await page.evaluate(()=>window.started.length);
+ await slider.tap({position:{x:box.width-3,y:box.height/2}});assert.equal(await current(),'Silver Medal');
+ assert.ok(Number(await slider.inputValue())<20);await step(3300);assert.equal(await page.evaluate(()=>window.started.length),starts);
+ assert.equal(await page.locator('.finale-show-action').innerText(),'Play');
+ // Keyboard rewind to the start while paused.
+ await slider.focus();await slider.press('Home');assert.equal(await current(),'Welcome, competitors!');assert.equal(Number(await slider.inputValue()),0);
+ await page.locator('.finale-show-action').click();await step(650);assert.ok(await page.evaluate(()=>window.started.at(-1).offset<.1));
+ // Seek backward in the fireworks and verify the corresponding group is rebuilt.
+ await step(69000);await page.locator('.finale-main').tap({position:{x:8,y:8}});assert.equal(await layer.getAttribute('data-icon-group'),'4');
+ await slider.tap({position:{x:8+(box.width-16)*65/96.1,y:box.height/2}});await step(200);assert.equal(await layer.getAttribute('data-icon-group'),'2');
+ // Returning across the black fade resets it and restarts music without a stale overlay.
+ await step(23000);assert.equal(await page.locator('.finale-ending.to-black').count(),1);
+ await page.locator('.finale-ending').tap({position:{x:8,y:8}});
+ await slider.tap({position:{x:8+(box.width-16)*8/96.1,y:box.height/2}});await step(250);
+ assert.equal(await current(),'Bronze Medal');assert.equal(await page.locator('.finale-ending').evaluate(el=>getComputedStyle(el).opacity),'0');
+ await page.locator('.finale-close').click();
  // Final standings cup sits opposite the existing companion, in front of the elf.
  await page.evaluate(()=>{const host=document.createElement('section');host.id='fixture-final-podium';host.className='elf-podium';document.body.append(host);ElfPodium.render(host,[{player_id:'winner',position:1,display_name:'Winner',events_finished:24,total_points:2500,avatar_config:{hat:3}}],false,()=>[],()=>({species:'husky',name:'Pet'}),true);});
  const geometry=await page.locator('#fixture-final-podium .elf-podium-figure').evaluate(f=>{const r=f.getBoundingClientRect(),pet=f.querySelector('.elf-podium-companion'),t=f.querySelector('.elf-final-trophy'),elf=f.querySelector('.podium-elf-svg'),x=e=>{const b=e.getBoundingClientRect();return (b.left+b.width/2-r.left)/r.width};return {pet:x(pet),trophy:x(t),trophyLayer:+getComputedStyle(t).zIndex,elfLayer:+getComputedStyle(elf).zIndex,elfWidth:elf.getBoundingClientRect().width/r.width};});
  assert.ok(Math.abs(geometry.pet+geometry.trophy-1)<.04,JSON.stringify(geometry));assert.ok(geometry.trophyLayer>geometry.elfLayer);assert.ok(geometry.elfWidth>.95);
  assert.deepEqual(errors,[]);
- console.log('PASS: start gesture, no skip, all timed cards, pause and resumed offset, 24 icon groups, combined farewell, final hit, silent return text, automatic dismissal, no page errors.');
+ console.log('PASS: timed ceremony, tap-to-reveal, auto-hide, pause, touch rewind, watched-only seeking, keyboard rewind, resynced audio and fireworks, black reset, replay, trophies, no page errors.');
  await context.close();
 }finally{await browser.close()}

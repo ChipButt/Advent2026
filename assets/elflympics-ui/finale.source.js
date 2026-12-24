@@ -15,7 +15,7 @@ const awards=[
 const medalNames={3:"Bronze",2:"Silver",1:"Gold"};
 const logo="./assets/elflympics-logo-approved.png";
 const dialog=document.createElement("dialog");dialog.id="elfFinale";dialog.setAttribute("aria-label","Elflympics Closing Ceremony");
-dialog.innerHTML='<div class="finale-shell"><header class="finale-header"><img src="'+logo+'" alt="Elflympics 2026"><strong>Closing Ceremony</strong><button class="finale-sound" type="button" aria-label="Enable ceremony sound" aria-pressed="false">🔇</button><button class="finale-close" type="button" aria-label="Close ceremony">×</button></header><main class="finale-main"><div class="finale-arena" aria-label="Elflympics celebration arena"><div class="finale-sky" aria-hidden="true"></div><div class="finale-fireworks" aria-hidden="true"></div><div class="finale-mountains" aria-hidden="true"></div><div class="finale-forest" aria-hidden="true"></div><div class="finale-snowfield" aria-hidden="true"></div><div class="finale-stage-lights" aria-hidden="true"></div><div class="finale-stage"><section class="elf-podium finale-podium" aria-label="Medal podium" data-paused="true"></section></div><div class="finale-crowd-scroll" aria-label="Competitor crowd"><div class="finale-crowd"></div></div></div><div class="finale-announcement"><div class="finale-card"><div class="finale-copy" aria-live="polite"></div><div class="finale-support"></div></div></div></main><footer class="finale-controls"><button type="button" class="finale-back">‹ Back</button><button type="button" class="finale-show-action" hidden aria-pressed="false">Pause</button><div class="finale-track" role="progressbar" aria-label="Ceremony progress"><i></i></div><span class="finale-counter"></span><button type="button" class="finale-next">Next ›</button></footer></div>';
+dialog.innerHTML='<div class="finale-shell"><header class="finale-header"><img src="'+logo+'" alt="Elflympics 2026"><strong>Closing Ceremony</strong><button class="finale-sound" type="button" aria-label="Enable ceremony sound" aria-pressed="false">🔇</button><button class="finale-close" type="button" aria-label="Close ceremony">×</button></header><main class="finale-main"><div class="finale-arena" aria-label="Elflympics celebration arena"><div class="finale-sky" aria-hidden="true"></div><div class="finale-fireworks" aria-hidden="true"></div><div class="finale-mountains" aria-hidden="true"></div><div class="finale-forest" aria-hidden="true"></div><div class="finale-snowfield" aria-hidden="true"></div><div class="finale-stage-lights" aria-hidden="true"></div><div class="finale-stage"><section class="elf-podium finale-podium" aria-label="Medal podium" data-paused="true"></section></div><div class="finale-crowd-scroll" aria-label="Competitor crowd"><div class="finale-crowd"></div></div></div><div class="finale-announcement"><div class="finale-card"><div class="finale-copy" aria-live="polite"></div><div class="finale-support"></div></div></div></main><footer class="finale-controls"><button type="button" class="finale-back">‹ Back</button><button type="button" class="finale-show-action" hidden aria-pressed="false">Pause</button><div class="finale-track"><i aria-hidden="true"></i><input class="finale-scrub" type="range" min="0" max="96.1" step="0.01" value="0" aria-label="Ceremony timeline"></div><span class="finale-counter"></span><button type="button" class="finale-next">Next ›</button></footer></div>';
 document.body.append(dialog);
 const style=document.createElement("style");style.textContent=`
 #elfFinale{position:fixed;inset:0;margin:0!important;width:100%!important;max-width:none!important;height:100%;height:100dvh;max-height:none!important;padding:0!important;border:0!important;border-radius:0!important;color:#fff7e0;background:#0c243a;box-sizing:border-box;overflow:hidden;z-index:9999;font-family:inherit}
@@ -76,7 +76,7 @@ const style=document.createElement("style");style.textContent=`
 #elfFinale .finale-show-progress i{height:100%;width:0;display:block;background:#ffde94;will-change:width}
 #elfFinale .finale-show-status{display:block;font-size:10px;line-height:1.15;color:#b5c9d7;margin:3px 0 0}
 #elfFinale .finale-show-action{min-width:62px;padding:7px 10px;font-size:13px;white-space:nowrap;background:#15384d;border:1px solid #b9d4e066}
-#elfFinale .finale-controls.is-fireworks .finale-counter{display:none}
+
 #elfFinale .finale-controls.is-fireworks .finale-next{min-width:78px;padding-inline:10px}
 #elfFinale .finale-controls.is-fireworks{gap:6px;padding-inline:9px}
 #elfFinale .finale-fireworks[data-fallback]{background:radial-gradient(ellipse at 22% 30%,#ffd88d77,transparent 15%),radial-gradient(ellipse at 73% 23%,#87dbff66,transparent 19%),radial-gradient(ellipse at 51% 45%,#fca4b344,transparent 17%)}
@@ -141,7 +141,7 @@ style.textContent+=`
 #elfFinale .finale-main.is-closing-popup .finale-crowd-scroll .crowd-elf{animation-play-state:running!important}
 #elfFinale .finale-main.is-closing-popup .finale-card{animation:finale-popup-fade .9s ease both}
 #elfFinale .finale-main.is-finishing .finale-announcement{opacity:0;transition:opacity 1s;pointer-events:none}
-#elfFinale .finale-controls.is-finishing{opacity:0;transition:opacity 1s;pointer-events:none}
+#elfFinale .finale-controls.is-finishing{opacity:0;transition:opacity .35s;pointer-events:none}
 #elfFinale .finale-ending{position:absolute;inset:0;display:grid;place-items:center;background:#000;color:#fff;z-index:99;opacity:0;pointer-events:none;text-align:center}
 #elfFinale .finale-ending span{font-family:inherit;font-weight:700;font-size:clamp(20px,5.3vw,40px);line-height:1.3;color:#fff;padding:22px;opacity:0;transition:opacity 1.1s}
 #elfFinale .finale-ending.to-black{opacity:1;pointer-events:auto}
@@ -155,13 +155,26 @@ style.textContent+=`
 #elfFinale .finale-copy,#elfFinale .finale-support,#elfFinale .finale-main.is-popup .finale-card,#elfFinale .finale-main.is-closing-popup .finale-announcement{animation:none!important}
 #elfFinale .finale-controls{gap:14px;min-height:64px;box-sizing:border-box;padding:10px 16px;background:linear-gradient(180deg,#153449,#091e2e);border-top:1px solid #8dabbb38;box-shadow:0 -4px 18px #03142030}
 #elfFinale .finale-controls:not(.is-playing){justify-content:center}
+#elfFinale .finale-controls.is-playing{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom);z-index:101;background:linear-gradient(180deg,#142d3be8,#071926f5);backdrop-filter:blur(9px);transition:opacity .35s ease,visibility 0s linear;opacity:1;visibility:visible}
+#elfFinale .finale-controls.is-playing.is-hidden{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility 0s linear .35s}
+#elfFinale .finale-controls.is-playing.is-finishing{opacity:0;pointer-events:none}
+#elfFinale .finale-shell:has(.finale-controls.is-playing) .finale-main.is-popup .finale-card{max-height:calc(100% - 70px)}
+#elfFinale.is-paused .crowd-elf,#elfFinale.is-paused .elf-podium *{animation-play-state:paused!important}
 #elfFinale .finale-controls:not(.is-playing) .finale-track{display:none}
 #elfFinale .finale-controls .finale-next{min-width:180px;min-height:44px;padding:9px 24px;border:1px solid #ffe4a2;background:linear-gradient(180deg,#ffe9b3,#d7a24b);box-shadow:0 3px 10px #0005;color:#36270f}
 #elfFinale .finale-controls .finale-show-action{display:flex;align-items:center;justify-content:center;gap:7px;min-width:98px;min-height:42px;padding:8px 13px;border:1px solid #edd2947a;border-radius:24px;background:linear-gradient(160deg,#365669,#20394c);color:#fff3cf;font-size:14px;box-shadow:0 2px 7px #0004}
 #elfFinale .finale-show-action::before{content:"";width:12px;height:12px;flex:none;box-sizing:border-box;border-left:4px solid currentColor;border-right:4px solid currentColor;border-radius:1px}
 #elfFinale .finale-show-action[aria-pressed="true"]::before{border:0;background:currentColor;clip-path:polygon(20% 0,100% 50%,20% 100%);border-radius:0}
-#elfFinale .finale-controls .finale-track{height:5px;flex:1;min-width:32px;background:#dce7ed25;box-shadow:inset 0 1px 3px #0005}
+#elfFinale .finale-controls .finale-track{position:relative;height:44px;flex:1;min-width:44px;background:transparent;box-shadow:none;overflow:visible}
+#elfFinale .finale-track::before,#elfFinale .finale-track i{position:absolute;top:50%;left:0;transform:translateY(-50%);height:5px;border-radius:9px;pointer-events:none}
+#elfFinale .finale-track::before{content:"";width:100%;background:linear-gradient(90deg,#a1956a80 var(--watched,0%),#dce7ed25 var(--watched,0%))}
 #elfFinale .finale-controls .finale-track i{background:linear-gradient(90deg,#d8a44f,#fff0bc);border-radius:9px;transition:none}
+#elfFinale .finale-scrub{position:absolute;inset:0;appearance:none;-webkit-appearance:none;display:block;width:100%;min-width:0;height:44px;box-sizing:border-box;margin:0;padding:0;background:transparent;border:0;box-shadow:none;cursor:pointer;touch-action:none;outline:none}
+#elfFinale .finale-scrub::-webkit-slider-runnable-track{height:5px;background:transparent;border:0}
+#elfFinale .finale-scrub::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:16px;height:16px;border:1px solid #fff1cd;border-radius:50%;background:#ffdb8b;margin-top:-5.5px;box-shadow:0 1px 7px #0007}
+#elfFinale .finale-scrub::-moz-range-track{height:5px;background:transparent;border:0}
+#elfFinale .finale-scrub::-moz-range-thumb{width:14px;height:14px;border:1px solid #fff1cd;border-radius:50%;background:#ffdb8b;box-shadow:0 1px 7px #0007}
+#elfFinale .finale-scrub:focus-visible{outline:2px solid #fff1a0;outline-offset:2px;border-radius:8px}
 #elfFinale .finale-controls .finale-counter{font-variant-numeric:tabular-nums;font-size:11px;font-weight:650;color:#dbe4e9;min-width:64px;letter-spacing:.01em;text-align:right;display:block}
 #elfFinale .finale-controls .finale-counter[hidden]{display:none!important}
 #elfFinale .finale-controls button:focus-visible{outline:2px solid #fff1a0;outline-offset:3px}
@@ -175,7 +188,7 @@ style.textContent+=`
 `;
 document.head.append(style);
 const copy=dialog.querySelector(".finale-copy"),support=dialog.querySelector(".finale-support"),podium=dialog.querySelector(".finale-podium"),main=dialog.querySelector(".finale-main"),crowd=dialog.querySelector(".finale-crowd"),crowdScroll=dialog.querySelector(".finale-crowd-scroll"),forest=dialog.querySelector(".finale-forest"),fireworkLayer=dialog.querySelector(".finale-fireworks");
-const next=dialog.querySelector(".finale-next"),back=dialog.querySelector(".finale-back"),close=dialog.querySelector(".finale-close"),track=dialog.querySelector(".finale-track"),counter=dialog.querySelector(".finale-counter"),showAction=dialog.querySelector(".finale-show-action"),controls=dialog.querySelector(".finale-controls");
+const next=dialog.querySelector(".finale-next"),back=dialog.querySelector(".finale-back"),close=dialog.querySelector(".finale-close"),track=dialog.querySelector(".finale-track"),counter=dialog.querySelector(".finale-counter"),showAction=dialog.querySelector(".finale-show-action"),controls=dialog.querySelector(".finale-controls"),scrub=dialog.querySelector(".finale-scrub");
 const entry=document.createElement("button");entry.id="elfFinaleEntry";entry.type="button";entry.className="primary full";entry.hidden=true;
 const entryHost=document.querySelector("#standingsView .workshop-standing-menu")||document.querySelector("#standingsView .wrap.content");entryHost?.prepend(entry);
 // Profile entry survives the profile's dynamic re-render and is visible only
@@ -227,6 +240,21 @@ function buildScenery(){
 const SHOW_AUDIO_END=89.2,SHOW_EVENTS=61.872,SHOW_FAREWELL=77.633,SHOW_SIGNATURE=84.242,SHOW_TITLE_HIT=85.767,SHOW_BLACK=86.95,SHOW_AUDIO_FADE=86.55,SHOW_TEXT=90.0,SHOW_TEXT_OUT=93.8,SHOW_RETURN=94.95,SHOW_DONE=96.1;
 const EVENT_INTERVAL=2.542,EVENT_FLIGHT=.76,TITLE_LAUNCH=.508,TITLE_HIT=SHOW_TITLE_HIT-SHOW_SIGNATURE;
 let showStarted=false,showPaused=false,showStarting=false,showElapsed=0,showOffset=0,showPerf=0,showFrame=null,showPlan=[],showHiddenPause=false;
+let watchedUntil=0,controlsTimer=null,scrubbing=false,scrubWasPlaying=false;
+const CONTROL_IDLE=2600;
+function hideControls(){clearTimeout(controlsTimer);controlsTimer=null;if(showStarted&&!showPaused&&!scrubbing)controls.classList.add("is-hidden")}
+function revealControls(){
+ if(!showStarted||dialog.classList.contains("is-returning"))return;
+ controls.classList.remove("is-hidden");clearTimeout(controlsTimer);controlsTimer=null;
+ if(!showPaused&&!scrubbing)controlsTimer=setTimeout(hideControls,CONTROL_IDLE);
+}
+function resetControls(){
+ clearTimeout(controlsTimer);controlsTimer=null;controls.classList.remove("is-hidden");dialog.classList.remove("is-paused");watchedUntil=0;scrubbing=false;scrubWasPlaying=false;scrub.value="0";track.style.setProperty("--watched","0%");
+}
+dialog.addEventListener("pointerdown",revealControls,{passive:true});
+dialog.addEventListener("keydown",revealControls);
+controls.addEventListener("pointermove",e=>{if(e.pointerType==="mouse")revealControls()},{passive:true});
+const clockText=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0");
 const beat=t=>.35588+Math.round((t-.35588)/.5084)*.5084;
 function makeShowPlan(items){
  const pre=items.filter(x=>!["fireworks","farewell","signature"].includes(x.type));
@@ -650,7 +678,7 @@ function paint(){
   copy.innerHTML=title("Elflympics 2026","Merry Christmas!","Thank you for competing, "+(me.display_name||"elf")+". You made the North Pole a little brighter.");
   support.innerHTML='<p>Until next time, keep the Christmas spirit alive!</p>';
  }else{copy.innerHTML="";support.innerHTML=""}
- track.setAttribute("aria-valuemin","0");track.setAttribute("aria-valuemax",String(Math.round(SHOW_DONE)));counter.hidden=!showStarted;back.hidden=true;next.hidden=true;showAction.hidden=!showStarted;controls.classList.toggle("is-playing",showStarted);
+ counter.hidden=!showStarted;back.hidden=true;next.hidden=true;showAction.hidden=!showStarted;controls.classList.toggle("is-playing",showStarted);
  main.scrollTop=0;
  if(s.type==="fireworks")startFireworks("events");else if(closingPopup)startFireworks("ambient");else if(s.type==="signature")startFireworks("signature");
 }
@@ -660,46 +688,82 @@ function showNow(){
  return musicSource&&fwAudio?.state==="running"?Math.max(showElapsed,musicOffset+fwAudio.currentTime-musicStarted):Math.max(showElapsed,wall);
 }
 function showSchedule(){if(showStarted&&!showPaused&&!document.hidden&&dialog.open&&showFrame===null)showFrame=requestAnimationFrame(showTick)}
-function showTick(){
- showFrame=null;if(!showStarted||showPaused||!dialog.open||document.hidden)return;
- showElapsed=showNow();
+function paintShowAt(seek=false){
  let target=0;for(let i=1;i<showPlan.length&&showElapsed>=showPlan[i].start;i++)target=i;
- if(target!==index){index=target;paint()}
+ if(target!==index||seek){index=target;paint()}
  const start=showPlan[index].start,end=showPlan[index+1]?.start??SHOW_BLACK,alpha=showElapsed===0?0:Math.min(1,(showElapsed-start)/.52,Math.max(0,(end-showElapsed)/.52));
  const opacity=fwMotion?.matches?"1":String(Math.max(0,alpha));copy.style.opacity=opacity;support.style.opacity=opacity;
  if(slides[index].type==="award"||slides[index].type==="personal"||slides[index].type==="farewell")main.querySelector(".finale-announcement").style.opacity=opacity;
  else main.querySelector(".finale-announcement").style.opacity="1";
- if(fwRunning&&showElapsed<SHOW_AUDIO_END)renderFireworksAt(showElapsed-start);
- track.setAttribute("aria-valuenow",String(Math.min(Math.round(SHOW_DONE),Math.round(showElapsed))));track.firstElementChild.style.width=Math.min(100,showElapsed/SHOW_DONE*100)+"%";
- const elapsed=Math.min(Math.round(SHOW_DONE),Math.floor(showElapsed));counter.textContent=Math.floor(elapsed/60)+":"+String(elapsed%60).padStart(2,"0")+" / 1:36";
- if(showElapsed>=SHOW_BLACK){closingFade.classList.add("to-black");closingFade.style.opacity=String(Math.min(1,(showElapsed-SHOW_BLACK)/(SHOW_AUDIO_END-SHOW_BLACK)));controls.classList.add("is-finishing")}
- if(showElapsed>=SHOW_AUDIO_END&&!ending){ending=true;musicPause();stopFireworks()}
- if(showElapsed>=SHOW_TEXT&&showElapsed<SHOW_TEXT_OUT)closingFade.classList.add("show-title");else closingFade.classList.remove("show-title");
- if(showElapsed>=SHOW_RETURN&&!dialog.classList.contains("is-returning")){mark();if(isolated){window.ElfSetFinalPreviewMedals?.(payload.medals);window.ElfFinalStandingsPreview?.()}if(typeof show==="function")show("standings");dialog.classList.add("is-returning")}
+ if(fwRunning&&showElapsed<SHOW_AUDIO_END){
+  const elapsed=showElapsed-start;
+  // Seek recreates the handful of ambient rockets at their true ages.
+  // While paused the cue handlers consume past cues without playing them.
+  if(seek&&fwAmbient){for(let t=.06;t<elapsed;t+=.06){fwTime=t;fwAdvance(.06)}}
+  renderFireworksAt(elapsed);
+ }
+ const elapsed=Math.min(SHOW_DONE,showElapsed);
+ if(!scrubbing)scrub.value=String(elapsed);
+ track.firstElementChild.style.width=Math.min(100,elapsed/SHOW_DONE*100)+"%";
+ track.style.setProperty("--watched",Math.min(100,watchedUntil/SHOW_DONE*100)+"%");
+ scrub.setAttribute("aria-valuetext",clockText(elapsed)+" of "+clockText(SHOW_DONE));
+ counter.textContent=clockText(elapsed)+" / "+clockText(SHOW_DONE);
+ const black=elapsed>=SHOW_BLACK;
+ closingFade.classList.toggle("to-black",black);
+ closingFade.style.opacity=black?String(Math.min(1,(elapsed-SHOW_BLACK)/(SHOW_AUDIO_END-SHOW_BLACK))):"0";
+ if(elapsed>=SHOW_AUDIO_END&&(!ending||seek)){ending=true;musicPause();stopFireworks()}else if(elapsed<SHOW_AUDIO_END)ending=false;
+ closingFade.classList.toggle("show-title",elapsed>=SHOW_TEXT&&elapsed<SHOW_TEXT_OUT);
+}
+function showTick(){
+ showFrame=null;if(!showStarted||showPaused||!dialog.open||document.hidden)return;
+ const wasBlack=showElapsed>=SHOW_BLACK;showElapsed=showNow();watchedUntil=Math.max(watchedUntil,Math.min(showElapsed,SHOW_RETURN-.05));paintShowAt();
+ if(!wasBlack&&showElapsed>=SHOW_BLACK)hideControls();
+ if(showElapsed>=SHOW_RETURN&&!dialog.classList.contains("is-returning")){controls.classList.add("is-finishing");mark();if(isolated){window.ElfSetFinalPreviewMedals?.(payload.medals);window.ElfFinalStandingsPreview?.()}if(typeof show==="function")show("standings");dialog.classList.add("is-returning")}
  if(showElapsed>=SHOW_DONE){dismiss();return}
  showSchedule();
 }
 function showPause(auto=false){
- if(!showStarted||showPaused||ending&&!auto)return;showElapsed=showNow();showOffset=showElapsed;showPaused=true;showHiddenPause=auto;
- if(showFrame!==null)cancelAnimationFrame(showFrame);showFrame=null;musicPause();fwSilence();showAction.textContent="Resume";showAction.setAttribute("aria-pressed","true");
+ if(!showStarted||showPaused||dialog.classList.contains("is-returning"))return;showElapsed=showNow();watchedUntil=Math.max(watchedUntil,Math.min(showElapsed,SHOW_RETURN-.05));showOffset=showElapsed;showPaused=true;showHiddenPause=auto;dialog.classList.add("is-paused");
+ if(showFrame!==null)cancelAnimationFrame(showFrame);showFrame=null;musicPause();fwSilence();showAction.textContent="Play";showAction.setAttribute("aria-pressed","true");revealControls();
 }
 function showResume(){
- if(!showStarted||!showPaused||ending&&!showHiddenPause)return;showPaused=false;showHiddenPause=false;showOffset=showElapsed;showPerf=performance.now();fwAudioUnlock();musicPlay();showAction.textContent="Pause";showAction.setAttribute("aria-pressed","false");scheduleMixFade();showSchedule();
+ if(!showStarted||!showPaused||dialog.classList.contains("is-returning"))return;showPaused=false;showHiddenPause=false;dialog.classList.remove("is-paused");showOffset=showElapsed;showPerf=performance.now();fwAudioUnlock();musicPlay();showAction.textContent="Pause";showAction.setAttribute("aria-pressed","false");scheduleMixFade();revealControls();showSchedule();
 }
 async function beginShow(){
  if(showStarted||showStarting||!dialog.open)return;
  showStarting=true;next.disabled=true;next.textContent="Preparing…";const requestOwner=owner;fwAudioUnlock();
  await Promise.race([Promise.allSettled([musicLoad,fwAudioLoad]),new Promise(r=>setTimeout(r,4500))]);
  if(!dialog.open||owner!==requestOwner){showStarting=false;return}
- showStarting=false;showPlan=makeShowPlan(slides);slides=showPlan;index=0;showElapsed=0;showOffset=0;showPerf=performance.now();showStarted=true;showPaused=false;ending=false;next.hidden=true;next.disabled=false;close.hidden=false;showAction.hidden=false;showAction.textContent="Pause";showAction.setAttribute("aria-pressed","false");paint();scheduleMixFade();musicPlay();showSchedule();
+ showStarting=false;showPlan=makeShowPlan(slides);slides=showPlan;index=0;showElapsed=0;showOffset=0;showPerf=performance.now();showStarted=true;showPaused=false;ending=false;resetControls();next.hidden=true;next.disabled=false;close.hidden=false;showAction.hidden=false;showAction.textContent="Pause";showAction.setAttribute("aria-pressed","false");paint();scheduleMixFade();musicPlay();revealControls();showSchedule();
 }
 showAction.onclick=()=>showPaused?showResume():showPause();
+function beginScrub(){
+ if(!showStarted||scrubbing||dialog.classList.contains("is-returning"))return;
+ scrubWasPlaying=!showPaused;scrubbing=true;
+ if(scrubWasPlaying)showPause();else revealControls();
+}
+function seekTo(value){
+ if(!showStarted||dialog.classList.contains("is-returning"))return;
+ const t=Math.max(0,Math.min(watchedUntil,Number(value)||0));
+ showElapsed=t;showOffset=t;showPerf=performance.now();musicPause();fwSilence();
+ scrub.value=String(t);controls.classList.remove("is-finishing");paintShowAt(true);
+}
+function finishScrub(){
+ if(!scrubbing)return;const resume=scrubWasPlaying;scrubbing=false;scrubWasPlaying=false;
+ if(resume&&!document.hidden)showResume();else revealControls();
+}
+scrub.addEventListener("pointerdown",beginScrub);
+scrub.addEventListener("input",()=>{const requested=Number(scrub.value);beginScrub();seekTo(requested)});
+scrub.addEventListener("change",finishScrub);
+window.addEventListener("pointerup",finishScrub);
+window.addEventListener("pointercancel",finishScrub);
+scrub.addEventListener("blur",finishScrub);
 function fireworksVisibility(){if(document.hidden)showPause(true);else if(showHiddenPause)showResume()}
 function dismiss(){
  if(dialog.open)dialog.close();
 }
 dialog.addEventListener("close",()=>{
- if(showFrame!==null)cancelAnimationFrame(showFrame);showFrame=null;
+ if(showFrame!==null)cancelAnimationFrame(showFrame);showFrame=null;resetControls();
  showStarted=false;showPaused=false;showStarting=false;showHiddenPause=false;showElapsed=0;showOffset=0;showPlan=[];
  stopFireworks();musicPause(true);resetMixFade();ending=false;closingFade.className="finale-ending";closingFade.style.opacity="0";dialog.classList.remove("is-returning");main.classList.remove("is-fireworks","is-finishing","is-closing-popup","is-signature");controls.classList.remove("is-fireworks","is-finishing","is-playing");
  copy.style.opacity="1";support.style.opacity="1";main.querySelector(".finale-announcement").style.opacity="1";close.disabled=false;close.hidden=false;next.disabled=false;next.hidden=false;back.hidden=true;showAction.hidden=true;
