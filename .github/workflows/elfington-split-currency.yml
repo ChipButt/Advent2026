@@ -1,7 +1,7 @@
 name: Elfington split currency regression
 on:
   push:
-    branches: [candidate/elfington-ammo-20261224, candidate/elfington-tickets-20261224, candidate/final-standings-production-20261224]
+    branches: [candidate/elfington-ammo-20261224, candidate/elfington-tickets-20261224, candidate/final-standings-production-20261224, candidate/elfington-refund-report-20261224]
 permissions:
   contents: read
 jobs:
@@ -35,6 +35,11 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261224090000_elfington_separate_snowballs.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261224090000_elfington_separate_snowballs.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-ammo-regression.sql
+      - name: Apply additive refund reporting migration and test real expiry
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261224090500_elfington_refund_report.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261224090500_elfington_refund_report.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-refund-report-regression.sql
       - name: Race two identical purchases
         run: |
           cat > /tmp/race.sql <<'SQL'
