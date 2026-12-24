@@ -154,7 +154,7 @@ $$;
 create function elf_arcade_private.word_step(s jsonb,a jsonb) returns jsonb language plpgsql security definer set search_path='' as $$
 declare k text:=a->>'type';b jsonb:=s->'board';rack jsonb:=s->'rack';bag jsonb:=s->'bag';
  p jsonb;pending jsonb:='{}';ids int[]:='{}';slots int[]:='{}';i int;j int;cell int;slot int;
- raw text;l text;direction int;line int[];lines jsonb:='[]';item jsonb;word text;words jsonb:='[]';mv int;sumv int;mult int;bonus text;
+ raw text;l text;direction int;line int[];lines jsonb:='[]';item jsonb;v_word text;words jsonb:='[]';mv int;sumv int;mult int;bonus text;
  points int:=0;connected boolean:=false;turns int:=(s->>'turns_left')::int-1;
 begin
  if s->>'phase'<>'battle' or turns<0 then raise exception 'Word challenge has ended';end if;
@@ -182,15 +182,15 @@ begin
   if jsonb_array_length(lines)=0 then raise exception 'Make a word of at least two letters';end if;
   if s->'board'='{}'::jsonb and not pending ? '112' then raise exception 'Cover the centre square';end if;
   for item in select value from jsonb_array_elements(lines) loop
-   word:='';sumv:=0;mult:=1;
+   v_word:='';sumv:=0;mult:=1;
    for p in select value from jsonb_array_elements(item) loop
-    i:=p::text::int;word:=word||(b->i::text->>'l');mv:=elf_arcade_private.letter_points(b->i::text->>'raw');
+    i:=p::text::int;v_word:=v_word||(b->i::text->>'l');mv:=elf_arcade_private.letter_points(b->i::text->>'raw');
     if not pending ? i::text then connected:=true;bonus:='';else bonus:=elf_arcade_private.word_bonus(i);end if;
     sumv:=sumv+mv*case bonus when 'DL' then 2 when 'TL' then 3 else 1 end;
     mult:=mult*case bonus when 'DW' then 2 when 'TW' then 3 else 1 end;
    end loop;
-   if not exists(select 1 from elf_arcade_private.word_dictionary wd where wd.word=word_step.word) then raise exception 'Not in the ranked word list: %',word;end if;
-   points:=points+sumv*mult;words:=words||to_jsonb(word);
+   if not exists(select 1 from elf_arcade_private.word_dictionary wd where wd.word=v_word) then raise exception 'Not in the ranked word list: %',v_word;end if;
+   points:=points+sumv*mult;words:=words||to_jsonb(v_word);
   end loop;
   if s->'board'<>'{}'::jsonb and not connected then raise exception 'Connect to an existing word';end if;
   if cardinality(ids)=7 then points:=points+50;end if;

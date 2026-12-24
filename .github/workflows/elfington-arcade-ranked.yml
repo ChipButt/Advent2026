@@ -72,3 +72,4 @@ jobs:
       - run: npm install --no-save --package-lock=false playwright
       - run: npx playwright install --with-deps chromium webkit
       - run: node tests/arcade/ranked-native-adapters.mjs
+      - run: node tests/arcade/ranked-action-adapters.mjs
