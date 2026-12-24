@@ -13,6 +13,13 @@ jobs:
           node-version: 22
       - run: npm install --no-save playwright three@0.170.0
       - run: npx playwright install --with-deps chromium
+      - name: Materialize existing deployed companion models for the read-only fixture
+        run: |
+          cd assets/companion-rig
+          curl -fsSL --retry 2 --max-time 30 https://elflympics-workshop-2026.pages.dev/assets/companion-rig/fox.glb -o fox.glb
+          curl -fsSL --retry 2 --max-time 30 https://elflympics-workshop-2026.pages.dev/assets/companion-rig/owl.glb -o owl.glb
+          echo "c354baaca72ca165ae96f6912f3d4f66a616c9972d0f02b5db99fc158448065e  fox.glb" | sha256sum -c
+          echo "0a376f022b7918095b040c93eb0363164563695be97d7e446fa3c40d9fd38da5  owl.glb" | sha256sum -c
       - run: node tests/ceremony/shop-ticket-visual.cjs
       - uses: actions/upload-artifact@v4
         if: always()
