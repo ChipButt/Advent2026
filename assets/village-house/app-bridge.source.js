@@ -306,11 +306,73 @@ function installVillage(){
    giftNotice.close();giftNoticeRows=[];void refreshVillageGifts();}catch(e){p.textContent=e.message;b.disabled=false;}};
   }catch(e){/* A failed poll never consumes or acknowledges a gift. */}finally{giftRefreshBusy=false;}
  }
+ // Finale clothing is already owned by the entitled player; this is only a
+ // presentation receipt, never a gift row or a client-side ownership grant.
+ const earnedClothingItems=[
+  {key:"clothing:hat:10:5",title:"2026 commemorative beanie",field:"hat",config:{hat:10,hatColor:5}},
+  {key:"clothing:outerwear:2:4",title:"Gold champion jacket",field:"outerwear",config:{outerwear:2,outerColor:4}},
+  {key:"clothing:outerwear:3:6",title:"Silver champion jacket",field:"outerwear",config:{outerwear:3,outerColor:6}},
+  {key:"clothing:outerwear:4:1",title:"Bronze champion jacket",field:"outerwear",config:{outerwear:4,outerColor:1}}
+ ];
+ let earnedNotice=null,earnedOwner=null,earnedBusy=false,earnedFlying=null;
+ const earnedInventory=new Map(),earnedReceiptMemory=new Set();
+ const earnedReceiptKey=(id,key)=>"elfington-earned-clothing-presentation-v1:"+id+":"+key;
+ function earnedReceiptSeen(id,key){const k=earnedReceiptKey(id,key);if(earnedReceiptMemory.has(k))return true;try{return localStorage.getItem(k)==="1"}catch{return false}}
+ function markEarnedReceipt(id,key){const k=earnedReceiptKey(id,key);earnedReceiptMemory.add(k);try{localStorage.setItem(k,"1")}catch{}}
+ function earnedClothingTarget(id){
+  if(activeVillageTab==="home"&&state.view==="village"&&frame&&owner===id&&!host.hidden&&!cottageHero.hidden){
+   try{const art=frame.contentDocument?.querySelector('#garden [data-zone="elf"] .podium-elf-svg')||frame.contentDocument?.querySelector('#garden [data-zone="elf"]'),a=art?.getBoundingClientRect(),f=frame.getBoundingClientRect();
+    if(a?.width>0&&a.height>0&&a.left>=0&&a.right<=frame.clientWidth+1&&a.top>=0&&a.bottom<=frame.clientHeight+1&&f.width>0&&f.height>0){const sx=f.width/frame.clientWidth,sy=f.height/frame.clientHeight;return{x:f.left+a.left*sx,y:f.top+a.top*sy,width:a.width*sx,height:a.height*sy,kind:"elf"}}
+   }catch{}
+  }
+  const target=nav.querySelector('[data-nav="home"] .nav-mark')||nav.querySelector('[data-nav="home"]'),r=target?.getBoundingClientRect();return r?.width>0?{x:r.x,y:r.y,width:r.width,height:r.height,kind:"cottage-tab"}:null;
+ }
+ function closeEarnedNotice(){if(earnedFlying){earnedFlying.cancel();earnedFlying=null}if(earnedNotice?.open)earnedNotice.close();earnedNotice?.classList.remove("gift-flight");if(earnedNotice)delete earnedNotice.dataset.destination;earnedNotice?.replaceChildren();earnedOwner=null;}
+ async function collectEarnedClothing(id,item,art,card){
+  if(!earnedNotice?.open||earnedOwner!==id||!winterCurrent(id)||!elfingtonWorldActive()||earnedFlying)return;
+  // The player has explicitly collected this already-owned item; record the
+  // presentation receipt before the decorative animation.
+  markEarnedReceipt(id,item.key);const a=art.getBoundingClientRect(),z=earnedClothingTarget(id),reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if(z&&a.width&&a.height&&!reduce&&art.animate){
+   const dx=z.x+z.width/2-a.x-a.width/2,dy=z.y+z.height/2-a.y-a.height/2,scale=Math.min(.45,z.width/a.width,z.height/a.height)*.85;
+   art.classList.add("village-gift-flying");art.style.cssText="left:"+a.x+"px;top:"+a.y+"px;width:"+a.width+"px;height:"+a.height+"px";
+   earnedNotice.append(art);card.hidden=true;card.style.display="none";earnedNotice.classList.add("gift-flight");
+   earnedNotice.dataset.destination=z.kind;
+   const motion=art.animate([{transform:"translate(0,0) scale(1)",opacity:1},{transform:"translate("+dx*.14+"px,"+dy*.14+"px) scale(.92)",opacity:1,offset:.24},{transform:"translate("+dx+"px,"+dy+"px) scale("+scale+")",opacity:.2}],{duration:800,easing:"cubic-bezier(.3,0,.6,1)",fill:"forwards"});earnedFlying=motion;
+   try{await motion.finished}catch{}finally{if(earnedFlying===motion)earnedFlying=null;}
+  }
+  if(earnedOwner===id){closeEarnedNotice();setTimeout(()=>void refreshEarnedClothing(),250);}
+ }
+ async function refreshEarnedClothing(){
+  const id=state.session?.user?.id;
+  if(earnedNotice?.open){if(!winterCurrent(earnedOwner)||!elfingtonWorldActive())closeEarnedNotice();return}
+  if(earnedBusy||!transitionSafe(id)||!window.ElfAvatar?.clothingItem)return;
+  if(earnedClothingItems.every(item=>earnedReceiptSeen(id,item.key)))return;
+  earnedBusy=true;
+  try{
+   let inventory=earnedInventory.get(id);
+   if(!inventory){const response=await api("rpc/elf_village_shop",{method:"POST",body:{},expectedOwner:id});if(!winterCurrent(id)||!response?.inventory||typeof response.inventory!=="object")return;inventory=response.inventory;earnedInventory.set(id,inventory);}
+   if(!transitionSafe(id))return;
+   const item=earnedClothingItems.find(item=>Number.isSafeInteger(inventory[item.key])&&inventory[item.key]>0&&!earnedReceiptSeen(id,item.key));
+   if(!item)return;
+   if(!earnedNotice){earnedNotice=document.createElement("dialog");earnedNotice.id="elfingtonEarnedClothing";earnedNotice.className="village-gift-notice";earnedNotice.setAttribute("aria-label","Your Elflympics commemorative award");earnedNotice.addEventListener("cancel",e=>{e.preventDefault();});document.body.append(earnedNotice);}
+   const card=document.createElement("div");card.className="village-gift-card earned-clothing-card";
+   const title=document.createElement("h2");title.textContent="You’ve earned a reward!";card.append(title);
+   const art=document.createElement("div");art.className="earned-clothing-art";art.innerHTML=window.ElfAvatar.clothingItem({...window.ElfAvatar.defaults(),...item.config},item.field);art.setAttribute("aria-hidden","true");card.append(art);
+   const name=document.createElement("p");name.textContent=item.title;card.append(name);
+   const b=document.createElement("button");b.type="button";b.textContent="Collect";b.className="primary";card.append(b);
+   earnedNotice.replaceChildren(card);earnedOwner=id;earnedNotice.showModal();
+   b.onclick=()=>{if(b.disabled)return;b.disabled=true;void collectEarnedClothing(id,item,art,card);};
+   if(!matchMedia("(prefers-reduced-motion: reduce)").matches)art.animate([{transform:"scale(.78)",opacity:0},{transform:"scale(1.04)",opacity:1,offset:.7},{transform:"scale(1)",opacity:1}],{duration:420,easing:"ease-out"});
+  }catch{/* The server inventory remains authoritative; retry a failed read later. */}finally{earnedBusy=false;}
+ }
+ const earnedClothingStyle=document.createElement("style");earnedClothingStyle.textContent=".earned-clothing-card .earned-clothing-art{width:min(210px,62vw);height:164px;display:grid;place-items:center;filter:drop-shadow(0 0 12px #f5cc7c65)}.earned-clothing-art svg{width:100%;height:100%;overflow:visible}.earned-clothing-card p{font-weight:700;font-size:17px!important}.earned-clothing-card .primary{min-height:44px}.earned-clothing-art.village-gift-flying{display:grid;place-items:center}.earned-clothing-art.village-gift-flying svg{width:100%;height:100%}";document.head.append(earnedClothingStyle);
+ document.addEventListener("close",()=>setTimeout(()=>void refreshEarnedClothing(),450),true);
  // One foreground poll per signed-in client, with jitter to avoid simultaneous bursts.
  let giftPollTimer=0;
  function scheduleGiftPoll(delay=7000+Math.random()*3000){
   clearTimeout(giftPollTimer);giftPollTimer=0;if(document.hidden)return;
-  giftPollTimer=setTimeout(async()=>{giftPollTimer=0;try{await refreshVillageGifts();await refreshVillageThanks();}finally{scheduleGiftPoll();}},delay);
+  giftPollTimer=setTimeout(async()=>{giftPollTimer=0;try{await refreshEarnedClothing();await refreshVillageGifts();await refreshVillageThanks();}finally{scheduleGiftPoll();}},delay);
  }
  scheduleGiftPoll(1000+Math.random()*2000);
  document.addEventListener("visibilitychange",()=>scheduleGiftPoll(document.hidden?0:Math.random()*500));
@@ -323,7 +385,7 @@ function installVillage(){
 
  const oldMain=eventRewardMain;eventRewardMain=function(){return state.view==="village"||oldMain();};
  const oldLoad=loadPlayer;loadPlayer=async function(...args){const result=await oldLoad.apply(this,args);const id=state.session?.user?.id;if(winterCurrent(id)&&introCompleteFor(state.session.user)&&state.view==="home"){autoOwner=id;show("home");}return result;};
- const oldAuth=updateAuthUI;updateAuthUI=function(...args){const previewOwnerBefore=finalPreviewMedalsOwner;finalPreviewActive();if(previewOwnerBefore!==finalPreviewMedalsOwner){calendarRevision="";if(isolatedFinalPreview)paintElfingtonBrand();}if(frame&&!winterCurrent(owner)){closeVillage();originalShow("home");}if(!winterCurrent(thanksOwner))thanksNotice?.close();if(!state.session)autoOwner=null;const startup=$("cottageStartup");if(startup)startup.textContent=state.session||familyDevice?"Opening your cottage…":"Sign in to open your cottage.";return oldAuth.apply(this,args);};
+ const oldAuth=updateAuthUI;updateAuthUI=function(...args){const previewOwnerBefore=finalPreviewMedalsOwner;finalPreviewActive();if(previewOwnerBefore!==finalPreviewMedalsOwner){calendarRevision="";if(isolatedFinalPreview)paintElfingtonBrand();}if(frame&&!winterCurrent(owner)){closeVillage();originalShow("home");}if(!winterCurrent(thanksOwner))thanksNotice?.close();if(earnedNotice?.open&&!winterCurrent(earnedOwner))closeEarnedNotice();if(!state.session)autoOwner=null;const startup=$("cottageStartup");if(startup)startup.textContent=state.session||familyDevice?"Opening your cottage…":"Sign in to open your cottage.";return oldAuth.apply(this,args);};
  window.addEventListener("message",async e=>{
   const target=frame,d=e.data,id=owner;if(!target||e.source!==target.contentWindow||e.origin!==location.origin||!winterCurrent(id)||d?.type!=="elf-village-request")return;
   if(d.method==="cottage-hero"){cottageHero.hidden=!(d.visible===true&&state.view==="village");if(!cottageHero.hidden)cottageHero.querySelector('#cottageHeading').textContent=typeof d.name==='string'&&d.name?d.name:'My Cottage';return;}
