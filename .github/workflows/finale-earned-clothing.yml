@@ -1,0 +1,64 @@
+name: Finale earned clothing regression
+on:
+  push:
+    branches: [candidate/finale-earned-clothing-20261224]
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: fixture-only
+          POSTGRES_DB: fixture
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: fixture-only
+      PGDATABASE: fixture
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply exact fixture and migration twice
+        run: |
+          psql -v ON_ERROR_STOP=1 -f tests/sql/finale-clothing-setup.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261224200500_finale_earned_clothing.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261224200500_finale_earned_clothing.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/finale-clothing-regression.sql
+      - name: Concurrent first global grant
+        run: |
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          CREATE OR REPLACE FUNCTION elf_village_private.finale_clothing_cutover() RETURNS boolean LANGUAGE sql STABLE SET search_path='' AS $$SELECT true$$;
+          SQL
+          cat >/tmp/first.sql <<'SQL'
+          set role authenticated;
+          select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false),set_config('request.jwt.claim.session_id','10000000-0000-0000-0000-000000000001',false);
+          select public.elf_village_shop()->'earnedClothing';
+          SQL
+          cat >/tmp/second.sql <<'SQL'
+          set role authenticated;
+          select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000003',false),set_config('request.jwt.claim.session_id','10000000-0000-0000-0000-000000000003',false);
+          select public.elf_village_shop()->'earnedClothing';
+          SQL
+          psql -v ON_ERROR_STOP=1 -f /tmp/first.sql & p1=$!
+          psql -v ON_ERROR_STOP=1 -f /tmp/second.sql & p2=$!
+          wait "$p1"; wait "$p2"
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$ BEGIN
+            ASSERT (SELECT count(*) FROM elf_village_private.finale_clothing_awards)=10;
+            ASSERT (SELECT count(*) FROM elf_village_private.finale_clothing_awards WHERE item='clothing:hat:10:5')=7;
+            ASSERT (SELECT distribution_mode FROM elf_village_private.finale_clothing_gate)='production';
+            ASSERT (SELECT count(distinct granted_at) FROM elf_village_private.finale_clothing_awards)=1;
+            ASSERT (SELECT sum(balance) FROM elf_admin_private.snowball_wallets)=450;
+          END $$;
+          SQL
+          echo PASS concurrent first invocation grants all eligible exactly once
