@@ -177,13 +177,13 @@ function watchHost(host){if(host.dataset.petWatched)return;host.dataset.petWatch
 window.addEventListener('resize',()=>void paintPets(),{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){activePets=[];stopPetTimer();reconcileDisplays();releaseIdleRig();}else void paintPets();});
 motionQuery?.addEventListener?.('change',()=>{stopPetTimer();void paintPets();});
-function render(host,rows,preview=false,hitLookup=null,companionLookup=null,final=false){
+function render(host,rows,preview=false,hitLookup=null,companionLookup=null,final=false,ceremony=false){
  if(!host)return;
  const ranked=(preview?demo:rows||[]).filter(r=>Number(r.events_finished)>0&&[1,2,3].includes(Number(r.position))).sort((a,b)=>Number(a.position)-Number(b.position)||String(a.player_id).localeCompare(String(b.player_id)));
  if(ranked.length&&!window.ElfAvatar?.celebration){host.hidden=true;host.replaceChildren();signatures.delete(host);removeHostEntries(host);void paintPets();return;}
  const hitsFor=r=>!preview&&typeof hitLookup==='function'?(hitLookup(r.player_id)||[]):[];
  const petFor=r=>!preview&&typeof companionLookup==='function'?safePet(companionLookup(r.player_id)):null;
- const signature=JSON.stringify([preview,final,ranked.map(r=>[r.player_id,r.position,r.display_name,r.total_points,r.total_points_display,r.avatar_config,r.team_flag?.design,hitsFor(r),petFor(r)])]);
+ const signature=JSON.stringify([preview,final,ceremony,ranked.map(r=>[r.player_id,r.position,r.display_name,r.total_points,r.total_points_display,r.avatar_config,r.team_flag?.design,hitsFor(r),petFor(r)])]);
  host.hidden=false;host.dataset.final=String(final);if(signatures.get(host)===signature)return;signatures.set(host,signature);
  const uid=++stageSerial,entries=[];
  let html='<h2 class="elf-podium-title">'+(final?(preview?'Final podium preview':'Final championship podium'):(preview?'Podium preview':'Championship podium'))+'</h2><span aria-hidden="true" class="elf-podium-spark">✦</span><span aria-hidden="true" class="elf-podium-spark">✧</span><span aria-hidden="true" class="elf-podium-spark">✦</span><div class="elf-podium-stage">';
@@ -195,7 +195,7 @@ function render(host,rows,preview=false,hitLookup=null,companionLookup=null,fina
    // Scale from the real species and saved size. The canvas has a square
    // transparent backing, grounded at the same deck as the elf.
    const scale=pet?petScale(pet):0,elfFraction=pet?visibleElfFraction(r.avatar_config,r.team_flag):1,layout=pet?pairLayout(scale,1,elfFraction):null;
-   html+='<figure class="elf-podium-figure'+(pet?' has-companion':'')+'" style="--podium-delay:-'+(rank*1.23+i*.87).toFixed(2)+'s'+(layout?';--podium-pet-height:'+(layout.height*100).toFixed(1)+'%;--podium-pair-scale:'+layout.fit+';--podium-elf-x:'+(layout.elfX*100)+'%;--podium-pet-x:'+(layout.petX*100)+'%':'')+'"><figcaption title="'+safe(r.display_name)+'">'+safe(r.display_name)+'</figcaption>'+ElfAvatar.celebration(r.avatar_config,r.team_flag,rank+i,hitsFor(r));
+   html+='<figure class="elf-podium-figure'+(pet?' has-companion':'')+'" style="--podium-delay:-'+(rank*1.23+i*.87).toFixed(2)+'s'+(layout?';--podium-pet-height:'+(layout.height*100).toFixed(1)+'%;--podium-pair-scale:'+layout.fit+';--podium-elf-x:'+(layout.elfX*100)+'%;--podium-pet-x:'+(layout.petX*100)+'%':'')+'"><figcaption title="'+safe(r.display_name)+'">'+safe(r.display_name)+'</figcaption>'+ElfAvatar.celebration(r.avatar_config,r.team_flag,rank+i,hitsFor(r),ceremony?rank:0);
    if(pet){html+='<img class="elf-podium-companion podium-native-image" width="384" height="384" alt="" data-podium-pet="'+index+'" role="img" aria-label="'+safe(pet.name||pet.species)+'">';entries.push({playerId:String(r.player_id),spec:pet.species,appearance:pet.appearance||{},snowHits:pet.snowHits||[],asleep:false,podium:true,ratio:scale,elfFraction,rect:null,phase:rank*.57+i*.82});}
    if(final)html+=trophyArt(rank,uid+'-'+rank+'-'+i);
    html+='</figure>';
@@ -204,7 +204,59 @@ function render(host,rows,preview=false,hitLookup=null,companionLookup=null,fina
   html+='</div><div class="elf-podium-tier">'+tierArt(rank,ordinal,group.length?String(group[0].total_points_display??group[0].total_points).replace(/^(-?\d+)/,digits=>digits.replace(/\B(?=(\d{3})+(?!\d))/g,",")):null,uid)+'</div></section>';
  }
  const previous=companionEntries.get(host)||[];
- host.innerHTML=html+'</div>';const canvases=host.querySelectorAll('[data-podium-pet]');for(const c of canvases){const entry=entries[Number(c.dataset.podiumPet)];if(entry){entry.canvas=c;const old=previous.find(e=>e.cache&&petKey(e)===petKey(entry));if(old)entry.cache=old.cache;}}companionEntries.set(host,entries.filter(e=>e.canvas));releaseUnusedCaches(previous);watchHost(host);void paintPets();
+ host.innerHTML=html+'</div>';ceremonyCache.delete(host);const canvases=host.querySelectorAll('[data-podium-pet]');for(const c of canvases){const entry=entries[Number(c.dataset.podiumPet)];if(entry){entry.canvas=c;const old=previous.find(e=>e.cache&&petKey(e)===petKey(entry));if(old)entry.cache=old.cache;}}companionEntries.set(host,entries.filter(e=>e.canvas));releaseUnusedCaches(previous);watchHost(host);void paintPets();
 }
-window.ElfPodium=Object.freeze({render,previewRows:()=>demo.map(r=>({...r}))});
+
+/* Trophy pose controller for the closing ceremony. Receives the canonical
+ * music/playback time, so seeking, pausing and replay have identical poses.
+ * The cup and both grips share one rigid SVG coordinate system; both sleeves
+ * are solved to the transformed wrist endpoints (no independent float). */
+const ceremonyCache=new WeakMap();
+const mix=(a,b,t)=>a+(b-a)*t;
+const eased=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
+const point=(x,y)=>[x,y],plus=(a,b)=>[a[0]+b[0],a[1]+b[1]],mul=(a,v)=>[a[0]*v,a[1]*v],norm=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return [-dy/l,dx/l]},pt=a=>a.map(x=>x.toFixed(1)).join(' ');
+function sleeveShape(a,b,c,w0,w1,w2){
+ const n1=norm(a,b),n2=norm(b,c),n=plus(n1,n2),nl=Math.hypot(n[0],n[1])||1,nm=mul(n,1/nl),off=(q,v,w)=>plus(q,mul(v,w));
+ return 'M'+pt(off(a,n1,w0))+' Q'+pt(off(b,nm,w1))+' '+pt(off(c,n2,w2))+' L'+pt(off(c,n2,-w2))+' Q'+pt(off(b,nm,-w1))+' '+pt(off(a,n1,-w0))+'Z';
+}
+function ceremonyPose(host,starts,elapsed,reduced=false){
+ if(!host||host.hidden||!Number.isFinite(elapsed))return;
+ let cache=ceremonyCache.get(host);
+ if(!cache){cache={last:NaN,entries:[...host.querySelectorAll('.elf-ceremony-rig')].map(r=>{
+  const svg=r.closest('svg'),d=r.dataset;return {r,svg,arrivals:[...svg.querySelectorAll('.elf-ceremony-arrival')],rank:Number(d.ceremonyRank),sx:Number(d.shoulder),sy:Number(d.shoulderY),upper:Number(d.upper),fore:Number(d.fore),hem:Number(d.hem),y0:Number(d.y0),cup:r.querySelector('[data-ceremony-cup]'),trophy:r.querySelector('[data-ceremony-trophy]'),arms:[...r.querySelectorAll('[data-ceremony-arm]')].map(g=>({side:Number(g.dataset.ceremonyArm),shape:g.querySelector('[data-arm-shape]'),seam:g.querySelector('[data-arm-seam]'),short:g.querySelector('[data-arm-short]'),cuff:g.querySelector('[data-arm-cuff]')}))};
+ })};ceremonyCache.set(host,cache);}
+ // 15 Hz geometric solve: keep ceremony's existing 30 Hz audio/firework
+ // tick untouched, and do no work between equal/near-equal pose samples.
+ if(Number.isFinite(cache.last)&&Math.abs(cache.last-elapsed)<.062)return;
+ cache.last=elapsed;
+ for(const e of cache.entries){
+  const start=starts[e.rank],t=Number.isFinite(start)?elapsed-start:-1;
+  const active=t>=.65;
+  if(e.active!==active){e.active=active;e.r.style.display=active?'':'none';for(const a of e.arrivals)a.style.display=active?'none':'';e.svg.dataset.ceremonyAward=active?'awarded':'arrival';}
+  if(!active)continue;
+  // Arms receive at waist height (after the entrance), raise to chest, then
+  // lift gold overhead or gently sway silver/bronze from side to side.
+  const receive=reduced?1:eased((t-.65)/.85),hold=eased((t-1.35)/.43),lift=e.rank===1?(reduced?1:eased((t-1.75)/1.25)):0;
+  const sway=reduced?0:Math.sin((t-1.65)*Math.PI*1.05)*hold*(e.rank===1?5:25);
+  const angle=reduced?0:Math.sin((t-1.65)*Math.PI*1.05)*hold*(e.rank===1?3:10);
+  const cx=160+sway,cy=mix(mix(e.hem+49,e.sy+104,receive),Math.max(49,e.y0+53),lift)+(reduced?0:Math.cos((t-1.65)*Math.PI*2.1)*hold*2.8);
+  // A received trophy fades in at the exact grip point, in both hands.
+  e.cup.setAttribute('transform','translate('+cx.toFixed(2)+' '+cy.toFixed(2)+') rotate('+angle.toFixed(2)+')');
+  e.trophy.style.opacity=String(reduced?1:eased((t-.72)/.35));
+  const rad=angle*Math.PI/180,cs=Math.cos(rad),sn=Math.sin(rad),rotate=(x,y)=>point(cx+x*cs-y*sn,cy+x*sn+y*cs);
+  for(const arm of e.arms){
+   const side=arm.side,a=point(160+side*e.sx,e.sy),c=rotate(side*49,-42);
+   // Elbows travel OUT around the large elf head when the gold cup rises.
+   // The wrist remains geometrically attached to the corresponding hand.
+   const elbowX=160+side*mix(e.sx+19,Math.max(e.sx+48,99),lift);
+   const elbowY=mix(mix(e.sy+42,e.sy+26,receive),e.sy-91,lift);
+   const b=point(elbowX,elbowY);
+   arm.shape.setAttribute('d',sleeveShape(a,b,c,e.upper,e.upper*.81,e.fore*.85));
+   const seam=point(mix(a[0],b[0],.76),mix(a[1],b[1],.76));arm.seam.setAttribute('d','M'+pt(seam)+' Q'+pt(b)+' '+pt(point(mix(b[0],c[0],.84),mix(b[1],c[1],.84))));
+   if(arm.short){const k=point(mix(a[0],b[0],.54),mix(a[1],b[1],.54)),j=point(mix(a[0],k[0],.65),mix(a[1],k[1],.65));arm.short.setAttribute('d',sleeveShape(a,j,k,e.upper+1,e.upper+1,e.fore+2));}
+   if(arm.cuff){const k=point(mix(b[0],c[0],.83),mix(b[1],c[1],.83)),j=point(mix(k[0],c[0],.55),mix(k[1],c[1],.55));arm.cuff.setAttribute('d',sleeveShape(k,j,c,e.fore+1,e.fore+1,e.fore));}
+  }
+ }
+}
+window.ElfPodium=Object.freeze({render,ceremonyPose,previewRows:()=>demo.map(r=>({...r}))});
 })();
