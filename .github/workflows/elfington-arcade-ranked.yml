@@ -34,6 +34,9 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261224090000_elfington_separate_snowballs.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261224090500_elfington_refund_report.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000500_elfington_arcade_ranked.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000600_elfington_arcade_actions.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000610_elfington_word_dictionary_part1.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000611_elfington_word_dictionary_part2.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-regression.sql
       - name: Two concurrent identical completions, exactly one capped credit
         run: |
@@ -57,6 +60,8 @@ jobs:
             ASSERT (SELECT count(*) FROM elf_admin_private.winter_credits WHERE kind='arcade')=2;
           END $$;
           SQL
+      - name: Test server-owned Fleet and Word actions, secrecy and scoring
+        run: psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-action-regression.sql
   browser:
     runs-on: ubuntu-latest
     steps:
