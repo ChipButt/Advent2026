@@ -22,7 +22,7 @@ const style=document.createElement("style");style.textContent=`
 #elfFinale::backdrop{background:#071c24}#elfFinale [hidden]{display:none!important}
 #elfFinale .finale-shell{height:100%;max-width:680px;margin:auto;display:flex;flex-direction:column;box-sizing:border-box;background:#0b2335;overflow:hidden;position:relative;padding:env(safe-area-inset-top) 0 env(safe-area-inset-bottom)}
 #elfFinale .finale-header{display:flex;align-items:center;gap:10px;padding:6px 12px;flex:none;background:#071b2b;color:#fff1c9}
-#elfFinale .finale-header img{width:42px;height:42px;object-fit:contain}#elfFinale .finale-header strong{flex:1;font-size:20px;text-align:center;line-height:1.1}
+#elfFinale .finale-header img{width:83px;height:36px;object-fit:contain}#elfFinale .finale-header strong{flex:1;font-size:19px;text-align:center;line-height:1.1}
 #elfFinale button{font-family:inherit;cursor:pointer;border:0;border-radius:30px;min-height:42px;color:#fff4d5;background:#204354;font-weight:800;font-size:15px;padding:8px 15px}
 #elfFinale button:disabled{opacity:.35;cursor:default}#elfFinale .finale-close{font-size:25px;padding:0;width:42px;min-width:42px;background:transparent}
 #elfFinale .finale-main{min-height:0;flex:1;overflow:auto;overscroll-behavior:contain;display:flex;flex-direction:column;text-align:center;position:relative;background:#0a2234}
@@ -102,7 +102,7 @@ const style=document.createElement("style");style.textContent=`
 #elfFinale .finale-preview{display:block;color:#b3c9d5;font-size:10px;margin-top:3px}
 @keyframes crowd-cheer{0%,100%{transform:translateY(0) rotate(-1deg)}28%{transform:translateY(-2%) rotate(1.5deg)}34%{transform:translateY(-7%) rotate(-2deg)}41%,65%{transform:translateY(0) rotate(1deg)}}
 @keyframes finale-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
-@media(max-height:640px){#elfFinale .finale-header img{width:32px;height:32px}#elfFinale .finale-header strong{font-size:17px}#elfFinale .finale-arena{min-height:230px;flex-basis:230px}#elfFinale .finale-announcement{padding:7px 10px 5px}#elfFinale h1{font-size:22px}#elfFinale p{font-size:12px}#elfFinale .finale-podium{width:min(66%,330px)}#elfFinale .finale-stat{min-width:65px}}
+@media(max-height:640px){#elfFinale .finale-header img{width:65px;height:32px}#elfFinale .finale-header strong{font-size:17px}#elfFinale .finale-arena{min-height:230px;flex-basis:230px}#elfFinale .finale-announcement{padding:7px 10px 5px}#elfFinale h1{font-size:22px}#elfFinale p{font-size:12px}#elfFinale .finale-podium{width:min(66%,330px)}#elfFinale .finale-stat{min-width:65px}}
 @media(min-width:600px){#elfFinale .finale-stage{top:18%;bottom:27%}#elfFinale .finale-podium{width:min(62%,410px)}#elfFinale .finale-crowd-scroll{height:31%}}
 @media(prefers-reduced-motion:reduce){#elfFinale *,#elfFinale *::before,#elfFinale *::after{animation:none!important;transition:none!important}}
 
@@ -140,13 +140,23 @@ const copy=dialog.querySelector(".finale-copy"),support=dialog.querySelector(".f
 const next=dialog.querySelector(".finale-next"),back=dialog.querySelector(".finale-back"),close=dialog.querySelector(".finale-close"),track=dialog.querySelector(".finale-track"),counter=dialog.querySelector(".finale-counter"),showAction=dialog.querySelector(".finale-show-action"),controls=dialog.querySelector(".finale-controls");
 const entry=document.createElement("button");entry.id="elfFinaleEntry";entry.type="button";entry.className="primary full";entry.hidden=true;
 const entryHost=document.querySelector("#standingsView .workshop-standing-menu")||document.querySelector("#standingsView .wrap.content");entryHost?.prepend(entry);
+// The Profile preview button is only ever constructed on the exact isolated
+// Workshop host. It lives outside profileContent, which is rebuilt on sign-in.
+let profilePreview=null;
+if(isolated){
+ const host=document.querySelector("#profileView .wrap.content");
+ if(host){
+  profilePreview=document.createElement("button");profilePreview.type="button";profilePreview.id="elfFinaleProfilePreview";profilePreview.className="primary full";profilePreview.hidden=true;
+  profilePreview.style.marginBottom="12px";host.prepend(profilePreview);
+ }
+}
 let owner=null,payload=null,slides=[],index=0,loading=false,lastTry=0,previewOpened=false,autoPausedOwner=null,previouslyFocused=null;
 const finalReady=()=>Date.now()>=cutoff;
 const current=()=>state.session?.user?.id;
 const seenKey=id=>"elflympics-final-ceremony-v1:"+id;
 const seen=id=>{try{return localStorage.getItem(seenKey(id))==="complete"}catch{return false}};
 const safeToOpen=id=>winterCurrent(id)&&introCompleteFor(state.session.user)&&!document.hidden&&!state.race&&!document.querySelector("dialog[open]")&&!awardPlaying&&!eventRewardVisual&&!dailyGiftVisual&&!officialStartBusy&&!pendingOfficialSaves&&!familyAuthPending&&!familyBusyFlag&&eventRewardMain();
-const mark=()=>{if(owner&&current()===owner&&finalReady()){try{localStorage.setItem(seenKey(owner),"complete")}catch{}}};
+const mark=()=>{if(!isolated&&owner&&current()===owner&&finalReady()){try{localStorage.setItem(seenKey(owner),"complete")}catch{}}};
 const title=(eyebrow,heading,body="")=>'<span class="finale-eyebrow">'+clean(eyebrow)+'</span><h1>'+clean(heading)+'</h1>'+(body?'<p>'+clean(body)+'</p>':'');
 const names=rows=>'<div class="finale-names">'+rows.map(r=>'<span>'+clean(r.display_name)+'</span>').join("")+'</div>';
 const portrait=r=>portraitMarkup(r.avatar_config,"",r.team_flag||null,null);
@@ -478,7 +488,7 @@ function paint(){
   copy.innerHTML=title("Elflympics 2026","That’s a wrap!","The ceremony is complete. You can watch it again from Standings.");
   support.innerHTML='<p>Thank you for competing, '+clean(me.display_name||"elf")+'!</p>';mark();
  }
- if(isolated&&!finalReady())support.insertAdjacentHTML("beforeend",'<span class="finale-preview">Workshop preview · results are not final</span>');
+ if(isolated) support.insertAdjacentHTML("beforeend",'<span class="finale-preview">Workshop preview · demonstration results only</span>');
  track.setAttribute("aria-valuemin","1");track.setAttribute("aria-valuemax",String(slides.length));track.setAttribute("aria-valuenow",String(index+1));track.firstElementChild.style.width=((index+1)/slides.length*100)+"%";
  counter.textContent=(index+1)+" / "+slides.length;back.disabled=index===0;next.textContent=last?"Finish":s.type==="intro"?"Begin ›":"Next ›";
  main.scrollTop=0;
@@ -501,7 +511,8 @@ next.onclick=()=>{if(index+1<slides.length){index++;paint()}else dismiss()};
 function paintEntry(){
  entry.hidden=!(winterCurrent(current())&&(finalReady()||isolated));
  entry.disabled=loading;
- entry.textContent=loading?"Loading ceremony…":isolated&&!finalReady()?"Preview Closing Ceremony":seen(current())?"Replay Closing Ceremony":"Closing Ceremony";
+ entry.textContent=loading?"Loading ceremony…":isolated?"Preview Closing Ceremony":seen(current())?"Replay Closing Ceremony":"Closing Ceremony";
+ if(profilePreview){profilePreview.hidden=!winterCurrent(current());profilePreview.disabled=loading;profilePreview.textContent=loading?"Loading preview…":"Preview Closing Ceremony";}
 }
 async function loadCrowd(id){
  const rows=[];
@@ -511,13 +522,33 @@ async function loadCrowd(id){
   rows.push(...page);if(page.length<200)return rows;
  }
 }
+// This entirely fictional ceremony shows every screen, all medals and a busy
+// arena even if the Workshop has very few test scores. No database call is made
+// for it. Only the current authenticated Workshop avatar is used for "you".
+function workshopCeremonyFixture(id){
+ const colors=[2,4,1,0,6,3,5],hats=[0,1,3,4,5,6,7,9,2];
+ const demoNames=["Demo Aurora","Demo Frost","Demo Holly","Demo Clover","Demo Pine","Demo Ember","Demo Snow","Demo Maple","Demo Berry","Demo Tinsel","Demo Wren","Demo Star","Demo Cocoa","Demo Ivy","Demo North","Demo Bell","Demo Jingle","Demo Mint","Demo Cedar","Demo Gleam","Demo Oak","Demo Noel"];
+ const cfg=i=>({skin:i%8,face:i%4,hair:(i*5)%24,hairColor:(i*3)%8,eyes:i%6,eyeColor:(i*5)%6,mouth:i%3,hat:hats[i%hats.length],hatColor:colors[i%7],outfit:(i*3)%31,outfitColor:colors[(i+3)%7]});
+ const flag=i=>i%4===0?{design:{shape:"rectangle",pattern:"horizontal",symbol:"snowflake",primary:"#b92f45",secondary:"#22663e",emblem:"#f8f5ee"}}:null;
+ const people=demoNames.map((display_name,i)=>({player_id:"workshop-ceremony-demo-"+i,display_name,avatar_config:cfg(i),team_flag:flag(i)}));
+ const me={player_id:id,display_name:"Your elf (preview)",avatar_config:state.profile?.avatar_config||cfg(5),team_flag:null,position:7,total_points:1234,total_points_display:"1234",events_finished:24,podiums:5,personal_awards:19};
+ const medals=[1,2,3].map((position,i)=>({...people[i],position,total_points:[2450,2180,1960][i],total_points_display:String([2450,2180,1960][i]),events_finished:24}));
+ const awards=[
+  {...people[3],kind:"dedication",value:24},
+  {...me,kind:"dedication",value:24},
+  {...people[4],kind:"spirit",value:32},
+  {...people[5],kind:"snowball",value:47},
+  {...people[6],kind:"personal",value:51}
+ ];
+ return {owner:id,medals,awards,me,crowd:[...people,me]};
+}
 async function openCeremony(manual=false){
- const id=current(),preview=isolated&&!finalReady();
+ const id=current(),preview=isolated;
  if(loading||(!finalReady()&&!preview)||!safeToOpen(id))return;
  if(!manual&&!(preview?previewRequested&&!previewOpened:!seen(id)&&autoPausedOwner!==id))return;
  loading=true;lastTry=Date.now();paintEntry();
  try{
-  const [d,participants]=await Promise.all([api("rpc/"+(preview?"elf_workshop_finale_summary":"elf_finale_summary"),{method:"POST",body:{},expectedOwner:id}),loadCrowd(id)]);
+  const [d,participants]=preview?(()=>{const d=workshopCeremonyFixture(id);return [d,d.crowd]})():await Promise.all([api("rpc/elf_finale_summary",{method:"POST",body:{},expectedOwner:id}),loadCrowd(id)]);
   if(!d||d.owner!==id||!Array.isArray(d.medals)||!Array.isArray(d.awards)||!d.me)throw Error("Ceremony results unavailable.");
   if(!Array.isArray(participants))throw Error("Competitor crowd unavailable.");
   // The public championship standings include every eligible competitor, including zero-score players.
@@ -529,12 +560,12 @@ async function openCeremony(manual=false){
  }catch(e){if(manual)toast("Could not open the ceremony. Please try again.");console.warn("Elflympics ceremony:",e?.message||e)}
  finally{loading=false;paintEntry()}
 }
-entry.onclick=()=>void openCeremony(true);
+entry.onclick=()=>void openCeremony(true);if(profilePreview)profilePreview.onclick=()=>void openCeremony(true);
 function tick(){
  if(dialog.open&&(!winterCurrent(owner)||owner!==current())){dismiss();return}
  paintEntry();
  if(dialog.open||Date.now()-lastTry<15000)return;
- if(finalReady()||(previewRequested&&!previewOpened))void openCeremony(false);
+ if((!isolated&&finalReady())||(previewRequested&&!previewOpened))void openCeremony(false);
 }
 document.addEventListener("visibilitychange",()=>{fireworksVisibility();if(!document.hidden)tick()});
 window.addEventListener("focus",tick);setInterval(tick,1500);
