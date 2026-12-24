@@ -17,6 +17,7 @@ jobs:
       - run: node --check assets/elflympics-ui/finale.source.js
       - run: node tests/ceremony/timed-show.mjs
       - run: node tests/ceremony/trophy-pose.mjs
+      - run: node tests/ceremony/soak.mjs
       - run: node tests/ceremony/cottage-trophies.cjs
       - run: node tests/ceremony/final-newspaper.cjs
       - run: node tests/ceremony/arcade-tab.cjs
