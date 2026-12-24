@@ -38,6 +38,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000610_elfington_word_dictionary_part1.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000611_elfington_word_dictionary_part2.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000700_elfington_arcade_more_puzzles.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000800_elfington_arcade_word_salad.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-regression.sql
       - name: Two concurrent identical completions, exactly one capped credit
         run: |
@@ -65,6 +66,7 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-action-regression.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-more-puzzles-regression.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-word-salad-regression.sql
   browser:
     runs-on: ubuntu-latest
     steps:
@@ -77,3 +79,4 @@ jobs:
       - run: node tests/arcade/ranked-native-adapters.mjs
       - run: node tests/arcade/ranked-action-adapters.mjs
       - run: node tests/arcade/ranked-more-puzzles.mjs
+      - run: node tests/arcade/ranked-word-salad.mjs

@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#153c36"><title>Word Salad · GameBox</title>
+<style>
+:root{font-family:ui-rounded,"Trebuchet MS",system-ui,sans-serif;color:#183b32;background:#eaf3e7;--dark:#153c36;--green:#427b59;--paper:#fffdf3;--gold:#efb95b}*{box-sizing:border-box}body{margin:0;min-height:100dvh;background:radial-gradient(ellipse at 50% 0,#c7e4c8,transparent 64%),#eaf3e7}button,a{-webkit-tap-highlight-color:transparent}button{font:inherit;cursor:pointer}button:disabled{cursor:default;opacity:.45}button:focus-visible,a:focus-visible{outline:3px solid #a56413;outline-offset:3px}[hidden]{display:none!important}.shell{max-width:480px;margin:auto;padding:calc(13px + env(safe-area-inset-top)) 18px calc(18px + env(safe-area-inset-bottom));min-height:100dvh}header{display:flex;align-items:center;justify-content:space-between;gap:10px}header a,.small,.navBtn{background:#f8fcf2;border:1px solid #a6c3ac;color:var(--dark);border-radius:13px;padding:10px 13px;text-decoration:none;font-weight:800;font-size:13px;min-height:42px}header .brand{font-size:10px;font-weight:900;letter-spacing:.13em;text-transform:uppercase;text-align:center}.title{margin:17px 0 8px;text-align:center}h1{font-size:clamp(35px,9vw,48px);line-height:1;letter-spacing:-.075em;margin:0;color:var(--dark);font-weight:950}h1 span{color:#56884a}.tag{font-size:11px;font-weight:850;letter-spacing:.16em;margin:7px 0 0;text-transform:uppercase;color:#50765b}.panel{background:var(--paper);border:1px solid #c7d5b9;border-radius:24px;padding:15px;box-shadow:0 8px 24px #274b3012}.topline{display:flex;justify-content:space-between;align-items:center;color:#59735e;font-size:11px;font-weight:900;letter-spacing:.05em}.theme{text-align:center;font-size:clamp(23px,6vw,33px);letter-spacing:-.04em;line-height:1.1;margin:10px 0 5px;font-weight:900}.instruction{text-align:center;font-size:12px;color:#53725c;margin:0 0 12px}.words{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:8px 0 13px}.word{font-weight:900;font-size:13px;color:#42684b;border:1px solid #c4d6ba;border-radius:99px;background:#edf3e4;padding:5px 10px;min-width:50px;text-align:center;letter-spacing:.07em}.word.found{color:#fff;background:#427b59;border-color:#427b59;letter-spacing:.025em}.board{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;position:relative;touch-action:none;user-select:none;-webkit-user-select:none;max-width:340px;margin:auto}.tile{aspect-ratio:1;display:grid;place-items:center;font-size:clamp(25px,8vw,40px);line-height:1;font-weight:950;color:#234c3a;border:1px solid #b7cbae;border-radius:16px;background:linear-gradient(155deg,#f6fae9,#d8eacb);box-shadow:0 3px 0 #a6bd9c;position:relative;z-index:1;transition:transform .12s,opacity .24s,background .12s;touch-action:none;padding:0}.tile.selected{background:#24745a;border-color:#24644d;color:#fff;box-shadow:0 3px 0 #1b5340;transform:scale(.94)}.tile.hinted:not(.selected){outline:3px dashed #b77917;outline-offset:-5px;background:#ffebba}.tile.gone{opacity:0!important;pointer-events:none;transform:scale(.55)}.trace{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:2;overflow:visible}.trace polyline{stroke:#f3c56b;stroke-width:6;stroke-linecap:round;stroke-linejoin:round;fill:none;opacity:.85}.current{font-size:17px;font-weight:900;letter-spacing:.12em;min-height:26px;text-align:center;margin:12px 0 2px;color:#1b654d}.notice{font-size:12px;color:#5b7562;min-height:31px;text-align:center;margin:0 0 5px;font-weight:700;line-height:1.3}.notice.good{color:#1b6c47}.notice.bad{color:#9e4328}.meter{height:6px;background:#e3e9d8;border-radius:8px;overflow:hidden}.meter i{height:100%;display:block;background:#599459;transition:width .3s;border-radius:8px}.progressRow{display:flex;justify-content:space-between;align-items:center;font-size:11px;font-weight:800;color:#526b54;margin:7px 0}.controls{display:grid;grid-template-columns:1fr;gap:7px;margin-top:12px}.control{border:1px solid #a5bda3;background:#e5eedc;border-radius:12px;min-height:45px;color:#244b38;font-size:13px;font-weight:900;padding:8px 5px}.control.primary{background:var(--dark);color:#fff;border-color:var(--dark)}.control small{display:block;font-size:10px;font-weight:600;opacity:.8}.subcontrols{display:flex;justify-content:center;gap:12px;margin:11px 0 2px}.textBtn{border:0;background:none;color:#45694d;font-size:12px;font-weight:800;padding:7px}.bottomNav{display:flex;align-items:center;justify-content:space-between;margin-top:10px;gap:8px}.bottomNav .total{font-size:12px;color:#53705b;font-weight:800;text-align:center}.finish{background:#e4f2cf;border:1px solid #bad5a3;border-radius:17px;padding:12px;text-align:center;margin:10px 0}.finish strong{font-size:23px;display:block}.stars{color:#9a6412;font-size:30px;letter-spacing:.1em}.finish p{font-size:12px;margin:4px 0 10px}.finish button{width:100%}footer{text-align:center;color:#6b846c;font-size:10px;letter-spacing:.1em;margin:16px 0}dialog{border:1px solid #9dbb9d;border-radius:22px;padding:15px;width:min(94vw,450px);max-height:85dvh;background:var(--paper);color:var(--dark);box-shadow:0 20px 70px #14342666}dialog::backdrop{background:#173e35a0}dialog header{margin-bottom:10px}dialog h2{margin:0;font-size:22px}#list{display:grid;gap:6px;max-height:62dvh;overflow:auto;padding:3px}.pick{display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left;background:#e9f1df;border:1px solid #c8d9bd;border-radius:11px;padding:12px;color:#274d38;font-size:13px}.pick span{color:#59714b;white-space:nowrap;font-size:11px;font-weight:800}.pick.active{border:2px solid #48845d}.pick strong{min-width:0}@media(max-height:740px) and (orientation:portrait){.title{margin:12px 0 7px}.panel{padding:11px}.board{max-width:min(310px,43dvh)}.words{margin:5px 0 9px}.theme{margin:7px 0 4px}.instruction{margin-bottom:8px}.current{margin-top:8px}.controls{margin-top:8px}footer{margin:10px 0}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.difficultyRow{display:flex;align-items:center;justify-content:center;gap:12px;margin:10px 0;font-size:13px;font-weight:900}.difficultyRow select{font:inherit;color:#153c36;background:#fffdf3;border:1px solid #a6c3ac;border-radius:12px;padding:9px 16px;min-width:140px;min-height:42px}.word{min-width:35px;padding:4px 8px;font-size:12px}.words{gap:5px}
+/* Elflympics-only compact, frosted puzzle. Standalone GameBox is unchanged. */
+.boardSlot{display:contents}
+html:has(body.elf-word-salad){height:100%;overflow:hidden;background:#183c58}
+body.elf-word-salad{height:100%;min-height:0;overflow:hidden;background:radial-gradient(ellipse at 50% 0,#5484a2 0,transparent 58%),radial-gradient(circle at 18% 26%,#fff5 0 1px,transparent 2px),radial-gradient(circle at 72% 67%,#fff4 0 1px,transparent 2px),linear-gradient(165deg,#315d7d,#15334d);background-size:auto,63px 67px,91px 83px,auto;color:#23415d}
+.elf-word-salad .shell{width:100%;height:100%;min-height:0;max-width:500px;padding:clamp(5px,1.7dvh,14px) 10px;display:flex;align-items:center;justify-content:center}
+.elf-word-salad :is(.shell>header,.title,.difficultyRow,.bottomNav,footer,.instruction,.progressRow,.meter,.subcontrols,#hintCount,#level,.finish){display:none!important}
+.elf-word-salad .panel{width:100%;height:min(100%,590px);max-height:100%;padding:clamp(12px,2.7dvh,23px) 14px clamp(10px,2dvh,18px);border:1px solid #c2dce9;border-radius:20px;background:linear-gradient(#edf9ff,#dceaf4);box-shadow:0 8px 24px #0c223c66;display:flex;flex-direction:column;align-items:stretch;gap:clamp(4px,1.05dvh,10px)}
+.elf-word-salad.elf-frost-ui .panel{border:1px solid transparent;border-image:var(--frost-panel) 60 52 48 52 fill / 24px 19px 20px 19px / 0 stretch;border-radius:0;background:transparent;box-shadow:none}
+.elf-word-salad .topline{justify-content:flex-end;height:23px;flex:none;color:#355e80;font-size:14px;font-variant-numeric:tabular-nums}
+.elf-word-salad #time{background:#d5e8f4;border:1px solid #afcddd;border-radius:9px;padding:3px 10px;line-height:1.1}
+.elf-word-salad .theme{margin:0;color:#23415d;font-size:clamp(19px,5.6vw,29px);line-height:1.08;overflow-wrap:anywhere;text-shadow:0 1px #fff;flex:none}
+.elf-word-salad .words{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));margin:2px 0 0;gap:5px;flex:none}
+.elf-word-salad .word{min-width:0;min-height:23px;padding:4px 2px;font-size:clamp(9px,2.8vw,12px);line-height:1.1;letter-spacing:0;white-space:nowrap;overflow:hidden;background:#eaf5fb;color:#53708a;border:1px solid #b0cddd;border-radius:8px}
+.elf-word-salad .word.found{color:white;background:linear-gradient(#408575,#266353);border-color:#2f6b5b}
+.elf-word-salad .board{width:min(100%,340px,max(152px,calc(100dvh - 244px)));max-width:none;aspect-ratio:1;flex:none;margin:0 auto;gap:clamp(4px,1.6vw,7px);padding:4px;background:#2a527033;border-radius:15px}
+.elf-word-salad .tile{min-width:0;min-height:0;font-size:clamp(21px,7vw,39px);border-radius:12px;color:#23415d;background:linear-gradient(165deg,#fff 0,#f3fbff 16%,#d1e8f6 18%,#b4d5ec 100%);border:1px solid #90b7d0;box-shadow:0 3px 0 #7197b4,inset 0 1px 1px white}
+.elf-word-salad .tile.selected{color:white;background:linear-gradient(145deg,#53a58a,#2c7161);border-color:#276458;box-shadow:0 3px 0 #1c4d42}
+.elf-word-salad .tile.hinted:not(.selected){background:linear-gradient(#fff4c9,#f0ce82);outline-color:#b6842e}
+.elf-word-salad .trace polyline{stroke:#e5b75c;stroke-width:5}
+.elf-word-salad .current{margin:0;min-height:21px;height:21px;line-height:21px;color:#235b53;font-size:clamp(14px,4vw,18px);text-overflow:ellipsis;overflow:hidden;white-space:nowrap;flex:none}
+.elf-word-salad .notice{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.elf-word-salad .controls{display:flex;justify-content:center;margin:0;flex:none}
+.elf-word-salad .control#hint{width:min(160px,60%);min-height:42px;padding:7px 14px;background:linear-gradient(#f4fbff,#d0e5f3);border:1px solid #9cbdd4;border-radius:12px;color:#23415d;font-weight:900;font-size:15px}
+.elf-word-salad.elf-frost-ui .control#hint{border:1px solid transparent!important;border-image:var(--frost-button) 40 40 32 40 fill / 13px 16px 11px 16px / 0 stretch!important;background:transparent!important;border-radius:0!important;padding:7px 14px 10px}
+.elf-word-salad.elf-frost-ui .tile.gone{opacity:0!important}
+@media(max-height:480px){.elf-word-salad .shell{padding:3px 8px}.elf-word-salad .panel{gap:3px;padding:9px 12px}.elf-word-salad .topline{height:19px}.elf-word-salad .words{gap:3px}.elf-word-salad .word{min-height:19px;padding:2px}.elf-word-salad .board{width:min(100%,340px,max(128px,calc(100dvh - 207px)))}.elf-word-salad .control#hint{min-height:36px}.elf-word-salad .current{height:18px;min-height:18px;line-height:18px}}
+
+.elf-word-salad .boardSlot{display:flex;position:relative;align-items:center;justify-content:center;align-self:stretch;width:100%;flex:1 1 0;min-height:0;min-width:0;container-type:size}
+.elf-word-salad .boardSlot>.board{position:relative;inset:auto;transform:none;margin:0;flex:0 0 auto;min-width:0;min-height:0;max-width:100%;max-height:100%;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(4,minmax(0,1fr))}
+@supports(width:1cqh){.elf-word-salad .boardSlot>.board{width:min(100cqw,340px,100cqh);height:min(100cqw,340px,100cqh);aspect-ratio:1}}
+
+.elf-word-salad #wordSaladSettingsDialog{width:min(88vw,350px);max-height:90dvh;margin:auto;padding:28px 22px 22px;border:1px solid transparent;border-image:var(--frost-panel) 60 52 48 52 fill / 27px 23px 23px 23px / 0 stretch;background:transparent;box-shadow:none;color:#23415d;text-align:center}
+.elf-word-salad #wordSaladSettingsDialog::backdrop{background:#102b46b8;backdrop-filter:blur(2px)}
+#wordSaladSettingsDialog h2{margin:0 0 17px;font-size:24px;font-weight:900}
+#wordSaladSettingsDialog .settings-actions{display:grid;gap:9px}
+#wordSaladSettingsDialog .settings-actions button{width:100%;min-height:48px;font-size:15px;font-weight:850}
+#wordSaladSettingsDialog #wordSaladSettingsClose{margin-top:12px;background:none;border:0;color:#a12f3d;font-weight:850;padding:10px 18px;min-height:40px}
+</style><link rel="stylesheet" href="../../assets/elflympics-ui/frost-w4.css?v=7"></head><body class="elf-word-salad elf-frost-ui"><main class="shell"><header><a href="../#standalone-collection">← GameBox</a><div class="brand">Chip In<br>Games</div><button class="small" id="browse">Puzzles</button><button type="button" id="wordSaladSettings" hidden aria-label="Game settings">Settings</button></header><section class="title"><h1>Word <span>Salad</span></h1><p class="tag">Find the theme · Share the letters</p></section><div class="difficultyRow"><label for="difficulty">Difficulty</label><select id="difficulty"><option>Easy</option><option>Medium</option><option>Hard</option></select></div><section class="panel"><div class="topline"><span id="level"></span><span id="time" aria-label="Elapsed time">0:00</span></div><h2 class="theme" id="theme"></h2><p class="instruction" id="instructions" hidden style="display:none"></p><div class="words" id="words" aria-label="Words to find"></div><div class="boardSlot"><div class="board" id="board" aria-label="Four by four letter grid"><svg class="trace" id="line" aria-hidden="true"><polyline id="trace"/></svg></div></div><div class="current" id="current"></div><p class="notice" id="notice" aria-live="polite"></p><div class="meter"><i id="meter"></i></div><div class="progressRow"><span id="progress"></span><span>4+ letters · A–Z answers</span></div><div class="finish" id="finish" hidden><strong>Puzzle complete!</strong><div class="stars" id="stars"></div><p id="finishText"></p><button class="control primary" id="next"></button></div><div class="controls"><button class="control" id="clearSelection">Clear</button><button class="control primary" id="hint">Check word</button></div><div class="subcontrols"><button class="textBtn" id="retry">Restart puzzle</button></div></section><nav class="bottomNav"><button class="navBtn" id="prev">← Previous</button><span class="total" id="total"></span><button class="navBtn" id="forward">Next →</button></nav></main><dialog id="picker"><header><h2>Choose a puzzle</h2><button class="small" id="close">Close</button></header><div id="list"></div></dialog><dialog id="wordSaladSettingsDialog" aria-labelledby="wordSaladSettingsTitle"><h2 id="wordSaladSettingsTitle">Settings</h2><div class="settings-actions"><button type="button" class="primary" id="wordSaladSound" aria-pressed="true">Sound: On</button><button type="button" class="primary" id="wordSaladHelp">How to Play</button></div><button type="button" id="wordSaladSettingsClose">Back to game</button></dialog><style>.elf-word-salad .notice{position:static;width:auto;height:auto;min-height:18px;max-height:42px;clip-path:none;white-space:normal;margin:0;text-align:center;overflow:hidden;font-size:12px;line-height:1.15;color:#214a48}.elf-word-salad .controls{gap:8px}.elf-word-salad .control#hint{width:auto;flex:1.1}.elf-word-salad .control#clearSelection{flex:.8;max-width:120px;min-height:40px}.elf-word-salad .board{max-height:calc(100dvh - 235px)}.elf-word-salad .control:disabled{opacity:.5}</style><script>
+(function(){const $=id=>document.getElementById(id);
+let state=null,selected=[],pointer=null,gestureStart=null,gestureMoved=false,gestureWasStart=false,initialized=false,terminal=false,pendingAction=null,retry=false,seq=0,startTime=Date.now();
+const cells=Array.from({length:16},(_,i)=>{let e=document.createElement("button");e.type="button";e.className="tile";e.dataset.cell=i;e.onclick=ev=>{if(ev.detail!==0||!state||terminal||pendingAction)return;if(selected.length&&selected[0]===i){clear();return}if(selected.length&&!selected.includes(i)&&!adjacent(selected.at(-1),i))selected=[];extend(i);drawSelection()};$("board").append(e);return e});
+const adjacent=(a,b)=>a!==b&&Math.abs((a>>2)-(b>>2))<=1&&Math.abs(a%4-b%4)<=1;
+const used=()=>new Set(state?.cleared||[]);
+function message(t){$("notice").textContent=t}
+function clear(){if(pendingAction)return;selected=[];drawSelection()}
+function drawSelection(){if(!state)return;cells.forEach((e,i)=>e.classList.toggle("selected",selected.includes(i)));$("current").textContent=selected.map(i=>state.grid[i]).join("")||"";const box=$("board").getBoundingClientRect();$("line").setAttribute("viewBox","0 0 "+box.width+" "+box.height);$("trace").setAttribute("points",selected.map(i=>{const r=cells[i].getBoundingClientRect();return(r.left+r.width/2-box.left)+","+(r.top+r.height/2-box.top)}).join(" "));$("hint").disabled=terminal||(!retry&&(!!pendingAction||selected.length<4));$("clearSelection").disabled=terminal||!!pendingAction||!selected.length;$("hint").textContent=retry?"Retry word":"Check word";}
+function render(){const gone=used();cells.forEach((e,i)=>{e.textContent=state?.grid[i]||"";e.disabled=!state||gone.has(i)||terminal||!!pendingAction;e.classList.toggle("gone",gone.has(i));e.setAttribute("aria-label",gone.has(i)?"Cleared":(state?.grid[i]||"")+" row "+(1+(i>>2))+" column "+(i%4+1));});
+ $("theme").textContent=state?.theme||"Preparing puzzle…";const found=new Map((state?.found||[]).map(x=>[x.index,x.word]));$("words").replaceChildren(...(state?.lengths||Array(6).fill(5)).map((len,i)=>{let e=document.createElement("div");e.className="word"+(found.has(i)?" found":"");e.textContent=found.get(i)||Array(len).fill("•").join(" ");return e}));$("progress").textContent=found.size+" / 6 words";$("meter").style.width=100*found.size/6+"%";drawSelection();}
+function extend(i,backtrack=false){if(!state||terminal||pendingAction||used().has(i))return;if(backtrack&&selected.length>1&&i===selected.at(-2)){selected.pop();return}if(selected.includes(i))return;if(!selected.length||adjacent(selected.at(-1),i))selected.push(i)}
+function submit(){if(retry&&pendingAction){retry=false;message("Checking the previous word…");render();window.parent.postMessage({type:"elf-arcade-action",...pendingAction},"*");return}if(!state||terminal||pendingAction||selected.length<4)return;pendingAction={requestKey:globalThis.crypto?.randomUUID?.()||Math.random().toString(36).slice(2)+Date.now(),action:{type:"word",path:selected.slice()}};message("Checking word…");render();window.parent.postMessage({type:"elf-arcade-action",...pendingAction},"*")}
+let gesturePoint=null,gestureCell=null,gestureBefore=[],gestureBounds=null;
+function measureCells(){return cells.map(el=>{const r=el.getBoundingClientRect();return {x:r.left+r.width/2,y:r.top+r.height/2}})}
+function cellAt(x,y,strict=false){
+ const pts=gestureBounds||measureCells(),w=Math.abs(pts[1].x-pts[0].x),h=Math.abs(pts[4].y-pts[0].y);
+ if(!w||!h)return null;
+ const col=Math.round((x-pts[0].x)/w),row=Math.round((y-pts[0].y)/h);
+ if(col<0||col>3||row<0||row>3)return null;
+ const i=row*4+col,p=pts[i],nx=(x-p.x)/w,ny=(y-p.y)/h;
+ // Full tile for taps; generous round drag targets reject accidental corner hits.
+ return (strict?nx*nx+ny*ny<=.49*.49:Math.abs(nx)<=.5&&Math.abs(ny)<=.5)?i:null;
+}
+function visitCell(i){
+ if(i===null||i===gestureCell)return;
+ if(!gestureMoved&&i!==gestureStart){
+  gestureMoved=true;
+  // A new drag begins at the tile the finger actually started on, not at a stale
+  // selection from an earlier unsuccessful word. Dragging from the current end
+  // still allows continuing and backtracking an existing selection.
+  if(gestureBefore.length&&gestureBefore.at(-1)!==gestureStart){selected=[gestureStart]}
+ }
+ const before=selected.length;extend(i,true);
+ if(selected.length!==before||selected.at(-1)===i)gestureCell=i;
+}
+function moveThrough(e,includeEndpoint=true){
+ const next={x:e.clientX,y:e.clientY};
+ if(!gesturePoint){gesturePoint=next;return}
+ const pts=gestureBounds||measureCells(),pitch=Math.min(Math.abs(pts[1].x-pts[0].x),Math.abs(pts[4].y-pts[0].y));
+ const dx=next.x-gesturePoint.x,dy=next.y-gesturePoint.y,n=Math.max(1,Math.ceil(Math.hypot(dx,dy)/Math.max(1,pitch/10)));
+ for(let k=1;k<=n;k++){const x=gesturePoint.x+dx*k/n,y=gesturePoint.y+dy*k/n;visitCell(cellAt(x,y,true))}
+ gesturePoint=next;
+}
+const boardEl=$("board");
+boardEl.addEventListener("pointerdown",e=>{
+ if(pointer!==null||e.button!==0||!state||terminal||!!pendingAction)return;
+ gestureBounds=measureCells();const i=cellAt(e.clientX,e.clientY);
+ if(i===null||used().has(i)){gestureBounds=null;return}
+ e.preventDefault();pointer=e.pointerId;gestureStart=i;gestureCell=i;gesturePoint={x:e.clientX,y:e.clientY};gestureBefore=selected.slice();gestureMoved=false;gestureWasStart=selected.length>0&&selected[0]===i;
+ if(!selected.length||!selected.includes(i)&&!adjacent(selected.at(-1),i)){selected=[i]}else extend(i);
+ try{boardEl.setPointerCapture(e.pointerId)}catch{}drawSelection();
+});
+boardEl.addEventListener("pointermove",e=>{
+ if(e.pointerId!==pointer)return;
+ const events=e.getCoalescedEvents?.()||[];for(const v of events)moveThrough(v,false);moveThrough(e);drawSelection();
+});
+function endGesture(){pointer=null;gestureStart=null;gestureCell=null;gesturePoint=null;gestureBounds=null;gestureBefore=[];gestureMoved=false;gestureWasStart=false}
+boardEl.addEventListener("pointerup",e=>{
+ if(e.pointerId!==pointer)return;
+ const i=cellAt(e.clientX,e.clientY);
+ moveThrough(e);
+ const reset=!gestureMoved&&gestureWasStart&&i===gestureStart;
+ const drag=gestureMoved;endGesture();if(reset){clear();return}if(drag&&selected.length>=4)submit();else drawSelection();
+});
+for(const event of ["pointercancel","lostpointercapture"])boardEl.addEventListener(event,e=>{if(e.pointerId===pointer){endGesture();drawSelection()}});
+
+$("hint").onclick=submit;$("clearSelection").onclick=clear;
+window.addEventListener("resize",drawSelection);if(typeof ResizeObserver!=="undefined")new ResizeObserver(drawSelection).observe($("board"));
+function apply(m){if(!m?.state||!Number.isInteger(m.seq)||m.seq<seq)return;const previous=state?.found?.length||0;state=m.state;seq=m.seq;terminal=state.phase==="done"||state.phase==="lost"||["finished","expired","abandoned","invalid","lost"].includes(m.status);
+ if(state.found.length>previous||terminal)selected=[];message(terminal?(state.phase==="done"?"Every word found! Checking your result…":"This ranked puzzle has ended."):state.notice||"Trace adjacent letters, or select tiles then Check word.");render();}
+window.addEventListener("message",e=>{if(e.source!==window.parent)return;const m=e.data;if(m?.type==="elf-arcade-init"&&!initialized&&m.game==="word-salad"){const c=m.state||m.challenge;if(!c||typeof c.grid!=="string"||c.grid.length!==16||!Array.isArray(c.lengths)||c.lengths.length!==6||!Array.isArray(c.found)||!Array.isArray(c.cleared))return;initialized=true;startTime=Date.now();apply({state:c,seq:m.seq||0,status:"active"});}
+ else if(m?.type==="elf-arcade-state"&&pendingAction&&m.requestKey===pendingAction.requestKey){pendingAction=null;retry=false;apply(m.receipt);}
+ else if(m?.type==="elf-arcade-action-error"&&pendingAction&&m.requestKey===pendingAction.requestKey){retry=m.retryable===true;if(!retry)pendingAction=null;message(m.message||"Word could not be saved.");render();}});
+setInterval(()=>{if(!initialized||terminal||document.hidden)return;const sec=Math.floor((Date.now()-startTime)/1000);$("time").textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");},1000);
+$("hint").disabled=true;$("clearSelection").disabled=true;render();window.parent.postMessage({type:"elf-arcade-ready"},"*");
+})();
+</script></body></html>

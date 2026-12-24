@@ -13,8 +13,8 @@ end $$;
 create function public.test_arcade_ice(c jsonb) returns jsonb language sql as $$
  select (select jsonb_agg(e.value->2 order by e.ord) from jsonb_array_elements(b.board->1) with ordinality e(value,ord))
  from elf_arcade_private.ice_templates b
- where (select jsonb_agg(jsonb_build_object('a',value->0,'b',value->1,'cross',value->3) order by ord) from jsonb_array_elements(b.board->1) with ordinality)=c->'edges'
- and (select jsonb_agg(value->2 order by ord) from jsonb_array_elements(b.board->0) with ordinality)=(select jsonb_agg(value->'n' order by ord) from jsonb_array_elements(c->'nodes') with ordinality)
+ where (select jsonb_agg(jsonb_build_object('a',value->0,'b',value->1,'cross',value->3) order by ord) from jsonb_array_elements(b.board->1) with ordinality q(value,ord))=c->'edges'
+ and (select jsonb_agg(value->2 order by ord) from jsonb_array_elements(b.board->0) with ordinality q(value,ord))=(select jsonb_agg(value->'n' order by ord) from jsonb_array_elements(c->'nodes') with ordinality q(value,ord))
  limit 1
 $$;
 do $$declare c jsonb;t jsonb;b jsonb;i int;begin

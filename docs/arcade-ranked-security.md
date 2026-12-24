@@ -11,6 +11,7 @@ This feature is isolated from Elflympics 2026 official scores, attempts and stan
 | Potion Sort | One four-colour native order | Every legal maximal pour, capacity, complete homogeneous bottles | Fastest server elapsed time |
 | Ice Links | One medium 15-island, 18-edge puzzle | Every bridge value, cross constraints, all island degree counts, one connected graph | Fastest server elapsed time |
 | Arrow Escape | One 20-arrow native board | Every arrow ID precisely once, each exit ray unobstructed when removed | Fastest server elapsed time |
+| Word Salad | One native 16-letter theme puzzle (six words) | Every adjacent unique-cell path, hidden server targets, no repeat answers, all six words found | Fastest server elapsed time |
 | Fleet Battle | Ranked vs server CPU | Server hidden fleet, exact legal setup and one unique shot per turn, CPU reacts to observed shots only, server win | Fewest shots in a victorious game |
 | Word Tiles | Ranked 10-turn solo score trial | Server bag and rack, valid word dictionary, tile ownership, board connectivity/no gaps, premium squares and bingo scoring | Most points |
 
@@ -24,7 +25,7 @@ Other client-score games remain playable as practice; no public ranked result or
 - Authoritative action games keep hidden fleet/bag in private server rows. Request UUID plus hash makes retries idempotent; same action key cannot be rebound. One actor lock serializes actions, completion and existing wallet/ammo changes. 200ms action cooldown and bounded number of actions. Resume returns only public current state and acknowledged sequence.
 - Valid clears grant up to 2 rewards subject to 10 total Tickets and 10 separate Snowballs per UK day (not per game). Fleet requires a win; Word Tiles requires at least 25 points and three legal scored turns. Valid completed scores still appear on boards after reward caps. Weekly operator schedule changes reward type for exactly one validated game; empty schedule never credits Snowballs, cross-week claims cannot earn Snowballs. No lottery, prizes of cash value, or reward multiplier for a leaderboard position.
 - Replay after lost network response returns existing receipt and cannot pay again. User cannot choose payout, opponent or future tiles. Bots and mathematical solvers can still solve authentic puzzles or automate legal actions, so abuse exposure is bounded financially. Do not claim impossible-to-cheat.
-- Fleet, Word, Ice Links and Arrow Escape validators are initially disabled in catalog pending UI integration approval. Only enable after actual browser and API fixture tests pass. No migrations may be applied to LIVE until approved.
+- Fleet, Word Tiles, Word Salad, Ice Links and Arrow Escape validators are initially disabled in catalog pending UI integration approval. Only enable after actual browser and API fixture tests pass. No migrations may be applied to LIVE until approved.
 
 ## Operational notes
 
