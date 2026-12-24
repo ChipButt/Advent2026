@@ -1,0 +1,18 @@
+name: Timed ceremony browser check
+on:
+  push:
+    branches: [candidate/ceremony-timed-20261224, workshop-next]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node --check assets/elflympics-ui/finale.source.js
+      - run: node tests/ceremony/timed-show.mjs
