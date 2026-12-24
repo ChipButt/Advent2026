@@ -1388,6 +1388,26 @@ function eventScheduleNotice(){
  if(eventScheduleStatus==="error"){const button=document.createElement("button");button.type="button";button.className="secondary";button.textContent="Retry";button.onclick=()=>void loadEvents({force:true});notice.append(button);}
  return notice;
 }
+// Rebrand only the year-round village; the 2026 historical ceremony,
+// newspaper, medals and event data retain their Elflympics identity.
+function paintElfingtonBrand(){
+ const changed=finalEventsLocked(),root=document.documentElement;
+ root.classList.toggle("elfington-world",changed);
+ const set=(el,key,value)=>{if(el&&el.getAttribute(key)!==value)el.setAttribute(key,value)};
+ const title=changed?"Elfington":"Elflympics 2026 · North Pole Winter Championship";if(document.title!==title)document.title=title;
+ const brand=document.querySelector(".masthead .brand"),logo=brand?.querySelector(".brand-logo");
+ set(logo,"src",changed?"./assets/elfington/wordmark-dark.svg":"./assets/elflympics-logo-approved.png");
+ set(logo,"alt",changed?"Elfington":"Elflympics 2026 — North Pole Winter Championship");
+ set(brand,"aria-label",changed?"Elfington home":"Elflympics home");
+ set(document.querySelector('link[rel="manifest"]'),"href",changed?"./manifest.elfington.webmanifest?v=1":"./manifest.webmanifest?v=3");
+ const touch=document.querySelector('link[rel="apple-touch-icon"]'),favicon=document.querySelector('link[rel="icon"]');
+ set(touch,"href",changed?"./assets/elfington/apple-touch-icon.png":"./apple-touch-icon.png?v=3");
+ set(favicon,"href",changed?"./assets/elfington/icon-192.png":"./favicon.png?v=3");set(favicon,"sizes",changed?"192x192":"32x32");
+ set(document.querySelector('meta[name="apple-mobile-web-app-title"]'),"content",changed?"Elfington":"Elflympics");
+ const footer=document.querySelector(".app-shell > footer")||document.querySelector("footer");
+ if(footer){if(changed){if(!footer.dataset.elfPreviousText)footer.dataset.elfPreviousText=footer.textContent;footer.textContent="ELFINGTON"}else if(footer.dataset.elfPreviousText){footer.textContent=footer.dataset.elfPreviousText;delete footer.dataset.elfPreviousText}}
+ return changed;
+}
 // The Arcade replaces only the event calendar after the final grace period.
 function paintArcadeTab(){
  const locked=finalEventsLocked(),view=$("eventsView"),art=$("arcadeConstruction"),calendar=$("allEvents");
@@ -1403,6 +1423,7 @@ function paintArcadeTab(){
  return locked;
 }
 function renderCalendar(){
+ paintElfingtonBrand();
  const arcadeActive=paintArcadeTab();
  const revision=finalCalendarPhase()+"|"+eventScheduleStatus+"|"+(earlyAccessOwner===state.session?.user?.id?[...earlyAccessDays].join(","):"")+"|"+state.events.map(e=>[e.day,e.is_published,e.game_key,e.testing_unlocked].join(":")).join("|");
  if(calendarRevision===revision)return;

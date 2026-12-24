@@ -383,6 +383,24 @@ html.elf-w3.elf-frost-ui #dailyGiftDialog .daily-gift-card,#dailyGiftDialog .dai
 #eventsView .arcade-construction>p{font:650 clamp(15px,4vw,19px)/1.2 Fredoka,system-ui,sans-serif;margin:4px 0 0;color:#24524d}
 @media(max-height:650px){#eventsView .arcade-construction{padding:9px;margin:8px auto 14px}#eventsView .arcade-construction-sign{padding:8px}#eventsView .arcade-construction-art{max-height:43dvh}}
 </style>
+<style id="elfingtonBrandStyle">
+.elfington-world .workshop-hero-kicker,.elfington-world .clubhouse-kicker,.elfington-world .view>.page-banner .kicker{display:none!important}
+.elfington-world .masthead .brand-logo{height:auto;object-fit:contain}
+</style>
+<script>
+// On the canonical production host, new installs see the right identity from
+// the first page load after the grace period, even before the app boots.
+// Workshop remains Elflympics until the isolated ceremony has completed.
+(()=>{if(location.hostname!=="advent2026.chipinworks.co.uk"||Date.now()<Date.parse("2026-12-25T00:30:00Z"))return;
+ document.documentElement.classList.add("elfington-world");document.title="Elfington";
+ const update=(q,k,v)=>{const node=document.querySelector(q);if(node)node.setAttribute(k,v)};
+ update('link[rel="manifest"]',"href","./manifest.elfington.webmanifest?v=1");
+ update('link[rel="apple-touch-icon"]',"href","./assets/elfington/apple-touch-icon.png");
+ update('link[rel="icon"]',"href","./assets/elfington/icon-192.png");update('link[rel="icon"]',"sizes","192x192");
+ update('meta[name="apple-mobile-web-app-title"]',"content","Elfington");
+ document.addEventListener("DOMContentLoaded",()=>{update(".masthead .brand-logo","src","./assets/elfington/wordmark-dark.svg");update(".masthead .brand-logo","alt","Elfington");update(".masthead .brand","aria-label","Elfington home");});
+})();
+</script>
 </head><body class="elf-cozy-ui elf-w3 elf-frost-ui">
 <div id="workshopRibbon" class="workshop-ribbon" hidden>WORKSHOP W10.11 · ALL EVENTS UNLOCKED · NO LIVE DATA</div>
 <div class="app-shell">

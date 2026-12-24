@@ -21,3 +21,4 @@ jobs:
       - run: node tests/ceremony/final-newspaper.cjs
       - run: node tests/ceremony/production-gate.mjs
       - run: node tests/ceremony/arcade-tab.cjs
+      - run: node tests/ceremony/brand-switch.cjs
