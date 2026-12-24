@@ -1437,7 +1437,7 @@ function usedToday(day){return !sortingExtraAvailable(day)&&(state.attempts||[])
 function show(view){
  if(!["home","events","standings","profile","snowball","help","awards"].includes(view)||(["snowball","help","awards"].includes(view)&&!snowPreviewEnabled()))return;
  if(state.view==="snowball"&&view!=="snowball"&&winterServerActive())snowPreviewDrop();
- state.view=view;const podium=$("championshipPodium");if(podium)podium.dataset.paused=String(view!=="standings"||document.hidden);document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!==view+"View");syncArcadeArt();
+ state.view=view;syncArcadeHub();const podium=$("championshipPodium");if(podium)podium.dataset.paused=String(view!=="standings"||document.hidden);document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!==view+"View");syncArcadeArt();
  document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===(view==="awards"?"standings":view)));
  snowPreviewPaint();
  window.scrollTo(0,0);
@@ -1511,10 +1511,13 @@ function watchArcadeArt(){
  if(window.IntersectionObserver)new IntersectionObserver(records=>{arcadeArtIntersecting=records.some(r=>r.isIntersecting);syncArcadeArt()}).observe(panel);
 }
 // The Arcade replaces only the event calendar after the final grace period.
+function syncArcadeHub(world=elfingtonWorldActive()){
+ window.ElfArcadeHub?.sync({world,selected:state.view==="events",owner:state.session?.user?.id||null,rpc,refreshWallet:()=>loadPlayer(),canPlay:()=>!moderationLocked()});
+}
 function paintArcadeTab(){
  const locked=elfingtonWorldActive(),view=$("eventsView"),art=$("arcadeConstruction"),calendar=$("allEvents");
  if(!view||!art||!calendar)return locked;
- art.hidden=!locked;calendar.hidden=locked;watchArcadeArt();syncArcadeArt();
+ art.hidden=!locked;calendar.hidden=locked;watchArcadeArt();syncArcadeHub(locked);syncArcadeArt();
  const heading=view.querySelector(".page-banner h1"),kicker=view.querySelector(".page-banner .kicker");
  if(heading)heading.textContent=locked?"The Arcade":"The event calendar";
  if(kicker)kicker.textContent=locked?"THE VILLAGE · COMING SOON":"THE NORTH POLE · WINTER GAMES";
