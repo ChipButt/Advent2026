@@ -1,0 +1,93 @@
+/* Elfington after the historical ceremony — the winter championship before
+   the handover keeps its exact previous banner art and geometry. */
+html.elfington-world {
+  --elf-tab-hero-height: clamp(94px,9vw,116px);
+  --elf-hero-art: url("./hero-village.svg");
+  --elf-hero-ground: #203e39;
+  --elf-hero-shadow: #102722;
+  --elf-hero-wash: linear-gradient(90deg,#183831f5 0%,#183831e8 25%,#18383191 49%,#18383118 76%,transparent 100%);
+}
+@media(max-width:600px) {
+  html.elfington-world { --elf-tab-hero-height:clamp(80px,22vw,90px);--elf-hero-wash:linear-gradient(90deg,#183831f7 0%,#183831df 25%,#1838319c 50%,#18383120 78%,transparent 100%); }
+}
+/* Main app. Selector specificity intentionally exceeds both the legacy
+   Frost stylesheet and JS-injected Workshop hero styles. */
+html.elfington-world.elf-w3.elf-frost-ui #homeView>.clubhouse-banner,
+html.elfington-world.elf-w3.elf-frost-ui #villageView>.workshop-cottage-hero,
+html.elfington-world.elf-w3.elf-frost-ui #elfAvatarDialog.workshop-avatar-cottage>.workshop-avatar-hero {--elf-hero-art:url("./hero-cottage.svg")}
+html.elfington-world.elf-w3.elf-frost-ui #eventsView>.page-banner {--elf-hero-art:url("./hero-arcade.svg")}
+html.elfington-world.elf-w3.elf-frost-ui :is(#standingsView,#awardsView)>.page-banner {--elf-hero-art:url("./hero-standings.svg")}
+html.elfington-world.elf-w3.elf-frost-ui #profileView>.page-banner {--elf-hero-art:url("./hero-profile.svg")}
+html.elfington-world.elf-w3.elf-frost-ui .view>.page-banner,
+html.elfington-world.elf-w3.elf-frost-ui .view>.clubhouse-banner,
+html.elfington-world.elf-w3.elf-frost-ui #homeView>.clubhouse-banner,
+html.elfington-world.elf-w3.elf-frost-ui #villageView>.workshop-cottage-hero,
+html.elfington-world.elf-w3.elf-frost-ui #standingsView>.page-banner,
+html.elfington-world.elf-w3.elf-frost-ui #elfAvatarDialog.workshop-avatar-cottage>.workshop-avatar-hero {
+  height:var(--elf-tab-hero-height)!important;min-height:0!important;max-height:none!important;
+  flex-shrink:0!important;box-sizing:border-box!important;
+  padding:8px max(15px,calc((100vw - 1100px)/2))!important;
+  background-color:var(--elf-hero-ground)!important;
+  background-image:var(--elf-hero-wash),var(--elf-hero-art)!important;
+  background-size:100% 100%,auto 100%!important;
+  background-position:left center,right center!important;
+  background-repeat:no-repeat!important;
+  border-bottom:2px solid #b49a63!important;
+  color:#fff4dc!important;
+}
+html.elfington-world.elf-w3.elf-frost-ui :is(.view>.page-banner,.view>.clubhouse-banner,#elfAvatarDialog .workshop-avatar-hero) :is(h1,p,.workshop-hero-date),
+html.elfington-world.elf-w3.elf-frost-ui #villageView>.workshop-cottage-hero :is(h1,p,.workshop-hero-date),
+html.elfington-world.elf-w3.elf-frost-ui #homeView>.clubhouse-banner :is(h1,p,.workshop-hero-date),
+html.elfington-world.elf-w3.elf-frost-ui #standingsView>.page-banner :is(h1,p,.workshop-hero-date) {
+  color:#fff4dc!important;text-shadow:0 1px 3px var(--elf-hero-shadow)!important;
+}
+html.elfington-world.elf-w3.elf-frost-ui :is(.view>.page-banner,.view>.clubhouse-banner,#elfAvatarDialog .workshop-avatar-hero) h1 {
+  font:700 clamp(22px,4.4vw,36px)/1.08 Fredoka,system-ui,sans-serif!important;
+  margin:1px 0!important;letter-spacing:0!important;overflow-wrap:normal;
+}
+html.elfington-world.elf-w3.elf-frost-ui :is(.view>.page-banner,.view>.clubhouse-banner,#elfAvatarDialog .workshop-avatar-hero) :is(.workshop-hero-date,p) {
+  font:500 clamp(11px,2.9vw,13px)/1.2 Fredoka,system-ui,sans-serif!important;margin:2px 0 0!important;min-width:0;white-space:normal;
+}
+/* Dynamic avatar/cottage bridge rules may inject display!important later. */
+html.elfington-world.elf-w3.elf-frost-ui :is(.view>.page-banner,.view>.clubhouse-banner,#elfAvatarDialog .workshop-avatar-hero) :is(.kicker,.clubhouse-kicker,.workshop-hero-kicker) {display:none!important}
+/* The connected Village iframe loads this same scoped stylesheet. */
+html.elfington-world .app .village-hero[data-hero="map"],html.elfington-world .app .village-hero[data-hero="accommodation"] {--elf-hero-art:url("./hero-village.svg")}
+html.elfington-world .app .village-hero[data-hero="shop"] {--elf-hero-art:url("./hero-store.svg")}
+html.elfington-world .app .village-hero:is([data-hero="adoption"],[data-hero="companion"]) {--elf-hero-art:url("./hero-adoption.svg")}
+html.elfington-world.cottage-home .app>.titlebar,
+html.elfington-world.cottage-arena .app>.titlebar {--elf-hero-art:url("./hero-cottage.svg")}
+html.elfington-world .app .village-hero,
+html.elfington-world.cottage-home .app>.titlebar,
+html.elfington-world.cottage-arena .app>.titlebar {
+  height:var(--elf-tab-hero-height)!important;min-height:0!important;max-height:none!important;
+  flex-shrink:0!important;aspect-ratio:auto!important;box-sizing:border-box!important;
+  background-color:var(--elf-hero-ground)!important;
+  background-image:var(--elf-hero-wash),var(--elf-hero-art)!important;
+  background-position:left center,right center!important;
+  background-size:100% 100%,auto 100%!important;
+  background-repeat:no-repeat!important;
+  border-bottom:2px solid #b49a63!important;
+}
+html.elfington-world .app .village-hero .titlebar {
+  background:transparent!important;padding:8px max(15px,calc((100vw - 1100px)/2))!important;
+  align-items:center!important;height:100%!important;gap:6px!important;
+}
+html.elfington-world.cottage-home .app>.titlebar,html.elfington-world.cottage-arena .app>.titlebar {padding:8px max(15px,calc((100vw - 1100px)/2))!important}
+html.elfington-world .app :is(.village-hero .titlebar,.titlebar) :is(h1,p,.workshop-hero-date) {
+  color:#fff4dc!important;text-shadow:0 1px 3px var(--elf-hero-shadow)!important;
+}
+html.elfington-world .app .village-hero .titlebar h1,
+html.elfington-world.cottage-home .app>.titlebar h1,
+html.elfington-world.cottage-arena .app>.titlebar h1 {
+  font:700 clamp(22px,4.4vw,36px)/1.08 Fredoka,system-ui,sans-serif!important;margin:1px 0!important;letter-spacing:0!important;white-space:normal!important;overflow-wrap:normal!important;
+}
+html.elfington-world .app .titlebar .workshop-hero-date {
+  font:500 clamp(11px,2.9vw,13px)/1.2 Fredoka,system-ui,sans-serif!important;margin:2px 0 0!important;white-space:normal;
+}
+html.elfington-world .app .titlebar .workshop-hero-kicker {display:none!important}
+@media(max-width:360px){
+ html.elfington-world .app .village-hero .titlebar h1,
+ html.elfington-world.cottage-home .app>.titlebar h1,
+ html.elfington-world.elf-w3.elf-frost-ui :is(.view>.page-banner,.view>.clubhouse-banner,#elfAvatarDialog .workshop-avatar-hero) h1 {font-size:21px!important}
+ html.elfington-world .app .village-hero .titlebar {padding-inline:10px!important}
+}

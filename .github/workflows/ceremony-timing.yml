@@ -22,3 +22,4 @@ jobs:
       - run: node tests/ceremony/brand-switch.cjs
       - run: node tests/ceremony/thermal-lifecycle.cjs
       - run: node tests/ceremony/village-arcade.cjs
+      - run: node tests/ceremony/elfington-hero.cjs

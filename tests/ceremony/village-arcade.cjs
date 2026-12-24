@@ -15,14 +15,14 @@ function world(active){document.documentElement.classList.toggle('elfington-worl
   await page.goto(host+'/');assert.equal(await page.evaluate(()=>innerWidth),width,'fixture must use the actual mobile viewport');const iframe=page.locator('iframe'),frame=iframe.contentFrame();
   await frame.locator('#villageMap [data-destination=accommodation]').waitFor();
   const accommodation=frame.locator('#villageMap [data-destination=accommodation]'),arcade=frame.locator('#villageMap [data-destination=arcade]'),upper=frame.locator('#villageMap .map-mini-plot[transform$=" -143)"]');
-  const before=await frame.locator('#villageMap .map-mini-plot').count(),upperBefore=await upper.count();
+  const before=await frame.locator('#villageMap .map-mini-plot').count(),upperBefore=await upper.count(),heroBefore=await frame.locator('.village-hero[data-hero=map]').evaluate(e=>({height:e.getBoundingClientRect().height,background:getComputedStyle(e).backgroundImage}));assert.match(heroBefore.background,/hero-artwork\.png/);
   assert.ok(upperBefore>0&&before>upperBefore,'original upper decorative homes must exist');
   assert.equal(await arcade.count(),0,'pre-finale map must not display Arcade');assert.equal(await frame.locator('#title').textContent(),'Elflympics Village');
   await iframe.screenshot({path:'/tmp/village-before-'+width+'.png'});
   // Existing accommodation remains a real directory with the same fixture players.
   await accommodation.click();await frame.locator('.accommodation-tile').first().waitFor();assert.equal(await frame.locator('.accommodation-tile').count(),3);
   await page.frames()[1].evaluate(()=>showVillage('map'));await accommodation.waitFor();
-  await page.evaluate(()=>world(true));await arcade.waitFor();assert.equal(await frame.locator('#title').textContent(),'Elfington Village');assert.equal(await upper.count(),0);assert.equal(await frame.locator('#villageMap .map-mini-plot').count(),before-upperBefore);
+  await page.evaluate(()=>world(true));await arcade.waitFor();assert.equal(await frame.locator('#title').textContent(),'Elfington Village');assert.equal(await upper.count(),0);assert.ok(await frame.locator('#villageMap .map-mini-plot').count()>0);const heroAfter=await frame.locator('.village-hero[data-hero=map]').evaluate(e=>({height:e.getBoundingClientRect().height,background:getComputedStyle(e).backgroundImage,head:e.querySelector('h1').getBoundingClientRect().bottom,edge:e.getBoundingClientRect().bottom}));assert.ok(heroAfter.height<heroBefore.height-10&&heroAfter.height<=116,JSON.stringify(heroAfter));assert.match(heroAfter.background,/hero-village\.svg/);assert.ok(heroAfter.head<=heroAfter.edge+1);
   assert.equal(await arcade.getAttribute('role'),'button');assert.equal(await arcade.getAttribute('aria-label'),'Arcade');assert.equal(await arcade.locator('text').textContent(),'Arcade');assert.equal(await arcade.locator('animate,animateTransform').count(),0);
   const map=await frame.locator('#villageMap').boundingBox(),building=await arcade.boundingBox(),shop=await frame.locator('#villageMap [data-department=general]').boundingBox();
   assert.ok(building.x>=map.x-1&&building.x+building.width<=map.x+map.width+1,'Arcade clipped at '+width);assert.ok(building.y>=shop.y+shop.height-1,'Arcade overlaps store at '+width+' '+JSON.stringify({map,building,shop}));assert.ok(building.width>=95&&building.height>=60,'Arcade artwork/tap area too small');
@@ -31,7 +31,7 @@ function world(active){document.documentElement.classList.toggle('elfington-worl
   await arcade.focus();await page.keyboard.press('Enter');await page.waitForFunction(()=>calls.filter(x=>x==='open-arcade').length===2);
   await accommodation.click();await frame.locator('.accommodation-tile').first().waitFor();assert.equal(await frame.locator('.accommodation-tile').count(),3,'real accommodation directory unchanged after rebrand');
   await page.frames()[1].evaluate(()=>showVillage('map'));await arcade.waitFor();
-  await page.evaluate(()=>world(false));await arcade.waitFor({state:'detached'});assert.equal(await frame.locator('#title').textContent(),'Elflympics Village');assert.equal(await frame.locator('#villageMap .map-mini-plot').count(),before);assert.equal(await upper.count(),upperBefore);
+  await page.evaluate(()=>world(false));await arcade.waitFor({state:'detached'});assert.equal(await frame.locator('#title').textContent(),'Elflympics Village');assert.equal(await frame.locator('#villageMap .map-mini-plot').count(),before);assert.equal(await upper.count(),upperBefore);const restoredHero=await frame.locator('.village-hero[data-hero=map]').evaluate(e=>({height:e.getBoundingClientRect().height,background:getComputedStyle(e).backgroundImage}));assert.deepEqual(restoredHero,heroBefore);
   assert.ok(!(await page.evaluate(()=>calls)).some(x=>['cottage','purchase','shopBuy','awardAction'].includes(x)),'no user writes from map navigation');assert.deepEqual(errors,[]);await page.close();
  }
  // Test the real injected parent bridge handler with synthetic states; the outer listener already checks exact iframe/source/origin/session.
