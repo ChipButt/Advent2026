@@ -18,6 +18,11 @@ jobs:
         with:
           name: elfington-transition-news-proofs
           path: transition-news-proofs/
+      - run: node tests/ceremony/elfington-newspaper.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: elfington-opened-paper
+          path: opened-paper-proofs/
       - run: node tests/ceremony/preview-world.mjs
       - run: node tests/ceremony/timed-show.mjs
       - run: node tests/ceremony/trophy-pose.mjs
