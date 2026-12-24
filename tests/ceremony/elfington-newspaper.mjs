@@ -34,7 +34,7 @@ const browser=await chromium.launch({headless:true});try{
    }
    return {bullets,winners,article,reports,sectionKinds,i};
   };
-  assert.ok(await prev.isDisabled());const found=await collect(width<600);assert.equal(found.bullets.length,5);assert.deepEqual(found.winners,standard);assert.ok(found.article.join(' ').includes('Aurora')&&found.article.join(' ').includes('Frost')&&found.article.join(' ').includes('Holly'));assert.equal(found.reports.length,1);assert.equal(found.sectionKinds[0],'updates');assert.equal(found.sectionKinds.at(-1),'standings');
+  assert.ok(await prev.isDisabled());const found=await collect(width<600);if(width===390)assert.ok(found.i<=3,"390px edition must fit in at most three meaningful pages: "+found.i);assert.equal(found.bullets.length,5);assert.deepEqual(found.winners,standard);assert.ok(found.article.join(' ').includes('Aurora')&&found.article.join(' ').includes('Frost')&&found.article.join(' ').includes('Holly'));assert.equal(found.reports.length,1);assert.equal(found.sectionKinds[0],'updates');assert.equal(found.sectionKinds.at(-1),'standings');
   await p.keyboard.press('ArrowLeft');assert.match(await counter.innerText(),new RegExp('^Page '+(found.i-1)+' of '));
   if(width<600){const stage=p.locator('.newspaper-stage');await stage.dispatchEvent('pointerdown',{pointerType:'touch',pointerId:11,clientX:220,clientY:150});await stage.dispatchEvent('pointerup',{pointerType:'touch',pointerId:11,clientX:100,clientY:154});assert.match(await counter.innerText(),new RegExp('^Page '+found.i+' of '));}
   if(width>=600){await p.keyboard.press("ArrowRight");assert.match(await counter.innerText(),new RegExp("^Page "+found.i+" of "));}
