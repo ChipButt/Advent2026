@@ -1,31 +1,73 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="240" viewBox="0 0 1200 240" role="img" aria-label="Elfington adoption winter scene"><defs>
-<linearGradient id="sky" x2="1" y2=".7"><stop stop-color="#142f34"/><stop offset=".46" stop-color="#34565b"/><stop offset="1" stop-color="#9db8b9"/></linearGradient>
-<linearGradient id="snow" x2=".15" y2="1"><stop stop-color="#e0ebea"/><stop offset="1" stop-color="#9db9bd"/></linearGradient>
-<linearGradient id="wood" x2=".15" y2="1"><stop stop-color="#e1bd8d"/><stop offset="1" stop-color="#ab8058"/></linearGradient>
-<linearGradient id="side" x2="1" y2="1"><stop stop-color="#b9926a"/><stop offset="1" stop-color="#88694c"/></linearGradient>
-<linearGradient id="roof" x2=".4" y2="1"><stop stop-color="#618681"/><stop offset="1" stop-color="#284a46"/></linearGradient>
-<linearGradient id="glass" x2=".2" y2="1"><stop stop-color="#fff6c7"/><stop offset=".5" stop-color="#fcd88e"/><stop offset="1" stop-color="#be823d"/></linearGradient>
-<linearGradient id="shade"><stop stop-color="#102e35"/><stop offset=".37" stop-color="#102e35" stop-opacity=".96"/><stop offset=".68" stop-color="#102e35" stop-opacity=".13"/><stop offset="1" stop-color="#102e35" stop-opacity="0"/></linearGradient>
-<pattern id="shingles" width="23" height="10" patternUnits="userSpaceOnUse"><path d="M0 9H23M11 0V9" stroke="#253e3e" stroke-width=".8" opacity=".35"/></pattern>
-<pattern id="boards" width="70" height="14" patternUnits="userSpaceOnUse"><path d="M0 13H70M18 5Q35 2 51 6" stroke="#795b3b" opacity=".25" stroke-width="1" fill="none"/></pattern>
-<g id="pine"><path d="M-5 142H5V174H-5Z" fill="#725941"/><path d="M0 0L-26 54H-14L-40 95H-24L-54 138Q0 158 54 138L24 95H40L14 54H26Z" fill="#325b53" stroke="#284d49" stroke-width="1.5"/><path d="M0 0L-26 54Q-2 41 15 55L26 54ZM-14 55L-40 95Q-15 81 9 96L40 95 25 76ZM-24 95L-54 138Q-25 119 0 137L54 138 33 111Z" fill="#cedfde"/><path d="M0 4L-2 160" fill="none" stroke="#7caaa0" stroke-opacity=".25" stroke-width="2"/></g>
-<g id="window"><rect x="-2" y="-2" width="46" height="49" rx="4" fill="#785634"/><rect x="2" y="2" width="38" height="41" rx="2" fill="url(#glass)"/><path d="M21 1V44M1 22H41" stroke="#785634" stroke-width="3"/><path d="M-6 44H48" stroke="#f7eee0" stroke-width="5" stroke-linecap="round"/><path d="M-6 47H48" stroke="#85603d" stroke-width="2"/></g>
-<g id="lamp"><path d="M0 35V111M-7 111H9" stroke="#443f31" stroke-width="4" stroke-linecap="round"/><path d="M-9 4L-12 25 0 31 12 25 9 4Z" fill="#ffe4a2" stroke="#534734" stroke-width="2"/><path d="M-13 5L0 -6 13 5ZM-10 27H10L0 35Z" fill="#534734"/><path d="M0 5V28" stroke="#84673f" stroke-width="2"/></g>
-</defs><rect width="1200" height="240" fill="url(#sky)"/><path d="M470 126L630 50 727 112 830 28 924 100 1005 45 1200 128V240H470Z" fill="#7b9e9e" opacity=".45"/><path d="M438 138L600 84 720 137 835 70 920 139 1050 91 1200 152V240H438Z" fill="#a1babb" opacity=".48"/>
-<use href="#pine" transform="translate(500 74) scale(0.51)"/><use href="#pine" transform="translate(560 85) scale(0.55)"/><use href="#pine" transform="translate(620 96) scale(0.59)"/><use href="#pine" transform="translate(690 74) scale(0.63)"/><use href="#pine" transform="translate(770 85) scale(0.51)"/><use href="#pine" transform="translate(902 96) scale(0.55)"/><use href="#pine" transform="translate(965 74) scale(0.59)"/><use href="#pine" transform="translate(1032 85) scale(0.63)"/><use href="#pine" transform="translate(1120 96) scale(0.51)"/><use href="#pine" transform="translate(1180 74) scale(0.55)"/>
-<path d="M0 179Q200 154 420 180T800 164Q1050 135 1200 164V240H0Z" fill="url(#snow)"/><path d="M470 228Q650 191 803 209T1200 189M754 237Q910 207 1190 222" fill="none" stroke="#8ba8ac" stroke-width="3" opacity=".44" stroke-linecap="round"/><use href="#pine" transform="translate(685 53) scale(0.99)"/><g transform="translate(944 219) scale(1.03)">
-<ellipse cy="4" rx="194.4" ry="14" fill="#587c7d" opacity=".27"/>
-<path d="M135 -101L180 -81V-1L135 6Z" fill="url(#side)" stroke="#674d37" stroke-width="2"/>
-<path d="M-135 -101H135V5H-135Z" fill="url(#wood)" stroke="#74563b" stroke-width="2"/>
-<path d="M-135 -101H135V5H-135Z" fill="url(#boards)"/>
-<path d="M-135 -101V5M135 -101V5M-135 -93H135" stroke="#79563b" stroke-width="6" fill="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="240" viewBox="0 0 1200 240" role="img" aria-label="Elfington companion adoption centre · timber sleeping nook with husky and owl"><defs>
+<linearGradient id="wall" x1="0" y1="0" x2="1" y2=".25"><stop stop-color="#102e35"/><stop offset=".52" stop-color="#28474b"/><stop offset="1" stop-color="#43736b"/></linearGradient>
+<linearGradient id="fade"><stop stop-color="#102e35"/><stop offset=".39" stop-color="#102e35"/><stop offset=".55" stop-color="#102e35" stop-opacity=".84"/><stop offset=".7" stop-color="#102e35" stop-opacity=".16"/><stop offset=".78" stop-color="#102e35" stop-opacity="0"/><stop offset="1" stop-color="#102e35" stop-opacity="0"/></linearGradient>
+<linearGradient id="oak" x1=".1" y1="0" x2=".5" y2="1"><stop stop-color="#edc28b"/><stop offset=".48" stop-color="#c99863"/><stop offset="1" stop-color="#865c40"/></linearGradient>
+<linearGradient id="edge" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c99b69"/><stop offset=".65" stop-color="#8b5b40"/><stop offset="1" stop-color="#664330"/></linearGradient>
+<linearGradient id="deep" x1="0" y1="0" x2=".8" y2="1"><stop stop-color="#355c56"/><stop offset="1" stop-color="#1b3839"/></linearGradient>
+<linearGradient id="cream" x1="0" y1="0" x2=".55" y2="1"><stop stop-color="#fff2d4"/><stop offset="1" stop-color="#bfaa8d"/></linearGradient>
+<linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe2a1"/><stop offset=".52" stop-color="#c99555"/><stop offset="1" stop-color="#926744"/></linearGradient>
+<linearGradient id="red" x1="0" y1="0" x2=".7" y2="1"><stop stop-color="#d78f72"/><stop offset="1" stop-color="#864844"/></linearGradient>
+<linearGradient id="floor" x1="0" y1="0" x2=".3" y2="1"><stop stop-color="#715341"/><stop offset="1" stop-color="#3e3b32"/></linearGradient>
+<radialGradient id="light"><stop stop-color="#ffdea1" stop-opacity=".45"/><stop offset=".65" stop-color="#f1b878" stop-opacity=".12"/><stop offset="1" stop-color="#f1b878" stop-opacity="0"/></radialGradient>
+<pattern id="grain" width="96" height="22" patternUnits="userSpaceOnUse"><path d="M0 21H96M8 7Q30 3 47 8T88 5M20 13Q36 10 53 12" stroke="#46392c" stroke-width=".7" stroke-opacity=".23" fill="none"/></pattern>
+<pattern id="wallboard" width="34" height="72" patternUnits="userSpaceOnUse"><path d="M1 0V72M23 9Q17 30 24 56" fill="none" stroke="#0d3034" stroke-opacity=".26" stroke-width="1"/></pattern>
+<g id="lantern"><path d="M-10 -8H10L15 34L0 40L-15 34Z" fill="#ffdb93" stroke="#824d34" stroke-width="2"/><path d="M-18 -8L0 -20 18 -8ZM-15 34H15L10 41H-10Z" fill="url(#gold)" stroke="#6b4a35" stroke-width="1.5"/><path d="M0 -7V35M-10 -7L-13 33M10 -7L13 33" stroke="#a87545" stroke-width="1.5"/><ellipse cx="0" cy="16" rx="7" ry="13" fill="#fff5ba" opacity=".76"/></g>
 
-<path d="M-152 -97L0 -165L149 -97L191 -78L34 -159L0 -165Z" fill="url(#roof)" stroke="#264c47" stroke-width="2" stroke-linejoin="round"/>
-<path d="M-152 -97L0 -165L149 -97Z" fill="url(#roof)" stroke="#264c47" stroke-width="3"/>
-<path d="M-152 -97L0 -165L149 -97Z" fill="url(#shingles)"/>
-<path d="M-152 -93L0 -165L149 -93" stroke="#f5faf7" stroke-width="8" fill="none" stroke-linecap="round" stroke-linejoin="round"/>
-<path d="M149 -97L191 -78" stroke="#9cb8b1" stroke-width="3"/>
-<rect x="-110" y="-103" width="220" height="27" rx="3" fill="#795534" stroke="#513b29" stroke-width="2"/><rect x="-106" y="-99" width="212" height="19" rx="2" fill="none" stroke="#c6a570" stroke-width="1"/><text y="-84" font-family="Georgia,serif" font-weight="700" font-size="15" text-anchor="middle" letter-spacing="1.2" fill="#fff2d2">ADOPTION CENTRE</text><use href="#window" transform="translate(-118 -65) scale(1.05)"/><use href="#window" transform="translate(74 -65) scale(1.05)"/><path d="M-125 -70H-63L-59 -61H-129Z M63 -70H125L129 -61H59Z" fill="#365e57" stroke="#eee9d2" stroke-width="2"/>
-<path d="M-24 5V-48Q0 -72 24 -48V5Z" fill="#456d5e" stroke="#694b34" stroke-width="4"/><path d="M-15 -41Q0 -53 15 -41V-26H-15Z" fill="url(#glass)" stroke="#674b32" stroke-width="2"/><circle cx="16" cy="-9" r="3" fill="#e0b75c"/><path d="M-30 5H30L36 11H-36Z" fill="#ecf4ef" stroke="#9cb9b6" stroke-width="1.4"/>
-
-</g><use href="#pine" transform="translate(1193 62) scale(0.86)"/><use href="#lamp" transform="translate(740 131) scale(0.8)"/><g transform="translate(1058 190) scale(0.88)"><path d="M0 2H125M0 20H125" stroke="#87684a" stroke-width="4"/><path d="M-3 33V-7L0 -11L3 -7V33Z" fill="#b79a78" stroke="#795b42" stroke-width="1.2"/><path d="M-4 -7Q0 -12 4 -7" stroke="#f7f9f2" stroke-width="3"/><path d="M17 33V-7L20 -11L23 -7V33Z" fill="#b79a78" stroke="#795b42" stroke-width="1.2"/><path d="M16 -7Q20 -12 24 -7" stroke="#f7f9f2" stroke-width="3"/><path d="M37 33V-7L40 -11L43 -7V33Z" fill="#b79a78" stroke="#795b42" stroke-width="1.2"/><path d="M36 -7Q40 -12 44 -7" stroke="#f7f9f2" stroke-width="3"/><path d="M57 33V-7L60 -11L63 -7V33Z" fill="#b79a78" stroke="#795b42" stroke-width="1.2"/><path d="M56 -7Q60 -12 64 -7" stroke="#f7f9f2" stroke-width="3"/><path d="M77 33V-7L80 -11L83 -7V33Z" fill="#b79a78" stroke="#795b42" stroke-width="1.2"/><path d="M76 -7Q80 -12 84 -7" stroke="#f7f9f2" stroke-width="3"/><path d="M97 33V-7L100 -11L103 -7V33Z" fill="#b79a78" stroke="#795b42" stroke-width="1.2"/><path d="M96 -7Q100 -12 104 -7" stroke="#f7f9f2" stroke-width="3"/><path d="M117 33V-7L120 -11L123 -7V33Z" fill="#b79a78" stroke="#795b42" stroke-width="1.2"/><path d="M116 -7Q120 -12 124 -7" stroke="#f7f9f2" stroke-width="3"/></g><g transform="translate(1090 213)"><path d="M0 0V-25L18 -42 38 -25V0Z" fill="#b99469" stroke="#705536" stroke-width="2"/><path d="M-4 -25L18 -46 43 -25" stroke="#36635b" stroke-width="7" fill="none"/><path d="M12 0V-17Q19 -25 26 -17V0Z" fill="#534d3c"/></g><path d="M0 233Q280 216 465 236T850 235Q1050 222 1200 236V240H0Z" fill="#c7dadd"/><rect width="1200" height="240" fill="url(#shade)"/></svg>
+<linearGradient id="window" x1="0" y1="0" x2=".4" y2="1"><stop stop-color="#6f969d"/><stop offset=".65" stop-color="#b8d4d2"/><stop offset="1" stop-color="#e4e6d2"/></linearGradient>
+<linearGradient id="fur" x1=".15" y1="0" x2=".8" y2="1"><stop stop-color="#a3b4b3"/><stop offset=".55" stop-color="#718e8d"/><stop offset="1" stop-color="#405f66"/></linearGradient>
+<linearGradient id="whiteFur" x1=".2" y1="0" x2=".8" y2="1"><stop stop-color="#fff3d9"/><stop offset=".7" stop-color="#dcd9c5"/><stop offset="1" stop-color="#a9bcb4"/></linearGradient>
+<linearGradient id="bed" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#cf9776"/><stop offset="1" stop-color="#844e46"/></linearGradient>
+<linearGradient id="owl" x1=".1" y1="0" x2=".8" y2="1"><stop stop-color="#bca47c"/><stop offset="1" stop-color="#71583e"/></linearGradient>
+<pattern id="quilt" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 10L10 0 20 10 10 20Z" stroke="#e0b28e" stroke-width=".8" stroke-opacity=".4" fill="none"/></pattern>
+<g id="paw"><ellipse cy="4" rx="10" ry="8" fill="#e5c8a2"/><ellipse cx="-12" cy="-7" rx="4.6" ry="6" transform="rotate(-23 -12 -7)" fill="#e5c8a2"/><ellipse cx="-4" cy="-12" rx="4.5" ry="6.5" fill="#e5c8a2"/><ellipse cx="5" cy="-12" rx="4.5" ry="6.5" fill="#e5c8a2"/><ellipse cx="13" cy="-7" rx="4.5" ry="6" transform="rotate(23 13 -7)" fill="#e5c8a2"/></g>
+<clipPath id="arch"><path d="M1020 29Q1020 1 1063 1Q1106 1 1106 29V119H1020Z"/></clipPath></defs><rect width="1200" height="240" fill="url(#wall)"/><rect x="650" width="550" height="198" fill="url(#wallboard)"/><path d="M650 190H1200V240H650Z" fill="#5f4e3d"/><path d="M650 191H1200V201H650Z" fill="url(#oak)"/><path d="M748 201L706 240M826 201L820 240M910 201L937 240M998 201L1060 240M1083 201L1180 240" stroke="#94704e" stroke-width="1.2" opacity=".55"/><path d="M650 217H1200M650 232H1200" stroke="#9b7855" opacity=".4" stroke-width="1.2"/>
+<!-- Tall open arched window supplies winter light, not a second outdoor village. -->
+<path d="M1013 30Q1013 -7 1063 -7Q1113 -7 1113 30V126H1013Z" fill="url(#oak)" stroke="#835c41" stroke-width="2"/>
+<path d="M1020 29Q1020 1 1063 1Q1106 1 1106 29V119H1020Z" fill="url(#window)" stroke="#a37e56"/>
+<g clip-path="url(#arch)"><path d="M1018 89Q1051 68 1109 83V124H1018Z" fill="#e4e9d9"/><path d="M1037 22L1021 62H1027L1015 91H1058L1047 62H1054Z" fill="#6f9b8e"/><path d="M1090 42L1074 79H1080L1069 103H1114L1102 79H1107Z" fill="#779e92"/><path d="M1040 38L1029 60 1049 58ZM1090 52L1080 78 1104 77Z" fill="#dde5d5"/><circle cx="1070" cy="25" r="10" fill="#f4e9c6" opacity=".65"/></g>
+<path d="M1063 3V119M1020 60H1106" stroke="#b69463" stroke-width="4"/><path d="M1014 121H1112" stroke="#f0c995" stroke-width="6" stroke-linecap="round"/>
+<!-- Left large arched timber sleeping nook with contrasting russet quilt. -->
+<ellipse cx="841" cy="217" rx="142" ry="14" fill="#163738" opacity=".38"/>
+<path d="M699 175V85Q699 14 798 14H870Q967 14 967 85V175Z" fill="url(#edge)" stroke="#674c37" stroke-width="2"/>
+<path d="M714 175V85Q714 30 800 30H868Q952 30 952 85V175Z" fill="#243f3b" stroke="#bb9469" stroke-width="2"/>
+<path d="M721 87Q721 37 802 37H866Q944 37 944 87" fill="none" stroke="#cbab7c" stroke-width="2.5"/><path d="M707 86V175M959 86V175" stroke="#e5bd8f" stroke-width="2" opacity=".7"/>
+<rect x="723" y="145" width="219" height="39" rx="18" fill="url(#bed)" stroke="#70483c" stroke-width="2"/>
+<path d="M729 151H936V178H729Z" fill="url(#quilt)" opacity=".8"/>
+<path d="M718 177Q831 190 947 177L939 205Q831 219 725 204Z" fill="url(#oak)" stroke="#805a40" stroke-width="1.8"/>
+<path d="M734 193Q832 205 931 193" fill="none" stroke="#f2c994" stroke-width="2" opacity=".65"/>
+<g transform="translate(832 58)"><rect x="-25" y="-15" width="50" height="27" rx="4" fill="#4c7162" stroke="#c59a6c" stroke-width="1.5"/><use href="#paw" transform="translate(0 -1) scale(.63)"/></g>
+<!-- Seated companion husky, friendly silhouette, layered fur and expressive eyes. -->
+<g transform="translate(843 166)">
+ <path d="M55 4Q95 7 98 -23Q96 -45 80 -42Q64 -38 67 -21Q80 -10 57 -9" fill="none" stroke="#597a7d" stroke-width="18" stroke-linecap="round"/>
+ <path d="M66 -9Q86 -16 86 -29" stroke="#d9e1d2" stroke-width="6.5" fill="none" stroke-linecap="round"/>
+ <ellipse cy="13" rx="69" ry="11" fill="#3b3930" opacity=".23"/>
+ <path d="M-38 -12Q-49 -51 -26 -70Q0 -86 27 -71Q53 -53 37 -12L51 9Q26 22 0 16Q-25 22 -51 9Z" fill="url(#fur)" stroke="#435e60" stroke-width="1.9"/>
+ <path d="M-17 -66Q-34 -35 -20 -10L-9 12H9L20 -10Q34 -35 17 -66Z" fill="url(#whiteFur)"/>
+ <ellipse cx="-33" cy="11" rx="19" ry="8" fill="#e6e6d4" stroke="#98ada8"/><ellipse cx="33" cy="11" rx="19" ry="8" fill="#e6e6d4" stroke="#98ada8"/>
+ <path d="M-39 -77L-50 -113Q-52 -118 -45 -115L-17 -91M39 -77L50 -113Q52 -118 45 -115L17 -91Z" fill="url(#fur)" stroke="#415f64" stroke-width="2"/>
+ <path d="M-43 -108L-36 -84 -24 -92ZM43 -108L36 -84 24 -92Z" fill="#d8b6a5"/>
+ <path d="M-48 -60Q-51 -91 -28 -100Q0 -112 28 -100Q51 -91 48 -60Q46 -35 0 -31Q-46 -35 -48 -60Z" fill="url(#fur)" stroke="#4d6a6c" stroke-width="1.7"/>
+ <path d="M0 -102Q-10 -91 -14 -82Q-17 -92 -29 -92Q-44 -91 -42 -71Q-41 -56 -22 -50Q-12 -35 0 -35Q12 -35 22 -50Q41 -56 42 -71Q44 -91 29 -92Q17 -92 14 -82Q10 -91 0 -102Z" fill="url(#whiteFur)"/>
+ <path d="M-36 -80Q-24 -85 -13 -77M36 -80Q24 -85 13 -77" fill="none" stroke="#49656a" stroke-width="2.5" stroke-linecap="round"/>
+ <ellipse cx="-23" cy="-70" rx="6.4" ry="7.2" fill="#314b52"/><ellipse cx="23" cy="-70" rx="6.4" ry="7.2" fill="#314b52"/>
+ <circle cx="-21.2" cy="-72" r="2.1" fill="#eef5de"/><circle cx="24.8" cy="-72" r="2.1" fill="#eef5de"/>
+ <ellipse cy="-51" rx="10" ry="6" fill="#33474d"/><path d="M0 -45Q-1 -38 -7 -40M0 -45Q1 -38 7 -40" stroke="#536968" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+ <path d="M-26 -31Q0 -20 26 -31" fill="none" stroke="#a75e4f" stroke-width="6" stroke-linecap="round"/>
+ <circle cy="-24" r="5" fill="url(#gold)" stroke="#8c6745"/>
+</g>
+<!-- Perch and small owl companion on the right, with feather shapes. -->
+<ellipse cx="1091" cy="221" rx="97" ry="10" fill="#183d3d" opacity=".33"/>
+<path d="M1072 157V216M1111 157V216M1055 217H1128" stroke="#654a37" stroke-width="7" stroke-linecap="round"/><path d="M1029 157Q1080 147 1148 157" stroke="url(#oak)" stroke-width="14" stroke-linecap="round"/><g transform="translate(1090 137)">
+<path d="M-30 -64L-37 -91Q-38 -95 -32 -92L-10 -80M30 -64L37 -91Q38 -95 32 -92L10 -80Z" fill="#92734f" stroke="#624e39" stroke-width="1.7"/>
+<path d="M-43 -31Q-44 -80 0 -85Q44 -80 43 -31Q44 13 0 20Q-44 13 -43 -31Z" fill="url(#owl)" stroke="#69513c" stroke-width="2"/>
+<path d="M-34 -22Q-54 -9 -38 6Q-25 14 -19 -2M34 -22Q54 -9 38 6Q25 14 19 -2" fill="#886e4d" stroke="#634d39" stroke-width="1.3"/>
+<path d="M-30 -36Q-26 -56 0 -41Q26 -56 30 -36Q31 4 0 11Q-31 4 -30 -36Z" fill="url(#cream)"/>
+<g fill="#e8d4a8" stroke="#7c6043" stroke-width="2"><ellipse cx="-17" cy="-54" rx="19" ry="22"/><ellipse cx="17" cy="-54" rx="19" ry="22"/></g>
+<g fill="#3c3b31"><circle cx="-16" cy="-53" r="8"/><circle cx="16" cy="-53" r="8"/></g><circle cx="-13" cy="-56" r="2.7" fill="#fff2c8"/><circle cx="19" cy="-56" r="2.7" fill="#fff2c8"/><path d="M-7 -42L0 -32 7 -42Z" fill="#c89652" stroke="#887045"/>
+<path d="M-20 -12L-12 -8 -5 -12M5 -12L12 -8 20 -12M-12 0L-5 4 2 0M5 0L12 4 19 0" fill="none" stroke="#b29672" stroke-width="1.7" stroke-linecap="round"/>
+<path d="M-15 17L-21 23M-9 18L-10 23M15 17L21 23M9 18L10 23" stroke="#ba9059" stroke-width="3.3" stroke-linecap="round"/>
+</g>
+<!-- Food bowl and folded care blanket. -->
+<g transform="translate(978 200)"><ellipse rx="39" ry="10" fill="#173b3c" opacity=".25"/><path d="M-33 -12L-26 7Q0 17 26 7L33 -12Z" fill="#87aaa0" stroke="#4d7167" stroke-width="2"/><ellipse cy="-12" rx="33" ry="8" fill="#b9c8aa" stroke="#648578" stroke-width="2"/><ellipse cy="-12" rx="24" ry="5.5" fill="#89735a"/><circle cx="-8" cy="-13" r="3" fill="#d4ad74"/><circle cx="4" cy="-12" r="3" fill="#d4ad74"/><circle cx="14" cy="-13" r="3" fill="#d4ad74"/></g>
+<g transform="translate(1153 203)"><rect x="-39" y="-7" width="83" height="21" rx="6" fill="#9db6a2" stroke="#5c7d72"/><rect x="-33" y="-19" width="70" height="15" rx="5" fill="#e0bc94" stroke="#a28263"/><path d="M-34 -13H33M-35 5H35" stroke="#f6e5c5" stroke-width="2" opacity=".65"/></g>
+<ellipse cx="865" cy="120" rx="176" ry="152" fill="url(#light)" opacity=".24"/><rect width="1200" height="240" fill="url(#fade)"/></svg>

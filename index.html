@@ -377,13 +377,13 @@ html.elf-w3.elf-frost-ui #dailyGiftDialog .daily-gift-card,#dailyGiftDialog .dai
 #allEvents[hidden],#arcadeConstruction[hidden]{display:none!important}
 #eventsView:has(#arcadeConstruction:not([hidden])){background:#cbdfe5}
 #eventsView:has(#arcadeConstruction:not([hidden]))>.wrap.content{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#cbdfe5!important;box-shadow:none!important}
-#eventsView .arcade-construction{box-sizing:border-box;width:100%;min-height:clamp(250px,calc(100dvh - 310px),560px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:clamp(8px,1.6vh,14px);padding:clamp(9px,1.5vw,15px) 0 0;text-align:center;background:linear-gradient(180deg,#cbdfe5,#d6e7eb 42%,#c4d9e2 100%);overflow:hidden}
-#eventsView .arcade-construction-sign{width:min(94%,650px);min-height:45px;box-sizing:border-box;display:flex;align-items:center;justify-content:center;position:relative;padding:7px 35px;border:3px solid #2f302a;border-radius:5px;background:repeating-linear-gradient(133deg,#eac04e 0 14px,#2f302a 14px 28px);box-shadow:0 3px 7px #2e3e4344,inset 0 1px #ffed9d99;color:#24271f}
-#eventsView .arcade-construction-sign::before,#eventsView .arcade-construction-sign::after{content:"";position:absolute;top:50%;width:7px;height:7px;border:1px solid #4d4933;border-radius:50%;background:radial-gradient(circle at 35% 25%,#fef5dc,#b9a978 25%,#685c3b 70%,#373629);transform:translateY(-50%);box-shadow:0 1px 1px #303a4166}
-#eventsView .arcade-construction-sign::before{left:8px}#eventsView .arcade-construction-sign::after{right:8px}
-#eventsView .arcade-construction-sign h2{margin:0;padding:6px 10px;background:#eac04e;border:1px solid #403d2d;border-radius:2px;white-space:nowrap;font:800 clamp(15px,4.12vw,25px)/1.05 Fredoka,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.065em;color:#303027;text-shadow:0 1px #ffe9958f}
+#eventsView .arcade-construction{box-sizing:border-box;width:100%;min-height:clamp(250px,calc(100dvh - 310px),560px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;padding:0;text-align:center;background:linear-gradient(180deg,#cbdfe5,#d6e7eb 42%,#c4d9e2 100%);overflow:hidden}
+#eventsView .arcade-construction-sign{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap!important;margin:-1px!important;padding:0!important;border:0!important}
+
+
+
 #eventsView .arcade-construction-art{display:block;width:100%;max-width:900px;height:auto;max-height:min(54dvh,480px);object-fit:contain;object-position:center bottom}
-@media(max-height:650px){#eventsView .arcade-construction{min-height:0;padding:6px 0 0;gap:5px}#eventsView .arcade-construction-sign{min-height:34px;padding:3px 25px}#eventsView .arcade-construction-sign h2{padding:4px 7px}#eventsView .arcade-construction-art{max-height:43dvh}}
+@media(max-height:650px){#eventsView .arcade-construction{min-height:0;padding:0;gap:0}#eventsView .arcade-construction-art{max-height:43dvh}}
 </style>
 <style id="elfingtonBrandStyle">
 .elfington-world .workshop-hero-kicker,.elfington-world .clubhouse-kicker,.elfington-world .view>.page-banner .kicker{display:none!important}
