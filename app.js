@@ -964,7 +964,7 @@ function podiumCompanionFor(id){
  return {...pet,snowHits:Array.isArray(hits)?hits:[]};
 }
 function renderChampionshipPodium(){
- window.ElfPodium?.render($("championshipPodium"),ready&&state.session?state.standings:[],workshop&&!conf.isolated,snowPreviewHits,podiumCompanionFor);
+ window.ElfPodium?.render($("championshipPodium"),ready&&state.session?state.standings:[],finalStandingsPreview||workshop&&!conf.isolated,snowPreviewHits,podiumCompanionFor,finalEventsLocked());
 }
 async function refreshPodiumCompanions(force=false){
  const owner=state.session?.user?.id;
@@ -1172,7 +1172,25 @@ async function loadEarlyAccess(){
 }
 function resetEarlyAccess(){earlyAccessRequest++;earlyAccessOwner=null;earlyAccessDays=new Set();calendarRevision="";}
 
-function isFinal(){if(workshop)return false;return today()>"2026-12-24";}
+// December UK time is GMT. Keep the official-start cutoff separate from the final lock:
+ // an official attempt already reserved before midnight retains its existing save/retry path.
+const officialCutoff=Date.parse("2026-12-25T00:00:00Z"),finalEventCutoff=Date.parse("2026-12-25T00:30:00Z");
+let finalStandingsPreview=false;
+const isolatedFinalPreview=conf.isolated===true&&location.hostname==="elflympics-workshop-2026.pages.dev";
+function isFinal(){return !workshop&&Date.now()>=officialCutoff;}
+function finalEventsLocked(){return finalStandingsPreview||(!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff);}
+function newOfficialClosed(){return finalEventsLocked()||isFinal();}
+function finalCalendarPhase(){return today()+"|"+(finalEventsLocked()?"sealed":newOfficialClosed()?"grace":"open");}
+function finalEventGuard(mode="practice"){if(finalEventsLocked()){toast("The Elflympics 2026 events are now locked.");return false;}if(mode!=="practice"&&newOfficialClosed()){toast("New official attempts have closed.");return false;}return true;}
+function paintFinalPreviewExit(){
+ for(const id of ["eventsView","standingsView","homeView"]){
+  const view=$(id),host=view?.querySelector(".content")||view;if(!host)continue;
+  let button=host.querySelector(".final-standings-preview-exit");
+  if(!finalStandingsPreview){button?.remove();continue;}
+  if(!button){button=document.createElement("button");button.type="button";button.className="secondary full final-standings-preview-exit";button.textContent="Exit final standings preview";button.style.margin="0 0 10px";button.onclick=()=>{finalStandingsPreview=false;calendarRevision="";paintFinalPreviewExit();renderCalendar();renderStandings();show("profile");};host.prepend(button);}
+ }
+}
+window.ElfFinalStandingsPreview=()=>{if(!isolatedFinalPreview)return false;finalStandingsPreview=true;calendarRevision="";paintFinalPreviewExit();renderCalendar();renderStandings();return true;};
 function getGame(key){return games.find(g=>g.key===key);}
 function clean(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
@@ -1365,9 +1383,9 @@ function eventScheduleNotice(){
  return notice;
 }
 function renderCalendar(){
- const revision=today()+"|"+eventScheduleStatus+"|"+(earlyAccessOwner===state.session?.user?.id?[...earlyAccessDays].join(","):"")+"|"+state.events.map(e=>[e.day,e.is_published,e.game_key,e.testing_unlocked].join(":")).join("|");
+ const revision=finalCalendarPhase()+"|"+eventScheduleStatus+"|"+(earlyAccessOwner===state.session?.user?.id?[...earlyAccessDays].join(","):"")+"|"+state.events.map(e=>[e.day,e.is_published,e.game_key,e.testing_unlocked].join(":")).join("|");
  if(calendarRevision===revision)return;
- if(state.events.length===24 && state.events.every(e=>e.testing_unlocked)){
+ if(!finalEventsLocked()&&state.events.length===24 && state.events.every(e=>e.testing_unlocked)){
   document.querySelector("#eventsView .page-banner p").textContent="All 24 events are open for testing.";
   document.querySelector("#howDialog p").textContent="All 24 events are open for testing. Practise any event, or sign in to record an official attempt.";
  }
@@ -1377,7 +1395,7 @@ function renderCalendar(){
  if(!workshop&&!state.events.length){all.append(eventScheduleNotice());linked.innerHTML='<div class="empty">Event schedule not loaded yet.</div>';return;}
  if(!workshop&&eventScheduleStatus==="error")all.append(eventScheduleNotice());
  for(let day=1;day<=24;day++){
-  const open=isOpen(day),g=gameForEvent(day),published=!!g;
+  const open=!finalEventsLocked()&&isOpen(day),g=gameForEvent(day),published=!!g;
   all.append(makeCalendarTile(day,g,open,false));
   if(isPublicOpen(day)&&published)linked.append(makeCalendarTile(day,g,true,true));
  }
@@ -1432,11 +1450,11 @@ function renderClubhouseNews(host,day,g,available,label,before,after){
 }
 function renderClubhouseEvent(){
  const {day,before,after}=clubhouseSelection();if(day!==clubhouseDay){homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeUnchanged=0;homeBoardSignature="";$("todayLeaderboard").replaceChildren();}clubhouseDay=day;
- const g=gameForEvent(day),available=!!g&&(workshop||isOpen(day)),host=$("todayEvent");
+ const g=gameForEvent(day),available=!finalEventsLocked()&&!!g&&(workshop||isOpen(day)),host=$("todayEvent");
  $("clubhouseDate").textContent=new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/London"}).format(new Date());
  $("todayKicker").textContent=before?"THE OPENING DISCIPLINE":after?"CHRISTMAS EVE FINALE":"TODAY AT THE NORTH POLE";
  const scheduleMissing=!workshop&&!state.events.length,retry=scheduleMissing&&eventScheduleStatus==="error";
- const action=renderClubhouseNews(host,day,g,available||retry,scheduleMissing?(retry?"Retry event schedule":"Loading events…"):available?(workshop?"Play event preview":after?"View event":"Play today's event"):before?"Opens 1 December":"Event unavailable",before,after);action.onclick=()=>{if(retry)void loadEvents({force:true});else if(available)openEvent(g,day)};
+ const action=renderClubhouseNews(host,day,g,available||retry,scheduleMissing?(retry?"Retry event schedule":"Loading events…"):finalEventsLocked()?"Event locked":available?(workshop?"Play event preview":after?"View event":"Play today's event"):before?"Opens 1 December":"Event unavailable",before,after);action.onclick=()=>{if(retry)void loadEvents({force:true});else if(available)openEvent(g,day)};
  homeLiveStatus();
 }
 function homeMessage(host,copy,signIn=false){
@@ -1488,7 +1506,7 @@ async function refreshHomeBoards(force=false){
 }
 function boardInterval(unchanged){return Date.now()-homeLastInteraction>600000?HOME_IDLE_MS:unchanged>=2?HOME_QUIET_MS:HOME_ACTIVE_MS;}
 async function refreshFullStandings(force=false){
- if(workshop||!ready||!state.session||document.hidden||state.view!=="standings"||document.querySelector("dialog[open]")||fullBoardBusy||(!force&&Date.now()-fullBoardLast<boardInterval(fullBoardUnchanged)))return;
+ if(finalStandingsPreview||workshop||!ready||!state.session||document.hidden||state.view!=="standings"||document.querySelector("dialog[open]")||fullBoardBusy||(!force&&Date.now()-fullBoardLast<boardInterval(fullBoardUnchanged)))return;
  const user=state.session.user?.id;fullBoardBusy=true;fullBoardLast=Date.now();
  try{const data=await api("overall_standings?select=position,player_id,display_name,total_points,total_points_display,events_finished,avatar_config,team_flag&order=position.asc");if(state.session?.user?.id===user){state.standings=data||[];const signature=JSON.stringify(state.standings);fullBoardUnchanged=signature===fullBoardSignature?fullBoardUnchanged+1:0;fullBoardSignature=signature;renderStandings();}}catch(e){$("standingsInfo").textContent="Standings unavailable · retrying.";}finally{fullBoardBusy=false;}
 }
@@ -1497,6 +1515,7 @@ function renderStandings(){
  renderHomeOverall();
  renderChampionshipPodium();void refreshPodiumCompanions();
  const info=$("standingsInfo"),board=$("overallTable");
+ if(finalStandingsPreview){info.textContent="Preview only · sample standings";board.innerHTML=table(["Place","Competitor","Points"],(window.ElfPodium?.previewRows?.()||[]).map(r=>"<tr><td>"+clean(r.position)+"</td><td>"+clean(r.display_name)+"</td><td>"+clean(r.total_points)+"</td></tr>"));return;}
  if(workshop){info.textContent="";board.innerHTML="<div class=\"empty\">Workshop · unranked.</div>";return;}
  if(!ready){info.textContent="";board.innerHTML='<div class="empty">Standings unavailable.</div>';return;}
  info.textContent="";
@@ -2469,6 +2488,7 @@ window.addEventListener("message",event=>{
 });
 eventModal.addEventListener("close",()=>{if(!eventModal.open&&raceHelp){closeRaceHelp();return;}if(!eventModal.open&&!(pendingDemo&&state.selected?.step==="how"))stopEntryDemo();});
 function eventAttemptNotice(day){
+ if(finalEventsLocked())return ["The Elflympics 2026 events are now locked."];
  if(workshop)return [];
  if(hasEarlyAccess(day))return ["Early access · practice only","Official attempts open on "+day+" December."];
  if(isFinal())return ["The Elflympics event attempts have closed.","Practice remains available."];
@@ -2488,7 +2508,7 @@ function entryShowHow(message=""){
  $("entryStepTitle").textContent="How to play";showEventNotice(message?[message]:eventAttemptNotice(state.selected.day));startEntryDemo();$("entryStepTitle").focus({preventScroll:true});
 }
 function entryChooseMode(mode){
- if(raceHelp)return;
+ if(raceHelp||!finalEventGuard(mode))return;
  const s=state.selected;if(!s)return;
  if(mode!=="practice"&&!isPublicOpen(s.day)){toast("Early access is practice only.");return;}
  s.mode=mode;s.options={};
@@ -2516,15 +2536,15 @@ function entryChooseMode(mode){
 }
 function entryStart(){
  if(raceHelp)return;
- const s=state.selected;if(!s||s.step!=="setup")return;
+ const s=state.selected;if(!s||s.step!=="setup"||!finalEventGuard(s.mode))return;
  const val=id=>$(id)?.value;
  s.options={difficulty:val("entryDifficulty"),pieces:val("entryPieces"),picture:document.querySelector('input[name=entryPicture]:checked')?.value,ai:val("entryAi"),opponents:val("entryOpponents"),relics:val("entryRelics")};
  launchEntry(s);
 }
 async function launchEntry(s){
- if(moderationLocked())return;
+ if(moderationLocked()||!finalEventGuard(s.mode))return;
  if(!workshop&&!(await checkModeration(true))){if(!moderationLocked())toast("Account status unavailable. Please try again.");return;}
- if(state.selected!==s)return;
+ if(state.selected!==s||!finalEventGuard(s.mode))return;
  if(!workshop){if(s.mode==="practice"&&!isPublicOpen(s.day)){await loadEarlyAccess();if(state.selected!==s||!isOpen(s.day)){toast("Early access is no longer available.");return;}}else if(s.mode!=="practice"&&!isPublicOpen(s.day)){toast("Early access is practice only.");return;}}
  if(workshop&&s.game.key==="word-salad"&&s.mode!=="practice"){
   const button=$("startEventButton");button.disabled=true;
@@ -2561,6 +2581,7 @@ function armRaceLoad(r){
 }
 function retryRaceLoad(){
  const r=state.race;
+ if(finalEventsLocked()){toast("The Elflympics 2026 events are now locked.");return;}
  if(!protectedRaceLoad(r)||!r.loadFailed||r.done||r.launchStarted||!r.frameUrl){void exitRace();return;}
  if(r.mode==="official"&&r.owner!==state.session?.user?.id)return;
  const url=new URL(r.frameUrl,location.href);url.searchParams.set("elfLoadRetry",String((r.loadEpoch||0)+1));r.frameUrl=url.href;
@@ -2604,7 +2625,7 @@ async function launchManagedGame(doc,r,epoch=r.loadEpoch){
  $("raceLoading").hidden=true;$("raceFrame").style.visibility="visible";if(r.mode==="practice"){r.practiceStartedAt=Date.now();r.practiceRecordPromise=recordPracticeLaunch(r);}
 }
 function openEvent(game,day){
- if(moderationLocked())return;
+ if(moderationLocked()||!finalEventGuard())return;
  if(!Number.isInteger(day)||!isOpen(day)||!eventFor(day)?.is_published||eventFor(day)?.game_key!==game.key){toast("This event has not unlocked yet.");return;}
  if(!workshop&&state.session?.user?.id&&!introCompleteFor(state.session.user)){openJudgeIntro(false);return;}
  if(!workshop&&!state.session){pendingAuthEvent={game,day};if($("eventDialog").open)$("eventDialog").close();openAuth();return;}
@@ -2614,7 +2635,7 @@ function openEvent(game,day){
  $("eventName").textContent=game.name;$("entryEmblem").innerHTML=eventGlyph(day);
  $("eventDescription").textContent=demoCaptions[game.key]||game.desc;
  
- const allowed=workshop||(isPublicOpen(day)&&!isFinal()&&!!state.session&&!usedToday(day));
+ const allowed=!newOfficialClosed()&&(workshop||(isPublicOpen(day)&&!!state.session&&!usedToday(day)));
  $("practiceButton").disabled=false;$("officialButton").disabled=!allowed;
  $("officialButton").textContent=hasEarlyAccess(day)?"Event Attempt Locked":allowed?(sortingExtraAvailable(day)?"Additional Attempt":"Event Attempt"):usedToday(day)?"Event Attempt Used":"Event Attempt";
  entryShowHow();
@@ -2717,6 +2738,7 @@ window.addEventListener("blur",()=>{const r=state.race;if(r?.game.key!=="santa-i
 function openFrame(game,mode,day=null,attemptId=null,wordSaladPuzzle=null){
  if(moderationLocked())return;
  const eventDay=day??state.selected?.day;
+ if(finalEventsLocked()||(!attemptId&&mode!=="practice"&&newOfficialClosed())){toast("The Elflympics 2026 events are now locked.");return;}
  if(mode==="official"&&!isPublicOpen(eventDay)){toast("Early access is practice only.");return;}
  if(!Number.isInteger(eventDay)||!isOpen(eventDay)||!eventFor(eventDay)?.is_published||eventFor(eventDay)?.game_key!==game.key){toast("This event is locked.");return;}
  state.race={game,mode,day:eventDay,attemptId,owner:state.session?.user?.id,done:false,options:{...state.selected?.options}};
@@ -2743,15 +2765,15 @@ function openFrame(game,mode,day=null,attemptId=null,wordSaladPuzzle=null){
 }
 let officialStartBusy=false;
 async function startOfficial(){
- if(moderationLocked())return;
+ if(moderationLocked()||!finalEventGuard("official"))return;
  const s=state.selected;if(!s?.day||!state.session||officialStartBusy||!isPublicOpen(s.day))return;
  officialStartBusy=true;$("startEventButton").disabled=true;$("officialButton").disabled=true;
  try{
   const approved=await ElfConfirm.ask({title:"Start event attempt?",message:"This uses today's only official attempt for this event, even if you leave before finishing.",accept:"Start Event",cancel:"Not Yet"});
-  if(!approved||state.selected!==s||!state.session||!$("eventDialog").open)return;
+  if(!approved||state.selected!==s||!state.session||!$("eventDialog").open||!finalEventGuard("official"))return;
   const wordSalad=s.game.key==="word-salad";const r=wordSalad?await rpc("begin_word_salad_race",{p_day:s.day,p_difficulty:s.options?.difficulty||"medium"}):await rpc("begin_elf_race",{p_day:s.day});await loadPlayer();openFrame(s.game,"official",s.day,r.attempt_id,wordSalad?r.puzzle:null);
  }catch(e){toast(e.message);if($("eventDialog").open)openEventAgain();}
- finally{officialStartBusy=false;if(state.selected===s&&$("eventDialog").open){$("startEventButton").disabled=false;$("officialButton").disabled=false;}}
+ finally{officialStartBusy=false;if(state.selected===s&&$("eventDialog").open){$("startEventButton").disabled=newOfficialClosed();$("officialButton").disabled=newOfficialClosed();}}
 }
 function openEventAgain(){const s=state.selected;if(s){$("eventDialog").close();openEvent(s.game,s.day);}}
 async function exitRace(){
@@ -3186,7 +3208,17 @@ window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void
 // Only visible, signed-in leaderboard screens request data. No Workers or scheduled jobs.
 document.addEventListener("visibilitychange",()=>{const podium=$("championshipPodium");if(podium)podium.dataset.paused=String(document.hidden||state.view!=="standings");});
 function refreshVisibleBoards(){if(document.hidden)return;if($("boardDialog").open)void refreshEventBoard();else if(homeVisible())void refreshHomeBoards();else if(state.view==="standings")void refreshFullStandings();}
-setInterval(()=>{if(document.hidden)return;void trackDailyVisit();void winterRefresh();if(snowPreviewEnabled())snowPreviewPaint();const previous=calendarRevision.split("|",1)[0];if(previous!==today()){calendarRevision="";homeBoardLast=0;renderCalendar();}if(!workshop&&!state.race&&["home","events","standings"].includes(state.view))void loadEvents();refreshVisibleBoards();},5000);
+setInterval(()=>{if(document.hidden)return;void trackDailyVisit();void winterRefresh();if(snowPreviewEnabled())snowPreviewPaint();refreshFinalCalendarClock();if(!workshop&&!state.race&&["home","events","standings"].includes(state.view))void loadEvents();refreshVisibleBoards();},5000);
+// Refresh across both cutoffs without disturbing an active race or score recovery.
+function refreshFinalCalendarClock(){
+ const previous=calendarRevision.split("|").slice(0,2).join("|");if(previous===finalCalendarPhase())return;
+ calendarRevision="";homeBoardLast=0;renderCalendar();renderChampionshipPodium();
+ if($("eventDialog").open&&!raceHelp&&!state.race){
+  if(finalEventsLocked()){$("eventDialog").close();state.selected=null;toast("The Elflympics 2026 events are now locked.");}
+  else if(newOfficialClosed()){$("officialButton").disabled=true;if(state.selected?.mode!=="practice")$("startEventButton").disabled=true;if(state.selected?.step==="how")showEventNotice(eventAttemptNotice(state.selected.day));}
+ }
+}
+window.addEventListener("focus",refreshFinalCalendarClock);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refreshFinalCalendarClock();});
 window.addEventListener("online",retryEventScheduleOnReturn);
 window.addEventListener("focus",retryEventScheduleOnReturn);
 document.addEventListener("visibilitychange",retryEventScheduleOnReturn);
@@ -3235,7 +3267,7 @@ async function boot(){
   // The isolated Village has substantial initial artwork and account work.
   // Warm tutorials only when the Events tab is actually entered or targeted.
   if(expandedFeatures)return;
-  const open=state.events.filter(e=>e.is_published&&isOpen(e.day)&&getGame(e.game_key));
+  const open=finalEventsLocked()?[]:state.events.filter(e=>e.is_published&&isOpen(e.day)&&getGame(e.game_key));
   const preferred=workshop?open.slice(0,2):open.slice(-2);for(const e of preferred)prewarmGame(getGame(e.game_key));
  });
  if(workshop){
@@ -3243,7 +3275,7 @@ async function boot(){
   if(!seenOpening&&!document.querySelector("dialog[open]")){introReplay=false;setIntroStage(false);welcomeDialog.showModal();}
  }else if(!state.session&&!recoveryToken){if(familyDevice)void openFamilyPicker();else showWelcomeOrSignIn();}
 }
-for(const type of ["pointerover","focusin","touchstart"]){document.addEventListener(type,e=>{const b=e.target.closest?.("button[data-event]");if(!b||b.disabled)return;const day=Number(b.dataset.event),g=gameForEvent(day);if(g&&isOpen(day))queueGameWarm(g,type==="pointerover"?90:0);},{passive:true});}
+for(const type of ["pointerover","focusin","touchstart"]){document.addEventListener(type,e=>{const b=e.target.closest?.("button[data-event]");if(!b||b.disabled)return;const day=Number(b.dataset.event),g=gameForEvent(day);if(g&&!finalEventsLocked()&&isOpen(day))queueGameWarm(g,type==="pointerover"?90:0);},{passive:true});}
 if(window.ElfJudges?.preload)void ElfJudges.preload();
 
 
