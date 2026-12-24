@@ -1,0 +1,21 @@
+<!doctype html><html lang="en-GB" class="elf-w3 elf-frost-ui"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/assets/elflympics-ui/theme.css"><link rel="stylesheet" href="/assets/elflympics-ui/workshop-w3.css"><link rel="stylesheet" href="/assets/elflympics-ui/frost-w4.css"><link rel="stylesheet" href="/assets/elflympics-ui/tab-polish-v2.css"><link rel="stylesheet" href="/assets/elf-avatar/podium.css"></head><body>
+<section id="profileView" class="view"><div class="page-banner"><span class="kicker">YOUR ELFLYMPICS</span><h1>Competitor profile</h1></div><div class="wrap content"><div id="profileContent"><p>Workshop-only synthetic test profile.</p></div></div></section>
+<section id="standingsView" hidden><div class="wrap content"></div></section>
+<script src="/assets/elf-avatar/team-flag.js"></script><script src="/assets/elf-avatar/renderer.js"></script><script src="/assets/elf-avatar/podium.js"></script>
+<script>
+const conf={isolated:location.hostname==="elflympics-workshop-2026.pages.dev"},workshop=false;
+const state={session:{user:{id:"fixture-owner"}},profile:{id:"fixture-owner",avatar_config:{outfit:4,hat:3,skin:2,hair:4}},view:"profile",race:null};
+let awardPlaying=false,eventRewardVisual=false,dailyGiftVisual=false,officialStartBusy=false,pendingOfficialSaves=false,familyAuthPending=false,familyBusyFlag=false;
+const winterCurrent=id=>!!id&&id===state.session?.user?.id&&id===state.profile?.id,introCompleteFor=()=>true,eventRewardMain=()=>true;
+const clean=s=>String(s??"").replace(/[&<>\"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const standingNumber=(label,fallback)=>String(label??Math.trunc(Number(fallback))).replace(/^(-?\d+)/,digits=>digits.replace(/\B(?=(\d{3})+(?!\d))/g,","));
+function portraitMarkup(config,extra="",flag=null){const normalized=ElfAvatar.normalize(config||ElfAvatar.defaults()),uri="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(ElfAvatar.portrait(normalized,flag,[]));return '<img class="competitor-avatar '+extra+'" alt="" src="'+clean(uri)+'" decoding="async">'}
+const toast=message=>{throw Error(message)};
+window.fixtureClock=Date.parse("2026-12-24T23:59:00Z");Date.now=()=>window.fixtureClock;
+window.fixtureCalls=[];window.fixtureNav=[];function show(view){window.fixtureNav.push(view)};window.ElfFinalStandingsPreview=()=>window.fixtureNav.push('preview-standings');
+const demoRows=Array.from({length:22},(_,i)=>({player_id:"synthetic-"+i,display_name:"Fixture elf "+(i+1),avatar_config:{skin:i%8,hair:i%24,hat:i%8,outfit:i%15,outfitColor:i%7},team_flag:null}));
+const demoMe={player_id:"fixture-owner",display_name:"Fixture owner",avatar_config:state.profile.avatar_config,position:9,total_points:120,total_points_display:"120",events_finished:24,podiums:4,personal_awards:15};
+async function api(path,options){window.fixtureCalls.push(path);if(conf.isolated)throw Error("Workshop fixture must not call API");if(path.startsWith("overall_standings"))return [...demoRows,demoMe];if(path==="rpc/elf_finale_summary")return {owner:"fixture-owner",medals:demoRows.slice(0,3).map((r,i)=>({...r,position:i+1,total_points:300-i*20,total_points_display:String(300-i*20),events_finished:24})),awards:[{...demoRows[5],kind:"dedication",value:24}],me:demoMe};throw Error("Unexpected synthetic API");}
+</script>
+<script src="/assets/elflympics-ui/finale.source.js"></script>
+</body></html>
