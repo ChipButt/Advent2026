@@ -65,8 +65,8 @@ function installVillage(){
  window.ElfResetTransitionNews=id=>{if(!isolatedFinalPreview||!id)return;transitionNewsSeen.delete(id);try{localStorage.removeItem(transitionNewsKey(id))}catch{}};
  function transitionTarget(){
   if(activeVillageTab==="home"&&state.view==="village"&&!host.hidden&&!cottageHero.hidden&&frame){
-   try{const node=frame.contentDocument.querySelector('#garden [data-zone="newspaper"]');const r=node?.getBoundingClientRect(),f=frame.getBoundingClientRect();
-    if(r&&r.width>0&&r.height>0&&node.getClientRects().length&&r.bottom>0&&r.top<frame.clientHeight){
+   try{const group=frame.contentDocument.querySelector('#garden [data-zone="newspaper"]'),node=group?.querySelector(".zone-hit,rect")||group;const r=node?.getBoundingClientRect(),f=frame.getBoundingClientRect();
+    if(r&&r.width>0&&r.height>0&&!node.closest("[hidden]")&&f.width>0&&f.height>0&&r.bottom>0&&r.top<frame.clientHeight){
      const sx=f.width/(frame.clientWidth||f.width),sy=f.height/(frame.clientHeight||f.height);
      return {x:f.left+(r.left+r.width/2)*sx,y:f.top+(r.top+r.height/2)*sy,w:Math.max(18,r.width*sx*.7),kind:"noticeboard"};
     }
