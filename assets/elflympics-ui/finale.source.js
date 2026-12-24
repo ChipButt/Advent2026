@@ -337,7 +337,7 @@ function festivalSpark(c,pt,x,y,scale,p,alpha,signature=false){
  const wobble=Math.sin(pt.phase*4.3+age*11)*.6,px=x+dx*grow+drift*dx*.056+wobble,py=y+dy*grow+drift*drift*(signature?5:7);
  const fade=Math.max(0,1-Math.max(0,age-.75)/(life-.75)),flicker=.67+.33*Math.sin(pt.phase*2.2+age*28);
  const rad=Math.max(.75,Math.min(1.65,scale/180))*(pt.edge?1.15:.85);
- const tail=(1-grow)*.28+.07+drift*.025;
+ const tail=signature?(.29*(1-grow)+.19+drift*.06):((1-grow)*.28+.07+drift*.025);
  c.strokeStyle=pt.color;c.lineCap="round";c.globalAlpha=alpha*fade*flicker*.21;c.lineWidth=rad*3;c.beginPath();c.moveTo(px-dx*tail,py-dy*tail-drift*1.2);c.lineTo(px,py);c.stroke();
  c.globalAlpha=alpha*fade*flicker*.90;c.lineWidth=rad*.75;c.beginPath();c.moveTo(px-dx*tail,py-dy*tail);c.lineTo(px,py);c.stroke();
  c.fillStyle="#fff7df";c.globalAlpha=alpha*fade*flicker;c.beginPath();c.arc(px,py,rad*.55,0,Math.PI*2);c.fill();
@@ -373,7 +373,20 @@ function festivalDraw(c){
   if(time<TITLE_LAUNCH)return;
   if(p<0&&!fwMotion?.matches){for(const x of [...new Set(pts.map(pt=>pt.origin))]){const tx=fwW*.5+x*scale;festivalRocket(c,fwW*.5+x*scale*.72,tx,y,time-TITLE_LAUNCH,TITLE_HIT-TITLE_LAUNCH)}return}
   const age=fwMotion?.matches?1.02:Math.max(0,p),alpha=Math.min(1,age*8,Math.max(0,(3.6-age)/.8));fireworkLayer.dataset.word="Elflympics";
-  for(const x of [...new Set(pts.map(pt=>pt.origin))])festivalFlash(c,fwW*.5+x*scale,y,age,scale*.085);
+  for(const [letter,x] of [...new Set(pts.map(pt=>pt.origin))].entries()){
+   const cx=fwW*.5+x*scale;festivalFlash(c,cx,y,age,scale*.12);
+   // A letter is made by a cluster of burning stars, surrounded by real
+   // ballistic-looking gold and white embers. Their tails persist and fall.
+   for(let i=0;i<18;i++){
+    const a=i*Math.PI*2/18+letter*.91,velocity=(.052+((i*13+letter*7)%9)*.008)*scale;
+    const q=Math.max(0,age),drag=1-Math.exp(-q*1.25),prev=1-Math.exp(-Math.max(0,q-.16)*1.25);
+    const px=cx+Math.cos(a)*velocity*drag*2.3,py=y+Math.sin(a)*velocity*drag*2.3+q*q*7;
+    const tx=cx+Math.cos(a)*velocity*prev*2.3,ty=y+Math.sin(a)*velocity*prev*2.3+Math.max(0,q-.16)**2*7;
+    const glow=Math.max(0,1-q/2.5)*(.72+.28*Math.sin(i*1.9+q*19));
+    c.lineCap="round";c.strokeStyle=i%3===0?"#fff3c2":"#f5a945";c.globalAlpha=glow*.25;c.lineWidth=3;c.beginPath();c.moveTo(tx,ty);c.lineTo(px,py);c.stroke();
+    c.globalAlpha=glow*.78;c.lineWidth=.8;c.beginPath();c.moveTo(tx,ty);c.lineTo(px,py);c.stroke();c.fillStyle="#fff9e7";c.beginPath();c.arc(px,py,.65,0,Math.PI*2);c.fill();
+   }
+  }
   for(const pt of pts)festivalSpark(c,pt,fwW*.5+pt.origin*scale,y,scale,age,alpha,true);
  }
 }
