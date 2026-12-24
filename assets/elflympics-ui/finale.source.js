@@ -52,8 +52,7 @@ html.elf-finale-exclusive .app-shell *,html.elf-finale-exclusive .app-shell *::b
 #elfFinale .finale-podium .elf-podium-figure figcaption{font-size:clamp(9px,2.5vw,13px);color:#fff6d5;text-shadow:0 1px 3px #0a2540,0 1px 4px #0a2540}
 #elfFinale .finale-crowd-scroll{position:absolute;z-index:4;bottom:0;left:0;right:0;height:33%;display:flex;justify-content:safe center;overflow-x:auto;overflow-y:hidden;scrollbar-width:thin;scrollbar-color:#b1d3e3 #244961;overscroll-behavior-x:contain}
 #elfFinale .finale-crowd{position:relative;flex:0 0 auto;width:max(100%,var(--crowd-width,100%));min-width:100%;height:100%;max-width:2500px}
-#elfFinale .crowd-row{position:absolute;inset-inline:0;bottom:var(--row-bottom);height:var(--row-height);display:flex;justify-content:center;align-items:end;gap:0;z-index:var(--row-z);transform:translateX(var(--row-shift,0px))}
-#elfFinale .crowd-elf{position:relative;height:auto;max-height:100%;aspect-ratio:320/492;width:var(--elf-width);min-width:0;flex:0 0 var(--elf-width);margin:0 -3px;display:flex;align-items:end;justify-content:center;transform-origin:50% 95%;animation:crowd-cheer 3.9s ease-in-out infinite;animation-delay:var(--delay)}
+#elfFinale .crowd-elf{position:absolute;left:var(--elf-left);bottom:var(--elf-bottom);height:var(--elf-height);width:auto;max-height:none;aspect-ratio:320/492;min-width:0;max-width:none;margin:0;display:flex;align-items:end;justify-content:center;translate:-50% 0;rotate:var(--elf-tilt,0deg);z-index:var(--elf-depth);transform-origin:50% 95%;animation:crowd-cheer 3.9s ease-in-out infinite;animation-delay:var(--delay)}
 #elfFinale .crowd-elf img{width:100%;height:100%;object-fit:contain;display:block;filter:drop-shadow(0 2px 1px #2340525c)}
 #elfFinale .crowd-elf.is-spotlight img{filter:drop-shadow(0 0 5px #ffec9c) drop-shadow(0 2px 2px #785c1c)}
 #elfFinale .crowd-elf.is-you:after{content:"YOU";position:absolute;top:4%;left:50%;transform:translate(-50%,-45%);font-size:8px;color:#203a4f;background:#ffe5a2;padding:1px 4px;border-radius:7px;font-weight:900;white-space:nowrap;line-height:1.2}
@@ -768,24 +767,44 @@ function renderCrowd(revealed,spot){
  const signature=JSON.stringify(rows.map(r=>r.player_id)); 
  if(crowdSignature!==signature){
   crowdSignature=signature;crowd.replaceChildren();
-  const people=rows.filter(r=>r.player_id!==owner),me=rows.find(r=>r.player_id===owner);
-  // Arrange smaller, more distant rows behind a larger foreground row.
-  const count=rows.length,n=count<=3?1:count<=12?2:count<=24?3:4,maxCols=Math.ceil(count/n);
-  const width=Math.max(0,maxCols*44+16);crowd.style.setProperty("--crowd-width",width+"px");
-  const groups=Array.from({length:n},()=>[]);
-  for(let i=0;i<people.length;i++)groups[i%n].push(people[i]);
-  if(me){const idx=n-1;groups[idx].splice(Math.floor(groups[idx].length/2),0,me);}
-  const sizes={1:[94],2:[66,88],3:[55,69,84],4:[46,57,68,82]}[n];
-  const bottoms={1:[0],2:[34,0],3:[43,23,0],4:[53,36,17,0]}[n];
-  for(let j=0;j<n;j++){
-   const row=document.createElement("div");row.className="crowd-row";
-   row.style.cssText="--row-height:"+sizes[j]+"%;--row-bottom:"+bottoms[j]+"%;--row-z:"+(j+1)+";--row-shift:"+(j%2===0&&j<n-1?12:0)+"px;--elf-width:clamp(36px,"+(100/Math.max(1,maxCols))+"%, "+(j===n-1?95:78)+"px)";
-   for(const [i,r] of groups[j].entries()){
-    const fig=document.createElement("figure");const cheer=(j===n-1&&i%2===0)||(j===n-2&&i%3===0)||r.player_id===owner;fig.className="crowd-elf"+(cheer?" is-cheering":"")+(r.player_id===owner?" is-you":"");fig.dataset.playerId=r.player_id;fig.title=r.display_name;fig.setAttribute("aria-label",r.display_name+(r.player_id===owner?" (you)":""));fig.style.setProperty("--delay",(-((i*1.17+j*.63)%3.9))+"s");
-    const img=document.createElement("img");img.alt=r.display_name;img.decoding="async";img.src=crowdImage(r,i+j*11);fig.append(img);row.append(fig);
+  const people=rows.filter(r=>r.player_id!==owner),me=rows.find(r=>r.player_id===owner),count=rows.length;
+  // Pack a standing crowd, not rigid rows. Use a deterministic best-candidate
+  // scatter in perspective: farther elves are smaller and stand higher.
+  // Compare head ellipses and foot positions to avoid stacking faces.
+  const logicalW=count<=25?320:Math.max(320,Math.ceil(count/3)*58+22),logicalH=176,positions=[];
+  crowd.style.setProperty("--crowd-width",logicalW+"px");
+  let seed=2166136261;for(const r of rows)for(const ch of String(r.player_id)){seed^=ch.charCodeAt(0);seed=Math.imul(seed,16777619)}
+  const noise=()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return (seed>>>0)/4294967296};
+  const candidate=(x,depth,sizeNoise=0)=>{
+   const height=Math.max(.40,Math.min(.69,.64-.205*depth+sizeNoise)),bottom=.015+.43*depth,faceY=1-bottom-height*.71;
+   return {x,depth,height,bottom,faceY};
+  };
+  if(me)positions.push({...candidate(.50,.08,.025),r:me});
+  for(const r of people){
+   let best=null,bestScore=-Infinity;
+   for(let k=0;k<110;k++){
+    const q=candidate(.045+noise()*.91,noise(),(noise()-.5)*.095);
+    let min=Infinity;
+    for(const o of positions){
+     const dx=(q.x-o.x)*logicalW,dy=(q.faceY-o.faceY)*logicalH;
+     const faceW=15+(q.height+o.height)*12,faceH=10+(q.height+o.height)*13;
+     const heads=Math.hypot(dx/faceW,dy/faceH);
+     const feet=Math.hypot(dx/30,(q.bottom-o.bottom)*logicalH/22);
+     min=Math.min(min,heads,feet*1.14);
+    }
+    const score=positions.length?min+noise()*.025:1-Math.abs(q.x-.5)+noise()*.025;
+    if(score>bestScore){bestScore=score;best=q;}
    }
-   crowd.append(row);
+   positions.push({...best,r});
   }
+  positions.sort((a,b)=>b.depth-a.depth);
+  const cheerLimit=Math.min(14,Math.max(3,Math.ceil(count*.35)));let cheerCount=0;
+  positions.forEach((q,i)=>{
+   const r=q.r,cheer=r.player_id===owner||(q.depth<.65&&i%2===0&&cheerCount<cheerLimit);if(cheer)cheerCount++;
+   const fig=document.createElement("figure");fig.className="crowd-elf"+(cheer?" is-cheering":"")+(r.player_id===owner?" is-you":"");fig.dataset.playerId=r.player_id;fig.title=r.display_name;fig.setAttribute("aria-label",r.display_name+(r.player_id===owner?" (you)":""));
+   fig.style.cssText="--elf-left:"+(q.x*100).toFixed(2)+"%;--elf-bottom:"+(q.bottom*100).toFixed(2)+"%;--elf-height:"+(q.height*100).toFixed(2)+"%;--elf-depth:"+(i+1)+";--elf-tilt:"+((noise()-.5)*3.6).toFixed(2)+"deg;--delay:"+(-noise()*3.9).toFixed(2)+"s";
+   const img=document.createElement("img");img.alt=r.display_name;img.decoding="async";img.src=crowdImage(r,i);fig.append(img);crowd.append(fig);
+  });
   requestAnimationFrame(()=>{crowdScroll.scrollLeft=Math.max(0,(crowdScroll.scrollWidth-crowdScroll.clientWidth)/2);});
  }
  for(const elf of crowd.querySelectorAll(".crowd-elf"))elf.classList.toggle("is-spotlight",spot.has(elf.dataset.playerId));

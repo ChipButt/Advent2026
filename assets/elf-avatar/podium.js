@@ -217,7 +217,17 @@ const eased=t=>{t=Math.max(0,Math.min(1,t));return t*t*(3-2*t)};
 const point=(x,y)=>[x,y],plus=(a,b)=>[a[0]+b[0],a[1]+b[1]],mul=(a,v)=>[a[0]*v,a[1]*v],norm=(a,b)=>{const dx=b[0]-a[0],dy=b[1]-a[1],l=Math.hypot(dx,dy)||1;return [-dy/l,dx/l]},pt=a=>a.map(x=>x.toFixed(1)).join(' ');
 function sleeveShape(a,b,c,w0,w1,w2){
  const n1=norm(a,b),n2=norm(b,c),n=plus(n1,n2),nl=Math.hypot(n[0],n[1])||1,nm=mul(n,1/nl),off=(q,v,w)=>plus(q,mul(v,w));
- return 'M'+pt(off(a,n1,w0))+' Q'+pt(off(b,nm,w1))+' '+pt(off(c,n2,w2))+' L'+pt(off(c,n2,-w2))+' Q'+pt(off(b,nm,-w1))+' '+pt(off(a,n1,-w0))+'Z';
+ const m1=point(mix(a[0],b[0],.70),mix(a[1],b[1],.70)),m2=point(mix(b[0],c[0],.28),mix(b[1],c[1],.28));
+ const d1=point(n1[1],-n1[0]),cap=plus(a,mul(d1,-w0*.85)),d2=point(n2[1],-n2[0]),tip=plus(c,mul(d2,w2*.3));
+ // Round native shoulder cap, smooth curved elbow and gently tapered cuff.
+ // The elbow has a real rounded segment rather than a single quadratic
+ // which used to make the arm look like a straight, oversized tube.
+ return 'M'+pt(off(a,n1,w0))+' Q'+pt(off(m1,n1,mix(w0,w1,.7)))+' '+pt(off(b,nm,w1))+
+ ' Q'+pt(off(m2,n2,mix(w1,w2,.28)))+' '+pt(off(c,n2,w2))+
+ ' Q'+pt(tip)+' '+pt(off(c,n2,-w2))+
+ ' Q'+pt(off(m2,n2,-mix(w1,w2,.28)))+' '+pt(off(b,nm,-w1))+
+ ' Q'+pt(off(m1,n1,-mix(w0,w1,.7)))+' '+pt(off(a,n1,-w0))+
+ ' Q'+pt(cap)+' '+pt(off(a,n1,w0))+'Z';
 }
 function ceremonyPose(host,starts,elapsed,reduced=false){
  if(!host||host.hidden||!Number.isFinite(elapsed))return;
@@ -239,21 +249,21 @@ function ceremonyPose(host,starts,elapsed,reduced=false){
   const receive=reduced?1:eased((t-.65)/.85),hold=eased((t-1.35)/.43),lift=e.rank===1?(reduced?1:eased((t-1.75)/1.25)):0;
   const sway=reduced?0:Math.sin((t-1.65)*Math.PI*1.05)*hold*(e.rank===1?5:25);
   const angle=reduced?0:Math.sin((t-1.65)*Math.PI*1.05)*hold*(e.rank===1?3:10);
-  const cx=160+sway,cy=mix(mix(e.hem+49,e.sy+104,receive),Math.max(49,e.y0+53),lift)+(reduced?0:Math.cos((t-1.65)*Math.PI*2.1)*hold*2.8);
+  const cx=160+sway,cy=mix(mix(e.hem+(e.rank===1?12:49),e.sy+(e.rank===1?66:104),receive),Math.max(60,e.y0+58),lift)+(reduced?0:Math.cos((t-1.65)*Math.PI*2.1)*hold*2.8);
   // A received trophy fades in at the exact grip point, in both hands.
   e.cup.setAttribute('transform','translate('+cx.toFixed(2)+' '+cy.toFixed(2)+') rotate('+angle.toFixed(2)+')');
   e.trophy.style.opacity=String(reduced?1:eased((t-.72)/.35));
   const rad=angle*Math.PI/180,cs=Math.cos(rad),sn=Math.sin(rad),rotate=(x,y)=>point(cx+x*cs-y*sn,cy+x*sn+y*cs);
   for(const arm of e.arms){
-   const side=arm.side,a=point(160+side*e.sx,e.sy),c=rotate(side*49,-42);
+   const side=arm.side,a=point(160+side*(e.sx-6),e.sy+3),c=e.rank===1?rotate(side*34,9):rotate(side*49,-42);
    // Elbows travel OUT around the large elf head when the gold cup rises.
    // The wrist remains geometrically attached to the corresponding hand.
-   const elbowX=160+side*mix(e.sx+19,Math.max(e.sx+48,99),lift);
-   const elbowY=mix(mix(e.sy+42,e.sy+26,receive),e.sy-91,lift);
+   const elbowX=160+side*mix(e.sx+14,Math.max(e.sx+31,80),lift);
+   const elbowY=mix(mix(e.sy+43,e.sy+37,receive),e.sy-60,lift);
    const b=point(elbowX,elbowY);
-   arm.shape.setAttribute('d',sleeveShape(a,b,c,e.upper,e.upper*.81,e.fore*.85));
+   arm.shape.setAttribute('d',sleeveShape(a,b,c,e.upper*.94,e.upper*.73,e.fore*.8));
    const seam=point(mix(a[0],b[0],.76),mix(a[1],b[1],.76));arm.seam.setAttribute('d','M'+pt(seam)+' Q'+pt(b)+' '+pt(point(mix(b[0],c[0],.84),mix(b[1],c[1],.84))));
-   if(arm.short){const k=point(mix(a[0],b[0],.54),mix(a[1],b[1],.54)),j=point(mix(a[0],k[0],.65),mix(a[1],k[1],.65));arm.short.setAttribute('d',sleeveShape(a,j,k,e.upper+1,e.upper+1,e.fore+2));}
+   if(arm.short){const k=point(mix(a[0],b[0],.54),mix(a[1],b[1],.54)),j=point(mix(a[0],k[0],.65),mix(a[1],k[1],.65));arm.short.setAttribute('d',sleeveShape(a,j,k,e.upper*.96,e.upper*.88,e.fore+1));}
    if(arm.cuff){const k=point(mix(b[0],c[0],.83),mix(b[1],c[1],.83)),j=point(mix(k[0],c[0],.55),mix(k[1],c[1],.55));arm.cuff.setAttribute('d',sleeveShape(k,j,c,e.fore+1,e.fore+1,e.fore));}
   }
  }
