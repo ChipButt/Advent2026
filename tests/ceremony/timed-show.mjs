@@ -35,16 +35,16 @@ try{
  await page.locator('.finale-show-action').click();assert.ok(await page.evaluate(()=>window.started.at(-1).offset)>9);
  await at(13);assert.equal(await current(),'Silver Medal');
  await at(16.5);assert.equal(await current(),'Silver Medal');
- await at(21.4);assert.equal(await current(),'Gold Medal');
+ await at(17.45);assert.equal(await current(),'Gold Medal');assert.equal(await page.locator('.finale-fireworks').getAttribute('data-state'),'celebration');assert.ok(Number(await page.locator('.finale-fireworks').getAttribute('data-celebration-cues'))>=3);await at(18.1);assert.ok(Number(await page.locator('.finale-fireworks').getAttribute('data-celebration-sparks'))>0);await at(21.4);assert.equal(await current(),'Gold Medal');
  await at(23.1);assert.equal(await current(),'Gold Medal');console.log('MEDAL_SCREENSHOT:'+(await page.screenshot({type:'jpeg',quality:55})).toString('base64'));
- await at(24.4);assert.equal(await current(),'Dedicated Competitor');await at(28.7);assert.equal(await current(),'Dedicated Competitor');
+ await at(24.4);assert.equal(await current(),'Dedicated Competitor');assert.equal(await page.locator('.finale-fireworks').getAttribute('data-state'),'celebration');assert.ok(Number(await page.locator('.finale-fireworks').getAttribute('data-celebration-cues'))>4);await at(28.7);assert.equal(await current(),'Dedicated Competitor');
  await at(30);assert.equal(await current(),'Spirit of Christmas');await at(34.3);assert.equal(await current(),'Spirit of Christmas');
  await at(35.6);assert.equal(await current(),'Snowball Champion');
  await at(41.2);assert.equal(await current(),'Personal Awards Champion');
- await at(46.8);assert.equal(await current(),'Fixture owner');await at(51.8);assert.equal(await current(),'Fixture owner');
+ await at(46.8);assert.equal(await current(),'Fixture owner');await at(51.8);assert.equal(await current(),'Fixture owner');assert.equal(await page.locator('.finale-fireworks').getAttribute('data-state'),'celebration');
  const layer=page.locator('.finale-fireworks');
  // Every event has its own outline, alternate sides and never display event labels.
- await at(52.72108+.13);assert.equal(await layer.getAttribute('data-active-rockets'),'1');
+ await at(52.72108+.13);assert.equal(await layer.getAttribute('data-state'),'events');assert.equal(await layer.getAttribute('data-celebration-cues'),null);assert.equal(await layer.getAttribute('data-active-rockets'),'1');
  for(let i=0;i<24;i++){await at(52.72108+i*1.0168+.55);assert.equal(await layer.getAttribute('data-icon-index'),String(i+1));assert.equal(await layer.getAttribute('data-icon-side'),i%2?'right':'left');assert.equal(await layer.getAttribute('data-atlas-ready'),'true');assert.equal(await layer.getAttribute('data-active-rockets'),'0');assert.ok(Number(await layer.getAttribute('data-fallout-count'))>0);assert.equal(await page.locator('.finale-announcement').isVisible(),false);if(i===0){console.log('EVENT_SCREENSHOT:'+(await page.screenshot({type:'jpeg',quality:55})).toString('base64'));await at(52.72108+1.0168+.13);assert.equal(await layer.getAttribute('data-active-rockets'),'1');assert.ok(Number(await layer.getAttribute('data-fallout-count'))>0,'fallout persists as next single rocket rises');console.log('FALLOUT_SCREENSHOT:'+(await page.screenshot({type:'jpeg',quality:55})).toString('base64'));}}
  await at(78.5);assert.equal(await current(),'Merry Christmas!');
  await at(84.8);assert.equal(await page.locator('.finale-main.is-signature').count(),1);

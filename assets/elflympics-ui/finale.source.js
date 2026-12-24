@@ -404,6 +404,16 @@ function festivalTitle(){
 }
 let fwAmbient=false,ambientCue=0,fwMode="events";
 const ambientPositions=[[.16,.25],[.82,.22],[.51,.25],[.29,.30],[.72,.28],[.12,.35],[.88,.30]];
+// An opening gold-medal volley, followed by quieter traditional fireworks
+// around the edges of the sky. One uninterrupted clock spans the award cards.
+const celebrationCues=[
+ {at:0,x:.15,y:.30,kind:"chrysanthemum",palette:"gold",size:.70,flight:.52,startX:.08},
+ {at:.12,x:.84,y:.27,kind:"chrysanthemum",palette:"ice",size:.68,flight:.54,startX:.94},
+ {at:.24,x:.24,y:.48,kind:"willow",palette:"ruby",size:.54,flight:.50,startX:.07},
+ {at:.36,x:.76,y:.46,kind:"ring",palette:"gold",size:.56,flight:.51,startX:.93},
+ ...Array.from({length:24},(_,i)=>({at:2.25+i*1.72,x:i%2?.84:.16,y:[.30,.37,.48,.24][i%4],kind:["willow","chrysanthemum","ring","palm"][i%4],palette:["gold","ice","ruby","emerald"][i%4],size:i%3===0?.57:.44,flight:.66,startX:i%2?.94:.06}))
+];
+const celebrationStart=()=>showPlan.find(s=>s.type==="medal"&&s.rank===1)?.start;
 function festivalSpark(c,pt,x,y,scale,p,alpha,signature=false){
  const life=signature?3.5:1.04,age=Math.max(0,p),grow=1-Math.pow(1-Math.min(1,age/(signature?.78:.27)),3);
  const drift=Math.max(0,age-(signature?1.02:.62)),dx=pt.x*scale,dy=pt.y*scale;
@@ -540,7 +550,7 @@ function fwParticle(x,y,vx,vy,color,life,kind,scale=1){
   kind,phase:fwRand()*Math.PI*2});
 }
 function fwBurst(q){
- fwSound(q.kind==="willow"?"crackle":"aerial",q.x,.20);
+ fwSound(q.kind==="willow"?"crackle":"aerial",q.x,fwMode==="celebration"?.13:.20);
  const x=q.x*fwW,y=q.y*fwH,kind=q.kind,palette=fireworksPalettes[q.palette],scale=fwScale*q.size;
  fwBlooms.push({x,y,color:palette[0],radius:48*scale,age:0,life:.52});
  const a0=fwRand()*Math.PI*2;
@@ -600,9 +610,16 @@ function fwMove(dt){
 function fwAdvance(dt){
  fwMove(dt);
  if(!fwAmbient)fwFestivalAudio();
- if(fwAmbient){while(ambientCue*1.65<=fwTime){const n=ambientCue++,xy=ambientPositions[n%ambientPositions.length];fwRockets.push({at:n*1.65,x:xy[0],y:xy[1],kind:n%3?"willow":"chrysanthemum",palette:["gold","ice","ruby","emerald"][n%4],size:.65,startX:n%2?.95:.05,flight:.78});if(fwTime-n*1.65<.3)fwSound("launch",xy[0],.17);}}
+ if(fwMode==="celebration"){
+  const end=SHOW_EVENTS-(celebrationStart()??SHOW_EVENTS);
+  while(ambientCue<celebrationCues.length&&celebrationCues[ambientCue].at<=fwTime){
+   const q=celebrationCues[ambientCue++];if(q.at+q.flight>=end-.35)continue;
+   fwRockets.push({...q});if(fwTime-q.at<.24)fwSound("launch",q.x,.12);
+  }
+ }else if(fwAmbient){while(ambientCue*1.65<=fwTime){const n=ambientCue++,xy=ambientPositions[n%ambientPositions.length];fwRockets.push({at:n*1.65,x:xy[0],y:xy[1],kind:n%3?"willow":"chrysanthemum",palette:["gold","ice","ruby","emerald"][n%4],size:.65,startX:n%2?.95:.05,flight:.78});if(fwTime-n*1.65<.3)fwSound("launch",xy[0],.17);}}
  for(const q of fwRockets)if(fwTime-q.at>=q.flight&&!q.burst){q.burst=true;fwBurst(q)}
  fwRockets=fwRockets.filter(q=>!q.burst);
+ if(fwMode==="celebration"){fireworkLayer.dataset.celebrationCues=String(ambientCue);fireworkLayer.dataset.celebrationSparks=String(fwParticles.length);}
 }
 function fwRocketPoint(q,p){
  p=Math.max(0,Math.min(1,p));const eased=1-Math.pow(1-p,1.24);
@@ -642,11 +659,11 @@ function fwDraw(){
 }
 function stopFireworks(){
  fwSilence();fwRunning=false;fwAmbient=false;fwParticles=[];fwRockets=[];fwBlooms=[];
- delete fireworkLayer.dataset.active;delete fireworkLayer.dataset.state;delete fireworkLayer.dataset.fallback;delete fireworkLayer.dataset.iconIndex;delete fireworkLayer.dataset.iconSide;delete fireworkLayer.dataset.activeRockets;delete fireworkLayer.dataset.falloutCount;delete fireworkLayer.dataset.iconNames;delete fireworkLayer.dataset.word;
+ delete fireworkLayer.dataset.active;delete fireworkLayer.dataset.state;delete fireworkLayer.dataset.fallback;delete fireworkLayer.dataset.iconIndex;delete fireworkLayer.dataset.iconSide;delete fireworkLayer.dataset.activeRockets;delete fireworkLayer.dataset.falloutCount;delete fireworkLayer.dataset.iconNames;delete fireworkLayer.dataset.word;delete fireworkLayer.dataset.celebrationCues;delete fireworkLayer.dataset.celebrationSparks;
  if(fwCtx){fwCtx.setTransform(fwDpr,0,0,fwDpr,0,0);fwCtx.clearRect(0,0,fwW,fwH)}
 }
 function startFireworks(mode){
- stopFireworks();fwMode=mode;fwRunning=true;fwAmbient=mode==="ambient";ambientCue=0;fwFestivalSoundCue=0;fwTime=0;fwSeed=10524;
+ stopFireworks();fwMode=mode;fwRunning=true;fwAmbient=mode==="ambient"||mode==="celebration";ambientCue=0;fwFestivalSoundCue=0;fwTime=0;fwSeed=10524;
  fireworkLayer.dataset.active="true";fireworkLayer.dataset.state=mode;fwSize();
  if(!fwCtx)fireworkLayer.dataset.fallback="true";
 }
@@ -695,12 +712,14 @@ function renderCrowd(revealed,spot){
  }
  for(const elf of crowd.querySelectorAll(".crowd-elf"))elf.classList.toggle("is-spotlight",spot.has(elf.dataset.playerId));
 }
-function paint(){
+function paint(seek=false){
  if(!payload||!slides[index])return;
  const s=slides[index],me=payload.me||{},last=index===slides.length-1;
  copy.innerHTML="";support.innerHTML="";
  const closingPopup=s.type==="farewell",popup=s.type==="award"||s.type==="personal"||closingPopup,display=s.type==="fireworks"||s.type==="signature";
- stopFireworks();main.classList.toggle("is-sky-copy",s.type==="intro"||s.type==="medal");main.classList.toggle("is-popup",popup);main.classList.toggle("is-fireworks",display||closingPopup);main.classList.toggle("is-closing-popup",closingPopup);main.classList.toggle("is-signature",s.type==="signature");controls.classList.toggle("is-fireworks",display);showAction.hidden=!showStarted;
+ const goldAt=celebrationStart(),celebrating=showStarted&&goldAt!==undefined&&s.start>=goldAt&&s.start<SHOW_EVENTS;
+ const keepCelebration=celebrating&&!seek&&fwRunning&&fwMode==="celebration";
+ if(!keepCelebration)stopFireworks();main.classList.toggle("is-sky-copy",s.type==="intro"||s.type==="medal");main.classList.toggle("is-popup",popup);main.classList.toggle("is-fireworks",display||closingPopup);main.classList.toggle("is-closing-popup",closingPopup);main.classList.toggle("is-signature",s.type==="signature");controls.classList.toggle("is-fireworks",display);showAction.hidden=!showStarted;
  const ranks=slides.slice(0,index+1).filter(x=>x.type==="medal").map(x=>x.rank);
  const revealed=payload.medals.filter(r=>ranks.includes(Number(r.position)));
  const spot=new Set();
@@ -736,7 +755,7 @@ function paint(){
  }else{copy.innerHTML="";support.innerHTML=""}
  counter.hidden=!showStarted;back.hidden=true;next.hidden=true;showAction.hidden=!showStarted;controls.classList.toggle("is-playing",showStarted);
  main.scrollTop=0;
- if(s.type==="fireworks")startFireworks("events");else if(closingPopup)startFireworks("ambient");else if(s.type==="signature")startFireworks("signature");
+ if(celebrating){if(!keepCelebration)startFireworks("celebration")}else if(s.type==="fireworks")startFireworks("events");else if(closingPopup)startFireworks("ambient");else if(s.type==="signature")startFireworks("signature");
 }
 function showNow(){
  if(!showStarted)return 0;if(showPaused)return showElapsed;
@@ -746,16 +765,20 @@ function showNow(){
 function showSchedule(){if(showStarted&&!showPaused&&!document.hidden&&dialog.open&&showFrame===null)showFrame=requestAnimationFrame(showTick)}
 function paintShowAt(seek=false){
  let target=0;for(let i=1;i<showPlan.length&&showElapsed>=showPlan[i].start;i++)target=i;
- if(target!==index||seek){index=target;paint()}
+ if(target!==index||seek){index=target;paint(seek)}
  const start=showPlan[index].start,end=showPlan[index+1]?.start??SHOW_BLACK,alpha=showElapsed===0?0:Math.min(1,(showElapsed-start)/.52,Math.max(0,(end-showElapsed)/.52));
  const opacity=fwMotion?.matches?"1":String(Math.max(0,alpha));copy.style.opacity=opacity;support.style.opacity=opacity;
  if(slides[index].type==="award"||slides[index].type==="personal"||slides[index].type==="farewell")main.querySelector(".finale-announcement").style.opacity=opacity;
  else main.querySelector(".finale-announcement").style.opacity="1";
  if(fwRunning&&showElapsed<SHOW_AUDIO_END){
-  const elapsed=showElapsed-start;
-  // Seek recreates the handful of ambient rockets at their true ages.
-  // While paused the cue handlers consume past cues without playing them.
-  if(seek&&fwAmbient){for(let t=.06;t<elapsed;t+=.06){fwTime=t;fwAdvance(.06)}}
+  const elapsed=showElapsed-(fwMode==="celebration"?(celebrationStart()??start):start);
+  // Seek recreates visible ambient rockets without firing past sound cues.
+  // Start simulation just before still-visible stars rather than replaying 30s.
+  if(seek&&fwAmbient){
+   const from=fwMode==="celebration"?Math.max(0,elapsed-4):0;
+   if(fwMode==="celebration"){ambientCue=celebrationCues.findIndex(q=>q.at>=from);if(ambientCue<0)ambientCue=celebrationCues.length;fwTime=from;}
+   for(let t=from+.06;t<elapsed;t+=.06){fwTime=t;fwAdvance(.06)}
+  }
   renderFireworksAt(elapsed);
  }
  const elapsed=Math.min(SHOW_DONE,showElapsed);
