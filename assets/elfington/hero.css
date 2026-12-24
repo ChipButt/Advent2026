@@ -108,9 +108,15 @@ html.elfington-world .app .titlebar .workshop-hero-kicker {display:none!importan
 }
 
 /* Keep the short, non-scrolling arcade at the same screen-bottom navigation position as the other tabs. */
-html.elfington-world body.elf-w3.elf-frost-ui .app-shell:has(#eventsView:not([hidden]) #arcadeConstruction:not([hidden])) > footer {display:none!important}
+html.elfington-world body.elf-w3.elf-frost-ui .app-shell > footer {display:none!important}
 html.elfington-world body.elf-w3.elf-frost-ui .app-shell:has(#eventsView:not([hidden]) #arcadeConstruction:not([hidden])) > .bottom-nav {flex-shrink:0!important;margin-top:auto!important}
 html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arcadeConstruction:not([hidden])) {min-height:0!important;display:flex;flex-direction:column;flex:1}
 html.elfington-world body.elf-w3.elf-frost-ui .app-shell:has(#eventsView:not([hidden]) #arcadeConstruction:not([hidden])) > main {display:flex;flex-direction:column;min-height:0}
 html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arcadeConstruction:not([hidden]))>.wrap.content {display:flex;flex:1;min-height:0}
-html.elfington-world body.elf-w3.elf-frost-ui #eventsView .arcade-construction {flex:1;min-height:0;justify-content:flex-end}
+html.elfington-world body.elf-w3.elf-frost-ui #eventsView .arcade-construction {flex:1;min-height:0;justify-content:center;background:#cbdfe5}
+
+/* A short wide roadside illustration has a continuous sky above and snow-covered
+   pavement below on tall phones, rather than floating at the foot of a blank panel. */
+html.elfington-world body.elf-w3.elf-frost-ui #eventsView .arcade-construction::before {content:"";flex:1 1 0;width:100%;min-height:0;background:linear-gradient(#cbdfe5,#cbdfe5)}
+html.elfington-world body.elf-w3.elf-frost-ui #eventsView .arcade-construction::after {content:"";flex:1 1 0;width:100%;min-height:0;background:linear-gradient(180deg,#98aab2 0%,#b7c7cd 40%,#dce7ea 100%)}
+html.elfington-world body.elf-w3.elf-frost-ui #eventsView .arcade-construction-art {flex-shrink:0;max-height:min(56dvh,500px);}
