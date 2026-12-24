@@ -42,6 +42,23 @@ function tierArt(rank,ordinal,points,uid){
  return svg+'</svg>';
 }
 
+// A freestanding metal cup on its own stone plinth, only shown on final standings.
+function trophyArt(rank,uid){
+ const name={1:"Gold",2:"Silver",3:"Bronze"}[rank],p={1:["#fff9c6","#e9b942","#a36412","#69460c"],2:["#f6fcff","#b7c9da","#71879d","#445a70"],3:["#fff1d4","#da955d","#995125","#663819"]}[rank],id="final-trophy-"+uid,g=n=>"url(#"+id+"-"+n+")";
+ const [shine,mid,shadow,edge]=p;
+ const stops=(rows)=>rows.map(([offset,color])=>'<stop offset="'+offset+'" stop-color="'+color+'"/>').join("");
+ return '<svg class="elf-final-trophy" viewBox="0 0 100 154" role="img" aria-label="'+name+' trophy on a podium" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="'+id+'-metal" x2="100%" y2="20%">'+stops([[0,shadow],[.2,mid],[.4,shine],[.55,mid],[.82,shadow],[1,mid]])+'</linearGradient><linearGradient id="'+id+'-rim" x2="0%" y2="100%">'+stops([[0,shine],[.4,mid],[1,edge]])+'</linearGradient><linearGradient id="'+id+'-stone" x2="100%" y2="0%">'+stops([[0,"#213948"],[.32,"#637683"],[.58,"#3f5361"],[1,"#142d3b"]])+'</linearGradient><linearGradient id="'+id+'-base" x2="0%" y2="100%">'+stops([[0,"#f1f8fc"],[.3,"#9db5c9"],[1,"#647e94"]])+'</linearGradient></defs>'+
+ '<ellipse cx="50" cy="147" rx="42" ry="5" fill="#203943" opacity=".24"/>'+
+ '<path d="M17 117 26 111H74L83 117V145H17Z" fill="'+g("stone")+'" stroke="#304553" stroke-width="1"/>'+
+ '<path d="M9 108 20 100H80L91 108 84 117H16Z" fill="'+g("base")+'" stroke="#556c7b" stroke-width="1.4"/><path d="M9 108 16 117H84L91 108V113L84 121H16L9 113Z" fill="#4b6273" stroke="#304553"/>'+
+ '<path d="M22 145H78V149H22Z" fill="#233e4d"/><rect x="31" y="124" width="38" height="14" rx="2" fill="'+g("rim")+'" stroke="'+edge+'" stroke-width="1"/><path d="M38 129H62M42 133H58" stroke="'+edge+'" stroke-width="1.2" opacity=".75"/>'+
+ '<path d="M22 22H10C10 48 23 61 39 58M78 22H90C90 48 77 61 61 58" stroke="'+edge+'" stroke-width="9" stroke-linecap="round" fill="none"/><path d="M22 21H10C10 46 23 58 38 55M78 21H90C90 46 77 58 62 55" stroke="'+g("metal")+'" stroke-width="6" stroke-linecap="round" fill="none"/>'+
+ '<path d="M24 13H76L73 41C71 56 62 69 55 73L53 85 65 91H35L47 85 45 73C33 65 26 52 24 41Z" fill="'+g("metal")+'" stroke="'+edge+'" stroke-width="1.8" stroke-linejoin="round"/>'+
+ '<path d="M31 24 33 41C35 52 39 59 45 64" fill="none" stroke="'+shine+'" stroke-opacity=".8" stroke-width="3" stroke-linecap="round"/><path d="M64 30 61 45C59 54 57 59 54 62" fill="none" stroke="'+edge+'" stroke-opacity=".45" stroke-width="2" stroke-linecap="round"/>'+
+ '<path d="M19 12Q50 3 81 12V19Q50 25 19 19Z" fill="'+g("rim")+'" stroke="'+edge+'" stroke-width="1.5"/><ellipse cx="50" cy="12" rx="31" ry="5.5" fill="'+shadow+'" stroke="'+shine+'" stroke-width="1.4"/><ellipse cx="50" cy="12" rx="25" ry="2.8" fill="'+edge+'"/>'+
+ '<path d="M50 29 53 36 61 37 55 42 56 50 50 46 44 50 45 42 39 37 47 36Z" fill="'+shine+'" stroke="'+shadow+'" stroke-width="1" stroke-linejoin="round"/>'+
+ '<path d="M35 88H65L70 95H30Z" fill="'+g("metal")+'" stroke="'+edge+'" stroke-width="1"/><rect x="26" y="94" width="48" height="10" rx="2.5" fill="'+g("rim")+'" stroke="'+edge+'" stroke-width="1.3"/><path d="M30 96H70" stroke="'+shine+'" stroke-width="1.2" stroke-linecap="round"/></svg>';
+}
 const signatures=new WeakMap();
 const companionEntries=new Map();let rigFrame=null,rigPromise=null,petTimer=0;
 const speciesSizes={husky:45,deer:51.75,penguin:40,fox:36,polar:60.75,owl:35,hare:20.25};
@@ -157,16 +174,16 @@ function watchHost(host){if(host.dataset.petWatched)return;host.dataset.petWatch
 window.addEventListener('resize',()=>void paintPets(),{passive:true});
 document.addEventListener('visibilitychange',()=>{if(document.hidden){activePets=[];stopPetTimer();reconcileDisplays();}else void paintPets();});
 motionQuery?.addEventListener?.('change',()=>{stopPetTimer();void paintPets();});
-function render(host,rows,preview=false,hitLookup=null,companionLookup=null){
+function render(host,rows,preview=false,hitLookup=null,companionLookup=null,final=false){
  if(!host)return;
  const ranked=(preview?demo:rows||[]).filter(r=>Number(r.events_finished)>0&&[1,2,3].includes(Number(r.position))).sort((a,b)=>Number(a.position)-Number(b.position)||String(a.player_id).localeCompare(String(b.player_id)));
  if(ranked.length&&!window.ElfAvatar?.celebration){host.hidden=true;host.replaceChildren();signatures.delete(host);removeHostEntries(host);void paintPets();return;}
  const hitsFor=r=>!preview&&typeof hitLookup==='function'?(hitLookup(r.player_id)||[]):[];
  const petFor=r=>!preview&&typeof companionLookup==='function'?safePet(companionLookup(r.player_id)):null;
- const signature=JSON.stringify([preview,ranked.map(r=>[r.player_id,r.position,r.display_name,r.total_points,r.total_points_display,r.avatar_config,r.team_flag?.design,hitsFor(r),petFor(r)])]);
- host.hidden=false;if(signatures.get(host)===signature)return;signatures.set(host,signature);
+ const signature=JSON.stringify([preview,final,ranked.map(r=>[r.player_id,r.position,r.display_name,r.total_points,r.total_points_display,r.avatar_config,r.team_flag?.design,hitsFor(r),petFor(r)])]);
+ host.hidden=false;host.dataset.final=String(final);if(signatures.get(host)===signature)return;signatures.set(host,signature);
  const uid=++stageSerial,entries=[];
- let html='<h2 class="elf-podium-title">'+(preview?'Podium preview':'Championship podium')+'</h2><span aria-hidden="true" class="elf-podium-spark">✦</span><span aria-hidden="true" class="elf-podium-spark">✧</span><span aria-hidden="true" class="elf-podium-spark">✦</span><div class="elf-podium-stage">';
+ let html='<h2 class="elf-podium-title">'+(final?(preview?'Final podium preview':'Final championship podium'):(preview?'Podium preview':'Championship podium'))+'</h2><span aria-hidden="true" class="elf-podium-spark">✦</span><span aria-hidden="true" class="elf-podium-spark">✧</span><span aria-hidden="true" class="elf-podium-spark">✦</span><div class="elf-podium-stage">';
  for(const rank of [2,1,3]){
   const group=ranked.filter(r=>Number(r.position)===rank),visible=group.slice(0,3),count=visible.length,ordinal=rank===1?'1st':rank===2?'2nd':'3rd';
   html+='<section class="elf-podium-place" data-rank="'+rank+'" aria-label="'+ordinal+' place'+(group.length>1?' (tied)':'')+'"><div class="elf-podium-occupants" data-count="'+count+'">';
@@ -177,6 +194,7 @@ function render(host,rows,preview=false,hitLookup=null,companionLookup=null){
    const scale=pet?petScale(pet):0,elfFraction=pet?visibleElfFraction(r.avatar_config,r.team_flag):1,layout=pet?pairLayout(scale,1,elfFraction):null;
    html+='<figure class="elf-podium-figure'+(pet?' has-companion':'')+'" style="--podium-delay:-'+(rank*1.23+i*.87).toFixed(2)+'s'+(layout?';--podium-pet-height:'+(layout.height*100).toFixed(1)+'%;--podium-pair-scale:'+layout.fit+';--podium-elf-x:'+(layout.elfX*100)+'%;--podium-pet-x:'+(layout.petX*100)+'%':'')+'"><figcaption title="'+safe(r.display_name)+'">'+safe(r.display_name)+'</figcaption>'+ElfAvatar.celebration(r.avatar_config,r.team_flag,rank+i,hitsFor(r));
    if(pet){html+='<img class="elf-podium-companion podium-native-image" width="384" height="384" alt="" data-podium-pet="'+index+'" role="img" aria-label="'+safe(pet.name||pet.species)+'">';entries.push({playerId:String(r.player_id),spec:pet.species,appearance:pet.appearance||{},snowHits:pet.snowHits||[],asleep:false,podium:true,ratio:scale,elfFraction,rect:null,phase:rank*.57+i*.82});}
+   if(final)html+=trophyArt(rank,uid+'-'+rank+'-'+i);
    html+='</figure>';
   });
   if(group.length>visible.length)html+='<span class="elf-podium-extra">+'+(group.length-visible.length)+' tied</span>';
@@ -185,5 +203,5 @@ function render(host,rows,preview=false,hitLookup=null,companionLookup=null){
  const previous=companionEntries.get(host)||[];
  host.innerHTML=html+'</div>';const canvases=host.querySelectorAll('[data-podium-pet]');for(const c of canvases){const entry=entries[Number(c.dataset.podiumPet)];if(entry){entry.canvas=c;const old=previous.find(e=>e.cache&&petKey(e)===petKey(entry));if(old)entry.cache=old.cache;}}companionEntries.set(host,entries.filter(e=>e.canvas));releaseUnusedCaches(previous);watchHost(host);void paintPets();
 }
-window.ElfPodium=Object.freeze({render});
+window.ElfPodium=Object.freeze({render,previewRows:()=>demo.map(r=>({...r}))});
 })();
