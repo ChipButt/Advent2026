@@ -1357,7 +1357,7 @@ function usedToday(day){return !sortingExtraAvailable(day)&&(state.attempts||[])
 function show(view){
  if(!["home","events","standings","profile","snowball","help","awards"].includes(view)||(["snowball","help","awards"].includes(view)&&!snowPreviewEnabled()))return;
  if(state.view==="snowball"&&view!=="snowball"&&winterServerActive())snowPreviewDrop();
- state.view=view;const podium=$("championshipPodium");if(podium)podium.dataset.paused=String(view!=="standings"||document.hidden);document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!==view+"View");
+ state.view=view;const podium=$("championshipPodium");if(podium)podium.dataset.paused=String(view!=="standings"||document.hidden);document.querySelectorAll(".view").forEach(x=>x.hidden=x.id!==view+"View");syncArcadeArt();
  document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===(view==="awards"?"standings":view)));
  snowPreviewPaint();
  window.scrollTo(0,0);
@@ -1413,11 +1413,28 @@ function paintElfingtonBrand(){
  if(footer){if(changed){if(!footer.dataset.elfPreviousText)footer.dataset.elfPreviousText=footer.textContent;footer.textContent="ELFINGTON"}else if(footer.dataset.elfPreviousText){footer.textContent=footer.dataset.elfPreviousText;delete footer.dataset.elfPreviousText}}
  return changed;
 }
+// Animate the detailed workshop only when its panel is actually onscreen.
+const arcadeStill="./assets/elflympics-ui/arcade-construction-still.svg?v=2",arcadeMotion="./assets/elflympics-ui/arcade-construction.svg?v=2";
+let arcadeArtObserved=false,arcadeArtIntersecting=true,arcadeReducedMotion=null;
+function syncArcadeArt(){
+ const panel=$("arcadeConstruction"),art=panel?.querySelector(".arcade-construction-art");if(!art)return;
+ const b=panel.getBoundingClientRect(),visible=!panel.hidden&&panel.getClientRects().length>0&&b.bottom>0&&b.top<innerHeight&&arcadeArtIntersecting&&!document.hidden&&!arcadeReducedMotion?.matches;
+ const src=visible?arcadeMotion:arcadeStill;if(art.getAttribute("src")!==src)art.setAttribute("src",src);
+}
+function watchArcadeArt(){
+ if(arcadeArtObserved)return;const panel=$("arcadeConstruction");if(!panel)return;arcadeArtObserved=true;
+ arcadeReducedMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)");
+ arcadeReducedMotion?.addEventListener?.("change",syncArcadeArt);
+ document.addEventListener("visibilitychange",syncArcadeArt);
+ window.addEventListener("pagehide",()=>{const art=panel.querySelector(".arcade-construction-art");if(art)art.src=arcadeStill});
+ window.addEventListener("pageshow",syncArcadeArt);
+ if(window.IntersectionObserver)new IntersectionObserver(records=>{arcadeArtIntersecting=records.some(r=>r.isIntersecting);syncArcadeArt()}).observe(panel);
+}
 // The Arcade replaces only the event calendar after the final grace period.
 function paintArcadeTab(){
  const locked=elfingtonWorldActive(),view=$("eventsView"),art=$("arcadeConstruction"),calendar=$("allEvents");
  if(!view||!art||!calendar)return locked;
- art.hidden=!locked;calendar.hidden=locked;
+ art.hidden=!locked;calendar.hidden=locked;watchArcadeArt();syncArcadeArt();
  const heading=view.querySelector(".page-banner h1"),kicker=view.querySelector(".page-banner .kicker");
  if(heading)heading.textContent=locked?"The Arcade":"The event calendar";
  if(kicker)kicker.textContent=locked?"THE VILLAGE · COMING SOON":"THE NORTH POLE · WINTER GAMES";
