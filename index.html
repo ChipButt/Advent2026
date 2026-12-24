@@ -377,13 +377,13 @@ html.elf-w3.elf-frost-ui #dailyGiftDialog .daily-gift-card,#dailyGiftDialog .dai
 #allEvents[hidden],#arcadeConstruction[hidden]{display:none!important}
 #eventsView:has(#arcadeConstruction:not([hidden])){background:#cbdfe5}
 #eventsView:has(#arcadeConstruction:not([hidden]))>.wrap.content{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;border:0!important;border-radius:0!important;background:#cbdfe5!important;box-shadow:none!important}
-#eventsView .arcade-construction{box-sizing:border-box;width:100%;min-height:clamp(250px,calc(100dvh - 310px),560px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;padding:0;text-align:center;background:linear-gradient(180deg,#cbdfe5,#d6e7eb 42%,#c4d9e2 100%);overflow:hidden}
+#eventsView .arcade-construction{position:relative;box-sizing:border-box;width:100%;min-height:clamp(250px,calc(100dvh - 310px),560px);display:flex;flex-direction:column;justify-content:center;align-items:center;gap:0;padding:0;text-align:center;background:linear-gradient(180deg,#cbdfe5,#d6e7eb 42%,#c4d9e2 100%);overflow:hidden}
 #eventsView .arcade-construction-sign{position:absolute!important;width:1px!important;height:1px!important;min-height:0!important;overflow:hidden!important;clip-path:inset(50%);white-space:nowrap!important;margin:-1px!important;padding:0!important;border:0!important}
 
 
 
-#eventsView .arcade-construction-art{display:block;width:100%;max-width:900px;height:auto;max-height:min(54dvh,480px);object-fit:contain;object-position:center bottom}
-@media(max-height:650px){#eventsView .arcade-construction{min-height:0;padding:0;gap:0}#eventsView .arcade-construction-art{max-height:43dvh}}
+#eventsView .arcade-construction-art{display:block;width:100%;max-width:900px;height:auto;aspect-ratio:900/650;max-height:min(54dvh,480px);object-fit:contain;object-position:center bottom}
+@media(max-height:650px){#eventsView .arcade-construction{min-height:clamp(150px,30dvh,220px);padding:0;gap:0}#eventsView .arcade-construction-art{max-height:43dvh}}
 </style>
 <style id="elfingtonBrandStyle">
 .elfington-world .workshop-hero-kicker,.elfington-world .clubhouse-kicker,.elfington-world .view>.page-banner .kicker{display:none!important}
@@ -432,7 +432,7 @@ html.elf-w3.elf-frost-ui #dailyGiftDialog .daily-gift-card,#dailyGiftDialog .dai
       <div class="clubhouse-bottom"><span id="homeLiveStatus" class="clubhouse-live-status" aria-live="polite"></span></div>
     </div>
   </section>
-  <section class="view" id="eventsView" hidden><div class="page-banner"><span class="kicker">THE NORTH POLE · WINTER GAMES</span><h1>The event calendar</h1><p hidden>A new event unlocks every day from 1 December. Past events stay open until Christmas Eve.</p></div><div class="wrap content"><div id="allEvents" class="all-events"></div><section id="arcadeConstruction" class="arcade-construction" hidden aria-labelledby="arcadeConstructionTitle"><div class="arcade-construction-sign"><h2 id="arcadeConstructionTitle">Under construction</h2></div><img class="arcade-construction-art" src="./assets/elflympics-ui/arcade-construction-still.svg?v=2" alt="" loading="lazy" decoding="async"></section></div></section>
+  <section class="view" id="eventsView" hidden><div class="page-banner"><span class="kicker">THE NORTH POLE · WINTER GAMES</span><h1>The event calendar</h1><p hidden>A new event unlocks every day from 1 December. Past events stay open until Christmas Eve.</p></div><div class="wrap content"><div id="allEvents" class="all-events"></div><section id="arcadeConstruction" class="arcade-construction" hidden aria-labelledby="arcadeConstructionTitle"><div class="arcade-construction-sign"><h2 id="arcadeConstructionTitle">Under construction</h2></div><img class="arcade-construction-art" width="900" height="650" src="./assets/elflympics-ui/arcade-construction-still.svg?v=2" alt="" loading="lazy" decoding="async"></section></div></section>
   <section class="view" id="standingsView" hidden><div class="page-banner"><span class="kicker">LIVE CHAMPIONSHIP</span><h1><span class="elf-icon elf-icon--trophy" aria-hidden="true"></span>Overall standings</h1></div><div class="wrap content"><p id="standingsInfo" role="status"></p><section id="championshipPodium" class="elf-podium" aria-label="Championship podium" data-paused="true" hidden></section><div id="overallTable" class="table-wrap"></div><div class="section-title section-gap"><h2><span class="elf-icon elf-icon--standings" aria-hidden="true"></span>Event leaderboards</h2></div><div id="leaderboardEvents" class="all-events"></div></div></section>
   <section class="view" id="profileView" hidden><div class="page-banner"><span class="kicker">YOUR ELFLYMPICS</span><h1><span class="elf-icon elf-icon--profile" aria-hidden="true"></span>Competitor profile</h1></div><div class="wrap content"><div id="profileContent"></div><button type="button" id="profileInstall" class="elf-install-trigger primary full" hidden>How to Install the Elflympics App</button></div></section>
   <section class="view" id="snowballView" hidden aria-label="Snowball Fight"></section>
