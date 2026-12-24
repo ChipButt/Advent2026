@@ -1424,7 +1424,7 @@ function paintElfingtonBrand(){
  set(document.querySelector('meta[name="apple-mobile-web-app-title"]'),"content",changed?"Elfington":"Elflympics");
  for(const selector of ["#profileInstall","#elfInstallTitle"]){const node=document.querySelector(selector);if(node)node.textContent=changed?"How to Install Elfington":"How to Install the Elflympics App";}
  set(document.querySelector("#elfInstallFrame"),"title",changed?"Elfington installation walkthrough":"Elflympics installation walkthrough");window.ElfVillageWorldBrand?.();
- const footer=document.querySelector(".app-shell > footer")||document.querySelector("footer");
+ const footer=document.querySelector(".app-shell > footer"); // Never rewrite the closing ceremony control footer.
  if(footer){if(changed){if(!footer.dataset.elfPreviousText)footer.dataset.elfPreviousText=footer.textContent;footer.textContent="ELFINGTON"}else if(footer.dataset.elfPreviousText){footer.textContent=footer.dataset.elfPreviousText;delete footer.dataset.elfPreviousText}}
  return changed;
 }
