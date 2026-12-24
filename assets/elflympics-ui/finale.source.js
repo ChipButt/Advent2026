@@ -657,7 +657,7 @@ function finishCeremony(){
  const reduced=fwMotion?.matches;musicFade(reduced?1.4:3.3);
  const later=(fn,ms)=>endingTimers.push(setTimeout(()=>{if(ending&&dialog.open)fn()},ms));
  later(()=>closingFade.classList.add("to-black"),reduced?0:1900);
- later(()=>closingFade.classList.add("show-title"),reduced?100:3300);
+ later(()=>{stopFireworks();closingFade.classList.add("show-title")},reduced?100:3300);
  later(()=>closingFade.classList.remove("show-title"),reduced?1700:6600);
  later(()=>{if(isolated)window.ElfFinalStandingsPreview?.();if(typeof show==="function")show("standings");dialog.classList.add("is-returning")},reduced?1800:8100);
  later(()=>dismiss(),reduced?1850:9400);
