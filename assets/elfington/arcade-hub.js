@@ -22,7 +22,7 @@ fleet:'<g transform="translate(9 9)"><rect x="0" y="0" width="62" height="62" rx
 star:'<g transform="translate(9 9)"><rect width="62" height="62" rx="6" fill="#dfd6b2" stroke="#9f936e" stroke-width="1.7"/><path d="M15.5 0v62M31 0v62M46.5 0v62M0 15.5h62M0 31h62M0 46.5h62" stroke="#8f9278" stroke-width="1.3"/><path d="M16 1H31V16H16Z M31 31H47V46H31Z" fill="#94ad9d"/><path d="M39 9l2.4 5 5.5.8-4 3.9.9 5.5-4.8-2.6-4.9 2.6.9-5.5-4-3.9 5.5-.8ZM16 35l2.3 4.8 5.2.8-3.8 3.7.9 5.2-4.6-2.4-4.7 2.4.9-5.2-3.8-3.7 5.2-.8Z" fill="#c29243" stroke="#977234" stroke-width=".8"/></g>'};
 return '<svg viewBox="0 0 80 80" class="arcade-mini-art" aria-hidden="true">'+(arts[m.art]||arts.star)+'</svg>';}
 function cabinet(g){const m=game(g);return '<div class="arcade-cabinet" data-tone="'+esc(m.category.toLowerCase())+'" aria-hidden="true"><div class="arcade-marquee"><i></i><i></i><i></i></div><div class="arcade-crt">'+elIcon(g.id)+'</div><div class="arcade-deck"><i></i><b></b><b></b></div></div>';}
-function pageSize(kind="games"){if(kind==="board")return innerHeight<650?4:innerWidth>=900?10:6;return innerWidth>=900?12:innerHeight<650?4:6}
+function pageSize(kind="games"){if(kind==="board")return innerHeight<650?3:innerWidth>=900?10:6;return innerWidth>=900?12:innerHeight<650?4:6}
 function visible(){return ctx.world&&ctx.selected&&owner&&catalog?.open===true}
 function construction(on){let a=$("arcadeConstruction"),h=hub();if(!a||!h)return;a.hidden=!ctx.world||on;h.hidden=!on||!ctx.world}
 function resetOwner(){epoch++;catalog=null;lastFetch=0;fetching=null;screen="catalog";category="All";query="";page=0;boardPage=0;board=null;current=null;boardError="";launchRequest=null;disposeGame(false);construction(false)}
