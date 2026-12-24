@@ -93,6 +93,27 @@ try{
  await page.evaluate(()=>{const host=document.createElement('section');host.id='fixture-final-podium';host.className='elf-podium';document.body.append(host);ElfPodium.render(host,[{player_id:'winner',position:1,display_name:'Winner',events_finished:24,total_points:2500,avatar_config:{hat:3}}],false,()=>[],()=>({species:'husky',name:'Pet'}),true);});
  const geometry=await page.locator('#fixture-final-podium .elf-podium-figure').evaluate(f=>{const r=f.getBoundingClientRect(),pet=f.querySelector('.elf-podium-companion'),t=f.querySelector('.elf-final-trophy'),elf=f.querySelector('.podium-elf-svg'),x=e=>{const b=e.getBoundingClientRect();return (b.left+b.width/2-r.left)/r.width};return {pet:x(pet),trophy:x(t),trophyLayer:+getComputedStyle(t).zIndex,elfLayer:+getComputedStyle(elf).zIndex,elfWidth:elf.getBoundingClientRect().width/r.width};});
  assert.ok(Math.abs(geometry.pet+geometry.trophy-1)<.04,JSON.stringify(geometry));assert.ok(geometry.trophyLayer>geometry.elfLayer);assert.ok(geometry.elfWidth>.95);
+ // Simulate an actual browser reload during a replay and first viewing. Only a
+ // local scoped position is restored; audio requires the explicit Resume tap.
+ const key='elflympics-workshop-final-ceremony-v1:fixture-owner',progress=key+':progress-v2';
+ const openAgain=async()=>{await page.locator('#elfFinaleEntry').click();await page.locator('.finale-next').click();await step(600)};
+ for(const replay of [true,false]){
+  await page.evaluate(({key,progress,replay})=>{localStorage.removeItem(progress);if(!replay)localStorage.removeItem(key)},{key,progress,replay});
+  await step(1600);await openAgain();
+  assert.equal(await slider.getAttribute('max'),replay?'96.1':'108.3');
+  await at(46.9);
+  const saved=await page.evaluate(k=>JSON.parse(localStorage.getItem(k)),progress);
+  assert.ok(saved.t>43&&saved.t<49&&saved.replay===replay,'owner-specific progress persisted');
+  assert.equal(await page.locator('.app-shell').evaluate(e=>getComputedStyle(e).display),'none','underlying app not composited during ceremony');
+  await page.reload();await step(1800);
+  await page.locator('.finale-next').waitFor();assert.equal(await page.locator('.finale-next').innerText(),'Resume ceremony');assert.equal(await page.evaluate(()=>window.started.length),0,'no unexpected autoplay after reload');
+  await page.locator('.finale-next').click();await step(600);assert.equal(await slider.getAttribute('max'),replay?'96.1':'108.3');
+  assert.ok(Number(await slider.inputValue())>=saved.t&&Number(await slider.inputValue())<saved.t+3,'resumes from the saved point');
+  assert.ok(await page.evaluate(()=>window.started.at(-1).offset)>=saved.t-.1,'audio resumes at the same elapsed point');
+  await page.locator('.finale-close').click();await page.locator('#elfFinale[open]').waitFor({state:'hidden'});
+  assert.equal(await page.evaluate(k=>localStorage.getItem(k),progress),null,'explicit closing clears checkpoint');
+  assert.notEqual(await page.locator('.app-shell').evaluate(e=>getComputedStyle(e).display),'none');
+ }
  assert.deepEqual(errors,[]);
  console.log('PASS: timed ceremony, tap-to-reveal, auto-hide, pause, touch rewind, watched-only seeking, keyboard rewind, resynced audio and fireworks, black reset, replay, trophies, no page errors.');
  await context.close();

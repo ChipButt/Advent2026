@@ -3325,8 +3325,9 @@ window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void
 // Update the day and unlocks if the page remains open across UK midnight.
 // Only visible, signed-in leaderboard screens request data. No Workers or scheduled jobs.
 document.addEventListener("visibilitychange",()=>{const podium=$("championshipPodium");if(podium)podium.dataset.paused=String(document.hidden||state.view!=="standings");});
-function refreshVisibleBoards(){if(document.hidden)return;if($("boardDialog").open)void refreshEventBoard();else if(homeVisible())void refreshHomeBoards();else if(state.view==="standings")void refreshFullStandings();}
-setInterval(()=>{if(document.hidden)return;void trackDailyVisit();void winterRefresh();if(snowPreviewEnabled())snowPreviewPaint();refreshFinalCalendarClock();if(!workshop&&!state.race&&["home","events","standings"].includes(state.view))void loadEvents();refreshVisibleBoards();},5000);
+function finaleExclusive(){return document.documentElement.classList.contains("elf-finale-exclusive");}
+function refreshVisibleBoards(){if(document.hidden||finaleExclusive())return;if($("boardDialog").open)void refreshEventBoard();else if(homeVisible())void refreshHomeBoards();else if(state.view==="standings")void refreshFullStandings();}
+setInterval(()=>{if(document.hidden||finaleExclusive())return;void trackDailyVisit();void winterRefresh();if(snowPreviewEnabled())snowPreviewPaint();refreshFinalCalendarClock();if(!workshop&&!state.race&&["home","events","standings"].includes(state.view))void loadEvents();refreshVisibleBoards();},5000);
 // Refresh across both cutoffs without disturbing an active race or score recovery.
 let lastFinalClockPhase="";
 function refreshFinalCalendarClock(){
