@@ -4,7 +4,7 @@
 if(typeof expandedFeatures==='undefined'||!expandedFeatures)return;
 const $=id=>document.getElementById(id),q=(s,d=document)=>d.querySelector(s);
 const art='./assets/elflympics-ui/judges/';
-const mayorName='Mayor May Aura',mayorArt='./assets/elfington/mayor-may-aura.svg';
+const mayorName='May Aura the Mayor',mayorArt='./assets/elfington/mayor-may-aura.svg';
 const mayorActive=()=>document.documentElement.classList.contains('elfington-world')&&(Date.now()>=Date.parse('2027-01-01T00:00:00Z')||location.hostname==='elflympics-workshop-2026.pages.dev')&&context().key!=='event';
 const help=$('elfGuideHelp'),training=$('elfGuideTraining'),event=$('eventDialog');
 if(!help||!training||!event)return;
