@@ -39,6 +39,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000611_elfington_word_dictionary_part2.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000700_elfington_arcade_more_puzzles.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000800_elfington_arcade_word_salad.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000900_elfington_arcade_fourfold.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-regression.sql
       - name: Two concurrent identical completions, exactly one capped credit
         run: |
@@ -67,6 +68,31 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-action-regression.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-more-puzzles-regression.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-word-salad-regression.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-fourfold-regression.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-boundaries.sql
+      - name: Concurrent identical Fleet turn, one authoritative shot
+        run: |
+          cat >/tmp/arcade-turn.sql <<'SQL'
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false),set_config('request.jwt.claim.session_id','10000000-0000-0000-0000-000000000002',false);
+          DO $ DECLARE r jsonb; BEGIN
+            r:=public.elf_arcade_action((select (v->>'attempt_id')::uuid from public.test_arcade_scratch where k='fleet-race'),'a0000000-0000-0000-0000-000000000005','{"type":"fire","cell":0}');
+            ASSERT r->>'seq'='2',r::text;
+            ASSERT r->>'ack_seq'='2';
+            ASSERT jsonb_array_length(r->'state'->'own_shots')=1;
+            ASSERT jsonb_array_length(r->'state'->'enemy_shots')=1;
+          END $;
+          SQL
+          psql -v ON_ERROR_STOP=1 -f /tmp/arcade-turn.sql & p1=$!
+          psql -v ON_ERROR_STOP=1 -f /tmp/arcade-turn.sql & p2=$!
+          wait "$p1"; wait "$p2"
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          DO $ DECLARE id uuid:=(select (v->>'attempt_id')::uuid from public.test_arcade_scratch where k='fleet-race'); BEGIN
+            ASSERT (SELECT seq FROM elf_arcade_private.action_state WHERE attempt_id=id)=2;
+            ASSERT (SELECT count(*) FROM elf_arcade_private.action_receipts WHERE attempt_id=id)=2;
+            ASSERT (SELECT balance FROM elf_admin_private.snowball_wallets WHERE player_id='00000000-0000-0000-0000-000000000002')=13;
+          END $;
+          SQL
   browser:
     runs-on: ubuntu-latest
     steps:
@@ -80,3 +106,4 @@ jobs:
       - run: node tests/arcade/ranked-action-adapters.mjs
       - run: node tests/arcade/ranked-more-puzzles.mjs
       - run: node tests/arcade/ranked-word-salad.mjs
+      - run: node tests/arcade/ranked-fourfold.mjs
