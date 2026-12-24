@@ -1,0 +1,21 @@
+name: Elfington shop Ticket visual proof
+on:
+  push:
+    branches: [candidate/elfington-shop-proof-20261224]
+jobs:
+  proof:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save playwright three@0.170.0
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/ceremony/shop-ticket-visual.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: shop-ticket-proof
+          path: /tmp/shop-proof-*.png
