@@ -12,4 +12,5 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --package-lock=false playwright
       - run: npx playwright install --with-deps chromium
+      - run: node -e "require('./build-player-runtime.cjs').prepare()"
       - run: node tests/ceremony/mayor-actual-app.mjs
