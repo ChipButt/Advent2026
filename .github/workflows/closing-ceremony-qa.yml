@@ -1,0 +1,23 @@
+name: Closing ceremony synthetic QA
+on:
+  push:
+    branches:
+      - qa/closing-ceremony-fireworks-20261224
+jobs:
+  mobile-and-desktop:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check assets/elflympics-ui/finale.source.js
+      - run: npm install --no-save playwright
+      - run: npx playwright install chromium
+      - run: node tests/closing-ceremony.browser-smoke.cjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ceremony-synthetic-visuals
+          path: ceremony-artifacts/
