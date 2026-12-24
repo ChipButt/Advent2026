@@ -1190,7 +1190,10 @@ function acceptStandingsRows(rows,requestedAt){
  state.standings=rows||[];finalBoardRows=finalRead?state.standings:null;
 }
 function finalBoardReady(){return finalStandingsPreview||!finalEventsLocked()||finalBoardRows===state.standings;}
-function finalCalendarPhase(){return today()+"|"+(finalEventsLocked()?"sealed":newOfficialClosed()?"grace":"open");}
+// Global world transition follows the full 96.1-second ceremony, not the
+// 00:30 scoring seal. Workshop activates it only upon completing the show.
+function elfingtonWorldActive(){return finalStandingsPreview||(!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff+96100);}
+function finalCalendarPhase(){return today()+"|"+(elfingtonWorldActive()?"arcade":finalEventsLocked()?"sealed":newOfficialClosed()?"grace":"open");}
 function finalEventGuard(mode="practice"){if(finalEventsLocked()){toast("The Elflympics 2026 events are now locked.");return false;}if(mode!=="practice"&&newOfficialClosed()){toast("New official attempts have closed.");return false;}return true;}
 // The simulation state is session-only. Reloading the Workshop clears it;
  // never add test navigation to any player-facing tab.
@@ -1391,7 +1394,7 @@ function eventScheduleNotice(){
 // Rebrand only the year-round village; the 2026 historical ceremony,
 // newspaper, medals and event data retain their Elflympics identity.
 function paintElfingtonBrand(){
- const changed=finalEventsLocked(),root=document.documentElement;
+ const changed=elfingtonWorldActive(),root=document.documentElement;
  root.classList.toggle("elfington-world",changed);
  const set=(el,key,value)=>{if(el&&el.getAttribute(key)!==value)el.setAttribute(key,value)};
  const title=changed?"Elfington":"Elflympics 2026 · North Pole Winter Championship";if(document.title!==title)document.title=title;
@@ -1412,7 +1415,7 @@ function paintElfingtonBrand(){
 }
 // The Arcade replaces only the event calendar after the final grace period.
 function paintArcadeTab(){
- const locked=finalEventsLocked(),view=$("eventsView"),art=$("arcadeConstruction"),calendar=$("allEvents");
+ const locked=elfingtonWorldActive(),view=$("eventsView"),art=$("arcadeConstruction"),calendar=$("allEvents");
  if(!view||!art||!calendar)return locked;
  art.hidden=!locked;calendar.hidden=locked;
  const heading=view.querySelector(".page-banner h1"),kicker=view.querySelector(".page-banner .kicker");
