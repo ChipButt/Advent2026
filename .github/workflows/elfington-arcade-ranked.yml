@@ -57,3 +57,13 @@ jobs:
             ASSERT (SELECT count(*) FROM elf_admin_private.winter_credits WHERE kind='arcade')=2;
           END $$;
           SQL
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node tests/arcade/ranked-native-adapters.mjs

@@ -19,7 +19,7 @@ insert into elf_arcade_private.games(id,label,validator,min_ms) values
  ('word-tiles','Word Tiles',null,15000),
  ('fleet-battle','Battleships',null,15000),
  ('block-breaker','Block Breaker',null,15000),
- ('bridgebound','Bridgebound',null,15000),
+ ('ice-links','Ice Links',null,15000),
  ('chimney-drop-in','Chimney Drop-In',null,15000),
  ('christmas-dash','Christmas Dash',null,15000),
  ('christmas-village-hunt','Village Hunt',null,15000),
