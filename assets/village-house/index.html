@@ -1072,7 +1072,7 @@ function renderVillageMap(){
  // A central lane ends at the shop entrances and splits into a residential access lane.
  const junction=hy-67*k,shopDoor=sy+5*k,shopLane=shopDoor+24*k,roadEnd=junction;
  // The Arcade replaces a decorative map row only; the real accommodation directory is unchanged.
- const arcadeK=k*Math.min(1.02,Math.max(.7,(junction-shopDoor-22*k)/(109*k))),arcadeX=sx+99*k,arcadeY=junction-13*k;
+ const arcadeK=k*Math.min(1.02,Math.max(.7,(junction-shopDoor-22*k)/(127*k))),arcadeX=sx+99*k,arcadeY=junction-13*k;
  const road='M'+(sx-65*k)+' '+shopDoor+' C'+(sx-70*k)+' '+(shopDoor+20*k)+' '+(sx-15*k)+' '+(shopLane+8*k)+' '+sx+' '+(shopLane+14*k)+' M'+(sx+73*k)+' '+shopDoor+' C'+(sx+80*k)+' '+(shopDoor+24*k)+' '+(sx+20*k)+' '+(shopLane+3*k)+' '+sx+' '+(shopLane+14*k)+' C'+(hx-35*k)+' '+(shopLane+32*k)+' '+(hx+30*k)+' '+(junction-25*k)+' '+hx+' '+junction+' M-16 '+(junction-7*k)+' C'+(w*.22)+' '+(junction+16*k)+' '+(w*.36)+' '+(junction-9*k)+' '+hx+' '+junction+' S'+(w*.80)+' '+(junction+13*k)+' '+(w+16)+' '+(junction-5*k)+(elfington?' M'+(arcadeX-1*k)+' '+(arcadeY+4*k)+' Q'+(arcadeX-3*k)+' '+(junction-3*k)+' '+(arcadeX+2*k)+' '+(junction+8*k):'');
  const path='<path d="'+road+'" fill="none" stroke="#b6cbd7" stroke-width="'+(13*k)+'" stroke-linecap="round" stroke-linejoin="round" opacity=".85"/><path d="'+road+'" fill="none" stroke="#f5f8f7" stroke-width="'+(9*k)+'" stroke-linecap="round" stroke-linejoin="round"/>';
  let trees='';const points=[[.055,.19,.68],[.94,.21,.84],[.12,.34,.51],[.87,.36,.68],[.035,.48,.78],[.97,.52,.63],[.08,.65,.7],[.93,.69,.57],[.06,.83,.87],[.95,.88,.78],[.19,.43,.48],[.81,.43,.55],[.30,.13,.52],[.70,.15,.44],[.16,.93,.5],[.84,.96,.55]];
@@ -1092,7 +1092,7 @@ function renderVillageMap(){
  for(let y=19;y<partialBottom-40;y+=81)homeArt+=row(y);
  homeArt+=row(Math.max(19,partialBottom),3)+mapLabel(0,signY,246,'Players’ Accommodation','Pop. '+Object.keys(state.plots).length);
  const shopArt=mapShop(0,0,1),homeBounds=elfington?[-edge-25,-65,2*edge+50,bottom+65]:[-edge-25,-147,2*edge+50,bottom+147];
- const arcade=elfington?wrap('arcade','Arcade',arcadeX,arcadeY,mapArcade(),[-82,-108,164,116],arcadeK):'';
+ const arcade=elfington?wrap('arcade','Arcade',arcadeX,arcadeY,mapArcade(),[-82,-124,164,132],arcadeK):'';
 
  const flakes=Array.from({length:45},(_,i)=>'<circle cx="'+((i*89+17)%w)+'" cy="'+((i*113+43)%h)+'" r="'+(i%3*.45+1)+'" fill="#fff" opacity=".66"/>').join('');
  map.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 '+w+' '+h+'" preserveAspectRatio="xMidYMid meet" aria-label="Illustrated '+(elfington?'Elfington':'Elflympics')+' village map">'+bg+miniDefs+trees+path+'<g transform="translate('+sx+' '+sy+') scale('+k+')">'+shopArt+'</g>'+wrap('accommodation','Players’ Accommodation',hx,hy,homeArt,homeBounds)+arcade+'<g pointer-events="none">'+flakes+'</g></svg>';
