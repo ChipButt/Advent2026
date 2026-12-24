@@ -610,7 +610,7 @@ function installWorkshopNewspaper(){
    const ticket=el("div","newspaper-asset-item"),ammo=el("div","newspaper-asset-item");
    ticket.append(nativeIllustration("tickets","./assets/elfington/ticket-price.svg","The approved purple Elfington Ticket",80,44),el("span","","Tickets"));
    ammo.append(nativeIllustration("snowballs","./assets/elflympics-ui/snowball-icon.png","The snowball ammunition icon",64,64),el("span","","Snowballs"));
-   strip.append(ticket,ammo);figure.append(strip,el("figcaption","","The village’s prize currency (left) and separate throwing supply (right)."));return figure;
+   strip.append(ticket,ammo);const caption=el("figcaption","",microPaper?"Tickets (left), snowball supply (right). Tap ? in the top banner for help.":"The village’s prize currency (left) and separate throwing supply (right).");if(microPaper)caption.dataset.updateKey="help";figure.append(strip,caption);return figure;
   }
   function arcadeIllustration(){
    const figure=el("figure","newspaper-asset-figure newspaper-arcade-figure"),image=el("div","newspaper-asset-image");
@@ -682,7 +682,7 @@ function installWorkshopNewspaper(){
    ["village",compactPaper?"Word around the village is that the games will return for laughter and friendly challenges rather than medals.":around?.textContent||"Word around the village is that the games may return for enjoyment rather than competition."],
    ["tickets",compactPaper?"Old snowball balances became purple Tickets, one for one. Spend them at the General Store or Adoption Center.":"The old snowball wallet has been exchanged, one for one, for purple Tickets. They are the village's new currency and may be spent at the General Store and Adoption Center."],
    ["snowballs",compactPaper?"Snowballs are separate ammunition: each throw uses one; one Ticket buys one. Both balances share the top banner. Tap snowballs to buy more or Tickets for the guide.":"Snowballs now have a separate supply: each throw uses one. One Ticket buys one snowball. The two balances sit side by side at the top: tap the snowball to buy more, or the Ticket for its guide."],
-   ["help",compactPaper?"Tap ? in the top banner for help anywhere.":"For help with the new arrangements, tap the ? in the top banner wherever you are."]
+   ...microPaper?[]:[["help",compactPaper?"Tap ? in the top banner for help anywhere.":"For help with the new arrangements, tap the ? in the top banner wherever you are."]]
   ],currencyIllustration);
   addReport("arcade","Work under way at the Arcade","The games will return for enjoyment.",[
    ["arcade","Work is under way at the Arcade, which replaces the Events tab. When the games open, players will be able to earn Tickets by playing. A weekly game will award snowballs."],
