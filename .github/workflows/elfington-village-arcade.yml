@@ -1,0 +1,24 @@
+name: Elfington Village Arcade candidate
+on:
+  push:
+    branches: [candidate/elfington-village-arcade-20261224]
+permissions:
+  contents: read
+jobs:
+  map:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install chromium
+          node tests/ceremony/village-arcade.cjs
+      - name: Private fixture visual proof
+        if: always()
+        run: |
+          for file in /tmp/village-before-390.png /tmp/village-after-390.png /tmp/village-after-1280.png; do
+            if [ -f "$file" ]; then base64 -w 2400 "$file" | sed "s|^|VILLAGE_PROOF:$file:|"; fi
+          done
