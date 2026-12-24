@@ -460,8 +460,7 @@ function installWorkshopNewspaper(){
   // confirmed competition rules, ceremony features and awards rather than imagined interviews.
   const closingReport=[
    "Twenty-four days of official competition concluded with the Christmas Village Hunt on Christmas Eve. The final standings record the results of the winter championship, including the individual event leaderboards. The village can now look back on its first Elflympics as the games become an annual event.",
-   "The closing ceremony brings the competitors together around the podium for the medal presentation, special awards and each player's own Elflympics review. A fireworks display marks the end of the championship, before the unveiling of the village's new identity.",
-   "Gold, silver and bronze trophies mark the achievements of the podium finishers. Their trophies will remain on display beside their elves at their cottages, a lasting reminder of the winter tournament."
+   "The closing ceremony brings the competitors together around the podium for the medal presentation, special awards and each player's own Elflympics review. A fireworks display marks the end of the championship, before the unveiling of the village's new identity."
   ];
   for(const text of closingReport){
    let p=el("p","news-copy editorial-paragraph");p.textContent=text;sports.wrap.append(p);
