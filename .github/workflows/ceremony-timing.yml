@@ -20,3 +20,4 @@ jobs:
       - run: node tests/ceremony/final-newspaper.cjs
       - run: node tests/ceremony/arcade-tab.cjs
       - run: node tests/ceremony/brand-switch.cjs
+      - run: node tests/ceremony/thermal-lifecycle.cjs
