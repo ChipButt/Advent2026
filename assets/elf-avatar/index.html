@@ -243,7 +243,7 @@ html,body,main{overscroll-behavior:none;overflow:hidden}
 .navigation,.choices,#teamFlagPanel{overscroll-behavior:contain}
 /* Preserve the original button grid; purchased variants must not inherit the full-size palette swatch. */
 .editor .choices .choice[data-colour]{gap:4px;justify-content:center;overflow:hidden;padding:2px 3px}
-.wardrobe-colour-dot{flex:0 0 11px;width:11px;height:11px;border-radius:50%;background:var(--wardrobe-colour);border:1px solid #23415d44}
+.earned-award-choice:not(.selected){border-color:#c09b4c!important;color:#69521e!important;background:#fff8e5!important}.earned-award-choice::after{content:'2026 award';display:block;font-size:.82em;font-weight:700;line-height:1.1;margin-top:3px}.wardrobe-colour-dot{flex:0 0 11px;width:11px;height:11px;border-radius:50%;background:var(--wardrobe-colour);border:1px solid #23415d44}
 .wardrobe-item-label{min-width:0;font-size:clamp(9px,2.6vw,12px);line-height:1.02;display:flex;flex-direction:column;justify-content:center;overflow-wrap:normal;text-align:center}
 .wardrobe-item-label small{font-size:.88em;line-height:1.05;font-weight:500}
 
@@ -984,7 +984,7 @@ function drawChoices(){
  const opt=cat==='held'&&previewTeamFlag?{...options[cat],names:options[cat].names.map((n,i)=>i===3?'Team Flag':n)}:options[cat],host=$('choices'),palette=$('inlineColours'),colourKey=colourFor[cat],col=options[colourKey];
  $('section-title').textContent=opt.label;$('pager').hidden=true;
  const scroll=host.scrollTop;host.classList.remove('palette');
- const choiceOrder=opt.names.map((_,i)=>i);if(cat==='hat'){choiceOrder.splice(choiceOrder.indexOf(8),1);choiceOrder.unshift(8);}host.innerHTML=choiceOrder.map(i=>{const name=opt.names[i];if(paidStyle(cat,i)&&!ownedColours(cat,i).length)return '';return `<button type="button" class="choice ${i===state[cat]?'selected':''}" data-value="${i}" aria-label="${name}" title="${name}" aria-pressed="${i===state[cat]}">${cat==='hat'&&i===8?'<span aria-hidden="true" style="color:#c7373e;font-size:1.3em">⊘</span> ':''}${name}</button>`;}).join('');
+ const choiceOrder=opt.names.map((_,i)=>i);if(cat==='hat'){choiceOrder.splice(choiceOrder.indexOf(8),1);choiceOrder.unshift(8);}host.innerHTML=choiceOrder.map(i=>{const name=opt.names[i];if(paidStyle(cat,i)&&!ownedColours(cat,i).length)return '';return `<button type="button" class="choice ${i===state[cat]?'selected':''} ${awardColour(cat,i)!==null?'earned-award-choice':''}" data-value="${i}" aria-label="${name}" title="${name}" aria-pressed="${i===state[cat]}">${cat==='hat'&&i===8?'<span aria-hidden="true" style="color:#c7373e;font-size:1.3em">⊘</span> ':''}${name}</button>`;}).join('');
  const available=col?ownedColours(cat,state[cat]):[];
  palette.hidden=!col||!available.length||awardColour(cat,state[cat])!==null;palette.innerHTML=col?available.map(i=>`<button type="button" class="colour-choice ${i===state[colourKey]?'selected':''}" data-value="${i}" aria-label="${col.label}: ${col.names[i]}" title="${col.names[i]}" aria-pressed="${i===state[colourKey]}"><span class="swatch" style="--swatch:${isTartanStyle(cat,state[cat])?tartanSwatches[i]:isPyjamaStyle(cat,state[cat])?pyjamaSwatches[i]:col.colors[i]}" aria-hidden="true"></span></button>`).join(''):'';
  host.scrollTop=scroll;
