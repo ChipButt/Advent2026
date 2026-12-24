@@ -1,4 +1,5 @@
 <!doctype html><html lang="en-GB" class="elf-w3 elf-frost-ui"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><link rel="stylesheet" href="/styles.css"><link rel="stylesheet" href="/assets/elflympics-ui/theme.css"><link rel="stylesheet" href="/assets/elflympics-ui/workshop-w3.css"><link rel="stylesheet" href="/assets/elflympics-ui/frost-w4.css"><link rel="stylesheet" href="/assets/elflympics-ui/tab-polish-v2.css"><link rel="stylesheet" href="/assets/elf-avatar/podium.css"></head><body>
+<header class="masthead"><a href="./" class="brand" aria-label="Elflympics home"><img class="brand-logo" src="/assets/elflympics-logo-approved.png" width="1630" height="543"></a></header>
 <section id="profileView" class="view" hidden><div class="page-banner"><span class="kicker">YOUR ELFLYMPICS</span><h1>Competitor profile</h1></div><div class="wrap content"><div id="profileContent"><p>Workshop-only synthetic test profile.</p></div></div></section>
 <section id="standingsView"><div class="wrap content"></div></section>
 <script src="/assets/elf-avatar/team-flag.js"></script><script src="/assets/elf-avatar/renderer.js"></script><script src="/assets/elf-avatar/podium.js"></script>
@@ -13,6 +14,8 @@ function portraitMarkup(config,extra="",flag=null){const normalized=ElfAvatar.no
 const toast=message=>{throw Error(message)};
 window.fixtureClock=Date.parse("2026-12-24T23:59:00Z");Date.now=()=>window.fixtureClock;
 window.fixtureCalls=[];
+window.ElfFinalStandingsPreview=()=>{document.querySelector(".masthead .brand-logo").setAttribute("src","./assets/elfington/wordmark.svg");return true;};
+function show(view){state.view=view}
 const demoRows=Array.from({length:22},(_,i)=>({player_id:"synthetic-"+i,display_name:"Fixture elf "+(i+1),avatar_config:{skin:i%8,hair:i%24,hat:i%8,outfit:i%15,outfitColor:i%7},team_flag:null}));
 const demoMe={player_id:"fixture-owner",display_name:"Fixture owner",avatar_config:state.profile.avatar_config,position:9,total_points:120,total_points_display:"120",events_finished:24,podiums:4,personal_awards:15};
 async function api(path,options){window.fixtureCalls.push(path);if(conf.isolated&&path==="rpc/elf_village_directory")return {players:[...demoRows,demoMe].map(r=>({id:r.player_id,name:r.display_name,avatar:r.avatar_config,companion:null}))};if(conf.isolated&&!path.startsWith("overall_standings"))throw Error("Synthetic Workshop unexpected API");if(path.startsWith("overall_standings"))return [...demoRows,demoMe];if(path==="rpc/elf_finale_summary")return {owner:"fixture-owner",medals:demoRows.slice(0,3).map((r,i)=>({...r,position:i+1,total_points:300-i*20,total_points_display:String(300-i*20),events_finished:24})),awards:[{...demoRows[5],kind:"dedication",value:24}],me:demoMe};throw Error("Unexpected synthetic API");}

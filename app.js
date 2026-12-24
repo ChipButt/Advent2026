@@ -1190,9 +1190,9 @@ function acceptStandingsRows(rows,requestedAt){
  state.standings=rows||[];finalBoardRows=finalRead?state.standings:null;
 }
 function finalBoardReady(){return finalStandingsPreview||!finalEventsLocked()||finalBoardRows===state.standings;}
-// Global world transition follows the full 96.1-second ceremony, not the
-// 00:30 scoring seal. Workshop activates it only upon completing the show.
-function elfingtonWorldActive(){return finalStandingsPreview||(!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff+96100);}
+// World identity changes at the start of the silent logo-to-banner landing,
+// 106.2 seconds after the 00:30 scoring seal. Workshop activates it only on landing.
+function elfingtonWorldActive(){return finalStandingsPreview||(!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff+106200);}
 function finalCalendarPhase(){return today()+"|"+(elfingtonWorldActive()?"arcade":finalEventsLocked()?"sealed":newOfficialClosed()?"grace":"open");}
 function finalEventGuard(mode="practice"){if(finalEventsLocked()){toast("The Elflympics 2026 events are now locked.");return false;}if(mode!=="practice"&&newOfficialClosed()){toast("New official attempts have closed.");return false;}return true;}
 // The simulation state is session-only. Reloading the Workshop clears it;
