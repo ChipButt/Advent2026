@@ -247,6 +247,7 @@ function buildScenery(){
 // Timing measured from the supplied 89.2 s recording (approximately 118 BPM).
 const SHOW_AUDIO_END=89.2,SHOW_EVENTS=52.72108,SHOW_FAREWELL=77.633,SHOW_SIGNATURE=84.242,SHOW_TITLE_HIT=85.767,SHOW_BLACK=86.95,SHOW_AUDIO_FADE=86.55,SHOW_TEXT=90.0,SHOW_TEXT_OUT=93.8,SHOW_BUT=95.0,SHOW_BUT_OUT=98.3,SHOW_VILLAGE=99.0,SHOW_VILLAGE_OUT=102.9,SHOW_REBRAND=103.45,SHOW_RETURN=106.2,SHOW_DONE=108.3;
 const EVENT_INTERVAL=1.0168,EVENT_FLIGHT=.33,TITLE_LAUNCH=.508,TITLE_HIT=SHOW_TITLE_HIT-SHOW_SIGNATURE;
+let showReplay=false;const showReturnAt=()=>showReplay?94.95:SHOW_RETURN,showDoneAt=()=>showReplay?96.1:SHOW_DONE;
 let showStarted=false,showPaused=false,showStarting=false,showElapsed=0,showOffset=0,showPerf=0,showFrame=null,showPlan=[],showHiddenPause=false;
 let watchedUntil=0,controlsTimer=null,scrubbing=false,scrubWasPlaying=false,lastShowPaint=-Infinity;
 // Thirty full visual paints per second retain smooth motion and audio-clock
@@ -839,12 +840,12 @@ function paintShowAt(seek=false){
   }
   renderFireworksAt(elapsed);
  }
- const elapsed=Math.min(SHOW_DONE,showElapsed);
+ const duration=showDoneAt(),elapsed=Math.min(duration,showElapsed);
  if(!scrubbing)scrub.value=String(elapsed);
- track.firstElementChild.style.width=Math.min(100,elapsed/SHOW_DONE*100)+"%";
- track.style.setProperty("--watched",Math.min(100,watchedUntil/SHOW_DONE*100)+"%");
- scrub.setAttribute("aria-valuetext",clockText(elapsed)+" of "+clockText(SHOW_DONE));
- counter.textContent=clockText(elapsed)+" / "+clockText(SHOW_DONE);
+ track.firstElementChild.style.width=Math.min(100,elapsed/duration*100)+"%";
+ track.style.setProperty("--watched",Math.min(100,watchedUntil/duration*100)+"%");
+ scrub.setAttribute("aria-valuetext",clockText(elapsed)+" of "+clockText(duration));
+ counter.textContent=clockText(elapsed)+" / "+clockText(duration);
  const black=elapsed>=SHOW_BLACK;
  closingFade.classList.toggle("to-black",black);
  closingFade.style.opacity=black?String(Math.min(1,(elapsed-SHOW_BLACK)/(SHOW_AUDIO_END-SHOW_BLACK))):"0";
@@ -855,15 +856,15 @@ function showTick(timestamp){
  showFrame=null;if(!showStarted||showPaused||!dialog.open||document.hidden)return;
  if(Number.isFinite(timestamp)&&timestamp-lastShowPaint<SHOW_PAINT_INTERVAL-1){showSchedule();return}
  lastShowPaint=Number.isFinite(timestamp)?timestamp:performance.now();
- const wasBlack=showElapsed>=SHOW_BLACK;showElapsed=showNow();watchedUntil=Math.max(watchedUntil,Math.min(showElapsed,SHOW_RETURN-.05));paintShowAt();
+ const wasBlack=showElapsed>=SHOW_BLACK;showElapsed=showNow();watchedUntil=Math.max(watchedUntil,Math.min(showElapsed,showReturnAt()-.05));paintShowAt();
  if(!wasBlack&&showElapsed>=SHOW_BLACK)hideControls();
- if(showElapsed>=SHOW_RETURN&&!dialog.classList.contains("is-returning"))beginBrandLanding();
+ if(showElapsed>=showReturnAt()&&!dialog.classList.contains("is-returning"))beginBrandLanding();
  if(dialog.classList.contains("is-returning"))paintEndReveal(showElapsed);
- if(showElapsed>=SHOW_DONE){restoreBrandLanding();dismiss();return}
+ if(showElapsed>=showDoneAt()){restoreBrandLanding();dismiss();return}
  showSchedule();
 }
 function showPause(auto=false){
- if(!showStarted||showPaused||dialog.classList.contains("is-returning"))return;showElapsed=showNow();watchedUntil=Math.max(watchedUntil,Math.min(showElapsed,SHOW_RETURN-.05));showOffset=showElapsed;showPaused=true;showHiddenPause=auto;dialog.classList.add("is-paused");
+ if(!showStarted||showPaused||dialog.classList.contains("is-returning"))return;showElapsed=showNow();watchedUntil=Math.max(watchedUntil,Math.min(showElapsed,showReturnAt()-.05));showOffset=showElapsed;showPaused=true;showHiddenPause=auto;dialog.classList.add("is-paused");
  if(showFrame!==null)cancelAnimationFrame(showFrame);showFrame=null;musicPause();fwSilence();showAction.textContent="Play";showAction.setAttribute("aria-pressed","true");revealControls();
 }
 function showResume(){
@@ -874,7 +875,7 @@ async function beginShow(){
  showStarting=true;next.disabled=true;next.textContent="Preparing…";const requestOwner=owner;fwAudioUnlock();
  await Promise.race([Promise.allSettled([musicLoad,fwAudioLoad]),new Promise(r=>setTimeout(r,4500))]);
  if(!dialog.open||owner!==requestOwner){showStarting=false;return}
- showStarting=false;showPlan=makeShowPlan(slides);slides=showPlan;index=0;showElapsed=0;showOffset=0;showPerf=performance.now();showStarted=true;showPaused=false;ending=false;lastShowPaint=-Infinity;resetControls();next.hidden=true;next.disabled=false;close.hidden=false;showAction.hidden=false;showAction.textContent="Pause";showAction.setAttribute("aria-pressed","false");paint();scheduleMixFade();musicPlay();revealControls();showSchedule();
+ showStarting=false;showReplay=seen(owner);scrub.max=String(showDoneAt());showPlan=makeShowPlan(slides);slides=showPlan;index=0;showElapsed=0;showOffset=0;showPerf=performance.now();showStarted=true;showPaused=false;ending=false;lastShowPaint=-Infinity;resetControls();next.hidden=true;next.disabled=false;close.hidden=false;showAction.hidden=false;showAction.textContent="Pause";showAction.setAttribute("aria-pressed","false");paint();scheduleMixFade();musicPlay();revealControls();showSchedule();
 }
 showAction.onclick=()=>showPaused?showResume():showPause();
 function beginScrub(){
@@ -904,7 +905,7 @@ function dismiss(){
 }
 dialog.addEventListener("close",()=>{
  if(showFrame!==null)cancelAnimationFrame(showFrame);showFrame=null;resetControls();
- showStarted=false;showPaused=false;showStarting=false;showHiddenPause=false;showElapsed=0;showOffset=0;showPlan=[];
+ showReplay=false;scrub.max=String(SHOW_DONE);showStarted=false;showPaused=false;showStarting=false;showHiddenPause=false;showElapsed=0;showOffset=0;showPlan=[];
  stopFireworks();musicPause(true);resetMixFade();ending=false;restoreBrandLanding();closingFade.className="finale-ending";closingFade.style.opacity="0";closingTitle.style.opacity="0";closingTitle.textContent="";rebrandLogo.hidden=true;dialog.classList.remove("is-returning");main.classList.remove("is-fireworks","is-finishing","is-closing-popup","is-signature","is-sky-copy","is-celebrating");controls.classList.remove("is-fireworks","is-finishing","is-playing");
  copy.style.opacity="1";support.style.opacity="1";main.querySelector(".finale-announcement").style.opacity="1";close.disabled=false;close.hidden=false;next.disabled=false;next.hidden=false;back.hidden=true;showAction.hidden=true;
  podium.dataset.paused="true";window.ElfPodium?.render(podium,[],false);podium.hidden=true;
@@ -928,12 +929,12 @@ function restoreBrandLanding(){
 }
 function beginBrandLanding(){
  controls.classList.add("is-finishing");mark();
- if(isolated){window.ElfSetFinalPreviewMedals?.(payload.medals);window.ElfFinalStandingsPreview?.()}
+ if(isolated&&!showReplay){window.ElfSetFinalPreviewMedals?.(payload.medals);window.ElfFinalStandingsPreview?.()}
  if(typeof show==="function")show("standings");
  if(typeof paintElfingtonBrand==="function")paintElfingtonBrand();
  const candidate=document.querySelector(".masthead .brand-logo");
  // Only hide the exact new wordmark, never a different player's existing brand.
- if(candidate&&candidate.getAttribute("src")?.includes("/elfington/wordmark.svg")){
+ if(!showReplay&&candidate&&candidate.getAttribute("src")?.includes("/elfington/wordmark.svg")){
   landingTarget=candidate;landingSavedVisibility=candidate.style.visibility;candidate.style.visibility="hidden";
  }
  dialog.classList.add("is-returning");
@@ -944,10 +945,11 @@ function paintEndReveal(t){
   [SHOW_BUT,SHOW_BUT_OUT,"but for now..."],
   [SHOW_VILLAGE,SHOW_VILLAGE_OUT,"the village shall begin to return to being..."]
  ];
- const cue=phrases.find(([start,end])=>t>=start&&t<end);
+ const cue=(showReplay?phrases.slice(0,1):phrases).find(([start,end])=>t>=start&&t<end);
  if(closingTitle.textContent!==(cue?.[2]||""))closingTitle.textContent=cue?.[2]||"";
  closingFade.classList.toggle("show-title",!!cue);
  closingTitle.style.opacity=cue?String(smooth(Math.min((t-cue[0])/.72,(cue[1]-t)/.72))):"0";
+ if(showReplay){rebrandLogo.hidden=true;if(dialog.classList.contains("is-returning"))closingFade.style.opacity=String(1-smooth((t-showReturnAt())/(showDoneAt()-showReturnAt())));return;}
  const active=t>=SHOW_REBRAND&&t<SHOW_DONE;
  rebrandLogo.hidden=!active;
  if(!active)return;
