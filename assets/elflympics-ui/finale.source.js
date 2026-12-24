@@ -243,7 +243,10 @@ function buildScenery(){
 const SHOW_AUDIO_END=89.2,SHOW_EVENTS=52.72108,SHOW_FAREWELL=77.633,SHOW_SIGNATURE=84.242,SHOW_TITLE_HIT=85.767,SHOW_BLACK=86.95,SHOW_AUDIO_FADE=86.55,SHOW_TEXT=90.0,SHOW_TEXT_OUT=93.8,SHOW_RETURN=94.95,SHOW_DONE=96.1;
 const EVENT_INTERVAL=1.0168,EVENT_FLIGHT=.33,TITLE_LAUNCH=.508,TITLE_HIT=SHOW_TITLE_HIT-SHOW_SIGNATURE;
 let showStarted=false,showPaused=false,showStarting=false,showElapsed=0,showOffset=0,showPerf=0,showFrame=null,showPlan=[],showHiddenPause=false;
-let watchedUntil=0,controlsTimer=null,scrubbing=false,scrubWasPlaying=false;
+let watchedUntil=0,controlsTimer=null,scrubbing=false,scrubWasPlaying=false,lastShowPaint=-Infinity;
+// Thirty full visual paints per second retain smooth motion and audio-clock
+// synchronization while halving canvas and DOM work on mobile high-refresh screens.
+const SHOW_PAINT_INTERVAL=1000/30;
 const CONTROL_IDLE=2600;
 function hideControls(){clearTimeout(controlsTimer);controlsTimer=null;if(showStarted&&!showPaused&&!scrubbing)controls.classList.add("is-hidden")}
 function revealControls(){
@@ -793,8 +796,10 @@ function paintShowAt(seek=false){
  if(elapsed>=SHOW_AUDIO_END&&(!ending||seek)){ending=true;musicPause();stopFireworks()}else if(elapsed<SHOW_AUDIO_END)ending=false;
  closingFade.classList.toggle("show-title",elapsed>=SHOW_TEXT&&elapsed<SHOW_TEXT_OUT);
 }
-function showTick(){
+function showTick(timestamp){
  showFrame=null;if(!showStarted||showPaused||!dialog.open||document.hidden)return;
+ if(Number.isFinite(timestamp)&&timestamp-lastShowPaint<SHOW_PAINT_INTERVAL-1){showSchedule();return}
+ lastShowPaint=Number.isFinite(timestamp)?timestamp:performance.now();
  const wasBlack=showElapsed>=SHOW_BLACK;showElapsed=showNow();watchedUntil=Math.max(watchedUntil,Math.min(showElapsed,SHOW_RETURN-.05));paintShowAt();
  if(!wasBlack&&showElapsed>=SHOW_BLACK)hideControls();
  if(showElapsed>=SHOW_RETURN&&!dialog.classList.contains("is-returning")){controls.classList.add("is-finishing");mark();if(isolated){window.ElfSetFinalPreviewMedals?.(payload.medals);window.ElfFinalStandingsPreview?.()}if(typeof show==="function")show("standings");dialog.classList.add("is-returning")}
@@ -806,14 +811,14 @@ function showPause(auto=false){
  if(showFrame!==null)cancelAnimationFrame(showFrame);showFrame=null;musicPause();fwSilence();showAction.textContent="Play";showAction.setAttribute("aria-pressed","true");revealControls();
 }
 function showResume(){
- if(!showStarted||!showPaused||dialog.classList.contains("is-returning"))return;showPaused=false;showHiddenPause=false;dialog.classList.remove("is-paused");showOffset=showElapsed;showPerf=performance.now();fwAudioUnlock();musicPlay();showAction.textContent="Pause";showAction.setAttribute("aria-pressed","false");scheduleMixFade();revealControls();showSchedule();
+ if(!showStarted||!showPaused||dialog.classList.contains("is-returning"))return;showPaused=false;showHiddenPause=false;lastShowPaint=-Infinity;dialog.classList.remove("is-paused");showOffset=showElapsed;showPerf=performance.now();fwAudioUnlock();musicPlay();showAction.textContent="Pause";showAction.setAttribute("aria-pressed","false");scheduleMixFade();revealControls();showSchedule();
 }
 async function beginShow(){
  if(showStarted||showStarting||!dialog.open)return;
  showStarting=true;next.disabled=true;next.textContent="Preparing…";const requestOwner=owner;fwAudioUnlock();
  await Promise.race([Promise.allSettled([musicLoad,fwAudioLoad]),new Promise(r=>setTimeout(r,4500))]);
  if(!dialog.open||owner!==requestOwner){showStarting=false;return}
- showStarting=false;showPlan=makeShowPlan(slides);slides=showPlan;index=0;showElapsed=0;showOffset=0;showPerf=performance.now();showStarted=true;showPaused=false;ending=false;resetControls();next.hidden=true;next.disabled=false;close.hidden=false;showAction.hidden=false;showAction.textContent="Pause";showAction.setAttribute("aria-pressed","false");paint();scheduleMixFade();musicPlay();revealControls();showSchedule();
+ showStarting=false;showPlan=makeShowPlan(slides);slides=showPlan;index=0;showElapsed=0;showOffset=0;showPerf=performance.now();showStarted=true;showPaused=false;ending=false;lastShowPaint=-Infinity;resetControls();next.hidden=true;next.disabled=false;close.hidden=false;showAction.hidden=false;showAction.textContent="Pause";showAction.setAttribute("aria-pressed","false");paint();scheduleMixFade();musicPlay();revealControls();showSchedule();
 }
 showAction.onclick=()=>showPaused?showResume():showPause();
 function beginScrub(){

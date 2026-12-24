@@ -5,7 +5,7 @@ const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM_PATH
 try{
  const context=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  await context.addInitScript(()=>{
-  window.started=[];window.stopped=0;window.decodes=0;window.gainEvents=[];
+  window.started=[];window.stopped=0;window.decodes=0;window.fireworkPaints=0;const originalClear=CanvasRenderingContext2D.prototype.clearRect;CanvasRenderingContext2D.prototype.clearRect=function(...args){if(this.canvas.closest?.('#elfFinale .finale-fireworks'))window.fireworkPaints++;return originalClear.apply(this,args)};window.gainEvents=[];
   class FakeAudio {constructor(){this.state='suspended';this.destination={}}get currentTime(){return performance.now()/1000}resume(){this.state='running';return Promise.resolve()}createGain(){return {gain:{value:0,setValueAtTime(v,t){this.value=v;window.gainEvents.push({kind:'set',v,t})},cancelScheduledValues(t){window.gainEvents.push({kind:'cancel',t})},linearRampToValueAtTime(v,t){window.gainEvents.push({kind:'ramp',v,t})}},connect(){}}}createStereoPanner(){return {pan:{value:0},connect(){}}}createBufferSource(){return {playbackRate:{value:1},connect(){},start(t=0,offset=0){window.started.push({offset,time:performance.now(),loop:this.loop||false,duration:this.buffer?.duration})},stop(){window.stopped++}}}decodeAudioData(b){window.decodes++;return Promise.resolve({duration:b.byteLength>200000?89.2:2})}}
   window.AudioContext=FakeAudio;window.webkitAudioContext=FakeAudio;
  });
@@ -68,7 +68,7 @@ try{
  await page.locator('.finale-show-action').click();await step(650);assert.ok(await page.evaluate(()=>window.started.at(-1).offset<.1));
  // Seek backward in the fireworks and verify the corresponding group is rebuilt.
  await at(69.7);await page.locator('.finale-main').tap({position:{x:8,y:8}});assert.equal(await layer.getAttribute('data-icon-index'),'17');
- await tapTime(65);await step(200);const rewound=Number(await slider.inputValue());assert.ok(rewound>63.5&&rewound<66.5,'rewind offset '+rewound);assert.equal(await layer.getAttribute('data-icon-index'),String(Math.floor((rewound-52.72108)/1.0168)+1));
+ await tapTime(65);await step(200);const rewound=Number(await slider.inputValue());assert.ok(rewound>63.5&&rewound<66.5,'rewind offset '+rewound);assert.equal(await layer.getAttribute('data-icon-index'),String(Math.floor((rewound-52.72108)/1.0168)+1));const beforePaints=await page.evaluate(()=>window.fireworkPaints);await page.clock.runFor(1000);const paints=await page.evaluate(()=>window.fireworkPaints)-beforePaints;assert.ok(paints>=20&&paints<=35,'ceremony canvas should paint at about 30fps, got '+paints);
  // Returning across the black fade resets it and restarts music without a stale overlay.
  await at(88.1);assert.equal(await page.locator('.finale-ending.to-black').count(),1);
  await page.locator('.finale-ending').tap({position:{x:8,y:8}});
