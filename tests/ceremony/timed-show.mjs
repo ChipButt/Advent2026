@@ -13,7 +13,9 @@ try{
  const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.m4a':'audio/mp4','.svg':'image/svg+xml'};
  await page.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!==host)return r.abort();const f=path.join(root,u.pathname==='/'?'tests/ceremony/fixture.html':u.pathname.slice(1));if(!f.startsWith(root)||!fs.existsSync(f))return r.fulfill({status:404});return r.fulfill({status:200,contentType:mime[path.extname(f)]||'application/octet-stream',body:fs.readFileSync(f)})});
  await page.clock.install();await page.goto(host+'/');await page.locator('#elfFinaleProfileEntry').click();await page.locator('.finale-next').waitFor();assert.equal(await page.locator('.finale-next').innerText(),'Begin ceremony');
- assert.equal(await page.locator('.finale-back').isVisible(),false);await page.locator('.finale-next').click();await page.locator('.finale-show-action').waitFor();
+ assert.equal(await page.locator('.finale-back').isVisible(),false);
+ const geometryOf=()=>page.evaluate(()=>['.finale-main','.finale-arena','.finale-crowd-scroll','.finale-controls'].map(sel=>{const r=document.querySelector(sel).getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}}));
+ const opening=await geometryOf();await page.locator('.finale-next').click();await page.locator('.finale-show-action').waitFor();
  assert.equal(await page.locator('.finale-next').isVisible(),false);
  assert.equal(await page.locator('.finale-back').isVisible(),false);
  assert.ok(await page.evaluate(()=>window.decodes)>=6);
@@ -21,28 +23,29 @@ try{
  const slider=page.locator('.finale-scrub'),step=async n=>{await page.clock.fastForward(n);};
  const at=async t=>step(Math.max(0,Math.round((t-Number(await slider.inputValue()))*1000)));
  const tapTime=async t=>{const box=await slider.boundingBox();await slider.tap({position:{x:8+(box.width-16)*t/96.1,y:box.height/2}})};
- await step(600);assert.equal(await current(),'Welcome, competitors!');assert.equal(await page.locator('.finale-main.is-sky-copy').count(),1);
+ await step(600);assert.deepEqual(await geometryOf(),opening,'Begin must not resize arena or crowd');assert.equal(await current(),'Welcome, competitors!');assert.equal(await page.locator('.finale-main.is-sky-copy').count(),1);
  const sky=await page.locator('.finale-announcement').evaluate(e=>({position:getComputedStyle(e).position,bg:getComputedStyle(e).backgroundColor}));assert.equal(sky.position,'absolute');assert.equal(sky.bg,'rgba(0, 0, 0, 0)');
  assert.equal(await page.locator('.finale-preview').count(),0);
  assert.ok(await page.locator('.finale-counter').isVisible());
  assert.ok(await page.evaluate(()=>window.gainEvents.some(e=>e.kind==='ramp'&&e.v===0)));
- await at(5);assert.equal(await current(),'Bronze Medal');assert.equal(await page.locator('.finale-controls.is-hidden').count(),1);assert.equal(await page.locator('.finale-main.is-sky-copy').count(),1);
- await at(11);assert.equal(await current(),'Bronze Medal');
- await page.locator('.finale-main').tap({position:{x:8,y:8}});assert.equal(await page.locator('.finale-controls.is-hidden').count(),0);await page.locator('.finale-show-action').click();const s=await page.evaluate(()=>window.started.length);
+ await at(5);assert.deepEqual(await geometryOf(),opening,'Hidden controls must reserve the same footprint');assert.equal(await current(),'Bronze Medal');assert.equal(await page.locator('.finale-controls.is-hidden').count(),1);assert.equal(await page.locator('.finale-main.is-sky-copy').count(),1);
+ await at(9.9);assert.equal(await current(),'Bronze Medal');
+ await page.locator('.finale-main').tap({position:{x:8,y:8}});assert.equal(await page.locator('.finale-controls.is-hidden').count(),0);assert.deepEqual(await geometryOf(),opening,'Revealed controls must not cover the crowd');await page.locator('.finale-show-action').click();const s=await page.evaluate(()=>window.started.length);
  await step(3200);assert.equal(await current(),'Bronze Medal');assert.equal(await page.evaluate(()=>window.started.length),s);assert.equal(await page.locator('.finale-controls.is-hidden').count(),0);
- await page.locator('.finale-show-action').click();assert.ok(await page.evaluate(()=>window.started.at(-1).offset)>10);
+ await page.locator('.finale-show-action').click();assert.ok(await page.evaluate(()=>window.started.at(-1).offset)>9);
  await at(13);assert.equal(await current(),'Silver Medal');
- await at(19.7);assert.equal(await current(),'Silver Medal');
+ await at(16.5);assert.equal(await current(),'Silver Medal');
  await at(21.4);assert.equal(await current(),'Gold Medal');
- await at(28.8);assert.equal(await current(),'Gold Medal');
- await at(30.5);assert.equal(await current(),'Dedicated Competitor');
- await at(35.1);assert.equal(await current(),'Spirit of Christmas');
- await at(39.2);assert.equal(await current(),'Snowball Champion');
- await at(43.8);assert.equal(await current(),'Personal Awards Champion');
- await at(48.5);assert.equal(await current(),'Fixture owner');
+ await at(23.1);assert.equal(await current(),'Gold Medal');console.log('MEDAL_SCREENSHOT:'+(await page.screenshot({type:'jpeg',quality:55})).toString('base64'));
+ await at(24.4);assert.equal(await current(),'Dedicated Competitor');await at(28.7);assert.equal(await current(),'Dedicated Competitor');
+ await at(30);assert.equal(await current(),'Spirit of Christmas');await at(34.3);assert.equal(await current(),'Spirit of Christmas');
+ await at(35.6);assert.equal(await current(),'Snowball Champion');
+ await at(41.2);assert.equal(await current(),'Personal Awards Champion');
+ await at(46.8);assert.equal(await current(),'Fixture owner');await at(51.8);assert.equal(await current(),'Fixture owner');
  const layer=page.locator('.finale-fireworks');
  // Every event has its own outline, alternate sides and never display event labels.
- for(let i=0;i<24;i++){await at(52.72108+i*1.0168+.55);assert.equal(await layer.getAttribute('data-icon-index'),String(i+1));assert.equal(await layer.getAttribute('data-icon-side'),i%2?'right':'left');assert.equal(await layer.getAttribute('data-atlas-ready'),'true');assert.equal(await page.locator('.finale-announcement').isVisible(),false);}
+ await at(52.72108+.13);assert.equal(await layer.getAttribute('data-active-rockets'),'1');
+ for(let i=0;i<24;i++){await at(52.72108+i*1.0168+.55);assert.equal(await layer.getAttribute('data-icon-index'),String(i+1));assert.equal(await layer.getAttribute('data-icon-side'),i%2?'right':'left');assert.equal(await layer.getAttribute('data-atlas-ready'),'true');assert.equal(await layer.getAttribute('data-active-rockets'),'0');assert.ok(Number(await layer.getAttribute('data-fallout-count'))>0);assert.equal(await page.locator('.finale-announcement').isVisible(),false);if(i===0){console.log('EVENT_SCREENSHOT:'+(await page.screenshot({type:'jpeg',quality:55})).toString('base64'));await at(52.72108+1.0168+.13);assert.equal(await layer.getAttribute('data-active-rockets'),'1');assert.ok(Number(await layer.getAttribute('data-fallout-count'))>0,'fallout persists as next single rocket rises');console.log('FALLOUT_SCREENSHOT:'+(await page.screenshot({type:'jpeg',quality:55})).toString('base64'));}}
  await at(78.5);assert.equal(await current(),'Merry Christmas!');
  await at(84.8);assert.equal(await page.locator('.finale-main.is-signature').count(),1);
  await at(86.4);assert.equal(await layer.getAttribute('data-word'),'Elflympics');console.log('TITLE_SCREENSHOT:'+ (await page.screenshot({type:'jpeg',quality:58})).toString('base64'));
@@ -52,13 +55,13 @@ try{
  await at(96.5);await page.locator('#elfFinale[open]').waitFor({state:'hidden'});
  assert.equal(await page.locator('#elfFinaleProfileEntry').innerText(),'Replay The 2026 Elflympics Closing Ceremony');await page.locator('#elfFinaleProfileEntry').click();await page.locator('.finale-next').click();await step(500);assert.equal(await current(),'Welcome, competitors!');assert.equal(await page.locator('.finale-ending').evaluate(el=>getComputedStyle(el).opacity),'0');assert.ok(await page.evaluate(()=>window.started.at(-1).offset<1));
  // A real touch on the timeline rewinds and restarts the soundtrack at the same offset.
- await step(17500);assert.equal(await current(),'Silver Medal');await page.locator('.finale-main').tap({position:{x:8,y:8}});
+ await step(13500);assert.equal(await current(),'Silver Medal');await page.locator('.finale-main').tap({position:{x:8,y:8}});
  await tapTime(8);await step(250);
  assert.equal(await current(),'Bronze Medal');assert.ok(await page.evaluate(()=>window.started.at(-1).offset>6&&window.started.at(-1).offset<10));
  // A tap far ahead cannot skip unwatched awards. Paused scrubbing stays paused.
  await page.locator('.finale-show-action').click();const starts=await page.evaluate(()=>window.started.length);
  await tapTime(96);assert.equal(await current(),'Silver Medal');
- assert.ok(Number(await slider.inputValue())<20);await step(3300);assert.equal(await page.evaluate(()=>window.started.length),starts);
+ assert.ok(Number(await slider.inputValue())<16);await step(3300);assert.equal(await page.evaluate(()=>window.started.length),starts);
  assert.equal(await page.locator('.finale-show-action').innerText(),'Play');
  // Keyboard rewind to the start while paused.
  await slider.focus();await slider.press('Home');assert.equal(await current(),'Welcome, competitors!');assert.equal(Number(await slider.inputValue()),0);

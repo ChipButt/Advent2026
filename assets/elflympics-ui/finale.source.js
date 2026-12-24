@@ -165,12 +165,13 @@ style.textContent+=`
 @media(max-height:620px){#elfFinale .finale-main.is-sky-copy .finale-announcement{inset:2% 4% auto}#elfFinale .finale-main.is-sky-copy h1{font-size:25px}#elfFinale .finale-main.is-sky-copy .finale-names{font-size:16px;margin-top:4px}#elfFinale .finale-main.is-sky-copy p{font-size:12px;margin:2px auto}#elfFinale .finale-main.is-sky-copy .finale-stage{top:40%;bottom:23%}}
 #elfFinale .finale-main.is-signature .finale-announcement,#elfFinale .finale-main.is-fireworks:not(.is-closing-popup) .finale-announcement{display:none!important}
 #elfFinale .finale-copy,#elfFinale .finale-support,#elfFinale .finale-main.is-popup .finale-card,#elfFinale .finale-main.is-closing-popup .finale-announcement{animation:none!important}
-#elfFinale .finale-controls{gap:14px;min-height:64px;box-sizing:border-box;padding:10px 16px;background:linear-gradient(180deg,#153449,#091e2e);border-top:1px solid #8dabbb38;box-shadow:0 -4px 18px #03142030}
+#elfFinale .finale-controls{gap:14px;height:65px;min-height:65px;flex:0 0 65px;box-sizing:border-box;padding:10px 16px;background:linear-gradient(180deg,#153449,#091e2e);border-top:1px solid #8dabbb38;box-shadow:0 -4px 18px #03142030}
 #elfFinale .finale-controls:not(.is-playing){justify-content:center}
-#elfFinale .finale-controls.is-playing{position:absolute;left:0;right:0;bottom:env(safe-area-inset-bottom);z-index:101;background:linear-gradient(180deg,#142d3be8,#071926f5);backdrop-filter:blur(9px);transition:opacity .35s ease,visibility 0s linear;opacity:1;visibility:visible}
+#elfFinale .finale-controls.is-playing{position:relative;z-index:101;background:linear-gradient(180deg,#142d3be8,#071926f5);backdrop-filter:blur(9px);transition:opacity .35s ease,visibility 0s linear;opacity:1;visibility:visible}
 #elfFinale .finale-controls.is-playing.is-hidden{opacity:0;visibility:hidden;pointer-events:none;transition:opacity .35s ease,visibility 0s linear .35s}
 #elfFinale .finale-controls.is-playing.is-finishing{opacity:0;pointer-events:none}
-#elfFinale .finale-shell:has(.finale-controls.is-playing) .finale-main.is-popup .finale-card{max-height:calc(100% - 70px)}
+#elfFinale .finale-main .finale-arena{flex:1 1 auto;min-height:0}
+#elfFinale .finale-main.is-popup .finale-card{max-height:100%}
 #elfFinale.is-paused .crowd-elf,#elfFinale.is-paused .elf-podium *{animation-play-state:paused!important}
 #elfFinale .finale-controls:not(.is-playing) .finale-track{display:none}
 #elfFinale .finale-controls .finale-next{min-width:180px;min-height:44px;padding:9px 24px;border:1px solid #ffe4a2;background:linear-gradient(180deg,#ffe9b3,#d7a24b);box-shadow:0 3px 10px #0005;color:#36270f}
@@ -270,7 +271,7 @@ const clockText=t=>Math.floor(t/60)+":"+String(Math.floor(t%60)).padStart(2,"0")
 const beat=t=>.35588+Math.round((t-.35588)/.5084)*.5084;
 function makeShowPlan(items){
  const pre=items.filter(x=>!["fireworks","farewell","signature"].includes(x.type));
- const weights=pre.map(x=>x.type==="intro"?4:x.type==="medal"?(x.rank===1?9.1:x.rank===2?8.6:8.1):x.type==="award"?4.35:5.3);
+ const weights=pre.map(x=>x.type==="intro"?4.1:x.type==="medal"?(x.rank===1?6.65:x.rank===2?6.6:6.55):x.type==="award"?5.55:6.62);
  let a=0,sum=weights.reduce((x,y)=>x+y,0);
  const result=pre.map((x,i)=>{const start=i===0?0:beat(a/sum*SHOW_EVENTS);a+=weights[i];return {...x,start}});
  return [...result,{type:"fireworks",start:SHOW_EVENTS},{type:"farewell",start:SHOW_FAREWELL},{type:"signature",start:SHOW_SIGNATURE}];
@@ -360,27 +361,27 @@ const festivalGlyphs=[
  ["M80 17a63 63 0 1 0 0 126 63 63 0 1 0 0-126Z","M52 48h1m32-10h1m27 30h1M43 84h1m36-8h1m24 31h1m-48 17h1"],
  ["M28 29h36c-8-23 25-23 18 0h49v38c-24-8-24 25 0 18v46H86c8-24-25-24-18 0H28V86c23 8 23-25 0-18Z"],
  ["M11 112 56 34 81 78 105 46 149 112M43 58l13 14 11-14M93 67l12 13 8-10","M35 128q41 13 84-13"],
- ["M17 31h58v58H17ZM85 70h58v58H85Z","M30 72l16-32 16 32M36 60h21M100 82h15q19 0 8 17 14 20-8 20h-15Z"],
+ ["M31 28h98v104H31Z","M53 109 80 47l27 62M65 85h30"],
  ["M80 18 135 39v48q-6 36-55 55Q31 123 25 87V39Z","M80 52a24 24 0 1 0 0 48 24 24 0 1 0 0-48Z"],
- ["M24 54h32v80H24ZM64 34h32v100H64ZM104 65h32v69h-32ZM30 43h20M70 23h20M110 54h20","M30 89h20M70 70h20M110 101h20"],
+ ["M64 17h32v26l18 23v76H46V66l18-23ZM64 28h32","M80 76q-25 29-15 39 15 15 30 0 10-10-15-39Z"],
  ["M52 58q28-34 56 0v44q-28 34-56 0ZM52 62 12 43l12 37-12 37 40-19m56-36 40-19-12 37 12 37-40-19","M64 65q33 12 0 30"],
- ["M80 16a58 58 0 1 0 0 116 58 58 0 1 0 0-116ZM69 9h22M80 38v31l26 14","M38 127h32v22H38ZM54 127v22"],
+ ["M80 26a54 54 0 1 0 0 108 54 54 0 1 0 0-108ZM68 13h24M80 13v13","M80 49v31l25 15M80 34v9M80 118v8M34 80h9M117 80h9"],
  ["M25 31h42v47l41 21q28 2 34 21v17H20v-28l5-20Z","M17 149h129M42 48h25M42 61h25"],
- ["M65 29a32 32 0 0 0-45 45l28 28a32 32 0 0 0 45-45L76 40m19 91a32 32 0 0 0 45-45l-28-28a32 32 0 0 0-45 45l17 17","M58 71l44 21"],
- ["M38 84a24 24 0 1 0 0 48 24 24 0 1 0 0-48Zm84 0a24 24 0 1 0 0 48 24 24 0 1 0 0-48ZM80 21a24 24 0 1 0 0 48 24 24 0 1 0 0-48Z","M63 45h34M80 28v34"],
- ["M18 105h40v40H18ZM58 105h40v40H58ZM98 105h40v40H98ZM58 65h40v40H58ZM98 25h40v40H98ZM98 65h40v40H98Z"],
- ["M15 80h55v55H15ZM90 25h55v55H90ZM43 80v55m75-110v55","M20 48h54l-12-12m12 12L62 60M140 112H85l12-12m-12 12 12 12"],
- ["M19 19h52v52H19ZM89 19h52v52H89ZM19 89h52v52H19ZM89 89h52v52H89Z","M33 44h24M102 44h25M45 102v25M102 115h25"],
- ["M15 45h130M15 115h130M15 80h24m17 0h24m17 0h24","M73 133V26m-18 19 18-19 18 19"],
- ["M61 65h38v38H61ZM80 65v38","M80 49V13m-13 13 13-13 13 13M111 84h36m-13-13 13 13-13 13M49 84H13m13-13L13 84l13 13M80 115v32m-13-13 13 13 13-13"],
+ ["M79 80c-20-28-51-40-63-12-19 48 25 70 63 12 38-58 82-36 63 12-12 28-43 16-63-12Z","M79 80l18-23M79 80l-18 23"],
+ ["M80 18a55 55 0 1 0 0 110 55 55 0 1 0 0-110ZM58 128l-10 17m54-17 10 17","M80 42a31 31 0 1 0 0 62 31 31 0 1 0 0-62ZM80 63a10 10 0 1 0 0 20 10 10 0 1 0 0-20Z"],
+ ["M18 64h42V22h40v42h42v40h-42v40H60v-40H18Z","M60 64h40v40H60ZM60 64v40M100 64v40"],
+ ["M32 40 80 18 128 40v83l-48 22-48-22ZM32 40l48 22 48-22M80 62v83","M49 92h21m-8-9 8 9-8 9M92 77h20"],
+ ["M21 21h118v118H21Z","M80 21v118M21 80h118"],
+ ["M20 41h120v78H20Z","M80 131V29m-22 22 22-22 22 22M44 80h15m42 0h15"],
+ ["M26 22h76v40h-43v36h43v40H26Z","M58 80h84m-21-21 21 21-21 21"],
  ["M17 35 138 22 147 121 27 143Z","M78 29l-6 31 27 20-26 24 10 30M72 60 32 69M99 80l43-22M73 104l-43 19"],
- ["M43 95q-30-65 12-65 35 0 35 45v21M20 119h67v21H20Z","M88 96h45q16 22-2 44H87ZM107 116a10 10 0 1 0 0 20 10 10 0 1 0 0-20Z"],
+ ["M29 141h49v-19H46V64Q46 25 80 25q32 0 32 35v18H88v55h50V78h-26M46 122h32","M114 99a12 12 0 1 0 0 24 12 12 0 1 0 0-24Z"],
  ["M66 18h28v15H66ZM80 18V9M80 33a53 53 0 1 0 0 106 53 53 0 1 0 0-106Z","M35 77q45 24 90 0M46 111q34-13 68 0"],
- ["M15 45h130v86H15ZM15 45l65 56 65-56M15 131l47-47m83 47L98 84","M105 17h40M116 29h29"],
- ["M26 68h108v75H26ZM15 68h130V52H15ZM58 68v75m44-75v75M26 104h108","M62 15h36v29H62ZM80 15v29"],
+ ["M15 45h130v86H15ZM15 45l65 56 65-56M15 131l47-47m83 47L98 84"],
+ ["M26 60h108v83H26ZM15 60h130V44H15ZM58 60v83m44-83v83M26 103h108","M80 13v31m-16-16 16 16 16-16"],
  ["M27 100h106v45H27ZM44 58h72v42H44ZM57 24h46v34H57Z","M80 24v121M70 24q-19-28-27-9-3 13 27 9m10 0q21-28 29-9 3 13-29 9"],
  ["M16 16h128v128H16V49h96v30H46v34h98M48 16v33M112 79v34M80 49V16M79 113v31","M16 65v30M144 35v30"],
- ["M11 72 45 40l34 32H11Zm8 0v55h55V72M32 127v-29h22v29M98 51l20-20 26 27","M115 79a25 25 0 1 0 0 50 25 25 0 1 0 0-50Zm18 43 16 20"]
+ ["M16 66 80 20 144 66H16ZM27 66v73h106V66M50 139v-43h29v43","M108 87a14 14 0 1 0 0 28 14 14 0 1 0 0-28Zm10 25 12 15"]
 ];
 const festivalTargets=festivalGlyphs.map((paths,n)=>{
  const src=document.createElement("canvas");src.width=160;src.height=160;const c=src.getContext("2d",{willReadFrequently:true});
@@ -424,6 +425,35 @@ function festivalSpark(c,pt,x,y,scale,p,alpha,signature=false){
  c.globalAlpha=alpha*fade*flicker*.90;c.lineWidth=rad*.75;c.beginPath();c.moveTo(px-dx*tail,py-dy*tail);c.lineTo(px,py);c.stroke();
  c.fillStyle="#fff7df";c.globalAlpha=alpha*fade*flicker;c.beginPath();c.arc(px,py,rad*.55,0,Math.PI*2);c.fill();
 }
+function eventGlyphSpark(c,pt,x,y,scale,age){
+ if(age<0||age>1.12)return;
+ const dx=pt.x*scale,dy=pt.y*scale,seed=pt.phase;
+ const point=t=>{
+  const expand=1-Math.pow(1-Math.min(1,t/.26),3),fall=Math.max(0,t-.58);
+  return [x+dx*expand+dx*fall*.12+Math.sin(seed*4.1+t*7)*fall*4,y+dy*expand+scale*(.13*fall+.5*fall*fall)*( .75+(seed%7)*.08)];
+ };
+ const [px,py]=point(age),[tx,ty]=point(Math.max(0,age-.075));
+ const fade=Math.max(0,1-Math.max(0,age-.65)/.47)*Math.min(1,age*12),twinkle=.72+.28*Math.sin(seed*2.7+age*23);
+ const rad=Math.max(.8,Math.min(1.8,scale/155));
+ c.lineCap="round";c.strokeStyle=pt.color;c.globalAlpha=fade*twinkle*.25;c.lineWidth=rad*3.1;c.beginPath();c.moveTo(tx,ty);c.lineTo(px,py);c.stroke();
+ c.globalAlpha=fade*twinkle*.95;c.lineWidth=rad*.9;c.beginPath();c.moveTo(tx,ty);c.lineTo(px,py);c.stroke();
+ c.fillStyle="#fff6dd";c.globalAlpha=fade*twinkle;c.beginPath();c.arc(px,py,rad*.56,0,Math.PI*2);c.fill();
+}
+function eventFallout(c,index,x,y,scale,age){
+ if(age<0||age>1.85||fwMotion?.matches)return 0;
+ let drawn=0;
+ for(let n=0;n<52;n++){
+  const angle=(n*2.399963+index*.83),speed=scale*(.26+((n*17+index*7)%29)/100),life=1.05+((n*13+index)%17)*.05;
+  if(age>life)continue;
+  const point=t=>{const distance=speed*(1-Math.exp(-t*2.6)),gravity=scale*.24*t*t;return [x+Math.cos(angle)*distance,y+Math.sin(angle)*distance+gravity]};
+  const [px,py]=point(age),[tx,ty]=point(Math.max(0,age-.13));
+  const glow=Math.min(1,age*18)*Math.pow(Math.max(0,1-age/life),.8)*(.68+.32*Math.sin(age*27+n*1.9));
+  if(glow<.025)continue;
+  c.lineCap="round";c.strokeStyle=age>.8?"#e69b46":"#ffe4a4";c.globalAlpha=glow*.25;c.lineWidth=3;c.beginPath();c.moveTo(tx,ty);c.lineTo(px,py);c.stroke();
+  c.globalAlpha=glow*.8;c.lineWidth=.9;c.beginPath();c.moveTo(tx,ty);c.lineTo(px,py);c.stroke();c.fillStyle="#fff5d9";c.beginPath();c.arc(px,py,.65,0,Math.PI*2);c.fill();drawn++;
+ }
+ return drawn;
+}
 function festivalRocket(c,root,x,y,phase,flight){
  const k=Math.max(0,Math.min(1,phase/flight)),from=fwH*.77;
  const point=u=>[root+(x-root)*u,from+(y-from)*(1-Math.pow(1-u,1.28))];
@@ -441,19 +471,22 @@ function festivalDraw(c){
   const current=Math.min(23,Math.floor(time/EVENT_INTERVAL)),side=Math.min(fwW*.66,fwH*.34);
   fireworkLayer.dataset.iconIndex=String(current+1);
   fireworkLayer.dataset.iconSide=current%2?"right":"left";
-  // The new rocket enters while the preceding shape dissolves. Its burst
-  // replaces the old icon, rather than putting multiple icons in a grid.
-  for(let idx=Math.max(0,current-1);idx<=current;idx++){
+  // Exactly one rising shell at a time, a single central flash, then
+  // the outline's stars and independent amber fallout from that origin.
+  let rockets=0,fallout=0;
+  for(let idx=Math.max(0,current-2);idx<=current;idx++){
    const phase=time-idx*EVENT_INTERVAL,x=fwW*(idx%2?.59:.41),y=fwH*(idx%2?.27:.30),p=phase-EVENT_FLIGHT;
-   if(p<0&&!fwMotion?.matches){festivalRocket(c,fwW*(idx%2?.88:.12),x,y,phase,EVENT_FLIGHT);continue}
+   if(fwMotion?.matches&&idx!==current)continue;
+   if(p<0&&!fwMotion?.matches){festivalRocket(c,fwW*(idx%2?.88:.12),x,y,phase,EVENT_FLIGHT);rockets++;continue}
    const age=fwMotion?.matches ? .48 : Math.max(0,p);
-   if(age>=1.04||fwMotion?.matches&&idx!==current)continue;
-   const alpha=Math.min(1,age*12,Math.max(0,(1.04-age)/.35));
+   fallout+=eventFallout(c,idx,x,y,side,age);
+   if(age>1.12)continue;
    festivalFlash(c,x,y,age,side*.85);
-   for(const pt of festivalTargets[idx])festivalSpark(c,pt,x,y,side,age,alpha);
+   for(const pt of festivalTargets[idx])eventGlyphSpark(c,pt,x,y,side,age);
   }
+  fireworkLayer.dataset.activeRockets=String(rockets);fireworkLayer.dataset.falloutCount=String(fallout);
  }else if(fwMode==="signature"){
-  delete fireworkLayer.dataset.iconIndex;delete fireworkLayer.dataset.iconSide;
+  delete fireworkLayer.dataset.iconIndex;delete fireworkLayer.dataset.iconSide;delete fireworkLayer.dataset.activeRockets;delete fireworkLayer.dataset.falloutCount;
   const p=time-TITLE_HIT,scale=Math.min(fwW*1.18,fwH*1.5),y=fwH*.29,pts=festivalTitle();
   if(time<TITLE_LAUNCH)return;
   if(p<0&&!fwMotion?.matches){for(const x of [...new Set(pts.map(pt=>pt.origin))]){const tx=fwW*.5+x*scale;festivalRocket(c,fwW*.5+x*scale*.72,tx,y,time-TITLE_LAUNCH,TITLE_HIT-TITLE_LAUNCH)}return}
@@ -619,7 +652,7 @@ function fwDraw(){
 }
 function stopFireworks(){
  fwSilence();fwRunning=false;fwAmbient=false;fwParticles=[];fwRockets=[];fwBlooms=[];
- delete fireworkLayer.dataset.active;delete fireworkLayer.dataset.state;delete fireworkLayer.dataset.fallback;delete fireworkLayer.dataset.iconIndex;delete fireworkLayer.dataset.iconSide;delete fireworkLayer.dataset.iconNames;delete fireworkLayer.dataset.word;
+ delete fireworkLayer.dataset.active;delete fireworkLayer.dataset.state;delete fireworkLayer.dataset.fallback;delete fireworkLayer.dataset.iconIndex;delete fireworkLayer.dataset.iconSide;delete fireworkLayer.dataset.activeRockets;delete fireworkLayer.dataset.falloutCount;delete fireworkLayer.dataset.iconNames;delete fireworkLayer.dataset.word;
  if(fwCtx){fwCtx.setTransform(fwDpr,0,0,fwDpr,0,0);fwCtx.clearRect(0,0,fwW,fwH)}
 }
 function startFireworks(mode){
