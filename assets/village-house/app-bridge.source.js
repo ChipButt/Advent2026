@@ -630,10 +630,27 @@ function installWorkshopNewspaper(){
    report.append(el("div","editorial-section",section==="updates"?"VILLAGE NEWS":section==="economy"?"VILLAGE COMMERCE":section==="arcade"?"VILLAGE & LEISURE":"SPORT"));
    report.append(el("h2","newspaper-section-title",title+(continued?" (continued)":"")));
    if(deck&&!continued)report.append(el("p","editorial-deck",deck));if(visual&&!continued)report.append(visual());
-   const copyBody=columnGroup(report,"editorial-body");page.body.append(report);return {...page,copyBody};
+   const copyBody=columnGroup(report,"editorial-body");page.body.append(report);return {...page,copyBody,report};
   }
   function addReport(section,title,deck,paragraphs,visual=null){
    let page=editorialPage(section,title,deck,false,visual);
+   // Compact sheets are a continuous editorial sequence, not a compulsory
+   // new page per article. Start the next news story on a preceding partial
+   // sheet only when its full heading, illustration and meaningful initial
+   // text fit. Then flow the rest through actual remaining measured space.
+   if(compactPaper&&pages.length>=2&&paragraphs.length){
+    const previousPage=pages[pages.length-2],previousBody=previousPage.querySelector(".newspaper-page-body");
+    const [key,text]=paragraphs[0],probe=el("p","news-copy editorial-paragraph editorial-first");
+    if(key)probe.dataset.updateKey=key;probe.textContent=(text.match(/\S+\s*/g)||[]).slice(0,12).join("").trim();
+    page.copyBody.append(probe);page.report.classList.add("newspaper-combined-section");previousBody.append(page.report);stage.replaceChildren(previousPage);
+    if(fits({p:previousPage,body:previousBody})){
+     probe.remove();pages.pop();previousPage.dataset.sections=[previousPage.dataset.sections||previousPage.dataset.section,section].join(" ");
+     if(pages.length>1)previousPage.dataset.section=section;
+     page={...page,p:previousPage,body:previousBody};flowPage(previousPage);
+    }else{
+     probe.remove();page.report.classList.remove("newspaper-combined-section");page.body.append(page.report);stage.replaceChildren(page.p);flowPage(page.p);
+    }
+   }
    for(const [key,text] of paragraphs){
     let paragraph=el("p","news-copy editorial-paragraph"+(!page.copyBody.children.length?" editorial-first":""));if(key)paragraph.dataset.updateKey=key;paragraph.textContent=text;page.copyBody.append(paragraph);
     if(fits(page))continue;
