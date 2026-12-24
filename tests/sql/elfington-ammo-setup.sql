@@ -18,6 +18,15 @@ insert into elf_admin_private.winter_gate values(true,true,'2000-01-01+00');
 create table elf_admin_private.snowball_wallets(player_id uuid primary key references public.profiles, balance integer check(balance>=0) not null default 0,updated_at timestamptz default now());
 create table elf_admin_private.winter_shots(id uuid primary key,sender uuid references public.profiles,target uuid references public.profiles,created_at timestamptz not null default now(),resolved_at timestamptz,hit jsonb,wiped_at timestamptz,seen_at timestamptz);
 create table elf_admin_private.winter_credits(player_id uuid,kind text,source text,amount integer,created_at timestamptz default now(),shown_at timestamptz,primary key(player_id,kind,source));
+-- Exact pre-ammo admin report contract; synthetic service role grant checks replacement preserves ACL.
+create view elf_admin_private.snowball_shot_report as
+ select s.id,s.sender,s.target,s.created_at,s.resolved_at,s.wiped_at,s.seen_at,s.hit,
+ case when s.hit is not null then 'hit'::text when c.player_id is not null then 'refunded'::text
+ when s.resolved_at is not null then 'miss'::text else 'pending'::text end as outcome
+ from elf_admin_private.winter_shots s left join elf_admin_private.winter_credits c
+ on c.player_id=s.sender and c.kind='refund'::text and c.source=s.id::text;
+revoke all on elf_admin_private.snowball_shot_report from public,anon,authenticated,service_role;
+grant select on elf_admin_private.snowball_shot_report to service_role;
 create table elf_admin_private.winter_visits(player_id uuid,day date,streak integer,primary key(player_id,day));
 create table elf_admin_private.winter_collection_reveals(player_id uuid primary key,initial_awards jsonb,revealed_at timestamptz);
 create table elf_admin_private.winter_practices(id uuid primary key,player_id uuid);
