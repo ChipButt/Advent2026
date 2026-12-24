@@ -26,7 +26,7 @@ function world(active){document.documentElement.classList.toggle('elfington-worl
   assert.equal(await arcade.getAttribute('role'),'button');assert.equal(await arcade.getAttribute('aria-label'),'Arcade');assert.equal((await arcade.locator('text').textContent()).toLowerCase(),'arcade');assert.equal(await arcade.locator('animate,animateTransform').count(),0);
   const map=await frame.locator('#villageMap').boundingBox(),building=await arcade.boundingBox(),shop=await frame.locator('#villageMap [data-department=general]').boundingBox();
   assert.ok(building.x>=map.x-1&&building.x+building.width<=map.x+map.width+1,'Arcade clipped at '+width);assert.ok(building.y>=shop.y+shop.height-1,'Arcade overlaps store at '+width+' '+JSON.stringify({map,building,shop}));assert.ok(building.width>=95&&building.height>=60,'Arcade artwork/tap area too small');
-  await iframe.screenshot({path:'/tmp/village-after-'+width+'.png'});
+  await iframe.screenshot({path:'/tmp/village-after-'+width+'.png'});if(width===390) console.log('ROOF_VILLAGE_MAP '+(await iframe.screenshot({type:'jpeg',quality:75})).toString('base64'));
   await arcade.click();await page.waitForFunction(()=>calls.filter(x=>x==='open-arcade').length===1);
   await arcade.focus();await page.keyboard.press('Enter');await page.waitForFunction(()=>calls.filter(x=>x==='open-arcade').length===2);
   await accommodation.click();await frame.locator('.accommodation-tile').first().waitFor();assert.equal(await frame.locator('.accommodation-tile').count(),3,'real accommodation directory unchanged after rebrand');
