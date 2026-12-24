@@ -91,3 +91,18 @@ html.elfington-world .app .titlebar .workshop-hero-kicker {display:none!importan
  html.elfington-world.elf-w3.elf-frost-ui :is(.view>.page-banner,.view>.clubhouse-banner,#elfAvatarDialog .workshop-avatar-hero) h1 {font-size:21px!important}
  html.elfington-world .app .village-hero .titlebar {padding-inline:10px!important}
 }
+
+/* At compact widths the two longest titles need a clearer text field.
+   The hero art remains visible on the right, even at 320px. */
+@media(max-width:600px){
+ html.elfington-world.elf-w3.elf-frost-ui :is(#standingsView,#awardsView)>.page-banner,
+ html.elfington-world.elf-w3.elf-frost-ui #profileView>.page-banner {
+  --elf-hero-wash:linear-gradient(90deg,var(--elf-hero-ground) 0%,var(--elf-hero-ground) 33%,color-mix(in srgb,var(--elf-hero-ground) 85%,transparent) 51%,color-mix(in srgb,var(--elf-hero-ground) 42%,transparent) 63%,transparent 77%);
+ }
+}
+@media(max-width:360px){
+ html.elfington-world.elf-w3.elf-frost-ui :is(#standingsView,#awardsView)>.page-banner,
+ html.elfington-world.elf-w3.elf-frost-ui #profileView>.page-banner {
+  --elf-hero-wash:linear-gradient(90deg,var(--elf-hero-ground) 0%,var(--elf-hero-ground) 39%,color-mix(in srgb,var(--elf-hero-ground) 85%,transparent) 58%,color-mix(in srgb,var(--elf-hero-ground) 38%,transparent) 69%,transparent 86%);
+ }
+}
