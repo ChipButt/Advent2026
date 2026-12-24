@@ -456,6 +456,17 @@ function installWorkshopNewspaper(){
     sports.paragraph.textContent=words.slice(at,at+best).join("").trim();at+=best;if(at<words.length)sports=sportsPage(true);
    }
   }
+  // Substantive follow-up to the actual championship lead. The copy describes
+  // confirmed competition rules, ceremony features and awards rather than imagined interviews.
+  const closingReport=[
+   "Twenty-four days of official competition concluded with the Christmas Village Hunt on Christmas Eve. The final standings record the results of the winter championship, including the individual event leaderboards. The village can now look back on its first Elflympics as the games become an annual event.",
+   "The closing ceremony brings the competitors together around the podium for the medal presentation, special awards and each player's own Elflympics review. A fireworks display marks the end of the championship, before the unveiling of the village's new identity.",
+   "Gold, silver and bronze trophies mark the achievements of the podium finishers. Their trophies will remain on display beside their elves at their cottages, a lasting reminder of the winter tournament."
+  ];
+  for(const text of closingReport){
+   let p=el("p","news-copy editorial-paragraph");p.textContent=text;sports.wrap.append(p);
+   if(!fits(sports)){p.remove();sports=sportsPage(true);sports.paragraph.removeAttribute("data-championship-copy");sports.paragraph.className="news-copy editorial-paragraph";sports.paragraph.textContent=text;}
+  }
   function editorialPage(section,title,deck,continued=false){
    const page=makePage(section),report=el("section","editorial-article");
    report.append(el("div","editorial-section",section==="updates"?"VILLAGE NEWS":section==="economy"?"ARCADE & COMMERCE":"SPORT"));
@@ -503,6 +514,19 @@ function installWorkshopNewspaper(){
   let standings=standingsPage();
   if(tableSource){for(const tr of tableSource.querySelectorAll("tbody tr")){const row=clone(tr);standings.tbody.append(row);if(!fits(standings)&&standings.tbody.children.length>1){row.remove();standings=standingsPage(true);standings.tbody.append(row)}}}
   else if(board)for(const child of board.children)standings.container.append(clone(child));
+  // The results sheet is a proper sports page, with context around the medals.
+  let resultFeature=el("section","editorial-article newspaper-combined-section");
+  resultFeature.append(el("div","editorial-section","SPECIAL HONOURS"),el("h2","newspaper-section-title","Beyond the podium"));
+  standings.body.append(resultFeature);
+  const extraSports=[
+   "Success at the Elflympics was not only measured in points. The Dedicated Competitor award celebrates completing the twenty-four events, while the Spirit of Christmas award recognises generosity through gifts sent. Snowball Champion recognises successful snowball hits and Personal Awards Champion recognises awards collected across the games.",
+   "Every elf retains their own collection of Personal Awards. The Standings tab also keeps the final championship table and individual event leaderboards, so competitors can revisit their results. From there, the closing ceremony can be replayed without repeating the village's new-name introduction.",
+   "A medal-winning cottage is now worth a visit: the podium trophies are displayed beside their owners' elves. The rest of the village can continue to enjoy cottage decoration, companions and friendly snowball fights as before."
+  ];
+  for(const text of extraSports){
+   const p=el("p","news-copy editorial-paragraph");p.textContent=text;resultFeature.append(p);
+   if(!fits(standings)){p.remove();if(!resultFeature.querySelector("p"))resultFeature.remove();standings=makePage("standings");resultFeature=el("section","editorial-article");resultFeature.append(el("div","editorial-section","SPECIAL HONOURS"),el("h2","newspaper-section-title","Beyond the podium (continued)"),p);standings.body.append(resultFeature);}
+  }
   // Combine complete adjacent editorial sections rather than leave a thin page
   // at every section boundary. Each candidate stays whole unless it fits.
   for(let i=0;i<pages.length-1;){
