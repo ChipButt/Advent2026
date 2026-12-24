@@ -966,7 +966,7 @@ function podiumCompanionFor(id){
 function renderChampionshipPodium(){
  const host=$("championshipPodium");if(!finalBoardReady()){window.ElfPodium?.render(host,[]);if(host)host.hidden=true;return;}
  window.ElfPodium?.render(host,finalStandingsPreview?finalPreviewMedals:ready&&state.session?state.standings:[],workshop&&!conf.isolated,snowPreviewHits,id=>finalStandingsPreview?finalPreviewMedals.find(r=>r.player_id===id)?.companion:podiumCompanionFor(id),finalEventsLocked());
- if(finalStandingsPreview&&host?.querySelector(".elf-podium-title"))host.querySelector(".elf-podium-title").textContent="Final podium preview";
+ if(finalStandingsPreview&&host?.querySelector(".elf-podium-title"))host.querySelector(".elf-podium-title").textContent="Final championship podium";
 }
 async function refreshPodiumCompanions(force=false){
  const owner=state.session?.user?.id;
@@ -1197,7 +1197,7 @@ function paintFinalPreviewExit(){
   const view=$(id),host=view?.querySelector(".content")||view;if(!host)continue;
   let button=host.querySelector(".final-standings-preview-exit");
   if(!finalStandingsPreview){button?.remove();continue;}
-  if(!button){button=document.createElement("button");button.type="button";button.className="secondary full final-standings-preview-exit";button.textContent="Exit final standings preview";button.style.margin="0 0 10px";button.onclick=()=>{finalStandingsPreview=false;finalPreviewMedals=[];finalPreviewMedalsOwner=null;window.ElfCottageMedalsChanged?.();calendarRevision="";paintFinalPreviewExit();renderCalendar();renderStandings();show("profile");};host.prepend(button);}
+  if(!button){button=document.createElement("button");button.type="button";button.className="secondary full final-standings-preview-exit";button.textContent="Return to Workshop";button.style.margin="0 0 10px";button.onclick=()=>{finalStandingsPreview=false;finalPreviewMedals=[];finalPreviewMedalsOwner=null;window.ElfCottageMedalsChanged?.();calendarRevision="";paintFinalPreviewExit();renderCalendar();renderStandings();show("profile");};host.prepend(button);}
  }
 }
 window.ElfSetFinalPreviewMedals=rows=>{if(!isolatedFinalPreview)return false;finalPreviewMedalsOwner=state.session?.user?.id;finalPreviewMedals=Array.isArray(rows)?rows.filter(r=>[1,2,3].includes(Number(r.position))&&r.player_id):[];return true;};
@@ -1579,7 +1579,7 @@ function renderStandings(){
  renderHomeOverall();
  renderChampionshipPodium();void refreshPodiumCompanions();
  const info=$("standingsInfo"),board=$("overallTable");
- if(finalStandingsPreview){info.textContent="Preview only · sample standings";board.innerHTML=table(["Place","Competitor","Points"],finalPreviewMedals.map(r=>"<tr><td>"+clean(r.position)+"</td><td>"+clean(r.display_name)+"</td><td>"+clean(r.total_points)+"</td></tr>"));return;}
+ if(finalStandingsPreview){info.textContent="Final championship standings";board.innerHTML=table(["Place","Competitor","Points"],finalPreviewMedals.map(r=>"<tr><td>"+clean(r.position)+"</td><td>"+clean(r.display_name)+"</td><td>"+clean(r.total_points)+"</td></tr>"));return;}
  if(workshop){info.textContent="";board.innerHTML="<div class=\"empty\">Workshop · unranked.</div>";return;}
  if(!ready){info.textContent="";board.innerHTML='<div class="empty">Standings unavailable.</div>';return;}
  if(!finalBoardReady()){info.textContent="Loading final standings…";board.replaceChildren();return;}
