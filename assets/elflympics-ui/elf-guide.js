@@ -4,6 +4,8 @@
 if(typeof expandedFeatures==='undefined'||!expandedFeatures)return;
 const $=id=>document.getElementById(id),q=(s,d=document)=>d.querySelector(s);
 const art='./assets/elflympics-ui/judges/';
+const mayorName='May Aura the Mayor',mayorArt='./assets/elfington/mayor-may-aura.svg';
+const mayorActive=()=>document.documentElement.classList.contains('elfington-world')&&(Date.now()>=Date.parse('2027-01-01T00:00:00Z')||location.hostname==='elflympics-workshop-2026.pages.dev')&&context().key!=='event';
 const help=$('elfGuideHelp'),training=$('elfGuideTraining'),event=$('eventDialog');
 if(!help||!training||!event)return;
 let current=null,cleanup=[],highlight=null,raf=0,previousFocus=null;
@@ -142,7 +144,7 @@ function clearStep(){cleanup.splice(0).forEach(f=>f());if(raf)cancelAnimationFra
 function dismiss(restore=true){clearStep();current=null;panel.hidden=true;panel.removeAttribute('data-position');if(restore&&visible(previousFocus))previousFocus.focus({preventScroll:true});previousFocus=null;}
 function mount(ctx){const host=ctx.host||document.body;if(panel.parentNode!==host)host.append(panel,ring);}
 function guideWalletText(text){return document.documentElement.classList.contains("elfington-world")?String(text).replace("This does not spend your snowballs.","This does not spend your Tickets.").replace("No snowballs are spent until you choose Checkout.","No Tickets are spent until you choose Checkout."):text;}
-function say(text,name,judge='cal'){title.textContent=judge==='cal'?'Cal':'Ad';panel.setAttribute('aria-label','On-demand assistance: '+name);copy.textContent=guideWalletText(text);image.src=art+judge+'-badge-right.png';image.alt=judge==='cal'?'Cal':'Ad';actions.replaceChildren();panel.hidden=false;positionPanel(null);}
+function say(text,name,judge='cal'){const mayor=mayorActive(),speaker=mayor?mayorName:judge==='cal'?'Cal':'Ad';panel.dataset.mayor=String(mayor);panel.dataset.menu='false';title.textContent=speaker;panel.setAttribute('aria-label',(mayor?'Elfington Guide: ':'On-demand assistance: ')+name);copy.textContent=guideWalletText(text);image.src=mayor?mayorArt:art+judge+'-badge-right.png';image.alt=speaker;actions.replaceChildren();panel.hidden=false;positionPanel(null);}
 function button(label,fn){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=fn;actions.append(b);positionPanel(highlight&&visible(highlight)?targetRect(highlight):null);return b;}
 function targetRect(e){let r=e.getBoundingClientRect(),x=r.left,y=r.top,w=r.width,h=r.height,win=e.ownerDocument.defaultView;while(win!==window){const f=win.frameElement;if(!f)return null;const a=f.getBoundingClientRect();const sx=a.width/(f.clientWidth||a.width),sy=a.height/(f.clientHeight||a.height);x=a.left+x*sx;y=a.top+y*sy;w*=sx;h*=sy;win=f.ownerDocument.defaultView;}return {x,y,w,h};}
 function positionPanel(r){const ctx=context();const topBar=ctx.host===event?q('.entry-heading',event):q('.masthead');const nav=q('.bottom-nav');const top=Math.max(8,topBar?.getBoundingClientRect().bottom||8)+5;const bottom=ctx.host===event?8:Math.max(8,innerHeight-(nav?.getBoundingClientRect().top||innerHeight)+6);panel.style.setProperty('--guide-top',top+'px');panel.style.setProperty('--guide-bottom',bottom+'px');const h=panel.getBoundingClientRect().height;const roomAbove=r?r.y-top:0,roomBelow=r?innerHeight-bottom-(r.y+r.h):innerHeight;panel.dataset.position=r&&roomAbove>=h+8&&(roomBelow<h+8||roomAbove>roomBelow)?'top':'bottom';}
@@ -165,10 +167,26 @@ function postCeremonyChoices(key){
  if(["village","profile","shop","catalogue","shopitem","basket","adoption"].includes(key))return [newspaper,ticket,...existing];
  return existing;
 }
+function mayorChoices(key){
+ const existing=postCeremonyChoices(key);
+ const status=()=>{try{return window.ElfArcadeHub?.status?.()||null}catch{return null}};
+ const arcText=()=>{const cat=status();if(cat?.open){const ranked=Array.isArray(cat.games)?cat.games.some(g=>g.ranked===true):false;const weekly=cat.weekly?.reward_kind==='snowball';return "The Arcade is open. Choose a game to play for fun."+(ranked?" Ranked games can earn Tickets.":"")+(weekly?" This week's featured game can earn snowballs.":"");}return cat?.open===false?"The Arcade is not open yet. Check its tab for the latest update.":"Open the Arcade to see which games are available today.";};
+ const arcade=route("Explore the Arcade",[nav("events","Tap Arcade in the bottom navigation."),{done:true,text:"Choose a game when the Arcade opens.",dynamicText:arcText}]);
+ const tickets=route("Tickets and prizes",[{done:true,text:"Tickets can be spent at the General Store or Adoption Center, or used to buy snowballs.",dynamicText:()=>{const cat=status(),ranked=cat?.open&&Array.isArray(cat.games)&&cat.games.some(g=>g.ranked===true);return (ranked?"Play eligible ranked Arcade games to earn Tickets. ":"")+"Spend Tickets in the General Store or Adoption Center, or buy snowballs from the top banner.";}}]);
+ const featured=route("This week's featured game",[{done:true,text:"Check the Arcade for this week's featured game.",dynamicText:()=>{const cat=status(),g=cat?.games?.find?.(x=>x.id===cat.weekly?.game_id);return cat?.open&&g&&cat.weekly?.reward_kind==='snowball'?"This week's featured game is "+g.label+". Play its eligible ranked mode to earn snowballs.":"A snowball-earning game has not been confirmed yet. Check the Arcade for the latest update.";}}]);
+ const snow=route("Buy snowballs",[done("Tap your white snowball balance in the top banner. Choose how many you need and confirm; one costs one Ticket.")]);
+ const paper=route("Read the Elfington Times",[nav("home","Tap My Cottage."),v("Tap the noticeboard in your garden.","#garden [data-zone=newspaper]"),done("Your village newspaper has the latest news.")]);
+ const common=[arcade,tickets,featured,snow,paper],other=existing.filter(x=>!["When can I play games?","How do Tickets work?","Buy more snowballs","What’s changed in Elfington?"].includes(x.label));
+ if(key==="events"||key==="arcade")return common;
+ if(key==="home"||key==="cottage")return [paper,tickets,arcade,...other,snow,featured];
+ if(["snow","visitor","snowball"].includes(key))return [snow,...other,featured,tickets];
+ return [...other,tickets,arcade,snow,featured,paper];
+}
 function menu(){
- clearStep();const ctx=context(),choices=postCeremonyChoices(ctx.key);current={ctx,index:-1};mount(ctx);
- say('What would you like me to show you?',ctx.key);
- for(const item of choices)button(item.label,()=>{current={route:item,index:-1};step(0);});
+ clearStep();const ctx=context(),mayor=mayorActive(),choices=mayor?mayorChoices(ctx.key):postCeremonyChoices(ctx.key);current={ctx,index:-1};mount(ctx);
+ say(mayor?'Welcome! How can I help you?':'What would you like me to show you?',ctx.key);panel.dataset.menu=String(mayor);
+ const add=item=>button(item.label,()=>{current={route:item,index:-1};step(0);});
+ if(mayor&&choices.length>5){choices.slice(0,4).forEach(add);button('More help ›',()=>{actions.replaceChildren();choices.slice(4).forEach(add);button('‹ Back',menu);});}else choices.forEach(add);
  if(ctx.key==='event'&&trainingReady())button('Play tutorial',startTraining);
  if(ctx.key==='home'&&!document.documentElement.classList.contains('elfington-world')&&$('heroHow'))button('Replay introduction',()=>{dismiss(false);$('heroHow').click();});
 }
@@ -177,7 +195,7 @@ function step(i){
  const item=run.route,st=item.steps[i];if(!st){dismiss(false);return;}
  run.index=i;
  if(st.skipIf?.()){step(i+1);return;}
- const ctx=context();mount(ctx);say(st.text,item.label,i%2?'ad':'cal');
+ const ctx=context();mount(ctx);say(st.dynamicText?st.dynamicText():st.text,item.label,i%2?'ad':'cal');
  if(st.done){button('End walkthrough',()=>dismiss(false));if(st.find){const pointAt=()=>{if(current!==run||run.index!==i)return;const target=st.find()[0];if(target)watch(target);else{const timer=setTimeout(pointAt,200);cleanup.push(()=>clearTimeout(timer));}};pointAt();}return;}
  let target=null,waiting=false,attempting=false,retryButton=null,observer=null,refreshId=0,waitTimer=0,watchedDocs=new Set();
  function cleanupWait(){if(refreshId)cancelAnimationFrame(refreshId);if(waitTimer)clearTimeout(waitTimer);observer?.disconnect();for(const d of watchedDocs)d.removeEventListener('load',refresh,true);watchedDocs.clear();}
