@@ -1429,7 +1429,7 @@ function paintElfingtonBrand(){
  return changed;
 }
 // Animate the detailed workshop only when its panel is actually onscreen.
-const arcadeStill="./assets/elflympics-ui/arcade-construction-still.svg?v=2",arcadeMotion="./assets/elflympics-ui/arcade-construction.svg?v=2";
+const arcadeStill="./assets/elflympics-ui/arcade-construction-still.svg?v=3",arcadeMotion="./assets/elflympics-ui/arcade-construction.svg?v=3";
 let arcadeArtObserved=false,arcadeArtIntersecting=true,arcadeReducedMotion=null;
 function syncArcadeArt(){
  const panel=$("arcadeConstruction"),art=panel?.querySelector(".arcade-construction-art");if(!art)return;
