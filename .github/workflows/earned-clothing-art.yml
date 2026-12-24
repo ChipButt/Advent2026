@@ -1,0 +1,17 @@
+name: Earned clothing proof
+on:
+  push:
+    branches: [candidate/elfington-earned-clothing-art, candidate/ceremony-preview-world-20261224, candidate/final-standings-production-20261224]
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium
+      - run: node --check assets/elf-avatar/renderer.js
+      - run: node tests/ceremony/earned-clothing-art.mjs
+      - run: node tests/ceremony/earned-clothing-integration.mjs
