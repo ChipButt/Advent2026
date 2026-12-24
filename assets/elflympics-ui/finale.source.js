@@ -15,7 +15,7 @@ const awards=[
 const medalNames={3:"Bronze",2:"Silver",1:"Gold"};
 const logo="./assets/elflympics-logo-approved.png";
 const dialog=document.createElement("dialog");dialog.id="elfFinale";dialog.setAttribute("aria-label","Elflympics Closing Ceremony");
-dialog.innerHTML='<div class="finale-shell"><header class="finale-header"><img src="'+logo+'" alt="Elflympics 2026"><strong>Closing Ceremony</strong><button class="finale-close" type="button" aria-label="Close ceremony">×</button></header><main class="finale-main"><div class="finale-arena" aria-label="Elflympics celebration arena"><div class="finale-sky" aria-hidden="true"></div><div class="finale-fireworks" aria-hidden="true"></div><div class="finale-mountains" aria-hidden="true"></div><div class="finale-forest" aria-hidden="true"></div><div class="finale-snowfield" aria-hidden="true"></div><div class="finale-stage-lights" aria-hidden="true"></div><div class="finale-stage"><section class="elf-podium finale-podium" aria-label="Medal podium" data-paused="true"></section></div><div class="finale-crowd-scroll" aria-label="Competitor crowd"><div class="finale-crowd"></div></div></div><div class="finale-announcement"><div class="finale-card"><div class="finale-copy" aria-live="polite"></div><div class="finale-support"></div></div></div></main><footer class="finale-controls"><button type="button" class="finale-back">‹ Back</button><div class="finale-track" role="progressbar" aria-label="Ceremony progress"><i></i></div><span class="finale-counter"></span><button type="button" class="finale-next">Next ›</button></footer></div>';
+dialog.innerHTML='<div class="finale-shell"><header class="finale-header"><img src="'+logo+'" alt="Elflympics 2026"><strong>Closing Ceremony</strong><button class="finale-close" type="button" aria-label="Close ceremony">×</button></header><main class="finale-main"><div class="finale-arena" aria-label="Elflympics celebration arena"><div class="finale-sky" aria-hidden="true"></div><div class="finale-fireworks" aria-hidden="true"></div><div class="finale-mountains" aria-hidden="true"></div><div class="finale-forest" aria-hidden="true"></div><div class="finale-snowfield" aria-hidden="true"></div><div class="finale-stage-lights" aria-hidden="true"></div><div class="finale-stage"><section class="elf-podium finale-podium" aria-label="Medal podium" data-paused="true"></section></div><div class="finale-crowd-scroll" aria-label="Competitor crowd"><div class="finale-crowd"></div></div></div><div class="finale-announcement"><div class="finale-card"><div class="finale-copy" aria-live="polite"></div><div class="finale-support"></div></div></div></main><footer class="finale-controls"><button type="button" class="finale-back">‹ Back</button><button type="button" class="finale-show-action" hidden aria-pressed="false">Pause</button><div class="finale-track" role="progressbar" aria-label="Ceremony progress"><i></i></div><span class="finale-counter"></span><button type="button" class="finale-next">Next ›</button></footer></div>';
 document.body.append(dialog);
 const style=document.createElement("style");style.textContent=`
 #elfFinale{position:fixed;inset:0;margin:0!important;width:100%!important;max-width:none!important;height:100%;height:100dvh;max-height:none!important;padding:0!important;border:0!important;border-radius:0!important;color:#fff7e0;background:#0c243a;box-sizing:border-box;overflow:hidden;z-index:9999;font-family:inherit}
@@ -52,9 +52,35 @@ const style=document.createElement("style");style.textContent=`
 #elfFinale .crowd-elf.is-spotlight img{filter:drop-shadow(0 0 5px #ffec9c) drop-shadow(0 2px 2px #785c1c)}
 #elfFinale .crowd-elf.is-you:after{content:"YOU";position:absolute;top:4%;left:50%;transform:translate(-50%,-45%);font-size:8px;color:#203a4f;background:#ffe5a2;padding:1px 4px;border-radius:7px;font-weight:900;white-space:nowrap;line-height:1.2}
 #elfFinale .finale-fireworks{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:hidden}
-#elfFinale .finale-firework{position:absolute;width:0;height:0;left:var(--x);top:var(--y);animation:finale-burst 4.2s var(--d) infinite both}
-#elfFinale .finale-firework i{position:absolute;left:0;top:0;width:3px;height:3px;border-radius:50%;background:var(--c);box-shadow:0 0 5px 1px var(--c);transform:translate(var(--dx),var(--dy));opacity:var(--opacity)}
-#elfFinale .finale-firework i:after{content:"";position:absolute;width:2px;height:15px;left:.5px;top:-3px;transform-origin:center 1px;transform:rotate(var(--angle));background:linear-gradient(var(--c),transparent);border-radius:80%}
+#elfFinale .finale-fireworks canvas{display:block;width:100%;height:100%;pointer-events:none}
+#elfFinale .finale-fireworks:not([data-active]){display:none}
+#elfFinale .finale-main.is-fireworks{overflow:hidden;isolation:isolate}
+#elfFinale .finale-main.is-fireworks .finale-arena{flex:1 1 auto;min-height:0;background:#050e25}
+#elfFinale .finale-main.is-fireworks .finale-sky{background:radial-gradient(ellipse at 25% 34%,#3d779445 0,transparent 43%),radial-gradient(ellipse at 79% 24%,#51778836 0,transparent 38%),linear-gradient(180deg,#030820 0%,#10243e 52%,#254e62 84%,#45697d 100%)}
+#elfFinale .finale-main.is-fireworks .finale-sky:after{opacity:.88}
+#elfFinale .finale-main.is-fireworks .finale-sky:before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 15% 58%,#aaf7d4 0%,#69dbb824 18%,transparent 39%),radial-gradient(ellipse at 86% 48%,#7ee8fa77 0%,transparent 25%);opacity:.18;filter:blur(10px);transform:skewY(-7deg)}
+#elfFinale .finale-main.is-fireworks .finale-mountains{inset:46% -5% 15%;opacity:.74;background:linear-gradient(166deg,#7097ac,#27445d 46%,#142e43 100%)}
+#elfFinale .finale-main.is-fireworks .finale-forest{inset:57% 0 12%;opacity:.85}
+#elfFinale .finale-main.is-fireworks .finale-snowfield{height:30%;background:radial-gradient(ellipse at 50% 1%,#dbeaf1 0,#8faec0 37%,#4c728c 100%);box-shadow:0 -4px 38px #9bcad34c}
+#elfFinale .finale-main.is-fireworks .finale-stage-lights{opacity:.65}
+#elfFinale .finale-main.is-fireworks .finale-stage{top:48%;bottom:17%}
+#elfFinale .finale-main.is-fireworks .finale-podium{width:min(72%,380px)}
+#elfFinale .finale-main.is-fireworks .finale-crowd-scroll{height:24%}
+#elfFinale .finale-main.is-fireworks .finale-announcement{pointer-events:none;position:absolute;inset:0 0 auto;z-index:5;padding:9px 16px 22px;min-height:0;background:linear-gradient(180deg,#040a1dd9,#040a1d55 75%,transparent);box-shadow:none}
+#elfFinale .finale-main.is-fireworks .finale-copy{animation:none}
+#elfFinale .finale-main.is-fireworks .finale-eyebrow{font-size:9px;letter-spacing:.22em;color:#f6d79c;margin-bottom:1px}
+#elfFinale .finale-main.is-fireworks h1{font-size:clamp(22px,6vw,32px);line-height:1.04;letter-spacing:.015em;text-shadow:0 1px 6px #000}
+#elfFinale .finale-main.is-fireworks p{font-size:11px;color:#ddeaf3;margin:3px auto}
+#elfFinale .finale-show-progress{height:2px;max-width:105px;margin:6px auto 0;border-radius:10px;overflow:hidden;background:#e9d1a244}
+#elfFinale .finale-show-progress i{height:100%;width:0;display:block;background:#ffde94;will-change:width}
+#elfFinale .finale-show-status{display:block;font-size:10px;line-height:1.15;color:#b5c9d7;margin:3px 0 0}
+#elfFinale .finale-show-action{min-width:62px;padding:7px 10px;font-size:13px;white-space:nowrap;background:#15384d;border:1px solid #b9d4e066}
+#elfFinale .finale-controls.is-fireworks .finale-counter{display:none}
+#elfFinale .finale-controls.is-fireworks .finale-next{min-width:78px;padding-inline:10px}
+#elfFinale .finale-controls.is-fireworks{gap:6px;padding-inline:9px}
+#elfFinale .finale-fireworks[data-fallback]{background:radial-gradient(ellipse at 22% 30%,#ffd88d77,transparent 15%),radial-gradient(ellipse at 73% 23%,#87dbff66,transparent 19%),radial-gradient(ellipse at 51% 45%,#fca4b344,transparent 17%)}
+@media(max-height:640px){#elfFinale .finale-main.is-fireworks .finale-stage{top:47%;bottom:15%}#elfFinale .finale-main.is-fireworks .finale-podium{width:min(62%,295px)}#elfFinale .finale-main.is-fireworks .finale-announcement{padding-top:7px}}
+@media(min-width:600px){#elfFinale .finale-main.is-fireworks .finale-podium{width:min(66%,390px)}#elfFinale .finale-main.is-fireworks .finale-stage{bottom:19%}}
 #elfFinale .finale-announcement{position:relative;flex:0 0 auto;min-height:0;padding:12px 15px 8px;background:linear-gradient(180deg,#183a4f,#0a2335 60%);box-shadow:0 -4px 18px #17354a55}
 #elfFinale .finale-copy,#elfFinale .finale-support{position:relative;z-index:1}
 #elfFinale .finale-copy{animation:finale-in .4s ease both}
@@ -74,12 +100,11 @@ const style=document.createElement("style");style.textContent=`
 #elfFinale .finale-counter{font-size:11px;color:#f0d6a1;white-space:nowrap}
 #elfFinale .finale-next{background:linear-gradient(#ffe4a2,#cc9542);color:#33200d;min-width:90px}#elfFinale .finale-back{min-width:68px}
 #elfFinale .finale-preview{display:block;color:#b3c9d5;font-size:10px;margin-top:3px}
-@keyframes finale-burst{0%,8%{opacity:0;transform:scale(.03)}15%{opacity:1;transform:scale(.3)}38%{opacity:.95;transform:scale(1)}72%,100%{opacity:0;transform:scale(1.26) translateY(14px)}}
 @keyframes crowd-cheer{0%,100%{transform:translateY(0) rotate(-1deg)}28%{transform:translateY(-2%) rotate(1.5deg)}34%{transform:translateY(-7%) rotate(-2deg)}41%,65%{transform:translateY(0) rotate(1deg)}}
 @keyframes finale-in{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:translateY(0)}}
 @media(max-height:640px){#elfFinale .finale-header img{width:32px;height:32px}#elfFinale .finale-header strong{font-size:17px}#elfFinale .finale-arena{min-height:230px;flex-basis:230px}#elfFinale .finale-announcement{padding:7px 10px 5px}#elfFinale h1{font-size:22px}#elfFinale p{font-size:12px}#elfFinale .finale-podium{width:min(66%,330px)}#elfFinale .finale-stat{min-width:65px}}
 @media(min-width:600px){#elfFinale .finale-stage{top:18%;bottom:27%}#elfFinale .finale-podium{width:min(62%,410px)}#elfFinale .finale-crowd-scroll{height:31%}}
-@media(prefers-reduced-motion:reduce){#elfFinale *,#elfFinale *::before,#elfFinale *::after{animation:none!important;transition:none!important}#elfFinale .finale-firework{opacity:.4}}
+@media(prefers-reduced-motion:reduce){#elfFinale *,#elfFinale *::before,#elfFinale *::after{animation:none!important;transition:none!important}}
 
 /* Special awards and personal totals are discrete celebration cards over
    the completed medal ceremony; the background is not another result card. */
@@ -103,7 +128,7 @@ const style=document.createElement("style");style.textContent=`
 #elfFinale .finale-main.is-popup .finale-stat:last-child{grid-column:1/-1}
 #elfFinale .finale-main.is-popup .finale-stat strong{font-size:clamp(22px,6vw,28px)}
 #elfFinale .finale-main.is-popup .finale-stat small{font-size:11px}
-#elfFinale .finale-main.is-popup .finale-arena .crowd-elf,#elfFinale .finale-main.is-popup .finale-firework{animation-play-state:paused!important}
+#elfFinale .finale-main.is-popup .finale-arena .crowd-elf{animation-play-state:paused!important}
 #elfFinale .finale-popup-value{color:#ffdf90;font-size:31px!important;line-height:1.05!important;margin:10px 0 3px!important;font-weight:800}
 #elfFinale .finale-popup-label{color:#fff1d3}
 @keyframes finale-card-in{from{opacity:0;transform:translateY(12px) scale(.96)}to{opacity:1;transform:translateY(0) scale(1)}}
@@ -112,7 +137,7 @@ const style=document.createElement("style");style.textContent=`
 `;
 document.head.append(style);
 const copy=dialog.querySelector(".finale-copy"),support=dialog.querySelector(".finale-support"),podium=dialog.querySelector(".finale-podium"),main=dialog.querySelector(".finale-main"),crowd=dialog.querySelector(".finale-crowd"),crowdScroll=dialog.querySelector(".finale-crowd-scroll"),forest=dialog.querySelector(".finale-forest"),fireworkLayer=dialog.querySelector(".finale-fireworks");
-const next=dialog.querySelector(".finale-next"),back=dialog.querySelector(".finale-back"),close=dialog.querySelector(".finale-close"),track=dialog.querySelector(".finale-track"),counter=dialog.querySelector(".finale-counter");
+const next=dialog.querySelector(".finale-next"),back=dialog.querySelector(".finale-back"),close=dialog.querySelector(".finale-close"),track=dialog.querySelector(".finale-track"),counter=dialog.querySelector(".finale-counter"),showAction=dialog.querySelector(".finale-show-action"),controls=dialog.querySelector(".finale-controls");
 const entry=document.createElement("button");entry.id="elfFinaleEntry";entry.type="button";entry.className="primary full";entry.hidden=true;
 const entryHost=document.querySelector("#standingsView .workshop-standing-menu")||document.querySelector("#standingsView .wrap.content");entryHost?.prepend(entry);
 let owner=null,payload=null,slides=[],index=0,loading=false,lastTry=0,previewOpened=false,autoPausedOwner=null,previouslyFocused=null;
@@ -132,7 +157,7 @@ const makeSlides=d=>[
  {type:"intro"},
  ...[3,2,1].map(rank=>({type:"medal",rank})).filter(s=>d.medals.some(r=>Number(r.position)===s.rank)),
  ...awards.filter(a=>d.awards.some(r=>r.kind===a[0])).map(a=>({type:"award",award:a})),
- {type:"personal"},{type:"farewell"},{type:"complete"}
+ {type:"personal"},{type:"fireworks"},{type:"farewell"},{type:"complete"}
 ];
 // The scenery is persistent: the same real elves remain in the arena as
 // medals are awarded. Only the three physically represented podium elves
@@ -145,18 +170,234 @@ function buildScenery(){
   const p=document.createElement("i"),x=(i*37+2)%100;
   p.className="finale-pine";p.style.cssText="--x:"+x+"%;--y:"+(i%4)*7+"%;--w:"+(5+(i*3%7))+"%;--h:"+(35+(i*11%57))+"%";forest.append(p);
  }
- fireworkLayer.replaceChildren();
- const colors=["#ffd47e","#ff9b9e","#a4e9ff","#f9f3ca","#93f2cd"];
- for(let b=0;b<6;b++){
-  const burst=document.createElement("div");burst.className="finale-firework";
-  burst.style.cssText="--x:"+[17,79,49,29,66,94][b]+"%;--y:"+[20,13,10,34,33,28][b]+"%;--d:"+(-b*.76)+"s;--c:"+colors[b%colors.length];
-  for(let k=0;k<26;k++){
-   const p=document.createElement("i"),a=(k%13)*Math.PI*2/13+(k>=13?.15:0),radius=(k>=13?31:59)+(k%4)*4;
-   p.style.cssText="--dx:"+Math.round(Math.cos(a)*radius)+"px;--dy:"+Math.round(Math.sin(a)*radius)+"px;--angle:"+(a*180/Math.PI-90)+"deg;--opacity:"+(k>=13?.62:.95);
-   burst.append(p);
-  }fireworkLayer.append(burst);
- }
+ // Sky remains calm until the dedicated closing display.
 }
+
+// One finite, deterministic display. No network, scoring, or account work
+// happens here. A single Canvas replaces the old perpetual DOM dot rings.
+const fireworksDuration=27.5;
+const fireworksCues=[
+ // A warm welcome: gold, frost and berry.
+ [0.12,.18,.33,"peony","gold",.93],[1.08,.82,.29,"chrysanthemum","ice",1.03],
+ [2.30,.50,.27,"peony","ruby",1.08],[3.42,.27,.39,"willow","gold",1.00],
+ [4.43,.74,.32,"star","aurora",1.00],
+ // Crossing comets and a snowflake against the winter sky.
+ [5.65,.34,.31,"palm","emerald",1.07],[5.85,.69,.37,"palm","ice",.88],
+ [7.06,.50,.25,"snowflake","ice",1.08],[8.45,.19,.34,"chrysanthemum","ruby",.92],
+ [8.70,.83,.30,"peony","emerald",.98],[10.12,.49,.28,"willow","gold",1.16],
+ // Merry Christmas: a heart and jewel-coloured volleys.
+ [11.17,.21,.31,"ring","aurora",1.02],[11.50,.78,.35,"heart","ruby",.99],
+ [13.05,.50,.25,"chrysanthemum","ice",1.14],[14.20,.17,.39,"palm","gold",1.06],
+ [14.33,.82,.36,"palm","emerald",1.07],[15.66,.36,.27,"peony","ruby",.85],
+ [15.95,.67,.24,"star","aurora",.92],[17.11,.50,.33,"willow","gold",1.13],
+ // A rising, symmetrical finale; then a long golden afterglow.
+ [18.53,.12,.35,"peony","ruby",.78],[18.70,.88,.34,"peony","ice",.78],
+ [19.10,.32,.24,"chrysanthemum","emerald",.88],[19.31,.69,.25,"chrysanthemum","ruby",.88],
+ [20.08,.50,.21,"peony","gold",1.25],[20.56,.20,.40,"ring","ice",.83],
+ [20.78,.80,.40,"ring","aurora",.83],[21.28,.31,.28,"star","gold",.86],
+ [21.42,.69,.27,"star","emerald",.86],[21.94,.12,.27,"chrysanthemum","ruby",.76],
+ [22.06,.89,.27,"chrysanthemum","ice",.76],[22.78,.50,.24,"snowflake","ice",1.12],
+ [23.42,.22,.35,"willow","gold",1.00],[23.52,.78,.35,"willow","gold",1.00],
+ [24.08,.50,.25,"willow","gold",1.38]
+];
+const fireworksPalettes={
+ gold:["#ffe6a3","#ffc35a","#fff5d7","#f2a843"],
+ ice:["#d9feff","#86dfff","#e5f4ff","#acd0ff"],
+ ruby:["#ff9eaf","#ff6578","#ffe5db","#ffbd7e"],
+ aurora:["#dbbaff","#95b8ff","#f7dfff","#e4faff"],
+ emerald:["#a8ffcf","#53e3b4","#daffe9","#b5f8eb"]
+};
+const fwCanvas=document.createElement("canvas");
+fwCanvas.setAttribute("aria-hidden","true");fireworkLayer.append(fwCanvas);
+let fwCtx=null;try{fwCtx=fwCanvas.getContext("2d",{alpha:true})}catch{}
+const fwMotion=window.matchMedia?.("(prefers-reduced-motion: reduce)");
+let fwFrame=null,fwRunning=false,fwPaused=false,fwFinished=false,fwStatic=false,fwLast=0,fwTime=0,fwCue=0,fwSeed=10524,fwW=0,fwH=0,fwScale=1,fwDpr=1,fwUiAt=-1;
+let fwRockets=[],fwParticles=[],fwBlooms=[];
+const fwRand=()=>{fwSeed=(Math.imul(fwSeed,1664525)+1013904223)>>>0;return fwSeed/4294967296};
+const fwPick=a=>a[Math.floor(fwRand()*a.length)];
+const fwLimit=950;
+function fwSize(){
+ const r=fireworkLayer.getBoundingClientRect(),w=Math.max(1,Math.round(r.width)),h=Math.max(1,Math.round(r.height)),dpr=Math.min(1.6,window.devicePixelRatio||1);
+ if(w===fwW&&h===fwH&&dpr===fwDpr)return false;
+ const sx=fwW?w/fwW:1,sy=fwH?h/fwH:1;
+ for(const p of fwParticles){p.x*=sx;p.y*=sy;p.vx*=sx;p.vy*=sy}
+ for(const b of fwBlooms){b.x*=sx;b.y*=sy;b.radius*=Math.min(sx,sy)}
+ fwW=w;fwH=h;fwDpr=dpr;fwScale=Math.min(w,h)/320;
+ fwCanvas.width=Math.max(1,Math.round(w*dpr));fwCanvas.height=Math.max(1,Math.round(h*dpr));
+ if(fwCtx)fwCtx.setTransform(dpr,0,0,dpr,0,0);
+ return true;
+}
+function fwParticle(x,y,vx,vy,color,life,kind,scale=1){
+ if(fwParticles.length>=fwLimit)return;
+ fwParticles.push({x,y,vx,vy,color,life,age:0,
+  drag:kind==="willow"?.988:kind==="palm"?.982:.971,
+  gravity:(kind==="willow"?43:kind==="palm"?35:24)*fwScale,
+  width:(kind==="willow"?.9:kind==="palm"?1.35:1.05)*Math.min(1.4,Math.max(.8,fwScale))*scale,
+  tail:kind==="willow"?.12:kind==="palm"?.10:.055,
+  kind,phase:fwRand()*Math.PI*2});
+}
+function fwBurst(q){
+ const x=q.x*fwW,y=q.y*fwH,kind=q.kind,palette=fireworksPalettes[q.palette],scale=fwScale*q.size;
+ fwBlooms.push({x,y,color:palette[0],radius:48*scale,age:0,life:.52});
+ const a0=fwRand()*Math.PI*2;
+ const launch=(angle,speed,life,color=fwPick(palette),size=1)=>fwParticle(x,y,Math.cos(angle)*speed*scale,Math.sin(angle)*speed*scale,color,life,kind,size);
+ if(kind==="snowflake"){
+  // Six branching crystal arms, with a small starry core.
+  for(let a=0;a<6;a++){
+   const angle=a0+a*Math.PI/3;
+   for(let k=1;k<=7;k++)launch(angle+(fwRand()-.5)*.017,22+k*21,1.68+fwRand()*.32,palette[k%2],1.05);
+   for(const side of [-1,1])for(let k=1;k<=3;k++){
+    const vx=Math.cos(angle)*89+Math.cos(angle+side*Math.PI/3)*k*20,vy=Math.sin(angle)*89+Math.sin(angle+side*Math.PI/3)*k*20;
+    launch(Math.atan2(vy,vx),Math.hypot(vx,vy),1.62+fwRand()*.33,palette[0],.9);
+   }
+  }
+ }else if(kind==="heart"){
+  for(let i=0;i<64;i++){
+   const t=i/64*Math.PI*2,dx=16*Math.pow(Math.sin(t),3),dy=-(13*Math.cos(t)-5*Math.cos(2*t)-2*Math.cos(3*t)-Math.cos(4*t));
+   launch(Math.atan2(dy,dx),Math.hypot(dx,dy)*9.3,1.7+fwRand()*.45,palette[i%palette.length],1.08);
+  }
+ }else if(kind==="star"){
+  for(let i=0;i<75;i++){
+   // Outline a five-point celestial star, not another circular peony.
+   const edge=Math.floor(i/7.5)%10,u=(i/7.5)%1,r1=edge%2===0?151:69,r2=edge%2===0?69:151;
+   const t=-Math.PI/2+edge*Math.PI/5,t2=t+Math.PI/5,dx=(1-u)*Math.cos(t)*r1+u*Math.cos(t2)*r2,dy=(1-u)*Math.sin(t)*r1+u*Math.sin(t2)*r2;
+   launch(Math.atan2(dy,dx),Math.hypot(dx,dy),1.6+fwRand()*.38,palette[i%palette.length],1.0);
+  }
+ }else if(kind==="palm"){
+  for(let a=0;a<12;a++){
+   const angle=a0+a*Math.PI/6;
+   for(let k=0;k<4;k++)launch(angle+(k-1.5)*.035,96+k*19,2.05+fwRand()*.65,k%2?palette[0]:palette[1],1.15);
+  }
+ }else if(kind==="willow"){
+  for(let k=0;k<82;k++){
+   const angle=a0+k/82*Math.PI*2+(fwRand()-.5)*.08;
+   launch(angle,77+fwRand()*81,2.2+fwRand()*1.0,palette[k%palette.length],.88+fwRand()*.26);
+  }
+ }else{
+  const amount=kind==="chrysanthemum"?88:kind==="ring"?60:72;
+  for(let k=0;k<amount;k++){
+   const angle=a0+k/amount*Math.PI*2+(fwRand()-.5)*.06,
+    speed=kind==="ring"?135+fwRand()*6:96+fwRand()*57;
+   launch(angle,speed,1.3+fwRand()*.85,palette[k%palette.length],.8+fwRand()*.45);
+  }
+ }
+ // Tiny white/gold sparks illuminate the centres, then fade first.
+ for(let k=0;k<13;k++)launch(fwRand()*Math.PI*2,18+fwRand()*42,.55+fwRand()*.6,"#fff0c7",.65);
+}
+function fwMove(dt){
+ for(const p of fwParticles){
+  p.age+=dt;const drag=Math.pow(p.drag,dt*60);
+  p.vx*=drag;p.vy=p.vy*drag+p.gravity*dt;p.x+=p.vx*dt;p.y+=p.vy*dt;
+ }
+ fwParticles=fwParticles.filter(p=>p.age<p.life&&p.y<fwH+100&&p.x>-100&&p.x<fwW+100);
+ for(const b of fwBlooms)b.age+=dt;
+ fwBlooms=fwBlooms.filter(b=>b.age<b.life);
+}
+function fwAdvance(dt){
+ fwMove(dt);
+ while(fwCue<fireworksCues.length&&fireworksCues[fwCue][0]<=fwTime){
+  const [at,x,y,kind,palette,size]=fireworksCues[fwCue++];
+  const startX=x<.46?.06:x>.54?.94:(fwCue%2?.24:.76),flight=.72+fwRand()*.24;
+  fwRockets.push({at,x,y,kind,palette,size,startX,flight});
+ }
+ for(const q of fwRockets)if(fwTime-q.at>=q.flight&&!q.burst){q.burst=true;fwBurst(q)}
+ fwRockets=fwRockets.filter(q=>!q.burst);
+}
+function fwRocketPoint(q,p){
+ p=Math.max(0,Math.min(1,p));const eased=1-Math.pow(1-p,1.24);
+ return [fwW*(q.startX+(q.x-q.startX)*p),fwH*(.80+(q.y-.80)*eased)];
+}
+function fwDraw(){
+ if(!fwCtx||!fwW||!fwH)return;
+ const c=fwCtx;c.save();c.setTransform(fwDpr,0,0,fwDpr,0,0);c.clearRect(0,0,fwW,fwH);
+ c.globalCompositeOperation="lighter";c.lineCap="round";
+ for(const b of fwBlooms){
+  const p=b.age/b.life,rad=Math.max(1,b.radius*(.28+p*.75));
+  const g=c.createRadialGradient(b.x,b.y,0,b.x,b.y,rad);
+  g.addColorStop(0,b.color);g.addColorStop(.25,b.color);g.addColorStop(1,"transparent");
+  c.fillStyle=g;c.globalAlpha=.105*(1-p);c.fillRect(b.x-rad,b.y-rad,rad*2,rad*2);
+ }
+ for(const q of fwRockets){
+  const t=Math.max(0,Math.min(1,(fwTime-q.at)/q.flight)),head=fwRocketPoint(q,t),palette=fireworksPalettes[q.palette];
+  for(let n=6;n>=1;n--){
+   const a=fwRocketPoint(q,t-n*.022),b=fwRocketPoint(q,t-(n-1)*.022);
+   c.strokeStyle=n>3?palette[1]:palette[0];c.globalAlpha=.72*(1-(n-1)/7);c.lineWidth=Math.max(.7,3.2-n*.26)*Math.min(1.4,fwScale);
+   c.beginPath();c.moveTo(...a);c.lineTo(...b);c.stroke();
+  }
+  c.fillStyle="#fff5d3";c.globalAlpha=.98;c.beginPath();c.arc(head[0],head[1],Math.max(1.4,2.1*fwScale),0,Math.PI*2);c.fill();
+ }
+ for(const p of fwParticles){
+  const progress=p.age/p.life,fade=Math.pow(Math.max(0,1-progress),.85),sparkle=.72+.28*Math.sin(p.phase+p.age*(p.kind==="willow"?32:19)),alpha=fade*sparkle;
+  const tx=p.x-p.vx*p.tail,ty=p.y-p.vy*p.tail;
+  c.strokeStyle=p.color;c.globalAlpha=alpha*.17;c.lineWidth=p.width*3.8;
+  c.beginPath();c.moveTo(tx,ty);c.lineTo(p.x,p.y);c.stroke();
+  c.globalAlpha=alpha*.86;c.lineWidth=p.width;
+  c.beginPath();c.moveTo(tx,ty);c.lineTo(p.x,p.y);c.stroke();
+  if(alpha>.42){
+   c.globalAlpha=alpha*.8;c.fillStyle="#fff5d8";c.beginPath();c.arc(p.x,p.y,p.width*.62,0,Math.PI*2);c.fill();
+  }
+ }
+ c.restore();
+}
+function fwStill(){
+ fwParticles=[];fwRockets=[];fwBlooms=[];fwSeed=10524;
+ for(const [x,y,kind,palette,size] of [[.17,.33,"chrysanthemum","ice",.92],[.82,.31,"heart","ruby",.83],[.50,.23,"snowflake","ice",1.05],[.35,.44,"willow","gold",.77],[.67,.43,"willow","gold",.77]])fwBurst({x,y,kind,palette,size});
+ for(let i=0;i<34;i++)fwMove(1/60);
+ fwDraw();
+}
+function fwUi(){
+ const status=support.querySelector(".finale-show-status"),bar=support.querySelector(".finale-show-progress i");
+ if(!status)return;
+ if(bar)bar.style.width=(fwFinished?100:Math.min(100,fwTime/fireworksDuration*100))+"%";
+ const state=fwStatic?"static":fwFinished?"complete":fwPaused?"paused":"playing";
+ fireworkLayer.dataset.state=state;
+ if(status.dataset.state!==state){
+  status.dataset.state=state;status.textContent=fwStatic?"Still celebration · reduced motion":fwFinished?"Thank you, competitors!":fwPaused?"Display paused":"A Christmas celebration in the sky";
+ }
+ showAction.hidden=fwStatic;showAction.textContent=fwFinished?"Replay":fwPaused?"Resume":"Pause";
+ showAction.setAttribute("aria-pressed",String(fwPaused));showAction.setAttribute("aria-label",fwFinished?"Replay fireworks":fwPaused?"Resume fireworks":"Pause fireworks");
+ next.textContent=fwFinished?"Continue ›":"Skip ›";next.setAttribute("aria-label",fwFinished?"Continue ceremony":"Skip fireworks and continue ceremony");
+}
+function fwCancelFrame(){if(fwFrame!==null)cancelAnimationFrame(fwFrame);fwFrame=null;fwLast=0}
+function fwSchedule(){
+ if(fwRunning&&!fwFinished&&!fwPaused&&!document.hidden&&dialog.open&&fwFrame===null)fwFrame=requestAnimationFrame(fwTick);
+}
+function fwTick(now){
+ fwFrame=null;
+ if(!fwRunning||fwFinished||fwPaused||document.hidden||!dialog.open){fwLast=0;return}
+ const dt=fwLast?Math.max(0,Math.min(.12,(now-fwLast)/1000)):0;
+ fwLast=now;fwTime=Math.min(fireworksDuration,fwTime+dt);
+ fwAdvance(dt);fwDraw();
+ if(fwTime-fwUiAt>.10){fwUiAt=fwTime;const bar=support.querySelector(".finale-show-progress i");if(bar)bar.style.width=(100*fwTime/fireworksDuration)+"%";}
+ if(fwTime>=fireworksDuration){
+  fwFinished=true;fwCancelFrame();fwStill();fwUi();return;
+ }
+ fwSchedule();
+}
+function stopFireworks(){
+ fwRunning=false;fwFinished=false;fwPaused=false;fwStatic=false;fwCancelFrame();fwParticles=[];fwRockets=[];fwBlooms=[];
+ delete fireworkLayer.dataset.active;delete fireworkLayer.dataset.state;delete fireworkLayer.dataset.fallback;
+ if(fwCtx){fwCtx.setTransform(fwDpr,0,0,fwDpr,0,0);fwCtx.clearRect(0,0,fwW,fwH)}
+ next.removeAttribute("aria-label");
+}
+function startFireworks(){
+ stopFireworks();fwRunning=true;fireworkLayer.dataset.active="true";fwTime=0;fwCue=0;fwSeed=10524;fwUiAt=-1;
+ fwSize();
+ if(!fwCtx){fwFinished=true;fwStatic=true;fireworkLayer.dataset.fallback="true";fwUi();return}
+ if(fwMotion?.matches){fwFinished=true;fwStatic=true;fwStill();fwUi();return}
+ fwUi();fwSchedule();
+}
+showAction.onclick=()=>{
+ if(!fwRunning||fwStatic)return;
+ if(fwFinished){startFireworks();return}
+ fwPaused=!fwPaused;if(fwPaused)fwCancelFrame();else fwSchedule();fwUi();
+};
+function fireworksVisibility(){if(!fwRunning)return;if(document.hidden)fwCancelFrame();else fwSchedule()}
+function fireworksResize(){if(!fwRunning)return;if(fwSize()){if(fwFinished)fwStill();else fwDraw()}}
+window.addEventListener("resize",fireworksResize);
+if(window.ResizeObserver)new ResizeObserver(fireworksResize).observe(fireworkLayer);
+if(fwMotion?.addEventListener)fwMotion.addEventListener("change",()=>{if(fwRunning)startFireworks()});
+
 function crowdImage(r,i){
  const id=String(r.player_id);
  if(avatarCache.has(id))return avatarCache.get(id);
@@ -198,7 +439,8 @@ function paint(){
  if(!payload||!slides[index])return;
  const s=slides[index],me=payload.me||{},last=index===slides.length-1;
  copy.innerHTML="";support.innerHTML="";
- const popup=s.type==="award"||s.type==="personal";main.classList.toggle("is-popup",popup);
+ const popup=s.type==="award"||s.type==="personal",display=s.type==="fireworks";
+ stopFireworks();main.classList.toggle("is-popup",popup);main.classList.toggle("is-fireworks",display);controls.classList.toggle("is-fireworks",display);showAction.hidden=!display;
  const ranks=slides.slice(0,index+1).filter(x=>x.type==="medal").map(x=>x.rank);
  const revealed=payload.medals.filter(r=>ranks.includes(Number(r.position)));
  const spot=new Set();
@@ -226,6 +468,9 @@ function paint(){
  }else if(s.type==="personal"){
   copy.innerHTML=title("Your Elflympics",me.display_name||"Competitor","Your championship in numbers");
   support.innerHTML='<div class="finale-player">'+portrait(me)+'</div><div class="finale-stats">'+stat(ordinal(me.position),"Final position")+stat(points(me),"Championship points")+stat((me.events_finished||0)+" / 24","Events completed")+stat(me.podiums||0,"Top-three finishes")+stat(me.personal_awards||0,"Personal awards")+'</div>';
+ }else if(s.type==="fireworks"){
+  copy.innerHTML=title("A celebration for every elf","The Grand Finale");
+  support.innerHTML='<div class="finale-show-progress" aria-hidden="true"><i></i></div><span class="finale-show-status" role="status"></span>';
  }else if(s.type==="farewell"){
   copy.innerHTML=title("Elflympics 2026","Merry Christmas!","Thank you for being part of the Elflympics 2026. You made the North Pole a little brighter.");
   support.innerHTML='<p>Until next time, keep the Christmas spirit alive!</p>';
@@ -237,11 +482,13 @@ function paint(){
  track.setAttribute("aria-valuemin","1");track.setAttribute("aria-valuemax",String(slides.length));track.setAttribute("aria-valuenow",String(index+1));track.firstElementChild.style.width=((index+1)/slides.length*100)+"%";
  counter.textContent=(index+1)+" / "+slides.length;back.disabled=index===0;next.textContent=last?"Finish":s.type==="intro"?"Begin ›":"Next ›";
  main.scrollTop=0;
+ if(display)startFireworks();
 }
 function dismiss(){
  if(dialog.open)dialog.close();
 }
 dialog.addEventListener("close",()=>{
+ stopFireworks();main.classList.remove("is-fireworks");controls.classList.remove("is-fireworks");showAction.hidden=true;
  podium.dataset.paused="true";window.ElfPodium?.render(podium,[],false);podium.hidden=true;
  if(owner)autoPausedOwner=owner;
  payload=null;slides=[];owner=null;index=0;crowd.replaceChildren();avatarCache.clear();crowdSignature="";
@@ -289,6 +536,6 @@ function tick(){
  if(dialog.open||Date.now()-lastTry<15000)return;
  if(finalReady()||(previewRequested&&!previewOpened))void openCeremony(false);
 }
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)tick()});
+document.addEventListener("visibilitychange",()=>{fireworksVisibility();if(!document.hidden)tick()});
 window.addEventListener("focus",tick);setInterval(tick,1500);
 })();
