@@ -109,7 +109,7 @@ try{
   await page.locator('.finale-next').waitFor();assert.equal(await page.locator('.finale-next').innerText(),'Resume ceremony');assert.equal(await page.evaluate(()=>window.started.length),0,'no unexpected autoplay after reload');
   await page.locator('.finale-next').click();await step(600);assert.equal(await slider.getAttribute('max'),replay?'96.1':'108.3');
   assert.ok(Number(await slider.inputValue())>=saved.t&&Number(await slider.inputValue())<saved.t+3,'resumes from the saved point');
-  assert.ok(await page.evaluate(()=>window.started.at(-1).offset)>=saved.t-.1,'audio resumes at the same elapsed point');
+  const restoredMusic=await page.evaluate(()=>window.started.find(x=>x.duration>80)?.offset);assert.ok(Number.isFinite(restoredMusic)&&restoredMusic>=saved.t-.1&&restoredMusic<saved.t+3,'music resumes at saved offset; later firework cue must not be mistaken for music');
   await page.locator('.finale-close').click();await page.locator('#elfFinale[open]').waitFor({state:'hidden'});
   assert.equal(await page.evaluate(k=>localStorage.getItem(k),progress),null,'explicit closing clears checkpoint');
   assert.notEqual(await page.locator('.app-shell').evaluate(e=>getComputedStyle(e).display),'none');
