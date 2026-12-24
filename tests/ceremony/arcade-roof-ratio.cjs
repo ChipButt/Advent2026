@@ -1,0 +1,10 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=require('fs');
+(async()=>{const browser=await chromium.launch({headless:true});const page=await browser.newPage({viewport:{width:900,height:1000}});try{
+ const v=fs.readFileSync('assets/village-house/index.html','utf8'),f=v.slice(v.indexOf('function mapArcade(){'),v.indexOf('let lastVillageMapKey=',v.indexOf('function mapArcade(){'))),map=new Function(f+';return mapArcade()')();
+ const variants=[['map','<svg xmlns="http://www.w3.org/2000/svg" width="680" height="820" viewBox="-100 -150 200 170">'+map+'</svg>'],['roadside motion',fs.readFileSync('assets/elflympics-ui/arcade-construction.svg','utf8')],['roadside still',fs.readFileSync('assets/elflympics-ui/arcade-construction-still.svg','utf8')]];
+ let result=[];
+ for(const [name,svg] of variants){await page.setContent(svg);const m=await page.evaluate(()=>{const b=s=>document.querySelector(s).getBoundingClientRect(),r=b('[data-arcade-roof]'),f=b('[data-arcade-facade]'),c=b('[data-controller-body]'),s=b('svg'),mount=b('.roof-controller-mount');return {h:(c.x+c.width/2-r.x)/r.width,v:(r.bottom-(c.y+c.height/2))/r.height,ratio:c.width/f.width,controller:{x:c.x,y:c.y,right:c.right,bottom:c.bottom},svg:{x:s.x,y:s.y,right:s.right,bottom:s.bottom},mountBottom:mount.bottom,eave:r.bottom,facadeY:f.y}});
+ assert.ok(Math.abs(m.h-.5)<.008,name+' x '+JSON.stringify(m));assert.ok(Math.abs(m.v-.75)<.008,name+' y '+JSON.stringify(m));assert.ok(m.controller.x>=m.svg.x-1&&m.controller.right<=m.svg.right+1&&m.controller.y>=m.svg.y-1&&m.controller.bottom<=m.svg.bottom+1,'cropped '+name+JSON.stringify(m));assert.ok(m.mountBottom<=m.eave+3,'mont overlaps eave '+name+JSON.stringify(m));result.push(m);
+ console.log('ROOF_RATIO '+name+' '+JSON.stringify(m));}
+ assert.ok(result.every(m=>Math.abs(m.ratio-result[0].ratio)<.001),JSON.stringify(result));console.log('PASS: controller centered on whole roof, exactly 75% up; same measured controller/facade width ratio, uncropped and mounted within eave in map, animated and static facade.');
+ }finally{await browser.close()}})().catch(e=>{console.error(e);process.exit(1)});
