@@ -595,8 +595,8 @@ function installWorkshopNewspaper(){
   // confirmed competition rules, ceremony features and awards rather than imagined interviews.
   const compactPortrait=compactPaper||((window.visualViewport?.height||window.innerHeight)<=790&&innerWidth>=375&&innerWidth<600);
   const ceremonyContext="The closing ceremony brings the competitors together around the podium for the medal presentation, special awards and each player\'s own Elflympics review. A fireworks display marks the end of the championship, before the unveiling of the village\'s new identity.";
-  const closingReport=[
-   compactPaper?"Christmas Village Hunt closed the first championship on Christmas Eve. The Elflympics will return as an annual event.":"Twenty-four days of official competition concluded with the Christmas Village Hunt on Christmas Eve. The final standings record the results of the winter championship, including the individual event leaderboards. The village can now look back on its first Elflympics as the games become an annual event.",
+  const closingReport=compactPaper?[]:[
+   "Twenty-four days of official competition concluded with the Christmas Village Hunt on Christmas Eve. The final standings record the results of the winter championship, including the individual event leaderboards. The village can now look back on its first Elflympics as the games become an annual event.",
    ...compactPortrait?[]:[ceremonyContext]
   ];
   for(const text of closingReport){
@@ -698,7 +698,7 @@ function installWorkshopNewspaper(){
   function standingsPage(continued=false){
    const page=makePage("standings"),heading=clone(paper.querySelector(".clubhouse-board-heading")),container=el("div","clubhouse-board");
    page.body.append(el("div","editorial-section","SPORT · OFFICIAL RESULTS"));
-   if(!continued){const record=el("p","editorial-deck",compactPaper?"The final table and event leaderboards record all 24 events; Personal Awards are part of the official record.":"The final championship table records the results from all twenty-four events. The individual event leaderboards and Personal Awards also form part of the official record.");record.dataset.updateKey="results";page.body.append(record);}
+   if(!continued){const record=el("p","editorial-deck",compactPaper?"Christmas Village Hunt closed the first championship on Christmas Eve. The Elflympics will return annually. The final table, event leaderboards and Personal Awards form the official record.":"The final championship table records the results from all twenty-four events. The individual event leaderboards and Personal Awards also form part of the official record.");record.dataset.updateKey="results";page.body.append(record);}
    if(continued)heading.querySelector("h3").textContent+=" (continued)";page.body.append(heading,container);
    const t=tableSource?.cloneNode(false),tbody=el("tbody");
    if(t){if(tableSource.tHead)t.append(clone(tableSource.tHead));t.append(tbody);container.append(t);}
