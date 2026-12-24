@@ -515,9 +515,11 @@ function installWorkshopNewspaper(){
   }
   // Substantive follow-up to the actual championship lead. The copy describes
   // confirmed competition rules, ceremony features and awards rather than imagined interviews.
+  const compactPortrait=(window.visualViewport?.height||window.innerHeight)<=790&&innerWidth>=375&&innerWidth<600;
+  const ceremonyContext="The closing ceremony brings the competitors together around the podium for the medal presentation, special awards and each player\'s own Elflympics review. A fireworks display marks the end of the championship, before the unveiling of the village\'s new identity.";
   const closingReport=[
    "Twenty-four days of official competition concluded with the Christmas Village Hunt on Christmas Eve. The final standings record the results of the winter championship, including the individual event leaderboards. The village can now look back on its first Elflympics as the games become an annual event.",
-   "The closing ceremony brings the competitors together around the podium for the medal presentation, special awards and each player's own Elflympics review. A fireworks display marks the end of the championship, before the unveiling of the village's new identity."
+   ...compactPortrait?[]:[ceremonyContext]
   ];
   for(const text of closingReport){
    let p=el("p","news-copy editorial-paragraph");p.textContent=text;sports.copyBody.append(p);
@@ -576,6 +578,7 @@ function installWorkshopNewspaper(){
    ["","The Arcade building stands below the General Store in the village. Tap the building or the Arcade tab to see the construction view. Games are not available there just yet."]
   ],arcadeIllustration);
   const sportsLife=[
+   ...compactPortrait?[ceremonyContext]:[],
    "Your Personal Awards, the final championship table and event leaderboards remain available on Standings. Replay the closing ceremony there at any time; the village introduction is shown only on first viewing.",
    "The podium trophies remain beside the winning elves at their cottages, ready to visit."
   ];
