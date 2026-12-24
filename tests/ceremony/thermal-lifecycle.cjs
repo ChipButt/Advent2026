@@ -1,0 +1,45 @@
+"use strict";
+const fs=require("node:fs");
+const assert=require("node:assert/strict");
+const p=fs.readFileSync("assets/elf-avatar/podium.js","utf8");
+const r=fs.readFileSync("assets/companion-rig/index.html","utf8");
+new Function(p);
+const moduleBody=r.match(/<script type="module">([\s\S]*?)<\/script>/)[1].replace(/^\s*import .*;\s*$/gm,"");
+new Function("return async function(){"+moduleBody+"}");
+const stub=r.match(/const renderer=light2D\?(\{domElement:[\s\S]*?\}):new T.WebGLRenderer/)[1];
+let token=0,queue=new Map(),draws=0;
+const raf=fn=>{queue.set(++token,fn);return token;};
+const caf=id=>queue.delete(id);
+const doc={createElement:()=>({})};
+const render=new Function("document","requestAnimationFrame","cancelAnimationFrame","return "+stub)(doc,raf,caf);
+function runFrames(n){for(let k=0;k<n;k++){const frames=[...queue];queue.clear();for(const [,fn] of frames)fn();}}
+let state={active:true,storeReady:true,catalogue:false,hidden:false,w:240,h:240,garden:false,suspended:false};
+const logic=r.slice(r.indexOf("function shouldRunMainLoop()"),r.indexOf("function mainFrame()"));
+assert.ok(logic.includes("renderer.setAnimationLoop(null)"));
+const fixture=new Function("renderer","state","mainFrame",
+`let gardenCaptureMode=state.garden,pageSuspended=state.suspended,parentSceneActive=state.active,light2D=true,storeReady=state.storeReady,mainLoopRunning=false,frameCarry=0;const document={hidden:state.hidden,body:{classList:{contains:()=>state.catalogue}}},stage={clientWidth:state.w,clientHeight:state.h},clock={start(){},stop(){}};${logic}return {sync:(a={})=>{Object.assign(state,a);gardenCaptureMode=state.garden;pageSuspended=state.suspended;parentSceneActive=state.active;storeReady=state.storeReady;document.hidden=state.hidden;stage.clientWidth=state.w;stage.clientHeight=state.h;syncMainLoop();}}`
+)(render,state,()=>draws++);
+fixture.sync();runFrames(60);assert.equal(draws,60,"visible baseline");assert.equal(queue.size,1);
+fixture.sync({active:false});let before=draws;runFrames(600);assert.equal(draws,before,"inactive no draw");assert.equal(queue.size,0,"inactive no RAF");
+fixture.sync({active:true,catalogue:true});runFrames(600);assert.equal(draws,before,"catalogue no draw");assert.equal(queue.size,0,"catalogue no RAF");
+fixture.sync({catalogue:false});runFrames(60);assert.equal(draws,before+60,"resume full visible frames");assert.equal(queue.size,1);
+fixture.sync({hidden:true});runFrames(600);assert.equal(queue.size,0,"hidden no RAF");
+fixture.sync({hidden:false,w:0});runFrames(600);assert.equal(queue.size,0,"zero stage no RAF");
+fixture.sync({w:240});runFrames(60);assert.equal(queue.size,1,"resize resume");
+fixture.sync({storeReady:false});runFrames(600);assert.equal(queue.size,0,"loading no RAF");
+fixture.sync({storeReady:true});assert.equal(queue.size,1);
+fixture.sync({suspended:true});runFrames(600);assert.equal(queue.size,0,"pagehide no RAF");
+fixture.sync({suspended:false});fixture.sync();assert.equal(queue.size,1,"no duplicated RAF");
+fixture.sync({garden:true});runFrames(600);assert.equal(queue.size,0,"capture rig never runs a live main loop");
+const rel=p.match(/function releaseIdleRig\(\)\{[^\n]+\}/)[0];
+let removals=0,stops=0;
+const release=new Function("rigFrame","stopPetTimer",`let capturePending=false,petRig={},activePets=[{}],rigPromise={},needsCapture=e=>e.pending;${rel}return (pending,rows)=>{capturePending=pending;activePets=rows;releaseIdleRig();return Boolean(petRig)}`)({remove:()=>removals++},()=>stops++);
+assert.equal(release(true,[]),true,"in-flight kept");
+assert.equal(release(false,[{pending:true}]),true,"needed kept");
+assert.equal(release(false,[]),false,"idle removed");
+assert.equal(removals,1);assert.equal(stops,1);
+assert.match(p,/PET_DURATION=6\.7,PET_FRAMES=160/,"native phase and frames preserved");
+assert.match(p,/Math\.max\(384,cell\)/,"native capture size preserved");
+assert.match(p,/finally\{lastCaptureMs=performance\.now\(\)-start/,"full capture cost budget");
+assert.match(p,/Math\.max\(45,Math\.min\(400,Math\.ceil\(lastCaptureMs\*5\)\)\)/,"bounded capture duty cycle");
+console.log("PASS: companion loop visible, suspended, catalogue, loading, hidden, zero-size, pagehide, resume and capture-only; 600 hidden ticks = 0 callbacks. Podium rig releases when idle; native capture unchanged.");
