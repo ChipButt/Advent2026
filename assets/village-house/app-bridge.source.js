@@ -610,7 +610,7 @@ function installWorkshopNewspaper(){
   ];
   addReport("village-sport","Trophies find a home","Champions bring their silverware back to the village.",sportsLife.map(text=>["",text]),trophyIllustration);
   addReport("wardrobe","Commemorative kit for the competitors","Exclusive clothing marks the first championship.",[
-   ["wardrobe","Every elf who took part in an official 2026 Elflympics event receives the commemorative 2026 beanie. The podium finishers, including tied winners, also receive a gold, silver or bronze champion jacket with their place number."],
+   ["wardrobe","Every elf who took part in an official 2026 Elflympics event has earned the commemorative 2026 beanie. The podium finishers have also earned a gold, silver or bronze champion jacket with their place number."],
    ["","The waist-length jackets can be worn over existing clothes. Both kinds of award belong to their recipients and are not sold or available to gift. Open Edit My Elf to find them in your wardrobe."]
   ],wardrobeIllustration);
   const board=paper.querySelector(".clubhouse-board"),tableSource=board?.querySelector("table");
