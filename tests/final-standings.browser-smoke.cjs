@@ -1,0 +1,43 @@
+const fs=require('node:fs'),assert=require('node:assert/strict'),{chromium}=require('playwright');
+const app=fs.readFileSync('app.js','utf8'),css=fs.readFileSync('assets/elf-avatar/podium.css','utf8');
+const clip=(a,b)=>app.slice(app.indexOf(a),app.indexOf(b,app.indexOf(a)+a.length));
+const core=clip('const officialCutoff=','function getGame(');
+const calendar=clip('function calendarOrdinal(','function table(');
+const clock=clip('function refreshFinalCalendarClock()','window.addEventListener("focus",refreshFinalCalendarClock)');
+const news=clip('function renderClubhouseEvent(){','function homeMessage(');
+const gates=[clip('function openEvent(game,day){','// Event 5'),clip('function entryChooseMode(mode){','function entryStart()'),clip('async function launchEntry(s){','function closeRaceHelp()'),clip('function openFrame(game,mode,day=null','let officialStartBusy=false'),clip('async function startOfficial(){','function openEventAgain()')].join('\n');
+const bootstrap=(isolated)=>`
+const conf={isolated:${isolated}},workshop=false, state={session:{user:{id:"synthetic"}},events:Array.from({length:24},(_,i)=>({day:i+1,is_published:true,game_key:'game-'+(i+1),testing_unlocked:false})),selected:{day:24,mode:'official',game:{key:'game-24'}}}, earlyAccessDays=new Set(),earlyAccessOwner=null;
+const $=id=>document.getElementById(id);let calendarRevision="",eventScheduleStatus="ready",homeBoardLast=0,clubhouseDay=24,homeBoardVersion=0,homeBoardBusy=false,homeUnchanged=0,homeBoardSignature="",raceHelp=null,now=Date.parse('2026-12-24T23:59:59Z');
+Date.now=()=>now;const today=()=>new Date(now).toISOString().slice(0,10);
+const toast=s=>window.lastToast=s,clean=String,icon=n=>n,eventGlyph=d=>'<span>'+d+'</span>',gameForEvent=d=>({name:'Event '+d,key:'game-'+d}),isOpen=d=>true,isPublicOpen=d=>true,hasEarlyAccess=d=>false,showBoard=()=>{},moderationLocked=()=>false,homeLiveStatus=()=>{},refreshHomeBoards=()=>{},renderChampionshipPodium=()=>{},renderStandings=()=>{},show=()=>{},eventAttemptNotice=()=>[],showEventNotice=()=>{},clubhouseSelection=()=>({day:24,before:false,after:today()>'2026-12-24'}),renderClubhouseNews=(host,d,g,available,label)=>{host.innerHTML='<button></button>';let b=host.firstChild;b.disabled=!available;b.textContent=label;return b;};
+`;
+(async()=>{fs.mkdirSync('final-standings-artifacts',{recursive:true});const browser=await chromium.launch({headless:true,args:['--no-sandbox','--disable-dev-shm-usage']});
+for(const [width,height] of [[320,700],[390,844],[1280,900]]){
+ const page=await browser.newPage({viewport:{width,height},reducedMotion:'reduce'});const errors=[];page.on('pageerror',e=>errors.push(e.message));
+ await page.route('**/*',async route=>{const url=new URL(route.request().url());if(!['advent2026.chipinworks.co.uk','elflympics-workshop-2026.pages.dev'].includes(url.hostname))return route.abort();return route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><section id="homeView"><div class="content"><span id="clubhouseDate"></span><span id="todayKicker"></span><div id="todayEvent"></div></div></section><section id="eventsView"><div class="page-banner"><p></p></div><div class="content"><div id="allEvents"></div></div></section><div id="howDialog"><p></p></div><section id="standingsView"><div class="content"><div id="leaderboardEvents"></div><section id="championshipPodium" class="elf-podium"></section></div></section><dialog id="eventDialog"></dialog><button id="officialButton"></button><button id="startEventButton"></button><div id="todayLeaderboard"></div>'})});
+ await page.goto('https://advent2026.chipinworks.co.uk/');
+ await page.addScriptTag({content:bootstrap(false)+core+calendar+clock+news+gates+'\nwindow.test={clock:ms=>{now=Date.parse(ms);refreshFinalCalendarClock()},phase:()=>[finalEventGuard("official"),finalEventGuard("practice"),finalEventsLocked()],guards:async()=>{openEvent({key:"game-24"},24);entryChooseMode("practice");await launchEntry(state.selected);openFrame({key:"game-24"},"practice",24);await startOfficial();return lastToast}};renderCalendar();'});
+ for(const [stamp,phase] of [['2026-12-24T23:59:59Z',[true,true,false]],['2026-12-25T00:00:00Z',[false,true,false]],['2026-12-25T00:29:59Z',[false,true,false]],['2026-12-25T00:30:00Z',[false,false,true]]]){
+ const actual=await page.evaluate(stamp=>{test.clock(stamp);return{phase:test.phase(),count:document.querySelectorAll('#allEvents button').length,locked:document.querySelectorAll('#allEvents button:disabled').length,leaderboards:document.querySelectorAll('#leaderboardEvents button:not(:disabled)').length,home:document.querySelector('#todayEvent button').disabled}},stamp);
+ assert.deepEqual(actual.phase,phase);assert.equal(actual.count,24);assert.equal(actual.locked,phase[2]?24:0);assert.equal(actual.leaderboards,24);assert.equal(actual.home,phase[2]);console.log(width,stamp,JSON.stringify(actual));
+ }
+ assert.match(await page.evaluate(()=>test.guards()),/locked/i);assert.equal(await page.evaluate(()=>ElfFinalStandingsPreview()),false);
+ await page.addStyleTag({content:'body{margin:0;padding:12px;box-sizing:border-box;max-width:680px;margin:auto}*{box-sizing:border-box}#homeView,#eventsView,#leaderboardEvents{display:none}'+css});
+ await page.addScriptTag({path:'assets/elf-avatar/team-flag.js'});await page.addScriptTag({path:'assets/elf-avatar/renderer.js'});await page.addScriptTag({path:'assets/elf-avatar/podium.js'});
+ const geometry=await page.evaluate(()=>{let host=document.querySelector('#championshipPodium');ElfPodium.render(host,[],true,null,null,false);const pre=host.querySelectorAll('.elf-final-trophy').length;ElfPodium.render(host,[],true,null,null,true);const figures=[...host.querySelectorAll('.elf-podium-figure')].map(f=>{let a=f.querySelector('.podium-elf-svg').getBoundingClientRect(),t=f.querySelector('.elf-final-trophy').getBoundingClientRect(),r=f.getBoundingClientRect();return {rank:f.closest('[data-rank]').dataset.rank,gap:t.x-a.right,trophyWidth:t.width,trophyBottom:t.bottom,figureBottom:r.bottom,title:f.querySelector('.elf-final-trophy').getAttribute('aria-label')}});return{pre,figures,overflow:document.documentElement.scrollWidth>innerWidth}});
+ assert.equal(geometry.pre,0);assert.equal(geometry.figures.length,3);assert.equal(geometry.overflow,false);for(const f of geometry.figures){assert.ok(f.trophyWidth>=15);assert.ok(f.gap>=-4);assert.ok(f.trophyBottom<=f.figureBottom+1);assert.match(f.title,/trophy on a podium/);}console.log('geometry',width,JSON.stringify(geometry));await page.locator('#championshipPodium').screenshot({path:'final-standings-artifacts/podium-'+width+'.png'});
+ const pet=await page.evaluate(()=>{const host=document.querySelector('#championshipPodium');let rows=ElfPodium.previewRows();ElfPodium.render(host,rows,false,null,()=>({species:'polar',name:'Polar',appearance:{size:'giant'}}),true);return [...host.querySelectorAll('.elf-podium-figure')].map(f=>{const r=f.querySelector('.elf-podium-companion').getBoundingClientRect(),t=f.querySelector('.elf-final-trophy').getBoundingClientRect();return{gap:t.x-r.right}})});
+ assert.ok(pet.every(p=>p.gap>0),JSON.stringify(pet));assert.equal(errors.length,0,errors.join("\n"));await page.close();
+ }
+ const page=await browser.newPage();await page.route('**/*',route=>route.fulfill({status:200,contentType:'text/html',body:'<section id="homeView"><div class="content"></div></section><section id="eventsView"><div class="page-banner"><p></p></div><div class="content"></div><div id="allEvents"></div></section><section id="standingsView"><div class="content"></div><div id="leaderboardEvents"></div></section><div id="howDialog"><p></p></div>'}));await page.goto('https://elflympics-workshop-2026.pages.dev/');
+ await page.addScriptTag({content:bootstrap(true)+core+'\nfunction renderCalendar(){};window.previewLocked=()=>finalEventsLocked();'});
+ assert.equal(await page.evaluate(()=>previewLocked()),false);
+ assert.equal(await page.evaluate(()=>ElfFinalStandingsPreview()),true);
+ assert.equal(await page.evaluate(()=>previewLocked()),true);
+ assert.equal(await page.locator('.final-standings-preview-exit').count(),3);
+ await page.locator('#standingsView .final-standings-preview-exit').click();
+ assert.equal(await page.evaluate(()=>previewLocked()),false);
+ assert.equal(await page.locator('.final-standings-preview-exit').count(),0);
+ await browser.close();console.log('Isolated workshop preview entry and exit passed');
+})().catch(e=>{console.error(e);process.exit(1)});
