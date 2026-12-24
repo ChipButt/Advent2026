@@ -11,7 +11,7 @@ try{
  const fixture=(mode)=>{const head='<!doctype html><html class="elf-w3 elf-frost-ui elfington-world"><head><meta name="viewport" content="width=device-width,initial-scale=1">'+css+'</head><body>';
  if(mode==='proof')return head+'<style>body{margin:0;background:#eae5da;padding:24px;font-family:Arial}.hero-proof{position:relative;background-size:cover;width:1200px;height:240px;margin:12px 0;overflow:hidden;border-bottom:2px solid #b49a63;color:#fff4dc}.hero-proof h1{position:absolute;left:38px;top:82px;font:700 44px Fredoka,system-ui,sans-serif;text-shadow:0 1px 3px #12232c}</style>'+names.map((n,i)=>'<div class="hero-proof" style="background-image:url(/assets/elfington/hero-'+n+'.svg);background-color:'+shades[i]+'"><h1>'+titles[i]+'</h1></div>').join('')+'</body></html>';
  const rootBanner=(id,txt,cls='page-banner')=>'<section class="view" id="'+id+'" hidden><div class="'+cls+'"><span class="kicker workshop-hero-kicker">North Pole Winter Championship</span><h1>'+txt+'</h1><p class="workshop-hero-date">Thursday, 24 December 2026</p></div></section>';
- const villageBanner=(n,txt)=>'<div class="village-hero" data-hero="'+n+'" hidden><div class="titlebar"><h1>'+txt+'</h1><p class="workshop-hero-date">Thursday, 24 December 2026</p></div></div>';
+ const villageBanner=(n,txt)=>'<div class="village-hero" data-hero="'+n+'" hidden><div class="titlebar"><div class="village-title"><h1>'+txt+'</h1><p class="workshop-hero-date">Thursday, 24 December 2026</p></div></div></div>';
  if(mode==='native-village'){
  const html=fs.readFileSync('assets/village-house/index.html','utf8');
  const villageCSS=Array.from(html.matchAll(/<style>([\s\S]*?)<\/style>/g),m=>m[1]).join('\n');
