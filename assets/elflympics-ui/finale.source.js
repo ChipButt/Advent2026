@@ -771,12 +771,12 @@ function renderCrowd(revealed,spot){
   // Pack a standing crowd, not rigid rows. Use a deterministic best-candidate
   // scatter in perspective: farther elves are smaller and stand higher.
   // Compare head ellipses and foot positions to avoid stacking faces.
-  const logicalW=Math.max(320,Math.ceil(count/3)*47+22),logicalH=176,positions=[];
+  const logicalW=count<=25?320:Math.max(320,Math.ceil(count/3)*58+22),logicalH=176,positions=[];
   crowd.style.setProperty("--crowd-width",logicalW+"px");
   let seed=2166136261;for(const r of rows)for(const ch of String(r.player_id)){seed^=ch.charCodeAt(0);seed=Math.imul(seed,16777619)}
   const noise=()=>{seed=(Math.imul(seed,1664525)+1013904223)|0;return (seed>>>0)/4294967296};
   const candidate=(x,depth,sizeNoise=0)=>{
-   const height=Math.max(.50,Math.min(.87,.83-.31*depth+sizeNoise)),bottom=.015+.48*depth,faceY=1-bottom-height*.71;
+   const height=Math.max(.40,Math.min(.69,.64-.205*depth+sizeNoise)),bottom=.015+.43*depth,faceY=1-bottom-height*.71;
    return {x,depth,height,bottom,faceY};
   };
   if(me)positions.push({...candidate(.50,.08,.025),r:me});
@@ -787,9 +787,9 @@ function renderCrowd(revealed,spot){
     let min=Infinity;
     for(const o of positions){
      const dx=(q.x-o.x)*logicalW,dy=(q.faceY-o.faceY)*logicalH;
-     const faceW=12+(q.height+o.height)*9,faceH=9+(q.height+o.height)*10;
+     const faceW=15+(q.height+o.height)*12,faceH=10+(q.height+o.height)*13;
      const heads=Math.hypot(dx/faceW,dy/faceH);
-     const feet=Math.hypot(dx/34,(q.bottom-o.bottom)*logicalH/24);
+     const feet=Math.hypot(dx/30,(q.bottom-o.bottom)*logicalH/22);
      min=Math.min(min,heads,feet*1.14);
     }
     const score=positions.length?min+noise()*.025:1-Math.abs(q.x-.5)+noise()*.025;
