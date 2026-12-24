@@ -54,6 +54,72 @@ function installVillage(){
  const originalSnowArtworkRefresh=snowPreviewRefreshArtwork;snowPreviewRefreshArtwork=function(...args){const result=originalSnowArtworkRefresh.apply(this,args);villageNav("sync-snow");return result;};
  function suspendVillage(){cottageHero.hidden=true;frame?.contentWindow?.postMessage({type:"elf-village-visibility",active:false},location.origin);if(state.view==="village")villageNav(activeVillageTab==="home"?"cottage":"map");document.body.classList.remove("village-main");host.hidden=true;}
  const standingsMenu=installWorkshopStandings(),newspaper=installWorkshopNewspaper();
+ // Post-ceremony special edition: one announcement per competitor on this device.
+ // The paper always remains available from the real garden noticeboard.
+ const transitionNewsStyle=document.createElement("style");transitionNewsStyle.textContent="/* A genuine paper announcement, always landing on the cottage's actual destination. */\n#elfingtonTransitionNews{position:fixed!important;inset:0!important;margin:0!important;padding:0!important;width:100vw!important;max-width:none!important;height:100dvh!important;max-height:none!important;overflow:hidden!important;background:transparent!important;border:0!important;box-shadow:none!important;align-items:center;justify-content:center}\n#elfingtonTransitionNews[open]{display:flex!important}\n#elfingtonTransitionNews::backdrop{background:#152c2ac2;transition:background .6s ease}\n#elfingtonTransitionNews.flying::backdrop{background:transparent}\n#elfingtonTransitionNews .transition-paper{box-sizing:border-box;position:relative;width:min(84vw,326px);max-height:88dvh;background:repeating-linear-gradient(0deg,#705f3d06 0 1px,transparent 1px 4px),linear-gradient(120deg,#fff9e9,#eee1c6);border:1px solid #b5a287;color:#30281e;padding:14px 15px 13px;text-align:center;font:400 15px/1.3 Georgia,serif;box-shadow:3px 4px 0 #c1af8e,5px 6px 0 #f3ead5,8px 14px 23px #0e292a66;transform-origin:center}\n#elfingtonTransitionNews .transition-news-edition{display:flex;justify-content:space-between;gap:4px;border-top:3px double #827253;padding-top:6px;font:bold 9px/1.2 Georgia,serif;letter-spacing:.06em;color:#8a292f}\n#elfingtonTransitionNews .transition-news-name{font:900 clamp(23px,7.5vw,34px)/1 Georgia,serif;letter-spacing:-1.5px;margin:8px 0 9px}\n#elfingtonTransitionNews .transition-news-rule{font:bold 9px Georgia,serif;letter-spacing:.05em;border-top:1px solid #827253;border-bottom:1px solid #827253;padding:5px 0;color:#614f3c}\n#elfingtonTransitionNews h2{font:900 clamp(25px,8vw,38px)/.99 Georgia,serif;text-transform:uppercase;letter-spacing:-1px;color:#30281e;margin:12px 0 10px}\n#elfingtonTransitionNews .transition-news-illustration{border-block:1px solid #ad9b7b;padding:8px 0;background:#d8cfb333}\n#elfingtonTransitionNews img{width:min(78%,210px);height:auto;display:block;margin:auto}\n#elfingtonTransitionNews p{font:400 14px/1.35 Georgia,serif;color:#30281e;margin:10px 0}\n#elfingtonTransitionNews .transition-news-ok{display:block;margin:auto;min-height:36px;border:1px solid #917854;background:#f8edcf;color:#382d23;border-radius:4px;padding:6px 24px;box-shadow:none;font:700 14px Fredoka,system-ui,sans-serif}\n#elfingtonTransitionNews.flying .transition-news-ok{visibility:hidden}\n#workshopNewspaper .elfington-key-updates{margin:9px 0 20px;padding:12px 11px 11px;border-block:3px double #a78e70;background:#e9ddc23b;text-align:left;color:#29231e}\n#workshopNewspaper .elfington-key-updates .news-action-label{display:block;font:700 10px Georgia,serif;letter-spacing:.06em;color:#8a292f}\n#workshopNewspaper .elfington-key-updates h3{font:900 23px/1.1 Georgia,serif;color:#29231e;margin:7px 0 10px}\n#workshopNewspaper .elfington-key-updates ul{margin:0;padding-left:17px;display:grid;gap:9px;font:400 14px/1.4 Georgia,serif}\n#workshopNewspaper .elfington-key-updates li::marker{color:#8a292f}\n#workshopNewspaper .news-help-note{border-top:1px solid #b5a287;color:#514635;margin:10px 0 0;padding-top:8px;font:italic 13px/1.35 Georgia,serif}\n";document.head.append(transitionNewsStyle);
+ const transitionNewsKey=id=>"elfington-special-edition-v1:"+id;
+ const transitionNewsSeen=new Set();
+ let transitionNewsDialog=null,transitionNewsTimer=0,transitionNewsOwner=null,transitionNewsFlying=false;
+ function transitionSeen(id){try{return transitionNewsSeen.has(id)||localStorage.getItem(transitionNewsKey(id))==="1"}catch{return transitionNewsSeen.has(id)}}
+ function markTransitionSeen(id){transitionNewsSeen.add(id);try{localStorage.setItem(transitionNewsKey(id),"1")}catch{}}
+ window.ElfResetTransitionNews=id=>{if(!isolatedFinalPreview||!id)return;transitionNewsSeen.delete(id);try{localStorage.removeItem(transitionNewsKey(id))}catch{}};
+ function transitionTarget(){
+  if(activeVillageTab==="home"&&state.view==="village"&&!host.hidden&&!cottageHero.hidden&&frame){
+   try{const node=frame.contentDocument.querySelector('#garden [data-zone="newspaper"]');const r=node?.getBoundingClientRect(),f=frame.getBoundingClientRect();
+    if(r&&r.width>0&&r.height>0&&node.getClientRects().length&&r.bottom>0&&r.top<frame.clientHeight){
+     const sx=f.width/(frame.clientWidth||f.width),sy=f.height/(frame.clientHeight||f.height);
+     return {x:f.left+(r.left+r.width/2)*sx,y:f.top+(r.top+r.height/2)*sy,w:Math.max(18,r.width*sx*.7),kind:"noticeboard"};
+    }
+   }catch{}
+   return null;
+  }
+  const navButton=nav.querySelector('[data-nav="home"]'),r=navButton?.getBoundingClientRect();
+  return r&&r.width>0?{x:r.left+r.width/2,y:r.top+r.height/2,w:Math.min(32,r.width*.45),kind:"cottage-tab"}:null;
+ }
+ function openTransitionPaper(){
+  const id=state.session?.user?.id;
+  if(!elfingtonWorldActive()||!winterCurrent(id)||document.querySelector('dialog[open]'))return;
+  show("home");if(state.view==="village"&&activeVillageTab==="home")newspaper?.open();
+ }
+ window.ElfOpenTransitionNewspaper=openTransitionPaper;
+ function transitionSafe(id){
+  if(!id||!elfingtonWorldActive()||!winterCurrent(id)||!introCompleteFor(state.session.user)||document.hidden||state.race||awardPlaying||eventRewardVisual||dailyGiftVisual||updateJourneyPreview||officialStartBusy||pendingOfficialSaves||winterShotBusy||finaleExclusive()||!eventRewardMain()||document.querySelector("dialog[open]")||document.querySelector("#elfGuidePanel:not([hidden])"))return false;
+  // Wait until the player has actually finished the closing ceremony, not merely the date cutoff.
+  try{const key=(isolatedFinalPreview?"elflympics-workshop-final-ceremony-v1:":"elflympics-final-ceremony-v1:")+id;if(localStorage.getItem(key)!=="complete")return false}catch{return false}
+  if(state.view==="village"&&frame&&!host.hidden){try{if(frame.contentWindow?.ElfVillageUpdateSafe?.()!==true)return false}catch{return false}}
+  return !!transitionTarget();
+ }
+ function finishTransitionNews(){
+  if(!transitionNewsDialog?.open||transitionNewsFlying)return;
+  clearTimeout(transitionNewsTimer);transitionNewsFlying=true;
+  const id=transitionNewsOwner,d=transitionNewsDialog,paper=d.querySelector(".transition-paper"),target=transitionTarget();
+  if(!winterCurrent(id)||!elfingtonWorldActive()){d.close();return}
+  const r=paper.getBoundingClientRect(),reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  d.classList.add("flying");d.dataset.destination=target?.kind||"none";
+  const anim=paper.animate(target&&!reduced?[{transform:"none",opacity:1},{transform:`translate(${target.x-(r.left+r.width/2)}px,${target.y-(r.top+r.height/2)}px) scale(${target.w/r.width}) rotate(-8deg)`,opacity:.25}]:[{opacity:1},{opacity:0}],{duration:reduced?160:800,easing:"cubic-bezier(.3,.08,.25,1)",fill:"forwards"});
+  const done=()=>{if(d.open&&transitionNewsOwner===id){if(winterCurrent(id)&&elfingtonWorldActive())markTransitionSeen(id);d.close()}};
+  anim.finished.then(done,done);
+ }
+ function maybeTransitionNews(){
+  const id=state.session?.user?.id;
+  if(transitionNewsDialog?.open){if(!winterCurrent(transitionNewsOwner)||!elfingtonWorldActive())transitionNewsDialog.close();return}
+  if(!id||transitionSeen(id)||!transitionSafe(id))return;
+  if(!transitionNewsDialog){
+   const d=document.createElement("dialog");d.id="elfingtonTransitionNews";d.setAttribute("aria-labelledby","transitionNewsHeadline");d.innerHTML='<article class="transition-paper"><div class="transition-news-edition"><span>CHRISTMAS DAY</span><span>SPECIAL EDITION</span></div><div class="transition-news-name">The Elflympics Times</div><div class="transition-news-rule">25 DECEMBER 2026 · NO. 25</div><h2 id="transitionNewsHeadline">A new chapter<br>for Elfington</h2><div class="transition-news-illustration"><img src="./assets/elfington/wordmark.svg" alt="" aria-hidden="true"></div><p>What’s changed? Read the special edition on your cottage noticeboard.</p><button class="transition-news-ok" type="button">Got it</button></article>';
+   document.body.append(d);d.querySelector("button").onclick=finishTransitionNews;
+   d.addEventListener("cancel",e=>{e.preventDefault();finishTransitionNews()});d.addEventListener("close",()=>{clearTimeout(transitionNewsTimer);transitionNewsOwner=null;transitionNewsFlying=false;d.classList.remove("flying");delete d.dataset.destination;d.querySelector(".transition-paper").getAnimations().forEach(a=>a.cancel())});
+   transitionNewsDialog=d;
+  }
+  transitionNewsOwner=id;transitionNewsFlying=false;const d=transitionNewsDialog;d.showModal();
+  const paper=d.querySelector(".transition-paper"),reduced=window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+  paper.animate(reduced?[{opacity:0},{opacity:1}]:[{transform:"rotate(-360deg) scale(.08)",opacity:0},{transform:"rotate(12deg) scale(1.045)",opacity:1,offset:.79},{transform:"rotate(0deg) scale(1)",opacity:1}],{duration:reduced?160:1050,easing:"cubic-bezier(.2,.75,.3,1)"});
+  transitionNewsTimer=setTimeout(finishTransitionNews,6200);
+ }
+ // Low-frequency check only; never interrupts an event, dialogue, ceremony, or editor.
+ setInterval(maybeTransitionNews,1800);
+ document.addEventListener("close",()=>setTimeout(maybeTransitionNews,300),true);
+ window.addEventListener("focus",maybeTransitionNews);
+
  homeVisible=function(){return !!document.querySelector("#workshopNewspaper[open]")&&!document.hidden;};
  document.querySelector("#homeView .clubhouse-overall")?.setAttribute("hidden","");
  const cottageStyle=document.createElement("style");cottageStyle.textContent="#homeView .clubhouse-content{display:none!important}#profileView #editElfAvatar{display:none!important}";document.head.append(cottageStyle);

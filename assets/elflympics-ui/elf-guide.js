@@ -99,7 +99,7 @@ const avatarBody=[avatarBack(),a('Open Body to customise your elf’s proportion
 const avatarClothes=[avatarBack(),a('Open Clothing. Tops, bottoms, full outfits, footwear and hats are here.','#tabs [data-group="wardrobe"]'),a('Open Tops.','#tabs [data-section="tops"]'),a('Choose a top from your available wardrobe.','#choices .choice:not(.selected)'),a('Open Hats to browse your headwear.','#tabs [data-section="hats"]')];
 const avatarAccessories=[avatarBack(),a('Open Accessories for eyewear, jewellery and held items.','#tabs [data-group="accessories"]'),a('Open Eyewear.','#tabs [data-section="eyewear"]'),a('Choose a pair of glasses or None.','#choices .choice:not(.selected)'),a('Open Jewellery to browse earrings.','#tabs [data-section="earrings"]'),a('Open Held items to browse the items your elf can carry.','#tabs [data-section="held"]')];
 const avatarBackdrop=[avatarBack(),a('Open Backdrop.','#tabs [data-group="backdrop"]'),a('Choose Backdrop to browse scenes for your elf.','#tabs [data-cat="bg"]'),a('Choose a backdrop.','#choices .choice:not(.selected)')];
-const avatarFinish=()=>done('Your changes save automatically in Workshop. You can use Randomise or Reset, return to My Cottage, or visit the General Store for more clothing.');
+const avatarFinish=()=>done('Your changes save automatically. You can use Randomise or Reset, return to My Cottage, or visit the General Store for more clothing.');
 const avatarSteps=[...avatarFace,...avatarHair,...avatarBody,...avatarClothes,...avatarAccessories,...avatarBackdrop,avatarBack(),avatarFinish()];
 const itemBasketSteps=[
  v('Choose Add to basket. This does not spend your snowballs.','#villageContent .retail-detail button','Add to basket',{skipIf:()=>!![...(villageDoc()?.querySelectorAll('#villageContent .retail-detail button')||[])].find(e=>norm(e.textContent)==='in basket'),unavailable:'This item is already owned or cannot be added to the basket. Choose another item.'}),
@@ -149,12 +149,28 @@ function positionPanel(r){const ctx=context();const topBar=ctx.host===event?q('.
 function reposition(){raf=0;if(!current||!visible(highlight)){ring.hidden=true;positionPanel(null);return;}const r=targetRect(highlight);if(!r||r.y+r.h<0||r.y>innerHeight){ring.hidden=true;positionPanel(null);return;}positionPanel(r);ring.hidden=false;Object.assign(ring.style,{left:Math.max(0,r.x-3)+'px',top:Math.max(0,r.y-3)+'px',width:Math.min(innerWidth-Math.max(0,r.x-3),r.w+6)+'px',height:Math.min(innerHeight-Math.max(0,r.y-3),r.h+6)+'px'});}
 function watch(e){highlight=e;const schedule=()=>{if(!raf)raf=requestAnimationFrame(reposition);};const wins=new Set([window,e.ownerDocument.defaultView]);for(const w of wins){w.addEventListener('resize',schedule);w.addEventListener('scroll',schedule,true);cleanup.push(()=>{w.removeEventListener('resize',schedule);w.removeEventListener('scroll',schedule,true);});}e.scrollIntoView({block:'nearest',inline:'nearest'});positionPanel(targetRect(e));schedule();}
 
+function postCeremonyChoices(key){
+ const existing=routes[key]||routes.home;
+ if(!document.documentElement.classList.contains("elfington-world"))return existing;
+ const newspaper=route("What’s changed in Elfington?",[nav("home","Tap My Cottage to find the latest Elflympics Times."),v("Tap the noticeboard in your garden to read the special edition.","#garden [data-zone=newspaper]"),done("The latest Elflympics Times explains the key updates. Your previous progress is safe.")]);
+ const ticket=route("How do Tickets work?",[done("Your old snowball wallet is now purple Tickets, one for one. Redeem Tickets for purchases at the General Store and Adoption Center. Arcade games will award Tickets when they open.")]);
+ const ammo=route("Buy more snowballs",[done("Tap the snowball in the top banner, choose a quantity and confirm. Each snowball costs one Ticket. They are stored separately and used for throws.")]);
+ const arcade=route("When can I play games?",[done("The Arcade has replaced Events and is under construction. Games will return for fun and Tickets. A future featured weekly game will award snowballs.")]);
+ const history=route("Replay the closing ceremony",[nav("standings","Tap Standings in the bottom navigation."),done("Choose Replay The 2026 Elflympics Closing Ceremony. Your original results and awards are unchanged.")]);
+ if(key==="events")return [arcade,ticket,ammo,newspaper];
+ if(key==="home")return [newspaper,ticket,ammo,arcade,...existing.filter(x=>!x.label.includes("practise"))];
+ if(key==="cottage")return [newspaper,ticket,ammo,...existing];
+ if(key==="standings")return [history,newspaper,...existing];
+ if(key==="snow"||key==="visitor"||key==="snowball")return [ammo,...existing];
+ if(["village","profile","shop","catalogue","shopitem","basket","adoption"].includes(key))return [newspaper,ticket,...existing];
+ return existing;
+}
 function menu(){
- clearStep();const ctx=context(),choices=routes[ctx.key]||routes.home;current={ctx,index:-1};mount(ctx);
+ clearStep();const ctx=context(),choices=postCeremonyChoices(ctx.key);current={ctx,index:-1};mount(ctx);
  say('What would you like me to show you?',ctx.key);
  for(const item of choices)button(item.label,()=>{current={route:item,index:-1};step(0);});
  if(ctx.key==='event'&&trainingReady())button('Play tutorial',startTraining);
- if(ctx.key==='home'&&$('heroHow'))button('Replay introduction',()=>{dismiss(false);$('heroHow').click();});
+ if(ctx.key==='home'&&!document.documentElement.classList.contains('elfington-world')&&$('heroHow'))button('Replay introduction',()=>{dismiss(false);$('heroHow').click();});
 }
 function step(i){
  clearStep();const run=current;if(!run?.route)return;

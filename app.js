@@ -1279,7 +1279,7 @@ function finalPreviewActive(){
 function repaintFinalPreview(){window.ElfCottageMedalsChanged?.();calendarRevision="";renderCalendar();renderStandings();}
 window.ElfSetFinalPreviewMedals=rows=>{if(!isolatedFinalPreview||!state.session?.user?.id)return false;finalPreviewActive();finalPreviewMedals=previewMedalRows(rows);return true;};
 window.ElfFinalStandingsPreview=()=>{if(!isolatedFinalPreview||!state.session?.user?.id)return false;finalPreviewActive();finalStandingsPreview=true;try{localStorage.setItem(previewWorldKey(finalPreviewMedalsOwner),JSON.stringify({v:2,medals:finalPreviewMedals}))}catch{};repaintFinalPreview();return true;};
-window.ElfResetFinalStandingsPreview=()=>{if(!isolatedFinalPreview||!state.session?.user?.id)return false;finalPreviewActive();try{localStorage.removeItem(previewWorldKey(finalPreviewMedalsOwner))}catch{};finalStandingsPreview=false;finalPreviewMedals=[];repaintFinalPreview();return true;};
+window.ElfResetFinalStandingsPreview=()=>{if(!isolatedFinalPreview||!state.session?.user?.id)return false;finalPreviewActive();try{localStorage.removeItem(previewWorldKey(finalPreviewMedalsOwner))}catch{};finalStandingsPreview=false;finalPreviewMedals=[];window.ElfResetTransitionNews?.(finalPreviewMedalsOwner);repaintFinalPreview();return true;};
 function getGame(key){return games.find(g=>g.key===key);}
 function clean(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
 
@@ -1625,16 +1625,24 @@ function finalNewspaperCopy(rows){
  if(bronze.length)lead.push(formatNewspaperNames(bronze)+(bronze.length===1?" secures":" secure")+" bronze");
  return {headline:gold.length?"THE CHAMPIONS ARE CROWNED":"THE GAMES DRAW TO A CLOSE",standfirst:gold.length?"Final honours as the North Pole celebrates its 2026 winter champions.":"The final results of the North Pole Winter Championship are in.",lead:(lead.length?lead.join("; ")+". ":"")+"After twenty-four days of winter competition, the Sports Desk salutes every elf who took part, from the first practice run to the final official attempt."};
 }
+const elfingtonKeyUpdates=[
+ ["Elfington is here","Our village is now a year-round home. Your elf, cottage, companion, purchases and awards remain yours."],
+ ["Tickets replace the old currency","Your existing snowball wallet has become purple Tickets, one for one. Spend Tickets at the General Store and Adoption Center."],
+ ["Snowballs have their own supply","Tap the snowball in the top banner to buy more: one Ticket buys one snowball. Each throw uses one snowball, not a Ticket."],
+ ["The Arcade is coming","The Events tab has become The Arcade. Games are under construction; when they open, play for Tickets and look out for a weekly game that awards snowballs."],
+ ["The 2026 results are preserved","Standings holds the final championship, event leaderboards and Personal Awards. Replay the closing ceremony there whenever you like."]
+];
+function renderTransitionNews(){return '<section class="elfington-key-updates" aria-labelledby="elfingtonNewsUpdates"><div class="news-action-label">SPECIAL REPORT · VILLAGE LIFE</div><h3 id="elfingtonNewsUpdates">What’s changed?</h3><ul>'+elfingtonKeyUpdates.map(([label,body])=>'<li><strong>'+clean(label)+'</strong><br>'+clean(body)+'</li>').join('')+'</ul><p class="news-help-note">Need a hand? Tap the ? in the top banner for help wherever you are.</p></section>';}
 function renderFinalClubhouseNews(){
  const paper=$("todayEvent").closest(".clubhouse-today"),host=$("todayEvent"),board=$("todayLeaderboard"),rows=finalNewspaperWinners(),copy=finalNewspaperCopy(rows);
  if(paper.dataset.finalEdition!=="true"){homeBoardVersion++;homeBoardBusy=false;homeBoardSignature="";homeBoardLast=0;}
  paper.dataset.finalEdition="true";
- $("todayKicker").textContent="CHRISTMAS DAY · CHAMPIONSHIP FINALE";$("todayHeading").textContent=copy.headline;scheduleClubhouseHeadline();
- $("bulletinStandfirst").textContent=copy.standfirst;$("bulletinDate").textContent="25 December 2026";$("bulletinDate").dateTime="2026-12-25";
- $("bulletinIssue").textContent="No. 25 · Final edition";
+ const newWorld=elfingtonWorldActive();$("todayKicker").textContent="CHRISTMAS DAY · CHAMPIONSHIP FINALE";$("todayHeading").textContent=newWorld?"A NEW CHAPTER FOR ELFINGTON":copy.headline;scheduleClubhouseHeadline();
+ $("bulletinStandfirst").textContent=newWorld?"The champions are celebrated as village life enters a new chapter.":copy.standfirst;$("bulletinDate").textContent="25 December 2026";$("bulletinDate").dateTime="2026-12-25";
+ $("bulletinIssue").textContent=newWorld?"No. 25 · Special edition":"No. 25 · Final edition";
  host.classList.add("news-story");
  const art='<svg viewBox="0 0 100 100" role="img" aria-label="Championship cup"><g fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M28 14H72V39Q71 57 50 61Q29 57 28 39ZM28 19H16V27Q16 42 30 44M72 19H84V27Q84 42 70 44M46 61V76H54V61M32 85H68L62 76H38Z"/><path d="M29 91Q8 79 9 55M71 91Q92 79 91 55M13 69L6 64M17 78L10 77M24 86L20 92M87 69L94 64M83 78L90 77M76 86L80 92M40 25H60M39 31H61M39 37H61" stroke-width="1.6"/><path d="M33 87H67" stroke-width="1.4"/></g><path fill="currentColor" opacity=".12" d="M31 17H69V38Q68 52 50 57Q32 52 31 38Z"/></svg>';
- host.innerHTML='<p class="news-byline">By the North Pole Sports Desk</p><div class="news-article"><figure class="news-feature"><div class="news-illustration"><span class="news-day" aria-hidden="true">25</span><div class="news-art">'+art+'</div></div><figcaption>Championship honours, Winter 2026</figcaption></figure><p class="news-copy">'+clean(copy.lead)+'</p></div><div class="news-action final-village-report"><span class="news-action-label">Around the village</span><p>Word around the village is that the games may not be packed away for long. There are whispers of them returning to the townsfolk, with less talk of medals and more time for laughter, friendly challenges and simply joining in.</p></div>';
+ host.innerHTML=(newWorld?renderTransitionNews():'')+'<p class="news-byline">By the North Pole Sports Desk</p><div class="news-article"><figure class="news-feature"><div class="news-illustration"><span class="news-day" aria-hidden="true">25</span><div class="news-art">'+art+'</div></div><figcaption>Championship honours, Winter 2026</figcaption></figure><p class="news-copy">'+clean(copy.lead)+'</p></div><div class="news-action final-village-report"><span class="news-action-label">Around the village</span><p>Word around the village is that the games may not be packed away for long. There are whispers of them returning to the townsfolk, with less talk of medals and more time for laughter, friendly challenges and simply joining in.</p></div>';
  paper.querySelector(".clubhouse-board-heading h3").textContent="Championship honours";
  if(rows===null)homeMessage(board,"Awaiting confirmed results…");
  else if(!rows.length)homeMessage(board,"No official podium places recorded.");
@@ -2288,7 +2296,7 @@ function openCreatorHelp(){
   document.querySelector(".app-shell main").append(page);
   $("creatorHelpBack").onclick=()=>show("profile");
  }
- const slide=creatorHelpSlide,topics=[
+ const slide=creatorHelpSlide;let topics=[
  ["Introduction to the app",()=>creatorHelpSlides(introLines.slice(0,2),true)],
  ["How do I find my way around?",[introLines[2],introLines[3],introLines[9],introLines[10]]],
  ["How do I practise an event?",[introLines[3],introLines[4],introLines[5]]],
@@ -2308,6 +2316,12 @@ function openCreatorHelp(){
  ["Where are event settings and instructions?",[introLines[4],introLines[15]]],
  ["How do I play on another device?",[introLines[13]]]
  ];
+ if(elfingtonWorldActive()){
+  const oldEvent=/Introduction to the app|find my way around|practise an event|official event attempts|championship points|event settings and instructions|earn Personal Awards/i;
+  topics=topics.filter(([label])=>!oldEvent.test(label));
+  topics.unshift(["What’s new in Elfington?",()=>window.ElfOpenTransitionNewspaper?.()],["What is the Arcade?",[slide("cal","The Events tab has become The Arcade. It is under construction. When it opens, play games to earn Tickets, and look out for the weekly snowball game.")]],["How do I buy snowballs?",[slide("ad","Tap the snowball in the top banner. Choose the quantity and confirm. One Ticket buys one snowball.")]],["Where are my awards and results?",[slide("cal","Your final championship results, event leaderboards and Personal Awards are still in Standings. You can replay the closing ceremony there too.")]])
+  page.querySelector(".kicker").textContent="YOUR ELFINGTON";
+ }else page.querySelector(".kicker").textContent="YOUR ELFLYMPICS";
  const host=$("creatorHelpTopics");host.replaceChildren();
  topics.forEach(([label,action],i)=>{const button=document.createElement("button");button.type="button";button.className=(i===0?"primary":"secondary")+" full profile-action";button.textContent=label;button.onclick=typeof action==="function"?action:()=>creatorHelpSlides(action);host.append(button);});
  show("help");
@@ -3752,7 +3766,7 @@ const villageTourSlides=()=>[
  creatorHelpSlide("cal","Right, we’d better check the Adoption Center for any more little escape artists! Have a wonderful time exploring your Village.")
 ];
 function villageTourPending(owner){
- if(!expandedFeatures||!owner||!introCompleteFor(state.session?.user)||villageTourSeen.has(owner))return false;
+ if(elfingtonWorldActive()||!expandedFeatures||!owner||!introCompleteFor(state.session?.user)||villageTourSeen.has(owner))return false;
  try{return localStorage.getItem(villageTourKey(owner))!=="1";}catch{return true;}
 }
 function openVillageReleaseTour(preview=false){
