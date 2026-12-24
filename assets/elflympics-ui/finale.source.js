@@ -213,12 +213,16 @@ const copy=dialog.querySelector(".finale-copy"),support=dialog.querySelector(".f
 const next=dialog.querySelector(".finale-next"),back=dialog.querySelector(".finale-back"),close=dialog.querySelector(".finale-close"),track=dialog.querySelector(".finale-track"),counter=dialog.querySelector(".finale-counter"),showAction=dialog.querySelector(".finale-show-action"),controls=dialog.querySelector(".finale-controls"),scrub=dialog.querySelector(".finale-scrub");
 const entry=document.createElement("button");entry.id="elfFinaleEntry";entry.type="button";entry.className="primary full";entry.hidden=true;
 const entryHost=document.querySelector("#standingsView .workshop-standing-menu")||document.querySelector("#standingsView .wrap.content");entryHost?.prepend(entry);
+// Only the isolated Workshop has a separate preview/replay choice.
+const workshopButton=(id)=>{if(!isolated)return null;const b=document.createElement("button");b.id=id;b.type="button";b.className="secondary full";b.hidden=true;entry.after(b);return b};
+const replayEntry=workshopButton("elfFinaleReplay"),freshEntry=workshopButton("elfFinaleFresh");
+let requestedReplay=false;
 let owner=null,payload=null,slides=[],index=0,loading=false,lastTry=0,previewOpened=false,autoPausedOwner=null,previouslyFocused=null,resumePoint=null,lastCheckpoint=-Infinity;
 const exclusive=on=>document.documentElement.classList.toggle("elf-finale-exclusive",!!on);
 const progressKey=id=>seenKey(id)+":progress-v2";
 function readProgress(id){
  if(!id)return null;try{const v=JSON.parse(localStorage.getItem(progressKey(id))||"null");
- if(!v||v.v!==2||v.replay!==seen(id)||!Number.isFinite(v.t)||!Number.isFinite(v.w)||!Number.isFinite(v.at)||Date.now()-v.at>86400000||Date.now()-v.at< -60000||v.t<2||v.t>=(v.replay?94.95:106.2)||v.w<v.t||v.w>(v.replay?94.95:106.2))return null;return v;}catch{return null}
+ if(!v||v.v!==2||(isolated?typeof v.replay!=="boolean":v.replay!==seen(id))||!Number.isFinite(v.t)||!Number.isFinite(v.w)||!Number.isFinite(v.at)||Date.now()-v.at>86400000||Date.now()-v.at< -60000||v.t<2||v.t>=(v.replay?94.95:106.2)||v.w<v.t||v.w>(v.replay?94.95:106.2))return null;return v;}catch{return null}
 }
 function clearProgress(id){if(id)try{localStorage.removeItem(progressKey(id))}catch{};lastCheckpoint=-Infinity}
 function writeProgress(force=false){
@@ -914,7 +918,7 @@ async function beginShow(){
  showStarting=true;next.disabled=true;next.textContent="Preparing…";const requestOwner=owner;fwAudioUnlock();
  await Promise.race([Promise.allSettled([musicLoad,fwAudioLoad]),new Promise(r=>setTimeout(r,4500))]);
  if(!dialog.open||owner!==requestOwner){showStarting=false;return}
- showStarting=false;showReplay=seen(owner);scrub.max=String(showDoneAt());showPlan=makeShowPlan(slides);slides=showPlan;index=0;
+ showStarting=false;showReplay=isolated?requestedReplay:seen(owner);scrub.max=String(showDoneAt());showPlan=makeShowPlan(slides);slides=showPlan;index=0;
  const point=resumePoint;resumePoint=null;showElapsed=point?.t||0;showOffset=showElapsed;showPerf=performance.now();showStarted=true;showPaused=false;ending=false;lastShowPaint=-Infinity;resetControls();
  if(point)watchedUntil=Math.min(Math.max(point.w,point.t),showReturnAt()-.05);
  next.hidden=true;next.disabled=false;close.hidden=false;showAction.hidden=false;showAction.textContent="Pause";showAction.setAttribute("aria-pressed","false");
@@ -973,7 +977,7 @@ function restoreBrandLanding(){
 }
 function beginBrandLanding(){
  controls.classList.add("is-finishing");exclusive(false);mark();clearProgress(owner);
- if(isolated&&!showReplay){window.ElfSetFinalPreviewMedals?.(payload.medals);window.ElfFinalStandingsPreview?.()}
+ if(isolated){window.ElfSetFinalPreviewMedals?.(payload.medals);window.ElfFinalStandingsPreview?.()}
  if(typeof show==="function")show("standings");
  if(typeof paintElfingtonBrand==="function")paintElfingtonBrand();
  const candidate=document.querySelector(".masthead .brand-logo");
@@ -1017,8 +1021,13 @@ next.onclick=()=>void beginShow();
 function paintEntry(){
  entry.hidden=!(winterCurrent(current())&&(finalReady()||isolated));
  entry.disabled=loading;
- const complete=seen(current());
- entry.textContent=loading?"Loading ceremony…":readProgress(current())?"Resume The 2026 Elflympics Closing Ceremony":complete?"Replay The 2026 Elflympics Closing Ceremony":"2026 Elflympics Closing Ceremony";
+ const complete=seen(current()),saved=readProgress(current());
+ if(isolated){
+  entry.textContent=loading?"Loading ceremony…":saved&&!saved.replay?"Resume full ceremony preview":"Preview full closing ceremony (first-time)";
+  replayEntry.hidden=entry.hidden||(!complete&&!saved?.replay);replayEntry.disabled=loading;
+  replayEntry.textContent=saved?.replay?"Resume ceremony replay":"Replay closing ceremony (short ending)";
+  freshEntry.hidden=entry.hidden||!(saved&&!saved.replay);freshEntry.disabled=loading;freshEntry.textContent="Start full preview again";
+ }else entry.textContent=loading?"Loading ceremony…":saved?"Resume The 2026 Elflympics Closing Ceremony":complete?"Replay The 2026 Elflympics Closing Ceremony":"2026 Elflympics Closing Ceremony";
 }
 async function loadCrowd(id){
  const rows=[];
@@ -1044,11 +1053,15 @@ function workshopCeremonyFixture(id,directory,standings){
  const awards=[{...who(3),kind:"dedication",value:24},{...me,kind:"dedication",value:24},{...who(4),kind:"spirit",value:32},{...who(5),kind:"snowball",value:47},{...who(6),kind:"personal",value:51}].filter((r,i,arr)=>arr.findIndex(x=>x.kind===r.kind&&x.player_id===r.player_id)===i);
  return {owner:id,medals,awards,me,crowd:people};
 }
-async function openCeremony(manual=false){
+async function openCeremony(manual=false,mode=null){
  const id=current(),preview=isolated;
  if(loading||(!finalReady()&&!preview)||!safeToOpen(id))return;
- const saved=readProgress(id);
+ let saved=readProgress(id);
  if(!manual&&!(saved&&autoPausedOwner!==id)&&!(preview?previewRequested&&!previewOpened:!seen(id)&&autoPausedOwner!==id))return;
+ const replay=preview?(mode==="replay"||(mode===null&&saved?.replay===true)):seen(id);
+ if(preview&&(mode==="fresh"||saved&&saved.replay!==replay)){clearProgress(id);saved=null;}
+ // Existing Workshop completion never forces the full-preview action to replay.
+ // Production still derives replay only from the genuine seen key.
  loading=true;lastTry=Date.now();paintEntry();
  try{
   let d,participants;
@@ -1060,7 +1073,9 @@ async function openCeremony(manual=false){
   d.crowd=participants;
   if(!safeToOpen(id))return;
   buildScenery();crowdSignature="";avatarCache.clear();
-  previouslyFocused=document.activeElement;owner=id;payload=d;slides=makeSlides(d);index=0;resumePoint=saved;
+  previouslyFocused=document.activeElement;
+  if(preview&&!replay&&!saved)window.ElfResetFinalStandingsPreview?.();
+  owner=id;payload=d;slides=makeSlides(d);index=0;resumePoint=saved;requestedReplay=replay;
   dialog.showModal();exclusive(true);if(preview)previewOpened=true;showStarted=false;showPaused=false;showElapsed=0;paint();
  copy.style.opacity="1";support.style.opacity="1";main.querySelector(".finale-announcement").style.opacity="1";
  copy.innerHTML=title("Elflympics 2026","Closing Ceremony",resumePoint?"Your place has been saved.":"A celebration of every competitor.");support.innerHTML=resumePoint?"<p>Continue from "+clockText(resumePoint.t)+".</p>":"<p>Turn up your sound and sit back. The ceremony plays automatically.</p>";
@@ -1068,7 +1083,9 @@ async function openCeremony(manual=false){
  }catch(e){if(manual)toast("Could not open the ceremony. Please try again.");console.warn("Elflympics ceremony:",e?.message||e)}
  finally{loading=false;paintEntry()}
 }
-entry.onclick=()=>{fwAudioUnlock();void openCeremony(true)};
+entry.onclick=()=>{fwAudioUnlock();void openCeremony(true,isolated?"full":null)};
+if(replayEntry)replayEntry.onclick=()=>{fwAudioUnlock();void openCeremony(true,"replay")};
+if(freshEntry)freshEntry.onclick=()=>{fwAudioUnlock();void openCeremony(true,"fresh")};
 function tick(){
  if(dialog.open&&(!winterCurrent(owner)||owner!==current())){dismiss();return}
  paintEntry();

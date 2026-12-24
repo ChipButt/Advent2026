@@ -7,7 +7,7 @@ let timestamp=Date.parse('2026-12-25T00:29:59Z'),calls=[],renderCount=0,respond;
 const context=vm.createContext({
  Date:class extends Date{static now(){return timestamp}},Intl,workshop:false,conf:{isolated:false},isolatedFinalPreview:false,finalStandingsPreview:false,finalPreviewMedalsOwner:null,finalPreviewMedals:[],finalEventCutoff:Date.parse('2026-12-25T00:30:00Z'),state:{session:{user:{id:'a'}}},homeVisible:()=>true,renderClubhouseEvent:()=>++renderCount,api:(path,options)=>{calls.push({path,options});return new Promise(resolve=>respond=resolve)}
 });
-vm.runInContext(source.slice(start,end),context);
+context.finalPreviewActive=()=>context.finalStandingsPreview;vm.runInContext(source.slice(start,end),context);
 const run=s=>vm.runInContext(s,context);
 const rows=[{player_id:'c',display_name:'Holly',position:3,events_finished:24},{player_id:'b',display_name:'Frost',position:2,events_finished:24},{player_id:'a',display_name:'Aurora',position:1,events_finished:24},{player_id:'d',display_name:'Star',position:1,events_finished:24},{player_id:'e',display_name:'Unranked',position:1,events_finished:0}];
 (async()=>{
