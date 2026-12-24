@@ -16,3 +16,4 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node --check assets/elflympics-ui/finale.source.js
       - run: node tests/ceremony/timed-show.mjs
+      - run: node tests/ceremony/cottage-trophies.cjs

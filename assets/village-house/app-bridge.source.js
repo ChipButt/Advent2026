@@ -38,7 +38,17 @@ function installVillage(){
  let frame=null,owner=null,autoOwner=null,activeVillageTab="village";
  // A same-origin cottage return must switch both hero layers before either window paints.
  window.ElfVillageCottageHero=(source,visible,name)=>{if(!frame||source!==frame.contentWindow||!winterCurrent(owner)||state.view!=="village"||host.hidden)return false;cottageHero.hidden=visible!==true;if(visible===true)cottageHero.querySelector('#cottageHeading').textContent=typeof name==='string'&&name?name:'My Cottage';return true;};
- function villageNav(action){if(!frame||!winterCurrent(owner))return;const w=winterSnapshot(owner),row=state.standings?.find(r=>r.player_id===owner);frame.contentWindow?.postMessage({type:"elf-village-navigation",action,owner,avatar:state.profile?.avatar_config||row?.avatar_config,flag:row?.team_flag,balance:w?.balance,ownSnowHits:w?Array.isArray(w.hits?.[owner])?w.hits[owner]:[]:undefined},location.origin);}
+ // Medals are presentation-only; never included in the cottage save payload.
+ // The Workshop uses the exact preview winners; live uses the same post-lock ranked view as the ceremony.
+ function cottageMedals(rows){return (rows||[]).filter(r=>Number(r.events_finished)>0&&[1,2,3].includes(Number(r.position))&&r.player_id).map(r=>({id:r.player_id,rank:Number(r.position)}));}
+ let liveMedals=null,liveMedalsOwner=null,liveMedalsFlight=null;
+ function currentCottageMedals(id){if(finalStandingsPreview&&isolatedFinalPreview&&id===finalPreviewMedalsOwner)return cottageMedals(finalPreviewMedals);if(!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff&&id===liveMedalsOwner)return liveMedals;return [];}
+ function publishCottageMedals(){if(!frame||!winterCurrent(owner))return;const id=owner,target=frame,medals=currentCottageMedals(id);if(medals!==null)target.contentWindow?.postMessage({type:"elf-cottage-medals",owner:id,medals},location.origin);
+  if(workshop||conf.isolated||Date.now()<finalEventCutoff||(liveMedalsOwner===id&&liveMedals!==null)||liveMedalsFlight===id)return;
+  liveMedalsFlight=id;void api("rpc/elf_finale_summary",{method:"POST",body:{},expectedOwner:id}).then(d=>{if(!winterCurrent(id)||d?.owner!==id||!Array.isArray(d.medals))return;liveMedalsOwner=id;liveMedals=cottageMedals(d.medals);publishCottageMedals();}).catch(()=>{}).finally(()=>{if(liveMedalsFlight===id)liveMedalsFlight=null;});
+ }
+ window.ElfCottageMedalsChanged=publishCottageMedals;
+ function villageNav(action){if(!frame||!winterCurrent(owner))return;const w=winterSnapshot(owner),row=state.standings?.find(r=>r.player_id===owner);frame.contentWindow?.postMessage({type:"elf-village-navigation",action,owner,avatar:state.profile?.avatar_config||row?.avatar_config,flag:row?.team_flag,balance:w?.balance,ownSnowHits:w?Array.isArray(w.hits?.[owner])?w.hits[owner]:[]:undefined},location.origin);publishCottageMedals();}
  // The retained cottage iframe must receive authoritative avatar snow changes, including an empty array after a wipe.
  const originalSnowArtworkRefresh=snowPreviewRefreshArtwork;snowPreviewRefreshArtwork=function(...args){const result=originalSnowArtworkRefresh.apply(this,args);villageNav("sync-snow");return result;};
  function suspendVillage(){cottageHero.hidden=true;frame?.contentWindow?.postMessage({type:"elf-village-visibility",active:false},location.origin);if(state.view==="village")villageNav(activeVillageTab==="home"?"cottage":"map");document.body.classList.remove("village-main");host.hidden=true;}
@@ -242,7 +252,7 @@ function installVillage(){
 
  const oldMain=eventRewardMain;eventRewardMain=function(){return state.view==="village"||oldMain();};
  const oldLoad=loadPlayer;loadPlayer=async function(...args){const result=await oldLoad.apply(this,args);const id=state.session?.user?.id;if(winterCurrent(id)&&introCompleteFor(state.session.user)&&state.view==="home"){autoOwner=id;show("home");}return result;};
- const oldAuth=updateAuthUI;updateAuthUI=function(...args){if(frame&&!winterCurrent(owner)){closeVillage();originalShow("home");}if(!winterCurrent(thanksOwner))thanksNotice?.close();if(!state.session)autoOwner=null;const startup=$("cottageStartup");if(startup)startup.textContent=state.session||familyDevice?"Opening your cottage…":"Sign in to open your cottage.";return oldAuth.apply(this,args);};
+ const oldAuth=updateAuthUI;updateAuthUI=function(...args){if(finalStandingsPreview&&finalPreviewMedalsOwner!==state.session?.user?.id){finalStandingsPreview=false;finalPreviewMedals=[];finalPreviewMedalsOwner=null;calendarRevision="";paintFinalPreviewExit();}if(frame&&!winterCurrent(owner)){closeVillage();originalShow("home");}if(!winterCurrent(thanksOwner))thanksNotice?.close();if(!state.session)autoOwner=null;const startup=$("cottageStartup");if(startup)startup.textContent=state.session||familyDevice?"Opening your cottage…":"Sign in to open your cottage.";return oldAuth.apply(this,args);};
  window.addEventListener("message",async e=>{
   const target=frame,d=e.data,id=owner;if(!target||e.source!==target.contentWindow||e.origin!==location.origin||!winterCurrent(id)||d?.type!=="elf-village-request")return;
   if(d.method==="cottage-hero"){cottageHero.hidden=!(d.visible===true&&state.view==="village");if(!cottageHero.hidden)cottageHero.querySelector('#cottageHeading').textContent=typeof d.name==='string'&&d.name?d.name:'My Cottage';return;}
@@ -261,13 +271,15 @@ function installVillage(){
   try{const body=d.args&&typeof d.args==="object"?d.args:{};
    let result;
    if(d.method==="directory"){
+    const rankedRequestAt=Date.now();
     const [directory,shop,standings]=await Promise.all([
      api("rpc/"+methods[d.method],{method:"POST",body,expectedOwner:id}),
      api("rpc/elf_village_shop",{method:"POST",body:{},expectedOwner:id}),
      api("overall_standings?select=position,player_id,display_name,total_points,total_points_display,events_finished,avatar_config,team_flag&order=position.asc",{expectedOwner:id})
     ]);
     if(!winterCurrent(id))return;
-    result={...directory,hits:winterSnapshot(id)?.hits||{},companionHits:winterSnapshot(id)?.companion_hits||{},shop,standings};
+    if(!workshop&&!conf.isolated&&rankedRequestAt>=finalEventCutoff){liveMedalsOwner=id;liveMedals=cottageMedals(standings);}
+    result={...directory,finalMedals:currentCottageMedals(id)||[],hits:winterSnapshot(id)?.hits||{},companionHits:winterSnapshot(id)?.companion_hits||{},shop,standings};
    }else result=await api("rpc/"+methods[d.method],{method:"POST",body,expectedOwner:id});
    if(d.method==="companionSnow"&&Array.isArray(result)){const w=winterSnapshot(id);if(w&&winterUUID(body.p_target)){w.companion_hits={...(w.companion_hits||{}),[body.p_target]:result};}}
    if(!winterCurrent(id))return;

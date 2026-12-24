@@ -684,7 +684,7 @@ function paintEntry(){
 async function loadCrowd(id){
  const rows=[];
  for(let offset=0;;offset+=200){
-  const page=await api("overall_standings?select=player_id,display_name,avatar_config,team_flag&order=player_id.asc&limit=200&offset="+offset,{expectedOwner:id});
+  const page=await api("overall_standings?select=position,player_id,display_name,avatar_config,team_flag,events_finished,total_points,total_points_display&order=player_id.asc&limit=200&offset="+offset,{expectedOwner:id});
   if(!Array.isArray(page))throw Error("Competitor crowd unavailable.");
   rows.push(...page);if(page.length<200)return rows;
  }

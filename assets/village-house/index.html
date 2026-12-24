@@ -509,12 +509,25 @@ const gardenPreviewSizes={mobile:[390,620],desktop:[1000,560]};
 let gardenReferenceBoxes=null;
 function gardenDevice(){return matchMedia('(max-width: 760px)').matches?'mobile':'desktop'}
 function gardenViewport(mode){const [width,height]=gardenPreviewSizes[mode],a=width/height,w=Math.max(380,390*a),h=Math.max(390,380/a);return [(360-w)/2,(390-h)/2,w,h]}
+let cottageMedalRanks=new Map(),cottageMedalOwner=null;
+function applyCottageMedals(rows,owner){
+ if(!Array.isArray(rows))return false;
+ const next=new Map(rows.filter(r=>typeof r?.id==='string'&&[1,2,3].includes(r.rank)).map(r=>[r.id===owner?'me':r.id,r.rank]));
+ const changed=JSON.stringify([...next])!==JSON.stringify([...cottageMedalRanks]);cottageMedalOwner=owner;cottageMedalRanks=next;return changed;
+}
+function cottageTrophy(rank){
+ const colors={1:['#fff2a3','#e8b748','#9d651b'],2:['#f1f7fc','#bbcbd6','#66798c'],3:['#f5c19a','#ce8755','#864b2e']},c=colors[rank];if(!c)return '';
+ const label=rank===1?'Gold':rank===2?'Silver':'Bronze';
+ // Cup and a separate little plinth, grounded just to the right of the elf.
+ return '<g data-cottage-trophy="'+rank+'" role="img" aria-label="'+label+' championship trophy" transform="translate(211 319)" pointer-events="none"><title>'+label+' championship trophy</title><ellipse cx="19" cy="59" rx="21" ry="4" fill="#35566d" opacity=".25"/><path d="M0 48L38 48 35 58 3 58Z" fill="#704d35" stroke="#453526" stroke-width="1"/><path d="M0 48L6 44H33L38 48Z" fill="#b58a55"/><rect x="11" y="50" width="16" height="6" rx="1" fill="'+c[1]+'"/><text x="19" y="55" font-size="5.4" font-weight="bold" text-anchor="middle" fill="#392e25">'+rank+'</text><path d="M14 40H24L27 44H11Z" fill="'+c[1]+'" stroke="'+c[2]+'" stroke-width="1"/><path d="M17 28H21V40H17Z" fill="'+c[1]+'" stroke="'+c[2]+'" stroke-width=".8"/><path d="M9 8H3V13Q4 22 13 22M29 8H35V13Q34 22 25 22" fill="none" stroke="'+c[2]+'" stroke-width="3"/><path d="M9 5H29V15Q28 29 19 30Q10 29 9 15Z" fill="'+c[1]+'" stroke="'+c[2]+'" stroke-width="1.2"/><path d="M10 6H17V14Q17 23 19 26Q12 24 11 14Z" fill="'+c[0]+'"/><ellipse cx="19" cy="5" rx="10" ry="2.2" fill="'+c[0]+'" stroke="'+c[2]+'" stroke-width="1"/></g>';
+}
 function gardenLayerMarkup(sample=false){
  const temp=node('g',{},null);temp.innerHTML=gardenScenery();const sc=[...temp.children];
  const markup=parts=>parts.filter(Boolean).map(n=>n.outerHTML).join('');
  const layers={sky:markup(sc.slice(0,2)),moon:markup([sc[2]]),mountains:markup(sc.slice(3,5)),ground:markup([sc[5]]),firs:markup([sc[6]]),tracks:markup([sc[7]]),flakes:markup([sc[8]]),house:gardenObjects('tree'),tree:gardenObjects('house')};
  const banks=node('g',{},null);banks.innerHTML=snowBanksArt;[...banks.children].forEach((b,i)=>layers['mound'+(i+1)]='<g transform="translate(50 61) scale(.72)">'+b.outerHTML+'</g>');
  layers.player=window.ElfAvatar?ElfAvatar.playtestPose(avatarConfig(plot()),1,0,plot().teamFlag||null,sample?[]:arenaHits[current]||[]).replace(/<ellipse class="elf-podium-contact"[^>]*\/>/,'').replace('<svg ','<svg x="119" y="191" width="122" height="187" '):'';
+ if(!sample)layers.player+=cottageTrophy(cottageMedalRanks.get(current));
  layers.noticeboard=gardenNoticeboard();return layers;
 }
 function measureGardenReference(){
@@ -1371,6 +1384,9 @@ const previousShow=showVillage;
 showVillage=function(view){closePetAward();stopAccommodationArt();if(view!=='companion')companionEditFromCottage=false;if(zoomZone)setZoom(null,true);if(view!=="shop"){basketFromMenu=false;shopDepartment="";retailSelected=null;basketOpen=false;tryOn=false;}villageStoreFrame?.remove();villageStoreFrame=null;$("villageContent").style.padding="";setVillageHero(view);previousShow(view);syncVillageMotion();};
 let requestedVillageAction=new URLSearchParams(location.search).get("start")==="cottage"?"cottage":"map";
 let pendingOwnSnowHits;
+let pendingCottageMedals;
+window.addEventListener("message",e=>{const d=e.data;if(e.source!==parent||e.origin!==location.origin||d?.type!=="elf-cottage-medals"||!Array.isArray(d.medals))return;if(!villageLoaded){pendingCottageMedals=d;return;}if(d.owner!==cottageMedalOwner)return;if(applyCottageMedals(d.medals,d.owner)&&!villageMode&&!zoomZone)render();});
+
 function applyOwnSnowHits(hits,owner){if(!Array.isArray(hits))return false;const changed=JSON.stringify(arenaHits.me||[])!==JSON.stringify(hits);arenaHits.me=hits.slice();if(owner)arenaHits[owner]=hits.slice();return changed;}
 window.addEventListener("message",e=>{const d=e.data;if(e.source!==parent||e.origin!==location.origin||d?.type!=="elf-village-navigation"||!["map","cottage","refresh-cottage","sync-snow"].includes(d.action))return;if(d.action==="map"||d.action==="cottage")requestedVillageAction=d.action;if(!villageLoaded){if(Array.isArray(d.ownSnowHits))pendingOwnSnowHits={hits:d.ownSnowHits,owner:d.owner};return;}const snowChanged=applyOwnSnowHits(d.ownSnowHits,d.owner);if(d.action==="sync-snow"){if(snowChanged&&current==="me"&&!villageMode&&villageSceneActive)render();return;}const own=state.plots.me;if(own){if(d.avatar)own.avatarConfig=ElfAvatar.normalize(d.avatar);if(d.flag!==undefined)own.teamFlag=d.flag;}if(Number.isSafeInteger(d.balance)&&d.balance>=0){state.balance=d.balance;$("balance").textContent=d.balance;}if(d.action==="refresh-cottage"){if(current==="me"&&!villageMode)render();return;}companionEditFromCottage=false;if(d.action==="cottage")visit("me");else if(villageMode!=="map")showVillage("map");else{scheduleVillageMap();syncVillageMotion();}});
 // Switch directly from the saved companion to the cottage; keep the outgoing iframe
@@ -1389,7 +1405,7 @@ async function connectVillage(){
   if(d?.owner)companionRestOwner=d.owner;
   if(!d?.owner||!Array.isArray(d.players)||!d.store)throw Error("Village data unavailable");
   state.plots={};for(const k of Object.keys(names))delete names[k];for(const k of Object.keys(display))delete display[k];
-  villageStandings=Array.isArray(d.standings)?d.standings:[];
+  villageStandings=Array.isArray(d.standings)?d.standings:[];applyCottageMedals(d.finalMedals||[],d.owner);if(pendingCottageMedals?.owner===d.owner)applyCottageMedals(pendingCottageMedals.medals,d.owner);pendingCottageMedals=null;
   for(const p of d.players){const own=p.id===d.owner,key=own?"me":p.id;const c={...base(),...p.cottage,avatarConfig:p.avatar,houseStyles:{...Object.fromEntries(Object.keys(houseStyles).filter(k=>k!=="lights").map(k=>[k,"none"])),...(p.cottage?.houseStyles||{})},houseLighting:{...(p.cottage?.houseLighting||{})},teamFlag:villageStandings.find(r=>r.player_id===p.id)?.team_flag||null,companion:p.companion||null};state.plots[key]=c;display[key]=own?"You":p.name;c.cottageName=typeof p.cottage_name==='string'?p.cottage_name:null;names[key]=c.cottageName||(own?"My Cottage":p.name+"’s Cottage");}
   if(!state.plots.me)throw Error("Your competitor profile is unavailable");
   const store=d.store;state.balance=store.balance;applyShopState(d.shop||{balance:store.balance,inventory:{}});basketKey=introView?null:'elflympics-shop-basket-v1:'+d.owner;if(!introView)try{const saved=JSON.parse(sessionStorage.getItem(basketKey)||'{}');basket=saved.items||{};basketRequest=saved.request||null}catch{}
