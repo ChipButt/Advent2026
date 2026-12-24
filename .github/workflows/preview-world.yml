@@ -20,6 +20,7 @@ jobs:
           path: transition-news-proofs/
       - run: node tests/ceremony/elfington-newspaper.mjs
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: elfington-opened-paper
           path: opened-paper-proofs/
