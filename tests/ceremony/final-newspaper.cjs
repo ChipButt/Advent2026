@@ -19,7 +19,7 @@ run("state.session.user.id='b'");assert.equal(run('finalNewspaperWinners()'),nul
 run('workshop=true;conf.isolated=true;isolatedFinalPreview=true;finalStandingsPreview=false');assert.equal(run('finalNewspaperActive()'),false);run('ensureFinalNewspaper()');assert.equal(calls.length,1);
 context.finalPreviewMedals=rows;run("finalPreviewMedalsOwner='b';finalStandingsPreview=true");assert.equal(run('finalNewspaperActive()'),true);assert.match(run('finalNewspaperCopy(finalNewspaperWinners()).lead'),/Frost claims silver/);run('ensureFinalNewspaper()');assert.equal(calls.length,1,'Workshop preview uses only shared in-memory winners');
 run('finalStandingsPreview=false');assert.equal(run('finalNewspaperActive()'),false);
-assert.match(source,/games may not be packed away for long/);
+assert.match(source,/games may not be packed away for long/);assert.doesNotMatch(source,/button\.textContent="Return to Workshop"/);
 assert.match(run('finalNewspaperCopy([]).lead'),/No official podium places/);
 console.log('PASS: before/after cutoff, no invented winners, actual names/ties, owner scoping, Workshop preview/reset, empty results and village hint');
 })().catch(e=>{console.error(e);process.exitCode=1});

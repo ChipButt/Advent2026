@@ -12,7 +12,7 @@ try{
  const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));
  const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.mp3':'audio/mpeg','.m4a':'audio/mp4','.svg':'image/svg+xml'};
  await page.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!==host)return r.abort();const f=path.join(root,u.pathname==='/'?'tests/ceremony/fixture.html':u.pathname.slice(1));if(!f.startsWith(root)||!fs.existsSync(f))return r.fulfill({status:404});return r.fulfill({status:200,contentType:mime[path.extname(f)]||'application/octet-stream',body:fs.readFileSync(f)})});
- await page.clock.install();await page.goto(host+'/');await page.locator('#elfFinaleProfileEntry').click();await page.locator('.finale-next').waitFor();assert.equal(await page.locator('.finale-next').innerText(),'Begin ceremony');
+ await page.clock.install();await page.goto(host+'/');assert.equal(await page.locator('#profileView button').count(),0);assert.equal(await page.locator('#standingsView #elfFinaleEntry').count(),1);await page.locator('#elfFinaleEntry').click();await page.locator('.finale-next').waitFor();assert.equal(await page.locator('.finale-next').innerText(),'Begin ceremony');
  assert.equal(await page.locator('.finale-back').isVisible(),false);
  const geometryOf=()=>page.evaluate(()=>['.finale-main','.finale-arena','.finale-crowd-scroll','.finale-controls'].map(sel=>{const r=document.querySelector(sel).getBoundingClientRect();return {top:r.top,bottom:r.bottom,height:r.height}}));
  const opening=await geometryOf();await page.locator('.finale-next').click();await page.locator('.finale-show-action').waitFor();
@@ -53,7 +53,7 @@ try{
  await at(90.6);assert.equal(await page.locator('.finale-ending.show-title').count(),1);assert.equal(await page.locator('.finale-ending').evaluate(el=>getComputedStyle(el).opacity),'1');
  await at(94.1);assert.equal(await page.locator('.finale-ending.show-title').count(),0);
  await at(96.5);await page.locator('#elfFinale[open]').waitFor({state:'hidden'});
- assert.equal(await page.locator('#elfFinaleProfileEntry').innerText(),'Replay The 2026 Elflympics Closing Ceremony');await page.locator('#elfFinaleProfileEntry').click();await page.locator('.finale-next').click();await step(500);assert.equal(await current(),'Welcome, competitors!');assert.equal(await page.locator('.finale-ending').evaluate(el=>getComputedStyle(el).opacity),'0');assert.ok(await page.evaluate(()=>window.started.at(-1).offset<1));
+ await page.getByRole('button',{name:'Replay The 2026 Elflympics Closing Ceremony',exact:true}).waitFor();assert.equal(await page.locator('#elfFinaleEntry').innerText(),'Replay The 2026 Elflympics Closing Ceremony');await page.locator('#elfFinaleEntry').click();await page.locator('.finale-next').click();await step(500);assert.equal(await current(),'Welcome, competitors!');assert.equal(await page.locator('.finale-ending').evaluate(el=>getComputedStyle(el).opacity),'0');assert.ok(await page.evaluate(()=>window.started.at(-1).offset<1));
  // A real touch on the timeline rewinds and restarts the soundtrack at the same offset.
  await step(13500);assert.equal(await current(),'Silver Medal');await page.locator('.finale-main').tap({position:{x:8,y:8}});
  await tapTime(8);await step(250);

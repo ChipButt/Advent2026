@@ -1192,14 +1192,9 @@ function acceptStandingsRows(rows,requestedAt){
 function finalBoardReady(){return finalStandingsPreview||!finalEventsLocked()||finalBoardRows===state.standings;}
 function finalCalendarPhase(){return today()+"|"+(finalEventsLocked()?"sealed":newOfficialClosed()?"grace":"open");}
 function finalEventGuard(mode="practice"){if(finalEventsLocked()){toast("The Elflympics 2026 events are now locked.");return false;}if(mode!=="practice"&&newOfficialClosed()){toast("New official attempts have closed.");return false;}return true;}
-function paintFinalPreviewExit(){
- for(const id of ["eventsView","standingsView","homeView"]){
-  const view=$(id),host=view?.querySelector(".content")||view;if(!host)continue;
-  let button=host.querySelector(".final-standings-preview-exit");
-  if(!finalStandingsPreview){button?.remove();continue;}
-  if(!button){button=document.createElement("button");button.type="button";button.className="secondary full final-standings-preview-exit";button.textContent="Return to Workshop";button.style.margin="0 0 10px";button.onclick=()=>{finalStandingsPreview=false;finalPreviewMedals=[];finalPreviewMedalsOwner=null;window.ElfCottageMedalsChanged?.();calendarRevision="";paintFinalPreviewExit();renderCalendar();renderStandings();show("profile");};host.prepend(button);}
- }
-}
+// The simulation state is session-only. Reloading the Workshop clears it;
+ // never add test navigation to any player-facing tab.
+function paintFinalPreviewExit(){document.querySelectorAll(".final-standings-preview-exit").forEach(button=>button.remove());}
 window.ElfSetFinalPreviewMedals=rows=>{if(!isolatedFinalPreview)return false;finalPreviewMedalsOwner=state.session?.user?.id;finalPreviewMedals=Array.isArray(rows)?rows.filter(r=>[1,2,3].includes(Number(r.position))&&r.player_id):[];return true;};
 window.ElfFinalStandingsPreview=()=>{if(!isolatedFinalPreview)return false;finalStandingsPreview=true;window.ElfCottageMedalsChanged?.();calendarRevision="";paintFinalPreviewExit();renderCalendar();renderStandings();return true;};
 function getGame(key){return games.find(g=>g.key===key);}
