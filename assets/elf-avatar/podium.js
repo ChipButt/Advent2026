@@ -73,7 +73,7 @@ function visibleElfFraction(config,flag){const fixture=document.createElement('d
 function pairLayout(ratio,aspect=1,elfFraction=.84){const height=ratio*elfFraction,visibleWidth=height*492/320*Math.max(.2,Math.min(1,aspect));return {fit:1,elfX:.58,petX:Math.max(.16,Math.min(.30,.025+visibleWidth/2)),height};}
 function layoutPair(e){const f=e.canvas.closest('figure');if(!f)return;const r=e.rect,aspect=r?Math.min(1,r[2]/r[3]):1;const l=pairLayout(e.ratio,aspect,e.elfFraction);f.style.setProperty('--podium-pair-scale',l.fit);f.style.setProperty('--podium-elf-x',(l.elfX*100)+'%');f.style.setProperty('--podium-pet-x',(l.petX*100)+'%');f.style.setProperty('--podium-pet-height',(l.height*100)+'%');}
 const safePet=p=>p&&Object.hasOwn(speciesHeight,p.species)?p:null;
-function warmRig(){if(rigPromise)return rigPromise;rigPromise=new Promise((resolve,reject)=>{const f=document.createElement('iframe');rigFrame=f;f.title='Podium companion artwork';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-10000px;top:0;width:240px;height:240px;visibility:hidden;pointer-events:none';f.src='./assets/companion-rig/index.html?garden=1&v=110-podium-native-resolution';document.body.append(f);const deadline=Date.now()+25000;function check(){try{const rig=f.contentWindow?.preview;if(rig?.ready&&rig.gardenDraw){resolve(rig);return;}if(rig?.error)throw Error(rig.error);}catch(e){reject(e);return;}if(Date.now()>deadline){reject(Error('Companion artwork unavailable'));return;}setTimeout(check,100);}check();}).catch(()=>{rigFrame?.remove();rigFrame=null;rigPromise=null;return null;});return rigPromise;}
+function warmRig(){if(rigPromise)return rigPromise;rigPromise=new Promise((resolve,reject)=>{const f=document.createElement('iframe');rigFrame=f;f.title='Podium companion artwork';f.setAttribute('aria-hidden','true');f.tabIndex=-1;f.style.cssText='position:fixed;left:-10000px;top:0;width:240px;height:240px;visibility:hidden;pointer-events:none';f.src='./assets/companion-rig/index.html?garden=1&v=110-podium-native-resolution';document.body.append(f);const deadline=Date.now()+25000;function check(){try{const rig=f.contentWindow?.preview;if(rig?.ready&&rig.gardenDraw){resolve(rig);return;}if(rig?.error)throw Error(rig.error);}catch(e){reject(e);return;}if(Date.now()>deadline){reject(Error('Companion artwork unavailable'));return;}setTimeout(check,100);}check();}).then(rig=>{petRig=rig;return rig;}).catch(()=>{rigFrame?.remove();rigFrame=null;rigPromise=null;petRig=null;return null;});return rigPromise;}
 // Lossless, native-resolution APNG frames. The browser's native image decoder
 // plays the compressed animation; the game does not copy or retain hundreds
 // of full-size canvas surfaces during steady playback.
@@ -135,6 +135,9 @@ function animatedPNG(cache,e,count){
  chunks.push(first.end);return new Blob(chunks,{type:'image/png'});
 }
 function needsCapture(e){return !e.cache||e.cache.failures<3&&e.cache.made<(motionQuery?.matches?1:PET_FRAMES);}
+// A finished (or offscreen) podium needs no hidden rig. Keep native APNG/still
+// buffers, but release the independent skeleton document and its canvases.
+function releaseIdleRig(){if(capturePending||!petRig||activePets.some(needsCapture))return;stopPetTimer();rigFrame?.remove();rigFrame=null;rigPromise=null;petRig=null;}
 async function captureOne(){
  captureIdle=0;if(capturePending||document.hidden||!petRig||!activePets.length)return;
  const e=activePets.filter(needsCapture).sort((a,b)=>(a.cache?.made||0)-(b.cache?.made||0))[0];if(!e)return;
@@ -142,7 +145,6 @@ async function captureOne(){
  try{
   if(!petRig.gardenDraw(cache.pose,index/PET_FRAMES*PET_DURATION,cache.scratch))throw Error('Companion artwork unavailable');
   const ctx=cache.staging.getContext('2d');ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';ctx.clearRect(0,0,cache.cell,cache.cell);ctx.drawImage(cache.scratch,0,0,cache.cell,cache.cell);
-  lastCaptureMs=performance.now()-start;
   // PNG encoding is asynchronous. Keep a single scratch and staging surface
   // per pet, not a surface for every frame.
   const blob=await new Promise((resolve,reject)=>cache.staging.toBlob(b=>b?resolve(b):reject(Error('PNG encoding unavailable')),'image/png'));
@@ -156,23 +158,24 @@ async function captureOne(){
   }
   if(cache.made===PET_FRAMES){cache.frames.length=0;cache.scratch.width=cache.scratch.height=cache.staging.width=cache.staging.height=1;}
  }catch(err){if(!cache.disposed){cache.failures++;console.warn('Podium animation capture:',err?.message||err);}}
- finally{capturePending=false;reconcileDisplays();scheduleCapture();}
+ finally{lastCaptureMs=performance.now()-start;capturePending=false;reconcileDisplays();releaseIdleRig();scheduleCapture();}
 }
 function scheduleCapture(){if(petTimer||captureIdle||capturePending||document.hidden||!petRig||!activePets.some(needsCapture))return;
- petTimer=setTimeout(()=>{petTimer=0;if(window.requestIdleCallback)captureIdle=window.requestIdleCallback(captureOne,{timeout:120});else void captureOne();},Math.max(24,Math.min(150,Math.ceil(lastCaptureMs*4))));
+ petTimer=setTimeout(()=>{petTimer=0;if(window.requestIdleCallback)captureIdle=window.requestIdleCallback(captureOne,{timeout:400});else void captureOne();},Math.max(45,Math.min(400,Math.ceil(lastCaptureMs*5))));
 }
 async function paintPets(){
- activePets=getActivePets();if(!activePets.length){stopPetTimer();reconcileDisplays();return;}
+ activePets=getActivePets();if(!activePets.length){stopPetTimer();reconcileDisplays();releaseIdleRig();return;}
  for(const e of activePets)ensureResolution(e);reconcileDisplays();
- if(!petRig)petRig=await warmRig();
- activePets=getActivePets();if(!activePets.length){stopPetTimer();reconcileDisplays();return;}
+ if(!activePets.some(needsCapture)){releaseIdleRig();return;}
+ if(!petRig)await warmRig();
+ activePets=getActivePets();if(!activePets.length){stopPetTimer();reconcileDisplays();releaseIdleRig();return;}
  if(petRig)scheduleCapture();
 }
 const podiumObserver=typeof IntersectionObserver==='function'?new IntersectionObserver(rows=>{for(const row of rows)row.target.dataset.podiumInView=String(row.isIntersecting);void paintPets();}):null;
 const podiumResizeObserver=typeof ResizeObserver==='function'?new ResizeObserver(()=>void paintPets()):null;
 function watchHost(host){if(host.dataset.petWatched)return;host.dataset.petWatched='true';new MutationObserver(()=>void paintPets()).observe(host,{attributes:true,attributeFilter:['data-paused','hidden']});podiumObserver?.observe(host);podiumResizeObserver?.observe(host);}
 window.addEventListener('resize',()=>void paintPets(),{passive:true});
-document.addEventListener('visibilitychange',()=>{if(document.hidden){activePets=[];stopPetTimer();reconcileDisplays();}else void paintPets();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){activePets=[];stopPetTimer();reconcileDisplays();releaseIdleRig();}else void paintPets();});
 motionQuery?.addEventListener?.('change',()=>{stopPetTimer();void paintPets();});
 function render(host,rows,preview=false,hitLookup=null,companionLookup=null,final=false){
  if(!host)return;
