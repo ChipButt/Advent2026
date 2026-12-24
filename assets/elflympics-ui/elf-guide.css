@@ -91,3 +91,21 @@ html.elf-w3.elf-frost-ui .masthead #elfGuideHelp,.masthead #elfGuideHelp{display
 #elfTutorialDialog[data-native="true"][data-direct="true"] .tutorial-footer{display:none!important}
 
 #elfTutorialDialog .tutorial-heading{display:flex;flex-direction:column;gap:1px;min-width:0}#elfTutorialDialog .tutorial-brand{font:600 10px/1.1 Fredoka,system-ui,sans-serif;letter-spacing:.055em;color:#ffe4a4}#elfTutorialDialog:not([data-opening="true"]) .tutorial-brand{display:none}
+
+/* Elfington's civic guide: a compact conversational panel, not an event judge. */
+#elfGuidePanel[data-mayor="true"]{width:min(calc(100vw - 20px),390px);padding:12px;background:linear-gradient(145deg,#fffdf5,#f4ead5);border:1.5px solid #bb9c59;border-radius:17px;box-shadow:0 7px 20px #153c3660;max-height:min(57dvh,430px)}
+#elfGuidePanel[data-mayor="true"] .guide-layout{gap:10px;align-items:center}
+#elfGuidePanel[data-mayor="true"] .guide-character{width:77px;flex:0 0 77px;gap:3px}
+#elfGuidePanel[data-mayor="true"] .guide-character img{width:71px;height:82px;object-fit:contain;border-radius:13px 13px 8px 8px;background:radial-gradient(ellipse at top,#e9e8c7,#b5cbb5);border:1px solid #bd9d5e}
+#elfGuidePanel[data-mayor="true"] .guide-character figcaption{font-size:12px;line-height:1.12;text-align:center;color:#214c3d}
+#elfGuidePanel[data-mayor="true"] p{font-size:14px;line-height:1.32;padding-right:15px;color:#254b3b}
+#elfGuidePanel[data-mayor="true"] .guide-actions{gap:5px}
+#elfGuidePanel[data-mayor="true"] .guide-actions button{min-height:38px;border:1px solid #a7b9a5;background:#fffdfa;color:#234d3b;box-shadow:0 1px 1px #253d2920;font-size:13px;font-weight:650;padding:6px 10px;border-radius:9px}
+#elfGuidePanel[data-mayor="true"] .guide-actions button:hover,#elfGuidePanel[data-mayor="true"] .guide-actions button:focus-visible{outline:2px solid #b18b43;outline-offset:1px}
+#elfGuidePanel[data-mayor="true"] .guide-close{top:6px;right:6px;width:36px;height:36px;min-height:36px;color:#214c3d}
+#elfGuidePanel[data-mayor="true"][data-menu="true"] .guide-layout{display:grid;grid-template-columns:77px 1fr;gap:8px 12px}
+#elfGuidePanel[data-mayor="true"][data-menu="true"] .guide-copy{display:contents}
+#elfGuidePanel[data-mayor="true"][data-menu="true"] .guide-actions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:2px 0 0}
+#elfGuidePanel[data-mayor="true"][data-menu="true"] .guide-actions button{min-height:42px;line-height:1.15}
+#elfGuidePanel[data-mayor="true"][data-menu="true"] .guide-actions button:last-child:nth-child(odd){grid-column:1/-1}
+@media(max-width:350px){#elfGuidePanel[data-mayor="true"]{padding:9px}#elfGuidePanel[data-mayor="true"][data-menu="true"] .guide-layout{grid-template-columns:64px 1fr}#elfGuidePanel[data-mayor="true"] .guide-character{width:64px;flex-basis:64px}#elfGuidePanel[data-mayor="true"] .guide-character img{width:60px;height:70px}#elfGuidePanel[data-mayor="true"] p{font-size:13px}}
