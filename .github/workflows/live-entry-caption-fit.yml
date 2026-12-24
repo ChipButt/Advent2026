@@ -1,0 +1,17 @@
+name: Live shared instruction sizing audit
+on:
+  push:
+    branches: [hotfix/day24-instruction-fit-20261224, candidate/ceremony-timed-20261224, candidate/final-standings-production-20261224, workshop-next]
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --package-lock=false playwright acorn
+      - run: npx playwright install --with-deps chromium
+      - run: node tests/tutorial/entry-caption-fit.cjs
