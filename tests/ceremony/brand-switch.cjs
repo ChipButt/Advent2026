@@ -5,7 +5,8 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  const vm=require('node:vm'),phaseStart=source.indexOf('function elfingtonWorldActive(){'),phaseEnd=source.indexOf('function finalEventGuard',phaseStart);
  const state=vm.createContext({Date:{now:()=>Date.parse('2026-12-25T00:30:00Z')},finalEventCutoff:Date.parse('2026-12-25T00:30:00Z'),finalStandingsPreview:false,workshop:false,conf:{isolated:false},today:()=>'2026-12-25',finalEventsLocked:()=>true,newOfficialClosed:()=>true});
  vm.runInContext(source.slice(phaseStart,phaseEnd),state);assert.equal(vm.runInContext('elfingtonWorldActive()',state),false);assert.match(vm.runInContext('finalCalendarPhase()',state),/sealed$/);
- state.Date.now=()=>Date.parse('2026-12-25T00:31:36.100Z');assert.equal(vm.runInContext('elfingtonWorldActive()',state),true);assert.match(vm.runInContext('finalCalendarPhase()',state),/arcade$/);
+ state.Date.now=()=>Date.parse('2026-12-25T00:31:46.199Z');assert.equal(vm.runInContext('elfingtonWorldActive()',state),false);
+ state.Date.now=()=>Date.parse('2026-12-25T00:31:46.200Z');assert.equal(vm.runInContext('elfingtonWorldActive()',state),true);assert.match(vm.runInContext('finalCalendarPhase()',state),/arcade$/);
  state.conf.isolated=true;assert.equal(vm.runInContext('elfingtonWorldActive()',state),false);state.finalStandingsPreview=true;assert.equal(vm.runInContext('elfingtonWorldActive()',state),true);
  const installHelp=fs.readFileSync('assets/elflympics-ui/install-help.js','utf8');assert.match(installHelp,/install-guide-elfington\.html/);assert.match(fs.readFileSync('install-guide-elfington.html','utf8'),/assets\/elfington\//);
  const old=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8')),next=JSON.parse(fs.readFileSync('manifest.elfington.webmanifest','utf8'));

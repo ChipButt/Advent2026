@@ -22,7 +22,7 @@ try{
  const current=()=>page.locator('#elfFinale h1').innerText();
  const slider=page.locator('.finale-scrub'),step=async n=>{await page.clock.fastForward(n);};
  const at=async t=>step(Math.max(0,Math.round((t-Number(await slider.inputValue()))*1000)));
- const tapTime=async t=>{const box=await slider.boundingBox();await slider.tap({position:{x:8+(box.width-16)*t/96.1,y:box.height/2}})};
+ const tapTime=async t=>{const box=await slider.boundingBox();await slider.tap({position:{x:8+(box.width-16)*t/108.3,y:box.height/2}})};
  await step(600);assert.deepEqual(await geometryOf(),opening,'Begin must not resize arena or crowd');assert.equal(await current(),'Welcome, competitors!');assert.equal(await page.locator('.finale-main.is-sky-copy').count(),1);
  const sky=await page.locator('.finale-announcement').evaluate(e=>({position:getComputedStyle(e).position,bg:getComputedStyle(e).backgroundColor}));assert.equal(sky.position,'absolute');assert.equal(sky.bg,'rgba(0, 0, 0, 0)');
  assert.equal(await page.locator('.finale-preview').count(),0);
@@ -53,7 +53,15 @@ try{
  await at(88.3);assert.equal(await page.locator('.finale-ending.to-black').count(),1);const opacity=Number(await page.locator('.finale-ending').evaluate(el=>getComputedStyle(el).opacity));assert.ok(opacity>0&&opacity<1,'black fade is gradual');
  await at(90.6);assert.equal(await page.locator('.finale-ending.show-title').count(),1);assert.equal(await page.locator('.finale-ending').evaluate(el=>getComputedStyle(el).opacity),'1');
  await at(94.1);assert.equal(await page.locator('.finale-ending.show-title').count(),0);
- await at(96.5);await page.locator('#elfFinale[open]').waitFor({state:'hidden'});
+ const audioStarts=await page.evaluate(()=>window.started.length);
+ await at(96.2);assert.equal(await page.locator('.finale-ending span').innerText(),'but for now...');
+ await at(98.65);assert.equal(await page.locator('.finale-ending.show-title').count(),0);
+ await at(100.5);assert.equal(await page.locator('.finale-ending span').innerText(),'the village shall begin to return to being...');
+ await at(103.15);assert.equal(await page.locator('.finale-ending.show-title').count(),0);
+ await at(104.6);const reveal=page.locator('.finale-rebrand-logo');assert.equal(await reveal.isVisible(),true);const initialLogo=await reveal.boundingBox();assert.ok(initialLogo.width>250&&initialLogo.y>300);assert.equal(await page.locator('.masthead .brand-logo').getAttribute('src'),'/assets/elflympics-logo-approved.png');console.log('ELFINGTON_REVEAL_SCREENSHOT:'+(await page.screenshot({type:'jpeg',quality:60})).toString('base64'));
+ await at(107.5);assert.equal(await page.locator('#elfFinale.is-returning').count(),1);const moving=await reveal.boundingBox();assert.ok(moving.y<initialLogo.y&&moving.width<initialLogo.width);const target=await page.locator('.masthead .brand-logo').boundingBox();assert.ok(target.width>0);assert.equal(await page.locator('.masthead .brand-logo').evaluate(x=>getComputedStyle(x).visibility),'hidden');assert.equal(await page.locator('.masthead .brand-logo').getAttribute('src'),'./assets/elfington/wordmark.svg');console.log('ELFINGTON_LANDING_SCREENSHOT:'+(await page.screenshot({type:'jpeg',quality:60})).toString('base64'));
+ await at(108.14);const landed=await reveal.boundingBox();assert.ok(Math.abs(landed.x-target.x)<8&&Math.abs(landed.y-target.y)<8&&Math.abs(landed.width-target.width)<8,JSON.stringify({landed,target}));assert.ok(Number(await page.locator('.finale-rebrand-light').evaluate(x=>getComputedStyle(x).opacity))>.95);assert.equal(await page.evaluate(()=>window.started.length),audioStarts,'all reveal cards and logo landing stay silent');
+ await at(108.65);await page.locator('#elfFinale[open]').waitFor({state:'hidden'});assert.equal(await page.locator('.masthead .brand-logo').evaluate(x=>getComputedStyle(x).visibility),'visible');
  await page.getByRole('button',{name:'Replay The 2026 Elflympics Closing Ceremony',exact:true}).waitFor();assert.equal(await page.locator('#elfFinaleEntry').innerText(),'Replay The 2026 Elflympics Closing Ceremony');await page.locator('#elfFinaleEntry').click();await page.locator('.finale-next').click();await step(500);assert.equal(await current(),'Welcome, competitors!');assert.equal(await page.locator('.finale-ending').evaluate(el=>getComputedStyle(el).opacity),'0');assert.ok(await page.evaluate(()=>window.started.at(-1).offset<1));
  // A real touch on the timeline rewinds and restarts the soundtrack at the same offset.
  await step(13500);assert.equal(await current(),'Silver Medal');await page.locator('.finale-main').tap({position:{x:8,y:8}});

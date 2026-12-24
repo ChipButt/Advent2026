@@ -15,7 +15,7 @@ const awards=[
 const medalNames={3:"Bronze",2:"Silver",1:"Gold"};
 const logo="./assets/elflympics-logo-approved.png";
 const dialog=document.createElement("dialog");dialog.id="elfFinale";dialog.setAttribute("aria-label","Elflympics Closing Ceremony");
-dialog.innerHTML='<div class="finale-shell"><header class="finale-header"><img src="'+logo+'" alt="Elflympics 2026"><strong>Closing Ceremony</strong><button class="finale-sound" type="button" aria-label="Enable ceremony sound" aria-pressed="false">🔇</button><button class="finale-close" type="button" aria-label="Close ceremony">×</button></header><main class="finale-main"><div class="finale-arena" aria-label="Elflympics celebration arena"><div class="finale-sky" aria-hidden="true"></div><div class="finale-fireworks" aria-hidden="true"></div><div class="finale-mountains" aria-hidden="true"></div><div class="finale-forest" aria-hidden="true"></div><div class="finale-snowfield" aria-hidden="true"></div><div class="finale-stage-lights" aria-hidden="true"></div><div class="finale-stage"><section class="elf-podium finale-podium" aria-label="Medal podium" data-paused="true"></section></div><div class="finale-crowd-scroll" aria-label="Competitor crowd"><div class="finale-crowd"></div></div></div><div class="finale-announcement"><div class="finale-card"><div class="finale-copy" aria-live="polite"></div><div class="finale-support"></div></div></div></main><footer class="finale-controls"><button type="button" class="finale-back">‹ Back</button><button type="button" class="finale-show-action" hidden aria-pressed="false">Pause</button><div class="finale-track"><i aria-hidden="true"></i><input class="finale-scrub" type="range" min="0" max="96.1" step="0.01" value="0" aria-label="Ceremony timeline"></div><span class="finale-counter"></span><button type="button" class="finale-next">Next ›</button></footer></div>';
+dialog.innerHTML='<div class="finale-shell"><header class="finale-header"><img src="'+logo+'" alt="Elflympics 2026"><strong>Closing Ceremony</strong><button class="finale-sound" type="button" aria-label="Enable ceremony sound" aria-pressed="false">🔇</button><button class="finale-close" type="button" aria-label="Close ceremony">×</button></header><main class="finale-main"><div class="finale-arena" aria-label="Elflympics celebration arena"><div class="finale-sky" aria-hidden="true"></div><div class="finale-fireworks" aria-hidden="true"></div><div class="finale-mountains" aria-hidden="true"></div><div class="finale-forest" aria-hidden="true"></div><div class="finale-snowfield" aria-hidden="true"></div><div class="finale-stage-lights" aria-hidden="true"></div><div class="finale-stage"><section class="elf-podium finale-podium" aria-label="Medal podium" data-paused="true"></section></div><div class="finale-crowd-scroll" aria-label="Competitor crowd"><div class="finale-crowd"></div></div></div><div class="finale-announcement"><div class="finale-card"><div class="finale-copy" aria-live="polite"></div><div class="finale-support"></div></div></div></main><footer class="finale-controls"><button type="button" class="finale-back">‹ Back</button><button type="button" class="finale-show-action" hidden aria-pressed="false">Pause</button><div class="finale-track"><i aria-hidden="true"></i><input class="finale-scrub" type="range" min="0" max="108.3" step="0.01" value="0" aria-label="Ceremony timeline"></div><span class="finale-counter"></span><button type="button" class="finale-next">Next ›</button></footer></div>';
 document.body.append(dialog);
 const style=document.createElement("style");style.textContent=`
 #elfFinale{position:fixed;inset:0;margin:0!important;width:100%!important;max-width:none!important;height:100%;height:100dvh;max-height:none!important;padding:0!important;border:0!important;border-radius:0!important;color:#fff7e0;background:#0c243a;box-sizing:border-box;overflow:hidden;z-index:9999;font-family:inherit}
@@ -143,11 +143,14 @@ style.textContent+=`
 #elfFinale .finale-main.is-finishing .finale-announcement{opacity:0;transition:opacity 1s;pointer-events:none}
 #elfFinale .finale-controls.is-finishing{opacity:0;transition:opacity .35s;pointer-events:none}
 #elfFinale .finale-ending{position:absolute;inset:0;display:grid;place-items:center;background:#000;color:#fff;z-index:99;opacity:0;pointer-events:none;text-align:center}
-#elfFinale .finale-ending span{font-family:inherit;font-weight:700;font-size:clamp(20px,5.3vw,40px);line-height:1.3;color:#fff;padding:22px;opacity:0;transition:opacity 1.1s}
+#elfFinale .finale-ending span{display:block;max-width:min(90vw,680px);font-family:inherit;font-weight:700;font-size:clamp(23px,5.3vw,42px);line-height:1.3;color:#fff;padding:22px;opacity:0;white-space:normal;text-wrap:balance}
 #elfFinale .finale-ending.to-black{opacity:1;pointer-events:auto}
-#elfFinale .finale-ending.show-title span{opacity:1}
-#elfFinale.is-returning{opacity:0;transition:opacity 1.15s ease;pointer-events:none}
-#elfFinale.is-returning::backdrop{opacity:0;transition:opacity 1.15s ease}
+#elfFinale .finale-rebrand-logo{position:fixed;z-index:100;pointer-events:none;display:block;will-change:left,top,width,height,opacity}
+#elfFinale .finale-rebrand-logo img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;pointer-events:none}
+#elfFinale.is-returning{background:transparent!important;pointer-events:none}
+#elfFinale.is-returning .finale-shell{visibility:hidden}
+#elfFinale.is-returning::backdrop{opacity:0;background:transparent}
+#elfFinale.is-returning .finale-ending{pointer-events:none}
 @keyframes finale-popup-fade{from{opacity:0}to{opacity:1}}
 `;
 style.textContent+=`
@@ -242,7 +245,7 @@ function buildScenery(){
 // One finite, deterministic display. No network, scoring, or account work
 // happens here. A single Canvas replaces the old perpetual DOM dot rings.
 // Timing measured from the supplied 89.2 s recording (approximately 118 BPM).
-const SHOW_AUDIO_END=89.2,SHOW_EVENTS=52.72108,SHOW_FAREWELL=77.633,SHOW_SIGNATURE=84.242,SHOW_TITLE_HIT=85.767,SHOW_BLACK=86.95,SHOW_AUDIO_FADE=86.55,SHOW_TEXT=90.0,SHOW_TEXT_OUT=93.8,SHOW_RETURN=94.95,SHOW_DONE=96.1;
+const SHOW_AUDIO_END=89.2,SHOW_EVENTS=52.72108,SHOW_FAREWELL=77.633,SHOW_SIGNATURE=84.242,SHOW_TITLE_HIT=85.767,SHOW_BLACK=86.95,SHOW_AUDIO_FADE=86.55,SHOW_TEXT=90.0,SHOW_TEXT_OUT=93.8,SHOW_BUT=95.0,SHOW_BUT_OUT=98.3,SHOW_VILLAGE=99.0,SHOW_VILLAGE_OUT=102.9,SHOW_REBRAND=103.45,SHOW_RETURN=106.2,SHOW_DONE=108.3;
 const EVENT_INTERVAL=1.0168,EVENT_FLIGHT=.33,TITLE_LAUNCH=.508,TITLE_HIT=SHOW_TITLE_HIT-SHOW_SIGNATURE;
 let showStarted=false,showPaused=false,showStarting=false,showElapsed=0,showOffset=0,showPerf=0,showFrame=null,showPlan=[],showHiddenPause=false;
 let watchedUntil=0,controlsTimer=null,scrubbing=false,scrubWasPlaying=false,lastShowPaint=-Infinity;
@@ -846,7 +849,7 @@ function paintShowAt(seek=false){
  closingFade.classList.toggle("to-black",black);
  closingFade.style.opacity=black?String(Math.min(1,(elapsed-SHOW_BLACK)/(SHOW_AUDIO_END-SHOW_BLACK))):"0";
  if(elapsed>=SHOW_AUDIO_END&&(!ending||seek)){ending=true;musicPause();stopFireworks()}else if(elapsed<SHOW_AUDIO_END)ending=false;
- closingFade.classList.toggle("show-title",elapsed>=SHOW_TEXT&&elapsed<SHOW_TEXT_OUT);
+ paintEndReveal(elapsed);
 }
 function showTick(timestamp){
  showFrame=null;if(!showStarted||showPaused||!dialog.open||document.hidden)return;
@@ -854,8 +857,9 @@ function showTick(timestamp){
  lastShowPaint=Number.isFinite(timestamp)?timestamp:performance.now();
  const wasBlack=showElapsed>=SHOW_BLACK;showElapsed=showNow();watchedUntil=Math.max(watchedUntil,Math.min(showElapsed,SHOW_RETURN-.05));paintShowAt();
  if(!wasBlack&&showElapsed>=SHOW_BLACK)hideControls();
- if(showElapsed>=SHOW_RETURN&&!dialog.classList.contains("is-returning")){controls.classList.add("is-finishing");mark();if(isolated){window.ElfSetFinalPreviewMedals?.(payload.medals);window.ElfFinalStandingsPreview?.()}if(typeof show==="function")show("standings");dialog.classList.add("is-returning")}
- if(showElapsed>=SHOW_DONE){dismiss();return}
+ if(showElapsed>=SHOW_RETURN&&!dialog.classList.contains("is-returning"))beginBrandLanding();
+ if(dialog.classList.contains("is-returning"))paintEndReveal(showElapsed);
+ if(showElapsed>=SHOW_DONE){restoreBrandLanding();dismiss();return}
  showSchedule();
 }
 function showPause(auto=false){
@@ -894,14 +898,14 @@ scrub.addEventListener("change",finishScrub);
 window.addEventListener("pointerup",finishScrub);
 window.addEventListener("pointercancel",finishScrub);
 scrub.addEventListener("blur",finishScrub);
-function fireworksVisibility(){if(document.hidden)showPause(true);else if(showHiddenPause)showResume()}
+function fireworksVisibility(){if(document.hidden)showPause(true);else if(dialog.classList.contains("is-returning")&&dialog.open)showSchedule();else if(showHiddenPause)showResume()}
 function dismiss(){
  if(dialog.open)dialog.close();
 }
 dialog.addEventListener("close",()=>{
  if(showFrame!==null)cancelAnimationFrame(showFrame);showFrame=null;resetControls();
  showStarted=false;showPaused=false;showStarting=false;showHiddenPause=false;showElapsed=0;showOffset=0;showPlan=[];
- stopFireworks();musicPause(true);resetMixFade();ending=false;closingFade.className="finale-ending";closingFade.style.opacity="0";dialog.classList.remove("is-returning");main.classList.remove("is-fireworks","is-finishing","is-closing-popup","is-signature","is-sky-copy","is-celebrating");controls.classList.remove("is-fireworks","is-finishing","is-playing");
+ stopFireworks();musicPause(true);resetMixFade();ending=false;restoreBrandLanding();closingFade.className="finale-ending";closingFade.style.opacity="0";closingTitle.style.opacity="0";closingTitle.textContent="";rebrandLogo.hidden=true;dialog.classList.remove("is-returning");main.classList.remove("is-fireworks","is-finishing","is-closing-popup","is-signature","is-sky-copy","is-celebrating");controls.classList.remove("is-fireworks","is-finishing","is-playing");
  copy.style.opacity="1";support.style.opacity="1";main.querySelector(".finale-announcement").style.opacity="1";close.disabled=false;close.hidden=false;next.disabled=false;next.hidden=false;back.hidden=true;showAction.hidden=true;
  podium.dataset.paused="true";window.ElfPodium?.render(podium,[],false);podium.hidden=true;
  if(owner)autoPausedOwner=owner;payload=null;slides=[];owner=null;index=0;crowd.replaceChildren();avatarCache.clear();crowdSignature="";
@@ -910,7 +914,59 @@ dialog.addEventListener("close",()=>{
 dialog.addEventListener("cancel",e=>{e.preventDefault();dismiss()});
 close.onclick=dismiss;back.onclick=null;
 let ending=false;
-const closingFade=document.createElement("div");closingFade.className="finale-ending";closingFade.setAttribute("aria-live","polite");closingFade.innerHTML='<span>The Elflympics Will Return</span>';dialog.querySelector(".finale-shell").append(closingFade);
+const closingFade=document.createElement("div");closingFade.className="finale-ending";closingFade.setAttribute("aria-live","polite");closingFade.innerHTML="<span></span>";dialog.append(closingFade);
+const closingTitle=closingFade.querySelector("span");
+const rebrandLogo=document.createElement("div");rebrandLogo.className="finale-rebrand-logo";rebrandLogo.hidden=true;
+rebrandLogo.innerHTML='<img class="finale-rebrand-dark" src="./assets/elfington/wordmark-dark.svg" alt="Elfington" decoding="async"><img class="finale-rebrand-light" src="./assets/elfington/wordmark.svg" alt="" aria-hidden="true" decoding="async">';
+dialog.append(rebrandLogo);
+const rebrandDark=rebrandLogo.querySelector(".finale-rebrand-dark"),rebrandLight=rebrandLogo.querySelector(".finale-rebrand-light");
+let landingTarget=null,landingSavedVisibility="";
+const clamp01=x=>Math.max(0,Math.min(1,x));
+const smooth=x=>{x=clamp01(x);return x*x*(3-2*x)};
+function restoreBrandLanding(){
+ if(landingTarget){landingTarget.style.visibility=landingSavedVisibility;landingTarget=null;landingSavedVisibility=""}
+}
+function beginBrandLanding(){
+ controls.classList.add("is-finishing");mark();
+ if(isolated){window.ElfSetFinalPreviewMedals?.(payload.medals);window.ElfFinalStandingsPreview?.()}
+ if(typeof show==="function")show("standings");
+ if(typeof paintElfingtonBrand==="function")paintElfingtonBrand();
+ const candidate=document.querySelector(".masthead .brand-logo");
+ // Only hide the exact new wordmark, never a different player's existing brand.
+ if(candidate&&candidate.getAttribute("src")?.includes("/elfington/wordmark.svg")){
+  landingTarget=candidate;landingSavedVisibility=candidate.style.visibility;candidate.style.visibility="hidden";
+ }
+ dialog.classList.add("is-returning");
+}
+function paintEndReveal(t){
+ const phrases=[
+  [SHOW_TEXT,SHOW_TEXT_OUT,"The Elflympics Will Return"],
+  [SHOW_BUT,SHOW_BUT_OUT,"but for now..."],
+  [SHOW_VILLAGE,SHOW_VILLAGE_OUT,"the village shall begin to return to being..."]
+ ];
+ const cue=phrases.find(([start,end])=>t>=start&&t<end);
+ if(closingTitle.textContent!==(cue?.[2]||""))closingTitle.textContent=cue?.[2]||"";
+ closingFade.classList.toggle("show-title",!!cue);
+ closingTitle.style.opacity=cue?String(smooth(Math.min((t-cue[0])/.72,(cue[1]-t)/.72))):"0";
+ const active=t>=SHOW_REBRAND&&t<SHOW_DONE;
+ rebrandLogo.hidden=!active;
+ if(!active)return;
+ const r=dialog.getBoundingClientRect(),w=Math.min(r.width*.78,520),h=w*384/1200;
+ const source={left:r.left+(r.width-w)/2,top:r.top+(r.height-h)/2,width:w,height:h};
+ const returning=dialog.classList.contains("is-returning");
+ const k=returning?smooth((t-SHOW_RETURN)/(SHOW_DONE-SHOW_RETURN)):0;
+ let dest=landingTarget?.getBoundingClientRect()||source;
+ if(!dest.width||!dest.height)dest=source;
+ // The dark wordmark fades into the approved green banner wordmark as it travels.
+ const motion=fwMotion?.matches?0:k;
+ const lerp=(a,b)=>a+(b-a)*motion;
+ rebrandLogo.style.left=lerp(source.left,dest.left)+"px";rebrandLogo.style.top=lerp(source.top,dest.top)+"px";
+ rebrandLogo.style.width=lerp(source.width,dest.width)+"px";rebrandLogo.style.height=lerp(source.height,dest.height)+"px";
+ const blend=returning?smooth((k-.18)/.65):0;
+ rebrandDark.style.opacity=String(1-blend);rebrandLight.style.opacity=String(blend);
+ rebrandLogo.style.opacity=String(returning&&(!landingTarget||fwMotion?.matches)?1-k:smooth((t-SHOW_REBRAND)/.78));
+ if(returning)closingFade.style.opacity=String(1-k);
+}
 next.onclick=()=>void beginShow();
 function paintEntry(){
  entry.hidden=!(winterCurrent(current())&&(finalReady()||isolated));
