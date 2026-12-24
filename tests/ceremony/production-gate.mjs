@@ -19,7 +19,7 @@ try{
  const calls=await page.evaluate(()=>fixtureCalls);assert.ok(calls.includes('rpc/elf_finale_summary'));assert.ok(!calls.includes('rpc/elf_village_directory'));
  await page.locator('.finale-next').click();await page.clock.fastForward(1000);assert.equal(await page.locator('#elfFinale h1').innerText(),'Welcome, competitors!');
  await page.clock.fastForward(96000);await page.locator('#elfFinale[open]').waitFor({state:'hidden'});
- assert.equal(await page.locator('#elfFinaleProfileEntry').innerText(),'Replay The 2026 Elflympics Closing Ceremony');
+ await page.getByRole('button',{name:'Replay The 2026 Elflympics Closing Ceremony',exact:true}).waitFor();assert.equal(await page.locator('#elfFinaleProfileEntry').innerText(),'Replay The 2026 Elflympics Closing Ceremony');
  assert.equal(await page.evaluate(()=>localStorage.getItem('elflympics-final-ceremony-v1:fixture-owner')),'complete');
  assert.equal(await page.evaluate(()=>localStorage.getItem('elflympics-workshop-final-ceremony-v1:fixture-owner')),null);
  assert.deepEqual(errors,[]);console.log('PASS: production cutoff, query cannot activate preview, authoritative summary path, replay and scoped completion.');
