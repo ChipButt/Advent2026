@@ -2,6 +2,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
 (async()=>{const browser=await chromium.launch({headless:true});try{
  const source=fs.readFileSync('app.js','utf8'),doc=fs.readFileSync('index.html','utf8'),a=source.indexOf('function paintElfingtonBrand(){'),b=source.indexOf('// The Arcade replaces only',a);
  assert.ok(a>=0&&b>a);
+ const installHelp=fs.readFileSync('assets/elflympics-ui/install-help.js','utf8');assert.match(installHelp,/install-guide-elfington\.html/);assert.match(fs.readFileSync('install-guide-elfington.html','utf8'),/assets\/elfington\//);
  const old=JSON.parse(fs.readFileSync('manifest.webmanifest','utf8')),next=JSON.parse(fs.readFileSync('manifest.elfington.webmanifest','utf8'));
  assert.equal(next.name,'Elfington');assert.equal(next.short_name,'Elfington');assert.equal(next.id,old.id);assert.equal(next.start_url,old.start_url);assert.equal(next.scope,old.scope);
  for(const icon of next.icons){const bytes=fs.readFileSync(icon.src.replace(/^\.\//,''));assert.equal(bytes.toString('ascii',1,4),'PNG');assert.equal(bytes.readUInt32BE(16),parseInt(icon.sizes));assert.equal(bytes.readUInt32BE(20),parseInt(icon.sizes));}
