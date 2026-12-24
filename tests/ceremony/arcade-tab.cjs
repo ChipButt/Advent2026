@@ -5,7 +5,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict'),fs=r
  const ev=doc.slice(doc.indexOf('<section class="view" id="eventsView"'),doc.indexOf('<section class="view" id="standingsView"'));
  const style=doc.match(/<style id="elfArcadeStyle">[\s\S]*?<\/style>/)[0];
  const mock=`<script>let locked=false,workshop=false,eventScheduleStatus='ready',earlyAccessOwner=null,earlyAccessDays=new Set(),calendarRevision='',state={session:{user:{id:'test'}},events:Array.from({length:24},(_,i)=>({day:i+1,is_published:true,game_key:'game'}))};
- const $=id=>document.getElementById(id),finalEventsLocked=()=>locked,finalCalendarPhase=()=>locked?'sealed':'open',renderClubhouseEvent=()=>{},refreshHomeBoards=async()=>{},isOpen=()=>true,isPublicOpen=()=>true,gameForEvent=()=>({key:'game'}),eventScheduleNotice=()=>document.createElement('p'),makeCalendarTile=(day,g,open,leaderboard)=>{const b=document.createElement('button');b.textContent=day;b.dataset.event=day;b.disabled=!open;return b};
+ const $=id=>document.getElementById(id),finalEventsLocked=()=>locked,elfingtonWorldActive=()=>locked,finalCalendarPhase=()=>locked?'sealed':'open',renderClubhouseEvent=()=>{},refreshHomeBoards=async()=>{},isOpen=()=>true,isPublicOpen=()=>true,gameForEvent=()=>({key:'game'}),eventScheduleNotice=()=>document.createElement('p'),makeCalendarTile=(day,g,open,leaderboard)=>{const b=document.createElement('button');b.textContent=day;b.dataset.event=day;b.disabled=!open;return b};
  `+code+`renderCalendar();</script>`;
  for(const viewport of [{width:390,height:844},{width:320,height:568},{width:1024,height:768}]){
  const page=await browser.newPage({viewport});

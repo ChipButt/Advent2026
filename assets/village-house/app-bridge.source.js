@@ -11,7 +11,7 @@ function installVillage(){
  const h=banner.querySelector("h1");if(!h)continue;
  for(const node of h.childNodes)if(node.nodeType===3)node.textContent=node.textContent.replace(/(^|\s)(\p{L})/gu,(_,space,letter)=>space+letter.toLocaleUpperCase("en-GB"));
  const headingStyle=getComputedStyle(h);banner.style.setProperty("--workshop-hero-ink",headingStyle.color);banner.style.setProperty("--workshop-hero-shadow",headingStyle.textShadow);
- let top=banner.querySelector(".kicker,.clubhouse-kicker");if(!top){top=document.createElement("span");h.before(top)}top.classList.add("workshop-hero-kicker");top.textContent=finalEventsLocked()?"":"NORTH POLE WINTER CHAMPIONSHIP";top.hidden=finalEventsLocked();
+ let top=banner.querySelector(".kicker,.clubhouse-kicker");if(!top){top=document.createElement("span");h.before(top)}top.classList.add("workshop-hero-kicker");top.textContent=elfingtonWorldActive()?"":"NORTH POLE WINTER CHAMPIONSHIP";top.hidden=elfingtonWorldActive();
  let bottom=banner.querySelector(".workshop-hero-date");if(!bottom){bottom=banner.querySelector("#clubhouseDate,#cottageDate")||document.createElement("p");bottom.classList.add("workshop-hero-date");h.after(bottom);}
  bottom.hidden=false;bottom.textContent=date;
  for(const p of banner.querySelectorAll("p:not(.workshop-hero-date)"))p.hidden=true;
@@ -116,7 +116,7 @@ function installVillage(){
   window.scrollTo({top:0,left:0,behavior:"instant"});
   main.scrollTop=0;
   const heading=document.createElement("div");heading.className="village-title";
-  const kicker=document.createElement("span");kicker.className="workshop-hero-kicker";kicker.textContent=finalEventsLocked()?"":"NORTH POLE WINTER CHAMPIONSHIP";kicker.hidden=finalEventsLocked();
+  const kicker=document.createElement("span");kicker.className="workshop-hero-kicker";kicker.textContent=elfingtonWorldActive()?"":"NORTH POLE WINTER CHAMPIONSHIP";kicker.hidden=elfingtonWorldActive();
   const h=document.createElement("h1");h.textContent="Edit My Elf";
   const date=document.createElement("p");date.className="workshop-hero-date";date.textContent=new Intl.DateTimeFormat("en-GB",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Europe/London"}).format(new Date());
   heading.append(kicker,h,date);
