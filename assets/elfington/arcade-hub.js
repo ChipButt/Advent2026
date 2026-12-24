@@ -11,7 +11,7 @@ let ctx={},owner=null,catalog=null,lastFetch=0,fetching=null,epoch=0,screen="cat
 function hub(){return $("arcadeHub")}
 function game(g){return LOCAL[g?.id]}
 function ranked(g){return g?.ranked===true&&RANKED_ADAPTERS.has(g.id)}
-function list(){return (Array.isArray(catalog?.games)?catalog.games:[]).filter(g=>game(g)).map(g=>({...g,label:String(g.label||game(g).label)}))}
+function list(){const order=["mahjong","word-tiles","fleet-battle","star-battle"];return (Array.isArray(catalog?.games)?catalog.games:[]).filter(g=>game(g)).map(g=>({...g,label:String(g.label||game(g).label)})).sort((a,b)=>(order.indexOf(a.id)<0?100:order.indexOf(a.id))-(order.indexOf(b.id)<0?100:order.indexOf(b.id)))}
 function get(id){return list().find(g=>g.id===id)}
 function elIcon(id){const m=LOCAL[id];if(!m)return "";if(Number.isInteger(m.sprite)){let n=m.sprite;return '<span class="arcade-sprite" style="--sprite-x:'+((n%6)*20)+'%;--sprite-y:'+(Math.floor(n/6)*100/3)+'%" aria-hidden="true"></span>'}
 const arts={
