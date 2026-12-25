@@ -443,3 +443,40 @@ html[data-elf-arcade-ui="christmas-village-hunt"] #hint{display:none!important}
  html[data-elf-arcade-ui="christmas-village-hunt"] .ea-key-label{color:#e1d5ba!important;font-size:11px!important}
  html[data-elf-arcade-ui="christmas-village-hunt"] .ea-stamina{display:block;color:#f4e5bd;font:750 10px/1.2 system-ui,sans-serif;white-space:nowrap;text-transform:uppercase;letter-spacing:.06em}
 }
+
+/* Match the actual native joystick game's richer HUD to the same fascia and
+   restore its original SVG Jump/Sprint icon paths (not synthetic gameplay). */
+html[data-elf-arcade-ui="christmas-village-hunt"] header.hud:not([aria-hidden="true"]){
+ background:#10262c!important;border-bottom:1px solid #af9866!important;border-radius:0!important;box-shadow:inset 0 -3px #091d22,inset 0 1px #91a59a5c!important;
+ padding:6px 7px 7px!important;gap:0!important;align-items:center!important; 
+}
+html[data-elf-arcade-ui="christmas-village-hunt"] header.hud .stat{
+ min-width:0!important;padding:3px 4px!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;text-shadow:none!important;
+}
+html[data-elf-arcade-ui="christmas-village-hunt"] header.hud .stat:not(:nth-child(4)):not(:nth-child(7)){border-right:1px solid #526b68!important}
+html[data-elf-arcade-ui="christmas-village-hunt"] header.hud .stat small,html[data-elf-arcade-ui="christmas-village-hunt"] header.hud .stat.heart::before{
+ font:750 10px/1.1 system-ui,sans-serif!important;letter-spacing:.09em!important;color:#b5c9c0!important;text-transform:uppercase;
+}
+html[data-elf-arcade-ui="christmas-village-hunt"] header.hud .stat.heart::before{content:"LIVES";display:block;margin-bottom:2px}
+html[data-elf-arcade-ui="christmas-village-hunt"] header.hud .stat b{font:800 clamp(16px,4.2vw,25px)/1.1 var(--ea-number)!important;letter-spacing:.03em!important;color:#f3edd9!important;text-shadow:none!important;font-variant-numeric:tabular-nums}
+html[data-elf-arcade-ui="christmas-village-hunt"] header.hud .stat:nth-child(5) b{color:#f5d99a!important}
+html[data-elf-arcade-ui="christmas-village-hunt"] header.hud .stat.heart b{color:#ed9175!important;font-size:clamp(14px,3.8vw,21px)!important}
+html[data-elf-arcade-ui="christmas-village-hunt"] header.hud #pauseBtn{
+ width:44px!important;height:44px!important;min-width:44px!important;border:1px solid #788e87!important;border-radius:7px!important;background:#36545b!important;box-shadow:0 2px #0b242c!important;color:#f0e7c7!important;font-size:21px!important;line-height:1!important
+}
+@media(max-width:600px){
+ html[data-elf-arcade-ui="christmas-village-hunt"] header.hud:not([aria-hidden="true"]){grid-template-columns:repeat(3,minmax(0,1fr)) 44px!important;grid-template-rows:34px 34px!important;min-height:84px!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] header.hud .stat:nth-child(2){grid-column:1!important;grid-row:1!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] header.hud .stat:nth-child(3){grid-column:2!important;grid-row:1!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] header.hud .stat:nth-child(4){grid-column:3!important;grid-row:1!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] header.hud .stat:nth-child(5){grid-column:1!important;grid-row:2!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] header.hud .stat:nth-child(6){grid-column:2!important;grid-row:2!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] header.hud .stat:nth-child(7){grid-column:3!important;grid-row:2!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] header.hud #pauseBtn{grid-column:4!important;grid-row:1/span 2!important;align-self:center!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] header.hud .stat small,html[data-elf-arcade-ui="christmas-village-hunt"] header.hud .stat.heart::before{font-size:9px!important;}
+}
+@media(min-width:601px){html[data-elf-arcade-ui="christmas-village-hunt"] header.hud:not([aria-hidden="true"]){min-height:58px!important;}html[data-elf-arcade-ui="christmas-village-hunt"] header.hud .stat:not(:nth-child(7)){border-right:1px solid #526b68!important}}
+@media(hover:none),(pointer:coarse){
+ html[data-elf-arcade-ui="christmas-village-hunt"] body #jumpBtn[data-ea-deck-button] .control-icon svg{display:block!important;width:23px!important;height:23px!important;filter:none!important;color:#263a36!important;}
+ html[data-elf-arcade-ui="christmas-village-hunt"] body #runBtn[data-ea-deck-button] .control-icon svg{display:block!important;width:17px!important;height:17px!important;filter:none!important;color:#f0e7c7!important;}
+}
