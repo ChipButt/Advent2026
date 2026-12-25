@@ -273,7 +273,8 @@ function buildRescueTerrain(){
  box(s,M.woodDark,0,1,-.8,1.7,.22,.67);
  const ring=mesh(dock,new THREE.RingGeometry(1.75,1.95,48),new THREE.MeshBasicMaterial({color:'#f9d66e',side:THREE.DoubleSide,transparent:true,opacity:.95}),0,deckHeight+.035,23);
  ring.rotation.x=-Math.PI/2;ring.castShadow=false;
- stamp(dock,'PARCEL DEPOT',0,2.55+deckHeight,27.7,3.9);
+ box(dock,M.woodDark,-2.55,deckHeight+.65,21.4,.13,1.3,.13);
+ stamp(dock,'PARCEL DEPOT',-2.55,1.27+deckHeight,21.4,1.65);
  stamp(hillGroup,'SNOWY HILL',-19,2.9,28.4,3.2);
  stamp(roofGroup,'ROOFTOP TRAIL',24.1,2.9,22.2,3.2);
 }
@@ -666,8 +667,8 @@ async function loadActor(kind,x,z,height=2.15,enemy=0){
   for(const m of (Array.isArray(n.material)?n.material:[n.material])){
    m.visible=true;
    const name=(m.name||'').toLowerCase().trim();
-   if(/^(hat|cap|headwear)(?:[_. -](?:main|fabric|cloth|body|color|colour|\d+))?$/.test(name)){m.color?.set(enemy?'#69305d':'#c52e36');m.needsUpdate=true;}
-   else if(/^(?:hat|cap)[_. -](?:trim|fur|pom|pompon|pompom)$/.test(name)){m.color?.set('#fff5e3');m.needsUpdate=true;}
+   if(/^(hat|cap|headwear)(?:[_. -](?:main|fabric|cloth|body|color|colour|\d+))?$/.test(name)){m.color?.set(enemy?'#69305d':'#397f8f');m.needsUpdate=true;}
+   else if(/^(?:hat|cap)[_. -](?:trim|fur|pom|pompon|pompom)$/.test(name)){m.color?.set('#365b65');m.needsUpdate=true;}
   }
  });
  const mixer=a.animations.length?new THREE.AnimationMixer(asset):null;
