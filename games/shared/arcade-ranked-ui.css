@@ -74,3 +74,17 @@ html[data-elf-arcade-ui="star-battle"] #board{width:min(100%,calc(100dvh - 186px
 html[data-elf-arcade-ui="star-battle"] nav{gap:6px!important}
 
 html[data-elf-arcade-ui] .hudStat[data-ea-stat]>span:not([id]){font:700 10px/1.1 var(--ea-font)!important;letter-spacing:.06em!important;color:var(--ea-label)!important}
+
+/* Existing sprite-border buttons must not mask the unified controls. */
+html[data-elf-arcade-ui] button[data-ea-control],html[data-elf-arcade-ui] [data-ea-panel],html[data-elf-arcade-ui] [data-ea-stat]{border-image:none!important;background-clip:padding-box!important}
+html[data-elf-arcade-ui] button[data-ea-control] :is(.controlLabel,.button-arrow){color:inherit!important;text-shadow:none!important}
+html[data-elf-arcade-ui] button[data-ea-control].down{transform:translateY(2px)!important;box-shadow:inset 0 1px 4px #0b232c55,0 1px 0 var(--ea-shadow)!important}
+html[data-elf-arcade-ui="word-tiles"] .scores{display:grid!important;grid-template-columns:1fr 1.1fr 1fr!important;padding:6px!important}
+html[data-elf-arcade-ui="word-tiles"] .player-card{flex-direction:column!important;justify-content:center!important;align-items:center!important;text-align:center!important;gap:3px!important;min-height:52px!important}
+html[data-elf-arcade-ui="word-tiles"] .player-card>div{width:100%;min-width:0}
+html[data-elf-arcade-ui="word-tiles"] .player-card .player-name{white-space:normal!important;overflow:visible!important;text-overflow:clip!important;display:block!important}
+html[data-elf-arcade-ui="word-tiles"] .player-card .player-state{display:none!important}
+html[data-elf-arcade-ui="word-tiles"] .match-info{display:flex!important;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:3px;min-height:52px!important}
+html[data-elf-arcade-ui="word-tiles"] .match-info #turn{font:700 10px/1.1 var(--ea-font)!important;color:var(--ea-label)!important;text-transform:uppercase;letter-spacing:.04em}
+html[data-elf-arcade-ui="word-tiles"] .match-info #score{font:700 12px/1.1 var(--ea-font)!important;color:var(--ea-cream)!important}
+@media(max-width:340px){html[data-elf-arcade-ui="word-tiles"] .player-card .player-name{font-size:9px!important}html[data-elf-arcade-ui="word-tiles"] .match-info #score{font-size:10px!important}}
