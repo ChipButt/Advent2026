@@ -121,6 +121,10 @@ jobs:
             ASSERT elf_admin_private.ammo_balance('00000000-0000-0000-0000-000000000005')=2;
           END $$;
           SQL
+      - name: Verify authoritative timed mailroom
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001300_elfington_arcade_letter_sort.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-letter-sort.sql
   browser:
     runs-on: ubuntu-latest
     steps:
@@ -137,3 +141,4 @@ jobs:
       - run: node tests/arcade/ranked-fourfold.mjs
       - run: node tests/arcade/ranked-shift-maze.mjs
       - run: node tests/arcade/ranked-festive-blocks.mjs
+      - run: node tests/arcade/ranked-letter-sort.mjs
