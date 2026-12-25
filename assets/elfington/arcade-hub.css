@@ -329,3 +329,23 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 
 .arcade-room-stage>picture,.arcade-room-stage>picture>img{display:block;width:100%;height:100%;object-fit:fill;user-select:none;pointer-events:none}
 @media(min-width:700px){#arcadeHub .arcade-room-hotspot[data-zone=machines],#arcadeHub .arcade-room-hotspot[data-zone=table]{left:34%;right:34%}}
+
+/* Readable, physically attached front cabinet deck and plinth. */
+#arcadeHub .arcade-selection-machine{aspect-ratio:144/174}
+.arcade-selection-machine .arcade-machine-marquee{left:18%!important;top:8%!important;width:64%!important;height:14.4%!important}
+.arcade-selection-machine .arcade-machine-screen{left:23.1%!important;top:27.2%!important;width:53.7%!important;height:21.8%!important}
+.arcade-selection-machine[data-kind=touch] .arcade-machine-screen,.arcade-selection-machine[data-kind=aim] .arcade-machine-screen{height:23.2%!important}
+.arcade-selection-machine .arcade-machine-status{left:31.9%!important;top:70.6%!important;width:46.5%!important;height:9.2%!important}
+/* A quiet print-safe margin around type, graphics and the small maker mark.
+   All three are children of the same physically projected lid plane. */
+.arcade-box-cover::before{inset:5.5%;border-color:color-mix(in srgb,var(--cab-accent),#f6e8b8 40%)}
+.arcade-selection-board .arcade-box-cover .arcade-machine-marquee{left:11%!important;top:10%!important;width:78%!important;height:27%!important;font-size:clamp(9.4px,2.7vw,13px)!important}
+.arcade-selection-board[data-long-label=true] .arcade-box-cover .arcade-machine-marquee{font-size:clamp(7.9px,2.33vw,10px)!important}
+.arcade-selection-board .arcade-box-cover .arcade-machine-screen{left:13%!important;top:39%!important;width:74%!important;height:43%!important}
+.arcade-box-cover[data-format=wide] .arcade-machine-marquee{top:9%!important;height:28%!important}
+.arcade-box-cover[data-format=wide] .arcade-machine-screen{top:39%!important;height:43%!important}
+.arcade-box-cover[data-format=tall] .arcade-machine-screen{height:43%!important}
+.arcade-box-imprint{bottom:7.5%;left:12%;right:12%;font-size:clamp(3.4px,1.05vw,5.8px);line-height:1}
+@media(min-width:700px){#arcadeHub .arcade-room-hotspot[data-zone=machines],#arcadeHub .arcade-room-hotspot[data-zone=table]{left:1%;right:1%}}
+
+.arcade-box-cover[data-format=wide] .arcade-machine-marquee{height:29%!important;font-size:clamp(8.4px,2.5vw,12px)!important}
