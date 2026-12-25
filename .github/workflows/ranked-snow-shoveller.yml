@@ -1,4 +1,4 @@
-name: Ranked Snow Vacuum and Village Hunt verifiers
+name: Ranked Snow, Village and Sweets verifiers
 on:
   push:
     branches: [candidate/arcade-ranked-snow-village]
@@ -15,3 +15,5 @@ jobs:
       - run: node tests/arcade/ranked-snow-shoveller.mjs
       - run: node --check games/arcade-ranked-village-hunt/game.js
       - run: node tests/arcade/ranked-village-hunt.mjs
+
+      - run: node tests/arcade/ranked-snowy-sweets.mjs
