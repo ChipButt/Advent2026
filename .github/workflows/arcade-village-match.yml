@@ -1,7 +1,7 @@
 name: Same static Arcade facade at phone widths
 on:
   push:
-    branches: [candidate/elfington-village-match-20261224, candidate/elfington-tickets-20261224, candidate/final-standings-production-20261224]
+    branches: [candidate/elfington-village-match-20261224, candidate/elfington-tickets-20261224, candidate/final-standings-production-20261224, candidate/elfington-arcade-integrated-20270101]
 jobs:
   browser:
     runs-on: ubuntu-latest

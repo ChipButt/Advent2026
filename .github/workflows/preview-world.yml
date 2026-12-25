@@ -1,7 +1,7 @@
 name: Workshop first-view and persistent Elfington regression
 on:
   push:
-    branches: [candidate/ceremony-preview-world-20261224, candidate/final-standings-production-20261224]
+    branches: [candidate/ceremony-preview-world-20261224, candidate/final-standings-production-20261224, candidate/elfington-arcade-integrated-20270101]
 jobs:
   browser:
     runs-on: ubuntu-latest

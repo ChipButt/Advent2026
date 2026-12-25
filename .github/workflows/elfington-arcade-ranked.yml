@@ -1,0 +1,115 @@
+name: Elfington Arcade authoritative ranked regression
+on:
+  push:
+    branches: ['candidate/elfington-arcade-*']
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: fixture-only
+          POSTGRES_DB: fixture
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: fixture-only
+      PGDATABASE: fixture
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify separate, authoritative game validators and receipt ledger
+        run: |
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-ammo-setup.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261224090000_elfington_separate_snowballs.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261224090500_elfington_refund_report.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000500_elfington_arcade_ranked.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000600_elfington_arcade_actions.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000610_elfington_word_dictionary_part1.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000611_elfington_word_dictionary_part2.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000700_elfington_arcade_more_puzzles.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000800_elfington_arcade_word_salad.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000900_elfington_arcade_fourfold.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001000_elfington_arcade_shift_maze.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001100_elfington_arcade_festive_blocks.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-regression.sql
+      - name: Two concurrent identical completions, exactly one capped credit
+        run: |
+          cat >/tmp/arcade-finish.sql <<'SQL'
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000001',false),set_config('request.jwt.claim.session_id','10000000-0000-0000-0000-000000000001',false);
+          DO $$ DECLARE r jsonb; BEGIN
+            r:=public.elf_arcade_finish((select (v->>'attempt_id')::uuid from public.test_arcade_scratch where k='race'),(select v from public.test_arcade_scratch where k='racetrace'));
+            ASSERT r->>'status'='finished',r::text;
+            ASSERT r->>'tickets_awarded'='1',r::text;
+          END $$;
+          SQL
+          psql -v ON_ERROR_STOP=1 -f /tmp/arcade-finish.sql & p1=$!
+          psql -v ON_ERROR_STOP=1 -f /tmp/arcade-finish.sql & p2=$!
+          wait "$p1"; wait "$p2"
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$ BEGIN
+            ASSERT (SELECT balance FROM elf_admin_private.snowball_wallets WHERE player_id='00000000-0000-0000-0000-000000000001')=23;
+            ASSERT (SELECT balance FROM elf_admin_private.snowball_ammo WHERE player_id='00000000-0000-0000-0000-000000000001')=2;
+            ASSERT (SELECT count(*) FROM elf_arcade_private.receipts WHERE attempt_id=(select id from elf_arcade_private.attempts where request_id='20000000-0000-0000-0000-000000000005'))=1;
+            ASSERT (SELECT count(*) FROM elf_admin_private.winter_credits WHERE kind='arcade')=2;
+          END $$;
+          SQL
+      - name: Test server-owned Fleet and Word actions, secrecy and scoring
+        run: |
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-action-regression.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-more-puzzles-regression.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-word-salad-regression.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-fourfold-regression.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-shift-maze-regression.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-festive-blocks-regression.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-boundaries.sql
+      - name: Concurrent identical Fleet turn, one authoritative shot
+        run: |
+          cat >/tmp/arcade-turn.sql <<'SQL'
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false),set_config('request.jwt.claim.session_id','10000000-0000-0000-0000-000000000002',false);
+          DO $$ DECLARE r jsonb; BEGIN
+            r:=public.elf_arcade_action((select (v->>'attempt_id')::uuid from public.test_arcade_scratch where k='fleet-race'),'a0000000-0000-0000-0000-000000000005','{"type":"fire","cell":0}');
+            ASSERT r->>'seq'='2',r::text;
+            ASSERT r->>'ack_seq'='2';
+            ASSERT jsonb_array_length(r->'state'->'own_shots')=1;
+            ASSERT jsonb_array_length(r->'state'->'enemy_shots')=1;
+          END $$;
+          SQL
+          psql -v ON_ERROR_STOP=1 -f /tmp/arcade-turn.sql & p1=$!
+          psql -v ON_ERROR_STOP=1 -f /tmp/arcade-turn.sql & p2=$!
+          wait "$p1"; wait "$p2"
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$ DECLARE id uuid:=(select (v->>'attempt_id')::uuid from public.test_arcade_scratch where k='fleet-race'); BEGIN
+            ASSERT (SELECT seq FROM elf_arcade_private.action_state WHERE attempt_id=id)=2;
+            ASSERT (SELECT count(*) FROM elf_arcade_private.action_receipts WHERE attempt_id=id)=2;
+            ASSERT (SELECT balance FROM elf_admin_private.snowball_wallets WHERE player_id='00000000-0000-0000-0000-000000000002')=13;
+          END $$;
+          SQL
+  browser:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright
+      - run: npx playwright install --with-deps chromium webkit
+      - run: node tests/arcade/ranked-native-adapters.mjs
+      - run: node tests/arcade/ranked-action-adapters.mjs
+      - run: node tests/arcade/ranked-more-puzzles.mjs
+      - run: node tests/arcade/ranked-word-salad.mjs
+      - run: node tests/arcade/ranked-fourfold.mjs
+      - run: node tests/arcade/ranked-shift-maze.mjs
+      - run: node tests/arcade/ranked-festive-blocks.mjs

@@ -1,7 +1,7 @@
 name: Elfington January Arcade browser proof
 on:
   push:
-    branches: [candidate/elfington-arcade-ui-20270101]
+    branches: [candidate/elfington-arcade-ui-20270101, candidate/elfington-arcade-integrated-20270101]
 jobs:
   browser:
     runs-on: ubuntu-latest
