@@ -1,0 +1,24 @@
+name: Elfington unified native Arcade controls proof
+on:
+  push:
+    branches: ['candidate/elfington-room-expanded-unified-*']
+jobs:
+  native-ui:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [phone, desktop, small]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock playwright acorn three@0.166.1
+      - run: npx playwright install --with-deps chromium
+      - run: node -e "require('./build-player-runtime.cjs').prepare()"
+      - run: node tests/arcade/arcade-presentation-audit.mjs
+        env:
+          ARCADE_AUDIT_VIEW: ${{ matrix.view }}
+          ARCADE_AUDIT_GAMES: 'snowy-crossing,santa-invaders,christmas-dash,word-tiles,fleet-battle,star-battle'

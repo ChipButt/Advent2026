@@ -1,0 +1,76 @@
+/* Elfington ranked-game UI. Only the existing controls and surrounding chrome;
+   game worlds, sprites, puzzle tiles and interaction logic stay native. */
+html[data-elf-arcade-ui]{
+ --ea-ink:#142f38;--ea-rim:#557f7d;--ea-dark:#122b34;--ea-deep:#0e252e;
+ --ea-surface:#254950;--ea-label:#a9c7c1;--ea-cream:#f5ead0;--ea-gold:#ebca83;
+ --ea-shadow:#0b232c;--ea-font:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+ --ea-number:ui-monospace,SFMono-Regular,Consolas,monospace;
+ --ea-gap:6px;--ea-pad:8px;--ea-radius:7px;--ea-height:44px;
+}
+html[data-elf-arcade-ui] [data-ea-hidden]{display:none!important}
+html[data-elf-arcade-ui] [data-ea-hud]{gap:var(--ea-gap)!important;align-items:stretch!important;padding-inline:var(--ea-pad)!important}
+html[data-elf-arcade-ui] [data-ea-stat]{min-width:0;min-height:var(--ea-height)!important;padding:4px 7px!important;border:1px solid var(--ea-rim)!important;border-radius:var(--ea-radius)!important;background:linear-gradient(180deg,#294e55,#18343d)!important;box-shadow:inset 0 1px #ffffff13,0 2px 0 #0b232cb0!important;color:var(--ea-cream)!important;text-shadow:none!important;align-items:center;justify-content:center}
+html[data-elf-arcade-ui] [data-ea-stat] :is(small,label,.stat-label,.player-name,.player-state){font:700 10px/1.1 var(--ea-font)!important;letter-spacing:.06em!important;color:var(--ea-label)!important;text-transform:uppercase}
+html[data-elf-arcade-ui] [data-ea-stat] :is(strong,b,.stat-value){font:800 clamp(17px,4.6vw,23px)/1.1 var(--ea-number)!important;letter-spacing:0!important;font-variant-numeric:tabular-nums;color:var(--ea-cream)!important;text-shadow:none!important}
+html[data-elf-arcade-ui] [data-ea-stat="featured"] :is(strong,b,.stat-value){color:var(--ea-gold)!important}
+html[data-elf-arcade-ui] button[data-ea-control]{font:750 14px/1.15 var(--ea-font)!important;letter-spacing:.01em!important;text-shadow:none!important;min-width:0;min-height:var(--ea-height);padding:7px 11px!important;border:1px solid #6b9792!important;border-radius:var(--ea-radius)!important;background:linear-gradient(#3a686a,#254a50)!important;color:#f4edda!important;box-shadow:inset 0 1px #ffffff28,0 3px 0 var(--ea-shadow)!important;touch-action:manipulation;box-sizing:border-box;transition:transform .08s ease,box-shadow .08s ease!important}
+html[data-elf-arcade-ui] button[data-ea-control="primary"],html[data-elf-arcade-ui] button[data-ea-control][aria-pressed=true]{background:linear-gradient(#f1d69c,#cba45e)!important;color:#25383c!important;border-color:#dfc28b!important;box-shadow:inset 0 1px #fff7d9,0 3px 0 #745a36!important}
+html[data-elf-arcade-ui] button[data-ea-control="danger"]{background:linear-gradient(#a96354,#713d3c)!important;border-color:#c2816b!important}
+html[data-elf-arcade-ui] button[data-ea-control="move"],html[data-elf-arcade-ui] button[data-ea-control="action"]{height:clamp(50px,8.5dvh,76px)!important;min-height:42px!important;max-height:76px;display:flex!important;align-items:center;justify-content:center;gap:6px;touch-action:none;font-size:15px!important}
+html[data-elf-arcade-ui] button[data-ea-control="action"]{background:linear-gradient(#ebce87,#c09751)!important;border-color:#efd49c!important;color:#20343a!important;box-shadow:inset 0 1px #fff5cf,0 3px 0 #765b36!important}
+html[data-elf-arcade-ui] button[data-ea-control="move"] img,html[data-elf-arcade-ui] button[data-ea-control="move"] svg,html[data-elf-arcade-ui] button[data-ea-control="action"] img,html[data-elf-arcade-ui] button[data-ea-control="action"] svg{width:26px!important;height:26px!important;max-width:40%!important;object-fit:contain;filter:none!important}
+html[data-elf-arcade-ui] button[data-ea-control="icon"]{width:var(--ea-height)!important;height:var(--ea-height)!important;min-width:var(--ea-height)!important;flex:0 0 var(--ea-height)!important;padding:0!important;display:grid!important;place-items:center!important}
+html[data-elf-arcade-ui] button[data-ea-control="icon"] img{width:22px!important;height:22px!important}
+html[data-elf-arcade-ui] button[data-ea-control="icon"] .pauseGlyph{width:14px;height:17px;border-inline-width:4px;border-color:var(--ea-cream)}
+html[data-elf-arcade-ui] button[data-ea-control]:active,html[data-elf-arcade-ui] button[data-ea-control].pressed{transform:translateY(2px)!important;box-shadow:inset 0 1px 4px #0b232c55,0 1px 0 var(--ea-shadow)!important}
+html[data-elf-arcade-ui] button[data-ea-control]:disabled{opacity:.47!important;cursor:default!important;filter:none!important}
+html[data-elf-arcade-ui] button[data-ea-control]:focus-visible{outline:2px solid #f9dd8e!important;outline-offset:2px!important}
+html[data-elf-arcade-ui] [data-ea-panel]{background:linear-gradient(160deg,#31525a,#18343d 66%,#132e37)!important;color:var(--ea-cream)!important;border:2px solid #a78f60!important;border-radius:11px!important;box-shadow:0 0 0 2px #142c34,0 9px 28px #0f252bb0!important;text-shadow:none!important}
+html[data-elf-arcade-ui] [data-ea-panel]::before,html[data-elf-arcade-ui] [data-ea-panel]::after{display:none!important}
+html[data-elf-arcade-ui] [data-ea-panel] :is(h1,h2){font-family:var(--ea-font)!important;font-size:clamp(24px,7vw,34px)!important;line-height:1.06!important;letter-spacing:-.02em!important;transform:none!important;color:var(--ea-gold)!important;text-shadow:none!important}
+html[data-elf-arcade-ui] [data-ea-panel] :is(p,.lead,.tagline){font-family:var(--ea-font)!important;color:#d5e4dc!important;text-shadow:none!important}
+html[data-elf-arcade-ui] [data-ea-dock]{background:linear-gradient(#315256,#162f39)!important;border-top:1px solid #a38d5f!important;box-shadow:inset 0 1px #ffffff17!important}
+html[data-elf-arcade-ui] [data-ea-caption]{font:650 12px/1.25 var(--ea-font)!important;color:var(--ea-label)!important;letter-spacing:0!important}
+html[data-elf-arcade-ui] [hidden]{display:none!important}
+@media(max-height:650px){html[data-elf-arcade-ui]{--ea-height:38px;--ea-gap:5px;--ea-pad:6px}html[data-elf-arcade-ui] button[data-ea-control]{font-size:12px!important;padding:5px 7px!important}html[data-elf-arcade-ui] button[data-ea-control="move"],html[data-elf-arcade-ui] button[data-ea-control="action"]{height:clamp(42px,9dvh,58px)!important}}
+
+/* Game layout adapters (only existing native DOM; no new gameplay controls). */
+html[data-elf-arcade-ui="snowy-crossing"] #hud{padding-top:8px!important;display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr));}
+html[data-elf-arcade-ui="snowy-crossing"] #controls{padding:7px 8px max(7px,env(safe-area-inset-bottom))!important}
+html[data-elf-arcade-ui="snowy-crossing"] .dpad{grid-template-rows:auto!important;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+html[data-elf-arcade-ui="snowy-crossing"] .move{color:#f8edcf!important}
+html[data-elf-arcade-ui="snowy-crossing"] [data-move="up"]{color:#26383b!important}
+html[data-elf-arcade-ui="santa-invaders"] .hud{padding-top:8px!important;display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));}
+html[data-elf-arcade-ui="santa-invaders"] .controls{display:grid!important;grid-template-columns:1fr 1fr 1.5fr!important;gap:6px;padding:7px 8px max(7px,env(safe-area-inset-bottom))!important}
+html[data-elf-arcade-ui="santa-invaders"] #moveLeft{grid-column:1}
+html[data-elf-arcade-ui="santa-invaders"] #moveRight{grid-column:2;grid-row:1}
+html[data-elf-arcade-ui="santa-invaders"] #fire{grid-column:3;grid-row:1}
+html[data-elf-arcade-ui="santa-invaders"] #fire img{display:none!important}
+html[data-elf-arcade-ui="christmas-dash"] .hud{padding-top:8px!important;display:grid!important;grid-template-columns:1.25fr .85fr 1.1fr var(--ea-height)}
+html[data-elf-arcade-ui="christmas-dash"] .hudscore,html[data-elf-arcade-ui="christmas-dash"] .huddistance{min-width:0!important}
+html[data-elf-arcade-ui="christmas-dash"] .hudgifts img{width:21px!important;height:21px!important}
+html[data-elf-arcade-ui="christmas-dash"] .mobileActions{padding-inline:8px!important;bottom:max(8px,env(safe-area-inset-bottom))!important}
+html[data-elf-arcade-ui="christmas-dash"] .mobileActions button{width:clamp(76px,24vw,105px)!important;min-width:0!important;max-height:76px!important;border-radius:var(--ea-radius)!important}
+html[data-elf-arcade-ui="christmas-dash"] .mobileActions .jumpControl{order:2}
+html[data-elf-arcade-ui="christmas-dash"] .mobileActions .duckControl{order:1}
+html[data-elf-arcade-ui="christmas-dash"] .mobileActions .controlLabel{font:800 15px/1 var(--ea-font)!important}
+html[data-elf-arcade-ui="fleet-battle"] main>header,html[data-elf-arcade-ui="word-tiles"] main>header{display:none!important}
+html[data-elf-arcade-ui="fleet-battle"] .top-controls{display:flex!important;align-items:center;gap:6px!important;justify-content:flex-start!important;margin:0!important}
+html[data-elf-arcade-ui="fleet-battle"] #sound{margin-left:auto!important;flex:0 0 auto!important}
+html[data-elf-arcade-ui="fleet-battle"] #status{font-family:var(--ea-font)!important}
+html[data-elf-arcade-ui="fleet-battle"] .placement-controls{gap:6px!important}
+html[data-elf-arcade-ui="word-tiles"] .ranked-settings{padding:0!important;min-height:0!important;margin:0!important;border:0!important}
+html[data-elf-arcade-ui="word-tiles"] .ranked-settings:not(:has(#retry:not([hidden]))){display:none!important}
+html[data-elf-arcade-ui="word-tiles"] .scores{gap:6px!important}
+html[data-elf-arcade-ui="word-tiles"] .player-card .avatar{display:none!important}
+html[data-elf-arcade-ui="word-tiles"] .player-card{display:flex!important;gap:6px!important}
+html[data-elf-arcade-ui="word-tiles"] #rack{margin-top:auto!important}
+html[data-elf-arcade-ui="word-tiles"] .controls{gap:6px!important}
+html[data-elf-arcade-ui="star-battle"] main{gap:6px!important}
+html[data-elf-arcade-ui="star-battle"] .stats{order:-2;min-height:var(--ea-height);display:grid!important;grid-template-columns:1fr 1fr;gap:6px!important}
+html[data-elf-arcade-ui="star-battle"] .stats>span{display:flex;align-items:center;justify-content:center;font:750 17px/1 var(--ea-number)!important;min-height:var(--ea-height)}
+html[data-elf-arcade-ui="star-battle"] main>p:first-of-type{margin:0!important;padding:4px 0;color:#d5e4dc;font:600 12px/1.3 var(--ea-font)!important}
+html[data-elf-arcade-ui="star-battle"] #board{width:min(100%,calc(100dvh - 186px))!important}
+html[data-elf-arcade-ui="star-battle"] nav{gap:6px!important}
+
+html[data-elf-arcade-ui] .hudStat[data-ea-stat]>span:not([id]){font:700 10px/1.1 var(--ea-font)!important;letter-spacing:.06em!important;color:var(--ea-label)!important}
