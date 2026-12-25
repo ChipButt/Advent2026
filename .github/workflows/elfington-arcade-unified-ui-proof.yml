@@ -21,7 +21,7 @@ jobs:
       - run: node tests/arcade/arcade-presentation-audit.mjs
         env:
           ARCADE_AUDIT_VIEW: ${{ matrix.view }}
-          ARCADE_AUDIT_GAMES: 'snowy-crossing,santa-invaders,christmas-dash'
+          ARCADE_AUDIT_GAMES: 'snowy-crossing,santa-invaders,christmas-dash,christmas-village-hunt'
 
   native-input:
     runs-on: ubuntu-latest

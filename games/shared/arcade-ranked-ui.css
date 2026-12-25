@@ -308,3 +308,138 @@ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invader
  html[data-elf-arcade-ui="santa-invaders"][data-elf-arcade-ui] body.elf-frost-ui .controls #fire[data-ea-control][data-ea-deck-button]{border:0!important;background:transparent!important;box-shadow:none!important;color:#1c3639!important;grid-column:6!important;width:100%!important;}
  html[data-elf-arcade-ui="santa-invaders"][data-elf-arcade-ui] body.elf-frost-ui .controls #moveLeft[data-ea-deck-button],html[data-elf-arcade-ui="santa-invaders"][data-elf-arcade-ui] body.elf-frost-ui .controls #moveRight[data-ea-deck-button]{border:0!important;background:transparent!important;box-shadow:none!important;}
 }
+
+/* Exact physical cap measurements and one height at 320/390, independent of
+   legacy sprite CSS or per-game selector specificity. */
+@media(hover:none),(pointer:coarse){
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui] body button[data-ea-deck-button][data-ea-control]::before,
+ html[data-elf-arcade-ui="santa-invaders"][data-elf-arcade-ui] body.elf-frost-ui .controls button[data-ea-deck-button][data-ea-control]::before{
+  width:clamp(38px,12.4vw,54px)!important;height:clamp(38px,12.4vw,54px)!important;
+ }
+ html[data-elf-arcade-ui="santa-invaders"][data-elf-arcade-ui] body.elf-frost-ui .controls #fire[data-ea-control][data-ea-deck-button]{
+ --cap:#a7463c;--cap-light:#d99575;--cap-dark:#75342c;--cap-rim:#bda377;--cap-legend:#fbebcc;color:#fbebcc!important;
+ }
+ html[data-elf-arcade-ui="snowy-crossing"][data-elf-arcade-ui] body button[data-ea-deck-button="up"][data-ea-control]{
+ --cap:#3c7774;--cap-light:#7ca6a0;--cap-dark:#194346;--cap-rim:#a0b5a1;color:#f0e8cb!important;
+ }
+ html[data-elf-arcade-ui="snowy-crossing"][data-elf-arcade-ui] body button[data-ea-deck-button="up"][data-ea-control]::after{content:"FORWARD"!important}
+ html[data-elf-arcade-ui="santa-invaders"][data-elf-arcade-ui] body.elf-frost-ui .controls #fire[data-ea-control][data-ea-deck-button]>span,
+ html[data-elf-arcade-ui="christmas-dash"][data-elf-arcade-ui] body .mobileActions [data-ea-deck-button]>.controlLabel{
+  font-size:0!important;width:22px!important;height:22px!important;line-height:0!important;display:grid!important;place-items:center!important;overflow:hidden;margin:0!important;
+ }
+ html[data-elf-arcade-ui="santa-invaders"][data-elf-arcade-ui] body.elf-frost-ui .controls #fire[data-ea-control][data-ea-deck-button]>span::before,
+ html[data-elf-arcade-ui="christmas-dash"][data-elf-arcade-ui] body .mobileActions [data-ea-deck-button]>.controlLabel::before{
+  content:"";width:22px;height:22px;background:currentColor;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2 9 9 2 12l7 3 3 7 3-7 7-3-7-3Zm0 7 1 2 2 1-2 1-1 2-1-2-2-1 2-1Z'/%3E%3C/svg%3E") center/contain no-repeat;
+ }
+ html[data-elf-arcade-ui="christmas-dash"][data-elf-arcade-ui] body .mobileActions [data-ea-deck-button="jump"]>.controlLabel::before{
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2 3 11h6v7h6v-7h6zM5 20h14v2H5z'/%3E%3C/svg%3E")
+ }
+ html[data-elf-arcade-ui="christmas-dash"][data-elf-arcade-ui] body .mobileActions [data-ea-deck-button="duck"]>.controlLabel::before{
+  mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 17 3 8h6V2h6v6h6zM5 20h14v2H5z'/%3E%3C/svg%3E")
+ }
+}
+@media(max-height:650px) and (pointer:coarse){
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui] body button[data-ea-control][data-ea-deck-button],
+ html[data-elf-arcade-ui="santa-invaders"][data-elf-arcade-ui] body.elf-frost-ui .controls button.control[data-ea-control][data-ea-deck-button]{
+  height:clamp(44px,9dvh,56px)!important;min-height:44px!important;max-height:none!important;padding:0 0 12px!important;
+ }
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui] body button[data-ea-deck-button][data-ea-control]::before,
+ html[data-elf-arcade-ui="santa-invaders"][data-elf-arcade-ui] body.elf-frost-ui .controls button[data-ea-deck-button][data-ea-control]::before{
+  width:38px!important;height:38px!important;
+ }
+}
+html[data-elf-arcade-ui="santa-invaders"][data-elf-arcade-ui] .gameFrame{grid-template-rows:58px minmax(0,1fr) auto!important}
+@media(max-height:650px){html[data-elf-arcade-ui="santa-invaders"][data-elf-arcade-ui] .gameFrame{grid-template-rows:51px minmax(0,1fr) auto!important}}
+@media(hover:hover) and (pointer:fine){
+ html[data-elf-arcade-ui="santa-invaders"][data-elf-arcade-ui] .gameFrame{grid-template-rows:58px minmax(0,1fr) 56px!important}
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"]) [data-ea-dock]{min-height:56px!important;}
+ html[data-elf-arcade-ui="christmas-dash"] .ea-key-legend{min-height:56px!important;max-width:100%!important;width:100%!important}
+}
+@media(min-width:820px) and (hover:hover) and (pointer:fine){
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"]) body::before,
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"]) body::after{
+  content:"";position:absolute;top:calc(50% - 54px);width:clamp(42px,7vw,80px);height:108px;box-sizing:border-box;
+  border:1px solid #82795c;border-radius:7px;
+  background:
+   radial-gradient(circle at 7px 7px,#b39b69 0 1.5px,#253c3c 2px 3px,transparent 3.5px),
+   radial-gradient(circle at calc(100% - 7px) calc(100% - 7px),#b39b69 0 1.5px,#253c3c 2px 3px,transparent 3.5px),
+   repeating-linear-gradient(0deg,#122a30 0 4px,#3d6666 4px 5px,#203c40 5px 10px);
+  box-shadow:inset 0 0 0 5px #25484c,0 2px 4px #12232b50;pointer-events:none;
+ }
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"]) body::before{left:calc((100vw - 540px)/4 - clamp(21px,3.5vw,40px));}
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"]) body::after{right:calc((100vw - 540px)/4 - clamp(21px,3.5vw,40px));}
+}
+
+/* Native joystick representative: same six-slot lower line as other cabinets.
+   A true analog stick occupies columns 1–3; Sprint is a separate upper
+   station (not the Fire slot). Jump stays column 5 at the same lower edge. */
+html[data-elf-arcade-ui="christmas-village-hunt"]{--cab-cream:#f0e7c7;--cab-brass:#c2a773;--ea-label:#b5c9c0;}
+html[data-elf-arcade-ui="christmas-village-hunt"] .ea-stamina{display:none}
+html[data-elf-arcade-ui="christmas-village-hunt"] #hint{display:none!important}
+@media(hover:none),(pointer:coarse){
+ html[data-elf-arcade-ui="christmas-village-hunt"] .controls{
+  position:absolute!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;display:grid!important;
+  grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-rows:32px auto!important;gap:3px!important;
+  padding:8px 9px max(8px,env(safe-area-inset-bottom))!important;align-items:end!important;justify-items:stretch!important;
+  background:radial-gradient(circle at 7px 7px,#c8ad72 0 1px,#735e38 1.5px 2px,#142a30 2.5px 3px,transparent 3.5px),radial-gradient(circle at calc(100% - 7px) 7px,#c8ad72 0 1px,#735e38 1.5px 2px,#142a30 2.5px 3px,transparent 3.5px),repeating-linear-gradient(0deg,#ffffff03 0 1px,transparent 1px 3px),linear-gradient(#2d5558,#1b383f 55%,#132b31)!important;
+  border-top:2px solid #c2a773!important;border-bottom:2px solid #88744d!important;box-shadow:inset 0 4px #081e244d,inset 0 -3px #0a232a!important;pointer-events:none!important;
+ }
+ html[data-elf-arcade-ui="christmas-village-hunt"] .controls .buttons{display:contents!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] .controls #joystick{
+  grid-column:1/span 3!important;grid-row:1/span 2!important;justify-self:center!important;align-self:center!important;
+  width:clamp(84px,26vw,112px)!important;height:clamp(84px,26vw,112px)!important;margin:0!important;
+  border:1px solid #a79a6e!important;background:radial-gradient(circle,#18343a 0 28%,#4c6260 29% 33%,#132b31 34% 59%,#82958a 60% 62%,#173238 63% 78%)!important;
+  border-radius:50%!important;box-shadow:0 3px 0 #0c2027,inset 0 0 0 3px #122b31,0 4px 7px #091d25a0!important;
+  pointer-events:auto!important;
+ }
+ html[data-elf-arcade-ui="christmas-village-hunt"] .controls #joystick::before{border:1px solid #b8aa7d5c!important;inset:12px!important;box-shadow:none!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] .controls #joystick::after{content:"MOVE"!important;inset:auto 0 -12px!important;border-radius:0!important;color:#eee1bc!important;font:800 9px/1 system-ui,sans-serif!important;letter-spacing:.10em!important;pointer-events:none!important;touch-action:none!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] .controls #joystick .joy-guides{inset:4px!important;width:calc(100% - 8px)!important;height:calc(100% - 8px)!important;color:#e9e0bd!important;opacity:.8!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] .controls #knob{
+  width:44px!important;height:44px!important;margin:-22px!important;border:1px solid #6c4d2e!important;border-radius:50%!important;
+  background:radial-gradient(circle at 35% 28%,#eece89 0 9%,#b68a4d 27%,#81633c 65%,#4c3c2e 100%)!important;
+  box-shadow:0 7px 0 #112b32,0 9px 9px #091c24a0,inset 0 1px #f2d79b!important;
+ }
+ html[data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui] body button#jumpBtn[data-ea-deck-button][data-ea-control]{
+  grid-column:5!important;grid-row:2!important;position:relative!important;isolation:isolate;display:grid!important;place-items:center!important;
+  width:100%!important;height:clamp(52px,8.1dvh,72px)!important;min-height:44px!important;min-width:0!important;padding:0 0 15px!important;margin:0!important;
+  border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;color:#273a35!important;pointer-events:auto!important;
+ }
+ html[data-elf-arcade-ui="christmas-village-hunt"] body #jumpBtn[data-ea-deck-button]::before{
+  content:"";z-index:-1;position:absolute;left:50%;top:calc(50% - 7px);transform:translate(-50%,-50%);width:clamp(38px,12.4vw,54px);height:clamp(38px,12.4vw,54px);border-radius:50%;border:1px solid #12292e;
+  background:radial-gradient(circle at 41% 27%,#f4d89c 0,#b87d3b 53%,#92642e 77%,#162c32 79%,#d0ac72 82%,#152a2f 92%);box-shadow:0 3px 0 #0b2026,0 5px 5px #07191e8c,inset 0 1px #edf0c957;
+ }
+ html[data-elf-arcade-ui="christmas-village-hunt"] body #jumpBtn[data-ea-deck-button]::after{content:"JUMP";position:absolute;left:0;right:0;bottom:0;text-align:center;font:800 9px/1.1 system-ui,sans-serif;letter-spacing:.10em;color:#e4dbbb}
+ html[data-elf-arcade-ui="christmas-village-hunt"] body #jumpBtn[data-ea-deck-button] .control-icon{width:23px!important;height:23px!important;margin:0!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] body #jumpBtn[data-ea-deck-button] .control-label,html[data-elf-arcade-ui="christmas-village-hunt"] .desktop-key{display:none!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] body #jumpBtn[data-ea-deck-button]:active::before{transform:translate(-50%,calc(-50% + 3px));box-shadow:inset 0 2px 5px #06181980}
+ html[data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui] body #runBtn[data-ea-deck-button][data-ea-control]{
+  grid-column:6!important;grid-row:1/span 2!important;align-self:start!important;position:relative!important;display:flex!important;flex-direction:column!important;justify-content:center!important;
+  width:100%!important;min-width:0!important;height:60px!important;min-height:44px!important;padding:3px 1px 10px!important;gap:1px!important;
+  background:#2b5b56!important;border:1px solid #adab83!important;border-radius:8px!important;color:#f4ecd0!important;box-shadow:0 3px #10262d,inset 0 1px #b6c9ae55!important;
+  pointer-events:auto!important;
+ }
+ html[data-elf-arcade-ui="christmas-village-hunt"] #runBtn .control-icon{width:17px!important;height:17px!important;margin:0!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] #runBtn .control-label{font:800 8px/1 system-ui,sans-serif!important;margin:0!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] #runBtn .stamina-value{font:800 10px/1 var(--ea-number)!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] #runBtn .sprint-meter{bottom:4px!important;height:5px!important;left:9%!important;width:82%!important;}
+ html[data-elf-arcade-ui="christmas-village-hunt"] #runBtn[aria-pressed=true]{background:#6b9071!important;box-shadow:inset 0 1px 3px #0b252b!important;transform:translateY(2px)!important}
+}
+@media(max-height:650px) and (pointer:coarse){
+ html[data-elf-arcade-ui="christmas-village-hunt"] .controls{grid-template-rows:29px auto!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui] body button#jumpBtn[data-ea-deck-button][data-ea-control]{height:clamp(44px,9dvh,56px)!important;padding-bottom:12px!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] body #jumpBtn[data-ea-deck-button]::before{width:38px;height:38px}
+}
+@media(hover:hover) and (pointer:fine){
+ html[data-elf-arcade-ui="christmas-village-hunt"] .controls{
+  left:0!important;right:0!important;bottom:0!important;width:100%;display:flex!important;justify-content:center!important;align-items:center!important;min-height:56px!important;padding:5px 10px!important;
+  background:repeating-linear-gradient(0deg,#fff1 0 1px,transparent 1px 3px),linear-gradient(#2c5155,#142c32)!important;border-top:2px solid #b89e68!important;border-bottom:2px solid #88744d!important;
+ }
+ html[data-elf-arcade-ui="christmas-village-hunt"] .controls #joystick,
+ html[data-elf-arcade-ui="christmas-village-hunt"] .controls .buttons{display:none!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] .ea-key-legend{display:flex!important;gap:clamp(7px,1.4vw,22px)!important;min-height:40px!important;justify-content:center!important;max-width:100%;flex-wrap:wrap}
+ html[data-elf-arcade-ui="christmas-village-hunt"] .ea-key-group kbd{height:27px;min-width:27px;border:1px solid #b1b6a6;border-bottom:3px solid #a0916d;border-radius:5px;background:linear-gradient(#f1e7d2,#d5c8ad);color:#244047;box-shadow:0 2px #0d2329,inset 0 1px #fff9;font:800 12px/1 var(--ea-number)}
+ html[data-elf-arcade-ui="christmas-village-hunt"] .ea-key-label{color:#e1d5ba!important;font-size:11px!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] .ea-stamina{display:block;color:#f4e5bd;font:750 10px/1.2 system-ui,sans-serif;white-space:nowrap;text-transform:uppercase;letter-spacing:.06em}
+}
