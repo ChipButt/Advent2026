@@ -847,3 +847,28 @@ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invader
   html[data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui][data-elf-arcade-ui] body .controls #joystick{grid-column:1/span 3!important;grid-row:1!important;align-self:end!important;}
  }
 }
+
+/* Maximal play space: swipe-steering Dash needs only one row. The dedicated
+   Duck semantic slot is centered-right, beside the unused Fire position;
+   Jump stays at the same rightmost lower location across the four games. */
+@media(hover:none),(pointer:coarse){
+ html[data-elf-arcade-ui="christmas-dash"]{
+  --ea-deck-h:calc(var(--ea-thumb) + var(--ea-deck-pad) + var(--ea-deck-pad) + 2px + env(safe-area-inset-bottom,0px));
+  --ea-thumb-rows:var(--ea-thumb);
+ }
+ html[data-elf-arcade-ui="christmas-dash"][data-elf-arcade-ui][data-elf-arcade-ui] body .mobileActions button.jumpControl[data-ea-deck-button][data-ea-control]{grid-column:5!important;grid-row:1!important}
+ html[data-elf-arcade-ui="christmas-dash"][data-elf-arcade-ui][data-elf-arcade-ui] body .mobileActions button.duckControl[data-ea-deck-button][data-ea-control]{grid-column:3!important;grid-row:1!important;justify-self:end!important}
+ /* Optical face fills the enlarged true target, even on the smallest
+    viewport. Older 38–42px compact sprite dimensions cannot win. */
+ html[data-elf-arcade-ui="snowy-crossing"][data-elf-arcade-ui][data-elf-arcade-ui] body #controls .dpad button[data-ea-deck-button][data-ea-control]::before,
+ html[data-elf-arcade-ui="santa-invaders"][data-elf-arcade-ui][data-elf-arcade-ui] body.elf-frost-ui .controls button[data-ea-deck-button][data-ea-control]::before,
+ html[data-elf-arcade-ui="christmas-dash"][data-elf-arcade-ui][data-elf-arcade-ui] body .mobileActions button[data-ea-deck-button][data-ea-control]::before,
+ html[data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui][data-elf-arcade-ui] body :is(#jumpBtn,#runBtn)[data-ea-deck-button][data-ea-control]::before{
+  width:calc(var(--ea-thumb) - 1px)!important;height:calc(var(--ea-thumb) - 1px)!important;left:50%!important;top:50%!important;
+  background-size:100% auto!important;background-position:center!important;transform:translate(-50%,-50%)!important;
+ }
+ @media(orientation:landscape){
+  html[data-elf-arcade-ui="christmas-dash"][data-elf-arcade-ui][data-elf-arcade-ui] body .mobileActions button.jumpControl[data-ea-deck-button][data-ea-control]{grid-column:8!important;grid-row:1!important}
+  html[data-elf-arcade-ui="christmas-dash"][data-elf-arcade-ui][data-elf-arcade-ui] body .mobileActions button.duckControl[data-ea-deck-button][data-ea-control]{grid-column:5!important;grid-row:1!important}
+ }
+}
