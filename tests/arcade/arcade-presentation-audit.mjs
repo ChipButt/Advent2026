@@ -71,16 +71,27 @@ const chosen=process.env.ARCADE_AUDIT_GAMES?process.env.ARCADE_AUDIT_GAMES.split
  const box=await p.locator('#arcadeGameFrame').boundingBox();assert.ok(box&&box.x>=-1&&box.y>=-1&&box.x+box.width<=w+1&&box.y+box.height<=h+1,'game iframe overflow');
  assert.equal(await p.locator('#arcadeGameWallet strong').innerText(),'27');
  const b=await p.screenshot({type:'jpeg',quality:84,timeout:id==='christmas-village-hunt'?60000:30000});photos.push({id,label:meta[id].label,b:b.toString('base64')});if(process.env.ARCADE_AUDIT_GAMES||['mahjong','christmas-dash','christmas-village-hunt','fleet-battle','word-tiles','snowy-crossing'].includes(id))emit('AUDIT_'+tag+'_'+id+':',b);
+ if(w<700&&["snowy-crossing","santa-invaders","christmas-dash"].includes(id)){
+ const selector=id==="snowy-crossing"?"[data-move=left]":id==="santa-invaders"?"#fire":".jumpControl",b=await fr.locator(selector).boundingBox(),c=await ctx.newCDPSession(p),target=fr.locator(selector);assert.ok(b);
+ const rest=await target.evaluate(el=>getComputedStyle(el,"::before").backgroundImage);assert.match(rest,/-rest\.webp/);
+ await c.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2}]});
+ await f.waitForFunction(sel=>getComputedStyle(document.querySelector(sel),"::before").backgroundImage.includes("-down.webp"),selector,{timeout:3000});
+ await c.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
+ await f.waitForFunction(sel=>getComputedStyle(document.querySelector(sel),"::before").backgroundImage.includes("-rest.webp"),selector,{timeout:3000});
+ console.log("PASS actual rendered press and release",tag,id);
+ }
  if(id==="christmas-village-hunt"&&w<700){
  const cdp=await ctx.newCDPSession(p),joy=await fr.locator("#joystick").boundingBox();assert.ok(joy);
  await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:joy.x+joy.width/2+10,y:joy.y+joy.height/2-18}]});
  await p.waitForTimeout(140);
- assert.notEqual(await fr.locator("#knob").evaluate(el=>el.style.transform),"translate(0px, 0px)");
+ const moved=await fr.locator("#knob").evaluate(el=>el.style.transform);assert.ok(moved&&moved!=="translate(0px, 0px)");const shaft=await fr.locator(".ea-joystick-shaft").evaluate(el=>({transform:el.style.transform,height:parseFloat(el.style.height)}));assert.ok(shaft.height>6&&shaft.transform.includes("rotate")&&!shaft.transform.includes("rotate(180deg)"),JSON.stringify(shaft));
  await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
  const sprint=await fr.locator("#runBtn").boundingBox();await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:sprint.x+sprint.width/2,y:sprint.y+sprint.height/2}]});
  await fr.locator("#runBtn[aria-pressed=true]").waitFor();
+ assert.match(await fr.locator("#runBtn").evaluate(el=>getComputedStyle(el,"::before").backgroundImage),/button-move-down\.webp/);
  await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
  await fr.locator("#runBtn[aria-pressed=false]").waitFor();
+ assert.match(await fr.locator("#runBtn").evaluate(el=>getComputedStyle(el,"::before").backgroundImage),/button-move-rest\.webp/);
  console.log("PASS native joystick and sprint pointer press/release",tag);
  }
  console.log('PRESENTATION',tag,id,JSON.stringify(fit));

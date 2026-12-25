@@ -16,7 +16,17 @@ const keyLayouts={
  "christmas-village-hunt":{dock:".controls",buttonMap:{"#runBtn":"sprint","#jumpBtn":"jump"},keys:[["WASD","↑","←","↓","→","Move"],["Shift","Sprint"],["Space","Jump"],["E","Investigate"],["Drag","Look"],["Esc","Pause"]],surface:"#world",start:"#startBtn"},
  "christmas-dash":{dock:".game",buttonMap:{".duckControl":"duck",".jumpControl":"jump"},keys:[["←","→","Steer"],["↑","Space","Jump"],["↓","Duck"],["Esc","Pause"]],surface:"#world",start:"#startBtn"}
 };
+/* Visual-only shaft. Native game joystick still owns pointer capture, movement,
+   transform coordinates and replay actions. This follows that existing transform. */
+function decorateRenderedJoystick(){
+ if(game!=="christmas-village-hunt")return;
+ const pad=document.getElementById("joystick"),knob=document.getElementById("knob");if(!pad||!knob||pad.querySelector(".ea-joystick-shaft"))return;
+ const stem=document.createElement("span");stem.className="ea-joystick-shaft";stem.setAttribute("aria-hidden","true");pad.insertBefore(stem,knob);
+ const sync=()=>{const m=knob.style.transform.match(/translate\(\s*([-+.\d]+)px\s*,\s*([-+.\d]+)px\s*\)/);const x=m?Number(m[1]):0,y=(m?Number(m[2]):0)-29;const length=Math.max(6,Math.hypot(x,y));stem.style.height=length.toFixed(2)+"px";stem.style.transform="translateX(-50%) rotate("+Math.atan2(-x,y)*180/Math.PI+"deg)";};
+ sync();new MutationObserver(sync).observe(knob,{attributes:true,attributeFilter:["style"]});
+}
 function decorateKeys(){
+ decorateRenderedJoystick();
  const k=keyLayouts[game];if(!k)return;
  for(const [selector,symbol] of Object.entries(k.buttonMap)){
   const el=document.querySelector(selector);if(!el)continue;el.dataset.eaDeckButton=symbol;
