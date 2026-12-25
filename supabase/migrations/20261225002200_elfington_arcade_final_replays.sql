@@ -116,68 +116,8 @@ begin
   r:=elf_arcade_private.complete_ranked(r,p_score,jsonb_build_object('verifier',r.validator,'ticks',p_ticks,'actions',jsonb_array_length(p_trace->'actions'),'objective',p_trace->'objective','digest',encode(sha256(convert_to(p_trace::text,'UTF8')),'hex')),ts,p_score>=300 and p_ticks>=120 and (p_trace->>'objective')::int>=1);
  elsif r.validator='workshop-watch-replay-v1' then
   if p_score not between 0 and 1000000 or p_ticks not between 1 and 18000 or p_ticks*1000.0/20>elapsed+500 or octet_length(p_trace::text)>65536
-  or jsonb_typeof(p_trace->'ticks') is distinct from 'number' or (p_trace->>'ticks')!~'^[0-9]{1,5}
-  if p_score not between 0 and 1000000 or p_ticks<>24 or elapsed<6000 or octet_length(p_trace::text)>4096 or jsonb_typeof(p_trace->'moves') is distinct from 'array' or p_trace->>'objective' is distinct from '24' then raise exception 'Invalid verified match-three replay';end if;
-  if jsonb_array_length(p_trace->'moves')<>24 then raise exception 'Incomplete match-three replay';end if;
-  r:=elf_arcade_private.complete_ranked(r,p_score,jsonb_build_object('verifier',r.validator,'ticks',p_ticks,'moves',24,'objective',24,'digest',encode(sha256(convert_to(p_trace::text,'UTF8')),'hex')),ts,true);
- elsif r.validator in ('block-breaker-replay-v1','invaders-replay-v1','snow-shoveller-replay-v1','crossing-replay-v1','ski-replay-v1','village-hunt-replay-v1') then
-  if p_score not between 0 and (case when r.validator='snow-shoveller-replay-v1' then 11000 else 1000000 end)
-  or p_ticks not between 1 and (case when r.validator='snow-shoveller-replay-v1' then 3600 when r.validator='village-hunt-replay-v1' then 6000 else 9600 end)
-  or p_ticks*1000.0/(case when r.validator='snow-shoveller-replay-v1' then 20 when r.validator='village-hunt-replay-v1' then 25 else 60 end)>elapsed+250
-  or octet_length(p_trace::text)>262144 or not elf_arcade_private.valid_int(p_trace->'ticks',1,9600) or (p_trace->>'ticks')::int<>p_ticks
-  or jsonb_typeof(p_trace->'actions') is distinct from 'array'
-  or jsonb_typeof(p_trace->'objective') is distinct from 'number' or (p_trace->>'objective')!~'^[0-9]{1,6}$' then raise exception 'Invalid verified arcade replay';end if;
-  if jsonb_array_length(p_trace->'actions')>(case when r.validator='snow-shoveller-replay-v1' then p_ticks*2 when r.validator='village-hunt-replay-v1' then 7200 else p_ticks end) then raise exception 'Replay exceeds input limit';end if;
-  r:=elf_arcade_private.complete_ranked(r,p_score,jsonb_build_object('verifier',r.validator,'ticks',p_ticks,'actions',jsonb_array_length(p_trace->'actions'),'objective',p_trace->'objective','digest',encode(sha256(convert_to(p_trace::text,'UTF8')),'hex')),ts,
-  (case r.validator when 'block-breaker-replay-v1' then p_ticks>=120 and (p_trace->>'objective')::int>=5 and p_score>=500
-  when 'invaders-replay-v1' then (p_trace->>'objective')::int>=5 and p_score>=100
-  when 'snow-shoveller-replay-v1' then p_ticks>=40 and (p_trace->>'objective')::int>=1
-  when 'crossing-replay-v1' then (p_trace->>'objective')::int>=8 and p_score>=10
-  when 'ski-replay-v1' then (p_trace->>'objective')::int>=2 and p_score>=75 when 'village-hunt-replay-v1' then p_ticks>=25 and (p_trace->>'objective')::int>=1 else false end));
- else
-  if p_score not between 0 and 1000000 or p_ticks not between 1 and 7200 or p_ticks*1000.0/60>elapsed+250 or octet_length(p_trace::text)>262144 or not elf_arcade_private.valid_int(p_trace->'ticks',1,7200) or (p_trace->>'ticks')::int<>p_ticks or jsonb_typeof(p_trace->'actions') is distinct from 'array' or not elf_arcade_private.valid_int(p_trace->'objective',0,1000) then raise exception 'Invalid verified physics replay';end if;
-  if jsonb_array_length(p_trace->'actions')>(case when r.validator='sorting-shift-replay-v1' then 800 else p_ticks end) then raise exception 'Replay exceeds input limit';end if;
-  -- The service-only verifier adds objective count calculated by the pinned engine, never supplied by the browser.
-  r:=elf_arcade_private.complete_ranked(r,p_score,jsonb_build_object('verifier',r.validator,'ticks',p_ticks,'objective',p_trace->'objective','actions',jsonb_array_length(p_trace->'actions'),'digest',encode(sha256(convert_to(p_trace::text,'UTF8')),'hex')),ts,p_ticks>=600 and jsonb_array_length(p_trace->'actions')>=4 and (case when r.validator='chimney-replay-v1' then (p_trace->>'objective')::int>=2 and p_score>=500 when r.validator='sorting-shift-replay-v1' then (p_trace->>'objective')::int>=6 and p_score>=600 else (p_trace->>'objective')::int>=1 and p_score>=1500 end));
- end if;
- return elf_arcade_private.finish_receipt(r);
-end $$;
-revoke all on all functions in schema elf_arcade_private from public,anon,authenticated,service_role;
-revoke all on function public.elf_arcade_prepare_replay(uuid),public.elf_arcade_commit_replay(uuid,uuid,uuid,jsonb,int,int) from public,anon,authenticated,service_role;
-grant execute on function public.elf_arcade_prepare_replay(uuid) to authenticated;
-grant execute on function public.elf_arcade_commit_replay(uuid,uuid,uuid,jsonb,int,int) to service_role;
-commit; or (p_trace->>'ticks')::int<>p_ticks
-  or jsonb_typeof(p_trace->'actions') is distinct from 'array' or jsonb_typeof(p_trace->'objective') is distinct from 'number' or (p_trace->>'objective')!~'^[0-9]{1,6}
-  if p_score not between 0 and 1000000 or p_ticks<>24 or elapsed<6000 or octet_length(p_trace::text)>4096 or jsonb_typeof(p_trace->'moves') is distinct from 'array' or p_trace->>'objective' is distinct from '24' then raise exception 'Invalid verified match-three replay';end if;
-  if jsonb_array_length(p_trace->'moves')<>24 then raise exception 'Incomplete match-three replay';end if;
-  r:=elf_arcade_private.complete_ranked(r,p_score,jsonb_build_object('verifier',r.validator,'ticks',p_ticks,'moves',24,'objective',24,'digest',encode(sha256(convert_to(p_trace::text,'UTF8')),'hex')),ts,true);
- elsif r.validator in ('block-breaker-replay-v1','invaders-replay-v1','snow-shoveller-replay-v1','crossing-replay-v1','ski-replay-v1','village-hunt-replay-v1') then
-  if p_score not between 0 and (case when r.validator='snow-shoveller-replay-v1' then 11000 else 1000000 end)
-  or p_ticks not between 1 and (case when r.validator='snow-shoveller-replay-v1' then 3600 when r.validator='village-hunt-replay-v1' then 6000 else 9600 end)
-  or p_ticks*1000.0/(case when r.validator='snow-shoveller-replay-v1' then 20 when r.validator='village-hunt-replay-v1' then 25 else 60 end)>elapsed+250
-  or octet_length(p_trace::text)>262144 or not elf_arcade_private.valid_int(p_trace->'ticks',1,9600) or (p_trace->>'ticks')::int<>p_ticks
-  or jsonb_typeof(p_trace->'actions') is distinct from 'array'
-  or jsonb_typeof(p_trace->'objective') is distinct from 'number' or (p_trace->>'objective')!~'^[0-9]{1,6}$' then raise exception 'Invalid verified arcade replay';end if;
-  if jsonb_array_length(p_trace->'actions')>(case when r.validator='snow-shoveller-replay-v1' then p_ticks*2 when r.validator='village-hunt-replay-v1' then 7200 else p_ticks end) then raise exception 'Replay exceeds input limit';end if;
-  r:=elf_arcade_private.complete_ranked(r,p_score,jsonb_build_object('verifier',r.validator,'ticks',p_ticks,'actions',jsonb_array_length(p_trace->'actions'),'objective',p_trace->'objective','digest',encode(sha256(convert_to(p_trace::text,'UTF8')),'hex')),ts,
-  (case r.validator when 'block-breaker-replay-v1' then p_ticks>=120 and (p_trace->>'objective')::int>=5 and p_score>=500
-  when 'invaders-replay-v1' then (p_trace->>'objective')::int>=5 and p_score>=100
-  when 'snow-shoveller-replay-v1' then p_ticks>=40 and (p_trace->>'objective')::int>=1
-  when 'crossing-replay-v1' then (p_trace->>'objective')::int>=8 and p_score>=10
-  when 'ski-replay-v1' then (p_trace->>'objective')::int>=2 and p_score>=75 when 'village-hunt-replay-v1' then p_ticks>=25 and (p_trace->>'objective')::int>=1 else false end));
- else
-  if p_score not between 0 and 1000000 or p_ticks not between 1 and 7200 or p_ticks*1000.0/60>elapsed+250 or octet_length(p_trace::text)>262144 or not elf_arcade_private.valid_int(p_trace->'ticks',1,7200) or (p_trace->>'ticks')::int<>p_ticks or jsonb_typeof(p_trace->'actions') is distinct from 'array' or not elf_arcade_private.valid_int(p_trace->'objective',0,1000) then raise exception 'Invalid verified physics replay';end if;
-  if jsonb_array_length(p_trace->'actions')>(case when r.validator='sorting-shift-replay-v1' then 800 else p_ticks end) then raise exception 'Replay exceeds input limit';end if;
-  -- The service-only verifier adds objective count calculated by the pinned engine, never supplied by the browser.
-  r:=elf_arcade_private.complete_ranked(r,p_score,jsonb_build_object('verifier',r.validator,'ticks',p_ticks,'objective',p_trace->'objective','actions',jsonb_array_length(p_trace->'actions'),'digest',encode(sha256(convert_to(p_trace::text,'UTF8')),'hex')),ts,p_ticks>=600 and jsonb_array_length(p_trace->'actions')>=4 and (case when r.validator='chimney-replay-v1' then (p_trace->>'objective')::int>=2 and p_score>=500 when r.validator='sorting-shift-replay-v1' then (p_trace->>'objective')::int>=6 and p_score>=600 else (p_trace->>'objective')::int>=1 and p_score>=1500 end));
- end if;
- return elf_arcade_private.finish_receipt(r);
-end $$;
-revoke all on all functions in schema elf_arcade_private from public,anon,authenticated,service_role;
-revoke all on function public.elf_arcade_prepare_replay(uuid),public.elf_arcade_commit_replay(uuid,uuid,uuid,jsonb,int,int) from public,anon,authenticated,service_role;
-grant execute on function public.elf_arcade_prepare_replay(uuid) to authenticated;
-grant execute on function public.elf_arcade_commit_replay(uuid,uuid,uuid,jsonb,int,int) to service_role;
-commit; then raise exception 'Invalid verified workshop replay';end if;
+  or jsonb_typeof(p_trace->'ticks') is distinct from 'number' or (p_trace->>'ticks')!~'^[0-9]{1,5}$' or (p_trace->>'ticks')::int<>p_ticks
+  or jsonb_typeof(p_trace->'actions') is distinct from 'array' or jsonb_typeof(p_trace->'objective') is distinct from 'number' or (p_trace->>'objective')!~'^[0-9]{1,6}$' then raise exception 'Invalid verified workshop replay';end if;
   if jsonb_array_length(p_trace->'actions')>512 then raise exception 'Replay exceeds tower input limit';end if;
   r:=elf_arcade_private.complete_ranked(r,p_score,jsonb_build_object('verifier',r.validator,'ticks',p_ticks,'actions',jsonb_array_length(p_trace->'actions'),'objective',p_trace->'objective','digest',encode(sha256(convert_to(p_trace::text,'UTF8')),'hex')),ts,p_ticks>=20 and (p_trace->>'objective')::int>=3);
  elsif r.validator='sweets-replay-v1' then
