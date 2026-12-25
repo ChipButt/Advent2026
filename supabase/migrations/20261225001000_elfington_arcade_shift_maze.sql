@@ -75,7 +75,7 @@ begin
   if (select count(*) from jsonb_object_keys(v))<>5 or not elf_arcade_private.valid_int(v->'rot',0,3) or not elf_arcade_private.valid_int(v->'index',1,5) or not elf_arcade_private.valid_int(v->'row',0,6) or not elf_arcade_private.valid_int(v->'col',0,6) then return false;end if;
   side:=v->>'side';idx:=(v->>'index')::int;rot:=(v->>'rot')::int;nr:=(v->>'row')::int;nc:=(v->>'col')::int;
   if side is null or side not in('left','right','top','bottom') or idx%2<>1 then return false;end if;
-  if last_idx=idx and side=case last_side when 'left' then 'right' when 'right' then 'left' when 'top' then 'bottom' else 'top' end then return false;end if;
+  if last_idx=idx and side=(case last_side when 'left' then 'right' when 'right' then 'left' when 'top' then 'bottom' else 'top' end) then return false;end if;
   sp:=sp||jsonb_build_object('rot',rot);
   if side='left' then
    e:=b->idx->6;for i in reverse 6..1 loop b:=jsonb_set(b,array[idx::text,i::text],b->idx->(i-1));end loop;b:=jsonb_set(b,array[idx::text,'0'],sp);
