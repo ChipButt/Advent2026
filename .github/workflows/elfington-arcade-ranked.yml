@@ -149,6 +149,10 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001900_elfington_arcade_knockdown_replay.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-knockdown-replay.sql
+      - name: Verify native bubble cannon replay settlement
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225002000_elfington_arcade_bubble_replay.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-bubble-replay.sql
   browser:
     runs-on: ubuntu-latest
     steps:
@@ -173,3 +177,4 @@ jobs:
       - run: node tests/arcade/ranked-chimney-stack.mjs
       - run: node tests/arcade/ranked-sorting-shift.mjs
       - run: node tests/arcade/ranked-snowball-knockdown.mjs
+      - run: node tests/arcade/ranked-bubble-shooter.mjs
