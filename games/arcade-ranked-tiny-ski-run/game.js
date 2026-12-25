@@ -139,14 +139,7 @@ let monster=null,yetiSpawnCount=0,boostTimer=0,animClock=0,baseSpeed=100;
 let nextSegment=0,trackClock=0,shake=0,crashClock=0;
 const input={left:false,right:false,pointerId:null,startX:0,analog:0};
 const BEST_KEY='gamebox.tinySkiRun.bestScore.v6';
-let best=Number(
-  localStorage.getItem(BEST_KEY)||
-  localStorage.getItem('gamebox.tinySkiRun.best.v5')||
-  localStorage.getItem('gamebox.tinySkiRun.best.v4')||
-  localStorage.getItem('gamebox.tinySkiRun.best.v3')||
-  localStorage.getItem('gamebox.tinySkiRun.best')||
-  0
-)||0;
+let best=0;try{best=Number(localStorage.getItem(BEST_KEY)||0)||0}catch(_){}
 
 scoreEl.textContent=pad(0,4);
 startBestEl.textContent=pad(best,4);
