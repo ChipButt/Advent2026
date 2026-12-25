@@ -917,7 +917,7 @@ function placeCottageGift(){
  const earned=awardPoints(points);window.ElfRaceAudio?.cue("good");
  toast('TREE DELIVERED! +'+earned,1.8);updateHud();
 }
-function interact(){if(state.mode==='running'&&rankedRun&&rankedRun.ticks-lastRankedInteract>=3)rankedInteract=true;}
+function interact(){if(state.mode==='running'&&rankedRun&&rankedRun.ticks-lastRankedInteract>=3){rankedInteract=true;window.elfGestureCoach?.record('interact')}}
 function openEncounter(secret){
  if(state.mode!=='running')return;
  lastEncounter=secret;encounterReturn='running';state.mode='encounter';
@@ -1065,7 +1065,7 @@ function updateHud(){
  $('treeCount').textContent=state.houseCount+'/'+buildings.length;
  $('treeStat').hidden=state.playMode!=='challenge';
  $('hearts').textContent='♥'.repeat(state.lives)+'♡'.repeat(3-state.lives);
- const staminaHud=$('villageStaminaHud');if(staminaHud)staminaHud.hidden=state.mode==='menu'||state.mode==='ended';
+ const staminaHud=$('villageStaminaHud');if(staminaHud)staminaHud.hidden=state.mode==='menu'||state.mode==='ended';const ib=$('interactBtn');if(ib)ib.hidden=!(gesturePilot&&state.mode==='running'&&state.near);
  $('staminaFill').style.width=state.stamina.toFixed(1)+'%';
  $('staminaFill').style.background=state.stamina<15?'#ff796e':state.stamina<35?'#ffc766':'#c4f2b1';if($('staminaValue'))$('staminaValue').textContent=Math.round(state.stamina)+'%';
 }
@@ -1452,15 +1452,15 @@ function joyMove(e){
  const r=$('joystick').getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;
  const len=Math.hypot(dx,dy),range=Math.max(30,r.width*.32),dead=7;const strength=Math.min(1,Math.max(0,(len-dead)/(range-dead)));
  joyX=len?dx/len*strength:0;joyY=len?-dy/len*strength:0;
- $('knob').style.transform='translate('+joyX*range+'px,'+-joyY*range+'px)';
+ $('knob').style.transform='translate('+joyX*range+'px,'+-joyY*range+'px)';if(strength>.15)window.elfGestureCoach?.record('move');
 }
 $('joystick').addEventListener('pointerdown',e=>{
- if(joyPointer!==null)return;joyPointer=e.pointerId;e.currentTarget.setPointerCapture(e.pointerId);joyMove(e);e.preventDefault();
+ if(joyPointer!==null)return;joyPointer=e.pointerId;e.currentTarget.dataset.eaJoyHeld='true';e.currentTarget.setPointerCapture(e.pointerId);joyMove(e);e.preventDefault();
 });
 $('joystick').addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)joyMove(e);});
 function releaseJoy(e){
  if(e.pointerId!==joyPointer)return;
- joyPointer=null;joyX=joyY=0;$('knob').style.transform='translate(0,0)';
+ joyPointer=null;delete $('joystick').dataset.eaJoyHeld;joyX=joyY=0;$('knob').style.transform='translate(0,0)';
 }
 $('joystick').addEventListener('pointerup',releaseJoy);
 $('joystick').addEventListener('pointercancel',releaseJoy);
@@ -1472,13 +1472,14 @@ canvas.addEventListener('pointerdown',e=>{
 });
 canvas.addEventListener('pointermove',e=>{
  if(e.pointerId!==lookPointer)return;
- canvasYaw-=(e.clientX-lastLook)/Math.max(canvas.clientWidth,350)*3.8;
+ if(Math.abs(e.clientX-lastLook)>3)window.elfGestureCoach?.record('look');canvasYaw-=(e.clientX-lastLook)/Math.max(canvas.clientWidth,350)*3.8;
  lastLook=e.clientX;
 });
 canvas.addEventListener('pointerup',e=>{if(e.pointerId===lookPointer)lookPointer=null;});
 for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(e.pointerId===lookPointer)lookPointer=null;});
 $('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jump();});
 $('jumpBtn').addEventListener('click',e=>{if(e.detail===0)jump();});
+const interactBtn=$('interactBtn');if(interactBtn){interactBtn.addEventListener('pointerdown',e=>{if(interactBtn.hidden)return;e.preventDefault();interact()});interactBtn.addEventListener('click',e=>{if(e.detail===0&&!interactBtn.hidden)interact()});}
 const runBtn=$('runBtn');
 function clearSprintInput(){
  const held=sprintPointer;sprintPointer=null;touchSprint=false;
@@ -1499,7 +1500,7 @@ runBtn.addEventListener('lostpointercapture',releaseSprintPointer);
 // Defensive fallback for WebKit touch cancellation/release when pointer capture is interrupted.
 function releaseSprintTouch(e){if(sprintPointer!==null&&![...e.touches].some(t=>runBtn.contains(t.target)))clearSprintInput();}
 for(const event of ['touchend','touchcancel'])window.addEventListener(event,releaseSprintTouch,{capture:true,passive:true});
-function jump(){if(state.mode==='running'&&rankedRun&&rankedRun.state.grounded&&rankedRun.ticks-lastRankedJump>=3)rankedJump=true;}
+function jump(){if(state.mode==='running'&&rankedRun&&rankedRun.state.grounded&&rankedRun.ticks-lastRankedJump>=3){rankedJump=true;window.elfGestureCoach?.record('jump')}}
 $('pauseBtn').addEventListener('click',togglePause);
 $('resumeBtn').addEventListener('click',resume);$('rankedFinishBtn').addEventListener('click',()=>{if(rankedRun&&rankedRun.ticks>0){rankedRun.finish();finishRun('finished')}});
 $('restartBtn').addEventListener('click',()=>resetRun(state.playMode));
@@ -1519,7 +1520,7 @@ window.addEventListener('keydown',e=>{
  if(e.code==='Enter'&&state.mode==='menu'&&ready)resetRun('challenge');
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
-window.addEventListener('blur',()=>{keys.clear();clearSprintInput();joyPointer=null;lookPointer=null;joyX=joyY=0;$('knob').style.transform='translate(0,0)';if(state.mode==='running')pause();});
+window.addEventListener('blur',()=>{keys.clear();clearSprintInput();joyPointer=null;delete $('joystick').dataset.eaJoyHeld;lookPointer=null;joyX=joyY=0;$('knob').style.transform='translate(0,0)';if(state.mode==='running')pause();});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.mode==='running')pause();});
 let cameraReady=false;
 // Real active time is independent of rendered frame rate. Physics remains clamped.
@@ -1552,7 +1553,7 @@ function tick(){
   for(let i=0;i<foes.length;i++){const f=foes[i],g=rankedRun.foes[i],q=g.group.position;f.group.position.set(q.x,q.y,q.z);f.group.rotation.y=g.group.rotation.y;f.chasing=g.chasing;f.face.position.z=g.face.position.z;f.face.rotation.x=g.face.rotation.x;f.face.rotation.z=g.face.rotation.z;playAnim(f,g.attackTime>0?'attack':'run');f.mixer?.update(dt*(g.chasing?1.13:.7));}
   for(const [kind,i,slot] of rankedEvents){if(kind==='pickup'){const g=gifts[i];g.active=false;g.group.visible=false;pickupSparkles(g.x,g.z,g.y||0);toast('PRESENT COLLECTED! +10',.95);}else if(kind==='delivery'){const [x,z]=dockWorld((slot%3-1)*.64,25.12+(Math.floor(slot/3)%2)*.93),y=deckHeight+.89+Math.floor(slot/6)*.57;flyGift(i,{x,y,z},0,null,true);toast('PRESENT LOADED!',1.1);}else if(kind==='cottage'){const b=buildings[slot];b.delivered=true;b.ring.material.color.set('#95e4a8');const q=housePoint(b,.78,TREE_Z+.58);flyGift(i,{x:q.x,y:.03,z:q.z},0,()=>{b.gift.visible=true;},false);toast('TREE DELIVERED!',1.1);}}rankedEvents=[];
   for(const g of gifts)if(g.active){g.group.rotation.y+=dt*.65;g.group.position.y=(g.y||0)+Math.sin(state.elapsed*3+g.i)*.09;}
-  const activeSprint=sprint&&state.stamina>5&&magnitude>.1;$('jumpBtn').classList.toggle('airborne',!state.grounded);$('runBtn').classList.toggle('sprinting',activeSprint);
+  const activeSprint=sprint&&state.stamina>5&&magnitude>.1;if(activeSprint)window.elfGestureCoach?.record('sprint');$('jumpBtn').classList.toggle('airborne',!state.grounded);$('runBtn').classList.toggle('sprinting',activeSprint);
   hero.face.rotation.z=state.hitTime>0?Math.sin(state.hitTime/.58*Math.PI)*.2:0;playAnim(hero,state.hitTime>0?'hit':state.jump>.02?'jump':magnitude>.07?'run':'idle');hero.mixer?.update(dt*(activeSprint?8.5/4.72:1));
   setThreatEdges(rankedRun.edges);$('danger').classList.toggle('visible',rankedRun.nearest<9);$('danger').textContent=rankedRun.nearest<4.8?'WATCH OUT! MISCHIEF ELF':rankedRun.nearest<9?'A MISCHIEF ELF IS CLOSE':'';$('vignette').classList.toggle('hurt',state.hitTime>0);
   if(oldLives>state.lives)toast('MISCHIEF ELF ATTACK! '+state.lives+' HEARTS LEFT',1.6);

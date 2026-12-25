@@ -83,7 +83,7 @@ canvas{display:block;grid-row:1;width:100%;height:100%;min-height:0;min-width:0;
 
 
 </style>
-<style>#game{object-fit:contain;background:#dbeef4}#hud>a,#pause{visibility:hidden!important}#again,#overOverlay a{display:none!important}</style><link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=8-world-first"><script defer src="../shared/arcade-ranked-ui.js?v=2"></script></head>
+<style>#game{object-fit:contain;background:#dbeef4}#hud>a,#pause{visibility:hidden!important}#again,#overOverlay a{display:none!important}</style><link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=8-world-first"><script defer src="../shared/arcade-ranked-ui.js?v=2"></script><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=1"><script defer src="../shared/arcade-gesture-coach.js?v=1"></script></head>
 <body>
 <main id="shell" aria-label="Snowy Crossing">
 <canvas id="game" width="224" height="448" role="img" aria-label="Snowy Crossing game world. Hop left, right or forward. Stay ahead of the snowstorm."></canvas>
@@ -647,7 +647,7 @@ function render(){
 let prev=0;
 function submit(){if(submitted)return;submitted=true;parent.postMessage({type:'elf-arcade-replay',game:'snowy-crossing',trace:{ticks,actions}},'*');}
 function loop(ms){const dt=prev?Math.min(.15,Math.max(0,(ms-prev)/1000)):0;prev=ms;if(started&&!submitted){acc+=dt;while(acc>=1/60&&!submitted){acc-=1/60;if(queued&&mode==='playing'){actions.push([ticks,queued]);move(queued);}queued=null;ticks++;tick(1/60);if(ticks>=9600&&mode!=='over'){if(mode==='playing')death('Time limit reached');mode='over';toggle('overOverlay',true);}if(mode==='over')submit();}}render();requestAnimationFrame(loop)}
-function queue(dir){if(started&&!submitted&&mode==='playing'&&queued===null)queued=dir;}
+function queue(dir){if(started&&!submitted&&mode==='playing'&&queued===null){queued=dir;window.elfGestureCoach?.record(dir)}}
 window.addEventListener('message',e=>{const d=e.data,c=d?.challenge;if(e.source!==parent||d?.type!=='elf-arcade-init'||d.game!=='snowy-crossing'||started||c?.version!=='crossing-replay-v1'||c.tick_hz!==60||c.max_ticks!==9600||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;if(loaded)$('start').disabled=false;});
 $('start').addEventListener('click',()=>{if(!loaded){loadAll();return}if(!challenge||started)return;started=true;prev=0;newRun()});
 const KEYS={ArrowUp:'up',ArrowLeft:'left',ArrowRight:'right',KeyW:'up',KeyA:'left',KeyD:'right'};
@@ -659,9 +659,9 @@ for(const button of document.querySelectorAll('[data-move]')){
  button.addEventListener('lostpointercapture',()=>button.classList.remove('pressed'));
 }
 let down=null;
-cvs.addEventListener('pointerdown',e=>{down={x:e.clientX,y:e.clientY};try{cvs.setPointerCapture(e.pointerId)}catch(err){}});
-cvs.addEventListener('pointerup',e=>{if(!down)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down=null;if(Math.max(Math.abs(dx),Math.abs(dy))<12){queue('up');return}if(Math.abs(dx)>Math.abs(dy))queue(dx>0?'right':'left');else if(dy<0)queue('up')});
-for(const type of ['pointercancel','lostpointercapture'])cvs.addEventListener(type,()=>down=null);
+cvs.addEventListener('pointerdown',e=>{if(down||e.button!==0)return;down={id:e.pointerId,x:e.clientX,y:e.clientY};try{cvs.setPointerCapture(e.pointerId)}catch(err){}});
+cvs.addEventListener('pointerup',e=>{if(!down||down.id!==e.pointerId)return;const dx=e.clientX-down.x,dy=e.clientY-down.y;down=null;if(Math.max(Math.abs(dx),Math.abs(dy))<12){queue('up');return}if(Math.abs(dx)>Math.abs(dy))queue(dx>0?'right':'left');else if(dy<0)queue('up')});
+for(const type of ['pointercancel','lostpointercapture'])cvs.addEventListener(type,e=>{if(down?.id===e.pointerId)down=null});
 loadAll();requestAnimationFrame(loop);
 
 parent.postMessage({type:'elf-arcade-ready',game:'snowy-crossing'},'*');

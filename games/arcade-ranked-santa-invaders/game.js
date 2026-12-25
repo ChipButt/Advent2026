@@ -672,17 +672,19 @@ function load(){
     openPanel("ready");
   });
 }
-function setHeld(bit,on,el){if(!started||submitted)return;if(on)mask|=bit;else mask&=~bit;if(el)el.classList.toggle('down',on);}
+function setHeld(bit,on,el){if(!started||submitted)return;if(on)mask|=bit;else mask&=~bit;if(el)el.classList.toggle('down',on);if(bit===4&&on)window.elfGestureCoach?.record('fire');}
 function bindHeld(id,bit){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();if(!started||submitted)return;try{el.setPointerCapture(e.pointerId)}catch(_){}setHeld(bit,true,el)});for(const t of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(t,()=>setHeld(bit,false,el));}
 bindHeld('moveLeft',1);bindHeld('moveRight',2);bindHeld('fire',4);
 function keyBit(k){return k==='arrowleft'||k==='a'?1:k==='arrowright'||k==='d'?2:k===' '?4:0}
 document.addEventListener('keydown',e=>{const bit=keyBit(e.key.toLowerCase());if(bit){e.preventDefault();setHeld(bit,true)}});
 document.addEventListener('keyup',e=>setHeld(keyBit(e.key.toLowerCase()),false));
-window.addEventListener('blur',()=>{mask=0;release();drag=null});
-let drag=null;
-canvas.addEventListener('pointerdown',e=>{if(!started||submitted||game.state!=='playing')return;drag={id:e.pointerId,start:e.clientX,original:pendingX>=0?pendingX/10:player.x};try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
-canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||game.state!=='playing')return;const scale=canvas.getBoundingClientRect().width/W;pendingX=Math.round(clamp(drag.original+(e.clientX-drag.start)/Math.max(.1,scale),25,W-25)*10);});
-for(const t of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(t,()=>drag=null);
+window.addEventListener('blur',()=>{mask=0;release();drag=null;pendingFireTap=false});
+const gesturePilot=new URLSearchParams(location.search).get('gesturePilot')==='1';
+let drag=null,pendingFireTap=false;
+canvas.addEventListener('pointerdown',e=>{if(!started||submitted||game.state!=='playing'||drag||e.button!==0)return;drag={id:e.pointerId,start:e.clientX,startY:e.clientY,moved:false,original:pendingX>=0?pendingX/10:player.x};try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
+canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||game.state!=='playing')return;const dx=e.clientX-drag.start,dy=e.clientY-drag.startY;if(Math.hypot(dx,dy)>8)drag.moved=true;if(gesturePilot&&!drag.moved)return;const scale=canvas.getBoundingClientRect().width/W;pendingX=Math.round(clamp(drag.original+dx/Math.max(.1,scale),25,W-25)*10);if(drag.moved)window.elfGestureCoach?.record('steer');});
+canvas.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const small=Math.hypot(e.clientX-drag.start,e.clientY-drag.startY)<=8;if(gesturePilot&&!drag.moved&&small&&started&&!submitted&&game.state==='playing')pendingFireTap=true;drag=null;});
+for(const t of ['pointercancel','lostpointercapture'])canvas.addEventListener(t,e=>{if(drag?.id===e.pointerId)drag=null;});
 window.addEventListener('message',e=>{const d=e.data,c=d?.challenge;if(e.source!==parent||d?.type!=='elf-arcade-init'||d.game!=='santa-invaders'||started||c?.version!=='invaders-replay-v1'||c.tick_hz!==60||c.max_ticks!==9600||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;if(ready&&game.state==='ready')openPanel('ready');});
 ui.primary.addEventListener('click',()=>{if(game.state==='ready'&&ready&&challenge&&!started){seedState=challenge.seed;started=true;previous=0;begin();}else if(game.state==='ready'&&failed)load();else if(game.state==='help')openPanel('ready');});
 ui.secondary.addEventListener('click',()=>{if(game.state==='ready')openPanel('help')});
@@ -692,8 +694,8 @@ let previous=0;
 function frame(now){
  const dt=previous?Math.min(.15,(now-previous)/1000):0;previous=now;
  if(started&&!submitted){accumulator+=dt;while(accumulator>=1/60&&!submitted){accumulator-=1/60;
-  const x=pendingX;pendingX=-1;if(x>=0||mask!==lastMask){actions.push([tick,x,mask]);lastMask=mask;}
-  held.left=!!(mask&1);held.right=!!(mask&2);held.fire=!!(mask&4);
+  const x=pendingX;pendingX=-1;const effectiveMask=mask|(pendingFireTap?4:0);if(pendingFireTap)window.elfGestureCoach?.record('fire');pendingFireTap=false;if(x>=0||effectiveMask!==lastMask){actions.push([tick,x,effectiveMask]);lastMask=effectiveMask;}
+  held.left=!!(effectiveMask&1);held.right=!!(effectiveMask&2);held.fire=!!(effectiveMask&4);
   if(x>=0&&game.state==='playing')player.x=clamp(x/10,25,W-25);
   tick++;move(1/60);
   if(tick>=9600&&game.state!=='over')end('Time limit reached');

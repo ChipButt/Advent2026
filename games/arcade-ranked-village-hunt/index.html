@@ -290,7 +290,7 @@ header.hud[aria-hidden="true"]~#deliveryReminder{top:155px;left:5px;max-width:ca
 .villageStaminaTrack{height:5px;background:#081b20;border-radius:2px;margin-top:5px;overflow:hidden}
 #villageStaminaHud #staminaFill{display:block;height:100%;width:100%;border-radius:2px;background:#c4f2b1}
 @media(hover:hover) and (pointer:fine){#villageStaminaHud{bottom:66px}}
-</style><script src="../shared/elf-race-sound.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=8-world-first"><script defer src="../shared/arcade-ranked-ui.js?v=6-stamina-hud"></script></head>
+</style><script src="../shared/elf-race-sound.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=8-world-first"><script defer src="../shared/arcade-ranked-ui.js?v=6-stamina-hud"></script><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=1"><script defer src="../shared/arcade-gesture-coach.js?v=1"></script></head>
 <body><main id="game">
 <canvas id="world" aria-label="Third-person Christmas village exploration and gift collecting game"></canvas>
 <div id="vignette"></div>
@@ -311,7 +311,7 @@ header.hud[aria-hidden="true"]~#deliveryReminder{top:155px;left:5px;max-width:ca
 <div id="joystick" class="joy" aria-label="Move the character"><svg class="joy-guides" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 7l-4 6h8zM7 50l6-4v8zM93 50l-6-4v8zM50 93l-4-6h8z" fill="currentColor"/><path d="M50 18v5m0 54v5M18 50h5m54 0h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><div id="knob" class="knob"></div></div>
 <div class="buttons">
 <button class="action" id="runBtn" aria-label="Hold to sprint; release to walk" aria-pressed="false"><span class="control-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l10 10L7 26M18 6l10 10-10 10"/><path d="M2 12h4m-4 8h4" stroke-width="2.3"/></svg></span><span class="control-label">SPRINT</span><span class="desktop-key">SHIFT</span></button>
-<button class="action" id="jumpBtn" aria-label="Jump"><span class="control-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 24V4M7 13l9-9 9 9"/><path d="M5 28h22" stroke-width="2.8"/><path d="M5 23h5m12 0h5" stroke-width="2"/></svg></span><span class="control-label">JUMP</span><span class="desktop-key">SPACE</span></button>
+<button type="button" class="action" id="interactBtn" hidden aria-label="Pick up nearby present">TAKE</button><button class="action" id="jumpBtn" aria-label="Jump"><span class="control-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 24V4M7 13l9-9 9 9"/><path d="M5 28h22" stroke-width="2.8"/><path d="M5 23h5m12 0h5" stroke-width="2"/></svg></span><span class="control-label">JUMP</span><span class="desktop-key">SPACE</span></button>
 
 </div></div>
 <div id="hint">WASD / ARROWS MOVE · SHIFT SPRINT · SPACE JUMP · E INVESTIGATE · DRAG TO LOOK</div>

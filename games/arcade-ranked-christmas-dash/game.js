@@ -255,7 +255,7 @@ function record(op){
  if(op==='left'||op==='right'){if(tick-lastSteer<4)return;lastSteer=tick;}
  if(op==='jump'){if(tick-lastJump<2)return;lastJump=tick;}
  if(op==='duckDown'||op==='duckTap'){if(tick-lastDuck<2)return;lastDuck=tick;}
- actions.push([tick,op]);
+ actions.push([tick,op]);window.elfGestureCoach?.record(op);
  if(op==='left'||op==='right')steer(currentRun,op==='left'?-1:1);
  if(op==='jump'&&jump(currentRun))audio.play('jump');
  if((op==='duckDown'||op==='duckTap')&&duck(currentRun,op==='duckDown'))audio.play('duck');
@@ -270,20 +270,21 @@ function inputs(){
     else if(e.code==='Enter'&&!e.repeat&&currentRun.status==='ready')begin();
   });
   window.addEventListener('keyup',e=>{if(e.code==='ArrowDown'||e.code==='KeyS')record('duckUp');});
-  // Mobile steering is entirely swipe-based. Never treat canvas taps as jumps
-  // or vertical swipes as ducks: those actions belong to the corner buttons.
-  // Match pointer IDs so a second finger pressing Jump/Duck cannot steer.
+  // Horizontal swipe steering is unchanged. In the isolated gesture pilot,
+  // vertical swipes map to the same legal jump / finite duckTap trace actions.
+  const gesturePilot=new URLSearchParams(location.search).get('gesturePilot')==='1';
   let gesture=null;
   canvas.addEventListener('pointerdown',e=>{
-    if(gesture || currentRun.status!=='running')return;
+    if(gesture || currentRun.status!=='running'||e.button!==0)return;
     gesture={id:e.pointerId,x:e.clientX,y:e.clientY};
+    try{canvas.setPointerCapture(e.pointerId)}catch{}
   },{passive:true});
   canvas.addEventListener('pointerup',e=>{
     if(!gesture || gesture.id!==e.pointerId)return;
     const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
     gesture=null;
-    if(Math.abs(dx)>=32 && Math.abs(dx)>Math.abs(dy)*1.25)
-      action(dx<0?'left':'right');
+    if(Math.abs(dx)>=32 && Math.abs(dx)>Math.abs(dy)*1.25)action(dx<0?'left':'right');
+    else if(gesturePilot&&Math.abs(dy)>=32&&Math.abs(dy)>Math.abs(dx)*1.25)action(dy<0?'jump':'slide',false);
   },{passive:true});
   for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{
     if(gesture?.id===e.pointerId)gesture=null;
