@@ -606,3 +606,10 @@ html[data-elf-arcade-ui="christmas-dash"] .ea-key-legend,html[data-elf-arcade-ui
  html[data-elf-arcade-ui="christmas-dash"][data-elf-arcade-ui] body .ea-key-legend,
  html[data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui] body .controls{background:#11272d url("arcade-hardware/deck-standard.webp") center/100% 100% no-repeat!important;border-block:2px solid #527173!important;box-shadow:none!important}
 }
+
+/* Slightly higher physically projected ball leaves the polished steel shaft
+   visibly exposed above the stationary dust washer at phone resolution. */
+@media(hover:none),(pointer:coarse){
+ html[data-elf-arcade-ui="christmas-village-hunt"] .controls #joystick #knob{width:34px!important;height:34px!important;margin:-51px 0 0 -17px!important;}
+ html[data-elf-arcade-ui="christmas-village-hunt"] .controls #joystick .ea-joystick-shaft{width:9px;height:34px;filter:brightness(1.4);}
+}
