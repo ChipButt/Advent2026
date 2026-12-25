@@ -42,6 +42,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000900_elfington_arcade_fourfold.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001000_elfington_arcade_shift_maze.sql
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001100_elfington_arcade_festive_blocks.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001200_elfington_arcade_replay_gateway.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-regression.sql
       - name: Two concurrent identical completions, exactly one capped credit
         run: |
@@ -73,6 +74,7 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-fourfold-regression.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-shift-maze-regression.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-festive-blocks-regression.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-replay-regression.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-boundaries.sql
       - name: Concurrent identical Fleet turn, one authoritative shot
         run: |
@@ -113,3 +115,4 @@ jobs:
       - run: node tests/arcade/ranked-fourfold.mjs
       - run: node tests/arcade/ranked-shift-maze.mjs
       - run: node tests/arcade/ranked-festive-blocks.mjs
+      - run: node tests/arcade/deterministic-dash-replay.mjs
