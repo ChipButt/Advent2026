@@ -124,3 +124,16 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView .arcade-construction-a
 /* Whole-roof framing makes the 75%-up controller anchor fully visible. */
 html.elfington-world body.elf-w3.elf-frost-ui #eventsView .arcade-construction-art {aspect-ratio:985/870!important;max-height:min(62dvh,580px);height:auto!important;object-fit:contain;}
 @media(max-height:650px){html.elfington-world body.elf-w3.elf-frost-ui #eventsView .arcade-construction-art{max-height:48dvh}}
+
+/* Desktop Elfington navigation spans the same full width as its masthead.
+   Mobile/portrait geometry and system safe-area spacing remain untouched. */
+@media(min-width:700px){
+ html.elfington-world body.elf-w3.elf-frost-ui .app-shell>.bottom-nav{
+  width:100%!important;max-width:none!important;align-self:stretch!important;box-sizing:border-box;flex-shrink:0!important;
+  border-radius:0!important;padding-left:12px;padding-right:12px;gap:8px;
+ }
+ html.elfington-world body.elf-w3.elf-frost-ui .app-shell>.bottom-nav>button{
+  flex:1 1 0!important;min-width:0!important;max-width:none!important;min-height:58px;box-sizing:border-box;
+ }
+ html.elfington-world body.elf-w3.elf-frost-ui .app-shell>.bottom-nav .nav-label{font-size:12px;line-height:1.05}
+}
