@@ -465,7 +465,7 @@
   window.addEventListener('message',e=>{
     if(e.source!==parent||!e.data||typeof e.data!=='object')return;
     const d=e.data;
-    if(d.type==='elf-arcade-init'&&d.game==='santa-letter-sort'&&d.challenge){
+    if(d.type==='elf-arcade-init'&&d.game==='santa-letter-sort'&&(d.state||d.challenge)){
       initialized=true;seq=Number(d.seq)||0;applyState(d.state||d.challenge,d.server_now);setBusy(false);
     }else if(d.type==='elf-arcade-state'&&pending&&d.requestKey===pending.requestKey&&d.receipt&&d.receipt.seq>=seq){
       const r=d.receipt;
