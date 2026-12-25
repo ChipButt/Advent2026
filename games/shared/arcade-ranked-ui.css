@@ -168,3 +168,14 @@ html[data-elf-arcade-ui="santa-invaders"] body.elf-frost-ui .controls button.con
 }
 html[data-elf-arcade-ui="santa-invaders"] body.elf-frost-ui .controls #fire[data-ea-control][data-ea-deck-button]{background:linear-gradient(180deg,#f4dda4,#e1be76 62%,#c5a266)!important;border-color:#f0d698!important;box-shadow:inset 0 1px #fff5d2d0,inset 0 -1px #a88446,0 3px 0 #725a36,0 4px 5px #0b20264a!important;color:#29363a!important;}
 @media(hover:hover) and (pointer:fine){html[data-elf-arcade-ui="santa-invaders"] body.elf-frost-ui .controls button.control[data-ea-deck-button]{display:none!important}}
+
+/* Direction artwork starts pointing right. Override the source game's older
+   per-button SVG rotation rules explicitly, so glyph and native action agree. */
+html[data-elf-arcade-ui] [data-ea-deck-button="right"] .ea-button-symbol{transform:none!important}
+html[data-elf-arcade-ui] [data-ea-deck-button="left"] .ea-button-symbol{transform:rotate(180deg)!important}
+html[data-elf-arcade-ui] [data-ea-deck-button="up"] .ea-button-symbol{transform:rotate(-90deg)!important}
+@media(hover:hover) and (pointer:fine){
+ html[data-elf-arcade-ui] .ea-key-group kbd{font-size:13px;height:25px;min-width:26px;}
+ html[data-elf-arcade-ui] .ea-key-group .ea-key-label{font-size:12px;letter-spacing:.035em;}
+ html[data-elf-arcade-ui="santa-invaders"] #game{width:min(100%,63.38028169cqh)!important;height:auto!important;max-width:100%!important;max-height:100%!important;aspect-ratio:360/568;object-fit:contain!important;}
+}
