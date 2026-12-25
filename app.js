@@ -1248,10 +1248,10 @@ async function openElfSnowAmmoShop(){
  d.oncancel=e=>{if(ammoShopBusy)e.preventDefault();};close.onclick=()=>{if(!ammoShopBusy)d.close();};
  buy.onclick=async()=>{if(ammoShopBusy||!data||!winterCurrent(owner)||!ticketsActive())return;const qty=pending?.qty||selected;if(!Number.isSafeInteger(qty)||qty<1||qty>100||(!pending&&qty>data.tickets))return;
   pending=pending||{id:crypto.randomUUID(),qty};try{localStorage.setItem(ammoPendingKey(owner),JSON.stringify(pending));}catch{}
-  ammoShopBusy=true;status.textContent="Confirming purchase…";repaint();
-  try{const result=await winterRPC(owner,"elf_snowball_buy",{p_quantity:qty,p_request:pending.id},2);if(!winterCurrent(owner)||!validSnowAmmo(result))throw Error("Purchase awaiting confirmation.");data=updateSnowAmmoWallet(owner,result);try{localStorage.removeItem(ammoPendingKey(owner));}catch{};pending=null;status.textContent="Purchased "+qty+" "+(qty===1?"snowball":"snowballs")+".";}
+  ammoShopBusy=true;let receipt=null;status.textContent="Confirming purchase…";repaint();
+  try{const result=await winterRPC(owner,"elf_snowball_buy",{p_quantity:qty,p_request:pending.id},2);if(!winterCurrent(owner)||!validSnowAmmo(result))throw Error("Purchase awaiting confirmation.");data=updateSnowAmmoWallet(owner,result);try{localStorage.removeItem(ammoPendingKey(owner));}catch{};pending=null;receipt={items:[{name:qty===1?"Snowball":"Snowballs",qty,art:snowCurrencyIcon}],cost:qty,balance:data.tickets,ammo:data.snowballs,ticketIcon,snowIcon:snowCurrencyIcon};}
   catch(err){const msg=commerceError(err.message||"Purchase awaiting confirmation.");if(/^(Not enough tickets|Snowball supply limit reached|Choose 1–1000 snowballs|Snowball supply is not released)$/.test(msg)){try{localStorage.removeItem(ammoPendingKey(owner));}catch{};pending=null;status.textContent=msg+".";try{const next=await winterRPC(owner,"elf_snowball_supply",{},1);if(validSnowAmmo(next)&&winterCurrent(owner))data=updateSnowAmmoWallet(owner,next);}catch{}}else status.textContent=msg+" Retry to check the same purchase.";}
-  finally{ammoShopBusy=false;if(!winterCurrent(owner)){d.close();return}repaint();}
+  finally{ammoShopBusy=false;if(!winterCurrent(owner)){d.close();return}if(receipt){d.close();window.ElfPurchaseReceipt.show(receipt);return;}repaint();}
  };
  d.showModal();
  try{const result=await winterRPC(owner,"elf_snowball_supply",{},1);if(!d.open||!winterCurrent(owner))return;if(!validSnowAmmo(result))throw Error("Snowball supply unavailable.");data=updateSnowAmmoWallet(owner,result);repaint();}
