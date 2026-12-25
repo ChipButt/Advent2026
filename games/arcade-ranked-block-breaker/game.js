@@ -696,10 +696,12 @@ function drawIceSlab(b){
   const sprite=getIceSprite(b);
   ctx.drawImage(sprite.canvas,b.x-sprite.pad,b.y-sprite.pad,sprite.w,sprite.h);
 }
+let brickLayer=null,brickSignature='';
 function drawBricks(){
-  for(let i=0;i<bricks.length;i++){
-    const b=bricks[i];if(b.alive)drawIceSlab(b);
-  }
+  const signature=levelIndex+':'+bricks.map(b=>b.alive?b.hp:0).join(',');
+  if(!brickLayer){brickLayer=makeSurface(W,ROWS*(BRICK_H+GAP_Y)+8);}
+  if(signature!==brickSignature){brickSignature=signature;const c=brickLayer.ctx;c.clearRect(0,0,W,ROWS*(BRICK_H+GAP_Y)+8);for(const b of bricks){if(!b.alive)continue;const sprite=getIceSprite(b);c.drawImage(sprite.canvas,b.x-sprite.pad,b.y-BRICK_Y+4-sprite.pad,sprite.w,sprite.h);}}
+  ctx.drawImage(brickLayer.canvas,0,BRICK_Y-4,W,ROWS*(BRICK_H+GAP_Y)+8);
 }
 function drawPaddle(now){
   const pw=currentPaddleWidth(now),x=paddle.x-pw/2,y=paddle.y,h=paddle.height;
@@ -793,6 +795,7 @@ function render(now){
   drawBackground();drawHud(now);drawBricks();drawLasers();drawParticles();drawBursts(now);drawPowerups();drawPaddle(now);drawBalls(now);drawOverlayText(now);
 }
 function submit(){if(submitted)return;submitted=true;parent.postMessage({type:'elf-arcade-replay',game:'block-breaker',trace:{ticks:tick,actions}},'*');}
+let renderedAt=-Infinity;
 function loop(now){
   const raw=lastTime?Math.min(.15,(now-lastTime)/1000):0;lastTime=now;
   if(started&&!submitted){accumulator+=raw;while(accumulator>=1/60&&!submitted){accumulator-=1/60;
@@ -806,7 +809,8 @@ function loop(now){
     if(tick>=9600&&!['victory','gameOver'].includes(state))finishRun(false);
     if(['victory','gameOver'].includes(state))submit();
   }}
-  render(simMs);requestAnimationFrame(loop);
+  if(submitted||now-renderedAt>=30){render(simMs);renderedAt=now;}
+  if(!submitted)requestAnimationFrame(loop);
 }
 function canvasPos(e){const r=canvas.getBoundingClientRect();return {x:(e.clientX-r.left)*W/r.width,y:(e.clientY-r.top)*H/r.height};}
 function movePaddleTo(x,now){
