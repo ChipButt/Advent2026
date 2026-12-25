@@ -622,3 +622,15 @@ html[data-elf-arcade-ui="christmas-dash"] .ea-key-legend,html[data-elf-arcade-ui
  html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"],[data-elf-arcade-ui="christmas-village-hunt"])[data-elf-arcade-ui] body button[data-ea-control][data-ea-deck-button][data-ea-hardware-pressed=true] :is(.ea-button-symbol,.controlLabel,.control-icon){translate:0 2px}
  html[data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui] .controls #joystick{background-size:56% auto!important}
 }
+
+/* A released physical cap is never left visually depressed by legacy .down
+   animation classes or browser :active. The actual pointer flag owns art. */
+@media(hover:none),(pointer:coarse){
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"],[data-elf-arcade-ui="christmas-village-hunt"])[data-elf-arcade-ui] body button[data-ea-control][data-ea-deck-button][data-ea-hardware-bound]:not([data-ea-hardware-pressed=true])::before,
+ html[data-elf-arcade-ui="santa-invaders"][data-elf-arcade-ui] body.elf-frost-ui .controls button[data-ea-control][data-ea-deck-button][data-ea-hardware-bound]:not([data-ea-hardware-pressed=true])::before,
+ html[data-elf-arcade-ui="santa-invaders"][data-elf-arcade-ui] body.elf-frost-ui .controls #fire[data-ea-control][data-ea-deck-button][data-ea-hardware-bound]:not([data-ea-hardware-pressed=true])::before,
+ html[data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui] body #jumpBtn[data-ea-control][data-ea-deck-button][data-ea-hardware-bound]:not([data-ea-hardware-pressed=true])::before{background-image:var(--ea-hardware-rest)!important;transform:translate(-50%,-50%)!important;}
+ html[data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui] body #runBtn[data-ea-control][data-ea-deck-button][data-ea-hardware-bound]:not([data-ea-hardware-pressed=true])::before{background-image:var(--ea-hardware-move-rest)!important;}
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"],[data-elf-arcade-ui="christmas-village-hunt"])[data-elf-arcade-ui] body button[data-ea-control][data-ea-deck-button][data-ea-hardware-bound]:not([data-ea-hardware-pressed=true]) :is(.ea-button-symbol,.controlLabel,.control-icon){translate:none!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] .controls #joystick .ea-joystick-shaft{filter:brightness(2.8) saturate(.45);}
+}

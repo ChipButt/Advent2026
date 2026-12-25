@@ -37,7 +37,7 @@ function decorateKeys(){
    const clear=e=>{if(!e||e.pointerId===held){held=null;delete el.dataset.eaHardwarePressed}};
    el.addEventListener("pointerdown",e=>{if(held===null&&(e.pointerType!=="mouse"||e.button===0)){held=e.pointerId;el.dataset.eaHardwarePressed="true"}},{capture:true,passive:true});
    for(const type of ["pointerup","pointercancel"])window.addEventListener(type,clear,{capture:true,passive:true});
-   el.addEventListener("lostpointercapture",clear,{passive:true});window.addEventListener("blur",()=>clear());
+   el.addEventListener("lostpointercapture",clear,{passive:true});for(const type of ["touchend","touchcancel"])window.addEventListener(type,e=>{if(e.touches.length===0)clear()},{capture:true,passive:true});window.addEventListener("blur",()=>clear());
   }
 
   if(["left","right","up"].includes(symbol)&&!el.querySelector(".ea-button-symbol")){
