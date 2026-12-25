@@ -17,3 +17,11 @@
 
 /games/arcade-ranked-snow-shoveller/*
   Access-Control-Allow-Origin: *
+/games/arcade-ranked-village-hunt/*
+  Access-Control-Allow-Origin: *
+/games/christmas-village-hunt/*
+  Access-Control-Allow-Origin: *
+/games/arcade-ranked-snowy-sweets/*
+  Access-Control-Allow-Origin: *
+/games/arcade-ranked-workshop-watch/*
+  Access-Control-Allow-Origin: *

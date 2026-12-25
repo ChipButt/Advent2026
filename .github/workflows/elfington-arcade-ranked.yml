@@ -157,12 +157,38 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225002100_elfington_arcade_five_replays.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-five-replays.sql
+      - name: Verify remaining native replay settlements and UK weekly rotation
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225002200_elfington_arcade_final_replays.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-final-replays.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225002300_elfington_arcade_rotation.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-rotation.sql
+      - name: Two concurrent authenticated catalogs select one weekly cabinet
+        run: |
+          cat >/tmp/arcade-week.sql <<'SQL'
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000014',false),set_config('request.jwt.claim.session_id','10000000-0000-0000-0000-000000000014',false);
+          DO $$ DECLARE r jsonb; BEGIN
+            r:=public.elf_arcade_catalog();
+            ASSERT r->'weekly'->>'bonus'='true',r::text;
+            ASSERT r->'weekly'->>'game_id' IS NOT NULL,r::text;
+          END $$;
+          SQL
+          psql -v ON_ERROR_STOP=1 -f /tmp/arcade-week.sql & p1=$!
+          psql -v ON_ERROR_STOP=1 -f /tmp/arcade-week.sql & p2=$!
+          wait "$p1"; wait "$p2"
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$ BEGIN
+            ASSERT (SELECT count(*) FROM elf_arcade_private.weekly WHERE week_start=elf_arcade_private.uk_week(now()))=1;
+            ASSERT (SELECT game_id FROM elf_arcade_private.weekly WHERE week_start=elf_arcade_private.uk_week(now()))=elf_arcade_private.rotation_choice(now());
+          END $$;
+          SQL
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.suite == 'replay-d' && 'ubuntu-24.04' || 'ubuntu-latest' }}
     strategy:
       fail-fast: false
       matrix:
-        suite: [puzzles, replay-a, replay-b, replay-c, replay-d, replay-e]
+        suite: [puzzles, replay-a, replay-b, replay-c, replay-d, replay-e, replay-f, replay-g]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -193,6 +219,12 @@ jobs:
               ;;
             replay-e)
               node tests/arcade/ranked-snow-shoveller.mjs
+              ;;
+            replay-f)
+              for test in ranked-village-hunt ranked-snowy-sweets; do node "tests/arcade/$test.mjs" || exit $?; done
+              ;;
+            replay-g)
+              node tests/arcade/ranked-workshop-watch.mjs
               ;;
             *) exit 1;;
           esac
