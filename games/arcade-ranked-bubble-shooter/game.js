@@ -432,9 +432,11 @@ function paint(){
  });
  if(mode==='paused'){ctx.fillStyle='#08242b60';ctx.fillRect(0,0,W,H)}
 }
+let lastPaint=-999;
 function frame(t){
+ if(submitted)return;
  const dt=Math.min(.05,Math.max(0,(t-last)/1000||0));last=t;
- if(mode==='playing'&&challenge){accumulator+=dt;while(accumulator+1e-9>=1/60&&tick<9600&&mode==='playing'){accumulator-=1/60;tick++;step(1/60);}if(tick>=9600&&mode==='playing')finish(false);}else{accumulator=0;step(dt);}paint();requestAnimationFrame(frame);
+ if(mode==='playing'&&challenge){accumulator+=dt;while(accumulator+1e-9>=1/60&&tick<9600&&mode==='playing'){accumulator-=1/60;tick++;step(1/60);}if(tick>=9600&&mode==='playing')finish(false);}else{accumulator=0;step(dt);}if(submitted||t-lastPaint>=33){paint();lastPaint=t;}if(!submitted)requestAnimationFrame(frame);
 }
 $('startBtn').addEventListener('click',()=>{if(challenge&&mode==='ready')makeBoard(1);});
 $('menuBtn').addEventListener('click',()=>{
