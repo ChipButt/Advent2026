@@ -12,7 +12,7 @@ function seeded(seed){let n=seed>>>0;return()=>{n=(Math.imul(n,1664525)+10139042
 window.addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='present-stack'||c?.version!=='stack-replay-v1'||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;$('start').disabled=false;});
 const input={left:false,right:false,jump:false};
 let started=false,paused=false,last=0,anim=0,particles=[],floaters=[],flash=0,shake=0,sound=true;
-let audio=null,clearEffects=[];const powerStyle={smash:{name:'GIFT CRUSHER',color:'#ff814c'},shield:{name:'STAR SHIELD',color:'#f9dc65'},strength:{name:'SUPER STRENGTH',color:'#71eab1'}};
+let audio=null,clearEffects=[];const powerStyle={smash:{name:'PARCEL CRUSHER',color:'#ff814c'},shield:{name:'STAR SHIELD',color:'#f9dc65'},strength:{name:'SUPER STRENGTH',color:'#71eab1'}};
 const palettes=[['#ed7770','#ad243d','#ffe5a1'],['#71b9ec','#285995','#eaf7ff'],['#69c997','#23744c','#ffdf9d'],['#ffb65b','#bc6331','#fff2ca'],['#bb9be4','#7653a3','#fff0bd'],['#87dfdc','#248c9b','#fff1db']];
 function getBest(){try{return Number(localStorage.getItem('gb-present-stack-best-competition-v2')||0)||0;}catch(_){return 0;}}
 let best=getBest();
@@ -53,9 +53,8 @@ function buildBackdrop(){
   for(let i=0;i<7;i++)ellipse(g,x-13+(i*11)%27,18+(i*17)%34,1,1,'#f4fbffb0');
   round(g,x-23,56,46,6,3,'#f1ece3');
  }
- // Evergreen garland, ribbon and small brass bells.
- g.strokeStyle='#123f38';g.lineWidth=9;g.beginPath();g.moveTo(0,66);g.quadraticCurveTo(90,86,180,66);g.quadraticCurveTo(270,86,360,66);g.stroke();
- for(let i=0;i<23;i++){let x=i*16,y=68+10*Math.sin(i*Math.PI/11);ellipse(g,x,y,8,4,'#3d8158');if(i%3===0)ellipse(g,x,y-2,3,3,'#d55756');}
+ // Straight overhead steel rail supporting the packing chute.
+ round(g,4,68,352,9,3,'#3d484b','#967c5e',1);for(let i=0;i<9;i++)ellipse(g,8+i*43,72,1.6,1.6,'#cfbd93');
  round(g,12,83,336,19,5,gradient(g,0,83,0,102,'#bb9463','#79583f'),'#e5c293',1);
  round(g,19,88,322,10,3,'#253e40');
  for(let i=0;i<COLS;i++)round(g,OX+i*TILE+11,91,10,4,2,'#bd9462');
@@ -78,10 +77,7 @@ function drawGift(x,y,kind,alpha=1){
  round(ctx,2,6,28,25,4,'#10252b80');
  round(ctx,2,5,28,24,4,gradient(ctx,2,5,28,29,light,dark),'#163238',.7);
  round(ctx,3,6,26,5,2,light);
- round(ctx,13,5,6,24,1,ribbon);round(ctx,2,14,28,5,1,ribbon);
- ctx.fillStyle='#ffffff36';ctx.fillRect(4,7,2,20);
- for(const sign of [-1,1]){ctx.save();ctx.translate(16,6);ctx.scale(sign,1);ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(3,-6,11,-6,9,-1);ctx.quadraticCurveTo(7,3,0,0);ctx.fillStyle=ribbon;ctx.fill();ctx.strokeStyle='#b28c54';ctx.lineWidth=.6;ctx.stroke();ctx.restore();}
- ellipse(ctx,16,5,3,2.4,ribbon);ctx.restore();
+ round(ctx,13,5,6,24,1,ribbon);round(ctx,5,17,9,7,1,'#f4e5bf','#835b3b',.5);ctx.fillStyle='#8b683e';ctx.fillRect(6,19,6,1);ctx.fillRect(6,21,5,1);ctx.restore();
 }
 function drawPower(type,x,y,t,size=26){
  const s=powerStyle[type];ctx.save();ctx.translate(x,y);ctx.scale(size/26,size/26);ctx.shadowColor=s.color;ctx.shadowBlur=10+Math.sin(t*6)*3;
@@ -117,7 +113,7 @@ function drawElf(p,px,py,t){
  ellipse(ctx,-7,-27,3,3.3,'#e5a681');ellipse(ctx,1,-28,8,8,'#ffdab0');
  ellipse(ctx,-5,-29,2.5,4.6,'#83573c');ellipse(ctx,5,-29,.9,1.25,'#273838');ellipse(ctx,8,-26,2,1.7,'#f4b58d');
  ctx.strokeStyle='#9b5947';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(4,-25,2.2,.1,1.5);ctx.stroke();
- ctx.beginPath();ctx.moveTo(-9,-32);ctx.quadraticCurveTo(-11,-40,-2,-41);ctx.quadraticCurveTo(5,-41,7,-34);ctx.quadraticCurveTo(-1,-37,-7,-35);ctx.closePath();ctx.fillStyle=gradient(ctx,-9,-41,7,-32,'#e8756d','#af3144');ctx.fill();ctx.strokeStyle='#7e3541';ctx.lineWidth=.8;ctx.stroke();
+ ctx.beginPath();ctx.moveTo(-9,-32);ctx.quadraticCurveTo(-11,-40,-2,-41);ctx.quadraticCurveTo(5,-41,7,-34);ctx.quadraticCurveTo(-1,-37,-7,-35);ctx.closePath();ctx.fillStyle=gradient(ctx,-9,-41,7,-32,'#74b7c8','#286777');ctx.fill();ctx.strokeStyle='#25576a';ctx.lineWidth=.8;ctx.stroke();
  round(ctx,-9,-35,17,4,2,'#fff1d5');ellipse(ctx,-10,-39,2.7,2.7,'#ffde8c');
  ctx.restore();
 }

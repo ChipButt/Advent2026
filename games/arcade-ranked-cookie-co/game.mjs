@@ -1,11 +1,11 @@
 import {shapes,names,colors,gridSize,roundSeconds,frostRadius,frostCorners,icingInset,bakeScore,bakeZones,standards,weights,roundPoints,coverage,makeOrder,createOfficialOrderStream,createOrderStream,orderSignature,newCookie,cells,brush,place,inside,evaluate} from '../north-pole-pizzeria/engine.mjs?v=cookie13';
 function portrait(kind){
   const skin=kind==='santa'?'#f3bf9e':kind==='reindeer'?'#c99065':kind==='snow'?'#fff2e4':'#f2bb93';
-  const hat=kind==='santa'?'#bb433e':kind==='snow'?'#3d6a68':'#268367';
-  const outfit=kind==='santa'?'#bd514b':kind==='snow'?'#77b4ad':kind==='reindeer'?'#99674d':'#398a68';
+  const hat=kind==='santa'?'#315e79':kind==='snow'?'#3d6a68':'#268367';
+  const outfit=kind==='santa'?'#4985a0':kind==='snow'?'#77b4ad':kind==='reindeer'?'#99674d':'#398a68';
   const ears=kind==='elf'?'<path d="M31 65 4 48 17 83 40 87M115 65 143 48 130 83 106 87" fill="#e6ac85" stroke="#ac7358" stroke-width="2"/>':'';
   const antlers=kind==='reindeer'?'<path d="M38 50 24 12M24 12 11 23M24 12 41 9M106 50 122 12M122 12 135 23M122 12 105 9" stroke="#785136" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" fill="none"/>':'';
-  const beard=kind==='santa'?'<path d="M36 99Q35 137 73 142Q115 136 108 98L94 107Q78 117 72 113Q62 115 49 108Z" fill="#fff9e9"/><path d="M61 105Q71 97 81 105" stroke="#dcd8c9" stroke-width="4" fill="none"/>':'';
+  const beard='';
   const snowNose=kind==='snow'?'<path d="M73 80 106 86 74 89Z" fill="#e1844f"/>':'<ellipse cx="73" cy="85" rx="6" ry="4" fill="#c78165"/>';
   return `<svg viewBox="0 0 148 158" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
     <ellipse cx="73" cy="165" rx="69" ry="61" fill="${outfit}"/><path d="M72 110v49" stroke="#ffe1a5" stroke-width="8"/>
@@ -15,7 +15,7 @@ function portrait(kind){
     ${snowNose}<path d="M65 100Q73 109 81 100" fill="none" stroke="#8d554e" stroke-width="2.7" stroke-linecap="round"/>
     ${beard}<path d="M27 53Q31 7 79 8Q112 11 116 55L99 51Q75 33 48 53Z" fill="${hat}"/>
     <path d="M28 53Q71 41 115 52" stroke="#f9eacb" stroke-width="12" stroke-linecap="round"/>
-    <circle cx="104" cy="13" r="11" fill="#fff9e9"/>
+    <path d="M36 28Q73 6 108 29L111 43H31Z" fill="${hat}"/>
     <path d="M26 139Q47 122 69 129Q102 123 123 139" fill="none" stroke="#e8dba8" stroke-width="5"/>
   </svg>`;
 }
@@ -53,7 +53,7 @@ import {createCookieFX} from '../north-pole-pizzeria/cookie-fx.mjs?v=1';
  $('playBtn').disabled=true;
  window.addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='north-pole-pizzeria'||c?.version!=='cookie-co-replay-v1'||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;$('playBtn').disabled=false;});
  const unit=x=>Math.round(x*100000),frostKinds=['red','green','blue','white'],sweetKinds=['chocolate','gummy','stars'];
- const people=[["Holly","elf"],["Santa","santa"],["Rudy","reindeer"],["Frosty","snow"]];
+ const people=[["Holly","elf"],["Baker","santa"],["Rudy","reindeer"],["Frosty","snow"]];
  const stageNames={cut:"Cut",oven:"Bake",frost:"Frost",decorate:"Decorate"};
  function shapePath(shape,scale=1){
   const p=shapes[shape];ctx.beginPath();p.forEach(([x,y],i)=>{const a=(.5+(x-.5)*scale)*W,b=(.5+(y-.5)*scale)*H;i?ctx.lineTo(a,b):ctx.moveTo(a,b)});ctx.closePath();

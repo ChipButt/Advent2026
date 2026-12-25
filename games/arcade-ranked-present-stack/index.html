@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html data-ea-season-batch="2" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#11363c">
-<meta name="description" content="Sort Santa's falling presents, push gifts into rows and keep the workshop running in this original Stack Attack-inspired arcade game.">
-<title>Santa's Present Stack · GameBox</title>
+<meta name="description" content="Sort falling parcels, push parcels into rows and keep the workshop running in this original Stack Attack-inspired arcade game.">
+<title>Parcel Stack · GameBox</title>
 <style>
 :root{color-scheme:dark;--cream:#fff2ce;--gold:#ffd77d;--pine:#1b5547;--deep:#0c2b38;--red:#d65c56}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -59,12 +59,12 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto;touch-action:no
 @media(max-height:700px){.shell{gap:4px}.stat{min-height:36px;padding:2px 3px}.stat strong{font-size:15px}.controls{min-height:56px}.control{height:52px;min-width:58px}.control.jump{min-width:102px}.panel{padding:12px 14px 12px}.panel h2{font-size:28px}.giftHero{min-height:44px}.giftHero img{width:44px;height:44px}.giftHero img:nth-child(2){width:49px;height:49px}.rule{font-size:11px}.rules{gap:4px;margin:7px 0}}
 @media(prefers-reduced-motion:reduce){*{scroll-behavior:auto!important;transition:none!important}}
 </style>
-<script src="../shared/arcade-auto-start.js?v=1"></script></head>
+<script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-batch2.css?v=1"></head>
 <body>
-<main class="shell" aria-label="Santa's Present Stack">
+<main class="shell" aria-label="Parcel Stack">
 <header class="top">
 <a class="home" href="#" hidden aria-label="Back to GameBox">‹</a>
-<div class="titleGroup"><span class="eyebrow">SANTA'S WORKSHOP</span><h1>PRESENT STACK</h1></div>
+<div class="titleGroup"><span class="eyebrow">DISPATCH WORKSHOP</span><h1>PARCEL STACK</h1></div>
 <button id="pauseButton" class="menu" type="button" aria-label="Pause game">Ⅱ &nbsp; MENU</button>
 </header>
 <div class="hud" aria-label="Game score and lives">
@@ -74,20 +74,20 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto;touch-action:no
 <div class="stat life"><span>HEARTS</span><strong id="hearts">♥ ♥ ♥</strong></div>
 </div>
 <div class="stage">
-<canvas id="game" width="360" height="512" aria-label="Side-view Santa workshop arcade game. Push falling presents into complete rows and jump to break boxes above you. Land safely on gifts, dodge hits from above and collect power-ups."></canvas>
+<canvas id="game" width="360" height="512" aria-label="Side-view dispatch workshop arcade game. Push falling parcels into complete rows and jump to break boxes above you. Land safely on parcels, dodge hits from above and collect power-ups."></canvas>
 <div id="overlay" class="overlay">
 <section id="intro" class="panel" aria-label="Start game">
-<span class="tag">NORTH POLE ARCADE</span><h2>SANTA'S<br><b>PRESENT STACK</b></h2>
+<span class="tag">ELFINGTON ARCADE</span><h2><b>PARCEL STACK</b></h2>
 <div class="giftHero" aria-hidden="true">
-<img src="../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_red.png" alt="">
-<img src="../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_green.png" alt="">
-<img src="../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_blue.png" alt="">
+<img src="../shared/arcade-all-season/parcel-red.svg" alt="">
+<img src="../shared/arcade-all-season/parcel-green.svg" alt="">
+<img src="../shared/arcade-all-season/parcel-blue.svg" alt="">
 </div>
-<p>Help the elf keep the wrapping line moving!</p>
+<p>Help the elf keep the packing line moving!</p>
 <div class="rules">
-<div class="rule"><span class="key">◀ ▶</span><span>Walk into presents to push them.</span></div>
+<div class="rule"><span class="key">◀ ▶</span><span>Walk into parcels to push them.</span></div>
 <div class="rule"><span class="key">↑</span><span>Jump up through a box to break it.</span></div>
-<div class="rule"><span class="key">!</span><span>Land on gifts safely. Dodge presents hitting your head.</span></div>
+<div class="rule"><span class="key">!</span><span>Land on parcels safely. Dodge parcels hitting your head.</span></div>
 <div class="rule"><span class="key">10</span><span>Fill a whole row to clear it. Collect falling power-ups.</span></div>
 </div>
 <button id="start" class="primary" type="button">START SHIFT</button>
@@ -116,9 +116,9 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto;touch-action:no
 <button class="control" type="button" data-hold="left" aria-label="Move elf left"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 3 5 16l15 13v-8h7V11h-7z"/></svg></button>
 <button class="control" type="button" data-hold="right" aria-label="Move elf right"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 3 15 13-15 13v-8H5V11h7z"/></svg></button>
 </div>
-<button class="control jump" type="button" data-hold="jump" aria-label="Jump or break present"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 2 18h9v11h10V18h9z"/></svg><strong>JUMP</strong></button>
+<button class="control jump" type="button" data-hold="jump" aria-label="Jump or break parcel"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 2 18h9v11h10V18h9z"/></svg><strong>JUMP</strong></button>
 </div>
-</main>
+<div class="ea-season-keys" aria-label="Keyboard controls"><kbd>←</kbd><kbd>→</kbd> Move <kbd>Space</kbd> Jump <kbd>Esc</kbd> Pause</div></main>
 <script src="../present-stack/engine.js?v=elfstack-competition-v2"></script>
 <script src="game.js?v=arcade1"></script>
 </body>

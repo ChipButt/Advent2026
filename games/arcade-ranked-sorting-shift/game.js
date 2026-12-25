@@ -23,7 +23,7 @@ if(location.hostname==="127.0.0.1"||location.hostname==="localhost"){
 }
 const C={ink:"#102936",wood:"#79503a",woodDark:"#4a302c",woodLight:"#b98253",gold:"#ffd983",cream:"#ffefd0",light:"#c7ebdf",green:"#329978",red:"#d2534a",steel:"#829a9b",dark:"#071c2b"};
 const legacyBins=[
- {id:"gift",x:13,w:106,color:"#54ba8c",dark:"#1a5d51",text:"PRESENTS"},
+ {id:"gift",x:13,w:106,color:"#54ba8c",dark:"#1a5d51",text:"PARCELS"},
  {id:"coal",x:127,w:106,color:"#e27862",dark:"#843d40",text:"COAL"},
  {id:"express",x:241,w:106,color:"#f3c56a",dark:"#966532",text:"EXPRESS"}
 ];
@@ -121,7 +121,7 @@ function makeBackdrop(){
  for(let a=0;a<6;a++){const ang=a*Math.PI/3;line(g,305+Math.cos(ang)*4,189+Math.sin(ang)*4,305+Math.cos(ang)*12,189+Math.sin(ang)*12,"#ced0b6",3);}
  circle(g,305,189,5,"#dfc584");
  rect(g,126,133,137,73,"#253f43");rect(g,130,136,129,66,"#8c6147");rect(g,134,139,121,57,"#d8b57e");rect(g,139,143,111,48,"#254c49");
- text(g,"SANTA'S",195,158,14,"#ffdf9c");text(g,"PACKING LINE",195,178,15,"#f6e5c4");
+ text(g,"VILLAGE",195,158,14,"#ffdf9c");text(g,"PACKING LINE",195,178,15,"#f6e5c4");
  rect(g,142,186,104,2,"#569380");
  // Hanging festive bunting, garland and light sockets.
  line(g,8,25,351,24,"#174c41",3);
@@ -147,7 +147,7 @@ function makeBackdrop(){
  for(let y=210;y<534;y+=31){rect(g,3,y,4,4,"#d4bc84");rect(g,351,y,4,4,"#d4bc84");}
  // Scene props and workshop's side sacks.
  tree(g,9,454,.82);tree(g,319,463,.72);
- rect(g,117,500,127,10,"#55372e");rect(g,115,495,131,6,"#d4a56e");text(g,"THE NORTH POLE  ·  EST. 1823",180,518,11,"#e1c89f");
+ rect(g,117,500,127,10,"#55372e");rect(g,115,495,131,6,"#d4a56e");text(g,"ELFINGTON DISPATCH",180,518,11,"#e1c89f");
  return c;
 }
 scene=eventMode?makeModernBackdrop():makeBackdrop();
@@ -166,9 +166,8 @@ function makeModernBackdrop(){
   g.restore();g.fillStyle="#c29b63";g.fillRect(x+46,55,4,122);g.fillRect(x+6,117,85,4);
  }
  rounded(g,118,65,124,110,12,gradient(g,118,65,242,175,[[0,"#e0b373"],[.2,"#8f5834"],[.8,"#593622"],[1,"#d6a56a"]]));
- rounded(g,125,72,110,96,8,"#123c39","#e7bd79");text(g,"NORTH POLE",180,94,15,"#ffe4aa");text(g,"DISPATCH",180,119,25,"#fff6d8");text(g,"WORKSHOP",180,144,12,"#a6e5ce");
- g.strokeStyle="#1d5940";g.lineWidth=12;g.beginPath();g.moveTo(0,19);g.quadraticCurveTo(180,62,360,19);g.stroke();
- for(let i=0;i<28;i++){let x=i*13,y=19+36*Math.sin(x/360*Math.PI);circle(g,x,y,5,"#326a45");circle(g,x,y+2,2.8,["#ff655c","#fce6a2","#79e0ad"][i%3]);}
+ rounded(g,125,72,110,96,8,"#123c39","#e7bd79");text(g,"ELFINGTON",180,94,15,"#ffe4aa");text(g,"DISPATCH",180,119,25,"#fff6d8");text(g,"WORKSHOP",180,144,12,"#a6e5ce");
+ rounded(g,0,21,360,9,4,'#3d4850','#a58c63');for(let i=0;i<6;i++)rounded(g,16+i*64,32,26,4,2,'#ffe4bc');
  g.fillStyle=gradient(g,0,325,0,540,[[0,"#835738"],[1,"#35281f"]]);g.fillRect(0,325,W,215);
  for(let i=0;i<10;i++){let y=325+i*i*2.5;line(g,0,y,W,y,"#271c1c88",2);line(g,0,y+2,W,y+2,"#d1a47044");}
  for(let i=-4;i<7;i++)line(g,180+i*22,325,180+i*90,540,"#2d201e88",1);
@@ -191,18 +190,13 @@ function makeModernParcel(type,variant){
   const [hi,lo,side,top,lid,lidside,edge]=palettes[((variant%6)+6)%6];
   p("M29 -18L38 -25V23L29 30Z",side,edge);
   r(-29,-18,58,48,grad(-28,-18,29,30,[[0,hi],[1,lo]]),edge);
-  for(const [x,y] of [[-22,-4],[-18,22],[20,-2],[23,23]])p("M"+x+" "+(y-3)+"v6m-3 -3h6",null,top,1.2);
-  p("M-29 7H29L38 0V9L29 16H-29Z",ribbon);
-  r(-6,-18,12,48,ribbon,null,0);
+  r(-22,-8,18,15,'#f4eacb',edge,2);p('M-19 -4H-7M-19 0H-9M-19 4H-11',null,edge,.8);
+  r(-4,-18,8,48,'#d3c8a2',null,0);
   p("M-33 -26L-24 -33H42L33 -26Z",top,edge);
   p("M33 -26L42 -33V-19L33 -12Z",lidside,edge);
   r(-33,-26,66,14,lid,edge);
   p("M-30 -23H30",null,top,1.5);
-  p("M-6 -26L3 -33H15L6 -26V-12H-6Z",ribbon);
-  p("M4 -30C-6 -45 -21 -48 -23 -39C-26 -31 -9 -27 4 -30Z",ribbon,"#ac7526");
-  p("M4 -30C14 -47 30 -47 30 -38C30 -30 13 -27 4 -30Z",ribbon,"#ac7526");
-  p("M-16 -39Q-5 -39 1 -32M10 -32Q19 -40 24 -38",null,"#fff0b6",2);
-  r(-1,-35,11,9,ribbon,"#c28e36",3);
+  p("M-4 -26L5 -33H13L4 -26V-12H-4Z","#d3c8a2");
  }else if(type==="coal"){
   p("M-37 14L-34 -7 -18 -27 0 -32 22 -24 37 -4 38 17 17 30 -13 30Z",grad(-30,-30,35,30,[[0,"#84909d"],[.45,"#414d5a"],[1,"#111c29"]]),"#101924",2);
   p("M-34 -7L-18 -27 0 -32 10 -11 -13 1Z","#8b96a1");
@@ -225,8 +219,7 @@ function makeModernParcel(type,variant){
   p("M30 -30L39 -37V-23L30 -16Z","#cb8e23","#a76a20");
   r(-30,-30,60,14,gold,"#a76a20");
   p("M-5 -30L4 -37H14L5 -30V-16H-5Z","#fff7d9");
-  p("M5 -34C-7 -48 -20 -48 -20 -41C-20 -34 -7 -30 5 -34ZM5 -34C17 -49 30 -48 29 -40C28 -33 15 -30 5 -34Z","#fff1bc","#b9842d");
-  r(0,-38,11,8,"#fff9da","#d1a04d",3);
+  r(-10,-28,20,8,'#fff7d9','#987132',2);
   p("M-39 -16L-36 -9 -29 -6 -36 -3 -39 4 -42 -3 -49 -6 -42 -9Z","#ffe999");
   p("M43 -24L45 -18 51 -16 45 -14 43 -8 41 -14 35 -16 41 -18Z","#fff3bc");
  }else if(type==="fragile"){
@@ -333,7 +326,7 @@ function uiUpdate(){
  ui.progressFill.style.width=Math.min(100,(game.sorted/required)*100)+"%";
  ui.progressTrack.setAttribute("aria-valuemax",required);
  ui.progressTrack.setAttribute("aria-valuenow",game.sorted||0);
- ui.mission.textContent="SHIFT "+String(game.level).padStart(2,"0")+" · "+("PRESENTS · COAL · EXPRESS");
+ ui.mission.textContent="SHIFT "+String(game.level).padStart(2,"0")+" · "+("PARCELS · COAL · EXPRESS");
 }
 function menu(kind){
  screen=kind;ui.overlay.hidden=false;drag=null;
@@ -343,11 +336,11 @@ function menu(kind){
  const set=(title,desc,primary,secondary)=>{ui.title.innerHTML=title;ui.text.innerHTML=desc;ui.primary.innerHTML=primary+' <span>➜</span>';ui.secondary.textContent=secondary};
  if(kind==="home"&&eventMode){
    ui.kicker.textContent="ELFLYMPICS · EVENT 13";
-   set("CHRISTMAS <em>RUSH!</em>","Sort every parcel by type, not colour. All six bays are ready. The belt speeds up every 10 seconds. You have two minutes and three hearts.","START EVENT","HOW TO PLAY");
+   set("DISPATCH <em>RUSH!</em>","Sort every parcel by type, not colour. All six bays are ready. The belt speeds up every 10 seconds. You have two minutes and three hearts.","START EVENT","HOW TO PLAY");
    ui.stats.hidden=true;
  }else if(kind==="home"){
    ui.kicker.textContent="A NORTH POLE ORIGINAL";
-   set("THE <em>CHRISTMAS</em><br>RUSH IS ON!","The belt starts fast! Sort presents, coal and glowing Express presents into the matching crates before they escape.",(save.unlocked>1?"CONTINUE SHIFT "+String(save.unlocked).padStart(2,"0"):"START SHIFT 01"),save.unlocked>1?"START FROM SHIFT 01":"HOW TO PLAY");
+   set("THE <em>PACKING</em><br>RUSH IS ON!","The belt starts fast! Sort parcels, coal and glowing Express parcels into the matching crates before they escape.",(save.unlocked>1?"CONTINUE SHIFT "+String(save.unlocked).padStart(2,"0"):"START SHIFT 01"),save.unlocked>1?"START FROM SHIFT 01":"HOW TO PLAY");
  }else if(kind==="pause"){
    ui.kicker.textContent="WORKSHOP BREAK";
    set("SHIFT <em>PAUSED</em>","Take a moment. The conveyor is stopped until you're ready to return.","RESUME SHIFT","HOW TO PLAY");
@@ -357,14 +350,14 @@ function menu(kind){
    ui.primary.hidden=true;ui.secondary.hidden=true;ui.sound.hidden=true;ui.stats.hidden=true;
  }else if(kind==="cleared"){
    ui.kicker.textContent=game.level===MAX_SHIFT?"ALL TWELVE SHIFTS COMPLETE":"SHIFT COMPLETE";
-   set(game.level===MAX_SHIFT?"CHRISTMAS <em>SAVED!</em>":"VERY <em>ELF-ICIENT!</em>","Sorted <b>"+game.sorted+"</b> parcels · best streak <b>×"+game.bestStreak+"</b><br>Shift score <b>"+game.score.toLocaleString("en-GB")+"</b>",game.level===MAX_SHIFT?"PLAY FROM SHIFT 01":"NEXT SHIFT "+String(game.level+1).padStart(2,"0"),"REPLAY THIS SHIFT");
+   set(game.level===MAX_SHIFT?"DISPATCH <em>COMPLETE!</em>":"VERY <em>ELF-ICIENT!</em>","Sorted <b>"+game.sorted+"</b> parcels · best streak <b>×"+game.bestStreak+"</b><br>Shift score <b>"+game.score.toLocaleString("en-GB")+"</b>",game.level===MAX_SHIFT?"PLAY FROM SHIFT 01":"NEXT SHIFT "+String(game.level+1).padStart(2,"0"),"REPLAY THIS SHIFT");
  }else if(kind==="failed"){
    ui.kicker.textContent="WORKSHOP EMERGENCY";
    set("THE BELT <em>WON!</em>","You sorted <b>"+game.sorted+" / "+game.rule.quota+"</b> parcels this shift.<br>Don't let the workshop fall behind!","RETRY SHIFT "+String(game.level).padStart(2,"0"),"BACK TO TITLE");
  }else if(kind==="help"){
    ui.kicker.textContent="HOW TO PLAY";
    ui.stats.hidden=true;ui.sound.hidden=true;ui.secondary.hidden=true;
-   set("SORT <em>FAST!</em>",eventMode?"Drag each parcel into its matching bin.<br><b>Match the TYPE, not the colour.</b><br>All ribbon-wrapped gifts go in PRESENTS, except gold star gifts (EXPRESS).<br>Coal → COAL · glass → FRAGILE · wide purple box → LARGE · return arrow → RETURNS.<br><br>All six bins are ready. The belt speeds up every 10 seconds. New types appear as you progress.<br>Two minutes or three missed/wrong parcels ends the event.":"Drag each parcel into the correct bin. Ordinary gifts of any colour go in PRESENTS, coal in COAL and glowing gold gifts in EXPRESS. Three mistakes end your shift.","GOT IT","");
+   set("SORT <em>FAST!</em>",eventMode?"Drag each parcel into its matching bin.<br><b>Match the TYPE, not the colour.</b><br>Ordinary parcels go in PARCELS, except golden priority parcels (EXPRESS).<br>Coal → COAL · glass → FRAGILE · wide purple box → LARGE · return arrow → RETURNS.<br><br>All six bins are ready. The belt speeds up every 10 seconds. New types appear as you progress.<br>Two minutes or three missed/wrong parcels ends the event.":"Drag each parcel into the correct bin. Ordinary gifts of any colour go in PRESENTS, coal in COAL and glowing gold gifts in EXPRESS. Three mistakes end your shift.","GOT IT","");
  }
  ui.sound.textContent=save.sound?"♪ SOUND ON":"♪ SOUND OFF";ui.sound.setAttribute("aria-pressed",String(save.sound));
  ui.pause.textContent="Ⅱ";uiUpdate();
@@ -647,12 +640,7 @@ function drawScene(time){
    circle(ctx,x,35,15,"#ffe4a00f");rect(ctx,x-3,18,7,9,"#293940");rect(ctx,x-9,28,18,9,"#c69f66");
    rect(ctx,x-6,37,12,3,"#fff2b4");rect(ctx,x-4,40,8,2,"#ffcf75");
  }
- // Animated festive bulbs connected along the north wall.
- for(let i=0;i<21;i++){
-   const x=15+i*16,y=32+7*Math.sin(i*.34);
-   circle(ctx,x,y,3,["#d76767","#f9d779","#8bd7b4"][i%3]);
-   if(i%4===0)circle(ctx,x,y,5,"#ffe19b20");
- }
+ // Utility strip lights stay fixed on the factory wall.
  // Steam from left-side pipes.
  for(let i=0;i<4;i++){
    const t=(time*.23+i*.27)%1;

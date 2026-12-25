@@ -1,0 +1,7 @@
+/* Only the private ranked arcade versions. Native interactive affordances remain intact. */
+html[data-ea-season-batch="2"] :is(.scorestrip,.scorebar,.hud){background:none!important;border:0!important;box-shadow:none!important}
+html[data-ea-season-batch="2"] :is(.scorecash,.score-stat,.scorebar .stat,.hud .stat){background:none!important;border:0!important;box-shadow:none!important}
+html[data-ea-season-batch="2"] :is(.scorecash,.scorebar .stat,.hud .stat) :is(strong,b,small,span){text-shadow:0 1px 2px #14252c,0 0 4px #14252c!important}
+@media(hover:hover) and (pointer:fine){html[data-ea-season-batch="2"] .shell:has(.titleGroup) .controls:has([data-hold]){display:none!important}}
+
+.ea-season-keys{display:none}@media(hover:hover) and (pointer:fine){.ea-season-keys{display:flex;align-items:center;justify-content:center;gap:6px;min-height:30px;color:#e6f1ef;font:600 12px system-ui}.ea-season-keys kbd{border:1px solid #91a5a5;border-radius:4px;background:#17373c;color:white;min-width:24px;text-align:center;padding:4px 5px;font:600 12px system-ui}}

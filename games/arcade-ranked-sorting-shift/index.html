@@ -1,18 +1,18 @@
 <!doctype html>
-<html lang="en">
+<html data-ea-season-batch="2" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#102e37">
-<meta name="description" content="Santa's Sorting Shift: a hand-crafted Christmas arcade game. Drag presents and coal from a moving conveyor into the correct bins, beat 12 workshop shifts and set a new high score.">
-<title>Santa's Sorting Shift · GameBox</title>
+<meta name="description" content="Sorting Shift: a hand-crafted dispatch arcade game. Drag parcels and coal from a moving conveyor into the correct bins, beat 12 workshop shifts and set a new high score.">
+<title>Sorting Shift · GameBox</title>
 <link rel="stylesheet" href="../santas-sorting-shift/style.css?v=event13-4">
-<style>@media(min-width:500px){.arcade{width:min(440px,calc(100vw - 14px),calc(66.6667dvh - 140px))}}</style><script src="../shared/arcade-auto-start.js?v=1"></script></head>
+<style>@media(min-width:500px){.arcade{width:min(440px,calc(100vw - 14px),calc(66.6667dvh - 140px))}}</style><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-batch2.css?v=1"></head>
 <body>
-<main class="arcade" aria-label="Santa's Sorting Shift arcade game">
+<main class="arcade" aria-label="Sorting Shift arcade game">
   <header class="topbar">
     <a href="#" class="nav-home" hidden aria-label="Back to GameBox"><span aria-hidden="true">‹</span></a>
-    <div class="masthead"><span class="mast-small">NORTH POLE WORKSHOP · ARCADE 07</span><h1>SANTA'S <b>SORTING SHIFT</b></h1></div>
+    <div class="masthead"><span class="mast-small">ELFINGTON WORKSHOP · ARCADE 07</span><h1><b>SORTING SHIFT</b></h1></div>
     <button class="icon-button" id="pauseButton" aria-label="Pause game" type="button">Ⅱ</button>
   </header>
   <section class="scorebar" aria-label="Game statistics">
@@ -22,18 +22,18 @@
     <div class="stat life-stat"><span>CHANCES</span><strong id="lives">♥ ♥ ♥</strong></div>
   </section>
   <section class="playboard">
-    <canvas id="world" width="360" height="540" aria-label="Animated Santa's workshop conveyor game. Match parcel types, not colours, to the six sorting bays."></canvas>
+    <canvas id="world" width="360" height="540" aria-label="Animated dispatch workshop conveyor game. Match parcel types, not colours, to the six sorting bays."></canvas>
     <div class="game-toast" id="toast" aria-live="polite"></div>
     <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
       <section class="menu-card">
         <div class="menu-ribbon" id="menuKicker">A NORTH POLE ORIGINAL</div>
         <div class="menu-gifts" aria-hidden="true">
-          <img src="../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_green.png" alt="">
-          <img src="../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_red.png" alt="">
-          <img src="../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_blue.png" alt="">
+          <img src="../shared/arcade-all-season/parcel-green.svg" alt="">
+          <img src="../shared/arcade-all-season/parcel-red.svg" alt="">
+          <img src="../shared/arcade-all-season/parcel-blue.svg" alt="">
         </div>
-        <h2 id="overlayTitle">THE <em>CHRISTMAS</em><br>RUSH IS ON!</h2>
-        <p id="menuText">Match the parcel type, not the colour. All ordinary wrapped presents go in PRESENTS.</p>
+        <h2 id="overlayTitle">THE <em>PACKING</em><br>RUSH IS ON!</h2>
+        <p id="menuText">Match the parcel type, not the colour. All ordinary parcels go in PARCELS.</p>
         <div class="menu-stats" id="menuStats"><div><small>12</small><span>SHIFTS</span></div><div><small>3</small><span>CHANCES</span></div><div><small id="bestMenu">0</small><span>BEST SCORE</span></div></div>
         <button class="action-button primary" id="primaryButton" type="button">START SHIFT 01 <span>➜</span></button>
         <button class="action-button secondary" id="secondaryButton" type="button">HOW TO PLAY</button>
@@ -43,7 +43,7 @@
     </div>
   </section>
   <footer class="statusfoot" aria-label="Sorting progress">
-    <div class="progress-heading"><span id="mission">SHIFT 01 · PRESENTS &amp; COAL</span><strong id="progressLabel">0 / 11</strong></div>
+    <div class="progress-heading"><span id="mission">SHIFT 01 · PARCELS &amp; COAL</span><strong id="progressLabel">0 / 11</strong></div>
     <div class="progress-track" role="progressbar" aria-label="Sorted parcels" aria-valuemin="0" aria-valuemax="11" aria-valuenow="0" id="progressTrack"><span id="progressFill"></span></div>
     <div class="timer-row"><span>TIME LEFT</span><strong id="timer">0:47</strong><span class="instruction">TOUCH · DRAG · DROP</span></div>
   </footer>
