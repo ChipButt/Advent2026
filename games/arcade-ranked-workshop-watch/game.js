@@ -15,7 +15,8 @@ const launch=new URLSearchParams(location.search);
 const managed=true;
 const demo=false;
 const official=true;
-if(managed)document.body.classList.add('elf-managed');
+// Arcade embeds keep the native resource/score/settings HUD; the host does not mirror it.
+document.body.classList.add('arcade-ranked');
 const FIRST_PREP=30,BETWEEN_PREP=20;
 const timeHud=document.getElementById('timeHud'),countdownCard=document.getElementById('countdownCard'),countdownLabel=document.getElementById('countdownLabel'),countdownFill=document.getElementById('countdownFill');
 const DIFFICULTIES=Object.freeze({easy:{hp:.8,speed:.92,multiplier:.8},medium:{hp:1,speed:1,multiplier:1},hard:{hp:1.3,speed:1.12,multiplier:1.3}});
