@@ -59,3 +59,68 @@ html.elfington-world body.elf-w3.elf-frost-ui .app-shell:has(#eventsView:not([hi
 html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arcadeHub:not([hidden]))>.wrap.content{align-items:stretch!important;justify-content:flex-start!important;min-height:0!important}
 #arcadeHub{margin:0 auto;justify-content:flex-start}.arcade-detail,.arcade-board{margin:0 auto}.arcade-game-grid{flex:0 1 auto}.arcade-pager{margin-top:0}
 @media(min-height:760px){.arcade-card{min-height:113px}.arcade-game-grid{gap:9px}.arcade-detail{gap:12px}.arcade-detail-illustration{padding:14px}.arcade-board{flex:0 1 auto}.arcade-score-list{flex:0 1 auto}}
+
+/* Open Arcade — its own fixed-height room; the outer app chrome never scrolls. */
+html.elfington-world body.elf-w3.elf-frost-ui .app-shell:has(#eventsView:not([hidden]) #arcadeHub:not([hidden])){height:100dvh!important;min-height:0!important;max-height:100dvh!important;overflow:hidden!important;display:flex!important;flex-direction:column!important}
+html.elfington-world body.elf-w3.elf-frost-ui .app-shell:has(#eventsView:not([hidden]) #arcadeHub:not([hidden]))>main{flex:1 1 0!important;min-height:0!important;overflow:hidden!important}
+html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arcadeHub:not([hidden])){flex:1 1 0!important;min-height:0!important;overflow:hidden!important;background:#172b38!important}
+html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arcadeHub:not([hidden]))>.page-banner{flex:none!important}
+html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arcadeHub:not([hidden]))>.wrap.content{flex:1 1 0!important;min-height:0!important;overflow:hidden!important;background:radial-gradient(ellipse at 50% -5%,#36535c 0%,#243746 37%,#182833 78%)!important}
+#arcadeHub{--arcade-room:#1b2e3b;--arcade-cream:#f8ecd5;--arcade-brass:#daba83;flex:1 1 0;min-height:0;overflow:hidden;width:min(100%,1160px);padding:9px 12px 0;gap:7px;color:var(--arcade-cream)}
+#arcadeHub[data-screen=detail],#arcadeHub[data-screen=board]{padding-bottom:9px;overflow:hidden}
+#arcadeHub .arcade-weekly{flex:0 0 auto;min-height:61px;border:1px solid #b99b72!important;background:linear-gradient(120deg,#203c46,#263549 65%,#3c484f)!important;box-shadow:inset 0 1px #d8c7a83b,0 3px 8px #101a266b!important}
+#arcadeHub .arcade-goldline{background:linear-gradient(100deg,#283e46,#263749 70%,#413a4d)!important}
+#arcadeHub .arcade-weekly-copy>strong{font-family:Fredoka,system-ui,sans-serif;font-size:clamp(14px,4vw,21px);letter-spacing:.035em}
+#arcadeHub .arcade-goldline .arcade-weekly-copy>strong{color:#efd3a2;letter-spacing:.095em}
+#arcadeHub .arcade-weekly-icon{background:#142a3a;border:1px solid #9a845e}
+#arcadeHub .arcade-toolbar{flex:none;grid-template-columns:minmax(0,1fr) 109px;gap:8px}
+#arcadeHub .arcade-search,#arcadeHub .arcade-toolbar select{background:#152530!important;color:#f3e7d3!important;border:1px solid #69838b!important;box-shadow:inset 0 1px 3px #090d15}
+#arcadeHub .arcade-search>svg{color:#adc8bf}
+#arcadeHub .arcade-search>input{color:#f3e7d3!important}
+#arcadeHub .arcade-search>input::placeholder{color:#a7bcbf}
+#arcadeHub .arcade-toolbar select{color-scheme:dark}
+.arcade-gallery-heading{display:flex;align-items:center;justify-content:space-between;flex:none;color:#c2d6d2;font:650 10px/1.2 Fredoka,system-ui,sans-serif;letter-spacing:.035em;padding:0 4px 2px}
+.arcade-gallery-heading span:first-child{color:#edcf9a}
+#arcadeHub .arcade-game-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));grid-auto-rows:max-content;flex:1 1 0;align-content:start;align-items:start;justify-items:stretch;min-height:0;height:auto;max-height:none;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;touch-action:pan-y;scrollbar-width:thin;scrollbar-color:#ac946b #1b2d38;gap:9px 6px;padding:2px 3px 18px;position:relative;border-top:1px solid #52686a;background:repeating-linear-gradient(115deg,transparent 0 62px,#86a3a806 62px 63px),repeating-linear-gradient(65deg,transparent 0 62px,#86a3a806 62px 63px);outline:none}
+#arcadeHub .arcade-game-grid::-webkit-scrollbar{width:5px}
+#arcadeHub .arcade-game-grid::-webkit-scrollbar-thumb{background:#ae986e;border-radius:3px}
+#arcadeHub .arcade-card{position:relative;display:flex!important;justify-content:center;align-items:stretch;padding:0!important;margin:0!important;min-height:0!important;width:100%;max-width:none;border:0!important;border-radius:8px!important;color:#f8e8cf!important;background:transparent!important;box-shadow:none!important;overflow:visible;touch-action:pan-y!important;transform:none}
+#arcadeHub .arcade-card:focus-visible{outline:2px solid #edcc86!important;outline-offset:1px}
+#arcadeHub .arcade-card:not([disabled]):hover .arcade-machine[data-available=true]{filter:brightness(1.10)}
+#arcadeHub .arcade-card:active .arcade-machine{transform:translateY(2px)}
+.arcade-machine{display:block;position:relative;isolation:isolate;aspect-ratio:180/228;width:min(100%,184px);height:auto;min-width:0;color:#fff2d5;flex:none;transform:none;transition:filter .15s ease}
+.arcade-machine-shell{width:100%;height:100%;display:block;overflow:visible}
+.arcade-machine-marquee{position:absolute;z-index:2;left:19%;top:10%;width:61%;height:15.8%;display:flex;align-items:center;justify-content:center;padding:1px 2px;text-align:center;color:#fff2d5;font-family:Fredoka,system-ui,sans-serif;font-weight:750;font-size:clamp(9.5px,2.9vw,14px);line-height:1.04;text-shadow:0 1px 2px #131b2a,0 0 5px #0c1720;letter-spacing:.01em;overflow:hidden;overflow-wrap:anywhere}
+.arcade-machine-screen{position:absolute;z-index:1;left:24.2%;top:31.5%;width:50.2%;height:26.1%;border-radius:6%;overflow:hidden;display:grid;place-items:center;background:radial-gradient(ellipse at 55% 35%,#497184,#213b51 65%,#122738);box-shadow:inset 0 0 8px #101827,inset 0 1px 2px #c9e8df25}
+.arcade-machine[data-tone="puzzle"] .arcade-machine-screen{background:radial-gradient(ellipse at 50% 48%,#4f736a,#294d4e 64%,#152f37)}
+.arcade-machine[data-tone="words"] .arcade-machine-screen{background:radial-gradient(ellipse at 50% 42%,#7b6b61,#4d484b 65%,#262d37)}
+.arcade-machine[data-tone="classics"] .arcade-machine-screen{background:radial-gradient(ellipse at 50% 42%,#666981,#3b465f 65%,#243247)}
+.arcade-machine[data-tone="creative"] .arcade-machine-screen{background:radial-gradient(ellipse at 50% 42%,#7b635b,#4e424d 65%,#2b2e3a)}
+.arcade-machine-screen::before{content:"";position:absolute;inset:0;background:repeating-linear-gradient(0deg,#09223128 0 1px,transparent 1px 4px);z-index:2;pointer-events:none;opacity:.30}
+.arcade-machine-screen::after{content:"";position:absolute;inset:0;background:linear-gradient(130deg,#d5eadb1a 0 20%,transparent 20% 60%,#d8eddd0c 60% 66%,transparent 66%);z-index:3;pointer-events:none}
+.arcade-machine-screen .arcade-sprite,.arcade-machine-screen .arcade-mini-art{position:relative;z-index:1;width:63%;height:auto;aspect-ratio:1;display:block;max-width:64px;filter:drop-shadow(0 2px 2px #09182180)}
+.arcade-machine-status{position:absolute;left:30%;top:82.4%;width:49%;height:7.5%;color:#f5d9a0;display:grid;place-items:center;text-align:center;font:800 clamp(9px,2.6vw,13px)/1.02 Fredoka,system-ui,sans-serif;letter-spacing:.12em;text-shadow:0 1px #101722}
+.arcade-machine[data-available=false] .arcade-machine-screen .arcade-sprite,.arcade-machine[data-available=false] .arcade-machine-screen .arcade-mini-art{opacity:.63;filter:saturate(.35) drop-shadow(0 1px 1px #07131a)}
+.arcade-machine[data-available=false] .arcade-machine-screen{box-shadow:inset 0 0 10px #070c13}
+.arcade-machine[data-available=false] .arcade-machine-status{color:#c6bbb0;letter-spacing:.015em;font-size:clamp(8.3px,2.45vw,11px)}
+#arcadeHub .arcade-empty{color:#c2d4d0}
+#arcadeHub .arcade-subheader{flex:none;color:#f1e1bf}
+#arcadeHub .arcade-subheader button,#arcadeHub .arcade-pager button{background:#213744!important;color:#f5d9a4!important;border-color:#a68b60!important}
+#arcadeHub .arcade-detail{flex:0 1 auto;min-height:0;overflow:auto;max-width:510px;gap:9px;padding:2px 2px 6px}
+#arcadeHub .arcade-detail-illustration{background:radial-gradient(ellipse at 25% 40%,#385464,#243744 75%);border:1px solid #9e896b;color:#f5e7cb;min-height:0;justify-content:flex-start;gap:12px;padding:9px 12px;box-shadow:inset 0 1px #d8c7a826}
+#arcadeHub .arcade-detail-illustration .arcade-machine{width:122px}
+.arcade-detail-copy{display:flex;flex-direction:column;align-items:flex-start;gap:8px;min-width:0;flex:1}
+.arcade-detail-copy small{font-size:11px;color:#e5c58c;letter-spacing:.05em}
+.arcade-detail-copy p{margin:0;text-align:left;color:#ecf1e8;line-height:1.35;font-size:14px;font-weight:500;overflow-wrap:anywhere}
+#arcadeHub .arcade-reward-line{background:#203744;border:1px solid #9f8b65;color:#f6ddb0;padding:8px}
+#arcadeHub .arcade-reward-line small{color:#c5d6cf}
+#arcadeHub .arcade-reward-line strong{color:#fae9c6}
+.arcade-bonus{display:flex;align-items:center;gap:3px;font-size:10px;font-weight:750;color:#e5e8e5;flex:none}
+.arcade-bonus img{width:17px;height:17px}
+#arcadeHub .arcade-action.gold{background:linear-gradient(#f4d8a3,#cb995b)!important;color:#303642!important;border:1px solid #a8834d!important;min-height:43px;box-shadow:0 3px 0 #151b23!important;font-size:17px}
+#arcadeHub .arcade-action.gold:disabled{opacity:.5}
+#arcadeHub .arcade-action.board,#arcadeHub .arcade-action.retry{background:#263e4a!important;color:#f4deb5!important;border:1px solid #a88f66!important;min-height:38px}
+#arcadeHub .arcade-notice{color:#efc88a;background:#302d39;border-radius:5px;padding:5px;flex:none}
+#arcadeHub .arcade-board{min-height:0;overflow:auto}
+@media(max-height:650px){#arcadeHub{padding:5px 6px 0;gap:4px}#arcadeHub .arcade-weekly{min-height:47px;padding:4px 6px!important}#arcadeHub .arcade-weekly-icon{height:35px;width:35px}#arcadeHub .arcade-toolbar{grid-template-columns:minmax(0,1fr) 96px}#arcadeHub .arcade-search,#arcadeHub .arcade-toolbar select{height:34px;min-height:34px}#arcadeHub .arcade-game-grid{gap:4px;padding:1px 3px 14px}#arcadeHub .arcade-detail-illustration .arcade-machine{width:89px}#arcadeHub .arcade-detail-illustration{padding:5px 8px;gap:8px}#arcadeHub .arcade-detail-copy{gap:4px}#arcadeHub .arcade-detail-copy p{font-size:12px}#arcadeHub .arcade-detail{gap:5px}#arcadeHub .arcade-action.gold,#arcadeHub .arcade-action.board{min-height:34px;font-size:13px}#arcadeHub .arcade-reward-line{padding:5px}#arcadeHub .arcade-subheader{min-height:29px}#arcadeHub .arcade-subheader strong{font-size:16px}}
+@media(min-width:900px){#arcadeHub{padding:10px 16px 0;gap:10px}#arcadeHub .arcade-toolbar{grid-template-columns:minmax(0,1fr) 160px}#arcadeHub .arcade-game-grid{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 10px;padding:5px 12px 22px}#arcadeHub .arcade-machine{width:min(100%,190px)}#arcadeHub .arcade-detail-illustration .arcade-machine{width:140px}#arcadeHub .arcade-detail-copy p{font-size:15px}}
