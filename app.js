@@ -1526,6 +1526,7 @@ function watchArcadeArt(){
 }
 // The Arcade replaces only the event calendar after the final grace period.
 function syncArcadeHub(world=elfingtonWorldActive()){
+ if(!window.ElfArcadeHub)return;
  const arcadeOwner=state.session?.user?.id||null;
  window.ElfArcadeHub?.sync({world,selected:state.view==="events",owner:arcadeOwner,rpc:(name,data)=>api("rpc/"+name,{method:"POST",body:data,expectedOwner:arcadeOwner}),replay:arcadeReplay,refreshWallet:()=>loadPlayer(),canPlay:()=>!!arcadeOwner&&!familyAuthPending&&!moderationLocked()});
 }
