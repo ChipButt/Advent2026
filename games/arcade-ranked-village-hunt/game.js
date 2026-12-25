@@ -193,7 +193,7 @@ function deliver(){
    if(slot<targetCount){points+=20+timePoints;state.deliveryTimePoints+=timePoints;}
   }
   const earned=awardPoints(points);window.ElfRaceAudio?.cue("good");
-  toast(load.length+' PRESENT'+(load.length===1?'':'S')+' LOADED!'+(earned?' +'+earned:''),1.5);
+  toast(load.length+' PARCEL'+(load.length===1?'':'S')+' LOADED!'+(earned?' +'+earned:''),1.5);
   updateHud();
  }
  if(state.sleighGifts>=targetCount){
@@ -1058,9 +1058,9 @@ function collect(g=state.near){
  if(state.playMode==='challenge'){
   if(!state.carried.length)state.firstCarryAt=state.activeElapsed;
   state.carried.push({i:g.i});
-  const pickup=awardPoints(earned);toast('PRESENT COLLECTED! +'+pickup,.95);
+  const pickup=awardPoints(earned);toast('PARCEL COLLECTED! +'+pickup,.95);
   if(state.sleighGifts+carriedCount()>=targetCount)toast('ENOUGH PARCELS! RETURN TO PARCEL DEPOT',2.2);
- }else{awardPoints(earned);toast('PRESENT SAVED! +'+earned,1.35);}
+ }else{awardPoints(earned);toast('PARCEL SAVED! +'+earned,1.35);}
  window.ElfRaceAudio?.cue("good");pickupSparkles(g.x,g.z,g.y||0);
  if(navigator.vibrate)navigator.vibrate(32);
  updateHud();
@@ -1402,8 +1402,8 @@ function drawMap(){
   if(b.delivered){ctx.strokeStyle='#fff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x-3,z);ctx.lineTo(x-1,z+2.5);ctx.lineTo(x+4,z-3);ctx.stroke();}
  }
  function present(x,z,high){
-  ctx.fillStyle='#bd3f42';ctx.strokeStyle='#fff7e5';ctx.lineWidth=1.4;ctx.fillRect(x-4.1,z-3.8,8.2,7.6);ctx.strokeRect(x-4.1,z-3.8,8.2,7.6);
-  ctx.strokeStyle='#ffdc7f';ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(x,z-4);ctx.lineTo(x,z+4);ctx.moveTo(x-4,z-.4);ctx.lineTo(x+4,z-.4);ctx.stroke();
+  ctx.fillStyle='#b88b56';ctx.strokeStyle='#fff7e5';ctx.lineWidth=1.4;ctx.fillRect(x-4.1,z-3.8,8.2,7.6);ctx.strokeRect(x-4.1,z-3.8,8.2,7.6);
+  ctx.strokeStyle='#f4dfb4';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x-2,z-3.5);ctx.lineTo(x-2,z+3.5);ctx.stroke();
   if(high){ctx.fillStyle='#62407a';ctx.beginPath();ctx.moveTo(x,z-7);ctx.lineTo(x-2.5,z-4);ctx.lineTo(x+2.5,z-4);ctx.fill();}
  }
  for(const g of gifts)if(g.active)present(X(g.x),Z(g.z),g.y>0);
@@ -1528,7 +1528,7 @@ function tick(){
   }
   const r=rankedRun.state,p=rankedRun.hero.group.position,oldLives=state.lives;for(const k of ['time','elapsed','activeElapsed','score','baseScore','deliveryTimePoints','heartPoints','gifts','sleighGifts','houseCount','lives','stamina','invulnerable','jump','jumpVel','grounded','chase','hitTime','delivered'])state[k]=r[k];state.carried=r.carried.map(q=>({...q}));state.house=r.house?buildings[rankedRun.buildings.indexOf(r.house)]:null;state.near=r.near?gifts[r.near.i]:null;hero.group.position.set(p.x,p.y,p.z);hero.group.rotation.y=rankedRun.hero.group.rotation.y;
   for(let i=0;i<foes.length;i++){const f=foes[i],g=rankedRun.foes[i],q=g.group.position;f.group.position.set(q.x,q.y,q.z);f.group.rotation.y=g.group.rotation.y;f.chasing=g.chasing;f.face.position.z=g.face.position.z;f.face.rotation.x=g.face.rotation.x;f.face.rotation.z=g.face.rotation.z;playAnim(f,g.attackTime>0?'attack':'run');f.mixer?.update(dt*(g.chasing?1.13:.7));}
-  for(const [kind,i,slot] of rankedEvents){if(kind==='pickup'){const g=gifts[i];g.active=false;g.group.visible=false;pickupSparkles(g.x,g.z,g.y||0);toast('PRESENT COLLECTED! +10',.95);}else if(kind==='delivery'){const [x,z]=dockWorld((slot%3-1)*.64,25.12+(Math.floor(slot/3)%2)*.93),y=deckHeight+.89+Math.floor(slot/6)*.57;flyGift(i,{x,y,z},0,null,true);toast('PRESENT LOADED!',1.1);}else if(kind==='cottage'){const b=buildings[slot];b.delivered=true;b.ring.material.color.set('#95e4a8');const q=housePoint(b,.78,TREE_Z+.58);flyGift(i,{x:q.x,y:.03,z:q.z},0,()=>{b.gift.visible=true;},false);toast('COTTAGE DELIVERED!',1.1);}}rankedEvents=[];
+  for(const [kind,i,slot] of rankedEvents){if(kind==='pickup'){const g=gifts[i];g.active=false;g.group.visible=false;pickupSparkles(g.x,g.z,g.y||0);toast('PARCEL COLLECTED! +10',.95);}else if(kind==='delivery'){const [x,z]=dockWorld((slot%3-1)*.64,25.12+(Math.floor(slot/3)%2)*.93),y=deckHeight+.89+Math.floor(slot/6)*.57;flyGift(i,{x,y,z},0,null,true);toast('PRESENT LOADED!',1.1);}else if(kind==='cottage'){const b=buildings[slot];b.delivered=true;b.ring.material.color.set('#95e4a8');const q=housePoint(b,.78,TREE_Z+.58);flyGift(i,{x:q.x,y:.03,z:q.z},0,()=>{b.gift.visible=true;},false);toast('COTTAGE DELIVERED!',1.1);}}rankedEvents=[];
   for(const g of gifts)if(g.active){g.group.rotation.y+=dt*.65;g.group.position.y=(g.y||0)+Math.sin(state.elapsed*3+g.i)*.09;}
   const activeSprint=sprint&&state.stamina>5&&magnitude>.1;if(activeSprint)window.elfGestureCoach?.record('sprint');$('jumpBtn').classList.toggle('airborne',!state.grounded);$('runBtn').classList.toggle('sprinting',activeSprint);
   hero.face.rotation.z=state.hitTime>0?Math.sin(state.hitTime/.58*Math.PI)*.2:0;playAnim(hero,state.hitTime>0?'hit':state.jump>.02?'jump':magnitude>.07?'run':'idle');hero.mixer?.update(dt*(activeSprint?8.5/4.72:1));

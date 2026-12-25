@@ -62,8 +62,9 @@ function startScoreboard(g){loadDetailScores(g);const d=detailScores.id===g.id&&
  const body=d?.state==="loading"?'<p>Loading high scores…</p>':d?.state==="error"?'<p>Scores unavailable</p>':rows.length?rows.map(r=>'<div class="arcade-start-score-row"><b>'+pixelText(String(int(r.rank)).padStart(2,"0"))+'</b><span>'+esc(r.name||"Competitor")+'</span><strong>'+pixelScore(r.score,r.score_unit||g.score_unit)+'</strong></div>').join(""):'<p>No verified scores yet</p>';
  return '<section class="arcade-start-scores" aria-label="High scores"><div class="arcade-start-score-title">'+pixelText("HIGH SCORES")+'<button type="button" data-action="board" aria-label="View all high scores">All ›</button></div><div class="arcade-start-score-rows">'+body+'</div><div class="arcade-start-personal"><span>YOUR BEST</span><strong>'+pixelScore(pb,g.score_unit)+'</strong></div></section>';
 }
-function startTicketScale(g){const bands=Array.isArray(g.reward_bands)?g.reward_bands.filter(x=>x&&Number.isSafeInteger(x.tickets)&&x.tickets>=0&&x.tickets<=100&&typeof x.label==="string"&&x.label.length<=100):[];
- return '<div class="arcade-start-rewards">'+ticket+'<div><strong>Ticket rewards</strong>'+(bands.length?'<div class="arcade-start-bands">'+bands.map(x=>'<span><b>'+int(x.tickets)+'</b> '+esc(x.label)+'</span>').join("")+'</div>':'<small>Reward scale pending validation</small>')+'</div>'+(weeklyBonus(g)?'<span class="arcade-bonus">'+snow+' Weekly bonus</span>':'')+'</div>';
+function startTicketScale(g){
+ const policy=g.reward_policy,summary=policy?.version==="performance-v2"&&typeof policy.summary==="string"&&policy.summary.length<=240?policy.summary:null;
+ return '<div class="arcade-start-rewards">'+ticket+'<div><strong>Ticket rewards</strong><small>'+esc(summary||"Reward scale pending validation")+'</small></div>'+(weeklyBonus(g)?'<span class="arcade-bonus">'+snow+' Weekly bonus</span>':'')+'</div>';
 }
 
 function hub(){return $("arcadeHub")}
