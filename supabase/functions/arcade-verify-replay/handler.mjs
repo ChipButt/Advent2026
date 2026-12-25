@@ -1,5 +1,6 @@
 // Trusted Edge handler, dependency-free and fixture-testable.
 // Never accepts a client score or seed. Authenticated database prepare verifies the existing competitor session.
+import {verifyTwoGames,CHIMNEY,STACK} from '../_shared/arcade-two-replay.mjs';
 import {verifyCookieReplay,VERSION as COOKIE_VERSION} from '../_shared/arcade-cookie-replay.mjs';
 import {verifyDashReplay,VERSION} from '../_shared/arcade-dash-replay.mjs';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
@@ -23,7 +24,7 @@ export function createReplayHandler({fetchImpl=fetch,env}){
   const auth=req.headers.get('authorization');if(!auth||!/^Bearer [^\s]+$/.test(auth))return reply(401,{error:'Sign in to play'});
   let body;try{body=await readBounded(req)}catch{return reply(400,{error:'Invalid or oversized replay'})}
   if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='attempt_id,trace'||!UUID.test(body.attempt_id||''))return reply(400,{error:'Invalid replay request'});
-  if(Array.isArray(body.trace?.actions)&&JSON.stringify(body.trace).length>65000)return reply(400,{error:'Invalid or oversized replay'});
+  if(Array.isArray(body.trace?.actions)&&body.trace.actions.length>7200)return reply(400,{error:'Invalid or oversized replay'});
   const base=env('SUPABASE_URL'),anon=env('SUPABASE_ANON_KEY'),service=env('SUPABASE_SERVICE_ROLE_KEY');
   if(!base||!anon||!service)return reply(503,{error:'Ranked verifier unavailable'});
   async function rpc(name,args,key,bearer){
@@ -36,11 +37,11 @@ export function createReplayHandler({fetchImpl=fetch,env}){
   const prepared=p.data;
   if(prepared?.status==='finished'&&prepared.result)return reply(200,prepared.result);
   if(prepared?.status!=='active')return reply(409,{error:'This attempt is no longer active',status:prepared?.status||'unavailable'});
-  if(prepared.attempt_id!==body.attempt_id||!UUID.test(prepared.actor_id||'')||!UUID.test(prepared.session_id||'')||![VERSION,COOKIE_VERSION].includes(prepared.challenge?.version))return reply(409,{error:'Verifier version mismatch'});
+  if(prepared.attempt_id!==body.attempt_id||!UUID.test(prepared.actor_id||'')||!UUID.test(prepared.session_id||'')||![VERSION,COOKIE_VERSION,CHIMNEY,STACK].includes(prepared.challenge?.version))return reply(409,{error:'Verifier version mismatch'});
   let verified;
-  try{verified=(prepared.challenge.version===COOKIE_VERSION?verifyCookieReplay:verifyDashReplay)(prepared.challenge.seed,body.trace,prepared.elapsed_ms)}
+  try{verified=[CHIMNEY,STACK].includes(prepared.challenge.version)?verifyTwoGames(prepared.challenge.version,prepared.challenge.seed,body.trace,prepared.elapsed_ms):(prepared.challenge.version===COOKIE_VERSION?verifyCookieReplay:verifyDashReplay)(prepared.challenge.seed,body.trace,prepared.elapsed_ms)}
   catch(err){return reply(422,{error:err instanceof Error?err.message:'Invalid replay'})}
-  let committed;try{committed=await rpc('elf_arcade_commit_replay',{p_attempt_id:prepared.attempt_id,p_actor:prepared.actor_id,p_session:prepared.session_id,p_trace:body.trace,p_score:verified.score,p_ticks:verified.ticks},service,'Bearer '+service)}catch{return reply(503,{error:'Result not confirmed. Retry to retrieve the same receipt.'})}
+  let committed;try{committed=await rpc('elf_arcade_commit_replay',{p_attempt_id:prepared.attempt_id,p_actor:prepared.actor_id,p_session:prepared.session_id,p_trace:[CHIMNEY,STACK].includes(prepared.challenge.version)?{...body.trace,objective:verified.objective}:body.trace,p_score:verified.score,p_ticks:verified.ticks},service,'Bearer '+service)}catch{return reply(503,{error:'Result not confirmed. Retry to retrieve the same receipt.'})}
   if(!committed.ok)return reply(committed.status===401||committed.status===403?403:409,{error:'Result not confirmed. Retry verification.'});
   return reply(200,committed.data);
  };

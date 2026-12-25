@@ -137,6 +137,10 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001600_elfington_arcade_cookie_replay.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-cookie-replay.sql
+      - name: Verify native Chimney and Stack replay receipts
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001700_elfington_arcade_chimney_stack_replay.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-chimney-stack-replay.sql
   browser:
     runs-on: ubuntu-latest
     steps:
@@ -158,3 +162,4 @@ jobs:
       - run: node tests/arcade/deterministic-dash-replay.mjs
       - run: node tests/arcade/ranked-christmas-dash.mjs
       - run: node tests/arcade/ranked-cookie-co.mjs
+      - run: node tests/arcade/ranked-chimney-stack.mjs
