@@ -480,3 +480,13 @@ html[data-elf-arcade-ui="christmas-village-hunt"] header.hud #pauseBtn{
  html[data-elf-arcade-ui="christmas-village-hunt"] body #jumpBtn[data-ea-deck-button] .control-icon svg{display:block!important;width:23px!important;height:23px!important;filter:none!important;color:#263a36!important;}
  html[data-elf-arcade-ui="christmas-village-hunt"] body #runBtn[data-ea-deck-button] .control-icon svg{display:block!important;width:17px!important;height:17px!important;filter:none!important;color:#f0e7c7!important;}
 }
+
+@media(hover:none),(pointer:coarse){
+ html[data-elf-arcade-ui="christmas-village-hunt"] .controls #joystick::after{bottom:-8px!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] body #jumpBtn[data-ea-deck-button] .control-icon{
+  display:block!important;width:22px!important;height:22px!important;max-width:none!important;max-height:none!important;
+  background:#263a36!important;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='black' d='M12 2 3 11h6v7h6v-7h6zM5 20h14v2H5z'/%3E%3C/svg%3E") center/contain no-repeat;
+ }
+ html[data-elf-arcade-ui="christmas-village-hunt"] body #jumpBtn[data-ea-deck-button] .control-icon svg{display:none!important}
+ html[data-elf-arcade-ui="christmas-village-hunt"] body #runBtn[data-ea-deck-button] .control-icon svg{max-width:none!important;max-height:none!important;width:17px!important;height:17px!important;}
+}
