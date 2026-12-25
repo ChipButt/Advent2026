@@ -30,6 +30,16 @@ function decorateKeys(){
  const k=keyLayouts[game];if(!k)return;
  for(const [selector,symbol] of Object.entries(k.buttonMap)){
   const el=document.querySelector(selector);if(!el)continue;el.dataset.eaDeckButton=symbol;
+  // Pure visual pointer-held state. Do not preventDefault, capture, dispatch,
+  // or change the native input events. Each button independently tracks its
+  // actual finger so a second finger can hold another control at the same time.
+  if(!el.dataset.eaHardwareBound){el.dataset.eaHardwareBound="1";let held=null;
+   const clear=e=>{if(!e||e.pointerId===held){held=null;delete el.dataset.eaHardwarePressed}};
+   el.addEventListener("pointerdown",e=>{if(held===null&&(e.pointerType!=="mouse"||e.button===0)){held=e.pointerId;el.dataset.eaHardwarePressed="true"}},{capture:true,passive:true});
+   for(const type of ["pointerup","pointercancel"])window.addEventListener(type,clear,{capture:true,passive:true});
+   el.addEventListener("lostpointercapture",clear,{passive:true});window.addEventListener("blur",()=>clear());
+  }
+
   if(["left","right","up"].includes(symbol)&&!el.querySelector(".ea-button-symbol")){
     const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 32 32");svg.setAttribute("aria-hidden","true");svg.setAttribute("focusable","false");svg.setAttribute("class","ea-button-symbol");const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d","M5 13H18V7L29 16L18 25V19H5Z");path.setAttribute("fill","currentColor");svg.append(path);el.append(svg);
   }

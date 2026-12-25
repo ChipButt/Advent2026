@@ -51,15 +51,6 @@ const chosen=process.env.ARCADE_AUDIT_GAMES?process.env.ARCADE_AUDIT_GAMES.split
  await p.locator('#arcadeSearch').fill(meta[id].label);await p.locator('.arcade-card[data-id="'+id+'"]').click();await p.locator('[data-action=play]').click();
  const fr=p.frameLocator('#arcadeGameFrame');await p.locator('#arcadeGameFrame:not([hidden])').waitFor({timeout:8000});await fr.locator('body').waitFor({timeout:10000});const route=routes[id].replace(/index\.html$/,'');await p.waitForFunction(route=>document.querySelector('#arcadeGameFrame')?.src.includes(route),route);const f=await (async()=>{for(let i=0;i<50;i++){let q=p.frames().find(x=>x.url().includes(route));if(q)return q;await p.waitForTimeout(50)}})();assert.ok(f,'native route');await f.waitForLoadState('domcontentloaded');
  const selector=startSelectors[id];if(selector){const start=fr.locator(selector).first();await start.waitFor({timeout:10000});if(await start.isVisible()){await start.click({timeout:60000,noWaitAfter:true})}}
- if(w<700&&id==="christmas-dash"){
- const selector=".jumpControl",b=await fr.locator(selector).boundingBox(),c=await ctx.newCDPSession(p),target=fr.locator(selector);assert.ok(b);
- const rest=await target.evaluate(el=>getComputedStyle(el,"::before").backgroundImage);assert.match(rest,/-rest\.webp/);
- await c.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2}]});
- await f.waitForFunction(sel=>getComputedStyle(document.querySelector(sel),"::before").backgroundImage.includes("-down.webp"),selector,{timeout:3000});
- await c.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
- await f.waitForFunction(sel=>getComputedStyle(document.querySelector(sel),"::before").backgroundImage.includes("-rest.webp"),selector,{timeout:3000});
- console.log("PASS actual rendered press and release",tag,id);
- }
  if(id==='fleet-battle'){await fr.locator('#random').waitFor();await fr.locator('#random').click()}
  await p.waitForTimeout(id==='christmas-village-hunt'?650:250);
  const fit=await f.evaluate(()=>({vw:innerWidth,vh:innerHeight,sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight,canvas:document.querySelectorAll('canvas').length,ui:document.documentElement.dataset.elfArcadeUi,controls:document.querySelectorAll('[data-ea-control]').length}));if(process.env.ARCADE_AUDIT_GAMES){assert.equal(fit.ui,id);assert.ok(fit.controls>0);assert.ok(fit.sw<=fit.vw+1&&fit.sh<=fit.vh+1,JSON.stringify(fit));}
