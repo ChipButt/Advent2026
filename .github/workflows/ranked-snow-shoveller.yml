@@ -17,3 +17,5 @@ jobs:
       - run: node tests/arcade/ranked-village-hunt.mjs
 
       - run: node tests/arcade/ranked-snowy-sweets.mjs
+
+      - run: node tests/arcade/ranked-workshop-watch.mjs
