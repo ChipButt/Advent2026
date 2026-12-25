@@ -1,0 +1,23 @@
+name: Elfington Arcade private policy V2 proof
+on:
+  push:
+    branches: ['candidate/elfington-ticket-performance-v2-*']
+permissions:
+  contents: read
+jobs:
+  policy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false @electric-sql/pglite@0.6.4
+      - run: node tests/arcade/performance-ticket-policy-v2.mjs
+      - run: node tests/arcade/replay-dispatch.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-reward-policy-proof
+          path: |
+            catalog-policy-fixture.json
+            replay-performance-results.json
