@@ -519,3 +519,26 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 #arcadeGameDialog[data-ea-premium="true"]:has(#arcadeGameFrame:not([hidden])) #arcadeGameFrame{
  border:0!important;box-shadow:none!important;
 }
+
+/* Isolated common branded start-screen pilot. Actual cabinet art retained. */
+.arcade-detail.arcade-start-screen{
+ display:flex!important;flex-direction:column!important;gap:9px!important;justify-content:flex-start!important;text-align:left!important;
+}
+.arcade-start-screen .arcade-detail-illustration{
+ min-height:0!important;flex:1 0 auto!important;grid-template-columns:minmax(80px,36%) minmax(0,1fr)!important;align-items:center!important;gap:10px!important;padding:12px!important;
+}
+.arcade-start-screen .arcade-detail-copy{gap:5px!important;line-height:1.3!important;min-width:0!important}
+.arcade-start-screen .arcade-detail-copy p{font:650 14px/1.34 system-ui,sans-serif!important;color:#eef5f1!important;margin:0!important}
+.arcade-start-screen .arcade-start-controls{
+ display:block;margin-top:8px;padding-top:8px;border-top:1px solid #75929559;font:500 12px/1.32 system-ui,sans-serif;color:#cddbd7!important;
+}
+.arcade-start-screen .arcade-start-controls small{
+ display:block;font:800 10px/1.15 system-ui,sans-serif!important;letter-spacing:.08em;color:#efd6a4!important;margin-bottom:3px;text-transform:uppercase;
+}
+.arcade-start-screen .arcade-action[data-action=play]{min-height:48px!important;font-size:17px!important}
+.arcade-start-screen .arcade-action[data-action=tutorial],.arcade-start-screen .arcade-action[data-action=board]{min-height:44px!important;font-size:13px!important}
+@media(max-height:650px){.arcade-detail.arcade-start-screen{gap:6px!important}.arcade-start-screen .arcade-detail-illustration{padding:7px!important;gap:8px!important}.arcade-start-screen .arcade-detail-copy p{font-size:12px!important;line-height:1.22!important}.arcade-start-screen .arcade-start-controls{margin-top:5px;padding-top:5px;font-size:10px!important}.arcade-start-screen .arcade-action[data-action=play]{min-height:42px!important}.arcade-start-screen .arcade-action[data-action=tutorial],.arcade-start-screen .arcade-action[data-action=board]{min-height:40px!important}}
+#arcadeGameDialog[data-ea-auto-starting=true]::after{
+ content:"Preparing game…";position:absolute;inset:0;display:grid;place-items:center;z-index:10;
+ color:#fff1d3;background:#142d36;font:750 17px/1.2 system-ui,sans-serif;letter-spacing:.02em;pointer-events:auto;
+}
