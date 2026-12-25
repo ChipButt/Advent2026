@@ -1,2 +1,8 @@
 /*
   Cache-Control: no-cache, must-revalidate
+/games/arcade-ranked-christmas-dash/*
+  Access-Control-Allow-Origin: *
+/games/christmas-dash/*
+  Access-Control-Allow-Origin: *
+/games/shared/asset-pool/*
+  Access-Control-Allow-Origin: *

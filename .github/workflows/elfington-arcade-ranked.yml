@@ -129,6 +129,10 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001400_elfington_arcade_jigsaw.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-jigsaw.sql
+      - name: Verify trusted fixed-step replay gateway
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001500_elfington_arcade_replay_gateway.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-replay-regression.sql
   browser:
     runs-on: ubuntu-latest
     steps:
@@ -136,7 +140,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --package-lock=false playwright
+      - run: npm install --no-save --package-lock=false playwright three@0.166.1
       - run: npx playwright install --with-deps chromium webkit
       - run: node tests/arcade/ranked-native-adapters.mjs
       - run: node tests/arcade/ranked-action-adapters.mjs
@@ -147,3 +151,5 @@ jobs:
       - run: node tests/arcade/ranked-festive-blocks.mjs
       - run: node tests/arcade/ranked-letter-sort.mjs
       - run: node tests/arcade/ranked-jigsaw.mjs
+      - run: node tests/arcade/deterministic-dash-replay.mjs
+      - run: node tests/arcade/ranked-christmas-dash.mjs
