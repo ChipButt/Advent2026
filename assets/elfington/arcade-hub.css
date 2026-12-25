@@ -277,3 +277,9 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 .arcade-selection-board .arcade-machine-screen::before,.arcade-selection-board .arcade-machine-screen::after{display:none!important}
 .arcade-selection-board .arcade-machine-screen .arcade-sprite,.arcade-selection-board .arcade-machine-screen .arcade-mini-art{height:120%!important;max-width:82px;filter:drop-shadow(0 1px 1px #222e32)}
 .arcade-board-game-closed{top:68%!important;left:15%!important;width:67%!important}
+
+/* Anchors match the projected object footprints, not the stage centre. */
+#arcadeHub .arcade-room-hotspot[data-zone=machines]{left:19%;right:5%;top:10%;height:44%}
+#arcadeHub .arcade-room-hotspot[data-zone=table]{left:3%;right:19%;top:55%;height:43%}
+.arcade-selection-machine[data-long-label=true] .arcade-machine-marquee{font-size:clamp(8.2px,2.45vw,10.7px)!important;line-height:1.02!important}
+@media(min-width:900px){.arcade-selection-machine .arcade-machine-marquee{font-size:12.4px;line-height:1.03}}
