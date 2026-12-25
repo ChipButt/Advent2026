@@ -1,0 +1,34 @@
+name: Elfington control-matched cabinet and pixel high-score proof
+on:
+  push:
+    branches: ['candidate/elfington-cabinet-art-20270101']
+permissions:
+  contents: read
+jobs:
+  actual-app:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node -e "require('./build-player-runtime.cjs').prepare()"
+      - run: node tests/arcade/cabinet-art-proof.mjs
+        env:
+          ARCADE_ENGINE: ${{ matrix.engine }}
+      - if: always()
+        run: node tests/arcade/replay-parent-full-app.mjs
+        env:
+          ARCADE_ENGINE: ${{ matrix.engine }}
+          ARCADE_NATIVE: '1'
+      - if: always()
+        run: node tests/arcade/arcade-actual-app.mjs
+        env:
+          ARCADE_ENGINE: ${{ matrix.engine }}
