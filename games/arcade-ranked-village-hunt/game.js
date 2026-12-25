@@ -9,6 +9,7 @@ let rankedRun=null,rankedActions=[],rankedEvents=[],rankedAccumulator=0,rankedIn
 
 
 const $=id=>document.getElementById(id);
+const gesturePilot=new URLSearchParams(location.search).get('gesturePilot')==='1';
 const canvas=$('world'), map=$('map'), ctx=map.getContext('2d');
 const clock=new THREE.Clock();
 function villageLoadError(message){

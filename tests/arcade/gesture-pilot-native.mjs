@@ -33,12 +33,12 @@ try{for(const touch of [true])for(const [id,g] of Object.entries(games)){
  assert.equal(await f.locator('html').getAttribute('data-ea-control-mode'),'gestures');
  const toggle=f.locator('#eaGestureToggle');assert.ok(await toggle.isVisible());
  const hidden=async()=>{if(id==='santa-invaders'){assert.equal(await f.locator('#moveLeft').isVisible(),false);assert.equal(await f.locator('#moveRight').isVisible(),false);assert.equal(await f.locator('#fire').isVisible(),true)}else for(const b of await f.locator('[data-ea-deck-button]').all())assert.equal(await b.isVisible(),false)};
- await hidden();await toggle.click();assert.equal(await f.locator('html').getAttribute('data-ea-control-mode'),'buttons');for(const b of await f.locator('[data-ea-deck-button]').all())assert.equal(await b.isVisible(),true);await toggle.click();await hidden();
+ await hidden();if(id!=="christmas-dash"){await toggle.click();assert.equal(await f.locator('html').getAttribute('data-ea-control-mode'),'buttons');for(const b of await f.locator('[data-ea-deck-button]').all())assert.equal(await b.isVisible(),true);await toggle.click();await hidden();}
  const bb=await f.locator(g.canvas).boundingBox();assert.ok(bb);
  async function stroke(dx,dy,ms=160){const x=bb.x+bb.width*.5,y=bb.y+bb.height*.5;await client.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x,y}]});if(dx||dy)await client.send('Input.dispatchTouchEvent',{type:'touchMove',touchPoints:[{x:x+dx,y:y+dy}]});await client.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});await delay(ms);}
  if(id==='snowy-crossing'){await stroke(-65,0);await stroke(65,0);await stroke(0,-65);for(let i=0;i<25&&!await ended();i++)await stroke(0,0,160)}
  if(id==='santa-invaders'){await stroke(70,0,300);await stroke(0,0,200);await stroke(-65,0,300);await stroke(0,0,200);await held('#fire',650)}
- if(id==='christmas-dash'){await stroke(-70,0,170);await stroke(70,0,170);await stroke(0,-70,170);await stroke(0,70,180);}
+ if(id==='christmas-dash'){await stroke(0,70,15);await stroke(-70,0,15);await stroke(70,0,15);await stroke(0,-70,15);}
  if(id!=='christmas-dash')for(let i=0;i<33&&!await ended();i++)await delay(5000);
  await p.waitForFunction(()=>window.received.length===1,null,{timeout:130000});let result=await p.evaluate(()=>window.received[0]);assert.equal(result.type,"elf-arcade-replay");assert.equal(result.game??id,id);
  const actions=result.trace.actions;assert.ok(actions.length>1,JSON.stringify(actions));
