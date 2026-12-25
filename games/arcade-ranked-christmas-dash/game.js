@@ -205,7 +205,7 @@ function resize(){
   renderer.setSize(w,h,false);
   camera.aspect=w/h;camera.fov=w<h?61:53;camera.updateProjectionMatrix();
   camera.position.set(0,w<h?7.2:7.6,w<h?17.2:17.5);
-  camera.lookAt(0,.4,-14);
+  camera.lookAt(0,0,-5);
 }
 function getScore(){return currentRun.score.toLocaleString('en-GB');}
 function refreshHUD(){
@@ -438,7 +438,7 @@ function frame(){
     mixer?.update(dt);
   }
   camera.position.x+=(player.position.x*.46-camera.position.x)*Math.min(1,dt*5);
-  camera.lookAt(camera.position.x*.3,.4,-14);
+  camera.lookAt(camera.position.x*.3,0,-5);
   if(running||currentRun.status==='ready'){refreshHUD();lastUi=currentRun.seconds;}
   renderer.render(scene,camera);
 }
