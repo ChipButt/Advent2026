@@ -368,3 +368,6 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 #arcadeHub .arcade-selection-machine .arcade-machine-status{left:25%!important;top:54.2%!important;width:50%!important;height:4.6%!important;color:#f1ddac;font:800 clamp(7px,2.2vw,9.3px)/1 ui-monospace,monospace!important;letter-spacing:.08em}
 #arcadeHub .arcade-selection-machine[data-available=false] .arcade-machine-status{font-size:clamp(6px,1.9vw,8.1px)!important;letter-spacing:0}
 @media(min-width:900px){#arcadeHub .arcade-selection-machine{width:min(100%,134px)}}
+
+/* The complete tall hero cabinet fits even inside the short iPhone gallery. */
+@media(max-height:650px){#arcadeHub .arcade-selection-machine{width:min(100%,108px)}#arcadeHub .arcade-selection-machine .arcade-machine-marquee{font-size:9px!important}#arcadeHub .arcade-selection-machine[data-long-label=true] .arcade-machine-marquee{font-size:8px!important}}
