@@ -145,6 +145,10 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001800_elfington_arcade_sorting_replay.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-sorting-replay.sql
+      - name: Verify bounded Matter snowball replay settlement
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001900_elfington_arcade_knockdown_replay.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-knockdown-replay.sql
   browser:
     runs-on: ubuntu-latest
     steps:
@@ -168,3 +172,4 @@ jobs:
       - run: node tests/arcade/ranked-cookie-co.mjs
       - run: node tests/arcade/ranked-chimney-stack.mjs
       - run: node tests/arcade/ranked-sorting-shift.mjs
+      - run: node tests/arcade/ranked-snowball-knockdown.mjs
