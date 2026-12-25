@@ -22,3 +22,21 @@ jobs:
         env:
           ARCADE_AUDIT_VIEW: ${{ matrix.view }}
           ARCADE_AUDIT_GAMES: 'snowy-crossing,santa-invaders,christmas-dash,word-tiles,fleet-battle,star-battle'
+
+  native-input:
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm install --no-save --no-package-lock playwright acorn three@0.166.1
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node tests/arcade/unified-keyboard-proof.mjs
+        env:
+          ARCADE_ENGINE: ${{ matrix.engine }}
