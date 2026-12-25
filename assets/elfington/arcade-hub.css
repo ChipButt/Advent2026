@@ -349,3 +349,17 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 @media(min-width:700px){#arcadeHub .arcade-room-hotspot[data-zone=machines],#arcadeHub .arcade-room-hotspot[data-zone=table]{left:1%;right:1%}}
 
 .arcade-box-cover[data-format=wide] .arcade-machine-marquee{height:29%!important;font-size:clamp(8.4px,2.5vw,12px)!important}
+
+/* Widescreen artwork follows the projected aisle, so the two selectable half
+   rooms follow the same diagonal instead of letting cabinet feet route to tables. */
+@media(min-width:700px){
+ #arcadeHub .arcade-room-hotspot[data-zone=machines],#arcadeHub .arcade-room-hotspot[data-zone=table]{left:0;right:0;top:0;height:100%;padding:0!important;align-items:flex-start;border-radius:0!important}
+ #arcadeHub .arcade-room-hotspot[data-zone=machines]{clip-path:polygon(0 0,100% 0,100% 65%,0 47%)}
+ #arcadeHub .arcade-room-hotspot[data-zone=table]{clip-path:polygon(0 47%,100% 65%,100% 100%,0 100%)}
+ #arcadeHub .arcade-room-hotspot .arcade-room-sign{position:absolute;left:50%;transform:translateX(-50%);width:220px;min-width:0;max-width:90%}
+ #arcadeHub .arcade-room-hotspot[data-zone=machines] .arcade-room-sign{top:calc(56% - 53px)}
+ #arcadeHub .arcade-room-hotspot[data-zone=table] .arcade-room-sign{bottom:2%}
+ #arcadeHub .arcade-room-hotspot:active .arcade-room-sign{transform:translate(-50%,1px)}
+}
+.arcade-selection-board .arcade-box-cover .arcade-machine-screen{top:37.5%!important;height:47%!important}
+.arcade-box-cover[data-format=wide] .arcade-machine-screen,.arcade-box-cover[data-format=tall] .arcade-machine-screen{top:38%!important;height:46%!important}
