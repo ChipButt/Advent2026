@@ -1,0 +1,370 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#112d35">
+<meta name="description" content="Recover Santa’s stolen gifts from the streets, snowy hill and rooftops.">
+<title>Christmas Village Hunt · Ranked Arcade</title>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/"}}</script>
+<style>
+:root{color-scheme:dark;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#142c34;color:#fff}
+*{box-sizing:border-box}html,body{width:100%;height:100%;margin:0;overflow:hidden;overscroll-behavior:none}
+button,a{font:inherit}button{cursor:pointer;-webkit-tap-highlight-color:transparent}button:focus-visible,a:focus-visible{outline:3px solid #fbd991;outline-offset:2px}
+#game{position:relative;width:100vw;height:100vh;height:100dvh;overflow:hidden;touch-action:none}
+#world{width:100%;height:100%;display:block;touch-action:none;background:#b7dce5}
+#vignette{position:absolute;inset:0;pointer-events:none;background:linear-gradient(180deg,#112b4245,transparent 27%,transparent 70%,#071a2166);transition:background .15s}
+#vignette.hurt{background:#bd233344}
+.hud{position:absolute;z-index:3;top:0;left:0;right:0;display:flex;gap:8px;align-items:start;padding:calc(env(safe-area-inset-top) + 10px) 11px 0;pointer-events:none}
+.hud>*{pointer-events:auto}
+.home,.hbtn{display:grid;place-items:center;text-decoration:none;color:#fff;border:1px solid #e4f7f463;background:#16343de9;border-radius:13px;height:44px;min-width:44px;font-size:23px;backdrop-filter:blur(9px)}
+.brand,.stat{background:#16343df0;border:1px solid #e4f7f43d;border-radius:12px;padding:6px 10px;backdrop-filter:blur(7px);box-shadow:0 5px 18px #102b3460}
+.brand{min-width:0;flex:1}
+.brand small,.stat small{display:block;font-size:9px;letter-spacing:.12em;font-weight:900;color:#b6e0db}
+.brand strong{display:block;font-size:clamp(11px,2.6vw,17px);line-height:1.15;white-space:nowrap}
+.brand em{font-style:normal;color:#f4c978}
+.stat{text-align:center;min-width:65px}.stat b{display:block;font-size:19px;line-height:1.25}
+.stat.heart b{font-size:15px;color:#ff888a;letter-spacing:1px}
+.sidehud{position:absolute;right:12px;top:calc(env(safe-area-inset-top) + 78px);z-index:3;width:min(118px,25vw);pointer-events:none}
+.mini{width:100%;aspect-ratio:1;border:2px solid #e7ffff90;border-radius:13px;background:#e4f1edcf;box-shadow:0 7px 20px #122d3b44}
+#map{width:100%;height:100%;display:block}
+.sidehud .legend{color:#fff;font-size:10px;text-align:center;text-shadow:0 2px 5px #102f3a;font-weight:800}
+.stamina{position:absolute;left:12px;top:calc(env(safe-area-inset-top) + 79px);z-index:3;width:min(165px,40vw);border-radius:12px;background:#153944dd;border:1px solid #fff4;padding:6px 9px}
+.stamina small{font-size:10px;font-weight:850;letter-spacing:.07em}
+#combo{position:absolute;top:calc(env(safe-area-inset-top) + 120px);left:12px;z-index:3;font-size:10px;letter-spacing:.07em;font-weight:950;text-shadow:0 1px 5px #092c36;color:#fff4d1;pointer-events:none}
+
+.track{height:7px;border-radius:9px;background:#10252b;margin-top:3px;overflow:hidden}
+#staminaFill{display:block;width:100%;height:100%;background:#bce9db}
+#danger{position:absolute;z-index:5;top:calc(env(safe-area-inset-top) + 155px);left:50%;transform:translateX(-50%);border-radius:30px;border:1px solid #ff9c96;background:#6e2028eb;color:#fff;text-align:center;font-size:11px;font-weight:950;padding:9px 15px;white-space:nowrap;opacity:0;pointer-events:none;transition:opacity .15s}
+#danger.visible{opacity:1}
+#toast{position:absolute;z-index:6;top:calc(env(safe-area-inset-top) + 205px);left:50%;transform:translateX(-50%) translateY(-10px);opacity:0;pointer-events:none;background:#f8d78e;color:#1c3a3e;border-radius:16px;padding:12px 16px;font-size:13px;font-weight:950;white-space:nowrap;box-shadow:0 9px 30px #14272c77;transition:opacity .18s,transform .18s}
+#toast.visible{opacity:1;transform:translateX(-50%)}
+#prompt{position:absolute;z-index:4;bottom:calc(env(safe-area-inset-bottom) + 139px);left:50%;transform:translateX(-50%);font-size:12px;font-weight:900;background:#143e46ec;border:1px solid #f4dba4;border-radius:30px;padding:10px 13px;opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .15s}
+#prompt.visible{opacity:1}
+.controls{position:absolute;z-index:4;left:0;right:0;bottom:calc(env(safe-area-inset-bottom) + 15px);padding:0 clamp(12px,3vw,34px);display:flex;align-items:end;justify-content:space-between;pointer-events:none}
+.joy{width:120px;height:120px;border-radius:100%;position:relative;pointer-events:auto;touch-action:none;background:#1436429c;border:2px solid #d0e7e7a8;box-shadow:inset 0 0 0 9px #fff1}
+.joy:after{content:'MOVE';position:absolute;bottom:-14px;left:0;right:0;text-align:center;font-size:10px;font-weight:900;letter-spacing:.1em;text-shadow:0 2px 5px #173640}
+.knob{position:absolute;left:50%;top:50%;width:50px;height:50px;margin:-25px;border-radius:50%;background:#d8f3ed;box-shadow:0 5px 16px #071d2899}
+.buttons{display:flex;align-items:end;gap:8px;pointer-events:auto}
+.action{border:2px solid #f9efd2;border-radius:20px;background:#f6ce73;color:#1b3c41;font-weight:950;font-size:12px;min-width:67px;height:70px;box-shadow:0 6px 0 #192f35af}
+.action span{display:block;font-size:21px;margin-bottom:2px}
+#runBtn{background:#cff0e4}
+#jumpBtn{background:#e3e8ff}
+#takeBtn:disabled{opacity:.48;filter:saturate(.45)}
+#hint{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);pointer-events:none;text-shadow:0 2px 4px #081f2b;font-size:10px;white-space:nowrap;color:#e5fff6}
+.overlay{position:absolute;z-index:10;inset:0;display:grid;place-items:center;padding:19px;overflow:auto;background:#0b2631cb;backdrop-filter:blur(10px)}
+.overlay.hidden{display:none}
+.panel{width:min(460px,100%);max-height:calc(100dvh - 38px);overflow:auto;text-align:center;border-radius:24px;padding:clamp(20px,4vw,35px);background:#f4f1e7;color:#163a44;border:2px solid #fff;box-shadow:0 20px 75px #10242fbd}
+.eyebrow{font-size:10px;font-weight:950;letter-spacing:.16em;color:#7b3b42}
+.title{font-family:Georgia,serif;font-weight:900;letter-spacing:-.045em;font-size:clamp(34px,8vw,56px);line-height:.95;margin:10px auto 14px}
+.title em{font-style:normal;color:#af3f49}
+.panel p{line-height:1.45;color:#425960;font-size:14px}
+.decor{display:flex;gap:9px;justify-content:center;margin:16px auto;font-size:13px;font-weight:800}
+.decor span{border-radius:10px;background:#e0e6dc;padding:10px 8px;min-width:85px}
+.primary,.secondary{width:100%;display:block;margin-top:9px;border:0;border-radius:14px;padding:15px;font-size:15px;font-weight:900;text-decoration:none}
+.primary{background:#19525d;color:#fff;box-shadow:0 4px 0 #113943}
+.primary:disabled{opacity:.6;cursor:default}
+.secondary{background:#e2e7e1;border:1px solid #c2d2cb;color:#1c4a50}
+.note{display:block;font-size:11px;color:#64777a;margin-top:12px}
+.result{font-size:32px;color:#9b423f;font-weight:950;margin:12px 0}
+@media(max-width:550px){
+ .hud{display:grid;grid-template-columns:38px repeat(4,minmax(0,1fr)) 38px;grid-template-rows:42px 43px;gap:5px;padding:calc(env(safe-area-inset-top) + 8px) 8px 0;align-items:stretch}
+ .home{grid-column:1;grid-row:1;min-width:0;height:42px}
+ .hbtn{grid-column:6;grid-row:1;min-width:0;height:42px}
+ .brand{grid-column:2/6;grid-row:1;min-width:0;padding:6px 12px;display:flex;align-items:center;gap:10px}
+ .brand small{font-size:9px;letter-spacing:.08em;white-space:nowrap}
+ .brand strong{font-size:13px;white-space:normal}
+ .stat{grid-row:2;min-width:0;padding:5px 3px;display:grid;align-content:center}
+ .stat:nth-child(3){grid-column:2}.stat:nth-child(4){grid-column:3}.stat:nth-child(5){grid-column:4}.stat:nth-child(6){grid-column:5/7}
+ .stat small{font-size:8px;line-height:1.2}.stat b{font-size:16px}.stat.heart b{font-size:12px}
+ .sidehud{top:calc(env(safe-area-inset-top) + 122px);right:9px;width:83px}
+ .stamina{top:calc(env(safe-area-inset-top) + 109px);width:min(165px,43vw)}
+ #combo{top:calc(env(safe-area-inset-top) + 161px);font-size:9px;max-width:185px}
+ #danger{top:calc(env(safe-area-inset-top) + 224px);font-size:10px}
+ #toast{top:calc(env(safe-area-inset-top) + 269px);max-width:94vw;white-space:normal;text-align:center}
+ .controls{padding:0 9px 11px}.joy{width:104px;height:104px}
+ .buttons{gap:5px}.action{height:64px;min-width:53px;font-size:10px;border-radius:16px}.action span{font-size:17px}
+ #hint{display:none}.decor span{min-width:0;font-size:11px}
+}
+@media(max-height:670px){.panel{padding:17px}.title{font-size:33px}.panel p{margin:8px auto}.decor{margin:8px auto}.decor span{padding:7px}}
+#secretsBadge{position:absolute;z-index:3;left:12px;top:calc(env(safe-area-inset-top) + 145px);font-size:11px;letter-spacing:.07em;font-weight:950;text-shadow:0 2px 4px #092732;color:#f8e4ac;pointer-events:none}
+#secretsBadge b{font-size:14px}
+.encounterPanel{border-color:#f5dba2;background:linear-gradient(165deg,#fffaf0,#e6f0ec)}
+.encounterIllustration{width:90px;height:90px;display:grid;place-items:center;margin:10px auto 18px;border:2px solid #ccad69;border-radius:50%;background:radial-gradient(circle,#fffce4,#cae4dd);font-family:Georgia,serif;font-size:48px;color:#2d7073}
+.encounterTitle{font-family:Georgia,serif;font-size:clamp(24px,6.5vw,40px);line-height:1.05;letter-spacing:-.035em;margin:10px 0 18px;color:#254953}
+.encounterPanel p{max-width:390px;white-space:pre-line}
+.journalEntries{display:grid;gap:9px;margin:15px 0 20px;text-align:left;max-height:35dvh;overflow:auto}
+.journalEntry{padding:12px;border-radius:12px;border:1px solid #d5dfd6;background:#fff}
+.journalEntry strong{display:block;color:#285c5a}
+.journalEntry p{font-size:12px;margin:5px 0 0;color:#526769}
+@media(max-width:550px){
+ #secretsBadge{top:calc(env(safe-area-inset-top) + 183px);font-size:9px;max-width:165px}
+ .encounterPanel{padding:19px}
+ .encounterIllustration{width:65px;height:65px;font-size:36px;margin:5px auto 10px}
+}
+/* V4 control and objective system — cold enamel, gold trim and responsive touch targets */
+:root{font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif}
+.hud{gap:7px}
+.brand,.stat,.stamina{background:linear-gradient(160deg,#173f46f5,#102a36f7);border:1px solid #99c9ce85;border-radius:13px;box-shadow:0 4px 0 #09262ba6,0 7px 18px #071d2850}
+.brand strong{letter-spacing:.02em}.brand small{color:#e9c87b}.stat small{color:#c3e6e1;font-size:10px}.stat b{font-variant-numeric:tabular-nums;color:#fff7df}
+.home,.hbtn{background:linear-gradient(#315b61,#15323d);border:1px solid #b8d7d7;border-radius:12px;box-shadow:0 3px 0 #132d33}
+#combo{top:calc(env(safe-area-inset-top) + 120px);background:#15323def;border:1px solid #e5c67985;padding:8px 11px 10px;border-radius:10px 10px 4px 4px;color:#ffe4a3;font-size:10px;letter-spacing:.035em;max-width:calc(100% - 150px)}
+.mission-track{position:absolute;z-index:3;left:12px;top:calc(env(safe-area-inset-top) + 152px);width:185px;max-width:53%;height:6px;background:#183740;border:1px solid #d4b66a77;border-radius:5px;overflow:hidden;pointer-events:none}
+#missionFill{height:100%;width:0;display:block;background:linear-gradient(90deg,#cd9849,#ffe6a2);transition:width .25s}
+#secretsBadge{top:calc(env(safe-area-inset-top) + 158px)}
+.sidehud .legend{font-size:8px;background:#14323bdf;border-radius:6px;padding:4px 2px;margin-top:4px;line-height:1.3}
+.mini{border:2px solid #d9bd7b;border-radius:17px;box-shadow:0 4px 0 #18383e,0 7px 18px #092c3a55}
+.controls{align-items:flex-end;padding-bottom:7px}
+.joy{width:126px;height:126px;background:radial-gradient(circle,#284c59ab 0 46%,#0f303ee0 47% 100%);border:2px solid #b5dfe2;box-shadow:inset 0 0 0 8px #e3ffff15,0 5px 0 #122f3b,0 8px 21px #092b3e7a}
+.joy:before{content:"";position:absolute;inset:13px;border:1px dashed #d3f3f06b;border-radius:50%;pointer-events:none}
+.joy:after{bottom:-20px;color:#f2ffff;letter-spacing:.11em}
+.knob{background:radial-gradient(circle at 33% 24%,#f7ffff,#a5dce0 55%,#5b989f);border:2px solid #e5fcff;box-shadow:0 5px 8px #051b27a0,inset 0 -4px 0 #477f8a75}
+.buttons{gap:9px;align-items:end}
+.action{height:72px;width:72px;min-width:0;border:2px solid #fff0c4;border-radius:50%;font-size:10px;letter-spacing:.04em;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff9e6;text-shadow:0 1px 2px #132d37;box-shadow:0 5px 0 #18323c,0 7px 14px #071e28a0,inset 0 0 0 4px #ffffff18;transition:transform .1s,filter .1s;touch-action:none}
+.action:active,.action.sprinting{transform:translateY(4px);box-shadow:0 1px 0 #18323c,inset 0 0 0 4px #ffffff28;filter:brightness(1.15)}
+.action .control-icon{width:30px;height:30px;margin:0}.control-icon svg{width:100%;height:100%}
+#runBtn{background:linear-gradient(145deg,#3a9d7d,#16594b)}
+#jumpBtn{background:linear-gradient(145deg,#5faad6,#23577c);height:85px;width:85px;font-size:11px}
+#jumpBtn.airborne{filter:saturate(.65)}
+#takeBtn{background:linear-gradient(145deg,#d8a348,#94622e);border-color:#fff0bf}
+#takeBtn #actionGlyph{font-size:26px;line-height:1;margin:0}#takeBtn #actionWord{font-size:10px;margin:0}
+#takeBtn:disabled{opacity:.42}
+#prompt{bottom:calc(env(safe-area-inset-bottom) + 154px)}
+#danger{top:calc(env(safe-area-inset-top) + 172px)}#toast{top:calc(env(safe-area-inset-top) + 218px)}
+.panel{border:2px solid #d9ba74;box-shadow:0 0 0 6px #143d4866,0 20px 75px #10242fbd;background:linear-gradient(160deg,#fff8e6,#e6f0ec)}
+.primary{background:linear-gradient(#327a6b,#19525d);border:1px solid #a8c5af}
+@media(max-width:550px){
+ .hud{gap:4px;padding:calc(env(safe-area-inset-top) + 7px) 7px 0;grid-template-columns:35px repeat(4,minmax(0,1fr)) 35px;grid-template-rows:37px 42px}
+ .home,.hbtn{height:37px}.brand{gap:6px;padding:5px 7px}.brand strong{font-size:11px}.brand small{font-size:8px}
+ .stat small{font-size:8px}.stat b{font-size:15px}
+ .stamina{top:calc(env(safe-area-inset-top) + 98px);left:9px}
+ .sidehud{top:calc(env(safe-area-inset-top) + 99px);right:8px;width:78px}
+ #combo{top:calc(env(safe-area-inset-top) + 135px);left:9px;max-width:calc(100% - 112px);font-size:9px;padding:7px 8px 9px}
+ .mission-track{top:calc(env(safe-area-inset-top) + 162px);left:9px;width:168px}
+ #secretsBadge{top:calc(env(safe-area-inset-top) + 168px)}
+ #danger{top:calc(env(safe-area-inset-top) + 183px)}#toast{top:calc(env(safe-area-inset-top) + 220px)}
+ .controls{padding:0 9px 10px;gap:4px}.joy{width:102px;height:102px}.knob{width:43px;height:43px;margin:-21.5px}
+ .buttons{gap:5px}.action{width:56px;height:56px;font-size:8px}.action .control-icon{width:24px;height:24px}
+ #jumpBtn{width:68px;height:68px;font-size:9px}#takeBtn #actionGlyph{font-size:21px}#takeBtn #actionWord{font-size:8px}
+ #prompt{bottom:calc(env(safe-area-inset-bottom) + 132px)}
+}
+@media(max-width:335px){.joy{width:90px;height:90px}.action{width:49px;height:49px}#jumpBtn{width:61px;height:61px}}
+@media(max-height:475px) and (orientation:landscape){.sidehud{width:73px}.joy{width:90px;height:90px}.action{width:56px;height:56px}#jumpBtn{width:66px;height:66px}#danger{top:140px}#toast{top:170px}}
+/* V5 compact HUD */
+.hud{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;padding:calc(env(safe-area-inset-top) + 8px) 8px 0}
+.hud .stat{flex:1;min-width:0;padding:3px 2px;background:none;border:0;box-shadow:none;backdrop-filter:none;text-shadow:0 1px 4px #0b2737,0 1px 7px #0b2737}
+.hud .stat small{font-size:9px;color:#fff;letter-spacing:.04em}.hud .stat b{font-size:clamp(13px,3.6vw,21px)}
+.hud .stat.heart b{color:#ff686c;letter-spacing:0;font-size:clamp(12px,3vw,18px)}
+.hud .home,.hud .hbtn{min-width:32px;width:32px;height:34px;box-shadow:none;font-size:18px}
+#combo,#missionTrack,#hint,.sidehud .legend{display:none!important}
+.sidehud{top:calc(env(safe-area-inset-top) + 53px);right:9px;width:clamp(69px,20vw,108px)}
+#danger{top:calc(env(safe-area-inset-top) + 58px);max-width:64%;font-size:10px;padding:7px 10px}
+#toast{top:calc(env(safe-area-inset-top) + 99px);font-size:11px;white-space:normal;text-align:center;max-width:78%;padding:9px 12px}
+#runBtn{position:relative;overflow:hidden}
+#runBtn .sprint-meter{position:absolute;bottom:7px;left:20%;width:60%;height:4px;background:#142d34;border-radius:5px;overflow:hidden;margin:0}
+#runBtn .sprint-meter i{display:block;height:100%;border-radius:5px}#runBtn .control-icon{height:26px;width:26px}
+.desktop-key{display:none!important}
+#difficultySetup{display:flex;align-items:center;justify-content:center;gap:10px;margin:9px auto;color:#264550;font-weight:800}
+#difficultySetup[hidden]{display:none}#elfDifficulty{font:inherit;font-size:16px;border:1px solid #83b7b8;border-radius:8px;background:#edf9f6;color:#1b414b;padding:7px 12px}
+@media (any-pointer:fine){.desktop-key{display:block!important;font-size:9px!important;line-height:1!important;font-weight:900;color:#fff;margin:0!important}#runBtn{padding-bottom:7px}#runBtn .control-icon{height:22px;width:22px}#jumpBtn .control-icon{height:27px;width:27px}}
+
+/* Finale controls: readable, thumb-sized enamel buttons, no change to game input. */
+.controls{padding:0 max(16px,env(safe-area-inset-right)) 0 max(16px,env(safe-area-inset-left));bottom:calc(env(safe-area-inset-bottom) + 17px);align-items:flex-end;gap:12px}
+.joy{width:126px;height:126px;border:2px solid #e7cd8c;background:radial-gradient(circle at 42% 37%,#35636bca 0 35%,#183b49e8 37% 66%,#102d39ee 67%);box-shadow:0 3px 0 #132a31,0 8px 20px #0a172370,inset 0 0 0 4px #99c9c039,inset 0 0 0 10px #122b3c99}
+.joy:before{inset:13px;border:1px solid #eacb824c}
+.joy:after{bottom:5px;color:#f6ead3;font-size:9px;letter-spacing:.13em}
+.joy-guides{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);pointer-events:none;color:#fff0c1;opacity:.66}
+.knob{background:radial-gradient(circle at 33% 25%,#b4ded7,#559ca1 48%,#23545e 100%);border:2px solid #d2f1e7;box-shadow:0 5px 7px #071827a0,inset 0 2px 4px #ffffff78,inset 0 -5px 0 #183f4c88}
+.knob:after{content:'';position:absolute;inset:9px;border-radius:50%;border:1px solid #ddf8e338;pointer-events:none}
+.buttons{gap:10px;align-items:flex-end}
+.action{width:77px;height:77px;border:2px solid #e9c880;border-radius:23px;box-shadow:0 4px 0 #132a35,0 8px 17px #10232a84,inset 0 1px 0 #ffffff64,inset 0 -6px 0 #10293245;letter-spacing:.06em;font-size:11px;color:#fff6dd;text-shadow:0 1px 2px #18383d;gap:4px;position:relative;padding:8px 3px}
+.action .control-icon{width:32px;height:32px;margin:0;display:block}
+.action .control-icon svg{display:block;width:100%;height:100%;filter:drop-shadow(0 2px 1px #14313788)}
+.action .control-label{font-size:11px;line-height:1;letter-spacing:.055em;display:block;margin:0;color:#fff7dd;font-weight:950}
+#runBtn{background:linear-gradient(160deg,#3d917b 0%,#236657 55%,#16463f);padding-bottom:14px}
+#runBtn .sprint-meter{bottom:5px;left:14%;width:72%;height:5px;border:1px solid #d1e2d536;background:#112e34;border-radius:6px}
+#runBtn .control-icon{width:30px;height:30px}
+#jumpBtn{width:88px;height:88px;border-radius:26px;font-size:12px;background:linear-gradient(160deg,#5d9bbb 0%,#326580 55%,#21475d)}
+#jumpBtn .control-icon{width:36px;height:36px}
+.action:active,.action.sprinting{transform:translateY(3px);box-shadow:0 1px 0 #132a35,0 4px 10px #10232a84,inset 0 1px 0 #ffffff5d;filter:brightness(1.16)}
+#jumpBtn.airborne{filter:saturate(.76) brightness(1.07)}
+.hud .home,.hud .hbtn{min-width:44px;width:44px;height:44px;border-radius:13px;box-shadow:0 3px 0 #132d33;background:linear-gradient(150deg,#346c6d,#17343e);border:1px solid #e1c584}
+.sidehud{right:max(10px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 59px)}
+header.hud[aria-hidden="true"]~.sidehud{top:calc(env(safe-area-inset-top) + 10px)}
+header.hud[aria-hidden="true"]~#danger{top:calc(env(safe-area-inset-top) + 14px);max-width:calc(100% - 114px);left:10px;transform:none}
+header.hud[aria-hidden="true"]~#toast{top:calc(env(safe-area-inset-top) + 60px);max-width:calc(100% - 112px);left:10px;transform:translateY(-10px)}
+header.hud[aria-hidden="true"]~#toast.visible{transform:none}
+.panel .primary,.panel .secondary{min-height:48px;border-radius:13px}
+.panel .primary{background:linear-gradient(165deg,#2b7566,#18504c);border:1px solid #d7b974;box-shadow:0 3px 0 #103933}
+.panel .secondary{background:linear-gradient(#f9f5e7,#dbe7dc);border:1px solid #b5c4b5;box-shadow:0 2px 0 #b3c8bf}
+@media(max-width:550px){
+ .controls{padding:0 max(12px,env(safe-area-inset-right)) 0 max(12px,env(safe-area-inset-left));bottom:calc(env(safe-area-inset-bottom) + 13px);gap:9px}
+ .joy{width:clamp(99px,29vw,114px);height:clamp(99px,29vw,114px)}
+ .knob{width:44px;height:44px;margin:-22px}
+ .buttons{gap:8px}
+ .action{width:64px;height:64px;border-radius:20px;padding:5px 3px;gap:3px}
+ .action .control-label{font-size:10px}
+ .action .control-icon,#runBtn .control-icon{width:25px;height:25px}
+ #runBtn{padding-bottom:12px}
+ #jumpBtn{width:74px;height:74px;border-radius:23px}
+ #jumpBtn .control-icon{width:30px;height:30px}
+ .hud:not([aria-hidden="true"]){display:grid;grid-template-columns:44px repeat(3,minmax(0,1fr)) 44px;grid-template-rows:44px 31px;gap:4px;padding:calc(env(safe-area-inset-top) + 6px) 8px 0}
+ .hud .home{grid-column:1;grid-row:1}.hud .hbtn{grid-column:5;grid-row:1}
+ .hud .stat{grid-column:auto;grid-row:auto;padding:0 2px;text-align:center}
+ .hud .stat:nth-child(2){grid-column:2;grid-row:1}.hud .stat:nth-child(3){grid-column:3;grid-row:1}.hud .stat:nth-child(4){grid-column:4;grid-row:1}.hud .stat:nth-child(5){grid-column:2;grid-row:2}.hud .stat:nth-child(6){grid-column:3;grid-row:2}.hud .stat:nth-child(7){grid-column:4;grid-row:2}
+ .hud .stat small{font-size:8px}.hud .stat b{font-size:14px}
+ .sidehud{top:calc(env(safe-area-inset-top) + 88px);width:clamp(65px,21vw,88px)}
+ #danger{top:calc(env(safe-area-inset-top) + 88px)}#toast{top:calc(env(safe-area-inset-top) + 126px)}
+}
+@media(max-width:335px){.controls{padding-left:10px;padding-right:10px}.joy{width:99px;height:99px}.buttons{gap:7px}.action{width:60px;height:60px}.action .control-label{font-size:9px}#jumpBtn{width:70px;height:70px}}
+@media(max-height:475px) and (orientation:landscape){.joy{width:90px;height:90px}.action{width:62px;height:62px}#jumpBtn{width:70px;height:70px}.controls{bottom:calc(env(safe-area-inset-bottom) + 10px)}}
+
+#restartBtn[hidden],#retryBtn[hidden]{display:none!important}
+/* Day 24 mobile movement and camera-relative threat cues. */
+#threatEdges{position:absolute;inset:0;z-index:2;pointer-events:none;--left:0;--right:0;--top:0;--bottom:0}
+#threatEdges i{position:absolute;pointer-events:none;transition:opacity .12s linear}
+#threatEdges i:nth-child(1){left:0;top:13%;bottom:13%;width:34px;background:linear-gradient(90deg,#e12935,transparent);opacity:var(--left)}
+#threatEdges i:nth-child(2){right:0;top:13%;bottom:13%;width:34px;background:linear-gradient(270deg,#e12935,transparent);opacity:var(--right)}
+#threatEdges i:nth-child(3){top:0;left:13%;right:13%;height:29px;background:linear-gradient(180deg,#e12935,transparent);opacity:var(--top)}
+#threatEdges i:nth-child(4){bottom:0;left:13%;right:13%;height:29px;background:linear-gradient(0deg,#e12935,transparent);opacity:var(--bottom)}
+.joy::after{content:"";position:absolute;inset:-10px;border-radius:50%;touch-action:none}
+@media(max-width:650px) and (orientation:portrait){.controls{padding-left:max(17px,env(safe-area-inset-left));padding-right:max(13px,env(safe-area-inset-right));bottom:calc(env(safe-area-inset-bottom) + 20px)}.joy{width:clamp(106px,32vw,128px);height:clamp(106px,32vw,128px)}.buttons{gap:10px;align-items:center}#runBtn{width:65px;height:65px}#jumpBtn{width:78px;height:78px}}
+@media(max-width:335px) and (orientation:portrait){.joy{width:106px;height:106px}#runBtn{width:60px;height:60px}#jumpBtn{width:71px;height:71px}.buttons{gap:8px}}
+#runBtn[aria-pressed="true"]{outline:3px solid #f5db8f;filter:brightness(1.28)}
+/* Final day expanded map and carried-present count. */
+.sidehud{width:clamp(108px,32vw,138px);background:#17343fe8;border:1px solid #e1c481;border-radius:12px;padding:5px;box-shadow:0 4px 12px #14303b6b;right:8px}
+.map-title{font-size:9px;font-weight:900;letter-spacing:.08em;text-align:center;color:#ffe5a5;line-height:14px}
+.sidehud .mini{width:100%;aspect-ratio:1;border-radius:7px;border:1px solid #c9e2dd;overflow:hidden;box-shadow:none}
+.map-key{display:grid;grid-template-columns:1fr 1fr;gap:4px 2px;padding:5px 1px 0;font-size:8px;font-weight:800;color:#fff8ec;line-height:1.1}
+.map-key span{display:flex;gap:4px;align-items:center;white-space:nowrap}.map-key i{display:inline-block;width:7px;height:7px;flex:none;border:1px solid #fff}
+.map-key .key-sleigh{border-radius:50%;background:#17694e}.map-key .key-gift{background:linear-gradient(90deg,#bd3f42 42%,#ffdc7f 42% 58%,#bd3f42 58%)}.map-key .key-foe{background:#923d6b;transform:rotate(45deg);scale:.8}.map-key .key-home{background:#aa8279;border-radius:1px}
+#carryBadge{position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 95px);z-index:4;pointer-events:none;display:flex;gap:8px;align-items:center;padding:6px 11px;background:linear-gradient(145deg,#183d46f5,#102b38ed);border:1px solid #d8c184;border-radius:14px;box-shadow:0 4px 0 #102c396d,0 6px 12px #142f4170;color:#fff5dc}
+#carryBadge[hidden]{display:none}#carryBadge svg{width:34px;height:38px;opacity:.68}#carryBadge.has-gifts svg{opacity:1}#carryBadge small{display:block;font-size:9px;font-weight:900;letter-spacing:.07em;color:#ead49e}#carryBadge strong{font-size:25px;line-height:1.05;font-weight:950;font-variant-numeric:tabular-nums}
+#deliveryReminder{position:absolute;z-index:5;left:10px;top:calc(env(safe-area-inset-top) + 228px);padding:8px 10px;max-width:calc(100% - 155px);border:1px solid #e5c56d;background:#204d3dea;box-shadow:0 3px 12px #18374570;color:#fff4d7;border-radius:11px;pointer-events:none;text-align:left;font-size:12px;font-weight:850;line-height:1.3;opacity:0;transition:opacity .18s}#deliveryReminder.visible{opacity:1}
+header.hud[aria-hidden=true]~#carryBadge{top:calc(env(safe-area-inset-top) + 10px)}
+header.hud[aria-hidden=true]~#danger{top:calc(env(safe-area-inset-top) + 72px);max-width:calc(100% - 154px);white-space:normal}
+header.hud[aria-hidden=true]~#toast{top:calc(env(safe-area-inset-top) + 115px);max-width:calc(100% - 154px)}
+header.hud[aria-hidden=true]~#deliveryReminder{top:calc(env(safe-area-inset-top) + 161px)}
+@media(max-width:335px){.sidehud{padding:4px;width:108px;right:7px}.map-key{font-size:7.5px}#carryBadge{padding:5px 8px}#carryBadge strong{font-size:22px}#carryBadge svg{width:28px;height:32px}#deliveryReminder,header.hud[aria-hidden=true]~#toast,header.hud[aria-hidden=true]~#danger{max-width:calc(100% - 130px)}}
+@media(max-height:475px) and (orientation:landscape){.sidehud{width:94px}.map-key{font-size:7px}}
+/* Reachable, clearly metered sprint and jump controls. */
+#runBtn{width:78px;height:78px;padding:5px 4px 13px;gap:1px}
+#runBtn .control-icon{width:25px;height:25px}
+#runBtn .control-label{font-size:10px}
+#runBtn .stamina-value{font-size:11px;font-weight:950;line-height:1;letter-spacing:.01em;color:#fffbe4;font-variant-numeric:tabular-nums}
+#runBtn .sprint-meter{bottom:5px;left:9%;width:82%;height:8px;background:#102c35;border:1px solid #e5e8c7a0;box-shadow:inset 0 1px 2px #0005}
+#runBtn .sprint-meter i{background:#c4f2b1;box-shadow:0 0 5px #ddf8bc70}
+#jumpBtn{width:88px;height:88px}
+@media(max-width:335px) and (orientation:portrait){#runBtn{width:68px;height:68px;padding-bottom:12px}#runBtn .control-icon{width:21px;height:21px}#runBtn .control-label{font-size:9px}#runBtn .stamina-value{font-size:10px}#jumpBtn{width:78px;height:78px}#jumpBtn .control-icon{width:32px;height:32px}}
+@media(max-height:475px) and (orientation:landscape){#runBtn{width:67px;height:67px;padding-bottom:11px}#runBtn .control-icon{width:20px;height:20px}#jumpBtn{width:78px;height:78px}}
+
+/* The parent owns the application header in managed play. Place both game
+   instruments directly in its content corners rather than inset a second time. */
+#carryBadge{left:max(6px,env(safe-area-inset-left));top:calc(env(safe-area-inset-top) + 88px);gap:5px;padding:4px 8px 4px 5px;border-radius:11px}
+#carryBadge :is(svg,canvas){display:block;width:42px;height:42px;opacity:.76;flex:none;object-fit:contain}
+#carryBadge :is(svg,canvas)[hidden]{display:none!important}
+#carryBadge.has-gifts :is(svg,canvas){opacity:1}
+#carryBadge small{font-size:9px;letter-spacing:.035em}
+#carryBadge strong{font-size:23px}
+.sidehud{right:max(6px,env(safe-area-inset-right));top:calc(env(safe-area-inset-top) + 88px);width:clamp(108px,31vw,132px);padding:4px;border-radius:10px}
+.map-title{line-height:12px}.map-key{gap:3px 2px;padding:4px 1px 0}
+header.hud[aria-hidden="true"]~.sidehud,header.hud[aria-hidden="true"]~#carryBadge{top:4px}
+header.hud[aria-hidden="true"]~#carryBadge{left:4px}
+header.hud[aria-hidden="true"]~.sidehud{right:4px}
+header.hud[aria-hidden="true"]~#danger{top:62px;left:5px;max-width:calc(100% - clamp(122px,35vw,148px))}
+header.hud[aria-hidden="true"]~#toast{top:106px;left:5px;max-width:calc(100% - clamp(122px,35vw,148px))}
+header.hud[aria-hidden="true"]~#deliveryReminder{top:155px;left:5px;max-width:calc(100% - clamp(122px,35vw,148px))}
+@media(max-width:335px){#carryBadge{padding:3px 6px 3px 4px}#carryBadge :is(svg,canvas){width:36px;height:36px}#carryBadge small{font-size:8px}#carryBadge strong{font-size:21px}}
+@media(min-width:651px){#carryBadge,.sidehud{top:calc(env(safe-area-inset-top) + 59px)}}
+@media(max-height:475px) and (orientation:landscape){.sidehud{width:94px}#carryBadge :is(svg,canvas){width:35px;height:35px}}
+
+#finalSecondsNotice{position:absolute;z-index:6;left:50%;bottom:calc(env(safe-area-inset-bottom) + 157px);transform:translate(-50%,5px);width:min(290px,90%);padding:10px 12px;color:#fff5de;background:linear-gradient(150deg,#bb4b4b,#7c253a);border:2px solid #ffde92;border-radius:12px;box-shadow:0 4px 16px #1c202a8c;text-align:center;line-height:1.22;font-size:13px;font-weight:950;letter-spacing:.025em;pointer-events:none;opacity:0;visibility:hidden;transition:opacity .15s,transform .15s}
+#finalSecondsNotice.visible{opacity:1;visibility:visible;transform:translate(-50%,0)}
+@media(max-width:335px){#finalSecondsNotice{bottom:calc(env(safe-area-inset-bottom) + 140px);font-size:12px}}
+@media(max-height:475px) and (orientation:landscape){#finalSecondsNotice{bottom:calc(env(safe-area-inset-bottom) + 112px)}}
+</style><script src="../shared/elf-race-sound.js?v=1"></script></head>
+<body><main id="game">
+<canvas id="world" aria-label="Third-person Christmas village exploration and gift collecting game"></canvas>
+<div id="vignette"></div>
+<header class="hud">
+<a class="home" href="../" aria-label="Back to Elflympics" title="Elflympics">⌂</a>
+
+<div class="stat"><small id="timerLabel">TIME</small><b id="timer">4:00</b></div>
+<div class="stat"><small>SLEIGH</small><b id="gifts">0/12</b></div><div class="stat" id="carryStat"><small>CARRY</small><b id="carryCount">0</b></div>
+<div class="stat"><small>SCORE</small><b id="score">0</b></div>
+<div class="stat heart"><b id="hearts" aria-label="Hearts remaining">♥♥♥</b></div><div class="stat" id="treeStat"><small>COTTAGES</small><b id="treeCount">0/7</b></div>
+<button class="hbtn" id="pauseBtn" title="Pause" aria-label="Pause">Ⅱ</button>
+</header>
+<div id="combo">RECOVER THE STOLEN PRESENTS</div><div id="missionTrack" class="mission-track"><i id="missionFill"></i></div><div id="secretsBadge">DISCOVERIES <b id="secretsCount">0</b>/5</div>
+<div class="sidehud" aria-label="Village map"><div class="map-title">VILLAGE MAP</div><div class="mini"><canvas id="map" width="256" height="256" aria-label="Map: green sleigh, red presents, purple mischief elves, blue player arrow"></canvas></div><div class="map-key"><span><i class="key-sleigh"></i>Sleigh</span><span><i class="key-gift"></i>Present</span><span><i class="key-foe"></i>Mischief</span><span><i class="key-home"></i>Cottage</span></div></div>
+<div id="carryBadge" hidden aria-label="Presents carried"><svg id="carryGiftFallback" viewBox="0 0 52 52" aria-hidden="true"><defs><linearGradient id="giftFace" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#db5b61"/><stop offset="1" stop-color="#9b2b36"/></linearGradient><linearGradient id="giftGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff1b2"/><stop offset="1" stop-color="#caa348"/></linearGradient></defs><path d="M7 22L27 15 46 23 45 42 26 49 7 41Z" fill="url(#giftFace)" stroke="#73313c" stroke-width=".7"/><path d="M26 29L46 23 45 42 26 49Z" fill="#982e38"/><path d="M14 20L20 19 33 25 33 46 27 49 27 28Z" fill="#fff3d2"/><path d="M7 31L26 39 45 32V38L26 45 7 36Z" fill="#fff3d2"/><path d="M5 19L27 11 48 19 48 25 27 33 5 25Z" fill="url(#giftGold)" stroke="#d8b35b" stroke-width=".6"/><path d="M27 33L48 25V19L27 27Z" fill="#b58c45"/><path d="M14 16L20 14 40 22 34 25Z M33 13L39 16 18 25 12 22Z" fill="#fff3d2"/><path d="M27 18C9 17 13 2 22 9L27 18C34 1 43 12 27 18Z" fill="none" stroke="#fff3d2" stroke-width="3" stroke-linecap="round"/><path d="M25 16L29 16 30 20 25 21Z" fill="#fff3d2"/></svg><canvas id="carryGiftIcon" width="96" height="96" hidden aria-hidden="true"></canvas><div><small>CARRYING</small><strong id="carryBadgeNumber">0</strong></div></div><div id="deliveryReminder" role="status"></div>
+<div id="finalSecondsNotice" role="status" aria-live="polite"></div><div id="threatEdges" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="danger" role="status"></div><div id="toast" role="status"></div>
+<div class="controls">
+<div id="joystick" class="joy" aria-label="Move the character"><svg class="joy-guides" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 7l-4 6h8zM7 50l6-4v8zM93 50l-6-4v8zM50 93l-4-6h8z" fill="currentColor"/><path d="M50 18v5m0 54v5M18 50h5m54 0h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><div id="knob" class="knob"></div></div>
+<div class="buttons">
+<button class="action" id="runBtn" aria-label="Hold to sprint; release to walk" aria-pressed="false"><span class="control-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M7 6l10 10L7 26M18 6l10 10-10 10"/><path d="M2 12h4m-4 8h4" stroke-width="2.3"/></svg></span><span class="control-label">SPRINT</span><span class="desktop-key">SHIFT</span><span id="staminaValue" class="stamina-value">100%</span><span class="sprint-meter"><i id="staminaFill"></i></span></button>
+<button class="action" id="jumpBtn" aria-label="Jump"><span class="control-icon"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3.3" stroke-linecap="round" stroke-linejoin="round"><path d="M16 24V4M7 13l9-9 9 9"/><path d="M5 28h22" stroke-width="2.8"/><path d="M5 23h5m12 0h5" stroke-width="2"/></svg></span><span class="control-label">JUMP</span><span class="desktop-key">SPACE</span></button>
+
+</div></div>
+<div id="hint">WASD / ARROWS MOVE · SHIFT SPRINT · SPACE JUMP · E INVESTIGATE · DRAG TO LOOK</div>
+<section id="startOverlay" class="overlay"><div class="panel">
+<div class="eyebrow">SANTA’S RESCUE MISSION</div>
+<h1 class="title">CHRISTMAS<br><em>VILLAGE HUNT</em></h1>
+<p><strong>Main mission:</strong> Fill Santa’s sleigh with 12 stolen presents. Find presents for 10 base points each. Return to the safe platform often: each of the first 12 sleigh deliveries adds 20 plus one point per whole second left. Fill the sleigh for a 350-point completion bonus. Finish with at least one delivery to earn 50 base points per remaining heart.</p>
+<div class="decor"><span>12 presents</span><span>3 hearts</span><span>4 minutes</span></div>
+<p><strong>Optional bonus mission:</strong> Each cottage accepts one present and adds 50 plus one point per whole second left. Completing all seven cottages adds another 100. Mischief elves can trap you inside, so pick your moment wisely.</p><div id="difficultySetup"><label for="elfDifficulty">Mischief elves</label><select id="elfDifficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Difficult</option></select></div>
+<button class="primary" id="startBtn" disabled>LOADING CHRISTMAS ARTWORK...</button>
+<button class="secondary" id="challengeBtn" type="button" disabled>FREE EXPLORATION</button>
+<span id="loading" class="note">Preparing the village…</span>
+<span class="note">Personal best: <b id="introBest">0</b></span>
+</div></section>
+<section id="pauseOverlay" class="overlay hidden"><div class="panel">
+<div class="eyebrow">CHRISTMAS VILLAGE HUNT</div><h2 class="title">PAUSED</h2>
+<p>Find presents for 10 each. Each sleigh delivery adds 20 and each cottage delivery adds 50, plus one point per whole second left for each delivery. Cottages are optional.</p>
+<button class="primary" id="resumeBtn">RESUME</button>
+<button class="secondary" id="journalBtn" hidden>MY DISCOVERY JOURNAL</button><button class="secondary" id="rankedFinishBtn" type="button">FINISH RUN</button>
+<button class="secondary" id="restartBtn">RESTART</button>
+<button class="secondary" id="helpBtn">CONTROLS: WASD / JOYSTICK · DRAG TO LOOK</button>
+</div></section>
+<section id="encounterOverlay" class="overlay hidden" aria-label="Unexpected encounter">
+ <div class="panel encounterPanel">
+  <div class="eyebrow" id="encounterEyebrow">YOU FOUND SOMETHING</div>
+  <div id="encounterIllustration" class="encounterIllustration" aria-hidden="true">✧</div>
+  <h2 id="encounterTitle" class="encounterTitle">A STRANGE DISCOVERY</h2>
+  <p id="encounterText">A secret is waiting.</p>
+  <button class="primary" id="encounterAction" type="button">TAKE A CLOSER LOOK</button>
+  <button class="secondary" id="encounterLeave" type="button">LEAVE IT FOR NOW</button>
+ </div>
+</section>
+<section id="journalOverlay" class="overlay hidden" aria-label="Discovery journal">
+ <div class="panel journalPanel">
+  <div class="eyebrow">CHRISTMAS VILLAGE · FIELD NOTES</div>
+  <h2 class="encounterTitle">MY DISCOVERIES</h2>
+  <p id="journalIntro">Unusual places and strange encounters you have uncovered.</p>
+  <div id="journalEntries" class="journalEntries"></div>
+  <button class="primary" id="journalClose" type="button">BACK</button>
+ </div>
+</section>
+<section id="endOverlay" class="overlay hidden"><div class="panel">
+<div class="eyebrow">YOUR VILLAGE RUN</div><h2 class="title" id="endTitle">THE BELLS HAVE RUNG</h2>
+<p id="endDetail">Four minutes of festive mayhem!</p>
+<div class="result"><span id="finalScore">0</span> POINTS</div>
+<p>Gifts recovered: <strong id="finalGifts">0</strong> / 19</p>
+<p id="finalDelivery">Sleigh not loaded</p><p id="finalTime"></p><p id="newBest">PERSONAL BEST: 0</p>
+<p>Best score on this device: <strong id="best">0</strong></p>
+<button class="primary" id="retryBtn">PLAY AGAIN</button>
+<a href="../" class="secondary">BACK TO ELFLYMPICS</a>
+</div></section>
+</main>
+<script>
+document.addEventListener("error",function(event){
+ if(event.target?.id!=="villageGameModule")return;
+ const button=document.getElementById("startBtn");
+ if(button&&!button.dataset.loadError&&button.disabled){
+  const message="The 3D game could not load. Check your connection and retry.";
+  button.dataset.loadError=message;button.textContent="ARTWORK NOT READY";
+  document.getElementById("loading").textContent=message;
+ }
+},true);
+</script>
+<script id="villageGameModule" type="module" src="./game.js"></script>
+</body></html>

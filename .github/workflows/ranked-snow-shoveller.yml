@@ -1,4 +1,4 @@
-name: Ranked Snow Vacuum verifier
+name: Ranked Snow Vacuum and Village Hunt verifiers
 on:
   push:
     branches: [candidate/arcade-ranked-snow-village]
@@ -10,6 +10,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --package-lock=false playwright
+      - run: npm install --no-save --package-lock=false playwright three@0.166.1
       - run: npx playwright install --with-deps chromium webkit
       - run: node tests/arcade/ranked-snow-shoveller.mjs
+      - run: node --check games/arcade-ranked-village-hunt/game.js
+      - run: node tests/arcade/ranked-village-hunt.mjs
