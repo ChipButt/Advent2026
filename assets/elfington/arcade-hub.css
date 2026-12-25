@@ -357,3 +357,14 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 }
 .arcade-selection-board .arcade-box-cover .arcade-machine-screen{top:37.5%!important;height:47%!important}
 .arcade-box-cover[data-format=wide] .arcade-machine-screen,.arcade-box-cover[data-format=tall] .arcade-machine-screen{top:38%!important;height:46%!important}
+
+/* Individual machines inherit the actual hero's narrow front elevation and CRT.
+   Only their printed names, existing vector game icons, and valid controls differ. */
+#arcadeHub .arcade-selection-machine{width:min(100%,132px);aspect-ratio:136/240}
+#arcadeHub .arcade-selection-machine .arcade-machine-marquee{left:17%!important;top:6.1%!important;width:66%!important;height:11.6%!important;font:800 clamp(9.6px,2.65vw,12.1px)/1.04 Fredoka,system-ui,sans-serif!important;color:#fff4d4;text-shadow:0 1px 1px #23343c}
+#arcadeHub .arcade-selection-machine[data-long-label=true] .arcade-machine-marquee{font-size:clamp(8.6px,2.43vw,10.6px)!important}
+#arcadeHub .arcade-selection-machine .arcade-machine-screen{left:27.4%!important;top:25.5%!important;width:45.2%!important;height:14.9%!important;background:transparent!important;box-shadow:none!important;border:0!important;clip-path:none!important;overflow:hidden}
+#arcadeHub .arcade-selection-machine .arcade-machine-screen::before,#arcadeHub .arcade-selection-machine .arcade-machine-screen::after{display:none!important}
+#arcadeHub .arcade-selection-machine .arcade-machine-status{left:25%!important;top:54.2%!important;width:50%!important;height:4.6%!important;color:#f1ddac;font:800 clamp(7px,2.2vw,9.3px)/1 ui-monospace,monospace!important;letter-spacing:.08em}
+#arcadeHub .arcade-selection-machine[data-available=false] .arcade-machine-status{font-size:clamp(6px,1.9vw,8.1px)!important;letter-spacing:0}
+@media(min-width:900px){#arcadeHub .arcade-selection-machine{width:min(100%,134px)}}
