@@ -1,0 +1,100 @@
+name: Elfington unlimited verified Ticket and Workshop origin proof
+on:
+  push:
+    branches: ['candidate/elfington-room-expanded-*']
+permissions:
+  contents: read
+jobs:
+  postgres:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: fixture-only
+          POSTGRES_DB: fixture
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: 127.0.0.1
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: fixture-only
+      PGDATABASE: fixture
+    steps:
+      - uses: actions/checkout@v4
+      - name: Apply exact migrations to empty disposable Workshop-shaped database
+        run: |
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-ammo-setup.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261224090000_elfington_separate_snowballs.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261224090500_elfington_refund_report.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000500_elfington_arcade_ranked.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000600_elfington_arcade_actions.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000610_elfington_word_dictionary_part1.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000611_elfington_word_dictionary_part2.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000700_elfington_arcade_more_puzzles.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000800_elfington_arcade_word_salad.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225000900_elfington_arcade_fourfold.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001000_elfington_arcade_shift_maze.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001100_elfington_arcade_festive_blocks.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001200_elfington_arcade_weekly_bonus.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001300_elfington_arcade_letter_sort.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001400_elfington_arcade_jigsaw.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001500_elfington_arcade_replay_gateway.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001600_elfington_arcade_cookie_replay.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001700_elfington_arcade_chimney_stack_replay.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001800_elfington_arcade_sorting_replay.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001900_elfington_arcade_knockdown_replay.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225002000_elfington_arcade_bubble_replay.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225002100_elfington_arcade_five_replays.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225002200_elfington_arcade_final_replays.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225002300_elfington_arcade_rotation.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225063240_elfington_uncapped_verified_ticket_rewards.sql
+      - name: Every qualifying result earns Tickets after sixty starts; independent weekly cap
+        run: |
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-uncapped-policy.sql
+          cat >/tmp/arcade-uncapped-retry.sql <<'SQL'
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000015',false),set_config('request.jwt.claim.session_id','10000000-0000-0000-0000-000000000015',false);
+          DO $$ DECLARE r jsonb; BEGIN
+            r:=public.elf_arcade_finish((select attempt_id from public.test_arcade_uncapped),(select trace from public.test_arcade_uncapped));
+            ASSERT r->>'status'='finished' and r->>'tickets_awarded'='2' and r->>'snowballs_awarded'='0',r::text;
+          END $$;
+          SQL
+          psql -v ON_ERROR_STOP=1 -f /tmp/arcade-uncapped-retry.sql & p1=$!
+          psql -v ON_ERROR_STOP=1 -f /tmp/arcade-uncapped-retry.sql & p2=$!
+          wait "$p1"; wait "$p2"
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$ BEGIN
+            ASSERT (SELECT count(*) FROM elf_arcade_private.receipts WHERE attempt_id=(SELECT attempt_id FROM public.test_arcade_uncapped))=1;
+            ASSERT (SELECT balance FROM elf_admin_private.snowball_wallets WHERE player_id='00000000-0000-0000-0000-000000000015')=26;
+            ASSERT elf_admin_private.ammo_balance('00000000-0000-0000-0000-000000000015')=10;
+            ASSERT (SELECT count(*) FROM elf_admin_private.winter_credits WHERE kind='arcade' AND player_id='00000000-0000-0000-0000-000000000015')=13;
+          END $$;
+          SQL
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Exact Workshop-only origin, independent of Production
+        run: |
+          node --input-type=module <<'JS'
+          import assert from 'node:assert/strict';
+          import {arcadeOriginForProject,createReplayHandler} from './supabase/functions/arcade-verify-replay/handler.mjs';
+          const workshop='https://elflympics-workshop-2026.pages.dev',live='https://advent2026.chipinworks.co.uk';
+          assert.equal(arcadeOriginForProject('https://qkxjvcsnqgpgpdwvdron.supabase.co'),workshop);
+          assert.equal(arcadeOriginForProject('https://jdijlpxqxiuanyyfflkh.supabase.co'),live);
+          assert.equal(arcadeOriginForProject('https://other.supabase.co'),null);
+          assert.equal(arcadeOriginForProject(undefined),null);
+          const f=createReplayHandler({env:k=>k==='ARCADE_ALLOWED_ORIGINS'?workshop:undefined,fetchImpl:()=>{throw Error('unexpected external operation')}});
+          const ok=await f(new Request('https://fixture.local',{method:'OPTIONS',headers:{origin:workshop}}));
+          assert.equal(ok.status,204);assert.equal(ok.headers.get('access-control-allow-origin'),workshop);
+          const wrong=await f(new Request('https://fixture.local',{method:'OPTIONS',headers:{origin:live}}));
+          assert.equal(wrong.status,403);assert.equal(wrong.headers.get('access-control-allow-origin'),null);
+          const missing=await f(new Request('https://fixture.local',{method:'POST',headers:{origin:workshop}}));
+          assert.equal(missing.status,401);
+          JS

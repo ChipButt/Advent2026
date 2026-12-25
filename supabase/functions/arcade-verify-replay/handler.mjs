@@ -23,6 +23,7 @@ async function readBounded(req){
  const bytes=new Uint8Array(total);let pos=0;for(const part of parts){bytes.set(part,pos);pos+=part.byteLength}
  return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
 }
+export function arcadeOriginForProject(base){try{const host=new URL(base).hostname;return host==='qkxjvcsnqgpgpdwvdron.supabase.co'?'https://elflympics-workshop-2026.pages.dev':host==='jdijlpxqxiuanyyfflkh.supabase.co'?'https://advent2026.chipinworks.co.uk':null}catch{return null}}
 export function createReplayHandler({fetchImpl=fetch,env}){
  return async function(req){
   const origin=req.headers.get('origin'),allowed=(env('ARCADE_ALLOWED_ORIGINS')||'https://advent2026.chipinworks.co.uk,https://elflympics-workshop-2026.pages.dev').split(',').map(x=>x.trim()).filter(Boolean);
