@@ -406,3 +406,9 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 #arcadeHub .arcade-machine-walk .arcade-game-grid.is-dragging{scroll-snap-type:none;cursor:grabbing}
 #arcadeHub .arcade-machine-walk .arcade-game-grid.is-dragging .arcade-card{cursor:grabbing;pointer-events:none}
 #arcadeHub .arcade-machine-walk .arcade-empty{margin:auto;align-self:center}
+
+/* Only the cabinet selected by the scroll-snap center keeps its full palette. */
+#arcadeHub .arcade-machine-walk .arcade-card .arcade-selection-machine{transition:filter .18s ease}
+#arcadeHub .arcade-machine-walk .arcade-card:not([data-centered=true]) .arcade-selection-machine{filter:grayscale(.44) brightness(.94)}
+#arcadeHub .arcade-machine-walk .arcade-card[data-centered=true] .arcade-selection-machine{filter:none}
+@media(prefers-reduced-motion:reduce){#arcadeHub .arcade-machine-walk .arcade-selection-machine{transition:none}}
