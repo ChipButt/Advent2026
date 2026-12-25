@@ -104,3 +104,5 @@ html[data-elf-arcade-ui="word-tiles"] .controls #play{grid-column:1/span 2!impor
 html[data-elf-arcade-ui="word-tiles"] .controls #pass{grid-column:3!important;grid-row:2!important}
 html[data-elf-arcade-ui="word-tiles"] .controls button[data-ea-control]{padding-inline:5px!important;font-size:clamp(11px,3.3vw,14px)!important}
 html[data-elf-arcade-ui="fleet-battle"] .top-controls{width:min(100%,600px)!important;max-width:600px!important;margin-inline:auto!important}
+
+@media(min-width:700px){html[data-elf-arcade-ui="word-tiles"] .controls button[data-ea-control]{font-size:12px!important;letter-spacing:0!important;padding-inline:4px!important;white-space:nowrap}html[data-elf-arcade-ui="word-tiles"] .controls button[data-ea-control]>span{font-size:11px!important}}
