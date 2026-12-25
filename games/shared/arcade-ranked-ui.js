@@ -8,9 +8,32 @@ const game=document.documentElement.dataset.eaGame, map={
  "word-tiles":{hud:[".scores"],stat:[".player-card",".match-info"],featured:["#p0"],primary:["#play"],secondary:["#undo","#mix","#exchange","#pass","#retry","#cancelBlank"],caption:["#status"],panel:["#blankDialog"],hide:["main>header",".ranked-settings>strong"]},
  "star-battle":{hud:[".stats"],stat:[".stats>span"],featured:["#time"],primary:["#star"],secondary:["#mark","#undo"],caption:["#status"],hide:["main>h1","main>header","#reset"]}
 };
+
+const keyLayouts={
+ "snowy-crossing":{dock:"#controls",buttonMap:{"[data-move=left]":"left","[data-move=right]":"right","[data-move=up]":"up"},keys:[["←","→","Move"],["↑","Forward"]],surface:"#game",start:"#start"},
+ "santa-invaders":{dock:".controls",buttonMap:{"#moveLeft":"left","#moveRight":"right","#fire":"fire"},keys:[["←","→","Move"],["Space","Fire"]],surface:"#game",start:"#primaryButton"},
+ "christmas-dash":{dock:".game",buttonMap:{".duckControl":"duck",".jumpControl":"jump"},keys:[["←","→","Steer"],["↑","Space","Jump"],["↓","Duck"],["Esc","Pause"]],surface:"#world",start:"#startBtn"}
+};
+function decorateKeys(){
+ const k=keyLayouts[game];if(!k)return;
+ for(const [selector,symbol] of Object.entries(k.buttonMap)){
+  const el=document.querySelector(selector);if(!el)continue;el.dataset.eaDeckButton=symbol;
+  if(["left","right","up"].includes(symbol)&&!el.querySelector(".ea-button-symbol")){
+    const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");svg.setAttribute("viewBox","0 0 32 32");svg.setAttribute("aria-hidden","true");svg.setAttribute("focusable","false");svg.setAttribute("class","ea-button-symbol");const path=document.createElementNS("http://www.w3.org/2000/svg","path");path.setAttribute("d","M5 13H18V7L29 16L18 25V19H5Z");path.setAttribute("fill","currentColor");svg.append(path);el.append(svg);
+  }
+ }
+ const dock=document.querySelector(k.dock);if(dock&&!dock.querySelector(".ea-key-legend")){
+  const legend=document.createElement("div");legend.className="ea-key-legend";legend.setAttribute("aria-label","Keyboard controls");
+  for(const keys of k.keys){const group=document.createElement("span");group.className="ea-key-group";for(const key of keys.slice(0,-1)){const cap=document.createElement("kbd");cap.textContent=key;group.append(cap)}const label=document.createElement("span");label.className="ea-key-label";label.textContent=keys.at(-1);group.append(label);legend.append(group)}dock.append(legend);
+ }
+ const start=document.querySelector(k.start),surface=document.querySelector(k.surface);
+ if(start&&surface&&!start.dataset.eaFocusBound){start.dataset.eaFocusBound="1";if(!surface.hasAttribute("tabindex"))surface.tabIndex=-1;start.addEventListener("click",()=>{if(matchMedia("(hover:hover) and (pointer:fine)").matches)requestAnimationFrame(()=>{if(surface.isConnected)surface.focus({preventScroll:true})})});}
+}
+
 const roles={primary:1,secondary:1,danger:1,move:1,action:1,icon:1};
 function activate(){const conf=map[game];if(!conf)return;document.documentElement.dataset.elfArcadeUi=game;
  for(const [role,selectors] of Object.entries(conf))for(const selector of selectors)document.querySelectorAll(selector).forEach(el=>{if(roles[role])el.dataset.eaControl=role;else if(role==="hide")el.setAttribute("data-ea-hidden","");else if(role==="featured")el.dataset.eaStat="featured";else if(role==="stat")el.dataset.eaStat="";else el.setAttribute("data-ea-"+role,"")});
+ decorateKeys();
 }
 function start(){if(new URLSearchParams(location.search).get("arcade")==="ranked")activate();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();

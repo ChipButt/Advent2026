@@ -457,3 +457,12 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 #arcadeGameDialog[data-zone=machines] .arcade-result-card::before,#arcadeGameDialog[data-zone=machines] .arcade-result-card::after{content:"";position:absolute;width:12px;height:12px;border-color:#dfbd79;border-style:solid;pointer-events:none}
 #arcadeGameDialog[data-zone=machines] .arcade-result-card::before{left:3px;top:3px;border-width:2px 0 0 2px}#arcadeGameDialog[data-zone=machines] .arcade-result-card::after{right:3px;bottom:3px;border-width:0 2px 2px 0}
 #arcadeGameDialog .arcade-result-card .arcade-reward-line img{width:30px;height:26px;object-fit:contain}
+
+/* Shared marquee treatment for the native UI representatives only. */
+#arcadeGameDialog[data-ea-unified="true"] .arcade-game-head{background:linear-gradient(#364c51 0 2px,#20343d 2px 100%)!important;border-bottom:2px solid #b49a65!important;color:#f7e8c1!important;box-shadow:inset 0 -1px #101d21!important;text-shadow:none!important;min-height:48px!important;align-items:center!important;}
+#arcadeGameDialog[data-ea-unified="true"] .arcade-game-head strong{font:800 clamp(14px,4.2vw,20px)/1.1 ui-monospace,SFMono-Regular,Consolas,monospace!important;color:#f1d49a!important;letter-spacing:-.034em!important;}
+#arcadeGameDialog[data-ea-unified="true"] .arcade-game-head small{display:none!important}
+#arcadeGameDialog[data-ea-unified="true"] .arcade-game-wallet{background:#142b34!important;border:1px solid #7f8f7b!important;color:#f6dfad!important;border-radius:6px!important;min-height:32px;box-shadow:inset 0 1px #71867b35!important;}
+#arcadeGameDialog[data-ea-unified="true"] #arcadeGameClose{background:linear-gradient(#4b6064,#2e444c)!important;border:1px solid #798c84!important;color:#f1e8d4!important;border-radius:7px!important;box-shadow:0 2px 0 #142831!important;}
+@media(max-height:650px){#arcadeGameDialog[data-ea-unified="true"] .arcade-game-head{min-height:41px!important;}}
+#arcadeGameDialog[data-ea-unified="true"] #arcadeGameWallet strong{font:800 14px/1 ui-monospace,SFMono-Regular,Consolas,monospace!important;letter-spacing:0!important;color:#f6dfad!important;}
