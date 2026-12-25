@@ -193,12 +193,8 @@
     g.rect(122, 20, 3, 44, C.timberDark);
     g.rect(102, 42, 44, 3, C.timberDark);
 
-    // Garlands and the post-room shelves.
-    for (let x = 5; x < 94; x += 8) {
-      const y = 20 + Math.floor(Math.sin(x * 0.13) * 4 + 4);
-      g.rect(x, y, 5, 3, x % 3 === 0 ? C.pineLight : C.pine);
-      if (x % 16 === 5) g.set(x + 1, y + 3, C.gold);
-    }
+    // Wall-mounted parcel shelving.
+    g.rect(6,25,87,2,C.timberDark);g.rect(6,23,87,2,C.timberLight);
     g.rect(7, 45, 75, 3, C.timberDark);
     g.rect(7, 43, 75, 2, C.timberLight);
     g.rect(83, 50, 67, 3, C.timberDark);
@@ -255,11 +251,8 @@
   function drawGift(g, x, y, width, height, color) {
     g.rect(x + 1, y + 2, width, height, C.timberDark);
     g.rect(x, y, width, height - 2, color);
-    g.rect(x + Math.floor(width / 2) - 1, y, 3, height - 2, C.cream);
-    g.rect(x, y + Math.floor(height / 2), width, 2, C.gold);
-    g.rect(x + Math.floor(width / 2) - 4, y - 3, 4, 3, C.gold);
-    g.rect(x + Math.floor(width / 2) + 1, y - 3, 4, 3, C.gold);
-    g.set(x + Math.floor(width / 2), y - 4, C.gold);
+    g.rect(x + Math.floor(width / 2) - 1,y,3,height - 2,C.cream);
+    g.rect(x+2,y+3,4,4,C.paper);
   }
 
   function drawSackOnWorld(g, x, y, color, highlight) {
@@ -273,26 +266,12 @@
   }
 
   function makeSanta() {
-    const g = new Grid(25, 35);
-    g.rect(7, 0, 12, 3, C.red);
-    g.rect(5, 3, 16, 4, C.red);
-    g.rect(4, 6, 18, 3, C.cream);
-    g.rect(7, 9, 14, 9, C.skin);
-    g.rect(7, 12, 14, 4, C.beard);
-    g.rect(7, 16, 14, 3, C.beard);
-    g.set(10, 12, C.ink);
-    g.set(17, 12, C.ink);
-    g.rect(11, 15, 6, 2, C.red);
-    g.rect(5, 19, 18, 11, C.red);
-    g.rect(3, 21, 4, 9, C.redLight);
-    g.rect(21, 21, 4, 9, C.red);
-    g.rect(5, 28, 18, 3, C.cream);
-    g.rect(8, 30, 5, 5, C.ink);
-    g.rect(16, 30, 5, 5, C.ink);
-    g.rect(11, 20, 4, 3, C.gold);
-    g.set(12, 25, C.cream);
-    g.set(12, 8, C.cream);
-    return g.toCanvas();
+    const g=new Grid(25,35);
+    g.rect(7,0,12,3,C.teal);g.rect(5,3,16,4,C.teal);g.rect(4,6,18,3,C.ice);
+    g.rect(7,9,14,10,C.skin);g.rect(7,9,3,9,C.timberDark);g.set(10,12,C.ink);g.set(17,12,C.ink);
+    g.rect(12,15,4,1,C.timberDark);
+    g.rect(5,19,18,12,C.teal);g.rect(3,21,4,9,C.ice);g.rect(21,21,4,9,C.teal);
+    g.rect(8,30,5,5,C.ink);g.rect(16,30,5,5,C.ink);g.rect(11,21,4,3,C.gold);g.set(12,25,C.cream);return g.toCanvas();
   }
 
   function makeEnvelope(stampColor) {

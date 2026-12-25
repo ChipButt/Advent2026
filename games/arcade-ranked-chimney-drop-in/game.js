@@ -127,25 +127,24 @@ function illustrated(kind,frame=0){
  const path=(fill,fn,stroke)=>{g.beginPath();fn(g);g.closePath();g.fillStyle=fill;g.fill();if(stroke){g.strokeStyle=stroke;g.lineWidth=1;g.stroke();}};
  const rounded=(x,y,w,h,r,fill)=>{g.beginPath();g.roundRect(x,y,w,h,r);g.fillStyle=fill;g.fill();};
  if(kind==="santa"){
-  const red=gradient(9,15,38,48,"#ff7162","#8d142b"),fur=gradient(0,8,8,45,"#fffef1","#bed4df"),boot=gradient(9,42,40,56,"#536173","#17232c");
+  const red=gradient(9,15,38,48,"#75b9bd","#245d67"),fur=gradient(0,8,8,45,"#fffef1","#bed4df"),boot=gradient(9,42,40,56,"#536173","#17232c");
   ellipse(36,30,10,16,radial(36,28,16,"#91bc74","#31533f"),"#19392e");
   rounded(33,13,6,7,2,"#f0c26a");
   const swing=Math.sin(frame*Math.PI/2)*3;
-  ellipse(10,32+swing,7,6,red,"#742132");ellipse(38,32-swing,7,6,red,"#742132");
+  ellipse(10,32+swing,7,6,red,"#244a53");ellipse(38,32-swing,7,6,red,"#244a53");
   ellipse(5,31+swing,4,4,fur);ellipse(43,31-swing,4,4,fur);
   rounded(13,43,10,12,4,boot);rounded(26,43,10,12,4,boot);
   ellipse(17,53,7,3,boot);ellipse(31,53,7,3,boot);
-  ellipse(24,36,15,15,red,"#742132");
+  ellipse(24,36,15,15,red,"#244a53");
   rounded(12,40,24,5,2,"#26313b");rounded(20,39,8,7,2,"#efb749");rounded(22,41,4,3,1,"#34383c");
   rounded(13,46,22,4,2,fur);
   ellipse(24,21,12,13,radial(23,20,14,"#ffe1bb","#e49378"),"#a96357");
   ellipse(13,24,3,4,"#e7a28d");ellipse(35,24,3,4,"#e7a28d");
   ellipse(19,21,1.3,1.7,"#26323c");ellipse(29,21,1.3,1.7,"#26323c");
   ellipse(17,25,2.5,1.5,"#ee9c91");ellipse(31,25,2.5,1.5,"#ee9c91");
-  path(fur,p=>{p.moveTo(12,25);p.bezierCurveTo(9,35,17,40,24,43);p.bezierCurveTo(34,38,39,32,35,25);p.bezierCurveTo(31,30,28,29,24,27);p.bezierCurveTo(20,29,16,30,12,25)});
-  ellipse(24,26,3,2.4,"#e79c82");ellipse(20,29,5,2.4,"#fff9e9");ellipse(28,29,5,2.4,"#fff9e9");
+  ellipse(24,26,3,2.4,"#e79c82");path("#9b5b50",p=>{p.moveTo(20,31);p.quadraticCurveTo(24,33,28,31)});
   path(red,p=>{p.moveTo(10,15);p.bezierCurveTo(12,2,22,-1,30,5);p.quadraticCurveTo(35,10,42,5+swing);p.quadraticCurveTo(42,14,34,17);p.lineTo(10,17)});
-  rounded(10,13,27,6,3,fur);ellipse(42,5+swing,4,4,fur);
+  rounded(10,13,27,6,3,"#284c57");
  }else if(kind==="cookie"){
   ellipse(24,29,21,21,radial(24,29,23,"#ffe1a3","#a75329"),"#713a23");
   for(const [x,y] of [[13,17],[30,15],[21,27],[34,34],[13,38],[25,44]]){ellipse(x,y,3.4,3,radial(x,y,4,"#80503a","#3c241f"));ellipse(x-1,y-1,.8,.6,"#c29167");}
@@ -153,19 +152,16 @@ function illustrated(kind,frame=0){
   path(gradient(6,0,41,0,"#8dc7d6","#ebfffc"),p=>{p.moveTo(16,7);p.lineTo(32,7);p.lineTo(32,15);p.quadraticCurveTo(40,20,40,27);p.lineTo(40,49);p.quadraticCurveTo(39,54,24,54);p.quadraticCurveTo(8,54,8,49);p.lineTo(8,27);p.quadraticCurveTo(8,20,16,15);p.lineTo(16,7)},"#356579");
   rounded(14,4,20,8,3,"#bf3a45");rounded(12,29,24,18,3,"#fcf3d8");g.fillStyle="#27646b";g.font="bold 9px sans-serif";g.textAlign="center";g.fillText("MILK",24,40);rounded(11,21,3,26,1,"#fff9");
  }else if(kind==="gift"){
-  rounded(5,18,38,34,4,gradient(5,18,43,52,"#e85a60","#a21c38"));rounded(3,13,42,10,3,"#f78072");rounded(20,13,8,39,1,"#f8ce64");rounded(5,30,38,6,1,"#e9ae46");
-  path("#ffdc83",p=>{p.moveTo(24,14);p.bezierCurveTo(3,12,5,-4,19,6);p.lineTo(24,14);p.bezierCurveTo(44,-5,47,11,24,14)});
+  rounded(5,18,38,34,3,gradient(5,18,43,52,"#d5ae83","#95613c"));rounded(3,13,42,10,2,"#dfba92");rounded(20,13,8,39,1,"#ead8b4");rounded(7,29,12,12,1,"#f4e9cf","#9b8764");
  }else if(kind==="ember"){
   path(gradient(0,6,0,53,"#e64128","#ffb547"),p=>{p.moveTo(24,3);p.bezierCurveTo(27,19,42,15,40,35);p.bezierCurveTo(41,56,8,57,6,36);p.quadraticCurveTo(4,24,16,17);p.quadraticCurveTo(15,28,24,3)});
   path("#ffeb86",p=>{p.moveTo(25,19);p.quadraticCurveTo(41,45,25,50);p.quadraticCurveTo(9,45,25,19)});
  }else if(kind==="wreath"){
-  for(let i=0;i<24;i++){const a=i*Math.PI/12;ellipse(24+Math.cos(a)*15,30+Math.sin(a)*15,6,8,radial(24+Math.cos(a)*15,30+Math.sin(a)*15,9,"#78b16b","#20513d"));}
-  for(const [x,y] of [[9,21],[36,20],[13,42],[36,40]])ellipse(x,y,2.7,2.7,"#e94a4a");
-  ellipse(19,28,5,5,"#fff8e7");ellipse(30,28,5,5,"#fff8e7");ellipse(20,29,2,3,"#811e29");ellipse(29,29,2,3,"#811e29");rounded(19,38,10,3,2,"#32252b");
-  path("#e94b4e",p=>{p.moveTo(24,14);p.lineTo(9,7);p.lineTo(12,20);p.lineTo(24,14);p.lineTo(37,7);p.lineTo(36,20);p.lineTo(24,14)});
+  ellipse(24,30,21,20,radial(24,25,22,"#a9b8bd","#4b6876"),"#29424d");ellipse(24,30,12,12,"#233d48");ellipse(24,30,8,8,"#101f29");
+  for(let i=0;i<8;i++){let a=i*Math.PI/4;ellipse(24+Math.cos(a)*16,30+Math.sin(a)*16,2.2,2.2,"#d2d9db","#536775")}
  }else{
-  for(let i=0;i<8;i++){const a=i*Math.PI/4;path("#f4d69a",p=>{p.moveTo(24+Math.cos(a-.2)*15,31+Math.sin(a-.2)*15);p.lineTo(24+Math.cos(a)*25,31+Math.sin(a)*25);p.lineTo(24+Math.cos(a+.2)*15,31+Math.sin(a+.2)*15)});}
-  ellipse(24,31,18,18,radial(24,31,20,"#ec83ae","#7a254d"),"#542540");rounded(18,8,12,7,2,"#d4ad65");ellipse(19,30,4,4,"#fff6dc");ellipse(30,30,4,4,"#fff6dc");ellipse(20,31,1.6,2,"#572747");ellipse(29,31,1.6,2,"#572747");
+  for(let i=0;i<8;i++){const a=i*Math.PI/4;path("#87999a",p=>{p.moveTo(24+Math.cos(a-.22)*14,31+Math.sin(a-.22)*14);p.lineTo(24+Math.cos(a)*25,31+Math.sin(a)*25);p.lineTo(24+Math.cos(a+.22)*14,31+Math.sin(a+.22)*14)});}
+  ellipse(24,31,17,17,radial(24,25,19,"#a6b7ba","#4b6873"),"#2b4551");
  }
  return c;
 }
@@ -244,13 +240,13 @@ const HOW_TO=[
  {section:"collect",entries:[
   {kind:"cookie",title:"COOKIE",hint:"Shield for 6.5 sec"},
   {kind:"milk",title:"MILK",hint:"Speed boost"},
-  {kind:"gift",title:"PRESENT",hint:"Extra points"}
+  {kind:"gift",title:"PARCEL",hint:"Extra points"}
  ]},
  {section:"avoid",entries:[
   {kind:"ember",title:"EMBERS",hint:"Hot flames"},
   {kind:"ledge",title:"BRICKS",hint:"Jutting ledges"},
-  {kind:"wreath",title:"WREATH",hint:"Angry decoration"},
-  {kind:"bauble",title:"BAUBLE",hint:"Spiky ornament"},
+  {kind:"wreath",title:"RING",hint:"Metal hazard"},
+  {kind:"bauble",title:"GEAR",hint:"Spiked gear"},
   {kind:"embers",title:"EMBER SHOWER",hint:"Fire clusters"}
  ]}
 ];
@@ -313,12 +309,12 @@ function menu(name){
   UI.eyebrow.textContent=eyebrow;UI.title.innerHTML=title;UI.text.innerHTML=desc;
   UI.primary.innerHTML=primary+" <span>➜</span>";UI.secondary.textContent=secondary;
  };
- if(name==="home")set("THE MOST DANGEROUS DELIVERY ROUTE","DOWN THE<br><em>CHIMNEY!</em>","One Santa. Endless chimneys. Dodge red-hot embers, crumbling bricks and nasty Christmas decorations on your way down.","START FALLING","HOW TO PLAY");
- if(name==="pause")set("TAKE A BREATHER","FALLING<br><em>PAUSED</em>","The chimney network has stopped. Santa will continue from exactly here when you're ready.","RESUME THE DROP","HOW TO PLAY");
- if(name==="over")set("DELIVERY INTERRUPTED","YOU GOT<br><em>SOOTED!</em>","Santa made it <b>"+Math.floor(game.distance/10).toLocaleString("en-GB")+"m</b> down the chimney.<br>Score <b>"+game.score.toLocaleString("en-GB")+"</b> · cookies <b>"+game.collected.cookie+"</b> · milk <b>"+game.collected.milk+"</b>.","TRY AGAIN","BACK TO TITLE");
+ if(name==="home")set("THE MOST DANGEROUS DELIVERY ROUTE","DOWN THE<br><em>TUNNEL!</em>","One courier. Endless tunnels. Dodge red-hot embers, crumbling bricks and nasty tunnel hazards on your way down.","START FALLING","HOW TO PLAY");
+ if(name==="pause")set("TAKE A BREATHER","FALLING<br><em>PAUSED</em>","The tunnel network has stopped. Your courier will continue from exactly here when you're ready.","RESUME THE DROP","HOW TO PLAY");
+ if(name==="over")set("DELIVERY INTERRUPTED","YOU GOT<br><em>SOOTED!</em>","You made it <b>"+Math.floor(game.distance/10).toLocaleString("en-GB")+"m</b> down the chimney.<br>Score <b>"+game.score.toLocaleString("en-GB")+"</b> · cookies <b>"+game.collected.cookie+"</b> · milk <b>"+game.collected.milk+"</b>.","TRY AGAIN","BACK TO TITLE");
  if(help){
   if(helpPage===0)set("HOW TO PLAY · 1 / 2","<em>COLLECT</em> THESE","Green + means helpful. Grab these as you fall.","NEXT: AVOID","CLOSE GUIDE");
-  else set("HOW TO PLAY · 2 / 2","<em>AVOID</em> THESE","Red ! means danger. Steer clear to protect Santa's three hearts.","GOT IT","PREVIOUS PAGE");
+  else set("HOW TO PLAY · 2 / 2","<em>AVOID</em> THESE","Red ! means danger. Steer clear to protect your three hearts.","GOT IT","PREVIOUS PAGE");
   renderHelpGallery();
  }
  if(managed&&name==="over"){UI.primary.hidden=true;UI.secondary.hidden=true;UI.sound.hidden=true;}else UI.primary.hidden=false;
@@ -414,7 +410,7 @@ function events(list){
    hits=1;shake=7;scatter(game.x,Y,"#ff7457",21);tone("hit");toast("OUCH! "+ev.health+" HEARTS LEFT","#ffa79a");
    if(navigator.vibrate)navigator.vibrate(35);
   }else if(ev.type==="blocked"){
-   scatter(game.x,Y,"#9cebf2",19);tone("block");toast("SHIELD SAVED SANTA!","#b7f5f7");
+   scatter(game.x,Y,"#9cebf2",19);tone("block");toast("SHIELD SAVED YOU!","#b7f5f7");
   }else if(ev.type==="over"){
    save.best=Math.max(save.best,game.score);save.meters=Math.max(save.meters,Math.floor(game.distance/10));persist();tone("end");stopControl();menu("over");
 if(!reported){reported=true;parent.postMessage({type:'elf-arcade-replay',trace:{ticks:tick,actions}},'*');}

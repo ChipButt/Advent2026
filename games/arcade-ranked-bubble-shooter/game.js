@@ -11,18 +11,11 @@ window.addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==pa
 function randomGame(){if(!official)return Math.random();seedState=(Math.imul(seedState,1664525)+1013904223)>>>0;return seedState/4294967296;}
 const COLOURS=['#ef5e52','#6bc675','#62adeb','#f0c654','#b48ad9','#f38c50'];
 const ASSET_ROOT='../assets/gamebox/kenney/2d/';
-const GIFT_FILES=[
- ASSET_ROOT+'Platformer Assets Holiday/present_small_red.png',
- ASSET_ROOT+'Platformer Assets Holiday/present_small_green.png',
- ASSET_ROOT+'Platformer Assets Holiday/present_small_blue.png',
- ASSET_ROOT+'Platformer Assets Holiday/present_small_yellow.png',
- ASSET_ROOT+'Platformer Assets Holiday/present_small_lightBlue.png',
- ASSET_ROOT+'Platformer Assets Holiday/present_small_orange.png'
-];
+const GIFT_FILES=['red','green','blue','yellow','purple','orange'].map(c=>'../shared/arcade-all-season/crystal-'+c+'.svg');
 const image = src => { const i=new Image();i.src=src;return i; };
 const gifts=GIFT_FILES.map(image);
 const snowTree=image(ASSET_ROOT+'Background Elements Remastered/treePineSnow.png');
-const mark=image(ASSET_ROOT+'Holiday Pack 2016/RTS pack/Retina/RTSobject_15.png');
+
 const star=image(ASSET_ROOT+'Rolling Ball Assets/Retina/star.png');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('gift-bubble-v1-'+k))??d}catch(_){return d}},set(k,v){try{localStorage.setItem('gift-bubble-v1-'+k,JSON.stringify(v))}catch(_){}}};
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
@@ -200,7 +193,7 @@ function arrive(){
   combo++;
   addScore(removed*20+dropped*35+presents*300+Math.max(0,combo-1)*40);
   misses=0;playSound(750+.07*removed*100,.18);
-  if(presents)hint(presents+' PRESENT'+(presents===1?'':'S')+' SAVED!');
+  if(presents)hint(presents+' CRYSTAL'+(presents===1?'':'S')+' SAVED!');
   else if(dropped>=5)hint('GREAT DROP!');
  }else{
   combo=0;misses++;
@@ -231,9 +224,9 @@ function finish(won){
   if(!managed)addScore(Math.max(0,180-shots*4)+level*45);
   if(level>=unlocked){unlocked=Math.min(12,level+1);store.set('unlocked',unlocked)}
   $('resultEyebrow').textContent='DELIVERY COMPLETE';
-  $('resultTitle').textContent='All Gifts Rescued!';
+  $('resultTitle').textContent='All Crystals Recovered!';
   $('resultStars').textContent=shots<=15?'★★★':shots<=28?'★★☆':'★☆☆';
-  $('resultMessage').textContent='Every present made it out of the bubbles.';
+  $('resultMessage').textContent='Every crystal made it out of the bubbles.';
   $('nextBtn').textContent=level===12?'PLAY LEVEL 12 AGAIN':'NEXT LEVEL';
   playSound(870,.22);
  }else{
@@ -369,7 +362,7 @@ function drawBall(k,x,y,r=RADIUS,hasGift=false){
  ctx.lineWidth=2;ctx.strokeStyle='#f9fcf4ae';ctx.stroke();
  ctx.beginPath();ctx.ellipse(-r*.33,-r*.40,r*.30,r*.14,-.6,0,Math.PI*2);
  ctx.fillStyle='#ffffffa6';ctx.fill();
- ctx.fillStyle='#d1e6dd';roundedRect(-r*.24,-r-3,r*.48,5,2);ctx.fill();
+ 
  if(hasGift){
   ctx.beginPath();ctx.arc(0,1,r*.65,0,Math.PI*2);ctx.fillStyle='#10343a9c';ctx.fill();
   drawPresent(k,0,1,r*1.52);
@@ -406,9 +399,7 @@ function drawCannon(){
  ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(SHOOT_X,722,60,26,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#c3d7c8';ctx.beginPath();ctx.ellipse(SHOOT_X,728,33,13,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#c58f4e';roundedRect(204,728,72,20,9);ctx.fill();
- if(mark.complete&&mark.naturalWidth){
-  ctx.save();ctx.globalAlpha=.84;ctx.imageSmoothingEnabled=false;ctx.drawImage(mark,18,672,83,77);ctx.imageSmoothingEnabled=true;ctx.restore();
- }
+
  ctx.font='700 12px Fredoka,sans-serif';ctx.textAlign='center';ctx.fillStyle='#e4edc6';ctx.fillText('NEXT / SWAP',379,676);
  ctx.fillStyle='#2b6660';roundedRect(343,680,76,67,16);ctx.fill();
  ctx.strokeStyle='#bfe6ca';ctx.lineWidth=2;ctx.stroke();

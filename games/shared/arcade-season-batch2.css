@@ -5,3 +5,5 @@ html[data-ea-season-batch="2"] :is(.scorecash,.scorebar .stat,.hud .stat) :is(st
 @media(hover:hover) and (pointer:fine){html[data-ea-season-batch="2"] .shell:has(.titleGroup) .controls:has([data-hold]){display:none!important}}
 
 .ea-season-keys{display:none}@media(hover:hover) and (pointer:fine){.ea-season-keys{display:flex;align-items:center;justify-content:center;gap:6px;min-height:30px;color:#e6f1ef;font:600 12px system-ui}.ea-season-keys kbd{border:1px solid #91a5a5;border-radius:4px;background:#17373c;color:white;min-width:24px;text-align:center;padding:4px 5px;font:600 12px system-ui}}
+
+html[data-ea-season-batch="2"] :is(.hud .hudBox,.hud .hudStat,.stats-row,.stats-row .score-block,.scoreboard,.scoreboard>div,.stats,.stats>.stat){background:none!important;border:0!important;box-shadow:none!important}html[data-ea-season-batch="2"] :is(.hudBox,.hudStat,.scoreboard>div,.stats>.stat) :is(strong,small,b){text-shadow:0 1px 2px #16333c,0 0 4px #16333c!important}

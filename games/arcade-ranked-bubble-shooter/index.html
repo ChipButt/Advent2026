@@ -1,28 +1,28 @@
 <!doctype html>
-<html lang="en">
+<html data-ea-season-batch="2" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#102a35">
-<title>Gift Bubble Shooter · GameBox</title>
+<title>Bubble Burst · GameBox</title>
 <link rel="stylesheet" href="../gift-bubble-shooter/style.css?v=1">
-<script src="../shared/arcade-auto-start.js?v=1"></script></head>
+<script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-batch2.css?v=2"></head>
 <body>
 <div class="app">
   <header class="top">
     <a class="iconBtn" href="#" aria-label="Return to Arcade" hidden><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/arrowLeft.png" alt=""></a>
-    <div class="brand"><small>ELFINGTON ARCADE</small><h1>GIFT <span>BUBBLE</span> SHOOTER</h1></div>
+    <div class="brand"><small>ELFINGTON ARCADE</small><h1>BUBBLE <span>BURST</span></h1></div>
     <button id="menuBtn" class="iconBtn" aria-label="Open game menu"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/gear.png" alt=""></button>
   </header>
   <main class="game">
     <div class="scoreboard" aria-label="Game progress">
       <div><small>LEVEL</small><strong id="level">01</strong></div>
       <div><small>SCORE</small><strong id="score">0</strong></div>
-      <div><small>GIFTS LEFT</small><strong id="gifts">0</strong></div>
+      <div><small>CRYSTALS LEFT</small><strong id="gifts">0</strong></div>
       <div><small>BEST</small><strong id="best">0</strong></div>
     </div>
     <div class="playFrame">
-      <canvas id="board" width="480" height="760" aria-label="Gift Bubble Shooter. Aim to match three or more ornaments and rescue the presents." tabindex="0"></canvas>
+      <canvas id="board" width="480" height="760" aria-label="Bubble Burst. Aim to match three or more bubbles and rescue the crystals." tabindex="0"></canvas>
       <div class="gameHint" id="hint" aria-live="polite"></div>
     </div>
   </main>
@@ -32,14 +32,14 @@
   <div class="panel">
     <img class="panelTree" src="../assets/gamebox/kenney/2d/Holiday Pack 2016/RTS pack/Retina/RTSobject_15.png" alt="">
     <span class="eyebrow">A NORTH POLE ARCADE GAME</span>
-    <h2 id="startTitle">Gift Bubble Shooter</h2>
+    <h2 id="startTitle">Bubble Burst</h2>
     <div class="giftParade" aria-hidden="true">
-      <img src="../assets/gamebox/kenney/2d/Platformer Assets Holiday/present_small_red.png" alt="">
-      <img src="../assets/gamebox/kenney/2d/Platformer Assets Holiday/present_small_green.png" alt="">
-      <img src="../assets/gamebox/kenney/2d/Platformer Assets Holiday/present_small_blue.png" alt="">
-      <img src="../assets/gamebox/kenney/2d/Platformer Assets Holiday/present_small_yellow.png" alt="">
+      <img src="../shared/arcade-all-season/crystal-red.svg" alt="">
+      <img src="../shared/arcade-all-season/crystal-green.svg" alt="">
+      <img src="../shared/arcade-all-season/crystal-blue.svg" alt="">
+      <img src="../shared/arcade-all-season/crystal-yellow.svg" alt="">
     </div>
-    <p>Match three or more ornaments. Drop the trapped presents. Rescue them all before the bubbles reach the snow line!</p>
+    <p>Match three or more bubbles. Drop the trapped crystals. Rescue them all before the bubbles reach the snow line!</p>
     <button class="primary" id="startBtn">PLAY LEVEL 1</button>
     <span class="smallPrint">DRAG &amp; RELEASE OR TAP TO SHOOT</span>
   </div>
@@ -48,7 +48,7 @@
 <div id="menuSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
   <div class="panel">
     <button class="close iconBtn" data-close="menuSheet" aria-label="Close menu"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/cross.png" alt=""></button>
-    <span class="eyebrow">GIFT BUBBLE SHOOTER</span><h2 id="menuTitle">Game Menu</h2>
+    <span class="eyebrow">BUBBLE BURST</span><h2 id="menuTitle">Game Menu</h2>
     <button class="secondary" id="resumeBtn">RESUME</button>
     <button class="secondary" id="soundBtn">SOUND: ON</button>
     <button class="secondary" id="helpBtn">HOW TO PLAY</button>
@@ -63,9 +63,9 @@
     <span class="eyebrow">HOW TO PLAY</span><h2 id="helpTitle">Ready, Aim, Match!</h2>
     <div class="steps">
       <p><b>1</b><span>Drag to aim and release, or tap a target, to launch an ornament. Bank shots off the walls.</span></p>
-      <p><b>2</b><span>Connect <strong>three or more</strong> ornaments of the same colour to pop them.</span></p>
-      <p><b>3</b><span>Loose ornaments fall away. Drop every <strong>gift</strong> to finish the level.</span></p>
-      <p><b>4</b><span>Every shot that fails to pop ornaments adds a new row. Don't let the stack reach the <strong>snow line</strong>.</span></p>
+      <p><b>2</b><span>Connect <strong>three or more</strong> bubbles of the same colour to pop them.</span></p>
+      <p><b>3</b><span>Loose bubbles fall away. Drop every <strong>crystal</strong> to finish the level.</span></p>
+      <p><b>4</b><span>Every shot that fails to pop bubbles adds a new row. Don't let the stack reach the <strong>snow line</strong>.</span></p>
     </div>
     <p class="keyHelp">Keyboard: ← → aim · Space shoot · P pause</p>
     <button class="primary" id="helpDone">LET'S PLAY</button>
@@ -74,7 +74,7 @@
 
 <div id="levelsSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="levelsTitle">
   <div class="panel">
-    <span class="eyebrow">NORTH POLE CHALLENGES</span><h2 id="levelsTitle">Choose a Level</h2>
+    <span class="eyebrow">ARCADE CHALLENGES</span><h2 id="levelsTitle">Choose a Level</h2>
     <div id="levelGrid" class="levelGrid"></div>
     <button class="secondary" id="levelsBack">BACK TO GAME</button>
   </div>
@@ -84,10 +84,10 @@
   <div class="panel">
     <img class="panelTree" src="../assets/gamebox/kenney/2d/Holiday Pack 2016/RTS pack/Retina/RTSobject_15.png" alt="">
     <span class="eyebrow" id="resultEyebrow">DELIVERY COMPLETE</span>
-    <h2 id="resultTitle">All Gifts Rescued!</h2>
+    <h2 id="resultTitle">All Crystals Recovered!</h2>
     <div class="stars" id="resultStars" aria-label="Level stars">★★★</div>
     <div class="resultScore">SCORE <strong id="resultScore">0</strong></div>
-    <p id="resultMessage">The presents are on their way!</p>
+    <p id="resultMessage">The crystals are on their way!</p>
     <button class="primary" id="nextBtn">NEXT LEVEL</button>
     <button class="secondary" id="retryBtn">PLAY AGAIN</button>
     <button class="secondary" id="resultLevelsBtn">CHOOSE LEVEL</button>
