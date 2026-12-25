@@ -97,6 +97,30 @@ jobs:
             ASSERT (SELECT balance FROM elf_admin_private.snowball_wallets WHERE player_id='00000000-0000-0000-0000-000000000002')=13;
           END $$;
           SQL
+      - name: Verify additive weekly bonus and separate daily caps
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001200_elfington_arcade_weekly_bonus.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-weekly-bonus.sql
+          cat >/tmp/arcade-dual.sql <<'SQL'
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000005',false),set_config('request.jwt.claim.session_id','10000000-0000-0000-0000-000000000005',false);
+          DO $$ DECLARE r jsonb; BEGIN
+            r:=public.elf_arcade_finish((select(v->>'attempt_id')::uuid from public.test_arcade_scratch where k='dual-race'),(select v from public.test_arcade_scratch where k='dual-race-trace'));
+            ASSERT r->>'tickets_awarded'='2',r::text;
+            ASSERT r->>'snowballs_awarded'='2',r::text;
+          END $$;
+          SQL
+          psql -v ON_ERROR_STOP=1 -f /tmp/arcade-dual.sql & p1=$!
+          psql -v ON_ERROR_STOP=1 -f /tmp/arcade-dual.sql & p2=$!
+          wait "$p1"; wait "$p2"
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$ DECLARE id uuid:=(select(v->>'attempt_id')::uuid from public.test_arcade_scratch where k='dual-race'); BEGIN
+            ASSERT (SELECT count(*) FROM elf_arcade_private.receipts WHERE attempt_id=id)=1;
+            ASSERT (SELECT count(*) FROM elf_arcade_private.weekly_bonus_receipts WHERE attempt_id=id)=1;
+            ASSERT (SELECT balance FROM elf_admin_private.snowball_wallets WHERE player_id='00000000-0000-0000-0000-000000000005')=4;
+            ASSERT elf_admin_private.ammo_balance('00000000-0000-0000-0000-000000000005')=2;
+          END $$;
+          SQL
   browser:
     runs-on: ubuntu-latest
     steps:
