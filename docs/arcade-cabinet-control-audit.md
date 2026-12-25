@@ -34,3 +34,6 @@ All 28 native ranked entry points at integrated candidate d682a555 were inspecte
 | star-battle | table | Tap cells to place stars or marks | `games/arcade-star-battle/index.html` |
 
 The high-score board uses original 5×7 vector pixel glyphs for numeric rank/score and its heading, with accessible ordinary text retained and readable player names. No external font or recognisable third-party arcade branding was added. The signed-in layout proof uses synthetic scores and activates all 28 only in its fixture, never in a live database.
+
+## Arcade room navigation
+The room's thirteen tabletop games are Mahjong, Word Tiles, Fleet Battle, Shift in Maze, Star Battle, Jigsaw, Word Salad, Ice Links, FourFold, Potion Sort, Festive Blocks, Arrow Escape and Snowy Sweets. The fifteen remaining digital games appear on the machine floor; Cookie Co. and Workshop Watch use touchscreen cabinet presentations without fictional joysticks. All games keep their actual native controls and server-authoritative availability. Both zones are independently scrollable, while the room returns to the fixed village-style landing.

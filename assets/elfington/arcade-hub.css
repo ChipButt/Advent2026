@@ -177,3 +177,87 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 @media(max-width:350px){#arcadeHub .arcade-score-header,#arcadeHub .arcade-score-row{grid-template-columns:34px minmax(0,1fr) 88px;gap:4px;padding:4px 5px}#arcadeHub .arcade-score-row>span{font-size:12px}#arcadeHub .arcade-score-row>b .arcade-pixel-art{height:12px}#arcadeHub .arcade-board-top .arcade-pixel-art{height:16px}}
 @media(max-height:650px){#arcadeHub .arcade-board{gap:4px;padding:6px}#arcadeHub .arcade-board-top{padding:6px;gap:4px}#arcadeHub .arcade-board-top::before,#arcadeHub .arcade-board-top::after{top:10px}#arcadeHub .arcade-personal{min-height:28px;padding:5px 8px}#arcadeHub .arcade-personal strong .arcade-pixel-art{height:15px}#arcadeHub .arcade-score-row{min-height:31px}#arcadeHub .arcade-board .arcade-pager{min-height:27px}}
 @media(min-width:900px){#arcadeHub .arcade-board{padding:15px;gap:9px}#arcadeHub .arcade-board-top{padding:14px 10px}#arcadeHub .arcade-board-top .arcade-pixel-art{height:23px}#arcadeHub .arcade-score-header,#arcadeHub .arcade-score-row{grid-template-columns:54px minmax(0,1fr) 145px;gap:8px;padding:8px 10px}#arcadeHub .arcade-score-row{min-height:42px}#arcadeHub .arcade-score-row>span{font-size:15px}#arcadeHub .arcade-score-row>b .arcade-pixel-art{height:16px}#arcadeHub .arcade-score-row>strong .arcade-pixel-art{height:16px}#arcadeHub .arcade-personal strong .arcade-pixel-art{height:20px}}
+
+/* The Arcade is a room rather than a flat list of cabinets. */
+#arcadeHub[data-screen=room]{padding:8px 10px 5px;gap:6px}
+#arcadeHub[data-screen=room] .arcade-weekly{min-height:56px}
+.arcade-room-fit{position:relative;flex:1 1 0;min-height:0;min-width:0;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:0}
+.arcade-room-stage{position:relative;flex:none;width:min(100%,360px);aspect-ratio:360/460;max-width:100%;max-height:100%;isolation:isolate}
+.arcade-room-stage>img{display:block;width:100%;height:100%;object-fit:fill;user-select:none;pointer-events:none}
+#arcadeHub .arcade-room-hotspot{position:absolute;z-index:2;display:flex!important;align-items:flex-end;justify-content:center;left:6%;right:6%;padding:0 0 2px!important;border:0!important;border-radius:8px!important;background:transparent!important;box-shadow:none!important;color:#f8e4b7!important;cursor:pointer;touch-action:manipulation;outline-offset:1px;min-width:0;min-height:44px}
+#arcadeHub .arcade-room-hotspot[data-zone=machines]{top:10%;height:43.2%}
+#arcadeHub .arcade-room-hotspot[data-zone=table]{top:55%;height:43%}
+.arcade-room-sign{display:flex;flex-direction:column;align-items:center;gap:2px;max-width:90%;min-width:45%;padding:5px 13px 6px;border:1px solid #d7ba84;border-bottom:3px solid #8d754e;border-radius:5px;background:linear-gradient(180deg,#243f47,#142e37);box-shadow:0 3px 7px #081a26a1,inset 0 1px #f4deaa3d;color:#f7e5bc;text-shadow:0 1px #0d202c}
+.arcade-room-sign strong{font:750 clamp(11px,3.35vw,17px)/1 Fredoka,system-ui,sans-serif;white-space:nowrap;letter-spacing:.03em}
+.arcade-room-sign small{font:650 clamp(8px,2.5vw,11px)/1.1 system-ui,sans-serif;color:#b8d9d1}
+#arcadeHub .arcade-room-hotspot:hover .arcade-room-sign,#arcadeHub .arcade-room-hotspot:focus-visible .arcade-room-sign{border-color:#f1d49d;background:#34545a}
+#arcadeHub .arcade-room-hotspot:focus-visible{outline:2px solid #f2d898!important}
+#arcadeHub .arcade-room-hotspot:active .arcade-room-sign{transform:translateY(1px)}
+@media(max-height:650px){#arcadeHub[data-screen=room]{padding:5px 6px 3px;gap:4px}#arcadeHub[data-screen=room] .arcade-weekly{min-height:44px}#arcadeHub .arcade-room-sign{padding:3px 8px 4px;gap:1px}.arcade-room-sign strong{font-size:11px}.arcade-room-sign small{font-size:8px}}
+@media(min-width:900px){#arcadeHub[data-screen=room] .arcade-weekly{max-width:720px;width:100%;margin:0 auto}#arcadeHub[data-screen=room]{padding:8px 16px 6px}}
+
+/* Two different kinds of game selection, with their own surfaces. */
+#arcadeHub .arcade-zone-header{min-height:32px}
+#arcadeHub[data-zone=machines] .arcade-zone-header strong>.arcade-pixel-value{color:#f5d38d}
+#arcadeHub[data-zone=machines] .arcade-zone-header strong .arcade-pixel-art{height:14px;max-width:100%}
+#arcadeHub[data-zone=machines] .arcade-zone-header button,#arcadeHub[data-screen=board] .arcade-subheader button{border-radius:0!important;background:#102b37!important}
+#arcadeHub[data-zone=machines] .arcade-zone-header button .arcade-pixel-art,#arcadeHub[data-screen=board] .arcade-subheader button .arcade-pixel-art{height:12px}
+#arcadeHub .arcade-game-grid[data-zone=machines]{background:repeating-linear-gradient(0deg,transparent 0 27px,#6cc3c410 27px 28px),repeating-linear-gradient(90deg,transparent 0 27px,#6cc3c410 27px 28px),#102632;border-top:1px solid #54787c;gap:10px 6px;padding:6px 4px 18px}
+#arcadeHub .arcade-game-grid[data-zone=table]{background:repeating-linear-gradient(0deg,transparent 0 45px,#583f30b3 45px 47px,#d6b57d22 47px 48px),repeating-linear-gradient(113deg,transparent 0 78px,#bfa1710d 78px 79px),linear-gradient(120deg,#66523e,#463d36);border:1px solid #aa8d63;border-radius:6px;box-shadow:inset 0 1px #c7a67535;gap:9px 7px;padding:8px 5px 18px}
+#arcadeHub .arcade-selection-machine{width:min(100%,158px);aspect-ratio:144/164}
+#arcadeHub .arcade-selection-board{width:min(100%,166px);aspect-ratio:144/138}
+.arcade-selection-machine .arcade-machine-marquee{left:17.1%!important;top:12.4%!important;width:62.2%!important;height:14%!important;font:750 clamp(10px,3vw,14px)/1.03 Fredoka,system-ui,sans-serif}
+.arcade-selection-machine[data-long-label=true] .arcade-machine-marquee{font-size:clamp(8.7px,2.6vw,12px)}
+.arcade-selection-machine .arcade-machine-screen{left:19.4%!important;top:31.1%!important;width:56%!important;height:22.5%!important;border-radius:0!important;clip-path:none!important;box-shadow:inset 0 0 7px #142131}
+.arcade-selection-machine[data-kind=touch] .arcade-machine-screen,.arcade-selection-machine[data-kind=aim] .arcade-machine-screen{height:25.4%!important}
+.arcade-selection-machine .arcade-machine-screen .arcade-sprite,.arcade-selection-machine .arcade-machine-screen .arcade-mini-art{width:auto!important;height:95%!important;aspect-ratio:1;max-width:74px;transform:none!important;filter:drop-shadow(0 1px 1px #071825)}
+.arcade-selection-machine .arcade-machine-status{left:28.4%!important;top:74%!important;width:45.6%!important;height:11%!important;color:#f2da9a;font:800 clamp(9px,2.7vw,12px)/1 ui-monospace,monospace;letter-spacing:.11em}
+.arcade-selection-machine[data-available=false] .arcade-machine-status{font-size:clamp(7.5px,2.3vw,10px);letter-spacing:0}
+.arcade-selection-board .arcade-machine-marquee{left:12%!important;top:69.5%!important;width:71%!important;height:17.5%!important;font:750 clamp(10px,3vw,14px)/1.04 Fredoka,system-ui,sans-serif;letter-spacing:.01em}
+.arcade-selection-board[data-long-label=true] .arcade-machine-marquee{font-size:clamp(8.8px,2.55vw,12px)}
+.arcade-selection-board .arcade-machine-screen{left:13.2%!important;top:15.3%!important;width:66.7%!important;height:50.7%!important;clip-path:none!important;border-radius:1%!important;background:radial-gradient(ellipse at 48% 42%,#536e62,#2d4a4b 75%)}
+.arcade-selection-board[data-tone=words] .arcade-machine-screen{background:radial-gradient(ellipse at 48% 42%,#8b795c,#544d42 75%)}
+.arcade-selection-board .arcade-machine-screen::before{opacity:.16}
+.arcade-selection-board .arcade-machine-screen .arcade-sprite,.arcade-selection-board .arcade-machine-screen .arcade-mini-art{height:92%!important;width:auto!important;aspect-ratio:1;max-width:82px;transform:none!important}
+.arcade-board-game-closed{position:absolute;left:16%;top:55%;width:60%;padding:2px 0;z-index:4;background:#142630e6;border:1px solid #ab9a78;color:#e0d4be;font:750 clamp(8px,2.3vw,11px)/1 ui-monospace,monospace;text-align:center}
+#arcadeHub .arcade-detail-illustration .arcade-selection-machine,#arcadeHub .arcade-detail-illustration .arcade-selection-board{width:116px}
+@media(max-height:650px){#arcadeHub .arcade-detail-illustration .arcade-selection-machine,#arcadeHub .arcade-detail-illustration .arcade-selection-board{width:86px}}
+@media(min-width:900px){#arcadeHub .arcade-game-grid[data-zone]{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 9px;padding:10px 12px 22px}#arcadeHub .arcade-selection-machine{width:min(100%,168px)}#arcadeHub .arcade-selection-board{width:min(100%,176px)}#arcadeHub .arcade-detail-illustration .arcade-selection-machine,#arcadeHub .arcade-detail-illustration .arcade-selection-board{width:140px}}
+
+/* The machine cabinet is a narrow decorative bezel around the full-size
+   native game, never an invented game control or a shrunken screen. */
+#arcadeGameDialog[data-zone=machines]{background:#101d29!important}
+#arcadeGameDialog[data-zone=machines] .arcade-game-head{background:linear-gradient(90deg,#152e3d,#263b4d);color:#f2dba5;border-bottom:3px double #a58e62;padding-left:10px;padding-right:10px;box-shadow:inset 0 -1px #141f29}
+#arcadeGameDialog[data-zone=machines] .arcade-game-head small{color:#87cdc4;font-family:ui-monospace,monospace;letter-spacing:.08em}
+#arcadeGameDialog[data-zone=machines] #arcadeGameClose{background:#203a47!important;color:#f8dba6!important;border:1px solid #ad9466!important;border-radius:0!important;box-shadow:2px 2px #101d27!important}
+#arcadeGameDialog[data-zone=machines] #arcadeGameFrame{border-left:3px solid #665940;border-right:3px solid #665940;box-sizing:border-box}
+
+/* Fully pixel-styled leaderboard content. The app's global bars remain
+   Elfington's native chrome, while the high-score screen is a stepped CRT. */
+#arcadeHub[data-screen=board] .arcade-pixel-subheader{min-height:32px;color:#f7d78d}
+#arcadeHub[data-screen=board] .arcade-pixel-subheader>strong{min-width:0;display:flex;justify-content:center;align-items:center}
+#arcadeHub[data-screen=board] .arcade-pixel-subheader>strong .arcade-pixel-art{height:14px;max-width:100%}
+#arcadeHub[data-screen=board] .arcade-board{border:0;border-radius:0!important;box-shadow:none!important;background:#b79b69;clip-path:polygon(0 8px,4px 8px,4px 4px,8px 4px,8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,calc(100% - 4px) 4px,calc(100% - 4px) 8px,100% 8px,100% calc(100% - 8px),calc(100% - 4px) calc(100% - 8px),calc(100% - 4px) calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),4px calc(100% - 4px),4px calc(100% - 8px),0 calc(100% - 8px));padding:11px;gap:6px;overflow:auto}
+#arcadeHub[data-screen=board] .arcade-board::before{content:"";position:absolute;inset:2px;z-index:-1;pointer-events:none;background:repeating-linear-gradient(0deg,#0d2632 0 3px,#102b37 3px 4px);clip-path:polygon(0 6px,3px 6px,3px 3px,6px 3px,6px 0,calc(100% - 6px) 0,calc(100% - 6px) 3px,calc(100% - 3px) 3px,calc(100% - 3px) 6px,100% 6px,100% calc(100% - 6px),calc(100% - 3px) calc(100% - 6px),calc(100% - 3px) calc(100% - 3px),calc(100% - 6px) calc(100% - 3px),calc(100% - 6px) 100%,6px 100%,6px calc(100% - 3px),3px calc(100% - 3px),3px calc(100% - 6px),0 calc(100% - 6px))}
+#arcadeHub[data-screen=board] .arcade-board-top{border-radius:0!important;border:2px solid #547a7e;background:#071b26;box-shadow:inset 0 0 0 2px #102c35,3px 3px #0b1c26;gap:5px;padding:10px 7px 8px}
+#arcadeHub[data-screen=board] .arcade-board-top>small .arcade-pixel-art{height:8px;max-width:100%;color:#a3d5cd;filter:none}
+#arcadeHub[data-screen=board] .arcade-personal{border-radius:0!important;border:2px solid #6eafac;border-left-width:4px;background:#123a42;box-shadow:inset 0 0 0 2px #0b2631;padding:7px 8px}
+#arcadeHub[data-screen=board] .arcade-personal>.arcade-pixel-value{color:#b4e8dc;justify-content:flex-start}
+#arcadeHub[data-screen=board] .arcade-personal>.arcade-pixel-value .arcade-pixel-art{height:9px}
+#arcadeHub[data-screen=board] .arcade-score-header{border-bottom:2px solid #42666a;color:#a6d3ce}
+#arcadeHub[data-screen=board] .arcade-score-header>.arcade-pixel-value{justify-content:flex-start}
+#arcadeHub[data-screen=board] .arcade-score-header>.arcade-pixel-value:last-child{justify-content:flex-end}
+#arcadeHub[data-screen=board] .arcade-score-header .arcade-pixel-art{height:8px}
+#arcadeHub[data-screen=board] .arcade-score-row{border-radius:0!important;border:1px solid #44666a;border-left:2px solid #587d7d;background:#122f3b;box-shadow:inset 0 2px #193b47,inset 0 -1px #0a232d;min-height:34px}
+#arcadeHub[data-screen=board] .arcade-score-row:nth-child(even){background:#153845}
+#arcadeHub[data-screen=board] .arcade-score-row.mine{border:1px solid #7bd3c4;border-left:4px solid #91f2d8;background:#19504e;box-shadow:inset 0 1px #8fd6bd38}
+.arcade-pixel-player{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;min-width:0;max-width:100%;color:#e8ebd9}
+.arcade-pixel-player>.arcade-pixel-art{height:10px;width:auto;max-width:100%;color:inherit}
+.arcade-name-fallback{font:750 11px/1.12 ui-monospace,monospace;letter-spacing:.015em;color:#e0e8de;overflow-wrap:anywhere}
+#arcadeHub[data-screen=board] .arcade-pager{border-top:2px solid #456468}
+#arcadeHub[data-screen=board] .arcade-pager button{border-radius:0!important;background:#17343f!important;border:1px solid #a78e61!important;box-shadow:2px 2px #091e2a!important}
+#arcadeHub[data-screen=board] .arcade-pager button .arcade-pixel-art{height:11px}
+#arcadeHub[data-screen=board] .arcade-pager>span .arcade-pixel-art{height:8px;color:#b5d5c9}
+#arcadeHub[data-screen=board] .arcade-board-empty,#arcadeHub[data-screen=board] .arcade-action.retry{font-family:ui-monospace,monospace!important}
+@media(max-height:650px){#arcadeHub[data-screen=board] .arcade-board{padding:7px;gap:4px}#arcadeHub[data-screen=board] .arcade-board-top{padding:5px}#arcadeHub[data-screen=board] .arcade-personal{padding:4px 6px}#arcadeHub[data-screen=board] .arcade-score-row{min-height:29px}.arcade-pixel-player>.arcade-pixel-art{height:9px}}
+@media(min-width:900px){#arcadeHub[data-screen=board] .arcade-board{padding:15px;gap:8px}.arcade-pixel-player>.arcade-pixel-art{height:13px}#arcadeHub[data-screen=board] .arcade-pixel-subheader>strong .arcade-pixel-art{height:18px}#arcadeHub[data-screen=board] .arcade-score-row{min-height:40px}}
