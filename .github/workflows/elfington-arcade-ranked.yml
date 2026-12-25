@@ -155,6 +155,10 @@ jobs:
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-bubble-replay.sql
   browser:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [puzzles, replay-a, replay-b, replay-c]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -162,19 +166,22 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --package-lock=false playwright three@0.166.1
       - run: npx playwright install --with-deps chromium webkit
-      - run: node tests/arcade/ranked-native-adapters.mjs
-      - run: node tests/arcade/ranked-action-adapters.mjs
-      - run: node tests/arcade/ranked-more-puzzles.mjs
-      - run: node tests/arcade/ranked-word-salad.mjs
-      - run: node tests/arcade/ranked-fourfold.mjs
-      - run: node tests/arcade/ranked-shift-maze.mjs
-      - run: node tests/arcade/ranked-festive-blocks.mjs
-      - run: node tests/arcade/ranked-letter-sort.mjs
-      - run: node tests/arcade/ranked-jigsaw.mjs
-      - run: node tests/arcade/deterministic-dash-replay.mjs
-      - run: node tests/arcade/ranked-christmas-dash.mjs
-      - run: node tests/arcade/ranked-cookie-co.mjs
-      - run: node tests/arcade/ranked-chimney-stack.mjs
-      - run: node tests/arcade/ranked-sorting-shift.mjs
-      - run: node tests/arcade/ranked-snowball-knockdown.mjs
-      - run: node tests/arcade/ranked-bubble-shooter.mjs
+      - name: Native and trusted replay tests
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          case "$SUITE" in
+            puzzles)
+              for test in ranked-native-adapters ranked-action-adapters ranked-more-puzzles ranked-word-salad ranked-fourfold ranked-shift-maze ranked-festive-blocks ranked-letter-sort ranked-jigsaw; do node "tests/arcade/$test.mjs" || exit $?; done
+              ;;
+            replay-a)
+              for test in deterministic-dash-replay ranked-christmas-dash ranked-cookie-co; do node "tests/arcade/$test.mjs" || exit $?; done
+              ;;
+            replay-b)
+              for test in ranked-chimney-stack ranked-sorting-shift; do node "tests/arcade/$test.mjs" || exit $?; done
+              ;;
+            replay-c)
+              for test in ranked-snowball-knockdown ranked-bubble-shooter replay-dispatch; do node "tests/arcade/$test.mjs" || exit $?; done
+              ;;
+            *) exit 1;;
+          esac
