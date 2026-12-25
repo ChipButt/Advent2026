@@ -89,10 +89,10 @@ const officialManaged=true;let officialRunStarted=false;
 const villageProfiles=[
  {id:'lantern-square',name:'Lantern Square',dock:0,hill:0,roof:0,seed:1741,roads:[[0,0,8,69],[0,0,69,8],[-18,0,5,68],[18,0,5,68],[0,-18,70,5],[0,18,70,5]]},
  {id:'frostpine-lanes',name:'Frostpine Lanes',dock:2,hill:1,roof:1,seed:7823,roads:[[-11,0,6,69],[11,0,6,69],[0,-10,69,5],[0,10,69,5],[0,0,4,69]]},
- {id:'candy-cane-crossing',name:'Candy Cane Crossing',dock:1,hill:3,roof:3,seed:3169,roads:[[0,0,9,69],[0,0,69,9],[-20,0,5,69],[0,20,69,5]]},
+ {id:'candy-cane-crossing',name:'Rose Quartz Crossing',dock:1,hill:3,roof:3,seed:3169,roads:[[0,0,9,69],[0,0,69,9],[-20,0,5,69],[0,20,69,5]]},
  {id:'snowdrift-heights',name:'Snowdrift Heights',dock:3,hill:2,roof:0,seed:9421,roads:[[0,-15,69,6],[0,15,69,6],[-15,0,6,69],[15,0,6,69],[0,0,5,32]]},
  {id:'winter-market',name:'Winter Market',dock:0,hill:3,roof:1,seed:6217,roads:[[0,0,69,7],[0,-12,69,5],[-12,0,6,69],[12,0,6,69],[0,13,30,8]]},
- {id:'santas-secret-village',name:'Santa’s Secret Village',dock:1,hill:0,roof:2,seed:12024,roads:[[0,0,7,69],[0,0,69,7],[-18,0,5,69],[0,-18,69,5],[0,18,69,5],[18,0,5,35]]}
+ {id:'santas-secret-village',name:'Hidden Village',dock:1,hill:0,roof:2,seed:12024,roads:[[0,0,7,69],[0,0,69,7],[-18,0,5,69],[0,-18,69,5],[0,18,69,5],[18,0,5,35]]}
 ];
 const classicProfile={...villageProfiles[0],id:'classic',name:'Classic Village'};
 function rotatePoint(x,z,q){switch((q%4+4)%4){case 1:return [z,-x];case 2:return [-x,-z];case 3:return [-z,x];default:return [x,z];}}
@@ -167,7 +167,7 @@ function awardPoints(points){
  state.score=Math.round(state.baseScore*(state.playMode==='challenge'?elfDifficulty().multiplier:1));
  return state.score-old;
 }
-const goalZone=()=>state.sleighGifts+carriedCount()>=targetCount?'RETURN TO THE SLEIGH':'RECOVER THE STOLEN PRESENTS';
+const goalZone=()=>state.sleighGifts+carriedCount()>=targetCount?'RETURN TO THE DEPOT':'RECOVER THE LOST PARCELS';
 function groundAt(x,z,foot=0){
  if(state.insideSecret)return 0;
  const inside=buildingAt(x,z);
@@ -260,18 +260,20 @@ function buildRescueTerrain(){
  }
  for(const x of [-2.8,2.8])box(dock,M.woodDark,x,deckHeight+.48,24.85,.11,.1,7.25);
  const s=new THREE.Group();s.position.set(0,deckHeight,26);dock.add(s);
+ // A neutral village parcel loading trolley on the same protected dock.
+ box(s,M.woodDark,0,.32,0,2.24,.22,3.28);
  for(const side of [-1,1]){
-  box(s,M.gold,side*1.04,.23,0,.18,.18,3.75);
-  const curl=mesh(s,new THREE.TorusGeometry(.45,.09,8,20,Math.PI),M.gold,side*1.04,.64,-1.72);curl.rotation.y=Math.PI/2;curl.rotation.z=Math.PI/2;
-  box(s,M.red,side*1.02,.92,.05,.17,1.1,3.1);
-  box(s,M.gold,side*1.02,1.5,.05,.23,.13,3.15);
+  box(s,M.wood,side*1.04,.89,.05,.17,1.1,3.1);
+  box(s,M.iron,side*1.02,1.46,.05,.20,.095,3.15);
+  for(const z of [-1.12,1.12]){const wheel=cylinder(s,M.iron,side*1.13,.25,z,.28,.15);wheel.rotation.z=Math.PI/2}
  }
- box(s,M.red,0,.66,0,2.1,.45,3.1);box(s,M.red,0,1.15,1.5,2.1,1.4,.22);
- box(s,M.gold,0,1.9,1.5,2.2,.13,.24);
+ box(s,M.wood,0,.64,0,2.1,.44,3.1);
+ box(s,M.blueRoof,0,1.15,1.5,2.1,1.4,.22);
+ box(s,M.iron,0,1.9,1.5,2.2,.13,.24);
  box(s,M.woodDark,0,1,-.8,1.7,.22,.67);
  const ring=mesh(dock,new THREE.RingGeometry(1.75,1.95,48),new THREE.MeshBasicMaterial({color:'#f9d66e',side:THREE.DoubleSide,transparent:true,opacity:.95}),0,deckHeight+.035,23);
  ring.rotation.x=-Math.PI/2;ring.castShadow=false;
- stamp(dock,'SANTA’S SLEIGH',0,2.55+deckHeight,27.7,3.9);
+ stamp(dock,'PARCEL DEPOT',0,2.55+deckHeight,27.7,3.9);
  stamp(hillGroup,'SNOWY HILL',-19,2.9,28.4,3.2);
  stamp(roofGroup,'ROOFTOP TRAIL',24.1,2.9,22.2,3.2);
 }
@@ -288,8 +290,8 @@ const secrets=[
  {id:'pond',x:-8,z:-26,r:3,name:'The Bell Beneath the Ice',icon:'✧',
   text:'Under the clear ice lies a golden bell. It rings without being touched. Across the village, every monster stops moving... but only briefly.',
   action:'RING THE BELL',hint:'The frozen pond hides a bell that can halt the monsters.'},
- {id:'tree',x:2.0,z:1.7,r:2.5,name:'The Hollow Christmas Tree',icon:'✦',
-  text:'Behind the ornaments is a tiny hollow full of silver snow. A soft voice offers you the protection of the old forest.',
+ {id:'tree',x:2.0,z:1.7,r:2.5,name:'The Hollow Pine',icon:'✦',
+  text:'Inside the old pine is a tiny hollow full of silver snow. A soft voice offers you the protection of the old forest.',
   action:'TAKE THE WINTER BLESSING',hint:'The tree in the square contains an old protective spell.'},
  {id:'workshop',x:16,z:-11.5,r:2.3,name:'The Door That Shouldn’t Be There',icon:'⌂',
   text:'Behind the cottage, a small golden keyhole appears. The door creaks open onto a room much larger than the house could possibly hold...',
@@ -350,11 +352,6 @@ function buildCottage(x,z,variant=0,rot=0){
  box(g,M.woodDark,0,2.68,3.38,2.33,.16,.24);
  const door=new THREE.Group();door.position.set(-1.04,0,3.42);g.add(door);
  box(door,M.wood,1.04,1.29,0,2.08,2.58,.12);ball(door,M.gold,1.76,1.22,.09,.09);
- const wreath=mesh(door,new THREE.TorusGeometry(.33,.1,8,16),M.pine,1.04,1.85,.10);
- wreath.castShadow=false;
- for(let k=0;k<5;k++){
-  const a=k*Math.PI*2/5;ball(door,k%2?M.red:M.gold,1.04+Math.sin(a)*.32,1.85+Math.cos(a)*.32,.17,.075);
- }
  // Proper pitched double roof, snow shoulders, chimney, decorative gable trim.
  const incline=Math.atan2(2.3,4.45),len=Math.hypot(2.3,4.45);
  for(const sign of [-1,1]){
@@ -378,10 +375,6 @@ function buildCottage(x,z,variant=0,rot=0){
  box(g,M.snowLight,0,6.49,0,.65,.15,8.12);
  box(g,M.brick,2.55,6.2,-1.8,.78,1.7,.75);
  box(g,M.snowLight,2.55,7.11,-1.8,1,.25,.95);
- for(let k=0;k<14;k++){
-  const bx=-3.5+k*7/13;
-  ball(g,[M.red,M.green,M.gold,M.glass][k%4],bx,3.98,3.64,.14);
- }
  const porch=box(g,M.wood,0,.01,4,2.45,.08,1.95);porch.castShadow=false;
  const snowbank=ball(g,M.snowShade,-3.5,.25,3.25,.6);
  snowbank.scale.y=.32;
@@ -476,7 +469,7 @@ function populateChristmasScenery(){
  }
  box(world,M.red,0,3.37,-9,5.65,.25,.35);
  for(let i=0;i<11;i++)ball(world,i%2?M.gold:M.glass,-2.5+i*.5,3.37,-8.76,.10);
- stamp(world,'GIFT HUNT',0,4.12,-9,3.0);
+ stamp(world,'PARCEL HUNT',0,4.12,-9,3.0);
  // Festive strands drawn at real height, without blocking walking routes.
  for(const z of [-22,-5,12,28]){
   const cable=box(world,M.iron,0,6.55,z,50,.024,.024);
@@ -631,11 +624,11 @@ async function loadActor(kind,x,z,height=2.15,enemy=0){
     if(/boot|shoe|belt|leather/.test(name)){c.color.set('#49362f');c.map=null;}
     else if(/trim|fur|white|wool/.test(name)){c.color.set('#fff4e0');c.map=null;}
     else if(/hat|tunic|jacket|robe|shirt|coat|cloth|fabric|outfit|body/.test(name)){
-     c.color.set(/sleeve|trouser|pant/.test(name)?'#176247':'#be2f3b');c.map=null;
+     c.color.set(/sleeve|trouser|pant/.test(name)?'#28546c':'#2c726f');c.map=null;
     }else if(m.color){
      const {r,g,b}=m.color;
-     if(b>r*1.2&&b>g*1.06&&b>.21){c.color.set('#be3040');c.map=null;}
-     else if(g>r*1.12&&g>b*.88&&g>.16){c.color.set('#1b6547');c.map=null;}
+     if(b>r*1.2&&b>g*1.06&&b>.21){c.color.set('#287171');c.map=null;}
+     else if(g>r*1.12&&g>b*.88&&g>.16){c.color.set('#2c5575');c.map=null;}
     }
     c.needsUpdate=true;return c;
    };
@@ -699,13 +692,7 @@ async function populateTrees(){
   treeBlockers.push({x:0,z:0,radius:1.65});
  center.position.set(0,center.position.y,0);center.scale.multiplyScalar(2.05);
  scene.add(center);
- for(let i=0;i<32;i++){
-  const height=1.0+(i%7)*.59,angle=i*2.4,radius=(4.3-height*.58)*.56;
-  const bx=Math.sin(angle)*radius,bz=Math.cos(angle)*radius;
-  ball(world,[M.red,M.gold,M.glass,M.green][i%4],bx,height,bz,.105);
- }
- const star=mesh(world,new THREE.OctahedronGeometry(.58),M.gold,0,9.1,0);
- star.rotation.z=.3;
+
 }
 function pickupSparkles(x,z,y=0){
  for(let k=0;k<10;k++){
@@ -716,28 +703,17 @@ function pickupSparkles(x,z,y=0){
  }
 }
 function makeGift(i){
- const g=new THREE.Group(),hues=[M.red,M.green,M.blueRoof,M.rooftop];
- const body=i%5===0?M.gold:hues[i%hues.length];
+ const g=new THREE.Group();
+ // Plain sealed shipping parcels; same footprint, halo and pickup radius.
+ const body=i%5===0?M.gold:M.wood;
  box(g,body,0,.55,0,1.05,.86,.91);
- box(g,M.ribbon,0,.58,.48,.22,.94,.07);
- box(g,M.ribbon,0,.58,-.48,.22,.94,.07);
- box(g,M.ribbon,.56,.58,0,.07,.94,.2);
- box(g,M.ribbon,-.56,.58,0,.07,.94,.2);
- box(g,M.gold,0,1.02,0,1.16,.18,1.02);
- box(g,M.ribbon,0,1.12,0,.2,.08,1.02);
- box(g,M.ribbon,0,1.12,0,1.16,.08,.2);
- for(const side of [-1,1]){
-  const loop=mesh(g,new THREE.TorusGeometry(.18,.065,9,16),M.ribbon,side*.18,1.25,0);
-  loop.rotation.y=Math.PI/2;
- }
+ box(g,M.woodDark,0,1.02,0,1.16,.13,1.02);
+ box(g,M.cream,-.16,1.10,0,.19,.025,1.02);
+ box(g,M.cream,-.16,.58,.48,.19,.94,.022);
+ box(g,M.snowLight,.24,.67,.49,.32,.25,.024);
  const halo=mesh(g,new THREE.RingGeometry(.75,.86,32),new THREE.MeshBasicMaterial({color:'#ffe5a2',transparent:true,opacity:.72,side:THREE.DoubleSide}),0,.06,0);
- halo.rotation.x=-Math.PI/2;halo.castShadow=false;
- g.userData.halo=halo;
- if(i%5===0){
-  const beacon=mesh(g,new THREE.CylinderGeometry(.08,.56,2.6,10,1,true),
-   new THREE.MeshBasicMaterial({color:'#ffecaa',transparent:true,opacity:.19,depthWrite:false,side:THREE.DoubleSide}),0,1.83,0);
-  beacon.castShadow=false;
- }
+ halo.rotation.x=-Math.PI/2;halo.castShadow=false;g.userData.halo=halo;
+ if(i%5===0){const beacon=mesh(g,new THREE.CylinderGeometry(.08,.56,2.6,10,1,true),new THREE.MeshBasicMaterial({color:'#ffecaa',transparent:true,opacity:.19,depthWrite:false,side:THREE.DoubleSide}),0,1.83,0);beacon.castShadow=false;}
  return g;
 }
 // Render the genuine red present model into the Carrying badge once, using the
@@ -916,7 +892,7 @@ function placeCottageGift(){
  const timePoints=deliveryTimeBonus(state.time);state.deliveryTimePoints+=timePoints;
  const points=HOUSE_BONUS+timePoints+(state.houseCount===buildings.length?ALL_BONUS:0);
  const earned=awardPoints(points);window.ElfRaceAudio?.cue("good");
- toast('TREE DELIVERED! +'+earned,1.8);updateHud();
+ toast('COTTAGE DELIVERED! +'+earned,1.8);updateHud();
 }
 function interact(){if(state.mode==='running'&&rankedRun&&rankedRun.ticks-lastRankedInteract>=3){rankedInteract=true;window.elfGestureCoach?.record('interact')}}
 function openEncounter(secret){
@@ -1008,7 +984,7 @@ function unexpectedEncounter(){
  const x=hero.group.position.x,z=hero.group.position.z;
  const type=Math.floor(Math.random()*5);
  if(type===0){
-  spawnBonusGifts(x,z,4);toast('A HIDDEN SACK BURSTS! PRESENTS SCATTER IN THE SNOW!',3);
+  spawnBonusGifts(x,z,4);toast('A HIDDEN SACK BURSTS! PARCELS SCATTER IN THE SNOW!',3);
  }else if(type===1){
   state.freezeUntil=state.elapsed+9;
   toast('DISTANT BELLS RING. THE MONSTERS STAND COMPLETELY STILL...',3);
@@ -1037,9 +1013,9 @@ function toast(str,duration=1.6){
 }
 function deliveryReminderText(carried,needed,time,held,interval){
  if(!carried||interval<16)return '';
- if(carried>=needed)return 'Enough presents! Return to Santa’s sleigh.';
- if(time<=30)return 'Time is running out — deliver your presents!';
- if((carried>=5&&held>=6)||(carried>=3&&held>=14)||(carried>=1&&held>=32))return 'Bank your presents at the sleigh for points.';
+ if(carried>=needed)return 'Enough parcels! Return to the parcel depot.';
+ if(time<=30)return 'Time is running out — deliver your parcels!';
+ if((carried>=5&&held>=6)||(carried>=3&&held>=14)||(carried>=1&&held>=32))return 'Bank your parcels at the depot for points.';
  return '';
 }
 function updateDeliveryReminder(){
@@ -1083,7 +1059,7 @@ function collect(g=state.near){
   if(!state.carried.length)state.firstCarryAt=state.activeElapsed;
   state.carried.push({i:g.i});
   const pickup=awardPoints(earned);toast('PRESENT COLLECTED! +'+pickup,.95);
-  if(state.sleighGifts+carriedCount()>=targetCount)toast('ENOUGH PRESENTS! RETURN TO SANTA’S SLEIGH',2.2);
+  if(state.sleighGifts+carriedCount()>=targetCount)toast('ENOUGH PARCELS! RETURN TO PARCEL DEPOT',2.2);
  }else{awardPoints(earned);toast('PRESENT SAVED! +'+earned,1.35);}
  window.ElfRaceAudio?.cue("good");pickupSparkles(g.x,g.z,g.y||0);
  if(navigator.vibrate)navigator.vibrate(32);
@@ -1094,9 +1070,9 @@ function finishRun(reason){
  if(state.mode==='ended')return;
  if(!rankedRun)return;if(!rankedRun.terminal)rankedRun.finish();state.score=rankedRun.result().score;state.heartPoints=rankedRun.state.heartPoints;
  state.mode='ended';$('finalSecondsNotice')?.classList.remove('visible');clearSprintInput();$('deliveryReminder')?.classList.remove('visible');setThreatEdges([0,0,0,0]);
- $('endTitle').textContent=reason==='finished'?'RUN COMPLETE':reason==='delivered'?'CHRISTMAS IS SAVED!':reason==='caught'?'THE MISCHIEF ELVES GOT YOU':'THE BELLS HAVE RUNG';
- $('endDetail').textContent=reason==='finished'?'Your delivered presents have been submitted.':reason==='delivered'?'Santa’s sleigh is full! Completion bonus awarded.':reason==='caught'?'You ran out of hearts before filling the sleigh.':'Time ran out before the sleigh was full.';
- $('finalDelivery').textContent=Math.min(state.sleighGifts,targetCount)+' to the sleigh · '+state.houseCount+' under trees';
+ $('endTitle').textContent=reason==='finished'?'RUN COMPLETE':reason==='delivered'?'VILLAGE DELIVERY COMPLETE!':reason==='caught'?'THE MISCHIEF ELVES GOT YOU':'THE BELLS HAVE RUNG';
+ $('endDetail').textContent=reason==='finished'?'Your delivered parcels have been submitted.':reason==='delivered'?'the parcel depot is full! Completion bonus awarded.':reason==='caught'?'You ran out of hearts before filling the depot.':'Time ran out before the depot was full.';
+ $('finalDelivery').textContent=Math.min(state.sleighGifts,targetCount)+' to the depot · '+state.houseCount+' under trees';
  $('finalTime').textContent=Math.ceil(state.time)+'s remaining · '+state.lives+' hearts left'+(state.heartPoints?' · +'+state.heartPoints+' heart bonus':'');
  $('finalScore').textContent=state.score.toLocaleString('en-GB');
  $('finalGifts').textContent=state.gifts;
@@ -1532,7 +1508,7 @@ function updateChallengeTime(state,rawDelta){
  state.time=Math.max(0,240-state.activeElapsed);
  if(previousTime>15&&state.time<=15&&state.time>0&&state.finalWarningAt==null){
   state.finalWarningAt=state.activeElapsed;
-  state.finalWarningText=state.carried?.length?'15 SECONDS LEFT — DELIVER YOUR PRESENTS!':'15 SECONDS LEFT — COLLECT AND DELIVER NOW!';
+  state.finalWarningText=state.carried?.length?'15 SECONDS LEFT — DELIVER YOUR PARCELS!':'15 SECONDS LEFT — COLLECT AND DELIVER NOW!';
  }
  return state.time<=0;
 }
@@ -1552,7 +1528,7 @@ function tick(){
   }
   const r=rankedRun.state,p=rankedRun.hero.group.position,oldLives=state.lives;for(const k of ['time','elapsed','activeElapsed','score','baseScore','deliveryTimePoints','heartPoints','gifts','sleighGifts','houseCount','lives','stamina','invulnerable','jump','jumpVel','grounded','chase','hitTime','delivered'])state[k]=r[k];state.carried=r.carried.map(q=>({...q}));state.house=r.house?buildings[rankedRun.buildings.indexOf(r.house)]:null;state.near=r.near?gifts[r.near.i]:null;hero.group.position.set(p.x,p.y,p.z);hero.group.rotation.y=rankedRun.hero.group.rotation.y;
   for(let i=0;i<foes.length;i++){const f=foes[i],g=rankedRun.foes[i],q=g.group.position;f.group.position.set(q.x,q.y,q.z);f.group.rotation.y=g.group.rotation.y;f.chasing=g.chasing;f.face.position.z=g.face.position.z;f.face.rotation.x=g.face.rotation.x;f.face.rotation.z=g.face.rotation.z;playAnim(f,g.attackTime>0?'attack':'run');f.mixer?.update(dt*(g.chasing?1.13:.7));}
-  for(const [kind,i,slot] of rankedEvents){if(kind==='pickup'){const g=gifts[i];g.active=false;g.group.visible=false;pickupSparkles(g.x,g.z,g.y||0);toast('PRESENT COLLECTED! +10',.95);}else if(kind==='delivery'){const [x,z]=dockWorld((slot%3-1)*.64,25.12+(Math.floor(slot/3)%2)*.93),y=deckHeight+.89+Math.floor(slot/6)*.57;flyGift(i,{x,y,z},0,null,true);toast('PRESENT LOADED!',1.1);}else if(kind==='cottage'){const b=buildings[slot];b.delivered=true;b.ring.material.color.set('#95e4a8');const q=housePoint(b,.78,TREE_Z+.58);flyGift(i,{x:q.x,y:.03,z:q.z},0,()=>{b.gift.visible=true;},false);toast('TREE DELIVERED!',1.1);}}rankedEvents=[];
+  for(const [kind,i,slot] of rankedEvents){if(kind==='pickup'){const g=gifts[i];g.active=false;g.group.visible=false;pickupSparkles(g.x,g.z,g.y||0);toast('PRESENT COLLECTED! +10',.95);}else if(kind==='delivery'){const [x,z]=dockWorld((slot%3-1)*.64,25.12+(Math.floor(slot/3)%2)*.93),y=deckHeight+.89+Math.floor(slot/6)*.57;flyGift(i,{x,y,z},0,null,true);toast('PRESENT LOADED!',1.1);}else if(kind==='cottage'){const b=buildings[slot];b.delivered=true;b.ring.material.color.set('#95e4a8');const q=housePoint(b,.78,TREE_Z+.58);flyGift(i,{x:q.x,y:.03,z:q.z},0,()=>{b.gift.visible=true;},false);toast('COTTAGE DELIVERED!',1.1);}}rankedEvents=[];
   for(const g of gifts)if(g.active){g.group.rotation.y+=dt*.65;g.group.position.y=(g.y||0)+Math.sin(state.elapsed*3+g.i)*.09;}
   const activeSprint=sprint&&state.stamina>5&&magnitude>.1;if(activeSprint)window.elfGestureCoach?.record('sprint');$('jumpBtn').classList.toggle('airborne',!state.grounded);$('runBtn').classList.toggle('sprinting',activeSprint);
   hero.face.rotation.z=state.hitTime>0?Math.sin(state.hitTime/.58*Math.PI)*.2:0;playAnim(hero,state.hitTime>0?'hit':state.jump>.02?'jump':magnitude>.07?'run':'idle');hero.mixer?.update(dt*(activeSprint?8.5/4.72:1));
@@ -1643,7 +1619,7 @@ async function populateReindeer(){
  }
 }
 async function boot(){
- $('startBtn').disabled=true;$('startBtn').textContent='LOADING CHRISTMAS ARTWORK...';
+ $('startBtn').disabled=true;$('startBtn').textContent='LOADING VILLAGE ARTWORK...';
  try{
   const actorNames=['Elf','Elf','Elf','Elf','Elf'];
   const actorPromises=actorNames.map((name,i)=>loadActor(name,
@@ -1672,12 +1648,12 @@ async function boot(){
   // Avoid continuous GPU work during asset loading; only reveal after first real render.
   tick();
   ready=true;
-  $('startBtn').disabled=false;$('startBtn').textContent='RESCUE CHRISTMAS';
+  $('startBtn').disabled=false;$('startBtn').textContent='START EXPLORING';
   $('challengeBtn').disabled=false;if(managed)$('challengeBtn').hidden=true;
   $('loading').textContent='Ready to play.';
  }catch(err){
-  console.error('Christmas Village artwork failed:',err);
-  villageLoadError('The Christmas village artwork could not load. Check your connection and retry.');
+  console.error('Village artwork failed:',err);
+  villageLoadError('The village artwork could not load. Check your connection and retry.');
   releaseVillageRenderer();
  }
 }

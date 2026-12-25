@@ -3,8 +3,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#112d35">
-<meta name="description" content="Recover Santa’s stolen gifts from the streets, snowy hill and rooftops.">
-<title>Christmas Village Hunt · Ranked Arcade</title>
+<meta name="description" content="Recover the village’s missing parcels from the streets, snowy hill and rooftops.">
+<title>Village Hunt · Ranked Arcade</title>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/"}}</script>
 <style>
 :root{color-scheme:dark;font-family:ui-sans-serif,system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#142c34;color:#fff}
@@ -236,7 +236,7 @@ header.hud[aria-hidden="true"]~#toast.visible{transform:none}
 .sidehud .mini{width:100%;aspect-ratio:1;border-radius:7px;border:1px solid #c9e2dd;overflow:hidden;box-shadow:none}
 .map-key{display:grid;grid-template-columns:1fr 1fr;gap:4px 2px;padding:5px 1px 0;font-size:8px;font-weight:800;color:#fff8ec;line-height:1.1}
 .map-key span{display:flex;gap:4px;align-items:center;white-space:nowrap}.map-key i{display:inline-block;width:7px;height:7px;flex:none;border:1px solid #fff}
-.map-key .key-sleigh{border-radius:50%;background:#17694e}.map-key .key-gift{background:linear-gradient(90deg,#bd3f42 42%,#ffdc7f 42% 58%,#bd3f42 58%)}.map-key .key-foe{background:#923d6b;transform:rotate(45deg);scale:.8}.map-key .key-home{background:#aa8279;border-radius:1px}
+.map-key .key-sleigh{border-radius:50%;background:#17694e}.map-key .key-gift{background:#b88b56;border:1px solid #f4dfb4}.map-key .key-foe{background:#923d6b;transform:rotate(45deg);scale:.8}.map-key .key-home{background:#aa8279;border-radius:1px}
 #carryBadge{position:absolute;left:10px;top:calc(env(safe-area-inset-top) + 95px);z-index:4;pointer-events:none;display:flex;gap:8px;align-items:center;padding:6px 11px;background:linear-gradient(145deg,#183d46f5,#102b38ed);border:1px solid #d8c184;border-radius:14px;box-shadow:0 4px 0 #102c396d,0 6px 12px #142f4170;color:#fff5dc}
 #carryBadge[hidden]{display:none}#carryBadge svg{width:34px;height:38px;opacity:.68}#carryBadge.has-gifts svg{opacity:1}#carryBadge small{display:block;font-size:9px;font-weight:900;letter-spacing:.07em;color:#ead49e}#carryBadge strong{font-size:25px;line-height:1.05;font-weight:950;font-variant-numeric:tabular-nums}
 #deliveryReminder{position:absolute;z-index:5;left:10px;top:calc(env(safe-area-inset-top) + 228px);padding:8px 10px;max-width:calc(100% - 155px);border:1px solid #e5c56d;background:#204d3dea;box-shadow:0 3px 12px #18374570;color:#fff4d7;border-radius:11px;pointer-events:none;text-align:left;font-size:12px;font-weight:850;line-height:1.3;opacity:0;transition:opacity .18s}#deliveryReminder.visible{opacity:1}
@@ -290,22 +290,22 @@ header.hud[aria-hidden="true"]~#deliveryReminder{top:155px;left:5px;max-width:ca
 .villageStaminaTrack{height:5px;background:#081b20;border-radius:2px;margin-top:5px;overflow:hidden}
 #villageStaminaHud #staminaFill{display:block;height:100%;width:100%;border-radius:2px;background:#c4f2b1}
 @media(hover:hover) and (pointer:fine){#villageStaminaHud{bottom:66px}}
-</style><script src="../shared/elf-race-sound.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=8-world-first"><script defer src="../shared/arcade-ranked-ui.js?v=6-stamina-hud"></script><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=1"><script defer src="../shared/arcade-gesture-coach.js?v=1"></script><script src="../shared/arcade-auto-start.js?v=1"></script></head>
+</style><script src="../shared/elf-race-sound.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=9-all-season-hud"><script defer src="../shared/arcade-ranked-ui.js?v=6-stamina-hud"></script><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=1"><script defer src="../shared/arcade-gesture-coach.js?v=1"></script><script src="../shared/arcade-auto-start.js?v=1"></script></head>
 <body><main id="game">
-<canvas id="world" aria-label="Third-person Christmas village exploration and gift collecting game"></canvas>
+<canvas id="world" aria-label="Third-person village exploration and parcel collecting game"></canvas>
 <div id="vignette"></div>
 <header class="hud">
 <a class="home" href="../" aria-label="Back to Elflympics" title="Elflympics">⌂</a>
 
 <div class="stat"><small id="timerLabel">TIME</small><b id="timer">4:00</b></div>
-<div class="stat"><small>SLEIGH</small><b id="gifts">0/12</b></div><div class="stat" id="carryStat"><small>CARRY</small><b id="carryCount">0</b></div>
+<div class="stat"><small>DEPOT</small><b id="gifts">0/12</b></div><div class="stat" id="carryStat"><small>CARRY</small><b id="carryCount">0</b></div>
 <div class="stat"><small>SCORE</small><b id="score">0</b></div>
 <div class="stat heart"><b id="hearts" aria-label="Hearts remaining">♥♥♥</b></div><div class="stat" id="treeStat"><small>COTTAGES</small><b id="treeCount">0/7</b></div>
 <button class="hbtn" id="pauseBtn" title="Pause" aria-label="Pause">Ⅱ</button>
 </header>
-<div id="combo">RECOVER THE STOLEN PRESENTS</div><div id="missionTrack" class="mission-track"><i id="missionFill"></i></div><div id="secretsBadge">DISCOVERIES <b id="secretsCount">0</b>/5</div>
-<div class="sidehud" aria-label="Village map"><div class="map-title">VILLAGE MAP</div><div class="mini"><canvas id="map" width="256" height="256" aria-label="Map: green sleigh, red presents, purple mischief elves, blue player arrow"></canvas></div><div class="map-key"><span><i class="key-sleigh"></i>Sleigh</span><span><i class="key-gift"></i>Present</span><span><i class="key-foe"></i>Mischief</span><span><i class="key-home"></i>Cottage</span></div></div>
-<div id="carryBadge" hidden aria-label="Presents carried"><svg id="carryGiftFallback" viewBox="0 0 52 52" aria-hidden="true"><defs><linearGradient id="giftFace" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#db5b61"/><stop offset="1" stop-color="#9b2b36"/></linearGradient><linearGradient id="giftGold" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#fff1b2"/><stop offset="1" stop-color="#caa348"/></linearGradient></defs><path d="M7 22L27 15 46 23 45 42 26 49 7 41Z" fill="url(#giftFace)" stroke="#73313c" stroke-width=".7"/><path d="M26 29L46 23 45 42 26 49Z" fill="#982e38"/><path d="M14 20L20 19 33 25 33 46 27 49 27 28Z" fill="#fff3d2"/><path d="M7 31L26 39 45 32V38L26 45 7 36Z" fill="#fff3d2"/><path d="M5 19L27 11 48 19 48 25 27 33 5 25Z" fill="url(#giftGold)" stroke="#d8b35b" stroke-width=".6"/><path d="M27 33L48 25V19L27 27Z" fill="#b58c45"/><path d="M14 16L20 14 40 22 34 25Z M33 13L39 16 18 25 12 22Z" fill="#fff3d2"/><path d="M27 18C9 17 13 2 22 9L27 18C34 1 43 12 27 18Z" fill="none" stroke="#fff3d2" stroke-width="3" stroke-linecap="round"/><path d="M25 16L29 16 30 20 25 21Z" fill="#fff3d2"/></svg><canvas id="carryGiftIcon" width="96" height="96" hidden aria-hidden="true"></canvas><div><small>CARRYING</small><strong id="carryBadgeNumber">0</strong></div></div><div id="villageStaminaHud" hidden aria-label="Sprint stamina"><div class="villageStaminaText"><span>STAMINA</span><span id="staminaValue">100%</span></div><div class="villageStaminaTrack"><i id="staminaFill"></i></div></div><div id="deliveryReminder" role="status"></div>
+<div id="combo">RECOVER THE STOLEN PARCELS</div><div id="missionTrack" class="mission-track"><i id="missionFill"></i></div><div id="secretsBadge">DISCOVERIES <b id="secretsCount">0</b>/5</div>
+<div class="sidehud" aria-label="Village map"><div class="map-title">VILLAGE MAP</div><div class="mini"><canvas id="map" width="256" height="256" aria-label="Map: green depot, gold parcels, purple mischief elves, blue player arrow"></canvas></div><div class="map-key"><span><i class="key-sleigh"></i>Depot</span><span><i class="key-gift"></i>Parcel</span><span><i class="key-foe"></i>Mischief</span><span><i class="key-home"></i>Cottage</span></div></div>
+<div id="carryBadge" hidden aria-label="Presents carried"><svg id="carryGiftFallback" viewBox="0 0 64 64" aria-hidden="true"><path d="M6 23 32 11 58 23 58 48 32 60 6 48Z" fill="#bb8e5e" stroke="#654429"/><path d="M32 35 58 23V48L32 60Z" fill="#88603d"/><path d="M6 23 32 11 58 23 32 35Z" fill="#e0b884"/><path d="m23 15 6-3 28 13-7 3Z" fill="#f5dfb5"/><path d="M10 31 24 37V49L10 43Z" fill="#f2e7cf"/><path d="m12 35 10 4m-10 0 7 3" fill="none" stroke="#77888d"/></svg><canvas id="carryGiftIcon" width="96" height="96" hidden aria-hidden="true"></canvas><div><small>CARRYING</small><strong id="carryBadgeNumber">0</strong></div></div><div id="villageStaminaHud" hidden aria-label="Sprint stamina"><div class="villageStaminaText"><span>STAMINA</span><span id="staminaValue">100%</span></div><div class="villageStaminaTrack"><i id="staminaFill"></i></div></div><div id="deliveryReminder" role="status"></div>
 <div id="finalSecondsNotice" role="status" aria-live="polite"></div><div id="threatEdges" aria-hidden="true"><i></i><i></i><i></i><i></i></div><div id="danger" role="status"></div><div id="toast" role="status"></div>
 <div class="controls">
 <div id="joystick" class="joy" aria-label="Move the character"><svg class="joy-guides" viewBox="0 0 100 100" aria-hidden="true"><path d="M50 7l-4 6h8zM7 50l6-4v8zM93 50l-6-4v8zM50 93l-4-6h8z" fill="currentColor"/><path d="M50 18v5m0 54v5M18 50h5m54 0h5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg><div id="knob" class="knob"></div></div>
@@ -316,19 +316,19 @@ header.hud[aria-hidden="true"]~#deliveryReminder{top:155px;left:5px;max-width:ca
 </div></div>
 <div id="hint">WASD / ARROWS MOVE · SHIFT SPRINT · SPACE JUMP · E INVESTIGATE · DRAG TO LOOK</div>
 <section id="startOverlay" class="overlay"><div class="panel">
-<div class="eyebrow">SANTA’S RESCUE MISSION</div>
-<h1 class="title">CHRISTMAS<br><em>VILLAGE HUNT</em></h1>
-<p><strong>Main mission:</strong> Fill Santa’s sleigh with 12 stolen presents. Find presents for 10 base points each. Return to the safe platform often: each of the first 12 sleigh deliveries adds 20 plus one point per whole second left. Fill the sleigh for a 350-point completion bonus. Finish with at least one delivery to earn 50 base points per remaining heart.</p>
-<div class="decor"><span>12 presents</span><span>3 hearts</span><span>4 minutes</span></div>
+<div class="eyebrow">VILLAGE DELIVERY MISSION</div>
+<h1 class="title">VILLAGE<br><em>HUNT</em></h1>
+<p><strong>Main mission:</strong> Fill the village’s depot with 12 missing parcels. Find parcels for 10 base points each. Return to the safe platform often: each of the first 12 depot deliveries adds 20 plus one point per whole second left. Fill the depot for a 350-point completion bonus. Finish with at least one delivery to earn 50 base points per remaining heart.</p>
+<div class="decor"><span>12 parcels</span><span>3 hearts</span><span>4 minutes</span></div>
 <p><strong>Optional bonus mission:</strong> Each cottage accepts one present and adds 50 plus one point per whole second left. Completing all seven cottages adds another 100. Mischief elves can trap you inside, so pick your moment wisely.</p><div id="difficultySetup"><label for="elfDifficulty">Mischief elves</label><select id="elfDifficulty"><option value="easy">Easy</option><option value="medium" selected>Medium</option><option value="hard">Difficult</option></select></div>
-<button class="primary" id="startBtn" disabled>LOADING CHRISTMAS ARTWORK...</button>
+<button class="primary" id="startBtn" disabled>LOADING VILLAGE ARTWORK...</button>
 <button class="secondary" id="challengeBtn" type="button" disabled>FREE EXPLORATION</button>
 <span id="loading" class="note">Preparing the village…</span>
 <span class="note">Personal best: <b id="introBest">0</b></span>
 </div></section>
 <section id="pauseOverlay" class="overlay hidden"><div class="panel">
-<div class="eyebrow">CHRISTMAS VILLAGE HUNT</div><h2 class="title">PAUSED</h2>
-<p>Find presents for 10 each. Each sleigh delivery adds 20 and each cottage delivery adds 50, plus one point per whole second left for each delivery. Cottages are optional.</p>
+<div class="eyebrow">VILLAGE HUNT</div><h2 class="title">PAUSED</h2>
+<p>Find parcels for 10 each. Each depot delivery adds 20 and each cottage delivery adds 50, plus one point per whole second left for each delivery. Cottages are optional.</p>
 <button class="primary" id="resumeBtn">RESUME</button>
 <button class="secondary" id="journalBtn" hidden>MY DISCOVERY JOURNAL</button><button class="secondary" id="rankedFinishBtn" type="button">FINISH RUN</button>
 <button class="secondary" id="restartBtn">RESTART</button>
@@ -346,7 +346,7 @@ header.hud[aria-hidden="true"]~#deliveryReminder{top:155px;left:5px;max-width:ca
 </section>
 <section id="journalOverlay" class="overlay hidden" aria-label="Discovery journal">
  <div class="panel journalPanel">
-  <div class="eyebrow">CHRISTMAS VILLAGE · FIELD NOTES</div>
+  <div class="eyebrow">VILLAGE · FIELD NOTES</div>
   <h2 class="encounterTitle">MY DISCOVERIES</h2>
   <p id="journalIntro">Unusual places and strange encounters you have uncovered.</p>
   <div id="journalEntries" class="journalEntries"></div>
@@ -357,8 +357,8 @@ header.hud[aria-hidden="true"]~#deliveryReminder{top:155px;left:5px;max-width:ca
 <div class="eyebrow">YOUR VILLAGE RUN</div><h2 class="title" id="endTitle">THE BELLS HAVE RUNG</h2>
 <p id="endDetail">Four minutes of festive mayhem!</p>
 <div class="result"><span id="finalScore">0</span> POINTS</div>
-<p>Gifts recovered: <strong id="finalGifts">0</strong> / 19</p>
-<p id="finalDelivery">Sleigh not loaded</p><p id="finalTime"></p><p id="newBest">PERSONAL BEST: 0</p>
+<p>Parcels recovered: <strong id="finalGifts">0</strong> / 19</p>
+<p id="finalDelivery">Depot not loaded</p><p id="finalTime"></p><p id="newBest">PERSONAL BEST: 0</p>
 <p>Best score on this device: <strong id="best">0</strong></p>
 <button class="primary" id="retryBtn">PLAY AGAIN</button>
 <a href="../" class="secondary">BACK TO ELFLYMPICS</a>

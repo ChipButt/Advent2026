@@ -21,7 +21,7 @@ let snowField;
 const mat = (color, opts = {}) => new THREE.MeshStandardMaterial({color, roughness:0.78, metalness:0, ...opts});
 const M = {
   snow:mat('#f1fbf8'), snowBlue:mat('#d7ebec'), icy:mat('#b8e9ef', {roughness:.24}),
-  path:mat('#c4e4e8'), pale:mat('#eaf8f6'),
+  path:mat('#9cbdca'), pale:mat('#eaf8f6'),
   red:mat('#dd4047'), darkRed:mat('#942c3e'), mint:mat('#13766a'), pine:mat('#196352'),
   green:mat('#238876'), gold:mat('#ffcd62',{metalness:.12,roughness:.36}),
   ribbon:mat('#fff2ce'), wood:mat('#825246'), night:mat('#225269'),
@@ -49,7 +49,7 @@ function setup() {
   renderer = new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.48;
+  renderer.toneMappingExposure = 1.30;
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=THREE.PCFSoftShadowMap;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
@@ -82,7 +82,7 @@ function setup() {
   for(let i=0;i<12;i++){
     const z=-115+i*14;
     const side=i%2?1:-1;
-    const cottage=makeCottage();
+    const cottage=makeCottage(i);
     cottage.position.set(side*(13+(i%3)*3),0,z);
     cottage.rotation.y=side*.14;scene.add(cottage);
     decorations.push(cottage);
@@ -90,7 +90,7 @@ function setup() {
   for(let i=0;i<44;i++){
     const tree=makePine();
     const side=i%2?1:-1;
-    tree.position.set(side*(6.5+(i*7%7)),0,-129+i*3.7);
+    tree.position.set(side*(6.5+(i*7%5)*.42),0,-129+i*3.7);
     tree.rotation.y=(i*1.9)%6;
     tree.scale.setScalar(.8+(i%4)*.14);
     tree.userData.side=side;snowTrees.push(tree);scene.add(tree);
@@ -120,27 +120,30 @@ function makePine() {
   for(let j=0;j<3;j++)cone(g,M.pale,0,2.43+j*.8,0,1.15-j*.15,.34);
   return g;
 }
-function makeCottage(){
-  const g=new THREE.Group();
-  box(g,M.darkRed,0,1.6,0,4.5,3.2,3.5);
-  const roof=mesh(new THREE.ConeGeometry(3.7,2.1,4),M.pale,0,4.2,0,1,g);roof.rotation.y=Math.PI/4;
+function makeCottage(i=0){
+  const g=new THREE.Group(),wall=[M.wood,M.mint,M.snowBlue,M.darkRed][i%4];
+  box(g,wall,0,1.6,0,4.5,3.2,3.5);
+  // Coherent pitched roof, snow cap and chimney; decoration only.
+  const slope=Math.atan2(1.45,2.4),roofLength=Math.hypot(1.45,2.4);
+  for(const side of [-1,1]){
+   const panel=box(g,M.night,side*1.15,3.88,0,roofLength,.18,3.82);panel.rotation.z=-side*slope;
+   const snow=box(g,M.pale,side*1.15,4.00,0,roofLength,.16,3.90);snow.rotation.z=-side*slope;
+  }
   box(g,M.wood,0,.93,1.79,1.15,1.85,.15);
   for(const x of [-1.4,1.4]){
     box(g,M.window,x,2,1.81,.85,.85,.11);
     box(g,M.ribbon,x,2,1.89,.08,.85,.08);
     box(g,M.ribbon,x,2,1.89,.85,.08,.08);
   }
-  ball(g,M.gold,0,3.5,1.6,.2);
+  box(g,M.wood,1.3,4.65,-.8,.48,1.12,.48);box(g,M.pale,1.3,5.25,-.8,.63,.14,.63);
   return g;
 }
 function makeCandyPost(){
   const g=new THREE.Group();
-  const pole=mesh(geo.cylinder,M.ribbon,0,1,0,[.11,2,.11],g);
-  for(let i=0;i<5;i++){
-    const stripe=mesh(geo.cylinder,M.red,0,.28+i*.38,0,[.119,.13,.119],g);
-    stripe.rotation.z=Math.PI/6;
-  }
-  ball(g,M.gold,0,2.05,0,.19);
+  mesh(geo.cylinder,M.night,0,1,0,[.10,2,.10],g);
+  box(g,M.wood,0,.14,0,.23,.25,.23);
+  box(g,M.window,0,2.13,0,.32,.39,.32);
+  box(g,M.night,0,2.36,0,.42,.11,.42);
   return g;
 }
 function makeFallbackElf(){
@@ -156,20 +159,16 @@ function makeFallbackElf(){
   box(g,M.green,.72,1.6,0,.3,.73,.3);
   return g;
 }
-function makeGift(lane, elevated = false) {
-  const g=new THREE.Group();
-  const base=[M.red,M.mint,M.darkRed][lane]||M.red;
-  box(g,base,0,.85,0,.89,.89,.89);
-  box(g,M.ribbon,0,.85,.456,.18,.91,.03);
-  box(g,M.ribbon,0,.85,.456,.91,.18,.035);
-  box(g,M.gold,0,1.33,0,.98,.18,.98);
-  const loop=mesh(geo.torus,M.ribbon,-.19,1.53,0,1,g);loop.rotation.y=Math.PI/2;
-  const loop2=mesh(geo.torus,M.ribbon,.19,1.53,0,1,g);loop2.rotation.y=Math.PI/2;
-  const halo=mesh(new THREE.RingGeometry(.65,.76,22),mat('#ffdb77',{emissive:'#e7aa24',emissiveIntensity:.6,transparent:true,opacity:.85}),0,.08,0,1,g);
-  halo.rotation.x=-Math.PI/2;
-  // Raised gift: its glow sits above the barricade rather than inside it.
-  if(elevated)halo.position.y=.48;
-  g.userData.spin=true;return g;
+function makeGift(lane,elevated=false){
+ const g=new THREE.Group();
+ // A sealed delivery parcel, no bow or festive wrapping.
+ box(g,M.wood,0,.85,0,.89,.89,.89);
+ box(g,M.gold,0,1.32,0,.94,.13,.94);
+ box(g,M.ribbon,-.15,1.39,0,.19,.02,.91);
+ box(g,M.ribbon,-.15,.85,.452,.19,.89,.018);
+ box(g,M.pale,.20,.86,.46,.31,.24,.022);
+ const halo=mesh(new THREE.RingGeometry(.65,.76,22),mat('#ffdb77',{emissive:'#e7aa24',emissiveIntensity:.6,transparent:true,opacity:.85}),0,.08,0,1,g);
+ halo.rotation.x=-Math.PI/2;if(elevated)halo.position.y=.48;g.userData.spin=true;return g;
 }
 function makeCrate(){
   const g=new THREE.Group();
@@ -190,12 +189,11 @@ function makeSnowman(){
   return g;
 }
 function makeArch(){
-  const g=new THREE.Group();
-  for(const x of [-.86,.86])box(g,M.red,x,1.46,0,.19,2.92,.35);
-  box(g,M.red,0,2.67,0,1.9,.38,.36);
-  for(let i=-2;i<=2;i++)box(g,M.ribbon,i*.36,2.68,.2,.13,.4,.07);
-  ball(g,M.gold,0,3.04,0,.29);
-  return g;
+ const g=new THREE.Group();
+ for(const x of [-.86,.86])box(g,M.night,x,1.46,0,.19,2.92,.35);
+ box(g,M.wood,0,2.67,0,1.9,.38,.36);
+ for(let i=-2;i<=2;i++)box(g,M.pale,i*.36,2.68,.2,.13,.4,.07);
+ return g;
 }
 function makeVisual(o) {
   const g = o.kind==='gift'?makeGift(o.lane,(o.height||0)>0):o.kind==='crate'?makeCrate():o.kind==='snowman'?makeSnowman():makeArch();
@@ -205,9 +203,9 @@ function clearVisuals(){for(const obj of visuals.values())scene.remove(obj);visu
 function resize(){
   const w=canvas.clientWidth||window.innerWidth,h=canvas.clientHeight||window.innerHeight;
   renderer.setSize(w,h,false);
-  camera.aspect=w/h;camera.fov=w<h?68:53;camera.updateProjectionMatrix();
+  camera.aspect=w/h;camera.fov=w<h?61:53;camera.updateProjectionMatrix();
   camera.position.set(0,w<h?7.2:7.6,w<h?17.2:17.5);
-  camera.lookAt(0,1.3,-20);
+  camera.lookAt(0,.4,-14);
 }
 function getScore(){return currentRun.score.toLocaleString('en-GB');}
 function refreshHUD(){
@@ -407,7 +405,7 @@ function frame(){
     while(accumulator+1e-9>=STEP&&!crashed&&tick<MAX_TICKS){
       accumulator-=STEP;const events=advance(currentRun,STEP);tick++;
       for(const e of events){
-        if(e.type==='gift'){audio.play('gift');if(currentRun.gifts%3===0)showToast('PRESENTS +75');}
+        if(e.type==='gift'){audio.play('gift');if(currentRun.gifts%3===0)showToast('PARCELS +75');}
         if(e.type==='crash'){crashed=true;break;}
       }
     }
@@ -440,7 +438,7 @@ function frame(){
     mixer?.update(dt);
   }
   camera.position.x+=(player.position.x*.46-camera.position.x)*Math.min(1,dt*5);
-  camera.lookAt(camera.position.x*.3,1.25,-20);
+  camera.lookAt(camera.position.x*.3,.4,-14);
   if(running||currentRun.status==='ready'){refreshHUD();lastUi=currentRun.seconds;}
   renderer.render(scene,camera);
 }
@@ -452,7 +450,7 @@ async function boot(){
     startBtn.disabled=!challenge;startBtn.textContent=challenge?'START RUNNING':'WAITING FOR ARCADE';
     parent.postMessage({type:'elf-arcade-ready'},'*');frame();
   }catch(err){
-    console.error('North Pole Dash failed:',err);
+    console.error('Village Dash failed:',err);
     $('fatal').hidden=false;
     startBtn.textContent='GRAPHICS UNAVAILABLE';
   }

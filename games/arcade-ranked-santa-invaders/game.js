@@ -1,4 +1,4 @@
-/* Santa Invaders: GameBox / Workshop Watch Christmas pixel-art family.
+/* Snowball Defence: GameBox / Workshop Watch Christmas pixel-art family.
    Real frames: Admurin Monster Pack 82 + 85, rabbit pack; terrain: Gherwit winter atlas.
    Every gameplay character is loaded from its existing licensed pack, never generated. */
 (()=>{
@@ -8,18 +8,18 @@ const ICE_LINE_Y=H-112, INVADER_W=24,INVADER_H=25;
 // Each wave uses an actual Christmas silhouette, authored on a 9-column
 // pixel grid. Empty cells remain empty: no filler rows or generic swarms.
 const FORMATIONS=[
-  {name:"BAUBLE",rows:["....X....","...XXX...","...X.X...","....X...."]} ,
-  {name:"CANDY CANE",rows:["...XXXX..","..XX..XX.","......XX.",".....XX..",".....XX..",".....XX..",".....XX.."]} ,
-  {name:"CHRISTMAS TREE",rows:["....X....","...XXX...","...XXX...","..XXXXX..",".XXXXXXX.","....X....","....X...."]} ,
-  {name:"STOCKING",rows:["..XXXXX..","..XX.....","..XX.....","..XX.....","..XXXXXX.","..XXXXXXX","...XXXXX."]} ,
+  {name:"DIAMOND",rows:["....X....","...XXX...","...X.X...","....X...."]} ,
+  {name:"HOOK",rows:["...XXXX..","..XX..XX.","......XX.",".....XX..",".....XX..",".....XX..",".....XX.."]} ,
+  {name:"PINE",rows:["....X....","...XXX...","...XXX...","..XXXXX..",".XXXXXXX.","....X....","....X...."]} ,
+  {name:"BOOT",rows:["..XXXXX..","..XX.....","..XX.....","..XX.....","..XXXXXX.","..XXXXXXX","...XXXXX."]} ,
   {name:"SNOWMAN",rows:["...XXX...","..XXXXX..","...XXX...","..XXXXX..",".XXXXXXX.",".XXXXXXX.","..XXXXX.."]} ,
   {name:"STAR",rows:["....X....","...XXX...","XXXXXXXXX",".XXXXXXX.","..XXXXX..","...X.X...","..X...X.."]} ,
-  {name:"PRESENT",rows:["...X.X...","...XXX...","..XXXXX..",".XXXXXXX.",".XX.X.XX.",".XX.X.XX.",".XXXXXXX."]} ,
-  {name:"WREATH",rows:["...XXX...","..X...X..",".X.....X.",".X.....X.",".X.....X.","..X...X..","...XXX..."]} ,
+  {name:"CRATE",rows:["...X.X...","...XXX...","..XXXXX..",".XXXXXXX.",".XX.X.XX.",".XX.X.XX.",".XXXXXXX."]} ,
+  {name:"RING",rows:["...XXX...","..X...X..",".X.....X.",".X.....X.",".X.....X.","..X...X..","...XXX..."]} ,
   {name:"BELL",rows:["....X....","...XXX...","..XXXXX..","..XXXXX..",".XXXXXXX.",".XXXXXXX.","XXXXXXXXX","....X...."]} ,
-  {name:"SANTA HAT",rows:[".....X...","....XX...","...XXX...","..XXXX...","..XXXXX..",".XXXXXXX.","XXXXXXXXX"]} ,
+  {name:"PEAK",rows:[".....X...","....XX...","...XXX...","..XXXX...","..XXXXX..",".XXXXXXX.","XXXXXXXXX"]} ,
   {name:"SNOWFLAKE",rows:["..X.X.X..","...XXX...","XXXXXXXXX","..XXXXX..","XXXXXXXXX","...XXX...","..X.X.X.."]} ,
-  {name:"GINGERBREAD",rows:["...XXX...","...XXX...",".X.XXX.X.","XXXXXXXXX","...XXX...","..XX.XX..","..XX.XX.."]} 
+  {name:"GOLEM",rows:["...XXX...","...XXX...",".X.XXX.X.","XXXXXXXXX","...XXX...","..XX.XX..","..XX.XX.."]} 
 ];
 function formationFor(wave){
   const pattern=FORMATIONS[(wave-1)%FORMATIONS.length];
@@ -49,12 +49,12 @@ const ui={score:$("score"),wave:$("wave"),lives:$("lives"),banner:$("waveBanner"
   endScore:$("endScore"),endBest:$("endBest"),hint:$("controlsHint"),announce:$("announce")};
 const ASSETS={
   ground:"../workshop-watch/assets/vendor/gherwit/winter/Winter-Download/Winter-tiles.png",
-  defenderIdle:"../workshop-watch/assets/vendor/admurin/pack82/Monster%20Pack%2082%20(Event)/Snowmen/Christmas_Snowman_C_Idle.png",
-  defenderMove:"../workshop-watch/assets/vendor/admurin/pack82/Monster%20Pack%2082%20(Event)/Snowmen/Christmas_Snowman_C_Move.png",
-  ginger:"../workshop-watch/assets/vendor/admurin/pack85/Monster%20Pack%2085%20(Event%203)/Spritesheets/Gingerbread/Christmas_Gingerbread_Move.png",
-  slime:"../workshop-watch/assets/vendor/admurin/pack85/Monster%20Pack%2085%20(Event%203)/Spritesheets/Slime/Christmas_Slime_Move.png",
-  devil:"../workshop-watch/assets/vendor/admurin/pack85/Monster%20Pack%2085%20(Event%203)/Spritesheets/Devil/Christmas_Devil_Move.png",
-  boss:"../workshop-watch/assets/vendor/admurin/pack85/Monster%20Pack%2085%20(Event%203)/Spritesheets/Devil/Christmas_Devil_Idle.png",
+  defenderIdle:"../shared/arcade-all-season/neutral-hero.png",
+  defenderMove:"../shared/arcade-all-season/neutral-heroMove.png",
+  ginger:"../shared/arcade-all-season/neutral-ginger.png",
+  slime:"../shared/arcade-all-season/neutral-slime.png",
+  devil:"../shared/arcade-all-season/neutral-devil.png",
+  boss:"../shared/arcade-all-season/neutral-boss.png",
   rabbit:"../workshop-watch/assets/vendor/admurin/rabbits/Monster%20Pack%20(Free)/Spritesheets/Updated%20Rabbit%20Horned/Rabbit_Horned_Move.png"
 };
 const images={},spriteBounds={},clamp=(v,min,max)=>Math.max(min,Math.min(max,v)),rand=(a,b)=>a+Math.random()*(b-a);
@@ -161,7 +161,7 @@ function drawIceLine(target){
 const THEMES=[
  {name:"FROSTED FOREST",sky:"#173d60",horizon:"#84bdd0",mount:"#476d91",snow:"#c5e4ef",ice:"#8ebed5",tree:"#27566b",light:"#ffe4a1"},
  {name:"AURORA NIGHT",sky:"#142344",horizon:"#527f98",mount:"#354f76",snow:"#a9d2e5",ice:"#79a9c9",tree:"#254b66",light:"#9aefcf"},
- {name:"CHRISTMAS EVE",sky:"#553b63",horizon:"#e5afac",mount:"#756a91",snow:"#e5dce8",ice:"#a9bdd8",tree:"#455675",light:"#ffdd93"},
+ {name:"TWILIGHT PASS",sky:"#553b63",horizon:"#e5afac",mount:"#756a91",snow:"#e5dce8",ice:"#a9bdd8",tree:"#455675",light:"#ffdd93"},
  {name:"POLAR DAWN",sky:"#2b5578",horizon:"#e4d3bd",mount:"#7291aa",snow:"#d1e9ef",ice:"#a4c9de",tree:"#35617b",light:"#fff1bd"}
 ];
 function themeFor(wave){return THEMES[Math.floor((wave-1)/3)%THEMES.length]}
@@ -327,13 +327,13 @@ function openPanel(state){
   ui.hint.hidden=state==="over";ui.sound.textContent=soundOn?"SOUND ON":"SOUND OFF";
   ui.secondary.hidden=state==="help"||state==="over";
   if(state==="ready"){
-    ui.title.innerHTML="SANTA <em>INVADERS</em>";
+    ui.title.innerHTML="SNOWBALL <em>DEFENCE</em>";
     ui.text.textContent="Snowman defenders versus a marching monster invasion. Hold the line and save the workshop.";
-    ui.primary.textContent=ready&&challenge?"DEFEND THE WORKSHOP":failed?"RETRY ASSETS":"LOADING CHRISTMAS…";
+    ui.primary.textContent=ready&&challenge?"DEFEND THE WORKSHOP":failed?"RETRY ASSETS":"LOADING THE GAME…";
     ui.primary.disabled=!(ready&&challenge)&&!failed;ui.secondary.textContent="HOW TO PLAY";
   }else if(state==="paused"){
     ui.title.innerHTML="GAME <em>PAUSED</em>";
-    ui.text.textContent="One snowman. A whole army of Christmas monsters.";
+    ui.text.textContent="One snowman. A whole army of winter creatures.";
     ui.primary.textContent="RESUME";ui.primary.disabled=false;ui.secondary.textContent=managed?"HOW TO PLAY":"RESTART RUN";
   }else if(state==="help"){
     ui.title.innerHTML="HOW TO <em>PLAY</em>";
@@ -651,8 +651,8 @@ function draw(){
   ctx.restore();
 }
 function load(){
-  failed=false;ready=false;ui.asset.hidden=false;ui.asset.textContent="Loading Christmas sprites…";
-  ui.primary.disabled=true;ui.primary.textContent="LOADING CHRISTMAS…";
+  failed=false;ready=false;ui.asset.hidden=false;ui.asset.textContent="Loading game sprites…";
+  ui.primary.disabled=true;ui.primary.textContent="LOADING THE GAME…";
   const entries=Object.entries(ASSETS);
   Promise.all(entries.map(([name,url])=>new Promise((resolve,reject)=>{
     const img=new Image();img.decoding="async";
@@ -668,7 +668,7 @@ function load(){
     ready=true;failed=false;ui.asset.hidden=true;renderHeroPreview();openPanel("ready");draw();
   }).catch(error=>{
     failed=true;ready=false;ui.asset.textContent="Asset load failed — retry in menu";
-    console.error("Santa Invaders: required game art did not load",error);
+    console.error("Snowball Defence: required game art did not load",error);
     openPanel("ready");
   });
 }

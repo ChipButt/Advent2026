@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d8edf5">
-<title>Santa Invaders · GameBox</title>
+<title>Snowball Defence · GameBox</title>
 <link id="elfFrostTheme" rel="stylesheet" href="../../assets/elflympics-ui/frost-w4.css?v=7">
 <link rel="stylesheet" href="../santa-invaders/style.css?v=event5-responsive-6">
-<style>.hud>a,#menuButton,.homeLink{visibility:hidden!important}</style><link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=8-world-first"><script defer src="../shared/arcade-ranked-ui.js?v=2"></script><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=1"><script defer src="../shared/arcade-gesture-coach.js?v=1"></script><script src="../shared/arcade-auto-start.js?v=1"></script></head>
+<style>.hud>a,#menuButton,.homeLink{visibility:hidden!important}</style><link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=9-all-season-hud"><script defer src="../shared/arcade-ranked-ui.js?v=2"></script><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=1"><script defer src="../shared/arcade-gesture-coach.js?v=1"></script><script src="../shared/arcade-auto-start.js?v=1"></script></head>
 <body class="elf-frost-ui">
-<main class="arcade" aria-label="Santa Invaders Christmas arcade">
+<main class="arcade" aria-label="Snowball Defence Arcade game">
   <div class="gameFrame">
     <header class="hud">
       <a class="iconButton" href="../" aria-label="Back to GameBox"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/home.png" alt=""></a>
@@ -20,9 +20,9 @@
     </header>
 
     <section class="playfield" aria-label="Arcade playfield">
-      <canvas id="game" width="360" height="568" aria-label="Move the snowman defender left and right. Fire snowballs at approaching Christmas monsters."></canvas>
+      <canvas id="game" width="360" height="568" aria-label="Move the snowman defender left and right. Fire snowballs at approaching winter creatures."></canvas>
       <div class="waveBanner" id="waveBanner" aria-live="polite"></div>
-      <p id="assetStatus" class="assetStatus" aria-live="polite">Loading Christmas sprites…</p>
+      <p id="assetStatus" class="assetStatus" aria-live="polite">Loading game sprites…</p>
     </section>
 
     <nav class="controls" aria-label="Game controls">
@@ -35,10 +35,10 @@
       <section class="menuCard">
         <div class="heroScene" aria-hidden="true"><canvas id="heroCanvas" width="312" height="112"></canvas></div>
         <p class="eyebrow">NORTH POLE ARCADE</p>
-        <h1 id="overlayTitle">SANTA <em>INVADERS</em></h1>
+        <h1 id="overlayTitle">SNOWBALL <em>DEFENCE</em></h1>
         <p id="overlayText" class="tagline">Defend the ice line against growing waves. Each Arcade run lasts up to 160 seconds.</p>
         <div class="resultStrip" id="resultStrip" hidden><div>YOUR SCORE<strong id="endScore">0</strong></div><div>BEST<strong id="endBest">0</strong></div></div>
-        <button type="button" id="primaryButton" class="kenneyButton primary" disabled>LOADING CHRISTMAS…</button>
+        <button type="button" id="primaryButton" class="kenneyButton primary" disabled>LOADING GAME…</button>
         <button type="button" id="secondaryButton" class="kenneyButton secondary">HOW TO PLAY</button>
         <button type="button" id="soundButton" class="kenneyButton secondary soundButton">SOUND ON</button>
         <p id="controlsHint" class="controlHint">← → / A D to move · SPACE to throw<br>On phones: hold the arrows and FIRE</p>

@@ -4,20 +4,20 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#153b4b">
-<title>North Pole Dash · GameBox</title>
+<title>Village Dash · GameBox</title>
 <link rel="stylesheet" href="../christmas-dash/style.css?v=7">
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/"}}
 </script>
-<link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=8-world-first"><script defer src="../shared/arcade-ranked-ui.js?v=2"></script><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=1"><script defer src="../shared/arcade-gesture-coach.js?v=1"></script><script src="../shared/arcade-auto-start.js?v=1"></script></head>
+<link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=9-all-season-hud"><script defer src="../shared/arcade-ranked-ui.js?v=2"></script><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=1"><script defer src="../shared/arcade-gesture-coach.js?v=1"></script><script src="../shared/arcade-auto-start.js?v=1"></script></head>
 <body>
 <main class="game" id="game">
- <canvas id="world" aria-label="Three lane Christmas endless runner"></canvas>
+ <canvas id="world" aria-label="Three lane village endless runner"></canvas>
  <div class="vignette" aria-hidden="true"></div>
  <header class="hud">
   <a class="home" href="#" aria-label="Return to Arcade" hidden><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/home.png" alt=""></a>
   <div class="hudscore"><small>SCORE</small><strong id="score">0</strong></div>
-  <div class="hudgifts"><img src="../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_red.png" alt=""><strong id="gifts">0</strong></div>
+  <div class="hudgifts"><img src="../shared/arcade-all-season/parcel.svg" alt=""><strong id="gifts">0</strong></div>
   <div class="huddistance"><small>DISTANCE</small><strong class="distanceNumber"><span id="distance">0</span><i>m</i></strong></div>
   <button class="home" id="pauseBtn" type="button" aria-label="Pause"><span class="pauseGlyph"></span></button>
  </header>
@@ -26,14 +26,14 @@
   <button type="button" class="jumpControl" data-action="jump" aria-label="Jump"><span class="controlLabel">JUMP</span></button>
   <button type="button" class="duckControl" data-action="slide" aria-label="Duck"><span class="controlLabel">DUCK</span></button>
  </div>
- <section class="overlay shown" id="startOverlay" aria-label="Start North Pole Dash">
+ <section class="overlay shown" id="startOverlay" aria-label="Start Village Dash">
   <div class="menu">
-   <div class="kicker"><span class="star">✦</span> GAMEBOX CHRISTMAS <span class="star">✦</span></div>
-   <div class="titleArt" aria-hidden="true"><div class="miniTree treeL"></div><img class="titleGift giftL" src="../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_green.png" alt=""><img class="titleGift giftR" src="../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_red.png" alt=""><div class="miniTree treeR"></div></div>
-   <h1>NORTH POLE<br><em>DASH</em></h1>
-   <p class="lead">Sprint through Santa's village. Dodge the festive chaos. Grab every present.</p>
+   <div class="kicker"><span class="star">✦</span> ELFINGTON ARCADE <span class="star">✦</span></div>
+   <div class="titleArt" aria-hidden="true"><div class="miniTree treeL"></div><img class="titleGift giftL" src="../shared/arcade-all-season/parcel.svg" alt=""><img class="titleGift giftR" src="../shared/arcade-all-season/parcel.svg" alt=""><div class="miniTree treeR"></div></div>
+   <h1>VILLAGE<br><em>DASH</em></h1>
+   <p class="lead">Race through the village. Dodge obstacles and collect parcels.</p>
    <div class="howto"><span><b>← →</b> SWIPE</span><span><b>JUMP</b> TAP</span><span><b>DUCK</b> HOLD</span></div>
-   <button class="primary" id="startBtn" type="button" disabled>PREPARING THE NORTH POLE…</button>
+   <button class="primary" id="startBtn" type="button" disabled>PREPARING VILLAGE DASH…</button>
    <div class="smallprint">SWIPE LEFT/RIGHT TO STEER · TAP JUMP · HOLD DUCK</div>
    <p class="bestline">PERSONAL BEST <strong id="startBest">0</strong></p>
   </div>
@@ -43,7 +43,7 @@
    <div class="kicker">RUN COMPLETE</div>
    <h2>SNOWED<br><em>UNDER!</em></h2>
    <div class="finalScore" id="finalScore">0</div>
-   <div class="resultStats"><span><small>METRES</small><b id="finalDistance">0</b></span><span><small>PRESENTS</small><b id="finalGifts">0</b></span><span><small>BEST</small><b id="finalBest">0</b></span></div>
+   <div class="resultStats"><span><small>METRES</small><b id="finalDistance">0</b></span><span><small>PARCELS</small><b id="finalGifts">0</b></span><span><small>BEST</small><b id="finalBest">0</b></span></div>
    <p id="newRecord" class="record"></p>
    <button class="primary" id="retryBtn" type="button" hidden>RUN AGAIN</button>
    
@@ -51,7 +51,7 @@
  </section>
  <section class="overlay" id="pauseOverlay" aria-label="Pause menu">
   <div class="menu compact">
-   <div class="kicker">NORTH POLE DASH</div><h2>PAUSED</h2>
+   <div class="kicker">VILLAGE DASH</div><h2>PAUSED</h2>
    <button class="primary" id="resumeBtn" type="button">RESUME RUN</button>
    <button class="secondary" id="soundBtn" type="button">SOUND: ON</button>
    <button class="secondary" id="restartBtn" type="button" hidden>START OVER</button>

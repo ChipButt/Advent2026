@@ -1031,3 +1031,32 @@ html[data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui][data-elf-a
   background:#18384de0!important;border-color:#fff!important;
  }
 }
+
+/* All-season gameplay HUD: high-contrast text on the actual world, no
+   website dashboard tiles. Only genuine interactive controls retain outlines. */
+html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui][data-elf-arcade-ui] body [data-ea-hud],
+html[data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui][data-elf-arcade-ui] body header.hud:not([aria-hidden=true]){
+ background:none!important;border:0!important;box-shadow:none!important;padding:0!important;gap:5px 12px!important;
+}
+html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui][data-elf-arcade-ui] body [data-ea-hud] [data-ea-stat][data-ea-stat],
+html[data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui][data-elf-arcade-ui] body header.hud .stat{
+ background:none!important;border:0!important;box-shadow:none!important;padding:1px 0!important;
+}
+html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui][data-elf-arcade-ui] body [data-ea-hud] [data-ea-stat] :is(small,strong,b,.hudStat>span:not([id])),
+html[data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui][data-elf-arcade-ui] body header.hud .stat :is(small,b),
+html[data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui][data-elf-arcade-ui] body header.hud .stat.heart::before{
+ color:#fff!important;text-shadow:0 1px 2px #10232c,0 0 4px #10232c,0 0 6px #10232c!important;-webkit-text-stroke:.24px #1e3946!important;
+}
+html[data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui][data-elf-arcade-ui] body header.hud .stat.heart b{color:#ff9991!important}
+html[data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui][data-elf-arcade-ui] body #carryBadge:not([hidden]){
+ background:none!important;border:0!important;box-shadow:none!important;top:116px!important;padding:1px 0!important;
+}
+html[data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui][data-elf-arcade-ui] body #carryBadge :is(small,strong),
+html[data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui][data-elf-arcade-ui] body #villageStaminaHud{
+ color:#fff!important;text-shadow:0 1px 2px #10232c,0 0 5px #10232c!important;
+}
+html[data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui][data-elf-arcade-ui] body #villageStaminaHud{
+ background:none!important;border:0!important;box-shadow:none!important;padding:3px!important;
+}
+html[data-elf-arcade-ui="christmas-village-hunt"] .map-title,html[data-elf-arcade-ui="christmas-village-hunt"] .map-key{color:#fff!important;text-shadow:0 1px 2px #10232c,0 0 4px #10232c!important}
+@media(min-width:650px){html[data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui][data-elf-arcade-ui] body #carryBadge:not([hidden]){top:52px!important}}

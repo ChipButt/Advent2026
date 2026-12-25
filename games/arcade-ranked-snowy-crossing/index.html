@@ -38,7 +38,7 @@ canvas{display:block;grid-row:1;width:100%;height:100%;min-height:0;min-width:0;
 .title em{font-style:normal;color:#c6f3ff}
 .panel p{margin:2px 0;font-size:13px;line-height:1.45;color:#d8f1fa;font-weight:700}
 .logoArt{position:relative;width:130px;height:86px;overflow:hidden;border:3px solid #a8e1f5;border-bottom:6px solid #366a86;border-radius:12px;background:#b2d9e7 url('../workshop-watch/assets/vendor/gherwit/winter/Winter-Download/Winter-tiles.png') -288px -24px / 336px 288px no-repeat;image-rendering:pixelated}
-.logoSnow{position:absolute;bottom:3px;left:10px;width:48px;height:52px;background:url('../workshop-watch/assets/vendor/admurin/pack82/Monster%20Pack%2082%20(Event)/Snowmen/Christmas_Snowman_C_Idle.png') -74px -75px no-repeat;image-rendering:pixelated}
+.logoSnow{position:absolute;bottom:3px;left:10px;width:48px;height:52px;background:url('../shared/arcade-all-season/neutral-hero.png') -74px -75px no-repeat;image-rendering:pixelated}
 .logoGift{position:absolute;right:9px;bottom:10px;width:34px;height:34px;object-fit:contain;image-rendering:pixelated}
 .action{width:100%;min-height:51px;padding:10px 15px;border:2px solid #fff6d0;border-bottom:6px solid #d48e26;border-radius:14px;color:#17384c;background:linear-gradient(#ffecaa,#ffbf57);font-size:17px;font-weight:1000;text-shadow:0 1px #fff7e4;letter-spacing:.5px;box-shadow:0 4px 0 #102b3f}
 .action:active{transform:translateY(3px);border-bottom-width:3px}
@@ -83,14 +83,14 @@ canvas{display:block;grid-row:1;width:100%;height:100%;min-height:0;min-width:0;
 
 
 </style>
-<style>#game{object-fit:contain;background:#dbeef4}#hud>a,#pause{visibility:hidden!important}#again,#overOverlay a{display:none!important}</style><link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=8-world-first"><script defer src="../shared/arcade-ranked-ui.js?v=2"></script><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=1"><script defer src="../shared/arcade-gesture-coach.js?v=1"></script><script src="../shared/arcade-auto-start.js?v=1"></script></head>
+<style>#game{object-fit:contain;background:#dbeef4}#hud>a,#pause{visibility:hidden!important}#again,#overOverlay a{display:none!important}</style><link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=9-all-season-hud"><script defer src="../shared/arcade-ranked-ui.js?v=2"></script><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=1"><script defer src="../shared/arcade-gesture-coach.js?v=1"></script><script src="../shared/arcade-auto-start.js?v=1"></script></head>
 <body>
 <main id="shell" aria-label="Snowy Crossing">
 <canvas id="game" width="224" height="448" role="img" aria-label="Snowy Crossing game world. Hop left, right or forward. Stay ahead of the snowstorm."></canvas>
 <header id="hud">
 <a href="../" class="hudIcon" aria-label="Back to GameBox"><img alt="" src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/home.png"></a>
 <div class="hudStat"><small>STEPS</small><strong id="distance">0</strong></div>
-<div class="hudStat gold"><small>PRESENTS</small><strong id="presents">0</strong></div>
+<div class="hudStat gold"><small>PARCELS</small><strong id="presents">0</strong></div>
 <div class="hudStat"><small>BEST</small><strong id="best">0</strong></div>
 <button type="button" class="hudIcon" id="pause" aria-label="Pause or menu"><img alt="" src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/gear.png"></button>
 </header>
@@ -105,9 +105,9 @@ canvas{display:block;grid-row:1;width:100%;height:100%;min-height:0;min-width:0;
 </div>
 <section class="overlay show" id="startOverlay" aria-label="Start Snowy Crossing">
 <div class="panel">
-<div class="logoArt" aria-hidden="true"><span class="logoSnow"></span><img class="logoGift" src="../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_red.png" alt=""></div>
+<div class="logoArt" aria-hidden="true"><span class="logoSnow"></span><img class="logoGift" src="../shared/arcade-all-season/parcel.svg" alt=""></div>
 <p class="kicker">CHIP IN · GAMEBOX</p><h1 class="title">SNOWY<br><em>CROSSING</em></h1>
-<p>Cross six festive regions. Dodge creatures, ride drifting ice, watch for the Christmas Express and rolling snowballs, and collect presents.</p>
+<p>Cross six snowy regions. Dodge creatures, ride drifting ice, watch for the Village Express and rolling snowballs, and collect parcels.</p>
 <button type="button" id="start" class="action" disabled>LOADING WINTER…</button>
 <div id="loadState">Gathering game artwork…</div><div class="statsLine">BEST RUN <b id="startBest">0</b></div>
 <div class="helpMini"><span class="helpArrow">◀</span><span>LEFT · FORWARD · RIGHT<br>KEEP MOVING</span><span class="helpArrow">▶</span></div>
@@ -119,12 +119,12 @@ canvas{display:block;grid-row:1;width:100%;height:100%;min-height:0;min-width:0;
 <button type="button" id="resume" class="action">RESUME RUN</button>
 <button type="button" id="restart" class="action alt">RESTART RUN</button>
 <button type="button" id="sound" class="action dark">SOUND: ON</button>
-<p id="rules"><strong>CONTROLS</strong> — Use the left, forward and right arrows, or swipe left, up or right.<br><strong>SNOW</strong> — Safe, but avoid creatures.<br><strong>ICY WATER</strong> — The entire visible top of each moving floe is safe.<br><strong>PRESENTS</strong> — Worth 15 bonus points.<br><strong>EXPRESS</strong> — Flashing red tracks warn of the approaching train.<br><strong>SNOWBALLS</strong> — Dodge the rolling snowballs.<br><strong>SNOWSTORM</strong> — The crossing scrolls continuously. Keep hopping forward before the snowstorm catches you.</p>
+<p id="rules"><strong>CONTROLS</strong> — Use the left, forward and right arrows, or swipe left, up or right.<br><strong>SNOW</strong> — Safe, but avoid creatures.<br><strong>ICY WATER</strong> — The entire visible top of each moving floe is safe.<br><strong>PARCELS</strong> — Worth 15 bonus points.<br><strong>EXPRESS</strong> — Flashing red tracks warn of the approaching train.<br><strong>SNOWBALLS</strong> — Dodge the rolling snowballs.<br><strong>SNOWSTORM</strong> — The crossing scrolls continuously. Keep hopping forward before the snowstorm catches you.</p>
 <a href="../" class="action dark" style="text-decoration:none;display:grid;place-items:center">BACK TO GAMEBOX</a></div>
 </section>
 <section class="overlay" id="overOverlay" aria-label="Game over" aria-hidden="true">
 <div class="panel"><p class="kicker" id="overKicker">RUN OVER</p><h2 class="title">SNOWED<br><em>OUT!</em></h2><div class="resultNum" id="total">0</div>
-<div class="statsLine">DISTANCE <b id="endSteps">0</b> · PRESENTS <b id="endPresents">0</b> · BEST <b id="endBest">0</b></div>
+<div class="statsLine">DISTANCE <b id="endSteps">0</b> · PARCELS <b id="endPresents">0</b> · BEST <b id="endBest">0</b></div>
 <p id="overReason">A frosty finish!</p><button type="button" id="again" class="action">TRY AGAIN</button>
 <a href="../" class="action dark" style="text-decoration:none;display:grid;place-items:center">GAMEBOX</a></div>
 </section>
@@ -149,14 +149,14 @@ fitCanvas();if(typeof ResizeObserver!=='undefined')new ResizeObserver(fitCanvas)
 const $=id=>document.getElementById(id);
 const ASSET={
  winter:'../workshop-watch/assets/vendor/gherwit/winter/Winter-Download/Winter-tiles.png',
- hero:'../workshop-watch/assets/vendor/admurin/pack82/Monster%20Pack%2082%20(Event)/Snowmen/Christmas_Snowman_C_Idle.png',
- heroMove:'../workshop-watch/assets/vendor/admurin/pack82/Monster%20Pack%2082%20(Event)/Snowmen/Christmas_Snowman_C_Move.png',
- ginger:'../workshop-watch/assets/vendor/admurin/pack85/Monster%20Pack%2085%20(Event%203)/Spritesheets/Gingerbread/Christmas_Gingerbread_Move.png',
- slime:'../workshop-watch/assets/vendor/admurin/pack85/Monster%20Pack%2085%20(Event%203)/Spritesheets/Slime/Christmas_Slime_Move.png',
- devil:'../workshop-watch/assets/vendor/admurin/pack85/Monster%20Pack%2085%20(Event%203)/Spritesheets/Devil/Christmas_Devil_Move.png',
- giftR:'../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_red.png',
- giftG:'../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_green.png',
- giftB:'../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_blue.png'
+ hero:'../shared/arcade-all-season/neutral-hero.png',
+ heroMove:'../shared/arcade-all-season/neutral-heroMove.png',
+ ginger:'../shared/arcade-all-season/neutral-ginger.png',
+ slime:'../shared/arcade-all-season/neutral-slime.png',
+ devil:'../shared/arcade-all-season/neutral-devil.png',
+ giftR:'../shared/arcade-all-season/parcel.svg',
+ giftG:'../shared/arcade-all-season/parcel.svg',
+ giftB:'../shared/arcade-all-season/parcel.svg'
 };
 const imgs={},key='gb-snowy-crossing-best-v1',soundKey='gb-snowy-crossing-sound-v1';
 let best=0,sound=true;
@@ -200,9 +200,9 @@ function valueNoise(a,b){let n=(Math.imul(a+37,374761393)^Math.imul(b+11,6682652
 const ZONE_LENGTH=18;
 const ZONES=[
  {name:'Frostwood Forest',snow:['#e6f4f9','#f5fbff','#d8eaf3'],track:['#9dbbc9','#c6d9e0','#b1cbd6','#94b6c7'],water:['#28688e','#489db9','#27799f','#195c83'],accent:'#327a72',pattern:'SSSSPSRSPSRSPSR SPS'.replace(/ /g,'')},
- {name:'Christmas Village',snow:['#f7e9d9','#fff7ed','#e9d6c6'],track:['#9c8584','#dac0b0','#c3a59c','#9c8584'],water:['#346b88','#66a7ba','#367e9d','#235a7c'],accent:'#a74445',pattern:'SSPSRS PSES RSP SRSPS'.replace(/ /g,'')},
+ {name:'Market Village',snow:['#f7e9d9','#fff7ed','#e9d6c6'],track:['#9c8584','#dac0b0','#c3a59c','#9c8584'],water:['#346b88','#66a7ba','#367e9d','#235a7c'],accent:'#a74445',pattern:'SSPSRS PSES RSP SRSPS'.replace(/ /g,'')},
  {name:'Frozen Lake',snow:['#c9e4f3','#effbff','#b7d9eb'],track:['#84adc5','#b5d9e9','#a2cadf','#789db9'],water:['#184c80','#419fc8','#226caa','#154576'],accent:'#408abc',pattern:'SSRSRPSRSRSPSRSRPS'},
- {name:'Candy Cane Canyon',snow:['#f5dce3','#fff1f5','#eac8d8'],track:['#ad778e','#e5afbf','#cf95ac','#9c7087'],water:['#604879','#a47ba9','#786199','#493f70'],accent:'#bd4165',pattern:'SSBSPRSBSERSPSBRS S'.replace(/ /g,'')},
+ {name:'Rose Quartz Canyon',snow:['#f5dce3','#fff1f5','#eac8d8'],track:['#ad778e','#e5afbf','#cf95ac','#9c7087'],water:['#604879','#a47ba9','#786199','#493f70'],accent:'#bd4165',pattern:'SSBSPRSBSERSPSBRS S'.replace(/ /g,'')},
  {name:'Avalanche Pass',snow:['#b9cadb','#e2eaf4','#91acc5'],track:['#76899f','#c0ccda','#9aaec4','#647c99'],water:['#1b4b6e','#367e9b','#2a6488','#143d61'],accent:'#576b9a',pattern:'SSBSRBSBSESRSBRSBS'},
  {name:'Northern Lights',snow:['#a9d6d8','#e2f7ee','#8bbbc9'],track:['#517b93','#99b9c8','#719caf','#426e89'],water:['#164666','#2f8c91','#25648b','#142c56'],accent:'#3b968d',pattern:'SSPSRBS E S R S B S E S R B S'.replace(/ /g,'')}
 ];
@@ -368,8 +368,8 @@ function tick(dt){
     if(player.x+(player.floater||0)<-.3||player.x+(player.floater||0)>COLS-.7){death('The drifting ice carried you away.','water');return}
    }
   }else{player.floater=0}
-  if(lane&&lane.type==='parade'&&hitMonster(lane)){death(lane.objects[0]?.kind==='snowball'?'A rolling snowball knocked you out!':'A Christmas creature caught you!');return}
-  if(lane&&lane.type==='express'&&hitExpress(lane)){death('The Christmas Express caught you!');return}
+  if(lane&&lane.type==='parade'&&hitMonster(lane)){death(lane.objects[0]?.kind==='snowball'?'A rolling snowball knocked you out!':'A winter creature caught you!');return}
+  if(lane&&lane.type==='express'&&hitExpress(lane)){death('The Village Express caught you!');return}
  }
  // Continuous treadmill: the camera advances even if the player waits or moves sideways.
  // A short opening grace period lets players get their bearings.
@@ -404,8 +404,8 @@ function onLanding(){
  // Floe drift stops immediately when the character reaches dry ground.
  if(lane.type!=='river')player.floater=0;
  if(lane.type==='river'&&!platformAt(lane,(player.x+(player.floater||0)+.5)*T)){death('You missed the moving ice!','water');return}
- if(lane.type==='parade'&&hitMonster(lane)){death(lane.objects[0]?.kind==='snowball'?'A rolling snowball knocked you out!':'You bumped into a Christmas creature!');return}
- if(lane.type==='express'&&hitExpress(lane)){death('The Christmas Express caught you!');return}
+ if(lane.type==='parade'&&hitMonster(lane)){death(lane.objects[0]?.kind==='snowball'?'A rolling snowball knocked you out!':'You bumped into a winter creature!');return}
+ if(lane.type==='express'&&hitExpress(lane)){death('The Village Express caught you!');return}
  if(lane.type==='snow'&&lane.gift===player.x){
   lane.gift=-1;collect++;updateHud();blip(860,.13,'sine',.035);buzz(12);toast('+15 PRESENT!');
   for(let i=0;i<13;i++)particles.push({x:(player.x+.5)*T,y:worldY(player.row)+T/2,life:.3+Math.random()*.3,vx:(Math.random()-.5)*90,vy:-Math.random()*90});
@@ -450,15 +450,14 @@ function drawTree(x,y){
  }
 }
 function drawPresent(cx,cy,r){
- const y=cy+Math.sin(worldTime*3+r)*1.6,colors=[['#c83951','#8c243d','#f56b78'],['#2b9677','#1c665a','#64ceb1'],['#3478b6','#244d90','#71b7e5']][r%3];
+ const y=cy+Math.sin(worldTime*3+r)*1.6;
  ellipse(cx,cy+10,10,3,'#729bb14d');
  const grad=ctx.createRadialGradient(cx,y,1,cx,y,15);grad.addColorStop(0,'#fff8a16b');grad.addColorStop(1,'#fff8a100');ctx.fillStyle=grad;ctx.fillRect(cx-15,y-15,30,30);
- poly([[cx-9,y-5],[cx+7,y-5],[cx+7,y+8],[cx-9,y+8]],colors[0]);
- poly([[cx+7,y-5],[cx+11,y-8],[cx+11,y+5],[cx+7,y+8]],colors[1]);
- poly([[cx-9,y-5],[cx-5,y-8],[cx+11,y-8],[cx+7,y-5]],colors[2]);
- ctx.fillStyle='#ffe19a';ctx.fillRect(cx-3,y-5,4,13);ctx.fillRect(cx-9,y,16,2);
- poly([[cx+7,y],[cx+11,y-3],[cx+11,y-1],[cx+7,y+2]],'#d7a753');
- ctx.strokeStyle='#ffdc7f';ctx.lineWidth=1.8;ctx.beginPath();ctx.moveTo(cx-1,y-7);ctx.bezierCurveTo(cx-12,y-8,cx-7,y-16,cx-1,y-7);ctx.bezierCurveTo(cx+6,y-16,cx+11,y-8,cx-1,y-7);ctx.stroke();ellipse(cx-1,y-7,2,1.5,'#fff2b9');
+ poly([[cx-10,y-5],[cx+6,y-5],[cx+6,y+8],[cx-10,y+8]],'#c59968');
+ poly([[cx+6,y-5],[cx+11,y-9],[cx+11,y+4],[cx+6,y+8]],'#8a5d3a');
+ poly([[cx-10,y-5],[cx-5,y-9],[cx+11,y-9],[cx+6,y-5]],'#e6b781');
+ poly([[cx-3,y-9],[cx+1,y-9],[cx+7,y-5],[cx+3,y-5]],'#f3e0b6');
+ ctx.fillStyle='#f1ead1';ctx.fillRect(cx-7,y-2,8,6);ctx.fillStyle='#7b8a84';ctx.fillRect(cx-6,y,5,1);ctx.fillRect(cx-6,y+2,4,1);
 }
 function drawFloe(left,right,y){
  const width=right-left;
@@ -485,13 +484,14 @@ function drawHut(x,y){
  poly([[cx-17,b-20],[cx,b-37],[cx+17,b-20]],'#7b4145');
  poly([[cx-18,b-22],[cx,b-39],[cx+18,b-22],[cx+8,b-24],[cx,b-34],[cx-8,b-24]],'#fff9ee');
  ctx.fillStyle='#865048';ctx.fillRect(cx+7,b-36,5,9);ctx.fillStyle='#fff9ee';ctx.fillRect(cx+6,b-37,7,2);
- for(let i=0;i<5;i++)ellipse(cx-10+i*5,b-20,1.5,1.5,i%2?'#e55b63':'#ffe6a1');
+
 }
 function drawCandy(x,y){
- const cx=x+T/2,b=y+25;ellipse(cx+3,b,10,4,'#9d708459');
- ctx.save();ctx.lineCap='round';ctx.lineWidth=7;ctx.strokeStyle='#fff5f0';
- const cane=()=>{ctx.beginPath();ctx.moveTo(cx-4,b-1);ctx.lineTo(cx-4,b-23);ctx.arc(cx+3,b-23,7,Math.PI,0);ctx.lineTo(cx+10,b-18)};
- cane();ctx.stroke();ctx.strokeStyle='#cc4568';ctx.lineWidth=7;ctx.setLineDash([4,5]);cane();ctx.stroke();ctx.restore();
+ const cx=x+T/2,b=y+25;ellipse(cx+3,b,10,4,'#926b8459');
+ poly([[cx-11,b],[cx-6,b-23],[cx+2,b-32],[cx+12,b-13],[cx+8,b]],'#c487ad');
+ poly([[cx-6,b-23],[cx+2,b-32],[cx+5,b-7],[cx-1,b]],'#f2bed6');
+ poly([[cx+2,b-32],[cx+12,b-13],[cx+8,b],[cx+5,b-7]],'#9c618e');
+ poly([[cx-12,b],[cx-8,b-18],[cx-3,b-9],[cx-2,b]],'#d99fc3');
 }
 function drawCrystal(x,y,mountain){
  const cx=x+T/2,b=y+24;ellipse(cx+2,b,13,5,'#415d8b4d');
