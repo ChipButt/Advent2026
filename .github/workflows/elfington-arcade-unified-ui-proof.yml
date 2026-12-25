@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        view: [phone, desktop, small]
+        view: [phone, desktop, small, landscape]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

@@ -22,8 +22,8 @@ function decorateRenderedJoystick(){
  if(game!=="christmas-village-hunt")return;
  const pad=document.getElementById("joystick"),knob=document.getElementById("knob");if(!pad||!knob||pad.querySelector(".ea-joystick-shaft"))return;
  const stem=document.createElement("span");stem.className="ea-joystick-shaft";stem.setAttribute("aria-hidden","true");pad.insertBefore(stem,knob);
- const sync=()=>{const m=knob.style.transform.match(/translate\(\s*([-+.\d]+)px\s*,\s*([-+.\d]+)px\s*\)/);const x=m?Number(m[1]):0,y=(m?Number(m[2]):0)-34;const length=Math.max(6,Math.hypot(x,y));stem.style.height=length.toFixed(2)+"px";stem.style.transform="translateX(-50%) rotate("+Math.atan2(-x,y)*180/Math.PI+"deg)";};
- sync();new MutationObserver(sync).observe(knob,{attributes:true,attributeFilter:["style"]});
+ const sync=()=>{const m=knob.style.transform.match(/translate\(\s*([-+.\d]+)px\s*,\s*([-+.\d]+)px\s*\)/);const rise=parseFloat(getComputedStyle(pad).getPropertyValue("--ea-joy-rise"))||40;const x=m?Number(m[1]):0,y=(m?Number(m[2]):0)-rise;const length=Math.max(6,Math.hypot(x,y));stem.style.height=length.toFixed(2)+"px";stem.style.transform="translateX(-50%) rotate("+Math.atan2(-x,y)*180/Math.PI+"deg)";};
+ sync();new MutationObserver(sync).observe(knob,{attributes:true,attributeFilter:["style"]});window.addEventListener("resize",sync,{passive:true});
 }
 function decorateKeys(){
  decorateRenderedJoystick();
@@ -57,6 +57,9 @@ const roles={primary:1,secondary:1,danger:1,move:1,action:1,icon:1};
 function activate(){const conf=map[game];if(!conf)return;document.documentElement.dataset.elfArcadeUi=game;
  for(const [role,selectors] of Object.entries(conf))for(const selector of selectors)document.querySelectorAll(selector).forEach(el=>{if(roles[role])el.dataset.eaControl=role;else if(role==="hide")el.setAttribute("data-ea-hidden","");else if(role==="featured")el.dataset.eaStat="featured";else if(role==="stat")el.dataset.eaStat="";else el.setAttribute("data-ea-"+role,"")});
  decorateKeys();
+ // Existing 3D renderers measure actual canvas.clientHeight/Width. Recalculate
+ // projection once after the reserved deck changes that real viewport.
+ if(game==="christmas-dash"||game==="christmas-village-hunt")requestAnimationFrame(()=>window.dispatchEvent(new Event("resize")));
 }
 function start(){if(new URLSearchParams(location.search).get("arcade")==="ranked")activate();}
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
