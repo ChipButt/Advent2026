@@ -148,8 +148,8 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView .arcade-construction-a
  html.elfington-world body.elf-w3.elf-frost-ui #elfAvatarDialog.workshop-avatar-cottage>.workshop-avatar-hero,
  html.elfington-world.cottage-home .app>.titlebar,html.elfington-world.cottage-arena .app>.titlebar{--elf-hero-art:url("./hero-cottage-wide.svg")}
  html.elfington-world body.elf-w3.elf-frost-ui #eventsView>.page-banner{--elf-hero-art:url("./hero-arcade-wide.svg")}
- html.elfington-world body.elf-w3.elf-frost-ui :is(#standingsView,#awardsView)>.page-banner{--elf-hero-art:url("./hero-standings-wide.svg")}
- html.elfington-world body.elf-w3.elf-frost-ui #profileView>.page-banner{--elf-hero-art:url("./hero-profile-wide.svg")}
+ html.elfington-world body.elf-w3.elf-frost-ui :is(#standingsView,#awardsView)>.page-banner{--elf-hero-art:url("./hero-standings-wide.svg?v=2-award-banners")}
+ html.elfington-world body.elf-w3.elf-frost-ui #profileView>.page-banner{--elf-hero-art:url("./hero-profile-wide.svg?v=2-cheval")}
  html.elfington-world .app .village-hero[data-hero="map"],html.elfington-world .app .village-hero[data-hero="accommodation"]{--elf-hero-art:url("./hero-village-wide.svg")}
  html.elfington-world .app .village-hero[data-hero="shop"]{--elf-hero-art:url("./hero-store-wide.svg")}
  html.elfington-world .app .village-hero:is([data-hero="adoption"],[data-hero="companion"]){--elf-hero-art:url("./hero-adoption-wide.svg")}
