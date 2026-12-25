@@ -67,6 +67,10 @@ const chosen=process.env.ARCADE_AUDIT_GAMES?process.env.ARCADE_AUDIT_GAMES.split
  },id);
  if(!coarse){assert.equal(layout.fine,true);assert.ok(layout.legend.visible&&layout.labels.includes("←")&&layout.labels.includes("→"),JSON.stringify(layout));assert.ok(layout.controls.every(c=>!c.visible),JSON.stringify(layout));assert.equal(layout.focus,id==="christmas-dash"||id==="christmas-village-hunt"?"world":"game",JSON.stringify(layout));}
  else{assert.equal(layout.fine,false);assert.ok(!layout.legend.visible,JSON.stringify(layout));assert.ok(layout.controls.every(c=>c.visible&&c.w>=(portraitTouch?54:52)-.1&&c.h>=(portraitTouch?54:52)-.1&&c.hit),JSON.stringify(layout));if(id==="christmas-village-hunt"){const j=layout.controls.find(x=>x.kind==="joystick");assert.ok(j.w>=(portraitTouch?110:84)&&j.h>=(portraitTouch?110:84),JSON.stringify(layout));}assert.ok(layout.overlap<=2,JSON.stringify(layout));assert.ok(layout.deckPct<=(portraitTouch?(w===320?28:22):34),JSON.stringify(layout));assert.ok(layout.playPct>=52,JSON.stringify(layout));}
+ if(id==="christmas-village-hunt"){
+ const meter=await f.evaluate(()=>{const e=document.querySelector("#villageStaminaHud"),r=e.getBoundingClientRect(),canvas=document.querySelector("#world").getBoundingClientRect(),deck=document.querySelector(".controls").getBoundingClientRect();return {hidden:e.hidden,label:e.textContent.trim(),value:document.querySelector("#staminaValue").textContent,fill:document.querySelector("#staminaFill").style.width,inside:r.left>=canvas.left&&r.top>=canvas.top&&r.right<=canvas.right&&r.bottom<=canvas.bottom&&r.bottom<=deck.top,button:document.querySelector("#runBtn").textContent,duplicate:document.querySelector(".ea-stamina")!==null,clickThrough:getComputedStyle(e).pointerEvents==="none"}});
+ assert.ok(!meter.hidden&&meter.inside&&!meter.duplicate&&meter.clickThrough&&meter.value==="100%"&&parseFloat(meter.fill)===100,JSON.stringify(meter));assert.ok(!meter.button.includes("%"),JSON.stringify(meter));console.log("PASS live stamina on game surface",tag,JSON.stringify(meter));
+ }
  if(coarse)directionBounds[id]=layout;
  console.log("ERGONOMIC_LAYOUT",tag,id,JSON.stringify(layout));
  }

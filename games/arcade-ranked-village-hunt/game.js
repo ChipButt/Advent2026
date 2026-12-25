@@ -1065,6 +1065,7 @@ function updateHud(){
  $('treeCount').textContent=state.houseCount+'/'+buildings.length;
  $('treeStat').hidden=state.playMode!=='challenge';
  $('hearts').textContent='♥'.repeat(state.lives)+'♡'.repeat(3-state.lives);
+ const staminaHud=$('villageStaminaHud');if(staminaHud)staminaHud.hidden=state.mode==='menu'||state.mode==='ended';
  $('staminaFill').style.width=state.stamina.toFixed(1)+'%';
  $('staminaFill').style.background=state.stamina<15?'#ff796e':state.stamina<35?'#ffc766':'#c4f2b1';if($('staminaValue'))$('staminaValue').textContent=Math.round(state.stamina)+'%';
 }
