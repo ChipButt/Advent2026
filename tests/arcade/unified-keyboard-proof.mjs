@@ -47,7 +47,7 @@ try{for(const touch of (engine==='chromium'?[false,true]:[false]))for(const [id,
   }
  }
  if(id!=='christmas-dash')for(let i=0;i<33&&!await ended();i++)await delay(5000);
- await p.waitForFunction(()=>window.received.length===1,null,{timeout:130000});let result=await p.evaluate(()=>window.received[0]);assert.equal(result.game,id);
+ await p.waitForFunction(()=>window.received.length===1,null,{timeout:130000});let result=await p.evaluate(()=>window.received[0]);assert.equal(result.type,"elf-arcade-replay");assert.equal(result.game??id,id);
  const actions=result.trace.actions;assert.ok(actions.length>1,JSON.stringify(actions));
  if(id==='snowy-crossing'){for(const k of ['left','right','up'])assert.ok(actions.some(a=>a[1]===k),JSON.stringify(actions));}
  if(id==='santa-invaders'){for(const b of [1,2,4])assert.ok(actions.some(a=>(a[2]&b)!==0),JSON.stringify(actions));}
