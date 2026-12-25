@@ -1,0 +1,29 @@
+name: Elfington 28 native game journey audit
+on:
+  push:
+    branches: ["candidate/elfington-room-expanded-journey-audit-20270101"]
+jobs:
+  journey:
+    name: "journey ${{ matrix.view }} ${{ matrix.group.n }}"
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [phone, desktop]
+        group:
+          - {n: 1, games: "snowy-crossing,santa-invaders,christmas-dash,tiny-ski-run,chimney-drop-in,present-stack,block-breaker"}
+          - {n: 2, games: "snow-shoveller,gift-bubble-shooter,snowball-knockdown,workshop-watch,north-pole-pizzeria,santa-letter-sort,santas-sorting-shift"}
+          - {n: 3, games: "mahjong,word-tiles,fleet-battle,star-battle,jigsaw,word-salad,ice-links"}
+          - {n: 4, games: "fourfold,christmas-potion-sort,festive-blocks,santas-arrow-escape,snowy-sweets,shift-in-maze,christmas-village-hunt"}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: npm install --no-save --no-package-lock playwright acorn three@0.166.1
+      - run: npx playwright install --with-deps chromium
+      - run: node -e "require('./build-player-runtime.cjs').prepare()"
+      - run: node tests/arcade/arcade-journey-audit.mjs
+        env:
+          ARCADE_AUDIT_VIEW: "${{ matrix.view }}"
+          ARCADE_AUDIT_GAMES: "${{ matrix.group.games }}"
