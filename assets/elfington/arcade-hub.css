@@ -28,7 +28,7 @@ html.elfington-world body.elf-w3.elf-frost-ui .app-shell:has(#eventsView:not([hi
 .arcade-cabinet[data-tone="puzzle"]{--cab:#788e7c;--side:#3c625f}.arcade-cabinet[data-tone="words"]{--cab:#aa865d;--side:#775638}.arcade-cabinet[data-tone="classics"]{--cab:#92788e;--side:#514862}.arcade-cabinet[data-tone="creative"]{--cab:#a2746c;--side:#644d58}
 .arcade-marquee{height:10px;flex:none;border:1px solid var(--edge);border-radius:2px;background:#243c43;display:flex;align-items:center;justify-content:center;gap:5px}.arcade-marquee>i{width:3px;height:3px;border-radius:50%;background:#e3c284}
 .arcade-crt{height:46px;border:2px solid #263b42;border-radius:5px;background:radial-gradient(ellipse at center,#536e76,#1c3544 78%);display:grid;place-items:center;overflow:hidden;box-shadow:inset 0 1px 5px #12222f}
-.arcade-sprite{width:42px;height:42px;display:block;background-image:url("../elflympics-ui/elflympics-icons-atlas.png");background-size:600% 400%;background-position:var(--sprite-x) var(--sprite-y);background-repeat:no-repeat}
+.arcade-sprite{width:42px;height:42px;display:block}
 .arcade-mini-art{width:43px;height:43px;display:block}.arcade-deck{height:13px;background:linear-gradient(#3f5964,#142d3d);border-top:1px solid var(--edge);border-radius:2px;display:flex;align-items:center;padding:1px 4px;gap:4px}.arcade-deck>i{width:6px;height:8px;position:relative;margin-right:7px;background:#899ca2;border-radius:2px}.arcade-deck>i:after{content:"";position:absolute;width:8px;height:7px;top:-2px;left:-1px;border-radius:50%;background:#c77869;box-shadow:0 1px #593e42}.arcade-deck>b{width:6px;height:5px;border-radius:50%;background:#e6c98e}.arcade-deck>b:last-child{background:#9eb8a3}
 .arcade-pager{display:flex;align-items:center;justify-content:center;gap:14px;min-height:32px;color:#365863;font-size:11px;font-weight:700;flex:none}.arcade-pager button,.arcade-subheader button{display:grid;place-content:center;width:38px;height:32px;border:1px solid #759aab!important;background:#f3faf9!important;color:#345c67!important;border-radius:8px!important;font:750 25px/1 system-ui!important;padding:0!important}.arcade-pager button:disabled{opacity:.38}
 .arcade-empty{grid-column:1/-1;text-align:center;padding:28px 8px;font-size:14px;color:#55727a}
@@ -283,3 +283,36 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 #arcadeHub .arcade-room-hotspot[data-zone=table]{left:3%;right:19%;top:55%;height:43%}
 .arcade-selection-machine[data-long-label=true] .arcade-machine-marquee{font-size:clamp(8.2px,2.45vw,10.7px)!important;line-height:1.02!important}
 @media(min-width:900px){.arcade-selection-machine .arcade-machine-marquee{font-size:12.4px;line-height:1.03}}
+
+/* Edge-to-edge room: the floor fills the actual content region, not a floating cutaway. */
+#arcadeHub[data-screen=room]{padding:6px 0 0;gap:5px}
+#arcadeHub[data-screen=room] .arcade-weekly{margin-inline:10px;width:calc(100% - 20px)}
+.arcade-room-fit{padding:0;align-items:stretch;background:repeating-linear-gradient(13.6deg,transparent 0 45px,#4e4c3c55 45px 46px),repeating-linear-gradient(113.3deg,transparent 0 46px,#59544465 46px 47px),#776f5c;border-top:1px solid #ac9d78}
+.arcade-room-stage{max-width:100%;max-height:100%}
+.arcade-room-stage>img{object-fit:fill}
+#arcadeHub .arcade-room-hotspot[data-zone=machines]{left:2%;right:2%;top:5%;height:49%}
+#arcadeHub .arcade-room-hotspot[data-zone=table]{left:2%;right:2%;top:55%;height:44%}
+@media(min-width:900px){#arcadeHub[data-screen=room] .arcade-weekly{max-width:720px;margin-inline:auto}#arcadeHub[data-screen=room] .arcade-room-fit{background:linear-gradient(168deg,#476870 0 17%,#455c5d 17% 29%,#807760 29%),repeating-linear-gradient(13.6deg,transparent 0 45px,#4e4c3c55 45px 46px),#776f5c}}
+/* Front elevations: screen and controls attach to their matching physical surfaces. */
+.arcade-selection-machine .arcade-machine-marquee{left:18%!important;top:9%!important;width:64%!important;height:15%!important;font:750 clamp(10px,3vw,14px)/1.03 Fredoka,system-ui,sans-serif!important}
+.arcade-selection-machine[data-long-label=true] .arcade-machine-marquee{font-size:clamp(8.6px,2.55vw,11.2px)!important}
+.arcade-selection-machine .arcade-machine-screen{left:23.1%!important;top:28.9%!important;width:53.7%!important;height:22.8%!important}
+.arcade-selection-machine[data-kind=touch] .arcade-machine-screen,.arcade-selection-machine[data-kind=aim] .arcade-machine-screen{height:24.1%!important}
+.arcade-selection-machine .arcade-machine-status{left:31.9%!important;top:73.4%!important;width:46.5%!important;height:10.4%!important}
+.arcade-selection-machine .arcade-machine-screen .arcade-vector-icon{display:block;object-fit:contain;height:98%!important;width:auto!important;max-width:85px}
+.arcade-vector-icon{object-fit:contain;width:48px;height:48px}
+/* The complete box cover has one physical affine transform matching the lid points. */
+.arcade-box-cover{position:absolute;display:block;left:var(--box-x);top:var(--box-y);width:var(--box-w);height:var(--box-h);transform:matrix(1,.043,-.104,1,0,0);transform-origin:0 0;overflow:hidden;isolation:isolate;box-sizing:border-box;border:1px solid #2f2b266e;background:radial-gradient(ellipse at 63% 62%,var(--cab-accent),transparent 72%),linear-gradient(145deg,var(--cab-base),var(--cab-shadow))}
+.arcade-box-cover::before{content:"";position:absolute;inset:4%;border:1px solid color-mix(in srgb,var(--cab-accent),#f6e8b8 35%);pointer-events:none;z-index:1}
+.arcade-box-cover::after{content:"";position:absolute;inset:4%;background:repeating-linear-gradient(125deg,transparent 0 20px,#f4ddad12 20px 22px,transparent 22px 45px);pointer-events:none;z-index:0}
+.arcade-selection-board .arcade-box-cover .arcade-machine-marquee{position:absolute;left:7%!important;top:7%!important;width:86%!important;height:28%!important;font:800 clamp(9.6px,2.8vw,14px)/1.02 Fredoka,system-ui,sans-serif!important;color:#fff3d6;text-shadow:none;transform:none!important;z-index:2;justify-content:center;align-items:center}
+.arcade-selection-board[data-long-label=true] .arcade-box-cover .arcade-machine-marquee{font-size:clamp(8.1px,2.45vw,10.6px)!important}
+.arcade-selection-board .arcade-box-cover .arcade-machine-screen{position:absolute;left:9%!important;top:32%!important;width:82%!important;height:55%!important;transform:none!important;background:transparent!important;box-shadow:none!important;border:0!important;clip-path:none!important;z-index:2;overflow:hidden}
+.arcade-selection-board .arcade-box-cover .arcade-machine-screen .arcade-mini-art,.arcade-selection-board .arcade-box-cover .arcade-machine-screen .arcade-vector-icon{height:100%!important;width:auto!important;max-width:100%!important;transform:none!important;filter:none!important;object-fit:contain}
+.arcade-box-imprint{position:absolute;left:6%;right:6%;bottom:4%;text-align:center;font:800 clamp(3.3px,1.25vw,6.4px)/1 ui-monospace,monospace;letter-spacing:.08em;color:#f4e3be;z-index:2;pointer-events:none}
+.arcade-box-cover[data-format=wide]{background:radial-gradient(ellipse at 48% 69%,var(--cab-accent),transparent 72%),linear-gradient(145deg,var(--cab-base),var(--cab-shadow))}
+.arcade-box-cover[data-format=wide] .arcade-machine-marquee{top:5%!important;height:30%!important}
+.arcade-box-cover[data-format=wide] .arcade-machine-screen{top:36%!important;height:51%!important}
+.arcade-box-cover[data-format=tall]{background:radial-gradient(ellipse at 38% 60%,var(--cab-accent),transparent 70%),linear-gradient(165deg,var(--cab-shadow),var(--cab-base))}
+.arcade-box-cover[data-format=tall] .arcade-machine-screen{height:56%!important}
+.arcade-selection-board .arcade-box-cover .arcade-machine-screen::before,.arcade-selection-board .arcade-box-cover .arcade-machine-screen::after{display:none!important}
