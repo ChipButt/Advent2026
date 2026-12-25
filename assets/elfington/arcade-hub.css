@@ -316,3 +316,13 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 .arcade-box-cover[data-format=tall]{background:radial-gradient(ellipse at 38% 60%,var(--cab-accent),transparent 70%),linear-gradient(165deg,var(--cab-shadow),var(--cab-base))}
 .arcade-box-cover[data-format=tall] .arcade-machine-screen{height:56%!important}
 .arcade-selection-board .arcade-box-cover .arcade-machine-screen::before,.arcade-selection-board .arcade-box-cover .arcade-machine-screen::after{display:none!important}
+
+/* A vector image is contained by the full screen/print panel, never cropped by
+   its intrinsic square dimensions or legacy sprite scaling. */
+#arcadeHub .arcade-selection-machine .arcade-machine-screen>img.arcade-vector-icon,
+#arcadeHub .arcade-selection-board .arcade-box-cover .arcade-machine-screen>img.arcade-vector-icon,
+#arcadeHub .arcade-detail .arcade-machine-screen>img.arcade-vector-icon,
+#arcadeHub .arcade-selection-board .arcade-box-cover .arcade-machine-screen>svg.arcade-mini-art{
+ display:block!important;position:absolute!important;left:2%!important;top:2%!important;width:96%!important;height:96%!important;max-width:96%!important;max-height:96%!important;min-width:0!important;min-height:0!important;aspect-ratio:auto!important;object-fit:contain!important;object-position:center!important;transform:none!important;
+}
+#arcadeHub .arcade-selection-board .arcade-box-cover .arcade-machine-screen>img.arcade-vector-icon{filter:none!important;}
