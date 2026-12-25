@@ -1,0 +1,24 @@
+name: Elfington Arcade authenticated parent replay bridge regression
+on:
+  push:
+    branches: ['candidate/elfington-arcade-replay-shell-20270101']
+permissions:
+  contents: read
+jobs:
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        engine: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install --with-deps ${{ matrix.engine }}
+      - run: node tests/arcade/replay-parent-full-app.mjs
+        env:
+          ARCADE_ENGINE: ${{ matrix.engine }}

@@ -1311,6 +1311,20 @@ async function api(path,options={}){
  if(response.status===204)return null;
  return response.json();
 }
+// Arcade replays are sent only from the authenticated parent, never from the opaque game frame.
+async function arcadeReplay(attempt,trace,expectedOwner){
+ if(!ready||!expectedOwner||familyAuthPending||state.session?.user?.id!==expectedOwner||moderationLocked())throw Error("Select the original competitor.");
+ if(typeof attempt!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(attempt))throw Error("This attempt is unavailable.");
+ const body=JSON.stringify({attempt_id:attempt,trace});if(new TextEncoder().encode(body).byteLength>262144)throw Error("This result exceeds the verification limit.");
+ await ensureSession();if(familyAuthPending||state.session?.user?.id!==expectedOwner||moderationLocked())throw Error("Select the original competitor.");
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);let res;
+ try{res=await fetch(base+"/functions/v1/arcade-verify-replay",{method:"POST",headers:{apikey:conf.publishableKey,Authorization:"Bearer "+state.session.access_token,"Content-Type":"application/json"},body,signal:controller.signal,cache:"no-store"});}
+ finally{clearTimeout(timer);}
+ if(familyAuthPending||state.session?.user?.id!==expectedOwner)throw Error("Select the original competitor.");
+ const data=await res.json().catch(()=>null);
+ if(!res.ok){const error=Error(res.status===401||res.status===403?"Sign in as the original competitor.":res.status===400||res.status===422?"This run could not be verified.":res.status===409?"Your result is not confirmed. Try again.":"Could not reach the score service. Retry to confirm the same result.");error.status=res.status;throw error;}
+ return data;
+}
 const rpc=(name,data)=>api("rpc/"+name,{method:"POST",body:data});
 async function signIn(email,password){const s=await authRequest("token?grant_type=password",{email,password});familyAuthPending=true;acceptSession(s);}
 
@@ -1512,7 +1526,8 @@ function watchArcadeArt(){
 }
 // The Arcade replaces only the event calendar after the final grace period.
 function syncArcadeHub(world=elfingtonWorldActive()){
- window.ElfArcadeHub?.sync({world,selected:state.view==="events",owner:state.session?.user?.id||null,rpc,refreshWallet:()=>loadPlayer(),canPlay:()=>!moderationLocked()});
+ const arcadeOwner=state.session?.user?.id||null;
+ window.ElfArcadeHub?.sync({world,selected:state.view==="events",owner:arcadeOwner,rpc:(name,data)=>api("rpc/"+name,{method:"POST",body:data,expectedOwner:arcadeOwner}),replay:arcadeReplay,refreshWallet:()=>loadPlayer(),canPlay:()=>!!arcadeOwner&&!familyAuthPending&&!moderationLocked()});
 }
 function paintArcadeTab(){
  const locked=elfingtonWorldActive(),view=$("eventsView"),art=$("arcadeConstruction"),calendar=$("allEvents");
