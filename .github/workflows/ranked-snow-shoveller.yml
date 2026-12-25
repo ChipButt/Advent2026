@@ -1,10 +1,14 @@
-name: Ranked Snow, Village and Sweets verifiers
+name: Ranked native Snow, Village, Sweets and Workshop replay tests
 on:
   push:
     branches: [candidate/arcade-ranked-snow-village]
 jobs:
   replay:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [snow-shoveller,village-hunt,snowy-sweets,workshop-watch]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -12,10 +16,4 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --package-lock=false playwright three@0.166.1
       - run: npx playwright install --with-deps chromium webkit
-      - run: node tests/arcade/ranked-snow-shoveller.mjs
-      - run: node --check games/arcade-ranked-village-hunt/game.js
-      - run: node tests/arcade/ranked-village-hunt.mjs
-
-      - run: node tests/arcade/ranked-snowy-sweets.mjs
-
-      - run: node tests/arcade/ranked-workshop-watch.mjs
+      - run: node tests/arcade/ranked-${{ matrix.game }}.mjs
