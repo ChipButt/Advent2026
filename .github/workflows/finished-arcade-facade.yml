@@ -10,6 +10,7 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --package-lock=false playwright
+      - run: npm install --no-save --package-lock=false playwright acorn
       - run: npx playwright install --with-deps chromium
+      - run: node -e "require('./build-player-runtime.cjs').prepare()"
       - run: node tests/arcade/finished-facade.mjs
