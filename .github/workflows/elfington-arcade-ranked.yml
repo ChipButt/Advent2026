@@ -125,6 +125,10 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001300_elfington_arcade_letter_sort.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-letter-sort.sql
+      - name: Validate fixed-piece native Jigsaw trace
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001400_elfington_arcade_jigsaw.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-jigsaw.sql
   browser:
     runs-on: ubuntu-latest
     steps:
@@ -142,3 +146,4 @@ jobs:
       - run: node tests/arcade/ranked-shift-maze.mjs
       - run: node tests/arcade/ranked-festive-blocks.mjs
       - run: node tests/arcade/ranked-letter-sort.mjs
+      - run: node tests/arcade/ranked-jigsaw.mjs

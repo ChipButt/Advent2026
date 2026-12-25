@@ -1,0 +1,31 @@
+(()=>{'use strict';
+const $=id=>document.getElementById(id),canvas=$('puzzleCanvas'),stage=$('puzzleStage'),post=m=>parent.postMessage(m,'*');
+let puzzle=null,challenge=null,trace=[],running=false,finished=false,started=0,sound=true,ready=false,raf=0;
+const format=ms=>{const d=Math.max(0,Math.floor(ms/100));return String(Math.floor(d/600)).padStart(2,'0')+':'+String(Math.floor(d/10)%60).padStart(2,'0')+'.'+d%10;};
+function tick(){if(running)$('raceTime').textContent=format(performance.now()-started);raf=requestAnimationFrame(tick);}
+function setInput(on){canvas.style.pointerEvents=on?'auto':'none';$('recallPieces').disabled=!on;}
+async function load(c){
+ if(!c||c.grid!==6||typeof c.seed!=='string'||!Array.isArray(c.tokens)||c.tokens.length!==36||!window.ElfJigsawCatalog.some(x=>x.id===c.picture&&x.difficulty==='medium'))return;
+ if(puzzle)puzzle.destroy();challenge=c;trace=[];running=false;finished=false;ready=false;setInput(false);$('startPuzzleButton').disabled=true;
+ $('puzzleTitle').textContent=window.ElfJigsawCatalog.find(x=>x.id===c.picture).title;
+ puzzle=GameBoxJigsaw.create({canvas,image:'../jigsaw/assets/christmas/'+c.picture+'.webp',rows:6,columns:6,guideOpacity:0,snapTolerance:.24,snapDuration:125,seed:c.seed,sound,vibration:true,
+ onSnap:p=>{if(running&&!finished)trace.push([c.tokens[p.id],p.row,p.col,p.dx||0,p.dy||0]);},
+ onProgress:({placed,total})=>{$('raceProgress').textContent=placed+' / '+total;},
+ onComplete:()=>{if(finished||!running||trace.length!==36)return;finished=true;running=false;setInput(false);$('raceTime').textContent=format(performance.now()-started);post({type:'elf-arcade-finish',trace});}
+ });
+ try{await puzzle.ready;ready=true;$('loadStatus').textContent='Ready to start.';$('startPuzzleButton').hidden=false;$('startPuzzleButton').disabled=false;$('retryImage').hidden=true;}
+ catch{$('loadStatus').textContent='Picture could not be loaded.';$('retryImage').hidden=false;}
+}
+$('startPuzzleButton').onclick=()=>{if(!ready||running||finished)return;puzzle.restartCount=0;puzzle.restart(false);trace=[];running=true;started=performance.now();$('howToSheet').classList.remove('show');setInput(true);};
+$('retryImage').onclick=()=>{if(challenge)void load(challenge);};
+$('recallPieces').onclick=()=>{if(running)puzzle.recallLoosePieces();};
+$('menuButton').onclick=()=>{$('menuSheet').classList.add('show');setInput(false);};
+$('closeMenu').onclick=()=>{$('menuSheet').classList.remove('show');if(running)setInput(true);};
+$('soundButton').onclick=()=>{sound=!sound;if(puzzle)puzzle.options.sound=sound;$('soundState').textContent=sound?'On':'Off';};
+$('howToButton').onclick=()=>{$('menuSheet').classList.remove('show');$('howToSheet').classList.add('show');$('startPuzzleButton').hidden=true;$('howToBack').hidden=false;};
+$('howToBack').onclick=()=>{$('howToSheet').classList.remove('show');$('howToBack').hidden=true;if(running)setInput(true);};
+window.addEventListener('message',e=>{if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='jigsaw'||!e.data.challenge)return;void load(e.data.challenge);});
+document.addEventListener('selectstart',e=>e.preventDefault());document.addEventListener('contextmenu',e=>e.preventDefault());
+window.addEventListener('pagehide',e=>{if(e.persisted)return;cancelAnimationFrame(raf);puzzle?.destroy();});
+tick();post({type:'elf-arcade-ready'});
+})();
