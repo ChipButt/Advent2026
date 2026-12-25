@@ -6,3 +6,11 @@
   Access-Control-Allow-Origin: *
 /games/shared/asset-pool/*
   Access-Control-Allow-Origin: *
+/games/arcade-ranked-cookie-co/*
+  Access-Control-Allow-Origin: *
+/games/north-pole-pizzeria/*
+  Access-Control-Allow-Origin: *
+/games/shared/elf-audio.mjs
+  Access-Control-Allow-Origin: *
+/games/shared/audio/*
+  Access-Control-Allow-Origin: *

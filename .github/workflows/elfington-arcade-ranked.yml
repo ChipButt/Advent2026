@@ -133,6 +133,10 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001500_elfington_arcade_replay_gateway.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-replay-regression.sql
+      - name: Verify trusted Cookie Co. replay
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001600_elfington_arcade_cookie_replay.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-cookie-replay.sql
   browser:
     runs-on: ubuntu-latest
     steps:
@@ -153,3 +157,4 @@ jobs:
       - run: node tests/arcade/ranked-jigsaw.mjs
       - run: node tests/arcade/deterministic-dash-replay.mjs
       - run: node tests/arcade/ranked-christmas-dash.mjs
+      - run: node tests/arcade/ranked-cookie-co.mjs
