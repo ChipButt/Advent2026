@@ -179,3 +179,132 @@ html[data-elf-arcade-ui] [data-ea-deck-button="up"] .ea-button-symbol{transform:
  html[data-elf-arcade-ui] .ea-key-group .ea-key-label{font-size:12px;letter-spacing:.035em;}
  html[data-elf-arcade-ui="santa-invaders"] #game{width:min(100%,63.38028169cqh)!important;height:auto!important;max-width:100%!important;max-height:100%!important;aspect-ratio:360/568;object-fit:contain!important;}
 }
+
+/* PREMIUM CABINET PROOF, four representative native games only.
+   Controls remain their original accessible buttons and replay inputs. */
+html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"]){--cab-metal:#214348;--cab-brass:#b9a06b;--cab-cream:#f0e7c7;--cab-black:#10252b;--cab-led:#f5d99a;--cab-mute:#a2bbb5;}
+html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui] [data-ea-hud]{
+ background:#10262c!important;border-bottom:1px solid #af9866!important;border-radius:0!important;box-shadow:inset 0 -3px #091d22,inset 0 1px #91a59a5c!important;
+ gap:0!important;padding:6px 7px 7px!important;z-index:4;
+}
+html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui] [data-ea-hud] [data-ea-stat][data-ea-stat]{
+ border:0!important;border-right:1px solid #526b68!important;border-radius:0!important;box-shadow:none!important;
+ background:transparent!important;min-height:42px!important;padding:3px 6px!important;
+}
+html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui] [data-ea-hud] [data-ea-stat]:last-of-type{border-right:0!important}
+html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"]) [data-ea-hud] [data-ea-stat] :is(strong,b,.stat-value){
+ font:800 clamp(19px,5vw,25px)/1.1 var(--ea-number)!important;letter-spacing:.045em!important;color:#f3edd9!important;font-variant-numeric:tabular-nums; 
+}
+html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"]) [data-ea-hud] [data-ea-stat="featured"] :is(strong,b,.stat-value){color:#f5d99a!important;text-shadow:0 0 10px #eac77135!important}
+html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"]) [data-ea-hud] [data-ea-stat] :is(small,.hudStat>span:not([id])){font-size:10px!important;letter-spacing:.12em!important;color:#b5c9c0!important}
+
+/* Formed metal and a narrow gold inlay. No control or gameplay pixels are concealed. */
+html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui] :is([data-ea-dock],.mobileActions){
+ background:
+ radial-gradient(circle at 7px 7px,#c8ad72 0 1px,#735e38 1.5px 2px,#142a30 2.5px 3px,transparent 3.5px) left top/100% 100% no-repeat,
+ radial-gradient(circle at calc(100% - 7px) 7px,#c8ad72 0 1px,#735e38 1.5px 2px,#142a30 2.5px 3px,transparent 3.5px) left top/100% 100% no-repeat,
+ repeating-linear-gradient(0deg,#ffffff03 0px,#ffffff03 1px,transparent 1px,transparent 3px),
+ linear-gradient(180deg,#2d5558,#1b383f 55%,#132b31)!important;
+ border-top:2px solid #c2a773!important;border-bottom:2px solid #88744d!important;box-shadow:inset 0 4px #081e244d,inset 0 -3px #0a232a!important;
+}
+@media(hover:none),(pointer:coarse){
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui] body button[data-ea-control][data-ea-deck-button],
+ html[data-elf-arcade-ui="santa-invaders"] body.elf-frost-ui .controls button.control[data-ea-control][data-ea-deck-button]{
+  --cap:#3c7774;--cap-light:#7ca6a0;--cap-dark:#194346;--cap-rim:#a0b5a1;--cap-legend:#edebcd;--cap-r:clamp(22px,3.8dvh,29px);
+  position:relative!important;isolation:isolate;display:flex!important;align-items:center!important;justify-content:center!important;
+  height:clamp(52px,8.1dvh,72px)!important;min-width:44px!important;
+  margin:0!important;padding:0 0 15px!important;border:0!important;border-image:none!important;border-radius:0!important;
+  background:transparent!important;box-shadow:none!important;text-shadow:none!important;color:var(--cap-legend)!important;
+  outline-offset:-3px;transition:none!important;overflow:visible!important;
+ }
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui] body button[data-ea-deck-button]::before{
+  content:""!important;display:block!important;position:absolute!important;z-index:-1;left:50%!important;top:calc(50% - 7px)!important;transform:translate(-50%,-50%);width:calc(var(--cap-r)*2)!important;height:calc(var(--cap-r)*2)!important;
+  border:1px solid #12292e!important;border-radius:50%!important;
+  background:radial-gradient(circle at 41% 27%,var(--cap-light) 0%,var(--cap) 53%,var(--cap-dark) 77%,#162c32 79%,var(--cap-rim) 82%,#152a2f 92%)!important;
+  box-shadow:0 3px 0 #0b2026,0 5px 5px #07191e8c,inset 0 1px #edf0c957!important;
+  transition:transform 50ms,box-shadow 50ms;
+ }
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui] body button[data-ea-deck-button]:is(:active,.down,.pressed)::before{
+  transform:translate(-50%,calc(-50% + 3px));box-shadow:0 0 0 #081d24,inset 0 2px 5px #06181980!important;
+ }
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui] body button[data-ea-deck-button]::after{
+  content:attr(data-ea-deck-button)!important;display:block!important;position:absolute!important;left:0!important;right:0!important;bottom:0!important;top:auto!important;
+  font:800 9px/1.1 system-ui,sans-serif!important;letter-spacing:.105em!important;text-align:center;text-transform:uppercase;color:#e4dbbb!important;background:none!important;border:0!important;transform:none!important;box-shadow:none!important;pointer-events:none;
+ }
+ html[data-elf-arcade-ui="snowy-crossing"] body button[data-ea-deck-button="up"]::after{content:"Forward"!important}
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui] body button[data-ea-deck-button]:is([data-ea-deck-button="up"],[data-ea-deck-button="fire"],[data-ea-deck-button="jump"]){
+  --cap:#b87d3b;--cap-light:#f4d89c;--cap-dark:#92642e;--cap-rim:#d0ac72;--cap-legend:#172c32;
+  color:#1c3639!important;
+ }
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"]) [data-ea-deck-button] .ea-button-symbol{width:25px!important;height:25px!important;filter:drop-shadow(0 1px #183e3c)!important}
+ html[data-elf-arcade-ui="santa-invaders"] body #fire[data-ea-deck-button]>span,html[data-elf-arcade-ui="christmas-dash"] [data-ea-deck-button]>.controlLabel{
+  font:900 11px/1 var(--ea-font)!important;letter-spacing:-.01em!important;white-space:nowrap;text-shadow:none!important;color:inherit!important;
+ }
+ html[data-elf-arcade-ui="christmas-dash"] .mobileActions{left:0!important;right:0!important;bottom:0!important;width:100%!important;padding:8px 12px max(8px,env(safe-area-inset-bottom))!important;display:flex!important;justify-content:space-between!important;align-items:center!important}
+ html[data-elf-arcade-ui="christmas-dash"] .mobileActions button[data-ea-control]{width:clamp(86px,29vw,118px)!important;}
+}
+@media(max-height:650px) and (pointer:coarse){html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui] body button[data-ea-control][data-ea-deck-button]{--cap-r:20px;height:clamp(44px,9dvh,56px)!important;padding-bottom:12px!important}}
+
+/* Solid cabinet side surround on widescreen, with fluted enamel and brass
+   double pinstripes. The actual canvas size and coordinates do not change. */
+@media(min-width:720px) and (hover:hover) and (pointer:fine){
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"]) body{
+  background:repeating-linear-gradient(90deg,#ffffff05 0 1px,#00000012 1px 3px,transparent 3px 11px),linear-gradient(90deg,#112a31,#315456 25%,#182f36 49%,#315456 74%,#112a31)!important;
+ }
+ html[data-elf-arcade-ui="snowy-crossing"] #shell,html[data-elf-arcade-ui="santa-invaders"] .gameFrame{
+  outline:1px solid #d3ad6b;box-shadow:0 0 0 4px #122a30,0 0 0 6px #647f76,0 6px 24px #061a2180!important;
+ }
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui] .ea-key-legend{
+  gap:clamp(12px,2.7vw,36px);padding:0 10px;color:#f0dfb5;letter-spacing:.04em;
+ }
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"]) .ea-key-group kbd{
+  height:27px;min-width:27px;border:1px solid #b1b6a6;border-bottom:3px solid #a0916d;border-radius:5px;background:linear-gradient(#f1e7d2,#d5c8ad);color:#244047;box-shadow:0 2px #0d2329,inset 0 1px #fff9; 
+  font:800 12px/1 var(--ea-number); 
+ }
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"]) .ea-key-label{font-size:11px!important;letter-spacing:.075em!important;color:#e1d5ba!important}
+ html[data-elf-arcade-ui="christmas-dash"] .ea-key-legend{bottom:0!important;width:100%;transform:translateX(-50%);max-width:none!important;min-height:44px;border:0;border-radius:0;border-block:2px solid #b89e68;background:repeating-linear-gradient(0deg,#fff1 0 1px,transparent 1px 3px),linear-gradient(#2c5155,#142c32);box-shadow:none; 
+ }
+}
+
+
+/* Permanent six-slot cabinet plate. Missing controls leave an empty slot;
+   game-specific controls NEVER slide into another semantic position. */
+@media(hover:none),(pointer:coarse){
+ html[data-elf-arcade-ui="snowy-crossing"] #controls{padding:8px 9px max(8px,env(safe-area-inset-bottom))!important}
+ html[data-elf-arcade-ui="snowy-crossing"] #controls .dpad,
+ html[data-elf-arcade-ui="santa-invaders"] body.elf-frost-ui .controls,
+ html[data-elf-arcade-ui="christmas-dash"] .mobileActions{
+  display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr))!important;grid-template-rows:auto!important;gap:3px!important;align-items:stretch!important;justify-items:stretch!important;
+ }
+ html[data-elf-arcade-ui="christmas-dash"] .mobileActions{padding:8px 9px max(8px,env(safe-area-inset-bottom))!important;left:0!important;right:0!important;bottom:0!important;width:100%!important;}
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui] body button[data-ea-control][data-ea-deck-button]{
+  width:100%!important;min-width:0!important;grid-row:1!important;--cap-r:clamp(20px,6.2vw,27px);
+ }
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui] body button[data-ea-deck-button="left"]{grid-column:1!important}
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui] body button[data-ea-deck-button="right"]{grid-column:2!important}
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui] body button[data-ea-deck-button="up"]{grid-column:3!important}
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui] body button[data-ea-deck-button="duck"]{grid-column:4!important}
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui] body button[data-ea-deck-button="jump"]{grid-column:5!important}
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui] body button[data-ea-deck-button="fire"]{grid-column:6!important}
+ html[data-elf-arcade-ui="christmas-dash"] .mobileActions button[data-ea-control]{width:100%!important;}
+}
+@media(max-width:340px) and (pointer:coarse){
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"])[data-elf-arcade-ui] body button[data-ea-deck-button]::after{font-size:8px!important;letter-spacing:.025em!important}
+}
+@media(hover:hover) and (pointer:fine){
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"]) .ea-key-legend{display:grid!important;grid-template-columns:repeat(6,minmax(0,1fr));width:min(100%,700px);max-width:100%;justify-items:center;align-items:center;gap:5px;min-height:34px}
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"]) .ea-key-group{gap:4px}
+ html:is([data-elf-arcade-ui="snowy-crossing"],[data-elf-arcade-ui="santa-invaders"],[data-elf-arcade-ui="christmas-dash"]) .ea-key-group:nth-child(1){grid-column:1/span 2;grid-row:1}
+ html[data-elf-arcade-ui="snowy-crossing"] .ea-key-group:nth-child(2){grid-column:3;grid-row:1}
+ html[data-elf-arcade-ui="santa-invaders"] .ea-key-group:nth-child(2){grid-column:6;grid-row:1}
+ html[data-elf-arcade-ui="christmas-dash"] .ea-key-group:nth-child(2){grid-column:5;grid-row:1}
+ html[data-elf-arcade-ui="christmas-dash"] .ea-key-group:nth-child(3){grid-column:4;grid-row:1}
+ html[data-elf-arcade-ui="christmas-dash"] .ea-key-group:nth-child(4){grid-column:6;grid-row:1}
+ html[data-elf-arcade-ui="snowy-crossing"] .ea-key-group:nth-child(2),html[data-elf-arcade-ui="santa-invaders"] .ea-key-group:nth-child(2),html[data-elf-arcade-ui="christmas-dash"] .ea-key-group:nth-child(n+2){flex-direction:column;gap:2px}
+ html[data-elf-arcade-ui="christmas-dash"] .ea-key-group:nth-child(2){flex-direction:row;}
+}
+
+@media(hover:none),(pointer:coarse){
+ html[data-elf-arcade-ui="santa-invaders"][data-elf-arcade-ui] body.elf-frost-ui .controls #fire[data-ea-control][data-ea-deck-button]{border:0!important;background:transparent!important;box-shadow:none!important;color:#1c3639!important;grid-column:6!important;width:100%!important;}
+ html[data-elf-arcade-ui="santa-invaders"][data-elf-arcade-ui] body.elf-frost-ui .controls #moveLeft[data-ea-deck-button],html[data-elf-arcade-ui="santa-invaders"][data-elf-arcade-ui] body.elf-frost-ui .controls #moveRight[data-ea-deck-button]{border:0!important;background:transparent!important;box-shadow:none!important;}
+}

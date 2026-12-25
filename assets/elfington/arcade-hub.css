@@ -466,3 +466,28 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 #arcadeGameDialog[data-ea-unified="true"] #arcadeGameClose{background:linear-gradient(#4b6064,#2e444c)!important;border:1px solid #798c84!important;color:#f1e8d4!important;border-radius:7px!important;box-shadow:0 2px 0 #142831!important;}
 @media(max-height:650px){#arcadeGameDialog[data-ea-unified="true"] .arcade-game-head{min-height:41px!important;}}
 #arcadeGameDialog[data-ea-unified="true"] #arcadeGameWallet strong{font:800 14px/1 ui-monospace,SFMono-Regular,Consolas,monospace!important;letter-spacing:0!important;color:#f6dfad!important;}
+
+/* Cabinet pilot: matching marquee on the native machine representatives only. */
+#arcadeGameDialog[data-ea-premium="true"]{
+ --cabinet-rim:#344f50;--cabinet-edge:#bd9f64;
+ border:1px solid #c1a774!important;background:#152d32!important;
+ box-shadow:0 0 0 3px #213d41,0 0 0 5px #907849,0 20px 65px #061c24b0!important
+}
+#arcadeGameDialog[data-ea-premium="true"] .arcade-game-head{
+ background:repeating-linear-gradient(0deg,#ffffff04 0 1px,transparent 1px 3px),linear-gradient(#315150,#1f373c)!important;
+ border-bottom:3px solid #c2a66c!important;box-shadow:inset 0 1px #83958b,inset 0 -3px #152c32!important;
+}
+#arcadeGameDialog[data-ea-premium="true"] .arcade-game-head strong{
+ font:850 clamp(14px,4.2vw,22px)/1.1 system-ui,-apple-system,sans-serif!important;letter-spacing:-.025em!important;color:#f0e6c5!important;
+ text-shadow:0 1px #203238!important;
+}
+#arcadeGameDialog[data-ea-premium="true"] .arcade-game-wallet{
+ border:1px solid #82734f!important;border-radius:4px!important;background:#142a2e!important;box-shadow:inset 0 1px 2px #091e21!important;
+}
+#arcadeGameDialog[data-ea-premium="true"] #arcadeGameClose{
+ border:1px solid #918562!important;border-radius:4px!important;background:#234147!important;box-shadow:0 2px #0d242a,inset 0 1px #7d8f7e52!important;
+}
+#arcadeGameDialog[data-ea-premium="true"] #arcadeGameFrame{
+ border-inline:3px solid #3b6261!important;border-bottom:3px solid #ba9c63!important;background:#16363c!important;
+}
+@media(min-width:700px){#arcadeGameDialog[data-ea-premium="true"] #arcadeGameFrame{border-inline-width:8px!important;border-bottom-width:6px!important}}
