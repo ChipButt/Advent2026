@@ -371,3 +371,23 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 
 /* The complete tall hero cabinet fits even inside the short iPhone gallery. */
 @media(max-height:650px){#arcadeHub .arcade-selection-machine{width:min(100%,108px)}#arcadeHub .arcade-selection-machine .arcade-machine-marquee{font-size:9px!important}#arcadeHub .arcade-selection-machine[data-long-label=true] .arcade-machine-marquee{font-size:8px!important}}
+
+/* All room labels are drawn on the physical wall or oak calendar sign. The
+   transparent, accessible half-room buttons preserve tap and keyboard routes. */
+.arcade-room-sign-art{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:hidden}
+.arcade-room-sign-art.is-wide{display:none}
+@media(min-width:700px){.arcade-room-sign-art.is-mobile{display:none}.arcade-room-sign-art.is-wide{display:block}}
+#arcadeHub .arcade-room-hotspot[data-zone=machines]{top:0;height:54%}
+#arcadeHub .arcade-room-hotspot[data-zone=table]{top:55%;height:45%}
+#arcadeHub .arcade-room-hotspot:focus-visible{outline:2px solid #f4d69b!important;outline-offset:-2px}
+#arcadeHub .arcade-room-hotspot .arcade-sr-text{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+/* Physical teal wood panelling and gold trim used in the illustrated arcade.
+   The final strip of each gallery row is a grounded baseboard/floor. */
+#arcadeHub .arcade-game-grid[data-zone=machines]{
+ --wall-row:244px;--wall-trim:209px;--wall-base:212px;--wall-floor:228px;
+ background-color:#426d70;
+ background-image:repeating-linear-gradient(to bottom,transparent 0 var(--wall-trim),#b8a37a var(--wall-trim) var(--wall-base),#25494d var(--wall-base) var(--wall-floor),#776f5b var(--wall-floor) var(--wall-row)),repeating-linear-gradient(90deg,#203f444d 0 1px,transparent 1px 3px,#acc1b51f 3px 4px,transparent 4px 16px),linear-gradient(145deg,#759594,#416b70 47%,#29454b);
+ border-top:1px solid #b8a37a;
+}
+@media(max-height:650px){#arcadeHub .arcade-game-grid[data-zone=machines]{--wall-row:202px;--wall-trim:171px;--wall-base:174px;--wall-floor:188px}}
