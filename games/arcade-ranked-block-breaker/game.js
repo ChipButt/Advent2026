@@ -33,20 +33,20 @@ const ASSET={
   paddle:'../assets/gamebox/kenney/ui/UI Pack/Grey/Double/button_rectangle_depth_gradient.png',
   wood:'../assets/gamebox/kenney/2d/Retro Textures Fantasy/floor_wood_planks_wide.png',
   treeSnow:'../assets/gamebox/kenney/2d/Background Elements Remastered/treePineSnow.png',
-  holidayCluster:'../assets/gamebox/kenney/2d/Holiday Pack 2016/RTS pack/Retina/RTSobject_15.png',
-  giftRed:'../assets/gamebox/kenney/2d/Platformer Assets Holiday/present_small_red.png',
-  giftGreen:'../assets/gamebox/kenney/2d/Platformer Assets Holiday/present_small_green.png',
-  giftBlue:'../assets/gamebox/kenney/2d/Platformer Assets Holiday/present_small_blue.png',
-  giftYellow:'../assets/gamebox/kenney/2d/Platformer Assets Holiday/present_small_yellow.png',
-  giftOrange:'../assets/gamebox/kenney/2d/Platformer Assets Holiday/present_small_orange.png',
-  giftIce:'../assets/gamebox/kenney/2d/Platformer Assets Holiday/present_small_lightBlue.png',
-  baublesBlue:'../assets/gamebox/kenney/2d/Platformer Assets Holiday/balls_blue.png',
-  baubleIce:'../assets/gamebox/kenney/2d/Platformer Assets Holiday/ball_lightBlue.png',
-  larger:'../assets/gamebox/kenney/2d/Platformer Assets Holiday/present_small_green.png',
-  smaller:'../assets/gamebox/kenney/2d/Platformer Assets Holiday/present_small_lightBlue.png',
-  fast:'../assets/gamebox/kenney/2d/Platformer Assets Holiday/present_small_yellow.png',
-  plus:'../assets/gamebox/kenney/2d/Platformer Assets Holiday/present_small_blue.png',
-  power:'../assets/gamebox/kenney/2d/Platformer Assets Holiday/present_small_orange.png',
+  holidayCluster:'../shared/arcade-all-season/parcel.svg',
+  giftRed:'../shared/arcade-all-season/crystal-red.svg',
+  giftGreen:'../shared/arcade-all-season/crystal-green.svg',
+  giftBlue:'../shared/arcade-all-season/crystal-blue.svg',
+  giftYellow:'../shared/arcade-all-season/crystal-yellow.svg',
+  giftOrange:'../shared/arcade-all-season/crystal-orange.svg',
+  giftIce:'../shared/arcade-all-season/crystal-purple.svg',
+  baublesBlue:'../shared/arcade-all-season/crystal-blue.svg',
+  baubleIce:'../shared/arcade-all-season/crystal-blue.svg',
+  larger:'../shared/arcade-all-season/crystal-green.svg',
+  smaller:'../shared/arcade-all-season/crystal-purple.svg',
+  fast:'../shared/arcade-all-season/crystal-yellow.svg',
+  plus:'../shared/arcade-all-season/crystal-blue.svg',
+  power:'../shared/arcade-all-season/crystal-orange.svg',
   target:'../assets/gamebox/kenney/icons/Game Icons/White/2x/target.png'
 };
 const img={};
@@ -535,7 +535,7 @@ function finishRun(victory){
   resultKicker.textContent=victory?'ALL 12 DAYS CLEARED':'RUN OVER';
   resultTitle.textContent=victory?'12 Days Complete!':'Game Over';
   resultScore.textContent=String(score);resultBest.textContent=String(highScore);
-  resultMessage.textContent=victory?'You cleared all 12 Days of Christmas. Best combo: '+comboBest+'.':'You reached level '+(levelIndex+1)+' of '+LEVELS.length+'. Best combo: '+comboBest+'.';
+  resultMessage.textContent=victory?'You cleared all 12 crystal formations. Best combo: '+comboBest+'.':'You reached level '+(levelIndex+1)+' of '+LEVELS.length+'. Best combo: '+comboBest+'.';
   // Arcade receipt is emitted only after the terminal fixed tick. Keep the final playfield visible during its review.
   resultSheet.classList.add('show');
   if(victory){tone(660,.32,'sine',.05,1320);vibrate([20,40,20,40,35]);}else tone(200,.3,'sawtooth',.035,90);
@@ -566,7 +566,7 @@ const ARENAS=[
   ['#0c2431','#29605c','#a7efd0','Evergreen'],
   ['#151b38','#3b4170','#a5a9ff','Starfall'],
   ['#102239','#315d78','#a7e8ff','Crystal ridge'],
-  ['#241a33','#584465','#f0c2a0','Christmas night']
+  ['#241a33','#584465','#f0c2a0','twilight']
 ];
 function buildBackgroundCache(){
   const s=makeSurface(W,H),c=s.ctx,p=ARENAS[Math.min(levelIndex,ARENAS.length-1)],rand=seeded(90210+levelIndex*113);

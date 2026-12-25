@@ -69,18 +69,18 @@ const WINTER='../workshop-watch/assets/vendor/gherwit/winter/Winter-Download/Win
 
 const ASSETS={
   winter:WINTER,
-  giftRed:'../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_red.png',
-  giftGreen:'../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_green.png',
-  giftBlue:'../assets/gamebox/kenney/2d/Platformer%20Assets%20Holiday/present_small_lightBlue.png',
-  snowA:P82+'Christmas_Snowman_A_Idle.png',
-  snowC:P82+'Christmas_Snowman_C_Idle.png',
-  snowD:P82+'Christmas_Snowman_D_Idle.png',
-  snowE:P82+'Christmas_Snowman_E_Idle.png',
-  snowF:P82+'Christmas_Snowman_F_Idle.png',
-  snowG:P82+'Christmas_Snowman_G_Idle.png',
-  ginger:P85+'Gingerbread/Christmas_Gingerbread_Move.png',
-  slime:P85+'Slime/Christmas_Slime_Move.png',
-  devil:P85+'Devil/Christmas_Devil_Move.png',
+  giftRed:'../shared/arcade-all-season/parcel-red.svg',
+  giftGreen:'../shared/arcade-all-season/parcel-green.svg',
+  giftBlue:'../shared/arcade-all-season/parcel-blue.svg',
+  snowA:'../shared/arcade-all-season/neutral-tower-A.png',
+  snowC:'../shared/arcade-all-season/neutral-hero.png',
+  snowD:'../shared/arcade-all-season/neutral-tower-D.png',
+  snowE:'../shared/arcade-all-season/neutral-tower-E.png',
+  snowF:'../shared/arcade-all-season/neutral-tower-F.png',
+  snowG:'../shared/arcade-all-season/neutral-tower-G.png',
+  ginger:'../shared/arcade-all-season/neutral-ginger.png',
+  slime:'../shared/arcade-all-season/neutral-slime.png',
+  devil:'../shared/arcade-all-season/neutral-devil.png',
   rabbit:RABBIT+'Rabbit_Horned_Move.png'
 };
 
@@ -493,10 +493,10 @@ function endGame(victory,partial=false){
   if(isBest){best=final;}
   resultEyebrow.textContent=victory?'ALL TRACKS SAFE':partial?'RUN COMPLETE':'PRESENTS STOLEN';
   resultEyebrow.classList.toggle('danger',!victory&&!partial);
-  resultTitle.textContent=victory?'CHRISTMAS SAVED!':'EVENT COMPLETE';
+  resultTitle.textContent=victory?'WORKSHOP SAVED!':'EVENT COMPLETE';
   finalScoreEl.textContent=final;
   const cleared=levelsCleared;
-  finalBreakdown.textContent=wavesCleared+' waves cleared · '+perfectWaves+' perfect waves · '+lives+' presents safe · +'+protectionBonus+' protection bonus · ×'+challenge.multiplier;
+  finalBreakdown.textContent=wavesCleared+' waves cleared · '+perfectWaves+' perfect waves · '+lives+' parcels safe · +'+protectionBonus+' protection bonus · ×'+challenge.multiplier;
   recordText.textContent=isBest?'NEW BEST SCORE '+best:'Best score: '+best;
   bestStart.textContent=pad(best,4);
   gameOverOverlay.classList.add('show');
@@ -509,7 +509,7 @@ function chooseBuildType(type){
   if(gameEnded)return;
   const def=TOWERS[type];
   const cost=towerCost(type);
-  if(!def||money<cost){showBanner('NOT ENOUGH BAUBLES');return}
+  if(!def||money<cost){showBanner('NOT ENOUGH BUILD COINS');return}
   buildType=buildType===type?null:type;
   selectedTower=-1;towerPanel.classList.remove('show');
   towerChoices.forEach(b=>b.classList.toggle('selected',b.dataset.tower===buildType));
@@ -523,7 +523,7 @@ function placeTower(x,y){
   if(!buildType||!canRecord())return false;
   const def=TOWERS[buildType];
   const cost=towerCost(buildType);
-  if(money<cost){showBanner('NOT ENOUGH BAUBLES');buildType=null;updateUI();return false}
+  if(money<cost){showBanner('NOT ENOUGH BUILD COINS');buildType=null;updateUI();return false}
   const gx=Math.round(x/4)*4,gy=Math.round(y/4)*4;
   if(!canPlaceTower(gx,gy)){showBanner('PLACE ON CLEAR SNOW');return false}
   record('build',buildType,gx,gy);
@@ -571,7 +571,7 @@ function upgradeSelected(){
   const t=towers[selectedTower];
   if(!t||t.level>=3||!canRecord()||paused||gameEnded)return;
   const cost=upgradeCost(t);
-  if(money<cost){showBanner('NOT ENOUGH BAUBLES');return}
+  if(money<cost){showBanner('NOT ENOUGH BUILD COINS');return}
   record('upgrade',selectedTower);
   money-=cost;t.spent+=cost;t.level++;t.pulse=.18;
   tone('upgrade');
@@ -816,15 +816,7 @@ function drawObjective(){
     ctx.beginPath();ctx.ellipse(x,y+size/2,8,2.5,0,0,Math.PI*2);ctx.fillStyle='#426b8533';ctx.fill();
     ctx.drawImage(images[key],x-size/2,y-size/2,size,size);
   }
-  // Festive garland, warm lights and gold star above the entrance.
-  ctx.strokeStyle='#25684d';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(145,32);ctx.quadraticCurveTo(168,42,191,32);ctx.stroke();
-  for(let i=0;i<5;i++){
-    const x=149+i*9,y=32+5*(1-Math.pow((i-2)/2,2));
-    ctx.fillStyle=i%2?'#efc65f':'#d95c58';ctx.beginPath();ctx.arc(x,y,2,0,Math.PI*2);ctx.fill();
-  }
-  ctx.fillStyle='#d6a342';ctx.beginPath();
-  for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?3.1:6.5;const x=168+rr*Math.cos(a),y=24+rr*Math.sin(a);i?ctx.lineTo(x,y):ctx.moveTo(x,y)}
-  ctx.closePath();ctx.fill();
+  ctx.fillStyle='#315b60';ctx.fillRect(148,25,40,8);ctx.strokeStyle='#b89657';ctx.strokeRect(148,25,40,8);ctx.fillStyle='#f6e2b0';ctx.font='bold 6px system-ui';ctx.textAlign='center';ctx.fillText('WORKSHOP',168,31);
   if(hit){ctx.strokeStyle='#e65055';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(168,51,61,21,0,0,Math.PI*2);ctx.stroke();}
   ctx.restore();
 }
@@ -1028,7 +1020,7 @@ function updateUI(){
     const costEl=b.querySelector('small');
     if(costEl)costEl.textContent=cost;
     b.disabled=gameEnded||money<cost;
-    b.setAttribute('aria-label',def.name+', '+cost+' baubles'+(money<cost?', unavailable':''));
+    b.setAttribute('aria-label',def.name+', '+cost+' build coins'+(money<cost?', unavailable':''));
     b.classList.toggle('selected',type===buildType);
   }
 
@@ -1208,24 +1200,24 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  async function choose(type,copy){await d.say(copy,btn(type));if(buildType!==type)await d.tapAction(btn(type),()=>btn(type).click());check(buildType===type,"defender selected")}
  async function build(y,copy){const p=spot(y),before=towers.length,coins=money;await d.say(copy,pos(p));await d.press(canvas,130,pos(p));await d.wait(300);check(towers.length===before+1&&money<coins,"placement and payment");return towers.at(-1)}
  async function select(t,copy){await d.say(copy,pos(t));await d.press(canvas,130,pos(t));check(towers[selectedTower]===t&&towerPanel.classList.contains("show"),"selected tower panel")}
- await d.say("These are your baubles. Each snowman costs baubles to build.",moneyHud);
+ await d.say("These are your build coins. Each snowman costs build coins to build.",moneyHud);
  const firstSpot=spot(419),firstCash=money;
  await d.say("Drag BALLER from the tray onto clear snow beside the path.",btn("snowA"));
  await d.gesture(btn("snowA"),btn("snowA"),pos(firstSpot),650);
  check(towers.length===1&&money<firstCash,"drag purchase");
  const first=towers[0];
- await d.say("The snowman is built and its price has been taken from your baubles.",moneyHud);
+ await d.say("The snowman is built and its price has been taken from your build coins.",moneyHud);
  const secondSpot=spot(347),secondCash=money;
  await d.say("Drag another snowman into position. Unaffordable defenders are greyed out.",btn("snowA"));
  await d.gesture(btn("snowA"),btn("snowA"),pos(secondSpot),600);
  check(towers.length===2&&money<secondCash,"second drag purchase");
  const second=towers[1];
  await select(second,"Tap an existing snowman to view its level, damage, range and options.");
- await d.say("Tap SELL to remove this snowman and get some baubles back.",sellButton);
+ await d.say("Tap SELL to remove this snowman and get some build coins back.",sellButton);
  let cash=money;await d.tapAction(sellButton,()=>sellButton.click());await d.wait(350);
- check(!towers.includes(second)&&money>cash,"sale removes tower and refunds baubles");
+ check(!towers.includes(second)&&money>cash,"sale removes tower and refunds build coins");
  await select(first,"Tap the remaining snowman to open its upgrade panel.");
- await d.say("Tap UPGRADE to spend baubles and increase its damage and range.",upgradeButton);
+ await d.say("Tap UPGRADE to spend build coins and increase its damage and range.",upgradeButton);
  cash=money;await d.tapAction(upgradeButton,()=>upgradeButton.click());await d.wait(450);
  check(first.level===2&&money<cash,"level two and upgrade payment");
  await d.say("Its icy base and two rank marks show the upgrade. Gold marks identify the highest tier.",towerPanelStats);
@@ -1234,7 +1226,7 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  await d.say("Snowmen attack automatically when an enemy enters their range.",pos(first));
  const startCash=money;for(let i=0;i<160&&money===startCash&&waveActive;i++)await d.wait(100);
  check(money>startCash,"enemy or wave reward earned");
- await d.say("Defeating enemies earns baubles and score. Spend your new baubles on more defenders.",moneyHud);
+ await d.say("Defeating enemies earns build coins and score. Spend your new build coins on more defenders.",moneyHud);
  for(let i=0;i<180&&money<towerCost("snowA")&&waveActive;i++)await d.wait(100);
  if(money>=towerCost("snowA")){
   await choose("snowA","Choose another snowman. You can build even while a wave is running.");
@@ -1242,7 +1234,7 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  }
  // A later-stage practice example lets the player see the specialist controls.
  resetGame();money=900;updateUI();draw();
- await d.say("In this practice example you've saved more baubles. Different snowmen have different abilities.",moneyHud);
+ await d.say("In this practice example you've saved more build coins. Different snowmen have different abilities.",moneyHud);
  const special=[["snowB","DOUBLE fires two snowballs."],["snowC","RAPID fires much faster."],["snowD","FROST slows enemies."],["snowE","HEAVY hits several nearby enemies."],["snowF","LONG can reach enemies from much further away."]];
  for(let i=0;i<special.length;i++){const [type,copy]=special[i],p=spot(420-i*67),n=towers.length;await d.say(copy+" Drag it onto clear snow.",btn(type));await d.gesture(btn(type),btn(type),pos(p),500);check(towers.length===n+1,"specialist placement");}
  await d.say("Start the wave to see your different defenders working together.",startWaveButton);
