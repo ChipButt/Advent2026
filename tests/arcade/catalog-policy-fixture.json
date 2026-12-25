@@ -1,0 +1,422 @@
+[
+  {
+    "id": "santas-arrow-escape",
+    "label": "Arrow Escape",
+    "reward_policy": {
+      "mode": "clear",
+      "summary": "1 Ticket for a verified full clear.",
+      "version": "performance-v2",
+      "score_step": null,
+      "ticks_step": null,
+      "max_tickets": 1,
+      "seconds_step": null,
+      "objective_step": null,
+      "objective_label": null
+    }
+  },
+  {
+    "id": "fleet-battle",
+    "label": "Battleships",
+    "reward_policy": {
+      "mode": "clear",
+      "summary": "1 Ticket for a verified full clear.",
+      "version": "performance-v2",
+      "score_step": null,
+      "ticks_step": null,
+      "max_tickets": 1,
+      "seconds_step": null,
+      "objective_step": null,
+      "objective_label": null
+    }
+  },
+  {
+    "id": "block-breaker",
+    "label": "Block Breaker",
+    "reward_policy": {
+      "mode": "score_time",
+      "summary": "1 Ticket per 500 points and 10 active seconds (both required), on a completed run.",
+      "version": "performance-v2",
+      "score_step": 500,
+      "ticks_step": 600,
+      "max_tickets": 16,
+      "seconds_step": 10,
+      "objective_step": null,
+      "objective_label": null
+    }
+  },
+  {
+    "id": "gift-bubble-shooter",
+    "label": "Bubble Shooter",
+    "reward_policy": {
+      "mode": "score_time",
+      "summary": "1 Ticket per 300 points and 10 active seconds (both required), on a completed run.",
+      "version": "performance-v2",
+      "score_step": 300,
+      "ticks_step": 600,
+      "max_tickets": 16,
+      "seconds_step": 10,
+      "objective_step": null,
+      "objective_label": null
+    }
+  },
+  {
+    "id": "chimney-drop-in",
+    "label": "Chimney Drop-In",
+    "reward_policy": {
+      "mode": "score_time",
+      "summary": "1 Ticket per 500 points and 10 active seconds (both required), on a completed run.",
+      "version": "performance-v2",
+      "score_step": 500,
+      "ticks_step": 600,
+      "max_tickets": 12,
+      "seconds_step": 10,
+      "objective_step": null,
+      "objective_label": null
+    }
+  },
+  {
+    "id": "christmas-dash",
+    "label": "Christmas Dash",
+    "reward_policy": {
+      "mode": "score_time",
+      "summary": "1 Ticket per 500 points and 10 active seconds (both required), on a completed run.",
+      "version": "performance-v2",
+      "score_step": 500,
+      "ticks_step": 600,
+      "max_tickets": 12,
+      "seconds_step": 10,
+      "objective_step": null,
+      "objective_label": null
+    }
+  },
+  {
+    "id": "festive-blocks",
+    "label": "Festive Blocks",
+    "reward_policy": {
+      "mode": "score_objective_time",
+      "summary": "1 Ticket per 500 points, 10 legal placements and 10 active seconds (all required).",
+      "version": "performance-v2",
+      "score_step": 500,
+      "ticks_step": 10000,
+      "max_tickets": 6,
+      "seconds_step": 10,
+      "objective_step": 10,
+      "objective_label": "legal placements"
+    }
+  },
+  {
+    "id": "fourfold",
+    "label": "Fourfold",
+    "reward_policy": {
+      "mode": "clear",
+      "summary": "1 Ticket for a verified full clear.",
+      "version": "performance-v2",
+      "score_step": null,
+      "ticks_step": null,
+      "max_tickets": 1,
+      "seconds_step": null,
+      "objective_step": null,
+      "objective_label": null
+    }
+  },
+  {
+    "id": "ice-links",
+    "label": "Ice Links",
+    "reward_policy": {
+      "mode": "clear",
+      "summary": "2 Tickets for a verified full clear.",
+      "version": "performance-v2",
+      "score_step": null,
+      "ticks_step": null,
+      "max_tickets": 2,
+      "seconds_step": null,
+      "objective_step": null,
+      "objective_label": null
+    }
+  },
+  {
+    "id": "santa-invaders",
+    "label": "Invaders",
+    "reward_policy": {
+      "mode": "score_time",
+      "summary": "1 Ticket per 100 points and 10 active seconds (both required), on a completed run.",
+      "version": "performance-v2",
+      "score_step": 100,
+      "ticks_step": 600,
+      "max_tickets": 16,
+      "seconds_step": 10,
+      "objective_step": null,
+      "objective_label": null
+    }
+  },
+  {
+    "id": "jigsaw",
+    "label": "Jigsaw",
+    "reward_policy": {
+      "mode": "clear",
+      "summary": "2 Tickets for a verified full clear.",
+      "version": "performance-v2",
+      "score_step": null,
+      "ticks_step": null,
+      "max_tickets": 2,
+      "seconds_step": null,
+      "objective_step": null,
+      "objective_label": null
+    }
+  },
+  {
+    "id": "santa-letter-sort",
+    "label": "Letter Sort",
+    "reward_policy": {
+      "mode": "score_objective_time",
+      "summary": "1 Ticket per 600 points, 6 letters sorted correctly and 10 active seconds (all required).",
+      "version": "performance-v2",
+      "score_step": 600,
+      "ticks_step": 10000,
+      "max_tickets": 5,
+      "seconds_step": 10,
+      "objective_step": 6,
+      "objective_label": "letters sorted correctly"
+    }
+  },
+  {
+    "id": "mahjong",
+    "label": "Mahjong Solitaire",
+    "reward_policy": {
+      "mode": "clear",
+      "summary": "1 Ticket for a verified full clear.",
+      "version": "performance-v2",
+      "score_step": null,
+      "ticks_step": null,
+      "max_tickets": 1,
+      "seconds_step": null,
+      "objective_step": null,
+      "objective_label": null
+    }
+  },
+  {
+    "id": "north-pole-pizzeria",
+    "label": "Pizzeria",
+    "reward_policy": {
+      "mode": "score_time",
+      "summary": "1 Ticket per 140 points and 10 active seconds (both required), on a completed run.",
+      "version": "performance-v2",
+      "score_step": 140,
+      "ticks_step": 10000,
+      "max_tickets": 18,
+      "seconds_step": 10,
+      "objective_step": null,
+      "objective_label": null
+    }
+  },
+  {
+    "id": "christmas-potion-sort",
+    "label": "Potion Sort",
+    "reward_policy": {
+      "mode": "clear",
+      "summary": "1 Ticket for a verified full clear.",
+      "version": "performance-v2",
+      "score_step": null,
+      "ticks_step": null,
+      "max_tickets": 1,
+      "seconds_step": null,
+      "objective_step": null,
+      "objective_label": null
+    }
+  },
+  {
+    "id": "present-stack",
+    "label": "Present Stack",
+    "reward_policy": {
+      "mode": "score_time",
+      "summary": "1 Ticket per 1500 points and 10 active seconds (both required), on a completed run.",
+      "version": "performance-v2",
+      "score_step": 1500,
+      "ticks_step": 600,
+      "max_tickets": 12,
+      "seconds_step": 10,
+      "objective_step": null,
+      "objective_label": null
+    }
+  },
+  {
+    "id": "shift-in-maze",
+    "label": "Shift in Maze",
+    "reward_policy": {
+      "mode": "clear",
+      "summary": "1 Ticket for a verified full clear.",
+      "version": "performance-v2",
+      "score_step": null,
+      "ticks_step": null,
+      "max_tickets": 1,
+      "seconds_step": null,
+      "objective_step": null,
+      "objective_label": null
+    }
+  },
+  {
+    "id": "tiny-ski-run",
+    "label": "Ski Run",
+    "reward_policy": {
+      "mode": "score_time",
+      "summary": "1 Ticket per 75 points and 10 active seconds (both required), on a completed run.",
+      "version": "performance-v2",
+      "score_step": 75,
+      "ticks_step": 600,
+      "max_tickets": 16,
+      "seconds_step": 10,
+      "objective_step": null,
+      "objective_label": null
+    }
+  },
+  {
+    "id": "snow-shoveller",
+    "label": "Snow Shoveller",
+    "reward_policy": {
+      "mode": "score_time",
+      "summary": "1 Ticket per 400 points and 10 active seconds (both required), on a completed run.",
+      "version": "performance-v2",
+      "score_step": 400,
+      "ticks_step": 200,
+      "max_tickets": 18,
+      "seconds_step": 10,
+      "objective_step": null,
+      "objective_label": null
+    }
+  },
+  {
+    "id": "snowball-knockdown",
+    "label": "Snowball Knockdown",
+    "reward_policy": {
+      "mode": "score_objective_time",
+      "summary": "1 Ticket per 300 points, 3 cans knocked down and 10 active seconds (all required).",
+      "version": "performance-v2",
+      "score_step": 300,
+      "ticks_step": 600,
+      "max_tickets": 2,
+      "seconds_step": 10,
+      "objective_step": 3,
+      "objective_label": "cans knocked down"
+    }
+  },
+  {
+    "id": "snowy-crossing",
+    "label": "Snowy Crossing",
+    "reward_policy": {
+      "mode": "score_time",
+      "summary": "1 Ticket per 10 points and 10 active seconds (both required), on a completed run.",
+      "version": "performance-v2",
+      "score_step": 10,
+      "ticks_step": 600,
+      "max_tickets": 16,
+      "seconds_step": 10,
+      "objective_step": null,
+      "objective_label": null
+    }
+  },
+  {
+    "id": "snowy-sweets",
+    "label": "Snowy Sweets",
+    "reward_policy": {
+      "mode": "score_fixed",
+      "summary": "1 Ticket for at least 4000 points in a completed 24-move trial.",
+      "version": "performance-v2",
+      "score_step": 4000,
+      "ticks_step": null,
+      "max_tickets": 1,
+      "seconds_step": null,
+      "objective_step": null,
+      "objective_label": null
+    }
+  },
+  {
+    "id": "santas-sorting-shift",
+    "label": "Sorting Shift",
+    "reward_policy": {
+      "mode": "score_time",
+      "summary": "1 Ticket per 600 points and 10 active seconds (both required), on a completed run.",
+      "version": "performance-v2",
+      "score_step": 600,
+      "ticks_step": 600,
+      "max_tickets": 12,
+      "seconds_step": 10,
+      "objective_step": null,
+      "objective_label": null
+    }
+  },
+  {
+    "id": "star-battle",
+    "label": "Star Battle",
+    "reward_policy": {
+      "mode": "clear",
+      "summary": "1 Ticket for a verified full clear.",
+      "version": "performance-v2",
+      "score_step": null,
+      "ticks_step": null,
+      "max_tickets": 1,
+      "seconds_step": null,
+      "objective_step": null,
+      "objective_label": null
+    }
+  },
+  {
+    "id": "christmas-village-hunt",
+    "label": "Village Hunt",
+    "reward_policy": {
+      "mode": "score_objective_time",
+      "summary": "1 Ticket per verified delivery and 10 active seconds (both required), on a completed run.",
+      "version": "performance-v2",
+      "score_step": 20,
+      "ticks_step": 250,
+      "max_tickets": 24,
+      "seconds_step": 10,
+      "objective_step": 1,
+      "objective_label": "verified delivery"
+    }
+  },
+  {
+    "id": "word-salad",
+    "label": "Word Salad",
+    "reward_policy": {
+      "mode": "clear",
+      "summary": "1 Ticket for a verified full clear.",
+      "version": "performance-v2",
+      "score_step": null,
+      "ticks_step": null,
+      "max_tickets": 1,
+      "seconds_step": null,
+      "objective_step": null,
+      "objective_label": null
+    }
+  },
+  {
+    "id": "word-tiles",
+    "label": "Word Tiles",
+    "reward_policy": {
+      "mode": "score_objective_time",
+      "summary": "1 Ticket per 25 points, 1 scored turn and 10 active seconds (all required).",
+      "version": "performance-v2",
+      "score_step": 25,
+      "ticks_step": 10000,
+      "max_tickets": 5,
+      "seconds_step": 10,
+      "objective_step": 1,
+      "objective_label": "scored turn"
+    }
+  },
+  {
+    "id": "workshop-watch",
+    "label": "Workshop Watch",
+    "reward_policy": {
+      "mode": "score_time",
+      "summary": "1 Ticket per 100 points and 10 active seconds (both required), on a completed run.",
+      "version": "performance-v2",
+      "score_step": 100,
+      "ticks_step": 200,
+      "max_tickets": 90,
+      "seconds_step": 10,
+      "objective_step": null,
+      "objective_label": null
+    }
+  }
+]
