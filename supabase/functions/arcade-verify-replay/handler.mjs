@@ -1,0 +1,59 @@
+// Trusted Edge handler, dependency-free and fixture-testable.
+// Never accepts a client score or seed. Authenticated database prepare verifies the existing competitor session.
+import {verifyWorkshopReplay,VERSION as WORKSHOP} from '../_shared/arcade-workshop-replay.mjs';
+import {verifySweetsReplay,VERSION as SWEETS} from '../_shared/arcade-sweets-replay.mjs';
+import {verifyVillageReplay,VERSION as VILLAGE} from '../_shared/arcade-village-replay.mjs';
+import {verifySnowReplay,VERSION as SNOW} from '../_shared/arcade-snow-replay.mjs';
+import {verifyCrossingReplay,VERSION as CROSSING} from '../_shared/arcade-crossing-replay.mjs';
+import {verifySkiReplay,VERSION as SKI} from '../_shared/arcade-ski-replay.mjs';
+import {verifyBlockReplay,VERSION as BLOCK} from '../_shared/arcade-block-replay.mjs';
+import {verifyInvadersReplay,VERSION as INVADERS} from '../_shared/arcade-invaders-replay.mjs';
+import {verifyBubbleReplay,VERSION as BUBBLE} from '../_shared/arcade-bubble-replay.mjs';
+import {verifyKnockdownReplay,VERSION as KNOCKDOWN} from '../_shared/arcade-knockdown-replay.mjs';
+import {verifySortingReplay,VERSION as SORTING} from '../_shared/arcade-sorting-replay.mjs';
+import {verifyTwoGames,CHIMNEY,STACK} from '../_shared/arcade-two-replay.mjs';
+import {verifyCookieReplay,VERSION as COOKIE_VERSION} from '../_shared/arcade-cookie-replay.mjs';
+import {verifyDashReplay,VERSION} from '../_shared/arcade-dash-replay.mjs';
+const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_BODY=262144;
+async function readBounded(req){
+ const length=Number(req.headers.get('content-length')||0);if(length>MAX_BODY)throw Error('Request too large');
+ if(!req.body)throw Error('Missing request');const reader=req.body.getReader();let total=0;const parts=[];
+ try{for(;;){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>MAX_BODY){await reader.cancel();throw Error('Request too large')}parts.push(value)}}finally{reader.releaseLock()}
+ const bytes=new Uint8Array(total);let pos=0;for(const part of parts){bytes.set(part,pos);pos+=part.byteLength}
+ return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+}
+export function createReplayHandler({fetchImpl=fetch,env}){
+ return async function(req){
+  const origin=req.headers.get('origin'),allowed=(env('ARCADE_ALLOWED_ORIGINS')||'https://advent2026.chipinworks.co.uk,https://elflympics-workshop-2026.pages.dev').split(',').map(x=>x.trim()).filter(Boolean);
+  const cors={'content-type':'application/json','cache-control':'no-store','vary':'Origin'};
+  if(origin&&allowed.includes(origin)){cors['access-control-allow-origin']=origin;cors['access-control-allow-headers']='authorization, apikey, content-type';cors['access-control-allow-methods']='POST, OPTIONS'}
+  const reply=(status,data)=>new Response(JSON.stringify(data),{status,headers:cors});
+  if(origin&&!allowed.includes(origin))return reply(403,{error:'Origin unavailable'});
+  if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
+  if(req.method!=='POST')return reply(405,{error:'POST required'});
+  const auth=req.headers.get('authorization');if(!auth||!/^Bearer [^\s]+$/.test(auth))return reply(401,{error:'Sign in to play'});
+  let body;try{body=await readBounded(req)}catch{return reply(400,{error:'Invalid or oversized replay'})}
+  if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='attempt_id,trace'||!UUID.test(body.attempt_id||''))return reply(400,{error:'Invalid replay request'});
+  if(Array.isArray(body.trace?.actions)&&body.trace.actions.length>9600)return reply(400,{error:'Invalid or oversized replay'});
+  const base=env('SUPABASE_URL'),anon=env('SUPABASE_ANON_KEY'),service=env('SUPABASE_SERVICE_ROLE_KEY');
+  if(!base||!anon||!service)return reply(503,{error:'Ranked verifier unavailable'});
+  async function rpc(name,args,key,bearer){
+   const response=await fetchImpl(base.replace(/\/$/,'')+'/rest/v1/rpc/'+name,{method:'POST',headers:{'content-type':'application/json','apikey':key,'authorization':bearer},body:JSON.stringify(args)});
+   if(!response.ok)return {ok:false,status:response.status};
+   return {ok:true,data:await response.json()};
+  }
+  let p;try{p=await rpc('elf_arcade_prepare_replay',{p_attempt_id:body.attempt_id},anon,auth)}catch{return reply(503,{error:'Could not check your attempt. Try again.'})}
+  if(!p.ok)return reply(p.status===401||p.status===403?403:409,{error:'Attempt unavailable. Try again.'});
+  const prepared=p.data;
+  if(prepared?.status==='finished'&&prepared.result)return reply(200,prepared.result);
+  if(prepared?.status!=='active')return reply(409,{error:'This attempt is no longer active',status:prepared?.status||'unavailable'});
+  if(prepared.attempt_id!==body.attempt_id||!UUID.test(prepared.actor_id||'')||!UUID.test(prepared.session_id||'')||![VERSION,COOKIE_VERSION,CHIMNEY,STACK,SORTING,KNOCKDOWN,BUBBLE,BLOCK,INVADERS,SNOW,CROSSING,SKI,VILLAGE,SWEETS,WORKSHOP].includes(prepared.challenge?.version))return reply(409,{error:'Verifier version mismatch'});
+  let verified;
+  try{verified=prepared.challenge.version===WORKSHOP?verifyWorkshopReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===SWEETS?verifySweetsReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===VILLAGE?verifyVillageReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===SNOW?verifySnowReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===CROSSING?verifyCrossingReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===SKI?verifySkiReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===BLOCK?verifyBlockReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===INVADERS?verifyInvadersReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===BUBBLE?verifyBubbleReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===KNOCKDOWN?verifyKnockdownReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===SORTING?verifySortingReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):[CHIMNEY,STACK].includes(prepared.challenge.version)?verifyTwoGames(prepared.challenge.version,prepared.challenge.seed,body.trace,prepared.elapsed_ms):(prepared.challenge.version===COOKIE_VERSION?verifyCookieReplay:verifyDashReplay)(prepared.challenge.seed,body.trace,prepared.elapsed_ms)}
+  catch(err){return reply(422,{error:err instanceof Error?err.message:'Invalid replay'})}
+  let committed;try{committed=await rpc('elf_arcade_commit_replay',{p_attempt_id:prepared.attempt_id,p_actor:prepared.actor_id,p_session:prepared.session_id,p_trace:[CHIMNEY,STACK,SORTING,KNOCKDOWN,BUBBLE,BLOCK,INVADERS,SNOW,CROSSING,SKI,VILLAGE,SWEETS,WORKSHOP].includes(prepared.challenge.version)?{...body.trace,objective:verified.objective}:body.trace,p_score:verified.score,p_ticks:verified.ticks},service,'Bearer '+service)}catch{return reply(503,{error:'Result not confirmed. Retry to retrieve the same receipt.'})}
+  if(!committed.ok)return reply(committed.status===401||committed.status===403?403:409,{error:'Result not confirmed. Retry verification.'});
+  return reply(200,committed.data);
+ };
+}

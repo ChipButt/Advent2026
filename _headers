@@ -1,2 +1,27 @@
 /*
   Cache-Control: no-cache, must-revalidate
+/games/arcade-ranked-christmas-dash/*
+  Access-Control-Allow-Origin: *
+/games/christmas-dash/*
+  Access-Control-Allow-Origin: *
+/games/shared/asset-pool/*
+  Access-Control-Allow-Origin: *
+/games/arcade-ranked-cookie-co/*
+  Access-Control-Allow-Origin: *
+/games/north-pole-pizzeria/*
+  Access-Control-Allow-Origin: *
+/games/shared/elf-audio.mjs
+  Access-Control-Allow-Origin: *
+/games/shared/audio/*
+  Access-Control-Allow-Origin: *
+
+/games/arcade-ranked-snow-shoveller/*
+  Access-Control-Allow-Origin: *
+/games/arcade-ranked-village-hunt/*
+  Access-Control-Allow-Origin: *
+/games/christmas-village-hunt/*
+  Access-Control-Allow-Origin: *
+/games/arcade-ranked-snowy-sweets/*
+  Access-Control-Allow-Origin: *
+/games/arcade-ranked-workshop-watch/*
+  Access-Control-Allow-Origin: *

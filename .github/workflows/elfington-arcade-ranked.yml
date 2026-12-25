@@ -97,19 +97,134 @@ jobs:
             ASSERT (SELECT balance FROM elf_admin_private.snowball_wallets WHERE player_id='00000000-0000-0000-0000-000000000002')=13;
           END $$;
           SQL
+      - name: Verify additive weekly bonus and separate daily caps
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001200_elfington_arcade_weekly_bonus.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-weekly-bonus.sql
+          cat >/tmp/arcade-dual.sql <<'SQL'
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000005',false),set_config('request.jwt.claim.session_id','10000000-0000-0000-0000-000000000005',false);
+          DO $$ DECLARE r jsonb; BEGIN
+            r:=public.elf_arcade_finish((select(v->>'attempt_id')::uuid from public.test_arcade_scratch where k='dual-race'),(select v from public.test_arcade_scratch where k='dual-race-trace'));
+            ASSERT r->>'tickets_awarded'='2',r::text;
+            ASSERT r->>'snowballs_awarded'='2',r::text;
+          END $$;
+          SQL
+          psql -v ON_ERROR_STOP=1 -f /tmp/arcade-dual.sql & p1=$!
+          psql -v ON_ERROR_STOP=1 -f /tmp/arcade-dual.sql & p2=$!
+          wait "$p1"; wait "$p2"
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$ DECLARE id uuid:=(select(v->>'attempt_id')::uuid from public.test_arcade_scratch where k='dual-race'); BEGIN
+            ASSERT (SELECT count(*) FROM elf_arcade_private.receipts WHERE attempt_id=id)=1;
+            ASSERT (SELECT count(*) FROM elf_arcade_private.weekly_bonus_receipts WHERE attempt_id=id)=1;
+            ASSERT (SELECT balance FROM elf_admin_private.snowball_wallets WHERE player_id='00000000-0000-0000-0000-000000000005')=4;
+            ASSERT elf_admin_private.ammo_balance('00000000-0000-0000-0000-000000000005')=2;
+          END $$;
+          SQL
+      - name: Verify authoritative timed mailroom
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001300_elfington_arcade_letter_sort.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-letter-sort.sql
+      - name: Validate fixed-piece native Jigsaw trace
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001400_elfington_arcade_jigsaw.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-jigsaw.sql
+      - name: Verify trusted fixed-step replay gateway
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001500_elfington_arcade_replay_gateway.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-replay-regression.sql
+      - name: Verify trusted Cookie Co. replay
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001600_elfington_arcade_cookie_replay.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-cookie-replay.sql
+      - name: Verify native Chimney and Stack replay receipts
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001700_elfington_arcade_chimney_stack_replay.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-chimney-stack-replay.sql
+      - name: Verify native Sorting Shift replay receipts
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001800_elfington_arcade_sorting_replay.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-sorting-replay.sql
+      - name: Verify bounded Matter snowball replay settlement
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225001900_elfington_arcade_knockdown_replay.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-knockdown-replay.sql
+      - name: Verify native bubble cannon replay settlement
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225002000_elfington_arcade_bubble_replay.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-bubble-replay.sql
+      - name: Verify five independently tested native replay settlements
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225002100_elfington_arcade_five_replays.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-five-replays.sql
+      - name: Verify remaining native replay settlements and UK weekly rotation
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225002200_elfington_arcade_final_replays.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-final-replays.sql
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225002300_elfington_arcade_rotation.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-rotation.sql
+      - name: Two concurrent authenticated catalogs select one weekly cabinet
+        run: |
+          cat >/tmp/arcade-week.sql <<'SQL'
+          SET ROLE authenticated;
+          SELECT set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000014',false),set_config('request.jwt.claim.session_id','10000000-0000-0000-0000-000000000014',false);
+          DO $$ DECLARE r jsonb; BEGIN
+            r:=public.elf_arcade_catalog();
+            ASSERT r->'weekly'->>'bonus'='true',r::text;
+            ASSERT r->'weekly'->>'game_id' IS NOT NULL,r::text;
+          END $$;
+          SQL
+          psql -v ON_ERROR_STOP=1 -f /tmp/arcade-week.sql & p1=$!
+          psql -v ON_ERROR_STOP=1 -f /tmp/arcade-week.sql & p2=$!
+          wait "$p1"; wait "$p2"
+          psql -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$ BEGIN
+            ASSERT (SELECT count(*) FROM elf_arcade_private.weekly WHERE week_start=elf_arcade_private.uk_week(now()))=1;
+            ASSERT (SELECT game_id FROM elf_arcade_private.weekly WHERE week_start=elf_arcade_private.uk_week(now()))=elf_arcade_private.rotation_choice(now());
+          END $$;
+          SQL
   browser:
-    runs-on: ubuntu-latest
+    runs-on: ${{ matrix.suite == 'replay-d' && 'ubuntu-24.04' || 'ubuntu-latest' }}
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [puzzles, replay-a, replay-b, replay-c, replay-d, replay-e, replay-f, replay-g]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --package-lock=false playwright
+      - run: |
+          if [ "${{ matrix.suite }}" = 'replay-d' ]; then npm install --no-save --package-lock=false playwright@1.51.1; else npm install --no-save --package-lock=false playwright three@0.166.1; fi
       - run: npx playwright install --with-deps chromium webkit
-      - run: node tests/arcade/ranked-native-adapters.mjs
-      - run: node tests/arcade/ranked-action-adapters.mjs
-      - run: node tests/arcade/ranked-more-puzzles.mjs
-      - run: node tests/arcade/ranked-word-salad.mjs
-      - run: node tests/arcade/ranked-fourfold.mjs
-      - run: node tests/arcade/ranked-shift-maze.mjs
-      - run: node tests/arcade/ranked-festive-blocks.mjs
+      - name: Native and trusted replay tests
+        env:
+          SUITE: ${{ matrix.suite }}
+        run: |
+          case "$SUITE" in
+            puzzles)
+              for test in ranked-native-adapters ranked-action-adapters ranked-more-puzzles ranked-word-salad ranked-fourfold ranked-shift-maze ranked-festive-blocks ranked-letter-sort ranked-jigsaw; do node "tests/arcade/$test.mjs" || exit $?; done
+              ;;
+            replay-a)
+              for test in deterministic-dash-replay ranked-christmas-dash ranked-cookie-co; do node "tests/arcade/$test.mjs" || exit $?; done
+              ;;
+            replay-b)
+              for test in ranked-chimney-stack ranked-sorting-shift; do node "tests/arcade/$test.mjs" || exit $?; done
+              ;;
+            replay-c)
+              for test in ranked-snowball-knockdown ranked-bubble-shooter replay-dispatch; do node "tests/arcade/$test.mjs" || exit $?; done
+              ;;
+            replay-d)
+              for test in ranked-block-invaders ranked-crossing-ski; do node "tests/arcade/$test.mjs" || exit $?; done
+              ;;
+            replay-e)
+              node tests/arcade/ranked-snow-shoveller.mjs
+              ;;
+            replay-f)
+              for test in ranked-village-hunt ranked-snowy-sweets; do node "tests/arcade/$test.mjs" || exit $?; done
+              ;;
+            replay-g)
+              node tests/arcade/ranked-workshop-watch.mjs
+              ;;
+            *) exit 1;;
+          esac

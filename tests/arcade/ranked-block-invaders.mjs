@@ -1,0 +1,30 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile,stat} from 'node:fs/promises';
+import {resolve,extname,sep} from 'node:path';
+import {chromium,webkit} from 'playwright';
+import {createBlockBreaker,verifyBlockReplay} from '../../supabase/functions/_shared/arcade-block-replay.mjs';
+import {createInvaders,verifyInvadersReplay} from '../../supabase/functions/_shared/arcade-invaders-replay.mjs';
+const terminalBlock=s=>['gameOver','victory'].includes(s.state);
+const block=createBlockBreaker(7);let actions=[],ticks=9600;
+for(let t=0;t<ticks;t++){if(terminalBlock(block.state)){ticks=t;break}const st=block.state,ball=st.balls.find(b=>!b.stuck&&b.vy>0);const x=ball&&t%2===0?Math.round(ball.x*10):-1,launch=t%2===0&&st.balls.some(b=>b.stuck)?1:0;if(x>=0||launch)actions.push([t,x,0,launch]);block.step(t,x,0,launch);}
+assert.deepEqual(verifyBlockReplay(7,{ticks,actions},161000),{version:'block-breaker-replay-v1',ticks:9600,score:2600,objective:26,eligible:true,terminal:'gameOver'});
+assert.throws(()=>verifyBlockReplay(7,{ticks,actions,score:999999},161000),/shape/);assert.throws(()=>verifyBlockReplay(7,{ticks,actions},500),/timing/);assert.throws(()=>verifyBlockReplay(7,{ticks:10,actions:[[0,4000,0,1]]},161000),/action/);assert.throws(()=>verifyBlockReplay(7,{ticks:5,actions:[[0,-1,0,1]]},161000),/Incomplete/);
+const inv=createInvaders(3);actions=[];ticks=9600;let old=0;
+for(let t=0;t<ticks;t++){const {game}=inv.state;if(game.state==='over'){ticks=t;break}let targets=game.invaders.filter(x=>x.alive),target=targets.reduce((best,x)=>x.row>best.row?x:best,targets[0]||{row:0,col:4});let x=t%4===0?Math.round((game.gridX+target.col*32+12)*10):-1,mask=t%100<52?4:0;if(mask!==old||x>=0)actions.push([t,x,mask]);old=mask;inv.step(t,x,mask);}
+assert.deepEqual(verifyInvadersReplay(3,{ticks,actions},161000),{version:'invaders-replay-v1',ticks:4351,score:860,objective:20,eligible:true,terminal:'over'});
+assert.throws(()=>verifyInvadersReplay(3,{ticks,actions,score:999999},161000),/shape/);assert.throws(()=>verifyInvadersReplay(3,{ticks,actions},500),/timing/);assert.throws(()=>verifyInvadersReplay(3,{ticks:10,actions:[[0,3610,4]]},161000),/action/);assert.throws(()=>verifyInvadersReplay(3,{ticks:5,actions:[[0,-1,4]]},161000),/Incomplete/);
+const root=process.cwd(),mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg':'image/svg+xml','.png':'image/png','.webp':'image/webp','.woff2':'font/woff2'};
+const definitions={
+'block-breaker':{version:'block-breaker-replay-v1',seed:7,verify:verifyBlockReplay,start:'#startGameButton',canvas:'#gameCanvas',score:'#resultScore'},
+'santa-invaders':{version:'invaders-replay-v1',seed:3,verify:verifyInvadersReplay,start:'#primaryButton',canvas:'#game',score:'#endScore'}
+};
+const server=createServer(async(req,res)=>{try{const u=new URL(req.url,'http://localhost');if(u.pathname==='/fixture'){const game=u.searchParams.get('game'),d=definitions[game];if(!d)throw Error('bad fixture');res.setHeader('Content-Type','text/html');res.end('<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}iframe{border:0;width:100vw;height:100vh}</style><iframe sandbox="allow-scripts" src="/games/arcade-ranked-'+game+'/index.html"></iframe><script>window.received=[];const frame=document.querySelector("iframe");addEventListener("message",e=>{if(e.source!==frame.contentWindow||e.origin!=="null")return;const m=e.data;if(m.type==="elf-arcade-ready"){e.source.postMessage({type:"elf-arcade-init",game:'+JSON.stringify(game)+',challenge:'+JSON.stringify({version:d.version,seed:d.seed,tick_hz:60,max_ticks:9600})+'},"*")}else if(m.type==="elf-arcade-replay")window.received.push(m)});</script>');return}
+const f=resolve(root,'.'+decodeURIComponent(u.pathname));if(!f.startsWith(root+sep)||!(await stat(f)).isFile())throw Error('bad path');res.setHeader('Content-Type',mime[extname(f)]||'application/octet-stream');res.end(await readFile(f));}catch{res.statusCode=404;res.end('Not found')}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
+try{for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){const browser=await engine.launch({headless:true});try{for(const [game,d] of Object.entries(definitions)){const page=await browser.newPage({viewport:{width:390,height:745},isMobile:true,hasTouch:true});page.setDefaultTimeout(20000);const errors=[];page.on('pageerror',e=>errors.push(String(e)));await page.clock.install();await page.goto(base+'/fixture?game='+game);const f=page.frameLocator('iframe');await f.locator(d.start).click();const bb=await f.locator(d.canvas).boundingBox();assert(bb.width>250&&bb.height>320);
+if(game==='block-breaker'){for(let i=0;i<5&&!await page.evaluate(()=>window.received.length);i++){await page.mouse.move(bb.x+bb.width*.5,bb.y+bb.height*.8);await page.mouse.down();await page.mouse.move(bb.x+bb.width*(i%2?.1:.92),bb.y+bb.height*.8,{steps:5});await page.mouse.up();for(let j=0;j<32&&!await page.evaluate(()=>window.received.length);j++)await page.clock.runFor(200);}}
+else{await page.keyboard.down('ArrowRight');await page.keyboard.down('Space');await page.clock.runFor(750);await page.keyboard.up('ArrowRight');await page.keyboard.up('Space');await page.clock.runFor(1200);await page.keyboard.down('ArrowLeft');await page.keyboard.down('Space');await page.clock.runFor(850);await page.keyboard.up('ArrowLeft');await page.keyboard.up('Space');}
+for(let i=0;i<33&&!await page.evaluate(()=>window.received.length);i++)await page.clock.runFor(5000);
+await page.waitForFunction(()=>window.received.length===1);const m=await page.evaluate(()=>window.received[0]);assert.equal(m.game,game);assert(m.trace.actions.length>1);const verified=d.verify(d.seed,m.trace,161000);assert.equal(verified.score,Number((await f.locator(d.score).textContent()).replace(/[^0-9]/g,'')));assert.deepEqual(errors,[]);console.log(name,game,'actual native control / fixed-step parity',verified);await page.close();}
+}finally{await browser.close()}}}finally{server.close()}

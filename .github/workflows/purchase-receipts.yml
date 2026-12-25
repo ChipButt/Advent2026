@@ -1,0 +1,19 @@
+name: Elfington purchase receipts
+on:
+  push:
+    branches: [candidate/elfington-purchase-receipts-20270101, 'candidate/elfington-arcade-integrated-all-20270101']
+jobs:
+  receipts:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false playwright acorn
+      - run: npx playwright install --with-deps chromium
+      - run: node --check app.js && node --check assets/elfington/purchase-receipt.js
+      - run: node tests/ceremony/ticket-wallet.mjs
+      - run: node tests/ceremony/receipt-adoption.mjs
+      - run: node -e "require('./build-player-runtime.cjs').prepare()"
+      - run: node tests/ceremony/purchase-receipts-actual.mjs
