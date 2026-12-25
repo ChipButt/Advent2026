@@ -61,10 +61,10 @@ const howSheet=document.getElementById('howSheet');
 const closeHow=document.getElementById('closeHow');
 const closeHowButton=document.getElementById('closeHowButton');
 
-const P82='assets/vendor/admurin/pack82/Monster%20Pack%2082%20(Event)/Snowmen/';
-const P85='assets/vendor/admurin/pack85/Monster%20Pack%2085%20(Event%203)/Spritesheets/';
-const RABBIT='assets/vendor/admurin/rabbits/Monster%20Pack%20(Free)/Spritesheets/Updated%20Rabbit%20Horned/';
-const WINTER='assets/vendor/gherwit/winter/Winter-Download/Winter-tiles.png';
+const P82='../workshop-watch/assets/vendor/admurin/pack82/Monster%20Pack%2082%20(Event)/Snowmen/';
+const P85='../workshop-watch/assets/vendor/admurin/pack85/Monster%20Pack%2085%20(Event%203)/Spritesheets/';
+const RABBIT='../workshop-watch/assets/vendor/admurin/rabbits/Monster%20Pack%20(Free)/Spritesheets/Updated%20Rabbit%20Horned/';
+const WINTER='../workshop-watch/assets/vendor/gherwit/winter/Winter-Download/Winter-tiles.png';
 
 const ASSETS={
   winter:WINTER,
@@ -490,8 +490,8 @@ function endGame(victory,partial=false){
   const final=adjustedScore(score+protectionBonus+efficiencyBonus);
   const isBest=final>best;
   if(isBest){best=final;}
-  resultEyebrow.textContent=victory?'ALL TRACKS SAFE':'PRESENTS STOLEN';
-  resultEyebrow.classList.toggle('danger',!victory);
+  resultEyebrow.textContent=victory?'ALL TRACKS SAFE':partial?'RUN COMPLETE':'PRESENTS STOLEN';
+  resultEyebrow.classList.toggle('danger',!victory&&!partial);
   resultTitle.textContent=victory?'CHRISTMAS SAVED!':'EVENT COMPLETE';
   finalScoreEl.textContent=final;
   const cleared=levelsCleared;
