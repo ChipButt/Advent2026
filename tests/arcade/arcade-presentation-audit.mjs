@@ -63,14 +63,19 @@ const chosen=process.env.ARCADE_AUDIT_GAMES?process.env.ARCADE_AUDIT_GAMES.split
  const deckSel=id==="snowy-crossing"?"#controls":id==="christmas-dash"?(matchMedia("(hover:hover) and (pointer:fine)").matches?".ea-key-legend":".mobileActions"):".controls";
  const canvas=rect(document.querySelector(id==="snowy-crossing"||id==="santa-invaders"?"#game":"#world"));
  const deck=rect(document.querySelector(deckSel));
- return{fine:matchMedia("(hover:hover) and (pointer:fine)").matches,legend:rect(document.querySelector(".ea-key-legend")),labels:document.querySelector(".ea-key-legend")?.textContent||"",controls,focus:document.activeElement?.id,viewport:{w:innerWidth,h:innerHeight},canvas,deck,deckPct:Math.round(deck.h/innerHeight*1000)/10,playPct:Math.round(canvas.h/innerHeight*1000)/10,overlap:Math.max(0,canvas.bottom-deck.y)};
+ const hud=document.querySelector(id==="snowy-crossing"?"#hud":"header.hud"),hr=rect(hud),hudStat=[...hud.querySelectorAll("[data-ea-stat],.stat")].filter(e=>getComputedStyle(e).display!=="none").map(rect);
+ return{hud:hr,hudStat,fine:matchMedia("(hover:hover) and (pointer:fine)").matches,legend:rect(document.querySelector(".ea-key-legend")),labels:document.querySelector(".ea-key-legend")?.textContent||"",controls,focus:document.activeElement?.id,viewport:{w:innerWidth,h:innerHeight},canvas,deck,deckPct:Math.round(deck.h/innerHeight*1000)/10,playPct:Math.round(canvas.h/innerHeight*1000)/10,overlap:Math.max(0,canvas.bottom-deck.y)};
  },id);
  if(!coarse){assert.equal(layout.fine,true);assert.ok(layout.legend.visible&&layout.labels.includes("←")&&layout.labels.includes("→"),JSON.stringify(layout));assert.ok(layout.controls.every(c=>!c.visible),JSON.stringify(layout));assert.equal(layout.focus,id==="christmas-dash"||id==="christmas-village-hunt"?"world":"game",JSON.stringify(layout));}
- else{assert.equal(layout.fine,false);assert.ok(!layout.legend.visible,JSON.stringify(layout));assert.ok(layout.controls.every(c=>c.visible&&c.w>=(portraitTouch?54:52)-.1&&c.h>=(portraitTouch?54:52)-.1&&c.hit),JSON.stringify(layout));if(id==="christmas-village-hunt"){const j=layout.controls.find(x=>x.kind==="joystick");assert.ok(j.w>=(portraitTouch?110:84)&&j.h>=(portraitTouch?110:84),JSON.stringify(layout));}assert.ok(layout.overlap<=2,JSON.stringify(layout));assert.ok(layout.deckPct<=(portraitTouch?(w===320?28:22):34),JSON.stringify(layout));assert.ok(layout.playPct>=52,JSON.stringify(layout));}
+ else{assert.equal(layout.fine,false);assert.ok(!layout.legend.visible,JSON.stringify(layout));assert.ok(layout.controls.every(c=>c.visible&&c.w>=(portraitTouch?54:52)-.1&&c.h>=(portraitTouch?54:52)-.1&&c.hit),JSON.stringify(layout));if(id==="christmas-village-hunt"){const j=layout.controls.find(x=>x.kind==="joystick");assert.ok(j.w>=(portraitTouch?110:84)&&j.h>=(portraitTouch?110:84),JSON.stringify(layout));}if(id==="santa-invaders"){assert.ok(layout.overlap<=2,JSON.stringify(layout));assert.ok(layout.deckPct<=(portraitTouch?(w===320?18:15):26),JSON.stringify(layout));assert.ok(layout.playPct>=60,JSON.stringify(layout));}
+ else{assert.ok(layout.playPct>=99,JSON.stringify(layout));assert.ok(layout.controls.every(c=>c.x>=0&&c.right<=layout.viewport.w&&c.y>=layout.viewport.h*.58&&c.bottom<=layout.viewport.h+.5),JSON.stringify(layout));const middle=layout.viewport.w*.5;assert.ok(layout.controls.every(c=>c.right<=middle||c.x>=middle),JSON.stringify(layout));}}
  if(id==="christmas-village-hunt"){
  const meter=await f.evaluate(()=>{const e=document.querySelector("#villageStaminaHud"),r=e.getBoundingClientRect(),canvas=document.querySelector("#world").getBoundingClientRect(),deck=document.querySelector(".controls").getBoundingClientRect();return {hidden:e.hidden,label:e.textContent.trim(),value:document.querySelector("#staminaValue").textContent,fill:document.querySelector("#staminaFill").style.width,inside:r.left>=canvas.left&&r.top>=canvas.top&&r.right<=canvas.right&&r.bottom<=canvas.bottom&&r.bottom<=deck.top,button:document.querySelector("#runBtn").textContent,duplicate:document.querySelector(".ea-stamina")!==null,clickThrough:getComputedStyle(e).pointerEvents==="none"}});
  assert.ok(!meter.hidden&&meter.inside&&!meter.duplicate&&meter.clickThrough&&meter.value==="100%"&&parseFloat(meter.fill)===100,JSON.stringify(meter));assert.ok(!meter.button.includes("%"),JSON.stringify(meter));console.log("PASS live stamina on game surface",tag,JSON.stringify(meter));
  }
+ const parentHud=await p.evaluate(()=>{const e=document.querySelector("#arcadeGameClose").getBoundingClientRect(),t=document.querySelector("#arcadeGameWallet").getBoundingClientRect(),f=document.querySelector("#arcadeGameFrame").getBoundingClientRect();return {close:{x:e.x,y:e.y,w:e.width,h:e.height},ticket:{x:t.x,y:t.y,w:t.width,h:t.height},frame:{x:f.x,y:f.y,w:f.width,h:f.height}};});
+ assert.ok(parentHud.close.w>=44&&parentHud.close.h>=44&&parentHud.close.y>=parentHud.frame.y-1&&parentHud.close.x>parentHud.frame.x+parentHud.frame.w*.5,JSON.stringify(parentHud));
+ assert.ok(layout.hudStat.every(s=>s.right+parentHud.frame.x<=parentHud.ticket.x+1||s.y+parentHud.frame.y>=parentHud.ticket.y+parentHud.ticket.h),JSON.stringify({layout,parentHud}));
  if(coarse)directionBounds[id]=layout;
  console.log("ERGONOMIC_LAYOUT",tag,id,JSON.stringify(layout));
  }
@@ -79,11 +84,11 @@ const chosen=process.env.ARCADE_AUDIT_GAMES?process.env.ARCADE_AUDIT_GAMES.split
  const b=await p.screenshot({type:'jpeg',quality:84,timeout:id==='christmas-village-hunt'?60000:30000});photos.push({id,label:meta[id].label,b:b.toString('base64')});if(process.env.ARCADE_AUDIT_GAMES||['mahjong','christmas-dash','christmas-village-hunt','fleet-battle','word-tiles','snowy-crossing'].includes(id))emit('AUDIT_'+tag+'_'+id+':',b);
  if(coarse&&["snowy-crossing","santa-invaders"].includes(id)){
  const selector=id==="snowy-crossing"?"[data-move=left]":id==="santa-invaders"?"#fire":".jumpControl",b=await fr.locator(selector).boundingBox(),c=await ctx.newCDPSession(p),target=fr.locator(selector);assert.ok(b);
- const rest=await target.evaluate(el=>getComputedStyle(el,"::before").backgroundImage);assert.match(rest,/-rest\.webp/);
+ const rest=await target.evaluate(el=>({img:getComputedStyle(el,"::before").backgroundImage,bg:getComputedStyle(el).backgroundColor}));if(id==="santa-invaders")assert.match(rest.img,/-rest\.webp/);
  await c.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:b.x+b.width/2,y:b.y+b.height/2}]});
- await f.waitForFunction(sel=>getComputedStyle(document.querySelector(sel),"::before").backgroundImage.includes("-down.webp"),selector,{timeout:3000});
+ await f.waitForFunction(({sel,id,bg})=>{const e=document.querySelector(sel);return e.dataset.eaHardwarePressed==="true"&&(id==="santa-invaders"?getComputedStyle(e,"::before").backgroundImage.includes("-down.webp"):getComputedStyle(e).backgroundColor!==bg)}, {sel:selector,id,bg:rest.bg},{timeout:3000});
  await c.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
- await f.waitForFunction(sel=>getComputedStyle(document.querySelector(sel),"::before").backgroundImage.includes("-rest.webp"),selector,{timeout:3000});
+ await f.waitForFunction(({sel,id,bg})=>{const e=document.querySelector(sel);return e.dataset.eaHardwarePressed!=="true"&&(id==="santa-invaders"?getComputedStyle(e,"::before").backgroundImage.includes("-rest.webp"):getComputedStyle(e).backgroundColor===bg)}, {sel:selector,id,bg:rest.bg},{timeout:3000});
  console.log("PASS actual rendered press and release",tag,id);
  }
  if(id==="christmas-village-hunt"&&coarse){
@@ -94,10 +99,10 @@ const chosen=process.env.ARCADE_AUDIT_GAMES?process.env.ARCADE_AUDIT_GAMES.split
  await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
  const sprint=await fr.locator("#runBtn").boundingBox();await cdp.send("Input.dispatchTouchEvent",{type:"touchStart",touchPoints:[{x:sprint.x+sprint.width/2,y:sprint.y+sprint.height/2}]});
  await fr.locator("#runBtn[aria-pressed=true]").waitFor();
- assert.match(await fr.locator("#runBtn").evaluate(el=>getComputedStyle(el,"::before").backgroundImage),/button-move-down\.webp/);
+ assert.equal(await fr.locator("#runBtn").evaluate(el=>el.dataset.eaHardwarePressed),"true");
  await cdp.send("Input.dispatchTouchEvent",{type:"touchEnd",touchPoints:[]});
  await fr.locator("#runBtn[aria-pressed=false]").waitFor();
- assert.match(await fr.locator("#runBtn").evaluate(el=>getComputedStyle(el,"::before").backgroundImage),/button-move-rest\.webp/);
+ assert.notEqual(await fr.locator("#runBtn").evaluate(el=>el.dataset.eaHardwarePressed),"true");
  console.log("PASS native joystick and sprint pointer press/release",tag);
  }
  console.log('PRESENTATION',tag,id,JSON.stringify(fit));
@@ -109,7 +114,7 @@ if(coarse&&directionBounds["snowy-crossing"]&&directionBounds["santa-invaders"]&
  const l=get("snowy-crossing","left"),r=get("snowy-crossing","right"),u=get("snowy-crossing","up"),dl=get("santa-invaders","left"),dr=get("santa-invaders","right"),fire=get("santa-invaders","fire"),duck=get("christmas-dash","duck"),jump=get("christmas-dash","jump"),vj=get("christmas-village-hunt","jump"),sp=get("christmas-village-hunt","sprint"),joy=get("christmas-village-hunt","joystick");
  const equal=(a,b)=>Math.abs(a.x-b.x)<=2&&Math.abs(a.y-b.y)<=3&&Math.abs(a.w-b.w)<=2&&Math.abs(a.h-b.h)<=2;
  assert.ok(equal(l,dl)&&equal(r,dr)&&equal(jump,vj),JSON.stringify({l,dl,r,dr,jump,vj}));assert.ok(l.x<r.x&&r.right<fire.x&&fire.x<jump.x&&joy.right<jump.x,JSON.stringify({l,r,fire,jump,joy}));
- assert.ok(portraitTouch?(u.y<l.y&&u.x>l.x&&u.x<r.x&&Math.abs(duck.y-jump.y)<=3&&duck.x<fire.x&&sp.y<vj.y&&Math.abs(sp.x-vj.x)<=2):(u.x>r.x&&Math.abs(u.y-l.y)<=3&&duck.x<fire.x&&sp.x<fire.x),JSON.stringify({u,l,r,duck,sp,vj,jump,fire}));
+ assert.ok(portraitTouch?(u.y<l.y&&u.x>l.x&&u.x<r.x&&Math.abs(duck.y-jump.y)<=3&&duck.right<jump.x&&sp.y<vj.y&&Math.abs(sp.x-vj.x)<=2):(u.x>r.x&&Math.abs(u.y-l.y)<=3&&duck.x<fire.x&&sp.x<fire.x),JSON.stringify({u,l,r,duck,sp,vj,jump,fire}));
  console.log("PASS fixed two-thumb zones and distinct semantic slots",tag);
 }
 await p.close();for(let i=0;i<photos.length;i+=7){const pack=photos.slice(i,i+7),sheet=await ctx.newPage();await sheet.setViewportSize({width:1400,height:w===390?475:205});await sheet.setContent('<style>body{margin:0;background:#17343e;color:#eee5cf;font:600 13px system-ui;display:grid;grid-template-columns:repeat(7,1fr);gap:5px;padding:6px;box-sizing:border-box}div{min-width:0;text-align:center}img{width:100%;height:auto;display:block}span{display:block;padding:5px 2px}</style>'+pack.map(x=>'<div><img src="data:image/jpeg;base64,'+x.b+'"><span>'+x.label+'</span></div>').join(''));await sheet.locator('img').evaluateAll(a=>Promise.all(a.map(x=>x.decode())));emit('AUDIT_SHEET_'+tag+'_'+i+':',await sheet.screenshot({type:'jpeg',quality:90}));await sheet.close()}

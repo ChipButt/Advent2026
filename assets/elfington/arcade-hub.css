@@ -491,3 +491,31 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
  border-inline:3px solid #3b6261!important;border-bottom:3px solid #ba9c63!important;background:#16363c!important;
 }
 @media(min-width:700px){#arcadeGameDialog[data-ea-premium="true"] #arcadeGameFrame{border-inline-width:8px!important;border-bottom-width:6px!important}}
+
+/* Four-game private world-first pilot: keep authoritative balance and Exit,
+   but let scene occupy the dialog rather than stacking another site banner. */
+#arcadeGameDialog[data-ea-premium="true"]:has(#arcadeGameFrame:not([hidden])) .arcade-game-head{
+ position:absolute!important;inset:max(7px,env(safe-area-inset-top)) 7px auto auto!important;z-index:20!important;
+ display:flex!important;gap:5px!important;width:max-content!important;max-width:calc(100% - 16px)!important;min-height:0!important;
+ padding:0!important;background:transparent!important;border:0!important;box-shadow:none!important;pointer-events:none!important;
+}
+#arcadeGameDialog[data-ea-premium="true"]:has(#arcadeGameFrame:not([hidden])) .arcade-game-head>div:first-child{
+ position:absolute!important;width:1px!important;height:1px!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important;
+}
+#arcadeGameDialog[data-ea-premium="true"]:has(#arcadeGameFrame:not([hidden])) .arcade-game-wallet{
+ background:#13252dd9!important;color:#fffaf0!important;min-height:38px!important;min-width:45px!important;border:1px solid #ffffff38!important;
+ padding:4px 6px!important;border-radius:7px!important;box-shadow:none!important;pointer-events:auto!important;
+}
+#arcadeGameDialog[data-ea-premium="true"]:has(#arcadeGameFrame:not([hidden])) #arcadeGameWallet strong{
+ color:#fffaf0!important;font:800 14px/1 system-ui,sans-serif!important;
+}
+#arcadeGameDialog[data-ea-premium="true"]:has(#arcadeGameFrame:not([hidden])) #arcadeGameClose{
+ width:44px!important;height:44px!important;min-height:44px!important;padding:0!important;border:1px solid #ffffff60!important;
+ background:#13252dd9!important;box-shadow:none!important;border-radius:9px!important;pointer-events:auto!important;font-size:0!important;color:#fffaf0!important;
+}
+#arcadeGameDialog[data-ea-premium="true"]:has(#arcadeGameFrame:not([hidden])) #arcadeGameClose::after{
+ content:"EXIT";font:800 11px/1 system-ui,sans-serif!important;letter-spacing:.035em;
+}
+#arcadeGameDialog[data-ea-premium="true"]:has(#arcadeGameFrame:not([hidden])) #arcadeGameFrame{
+ border:0!important;box-shadow:none!important;
+}
