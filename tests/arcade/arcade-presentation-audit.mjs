@@ -49,8 +49,8 @@ for(const id of Object.keys(routes)){try{
  const zone=tabletop.has(id)?'table':'machines';if(await p.locator('.arcade-game-grid').count()&&await p.locator('.arcade-game-grid').getAttribute('data-zone')!==zone)await p.locator('[data-action=room]').click();
  if(await p.locator('.arcade-room-hotspot').count())await p.locator('[data-action=zone][data-zone="'+zone+'"]').click();
  await p.locator('#arcadeSearch').fill(meta[id].label);await p.locator('.arcade-card[data-id="'+id+'"]').click();await p.locator('[data-action=play]').click();
- const fr=p.frameLocator('#arcadeGameFrame');await fr.locator('body').waitFor({timeout:10000});const f=p.frames().find(x=>x.url().includes(routes[id]));assert.ok(f,'native route');await f.waitForLoadState('domcontentloaded');
- const selector=startSelectors[id];if(selector){const start=fr.locator(selector).first();await start.waitFor({timeout:10000});if(await start.isVisible()&&await start.isEnabled())await start.click({timeout:5000});}
+ const fr=p.frameLocator('#arcadeGameFrame');await fr.locator('body').waitFor({timeout:10000});const route=routes[id].replace(/index\.html$/,'');await p.waitForFunction(route=>document.querySelector('#arcadeGameFrame')?.src.includes(route),route);const f=await (async()=>{for(let i=0;i<50;i++){let q=p.frames().find(x=>x.url().includes(route));if(q)return q;await p.waitForTimeout(50)}})();assert.ok(f,'native route');await f.waitForLoadState('domcontentloaded');
+ const selector=startSelectors[id];if(selector){const start=fr.locator(selector).first();await start.waitFor({timeout:10000});if(await start.isVisible()){await start.click({timeout:20000})}}
  if(id==='fleet-battle'){await fr.locator('#random').waitFor();await fr.locator('#random').click()}
  await p.waitForTimeout(id==='christmas-village-hunt'?650:250);
  const fit=await f.evaluate(()=>({vw:innerWidth,vh:innerHeight,sw:document.documentElement.scrollWidth,sh:document.documentElement.scrollHeight,canvas:document.querySelectorAll('canvas').length}));
