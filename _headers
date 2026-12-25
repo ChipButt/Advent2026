@@ -14,3 +14,6 @@
   Access-Control-Allow-Origin: *
 /games/shared/audio/*
   Access-Control-Allow-Origin: *
+
+/games/arcade-ranked-snow-shoveller/*
+  Access-Control-Allow-Origin: *

@@ -153,18 +153,23 @@ jobs:
         run: |
           psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225002000_elfington_arcade_bubble_replay.sql
           psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-bubble-replay.sql
+      - name: Verify five independently tested native replay settlements
+        run: |
+          psql -v ON_ERROR_STOP=1 -f supabase/migrations/20261225002100_elfington_arcade_five_replays.sql
+          psql -v ON_ERROR_STOP=1 -f tests/sql/elfington-arcade-five-replays.sql
   browser:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        suite: [puzzles, replay-a, replay-b, replay-c]
+        suite: [puzzles, replay-a, replay-b, replay-c, replay-d, replay-e]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
-      - run: npm install --no-save --package-lock=false playwright three@0.166.1
+      - run: |
+          if [ "${{ matrix.suite }}" = 'replay-d' ]; then npm install --no-save --package-lock=false playwright@1.51.1; else npm install --no-save --package-lock=false playwright three@0.166.1; fi
       - run: npx playwright install --with-deps chromium webkit
       - name: Native and trusted replay tests
         env:
@@ -182,6 +187,12 @@ jobs:
               ;;
             replay-c)
               for test in ranked-snowball-knockdown ranked-bubble-shooter replay-dispatch; do node "tests/arcade/$test.mjs" || exit $?; done
+              ;;
+            replay-d)
+              for test in ranked-block-invaders ranked-crossing-ski; do node "tests/arcade/$test.mjs" || exit $?; done
+              ;;
+            replay-e)
+              node tests/arcade/ranked-snow-shoveller.mjs
               ;;
             *) exit 1;;
           esac
