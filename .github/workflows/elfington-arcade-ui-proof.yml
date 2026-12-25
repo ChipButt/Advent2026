@@ -5,14 +5,14 @@ on:
 jobs:
   browser:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
       - run: npm install --no-save playwright
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - run: node tests/arcade/arcade-hub.cjs
       - if: always()
         run: node tests/arcade/arcade-practice-ports.cjs
@@ -20,3 +20,5 @@ jobs:
         run: node -e "require('./build-player-runtime.cjs').prepare()"
       - if: always()
         run: node tests/arcade/arcade-actual-app.mjs
+      - if: always()
+        run: ARCADE_ENGINE=webkit node tests/arcade/arcade-actual-app.mjs
