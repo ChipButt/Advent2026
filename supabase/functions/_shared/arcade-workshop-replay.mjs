@@ -6,5 +6,5 @@ export function verifyWorkshopReplay(seed,trace,elapsedMs){
  const game=createWorkshopRun(seed);let pos=0;
  for(let tick=0;tick<trace.ticks;tick++){let n=0;while(pos<trace.actions.length&&trace.actions[pos]?.[0]===tick){const a=trace.actions[pos++];if(!Array.isArray(a)||++n>4)throw Error('Excess actions');game.action(a.slice(1));}game.step();}
  if(pos!==trace.actions.length)throw Error('Invalid action tick');
- return {version:VERSION,...game.snapshot()};
+ const result=game.snapshot();if(result.ticks!==trace.ticks)throw Error('Terminal tick mismatch');return {version:VERSION,...result};
 }
