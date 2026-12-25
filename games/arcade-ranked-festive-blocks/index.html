@@ -164,7 +164,7 @@ function anyFit(piece){
 function availableMove(){return tray.some(function(p){return !p.used&&anyFit(p);});}
 function placePiece(index,row,col){
  if(!arcadeReady||arcadePending||arcadeTerminal||!canPlace(tray[index],row,col))return false;
- arcadePending={requestKey:globalThis.crypto?.randomUUID?.()||Math.random().toString(36).slice(2)+Date.now(),action:{type:'place',slot:index,row,col}};arcadeRetry=false;showToast('CHECKING PLACEMENT…');window.parent.postMessage({type:'elf-arcade-action',...arcadePending},'*');return true;
+ arcadePending={requestKey:globalThis.crypto?.randomUUID?.()||Math.random().toString(36).slice(2)+Date.now(),action:{type:'place',slot:index,row:row||0,col:col||0}};arcadeRetry=false;showToast('CHECKING PLACEMENT…');window.parent.postMessage({type:'elf-arcade-action',...arcadePending},'*');return true;
 }
 function clearCompleted(){
  const rows=[],cols=[];
