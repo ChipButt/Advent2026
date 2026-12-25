@@ -14,5 +14,6 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node --check app.js && node --check assets/elfington/purchase-receipt.js
       - run: node tests/ceremony/ticket-wallet.mjs
+      - run: node tests/ceremony/receipt-adoption.mjs
       - run: node -e "require('./build-player-runtime.cjs').prepare()"
       - run: node tests/ceremony/purchase-receipts-actual.mjs
