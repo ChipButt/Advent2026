@@ -47,14 +47,15 @@ await p.goto(host+'/?startPilot=1&gesturePilot=1');await p.waitForFunction(()=>d
 
 const photos=[],failures=[],directionBounds={};const tag=w===320?'SMALL':w===390?'PHONE':coarse?'LANDSCAPE':'DESKTOP';
 
-const chosen=process.env.ARCADE_AUDIT_GAMES?process.env.ARCADE_AUDIT_GAMES.split(','):Object.keys(routes);
+const chosen=process.env.ARCADE_AUDIT_GAMES?process.env.ARCADE_AUDIT_GAMES.split(','):Object.keys(routes);if(process.env.ARCADE_AUDIT_VIEW==='small'&&!chosen.includes('word-salad'))chosen.push('word-salad');
 for(const id of chosen){const frames=[];const capture=async label=>{const b=await p.screenshot({type:"jpeg",quality:82,timeout:60000});frames.push({label,b:b.toString("base64")})};
 try{
  if(await p.locator('[data-action=catalog]').count())await p.locator('[data-action=catalog]').click();
  const zone=tabletop.has(id)?'table':'machines';if(await p.locator('.arcade-game-grid').count()&&await p.locator('.arcade-game-grid').getAttribute('data-zone')!==zone)await p.locator('[data-action=room]').click();
  if(await p.locator('.arcade-room-hotspot').count())await p.locator('[data-action=zone][data-zone="'+zone+'"]').click();
  await p.locator('#arcadeSearch').fill(meta[id].label);await p.locator('.arcade-card[data-id="'+id+'"]').waitFor();await p.waitForTimeout(150);await capture("Game selection");
- await p.locator('.arcade-card[data-id="'+id+'"]').click();await p.locator('[data-action=play]').waitFor();assert.match(await p.locator('[data-action=play]').innerText(),/Start Game/);assert.match(await p.locator('.arcade-start-rewards').innerText(),/1 Ticket per 10 points\./);await capture("Branded Start Game");
+ await p.locator('.arcade-card[data-id="'+id+'"]').click();await p.locator('[data-action=play]').waitFor();assert.match(await p.locator('[data-action=play]').innerText(),/Start Game/);assert.equal(await p.locator('.arcade-start-rewards strong').getAttribute('aria-label'),'1 Ticket per 10 points.');assert.match(await p.locator('.arcade-start-rewards').innerText(),/10 points\s*=\s*1 Ticket/);if(tag==='DESKTOP'&&['christmas-dash','christmas-village-hunt','santa-invaders'].includes(id))assert.ok(await p.locator('.arcade-start-controls kbd').count()>0,id+' keycaps missing');await capture("Branded Start Game");
+ if(['santa-invaders','word-salad'].includes(id)){await p.locator('.arcade-start-score-title [data-action=board]').click();await p.locator('#arcadeHub[data-screen=board] .arcade-score-row').first().waitFor();const full=await p.locator('#arcadeHub').boundingBox();assert.ok(full.width>=w-2&&full.height>=h-2,id+' full leaderboard not immersive');await capture("Full leaderboard");await p.locator('#arcadeHub[data-screen=board] [data-action=detail]').click();await p.locator('#arcadeHub[data-screen=detail] [data-action=play]').waitFor();assert.equal(await p.locator('#arcadeHub[data-screen=detail] .arcade-start-marquee h2').textContent(),meta[id].label);console.log('LEADERBOARD_RETURN',tag,id);}
  await p.locator('[data-action=play]').click();const fr=p.frameLocator('#arcadeGameFrame');await p.locator('#arcadeGameFrame:not([hidden])').waitFor({timeout:10000});await fr.locator('body').waitFor({timeout:15000});
  const route=routes[id].replace(/index\.html$/,'');await p.waitForFunction(route=>document.querySelector('#arcadeGameFrame')?.src.includes(route),route);
  const f=await (async()=>{for(let i=0;i<60;i++){let q=p.frames().find(x=>x.url().includes(route));if(q)return q;await p.waitForTimeout(100)}})();assert.ok(f);await f.waitForLoadState('domcontentloaded');

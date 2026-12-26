@@ -666,3 +666,22 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 /* The frozen native scene stays behind Help; competitive puzzle details remain unreadable. */
 #arcadeGameFrame[data-ea-help-backdrop]{pointer-events:none!important}
 #arcadeGameFrame[data-ea-help-backdrop="obscured"]{filter:blur(60px) saturate(.72)!important;transform:scale(1.12)!important;transform-origin:center}
+
+#arcadeHub[data-screen=board]{position:fixed!important;inset:0!important;z-index:2000!important;width:100dvw!important;max-width:none!important;height:100dvh!important;max-height:none!important;padding:max(8px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(9px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left))!important;box-sizing:border-box!important;display:flex!important;flex-direction:column!important;gap:0!important;overflow:hidden!important;background:radial-gradient(ellipse at center,#162a2e 0,#061317 80%)!important;color:#e4eed8!important}
+
+/* The full ranking is the next arcade CRT view, not an exit to Village. */
+#arcadeHub[data-screen=board] .arcade-pixel-subheader{flex:0 0 auto;grid-template-columns:88px minmax(0,1fr) 88px;min-height:44px;padding:4px 3px 10px!important}
+#arcadeHub[data-screen=board] .arcade-pixel-subheader button{min-width:80px;min-height:38px}
+#arcadeHub[data-screen=board] .arcade-board{flex:1 1 auto;min-height:0;width:100%;max-width:950px;align-self:center;display:flex;flex-direction:column}
+#arcadeHub[data-screen=board] .arcade-score-list{min-height:0;flex:1 1 auto;overflow:auto}
+#arcadeHub[data-screen=board] .arcade-pager{flex:0 0 auto}
+#arcadeHub[data-screen=detail] .arcade-start-rewards>img{width:clamp(50px,8vw,94px)!important;height:auto!important;max-height:68px;filter:drop-shadow(0 5px 10px #080d13b0)}
+#arcadeHub[data-screen=detail] .arcade-start-rewards{gap:14px!important}
+#arcadeHub[data-screen=detail] .arcade-start-rewards strong{font-size:clamp(17px,3.8vw,29px)!important;color:#eddb9f;line-height:1.18;letter-spacing:-.015em}
+#arcadeHub[data-screen=detail] .arcade-reward-kicker{font-size:clamp(10px,1.15vw,15px)!important;color:#cca9e9!important;font-weight:850;letter-spacing:.12em;margin-bottom:4px}
+.arcade-reward-equals{color:#bd9ed8;padding:0 2px}
+#arcadeHub[data-screen=detail] .arcade-start-score-title button{font-size:clamp(11px,1.2vw,16px)!important;font-weight:750;white-space:nowrap;border-bottom:1px solid #a9d7c3a0;border-radius:0;padding-inline:2px!important}
+.arcade-key-group{display:inline-flex;align-items:center;vertical-align:middle;gap:3px;white-space:nowrap;margin:2px 1px}
+.arcade-key-group kbd{display:inline-grid;place-items:center;min-width:23px;height:23px;padding:0 5px;box-sizing:border-box;background:#d0dcc6;color:#162d2b;font:800 12px/1 ui-monospace,monospace;border:1px solid #f2f3dd;border-bottom:3px solid #7a9a91;border-radius:4px;box-shadow:0 2px 0 #091a1e}
+@media(min-width:800px) and (min-height:700px){.arcade-key-group kbd{height:29px;min-width:29px;padding:0 6px;font-size:14px}.arcade-key-group{gap:4px}}
+@media(max-height:650px){#arcadeHub[data-screen=detail] .arcade-start-rewards>img{width:43px!important;max-height:34px}#arcadeHub[data-screen=detail] .arcade-start-rewards strong{font-size:17px!important}.arcade-key-group kbd{height:20px;min-width:20px;font-size:11px}}
