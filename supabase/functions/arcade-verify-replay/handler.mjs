@@ -7,6 +7,7 @@ import {verifyVillageReplay,VERSION as VILLAGE} from '../_shared/arcade-village-
 import {verifySnowReplay,VERSION as SNOW} from '../_shared/arcade-snow-replay.mjs';
 import {verifyCrossingReplay,VERSION as CROSSING} from '../_shared/arcade-crossing-replay.mjs';
 import {verifySkiReplay,VERSION as SKI} from '../_shared/arcade-ski-replay.mjs';
+import {verifyBlockReplay as verifyLegacyBlockReplay} from '../_shared/arcade-block-replay-legacy.mjs';
 import {verifyBlockReplay,VERSION as BLOCK} from '../_shared/arcade-block-replay.mjs';
 import {verifyInvadersReplay,VERSION as INVADERS} from '../_shared/arcade-invaders-replay.mjs';
 import {verifyBubbleReplay,VERSION as BUBBLE} from '../_shared/arcade-bubble-replay.mjs';
@@ -16,13 +17,13 @@ import {verifyTwoGames,CHIMNEY,STACK} from '../_shared/arcade-two-replay.mjs';
 import {verifyCookieReplay,VERSION as COOKIE_VERSION} from '../_shared/arcade-cookie-replay.mjs';
 import {verifyDashReplay,VERSION} from '../_shared/arcade-dash-replay.mjs';
 const UUID=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const MAX_BODY=262144;
+const MAX_BODY=524288;
 async function readBounded(req){
  const length=Number(req.headers.get('content-length')||0);if(length>MAX_BODY)throw Error('Request too large');
  if(!req.body)throw Error('Missing request');const reader=req.body.getReader();let total=0;const parts=[];
  try{for(;;){const {done,value}=await reader.read();if(done)break;total+=value.byteLength;if(total>MAX_BODY){await reader.cancel();throw Error('Request too large')}parts.push(value)}}finally{reader.releaseLock()}
  const bytes=new Uint8Array(total);let pos=0;for(const part of parts){bytes.set(part,pos);pos+=part.byteLength}
- return JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes));
+ return {body:JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(bytes)),bytes:total};
 }
 export function arcadeOriginForProject(base){try{const host=new URL(base).hostname;return host==='qkxjvcsnqgpgpdwvdron.supabase.co'?'https://elflympics-workshop-2026.pages.dev':host==='jdijlpxqxiuanyyfflkh.supabase.co'?'https://advent2026.chipinworks.co.uk':null}catch{return null}}
 export function createReplayHandler({fetchImpl=fetch,env}){
@@ -35,9 +36,9 @@ export function createReplayHandler({fetchImpl=fetch,env}){
   if(req.method==='OPTIONS')return new Response(null,{status:204,headers:cors});
   if(req.method!=='POST')return reply(405,{error:'POST required'});
   const auth=req.headers.get('authorization');if(!auth||!/^Bearer [^\s]+$/.test(auth))return reply(401,{error:'Sign in to play'});
-  let body;try{body=await readBounded(req)}catch{return reply(400,{error:'Invalid or oversized replay'})}
+  let body,bytes;try{({body,bytes}=await readBounded(req))}catch{return reply(400,{error:'Invalid or oversized replay'})}
   if(!body||typeof body!=='object'||Array.isArray(body)||Object.keys(body).sort().join(',')!=='attempt_id,trace'||!UUID.test(body.attempt_id||''))return reply(400,{error:'Invalid replay request'});
-  if(Array.isArray(body.trace?.actions)&&body.trace.actions.length>9600)return reply(400,{error:'Invalid or oversized replay'});
+  if(Array.isArray(body.trace?.actions)&&body.trace.actions.length>21600)return reply(400,{error:'Invalid or oversized replay'});
   const base=env('SUPABASE_URL'),anon=env('SUPABASE_ANON_KEY'),service=env('SUPABASE_SERVICE_ROLE_KEY');
   if(!base||!anon||!service)return reply(503,{error:'Ranked verifier unavailable'});
   async function rpc(name,args,key,bearer){
@@ -51,8 +52,10 @@ export function createReplayHandler({fetchImpl=fetch,env}){
   if(prepared?.status==='finished'&&prepared.result)return reply(200,prepared.result);
   if(prepared?.status!=='active')return reply(409,{error:'This attempt is no longer active',status:prepared?.status||'unavailable'});
   if(prepared.attempt_id!==body.attempt_id||!UUID.test(prepared.actor_id||'')||!UUID.test(prepared.session_id||'')||![VERSION,COOKIE_VERSION,CHIMNEY,STACK,SORTING,KNOCKDOWN,BUBBLE,BLOCK,INVADERS,SNOW,CROSSING,SKI,VILLAGE,SWEETS,WORKSHOP].includes(prepared.challenge?.version))return reply(409,{error:'Verifier version mismatch'});
+  const extendedBlock=prepared.challenge.version===BLOCK&&prepared.challenge.max_ticks===21600;
+  if(!extendedBlock&&(bytes>262144||(Array.isArray(body.trace?.actions)&&body.trace.actions.length>9600)))return reply(400,{error:'Invalid or oversized replay'});
   let verified;
-  try{verified=prepared.challenge.version===WORKSHOP?verifyWorkshopReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===SWEETS?verifySweetsReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===VILLAGE?verifyVillageReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===SNOW?verifySnowReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===CROSSING?verifyCrossingReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===SKI?verifySkiReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===BLOCK?verifyBlockReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===INVADERS?verifyInvadersReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===BUBBLE?verifyBubbleReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===KNOCKDOWN?verifyKnockdownReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===SORTING?verifySortingReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):[CHIMNEY,STACK].includes(prepared.challenge.version)?verifyTwoGames(prepared.challenge.version,prepared.challenge.seed,body.trace,prepared.elapsed_ms):(prepared.challenge.version===COOKIE_VERSION?verifyCookieReplay:verifyDashReplay)(prepared.challenge.seed,body.trace,prepared.elapsed_ms)}
+  try{verified=prepared.challenge.version===WORKSHOP?verifyWorkshopReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===SWEETS?verifySweetsReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===VILLAGE?verifyVillageReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===SNOW?verifySnowReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===CROSSING?verifyCrossingReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===SKI?verifySkiReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===BLOCK?(extendedBlock?verifyBlockReplay:verifyLegacyBlockReplay)(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===INVADERS?verifyInvadersReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===BUBBLE?verifyBubbleReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===KNOCKDOWN?verifyKnockdownReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):prepared.challenge.version===SORTING?verifySortingReplay(prepared.challenge.seed,body.trace,prepared.elapsed_ms):[CHIMNEY,STACK].includes(prepared.challenge.version)?verifyTwoGames(prepared.challenge.version,prepared.challenge.seed,body.trace,prepared.elapsed_ms):(prepared.challenge.version===COOKIE_VERSION?verifyCookieReplay:verifyDashReplay)(prepared.challenge.seed,body.trace,prepared.elapsed_ms)}
   catch(err){return reply(422,{error:err instanceof Error?err.message:'Invalid replay'})}
   let rewardTicks;try{rewardTicks=rewardActiveTicks(prepared.challenge.version,body.trace,verified)}catch{return reply(422,{error:'Invalid verified activity'})}
   let committed;try{committed=await rpc('elf_arcade_commit_replay',{p_attempt_id:prepared.attempt_id,p_actor:prepared.actor_id,p_session:prepared.session_id,p_trace:{...([CHIMNEY,STACK,SORTING,KNOCKDOWN,BUBBLE,BLOCK,INVADERS,SNOW,CROSSING,SKI,VILLAGE,SWEETS,WORKSHOP].includes(prepared.challenge.version)?{...body.trace,objective:verified.objective,...([SNOW,VILLAGE,WORKSHOP].includes(prepared.challenge.version)?{terminal:prepared.challenge.version===WORKSHOP&&verified.ticks===18000&&verified.terminal==='finished'?'time_limit':verified.terminal}: {})}:body.trace),reward_ticks:rewardTicks},p_score:verified.score,p_ticks:verified.ticks},service,'Bearer '+service)}catch{return reply(503,{error:'Result not confirmed. Retry to retrieve the same receipt.'})}

@@ -32,6 +32,8 @@ jobs:
           ARCADE_HELP_AUDIT: "${{ matrix.view == 'desktop' && '1' || '0' }}"
       - if: matrix.view == 'phone'
         run: node tests/arcade/ranked-block-progression.mjs && node tests/arcade/block-stage-proof.mjs
+      - if: matrix.view == 'phone'
+        run: npm install --no-save --no-package-lock @electric-sql/pglite@0.6.4 && node tests/arcade/block-12-receipt.mjs
   native-input:
     runs-on: ubuntu-latest
     timeout-minutes: 20

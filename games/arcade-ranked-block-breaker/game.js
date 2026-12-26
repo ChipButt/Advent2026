@@ -89,12 +89,12 @@ const effects={wide:0,slow:0,boost:0,fire:0,laser:0,catch:0};
 let woodPattern=null;
 
 function readHighScore(){
-  try{return Math.max(0,Number(localStorage.getItem('gamebox-block-breaker-high'))||0);}catch(_){return 0;}
+  try{return Math.max(0,Number(localStorage.getItem('gamebox-arcade-block-breaker-12-high-raw'))||0);}catch(_){return 0;}
 }
 function saveHighScore(){
   if(score<=highScore)return;
   highScore=score;
-  try{localStorage.setItem('gamebox-block-breaker-high',String((window.elfArcadeDisplayPoints?.(highScore)??(highScore))));}catch(_){}
+  try{localStorage.setItem('gamebox-arcade-block-breaker-12-high-raw',String(highScore));}catch(_){}
   settingsHighScore.textContent=String((window.elfArcadeDisplayPoints?.(highScore)??(highScore)));
 }
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
@@ -235,7 +235,11 @@ function buildLevel(index){
       done++;
     }
   }
-  apply(cfg.armor,'armor');apply(cfg.solid,'solid');apply(cfg.bombs,'explosive');apply(cfg.powers,'power');
+  // Solid blocks are placed on the top outside edges, never in the lower escape lanes.
+  // The rest retain seeded authored special-brick placement.
+  const solids=list.slice().sort((a,b)=>a.r-b.r||Math.abs(b.c-(COLS-1)/2)-Math.abs(a.c-(COLS-1)/2)||a.c-b.c).slice(0,cfg.solid);
+  for(const b of solids){b.kind='solid';b.unbreakable=true;b.hp=999;b.maxHp=999;}
+  apply(cfg.armor,'armor');apply(cfg.bombs,'explosive');apply(cfg.powers,'power');
   brickGrid=grid;
   breakableRemaining=list.reduce(function(n,b){return n+(b.unbreakable?0:1);},0);
   return list;
@@ -294,6 +298,7 @@ function newRun(){
   loadCurrentLevel(true);
 }
 function loadCurrentLevel(first){
+  clearTimeout(toastTimer);powerToast.classList.remove('show');
   const cfg=LEVELS[levelIndex];visualBursts.length=0;bricks=buildLevel(levelIndex);levelNameEl.textContent=cfg.name;
   powerups=[];lasers=[];pendingGifts=[];fireHits=0;rallyBreaks=0;nextPowerAt=simMs+2500;lastLaserShot=0;laserSide=1;Object.keys(effects).forEach(function(k){effects[k]=0;});speedFactorApplied=1;
   resetServe();
@@ -311,7 +316,7 @@ function scoreForBrick(b,now){
   const boost=now<effects.boost?2:1;
   return Math.round(base*comboMul*boost);
 }
-function addScore(v){score+=v;if(score>highScore)saveHighScore();}
+function addScore(v){score+=Math.round(v*3/5);if(score>highScore)saveHighScore();}
 function showToast(text){
   clearTimeout(toastTimer);powerToast.textContent=text;powerToast.classList.add('show');
   toastTimer=setTimeout(function(){powerToast.classList.remove('show');},1150);
@@ -532,10 +537,10 @@ function loseLife(now){
 }
 function finishRun(victory){
   state=victory?'victory':'gameOver';paused=true;saveHighScore();
-  resultKicker.textContent=victory?'ALL 8 STAGES CLEARED':'RUN OVER';
+  resultKicker.textContent=victory?'ALL 12 STAGES CLEARED':'RUN OVER';
   resultTitle.textContent=victory?'Arcade Complete!':'Game Over';
   resultScore.textContent=String((window.elfArcadeDisplayPoints?.(score)??(score)));resultBest.textContent=String((window.elfArcadeDisplayPoints?.(highScore)??(highScore)));
-  resultMessage.textContent=victory?'You cleared all eight brick banks. Best combo: '+comboBest+'.':'You reached level '+(levelIndex+1)+' of '+LEVELS.length+'. Best combo: '+comboBest+'.';
+  resultMessage.textContent=victory?'You cleared all twelve brick banks. Best combo: '+comboBest+'.':'You reached level '+(levelIndex+1)+' of '+LEVELS.length+'. Best combo: '+comboBest+'.';
   // Arcade receipt is emitted only after the terminal fixed tick. Keep the final playfield visible during its review.
   resultSheet.classList.add('show');
   if(victory){tone(660,.32,'sine',.05,1320);vibrate([20,40,20,40,35]);}else tone(200,.3,'sawtooth',.035,90);
@@ -615,10 +620,13 @@ function drawHud(now){
   drawImg('star',15,17,21,21);
   ctx.font='400 12px "Elfington Pixel",monospace';ctx.fillStyle='#a8d8ed';ctx.fillText('SCORE',41,17);
   ctx.font='400 23px "Elfington Pixel",monospace';ctx.fillStyle='#fff';ctx.fillText(String((window.elfArcadeDisplayPoints?.(score)??(score))),41,34);
-  ctx.textAlign='center';ctx.font='400 12px "Elfington Pixel",monospace';ctx.fillStyle='#a8d8ed';ctx.fillText('LEVEL',W/2,16);
-  ctx.font='400 20px "Elfington Pixel",monospace';ctx.fillStyle='#ffe0a0';ctx.fillText(String(Math.min(levelIndex+1,LEVELS.length))+' / '+LEVELS.length,W/2,32);
-  const px=147,pw=96;roundRectPath(ctx,px,42,pw,3,1.5);ctx.fillStyle='#244155';ctx.fill();
+  ctx.textAlign='center';ctx.font='400 12px "Elfington Pixel",monospace';ctx.fillStyle='#a8d8ed';ctx.fillText('LEVEL',157,16);
+  ctx.font='400 20px "Elfington Pixel",monospace';ctx.fillStyle='#ffe0a0';ctx.fillText(String(Math.min(levelIndex+1,LEVELS.length))+' / '+LEVELS.length,157,32);
+  const px=117,pw=80;roundRectPath(ctx,px,42,pw,3,1.5);ctx.fillStyle='#244155';ctx.fill();
   roundRectPath(ctx,px,42,pw*Math.min(1,(levelIndex+1)/LEVELS.length),3,1.5);ctx.fillStyle='#7be1e2';ctx.fill();
+  const secondsLeft=Math.max(0,Math.ceil((21600-tick)/60));
+  ctx.font='400 12px "Elfington Pixel",monospace';ctx.fillStyle='#a8d8ed';ctx.fillText('TIME',242,16);
+  ctx.font='400 20px "Elfington Pixel",monospace';ctx.fillStyle='#fff';ctx.fillText(Math.floor(secondsLeft/60)+':'+String(secondsLeft%60).padStart(2,'0'),242,32);
   ctx.font='400 12px "Elfington Pixel",monospace';ctx.fillStyle='#a8d8ed';ctx.fillText('LIVES',324,16);
   const shown=Math.min(lives,5);
   for(let i=0;i<shown;i++)drawSnowball(324+(i-(shown-1)/2)*16,33,6.5,1);
@@ -794,7 +802,7 @@ function loop(now){
     keyLeft=!!(mask&1);keyRight=!!(mask&2);
     if(x>=0)movePaddleTo(x/10,simMs);if(launch)launchStuck();
     tick++;simMs=tick*1000/60;update(1/60,simMs);
-    if(tick>=9600&&!['victory','gameOver'].includes(state))finishRun(false);
+    if(tick>=21600&&!['victory','gameOver'].includes(state))finishRun(false);
     if(['victory','gameOver'].includes(state))submit();
   }}
   if(submitted||now-renderedAt>=30){render(simMs);renderedAt=now;}
@@ -817,7 +825,7 @@ document.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowl
 window.addEventListener('blur',()=>{mask=0;pointerId=null;lastPointerX=null;});
 const start=document.getElementById('startGameButton');start.disabled=true;
 function enable(){start.disabled=!(challenge&&assetsReady&&!started)}
-window.addEventListener('message',e=>{const d=e.data,c=d?.challenge;if(e.source!==parent||d?.type!=='elf-arcade-init'||d.game!=='block-breaker'||started||c?.version!=='block-breaker-replay-v1'||c.tick_hz!==60||c.max_ticks!==9600||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;enable();});
+window.addEventListener('message',e=>{const d=e.data,c=d?.challenge;if(e.source!==parent||d?.type!=='elf-arcade-init'||d.game!=='block-breaker'||started||c?.version!=='block-breaker-replay-v1'||c.tick_hz!==60||c.max_ticks!==21600||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;enable();});
 start.addEventListener('click',()=>{if(!challenge||!assetsReady||started)return;randomGame=seeded(challenge.seed);simMs=0;newRun();started=true;paused=false;lastTime=0;howToSheet.classList.remove('show');ensureAudio();});
 newRun();requestAnimationFrame(loop);
 Promise.all([loadAssets(),document.fonts.load('16px "Elfington Pixel"').catch(()=>[])]).then(()=>{assetsReady=true;enable()}).catch(()=>{assetsReady=false;});

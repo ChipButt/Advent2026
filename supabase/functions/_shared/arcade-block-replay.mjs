@@ -1,5 +1,5 @@
 // Actual native 12 Days Block Breaker v13 rules; cosmetic effects omitted.
-export const VERSION='block-breaker-replay-v1',MAX_TICKS=9600;
+export const VERSION='block-breaker-replay-v1',MAX_TICKS=21600;
 const integer=(v,l,h)=>Number.isSafeInteger(v)&&v>=l&&v<=h;
 export function createBlockBreaker(seed){
 const W=390,H=650,COLS=9,ROWS=12,BRICK_W=35,BRICK_H=16,GAP_X=4,GAP_Y=4,BRICK_X=21,BRICK_Y=96;
@@ -20,7 +20,7 @@ const POWER_BALANCE=Object.freeze({chance:.045,rally:16,earlyCooldown:5500,lateC
 const POWER_WEIGHT={multi:13,wide:19,slow:15,boost:14,life:7,fire:7,laser:9,catch:16};
 const COLORS=['blue','green','red','yellow'];
 
-const LEVEL_ART=[{"name":"Opening Line","key":"bank-1","rows":[".........",".........",".........",".........",".........",".........",".........",".........",".........",".........",".YYYRRR..","........."],"speed":330,"armor":0,"solid":0,"bombs":0,"powers":0},{"name":"Twin Bands","key":"bank-2","rows":[".........",".........",".........",".........",".........",".........",".........",".........","..GGGY...",".........","..RRRO...","........."],"speed":390,"armor":0,"solid":0,"bombs":0,"powers":1},{"name":"Steps","key":"bank-3","rows":[".........",".........",".........",".........",".........",".........",".........","....GGG..",".........","..RRR....",".........","PPPW....."],"speed":450,"armor":1,"solid":0,"bombs":0,"powers":1},{"name":"Split Bank","key":"bank-4","rows":[".........",".........",".........",".........",".........",".........",".........",".........",".RRR.RRR.",".........",".PPP.PPP.","........."],"speed":520,"armor":1,"solid":0,"bombs":1,"powers":1},{"name":"Diamond","key":"bank-5","rows":[".........",".........",".........",".........",".........",".........","...YYY...","..RRROO..","...OOO...","..PPPW...",".........","........."],"speed":590,"armor":2,"solid":0,"bombs":1,"powers":1},{"name":"The Gate","key":"bank-6","rows":[".........",".........",".........",".........",".........",".........","RRR...RRR",".........","PPP...PPP",".........",".BBBBBBG.","........."],"speed":660,"armor":3,"solid":1,"bombs":1,"powers":2},{"name":"Circuit","key":"bank-7","rows":[".........",".........",".........",".........",".........",".RRROOOP.",".OO...OO.",".........",".WW...WW.",".........",".BBBGGGY.","........."],"speed":730,"armor":4,"solid":1,"bombs":2,"powers":2},{"name":"Final Vault","key":"bank-8","rows":[".........",".........",".........",".........",".........","OOOPPPWWW",".........","WWWB.WWWB",".........",".BBBGGGY.",".........","...YYYR.."],"speed":790,"armor":5,"solid":2,"bombs":2,"powers":2}];
+const LEVEL_ART=[{"name":"Opening Line","key":"bank-1","rows":[".........",".........",".........",".........",".........",".........",".........",".........",".........",".........",".YYYRRR..","........."],"speed":330,"armor":0,"solid":0,"bombs":0,"powers":0},{"name":"Twin Bands","key":"bank-2","rows":[".........",".........",".........",".........",".........",".........",".........",".........","..GGGY...",".........","..RRRO...","........."],"speed":380,"armor":0,"solid":0,"bombs":0,"powers":1},{"name":"Staircase","key":"bank-3","rows":[".........",".........",".........",".........",".........",".........",".........",".........",".....GGG.","...YYYY..",".RRROOO..","........."],"speed":430,"armor":1,"solid":0,"bombs":1,"powers":1},{"name":"Split Bank","key":"bank-4","rows":[".........",".........",".........",".........",".........",".........",".........",".........","RRR...RRR","GGG...GGG","PPP...PPP","........."],"speed":475,"armor":1,"solid":0,"bombs":1,"powers":2},{"name":"Diamond","key":"bank-5","rows":[".........",".........",".........",".........","....Y....","...YYY...","..RRROO..",".GGGBBBG.","..PPWWW..","...OOO...","....P....","........."],"speed":520,"armor":2,"solid":0,"bombs":2,"powers":2},{"name":"The Gate","key":"bank-6","rows":[".........",".........",".........",".........",".........","RRRR.RRRR","OOO...OOO","GG.....GG","GG.....GG","BBB...BBB","PPP...PPP","........."],"speed":560,"armor":2,"solid":1,"bombs":3,"powers":2},{"name":"Circuit","key":"bank-7","rows":[".........",".........",".........",".........",".RRROOOP.",".OO...OO.",".GG.B.GG.",".WW...WW.",".PP.B.PP.",".BBBGGGY.",".YYY.OOO.","........."],"speed":600,"armor":3,"solid":1,"bombs":3,"powers":3},{"name":"Wings","key":"bank-8","rows":[".........",".........",".........",".........","RRR...RRR","OOOO.OOOO","GGGGGGGGG",".BBBBBBB.","..PPWPP..","...YYY...","....R....","........."],"speed":660,"armor":4,"solid":1,"bombs":9,"powers":3},{"name":"Fortress","key":"bank-9","rows":[".........",".........",".........","RR.RRR.RR","RRRRRRRRR","GG.....GG","GG.BBB.GG","GG.BBB.GG","OOO...OOO","PPP...PPP","YYYYYYYYY","........."],"speed":710,"armor":4,"solid":1,"bombs":12,"powers":4},{"name":"Crossfire","key":"bank-10","rows":[".........",".........",".........","RRR...RRR","RRRY.YRRR","GGGGYGGGG",".GGGYGGG.","..BBYBB..",".PPPWPPP.","PPPPWPPPP","OOO.W.OOO","........."],"speed":760,"armor":5,"solid":2,"bombs":14,"powers":4},{"name":"Labyrinth","key":"bank-11","rows":[".........",".........","RRRRRRRRR","R.......R","RGGGGGGGR","RG.....GR","RGBBBBBGR","RGB...BGR","RGBBBBBGR","RGGGGGGGR","RRRRRRRRR","........."],"speed":800,"armor":5,"solid":2,"bombs":17,"powers":5},{"name":"Final Vault","key":"bank-12","rows":[".........",".........","RRRRRRRRR","OOO.Y.OOO","OOO.Y.OOO","GGG.B.GGG","GGG.B.GGG","PPPPWPPPP","PPPPWPPPP","BBB.Y.BBB","RRRRRRRRR","........."],"speed":840,"armor":6,"solid":2,"bombs":18,"powers":5}];
 const LEVELS=LEVEL_ART.map(function(a){
   return {name:a.name,pattern:a.key,speed:a.speed,armor:a.armor,solid:a.solid,bombs:a.bombs,powers:a.powers};
 });
@@ -84,7 +84,11 @@ function buildLevel(index){
       done++;
     }
   }
-  apply(cfg.armor,'armor');apply(cfg.solid,'solid');apply(cfg.bombs,'explosive');apply(cfg.powers,'power');
+  // Solid blocks are placed on the top outside edges, never in the lower escape lanes.
+  // The rest retain seeded authored special-brick placement.
+  const solids=list.slice().sort((a,b)=>a.r-b.r||Math.abs(b.c-(COLS-1)/2)-Math.abs(a.c-(COLS-1)/2)||a.c-b.c).slice(0,cfg.solid);
+  for(const b of solids){b.kind='solid';b.unbreakable=true;b.hp=999;b.maxHp=999;}
+  apply(cfg.armor,'armor');apply(cfg.bombs,'explosive');apply(cfg.powers,'power');
   brickGrid=grid;
   breakableRemaining=list.reduce(function(n,b){return n+(b.unbreakable?0:1);},0);
   return list;
@@ -159,7 +163,7 @@ function scoreForBrick(b,now){
   const boost=now<effects.boost?2:1;
   return Math.round(base*comboMul*boost);
 }
-function addScore(v){score+=v;}
+function addScore(v){score+=Math.round(v*3/5);}
 function showToast(){}
 function spawnParticles(){}
 function offensiveActive(now){return (now<effects.fire&&fireHits>0)||now<effects.laser;}

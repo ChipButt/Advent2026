@@ -5,7 +5,7 @@ import {verifyTwoGames} from '../../supabase/functions/_shared/arcade-two-replay
 import {verifySortingReplay} from '../../supabase/functions/_shared/arcade-sorting-replay.mjs';
 import {verifyKnockdownReplay} from '../../supabase/functions/_shared/arcade-knockdown-replay.mjs';
 import {verifyBubbleReplay} from '../../supabase/functions/_shared/arcade-bubble-replay.mjs';
-import {verifyBlockReplay} from '../../supabase/functions/_shared/arcade-block-replay.mjs';
+import {verifyBlockReplay} from '../../supabase/functions/_shared/arcade-block-replay-legacy.mjs';
 import {verifyInvadersReplay} from '../../supabase/functions/_shared/arcade-invaders-replay.mjs';
 import {verifySnowReplay} from '../../supabase/functions/_shared/arcade-snow-replay.mjs';
 import {verifyCrossingReplay} from '../../supabase/functions/_shared/arcade-crossing-replay.mjs';
