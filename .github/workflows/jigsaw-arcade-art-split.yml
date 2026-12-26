@@ -1,0 +1,14 @@
+name: Original Arcade jigsaw art normalization
+on:
+  push:
+    branches: ["candidate/elfington-jigsaw-source-20270101"]
+jobs:
+  artwork:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        sheet: [1,2,3,4]
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install Pillow
+      - run: python tools/arcade-all-season/split-jigsaw.py ${{ matrix.sheet }}
