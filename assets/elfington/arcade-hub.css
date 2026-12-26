@@ -690,7 +690,7 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 
 /* Original 5×7 Elfington pixel alphabet, now as a real text font so arcade
    instructions and ranking names wrap naturally and remain selectable. */
-@font-face{font-family:"Elfington Pixel";src:url("arcade-pixel.woff") format("woff");font-style:normal;font-weight:400;font-display:swap}
+@font-face{font-family:"Elfington Pixel";src:url("arcade-pixel.woff?v=2") format("woff");font-style:normal;font-weight:400;font-display:swap}
 #arcadeHub[data-screen=detail] .arcade-start-v3{font-family:"Elfington Pixel",ui-monospace,monospace!important;grid-template-rows:auto auto auto auto}
 #arcadeHub[data-screen=detail] .arcade-start-v3 :is(.arcade-start-marquee>span,.arcade-start-help p,.arcade-start-kicker,.arcade-start-controls,.arcade-start-controls small,.arcade-start-score-row,.arcade-start-score-title button,.arcade-start-personal,.arcade-start-rewards strong,.arcade-start-rewards small,.arcade-bonus,.arcade-start-actions .arcade-action){font-family:"Elfington Pixel",ui-monospace,monospace!important;font-weight:400!important}
 #arcadeHub[data-screen=detail] .arcade-start-help{grid-template-columns:minmax(56px,24%) minmax(0,1fr)!important;gap:8px 12px!important;align-items:center}
@@ -724,3 +724,5 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 @media(min-width:900px){#arcadeHub[data-screen=board] :is(.arcade-score-header,.arcade-score-row){grid-template-columns:58px minmax(0,1fr) 96px!important}.arcade-player-one-line{font-size:19px}}
 
 @media(max-width:799px){#arcadeHub[data-screen=detail] .arcade-start-v3{grid-template-rows:auto auto auto auto auto!important}#arcadeHub[data-screen=detail] .arcade-start-marquee{grid-row:1!important}#arcadeHub[data-screen=detail] .arcade-start-help{grid-row:2!important}#arcadeHub[data-screen=detail] .arcade-start-scores{grid-row:3!important}#arcadeHub[data-screen=detail] .arcade-start-rewards{grid-row:4!important}#arcadeHub[data-screen=detail] .arcade-start-actions{grid-row:5!important}}
+
+@media(min-width:351px) and (max-width:799px) and (min-height:650px){#arcadeHub[data-screen=detail] .arcade-start-help p{font-size:17px!important;line-height:1.28!important}#arcadeHub[data-screen=detail] .arcade-start-controls{font-size:15px!important}#arcadeHub[data-screen=detail] .arcade-start-kicker,#arcadeHub[data-screen=detail] .arcade-start-controls small{font-size:14px!important}#arcadeHub[data-screen=detail] .arcade-start-score-row{font-size:16px!important}}
