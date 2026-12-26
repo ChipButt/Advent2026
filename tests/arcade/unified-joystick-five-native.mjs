@@ -7,7 +7,7 @@ import {verifySkiReplay} from '../../supabase/functions/_shared/arcade-ski-repla
 import {verifyTwoGames,CHIMNEY,STACK} from '../../supabase/functions/_shared/arcade-two-replay.mjs';
 import {verifyBlockReplay} from '../../supabase/functions/_shared/arcade-block-replay.mjs';
 import {verifySnowReplay} from '../../supabase/functions/_shared/arcade-snow-replay.mjs';
-const root=process.cwd(),mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
+const root=process.cwd(),mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const games={
  'tiny-ski-run':{version:'ski-replay-v1',seed:0,max:9600,hz:60,verify:verifySkiReplay,start:'#startButton',score:'#finalScore',axis:'analogX'},
  'chimney-drop-in':{version:CHIMNEY,seed:0,max:7200,hz:60,verify:(seed,t,e)=>verifyTwoGames(CHIMNEY,seed,t,e),start:'#primaryButton',score:'#score',axis:'horizontal'},
