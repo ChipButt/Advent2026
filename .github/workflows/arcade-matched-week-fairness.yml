@@ -2,7 +2,7 @@ name: Matched-week Arcade fairness (isolated candidate)
 on:
   push:
     branches:
-      - candidate/arcade-indexed-week-fairness-20270101
+      - candidate/arcade-fixed-level-fairness-20270101
 jobs:
   matched-fairness:
     runs-on: ubuntu-latest
@@ -20,3 +20,4 @@ jobs:
       - run: node tests/arcade/matched-week-repeat-economy.mjs
       - run: node tests/arcade/indexed-week-fairness.mjs
       - run: node tests/arcade/matched-week-ui.mjs
+      - run: node tests/arcade/fixed-level-fairness.mjs
