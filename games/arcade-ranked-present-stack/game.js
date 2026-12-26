@@ -211,9 +211,10 @@ function start(){
  started=true;paused=false;input.left=false;input.right=false;input.jump=false;
  setOverlay('none');tone(650,.12,'triangle');
 }
-function pauseGame(){
+let eaFocusLossAt=0;
+function pauseGame(reason='manual'){
  if(!started||game.status==='over')return;
- paused=!paused;input.left=false;input.right=false;input.jump=false;
+ paused=!paused;eaFocusLossAt=paused&&reason==='blur'?performance.now():0;input.left=false;input.right=false;input.jump=false;
  setOverlay(paused?'pause':'none');
 }
 function frame(now){
@@ -247,7 +248,7 @@ document.addEventListener('keyup',e=>{
  if(k==='arrowleft'||k==='a')input.left=false;
  if(k==='arrowright'||k==='d')input.right=false;
 });
-window.addEventListener('blur',()=>{input.left=false;input.right=false;if(started&&!paused)pauseGame();});
+window.addEventListener('blur',()=>{input.left=false;input.right=false;if(started&&!paused)pauseGame('blur');});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!paused)pauseGame();});
 $('start').addEventListener('click',start);
 $('again').addEventListener('click',start);
@@ -258,5 +259,5 @@ refreshHud();setOverlay('intro');requestAnimationFrame(frame);
 $('start').disabled=true;parent.postMessage({type:'elf-arcade-ready'},'*');
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
-let eaHelpOwned=false;window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(started&&!paused&&!reported&&game.status!=='over');if(eaHelpOwned){pauseGame();accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;pauseGame();last=performance.now();accumulator=0;}return true;};
+let eaHelpOwned=false;window.elfArcadeHelpPause=(on,receipt,details)=>{if(on){if(eaHelpOwned)return true;const focusPause=started&&paused&&eaFocusLossAt>0&&performance.now()-eaFocusLossAt<5000&&details?.previouslyFocused;eaHelpOwned=(started&&!paused&&!reported&&game.status!=='over')||!!focusPause;if(eaHelpOwned&&!paused){pauseGame();accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;pauseGame();last=performance.now();accumulator=0;}return true;};
 })();

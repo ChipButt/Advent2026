@@ -407,7 +407,7 @@ function onLanding(){
  if(lane.type==='parade'&&hitMonster(lane)){death(lane.objects[0]?.kind==='snowball'?'A rolling snowball knocked you out!':'You bumped into a winter creature!');return}
  if(lane.type==='express'&&hitExpress(lane)){death('The Village Express caught you!');return}
  if(lane.type==='snow'&&lane.gift===player.x){
-  lane.gift=-1;collect++;updateHud();blip(860,.13,'sine',.035);buzz(12);toast('+15 PRESENT!');
+  lane.gift=-1;collect++;updateHud();blip(860,.13,'sine',.035);buzz(12);toast(window.elfArcadePointsActive?.()?'PARCEL COLLECTED!':'+15 PRESENT!');
   for(let i=0;i<13;i++)particles.push({x:(player.x+.5)*T,y:worldY(player.row)+T/2,life:.3+Math.random()*.3,vx:(Math.random()-.5)*90,vy:-Math.random()*90});
  }
 }

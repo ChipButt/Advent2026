@@ -1166,13 +1166,14 @@ function resetRun(chosenMode=state.playMode){
  
  updateHud();clock.getDelta();
 }
-function pause(){
- if(state.mode!=='running')return;rankedAccumulator=0;rankedJump=rankedInteract=false;
+let eaFocusLossAt=0;
+function pause(reason='manual'){
+ if(state.mode!=='running')return;eaFocusLossAt=reason==='blur'?performance.now():0;rankedAccumulator=0;rankedJump=rankedInteract=false;
  state.mode='paused';$('finalSecondsNotice')?.classList.remove('visible');$('deliveryReminder')?.classList.remove('visible');clearSprintInput();setThreatEdges([0,0,0,0]);$('pauseOverlay').classList.remove('hidden');
 }
 function resume(){
  if(state.mode!=='paused')return;
- state.mode='running';$('pauseOverlay').classList.add('hidden');clock.getDelta();
+ eaFocusLossAt=0;state.mode='running';$('pauseOverlay').classList.add('hidden');clock.getDelta();
 }
 function togglePause(){
  if(state.mode==='running')pause();else if(state.mode==='paused')resume();
@@ -1498,7 +1499,7 @@ window.addEventListener('keydown',e=>{
  if(e.code==='Enter'&&state.mode==='menu'&&ready)resetRun('challenge');
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
-window.addEventListener('blur',()=>{keys.clear();clearSprintInput();joyPointer=null;delete $('joystick').dataset.eaJoyHeld;lookPointer=null;joyX=joyY=0;$('knob').style.transform='translate(0,0)';if(state.mode==='running')pause();});
+window.addEventListener('blur',()=>{keys.clear();clearSprintInput();joyPointer=null;delete $('joystick').dataset.eaJoyHeld;lookPointer=null;joyX=joyY=0;$('knob').style.transform='translate(0,0)';if(state.mode==='running')pause('blur');});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.mode==='running')pause();});
 let cameraReady=false;
 // Real active time is independent of rendered frame rate. Physics remains clamped.
@@ -1660,5 +1661,5 @@ async function boot(){
 }
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
-let eaHelpOwned=false;window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;if(!['running','paused','menu','over'].includes(state.mode))return false;eaHelpOwned=(state.mode==='running');if(eaHelpOwned){keys.clear();joyX=joyY=0;joyPointer=null;lookPointer=null;clearSprintInput();pause();}return true;}if(eaHelpOwned){eaHelpOwned=false;resume();}return true;};
+let eaHelpOwned=false;window.elfArcadeHelpPause=(on,receipt,details)=>{if(on){if(eaHelpOwned)return true;if(!['running','paused','menu','over'].includes(state.mode))return false;const focusPause=state.mode==='paused'&&eaFocusLossAt>0&&performance.now()-eaFocusLossAt<5000&&details?.previouslyFocused;eaHelpOwned=state.mode==='running'||!!focusPause;if(eaHelpOwned&&state.mode==='running'){keys.clear();joyX=joyY=0;joyPointer=null;lookPointer=null;clearSprintInput();pause();}return true;}if(eaHelpOwned){eaHelpOwned=false;resume();}return true;};
 boot();
