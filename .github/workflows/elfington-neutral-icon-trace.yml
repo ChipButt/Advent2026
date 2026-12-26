@@ -1,0 +1,14 @@
+name: Neutral Arcade icon vector trace
+on:
+  push:
+    branches: ["candidate/elfington-neutral-icon-source-20270101"]
+jobs:
+  vector:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        row: [0,1,2]
+    steps:
+      - uses: actions/checkout@v4
+      - run: python -m pip install Pillow vtracer
+      - run: python tools/arcade-all-season/trace-neutral-icons.py ${{ matrix.row }}
