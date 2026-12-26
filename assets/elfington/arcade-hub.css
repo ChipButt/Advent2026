@@ -728,3 +728,22 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 @media(min-width:351px) and (max-width:799px) and (min-height:650px){#arcadeHub[data-screen=detail] .arcade-start-help p{font-size:17px!important;line-height:1.28!important}#arcadeHub[data-screen=detail] .arcade-start-controls{font-size:15px!important}#arcadeHub[data-screen=detail] .arcade-start-kicker,#arcadeHub[data-screen=detail] .arcade-start-controls small{font-size:14px!important}#arcadeHub[data-screen=detail] .arcade-start-score-row{font-size:16px!important}}
 
 @media(min-width:800px){#arcadeHub[data-screen=detail] .arcade-start-score-row{grid-template-columns:46px minmax(0,1fr) auto!important;column-gap:9px!important}}
+
+/* One explicit physical or keyboard action per line on the arcade CRT.
+   The matching desktop help modal reuses exactly the same control list. */
+.arcade-control-list{display:grid;gap:4px;text-align:left;min-width:0}
+.arcade-control-row{display:grid;grid-template-columns:minmax(0,48%) minmax(0,1fr);align-items:baseline;gap:9px;min-width:0}
+.arcade-control-input{color:#f0d6a0;min-width:0;overflow-wrap:normal}
+.arcade-control-action{color:#d9e8d7;min-width:0;overflow-wrap:normal}
+.arcade-control-action::before{content:"— ";color:#819e93}
+#arcadeHub[data-screen=detail] .arcade-start-controls{line-height:1.19!important}
+#arcadeHub[data-screen=detail] .arcade-control-list{gap:4px}
+#arcadeHub[data-screen=detail] .arcade-control-row .arcade-key-group{margin:1px 0;vertical-align:middle}
+#arcadeControlsGuide .arcade-controls-keys{font-weight:600!important}
+#arcadeControlsGuide .arcade-control-list{width:min(100%,450px);margin:0 auto;gap:6px;text-align:left}
+#arcadeControlsGuide .arcade-control-row{grid-template-columns:minmax(0,54%) minmax(0,1fr);align-items:center}
+#arcadeControlsGuide .arcade-control-action{font-weight:600;color:#e6efd9}
+@media(min-width:800px){#arcadeHub[data-screen=detail] .arcade-control-row{grid-template-columns:minmax(0,60%) minmax(0,1fr);gap:10px;align-items:center}}
+@media(max-height:650px){#arcadeHub[data-screen=detail] .arcade-control-list{gap:2px}#arcadeHub[data-screen=detail] .arcade-control-row{gap:6px;line-height:1.17}#arcadeHub[data-screen=detail] .arcade-start-help{padding:3px 0!important;gap:3px 8px!important}#arcadeHub[data-screen=detail] .arcade-start-controls small{margin-bottom:2px!important}#arcadeHub[data-screen=detail] .arcade-start-scores{padding:4px 0!important}#arcadeHub[data-screen=detail] .arcade-start-score-rows{gap:2px!important;padding:3px 0!important}#arcadeHub[data-screen=detail] .arcade-start-rewards{padding:4px 0!important}#arcadeHub[data-screen=detail] .arcade-start-actions{padding-top:3px!important}}
+@media(max-width:350px){#arcadeHub[data-screen=detail] .arcade-control-row{grid-template-columns:minmax(0,47%) minmax(0,1fr)}#arcadeHub[data-screen=detail] .arcade-start-controls{font-size:12px!important}}
+@media(max-height:500px){#arcadeHub[data-screen=detail] .arcade-control-list{gap:1px}#arcadeHub[data-screen=detail] .arcade-control-row{gap:5px;line-height:1.12}#arcadeControlsGuide .arcade-control-list{gap:3px}#arcadeControlsGuide article{padding:12px 20px!important}#arcadeControlsGuide h2{margin:8px 0 12px!important}#arcadeControlsGuide h3{margin:8px 0 4px!important}}
