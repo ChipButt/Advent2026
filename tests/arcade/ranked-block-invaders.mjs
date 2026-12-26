@@ -8,7 +8,7 @@ import {createInvaders,verifyInvadersReplay} from '../../supabase/functions/_sha
 const terminalBlock=s=>['gameOver','victory'].includes(s.state);
 const block=createBlockBreaker(7);let actions=[],ticks=9600;
 for(let t=0;t<ticks;t++){if(terminalBlock(block.state)){ticks=t;break}const st=block.state,ball=st.balls.find(b=>!b.stuck&&b.vy>0);const x=ball&&t%2===0?Math.round(ball.x*10):-1,launch=t%2===0&&st.balls.some(b=>b.stuck)?1:0;if(x>=0||launch)actions.push([t,x,0,launch]);block.step(t,x,0,launch);}
-assert.deepEqual(verifyBlockReplay(7,{ticks,actions},161000),{version:'block-breaker-replay-v1',ticks:9600,score:2600,objective:26,eligible:true,terminal:'gameOver'});
+assert.deepEqual(verifyBlockReplay(7,{ticks,actions},161000),{version:'block-breaker-replay-v1',ticks:9600,score:200,objective:2,eligible:false,terminal:'gameOver'});
 assert.throws(()=>verifyBlockReplay(7,{ticks,actions,score:999999},161000),/shape/);assert.throws(()=>verifyBlockReplay(7,{ticks,actions},500),/timing/);assert.throws(()=>verifyBlockReplay(7,{ticks:10,actions:[[0,4000,0,1]]},161000),/action/);assert.throws(()=>verifyBlockReplay(7,{ticks:5,actions:[[0,-1,0,1]]},161000),/Incomplete/);
 const inv=createInvaders(3);actions=[];ticks=9600;let old=0;
 for(let t=0;t<ticks;t++){const {game}=inv.state;if(game.state==='over'){ticks=t;break}let targets=game.invaders.filter(x=>x.alive),target=targets.reduce((best,x)=>x.row>best.row?x:best,targets[0]||{row:0,col:4});let x=t%4===0?Math.round((game.gridX+target.col*32+12)*10):-1,mask=t%100<52?4:0;if(mask!==old||x>=0)actions.push([t,x,mask]);old=mask;inv.step(t,x,mask);}

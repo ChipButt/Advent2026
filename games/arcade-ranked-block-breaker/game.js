@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 
-const W=390,H=650,COLS=18,ROWS=18,BRICK_W=17,BRICK_H=11,GAP_X=3,GAP_Y=3,BRICK_X=17,BRICK_Y=82;
+const W=390,H=650,COLS=9,ROWS=12,BRICK_W=35,BRICK_H=16,GAP_X=4,GAP_Y=4,BRICK_X=21,BRICK_Y=96;
 const canvas=document.getElementById('gameCanvas');
 const ctx=canvas.getContext('2d');
 const levelNameEl=document.getElementById('levelName');
@@ -57,7 +57,7 @@ const POWER={
   boost:{label:'SPEED x2',pickup:'giftYellow',icon:'fast'},
   life:{label:'EXTRA LIFE',pickup:'giftRed',icon:'plus'},
   fire:{label:'FIREBALL',pickup:'giftOrange',icon:'power'},
-  laser:{label:'SNOW SHOT',pickup:'giftBlue',icon:'snowShot'},
+  laser:{label:'LASER',pickup:'giftBlue',icon:'snowShot'},
   catch:{label:'CATCH',pickup:'giftIce',icon:'target'}
 };
 // V15: one collectible at a time, earned through direct ball play.
@@ -122,9 +122,9 @@ function getSnowballSprite(r){
   const g=c.createRadialGradient(-r*.34,-r*.38,r*.08,0,0,r*1.05);
   g.addColorStop(0,'#ffffff');g.addColorStop(.48,'#effbff');g.addColorStop(.78,'#cce9f8');g.addColorStop(1,'#7aafce');
   c.fillStyle=g;c.beginPath();
-  const bumps=12;
+  const bumps=32;
   for(let i=0;i<=bumps;i++){
-    const a=(i/bumps)*Math.PI*2,jitter=1+Math.sin(i*2.71+1.2)*.055+Math.cos(i*4.13)*.025;
+    const a=(i/bumps)*Math.PI*2,jitter=1;
     const px=Math.cos(a)*r*jitter,py=Math.sin(a)*r*jitter;
     if(i===0)c.moveTo(px,py);else c.lineTo(px,py);
   }
@@ -202,7 +202,7 @@ const PATTERN_MASKS={};
 LEVEL_ART.forEach(function(a){PATTERN_MASKS[a.key]=a.rows;});
 const COLOR_CODE={R:'red',G:'green',Y:'yellow',W:'white',B:'blue',O:'orange',K:'black',N:'skin',P:'pink'};
 function makePattern(type){
-  const rows=PATTERN_MASKS[type]||PATTERN_MASKS.santa;
+  const rows=PATTERN_MASKS[type]||PATTERN_MASKS[LEVEL_ART[0].key];
   return rows.map(function(row){
     return row.split('').map(function(ch){return ch==='.'?null:{color:COLOR_CODE[ch]||'blue'};});
   });
@@ -532,10 +532,10 @@ function loseLife(now){
 }
 function finishRun(victory){
   state=victory?'victory':'gameOver';paused=true;saveHighScore();
-  resultKicker.textContent=victory?'ALL 12 DAYS CLEARED':'RUN OVER';
-  resultTitle.textContent=victory?'12 Days Complete!':'Game Over';
+  resultKicker.textContent=victory?'ALL 8 STAGES CLEARED':'RUN OVER';
+  resultTitle.textContent=victory?'Arcade Complete!':'Game Over';
   resultScore.textContent=String((window.elfArcadeDisplayPoints?.(score)??(score)));resultBest.textContent=String((window.elfArcadeDisplayPoints?.(highScore)??(highScore)));
-  resultMessage.textContent=victory?'You cleared all 12 crystal formations. Best combo: '+comboBest+'.':'You reached level '+(levelIndex+1)+' of '+LEVELS.length+'. Best combo: '+comboBest+'.';
+  resultMessage.textContent=victory?'You cleared all eight brick banks. Best combo: '+comboBest+'.':'You reached level '+(levelIndex+1)+' of '+LEVELS.length+'. Best combo: '+comboBest+'.';
   // Arcade receipt is emitted only after the terminal fixed tick. Keep the final playfield visible during its review.
   resultSheet.classList.add('show');
   if(victory){tone(660,.32,'sine',.05,1320);vibrate([20,40,20,40,35]);}else tone(200,.3,'sawtooth',.035,90);
@@ -587,25 +587,10 @@ function buildBackgroundCache(){
     c.globalAlpha=.15+rand()*.35;c.fillStyle='#d8f4ff';c.beginPath();c.arc(x,y,r,0,Math.PI*2);c.fill();
   }
   c.globalAlpha=1;
-  // Layered silhouettes stay below the Christmas picture and out of the way of the ball.
-  for(let layer=0;layer<3;layer++){
-    const base=470+layer*44;c.beginPath();c.moveTo(0,H);c.lineTo(0,base);
-    for(let x=0;x<=W+50;x+=45){c.lineTo(x,base-20-rand()*(55-layer*10));c.lineTo(x+24,base-10-rand()*23);}
-    c.lineTo(W,H);c.closePath();c.fillStyle=layer===0?'#1c4259':layer===1?'#122e43':'#0a2033';c.globalAlpha=.75;c.fill();
-  }
-  c.globalAlpha=1;
-  if([2,3,8,11].includes(levelIndex)){
-    for(let i=0;i<14;i++){
-      const x=i*31-6+rand()*12,base=560+rand()*34,h=40+rand()*65;
-      c.fillStyle='#091d2d';c.fillRect(x-2,base-h*.4,4,h*.45);
-      for(let k=0;k<4;k++){const y=base-h+k*h*.17,w=h*(.13+k*.055);c.beginPath();c.moveTo(x,y);c.lineTo(x-w,y+h*.36);c.lineTo(x+w,y+h*.36);c.closePath();c.fill();c.strokeStyle='rgba(175,223,242,.20)';c.lineWidth=1.2;c.beginPath();c.moveTo(x-w*.76,y+h*.30);c.lineTo(x,y+h*.12);c.stroke();}
-    }
-  }else{
-    for(let i=0;i<6;i++){
-      const side=i%2===0?1:-1,x=side===1?0:W,y=420+rand()*130;
-      c.fillStyle='rgba(126,202,234,.12)';c.beginPath();c.moveTo(x,y+72);c.lineTo(x+side*(8+rand()*13),y);c.lineTo(x+side*25,y+45);c.lineTo(x+side*36,y+72);c.closePath();c.fill();
-    }
-  }
+  // Abstract arcade playfield with a subtle perspective grid; no seasonal silhouettes.
+  c.lineWidth=.6;c.strokeStyle='rgba(139,196,224,.11)';
+  for(let y=330;y<H;y+=32){c.beginPath();c.moveTo(5,y);c.lineTo(W-5,y);c.stroke();}
+  for(let x=0;x<=W;x+=35){c.beginPath();c.moveTo(W/2+(x-W/2)*.30,315);c.lineTo(x,H);c.stroke();}
   const veil=c.createLinearGradient(0,58,0,H);
   veil.addColorStop(0,'rgba(3,12,27,.23)');veil.addColorStop(.72,'rgba(4,15,27,.18)');veil.addColorStop(1,'rgba(3,12,24,.48)');c.fillStyle=veil;c.fillRect(0,58,W,H-58);
   // Icy rails mark the existing collision boundaries.
@@ -644,7 +629,7 @@ function drawHud(now){
   if(now<effects.slow)active.push(['SLOW','#587a9b',effects.slow]);
   if(now<effects.boost)active.push(['x2 SPEED','#a46b13',effects.boost]);
   if(now<effects.fire&&fireHits>0)active.push(['FIRE '+fireHits+' HITS','#b34c28',effects.fire]);
-  if(now<effects.laser)active.push(['SNOW SHOT','#267aab',effects.laser]);
+  if(now<effects.laser)active.push(['LASER','#267aab',effects.laser]);
   if(now<effects.catch)active.push(['CATCH','#277e78',effects.catch]);
   let x=8;
   active.slice(0,4).forEach(function(a){
