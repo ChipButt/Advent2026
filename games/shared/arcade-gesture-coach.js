@@ -21,6 +21,12 @@ const toggle=document.createElement("button");toggle.type="button";toggle.id="ea
 setMode(mode);
 if(coarse){
  root.dataset.eaUnifiedControls="true";
+ const prime=game==="santa-invaders"?document.getElementById("fire"):game==="christmas-dash"?document.querySelector(".jumpControl"):game==="christmas-village-hunt"?document.getElementById("jumpBtn"):null;
+ const second=game==="christmas-dash"?document.querySelector(".duckControl"):game==="christmas-village-hunt"?document.getElementById("runBtn"):null;
+ const tertiary=game==="christmas-village-hunt"?document.getElementById("interactBtn"):null;
+ for(const [el,slot] of [[prime,0],[second,1],[tertiary,2]])if(el){el.style.setProperty("position","fixed","important");el.style.setProperty("right",slot===2?"calc(var(--ea-touch-right) + var(--ea-action-size) + 12px)":"var(--ea-touch-right)","important");el.style.setProperty("bottom",slot===1?"calc(var(--ea-touch-bottom) + var(--ea-action-size) + 12px)":"var(--ea-touch-bottom)","important");el.style.setProperty("left","auto","important");el.style.setProperty("top","auto","important");}
+ if(game==="christmas-village-hunt"){document.getElementById("knob")?.style.setProperty("opacity","1","important");for(const el of document.querySelectorAll(".controls .desktop-key"))el.style.setProperty("display","none","important");}
+
  if(game!=="christmas-village-hunt"){
   const axis=game==="snowy-crossing"?"three":"horizontal",repeat=game==="snowy-crossing"?220:game==="christmas-dash"?270:0;
   const pad=document.createElement("div");pad.id="eaUnifiedJoystick";pad.className="ea-unified-joystick";pad.dataset.axis=axis;pad.setAttribute("role","group");pad.setAttribute("aria-label",axis==="three"?"Joystick: left, right or forward":"Joystick: left or right");
