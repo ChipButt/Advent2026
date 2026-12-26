@@ -399,7 +399,7 @@ function frame(){
   requestAnimationFrame(frame);
   // Advance with real elapsed time, not frame count. Substeps preserve
   // accurate metres and collision detection on slower WebGL/mobile devices.
-  const dt=Math.min(clock.getDelta(),.25),running=currentRun.status==='running';
+  const dt=Math.min(clock.getDelta(),.25),running=currentRun.status==='running';if(eaHelpOwned)return;
   if(running){
     const before=currentRun.distance;
     accumulator+=dt;let crashed=false;

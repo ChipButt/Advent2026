@@ -1516,7 +1516,7 @@ function updateChallengeTime(state,rawDelta){
 function tick(){
  if(villageDisposed)return;
  villageFrame=requestAnimationFrame(tick);
- const rawDelta=clock.getDelta(),dt=Math.min(rawDelta,.045);
+ const rawDelta=clock.getDelta(),dt=Math.min(rawDelta,.045);if(eaHelpOwned)return;
  if(state.mode==='running'&&rankedRun){
   const mx=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)+joyX,mz=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0)+joyY;
   const magnitude=Math.min(1,Math.hypot(mx,mz)),norm=Math.max(1,Math.hypot(mx,mz)),x=Math.round(mx/norm*127),z=Math.round(mz/norm*127),heading=Math.round(((canvasYaw%(Math.PI*2)+Math.PI*2)%(Math.PI*2))/(Math.PI*2)*65536)%65536,sprint=!!(keys.has('ShiftLeft')||keys.has('ShiftRight')||touchSprint),input=[x,z,heading,sprint];
