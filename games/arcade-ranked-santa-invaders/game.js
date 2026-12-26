@@ -641,9 +641,8 @@ function draw(){
   if(game.state==="playing"||game.state==="between"){
     const hot=player.jammed||player.heat>.78;
     const y=player.y+28;
-    ctx.fillStyle="rgba(13,39,60,.84)";ctx.fillRect(105,y,150,18);
-    ctx.font="bold 8px system-ui";ctx.textAlign="center";ctx.fillStyle=hot?"#ffb5a6":"#e7f8ff";
-    ctx.fillText(player.jammed?"RELEASE FIRE TO COOL":"SNOWBALL HEAT",W/2,y+8);
+    ctx.font="bold 9px system-ui";ctx.textAlign="center";ctx.lineWidth=2.6;ctx.strokeStyle="#183d50";ctx.fillStyle=hot?"#ffb5a6":"#f7fbf4";
+    ctx.strokeText(player.jammed?"RELEASE FIRE TO COOL":"SNOWBALL HEAT",W/2,y+8);ctx.fillText(player.jammed?"RELEASE FIRE TO COOL":"SNOWBALL HEAT",W/2,y+8);
     ctx.fillStyle="#46667d";ctx.fillRect(114,y+11,132,4);
     ctx.fillStyle=hot?"#f77973":player.heat>.48?"#ffd485":"#8ce2ef";ctx.fillRect(114,y+11,132*player.heat,4);
   }
