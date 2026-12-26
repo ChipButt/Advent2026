@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>Block Fit · Elfington Arcade</title>
 <link rel="stylesheet" href="../festive-blocks/style.css?v=festive12-2">
-<link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"></head>
+<link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"><script src="../shared/arcade-auto-start.js?v=ranked-score-v4"></script></head>
 <body data-build="festive-blocks-v2">
 <div class="app">
   <header class="hud">
@@ -220,7 +220,7 @@ function drawScore(){
  ctx.save();
  ctx.shadowColor='#19333b';ctx.shadowBlur=3;
  ctx.fillStyle='#a9bac3';ctx.font='800 7px Inter, sans-serif';ctx.textAlign='center';ctx.fillText('SCORE',93,34);ctx.fillText('PLACEMENTS LEFT',297,34);
- ctx.fillStyle='#fff';ctx.font='700 23px Fredoka, sans-serif';ctx.fillText(String(score),93,58);ctx.fillStyle='#ffd86a';ctx.fillText(String(60-placements),297,58);
+ ctx.fillStyle='#fff';ctx.font='700 23px Fredoka, sans-serif';ctx.fillText(String((window.elfArcadeDisplayPoints?.(score)??(score))),93,58);ctx.fillStyle='#ffd86a';ctx.fillText(String(60-placements),297,58);
  ctx.restore();
 }
 function drawBoard(){

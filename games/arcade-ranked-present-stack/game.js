@@ -132,7 +132,7 @@ function feedback(events){
   if(ev.type==='jump')tone(220,.06,'sine',.015);
   if(ev.type==='clear'){
    for(const row of ev.rows){clearEffects.push({...row,age:0});for(let x=OX+12;x<OX+COLS*TILE;x+=24)puff(x,OY+row.row*TILE+16,'#ffe69b',4);}
-   addFloat('ROW COMPLETE! +'+ev.points,180,Math.max(135,OY+ev.rows[0].row*TILE));flash=.4;shake=3;tone(740,.20,'triangle',.065);
+   addFloat(window.elfArcadePointsActive?.()?'ROW COMPLETE!':'ROW COMPLETE! +'+ev.points,180,Math.max(135,OY+ev.rows[0].row*TILE));flash=.4;shake=3;tone(740,.20,'triangle',.065);
   }
   if(ev.type==='power'){const s=powerStyle[ev.power];puff(OX+ev.x*TILE,OY+ev.y*TILE,s.color,24);addFloat(s.name,180,135);tone(950,.25,'triangle',.06);}
   if(ev.type==='hurt'||ev.type==='hit'){shake=7;tone(130,.29,'sawtooth',.04);}
@@ -187,8 +187,8 @@ function draw(t){
  ctx.restore();
 }
 function refreshHud(){
- $('score').textContent=String(game.score).padStart(5,'0');
- if($('best'))$('best').textContent=String(Math.max(best,game.score)).padStart(5,'0');
+ $('score').textContent=String((window.elfArcadeDisplayPoints?.(game.score)??(game.score))).padStart(5,'0');
+ if($('best'))$('best').textContent=String((window.elfArcadeDisplayPoints?.(Math.max(best,game.score))??(Math.max(best,game.score)))).padStart(5,'0');
  $('shift').textContent=String(game.level).padStart(2,'0');
  $('lines').textContent=String(game.lines).padStart(2,'0');
  $('hearts').textContent=Array.from({length:3},(_,i)=>i<game.lives?'♥':'♡').join(' ');
@@ -198,8 +198,8 @@ function setOverlay(mode){
  element.hidden=mode==='none';
  $('intro').hidden=mode!=='intro';$('paused').hidden=mode!=='pause';$('end').hidden=mode!=='end';
  if(mode==='end'){
-  storeBest();$('finalScore').textContent=String(game.score).padStart(5,'0');
-  $('finalLines').textContent=String(game.lines);$('finalBest').textContent=String(best).padStart(5,'0');
+  storeBest();$('finalScore').textContent=String((window.elfArcadeDisplayPoints?.(game.score)??(game.score))).padStart(5,'0');
+  $('finalLines').textContent=String(game.lines);$('finalBest').textContent=String((window.elfArcadeDisplayPoints?.(best)??(best))).padStart(5,'0');
   $('endTitle').textContent=game.lines>0?'SHIFT COMPLETE':'END OF SHIFT';
 if(!reported){reported=true;parent.postMessage({type:'elf-arcade-replay',trace:{ticks:tick,actions}},'*');}
 

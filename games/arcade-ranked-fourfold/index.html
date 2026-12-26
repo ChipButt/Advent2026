@@ -86,7 +86,7 @@ button,input{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-vis
 <p id="miniIntro"></p><div id="crossword" hidden></div><div id="cipher" hidden></div><div id="wordle" hidden></div><div class="miniActions"><button class="control primary" id="miniSubmit" type="button">Unlock tile</button></div><div id="miniError" class="miniError" role="status"></div>
 </section></div>
 <div id="endOverlay" class="overlay" hidden><section class="dialog" role="dialog" aria-modal="true" aria-labelledby="endTitle">
-<div class="eyebrow" id="endEyebrow">Board completed</div><h2 id="endTitle" class="endTitle">Connections made.</h2><p id="endCopy"></p><div class="endScore" id="endScore">400</div><p>POINTS THIS BOARD</p><div class="endActions"><button class="control" id="endRetry" type="button" hidden>Retry this board</button><button class="control primary" id="endNext" type="button">New board →</button></div>
+<div class="eyebrow" id="endEyebrow">Board completed</div><h2 id="endTitle" class="endTitle">Connections made.</h2><p id="endCopy"></p><div class="endScore" id="endScore">—</div><p>POINTS THIS BOARD</p><div class="endActions"><button class="control" id="endRetry" type="button" hidden>Retry this board</button><button class="control primary" id="endNext" type="button">New board →</button></div>
 </section></div>
 
 
@@ -118,7 +118,7 @@ function openMini(){const p=state?.seal;if(!p||pending||terminal)return;miniOpen
  const input=document.createElement('input');input.id='cipherAnswer';input.className='miniInput cipherAnswerField';input.maxLength=p.length;input.autocomplete='off';input.spellcheck=false;input.setAttribute('autocapitalize','characters');input.setAttribute('aria-label','Decoded word');input.addEventListener('keydown',e=>{if(e.key==='Enter')$('miniSubmit').click()});
  panel.append(title,explain,map,c,input);root.append(panel);input.focus({preventScroll:true});render();}
 function closeMini(){miniOpen=false;$('miniOverlay').hidden=true;document.activeElement?.blur?.()}
-function apply(m){if(!m?.state||!Number.isInteger(m.seq)||m.seq<seq)return;seq=m.seq;state=m.state;terminal=state.phase==='done'||['finished','lost','expired','abandoned','invalid'].includes(m.status);const wasMini=miniOpen;selected=[];order=state.tiles.map(t=>t.id);
+function apply(m){if(!m?.state||!Number.isInteger(m.seq)||m.seq<seq)return;seq=m.seq;state=m.state;terminal=state.phase==='done'||['finished','lost','expired','abandoned','invalid'].includes(m.status);if(terminal&&Number.isSafeInteger(m.result?.score))$('endScore').textContent=String(m.result.score);const wasMini=miniOpen;selected=[];order=state.tiles.map(t=>t.id);
  if(wasMini&&(!state.seal||terminal)){closeMini();message(state.notice||'Tile revealed!','success')}
  else if(wasMini){$('miniError').textContent=state.notice||'Check your answer.';}
  else message(terminal?(state.solved.length===4?'All four connections found!':'Here are the four connections.'):(state.notice||'Choose four connected words.'));

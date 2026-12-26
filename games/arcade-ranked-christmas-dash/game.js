@@ -11,7 +11,7 @@ let best=0,challenge=null,actions=[],tick=0,accumulator=0,lastSteer=-999,lastJum
 const STEP=1/60,MAX_TICKS=7200;
 function seeded(seed){let n=seed>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;}}
 window.addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='christmas-dash'||c?.version!=='christmas-dash-replay-v1'||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;if(loaded){startBtn.disabled=false;startBtn.textContent='START RUNNING';}});
-$('startBest').textContent = best.toLocaleString('en-GB');
+$('startBest').textContent = (window.elfArcadeDisplayPoints?.(best)??(best)).toLocaleString('en-GB');
 
 let renderer, scene, camera, clock, player, elfModel, mixer, currentRun = createRun();
 const audio = createDashAudio({disabled:new URLSearchParams(location.search).get('elfDemo')==='1'});
@@ -207,9 +207,9 @@ function resize(){
   camera.position.set(0,w<h?7.2:7.6,w<h?17.2:17.5);
   camera.lookAt(0,0,-5);
 }
-function getScore(){return currentRun.score.toLocaleString('en-GB');}
+function getScore(){return (window.elfArcadeDisplayPoints?.(currentRun.score)??(currentRun.score)).toLocaleString('en-GB');}
 function refreshHUD(){
-  $('score').textContent=String(currentRun.score);
+  $('score').textContent=String((window.elfArcadeDisplayPoints?.(currentRun.score)??(currentRun.score)));
   $('gifts').textContent=currentRun.gifts;
   const metres=Math.floor(currentRun.distance);
   $('distance').textContent=String(metres);
@@ -234,8 +234,8 @@ function endRun(){
   $('finalScore').textContent=getScore();
   $('finalDistance').textContent=Math.floor(currentRun.distance);
   $('finalGifts').textContent=currentRun.gifts;
-  $('finalBest').textContent=best.toLocaleString('en-GB');
-  $('startBest').textContent=best.toLocaleString('en-GB');
+  $('finalBest').textContent=(window.elfArcadeDisplayPoints?.(best)??(best)).toLocaleString('en-GB');
+  $('startBest').textContent=(window.elfArcadeDisplayPoints?.(best)??(best)).toLocaleString('en-GB');
   $('newRecord').textContent='Submitting verified run…';
   showOverlay('overOverlay');audio.pause();audio.play('crash');
   parent.postMessage({type:'elf-arcade-replay',trace:{ticks:tick,actions}},'*');
@@ -406,7 +406,7 @@ function frame(){
     while(accumulator+1e-9>=STEP&&!crashed&&tick<MAX_TICKS){
       accumulator-=STEP;const events=advance(currentRun,STEP);tick++;
       for(const e of events){
-        if(e.type==='gift'){audio.play('gift');if(currentRun.gifts%3===0)showToast('PARCELS +75');}
+        if(e.type==='gift'){audio.play('gift');if(currentRun.gifts%3===0)showToast(window.elfArcadePointsActive?.()?'PARCELS COLLECTED':'PARCELS +75');}
         if(e.type==='crash'){crashed=true;break;}
       }
     }

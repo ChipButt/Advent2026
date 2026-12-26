@@ -94,8 +94,8 @@ function readHighScore(){
 function saveHighScore(){
   if(score<=highScore)return;
   highScore=score;
-  try{localStorage.setItem('gamebox-block-breaker-high',String(highScore));}catch(_){}
-  settingsHighScore.textContent=String(highScore);
+  try{localStorage.setItem('gamebox-block-breaker-high',String((window.elfArcadeDisplayPoints?.(highScore)??(highScore))));}catch(_){}
+  settingsHighScore.textContent=String((window.elfArcadeDisplayPoints?.(highScore)??(highScore)));
 }
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function lerp(a,b,t){return a+(b-a)*t;}
@@ -534,7 +534,7 @@ function finishRun(victory){
   state=victory?'victory':'gameOver';paused=true;saveHighScore();
   resultKicker.textContent=victory?'ALL 12 DAYS CLEARED':'RUN OVER';
   resultTitle.textContent=victory?'12 Days Complete!':'Game Over';
-  resultScore.textContent=String(score);resultBest.textContent=String(highScore);
+  resultScore.textContent=String((window.elfArcadeDisplayPoints?.(score)??(score)));resultBest.textContent=String((window.elfArcadeDisplayPoints?.(highScore)??(highScore)));
   resultMessage.textContent=victory?'You cleared all 12 crystal formations. Best combo: '+comboBest+'.':'You reached level '+(levelIndex+1)+' of '+LEVELS.length+'. Best combo: '+comboBest+'.';
   // Arcade receipt is emitted only after the terminal fixed tick. Keep the final playfield visible during its review.
   resultSheet.classList.add('show');
@@ -629,7 +629,7 @@ function drawHud(now){
   ctx.textBaseline='middle';ctx.textAlign='left';
   drawImg('star',15,17,21,21);
   ctx.font='800 8px Inter,sans-serif';ctx.fillStyle='#a8d8ed';ctx.fillText('SCORE',41,17);
-  ctx.font='700 18px Fredoka,sans-serif';ctx.fillStyle='#fff';ctx.fillText(String(score),41,34);
+  ctx.font='700 18px Fredoka,sans-serif';ctx.fillStyle='#fff';ctx.fillText(String((window.elfArcadeDisplayPoints?.(score)??(score))),41,34);
   ctx.textAlign='center';ctx.font='800 8px Inter,sans-serif';ctx.fillStyle='#a8d8ed';ctx.fillText('LEVEL',W/2,16);
   ctx.font='700 17px Fredoka,sans-serif';ctx.fillStyle='#ffe0a0';ctx.fillText(String(Math.min(levelIndex+1,LEVELS.length))+' / '+LEVELS.length,W/2,32);
   const px=147,pw=96;roundRectPath(ctx,px,42,pw,3,1.5);ctx.fillStyle='#244155';ctx.fill();

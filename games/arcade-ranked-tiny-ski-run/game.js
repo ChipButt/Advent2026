@@ -142,7 +142,7 @@ const BEST_KEY='gamebox.tinySkiRun.bestScore.v6';
 let best=0;try{best=Number(localStorage.getItem(BEST_KEY)||0)||0}catch(_){}
 
 scoreEl.textContent=pad(0,4);
-startBestEl.textContent=pad(best,4);
+startBestEl.textContent=pad((window.elfArcadeDisplayPoints?.(best)??(best)),4);
 
 function pad(v,n){return String(Math.max(0,Math.floor(v))).padStart(n,'0')}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
@@ -824,11 +824,11 @@ function finishRun(){
   const finalScore=m+gatePoints;
   const isBest=finalScore>best;
   if(isBest){best=finalScore;try{localStorage.setItem(BEST_KEY,String(best))}catch(_){}}
-  finalScoreEl.textContent=finalScore;
+  finalScoreEl.textContent=(window.elfArcadeDisplayPoints?.(finalScore)??(finalScore));
   runBreakdownEl.textContent='Distance: '+m+' · Gates: '+gates+' · Near misses: '+nearMisses;
-  recordText.textContent=isBest?'NEW BEST SCORE!':'Best score: '+best;
-  scoreEl.textContent=pad(finalScore,4);
-  startBestEl.textContent=pad(best,4);
+  recordText.textContent=isBest?'NEW BEST SCORE!':'Best score: '+(window.elfArcadeDisplayPoints?.(best)??(best));
+  scoreEl.textContent=pad((window.elfArcadeDisplayPoints?.(finalScore)??(finalScore)),4);
+  startBestEl.textContent=pad((window.elfArcadeDisplayPoints?.(best)??(best)),4);
   render();
   gameOverOverlay.classList.add('show');
 
@@ -842,7 +842,7 @@ function updateFeedback(dt){
 function updateHud(){
   distanceEl.textContent=pad(metres(),4);
   gatesEl.textContent=pad(gates,2);
-  scoreEl.textContent=pad(score(),4);
+  scoreEl.textContent=pad((window.elfArcadeDisplayPoints?.(score())??(score())),4);
   speedLabel.textContent=speed<135?'CRUISE':speed<190?'CARVING':speed<255?'FAST':'FLYING';
 }
 

@@ -190,10 +190,11 @@ const rankedMoves=[];
     $("levelNumber").textContent=eventRules?"07":String(currentLevel+1).padStart(2,"0");
     $("movesValue").textContent=moves;
     const scoreNode=$("scoreValue");
+    const displayScore=window.elfArcadeDisplayPoints?.(score)??score;
     const lastScore=Number(scoreNode.dataset.previousScore||0);
-    scoreNode.textContent=score.toLocaleString("en-GB");
-    scoreNode.dataset.previousScore=String(score);
-    if(!REDUCED_MOTION && score>lastScore && mode==="busy"){
+    scoreNode.textContent=displayScore.toLocaleString("en-GB");
+    scoreNode.dataset.previousScore=String(displayScore);
+    if(!REDUCED_MOTION && displayScore>lastScore && mode==="busy"){
       scoreNode.classList.remove("score-tick");
       void scoreNode.offsetWidth;
       scoreNode.classList.add("score-tick");
@@ -720,7 +721,7 @@ const rankedMoves=[];
       clearedTotal+=clear.size;
       if(chain>2)toast("CHAIN ×"+chain,570);
       const earned=clear.size*(60+Math.min(chain,6)*20)+Math.max(0,clear.size-3)*15+spawns.size*100+activated.size*150;
-      showScoreFloat([...clear][Math.floor(clear.size/2)],earned,chain);
+      {const earnedDisplay=(window.elfArcadeDisplayPoints?.(score+earned)??(score+earned))-(window.elfArcadeDisplayPoints?.(score)??(score));if(earnedDisplay>0)showScoreFloat([...clear][Math.floor(clear.size/2)],earnedDisplay,chain);}
       for(const index of clear){
         if(ice[index]>0){
           ice[index]--;
@@ -804,10 +805,10 @@ const rankedMoves=[];
     $("resultEyebrow").textContent=managed?"EVENT COMPLETE":won?"SWEET SUCCESS":"OUT OF MOVES";
     $("resultTitle").textContent=managed?"Final Score":won?"Level Complete!":"Snowed In!";
     $("resultStars").textContent=won?"★".repeat(starsEarned())+"☆".repeat(3-starsEarned()):"☆☆☆";
-    $("resultScore").textContent=score.toLocaleString("en-GB");
+    $("resultScore").textContent=(window.elfArcadeDisplayPoints?.(score)??(score)).toLocaleString("en-GB");
     $("resultBest").textContent=settings.levelBest[currentLevel].toLocaleString("en-GB");
     $("resultMessage").textContent=won?"Goal cleared with "+moves+" moves left!":"You were "+Math.max(0,goal-progress).toLocaleString("en-GB")+" away from the goal.";
-    if(eventRules)$("resultMessage").textContent=progress>=goal?"Challenge complete: +1,000 bonus points!":"All 24 moves used.";
+    if(eventRules)$("resultMessage").textContent=progress>=goal?"Challenge complete! Bonus included in score.":"All 24 moves used.";
     $("resultPrimaryLabel").textContent=won?(currentLevel===LEVELS.length-1?"All Levels Complete":"Next Level"):"Try Again";
     if(won){tone(760,.16);setTimeout(()=>tone(960,.22),130);}
     else tone(190,.26,"triangle");
@@ -920,7 +921,7 @@ if(rankedMoves.length===24)parent.postMessage({type:'elf-arcade-replay',trace:{m
   const bind=(id,fn)=>$(id).addEventListener("click",fn);
   bind("playButton",()=>{closeSheet("startSheet");mode="playing";});
   bind("startLevels",showLevels);
-  bind("menuButton",()=>{if(mode==="playing"||mode==="won"||mode==="lost"){ $("menuBest").textContent=settings.best.toLocaleString("en-GB");show("menuSheet");}});
+  bind("menuButton",()=>{if(mode==="playing"||mode==="won"||mode==="lost"){ $("menuBest").textContent=(window.elfArcadeDisplayPoints?.(settings.best)??(settings.best)).toLocaleString("en-GB");show("menuSheet");}});
   bind("closeMenu",()=>closeSheet("menuSheet"));
   bind("soundButton",()=>{
     settings.sound=!settings.sound;save();

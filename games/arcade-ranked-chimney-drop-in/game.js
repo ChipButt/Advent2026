@@ -226,7 +226,7 @@ function scatter(x,y,color,n=14){
 }
 function floatMsg(text,x,y,color){floats.push({text,x,y,color,age:0,life:1});}
 function hud(){
- UI.score.textContent=String(game.score||0);
+ UI.score.textContent=String((window.elfArcadeDisplayPoints?.(game.score||0)??(game.score||0)));
  UI.depth.textContent=String(Math.floor((game.distance||0)/10)).padStart(4,"0")+"m";
  UI.combo.textContent="×"+(game.combo||0);
  UI.hearts.textContent="♥ ".repeat(Math.max(0,game.health)).trim()||"—";
@@ -304,7 +304,7 @@ function menu(name){
  const help=name==="help";
  UI.menu.classList.toggle("help-mode",help);
  UI.helpGallery.hidden=!help;UI.helpPager.hidden=!help;
- UI.best.textContent=save.best.toLocaleString("en-GB")+" pts";UI.stats.hidden=help;UI.secondary.hidden=false;UI.sound.hidden=help;
+ UI.best.textContent=(window.elfArcadeDisplayPoints?.(save.best)??(save.best)).toLocaleString("en-GB")+" pts";UI.stats.hidden=help;UI.secondary.hidden=false;UI.sound.hidden=help;
  const set=(eyebrow,title,desc,primary,secondary)=>{
   UI.eyebrow.textContent=eyebrow;UI.title.innerHTML=title;UI.text.innerHTML=desc;
   UI.primary.innerHTML=primary+" <span>➜</span>";UI.secondary.textContent=secondary;
@@ -402,7 +402,7 @@ function events(list){
   if(ev.type==="collect"){
    const e=ev.kind;
    scatter(game.x,Y,e==="cookie"?"#ffce83":e==="milk"?"#c3f7f1":"#a2e59c",18);
-   floatMsg("+"+ev.points,game.x,Y-32,e==="cookie"?"#ffe1a0":"#c2ecdc");
+   floatMsg(window.elfArcadePointsActive?.()?"BONUS":"+"+ev.points,game.x,Y-32,e==="cookie"?"#ffe1a0":"#c2ecdc");
    tone(e);flash=.26;
    if(e==="cookie")toast("COOKIE SHIELD!","#baf8f1");
    else if(e==="milk")toast("MILK BOOST!","#ffe0a0");

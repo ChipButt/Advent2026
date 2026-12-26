@@ -1,4 +1,4 @@
-name: Elfington Arcade integrated all-28 fullscreen and pause proof
+name: Elfington Arcade common visible points, immersive and pause proof
 on:
   push:
     branches: ["candidate/elfington-all-season-arcade-nine-joysticks-20270101"]
@@ -68,6 +68,7 @@ jobs:
       - run: node tests/arcade/performance-ticket-policy-v2.mjs
       - run: node tests/arcade/score-ticket-policy-v3.mjs
       - run: SCORE_V3=1 node tests/arcade/ranked-help-pause.mjs
+      - run: ARCADE_PAUSE_TEST=1 node tests/arcade/common-score-v4.mjs
       - run: node tests/arcade/replay-dispatch.mjs
       - run: npx playwright install --with-deps chromium webkit
       - run: node tests/arcade/ranked-jigsaw.mjs

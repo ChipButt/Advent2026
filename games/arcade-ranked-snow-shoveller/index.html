@@ -176,7 +176,7 @@ function updateHud(){
  $('level').textContent=String(state.level).padStart(2,'0');$('coins').textContent=state.coins.toLocaleString('en-GB');
  $('helpers').textContent=helpers.length+' / '+HEROES.length;$('cleared').textContent=p+'%';$('progress').style.width=p+'%';$('percent').textContent=p+'%';
  $('bag').textContent=Math.floor(b)+' / '+capacity;$('bagFill').style.width=(100*b/capacity)+'%';$('bagBox').classList.toggle('full',b>=capacity-.05);
- if(managed)$('raceScore').textContent=(finalResult||raceResult(performance.now())).score.toLocaleString('en-GB')+' PTS';
+ if(managed)$('raceScore').textContent=(window.elfArcadeDisplayPoints?.((finalResult||raceResult(performance.now())).score)??((finalResult||raceResult(performance.now())).score)).toLocaleString('en-GB')+' PTS';
  $('furnaceTag').textContent=b>=capacity-.05?'VACUUM FULL':'';refreshUpgrades();
 }
 let upgradeButtons=[];
@@ -320,7 +320,7 @@ function finishRace(completed=false){
  if(finished||!run||!rankedStarted||run.ticks<1)return;finalResult=raceResult();finished=true;running=false;touch=null;keys={};updateHud();
  for(const id of ['welcome','menu','guide','victory'])$(id).classList.remove('open');
  $('giveUpBtn').disabled=true;$('victoryTitle').textContent=completed?'DISTRICT CLEAR!':'RUN COMPLETE';
- $('victoryInfo').textContent=finalResult.score.toLocaleString('en-GB')+' points · '+finalResult.cleared+'% cleared · '+finalResult.helpers+' helpers rescued';
+ $('victoryInfo').textContent=(window.elfArcadeDisplayPoints?.(finalResult.score)??(finalResult.score)).toLocaleString('en-GB')+' points · '+finalResult.cleared+'% cleared · '+finalResult.helpers+' helpers rescued';
  $('nextBtn').classList.add('hidden');$('victory').classList.add('open');sample('victory',.5);
  if(window.parent!==window)window.parent.postMessage({type:'elf-arcade-replay',trace:{ticks:run.ticks,actions:trace}},'*');
 }

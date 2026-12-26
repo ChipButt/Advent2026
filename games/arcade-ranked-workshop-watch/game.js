@@ -169,7 +169,7 @@ let dragBuild=null;
 
 const BEST_KEY='elflympics.workshopWatch.event.v5.best';
 let best=0;
-bestStart.textContent=pad(best,4);
+bestStart.textContent=pad((window.elfArcadeDisplayPoints?.(best)??(best)),4);
 
 function pad(v,n=4){return String(Math.max(0,Math.floor(v))).padStart(n,'0')}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v))}
@@ -494,11 +494,11 @@ function endGame(victory,partial=false){
   resultEyebrow.textContent=victory?'ALL TRACKS SAFE':partial?'RUN COMPLETE':'PARCELS LOST';
   resultEyebrow.classList.toggle('danger',!victory&&!partial);
   resultTitle.textContent=victory?'WORKSHOP SAVED!':'EVENT COMPLETE';
-  finalScoreEl.textContent=final;
+  finalScoreEl.textContent=(window.elfArcadeDisplayPoints?.(final)??(final));
   const cleared=levelsCleared;
-  finalBreakdown.textContent=wavesCleared+' waves cleared · '+perfectWaves+' perfect waves · '+lives+' parcels safe · +'+protectionBonus+' protection bonus · ×'+challenge.multiplier;
-  recordText.textContent=isBest?'NEW BEST SCORE '+best:'Best score: '+best;
-  bestStart.textContent=pad(best,4);
+  finalBreakdown.textContent=wavesCleared+' waves cleared · '+perfectWaves+' perfect waves · '+lives+' parcels safe'+(window.elfArcadePointsActive?.()?' · Protection bonus included':' · +'+protectionBonus+' protection bonus · ×'+challenge.multiplier);
+  recordText.textContent=isBest?'NEW BEST SCORE '+(window.elfArcadeDisplayPoints?.(best)??(best)):'Best score: '+(window.elfArcadeDisplayPoints?.(best)??(best));
+  bestStart.textContent=pad((window.elfArcadeDisplayPoints?.(best)??(best)),4);
   gameOverOverlay.classList.add('show');
   tone(victory?'win':'leak');
   if(trace.ticks>0)parent.postMessage({type:'elf-arcade-replay',trace},'*');
@@ -1004,7 +1004,7 @@ function updateUI(){
   [...document.getElementById('waveProgress').children].forEach((el,i)=>{el.classList.toggle('done',i<wave-1);el.classList.toggle('current',i===wave-1)});
   moneyHud.textContent=money;
   livesHud.textContent=lives;
-  scoreHud.textContent=String(adjustedScore(score));
+  scoreHud.textContent=String((window.elfArcadeDisplayPoints?.(adjustedScore(score))??(adjustedScore(score))));
   levelLabel.textContent='LEVEL '+level+'/'+TOTAL_LEVELS;
   levelName.textContent=currentLevel().name;
   startWaveButton.textContent=waveActive

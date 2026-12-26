@@ -131,7 +131,7 @@
       ui.feedback.textContent = "LOCAL SCORE SAVING IS UNAVAILABLE";
       ui.feedback.classList.add("bad");
     }
-    ui.best.textContent = numberLabel(state.best.score);
+    ui.best.textContent = numberLabel((window.elfArcadeDisplayPoints?.(state.best.score)??(state.best.score)));
   }
 
   function saveRecord() {
@@ -141,7 +141,7 @@
     };
     if (next.score === state.best.score && next.level === state.best.level) return;
     state.best = next;
-    ui.best.textContent = numberLabel(next.score);
+    ui.best.textContent = numberLabel((window.elfArcadeDisplayPoints?.(next.score)??(next.score)));
     try {
       localStorage.setItem(BEST_KEY, JSON.stringify(next));
     } catch {
@@ -368,7 +368,7 @@
   }
 
   function renderStats() {
-    ui.score.textContent = numberLabel(state.score);
+    ui.score.textContent = numberLabel((window.elfArcadeDisplayPoints?.(state.score)??(state.score)));
     ui.shift.textContent = `SHIFT ${String(state.level).padStart(2, "0")}`;
     ui.combo.textContent = String(state.streak);
     renderStamps();
@@ -416,9 +416,9 @@
     if(s.phase==='ready'){showScreen('home');return;}
     renderStats();setBusy(!!pending);
     if(s.phase==='done'){
-      ui.finalScore.textContent=numberLabel(state.score);
+      ui.finalScore.textContent=numberLabel((window.elfArcadeDisplayPoints?.(state.score)??(state.score)));
       ui.deepestShift.textContent=String(state.level).padStart(2,'0');
-      ui.resultCopy.textContent=numberLabel(state.score)+' points · '+s.correct+' letters delivered';
+      ui.resultCopy.textContent=numberLabel((window.elfArcadeDisplayPoints?.(state.score)??(state.score)))+' points · '+s.correct+' letters delivered';
       showScreen('over');return;
     }
     if(state.screen!=='game')showScreen('game');
@@ -426,7 +426,7 @@
     deadline=performance.now()+Math.max(0,s.issued_ms+s.duration_ms+350-(Number.isFinite(now)?now:Date.now()));
     ui.timer.style.width='100%';
     if(s.notice){
-      const bad=s.notice.includes('LOST');setFeedback(s.notice,bad);window.ElfRaceAudio?.cue(bad?'bad':'good');
+      const bad=s.notice.includes('LOST');setFeedback(window.elfArcadePointsActive?.()?s.notice.replace(/\+\s*\d+\s*(?:POINTS?|PTS)?/gi,'').trim():s.notice,bad);window.ElfRaceAudio?.cue(bad?'bad':'good');
     }
     if(result&&result.personal_best!=null)ui.best.textContent=numberLabel(result.personal_best);
   }

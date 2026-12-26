@@ -56,9 +56,9 @@ function pickColour(){
 function countGifts(){let n=0;each(b=>{if(b.gift)n++});return n;}
 function updateHud(){
  $('level').textContent=String(level).padStart(2,'0');
- $('score').textContent=fmt(score+runScore);
+ $('score').textContent=fmt((window.elfArcadeDisplayPoints?.(score+runScore)??(score+runScore)));
  $('gifts').textContent=countGifts();
- $('best').textContent=fmt(best);
+ $('best').textContent=fmt((window.elfArcadeDisplayPoints?.(best)??(best)));
 }
 function closeSheets(){sheets.forEach(s=>$(s).classList.remove('open'))}
 function openSheet(s){closeSheets();$(s).classList.add('open')}
@@ -237,8 +237,8 @@ function finish(won){
   $('nextBtn').textContent='TRY AGAIN';
   playSound(160,.5,'sawtooth');
  }
- $('resultScore').textContent=fmt(score+runScore);
- if(managed){$('resultTitle').textContent=won?'All Three Stages Complete!':'Event Complete';$('resultMessage').textContent=completed+' of 3 stages cleared. '+fmt(score+runScore)+' event points.';}
+ $('resultScore').textContent=fmt((window.elfArcadeDisplayPoints?.(score+runScore)??(score+runScore)));
+ if(managed){$('resultTitle').textContent=won?'All Three Stages Complete!':'Event Complete';$('resultMessage').textContent=completed+' of 3 stages cleared. '+fmt((window.elfArcadeDisplayPoints?.(score+runScore)??(score+runScore)))+' Arcade points.';}
  openSheet('resultSheet');
 if(managed&&!submitted&&window.parent!==window){submitted=true;parent.postMessage({type:"elf-arcade-replay",trace:{ticks:tick,actions}},"*");}
 
@@ -459,7 +459,7 @@ $('nextBtn').addEventListener('click',()=>makeBoard(mode==='win'?Math.min(12,lev
 $('retryBtn').addEventListener('click',()=>makeBoard(level));
 $('startBtn').textContent='START';
 if(managed){for(const id of ['restartBtn','levelBtn','nextBtn','retryBtn','resultLevelsBtn'])$(id).style.display='none'; document.querySelectorAll('#menuSheet a').forEach(e=>e.style.display='none');}
-$('best').textContent=fmt(best);
+$('best').textContent=fmt((window.elfArcadeDisplayPoints?.(best)??(best)));
 makeBoard(1);mode='ready';openSheet('startSheet'); // Preview an actual board behind the welcome sheet.
 requestAnimationFrame(frame);
 

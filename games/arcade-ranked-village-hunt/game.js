@@ -313,8 +313,8 @@ const state={mode:'menu',time:240,activeElapsed:0,elapsed:0,score:0,baseScore:0,
 const bestKey='gamebox.christmasVillageGiftHunt.rescue.v7';
 let best=0;
 try{best=Math.max(0,Number(localStorage.getItem(bestKey))||0);}catch{}
-$('best').textContent=best.toLocaleString('en-GB');
-$('introBest').textContent=best.toLocaleString('en-GB');
+$('best').textContent=(window.elfArcadeDisplayPoints?.(best)??(best)).toLocaleString('en-GB');
+$('introBest').textContent=(window.elfArcadeDisplayPoints?.(best)??(best)).toLocaleString('en-GB');
 function stamp(parent,text,x,y,z,wide=3){
  const c=document.createElement('canvas');c.width=512;c.height=128;
  const q=c.getContext('2d');q.fillStyle='#163b42';q.fillRect(0,0,512,128);
@@ -1039,7 +1039,7 @@ function updateHud(){
  $('secretsBadge').hidden=state.playMode==='challenge';
  $('missionFill').style.width=(state.playMode==='challenge'?Math.min(100,state.sleighGifts/targetCount*100):0)+'%';
  $('missionTrack').hidden=state.playMode!=='challenge';
- $('score').textContent=state.score.toLocaleString('en-GB');
+ $('score').textContent=(window.elfArcadeDisplayPoints?.(state.score)??(state.score)).toLocaleString('en-GB');
  $('treeCount').textContent=state.houseCount+'/'+buildings.length;
  $('treeStat').hidden=state.playMode!=='challenge';
  $('hearts').textContent='♥'.repeat(state.lives)+'♡'.repeat(3-state.lives);
@@ -1075,16 +1075,16 @@ function finishRun(reason){
  $('endDetail').textContent=reason==='finished'?'Your delivered parcels have been submitted.':reason==='delivered'?'the parcel depot is full! Completion bonus awarded.':reason==='caught'?'You ran out of hearts before filling the depot.':'Time ran out before the depot was full.';
  $('finalDelivery').textContent=Math.min(state.sleighGifts,targetCount)+' to the depot · '+state.houseCount+' under trees';
  $('finalTime').textContent=Math.ceil(state.time)+'s remaining · '+state.lives+' hearts left'+(state.heartPoints?' · +'+state.heartPoints+' heart bonus':'');
- $('finalScore').textContent=state.score.toLocaleString('en-GB');
+ $('finalScore').textContent=(window.elfArcadeDisplayPoints?.(state.score)??(state.score)).toLocaleString('en-GB');
  $('finalGifts').textContent=state.gifts;
  if(state.playMode==='challenge'&&state.score>best){
   best=state.score;try{localStorage.setItem(bestKey,String(best));}catch{}
   $('newBest').textContent='NEW CHALLENGE BEST';
  }else if(state.playMode==='explore'){
   $('newBest').textContent='EXPLORE MODE · DISCOVERIES SAVED: '+discovered.size+'/'+secrets.length;
- }else $('newBest').textContent='CHALLENGE BEST: '+best.toLocaleString('en-GB');
- $('best').textContent=best.toLocaleString('en-GB');
- $('introBest').textContent=best.toLocaleString('en-GB');
+ }else $('newBest').textContent='CHALLENGE BEST: '+(window.elfArcadeDisplayPoints?.(best)??(best)).toLocaleString('en-GB');
+ $('best').textContent=(window.elfArcadeDisplayPoints?.(best)??(best)).toLocaleString('en-GB');
+ $('introBest').textContent=(window.elfArcadeDisplayPoints?.(best)??(best)).toLocaleString('en-GB');
  $('endOverlay').classList.remove('hidden');
 if(window.parent!==window)parent.postMessage({type:'elf-arcade-replay',trace:{ticks:rankedRun.ticks,actions:rankedActions}},'*');
 }
@@ -1529,7 +1529,7 @@ function tick(){
   }
   const r=rankedRun.state,p=rankedRun.hero.group.position,oldLives=state.lives;for(const k of ['time','elapsed','activeElapsed','score','baseScore','deliveryTimePoints','heartPoints','gifts','sleighGifts','houseCount','lives','stamina','invulnerable','jump','jumpVel','grounded','chase','hitTime','delivered'])state[k]=r[k];state.carried=r.carried.map(q=>({...q}));state.house=r.house?buildings[rankedRun.buildings.indexOf(r.house)]:null;state.near=r.near?gifts[r.near.i]:null;hero.group.position.set(p.x,p.y,p.z);hero.group.rotation.y=rankedRun.hero.group.rotation.y;
   for(let i=0;i<foes.length;i++){const f=foes[i],g=rankedRun.foes[i],q=g.group.position;f.group.position.set(q.x,q.y,q.z);f.group.rotation.y=g.group.rotation.y;f.chasing=g.chasing;f.face.position.z=g.face.position.z;f.face.rotation.x=g.face.rotation.x;f.face.rotation.z=g.face.rotation.z;playAnim(f,g.attackTime>0?'attack':'run');f.mixer?.update(dt*(g.chasing?1.13:.7));}
-  for(const [kind,i,slot] of rankedEvents){if(kind==='pickup'){const g=gifts[i];g.active=false;g.group.visible=false;pickupSparkles(g.x,g.z,g.y||0);toast('PARCEL COLLECTED! +10',.95);}else if(kind==='delivery'){const [x,z]=dockWorld((slot%3-1)*.64,25.12+(Math.floor(slot/3)%2)*.93),y=deckHeight+.89+Math.floor(slot/6)*.57;flyGift(i,{x,y,z},0,null,true);toast('PRESENT LOADED!',1.1);}else if(kind==='cottage'){const b=buildings[slot];b.delivered=true;b.ring.material.color.set('#95e4a8');const q=housePoint(b,.78,TREE_Z+.58);flyGift(i,{x:q.x,y:.03,z:q.z},0,()=>{b.gift.visible=true;},false);toast('COTTAGE DELIVERED!',1.1);}}rankedEvents=[];
+  for(const [kind,i,slot] of rankedEvents){if(kind==='pickup'){const g=gifts[i];g.active=false;g.group.visible=false;pickupSparkles(g.x,g.z,g.y||0);toast(window.elfArcadePointsActive?.()?'PARCEL COLLECTED!':'PARCEL COLLECTED! +10',.95);}else if(kind==='delivery'){const [x,z]=dockWorld((slot%3-1)*.64,25.12+(Math.floor(slot/3)%2)*.93),y=deckHeight+.89+Math.floor(slot/6)*.57;flyGift(i,{x,y,z},0,null,true);toast('PRESENT LOADED!',1.1);}else if(kind==='cottage'){const b=buildings[slot];b.delivered=true;b.ring.material.color.set('#95e4a8');const q=housePoint(b,.78,TREE_Z+.58);flyGift(i,{x:q.x,y:.03,z:q.z},0,()=>{b.gift.visible=true;},false);toast('COTTAGE DELIVERED!',1.1);}}rankedEvents=[];
   for(const g of gifts)if(g.active){g.group.rotation.y+=dt*.65;g.group.position.y=(g.y||0)+Math.sin(state.elapsed*3+g.i)*.09;}
   const activeSprint=sprint&&state.stamina>5&&magnitude>.1;if(activeSprint)window.elfGestureCoach?.record('sprint');$('jumpBtn').classList.toggle('airborne',!state.grounded);$('runBtn').classList.toggle('sprinting',activeSprint);
   hero.face.rotation.z=state.hitTime>0?Math.sin(state.hitTime/.58*Math.PI)*.2:0;playAnim(hero,state.hitTime>0?'hit':state.jump>.02?'jump':magnitude>.07?'run':'idle');hero.mixer?.update(dt*(activeSprint?8.5/4.72:1));

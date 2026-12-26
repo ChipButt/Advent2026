@@ -1,3 +1,10 @@
+/* Arcade V4 display only. The game simulation retains its original
+   raw scoring; the score service verifies the trace and settles final points. */
+(()=>{"use strict";let policy=null;window.elfArcadePointsActive=()=>policy?.version==="score-v4"&&policy.points_basis==="native";
+window.elfArcadeDisplayPoints=raw=>{if(!window.elfArcadePointsActive())return raw;const n=Number(raw);return Number.isFinite(n)?Math.max(0,Math.floor(n*10/policy.raw_score_step)):0};
+if(new URLSearchParams(location.search).get("arcade")!=="ranked"||parent===window)return;
+addEventListener("message",e=>{const m=e.data,d=m?.display_policy;if(e.source!==parent||m?.type!=="elf-arcade-init"||!d||d.version!=="score-v4"||d.points_basis!=="native"||!Number.isSafeInteger(d.raw_score_step)||d.raw_score_step<1||d.raw_score_step>1000000)return;policy=Object.freeze({version:d.version,points_basis:d.points_basis,raw_score_step:d.raw_score_step});});
+})();
 /* Ranked game help bridge. Only the actual parent can hold or resume the
  * native simulation. The opaque child never sees attempt credentials. */
 (()=>{"use strict";if(new URLSearchParams(location.search).get("arcade")!=="ranked"||window.parent===window)return;

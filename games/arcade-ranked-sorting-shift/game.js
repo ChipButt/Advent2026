@@ -303,7 +303,7 @@ function sound(kind){
  }catch(_){}
 }
 function uiUpdate(){
- ui.score.textContent=String(game.score).padStart(6,"0");
+ ui.score.textContent=String((window.elfArcadeDisplayPoints?.(game.score)??(game.score))).padStart(6,"0");
  ui.shift.textContent=String(game.level).padStart(2,"0")+" / 12";
  ui.streak.textContent="×"+(game.streak||0);
  const hearts=Math.max(0,Math.min(3,game.lives??3));
@@ -330,7 +330,7 @@ function uiUpdate(){
 }
 function menu(kind){
  screen=kind;ui.overlay.hidden=false;drag=null;
- ui.bestMenu.textContent=save.best.toLocaleString("en-GB");
+ ui.bestMenu.textContent=(window.elfArcadeDisplayPoints?.(save.best)??(save.best)).toLocaleString("en-GB");
  ui.primary.hidden=false;ui.stats.hidden=false;ui.secondary.hidden=false;ui.sound.hidden=false;
  ui.kicker.textContent="NORTH POLE WORKSHOP";
  const set=(title,desc,primary,secondary)=>{ui.title.innerHTML=title;ui.text.innerHTML=desc;ui.primary.innerHTML=primary+' <span>➜</span>';ui.secondary.textContent=secondary};
@@ -382,7 +382,7 @@ function handle(events){
    if(ev.type==="correct"){
      const b=binList.find(x=>x.id===ev.itemType);
      const cx=b.x+b.w/2;
-     addParticles(cx,eventMode?b.y+43:390,b.color,14);floatText("+"+ev.points,cx,eventMode?b.y+5:344,b.color);
+     addParticles(cx,eventMode?b.y+43:390,b.color,14);floatText(window.elfArcadePointsActive?.()?"SORTED":"+"+ev.points,cx,eventMode?b.y+5:344,b.color);
      sound(ev.itemType==="express"?"gold":"good");
      if(ev.streak>2&&ev.streak%5===0)showToast(ev.streak+"× COMBO!","#ffe28a");
      glow=.4;

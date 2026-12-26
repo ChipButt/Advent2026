@@ -2,31 +2,33 @@
   {
     "id": "santas-arrow-escape",
     "label": "Arrow Escape",
-    "score_unit": "ms",
+    "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 100 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": 180000,
-      "score_step": 100,
+      "score_step": 10,
       "points_basis": "verified_ms",
       "points_scale": 200,
-      "points_description": "Reward points depend on verified completion time; faster clears earn more."
+      "raw_score_step": 100,
+      "points_description": null
     }
   },
   {
     "id": "fleet-battle",
     "label": "Battleships",
-    "score_unit": "shots",
+    "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 100 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": 75,
-      "score_step": 100,
+      "score_step": 10,
       "points_basis": "verified_shots",
       "points_scale": 200,
-      "points_description": "Reward points depend on verified shots; fewer shots earn more."
+      "raw_score_step": 100,
+      "points_description": null
     }
   },
   {
@@ -35,12 +37,13 @@
     "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 600 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": null,
-      "score_step": 600,
+      "score_step": 10,
       "points_basis": "native",
       "points_scale": null,
+      "raw_score_step": 600,
       "points_description": null
     }
   },
@@ -50,12 +53,13 @@
     "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 10000 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": null,
-      "score_step": 10000,
+      "score_step": 10,
       "points_basis": "native",
       "points_scale": null,
+      "raw_score_step": 10000,
       "points_description": null
     }
   },
@@ -65,12 +69,13 @@
     "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 3000 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": null,
-      "score_step": 3000,
+      "score_step": 10,
       "points_basis": "native",
       "points_scale": null,
+      "raw_score_step": 3000,
       "points_description": null
     }
   },
@@ -80,12 +85,13 @@
     "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 2500 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": null,
-      "score_step": 2500,
+      "score_step": 10,
       "points_basis": "native",
       "points_scale": null,
+      "raw_score_step": 2500,
       "points_description": null
     }
   },
@@ -95,12 +101,13 @@
     "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 2500 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": null,
-      "score_step": 2500,
+      "score_step": 10,
       "points_basis": "native",
       "points_scale": null,
+      "raw_score_step": 2500,
       "points_description": null
     }
   },
@@ -110,28 +117,30 @@
     "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 25000 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": null,
-      "score_step": 25000,
+      "score_step": 10,
       "points_basis": "native",
       "points_scale": null,
+      "raw_score_step": 25000,
       "points_description": null
     }
   },
   {
     "id": "ice-links",
     "label": "Ice Links",
-    "score_unit": "ms",
+    "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 100 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": 300000,
-      "score_step": 100,
+      "score_step": 10,
       "points_basis": "verified_ms",
       "points_scale": 300,
-      "points_description": "Reward points depend on verified completion time; faster clears earn more."
+      "raw_score_step": 100,
+      "points_description": null
     }
   },
   {
@@ -140,28 +149,30 @@
     "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 350 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": null,
-      "score_step": 350,
+      "score_step": 10,
       "points_basis": "native",
       "points_scale": null,
+      "raw_score_step": 350,
       "points_description": null
     }
   },
   {
     "id": "jigsaw",
     "label": "Jigsaw",
-    "score_unit": "ms",
+    "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 100 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": 180000,
-      "score_step": 100,
+      "score_step": 10,
       "points_basis": "verified_ms",
       "points_scale": 300,
-      "points_description": "Reward points depend on verified completion time; faster clears earn more."
+      "raw_score_step": 100,
+      "points_description": null
     }
   },
   {
@@ -170,28 +181,30 @@
     "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 3500 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": null,
-      "score_step": 3500,
+      "score_step": 10,
       "points_basis": "native",
       "points_scale": null,
+      "raw_score_step": 3500,
       "points_description": null
     }
   },
   {
     "id": "mahjong",
     "label": "Mahjong Solitaire",
-    "score_unit": "ms",
+    "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 100 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": 180000,
-      "score_step": 100,
+      "score_step": 10,
       "points_basis": "verified_ms",
       "points_scale": 200,
-      "points_description": "Reward points depend on verified completion time; faster clears earn more."
+      "raw_score_step": 100,
+      "points_description": null
     }
   },
   {
@@ -200,28 +213,30 @@
     "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 200 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": null,
-      "score_step": 200,
+      "score_step": 10,
       "points_basis": "native",
       "points_scale": null,
+      "raw_score_step": 200,
       "points_description": null
     }
   },
   {
     "id": "christmas-potion-sort",
     "label": "Potion Sort",
-    "score_unit": "ms",
+    "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 100 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": 180000,
-      "score_step": 100,
+      "score_step": 10,
       "points_basis": "verified_ms",
       "points_scale": 200,
-      "points_description": "Reward points depend on verified completion time; faster clears earn more."
+      "raw_score_step": 100,
+      "points_description": null
     }
   },
   {
@@ -230,28 +245,30 @@
     "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 2500 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": null,
-      "score_step": 2500,
+      "score_step": 10,
       "points_basis": "native",
       "points_scale": null,
+      "raw_score_step": 2500,
       "points_description": null
     }
   },
   {
     "id": "shift-in-maze",
     "label": "Shift in Maze",
-    "score_unit": "turns",
+    "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 100 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": 24,
-      "score_step": 100,
+      "score_step": 10,
       "points_basis": "verified_turns",
       "points_scale": 200,
-      "points_description": "Reward points depend on verified turns; fewer turns earn more."
+      "raw_score_step": 100,
+      "points_description": null
     }
   },
   {
@@ -260,12 +277,13 @@
     "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 250 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": null,
-      "score_step": 250,
+      "score_step": 10,
       "points_basis": "native",
       "points_scale": null,
+      "raw_score_step": 250,
       "points_description": null
     }
   },
@@ -275,12 +293,13 @@
     "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 1500 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": null,
-      "score_step": 1500,
+      "score_step": 10,
       "points_basis": "native",
       "points_scale": null,
+      "raw_score_step": 1500,
       "points_description": null
     }
   },
@@ -290,12 +309,13 @@
     "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 3000 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": null,
-      "score_step": 3000,
+      "score_step": 10,
       "points_basis": "native",
       "points_scale": null,
+      "raw_score_step": 3000,
       "points_description": null
     }
   },
@@ -305,12 +325,13 @@
     "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 80 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": null,
-      "score_step": 80,
+      "score_step": 10,
       "points_basis": "native",
       "points_scale": null,
+      "raw_score_step": 80,
       "points_description": null
     }
   },
@@ -320,12 +341,13 @@
     "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 9000 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": null,
-      "score_step": 9000,
+      "score_step": 10,
       "points_basis": "native",
       "points_scale": null,
+      "raw_score_step": 9000,
       "points_description": null
     }
   },
@@ -335,28 +357,30 @@
     "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 12000 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": null,
-      "score_step": 12000,
+      "score_step": 10,
       "points_basis": "native",
       "points_scale": null,
+      "raw_score_step": 12000,
       "points_description": null
     }
   },
   {
     "id": "star-battle",
     "label": "Star Battle",
-    "score_unit": "ms",
+    "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 100 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": 180000,
-      "score_step": 100,
+      "score_step": 10,
       "points_basis": "verified_ms",
       "points_scale": 200,
-      "points_description": "Reward points depend on verified completion time; faster clears earn more."
+      "raw_score_step": 100,
+      "points_description": null
     }
   },
   {
@@ -365,28 +389,30 @@
     "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 500 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": null,
-      "score_step": 500,
+      "score_step": 10,
       "points_basis": "native",
       "points_scale": null,
+      "raw_score_step": 500,
       "points_description": null
     }
   },
   {
     "id": "word-salad",
     "label": "Word Salad",
-    "score_unit": "ms",
+    "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 100 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": 180000,
-      "score_step": 100,
+      "score_step": 10,
       "points_basis": "verified_ms",
       "points_scale": 200,
-      "points_description": "Reward points depend on verified completion time; faster clears earn more."
+      "raw_score_step": 100,
+      "points_description": null
     }
   },
   {
@@ -395,12 +421,13 @@
     "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 80 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": null,
-      "score_step": 80,
+      "score_step": 10,
       "points_basis": "native",
       "points_scale": null,
+      "raw_score_step": 80,
       "points_description": null
     }
   },
@@ -410,12 +437,13 @@
     "score_unit": "points",
     "reward_policy": {
       "mode": "score",
-      "summary": "1 Ticket per 200 points.",
-      "version": "score-v3",
+      "summary": "1 Ticket per 10 points.",
+      "version": "score-v4",
       "benchmark": null,
-      "score_step": 200,
+      "score_step": 10,
       "points_basis": "native",
       "points_scale": null,
+      "raw_score_step": 200,
       "points_description": null
     }
   }

@@ -91,7 +91,7 @@ canvas{display:block;grid-row:1;width:100%;height:100%;min-height:0;min-width:0;
 <a href="../" class="hudIcon" aria-label="Back to GameBox"><img alt="" src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/home.png"></a>
 <div class="hudStat"><small>STEPS</small><strong id="distance">0</strong></div>
 <div class="hudStat gold"><small>PARCELS</small><strong id="presents">0</strong></div>
-<div class="hudStat"><small>BEST</small><strong id="best">0</strong></div>
+<div class="hudStat"><small>SCORE</small><strong id="best">0</strong></div>
 <button type="button" class="hudIcon" id="pause" aria-label="Pause or menu"><img alt="" src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/gear.png"></button>
 </header>
 <div id="toast" role="status" aria-live="polite"></div>
@@ -161,7 +161,7 @@ const ASSET={
 const imgs={},key='gb-snowy-crossing-best-v1',soundKey='gb-snowy-crossing-sound-v1';
 let best=0,sound=true;
 try{best=Number(localStorage.getItem(key))||0;sound=localStorage.getItem(soundKey)!=='off'}catch(e){}
-$('best').textContent=$('startBest').textContent=best;
+$('best').textContent=$('startBest').textContent=(window.elfArcadeDisplayPoints?.(best)??(best));
 let audio=null;
 function blip(freq=420,duration=.075,type='square',volume=.025){
  if(!sound)return;
@@ -281,7 +281,7 @@ function newRun(){
 }
 function toggle(id,on){$(id).classList.toggle('show',on);$(id).setAttribute('aria-hidden',on?'false':'true')}
 function updateHud(){
- score=Math.max(0,maxRow-2)+collect*15;$('distance').textContent=Math.max(0,maxRow-2);$('presents').textContent=collect;$('best').textContent=Math.max(best,score)
+ score=Math.max(0,maxRow-2)+collect*15;$('distance').textContent=Math.max(0,maxRow-2);$('presents').textContent=collect;$('best').textContent=(window.elfArcadeDisplayPoints?.(score)??(score))
 }
 function toast(t){toastMsg=t;toastUntil=worldTime+1.05;$('toast').textContent=t;$('toast').classList.add('show')}
 function move(dir){
@@ -335,8 +335,8 @@ function death(reason,kind='monster'){
  else {blip(135,.23,'square',.04);buzz([25,50,65])}
  if(score>best){best=score;try{localStorage.setItem(key,String(best))}catch(e){}$('overKicker').textContent='NEW PERSONAL BEST!'}
  else $('overKicker').textContent='RUN OVER';
- $('best').textContent=best;$('startBest').textContent=best;$('total').textContent=score;
- $('endSteps').textContent=Math.max(0,maxRow-2);$('endPresents').textContent=collect;$('endBest').textContent=best;
+ $('best').textContent=(window.elfArcadeDisplayPoints?.(score)??(score));$('startBest').textContent=(window.elfArcadeDisplayPoints?.(best)??(best));$('total').textContent=(window.elfArcadeDisplayPoints?.(score)??(score));
+ $('endSteps').textContent=Math.max(0,maxRow-2);$('endPresents').textContent=collect;$('endBest').textContent=(window.elfArcadeDisplayPoints?.(best)??(best));
  $('overReason').textContent=reason;
 }
 function getWorldX(){return player.fromX+(player.x-player.fromX)*(1-player.hop/.16)}

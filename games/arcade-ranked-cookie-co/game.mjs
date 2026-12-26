@@ -79,7 +79,7 @@ import {createCookieFX} from '../north-pole-pizzeria/cookie-fx.mjs?v=1';
   const preview=$("orderPreview");
   preview.style.setProperty("--recipe-count",String(3+sweets.length));
   preview.innerHTML=tile(order.shape,shapeLabel,"recipe-shape")+tile(order.frost,names[order.frost]+" frosting","recipe-frost")+tile("sprinkles",order.sprinkles?"Sprinkles":"No sprinkles","recipe-sprinkles"+(order.sprinkles?"":" recipe-none"))+sweets.map(([k,n])=>tile(k,names[k],"recipe-sweet"+(sweets.length===1?" recipe-only-sweet":""),n)).join("");
-  $("orderLabel").textContent=String(index+1).padStart(2,"0");$("cashLabel").textContent=String(score);$("bestLabel").textContent=String(perfect);
+  $("orderLabel").textContent=String(index+1).padStart(2,"0");$("cashLabel").textContent=String((window.elfArcadeDisplayPoints?.(score)??(score)));$("bestLabel").textContent=String(perfect);
  }
  function choices(){
   const keys=stage==="cut"?Object.keys(shapes):stage==="frost"?Object.keys(colors):stage==="decorate"?["sprinkles","chocolate","gummy","stars"]:[];
@@ -111,9 +111,10 @@ import {createCookieFX} from '../north-pole-pizzeria/cookie-fx.mjs?v=1';
  function finish(){
   if(done)return;done=true;running=false;stroke=null;closeMenu();audio.stopAll();fx.stopAll();$("dayLabel").textContent="0:00";$("mainBtn").disabled=true;
   const details={served:index,perfect,accepted:index,rejected:0,accuracy:index?roundPoints(score/index):0,best:results.reduce((a,r)=>Math.max(a,r.points),0)};
-  $("finalScore").textContent=String(score);$("finalPerfect").textContent=String(perfect);$("finalServed").textContent=String(index);$("finalAccuracy").textContent=details.accuracy+"%";$("finalBest").textContent=String(details.best);$("endDay").classList.add("show");
+  $("finalScore").textContent=String((window.elfArcadeDisplayPoints?.(score)??(score)));$("finalPerfect").textContent=String(perfect);$("finalServed").textContent=String(index);$("finalAccuracy").textContent=details.accuracy+"%";$("finalBest").textContent=String(window.elfArcadePointsActive?.()?Math.max(0,...results.map((r,i)=>arcadeOrderPoints(i+1))):details.best);$("endDay").classList.add("show");
   parent.postMessage({type:"elf-arcade-replay",trace:{ticks:180000,orders:replayOrders}},"*");
  }
+ function arcadeOrderPoints(number){const before=results.slice(0,number-1).reduce((t,r)=>t+r.points,0),after=before+(results[number-1]?.points||0);return (window.elfArcadeDisplayPoints?.(after)??(after))-(window.elfArcadeDisplayPoints?.(before)??(before));}
  function receiptCard(r,number,customer,front){
   const card=document.createElement("article");
   card.className="completedReceipt"+(front?" receiptFront":" receiptBehind");
@@ -121,10 +122,10 @@ import {createCookieFX} from '../north-pole-pizzeria/cookie-fx.mjs?v=1';
   const pct=n=>Math.floor(n*100)+"%";
   const rows=[["Shape",r.shape+"/"+weights.shape],["Bake",r.bake+"/"+weights.bake],["Frost "+pct(r.coverage.correct),r.frost+"/"+weights.frost],[r.sprinklesRequested?"Sprinkles "+pct(r.coverage.sprinkles):"No sprinkles · "+pct(r.coverage.sprinkles),r.sprinkle+"/"+weights.sprinkle],["Sweets",r.sweets+"/"+weights.sweets]];
   card.innerHTML='<div class="completedReceiptHead"><b>ORDER #'+String(number).padStart(2,"0")+'</b><span>'+customer+'</span></div>'+
-   '<div class="completedReceiptScore"><strong>'+r.points+'<small> PTS</small></strong>'+(r.quality===100?'<div><span>PERFECT</span></div>':'')+'</div>'+
+   '<div class="completedReceiptScore"><strong>'+arcadeOrderPoints(number)+'<small> PTS</small></strong>'+(r.quality===100?'<div><span>PERFECT</span></div>':'')+'</div>'+
    '<div class="completedReceiptMarks">'+rows.map(([label,value])=>'<div><span>'+label+'</span><b>'+value+'</b></div>').join("")+'</div>'+
    '<div class="completedReceiptNote">'+(r.improvement?"Next time: "+r.improvement:"Great cookie!")+'</div>';
-  card.setAttribute("aria-label","Order "+number+", "+r.points+" points, "+(r.quality===100?"perfect":"completed"));
+  card.setAttribute("aria-label","Order "+number+", "+arcadeOrderPoints(number)+" points, "+(r.quality===100?"perfect":"completed"));
   return card;
  }
  function renderReceipts(){
@@ -136,7 +137,7 @@ import {createCookieFX} from '../north-pole-pizzeria/cookie-fx.mjs?v=1';
    return receiptCard(r,number,people[(number-1)%people.length][0],i===a.length-1);
   });
   stack.replaceChildren(...cards);
-  const r=results.at(-1);$("receiptAnnouncement").textContent="Order "+results.length+": "+r.points+" points. "+(r.quality===100?"Perfect cookie.":"Order completed.");
+  const r=results.at(-1);$("receiptAnnouncement").textContent="Order "+results.length+": "+arcadeOrderPoints(results.length)+" points. "+(r.quality===100?"Perfect cookie.":"Order completed.");
  }
  function serveReward(r){
   if(demo)return;

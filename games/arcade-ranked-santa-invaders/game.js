@@ -90,7 +90,7 @@ function saveBest(){
   try{localStorage.setItem("gamebox-santa-invaders-best",String(best))}catch(e){}
 }
 function hud(){
-  ui.score.textContent=String(game.score).padStart(6,"0");
+  ui.score.textContent=String((window.elfArcadeDisplayPoints?.(game.score)??(game.score))).padStart(6,"0");
   ui.wave.textContent=String(game.wave).padStart(2,"0");
   ui.lives.textContent="♥ ".repeat(Math.max(0,game.lives)).trim()||"—";
   if(managed)window.parent.postMessage({type:"elflympics-invaders-hud",game:"santa-invaders",score:game.score,lives:game.lives},location.origin);
@@ -354,7 +354,7 @@ function openPanel(state){
     ui.title.innerHTML="WORKSHOP <em>OVERRUN</em>";
     ui.text.textContent=game.overReason||"The monsters broke through.";
     ui.primary.textContent="RUN COMPLETE";ui.primary.disabled=true;
-    ui.endScore.textContent=game.score.toLocaleString();ui.endBest.textContent=best.toLocaleString();
+    ui.endScore.textContent=(window.elfArcadeDisplayPoints?.(game.score)??(game.score)).toLocaleString();ui.endBest.textContent=(window.elfArcadeDisplayPoints?.(best)??(best)).toLocaleString();
   }
 }
 function closePanel(){ui.overlay.classList.remove("show");ui.overlay.setAttribute("aria-hidden","true")}
