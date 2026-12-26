@@ -17,3 +17,4 @@ jobs:
       - run: npm install --no-save --no-package-lock @electric-sql/pglite@0.6.4
       - run: node tests/arcade/matched-week-fairness.mjs
       - run: node tests/arcade/matched-week-replay-seeds.mjs
+      - run: node tests/arcade/matched-week-repeat-economy.mjs
