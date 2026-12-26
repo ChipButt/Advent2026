@@ -4,6 +4,7 @@ on:
     branches:
       - candidate/arcade-fixed-level-fairness-20270101
       - candidate/arcade-fixed-level-fairness-recovery-20270101
+      - candidate/arcade-block-breaker-progression-20270101
 jobs:
   matched-fairness:
     runs-on: ubuntu-latest
