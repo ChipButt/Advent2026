@@ -4,7 +4,7 @@ import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {chromium,webkit} from 'playwright';
 const root=process.cwd(),mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml'};
-const challenge={version:1,grid:6,picture:'medium-market',seed:'arcade-test-jigsaw',tokens:Array.from({length:36},(_,i)=>'fixture-token-'+i)};
+const challenge={version:2,art_version:'arcade-year-round-v1',grid:6,picture:'arcade-01',seed:'arcade-test-jigsaw',tokens:Array.from({length:36},(_,i)=>'fixture-token-'+i)};
 const server=createServer(async(req,res)=>{try{
  const u=new URL(req.url,'http://localhost');if(u.pathname==='/fixture'){
  res.setHeader('Content-Type','text/html');res.end('<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}iframe{border:0;width:100vw;height:100vh}</style><iframe sandbox="allow-scripts" src="/games/arcade-ranked-jigsaw/index.html"></iframe><script>window.received=[];const frame=document.querySelector("iframe");addEventListener("message",e=>{if(e.source!==frame.contentWindow||e.origin!=="null")return;const m=e.data;if(m.type==="elf-arcade-ready"){e.source.postMessage({type:"elf-arcade-init",game:"jigsaw",challenge:'+JSON.stringify(challenge)+'},"*")}else if(m.type==="elf-arcade-finish"){window.received.push(m)}});</script>');return;}

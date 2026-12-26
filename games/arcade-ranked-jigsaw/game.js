@@ -5,10 +5,10 @@ const format=ms=>{const d=Math.max(0,Math.floor(ms/100));return String(Math.floo
 function tick(){if(running)$('raceTime').textContent=format(performance.now()-started);raf=requestAnimationFrame(tick);}
 function setInput(on){canvas.style.pointerEvents=on?'auto':'none';$('recallPieces').disabled=!on;}
 async function load(c){
- if(!c||c.grid!==6||typeof c.seed!=='string'||!Array.isArray(c.tokens)||c.tokens.length!==36||!window.ElfJigsawCatalog.some(x=>x.id===c.picture&&x.difficulty==='medium'))return;
+ if(!c||c.version!==2||c.art_version!=="arcade-year-round-v1"||c.grid!==6||typeof c.seed!=='string'||!Array.isArray(c.tokens)||c.tokens.length!==36||!window.ElfArcadeJigsawCatalog.some(x=>x.id===c.picture&&x.difficulty==='medium'))return;
  if(puzzle)puzzle.destroy();challenge=c;trace=[];running=false;finished=false;ready=false;setInput(false);$('startPuzzleButton').disabled=true;
- $('puzzleTitle').textContent=window.ElfJigsawCatalog.find(x=>x.id===c.picture).title;
- puzzle=GameBoxJigsaw.create({canvas,image:'../jigsaw/assets/christmas/'+c.picture+'.webp',rows:6,columns:6,guideOpacity:0,snapTolerance:.24,snapDuration:125,seed:c.seed,sound,vibration:true,
+ $('puzzleTitle').textContent=window.ElfArcadeJigsawCatalog.find(x=>x.id===c.picture).title;
+ puzzle=GameBoxJigsaw.create({canvas,image:'./assets/year-round/'+c.picture+'.webp',rows:6,columns:6,guideOpacity:0,snapTolerance:.24,snapDuration:125,seed:c.seed,sound,vibration:true,
  onSnap:p=>{if(running&&!finished)trace.push([c.tokens[p.id],p.row,p.col,p.dx||0,p.dy||0]);},
  onProgress:({placed,total})=>{$('raceProgress').textContent=placed+' / '+total;},
  onComplete:()=>{if(finished||!running||trace.length!==36)return;finished=true;running=false;setInput(false);$('raceTime').textContent=format(performance.now()-started);post({type:'elf-arcade-finish',trace});}
