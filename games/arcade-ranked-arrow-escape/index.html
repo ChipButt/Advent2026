@@ -1,13 +1,13 @@
 <!doctype html>
-<html lang="en">
+<html data-ea-season-table="true" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12342f">
 <title>Arrow Escape · Elfington Arcade</title>
-<meta name="description" content="Unwind the North Pole's tangled Christmas delivery routes. Clear every arrow without losing your hearts.">
+<meta name="description" content="Unwind the village's tangled delivery routes. Clear every arrow without losing your hearts.">
 <link rel="stylesheet" href="../santas-arrow-escape/style.css?v=arrow-pace-4">
-<script src="../shared/arcade-auto-start.js?v=1"></script></head>
+<script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"></head>
 <body>
 <div class="gameShell">
   <div class="snowfield" aria-hidden="true"></div>
@@ -53,7 +53,7 @@
   <div class="modal introModal">
     <div class="modalArt"><img src="../assets/gamebox/kenney/2d/Holiday%20Pack%202016/RTS%20pack/Retina/RTSobject_15.png" alt=""></div>
     
-    <h1 id="introTitle">Santa's <em>Arrow Escape</em></h1>
+    <h1 id="introTitle"><em>Arrow Escape</em></h1>
     
     <p>Clear all twenty arrows. Choose a route with nothing blocking the arrowhead.</p>
     <button class="goldButton" id="playBtn">LET'S PLAY</button>
@@ -72,7 +72,7 @@
 </div>
 <div id="levelPicker" class="overlay" role="dialog" aria-modal="true" aria-labelledby="levelPickerTitle">
   <div class="modal levelsModal">
-    <div class="eyebrow">40 CHRISTMAS CHALLENGES</div><h2 id="levelPickerTitle">Choose a Level</h2>
+    <div class="eyebrow">40 ARCADE CHALLENGES</div><h2 id="levelPickerTitle">Choose a Level</h2>
     <div id="levelGrid" class="levelGrid"></div>
     <button id="levelsClose" class="menuButton">BACK TO GAME</button>
   </div>
@@ -80,7 +80,7 @@
 <div id="result" class="overlay" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
   <div class="modal winModal">
     <img class="winTree" src="../assets/gamebox/kenney/2d/Holiday%20Pack%202016/RTS%20pack/Retina/RTSobject_15.png" alt="">
-    <div class="eyebrow" id="resultTag">CHRISTMAS DELIVERED!</div>
+    <div class="eyebrow" id="resultTag">ROUTES CLEARED!</div>
     <h2 id="resultTitle">Brilliant work!</h2>
     <div id="stars" class="stars">★★★</div>
     <p id="resultDetails">All routes are clear!</p>
@@ -271,7 +271,7 @@ function completeRace(){if(reported||completed!==1)return;reported=true;winning=
 
 const STORAGE='gamebox-santas-arrow-escape-v1',MAX_LEVEL=40,MAX_HEARTS=3,MAX_HINTS=0;
 const COLORS=['#b72e4b','#087e6c','#2866ac','#8052a0','#a75b19'];
-const LABELS=['Snowfall','Twinkling Trees','Toy Workshop','Candy Cane Lane','Winter Wonderland','North Pole Night','Blizzard'];
+const LABELS=['Snowfall','Pine Grove','Workshop','Market Lane','Winter Trails','Village Night','Blizzard'];
 const overlays=['intro','menu','levelPicker','result','help'].map($);
 const saved=(()=>{try{return JSON.parse(localStorage.getItem(STORAGE)||'{}')}catch{return {}}})();
 let progress={unlocked:Math.min(MAX_LEVEL,Math.max(1,saved.unlocked||1)),best:saved.best||{},seen:!!saved.seen,sound:saved.sound!==false,level:Math.min(MAX_LEVEL,Math.max(1,saved.level||1))};

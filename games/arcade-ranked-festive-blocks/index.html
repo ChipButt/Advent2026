@@ -1,24 +1,24 @@
 <!doctype html>
-<html lang="en">
+<html data-ea-season-table="true" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#11191e">
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
-<title>Festive Blocks · Elfington Arcade</title>
+<title>Block Fit · Elfington Arcade</title>
 <link rel="stylesheet" href="../festive-blocks/style.css?v=festive12-2">
-</head>
+<link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"></head>
 <body data-build="festive-blocks-v2">
 <div class="app">
   <header class="hud">
     <span class="roundAsset hudButton backButtonAsset" aria-hidden="true"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/arrowLeft.png" alt=""></span>
-    <div class="titleStack"><span class="titleEdition">RANKED CHALLENGE</span><h1>FESTIVE BLOCKS</h1><strong>PLACE · CLEAR · SCORE</strong></div>
+    <div class="titleStack"><span class="titleEdition">RANKED CHALLENGE</span><h1>BLOCK FIT</h1><strong>PLACE · CLEAR · SCORE</strong></div>
     <button id="menuButton" class="roundAsset hudButton settingsButtonAsset" type="button" aria-label="Settings"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/gear.png" alt=""></button>
   </header>
 
   <main class="gameStage">
     <div class="playFrame">
-      <canvas id="gameCanvas" width="780" height="1300" aria-label="Festive Blocks puzzle board"></canvas>
+      <canvas id="gameCanvas" width="780" height="1300" aria-label="Block Fit puzzle board"></canvas>
       <div id="toast" class="toast" aria-live="polite"></div><button id="arcadeRetry" class="assetAction primaryAction" hidden type="button">Retry placement</button>
     </div>
   </main>
@@ -26,9 +26,9 @@
 
 <div id="settingsSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <section class="panel festivePanel">
-    <img class="panelChristmasMark" src="../assets/gamebox/kenney/2d/Holiday Pack 2016/RTS pack/Retina/RTSobject_15.png" alt="" aria-hidden="true">
+    
     <button id="closeSettings" class="roundAsset closeButton backButtonAsset" type="button" aria-label="Close settings"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/cross.png" alt=""></button>
-    <header class="panelHeading"><span>CHRISTMAS PUZZLE</span><h2 id="settingsTitle">Settings</h2></header>
+    <header class="panelHeading"><span>BLOCK PUZZLE</span><h2 id="settingsTitle">Settings</h2></header>
     <div class="statCard"><span>PLACEMENTS LEFT</span><strong id="settingsHighScore">0</strong></div>
     <button id="soundButton" class="settingButton" type="button"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/audioOn.png" alt=""><span><small>SOUND</small><strong id="soundState">On</strong></span></button>
     <button id="howToButton" class="settingButton" type="button"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/target.png" alt=""><span><small>HELP</small><strong>How to play</strong></span></button>
@@ -38,11 +38,11 @@
 
 <div id="howToSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="howToTitle">
   <section class="panel festivePanel howPanel">
-    <img class="panelChristmasMark" src="../assets/gamebox/kenney/2d/Holiday Pack 2016/RTS pack/Retina/RTSobject_15.png" alt="" aria-hidden="true">
+    
     <button id="closeHowTo" class="roundAsset closeButton backButtonAsset" type="button" aria-label="Close how to play"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/cross.png" alt=""></button>
-    <header class="panelHeading"><span>CHRISTMAS PUZZLE</span><h2 id="howToTitle">How to Play</h2></header>
+    <header class="panelHeading"><span>BLOCK PUZZLE</span><h2 id="howToTitle">How to Play</h2></header>
     <div class="howSteps">
-      <p><b>1.</b><span>Drag one of the three festive pieces onto the 10×10 board.</span></p>
+      <p><b>1.</b><span>Drag one of the three block pieces onto the 10×10 board.</span></p>
       <p><b>2.</b><span>Fill a complete row or column to clear it and score bonus points. Colours do not need to match.</span></p>
       <p><b>3.</b><span>Pieces cannot rotate. When all three are used, a fresh set appears.</span></p>
       <p><b>4.</b><span>The ranked run ends after 60 placements or when no remaining piece fits.</span></p>
@@ -53,7 +53,7 @@
 
 <div id="resultSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
   <section class="panel festivePanel resultPanel">
-    <img class="panelChristmasMark" src="../assets/gamebox/kenney/2d/Holiday Pack 2016/RTS pack/Retina/RTSobject_15.png" alt="" aria-hidden="true">
+    
     <span class="resultKicker">NO MORE MOVES</span>
     <h2 id="resultTitle">Snowed In!</h2>
     <div class="resultStats"><span>SCORE<strong id="resultScore">0</strong></span><span>BEST<strong id="resultBest">0</strong></span></div>
@@ -200,20 +200,15 @@ function buildBackdrop(){
  const wood=c.createLinearGradient(0,0,0,H);wood.addColorStop(0,'#865333');wood.addColorStop(.5,'#4d2b21');wood.addColorStop(1,'#301b18');
  c.fillStyle=wood;c.fillRect(0,0,13,H);c.fillRect(W-13,0,13,H);c.fillRect(0,79,W,8);
  const glow=c.createRadialGradient(195,42,4,195,42,235);glow.addColorStop(0,'rgba(255,196,105,.25)');glow.addColorStop(1,'rgba(255,196,105,0)');c.fillStyle=glow;c.fillRect(0,0,W,240);
- // Evergreen garland: layered needles, red berries, tiny gold lights.
- for(let x=4;x<W;x+=7){
-  const y=76+6*Math.sin(x/39);
-  for(let j=0;j<3;j++){c.save();c.translate(x,y+j*3);c.rotate(Math.sin(x*.23+j)*.9);c.strokeStyle=['#315c3c','#49734a','#759265'][j];c.lineWidth=2;c.beginPath();c.moveTo(-8,-7);c.lineTo(7,8);c.moveTo(-8,7);c.lineTo(7,-8);c.stroke();c.restore();}
- }
- for(let x=15,i=0;x<W;x+=26,i++){const y=77+6*Math.sin(x/39);c.fillStyle=i%2?'#d94c43':'#ffcb71';c.shadowColor=c.fillStyle;c.shadowBlur=i%2?0:9;c.beginPath();c.arc(x,y,2.6,0,Math.PI*2);c.fill();}c.shadowBlur=0;
- // Snow-dusted evergreens along the sides, mostly behind the playing area.
+ // Plain workshop trim; no seasonal garland.
  function tree(x,y,h){c.fillStyle='#3e2821';c.fillRect(x-3,y+h*.73,6,h*.27);for(let i=0;i<4;i++){const top=y+i*h*.16,base=top+h*.40,half=h*(.12+i*.042);c.fillStyle=['#2b664d','#22543f','#194633','#153b30'][i];c.beginPath();c.moveTo(x,top);c.lineTo(x-half,base);c.quadraticCurveTo(x,base-6,x+half,base);c.closePath();c.fill();c.strokeStyle='rgba(222,242,230,.68)';c.lineWidth=2;c.beginPath();c.moveTo(x-half+3,base-2);c.quadraticCurveTo(x-5,base-7,x+half-3,base-2);c.stroke();}}
  tree(20,186,128);tree(371,199,123);tree(17,320,112);tree(374,329,116);
  // Warm wooden shelf beneath the board and behind the piece tray.
  c.fillStyle='#65402c';c.fillRect(0,421,W,9);c.fillStyle='#b17846';c.fillRect(0,421,W,2);
  const bottom=c.createLinearGradient(0,425,0,H);bottom.addColorStop(0,'#573827');bottom.addColorStop(1,'#271c1b');c.fillStyle=bottom;c.fillRect(0,430,W,H-430);
  for(let x=0;x<W;x+=52){c.fillStyle='rgba(0,0,0,.14)';c.fillRect(x,430,2,H-430);}
- function gift(x,y,w,h,color,ribbon){c.fillStyle='rgba(0,0,0,.2)';c.fillRect(x+3,y+4,w,h);c.fillStyle=color;c.fillRect(x,y,w,h);c.fillStyle=ribbon;c.fillRect(x+w*.43,y,w*.14,h);c.fillRect(x,y+h*.36,w,h*.14);c.strokeStyle=ribbon;c.lineWidth=2;c.beginPath();c.moveTo(x+w/2,y);c.bezierCurveTo(x+w*.1,y-14,x+w*.12,y-5,x+w/2,y);c.bezierCurveTo(x+w*.88,y-14,x+w*.9,y-5,x+w/2,y);c.stroke();}
+ function gift(x,y,w,h,color,ribbon){c.fillStyle='rgba(0,0,0,.2)';c.fillRect(x+3,y+4,w,h);c.fillStyle=color;c.fillRect(x,y,w,h);c.fillStyle='#dfcaa0';c.fillRect(x+w*.43,y,w*.14,h);c.fillStyle='#f3e7c7';c.fillRect(x+3,y+6,w*.25,h*.25)}
+
  gift(13,609,31,26,'#af3338','#f3c974');gift(41,620,24,19,'#387450','#e9d49d');gift(337,609,37,29,'#2b6c4f','#e9c165');gift(316,622,24,20,'#9e3038','#f4d289');
 }
 buildBackdrop();

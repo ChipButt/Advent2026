@@ -1,11 +1,11 @@
 <!doctype html>
-<html lang="en">
+<html data-ea-season-table="true" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b2532">
-<meta name="description" content="Santa's Syrup Sort: bottle festive drink syrups in Santa's Christmas workshop. Sort matching flavours and complete as many orders as possible.">
-<title>Santa's Syrup Sort · GameBox</title>
+<meta name="description" content="Syrup Sort: bottle drink syrups in the village bottling workshop. Sort matching flavours and complete as many orders as possible.">
+<title>Syrup Sort · GameBox</title>
 <style>
 :root{color-scheme:dark;--cream:#fff2d5;--gold:#ffda88;--ink:#092631;--pine:#174e50;--mint:#a9dfcf}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -156,7 +156,7 @@ body{background:#091d25}
 /* V3: authored background asset and approved Frost button art. */
 .app.competition .top{display:none}
 .app,.app.competition{padding:7px 8px 9px;gap:7px;background:#101d2a}
-.app.competition .scene,.app.competition .scene[data-room],.scene{background:#1f2837 url("../christmas-potion-sort/bottling-room.svg?v=4") center 38%/cover no-repeat;border:0;box-shadow:0 5px 15px #0007;border-radius:12px}
+.app.competition .scene,.app.competition .scene[data-room],.scene{background:#1f2837 url("../shared/arcade-all-season/bottling-room.svg?v=1") center 38%/cover no-repeat;border:0;box-shadow:0 5px 15px #0007;border-radius:12px}
 .scene:before,.scene:after{display:none}
 .scene-title{display:none}
 .rack{inset:26px 10px 10px}
@@ -206,8 +206,8 @@ body{background:#091d25}
 @media(max-height:600px){.app.competition .stats{grid-template-rows:24px 24px}.app.competition .stats .stat:nth-child(2) b,.app.competition .stats .stat:last-child b{font-size:22px}.app.competition .stats .stat:nth-child(2),.app.competition .stats .stat:last-child{padding:4px 3px}.app.competition .rack{inset:35px 8px 6px}}
 
 /* V4 Christmas bottling workshop — independent artwork, rack and controls. */
-.app.competition .scene,.app.competition .scene[data-room],.scene{background-color:#284b3c;background-image:linear-gradient(#132b2022,#102b2270),url("../christmas-potion-sort/bottling-room.svg?v=4");background-size:cover,cover;background-position:center,center 38%;border:1px solid #b78b5d;box-shadow:0 4px 12px #06131b80;isolation:isolate}
-.app.competition .scene::before,.scene::before{display:block;content:"";position:absolute;inset:0 0 auto;height:40px;z-index:0;pointer-events:none;opacity:.96;background:url("../christmas-potion-sort/bottling-garland.svg?v=4") repeat-x center top/auto 40px}
+.app.competition .scene,.app.competition .scene[data-room],.scene{background-color:#284b3c;background-image:linear-gradient(#132b2022,#102b2270),url("../shared/arcade-all-season/bottling-room.svg?v=1");background-size:cover,cover;background-position:center,center 38%;border:1px solid #b78b5d;box-shadow:0 4px 12px #06131b80;isolation:isolate}
+.app.competition .scene::before,.scene::before{display:block;content:"";position:absolute;inset:0 0 auto;height:40px;z-index:0;pointer-events:none;opacity:.96;background:none}
 .app.competition .scene[data-room="1"]{background-position:center,center 44%}
 .app.competition .scene[data-room="2"]{background-position:center,center 49%}
 .app.competition .scene[data-room="3"]{background-position:center,center 54%}
@@ -234,12 +234,12 @@ body{background:#091d25}
 @media(max-height:340px) and (orientation:landscape){.app.competition .stats{grid-template-rows:22px 22px}}
 </style>
 <link id="elfFrostTheme" rel="stylesheet" href="../../assets/elflympics-ui/frost-w4.css?v=8">
-</head>
+<link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"></head>
 <body class="elf-frost-ui">
-<main class="app" aria-label="Santa's Syrup Sort">
-<header class="top"><a href="../" class="back" aria-label="Back to GameBox"><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/arrowLeft.png" alt=""></a><div class="heading"><h1>SANTA'S <em>SYRUP SORT</em></h1></div><button id="menu" class="menu" type="button" aria-label="Settings"><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/gear.png" alt=""></button></header>
+<main class="app" aria-label="Syrup Sort">
+<header class="top"><a href="../" class="back" aria-label="Back to GameBox"><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/arrowLeft.png" alt=""></a><div class="heading"><h1><em>SYRUP SORT</em></h1></div><button id="menu" class="menu" type="button" aria-label="Settings"><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/gear.png" alt=""></button></header>
 <div class="stats"><div class="stat"><small>LEVEL</small><b id="level">01</b></div><div class="stat"><small>MOVES</small><b id="moves">00</b></div><div class="stat"><small>FILLED</small><b id="filled">0/3</b></div><div class="stat"><small>STARS</small><b id="stars">0</b></div></div>
-<section id="scene" class="scene" aria-label="North Pole festive syrup bottling workshop">
+<section id="scene" class="scene" aria-label="Village syrup bottling workshop">
 <div class="scene-title">THE MAGIC BOTTLING ROOM</div>
 <div class="rack"><div class="bottles" id="bottles" aria-label="Syrup bottles"></div></div><canvas class="pour-canvas" id="pourCanvas" hidden aria-hidden="true"></canvas><div class="tip" id="tip">TAP A BOTTLE, THEN TAP WHERE TO POUR</div>
 </section>
@@ -262,12 +262,12 @@ const COLORS=[
 {id:"pine",name:"Peppermint green",light:"#b0f3ae",color:"#30b97a",dark:"#176f5e"},
 {id:"gold",name:"Gingerbread gold",light:"#fff0a2",color:"#ffd34d",dark:"#b57626"},
 {id:"frost",name:"Blue raspberry",light:"#c1f7ff",color:"#50bcf5",dark:"#236bab"},
-{id:"berry",name:"Candy cane pink",symbol:"P",light:"#ffd2f3",color:"#f371c0",dark:"#a5368f"},
+{id:"berry",name:"Raspberry pink",symbol:"P",light:"#ffd2f3",color:"#f371c0",dark:"#a5368f"},
 {id:"plum",name:"Blackcurrant purple",light:"#ded1ff",color:"#9672ee",dark:"#5d3d9c"},
 {id:"orange",name:"Spiced orange",light:"#ffd3a0",color:"#fb914d",dark:"#aa4327"},
 {id:"mint",name:"Winter mint",light:"#b9ffeb",color:"#50d3c3",dark:"#198781"},
 {id:"cocoa",name:"Hot chocolate",light:"#e9b993",color:"#aa674c",dark:"#613b41"},
-{id:"lime",name:"Festive lime",light:"#e0ff93",color:"#9bde43",dark:"#518833"}
+{id:"lime",name:"Lime",light:"#e0ff93",color:"#9bde43",dark:"#518833"}
 ];
 const copy=b=>b.map(x=>[...x]);
 function topRun(b){if(!b?.length)return 0;let i=b.length-1;while(i>0&&b[i-1]===b[b.length-1])i--;return b.length-i;}
@@ -572,7 +572,7 @@ const $ = id => document.getElementById(id);
 const launch=new URLSearchParams(location.search);
 const demo=false,managed=false;let arcadeReady=window.parent===window,arcadeRanked=false,arcadeSent=false,arcadeTrace=[];
 const comp={seed:demo?1234567:launch.get("elfMode")==="official"?competitionSeed(launch.get("elfRaceDate")||"elflympics-2026"):Math.floor(Math.random()*4294967296),limit:0,potions:0,levels:0,unused:0,totalMoves:0,ended:false,stageFinished:false};
-const rooms=["CHRISTMAS BOTTLING STATION","PEPPERMINT PRESS","FESTIVE CORDIAL ROOM","WINTER DRINKS WORKSHOP","NORTH POLE BOTTLING LINE"];
+const rooms=["VILLAGE BOTTLING STATION","PEPPERMINT PRESS","CORDIAL ROOM","WINTER DRINKS WORKSHOP","ELFINGTON BOTTLING LINE"];
 const allowed=(b,from,to)=>managed?competitionCanPour(b,from,to):canPour(b,from,to);
 const partialBottles=()=>comp.stageFinished?0:board.filter(isSorted).length;
 let sortingElapsed=0,sortingLast=performance.now();function sortingClock(){const now=performance.now();if(!modal&&!comp.ended&&!comp.stageFinished)sortingElapsed+=Math.max(0,now-sortingLast);sortingLast=now;}
