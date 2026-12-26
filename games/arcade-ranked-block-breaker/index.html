@@ -9,7 +9,12 @@
 <meta http-equiv="Expires" content="0">
 <title>Block Breaker · Elfington Arcade</title>
 <link rel="stylesheet" href="../block-breaker/style-christmas-v2.css?v=14">
-<style>.hud{display:none!important}.app{grid-template-rows:minmax(0,1fr)!important}.hud>a,#menuButton,#closeHowTo,#playAgainButton,.resultPanel .homeAction{visibility:hidden!important}.resultPanel .homeAction,#playAgainButton{display:none!important}</style><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-batch2.css?v=2"><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=unified2"><script defer src="../shared/arcade-gesture-coach.js?v=unified2"></script></head>
+<style>.hud{display:none!important}.app{grid-template-rows:minmax(0,1fr)!important}.hud>a,#menuButton,#closeHowTo,#playAgainButton,.resultPanel .homeAction{visibility:hidden!important}.resultPanel .homeAction,#playAgainButton{display:none!important}</style><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-batch2.css?v=2"><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=unified2"><script defer src="../shared/arcade-gesture-coach.js?v=unified2"></script><style>
+@media(hover:none) and (orientation:portrait),(pointer:coarse) and (orientation:portrait){
+ html[data-ea-unified-controls=true] .gameStage{align-items:start!important;place-items:start center!important;padding:5px 8px calc(var(--ea-pad-size) + var(--ea-touch-bottom) + 8px)!important}
+ html[data-ea-unified-controls=true] .playFrame{align-self:start!important;height:auto!important;width:min(390px,calc(100vw - 16px),calc((100dvh - var(--ea-pad-size) - var(--ea-touch-bottom) - 13px)*.6))!important;max-height:none!important}
+}
+</style></head>
 <body data-build="arcade-progressive-v1">
 <div class="app">
   <header class="hud">
@@ -65,7 +70,7 @@
       <span><img src="../shared/arcade-all-season/crystal-blue.svg" alt="">Multiball</span>
       <span><img src="../shared/arcade-all-season/crystal-green.svg" alt="">Wide</span>
       <span><img src="../shared/arcade-all-season/crystal-blue.svg" alt="">Slow</span>
-      <span><img src="../shared/arcade-all-season/crystal-yellow.svg" alt="">Speed ×2</span>
+      <span><img src="../shared/arcade-all-season/crystal-yellow.svg" alt="">2× points (+22% speed)</span>
       <span><img src="../shared/arcade-all-season/crystal-red.svg" alt="">Life</span>
       <span><img src="../shared/arcade-all-season/crystal-orange.svg" alt="">Fireball</span>
       <span><img src="../shared/arcade-all-season/crystal-blue.svg" alt="">Laser</span>

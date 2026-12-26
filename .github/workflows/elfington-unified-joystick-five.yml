@@ -30,6 +30,8 @@ jobs:
           ARCADE_AUDIT_VIEW: "${{ matrix.view }}"
           ARCADE_AUDIT_GAMES: "${{ matrix.games }}"
           ARCADE_HELP_AUDIT: "${{ matrix.view == 'desktop' && '1' || '0' }}"
+      - if: matrix.view == 'phone'
+        run: node tests/arcade/ranked-block-progression.mjs && node tests/arcade/block-stage-proof.mjs
   native-input:
     runs-on: ubuntu-latest
     timeout-minutes: 20

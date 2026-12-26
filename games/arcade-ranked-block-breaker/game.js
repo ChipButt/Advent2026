@@ -54,7 +54,7 @@ const POWER={
   multi:{label:'MULTIBALL',pickup:'baublesBlue',icon:null},
   wide:{label:'WIDE PADDLE',pickup:'giftGreen',icon:'larger'},
   slow:{label:'SLOW BALL',pickup:'baubleIce',icon:'smaller'},
-  boost:{label:'SPEED x2',pickup:'giftYellow',icon:'fast'},
+  boost:{label:'2× POINTS · +22% SPEED',pickup:'giftYellow',icon:'fast'},
   life:{label:'EXTRA LIFE',pickup:'giftRed',icon:'plus'},
   fire:{label:'FIREBALL',pickup:'giftOrange',icon:'power'},
   laser:{label:'LASER',pickup:'giftBlue',icon:'snowShot'},
@@ -759,7 +759,7 @@ function drawOverlayText(now){
   if(state==='levelClear'&&now<levelTransitionAt){
     const t=clamp(1-(levelTransitionAt-now)/1300,0,1);ctx.save();ctx.globalAlpha=reducedMotion?1:Math.min(1,t*7);ctx.textAlign='center';
     roundRectPath(ctx,45,338,W-90,78,14);ctx.fillStyle='#09283d';ctx.fill();ctx.strokeStyle='#b7ecf9';ctx.lineWidth=1.5;ctx.stroke();
-    ctx.fillStyle='#ffe1a0';ctx.font='700 23px Fredoka,sans-serif';ctx.fillText('LEVEL CLEAR!',W/2,365);ctx.fillStyle='#e3f7ff';ctx.font='600 12px Fredoka,sans-serif';ctx.fillText('DAY '+(levelIndex+1)+' COMPLETE',W/2,391);
+    ctx.fillStyle='#ffe1a0';ctx.font='700 23px Fredoka,sans-serif';ctx.fillText('LEVEL CLEAR!',W/2,365);ctx.fillStyle='#e3f7ff';ctx.font='600 12px Fredoka,sans-serif';ctx.fillText('STAGE '+(levelIndex+1)+' COMPLETE',W/2,391);
     if(!reducedMotion){for(let i=0;i<14;i++){const a=i*Math.PI*2/14,r=40+t*110;ctx.globalAlpha=(1-t)*.8;ctx.fillStyle=i%2?'#d9f7ff':'#ffe1a0';ctx.beginPath();ctx.arc(W/2+Math.cos(a)*r,377+Math.sin(a)*r,2,0,Math.PI*2);ctx.fill();}}ctx.restore();return;
   }
   if(message&&now<messageUntil){
