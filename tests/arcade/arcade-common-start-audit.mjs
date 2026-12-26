@@ -70,7 +70,7 @@ try{
   console.log('TACTILE_ART',tag,id,JSON.stringify(art.map(({kind,w,h,curve})=>({kind,w,h,curve}))));
  }
  let heldGeometry=null;const nativeGeometry=()=>f.evaluate(()=>{const nodes=[...document.querySelectorAll('canvas,#board,#grid,.board, .game-board, .playfield, .stage, .puzzle-board')].map(el=>{const r=el.getBoundingClientRect(),c=getComputedStyle(el);return {tag:el.tagName,id:el.id,cls:typeof el.className==='string'?el.className.slice(0,80):'',w:Math.round(r.width),h:Math.round(r.height),x:Math.round(r.x),y:Math.round(r.y),visible:c.visibility!=='hidden'&&c.display!=='none'&&r.width>0&&r.height>0}}).filter(r=>r.visible).sort((a,b)=>b.w*b.h-a.w*a.h).slice(0,3);return{w:innerWidth,h:innerHeight,overflow:document.documentElement.scrollWidth>innerWidth+2,nodes}});
- const earlyHelp=tag==='DESKTOP'&&process.env.ARCADE_HELP_AUDIT==='1'&&(id==='christmas-dash'||id==='christmas-village-hunt');if(!earlyHelp){await p.waitForTimeout(250);await capture("Gameplay");}
+ const earlyHelp=tag==='DESKTOP'&&process.env.ARCADE_HELP_AUDIT==='1'&&(id==='christmas-dash'||id==='christmas-village-hunt');if(!earlyHelp){heldGeometry=await nativeGeometry();await p.waitForTimeout(250);await capture("Gameplay");if(id==="christmas-dash"&&!(await p.locator("#arcadeGameFrame:not([hidden])").count()))frames[frames.length-1].label="Run complete";}
 
  if(process.env.ARCADE_HELP_AUDIT==='1'&&tag==='DESKTOP'){
    const help=p.locator('#arcadeGameHelp');await help.waitFor({state:'visible',timeout:10000});await p.waitForFunction(()=>{const b=document.querySelector('#arcadeGameHelp');return b&&!b.hidden&&!b.disabled},{},{timeout:10000});
