@@ -657,3 +657,5 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 .arcade-controls-guide-actions button{min-height:47px;padding:10px 22px;background:#e4cf91;color:#122e2a;border:1px solid #f1e2b7;border-radius:5px;font:850 15px/1.1 system-ui;cursor:pointer}
 .arcade-controls-guide-actions #arcadeLeaveGuide{background:transparent;color:#e8eee0;border:1px solid #a5b3a960}
 @media(hover:none),(pointer:coarse){#arcadeGameHelp{display:none!important}}
+
+#arcadeGameDialog:has(#arcadeGameHelp:not([hidden])) .arcade-game-head{grid-template-columns:minmax(0,1fr) auto auto auto!important}#arcadeGameDialog[data-ea-premium=true]:has(#arcadeGameFrame:not([hidden])) #arcadeGameHelp{position:static!important;pointer-events:auto!important;min-height:44px!important;line-height:1!important;padding:0 10px!important;background:#13252d80!important;border:1px solid #ffffff60!important;color:#fffaf0!important;z-index:25!important}#arcadeGameDialog[data-ea-premium=true]:has(#arcadeGameHelp:not([hidden])) .arcade-game-wallet{right:auto!important}
