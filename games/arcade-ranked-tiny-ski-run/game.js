@@ -1242,4 +1242,7 @@ function vibrate(pattern){if(navigator.vibrate)navigator.vibrate(pattern)}
 
 addEventListener('pagehide',()=>{input.left=input.right=false;input.analog=0;input.pointerId=null});
 parent.postMessage({type:'elf-arcade-ready',game:'tiny-ski-run'},'*');
+
+/* Parent-owned controls guide: freeze active simulation without resetting run. */
+let eaHelpOwned=false;window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;if(crashing&&!gameOver)return false;eaHelpOwned=(running&&!paused&&!gameOver&&!crashing);if(eaHelpOwned){openPause();}return true;}if(eaHelpOwned){eaHelpOwned=false;resume();}return true;};
 })();

@@ -1012,4 +1012,7 @@ if(rankedMoves.length===24)parent.postMessage({type:'elf-arcade-replay',trace:{m
     await d.say("You have 24 moves. Complete your challenge for 1,000 bonus points, and keep matching to build your score.",$("missionProgress"));
   });
 
+
+/* Parent-owned controls guide: freeze active simulation without resetting run. */
+window.elfArcadeHelpPause=on=>{if(on&&mode==='busy')return false;return true;};
 })();

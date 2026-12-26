@@ -256,4 +256,7 @@ $('pauseButton').addEventListener('click',pauseGame);
 $('soundButton').addEventListener('click',()=>{sound=!sound;$('soundButton').textContent=sound?'SOUND ON':'SOUND OFF';});
 refreshHud();setOverlay('intro');requestAnimationFrame(frame);
 $('start').disabled=true;parent.postMessage({type:'elf-arcade-ready'},'*');
+
+/* Parent-owned controls guide: freeze active simulation without resetting run. */
+let eaHelpOwned=false;window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(started&&!paused&&!reported&&game.status!=='over');if(eaHelpOwned){pauseGame();accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;pauseGame();last=performance.now();accumulator=0;}return true;};
 })();

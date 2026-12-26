@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id),canvas=$('puzzleCanvas'),stage=$('puzzleStage'),post=m=>parent.postMessage(m,'*');
 let puzzle=null,challenge=null,trace=[],running=false,finished=false,started=0,sound=true,ready=false,raf=0;
 const format=ms=>{const d=Math.max(0,Math.floor(ms/100));return String(Math.floor(d/600)).padStart(2,'0')+':'+String(Math.floor(d/10)%60).padStart(2,'0')+'.'+d%10;};
-function tick(){if(running)$('raceTime').textContent=format(performance.now()-started);raf=requestAnimationFrame(tick);}
+function tick(){if(running&&!eaHelpPaused)$('raceTime').textContent=format(performance.now()-started);raf=requestAnimationFrame(tick);}
 function setInput(on){canvas.style.pointerEvents=on?'auto':'none';$('recallPieces').disabled=!on;}
 async function load(c){
  if(!c||c.version!==2||c.art_version!=="arcade-year-round-v1"||c.grid!==6||typeof c.seed!=='string'||!Array.isArray(c.tokens)||c.tokens.length!==36||!window.ElfArcadeJigsawCatalog.some(x=>x.id===c.picture&&x.difficulty==='medium'))return;
@@ -28,4 +28,7 @@ window.addEventListener('message',e=>{if(e.source!==parent||e.data?.type!=='elf-
 document.addEventListener('selectstart',e=>e.preventDefault());document.addEventListener('contextmenu',e=>e.preventDefault());
 window.addEventListener('pagehide',e=>{if(e.persisted)return;cancelAnimationFrame(raf);puzzle?.destroy();});
 tick();post({type:'elf-arcade-ready'});
+
+/* Authoritative ranked guide pause: freeze visual timer and accept server elapsed on resume. */
+var eaHelpPaused=false;window.elfArcadeHelpPause=(on,receipt)=>{if(on){if(!running)return false;eaHelpPaused=true;setInput(false);return true;}if(eaHelpPaused){if(Number.isFinite(receipt?.effective_elapsed_ms))started=performance.now()-receipt.effective_elapsed_ms;eaHelpPaused=false;if(running)setInput(true);}return true;};
 })();

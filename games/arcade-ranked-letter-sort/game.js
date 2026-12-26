@@ -431,7 +431,7 @@
     if(result&&result.personal_best!=null)ui.best.textContent=numberLabel(result.personal_best);
   }
   function updateTimer(now){
-    if(state.screen==='game'&&state.duration>0){
+    if(!eaHelpPaused&&state.screen==='game'&&state.duration>0){
       const remaining=Math.max(0,deadline-now),ratio=Math.min(1,remaining/state.duration);
       ui.timer.style.width=Math.max(0,ratio*100)+'%';
       ui.timer.classList.toggle('danger',ratio<.28);
@@ -462,4 +462,7 @@
   renderStats();setBusy(true);animationFrame=requestAnimationFrame(drawWorld);timerFrame=requestAnimationFrame(updateTimer);
   window.addEventListener('pagehide',e=>{if(e.persisted)return;cancelAnimationFrame(animationFrame);cancelAnimationFrame(timerFrame);stage.destroy();});
   post({type:'elf-arcade-ready'});
+
+/* Authoritative ranked guide pause: freeze visual timer and accept server elapsed on resume. */
+var eaHelpPaused=false;window.elfArcadeHelpPause=(on,receipt)=>{if(on){if(pending||!initialized)return false;eaHelpPaused=true;setBusy(true);return true;}if(eaHelpPaused){if(receipt?.state){seq=Number(receipt.seq)||seq;applyState(receipt.state,receipt.server_now,null);}eaHelpPaused=false;setBusy(false);}return true;};
 })();

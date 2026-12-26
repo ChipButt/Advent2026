@@ -234,7 +234,7 @@ body{background:#091d25}
 @media(max-height:340px) and (orientation:landscape){.app.competition .stats{grid-template-rows:22px 22px}}
 </style>
 <link id="elfFrostTheme" rel="stylesheet" href="../../assets/elflympics-ui/frost-w4.css?v=8">
-<link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"></head>
+<link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"><script src="../shared/arcade-auto-start.js?v=ranked-help1"></script></head>
 <body class="elf-frost-ui">
 <main class="app" aria-label="Syrup Sort">
 <header class="top"><a href="../" class="back" aria-label="Back to GameBox"><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/arrowLeft.png" alt=""></a><div class="heading"><h1><em>SYRUP SORT</em></h1></div><button id="menu" class="menu" type="button" aria-label="Settings"><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/gear.png" alt=""></button></header>
@@ -575,7 +575,7 @@ const comp={seed:demo?1234567:launch.get("elfMode")==="official"?competitionSeed
 const rooms=["VILLAGE BOTTLING STATION","PEPPERMINT PRESS","CORDIAL ROOM","WINTER DRINKS WORKSHOP","ELFINGTON BOTTLING LINE"];
 const allowed=(b,from,to)=>managed?competitionCanPour(b,from,to):canPour(b,from,to);
 const partialBottles=()=>comp.stageFinished?0:board.filter(isSorted).length;
-let sortingElapsed=0,sortingLast=performance.now();function sortingClock(){const now=performance.now();if(!modal&&!comp.ended&&!comp.stageFinished)sortingElapsed+=Math.max(0,now-sortingLast);sortingLast=now;}
+let sortingElapsed=0,sortingLast=performance.now();function sortingClock(){const now=performance.now();if(!eaHelpPaused&&!modal&&!comp.ended&&!comp.stageFinished)sortingElapsed+=Math.max(0,now-sortingLast);sortingLast=now;}
 const currentScore=()=>{const base=competitionScore(comp.potions,comp.levels,comp.unused,partialBottles());return Math.max(0,Math.round(base*100*(.8+.2*180000/(180000+sortingElapsed))/(1+.03*hintsUsed)));};
 function scoringDetails(){
  const bottles=comp.potions+partialBottles();
@@ -747,5 +747,8 @@ if(!arcadeReady){
 }
 document.querySelector(".back").addEventListener("click",e=>{if(window.parent!==window)e.preventDefault();});
 
+
+/* Authoritative ranked guide pause: freeze visual timer and accept server elapsed on resume. */
+var eaHelpPaused=false;window.elfArcadeHelpPause=(on,receipt)=>{if(on){if(busy)return false;eaHelpPaused=true;return true;}if(eaHelpPaused){if(Number.isFinite(receipt?.effective_elapsed_ms))sortingElapsed=receipt.effective_elapsed_ms;sortingLast=performance.now();eaHelpPaused=false;}return true;};
 </script>
 </body></html>

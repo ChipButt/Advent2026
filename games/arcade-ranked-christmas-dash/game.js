@@ -456,5 +456,8 @@ async function boot(){
     startBtn.textContent='GRAPHICS UNAVAILABLE';
   }
 }
+
+/* Parent-owned controls guide: freeze active simulation without resetting run. */
+let eaHelpOwned=false;window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(currentRun.status==='running');if(eaHelpOwned){record('duckUp');pause();}return true;}if(eaHelpOwned){eaHelpOwned=false;resume();}return true;};
 boot();
 

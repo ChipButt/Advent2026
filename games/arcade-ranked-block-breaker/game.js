@@ -793,7 +793,7 @@ function submit(){if(submitted)return;submitted=true;parent.postMessage({type:'e
 let renderedAt=-Infinity;
 function loop(now){
   const raw=lastTime?Math.min(.15,(now-lastTime)/1000):0;lastTime=now;
-  if(started&&!submitted){accumulator+=raw;while(accumulator>=1/60&&!submitted){accumulator-=1/60;
+  if(started&&!submitted&&!eaHelpPaused){accumulator+=raw;while(accumulator>=1/60&&!submitted){accumulator-=1/60;
     simMs=tick*1000/60;
     const x=pendingX,launch=pendingLaunch&&balls.some(b=>b.stuck)?1:0;
     if(x>=0||mask!==lastMask||launch){actions.push([tick,x,mask,launch]);lastMask=mask;}
@@ -829,4 +829,7 @@ start.addEventListener('click',()=>{if(!challenge||!assetsReady||started)return;
 newRun();requestAnimationFrame(loop);
 loadAssets().then(()=>{assetsReady=true;enable()}).catch(()=>{assetsReady=false;});
 parent.postMessage({type:'elf-arcade-ready',game:'block-breaker'},'*');
+
+/* Parent-owned controls guide: freeze active simulation without resetting run. */
+var eaHelpPaused=false;window.elfArcadeHelpPause=on=>{eaHelpPaused=!!on;mask=0;pendingX=-1;pendingLaunch=0;pointerId=null;lastPointerX=null;accumulator=0;lastTime=performance.now();return true;};
 })();

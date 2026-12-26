@@ -640,3 +640,20 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 @media(hover:hover) and (pointer:fine){#arcadeGameDialog[open]{width:100dvw!important;max-width:none!important;height:100dvh!important;max-height:none!important;inset:0!important;margin:0!important;border:0!important;border-radius:0!important}#arcadeGameDialog[open] #arcadeGameFrame{width:100%!important;max-width:none!important;min-height:0!important}}
 
 @media(min-width:800px) and (min-height:700px){#arcadeHub[data-screen=detail] .arcade-start-v3{gap:0 clamp(40px,5vw,80px)!important;padding:clamp(32px,4vw,68px)!important}#arcadeHub[data-screen=detail] .arcade-start-help{grid-template-columns:minmax(142px,36%) 1fr;gap:26px!important}#arcadeHub[data-screen=detail] .arcade-start-help p{font-size:clamp(21px,2vw,27px)!important}#arcadeHub[data-screen=detail] .arcade-start-controls{font-size:18px!important}#arcadeHub[data-screen=detail] .arcade-start-kicker,#arcadeHub[data-screen=detail] .arcade-start-controls small{font-size:14px!important}#arcadeHub[data-screen=detail] .arcade-start-score-title>svg{height:25px!important}#arcadeHub[data-screen=detail] .arcade-start-score-row{min-height:47px;font-size:21px}#arcadeHub[data-screen=detail] .arcade-start-score-row svg{height:21px!important}#arcadeHub[data-screen=detail] .arcade-start-score-rows{gap:8px}#arcadeHub[data-screen=detail] .arcade-start-personal{font-size:15px}#arcadeHub[data-screen=detail] .arcade-start-rewards strong{font-size:18px}#arcadeHub[data-screen=detail] .arcade-start-rewards small{font-size:16px}#arcadeHub[data-screen=detail] .arcade-start-actions{display:flex!important;justify-content:center!important;align-items:center!important}#arcadeHub[data-screen=detail] .arcade-start-actions .arcade-action{width:min(320px,45vw)!important;font-size:19px!important}}
+
+/* Controls guide is a true opaque in-game pause layer, not another app screen. */
+#arcadeGameHelp[hidden]{display:none!important}#arcadeGameHelp{min-height:40px;padding:7px 12px;border:1px solid #b4c4b99a;border-radius:5px;background:#14282898;color:#f1f3dc;font-weight:800;cursor:pointer}
+#arcadeGameDialog[data-ea-premium=true] #arcadeGameHelp{position:absolute;right:82px;top:9px;z-index:25}
+#arcadeGameDialog[data-ea-premium=true]:has(#arcadeGameHelp:not([hidden])) .arcade-game-wallet{right:171px!important}
+#arcadeControlsGuide{position:absolute;z-index:100;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 36%,#243f3c,#0a171c 67%);color:#e9ece0;padding:24px;box-sizing:border-box;pointer-events:auto}
+#arcadeControlsGuide article{width:min(92vw,640px);max-height:95%;overflow:auto;text-align:center;padding:30px clamp(18px,4vw,40px);box-sizing:border-box;border:1px solid #8ba29c66;border-radius:10px;background:transparent;box-shadow:inset 0 0 36px #09191b70}
+#arcadeControlsGuide h2{margin:14px 0 25px}#arcadeControlsGuide h2 svg{height:clamp(21px,4vw,40px);max-width:100%;width:auto}
+#arcadeControlsGuide .arcade-controls-state svg{height:16px;color:#dac78d}
+#arcadeControlsGuide h3{margin:20px 0 7px;color:#c7dbba;font:800 13px/1.3 system-ui;letter-spacing:.13em;text-transform:uppercase}
+#arcadeControlsGuide p{margin:5px 0 9px;font:600 18px/1.45 system-ui;color:#eef2de}
+#arcadeControlsGuide .arcade-controls-keys{color:#f0daa0;font-weight:750}
+#arcadeHelpStatus{min-height:45px;margin:20px 0 0!important;font-size:13px!important;color:#c5d6d2!important}
+.arcade-controls-guide-actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin:10px auto 0}
+.arcade-controls-guide-actions button{min-height:47px;padding:10px 22px;background:#e4cf91;color:#122e2a;border:1px solid #f1e2b7;border-radius:5px;font:850 15px/1.1 system-ui;cursor:pointer}
+.arcade-controls-guide-actions #arcadeLeaveGuide{background:transparent;color:#e8eee0;border:1px solid #a5b3a960}
+@media(hover:none),(pointer:coarse){#arcadeGameHelp{display:none!important}}

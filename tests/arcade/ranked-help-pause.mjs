@@ -1,0 +1,72 @@
+import {PGlite} from '@electric-sql/pglite';import fs from 'node:fs';import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';import {createReplayHandler} from '../../supabase/functions/arcade-verify-replay/handler.mjs';
+const db=new PGlite();await db.waitReady;
+const files=['tests/sql/elfington-ammo-setup.sql',...fs.readdirSync('supabase/migrations').filter(f=>f.endsWith('.sql')&&!f.includes('performance_ticket_policy')&&!f.includes('ranked_pause')&&!f.includes('score_ticket_policy_v3')).sort().map(f=>'supabase/migrations/'+f)];
+for(const f of files)await db.exec(fs.readFileSync(f,'utf8').replace(/^\\set.*$/gm,''));
+await db.exec(fs.readFileSync('tests/sql/elfington-arcade-uncapped-policy.sql','utf8').replace(/^\\set.*$/gm,''));
+const actor='00000000-0000-0000-0000-000000000015',session='10000000-0000-0000-0000-000000000015';
+const one=async(sql,params=[])=>{const {rows}=await db.query(sql,params);assert(rows.length===1,sql);return Object.values(rows[0])[0]};
+const before=await one("select balance from elf_admin_private.snowball_wallets where player_id=$1", [actor]);assert.equal(before,24);
+await db.exec(fs.readFileSync('supabase/migrations/20261225234600_elfington_performance_ticket_policy_v2.sql','utf8'));
+if(process.env.SCORE_V3)await db.exec(fs.readFileSync('supabase/migrations/20261226010300_elfington_score_ticket_policy_v3.sql','utf8'));
+await db.exec(fs.readFileSync('supabase/migrations/20261226235959_elfington_arcade_ranked_pause.sql','utf8'));
+assert.equal(await one("select balance from elf_admin_private.snowball_wallets where player_id=$1",[actor]),before);
+const old=await one("select public.elf_arcade_finish(attempt_id,trace) from public.test_arcade_uncapped");assert.equal(old.tickets_awarded,2);assert.equal(old.reward_policy.version,'flat-v1');
+const catalog=await one('select public.elf_arcade_catalog()');assert.equal(catalog.games.length,28);assert(catalog.games.every(g=>g.ranked&&g.reward_policy?.version===(process.env.SCORE_V3?'score-v3':'performance-v2')));assert.equal(catalog.daily_caps.tickets,null);assert.equal(catalog.daily_caps.snowballs,10);fs.writeFileSync('catalog-policy-fixture.json',JSON.stringify(catalog.games.map(g=>({id:g.id,label:g.label,reward_policy:g.reward_policy})),null,2));
+assert.equal(await one("select has_function_privilege('authenticated','public.elf_arcade_commit_replay(uuid,uuid,uuid,jsonb,int,int)','EXECUTE')"),false);
+assert.equal(await one("select has_function_privilege('anon','elf_arcade_private.performance_units(jsonb,int,int,int,boolean)','EXECUTE')"),false);
+assert.equal(await one("select has_function_privilege('authenticated','elf_arcade_private.earned_performance(elf_arcade_private.attempts,int,jsonb,boolean)','EXECUTE')"),false);
+
+assert.equal(catalog.pause_supported,true);
+assert.deepEqual(catalog.pause_policy,{version:'ranked-pause-v1',max_cycles:3,max_total_ms:90000});
+for(const role of ['anon','authenticated','service_role'])assert.equal(await one("select has_table_privilege($1,'elf_arcade_private.attempt_pauses','SELECT')",[role]),false);
+const pause=(id,key)=>one('select public.elf_arcade_pause($1,$2)',[id,key]);
+const resume=(id,key)=>one('select public.elf_arcade_unpause($1,$2)',[id,key]);
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function start(game,seconds=30){
+ await db.query("update elf_arcade_private.attempts set started_at=least(started_at,clock_timestamp()-interval '3 hours') where player_id=$1 and status<>'active'",[actor]);
+ const req=randomUUID(), a=await one('select public.elf_arcade_start($1,$2)',[game,req]);
+ await db.query("update elf_arcade_private.attempts set started_at=clock_timestamp()-make_interval(secs=>$2) where id=$1",[a.attempt_id,seconds]);return {...a,req};
+}
+let a=await start('mahjong'),id=a.attempt_id,k=randomUUID(),trace=await one('select public.test_arcade_mahjong($1::jsonb)',[JSON.stringify(a.challenge)]);
+let p=await pause(id,k);console.log('PAUSE',p);assert(p.paused);assert.equal(p.pause_seq,1);
+await wait(100);let p2=await pause(id,k);assert.equal(p2.effective_elapsed_ms,p.effective_elapsed_ms);
+let s=await one('select public.elf_arcade_start($1,$2)',['mahjong',a.req]);assert(s.paused);assert.equal(s.challenge,null);
+let f=await one('select public.elf_arcade_finish($1,$2::jsonb)',[id,JSON.stringify(trace)]);assert.equal(f.status,'paused');
+assert.equal(await one('select count(*)::int from elf_arcade_private.receipts where attempt_id=$1',[id]),0);
+await db.query("select set_config('request.jwt.claim.sub','00000000-0000-0000-0000-000000000002',false),set_config('request.jwt.claim.session_id','10000000-0000-0000-0000-000000000002',false)");
+await assert.rejects(()=>resume(id,k));
+await db.query("select set_config('request.jwt.claim.sub',$1,false),set_config('request.jwt.claim.session_id',$2,false)",[actor,session]);
+let other=randomUUID();await db.query("insert into auth.sessions values($1,$2,now()+interval '1 day')",[other,actor]);await db.query("select set_config('request.jwt.claim.session_id',$1,false)",[other]);await assert.rejects(()=>resume(id,k));await db.query("select set_config('request.jwt.claim.session_id',$1,false)",[session]);
+let r=await resume(id,k);console.log('RESUME',r);assert(!r.paused);assert.equal(r.effective_elapsed_ms,p.effective_elapsed_ms);
+await wait(50);let r2=await resume(id,k);assert(r2.effective_elapsed_ms>r.effective_elapsed_ms);assert.equal(r2.pause_seq,1);assert(!(await pause(id,k)).paused);
+let k2=randomUUID();assert((await pause(id,k2)).paused);assert((await resume(id,k)).paused);assert(!(await resume(id,k2)).paused);
+let k3=randomUUID();assert((await pause(id,k3)).paused);assert(!(await resume(id,k3)).paused);await assert.rejects(()=>pause(id,randomUUID()),/limit/);
+f=await one('select public.elf_arcade_finish($1,$2::jsonb)',[id,JSON.stringify(trace)]);assert.equal(f.status,'finished');assert.equal(f.score,await one('select elf_arcade_private.active_ms_between(id,started_at,completed_at) from elf_arcade_private.attempts where id=$1',[id]));assert.deepEqual(await one('select public.elf_arcade_finish($1,$2::jsonb)',[id,JSON.stringify(trace)]),f);console.log('MAHJONG',f.score,f.tickets_awarded);
+a=await start('mahjong',110);id=a.attempt_id;k=randomUUID();await pause(id,k);await db.query("update elf_arcade_private.attempt_pauses set started_at=clock_timestamp()-interval '91 seconds' where attempt_id=$1",[id]);assert.equal((await resume(id,k)).status,'expired');assert.equal(await one('select count(*)::int from elf_arcade_private.receipts where attempt_id=$1',[id]),0);
+a=await start('mahjong',60);id=a.attempt_id;k=randomUUID();await pause(id,k);await db.query("update elf_arcade_private.attempts set expires_at=clock_timestamp()-interval '1 second' where id=$1",[id]);assert.equal((await resume(id,k)).status,'expired');
+a=await start('santa-letter-sort',35);id=a.attempt_id;
+const action=(body,key=randomUUID())=>one('select public.elf_arcade_action($1,$2,$3::jsonb)',[id,key,JSON.stringify(body)]);
+let beginKey=randomUUID(),letter=await action({type:'begin'},beginKey);console.log('LETTER',JSON.stringify(letter));k=randomUUID();p=await pause(id,k);let blocked=await action({type:'begin'},beginKey);assert.equal(blocked.status,'paused');assert(!('state' in blocked));const oldResume=await one('select public.elf_arcade_resume($1)',[id]);assert.equal(oldResume.status,'paused');assert(!('state' in oldResume));
+await db.query("update elf_arcade_private.attempt_pauses set started_at=started_at-interval '20 seconds' where attempt_id=$1",[id]);await db.query("update elf_arcade_private.action_state set last_action_at=last_action_at-interval '20 seconds',secret=jsonb_set(secret,'{issued_ms}',to_jsonb((secret->>'issued_ms')::bigint-20000)) where attempt_id=$1",[id]);
+const issued=await one("select (secret->>'issued_ms')::bigint from elf_arcade_private.action_state where attempt_id=$1",[id]);
+r=await resume(id,k);const shifted=await one("select (secret->>'issued_ms')::bigint from elf_arcade_private.action_state where attempt_id=$1",[id]);console.log('LETTER RESUMED',r,issued,shifted);assert(Number(shifted)-Number(issued)>=20000);assert.equal(Number(shifted)-Number(issued),Number(await one('select floor(extract(epoch from resumed_at)*1000)::bigint-floor(extract(epoch from started_at)*1000)::bigint from elf_arcade_private.attempt_pauses where attempt_id=$1',[id])));await resume(id,k);assert.equal(await one("select (secret->>'issued_ms')::bigint from elf_arcade_private.action_state where attempt_id=$1",[id]),shifted);
+await wait(250);let l2=await action({type:'sort',zone:r.state.letter.zone});console.log('SORT',l2);assert.equal(l2.state.correct,1);assert(await one('select reward_active_ms from elf_arcade_private.action_state where attempt_id=$1',[id])<5000);
+await one('select public.elf_arcade_abandon($1)',[id]);
+
+const golden=JSON.parse(fs.readFileSync('tests/arcade/replay-parent-goldens.json','utf8')).find(x=>x.verified.version==='christmas-dash-replay-v1');
+a=await start('christmas-dash',15);id=a.attempt_id;await db.query("update elf_arcade_private.attempts set challenge=jsonb_set(challenge,'{seed}',to_jsonb($2::bigint)) where id=$1",[id,golden.seed]);
+const prepare=()=>one('select public.elf_arcade_prepare_replay($1)',[id]);
+let t=await prepare();assert.equal(t.status,'active');k=randomUUID();await pause(id,k);await db.query("update elf_arcade_private.attempt_pauses set started_at=started_at-interval '10 seconds' where attempt_id=$1",[id]);
+assert.equal((await prepare()).status,'paused');
+const commit=()=>one('select public.elf_arcade_commit_replay($1,$2,$3,$4::jsonb,$5,$6)',[id,actor,session,JSON.stringify({...golden.trace,reward_ticks:golden.verified.ticks}),golden.verified.score,golden.verified.ticks]);
+assert.equal((await commit()).status,'paused');await resume(id,k);await assert.rejects(commit,/Verification unavailable/);
+const env=key=>({SUPABASE_URL:'https://fixture.supabase.co',SUPABASE_ANON_KEY:'fixture-anon',SUPABASE_SERVICE_ROLE_KEY:'fixture-service',ARCADE_ALLOWED_ORIGINS:'https://fixture.test'}[key]);
+const handler=createReplayHandler({env,fetchImpl:async(url,options)=>{const fn=url.split('/').pop(),a=JSON.parse(options.body);
+try{if(fn==='elf_arcade_prepare_replay')return Response.json(await one('select public.elf_arcade_prepare_replay($1)',[a.p_attempt_id]));
+if(fn==='elf_arcade_commit_replay')return Response.json(await one('select public.elf_arcade_commit_replay($1,$2,$3,$4::jsonb,$5,$6)',[a.p_attempt_id,a.p_actor,a.p_session,JSON.stringify(a.p_trace),a.p_score,a.p_ticks]));throw Error(fn)}catch(err){return Response.json({error:err.message},{status:400})}}});
+const submit=()=>handler(new Request('https://fixture.test/replay',{method:'POST',headers:{Origin:'https://fixture.test',Authorization:'Bearer fixture-owner','content-type':'application/json'},body:JSON.stringify({attempt_id:id,trace:golden.trace})}));
+let response=await submit();assert.equal(response.status,422,await response.clone().text());
+await db.query("update elf_arcade_private.attempts set started_at=clock_timestamp()-interval '133 seconds',last_verify_at=null where id=$1",[id]);
+response=await submit();assert.equal(response.status,200,await response.clone().text());let receipt=await response.json();assert.equal(receipt.status,'finished');assert.equal(receipt.score,golden.verified.score);assert.equal(await one('select count(*)::int from elf_arcade_private.receipts where attempt_id=$1',[id]),1);assert.deepEqual(await (await submit()).json(),receipt);console.log('REPLAY',receipt.score,receipt.tickets_awarded,receipt.reward_policy.version);
+console.log('PASS pause regression');await db.close()
+

@@ -464,4 +464,7 @@ makeBoard(1);mode='ready';openSheet('startSheet'); // Preview an actual board be
 requestAnimationFrame(frame);
 
 document.getElementById('startBtn').disabled=true;parent.postMessage({type:'elf-arcade-ready'},'*');
+
+/* Parent-owned controls guide: freeze active simulation without resetting run. */
+let eaHelpOwned=false;window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(mode==='playing');if(eaHelpOwned){pointerActive=false;pause();accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;resume();accumulator=0;}return true;};
 })();

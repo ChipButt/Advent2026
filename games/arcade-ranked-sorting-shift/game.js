@@ -691,4 +691,7 @@ function animate(now){
 }
 game.start(1);layoutBins();menu("home");document.getElementById("primaryButton").disabled=true;requestAnimationFrame(animate);
 parent.postMessage({type:'elf-arcade-ready'},'*');
+
+/* Parent-owned controls guide: freeze active simulation without resetting run. */
+let eaHelpOwned=false;window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(screen==="game");if(eaHelpOwned){stop();accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;game.resume();screen='game';ui.overlay.hidden=true;last=performance.now();accumulator=0;}return true;};
 })();

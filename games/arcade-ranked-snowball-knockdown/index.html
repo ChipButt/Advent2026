@@ -89,4 +89,7 @@ window.addEventListener("message",e=>{if(e.origin!==location.origin)return;const
 document.addEventListener("keydown",e=>{if(e.key!=="Escape")return;if(!$("localHelp").hidden)closeLocalHelp();else if(!$("settings").hidden)$("settingsClose").click();else if(!helpOpen)$("pause").click()});
 hud();requestAnimationFrame(step);
 $("playBtn").disabled=true;parent.postMessage({type:"elf-arcade-ready"},"*");
+
+/* Parent-owned controls guide: freeze active simulation without resetting run. */
+let eaHelpOwned=false;window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(started&&!paused&&!complete);if(eaHelpOwned){pauseGame();}return true;}if(eaHelpOwned){eaHelpOwned=false;resumeGame();}return true;};
 </script></body></html>

@@ -558,16 +558,19 @@ if(managed)document.addEventListener("visibilitychange",()=>{
 });
 function tick(now){
  if(managed&&raceStarted&&!reported&&now-lastFrame>=22){
-   const paused=document.hidden||overlays.some(el=>el.classList.contains('show'));
+   const paused=eaHelpPaused||document.hidden||overlays.some(el=>el.classList.contains('show'));
    if(lastClock!==null&&!paused)elapsed+=Math.max(0,now-lastClock);
    lastClock=document.hidden?null:now;updateRaceHud();
    if(!paused&&advanceAt&&now>=advanceAt){raceIndex++;loadRaceBoard();}
  }
- if(!document.hidden&&(dirty||animation||particles.length||(highlightBad&&now<shakeUntil))&&now-lastFrame>=22){lastFrame=now;dirty=false;draw(now);}
+ if(!eaHelpPaused&&!document.hidden&&(dirty||animation||particles.length||(highlightBad&&now<shakeUntil))&&now-lastFrame>=22){lastFrame=now;dirty=false;draw(now);}
  requestAnimationFrame(tick);
 }
 requestAnimationFrame(tick);
 
+
+/* Authoritative ranked guide pause: freeze visual timer and accept server elapsed on resume. */
+var eaHelpPaused=false,eaHelpAt=0;window.elfArcadeHelpPause=(on,receipt)=>{if(on){if(reported||animation)return false;eaHelpPaused=true;eaHelpAt=performance.now();return true;}if(eaHelpPaused){const now=performance.now();if(advanceAt)advanceAt+=now-eaHelpAt;if(Number.isFinite(receipt?.effective_elapsed_ms))elapsed=receipt.effective_elapsed_ms;lastClock=now;eaHelpPaused=false;dirty=true;}return true;};
 </script>
 </body>
 </html>

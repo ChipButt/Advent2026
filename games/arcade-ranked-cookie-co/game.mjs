@@ -87,7 +87,7 @@ import {createCookieFX} from '../north-pole-pizzeria/cookie-fx.mjs?v=1';
   for(const k of keys){const b=document.createElement("button");b.type="button";b.className="ingredientBtn";b.dataset.ingredient=k;b.setAttribute("aria-pressed",String(selected===k));b.classList.toggle("selected",selected===k);
    b.innerHTML=`<span class="foodIcon">${previewIcon(k)}</span><span>${names[k]}</span>`;b.onclick=()=>{if(!canAct())return;selected=k;audio.play('select',{volume:.14});for(const el of $("ingredients").children){el.classList.toggle("selected",el.dataset.ingredient===k);el.setAttribute("aria-pressed",String(el.dataset.ingredient===k));}draw();hint();};$("ingredients").append(b);}
  }
- function canAct(){return running&&!done&&!menu.open&&performance.now()<deadline}
+ function canAct(){return running&&!done&&!menu.open&&menuPausedAt===null&&performance.now()<deadline}
  function hint(){
   const cov=coverage(order,cookie),sprinkle=stage==="decorate"&&selected==="sprinkles";
   $("readoutName").textContent=stage==="cut"?"SHAPE":stage==="oven"?"STATUS":stage==="frost"?"CORRECT ICING":sprinkle?"SPRINKLES":"SWEETS";
@@ -271,4 +271,7 @@ import {createCookieFX} from '../north-pole-pizzeria/cookie-fx.mjs?v=1';
  refreshTicket();refresh();requestAnimationFrame(tick);
 
  parent.postMessage({type:'elf-arcade-ready'},'*');
+
+/* Parent-owned controls guide: freeze active simulation without resetting run. */
+let eaHelpOwned=false;window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(running&&!done&&menuPausedAt===null);if(eaHelpOwned){if(stroke)endStroke({pointerId:stroke.id});pressedBake=null;menuPausedAt=performance.now();}return true;}if(eaHelpOwned){eaHelpOwned=false;releaseMenuClock();}return true;};
 })();

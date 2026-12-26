@@ -1242,4 +1242,7 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  await d.say("If an enemy reaches the workshop, you lose parcels. They carry over between levels.",livesHud);
  await d.say("Three waves clear a track. There are 30 seconds to prepare a new track and 20 seconds between waves. Complete three tracks or defend until all parcels are lost.",waveHud);
 });
+
+/* Parent-owned controls guide: freeze active simulation without resetting run. */
+let eaHelpOwned=false;window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(!paused&&!gameEnded&&!startOverlay.classList.contains('show'));if(eaHelpOwned){openPause();accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;closePauseSheet();accumulator=0;}return true;};
 })();

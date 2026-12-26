@@ -177,6 +177,17 @@ function pine(g,x,y,s,t){
   }
 }
 let backdrop=null,backdropTheme=-1;
+/* Match the exact cached native winter biome outside the portrait
+   collision area. Mirroring at each boundary makes the panorama continuous;
+   this is scenery only, not a second simulation or wider hit region. */
+let panorama=null,panoramaTheme=-1;
+function syncPanorama(index){
+ if(!matchMedia("(hover:hover) and (pointer:fine)").matches||!backdrop||panoramaTheme===index)return;
+ if(!panorama){panorama=document.createElement("canvas");panorama.id="arcadeLandscape";panorama.setAttribute("aria-hidden","true");panorama.width=W*5;panorama.height=VIEW_H;canvas.before(panorama)}
+ const g=panorama.getContext("2d");g.imageSmoothingEnabled=false;g.clearRect(0,0,panorama.width,panorama.height);
+ for(let n=0;n<5;n++){g.save();g.translate(n*W+(n%2?W:0),0);g.scale(n%2?-1:1,1);g.drawImage(backdrop,0,0,W,VIEW_H,0,0,W,VIEW_H);g.restore()}
+ panoramaTheme=index;
+}
 function background(){
   if(!ready){ctx.fillStyle="#cbe4ee";ctx.fillRect(0,0,W,H);return;}
   const index=Math.floor((game.wave-1)/3)%THEMES.length,t=THEMES[index];
@@ -204,7 +215,7 @@ function background(){
     drawIceLine(g);
     for(let x=8;x<W;x+=28){g.fillStyle=t.light;g.fillRect(x,ICE_LINE_Y+11,3,3);}
   }
-  ctx.drawImage(backdrop,0,0);
+  syncPanorama(index);ctx.drawImage(backdrop,0,0);
   for(let i=0;i<26;i++){
     const y=(i*71+game.time*(11+i%5*4))%H,x=(i*113+game.time*(3+i%3))%W;
     ctx.fillStyle=i%4===0?"rgba(255,255,255,.65)":"rgba(255,255,255,.35)";
@@ -704,4 +715,7 @@ function frame(now){
  draw();requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);parent.postMessage({type:'elf-arcade-ready',game:'santa-invaders'},'*');
+
+/* Parent-owned controls guide: freeze active simulation without resetting run. */
+let eaHelpOwned=false;window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(game.state==="playing"||game.state==="between");if(eaHelpOwned){pause();accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;resume();accumulator=0;}return true;};
 })();

@@ -500,6 +500,9 @@ function begin(c){challenge=c;run=createSnowRun(c.seed,{harvest:(actor,removed,x
  state=fresh();helpers=[];generateSnow();cam.x=state.player.x*T;cam.y=state.player.y*T;resize();buildShop();updateHud();requestAnimationFrame(frame);
  addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='snow-shoveller'||challenge||c?.version!=='snow-shoveller-replay-v1'||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff||c.tick_hz!==HZ||c.max_ticks!==MAX_TICKS)return;begin(c);});
  parent.postMessage({type:'elf-arcade-ready'},'*');
+
+/* Parent-owned controls guide: freeze active simulation without resetting run. */
+let eaHelpOwned=false;window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(running&&!finished);if(eaHelpOwned){keys={};touch=null;pendingUpgrade=null;open('menu');accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;keys={};touch=null;close('menu');accumulator=0;}return true;};
 })();
 </script>
 <div class="ea-native-key-legend" aria-label="Keyboard controls">WASD / arrows move · Click upgrades</div></body>

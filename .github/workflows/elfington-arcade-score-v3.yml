@@ -1,0 +1,26 @@
+name: Elfington Arcade private score policy V3 proof
+on:
+  push:
+    branches: ['candidate/elfington-ticket-score-v3-*']
+permissions:
+  contents: read
+jobs:
+  score-policy:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --package-lock=false @electric-sql/pglite@0.6.4
+      - run: node tests/arcade/performance-ticket-policy-v2.mjs
+      - run: node tests/arcade/score-ticket-policy-v3.mjs
+      - run: node tests/arcade/replay-dispatch.mjs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: synthetic-score-policy-proof
+          path: |
+            score-catalog-policy-fixture.json
+            score-replay-results.json
+            score-stack-results.json
+            score-word-results.json

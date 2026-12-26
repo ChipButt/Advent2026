@@ -1658,4 +1658,7 @@ async function boot(){
   releaseVillageRenderer();
  }
 }
+
+/* Parent-owned controls guide: freeze active simulation without resetting run. */
+let eaHelpOwned=false;window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;if(!['running','paused','menu','over'].includes(state.mode))return false;eaHelpOwned=(state.mode==='running');if(eaHelpOwned){keys.clear();joyX=joyY=0;joyPointer=null;lookPointer=null;clearSprintInput();pause();}return true;}if(eaHelpOwned){eaHelpOwned=false;resume();}return true;};
 boot();

@@ -235,7 +235,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#244467 0%,#112744 40%,#09192f
 #localDemoCaption{margin:0;text-align:center;min-height:38px}
 @media(max-height:420px){.app{gap:4px;padding:3px}.hudCell{padding:0}.action{min-height:34px}}
 </style>
-<link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"></head>
+<link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"><script src="../shared/arcade-auto-start.js?v=ranked-help1"></script></head>
 <body>
 <div class="app">
   <header class="topbar">
@@ -461,7 +461,7 @@ function notify(message){
 }
 function record(){state.history.push(state.values.slice());if(state.history.length>80)state.history.shift();}
 function startClock(){if(!state.started){state.started=true;state.startedAt=Date.now();}}
-function refreshClock(){if(state&&state.started&&!state.won&&!state.finished&&state.startedAt){state.seconds=Math.max(state.seconds,(Date.now()-state.startedAt)/1000);}}
+function refreshClock(){if(!eaHelpPaused&&state&&state.started&&!state.won&&!state.finished&&state.startedAt){state.seconds=Math.max(state.seconds,(Date.now()-state.startedAt)/1000);}}
 function updateEdge(index,newValue){
  if(!state||state.won||!Number.isInteger(index)||index<0||index>=state.values.length)return;
  if(newValue>0&&state.graph.edges[index].cross.some(function(i){return state.values[i]>0;})){notify('Ice tracks cannot cross.');return;}
@@ -624,6 +624,9 @@ var arcadeInitialized=false;window.addEventListener('message',function(e){var m=
 window.parent.postMessage({type:'elf-arcade-ready'},'*');
 
 if(typeof ResizeObserver!=='undefined'){var resizeObserver=new ResizeObserver(function(){if(!state)return;var next=measureLayout();if(!layout||Math.abs(next.w-layout.w)>.5||Math.abs(next.h-layout.h)>.5){if(dragStart){layoutPending=true;return;}render();}});resizeObserver.observe(board);}
+
+/* Authoritative ranked guide pause: freeze visual timer and accept server elapsed on resume. */
+var eaHelpPaused=false;window.elfArcadeHelpPause=(on,receipt)=>{if(on){if(!state||state.finished||state.won||dragStart)return false;refreshClock();eaHelpPaused=true;return true;}if(eaHelpPaused){if(state&&state.started&&Number.isFinite(receipt?.effective_elapsed_ms)){state.seconds=receipt.effective_elapsed_ms/1000;state.startedAt=Date.now()-receipt.effective_elapsed_ms;}eaHelpPaused=false;}return true;};
 })();
 </script>
 </body>

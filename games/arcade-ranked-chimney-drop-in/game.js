@@ -589,4 +589,7 @@ function animate(nowMs){
 }
 hud();menu("home");requestAnimationFrame(animate);
 parent.postMessage({type:'elf-arcade-ready'},'*');
+
+/* Parent-owned controls guide: freeze active simulation without resetting run. */
+let eaHelpOwned=false;window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(mode==="play");if(eaHelpOwned){pause();accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;game.resume();mode='play';UI.overlay.hidden=true;last=performance.now();accumulator=0;focusControls();}return true;};
 })();
