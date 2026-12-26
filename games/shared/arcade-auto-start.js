@@ -8,10 +8,10 @@ addEventListener("message",e=>{const m=e.data,d=m?.display_policy;if(e.source!==
 /* Ranked game help bridge. Only the actual parent can hold or resume the
  * native simulation. The opaque child never sees attempt credentials. */
 (()=>{"use strict";if(new URLSearchParams(location.search).get("arcade")!=="ranked"||window.parent===window)return;
-let holdToken=null;
+let holdToken=null;const hidePause=document.createElement("style");hidePause.textContent=`html[data-ea-parent-help] :is(#pauseOverlay,#pauseSheet,#menuSheet,#settingsSheet,#overlay,#paused){visibility:hidden!important}`+(new URLSearchParams(location.search).get("arcadeGame")==="snow-shoveller"?`html[data-ea-parent-help] #menu{visibility:hidden!important}`:"")+``;document.documentElement.append(hidePause);
 window.addEventListener("message",e=>{const m=e.data;if(e.source!==parent||!m||!/^elf-arcade-help-(pause|resume)$/.test(m.type)||typeof m.token!=="string"||!/^[0-9a-f-]{36}$/i.test(m.token))return;
 const phase=m.type.slice("elf-arcade-help-".length);let ok=false;
-try{if(phase==="pause"){if(holdToken===m.token)ok=true;else if(!holdToken&&typeof window.elfArcadeHelpPause==="function"){ok=window.elfArcadeHelpPause(true,null,{previouslyFocused:m.previouslyFocused===true})===true;if(ok)holdToken=m.token}}else if(holdToken===m.token){ok=window.elfArcadeHelpPause(false,m.receipt||null)===true;if(ok)holdToken=null}else if(!holdToken)ok=true;}catch(_){ok=false}
+try{if(phase==="pause"){if(holdToken===m.token)ok=true;else if(!holdToken&&typeof window.elfArcadeHelpPause==="function"){ok=window.elfArcadeHelpPause(true,null,{previouslyFocused:m.previouslyFocused===true})===true;if(ok){holdToken=m.token;document.documentElement.dataset.eaParentHelp="true"}}}else if(holdToken===m.token){ok=window.elfArcadeHelpPause(false,m.receipt||null)===true;if(ok){holdToken=null;delete document.documentElement.dataset.eaParentHelp}}else if(!holdToken)ok=true;}catch(_){ok=false}
 parent.postMessage({type:"elf-arcade-help-state",token:m.token,phase,ok},"*")});
 })();
 /* The player's single branded Start Game tap already authorised the
