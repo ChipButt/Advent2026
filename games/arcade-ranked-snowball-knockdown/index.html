@@ -92,4 +92,4 @@ $("playBtn").disabled=true;parent.postMessage({type:"elf-arcade-ready"},"*");
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
 let eaHelpOwned=false;window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(started&&!paused&&!complete);if(eaHelpOwned){pauseGame();}return true;}if(eaHelpOwned){eaHelpOwned=false;resumeGame();}return true;};
-</script></body></html>
+</script><style>.hud{top:9px!important;background:none!important;border:0!important;box-shadow:none!important}.hud .stat{background:none!important;border:0!important;box-shadow:none!important}.hud .stat small{color:#ebf5ec!important;text-shadow:0 1px 2px #091d31,0 0 3px #091d31!important}.hud .stat strong,.hud .stat:nth-child(2) strong{color:#fff4d1!important;text-shadow:0 1px 2px #091d31,0 0 4px #091d31!important}</style></body></html>

@@ -67,7 +67,7 @@ try{
 
  if(process.env.ARCADE_HELP_AUDIT==='1'&&tag==='DESKTOP'){
    const help=p.locator('#arcadeGameHelp');await help.waitFor({state:'visible',timeout:10000});await p.waitForFunction(()=>{const b=document.querySelector('#arcadeGameHelp');return b&&!b.hidden&&!b.disabled},{},{timeout:10000});
-   const beforeCalls=pauseCalls.length;await help.click({timeout:12000});await p.locator('#arcadeControlsGuide').waitFor({state:'visible',timeout:10000});await p.locator('#arcadeResumeGame').waitFor({timeout:26000});
+   const bounds=await p.evaluate(()=>{const h=document.querySelector('#arcadeGameHelp'),r=h.getBoundingClientRect(),at=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {x:r.x,y:r.y,w:r.width,h:r.height,owns:h.contains(at),hit:at?.id||at?.tagName}});assert.ok(bounds.owns,id+' Help hit target blocked: '+JSON.stringify(bounds));const beforeCalls=pauseCalls.length;await help.click({timeout:12000});await p.locator('#arcadeControlsGuide').waitFor({state:'visible',timeout:10000});await p.locator('#arcadeResumeGame').waitFor({timeout:26000});
    assert.equal(await p.evaluate(()=>{const el=document.getElementById('arcadeGameFrame');return !!el&&el.inert&&getComputedStyle(el).visibility==='hidden'}),true,id+' game visible under help');
    const measure=()=>f.evaluate(()=>Object.fromEntries(['score','raceTime','raceClock','raceScore','time','timer','timeLabel','finalScore','scoreValue','scoreHud','distance','distanceHud','lives','wave','moveLabel','steps'].map(id=>[id,document.getElementById(id)?.textContent??null])));
    const pausedSnapshot=await measure();await p.waitForTimeout(1250);assert.deepEqual(await measure(),pausedSnapshot,id+' score or time changed while Guide open');
