@@ -1138,8 +1138,9 @@ function render(){
   ctx.restore();
 }
 
+window.elfArcadeJoystickInput=(dir,x)=>{input.pointerId=null;input.left=input.right=false;input.analog=running&&!paused&&!crashing&&!gameOver&&dir?x:0;};
 canvas.addEventListener('pointerdown',e=>{
-  if(!running||paused||crashing||gameOver)return;
+  if(window.elfArcadeJoystickActive?.()||!running||paused||crashing||gameOver)return;
   const r=canvas.getBoundingClientRect();
   input.pointerId=e.pointerId;
   input.startX=e.clientX-r.left;

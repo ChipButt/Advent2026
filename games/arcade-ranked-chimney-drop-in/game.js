@@ -380,7 +380,8 @@ function steerButton(button,dir){
 }
 steerButton($("moveLeft"),"left");steerButton($("moveRight"),"right");
 function screenPoint(e){const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*360/r.width,y:(e.clientY-r.top)*viewH/r.height};}
-canvas.addEventListener("pointerdown",e=>{
+window.elfArcadeJoystickInput=dir=>{activeTouch=null;dragStart=null;game.setTarget(null);game.input.left=mode==="play"&&dir==="left";game.input.right=mode==="play"&&dir==="right";};
+canvas.addEventListener("pointerdown",e=>{if(window.elfArcadeJoystickActive?.())return;
  if(mode!=="play"||activeTouch!==null||(e.pointerType==="mouse"&&e.button!==0))return;
  const p=screenPoint(e);focusControls();activeTouch=e.pointerId;
  dragStart={pointerX:p.x,santaX:game.x,relative:e.pointerType==="mouse"};

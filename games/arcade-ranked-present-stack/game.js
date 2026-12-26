@@ -226,6 +226,7 @@ function frame(now){
  }
  updateFX(dt);draw(anim);requestAnimationFrame(frame);
 }
+window.elfArcadeJoystickInput=dir=>{input.left=started&&!paused&&dir==='left';input.right=started&&!paused&&dir==='right';};
 for(const btn of document.querySelectorAll('[data-hold]')){
  const key=btn.dataset.hold;
  function down(e){e.preventDefault();if(!started||paused)return;btn.classList.add('held');if(key==='jump')input.jump=true;else input[key]=true;try{btn.setPointerCapture(e.pointerId);}catch(_){}}
