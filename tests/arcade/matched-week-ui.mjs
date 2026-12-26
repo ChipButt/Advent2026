@@ -4,7 +4,7 @@ const extract=(a,b)=>{let i=h.indexOf(a),j=h.indexOf(b,i);assert(i>=0&&j>i);retu
 const C={console,Promise,Date,JSON,Number, catalog:{ranked_period:{policy:'matched-week-v1',week_start:'old'}},ctx:{world:true},owner:'a',epoch:1,screen:'detail',current:'potion',board:null,boardPage:0,boardBusy:false,boardError:'',boardRequestSeq:0,detailScores:{state:'idle'},fetching:null,lastFetch:0,startPilot:true,ranked:()=>true,get:()=>({id:'potion'}),visible:()=>true,hub:()=>({childElementCount:1}),render(){},construction(){},restorePending(){},setStatus(){}};
 let calls=[];C.ctx.rpc=(name,args)=>new Promise(resolve=>calls.push({name,args,resolve}));
 vm.createContext(C);
-vm.runInContext(extract('function matchedWeek()','function startScoreboard(')+extract('async function refresh(force=false)','function setStatus(')+extract('async function openBoard()','const UUID=')+extract('const replayInt=','function replayChallenge')+extract('function replayReceipt(','async function finishReplay('),C);
+vm.runInContext(extract('function matchedWeek()','function startScoreboard(')+extract('async function refresh(force=false)','function setStatus(')+extract('async function openBoard()','const UUID=')+extract('const replayInt=','function replayChallenge')+extract('function replayReceipt(','async function finishReplay(')+extract('function receiptLevel(','function renderReceipt('),C);
 const call=(name)=>calls.splice(calls.findIndex(x=>x.name===name),1)[0];
 const flush=()=>new Promise(r=>setImmediate(r));
 C.loadDetailScores({id:'potion'});const oldDetail=call('elf_arcade_leaderboard');let refresh=C.refresh(true);call('elf_arcade_catalog').resolve({open:true,ranked_period:{policy:'matched-week-v1',week_start:'new'}});await refresh;
@@ -22,8 +22,10 @@ console.log('PASS same-week index change clears old-board responses; no cross-in
 
 C.screen='detail';C.catalog={open:true,ranked_period:{policy:'matched-week-v1',week_start:'later'},games:[{id:'potion',ranked_level_policy:'fixed-level-v1',ranked_level_type:'level',ranked_next_level:2,ranked_completed_levels:[1],ranked_level_options:[{number:1,max_points:20},{number:2,max_points:25},{number:3,max_points:30},{number:4,max_points:35},{number:5,max_points:40}]}]};
 C.get=id=>C.catalog.games.find(x=>x.id===id);C.readReservation=()=>null;C.esc=String;C.pixelText=String;
-const g=C.get('potion');assert.equal(C.chosenLevel(g),2);assert.match(C.levelSelector(g),/Level 5 · 40 max pts/);
+const g=C.get('potion');assert.equal(C.chosenLevel(g),2);assert.match(C.levelSelector(g),/Level 5 · max 40/);
 C.loadDetailScores(g);let staleLevel=call('elf_arcade_level_leaderboard');assert.equal(staleLevel.args.p_level,2);
 vm.runInContext("levelChoice={owner:'a',id:'potion',value:5};detailScores={state:'idle'}",C);C.loadDetailScores(g);const newLevel=call('elf_arcade_level_leaderboard');assert.equal(newLevel.args.p_level,5);newLevel.resolve({ranking_policy:'fixed-level-v1',level:5,rows:[{score:40}]});await flush();staleLevel.resolve({ranking_policy:'fixed-level-v1',level:2,rows:[{score:25}]});await flush();assert.equal(C.detailScores.value.rows[0].score,40);
 const pin=C.startReservation({game:'potion',request:'fixture',level:5});let request=call('elf_arcade_start_level');assert.equal(request.args.p_level,5);request.resolve({attempt_id:'fixture',challenge:{ranked_level:5}});assert.equal((await pin).challenge.ranked_level,5);
 console.log('PASS level selector shows actual max, selected level RPC pinned, stale selected-level score response ignored.');
+
+const fixedRec={session:{challenge:{ranked_level:5}}},fixedReceipt={status:'finished',reward_policy:{ranked_policy:'fixed-level-v1',ranked_level:5,level_type:'level'}};assert(C.receiptLevelMatches(fixedRec,fixedReceipt));assert(!C.receiptLevelMatches(fixedRec,{...fixedReceipt,reward_policy:{...fixedReceipt.reward_policy,ranked_level:1}}));assert.equal(C.receiptLevel(fixedRec,fixedReceipt),5);console.log('PASS authoritative selected level receipt; mismatched level fails closed.');
