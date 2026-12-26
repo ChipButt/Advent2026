@@ -16,3 +16,6 @@ assert(C.replayReceipt(record,receipt));assert(!C.replayReceipt(record,{...recei
 assert(h.includes('const receipt=await ctx.replay(record.session.attempt_id,record.trace,record.owner)'));
 assert(h.includes('Object.keys(d).sort().join(",")!==(Object.hasOwn(d,"game")?"game,trace,type":"trace,type")'));
 console.log('PASS weekly old response ignored after refresh, new scores accepted, authoritative integer receipt shape/attempt binding preserved.');
+C.catalog={open:true,ranked_period:{policy:'matched-week-v1',week_start:'newer'},games:[{id:'potion',ranked_next_index:2}]};
+let pending=C.openBoard(),previous=call('elf_arcade_leaderboard');refresh=C.refresh(true);call('elf_arcade_catalog').resolve({open:true,ranked_period:{policy:'matched-week-v1',week_start:'newer'},games:[{id:'potion',ranked_next_index:3}]});await refresh;let current=call('elf_arcade_leaderboard');current.resolve({week_start:'newer',challenge_index:2,next_challenge_index:3,rows:[{score:18}]});await flush();previous.resolve({week_start:'newer',challenge_index:1,next_challenge_index:2,rows:[{score:999}]});await pending;assert.equal(C.board.challenge_index,2);assert.equal(C.board.rows[0].score,18);
+console.log('PASS same-week index change clears old-board responses; no cross-index scores visible.');
