@@ -704,7 +704,7 @@ spawnWave();openPanel('ready');load();
 let previous=0;
 function frame(now){
  const dt=previous?Math.min(.15,(now-previous)/1000):0;previous=now;
- if(started&&!submitted){accumulator+=dt;while(accumulator>=1/60&&!submitted){accumulator-=1/60;
+ if(started&&!submitted&&(game.state==='playing'||game.state==='between')){accumulator+=dt;while(accumulator>=1/60&&!submitted&&(game.state==='playing'||game.state==='between')){accumulator-=1/60;
   const x=pendingX;pendingX=-1;const effectiveMask=mask|(pendingFireTap?4:0);if(pendingFireTap)window.elfGestureCoach?.record('fire');pendingFireTap=false;if(x>=0||effectiveMask!==lastMask){actions.push([tick,x,effectiveMask]);lastMask=effectiveMask;}
   held.left=!!(effectiveMask&1);held.right=!!(effectiveMask&2);held.fire=!!(effectiveMask&4);
   if(x>=0&&game.state==='playing')player.x=clamp(x/10,25,W-25);
@@ -717,5 +717,5 @@ function frame(now){
 requestAnimationFrame(frame);parent.postMessage({type:'elf-arcade-ready',game:'santa-invaders'},'*');
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
-let eaHelpOwned=false;window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(game.state==="playing"||game.state==="between");if(eaHelpOwned){pause();accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;resume();accumulator=0;}return true;};
+let eaHelpOwned=false;window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(game.state==="playing"||game.state==="between");if(eaHelpOwned){mask=0;pendingX=-1;pendingFireTap=false;drag=null;pause();accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;resume();accumulator=0;}return true;};
 })();
