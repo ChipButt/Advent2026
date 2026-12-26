@@ -22,7 +22,7 @@ setMode(mode);
 if(coarse){
  root.dataset.eaUnifiedControls="true";
  let prime=game==="santa-invaders"?document.getElementById("fire"):game==="christmas-dash"?document.querySelector(".jumpControl"):game==="christmas-village-hunt"?document.getElementById("jumpBtn"):game==="present-stack"?document.querySelector('[data-hold=jump]'):null;
- if(game==="block-breaker"){prime=document.createElement("button");prime.type="button";prime.id="eaLaunchBall";prime.textContent="LAUNCH";prime.setAttribute("aria-label","Launch the ball");prime.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();window.elfArcadeLaunchBall?.()});document.body.append(prime)}
+ if(game==="block-breaker"){prime=document.createElement("button");prime.type="button";prime.id="eaLaunchBall";prime.textContent="GO";prime.setAttribute("aria-label","GO: launch the ball");prime.addEventListener("pointerdown",e=>{e.preventDefault();e.stopPropagation();window.elfArcadeLaunchBall?.()});document.body.append(prime)}
  if(game==="present-stack"&&prime){prime.classList.add('ea-unified-action');}
  if(game==="block-breaker"&&prime){prime.classList.add('ea-unified-action');}
  const second=game==="christmas-dash"?document.querySelector(".duckControl"):game==="christmas-village-hunt"?document.getElementById("runBtn"):null;

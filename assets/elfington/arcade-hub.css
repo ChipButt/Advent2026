@@ -810,3 +810,40 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
  #arcadeHub[data-screen=detail] .arcade-start-v3:has(.arcade-extra-page) .arcade-start-actions{grid-column:2!important;grid-row:3!important;padding:3px 0!important}
  #arcadeHub[data-screen=detail] .arcade-start-v3:has(.arcade-extra-page) .arcade-extra-guide h3{display:none!important}
 }
+
+/* One consistent CRT font, matching crystal glyphs, and a centered ticket reward. */
+#arcadeHub[data-screen=detail] .arcade-start-rewards{flex-direction:column!important;gap:3px!important;padding:5px 0!important}
+#arcadeHub[data-screen=detail] .arcade-start-rewards>img{width:clamp(36px,10vw,72px)!important;height:auto!important;max-height:38px!important}
+#arcadeHub[data-screen=detail] .arcade-start-rewards>div{width:100%;text-align:center}
+#arcadeHub[data-screen=detail] .arcade-start-rewards strong{text-align:center}
+#arcadeHub[data-screen=detail] .arcade-start-help.arcade-extra-page{padding:3px 0 9px!important;align-self:start!important}
+#arcadeHub[data-screen=detail] .arcade-extra-guide :is(h3,p,.arcade-guide-item strong,.arcade-guide-item small,.arcade-guide-crystal b){font-family:"Elfington Pixel",monospace!important;font-weight:400!important}
+#arcadeHub[data-screen=detail] .arcade-extra-guide p{font-size:14px!important;line-height:1.1!important}
+.arcade-guide-item strong{font-size:14px!important;line-height:1.1!important}
+.arcade-guide-item small{font-size:12px!important;line-height:1.05!important}
+.arcade-guide-crystal b{font-size:13px!important;line-height:1!important}
+#arcadeGameDialog[data-ea-game="block-breaker"] :is(.arcade-game-head,.arcade-game-head *,.arcade-result-card,.arcade-result-card *,#arcadeControlsGuide,#arcadeControlsGuide *){font-family:"Elfington Pixel",ui-monospace,monospace!important;font-weight:400!important}
+@media(max-width:799px) and (max-height:790px){
+ #arcadeHub[data-screen=detail] .arcade-start-rewards{gap:2px!important;padding:3px 0!important}
+ #arcadeHub[data-screen=detail] .arcade-start-rewards>img{height:20px!important;width:32px!important}
+ #arcadeHub[data-screen=detail] .arcade-extra-guide p{font-size:12px!important;line-height:1.08!important}
+ .arcade-guide-item strong{font-size:12px!important}
+ .arcade-guide-item small{font-size:11px!important}
+}
+@media(max-height:650px){
+ #arcadeHub[data-screen=detail] .arcade-start-rewards{gap:1px!important;padding:2px 0!important}
+ #arcadeHub[data-screen=detail] .arcade-start-rewards>img{height:16px!important;width:29px!important}
+ #arcadeHub[data-screen=detail] .arcade-extra-guide p{font-size:11px!important}
+ .arcade-guide-item strong{font-size:11px!important}
+ .arcade-guide-item small{font-size:10px!important}
+ .arcade-guide-crystal b{font-size:11px!important}
+}
+@media(min-width:800px) and (min-height:651px){
+ .arcade-guide-item strong{font-size:18px!important}
+ .arcade-guide-item small{font-size:15px!important}
+ #arcadeHub[data-screen=detail] .arcade-extra-guide p{font-size:16px!important}
+}
+@media(min-width:800px) and (max-height:500px){
+ #arcadeHub[data-screen=detail] .arcade-start-rewards{gap:1px!important;padding:2px 0!important}
+ #arcadeHub[data-screen=detail] .arcade-start-help.arcade-extra-page{padding:1px 0 6px!important}
+}
