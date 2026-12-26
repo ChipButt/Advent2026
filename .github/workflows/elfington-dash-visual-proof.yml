@@ -1,0 +1,20 @@
+name: Elfington exact V4 desktop Dash actual gameplay capture
+on:
+  push:
+    branches: ["candidate/elfington-v4-desktop-dash-proof-20261226"]
+jobs:
+  native-capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: npm install --no-save --no-package-lock playwright acorn three@0.166.1
+      - run: npx playwright install --with-deps chromium
+      - run: node -e "require('./build-player-runtime.cjs').prepare()"
+      - run: node tests/arcade/arcade-common-start-audit.mjs
+        env:
+          ARCADE_AUDIT_VIEW: desktop
+          ARCADE_AUDIT_GAMES: christmas-dash
+          ARCADE_DASH_VISUAL: "1"
