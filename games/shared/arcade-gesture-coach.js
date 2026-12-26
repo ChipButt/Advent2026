@@ -25,7 +25,7 @@ if(coarse){
  const second=game==="christmas-dash"?document.querySelector(".duckControl"):game==="christmas-village-hunt"?document.getElementById("runBtn"):null;
  const tertiary=game==="christmas-village-hunt"?document.getElementById("interactBtn"):null;
  for(const [el,slot] of [[prime,0],[second,1],[tertiary,2]])if(el){el.style.setProperty("position","fixed","important");el.style.setProperty("right",slot===2?"calc(var(--ea-touch-right) + var(--ea-action-size) + 12px)":"var(--ea-touch-right)","important");el.style.setProperty("bottom",slot===1?"calc(var(--ea-touch-bottom) + var(--ea-action-size) + 12px)":"var(--ea-touch-bottom)","important");el.style.setProperty("left","auto","important");el.style.setProperty("top","auto","important");}
- if(game==="christmas-village-hunt"){document.getElementById("knob")?.style.setProperty("opacity","1","important");for(const el of document.querySelectorAll(".controls .desktop-key"))el.style.setProperty("display","none","important");}
+ if(game==="christmas-village-hunt"){const knob=document.getElementById("knob"),pad=document.getElementById("joystick");knob?.style.setProperty("opacity","1","important");knob?.style.setProperty("margin","0","important");if(pad&&!pad.querySelector(".ea-joy-ring")){const ring=document.createElement("span");ring.className="ea-joy-ring";ring.setAttribute("aria-hidden","true");pad.insertBefore(ring,knob)}for(const el of document.querySelectorAll(".controls .desktop-key"))el.style.setProperty("display","none","important");}
 
  if(game!=="christmas-village-hunt"){
   const axis=game==="snowy-crossing"?"three":"horizontal",repeat=game==="snowy-crossing"?220:game==="christmas-dash"?270:0;
