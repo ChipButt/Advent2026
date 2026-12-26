@@ -113,3 +113,31 @@ html[data-ea-unified-controls=true] #eaGestureToggle{display:none!important}
 @media(hover:hover) and (pointer:fine){.ea-unified-action{display:none!important}}
 
 .ea-native-key-legend{display:none}@media(hover:hover) and (pointer:fine){html[data-ea-game="chimney-drop-in"] :is(#moveLeft,#moveRight,.controls-mid){display:none!important}html[data-ea-game] .ea-native-key-legend{position:fixed;z-index:10;bottom:5px;left:50%;transform:translateX(-50%);padding:3px 8px;color:#f3eddb;background:#142735c9;border-radius:5px;font:650 11px/1.2 system-ui,sans-serif;display:block;pointer-events:none;box-shadow:0 1px 4px #10232b70}}
+
+/* Transparent, world-first touch controls: physical hit zones stay identical;
+   the visual consists only of a light circular ring and a small tactile knob. */
+@media(hover:none),(pointer:coarse){
+ html[data-ea-unified-controls=true] #eaUnifiedJoystick,
+ html[data-ea-unified-controls=true][data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body .controls #joystick{
+  background:transparent!important;border:0!important;box-shadow:none!important;border-radius:50%!important;
+ }
+ html[data-ea-unified-controls=true] #eaUnifiedJoystick .ea-joy-ring,
+ html[data-ea-unified-controls=true] #joystick .ea-joy-ring{
+  inset:4%!important;border:1.75px solid #f6fbf0a2!important;border-radius:50%!important;background:#18242b20!important;box-shadow:0 1px 3px #08151f88,inset 0 0 0 1px #15273370!important;
+ }
+ html[data-ea-unified-controls=true] #eaUnifiedJoystick .ea-joy-knob,
+ html[data-ea-unified-controls=true][data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] #joystick #knob{
+  border-radius:50%!important;background:radial-gradient(circle at 36% 27%,#f9f9edc0,#aab9b7b0 53%,#667a7ab8)!important;border:1.5px solid #e8f1e5b3!important;box-shadow:0 2px 3px #08151f70,inset 0 1px 1px #fff9!important;
+ }
+ html[data-ea-unified-controls=true] #eaUnifiedJoystick[data-held=true] .ea-joy-knob{
+  background:radial-gradient(circle at 36% 27%,#fffbdfd0,#bfcbc2c0 53%,#849a90b8)!important;box-shadow:0 1px 2px #08151f80!important;
+ }
+ html[data-ea-unified-controls=true] .ea-unified-action,
+ html[data-ea-unified-controls=true][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body :is(#jumpBtn,#runBtn,#fire,.jumpControl,.duckControl,#interactBtn){
+  border-radius:50%!important;border:1.5px solid #fffde5aa!important;background:#14252427!important;box-shadow:0 1px 4px #07182070,inset 0 0 0 1px #233a3e55!important;color:#fff8e8!important;text-shadow:0 1px 3px #08151f,0 0 3px #08151f!important;
+ }
+ html[data-ea-unified-controls=true] .ea-unified-action:is(.held,:active),
+ html[data-ea-unified-controls=true][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body :is(#jumpBtn,#runBtn,#fire,.jumpControl,.duckControl,#interactBtn):is([data-ea-hardware-pressed=true],[aria-pressed=true],.down,.held,:active){
+  background:#ede9ce45!important;border-color:#fff8e8!important;box-shadow:inset 0 1px 3px #172b3180!important;
+ }
+}

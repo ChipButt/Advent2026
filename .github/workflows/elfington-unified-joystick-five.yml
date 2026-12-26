@@ -1,4 +1,4 @@
-name: Elfington five additional movement games unified controls
+name: Elfington transparent controls native proof
 on:
   push:
     branches: ["candidate/elfington-all-season-arcade-nine-joysticks-20270101"]
@@ -9,7 +9,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        view: [phone,desktop,small,landscape]
+        view: [phone, desktop, small, landscape]
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,8 +20,25 @@ jobs:
       - run: node tests/arcade/arcade-common-start-audit.mjs
         env:
           ARCADE_AUDIT_VIEW: "${{ matrix.view }}"
-          ARCADE_AUDIT_GAMES: "tiny-ski-run,chimney-drop-in,present-stack,block-breaker,snow-shoveller"
+          ARCADE_AUDIT_GAMES: "snowy-crossing,santa-invaders,christmas-dash,christmas-village-hunt,tiny-ski-run,chimney-drop-in,present-stack,block-breaker,snow-shoveller"
   native-input:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [native,parent]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: npm install --no-save --no-package-lock playwright acorn three@0.166.1
+      - run: npx playwright install --with-deps chromium
+      - run: node -e "require('./build-player-runtime.cjs').prepare()"
+      - run: node tests/arcade/gesture-pilot-${{ matrix.kind }}.mjs
+        env:
+          ARCADE_AUDIT_VIEW: phone
+  five-native-movement:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
