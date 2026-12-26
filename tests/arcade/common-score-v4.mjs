@@ -35,6 +35,8 @@ await db.query("update elf_arcade_private.attempts set started_at=clock_timestam
 const walletV3=await one("select balance from elf_admin_private.snowball_wallets where player_id=$1",[actor]);
 await db.exec(fs.readFileSync('supabase/migrations/20261226011500_elfington_arcade_common_score_v4.sql','utf8'));
 assert.equal(await one("select balance from elf_admin_private.snowball_wallets where player_id=$1",[actor]),walletV3);
+await db.exec(fs.readFileSync('supabase/migrations/20261226011510_elfington_arcade_pinned_score_resume.sql','utf8'));
+assert.deepEqual((await one('select public.elf_arcade_resume($1)',[pinnedV3.attempt_id])).reward_policy,pinnedV3.reward_policy);
 if(process.env.ARCADE_PAUSE_TEST==='1')await db.exec(fs.readFileSync('supabase/migrations/20261226235959_elfington_arcade_ranked_pause.sql','utf8'));
 const replayOldV3=await one('select public.elf_arcade_finish($1,$2::jsonb)',[legacyV3.attempt_id,JSON.stringify(v3Trace)]);
 assert.deepEqual(replayOldV3,oldV3);
@@ -67,6 +69,7 @@ async function start(g,seed,seconds){
  await db.query("update elf_arcade_private.attempts set started_at=least(started_at,clock_timestamp()-interval '3 hours') where player_id=$1 and status<>'active'",[actor]);
  const v=await one("select public.elf_arcade_start($1,$2)",[g,randomUUID()]);
  assert.equal(v.reward_policy.version,'score-v4');
+ assert.deepEqual((await one('select public.elf_arcade_resume($1)',[v.attempt_id])).reward_policy,v.reward_policy);
  const id=v.attempt_id;
  await db.query("update elf_arcade_private.attempts set challenge=jsonb_set(challenge,'{seed}',to_jsonb($2::bigint)),started_at=clock_timestamp()-make_interval(secs=>$3),expires_at=clock_timestamp()+interval '1 hour' where id=$1",[id,seed,seconds+2]);
  return {id,policy:v.reward_policy};
@@ -164,7 +167,7 @@ for(let i=0;i<6;i++)out=await action(word.id,{type:'pass'},120);
 assert.equal(out.status,'finished');assert.equal(out.result.tickets_awarded,0);assert.equal(out.result.reward_points,out.result.score);assert.equal(await one('select reward_active_ms from elf_arcade_private.action_state where attempt_id=$1',[word.id]),activeBefore);
 console.log('WORD real 4 scored plays / 6 passes, long idle passes paid no extra',out.result.score,out.result.tickets_awarded,activeBefore);
 
-async function expectActionResult(game,result,policy){assert.equal(result.status,'finished',game);const d=result.result;const raw=await one('select score from elf_arcade_private.attempts where id=$1',[d.attempt_id]);assert.equal(d.reward_points,normalizedPoints(policy,raw),game);assert.equal(d.score,d.reward_points);if(policy.points_basis!=='native')assert.equal(d.game_stat.value,raw);else assert.equal(d.game_stat,undefined);assert.equal(d.tickets_awarded,Math.floor(d.reward_points/policy.score_step),game);console.log('ACTION',game,d.score,d.reward_points,d.tickets_awarded)}
+async function expectActionResult(game,result,policy){assert.equal(result.status,'finished',game);const d=result.result;assert.deepEqual(result.reward_policy,policy);const raw=await one('select score from elf_arcade_private.attempts where id=$1',[d.attempt_id]);assert.equal(d.reward_points,normalizedPoints(policy,raw),game);assert.equal(d.score,d.reward_points);if(policy.points_basis!=='native')assert.equal(d.game_stat.value,raw);else assert.equal(d.game_stat,undefined);assert.equal(d.tickets_awarded,Math.floor(d.reward_points/policy.score_step),game);console.log('ACTION',game,d.score,d.reward_points,d.tickets_awarded)}
 let salad=await start('word-salad',1,60),secret=await one('select secret from elf_arcade_private.action_state where attempt_id=$1',[salad.id]);for(const answer of secret.answers)out=await action(salad.id,{type:'word',path:answer.paths[0]});await expectActionResult('word-salad',out,salad.policy);
 let ff=await start('fourfold',2,60);secret=await one('select secret from elf_arcade_private.action_state where attempt_id=$1',[ff.id]);out=await action(ff.id,{type:'unlock',answer:secret.tiles.find(t=>t.id===secret.sealed_id).word});for(const group of secret.groups)out=await action(ff.id,{type:'group',tiles:group.tiles});await expectActionResult('fourfold',out,ff.policy);
 let fleet=await start('fleet-battle',3,60);secret=await one('select secret from elf_arcade_private.action_state where attempt_id=$1',[fleet.id]);out=await action(fleet.id,{type:'setup',ships:[[0,1,2,3,4],[10,11,12,13],[20,21,22],[30,31,32],[40,41]]});
