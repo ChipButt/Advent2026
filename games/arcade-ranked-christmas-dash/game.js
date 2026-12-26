@@ -272,8 +272,9 @@ function inputs(){
   // vertical swipes map to the same legal jump / finite duckTap trace actions.
   const gesturePilot=new URLSearchParams(location.search).get('gesturePilot')==='1';
   let gesture=null;
+  window.elfArcadeJoystickInput=dir=>{gesture=null;if(dir)record(dir)};
   canvas.addEventListener('pointerdown',e=>{
-    if(gesture || currentRun.status!=='running'||e.button!==0)return;
+    if(window.elfArcadeJoystickActive?.()||gesture || currentRun.status!=='running'||e.button!==0)return;
     gesture={id:e.pointerId,x:e.clientX,y:e.clientY};
     try{canvas.setPointerCapture(e.pointerId)}catch{}
   },{passive:true});

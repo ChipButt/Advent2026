@@ -1,4 +1,5 @@
-import {shapes,names,colors,gridSize,roundSeconds,frostRadius,frostCorners,icingInset,bakeScore,bakeZones,standards,weights,roundPoints,coverage,makeOrder,createOfficialOrderStream,createOrderStream,orderSignature,newCookie,cells,brush,place,inside,evaluate} from '../north-pole-pizzeria/engine.mjs?v=cookie13';
+import {shapes,names as engineNames,colors,gridSize,roundSeconds,frostRadius,frostCorners,icingInset,bakeScore,bakeZones,standards,weights,roundPoints,coverage,makeOrder,createOfficialOrderStream,createOrderStream,orderSignature,newCookie,cells,brush,place,inside,evaluate} from '../north-pole-pizzeria/engine.mjs?v=cookie13';
+const names={...engineNames,tree:'Pine tree'};
 function portrait(kind){
   const skin=kind==='santa'?'#f3bf9e':kind==='reindeer'?'#c99065':kind==='snow'?'#fff2e4':'#f2bb93';
   const hat=kind==='santa'?'#315e79':kind==='snow'?'#3d6a68':'#268367';

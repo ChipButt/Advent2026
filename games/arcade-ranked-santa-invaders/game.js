@@ -681,7 +681,8 @@ document.addEventListener('keyup',e=>setHeld(keyBit(e.key.toLowerCase()),false))
 window.addEventListener('blur',()=>{mask=0;release();drag=null;pendingFireTap=false});
 const gesturePilot=new URLSearchParams(location.search).get('gesturePilot')==='1';
 let drag=null,pendingFireTap=false;
-canvas.addEventListener('pointerdown',e=>{if(!started||submitted||game.state!=='playing'||drag||e.button!==0)return;drag={id:e.pointerId,start:e.clientX,startY:e.clientY,moved:false,original:pendingX>=0?pendingX/10:player.x};try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
+window.elfArcadeJoystickInput=dir=>{drag=null;pendingX=-1;setHeld(1,dir==='left');setHeld(2,dir==='right');if(dir)window.elfGestureCoach?.record('steer')};
+canvas.addEventListener('pointerdown',e=>{if(window.elfArcadeJoystickActive?.()||!started||submitted||game.state!=='playing'||drag||e.button!==0)return;drag={id:e.pointerId,start:e.clientX,startY:e.clientY,moved:false,original:pendingX>=0?pendingX/10:player.x};try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
 canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||game.state!=='playing')return;const dx=e.clientX-drag.start,dy=e.clientY-drag.startY;if(Math.hypot(dx,dy)>8)drag.moved=true;if(gesturePilot&&!drag.moved)return;const scale=canvas.getBoundingClientRect().width/W;pendingX=Math.round(clamp(drag.original+dx/Math.max(.1,scale),25,W-25)*10);if(drag.moved)window.elfGestureCoach?.record('steer');});
 canvas.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const small=Math.hypot(e.clientX-drag.start,e.clientY-drag.startY)<=8;if(gesturePilot&&!drag.moved&&small&&started&&!submitted&&game.state==='playing')pendingFireTap=true;drag=null;});
 for(const t of ['pointercancel','lostpointercapture'])canvas.addEventListener(t,e=>{if(drag?.id===e.pointerId)drag=null;});

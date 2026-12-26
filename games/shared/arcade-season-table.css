@@ -2,3 +2,5 @@
 html[data-ea-season-table] :is(.hud,.raceHud,.scoreLine,.hudCell,.statCard,.status,.turnHud,.scores,.raceStats,.stats,.stats .stat){box-shadow:none!important;border:0!important;background:none!important}
 html[data-ea-season-table] :is(.hudCell,.statCard,.status,.turnHud,.scores,.raceStats,.stats .stat) :is(b,strong,small){text-shadow:0 1px 2px #26333c80}
 html[data-ea-season-table] .boardOrnament{display:none!important}
+
+html[data-ea-season-table] [hidden]{display:none!important}html[data-ea-season-table] :is(.top,.topbar,.gameHud,.hud,.header) :is(h1,.titleEdition){display:none!important}html[data-ea-season-table] :is(.stats>span,.stats>div,.scores .player-card,.scores .match-info,.turnHud,.raceStats div,.boardStats){background:none!important;border:0!important;box-shadow:none!important}html[data-ea-season-table] :is(.top,.topbar,.gameHud,.hud,.header)>a[href="../"]{display:none!important}

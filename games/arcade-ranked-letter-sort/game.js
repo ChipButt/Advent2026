@@ -114,7 +114,7 @@
     return {
       zone,
       recipient,
-      address: `${streetNumber} ${street} LANE · NORTH POLE`,
+      address: `${streetNumber} ${street} LANE · ELFINGTON`,
     };
   }
 
@@ -358,13 +358,13 @@
 
   function renderLetter() {
     if (!state.letter) return;
-    ui.serial.textContent = `NORTH POLE · ${String(state.turn).padStart(3, "0")}`;
+    ui.serial.textContent = `ELFINGTON · ${String(state.turn).padStart(3, "0")}`;
     ui.postmark.textContent = state.letter.zone.code;
     ui.postmark.style.color = state.letter.zone.color;
     ui.postmark.style.borderColor = state.letter.zone.color;
     ui.destination.textContent = state.letter.zone.name;
     ui.recipient.textContent = `ATTN: ${state.letter.recipient}`;
-    ui.address.textContent = state.letter.address;
+    ui.address.textContent = state.letter.address.replace(/NORTH POLE/gi,'ELFINGTON');
   }
 
   function renderStats() {

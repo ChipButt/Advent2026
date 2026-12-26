@@ -625,11 +625,7 @@ function drawBackground(){
 function drawHud(now){
   const g=ctx.createLinearGradient(0,0,0,58);g.addColorStop(0,'#18415a');g.addColorStop(1,'#081c2d');ctx.fillStyle=g;ctx.fillRect(0,0,W,58);
   ctx.fillStyle='#9ad9f1';ctx.fillRect(0,57,W,1);
-  const cards=[[8,115],[132,126],[267,115]];
-  cards.forEach(([x,w])=>{
-    roundRectPath(ctx,x,6,w,44,9);ctx.fillStyle='rgba(6,22,38,.72)';ctx.fill();ctx.strokeStyle='rgba(158,218,242,.29)';ctx.lineWidth=1;ctx.stroke();
-    ctx.fillStyle='rgba(223,248,255,.10)';ctx.fillRect(x+8,7,w-16,1);
-  });
+  // Score, level and lives are bare readable monitor text.
   ctx.textBaseline='middle';ctx.textAlign='left';
   drawImg('star',15,17,21,21);
   ctx.font='800 8px Inter,sans-serif';ctx.fillStyle='#a8d8ed';ctx.fillText('SCORE',41,17);
@@ -708,13 +704,12 @@ function drawPaddle(now){
   ctx.save();
   ctx.shadowColor='rgba(91,207,244,.42)';ctx.shadowBlur=9;ctx.shadowOffsetY=2;
   roundRectPath(ctx,x,y,pw,h,7);const g=ctx.createLinearGradient(0,y,0,y+h);
-  g.addColorStop(0,'#ffb1ad');g.addColorStop(.23,'#e84d55');g.addColorStop(.67,'#b5223d');g.addColorStop(1,'#73152e');ctx.fillStyle=g;ctx.fill();
+  g.addColorStop(0,'#b4e5de');g.addColorStop(.23,'#5f9ea4');g.addColorStop(.67,'#397880');g.addColorStop(1,'#254b5b');ctx.fillStyle=g;ctx.fill();
   ctx.shadowBlur=0;ctx.shadowOffsetY=0;ctx.strokeStyle='#f1c17b';ctx.lineWidth=1.5;ctx.stroke();
   ctx.save();roundRectPath(ctx,x+1,y+1,pw-2,h-2,6);ctx.clip();
   ctx.fillStyle='#edfdff';ctx.fillRect(x,y,pw,3.5);
   ctx.fillStyle='#b6e9f8';ctx.fillRect(x,y+3,pw,1);
-  ctx.fillStyle='rgba(255,243,223,.9)';
-  for(let i=8;i<pw-5;i+=17){ctx.beginPath();ctx.moveTo(x+i,y+6);ctx.lineTo(x+i+4,y+6);ctx.lineTo(x+i-1,y+h-3);ctx.lineTo(x+i-5,y+h-3);ctx.closePath();ctx.fill();}
+  ctx.fillStyle='#a2e0dc';ctx.fillRect(x+8,y+8,pw-16,2);
   ctx.restore();
   ctx.strokeStyle='#ffda91';ctx.lineWidth=1.6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x+8,y+h-1);ctx.lineTo(x+pw-8,y+h-1);ctx.stroke();
   if(now<effects.catch){ctx.strokeStyle='#76ffe1';ctx.lineWidth=2;roundRectPath(ctx,x-1,y-1,pw+2,h+2,8);ctx.stroke();}

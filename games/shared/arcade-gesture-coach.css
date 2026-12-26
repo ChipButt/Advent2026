@@ -49,3 +49,48 @@ html[data-ea-training=true][data-ea-training-phase=intro] #eaGestureCoach,html[d
 @keyframes eaCueUp{0%,100%{transform:translateY(10px);opacity:0}20%{opacity:1}65%{transform:translateY(-9px);opacity:1}80%{opacity:0}}
 @keyframes eaCueDown{0%,100%{transform:translateY(-9px);opacity:0}20%{opacity:1}65%{transform:translateY(10px);opacity:1}80%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.ea-coach-cue i{animation:none!important}}
+
+/* Unified mobile character controls. Native game state/replay owns movement. */
+html[data-ea-unified-controls=true] #eaGestureToggle{display:none!important}
+@media(hover:none),(pointer:coarse){
+ html[data-ea-unified-controls=true]{
+  --ea-pad-size:clamp(100px,29vw,116px);--ea-action-size:clamp(58px,16.5vw,66px);
+  --ea-touch-left:12px;--ea-touch-right:12px;--ea-touch-bottom:calc(12px + env(safe-area-inset-bottom,0px));
+ }
+ html[data-ea-unified-controls=true] #eaUnifiedJoystick,
+ html[data-ea-unified-controls=true][data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body .controls #joystick{
+ position:fixed!important;z-index:8!important;left:var(--ea-touch-left)!important;bottom:var(--ea-touch-bottom)!important;right:auto!important;top:auto!important;transform:none!important;width:var(--ea-pad-size)!important;height:var(--ea-pad-size)!important;min-width:var(--ea-pad-size)!important;min-height:var(--ea-pad-size)!important;margin:0!important;padding:0!important;overflow:visible!important;display:block!important;border-radius:31%!important;border:1.5px solid #d5eee59a!important;background:linear-gradient(160deg,#142c38b8,#0a1b25b0)!important;box-shadow:inset 0 1px 1px #e7fff32b,0 3px 8px #10242c55!important;touch-action:none!important;pointer-events:auto!important;user-select:none!important;-webkit-user-select:none!important;
+ }
+ .ea-unified-joystick .ea-joy-ring{position:absolute;inset:16%;border:1px solid #abc9c95c;border-radius:50%;background:#112a3445;box-shadow:inset 0 2px 4px #0b182c80}
+ .ea-unified-joystick .ea-joy-direction{position:absolute;color:#e9fbf3;opacity:.8;font:bold 22px/1 system-ui,sans-serif;text-shadow:0 1px 2px #0a1625;pointer-events:none}
+ .ea-joy-left{left:7px;top:calc(50% - 12px)}.ea-joy-right{right:7px;top:calc(50% - 12px)}.ea-joy-up{left:calc(50% - 7px);top:3px}
+ html[data-ea-unified-controls=true] #eaUnifiedJoystick .ea-joy-knob,
+ html[data-ea-unified-controls=true][data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] #joystick #knob{
+ position:absolute!important;left:calc(50% - 21px)!important;top:calc(50% - 21px)!important;width:42px!important;height:42px!important;display:block!important;border-radius:35%!important;opacity:1!important;border:1.5px solid #c0dfd0!important;background:linear-gradient(145deg,#819d9e,#45656b 54%,#28434c)!important;box-shadow:0 3px 0 #1b343c,0 5px 8px #06182070,inset 0 1px 2px #e9f5e666!important;pointer-events:none!important;
+ }
+ #eaUnifiedJoystick .ea-joy-knob{transform:translate(var(--joy-x,0px),var(--joy-y,0px))}
+ html[data-ea-unified-controls=true] #eaUnifiedJoystick[data-held=true] .ea-joy-knob{background:linear-gradient(145deg,#639c9b,#315965)!important;box-shadow:0 1px 0 #17383e,inset 0 2px 4px #102d3880!important}
+ html[data-ea-unified-controls=true] #joystick .ea-joystick-shaft{display:none!important}
+ html[data-ea-unified-controls=true] #joystick .joy-guides{opacity:.64!important}
+ html[data-ea-unified-controls=true][data-elf-arcade-ui="snowy-crossing"] #controls{background:none!important;border:0!important;box-shadow:none!important;pointer-events:none!important}
+ html[data-ea-unified-controls=true][data-elf-arcade-ui="santa-invaders"][data-elf-arcade-ui][data-elf-arcade-ui] body.elf-frost-ui .controls{background:none!important;border:0!important;box-shadow:none!important;pointer-events:none!important}
+ html[data-ea-unified-controls=true][data-elf-arcade-ui="christmas-dash"][data-elf-arcade-ui][data-elf-arcade-ui] body .mobileActions{background:none!important;border:0!important;box-shadow:none!important;pointer-events:none!important}
+ html[data-ea-unified-controls=true][data-elf-arcade-ui="christmas-dash"][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body .mobileActions button[data-action],
+ html[data-ea-unified-controls=true][data-elf-arcade-ui="santa-invaders"][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body.elf-frost-ui .controls #fire,
+ html[data-ea-unified-controls=true][data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body :is(#jumpBtn,#runBtn,#interactBtn:not([hidden])){
+ position:fixed!important;z-index:8!important;right:var(--ea-touch-right)!important;bottom:var(--ea-touch-bottom)!important;left:auto!important;top:auto!important;transform:none!important;margin:0!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;width:var(--ea-action-size)!important;height:var(--ea-action-size)!important;min-width:var(--ea-action-size)!important;min-height:var(--ea-action-size)!important;border:1.5px solid #f0e6c9b8!important;border-radius:26%!important;background:linear-gradient(155deg,#284d5bc9 0,#183742c9 55%,#0e2936dd 100%)!important;box-shadow:inset 0 1px 1px #e5f7ec44,0 3px 0 #142b367d,0 5px 12px #06182075!important;color:#f3f1d8!important;font:850 13px/1 system-ui,sans-serif!important;letter-spacing:.045em!important;text-shadow:0 1px 2px #071f2b!important;pointer-events:auto!important;touch-action:none!important;
+ }
+ html[data-ea-unified-controls=true] :is(.mobileActions button[data-action],#fire,#jumpBtn,#runBtn,#interactBtn):is([data-ea-hardware-pressed=true],[aria-pressed=true],.down,.held,:active){background:linear-gradient(145deg,#5f8884e0,#2a5b66ef)!important;box-shadow:inset 0 2px 4px #132d36c0,0 1px 1px #0b1b25!important;border-color:#fff3d8!important;transform:translateY(2px)!important}
+ html[data-ea-unified-controls=true][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] :is(.mobileActions button[data-action],#fire,#jumpBtn,#runBtn,#interactBtn)::before,
+ html[data-ea-unified-controls=true][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] :is(.mobileActions button[data-action],#fire,#jumpBtn,#runBtn,#interactBtn)::after{display:none!important;content:none!important;background:none!important}
+ html[data-ea-unified-controls=true][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] :is(.mobileActions button[data-action],#fire,#jumpBtn,#runBtn,#interactBtn) :is(.controlLabel,.control-label,span:not(.control-icon)){display:block!important;width:auto!important;height:auto!important;margin:0!important;padding:0!important;font:850 12px/1 system-ui,sans-serif!important;color:#ffffe8!important;overflow:visible!important;opacity:1!important}
+ html[data-ea-unified-controls=true] :is(#fire,#jumpBtn,#runBtn) :is(img,.control-icon,.sprint-meter){display:none!important}
+ html[data-ea-unified-controls=true][data-elf-arcade-ui="christmas-dash"][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] .mobileActions .duckControl,
+ html[data-ea-unified-controls=true][data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] #runBtn{bottom:calc(var(--ea-touch-bottom) + var(--ea-action-size) + 12px)!important}
+ html[data-ea-unified-controls=true][data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] #interactBtn:not([hidden]){right:calc(var(--ea-touch-right) + var(--ea-action-size) + 12px)!important}
+ html[data-ea-unified-controls=true] #villageStaminaHud{bottom:calc(var(--ea-touch-bottom) + var(--ea-pad-size) + 12px)!important}
+ html[data-ea-unified-controls=true]:has(:is(#startOverlay,#pauseOverlay,#overOverlay,#overlay).show:not([hidden]),:is(#startOverlay,#pauseOverlay,#overOverlay).shown) #eaUnifiedJoystick{visibility:hidden!important;pointer-events:none!important}
+}
+@media(hover:hover) and (pointer:fine){#eaUnifiedJoystick{display:none!important}}
+
+@media(hover:none),(pointer:coarse){html[data-ea-unified-controls=true][data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui][data-elf-arcade-ui] .controls #joystick .joy-guides{display:block!important;opacity:.55!important}html[data-ea-unified-controls=true][data-elf-arcade-ui="christmas-dash"][data-elf-arcade-ui][data-elf-arcade-ui] .mobileActions{display:block!important;overflow:visible!important}html[data-ea-unified-controls=true] #fire .ea-button-symbol{display:none!important}}

@@ -738,7 +738,7 @@ if(!arcadeReady){
  window.addEventListener("message",e=>{
  const m=e.data;if(arcadeReady||e.source!==window.parent||m?.type!=="elf-arcade-init"||m.game!=="christmas-potion-sort")return;
  const c=m.challenge;if(c!=null){if(c.version!==1||c.capacity!==4||c.colors!==4||!Array.isArray(c.bottles)||c.bottles.length!==6||!c.bottles.every(b=>Array.isArray(b)&&b.length<=4&&b.every(v=>Number.isInteger(v)&&v>=0&&v<4)))return;
-  arcadeRanked=true;arcadeTrace=[];arcadeSent=false;currentLevel=1;starting=copy(c.bottles);board=copy(starting);moves=0;selected=null;undoStack=[];hintsUsed=0;proofCursor=-1;levelProof=[];modal=null;busy=false;
+  arcadeRanked=true;for(const id of ['undo','hint','restart','menu'])$(id).hidden=true;arcadeTrace=[];arcadeSent=false;currentLevel=1;starting=copy(c.bottles);board=copy(starting);moves=0;selected=null;undoStack=[];hintsUsed=0;proofCursor=-1;levelProof=[];modal=null;busy=false;
   for(const id of ["undo","hint","restart","menu"])$(id).disabled=true;
   $("stars").previousElementSibling.textContent="RANKED";document.querySelector(".scene-title").textContent="ARCADE SYRUP CHALLENGE";$("overlay").hidden=true;
   arcadeReady=true;render();

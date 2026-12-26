@@ -145,7 +145,7 @@ function randomPiece(){
 function refillTray(){tray=[randomPiece(),randomPiece(),randomPiece()];}
 function newGame(){
  if(official||tutorial)return;
- finishSent=false;board=emptyBoard();score=0;gameOver=false;particles=[];clearFlash=[];active=null;hover=null;refillTray();resultSheet.classList.remove('show');saveHigh();showToast('MERRY CHRISTMAS!');draw();
+ finishSent=false;board=emptyBoard();score=0;gameOver=false;particles=[];clearFlash=[];active=null;hover=null;refillTray();resultSheet.classList.remove('show');saveHigh();showToast('GOOD LUCK!');draw();
 }
 function canPlace(piece,row,col){
  if(!piece||piece.used)return false;
@@ -218,7 +218,7 @@ function drawSnow(now){
 }
 function drawScore(){
  ctx.save();
- ctx.fillStyle='rgba(17,25,30,.84)';roundRect(ctx,18,17,150,55,13);ctx.fill();roundRect(ctx,222,17,150,55,13);ctx.fill();
+ ctx.shadowColor='#19333b';ctx.shadowBlur=3;
  ctx.fillStyle='#a9bac3';ctx.font='800 7px Inter, sans-serif';ctx.textAlign='center';ctx.fillText('SCORE',93,34);ctx.fillText('PLACEMENTS LEFT',297,34);
  ctx.fillStyle='#fff';ctx.font='700 23px Fredoka, sans-serif';ctx.fillText(String(score),93,58);ctx.fillStyle='#ffd86a';ctx.fillText(String(60-placements),297,58);
  ctx.restore();
@@ -251,12 +251,8 @@ function drawBlock(color,x,y,size,alpha){
  const fall={red:'#e54b52',green:'#55b66c',yellow:'#f1c538',blue:'#48a9d5'};
  ctx.save();ctx.globalAlpha=alpha===undefined?1:alpha;ctx.fillStyle=fall[color]||'#fff';roundRect(ctx,x,y,size,size,5);ctx.fill();ctx.restore();
 }
-function drawDivider(){
- const y=439;ctx.save();ctx.fillStyle='#f7e9ef';roundRect(ctx,34,y,322,17,8);ctx.fill();
- ctx.save();roundRect(ctx,34,y,322,17,8);ctx.clip();
- for(let x=18;x<370;x+=28){ctx.fillStyle='#df6689';ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+12,y);ctx.lineTo(x+24,y+17);ctx.lineTo(x+12,y+17);ctx.closePath();ctx.fill();}
- ctx.restore();ctx.strokeStyle='rgba(255,255,255,.85)';ctx.lineWidth=2;roundRect(ctx,34,y,322,17,8);ctx.stroke();ctx.restore();
-}
+function drawDivider(){const y=445;ctx.save();ctx.fillStyle='#9cb8b3';roundRect(ctx,34,y,322,4,2);ctx.fill();ctx.restore();}
+
 function trayPiecePosition(index,piece){
  const b=bounds(piece.cells),preview=20,g=3,w=b.w*preview+(b.w-1)*g,h=b.h*preview+(b.h-1)*g;
  return{x:SLOT_X[index]+(SLOT_W-w)/2,y:TRAY_Y+46+(55-h)/2,size:preview,gap:g};

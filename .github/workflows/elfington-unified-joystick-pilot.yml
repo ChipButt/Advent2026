@@ -1,0 +1,40 @@
+name: Elfington all-season unified joystick and CRT pilot
+on:
+  push:
+    branches: ["candidate/elfington-all-season-arcade-unified-joystick-20270101"]
+jobs:
+  native-view:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        view: [phone, desktop, small, landscape]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: npm install --no-save --no-package-lock playwright acorn three@0.166.1
+      - run: npx playwright install --with-deps chromium
+      - run: node -e "require('./build-player-runtime.cjs').prepare()"
+      - run: node tests/arcade/arcade-common-start-audit.mjs
+        env:
+          ARCADE_AUDIT_VIEW: "${{ matrix.view }}"
+          ARCADE_AUDIT_GAMES: "snowy-crossing,santa-invaders,christmas-dash,christmas-village-hunt,jigsaw,mahjong,christmas-potion-sort,festive-blocks,north-pole-pizzeria"
+  native-input:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        kind: [native,parent]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: {node-version: "22"}
+      - run: npm install --no-save --no-package-lock playwright acorn three@0.166.1
+      - run: npx playwright install --with-deps chromium
+      - run: node -e "require('./build-player-runtime.cjs').prepare()"
+      - run: node tests/arcade/gesture-pilot-${{ matrix.kind }}.mjs
+        env:
+          ARCADE_AUDIT_VIEW: phone

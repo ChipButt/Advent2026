@@ -140,14 +140,14 @@ const WAVES_PER_LEVEL=3;
 // player-facing left/right route toggle.
 const LEVELS=[
   {name:'FROST GATE',pressure:1.00,route:[[168,472],[168,424],[88,424],[88,344],[248,344],[248,264],[120,264],[120,184],[216,184],[216,120],[168,120],[168,72]]},
-  {name:'CANDY CANE',pressure:1.02,route:[[168,472],[280,472],[280,360],[216,360],[216,232],[72,232],[72,120],[168,120],[168,72]]},
+  {name:'HOOK PASS',pressure:1.02,route:[[168,472],[280,472],[280,360],[216,360],[216,232],[72,232],[72,120],[168,120],[168,72]]},
   {name:'ICICLE RUN',pressure:1.04,route:[[168,472],[56,472],[56,392],[136,392],[136,296],[296,296],[296,184],[200,184],[200,104],[168,104],[168,72]]},
-  {name:'TINSEL STEPS',pressure:1.06,route:[[168,472],[104,472],[104,424],[232,424],[232,376],[120,376],[120,328],[248,328],[248,280],[136,280],[136,232],[216,232],[216,184],[152,184],[152,136],[168,136],[168,72]]},
+  {name:'STAIR PASS',pressure:1.06,route:[[168,472],[104,472],[104,424],[232,424],[232,376],[120,376],[120,328],[248,328],[248,280],[136,280],[136,232],[216,232],[216,184],[152,184],[152,136],[168,136],[168,72]]},
   {name:'NORTH LOOP',pressure:1.08,route:[[168,472],[40,472],[40,104],[120,104],[120,376],[280,376],[280,152],[200,152],[200,312],[152,312],[152,120],[168,120],[168,72]]},
-  {name:'SLEIGH SPIRAL',pressure:1.10,route:[[168,472],[296,472],[296,88],[56,88],[56,408],[248,408],[248,152],[104,152],[104,344],[200,344],[200,216],[152,216],[152,120],[168,120],[168,72]]},
-  {name:'HOLLY HOURGLASS',pressure:1.12,route:[[168,472],[56,472],[56,424],[280,424],[280,360],[88,360],[88,296],[248,296],[248,232],[120,232],[120,168],[216,168],[216,104],[168,104],[168,72]]},
+  {name:'DEPOT SPIRAL',pressure:1.10,route:[[168,472],[296,472],[296,88],[56,88],[56,408],[248,408],[248,152],[104,152],[104,344],[200,344],[200,216],[152,216],[152,120],[168,120],[168,72]]},
+  {name:'HOURGLASS',pressure:1.12,route:[[168,472],[56,472],[56,424],[280,424],[280,360],[88,360],[88,296],[248,296],[248,232],[120,232],[120,168],[216,168],[216,104],[168,104],[168,72]]},
   {name:'POLAR DETOUR',pressure:1.14,route:[[168,472],[168,424],[296,424],[296,264],[200,264],[200,344],[72,344],[72,184],[136,184],[136,104],[168,104],[168,72]]},
-  {name:'MISTLETOE BOXES',pressure:1.16,route:[[168,472],[72,472],[72,392],[264,392],[264,136],[104,136],[104,312],[216,312],[216,200],[152,200],[152,104],[168,104],[168,72]]},
+  {name:'CRATE LOOP',pressure:1.16,route:[[168,472],[72,472],[72,392],[264,392],[264,136],[104,136],[104,312],[216,312],[216,200],[152,200],[152,104],[168,104],[168,72]]},
   {name:'BLIZZARD SERPENT',pressure:1.18,route:[[168,472],[296,472],[296,408],[40,408],[40,344],[280,344],[280,280],[56,280],[56,216],[264,216],[264,152],[88,152],[88,104],[168,104],[168,72]]},
   {name:'ELF PASS',pressure:1.20,route:[[168,472],[120,472],[120,408],[216,408],[216,344],[136,344],[136,280],[200,280],[200,216],[152,216],[152,152],[184,152],[184,104],[168,104],[168,72]]},
   {name:'WORKSHOP GAUNTLET',pressure:1.24,route:[[168,472],[40,472],[40,424],[296,424],[296,376],[56,376],[56,328],[280,328],[280,280],[72,280],[72,232],[264,232],[264,184],[88,184],[88,136],[248,136],[248,104],[168,104],[168,72]]}
@@ -491,7 +491,7 @@ function endGame(victory,partial=false){
   const final=adjustedScore(score+protectionBonus+efficiencyBonus);
   const isBest=final>best;
   if(isBest){best=final;}
-  resultEyebrow.textContent=victory?'ALL TRACKS SAFE':partial?'RUN COMPLETE':'PRESENTS STOLEN';
+  resultEyebrow.textContent=victory?'ALL TRACKS SAFE':partial?'RUN COMPLETE':'PARCELS LOST';
   resultEyebrow.classList.toggle('danger',!victory&&!partial);
   resultTitle.textContent=victory?'WORKSHOP SAVED!':'EVENT COMPLETE';
   finalScoreEl.textContent=final;
@@ -708,7 +708,7 @@ function updateEnemies(dt){
       lives=Math.max(0,lives-e.leak);
       leaksThisWave+=e.leak;
       objectiveHit=.42;
-      showBanner('-'+e.leak+' PRESENT'+(e.leak===1?'':'S'));
+      showBanner('-'+e.leak+' PARCEL'+(e.leak===1?'':'S'));
       tone('leak');
       if(lives<=0){endGame(false);return}
     }
@@ -1239,7 +1239,7 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  for(let i=0;i<special.length;i++){const [type,copy]=special[i],p=spot(420-i*67),n=towers.length;await d.say(copy+" Drag it onto clear snow.",btn(type));await d.gesture(btn(type),btn(type),pos(p),500);check(towers.length===n+1,"specialist placement");}
  await d.say("Start the wave to see your different defenders working together.",startWaveButton);
  await d.tapAction(startWaveButton,()=>startWaveButton.click());await d.wait(4300);
- await d.say("If an enemy reaches the workshop, you lose presents. They carry over between levels.",livesHud);
- await d.say("Three waves clear a track. There are 30 seconds to prepare a new track and 20 seconds between waves. Complete three tracks or defend until all presents are lost.",waveHud);
+ await d.say("If an enemy reaches the workshop, you lose parcels. They carry over between levels.",livesHud);
+ await d.say("Three waves clear a track. There are 30 seconds to prepare a new track and 20 seconds between waves. Complete three tracks or defend until all parcels are lost.",waveHud);
 });
 })();

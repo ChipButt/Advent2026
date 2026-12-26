@@ -8,18 +8,42 @@ const coarse=matchMedia("(hover:none),(pointer:coarse)").matches,training=params
 root.dataset.eaGesture="true";
 if(training)root.dataset.eaTraining="true";
 const lessons={
- "snowy-crossing":[["up","Tap or swipe up","Hop forward"],["left","Swipe left","Hop one space left"],["right","Swipe right","Hop one space right"]],
- "christmas-dash":[["left","Swipe left","Change lane"],["right","Swipe right","Change lane"],["jump","Swipe up","Jump over obstacles"],["duckTap","Swipe down","Duck under obstacles"]],
- "santa-invaders":[["steer","Drag left or right","Move your snowman"],["fire","Tap to fire","Hold the Fire control for continuous shots"]],
- "christmas-village-hunt":[["move","Drag in the lower-left","Move while your finger is held"],["look","Drag across the right side","Look around"],["jump","Tap Jump","Hop over obstacles"],["sprint","Hold Sprint while moving","Watch your stamina"],["interact","Tap Take near a present","Get close first"]]
+ "snowy-crossing":[["up","Push joystick forward","Hop forward"],["left","Push joystick left","Hop one space left"],["right","Push joystick right","Hop one space right"]],
+ "christmas-dash":[["left","Push joystick left","Change lane"],["right","Push joystick right","Change lane"],["jump","Tap Jump","Jump over obstacles"],["duckDown","Hold Duck","Duck under obstacles"]],
+ "santa-invaders":[["steer","Move the joystick","Move your snowman"],["fire","Hold Fire","Release Fire to cool down"]],
+ "christmas-village-hunt":[["move","Move the joystick","Move while your finger is held"],["look","Drag across the right side","Look around"],["jump","Tap Jump","Hop over obstacles"],["sprint","Hold Sprint while moving","Watch your stamina"],["interact","Tap Take near a present","Get close first"]]
 };
 const startIds={"snowy-crossing":"start","christmas-dash":"startBtn","santa-invaders":"primaryButton","christmas-village-hunt":"startBtn"};
-let mode=params.get("controls")==="buttons"?"buttons":"gestures",step=-1,coach,done=false,started=false;
+let mode="gestures",step=-1,coach,done=false,started=false;
 const post=(type,extra={})=>parent.postMessage({type,game,...extra},"*");
 function setMode(value,save=false){mode=value;root.dataset.eaControlMode=value;if(toggle){toggle.textContent=value==="buttons"?"Gesture controls":"Show controls";toggle.setAttribute("aria-pressed",String(value==="buttons"));}if(save)post("elf-arcade-control-pref",{mode:value});}
 const toggle=document.createElement("button");toggle.type="button";toggle.id="eaGestureToggle";toggle.setAttribute("aria-label","Switch between gesture and button controls");
-if(coarse){document.body.append(toggle);toggle.onclick=()=>setMode(mode==="buttons"?"gestures":"buttons",true);}
 setMode(mode);
+if(coarse){
+ root.dataset.eaUnifiedControls="true";
+ if(game!=="christmas-village-hunt"){
+  const axis=game==="snowy-crossing"?"three":"horizontal",repeat=game==="snowy-crossing"?220:game==="christmas-dash"?270:0;
+  const pad=document.createElement("div");pad.id="eaUnifiedJoystick";pad.className="ea-unified-joystick";pad.dataset.axis=axis;pad.setAttribute("role","group");pad.setAttribute("aria-label",axis==="three"?"Joystick: left, right or forward":"Joystick: left or right");
+  pad.innerHTML='<span class="ea-joy-ring"></span><span class="ea-joy-direction ea-joy-left" aria-hidden="true">‹</span><span class="ea-joy-direction ea-joy-right" aria-hidden="true">›</span>'+(axis==="three"?'<span class="ea-joy-direction ea-joy-up" aria-hidden="true">⌃</span>':'')+'<span class="ea-joy-knob" aria-hidden="true"></span>';
+  document.body.append(pad);
+  let pointer=null,direction=null,timer=null;
+  const send=d=>window.elfArcadeJoystickInput?.(d);
+  window.elfArcadeJoystickActive=()=>pointer!==null;
+  const change=d=>{if(direction===d)return;direction=d;if(timer){clearInterval(timer);timer=null}send(d);if(repeat&&d)timer=setInterval(()=>send(direction),repeat)};
+  function update(e){const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,range=r.width*.28;
+   let dx=x,dy=axis==="three"?Math.min(0,y):0;
+   if(axis==="three"&&Math.abs(dx)>Math.abs(dy)){dy=0}else if(axis==="three"&&dy<0){dx=0}
+   const length=Math.hypot(dx,dy),factor=length>range?range/length:1;dx*=factor;dy*=factor;
+   pad.style.setProperty("--joy-x",dx+"px");pad.style.setProperty("--joy-y",dy+"px");
+   const dead=Math.max(9,r.width*.095);change(length<dead?null:axis==="three"&&dy<0?"up":dx<0?"left":"right");
+  }
+  function release(e){if(e&&e.pointerId!==pointer)return;pointer=null;pad.removeAttribute("data-held");pad.style.setProperty("--joy-x","0px");pad.style.setProperty("--joy-y","0px");change(null)}
+  pad.addEventListener("pointerdown",e=>{if(pointer!==null||e.button!==0)return;e.preventDefault();e.stopPropagation();pointer=e.pointerId;pad.dataset.held="true";try{pad.setPointerCapture(pointer)}catch(_){}update(e)});
+  pad.addEventListener("pointermove",e=>{if(e.pointerId===pointer){e.preventDefault();update(e)}});
+  for(const evt of ["pointerup","pointercancel","lostpointercapture"])pad.addEventListener(evt,release);
+  window.addEventListener("blur",()=>release());document.addEventListener("visibilitychange",()=>{if(document.hidden)release()});
+ }
+}
 if(!training)return;
 toggle.hidden=true;
 /* The game’s original start and simulation run normally in a separate
