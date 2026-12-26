@@ -7,8 +7,8 @@ create table elf_arcade_private.indexed_week_challenges(
  primary key(game_id,validator,week_start,challenge_index)
 );
 create table elf_arcade_private.indexed_week_completions(
- player_id uuid not null references public.profiles(id),game_id text not null references elf_arcade_private.games(id),validator text not null,
- week_start date not null,challenge_index bigint not null check(challenge_index>0),attempt_id uuid not null unique references elf_arcade_private.attempts(id),
+ player_id uuid not null references public.profiles(id) on delete cascade,game_id text not null references elf_arcade_private.games(id),validator text not null,
+ week_start date not null,challenge_index bigint not null check(challenge_index>0),attempt_id uuid unique references elf_arcade_private.attempts(id) on delete set null,
  primary key(player_id,game_id,validator,week_start,challenge_index)
 );
 alter table elf_arcade_private.indexed_week_challenges enable row level security;
