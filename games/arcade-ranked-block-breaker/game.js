@@ -820,7 +820,7 @@ function enable(){start.disabled=!(challenge&&assetsReady&&!started)}
 window.addEventListener('message',e=>{const d=e.data,c=d?.challenge;if(e.source!==parent||d?.type!=='elf-arcade-init'||d.game!=='block-breaker'||started||c?.version!=='block-breaker-replay-v1'||c.tick_hz!==60||c.max_ticks!==9600||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;enable();});
 start.addEventListener('click',()=>{if(!challenge||!assetsReady||started)return;randomGame=seeded(challenge.seed);simMs=0;newRun();started=true;paused=false;lastTime=0;howToSheet.classList.remove('show');ensureAudio();});
 newRun();requestAnimationFrame(loop);
-Promise.all([loadAssets(),document.fonts.load('16px "Elfington Pixel"')]).then(()=>{assetsReady=true;enable()}).catch(()=>{assetsReady=false;});
+Promise.all([loadAssets(),document.fonts.load('16px "Elfington Pixel"').catch(()=>[])]).then(()=>{assetsReady=true;enable()}).catch(()=>{assetsReady=false;});
 parent.postMessage({type:'elf-arcade-ready',game:'block-breaker'},'*');
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */

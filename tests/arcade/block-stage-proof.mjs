@@ -28,7 +28,7 @@ const mime={'.html':'text/html','.js':'text/javascript','.css':'text/css','.svg'
 const server=createServer(async(req,res)=>{try{
  const u=new URL(req.url,'http://localhost');
  if(u.pathname==='/fixture'){res.setHeader('Content-Type','text/html');res.end('<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}iframe{border:0;width:100vw;height:100vh}</style><iframe sandbox="allow-scripts" src="/games/arcade-ranked-block-breaker/index.html?gesturePilot=1"></iframe><script>const frame=document.querySelector("iframe");addEventListener("message",e=>{if(e.source===frame.contentWindow&&e.data.type==="elf-arcade-ready")e.source.postMessage({type:"elf-arcade-init",game:"block-breaker",challenge:{version:"block-breaker-replay-v1",seed:'+golden.seed+',tick_hz:60,max_ticks:9600}},"*")})</script>');return}
- const f=resolve(root,'.'+decodeURIComponent(u.pathname));if(!f.startsWith(root+sep)||!(await stat(f)).isFile())throw Error('bad path');res.setHeader('Content-Type',mime[extname(f)]||'application/octet-stream');
+ const f=resolve(root,'.'+decodeURIComponent(u.pathname));if(!f.startsWith(root+sep)||!(await stat(f)).isFile())throw Error('bad path');res.setHeader('Content-Type',mime[extname(f)]||'application/octet-stream');res.setHeader('Access-Control-Allow-Origin','*');
  if(u.pathname==='/games/arcade-ranked-block-breaker/game.js'){const js=await readFile(f,'utf8');assert.match(js,/\}\)\(\);\s*$/);res.end(js.replace(/\}\)\(\);\s*$/,hook+'\n})();'));return}
  res.end(await readFile(f));
  }catch{res.statusCode=404;res.end('Not found')}});
@@ -40,6 +40,7 @@ try {
  await page.clock.install();await page.goto(base+'/fixture');
  const frame=page.frames().find(f=>f.url().includes('arcade-ranked-block-breaker'));assert.ok(frame);
  await frame.waitForFunction(()=>typeof window.blockStageProof==='function'&&!document.querySelector('#startGameButton').disabled);
+ assert.equal(await frame.evaluate(async()=>{const f=await document.fonts.load('16px "Elfington Pixel"');return f.length>0&&f.every(x=>x.status==='loaded')}),true,'Native arcade pixel font loaded');
  await frame.evaluate(()=>{window.elfArcadeDisplayPoints=x=>Math.floor(x*10/600);window.elfArcadeHelpPause(true);document.querySelector('#startGameButton').click()});
  const counts=[6,8,10,12,15,18,21,26];let prev=0;
  for(let n=0;n<=8;n++){

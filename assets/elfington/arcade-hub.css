@@ -847,3 +847,11 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
  #arcadeHub[data-screen=detail] .arcade-start-rewards{gap:1px!important;padding:2px 0!important}
  #arcadeHub[data-screen=detail] .arcade-start-help.arcade-extra-page{padding:1px 0 6px!important}
 }
+
+@media(max-width:350px) and (max-height:650px){
+ #arcadeHub[data-screen=detail] .arcade-start-v3:has(.arcade-extra-page) .arcade-start-marquee{padding:0 0 2px!important}
+ #arcadeHub[data-screen=detail] .arcade-start-v3:has(.arcade-extra-page) .arcade-start-marquee h2{margin:2px 0 0!important}
+ #arcadeHub[data-screen=detail] .arcade-extra-guide{gap:1px!important}
+ #arcadeHub[data-screen=detail] .arcade-guide-items{gap:1px 6px!important}
+ #arcadeHub[data-screen=detail] .arcade-start-help.arcade-extra-page{padding-bottom:11px!important}
+}
