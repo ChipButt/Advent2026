@@ -1,0 +1,1 @@
+Elfington Pixel is an original scalable bitmap-style text font based on the project's existing 5×7 PIXEL_GLYPHS paths in arcade-hub.js. Lowercase, punctuation and arrow glyphs extend that same grid to make native text legible without external fonts. Fredoka action labels use a local static bold Latin subset of Fredoka (SIL OFL 1.1; see games/shared/arcade-fonts/Fredoka-OFL.txt).
