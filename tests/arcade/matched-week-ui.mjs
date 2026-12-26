@@ -1,0 +1,18 @@
+import fs from 'node:fs';import assert from 'node:assert/strict';import vm from 'node:vm';
+const h=fs.readFileSync('assets/elfington/arcade-hub.js','utf8');
+const extract=(a,b)=>{let i=h.indexOf(a),j=h.indexOf(b,i);assert(i>=0&&j>i);return h.slice(i,j)};
+const C={console,Promise,Date,JSON,Number, catalog:{ranked_period:{policy:'matched-week-v1',week_start:'old'}},ctx:{world:true},owner:'a',epoch:1,screen:'detail',current:'potion',board:null,boardPage:0,boardBusy:false,boardError:'',boardRequestSeq:0,detailScores:{state:'idle'},fetching:null,lastFetch:0,startPilot:true,ranked:()=>true,get:()=>({id:'potion'}),visible:()=>true,hub:()=>({childElementCount:1}),render(){},construction(){},restorePending(){},setStatus(){}};
+let calls=[];C.ctx.rpc=(name,args)=>new Promise(resolve=>calls.push({name,args,resolve}));
+vm.createContext(C);
+vm.runInContext(extract('function matchedWeek()','function startScoreboard(')+extract('async function refresh(force=false)','function setStatus(')+extract('async function openBoard()','const UUID=')+extract('const replayInt=','function replayChallenge')+extract('function replayReceipt(','async function finishReplay('),C);
+const call=(name)=>calls.splice(calls.findIndex(x=>x.name===name),1)[0];
+const flush=()=>new Promise(r=>setImmediate(r));
+C.loadDetailScores({id:'potion'});const oldDetail=call('elf_arcade_leaderboard');let refresh=C.refresh(true);call('elf_arcade_catalog').resolve({open:true,ranked_period:{policy:'matched-week-v1',week_start:'new'}});await refresh;
+oldDetail.resolve({week_start:'old',rows:[{score:999}]});await flush();assert.equal(C.detailScores.value,null);
+C.loadDetailScores({id:'potion'});call('elf_arcade_leaderboard').resolve({week_start:'new',rows:[{score:20}]});await flush();assert.equal(C.detailScores.value.rows[0].score,20);
+let board1=C.openBoard(),prior=call('elf_arcade_leaderboard');refresh=C.refresh(true);call('elf_arcade_catalog').resolve({open:true,ranked_period:{policy:'matched-week-v1',week_start:'newer'}});await refresh;const next=call('elf_arcade_leaderboard');next.resolve({week_start:'newer',rows:[{score:18}]});await flush();prior.resolve({week_start:'new',rows:[{score:999}]});await board1;assert.equal(C.board.rows[0].score,18);
+const record={session:{attempt_id:'fixture'}},receipt={status:'finished',attempt_id:'fixture',score:1010,tickets_awarded:101,snowballs_awarded:0};
+assert(C.replayReceipt(record,receipt));assert(!C.replayReceipt(record,{...receipt,attempt_id:'different'}));assert(!C.replayReceipt(record,{...receipt,tickets_awarded:101.5}));assert(!C.replayReceipt(record,{...receipt,tickets_awarded:-1}));assert(!C.replayReceipt(record,{...receipt,tickets_awarded:'101'}));
+assert(h.includes('const receipt=await ctx.replay(record.session.attempt_id,record.trace,record.owner)'));
+assert(h.includes('Object.keys(d).sort().join(",")!==(Object.hasOwn(d,"game")?"game,trace,type":"trace,type")'));
+console.log('PASS weekly old response ignored after refresh, new scores accepted, authoritative integer receipt shape/attempt binding preserved.');
