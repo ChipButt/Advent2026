@@ -570,7 +570,7 @@ function createElfAudio(names,{disabled=false}={}){
 return {createElfAudio};})();
 const $ = id => document.getElementById(id);
 const launch=new URLSearchParams(location.search);
-const demo=false,managed=false;let arcadeReady=window.parent===window,arcadeRanked=false,arcadeSent=false,arcadeTrace=[];
+const demo=false,managed=false;let arcadeReady=window.parent===window,arcadeRanked=false,arcadeSent=false,arcadeTrace=[],arcadeOptimum=null;
 const comp={seed:demo?1234567:launch.get("elfMode")==="official"?competitionSeed(launch.get("elfRaceDate")||"elflympics-2026"):Math.floor(Math.random()*4294967296),limit:0,potions:0,levels:0,unused:0,totalMoves:0,ended:false,stageFinished:false};
 const rooms=["VILLAGE BOTTLING STATION","PEPPERMINT PRESS","CORDIAL ROOM","WINTER DRINKS WORKSHOP","ELFINGTON BOTTLING LINE"];
 const allowed=(b,from,to)=>managed?competitionCanPour(b,from,to):canPour(b,from,to);
@@ -618,7 +618,7 @@ function render(){
  $("level").textContent=String(currentLevel).padStart(2,"0");
  $("moves").textContent=String(managed?remaining():moves).padStart(2,"0");$("moves").parentElement.classList.toggle("danger",managed&&remaining()<=3);
  $("filled").textContent=count+"/"+(board.length-2);
- $("stars").textContent=arcadeRanked?"—":managed?currentScore().toLocaleString("en-GB"):String(saved.stars||0);
+ $("stars").textContent=arcadeRanked?(Number.isSafeInteger(arcadeOptimum)?String(arcadeOptimum):"—"):managed?currentScore().toLocaleString("en-GB"):String(saved.stars||0);
  $("undo").disabled=arcadeRanked||undoStack.length===0||busy||(managed&&(comp.ended||comp.stageFinished||remaining()===0));
  const hintMax=managed?3:2;$("hintCount").textContent=String(Math.max(0,hintMax-hintsUsed));$("hint").disabled=arcadeRanked||hintsUsed>=hintMax||busy||(managed&&(comp.ended||comp.stageFinished||remaining()===0));
  const possible=selected===null?[]:board.map((_,i)=>i).filter(i=>allowed(board,selected,i));
@@ -738,9 +738,9 @@ if(!arcadeReady){
  window.addEventListener("message",e=>{
  const m=e.data;if(arcadeReady||e.source!==window.parent||m?.type!=="elf-arcade-init"||m.game!=="christmas-potion-sort")return;
  const c=m.challenge;if(c!=null){if(c.version!==1||c.capacity!==4||c.colors!==4||!Array.isArray(c.bottles)||c.bottles.length!==6||!c.bottles.every(b=>Array.isArray(b)&&b.length<=4&&b.every(v=>Number.isInteger(v)&&v>=0&&v<4)))return;
-  arcadeRanked=true;for(const id of ['undo','hint','restart','menu'])$(id).hidden=true;arcadeTrace=[];arcadeSent=false;currentLevel=1;starting=copy(c.bottles);board=copy(starting);moves=0;selected=null;undoStack=[];hintsUsed=0;proofCursor=-1;levelProof=[];modal=null;busy=false;
+  arcadeRanked=true;arcadeOptimum=Number.isSafeInteger(c.optimal_moves)?c.optimal_moves:null;for(const id of ['undo','hint','restart','menu'])$(id).hidden=true;arcadeTrace=[];arcadeSent=false;currentLevel=1;starting=copy(c.bottles);board=copy(starting);moves=0;selected=null;undoStack=[];hintsUsed=0;proofCursor=-1;levelProof=[];modal=null;busy=false;
   for(const id of ["undo","hint","restart","menu"])$(id).disabled=true;
-  $("stars").previousElementSibling.textContent="RANKED";document.querySelector(".scene-title").textContent="ARCADE SYRUP CHALLENGE";$("overlay").hidden=true;
+  $("stars").previousElementSibling.textContent=arcadeOptimum===null?"RANKED":"MINIMUM";document.querySelector(".scene-title").textContent="ARCADE SYRUP CHALLENGE";$("overlay").hidden=true;
   arcadeReady=true;render();
  }else{arcadeReady=true;openDialog("intro");}
  });window.parent.postMessage({type:"elf-arcade-ready"},"*");

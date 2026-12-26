@@ -1,0 +1,39 @@
+# Matched-week ranked Arcade fairness (private candidate)
+Source baseline b848ac429db13663d1438e682b2905bf97c06685. No live migration, historical Elflympics results or old pinned Arcade receipts rewritten. Keep score→Ticket at one Ticket per 10 whole points, no new payout cap.
+## Evidence
+The exact ranked Syrup Sort adapter is one board, not the historical multi-level event. Its 10 server templates have BFS minimum legal maximal pours **8,11,12,10,10,12,10,12,9,9**; colour/bottle permutations do not change the optimum. V4 paid by elapsed time, penalizing different minimum work. New perfect clear = 20 points (2 Tickets) regardless board or speed, each excess pour −1 point, floor 10 on a validated full clear. Actual move count, minimum and elapsed are retained as separate stats; no time tie-break for equal points. The old six-stage 98k/104k report concerns legacy presentation, not ranked receipts, and is not rewritten.
+Ranked Fourfold is Caesar rotating-alphabet seal plus four hidden semantic groups, not the old mixed crossword/Wordle minigames. Its V4 score multiplied by elapsed. New perfect = 16 points irrespective time, same existing error penalty and eligibility, shared weekly exact words/cipher. Raw time-weighted diagnostic retained; equal points tie. 
+## All 28 audited
+| Cabinet | Actual variable opportunity/rule | Matched fix |
+|---|---|---|
+| Village Dash | seeded lane hazard counts, gifts and spawn gaps; score distance+gifts | shared weekly replay seed |
+| Chimney Drop-In | seeded hazards/bonus route; identical golden trace terminates differently | shared seed |
+| Present Stack | seeded falling parcel stream; scores differ by placements/lines and termination | shared seed |
+| Snowball Defence | seeded enemy shooter choice, wave progress determines points | shared seed |
+| Ice Breaker | random weighted power-up, bounce launch angle; exact input score 200–2600 | shared seed |
+| Snowy Crossing | random obstacle counts, speed, widths and lane changes; accepted exact trace 37–52 | shared seed |
+| Frostpeak Downhill | seeded course segments/gate locations; same trace can crash earlier | shared seed |
+| Bubble Shooter | random color patches/next color, variable shot bonus and time | shared seed |
+| Sorting Shift | seeded parcel order and deadlines; golden trace invalid other seed | shared seed |
+| Snow Vacuum | density phase seed changes clearance and points; trace 391–402 before early-end rejection | shared seed |
+| Christmas Village Hunt | six distinct maps/parcel/cottage placements, movement differs; trace 0–267 before early-end rejection | shared seed |
+| Workshop Watch | route order, placement/track efficiency; exact trace 119–136 before early-end rejection | shared seed |
+| Cookie Creation | recipe stream varies frost/decor skill and opportunities; exact trace 46–200 | shared seed |
+| Snowball Knockdown | can geometry and trajectory vary; shot/time score includes variable opportunities | shared seed |
+| Snowy Sweets | seeded goal config, initial board and refill; identical move trace illegal on other seeds | shared seed |
+| Word Tiles | shuffled initial bag + random exchange reshuffle | shared bag + deterministic exchange shuffle |
+| Letter Sort | random zone/recipient/address at every issue; route and speed influence points | shared deterministic letter stream per turn/level |
+| Block Fit | random tray shapes and refill opportunities | shared initial and deterministic tray stream |
+| Mahjong | randomly generated pair exposure/branching, identical 18 pairs but speed opportunity differs | same starting board each week |
+| Star Battle | three structurally different region templates, random labels | same board each week |
+| Syrup Sort | 8–12 exact minimum pours, raw time | same board + optimum-excess normalized scoring |
+| Ice Links | randomly selected topology, time based | same topology |
+| Arrow Escape | random dependency layout, time based | same layout |
+| Shift in Maze | random board/relic locations, fewer-turn score | same layout (no unsupported claim proof length is optimal) |
+| Jigsaw | random picture and shuffle; same 36 pieces but recognizability differs | same image/shuffle, fresh per-attempt identity tokens |
+| Word Salad | template/word positions vary, elapsed score | same board and words |
+| Fourfold | semantic groups/cipher word length and elapsed multiplier | same groups/seal, no time score penalty for a perfect solve |
+| Fleet Battle | random enemy coordinates + random CPU tie selection, fewer-shot score | shared hidden fleet + deterministic CPU tie stream |
+All replay evidence uses exact verified fixture inputs from the actual engines across alternative seeds; failure/score variance is evidence of different opportunity, not a claim that identical input is an optimal human strategy on each board. The replay engine still verifies the real pinned seed.
+## Explicit fairness design
+One server-owned initial challenge per cabinet, validator and UK week (global, not per-player). Both players and replays/abandon within week use the same course. Future action draw seed stays private and deterministic by logical turn, bag order, or tray index. Ranked leaderboard shows only current week's comparable challenge, old rows retained. Jigsaw proof tokens remain attempt-specific. Shared weekly puzzle can be learned/replayed; that is a transparent tradeoff for equal opportunity and unlimited verified play. No payout cap imposed; repeated legal completions retain approved 10pt→1 Ticket rule. A future distinct unranked random practice mode should remain independent, and does not earn tickets.
