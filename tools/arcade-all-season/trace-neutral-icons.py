@@ -1,5 +1,5 @@
 from PIL import Image,ImageDraw
-import vtracer,sys,base64,io
+import vtracer,sys,base64,io,cairosvg
 from pathlib import Path
 from collections import deque
 im=Image.open('icon-source/neutral-sheet.png').convert('RGBA')
@@ -24,11 +24,11 @@ for k,index in enumerate(indices):
  p.putalpha(mask);bbox=p.getbbox();assert bbox; p=p.crop(bbox);p.thumbnail((298,298),Image.Resampling.LANCZOS)
  tile=Image.new('RGBA',(320,320),(0,0,0,0));tile.alpha_composite(p,((320-p.width)//2,(320-p.height)//2))
  png=Path(f'icon-traced/game-{index:02}.png');svg=png.with_suffix('.svg');tile.save(png)
- vtracer.convert_image_to_svg_py(str(png),str(svg),colormode='color',hierarchical='stacked',mode='spline',filter_speckle=6,color_precision=6,layer_difference=12,corner_threshold=60,length_threshold=4,max_iterations=10,splice_threshold=45,path_precision=2)
+ vtracer.Config(hierarchical='stacked',mode='spline',filter_speckle=6,color_precision=6,layer_difference=12,corner_threshold=60,length_threshold=4.0,max_iterations=10,splice_threshold=45,path_precision=2).convert_file(str(png),str(svg))
  doc=svg.read_text();assert '<path' in doc and '<image' not in doc
  b=base64.b64encode(svg.read_bytes()).decode()
  for i in range(0,len(b),1500):print(f'NEUTRAL_ICON_{index:02}:'+b[i:i+1500])
- out.alpha_composite(tile,((k%3)*320,(k//3)*320))
+ render=Image.open(io.BytesIO(cairosvg.svg2png(url=str(svg),output_width=320,output_height=320))).convert('RGBA');assert render.getpixel((0,0))[3]<20, 'opaque background';out.alpha_composite(render,((k%3)*320,(k//3)*320))
 bg=Image.new('RGBA',out.size,'#1c3440');bg.alpha_composite(out);b=io.BytesIO();bg.convert('RGB').save(b,format='JPEG',quality=85)
 s=base64.b64encode(b.getvalue()).decode()
 for i in range(0,len(s),1500):print('NEUTRAL_ICON_PREVIEW:'+s[i:i+1500])

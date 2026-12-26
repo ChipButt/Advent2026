@@ -11,5 +11,5 @@ jobs:
         row: [0,1,2]
     steps:
       - uses: actions/checkout@v4
-      - run: python -m pip install Pillow vtracer==0.6.11
+      - run: python -m pip install Pillow vtracer==1.0.0 cairosvg
       - run: python tools/arcade-all-season/trace-neutral-icons.py ${{ matrix.row }}
