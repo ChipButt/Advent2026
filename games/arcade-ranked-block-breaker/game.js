@@ -538,7 +538,7 @@ function loseLife(now){
 function finishRun(victory){
   state=victory?'victory':'gameOver';paused=true;saveHighScore();
   resultKicker.textContent=victory?'ALL 12 STAGES CLEARED':'RUN OVER';
-  resultTitle.textContent=victory?'Arcade Complete!':'Game Over';
+  resultTitle.textContent=victory?'Game Complete!':'Game Over';
   resultScore.textContent=String((window.elfArcadeDisplayPoints?.(score)??(score)));resultBest.textContent=String((window.elfArcadeDisplayPoints?.(highScore)??(highScore)));
   resultMessage.textContent=victory?'You cleared all twelve brick banks. Best combo: '+comboBest+'.':'You reached level '+(levelIndex+1)+' of '+LEVELS.length+'. Best combo: '+comboBest+'.';
   // Arcade receipt is emitted only after the terminal fixed tick. Keep the final playfield visible during its review.
