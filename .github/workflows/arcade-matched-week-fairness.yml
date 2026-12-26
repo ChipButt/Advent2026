@@ -3,6 +3,7 @@ on:
   push:
     branches:
       - candidate/arcade-fixed-level-fairness-20270101
+      - candidate/arcade-fixed-level-fairness-recovery-20270101
 jobs:
   matched-fairness:
     runs-on: ubuntu-latest
@@ -21,3 +22,5 @@ jobs:
       - run: node tests/arcade/indexed-week-fairness.mjs
       - run: node tests/arcade/matched-week-ui.mjs
       - run: node tests/arcade/fixed-level-fairness.mjs
+      - run: node tests/arcade/native-receipt-recovery.mjs
+      - run: node tests/arcade/fixed-level-recovery-fairness.mjs
