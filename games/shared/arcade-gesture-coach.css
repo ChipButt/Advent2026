@@ -143,3 +143,5 @@ html[data-ea-unified-controls=true] #eaGestureToggle{display:none!important}
 }
 
 @media(hover:none),(pointer:coarse){[data-ea-action-control=true]:is([data-ea-hardware-pressed=true],[aria-pressed=true],.down,.held,:active){--ea-action-surface:#ede9ce45;--ea-action-shadow:inset 0 1px 3px #172b3180}}
+
+@media(hover:hover) and (pointer:fine){html[data-ea-game] body .ea-native-key-legend{display:none!important;visibility:hidden!important}}

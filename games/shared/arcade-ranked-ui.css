@@ -1065,3 +1065,5 @@ html[data-elf-arcade-ui="santa-invaders"][data-elf-arcade-ui][data-elf-arcade-ui
 html[data-elf-arcade-ui="christmas-village-hunt"][data-elf-arcade-ui][data-elf-arcade-ui] body .sidehud{background:none!important;border:0!important;box-shadow:none!important}
 
 @media(hover:none),(pointer:coarse){html[data-ea-gesture=true][data-elf-arcade-ui="santa-invaders"] #eaGestureToggle{left:12px!important;bottom:calc(var(--ea-deck-h,68px) + 8px)!important;transform:none!important}}
+
+@media(hover:hover) and (pointer:fine){html[data-elf-arcade-ui] body .ea-key-legend{display:none!important;visibility:hidden!important}html[data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body .ea-key-legend{display:none!important;visibility:hidden!important}}
