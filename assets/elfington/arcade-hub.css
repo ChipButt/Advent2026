@@ -855,3 +855,12 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
  #arcadeHub[data-screen=detail] .arcade-guide-items{gap:1px 6px!important}
  #arcadeHub[data-screen=detail] .arcade-start-help.arcade-extra-page{padding-bottom:11px!important}
 }
+
+/* Supplemental text rules use the same CRT typography and optional page treatment. */
+#arcadeHub[data-screen=detail] .arcade-rules-guide .arcade-rules-lines{grid-column:1/-1;display:grid;gap:8px;min-width:0}
+#arcadeHub[data-screen=detail] .arcade-rules-guide .arcade-rules-lines>div{display:grid;gap:3px}
+#arcadeHub[data-screen=detail] .arcade-rules-guide .arcade-rules-lines strong{font:400 15px/1.1 "Elfington Pixel",monospace;color:#f0d493}
+#arcadeHub[data-screen=detail] .arcade-rules-guide .arcade-rules-lines p{font-size:15px!important;line-height:1.2!important;color:#e9efda}
+@media(min-width:800px) and (min-height:651px){#arcadeHub[data-screen=detail] .arcade-rules-guide .arcade-rules-lines strong{font-size:20px}#arcadeHub[data-screen=detail] .arcade-rules-guide .arcade-rules-lines p{font-size:18px!important}}
+@media(max-width:799px) and (max-height:790px){#arcadeHub[data-screen=detail] .arcade-rules-guide .arcade-rules-lines{gap:5px}#arcadeHub[data-screen=detail] .arcade-rules-guide .arcade-rules-lines p{font-size:13px!important}}
+@media(max-height:650px){#arcadeHub[data-screen=detail] .arcade-rules-guide .arcade-rules-lines{gap:3px}#arcadeHub[data-screen=detail] .arcade-rules-guide .arcade-rules-lines strong{font-size:12px}#arcadeHub[data-screen=detail] .arcade-rules-guide .arcade-rules-lines p{font-size:11px!important;line-height:1.15!important}}
