@@ -216,7 +216,6 @@ html[data-ea-unified-controls=true][data-ea-game][data-ea-game][data-ea-game][da
 html[data-ea-unified-controls=true][data-ea-game][data-ea-game][data-ea-game][data-ea-game] body :is(#jumpBtn,#runBtn,#fire,.jumpControl,.duckControl,#interactBtn,#eaLaunchBall,.ea-unified-action)[data-ea-action-control=true][data-ea-action-kind][data-ea-action-kind][data-ea-action-kind],html[data-ea-unified-controls=true][data-ea-game][data-ea-game][data-ea-game][data-ea-game] body :is(#jumpBtn,#runBtn,#fire,.jumpControl,.duckControl,#interactBtn,#eaLaunchBall,.ea-unified-action)[data-ea-action-control=true][data-ea-action-kind][data-ea-action-kind][data-ea-action-kind] :is(.controlLabel,.control-label,strong,span:not(.control-icon)){ -webkit-text-fill-color:transparent!important;-webkit-text-stroke:0 transparent!important;text-shadow:none!important; }
 }
 
-
 /* Village Hunt practice: a light, pixel-arcade instruction band; other games keep their existing coach. */
 html[data-ea-game="christmas-village-hunt"][data-ea-training=true] #eaGestureCoach[data-village-coach=true]{
  width:min(100%,440px);top:48px;gap:4px;padding:10px 16px 5px;border:0;border-radius:0;box-shadow:none;

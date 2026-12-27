@@ -51,6 +51,8 @@ jobs:
       - run: node tests/arcade/gesture-pilot-${{ matrix.kind }}.mjs
         env:
           ARCADE_AUDIT_VIEW: phone
+      - if: matrix.kind == 'parent'
+        run: node tests/arcade/village-tutorial-proof.mjs
   five-native-movement:
     runs-on: ubuntu-latest
     timeout-minutes: 20
