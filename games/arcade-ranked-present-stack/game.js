@@ -49,8 +49,11 @@ const parcels=parcelInks.map(([H,B,S])=>makeBitmap(parcelMap,{O:'#18282a',H,B,S,
 // The approved source asset is the sole character artwork. Missing or
 // invalid asset data is a build/load error, never a legacy character fallback.
 const approvedLarry=window.ParcelLineLarryArt;
-if(!approvedLarry||approvedLarry.frames.length!==8)throw Error('Parcel Line Larry artwork did not load');
+if(!approvedLarry||approvedLarry.frames.length!==13)throw Error('Parcel Line Larry artwork did not load');
 const larryFrames=approvedLarry.frames.map(rows=>makeBitmap(rows,approvedLarry.inks));
+const motion=new window.ParcelLinePresentation.Motion();
+// Runtime red tint only; source frames preserve exact artwork.
+const redLarryFrames=larryFrames.map(source=>{const frame=document.createElement('canvas');frame.width=source.width;frame.height=source.height;const g=frame.getContext('2d');g.drawImage(source,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='#f329398c';g.fillRect(0,0,frame.width,frame.height);return frame;});
 function pixelSprite(sprite,x,y,w,h,alpha=1){ctx.save();ctx.globalAlpha=alpha;ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,Math.round(x),Math.round(y),w,h);ctx.restore();}
 
 function getBest(){try{return Number(localStorage.getItem('gb-parcel-stack-endurance-v2')||0)||0;}catch(_){return 0;}}
@@ -124,13 +127,16 @@ function drawPower(type,x,y,t,size=26){
  else{ctx.beginPath();ctx.moveTo(2,-10);ctx.lineTo(-7,2);ctx.lineTo(-1,2);ctx.lineTo(-3,10);ctx.lineTo(8,-3);ctx.lineTo(2,-3);ctx.closePath();ctx.fill();}ctx.restore();
 }
 function drawLarry(p,px,py,t){
- const moving=p.moving&&p.grounded,frame=!p.grounded?(p.vy<0?6:7):moving?2+Math.floor(p.walk*4)%4:Math.floor(t*2)%2;
+ const dir=(input.right?1:0)-(input.left?1:0);
+ const blockedDir=dir&&p.grounded&&game.blockAt(p.x+dir*.10,p.y)?dir:0;
+ const pose=motion.pose(p,t,blockedDir);
  const x=Math.round(px+W*TILE/2),y=Math.round(py+H*TILE);
- ctx.save();ctx.translate(x,y);ctx.scale(p.face<0?-1:1,1);
+ ctx.save();ctx.translate(x,y);ctx.scale(pose.face<0?-1:1,1);
  if(game.powers.shield>0){ctx.filter='hue-rotate('+Math.floor(t*240%360)+'deg) saturate(1.6) brightness(1.2)';ctx.shadowColor='#fff5ae';ctx.shadowBlur=5;}
  else if(game.powers.strength>0){ctx.filter='saturate(1.5) brightness(1.15)';ctx.shadowColor='#78ffc2';ctx.shadowBlur=4;}
- if(p.invulnerable>0){ctx.shadowColor='#ffd47c';ctx.shadowBlur=3+Math.sin(t*7);}
- pixelSprite(larryFrames[frame],-16,-32,32,32);ctx.restore();
+ if(p.invulnerable>0&&!pose.red){ctx.shadowColor='#ffd47c';ctx.shadowBlur=3+Math.sin(t*7);}
+ if(pose.red){ctx.filter='none';ctx.shadowColor='#fc424b';ctx.shadowBlur=3;}
+ pixelSprite((pose.red?redLarryFrames:larryFrames)[pose.frame],-16,-32,32,32);ctx.restore();
 }
 
 function puff(x,y,color,n=8){
@@ -141,6 +147,7 @@ function puff(x,y,color,n=8){
 }
 function feedback(events){
  for(const ev of events){
+  motion.event(ev);
   if(ev.type==='land'){puff(OX+ev.x*TILE+16,OY+ev.y*TILE+26,'#e8c27e',4);tone(155,.06,'triangle',.011);}
   if(ev.type==='push'){puff(OX+ev.x*TILE+16,OY+ev.y*TILE+16,'#bce9d6',3);tone(310,.05,'triangle',.018);}
   if(ev.type==='jump')tone(220,.06,'sine',.015);
@@ -150,7 +157,7 @@ function feedback(events){
   }
   if(ev.type==='level'){addFloat('LEVEL '+ev.level,180,115);tone(1040,.25,'triangle',.04);}
   if(ev.type==='power'){const s=powerStyle[ev.power];puff(OX+ev.x*TILE,OY+ev.y*TILE,s.color,24);addFloat(s.name,180,135);tone(950,.25,'triangle',.06);}
-  if(ev.type==='hurt'||ev.type==='hit'){shake=7;tone(130,.29,'sawtooth',.04);}
+  if(ev.type==='hit'){shake=7;tone(130,.29,'sawtooth',.04);}
   if(ev.type==='over'){tone(120,.35,'triangle',.035);}
  }
 }
@@ -174,7 +181,7 @@ function draw(t){
  // Under-canvas world glows, moving present shadow, rolling floor highlights.
  for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
   const kind=game.board[r][c];
-  if(kind)drawGift(OX+c*TILE,OY+r*TILE,kind);
+  if(kind)drawGift(OX+motion.position(c,r,kind)*TILE,OY+r*TILE,kind);
  }
  for(const box of game.incoming){
   const x=OX+box.col*TILE,y=OY+box.y*TILE;
@@ -222,7 +229,7 @@ function setOverlay(mode){
  refreshHud();
 }
 function start(){
- if(!challenge||reported||started)return;game.random=seeded(challenge.seed);game.reset();tick=0;accumulator=0;controlPairs=[];pendingMask=0;rankExpired=false;particles=[];floaters=[];clearEffects=[];flash=0;shake=0;
+ if(!challenge||reported||started)return;game.random=seeded(challenge.seed);game.reset();tick=0;accumulator=0;controlPairs=[];pendingMask=0;rankExpired=false;particles=[];floaters=[];clearEffects=[];flash=0;shake=0;motion.reset();
  started=true;paused=false;input.left=false;input.right=false;input.jump=false;
  setOverlay('none');tone(650,.12,'triangle');
 }
@@ -242,6 +249,7 @@ function frame(now){
   if(game.status==='over'){started=false;setOverlay('end');$('again').hidden=true;}
   refreshHud();
  }
+ if(started&&!paused){motion.advance(dt);motion.prune(game.board);}
  updateFX(dt);draw(anim);requestAnimationFrame(frame);
 }
 window.elfArcadeJoystickInput=dir=>{input.left=started&&!paused&&dir==='left';input.right=started&&!paused&&dir==='right';};

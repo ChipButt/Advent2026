@@ -41,8 +41,8 @@ class Game {
   if(this.incoming.some(v=>v.col===target&&v.y+1>y&&v.y<y+1))return false;
   const kind=this.board[y][x];
   if(!kind)return false;
-  for(let c=target;c!==x;c-=dir)this.board[y][c]=this.board[y][c-dir];this.board[y][x]=0;this.pushWait=.14;
-  this.event('push',{x:target,y,kind});
+  const moves=[];for(let c=target;c!==x;c-=dir){const from=c-dir,k=this.board[y][from];moves.push({from,to:c,row:y,kind:k});this.board[y][c]=k;}this.board[y][x]=0;this.pushWait=.14;
+  this.event('push',{x:target,y,kind,dir,moves});
   return true;
  }
  loseLife(){
@@ -122,7 +122,7 @@ class Game {
   for(const lowerBox of this.incoming)if(lowerBox!==box&&lowerBox.y>=feet-1e-7&&p.x+W-.07>lowerBox.col&&p.x+.07<lowerBox.col+1)lower=Math.min(lower,lowerBox.y);
   const limit=lower-H;
   if(newBottom>limit+1e-7){
-   p.y=limit;p.vy=0;p.grounded=true;this.loseLife();
+   p.y=limit;p.vy=0;p.grounded=true;this.event('crush',{damaged:!(this.powers.shield>0||p.invulnerable>0),x:p.x+W/2,y:p.y});this.loseLife();
    if(this.status==='playing')this.resolveOverlap();
   }else{
    p.y=Math.min(newBottom,limit);p.vy=0;p.grounded=Math.abs(p.y-limit)<1e-7;
@@ -194,6 +194,7 @@ class Game {
   for(let r=ROWS-2;r>=0;r--)for(let c=0;c<COLS;c++){
    if(this.board[r][c] && !this.board[r+1][c]){
     this.board[r+1][c]=this.board[r][c];this.board[r][c]=0;
+    this.event('crate-settle',{col:c,fromRow:r,toRow:r+1,kind:this.board[r+1][c]});
     this.descendingParcel(c,r,r+1);if(this.status==='over')return;
    }
   }
@@ -202,7 +203,7 @@ class Game {
  clearRows(){
   let cleared=0;const rows=[];
   for(let r=ROWS-1;r>=0;r--)if(this.board[r].every(Boolean)){
-   rows.push({row:r-cleared,kinds:this.board[r].slice()});this.board.splice(r,1);this.board.unshift(Array(COLS).fill(0));
+   rows.push({row:r-cleared,kinds:this.board[r].slice()});this.board.splice(r,1);this.board.unshift(Array(COLS).fill(0));this.event('crate-row-clear',{row:r});
    // Every surviving crate above the cleared row translated down one cell.
    // Process from the lowest moved crate upward: a rider follows its lower
    // support before an upper crate is tested against them.
