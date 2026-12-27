@@ -78,6 +78,7 @@ jobs:
       - run: node tests/arcade/parcel-stack-endurance.mjs
       - run: node tests/arcade/parcel-line-crush.mjs
       - run: node tests/arcade/parcel-line-presentation.mjs
+      - run: node tests/arcade/parcel-line-push-or-jump.mjs
       - run: node tests/arcade/parcel-stack-endurance-sql.mjs
       - run: npx playwright install --with-deps chromium webkit
       - run: node tests/arcade/ranked-jigsaw.mjs

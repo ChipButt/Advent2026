@@ -19,7 +19,7 @@ const ceiling=clean();ceiling.board.forEach(row=>row.fill(0));ceiling.board[1][0
 function pack(masks){let str='';for(let i=0;i<masks.length;i+=2)str+=ALPHABET[(masks[i]<<3)|(masks[i+1]||0)];return str}
 function play(seed,policy){const game=new Game(seeded(seed)),rng=seeded(policy*17+1337),masks=[];let direction=0,tick=0;while(game.status==='playing'&&tick<MAX_PROOF_TICKS){if(policy>=0&&tick%30===0){const x=rng();direction=x<.4?1:x<.8?2:0;}const jump=policy>=0&&tick%15===0&&rng()<.55,mask=direction|(jump?4:0);masks.push(mask);game.step(1/60,{left:!!(mask&1),right:!!(mask&2),jump:!!(mask&4)});game.drainEvents();tick++;if(policy===7&&seed===19&&tick===7200)assert.equal(game.status,'playing');}return {game,trace:{ticks:tick,controls:pack(masks)},masks}}
 const long=play(19,7),elapsed=long.trace.ticks*1000/60+100,v=verifyStackEndurance(19,long.trace,elapsed);
-assert.deepEqual([v.ticks,v.score,v.objective,v.level,v.terminal,v.eligible,v.pushes],[17106,350,14,8,'out-of-hearts',true,57]);assert.equal(v.score,long.game.score);assert.equal(v.objective,long.game.lines);assert.ok(v.rewardTicks>0);
+assert.deepEqual([v.ticks,v.score,v.objective,v.level,v.terminal,v.eligible,v.pushes],[13596,200,10,6,'out-of-hearts',true,16]);assert.equal(v.score,long.game.score);assert.equal(v.objective,long.game.lines);assert.ok(v.rewardTicks>0);
 const idle=play(0,-1),iv=verifyStackEndurance(0,idle.trace,idle.trace.ticks*1000/60+100);assert.equal(iv.rewardTicks,0);assert.equal(iv.pushes,0);assert.equal(iv.eligible,false);
 assert.throws(()=>verifyStackEndurance(19,{ticks:7200,controls:pack(long.masks.slice(0,7200))},elapsed),/not complete/);
 assert.throws(()=>verifyStackEndurance(19,{ticks:v.ticks+1,controls:pack([...long.masks,0])},elapsed+100),/continued after terminal/);
@@ -38,7 +38,7 @@ const handler=createReplayHandler({env:k=>({SUPABASE_URL:'https://fixture.invali
  throw Error('Unexpected RPC');
 }});
 const request=trace=>new Request('https://fixture.invalid/replay',{method:'POST',headers:{origin:'https://fixture.invalid',authorization:'Bearer test-token','content-type':'application/json'},body:JSON.stringify({attempt_id:attempt,trace})});
-let res=await handler(request(long.trace));assert.equal(res.status,200);assert.equal((await res.json()).tickets_awarded,35);assert.equal(commit.p_score,350);assert.equal(commit.p_trace.objective,14);assert.equal(commit.p_trace.pushes,57);assert.equal(commit.p_trace.terminal,'out-of-hearts');assert.equal(commit.p_trace.reward_ticks,v.rewardTicks);
+let res=await handler(request(long.trace));assert.equal(res.status,200);assert.equal((await res.json()).tickets_awarded,20);assert.equal(commit.p_score,200);assert.equal(commit.p_trace.objective,10);assert.equal(commit.p_trace.pushes,16);assert.equal(commit.p_trace.terminal,'out-of-hearts');assert.equal(commit.p_trace.reward_ticks,v.rewardTicks);
 commit=null;res=await handler(request({...long.trace,score:999999}));assert.equal(res.status,422);assert.equal(commit,null);
 challenge={version:STACK,seed:19,max_ticks:7200,tick_hz:60};res=await handler(request(long.trace));assert.equal(res.status,422);assert.equal(commit,null);
-console.log('PASS endurance v2: shared engine, natural 285-second trace, 14 rows, level 8, 350 points = 35 tickets, 57 real pushes; idle 0 eligible, legacy replay unchanged; tampered proofs rejected.');
+console.log('PASS endurance v2: shared engine, natural 226-second trace, 10 rows, level 6, 200 points = 20 tickets, 16 real grounded pushes; idle 0 eligible, legacy replay unchanged; tampered proofs rejected.');

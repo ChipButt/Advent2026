@@ -19,7 +19,8 @@ class Motion{
    if(s&&s.kind===ev.kind)this.slides.set(dest,{...s,row:ev.toRow});
   }else if(ev.type==='crate-row-clear'){
    const next=new Map();for(const s of this.slides.values())if(s.row!==ev.row){const row=s.row<ev.row?s.row+1:s.row;next.set(key(s.to,row),{...s,row});}this.slides=next;
-  }else if(ev.type==='crush'){this.crushTime=SQUAT_SECONDS;if(ev.damaged)this.damageTime=0;}
+  }else if(ev.type==='jump'){this.pushTime=0;this.slides.clear();}
+  else if(ev.type==='crush'){this.crushTime=SQUAT_SECONDS;if(ev.damaged)this.damageTime=0;}
  }
  advance(dt){
   for(const [k,s] of this.slides){s.age+=dt;if(s.age>=SLIDE_SECONDS)this.slides.delete(k);}

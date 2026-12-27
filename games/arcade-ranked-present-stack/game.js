@@ -128,7 +128,7 @@ function drawPower(type,x,y,t,size=26){
 }
 function drawLarry(p,px,py,t){
  const dir=(input.right?1:0)-(input.left?1:0);
- const blockedDir=dir&&p.grounded&&game.blockAt(p.x+dir*.10,p.y)?dir:0;
+ const blockedDir=dir&&p.grounded&&!p.jumpQueued&&game.supportAt(p.x,p.y,false)&&game.blockAt(p.x+dir*.10,p.y)?dir:0;
  const pose=motion.pose(p,t,blockedDir);
  const x=Math.round(px+W*TILE/2),y=Math.round(py+H*TILE);
  ctx.save();ctx.translate(x,y);ctx.scale(pose.face<0?-1:1,1);

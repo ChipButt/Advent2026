@@ -18,7 +18,7 @@ class Game {
  reset(){
   this.board=Array.from({length:ROWS},()=>Array(COLS).fill(0));
   [0,1,3,6,8].forEach((c,i)=>this.board[ROWS-1][c]=1+i%5);
-  this.player={x:4.13,y:ROWS-H,vy:0,grounded:true,face:1,walk:0,invulnerable:0};
+  this.player={x:4.13,y:ROWS-H,vy:0,grounded:true,face:1,walk:0,invulnerable:0,jumpQueued:false};
   this.incoming=[];this.pickups=[];this.powers={shield:0,strength:0};this.powerWait=12;this.score=0;this.lines=0;this.level=1;this.lives=3;
   this.elapsed=0;this.spawnWait=1.9;this.fallWait=0;this.pushWait=0;this.status='playing';this.terminalReason=null;this.events=[];
  }
@@ -51,6 +51,7 @@ class Game {
   this.lives--;this.event('hit',{x:p.x+.35,y:p.y});
   if(this.lives<=0){this.end('out-of-hearts');return;}
   p.invulnerable=1.8;
+  p.jumpQueued=false;
   p.vy=0;
   p.grounded=false;
   p.x=clamp(p.x,0,COLS-W);
@@ -64,9 +65,9 @@ class Game {
   const p=this.player;
   return x<p.x+W-.08 && x+1>p.x+.08 && y<p.y+H-.08 && y+1>p.y+.08;
  }
- supportAt(x,y){
+ supportAt(x,y,includeIncoming=true){
   const feet=y+H,row=Math.round(feet);
-  if(this.incoming.some(b=>Math.abs(feet-b.y)<.003&&x+W-.07>b.col&&x+.07<b.col+1))return true;
+  if(includeIncoming&&this.incoming.some(b=>Math.abs(feet-b.y)<.003&&x+W-.07>b.col&&x+.07<b.col+1))return true;
   if(Math.abs(feet-row)>0.002)return false;
   if(row===ROWS)return true;
   if(row<0||row>=ROWS)return false;
@@ -133,8 +134,16 @@ class Game {
   const direction=(input.right?1:0)-(input.left?1:0);
   const oldX=p.x;
   p.grounded=p.vy>=0&&this.supportAt(p.x,p.y);
+  if(!p.grounded)p.jumpQueued=false;
   if(direction)p.face=direction;
-  if(input.jump&&p.grounded){p.vy=-10.7;p.grounded=false;this.event('jump');}
+  // Jump wins over pushing when requested together. A grounded jump
+  // pressed during the existing push cooldown is retained until the
+  // crate has slid; no subsequent push may interrupt it.
+  const jumpRequested=!!input.jump||!!p.jumpQueued;
+  if(jumpRequested&&p.grounded){
+   if(this.pushWait>0)p.jumpQueued=true;
+   else{p.jumpQueued=false;p.vy=-10.7;p.grounded=false;this.event('jump');}
+  }
   const dx=direction*4.15*dt;
   if(direction){
    const count=Math.max(1,Math.ceil(Math.abs(dx)/.11)),step=dx/count;
@@ -143,7 +152,7 @@ class Game {
     if(this.incomingAt(nx,p.y))break;
     const b=this.blockAt(nx,p.y);
     if(b){
-     if(this.tryPush(b.x,b.y,direction)&&!this.blockAt(nx,p.y))p.x=nx;
+     if(!jumpRequested&&!p.jumpQueued&&p.grounded&&p.vy>=0&&this.supportAt(p.x,p.y,false)&&this.tryPush(b.x,b.y,direction)&&!this.blockAt(nx,p.y))p.x=nx;
      else break;
     }else p.x=nx;
    }
