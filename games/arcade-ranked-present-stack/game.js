@@ -143,7 +143,6 @@ function feedback(events){
  for(const ev of events){
   if(ev.type==='land'){puff(OX+ev.x*TILE+16,OY+ev.y*TILE+26,'#e8c27e',4);tone(155,.06,'triangle',.011);}
   if(ev.type==='push'){puff(OX+ev.x*TILE+16,OY+ev.y*TILE+16,'#bce9d6',3);tone(310,.05,'triangle',.018);}
-  if(ev.type==='smash'){puff(OX+ev.x*TILE+16,OY+ev.y*TILE+16,'#ffdf95',15);shake=3;tone(460,.12);}
   if(ev.type==='jump')tone(220,.06,'sine',.015);
   if(ev.type==='clear'){
    for(const row of ev.rows){clearEffects.push({...row,age:0});for(let x=OX+12;x<OX+COLS*TILE;x+=24)puff(x,OY+row.row*TILE+16,'#ffe69b',4);}

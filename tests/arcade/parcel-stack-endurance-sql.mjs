@@ -20,7 +20,7 @@ const wallet=a=>one("select coalesce((select balance from elf_admin_private.snow
 const row=id=>one('select to_jsonb(r) from elf_arcade_private.attempts r where id=$1',[id]);
 const prepare=async(a,id)=>{await actor(a);return one('select public.elf_arcade_prepare_replay($1)',[id])};
 const commit=(a,id,trace,score,ticks=trace.ticks)=>one('select public.elf_arcade_commit_replay($1,$2,$3,$4::jsonb,$5,$6)',[id,a,'1'+a.slice(1),JSON.stringify(trace),score,ticks]);
-const packed=(ticks,objective,terminal='out-of-hearts',reward_ticks=ticks)=>({ticks,controls:'I'+'A'.repeat(Math.ceil(ticks/2)-1),objective,terminal,reward_ticks});
+const packed=(ticks,objective,terminal='out-of-hearts',reward_ticks=ticks,pushes=reward_ticks>0?1:0)=>({ticks,controls:'I'+'A'.repeat(Math.ceil(ticks/2)-1),objective,terminal,reward_ticks,pushes});
 const points=n=>10*n+5*(Math.floor(n/2)*(Math.floor(n/2)-1)+(n%2)*Math.floor(n/2));
 async function board(a){await actor(a);return one("select public.elf_arcade_leaderboard('present-stack',25)")}
 async function policy(a){await actor(a);const c=await one('select public.elf_arcade_catalog()');return c.games.find(g=>g.id==='present-stack').reward_policy}
@@ -56,6 +56,11 @@ await assert.rejects(commit(A,first.attempt_id,{...t,controls:t.controls.slice(1
 await assert.rejects(commit(A,first.attempt_id,{...t,extra:1},10),/Invalid verified endurance replay/);
 await assert.rejects(commit(A,first.attempt_id,{...t,reward_ticks:602},10),/Invalid verified replay activity|Invalid verified endurance score/);
 await assert.rejects(commit(A,first.attempt_id,{...t,objective:1201},10),/Invalid verified endurance score/);
+const {pushes:_,...missingPushes}=t;
+await assert.rejects(commit(A,first.attempt_id,missingPushes,10),/Invalid verified endurance replay/);
+await assert.rejects(commit(A,first.attempt_id,{...t,pushes:0},10),/Invalid verified endurance score/);
+await assert.rejects(commit(A,first.attempt_id,{...t,pushes:602},10),/Invalid verified endurance score/);
+await assert.rejects(commit(A,first.attempt_id,{...t,pushes:'1'},10),/Invalid verified endurance replay/);
 await assert.rejects(commit(A,first.attempt_id,t,15),/Invalid verified endurance score/);
 await assert.rejects(commit(A,first.attempt_id,packed(7200,1),10),/Invalid verified endurance replay/);
 let balance=await wallet(A);
@@ -64,7 +69,7 @@ assert.equal(firstReceipt.score,10);assert.equal(firstReceipt.tickets_awarded,1)
 assert.equal(firstReceipt.reward_policy.raw_score_step,10);assert.equal(await wallet(A),balance+1);
 assert.deepEqual(await commit(A,first.attempt_id,t,10),firstReceipt);
 const saved=await row(first.attempt_id);assert.equal(saved.trace.rules,'endurance-v2');assert.equal(saved.trace.terminal,t.terminal);
-assert.equal(saved.trace.objective,1);assert.equal(saved.trace.digest.length,64);assert.equal('controls' in saved.trace,false);
+assert.equal(saved.trace.objective,1);assert.equal(saved.trace.pushes,1);assert.equal(saved.trace.digest.length,64);assert.equal('controls' in saved.trace,false);
 // No current v2 receipt can supplant a v1 personal best.
 const oldAgain=await commit(A,old.attempt_id,legacyTrace,5000);
 assert.equal(oldAgain.personal_best,20);assert.equal(oldAgain.score,oldReceipt.score);assert.equal(oldAgain.tickets_awarded,oldReceipt.tickets_awarded);
@@ -88,6 +93,11 @@ assert.equal((await board(B)).personal_best,null);
 const idle=await start(B,'present-stack');await age(idle.attempt_id,123);await prepare(B,idle.attempt_id);
 const zero=await commit(B,idle.attempt_id,packed(7300,1,'out-of-hearts',0),10);assert.equal(zero.score,0);assert.equal(zero.tickets_awarded,0);
 
+// A genuine push alone cannot earn points, even with verified activity.
+const pushOnly=await start(B,'present-stack');await age(pushOnly.attempt_id,123);await prepare(B,pushOnly.attempt_id);
+const noRow=await commit(B,pushOnly.attempt_id,packed(7300,0),0);assert.equal(noRow.score,0);assert.equal(noRow.tickets_awarded,0);
+assert.equal((await row(pushOnly.attempt_id)).trace.pushes,1);
+
 // The existing two-hour attempt expiry remains. A technical-limit trace may
 // never be accepted as a terminal even if the input is otherwise well formed.
 const big=await start(A,'present-stack');await age(big.attempt_id,7191);await prepare(A,big.attempt_id);
@@ -97,7 +107,7 @@ await assert.rejects(commit(A,big.attempt_id,packed(432001,1100),points(1100)),/
 const bigReceipt=await commit(A,big.attempt_id,bigTrace,points(1100));
 assert.equal(bigReceipt.score,points(1100));assert.equal(bigReceipt.tickets_awarded,Math.floor(points(1100)/10));
 assert.equal((await row(big.attempt_id)).trace.controls,undefined);
-console.log('Parcel Stack Endurance SQL: old v1 attempts/receipts preserved; separate current leaderboard; 10 points per ticket, repeat awards, compact canonical validation, true terminals, bounded 2h proof, no duplicate payout.');
+console.log('Parcel Stack Endurance SQL: old v1 attempts/receipts preserved; separate current leaderboard; 10 points per ticket, repeat awards, compact canonical validation, real push and cleared-row eligibility, true terminals, bounded 2h proof, no duplicate payout.');
 const beforeLabel=await one("select to_jsonb(g) from elf_arcade_private.games g where id='present-stack'");
 const attemptsBefore=await one("select jsonb_agg(to_jsonb(a) order by id) from elf_arcade_private.attempts a where game_id='present-stack'");
 await db.exec(fs.readFileSync('supabase/migrations/20261227000060_elfington_parcel_line_label.sql','utf8'));

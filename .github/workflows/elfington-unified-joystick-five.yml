@@ -76,6 +76,7 @@ jobs:
       - run: ARCADE_PAUSE_TEST=1 node tests/arcade/common-score-v4.mjs
       - run: node tests/arcade/replay-dispatch.mjs
       - run: node tests/arcade/parcel-stack-endurance.mjs
+      - run: node tests/arcade/parcel-line-crush.mjs
       - run: node tests/arcade/parcel-stack-endurance-sql.mjs
       - run: npx playwright install --with-deps chromium webkit
       - run: node tests/arcade/ranked-jigsaw.mjs

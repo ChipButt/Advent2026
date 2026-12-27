@@ -53,13 +53,13 @@ begin
  ('public.elf_arcade_commit_replay(uuid,uuid,uuid,jsonb,int,int)',1,
   $old$elsif r.validator='cookie-co-replay-v1' then$old$,
   $new$elsif r.validator='stack-replay-v1' and r.challenge->>'rules'='endurance-v2' then
-  -- The trusted service provides objective, terminal and reward_ticks after
+  -- The trusted service provides objective, successful pushes, terminal and reward_ticks after
   -- deterministic replay. Client cannot invoke this service-role-only RPC.
   if r.challenge->>'max_ticks' is distinct from '432000' or r.challenge->>'tick_hz' is distinct from '60'
   or p_ticks not between 1 and 432000 or p_ticks*1000.0/60>elapsed+250
   or p_score not between 0 and 2000000 or octet_length(p_trace::text)>262144
-  or not (p_trace ?& array['controls','ticks','objective','terminal','reward_ticks'])
-  or p_trace-array['controls','ticks','objective','terminal','reward_ticks']<>'{}'::jsonb
+  or not (p_trace ?& array['controls','ticks','objective','terminal','reward_ticks','pushes'])
+  or p_trace-array['controls','ticks','objective','terminal','reward_ticks','pushes']<>'{}'::jsonb
   or jsonb_typeof(p_trace->'ticks') is distinct from 'number' or p_trace->'ticks' is distinct from to_jsonb(p_ticks)
   or jsonb_typeof(p_trace->'controls') is distinct from 'string'
   or length(p_trace->>'controls')<>((p_ticks+1)/2) or (p_trace->>'controls')!~'^[A-Za-z0-9+/]+$'
@@ -67,14 +67,18 @@ begin
   or jsonb_typeof(p_trace->'objective') is distinct from 'number' or (p_trace->>'objective')!~'^[0-9]{1,4}$'
   or p_trace->>'terminal' not in ('out-of-hearts','stack-overflow')
   or p_trace->>'terminal' is null
+  or jsonb_typeof(p_trace->'pushes') is distinct from 'number'
+  or (p_trace->>'pushes')!~'^[0-9]{1,6}$'
   or jsonb_typeof(p_trace->'reward_ticks') is distinct from 'number'
   or (p_trace->>'reward_ticks')!~'^[0-9]{1,6}$' then raise exception 'Invalid verified endurance replay';end if;
   if (p_trace->>'objective')::int not between 0 and 1200
   or (p_trace->>'reward_ticks')::int not between 0 and p_ticks
+  or (p_trace->>'pushes')::int not between 0 and p_ticks
+  or ((p_trace->>'pushes')::int>0) is distinct from ((p_trace->>'reward_ticks')::int>0)
   or p_score<>10*(p_trace->>'objective')::int+5*((((p_trace->>'objective')::int/2)*(((p_trace->>'objective')::int/2)-1))+(((p_trace->>'objective')::int%2)*((p_trace->>'objective')::int/2)))
   then raise exception 'Invalid verified endurance score';end if;
-  r:=elf_arcade_private.complete_ranked(r,p_score,jsonb_build_object('verifier',r.validator,'rules','endurance-v2','ticks',p_ticks,'reward_ticks',p_trace->'reward_ticks','objective',p_trace->'objective','terminal',p_trace->'terminal','digest',encode(sha256(convert_to(p_trace::text,'UTF8')),'hex')),ts,
-   (p_trace->>'objective')::int>=1 and (p_trace->>'reward_ticks')::int>0);
+  r:=elf_arcade_private.complete_ranked(r,p_score,jsonb_build_object('verifier',r.validator,'rules','endurance-v2','ticks',p_ticks,'reward_ticks',p_trace->'reward_ticks','objective',p_trace->'objective','pushes',p_trace->'pushes','terminal',p_trace->'terminal','digest',encode(sha256(convert_to(p_trace::text,'UTF8')),'hex')),ts,
+   (p_trace->>'objective')::int>=1 and (p_trace->>'pushes')::int>0 and (p_trace->>'reward_ticks')::int>0);
  elsif r.validator='cookie-co-replay-v1' then$new$)
  ) as x(signature,expected,old_text,new_text)
  loop

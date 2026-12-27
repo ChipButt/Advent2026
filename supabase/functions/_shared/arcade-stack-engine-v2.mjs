@@ -24,13 +24,6 @@ class Game {
  }
  event(type,details={}){this.events.push(Object.assign({type},details));}
  drainEvents(){return this.events.splice(0);}
- hitBox(x,y){
-  if(x<0||x>=COLS||y<0||y>=ROWS)return false;
-  const kind=this.board[y][x];
-  if(!kind)return false;
-  this.board[y][x]=0;this.event('smash',{x,y,kind});
-  return true;
- }
  blockAt(x,y){
   const l=Math.floor(x+.07),r=Math.floor(x+W-.07);
   const t=Math.floor(y+.06),b=Math.floor(y+H-.06);
@@ -80,25 +73,59 @@ class Game {
   for(let c=0;c<COLS;c++)if(this.board[row][c]&&x+W-.07>c&&x+.07<c+1)return true;
   return false;
  }
+ // Incoming crates are solid sides and undersides, never damage on contact.
+ incomingAt(x,y){
+  return this.incoming.some(b=>x+W-.07>b.col&&x+.07<b.col+1&&y+H>b.y+1e-7&&y<b.y+1-1e-7);
+ }
+ fits(x,y){
+  if(y<0||y+H>ROWS+1e-7||this.incomingAt(x,y))return false;
+  for(let r=0;r<ROWS;r++)if(y+H>r+1e-7&&y<r+1-1e-7)
+   for(let c=0;c<COLS;c++)if(this.board[r][c]&&x+W-.07>c&&x+.07<c+1)return false;
+  return true;
+ }
  resolveOverlap(){
   const p=this.player;
-  if(!this.blockAt(p.x,p.y))return;
-  // Find the closest genuinely clear standing space, rather than bouncing inside a box.
-  let best=null;
+  if(this.fits(p.x,p.y))return;
+  // Recovery costs no heart itself. Nearby clear supported spaces first,
+  // then clear airborne spaces, so protection can escape a crush.
+  let best=null,airborne=null;
+  const consider=(x,y)=>{
+   if(!this.fits(x,y))return;
+   const distance=Math.abs(p.x-x)+Math.abs(p.y-y)*1.4,point={x,y,distance};
+   if(this.supportAt(x,y)){if(!best||distance<best.distance)best=point;}
+   else if(!airborne||distance<airborne.distance)airborne=point;
+  };
   for(let row=0;row<=ROWS;row++)for(let col=0;col<COLS;col++){
-   const x=col+(1-W)/2,y=row-H;
-   if(y<0||this.blockAt(x,y)||!this.supportAt(x,y))continue;
-   if(this.incoming.some(b=>b.col<x+W&&b.col+1>x&&b.y<y+H&&b.y+1>y))continue;
-   const distance=Math.abs(p.x-x)+Math.abs(p.y-y)*1.4;
-   if(!best||distance<best.distance)best={x,y,distance};
+   const x=col+(1-W)/2;
+   consider(x,row-H);
+   if(row<ROWS)consider(x,row+.03);
   }
-  if(best){p.x=best.x;p.y=best.y;p.vy=0;p.grounded=true;}
-  else{
-   // A temporary crush with no supported landing is not a ceiling loss.
-   // Recover to a genuinely clear airborne cell and let gravity do the rest.
-   this.loseLife();if(this.status==='over')return;
-   for(let row=0;row<ROWS&&!best;row++)for(let col=0;col<COLS;col++){const x=col+(1-W)/2,y=row+.03;if(!this.blockAt(x,y)&&!this.incoming.some(b=>b.col<x+W&&b.col+1>x&&b.y<y+H&&b.y+1>y)){best={x,y};break;}}
-   if(best){p.x=best.x;p.y=best.y;p.vy=0;p.grounded=false;}
+  best=best||airborne;
+  if(best){p.x=best.x;p.y=best.y;p.vy=0;p.grounded=this.supportAt(p.x,p.y);}
+ }
+ // Carry riders on the top. Push an overhead contact downward while there
+ // is space. Only a floor/lower solid that closes the gap is a crush.
+ descendingParcel(col,oldY,newY,box=null){
+  const p=this.player;
+  if(newY<=oldY||p.x+W-.07<=col||p.x+.07>=col+1)return;
+  if(Math.abs(p.y+H-oldY)<.004&&p.vy>=0){
+   p.y=newY-H;p.vy=0;p.grounded=true;return;
+  }
+  const oldBottom=oldY+1,newBottom=newY+1;
+  if(oldBottom>p.y+1e-7||newBottom<=p.y+1e-7)return;
+  const feet=p.y+H;
+  let lower=ROWS;
+  for(let row=Math.max(0,Math.ceil(feet-1e-7));row<ROWS;row++){
+   for(let c=0;c<COLS;c++)if(this.board[row][c]&&p.x+W-.07>c&&p.x+.07<c+1){lower=row;break;}
+   if(lower===row)break;
+  }
+  for(const lowerBox of this.incoming)if(lowerBox!==box&&lowerBox.y>=feet-1e-7&&p.x+W-.07>lowerBox.col&&p.x+.07<lowerBox.col+1)lower=Math.min(lower,lowerBox.y);
+  const limit=lower-H;
+  if(newBottom>limit+1e-7){
+   p.y=limit;p.vy=0;p.grounded=true;this.loseLife();
+   if(this.status==='playing')this.resolveOverlap();
+  }else{
+   p.y=Math.min(newBottom,limit);p.vy=0;p.grounded=Math.abs(p.y-limit)<1e-7;
   }
  }
  movePlayer(dt,input){
@@ -113,6 +140,7 @@ class Game {
    const count=Math.max(1,Math.ceil(Math.abs(dx)/.11)),step=dx/count;
    for(let i=0;i<count;i++){
     const nx=clamp(p.x+step,0,COLS-W);
+    if(this.incomingAt(nx,p.y))break;
     const b=this.blockAt(nx,p.y);
     if(b){
      if(this.tryPush(b.x,b.y,direction)&&!this.blockAt(nx,p.y))p.x=nx;
@@ -132,6 +160,13 @@ class Game {
   p.grounded=false;
   for(let i=0;i<steps;i++){
    const ny=p.y+dy/steps;
+   // Sweep the head against solid undersides. No destruction or damage.
+   if(p.vy<0){
+    let underside=null;
+    for(let row=0;row<ROWS;row++){const bottom=row+1;if(bottom<ny||bottom>p.y+1e-7)continue;for(let c=0;c<COLS;c++)if(this.board[row][c]&&p.x+W-.07>c&&p.x+.07<c+1){underside=Math.max(underside??-Infinity,bottom);break;}}
+    for(const box of this.incoming){const bottom=box.y+1;if(bottom>=ny&&bottom<=p.y+1e-7&&p.x+W-.07>box.col&&p.x+.07<box.col+1)underside=Math.max(underside??-Infinity,bottom);}
+    if(underside!==null){p.y=underside;p.vy=0;break;}
+   }
    if(ny>=ROWS-H){p.y=ROWS-H;p.vy=0;p.grounded=true;break;}
    if(ny<0){p.y=0;p.vy=0;break;}
    // Sweep the feet against the exact top surface (no inset-based sinking).
@@ -147,8 +182,7 @@ class Game {
    const b=this.blockAt(p.x,ny);
    if(!b){p.y=ny;continue;}
    if(p.vy<0){
-    this.hitBox(b.x,b.y);
-    p.vy=0;
+    p.y=b.y+1;p.vy=0;
    }else{
     p.y=b.y-H;p.vy=0;p.grounded=true;
    }
@@ -159,9 +193,8 @@ class Game {
  settleBoard(){
   for(let r=ROWS-2;r>=0;r--)for(let c=0;c<COLS;c++){
    if(this.board[r][c] && !this.board[r+1][c]){
-    // Falling gifts can land on the elf.
-    const p=this.player;if(Math.abs(p.y+H-r)<.003&&p.x+W-.07>c&&p.x+.07<c+1){p.y=r+1-H;p.vy=0;p.grounded=true;}else if(this.overlapPlayer(c,r+1)){this.loseLife();if(this.status==='over')return;}
     this.board[r+1][c]=this.board[r][c];this.board[r][c]=0;
+    this.descendingParcel(c,r,r+1);if(this.status==='over')return;
    }
   }
   this.clearRows();
@@ -169,7 +202,13 @@ class Game {
  clearRows(){
   let cleared=0;const rows=[];
   for(let r=ROWS-1;r>=0;r--)if(this.board[r].every(Boolean)){
-   rows.push({row:r-cleared,kinds:this.board[r].slice()});this.board.splice(r,1);this.board.unshift(Array(COLS).fill(0));cleared++;r++;
+   rows.push({row:r-cleared,kinds:this.board[r].slice()});this.board.splice(r,1);this.board.unshift(Array(COLS).fill(0));
+   // Every surviving crate above the cleared row translated down one cell.
+   // Process from the lowest moved crate upward: a rider follows its lower
+   // support before an upper crate is tested against them.
+   if(this.status==='playing')for(let oldRow=r-1;oldRow>=0&&this.status==='playing';oldRow--)
+    for(let c=0;c<COLS&&this.status==='playing';c++)if(this.board[oldRow+1][c])this.descendingParcel(c,oldRow,oldRow+1);
+   cleared++;r++;
   }
   if(cleared){
    let points=0;for(let i=0;i<cleared;i++)points+=pointsForLevel(levelForRows(this.lines+i));
@@ -196,20 +235,22 @@ class Game {
  }
  updateIncoming(dt){
   const speed=dropSpeed(this.level);
-  for(let i=this.incoming.length-1;i>=0;i--){
-   const box=this.incoming[i],oldY=box.y,p=this.player;box.y+=speed*dt;
+  // Advance lower crates before higher ones. A moving lower crate is a
+  // moving support, not a stationary surface that can cause a false crush.
+  for(const box of [...this.incoming].sort((a,b)=>b.y-a.y||a.col-b.col)){
+   const i=this.incoming.indexOf(box);
+   const oldY=box.y;box.y+=speed*dt;
    let firstOccupied=ROWS;
    for(let r=0;r<ROWS;r++)if(this.board[r][box.col]){firstOccupied=r;break;}
    const landing=firstOccupied-1;
    box.y=Math.min(box.y,landing);
-   if(Math.abs(p.y+H-oldY)<.004&&p.x+W-.07>box.col&&p.x+.07<box.col+1&&p.vy>=0){p.y=box.y-H;p.vy=0;p.grounded=true;}
-   else if(this.overlapPlayer(box.col,box.y)){this.loseLife();if(this.status==='over')return;}
+   this.descendingParcel(box.col,oldY,box.y,box);if(this.status==='over')return;
    if(box.y+1>=firstOccupied){
     this.incoming.splice(i,1);
     if(landing<0){this.end('stack-overflow');return;}
     this.board[landing][box.col]=box.kind;
     this.event('land',{x:box.col,y:landing,kind:box.kind});
-    this.clearRows();
+    this.clearRows();if(this.status==='over')return;
     // A landed parcel in the top row has reached the ceiling.
     if(this.board[0].some(Boolean)){this.end('stack-overflow');return;}
    }
@@ -224,7 +265,7 @@ class Game {
  step(dt,input={}){
   if(this.status!=='playing')return;
   dt=clamp(Number.isFinite(dt)?dt:0,0,.04);
-  // Only completed rows earn points; no idle, pickup or underside-break points.
+  // Only completed rows earn points; no idle or pickup points.
   this.elapsed+=dt;
   this.player.invulnerable=Math.max(0,this.player.invulnerable-dt);
   this.pushWait=Math.max(0,this.pushWait-dt);

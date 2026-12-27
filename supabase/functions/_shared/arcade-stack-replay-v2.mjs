@@ -14,17 +14,17 @@ export function verifyStackEndurance(seed,trace,elapsed){
  if(!integer(ticks,1,MAX_PROOF_TICKS)||typeof controls!=='string'||controls.length!==Math.ceil(ticks/2)||!/^[A-Za-z0-9+/]+$/.test(controls)||!Number.isFinite(elapsed)||ticks*1000/HZ>elapsed+250)throw Error('Invalid endurance replay timing or limits');
  if(ticks%2&&(ALPHABET.indexOf(controls.at(-1))&7)!==0)throw Error('Invalid endurance replay padding');
  const game=new Game(seeded(seed)),activity=rewardActivity(ticks,HZ);
- let meaningful=0;
+ let pushes=0;
  for(let t=0;t<ticks;t++){
   if(game.status!=='playing')throw Error('Replay continued after terminal state');
   const pair=ALPHABET.indexOf(controls[t>>1]),mask=t%2?pair&7:pair>>3;
   game.step(1/HZ,{left:!!(mask&1),right:!!(mask&2),jump:!!(mask&4)});
-  // Require genuine parcel interaction, not idle/random completed rows or
-  // meaningless keyboard toggles. Underside breaking never earns points itself.
-  if(game.drainEvents().some(e=>e.type==='push'||e.type==='smash')){meaningful++;activity.mark(t);}
+  // Only a successful crate push counts; jumping into a crate, walking or
+  // incidental gravity-cleared rows do not constitute qualified interaction.
+  if(game.drainEvents().some(e=>e.type==='push')){pushes++;activity.mark(t);}
  }
  if(game.status!=='over'||!['out-of-hearts','stack-overflow'].includes(game.terminalReason))throw Error('Run was not complete');
  if(!integer(game.score,0,MAX_SCORE)||!integer(game.lines,0,1200))throw Error('Invalid verified score');
- const rewardTicks=meaningful?activity.ticks:0;
- return {version:VERSION,rules:RULES,ticks,score:game.score,objective:game.lines,level:game.level,eligible:game.lines>=1&&game.score>=10&&rewardTicks>0,terminal:game.terminalReason,rewardTicks};
+ const rewardTicks=pushes?activity.ticks:0;
+ return {version:VERSION,rules:RULES,ticks,score:game.score,objective:game.lines,level:game.level,pushes,eligible:game.lines>=1&&game.score>=10&&pushes>0&&rewardTicks>0,terminal:game.terminalReason,rewardTicks};
 }
