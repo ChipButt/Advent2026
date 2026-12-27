@@ -11,7 +11,7 @@ const lessons={
  "snowy-crossing":[["up","Push joystick forward","Hop forward"],["left","Push joystick left","Hop one space left"],["right","Push joystick right","Hop one space right"]],
  "christmas-dash":[["left","Push joystick left","Change lane"],["right","Push joystick right","Change lane"],["jump","Tap Jump","Jump over obstacles"],["duckDown","Hold Duck","Duck under obstacles"]],
  "santa-invaders":[["steer","Move the joystick","Move your snowman"],["fire","Hold Fire","Release Fire to cool down"]],
- "christmas-village-hunt":[["move","Move the joystick","Move while your finger is held"],["look","Drag across the right side","Look around"],["jump","Tap Jump","Hop over obstacles"],["sprint","Hold Run while moving","Watch your stamina"],["interact","Tap Take near a present","Get close first"]]
+ "christmas-village-hunt":[["move","Move","Push the joystick in any direction."],["look","Look around","Drag across the scene to turn."],["jump","Jump","Tap JUMP to hop."],["sprint","Run","Hold RUN and move at the same time."],["interact","Collect a parcel","Walk into a parcel, or tap TAKE when close."]]
 };
 const startIds={"snowy-crossing":"start","christmas-dash":"startBtn","santa-invaders":"primaryButton","christmas-village-hunt":"startBtn"};
 let mode="gestures",step=-1,coach,done=false,started=false;
@@ -61,6 +61,30 @@ coach=document.createElement("section");coach.id="eaGestureCoach";coach.setAttri
 document.body.append(coach);
 root.dataset.eaTrainingPhase="intro";
 const list=lessons[game];
+const village=game==="christmas-village-hunt";
+const villageDesktop=[["Move","Hold W A S D or the arrow keys."],["Look around","Click and drag across the scene."],["Jump","Press Space to hop."],["Run","Hold Shift while moving."],["Collect a parcel","Walk into a parcel, or press E when close."]];
+function villageCue(kind){
+ const box=document.createElement("span");box.className="ea-village-cue";box.dataset.cue=kind;box.setAttribute("aria-hidden","true");
+ const key=(t)=>'<kbd>'+t+'</kbd>';
+ const joystick='<span class="ea-village-mini-joystick"><b>↑</b><b>←</b><i></i><b>→</b><b>↓</b></span>';
+ const drag='<svg viewBox="0 0 76 36" fill="none" aria-hidden="true"><path d="M6 9H70M6 9l7-6M6 9l7 6M70 9l-7-6M70 9l-7 6" stroke="#f6d389" stroke-width="2" stroke-linecap="square"/><path d="M32 33l-5-8c-1-3 2-4 4-2l4 4V10c0-4 5-4 5 0v10l5-2 5 2 3 4-2 9" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round"/></svg>';
+ const parcel='<svg viewBox="0 0 40 36" aria-hidden="true"><path d="M3 9 20 2l17 7v20l-17 6L3 29Z" fill="#d3b463" stroke="#fce0a0" stroke-width="2"/><path d="M3 9l17 8 17-8M20 17v18M12 6l17 8v8" fill="none" stroke="#5c4527" stroke-width="2"/></svg>';
+ const cap=(label,cls)=>'<span class="ea-village-mini-button '+cls+'">'+label+'</span>';
+ if(kind==="look")box.innerHTML=drag;
+ else if(!coarse){box.innerHTML=kind==="move"?'<span class="ea-village-key-grid">'+key("W")+key("A")+key("S")+key("D")+'</span>':kind==="jump"?key("SPACE"):kind==="sprint"?key("SHIFT")+key("W"):parcel+key("E");}
+ else box.innerHTML=kind==="move"?joystick:kind==="jump"?cap("JUMP","jump"):kind==="sprint"?joystick+cap("RUN","run"):parcel+cap("TAKE","take");
+ return box;
+}
+function villageBanner(total){
+ const row=document.createElement("div");row.className="ea-village-practice-row";const p=document.createElement("p");p.className="ea-coach-kicker";p.textContent="PRACTICE · NO SCORE";row.append(p);
+ if(total){const progress=document.createElement("span");progress.className="ea-village-progress";progress.setAttribute("aria-label","Step "+Math.min(step+1,list.length)+" of "+list.length);for(let i=0;i<list.length;i++){const seg=document.createElement("i");seg.dataset.state=i<step?"done":i===step?"active":"next";progress.append(seg)}row.append(progress)}
+ return row;
+}
+function villageCard(title,copy,control){
+ coach.dataset.villageCoach="true";coach.replaceChildren(villageBanner(step>=0&&step<list.length));const h=document.createElement("h2");h.textContent=title;const p=document.createElement("p");p.className="ea-village-copy";p.textContent=copy;
+ if(control){const line=document.createElement("div");line.className="ea-village-instruction";const words=document.createElement("div");words.append(h,p);line.append(control,words);coach.append(line)}else coach.append(h,p);
+}
+
 function button(text,id,fn){const b=document.createElement("button");b.type="button";b.textContent=text;b.id=id;b.onclick=fn;return b}
 function skip(){if(done)return;done=true;post("elf-arcade-training-done",{completed:step>=list.length,mode})}
 function renderIntro(){
@@ -69,16 +93,21 @@ function renderIntro(){
  const native=document.getElementById(startIds[game]);const begin=button("Try it","eaCoachStart",()=>{if(started||!native||native.disabled)return;started=true;root.dataset.eaTrainingPhase="playing";step=0;native.click();renderStep()});
  begin.disabled=!native||native.disabled;
  if(native){const sync=()=>{begin.disabled=native.disabled};new MutationObserver(sync).observe(native,{attributes:true,attributeFilter:["disabled"]});}
- coach.append(p,h,copy,begin,button("Skip to game","eaCoachSkip",skip));
+ if(village){villageCard("Learn the controls","Five quick actions. No Tickets or high score.");coach.append(begin,button("Skip to game","eaCoachSkip",skip));}else coach.append(p,h,copy,begin,button("Skip to game","eaCoachSkip",skip));
 }
 function renderStep(){
- if(done)return;coach.replaceChildren();const p=document.createElement("p");p.className="ea-coach-kicker";p.textContent="PRACTICE • "+Math.min(step+1,list.length)+"/"+list.length;coach.append(p);
+ if(done)return;
+ if(village){
+  if(step>=list.length){root.dataset.eaTrainingPhase="complete";villageCard("Ready to play!","All five controls learned.");coach.append(button("Play for Tickets","eaCoachPlay",skip));return}
+  const [kind,mobileTitle,mobileCopy]=list[step], [title,copy]=coarse?[mobileTitle,mobileCopy]:villageDesktop[step];villageCard(title,copy,villageCue(kind));coach.append(button("Skip to game","eaCoachSkip",skip));return;
+ }
+ coach.replaceChildren();const p=document.createElement("p");p.className="ea-coach-kicker";p.textContent="PRACTICE • "+Math.min(step+1,list.length)+"/"+list.length;coach.append(p);
  if(step>=list.length){root.dataset.eaTrainingPhase="complete";const h=document.createElement("h2");h.textContent="Ready to play!";coach.append(h,button("Play for Tickets","eaCoachPlay",skip));return}
  const [kind,title,caption]=list[step],h=document.createElement("h2");h.textContent=title;const copy=document.createElement("p");copy.textContent=caption;
  const cue=document.createElement("span");cue.className="ea-coach-cue";cue.dataset.kind=kind;cue.setAttribute("aria-hidden","true");cue.innerHTML='<i></i>';
  coach.append(h,copy,cue,button("Skip to game","eaCoachSkip",skip));
 }
 window.elfGestureCoach={record(kind){if(!started||done||step<0||step>=list.length)return;if(list[step][0]!==kind)return;step++;renderStep()}};
-window.addEventListener("message",e=>{if(e.source!==parent||e.data?.type!=="elf-arcade-training-ended"||e.data.game!==game||done||step>=list.length)return;root.dataset.eaTrainingPhase="complete";coach.replaceChildren();const h=document.createElement("h2");h.textContent="Try again?";const p=document.createElement("p");p.textContent="No score was recorded.";coach.append(h,p,button("Try again","eaCoachRetry",()=>post("elf-arcade-training-retry")),button("Skip to game","eaCoachSkip",skip));});
+window.addEventListener("message",e=>{if(e.source!==parent||e.data?.type!=="elf-arcade-training-ended"||e.data.game!==game||done||step>=list.length)return;root.dataset.eaTrainingPhase="complete";if(village){villageCard("Try again?","No score was recorded.");coach.append(button("Try again","eaCoachRetry",()=>post("elf-arcade-training-retry")),button("Skip to game","eaCoachSkip",skip));return}coach.replaceChildren();const h=document.createElement("h2");h.textContent="Try again?";const p=document.createElement("p");p.textContent="No score was recorded.";coach.append(h,p,button("Try again","eaCoachRetry",()=>post("elf-arcade-training-retry")),button("Skip to game","eaCoachSkip",skip));});
 renderIntro();
 })();

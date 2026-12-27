@@ -48,11 +48,11 @@ const GESTURE_GAMES=new Set(["snowy-crossing","christmas-dash","santa-invaders",
 let training=null,trainingSeenHere=new Set;
 function gestureKey(id){return "elfington-gesture-pref-v1:"+owner+":"+id}
 function seenKey(id){return "elfington-gesture-seen-v1:"+owner+":"+id}
-function gestureOn(id){return gesturePilot&&GESTURE_GAMES.has(id)&&matchMedia("(hover:none),(pointer:coarse)").matches}
+function gestureOn(id){return gesturePilot&&GESTURE_GAMES.has(id)&&(id==="christmas-village-hunt"||matchMedia("(hover:none),(pointer:coarse)").matches)}
 function gestureMode(id){try{return localStorage.getItem(gestureKey(id))==="buttons"?"buttons":"gestures"}catch{return "gestures"}}
 function trainingSeen(id){if(trainingSeenHere.has(seenKey(id)))return true;try{return localStorage.getItem(seenKey(id))==="1"}catch{return false}}
 function setGestureMode(id,mode){if(!["gestures","buttons"].includes(mode))return;try{localStorage.setItem(gestureKey(id),mode)}catch{}}
-function gestureQuery(id,practice=false){return gesturePilot&&MOVEMENT_GAMES.has(id)&&matchMedia("(hover:none),(pointer:coarse)").matches?"&gesturePilot=1&controls=gestures"+(practice?"&gestureTraining=1":""):""}
+function gestureQuery(id,practice=false){return gesturePilot&&MOVEMENT_GAMES.has(id)&&(practice&&id==="christmas-village-hunt"||matchMedia("(hover:none),(pointer:coarse)").matches)?"&gesturePilot=1&controls=gestures"+(practice?"&gestureTraining=1":""):""}
 function openTraining(g){if(!gestureOn(g.id)||training||active||!openGameDialog(g))return false;
  const frame=$("arcadeGameFrame");training={game:g.id,owner,epoch,ready:false};$("arcadeGameMode").textContent="PRACTICE · NO SCORE";$("arcadeGameWallet").hidden=true;
  frame.hidden=false;frame.src="./games/"+REPLAY[g.id][5]+"/index.html?elfArcade=1&elfMode=practice&arcade=ranked"+gestureQuery(g.id,true);return true;
