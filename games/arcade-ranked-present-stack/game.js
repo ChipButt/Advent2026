@@ -14,7 +14,100 @@ window.addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==pa
 const input={left:false,right:false,jump:false};
 let started=false,paused=false,last=0,anim=0,particles=[],floaters=[],flash=0,shake=0,sound=true;
 let audio=null,clearEffects=[];const powerStyle={shield:{name:'STAR SHIELD',color:'#f9dc65'},strength:{name:'SUPER STRENGTH',color:'#71eab1'}};
-const palettes=[['#ed7770','#ad243d','#ffe5a1'],['#71b9ec','#285995','#eaf7ff'],['#69c997','#23744c','#ffdf9d'],['#ffb65b','#bc6331','#fff2ca'],['#bb9be4','#7653a3','#fff0bd'],['#87dfdc','#248c9b','#fff1db']];
+// Native 1-bit-edge pixel sprites: six clearly separated parcel colours.
+// The same hand-authored bitmap is shaded with different packing-board inks.
+const parcelInks=[
+ ['#e18b68','#c65d47','#914137'],['#83b8df','#477da9','#305477'],['#a6cd82','#689a54','#466c42'],
+ ['#edc176','#ce8a41','#8d5b35'],['#c4a2de','#9b72ba','#6b4d88'],['#7cd1c7','#409e96','#276e72']
+];
+const parcelMap=[
+ '...OOOOOOOOOO..',
+ '..OHHHHHTTHHHO.',
+ '.OHHHHHHTTHHHSO',
+ 'OHHHHHHHTTHHSSO',
+ 'OBBBBBBBTTBBSSO',
+ 'OBBBBBBBHHBBSSO',
+ 'OBBBBLLBBBBBSSO',
+ 'OBBLLLLBBBBBSSO',
+ 'OBBLLILBBBBBSSO',
+ 'OBBLLLLBBBBBSSO',
+ 'OBBBBBBBBBBBSSO',
+ 'OSSSSSSSSSSSSSO',
+ 'OOOOOOOOOOOOOOO'
+].map(r=>r.padEnd(15,'.'));
+const elfInk={O:'#092329',A:'#457b85',C:'#80ced0',T:'#2d6775',Y:'#f3c46c',S:'#ffe0a5',D:'#bf8d59',E:'#10232e',J:'#3e9b79',L:'#7bd3a0',B:'#254b54',P:'#608caa',K:'#153342',W:'#c1e4db'};
+function makeBitmap(rows,inks){
+ const w=rows[0].length,h=rows.length,im=document.createElement('canvas');im.width=w;im.height=h;
+ const pix=im.getContext('2d');for(let y=0;y<h;y++){if(rows[y].length!==w)throw Error('Pixel sprite dimensions');for(let x=0;x<w;x++){const ink=inks[rows[y][x]];if(!ink)continue;pix.fillStyle=ink;pix.fillRect(x,y,1,1);}}
+ return im;
+}
+const parcels=parcelInks.map(([H,B,S])=>makeBitmap(parcelMap,{O:'#13232a',H,B,S,T:'#f4d39a',L:'#f6e8b9',I:'#685f4c'}));
+// 16x20 profile: pointed ear, angled dispatch cap, neck scarf, work
+// tunic, belt, trousers and boots. Explicit independent gait and jump
+// frames share the same head and torso, so the silhouette does not morph.
+const elfHead=[
+ '....OOOOOO......',
+ '...OCCCCCTOO....',
+ '..OCCCAATTTTO...',
+ '.OCTTTOOOOOOOO..',
+ '.OOOOOSSSSSSO...',
+ '...ODSSSESSOO...',
+ '..OSSODSSSSSSO..',
+ '..ODDSDSSSSDO...',
+ '...OOODDDOOO....',
+ '.....OWWOO......'
+];
+const elfIdle=[
+ '....OLJJJOO.....',
+ '...OLJJJJJJO....',
+ '...OJJJLJOJJO...',
+ '...OJJJBBOJDO...',
+ '....OBBYBOOO....',
+ '....OPPPPO......',
+ '....OPPOPPO.....',
+ '....OPPOPPO.....',
+ '...OKKO.KKO.....',
+ '...OOOO.OOO.....'
+];
+const elfWalkA=[
+ '....OLJJJOO.....',
+ '...OLJJJJJJO....',
+ '..OLJJJJOJJJO...',
+ '..ODJJJBOJDO....',
+ '...OOBYBOOO.....',
+ '....OPPPPPO.....',
+ '...OPPOOPPO.....',
+ '..OPPO...OPO....',
+ '.OKKO....OKKO...',
+ '.OOOO....OOOO...'
+];
+const elfWalkB=[
+ '....OLJJJOO.....',
+ '...OLJJJJJJO....',
+ '...OJJJLJOJJO...',
+ '...OJJJBBOJDO...',
+ '....OBBYBOOO....',
+ '....OPPPPO......',
+ '.....OPPPO......',
+ '....OPPOPO......',
+ '...OKKOOKKO.....',
+ '...OOOOOOO......'
+];
+const elfJump=[
+ '....OLJJJOO.....',
+ '...OLJJJJJJO....',
+ '...OJJJOJJO.....',
+ '...ODJBOJJDO....',
+ '....OBYBOOO.....',
+ '....OPPPPO......',
+ '...OPPOPPPPO....',
+ '..OKKO..OPPO....',
+ '..OOOO..OKKO....',
+ '........OOOO....'
+];
+const elves=[elfIdle,elfWalkA,elfWalkB,elfJump].map(rows=>makeBitmap([...elfHead,...rows],elfInk));
+function pixelSprite(sprite,x,y,w,h,alpha=1){ctx.save();ctx.globalAlpha=alpha;ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,Math.round(x),Math.round(y),w,h);ctx.restore();}
+
 function getBest(){try{return Number(localStorage.getItem('gb-parcel-stack-endurance-v2')||0)||0;}catch(_){return 0;}}
 let best=getBest();
 function storeBest(){if(game.score>best){best=game.score;try{localStorage.setItem('gb-parcel-stack-endurance-v2',String(best));}catch(_){}}}
@@ -75,11 +168,9 @@ function buildBackdrop(){
 }
 const backdrop=buildBackdrop();
 function drawGift(x,y,kind,alpha=1){
- const [light,dark,ribbon]=palettes[(kind-1)%palettes.length];ctx.save();ctx.globalAlpha=alpha;ctx.translate(x,y);
- round(ctx,2,6,28,25,4,'#10252b80');
- round(ctx,2,5,28,24,4,gradient(ctx,2,5,28,29,light,dark),'#163238',.7);
- round(ctx,3,6,26,5,2,light);
- round(ctx,13,5,6,24,1,ribbon);round(ctx,5,17,9,7,1,'#f4e5bf','#835b3b',.5);ctx.fillStyle='#8b683e';ctx.fillRect(6,19,6,1);ctx.fillRect(6,21,5,1);ctx.restore();
+ // A 15x13 source bitmap, scaled to integer 2px blocks. The bottom
+ // remains flush with its original collision cell, with no gift ribbon.
+ pixelSprite(parcels[(kind-1)%parcels.length],x+1,y+6,30,26,alpha);
 }
 function drawPower(type,x,y,t,size=26){
  const s=powerStyle[type];ctx.save();ctx.translate(x,y);ctx.scale(size/26,size/26);ctx.shadowColor=s.color;ctx.shadowBlur=10+Math.sin(t*6)*3;
@@ -87,34 +178,18 @@ function drawPower(type,x,y,t,size=26){
  if(type==='shield'){ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?4:9;i?ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r):ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();}
  else{ctx.beginPath();ctx.moveTo(2,-10);ctx.lineTo(-7,2);ctx.lineTo(-1,2);ctx.lineTo(-3,10);ctx.lineTo(8,-3);ctx.lineTo(2,-3);ctx.closePath();ctx.fill();}ctx.restore();
 }
-function limb(g,x,y,angle,len,color,thickness,foot=false){
- g.save();g.translate(x,y);g.rotate(angle);g.lineCap='round';g.strokeStyle='#20382e';g.lineWidth=thickness+1.5;g.beginPath();g.moveTo(0,0);g.lineTo(0,len);g.stroke();g.strokeStyle=color;g.lineWidth=thickness;g.stroke();
- if(foot){round(g,-2.8,len-1,9,4,2,'#254b3a','#19352f',.7);ellipse(g,5,len,.9,.9,'#f7d77e');}else ellipse(g,0,len,2.5,2.6,'#ffd1ab');g.restore();
-}
 function drawElf(p,px,py,t){
  const moving=p.moving&&p.grounded,phase=p.walk*Math.PI*2;
- const stride=moving?Math.sin(phase)*.68:0;
- const air=!p.grounded,up=p.vy<0;
- const bob=moving?Math.abs(Math.sin(phase))*.75:0;
- ctx.save();ctx.translate(px+W*TILE/2,py+H*TILE);ctx.scale(p.face<0?-1:1,.72);
- // Persistent silhouette, with a warm outline during recovery (never hide frames).
- if(game.powers.shield>0){ctx.filter='hue-rotate('+Math.floor(t*240%360)+'deg) saturate(1.8) brightness(1.25)';ctx.shadowColor='#fff5ae';ctx.shadowBlur=7;}
- else if(game.powers.strength>0){ctx.filter='saturate(1.8) brightness(1.2)';ctx.scale(1.13,1);ctx.shadowColor='#78ffc2';ctx.shadowBlur=5;}
- if(p.invulnerable>0){ctx.shadowColor='#ffd47c';ctx.shadowBlur=4+2*Math.sin(t*7);}
- ctx.translate(0,-bob);
- limb(ctx,-4,-9,air?-.48:stride,7,'#e3efe2',4,true);
- limb(ctx,4,-9,air?.45:-stride,7,'#f3a3a0',4,true);
- limb(ctx,-7,-20,air?-.8:-stride*.75,8,'#367d51',5);
- round(ctx,-8,-23,16,15,5,gradient(ctx,-8,-23,8,-8,'#68bd78','#26774a'),'#1e4737',.8);
- round(ctx,-8,-13,16,3,1,'#493334');round(ctx,1,-14,4,5,1,'#edc16d');
- ctx.beginPath();ctx.moveTo(-6,-23);ctx.lineTo(0,-19);ctx.lineTo(6,-23);ctx.lineTo(0,-24);ctx.fillStyle='#fff1d6';ctx.fill();
- limb(ctx,6,-20,air?(up?-1.2:-.6):stride*.75,8,'#4c9e65',5);
- // Profile face and a curled felt hat.
- ellipse(ctx,-7,-27,3,3.3,'#e5a681');ellipse(ctx,1,-28,8,8,'#ffdab0');
- ellipse(ctx,-5,-29,2.5,4.6,'#83573c');ellipse(ctx,5,-29,.9,1.25,'#273838');ellipse(ctx,8,-26,2,1.7,'#f4b58d');
- ctx.strokeStyle='#9b5947';ctx.lineWidth=.8;ctx.beginPath();ctx.arc(4,-25,2.2,.1,1.5);ctx.stroke();
- ctx.beginPath();ctx.moveTo(-9,-32);ctx.quadraticCurveTo(-11,-40,-2,-41);ctx.quadraticCurveTo(5,-41,7,-34);ctx.quadraticCurveTo(-1,-37,-7,-35);ctx.closePath();ctx.fillStyle=gradient(ctx,-9,-41,7,-32,'#74b7c8','#286777');ctx.fill();ctx.strokeStyle='#25576a';ctx.lineWidth=.8;ctx.stroke();
- round(ctx,-9,-35,17,4,2,'#fff1d5');ellipse(ctx,-10,-39,2.7,2.7,'#ffde8c');
+ const sprite=elves[!p.grounded?3:moving?(Math.sin(phase)>=0?1:2):0];
+ const x=Math.round(px+W*TILE/2),y=Math.round(py+H*TILE);
+ ctx.save();ctx.translate(x,y);ctx.scale(p.face<0?-1:1,1);
+ // Keep art on the native collision footprint. Power effects tint the
+ // actual frame; recovery never hides the character or changes hitboxes.
+ if(game.powers.shield>0){ctx.filter='hue-rotate('+Math.floor(t*240%360)+'deg) saturate(1.6) brightness(1.2)';ctx.shadowColor='#fff5ae';ctx.shadowBlur=5;}
+ else if(game.powers.strength>0){ctx.filter='saturate(1.5) brightness(1.15)';ctx.shadowColor='#78ffc2';ctx.shadowBlur=4;}
+ if(p.invulnerable>0){ctx.shadowColor='#ffd47c';ctx.shadowBlur=3+Math.sin(t*7);}
+ const bob=moving&&sprite===elves[1]?1:0;
+ pixelSprite(sprite,-12,-30-bob,24,30);
  ctx.restore();
 }
 
