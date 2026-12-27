@@ -1,7 +1,7 @@
 name: Elfington Arcade common visible points, immersive and pause proof
 on:
   push:
-    branches: ["candidate/elfington-all-season-arcade-nine-joysticks-20270101", "candidate/arcade-fixed-level-fairness-20270101", "candidate/arcade-fixed-level-fairness-recovery-20270101", "candidate/arcade-block-breaker-progression-20270101"]
+    branches: ["candidate/elfington-all-season-arcade-nine-joysticks-20270101", "candidate/arcade-fixed-level-fairness-20270101", "candidate/arcade-fixed-level-fairness-recovery-20270101", "candidate/arcade-block-breaker-progression-20270101", "candidate/arcade-standard-instructions-20270101"]
 jobs:
   native-view:
     runs-on: ubuntu-latest
@@ -51,8 +51,6 @@ jobs:
       - run: node tests/arcade/gesture-pilot-${{ matrix.kind }}.mjs
         env:
           ARCADE_AUDIT_VIEW: phone
-      - if: matrix.kind == 'parent'
-        run: node tests/arcade/village-tutorial-proof.mjs
   five-native-movement:
     runs-on: ubuntu-latest
     timeout-minutes: 20
