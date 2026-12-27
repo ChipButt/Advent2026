@@ -193,7 +193,17 @@ function draw(t){
  const p=game.player,px=OX+p.x*TILE,py=OY+p.y*TILE;
  if(p.grounded)ellipse(ctx,px+W*TILE/2,py+H*TILE,10,2,'#10242d80');
  drawLarry(p,px,py,t);
- Object.keys(game.powers).filter(k=>game.powers[k]>0).forEach((k,i)=>{const s=powerStyle[k],x=12+i*116,y=478;round(ctx,x,y,108,26,5,'#17383e','#dbc28a',1);drawPower(k,x+13,y+13,t,18);write(ctx,s.name,x+27,y+10,7,'#fff6dd');round(ctx,x+27,y+15,75,6,3,'#0e252c');round(ctx,x+27,y+15,75*game.powers[k]/POWERS[k],6,3,s.color);});
+ // Integrated bottom CRT status strip: icon, explicit seconds and a
+ // shrinking underline, aligned to fixed slots. No overlay boxes or
+ // ambiguous tiny bar; a power disappears only when its timer expires.
+ for(const [i,k] of ['shield','strength'].entries()){
+  const remaining=game.powers[k];if(remaining<=0)continue;
+  const s=powerStyle[k],x=18+i*164,y=478,label=k==='shield'?'SHIELD':'STRENGTH';
+  drawPower(k,x+13,y+11,t,18);
+  write(ctx,label,x+28,y+10,10,'#fff6dd');
+  write(ctx,Math.ceil(remaining)+'s',x+150,y+10,10,s.color,'right');
+  rect(ctx,x+28,y+15,122,4,'#1c3e49');rect(ctx,x+28,y+15,Math.max(0,Math.min(122,122*remaining/POWERS[k])),4,s.color);
+ }
 
  // Controlled particles and crisp score sparks.
  for(const p of particles){
