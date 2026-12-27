@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import {createHash} from 'node:crypto';
 import * as b from '../../games/arcade-ranked-cookie-co/engine-v2.mjs';
 import * as s from '../../supabase/functions/_shared/arcade-cookie-engine-v2.mjs';
 assert.equal(fs.readFileSync(new URL('../../games/arcade-ranked-cookie-co/engine-v2.mjs',import.meta.url),'utf8'),fs.readFileSync(new URL('../../supabase/functions/_shared/arcade-cookie-engine-v2.mjs',import.meta.url),'utf8'));
@@ -29,3 +30,15 @@ assert.equal(shapes.size,4);assert.equal(b.patienceMs(100),12000);assert.equal(b
 assert.equal(b.bakeTarget({shape:'round'},0),3600);
 assert.equal(b.bakeScore(3600,3900),1);assert.equal(b.bakeScore(3600,3901),0);
 console.log('PASS Cookie Creation endurance v2: deterministic order progression; all four actual shapes; 40 geometry-verified recipes; oven timing/upgrades; score; incomplete, expiry, malformed proofs; browser/server byte parity');
+
+// Golden result from the unoptimized geometry, 60k point pairs and 50k marks.
+let state=91232123;const rnd=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296;};const hash=createHash('sha256');
+for(const shape of Object.keys(b.shapes))for(let i=0;i<15000;i++){const x=rnd(),y=rnd();hash.update([b.inside(shape,x,y),b.insideFrost(shape,x,y)].map(Number).join(''));}
+for(let i=0;i<100;i++){
+ const order=b.makeOrder(19,i,i),cookie=b.newCookie();cookie.shape=order.shape;cookie.bake=order.bake;
+ const kinds=[order.frost,order.frost,'red','green','blue','white','sprinkles','chocolate','gummy','stars'];
+ for(let k=0;k<500;k++){const x=Math.round(rnd()*10000)/10000,y=Math.round(rnd()*10000)/10000,kind=kinds[Math.floor(rnd()*kinds.length)],op=b.sweetKinds.includes(kind)?'place':'brush';hash.update(String(Number(b[op](cookie,kind,x,y))));}
+ hash.update(JSON.stringify(b.evaluate(order,cookie,i)));hash.update(JSON.stringify(cookie.frost));hash.update(JSON.stringify(cookie.sprinkles));hash.update(JSON.stringify(cookie.sprinklePieces.map(p=>[Math.round(p.x*1e9),Math.round(p.y*1e9),Math.round(p.angle*1e9),p.color,Math.round(p.length*1e9)])));
+}
+assert.equal(hash.digest('hex'),'ef60be65bbd8721c5cab50fb86e68334e1b45753d1f35a89dcdfa377f31791f9','Original geometry and deterministic strokes must retain their outcome');
+

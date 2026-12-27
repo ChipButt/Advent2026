@@ -46,58 +46,92 @@ export function frostCorners(shape){
   return {entry:[v[0]+(a[0]-v[0])*r/da,v[1]+(a[1]-v[1])*r/da],vertex:v,exit:[v[0]+(b[0]-v[0])*r/db,v[1]+(b[1]-v[1])*r/db]};
  });
 }
-const frostPolys=new Map();
+// Cache row-indexed contour edges. Every potentially crossing edge still uses
+// the original crossing equation, in its original order. No approximate masks.
+const frostPolys=new Map(),edgeSegments=new Map(),ROW_BINS=128;
+function polygonRows(points){
+ const rows=Array.from({length:ROW_BINS},()=>[]);
+ for(let i=0,j=points.length-1;i<points.length;j=i++){
+  const edge=[points[i],points[j]],lo=Math.max(0,Math.floor(Math.min(edge[0][1],edge[1][1])*ROW_BINS)),hi=Math.min(ROW_BINS-1,Math.floor(Math.max(edge[0][1],edge[1][1])*ROW_BINS));
+  for(let y=lo;y<=hi;y++)rows[y].push(edge);
+ }
+ return rows;
+}
+function crosses(rows,x,y){
+ let hit=false;for(const [[a,b],[c,d]] of rows[Math.max(0,Math.min(ROW_BINS-1,Math.floor(y*ROW_BINS)))])if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;
+ return hit;
+}
+function nearEdge(shape,x,y,r){
+ if(!edgeSegments.has(shape)){const p=shapes[shape];if(!p)return true;edgeSegments.set(shape,p.map((a,i)=>{const b=p[(i+1)%p.length],dx=b[0]-a[0],dy=b[1]-a[1];return {a,dx,dy,den:dx*dx+dy*dy,minX:Math.min(a[0],b[0]),maxX:Math.max(a[0],b[0]),minY:Math.min(a[1],b[1]),maxY:Math.max(a[1],b[1])};}));}
+ for(const {a,dx,dy,den,minX,maxX,minY,maxY} of edgeSegments.get(shape)){
+  if(x<minX-r-1e-12||x>maxX+r+1e-12||y<minY-r-1e-12||y>maxY+r+1e-12)continue;
+  const t=Math.max(0,Math.min(1,((x-a[0])*dx+(y-a[1])*dy)/den));
+  if(Math.hypot(x-a[0]-t*dx,y-a[1]-t*dy)<r)return true;
+ }
+ return false;
+}
+const outerRows=new Map();
+
 export function insideFrost(shape,x,y){
- if(!inside(shape,x,y)||edgeDistance(shape,x,y)<icingInset)return false;
- if(!frostPolys.has(shape)){const points=[];for(const {entry:a,vertex:v,exit:b} of frostCorners(shape)){for(let i=0;i<=12;i++){const t=i/12,u=1-t;points.push([u*u*a[0]+2*u*t*v[0]+t*t*b[0],u*u*a[1]+2*u*t*v[1]+t*t*b[1]]);}}frostPolys.set(shape,points);}
- const p=frostPolys.get(shape);let hit=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[c,d]=p[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;}return hit;
+ if(!inside(shape,x,y)||nearEdge(shape,x,y,icingInset))return false;
+ if(!frostPolys.has(shape)){const points=[];for(const {entry:a,vertex:v,exit:b} of frostCorners(shape)){for(let i=0;i<=12;i++){const t=i/12,u=1-t;points.push([u*u*a[0]+2*u*t*v[0]+t*t*b[0],u*u*a[1]+2*u*t*v[1]+t*t*b[1]]);}}frostPolys.set(shape,polygonRows(points));}
+ return crosses(frostPolys.get(shape),x,y);
 }
 export function inside(shape,x,y,scale=1){
  if(!shapes[shape]||!Number.isFinite(x)||!Number.isFinite(y))return false;
  x=.5+(x-.5)/scale;y=.5+(y-.5)/scale;
- const p=shapes[shape];let hit=false;
- for(let i=0,j=p.length-1;i<p.length;j=i++){const [a,b]=p[i],[c,d]=p[j];if((b>y)!==(d>y)&&x<(c-a)*(y-b)/(d-b)+a)hit=!hit;}return hit;
+ if(!Number.isFinite(x)||!Number.isFinite(y)||y<0||y>1||x<0||x>1)return false;
+ if(!outerRows.has(shape))outerRows.set(shape,polygonRows(shapes[shape]));return crosses(outerRows.get(shape),x,y);
 }
 
 export function newCookie(){return {shape:null,bake:null,frost:{},frostMarks:[],sprinkles:{},sprinklePieces:[],sprinkleMarks:[],toppings:[]}}
 
-const cellCache=new Map();
+const cellCache=new Map(),cellGridCache=new Map();
 export function cells(shape){
  if(cellCache.has(shape))return cellCache.get(shape);
- let a=[];for(let y=0;y<gridSize;y++)for(let x=0;x<gridSize;x++){let px=(x+.5)/gridSize,py=(y+.5)/gridSize;if(insideFrost(shape,px,py))a.push({x:px,y:py,key:y*gridSize+x});}cellCache.set(shape,a);return a;
+ let a=[];for(let y=0;y<gridSize;y++)for(let x=0;x<gridSize;x++){let px=(x+.5)/gridSize,py=(y+.5)/gridSize;if(insideFrost(shape,px,py))a.push({x:px,y:py,key:y*gridSize+x});}cellCache.set(shape,a);const grid=new Array(gridSize*gridSize);for(const c of a)grid[c.key]=c;cellGridCache.set(shape,grid);return a;
 }
+
+// Enumerate only nearby cells, keeping exact Math.hypot edge comparisons.
+// A one-cell margin keeps floating-point grid boundary candidates conservative.
+function eachNearbyCell(shape,x,y,r,visit){
+ cells(shape);const grid=cellGridCache.get(shape);
+ const x0=Math.max(0,Math.floor((x-r)*gridSize-.5)),x1=Math.min(gridSize-1,Math.ceil((x+r)*gridSize-.5)),y0=Math.max(0,Math.floor((y-r)*gridSize-.5)),y1=Math.min(gridSize-1,Math.ceil((y+r)*gridSize-.5));
+ for(let cy=y0;cy<=y1;cy++)for(let cx=x0;cx<=x1;cx++){const c=grid[cy*gridSize+cx];if(c&&Math.hypot(c.x-x,c.y-y)<=r&&visit(c))return true;}
+ return false;
+}
+function tooClose(points,x,y,r){return points.some(p=>Math.abs(p.x-x)<r&&Math.abs(p.y-y)<r&&Math.hypot(p.x-x,p.y-y)<r);}
 
 // Physical brush marks are separate from the coverage sample grid. Sprinkles
 // are individual sweets distributed around the player's actual stroke.
 export function brush(cookie,kind,x,y){
  if(!cookie.shape||!Number.isFinite(x)||!Number.isFinite(y)||x<0||y<0||x>1||y>1||!(kind==="sprinkles"||Object.hasOwn(colors,kind)))return false;
  x=Math.round(x*COORD_SCALE)/COORD_SCALE;y=Math.round(y*COORD_SCALE)/COORD_SCALE;
- const list=cells(cookie.shape);
  const radius=kind==='sprinkles'?.115:frostRadius;
- if(!list.some(c=>Math.hypot(c.x-x,c.y-y)<=radius))return false;
+ if(!eachNearbyCell(cookie.shape,x,y,radius,()=>true))return false;
  if(kind==="sprinkles"){
-  const marks=cookie.sprinkleMarks;if(marks.some(m=>Math.hypot(m.x-x,m.y-y)<.028)||marks.length>=MAX_SPRINKLE_MARKS)return false;
+  const marks=cookie.sprinkleMarks;if(tooClose(marks,x,y,.028)||marks.length>=MAX_SPRINKLE_MARKS)return false;
   marks.push({x,y});let state=((Math.round(x*1e5)*73856093)^(Math.round(y*1e5)*19349663)^marks.length)>>>0;
   const rand=()=>{state=(Math.imul(state,1664525)+1013904223)>>>0;return state/4294967296};
   for(let i=0;i<14;i++){const angle=rand()*Math.PI*2,r=Math.sqrt(rand())*.078,px=x+Math.cos(angle)*r,py=y+Math.sin(angle)*r;
    if(!insideFrost(cookie.shape,px,py))continue;
-   if(cookie.sprinklePieces.some(p=>Math.hypot(p.x-px,p.y-py)<.010))continue;
+   if(tooClose(cookie.sprinklePieces,px,py,.010))continue;
    cookie.sprinklePieces.push({x:px,y:py,angle:rand()*Math.PI*2,color:Math.floor(rand()*6),length:.009+rand()*.009});
    // Measure the scattered area around visible pieces, not only the tiny candy footprint.
-   for(const c of list)if(Math.hypot(c.x-px,c.y-py)<=.085)cookie.sprinkles[c.key]="sprinkles";
+   eachNearbyCell(cookie.shape,px,py,.085,c=>{cookie.sprinkles[c.key]="sprinkles";});
   }
   return true;
  }
  const marks=cookie.frostMarks,last=marks.at(-1);
  if(last&&last.kind===kind&&Math.hypot(last.x-x,last.y-y)<.009)return false;
  if(marks.length>=MAX_FROST_MARKS)return false;
- for(const c of list)if(Math.hypot(c.x-x,c.y-y)<=frostRadius)cookie.frost[c.key]=kind;
+ eachNearbyCell(cookie.shape,x,y,frostRadius,c=>{cookie.frost[c.key]=kind;});
  marks.push({kind,x,y});return true;
 }
 
 export function place(cookie,kind,x,y){
  x=Math.round(x*COORD_SCALE)/COORD_SCALE;y=Math.round(y*COORD_SCALE)/COORD_SCALE;
- if(!["chocolate","gummy","stars"].includes(kind)||!insideFrost(cookie.shape,x,y)||edgeDistance(cookie.shape,x,y)<.030||cookie.toppings.length>=MAX_SWEETS||cookie.toppings.some(t=>Math.hypot(t.x-x,t.y-y)<.062))return false;
+ if(!["chocolate","gummy","stars"].includes(kind)||!insideFrost(cookie.shape,x,y)||nearEdge(cookie.shape,x,y,.030)||cookie.toppings.length>=MAX_SWEETS||cookie.toppings.some(t=>Math.hypot(t.x-x,t.y-y)<.062))return false;
  cookie.toppings.push({kind,x,y});return true;
 }
 
