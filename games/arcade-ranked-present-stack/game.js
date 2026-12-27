@@ -17,26 +17,27 @@ let audio=null,clearEffects=[];const powerStyle={shield:{name:'STAR SHIELD',colo
 // Native 1-bit-edge pixel sprites: six clearly separated parcel colours.
 // The same hand-authored bitmap is shaded with different packing-board inks.
 const parcelInks=[
- ['#e18b68','#c65d47','#914137'],['#83b8df','#477da9','#305477'],['#a6cd82','#689a54','#466c42'],
- ['#edc176','#ce8a41','#8d5b35'],['#c4a2de','#9b72ba','#6b4d88'],['#7cd1c7','#409e96','#276e72']
+ ['#e2ad83','#ba815f','#86583f'],['#a2c5cf','#6f99ac','#456d84'],['#bed09a','#80a363','#536d42'],
+ ['#f1cf8f','#cb984d','#986c38'],['#d1b3cb','#ac85ad','#735b7d'],['#97d3c5','#5daaa2','#386f72']
 ];
-// Box top, upright front panel, dark right-side panel, packing tape
-// and a rectangular shipping label. No ribbon or gift-wrap motifs.
+// Square timber shipping crates: butt-jointed slats, horizontal plank
+// seams, raised wood frame and an angled reinforcing brace. The wooden
+// face is stained in six distinct hues; the golden brace remains natural.
 const parcelMap=[
- '...OOOOOOOOOOO.',
- '..OHHHHHTTHHHHO',
- '.OHHHHHTTHHHSOO',
- 'OOHHHHHTTHHSOSO',
- 'OBBBBBBTTOOSSSO',
- 'OBBBBBBTTBBSSSO',
- 'OBBBBBBTTBBSSSO',
- 'OBBBBBBTTBBSSSO',
- 'OBBLLLLBBBBSSSO',
- 'OBBLLILBBBBSSSO',
- 'OBBLILIBBBBSSSO',
- 'OBBLLLLBBBBSSSO',
- 'OBBBBBBBBBBSSSO',
- 'OBBBBBBBBBBSSSO',
+ '..OOOOOOOOOOOO.',
+ '.OHHHHHHHHHHHHO',
+ 'OHHHHHHHHHHHHSO',
+ 'OOOOOOOOOOOOOSO',
+ 'OCCCCCCCCCCCSSO',
+ 'OCLBBBBBBAACSSO',
+ 'OCBBBBBBAACCSSO',
+ 'OCGGGGGAACCCSSO',
+ 'OCBBBBAACBBCSSO',
+ 'OCBBBAACBBBCSSO',
+ 'OCGGAACGGGGCSSO',
+ 'OCBAACBBBBBCSSO',
+ 'OCAACBBBBBBCSSO',
+ 'OCCCCCCCCCCCSSO',
  'OOOOOOOOOOOOOOO'
 ];
 const elfInk={O:'#092329',A:'#457b85',C:'#80ced0',T:'#2d6775',Y:'#f3c46c',S:'#ffe0a5',D:'#bf8d59',E:'#10232e',J:'#3e9b79',L:'#7bd3a0',B:'#254b54',P:'#608caa',K:'#153342',W:'#c1e4db'};
@@ -45,7 +46,7 @@ function makeBitmap(rows,inks){
  const pix=im.getContext('2d');for(let y=0;y<h;y++){if(rows[y].length!==w)throw Error('Pixel sprite dimensions');for(let x=0;x<w;x++){const ink=inks[rows[y][x]];if(!ink)continue;pix.fillStyle=ink;pix.fillRect(x,y,1,1);}}
  return im;
 }
-const parcels=parcelInks.map(([H,B,S])=>makeBitmap(parcelMap,{O:'#13232a',H,B,S,T:'#f4d39a',L:'#f6e8b9',I:'#685f4c'}));
+const parcels=parcelInks.map(([H,B,S])=>makeBitmap(parcelMap,{O:'#18282a',H,B,S,C:'#bd8d51',A:'#e0b773',L:'#f3d6a0',G:'#665747'}));
 // 16x20 profile: pointed ear, angled dispatch cap, neck scarf, work
 // tunic, belt, trousers and boots. Explicit independent gait and jump
 // frames share the same head and torso, so the silhouette does not morph.
@@ -173,7 +174,7 @@ function buildBackdrop(){
 const backdrop=buildBackdrop();
 function drawGift(x,y,kind,alpha=1){
  // A 15x15 source bitmap, scaled to integer 2px blocks. The bottom
- // remains flush with its original collision cell, with no gift ribbon.
+ // remains flush with its original collision cell, with reinforced wooden slats.
  pixelSprite(parcels[(kind-1)%parcels.length],x+1,y+2,30,30,alpha);
 }
 function drawPower(type,x,y,t,size=26){
