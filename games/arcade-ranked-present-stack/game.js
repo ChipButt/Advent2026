@@ -40,77 +40,17 @@ const parcelMap=[
  'OCCCCCCCCCCCSSO',
  'OOOOOOOOOOOOOOO'
 ];
-const elfInk={O:'#092329',A:'#457b85',C:'#80ced0',T:'#2d6775',Y:'#f3c46c',S:'#ffe0a5',D:'#bf8d59',E:'#10232e',J:'#3e9b79',L:'#7bd3a0',B:'#254b54',P:'#608caa',K:'#153342',W:'#c1e4db'};
 function makeBitmap(rows,inks){
  const w=rows[0].length,h=rows.length,im=document.createElement('canvas');im.width=w;im.height=h;
  const pix=im.getContext('2d');for(let y=0;y<h;y++){if(rows[y].length!==w)throw Error('Pixel sprite dimensions');for(let x=0;x<w;x++){const ink=inks[rows[y][x]];if(!ink)continue;pix.fillStyle=ink;pix.fillRect(x,y,1,1);}}
  return im;
 }
 const parcels=parcelInks.map(([H,B,S])=>makeBitmap(parcelMap,{O:'#18282a',H,B,S,C:'#bd8d51',A:'#e0b773',L:'#f3d6a0',G:'#665747'}));
-// 16x20 profile: pointed ear, angled dispatch cap, neck scarf, work
-// tunic, belt, trousers and boots. Explicit independent gait and jump
-// frames share the same head and torso, so the silhouette does not morph.
-const elfHead=[
- '....OOOOOO......',
- '...OCCCCCTOO....',
- '..OCCCAATTTTO...',
- '.OCTTTOOOOOOOO..',
- '.OOOOOSSSSSSO...',
- '...ODSSSESSOO...',
- '..OSSODSSSSSSO..',
- '..ODDSDSSSSDO...',
- '...OOODDDOOO....',
- '.....OWWOO......'
-];
-const elfIdle=[
- '....OLJJJOO.....',
- '...OLJJJJJJO....',
- '...OJJJLJOJJO...',
- '...OJJJBBOJDO...',
- '....OBBYBOOO....',
- '....OPPPPO......',
- '....OPPOPPO.....',
- '....OPPOPPO.....',
- '...OKKO.KKO.....',
- '...OOOO.OOO.....'
-];
-const elfWalkA=[
- '....OLJJJOO.....',
- '...OLJJJJJJO....',
- '..OLJJJJOJJJO...',
- '..ODJJJBOJDO....',
- '...OOBYBOOO.....',
- '....OPPPPPO.....',
- '...OPPOOPPO.....',
- '..OPPO...OPO....',
- '.OKKO....OKKO...',
- '.OOOO....OOOO...'
-];
-const elfWalkB=[
- '....OLJJJOO.....',
- '...OLJJJJJJO....',
- '...OJJJLJOJJO...',
- '...OJJJBBOJDO...',
- '....OBBYBOOO....',
- '....OPPPPO......',
- '.....OPPPO......',
- '....OPPOPO......',
- '...OKKOOKKO.....',
- '...OOOOOOO......'
-];
-const elfJump=[
- '....OLJJJOO.....',
- '...OLJJJJJJO....',
- '...OJJJOJJO.....',
- '...ODJBOJJDO....',
- '....OBYBOOO.....',
- '....OPPPPO......',
- '...OPPOPPPPO....',
- '..OKKO..OPPO....',
- '..OOOO..OKKO....',
- '........OOOO....'
-];
-const elves=[elfIdle,elfWalkA,elfWalkB,elfJump].map(rows=>makeBitmap([...elfHead,...rows],elfInk));
+// The approved source asset is the sole character artwork. Missing or
+// invalid asset data is a build/load error, never a legacy character fallback.
+const approvedLarry=window.ParcelLineLarryArt;
+if(!approvedLarry||approvedLarry.frames.length!==8)throw Error('Parcel Line Larry artwork did not load');
+const larryFrames=approvedLarry.frames.map(rows=>makeBitmap(rows,approvedLarry.inks));
 function pixelSprite(sprite,x,y,w,h,alpha=1){ctx.save();ctx.globalAlpha=alpha;ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,Math.round(x),Math.round(y),w,h);ctx.restore();}
 
 function getBest(){try{return Number(localStorage.getItem('gb-parcel-stack-endurance-v2')||0)||0;}catch(_){return 0;}}
@@ -183,19 +123,14 @@ function drawPower(type,x,y,t,size=26){
  if(type==='shield'){ctx.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,r=i%2?4:9;i?ctx.lineTo(Math.cos(a)*r,Math.sin(a)*r):ctx.moveTo(Math.cos(a)*r,Math.sin(a)*r);}ctx.closePath();ctx.fill();}
  else{ctx.beginPath();ctx.moveTo(2,-10);ctx.lineTo(-7,2);ctx.lineTo(-1,2);ctx.lineTo(-3,10);ctx.lineTo(8,-3);ctx.lineTo(2,-3);ctx.closePath();ctx.fill();}ctx.restore();
 }
-function drawElf(p,px,py,t){
- const moving=p.moving&&p.grounded,phase=p.walk*Math.PI*2;
- const sprite=elves[!p.grounded?3:moving?(Math.sin(phase)>=0?1:2):0];
+function drawLarry(p,px,py,t){
+ const moving=p.moving&&p.grounded,frame=!p.grounded?(p.vy<0?6:7):moving?2+Math.floor(p.walk*4)%4:Math.floor(t*2)%2;
  const x=Math.round(px+W*TILE/2),y=Math.round(py+H*TILE);
  ctx.save();ctx.translate(x,y);ctx.scale(p.face<0?-1:1,1);
- // Keep art on the native collision footprint. Power effects tint the
- // actual frame; recovery never hides the character or changes hitboxes.
  if(game.powers.shield>0){ctx.filter='hue-rotate('+Math.floor(t*240%360)+'deg) saturate(1.6) brightness(1.2)';ctx.shadowColor='#fff5ae';ctx.shadowBlur=5;}
  else if(game.powers.strength>0){ctx.filter='saturate(1.5) brightness(1.15)';ctx.shadowColor='#78ffc2';ctx.shadowBlur=4;}
  if(p.invulnerable>0){ctx.shadowColor='#ffd47c';ctx.shadowBlur=3+Math.sin(t*7);}
- const bob=moving&&sprite===elves[1]?1:0;
- pixelSprite(sprite,-12,-30-bob,24,30);
- ctx.restore();
+ pixelSprite(larryFrames[frame],-16,-32,32,32);ctx.restore();
 }
 
 function puff(x,y,color,n=8){
@@ -251,7 +186,7 @@ function draw(t){
  // Shadow only at the actual contact surface; keep the avatar visible in the air.
  const p=game.player,px=OX+p.x*TILE,py=OY+p.y*TILE;
  if(p.grounded)ellipse(ctx,px+W*TILE/2,py+H*TILE,10,2,'#10242d80');
- drawElf(p,px,py,t);
+ drawLarry(p,px,py,t);
  Object.keys(game.powers).filter(k=>game.powers[k]>0).forEach((k,i)=>{const s=powerStyle[k],x=12+i*116,y=478;round(ctx,x,y,108,26,5,'#17383e','#dbc28a',1);drawPower(k,x+13,y+13,t,18);write(ctx,s.name,x+27,y+10,7,'#fff6dd');round(ctx,x+27,y+15,75,6,3,'#0e252c');round(ctx,x+27,y+15,75*game.powers[k]/POWERS[k],6,3,s.color);});
 
  // Controlled particles and crisp score sparks.

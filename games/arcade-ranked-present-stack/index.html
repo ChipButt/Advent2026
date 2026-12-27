@@ -84,7 +84,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto;touch-action:no
 <img src="../shared/arcade-all-season/parcel-green.svg" alt="">
 <img src="../shared/arcade-all-season/parcel-blue.svg" alt="">
 </div>
-<p>Help the elf keep the packing line moving!</p>
+<p>Help Larry keep the packing line moving!</p>
 <div class="rules">
 <div class="rule"><span class="key">◀ ▶</span><span>Walk into parcels to push them.</span></div>
 <div class="rule"><span class="key">↑</span><span>Jump up through a box to break it.</span></div>
@@ -98,6 +98,7 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto;touch-action:no
 <p>The wrapping line is waiting for you.</p>
 <button id="resume" class="primary" type="button">RESUME GAME</button>
 <button id="soundButton" class="secondary" type="button">SOUND ON</button>
+<p class="asset-credit">Character: <a href="https://mewily.itch.io/green-platformer-hero" target="_blank" rel="noopener noreferrer">Thomas / Mewily</a> · <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a></p>
 <a class="secondary" href="../" style="display:grid;place-items:center;text-decoration:none">BACK TO GAMEBOX</a>
 </section>
 <section id="end" class="panel" hidden aria-label="Game over">
@@ -116,14 +117,15 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto;touch-action:no
 </div>
 <div class="controls" aria-label="Touch game controls">
 <div class="moveGroup">
-<button class="control" type="button" data-hold="left" aria-label="Move elf left"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 3 5 16l15 13v-8h7V11h-7z"/></svg></button>
-<button class="control" type="button" data-hold="right" aria-label="Move elf right"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 3 15 13-15 13v-8H5V11h7z"/></svg></button>
+<button class="control" type="button" data-hold="left" aria-label="Move Larry left"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M20 3 5 16l15 13v-8h7V11h-7z"/></svg></button>
+<button class="control" type="button" data-hold="right" aria-label="Move Larry right"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="m12 3 15 13-15 13v-8H5V11h7z"/></svg></button>
 </div>
 <button class="control jump" type="button" data-hold="jump" aria-label="Jump or break parcel"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3 2 18h9v11h10V18h9z"/></svg><strong>JUMP</strong></button>
 </div>
 <div class="ea-season-keys" aria-label="Keyboard controls"><kbd>←</kbd><kbd>→</kbd> Move <kbd>Space</kbd> Jump <kbd>Esc</kbd> Pause</div></main>
 <script src="engine-v2.js?v=parcel-endurance2"></script>
-<script src="game.js?v=parcel-line-crates1"></script>
+<script src="larry-art.js?v=larry-approved1"></script>
+<script src="game.js?v=parcel-line-larry1"></script>
 <style>@media(min-width:800px) and (min-height:650px) and (hover:hover) and (pointer:fine){.shell{width:min(100vw,calc(70.3125dvh - 16px))!important;max-width:none!important}.controls{display:none!important}}</style>
 <style>
 /* Keep the approved touch controls below the complete board in portrait. */
@@ -157,5 +159,6 @@ html[data-ea-game="present-stack"] .stage .panel .primary,html[data-ea-game="pre
 html[data-ea-game="present-stack"] .stage .panel .result div{border-color:#456470;border-radius:2px;background:#0c2230}
 html[data-ea-game="present-stack"] #rankedNotice{font-family:"Elfington Pixel",monospace!important;font-size:10px!important;background:transparent!important}
 @media(hover:hover) and (pointer:fine){html[data-ea-game="present-stack"] .ea-season-keys{display:none!important}}
+html[data-ea-game="present-stack"] .asset-credit{font-size:9px!important;line-height:1.5;color:#b4c5c7;margin:10px 0 4px}html[data-ea-game="present-stack"] .asset-credit a{color:#dfe6b8;text-decoration:underline}
 </style></body>
 </html>
