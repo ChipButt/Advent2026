@@ -20,21 +20,25 @@ const parcelInks=[
  ['#e18b68','#c65d47','#914137'],['#83b8df','#477da9','#305477'],['#a6cd82','#689a54','#466c42'],
  ['#edc176','#ce8a41','#8d5b35'],['#c4a2de','#9b72ba','#6b4d88'],['#7cd1c7','#409e96','#276e72']
 ];
+// Box top, upright front panel, dark right-side panel, packing tape
+// and a rectangular shipping label. No ribbon or gift-wrap motifs.
 const parcelMap=[
- '...OOOOOOOOOO..',
- '..OHHHHHTTHHHO.',
- '.OHHHHHHTTHHHSO',
- 'OHHHHHHHTTHHSSO',
- 'OBBBBBBBTTBBSSO',
- 'OBBBBBBBHHBBSSO',
- 'OBBBBLLBBBBBSSO',
- 'OBBLLLLBBBBBSSO',
- 'OBBLLILBBBBBSSO',
- 'OBBLLLLBBBBBSSO',
- 'OBBBBBBBBBBBSSO',
- 'OSSSSSSSSSSSSSO',
+ '...OOOOOOOOOOO.',
+ '..OHHHHHTTHHHHO',
+ '.OHHHHHTTHHHSOO',
+ 'OOHHHHHTTHHSOSO',
+ 'OBBBBBBTTOOSSSO',
+ 'OBBBBBBTTBBSSSO',
+ 'OBBBBBBTTBBSSSO',
+ 'OBBBBBBTTBBSSSO',
+ 'OBBLLLLBBBBSSSO',
+ 'OBBLLILBBBBSSSO',
+ 'OBBLILIBBBBSSSO',
+ 'OBBLLLLBBBBSSSO',
+ 'OBBBBBBBBBBSSSO',
+ 'OBBBBBBBBBBSSSO',
  'OOOOOOOOOOOOOOO'
-].map(r=>r.padEnd(15,'.'));
+];
 const elfInk={O:'#092329',A:'#457b85',C:'#80ced0',T:'#2d6775',Y:'#f3c46c',S:'#ffe0a5',D:'#bf8d59',E:'#10232e',J:'#3e9b79',L:'#7bd3a0',B:'#254b54',P:'#608caa',K:'#153342',W:'#c1e4db'};
 function makeBitmap(rows,inks){
  const w=rows[0].length,h=rows.length,im=document.createElement('canvas');im.width=w;im.height=h;
@@ -168,9 +172,9 @@ function buildBackdrop(){
 }
 const backdrop=buildBackdrop();
 function drawGift(x,y,kind,alpha=1){
- // A 15x13 source bitmap, scaled to integer 2px blocks. The bottom
+ // A 15x15 source bitmap, scaled to integer 2px blocks. The bottom
  // remains flush with its original collision cell, with no gift ribbon.
- pixelSprite(parcels[(kind-1)%parcels.length],x+1,y+6,30,26,alpha);
+ pixelSprite(parcels[(kind-1)%parcels.length],x+1,y+2,30,30,alpha);
 }
 function drawPower(type,x,y,t,size=26){
  const s=powerStyle[type];ctx.save();ctx.translate(x,y);ctx.scale(size/26,size/26);ctx.shadowColor=s.color;ctx.shadowBlur=10+Math.sin(t*6)*3;
