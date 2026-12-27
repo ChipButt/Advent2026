@@ -13,3 +13,44 @@
 /* Mobile legibility: preserve arcade font, not tiny dashboard labels. */
 @media(min-width:361px) and (max-width:640px) and (orientation:portrait){.top{height:30px;min-height:30px}.help{width:32px;height:32px;font-size:15px;top:-1px}.help::after{content:"";position:absolute;inset:-4px}.hud small{font-size:9px}.hud strong{font-size:17px}.order-title{font-size:12px}.recipe-item small{font-size:8px}.recipe-item b{font-size:10px}.customer-photo small{font-size:9px}.station-title{font-size:11px}.ingredientBtn{font-size:10px;min-height:56px}.ingredientBtn canvas{width:30px}.counter-sign #stepTitle{font-size:12px}.counter-info span{font-size:9px}.counter-info strong{font-size:10px}.main-button{min-height:40px;font-size:13px}.prep-actions button{font-size:9px;min-height:28px}.oven-level{min-height:18px;font-size:9px}.oven-level small{font-size:8px}.receipt strong,.receipt small{font-size:9px}}
 .recipe-item.none::after{content:"";position:absolute;width:28px;height:3px;left:50%;top:33%;background:#fa8b78;transform:translate(-50%,-50%) rotate(-43deg);box-shadow:0 1px #512a2e;pointer-events:none}
+
+/* Stable cabinet tracks: recipe stages and receipts never resize the work surface. */
+.customer{height:118px;min-height:118px;flex:0 0 118px}
+.workshop{min-height:0;overflow:hidden}
+.station{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:26px minmax(0,1fr) 34px 48px 22px 40px;min-width:0;min-height:0;height:100%;align-content:stretch;overflow:hidden}
+.station-title{grid-area:1/1;align-self:stretch;min-height:0}
+#ingredients,#ovenPanel{grid-area:2/1;min-width:0;min-height:0;align-self:stretch}
+#ingredients{align-content:start;grid-auto-rows:min-content}
+#ovenPanel{min-height:0;overflow:visible}
+#prepActions{grid-area:3/1;min-height:0;align-self:stretch}
+#prepActions button{min-height:0;height:100%}
+#mainBtn{grid-area:4/1;min-height:0;height:100%;align-self:stretch}
+.oven-level{grid-area:5/1;min-height:0;align-self:stretch}
+#receiptStack,#rankedNotice{grid-area:6/1;min-width:0;min-height:0;height:100%;align-self:stretch;align-content:center;margin:0}
+#receiptStack small{min-width:0;overflow-wrap:anywhere}
+#rankedNotice{display:grid;place-items:center;line-height:1.2;border:1px solid #a79358;padding:3px;background:#242f31}
+.station:has(#rankedNotice:not([hidden])) #receiptStack{visibility:hidden}
+@media(max-width:640px) and (orientation:portrait){
+ .customer{height:92px;min-height:92px;flex:0 0 92px}
+ .workshop{--station-height:216px;grid-template-rows:minmax(0,1fr) var(--station-height)}
+ .station{grid-template-rows:15px minmax(56px,1fr) 28px 40px 17px 26px;gap:4px;padding:5px}
+ #ingredients{grid-template-columns:repeat(4,minmax(0,1fr));align-content:stretch}
+ #ingredients .ingredientBtn{height:100%;min-height:0;max-height:none}
+ #ovenPanel{gap:4px;justify-content:center}
+ #receiptStack{grid-template-columns:max-content minmax(0,1fr);line-height:1.2;gap:5px}
+ #rankedNotice{font-size:8px;padding:2px}
+}
+@media(max-width:360px) and (max-height:620px) and (orientation:portrait){
+ .customer{height:73px;min-height:73px;flex:0 0 73px}
+ .workshop{--station-height:174px}
+ .station{grid-template-rows:12px minmax(43px,1fr) 22px 31px 14px 22px;gap:3px;padding:4px}
+ #ovenPanel{gap:3px}#ovenPanel .oven-track{height:14px}#ovenPanel .oven-copy{font-size:7px}
+ #receiptStack{padding:2px 4px}#receiptStack small{font-size:6px}#rankedNotice{font-size:7px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .customer{height:64px;min-height:64px;flex:0 0 64px}
+ .station{grid-template-rows:14px minmax(39px,1fr) 20px 28px 14px 22px;gap:3px;padding:4px}
+ #ingredients{grid-template-columns:repeat(4,minmax(0,1fr));align-content:stretch}#ingredients .ingredientBtn{height:100%;min-height:0}
+ #ovenPanel{gap:3px}#ovenPanel .oven-track{height:14px}#ovenPanel .oven-copy{font-size:8px}
+ #receiptStack{grid-template-columns:max-content minmax(0,1fr);gap:4px;padding:2px 4px}#rankedNotice{font-size:7px;padding:2px}
+}
