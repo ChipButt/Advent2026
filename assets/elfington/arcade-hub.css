@@ -889,3 +889,7 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
  #arcadeHub[data-screen=detail] .arcade-start-v3:has(.arcade-rules-first) .arcade-start-rewards{grid-column:1!important;grid-row:3!important;padding:3px 0!important}
  #arcadeHub[data-screen=detail] .arcade-start-v3:has(.arcade-rules-first) .arcade-start-actions{grid-column:2!important;grid-row:3!important;padding:3px 0!important}
 }
+/* Cookie Creation uses the approved arcade cabinet type throughout its own views. */
+#arcadeGameDialog[data-ea-game="north-pole-pizzeria"] :is(.arcade-game-head,.arcade-game-head *,.arcade-result-card,.arcade-result-card *,#arcadeControlsGuide,#arcadeControlsGuide *){font-family:"Elfington Pixel",ui-monospace,monospace!important;font-weight:400!important}
+#arcadeGameDialog[data-ea-game="north-pole-pizzeria"] #arcadeControlsGuide :is(p,.arcade-control-row){font-size:14px;line-height:1.3}
+@media(max-width:360px){#arcadeGameDialog[data-ea-game="north-pole-pizzeria"] #arcadeControlsGuide :is(p,.arcade-control-row){font-size:11px;line-height:1.25}}
