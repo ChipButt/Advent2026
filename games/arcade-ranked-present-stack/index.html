@@ -2,10 +2,10 @@
 <html data-ea-game="present-stack" data-ea-season-batch="2" lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
 <meta name="theme-color" content="#11363c">
 <meta name="description" content="Sort falling parcels, push parcels into rows and keep the workshop running in this original Stack Attack-inspired arcade game.">
-<title>Parcel Stack · GameBox</title>
+<title>Parcel Line · GameBox</title>
 <style>
 :root{color-scheme:dark;--cream:#fff2ce;--gold:#ffd77d;--pine:#1b5547;--deep:#0c2b38;--red:#d65c56}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -61,11 +61,14 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto;touch-action:no
 </style>
 <script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-batch2.css?v=1"><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=unified2"><script defer src="../shared/arcade-gesture-coach.js?v=unified2"></script></head>
 <body>
-<main class="shell" aria-label="Parcel Stack">
+<main class="shell" aria-label="Parcel Line">
+<div id="rankedNotice" role="status" hidden style="font:600 12px/1.2 system-ui;color:#ffe09a;background:#15343d;text-align:center;padding:5px">Ranked verification expired. Keep playing; this run will not award Tickets or a high score.</div>
+<div class="stage">
+<canvas id="game" width="360" height="512" aria-label="Side-view dispatch workshop arcade game. Push falling parcels into complete rows and jump to break boxes above you. Land safely on parcels, dodge hits from above and collect power-ups."></canvas>
 <header class="top">
 <a class="home" href="#" hidden aria-label="Back to GameBox">‹</a>
-<div class="titleGroup"><span class="eyebrow">DISPATCH WORKSHOP</span><h1>PARCEL STACK</h1></div>
-<button id="pauseButton" class="menu" type="button" aria-label="Pause game">Ⅱ &nbsp; MENU</button>
+<div class="titleGroup"><span class="eyebrow">DISPATCH WORKSHOP</span><h1>PARCEL LINE</h1></div>
+<button id="pauseButton" class="menu" type="button" aria-label="Pause game">Ⅱ</button>
 </header>
 <div class="hud" aria-label="Game score and lives">
 <div class="stat score"><span>SCORE</span><strong id="score">00000</strong></div>
@@ -73,12 +76,9 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto;touch-action:no
 <div class="stat"><span>ROWS</span><strong id="lines">00</strong></div>
 <div class="stat life"><span>HEARTS</span><strong id="hearts">♥ ♥ ♥</strong></div>
 </div>
-<div id="rankedNotice" role="status" hidden style="font:600 12px/1.2 system-ui;color:#ffe09a;background:#15343d;text-align:center;padding:5px">Ranked verification expired. Keep playing; this run will not award Tickets or a high score.</div>
-<div class="stage">
-<canvas id="game" width="360" height="512" aria-label="Side-view dispatch workshop arcade game. Push falling parcels into complete rows and jump to break boxes above you. Land safely on parcels, dodge hits from above and collect power-ups."></canvas>
 <div id="overlay" class="overlay">
 <section id="intro" class="panel" aria-label="Start game">
-<span class="tag">ELFINGTON ARCADE</span><h2><b>PARCEL STACK</b></h2>
+<span class="tag">ELFINGTON ARCADE</span><h2><b>PARCEL LINE</b></h2>
 <div class="giftHero" aria-hidden="true">
 <img src="../shared/arcade-all-season/parcel-red.svg" alt="">
 <img src="../shared/arcade-all-season/parcel-green.svg" alt="">
@@ -94,14 +94,14 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto;touch-action:no
 <button id="start" class="primary" type="button">START GAME</button>
 </section>
 <section id="paused" class="panel" hidden aria-label="Paused">
-<span class="tag">COCOA BREAK</span><h2>GAME <b>PAUSED</b></h2>
+<span class="tag">PARCEL LINE</span><h2>GAME <b>PAUSED</b></h2>
 <p>The wrapping line is waiting for you.</p>
 <button id="resume" class="primary" type="button">RESUME GAME</button>
 <button id="soundButton" class="secondary" type="button">SOUND ON</button>
 <a class="secondary" href="../" style="display:grid;place-items:center;text-decoration:none">BACK TO GAMEBOX</a>
 </section>
 <section id="end" class="panel" hidden aria-label="Game over">
-<span class="tag">WORKSHOP REPORT</span><h2 id="endTitle">GAME OVER</h2>
+<span class="tag">PARCEL LINE</span><h2 id="endTitle">GAME OVER</h2>
 <div class="result">
 <div><span>YOUR SCORE</span><strong id="finalScore">00000</strong></div>
 <div><span>ROWS CLEARED</span><strong id="finalLines">0</strong></div>
@@ -123,15 +123,36 @@ canvas{display:block;width:100%;height:100%;image-rendering:auto;touch-action:no
 </div>
 <div class="ea-season-keys" aria-label="Keyboard controls"><kbd>←</kbd><kbd>→</kbd> Move <kbd>Space</kbd> Jump <kbd>Esc</kbd> Pause</div></main>
 <script src="engine-v2.js?v=parcel-endurance2"></script>
-<script src="game.js?v=parcel-endurance2"></script>
-<style>@media(min-width:800px) and (min-height:650px) and (hover:hover) and (pointer:fine){.shell{width:min(100vw,calc(70.3125dvh - 100px))!important;max-width:none!important}.controls{display:none!important}}</style>
+<script src="game.js?v=parcel-line1"></script>
+<style>@media(min-width:800px) and (min-height:650px) and (hover:hover) and (pointer:fine){.shell{width:min(100vw,calc(70.3125dvh - 48px))!important;max-width:none!important}.controls{display:none!important}}</style>
 <style>
 /* Keep the approved touch controls below the complete board in portrait. */
 @media (orientation:portrait) and (hover:none),(orientation:portrait) and (pointer:coarse){
  html[data-ea-unified-controls=true] body{align-items:flex-start!important}
- html[data-ea-unified-controls=true] .shell{width:min(100vw,430px,calc(70.3125dvh - var(--ea-pad-size)*.703125 - 76px))!important;min-width:0!important;gap:4px}
+ html[data-ea-unified-controls=true] .shell{width:min(100vw,430px,calc(70.3125dvh - var(--ea-pad-size)*.703125 - 23px))!important;min-width:0!important;gap:4px}
  html[data-ea-unified-controls=true] .controls{min-height:calc(var(--ea-pad-size) + 15px)!important}
- html[data-ea-unified-controls=true] .shell:has(#rankedNotice:not([hidden])){width:min(100vw,430px,calc(70.3125dvh - var(--ea-pad-size)*.703125 - 112px))!important}
+ html[data-ea-unified-controls=true] .shell:has(#rankedNotice:not([hidden])){width:min(100vw,430px,calc(70.3125dvh - var(--ea-pad-size)*.703125 - 59px))!important}
 }
+</style>
+<style>
+@font-face{font-family:"Elfington Pixel";src:url("../../assets/elfington/arcade-pixel.woff?v=2") format("woff");font-weight:400;font-style:normal;font-display:swap}
+html[data-ea-game="present-stack"] body{background:radial-gradient(ellipse at 50% 40%,#244453,#08151c 78%);font-family:"Elfington Pixel",monospace}
+html[data-ea-game="present-stack"] .stage{border:2px solid #7a9c9c;border-radius:7px;background:#06141e;box-shadow:0 0 0 2px #162e3a,0 5px 0 #050e13,0 9px 29px #020a10;container-type:inline-size}
+html[data-ea-game="present-stack"] .stage .top{position:absolute;z-index:2;top:2.7%;left:5.5%;right:5.5%;min-height:0;height:4.4%;display:flex;justify-content:flex-end;gap:0}
+html[data-ea-game="present-stack"] .stage .top .titleGroup{display:block;flex:1;min-width:0}
+html[data-ea-game="present-stack"][data-ea-season-batch] .stage .top .titleGroup h1{display:block!important;font:400 clamp(10px,3.5cqw,19px)/1 "Elfington Pixel",monospace;letter-spacing:.07em;color:#f3d993;text-align:center;margin-left:24px;text-shadow:none}
+html[data-ea-game="present-stack"] .stage .menu{height:100%;min-width:24px;padding:0 5px;color:#b9e6df;background:#173442;border:1px solid #659294;border-radius:2px;font:400 13px/1 monospace;box-shadow:0 2px #071722}
+html[data-ea-game="present-stack"] .stage .hud{position:absolute;z-index:1;top:7.3%;left:5.6%;right:5.6%;height:7.35%;grid-template-columns:1fr 1fr 1fr 1fr;gap:0;align-items:center;pointer-events:none}
+html[data-ea-game="present-stack"] .stage .hud .stat{padding:0;min-height:0;line-height:1}
+html[data-ea-game="present-stack"] .stage .hud .stat span{font:400 clamp(7px,2.6cqw,14px)/1 "Elfington Pixel",monospace;color:#8fb9bb;letter-spacing:.055em;margin-bottom:4px}
+html[data-ea-game="present-stack"] .stage .hud .stat strong{font:400 clamp(12px,4.65cqw,24px)/1 "Elfington Pixel",monospace;color:#e9f7ee;letter-spacing:0}
+html[data-ea-game="present-stack"] .stage .hud .stat.score strong{color:#ffe09a}
+html[data-ea-game="present-stack"] .stage .hud .stat.life strong{font:700 clamp(13px,4.2cqw,22px)/1 monospace;color:#ff837d;letter-spacing:-1px}
+html[data-ea-game="present-stack"] .stage .panel{font-family:"Elfington Pixel",monospace;border-radius:4px;border:2px solid #b3c9a2;background:#112d38;box-shadow:0 5px #071721,0 9px 25px #020b12b0;padding:15px}
+html[data-ea-game="present-stack"] .stage .panel h2{font-size:clamp(20px,7cqw,34px);letter-spacing:0;line-height:1.15}
+html[data-ea-game="present-stack"] .stage .panel :is(p,.tag,.rule,.key,.primary,.secondary,.result span,.result strong){font-family:"Elfington Pixel",monospace;font-weight:400;letter-spacing:0}
+html[data-ea-game="present-stack"] .stage .panel .primary,html[data-ea-game="present-stack"] .stage .panel .secondary{border-radius:3px;font-size:14px}
+html[data-ea-game="present-stack"] .stage .panel .result div{border-color:#456470;border-radius:2px;background:#0c2230}
+html[data-ea-game="present-stack"] #rankedNotice{font-family:"Elfington Pixel",monospace!important;font-size:10px!important;background:transparent!important}
 </style></body>
 </html>
