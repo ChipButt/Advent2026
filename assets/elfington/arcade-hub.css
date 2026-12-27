@@ -864,3 +864,19 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 @media(min-width:800px) and (min-height:651px){#arcadeHub[data-screen=detail] .arcade-rules-guide .arcade-rules-lines strong{font-size:20px}#arcadeHub[data-screen=detail] .arcade-rules-guide .arcade-rules-lines p{font-size:18px!important}}
 @media(max-width:799px) and (max-height:790px){#arcadeHub[data-screen=detail] .arcade-rules-guide .arcade-rules-lines{gap:5px}#arcadeHub[data-screen=detail] .arcade-rules-guide .arcade-rules-lines p{font-size:13px!important}}
 @media(max-height:650px){#arcadeHub[data-screen=detail] .arcade-rules-guide .arcade-rules-lines{gap:3px}#arcadeHub[data-screen=detail] .arcade-rules-guide .arcade-rules-lines strong{font-size:12px}#arcadeHub[data-screen=detail] .arcade-rules-guide .arcade-rules-lines p{font-size:11px!important;line-height:1.15!important}}
+/* Short viewports keep optional instructions reachable without hiding scores.
+   Only the new text-rule guides need the compact first-page placement. */
+@media(max-height:650px){
+ #arcadeHub[data-screen=detail] .arcade-start-help.arcade-rules-first{position:relative;align-content:start;grid-template-rows:auto auto;gap:3px 8px!important}
+ #arcadeHub[data-screen=detail] .arcade-rules-first .arcade-start-kicker{display:block;min-height:27px;padding-right:77px;line-height:1.1}
+ #arcadeHub[data-screen=detail] .arcade-rules-first .arcade-guide-page{position:absolute;right:0;top:1px;z-index:2;min-width:70px;min-height:28px;padding:2px 5px;font-size:13px}
+}
+@media(max-width:350px) and (max-height:650px){
+ #arcadeHub[data-screen=detail] .arcade-rules-first .arcade-start-help p,#arcadeHub[data-screen=detail] .arcade-rules-first .arcade-start-copy p{font-size:12px!important;line-height:1.15!important}
+ #arcadeHub[data-screen=detail] .arcade-rules-first .arcade-control-list{gap:1px!important}
+ #arcadeHub[data-screen=detail] .arcade-rules-first .arcade-start-controls{line-height:1.12!important;margin:1px 0!important}
+}
+@media(min-width:800px) and (max-height:500px){
+ #arcadeHub[data-screen=detail] .arcade-rules-first .arcade-start-copy p{font-size:14px!important;line-height:1.12!important}
+ #arcadeHub[data-screen=detail] .arcade-rules-first .arcade-start-controls{font-size:14px!important}
+}
