@@ -1,7 +1,7 @@
 name: Elfington Arcade common visible points, immersive and pause proof
 on:
   push:
-    branches: ["candidate/elfington-all-season-arcade-nine-joysticks-20270101", "candidate/arcade-fixed-level-fairness-20270101", "candidate/arcade-fixed-level-fairness-recovery-20270101", "candidate/arcade-block-breaker-progression-20270101", "candidate/arcade-standard-instructions-20270101", "candidate/arcade-clear-instructions-20270101"]
+    branches: ["candidate/elfington-all-season-arcade-nine-joysticks-20270101", "candidate/arcade-fixed-level-fairness-20270101", "candidate/arcade-fixed-level-fairness-recovery-20270101", "candidate/arcade-block-breaker-progression-20270101", "candidate/arcade-standard-instructions-20270101", "candidate/arcade-clear-instructions-20270101", "candidate/arcade-parcel-stack-endurance-20270101"]
 jobs:
   native-view:
     runs-on: ubuntu-latest
@@ -61,6 +61,7 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright
       - run: npx playwright install --with-deps chromium
       - run: node tests/arcade/unified-joystick-five-native.mjs
+      - run: node tests/arcade/parcel-stack-browser-expiry.mjs
   verified-economy-and-pause:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -74,5 +75,7 @@ jobs:
       - run: SCORE_V3=1 node tests/arcade/ranked-help-pause.mjs
       - run: ARCADE_PAUSE_TEST=1 node tests/arcade/common-score-v4.mjs
       - run: node tests/arcade/replay-dispatch.mjs
+      - run: node tests/arcade/parcel-stack-endurance.mjs
+      - run: node tests/arcade/parcel-stack-endurance-sql.mjs
       - run: npx playwright install --with-deps chromium webkit
       - run: node tests/arcade/ranked-jigsaw.mjs
