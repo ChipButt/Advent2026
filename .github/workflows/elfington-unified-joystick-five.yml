@@ -86,5 +86,6 @@ jobs:
       - run: npx playwright install --with-deps chromium webkit
       - run: node tests/arcade/ranked-jigsaw.mjs
       - run: node tests/arcade/jigsaw-table-progress-sql.mjs
+      - run: node tests/arcade/jigsaw-telemetry-sql.mjs
       - run: node tests/arcade/ranked-cookie-co.mjs
       - run: node tests/arcade/cookie-creation-browser-v2.mjs
