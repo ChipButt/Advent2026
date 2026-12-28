@@ -11,12 +11,12 @@ const server=createServer(async(req,res)=>{try{
  const f=resolve(root,'.'+decodeURIComponent(u.pathname));if(!f.startsWith(root+sep)||!(await stat(f)).isFile())throw Error('bad path');res.setHeader('Content-Type',mime[extname(f)]||'application/octet-stream');res.end(await readFile(f));
  }catch{res.statusCode=404;res.end('Not found')}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
-try{for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){const browser=await engine.launch({headless:true});try{
+try{for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){const browser=await engine.launch({headless:true,...(name==='chromium'&&process.env.CHROMIUM?{executablePath:process.env.CHROMIUM,args:['--no-sandbox','--disable-dev-shm-usage']}: {})});try{
  const p=await browser.newPage({viewport:{width:390,height:745},isMobile:true,hasTouch:true});p.setDefaultTimeout(10000);let errors=[];p.on('pageerror',e=>errors.push(String(e)));await p.goto(base+'/fixture');const f=p.frameLocator('iframe');
  await f.locator('#board [data-cell="0"]:not(:disabled)').waitFor();
  for(const i of path)await f.locator('[data-cell="'+i+'"]').click();
- await f.locator('#hint:not(:disabled)').click();await f.locator('#hint').filter({hasText:'Retry word'}).click();
+ await f.locator('#notice').filter({hasText:'Tap the grid to retry'}).waitFor();await f.locator('[data-cell="15"]').click({force:true});assert.equal(await f.locator('#hint,#clearSelection').count(),0);
  await f.locator('#words .found').filter({hasText:answer}).waitFor();
- const calls=await p.evaluate(()=>window.received);assert.deepEqual(calls[0].action,{type:'word',path});assert.equal(calls[0].requestKey,calls[1].requestKey);assert.equal(calls.length,2);assert.equal(await f.locator('#board .gone').count(),cleared.length);assert.deepEqual(errors,[]);
+ const calls=await p.evaluate(()=>window.received);assert.deepEqual(calls[0].action,{type:'word',path,probe:true});assert.equal(calls[0].requestKey,calls[1].requestKey);assert.equal(calls.length,2);assert.equal(await f.locator('#board .gone').count(),cleared.length);assert.deepEqual(errors,[]);
  console.log(name,'Word Salad native tile selection, server-path validation relay, reliable same-key retry and cleared state');
  }finally{await browser.close()}}}finally{server.close()}
