@@ -1,0 +1,7 @@
+/* Ranked cabinet: title/exit/leaderboard belong to the Arcade parent. The
+   six-letter progress counter is for the current shift, never a total cap. */
+html[data-ea-game="santa-letter-sort"] .topbar,
+html[data-ea-game="santa-letter-sort"] .best-badge{display:none!important}
+html[data-ea-game="santa-letter-sort"] .progress-caption .micro-label:first-child{display:inline!important;visibility:visible!important}
+html[data-ea-game="santa-letter-sort"] .progress-caption{flex:0 0 auto;gap:5px;align-items:center}
+html[data-ea-game="santa-letter-sort"] .progress-bar{min-width:0}

@@ -326,7 +326,7 @@ UI.primary.disabled=true;
 window.addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='chimney-drop-in'||!['chimney-replay-v1','chimney-endurance-replay-v2'].includes(c?.version)||c.version==='chimney-endurance-replay-v2'&&(c.max_ticks!==PROOF_CAP||c.tick_hz!==60)||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;UI.primary.disabled=false;});
 function start(){
  if(reported||!challenge)return;endurance=challenge.version==="chimney-endurance-replay-v2";game=endurance?new window.ChimneyEnduranceEngine.ChimneyDrop(challenge.seed):new ChimneyDrop(challenge.seed);game.start();game.lookAhead=960;tick=0;accumulator=0;actions=[];controls="";rankedScore=null;lastMask=0;lastTarget=-1;mode="play";UI.overlay.hidden=true;fx=[];floats=[];flash=0;hits=0;shake=0;activeTouch=null;save.plays++;persist();
- focusControls();hud();last=performance.now();toast("LET IT SNOW!","#fff1ce");tone("start");
+ focusControls();hud();last=performance.now();tone("start");
 }
 function pause(){if(mode==="play"){game.pause();stopControl();menu("pause");}}
 let dragStart=null;

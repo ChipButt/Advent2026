@@ -1,0 +1,12 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';
+import {verifyWorkshopEnduranceReplay,MAX_TICKS,MAX_ACTIONS} from '../../supabase/functions/_shared/arcade-workshop-endurance-replay.mjs';
+import {createWorkshopRun,workshopRouteOrder} from '../../supabase/functions/_shared/arcade-workshop-endurance-engine.mjs';
+assert.equal(fs.readFileSync('games/arcade-ranked-workshop-watch/engine-endurance.mjs','utf8'),fs.readFileSync('supabase/functions/_shared/arcade-workshop-endurance-engine.mjs','utf8'));
+const goldens=JSON.parse(fs.readFileSync('tests/arcade/workshop-endurance-goldens.json','utf8'));
+for(const {seed,trace,result} of goldens){const start=performance.now(),got=verifyWorkshopEnduranceReplay(seed,trace,trace.ticks*50);assert.equal(got.terminal,'lost');assert.equal(got.lives,0);assert.equal(got.done,true);assert.equal(got.tracks,result.tracks);assert.equal(got.score,result.score);assert.equal(got.objective,result.objective);assert.ok(got.tracks>=3);assert.ok(got.rewardTicks>0);assert.ok(got.eligible);assert.ok(performance.now()-start<2500,'legal replay unexpectedly slow');assert.throws(()=>verifyWorkshopEnduranceReplay(seed,{ticks:trace.ticks-1,actions:trace.actions},trace.ticks*50),/capacity|terminal/);assert.throws(()=>verifyWorkshopEnduranceReplay(seed,{ticks:trace.ticks+1,actions:trace.actions},trace.ticks*50+100),/terminal/i);assert.throws(()=>verifyWorkshopEnduranceReplay(seed,{...trace,score:1},trace.ticks*50),/Malformed/);console.log('seed',seed,got.tracks,'tracks',got.ticks,'ticks',got.score,'raw points',got.rewardTicks,'verified activity ticks');}
+assert.ok(goldens.find(g=>g.seed===2).trace.ticks>18000);
+for(const seed of [0,1,2]){const order=workshopRouteOrder(seed);assert.equal(new Set(order).size,12);assert.deepEqual(order.slice(0,3),[0,1,2].map(i=>[1,6,8][(i+seed)%3]));}
+const idle=createWorkshopRun(0);while(!idle.snapshot().done)idle.step();const z=verifyWorkshopEnduranceReplay(0,{ticks:idle.snapshot().ticks,actions:[]},idle.snapshot().ticks*50);assert.equal(z.score,0);assert.equal(z.rewardTicks,0);assert.equal(z.eligible,false);
+assert.equal(MAX_TICKS,144000);assert.equal(MAX_ACTIONS,12000);
+assert.throws(()=>verifyWorkshopEnduranceReplay(0,{ticks:20,actions:[]},1000),/capacity/);
+console.log('PASS Workshop exact v2 full natural terminal; old 3-track/18000-tick cap exceeded, no idle reward or arbitrary early completion; all 12 authored tracks cycle deterministically.');

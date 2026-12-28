@@ -1,0 +1,12 @@
+/* Ranked Snowy Crossing only: reserve a complete unobstructed touch-control
+   station. The canvas retains its fixed 224×448 logical world and input math. */
+@media(orientation:portrait) and (pointer:coarse){
+ html[data-ea-game="snowy-crossing"][data-ea-unified-controls=true][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body #shell{
+  grid-template-rows:minmax(0,1fr) calc(var(--ea-pad-size,100px) + var(--ea-touch-bottom,12px) + 8px)!important;background:#102831!important;
+ }
+ html[data-ea-game="snowy-crossing"][data-ea-unified-controls=true][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body #game{grid-row:1!important;min-height:0!important;max-height:100%!important;object-fit:contain!important}
+}
+@media(orientation:landscape) and (pointer:coarse){
+ html[data-ea-game="snowy-crossing"][data-ea-unified-controls=true][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body #shell{grid-template-rows:minmax(0,1fr)!important;background:#102831!important}
+ html[data-ea-game="snowy-crossing"][data-ea-unified-controls=true][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body #game{width:min(calc(100vw - 2*(var(--ea-pad-size,116px) + 24px)),50dvh)!important;max-width:none!important;height:100%!important;justify-self:center!important;object-fit:contain!important}
+}

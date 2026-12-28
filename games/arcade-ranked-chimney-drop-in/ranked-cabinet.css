@@ -1,0 +1,46 @@
+/* Ranked Tunnel Drop only: keep live game status visible; no changes to the
+   historical Elflympics version or gameplay/collision geometry. */
+@font-face{font-family:"Elfington Pixel";src:url("../../assets/elfington/arcade-pixel.woff?v=2") format("woff");font-weight:400;font-style:normal;font-display:swap}
+html[data-ea-game="chimney-drop-in"] body.elf-chimney-managed{background:#101f28}
+html[data-ea-game="chimney-drop-in"] body.elf-chimney-managed .arcade{height:100dvh;gap:4px;padding:0 0 4px;margin:0 auto;position:relative;max-width:100%;}
+html[data-ea-game="chimney-drop-in"] body.elf-chimney-managed .arcade>.stats{display:grid!important;grid-template-columns:1fr 1fr .72fr 1fr auto;gap:3px;align-items:center;min-height:44px;flex:0 0 44px;padding:4px 6px!important;background:#142a33!important;border-bottom:1px solid #547270!important;box-shadow:none!important}
+html[data-ea-game="chimney-drop-in"] body.elf-chimney-managed .stats>.stat{min-width:0;min-height:0;align-self:stretch;padding:2px 0;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;gap:4px}
+html[data-ea-game="chimney-drop-in"] .stats>.stat span{font:400 clamp(8px,2.3vw,11px)/1 "Elfington Pixel",monospace;letter-spacing:0;color:#b7cfc7}
+html[data-ea-game="chimney-drop-in"] .stats>.stat strong{font:400 clamp(13px,3.9vw,21px)/1 "Elfington Pixel",monospace;letter-spacing:0;line-height:1;white-space:nowrap;color:#fff2d5;text-shadow:none!important}
+html[data-ea-game="chimney-drop-in"] .stats>.stat.score strong{color:#efd784}
+html[data-ea-game="chimney-drop-in"] .stats>.stat.life strong{font:700 clamp(13px,3.8vw,19px)/1 system-ui,sans-serif;color:#ff8c80;letter-spacing:-1px}
+html[data-ea-game="chimney-drop-in"] #pauseBtn{border-radius:4px;background:#203c47;border:1px solid #8ca3a5;box-shadow:none;width:38px;height:38px;min-width:38px;font:700 20px/1 system-ui;color:#f5e9ca;align-self:center}
+html[data-ea-game="chimney-drop-in"] .boost-panel{top:8px;bottom:auto;left:8px;right:8px;gap:5px;justify-content:center;background:none!important;pointer-events:none}
+html[data-ea-game="chimney-drop-in"] .boost-panel .power-item{display:none;border:0;border-radius:0;box-shadow:none;background:#10242cea;padding:3px 5px;max-width:128px;grid-template-columns:16px 1fr auto;grid-template-rows:12px 3px;gap:1px 4px}
+html[data-ea-game="chimney-drop-in"] .boost-panel .power-item.active{display:grid!important}
+html[data-ea-game="chimney-drop-in"] .boost-panel .power-caption,html[data-ea-game="chimney-drop-in"] .boost-panel strong{font:400 9px/1 "Elfington Pixel",monospace;white-space:nowrap;letter-spacing:0;color:#fff2d5}
+html[data-ea-game="chimney-drop-in"] .boost-panel .power-track{grid-column:1/-1;height:3px;margin:0;align-self:end}
+html[data-ea-game="chimney-drop-in"] #toast{font:400 clamp(14px,3.8vw,20px)/1.25 "Elfington Pixel",monospace}
+html[data-ea-game="chimney-drop-in"] .ea-native-key-legend{display:none!important;visibility:hidden!important}
+@media(hover:hover) and (pointer:fine){
+ html[data-ea-game="chimney-drop-in"] body.elf-chimney-managed .arcade{max-width:min(100%,calc((100dvh - 52px)*1.384615))}
+ html[data-ea-game="chimney-drop-in"] body.elf-chimney-managed .arcade>.stats{grid-template-columns:repeat(4,1fr)}
+ html[data-ea-game="chimney-drop-in"] #pauseBtn,html[data-ea-game="chimney-drop-in"] .controls{display:none!important}
+}
+@media(hover:none),(pointer:coarse){
+ html[data-ea-game="chimney-drop-in"][data-ea-unified-controls=true] body.elf-chimney-managed .arcade{padding-bottom:calc(var(--ea-pad-size,100px) + var(--ea-touch-bottom,12px) + 8px)!important}
+ html[data-ea-game="chimney-drop-in"][data-ea-unified-controls=true] .controls{display:none!important}
+}
+@media(orientation:landscape) and (pointer:coarse){
+ html[data-ea-game="chimney-drop-in"][data-ea-unified-controls=true] body.elf-chimney-managed .arcade{max-width:min(calc(100vw - 2*(var(--ea-pad-size,116px) + 24px)),calc((100dvh - 54px)*1.384615));padding-bottom:4px!important}
+ html[data-ea-game="chimney-drop-in"] body.elf-chimney-managed .arcade>.stats{min-height:38px;flex-basis:38px}
+ html[data-ea-game="chimney-drop-in"] #pauseBtn{width:32px;height:32px;min-width:32px}
+}
+html[data-ea-game="chimney-drop-in"] .boost-panel .power-icon{grid-column:1;grid-row:1;line-height:1}
+html[data-ea-game="chimney-drop-in"] .boost-panel .power-caption{grid-column:2;grid-row:1}
+html[data-ea-game="chimney-drop-in"] .boost-panel strong{grid-column:3;grid-row:1}
+html[data-ea-game="chimney-drop-in"] .boost-panel .power-track{grid-row:2}
+
+html[data-ea-game="chimney-drop-in"] #pauseBtn{font-size:0}
+html[data-ea-game="chimney-drop-in"] #pauseBtn::before{content:"";width:15px;height:17px;box-sizing:border-box;border-left:5px solid currentColor;border-right:5px solid currentColor;display:block}
+
+/* The timers occupy the unused control deck / landscape side, not the hero. */
+html[data-ea-game="chimney-drop-in"] body.elf-chimney-managed .arcade>.boost-panel{top:52px;bottom:auto;justify-content:space-between}
+html[data-ea-game="chimney-drop-in"] body.elf-chimney-managed:has(.overlay:not([hidden])) .boost-panel{display:none!important}
+@media(hover:none),(pointer:coarse){html[data-ea-game="chimney-drop-in"][data-ea-unified-controls=true] body.elf-chimney-managed .arcade>.boost-panel{top:auto;bottom:calc(var(--ea-touch-bottom,12px) + 6px);left:calc(var(--ea-touch-left,12px) + var(--ea-pad-size,100px) + 10px);right:8px;flex-direction:column;align-items:flex-end;gap:7px}}
+@media(orientation:landscape) and (pointer:coarse){html[data-ea-game="chimney-drop-in"][data-ea-unified-controls=true] body.elf-chimney-managed .arcade>.boost-panel{top:52px;bottom:auto;left:calc(100% + 12px);right:auto;width:var(--ea-pad-size,116px);align-items:flex-start}}

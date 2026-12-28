@@ -1,0 +1,6 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';
+import {verifyVillageEnduranceReplay as verify,encodeVillageControls as pack,HZ,MAX_TICKS} from '../../supabase/functions/_shared/arcade-village-endurance-replay.mjs';
+assert.equal(fs.readFileSync('games/arcade-ranked-village-hunt/engine-endurance.mjs','utf8'),fs.readFileSync('supabase/functions/_shared/arcade-village-endurance-engine-v2.mjs','utf8'));
+const f=JSON.parse(fs.readFileSync('tests/arcade/village-endurance-stage-golden.json'));const r=verify(f.seed,f.trace,f.trace.ticks*1000/HZ);assert.equal(r.score,3816);assert.equal(r.stages,1);assert.equal(r.delivered,14);assert.equal(r.lives,0);assert.equal(r.terminal,'caught');assert.ok(r.eligible);
+assert.throws(()=>verify(f.seed,{ticks:1099,controls:f.trace.controls.slice(0,1099*5)},1099*1000/HZ),/Incomplete/);
+const idle=pack(0,0,0,false,false,false);assert.throws(()=>verify(0,{ticks:7500,controls:idle.repeat(7500)},7500*1000/HZ),/Incomplete/);const cap=verify(0,{ticks:MAX_TICKS,controls:idle.repeat(MAX_TICKS)},MAX_TICKS*1000/HZ);assert.equal(cap.terminal,'ranked-cap');assert.equal(cap.score,0);assert.equal(cap.rewardTicks,0);assert.equal(cap.lives,3);console.log('Village endurance exact legal stage, loss, no timed game-over, idle cap and source parity PASS');

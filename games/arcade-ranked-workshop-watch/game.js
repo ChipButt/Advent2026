@@ -1,8 +1,10 @@
-import {VERSION,HZ,MAX_TICKS,MAX_ACTIONS} from './engine.mjs';
-const rankedChallenge=await new Promise(resolve=>{if(parent===window)return;addEventListener('message',function init(e){let m=e.data,c=m?.challenge;if(e.source!==parent||m?.type!=='elf-arcade-init'||m.game!=='workshop-watch'||c?.version!==VERSION||!Number.isInteger(c.seed)||c.seed<0||c.seed>0xffffffff||c.tick_hz!==HZ||c.max_ticks!==MAX_TICKS)return;removeEventListener('message',init);resolve(c);});parent.postMessage({type:'elf-arcade-ready',game:'workshop-watch'},'*');});
-const trace={ticks:0,actions:[]};let accumulator=0;
-function canRecord(){return trace.ticks<MAX_TICKS&&trace.actions.length<MAX_ACTIONS&&trace.actions.filter(a=>a[0]===trace.ticks).length<4;}
-function record(...a){trace.actions.push([trace.ticks,...a]);}
+import {VERSION as LEGACY_VERSION,HZ,MAX_TICKS as LEGACY_TICKS,MAX_ACTIONS as LEGACY_ACTIONS} from './engine.mjs';
+import {VERSION as ENDURANCE_VERSION,MAX_TICKS as ENDURANCE_TICKS,MAX_ACTIONS as ENDURANCE_ACTIONS,workshopRouteOrder} from './engine-endurance.mjs';
+const rankedChallenge=await new Promise(resolve=>{if(parent===window)return;addEventListener('message',function init(e){let m=e.data,c=m?.challenge;if(e.source!==parent||m?.type!=='elf-arcade-init'||m.game!=='workshop-watch'||![LEGACY_VERSION,ENDURANCE_VERSION].includes(c?.version)||!Number.isInteger(c.seed)||c.seed<0||c.seed>0xffffffff||c.tick_hz!==HZ||c.max_ticks!==(c.version===ENDURANCE_VERSION?ENDURANCE_TICKS:LEGACY_TICKS))return;removeEventListener('message',init);resolve(c);});parent.postMessage({type:'elf-arcade-ready',game:'workshop-watch'},'*');});
+const endurance=rankedChallenge.version===ENDURANCE_VERSION,MAX_TICKS=endurance?ENDURANCE_TICKS:LEGACY_TICKS,MAX_ACTIONS=endurance?ENDURANCE_ACTIONS:LEGACY_ACTIONS;
+const trace={ticks:0,actions:[]};let accumulator=0,rankedDetached=false,proofSent=false,lastActionTick=-1,tickActions=0;
+function canRecord(){return (rankedDetached||trace.ticks<MAX_TICKS&&trace.actions.length<MAX_ACTIONS)&&(lastActionTick!==trace.ticks||tickActions<4);}
+function record(...a){if(lastActionTick!==trace.ticks){lastActionTick=trace.ticks;tickActions=0;}tickActions++;if(!rankedDetached){trace.actions.push([trace.ticks,...a]);}}
 (()=>{
 'use strict';
 
@@ -179,9 +181,9 @@ function pointDist(x1,y1,x2,y2){return Math.hypot(x1-x2,y1-y2)}
 // Reserved official maps never appear in practice. Everyone sees the same
 // official route sequence and enemy pattern for the event date.
 const PRACTICE_ROUTES=[0,2,3,4,5,7,9,10,11],OFFICIAL_ROUTES=[1,6,8];
-function courseOrder(){courseVariant=2;return [0,1,2].map(i=>[1,6,8][(rankedChallenge.seed%3+i)%3]);}
-function currentLevel(){return LEVELS[routeOrder[level-1]]}
-function levelStartMoney(n){return 190+(n-1)*7}
+function courseOrder(){courseVariant=2;return endurance?workshopRouteOrder(rankedChallenge.seed):[0,1,2].map(i=>[1,6,8][(rankedChallenge.seed%3+i)%3]);}
+function currentLevel(){return LEVELS[routeOrder[(level-1)%routeOrder.length]]}
+function levelStartMoney(n){return 190+(n-1)*(endurance?150:7)}
 function towerCost(type){
   const base=TOWERS[type].cost;
   const scaled=base*(1+(level-1)*.08);
@@ -193,7 +195,7 @@ function levelWaveGroups(levelNo,waveNo){
   // practice alternates variants 0 and 1, at comparable total enemy counts.
   if(waveNo===1)return [['ginger',8+l*2-v],['slime',1+v+Math.floor(l/2)]];
   if(waveNo===2)return [['slime',7+l-v],['rabbit',3+Math.ceil(l*.75)+v]];
-  return [['ginger',7+l-v],['rabbit',5+l+v],['devil',1+Math.ceil(l/3)],...(l===TOTAL_LEVELS?[['boss',1]]:[])];
+  return [['ginger',7+l-v],['rabbit',5+l+v],['devil',1+Math.ceil(l/3)],...((endurance?l%TOTAL_LEVELS===0:l===TOTAL_LEVELS)?[['boss',1]]:[])];
 }
 
 function loadAssets(){
@@ -430,7 +432,7 @@ function spawnEnemy(kind){
   const hpScale=(1+(level-1)*.42+(wave-1)*.16)*pressure*challenge.hp;
   const speedScale=(1+(level-1)*.035+(wave-1)*.018)*(1+(pressure-1)*.45)*challenge.speed;
   enemies.push({
-    kind,levelIndex:routeOrder[level-1],travel:0,
+    kind,levelIndex:routeOrder[(level-1)%routeOrder.length],travel:0,
     hp:def.hp*hpScale,maxHp:def.hp*hpScale,
     speed:def.speed*speedScale,
     reward:Math.ceil(def.reward*(1+(level-1)*.025)),
@@ -474,7 +476,7 @@ function finishWave(){
   }else showBanner('WAVE CLEAR');
 
   if(wave>=WAVES_PER_LEVEL){
-    if(level>=TOTAL_LEVELS){levelsCleared=TOTAL_LEVELS;score+=250+level*70;endGame(true);return}
+    if(!endurance&&level>=TOTAL_LEVELS){levelsCleared=TOTAL_LEVELS;score+=250+level*70;endGame(true);return}
     advanceLevel();
     return;
   }
@@ -501,7 +503,7 @@ function endGame(victory,partial=false){
   bestStart.textContent=pad((window.elfArcadeDisplayPoints?.(best)??(best)),4);
   gameOverOverlay.classList.add('show');
   tone(victory?'win':'leak');
-  if(trace.ticks>0)parent.postMessage({type:'elf-arcade-replay',trace},'*');
+  if(!endurance&&trace.ticks>0)parent.postMessage({type:'elf-arcade-replay',trace},'*');
 
 }
 
@@ -994,7 +996,7 @@ function draw(){
 }
 
 function updateUI(){
-  waveHud.textContent='TRACK '+level+'/'+TOTAL_LEVELS+' · WAVE '+wave+'/'+WAVES_PER_LEVEL;
+  waveHud.textContent='TRACK '+level+(endurance?'':'/'+TOTAL_LEVELS)+' · WAVE '+wave+'/'+WAVES_PER_LEVEL;
   const seconds=Math.max(0,Math.ceil(prepRemaining));
   countdownCard.hidden=waveActive||gameEnded;
   countdownLabel.textContent=wave===1?'FIRST WAVE IN':'NEXT WAVE IN';
@@ -1005,7 +1007,7 @@ function updateUI(){
   moneyHud.textContent=money;
   livesHud.textContent=lives;
   scoreHud.textContent=String((window.elfArcadeDisplayPoints?.(adjustedScore(score))??(adjustedScore(score))));
-  levelLabel.textContent='LEVEL '+level+'/'+TOTAL_LEVELS;
+  levelLabel.textContent='LEVEL '+level+(endurance?'':'/'+TOTAL_LEVELS);
   levelName.textContent=currentLevel().name;
   startWaveButton.textContent=waveActive
     ? 'DEFENDING…'
@@ -1091,14 +1093,16 @@ function closeHowSheet(){
   }
 }
 
+function sendEnduranceProof(terminal){if(proofSent)return;proofSent=true;const proof={ticks:trace.ticks,actions:trace.actions.map(a=>a.slice())};parent.postMessage({type:terminal==='ranked-cap'?'elf-arcade-ranked-prefix':'elf-arcade-replay',game:'workshop-watch',trace:proof},'*');}
 function loop(now){
  const realDt=Math.min(.25,Math.max(0,(now-last)/1000||.016));last=now;
  if(!paused&&!gameEnded){accumulator+=realDt;
- while(accumulator>=1/HZ&&trace.ticks<MAX_TICKS&&!gameEnded){
+ while(accumulator>=1/HZ&&(rankedDetached||trace.ticks<MAX_TICKS)&&!gameEnded){
  accumulator-=1/HZ;elapsed+=1/HZ;const preparing=!waveActive;trace.ticks++;update(1/HZ);
  if(preparing&&!gameEnded&&!waveActive){prepRemaining=Math.max(0,prepRemaining-1/HZ);if(prepRemaining<=0)startWave();else updateUI();}
+ if(endurance&&!rankedDetached){if(gameEnded)sendEnduranceProof('lost');else if(trace.ticks===MAX_TICKS||trace.actions.length===MAX_ACTIONS){sendEnduranceProof('ranked-cap');rankedDetached=true;showBanner('VERIFYING RANKED SCORE · KEEP DEFENDING');}}
  }
- if(trace.ticks===MAX_TICKS&&!gameEnded)endGame(false,true);
+ if(!endurance&&trace.ticks===MAX_TICKS&&!gameEnded)endGame(false,true);
  }
  draw();if(!gameEnded)raf=requestAnimationFrame(loop);
 }
@@ -1111,7 +1115,7 @@ canvas.addEventListener('pointermove',e=>{
 canvas.addEventListener('pointerleave',()=>{pointer.inside=false;if(buildType)draw()});
 
 startWaveButton.addEventListener('click',()=>{if(!paused)startWave(true)});
-document.getElementById('rankedFinishBtn').addEventListener('click',()=>{if(trace.ticks>0&&!gameEnded){if(trace.actions.at(-1)?.[0]===trace.ticks&&trace.ticks<MAX_TICKS){paused=false;const preparing=!waveActive;trace.ticks++;elapsed+=1/HZ;update(1/HZ);if(preparing&&!gameEnded&&!waveActive){prepRemaining=Math.max(0,prepRemaining-1/HZ);if(prepRemaining<=0)startWave();}}pauseSheet.classList.remove('show');endGame(false,true)}});
+if(endurance){document.getElementById('trackHowCopy').textContent='Clear three waves to unlock the next track. Enemies become stronger and faster.';document.getElementById('workshopHowFooter').textContent='Prepare 30 seconds for a new track, 20 seconds between waves. Start Now skips the wait. Keep defending until all 10 parcels are lost.';}document.getElementById('rankedFinishBtn').hidden=endurance;if(endurance)document.getElementById('rankedFinishBtn').style.setProperty('display','none','important');document.getElementById('rankedFinishBtn').addEventListener('click',()=>{if(!endurance&&trace.ticks>0&&!gameEnded){if(trace.actions.at(-1)?.[0]===trace.ticks&&trace.ticks<MAX_TICKS){paused=false;const preparing=!waveActive;trace.ticks++;elapsed+=1/HZ;update(1/HZ);if(preparing&&!gameEnded&&!waveActive){prepRemaining=Math.max(0,prepRemaining-1/HZ);if(prepRemaining<=0)startWave();}}pauseSheet.classList.remove('show');endGame(false,true)}});
 function cancelBuildDrag(){
   if(!dragBuild)return;
   const {button,id}=dragBuild;dragBuild=null;button.classList.remove('dragging');

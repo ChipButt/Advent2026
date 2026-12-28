@@ -1,0 +1,14 @@
+/* Ranked cabinet only: clear pause icon, legible flat pixel HUD, no inert help button. */
+@font-face{font-family:CabinetPixel;src:url("../../assets/elfington/arcade-pixel.woff") format("woff");font-display:swap}
+html[data-ea-game] body header.hud #pauseBtn{font-size:0!important;}
+html[data-ea-game] body header.hud #pauseBtn::after{content:"";width:12px;height:17px;border-left:4px solid currentColor;border-right:4px solid currentColor;display:block}
+html[data-ea-game] body header.hud .stat :is(small,b),html[data-ea-game] body header.hud .stat.heart::before,html[data-ea-game] body :is(.map-title,.map-key,#carryBadge,.villageStaminaText){font-family:CabinetPixel,monospace!important}
+html[data-ea-game] body header.hud .stat b{font-size:15px!important}
+html[data-ea-game] body header.hud .stat.heart b{font-family:system-ui!important;font-size:19px!important}
+html[data-ea-game] #pauseOverlay #helpBtn{display:none!important}
+html[data-ea-game] #pauseOverlay .eyebrow{color:#f4d48f!important}
+html[data-ea-game] #pauseOverlay :is(.eyebrow,.title,button){font-family:CabinetPixel,monospace!important}
+html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body header.hud .stat :is(small,b),html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body header.hud .stat.heart::before{font-family:CabinetPixel,monospace!important}
+html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body header.hud .stat b{font-size:15px!important}
+html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body header.hud .stat.heart b{font-family:system-ui!important;font-size:19px!important}
+html[data-ea-game] body header.hud #pauseBtn{display:grid!important;place-items:center!important}

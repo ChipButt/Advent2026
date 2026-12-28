@@ -1,0 +1,12 @@
+@font-face{font-family:CabinetPixel;src:url("../../assets/elfington/arcade-pixel.woff") format("woff");font-display:swap}
+html[data-ea-season-batch] body .top{display:flex;justify-content:flex-end;align-items:center;padding:0!important}
+html[data-ea-season-batch] body .top .head{display:none!important}
+html[data-ea-season-batch] body #menuBtn{font-size:0!important}
+html[data-ea-season-batch] body #menuBtn::after{content:"";width:12px;height:17px;border-left:4px solid currentColor;border-right:4px solid currentColor;display:block}
+html[data-ea-season-batch] body.race-mode .stats{grid-template-columns:repeat(2,minmax(0,1fr));flex-basis:42px}
+html[data-ea-season-batch] body.race-mode .stats .stat:first-child,html[data-ea-season-batch] body.race-mode .stats .stat:last-child{display:none!important}
+html[data-ea-season-batch] body.race-mode :is(.stat span,.stat strong,.raceHud b,.levelBar,.bagLine){font-family:CabinetPixel,monospace!important}
+html[data-ea-season-batch] body.race-mode .levelBar span{font-size:8px!important;letter-spacing:0}
+html[data-ea-season-batch] body.race-mode .bagLine{font-size:8px!important;letter-spacing:0}
+html[data-ea-season-batch] body.race-mode :is(.levelBar,.bagBox){background:none!important;border:0!important;box-shadow:none!important}
+html[data-ea-season-batch] body .bottom .upgrade .itemName{white-space:normal!important;overflow-wrap:normal;line-height:1.15!important;font-size:10px!important}

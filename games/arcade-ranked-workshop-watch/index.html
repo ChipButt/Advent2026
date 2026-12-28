@@ -7,7 +7,7 @@
 <title>Workshop Watch · Elfington</title>
 <link rel="stylesheet" href="../workshop-watch/style.css?v=ww-event-6-touch-guard">
 <style>html,body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;-webkit-tap-highlight-color:transparent!important} .boardWrap,#gameCanvas,.towerChoices,.towerChoice{touch-action:none}body.arcade-ranked #againButton{display:none}</style>
-<script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-batch2.css?v=2"></head>
+<script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-batch2.css?v=2"><link rel="stylesheet" href="cabinet-qa.css?v=1"></head>
 <body>
 <main class="wwApp">
   <section class="gameFrame" aria-label="Workshop Watch village tower defence">
@@ -121,10 +121,10 @@
     <div class="howGrid">
       <div><b>1</b><p><strong>BUILD</strong><span>Drag a snowman from the tray onto clear snow. You can build during a wave.</span></p></div>
       <div><b>2</b><p><strong>DEFEND</strong><span>Six snowmen cover basic, double, rapid, frost, heavy and long-range attacks.</span></p></div>
-      <div><b>3</b><p><strong>LEVELS</strong><span>Survive three waves on each of three tracks. Practice routes change between runs.</span></p></div>
+      <div><b>3</b><p><strong>LEVELS</strong><span id="trackHowCopy">Survive three waves on each of three tracks.</span></p></div>
       <div><b>4</b><p><strong>UPGRADE</strong><span>Tower prices rise on later levels. Tap a snowman to upgrade it or sell it.</span></p></div>
     </div>
-    <p class="howFooter">Prepare for 30 seconds on each new track, then 20 seconds between waves. Waves start automatically; Start Now skips the wait. Complete nine waves or lose all your parcels. Difficulty changes your score multiplier.</p>
+    <p class="howFooter" id="workshopHowFooter">Prepare for 30 seconds on each new track, then 20 seconds between waves. Waves start automatically; Start Now skips the wait. Complete nine waves or lose all your parcels. Difficulty changes your score multiplier.</p>
     <button id="closeHowButton" class="kenneyButton primary" type="button">GOT IT</button>
   </section>
 </div>

@@ -1,25 +1,26 @@
 <!doctype html>
-<html data-ea-season-batch="2" lang="en">
+<html data-ea-game="gift-bubble-shooter" data-ea-season-batch="2" lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#102a35">
 <title>Bubble Burst · GameBox</title>
 <link rel="stylesheet" href="../gift-bubble-shooter/style.css?v=1">
-<script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-batch2.css?v=2"></head>
+<script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-batch2.css?v=2"><link rel="stylesheet" href="ranked-cabinet.css?v=1"></head>
 <body>
 <div class="app">
   <header class="top">
     <a class="iconBtn" href="#" aria-label="Return to Arcade" hidden><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/arrowLeft.png" alt=""></a>
     <div class="brand"><small>ELFINGTON ARCADE</small><h1>BUBBLE <span>BURST</span></h1></div>
-    <button id="menuBtn" class="iconBtn" aria-label="Open game menu"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/gear.png" alt=""></button>
+    
   </header>
   <main class="game">
     <div class="scoreboard" aria-label="Game progress">
       <div><small>LEVEL</small><strong id="level">01</strong></div>
       <div><small>SCORE</small><strong id="score">0</strong></div>
       <div><small>CRYSTALS LEFT</small><strong id="gifts">0</strong></div>
-      <div><small>BEST</small><strong id="best">0</strong></div>
+      <div hidden><small>BEST</small><strong id="best">0</strong></div>
+      <button id="menuBtn" class="iconBtn" aria-label="Pause game" type="button"></button>
     </div>
     <div class="playFrame">
       <canvas id="board" width="480" height="760" aria-label="Bubble Burst. Aim to match three or more bubbles and rescue the crystals." tabindex="0"></canvas>
@@ -39,7 +40,7 @@
       <img src="../shared/arcade-all-season/crystal-blue.svg" alt="">
       <img src="../shared/arcade-all-season/crystal-yellow.svg" alt="">
     </div>
-    <p>Match three or more bubbles. Drop the trapped crystals. Rescue them all before the bubbles reach the snow line!</p>
+    <p>Match three or more bubbles. Drop the trapped crystals. Rescue them all before the bubbles reach the danger line!</p>
     <button class="primary" id="startBtn">PLAY LEVEL 1</button>
     <span class="smallPrint">DRAG &amp; RELEASE OR TAP TO SHOOT</span>
   </div>
@@ -62,12 +63,12 @@
   <div class="panel">
     <span class="eyebrow">HOW TO PLAY</span><h2 id="helpTitle">Ready, Aim, Match!</h2>
     <div class="steps">
-      <p><b>1</b><span>Drag to aim and release, or tap a target, to launch an ornament. Bank shots off the walls.</span></p>
+      <p><b>1</b><span>Drag to aim and release, or tap a target, to launch a bubble. Bank shots off the walls.</span></p>
       <p><b>2</b><span>Connect <strong>three or more</strong> bubbles of the same colour to pop them.</span></p>
       <p><b>3</b><span>Loose bubbles fall away. Drop every <strong>crystal</strong> to finish the level.</span></p>
-      <p><b>4</b><span>Every shot that fails to pop bubbles adds a new row. Don't let the stack reach the <strong>snow line</strong>.</span></p>
+      <p><b>4</b><span>Every shot that fails to pop bubbles adds a new row. Don't let the stack reach the <strong>danger line</strong>.</span></p>
     </div>
-    <p class="keyHelp">Keyboard: ← → aim · Space shoot · P pause</p>
+    <p class="keyHelp">Keyboard: ← → aim · Space / Enter shoot · S swap · P pause</p>
     <button class="primary" id="helpDone">LET'S PLAY</button>
   </div>
 </div>
@@ -93,6 +94,6 @@
     <button class="secondary" id="resultLevelsBtn">CHOOSE LEVEL</button>
   </div>
 </div>
-<script src="game.js?v=arcade1"></script>
+<script src="game.js?v=arcade2"></script>
 </body>
 </html>

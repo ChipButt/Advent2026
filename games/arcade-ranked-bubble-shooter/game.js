@@ -233,10 +233,10 @@ function finish(won){
   $('nextBtn').textContent=level===12?'PLAY LEVEL 12 AGAIN':'NEXT LEVEL';
   playSound(870,.22);
  }else{
-  $('resultEyebrow').textContent='SNOW LINE REACHED';
+  $('resultEyebrow').textContent='DANGER LINE REACHED';
   $('resultTitle').textContent='Snowed Under!';
   $('resultStars').textContent='☆☆☆';
-  $('resultMessage').textContent='The ornaments reached the snow line. Try a different angle!';
+  $('resultMessage').textContent='The bubbles reached the danger line.';
   $('nextBtn').textContent='TRY AGAIN';
   playSound(160,.5,'sawtooth');
  }
@@ -341,8 +341,8 @@ function paintBack(){
  ctx.beginPath();ctx.moveTo(20,71);ctx.lineTo(20,644);ctx.moveTo(460,71);ctx.lineTo(460,644);ctx.stroke();
  ctx.lineWidth=2;ctx.setLineDash([12,9]);ctx.strokeStyle='#f2d5a2a3';
  ctx.beginPath();ctx.moveTo(25,DANGER);ctx.lineTo(455,DANGER);ctx.stroke();ctx.setLineDash([]);
- ctx.font='700 12px Fredoka, sans-serif';ctx.textAlign='center';
- ctx.fillStyle='#f6d6aa';ctx.fillText('SNOW LINE',240,DANGER+18);
+ ctx.font='400 16px "Elfington Pixel", monospace';ctx.textAlign='center';
+ ctx.fillStyle='#f6d6aa';ctx.fillText('DANGER LINE',240,DANGER+18);
  // The rail and bottom play area are framed in the same dark wood palette.
  const rail=ctx.createLinearGradient(0,646,0,H);rail.addColorStop(0,'#28665b');rail.addColorStop(1,'#132f36');
  ctx.fillStyle=rail;roundedRect(13,647,454,108,18);ctx.fill();
@@ -403,7 +403,7 @@ function drawCannon(){
  ctx.fillStyle='#c3d7c8';ctx.beginPath();ctx.ellipse(SHOOT_X,728,33,13,0,0,Math.PI*2);ctx.fill();
  ctx.fillStyle='#c58f4e';roundedRect(204,728,72,20,9);ctx.fill();
 
- ctx.font='700 12px Fredoka,sans-serif';ctx.textAlign='center';ctx.fillStyle='#e4edc6';ctx.fillText('NEXT / SWAP',379,676);
+ ctx.font='400 14px "Elfington Pixel", monospace';ctx.textAlign='center';ctx.fillStyle='#e4edc6';ctx.fillText('NEXT / SWAP',379,676);
  ctx.fillStyle='#2b6660';roundedRect(343,680,76,67,16);ctx.fill();
  ctx.strokeStyle='#bfe6ca';ctx.lineWidth=2;ctx.stroke();
  drawBall(next,382,714,23);

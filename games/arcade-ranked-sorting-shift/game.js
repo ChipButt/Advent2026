@@ -323,7 +323,7 @@ function uiUpdate(){
    ui.progressTrack.setAttribute("aria-label",endurance()?"Next difficulty":"Shift time elapsed");
    ui.progressTrack.setAttribute("aria-valuemax",duration);
    ui.progressTrack.setAttribute("aria-valuenow",elapsed);
-   ui.mission.textContent="STAGE "+String(game.level).padStart(2,"0")+" · "+binList.length+" SORTING BAYS";
+   ui.mission.textContent=endurance()?(game.level>=MAX_SHIFT?"MASTER STAGE":"NEXT STAGE"):"STAGE "+String(game.level).padStart(2,"0")+" · "+binList.length+" SORTING BAYS";
    return;
  }
  const required=game.rule?.quota||11;

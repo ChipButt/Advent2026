@@ -7,19 +7,20 @@
 <meta name="description" content="Tunnel Drop: steer an elf down an endless procedurally generated tunnel network, dodge bricks and burning embers, and collect cookies and milk.">
 <title>Tunnel Drop · Elflympics</title>
 <link rel="stylesheet" href="../chimney-drop-in/style.css?v=elf21-v3">
-<script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-batch2.css?v=2"><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=unified2"><script defer src="../shared/arcade-gesture-coach.js?v=unified2"></script></head>
+<script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-batch2.css?v=2"><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=unified2"><script defer src="../shared/arcade-gesture-coach.js?v=unified2"></script><link rel="stylesheet" href="ranked-cabinet.css?v=1"></head>
 <body>
 <main class="arcade" aria-label="Tunnel Drop arcade game">
  <header class="headbar">
   <a class="square-link" href="#" aria-label="Exit to Arcade" hidden><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/home.png" alt=""></a>
   <div class="brand"><span>ELFINGTON ARCADE</span><h1>TUNNEL <b>DROP-IN</b></h1></div>
-  <button id="pauseBtn" class="square-link" aria-label="Settings" type="button">⚙</button>
+  
  </header>
  <div class="stats">
   <div class="stat score"><span>SCORE</span><strong id="score">000000</strong></div>
   <div class="stat"><span>DEPTH</span><strong id="depth">0000m</strong></div>
   <div class="stat"><span>COMBO</span><strong id="combo">×0</strong></div>
   <div class="stat life"><span>HEARTS</span><strong id="hearts">♥ ♥ ♥</strong></div>
+  <button id="pauseBtn" class="square-link" aria-label="Pause game" type="button">Ⅱ</button>
  </div>
  <section class="gameframe">
   <canvas id="world" tabindex="0" width="360" height="560" aria-label="Elf falling through procedurally generated tunnels. Steer left or right to avoid embers, bricks and hostile decorations. Pick up cookies for a shield and milk for a boost."></canvas>
@@ -40,11 +41,11 @@
     <a class="exitLink" href="../">← BACK TO GAMEBOX</a>
    </div>
   </div>
+ </section>
  <div class="boost-panel" aria-label="Power-up timers">
   <div class="power-item"><span class="power-icon shield-icon">✦</span><span class="power-caption">COOKIE SHIELD</span><div class="power-track"><i id="shieldFill"></i></div><strong id="shieldTime">—</strong></div>
   <div class="power-item"><span class="power-icon boost-icon">↑</span><span class="power-caption">MILK BOOST</span><div class="power-track"><i id="boostFill"></i></div><strong id="boostTime">—</strong></div>
  </div>
- </section>
  <nav class="controls" aria-label="Steering controls">
   <button id="moveLeft" type="button" class="steer" aria-label="Steer elf left"><span>◀</span><small>LEFT</small></button>
   <div class="controls-mid"><span class="tip">HOLD TO STEER</span><b>OR DRAG ELF</b></div>
@@ -54,6 +55,6 @@
 </main>
 <script src="../chimney-drop-in/engine.js?v=elf21-v3"></script>
 <script src="engine-endurance.js?v=1"></script>
-<script src="game.js?v=arcade1"></script>
+<script src="game.js?v=arcade2"></script>
 <div class="ea-native-key-legend" aria-label="Keyboard controls">← → / A D steer</div></body>
 </html>
