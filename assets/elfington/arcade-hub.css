@@ -893,3 +893,48 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 #arcadeGameDialog[data-ea-game="north-pole-pizzeria"] :is(.arcade-game-head,.arcade-game-head *,.arcade-result-card,.arcade-result-card *,#arcadeControlsGuide,#arcadeControlsGuide *){font-family:"Elfington Pixel",ui-monospace,monospace!important;font-weight:400!important}
 #arcadeGameDialog[data-ea-game="north-pole-pizzeria"] #arcadeControlsGuide :is(p,.arcade-control-row){font-size:14px;line-height:1.3}
 @media(max-width:360px){#arcadeGameDialog[data-ea-game="north-pole-pizzeria"] #arcadeControlsGuide :is(p,.arcade-control-row){font-size:11px;line-height:1.25}}
+
+/* Calm table-game setup; only Jigsaw has cosmetic picture selection and untimed saved progress. */
+#arcadeHub .arcade-jigsaw-setup{box-sizing:border-box;width:min(100%,680px);margin:0 auto;padding:10px 12px 14px;color:#f4ebd7;display:grid;gap:8px;font-family:Fredoka,system-ui,sans-serif}
+#arcadeHub .arcade-jigsaw-setup h2{margin:0;text-align:center;font:750 clamp(25px,5vw,35px)/1.05 Fredoka,system-ui,sans-serif;color:#fff5d9}
+#arcadeHub .arcade-jigsaw-setup>p{margin:0;text-align:center;font-size:14px;line-height:1.15}
+#arcadeHub .jigsaw-picture-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#arcadeHub .jigsaw-picture-picker button{appearance:none;display:grid;grid-template-rows:auto minmax(25px,auto);gap:3px;align-items:center;box-sizing:border-box;min-width:0;padding:4px;border:2px solid #6f8075;border-radius:8px;background:#243e3e;color:#f8ecd0;cursor:pointer;font:650 12px/1.05 Fredoka,system-ui,sans-serif;text-align:center}
+#arcadeHub .jigsaw-picture-picker button.selected{border-color:#efc76e;background:#425c4c;box-shadow:0 0 0 1px #f5d179}
+#arcadeHub .jigsaw-picture-picker img{width:100%;aspect-ratio:1;max-height:115px;object-fit:cover;display:block;border-radius:4px}
+#arcadeHub .jigsaw-size{display:flex;align-items:center;gap:8px;justify-content:center;font-size:15px;font-weight:700}
+#arcadeHub .jigsaw-size select{min-height:42px;max-width:45%;padding:5px 7px;border:1px solid #bead83;border-radius:7px;background:#f4ecd9;color:#263f3b;font:650 15px Fredoka,system-ui,sans-serif}
+#arcadeHub .jigsaw-ticket-reward{display:flex;align-items:center;gap:4px;white-space:nowrap;color:#f4d98f}
+#arcadeHub .jigsaw-ticket-reward img{width:29px;height:29px;object-fit:contain}
+#arcadeHub .jigsaw-save-summary{min-height:16px;color:#d7e8c6}
+#arcadeHub .jigsaw-setup-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:7px}
+#arcadeHub .jigsaw-setup-actions button{width:auto;flex:1 1 140px;min-height:42px;font-size:15px}
+.jigsaw-table-result .jigsaw-complete-picture{display:block;width:min(230px,65vw);max-height:38vh;object-fit:contain;margin:8px auto;border-radius:6px}
+@media(max-width:340px){#arcadeHub .arcade-jigsaw-setup{gap:5px;padding:5px 8px 7px}#arcadeHub .jigsaw-picture-picker{gap:5px}#arcadeHub .jigsaw-picture-picker button{padding:3px;font-size:10px;grid-template-rows:auto minmax(20px,auto)}#arcadeHub .jigsaw-picture-picker img{max-height:72px}#arcadeHub .arcade-jigsaw-setup>p{font-size:12px}#arcadeHub .jigsaw-size select{min-height:38px;font-size:13px}#arcadeHub .jigsaw-setup-actions button{min-height:40px;font-size:13px}}
+
+@media(max-width:699px){
+ #arcadeHub .arcade-jigsaw-setup{gap:5px;padding:5px 9px 7px}
+ #arcadeHub .arcade-jigsaw-setup h2{font-size:24px}
+ #arcadeHub .jigsaw-picture-picker{gap:5px}
+ #arcadeHub .jigsaw-picture-picker button{grid-template-rows:auto minmax(20px,auto);font-size:11px;padding:3px;gap:2px}
+ #arcadeHub .jigsaw-picture-picker img{max-height:79px;object-fit:cover}
+ #arcadeHub .jigsaw-setup-copy{font-size:12px}
+ #arcadeHub .jigsaw-save-summary:empty{display:none}
+}
+@media(max-width:340px),(max-height:650px){
+ #arcadeHub .arcade-jigsaw-setup{gap:4px;padding:3px 7px 5px}
+ #arcadeHub .arcade-jigsaw-setup h2{font-size:21px}
+ #arcadeHub .jigsaw-picture-picker{gap:4px}
+ #arcadeHub .jigsaw-picture-picker button{font-size:10px;grid-template-rows:auto minmax(19px,auto);padding:2px}
+ #arcadeHub .jigsaw-picture-picker img{max-height:50px}
+ #arcadeHub .jigsaw-size select{min-height:34px}
+ #arcadeHub .jigsaw-setup-actions button{min-height:36px}
+}
+
+#arcadeHub .jigsaw-picture-heading{display:flex;align-items:center;justify-content:space-between;gap:4px;font:650 13px/1 Fredoka,system-ui,sans-serif}
+#arcadeHub .jigsaw-picture-heading button{border:1px solid #889c88;border-radius:6px;background:#314f4a;color:#f8ead1;min-width:35px;min-height:31px;font:800 24px/1 Fredoka,system-ui,sans-serif;cursor:pointer}
+#arcadeHub .jigsaw-picture-heading button:disabled{opacity:.35}
+@media(max-width:699px){#arcadeHub .jigsaw-picture-picker img{max-height:75px}#arcadeHub .jigsaw-picture-heading button{min-height:27px}}
+@media(max-width:340px),(max-height:650px){#arcadeHub .jigsaw-picture-picker img{max-height:80px}#arcadeHub .jigsaw-picture-heading button{min-height:24px;font-size:20px}#arcadeHub .jigsaw-picture-heading{font-size:12px}}
+@media(min-width:700px){#arcadeHub .arcade-jigsaw-setup{width:min(96%,900px);gap:6px}#arcadeHub .jigsaw-picture-picker{grid-template-columns:repeat(5,minmax(0,1fr))}#arcadeHub .jigsaw-picture-picker img{max-height:100px}}
+@media(min-width:1000px){#arcadeHub .arcade-jigsaw-setup{width:min(96%,1050px)}#arcadeHub .jigsaw-picture-picker{grid-template-columns:repeat(9,minmax(0,1fr))}}

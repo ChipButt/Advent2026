@@ -230,7 +230,8 @@
       const frameClearance=22;
       const frameOutset=18;
       const trayGap=26;
-      const boardShare=cssH<560?.45:.52;
+      const smallGrid=this.options.rows<=4;
+      const boardShare=smallGrid?(cssH<560?.40:.43):(cssH<560?.45:.52);
       if(cssW>cssH*1.4){
         const side=Math.max(40,Math.floor(Math.min(cssH-44,cssW*.48,430)));
         return {width:cssW,height:cssH,boardX:22,boardY:Math.round((cssH-side)/2),boardSize:side,frameOutset,trayTop:12,trayPiecesTop:20,trayX:side+58,trayHeight:Math.max(1,cssH-24)};
@@ -339,15 +340,25 @@
 
     scatter(){
       const rnd=mulberry32(hashSeed(this.options.seed+'-scatter-'+this.restartCount));
-      const trayTop=this.layout.trayPiecesTop;
-      const maxY=Math.max(trayTop,this.layout.height-this.pieces[0].h-10);
-      const minX=Math.min(this.layout.trayX||10,Math.max(8,this.layout.width-this.pieces[0].w-10));
-      const maxX=Math.max(minX,this.layout.width-this.pieces[0].w-10);
-      this.pieces.forEach((p,i)=>{
-        p.locked=false; p.anim=null; p.z=i;
-        p.x=minX+rnd()*(maxX-minX);
-        p.y=clamp(trayTop+rnd()*Math.max(1,maxY-trayTop),trayTop-p.pad,maxY);
-      });
+      const l=this.layout,n=this.pieces.length,p=this.pieces[0];if(!p)return;
+      const pad=p.pad, minX=Math.max(5,(l.trayX||10)+pad), minY=l.trayPiecesTop+pad;
+      const maxX=Math.max(minX,l.width-p.w-pad-5),maxY=Math.max(minY,l.height-p.h-pad-5);
+      // Evenly spread all pieces over the available tray; use a seeded shuffle
+      // to retain a genuine scattered puzzle without burying pieces in a pile.
+      let best={cols:1,rows:n,score:-Infinity};
+      for(let cols=1;cols<=n;cols++){
+        const rows=Math.ceil(n/cols),dx=cols===1?Infinity:(maxX-minX)/(cols-1),dy=rows===1?Infinity:(maxY-minY)/(rows-1);
+        const score=Math.min(dx/(p.w+.4*pad),dy/(p.h+.4*pad))-.001*(cols*rows-n);
+        if(score>best.score)best={cols,rows,score};
+      }
+      const positions=[];
+      for(let i=0;i<n;i++){const col=i%best.cols,row=Math.floor(i/best.cols),rowCount=Math.min(best.cols,n-row*best.cols);
+        const x=rowCount===1?(minX+maxX)/2:minX+(maxX-minX)*col/(rowCount-1);
+        const y=best.rows===1?(minY+maxY)/2:minY+(maxY-minY)*row/(best.rows-1);
+        positions.push([x,y]);
+      }
+      for(let i=positions.length-1;i>0;i--){const j=Math.floor(rnd()*(i+1));[positions[i],positions[j]]=[positions[j],positions[i]];}
+      this.pieces.forEach((piece,i)=>{piece.locked=false;piece.anim=null;piece.z=i;[piece.x,piece.y]=positions[i]});
     }
 
     recallLoosePieces(){
@@ -386,7 +397,7 @@
       }
       this.dragCacheReady=false;
       this.render();
-      return recalled.filter(p=>!intersectsBoard(p)).length;
+      if(typeof this.options.onDrop==='function')this.options.onDrop();return recalled.filter(p=>!intersectsBoard(p)).length;
     }
 
     restart(increment=true){
@@ -400,6 +411,22 @@
       if(this.pieces.length) this.scatter();
       this.progressChanged();
       this.render();
+    }
+
+    // Restore actual saved table state. Coordinates are normalized piece centres
+    // so moving between phone, tablet and desktop retains loose positions.
+    restoreProgress(placed,loose){
+      if(!this.layout||!Array.isArray(placed)||!loose)return;
+      const locked=new Set(placed),l=this.layout;
+      for(const p of this.pieces){
+        if(locked.has(p.id)){p.locked=true;p.anim=null;p.x=p.targetX;p.y=p.targetY;continue;}
+        p.locked=false;p.anim=null;const v=loose[p.id];
+        if(Array.isArray(v)&&v.length===2&&v.every(n=>Number.isInteger(n)&&n>=0&&n<=10000)){
+          p.x=clamp(v[0]*l.width/10000-p.w/2,-p.pad+4,l.width-p.w+p.pad-4);
+          p.y=clamp(v[1]*l.height/10000-p.h/2,-p.pad+4,l.height-p.h+p.pad-4);
+        }
+      }
+      this.progressChanged();this.render();
     }
 
     progressChanged(){
@@ -464,6 +491,7 @@
       if(e.type!=='pointercancel'&&distance<=threshold) this.snapPiece(p);
       else this.render();
       if(this.resizePending)this.resize();
+      if(typeof this.options.onDrop==='function')this.options.onDrop();
     }
 
     snapPiece(p){

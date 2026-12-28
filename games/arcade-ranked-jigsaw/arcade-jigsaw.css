@@ -16,3 +16,13 @@ html[data-ea-jigsaw] body.elf-cozy-jigsaw #puzzleStage{min-width:0!important;max
 html[data-ea-jigsaw] #puzzleCanvas{width:100%!important;max-width:100%!important;height:100%!important;min-width:0!important}
 @media(min-width:700px) and (pointer:fine){html[data-ea-jigsaw] #menuButton{visibility:hidden!important;pointer-events:none!important}}
 @media(max-width:340px){html[data-ea-jigsaw] body.elf-cozy-jigsaw .raceHud strong{font-size:14px!important}html[data-ea-jigsaw] body.elf-cozy-jigsaw .recall-pieces{font-size:11px!important;padding-inline:5px!important}}
+
+html[data-ea-jigsaw] body.elf-cozy-jigsaw .stage,html[data-ea-jigsaw] body.elf-cozy-jigsaw .stage *{touch-action:none!important;-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important}
+html[data-ea-jigsaw] .picture-title{border:0;background:none;cursor:pointer;padding:0;color:inherit}
+html[data-ea-jigsaw] .picture-title small{font:600 11px/1.1 Fredoka,system-ui,sans-serif;color:#c9dce4;text-decoration:underline}
+html[data-ea-jigsaw] #saveState{font:600 12px/1.2 Fredoka,system-ui,sans-serif;color:inherit}
+html[data-ea-jigsaw] #retrySave{font:600 11px system-ui,sans-serif;border:0;border-radius:4px;padding:3px 5px;background:#f3e2af;color:#43371a;cursor:pointer}
+html[data-ea-jigsaw] .jigsaw-reference{display:grid;width:min(90vw,540px);max-height:90dvh;gap:10px;padding:10px;border-radius:10px;background:#e8f0f4;border:2px solid #8ab3cb;box-shadow:0 8px 32px #0c1d2a90}
+html[data-ea-jigsaw] .jigsaw-reference img{width:100%;max-height:70dvh;object-fit:contain;border-radius:5px;display:block}
+html[data-ea-jigsaw] [hidden]{display:none!important}
+html[data-ea-jigsaw] #menuButton{color:#244b68!important;text-shadow:none!important}
