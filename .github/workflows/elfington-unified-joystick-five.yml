@@ -56,6 +56,8 @@ jobs:
       - if: matrix.kind == 'parent'
         run: node tests/arcade/continuous-prefix-parent.mjs
       - if: matrix.kind == 'parent'
+        run: node tests/arcade/knockdown-round-parent.mjs
+      - if: matrix.kind == 'parent'
         run: ARCADE_LETTER_LONG=1 ARCADE_AUDIT_VIEW=phone ARCADE_AUDIT_GAMES=santa-letter-sort ARCADE_AUDIT_ONLY=1 node tests/arcade/arcade-common-start-audit.mjs
   five-native-movement:
     runs-on: ubuntu-latest
@@ -64,14 +66,19 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: {node-version: "22"}
-      - run: npm install --no-save --no-package-lock playwright
+      - run: npm install --no-save --no-package-lock playwright acorn three@0.166.1
       - run: npx playwright install --with-deps chromium
+      - run: node -e "require('./build-player-runtime.cjs').prepare()"
       - run: node tests/arcade/unified-joystick-five-native.mjs
       - run: node tests/arcade/parcel-stack-browser-expiry.mjs
       - run: node tests/arcade/dash-crossing-endurance-native.mjs
       - run: node tests/arcade/block-defence-native-v2.mjs
       - run: node tests/arcade/tunnel-endurance-native.mjs
       - run: node tests/arcade/letter-sort-endurance-native.mjs
+      - run: node tests/arcade/parcel-stack-prefix-native.mjs
+      - run: node tests/arcade/cookie-creation-prefix-native.mjs
+      - run: node tests/arcade/bubble-sorting-native-v2.mjs
+      - run: node tests/arcade/knockdown-endurance-native.mjs
   verified-economy-and-pause:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -92,6 +99,12 @@ jobs:
       - run: node tests/arcade/tunnel-endurance.mjs
       - run: node tests/arcade/continuous-replay-endurance-sql.mjs
       - run: node tests/arcade/letter-sort-endurance-sql.mjs
+      - run: node tests/arcade/endurance-prefix-v3-sql.mjs
+      - run: node tests/arcade/bubble-endurance.mjs
+      - run: node tests/arcade/sorting-endurance.mjs
+      - run: node tests/arcade/bubble-sorting-endurance-sql.mjs
+      - run: node tests/arcade/knockdown-endurance-rounds.mjs
+      - run: node tests/arcade/knockdown-round-ledger-sql.mjs
       - run: node tests/arcade/parcel-stack-endurance.mjs
       - run: node tests/arcade/parcel-line-crush.mjs
       - run: node tests/arcade/parcel-line-presentation.mjs

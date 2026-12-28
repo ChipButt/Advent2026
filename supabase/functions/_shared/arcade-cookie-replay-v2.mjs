@@ -1,5 +1,5 @@
-import {createOrderStream,levelForSuccess,validateOutcome,MAX_ORDERS,MAX_FROST_MARKS,MAX_SPRINKLE_MARKS,MAX_SWEETS} from './arcade-cookie-engine-v2.mjs';
-export const VERSION='cookie-co-replay-v1',RULES='endurance-v2',MAX_PROOF_MS=7200000,MAX_PROOF_BYTES=1048576;
+import {createOrderStream,levelForSuccess,patienceMs,validateOutcome,MAX_ORDERS,MAX_FROST_MARKS,MAX_SPRINKLE_MARKS,MAX_SWEETS} from './arcade-cookie-engine-v2.mjs';
+export const VERSION='cookie-co-replay-v1',RULES='endurance-v2',PREFIX_RULES='endurance-prefix-v3',PREFIX_BYTES=1040384,MAX_PROOF_MS=7200000,MAX_PROOF_BYTES=1048576;
 const integer=(n,l,h)=>Number.isSafeInteger(n)&&n>=l&&n<=h;
 function unpack(value,width,limit,kinds=[]){
  if(typeof value!=='string'||value.length>Math.ceil(width*limit/3)*4||! /^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(value))throw Error('Invalid packed marks');
@@ -12,8 +12,9 @@ function unpackOutcome(value){
  if(Object.keys(value).sort().join(',')!=='bake,frost,oven,serve,shape,sprinkles,sweets')throw Error('Invalid packed order');
  return {...value,frost:unpack(value.frost,5,MAX_FROST_MARKS,['red','green','blue','white']),sprinkles:unpack(value.sprinkles,4,MAX_SPRINKLE_MARKS),sweets:unpack(value.sweets,5,MAX_SWEETS,['chocolate','gummy','stars'])};
 }
-export function verifyCookieEndurance(seed,trace,elapsed){
- if(!integer(seed,0,0xffffffff)||!trace||typeof trace!=='object'||Array.isArray(trace)||Object.keys(trace).sort().join(',')!=='orders,ticks'||!integer(trace.ticks,1,MAX_PROOF_MS)||!Array.isArray(trace.orders)||trace.orders.length<3||trace.orders.length>MAX_ORDERS||JSON.stringify(trace).length>MAX_PROOF_BYTES)throw Error('Invalid cookie endurance replay');
+export function verifyCookieEndurance(seed,trace,elapsed,rules=RULES){
+ if(rules!==RULES&&rules!==PREFIX_RULES)throw Error('Invalid cookie rules');
+ if(!integer(seed,0,0xffffffff)||!trace||typeof trace!=='object'||Array.isArray(trace)||Object.keys(trace).sort().join(',')!=='orders,ticks'||!integer(trace.ticks,1,MAX_PROOF_MS)||!Array.isArray(trace.orders)||trace.orders.length<(rules===PREFIX_RULES?1:3)||trace.orders.length>MAX_ORDERS||JSON.stringify(trace).length>MAX_PROOF_BYTES)throw Error('Invalid cookie endurance replay');
  if(!Number.isFinite(elapsed)||elapsed+250<trace.ticks)throw Error('Replay runs ahead of server time');
  const nextOrder=createOrderStream(seed);
  let openedMs=0,hearts=3,successful=0,score=0,rewardTicks=0,endedMs=0;
@@ -25,7 +26,18 @@ export function verifyCookieEndurance(seed,trace,elapsed){
   if(result.accepted){if(!integer(result.points,1,1000000))throw Error('Invalid order points');successful++;score+=result.points;rewardTicks+=endedMs-openedMs;}else{hearts--;}
   openedMs=result.nextOpenedMs;
  }
- if(hearts!==0||endedMs!==trace.ticks)throw Error('Cookie replay is not complete');
+ const proofBytes=JSON.stringify(trace).length;
+ let terminal='out-of-hearts',prefixReason=null;
+ if(hearts===0){if(endedMs!==trace.ticks)throw Error('Cookie replay is not complete');}
+ else{
+  if(rules!==PREFIX_RULES)throw Error('Cookie replay is not complete');
+  terminal='ranked-cap';
+  if(trace.ticks===MAX_PROOF_MS&&endedMs<=trace.ticks&&trace.ticks<openedMs+patienceMs(levelForSuccess(successful)))prefixReason='time';
+  else if(endedMs===trace.ticks&&trace.orders.length===MAX_ORDERS)prefixReason='orders';
+  else if(endedMs===trace.ticks&&proofBytes>=PREFIX_BYTES)prefixReason='bytes';
+  else throw Error('Cookie replay has not reached a ranked proof limit');
+ }
+
  if(!integer(score,0,1000000)||!integer(rewardTicks,0,trace.ticks)||((successful>0)!=(rewardTicks>0)))throw Error('Invalid verified cookie score');
- return {version:VERSION,rules:RULES,ticks:trace.ticks,score,successful,objective:successful,level:levelForSuccess(successful),terminal:'out-of-hearts',rewardTicks,eligible:successful>0&&rewardTicks>0};
+ return {version:VERSION,rules,ticks:trace.ticks,score,successful,objective:successful,level:levelForSuccess(successful),terminal,rewardTicks,eligible:successful>0&&rewardTicks>0,...(rules===PREFIX_RULES?{prefixReason,lastOrderMs:endedMs,proofBytes}:{})};
 }

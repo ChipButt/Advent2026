@@ -4,11 +4,12 @@
 import './arcade-stack-engine-v2.mjs';
 import {rewardActivity} from './arcade-reward-activity.mjs';
 const {Game}=globalThis.ParcelStackEngineV2;
-export const RULES='endurance-v2',VERSION='stack-replay-v1',HZ=60,MAX_PROOF_TICKS=432000,MAX_SCORE=2000000;
+export const RULES='endurance-v2',PREFIX_RULES='endurance-prefix-v3',VERSION='stack-replay-v1',HZ=60,MAX_PROOF_TICKS=432000,MAX_SCORE=2000000;
 export const ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 const integer=(x,lo,hi)=>Number.isSafeInteger(x)&&x>=lo&&x<=hi;
 export function seeded(seed){let n=seed>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;}}
-export function verifyStackEndurance(seed,trace,elapsed){
+export function verifyStackEndurance(seed,trace,elapsed,rules=RULES){
+ if(rules!==RULES&&rules!==PREFIX_RULES)throw Error('Invalid rules');
  if(!integer(seed,0,0xffffffff)||!trace||typeof trace!=='object'||Array.isArray(trace)||Object.keys(trace).sort().join(',')!=='controls,ticks')throw Error('Invalid endurance replay shape');
  const {ticks,controls}=trace;
  if(!integer(ticks,1,MAX_PROOF_TICKS)||typeof controls!=='string'||controls.length!==Math.ceil(ticks/2)||!/^[A-Za-z0-9+/]+$/.test(controls)||!Number.isFinite(elapsed)||ticks*1000/HZ>elapsed+250)throw Error('Invalid endurance replay timing or limits');
@@ -23,8 +24,9 @@ export function verifyStackEndurance(seed,trace,elapsed){
   // incidental gravity-cleared rows do not constitute qualified interaction.
   if(game.drainEvents().some(e=>e.type==='push')){pushes++;activity.mark(t);}
  }
- if(game.status!=='over'||!['out-of-hearts','stack-overflow'].includes(game.terminalReason))throw Error('Run was not complete');
+ const terminal=game.status==='over'&&['out-of-hearts','stack-overflow'].includes(game.terminalReason);
+ if(!terminal&&(rules!==PREFIX_RULES||ticks!==MAX_PROOF_TICKS||game.status!=='playing'))throw Error('Run was not complete');
  if(!integer(game.score,0,MAX_SCORE)||!integer(game.lines,0,1200))throw Error('Invalid verified score');
  const rewardTicks=pushes?activity.ticks:0;
- return {version:VERSION,rules:RULES,ticks,score:game.score,objective:game.lines,level:game.level,pushes,eligible:game.lines>=1&&game.score>=10&&pushes>0&&rewardTicks>0,terminal:game.terminalReason,rewardTicks};
+ return {version:VERSION,rules,ticks,score:game.score,objective:game.lines,level:game.level,pushes,eligible:game.lines>=1&&game.score>=10&&pushes>0&&rewardTicks>0,terminal:terminal?game.terminalReason:'ranked-cap',rewardTicks};
 }

@@ -6,8 +6,11 @@ const $ = id => document.getElementById(id);
 const W=480,H=760, LEFT=42, TOP=106, STEP=44, RISE=38, RADIUS=20, SHOOT_X=240, SHOOT_Y=684, DANGER=607;
 const WALL_MIN=40,WALL_MAX=440;
 const launch=new URLSearchParams(typeof location==='undefined'?'':location.search), managed=true, official=true;
-let seedState=1, elapsed=0, completed=0, runScore=0, submitted=false,challenge=null,tick=0,accumulator=0,actions=[];
-window.addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='gift-bubble-shooter'||c?.version!=='bubble-replay-v1'||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;document.getElementById('startBtn').disabled=false;});
+let seedState=1, elapsed=0, completed=0, runScore=0, submitted=false,challenge=null,tick=0,accumulator=0,actions=[],controls='',pendingSwap=0,pendingFire=-1,pendingCount=0,rankedScore=null;
+const MAX_RANKED_TICKS=432000, CONTROL_ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+const endurance=()=>challenge?.version==='bubble-replay-v2';
+const trace=()=>endurance()?{ticks:Math.min(tick,MAX_RANKED_TICKS),controls}:{ticks:tick,actions};
+window.addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='gift-bubble-shooter'||!['bubble-replay-v1','bubble-replay-v2'].includes(c?.version)||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;document.getElementById('startBtn').disabled=false;});
 function randomGame(){if(!official)return Math.random();seedState=(Math.imul(seedState,1664525)+1013904223)>>>0;return seedState/4294967296;}
 const COLOURS=['#ef5e52','#6bc675','#62adeb','#f0c654','#b48ad9','#f38c50'];
 const ASSET_ROOT='../assets/gamebox/kenney/2d/';
@@ -83,7 +86,7 @@ function saveBest(){
  if(score>best){best=score;store.set('best',best)}
 }
 function makeBoard(n){
- if(n===1){runScore=0;completed=0;submitted=false;tick=0;accumulator=0;actions=[];} seedState=((challenge?.seed??1)+n*9973)>>>0;elapsed=0;
+ if(n===1){runScore=0;completed=0;submitted=false;tick=0;accumulator=0;actions=[];controls='';pendingSwap=0;pendingFire=-1;pendingCount=0;rankedScore=null;} seedState=((challenge?.seed??1)+n*9973)>>>0;elapsed=0;
  level=n;active=Math.min(6,3+Math.ceil(n/3));phase=0;score=0;misses=0;shots=0;combo=0;
  board=[];particles=[];shot=null;aim=-Math.PI/2;
  const rows=Math.min(10,4+Math.ceil(n/2));
@@ -191,7 +194,7 @@ function arrive(){
   dropped=loose.length;
   presents+=detach(loose,true);
   combo++;
-  addScore(removed*20+dropped*35+presents*300+Math.max(0,combo-1)*40);
+  addScore(removed*20+dropped*35+presents*300+(endurance()?Math.min(12,Math.max(0,combo-1)):Math.max(0,combo-1))*40);
   misses=0;playSound(750+.07*removed*100,.18);
   if(presents)hint(presents+' CRYSTAL'+(presents===1?'':'S')+' SAVED!');
   else if(dropped>=5)hint('GREAT DROP!');
@@ -199,12 +202,12 @@ function arrive(){
   combo=0;misses++;
   playSound(245,.08,'triangle');
  }
- if(countGifts()===0){mode='clearing';setTimeout(()=>{if(mode==='clearing')finish(true)},550);return}
+ if(countGifts()===0){if(endurance()){finish(true);return;}mode='clearing';setTimeout(()=>{if(mode==='clearing')finish(true)},550);return}
  if(misses>=1){
   misses=0;pushRow();hint('NEW ROW!');
  }
  const over=board.some((row,rr)=>row.some((b,c)=>b&&cell(rr,c).y>=DANGER-26));
- if(over||(managed&&shots>=45)){finish(false);return;}
+ if(over||(managed&&!endurance()&&shots>=45)){finish(false);return;}
  current=colourChoices().includes(next)?next:pickColour();next=pickColour();updateHud();
 }
 function pushRow(){
@@ -218,7 +221,7 @@ function finish(won){
  if(won&&managed){
   addScore(1000+Math.max(0,45-shots)*15+Math.max(0,900-Math.floor(elapsed*10)));
   completed++;
-  if(level<3){runScore+=score;makeBoard(level+1);hint('STAGE '+level+' OF 3');return;}
+  if(endurance()||level<3){runScore+=score;makeBoard(level+1);hint(endurance()?'STAGE '+level:'STAGE '+level+' OF 3');return;}
  }
  if(won){
   if(!managed)addScore(Math.max(0,180-shots*4)+level*45);
@@ -237,23 +240,23 @@ function finish(won){
   $('nextBtn').textContent='TRY AGAIN';
   playSound(160,.5,'sawtooth');
  }
- $('resultScore').textContent=fmt((window.elfArcadeDisplayPoints?.(score+runScore)??(score+runScore)));
- if(managed){$('resultTitle').textContent=won?'All Three Stages Complete!':'Event Complete';$('resultMessage').textContent=completed+' of 3 stages cleared. '+fmt((window.elfArcadeDisplayPoints?.(score+runScore)??(score+runScore)))+' Arcade points.';}
+ $('resultScore').textContent=fmt((window.elfArcadeDisplayPoints?.(rankedScore??score+runScore)??(rankedScore??score+runScore)));
+ if(managed){$('resultTitle').textContent=endurance()?'Game Complete!':won?'All Three Stages Complete!':'Event Complete';$('resultMessage').textContent=(endurance()?completed+' stages cleared. ':completed+' of 3 stages cleared. ')+fmt((window.elfArcadeDisplayPoints?.(rankedScore??score+runScore)??(rankedScore??score+runScore)))+' Arcade points.';}
  openSheet('resultSheet');
-if(managed&&!submitted&&window.parent!==window){submitted=true;parent.postMessage({type:"elf-arcade-replay",trace:{ticks:tick,actions}},"*");}
+if(managed&&!submitted&&window.parent!==window){submitted=true;parent.postMessage({type:"elf-arcade-replay",trace:trace()},"*");}
 
 }
 function shoot(){
  if(mode!=='playing'||shot||visibleSheets())return;
- if(actions.length>=400||actions.filter(x=>x[0]===tick).length>=2)return;
- const n=Math.round(clamp(aim,-Math.PI+.12,-.12)*100000),a=n/100000;actions.push([tick,'fire',n]);
+ if(endurance()?pendingCount>=2:actions.length>=400||actions.filter(x=>x[0]===tick).length>=2)return;
+ let a;if(endurance()){const k=clamp(Math.round((clamp(aim,-Math.PI+.12,-.12)*1000+3020)/2),0,1450);a=(-3020+2*k)/1000;pendingFire=k;pendingCount++;}else{const n=Math.round(clamp(aim,-Math.PI+.12,-.12)*100000);a=n/100000;actions.push([tick,'fire',n]);}
  shot={x:SHOOT_X,y:SHOOT_Y,vx:Math.cos(a)*750,vy:Math.sin(a)*750,k:current};
  playSound(550,.10,'triangle');
 }
 function swap(){
  if(mode!=='playing'||shot)return;
- if(actions.length>=400||actions.filter(x=>x[0]===tick).length>=2)return;
- actions.push([tick,'swap']);[current,next]=[next,current];playSound(400,.06);
+ if(endurance()?pendingCount>=2:actions.length>=400||actions.filter(x=>x[0]===tick).length>=2)return;
+ if(endurance()){pendingSwap^=1;pendingCount++;}else actions.push([tick,'swap']);[current,next]=[next,current];playSound(400,.06);
 }
 function setAim(x,y){
  const dx=x-SHOOT_X,dy=Math.min(-18,y-SHOOT_Y);
@@ -423,11 +426,12 @@ function paint(){
  });
  if(mode==='paused'){ctx.fillStyle='#08242b60';ctx.fillRect(0,0,W,H)}
 }
+function stepRankedTick(){if(endurance()){const n=pendingFire<0?pendingSwap:(pendingSwap?1453:2)+pendingFire;if(tick<MAX_RANKED_TICKS)controls+=CONTROL_ALPHABET[n>>6]+CONTROL_ALPHABET[n&63];pendingSwap=0;pendingFire=-1;pendingCount=0;}tick++;step(1/60);if(endurance()&&tick===MAX_RANKED_TICKS&&mode==='playing'){rankedScore=score+runScore;parent.postMessage({type:'elf-arcade-ranked-prefix',game:'gift-bubble-shooter',trace:trace()},'*');}}
 let lastPaint=-999;
 function frame(t){
  if(submitted)return;
  const dt=Math.min(.05,Math.max(0,(t-last)/1000||0));last=t;
- if(mode==='playing'&&challenge){accumulator+=dt;while(accumulator+1e-9>=1/60&&tick<9600&&mode==='playing'){accumulator-=1/60;tick++;step(1/60);}if(tick>=9600&&mode==='playing')finish(false);}else{accumulator=0;step(dt);}if(submitted||t-lastPaint>=33){paint();lastPaint=t;}if(!submitted)requestAnimationFrame(frame);
+ if(mode==='playing'&&challenge){accumulator+=dt;while(accumulator+1e-9>=1/60&&(endurance()||tick<9600)&&mode==='playing'){accumulator-=1/60;stepRankedTick();}if(!endurance()&&tick>=9600&&mode==='playing')finish(false);}else{accumulator=0;step(dt);}if(submitted||t-lastPaint>=33){paint();lastPaint=t;}if(!submitted)requestAnimationFrame(frame);
 }
 $('startBtn').addEventListener('click',()=>{if(challenge&&mode==='ready')makeBoard(1);});
 $('menuBtn').addEventListener('click',()=>{

@@ -1,0 +1,13 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';
+import {SortingShift,BINS,verifySortingReplay,CONTROL_ALPHABET as A,MAX_TICKS} from '../../supabase/functions/_shared/arcade-sorting-endurance-replay.mjs';
+const seed=7,g=new SortingShift(Math.random,{event:true,seed});g.start();let steps=0,controls='',held=null;
+function tick(op=0){controls+=A[op]+'A';steps++;if(op>=8){held=g.items[op-8].id;g.hold(held);}else if(op>=2){g.sort(held,BINS[op-2]);g.consume();held=null;}else if(op===1){g.release(held);held=null;}if(g.status==='playing')g.step(1/60);}
+// Human-speed solver: hold visible item for 300ms, release in correct bay, then repeat.
+let releaseAt=0;while(steps<9000){assert.equal(g.status,'playing');if(held!==null&&steps>=releaseAt){const item=g.items.find(x=>x.id===held);tick(2+BINS.indexOf(item.type));}else if(held===null){const i=g.items.findIndex(x=>x.x>=55);if(i>=0){releaseAt=steps+18;tick(8+i);}else tick();}else tick();}
+assert.equal(g.level,12);assert.equal(g.lives,3);assert(g.sorted>150);assert.equal(g.rule.speed,271);assert.equal(g.rule.interval,.62);
+// Genuine missed parcels end the streak; no arbitrary timer.
+if(held!==null){const item=g.items.find(x=>x.id===held);tick(2+BINS.indexOf(item.type));}while(g.status==='playing')tick();
+const trace={ticks:steps,controls},result=verifySortingReplay(seed,trace,steps*1000/60);assert.equal(result.score,g.score);assert.equal(result.objective,g.sorted);assert(result.eligible);assert.equal(result.terminal,'failed');assert(steps>7200);assert.throws(()=>verifySortingReplay(seed,{ticks:steps-1,controls:controls.slice(0,-2)},steps*1000/60));assert.throws(()=>verifySortingReplay(seed,{ticks:steps,controls:'//'+controls.slice(2)},steps*1000/60));
+fs.writeFileSync(new URL('./sorting-endurance-golden.json',import.meta.url),JSON.stringify({seed,trace,result})+'\n');console.log('PASS Sorting',result,'stage',g.level);
+// Exact 2h master prefix while genuinely sorting. Scoring and spawn bounds hold.
+const cap=new SortingShift(Math.random,{event:true,seed});cap.start();let capControls='',capHeld=null,at=0;for(let t=0;t<MAX_TICKS;t++){let op=0;if(capHeld!==null&&t>=at){const item=cap.items.find(x=>x.id===capHeld);op=2+BINS.indexOf(item.type);cap.sort(capHeld,item.type);cap.consume();capHeld=null;}else if(capHeld===null){const i=cap.items.findIndex(x=>x.x>=55);if(i>=0){op=8+i;capHeld=cap.items[i].id;cap.hold(capHeld);at=t+18;}}capControls+=A[op]+'A';cap.step(1/60);assert.equal(cap.status,'playing');}const receipt=verifySortingReplay(seed,{ticks:MAX_TICKS,controls:capControls},7200000);assert.equal(receipt.terminal,'ranked-cap');assert.equal(receipt.score,cap.score);assert(receipt.eligible);console.log('PASS 2h continuous master',receipt);

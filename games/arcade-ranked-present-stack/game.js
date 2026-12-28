@@ -8,9 +8,9 @@ const SCALE=3;canvas.width=WIDTH*SCALE;canvas.height=HEIGHT*SCALE;ctx.setTransfo
 const $=id=>document.getElementById(id);
 const game=new Game();
 const PROOF_MAX=432000,ALPHABET="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
-let challenge=null,tick=0,accumulator=0,controlPairs=[],pendingMask=0,reported=false,rankExpired=false,rankDeadline=Infinity;
+let challenge=null,tick=0,accumulator=0,controlPairs=[],pendingMask=0,reported=false,rankExpired=false,rankDeadline=Infinity,rankedPrefix=null,rankedScore=null;
 function seeded(seed){let n=seed>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;}}
-window.addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='present-stack'||c?.version!=='stack-replay-v1'||c.rules!=='endurance-v2'||c.max_ticks!==PROOF_MAX||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;const expiry=Date.parse(e.data.expires_at||''),server=Date.parse(e.data.server_now||'');rankDeadline=Number.isFinite(expiry)?performance.now()+Math.max(0,expiry-(Number.isFinite(server)?server:Date.now())):Infinity;$('start').disabled=false;});
+window.addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='present-stack'||c?.version!=='stack-replay-v1'||!['endurance-v2','endurance-prefix-v3'].includes(c.rules)||c.max_ticks!==PROOF_MAX||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;best=getBest();const expiry=Date.parse(e.data.expires_at||''),server=Date.parse(e.data.server_now||'');rankDeadline=Number.isFinite(expiry)?performance.now()+Math.max(0,expiry-(Number.isFinite(server)?server:Date.now())):Infinity;$('start').disabled=false;});
 const input={left:false,right:false,jump:false};
 let started=false,paused=false,last=0,anim=0,particles=[],floaters=[],flash=0,shake=0,sound=true;
 let audio=null,clearEffects=[];const powerStyle={shield:{name:'STAR SHIELD',color:'#f9dc65'},strength:{name:'SUPER STRENGTH',color:'#71eab1'}};
@@ -56,9 +56,10 @@ const motion=new window.ParcelLinePresentation.Motion();
 const redLarryFrames=larryFrames.map(source=>{const frame=document.createElement('canvas');frame.width=source.width;frame.height=source.height;const g=frame.getContext('2d');g.drawImage(source,0,0);g.globalCompositeOperation='source-atop';g.fillStyle='#f329398c';g.fillRect(0,0,frame.width,frame.height);return frame;});
 function pixelSprite(sprite,x,y,w,h,alpha=1){ctx.save();ctx.globalAlpha=alpha;ctx.imageSmoothingEnabled=false;ctx.drawImage(sprite,Math.round(x),Math.round(y),w,h);ctx.restore();}
 
-function getBest(){try{return Number(localStorage.getItem('gb-parcel-stack-endurance-v2')||0)||0;}catch(_){return 0;}}
+function bestKey(){return challenge?.rules==='endurance-prefix-v3'?'gb-parcel-stack-endurance-prefix-v3':'gb-parcel-stack-endurance-v2';}
+function getBest(){try{return Number(localStorage.getItem(bestKey())||0)||0;}catch(_){return 0;}}
 let best=getBest();
-function storeBest(){if(game.score>best){best=game.score;try{localStorage.setItem('gb-parcel-stack-endurance-v2',String(best));}catch(_){}}}
+function storeBest(){const value=rankedScore??game.score;if(value>best){best=value;try{localStorage.setItem(bestKey(),String(best));}catch(_){}}}
 function tone(f=480,d=.07,type='square',gain=.035){
  if(!sound)return;
  try{
@@ -219,8 +220,9 @@ function draw(t){
  ctx.restore();
 }
 function refreshHud(){
- $('score').textContent=String((window.elfArcadeDisplayPoints?.(game.score)??(game.score))).padStart(5,'0');
- if($('best'))$('best').textContent=String((window.elfArcadeDisplayPoints?.(Math.max(best,game.score))??(Math.max(best,game.score)))).padStart(5,'0');
+ const visibleScore=rankedScore??game.score;
+ $('score').textContent=String((window.elfArcadeDisplayPoints?.(visibleScore)??visibleScore)).padStart(5,'0');
+ if($('best'))$('best').textContent=String((window.elfArcadeDisplayPoints?.(Math.max(best,visibleScore))??Math.max(best,visibleScore))).padStart(5,'0');
  $('shift').textContent=String(game.level).padStart(2,'0');
  $('lines').textContent=String(game.lines).padStart(2,'0');
  $('hearts').textContent=Array.from({length:3},(_,i)=>i<game.lives?'♥':'♡').join(' ');
@@ -230,16 +232,16 @@ function setOverlay(mode){
  element.hidden=mode==='none';
  $('intro').hidden=mode!=='intro';$('paused').hidden=mode!=='pause';$('end').hidden=mode!=='end';
  if(mode==='end'){
-  if(!rankExpired)storeBest();$('finalScore').textContent=String((window.elfArcadeDisplayPoints?.(game.score)??(game.score))).padStart(5,'0');
+  if(!rankExpired||rankedPrefix)storeBest();const visibleScore=rankedScore??game.score;$('finalScore').textContent=String((window.elfArcadeDisplayPoints?.(visibleScore)??visibleScore)).padStart(5,'0');
   $('finalLines').textContent=String(game.lines);$('finalBest').textContent=String((window.elfArcadeDisplayPoints?.(best)??(best))).padStart(5,'0');
   $('endTitle').textContent=game.terminalReason==='out-of-hearts'?'OUT OF HEARTS':'STACK REACHED CEILING';
-  if(!reported){reported=true;if(rankExpired){$('resultNotice').hidden=false;$('unrankedBack').hidden=false;}else{const controls=controlPairs.join('')+(tick%2?ALPHABET[pendingMask<<3]:'');parent.postMessage({type:'elf-arcade-replay',trace:{ticks:tick,controls}},'*');}}
+  if(!reported){reported=true;if(rankedPrefix){parent.postMessage({type:'elf-arcade-replay',game:'present-stack',trace:rankedPrefix},'*');}else if(rankExpired){$('resultNotice').hidden=false;$('unrankedBack').hidden=false;}else{const controls=controlPairs.join('')+(tick%2?ALPHABET[pendingMask<<3]:'');parent.postMessage({type:'elf-arcade-replay',trace:{ticks:tick,controls}},'*');}}
 
  }
  refreshHud();
 }
 function start(){
- if(!challenge||reported||started)return;game.random=seeded(challenge.seed);game.reset();tick=0;accumulator=0;controlPairs=[];pendingMask=0;rankExpired=false;particles=[];floaters=[];clearEffects=[];flash=0;shake=0;motion.reset();
+ if(!challenge||reported||started)return;game.random=seeded(challenge.seed);game.reset();tick=0;accumulator=0;controlPairs=[];pendingMask=0;rankExpired=false;rankedPrefix=null;rankedScore=null;particles=[];floaters=[];clearEffects=[];flash=0;shake=0;motion.reset();
  started=true;paused=false;input.left=false;input.right=false;input.jump=false;
  setOverlay('none');tone(650,.12,'triangle');
 }
@@ -249,13 +251,14 @@ function pauseGame(reason='manual'){
  paused=!paused;eaFocusLossAt=paused&&reason==='blur'?performance.now():0;input.left=false;input.right=false;input.jump=false;
  setOverlay(paused?'pause':'none');
 }
-function expireRank(){if(rankExpired)return;rankExpired=true;controlPairs=[];$('rankedNotice').hidden=false;}
+function expireRank(){if(rankExpired||rankedPrefix)return;rankExpired=true;controlPairs=[];$('rankedNotice').hidden=false;}
+function prefixRank(){if(rankedPrefix||rankExpired||challenge.rules!=='endurance-prefix-v3')return;rankedPrefix={ticks:PROOF_MAX,controls:controlPairs.join('')};rankedScore=game.score;controlPairs=[];const notice=$('rankedNotice');notice.textContent='Ranked score limit reached. Keep playing.';notice.hidden=false;parent.postMessage({type:'elf-arcade-ranked-prefix',game:'present-stack',trace:rankedPrefix},'*');}
 function frame(now){
- if(started&&!rankExpired&&now>=rankDeadline)expireRank();
+ if(started&&!rankExpired&&!rankedPrefix&&now>=rankDeadline)expireRank();
  if(!last)last=now;
  const dt=Math.min(.035,Math.max(0,(now-last)/1000));last=now;anim+=dt;
  if(started&&!paused&&game.status==='playing'){
-  accumulator+=dt;while(accumulator+1e-9>=1/60&&game.status==='playing'){accumulator-=1/60;const mask=(input.left?1:0)|(input.right?2:0)|(input.jump?4:0);if(!rankExpired&&tick<PROOF_MAX){if(tick%2===0)pendingMask=mask;else controlPairs.push(ALPHABET[(pendingMask<<3)|mask]);}game.step(1/60,input);input.jump=false;tick++;feedback(game.drainEvents());if(game.status==='playing'&&tick>=PROOF_MAX)expireRank();}
+  accumulator+=dt;while(accumulator+1e-9>=1/60&&game.status==='playing'){accumulator-=1/60;const mask=(input.left?1:0)|(input.right?2:0)|(input.jump?4:0);if(!rankExpired&&!rankedPrefix&&tick<PROOF_MAX){if(tick%2===0)pendingMask=mask;else controlPairs.push(ALPHABET[(pendingMask<<3)|mask]);}game.step(1/60,input);input.jump=false;tick++;feedback(game.drainEvents());if(game.status==='playing'&&tick===PROOF_MAX){if(challenge.rules==='endurance-prefix-v3')prefixRank();else expireRank();}}
   if(game.status==='over'){started=false;setOverlay('end');$('again').hidden=true;}
   refreshHud();
  }

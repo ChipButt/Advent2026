@@ -8,14 +8,19 @@ const canvas=$("world"),ctx=canvas.getContext("2d",{alpha:false});
 ctx.imageSmoothingEnabled=true;
 const launch=new URLSearchParams(location.search);
 const eventMode=true;
-const W=360,H=540,game=new SortingShift(Math.random,{event:eventMode,seed:launch.get("elfMode")==="practice"&&launch.get("elfDemo")!=="1"?Math.floor(Math.random()*4294967296):0x53414e54});
+const W=360,H=540;let game=new SortingShift(Math.random,{event:eventMode,seed:launch.get("elfMode")==="practice"&&launch.get("elfDemo")!=="1"?Math.floor(Math.random()*4294967296):0x53414e54});
 canvas.width=W*2;canvas.height=H*2;ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=true;
-let finishSent=false,lastMistake="",warningUntil=0,challenge=null,tick=0,accumulator=0,actions=[],heldAt=-1;
-window.addEventListener("message",e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=="elf-arcade-init"||e.data.game!=="santas-sorting-shift"||c?.version!=="sorting-shift-replay-v1"||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;document.getElementById("primaryButton").disabled=false;});
+let finishSent=false,lastMistake="",warningUntil=0,challenge=null,tick=0,accumulator=0,actions=[],heldAt=-1,controls="",pending=[],rankedScore=null;
+const MAX_RANKED_TICKS=432000,CONTROL_ALPHABET="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",ENDURANCE_BINS=["gift","coal","express","fragile","oversize","returns"];
+const endurance=()=>challenge?.version==="sorting-shift-replay-v2";
+function record(op,id,bin){if(!endurance()){actions.push([tick,op,id,...(op==="sort"?[bin]:[])]);return;}const code=op==="hold"?8+game.items.findIndex(x=>x.id===id):op==="release"?1:2+ENDURANCE_BINS.indexOf(bin);if(code<1||code>63||pending.length>=2)throw Error("Conveyor input overflow");pending.push(code);}
+function flush(){if(tick<MAX_RANKED_TICKS)controls+=CONTROL_ALPHABET[pending[0]||0]+CONTROL_ALPHABET[pending[1]||0];pending=[];tick++;}
+const trace=()=>endurance()?{ticks:Math.min(tick,MAX_RANKED_TICKS),controls}:{ticks:tick,actions};
+window.addEventListener("message",e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=="elf-arcade-init"||e.data.game!=="santas-sorting-shift"||!["sorting-shift-replay-v1","sorting-shift-replay-v2"].includes(c?.version)||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;if(endurance())menu("home");document.getElementById("primaryButton").disabled=false;});
 function finishEvent(){
  if(!eventMode||finishSent||launch.get("elfDemo")==="1"||window.parent===window)return;
  finishSent=true;
- parent.postMessage({type:'elf-arcade-replay',trace:{ticks:tick,actions}},'*');
+ parent.postMessage({type:'elf-arcade-replay',trace:trace()},'*');
 }
 // Local-only, read-only test telemetry keeps drag tests accurate as belt speed changes.
 if(location.hostname==="127.0.0.1"||location.hostname==="localhost"){
@@ -304,19 +309,19 @@ function sound(kind){
 }
 function uiUpdate(){
  ui.score.textContent=String((window.elfArcadeDisplayPoints?.(game.score)??(game.score))).padStart(6,"0");
- ui.shift.textContent=String(game.level).padStart(2,"0")+" / 12";
+ ui.shift.textContent=String(game.level).padStart(2,"0")+(endurance()?"":" / 12");
  ui.streak.textContent="×"+(game.streak||0);
  const hearts=Math.max(0,Math.min(3,game.lives??3));
  ui.lives.textContent=eventMode?("♥ ".repeat(hearts)+"♡ ".repeat(3-hearts)).trim():("♥ ".repeat(hearts).trim()||"—");
  if(eventMode)ui.lives.setAttribute("aria-label",hearts+" of 3 hearts remaining");
- const sec=Math.ceil(game.timeLeft||0);ui.timer.textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
- ui.timer.style.color=sec<10?"#ff847c":"#ffdf9b";
+ const sec=endurance()?Math.floor(game.elapsed||0):Math.ceil(game.timeLeft||0);$("timeLabel").textContent=endurance()?"ELAPSED":"TIME LEFT";ui.timer.textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");
+ ui.timer.style.color=!endurance()&&sec<10?"#ff847c":"#ffdf9b";
  if(eventMode){
-   const elapsed=Math.min(EVENT_SECONDS,Math.floor(game.elapsed||0));
+   const elapsed=endurance()?(game.level>=MAX_SHIFT?10:(game.elapsed%10)):Math.min(EVENT_SECONDS,Math.floor(game.elapsed||0));const duration=endurance()?10:EVENT_SECONDS;
    ui.progressLabel.textContent=(game.sorted||0)+" SORTED";
-   ui.progressFill.style.width=(elapsed/EVENT_SECONDS*100)+"%";
-   ui.progressTrack.setAttribute("aria-label","Shift time elapsed");
-   ui.progressTrack.setAttribute("aria-valuemax",EVENT_SECONDS);
+   ui.progressFill.style.width=(elapsed/duration*100)+"%";
+   ui.progressTrack.setAttribute("aria-label",endurance()?"Next difficulty":"Shift time elapsed");
+   ui.progressTrack.setAttribute("aria-valuemax",duration);
    ui.progressTrack.setAttribute("aria-valuenow",elapsed);
    ui.mission.textContent="STAGE "+String(game.level).padStart(2,"0")+" · "+binList.length+" SORTING BAYS";
    return;
@@ -336,7 +341,7 @@ function menu(kind){
  const set=(title,desc,primary,secondary)=>{ui.title.innerHTML=title;ui.text.innerHTML=desc;ui.primary.innerHTML=primary+' <span>➜</span>';ui.secondary.textContent=secondary};
  if(kind==="home"&&eventMode){
    ui.kicker.textContent="ELFLYMPICS · EVENT 13";
-   set("DISPATCH <em>RUSH!</em>","Sort every parcel by type, not colour. All six bays are ready. The belt speeds up every 10 seconds. You have two minutes and three hearts.","START EVENT","HOW TO PLAY");
+   set("DISPATCH <em>RUSH!</em>","Sort every parcel by type, not colour. All six bays are ready. The belt speeds up every 10 seconds. "+(endurance()?"Three mistakes end the game.":"You have two minutes and three hearts."),"START EVENT","HOW TO PLAY");
    ui.stats.hidden=true;
  }else if(kind==="home"){
    ui.kicker.textContent="A NORTH POLE ORIGINAL";
@@ -345,8 +350,8 @@ function menu(kind){
    ui.kicker.textContent="WORKSHOP BREAK";
    set("SHIFT <em>PAUSED</em>","Take a moment. The conveyor is stopped until you're ready to return.","RESUME SHIFT","HOW TO PLAY");
  }else if(eventMode&&(kind==="cleared"||kind==="failed")){
-   ui.kicker.textContent="EVENT COMPLETE";
-   set("SHIFT <em>FINISHED!</em>",(kind==="cleared"?"Time is up!":lastMistake==="miss"?"All hearts lost. A parcel escaped the belt.":"All hearts lost. A parcel went into the wrong bay.")+"<br>Sorted <b>"+game.sorted+"</b> parcels · stage <b>"+game.level+"</b> · best streak <b>×"+game.bestStreak+"</b><br>Score <b>"+game.score.toLocaleString("en-GB")+"</b>","EVENT COMPLETE","");
+   ui.kicker.textContent=endurance()?"GAME COMPLETE":"EVENT COMPLETE";
+   set("SHIFT <em>FINISHED!</em>",(kind==="cleared"?"Time is up!":lastMistake==="miss"?"All hearts lost. A parcel escaped the belt.":"All hearts lost. A parcel went into the wrong bay.")+"<br>Sorted <b>"+game.sorted+"</b> parcels · stage <b>"+game.level+"</b> · best streak <b>×"+game.bestStreak+"</b><br>Score <b>"+(window.elfArcadeDisplayPoints?.(rankedScore??game.score)??(rankedScore??game.score)).toLocaleString("en-GB")+"</b>","EVENT COMPLETE","");
    ui.primary.hidden=true;ui.secondary.hidden=true;ui.sound.hidden=true;ui.stats.hidden=true;
  }else if(kind==="cleared"){
    ui.kicker.textContent=game.level===MAX_SHIFT?"ALL TWELVE SHIFTS COMPLETE":"SHIFT COMPLETE";
@@ -357,18 +362,18 @@ function menu(kind){
  }else if(kind==="help"){
    ui.kicker.textContent="HOW TO PLAY";
    ui.stats.hidden=true;ui.sound.hidden=true;ui.secondary.hidden=true;
-   set("SORT <em>FAST!</em>",eventMode?"Drag each parcel into its matching bin.<br><b>Match the TYPE, not the colour.</b><br>Ordinary parcels go in PARCELS, except golden priority parcels (EXPRESS).<br>Coal → COAL · glass → FRAGILE · wide purple box → LARGE · return arrow → RETURNS.<br><br>All six bins are ready. The belt speeds up every 10 seconds. New types appear as you progress.<br>Two minutes or three missed/wrong parcels ends the event.":"Drag each parcel into the correct bin. Ordinary gifts of any colour go in PRESENTS, coal in COAL and glowing gold gifts in EXPRESS. Three mistakes end your shift.","GOT IT","");
+   set("SORT <em>FAST!</em>",eventMode?"Drag each parcel into its matching bin.<br><b>Match the TYPE, not the colour.</b><br>Ordinary parcels go in PARCELS, except golden priority parcels (EXPRESS).<br>Coal → COAL · glass → FRAGILE · wide purple box → LARGE · return arrow → RETURNS.<br><br>All six bins are ready. The belt speeds up every 10 seconds. New types appear as you progress.<br>"+(endurance()?"Three missed/wrong parcels end the game.":"Two minutes or three missed/wrong parcels ends the event."):"Drag each parcel into the correct bin. Ordinary gifts of any colour go in PRESENTS, coal in COAL and glowing gold gifts in EXPRESS. Three mistakes end your shift.","GOT IT","");
  }
  ui.sound.textContent=save.sound?"♪ SOUND ON":"♪ SOUND OFF";ui.sound.setAttribute("aria-pressed",String(save.sound));
  ui.pause.textContent="Ⅱ";uiUpdate();
 }
 function start(level){
- if(!challenge||finishSent)return;tick=0;accumulator=0;actions=[];heldAt=-1;lastMistake="";warningUntil=0;game.seed=challenge.seed;game.start(1);layoutBins();particles=[];floaters=[];glow=0;impact=0;drag=null;
+ if(!challenge||finishSent)return;tick=0;accumulator=0;actions=[];controls="";pending=[];rankedScore=null;heldAt=-1;lastMistake="";warningUntil=0;if(endurance())game=new window.SortingShiftEnduranceEngine.SortingShift(Math.random,{event:true,seed:challenge.seed});game.seed=challenge.seed;game.start(1);layoutBins();particles=[];floaters=[];glow=0;impact=0;drag=null;
  screen="game";ui.overlay.hidden=true;ui.pause.textContent="Ⅱ";last=performance.now();uiUpdate();showToast("SHIFT "+String(game.level).padStart(2,"0")+" · GO!","#fff2c1");
  sound("clear");
 }
 function stop(){
- if(drag){actions.push([tick,'release',drag.id]);game.release(drag.id);}drag=null;game.pause();menu("pause");
+ if(drag){record("release",drag.id);game.release(drag.id);}drag=null;game.pause();menu("pause");
 }
 function addParticles(x,y,col,n=12){
  for(let i=0;i<n;i++){
@@ -444,7 +449,7 @@ function binAt(x,y){
  return binList.find(b=>x>=b.x-2&&x<=b.x+b.w+2)||null;
 }
 function beginDrag(e,kind="pointer"){
- if(screen!=="game"||drag)return false;
+ if(screen!=="game"||drag||endurance()&&pending.length)return false;
  if(e.pointerType==="mouse"&&e.button!==0)return false;
  if(kind==="mouse"&&e.button!==0)return false;
  const p=worldPoint(e);
@@ -453,7 +458,7 @@ function beginDrag(e,kind="pointer"){
   const d=Math.hypot(p.x-item.x,p.y-item.y);
   if(d<distance){distance=d;best=item;}
  }
- if(!best||!game.hold(best.id))return false;actions.push([tick,'hold',best.id]);heldAt=tick;
+ if(!best||!game.hold(best.id))return false;record("hold",best.id);heldAt=tick;
  drag={
   id:best.id,pointer:kind==="pointer"?e.pointerId:null,
   kind:kind==="mouse"||e.pointerType==="mouse"?"mouse":"touch",
@@ -495,8 +500,8 @@ function drop(e,cancelled=false,mouseFallback=false){
  if(d.pointer!==null){
   try{if(canvas.hasPointerCapture?.(d.pointer))canvas.releasePointerCapture(d.pointer);}catch(_){}
  }
- if(b&&tick>heldAt){actions.push([tick,'sort',d.id,b.id]);game.sort(d.id,b.id);handle(game.consume());}
- else {actions.push([tick,'release',d.id]);game.release(d.id);}
+ if(b&&tick>heldAt){record("sort",d.id,b.id);game.sort(d.id,b.id);if(endurance()&&game.status!=="playing")flush();handle(game.consume());}
+ else {record("release",d.id);game.release(d.id);}
  e.preventDefault();
 }
 canvas.addEventListener("pointerdown",e=>beginDrag(e));
@@ -512,7 +517,7 @@ window.addEventListener("mouseup",e=>{if(e.button===0)drop(e,false,true);});
 canvas.addEventListener("lostpointercapture",e=>{if(drag?.kind==="touch"&&drag.pointer===e.pointerId)drop(e,true);});
 window.addEventListener("blur",()=>{
  if(!drag)return;
- actions.push([tick,'release',drag.id]);game.release(drag.id);drag=null;
+ record("release",drag.id);game.release(drag.id);drag=null;
 });
 function drawWheel(g,x,y,r,angle){
  circle(g,x,y,r+4,"#243741");circle(g,x,y,r,"#acb5a9");circle(g,x,y,r-4,"#586d73");
@@ -676,10 +681,11 @@ function drawScene(time){
    text(ctx,f.s,f.x,f.y-f.age*30,20,f.col);ctx.globalAlpha=1;
  }
 }
+function stepRankedTick(){if(endurance())flush();else tick++;const events=game.step(1/60);if(events.length)handle(events);if(endurance()&&tick===MAX_RANKED_TICKS&&game.status==="playing"){rankedScore=game.score;parent.postMessage({type:"elf-arcade-ranked-prefix",game:"santas-sorting-shift",trace:trace()},"*");}}
 function animate(now){
  const dt=Math.min(.05,Math.max(0,(now-(last||now))/1000));last=now;phase+=dt;
  if(screen==="game"){
-   accumulator+=dt;while(accumulator+1e-9>=1/60&&game.status==='playing'&&tick<7200){accumulator-=1/60;const events=game.step(1/60);tick++;if(events.length)handle(events);}
+   accumulator+=dt;while(accumulator+1e-9>=1/60&&game.status==='playing'&&(endurance()||tick<7200)){accumulator-=1/60;stepRankedTick();}
  }
  for(const p of particles){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=175*dt;}
  particles=particles.filter(p=>p.age<p.life);
