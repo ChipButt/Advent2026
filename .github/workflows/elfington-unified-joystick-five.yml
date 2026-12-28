@@ -1,7 +1,7 @@
 name: Elfington Arcade common visible points, immersive and pause proof
 on:
   push:
-    branches: ["candidate/elfington-all-season-arcade-nine-joysticks-20270101", "candidate/arcade-fixed-level-fairness-20270101", "candidate/arcade-fixed-level-fairness-recovery-20270101", "candidate/arcade-block-breaker-progression-20270101", "candidate/arcade-standard-instructions-20270101", "candidate/arcade-clear-instructions-20270101", "candidate/arcade-parcel-stack-endurance-20270101", "candidate/arcade-parcel-line-20270101", "candidate/arcade-cookie-creation-20270101", "candidate/arcade-jigsaw-20270101", "candidate/arcade-frostpeak-20270101", "candidate/arcade-global-standard-20270101"]
+    branches: ["candidate/elfington-all-season-arcade-nine-joysticks-20270101", "candidate/arcade-fixed-level-fairness-20270101", "candidate/arcade-fixed-level-fairness-recovery-20270101", "candidate/arcade-block-breaker-progression-20270101", "candidate/arcade-standard-instructions-20270101", "candidate/arcade-clear-instructions-20270101", "candidate/arcade-parcel-stack-endurance-20270101", "candidate/arcade-parcel-line-20270101", "candidate/arcade-cookie-creation-20270101", "candidate/arcade-jigsaw-20270101", "candidate/arcade-frostpeak-20270101", "candidate/arcade-global-standard-20270101", "candidate/arcade-word-salad-20270101"]
 jobs:
   native-view:
     runs-on: ubuntu-latest
@@ -17,7 +17,7 @@ jobs:
           - view: small
             games: ''
           - view: landscape
-            games: 'snowy-crossing,santa-invaders,christmas-dash,christmas-village-hunt,tiny-ski-run,chimney-drop-in,present-stack,block-breaker,snow-shoveller,north-pole-pizzeria'
+            games: 'snowy-crossing,santa-invaders,christmas-dash,christmas-village-hunt,tiny-ski-run,chimney-drop-in,present-stack,block-breaker,snow-shoveller,north-pole-pizzeria,word-salad'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -96,6 +96,8 @@ jobs:
       - run: node tests/arcade/crossing-cabinet-layout.mjs
       - run: node tests/arcade/letter-cabinet-layout.mjs
       - run: node tests/arcade/final-cabinet-layout.mjs
+      - run: node tests/arcade/word-salad-table-layout.mjs
+      - run: node tests/arcade/ranked-word-salad.mjs
   verified-economy-and-pause:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -127,6 +129,7 @@ jobs:
       - run: node tests/arcade/snow-campaign-proof.mjs
       - run: node tests/arcade/village-workshop-endurance-sql.mjs
       - run: node tests/arcade/snow-district-ledger-sql.mjs
+      - run: node tests/arcade/word-salad-year-round-sql.mjs
       - run: node tests/arcade/parcel-stack-endurance.mjs
       - run: node tests/arcade/parcel-line-crush.mjs
       - run: node tests/arcade/parcel-line-presentation.mjs
