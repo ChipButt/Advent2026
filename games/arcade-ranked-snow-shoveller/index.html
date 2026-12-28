@@ -113,12 +113,12 @@ import {createSnowRun,HZ,MAX_TICKS} from "./engine.mjs";
 import {createSnowRun as createCampaign,MAX_TICKS as CAMPAIGN_TICKS,VERSION as CAMPAIGN_VERSION} from './engine-campaign.mjs';
 const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',upgradeCodes=['','power','capacity','pouches','boots'];let campaign=false,packed='',rankedPrefixSent=false,rankedStats=null,districtTicks=0,pendingDistrict=null,retryAt=0,campaignHooks=null,proofLimited=false,limitConfirmed=false,freeFinished=false,verifiedState=null;
 function packedControl(x,y,u){const n=((x+127)<<11)|((y+127)<<3)|u;return alphabet[n>>>18]+alphabet[(n>>>12)&63]+alphabet[(n>>>6)&63]+alphabet[n&63];}
-function replayTrace(){return campaign?{ticks:Math.min(run.ticks,CAMPAIGN_TICKS),controls:packed}:{ticks:run.ticks,actions:trace};}
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext('2d',{alpha:false});
 const launch=new URLSearchParams(typeof location==='undefined'?'':location.search);
 const managed=true,demo=false;let run=null,challenge=null,trace=[],inputX=0,inputY=0,pendingUpgrade=null,accumulator=0,rankedStarted=false;const STEP=1/HZ;
+function replayTrace(){return campaign?{ticks:Math.min(run.ticks,CAMPAIGN_TICKS),controls:packed}:{ticks:run.ticks,actions:trace};}
 let raceStart=null,finished=false,finalResult=null;
 const W=31,H=27,T=42,SUB=12,MW=W*SUB,MH=H*SUB,F={x:5.7,y:5.6},KEY='chipin-snow-shoveller-v1';
 const HEROES=[{id:'Pip',x:12,y:8,level:1,coat:'#d6504e',hat:'#e4c177'},{id:'Merry',x:23,y:10,level:1,coat:'#508f88',hat:'#dfefce'},{id:'Holly',x:11,y:21,level:2,coat:'#bb5d89',hat:'#f1cb8d'},{id:'Jingle',x:26,y:19,level:3,coat:'#d79942',hat:'#e5e8da'},{id:'Noel',x:6,y:19,level:4,coat:'#617ac3',hat:'#e7c28d'}];
