@@ -30,3 +30,20 @@ html[data-ea-jigsaw] .jigsaw-reference-actions{display:grid;grid-template-column
 html[data-ea-jigsaw] .jigsaw-reference-actions button{min-width:0;min-height:46px;white-space:normal;line-height:1.15;font:700 14px/1.2 Fredoka,system-ui,sans-serif}
 html[data-ea-jigsaw] .jigsaw-reference-actions #chooseAnotherPuzzle{border:1px solid #8ba8b9;background:#dfe9ec;color:#2a596b;box-shadow:inset 0 1px #fff;border-radius:7px}
 @media(max-width:340px){html[data-ea-jigsaw] .jigsaw-reference-actions button{font-size:12px;padding:5px 6px}}
+
+/* A cohesive tabletop toolbar, never the dark inherited workshop band. */
+html[data-ea-jigsaw] body.elf-cozy-jigsaw .hud{background:linear-gradient(#fff7e5,#f0e5cf)!important;border-bottom:1px solid #c6b997!important;min-height:54px!important;grid-template-columns:44px minmax(0,1fr) 44px!important;padding:5px 9px!important;gap:7px!important}
+html[data-ea-jigsaw] body.elf-cozy-jigsaw .puzzleName{color:#254c59!important;font-weight:750!important;letter-spacing:0!important;text-shadow:none!important;line-height:1.15!important}
+html[data-ea-jigsaw] .picture-title{display:grid;justify-items:center;align-content:center;gap:3px;text-align:center}
+html[data-ea-jigsaw] .picture-title small{color:#396978!important;font-weight:650!important;text-shadow:none!important;text-underline-offset:2px}
+html[data-ea-jigsaw] body.elf-cozy-jigsaw :is(#hudSound,#menuButton){display:grid;place-items:center;width:40px!important;height:40px!important;border:1px solid #8aa8b8!important;border-radius:9px!important;background:linear-gradient(#fff,#dcebf0)!important;box-shadow:inset 0 1px white,0 2px 0 #9ab6c2!important;color:#254c59!important;text-shadow:none!important}
+html[data-ea-jigsaw] #hudSound img{width:20px;height:20px;filter:brightness(0) saturate(100%) invert(27%) sepia(23%) saturate(990%) hue-rotate(149deg) brightness(91%) contrast(88%)}
+html[data-ea-jigsaw] body.elf-cozy-jigsaw .raceHud{background:#edf4f4!important;border-bottom:2px solid #9fb8be!important;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1fr)!important;align-items:center;min-height:45px!important;gap:5px!important;padding:4px 9px!important;color:#345862!important}
+html[data-ea-jigsaw] body.elf-cozy-jigsaw .raceHud>#saveState{grid-column:1;grid-row:1;justify-self:start;max-width:100%;text-align:center;white-space:normal;overflow-wrap:anywhere}
+html[data-ea-jigsaw] body.elf-cozy-jigsaw .raceHud>span:first-child{grid-column:2;grid-row:1;justify-self:center;text-align:center;gap:0!important}
+html[data-ea-jigsaw] body.elf-cozy-jigsaw .raceHud small{font:650 10px/1.15 Fredoka,system-ui,sans-serif!important;color:#52717a!important;text-shadow:none!important;letter-spacing:0!important}
+html[data-ea-jigsaw] body.elf-cozy-jigsaw .raceHud strong{font:750 17px/1.15 Fredoka,system-ui,sans-serif!important;color:#234c5a!important;text-shadow:none!important}
+html[data-ea-jigsaw] body.elf-cozy-jigsaw .recall-pieces{grid-column:3;grid-row:1;justify-self:end;border:1px solid #8aa8b8!important;border-radius:8px!important;background:linear-gradient(#fff,#dcebf0)!important;box-shadow:inset 0 1px #fff,0 2px 0 #9ab6c2!important;color:#254c59!important;min-height:32px!important;padding:4px 7px!important;font:650 13px/1.15 Fredoka,system-ui,sans-serif!important;visibility:visible!important}
+html[data-ea-jigsaw] body.elf-cozy-jigsaw .recall-pieces:disabled{opacity:.52;box-shadow:none!important;cursor:default}
+html[data-ea-jigsaw] #saveState #retrySave{font-size:10px;line-height:1.1;padding:2px 4px}
+@media(max-width:340px){html[data-ea-jigsaw] body.elf-cozy-jigsaw .hud{padding-inline:6px!important;gap:4px!important}html[data-ea-jigsaw] body.elf-cozy-jigsaw .raceHud{padding-inline:6px!important;gap:3px!important}html[data-ea-jigsaw] body.elf-cozy-jigsaw .raceHud strong{font-size:15px!important}html[data-ea-jigsaw] body.elf-cozy-jigsaw .recall-pieces{font-size:12px!important;padding-inline:5px!important}}
