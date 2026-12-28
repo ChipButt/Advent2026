@@ -71,7 +71,9 @@ const LEVELS=LEVEL_ART.map(function(a){
 });
 
 let assetsReady=false,audioCtx=null,sound=true,paused=true,pausedAt=0,lastTime=0;
-let challenge=null,started=false,submitted=false,tick=0,simMs=0,accumulator=0,actions=[],pendingX=-1,pendingLaunch=0,mask=0,lastMask=0,randomGame=seeded(1);
+const MAX_RANKED_TICKS=432000,CONTROL_ALPHABET="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
+let challenge=null,started=false,submitted=false,tick=0,simMs=0,accumulator=0,actions=[],controls="",rankingExpired=false,rankedScore=null,pendingX=-1,pendingLaunch=0,mask=0,lastMask=0,randomGame=seeded(1);
+const endurance=()=>challenge?.version==="block-breaker-replay-v2",scoreForRank=()=>rankingExpired?rankedScore:score;
 let state='ready',levelIndex=0,score=0,highScore=readHighScore(),lives=3,combo=0,comboBest=0;
 let bricks=[],balls=[],powerups=[],particles=[],lasers=[];
 let brickGrid=Array.from({length:ROWS},function(){return Array(COLS).fill(null);});
@@ -92,8 +94,8 @@ function readHighScore(){
   try{return Math.max(0,Number(localStorage.getItem('gamebox-arcade-block-breaker-12-high-raw'))||0);}catch(_){return 0;}
 }
 function saveHighScore(){
-  if(score<=highScore)return;
-  highScore=score;
+  const value=scoreForRank();if(value<=highScore)return;
+  highScore=value;
   try{localStorage.setItem('gamebox-arcade-block-breaker-12-high-raw',String(highScore));}catch(_){}
   settingsHighScore.textContent=String((window.elfArcadeDisplayPoints?.(highScore)??(highScore)));
 }
@@ -539,8 +541,8 @@ function finishRun(victory){
   state=victory?'victory':'gameOver';paused=true;saveHighScore();
   resultKicker.textContent=victory?'ALL 12 STAGES CLEARED':'RUN OVER';
   resultTitle.textContent=victory?'Game Complete!':'Game Over';
-  resultScore.textContent=String((window.elfArcadeDisplayPoints?.(score)??(score)));resultBest.textContent=String((window.elfArcadeDisplayPoints?.(highScore)??(highScore)));
-  resultMessage.textContent=victory?'You cleared all twelve brick banks. Best combo: '+comboBest+'.':'You reached level '+(levelIndex+1)+' of '+LEVELS.length+'. Best combo: '+comboBest+'.';
+  resultScore.textContent=String((window.elfArcadeDisplayPoints?.(scoreForRank())??scoreForRank()));resultBest.textContent=String((window.elfArcadeDisplayPoints?.(highScore)??(highScore)));
+  resultMessage.textContent=(victory?'You cleared all twelve brick banks. Best combo: '+comboBest+'.':'You reached level '+(levelIndex+1)+' of '+LEVELS.length+'. Best combo: '+comboBest+'.')+(rankingExpired?' Ranked score covers the first 2 hours.':'');
   // Arcade receipt is emitted only after the terminal fixed tick. Keep the final playfield visible during its review.
   resultSheet.classList.add('show');
   if(victory){tone(660,.32,'sine',.05,1320);vibrate([20,40,20,40,35]);}else tone(200,.3,'sawtooth',.035,90);
@@ -619,14 +621,14 @@ function drawHud(now){
   ctx.textBaseline='middle';ctx.textAlign='left';
   drawImg('star',15,17,21,21);
   ctx.font='400 12px "Elfington Pixel",monospace';ctx.fillStyle='#a8d8ed';ctx.fillText('SCORE',41,17);
-  ctx.font='400 23px "Elfington Pixel",monospace';ctx.fillStyle='#fff';ctx.fillText(String((window.elfArcadeDisplayPoints?.(score)??(score))),41,34);
+  ctx.font='400 23px "Elfington Pixel",monospace';ctx.fillStyle='#fff';ctx.fillText(String((window.elfArcadeDisplayPoints?.(scoreForRank())??scoreForRank())),41,34);
   ctx.textAlign='center';ctx.font='400 12px "Elfington Pixel",monospace';ctx.fillStyle='#a8d8ed';ctx.fillText('LEVEL',157,16);
   ctx.font='400 20px "Elfington Pixel",monospace';ctx.fillStyle='#ffe0a0';ctx.fillText(String(Math.min(levelIndex+1,LEVELS.length))+' / '+LEVELS.length,157,32);
   const px=117,pw=80;roundRectPath(ctx,px,42,pw,3,1.5);ctx.fillStyle='#244155';ctx.fill();
   roundRectPath(ctx,px,42,pw*Math.min(1,(levelIndex+1)/LEVELS.length),3,1.5);ctx.fillStyle='#7be1e2';ctx.fill();
   const secondsLeft=Math.max(0,Math.ceil((21600-tick)/60));
-  ctx.font='400 12px "Elfington Pixel",monospace';ctx.fillStyle='#a8d8ed';ctx.fillText('TIME',242,16);
-  ctx.font='400 20px "Elfington Pixel",monospace';ctx.fillStyle='#fff';ctx.fillText(Math.floor(secondsLeft/60)+':'+String(secondsLeft%60).padStart(2,'0'),242,32);
+  ctx.font='400 12px "Elfington Pixel",monospace';ctx.fillStyle='#a8d8ed';ctx.fillText(endurance()?'BRICKS':'TIME',242,16);
+  ctx.font='400 20px "Elfington Pixel",monospace';ctx.fillStyle='#fff';ctx.fillText(endurance()?String(breakableRemaining):Math.floor(secondsLeft/60)+':'+String(secondsLeft%60).padStart(2,'0'),242,32);
   ctx.font='400 12px "Elfington Pixel",monospace';ctx.fillStyle='#a8d8ed';ctx.fillText('LIVES',324,16);
   const shown=Math.min(lives,5);
   for(let i=0;i<shown;i++)drawSnowball(324+(i-(shown-1)/2)*16,33,6.5,1);
@@ -790,20 +792,24 @@ function render(now){
   ctx.setTransform(2,0,0,2,0,0);ctx.clearRect(0,0,W,H);ctx.imageSmoothingEnabled=true;
   drawBackground();drawHud(now);drawBricks();drawLasers();drawParticles();drawBursts(now);drawPowerups();drawPaddle(now);drawBalls(now);drawOverlayText(now);
 }
-function submit(){if(submitted)return;submitted=true;parent.postMessage({type:'elf-arcade-replay',game:'block-breaker',trace:{ticks:tick,actions}},'*');}
-let renderedAt=-Infinity;
-function loop(now){
-  const raw=lastTime?Math.min(.15,(now-lastTime)/1000):0;lastTime=now;
-  if(started&&!submitted&&!eaHelpPaused){accumulator+=raw;while(accumulator>=1/60&&!submitted){accumulator-=1/60;
+function submit(){if(submitted)return;submitted=true;parent.postMessage({type:'elf-arcade-replay',game:'block-breaker',trace:endurance()?{ticks:Math.min(tick,MAX_RANKED_TICKS),controls}:{ticks:tick,actions}},'*');}
+function stepRankedTick(){
     simMs=tick*1000/60;
-    const x=pendingX,launch=pendingLaunch&&balls.some(b=>b.stuck)?1:0;
-    if(x>=0||mask!==lastMask||launch){actions.push([tick,x,mask,launch]);lastMask=mask;}
+    const x=endurance()&&pendingX>=0?Math.round(pendingX/10)*10:pendingX,launch=pendingLaunch&&balls.some(b=>b.stuck)?1:0;
+    if(endurance()){if(tick<MAX_RANKED_TICKS){const n=((x>=0?x/10+1:0)<<3)|(mask&3)|(launch<<2);controls+=CONTROL_ALPHABET[n>>6]+CONTROL_ALPHABET[n&63];}}else if(x>=0||mask!==lastMask||launch){actions.push([tick,x,mask,launch]);lastMask=mask;}
     pendingX=-1;pendingLaunch=0;
     keyLeft=!!(mask&1);keyRight=!!(mask&2);
     if(x>=0)movePaddleTo(x/10,simMs);if(launch)launchStuck();
     tick++;simMs=tick*1000/60;update(1/60,simMs);
-    if(tick>=21600&&!['victory','gameOver'].includes(state))finishRun(false);
+    if(!endurance()&&tick>=21600&&!['victory','gameOver'].includes(state))finishRun(false);
     if(['victory','gameOver'].includes(state))submit();
+    else if(endurance()&&tick===MAX_RANKED_TICKS){rankingExpired=true;rankedScore=score;parent.postMessage({type:'elf-arcade-ranked-prefix',game:'block-breaker',trace:{ticks:MAX_RANKED_TICKS,controls}},'*');}
+}
+let renderedAt=-Infinity;
+function loop(now){
+  const raw=lastTime?Math.min(.15,(now-lastTime)/1000):0;lastTime=now;
+  if(started&&!submitted&&!eaHelpPaused){accumulator+=raw;while(accumulator>=1/60&&!submitted){accumulator-=1/60;
+    stepRankedTick();
   }}
   if(submitted||now-renderedAt>=30){render(simMs);renderedAt=now;}
   if(!submitted)requestAnimationFrame(loop);
@@ -825,7 +831,7 @@ document.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowl
 window.addEventListener('blur',()=>{mask=0;pointerId=null;lastPointerX=null;});
 const start=document.getElementById('startGameButton');start.disabled=true;
 function enable(){start.disabled=!(challenge&&assetsReady&&!started)}
-window.addEventListener('message',e=>{const d=e.data,c=d?.challenge;if(e.source!==parent||d?.type!=='elf-arcade-init'||d.game!=='block-breaker'||started||c?.version!=='block-breaker-replay-v1'||c.tick_hz!==60||c.max_ticks!==21600||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;enable();});
+window.addEventListener('message',e=>{const d=e.data,c=d?.challenge;if(e.source!==parent||d?.type!=='elf-arcade-init'||d.game!=='block-breaker'||started||!(c?.version==='block-breaker-replay-v1'&&c.max_ticks===21600||c?.version==='block-breaker-replay-v2'&&c.max_ticks===MAX_RANKED_TICKS)||c.tick_hz!==60||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;enable();});
 start.addEventListener('click',()=>{if(!challenge||!assetsReady||started)return;randomGame=seeded(challenge.seed);simMs=0;newRun();started=true;paused=false;lastTime=0;howToSheet.classList.remove('show');ensureAudio();});
 newRun();requestAnimationFrame(loop);
 Promise.all([loadAssets(),document.fonts.load('16px "Elfington Pixel"').catch(()=>[])]).then(()=>{assetsReady=true;enable()}).catch(()=>{assetsReady=false;});

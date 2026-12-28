@@ -400,12 +400,13 @@
   }
 
 
-  let pending=null,seq=0,requestSerial=0,deadline=0,initialized=false;
+  let pending=null,seq=0,deadline=0,initialized=false;
+  function requestUUID(){if(globalThis.crypto?.randomUUID)return crypto.randomUUID();const bytes=crypto.getRandomValues(new Uint8Array(16));bytes[6]=(bytes[6]&15)|64;bytes[8]=(bytes[8]&63)|128;const h=Array.from(bytes,b=>b.toString(16).padStart(2,"0")).join("");return h.slice(0,8)+"-"+h.slice(8,12)+"-"+h.slice(12,16)+"-"+h.slice(16,20)+"-"+h.slice(20);}
   const post=(m)=>parent.postMessage(m,'*');
   function setBusy(b){ui.sacks.querySelectorAll('button').forEach(x=>x.disabled=b);$('startButton').disabled=b;}
   function sendAction(action){
     if(pending||!initialized)return;
-    pending={type:'elf-arcade-action',action,requestKey:'mail-'+(++requestSerial)};
+    pending={type:'elf-arcade-action',action,requestKey:requestUUID()};
     setBusy(true);post(pending);
   }
   function applyState(s,serverNow,result){
@@ -449,7 +450,9 @@
     }else if(d.type==='elf-arcade-state'&&pending&&d.requestKey===pending.requestKey&&d.receipt&&d.receipt.seq>=seq){
       const r=d.receipt;
       if(r.ack_seq==null&&r.status==='active')return;
-      seq=r.seq;pending=null;applyState(r.state,r.server_now,r.result);setBusy(false);
+      seq=r.seq;pending=null;
+      if(['expired','abandoned','lost','invalid'].includes(r.status)){ui.resultCopy.textContent='This run is no longer active. Return to the Arcade.';ui.finalScore.textContent='—';ui.deepestShift.textContent=String(state.level).padStart(2,'0');showScreen('over');setBusy(true);return;}
+      applyState(r.state,r.server_now,r.result);setBusy(false);
     }else if(d.type==='elf-arcade-action-error'&&pending&&d.requestKey===pending.requestKey){
       clearTimeout(state.feedbackTimeout);
       ui.feedback.textContent='';const retry=document.createElement('button');retry.type='button';

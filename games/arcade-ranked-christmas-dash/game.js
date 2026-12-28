@@ -7,10 +7,14 @@ import {createDashAudio} from '../christmas-dash/audio.mjs?v=1';
 
 const $ = id => document.getElementById(id);
 const canvas = $('world'), startBtn = $('startBtn');
-let best=0,challenge=null,actions=[],tick=0,accumulator=0,lastSteer=-999,lastJump=-999,lastDuck=-999,ended=false;
-const STEP=1/60,MAX_TICKS=7200;
+let best=0,challenge=null,actions=[],commands=[],controls='',tick=0,accumulator=0,lastSteer=-999,lastJump=-999,lastDuck=-999,ended=false,rankedPrefixSent=false,rankedStats=null;
+const STEP=1/60,MAX_TICKS=432000,LEGACY_TICKS=7200,CONTROL_ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',COMMANDS=['left','right','jump','duckDown','duckUp','duckTap'];
+const endurance=()=>challenge?.version==='dash-endurance-replay-v2';
+function packCommands(ops){if(!ops.length)return CONTROL_ALPHABET[0];const i=COMMANDS.indexOf(ops[0]);if(ops.length===1)return CONTROL_ALPHABET[1+i];const j=COMMANDS.indexOf(ops[1]);return CONTROL_ALPHABET[7+i*5+j-(j>i?1:0)];}
+function replayTrace(){return endurance()?{ticks:Math.min(tick,MAX_TICKS),controls}:{ticks:tick,actions};}
+function rankedPrefix(){if(rankedPrefixSent)return;rankedPrefixSent=true;rankedStats={score:currentRun.score,distance:Math.floor(currentRun.distance),gifts:currentRun.gifts};parent.postMessage({type:'elf-arcade-ranked-prefix',game:'christmas-dash',trace:replayTrace()},'*');showToast('RANKED SCORE LIMIT REACHED · KEEP PLAYING');}
 function seeded(seed){let n=seed>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;}}
-window.addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='christmas-dash'||c?.version!=='christmas-dash-replay-v1'||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;if(loaded){startBtn.disabled=false;startBtn.textContent='START RUNNING';}});
+window.addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='christmas-dash'||!['christmas-dash-replay-v1','dash-endurance-replay-v2'].includes(c?.version)||(c.version==='dash-endurance-replay-v2'&&(c.tick_hz!==60||c.max_ticks!==MAX_TICKS||c.rules!=='endurance-v2'))||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;if(loaded){startBtn.disabled=false;startBtn.textContent='START RUNNING';}});
 $('startBest').textContent = (window.elfArcadeDisplayPoints?.(best)??(best)).toLocaleString('en-GB');
 
 let renderer, scene, camera, clock, player, elfModel, mixer, currentRun = createRun();
@@ -25,14 +29,14 @@ const M = {
   red:mat('#dd4047'), darkRed:mat('#942c3e'), mint:mat('#13766a'), pine:mat('#196352'),
   green:mat('#238876'), gold:mat('#ffcd62',{metalness:.12,roughness:.36}),
   ribbon:mat('#fff2ce'), wood:mat('#825246'), night:mat('#225269'),
-  window:mat('#ffe79a',{emissive:'#f8ad3c',emissiveIntensity:.65}), white:mat('#ffffff')
+  window:mat('#ffe79a',{emissive:'#f8ad3c',emissiveIntensity:.65}), white:mat('#ffffff'),parcelHalo:mat('#ffdb77',{emissive:'#e7aa24',emissiveIntensity:.6,transparent:true,opacity:.85})
 };
 const geo = {
   box: new THREE.BoxGeometry(1,1,1),
   sphere: new THREE.SphereGeometry(1,12,9),
   cone: new THREE.ConeGeometry(1,1,8),
   cylinder: new THREE.CylinderGeometry(1,1,1,10),
-  torus: new THREE.TorusGeometry(.3,.07,7,18)
+  torus: new THREE.TorusGeometry(.3,.07,7,18), parcelHalo:new THREE.RingGeometry(.65,.76,22)
 };
 function mesh(g,m,x=0,y=0,z=0, scale=1, parent=scene) {
   const o = new THREE.Mesh(g,m); o.position.set(x,y,z);
@@ -167,7 +171,7 @@ function makeGift(lane,elevated=false){
  box(g,M.ribbon,-.15,1.39,0,.19,.02,.91);
  box(g,M.ribbon,-.15,.85,.452,.19,.89,.018);
  box(g,M.pale,.20,.86,.46,.31,.24,.022);
- const halo=mesh(new THREE.RingGeometry(.65,.76,22),mat('#ffdb77',{emissive:'#e7aa24',emissiveIntensity:.6,transparent:true,opacity:.85}),0,.08,0,1,g);
+ const halo=mesh(geo.parcelHalo,M.parcelHalo,0,.08,0,1,g);
  halo.rotation.x=-Math.PI/2;if(elevated)halo.position.y=.48;g.userData.spin=true;return g;
 }
 function makeCrate(){
@@ -207,9 +211,9 @@ function resize(){
   camera.position.set(0,w<h?7.2:7.6,w<h?17.2:17.5);
   camera.lookAt(0,0,-5);
 }
-function getScore(){return (window.elfArcadeDisplayPoints?.(currentRun.score)??(currentRun.score)).toLocaleString('en-GB');}
+function getScore(){const raw=rankedStats?.score??currentRun.score;return (window.elfArcadeDisplayPoints?.(raw)??raw).toLocaleString('en-GB');}
 function refreshHUD(){
-  $('score').textContent=String((window.elfArcadeDisplayPoints?.(currentRun.score)??(currentRun.score)));
+  $('score').textContent=String(getScore());
   $('gifts').textContent=currentRun.gifts;
   const metres=Math.floor(currentRun.distance);
   $('distance').textContent=String(metres);
@@ -223,7 +227,7 @@ function showOverlay(id) {
 }
 function begin(){
   if(!loaded||!challenge||ended||currentRun.status!=='ready')return;
-  tick=0;actions=[];accumulator=0;lastSteer=lastJump=lastDuck=-999;
+  tick=0;actions=[];commands=[];controls='';rankedStats=null;rankedPrefixSent=false;accumulator=0;lastSteer=lastJump=lastDuck=-999;
   currentRun=createRun(seeded(challenge.seed));clearVisuals();startRun(currentRun);
   mixer?.stopAllAction();
   if(elfModel.userData.runnerClip&&mixer) mixer.clipAction(elfModel.userData.runnerClip).play();
@@ -232,13 +236,13 @@ function begin(){
 function endRun(){
   if(ended)return;ended=true;const previous=best,newBest=false;
   $('finalScore').textContent=getScore();
-  $('finalDistance').textContent=Math.floor(currentRun.distance);
-  $('finalGifts').textContent=currentRun.gifts;
+  $('finalDistance').textContent=rankedStats?.distance??Math.floor(currentRun.distance);
+  $('finalGifts').textContent=rankedStats?.gifts??currentRun.gifts;
   $('finalBest').textContent=(window.elfArcadeDisplayPoints?.(best)??(best)).toLocaleString('en-GB');
   $('startBest').textContent=(window.elfArcadeDisplayPoints?.(best)??(best)).toLocaleString('en-GB');
-  $('newRecord').textContent='Submitting verified run…';
+  $('newRecord').textContent=rankedPrefixSent?'Only the first 2 hours count towards score and Tickets.':'Submitting verified run…';
   showOverlay('overOverlay');audio.pause();audio.play('crash');
-  parent.postMessage({type:'elf-arcade-replay',trace:{ticks:tick,actions}},'*');
+  parent.postMessage({type:'elf-arcade-replay',game:'christmas-dash',trace:replayTrace()},'*');
 
   if(navigator.vibrate) navigator.vibrate([100,70,100]);
 }
@@ -248,12 +252,12 @@ function pause(){
 function resume(){if(currentRun.status==='paused'){togglePause(currentRun);showOverlay(null);clock.getDelta();audio.start();}}
 function record(op){
  if(currentRun.status!=='running'&&!(currentRun.status==='paused'&&op==='duckUp'))return;
- if(actions.length>=900)return;
- const same=actions.filter(e=>e[0]===tick);if(same.length>=2||same.some(e=>e[1]===op))return;
+ if(!endurance()&&actions.length>=900)return;
+ if(commands.length>=2||commands.includes(op))return;
  if(op==='left'||op==='right'){if(tick-lastSteer<4)return;lastSteer=tick;}
  if(op==='jump'){if(tick-lastJump<2)return;lastJump=tick;}
  if(op==='duckDown'||op==='duckTap'){if(tick-lastDuck<2)return;lastDuck=tick;}
- actions.push([tick,op]);window.elfGestureCoach?.record(op);
+ commands.push(op);if(!endurance())actions.push([tick,op]);window.elfGestureCoach?.record(op);
  if(op==='left'||op==='right')steer(currentRun,op==='left'?-1:1);
  if(op==='jump'&&jump(currentRun))audio.play('jump');
  if((op==='duckDown'||op==='duckTap')&&duck(currentRun,op==='duckDown'))audio.play('duck');
@@ -403,15 +407,16 @@ function frame(){
   if(running){
     const before=currentRun.distance;
     accumulator+=dt;let crashed=false;
-    while(accumulator+1e-9>=STEP&&!crashed&&tick<MAX_TICKS){
-      accumulator-=STEP;const events=advance(currentRun,STEP);tick++;
+    while(accumulator+1e-9>=STEP&&!crashed&&(endurance()||tick<LEGACY_TICKS)){
+      accumulator-=STEP;if(endurance()&&tick<MAX_TICKS)controls+=packCommands(commands);commands=[];const events=advance(currentRun,STEP);tick++;
       for(const e of events){
         if(e.type==='gift'){audio.play('gift');if(currentRun.gifts%3===0)showToast(window.elfArcadePointsActive?.()?'PARCELS COLLECTED':'PARCELS +75');}
         if(e.type==='crash'){crashed=true;break;}
       }
+      if(endurance()&&!crashed&&tick===MAX_TICKS)rankedPrefix();
     }
     moveWorld(dt,currentRun.distance-before);
-    if(crashed||tick===MAX_TICKS){currentRun.status='over';endRun();}
+    if(crashed||(!endurance()&&tick===LEGACY_TICKS)){currentRun.status='over';endRun();}
   }
   for(const obj of currentRun.objects){
     if(!visuals.has(obj.id))makeVisual(obj);

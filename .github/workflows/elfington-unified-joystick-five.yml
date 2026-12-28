@@ -1,7 +1,7 @@
 name: Elfington Arcade common visible points, immersive and pause proof
 on:
   push:
-    branches: ["candidate/elfington-all-season-arcade-nine-joysticks-20270101", "candidate/arcade-fixed-level-fairness-20270101", "candidate/arcade-fixed-level-fairness-recovery-20270101", "candidate/arcade-block-breaker-progression-20270101", "candidate/arcade-standard-instructions-20270101", "candidate/arcade-clear-instructions-20270101", "candidate/arcade-parcel-stack-endurance-20270101", "candidate/arcade-parcel-line-20270101", "candidate/arcade-cookie-creation-20270101", "candidate/arcade-jigsaw-20270101", "candidate/arcade-frostpeak-20270101"]
+    branches: ["candidate/elfington-all-season-arcade-nine-joysticks-20270101", "candidate/arcade-fixed-level-fairness-20270101", "candidate/arcade-fixed-level-fairness-recovery-20270101", "candidate/arcade-block-breaker-progression-20270101", "candidate/arcade-standard-instructions-20270101", "candidate/arcade-clear-instructions-20270101", "candidate/arcade-parcel-stack-endurance-20270101", "candidate/arcade-parcel-line-20270101", "candidate/arcade-cookie-creation-20270101", "candidate/arcade-jigsaw-20270101", "candidate/arcade-frostpeak-20270101", "candidate/arcade-global-standard-20270101"]
 jobs:
   native-view:
     runs-on: ubuntu-latest
@@ -53,6 +53,10 @@ jobs:
           ARCADE_AUDIT_VIEW: phone
       - if: matrix.kind == 'parent'
         run: node tests/arcade/frostpeak-prefix-parent.mjs
+      - if: matrix.kind == 'parent'
+        run: node tests/arcade/continuous-prefix-parent.mjs
+      - if: matrix.kind == 'parent'
+        run: ARCADE_LETTER_LONG=1 ARCADE_AUDIT_VIEW=phone ARCADE_AUDIT_GAMES=santa-letter-sort ARCADE_AUDIT_ONLY=1 node tests/arcade/arcade-common-start-audit.mjs
   five-native-movement:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -64,6 +68,10 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - run: node tests/arcade/unified-joystick-five-native.mjs
       - run: node tests/arcade/parcel-stack-browser-expiry.mjs
+      - run: node tests/arcade/dash-crossing-endurance-native.mjs
+      - run: node tests/arcade/block-defence-native-v2.mjs
+      - run: node tests/arcade/tunnel-endurance-native.mjs
+      - run: node tests/arcade/letter-sort-endurance-native.mjs
   verified-economy-and-pause:
     runs-on: ubuntu-24.04
     timeout-minutes: 20
@@ -79,6 +87,11 @@ jobs:
       - run: node tests/arcade/replay-dispatch.mjs
       - run: node tests/arcade/frostpeak-v2-golden.mjs
       - run: node tests/arcade/frostpeak-endurance-sql.mjs
+      - run: node tests/arcade/dash-crossing-endurance-proof.mjs
+      - run: node tests/arcade/block-defence-endurance.mjs
+      - run: node tests/arcade/tunnel-endurance.mjs
+      - run: node tests/arcade/continuous-replay-endurance-sql.mjs
+      - run: node tests/arcade/letter-sort-endurance-sql.mjs
       - run: node tests/arcade/parcel-stack-endurance.mjs
       - run: node tests/arcade/parcel-line-crush.mjs
       - run: node tests/arcade/parcel-line-presentation.mjs
