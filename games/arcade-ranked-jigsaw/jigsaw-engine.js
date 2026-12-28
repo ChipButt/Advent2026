@@ -271,6 +271,11 @@
       this.ctx.setTransform(dpr,0,0,dpr,0,0);
       this.dpr=dpr;
       this.layout=this.computeLayout(cssW,cssH);
+      // The backdrop is an independent DOM layer below the canvas: use the same measured layout as the rendered frame.
+      const surface=this.canvas.parentElement;
+      surface.style.setProperty('--board-x',this.layout.boardX+'px');
+      surface.style.setProperty('--board-y',this.layout.boardY+'px');
+      surface.style.setProperty('--board-size',this.layout.boardSize+'px');
       this.oldCssW=cssW; this.oldCssH=cssH;
       if(this.image.complete&&this.image.naturalWidth){
         this.buildPieces();

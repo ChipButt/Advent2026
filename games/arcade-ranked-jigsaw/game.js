@@ -19,9 +19,9 @@ async function load(c){
 $('startPuzzleButton').onclick=()=>{if(!ready||running||finished)return;puzzle.restartCount=0;puzzle.restart(false);trace=[];running=true;started=performance.now();$('howToSheet').classList.remove('show');setInput(true);};
 $('retryImage').onclick=()=>{if(challenge)void load(challenge);};
 $('recallPieces').onclick=()=>{if(running)puzzle.recallLoosePieces();};
-$('menuButton').onclick=()=>{$('menuSheet').classList.add('show');setInput(false);};
+$('menuButton').onclick=()=>{if(running&&!finished&&!eaHelpPaused)post({type:'elf-arcade-open-controls'});};
 $('closeMenu').onclick=()=>{$('menuSheet').classList.remove('show');if(running)setInput(true);};
-$('soundButton').onclick=()=>{sound=!sound;if(puzzle)puzzle.options.sound=sound;$('soundState').textContent=sound?'On':'Off';};
+function toggleSound(){sound=!sound;if(puzzle)puzzle.options.sound=sound;$('soundState').textContent=sound?'On':'Off';$('hudSound').setAttribute('aria-pressed',String(sound));$('hudSound').setAttribute('aria-label','Sound '+(sound?'on':'off'));$('hudSound').querySelector('img').src='../assets/gamebox/kenney/icons/Game Icons/White/2x/audio'+(sound?'On':'Off')+'.png';}$('soundButton').onclick=toggleSound;$('hudSound').onclick=toggleSound;
 $('howToButton').onclick=()=>{$('menuSheet').classList.remove('show');$('howToSheet').classList.add('show');$('startPuzzleButton').hidden=true;$('howToBack').hidden=false;};
 $('howToBack').onclick=()=>{$('howToSheet').classList.remove('show');$('howToBack').hidden=true;if(running)setInput(true);};
 window.addEventListener('message',e=>{if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='jigsaw'||!e.data.challenge)return;void load(e.data.challenge);});
