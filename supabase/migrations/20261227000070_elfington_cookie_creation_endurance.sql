@@ -48,7 +48,7 @@ begin
   or p_trace->>'terminal' is distinct from 'out-of-hearts' then raise exception 'Invalid verified cookie endurance replay';end if;
   if jsonb_array_length(p_trace->'orders') not between 3 and 1200
   or (p_trace->>'objective')::int<>jsonb_array_length(p_trace->'orders')-3
-  or p_score<>10*(p_trace->>'objective')::int+5*((p_trace->>'objective')::int/5)*(((p_trace->>'objective')::int/5)-1)+2*((p_trace->>'objective')::int%5)*((p_trace->>'objective')::int/5)
+  or p_score<>10*least((p_trace->>'objective')::int,100)+5*(least((p_trace->>'objective')::int,100)/5)*((least((p_trace->>'objective')::int,100)/5)-1)+2*(least((p_trace->>'objective')::int,100)%5)*(least((p_trace->>'objective')::int,100)/5)+48*greatest((p_trace->>'objective')::int-100,0)
   or ((p_trace->>'objective')::int>0) is distinct from ((p_trace->>'reward_ticks')::int>0)
   then raise exception 'Invalid verified cookie endurance score';end if;
   r:=elf_arcade_private.complete_ranked(r,p_score,jsonb_build_object('verifier',r.validator,'rules','endurance-v2','ticks',p_ticks,'reward_ticks',p_trace->'reward_ticks','orders',jsonb_array_length(p_trace->'orders'),'objective',p_trace->'objective','terminal',p_trace->'terminal','digest',encode(sha256(convert_to(p_trace::text,'UTF8')),'hex')),ts,(p_trace->>'objective')::int>0 and (p_trace->>'reward_ticks')::int>0);
