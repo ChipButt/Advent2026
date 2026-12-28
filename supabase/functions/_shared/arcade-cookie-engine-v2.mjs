@@ -14,8 +14,11 @@ export function edgeDistance(shape,x,y){
  return min;
 }
 export const levelForSuccess=successful=>1+Math.floor(successful/5);
-export const patienceMs=level=>Math.max(12000,30000-(level-1)*1800);
-export const pointsForLevel=level=>10+2*(level-1);
+// The master tier has a playable floor and no unbounded reward inflation.
+export const MAX_DIFFICULTY_LEVEL=20;
+export const difficultyLevel=level=>Math.min(MAX_DIFFICULTY_LEVEL,level);
+export const patienceMs=level=>level<=11?30000-(level-1)*1800:12000-(difficultyLevel(level)-11)*150;
+export const pointsForLevel=level=>10+2*(difficultyLevel(level)-1);
 export const ovenTier=successful=>Math.min(3,Math.floor(successful/5));
 export const ovenSpeeds=[1,.86,.74,.64];
 const bakeTimes={star:3800,heart:4000,flower:4100,round:3600};
@@ -28,9 +31,13 @@ export function makeOrder(seed,index,successful=0){
  let state=(seed^Math.imul(index+1,0x9e3779b9)^Math.imul(level,0x85ebca6b))>>>0;
  const rand=()=>{state=(state+0x6D2B79F5)>>>0;let t=state;t=Math.imul(t^(t>>>15),t|1);t^=t+Math.imul(t^(t>>>7),t|61);return ((t^(t>>>14))>>>0)/4294967296;};
  const pick=a=>a[Math.floor(rand()*a.length)];
- const shape=pick(Object.keys(shapes)),frost=pick(Object.keys(colors)),sprinkles=level>1&&rand()<Math.min(.85,.3+(level-2)*.11);
+ const difficulty=difficultyLevel(level);
+ const shape=pick(Object.keys(shapes)),frost=pick(Object.keys(colors)),sprinkleChance=difficulty>=20?1:difficulty>11?.85+(difficulty-11)*.015:Math.min(.85,.3+(difficulty-2)*.11),sprinkles=level>1&&rand()<sprinkleChance;
  let available=[...sweetKinds],toppings={};const types=level<3?1:level<5?2:3;
  let count=level===1?1+Math.floor(rand()*2):Math.min(6,types+Math.floor(rand()*Math.min(4,level)));
+ // Harder late recipes never lower the minimum candy count. Max eight keeps
+ // all four silhouettes physically usable; at Master, every order has sprinkles.
+ if(difficulty>11){const min=difficulty>=20?7:difficulty>=18?6:difficulty>=15?5:4,max=difficulty>=18?8:difficulty>=15?7:6;count=min+Math.floor(rand()*(max-min+1));}
  for(let i=0;i<types;i++){const kind=available.splice(Math.floor(rand()*available.length),1)[0],n=i===types-1?count:1+Math.floor(rand()*(count-(types-i-1)));toppings[kind]=n;count-=n;}
  return {index,level,shape,frost,sprinkles,toppings,bake:bakeTarget({shape},successful),patience:patienceMs(level)};
 }
