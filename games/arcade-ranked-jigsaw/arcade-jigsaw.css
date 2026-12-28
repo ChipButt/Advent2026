@@ -47,3 +47,11 @@ html[data-ea-jigsaw] body.elf-cozy-jigsaw .recall-pieces{grid-column:3;grid-row:
 html[data-ea-jigsaw] body.elf-cozy-jigsaw .recall-pieces:disabled{opacity:.52;box-shadow:none!important;cursor:default}
 html[data-ea-jigsaw] #saveState #retrySave{font-size:10px;line-height:1.1;padding:2px 4px}
 @media(max-width:340px){html[data-ea-jigsaw] body.elf-cozy-jigsaw .hud{padding-inline:6px!important;gap:4px!important}html[data-ea-jigsaw] body.elf-cozy-jigsaw .raceHud{padding-inline:6px!important;gap:3px!important}html[data-ea-jigsaw] body.elf-cozy-jigsaw .raceHud strong{font-size:15px!important}html[data-ea-jigsaw] body.elf-cozy-jigsaw .recall-pieces{font-size:12px!important;padding-inline:5px!important}}
+
+/* Clean progress only; room reserved in the actual engine tray for Recall. */
+html[data-ea-jigsaw] body.elf-cozy-jigsaw .raceHud{display:grid!important;grid-template-columns:minmax(0,1fr)!important;min-height:24px!important;height:24px!important;padding:5px 16px!important;justify-items:center;gap:0!important;border-bottom:1px solid #b8ced0!important}
+html[data-ea-jigsaw] #raceProgress{--progress:0%;box-sizing:border-box;width:min(74%,440px);height:12px;position:relative;overflow:hidden;border-radius:20px;border:1px solid #9db8c0;background:#d0dfe2;box-shadow:inset 0 1px 2px #7b969850}
+html[data-ea-jigsaw] #raceProgress .progress-fill{display:block;height:100%;width:var(--progress);background:linear-gradient(#63ac93,#3d866f);border-radius:20px;transition:width .2s ease}
+html[data-ea-jigsaw] .jigsaw-sr-only,html[data-ea-jigsaw] #saveState:not([data-error=true]){position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+html[data-ea-jigsaw] body.elf-cozy-jigsaw #puzzleStage #recallPieces{position:absolute;top:var(--recall-y,6px);right:12px;z-index:4;min-height:34px!important;margin:0;touch-action:manipulation!important}
+html[data-ea-jigsaw] #saveState[data-error=true]{position:absolute;top:5px;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;justify-content:center;gap:6px;max-width:90%;padding:4px 8px;border:1px solid #b6875b;border-radius:6px;background:#fff3d9;color:#70431d;font:650 12px/1.2 Fredoka,system-ui,sans-serif;box-shadow:0 1px 4px #30475240}

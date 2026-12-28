@@ -12,7 +12,7 @@ async function load(c){
  puzzle=GameBoxJigsaw.create({canvas,image:'./assets/table-pictures/'+c.picture+'.webp',rows:c.grid,columns:c.grid,guideOpacity:0,snapTolerance:.24,snapDuration:125,seed:c.seed,sound,vibration:true,
  onSnap:p=>{if(running&&!finished)trace.set(c.tokens[p.id],[c.tokens[p.id],p.row,p.col,p.dx||0,p.dy||0]);},
  onDrop:()=>sendProgress(),
- onProgress:({placed,total})=>{$('raceProgress').textContent=placed+' / '+total;if(running&&!finished)sendProgress();},
+ onProgress:({placed,total})=>{const bar=$('raceProgress');$('progressCount').textContent=placed+' / '+total;bar.setAttribute('aria-valuemax',String(total));bar.setAttribute('aria-valuenow',String(placed));bar.setAttribute('aria-valuetext',placed+' of '+total+' pieces');bar.style.setProperty('--progress',100*placed/Math.max(1,total)+'%');if(running&&!finished)sendProgress();},
  onComplete:()=>{if(finished||!running||trace.size!==c.grid*c.grid)return;finished=true;running=false;setInput(false);sendProgress(true);}
  });
  try{await puzzle.ready;ready=true;$('loadStatus').textContent='Ready to start.';$('startPuzzleButton').hidden=false;$('startPuzzleButton').disabled=false;$('retryImage').hidden=true;}
@@ -27,7 +27,7 @@ $('viewPicture').onclick=()=>{if(!running||finished||helpPaused)return;puzzle.ca
 $('closePicture').onclick=()=>{preview=false;$('picturePreview').classList.remove('show');$('picturePreview').hidden=true;if(running&&!helpPaused)setInput(true)};
 $('chooseAnotherPuzzle').onclick=()=>post({type:'elf-jigsaw-choose-another'});
 $('retrySave').onclick=()=>post({type:'elf-jigsaw-retry-save'});
-window.addEventListener('message',e=>{if(e.source!==parent)return;const d=e.data;if(d?.type==='elf-arcade-init'&&d.game==='jigsaw'&&d.challenge){void load(d.challenge)}else if(d?.type==='elf-jigsaw-save-status'){const label=$('saveLabel'),retry=$('retrySave');retry.hidden=true;if(d.status==='saving')label.textContent='Saving…';else if(d.status==='saved')label.textContent='Saved';else if(d.status==='replaced'){label.textContent='Puzzle changed elsewhere';setInput(false);}else if(d.status==='expired'){label.textContent='Reopen to sync';retry.hidden=true;}else{label.textContent='Not saved';retry.hidden=false;}}});
+window.addEventListener('message',e=>{if(e.source!==parent)return;const d=e.data;if(d?.type==='elf-arcade-init'&&d.game==='jigsaw'&&d.challenge){void load(d.challenge)}else if(d?.type==='elf-jigsaw-save-status'){const label=$('saveLabel'),retry=$('retrySave'),state=$('saveState');state.dataset.error=String(!['saving','saved'].includes(d.status));retry.hidden=true;if(d.status==='saving')label.textContent='Saving…';else if(d.status==='saved')label.textContent='Saved';else if(d.status==='replaced'){label.textContent='Puzzle changed elsewhere';setInput(false);}else if(d.status==='expired'){label.textContent='Reopen to sync';retry.hidden=true;}else{label.textContent='Not saved';retry.hidden=false;}}});
 document.addEventListener('selectstart',e=>e.preventDefault());document.addEventListener('contextmenu',e=>e.preventDefault());document.addEventListener('visibilitychange',()=>{if(document.hidden&&running){puzzle?.cancelDrag();sendProgress()}});
 window.addEventListener('pagehide',e=>{if(e.persisted)return;puzzle?.destroy()});
 window.elfArcadeHelpPause=(on)=>{helpPaused=!!on;if(on)puzzle?.cancelDrag();setInput(!on&&running&&!preview);return true};post({type:'elf-arcade-ready',game:'jigsaw'});

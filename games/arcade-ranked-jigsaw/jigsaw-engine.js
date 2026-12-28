@@ -229,14 +229,15 @@
     computeLayout(cssW,cssH){
       const frameClearance=22;
       const frameOutset=18;
-      const trayGap=26;
+      const trayGap=52;
       const smallGrid=this.options.rows<=4;
-      const boardShare=smallGrid?(cssH<560?.40:.43):(cssH<560?.45:.52);
+      const boardH=Math.max(1,cssH-21);
+      const boardShare=smallGrid?(boardH<560?.40:.43):(boardH<560?.45:.52);
       if(cssW>cssH*1.4){
-        const side=Math.max(40,Math.floor(Math.min(cssH-44,cssW*.48,430)));
-        return {width:cssW,height:cssH,boardX:22,boardY:Math.round((cssH-side)/2),boardSize:side,frameOutset,trayTop:12,trayPiecesTop:20,trayX:side+58,trayHeight:Math.max(1,cssH-24)};
+        const side=Math.max(40,Math.floor(Math.min(boardH-44,cssW*.48,430)));
+        return {width:cssW,height:cssH,boardX:22,boardY:Math.round((cssH-side)/2),boardSize:side,frameOutset,recallY:6,trayTop:44,trayPiecesTop:52,trayX:side+58,trayHeight:Math.max(1,cssH-56)};
       }
-      const side=Math.max(40,Math.floor(Math.min(cssW-frameClearance*2,cssH*boardShare,430)));
+      const side=Math.max(40,Math.floor(Math.min(cssW-frameClearance*2,boardH*boardShare,430)));
       const boardX=Math.round((cssW-side)/2);
       const boardY=frameClearance;
       const trayTop=boardY+side+trayGap;
@@ -247,6 +248,7 @@
         boardY,
         boardSize:side,
         frameOutset,
+        recallY:boardY+side+20,
         trayTop,
         trayPiecesTop:trayTop+8,
         trayX:10,
@@ -277,6 +279,7 @@
       surface.style.setProperty('--board-x',this.layout.boardX+'px');
       surface.style.setProperty('--board-y',this.layout.boardY+'px');
       surface.style.setProperty('--board-size',this.layout.boardSize+'px');
+      surface.style.setProperty('--recall-y',this.layout.recallY+'px');
       this.oldCssW=cssW; this.oldCssH=cssH;
       if(this.image.complete&&this.image.naturalWidth){
         this.buildPieces();
