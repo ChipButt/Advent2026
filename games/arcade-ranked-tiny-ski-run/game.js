@@ -818,7 +818,9 @@ function updateCrash(dt){
 
 function finishRun(){
   if(gameOver)return;
-  gameOver=true;running=false;crashing=false;
+  const wipedOut=crashing;gameOver=true;running=false;crashing=false;
+  document.getElementById('runEndReason').textContent=wipedOut?'WIPEOUT':'RUN COMPLETE';
+  gameOverOverlay.querySelector('.gameOverCard').dataset.complete=String(!wipedOut);
   const m=metres();
   const gatePoints=gates*GATE_BONUS;
   const finalScore=m+gatePoints;
@@ -843,7 +845,7 @@ function updateHud(){
   distanceEl.textContent=pad(metres(),4);
   gatesEl.textContent=pad(gates,2);
   scoreEl.textContent=pad((window.elfArcadeDisplayPoints?.(score())??(score())),4);
-  speedLabel.textContent=speed<135?'CRUISE':speed<190?'CARVING':speed<255?'FAST':'FLYING';
+  speedLabel.textContent='BOOST!';speedLabel.parentElement.dataset.boost=String(boostTimer>0);
 }
 
 function drawSprite(frame,x,y,size=TILE,angle=0,alpha=1,flip=false){

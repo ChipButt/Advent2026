@@ -1,0 +1,22 @@
+/* Frostpeak ranked cabinet only. Original Tiny Ski terrain/physics untouched. */
+@font-face{font-family:'Elfington Pixel';src:url('../../assets/elfington/arcade-pixel.woff') format('woff');font-display:swap}
+html[data-ea-game="tiny-ski-run"],html[data-ea-game="tiny-ski-run"] body{background:radial-gradient(ellipse at 50% 20%,#34515a,#182f37 75%)!important}
+html[data-ea-game="tiny-ski-run"] .skiApp{outline:1px solid #789da6;box-shadow:0 0 0 4px #18333c}
+html[data-ea-game="tiny-ski-run"][data-ea-season-batch="2"] .hud{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:2px;padding:8px 7px 0;align-items:center}
+html[data-ea-game="tiny-ski-run"] .hud>a,html[data-ea-game="tiny-ski-run"] #pauseButton{display:none!important}
+html[data-ea-game="tiny-ski-run"][data-ea-season-batch="2"] .hudBox{height:auto;min-height:40px;color:#193d55!important;text-shadow:none!important;padding:2px 0;background:none!important;box-shadow:none!important}
+html[data-ea-game="tiny-ski-run"][data-ea-season-batch="2"] .hudBox :is(span,strong,b){color:#193d55!important;font-family:'Elfington Pixel',ui-monospace,monospace!important;opacity:1;text-shadow:0 1px 0 #fff,1px 0 0 #fff,-1px 0 0 #fff!important}
+html[data-ea-game="tiny-ski-run"] .hudBox span{font-size:clamp(8px,2.3vw,11px);line-height:1.25;letter-spacing:0}
+html[data-ea-game="tiny-ski-run"] .hudBox strong{font-size:clamp(13px,3.8vw,19px);line-height:1.25}
+html[data-ea-game="tiny-ski-run"] .speedBadge{display:none;background:none!important;border:0!important;box-shadow:none!important;top:50px;min-width:0;height:auto;color:#744200;font:700 12px/1.3 'Elfington Pixel',ui-monospace,monospace;text-shadow:0 1px #fff,1px 0 #fff,-1px 0 #fff}
+html[data-ea-game="tiny-ski-run"] .speedBadge[data-boost="true"]{display:block}
+html[data-ea-game="tiny-ski-run"] .ea-native-key-legend{display:none!important}
+html[data-ea-game="tiny-ski-run"] .gameOverCard :is(.eyebrow,h2,#runBreakdown,#recordText){font-family:'Elfington Pixel',ui-monospace,monospace}
+html[data-ea-game="tiny-ski-run"] .gameOverCard[data-complete="true"] .crashScene{display:none}
+@media (pointer:coarse) and (orientation:portrait),(hover:none) and (orientation:portrait){
+ html[data-ea-game="tiny-ski-run"]{--ski-rail:calc(var(--ea-pad-size,100px) + 20px + env(safe-area-inset-bottom,0px))}
+ html[data-ea-game="tiny-ski-run"] body{align-items:start}
+ html[data-ea-game="tiny-ski-run"] .skiApp{width:min(100vw,calc((100dvh - var(--ski-rail))/2),520px);height:min(calc(100dvh - var(--ski-rail)),200vw,1040px);margin:2px auto 0}
+ html[data-ea-game="tiny-ski-run"] #eaUnifiedJoystick{bottom:calc(8px + env(safe-area-inset-bottom,0px))!important}
+}
+@media(max-width:340px){html[data-ea-game="tiny-ski-run"] .hud{padding-top:4px!important}html[data-ea-game="tiny-ski-run"] .hudBox{min-height:30px!important}html[data-ea-game="tiny-ski-run"] .hudBox span{font-size:7px!important}html[data-ea-game="tiny-ski-run"] .hudBox strong{font-size:12px!important}html[data-ea-game="tiny-ski-run"] .speedBadge{top:39px;font-size:10px}}
