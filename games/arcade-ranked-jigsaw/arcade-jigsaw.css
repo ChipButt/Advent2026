@@ -55,13 +55,13 @@ html[data-ea-jigsaw] #raceProgress .progress-fill{display:block;height:100%;widt
 html[data-ea-jigsaw] .jigsaw-sr-only,html[data-ea-jigsaw] #saveState:not([data-error=true]){position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
 html[data-ea-jigsaw] #saveState[data-error=true]{position:absolute;top:5px;left:50%;transform:translateX(-50%);z-index:5;display:flex;align-items:center;justify-content:center;gap:6px;max-width:90%;padding:4px 8px;border:1px solid #b6875b;border-radius:6px;background:#fff3d9;color:#70431d;font:650 12px/1.2 Fredoka,system-ui,sans-serif;box-shadow:0 1px 4px #30475240}
 
-/* Recall belongs in the cream heading, balanced around the exact screen centre. */
-html[data-ea-jigsaw] body.elf-cozy-jigsaw .hud{grid-template-columns:40px 76px minmax(0,1fr) 76px 40px!important;gap:3px!important;padding:5px 7px!important;min-height:62px!important;height:62px!important}
-html[data-ea-jigsaw] .hud #hudSound{grid-column:1!important}
-html[data-ea-jigsaw] .hud #viewPicture{grid-column:3!important;grid-row:1;min-width:0;max-width:100%}
-html[data-ea-jigsaw] .hud #recallPieces{grid-column:4!important;grid-row:1!important;justify-self:center;width:76px!important;min-width:0!important;min-height:38px!important;padding:3px 2px!important;white-space:normal!important;font:650 11.5px/1.1 Fredoka,system-ui,sans-serif!important;text-align:center}
-html[data-ea-jigsaw] .hud #recallPieces span{line-height:1.1;white-space:nowrap}
-html[data-ea-jigsaw] .hud #menuButton{grid-column:5!important;grid-row:1!important}
-html[data-ea-jigsaw] body.elf-cozy-jigsaw .hud .puzzleName{font-size:clamp(12px,3.55vw,20px)!important;overflow-wrap:normal;word-break:normal;text-wrap:balance}
-@media(max-width:340px){html[data-ea-jigsaw] body.elf-cozy-jigsaw .hud{grid-template-columns:36px 66px minmax(0,1fr) 66px 36px!important;gap:2px!important;padding-inline:5px!important;min-height:66px!important;height:66px!important}html[data-ea-jigsaw] body.elf-cozy-jigsaw .hud :is(#hudSound,#menuButton){width:36px!important;height:36px!important}html[data-ea-jigsaw] .hud #recallPieces{width:66px!important;font-size:10.5px!important;min-height:36px!important}html[data-ea-jigsaw] body.elf-cozy-jigsaw .hud .puzzleName{font-size:12px!important;overflow-wrap:anywhere}}
-@media(min-width:700px){html[data-ea-jigsaw] body.elf-cozy-jigsaw .hud{grid-template-columns:44px 94px minmax(0,1fr) 94px 44px!important}html[data-ea-jigsaw] .hud #recallPieces{width:94px!important;font-size:13px!important}}
+/* Table heading: picture left, sound, wider Recall, then Help. */
+html[data-ea-jigsaw] body.elf-cozy-jigsaw .hud{grid-template-columns:minmax(0,1fr) 40px 124px 40px!important;gap:4px!important;padding:5px 7px!important;min-height:62px!important;height:62px!important}
+html[data-ea-jigsaw] .hud #viewPicture{grid-column:1!important;grid-row:1;justify-items:start;text-align:left;min-width:0;max-width:100%;padding-left:3px}
+html[data-ea-jigsaw] .hud #hudSound{grid-column:2!important;grid-row:1!important;justify-self:center}
+html[data-ea-jigsaw] .hud #recallPieces{grid-column:3!important;grid-row:1!important;justify-self:center;width:124px!important;min-width:0!important;min-height:40px!important;padding:5px 6px!important;white-space:normal!important;font:700 13px/1.12 Fredoka,system-ui,sans-serif!important;text-align:center}
+html[data-ea-jigsaw] .hud #recallPieces span{line-height:1.12;white-space:normal;text-wrap:balance}
+html[data-ea-jigsaw] .hud #menuButton{grid-column:4!important;grid-row:1!important}
+html[data-ea-jigsaw] body.elf-cozy-jigsaw .hud .puzzleName{font-size:clamp(12px,3.55vw,20px)!important;text-align:left!important;overflow-wrap:normal;word-break:normal;text-wrap:pretty}
+@media(max-width:340px){html[data-ea-jigsaw] body.elf-cozy-jigsaw .hud{grid-template-columns:minmax(0,1fr) 36px 104px 36px!important;gap:3px!important;padding-inline:5px!important;min-height:66px!important;height:66px!important}html[data-ea-jigsaw] body.elf-cozy-jigsaw .hud :is(#hudSound,#menuButton){width:36px!important;height:36px!important}html[data-ea-jigsaw] .hud #recallPieces{width:104px!important;font-size:12px!important;min-height:40px!important}html[data-ea-jigsaw] body.elf-cozy-jigsaw .hud .puzzleName{font-size:12px!important;overflow-wrap:anywhere}}
+@media(min-width:700px){html[data-ea-jigsaw] body.elf-cozy-jigsaw .hud{grid-template-columns:minmax(0,1.3fr) 44px minmax(0,1fr) 156px 44px!important}html[data-ea-jigsaw] .hud #recallPieces{grid-column:4!important;width:156px!important;font-size:14px!important}html[data-ea-jigsaw] .hud #menuButton{grid-column:5!important}}
