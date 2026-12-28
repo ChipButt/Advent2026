@@ -938,3 +938,19 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 @media(max-width:340px),(max-height:650px){#arcadeHub .jigsaw-picture-picker img{max-height:80px}#arcadeHub .jigsaw-picture-heading button{min-height:24px;font-size:20px}#arcadeHub .jigsaw-picture-heading{font-size:12px}}
 @media(min-width:700px){#arcadeHub .arcade-jigsaw-setup{width:min(96%,900px);gap:6px}#arcadeHub .jigsaw-picture-picker{grid-template-columns:repeat(5,minmax(0,1fr))}#arcadeHub .jigsaw-picture-picker img{max-height:100px}}
 @media(min-width:1000px){#arcadeHub .arcade-jigsaw-setup{width:min(96%,1050px)}#arcadeHub .jigsaw-picture-picker{grid-template-columns:repeat(9,minmax(0,1fr))}}
+/* Jigsaw is an untimed TABLE game: readable full-width help, no machine-style split key rows. */
+#arcadeControlsGuide[data-game=jigsaw] .jigsaw-help-card{width:min(92vw,490px);max-height:90%;background:#f6efdf;color:#254c4c;border:2px solid #c5b48e;border-radius:12px;box-shadow:0 12px 40px #10242590;padding:23px 20px;text-align:left;font-family:Fredoka,system-ui,sans-serif}
+#arcadeControlsGuide[data-game=jigsaw] .jigsaw-help-card h2{font:750 28px/1.15 Fredoka,system-ui,sans-serif;color:#264e4f;text-align:center;margin:0 0 8px}
+#arcadeControlsGuide[data-game=jigsaw] .jigsaw-help-intro,#arcadeControlsGuide[data-game=jigsaw] .jigsaw-help-note,#arcadeControlsGuide[data-game=jigsaw] #arcadeHelpStatus{font:550 15px/1.35 Fredoka,system-ui,sans-serif;color:#395b59;margin:5px 0 10px;text-align:center}
+#arcadeControlsGuide[data-game=jigsaw] .jigsaw-help-lines{display:grid;grid-template-columns:1fr;gap:10px;margin:14px 0;padding:0;list-style:none}
+#arcadeControlsGuide[data-game=jigsaw] .jigsaw-help-lines li{display:block;width:100%;box-sizing:border-box;padding:0 0 10px;border-bottom:1px solid #cfbd9a;font:550 16px/1.35 Fredoka,system-ui,sans-serif;color:#304e4a}
+#arcadeControlsGuide[data-game=jigsaw] .jigsaw-help-lines li:last-child{padding-bottom:0;border-bottom:0}
+#arcadeControlsGuide[data-game=jigsaw] .jigsaw-help-lines strong{color:#235b55;font-weight:800}
+#arcadeControlsGuide[data-game=jigsaw] .arcade-controls-guide-actions{display:flex;gap:8px;justify-content:center}
+#arcadeControlsGuide[data-game=jigsaw] .arcade-controls-guide-actions button{flex:1;min-width:0;min-height:44px;font:700 15px/1.2 Fredoka,system-ui,sans-serif;border-radius:7px}
+#arcadeControlsGuide[data-game=jigsaw] #arcadeResumeGame{background:linear-gradient(#438d7e,#255f60);color:#fff8e8;border:1px solid #245652}
+#arcadeControlsGuide[data-game=jigsaw] #arcadeLeaveGuide{background:#ece1c8;color:#345b57;border:1px solid #a99a77}
+@media(max-width:340px){#arcadeControlsGuide[data-game=jigsaw] .jigsaw-help-card{padding:14px 13px}#arcadeControlsGuide[data-game=jigsaw] .jigsaw-help-card h2{font-size:23px}#arcadeControlsGuide[data-game=jigsaw] .jigsaw-help-lines li{font-size:14px}#arcadeControlsGuide[data-game=jigsaw] .jigsaw-help-note,#arcadeControlsGuide[data-game=jigsaw] .jigsaw-help-intro{font-size:13px}}
+/* Leave room for the saved-puzzle decision and both full-size action buttons. */
+@media(max-width:699px) and (min-width:341px){#arcadeHub .arcade-jigsaw-setup:has([data-action=jigsaw-reset]) .jigsaw-picture-picker img{max-height:64px}}
+@media(max-width:340px),(max-height:650px){#arcadeHub .arcade-jigsaw-setup:has([data-action=jigsaw-reset]) .jigsaw-picture-picker img{max-height:68px}}
