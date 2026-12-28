@@ -130,6 +130,7 @@ jobs:
       - run: node tests/arcade/village-workshop-endurance-sql.mjs
       - run: node tests/arcade/snow-district-ledger-sql.mjs
       - run: node tests/arcade/word-salad-year-round-sql.mjs
+      - run: node tests/arcade/word-salad-speed-score-sql.mjs
       - run: node tests/arcade/parcel-stack-endurance.mjs
       - run: node tests/arcade/parcel-line-crush.mjs
       - run: node tests/arcade/parcel-line-presentation.mjs
