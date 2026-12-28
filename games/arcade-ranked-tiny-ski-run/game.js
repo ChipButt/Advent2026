@@ -28,9 +28,10 @@ const SEGMENT=224;
 const GATE_BONUS=25;
 const WORLD_W=360,WORLD_H=720,STEP=1/120;
 const managed=false,demo=false,competitionRun=true;
-let courseSeed=0,hasStarted=false,tutorialTargetX=null,challenge=null,assetsReady=false,tickCount=0,actions=[],recordedSteer=0,submitted=false;
+const MAX_TICKS=432000,CONTROL_ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
+let courseSeed=0,hasStarted=false,tutorialTargetX=null,challenge=null,assetsReady=false,tickCount=0,controls='',recordedSteer=0,submitted=false,rankingExpired=false,rankedScore=null,rankedBreakdown=null;
 startButton.disabled=true;
-window.addEventListener('message',e=>{const d=e.data,c=d?.challenge;if(e.source!==parent||d?.type!=='elf-arcade-init'||d.game!=='tiny-ski-run'||hasStarted||c?.version!=='ski-replay-v1'||c.tick_hz!==60||c.max_ticks!==9600||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;startButton.disabled=!assetsReady;});
+window.addEventListener('message',e=>{const d=e.data,c=d?.challenge;if(e.source!==parent||d?.type!=='elf-arcade-init'||d.game!=='tiny-ski-run'||hasStarted||c?.version!=='ski-endurance-replay-v2'||c.tick_hz!==60||c.max_ticks!==MAX_TICKS||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;startButton.disabled=!assetsReady;});
 const F={
   // Ground: the pack uses the first six columns of each terrain row as the piste/autotile family.
   snowOutside:[0,5],
@@ -138,7 +139,7 @@ let scenery=[],obstacles=[],courseGates=[],lifts=[],boostPads=[],yetiEncounters=
 let monster=null,yetiSpawnCount=0,boostTimer=0,animClock=0,baseSpeed=100;
 let nextSegment=0,trackClock=0,shake=0,crashClock=0;
 const input={left:false,right:false,pointerId:null,startX:0,analog:0};
-const BEST_KEY='gamebox.tinySkiRun.bestScore.v6';
+const BEST_KEY='gamebox.frostpeakDownhill.enduranceBest.v2';
 let best=0;try{best=Number(localStorage.getItem(BEST_KEY)||0)||0}catch(_){}
 
 scoreEl.textContent=pad(0,4);
@@ -273,7 +274,7 @@ function buildCourseRow(row,topLeft,topRight){
 
 function ensureCourseRows(targetRow){
   if(targetRow<0)return;
-  while(courseRows.length<=targetRow){
+  while(courseRows.length<=Math.min(31,targetRow)){
     const row=courseRows.length;
     const previous=row?courseRows[row-1]:null;
     const topLeft=previous?previous.bottomLeft:courseBaseLeft;
@@ -286,8 +287,10 @@ function getCourseRow(row){
   if(row<0){
     return buildCourseRow(row,courseBaseLeft,courseBaseRight);
   }
-  ensureCourseRows(row);
-  return courseRows[row];
+  // This authored 32-row phrase returns both banks to their starting X.
+  // Cache only one phrase so endless skiing has bounded course memory.
+  const phase=row%32;ensureCourseRows(phase);
+  return courseRows[phase];
 }
 
 function boundsAtWorld(worldY){
@@ -408,33 +411,36 @@ function generateSegment(index,isFirst){
     addLift(start+104,r);
   }
 
-  // One slalom gate per world section after the opening stretch.
-  // This is the middle ground between the old gate tunnel and the later too-sparse version.
-  if(index>=2){
-    const gateY=start+(index%5===0?190:118);
-    addGate(gateY,index,0,false);
-  }
+  // Every section offers a gate after the opening stretch. Speed, narrower
+  // gates, stronger slalom and denser traffic escalate with distance; no finish.
+  const gateY=start+(index%5===0?190:118);
+  const gateT=gateCenterT(gateY,index,0);
+  if(index>=2)addGate(gateY,index,0,false);
 
-  // Blue chevron strips are placed on the piste as boost pads, not roadside signs.
-  if(index>=2 && index%4===2){
-    addBoostPad(start+176);
-  }
+  if(index>=2 && index%4===2)addBoostPad(start+176);
 
-  // Sparse static hazards: keep the middle of the piste readable.
+  // Obstacles occupy the side opposite the gate approach. A second,
+  // longitudinally staggered hazard is introduced progressively. Neither can
+  // close the gate lane, even at the maximum course pace.
   if(index>1){
     const worldY=start+142+randRange(r,-14,14);
-    const roll=r();
-    const kind=roll<.5?'rock':roll<.72?'snowman':'tree';
-    const t=kind==='tree'
-      ? (r()<.5?randRange(r,.09,.17):randRange(r,.83,.91))
-      : randRange(r,.22,.78);
-    addObstacle(worldY,t,kind,r);
+    const roll=r(),kind=roll<.5?'rock':roll<.72?'snowman':'tree';
+    const side=gateT<.5?1:-1;
+    const offset=kind==='tree'?randRange(r,.32,.40):randRange(r,.22,.37);
+    addObstacle(worldY,.5+side*offset,kind,r);
+    const extra=index>=110||(index>=60&&index%2===0)||(index>=20&&index%3===0);
+    if(extra){
+      const kind2=r()<.55?'rock':'snowman';
+      // First and second hazards are at least 55px apart down the piste.
+      addObstacle(start+48+randRange(r,-8,8),.5+side*randRange(r,.18,.31),kind2,r);
+    }
   }
 
-  // Other skiers are recurring traffic, not a rare random hazard.
-  // They hold a line and descend at different speeds so the player catches them.
-  if(index>=4 && index%2===0){
-    addObstacle(start+62+randRange(r,-12,12),randRange(r,.24,.76),'skier',r);
+  // Skiers hold an outside line at varied speeds. Later traffic is denser,
+  // but the central/slalom corridor stays passable as they move downhill.
+  if(index>=4&&(index>=80||index%2===0)){
+    const side=(index%4<2)?-1:1;
+    addObstacle(start+62+randRange(r,-12,12),.5+side*randRange(r,.29,.38),'skier',r);
   }
 
   // Yeti encounters are course events, not a permanent pursuer. The marker
@@ -448,9 +454,21 @@ function generateSegment(index,isFirst){
   }
 }
 
+function gateCenterT(worldY,index,g){
+  const progress=Math.min(1,index/190);
+  let centerT=clamp(.5+Math.sin((index*2+g)*1.27)*(.12+.07*progress),.30,.70);
+  // Lift feet are solid. A gate shortly after a lift must not lure the player
+  // into its mast; pick the safer of two visibly off-centre approaches.
+  if(index>0&&index%5===0){
+    const b=boundsAtWorld(worldY),foot=boundsAtWorld(index*SEGMENT+104+TILE*4+3);
+    const clearance=t=>Math.min(...liftTowerXs().map(x=>Math.min(Math.abs(b.left+b.width*t-x),Math.abs(foot.left+foot.width*t-x))));
+    centerT=clearance(.33)>=clearance(.67)?.33:.67;
+  }
+  return centerT;
+}
 function addGate(worldY,index,g,passed){
-  const centerT=clamp(.5+Math.sin((index*2+g)*1.27)*.17,.29,.71);
-  const half=.12;
+  const centerT=gateCenterT(worldY,index,g);
+  const half=.15-.045*Math.min(1,index/190);
   courseGates.push({
     worldY,
     leftT:centerT-half,
@@ -532,12 +550,13 @@ function loop(now){
  const elapsed=Math.min(.1,Math.max(0,(now-last)/1000));last=now;accumulator+=elapsed;
  while(accumulator+1e-9>=1/60&&running&&!submitted){
   const steer=Math.round(clamp(((input.left?-1:0)+(input.right?1:0))||input.analog,-1,1)*1000);
-  if(steer!==recordedSteer){actions.push([tickCount,steer]);recordedSteer=steer;}
+  recordedSteer=steer;
+  if(tickCount<MAX_TICKS){const n=steer+1000;controls+=CONTROL_ALPHABET[n>>6]+CONTROL_ALPHABET[n&63];}
   tickCount++;
   for(let i=0;i<2&&running;i++){update(STEP);viewScroll+=(scroll-viewScroll)*(1-Math.exp(-STEP*30));}
   accumulator-=1/60;
-  if(tickCount>=9600&&!gameOver)finishRun();
-  if(gameOver){submitted=true;parent.postMessage({type:'elf-arcade-replay',game:'tiny-ski-run',trace:{ticks:tickCount,actions}},'*');}
+  if(gameOver){submitted=true;parent.postMessage({type:'elf-arcade-replay',game:'tiny-ski-run',trace:{ticks:Math.min(tickCount,MAX_TICKS),controls}},'*');}
+  else if(tickCount===MAX_TICKS){rankingExpired=true;rankedScore=score();rankedBreakdown={metres:metres(),gates,nearMisses};parent.postMessage({type:'elf-arcade-ski-ranked-prefix',game:'tiny-ski-run',trace:{ticks:MAX_TICKS,controls}},'*');}
  }
  render();if(running&&!submitted)raf=requestAnimationFrame(loop);
 }
@@ -550,7 +569,7 @@ function update(dt){
   const m=metres();
 
   // Base course speed keeps rising; boost is a temporary player advantage.
-  baseSpeed=Math.min(330,100+m*.05);
+  baseSpeed=Math.min(360,100+m*.085);
   boostTimer=Math.max(0,boostTimer-dt);
   speed=baseSpeed+(boostTimer>0?52:0);
   ensureWorld(false);
@@ -624,7 +643,7 @@ function pruneWorld(){
   courseGates=courseGates.filter(x=>x.worldY>behind);
   lifts=lifts.filter(x=>x.worldY>behind);
   boostPads=boostPads.filter(x=>x.worldY>behind);
-  yetiEncounters=yetiEncounters.filter(x=>!x.activated || x.worldY>behind);
+  yetiEncounters=yetiEncounters.filter(x=>x.worldY>behind);
 }
 
 function checkBoundary(){
@@ -817,19 +836,21 @@ function updateCrash(dt){
 }
 
 function finishRun(){
-  if(gameOver)return;
-  const wipedOut=crashing;gameOver=true;running=false;crashing=false;
-  document.getElementById('runEndReason').textContent=wipedOut?'WIPEOUT':'RUN COMPLETE';
-  gameOverOverlay.querySelector('.gameOverCard').dataset.complete=String(!wipedOut);
+  if(gameOver||!crashing)return;
+  gameOver=true;running=false;crashing=false;
+  document.getElementById('runEndReason').textContent='WIPEOUT';
+  gameOverOverlay.querySelector('.gameOverCard').dataset.complete='false';
   const m=metres();
   const gatePoints=gates*GATE_BONUS;
   const finalScore=m+gatePoints;
-  const isBest=finalScore>best;
-  if(isBest){best=finalScore;try{localStorage.setItem(BEST_KEY,String(best))}catch(_){}}
-  finalScoreEl.textContent=(window.elfArcadeDisplayPoints?.(finalScore)??(finalScore));
-  runBreakdownEl.textContent='Distance: '+m+' · Gates: '+gates+' · Near misses: '+nearMisses;
-  recordText.textContent=isBest?'NEW BEST SCORE!':'Best score: '+(window.elfArcadeDisplayPoints?.(best)??(best));
-  scoreEl.textContent=pad((window.elfArcadeDisplayPoints?.(finalScore)??(finalScore)),4);
+  const qualifyingScore=rankingExpired?rankedScore:finalScore;
+  const isBest=qualifyingScore>best;
+  if(isBest){best=qualifyingScore;try{localStorage.setItem(BEST_KEY,String(best))}catch(_){}}
+  finalScoreEl.textContent=(window.elfArcadeDisplayPoints?.(qualifyingScore)??(qualifyingScore));
+  const breakdown=rankedBreakdown||{metres:m,gates,nearMisses};
+  runBreakdownEl.textContent='Distance: '+breakdown.metres+' · Gates: '+breakdown.gates+' · Near misses: '+breakdown.nearMisses;
+  recordText.textContent=rankingExpired?'Only the first 2 hours count towards your score and Tickets.':isBest?'NEW BEST SCORE!':'Best score: '+(window.elfArcadeDisplayPoints?.(best)??(best));
+  scoreEl.textContent=pad((window.elfArcadeDisplayPoints?.(qualifyingScore)??(qualifyingScore)),4);
   startBestEl.textContent=pad((window.elfArcadeDisplayPoints?.(best)??(best)),4);
   render();
   gameOverOverlay.classList.add('show');
@@ -844,7 +865,7 @@ function updateFeedback(dt){
 function updateHud(){
   distanceEl.textContent=pad(metres(),4);
   gatesEl.textContent=pad(gates,2);
-  scoreEl.textContent=pad((window.elfArcadeDisplayPoints?.(score())??(score())),4);
+  const ranked=rankingExpired?rankedScore:score();scoreEl.textContent=pad((window.elfArcadeDisplayPoints?.(ranked)??ranked),4);
   speedLabel.textContent='BOOST!';speedLabel.parentElement.dataset.boost=String(boostTimer>0);
 }
 

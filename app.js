@@ -1315,7 +1315,7 @@ async function api(path,options={}){
 async function arcadeReplay(attempt,trace,expectedOwner){
  if(!ready||!expectedOwner||familyAuthPending||state.session?.user?.id!==expectedOwner||moderationLocked())throw Error("Select the original competitor.");
  if(typeof attempt!=="string"||!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(attempt))throw Error("This attempt is unavailable.");
- const body=JSON.stringify({attempt_id:attempt,trace});if(new TextEncoder().encode(body).byteLength>262144)throw Error("This result exceeds the verification limit.");
+ const body=JSON.stringify({attempt_id:attempt,trace});const skiPacked=trace&&Object.keys(trace).sort().join(",")==="controls,ticks"&&Number.isSafeInteger(trace.ticks)&&trace.ticks>0&&trace.ticks<=432000&&typeof trace.controls==="string"&&trace.controls.length===trace.ticks*2&&/^[A-Za-z0-9+/]+$/.test(trace.controls);if(new TextEncoder().encode(body).byteLength>(skiPacked?1048576:262144))throw Error("This result exceeds the verification limit.");
  await ensureSession();if(familyAuthPending||state.session?.user?.id!==expectedOwner||moderationLocked())throw Error("Select the original competitor.");
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),30000);let res;
  try{res=await fetch(base+"/functions/v1/arcade-verify-replay",{method:"POST",headers:{apikey:conf.publishableKey,Authorization:"Bearer "+state.session.access_token,"Content-Type":"application/json"},body,signal:controller.signal,cache:"no-store"});}

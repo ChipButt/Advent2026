@@ -3,7 +3,7 @@ import {createServer} from 'node:http';
 import {readFile,stat} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {chromium} from 'playwright';
-import {verifySkiReplay} from '../../supabase/functions/_shared/arcade-ski-replay.mjs';
+import {verifySkiReplay,CONTROL_ALPHABET as SKI_ALPHABET} from '../../supabase/functions/_shared/arcade-ski-endurance-replay.mjs';
 import {verifyTwoGames,CHIMNEY,STACK} from '../../supabase/functions/_shared/arcade-two-replay.mjs';
 import {verifyStackEndurance,ALPHABET} from '../../supabase/functions/_shared/arcade-stack-replay-v2.mjs';
 import {verifyBlockReplay} from '../../supabase/functions/_shared/arcade-block-replay.mjs';
@@ -11,7 +11,7 @@ import {verifySnowReplay} from '../../supabase/functions/_shared/arcade-snow-rep
 const root=process.cwd(),mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
 const rates={"snowy-crossing":80,"santa-invaders":350,"christmas-dash":2500,"tiny-ski-run":250,"chimney-drop-in":3000,"present-stack":10,"block-breaker":600,"snow-shoveller":1500};
 const games={
- 'tiny-ski-run':{version:'ski-replay-v1',seed:0,max:9600,hz:60,verify:verifySkiReplay,start:'#startButton',score:'#finalScore',axis:'analogX'},
+ 'tiny-ski-run':{version:'ski-endurance-replay-v2',seed:0,max:432000,hz:60,verify:verifySkiReplay,start:'#startButton',score:'#finalScore',axis:'analogX'},
  'chimney-drop-in':{version:CHIMNEY,seed:0,max:7200,hz:60,verify:(seed,t,e)=>verifyTwoGames(CHIMNEY,seed,t,e),start:'#primaryButton',score:'#score',axis:'horizontal'},
  'present-stack':{version:STACK,rules:'endurance-v2',seed:0,max:432000,hz:60,verify:verifyStackEndurance,start:'#start',score:'#finalScore',axis:'horizontal',action:'[data-hold=jump]'},
  'block-breaker':{version:'block-breaker-replay-v1',seed:7,max:21600,hz:60,verify:verifyBlockReplay,start:'#startGameButton',score:'#resultScore',axis:'horizontal',action:'#eaLaunchBall'},
@@ -31,7 +31,7 @@ const pad=f.locator('#eaUnifiedJoystick');await pad.waitFor();assert.equal(await
  if(g.action){const action=f.locator(g.action),ab=await action.boundingBox();assert.ok(ab&&ab.width>=54&&ab.height>=54&&ab.x>b.x+b.width);assert.equal(await action.evaluate(el=>{const r=el.getBoundingClientRect();return el.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))}),true);await driver.send('Input.dispatchTouchEvent',{type:'touchStart',touchPoints:[{x:ab.x+ab.width/2,y:ab.y+ab.height/2}]});await p.clock.runFor(80);await driver.send('Input.dispatchTouchEvent',{type:'touchEnd',touchPoints:[]});}
  await steer(-35,0,300);await steer(35,0,300);if(g.axis==='analog2'){await steer(0,-35,220);await steer(0,35,220)}
  for(let i=0;i<(id==='block-breaker'?74:40)&&!await p.evaluate(()=>window.received.length);i++)await p.clock.runFor(5000);
- await p.waitForFunction(()=>window.received.length===1,null,{timeout:30000});const m=await p.evaluate(()=>window.received[0]);const a=id==='present-stack'?Array.from({length:m.trace.ticks},(_,t)=>[t,t%2?ALPHABET.indexOf(m.trace.controls[t>>1])&7:ALPHABET.indexOf(m.trace.controls[t>>1])>>3]):m.trace.actions;assert.ok(a.length>1,JSON.stringify(a));
+ await p.waitForFunction(()=>window.received.length===1,null,{timeout:30000});const m=await p.evaluate(()=>window.received[0]);const a=id==='tiny-ski-run'?Array.from({length:m.trace.ticks},(_,t)=>[t,SKI_ALPHABET.indexOf(m.trace.controls[t*2])*64+SKI_ALPHABET.indexOf(m.trace.controls[t*2+1])-1000]):id==='present-stack'?Array.from({length:m.trace.ticks},(_,t)=>[t,t%2?ALPHABET.indexOf(m.trace.controls[t>>1])&7:ALPHABET.indexOf(m.trace.controls[t>>1])>>3]):m.trace.actions;assert.ok(a.length>1,JSON.stringify(a));
  if(id==='tiny-ski-run'){assert.ok(a.some(t=>t[1]<0)&&a.some(t=>t[1]>0),JSON.stringify(a));assert.ok(a.some(t=>t[1]===0));}
  if(id==='chimney-drop-in'){assert.ok(a.some(t=>(t[1]&1))&&a.some(t=>(t[1]&2)),JSON.stringify(a));assert.ok(a.some(t=>t[1]===0));}
  if(id==='present-stack'){assert.ok(a.some(t=>(t[1]&1))&&a.some(t=>(t[1]&2))&&a.some(t=>(t[1]&4)),JSON.stringify(a));assert.ok(a.some(t=>t[1]===0));}
