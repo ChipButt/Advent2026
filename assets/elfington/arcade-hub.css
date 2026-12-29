@@ -966,3 +966,7 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 /* Snowball Defence retains the accepted cinematic scenery, using the same
    local arcade typography for the actual cabinet shell, help and receipt. */
 #arcadeGameDialog[data-ea-game=santa-invaders] :is(.arcade-game-head,.arcade-game-head *,.arcade-result-card,.arcade-result-card *,#arcadeControlsGuide,#arcadeControlsGuide *){font-family:"Elfington Pixel",ui-monospace,monospace!important;font-weight:400!important}
+
+/* The Garden Guard cabinet uses the actual new game artwork, not an inherited
+   seasonal icon. Keep the entire composition visible on the cabinet CRT. */
+#arcadeHub .arcade-machine-screen[data-game=santa-invaders] .arcade-garden-art{width:96%!important;height:96%!important;max-width:none!important;max-height:none!important;aspect-ratio:auto!important;object-fit:contain;filter:none!important;transform:none!important}

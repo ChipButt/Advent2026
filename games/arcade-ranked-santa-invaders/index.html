@@ -4,12 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#d8edf5">
-<title>Snowball Defence · GameBox</title>
+<title>Garden Guard · GameBox</title>
 <link id="elfFrostTheme" rel="stylesheet" href="../../assets/elflympics-ui/frost-w4.css?v=7">
 <link rel="stylesheet" href="../santa-invaders/style.css?v=event5-responsive-6">
-<style>.hud>a,#menuButton,.homeLink{visibility:hidden!important}</style><link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=9-all-season-hud"><script defer src="../shared/arcade-ranked-ui.js?v=2"></script><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=unified1"><script defer src="../shared/arcade-gesture-coach.js?v=unified1"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="ranked-cabinet.css?v=2"></head>
+<style>.hud>a,#menuButton,.homeLink{visibility:hidden!important}</style><link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=9-all-season-hud"><script defer src="../shared/arcade-ranked-ui.js?v=2"></script><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=unified1"><script defer src="../shared/arcade-gesture-coach.js?v=unified1"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="ranked-cabinet.css?v=3"></head>
 <body class="elf-frost-ui">
-<main class="arcade" aria-label="Snowball Defence Arcade game">
+<main class="arcade" aria-label="Garden Guard Arcade game">
   <div class="gameFrame">
     <header class="hud">
       <a class="iconButton" href="../" aria-label="Back to GameBox"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/home.png" alt=""></a>
@@ -20,14 +20,14 @@
     </header>
 
     <section class="playfield" aria-label="Arcade playfield">
-      <canvas id="game" width="360" height="568" aria-label="Move the snowman defender left and right. Fire snowballs at approaching winter creatures."></canvas>
+      <canvas id="game" width="360" height="568" aria-label="Move the fox ranger left and right. Launch acorns at approaching garden pests."></canvas>
       <div class="waveBanner" id="waveBanner" aria-live="polite"></div>
       <p id="assetStatus" class="assetStatus" aria-live="polite">Loading game sprites…</p>
     </section>
 
     <nav class="controls" aria-label="Game controls">
       <button type="button" class="control move" id="moveLeft" aria-label="Move left"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/arrowLeft.png" alt=""></button>
-      <button type="button" class="control fire" id="fire" aria-label="Fire snowballs"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/target.png" alt=""><span>FIRE</span></button>
+      <button type="button" class="control fire" id="fire" aria-label="Launch acorns"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/target.png" alt=""><span>FIRE</span></button>
       <button type="button" class="control move" id="moveRight" aria-label="Move right"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/arrowLeft.png" alt=""></button>
     </nav>
 
@@ -35,13 +35,13 @@
       <section class="menuCard">
         <div class="heroScene" aria-hidden="true"><canvas id="heroCanvas" width="312" height="112"></canvas></div>
         <p class="eyebrow">ELFINGTON ARCADE</p>
-        <h1 id="overlayTitle">SNOWBALL <em>DEFENCE</em></h1>
-        <p id="overlayText" class="tagline">Defend the ice line against growing waves. Keep playing until your lives run out.</p>
+        <h1 id="overlayTitle">GARDEN <em>GUARD</em></h1>
+        <p id="overlayText" class="tagline">Protect the garden line against increasing waves. Lose three lives or let a pest reach the gate and the run ends.</p>
         <div class="resultStrip" id="resultStrip" hidden><div>YOUR SCORE<strong id="endScore">0</strong></div><div>BEST<strong id="endBest">0</strong></div></div>
         <button type="button" id="primaryButton" class="kenneyButton primary" disabled>LOADING GAME…</button>
         <button type="button" id="secondaryButton" class="kenneyButton secondary">HOW TO PLAY</button>
         <button type="button" id="soundButton" class="kenneyButton secondary soundButton">SOUND ON</button>
-        <p id="controlsHint" class="controlHint">← → / A D to move · SPACE to throw<br>On phones: hold the arrows and FIRE</p>
+        <p id="controlsHint" class="controlHint">← → / A D to move · SPACE to fire<br>On phones: hold the arrows and FIRE</p>
         <a href="../" class="homeLink">← GAMEBOX</a>
       </section>
     </div>
