@@ -21,11 +21,21 @@ try{for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(
  try{for(const [id,d] of Object.entries(games)){
   const page=await browser.newPage({viewport:{width:390,height:745},isMobile:true,hasTouch:true});page.setDefaultTimeout(60000);const errors=[];page.on('pageerror',e=>errors.push(String(e)));
   await page.route('https://cdn.jsdelivr.net/npm/three@0.166.1/**',async route=>{const rel=new URL(route.request().url()).pathname.split('/three@0.166.1/')[1],f=resolve(root,'node_modules/three',rel);if(!f.startsWith(resolve(root,'node_modules/three')+sep))return route.abort();try{await route.fulfill({body:await readFile(f),contentType:'text/javascript',headers:{'Access-Control-Allow-Origin':'*'}});}catch{await route.abort();}});
-  await page.clock.install();await page.goto(base+'/fixture?game='+id);const f=page.frameLocator('iframe');await f.locator(d.start).click();const bb=await f.locator(d.canvas).boundingBox();assert.ok(bb);
+  await page.clock.install();await page.goto(base+'/fixture?game='+id);const f=page.frameLocator('iframe');
+  const hitBox=async loc=>{const hit=await loc.evaluate(e=>{const r=e.getBoundingClientRect();return !e.disabled&&e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))});assert.equal(hit,true,'Native control obstructed');const b=await loc.boundingBox();assert.ok(b);return b;};
   if(id==='christmas-dash'){
+   // Load all actual models before starting, then freeze the test clock.
+   // Real pointer events use measured coordinates, never synthetic input or
+   // an actionability wait that advances the game through its natural crash.
+   const start=f.locator(d.start+':not(:disabled)');await start.waitFor({state:'visible'});
+   await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+500));
+   const sb=await hitBox(start);await page.touchscreen.tap(sb.x+sb.width/2,sb.y+sb.height/2);await page.clock.runFor(64);
+   assert.equal(await f.locator('#overOverlay.shown').count(),0);const bb=await f.locator(d.canvas).boundingBox();assert.ok(bb);
    await page.mouse.move(bb.x+bb.width*.75,bb.y+bb.height*.6);await page.mouse.down();await page.mouse.move(bb.x+bb.width*.25,bb.y+bb.height*.6,{steps:6});await page.mouse.up();
-   await page.clock.runFor(250);await f.locator('[data-action="jump"]').click();await page.clock.runFor(800);await f.locator('[data-action="slide"]').click();
+   await page.clock.runFor(250);const j=await hitBox(f.locator('[data-action="jump"]'));await page.touchscreen.tap(j.x+j.width/2,j.y+j.height/2);
+   await page.clock.runFor(800);const dck=await hitBox(f.locator('[data-action="slide"]'));await page.mouse.move(dck.x+dck.width/2,dck.y+dck.height/2);await page.mouse.down();await page.clock.runFor(50);await page.mouse.up();await page.clock.runFor(50);
   }else{
+   await f.locator(d.start).click();const bb=await f.locator(d.canvas).boundingBox();assert.ok(bb);
    // Installed fake clock runs with wall time until explicitly paused. Freeze
    // between real inputs so an actionability wait cannot race a genuine death.
    await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+500));
@@ -41,9 +51,8 @@ try{for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(
   }
   for(let i=0;i<20&&!await page.evaluate(()=>window.received.length);i++)await page.clock.runFor(5000);
   await page.waitForFunction(()=>window.received.length===1);const m=await page.evaluate(()=>window.received[0]);assert.equal(m.type,'elf-arcade-replay');assert.equal(m.game,id);assert.equal(m.trace.controls.length,m.trace.ticks);assert.ok(!('actions' in m.trace));
-  if(id==='christmas-dash'){const ops=[...m.trace.controls].flatMap(decodeDashControls);assert.ok(ops.includes('left')&&ops.includes('jump'));}else assert.ok([...m.trace.controls].filter(c=>c==='D').length>1);
+  if(id==='christmas-dash'){const ops=[...m.trace.controls].flatMap(decodeDashControls);assert.ok(ops.includes('left')&&ops.includes('jump')&&ops.includes('duckDown')&&ops.includes('duckUp'));}else assert.ok([...m.trace.controls].filter(c=>c==='D').length>1);
   const v=d.verify(d.seed,m.trace,200000);assert.equal(v.terminal,'crash');assert.equal(v.score,Number((await f.locator(d.final).textContent()).replace(/[^0-9]/g,'')));assert.deepEqual(errors,[]);
   console.log(name,id,'actual V2 native inputs and replay verified',v);await page.close();
  }}finally{await browser.close()}
 }}finally{server.close()}
-
