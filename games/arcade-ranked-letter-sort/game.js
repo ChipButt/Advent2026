@@ -467,5 +467,6 @@
   post({type:'elf-arcade-ready'});
 
 /* Authoritative ranked guide pause: freeze visual timer and accept server elapsed on resume. */
-var eaHelpPaused=false;window.elfArcadeHelpPause=(on,receipt)=>{if(on){if(pending||!initialized)return false;eaHelpPaused=true;setBusy(true);return true;}if(eaHelpPaused){if(receipt?.state){seq=Number(receipt.seq)||seq;applyState(receipt.state,receipt.server_now,null);}eaHelpPaused=false;setBusy(false);}return true;};
+var eaHelpPaused=false;window.elfArcadeActionAudioEnabled=()=>!!(initialized&&state.screen==='game'&&!eaHelpPaused&&(window.ElfRaceAudio?.enabled!==false));
+window.elfArcadeHelpPause=(on,receipt)=>{if(on){if(pending||!initialized)return false;eaHelpPaused=true;setBusy(true);return true;}if(eaHelpPaused){if(receipt?.state){seq=Number(receipt.seq)||seq;applyState(receipt.state,receipt.server_now,null);}eaHelpPaused=false;setBusy(false);}return true;};
 })();

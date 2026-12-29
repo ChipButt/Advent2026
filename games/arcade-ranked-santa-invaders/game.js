@@ -674,6 +674,6 @@ function frame(now){
 requestAnimationFrame(frame);parent.postMessage({type:'elf-arcade-ready',game:'santa-invaders'},'*');
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
-let eaHelpOwned=false;
+let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!(soundOn&&started&&!submitted&&activeState());
 window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=activeState();if(eaHelpOwned){mask=0;pendingX=-1;pendingFireTap=false;pendingPhysicalFirePress=false;drag=null;pause();accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;resume();accumulator=0;}return true;};
 })();

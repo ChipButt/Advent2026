@@ -12,3 +12,13 @@ html[data-ea-press-ui] :is(button,[role=button],input[type=button],input[type=su
  html[data-ea-press-ui][data-ea-unified-controls=true] [data-ea-action-control=true]:is([data-ea-action-pressed=true],[data-ea-game-held=true]){translate:none!important;box-shadow:none!important;filter:none!important}
  html[data-ea-press-ui=santa-invaders] :is(#moveLeft,#moveRight,#fire)[data-ea-deck-button]:is([data-ea-action-pressed=true],[data-ea-game-held=true]){translate:none!important;box-shadow:none!important;filter:none!important}
 }
+
+/* No eased travel on a physical input. The painted cap hits its stop as soon
+   as the down edge arrives, and returns on the next eligible paint. */
+html[data-ea-press-ui][data-ea-press-ui][data-ea-press-ui] body :is(button,[role=button],input[type=button],input[type=submit],input[type=reset]){
+ transition:none!important;
+}
+html[data-ea-press-ui][data-ea-press-ui][data-ea-press-ui] body :is([data-ea-deck-button],[data-ea-action-control=true])::before,
+html[data-ea-press-ui][data-ea-press-ui][data-ea-press-ui] body :is([data-ea-deck-button],[data-ea-action-control=true]) :is(.ea-button-symbol,.controlLabel,.control-icon){
+ transition:none!important;
+}

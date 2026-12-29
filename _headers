@@ -25,3 +25,6 @@
   Access-Control-Allow-Origin: *
 /games/arcade-ranked-workshop-watch/*
   Access-Control-Allow-Origin: *
+
+/games/shared/arcade-action-audio/*
+  Access-Control-Allow-Origin: *

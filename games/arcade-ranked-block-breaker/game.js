@@ -838,5 +838,6 @@ Promise.all([loadAssets(),document.fonts.load('16px "Elfington Pixel"').catch(()
 parent.postMessage({type:'elf-arcade-ready',game:'block-breaker'},'*');
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
-var eaHelpPaused=false;window.elfArcadeHelpPause=on=>{eaHelpPaused=!!on;mask=0;pendingX=-1;pendingLaunch=0;pointerId=null;lastPointerX=null;accumulator=0;lastTime=performance.now();return true;};
+var eaHelpPaused=false;window.elfArcadeActionAudioEnabled=()=>!!(sound&&started&&!submitted&&!paused&&!eaHelpPaused);
+window.elfArcadeHelpPause=on=>{eaHelpPaused=!!on;mask=0;pendingX=-1;pendingLaunch=0;pointerId=null;lastPointerX=null;accumulator=0;lastTime=performance.now();return true;};
 })();

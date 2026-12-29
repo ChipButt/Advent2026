@@ -83,7 +83,7 @@ canvas{display:block;grid-row:1;width:100%;height:100%;min-height:0;min-width:0;
 
 
 </style>
-<style>#game{object-fit:contain;background:#dbeef4}#hud>a,#pause{visibility:hidden!important}#again,#overOverlay a{display:none!important}</style><link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=9-all-season-hud-press1"><script defer src="../shared/arcade-ranked-ui.js?v=2"></script><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=unified1-press1"><script defer src="../shared/arcade-gesture-coach.js?v=unified1"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="ranked-cabinet.css?v=1"><link rel="stylesheet" href="../shared/arcade-action-press.css?v=1"><script defer src="../shared/arcade-action-press.js?v=1"></script></head>
+<style>#game{object-fit:contain;background:#dbeef4}#hud>a,#pause{visibility:hidden!important}#again,#overOverlay a{display:none!important}</style><link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=9-all-season-hud-press1"><script defer src="../shared/arcade-ranked-ui.js?v=2"></script><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=unified1-press1"><script defer src="../shared/arcade-gesture-coach.js?v=unified1-audio1"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="ranked-cabinet.css?v=1"><link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1"><script defer src="../shared/arcade-action-press.js?v=3-fast-audio1"></script></head>
 <body>
 <main id="shell" aria-label="Snowy Crossing">
 <canvas id="game" width="224" height="448" role="img" aria-label="Snowy Crossing game world. Hop left, right or forward. Stay ahead of the snowstorm."></canvas>
@@ -673,7 +673,8 @@ loadAll();requestAnimationFrame(loop);
 parent.postMessage({type:'elf-arcade-ready',game:'snowy-crossing'},'*');
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
-var eaHelpPaused=false;window.elfArcadeHelpPause=on=>{eaHelpPaused=!!on;queued=null;down=null;acc=0;prev=performance.now();return true;};
+var eaHelpPaused=false;window.elfArcadeActionAudioEnabled=()=>!!(sound&&started&&!submitted&&!eaHelpPaused&&mode==='playing');
+window.elfArcadeHelpPause=on=>{eaHelpPaused=!!on;queued=null;down=null;acc=0;prev=performance.now();return true;};
 })();
 </script>
 </body>

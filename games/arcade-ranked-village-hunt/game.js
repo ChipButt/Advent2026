@@ -1437,7 +1437,7 @@ function joyMove(e){
  const r=$('joystick').getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;
  const len=Math.hypot(dx,dy),range=Math.max(30,r.width*.32),dead=7;const strength=Math.min(1,Math.max(0,(len-dead)/(range-dead)));
  joyX=len?dx/len*strength:0;joyY=len?-dy/len*strength:0;
- $('knob').style.transform='translate('+joyX*range+'px,'+-joyY*range+'px)';
+ $('knob').style.transform='translate('+joyX*range+'px,'+-joyY*range+'px)';window.elfArcadeActionDetent?.(strength>0?'analog':null,joyX,joyY,e.isTrusted);
 }
 $('joystick').addEventListener('pointerdown',e=>{
  if(joyPointer!==null)return;joyPointer=e.pointerId;e.currentTarget.dataset.eaJoyHeld='true';e.currentTarget.setPointerCapture(e.pointerId);joyMove(e);e.preventDefault();
@@ -1445,7 +1445,7 @@ $('joystick').addEventListener('pointerdown',e=>{
 $('joystick').addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)joyMove(e);});
 function releaseJoy(e){
  if(e.pointerId!==joyPointer)return;
- joyPointer=null;delete $('joystick').dataset.eaJoyHeld;joyX=joyY=0;$('knob').style.transform='translate(0,0)';
+ joyPointer=null;delete $('joystick').dataset.eaJoyHeld;joyX=joyY=0;$('knob').style.transform='translate(0,0)';window.elfArcadeActionDetent?.(null,0,0,e.isTrusted&&e.type==='pointerup');
 }
 $('joystick').addEventListener('pointerup',releaseJoy);
 $('joystick').addEventListener('pointercancel',releaseJoy);
@@ -1668,5 +1668,6 @@ async function boot(){
 }
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
-let eaHelpOwned=false;window.elfArcadeHelpPause=(on,receipt,details)=>{if(on){if(eaHelpOwned)return true;if(!['running','paused','menu','over'].includes(state.mode))return false;const focusPause=state.mode==='paused'&&eaFocusLossAt>0&&performance.now()-eaFocusLossAt<5000&&details?.previouslyFocused;eaHelpOwned=state.mode==='running'||!!focusPause;if(eaHelpOwned&&state.mode==='running'){keys.clear();joyX=joyY=0;joyPointer=null;lookPointer=null;clearSprintInput();pause();}return true;}if(eaHelpOwned){eaHelpOwned=false;resume();}return true;};
+let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!(state.mode==='running'&&(window.ElfRaceAudio?.enabled!==false));
+window.elfArcadeHelpPause=(on,receipt,details)=>{if(on){if(eaHelpOwned)return true;if(!['running','paused','menu','over'].includes(state.mode))return false;const focusPause=state.mode==='paused'&&eaFocusLossAt>0&&performance.now()-eaFocusLossAt<5000&&details?.previouslyFocused;eaHelpOwned=state.mode==='running'||!!focusPause;if(eaHelpOwned&&state.mode==='running'){keys.clear();joyX=joyY=0;joyPointer=null;lookPointer=null;clearSprintInput();pause();}return true;}if(eaHelpOwned){eaHelpOwned=false;resume();}return true;};
 boot();

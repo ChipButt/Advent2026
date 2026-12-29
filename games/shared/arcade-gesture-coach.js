@@ -29,15 +29,15 @@ if(coarse){
   let pointer=null,direction=null,timer=null;
   const send=(d,x=0,y=0)=>window.elfArcadeJoystickInput?.(d,x,y);
   window.elfArcadeJoystickActive=()=>pointer!==null;
-  const change=d=>{if(direction===d)return;direction=d;if(timer){clearInterval(timer);timer=null}send(d);if(repeat&&d)timer=setInterval(()=>send(direction),repeat)};
+  const change=(d,trusted=false)=>{if(direction===d)return;direction=d;window.elfArcadeActionDetent?.(d,0,0,trusted);if(timer){clearInterval(timer);timer=null}send(d);if(repeat&&d)timer=setInterval(()=>send(direction),repeat)};
   function update(e){const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,range=r.width*.28;
    let dx=x,dy=axis==="three"?Math.min(0,y):axis==="analog2"?y:0;
    if(axis==="three"&&Math.abs(dx)>Math.abs(dy)){dy=0}else if(axis==="three"&&dy<0){dx=0}
    const length=Math.hypot(dx,dy),factor=length>range?range/length:1;dx*=factor;dy*=factor;
    pad.style.setProperty("--joy-x",dx+"px");pad.style.setProperty("--joy-y",dy+"px");
-   const dead=Math.max(9,r.width*.095);if(axis==="analog2"||axis==="analogX"){const mag=length<=dead?0:Math.min(1,(length-dead)/(range-dead));const ax=length?x/length*mag:0,ay=axis==="analog2"&&length?y/length*mag:0;direction=mag?"analog":null;send(direction,ax,ay);}else change(length<dead?null:axis==="three"&&dy<0?"up":dx<0?"left":"right");
+   const dead=Math.max(9,r.width*.095);if(axis==="analog2"||axis==="analogX"){const mag=length<=dead?0:Math.min(1,(length-dead)/(range-dead));const ax=length?x/length*mag:0,ay=axis==="analog2"&&length?y/length*mag:0;direction=mag?"analog":null;window.elfArcadeActionDetent?.(direction,ax,ay,e.isTrusted);send(direction,ax,ay);}else change(length<dead?null:axis==="three"&&dy<0?"up":dx<0?"left":"right",e.isTrusted);
   }
-  function release(e){if(e&&e.pointerId!==pointer)return;pointer=null;pad.removeAttribute("data-held");pad.style.setProperty("--joy-x","0px");pad.style.setProperty("--joy-y","0px");change(null)}
+  function release(e){if(e&&e.pointerId!==pointer)return;pointer=null;pad.removeAttribute("data-held");pad.style.setProperty("--joy-x","0px");pad.style.setProperty("--joy-y","0px");change(null,!!(e?.isTrusted&&e.type==="pointerup"))}
   pad.addEventListener("pointerdown",e=>{if(pointer!==null||e.button!==0)return;e.preventDefault();e.stopPropagation();pointer=e.pointerId;pad.dataset.held="true";try{pad.setPointerCapture(pointer)}catch(_){}update(e)});
   pad.addEventListener("pointermove",e=>{if(e.pointerId===pointer){e.preventDefault();update(e)}});
   for(const evt of ["pointerup","pointercancel","lostpointercapture"])pad.addEventListener(evt,release);

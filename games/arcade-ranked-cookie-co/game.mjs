@@ -274,5 +274,6 @@ import {createCookieFX} from '../north-pole-pizzeria/cookie-fx.mjs?v=1';
  parent.postMessage({type:'elf-arcade-ready'},'*');
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
-let eaHelpOwned=false;window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(running&&!done&&menuPausedAt===null);if(eaHelpOwned){if(stroke)endStroke({pointerId:stroke.id});pressedBake=null;menuPausedAt=performance.now();}return true;}if(eaHelpOwned){eaHelpOwned=false;releaseMenuClock();}return true;};
+let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!(!audio.muted()&&running&&!done&&menuPausedAt===null);
+window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(running&&!done&&menuPausedAt===null);if(eaHelpOwned){if(stroke)endStroke({pointerId:stroke.id});pressedBake=null;menuPausedAt=performance.now();}return true;}if(eaHelpOwned){eaHelpOwned=false;releaseMenuClock();}return true;};
 })();

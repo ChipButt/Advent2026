@@ -1248,5 +1248,6 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
 });
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
-let eaHelpOwned=false;window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(!paused&&!gameEnded&&!startOverlay.classList.contains('show'));if(eaHelpOwned){openPause();accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;closePauseSheet();accumulator=0;}return true;};
+let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!(soundOn&&started&&!paused&&!gameEnded);
+window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(!paused&&!gameEnded&&!startOverlay.classList.contains('show'));if(eaHelpOwned){openPause();accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;closePauseSheet();accumulator=0;}return true;};
 })();
