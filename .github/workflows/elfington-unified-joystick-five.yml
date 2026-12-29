@@ -94,6 +94,7 @@ jobs:
       - run: node tests/arcade/bubble-cabinet-layout.mjs
       - run: node tests/arcade/defence-cabinet-layout.mjs
       - run: node tests/arcade/invaders-fair-native.mjs
+      - run: node tests/arcade/garden-guard-v4-native.mjs
       - run: node tests/arcade/crossing-cabinet-layout.mjs
       - run: node tests/arcade/letter-cabinet-layout.mjs
       - run: node tests/arcade/final-cabinet-layout.mjs
@@ -135,6 +136,8 @@ jobs:
       - run: node tests/arcade/word-salad-tap-probe-sql.mjs
       - run: node tests/arcade/invaders-fair-proof.mjs
       - run: node tests/arcade/invaders-fair-sql.mjs
+      - run: node tests/arcade/garden-guard-v4-proof.mjs
+      - run: node tests/arcade/garden-guard-v4-sql.mjs
       - run: node tests/arcade/parcel-stack-endurance.mjs
       - run: node tests/arcade/parcel-line-crush.mjs
       - run: node tests/arcade/parcel-line-presentation.mjs

@@ -14,12 +14,13 @@ import {verifyCrossingEnduranceReplay,VERSION as CROSSING_ENDURANCE} from '../_s
 import {verifyBlockReplay as verifyBlockEndurance,VERSION as BLOCK_ENDURANCE} from '../_shared/arcade-block-endurance-replay.mjs';
 import {verifyInvadersReplay as verifyInvadersEndurance,VERSION as INVADERS_ENDURANCE} from '../_shared/arcade-invaders-endurance-replay.mjs';
 import {verifyInvadersReplay as verifyInvadersFair,VERSION as INVADERS_FAIR} from '../_shared/arcade-invaders-fair-replay.mjs';
+import {verifyInvadersReplay as verifyGardenGuard,VERSION as GARDEN_GUARD} from '../_shared/arcade-garden-guard-replay.mjs';
 import {verifyChimneyEndurance,VERSION as CHIMNEY_ENDURANCE} from '../_shared/arcade-chimney-endurance-replay.mjs';
 import {verifyBubbleReplay as verifyBubbleEndurance,VERSION as BUBBLE_ENDURANCE} from '../_shared/arcade-bubble-endurance-replay.mjs';
 import {verifySortingReplay as verifySortingEndurance,VERSION as SORTING_ENDURANCE} from '../_shared/arcade-sorting-endurance-replay.mjs';
 import {verifyVillageEnduranceReplay,VERSION as VILLAGE_ENDURANCE,MAX_TICKS as VILLAGE_ENDURANCE_MAX} from '../_shared/arcade-village-endurance-replay.mjs';
 import {verifyWorkshopEnduranceReplay,VERSION as WORKSHOP_ENDURANCE,MAX_TICKS as WORKSHOP_ENDURANCE_MAX,MAX_ACTIONS as WORKSHOP_ACTIONS_MAX} from '../_shared/arcade-workshop-endurance-replay.mjs';
-const CONTINUOUS_V2=new Map([[DASH_ENDURANCE,verifyDashEnduranceReplay],[CROSSING_ENDURANCE,verifyCrossingEnduranceReplay],[BLOCK_ENDURANCE,verifyBlockEndurance],[INVADERS_ENDURANCE,verifyInvadersEndurance],[INVADERS_FAIR,verifyInvadersFair],[CHIMNEY_ENDURANCE,verifyChimneyEndurance],[BUBBLE_ENDURANCE,verifyBubbleEndurance],[SORTING_ENDURANCE,verifySortingEndurance],[VILLAGE_ENDURANCE,verifyVillageEnduranceReplay],[WORKSHOP_ENDURANCE,verifyWorkshopEnduranceReplay]]);
+const CONTINUOUS_V2=new Map([[DASH_ENDURANCE,verifyDashEnduranceReplay],[CROSSING_ENDURANCE,verifyCrossingEnduranceReplay],[BLOCK_ENDURANCE,verifyBlockEndurance],[INVADERS_ENDURANCE,verifyInvadersEndurance],[INVADERS_FAIR,verifyInvadersFair],[GARDEN_GUARD,verifyGardenGuard],[CHIMNEY_ENDURANCE,verifyChimneyEndurance],[BUBBLE_ENDURANCE,verifyBubbleEndurance],[SORTING_ENDURANCE,verifySortingEndurance],[VILLAGE_ENDURANCE,verifyVillageEnduranceReplay],[WORKSHOP_ENDURANCE,verifyWorkshopEnduranceReplay]]);
 
 import {verifyBlockReplay as verifyLegacyBlockReplay} from '../_shared/arcade-block-replay-legacy.mjs';
 import {verifyBlockReplay,VERSION as BLOCK} from '../_shared/arcade-block-replay.mjs';

@@ -41,7 +41,11 @@ ctx.imageSmoothingEnabled=false;
 const managed=false;
 const MAX_RANKED_TICKS=432000,CONTROL_ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 let challenge=null,started=false,submitted=false,tick=0,accumulator=0,actions=[],controls='',rankedScore=null,rankingExpired=false,mask=0,lastMask=0,pendingX=-1,seedState=1;
-const fairSteering=()=>challenge?.version==='invaders-replay-v3';
+const gardenIngress=()=>challenge?.version==='invaders-replay-v4';
+const fairSteering=()=>gardenIngress()||challenge?.version==='invaders-replay-v3';
+const GRASS_LEFT=33,GRASS_RIGHT=327,ARCH_X=168,ARCH_Y=35,INGRESS_WAY_Y=88,BUTTERFLY_Y=86;
+const movingState=()=>game.state==='playing'||(gardenIngress()&&game.state==='ingress');
+const activeState=()=>movingState()||game.state==='between';
 const endurance=()=>fairSteering()||challenge?.version==='invaders-replay-v2',scoreForRank=()=>rankingExpired?rankedScore:game.score;
 function randomGame(){seedState=(Math.imul(seedState,1664525)+1013904223)>>>0;return seedState/4294967296;}
 const gameRand=(a,b)=>a+randomGame()*(b-a);
@@ -105,12 +109,17 @@ function sprite(key,col,row,x,y,dim=128,alpha=1){
 }
 function drawIceLine(g){
  const y=ICE_LINE_Y;
- // The actual loss boundary: bright golden garden threshold with stone posts.
- g.fillStyle="#142f28";g.fillRect(0,y-2,W,11);
- g.fillStyle="#b28b49";g.fillRect(0,y, W,2);
- g.fillStyle="#edd18a";g.fillRect(0,y+2,W,2);
- for(let x=0;x<W;x+=24){g.fillStyle="#6d542f";g.fillRect(x,y+4,12,3);g.fillStyle="#f5d991";g.fillRect(x+3,y+1,8,2)}
- g.fillStyle="#ffe5a0";g.font='8px "Elfington Pixel",monospace';g.textAlign="center";g.fillText("GARDEN LINE",W/2,y+18);
+ // Low mossy stepping-stone path through the garden. Its upper edge is the
+ // exact loss boundary; irregular stone shapes belong to the scenery.
+ g.fillStyle="#374b2c";g.fillRect(26,y,308,8);
+ for(let x=26,n=0;x<334;n++){
+   const width=[17,13,21,15,19,14][n%6],end=Math.min(334,x+width),h=5+n%3;
+   g.fillStyle=["#84775b","#8b8160","#766d54","#9b8c68"][n%4];g.fillRect(x+1,y+1,end-x-2,h);
+   g.fillStyle="#afa180";g.fillRect(x+3,y+1,Math.max(2,end-x-6),1);
+   g.fillStyle="#565843";g.fillRect(x+2,y+h,end-x-4,1);
+   if(n%3===0){g.fillStyle="#60843f";g.fillRect(x+1,y+3,3,2)}
+   x=end;
+ }
 }
 const THEMES=[{name:"ORCHARD GATE",shade:"rgba(15,31,19,0.04)"},{name:"FERN HOLLOW",shade:"rgba(12,43,35,0.13)"},{name:"GOLDEN GLADE",shade:"rgba(151,100,14,0.11)"},{name:"DEEP GARDEN",shade:"rgba(10,26,41,0.19)"}];
 function themeFor(wave){return THEMES[Math.floor((wave-1)/3)%THEMES.length]}
@@ -169,7 +178,7 @@ function spawnWave(){
   game.rules=difficultyFor(game.wave);
   const formation=formationFor(game.wave);
   game.formationName=formation.name;
-  game.gridY=70;game.direction=1;
+  game.gridY=gardenIngress()?110:70;game.direction=1;
   // Centre the occupied columns, not the unused cells at the edges, so a
   // small bauble or candy cane appears centred instead of to one side.
   const used=[];
@@ -187,13 +196,20 @@ function spawnWave(){
       if(formation.rows[row][col]!=="X")continue;
       const armoured=game.wave>=3&&(row*3+col+game.wave)%Math.max(2,6-Math.floor(game.wave/3))===0;
       game.invaders.push({type:armoured?"devil":types[(row+game.wave-1)%types.length],
-        row,col,alive:true,armoured,hp:armoured?2:1,points:Math.max(10,40-row*5),variant:(row+col)%6});
+        row,col,alive:true,armoured,hp:armoured?2:1,points:Math.max(10,40-row*5),variant:(row+col)%6,ingressIndex:game.invaders.length});
     }
   }
   game.startCount=game.invaders.length;
+  game.ingress=0;game.ingressTotal=(game.startCount-1)*.045+.90;
   makeForts();hud();
 }
-function xy(e){return{x:game.gridX+e.col*STEP_X,y:game.gridY+e.row*STEP_Y}}
+function smoothstep(t){t=clamp(t,0,1);return t*t*(3-2*t)}
+function xy(e){
+ const x=game.gridX+e.col*STEP_X,y=game.gridY+e.row*STEP_Y;
+ if(!gardenIngress()||!(game.state==="ingress"||game.state==="paused"&&game.returnTo==="ingress"))return{x,y};
+ const t=clamp((game.ingress-e.ingressIndex*.045)/.90,0,1);
+ return t<.35?{x:ARCH_X,y:ARCH_Y+(INGRESS_WAY_Y-ARCH_Y)*smoothstep(t/.35)}:{x:ARCH_X+(x-ARCH_X)*smoothstep((t-.35)/.65),y:INGRESS_WAY_Y+(y-INGRESS_WAY_Y)*smoothstep((t-.35)/.65)};
+}
 function overlap(ax,ay,aw,ah,bx,by,bw,bh){
   return ax<bx+bw&&ax+aw>bx&&ay<by+bh&&ay+ah>by;
 }
@@ -231,7 +247,7 @@ function openPanel(state){
     ui.primary.textContent="RESUME";ui.primary.disabled=false;ui.secondary.textContent=managed?"HOW TO PLAY":"RESTART RUN";
   }else if(state==="help"){
     ui.title.innerHTML="HOW TO <em>PLAY</em>";
-    ui.text.textContent="Hold the arrows (or A / D) to move and FIRE (or SPACE) to launch acorns. Three lives. Any enemy crossing the garden line ends the run immediately. Stone barriers block shots from both sides and invaders smash them on contact. Fire in bursts; release FIRE to cool. Armoured beetles need two hits. Shoot the bonus butterfly for rapid fire (7s), triple shot (8s) or a shield (12s, one hit).";
+    ui.text.textContent="Hold the arrows (or A / D) to move and FIRE (or SPACE) to launch acorns. Three lives. Any enemy reaching the stone path ends the run immediately. Stone barriers block shots from both sides and invaders smash them on contact. Fire in bursts; release FIRE to cool. Armoured beetles need two hits. Shoot the butterfly while it patrols for rapid fire (7s), triple shot (8s) or a shield (12s, one hit).";
     ui.primary.textContent="GOT IT";ui.primary.disabled=false;
   }else if(state==="over"){
     ui.title.innerHTML="GARDEN <em>OVERRUN</em>";
@@ -248,12 +264,12 @@ function release(){
 function begin(){
   if(!ready)return;game.score=0;game.wave=1;game.lives=3;game.time=0;game.fx=[];
   player.x=W/2;player.hurt=0;player.rapid=0;player.spread=0;player.shield=0;player.heat=0;player.jammed=false;player.fireCooldown=0;
-  game.overReason="";spawnWave();game.state="playing";closePanel();
+  game.overReason="";spawnWave();game.state=gardenIngress()?"ingress":"playing";closePanel();
   showBanner("WAVE 01 · "+game.formationName);
   tone(660,.1,"triangle",.05);
 }
 function pause(){
-  if(game.state!=="playing"&&game.state!=="between")return;
+  if(!activeState())return;
   game.returnTo=game.state;release();openPanel("paused");
 }
 function resume(){game.state=game.returnTo;closePanel()}
@@ -318,31 +334,37 @@ function move(dt){
   if(!held.fire){player.heat=Math.max(0,player.heat-dt*.72);if(player.jammed&&player.heat<=.25)player.jammed=false;}
   game.shake=Math.max(0,game.shake-35*dt);
   game.flash=Math.max(0,game.flash-dt);
-  game.grace=Math.max(0,game.grace-dt);
+  if(!gardenIngress()||game.state==="playing")game.grace=Math.max(0,game.grace-dt);
   if(game.bannerTimer>0){game.bannerTimer-=dt;if(game.bannerTimer<=0)ui.banner.classList.remove("on")}
   for(let i=game.fx.length-1;i>=0;i--){
     const p=game.fx[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=150*dt;p.left-=dt;
     if(p.left<=0)game.fx.splice(i,1);
   }
-  if(game.state==="between"){game.transition-=dt;if(game.transition<=0)game.state="playing";return}
-  if(game.state!=="playing")return;
+  if(game.state==="between"){game.transition-=dt;if(game.transition<=0)game.state=gardenIngress()?"ingress":"playing";return}
+  if(!movingState())return;
   const dir=Number(held.right)-Number(held.left);
   player.x=clamp(player.x+dir*240*dt,25,W-25);
   player.moveAnimation+=dt*(dir?8:5);
+  if(gardenIngress()&&game.state==="ingress"){
+    game.ingress+=dt;
+    if(game.ingress>=game.ingressTotal){game.ingress=game.ingressTotal;game.state="playing";game.grace=game.rules.grace;showBanner("WAVE "+String(game.wave).padStart(2,"0")+" · GO!")}
+    return;
+  }
   if(held.fire)fire();
   const live=game.invaders.filter(e=>e.alive);
   const speed=game.rules.speed*(1+(1-live.length/game.startCount)*.72);
   game.gridX+=game.direction*speed*dt;
   if(live.length){
     const xs=live.map(xy),left=Math.min(...xs.map(p=>p.x)),right=Math.max(...xs.map(p=>p.x+24));
-    if((game.direction>0&&right>W-14)||(game.direction<0&&left<14)){
-      game.gridX+=game.direction>0?W-14-right:14-left;
+    const minX=gardenIngress()?GRASS_LEFT:14,maxX=gardenIngress()?GRASS_RIGHT:W-14;
+    if((game.direction>0&&right>maxX)||(game.direction<0&&left<minX)){
+      game.gridX+=game.direction>0?maxX-right:minX-left;
       game.direction*=-1;game.gridY+=game.rules.drop;
       tone(180,.025,"square",.01);
     }
     shatterOnContact(live);
-    if(xs.some(p=>p.y+INVADER_H>=ICE_LINE_Y)){
-      end("The pests reached the garden line. Protect it next time!");return
+    if(gardenIngress()?live.some(e=>xy(e).y+INVADER_H>=ICE_LINE_Y):xs.some(p=>p.y+INVADER_H>=ICE_LINE_Y)){
+      end("The pests reached the stone path. Protect it next time!");return
     }
   }
   game.fireClock-=dt;
@@ -351,15 +373,25 @@ function move(dt){
   }
   game.specialClock-=dt;
   if(game.specialClock<=0&&!game.special){
-    game.special={x:-35,y:35,vx:gameRand(60,85),kind:["rapid","spread","shield"][(game.wave-1)%3]};
+    const vx=gameRand(60,85),kind=["rapid","spread","shield"][(game.wave-1)%3];
+    game.special=gardenIngress()?{x:180,y:35,vx:(game.wave%2?1:-1)*vx,kind,phase:"entering",age:0}:{x:-35,y:35,vx,kind};
     game.specialClock=gameRand(11,16);
   }
-  if(game.special){game.special.x+=game.special.vx*dt;if(game.special.x>W+42)game.special=null}
+  if(game.special){
+    const b=game.special;
+    if(!gardenIngress()){b.x+=b.vx*dt;if(b.x>W+42)game.special=null}
+    else{b.age+=dt;
+      if(b.phase==="entering"){const f=smoothstep(b.age/.70);b.y=35+(86-35)*f;if(b.age>=.70){b.y=86;b.phase="flying";b.age=0;}}
+      else if(b.phase==="flying"){b.x+=b.vx*dt;if(b.x>313){b.x=313-(b.x-313);b.vx=-Math.abs(b.vx);}else if(b.x<47){b.x=47+(47-b.x);b.vx=Math.abs(b.vx);}if(b.age>=9){b.exitStartX=b.x;b.phase="exiting";b.age=0;}}
+      else{const t=clamp(b.age/.70,0,1);if(t<.65){b.x=b.exitStartX+(180-b.exitStartX)*smoothstep(t/.65);b.y=86;}else{b.x=180;b.y=86+(35-86)*smoothstep((t-.65)/.35);}if(b.age>=.70)game.special=null;}
+
+    }
+  }
   for(let i=game.shots.length-1;i>=0;i--){
     const b=game.shots[i];b.y+=b.vy*dt;b.x+=(b.vx||0)*dt;
     if(b.y<-8||b.x<-8||b.x>W+8){game.shots.splice(i,1);continue}
     let used=false;
-    if(game.special&&hit(b,game.special.x-17,game.special.y-14,34,30)){
+    if(game.special&&(!gardenIngress()||game.special.phase==="flying")&&hit(b,game.special.x-17,game.special.y-14,34,30)){
       particle(game.special.x,game.special.y,"#ffd57a",20);
       const kind=game.special.kind||"rapid";game.special=null;addScore(175);
       if(kind==="spread"){player.spread=8;showBanner("TRIPLE SHOT!");}
@@ -435,8 +467,9 @@ function drawBonus(s){
   const kind=s.kind||"rapid",info=POWER_INFO[kind],x=s.x,y=s.y;
   // A bonus butterfly carries one of three powers.
   const bob=Math.sin(game.time*6)*1.6;
-  sprite("boss",Math.floor(game.time*5)%4,2,x,y,158);
-  const gx=x,gy=y-19+bob;
+  if(gardenIngress())art(ctx,"boss",x,y,38,38-(Math.floor(game.time*7)%2)*6,s.phase==="flying"&&s.vx>0);else sprite("boss",Math.floor(game.time*5)%4,2,x,y,158);
+  if(gardenIngress()&&s.phase!=="flying")return;
+  const gx=gardenIngress()?x+(x<W/2?19:-19):x,gy=gardenIngress()?y:y-19+bob;
   disc(gx,gy,10,"#18362a");
   disc(gx,gy,8.6,kind==="rapid"?"#913e50":kind==="spread"?"#81672d":"#457e48");
   powerIcon(kind,gx,gy,.85);
@@ -504,7 +537,9 @@ function draw(){
     drawBonus(game.special);
   }
   for(const e of game.invaders){
-    if(!e.alive)continue;const p=xy(e);
+    if(!e.alive)continue;
+    if(gardenIngress()&&((game.state==="between"||game.state==="paused"&&game.returnTo==="between")||((game.state==="ingress"||game.state==="paused"&&game.returnTo==="ingress")&&game.ingress<e.ingressIndex*.045)))continue;
+    const p=xy(e);
     const animation=(Math.floor(game.time*6)+e.variant)%6;
     sprite(e.type,animation,game.direction>0?2:1,p.x+INVADER_W/2,p.y+INVADER_H/2,104);
     if(e.armoured)drawArmour(e,p);
@@ -520,7 +555,7 @@ function draw(){
   }
   drawPlayerPowers();
   for(const p of game.fx){ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.sz,p.sz)}
-  if(game.state==="playing"||game.state==="between"){
+  if(activeState()){
     const hot=player.jammed||player.heat>.78;
     const y=player.y+28;
     ctx.font='11px "Elfington Pixel",monospace';ctx.textAlign="center";ctx.lineWidth=2.6;ctx.strokeStyle="#183d50";ctx.fillStyle=hot?"#ffb5a6":"#f7fbf4";
@@ -563,11 +598,11 @@ window.addEventListener('blur',()=>{mask=0;release();drag=null;pendingFireTap=fa
 const gesturePilot=new URLSearchParams(location.search).get('gesturePilot')==='1';
 let drag=null,pendingFireTap=false;
 window.elfArcadeJoystickInput=dir=>{drag=null;pendingX=-1;setHeld(1,dir==='left');setHeld(2,dir==='right');if(dir)window.elfGestureCoach?.record('steer')};
-canvas.addEventListener('pointerdown',e=>{if(window.elfArcadeJoystickActive?.()||!started||submitted||game.state!=='playing'||drag||e.button!==0)return;drag={id:e.pointerId,start:e.clientX,startY:e.clientY,moved:false,original:pendingX>=0?pendingX/10:player.x};try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
-canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||game.state!=='playing')return;const dx=e.clientX-drag.start,dy=e.clientY-drag.startY;if(Math.hypot(dx,dy)>8)drag.moved=true;if(gesturePilot&&!drag.moved)return;const scale=canvas.getBoundingClientRect().width/W;pendingX=Math.round(clamp(drag.original+dx/Math.max(.1,scale),25,W-25)*10);if(drag.moved)window.elfGestureCoach?.record('steer');});
+canvas.addEventListener('pointerdown',e=>{if(window.elfArcadeJoystickActive?.()||!started||submitted||!movingState()||drag||e.button!==0)return;drag={id:e.pointerId,start:e.clientX,startY:e.clientY,moved:false,original:pendingX>=0?pendingX/10:player.x};try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
+canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||!movingState())return;const dx=e.clientX-drag.start,dy=e.clientY-drag.startY;if(Math.hypot(dx,dy)>8)drag.moved=true;if(gesturePilot&&!drag.moved)return;const scale=canvas.getBoundingClientRect().width/W;pendingX=Math.round(clamp(drag.original+dx/Math.max(.1,scale),25,W-25)*10);if(drag.moved)window.elfGestureCoach?.record('steer');});
 canvas.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const small=Math.hypot(e.clientX-drag.start,e.clientY-drag.startY)<=8;if(gesturePilot&&!drag.moved&&small&&started&&!submitted&&game.state==='playing')pendingFireTap=true;drag=null;if(fairSteering())pendingX=-1;});
 for(const t of ['pointercancel','lostpointercapture'])canvas.addEventListener(t,e=>{if(drag?.id===e.pointerId){drag=null;if(fairSteering())pendingX=-1;}});
-window.addEventListener('message',e=>{const d=e.data,c=d?.challenge;if(e.source!==parent||d?.type!=='elf-arcade-init'||d.game!=='santa-invaders'||started||!(c?.version==='invaders-replay-v1'&&c.max_ticks===9600||['invaders-replay-v2','invaders-replay-v3'].includes(c?.version)&&c.max_ticks===MAX_RANKED_TICKS)||c.tick_hz!==60||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;if(ready&&game.state==='ready')openPanel('ready');});
+window.addEventListener('message',e=>{const d=e.data,c=d?.challenge;if(e.source!==parent||d?.type!=='elf-arcade-init'||d.game!=='santa-invaders'||started||!(c?.version==='invaders-replay-v1'&&c.max_ticks===9600||['invaders-replay-v2','invaders-replay-v3','invaders-replay-v4'].includes(c?.version)&&c.max_ticks===MAX_RANKED_TICKS)||c.tick_hz!==60||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;if(ready&&game.state==='ready')openPanel('ready');});
 ui.primary.addEventListener('click',()=>{if(game.state==='ready'&&ready&&challenge&&!started){seedState=challenge.seed;started=true;previous=0;begin();}else if(game.state==='ready'&&failed)load();else if(game.state==='help')openPanel('ready');});
 ui.secondary.addEventListener('click',()=>{if(game.state==='ready')openPanel('help')});
 ui.sound.addEventListener('click',()=>{soundOn=!soundOn;ui.sound.textContent=soundOn?'SOUND ON':'SOUND OFF';});
@@ -575,7 +610,7 @@ spawnWave();openPanel('ready');load();
 function stepRankedTick(){
   const x=endurance()&&pendingX>=0?Math.round(pendingX/10)*10:pendingX;if(!fairSteering()||!drag)pendingX=-1;const effectiveMask=mask|(pendingFireTap?4:0);if(pendingFireTap)window.elfGestureCoach?.record('fire');pendingFireTap=false;if(endurance()){if(tick<MAX_RANKED_TICKS){const n=((x>=0?x/10+1:0)<<3)|(effectiveMask&7);controls+=CONTROL_ALPHABET[n>>6]+CONTROL_ALPHABET[n&63];}}else if(x>=0||effectiveMask!==lastMask){actions.push([tick,x,effectiveMask]);lastMask=effectiveMask;}
   held.left=!!(effectiveMask&1);held.right=!!(effectiveMask&2);held.fire=!!(effectiveMask&4);
-  if(x>=0&&game.state==='playing'){if(!fairSteering())player.x=clamp(x/10,25,W-25);else if(!(effectiveMask&3))player.x=clamp(player.x+clamp(x/10-player.x,-4,4),25,W-25);}
+  if(x>=0&&movingState()){if(!fairSteering())player.x=clamp(x/10,25,W-25);else if(!(effectiveMask&3))player.x=clamp(player.x+clamp(x/10-player.x,-4,4),25,W-25);}
   tick++;move(1/60);
   if(!endurance()&&tick>=9600&&game.state!=='over')end('Time limit reached');
   if(game.state==='over'){submitted=true;parent.postMessage({type:'elf-arcade-replay',game:'santa-invaders',trace:endurance()?{ticks:Math.min(tick,MAX_RANKED_TICKS),controls}:{ticks:tick,actions}},'*');}
@@ -584,7 +619,7 @@ function stepRankedTick(){
 let previous=0;
 function frame(now){
  const dt=previous?Math.min(.15,(now-previous)/1000):0;previous=now;
- if(started&&!submitted&&(game.state==='playing'||game.state==='between')){accumulator+=dt;while(accumulator>=1/60&&!submitted&&(game.state==='playing'||game.state==='between')){accumulator-=1/60;
+ if(started&&!submitted&&activeState()){accumulator+=dt;while(accumulator>=1/60&&!submitted&&activeState()){accumulator-=1/60;
   stepRankedTick();
  }}
  draw();requestAnimationFrame(frame);
@@ -592,5 +627,5 @@ function frame(now){
 requestAnimationFrame(frame);parent.postMessage({type:'elf-arcade-ready',game:'santa-invaders'},'*');
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
-let eaHelpOwned=false;window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(game.state==="playing"||game.state==="between");if(eaHelpOwned){mask=0;pendingX=-1;pendingFireTap=false;drag=null;pause();accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;resume();accumulator=0;}return true;};
+let eaHelpOwned=false;window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=activeState();if(eaHelpOwned){mask=0;pendingX=-1;pendingFireTap=false;drag=null;pause();accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;resume();accumulator=0;}return true;};
 })();
