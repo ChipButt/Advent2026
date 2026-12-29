@@ -226,11 +226,11 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 
 /* The machine cabinet is a narrow decorative bezel around the full-size
    native game, never an invented game control or a shrunken screen. */
-#arcadeGameDialog[data-zone=machines]{background:#101d29!important}
-#arcadeGameDialog[data-zone=machines] .arcade-game-head{background:linear-gradient(90deg,#152e3d,#263b4d);color:#f2dba5;border-bottom:3px double #a58e62;padding-left:10px;padding-right:10px;box-shadow:inset 0 -1px #141f29}
-#arcadeGameDialog[data-zone=machines] .arcade-game-head small{color:#87cdc4;font-family:ui-monospace,monospace;letter-spacing:.08em}
-#arcadeGameDialog[data-zone=machines] #arcadeGameClose{background:#203a47!important;color:#f8dba6!important;border:1px solid #ad9466!important;border-radius:0!important;box-shadow:2px 2px #101d27!important}
-#arcadeGameDialog[data-zone=machines] #arcadeGameFrame{border-left:3px solid #665940;border-right:3px solid #665940;box-sizing:border-box}
+#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]){background:#101d29!important}
+#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) .arcade-game-head{background:linear-gradient(90deg,#152e3d,#263b4d);color:#f2dba5;border-bottom:3px double #a58e62;padding-left:10px;padding-right:10px;box-shadow:inset 0 -1px #141f29}
+#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) .arcade-game-head small{color:#87cdc4;font-family:ui-monospace,monospace;letter-spacing:.08em}
+#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) #arcadeGameClose{background:#203a47!important;color:#f8dba6!important;border:1px solid #ad9466!important;border-radius:0!important;box-shadow:2px 2px #101d27!important}
+#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) #arcadeGameFrame{border-left:3px solid #665940;border-right:3px solid #665940;box-sizing:border-box}
 
 /* Fully pixel-styled leaderboard content. The app's global bars remain
    Elfington's native chrome, while the high-score screen is a stepped CRT. */
@@ -426,36 +426,36 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 #arcadeGameDialog .arcade-game-wallet[hidden]{display:none}
 #arcadeGameDialog .arcade-game-wallet img{width:19px;height:14px;object-fit:contain}
 #arcadeGameDialog #arcadeGameClose{font:750 12px/1.1 system-ui,sans-serif!important;min-height:32px;padding:6px 9px!important;white-space:nowrap}
-#arcadeGameDialog[data-zone=machines]{--cabinet-rim:#31555e;--cabinet-edge:#ab925d;--cabinet-dark:#182932;background:#172730!important;box-shadow:0 0 0 2px #c1a878,0 18px 60px #020b0eaa!important}
-#arcadeGameDialog[data-zone=machines] .arcade-game-head{position:relative;padding:max(7px,env(safe-area-inset-top)) 8px 7px;background:linear-gradient(#486675 0 2px,#263e4b 2px 4px,#152b36 4px 8px,#203a46 8px 100%);border-bottom:3px solid #9e895d;box-shadow:inset 0 -1px #130e0c}
-#arcadeGameDialog[data-zone=machines] .arcade-game-head strong{color:#f7dd9f;text-shadow:1px 1px #101d27;font-family:ui-monospace,monospace;letter-spacing:-.035em}
-#arcadeGameDialog[data-zone=machines] #arcadeGameFrame{border-left:3px solid var(--cabinet-rim);border-right:3px solid var(--cabinet-rim);border-bottom:3px solid var(--cabinet-edge);background:#152b36;box-shadow:inset 0 0 0 1px #0d1920}
-#arcadeGameDialog[data-zone=machines] #arcadeGameResult{background:repeating-linear-gradient(0deg,transparent 0 4px,#19323a22 4px 5px),radial-gradient(ellipse at center,#274750,#142a34);border:3px solid #557f80;border-top:0}
-#arcadeGameDialog[data-zone=machines] .arcade-result-card{border:0;border-radius:0;padding:20px 17px;color:#f8e6b6;background:#152f3a;outline:2px solid #ac9062;box-shadow:0 0 0 5px #14232b,0 0 0 7px #547777;clip-path:polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),0 calc(100% - 4px),0 4px,8px 4px)}
-#arcadeGameDialog[data-zone=machines] .arcade-result-card h2,#arcadeGameDialog[data-zone=machines] .arcade-result-card small{font-family:ui-monospace,monospace;text-transform:uppercase;letter-spacing:.045em}
-#arcadeGameDialog[data-zone=machines] .arcade-result-card h2{font-size:clamp(17px,5vw,24px);color:#efd39a}
-#arcadeGameDialog[data-zone=machines] .arcade-result-card small{color:#83c3b7}
-#arcadeGameDialog[data-zone=machines] .arcade-result-card p{color:#c4d7ce}
-#arcadeGameDialog[data-zone=machines] .arcade-result-score{padding:8px;background:#0b252d;box-shadow:inset 0 0 0 2px #506f70;color:#f6cf82;letter-spacing:.05em;font-size:clamp(31px,9vw,48px)}
-#arcadeGameDialog[data-zone=machines] .arcade-result-card .arcade-reward-line{border:1px solid #5d817d;border-radius:0;background:#254b50;color:#f0e1c0;min-height:42px}
-#arcadeGameDialog[data-zone=machines] .arcade-result-card .arcade-reward-line strong{color:#f7dba8}
-#arcadeGameDialog[data-zone=machines] .arcade-result-card .arcade-action{border-radius:0!important;background:linear-gradient(#e5c783,#b28c49)!important;color:#18323a!important;border:2px solid #8c754e!important}
-#arcadeGameDialog[data-zone=table]{background:#4e392a!important}
-#arcadeGameDialog[data-zone=table] .arcade-game-head{background:repeating-linear-gradient(91deg,#694f35 0 1px,transparent 1px 32px),linear-gradient(#a78a5b,#705033);border-bottom:3px solid #b59a65;color:#fff2d0;text-shadow:0 1px #46301f}
-#arcadeGameDialog[data-zone=table] .arcade-game-head small{color:#edd8ab}
-#arcadeGameDialog[data-zone=table] #arcadeGameClose{background:#4e382a!important;color:#f8e4ba!important;border:1px solid #c1a170!important}
-#arcadeGameDialog[data-zone=table] .arcade-game-wallet{background:#50372a;border-color:#d4b680;color:#fff1d0}
-#arcadeGameDialog[data-zone=table] #arcadeGameFrame{border:3px solid #8b6d4b;border-top:0}
-#arcadeGameDialog[data-zone=table] #arcadeGameResult{background:repeating-linear-gradient(92deg,#5e45312e 0 1px,transparent 1px 50px),radial-gradient(ellipse at center,#aa8d5c,#785638)}
-#arcadeGameDialog[data-zone=table] .arcade-result-card{border:2px solid #8e7651;background:#f5edda;box-shadow:0 4px 0 #5b4734,0 9px 24px #4c352c55}
+#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]){--cabinet-rim:#31555e;--cabinet-edge:#ab925d;--cabinet-dark:#182932;background:#172730!important;box-shadow:0 0 0 2px #c1a878,0 18px 60px #020b0eaa!important}
+#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) .arcade-game-head{position:relative;padding:max(7px,env(safe-area-inset-top)) 8px 7px;background:linear-gradient(#486675 0 2px,#263e4b 2px 4px,#152b36 4px 8px,#203a46 8px 100%);border-bottom:3px solid #9e895d;box-shadow:inset 0 -1px #130e0c}
+#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) .arcade-game-head strong{color:#f7dd9f;text-shadow:1px 1px #101d27;font-family:ui-monospace,monospace;letter-spacing:-.035em}
+#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) #arcadeGameFrame{border-left:3px solid var(--cabinet-rim);border-right:3px solid var(--cabinet-rim);border-bottom:3px solid var(--cabinet-edge);background:#152b36;box-shadow:inset 0 0 0 1px #0d1920}
+#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) #arcadeGameResult{background:repeating-linear-gradient(0deg,transparent 0 4px,#19323a22 4px 5px),radial-gradient(ellipse at center,#274750,#142a34);border:3px solid #557f80;border-top:0}
+#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) .arcade-result-card{border:0;border-radius:0;padding:20px 17px;color:#f8e6b6;background:#152f3a;outline:2px solid #ac9062;box-shadow:0 0 0 5px #14232b,0 0 0 7px #547777;clip-path:polygon(8px 0,calc(100% - 8px) 0,calc(100% - 8px) 4px,100% 4px,100% calc(100% - 4px),calc(100% - 8px) calc(100% - 4px),calc(100% - 8px) 100%,8px 100%,8px calc(100% - 4px),0 calc(100% - 4px),0 4px,8px 4px)}
+#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) .arcade-result-card h2,#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) .arcade-result-card small{font-family:ui-monospace,monospace;text-transform:uppercase;letter-spacing:.045em}
+#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) .arcade-result-card h2{font-size:clamp(17px,5vw,24px);color:#efd39a}
+#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) .arcade-result-card small{color:#83c3b7}
+#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) .arcade-result-card p{color:#c4d7ce}
+#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) .arcade-result-score{padding:8px;background:#0b252d;box-shadow:inset 0 0 0 2px #506f70;color:#f6cf82;letter-spacing:.05em;font-size:clamp(31px,9vw,48px)}
+#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) .arcade-result-card .arcade-reward-line{border:1px solid #5d817d;border-radius:0;background:#254b50;color:#f0e1c0;min-height:42px}
+#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) .arcade-result-card .arcade-reward-line strong{color:#f7dba8}
+#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) .arcade-result-card .arcade-action{border-radius:0!important;background:linear-gradient(#e5c783,#b28c49)!important;color:#18323a!important;border:2px solid #8c754e!important}
+#arcadeGameDialog[data-zone=table]:where(:not([data-ea-game=word-salad])){background:#4e392a!important}
+#arcadeGameDialog[data-zone=table]:where(:not([data-ea-game=word-salad])) .arcade-game-head{background:repeating-linear-gradient(91deg,#694f35 0 1px,transparent 1px 32px),linear-gradient(#a78a5b,#705033);border-bottom:3px solid #b59a65;color:#fff2d0;text-shadow:0 1px #46301f}
+#arcadeGameDialog[data-zone=table]:where(:not([data-ea-game=word-salad])) .arcade-game-head small{color:#edd8ab}
+#arcadeGameDialog[data-zone=table]:where(:not([data-ea-game=word-salad])) #arcadeGameClose{background:#4e382a!important;color:#f8e4ba!important;border:1px solid #c1a170!important}
+#arcadeGameDialog[data-zone=table]:where(:not([data-ea-game=word-salad])) .arcade-game-wallet{background:#50372a;border-color:#d4b680;color:#fff1d0}
+#arcadeGameDialog[data-zone=table]:where(:not([data-ea-game=word-salad])) #arcadeGameFrame{border:3px solid #8b6d4b;border-top:0}
+#arcadeGameDialog[data-zone=table]:where(:not([data-ea-game=word-salad])) #arcadeGameResult{background:repeating-linear-gradient(92deg,#5e45312e 0 1px,transparent 1px 50px),radial-gradient(ellipse at center,#aa8d5c,#785638)}
+#arcadeGameDialog[data-zone=table]:where(:not([data-ea-game=word-salad])) .arcade-result-card{border:2px solid #8e7651;background:#f5edda;box-shadow:0 4px 0 #5b4734,0 9px 24px #4c352c55}
 #arcadeGameDialog .arcade-result-balance{display:flex;justify-content:center;gap:6px;align-items:center;font:700 11px/1.3 system-ui,sans-serif;color:inherit;opacity:.8}
 #arcadeGameDialog .arcade-result-balance img{width:18px;height:13px;object-fit:contain}
-@media(min-width:700px){#arcadeGameDialog[data-zone=machines] #arcadeGameFrame{border-inline-width:8px;border-bottom-width:6px}#arcadeGameDialog[data-zone=table] #arcadeGameFrame{border-inline-width:6px}#arcadeGameDialog .arcade-game-head{padding-inline:16px!important;min-height:50px}#arcadeGameDialog .arcade-game-wallet{padding:7px 10px}}
+@media(min-width:700px){#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) #arcadeGameFrame{border-inline-width:8px;border-bottom-width:6px}#arcadeGameDialog[data-zone=table]:where(:not([data-ea-game=word-salad])) #arcadeGameFrame{border-inline-width:6px}#arcadeGameDialog .arcade-game-head{padding-inline:16px!important;min-height:50px}#arcadeGameDialog .arcade-game-wallet{padding:7px 10px}}
 @media(max-height:650px){#arcadeGameDialog .arcade-game-head{min-height:41px;padding-top:max(4px,env(safe-area-inset-top))!important;padding-bottom:4px!important}#arcadeGameDialog .arcade-result-card{gap:7px;padding:13px 14px}.arcade-result-card h2{font-size:20px}}
 
-#arcadeGameDialog[data-zone=machines] .arcade-result-card{outline:0;clip-path:none;box-shadow:inset 0 0 0 2px #547777,0 0 0 3px #14232b,0 0 0 5px #b19560;position:relative}
-#arcadeGameDialog[data-zone=machines] .arcade-result-card::before,#arcadeGameDialog[data-zone=machines] .arcade-result-card::after{content:"";position:absolute;width:12px;height:12px;border-color:#dfbd79;border-style:solid;pointer-events:none}
-#arcadeGameDialog[data-zone=machines] .arcade-result-card::before{left:3px;top:3px;border-width:2px 0 0 2px}#arcadeGameDialog[data-zone=machines] .arcade-result-card::after{right:3px;bottom:3px;border-width:0 2px 2px 0}
+#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) .arcade-result-card{outline:0;clip-path:none;box-shadow:inset 0 0 0 2px #547777,0 0 0 3px #14232b,0 0 0 5px #b19560;position:relative}
+#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) .arcade-result-card::before,#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) .arcade-result-card::after{content:"";position:absolute;width:12px;height:12px;border-color:#dfbd79;border-style:solid;pointer-events:none}
+#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) .arcade-result-card::before{left:3px;top:3px;border-width:2px 0 0 2px}#arcadeGameDialog:is([data-zone=machines],[data-ea-game=word-salad]) .arcade-result-card::after{right:3px;bottom:3px;border-width:0 2px 2px 0}
 #arcadeGameDialog .arcade-result-card .arcade-reward-line img{width:30px;height:26px;object-fit:contain}
 
 /* Shared marquee treatment for the native UI representatives only. */
@@ -955,23 +955,10 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 @media(max-width:699px) and (min-width:341px){#arcadeHub .arcade-jigsaw-setup:has([data-action=jigsaw-reset]) .jigsaw-picture-picker img{max-height:64px}}
 @media(max-width:340px),(max-height:650px){#arcadeHub .arcade-jigsaw-setup:has([data-action=jigsaw-reset]) .jigsaw-picture-picker img{max-height:68px}}
 
-/* Word Salad is a year-round table game; preserve common layout and arcade typography. */
-#arcadeHub[data-screen=detail]:has(.arcade-start-v3[data-game=word-salad]){background:radial-gradient(ellipse at top,#e6d0a6,#b38a57)!important;color:#263d48!important}
-#arcadeHub[data-screen=detail]:has(.arcade-start-v3[data-game=word-salad]) .arcade-start-back,#arcadeHub[data-screen=detail]:has(.arcade-start-v3[data-game=word-salad]) .arcade-start-back>*{color:#263d48!important}
-#arcadeHub[data-screen=detail]:has(.arcade-start-v3[data-game=word-salad]) .arcade-start-back>button{border-color:#7a654b!important;background:#f7ebd0!important}
-#arcadeHub[data-screen=detail] .arcade-start-v3[data-game=word-salad]{background:linear-gradient(#fff9ea,#f4e8cb)!important;border:1px solid #a38359!important;box-shadow:0 3px 0 #97764c,0 9px 20px #654b302a!important;color:#263d48!important}
-#arcadeHub[data-screen=detail] .arcade-start-v3[data-game=word-salad]::before{display:none!important}
-#arcadeHub[data-screen=detail] .arcade-start-v3[data-game=word-salad] :is(.arcade-start-marquee,.arcade-start-marquee h2,.arcade-start-marquee>span,.arcade-start-help p,.arcade-start-kicker,.arcade-start-controls,.arcade-start-controls small,.arcade-control-input,.arcade-control-action,.arcade-start-score-row,.arcade-start-score-title button,.arcade-start-personal,.arcade-start-rewards strong,.arcade-start-rewards small,.arcade-rules-lines,.arcade-rules-lines strong,.arcade-rules-lines span,.arcade-extra-guide h3){color:#263d48!important;text-shadow:none!important;filter:none!important}
-#arcadeHub[data-screen=detail] .arcade-start-v3[data-game=word-salad] :is(.arcade-start-marquee,.arcade-start-scores,.arcade-start-rewards){border-color:#bcab8b!important}
-#arcadeHub[data-screen=detail] .arcade-start-v3[data-game=word-salad] :is(.arcade-guide-page,select){color:#263d48!important;background:#eadcc0!important;border-color:#a88d63!important}
-#arcadeHub[data-screen=detail] .arcade-start-v3[data-game=word-salad] .arcade-start-running-light{display:none!important}
-#arcadeHub[data-screen=detail] .arcade-start-v3[data-game=word-salad] .arcade-start-actions .arcade-action{background:#28536a!important;color:#fff9e9!important;border-color:#183a4d!important;box-shadow:0 3px 0 #17394a!important;border-radius:10px!important}
+/* Word Salad stays in Table Games but uses the same cabinet display,
+   verified-result and Help treatment as the arcade machines. */
 #arcadeGameDialog[data-ea-game=word-salad] #arcadeGameHelp:not([hidden]){display:inline-flex!important;align-items:center;justify-content:center;min-height:40px;min-width:40px;padding:5px 9px}
-#arcadeGameDialog[data-ea-game=word-salad] #arcadeControlsGuide article{width:min(100%,640px)!important;min-width:0;max-width:100%!important;background:linear-gradient(#fff9ea,#f4e8cb)!important;color:#263d48!important;border-color:#987950!important;box-shadow:0 20px 55px #21180d66!important}
-#arcadeGameDialog[data-ea-game=word-salad] #arcadeControlsGuide :is(h2,h3,p,.arcade-controls-state svg,.arcade-control-input,.arcade-control-action,#arcadeHelpStatus){color:#263d48!important;text-shadow:none!important}
-#arcadeGameDialog[data-ea-game=word-salad] #arcadeControlsGuide .arcade-controls-guide-actions button{background:#28536a!important;color:#fff9e9!important;border:1px solid #183a4d!important;border-radius:10px!important}
-
+#arcadeGameDialog[data-ea-game=word-salad] :is(.arcade-game-head,.arcade-game-head *,.arcade-result-card,.arcade-result-card *,#arcadeControlsGuide,#arcadeControlsGuide *){font-family:"Elfington Pixel",ui-monospace,monospace!important;font-weight:400!important}
+#arcadeGameDialog[data-ea-game=word-salad] #arcadeControlsGuide article{width:min(100%,640px)!important;min-width:0;max-width:100%!important}
 @media(max-width:500px),(max-height:600px){#arcadeGameDialog[data-ea-game=word-salad] #arcadeControlsGuide{padding:10px!important}#arcadeGameDialog[data-ea-game=word-salad] #arcadeControlsGuide article{padding:12px 10px!important;max-height:100%!important}#arcadeGameDialog[data-ea-game=word-salad] #arcadeControlsGuide h2{margin:5px 0 8px!important}#arcadeGameDialog[data-ea-game=word-salad] #arcadeControlsGuide h3{margin:6px 0 3px!important}#arcadeGameDialog[data-ea-game=word-salad] #arcadeControlsGuide p{font-size:14px!important;line-height:1.25!important;margin:4px 0!important}#arcadeGameDialog[data-ea-game=word-salad] #arcadeHelpStatus{min-height:0!important;margin:5px 0 0!important}#arcadeGameDialog[data-ea-game=word-salad] #arcadeControlsGuide .arcade-control-list{gap:4px!important}#arcadeGameDialog[data-ea-game=word-salad] #arcadeControlsGuide .arcade-controls-guide-actions{margin:6px auto 0!important;gap:6px!important}#arcadeGameDialog[data-ea-game=word-salad] #arcadeControlsGuide .arcade-controls-guide-actions button{min-height:44px;padding:7px 12px!important}}
 
-#arcadeHub[data-screen=detail] .arcade-start-v3[data-game=word-salad] :is(.arcade-start-marquee i,.arcade-start-score-row svg,.arcade-start-personal svg,.arcade-start-score-row:nth-child(1)>b svg){color:#72532d!important;opacity:1!important}
-#arcadeHub[data-screen=detail] .arcade-start-v3[data-game=word-salad] .arcade-start-rewards>img{filter:none!important}
