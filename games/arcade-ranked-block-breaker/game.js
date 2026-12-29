@@ -71,6 +71,12 @@ const LEVELS=LEVEL_ART.map(function(a){
 });
 
 let assetsReady=false,audioCtx=null,sound=true,paused=true,pausedAt=0,lastTime=0;
+/* Ranked audio preferences are independent; preserve legacy effects when standalone. */
+const eaSfxEnabled=()=>window.ElfArcadeSound?.enabled('sfx')??sound;
+let eaAudioMaster=null;
+function eaMusicSync(){const api=window.ElfArcadeSound;if(!api)return;const active=!!(started&&!submitted&&!paused&&!eaHelpPaused),threat=Math.max(0,Math.min(1,Math.floor((levelIndex/Math.max(1,LEVELS.length-1))*10)/10));api.musicUpdate({active,threat});}
+function eaSoundGain(p){if(eaAudioMaster)eaAudioMaster.gain.value=p.sfx?1:0;}
+
 const MAX_RANKED_TICKS=432000,CONTROL_ALPHABET="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 let challenge=null,started=false,submitted=false,tick=0,simMs=0,accumulator=0,actions=[],controls="",rankingExpired=false,rankedScore=null,pendingX=-1,pendingLaunch=0,mask=0,lastMask=0,randomGame=seeded(1);
 const endurance=()=>challenge?.version==="block-breaker-replay-v2",scoreForRank=()=>rankingExpired?rankedScore:score;
@@ -169,14 +175,15 @@ function drawImg(key,x,y,w,h,alpha){
   return true;
 }
 function ensureAudio(){
-  if(!sound)return;
+  if(!eaSfxEnabled())return;
   try{
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
+    if(!eaAudioMaster){eaAudioMaster=audioCtx.createGain();eaAudioMaster.gain.value=1;eaAudioMaster.connect(audioCtx.destination);}
     if(audioCtx.state==='suspended')audioCtx.resume();
   }catch(_){}
 }
 function tone(freq,dur,type,vol,endFreq){
-  if(!sound)return;
+  if(!eaSfxEnabled())return;
   ensureAudio();
   if(!audioCtx)return;
   try{
@@ -184,17 +191,17 @@ function tone(freq,dur,type,vol,endFreq){
     o.type=type||'sine';o.frequency.setValueAtTime(freq,t);
     if(endFreq)o.frequency.exponentialRampToValueAtTime(endFreq,t+dur);
     g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol||.035,t+.008);g.gain.exponentialRampToValueAtTime(.0001,t+dur);
-    o.connect(g);g.connect(audioCtx.destination);o.start(t);o.stop(t+dur+.01);
+    o.connect(g);g.connect(eaAudioMaster);o.start(t);o.stop(t+dur+.01);
   }catch(_){}
 }
 function buzz(){
-  if(!sound)return;
+  if(!eaSfxEnabled())return;
   ensureAudio();
   if(!audioCtx)return;
   try{
     const len=Math.floor(audioCtx.sampleRate*.11),buf=audioCtx.createBuffer(1,len,audioCtx.sampleRate),d=buf.getChannelData(0);
     for(let i=0;i<len;i++)d[i]=(Math.random()*2-1)*(1-i/len);
-    const s=audioCtx.createBufferSource(),g=audioCtx.createGain();s.buffer=buf;g.gain.value=.035;s.connect(g);g.connect(audioCtx.destination);s.start();
+    const s=audioCtx.createBufferSource(),g=audioCtx.createGain();s.buffer=buf;g.gain.value=.035;s.connect(g);g.connect(eaAudioMaster);s.start();
   }catch(_){}
 }
 function vibrate(pattern){try{if(navigator.vibrate)navigator.vibrate(pattern);}catch(_){}}
@@ -811,6 +818,7 @@ function loop(now){
   if(started&&!submitted&&!eaHelpPaused){accumulator+=raw;while(accumulator>=1/60&&!submitted){accumulator-=1/60;
     stepRankedTick();
   }}
+  eaMusicSync();
   if(submitted||now-renderedAt>=30){render(simMs);renderedAt=now;}
   if(!submitted)requestAnimationFrame(loop);
 }
@@ -838,6 +846,7 @@ Promise.all([loadAssets(),document.fonts.load('16px "Elfington Pixel"').catch(()
 parent.postMessage({type:'elf-arcade-ready',game:'block-breaker'},'*');
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
-var eaHelpPaused=false;window.elfArcadeActionAudioEnabled=()=>!!(sound&&started&&!submitted&&!paused&&!eaHelpPaused);
-window.elfArcadeHelpPause=on=>{eaHelpPaused=!!on;mask=0;pendingX=-1;pendingLaunch=0;pointerId=null;lastPointerX=null;accumulator=0;lastTime=performance.now();return true;};
+var eaHelpPaused=false;window.elfArcadeActionAudioEnabled=()=>!!(eaSfxEnabled()&&started&&!submitted&&!paused&&!eaHelpPaused);
+window.ElfArcadeSound?.subscribe(eaSoundGain);
+window.elfArcadeHelpPause=on=>{eaHelpPaused=!!on;mask=0;pendingX=-1;pendingLaunch=0;pointerId=null;lastPointerX=null;accumulator=0;lastTime=performance.now();eaMusicSync();return true;};
 })();

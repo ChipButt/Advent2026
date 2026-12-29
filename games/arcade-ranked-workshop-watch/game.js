@@ -220,7 +220,7 @@ function loadAssets(){
 }
 
 function tone(kind){
-  if(!soundOn)return;
+  if(!(window.ElfArcadeSound?.enabled("sfx")??soundOn)||document.hidden)return;
   try{
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
     const o=audioCtx.createOscillator(),g=audioCtx.createGain();
@@ -1104,7 +1104,7 @@ function loop(now){
  }
  if(!endurance&&trace.ticks===MAX_TICKS&&!gameEnded)endGame(false,true);
  }
- draw();if(!gameEnded)raf=requestAnimationFrame(loop);
+ window.ElfArcadeSound?.musicUpdate({active:started&&!paused&&!gameEnded});draw();if(!gameEnded)raf=requestAnimationFrame(loop);
 }
 
 canvas.addEventListener('pointerdown',handleCanvasPointer);
@@ -1173,9 +1173,11 @@ againButton.addEventListener('click',startGame);
 pauseButton.addEventListener('click',openPause);
 closePause.addEventListener('click',closePauseSheet);
 soundButton.addEventListener('click',()=>{
+  if(window.ElfArcadeSound){window.ElfArcadeSound.set("sfx",!window.ElfArcadeSound.enabled("sfx"));return;}
   soundOn=!soundOn;
   soundButton.textContent=soundOn?'SOUND ON':'SOUND OFF';soundButton.setAttribute('aria-pressed',String(soundOn));
 });
+window.ElfArcadeSound?.subscribe(p=>{soundOn=p.sfx;soundButton.textContent=soundOn?'SOUND ON':'SOUND OFF';soundButton.setAttribute('aria-pressed',String(soundOn));});
 introHowButton.addEventListener('click',()=>openHow(false));
 pauseHowButton.addEventListener('click',()=>{
   pauseSheet.classList.remove('show');
@@ -1248,6 +1250,6 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
 });
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
-let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!(soundOn&&started&&!paused&&!gameEnded);
+let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!((window.ElfArcadeSound?.enabled("sfx")??soundOn)&&started&&!paused&&!gameEnded);
 window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(!paused&&!gameEnded&&!startOverlay.classList.contains('show'));if(eaHelpOwned){openPause();accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;closePauseSheet();accumulator=0;}return true;};
 })();

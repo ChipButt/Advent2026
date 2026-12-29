@@ -3,7 +3,7 @@ import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.166.1/examples/js
 import {FBXLoader} from 'https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/loaders/FBXLoader.js';
 import {loadThreeAsset} from '../shared/asset-pool/gamebox-asset-pool.js';
 import {LANES, PLAYER_Z, createRun, startRun, advance, steer, jump, duck, releaseDuck, togglePause} from '../christmas-dash/engine.mjs?v=9';
-import {createDashAudio} from '../christmas-dash/audio.mjs?v=1';
+import {createDashAudio} from './audio.mjs?v=global1';
 
 const $ = id => document.getElementById(id);
 const canvas = $('world'), startBtn = $('startBtn');
@@ -19,6 +19,7 @@ $('startBest').textContent = (window.elfArcadeDisplayPoints?.(best)??(best)).toL
 
 let renderer, scene, camera, clock, player, elfModel, mixer, currentRun = createRun();
 const audio = createDashAudio({disabled:new URLSearchParams(location.search).get('elfDemo')==='1'});
+function eaMusicSync(){const api=window.ElfArcadeSound;if(!api)return;const active=currentRun.status==='running'&&!ended&&!eaHelpOwned,threat=Math.max(0,Math.min(1,Math.floor(currentRun.distance/250)/10));api.musicUpdate({active,threat});}
 let loaded = false, lastUi = 0, toastTimeout = 0;
 const visuals = new Map(), snowTrees = [], groundStripes = [], decorations = [];
 let snowField;
@@ -231,7 +232,7 @@ function begin(){
   currentRun=createRun(seeded(challenge.seed));clearVisuals();startRun(currentRun);
   mixer?.stopAllAction();
   if(elfModel.userData.runnerClip&&mixer) mixer.clipAction(elfModel.userData.runnerClip).play();
-  showOverlay(null);refreshHUD();clock.getDelta();audio.start(true);audio.play('start');
+  showOverlay(null);refreshHUD();clock.getDelta();audio.start(true);audio.play('start');eaMusicSync();
 }
 function endRun(){
   if(ended)return;ended=true;const previous=best,newBest=false;
@@ -241,15 +242,15 @@ function endRun(){
   $('finalBest').textContent=(window.elfArcadeDisplayPoints?.(best)??(best)).toLocaleString('en-GB');
   $('startBest').textContent=(window.elfArcadeDisplayPoints?.(best)??(best)).toLocaleString('en-GB');
   $('newRecord').textContent=rankedPrefixSent?'Only the first 2 hours count towards score and Tickets.':'Submitting verified run…';
-  showOverlay('overOverlay');audio.pause();audio.play('crash');
+  showOverlay('overOverlay');audio.pause();audio.play('crash');eaMusicSync();
   parent.postMessage({type:'elf-arcade-replay',game:'christmas-dash',trace:replayTrace()},'*');
 
   if(navigator.vibrate) navigator.vibrate([100,70,100]);
 }
 function pause(){
-  if(currentRun.status==='running'){togglePause(currentRun);audio.pause();showOverlay('pauseOverlay');}
+  if(currentRun.status==='running'){togglePause(currentRun);audio.pause();showOverlay('pauseOverlay');eaMusicSync();}
 }
-function resume(){if(currentRun.status==='paused'){togglePause(currentRun);showOverlay(null);clock.getDelta();audio.start();}}
+function resume(){if(currentRun.status==='paused'){togglePause(currentRun);showOverlay(null);clock.getDelta();audio.start();eaMusicSync();}}
 function record(op){
  if(currentRun.status!=='running'&&!(currentRun.status==='paused'&&op==='duckUp'))return;
  if(!endurance()&&actions.length>=900)return;
@@ -318,6 +319,7 @@ function inputs(){
   $('resumeBtn').onclick=resume;$('startBtn').onclick=begin;$('retryBtn').hidden=true;$('restartBtn').hidden=true;
   $('soundBtn').textContent='SOUND: '+(audio.muted()?'OFF':'ON');
   $('soundBtn').onclick=()=>{$('soundBtn').textContent='SOUND: '+(audio.toggle()?'OFF':'ON');};
+  window.ElfArcadeSound?.subscribe(p=>{$('soundBtn').textContent='SOUND: '+(p.sfx?'ON':'OFF');});
   document.addEventListener('visibilitychange',()=>{if(document.hidden)pause();});
 }
 async function loadModels(){
@@ -403,7 +405,7 @@ function frame(){
   requestAnimationFrame(frame);
   // Advance with real elapsed time, not frame count. Substeps preserve
   // accurate metres and collision detection on slower WebGL/mobile devices.
-  const dt=Math.min(clock.getDelta(),.25),running=currentRun.status==='running';if(eaHelpOwned)return;
+  const dt=Math.min(clock.getDelta(),.25),running=currentRun.status==='running';eaMusicSync();if(eaHelpOwned)return;
   if(running){
     const before=currentRun.distance;
     accumulator+=dt;let crashed=false;
@@ -411,6 +413,7 @@ function frame(){
       accumulator-=STEP;if(endurance()&&tick<MAX_TICKS)controls+=packCommands(commands);commands=[];const events=advance(currentRun,STEP);tick++;
       for(const e of events){
         if(e.type==='gift'){audio.play('gift');if(currentRun.gifts%3===0)showToast(window.elfArcadePointsActive?.()?'PARCELS COLLECTED':'PARCELS +75');}
+        if(e.type==='dodge')audio.play('dodge');
         if(e.type==='crash'){crashed=true;break;}
       }
       if(endurance()&&!crashed&&tick===MAX_TICKS)rankedPrefix();

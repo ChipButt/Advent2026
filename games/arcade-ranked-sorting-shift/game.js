@@ -291,7 +291,7 @@ function showToast(s,colour="#fff4cf",warning=false){
  clearTimeout(feedbackTimer);feedbackTimer=setTimeout(()=>ui.toast.classList.remove("visible"),duration);
 }
 function sound(kind){
- if(!save.sound)return;
+ if(!(window.ElfArcadeSound?.enabled('sfx')??save.sound))return;
  try{
    const AC=window.AudioContext||window.webkitAudioContext;
    if(!AC)return;
@@ -424,7 +424,7 @@ ui.secondary.addEventListener("click",()=>{
  else if(screen==="cleared")start(game.level);
  else if(screen==="failed")menu("home");
 });
-ui.sound.addEventListener("click",()=>{save.sound=!save.sound;persist();ui.sound.textContent=save.sound?"♪ SOUND ON":"♪ SOUND OFF";ui.sound.setAttribute("aria-pressed",String(save.sound));if(save.sound)sound("good");});
+ui.sound.addEventListener("click",()=>{save.sound=!(window.ElfArcadeSound?.enabled('sfx')??save.sound);window.ElfArcadeSound?.set('sfx',save.sound);persist();ui.sound.textContent=save.sound?"♪ SOUND ON":"♪ SOUND OFF";ui.sound.setAttribute("aria-pressed",String(save.sound));if(save.sound)sound("good");});
 ui.pause.addEventListener("click",()=>{
  if(screen==="game")stop();
  else if(screen==="pause"){game.resume();screen="game";ui.overlay.hidden=true;last=performance.now();}
@@ -683,6 +683,7 @@ function drawScene(time){
 }
 function stepRankedTick(){if(endurance())flush();else tick++;const events=game.step(1/60);if(events.length)handle(events);if(endurance()&&tick===MAX_RANKED_TICKS&&game.status==="playing"){rankedScore=game.score;parent.postMessage({type:"elf-arcade-ranked-prefix",game:"santas-sorting-shift",trace:trace()},"*");}}
 function animate(now){
+ window.ElfArcadeSound?.musicUpdate({active:screen==='game'&&game.status==='playing',threat:Math.min(1,Math.max(0,((game.level||1)-1)/14+(3-(game.lives??3))*.18))});
  const dt=Math.min(.05,Math.max(0,(now-(last||now))/1000));last=now;phase+=dt;
  if(screen==="game"){
    accumulator+=dt;while(accumulator+1e-9>=1/60&&game.status==='playing'&&(endurance()||tick<7200)){accumulator-=1/60;stepRankedTick();}
@@ -696,9 +697,10 @@ function animate(now){
  requestAnimationFrame(animate);
 }
 game.start(1);layoutBins();menu("home");document.getElementById("primaryButton").disabled=true;requestAnimationFrame(animate);
+window.ElfArcadeSound?.subscribe(prefs=>{save.sound=prefs.sfx;ui.sound.textContent=save.sound?"♪ SOUND ON":"♪ SOUND OFF";ui.sound.setAttribute("aria-pressed",String(save.sound));});
 parent.postMessage({type:'elf-arcade-ready'},'*');
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
-let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!(save.sound&&screen==='game');
+let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!((window.ElfArcadeSound?.enabled('sfx')??save.sound)&&screen==='game');
 window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(screen==="game");if(eaHelpOwned){stop();accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;game.resume();screen='game';ui.overlay.hidden=true;last=performance.now();accumulator=0;}return true;};
 })();

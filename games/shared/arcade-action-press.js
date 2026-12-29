@@ -7,7 +7,7 @@ const root=document.documentElement;root.dataset.eaPressUi=game;
 /* Real, local CC0 recordings. Offline decoding does not start playback or an
    audible context. The actual audio context is unlocked only by trusted input. */
 const files={down:'button-press.wav',up:'button-release.wav',joystick:'joystick-detent.wav'},base=new URL('arcade-action-audio/',document.currentScript.src),buffers=new Map(),sources=new Set();
-const enabled=()=>{try{return !document.hidden&&!root.hasAttribute('data-ea-parent-help')&&window.elfArcadeActionAudioEnabled?.()===true;}catch{return false;}};
+const enabled=()=>{try{return !document.hidden&&!root.hasAttribute('data-ea-parent-help')&&window.ElfArcadeSound?.enabled('sfx')!==false&&window.elfArcadeActionAudioEnabled?.()===true;}catch{return false;}};
 let audioContext=null,master=null,epoch=0,decodeContext=null,unlocking=null;
 try{const Offline=window.OfflineAudioContext||window.webkitOfflineAudioContext;if(Offline)decodeContext=new Offline(1,1,44100);}catch{}
 const bytes={};for(const [kind,name] of Object.entries(files))bytes[kind]=fetch(new URL(name,base),{mode:'cors',credentials:'omit'}).then(r=>r.ok?r.arrayBuffer():null).catch(()=>null);
@@ -20,6 +20,7 @@ function playSound(kind){if(!enabled())return false;const unlocked=unlockAudio()
 function silence(){epoch++;for(const node of sources)try{node.stop();}catch{}sources.clear();}
 let detent=null;window.elfArcadeActionDetent=(direction,x=0,y=0,trusted=false)=>{let next=direction;if(direction==='analog'){const magnitude=Math.hypot(x,y),angle=Math.atan2(y,x),previous=typeof detent==='string'&&detent.startsWith('sector-')?Number(detent.slice(7)):-1;next=magnitude>0?('sector-'+((Math.round(angle/(Math.PI/4))+8)%8)):null;if(next&&previous>=0){const delta=angle-previous*Math.PI/4;if(Math.abs(Math.atan2(Math.sin(delta),Math.cos(delta)))<Math.PI/8+.10)next=detent;}}if(next===detent)return;detent=next;if(trusted===true)playSound('joystick');};
 const sounded=new Set();
+window.ElfArcadeSound?.subscribe(({sfx})=>{if(!sfx){sounded.clear();silence();}});
 
 const buttonSelector='button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"]',pointers=new Map(),keys=new Map();
 const retained=el=>el?.isConnected&&!el.hidden&&!el.closest('[hidden],[inert]');
@@ -60,3 +61,4 @@ window.addEventListener('message',e=>{if(e.source===parent&&e.data?.type==='elf-
    disabled by its own accepted action still stays depressed until release. */
 new MutationObserver(()=>{for(const [id,el] of pointers)if(!retained(el))release(pointers,id);for(const [id,el] of keys)if(!retained(el))release(keys,id);for(const el of visual.keys())if(!retained(el))clearVisual(el);}).observe(root,{subtree:true,childList:true,attributes:true,attributeFilter:['disabled','hidden','inert','aria-disabled']});
 })();
+

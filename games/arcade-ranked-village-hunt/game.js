@@ -1076,7 +1076,7 @@ function remainingHeartPoints(reason){return state.playMode==='challenge'&&(reas
 function finishRun(reason){
  if(state.mode==='ended')return;
  if(!rankedRun)return;if(!rankedRun.terminal){if(endurance)return;rankedRun.finish();}const result=rankedStats??rankedRun.result();state.score=result.score;state.heartPoints=rankedRun.state.heartPoints;
- state.mode='ended';$('finalSecondsNotice')?.classList.remove('visible');clearSprintInput();$('deliveryReminder')?.classList.remove('visible');setThreatEdges([0,0,0,0]);
+ villageCue('end');state.mode='ended';$('finalSecondsNotice')?.classList.remove('visible');clearSprintInput();$('deliveryReminder')?.classList.remove('visible');setThreatEdges([0,0,0,0]);
  $('endTitle').textContent=reason==='finished'?'RUN COMPLETE':reason==='delivered'?'VILLAGE DELIVERY COMPLETE!':reason==='caught'?'THE MISCHIEF ELVES GOT YOU':'THE BELLS HAVE RUNG';
  $('endDetail').textContent=endurance?(rankedPrefixSent?'Only the first 30 minutes count towards score and Tickets.':'All three hearts lost. Your delivered parcels and completed stages count.'):reason==='finished'?'Your delivered parcels have been submitted.':reason==='delivered'?'the parcel depot is full! Completion bonus awarded.':reason==='caught'?'You ran out of hearts before filling the depot.':'Time ran out before the depot was full.';
  $('finalDelivery').textContent=endurance?result.delivered+' to the depot · '+result.houses+' to cottages':Math.min(state.sleighGifts,targetCount)+' to the depot · '+state.houseCount+' under trees';
@@ -1520,10 +1520,19 @@ function updateChallengeTime(state,rawDelta){
  }
  return state.time<=0;
 }
+// Read-only ranked event audio; never emits from unaccepted controls.
+let villageAudioContext=null;
+function villageCue(kind){
+ if(!(window.ElfArcadeSound?.enabled("sfx")??(window.ElfRaceAudio?.enabled!==false))||document.hidden)return;
+ try{villageAudioContext??=new (window.AudioContext||window.webkitAudioContext)();if(villageAudioContext.state==="suspended")void villageAudioContext.resume().catch(()=>{});
+ const notes={jump:[350,540],pickup:[660,880],delivery:[523,659,784],cottage:[587,784,988],stage:[523,659,784,1047],hurt:[250,145],end:[370,294,196]}[kind]||[440];
+ notes.forEach((freq,i)=>{const t=villageAudioContext.currentTime+i*.065,o=villageAudioContext.createOscillator(),g=villageAudioContext.createGain();o.type=kind==="hurt"?"triangle":"sine";o.frequency.value=freq;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.04,t+.008);g.gain.exponentialRampToValueAtTime(.001,t+.08);o.connect(g).connect(villageAudioContext.destination);o.start(t);o.stop(t+.085);});
+ }catch{}
+}
 function tick(){
  if(villageDisposed)return;
  villageFrame=requestAnimationFrame(tick);
- const rawDelta=clock.getDelta(),dt=Math.min(rawDelta,.045);if(eaHelpOwned)return;
+ const rawDelta=clock.getDelta(),dt=Math.min(rawDelta,.045);window.ElfArcadeSound?.musicUpdate({active:!eaHelpOwned&&state.mode==="running"&&!!rankedRun});if(eaHelpOwned)return;
  if(state.mode==='running'&&rankedRun){
   const mx=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)+joyX,mz=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0)+joyY;
   const magnitude=Math.min(1,Math.hypot(mx,mz)),norm=Math.max(1,Math.hypot(mx,mz)),x=Math.round(mx/norm*127),z=Math.round(mz/norm*127),rawHeading=Math.round(((canvasYaw%(Math.PI*2)+Math.PI*2)%(Math.PI*2))/(Math.PI*2)*65536)%65536,heading=endurance?Math.round(rawHeading/32)%2048*32:rawHeading,sprint=!!(keys.has('ShiftLeft')||keys.has('ShiftRight')||touchSprint),input=[x,z,heading,sprint];
@@ -1532,16 +1541,16 @@ function tick(){
    if(!endurance&&(!rankedInput||input.some((v,i)=>v!==rankedInput[i]))){rankedActions.push([rankedRun.ticks,'move',...input]);rankedInput=input}
    const j=rankedJump&&rankedRun.ticks-lastRankedJump>=3,a=rankedInteract&&rankedRun.ticks-lastRankedInteract>=3;
    if(j){if(!endurance)rankedActions.push([rankedRun.ticks,'jump']);lastRankedJump=rankedRun.ticks;}if(a){if(!endurance)rankedActions.push([rankedRun.ticks,'interact']);lastRankedInteract=rankedRun.ticks;}rankedJump=rankedInteract=false;if(endurance&&rankedRun.ticks<ENDURANCE_TICKS)rankedControls+=packVillage(x,z,heading,sprint,j,a);
-   rankedRun.step(x,z,heading,sprint,j,a);if(endurance&&!rankedRun.terminal&&rankedRun.ticks===ENDURANCE_TICKS)rankedPrefix();if(magnitude>.15)window.elfGestureCoach?.record('move');rankedAccumulator-=1/HZ;
+   const wasGrounded=rankedRun.state.grounded;rankedRun.step(x,z,heading,sprint,j,a);if(j&&wasGrounded&&!rankedRun.state.grounded)villageCue("jump");if(endurance&&!rankedRun.terminal&&rankedRun.ticks===ENDURANCE_TICKS)rankedPrefix();if(magnitude>.15)window.elfGestureCoach?.record('move');rankedAccumulator-=1/HZ;
   }
   const r=rankedRun.state,p=rankedRun.hero.group.position,oldLives=state.lives;state.stage=r.stage||1;for(const k of ['time','elapsed','activeElapsed','score','baseScore','deliveryTimePoints','heartPoints','gifts','sleighGifts','houseCount','lives','stamina','invulnerable','jump','jumpVel','grounded','chase','hitTime','delivered'])state[k]=r[k];state.carried=r.carried.map(q=>({...q}));state.house=r.house?buildings[rankedRun.buildings.indexOf(r.house)]:null;state.near=r.near?gifts[r.near.i]:null;hero.group.position.set(p.x,p.y,p.z);hero.group.rotation.y=rankedRun.hero.group.rotation.y;
   for(let i=0;i<foes.length;i++){const f=foes[i],g=rankedRun.foes[i],q=g.group.position;f.group.position.set(q.x,q.y,q.z);f.group.rotation.y=g.group.rotation.y;f.chasing=g.chasing;f.face.position.z=g.face.position.z;f.face.rotation.x=g.face.rotation.x;f.face.rotation.z=g.face.rotation.z;playAnim(f,g.attackTime>0?'attack':'run');f.mixer?.update(dt*(g.chasing?1.13:.7));}
-  for(const [kind,i,slot] of rankedEvents){if(kind==='pickup'){window.elfGestureCoach?.record('interact');const g=gifts[i];g.active=false;g.group.visible=false;pickupSparkles(g.x,g.z,g.y||0);toast(window.elfArcadePointsActive?.()?'PARCEL COLLECTED!':'PARCEL COLLECTED! +10',.95);}else if(kind==='delivery'){const [x,z]=dockWorld((slot%3-1)*.64,25.12+(Math.floor(slot/3)%2)*.93),y=deckHeight+.89+Math.floor(slot/6)*.57;flyGift(i,{x,y,z},0,null,true);toast('PRESENT LOADED!',1.1);}else if(kind==='cottage'){const b=buildings[slot];b.delivered=true;b.ring.material.color.set('#95e4a8');const q=housePoint(b,.78,TREE_Z+.58);flyGift(i,{x:q.x,y:.03,z:q.z},0,()=>{b.gift.visible=true;},false);toast('COTTAGE DELIVERED!',1.1);}else if(kind==='stage'){clearGiftFlights();for(const b of buildings){b.delivered=false;b.door.rotation.y=0;if(b.gift)b.gift.visible=false;if(b.ring)b.ring.material.color.set('#ffdc78');}for(const g of gifts)activateGift(g);state.firstCarryAt=null;state.lastReminderAt=-99;state.reminderUntil=0;toast('STAGE '+i+' · HARDER MISCHIEF ELVES',2.5);}}rankedEvents=[];
+  for(const [kind,i,slot] of rankedEvents){if(kind==='pickup'){villageCue("pickup");window.elfGestureCoach?.record('interact');const g=gifts[i];g.active=false;g.group.visible=false;pickupSparkles(g.x,g.z,g.y||0);toast(window.elfArcadePointsActive?.()?'PARCEL COLLECTED!':'PARCEL COLLECTED! +10',.95);}else if(kind==='delivery'){villageCue("delivery");const [x,z]=dockWorld((slot%3-1)*.64,25.12+(Math.floor(slot/3)%2)*.93),y=deckHeight+.89+Math.floor(slot/6)*.57;flyGift(i,{x,y,z},0,null,true);toast('PRESENT LOADED!',1.1);}else if(kind==='cottage'){villageCue("cottage");const b=buildings[slot];b.delivered=true;b.ring.material.color.set('#95e4a8');const q=housePoint(b,.78,TREE_Z+.58);flyGift(i,{x:q.x,y:.03,z:q.z},0,()=>{b.gift.visible=true;},false);toast('COTTAGE DELIVERED!',1.1);}else if(kind==='stage'){villageCue("stage");clearGiftFlights();for(const b of buildings){b.delivered=false;b.door.rotation.y=0;if(b.gift)b.gift.visible=false;if(b.ring)b.ring.material.color.set('#ffdc78');}for(const g of gifts)activateGift(g);state.firstCarryAt=null;state.lastReminderAt=-99;state.reminderUntil=0;toast('STAGE '+i+' · HARDER MISCHIEF ELVES',2.5);}}rankedEvents=[];
   for(const g of gifts)if(g.active){g.group.rotation.y+=dt*.65;g.group.position.y=(g.y||0)+Math.sin(state.elapsed*3+g.i)*.09;}
   const activeSprint=sprint&&state.stamina>5&&magnitude>.1;if(activeSprint)window.elfGestureCoach?.record('sprint');$('jumpBtn').classList.toggle('airborne',!state.grounded);$('runBtn').classList.toggle('sprinting',activeSprint);
   hero.face.rotation.z=state.hitTime>0?Math.sin(state.hitTime/.58*Math.PI)*.2:0;playAnim(hero,state.hitTime>0?'hit':state.jump>.02?'jump':magnitude>.07?'run':'idle');hero.mixer?.update(dt*(activeSprint?8.5/4.72:1));
   setThreatEdges(rankedRun.edges);$('danger').classList.toggle('visible',rankedRun.nearest<9);$('danger').textContent=rankedRun.nearest<4.8?'WATCH OUT! MISCHIEF ELF':rankedRun.nearest<9?'A MISCHIEF ELF IS CLOSE':'';$('vignette').classList.toggle('hurt',state.hitTime>0);
-  if(oldLives>state.lives)toast('MISCHIEF ELF ATTACK! '+state.lives+' HEARTS LEFT',1.6);
+  if(oldLives>state.lives){villageCue('hurt');toast('MISCHIEF ELF ATTACK! '+state.lives+' HEARTS LEFT',1.6);}
   updateCottageDoors(dt);updateHud();if(rankedRun.terminal){finishRun(rankedRun.terminal);return}
  }else if(state.mode==='unloading'){
   if(hero){playAnim(hero,'idle');hero.mixer?.update(dt);}
@@ -1668,6 +1677,6 @@ async function boot(){
 }
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
-let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!(state.mode==='running'&&(window.ElfRaceAudio?.enabled!==false));
+let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!(state.mode==='running'&&(window.ElfArcadeSound?.enabled('sfx')??(window.ElfRaceAudio?.enabled!==false)));
 window.elfArcadeHelpPause=(on,receipt,details)=>{if(on){if(eaHelpOwned)return true;if(!['running','paused','menu','over'].includes(state.mode))return false;const focusPause=state.mode==='paused'&&eaFocusLossAt>0&&performance.now()-eaFocusLossAt<5000&&details?.previouslyFocused;eaHelpOwned=state.mode==='running'||!!focusPause;if(eaHelpOwned&&state.mode==='running'){keys.clear();joyX=joyY=0;joyPointer=null;lookPointer=null;clearSprintInput();pause();}return true;}if(eaHelpOwned){eaHelpOwned=false;resume();}return true;};
 boot();

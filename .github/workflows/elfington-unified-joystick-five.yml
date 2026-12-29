@@ -102,6 +102,7 @@ jobs:
       - run: node tests/arcade/arcade-action-press.mjs
       - run: node tests/arcade/arcade-action-press-fast.mjs
       - run: node tests/arcade/arcade-action-audio.mjs
+      - run: node tests/arcade/arcade-sound.cjs
       - run: node tests/arcade/crossing-cabinet-layout.mjs
       - run: node tests/arcade/letter-cabinet-layout.mjs
       - run: node tests/arcade/final-cabinet-layout.mjs

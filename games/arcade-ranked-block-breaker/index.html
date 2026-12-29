@@ -1,6 +1,6 @@
 <!doctype html>
 <html data-ea-game="block-breaker" data-ea-season-batch="2" lang="en">
-<head>
+<head><script src="../shared/arcade-sound.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#11191e">
@@ -18,7 +18,7 @@
 @font-face{font-family:"Elfington Pixel";src:url("../../assets/elfington/arcade-pixel.woff?v=2") format("woff");font-weight:400;font-style:normal;font-display:swap}
 html[data-ea-game="block-breaker"] body,html[data-ea-game="block-breaker"] body :is(.powerToast,.resultPanel,.resultPanel h2,.resultPanel p,.resultKicker,.resultStats span,.resultStats strong,.assetAction,.panelHeading h2,.panelHeading span,.howToCopy strong,.howToCopy span,.powerLegend span,.settingButton,.settingText,.statCard,.statCard strong){font-family:"Elfington Pixel",monospace!important;font-weight:400!important}
 html[data-ea-game="block-breaker"] .powerToast{font-size:14px!important}
-</style><link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1"><script defer src="../shared/arcade-action-press.js?v=3-fast-audio1"></script></head>
+</style><link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1"><script defer src="../shared/arcade-action-press.js?v=4-split-audio1"></script></head>
 <body data-build="arcade-progressive-v1">
 <div class="app">
   <header class="hud">
@@ -97,6 +97,6 @@ html[data-ea-game="block-breaker"] .powerToast{font-size:14px!important}
 </div>
 
 <script src="./level-art-arcade.js"></script>
-<script src="game.js?audio=1"></script>
+<script src="game.js?audio=1&amp;globalAudio=1"></script>
 <div class="ea-native-key-legend" aria-label="Keyboard controls">← → steer · Space launch</div></body>
 </html>

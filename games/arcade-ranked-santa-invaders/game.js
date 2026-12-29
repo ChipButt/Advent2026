@@ -71,7 +71,7 @@ function gardenAudioUpdate(){
  const active=started&&!submitted&&activeState();
  // The lowest surviving pest is the musical pressure signal, not elapsed time.
  const bottom=active&&game.state==="playing"?game.invaders.reduce((m,e)=>e.alive?Math.max(m,xy(e).y+INVADER_H):m,0):0;
- window.GardenAudio?.update({enabled:soundOn,active,threat:clamp((bottom-110)/(ICE_LINE_Y-110),0,1),butterfly:!!game.special});
+ const prefs=window.ElfArcadeSound?.prefs?.();window.GardenAudio?.update({enabled:soundOn,sfx:prefs?.sfx??soundOn,music:prefs?.music??soundOn,active,threat:clamp((bottom-110)/(ICE_LINE_Y-110),0,1),butterfly:!!game.special});
 }
 function gardenCue(name,kind){window.GardenAudio?.cue(name,kind)}
 function announce(message){ui.announce.textContent=message}
@@ -650,7 +650,8 @@ for(const t of ['pointercancel','lostpointercapture'])canvas.addEventListener(t,
 window.addEventListener('message',e=>{const d=e.data,c=d?.challenge;if(e.source!==parent||d?.type!=='elf-arcade-init'||d.game!=='santa-invaders'||started||!(c?.version==='invaders-replay-v1'&&c.max_ticks===9600||['invaders-replay-v2','invaders-replay-v3','invaders-replay-v4'].includes(c?.version)&&c.max_ticks===MAX_RANKED_TICKS)||c.tick_hz!==60||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;if(ready&&game.state==='ready')openPanel('ready');});
 ui.primary.addEventListener('click',()=>{if(game.state==='ready'&&ready&&challenge&&!started){seedState=challenge.seed;started=true;previous=0;begin();}else if(game.state==='ready'&&failed)load();else if(game.state==='help')openPanel('ready');});
 ui.secondary.addEventListener('click',()=>{if(game.state==='ready')openPanel('help')});
-ui.sound.addEventListener('click',()=>{soundOn=!soundOn;ui.sound.textContent=soundOn?'SOUND ON':'SOUND OFF';gardenAudioUpdate();});
+ui.sound.addEventListener('click',()=>{if(window.ElfArcadeSound){window.ElfArcadeSound.set("sfx",!window.ElfArcadeSound.enabled("sfx"));return;}soundOn=!soundOn;ui.sound.textContent=soundOn?'SOUND ON':'SOUND OFF';gardenAudioUpdate();});
+window.ElfArcadeSound?.subscribe(p=>{soundOn=p.sfx;ui.sound.textContent=soundOn?"SOUND ON":"SOUND OFF";gardenAudioUpdate();});
 spawnWave();openPanel('ready');load();
 function stepRankedTick(){
   const x=endurance()&&pendingX>=0?Math.round(pendingX/10)*10:pendingX;if(!fairSteering()||!drag)pendingX=-1;const effectiveMask=mask|((pendingFireTap||pendingPhysicalFirePress)?4:0);pendingPhysicalFirePress=false;visualTapFire=pendingFireTap;if(pendingFireTap)window.elfGestureCoach?.record('fire');pendingFireTap=false;if(endurance()){if(tick<MAX_RANKED_TICKS){const n=((x>=0?x/10+1:0)<<3)|(effectiveMask&7);controls+=CONTROL_ALPHABET[n>>6]+CONTROL_ALPHABET[n&63];}}else if(x>=0||effectiveMask!==lastMask){actions.push([tick,x,effectiveMask]);lastMask=effectiveMask;}
@@ -675,6 +676,6 @@ function frame(now){
 requestAnimationFrame(frame);parent.postMessage({type:'elf-arcade-ready',game:'santa-invaders'},'*');
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
-let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!(soundOn&&started&&!submitted&&activeState());
+let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!((window.ElfArcadeSound?.enabled("sfx")??soundOn)&&started&&!submitted&&activeState());
 window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=activeState();if(eaHelpOwned){mask=0;pendingX=-1;pendingFireTap=false;pendingPhysicalFirePress=false;drag=null;pause();accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;resume();accumulator=0;}return true;};
 })();

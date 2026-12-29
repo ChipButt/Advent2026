@@ -1,6 +1,6 @@
 <!doctype html>
 <html data-ea-game="snow-shoveller" data-ea-season-batch="2" lang="en">
-<head>
+<head><script src="../shared/arcade-sound.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#102f3b">
@@ -63,7 +63,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff0b4;outline-offset:2p
 .race-mode .bagBox{padding-left:0!important;padding-right:0!important}
 .race-mode .bagTrack,.race-mode .levelBar .track{background:#617f8b80!important;border-color:#234454!important}
 .race-mode .bagLine,.race-mode .bagLine b,.race-mode .bagLine span,.race-mode .levelBar span{color:#173b47!important}
-</style><link rel="stylesheet" href="cabinet-qa.css?v=1"><link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1"><script defer src="../shared/arcade-action-press.js?v=3-fast-audio1"></script></head>
+</style><link rel="stylesheet" href="cabinet-qa.css?v=1"><link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1"><script defer src="../shared/arcade-action-press.js?v=4-split-audio1"></script></head>
 <body>
 <main class="app">
  <header class="top"><a class="back" href="../" aria-label="Back to GameBox">‹</a><div class="head"><span>ELFINGTON ARCADE</span><h1>SNOW <b>VACUUM</b></h1></div><button class="round" id="menuBtn" aria-label="Open game menu">Ⅱ</button></header>
@@ -165,9 +165,9 @@ function clearedFraction(){return remaining()<=.05?1:clamp(1-remaining()/Math.ma
 function progress(){return Math.floor(clearedFraction()*100);}
 function toast(s,t=1.7){toastText=s;toastEnd=performance.now()+t*1000;$('toast').textContent=s;$('toast').classList.add('show');}
 const sounds={};let scoopAt=-Infinity;
-function sample(name,volume=.45){if(!audioEnabled||typeof Audio==='undefined')return;try{const a=sounds[name]||(sounds[name]=new Audio('../shared/audio/'+name+'.ogg'));a.volume=volume;a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch{}}
+function sample(name,volume=.45){if(!(window.ElfArcadeSound?.enabled('sfx')??audioEnabled)||document.hidden||typeof Audio==='undefined')return;try{const a=sounds[name]||(sounds[name]=new Audio('../shared/audio/'+name+'.ogg'));a.volume=volume;a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch{}}
 function tone(freq=450){
- if(!audioEnabled)return;
+ if(!(window.ElfArcadeSound?.enabled('sfx')??audioEnabled)||document.hidden)return;
  try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();if(audio.state==='suspended')audio.resume();
  const now=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.setValueAtTime(freq,now);o.frequency.exponentialRampToValueAtTime(freq*.65,now+.13);g.gain.setValueAtTime(.0001,now);g.gain.exponentialRampToValueAtTime(.035,now+.01);g.gain.exponentialRampToValueAtTime(.0001,now+.16);o.connect(g);g.connect(audio.destination);o.start(now);o.stop(now+.17);
  }catch{}
@@ -476,7 +476,7 @@ function render(){
  }
  if(touch&&!document.documentElement.dataset.eaUnifiedControls){ctx.save();ctx.globalAlpha=.77;ellipse(touch.ox,touch.oy,51,51,'#0e354f7d');ctx.strokeStyle='#edffef';ctx.lineWidth=3;ctx.beginPath();ctx.arc(touch.ox,touch.oy,49,0,Math.PI*2);ctx.stroke();const vx=clamp(touch.x-touch.ox,-47,47),vy=clamp(touch.y-touch.oy,-47,47);ellipse(touch.ox+vx,touch.oy+vy,22,22,'#f7e0a0');ellipse(touch.ox+vx-4,touch.oy+vy-5,10,7,'#fff4cb');ctx.restore();}
 }
-function frame(t){const dt=last?Math.min(.12,(t-last)/1000):0;last=t;if(pendingDistrict&&t>=retryAt){postDistrict();toast("CHECKING DISTRICT SCORE…",3);}if(proofLimited&&!limitConfirmed&&t>=retryAt)postProofLimit();if(running&&!finished&&!pendingDistrict){accumulator=Math.min(.25,accumulator+dt);while(accumulator>=STEP&&!finished&&running&&!pendingDistrict){tick(STEP);accumulator-=STEP;}}else accumulator=0;render();if(toastEnd&&t>toastEnd){$('toast').classList.remove('show');toastEnd=0;}requestAnimationFrame(frame);}
+function frame(t){const dt=last?Math.min(.12,(t-last)/1000):0;last=t;if(pendingDistrict&&t>=retryAt){postDistrict();toast("CHECKING DISTRICT SCORE…",3);}if(proofLimited&&!limitConfirmed&&t>=retryAt)postProofLimit();if(running&&!finished&&!pendingDistrict){accumulator=Math.min(.25,accumulator+dt);while(accumulator>=STEP&&!finished&&running&&!pendingDistrict){tick(STEP);accumulator-=STEP;}}else accumulator=0;window.ElfArcadeSound?.musicUpdate({active:rankedStarted&&running&&!finished&&!pendingDistrict});render();if(toastEnd&&t>toastEnd){$('toast').classList.remove('show');toastEnd=0;}requestAnimationFrame(frame);}
 function inputPosition(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
 canvas.addEventListener('pointerdown',e=>{if(window.elfArcadeJoystickActive?.()||!running||touch)return;e.preventDefault();const p=inputPosition(e);touch={id:e.pointerId,ox:p.x,oy:p.y,x:p.x,y:p.y};try{canvas.setPointerCapture(e.pointerId);}catch{}});
 canvas.addEventListener('pointermove',e=>{if(!touch||e.pointerId!==touch.id)return;e.preventDefault();const p=inputPosition(e);touch.x=p.x;touch.y=p.y;});
@@ -497,7 +497,7 @@ $('startBtn').addEventListener('click',()=>{if(finished||rankedStarted||!challen
 $('menuBtn').addEventListener('click',()=>{if(rankedStarted&&!finished)open('menu')});$('resumeBtn').addEventListener('click',()=>close('menu'));
 $('guideBtn').addEventListener('click',()=>{$('menu').classList.remove('open');$('guide').classList.add('open');});
 $('guideClose').addEventListener('click',()=>{$('guide').classList.remove('open');$('menu').classList.add('open');});
-$('audioBtn').addEventListener('click',()=>{audioEnabled=!audioEnabled;$('audioBtn').textContent='SOUND: '+(audioEnabled?'ON':'OFF');save();});
+$('audioBtn').addEventListener('click',()=>{if(window.ElfArcadeSound){window.ElfArcadeSound.set("sfx",!window.ElfArcadeSound.enabled("sfx"));return;}audioEnabled=!audioEnabled;$('audioBtn').textContent='SOUND: '+(audioEnabled?'ON':'OFF');save();});window.ElfArcadeSound?.subscribe(p=>{audioEnabled=p.sfx;$('audioBtn').textContent='SOUND: '+(audioEnabled?'ON':'OFF');if(!p.sfx)for(const a of Object.values(sounds))a.pause();});
 $('resetBtn').addEventListener('click',async()=>{if(managed||finished||ElfConfirm.open)return;if(!await ElfConfirm.ask({title:'Reset Snow Vacuum?',message:'All saved coins, upgrades, helpers and districts will be cleared.',accept:'Reset Game',cancel:'Cancel',danger:true}))return;if(managed||finished)return;state=fresh();helpers=[];generateSnow();save();$('menu').classList.remove('open');updateHud();running=true;toast('FRESH SNOW · NEW START',2);});
 $('nextBtn').addEventListener('click',()=>{if(managed||finished)return;state.level++;generateSnow();cam.x=state.player.x*T;cam.y=state.player.y*T;save();updateHud();close('victory');toast('DISTRICT '+state.level+' · NEW SNOW!',2.2);});
 document.body.classList.add('race-mode');$('welcome').querySelector('p').innerHTML='Clear snow, deliver it to the furnace and rescue helpers. <b>Ranked run: up to three minutes. Deliver snow or rescue a helper to qualify for Tickets.</b>'; $('menuText').textContent='Your ranked run is paused.';$('giveUpBtn').textContent='FINISH RUN';$('startBtn').disabled=true;$('startBtn').textContent='LOADING CHALLENGE';
@@ -505,7 +505,7 @@ function postProofLimit(){retryAt=performance.now()+2500;parent.postMessage({typ
 addEventListener('message',e=>{if(e.source!==parent||!proofLimited||limitConfirmed||e.data?.type!=='elf-arcade-snow-proof-limit-receipt'||e.data.status!=='finished')return;limitConfirmed=true;if(Number.isSafeInteger(e.data.state?.banked))rankedStats.score=e.data.state.banked;toast('VERIFIED DISTRICTS SAVED · KEEP PLAYING WITHOUT FURTHER RANKED REWARDS',4);if(freeFinished)parent.postMessage({type:'elf-arcade-snow-free-finish',game:'snow-shoveller'},'*');});
 function postDistrict(){if(!pendingDistrict)return;retryAt=performance.now()+2500;parent.postMessage({type:'elf-arcade-snow-district',game:'snow-shoveller',trace:pendingDistrict},'*');}
 addEventListener('message',e=>{if(e.source!==parent||!pendingDistrict||e.data?.district!==pendingDistrict.district)return;const d=e.data;if(d.type==='elf-arcade-snow-district-error'){retryAt=performance.now()+2000;return;}if(d.type!=='elf-arcade-snow-district-receipt'||!['active','finished'].includes(d.status)||d.state?.districts!==pendingDistrict.district+1)return;verifiedState=d.state;pendingDistrict=null;packed='';districtTicks=0;retryAt=0;if(d.status==='finished'){rankedStats=run.result();rankedStats.score=d.state.banked;finishRace(true);return;}run=createCampaign(challenge.seed,campaignHooks,d.state);bindRun();running=true;last=performance.now();canvas.focus({preventScroll:true});toast('DISTRICT '+state.level+' · NEW SNOW!',2.2);updateRace();updateHud();});
-function begin(c){challenge=c;campaign=c.version===CAMPAIGN_VERSION;verifiedState=c.state||null;if(campaign){$('giveUpBtn').style.display='none';$('welcome').querySelector('p').textContent='Clear ten increasingly snowy districts. Rescue helpers, deliver snow to the furnace and spend coins on upgrades. Clear each district to unlock the next. No countdown.';$('raceClock').textContent='DISTRICT 1 / 10';}campaignHooks={harvest:(actor,removed,x,y)=>{if(removed>0&&Math.random()<.35)sparkle(x,y,'#e8ffff',3);},deposit:(actor,coins)=>{steam=1.3;sparkle(F.x,F.y,'#ffcf75',8);if(coins>0){toast((actor===state.player?'FURNACE DELIVERY':actor.id.toUpperCase()+' DELIVERED')+'  +'+coins+' COINS',1.35);sample('collect',.5)}},rescue:h=>{sparkle(h.x,h.y,'#f8e8a1',18);toast(h.id.toUpperCase()+' RESCUED! NEW HELPER JOINED',3);sample('success',.55)},district:(done,next)=>{if(next){particles.length=0;cam.x=state.player.x*T;cam.y=state.player.y*T;toast('DISTRICT '+done+' CLEAR! · DISTRICT '+next,2.5);sample('success',.55);}}};run=campaign?createCampaign(c.seed,campaignHooks,c.state||null):createSnowRun(c.seed,campaignHooks);if(campaign&&c.state?.restarted_district)$('welcome').querySelector('p').textContent+=' Previous districts saved; unfinished district restarts without its speed bonus.';bindRun();$('startBtn').disabled=false;$('startBtn').textContent='START VACUUMING';updateHud();}
+function begin(c){challenge=c;campaign=c.version===CAMPAIGN_VERSION;verifiedState=c.state||null;if(campaign){$('giveUpBtn').style.display='none';$('welcome').querySelector('p').textContent='Clear ten increasingly snowy districts. Rescue helpers, deliver snow to the furnace and spend coins on upgrades. Clear each district to unlock the next. No countdown.';$('raceClock').textContent='DISTRICT 1 / 10';}campaignHooks={harvest:(actor,removed,x,y)=>{if(removed>0&&Math.random()<.35)sparkle(x,y,'#e8ffff',3);if(actor===state.player&&removed>0&&performance.now()-scoopAt>230){scoopAt=performance.now();sample('snow-step',.19);}},deposit:(actor,coins)=>{steam=1.3;sparkle(F.x,F.y,'#ffcf75',8);if(coins>0){toast((actor===state.player?'FURNACE DELIVERY':actor.id.toUpperCase()+' DELIVERED')+'  +'+coins+' COINS',1.35);sample('collect',.5)}},rescue:h=>{sparkle(h.x,h.y,'#f8e8a1',18);toast(h.id.toUpperCase()+' RESCUED! NEW HELPER JOINED',3);sample('success',.55)},district:(done,next)=>{if(next){particles.length=0;cam.x=state.player.x*T;cam.y=state.player.y*T;toast('DISTRICT '+done+' CLEAR! · DISTRICT '+next,2.5);sample('success',.55);}}};run=campaign?createCampaign(c.seed,campaignHooks,c.state||null):createSnowRun(c.seed,campaignHooks);if(campaign&&c.state?.restarted_district)$('welcome').querySelector('p').textContent+=' Previous districts saved; unfinished district restarts without its speed bonus.';bindRun();$('startBtn').disabled=false;$('startBtn').textContent='START VACUUMING';updateHud();}
 function bindRun(){
  state=run.state;helpers=run.helpers;field=run.field;baseline=run.baseline;initialSnow=run.initialSnow;snowDirty=true;cam.x=state.player.x*T;cam.y=state.player.y*T;updateHud();}
  // Keep the native renderer visible but no ranked state is accepted until the parent provides a signed attempt challenge.
@@ -514,7 +514,7 @@ function bindRun(){
  parent.postMessage({type:'elf-arcade-ready'},'*');
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
-let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!(audioEnabled&&rankedStarted&&running&&!finished);
+let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!((window.ElfArcadeSound?.enabled('sfx')??audioEnabled)&&rankedStarted&&running&&!finished);
 window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(running&&!finished);if(eaHelpOwned){keys={};touch=null;pendingUpgrade=null;open('menu');accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;keys={};touch=null;close('menu');accumulator=0;}return true;};
 })();
 </script>

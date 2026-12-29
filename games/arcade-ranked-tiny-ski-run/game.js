@@ -131,6 +131,12 @@ let outsidePattern=null,pistePattern=null;
 const W=WORLD_W,H=WORLD_H;
 let dpr=1;
 let running=false,paused=false,crashing=false,gameOver=false,soundOn=true;
+/* Ranked audio preferences are independent; preserve legacy effects when standalone. */
+const eaSfxEnabled=()=>window.ElfArcadeSound?.enabled('sfx')??soundOn;
+let eaAudioMaster=null;
+function eaMusicSync(){const api=window.ElfArcadeSound;if(!api)return;const active=!!(running&&!paused&&!gameOver&&!crashing),threat=Math.max(0,Math.min(1,Math.floor(((baseSpeed-100)/260)*10)/10));api.musicUpdate({active,threat});}
+function eaSoundGain(p){if(eaAudioMaster)eaAudioMaster.gain.value=p.sfx?1:0;}
+
 let last=0,raf=0,audioCtx=null,accumulator=0;
 let speed=100,distance=0,scroll=0,viewScroll=0,gates=0,nearMisses=0;
 let player=null,tracks=[],puffs=[],feedback=[];
@@ -546,7 +552,7 @@ function startGame(){
 }
 
 function loop(now){
- if(!running||submitted)return;
+ if(!running||submitted){eaMusicSync();return;}
  const elapsed=Math.min(.1,Math.max(0,(now-last)/1000));last=now;accumulator+=elapsed;
  while(accumulator+1e-9>=1/60&&running&&!submitted){
   const steer=Math.round(clamp(((input.left?-1:0)+(input.right?1:0))||input.analog,-1,1)*1000);
@@ -558,7 +564,7 @@ function loop(now){
   if(gameOver){submitted=true;parent.postMessage({type:'elf-arcade-replay',game:'tiny-ski-run',trace:{ticks:Math.min(tickCount,MAX_TICKS),controls}},'*');}
   else if(tickCount===MAX_TICKS){rankingExpired=true;rankedScore=score();rankedBreakdown={metres:metres(),gates,nearMisses};parent.postMessage({type:'elf-arcade-ski-ranked-prefix',game:'tiny-ski-run',trace:{ticks:MAX_TICKS,controls}},'*');}
  }
- render();if(running&&!submitted)raf=requestAnimationFrame(loop);
+ eaMusicSync();render();if(running&&!submitted)raf=requestAnimationFrame(loop);
 }
 function update(dt){
   if(crashing){updateCrash(dt);return}
@@ -684,7 +690,7 @@ function checkBoostPads(){
       pad.used=true;
       boostTimer=1.35;
       addFeedback('BOOST!','#187bb4');
-      tone('gate');
+      tone('boost');
       vibrate(10);
     }
   }
@@ -1202,7 +1208,7 @@ addEventListener('keyup',e=>{
 
 function openPause(){
   if(!running||paused||gameOver||crashing)return;
-  paused=true;
+  paused=true;eaMusicSync();
   if(raf)cancelAnimationFrame(raf);
   accumulator=0;
   input.left=input.right=false;input.analog=0;input.pointerId=null;
@@ -1212,7 +1218,7 @@ function openPause(){
 function closePause(){pauseSheet.classList.remove('open');pauseSheet.setAttribute('aria-hidden','true')}
 function resume(){
   if(!running||!paused||gameOver)return;
-  closePause();paused=false;accumulator=0;last=performance.now();raf=requestAnimationFrame(loop);
+  closePause();paused=false;eaMusicSync();accumulator=0;last=performance.now();raf=requestAnimationFrame(loop);
   document.activeElement?.blur?.();
 }
 
@@ -1236,15 +1242,14 @@ document.getElementById('againButton').addEventListener('click',e=>{e.currentTar
 
 soundButton.addEventListener('click',e=>{
   e.currentTarget.blur();
-  soundOn=!soundOn;
-  soundButton.querySelector('span').textContent=soundOn?'SOUND ON':'SOUND OFF';
-  soundIcon.src='../assets/gamebox/kenney/icons/Game%20Icons/White/2x/'+(soundOn?'audioOn.png':'audioOff.png');
+  const next=!eaSfxEnabled();if(window.ElfArcadeSound)window.ElfArcadeSound.set('sfx',next);else soundOn=next;renderSoundSetting(next);
 });
 
+function renderSoundSetting(enabled){soundButton.querySelector('span').textContent=enabled?'SOUND ON':'SOUND OFF';soundIcon.src='../assets/gamebox/kenney/icons/Game%20Icons/White/2x/'+(enabled?'audioOn.png':'audioOff.png');}
 function getAudio(){
-  if(!soundOn)return null;
+  if(!eaSfxEnabled())return null;
   try{
-    audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();
+    audioCtx=audioCtx||new(window.AudioContext||window.webkitAudioContext)();if(!eaAudioMaster){eaAudioMaster=audioCtx.createGain();eaAudioMaster.gain.value=1;eaAudioMaster.connect(audioCtx.destination);}
     if(audioCtx.state==='suspended')audioCtx.resume();
     return audioCtx;
   }catch(_){return null}
@@ -1253,13 +1258,13 @@ function tone(type){
   const a=getAudio();if(!a)return;
   const o=a.createOscillator(),g=a.createGain();
   o.type=type==='crash'?'square':'sine';
-  const f=type==='gate'?650:type==='near'?500:type==='miss'?165:type==='crash'?100:type==='start'?330:145;
+  const f=type==='boost'?440:type==='gate'?650:type==='near'?500:type==='miss'?165:type==='crash'?100:type==='start'?330:145;
   o.frequency.setValueAtTime(f,a.currentTime);
-  o.frequency.exponentialRampToValueAtTime(type==='crash'?50:f*1.14,a.currentTime+.06);
+  o.frequency.exponentialRampToValueAtTime(type==='crash'?50:type==='boost'?880:f*1.14,a.currentTime+(type==='boost'?.12:.06));
   g.gain.setValueAtTime(.0001,a.currentTime);
-  g.gain.exponentialRampToValueAtTime(type==='crash'?.08:.018,a.currentTime+.006);
-  g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+(type==='crash'?.14:.05));
-  o.connect(g);g.connect(a.destination);o.start();o.stop(a.currentTime+.16);
+  g.gain.exponentialRampToValueAtTime(type==='crash'?.08:type==='boost'?.035:.018,a.currentTime+.006);
+  g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+(type==='crash'?.14:type==='boost'?.14:.05));
+  o.connect(g);g.connect(eaAudioMaster);o.start();o.stop(a.currentTime+.16);
 }
 function vibrate(pattern){if(navigator.vibrate)navigator.vibrate(pattern)}
 
@@ -1267,6 +1272,7 @@ addEventListener('pagehide',()=>{input.left=input.right=false;input.analog=0;inp
 parent.postMessage({type:'elf-arcade-ready',game:'tiny-ski-run'},'*');
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
-let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!(soundOn&&running&&!paused&&!gameOver&&!crashing);
-window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;if(crashing&&!gameOver)return false;eaHelpOwned=(running&&!paused&&!gameOver&&!crashing);if(eaHelpOwned){openPause();}return true;}if(eaHelpOwned){eaHelpOwned=false;resume();}return true;};
+let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!(eaSfxEnabled()&&running&&!paused&&!gameOver&&!crashing);
+window.ElfArcadeSound?.subscribe(p=>{eaSoundGain(p);renderSoundSetting(p.sfx);});
+window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;if(crashing&&!gameOver)return false;eaHelpOwned=(running&&!paused&&!gameOver&&!crashing);if(eaHelpOwned){openPause();eaMusicSync();}return true;}if(eaHelpOwned){eaHelpOwned=false;resume();eaMusicSync();}return true;};
 })();

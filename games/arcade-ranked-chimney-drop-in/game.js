@@ -205,7 +205,7 @@ function markerLabel(g,x,y,r,kind,good){
 }
 
 function tone(kind){
- if(!save.sound)return;
+ if(!(window.ElfArcadeSound?.enabled('sfx')??save.sound))return;
  try{const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;if(!ac)ac=new AC();if(ac.state==="suspended")ac.resume();
  const sounds={cookie:[[720,.065],[900,.09]],milk:[[320,.065],[510,.075],[780,.12]],gift:[[460,.07],[720,.08],[1060,.13]],hit:[[150,.20],[108,.22]],block:[[470,.09],[630,.08]],start:[[390,.07],[540,.09],[740,.13]],end:[[360,.12],[250,.13],[160,.19]]};
  const notes=sounds[kind]||sounds.cookie;
@@ -348,7 +348,7 @@ UI.secondary.addEventListener("click",()=>{
  }
  helpFrom=mode;helpPage=0;menu("help");
 });
-UI.sound.addEventListener("click",()=>{save.sound=!save.sound;persist();UI.sound.textContent=save.sound?"♪ SOUND ON":"♪ SOUND OFF";UI.sound.setAttribute("aria-pressed",String(save.sound));if(save.sound)tone("cookie");});
+UI.sound.addEventListener("click",()=>{save.sound=!(window.ElfArcadeSound?.enabled('sfx')??save.sound);window.ElfArcadeSound?.set('sfx',save.sound);persist();UI.sound.textContent=save.sound?"♪ SOUND ON":"♪ SOUND OFF";UI.sound.setAttribute("aria-pressed",String(save.sound));if(save.sound)tone("cookie");});
 window.addEventListener("message",e=>{if(managed&&e.origin===location.origin&&e.source===window.parent&&e.data?.type==="elflympics-how-to-close"&&e.data.game==="chimney-drop-in"&&mode==="pause"){game.resume();mode="play";UI.overlay.hidden=true;last=performance.now();focusControls();}});
 UI.pause.addEventListener("click",()=>{if(mode==="play")pause();else if(mode==="pause"){game.resume();mode="play";UI.overlay.hidden=true;last=performance.now();focusControls();}});
 function steerKey(key,down){
@@ -578,6 +578,7 @@ function scene(now){
  ctx.globalAlpha=1;ctx.restore();
 }
 function animate(nowMs){
+ window.ElfArcadeSound?.musicUpdate({active:mode==='play'&&game.status==='playing',threat:Math.min(1,Math.max(0,game.distance/30000+(3-game.health)*.18))});
  const dt=Math.max(0,Math.min(.05,((nowMs-last)||0)/1000));last=nowMs;time+=dt;
  if(mode==="play"){accumulator+=dt;while(accumulator+1e-9>=1/60&&game.status==="playing"&&(endurance||tick<7200)){accumulator-=1/60;const mask=(game.input.left?1:0)|(game.input.right?2:0),target=game.input.target===null?-1:Math.round(game.input.target*(endurance?1:10));game.setTarget(target===-1?null:target/(endurance?1:10));if(endurance){if(tick<PROOF_CAP){const n=(target+1)*4+mask;controls+=CONTROL_ALPHABET[n>>6]+CONTROL_ALPHABET[n&63];}}else if(mask!==lastMask||target!==lastTarget){actions.push([tick,mask,target]);lastMask=mask;lastTarget=target;}const es=game.advance(1/60);tick++;if(es.length)events(es);if(endurance&&tick===PROOF_CAP&&game.status==="playing"){rankedScore=game.score;parent.postMessage({type:'elf-arcade-ranked-prefix',game:'chimney-drop-in',trace:{ticks:PROOF_CAP,controls}},'*');toast("RANKED SCORE LIMIT REACHED","#fff1ce");}}if(!endurance&&tick===7200&&!reported){game.status="over";events([{type:"over"}]);}hud();}
  else if(mode==="home"||(mode==="help"&&game.status==="ready")){game.x=180+Math.sin(time*.8)*26;game.vx=0;}
@@ -588,9 +589,10 @@ function animate(nowMs){
  scene(time);requestAnimationFrame(animate);
 }
 hud();menu("home");requestAnimationFrame(animate);
+window.ElfArcadeSound?.subscribe(prefs=>{save.sound=prefs.sfx;UI.sound.textContent=save.sound?"♪ SOUND ON":"♪ SOUND OFF";UI.sound.setAttribute("aria-pressed",String(save.sound));});
 parent.postMessage({type:'elf-arcade-ready'},'*');
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
-let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!(save.sound&&mode==='play');
+let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!((window.ElfArcadeSound?.enabled('sfx')??save.sound)&&mode==='play');
 window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(mode==="play");if(eaHelpOwned){pause();accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;game.resume();mode='play';UI.overlay.hidden=true;last=performance.now();accumulator=0;focusControls();}return true;};
 })();

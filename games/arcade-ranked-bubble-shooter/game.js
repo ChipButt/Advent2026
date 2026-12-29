@@ -27,6 +27,12 @@ const fmt=n=>Math.floor(n).toLocaleString('en-GB');
 let level=1,unlocked=clamp(Number(store.get('unlocked',1))||1,1,12),best=Number(store.get('best',0))||0;
 let board=[],phase=0,score=0,misses=0,shots=0,combo=0,active=4,aim=-Math.PI/2,current=0,next=1;
 let shot=null,particles=[],clock=0,last=0,mode='ready',sound=store.get('sound',true),audio=null,pointerActive=false,splashSeen=false;
+/* Ranked audio preferences are independent; preserve legacy effects when standalone. */
+const eaSfxEnabled=()=>window.ElfArcadeSound?.enabled('sfx')??sound;
+let eaAudioMaster=null;
+function eaMusicSync(){const api=window.ElfArcadeSound;if(!api)return;const active=!!(mode==='playing'&&!submitted),threat=Math.max(0,Math.min(1,Math.floor(((level-1)/18)*10)/10));api.musicUpdate({active,threat});}
+function eaSoundGain(p){if(eaAudioMaster)eaAudioMaster.gain.value=p.sfx?1:0;}
+
 let hintTimer=0;
 const sheets=['startSheet','menuSheet','helpSheet','levelsSheet','resultSheet'];
 const card = (r,c)=>board[r]?.[c]||null;
@@ -70,16 +76,16 @@ function hint(txt){
  clearTimeout(hintTimer);hintTimer=setTimeout(()=>$('hint').classList.remove('show'),1200);
 }
 function playSound(freq=620,duration=.10,kind='sine'){
- if(!sound)return;
+ if(!eaSfxEnabled())return;
  try{
   const A=window.AudioContext||window.webkitAudioContext;
   if(!A)return;
-  audio=audio||new A();
+  audio=audio||new A();if(!eaAudioMaster){eaAudioMaster=audio.createGain();eaAudioMaster.gain.value=1;eaAudioMaster.connect(audio.destination);}
   if(audio.state==='suspended')audio.resume().catch(()=>{});
   const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();
   o.type=kind;o.frequency.setValueAtTime(freq,t);o.frequency.exponentialRampToValueAtTime(Math.max(90,freq*.64),t+duration);
   g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.065,t+.012);g.gain.exponentialRampToValueAtTime(.0001,t+duration);
-  o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+duration+.01);
+  o.connect(g);g.connect(eaAudioMaster);o.start(t);o.stop(t+duration+.01);
  }catch(_){}
 }
 function saveBest(){
@@ -114,11 +120,11 @@ function addScore(n){score+=n;saveBest();updateHud();}
 function visibleSheets(){return sheets.some(s=>$(s).classList.contains('open'))}
 function pause(){
  if(mode!=='playing')return;
- mode='paused';$('soundBtn').textContent='SOUND: '+(sound?'ON':'OFF');openSheet('menuSheet');
+ mode='paused';eaMusicSync();$('soundBtn').textContent='SOUND: '+(eaSfxEnabled()?'ON':'OFF');openSheet('menuSheet');
 }
 function resume(){
  if(mode==='paused')mode='playing';
- closeSheets();last=performance.now();
+ closeSheets();last=performance.now();eaMusicSync();
 }
 function cluster(r,c,k,onlyMatching=true){
  const found=[],seen=new Set(),queue=[[r,c]];
@@ -195,7 +201,7 @@ function arrive(){
   presents+=detach(loose,true);
   combo++;
   addScore(removed*20+dropped*35+presents*300+(endurance()?Math.min(12,Math.max(0,combo-1)):Math.max(0,combo-1))*40);
-  misses=0;playSound(750+.07*removed*100,.18);
+  misses=0;playSound(presents?1040:dropped>=5?880:750+.07*removed*100,.18);
   if(presents)hint(presents+' CRYSTAL'+(presents===1?'':'S')+' SAVED!');
   else if(dropped>=5)hint('GREAT DROP!');
  }else{
@@ -221,7 +227,7 @@ function finish(won){
  if(won&&managed){
   addScore(1000+Math.max(0,45-shots)*15+Math.max(0,900-Math.floor(elapsed*10)));
   completed++;
-  if(endurance()||level<3){runScore+=score;makeBoard(level+1);hint(endurance()?'STAGE '+level:'STAGE '+level+' OF 3');return;}
+  if(endurance()||level<3){playSound(1170,.25,'sine');runScore+=score;makeBoard(level+1);hint(endurance()?'STAGE '+level:'STAGE '+level+' OF 3');return;}
  }
  if(won){
   if(!managed)addScore(Math.max(0,180-shots*4)+level*45);
@@ -429,9 +435,9 @@ function paint(){
 function stepRankedTick(){if(endurance()){const n=pendingFire<0?pendingSwap:(pendingSwap?1453:2)+pendingFire;if(tick<MAX_RANKED_TICKS)controls+=CONTROL_ALPHABET[n>>6]+CONTROL_ALPHABET[n&63];pendingSwap=0;pendingFire=-1;pendingCount=0;}tick++;step(1/60);if(endurance()&&tick===MAX_RANKED_TICKS&&mode==='playing'){rankedScore=score+runScore;parent.postMessage({type:'elf-arcade-ranked-prefix',game:'gift-bubble-shooter',trace:trace()},'*');}}
 let lastPaint=-999;
 function frame(t){
- if(submitted)return;
+ if(submitted){eaMusicSync();return;}
  const dt=Math.min(.05,Math.max(0,(t-last)/1000||0));last=t;
- if(mode==='playing'&&challenge){accumulator+=dt;while(accumulator+1e-9>=1/60&&(endurance()||tick<9600)&&mode==='playing'){accumulator-=1/60;stepRankedTick();}if(!endurance()&&tick>=9600&&mode==='playing')finish(false);}else{accumulator=0;step(dt);}if(submitted||t-lastPaint>=33){paint();lastPaint=t;}if(!submitted)requestAnimationFrame(frame);
+ if(mode==='playing'&&challenge){accumulator+=dt;while(accumulator+1e-9>=1/60&&(endurance()||tick<9600)&&mode==='playing'){accumulator-=1/60;stepRankedTick();}if(!endurance()&&tick>=9600&&mode==='playing')finish(false);}else{accumulator=0;step(dt);}eaMusicSync();if(submitted||t-lastPaint>=33){paint();lastPaint=t;}if(!submitted)requestAnimationFrame(frame);
 }
 $('startBtn').addEventListener('click',()=>{if(challenge&&mode==='ready')makeBoard(1);});
 $('menuBtn').addEventListener('click',()=>{
@@ -440,7 +446,7 @@ $('menuBtn').addEventListener('click',()=>{
 });
 $('resumeBtn').addEventListener('click',resume);
 document.querySelectorAll('[data-close]').forEach(b=>b.addEventListener('click',resume));
-$('soundBtn').addEventListener('click',()=>{sound=!sound;store.set('sound',sound);$('soundBtn').textContent='SOUND: '+(sound?'ON':'OFF');if(sound)playSound()});
+$('soundBtn').addEventListener('click',()=>{const next=!eaSfxEnabled();if(window.ElfArcadeSound)window.ElfArcadeSound.set('sfx',next);else{sound=next;store.set('sound',sound);}$('soundBtn').textContent='SOUND: '+(next?'ON':'OFF');if(next)playSound()});
 $('helpBtn').addEventListener('click',()=>openSheet('helpSheet'));
 $('helpDone').addEventListener('click',resume);
 $('restartBtn').addEventListener('click',()=>makeBoard(level));
@@ -470,6 +476,7 @@ requestAnimationFrame(frame);
 document.getElementById('startBtn').disabled=true;parent.postMessage({type:'elf-arcade-ready'},'*');
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
-let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!(sound&&mode==='playing');
+let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!(eaSfxEnabled()&&mode==='playing');
+window.ElfArcadeSound?.subscribe(p=>{eaSoundGain(p);$('soundBtn').textContent='SOUND: '+(p.sfx?'ON':'OFF');});
 window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(mode==='playing');if(eaHelpOwned){pointerActive=false;pause();accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;resume();accumulator=0;}return true;};
 })();

@@ -1,9 +1,9 @@
 // Shared, optional, non-blocking Elflympics audio. All files are bundled locally.
 const base=new URL("./audio/",import.meta.url);
 const preference="elflympics-sound-muted";
-export function createElfAudio(names,{disabled=false}={}){
+export function createElfAudio(names,{disabled=false,preferenceKey=preference}={}){
  let ctx=null,master=null,muted=false,closed=false;
- try{muted=localStorage.getItem(preference)==="1";}catch{}
+ try{if(preferenceKey!==null)muted=localStorage.getItem(preferenceKey)==="1";}catch{}
  const bytes=new Map(),buffers=new Map(),decoding=new Map(),playing=new Set(),loops=new Map(),wanted=new Map();
  const active=()=>!disabled&&!closed&&!muted&&!document.hidden;
  const load=name=>{if(bytes.has(name))return bytes.get(name);const p=fetch(new URL(name.endsWith(".wav")?name:name+".ogg",base)).then(r=>{if(!r.ok)throw Error("Sound unavailable");return r.arrayBuffer();}).catch(()=>null);bytes.set(name,p);return p;};
@@ -18,7 +18,7 @@ export function createElfAudio(names,{disabled=false}={}){
  function stop(name){wanted.delete(name);stopNode(loops.get(name));loops.delete(name);}
  function silence(){for(const node of playing)stopNode(node);playing.clear();loops.clear();}
  function unlock(){if(disabled||closed||muted)return;try{if(!ctx){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;ctx=new Audio();master=ctx.createGain();master.gain.value=.72;master.connect(ctx.destination);for(const name of names)void prepare(name);}if(ctx.state!=="running")void ctx.resume().then(()=>{for(const name of wanted.keys())syncLoop(name);}).catch(()=>{});else for(const name of wanted.keys())syncLoop(name);}catch{}}
- function toggle(){muted=!muted;try{localStorage.setItem(preference,muted?"1":"0");}catch{}if(muted)silence();else unlock();return muted;}
+ function toggle(){muted=!muted;try{if(preferenceKey!==null)localStorage.setItem(preferenceKey,muted?"1":"0");}catch{}if(muted)silence();else unlock();return muted;}
  function dispose(){closed=true;wanted.clear();silence();if(ctx)void ctx.close().catch(()=>{});}
  if(!disabled){for(const name of names)void load(name);document.addEventListener("pointerdown",unlock,{capture:true,passive:true});document.addEventListener("keydown",unlock,{capture:true,passive:true});document.addEventListener("visibilitychange",()=>{if(document.hidden)silence();else if(active())for(const name of wanted.keys())syncLoop(name);});window.addEventListener("pagehide",dispose,{once:true});}
  return {unlock,muted:()=>muted,toggle,play(name,options){if(!active())return;if(!buffers.has(name)){void prepare(name);return;}playNode(name,options);},loop(name,options){if(disabled||closed)return;wanted.set(name,options||{});void prepare(name);syncLoop(name);},stop,stopAll(){wanted.clear();silence();},dispose};

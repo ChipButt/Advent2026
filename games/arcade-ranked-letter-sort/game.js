@@ -409,14 +409,16 @@
     pending={type:'elf-arcade-action',action,requestKey:requestUUID()};
     setBusy(true);post(pending);
   }
-  function applyState(s,serverNow,result){
+  let letterCueContext=null;
+  function letterCue(bad){if(window.ElfArcadeSound?.enabled('sfx')===false)return;if(window.ElfRaceAudio?.enabled===true){window.ElfRaceAudio.cue(bad?'bad':'good');return;}try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;letterCueContext ||= new C();if(letterCueContext.state==='suspended')void letterCueContext.resume().catch(()=>{});(bad?[205,145]:[660,880]).forEach((hz,i)=>{const t=letterCueContext.currentTime+i*.07,o=letterCueContext.createOscillator(),g=letterCueContext.createGain();o.type='triangle';o.frequency.value=hz;g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(.045,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+.11);o.connect(g).connect(letterCueContext.destination);o.start(t);o.stop(t+.12);});}catch{}}
+  function applyState(s,serverNow,result,acknowledged=false){
     if(!s||typeof s!=='object')return;
     state.level=s.level;state.progress=s.progress;state.score=s.score;state.streak=s.streak;
     state.stamps=s.stamps;state.turn=s.turn;state.duration=s.duration_ms;
     state.letter=s.letter?{zone:ZONES.find(z=>z.id===s.letter.zone),recipient:s.letter.recipient,address:s.letter.address}:null;
     if(s.phase==='ready'){showScreen('home');return;}
     renderStats();setBusy(!!pending);
-    if(s.phase==='done'){
+    if(s.phase==='done'){if(acknowledged)letterCue(true);
       ui.finalScore.textContent=numberLabel((window.elfArcadeDisplayPoints?.(state.score)??(state.score)));
       ui.deepestShift.textContent=String(state.level).padStart(2,'0');
       ui.resultCopy.textContent=numberLabel((window.elfArcadeDisplayPoints?.(state.score)??(state.score)))+' points · '+s.correct+' letters delivered';
@@ -427,11 +429,11 @@
     deadline=performance.now()+Math.max(0,s.issued_ms+s.duration_ms+350-(Number.isFinite(now)?now:Date.now()));
     ui.timer.style.width='100%';
     if(s.notice){
-      const bad=s.notice.includes('LOST');setFeedback(window.elfArcadePointsActive?.()?s.notice.replace(/\+\s*\d+\s*(?:POINTS?|PTS)?/gi,'').trim():s.notice,bad);window.ElfRaceAudio?.cue(bad?'bad':'good');
+      const bad=s.notice.includes('LOST');setFeedback(window.elfArcadePointsActive?.()?s.notice.replace(/\+\s*\d+\s*(?:POINTS?|PTS)?/gi,'').trim():s.notice,bad);if(acknowledged)letterCue(bad);
     }
     if(result&&result.personal_best!=null)ui.best.textContent=numberLabel(result.personal_best);
   }
-  function updateTimer(now){
+  function updateTimer(now){window.ElfArcadeSound?.musicUpdate({active:initialized&&state.screen==='game'&&!eaHelpPaused,threat:Math.min(1,Math.max(0,1-(deadline-now)/Math.max(1,state.duration||1)))});
     if(!eaHelpPaused&&state.screen==='game'&&state.duration>0){
       const remaining=Math.max(0,deadline-now),ratio=Math.min(1,remaining/state.duration);
       ui.timer.style.width=Math.max(0,ratio*100)+'%';
@@ -452,7 +454,7 @@
       if(r.ack_seq==null&&r.status==='active')return;
       seq=r.seq;pending=null;
       if(['expired','abandoned','lost','invalid'].includes(r.status)){ui.resultCopy.textContent='This run is no longer active. Return to the Arcade.';ui.finalScore.textContent='—';ui.deepestShift.textContent=String(state.level).padStart(2,'0');showScreen('over');setBusy(true);return;}
-      applyState(r.state,r.server_now,r.result);setBusy(false);
+      applyState(r.state,r.server_now,r.result,true);setBusy(false);
     }else if(d.type==='elf-arcade-action-error'&&pending&&d.requestKey===pending.requestKey){
       clearTimeout(state.feedbackTimeout);
       ui.feedback.textContent='';const retry=document.createElement('button');retry.type='button';
@@ -467,6 +469,6 @@
   post({type:'elf-arcade-ready'});
 
 /* Authoritative ranked guide pause: freeze visual timer and accept server elapsed on resume. */
-var eaHelpPaused=false;window.elfArcadeActionAudioEnabled=()=>!!(initialized&&state.screen==='game'&&!eaHelpPaused&&(window.ElfRaceAudio?.enabled!==false));
+var eaHelpPaused=false;window.elfArcadeActionAudioEnabled=()=>!!(initialized&&state.screen==='game'&&!eaHelpPaused&&(window.ElfArcadeSound?.enabled('sfx')??(window.ElfRaceAudio?.enabled!==false)));
 window.elfArcadeHelpPause=(on,receipt)=>{if(on){if(pending||!initialized)return false;eaHelpPaused=true;setBusy(true);return true;}if(eaHelpPaused){if(receipt?.state){seq=Number(receipt.seq)||seq;applyState(receipt.state,receipt.server_now,null);}eaHelpPaused=false;setBusy(false);}return true;};
 })();

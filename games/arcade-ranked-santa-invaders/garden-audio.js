@@ -3,7 +3,7 @@
 (()=>{"use strict";
  const AC=window.AudioContext||window.webkitAudioContext;
  let context=null,master=null,fxBus=null,musicBus=null,noise=null,butter=null;
- let enabled=true,active=false,visibleButterfly=false,threat=0,tempoThreat=0,lastTime=0,nextNote=0,step=0;
+ let enabled=true,sfxEnabled=true,musicEnabled=true,active=false,visibleButterfly=false,threat=0,tempoThreat=0,lastTime=0,nextNote=0,step=0;
  let waking=null,audible=false;const voices=new Set();
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),hz=n=>440*Math.pow(2,(n-69)/12);
  function unlock(){
@@ -35,7 +35,7 @@
  }
  const pest={ginger:[810,1150,660],slime:[350,510,270],rabbit:[1550,1890,1150],devil:[220,370,145]};
  function cue(which,kind){
-   if(!enabled||!active||document.hidden||!context||context.state!=="running")return;
+   if(!sfxEnabled||!active||document.hidden||!context||context.state!=="running")return;
    const t=context.currentTime+.003;
    switch(which){
      case "acorn":tone("triangle",710,240,.045,.075,t);puff(1800,700,.036,.045,t);break;
@@ -77,17 +77,17 @@
  }
  function update(state={}){
    const was=enabled&&active&&!document.hidden;
-   enabled=state.enabled===true;active=state.active===true;visibleButterfly=!!state.butterfly;
+   sfxEnabled=state.sfx??(state.enabled===true);musicEnabled=state.music??(state.enabled===true);enabled=sfxEnabled||musicEnabled;active=state.active===true;visibleButterfly=!!state.butterfly;
    threat=clamp(Number(state.threat)||0,0,1);
    if(!enabled||!active||document.hidden){if(was||voices.size||butter)silence();return;}
    if(!context||context.state!=="running")return;
    if(!audible){master.gain.setValueAtTime(.7,context.currentTime);audible=true;}
-   if(visibleButterfly)startButter();else stopButter();
+   const fxTarget=sfxEnabled?.70:0,musicTarget=musicEnabled?.30:0;if(Math.abs(fxBus.gain.value-fxTarget)>.00001)fxBus.gain.setValueAtTime(fxTarget,context.currentTime);if(Math.abs(musicBus.gain.value-musicTarget)>.00001)musicBus.gain.setValueAtTime(musicTarget,context.currentTime);if(sfxEnabled&&visibleButterfly)startButter();else stopButter();
    const now=context.currentTime,dt=lastTime?clamp(now-lastTime,0,.12):0;lastTime=now;
    tempoThreat+=(threat-tempoThreat)*(1-Math.exp(-dt*3));
    const interval=30/(86+tempoThreat*68);
    // Don't queue backlogged notes on hidden/suspended/resumed tabs.
-   if(!nextNote||nextNote<now-.08)nextNote=now+.015;
+   if(!musicEnabled){nextNote=0;return;}if(!nextNote||nextNote<now-.08)nextNote=now+.015;
    if(nextNote<now+.025){music(nextNote,step++,interval);nextNote+=interval;}
  }
  for(const t of ["pointerdown","keydown"])window.addEventListener(t,e=>{if(e.isTrusted)unlock()},{capture:true,passive:true});

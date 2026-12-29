@@ -21,7 +21,7 @@ function portrait(kind){
   </svg>`;
 }
 
-import {createElfAudio} from '../shared/elf-audio.mjs?v=1';
+import {createElfAudio} from '../shared/elf-audio.mjs?v=2-keyed';
 import {createCookieFX} from '../north-pole-pizzeria/cookie-fx.mjs?v=1';
 
 (function boot(){
@@ -31,12 +31,12 @@ import {createCookieFX} from '../north-pole-pizzeria/cookie-fx.mjs?v=1';
  const makeLayer=()=>{const layer=document.createElement('canvas');layer.width=W;layer.height=H;return layer;};
  const icingLayer=makeLayer(),icing=icingLayer.getContext('2d'),edgeLayer=makeLayer(),edge=edgeLayer.getContext('2d');
  let orderStream=null,ovenDing=false,shownBake=null,pressedBake=null;
- const audio=createElfAudio(['select','cut','oven-close','oven-open','sweet','error','success','counter-bell','oven-timer','bell','victory','collect'],{disabled:demo});
+ const audio=createElfAudio(['select','cut','oven-close','oven-open','sweet','error','success','counter-bell','oven-timer','bell','victory','collect'],{disabled:demo,preferenceKey:null});
  const fx=createCookieFX({disabled:demo,muted:()=>audio.muted()});
  const soundButton=$('cookieSound'),settingsButton=$('cookieSettings'),menu=$('cookieMenu'),replayFrame=$('cookieReplayFrame');
  let replayToken="";
  const soundIcon=()=>{const muted=audio.muted();soundButton.setAttribute('aria-pressed',String(!muted));soundButton.textContent=muted?'Sound: Off':'Sound: On';};
- settingsButton.hidden=demo;soundButton.onclick=()=>{audio.toggle();soundIcon();fx.sync();};soundIcon();
+ settingsButton.hidden=demo;soundButton.onclick=()=>{if(window.ElfArcadeSound)window.ElfArcadeSound.set("sfx",audio.muted());else{audio.toggle();soundIcon();fx.sync();}};window.ElfArcadeSound?.subscribe(p=>{if(audio.muted()===p.sfx)audio.toggle();soundIcon();fx.sync();});soundIcon();
  function stopReplay(){replayToken="";if(replayFrame.getAttribute("src")!=="about:blank")replayFrame.src="about:blank";}
  function menuView(view){if(view!=="replay")stopReplay();$("cookieMenuOptions").hidden=view!=="settings";$("cookieHelp").hidden=view!=="help";$("cookieReplay").hidden=view!=="replay";menu.classList.toggle("show-replay",view==="replay");$("cookieMenuTitle").textContent=view==="settings"?"Settings":"How to play";}
  let menuPausedAt=null;
@@ -255,7 +255,7 @@ import {createCookieFX} from '../north-pole-pizzeria/cookie-fx.mjs?v=1';
   }
   cookie.toppings.forEach(sweet);ctx.restore();
  }
- function tick(){
+ function tick(){window.ElfArcadeSound?.musicUpdate({active:!demo&&running&&!done&&menuPausedAt===null,threat:0});
   if(menuPausedAt!==null){requestAnimationFrame(tick);return;}
   if(running&&!done){const left=Math.max(0,Math.ceil((deadline-performance.now())/1000));$("dayLabel").textContent=`${Math.floor(left/60)}:${String(left%60).padStart(2,"0")}`;$("dayLabel").classList.toggle("urgent",left<=15);if(menu.open)$("cookieMenuTime").textContent=$("dayLabel").textContent;
    if(left<=0){finish();return;}
