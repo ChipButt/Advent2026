@@ -146,6 +146,8 @@ jobs:
       - run: node tests/arcade/snow-district-ledger-sql.mjs
       - run: node tests/arcade/syrup-endurance-proof.mjs
       - run: node tests/arcade/syrup-sort-endurance-sql.mjs
+      - run: node tests/arcade/syrup-endurance-undo-proof.mjs
+      - run: node tests/arcade/syrup-paid-undo-sql.mjs
       - run: node tests/arcade/word-salad-year-round-sql.mjs
       - run: node tests/arcade/word-salad-speed-score-sql.mjs
       - run: node tests/arcade/word-salad-tap-probe-sql.mjs

@@ -1,3 +1,4 @@
+import {verifySyrupBoard as verifySyrupUndoBoard,VERSION as SYRUP_UNDO,RULES as SYRUP_UNDO_RULES,MAX_POURS as SYRUP_UNDO_MAX} from '../_shared/arcade-syrup-endurance-engine-v3.mjs';
 import {verifySyrupBoard,VERSION as SYRUP_ENDURANCE,MAX_POURS as SYRUP_MAX_POURS} from '../_shared/arcade-syrup-endurance-engine.mjs';
 import {rewardActiveTicks} from '../_shared/arcade-reward-activity.mjs';
 // Trusted Edge handler, dependency-free and fixture-testable.
@@ -72,13 +73,13 @@ export function createReplayHandler({fetchImpl=fetch,env}){
   if(prepared?.status==='finished'&&prepared.district_result)return reply(200,prepared.district_result);
   if(prepared?.status==='finished'&&prepared.round_result)return reply(200,prepared.round_result);
   if(prepared?.status==='finished'&&prepared.result)return reply(200,prepared.result);
-  if(prepared?.status!=='active'&&!(prepared?.status==='finished'&&[KNOCKDOWN_ENDURANCE,SNOW_CAMPAIGN,SYRUP_ENDURANCE].includes(prepared.challenge?.version)))return reply(409,{error:'This attempt is no longer active',status:prepared?.status||'unavailable'});
-  if(prepared.attempt_id!==body.attempt_id||!UUID.test(prepared.actor_id||'')||!UUID.test(prepared.session_id||'')||![VERSION,COOKIE_VERSION,CHIMNEY,STACK,SORTING,KNOCKDOWN,KNOCKDOWN_ENDURANCE,SYRUP_ENDURANCE,BUBBLE,BLOCK,INVADERS,SNOW,SNOW_CAMPAIGN,CROSSING,SKI,SKI_ENDURANCE,VILLAGE,SWEETS,WORKSHOP,...CONTINUOUS_V2.keys()].includes(prepared.challenge?.version))return reply(409,{error:'Verifier version mismatch'});
-  if(prepared.challenge.version===SYRUP_ENDURANCE){
-   const c=prepared.challenge,t=body.trace,next=prepared.state?.next_board??1;
-   if(c.rules!=='board-ledger-v2'||c.max_pours!==SYRUP_MAX_POURS)return reply(409,{error:'Verifier version mismatch'});
+  if(prepared?.status!=='active'&&!(prepared?.status==='finished'&&[KNOCKDOWN_ENDURANCE,SNOW_CAMPAIGN,SYRUP_ENDURANCE,SYRUP_UNDO].includes(prepared.challenge?.version)))return reply(409,{error:'This attempt is no longer active',status:prepared?.status||'unavailable'});
+  if(prepared.attempt_id!==body.attempt_id||!UUID.test(prepared.actor_id||'')||!UUID.test(prepared.session_id||'')||![VERSION,COOKIE_VERSION,CHIMNEY,STACK,SORTING,KNOCKDOWN,KNOCKDOWN_ENDURANCE,SYRUP_ENDURANCE,SYRUP_UNDO,BUBBLE,BLOCK,INVADERS,SNOW,SNOW_CAMPAIGN,CROSSING,SKI,SKI_ENDURANCE,VILLAGE,SWEETS,WORKSHOP,...CONTINUOUS_V2.keys()].includes(prepared.challenge?.version))return reply(409,{error:'Verifier version mismatch'});
+  if([SYRUP_ENDURANCE,SYRUP_UNDO].includes(prepared.challenge.version)){
+   const c=prepared.challenge,t=body.trace,next=prepared.state?.next_board??1,undo=c.version===SYRUP_UNDO;
+   if(c.rules!==(undo?SYRUP_UNDO_RULES:'board-ledger-v2')||c.max_pours!==(undo?SYRUP_UNDO_MAX:SYRUP_MAX_POURS))return reply(409,{error:'Verifier version mismatch'});
    if(!t||typeof t!=='object'||Array.isArray(t)||Object.keys(t).sort().join(',')!=='board,pours'||!Number.isSafeInteger(t.board)||t.board<1||t.board>1000000||!Array.isArray(t.pours)||t.pours.length<1||t.pours.length>SYRUP_MAX_POURS||bytes>8192)return reply(422,{error:'Invalid board proof'});
-   let r=null;if(t.board>=next){if(prepared.status!=='active'||t.board!==next)return reply(409,{error:'Board submitted out of sequence'});try{r=verifySyrupBoard(c.seed,t.board,t)}catch(err){return reply(422,{error:err instanceof Error?err.message:'Invalid board proof'})}}
+   let r=null;if(t.board>=next){if(prepared.status!=='active'||t.board!==next)return reply(409,{error:'Board submitted out of sequence'});try{r=(undo?verifySyrupUndoBoard:verifySyrupBoard)(c.seed,t.board,t)}catch(err){return reply(422,{error:err instanceof Error?err.message:'Invalid board proof'})}}
    let result;try{result=await rpc('elf_arcade_commit_syrup_board',{p_attempt_id:prepared.attempt_id,p_actor:prepared.actor_id,p_session:prepared.session_id,p_trace:t,p_points:r?.points??null,p_moves:r?.moves??null,p_terminal:r?.terminal??null},service,'Bearer '+service)}catch{return reply(503,{error:'Board not confirmed. Retry the same proof.'})}
    if(!result.ok)return reply(result.status===401||result.status===403?403:409,{error:'Board not confirmed. Retry the same proof.'});
    return reply(200,result.data);

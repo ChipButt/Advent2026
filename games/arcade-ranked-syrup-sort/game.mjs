@@ -1,4 +1,7 @@
-import {VERSION,RULES,makeSyrupBoard,syrupCanPour,syrupPour} from './engine.mjs';
+import * as legacyRules from './engine.mjs';
+import * as paidRules from './engine-v3.mjs';
+let engine=paidRules;
+const canUndo=state=>engine===paidRules&&paidRules.syrupCanUndo(state);
 import {paintCanvas,animatedPour} from './glass-art.mjs';
 const {createElfAudio}=(()=>{// Shared, optional, non-blocking Elflympics audio. All files are bundled locally.
 const base=new URL("../shared/audio/",location.href);
@@ -59,9 +62,9 @@ function render(){
  const glassHeight=Math.max(1,Math.floor(Math.min(cellH,cellW*.98/.61,innerWidth>=800?235:220)));
  rack.style.setProperty("--glass-height",glassHeight+"px");rack.style.setProperty("--glass-width",Math.floor(glassHeight*.61)+"px");
  $("level").textContent=String(board.board).padStart(2,"0");$("score").textContent=String(total);$("pours").textContent=String(board.allowance-board.moves).padStart(2,"0");$("pours").parentElement.classList.toggle("danger",board.allowance-board.moves<=3);$("filled").textContent=board.bottles.filter(filled).length+"/"+board.colours;
- $("symbols").disabled=busy||waiting||ended;$("symbols").setAttribute("aria-pressed",String(labels));
+ $("symbols").disabled=busy||waiting||ended;$("undo").hidden=engine!==paidRules;$("undo").disabled=busy||waiting||ended||!canUndo(board);$("undoHint").hidden=!(engine===paidRules&&canUndo(board)&&!engine.syrupHasPour(board.bottles));$("controls").dataset.legacy=String(engine!==paidRules);$("symbols").setAttribute("aria-pressed",String(labels));
  const oldFocus=document.activeElement?.dataset?.index;
- rack.innerHTML=board.bottles.map((b,i)=>{const top=b.length?COLORS[b.at(-1)].name:"empty",legal=selection!==null&&syrupCanPour(board.bottles,selection,i),s=b.length?b.map(v=>COLORS[v].name).join(", "):"empty";return '<button class="bottle'+(selection===i?' selected':'')+(legal?' target':'')+(filled(b)?' sealed':'')+'" data-index="'+i+'" data-ea-direct-object="true" type="button" aria-label="Bottle '+(i+1)+': '+s+' (top '+top+')" aria-pressed="'+(selection===i)+'"><canvas aria-hidden="true"></canvas></button>'}).join("");
+ rack.innerHTML=board.bottles.map((b,i)=>{const top=b.length?COLORS[b.at(-1)].name:"empty",legal=selection!==null&&engine.syrupCanPour(board.bottles,selection,i),s=b.length?b.map(v=>COLORS[v].name).join(", "):"empty";return '<button class="bottle'+(selection===i?' selected':'')+(legal?' target':'')+(filled(b)?' sealed':'')+'" data-index="'+i+'" data-ea-direct-object="true" type="button" aria-label="Bottle '+(i+1)+': '+s+' (top '+top+')" aria-pressed="'+(selection===i)+'"><canvas aria-hidden="true"></canvas></button>'}).join("");
  // Correct dimensions come from actual fitted CSS canvas; no stretched bitmap.
  Array.from(rack.children).forEach((el,i)=>paintCanvas(el.querySelector("canvas"),board.bottles[i],{colors:COLORS,labels,completed:filled(board.bottles[i])}));
  if(oldFocus!==undefined)rack.querySelector('[data-index="'+oldFocus+'"]')?.focus({preventScroll:true});
@@ -69,7 +72,7 @@ function render(){
 function announce(message){$("announce").textContent=message;}
 function banner(message,ms=600){clearTimeout(noticeTimer);$("stageBanner").textContent=message;$("stageBanner").hidden=false;noticeTimer=setTimeout(()=>$("stageBanner").hidden=true,ms);}
 function startBoard(index){
- board=makeSyrupBoard(seed,index);trace=[];selection=null;waiting=busy=ended=false;$("overlay").hidden=true;$("stageBanner").hidden=true;render();announce("Level "+index+", "+board.colours+" syrup colours, "+board.allowance+" pours.");
+ board=engine.makeSyrupBoard(seed,index);trace=[];selection=null;waiting=busy=ended=false;$("overlay").hidden=true;$("stageBanner").hidden=true;render();announce("Level "+index+", "+board.colours+" syrup colours, "+board.allowance+" pours.");
 }
 function sendProof(){
  if(!board?.terminal||!waiting)return;
@@ -87,26 +90,39 @@ function choose(index){
  if(!ready()||!Number.isInteger(index)||index<0||index>=board.bottles.length)return;
  if(selection===null){if(!board.bottles[index].length){sound("error",{volume:.16,duration:.18});announce("Select a bottle containing syrup.");return;}selection=index;sound("select",{volume:.16,duration:.18});render();return;}
  if(selection===index){selection=null;render();return;}
- const from=selection,result=syrupPour(board,from,index);
+ const from=selection,result=engine.syrupPour(board,from,index);
  if(!result){if(board.bottles[index].length){selection=index;sound("select",{volume:.12,duration:.18});render();}else sound("error",{volume:.16,duration:.18});announce("Only pour into an empty bottle or matching colour with room.");return;}
- const source=$("bottles").querySelector('[data-index="'+from+'"]'),destination=$("bottles").querySelector('[data-index="'+index+'"]'),prior=board.bottles,completed=filled(result.bottles[index])&&!filled(prior[index]);
- selection=null;busy=true;$("symbols").disabled=true;
- animatedPour({scene:$("scene"),overlay:$("pourCanvas"),source,target:destination,fromLayers:prior[from],toLayers:prior[index],moved:result.moved,color:result.color,colors:COLORS,labels,onFlow:()=>sound("pour-water.wav",{volume:.30,duration:.68,offset:.7}),onFinish:()=>{
-   board=result;trace.push([from,index]);busy=false;render();
+
+ applyAnimation(result,from,index,[from,index]);
+}
+function applyAnimation(result,from,to,action){
+ const source=$("bottles").querySelector('[data-index="'+from+'"]'),destination=$("bottles").querySelector('[data-index="'+to+'"]'),prior=board.bottles,completed=action.length===2&&filled(result.bottles[to])&&!filled(prior[to]);
+ selection=null;busy=true;$("symbols").disabled=true;$("undo").disabled=true;$("undoHint").hidden=true;
+ animatedPour({scene:$("scene"),overlay:$("pourCanvas"),source,target:destination,fromLayers:prior[from],toLayers:prior[to],moved:result.moved,color:result.color,colors:COLORS,labels,onFlow:()=>sound("pour-water.wav",{volume:.30,duration:.68,offset:.7}),onFinish:()=>{
+   board=result;trace.push(action);busy=false;render();
+   if(action.length===1)announce("Last pour reversed. One pour used.");
    if(completed)sound("bell",{volume:.11,duration:.24});
    if(board.terminal){waiting=true;if(board.terminal==="cleared")sound("counter-bell",{volume:.14,duration:.46});else sound("error",{volume:.18,duration:.45});sendProof();}
  }});
 }
+function undo(){
+ if(!ready()||!canUndo(board))return;
+ const result=paidRules.syrupUndo(board);
+ if(!result)return;
+ sound("select",{volume:.16,duration:.18});applyAnimation(result,result.from,result.to,["undo"]);
+}
+$("undo").addEventListener("click",undo);
+
 $("bottles").addEventListener("click",e=>{const el=e.target.closest("[data-index]");if(el)choose(Number(el.dataset.index));});
 $("symbols").addEventListener("click",()=>{if(!ready())return;labels=!labels;render();announce(labels?"Colour symbols on":"Colour symbols off");});
 $("retry").addEventListener("click",()=>{if(waiting&&board?.terminal)sendProof();});
-document.addEventListener("keydown",e=>{if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;const keys="1234567890-=",i=keys.indexOf(e.key);if(i>=0&&e.key.length===1){e.preventDefault();choose(i);}else if(e.key==="Escape"&&ready()){selection=null;render();}});
+document.addEventListener("keydown",e=>{if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key.toLowerCase()==="u"){e.preventDefault();undo();return;}const keys="1234567890-=",i=keys.indexOf(e.key);if(i>=0&&e.key.length===1){e.preventDefault();choose(i);}else if(e.key==="Escape"&&ready()){selection=null;render();}});
 window.addEventListener("resize",()=>{if(board&&!busy)render();});
 window.elfArcadeActionAudioEnabled=()=>ready();
 window.elfArcadeHelpPause=(on)=>{if(on){if(busy||waiting||ended)return false;paused=true;audio.stopAll();return true;}paused=false;if(window.__syrupNext){const next=window.__syrupNext;delete window.__syrupNext;startBoard(next);}return true;};
 window.addEventListener("message",e=>{
  if(!embedded||e.source!==parent||!e.data||typeof e.data!=="object")return;const d=e.data;
- if(d.type==="elf-arcade-init"&&d.game==="christmas-potion-sort"&&!booted){const c=d.challenge,st=d.state;if(c?.version!==VERSION||c.rules!==RULES||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff||c.max_pours!==50)return;
+ if(d.type==="elf-arcade-init"&&d.game==="christmas-potion-sort"&&!booted){const c=d.challenge,st=d.state;engine=c?.version===legacyRules.VERSION&&c.rules===legacyRules.RULES?legacyRules:paidRules;if(c?.version!==engine.VERSION||c.rules!==engine.RULES||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff||c.max_pours!==50)return;
   seed=c.seed;total=Number.isSafeInteger(st?.score)&&st.score>=0?st.score:0;startBoard(Number.isSafeInteger(st?.next_board)&&st.next_board>=1?st.next_board:1);booted=true;parent.postMessage({type:"elf-arcade-auto-started",game:"christmas-potion-sort"},"*");}
  if(d.type==="elf-arcade-syrup-board-receipt"&&waiting&&board?.terminal&&d.board===board.board){
   if(d.status==="active"&&board.terminal==="cleared"&&d.state?.next_board===board.board+1&&Number.isSafeInteger(d.state.score)&&d.state.score>=total){const points=d.state.score-total;total=d.state.score;advance(d.state.next_board,points);}

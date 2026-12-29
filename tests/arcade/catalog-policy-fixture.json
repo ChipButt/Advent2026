@@ -237,7 +237,7 @@
       "points_scale": null,
       "raw_score_step": 10,
       "points_description": null,
-      "rules": "board-ledger-v2"
+      "rules": "board-ledger-undo-v3"
     }
   },
   {
