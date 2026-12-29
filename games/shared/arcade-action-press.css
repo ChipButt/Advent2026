@@ -1,0 +1,14 @@
+/* Every real native action target has immediate physical down feedback. This
+   affects paint only, never its layout dimensions or gameplay state. Existing
+   moulded/jewel controls use their original paired pressed artwork instead. */
+html[data-ea-press-ui] :is(button,[role=button],input[type=button],input[type=submit],input[type=reset]):is([data-ea-action-pressed=true],[data-ea-game-held=true]){
+ translate:0 2px!important;
+ filter:brightness(.86)!important;
+ box-shadow:inset 0 3px 5px #0007,0 1px 0 #0003!important;
+}
+/* Unified jewel faces already simulate cap depth using their paired artwork;
+   do not move their fixed touch targets or overlay a second shadow. */
+@media(hover:none),(pointer:coarse){
+ html[data-ea-press-ui][data-ea-unified-controls=true] [data-ea-action-control=true]:is([data-ea-action-pressed=true],[data-ea-game-held=true]){translate:none!important;box-shadow:none!important;filter:none!important}
+ html[data-ea-press-ui=santa-invaders] :is(#moveLeft,#moveRight,#fire)[data-ea-deck-button]:is([data-ea-action-pressed=true],[data-ea-game-held=true]){translate:none!important;box-shadow:none!important;filter:none!important}
+}
