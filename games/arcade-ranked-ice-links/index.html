@@ -240,7 +240,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#244467 0%,#112744 40%,#09192f
 <div class="app">
   <header class="topbar">
     <a class="iconBtn" href="../advent-2026/" aria-label="Back to Advent Playroom">‹</a>
-    <div class="brand"><span class="eyebrow">ELFLYMPICS 2026 · WINTER GAMES</span><h1>ICE LINKS</h1></div>
+    <div class="brand"><span class="eyebrow">ELFINGTON</span><h1>ICE LINKS</h1></div>
     <div class="topright"><span class="version">V8 · ADVENT</span><button id="menuBtn" class="iconBtn" type="button" aria-label="Game menu">☰</button></div>
   </header>
   <section class="hud" aria-label="Puzzle status">
@@ -522,7 +522,7 @@ function initNew(level,progress,prepared){
 function open(id){closeAll();$(id).hidden=false;}
 function closeAll(){document.querySelectorAll('.overlay').forEach(function(e){e.hidden=true;});var frame=$('localDemo');if(frame&&frame.getAttribute('src')!=='about:blank')frame.setAttribute('src','about:blank');}
 function showMenu(){if(!state||state.won)return;soundButton();open('menuOverlay');}
-function showHelp(){closeAll();open('rulesOverlay');$('localDemoCaption').textContent='Join all islands into one network. Each number is how many bridges it needs. Tap two adjacent islands to build a bridge; tap an existing bridge to add a second or remove both. Bridges cannot cross. Undo is allowed; hints are not available in ranked play.';}
+function showHelp(){closeAll();open('rulesOverlay');$('localDemoCaption').textContent='Join all islands into one network. Each number is how many bridges it needs. Tap two adjacent islands to build a bridge; tap an existing bridge to add a second or remove both. Bridges cannot cross. Tap Undo to reverse the last bridge.';}
 window.addEventListener('message',function(e){if(e.origin===location.origin&&e.source===$('localDemo').contentWindow&&e.data?.demoToken==='ice-help'&&e.data.type==='elf-demo-step')$('localDemoCaption').textContent=e.data.text;});
 var board=$('board');
 function boardPoint(e){
@@ -619,7 +619,7 @@ document.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener
 document.querySelectorAll('.overlay').forEach(function(el){el.addEventListener('pointerdown',function(e){if(e.target===el&&el.id!=='finalOverlay')closeAll();});});
 window.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();return;}if(e.target instanceof HTMLElement&&e.target.closest('.overlay:not([hidden])'))return;if((e.key==='z'&&(e.ctrlKey||e.metaKey))||e.key==='Backspace'){if(e.key==='Backspace'&&e.target.tagName==='INPUT')return;e.preventDefault();undo();}});
 setInterval(function(){if(state&&state.started&&!state.won&&!state.finished){refreshClock();$('timeLabel').textContent=timeText(state.seconds);save();}},1000);
-$('progressLine').textContent='Preparing your ranked Ice Links board…';$('hintBtn').disabled=true;
+$('progressLine').textContent='Preparing your Ice Links board…';$('hintBtn').disabled=true;
 var arcadeInitialized=false;window.addEventListener('message',function(e){var m=e.data;if(arcadeInitialized||e.source!==window.parent||m?.type!=='elf-arcade-init'||m.game!=='ice-links')return;var c=m.challenge;if(!c||c.version!==1||c.level!=='medium'||!Array.isArray(c.nodes)||c.nodes.length!==15||!Array.isArray(c.edges)||c.edges.length!==18||c.edges.some(q=>'answer' in q))return;arcadeInitialized=true;state={level:'medium',graph:{nodes:c.nodes,edges:c.edges},seenBoards:[],values:c.edges.map(()=>0),seconds:0,startedAt:0,started:false,won:false,finished:false,hints:0,moves:0,history:[],score:0,completed:0,streak:0,startLevel:'medium'};selected=-1;closeAll();render();board.setAttribute('data-ready','true');});
 window.parent.postMessage({type:'elf-arcade-ready'},'*');
 

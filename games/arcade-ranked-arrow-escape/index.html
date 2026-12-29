@@ -526,11 +526,11 @@ $('levelsClose').addEventListener('click',()=>overlay(winning?'result':'menu'));
 $('nextBtn').addEventListener('click',()=>{if(!managed)loadLevel(Math.min(MAX_LEVEL,board.level+1));});
 $('retryBtn').addEventListener('click',restart);
 $('soundBtn').addEventListener('click',()=>{progress.sound=!progress.sound;store();$('soundBtn').textContent='SOUND: '+(progress.sound?'ON':'OFF');});
-function openHelp(){overlay('help');$('helpStage').replaceChildren();$('helpCaption').textContent='Tap an arrow with a clear route in the direction its head points. Clear every arrow to complete the ranked board. Blocked arrows remain in place. No hints or restarts in ranked play.';}
+function openHelp(){overlay('help');$('helpStage').replaceChildren();$('helpCaption').textContent='Tap an arrow with a clear route in the direction its head points. Clear every arrow to finish. Blocked arrows stay put.';}
 window.addEventListener('message',event=>{
  if(!helpFrame||event.source!==helpFrame.contentWindow||event.origin!==location.origin||event.data?.demoToken!==helpToken)return;
  if(event.data.type==='elf-demo-step')$('helpCaption').textContent=event.data.text;
- if(event.data.type==='elf-demo-error')$('helpCaption').textContent='Tap arrows with a clear exit. Blocked arrows cost a heart.';
+ if(event.data.type==='elf-demo-error')$('helpCaption').textContent='Tap arrows with a clear exit. Blocked arrows stay put.';
  if(event.data.type==='elf-demo-replay')$('helpCaption').textContent='Clear every arrow to finish the puzzle.';
 });
 $('helpBtn').addEventListener('click',openHelp);

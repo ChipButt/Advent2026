@@ -1022,3 +1022,5 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
  #arcadeHub[data-screen=detail] .arcade-start-v3[data-game=christmas-potion-sort] .arcade-rules-guide .arcade-rules-lines>div{gap:1px!important}
  #arcadeHub[data-screen=detail] .arcade-start-v3[data-game=christmas-potion-sort] .arcade-rules-guide .arcade-rules-lines p{font-size:12px!important;line-height:1.12!important;margin:0!important}
 }
+
+@media(max-width:350px){#arcadeGameDialog[data-ea-game=christmas-potion-sort] #arcadeGameMode{display:none!important}}

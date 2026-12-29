@@ -1636,7 +1636,7 @@ async function populateReindeer(){
  }
 }
 async function boot(){
- if(endurance){const decor=document.querySelector('#startOverlay .decor');if(decor?.lastElementChild)decor.lastElementChild.textContent='No timer';const first=document.querySelector('#startOverlay .panel p');if(first)first.textContent='Deliver 12 parcels to clear each village stage. Mischief elves get harder after every stage. Earn points for faster deliveries, cottage bonuses and completion.';const finalLabel=$('finalGifts')?.parentElement;if(finalLabel)finalLabel.replaceChildren(document.createTextNode('Parcels collected: '),$('finalGifts'));}
+ if(endurance){const decor=document.querySelector('#startOverlay .decor');if(decor?.lastElementChild)decor.lastElementChild.hidden=true;const first=document.querySelector('#startOverlay .panel p');if(first)first.textContent='Deliver 12 parcels to clear each village stage. Earn points for faster deliveries and cottage bonuses.';const finalLabel=$('finalGifts')?.parentElement;if(finalLabel)finalLabel.replaceChildren(document.createTextNode('Parcels collected: '),$('finalGifts'));}
  $('startBtn').disabled=true;$('startBtn').textContent='LOADING VILLAGE ARTWORK...';
  try{
   const actorNames=['Elf','Elf','Elf','Elf','Elf'];

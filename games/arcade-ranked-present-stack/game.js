@@ -258,7 +258,7 @@ function pauseGame(reason='manual'){
  setOverlay(paused?'pause':'none');eaMusicSync();
 }
 function expireRank(){if(rankExpired||rankedPrefix)return;rankExpired=true;controlPairs=[];$('rankedNotice').hidden=false;}
-function prefixRank(){if(rankedPrefix||rankExpired||challenge.rules!=='endurance-prefix-v3')return;rankedPrefix={ticks:PROOF_MAX,controls:controlPairs.join('')};rankedScore=game.score;controlPairs=[];const notice=$('rankedNotice');notice.textContent='Ranked score limit reached. Keep playing.';notice.hidden=false;parent.postMessage({type:'elf-arcade-ranked-prefix',game:'present-stack',trace:rankedPrefix},'*');}
+function prefixRank(){if(rankedPrefix||rankExpired||challenge.rules!=='endurance-prefix-v3')return;rankedPrefix={ticks:PROOF_MAX,controls:controlPairs.join('')};rankedScore=game.score;controlPairs=[];const notice=$('rankedNotice');notice.textContent='Scoring has ended. Keep playing.';notice.hidden=false;parent.postMessage({type:'elf-arcade-ranked-prefix',game:'present-stack',trace:rankedPrefix},'*');}
 function frame(now){
  if(started&&!rankExpired&&!rankedPrefix&&now>=rankDeadline)expireRank();
  if(!last)last=now;
