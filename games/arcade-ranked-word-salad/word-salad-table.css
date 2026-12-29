@@ -163,6 +163,6 @@ html[data-ea-word-salad] .word{display:flex;align-items:center;justify-content:c
 html[data-ea-word-salad] .wordText{display:block;width:auto;max-width:100%;line-height:1;text-align:center;transform:translate(.05em,.05em)}
 html[data-ea-word-salad] .word:not(.found) .wordText{line-height:1}
 /* Thin, non-obscuring luminous stroke: held path plus live pointer segment. */
-html[data-ea-word-salad] .trace{overflow:hidden;mix-blend-mode:multiply}
-html[data-ea-word-salad] .trace polyline{stroke:#b98638;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.85;filter:none;fill:none}
-html[data-ea-word-salad] .trace #traceTail{stroke:#b98638}
+html[data-ea-word-salad] .trace{overflow:hidden}
+html[data-ea-word-salad] .trace #trace{stroke:#527d76;stroke-width:2.75;stroke-linecap:round;stroke-linejoin:round;opacity:.88;fill:none}
+html[data-ea-word-salad] .trace #traceTail{display:none}
