@@ -15,9 +15,11 @@ const server=http.createServer((req,res)=>{res.setHeader('Content-Type',req.url.
   });
   await p.goto('http://127.0.0.1:'+server.address().port+'/?'+id);await p.waitForTimeout(200);assert.equal(await p.evaluate(()=>qa.contextCount),0);await p.click('#start');await p.waitForTimeout(1300);const first=await p.evaluate(()=>qa.events);assert(first.some(e=>e.kind==='osc'&&e.type==='custom'));assert(first.some(e=>e.kind==='drum'&&Math.abs(e.len-.18)<.002));assert(first.some(e=>e.kind==='drum'&&Math.abs(e.len-.15)<.002));
   if(id!=='santa-invaders'){
-   const duration=32*60/bpm;await p.waitForTimeout((duration+1.2)*1000-1300);const e=await p.evaluate(()=>qa.events);const t0=e[0].t,t1=t0+duration;
+   const duration=32*60/bpm;await p.waitForTimeout((2*duration+1.2)*1000-1300);const e=await p.evaluate(()=>qa.events);const t0=e[0].t,t1=t0+duration,t2=t1+duration;
+   // The first downbeat has no prior phrase's echo tail; compare settled
+   // second and third downbeats instead, preserving exact timing tolerance.
    const sig=t=>e.filter(x=>Math.abs(x.t-t)<.004).map(x=>x.kind==='osc'?'f'+Math.round(x.f):'d'+Math.round(x.len*1000)).sort();
-   assert.deepEqual(sig(t1),sig(t0),id+' complete phrase does not repeat at exact next bar');assert(sig(t0).length>=3);console.log('PASS complete repeated 8-bar phrase',id,JSON.stringify({seconds:duration,first:sig(t0),repeat:sig(t1),events:e.length}));
+   assert.deepEqual(sig(t2),sig(t1),id+' complete settled phrase does not repeat at exact next bar');assert(sig(t1).length>=3);console.log('PASS complete repeated 8-bar phrase',id,JSON.stringify({seconds:duration,first:sig(t1),repeat:sig(t2),events:e.length}));
   }else{
    await p.waitForTimeout(1600);const low=await p.evaluate(()=>qa.events.filter(x=>x.kind==='drum'&&Math.abs(x.len-.055)<.002).map(x=>x.t));await p.evaluate(()=>threat=1);await p.waitForTimeout(3400);const high=await p.evaluate(()=>qa.events.filter(x=>x.kind==='drum'&&Math.abs(x.len-.055)<.002).map(x=>x.t));const delta=xs=>Math.min(...xs.slice(1).map((x,i)=>x-xs[i]).filter(x=>x>.06));assert(Math.abs(delta(low)-30/86)<.025);assert(Math.abs(delta(high.slice(-6))-30/154)<.025);console.log('PASS Garden actual hat tempo',delta(low),delta(high.slice(-6)));
   }
