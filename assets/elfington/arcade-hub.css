@@ -1004,3 +1004,21 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 #arcadeGameDialog[data-ea-game=christmas-potion-sort] :is(.arcade-game-head,.arcade-game-head *,.arcade-result-card,.arcade-result-card *,#arcadeControlsGuide,#arcadeControlsGuide *){font-family:"Elfington Pixel",ui-monospace,monospace!important;font-weight:400!important}
 #arcadeGameDialog[data-ea-game=christmas-potion-sort] #arcadeControlsGuide article{width:min(100%,640px)!important;min-width:0;max-width:100%!important}
 @media(max-width:500px),(max-height:600px){#arcadeGameDialog[data-ea-game=christmas-potion-sort] #arcadeControlsGuide{padding:10px!important}#arcadeGameDialog[data-ea-game=christmas-potion-sort] #arcadeControlsGuide article{padding:12px 10px!important;max-height:100%!important}#arcadeGameDialog[data-ea-game=christmas-potion-sort] #arcadeControlsGuide h2{margin:5px 0 8px!important}#arcadeGameDialog[data-ea-game=christmas-potion-sort] #arcadeControlsGuide h3{margin:6px 0 3px!important}#arcadeGameDialog[data-ea-game=christmas-potion-sort] #arcadeControlsGuide p{font-size:14px!important;line-height:1.25!important;margin:4px 0!important}#arcadeGameDialog[data-ea-game=christmas-potion-sort] #arcadeHelpStatus{min-height:0!important;margin:5px 0 0!important}#arcadeGameDialog[data-ea-game=christmas-potion-sort] #arcadeControlsGuide .arcade-control-list{gap:4px!important}#arcadeGameDialog[data-ea-game=christmas-potion-sort] #arcadeControlsGuide .arcade-controls-guide-actions{margin:6px auto 0!important;gap:6px!important}#arcadeGameDialog[data-ea-game=christmas-potion-sort] #arcadeControlsGuide .arcade-controls-guide-actions button{min-height:44px;padding:7px 12px!important}}
+/* Keep the Syrup rules link inside its own instruction panel on narrower phones
+   at every screen height, not only the previous 650px breakpoint. */
+@media(max-width:350px){
+ #arcadeHub[data-screen=detail] .arcade-start-v3[data-game=christmas-potion-sort] .arcade-rules-first{position:relative;align-content:start;grid-template-rows:auto auto;gap:3px 7px!important;padding:3px 0!important}
+ #arcadeHub[data-screen=detail] .arcade-start-v3[data-game=christmas-potion-sort] .arcade-rules-first .arcade-start-kicker{display:block;min-height:29px;padding-right:75px;line-height:1.1}
+ #arcadeHub[data-screen=detail] .arcade-start-v3[data-game=christmas-potion-sort] .arcade-rules-first .arcade-guide-page{position:absolute;right:0;top:1px;z-index:3;min-width:70px;min-height:29px;padding:2px 5px;font-size:13px}
+ #arcadeHub[data-screen=detail] .arcade-start-v3[data-game=christmas-potion-sort] .arcade-rules-first .arcade-start-copy p{font-size:12px!important;line-height:1.15!important}
+ #arcadeHub[data-screen=detail] .arcade-start-v3[data-game=christmas-potion-sort] .arcade-rules-first .arcade-start-controls{font-size:12px!important;line-height:1.12!important;margin:1px 0!important}
+ #arcadeHub[data-screen=detail] .arcade-start-v3[data-game=christmas-potion-sort] .arcade-rules-first .arcade-control-list{gap:1px!important}
+}
+@media(max-width:350px){
+ #arcadeHub[data-screen=detail] .arcade-start-v3[data-game=christmas-potion-sort] .arcade-extra-guide{gap:1px!important}
+ #arcadeHub[data-screen=detail] .arcade-start-v3[data-game=christmas-potion-sort] .arcade-extra-guide h3{font-size:15px!important;margin:0!important}
+ #arcadeHub[data-screen=detail] .arcade-start-v3[data-game=christmas-potion-sort] .arcade-rules-guide .arcade-rules-lines{gap:2px!important}
+ #arcadeHub[data-screen=detail] .arcade-start-v3[data-game=christmas-potion-sort] .arcade-rules-guide .arcade-rules-lines strong{font-size:12px!important;line-height:1.1!important}
+ #arcadeHub[data-screen=detail] .arcade-start-v3[data-game=christmas-potion-sort] .arcade-rules-guide .arcade-rules-lines>div{gap:1px!important}
+ #arcadeHub[data-screen=detail] .arcade-start-v3[data-game=christmas-potion-sort] .arcade-rules-guide .arcade-rules-lines p{font-size:12px!important;line-height:1.12!important;margin:0!important}
+}
