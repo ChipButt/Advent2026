@@ -124,7 +124,11 @@ function syncPanorama(index){
  if(!matchMedia("(hover:hover) and (pointer:fine)").matches||!backdrop||panoramaTheme===index)return;
  if(!panorama){panorama=document.createElement("canvas");panorama.id="arcadeLandscape";panorama.setAttribute("aria-hidden","true");panorama.width=W*5;panorama.height=VIEW_H;canvas.before(panorama)}
  const g=panorama.getContext("2d");g.imageSmoothingEnabled=false;g.clearRect(0,0,panorama.width,panorama.height);
- for(let n=0;n<5;n++){g.save();g.translate(n*W+(n%2?W:0),0);g.scale(n%2?-1:1,1);g.drawImage(backdrop,0,0,W,VIEW_H,0,0,W,VIEW_H);g.restore()}
+ // Decorative sides use scenery only, never mirror the playable boundary
+ // or its lettering. A darker orchard surround keeps the active lane clear.
+ for(let n=0;n<5;n++){g.save();g.translate(n*W+(n%2?W:0),0);g.scale(n%2?-1:1,1);g.drawImage(images.ground,0,0,W,H,0,0,W,VIEW_H);g.restore()}
+ g.fillStyle=THEMES[index].shade;g.fillRect(0,0,panorama.width,VIEW_H);
+ g.fillStyle="rgba(8,25,20,.37)";g.fillRect(0,0,panorama.width,VIEW_H);
  panoramaTheme=index;
 }
 function background(){
