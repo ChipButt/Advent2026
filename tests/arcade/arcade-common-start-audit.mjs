@@ -124,7 +124,7 @@ try{
   // Actual parent Settings pause and two switches. Keep the default gameplay
   // journey intact by resuming with the same sound state after this test.
   if(tag==='PHONE'){
-   await f.locator('body').press('Shift');await f.waitForFunction(()=>window.__eaMusicNotes.length>=2,{},{timeout:6000});
+   const focused=await f.evaluate(()=>{const e=[...document.querySelectorAll('button:not([disabled]),canvas,[tabindex]')].find(n=>{const r=n.getBoundingClientRect(),s=getComputedStyle(n);return r.width>0&&r.height>0&&s.visibility!=='hidden'&&s.display!=='none'&&!n.closest('[hidden],[inert]')});if(!e)return false;if(!e.matches('button,input,select,textarea,a[href],[tabindex]'))e.tabIndex=-1;e.focus({preventScroll:true});return document.activeElement===e});assert.ok(focused,id+' native focus for trusted music unlock');await p.keyboard.press('q');await f.waitForFunction(()=>window.__eaMusicNotes.length>=2,{},{timeout:6000});
    const help=p.locator('#arcadeGameHelp');await help.waitFor({state:'visible',timeout:10000});await help.click();await p.locator('#arcadeResumeGame').waitFor({timeout:26000});await p.locator('#arcadePauseAudio').click();
    const dlg=p.locator('#arcadeAudioSettings');await dlg.locator('[data-channel=sfx]').click();await dlg.locator('[data-channel=music]').click();
    await f.waitForFunction(()=>window.ElfArcadeSound?.prefs().sfx===true&&window.ElfArcadeSound?.prefs().music===false,{},{timeout:5000});
