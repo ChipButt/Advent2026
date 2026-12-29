@@ -98,6 +98,7 @@ jobs:
       - run: node tests/arcade/garden-guard-animation-native.mjs
       - run: node tests/arcade/garden-guard-hit-native.mjs
       - run: node tests/arcade/garden-guard-muzzle-native.mjs
+      - run: node tests/arcade/garden-guard-adaptive-audio.cjs
       - run: node tests/arcade/arcade-action-press.mjs
       - run: node tests/arcade/arcade-action-press-fast.mjs
       - run: node tests/arcade/arcade-action-audio.mjs

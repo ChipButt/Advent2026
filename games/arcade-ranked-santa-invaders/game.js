@@ -53,11 +53,11 @@ const ui={score:$("score"),wave:$("wave"),lives:$("lives"),banner:$("waveBanner"
   hero:$("heroCanvas"),overlay:$("overlay"),title:$("overlayTitle"),text:$("overlayText"),primary:$("primaryButton"),
   secondary:$("secondaryButton"),sound:$("soundButton"),result:$("resultStrip"),
   endScore:$("endScore"),endBest:$("endBest"),hint:$("controlsHint"),announce:$("announce")};
-const ASSETS={atlas:"art/sprites.png",ground:"art/garden.webp",walk:"art/fox-walk.png"};
+const ASSETS={atlas:"art/sprites.png",ground:"art/garden.webp",walk:"art/fox-walk.png",aim:"art/fox-aim.png"};
 const images={},clamp=(v,min,max)=>Math.max(min,Math.min(max,v)),rand=(a,b)=>a+Math.random()*(b-a);
-let ready=false,failed=false,audio=null,soundOn=true;
+let ready=false,failed=false,soundOn=true;
 // Pure presentation: actual simulation displacement drives the walk cycle.
-let visualMoveDx=0,visualWalkDistance=0,visualHitAt=-Infinity,visualHitDirection=1,hitFoxTint=null,visualFirePulseUntil=-Infinity,visualFireAimUntil=-Infinity,visualFireFace=1,visualTickStartX=W/2,visualTapFire=false;
+let visualMoveDx=0,visualWalkDistance=0,visualHitAt=-Infinity,visualHitDirection=1,hitFoxTint=null,aimFoxTint=null,visualFirePulseUntil=-Infinity,visualFireAimUntil=-Infinity,visualFireFace=1,visualTickStartX=W/2,visualTapFire=false;
 try{soundOn=localStorage.getItem("gamebox-santa-invaders-sound")!=="off"}catch(e){}
 let best=0;try{best=Number(localStorage.getItem("gamebox-santa-invaders-best")||0)||0}catch(e){}
 const held={left:false,right:false,fire:false};
@@ -67,19 +67,13 @@ const game={state:"ready",returnTo:"ready",score:0,lives:3,wave:1,time:0,
   direction:1,gridX:20,gridY:84,fireClock:1.7,specialClock:14,
   grace:0,transition:0,flash:0,shake:0,bannerTimer:0,
   rules:difficultyFor(1),startCount:0,formationName:"SCOUTS",overReason:""};
-function tone(freq=520,length=.055,type="square",vol=.022){
-  if(!soundOn)return;
-  try{
-    const AC=window.AudioContext||window.webkitAudioContext;if(!AC)return;
-    if(!audio)audio=new AC();
-    if(audio.state==="suspended")audio.resume();
-    const o=audio.createOscillator(),g=audio.createGain(),now=audio.currentTime;
-    o.type=type;o.frequency.setValueAtTime(freq,now);
-    o.frequency.exponentialRampToValueAtTime(Math.max(80,freq*.7),now+length);
-    g.gain.setValueAtTime(vol,now);g.gain.exponentialRampToValueAtTime(.001,now+length);
-    o.connect(g);g.connect(audio.destination);o.start(now);o.stop(now+length+.01);
-  }catch(e){}
+function gardenAudioUpdate(){
+ const active=started&&!submitted&&activeState();
+ // The lowest surviving pest is the musical pressure signal, not elapsed time.
+ const bottom=active&&game.state==="playing"?game.invaders.reduce((m,e)=>e.alive?Math.max(m,xy(e).y+INVADER_H):m,0):0;
+ window.GardenAudio?.update({enabled:soundOn,active,threat:clamp((bottom-110)/(ICE_LINE_Y-110),0,1),butterfly:!!game.special});
 }
+function gardenCue(name,kind){window.GardenAudio?.cue(name,kind)}
 function announce(message){ui.announce.textContent=message}
 function showBanner(message){
   ui.banner.textContent=message;ui.banner.classList.add("on");game.bannerTimer=1.45;announce(message);
@@ -128,24 +122,31 @@ function drawHitFox(age){
  const pose=hitFoxPose(age);ctx.save();ctx.imageSmoothingEnabled=false;ctx.translate(Math.round(player.x+pose.dx),Math.round(player.y+pose.dy));if(typeof ctx.rotate==="function")ctx.rotate(pose.angle);ctx.scale(pose.sx,pose.sy);
  ctx.drawImage(im,0,0,64,64,-21,-21,42,42);ctx.globalAlpha=Math.max(0,1-pose.progress);ctx.drawImage(hitFoxTint,0,0,64,64,-21,-21,42,42);ctx.restore();
 }
-// Approved aiming sprite muzzle is at the upper right, about (58,12) in
-// its 64px cell. Launch one rendered acorn just outside that tip, then
-// smoothly converge onto the unchanged authoritative shot path in 85ms.
-function foxMuzzle(){
- const hitAge=game.time-visualHitAt,dx=player.x-visualTickStartX;
- visualFireFace=dx<-.001?-1:1;visualFireAimUntil=game.time+.085;
- if(hitAge>=0&&hitAge<.34){const p=hitFoxPose(hitAge),mx=19*p.sx,my=-16*p.sy;visualFireFace=1;return {dx:p.dx+mx*Math.cos(p.angle)-my*Math.sin(p.angle),dy:p.dy+mx*Math.sin(p.angle)+my*Math.cos(p.angle)}}
- return {dx:visualFireFace*19,dy:-16};
+// Dedicated aim pose uses the same fox/body anchor with its original launcher
+// rotated upright. The barrel tip is centred (cell x32), at local y−23.625.
+// Render every projectile on its actual physical path: no horizontal blend.
+function beginVisualAim(){
+ visualFireFace=player.x-visualTickStartX<-.001?-1:1;
+ visualFireAimUntil=game.time+.085;
 }
-function visualShotPosition(b){
- if(!Number.isFinite(b.visualBorn))return{x:b.x,y:b.y};
- const t=clamp((game.time-b.visualBorn)/.085,0,1),blend=1-smoothstep(t);
- return {x:b.x+(b.visualDX||0)*blend,y:b.y+(b.visualDY||0)*blend};
+function drawAimFox(x,y,flip,alpha,pose=null){
+ const im=images.aim;if(!im||!im.complete||!im.naturalWidth)return;
+ const muzzleY=-23.625;
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=alpha;
+ // During recoil, compensate the small pose rotation at the centred barrel,
+ // so the straight acorn still leaves the depicted muzzle without curving.
+ const centreX=pose?x+Math.sin(pose.angle)*muzzleY*pose.sy:x;
+ ctx.translate(Math.round(centreX),Math.round(y+(pose?pose.dy:0)));
+ if(pose){ctx.rotate(pose.angle);ctx.scale(pose.sx,pose.sy)}
+ if(flip)ctx.scale(-1,1);
+ ctx.drawImage(im,0,0,128,144,-21,-26.25,42,47.25);
+ if(pose){
+  if(!aimFoxTint){aimFoxTint=document.createElement("canvas");aimFoxTint.width=128;aimFoxTint.height=144;const g=aimFoxTint.getContext("2d");g.imageSmoothingEnabled=false;g.drawImage(im,0,0);g.globalCompositeOperation="source-atop";g.fillStyle="rgba(241,60,49,.68)";g.fillRect(0,0,128,144)}
+  ctx.globalAlpha=Math.max(0,1-pose.progress);ctx.drawImage(aimFoxTint,0,0,128,144,-21,-26.25,42,47.25);
+ }
+ ctx.restore();
 }
-function makeShot(vx,vy,muzzle){
- // Metadata is for drawing only. x/y/vx/vy/r and every collision stay exact.
- return {x:player.x,y:player.y-23,...(vx?{vx}:{}),vy,r:4,visualBorn:game.time,visualDX:muzzle.dx-vx/60,visualDY:muzzle.dy+23-vy/60};
-}
+
 
 function drawIceLine(g){
  const y=ICE_LINE_Y;
@@ -268,7 +269,7 @@ function shatterOnContact(enemies){
       particle(f.x+6,f.y+6,"#ecfcff",5);
     }
   }
-  if(broken)tone(225,.075,"triangle",.032);
+  if(broken)gardenCue("armor");
   return broken;
 }
 function openPanel(state){
@@ -306,37 +307,37 @@ function begin(){
   player.x=W/2;player.hurt=0;player.rapid=0;player.spread=0;player.shield=0;player.heat=0;player.jammed=false;player.fireCooldown=0;
   game.overReason="";visualMoveDx=0;visualWalkDistance=0;visualHitAt=-Infinity;visualHitDirection=1;visualFireAimUntil=-Infinity;visualFireFace=1;visualTickStartX=player.x;spawnWave();game.state=gardenIngress()?"ingress":"playing";closePanel();
   showBanner("WAVE 01 · "+game.formationName);
-  tone(660,.1,"triangle",.05);
+  gardenAudioUpdate();gardenCue("wave");
 }
 function pause(){
   if(!activeState())return;
-  game.returnTo=game.state;release();openPanel("paused");
+  game.returnTo=game.state;release();openPanel("paused");gardenAudioUpdate();
 }
-function resume(){game.state=game.returnTo;closePanel()}
+function resume(){game.state=game.returnTo;closePanel();gardenAudioUpdate()}
 function end(reason=""){
   game.overReason=reason;
   release();saveBest();openPanel("over");announce("Run over. Score: "+game.score);
-  tone(210,.2,"sawtooth",.05);
+  gardenCue("end");gardenAudioUpdate();
 
 }
 function damagePlayer(impact){
   if(game.state!=="playing"||player.hurt>0||game.lives<=0)return;
-  if(player.shield>0){player.shield=0;player.hurt=.65;particle(player.x,player.y,"#91edee",18);showBanner("SHIELD SAVED YOU!");tone(440,.12,"triangle",.04);return;}
+  if(player.shield>0){player.shield=0;player.hurt=.65;particle(player.x,player.y,"#91edee",18);showBanner("SHIELD SAVED YOU!");gardenCue("shield");return;}
   visualHitAt=game.time;visualHitDirection=impact?.x<player.x?1:-1;
   game.lives=Math.max(0,game.lives-1);player.hurt=1.55;game.shake=4;game.flash=.17;
-  particle(player.x,player.y,"#d55a5d",18);hud();tone(165,.15,"sawtooth",.055);
+  particle(player.x,player.y,"#d55a5d",18);hud();gardenCue("hurt");
   if(game.lives<=0)end();
 }
 function addScore(n){game.score+=n;hud()}
 function fire(){
   if(game.state!=="playing"||player.fireCooldown>0||player.jammed)return;
   if(visualTapFire&&!(mask&4)){visualFirePulseUntil=game.time+.06;syncFirePressed();}
-  const muzzle=foxMuzzle();game.shots.push(makeShot(0,-490,muzzle));
-  if(player.spread>0)for(const vx of [-115,115])game.shots.push(makeShot(vx,-470,muzzle));
+  beginVisualAim();game.shots.push({x:player.x,y:player.y-23,vy:-490,r:4});
+  if(player.spread>0)for(const vx of [-115,115])game.shots.push({x:player.x,y:player.y-23,vx,vy:-470,r:4});
   player.fireCooldown=player.rapid>0?.105:.24;
   player.heat=Math.min(1,player.heat+(player.rapid>0?.085:.17));
-  if(player.heat>=1){player.jammed=true;announce("Release FIRE to cool");tone(180,.09,"triangle",.035);}
-  tone(player.rapid>0?850:720,.025,"triangle",.024);
+  if(player.heat>=1){player.jammed=true;announce("Release FIRE to cool");gardenCue("jam");}
+  gardenCue("acorn");
 }
 function enemyFire(){
   const choices=[];
@@ -351,10 +352,10 @@ function enemyFire(){
   const mode=Math.floor((game.wave-1)/3)%3;
   const travel=Math.max(.25,(player.y-(p.y+12))/game.rules.projectileSpeed);
   const vx=clamp((player.x-p.x-12)/travel,-175,175);
-  game.enemyShots.push({x:p.x+12,y:p.y+12,vx,vy:game.rules.projectileSpeed,r:4});
+  game.enemyShots.push({x:p.x+12,y:p.y+12,vx,vy:game.rules.projectileSpeed,r:4});gardenCue("pest",e.type);
   if(mode===2&&choices.length>1){
     const other=choices[(choices.indexOf(e)+Math.ceil(choices.length/2))%choices.length],q=xy(other);
-    game.enemyShots.push({x:q.x+12,y:q.y+12,vx:0,vy:game.rules.projectileSpeed*.9,r:4});
+    game.enemyShots.push({x:q.x+12,y:q.y+12,vx:0,vy:game.rules.projectileSpeed*.9,r:4});gardenCue("pest",other.type);
   }
   particle(p.x+12,p.y+18,"#f5a285",5);
 }
@@ -363,7 +364,7 @@ function nextWave(){
   addScore(100+(endurance()?Math.min(game.wave,15):game.wave)*30);game.wave++;spawnWave();
   game.transition=1.6;game.state="between";
   showBanner("WAVE "+String(game.wave).padStart(2,"0")+" · "+game.formationName+((game.wave-1)%3===0?" · "+themeFor(game.wave).name:""));
-  tone(920,.15,"triangle",.05);
+  gardenCue("wave");
 }
 function move(dt){
   game.time+=dt;
@@ -402,7 +403,7 @@ function move(dt){
     if((game.direction>0&&right>maxX)||(game.direction<0&&left<minX)){
       game.gridX+=game.direction>0?maxX-right:minX-left;
       game.direction*=-1;game.gridY+=game.rules.drop;
-      tone(180,.025,"square",.01);
+      
     }
     shatterOnContact(live);
     if(gardenIngress()?live.some(e=>xy(e).y+INVADER_H>=ICE_LINE_Y):xs.some(p=>p.y+INVADER_H>=ICE_LINE_Y)){
@@ -439,15 +440,15 @@ function move(dt){
       if(kind==="spread"){player.spread=8;showBanner("TRIPLE SHOT!");}
       else if(kind==="shield"){player.shield=12;showBanner("LEAF SHIELD!");}
       else {player.rapid=7;showBanner("RAPID FIRE!");}
-      tone(1050,.14,"triangle",.07);used=true;
+      gardenCue("power");gardenAudioUpdate();used=true;
     }
     if(!used)for(const e of game.invaders){
       if(!e.alive)continue;const p=xy(e);
       if(hit(b,p.x,p.y,24,25)){
         used=true;
-        if((e.hp||1)>1){e.hp--;particle(p.x+12,p.y+12,"#9af1f4",12);particle(p.x+12,p.y+12,"#f5feff",7);tone(330,.04,"triangle",.03);break;}
+        if((e.hp||1)>1){e.hp--;particle(p.x+12,p.y+12,"#9af1f4",12);particle(p.x+12,p.y+12,"#f5feff",7);gardenCue("armor");break;}
         e.alive=false;addScore(e.points);
-        particle(p.x+12,p.y+12,"#d9a764",12);tone(500+e.points*6,.06,"triangle",.04);
+        particle(p.x+12,p.y+12,"#d9a764",12);gardenCue("splat");
         break;
       }
     }
@@ -588,12 +589,12 @@ function draw(){
     sprite(e.type,animation,dir>0?2:1,p.x+INVADER_W/2,p.y+INVADER_H/2,104);
     if(e.armoured)drawArmour(e,p);
   }
-  for(const b of game.shots){const p=visualShotPosition(b);projectile(p.x,p.y);}
+  for(const b of game.shots)projectile(b.x,b.y);
   for(const b of game.enemyShots)projectile(b.x,b.y,true);
   drawPlayerAuraBack();
   const hitAge=game.time-visualHitAt,blinking=hitAge>=.34&&hitAge<1.55&&player.hurt>0&&Math.floor(player.hurt*12)%2===0;
-  if(hitAge>=0&&hitAge<.34)drawHitFox(hitAge);
-  else if(game.time<visualFireAimUntil)art(ctx,"defenderIdle",player.x,player.y,42,42,visualFireFace<0,blinking?.48:1);
+  if(hitAge>=0&&hitAge<.34){if(game.time<visualFireAimUntil)drawAimFox(player.x,player.y,visualFireFace<0,1,hitFoxPose(hitAge));else drawHitFox(hitAge);}
+  else if(game.time<visualFireAimUntil)drawAimFox(player.x,player.y,visualFireFace<0,blinking?.48:1);
   else if(Math.abs(visualMoveDx)>.001){walkFox(player.x,player.y,visualMoveDx>0,blinking?.48:1);}
   else sprite("defenderIdle",0,0,player.x,player.y,168,blinking?.48:1);
   drawPlayerPowers();
@@ -649,7 +650,7 @@ for(const t of ['pointercancel','lostpointercapture'])canvas.addEventListener(t,
 window.addEventListener('message',e=>{const d=e.data,c=d?.challenge;if(e.source!==parent||d?.type!=='elf-arcade-init'||d.game!=='santa-invaders'||started||!(c?.version==='invaders-replay-v1'&&c.max_ticks===9600||['invaders-replay-v2','invaders-replay-v3','invaders-replay-v4'].includes(c?.version)&&c.max_ticks===MAX_RANKED_TICKS)||c.tick_hz!==60||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;if(ready&&game.state==='ready')openPanel('ready');});
 ui.primary.addEventListener('click',()=>{if(game.state==='ready'&&ready&&challenge&&!started){seedState=challenge.seed;started=true;previous=0;begin();}else if(game.state==='ready'&&failed)load();else if(game.state==='help')openPanel('ready');});
 ui.secondary.addEventListener('click',()=>{if(game.state==='ready')openPanel('help')});
-ui.sound.addEventListener('click',()=>{soundOn=!soundOn;ui.sound.textContent=soundOn?'SOUND ON':'SOUND OFF';});
+ui.sound.addEventListener('click',()=>{soundOn=!soundOn;ui.sound.textContent=soundOn?'SOUND ON':'SOUND OFF';gardenAudioUpdate();});
 spawnWave();openPanel('ready');load();
 function stepRankedTick(){
   const x=endurance()&&pendingX>=0?Math.round(pendingX/10)*10:pendingX;if(!fairSteering()||!drag)pendingX=-1;const effectiveMask=mask|((pendingFireTap||pendingPhysicalFirePress)?4:0);pendingPhysicalFirePress=false;visualTapFire=pendingFireTap;if(pendingFireTap)window.elfGestureCoach?.record('fire');pendingFireTap=false;if(endurance()){if(tick<MAX_RANKED_TICKS){const n=((x>=0?x/10+1:0)<<3)|(effectiveMask&7);controls+=CONTROL_ALPHABET[n>>6]+CONTROL_ALPHABET[n&63];}}else if(x>=0||effectiveMask!==lastMask){actions.push([tick,x,effectiveMask]);lastMask=effectiveMask;}
@@ -669,7 +670,7 @@ function frame(now){
  if(started&&!submitted&&activeState()){accumulator+=dt;while(accumulator>=1/60&&!submitted&&activeState()){accumulator-=1/60;
   stepRankedTick();
  }}
- draw();requestAnimationFrame(frame);
+ gardenAudioUpdate();draw();requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);parent.postMessage({type:'elf-arcade-ready',game:'santa-invaders'},'*');
 
