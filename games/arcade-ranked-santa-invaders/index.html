@@ -7,14 +7,14 @@
 <title>Snowball Defence · GameBox</title>
 <link id="elfFrostTheme" rel="stylesheet" href="../../assets/elflympics-ui/frost-w4.css?v=7">
 <link rel="stylesheet" href="../santa-invaders/style.css?v=event5-responsive-6">
-<style>.hud>a,#menuButton,.homeLink{visibility:hidden!important}</style><link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=9-all-season-hud"><script defer src="../shared/arcade-ranked-ui.js?v=2"></script><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=unified1"><script defer src="../shared/arcade-gesture-coach.js?v=unified1"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="ranked-cabinet.css?v=1"></head>
+<style>.hud>a,#menuButton,.homeLink{visibility:hidden!important}</style><link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=9-all-season-hud"><script defer src="../shared/arcade-ranked-ui.js?v=2"></script><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=unified1"><script defer src="../shared/arcade-gesture-coach.js?v=unified1"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="ranked-cabinet.css?v=2"></head>
 <body class="elf-frost-ui">
 <main class="arcade" aria-label="Snowball Defence Arcade game">
   <div class="gameFrame">
     <header class="hud">
       <a class="iconButton" href="../" aria-label="Back to GameBox"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/home.png" alt=""></a>
       <div class="hudStat"><span>SCORE</span><strong id="score">000000</strong></div>
-      <span id="wave" hidden>01</span>
+      <div class="hudStat hudWave"><span>WAVE</span><strong id="wave">01</strong></div>
       <div class="hudStat hudLives"><span>LIVES</span><strong id="lives">♥ ♥ ♥</strong></div>
       <button type="button" class="iconButton" id="menuButton" aria-label="Pause and settings"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/gear.png" alt=""></button>
     </header>
@@ -34,7 +34,7 @@
     <div id="overlay" class="overlay show" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
       <section class="menuCard">
         <div class="heroScene" aria-hidden="true"><canvas id="heroCanvas" width="312" height="112"></canvas></div>
-        <p class="eyebrow">NORTH POLE ARCADE</p>
+        <p class="eyebrow">ELFINGTON ARCADE</p>
         <h1 id="overlayTitle">SNOWBALL <em>DEFENCE</em></h1>
         <p id="overlayText" class="tagline">Defend the ice line against growing waves. Keep playing until your lives run out.</p>
         <div class="resultStrip" id="resultStrip" hidden><div>YOUR SCORE<strong id="endScore">0</strong></div><div>BEST<strong id="endBest">0</strong></div></div>

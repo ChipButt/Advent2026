@@ -1,7 +1,7 @@
 name: Elfington Arcade common visible points, immersive and pause proof
 on:
   push:
-    branches: ["candidate/elfington-all-season-arcade-nine-joysticks-20270101", "candidate/arcade-fixed-level-fairness-20270101", "candidate/arcade-fixed-level-fairness-recovery-20270101", "candidate/arcade-block-breaker-progression-20270101", "candidate/arcade-standard-instructions-20270101", "candidate/arcade-clear-instructions-20270101", "candidate/arcade-parcel-stack-endurance-20270101", "candidate/arcade-parcel-line-20270101", "candidate/arcade-cookie-creation-20270101", "candidate/arcade-jigsaw-20270101", "candidate/arcade-frostpeak-20270101", "candidate/arcade-global-standard-20270101", "candidate/arcade-word-salad-20270101"]
+    branches: ["candidate/elfington-all-season-arcade-nine-joysticks-20270101", "candidate/arcade-fixed-level-fairness-20270101", "candidate/arcade-fixed-level-fairness-recovery-20270101", "candidate/arcade-block-breaker-progression-20270101", "candidate/arcade-standard-instructions-20270101", "candidate/arcade-clear-instructions-20270101", "candidate/arcade-parcel-stack-endurance-20270101", "candidate/arcade-parcel-line-20270101", "candidate/arcade-cookie-creation-20270101", "candidate/arcade-jigsaw-20270101", "candidate/arcade-frostpeak-20270101", "candidate/arcade-global-standard-20270101", "candidate/arcade-word-salad-20270101", "candidate/arcade-snowball-defence-20270101"]
 jobs:
   native-view:
     runs-on: ubuntu-latest
@@ -93,6 +93,7 @@ jobs:
       - run: node tests/arcade/sorting-cabinet-layout.mjs
       - run: node tests/arcade/bubble-cabinet-layout.mjs
       - run: node tests/arcade/defence-cabinet-layout.mjs
+      - run: node tests/arcade/invaders-fair-native.mjs
       - run: node tests/arcade/crossing-cabinet-layout.mjs
       - run: node tests/arcade/letter-cabinet-layout.mjs
       - run: node tests/arcade/final-cabinet-layout.mjs
@@ -132,6 +133,8 @@ jobs:
       - run: node tests/arcade/word-salad-year-round-sql.mjs
       - run: node tests/arcade/word-salad-speed-score-sql.mjs
       - run: node tests/arcade/word-salad-tap-probe-sql.mjs
+      - run: node tests/arcade/invaders-fair-proof.mjs
+      - run: node tests/arcade/invaders-fair-sql.mjs
       - run: node tests/arcade/parcel-stack-endurance.mjs
       - run: node tests/arcade/parcel-line-crush.mjs
       - run: node tests/arcade/parcel-line-presentation.mjs

@@ -29,12 +29,13 @@ function formationFor(wave){
 }
 function difficultyFor(wave){
   const n=Math.max(0,wave-1);
+  const master=fairSteering()?Math.min(13,Math.max(0,wave-15)):0;
   return {
-    speed:Math.min(78,19+n*5),
-    volleyTime:Math.max(.60,2.35-n*.15),
-    projectileSpeed:Math.min(280,152+n*13),
-    drop:Math.min(16,9+Math.floor(n/2)),
-    grace:Math.max(.9,2.0-n*.12)
+    speed:Math.min(78,19+n*5)+master*2,
+    volleyTime:Math.max(.60,2.35-n*.15)-master*.012,
+    projectileSpeed:Math.min(280,152+n*13)+master*4,
+    drop:Math.min(16,9+Math.floor(n/2))+Math.floor(master/4),
+    grace:Math.max(.9,2.0-n*.12)-master*.01
   };
 }
 const $=id=>document.getElementById(id),canvas=$("game"),ctx=canvas.getContext("2d");
@@ -42,7 +43,8 @@ ctx.imageSmoothingEnabled=false;
 const managed=false;
 const MAX_RANKED_TICKS=432000,CONTROL_ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 let challenge=null,started=false,submitted=false,tick=0,accumulator=0,actions=[],controls='',rankedScore=null,rankingExpired=false,mask=0,lastMask=0,pendingX=-1,seedState=1;
-const endurance=()=>challenge?.version==='invaders-replay-v2',scoreForRank=()=>rankingExpired?rankedScore:game.score;
+const fairSteering=()=>challenge?.version==='invaders-replay-v3';
+const endurance=()=>fairSteering()||challenge?.version==='invaders-replay-v2',scoreForRank=()=>rankingExpired?rankedScore:game.score;
 function randomGame(){seedState=(Math.imul(seedState,1664525)+1013904223)>>>0;return seedState/4294967296;}
 const gameRand=(a,b)=>a+randomGame()*(b-a);
 const ui={score:$("score"),wave:$("wave"),lives:$("lives"),banner:$("waveBanner"),asset:$("assetStatus"),
@@ -350,7 +352,7 @@ function openPanel(state){
     ui.primary.textContent="RESUME";ui.primary.disabled=false;ui.secondary.textContent=managed?"HOW TO PLAY":"RESTART RUN";
   }else if(state==="help"){
     ui.title.innerHTML="HOW TO <em>PLAY</em>";
-    ui.text.textContent="Hold the arrows (or A / D) to move and FIRE (or SPACE) to throw snowballs. Clear each differently shaped wave before it crosses the blue ice line. Ice shields block shots but invaders smash them on contact. Fire in bursts and release FIRE to cool down. Invaders aim at your position, so keep moving. Horned ice-armoured enemies take two hits. Hit the flying bonus monster for the power shown above it.";
+    ui.text.textContent="Hold the arrows (or A / D) to move and FIRE (or SPACE) to throw snowballs. Three lives. Any enemy crossing the ice line ends the run immediately. Ice barriers block shots from both sides and invaders smash them on contact. Fire in bursts; release FIRE to cool. Horned armoured enemies need two hits. Shoot the bonus craft for rapid fire (7s), triple shot (8s) or a shield (12s, one hit).";
     ui.primary.textContent="GOT IT";ui.primary.disabled=false;
   }else if(state==="over"){
     ui.title.innerHTML="WORKSHOP <em>OVERRUN</em>";
@@ -654,7 +656,7 @@ function draw(){
   if(game.state==="playing"||game.state==="between"){
     const hot=player.jammed||player.heat>.78;
     const y=player.y+28;
-    ctx.font="bold 9px system-ui";ctx.textAlign="center";ctx.lineWidth=2.6;ctx.strokeStyle="#183d50";ctx.fillStyle=hot?"#ffb5a6":"#f7fbf4";
+    ctx.font='11px "Elfington Pixel",monospace';ctx.textAlign="center";ctx.lineWidth=2.6;ctx.strokeStyle="#183d50";ctx.fillStyle=hot?"#ffb5a6":"#f7fbf4";
     ctx.strokeText(player.jammed?"RELEASE FIRE TO COOL":"SNOWBALL HEAT",W/2,y+8);ctx.fillText(player.jammed?"RELEASE FIRE TO COOL":"SNOWBALL HEAT",W/2,y+8);
     ctx.fillStyle="#46667d";ctx.fillRect(114,y+11,132,4);
     ctx.fillStyle=hot?"#f77973":player.heat>.48?"#ffd485":"#8ce2ef";ctx.fillRect(114,y+11,132*player.heat,4);
@@ -690,23 +692,23 @@ bindHeld('moveLeft',1);bindHeld('moveRight',2);bindHeld('fire',4);
 function keyBit(k){return k==='arrowleft'||k==='a'?1:k==='arrowright'||k==='d'?2:k===' '?4:0}
 document.addEventListener('keydown',e=>{const bit=keyBit(e.key.toLowerCase());if(bit){e.preventDefault();setHeld(bit,true)}});
 document.addEventListener('keyup',e=>setHeld(keyBit(e.key.toLowerCase()),false));
-window.addEventListener('blur',()=>{mask=0;release();drag=null;pendingFireTap=false});
+window.addEventListener('blur',()=>{mask=0;release();drag=null;pendingFireTap=false;if(fairSteering())pendingX=-1});
 const gesturePilot=new URLSearchParams(location.search).get('gesturePilot')==='1';
 let drag=null,pendingFireTap=false;
 window.elfArcadeJoystickInput=dir=>{drag=null;pendingX=-1;setHeld(1,dir==='left');setHeld(2,dir==='right');if(dir)window.elfGestureCoach?.record('steer')};
 canvas.addEventListener('pointerdown',e=>{if(window.elfArcadeJoystickActive?.()||!started||submitted||game.state!=='playing'||drag||e.button!==0)return;drag={id:e.pointerId,start:e.clientX,startY:e.clientY,moved:false,original:pendingX>=0?pendingX/10:player.x};try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
 canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||game.state!=='playing')return;const dx=e.clientX-drag.start,dy=e.clientY-drag.startY;if(Math.hypot(dx,dy)>8)drag.moved=true;if(gesturePilot&&!drag.moved)return;const scale=canvas.getBoundingClientRect().width/W;pendingX=Math.round(clamp(drag.original+dx/Math.max(.1,scale),25,W-25)*10);if(drag.moved)window.elfGestureCoach?.record('steer');});
-canvas.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const small=Math.hypot(e.clientX-drag.start,e.clientY-drag.startY)<=8;if(gesturePilot&&!drag.moved&&small&&started&&!submitted&&game.state==='playing')pendingFireTap=true;drag=null;});
-for(const t of ['pointercancel','lostpointercapture'])canvas.addEventListener(t,e=>{if(drag?.id===e.pointerId)drag=null;});
-window.addEventListener('message',e=>{const d=e.data,c=d?.challenge;if(e.source!==parent||d?.type!=='elf-arcade-init'||d.game!=='santa-invaders'||started||!(c?.version==='invaders-replay-v1'&&c.max_ticks===9600||c?.version==='invaders-replay-v2'&&c.max_ticks===MAX_RANKED_TICKS)||c.tick_hz!==60||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;if(ready&&game.state==='ready')openPanel('ready');});
+canvas.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const small=Math.hypot(e.clientX-drag.start,e.clientY-drag.startY)<=8;if(gesturePilot&&!drag.moved&&small&&started&&!submitted&&game.state==='playing')pendingFireTap=true;drag=null;if(fairSteering())pendingX=-1;});
+for(const t of ['pointercancel','lostpointercapture'])canvas.addEventListener(t,e=>{if(drag?.id===e.pointerId){drag=null;if(fairSteering())pendingX=-1;}});
+window.addEventListener('message',e=>{const d=e.data,c=d?.challenge;if(e.source!==parent||d?.type!=='elf-arcade-init'||d.game!=='santa-invaders'||started||!(c?.version==='invaders-replay-v1'&&c.max_ticks===9600||['invaders-replay-v2','invaders-replay-v3'].includes(c?.version)&&c.max_ticks===MAX_RANKED_TICKS)||c.tick_hz!==60||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;if(ready&&game.state==='ready')openPanel('ready');});
 ui.primary.addEventListener('click',()=>{if(game.state==='ready'&&ready&&challenge&&!started){seedState=challenge.seed;started=true;previous=0;begin();}else if(game.state==='ready'&&failed)load();else if(game.state==='help')openPanel('ready');});
 ui.secondary.addEventListener('click',()=>{if(game.state==='ready')openPanel('help')});
 ui.sound.addEventListener('click',()=>{soundOn=!soundOn;ui.sound.textContent=soundOn?'SOUND ON':'SOUND OFF';});
 spawnWave();openPanel('ready');load();
 function stepRankedTick(){
-  const x=endurance()&&pendingX>=0?Math.round(pendingX/10)*10:pendingX;pendingX=-1;const effectiveMask=mask|(pendingFireTap?4:0);if(pendingFireTap)window.elfGestureCoach?.record('fire');pendingFireTap=false;if(endurance()){if(tick<MAX_RANKED_TICKS){const n=((x>=0?x/10+1:0)<<3)|(effectiveMask&7);controls+=CONTROL_ALPHABET[n>>6]+CONTROL_ALPHABET[n&63];}}else if(x>=0||effectiveMask!==lastMask){actions.push([tick,x,effectiveMask]);lastMask=effectiveMask;}
+  const x=endurance()&&pendingX>=0?Math.round(pendingX/10)*10:pendingX;if(!fairSteering()||!drag)pendingX=-1;const effectiveMask=mask|(pendingFireTap?4:0);if(pendingFireTap)window.elfGestureCoach?.record('fire');pendingFireTap=false;if(endurance()){if(tick<MAX_RANKED_TICKS){const n=((x>=0?x/10+1:0)<<3)|(effectiveMask&7);controls+=CONTROL_ALPHABET[n>>6]+CONTROL_ALPHABET[n&63];}}else if(x>=0||effectiveMask!==lastMask){actions.push([tick,x,effectiveMask]);lastMask=effectiveMask;}
   held.left=!!(effectiveMask&1);held.right=!!(effectiveMask&2);held.fire=!!(effectiveMask&4);
-  if(x>=0&&game.state==='playing')player.x=clamp(x/10,25,W-25);
+  if(x>=0&&game.state==='playing'){if(!fairSteering())player.x=clamp(x/10,25,W-25);else if(!(effectiveMask&3))player.x=clamp(player.x+clamp(x/10-player.x,-4,4),25,W-25);}
   tick++;move(1/60);
   if(!endurance()&&tick>=9600&&game.state!=='over')end('Time limit reached');
   if(game.state==='over'){submitted=true;parent.postMessage({type:'elf-arcade-replay',game:'santa-invaders',trace:endurance()?{ticks:Math.min(tick,MAX_RANKED_TICKS),controls}:{ticks:tick,actions}},'*');}
