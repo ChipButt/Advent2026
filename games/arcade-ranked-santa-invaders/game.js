@@ -53,9 +53,11 @@ const ui={score:$("score"),wave:$("wave"),lives:$("lives"),banner:$("waveBanner"
   hero:$("heroCanvas"),overlay:$("overlay"),title:$("overlayTitle"),text:$("overlayText"),primary:$("primaryButton"),
   secondary:$("secondaryButton"),sound:$("soundButton"),result:$("resultStrip"),
   endScore:$("endScore"),endBest:$("endBest"),hint:$("controlsHint"),announce:$("announce")};
-const ASSETS={atlas:"art/sprites.png",ground:"art/garden.webp"};
+const ASSETS={atlas:"art/sprites.png",ground:"art/garden.webp",walk:"art/fox-walk.png"};
 const images={},clamp=(v,min,max)=>Math.max(min,Math.min(max,v)),rand=(a,b)=>a+Math.random()*(b-a);
 let ready=false,failed=false,audio=null,soundOn=true;
+// Pure presentation: actual simulation displacement drives the walk cycle.
+let visualMoveDx=0,visualWalkDistance=0;
 try{soundOn=localStorage.getItem("gamebox-santa-invaders-sound")!=="off"}catch(e){}
 let best=0;try{best=Number(localStorage.getItem("gamebox-santa-invaders-best")||0)||0}catch(e){}
 const held={left:false,right:false,fire:false};
@@ -105,7 +107,14 @@ function sprite(key,col,row,x,y,dim=128,alpha=1){
  const isHero=key.startsWith("defender"),moving=key==="defenderMove",isBonus=key==="boss";
  const size=isHero?42:isBonus?38:30;
  const phase=col%2,bob=isHero?(moving?phase:0):isBonus?phase:-phase;
- art(ctx,key,x,y+bob,size,isBonus?size-phase*6:size,moving?row===2:false,alpha);
+ art(ctx,key,x,y+bob,size,isBonus?size-phase*6:size,(moving||key==="rabbit")&&row===2,alpha);
+}
+function walkFox(x,y,flip,alpha){
+ const im=images.walk,frame=Math.floor(visualWalkDistance/18)%4;
+ if(!im||!im.complete||!im.naturalWidth)return;
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=alpha;
+ ctx.translate(Math.round(x),Math.round(y));if(flip)ctx.scale(-1,1);
+ ctx.drawImage(im,(frame%2)*64,Math.floor(frame/2)*64,64,64,-21,-21,42,42);ctx.restore();
 }
 function drawIceLine(g){
  const y=ICE_LINE_Y;
@@ -264,7 +273,7 @@ function release(){
 function begin(){
   if(!ready)return;game.score=0;game.wave=1;game.lives=3;game.time=0;game.fx=[];
   player.x=W/2;player.hurt=0;player.rapid=0;player.spread=0;player.shield=0;player.heat=0;player.jammed=false;player.fireCooldown=0;
-  game.overReason="";spawnWave();game.state=gardenIngress()?"ingress":"playing";closePanel();
+  game.overReason="";visualMoveDx=0;visualWalkDistance=0;spawnWave();game.state=gardenIngress()?"ingress":"playing";closePanel();
   showBanner("WAVE 01 · "+game.formationName);
   tone(660,.1,"triangle",.05);
 }
@@ -467,7 +476,7 @@ function drawBonus(s){
   const kind=s.kind||"rapid",info=POWER_INFO[kind],x=s.x,y=s.y;
   // A bonus butterfly carries one of three powers.
   const bob=Math.sin(game.time*6)*1.6;
-  if(gardenIngress())art(ctx,"boss",x,y,38,38-(Math.floor(game.time*7)%2)*6,s.phase==="flying"&&s.vx>0);else sprite("boss",Math.floor(game.time*5)%4,2,x,y,158);
+  if(gardenIngress())art(ctx,"boss",x,y,38,38-(Math.floor(game.time*7)%2)*6,(s.phase==="flying"&&s.vx>0)||(s.phase==="exiting"&&s.exitStartX<180));else sprite("boss",Math.floor(game.time*5)%4,2,x,y,158);
   if(gardenIngress()&&s.phase!=="flying")return;
   const gx=gardenIngress()?x+(x<W/2?19:-19):x,gy=gardenIngress()?y:y-19+bob;
   disc(gx,gy,10,"#18362a");
@@ -541,18 +550,17 @@ function draw(){
     if(gardenIngress()&&((game.state==="between"||game.state==="paused"&&game.returnTo==="between")||((game.state==="ingress"||game.state==="paused"&&game.returnTo==="ingress")&&game.ingress<e.ingressIndex*.045)))continue;
     const p=xy(e);
     const animation=(Math.floor(game.time*6)+e.variant)%6;
-    sprite(e.type,animation,game.direction>0?2:1,p.x+INVADER_W/2,p.y+INVADER_H/2,104);
+    const entering=gardenIngress()&&(game.state==="ingress"||game.state==="paused"&&game.returnTo==="ingress");
+    const dir=entering?Math.sign(game.gridX+e.col*STEP_X-ARCH_X):game.direction;
+    sprite(e.type,animation,dir>0?2:1,p.x+INVADER_W/2,p.y+INVADER_H/2,104);
     if(e.armoured)drawArmour(e,p);
   }
   for(const b of game.shots)projectile(b.x,b.y);
   for(const b of game.enemyShots)projectile(b.x,b.y,true);
   drawPlayerAuraBack();
   const blinking=player.hurt>0&&Math.floor(player.hurt*12)%2===0;
-  {
-    sprite(Number(held.left)||Number(held.right)?"defenderMove":"defenderIdle",
-      Math.floor(player.moveAnimation)%((held.left||held.right)?6:4),
-      held.left?1:held.right?2:0,player.x,player.y,168,blinking?.48:1);
-  }
+  if(Math.abs(visualMoveDx)>.001){walkFox(player.x,player.y,visualMoveDx>0,blinking?.48:1);}
+  else sprite("defenderIdle",0,0,player.x,player.y,168,blinking?.48:1);
   drawPlayerPowers();
   for(const p of game.fx){ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.sz,p.sz)}
   if(activeState()){
@@ -610,8 +618,11 @@ spawnWave();openPanel('ready');load();
 function stepRankedTick(){
   const x=endurance()&&pendingX>=0?Math.round(pendingX/10)*10:pendingX;if(!fairSteering()||!drag)pendingX=-1;const effectiveMask=mask|(pendingFireTap?4:0);if(pendingFireTap)window.elfGestureCoach?.record('fire');pendingFireTap=false;if(endurance()){if(tick<MAX_RANKED_TICKS){const n=((x>=0?x/10+1:0)<<3)|(effectiveMask&7);controls+=CONTROL_ALPHABET[n>>6]+CONTROL_ALPHABET[n&63];}}else if(x>=0||effectiveMask!==lastMask){actions.push([tick,x,effectiveMask]);lastMask=effectiveMask;}
   held.left=!!(effectiveMask&1);held.right=!!(effectiveMask&2);held.fire=!!(effectiveMask&4);
+  const visualOldX=player.x;
   if(x>=0&&movingState()){if(!fairSteering())player.x=clamp(x/10,25,W-25);else if(!(effectiveMask&3))player.x=clamp(player.x+clamp(x/10-player.x,-4,4),25,W-25);}
   tick++;move(1/60);
+  visualMoveDx=player.x-visualOldX;
+  if(Math.abs(visualMoveDx)>.001)visualWalkDistance+=Math.abs(visualMoveDx);
   if(!endurance()&&tick>=9600&&game.state!=='over')end('Time limit reached');
   if(game.state==='over'){submitted=true;parent.postMessage({type:'elf-arcade-replay',game:'santa-invaders',trace:endurance()?{ticks:Math.min(tick,MAX_RANKED_TICKS),controls}:{ticks:tick,actions}},'*');}
   else if(endurance()&&tick===MAX_RANKED_TICKS){rankingExpired=true;rankedScore=game.score;parent.postMessage({type:'elf-arcade-ranked-prefix',game:'santa-invaders',trace:{ticks:MAX_RANKED_TICKS,controls}},'*');}
