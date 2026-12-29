@@ -135,6 +135,14 @@ function paintGlass(ctx,w,h,layers,{amount=layers.length,time=0,colors=[],labels
  }
  ctx.restore();
 }
+// Render transparent glass at a genuine native sprite size, then use nearest
+// neighbour scaling so the glowing syrup fits the 16-bit factory art.
+const spriteCanvas=document.createElement("canvas");spriteCanvas.width=48;spriteCanvas.height=80;
+const spriteContext=spriteCanvas.getContext("2d");
+function paintArcadeGlass(ctx,w,h,layers,options={}){
+ spriteContext.clearRect(0,0,48,80);paintGlass(spriteContext,48,80,layers,options);
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(spriteCanvas,0,0,w,h);ctx.restore();
+}
 function paintCanvas(canvas,layers,options={}){
  const rect=canvas.getBoundingClientRect();
  const w=rect.width,h=rect.height;
@@ -143,7 +151,7 @@ function paintCanvas(canvas,layers,options={}){
  const px=Math.round(w*dpi),py=Math.round(h*dpi);
  if(canvas.width!==px||canvas.height!==py){canvas.width=px;canvas.height=py;}
  const ctx=canvas.getContext("2d");ctx.setTransform(dpi,0,0,dpi,0,0);ctx.clearRect(0,0,w,h);
- paintGlass(ctx,w,h,layers,options);
+ paintArcadeGlass(ctx,w,h,layers,options);
 }
 const smoother=t=>t*t*(3-2*t);
 function curve(ctx,p0,p1, bend=0){
@@ -153,7 +161,7 @@ function curve(ctx,p0,p1, bend=0){
 function animatedPour({scene,overlay,source,target,fromLayers,toLayers,moved,color,colors,labels=false,onFlow=()=>{},onFinish}){
  const sourceCanvas=source.querySelector("canvas"),targetCanvas=target.querySelector("canvas");
  if(!sourceCanvas||!targetCanvas){onFinish();return;}
- const sceneBox=scene.getBoundingClientRect(),s=source.getBoundingClientRect(),d=target.getBoundingClientRect();
+ overlay.hidden=false;const sceneBox=overlay.getBoundingClientRect(),s=source.getBoundingClientRect(),d=target.getBoundingClientRect();
  const w=s.width,h=s.height,sw=sceneBox.width,sh=sceneBox.height;
  const start={x:s.left-sceneBox.left,y:s.top-sceneBox.top},dest={x:d.left-sceneBox.left,y:d.top-sceneBox.top};
  // Pick the side with enough space for the tilted bottle, especially at edge columns.
@@ -172,7 +180,7 @@ function animatedPour({scene,overlay,source,target,fromLayers,toLayers,moved,col
  overlay.hidden=false;source.classList.add("in-flight");
  const initial=performance.now(),duration=1150;let flowStarted=false;
  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
- if(reduce){onFlow();source.classList.remove("in-flight");overlay.hidden=true;onFinish();return;}
+ if(reduce){source.classList.remove("in-flight");overlay.hidden=true;onFlow();setTimeout(onFinish,duration);return;}
  function tick(now){
   const t=clamp((now-initial)/duration,0,1);
   const approach=smoother(clamp(t/.25,0,1)),retreat=smoother(clamp((t-.82)/.18,0,1));
@@ -209,7 +217,7 @@ function animatedPour({scene,overlay,source,target,fromLayers,toLayers,moved,col
     ctx.restore();
   }
   ctx.save();ctx.translate(pivot.x,pivot.y);ctx.rotate(angle);ctx.translate(-w*.5,-h*.5);
-  paintGlass(ctx,w,h,fromLayers,{amount:sourceAmount,colors,labels,time:now,tilt:angle});
+  paintArcadeGlass(ctx,w,h,fromLayers,{amount:sourceAmount,colors,labels,time:now,tilt:angle});
   ctx.restore();
   if(t<1){requestAnimationFrame(tick);}
   else{source.classList.remove("in-flight");overlay.hidden=true;onFinish();}

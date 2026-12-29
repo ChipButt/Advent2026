@@ -58,7 +58,7 @@ function render(){
  const rack=$("bottles"),n=board.bottles.length,wide=innerWidth>=700&&innerWidth>innerHeight;
  const cols=wide?Math.min(6,Math.ceil(n/2)):n<=6?3:n<=8?4:n===9?3:4;
  const rows=Math.ceil(n/cols);rack.style.setProperty("--cols",cols);rack.style.setProperty("--rows",rows);rack.style.setProperty("--rack-height",Math.min(570,rows*210)+"px");
- const style=getComputedStyle(rack),cellW=(rack.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-(cols-1)*parseFloat(style.columnGap))/cols,cellH=(rack.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-(rows-1)*parseFloat(style.rowGap))/rows;
+ const style=getComputedStyle(rack),gap=parseFloat(style.columnGap),cellW=2*((rack.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-(cols*2-1)*gap)/(cols*2))+gap,cellH=(rack.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-(rows-1)*parseFloat(style.rowGap))/rows;
  const glassHeight=Math.max(1,Math.floor(Math.min(cellH,cellW*.98/.61,innerWidth>=800?235:220)));
  rack.style.setProperty("--glass-height",glassHeight+"px");rack.style.setProperty("--glass-width",Math.floor(glassHeight*.61)+"px");
  $("level").textContent=String(board.board).padStart(2,"0");$("score").textContent=String(total);$("pours").textContent=String(board.allowance-board.moves).padStart(2,"0");$("pours").parentElement.classList.toggle("danger",board.allowance-board.moves<=3);$("filled").textContent=board.bottles.filter(filled).length+"/"+board.colours;
@@ -66,7 +66,11 @@ function render(){
  const oldFocus=document.activeElement?.dataset?.index;
  rack.innerHTML=board.bottles.map((b,i)=>{const top=b.length?COLORS[b.at(-1)].name:"empty",legal=selection!==null&&engine.syrupCanPour(board.bottles,selection,i),s=b.length?b.map(v=>COLORS[v].name).join(", "):"empty";return '<button class="bottle'+(selection===i?' selected':'')+(legal?' target':'')+(filled(b)?' sealed':'')+'" data-index="'+i+'" data-ea-direct-object="true" type="button" aria-label="Bottle '+(i+1)+': '+s+' (top '+top+')" aria-pressed="'+(selection===i)+'"><canvas aria-hidden="true"></canvas></button>'}).join("");
  // Correct dimensions come from actual fitted CSS canvas; no stretched bitmap.
- Array.from(rack.children).forEach((el,i)=>paintCanvas(el.querySelector("canvas"),board.bottles[i],{colors:COLORS,labels,completed:filled(board.bottles[i])}));
+ Array.from(rack.children).forEach((el,i)=>{
+   const row=Math.floor(i/cols),count=Math.min(cols,n-row*cols),offset=cols-count;
+   el.style.gridRow=String(row+1);el.style.gridColumn=(1+offset+2*(i%cols))+" / span 2";
+   paintCanvas(el.querySelector("canvas"),board.bottles[i],{colors:COLORS,labels,completed:filled(board.bottles[i])});
+ });
  if(oldFocus!==undefined)rack.querySelector('[data-index="'+oldFocus+'"]')?.focus({preventScroll:true});
 }
 function announce(message){$("announce").textContent=message;}
