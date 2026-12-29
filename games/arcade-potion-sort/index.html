@@ -632,7 +632,7 @@ function render(){
 }
 let toastTimer;function toast(message){const el=$("toast");el.textContent=message;el.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("show"),1750);}
 function choose(index){
- if(!arcadeReady||arcadeSent||busy||modal||(managed&&(comp.ended||comp.stageFinished||remaining()===0)))return;
+ if(!arcadeReady||arcadeSent||busy||modal||eaHelpPaused||(managed&&(comp.ended||comp.stageFinished||remaining()===0)))return;
  if(managed&&isSorted(board[index])){toast("This bottle is already complete.");return;}
  if(selected===null){if(!board[index].length){sound(220);toast("Choose a bottle containing syrup.");return;}selected=index;sound(370);render();return;}
  if(selected===index){selected=null;render();return;}
@@ -651,8 +651,15 @@ function choose(index){
    undoStack.push({board:before,moves,proofCursor});
    proofCursor=nextCursor;board=result.bottles;if(arcadeRanked)arcadeTrace.push([from,index]);moves++;if(managed)comp.totalMoves++;busy=false;render();save();
    if(isSorted(board[index])&&!isSorted(before[index])){if(!isSolved(board))sound(780);const completed=$("bottles").children[index];completed?.classList.add("just-completed");}
-   if(managed){checkCompetition();}else if(isSolved(board))setTimeout(win,280);
+   if(managed){checkCompetition();}else if(isSolved(board))setTimeout(win,280);else if(arcadeRanked)checkRankedBoard();
   }});
+}
+function checkRankedBoard(){
+ if(!arcadeRanked||arcadeSent||isSolved(board))return;
+ const hasMove=board.some((_,from)=>board.some((_,to)=>allowed(board,from,to)));
+ if(arcadeTrace.length<100&&hasMove)return;
+ arcadeSent=true;modal="ranked-failure";$("overlay").hidden=false;
+ $("dialog").innerHTML='<h2>Try again</h2><p>'+(hasMove?'This attempt reached the 100-pour limit.':'No legal pours remain.')+'</p><p>Complete all four bottles to earn Tickets.</p><button type="button" class="cta" data-act="ranked-exit">Back to level selection</button>';
 }
 function checkCompetition(){
  if(!managed||comp.ended||comp.stageFinished)return;
@@ -719,7 +726,8 @@ $("hint").addEventListener("click",()=>{
 $("menu").addEventListener("click",()=>{if(!arcadeRanked&&arcadeReady&&!busy&&(!managed||!comp.ended&&!comp.stageFinished))openDialog("menu")});
 $("dialog").addEventListener("click",e=>{
  const button=e.target.closest("button");if(!button)return;
- const act=button.dataset.act;if(!arcadeReady||arcadeRanked)return;if(managed&&comp.ended)return;if(managed&&["levels","new"].includes(act))return;if(button.dataset.level){const n=Number(button.dataset.level);if(n<=saved.unlocked){loadLevel(n);closeDialog();}return;}
+ const act=button.dataset.act;if(!arcadeReady)return;
+ if(arcadeRanked){if(act==="ranked-exit"&&modal==="ranked-failure"&&arcadeSent)window.parent.postMessage({type:"elf-arcade-syrup-exit",game:"christmas-potion-sort"},"*");return;}if(managed&&comp.ended)return;if(managed&&["levels","new"].includes(act))return;if(button.dataset.level){const n=Number(button.dataset.level);if(n<=saved.unlocked){loadLevel(n);closeDialog();}return;}
  if(act==="play"||act==="resume"){closeDialog();}
  else if(act==="levels"){openDialog("levels");}
  else if(act==="next"){loadLevel(currentLevel+1);closeDialog();}
@@ -740,7 +748,7 @@ if(!arcadeReady){
  const c=m.challenge;if(c!=null){if(c.version!==1||c.capacity!==4||c.colors!==4||!Array.isArray(c.bottles)||c.bottles.length!==6||!c.bottles.every(b=>Array.isArray(b)&&b.length<=4&&b.every(v=>Number.isInteger(v)&&v>=0&&v<4)))return;
   arcadeRanked=true;arcadeSelectedLevel=Number.isSafeInteger(c.ranked_level)?c.ranked_level:null;arcadeOptimum=Number.isSafeInteger(c.optimal_moves)?c.optimal_moves:null;for(const id of ['undo','hint','restart','menu'])$(id).hidden=true;arcadeTrace=[];arcadeSent=false;currentLevel=1;starting=copy(c.bottles);board=copy(starting);moves=0;selected=null;undoStack=[];hintsUsed=0;proofCursor=-1;levelProof=[];modal=null;busy=false;
   for(const id of ["undo","hint","restart","menu"])$(id).disabled=true;
-  $("stars").previousElementSibling.textContent=arcadeOptimum===null?"RANKED":"MINIMUM";document.querySelector(".scene-title").textContent="ARCADE SYRUP CHALLENGE";$("overlay").hidden=true;
+  document.querySelector(".app").classList.add("ranked-table");$("moves").previousElementSibling.textContent="POURS";$("stars").previousElementSibling.textContent=arcadeOptimum===null?"TARGET":"MIN. POURS";document.querySelector(".scene-title").textContent="ARCADE SYRUP CHALLENGE";$("overlay").hidden=true;
   arcadeReady=true;render();
  }else{arcadeReady=true;openDialog("intro");}
  });window.parent.postMessage({type:"elf-arcade-ready"},"*");
@@ -751,4 +759,23 @@ document.querySelector(".back").addEventListener("click",e=>{if(window.parent!==
 /* Authoritative ranked guide pause: freeze visual timer and accept server elapsed on resume. */
 var eaHelpPaused=false;window.elfArcadeHelpPause=(on,receipt)=>{if(on){if(busy)return false;eaHelpPaused=true;return true;}if(eaHelpPaused){if(Number.isFinite(receipt?.effective_elapsed_ms))sortingElapsed=receipt.effective_elapsed_ms;sortingLast=performance.now();eaHelpPaused=false;}return true;};
 </script>
-<style>@media(min-width:800px) and (min-height:650px) and (hover:hover) and (pointer:fine){.app.competition{max-width:1120px!important}.app.competition .rack .bottles{max-width:760px!important;margin:auto;gap:8px 12px!important}.app.competition .bottle{max-width:155px!important;max-height:260px!important;width:auto!important;height:100%!important;aspect-ratio:.584!important}.app.competition .stats{max-width:760px!important}}</style><style>@media(min-width:800px) and (min-height:650px) and (hover:hover) and (pointer:fine){body.elf-frost-ui .app{width:min(100%,1120px)!important;max-width:1120px!important}body.elf-frost-ui .app .rack .bottles{max-width:760px!important;margin:auto!important;gap:8px 12px!important}body.elf-frost-ui .app .bottle{max-width:155px!important;max-height:260px!important;width:auto!important;height:100%!important;aspect-ratio:.584!important}}</style></body></html>
+<style>
+/* Ranked table game: keep only useful HUD and maximize the actual bottle rack. */
+html[data-ea-season-table] .app.ranked-table{gap:8px;padding:8px}
+.app.ranked-table .top,.app.ranked-table .tools{display:none}
+html[data-ea-season-table] .app.ranked-table .stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%;max-width:760px;align-self:center;padding:4px 6px!important;background:#f7e9c9!important;border:1px solid #c3a677!important;border-radius:12px;box-shadow:0 2px 0 #5d4837!important}
+html[data-ea-season-table] .app.ranked-table .stats .stat{min-height:44px;gap:3px;padding:3px 1px;justify-content:center}
+html[data-ea-season-table] .app.ranked-table .stats .stat small{color:#465c59!important;font-family:system-ui,sans-serif;font-size:clamp(8px,2.5vw,11px);font-weight:800;letter-spacing:.02em;text-shadow:none!important;white-space:nowrap}
+html[data-ea-season-table] .app.ranked-table .stats .stat b{color:#243f4b!important;font-family:system-ui,sans-serif;font-size:clamp(18px,5.3vw,24px);font-weight:900;line-height:1.1;text-shadow:none!important}
+.app.ranked-table .rack{inset:12px 10px 12px}
+.app.ranked-table .scene{background-image:linear-gradient(#132b2012,#102b2250),url("../shared/arcade-all-season/syrup-bottling-room.svg?v=1");background-position:center 38%;border-radius:12px}
+.app.ranked-table .bottle{width:100%;height:auto;max-height:195px;max-width:112px;aspect-ratio:.61}
+.app.ranked-table .rack .bottles{max-width:465px;height:min(100%,440px);align-self:center}
+@media(max-height:600px){.app.ranked-table .rack .bottles{height:100%}.app.ranked-table .bottle{max-height:100%;width:auto;height:100%;max-width:100%;aspect-ratio:.61}}
+@media(min-width:800px) and (min-height:650px){.app.ranked-table .rack .bottles{height:min(100%,530px)!important}.app.ranked-table .bottle{height:auto!important;width:100%!important;max-width:140px!important;max-height:230px!important;aspect-ratio:.61!important}}
+.app.ranked-table .overlay{background:#172b35b8}
+.app.ranked-table .dialog{background:#fbefd6;border:2px solid #c6a775;color:#243f4b;border-radius:18px}
+.app.ranked-table .dialog h2,.app.ranked-table .dialog p{color:#243f4b;text-shadow:none}
+.app.ranked-table .dialog .cta{background:#315e69;border-radius:10px;border:1px solid #254653;color:#fff}
+@media(max-width:355px){html[data-ea-season-table] .app.ranked-table .stats{padding:3px!important;gap:0} .app.ranked-table .rack{inset:8px 5px}}
+</style><style>@media(min-width:800px) and (min-height:650px) and (hover:hover) and (pointer:fine){.app.competition{max-width:1120px!important}.app.competition .rack .bottles{max-width:760px!important;margin:auto;gap:8px 12px!important}.app.competition .bottle{max-width:155px!important;max-height:260px!important;width:auto!important;height:100%!important;aspect-ratio:.584!important}.app.competition .stats{max-width:760px!important}}</style><style>@media(min-width:800px) and (min-height:650px) and (hover:hover) and (pointer:fine){body.elf-frost-ui .app{width:min(100%,1120px)!important;max-width:1120px!important}body.elf-frost-ui .app .rack .bottles{max-width:760px!important;margin:auto!important;gap:8px 12px!important}body.elf-frost-ui .app .bottle{max-width:155px!important;max-height:260px!important;width:auto!important;height:100%!important;aspect-ratio:.584!important}}</style></body></html>
