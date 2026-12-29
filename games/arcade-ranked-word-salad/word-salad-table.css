@@ -156,3 +156,13 @@ html[data-ea-word-salad] #wordSaladSettingsClose{font:400 12px/1.2 "Elfington Pi
 
 @media(orientation:landscape) and (min-width:560px) and (max-height:549px){html[data-ea-word-salad] .tile{font-size:35px}}
 @media(orientation:landscape) and (min-width:560px) and (min-height:550px){html[data-ea-word-salad] .words{max-width:290px;align-self:center}}
+
+/* Pixel glyphs have a 100-unit trailing bearing and a 700-unit capital height
+   within a 1000-unit em. Offset half the trailing bearing and optical rise. */
+html[data-ea-word-salad] .word{display:flex;align-items:center;justify-content:center;padding-block:0;line-height:1}
+html[data-ea-word-salad] .wordText{display:block;width:auto;max-width:100%;line-height:1;text-align:center;transform:translate(.05em,.05em)}
+html[data-ea-word-salad] .word:not(.found) .wordText{line-height:1}
+/* Thin, non-obscuring luminous stroke: held path plus live pointer segment. */
+html[data-ea-word-salad] .trace{overflow:hidden;mix-blend-mode:multiply}
+html[data-ea-word-salad] .trace polyline{stroke:#b98638;stroke-width:5;stroke-linecap:round;stroke-linejoin:round;opacity:.85;filter:none;fill:none}
+html[data-ea-word-salad] .trace #traceTail{stroke:#b98638}
