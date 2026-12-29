@@ -3,13 +3,13 @@ import {createServer} from 'node:http';
 import {readFile,stat,mkdir} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {chromium} from 'playwright';
-import {COLOUR_GLYPHS,COLOUR_SYMBOLS} from '../../games/arcade-ranked-syrup-sort/glass-art.mjs';
-assert.equal(Object.keys(COLOUR_SYMBOLS).length,10);
-assert.equal(new Set(Object.values(COLOUR_SYMBOLS)).size,10);
-assert.deepEqual(new Set(Object.values(COLOUR_SYMBOLS)),new Set(Object.keys(COLOUR_GLYPHS)));
-for(const [name,rows] of Object.entries(COLOUR_GLYPHS)){
- assert.equal(rows.length,5);assert.ok(rows.every(r=>/^[01]{5}$/.test(r)));
- for(const [other,pattern] of Object.entries(COLOUR_GLYPHS))if(name!==other)assert.ok([...rows.join('')].filter((v,i)=>v!==pattern.join('')[i]).length>=5,name+' must remain distinct from '+other+' in monochrome');
+import {COLOUR_LETTERS,letterInk} from '../../games/arcade-ranked-syrup-sort/glass-art.mjs';
+assert.equal(Object.keys(COLOUR_LETTERS).length,10);
+assert.equal(new Set(Object.values(COLOUR_LETTERS).map(p=>p.join(''))).size,10);
+for(const rows of Object.values(COLOUR_LETTERS)){assert.equal(rows.length,5);assert.ok(rows.every(r=>/^[01]{3}$/.test(r)));}
+for(const fill of ['#f23b52','#21c779','#ffda32','#2e9cea','#ed70c6','#9164e8','#ff9137','#25d6d0','#b97445','#a5e33b']){
+ const rgb=fill.slice(1).match(/../g).map(c=>parseInt(c,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),L=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
+ const black=(L+.05)/.05,white=1.05/(L+.05);assert.equal(letterInk(fill),black>=white?'#000000':'#ffffff');assert.ok(Math.max(black,white)>=4.5);
 }
 
 const root=process.cwd(),game='christmas-potion-sort',mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.webp':'image/webp','.woff':'font/woff','.wav':'audio/wav','.ogg':'audio/ogg'};
