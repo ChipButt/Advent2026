@@ -9,7 +9,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 .scorebar{display:grid;grid-template-columns:.92fr 1.2fr 1.15fr .98fr;gap:3px;background:#0b252b;border:1px solid #567d76;border-radius:8px;padding:4px 3px;box-shadow:inset 0 1px 0 #b5e4c430,0 2px #061b20}
 .stat{display:flex;min-width:0;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px;min-height:48px;padding:4px 0;border-right:1px solid #3f615d}
 .stat:last-child{border:0}.stat small{font-size:clamp(7px,2.25vw,10px);color:#c7d7bf;line-height:1.15;white-space:nowrap}.stat b{font-size:clamp(15px,4.2vw,21px);font-weight:400;color:#fff5d3;white-space:nowrap}.stat:nth-child(2) b{color:#fbdc83}.stat.danger b{color:#ff8f7e}
-.screen{position:relative;isolation:isolate;min-width:0;min-height:0;overflow:hidden;border:6px solid #163d47;border-radius:18px;background:linear-gradient(#132b2020,#102b2235),url("../shared/arcade-all-season/syrup-bottling-room.svg?v=1") center 38%/cover no-repeat;box-shadow:0 0 0 1px #6b9992,inset 0 0 0 3px #182d31,0 6px 0 #092129;outline:1px solid #244956}
+.screen{position:relative;isolation:isolate;min-width:0;min-height:0;overflow:hidden;border:6px solid #163d47;border-radius:18px;background:#05081b;box-shadow:0 0 0 1px #6b9992,inset 0 0 0 3px #182d31,0 6px 0 #092129;outline:1px solid #244956}
 .screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:repeating-linear-gradient(0deg,#0c213013 0 1px,transparent 1px 4px);box-shadow:inset 0 0 32px #08181e60;border-radius:12px}
 .rack{position:absolute;inset:12px 7px;display:grid;place-items:center}
 .bottles{width:100%;height:min(100%,var(--rack-height,480px));max-width:660px;position:relative;display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));grid-template-rows:repeat(var(--rows,2),minmax(0,1fr));gap:5px 4px;align-items:end;justify-items:center;padding:4px 4px 8px}
@@ -44,43 +44,43 @@ button{font:inherit;cursor:pointer;color:inherit}
 .undo-hint{position:absolute;z-index:4;top:6px;left:50%;transform:translateX(-50%);white-space:nowrap;padding:6px 8px;background:#172d2aeb;color:#ffdf93;font-size:10px;border-radius:4px;pointer-events:none;text-align:center}
 @media(max-height:480px){.controls button small{font-size:7px}.controls button{gap:2px}}
 
-/* Original candy-factory arcade machinery; the frame is nine-sliced, not
-   stretched over the playable bottle grid. Details stay beyond the puzzle. */
-.cabinet{--factory-art:url("syrup-factory-frame.webp");background:radial-gradient(ellipse at 50% 10%,#294c4f,#11192d 78%);padding-bottom:12px;gap:7px}
-.scorebar{background:linear-gradient(#172d39,#111b2d);border-color:#698c8b;box-shadow:inset 0 2px #cadfde20,0 3px #070d1b}
-.stat{border-right-color:#52666f}.stat small{color:#bcd7d1}.stat b{color:#fffbe4;text-shadow:1px 1px #090c20}.stat:nth-child(2) b{color:#ffc66c}
-.screen{--top-frame:54px;--side-frame:23px;--bottom-frame:31px;border:3px solid #48767c;border-radius:12px;background:#130d24;box-shadow:0 0 0 1px #0b1421,0 4px #070c17;outline:1px solid #9b7a4e}
-.screen::before{content:"";position:absolute;inset:0;z-index:-2;border-style:solid;border-color:transparent;border-width:var(--top-frame) var(--side-frame) var(--bottom-frame);border-image-source:var(--factory-art);border-image-slice:190 106 114 106 fill;border-image-repeat:stretch;pointer-events:none}
-.screen::after{background:repeating-linear-gradient(0deg,#050f1722 0 1px,transparent 1px 4px);box-shadow:inset 0 0 12px #0b152a55;border-radius:9px}
-.rack{inset:calc(var(--top-frame) + 5px) calc(var(--side-frame) + 2px) calc(var(--bottom-frame) + 3px);z-index:0}
-.bottles{grid-template-columns:repeat(calc(var(--cols)*2),minmax(0,1fr));gap:4px 3px;align-items:end;justify-items:center;padding:3px 2px 8px}
-.bottles::before{border-radius:3px;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(100% / var(--rows) - 13px),#fff4b0 calc(100% / var(--rows) - 13px),#cf9550 calc(100% / var(--rows) - 11px),#925533 calc(100% / var(--rows) - 9px),#192a3d calc(100% / var(--rows) - 7px),#3f9d9e calc(100% / var(--rows) - 5px),#123140 calc(100% / var(--rows) - 2px),transparent calc(100% / var(--rows)))}
+/* Original early-arcade game presentation: real sprites and ledges, not a
+   decorative imitation cabinet. No background artwork behind the puzzle. */
+html,body{background:#080d24}
+.cabinet{background:#0b1430;gap:8px}
+.scorebar{background:#070c20;border-radius:0;border:0;border-top:2px solid #263a68;border-bottom:2px solid #3c65a1;box-shadow:none;padding:4px 3px}
+.stat{border:0;min-height:47px;gap:6px;padding:3px 0}
+.stat small{font-size:clamp(9px,2.8vw,12px);line-height:1.1;color:#a9cffb;white-space:nowrap;text-shadow:.35px 0 currentColor}
+.stat b{font-size:clamp(20px,5.3vw,27px);color:#eef9ff;text-shadow:.45px 0 currentColor}
+.stat:nth-child(2) b{color:#ffd34d}.stat:nth-child(4) b{color:#62e7b7}.stat.danger b{color:#ff6970}
+.screen{border:3px solid #314b80;border-radius:3px;background:#05081b;box-shadow:0 0 0 2px #09122b,inset 0 0 0 2px #14264b;outline:0}
+.screen::after{background:repeating-linear-gradient(0deg,#00000010 0 1px,transparent 1px 5px);box-shadow:none;border-radius:0}
+.rack{inset:8px 8px 11px;display:grid;place-items:center;isolation:isolate}
+.shelves{position:absolute;inset:0;z-index:-1;pointer-events:none}
+.ledge{position:absolute;height:7px;background:#263e80;border-top:2px solid #75d8ee;border-bottom:2px solid #101b47;box-shadow:0 2px 0 #020610;image-rendering:pixelated}
+.ledge::before,.ledge::after{content:"";position:absolute;top:0;width:3px;height:5px;background:#3756a0}.ledge::before{left:0}.ledge::after{right:0}
+.bottles{height:min(100%,var(--rack-height));max-width:820px;grid-template-columns:repeat(calc(var(--cols,3)*2),minmax(0,1fr));gap:5px 4px;align-items:center;justify-items:center;padding:5px 3px 8px}
+.bottles::before{display:none}
+.bottle{align-self:center;filter:drop-shadow(0 2px 0 #020613)}
 .bottle canvas{image-rendering:pixelated}
-.bottle{filter:drop-shadow(0 3px 0 #03091999)}
-.bottle.selected{transform:translateY(-6px) scale(1.035);filter:drop-shadow(0 0 5px #ffd047) drop-shadow(0 3px 0 #030919aa)}
-.bottle.target{filter:drop-shadow(0 0 4px #6ded9a) drop-shadow(0 3px 0 #030919aa)}
-.controls{height:49px;min-height:49px;width:min(100%,430px);gap:12px;padding:0 4px 4px;align-content:start}
-.controls button{position:relative;min-height:45px;padding:6px 9px;border-radius:10px 10px 13px 13px;border:2px solid #fff0bb;border-bottom:6px solid #865022;box-shadow:0 3px #070b1b,inset 0 2px #ffffff9c,inset 0 -2px #b46f25;background:linear-gradient(160deg,#ffdf90 0%,#f0b34d 42%,#c77d30 100%);color:#35241a;letter-spacing:.3px;text-shadow:0 1px #fbe5b6;font-size:12px;font-weight:400}
-.controls button small{font-size:8px;color:#5b3722;text-shadow:0 1px #f4d28a}
-.controls #symbols{border-color:#9ee0d5;border-bottom-color:#1c535e;background:linear-gradient(155deg,#89e4cb,#50b5ae 45%,#338288);box-shadow:0 3px #070b1b,inset 0 2px #caffea80,inset 0 -2px #28616b;color:#113039;text-shadow:0 1px #a9e9d6;font-size:10px;line-height:1.25}
-.controls #symbols[aria-pressed=true]{background:linear-gradient(#ddffe3,#80cbaa 55%,#45947a);color:#12362e;border-color:#ddffda;border-bottom-color:#286b56}
-.controls button:disabled{opacity:.58;filter:saturate(.6);cursor:default}
-.controls button:focus-visible{outline:2px dashed #ffe8a1;outline-offset:3px}
-@media(max-width:355px){.screen{--top-frame:42px;--side-frame:18px;--bottom-frame:24px}.controls{gap:8px;padding-inline:1px}.controls button{font-size:11px}.controls #symbols{font-size:10px}.rack{inset:calc(var(--top-frame) + 3px) calc(var(--side-frame) + 1px) calc(var(--bottom-frame) + 2px)}}
-@media(min-width:800px) and (min-height:650px){.screen{--top-frame:70px;--side-frame:42px;--bottom-frame:37px;border-width:4px}.bottles{max-width:800px;gap:6px 4px}.controls{height:54px;min-height:54px}.controls button{min-height:50px;font-size:14px}.controls #symbols{font-size:12px}}
-@media(max-height:480px) and (orientation:landscape){.cabinet{gap:4px;padding:4px}.screen{--top-frame:24px;--side-frame:19px;--bottom-frame:16px;border-width:2px}.controls{height:36px;min-height:36px;padding-bottom:2px}.controls button{min-height:32px;border-bottom-width:4px;font-size:10px;padding:3px 5px;gap:1px}.controls #symbols{font-size:10px}}
-/* Larger actual arcade legends and more balanced bottle spacing. */
-.stat small{font-size:clamp(9px,2.8vw,12px);text-shadow:0 1px #08131d}
-.stat b{font-size:clamp(19px,5.4vw,27px)}
-.controls button{font-size:15px;letter-spacing:.4px}
-.controls button small{font-size:10px}
-.controls #symbols{font-size:13px;letter-spacing:.25px}
-.controls button:disabled{opacity:.76;filter:saturate(.82)}
-@media(max-width:355px){.stat small{font-size:8px}.stat b{font-size:19px}.controls button{font-size:13px}.controls #symbols{font-size:12px}.controls button small{font-size:9px}}
-@media(min-width:800px) and (min-height:650px){.controls button{font-size:17px}.controls #symbols{font-size:14px}.stat small{font-size:12px}}
-@media(max-height:480px) and (orientation:landscape){.stat small{font-size:8px}.stat b{font-size:16px}.controls button{font-size:11px}.controls #symbols{font-size:11px}.controls button small{font-size:7px}}
-
-@media(min-height:651px) and (orientation:portrait){.rack[data-early=true] .bottles{transform:translateY(-20px)}}
-@media(max-width:355px){.stat small{font-size:9px}}
-
-.stat small{text-shadow:.45px 0 currentColor}.stat b{text-shadow:.55px 0 currentColor}.controls button{text-shadow:0 1px #fbe5b6,.4px 0 currentColor}.controls #symbols{text-shadow:0 1px #a9e9d6,.4px 0 currentColor}
+.bottle.selected{transform:translateY(-4px);filter:drop-shadow(1px 0 #ffe468) drop-shadow(-1px 0 #ffe468) drop-shadow(0 -1px #ffe468)}
+.bottle.target{filter:drop-shadow(1px 0 #45dd9f) drop-shadow(-1px 0 #45dd9f)}
+.bottle.sealed{filter:drop-shadow(1px 0 #ffd34d) drop-shadow(-1px 0 #ffd34d)}
+.bottle:focus-visible{outline:2px dashed #ffe68c;outline-offset:2px;border-radius:2px}
+.stage-banner{background:#080d28aa;color:#ffd34d;text-shadow:2px 2px #061326}
+.undo-hint{background:#111a36;color:#ffd34d;border:1px solid #997f43;border-radius:0}
+.overlay{background:#070b22de;backdrop-filter:none}
+.status-card{border:2px solid #57bad6;border-radius:2px;background:#0c193a;box-shadow:0 5px #04091b}
+.status-card h2{color:#ffd34d}.status-card p{font-size:12px;color:#f5f7ff}
+.controls{height:49px;min-height:49px;gap:12px;width:min(100%,430px);padding:0 4px 4px;align-content:start}
+.controls button,.status-card button{min-width:0;min-height:45px;padding:6px 9px;border-radius:7px;border:2px solid #fff08c;border-bottom:6px solid #af741d;background:#f9c649;color:#322415;box-shadow:0 3px #030617,inset 0 2px #fff5bb,inset 0 -2px #de9d2b;font-size:15px;display:grid;place-content:center;gap:4px;line-height:1.05;text-shadow:0 1px #ffedab,.4px 0 currentColor;letter-spacing:.3px}
+.controls button small{font-size:10px;color:#533b20;text-shadow:none}
+.controls #symbols{background:#47c8d9;border-color:#98ecf4;border-bottom-color:#1b7e9a;box-shadow:0 3px #030617,inset 0 2px #b7f8ff,inset 0 -2px #299aae;color:#12374d;text-shadow:0 1px #a9eef2,.4px 0 currentColor;font-size:13px}
+.controls #symbols[aria-pressed=true]{background:#81df8d;border-color:#d9ffb8;border-bottom-color:#418c67;box-shadow:0 3px #030617,inset 0 2px #d5ffbc,inset 0 -2px #58ae75;color:#173d2e}
+.controls button:disabled{cursor:default}
+.controls #undo:disabled{opacity:1;background:#3b4b68;border-color:#7990ae;border-bottom-color:#202d48;box-shadow:0 3px #030617,inset 0 2px #90a4bf50;color:#ccdbed;text-shadow:.4px 0 currentColor}
+.controls #undo:disabled small{color:#c1d0e0}.controls #symbols:disabled{opacity:.65}
+.status-card button{min-width:120px;justify-self:center}
+@media(max-width:355px){.stat{min-height:42px;gap:4px}.stat small{font-size:9px}.stat b{font-size:19px}.screen{border-width:2px}.rack{inset:6px 5px 9px}.bottles{gap:4px 2px;padding:4px 3px 6px}.controls{gap:8px;padding-inline:1px}.controls button{font-size:13px}.controls #symbols{font-size:12px}.controls button small{font-size:9px}}
+@media(min-width:800px) and (min-height:650px){.scorebar{max-width:800px}.bottles{max-width:820px;gap:8px 6px}.screen{border-width:4px}.controls{height:54px;min-height:54px}.controls button{min-height:50px;font-size:17px}.controls #symbols{font-size:14px}}
+@media(max-height:480px) and (orientation:landscape){.cabinet{gap:4px;padding:4px}.stat{min-height:33px;gap:3px}.stat small{font-size:8px}.stat b{font-size:16px}.controls{height:36px;min-height:36px;padding-bottom:2px}.controls button{min-height:32px;border-bottom-width:4px;font-size:11px;padding:3px 5px;gap:1px}.controls #symbols{font-size:11px}.controls button small{font-size:7px}.screen{border-width:2px}.rack{inset:4px}.bottles{height:100%;gap:3px}.ledge{height:5px;border-top-width:1px;border-bottom-width:1px}}

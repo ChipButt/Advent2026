@@ -1,5 +1,3 @@
-Syrup Sort artwork
+Syrup Sort original classic arcade artwork
 
-Original candy-machine background generated for Elfington Arcade on 29 December 2026. No external artwork or existing game references copied; generated artwork is not represented as CC0. Native glass bottles, syrup layers, color symbols and animated pours are original Canvas artwork in glass-art.mjs. Factory art is split into a responsive decorative frame; playable puzzle is rendered separately.
-
-Runtime WebP is 1122×1402 at quality 99, 333,146 bytes (81% smaller than raw PNG), no resize or distortion. Exact original PNG remains in Git history at bfa09d41d75bdc6e9bf73d6cafbc53895939923b; only optimized image ships in current game files. Source pixel sprites are fresh 48×80 transparent canvas per draw so empty bottles never inherit colour letters.
+Current presentation uses original hand-authored 32×52 pixel bottle sprites, solid high-contrast syrup bands, 3×5 bitmap colour symbols, clean monochrome playfield and pixel ledges. No third-party image assets, no glossy gradients or decorative cabinet imagery. Drawing and actual gravity-aware pour/Undo animation live in glass-art.mjs. Prior generated factory artwork (rejected aesthetic) is preserved in Git rollback e945438983eb9fc5bc3078f04dfb0e56948cb273, not shipped in the current game. Native layout tested in five views at levels 1, 3 and 17.

@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import {createServer} from 'node:http';
-import {readFile,stat} from 'node:fs/promises';
+import {readFile,stat,mkdir} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {chromium} from 'playwright';
 const root=process.cwd(),game='christmas-potion-sort',mime={'.html':'text/html','.js':'text/javascript','.mjs':'text/javascript','.css':'text/css','.webp':'image/webp','.woff':'font/woff','.wav':'audio/wav','.ogg':'audio/ogg'};
@@ -18,15 +18,16 @@ const base='http://127.0.0.1:'+server.address().port,b=await chromium.launch({he
 try{for(const [w,h] of [[320,568],[320,700],[390,844],[1280,900],[844,390]])for(const level of [1,3,17]){
  const ctx=await b.newContext({viewport:{width:w,height:h},isMobile:w<500,hasTouch:w<500,reducedMotion:'reduce'}),p=await ctx.newPage(),errors=[];p.on('pageerror',e=>errors.push(String(e)));
  await p.goto(base+'/fixture?level='+level);const fr=p.frameLocator('iframe');await fr.locator('.bottle').first().waitFor();const f=p.frames().find(x=>x.url().includes('arcade-ranked-syrup-sort'));
- await f.waitForFunction(n=>Number(document.querySelector('#level').textContent)===n,level);
- const layout=await f.evaluate(()=>{const bounds=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}},rack=document.querySelector('#bottles'),bottles=[...rack.children],r=bounds(rack);return {rack:r,scene:bounds(document.querySelector('#scene')),controls:bounds(document.querySelector('.controls')),buttons:[...document.querySelectorAll('.controls button')].map(bounds),bottles:bottles.map(bounds),rows:Number(rack.style.getPropertyValue('--rows')),cols:Number(rack.style.getPropertyValue('--cols')),asset:getComputedStyle(document.querySelector('#scene'),'::before').borderImageSource}});
- assert.match(layout.asset,/syrup-factory-frame\.webp/);assert.equal(layout.bottles.length,level===1?5:level===3?6:12);assert.ok(layout.controls.y>=layout.scene.bottom-1&&layout.controls.bottom<=h+1);
+ await f.waitForFunction(n=>Number(document.querySelector('#level').textContent)===n,level);await f.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+ const layout=await f.evaluate(()=>{const bounds=e=>{const r=e.getBoundingClientRect();return{x:r.x,y:r.y,w:r.width,h:r.height,right:r.right,bottom:r.bottom}},rack=document.querySelector('#bottles'),bottles=[...rack.children],r=bounds(rack);return {rack:r,scene:bounds(document.querySelector('#scene')),controls:bounds(document.querySelector('.controls')),buttons:[...document.querySelectorAll('.controls button')].map(bounds),bottles:bottles.map(bounds),rows:Number(rack.style.getPropertyValue('--rows')),cols:Number(rack.style.getPropertyValue('--cols')),asset:getComputedStyle(document.querySelector('#scene')).backgroundImage,ledges:[...document.querySelectorAll('.ledge')].map(bounds)}});
+ assert.equal(layout.asset,'none','Clean retro playfield must not contain a decorative frame image');assert.equal(layout.ledges.length,layout.rows);assert.equal(layout.bottles.length,level===1?5:level===3?6:12);assert.ok(layout.controls.y>=layout.scene.bottom-1&&layout.controls.bottom<=h+1);
  for(const q of layout.bottles){assert.ok(q.x>=layout.rack.x-1&&q.right<=layout.rack.right+1&&q.y>=layout.rack.y-1&&q.bottom<=layout.rack.bottom+1,JSON.stringify({w,h,level,q,layout}));assert.ok(Math.abs(q.w/q.h-.61)<.035,'Do not stretch bottles');}
  for(let row=0;row<layout.rows;row++){const xs=layout.bottles.slice(row*layout.cols,(row+1)*layout.cols);assert.ok(Math.abs((xs[0].x+xs.at(-1).right)/2-(layout.rack.x+layout.rack.w/2))<3,'Center incomplete bottle row');}
  const empty=()=>f.evaluate(()=>[...document.querySelectorAll('.bottle')].filter(x=>x.getAttribute('aria-label').includes(': empty')).map(x=>x.querySelector('canvas').toDataURL()));
  const before=await empty();assert.equal(before.length,2);
  await fr.locator('#symbols').click();const after=await empty();assert.deepEqual(after,before,'No phantom letters or liquid in empty bottles when colour symbols enabled');
- assert.ok(await f.evaluate(async()=>{const r=await fetch('syrup-factory-frame.webp');const image=await createImageBitmap(await r.blob());return image.width===1122&&image.height===1402;}));
+ assert.ok(await f.evaluate(()=>[...document.querySelectorAll('.bottle canvas')].every(c=>{const a=c.getContext('2d').getImageData(0,0,c.width,c.height).data,colors=new Set();for(let i=0;i<a.length;i+=4)colors.add([a[i],a[i+1],a[i+2],a[i+3]].join(','));return colors.size<=40;})),'Native pixel glass palette should remain flat and discrete');for(let row=0;row<layout.rows;row++){const q=layout.bottles[row*layout.cols],ledge=layout.ledges[row];assert.ok(Math.abs(ledge.y-(q.y+q.h*49/52))<2,'Ledge aligns with glass feet '+JSON.stringify({w,h,level,row,ledge,bottle:q,diff:ledge.y-(q.y+q.h*49/52)}));}
+ if(process.env.ARCADE_RETRO_PROOF){await mkdir(process.env.ARCADE_RETRO_PROOF,{recursive:true});await p.screenshot({path:process.env.ARCADE_RETRO_PROOF+'/'+w+'x'+h+'-L'+level+'.png'});}
  if(w>=390&&level===1){const q=await fr.locator('#symbols').boundingBox();await p.mouse.move(q.x+q.width/2,q.y+q.height/2);await p.mouse.down();await f.waitForFunction(()=>document.querySelector('#symbols').dataset.eaActionPressed==='true');await p.mouse.up();await f.waitForFunction(()=>document.querySelector('#symbols').dataset.eaActionPressed===undefined);}
- assert.deepEqual(errors,[]);console.log('FACTORY_LAYOUT_PASS',w,h,'level',level,'bottles',layout.bottles.length);await ctx.close();
+ assert.deepEqual(errors,[]);console.log('RETRO_LAYOUT_PASS',w,h,'level',level,'bottles',layout.bottles.length);await ctx.close();
 }}finally{await b.close();server.close();}

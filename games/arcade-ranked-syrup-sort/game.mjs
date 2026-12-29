@@ -2,7 +2,7 @@ import * as legacyRules from './engine.mjs';
 import * as paidRules from './engine-v3.mjs';
 let engine=paidRules;
 const canUndo=state=>engine===paidRules&&paidRules.syrupCanUndo(state);
-import {paintCanvas,animatedPour} from './glass-art.mjs?v=4-factory';
+import {paintCanvas,animatedPour} from './glass-art.mjs?v=5-pixel';
 const {createElfAudio}=(()=>{// Shared, optional, non-blocking Elflympics audio. All files are bundled locally.
 const base=new URL("../shared/audio/",location.href);
 const preference="elflympics-sound-muted";
@@ -35,16 +35,16 @@ const $ = id => document.getElementById(id);
 
 // The player receives only deterministic boards, never authored proof routes.
 const COLORS=[
-{id:"ruby",name:"Cranberry red",symbol:"R",light:"#ffaaa7",color:"#eb4456",dark:"#9b163a"},
-{id:"pine",name:"Peppermint green",symbol:"G",light:"#b0f3ae",color:"#269862",dark:"#176f5e"},
-{id:"gold",name:"Lemon yellow",symbol:"Y",light:"#fff0a2",color:"#ffd34d",dark:"#b57626"},
-{id:"frost",name:"Blue raspberry",symbol:"B",light:"#c1f7ff",color:"#369ff0",dark:"#236bab"},
-{id:"berry",name:"Raspberry pink",symbol:"P",light:"#ffd2f3",color:"#f371c0",dark:"#a5368f"},
-{id:"plum",name:"Blackcurrant purple",symbol:"V",light:"#ded1ff",color:"#9672ee",dark:"#5d3d9c"},
-{id:"orange",name:"Orange",symbol:"O",light:"#ffd3a0",color:"#fb914d",dark:"#aa4327"},
-{id:"mint",name:"Mint turquoise",symbol:"T",light:"#b9ffeb",color:"#50d3c3",dark:"#198781"},
-{id:"cocoa",name:"Chocolate brown",symbol:"C",light:"#e9b993",color:"#aa674c",dark:"#613b41"},
-{id:"lime",name:"Lime green",symbol:"L",light:"#e0ff93",color:"#9bde43",dark:"#518833"}
+{id:"ruby",name:"Cranberry red",symbol:"R",light:"#ffaaa7",color:"#f23b52",dark:"#9b163a"},
+{id:"pine",name:"Peppermint green",symbol:"G",light:"#b0f3ae",color:"#21c779",dark:"#176f5e"},
+{id:"gold",name:"Lemon yellow",symbol:"Y",light:"#fff0a2",color:"#ffda32",dark:"#b57626"},
+{id:"frost",name:"Blue raspberry",symbol:"B",light:"#c1f7ff",color:"#2e9cea",dark:"#236bab"},
+{id:"berry",name:"Raspberry pink",symbol:"P",light:"#ffd2f3",color:"#ed70c6",dark:"#a5368f"},
+{id:"plum",name:"Blackcurrant purple",symbol:"V",light:"#ded1ff",color:"#9164e8",dark:"#5d3d9c"},
+{id:"orange",name:"Orange",symbol:"O",light:"#ffd3a0",color:"#ff9137",dark:"#aa4327"},
+{id:"mint",name:"Mint turquoise",symbol:"T",light:"#b9ffeb",color:"#25d6d0",dark:"#198781"},
+{id:"cocoa",name:"Chocolate brown",symbol:"C",light:"#e9b993",color:"#b97445",dark:"#613b41"},
+{id:"lime",name:"Lime green",symbol:"L",light:"#e0ff93",color:"#a5e33b",dark:"#518833"}
 ];
 const audio=createElfAudio(["select","pour-water.wav","error","counter-bell","bell","sweet"]);
 let seed=0,board=null,total=0,trace=[],selection=null,busy=false,waiting=false,paused=false,ended=false,labels=false,booted=false,noticeTimer=0,transitionTimer=0;
@@ -56,8 +56,8 @@ function status(title,copy,retry=false){$("overlay").hidden=false;$("statusTitle
 function render(){
  if(!board)return;
  const rack=$("bottles"),n=board.bottles.length,wide=innerWidth>=700&&innerWidth>innerHeight;
- const cols=wide?Math.min(6,Math.ceil(n/2)):n<=6?3:n<=8?4:n===9?3:4;rack.parentElement.dataset.early=String(n<=6);
- const rows=Math.ceil(n/cols);rack.style.setProperty("--cols",cols);rack.style.setProperty("--rows",rows);rack.style.setProperty("--rack-height",Math.min(570,rows*210)+"px");
+ const cols=wide?Math.min(6,Math.ceil(n/2)):n<=6?3:n<=8?4:n===9?3:4;
+ const rows=Math.ceil(n/cols);rack.style.setProperty("--cols",cols);rack.style.setProperty("--rows",rows);rack.style.setProperty("--rack-height",Math.min(720,rows*238)+"px");
  const style=getComputedStyle(rack),gap=parseFloat(style.columnGap),cellW=2*((rack.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-(cols*2-1)*gap)/(cols*2))+gap,cellH=(rack.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-(rows-1)*parseFloat(style.rowGap))/rows;
  const glassHeight=Math.max(1,Math.floor(Math.min(cellH,cellW*.98/.61,innerWidth>=800?235:220)));
  rack.style.setProperty("--glass-height",glassHeight+"px");rack.style.setProperty("--glass-width",Math.floor(glassHeight*.61)+"px");
@@ -71,8 +71,19 @@ function render(){
    el.style.gridRow=String(row+1);el.style.gridColumn=(1+offset+2*(i%cols))+" / span 2";
    paintCanvas(el.querySelector("canvas"),board.bottles[i],{colors:COLORS,labels,completed:filled(board.bottles[i])});
  });
+ positionShelves();requestAnimationFrame(positionShelves);
  if(oldFocus!==undefined)rack.querySelector('[data-index="'+oldFocus+'"]')?.focus({preventScroll:true});
 }
+function positionShelves(){
+ if(!board)return;const rack=$("bottles"),parent=rack.parentElement,bounds=parent.getBoundingClientRect(),box=rack.getBoundingClientRect(),cols=Number(rack.style.getPropertyValue("--cols")),rows=Number(rack.style.getPropertyValue("--rows"));
+ if(!cols||!rows)return;$("shelves").replaceChildren();
+ for(let row=0;row<rows;row++){
+  const items=Array.from(rack.children).slice(row*cols,(row+1)*cols);if(!items.length)continue;
+  const first=items[0],last=items.at(-1),ledge=document.createElement("div"),x=box.left-bounds.left+first.offsetLeft,y=box.top-bounds.top+first.offsetTop+first.offsetHeight*49/52;
+  ledge.className="ledge";ledge.style.left=Math.max(0,x-3)+"px";ledge.style.width=Math.min(bounds.width,last.offsetLeft+last.offsetWidth-first.offsetLeft+6)+"px";ledge.style.top=y+"px";$("shelves").append(ledge);
+ }
+}
+document.fonts.ready.then(()=>{if(board&&!busy)render();else positionShelves();});
 function announce(message){$("announce").textContent=message;}
 function banner(message,ms=600){clearTimeout(noticeTimer);$("stageBanner").textContent=message;$("stageBanner").hidden=false;noticeTimer=setTimeout(()=>$("stageBanner").hidden=true,ms);}
 function startBoard(index){

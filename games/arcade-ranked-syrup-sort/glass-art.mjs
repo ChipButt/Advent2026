@@ -1,159 +1,60 @@
-const {paintCanvas,animatedPour}=(()=>{// Original high-DPI glossy potion glass, liquid and live animated pours.
-// Pure Canvas 2D: no external sprite sheets, no fake transparency and no flat CSS bars.
+// Original classic pixel arcade glass. One discrete 32×52 sprite per draw;
+// no glossy gradients, blurred artwork, external assets or alpha reuse.
+const {paintCanvas,animatedPour}=(()=>{
 const TAU=Math.PI*2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
-function roundedBottle(ctx,w,h,inset=0){
- const x=inset+w*.115,rx=w-x,y=h*.085+inset,b=h*.94-inset;
- const neckL=w*.337+inset*.2,neckR=w*.663-inset*.2,shoulder=h*.24;
- ctx.beginPath();ctx.moveTo(neckL,y);ctx.lineTo(neckR,y);
- ctx.lineTo(neckR,h*.17);ctx.bezierCurveTo(neckR+w*.02,h*.20,rx,shoulder-h*.025,rx,shoulder+h*.07);
- ctx.lineTo(rx,b-h*.075);ctx.quadraticCurveTo(rx,b,x+w*.09,b);
- ctx.lineTo(x+w*.09,b);ctx.quadraticCurveTo(x,b,x,b-h*.075);
- ctx.lineTo(x,shoulder+h*.07);ctx.bezierCurveTo(x,shoulder-h*.025,neckL-w*.02,h*.2,neckL,h*.17);
- ctx.closePath();
+const W=32,H=52,CX=15.5,CY=25.5;
+const glyphs={
+ R:['110','101','110','101','101'],G:['011','100','101','101','011'],
+ Y:['101','101','010','010','010'],B:['110','101','110','101','110'],
+ P:['110','101','110','100','100'],V:['101','101','101','101','010'],
+ O:['010','101','101','101','010'],T:['111','010','010','010','010'],
+ C:['011','100','100','100','011'],L:['100','100','100','100','111']
+};
+const body=[];for(let y=14;y<=45;y++)for(let x=6;x<=25;x++)body.push({x,y});
+const silhouette=y=>y===3?[9,22]:y===4||y===5?[8,23]:y>=6&&y<=9?[11,20]:y===10?[10,21]:y===11?[8,23]:y===12?[6,25]:y>=13&&y<=46?[4,27]:y===47?[5,26]:y===48?[7,24]:null;
+function px(c,x,y,color,w=1,h=1){c.fillStyle=color;c.fillRect(x,y,w,h);}
+function glyph(c,key,x,y){
+ const g=glyphs[key];if(!g)return;
+ for(let j=0;j<5;j++)for(let i=0;i<3;i++)if(g[j][i]==='1')px(c,x+i-1,y+j-1,'#061222',3,3);
+ for(let j=0;j<5;j++)for(let i=0;i<3;i++)if(g[j][i]==='1')px(c,x+i,y+j,'#f5fcff');
 }
-function glassShape(ctx,w,h){
- const left=w*.12,right=w*.88,top=h*.255,bottom=h*.924,rad=w*.115;
- ctx.beginPath();ctx.moveTo(left+rad,top);ctx.lineTo(right-rad,top);
- ctx.quadraticCurveTo(right,top,right,top+rad);
- ctx.lineTo(right,bottom-rad);ctx.quadraticCurveTo(right,bottom,right-rad,bottom);
- ctx.lineTo(left+rad,bottom);ctx.quadraticCurveTo(left,bottom,left,bottom-rad);
- ctx.lineTo(left,top+rad);ctx.quadraticCurveTo(left,top,left+rad,top);ctx.closePath();
-}
-const grad=(ctx,x,y,stop)=>{const g=ctx.createLinearGradient(x,0,y,0);for(const [p,v] of stop)g.addColorStop(p,v);return g;};
-function glassRim(ctx,w,h,completed=false){
- const x=w*.335,y=h*.075,ww=w*.33,hh=h*.10;
- const metallic=ctx.createLinearGradient(0,y,0,y+hh);
- metallic.addColorStop(0,completed?"#fff3cd":"#f2ffff");metallic.addColorStop(.26,completed?"#e8bf79":"#8dc8df");metallic.addColorStop(.56,completed?"#76512e":"#2e5e7a");metallic.addColorStop(.9,completed?"#ffe5a4":"#d9faff");
- ctx.fillStyle=metallic;ctx.fillRect(x,y,ww,hh);
- ctx.strokeStyle=completed?"#fff0bc":"#d7f5ffdd";ctx.lineWidth=Math.max(1.5,w*.024);ctx.strokeRect(x,y,ww,hh);
- ctx.fillStyle="#122c44";ctx.beginPath();ctx.ellipse(w*.5,y,ww*.51,h*.018,0,0,TAU);ctx.fill();
- ctx.strokeStyle="#e8faff";ctx.lineWidth=Math.max(1,w*.012);ctx.stroke();
- ctx.fillStyle="#d3fdff55";ctx.beginPath();ctx.ellipse(w*.5,y+hh,ww*.49,h*.015,0,0,TAU);ctx.fill();
-}
-function paintGlass(ctx,w,h,layers,{amount=layers.length,time=0,colors=[],labels=false,completed=false,tilt=0}={}){
- if(w<5||h<5)return;
- ctx.save();
- // Frosted outer silhouette, curved shoulders, double-thickness refraction.
- roundedBottle(ctx,w,h,0);
- const body=grad(ctx,w*.10,w*.9,[[0,"#b7fdff83"],[.12,"#8ad7ff25"],[.24,"#142846a0"],[.51,"#b1f2ff17"],[.8,"#4b8ebf39"],[1,"#d1fbff9b"]]);
- ctx.fillStyle=body;ctx.fill(); // external sprite shadows never clip at the native raster edge
- ctx.save();glassShape(ctx,w,h);ctx.clip();
- // Dark background allows colour to stay saturated, not a series of coloured squares.
- ctx.fillStyle="#071f39e5";ctx.fillRect(0,h*.23,w,h*.72);
- const base=h*.923,top=h*.275,unit=(base-top)/4;
- let visible=clamp(amount,0,layers.length);
- if(Math.abs(tilt)>.04){
-  const co=Math.cos(tilt),si=Math.sin(tilt),cx=w*.5,cy=h*.5;
-  const poly=[[w*.12,top],[w*.88,top],[w*.88,base],[w*.12,base]].map(([x,y])=>({x:cx+(x-cx)*co-(y-cy)*si,y:cy+(x-cx)*si+(y-cy)*co}));
-  const area=p=>Math.abs(p.reduce((a,v,i)=>{const q=p[(i+1)%p.length];return a+v.x*q.y-q.x*v.y},0))*.5;
-  const full=area(poly),minY=Math.min(...poly.map(p=>p.y)),maxY=Math.max(...poly.map(p=>p.y));
-  function below(y){let out=[];for(let i=0;i<poly.length;i++){const p=poly[i],q=poly[(i+1)%poly.length],a=p.y>=y,b=q.y>=y;if(a)out.push(p);if(a!==b){const t=(y-p.y)/(q.y-p.y);out.push({x:p.x+(q.x-p.x)*t,y});}}return out.length>2?area(out):0;}
-  function boundary(frac){let lo=minY,hi=maxY;for(let k=0;k<15;k++){const m=(lo+hi)*.5;if(below(m)>frac*full)lo=m;else hi=m;}return (lo+hi)*.5;}
-  // Render the same rich liquid in world-aligned coordinates, preserving volume
-  // and the curved meniscus while the bottle rotates.
-  const minX=Math.min(...poly.map(p=>p.x)),maxX=Math.max(...poly.map(p=>p.x));
-  const span=maxX-minX, x0=minX-h*.12,x1=maxX+h*.12;
-  const wavePath=(y,amp,phase)=>{
-   ctx.moveTo(x0,y);
-   ctx.bezierCurveTo(x0+(x1-x0)*.25,y-amp*Math.cos(phase),x0+(x1-x0)*.7,y+amp*Math.sin(phase),x1,y);
-  };
-  ctx.save();ctx.translate(cx,cy);ctx.rotate(-tilt);ctx.translate(-cx,-cy);
-  for(let i=0;i<layers.length&&visible>i;i++){
-   const p=colors[layers[i]]||{color:"#72caff",light:"#d1f5ff",dark:"#2f6e9c"};
-   const upper=boundary(Math.min(visible,i+1)/4),lower=boundary(i/4);
-   const depth=Math.max(0,lower-upper),surface=i+1>=Math.ceil(visible),continuous=!surface&&layers[i]===layers[i+1];
-   const amp=Math.min(h*(surface?.018:.008),depth*.22),phase=time*.012+i*.8;
-   ctx.save();ctx.beginPath();wavePath(upper,amp,phase);ctx.lineTo(x1,lower+1.2);ctx.lineTo(x0,lower+1.2);ctx.closePath();ctx.clip();
-   ctx.fillStyle=grad(ctx,minX,maxX,[[0,p.dark],[.18,p.color],[.37,p.light],[.52,p.color],[.79,p.color],[1,p.dark]]);
-   ctx.fillRect(x0,upper-amp-1,x1-x0,depth+amp+3);
-   const shade=ctx.createLinearGradient(0,upper,0,Math.max(upper+1,lower));
-   shade.addColorStop(0,"#ffffff22");shade.addColorStop(.23,"#ffffff00");shade.addColorStop(1,"#081b3026");
-   ctx.fillStyle=shade;ctx.fillRect(x0,upper-amp-1,x1-x0,depth+amp+3);
-   if(!continuous){ctx.beginPath();wavePath(upper+1,amp,phase);ctx.strokeStyle=surface?"#ffffffb4":"#ffffff34";ctx.lineWidth=Math.max(.8,w*(surface?.026:.012));ctx.stroke();}
-   if(surface){ctx.globalAlpha=.24;ctx.fillStyle="#ffffff";ctx.beginPath();ctx.ellipse(minX+span*.43,upper+Math.min(depth*.3,h*.018),span*.14,Math.max(.6,Math.min(depth*.18,h*.012)),0,0,TAU);ctx.fill();}
-   ctx.globalAlpha=.32;ctx.fillStyle="#ffffff";
-   for(let k=0;k<4;k++){const bx=minX+span*(.16+((i*7+k*3)%11)/15),by=upper+depth*(.28+(k*.17));ctx.beginPath();ctx.arc(bx,by,Math.max(.65,w*(.009+k%2*.006)),0,TAU);ctx.fill();}
-   ctx.restore();
-  }ctx.restore();
- }else for(let i=0;i<layers.length&&visible>i;i++){
-   const p=colors[layers[i]]||{color:"#72caff",light:"#d1f5ff",dark:"#2f6e9c"};
-   const volume=clamp(visible-i,0,1);
-   const upper=base-(i+volume)*unit,lower=base-i*unit+1.4;
-   const isSurface=(i+1>=Math.ceil(visible));
-   const continuous=i+1<Math.ceil(visible)&&layers[i]===layers[i+1];
-   const wave=isSurface?(Math.sin(time*.009+i*1.2)*h*.015):h*.006;
-   ctx.beginPath();ctx.moveTo(w*.07,upper+wave);
-   ctx.bezierCurveTo(w*.27,upper-h*.035,w*.69,upper+h*.033,w*.93,upper-wave);
-   ctx.lineTo(w*.95,lower);ctx.lineTo(w*.05,lower);ctx.closePath();
-   const liquid=grad(ctx,w*.08,w*.92,[[0,p.dark],[.19,p.color],[.39,p.light],[.55,p.color],[.79,p.color],[1,p.dark]]);
-   ctx.fillStyle=liquid;ctx.fill();
-   // Sinuous free surface with a bright capillary edge.
-   ctx.beginPath();ctx.moveTo(w*.09,upper+wave);
-   ctx.bezierCurveTo(w*.27,upper-h*.035,w*.69,upper+h*.033,w*.91,upper-wave);
-   ctx.strokeStyle=isSurface?"#ffffffb4":"#ffffff34";
-   ctx.lineWidth=Math.max(.85,w*(isSurface?.03:.012));if(!continuous)ctx.stroke();
-   if(isSurface){ctx.save();ctx.globalAlpha=.35;ctx.fillStyle="#ffffff";ctx.beginPath();ctx.ellipse(w*.49,upper+wave+h*.015,w*.18,Math.max(1.2,h*.012),-.08,0,TAU);ctx.fill();ctx.restore();}
-   ctx.save();ctx.globalAlpha=isSurface?.58:.31;
-   const beadSeed=(i*3+layers[i]*7)%13;
-   for(let k=0;k<3;k++){
-     const px=w*(.23+((beadSeed+k*5)%11)/18),py=lower-(unit*volume)*(.19+(k*.23)%1);
-     const radius=clamp(w*(.013+(k%3)*.008),.8,3.3);
-     ctx.beginPath();ctx.arc(px,clamp(py,upper+3,lower-2),radius,0,TAU);
-     ctx.fillStyle="#ffffff";ctx.fill();
-   }
-   ctx.restore();
-   if(labels&&volume>.50){
-     ctx.font="900 "+Math.max(11,Math.min(w*.19,17))+"px system-ui";
-     ctx.textAlign="center";ctx.textBaseline="middle";
-     ctx.lineWidth=2.2;ctx.strokeStyle="#122b45";ctx.fillStyle="#ffffff";
-     const ly=lower-volume*unit*.55;
-     ctx.strokeText((colors[layers[i]]?.symbol||(colors[layers[i]]?.name||"?")[0]).toUpperCase(),w*.5,ly);
-     ctx.fillText((colors[layers[i]]?.symbol||(colors[layers[i]]?.name||"?")[0]).toUpperCase(),w*.5,ly);
-   }
+function sprite(c,layers,{amount=layers.length,colors=[],labels=false,completed=false,tilt=0}={}){
+ const ink='#071326',glass='#122e4e',lit=completed?'#fff3a3':'#b8e8ff',side=completed?'#c6a442':'#40799d',edge='#6cb2d3';
+ for(let y=3;y<=48;y++){const p=silhouette(y);if(!p)continue;const [l,r]=p;px(c,l,y,ink,r-l+1);if(r-l>2){px(c,l+1,y,glass,r-l-1);px(c,l+1,y,lit);px(c,r-1,y,side);}}
+ // Flat stepped rim, mouth opening and dark solid body with a thin glass lip.
+ px(c,9,3,lit,14);px(c,9,4,side,14);px(c,11,4,ink,10);px(c,9,5,lit,14);
+ px(c,12,6,glass,8,4);px(c,12,6,edge,1,4);px(c,19,6,side,1,4);
+ px(c,7,13,edge,18);px(c,6,14,glass,20,32);px(c,6,46,side,20);
+ px(c,7,47,lit,18);px(c,8,48,edge,16);
+ // Order pixels by gravity in the moving sprite. At rest every fill band
+ // has exactly eight pixel rows. At tilt its world surface remains level.
+ const a=Number(tilt)||0,co=Math.cos(a),si=Math.sin(a),cells=Math.abs(a)<.01?[...body].sort((p,q)=>q.y-p.y||p.x-q.x):[...body].sort((p,q)=>((q.x-CX)*si+(q.y-CY)*co)-((p.x-CX)*si+(p.y-CY)*co));
+ const unit=cells.length/4,total=Math.min(cells.length,Math.round(clamp(amount,0,layers.length)*unit));
+ for(let i=0;i<total;i++){
+   const {x,y}=cells[i],layer=Math.floor(i/unit),pal=colors[layers[layer]]||{color:'#33b7ff',light:'#8be3ff',dark:'#185e9a'};
+   let color=x===6||x===7?pal.light:x>=24?pal.dark:pal.color;
+   if(Math.abs(a)<.01&&y===45-layer*8-7&&layer+1<Math.ceil(amount)&&layers[layer]!==layers[layer+1])color=pal.dark;
+   if(Math.abs(a)<.01&&i>=total-20)color=x>=24?pal.dark:pal.light;
+   px(c,x,y,color);
  }
- // Glass curvature, specular strip, tiny scattered reflections.
- ctx.fillStyle=grad(ctx,w*.10,w*.90,[[0,"#a6faff46"],[.13,"#ffffff1c"],[.2,"#ffffff00"],[.71,"#ffffff00"],[.87,"#a6e4ff12"],[1,"#d1faff50"]]);
- ctx.fillRect(0,h*.23,w,h*.72);
- ctx.restore();
- roundedBottle(ctx,w,h,0);
- ctx.strokeStyle=grad(ctx,w*.10,w*.90,[[0,"#e7faffdc"],[.26,"#a6def2a5"],[.55,"#e9ffffb5"],[1,"#87c9ebd1"]]);
- ctx.lineWidth=Math.max(1.8,w*.032);ctx.stroke();
- ctx.strokeStyle="#ffffff75";ctx.lineWidth=Math.max(1,w*.014);
- ctx.beginPath();ctx.moveTo(w*.21,h*.33);ctx.quadraticCurveTo(w*.19,h*.28,w*.28,h*.25);ctx.moveTo(w*.22,h*.39);ctx.lineTo(w*.22,h*.77);ctx.stroke();
- ctx.strokeStyle="#fcffff68";ctx.lineWidth=Math.max(1,w*.015);
- ctx.beginPath();ctx.moveTo(w*.8,h*.32);ctx.lineTo(w*.8,h*.68);ctx.stroke();
- glassRim(ctx,w,h,completed);
- if(completed){
-  // Finished syrup: small specular glints only.
-  ctx.save();
-  // Specular glints at the rim and upper shoulder; no external overlays.
-  for(const [x,y,a] of [[w*.72,h*.28,w*.058],[w*.38,h*.076,w*.038]]){
-   ctx.fillStyle="#fff7db";ctx.beginPath();ctx.moveTo(x-a,y);ctx.quadraticCurveTo(x,y-a*.16,x,y-a);ctx.quadraticCurveTo(x+a*.16,y,x+a,y);ctx.quadraticCurveTo(x,y+a*.16,x,y+a);ctx.quadraticCurveTo(x-a*.16,y,x-a,y);ctx.fill();
-  }
-  ctx.restore();
+ // Restrained pixel highlights preserve the layer colours and open glass.
+ px(c,7,16,edge,1,3);px(c,7,20,lit,1,3);px(c,25,38,side,1,5);
+ if(labels&&Math.abs(a)<.01)for(let layer=0;layer<layers.length&&amount-layer>.55;layer++){
+   glyph(c,colors[layers[layer]]?.symbol,14,40-layer*8);
  }
- ctx.restore();
+ if(completed){px(c,23,10,'#fff3a3',1,5);px(c,21,12,'#fff3a3',5,1);}
 }
-// Render transparent glass at a genuine native sprite size, then use nearest
-// neighbour scaling so the glowing syrup fits the 16-bit factory art.
 function paintArcadeGlass(ctx,w,h,layers,options={}){
- // A fresh tiny canvas prevents deferred compositing from retaining another
- // bottle's labels or translucent reflections, especially in empty bottles.
- const spriteCanvas=document.createElement("canvas");spriteCanvas.width=48;spriteCanvas.height=80;
- const spriteContext=spriteCanvas.getContext("2d");
- paintGlass(spriteContext,48,80,layers,options);
- ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(spriteCanvas,0,0,w,h);ctx.restore();
+ const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
+ sprite(canvas.getContext('2d'),layers,options);
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(canvas,0,0,w,h);ctx.restore();
 }
 function paintCanvas(canvas,layers,options={}){
- const rect=canvas.getBoundingClientRect();
- const w=rect.width,h=rect.height;
- if(w<2||h<2)return;
- const dpi=Math.min(2.5,window.devicePixelRatio||1);
- const px=Math.round(w*dpi),py=Math.round(h*dpi);
- if(canvas.width!==px||canvas.height!==py){canvas.width=px;canvas.height=py;}
- const ctx=canvas.getContext("2d");ctx.setTransform(dpi,0,0,dpi,0,0);ctx.clearRect(0,0,w,h);
- paintArcadeGlass(ctx,w,h,layers,options);
+ const rect=canvas.getBoundingClientRect(),w=rect.width,h=rect.height;
+ if(w<2||h<2)return;const dpi=Math.min(2.5,window.devicePixelRatio||1);
+ const pxW=Math.round(w*dpi),pxH=Math.round(h*dpi);if(canvas.width!==pxW||canvas.height!==pxH){canvas.width=pxW;canvas.height=pxH;}
+ const ctx=canvas.getContext('2d');ctx.setTransform(dpi,0,0,dpi,0,0);ctx.clearRect(0,0,w,h);paintArcadeGlass(ctx,w,h,layers,options);
 }
 const smoother=t=>t*t*(3-2*t);
 function curve(ctx,p0,p1, bend=0){
