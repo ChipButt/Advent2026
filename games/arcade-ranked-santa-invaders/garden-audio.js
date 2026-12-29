@@ -2,8 +2,8 @@
    game randomness, rules or score state. The renderer supplies read-only events. */
 (()=>{"use strict";
  const AC=window.AudioContext||window.webkitAudioContext;
- let context=null,master=null,fxBus=null,musicBus=null,noise=null,butter=null;
- let enabled=true,sfxEnabled=true,musicEnabled=true,active=false,visibleButterfly=false,threat=0,tempoThreat=0,lastTime=0,nextNote=0,step=0;
+ let context=null,master=null,fxBus=null,musicBus=null,noise=null,butter=null,musicPlayer=null;
+ let enabled=true,sfxEnabled=true,musicEnabled=true,active=false,visibleButterfly=false,threat=0;
  let waking=null,audible=false;const voices=new Set();
  const clamp=(x,a,b)=>Math.max(a,Math.min(b,x)),hz=n=>440*Math.pow(2,(n-69)/12);
  function unlock(){
@@ -11,7 +11,7 @@
    try{if(!context){
      context=new AC();master=context.createGain();master.gain.value=0;
      fxBus=context.createGain();fxBus.gain.value=.70;musicBus=context.createGain();musicBus.gain.value=.30;
-     fxBus.connect(master);musicBus.connect(master);master.connect(context.destination);
+     fxBus.connect(master);musicBus.connect(master);master.connect(context.destination);musicPlayer=window.ElfArcadeMusic?.create('santa-invaders',context,musicBus);
      noise=context.createBuffer(1,Math.round(context.sampleRate*.22),context.sampleRate);
      const data=noise.getChannelData(0);let seed=17419;for(let i=0;i<data.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;data[i]=(seed/2147483648-1);}
    }
@@ -50,15 +50,6 @@
      case "end":for(const [i,n] of [69,65,60].entries())tone("triangle",hz(n),hz(n),.13,.055,t+i*.09);break;
    }
  }
- // Original four-bar, 32-eighth-note loop. Sparse plucked treble, alternating
- // low roots and fifths. The same musical phase is kept as proximity changes.
- const melody=[72,null,76,79,74,null,71,74, 67,null,71,74,76,74,null,71, 69,null,72,76,74,null,72,69, 65,null,69,72,71,67,null,71];
- const roots=[48,43,45,41];
- function music(at,index,interval){
-   const n=melody[index%melody.length],bar=Math.floor(index/8)%4;
-   if(n!==null)tone("triangle",hz(n),hz(n),Math.min(.16,interval*.78),.075,at,musicBus);
-   if(index%4===0){const root=roots[bar]+(index%8===4?7:0);tone("sine",hz(root),hz(root),Math.min(.22,interval*1.25),.10,at,musicBus);}
- }
  function stopButter(){
    if(!butter)return;const old=butter;butter=null;
    try{old.g.gain.cancelScheduledValues(context.currentTime);old.g.gain.setTargetAtTime(.0001,context.currentTime,.012);
@@ -73,7 +64,7 @@
  }
  function silence(){
    if(context){if(audible)master.gain.setValueAtTime(0,context.currentTime);audible=false;for(const v of voices)try{v.stop()}catch{}voices.clear();stopButter();}
-   nextNote=0;lastTime=0;
+   musicPlayer?.stop();
  }
  function update(state={}){
    const was=enabled&&active&&!document.hidden;
@@ -83,15 +74,11 @@
    if(!context||context.state!=="running")return;
    if(!audible){master.gain.setValueAtTime(.7,context.currentTime);audible=true;}
    const fxTarget=sfxEnabled?.70:0,musicTarget=musicEnabled?.30:0;if(Math.abs(fxBus.gain.value-fxTarget)>.00001)fxBus.gain.setValueAtTime(fxTarget,context.currentTime);if(Math.abs(musicBus.gain.value-musicTarget)>.00001)musicBus.gain.setValueAtTime(musicTarget,context.currentTime);if(sfxEnabled&&visibleButterfly)startButter();else stopButter();
-   const now=context.currentTime,dt=lastTime?clamp(now-lastTime,0,.12):0;lastTime=now;
-   tempoThreat+=(threat-tempoThreat)*(1-Math.exp(-dt*3));
-   const interval=30/(86+tempoThreat*68);
-   // Don't queue backlogged notes on hidden/suspended/resumed tabs.
-   if(!musicEnabled){nextNote=0;return;}if(!nextNote||nextNote<now-.08)nextNote=now+.015;
-   if(nextNote<now+.025){music(nextNote,step++,interval);nextNote+=interval;}
+   musicPlayer?.update({active:musicEnabled,threat});
  }
  for(const t of ["pointerdown","keydown"])window.addEventListener(t,e=>{if(e.isTrusted)unlock()},{capture:true,passive:true});
  document.addEventListener("visibilitychange",()=>{if(document.hidden)silence()});
  window.addEventListener("pagehide",silence);
  window.GardenAudio=Object.freeze({cue,update});
 })();
+

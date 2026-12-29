@@ -17,40 +17,16 @@
    else try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}return true;
  }
  function subscribe(fn){if(typeof fn!=="function")return()=>{};listeners.add(fn);fn(snapshot());return()=>listeners.delete(fn);}
- // Each cabinet has its own authored motif: notes are scale offsets from
- // tonic (null = rest), with deliberately varied bass harmonic rhythm and pace.
- // Garden is excluded here; its approved original proximity loop owns music.
- const tracks={
- "block-breaker":{tempo:106,root:60,bass:[0,5,7,5],lead:[0,4,7,null,9,7,4,null,5,9,12,9,7,null,4,2]},
- "gift-bubble-shooter":{tempo:92,root:65,bass:[0,7,5,7],lead:[7,null,4,2,0,null,2,4,5,null,9,7,5,null,4,2]},
- "present-stack":{tempo:112,root:62,bass:[0,3,5,7],lead:[0,3,null,7,10,7,5,null,3,5,8,10,7,5,null,2]},
- "tiny-ski-run":{tempo:118,root:62,bass:[0,5,3,7],lead:[12,9,7,4,2,4,7,null,9,12,14,12,9,7,4,null]},
- "christmas-dash":{tempo:120,root:67,bass:[0,4,5,7],lead:[0,7,4,7,9,7,4,null,12,11,9,7,5,4,2,null]},
- "north-pole-pizzeria":{tempo:94,root:60,bass:[0,5,0,7],lead:[4,7,9,null,7,4,2,null,5,9,12,null,9,7,5,2]},
- "santas-sorting-shift":{tempo:103,root:64,bass:[0,5,7,4],lead:[0,2,4,7,null,4,2,0,5,7,9,null,7,5,4,2]},
- "santa-letter-sort":{tempo:100,root:65,bass:[0,5,7,0],lead:[0,null,4,7,9,null,7,4,5,9,12,null,11,7,5,2]},
- "snowy-crossing":{tempo:102,root:60,bass:[0,3,5,7],lead:[7,10,12,null,10,7,5,null,3,5,7,null,10,8,7,2]},
- "chimney-drop-in":{tempo:110,root:62,bass:[0,5,7,0],lead:[12,7,9,4,7,4,2,null,5,9,7,5,4,2,0,null]},
- "workshop-watch":{tempo:96,root:57,bass:[0,3,5,7],lead:[0,null,3,7,10,null,7,3,5,null,8,12,10,7,5,2]},
- "snow-shoveller":{tempo:88,root:60,bass:[0,5,4,7],lead:[4,null,7,9,null,7,4,2,5,null,9,12,null,9,7,4]},
- "snowball-knockdown":{tempo:105,root:63,bass:[0,5,7,3],lead:[0,7,null,3,5,7,10,null,8,7,5,3,7,null,5,2]},
- "christmas-village-hunt":{tempo:91,root:60,bass:[0,5,4,7],lead:[0,4,7,9,null,7,4,2,5,9,12,11,null,7,5,2]}
- };
- const track=tracks[game],AC=window.AudioContext||window.webkitAudioContext,hz=n=>440*2**((n-69)/12);
- let context=null,gain=null,waking=null,active=false,helpPaused=false,audible=false,threat=0,filtered=0,last=0,next=0,step=0;
- const voices=new Set();
+ // Original approved music arrangements; Garden owns its own existing bus.
+ const track=game!=="santa-invaders"&&window.ElfArcadeMusic?.has(game),AC=window.AudioContext||window.webkitAudioContext;
+ let context=null,gain=null,player=null,waking=null,active=false,helpPaused=false,audible=false,threat=0;
  const canPlay=()=>!!track&&active&&prefs.music&&!helpPaused&&!document.hidden;
- function unlock(e){if(!e.isTrusted||!track||!AC)return;try{if(!context){context=new AC();gain=context.createGain();gain.gain.value=0;gain.connect(context.destination);}if(context.state!=="running"&&!waking)waking=Promise.resolve(context.resume()).catch(()=>{}).finally(()=>{waking=null});}catch{}}
- function stopMusic(){if(context){if(audible)gain.gain.setValueAtTime(0,context.currentTime);audible=false;for(const v of voices)try{v.stop()}catch{}voices.clear();}next=0;last=0;}
+ function unlock(e){if(!e.isTrusted||!track||!AC)return;try{if(!context){context=new AC();gain=context.createGain();gain.gain.value=0;gain.connect(context.destination);player=window.ElfArcadeMusic.create(game,context,gain);}if(context.state!=="running"&&!waking)waking=Promise.resolve(context.resume()).catch(()=>{}).finally(()=>{waking=null});}catch{}}
+ function stopMusic(){if(context&&audible)gain.gain.setValueAtTime(0,context.currentTime);audible=false;player?.stop();}
  function reconcile(){if(!canPlay())stopMusic();}
- function note(n,type,duration,volume,time){const o=context.createOscillator(),g=context.createGain();o.type=type;o.frequency.value=hz(n);g.gain.setValueAtTime(.0001,time);g.gain.linearRampToValueAtTime(volume,time+.006);g.gain.exponentialRampToValueAtTime(.0001,time+duration);o.connect(g);g.connect(gain);voices.add(o);o.onended=()=>{voices.delete(o);try{o.disconnect();g.disconnect()}catch{}};o.start(time);o.stop(time+duration+.007);}
- function musicUpdate(state={}){active=state.active===true;threat=Math.max(0,Math.min(1,Number(state.threat)||0));if(!canPlay()){if(audible||voices.size)stopMusic();return;}if(!context||context.state!=="running")return;
-   const now=context.currentTime;if(!audible){gain.gain.setValueAtTime(.22,now);audible=true;}
-   const dt=last?Math.max(0,Math.min(.12,now-last)):0;last=now;filtered+=(threat-filtered)*(1-Math.exp(-dt*2.5));
-   const interval=30/(track.tempo+filtered*24);if(!next||next<now-.08)next=now+.014;
-   if(next<now+.025){const i=step++,n=track.lead[i%track.lead.length],bar=Math.floor(i/8)%track.bass.length;if(n!==null)note(track.root+n,"triangle",Math.min(.15,interval*.72),.105,next);
-     if(i%4===0)note(track.root-12+track.bass[bar]+(i%8===4?7:0),"sine",Math.min(.22,interval*1.1),.125,next);
-     next+=interval;}
+ function musicUpdate(state={}){active=state.active===true;threat=Math.max(0,Math.min(1,Number(state.threat)||0));if(!canPlay()){if(audible)stopMusic();return;}if(!context||context.state!=="running")return;
+   if(!audible){gain.gain.setValueAtTime(.22,context.currentTime);audible=true;}
+   player?.update({active:true,threat});
  }
  for(const t of ["pointerdown","keydown"])window.addEventListener(t,unlock,{capture:true,passive:true});
  document.addEventListener("visibilitychange",reconcile);window.addEventListener("pagehide",stopMusic);
@@ -62,3 +38,4 @@
  });
  window.ElfArcadeSound=Object.freeze({game,prefs:snapshot,enabled,set,subscribe,musicUpdate});
 })();
+
