@@ -25,7 +25,20 @@ try{for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(
   if(id==='christmas-dash'){
    await page.mouse.move(bb.x+bb.width*.75,bb.y+bb.height*.6);await page.mouse.down();await page.mouse.move(bb.x+bb.width*.25,bb.y+bb.height*.6,{steps:6});await page.mouse.up();
    await page.clock.runFor(250);await f.locator('[data-action="jump"]').click();await page.clock.runFor(800);await f.locator('[data-action="slide"]').click();
-  }else for(let i=0;i<25&&!await page.evaluate(()=>window.received.length);i++){if(await f.locator('#shell.defeated').count())break;await f.locator('[data-move="up"]').tap();await page.clock.runFor(200);}
+  }else{
+   // Installed fake clock runs with wall time until explicitly paused. Freeze
+   // between real inputs so an actionability wait cannot race a genuine death.
+   await page.clock.pauseAt(new Date(await page.evaluate(()=>Date.now())+500));
+   const up=f.locator('[data-move="up"]');
+   for(let i=0;i<25&&!await page.evaluate(()=>window.received.length);i++){
+    if(await f.locator('#shell.defeated').count())break;
+    const hit=await up.evaluate(e=>{const r=e.getBoundingClientRect();return e.contains(document.elementFromPoint(r.x+r.width/2,r.y+r.height/2))});
+    assert.equal(hit,true,'Crossing forward control obstructed before defeat');
+    const b=await up.boundingBox();assert.ok(b);
+    await page.touchscreen.tap(b.x+b.width/2,b.y+b.height/2);
+    await page.clock.runFor(200);
+   }
+  }
   for(let i=0;i<20&&!await page.evaluate(()=>window.received.length);i++)await page.clock.runFor(5000);
   await page.waitForFunction(()=>window.received.length===1);const m=await page.evaluate(()=>window.received[0]);assert.equal(m.type,'elf-arcade-replay');assert.equal(m.game,id);assert.equal(m.trace.controls.length,m.trace.ticks);assert.ok(!('actions' in m.trace));
   if(id==='christmas-dash'){const ops=[...m.trace.controls].flatMap(decodeDashControls);assert.ok(ops.includes('left')&&ops.includes('jump'));}else assert.ok([...m.trace.controls].filter(c=>c==='D').length>1);
@@ -33,3 +46,4 @@ try{for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(
   console.log(name,id,'actual V2 native inputs and replay verified',v);await page.close();
  }}finally{await browser.close()}
 }}finally{server.close()}
+
