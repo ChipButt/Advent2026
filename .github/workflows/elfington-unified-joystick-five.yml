@@ -31,8 +31,10 @@ jobs:
           ARCADE_AUDIT_GAMES: "${{ matrix.games }}"
           ARCADE_HELP_AUDIT: "${{ matrix.view == 'desktop' && '1' || '0' }}"
           ARCADE_SYRUP_NATURAL: "${{ matrix.view == 'phone' && '1' || '0' }}"
+      - if: matrix.view == 'small'
+        run: ARCADE_AUDIT_VIEW=small ARCADE_SMALL_HEIGHT=700 ARCADE_NO_CAPTURE=1 node tests/arcade/arcade-common-start-audit.mjs
       - if: matrix.view == 'phone'
-        run: ARCADE_AUDIT_VIEW=small ARCADE_SMALL_HEIGHT=700 ARCADE_AUDIT_GAMES=christmas-potion-sort ARCADE_AUDIT_ONLY=1 ARCADE_NO_CAPTURE=1 node tests/arcade/arcade-common-start-audit.mjs
+        run: node tests/arcade/syrup-factory-layout.mjs
       - if: matrix.view == 'phone'
         run: node tests/arcade/ranked-block-progression.mjs && node tests/arcade/block-stage-proof.mjs
       - if: matrix.view == 'phone'

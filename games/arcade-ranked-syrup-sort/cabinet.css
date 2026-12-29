@@ -46,7 +46,7 @@ button{font:inherit;cursor:pointer;color:inherit}
 
 /* Original candy-factory arcade machinery; the frame is nine-sliced, not
    stretched over the playable bottle grid. Details stay beyond the puzzle. */
-.cabinet{--factory-art:url("syrup-factory-frame.png");background:radial-gradient(ellipse at 50% 10%,#294c4f,#11192d 78%);padding-bottom:12px;gap:7px}
+.cabinet{--factory-art:url("syrup-factory-frame.webp");background:radial-gradient(ellipse at 50% 10%,#294c4f,#11192d 78%);padding-bottom:12px;gap:7px}
 .scorebar{background:linear-gradient(#172d39,#111b2d);border-color:#698c8b;box-shadow:inset 0 2px #cadfde20,0 3px #070d1b}
 .stat{border-right-color:#52666f}.stat small{color:#bcd7d1}.stat b{color:#fffbe4;text-shadow:1px 1px #090c20}.stat:nth-child(2) b{color:#ffc66c}
 .screen{--top-frame:54px;--side-frame:23px;--bottom-frame:31px;border:3px solid #48767c;border-radius:12px;background:#130d24;box-shadow:0 0 0 1px #0b1421,0 4px #070c17;outline:1px solid #9b7a4e}
@@ -69,3 +69,18 @@ button{font:inherit;cursor:pointer;color:inherit}
 @media(max-width:355px){.screen{--top-frame:42px;--side-frame:18px;--bottom-frame:24px}.controls{gap:8px;padding-inline:1px}.controls button{font-size:11px}.controls #symbols{font-size:10px}.rack{inset:calc(var(--top-frame) + 3px) calc(var(--side-frame) + 1px) calc(var(--bottom-frame) + 2px)}}
 @media(min-width:800px) and (min-height:650px){.screen{--top-frame:70px;--side-frame:42px;--bottom-frame:37px;border-width:4px}.bottles{max-width:800px;gap:6px 4px}.controls{height:54px;min-height:54px}.controls button{min-height:50px;font-size:14px}.controls #symbols{font-size:12px}}
 @media(max-height:480px) and (orientation:landscape){.cabinet{gap:4px;padding:4px}.screen{--top-frame:24px;--side-frame:19px;--bottom-frame:16px;border-width:2px}.controls{height:36px;min-height:36px;padding-bottom:2px}.controls button{min-height:32px;border-bottom-width:4px;font-size:10px;padding:3px 5px;gap:1px}.controls #symbols{font-size:10px}}
+/* Larger actual arcade legends and more balanced bottle spacing. */
+.stat small{font-size:clamp(9px,2.8vw,12px);text-shadow:0 1px #08131d}
+.stat b{font-size:clamp(19px,5.4vw,27px)}
+.controls button{font-size:15px;letter-spacing:.4px}
+.controls button small{font-size:10px}
+.controls #symbols{font-size:13px;letter-spacing:.25px}
+.controls button:disabled{opacity:.76;filter:saturate(.82)}
+@media(max-width:355px){.stat small{font-size:8px}.stat b{font-size:19px}.controls button{font-size:13px}.controls #symbols{font-size:12px}.controls button small{font-size:9px}}
+@media(min-width:800px) and (min-height:650px){.controls button{font-size:17px}.controls #symbols{font-size:14px}.stat small{font-size:12px}}
+@media(max-height:480px) and (orientation:landscape){.stat small{font-size:8px}.stat b{font-size:16px}.controls button{font-size:11px}.controls #symbols{font-size:11px}.controls button small{font-size:7px}}
+
+@media(min-height:651px) and (orientation:portrait){.rack[data-early=true] .bottles{transform:translateY(-20px)}}
+@media(max-width:355px){.stat small{font-size:9px}}
+
+.stat small{text-shadow:.45px 0 currentColor}.stat b{text-shadow:.55px 0 currentColor}.controls button{text-shadow:0 1px #fbe5b6,.4px 0 currentColor}.controls #symbols{text-shadow:0 1px #a9e9d6,.4px 0 currentColor}

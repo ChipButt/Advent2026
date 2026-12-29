@@ -1024,3 +1024,47 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 }
 
 @media(max-width:350px){#arcadeGameDialog[data-ea-game=christmas-potion-sort] #arcadeGameMode{display:none!important}}
+/* Narrow phones: size each CRT row by content to prevent instructions overlapping scores. */
+@media(max-width:350px) and (min-height:651px){
+#arcadeHub[data-screen=detail] .arcade-start-v3{grid-template-rows:max-content max-content max-content max-content max-content!important;align-content:space-between!important;gap:4px!important;padding:9px 12px!important}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-start-marquee{padding:3px 0 7px!important}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-start-marquee h2{margin:5px 0 0!important}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-start-help{grid-template-columns:56px minmax(0,1fr)!important;padding:3px 0!important;gap:3px 7px!important;align-self:start!important}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-start-icon{width:56px;height:56px}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-start-help p{font-size:12px!important;line-height:1.15!important}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-start-controls{font-size:12px!important;line-height:1.12!important;margin:1px 0!important}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-start-controls small{margin-bottom:2px!important}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-control-list{gap:1px!important}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-control-row{gap:6px;line-height:1.12}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-rules-first{position:relative;align-content:start;grid-template-rows:auto auto}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-rules-first .arcade-start-kicker{display:block;min-height:29px;padding-right:75px;line-height:1.1}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-rules-first .arcade-guide-page{position:absolute;right:0;top:1px;z-index:3;min-width:70px;min-height:29px;padding:2px 5px;font-size:13px}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-extra-guide{grid-template-columns:minmax(0,1fr) auto;gap:2px!important;align-items:center}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-extra-guide>.arcade-start-kicker{grid-column:1;grid-row:1}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-extra-guide>.arcade-guide-page{grid-column:2;grid-row:1;min-height:30px;min-width:75px;padding:2px 6px;font-size:13px}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-extra-guide>:is(h3,p,.arcade-guide-items,.arcade-guide-bricks){grid-column:1/-1}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-extra-guide h3{font-size:15px!important;margin:0!important}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-rules-guide .arcade-rules-lines{gap:2px!important}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-rules-guide .arcade-rules-lines strong{font-size:12px!important;line-height:1.1!important}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-rules-guide .arcade-rules-lines>div{gap:1px!important}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-rules-guide .arcade-rules-lines p{font-size:12px!important;line-height:1.12!important;margin:0!important}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-guide-items{gap:3px 6px!important}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-guide-item{grid-template-columns:26px minmax(0,1fr);gap:4px}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-guide-crystal{width:26px;height:26px}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-guide-crystal img{width:21px;height:21px}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-guide-item strong{font-size:11px!important}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-guide-item small{font-size:10px!important}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-start-scores{padding:5px 0!important}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-start-score-title button{font-size:11px!important;min-height:28px}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-start-score-rows{gap:2px!important;padding:3px 0!important}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-start-score-row{min-height:24px}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-start-personal{padding-top:4px}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-start-rewards{padding:3px 0!important}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-start-actions{padding-top:3px!important}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-start-actions .arcade-action{min-height:42px!important;font-size:14px!important;padding:6px 5px!important}
+}
+/* Preserve the full short-screen CRT while tightening only inter-rule spacing. */
+@media(max-width:350px) and (max-height:650px){
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-rules-guide .arcade-rules-lines{gap:1px!important}
+#arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-rules-guide .arcade-rules-lines>div{gap:1px!important}
+}

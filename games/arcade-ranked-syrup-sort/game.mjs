@@ -2,7 +2,7 @@ import * as legacyRules from './engine.mjs';
 import * as paidRules from './engine-v3.mjs';
 let engine=paidRules;
 const canUndo=state=>engine===paidRules&&paidRules.syrupCanUndo(state);
-import {paintCanvas,animatedPour} from './glass-art.mjs';
+import {paintCanvas,animatedPour} from './glass-art.mjs?v=4-factory';
 const {createElfAudio}=(()=>{// Shared, optional, non-blocking Elflympics audio. All files are bundled locally.
 const base=new URL("../shared/audio/",location.href);
 const preference="elflympics-sound-muted";
@@ -56,7 +56,7 @@ function status(title,copy,retry=false){$("overlay").hidden=false;$("statusTitle
 function render(){
  if(!board)return;
  const rack=$("bottles"),n=board.bottles.length,wide=innerWidth>=700&&innerWidth>innerHeight;
- const cols=wide?Math.min(6,Math.ceil(n/2)):n<=6?3:n<=8?4:n===9?3:4;
+ const cols=wide?Math.min(6,Math.ceil(n/2)):n<=6?3:n<=8?4:n===9?3:4;rack.parentElement.dataset.early=String(n<=6);
  const rows=Math.ceil(n/cols);rack.style.setProperty("--cols",cols);rack.style.setProperty("--rows",rows);rack.style.setProperty("--rack-height",Math.min(570,rows*210)+"px");
  const style=getComputedStyle(rack),gap=parseFloat(style.columnGap),cellW=2*((rack.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-(cols*2-1)*gap)/(cols*2))+gap,cellH=(rack.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-(rows-1)*parseFloat(style.rowGap))/rows;
  const glassHeight=Math.max(1,Math.floor(Math.min(cellH,cellW*.98/.61,innerWidth>=800?235:220)));

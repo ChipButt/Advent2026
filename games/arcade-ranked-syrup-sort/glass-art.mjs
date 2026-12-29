@@ -37,7 +37,7 @@ function paintGlass(ctx,w,h,layers,{amount=layers.length,time=0,colors=[],labels
  // Frosted outer silhouette, curved shoulders, double-thickness refraction.
  roundedBottle(ctx,w,h,0);
  const body=grad(ctx,w*.10,w*.9,[[0,"#b7fdff83"],[.12,"#8ad7ff25"],[.24,"#142846a0"],[.51,"#b1f2ff17"],[.8,"#4b8ebf39"],[1,"#d1fbff9b"]]);
- ctx.fillStyle=body;ctx.shadowColor="#020d27b3";ctx.shadowBlur=w*.13;ctx.shadowOffsetY=h*.025;ctx.fill();ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+ ctx.fillStyle=body;ctx.fill(); // external sprite shadows never clip at the native raster edge
  ctx.save();glassShape(ctx,w,h);ctx.clip();
  // Dark background allows colour to stay saturated, not a series of coloured squares.
  ctx.fillStyle="#071f39e5";ctx.fillRect(0,h*.23,w,h*.72);
@@ -137,10 +137,12 @@ function paintGlass(ctx,w,h,layers,{amount=layers.length,time=0,colors=[],labels
 }
 // Render transparent glass at a genuine native sprite size, then use nearest
 // neighbour scaling so the glowing syrup fits the 16-bit factory art.
-const spriteCanvas=document.createElement("canvas");spriteCanvas.width=48;spriteCanvas.height=80;
-const spriteContext=spriteCanvas.getContext("2d");
 function paintArcadeGlass(ctx,w,h,layers,options={}){
- spriteContext.clearRect(0,0,48,80);paintGlass(spriteContext,48,80,layers,options);
+ // A fresh tiny canvas prevents deferred compositing from retaining another
+ // bottle's labels or translucent reflections, especially in empty bottles.
+ const spriteCanvas=document.createElement("canvas");spriteCanvas.width=48;spriteCanvas.height=80;
+ const spriteContext=spriteCanvas.getContext("2d");
+ paintGlass(spriteContext,48,80,layers,options);
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(spriteCanvas,0,0,w,h);ctx.restore();
 }
 function paintCanvas(canvas,layers,options={}){
