@@ -135,7 +135,7 @@ html[data-ea-word-salad] .progressRow>span#score{font:400 13px/1.2 "Elfington Pi
 html[data-ea-word-salad] .meter{background:#091d27;border:1px solid #659294;height:7px;border-radius:1px}
 html[data-ea-word-salad] .meter i{background:#9ce0bd;border-radius:0;box-shadow:inset 0 1px #def6dc}
 html[data-ea-word-salad] .boardSlot>.board{border:2px solid #547777;border-radius:4px;background:repeating-linear-gradient(0deg,#102731 0 3px,#102f37 3px 4px);box-shadow:inset 0 2px 0 #06151d,0 2px #08151c;padding:6px}
-html[data-ea-word-salad] .tile{font:400 clamp(34px,10vw,50px)/1 "Elfington Pixel",monospace;color:#21454a;border:2px solid #a7cdc0;border-bottom-color:#38786e;border-right-color:#6eaaa0;border-radius:4px;background:linear-gradient(180deg,#d3ecdc,#a9d6c3);box-shadow:0 3px #1a514f,inset 0 2px #e5f6d9;transition:transform .1s,opacity .2s,background .1s;text-shadow:0 1px #e7f5d8}
+html[data-ea-word-salad] .tile{font:400 clamp(34px,10vw,50px)/1 "Elfington Pixel",monospace;color:#21454a;border:2px solid #a7cdc0;border-bottom-color:#38786e;border-right-color:#6eaaa0;border-radius:4px;background:linear-gradient(180deg,#d3ecdc,#a9d6c3);box-shadow:0 3px #1a514f,inset 0 2px #e5f6d9;transition:opacity .2s;text-shadow:0 1px #e7f5d8}
 html[data-ea-word-salad] .tile.selected{background:#ffe09a;border-color:#fff1bc;border-right-color:#d39545;border-bottom-color:#ac6929;color:#172f35;box-shadow:0 3px #8c572b,inset 0 2px #fff1bc;text-shadow:none;transform:scale(.95)}
 html[data-ea-word-salad] .tile:focus-visible{outline:3px solid #ffe09a;outline-offset:1px}
 html[data-ea-word-salad] .trace polyline{stroke:#ffe09a;stroke-width:4;opacity:.92;filter:drop-shadow(0 1px #aa783e)}
@@ -162,7 +162,7 @@ html[data-ea-word-salad] #wordSaladSettingsClose{font:400 12px/1.2 "Elfington Pi
 html[data-ea-word-salad] .word{display:flex;align-items:center;justify-content:center;padding-block:0;line-height:1}
 html[data-ea-word-salad] .wordText{display:block;width:auto;max-width:100%;line-height:1;text-align:center;transform:translate(.05em,.05em)}
 html[data-ea-word-salad] .word:not(.found) .wordText{line-height:1}
-/* Thin, non-obscuring luminous stroke: held path plus live pointer segment. */
+/* Continuous rounded green stroke: held path plus live pointer segment. */
 html[data-ea-word-salad] .trace{overflow:hidden}
 html[data-ea-word-salad] .trace #trace{stroke:#2c8952;stroke-width:15;stroke-linecap:round;stroke-linejoin:round;opacity:.84;fill:none}
 html[data-ea-word-salad] .trace #traceTail{display:none}
