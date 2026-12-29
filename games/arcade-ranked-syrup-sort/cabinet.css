@@ -1,0 +1,37 @@
+@font-face{font-family:"Elfington Pixel";src:url("../../assets/elfington/arcade-pixel.woff?v=2") format("woff");font-weight:400;font-style:normal;font-display:swap}
+:root{color-scheme:dark;--ink:#102b33;--gold:#ffde92;--cream:#f7e8bc;--teal:#355d60;font-family:"Elfington Pixel",ui-monospace,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#10252e}
+body{display:flex;align-items:center;justify-content:center}
+button{font:inherit;cursor:pointer;color:inherit}
+[hidden]{display:none!important}.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+.cabinet{width:min(100%,780px);height:100dvh;min-height:0;display:grid;grid-template-rows:auto minmax(0,1fr) auto;gap:8px;padding:8px 10px 10px;background:linear-gradient(#203f46,#0c252e 80%);isolation:isolate}
+.scorebar{display:grid;grid-template-columns:.92fr 1.2fr 1.15fr .98fr;gap:3px;background:#0b252b;border:1px solid #567d76;border-radius:8px;padding:4px 3px;box-shadow:inset 0 1px 0 #b5e4c430,0 2px #061b20}
+.stat{display:flex;min-width:0;flex-direction:column;justify-content:center;align-items:center;text-align:center;gap:6px;min-height:48px;padding:4px 0;border-right:1px solid #3f615d}
+.stat:last-child{border:0}.stat small{font-size:clamp(7px,2.25vw,10px);color:#c7d7bf;line-height:1.15;white-space:nowrap}.stat b{font-size:clamp(15px,4.2vw,21px);font-weight:400;color:#fff5d3;white-space:nowrap}.stat:nth-child(2) b{color:#fbdc83}.stat.danger b{color:#ff8f7e}
+.screen{position:relative;isolation:isolate;min-width:0;min-height:0;overflow:hidden;border:6px solid #163d47;border-radius:18px;background:linear-gradient(#132b2020,#102b2235),url("../shared/arcade-all-season/syrup-bottling-room.svg?v=1") center 38%/cover no-repeat;box-shadow:0 0 0 1px #6b9992,inset 0 0 0 3px #182d31,0 6px 0 #092129;outline:1px solid #244956}
+.screen::after{content:"";position:absolute;inset:0;pointer-events:none;z-index:3;background:repeating-linear-gradient(0deg,#0c213013 0 1px,transparent 1px 4px);box-shadow:inset 0 0 32px #08181e60;border-radius:12px}
+.rack{position:absolute;inset:12px 7px;display:grid;place-items:center}
+.bottles{width:100%;height:min(100%,var(--rack-height,480px));max-width:660px;position:relative;display:grid;grid-template-columns:repeat(var(--cols,3),minmax(0,1fr));grid-template-rows:repeat(var(--rows,2),minmax(0,1fr));gap:5px 4px;align-items:end;justify-items:center;padding:4px 4px 8px}
+.bottles::before{content:"";position:absolute;inset:0;pointer-events:none;z-index:-1;border-radius:8px;background:repeating-linear-gradient(to bottom,transparent 0,transparent calc(100% / var(--rows) - 11px),#edc48b calc(100% / var(--rows) - 11px),#ac7446 calc(100% / var(--rows) - 8px),#63402e calc(100% / var(--rows) - 3px),#392a24 calc(100% / var(--rows) - 1px),transparent calc(100% / var(--rows)))}
+.bottle{appearance:none;display:block;padding:0;border:0;background:transparent;min-width:0;width:var(--glass-width);height:var(--glass-height);max-width:98%;max-height:100%;aspect-ratio:.61;position:relative;touch-action:manipulation;filter:drop-shadow(0 5px 3px #041329aa);transition:transform .12s ease,filter .1s;transform-origin:center bottom;align-self:end}
+.bottle canvas{display:block;width:100%;height:100%;pointer-events:none}
+.bottle.selected{transform:translateY(-7px) scale(1.035);filter:drop-shadow(0 0 8px #ffe64d) drop-shadow(0 5px 3px #041329aa)}
+.bottle.target{filter:drop-shadow(0 0 6px #a7f3ae90) drop-shadow(0 5px 3px #041329aa)}
+.bottle.sealed{filter:drop-shadow(0 0 5px #ffdb8c88) drop-shadow(0 5px 3px #041329aa)}
+.bottle:focus-visible{outline:2px solid #ffed94;outline-offset:2px;border-radius:10px}
+.bottle.in-flight{visibility:hidden}
+.bottle[data-ea-action-pressed=true]{translate:0 0!important;box-shadow:none!important;filter:drop-shadow(0 2px 2px #041329bb)!important}
+.pour-canvas{position:absolute;inset:0;width:100%;height:100%;z-index:5;pointer-events:none}
+.stage-banner{position:absolute;z-index:7;inset:0;display:grid;place-items:center;pointer-events:none;background:#14283266;text-align:center;color:#fff2af;text-shadow:2px 2px #0a2a27;font-size:clamp(16px,5vw,24px)}
+.overlay{position:absolute;inset:0;z-index:9;display:grid;place-items:center;padding:12px;background:#0c212ac9;backdrop-filter:blur(4px)}
+.status-card{width:min(100%,400px);border:2px solid #d3b87b;border-radius:11px;padding:18px 12px;background:#103d3b;box-shadow:0 5px #071b20;text-align:center}
+.status-card h2{font-size:clamp(14px,4vw,21px);line-height:1.5;font-weight:400;margin:0 0 10px;color:#ffdf92}.status-card p{font-size:11px;line-height:1.65;font-weight:400;margin:0;color:#fcf3d8}
+.controls{height:44px;min-height:44px;display:grid;place-items:center;z-index:8}
+.controls button,.status-card button{min-width:140px;min-height:42px;padding:7px 10px;border-radius:8px;border:1px solid #92b0a4;border-bottom:5px solid #061d27;background:linear-gradient(#458979,#27595f);color:#fff1d0;font-size:10px;text-shadow:1px 1px #153833;box-shadow:0 3px 0 #092129}
+.controls button[aria-pressed=true]{background:linear-gradient(#f9d488,#d9a54a);color:#153d43;text-shadow:none;border-color:#f6e3af;border-bottom-color:#916c43}
+.status-card button{margin-top:14px}.controls button:focus-visible,.status-card button:focus-visible{outline:2px solid #ffdc7b;outline-offset:2px}
+@media(max-width:355px){.cabinet{padding:6px;gap:6px}.stat{min-height:44px}.stat small{font-size:7px}.stat b{font-size:14px}.screen{border-width:4px}.rack{inset:8px 2px}.bottles{gap:3px 2px;padding:2px 3px 6px}}
+@media(min-width:800px) and (min-height:650px){.cabinet{width:min(100%,1040px);padding:8px 16px 10px}.scorebar{max-width:760px;width:100%;justify-self:center}.bottles{height:min(100%,var(--rack-height,530px));max-width:760px;gap:7px 10px}.bottle{max-height:235px}.screen{border-width:7px}}
+@media(max-height:480px) and (orientation:landscape){.cabinet{gap:4px;padding:4px;grid-template-rows:auto minmax(0,1fr) auto}.stat{min-height:39px;gap:3px}.controls{height:35px;min-height:35px}.controls button{min-height:33px}.screen{border-width:4px}.rack{inset:5px}.bottles{height:100%;gap:3px}}
+@media(prefers-reduced-motion:reduce){.bottle{transition:none}}

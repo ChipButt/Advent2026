@@ -225,18 +225,19 @@
   },
   {
     "id": "christmas-potion-sort",
-    "label": "Potion Sort",
+    "label": "Syrup Sort",
     "score_unit": "points",
     "reward_policy": {
       "mode": "score",
       "summary": "1 Ticket per 10 points.",
       "version": "score-v4",
-      "benchmark": 180000,
+      "benchmark": null,
       "score_step": 10,
-      "points_basis": "verified_ms",
-      "points_scale": 200,
-      "raw_score_step": 100,
-      "points_description": null
+      "points_basis": "native",
+      "points_scale": null,
+      "raw_score_step": 10,
+      "points_description": null,
+      "rules": "board-ledger-v2"
     }
   },
   {

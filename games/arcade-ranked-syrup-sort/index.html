@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en" data-ea-game="christmas-potion-sort">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#102e37">
+<title>Syrup Sort</title>
+<script src="../shared/arcade-sound.js?v=3-syrup"></script>
+<link rel="stylesheet" href="cabinet.css?v=1">
+<link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1">
+<script defer src="../shared/arcade-action-press.js?v=5-syrup"></script>
+<script src="../shared/arcade-auto-start.js?v=ranked-help1"></script>
+</head>
+<body><main class="cabinet" aria-label="Syrup Sort arcade game">
+<header class="scorebar" aria-label="Game statistics">
+  <div class="stat"><small>LEVEL</small><b id="level">01</b></div>
+  <div class="stat"><small>SCORE</small><b id="score">0</b></div>
+  <div class="stat"><small>POURS LEFT</small><b id="pours">12</b></div>
+  <div class="stat"><small>FILLED</small><b id="filled">0/3</b></div>
+</header>
+<section class="screen" id="scene" aria-label="Village syrup bottling arcade">
+ <div class="rack"><div class="bottles" id="bottles" aria-label="Select bottles to pour syrup"></div></div>
+ <canvas class="pour-canvas" id="pourCanvas" hidden aria-hidden="true"></canvas>
+ <div id="stageBanner" class="stage-banner" role="status" aria-live="polite" hidden></div>
+ <section id="overlay" class="overlay" role="dialog" aria-modal="true" aria-label="Syrup Sort status">
+   <article class="status-card"><h2 id="statusTitle">PREPARING</h2><p id="statusCopy">Preparing your first order.</p><button id="retry" hidden type="button">RETRY</button></article>
+ </section>
+</section>
+<footer class="controls" aria-label="Additional game controls"><button id="symbols" type="button" aria-pressed="false">COLOUR SYMBOLS</button></footer>
+<output id="announce" class="sr-only" aria-live="polite"></output>
+</main><script type="module" src="game.mjs?v=1"></script></body></html>

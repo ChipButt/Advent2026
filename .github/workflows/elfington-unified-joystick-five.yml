@@ -17,7 +17,7 @@ jobs:
           - view: small
             games: ''
           - view: landscape
-            games: 'snowy-crossing,santa-invaders,christmas-dash,christmas-village-hunt,tiny-ski-run,chimney-drop-in,present-stack,block-breaker,snow-shoveller,north-pole-pizzeria,word-salad'
+            games: 'snowy-crossing,santa-invaders,christmas-dash,christmas-village-hunt,tiny-ski-run,chimney-drop-in,present-stack,block-breaker,snow-shoveller,north-pole-pizzeria,word-salad,christmas-potion-sort'
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -141,6 +141,8 @@ jobs:
       - run: node tests/arcade/snow-campaign-proof.mjs
       - run: node tests/arcade/village-workshop-endurance-sql.mjs
       - run: node tests/arcade/snow-district-ledger-sql.mjs
+      - run: node tests/arcade/syrup-endurance-proof.mjs
+      - run: node tests/arcade/syrup-sort-endurance-sql.mjs
       - run: node tests/arcade/word-salad-year-round-sql.mjs
       - run: node tests/arcade/word-salad-speed-score-sql.mjs
       - run: node tests/arcade/word-salad-tap-probe-sql.mjs

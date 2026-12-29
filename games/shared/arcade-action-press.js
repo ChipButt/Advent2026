@@ -1,7 +1,7 @@
 /* Physical button feedback only. Native games retain every input handler,
    action, repeat rate, pointer capture, focus rule and ranked proof. */
 (()=>{"use strict";
-const ids={'arcade-ranked-cookie-co':'north-pole-pizzeria','arcade-ranked-tiny-ski-run':'tiny-ski-run','arcade-ranked-santa-invaders':'santa-invaders','arcade-ranked-workshop-watch':'workshop-watch','arcade-ranked-christmas-dash':'christmas-dash','arcade-ranked-snowball-knockdown':'snowball-knockdown','arcade-ranked-sorting-shift':'santas-sorting-shift','arcade-ranked-snowy-crossing':'snowy-crossing','arcade-ranked-block-breaker':'block-breaker','arcade-ranked-snow-shoveller':'snow-shoveller','arcade-ranked-bubble-shooter':'gift-bubble-shooter','arcade-ranked-letter-sort':'santa-letter-sort','arcade-ranked-chimney-drop-in':'chimney-drop-in','arcade-ranked-present-stack':'present-stack','arcade-ranked-village-hunt':'christmas-village-hunt'};
+const ids={'arcade-ranked-cookie-co':'north-pole-pizzeria','arcade-ranked-tiny-ski-run':'tiny-ski-run','arcade-ranked-santa-invaders':'santa-invaders','arcade-ranked-workshop-watch':'workshop-watch','arcade-ranked-christmas-dash':'christmas-dash','arcade-ranked-snowball-knockdown':'snowball-knockdown','arcade-ranked-sorting-shift':'santas-sorting-shift','arcade-ranked-snowy-crossing':'snowy-crossing','arcade-ranked-block-breaker':'block-breaker','arcade-ranked-snow-shoveller':'snow-shoveller','arcade-ranked-bubble-shooter':'gift-bubble-shooter','arcade-ranked-letter-sort':'santa-letter-sort','arcade-ranked-chimney-drop-in':'chimney-drop-in','arcade-ranked-present-stack':'present-stack','arcade-ranked-village-hunt':'christmas-village-hunt','arcade-ranked-syrup-sort':'christmas-potion-sort'};
 const game=ids[location.pathname.split('/').filter(Boolean).find(x=>Object.hasOwn(ids,x))];if(!game)return;
 const root=document.documentElement;root.dataset.eaPressUi=game;
 /* Real, local CC0 recordings. Offline decoding does not start playback or an
@@ -25,7 +25,7 @@ window.ElfArcadeSound?.subscribe(({sfx})=>{if(!sfx){sounded.clear();silence();}}
 const buttonSelector='button,[role="button"],input[type="button"],input[type="submit"],input[type="reset"]',pointers=new Map(),keys=new Map();
 const retained=el=>el?.isConnected&&!el.hidden&&!el.closest('[hidden],[inert]');
 const active=el=>retained(el)&&!el.disabled&&el.getAttribute('aria-disabled')!=='true';
-const button=target=>target instanceof Element?target.closest(buttonSelector):null;
+const button=target=>target instanceof Element&&!target.closest("[data-ea-direct-object]")?target.closest(buttonSelector):null;
 /* Logical input and hardware audio still release immediately. A visual-only
    latch keeps a sub-frame tap depressed through one paint; it cannot issue a
    game action, extend a hold, or delay the next physical key/pointer. */
