@@ -1,23 +1,34 @@
+// Each syrup colour has a permanent non-letter silhouette; all are original
+// native-pixel marks, distinguishable even when the layer colours look alike.
+export const COLOUR_GLYPHS=Object.freeze({
+ heart:['01010','11111','11111','01110','00100'],
+ triangle:['00100','01110','01110','11111','11111'],
+ star:['00100','10101','01110','11111','01010'],
+ square:['00000','01110','01110','01110','00000'],
+ diamond:['00100','01010','10001','01010','00100'],
+ crescent:['00111','01100','11000','01100','00111'],
+ circle:['01110','10001','10001','10001','01110'],
+ plus:['00100','00100','11111','00100','00100'],
+ bars:['00000','11111','00000','11111','00000'],
+ cross:['10001','01010','00100','01010','10001']
+});
+export const COLOUR_SYMBOLS=Object.freeze({ruby:'heart',pine:'triangle',gold:'star',frost:'square',berry:'diamond',plum:'crescent',orange:'circle',mint:'plus',cocoa:'bars',lime:'cross'});
 // Original classic pixel arcade glass. One discrete 32×52 sprite per draw;
 // no glossy gradients, blurred artwork, external assets or alpha reuse.
 const {paintCanvas,animatedPour}=(()=>{
 const TAU=Math.PI*2;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const W=32,H=52,CX=15.5,CY=25.5;
-const glyphs={
- R:['110','101','110','101','101'],G:['011','100','101','101','011'],
- Y:['101','101','010','010','010'],B:['110','101','110','101','110'],
- P:['110','101','110','100','100'],V:['101','101','101','101','010'],
- O:['010','101','101','101','010'],T:['111','010','010','010','010'],
- C:['011','100','100','100','011'],L:['100','100','100','100','111']
-};
 const body=[];for(let y=14;y<=45;y++)for(let x=6;x<=25;x++)body.push({x,y});
 const silhouette=y=>y===3?[9,22]:y===4||y===5?[8,23]:y>=6&&y<=9?[11,20]:y===10?[10,21]:y===11?[8,23]:y===12?[6,25]:y>=13&&y<=46?[4,27]:y===47?[5,26]:y===48?[7,24]:null;
 function px(c,x,y,color,w=1,h=1){c.fillStyle=color;c.fillRect(x,y,w,h);}
 function glyph(c,key,x,y){
- const g=glyphs[key];if(!g)return;
- for(let j=0;j<5;j++)for(let i=0;i<3;i++)if(g[j][i]==='1')px(c,x+i-1,y+j-1,'#061222',3,3);
- for(let j=0;j<5;j++)for(let i=0;i<3;i++)if(g[j][i]==='1')px(c,x+i,y+j,'#f5fcff');
+ const g=COLOUR_GLYPHS[key];if(!g)return;
+ // A single-pixel keyline, not a filled black letter box; the syrup remains visible through open shapes.
+ for(let j=0;j<5;j++)for(let i=0;i<5;i++)if(g[j][i]==='1'){
+   for(const [dx,dy] of [[-1,0],[1,0],[0,-1],[0,1]])px(c,x+i+dx,y+j+dy,'#263950');
+ }
+ for(let j=0;j<5;j++)for(let i=0;i<5;i++)if(g[j][i]==='1')px(c,x+i,y+j,'#eaf4e9');
 }
 function sprite(c,layers,{amount=layers.length,colors=[],labels=false,completed=false,tilt=0}={}){
  const ink='#071326',glass='#122e4e',lit=completed?'#fff3a3':'#b8e8ff',side=completed?'#c6a442':'#40799d',edge='#6cb2d3';
@@ -41,7 +52,7 @@ function sprite(c,layers,{amount=layers.length,colors=[],labels=false,completed=
  // Restrained pixel highlights preserve the layer colours and open glass.
  px(c,7,16,edge,1,3);px(c,7,20,lit,1,3);px(c,25,38,side,1,5);
  if(labels&&Math.abs(a)<.01)for(let layer=0;layer<layers.length&&amount-layer>.55;layer++){
-   glyph(c,colors[layers[layer]]?.symbol,14,40-layer*8);
+   glyph(c,colors[layers[layer]]?.symbol,13,39-layer*8);
  }
  if(completed){px(c,23,10,'#fff3a3',1,5);px(c,21,12,'#fff3a3',5,1);}
 }

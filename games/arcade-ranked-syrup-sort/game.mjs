@@ -2,7 +2,7 @@ import * as legacyRules from './engine.mjs';
 import * as paidRules from './engine-v3.mjs';
 let engine=paidRules;
 const canUndo=state=>engine===paidRules&&paidRules.syrupCanUndo(state);
-import {paintCanvas,animatedPour} from './glass-art.mjs?v=5-pixel';
+import {paintCanvas,animatedPour,COLOUR_SYMBOLS} from './glass-art.mjs?v=6-symbols';
 const {createElfAudio}=(()=>{// Shared, optional, non-blocking Elflympics audio. All files are bundled locally.
 const base=new URL("../shared/audio/",location.href);
 const preference="elflympics-sound-muted";
@@ -35,16 +35,16 @@ const $ = id => document.getElementById(id);
 
 // The player receives only deterministic boards, never authored proof routes.
 const COLORS=[
-{id:"ruby",name:"Cranberry red",symbol:"R",light:"#ffaaa7",color:"#f23b52",dark:"#9b163a"},
-{id:"pine",name:"Peppermint green",symbol:"G",light:"#b0f3ae",color:"#21c779",dark:"#176f5e"},
-{id:"gold",name:"Lemon yellow",symbol:"Y",light:"#fff0a2",color:"#ffda32",dark:"#b57626"},
-{id:"frost",name:"Blue raspberry",symbol:"B",light:"#c1f7ff",color:"#2e9cea",dark:"#236bab"},
-{id:"berry",name:"Raspberry pink",symbol:"P",light:"#ffd2f3",color:"#ed70c6",dark:"#a5368f"},
-{id:"plum",name:"Blackcurrant purple",symbol:"V",light:"#ded1ff",color:"#9164e8",dark:"#5d3d9c"},
-{id:"orange",name:"Orange",symbol:"O",light:"#ffd3a0",color:"#ff9137",dark:"#aa4327"},
-{id:"mint",name:"Mint turquoise",symbol:"T",light:"#b9ffeb",color:"#25d6d0",dark:"#198781"},
-{id:"cocoa",name:"Chocolate brown",symbol:"C",light:"#e9b993",color:"#b97445",dark:"#613b41"},
-{id:"lime",name:"Lime green",symbol:"L",light:"#e0ff93",color:"#a5e33b",dark:"#518833"}
+{id:"ruby",name:"Cranberry red",symbol:COLOUR_SYMBOLS.ruby,light:"#ffaaa7",color:"#f23b52",dark:"#9b163a"},
+{id:"pine",name:"Peppermint green",symbol:COLOUR_SYMBOLS.pine,light:"#b0f3ae",color:"#21c779",dark:"#176f5e"},
+{id:"gold",name:"Lemon yellow",symbol:COLOUR_SYMBOLS.gold,light:"#fff0a2",color:"#ffda32",dark:"#b57626"},
+{id:"frost",name:"Blue raspberry",symbol:COLOUR_SYMBOLS.frost,light:"#c1f7ff",color:"#2e9cea",dark:"#236bab"},
+{id:"berry",name:"Raspberry pink",symbol:COLOUR_SYMBOLS.berry,light:"#ffd2f3",color:"#ed70c6",dark:"#a5368f"},
+{id:"plum",name:"Blackcurrant purple",symbol:COLOUR_SYMBOLS.plum,light:"#ded1ff",color:"#9164e8",dark:"#5d3d9c"},
+{id:"orange",name:"Orange",symbol:COLOUR_SYMBOLS.orange,light:"#ffd3a0",color:"#ff9137",dark:"#aa4327"},
+{id:"mint",name:"Mint turquoise",symbol:COLOUR_SYMBOLS.mint,light:"#b9ffeb",color:"#25d6d0",dark:"#198781"},
+{id:"cocoa",name:"Chocolate brown",symbol:COLOUR_SYMBOLS.cocoa,light:"#e9b993",color:"#b97445",dark:"#613b41"},
+{id:"lime",name:"Lime green",symbol:COLOUR_SYMBOLS.lime,light:"#e0ff93",color:"#a5e33b",dark:"#518833"}
 ];
 const audio=createElfAudio(["select","pour-water.wav","error","counter-bell","bell","sweet"]);
 let seed=0,board=null,total=0,trace=[],selection=null,busy=false,waiting=false,paused=false,ended=false,labels=false,booted=false,noticeTimer=0,transitionTimer=0;
