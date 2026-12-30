@@ -134,6 +134,35 @@ begin
  update elf_arcade_private.run_saves set lease_id=p_lease_id,lease_session=sid,parked=false where attempt_id=r.id returning * into s;
  return elf_arcade_private.run_view(r,s);
 end $$;
+-- Monotonic verified inputs cannot be replaced with an earlier, more
+-- favourable trace after reload. Explicit game-scoped Undo is itself an
+-- appended input; completion-only puzzles with reversible UI stay exempt.
+create function elf_arcade_private.run_array_prefix(a jsonb,b jsonb) returns boolean language sql immutable set search_path='' as $$
+ select jsonb_typeof(a)='array' and jsonb_typeof(b)='array' and jsonb_array_length(a)<=jsonb_array_length(b) and not exists(select 1 from jsonb_array_elements(a) with ordinality old(v,i) where old.v is distinct from b->((old.i-1)::int))
+$$;
+create function elf_arcade_private.run_monotone(r elf_arcade_private.attempts,a jsonb,b jsonb) returns boolean language plpgsql stable set search_path='' as $$
+declare unit_key text;unit_now int;old_t jsonb;new_t jsonb;
+begin
+ if a is null or b is null then return true;end if;
+ if a ? 'seed' and a->'seed' is distinct from b->'seed' then return false;end if;
+ if r.game_id='christmas-potion-sort' then unit_key:='board';unit_now:=(elf_arcade_private.syrup_state(r.id)->>'next_board')::int;
+ elsif r.game_id='snowball-knockdown' then unit_key:='round';unit_now:=(elf_arcade_private.knockdown_state(r.id)->>'next_round')::int;
+ elsif r.game_id='snow-shoveller' then unit_key:='district';unit_now:=coalesce((elf_arcade_private.snow_state(r.id)->>'districts')::int,0);end if;
+ if unit_key is not null and a->unit_key is not null then
+  if a->unit_key is distinct from b->unit_key then return b->unit_key=to_jsonb(unit_now) and (a->>unit_key)::int<unit_now;end if;
+ end if;
+ if r.game_id='christmas-potion-sort' and a?'pours' then return elf_arcade_private.run_array_prefix(a->'pours',b->'pours');end if;
+ if r.game_id='snowball-knockdown' and a?'shots' then return elf_arcade_private.run_array_prefix(a->'shots',b->'shots') and (b->>'ticks')::int>=(a->>'ticks')::int;end if;
+ if r.game_id='snow-shoveller' and a?'controls' then return left(b->>'controls',length(a->>'controls'))=a->>'controls' and (b->>'ticks')::int>=(a->>'ticks')::int;end if;
+ if r.game_id='north-pole-pizzeria' and a?'orders' then return elf_arcade_private.run_array_prefix(a->'orders',b->'orders') and (b->>'elapsed_ms')::int>=(a->>'elapsed_ms')::int;end if;
+ old_t:=a->'trace';new_t:=b->'trace';
+ if old_t?'controls' then return left(new_t->>'controls',length(old_t->>'controls'))=old_t->>'controls' and (new_t->>'ticks')::int>=(old_t->>'ticks')::int;end if;
+ if r.game_id='workshop-watch' and old_t?'actions' then return elf_arcade_private.run_array_prefix(old_t->'actions',new_t->'actions') and (new_t->>'ticks')::int>=(old_t->>'ticks')::int;end if;
+ if r.game_id='snowy-sweets' and old_t?'moves' then return elf_arcade_private.run_array_prefix(old_t->'moves',new_t->'moves');end if;
+ return true;
+exception when others then return false;
+end $$;
+revoke all on function elf_arcade_private.run_array_prefix(jsonb,jsonb),elf_arcade_private.run_monotone(elf_arcade_private.attempts,jsonb,jsonb) from public,anon,authenticated,service_role;
 -- Snapshot is *display-only*. Neither this RPC nor resume ever trusts the
 -- checkpoint to calculate a score, unlock a level, or mutate action_state.
 create function public.elf_arcade_run_save(p_attempt_id uuid,p_lease_id uuid,p_revision bigint,p_save_id uuid,p_checkpoint jsonb,p_park boolean default false,p_end boolean default false) returns jsonb language plpgsql security definer set search_path='' as $$
@@ -149,6 +178,7 @@ begin
  if s.lease_id is distinct from p_lease_id or s.lease_session is distinct from sid then raise exception 'This Arcade run is open on another screen';end if;
  if s.save_id=p_save_id then return elf_arcade_private.run_view(r,s);end if;
  if s.revision<>p_revision or s.parked then return elf_arcade_private.run_view(r,s)||jsonb_build_object('conflict',true);end if;
+ if not coalesce(elf_arcade_private.run_monotone(r,s.checkpoint,p_checkpoint),false) then raise exception 'Saved game input has moved backwards';end if;
  select * into t from elf_arcade_private.run_segments where attempt_id=r.id and ended_at is null for update;
  if t.id is null then raise exception 'Resume the saved game first';end if;
  if t.touched_at+interval '8 seconds'<ts then

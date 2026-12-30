@@ -77,7 +77,9 @@ for(const game of ['christmas-potion-sort','snowball-knockdown','snow-shoveller'
 console.log('PASS real SQL all three ledger resumes stay active instead of settling');
 const cookie=await start(A,'north-pole-pizzeria'),cid=cookie.attempt_id,cl=randomUUID();
 await open(cid,cl);await assert.rejects(one('select public.elf_arcade_prepare_cashout($1)',[cid]),/unavailable/);
-await save(cid,cl,0,randomUUID(),{version:1,elapsed_ms:1,orders:[]},true,true);
+await save(cid,cl,0,randomUUID(),{version:1,elapsed_ms:1,orders:[]});
+await assert.rejects(save(cid,cl,1,randomUUID(),{version:1,elapsed_ms:0,orders:[]}),/backwards/);
+await save(cid,cl,1,randomUUID(),{version:1,elapsed_ms:1,orders:[]},true,true);
 const {createReplayHandler}=await import('../../supabase/functions/arcade-verify-replay/handler.mjs');
 let calls=0;
 const handler=createReplayHandler({env:key=>({SUPABASE_URL:'https://test.invalid',SUPABASE_ANON_KEY:'anon',SUPABASE_SERVICE_ROLE_KEY:'service'}[key]),fetchImpl:async(url,req)=>{
@@ -86,8 +88,22 @@ const handler=createReplayHandler({env:key=>({SUPABASE_URL:'https://test.invalid
  if(name==='elf_arcade_commit_cashout'){calls++;assert.equal(req.headers.authorization,'Bearer service');return Response.json(await one('select public.elf_arcade_commit_cashout($1,$2,$3,$4::jsonb,$5,$6,$7)',[args.p_attempt_id,args.p_actor,args.p_session,JSON.stringify(args.p_trace),args.p_score,args.p_ticks,args.p_eligible]));}
  }catch(e){console.error(e.message);return new Response('',{status:400});}throw Error('Unexpected '+name);
 }});
-const pay=()=>handler(new Request('https://test.invalid',{method:'POST',headers:{authorization:'Bearer test'},body:JSON.stringify({attempt_id:cid,trace:{ticks:1,orders:[]},cashout:true})}));
+const pay=(id=cid,trace={ticks:1,orders:[]})=>handler(new Request('https://test.invalid',{method:'POST',headers:{authorization:'Bearer test'},body:JSON.stringify({attempt_id:id,trace,cashout:true})}));
 const pay1=await pay();assert.equal(pay1.status,200);const cr=await pay1.json();assert.equal(cr.status,'finished');assert.equal(cr.tickets_awarded,0);
 const pay2=await pay();assert.equal(pay2.status,200);assert.equal((await pay2.json()).attempt_id,cid);assert.equal(calls,1);
 console.log('PASS actual Edge cashout zero Cookie and single trusted DB commit');
+await one('select public.elf_arcade_run_ack($1)',[cid]);
+const dash=await start(A,'christmas-dash'),did=dash.attempt_id,dl=randomUUID();
+const {verifyDashEnduranceReplay}=await import('../../supabase/functions/_shared/arcade-dash-endurance-replay.mjs');
+const golden=JSON.parse(fs.readFileSync('tests/arcade/dash-endurance-long-golden.json','utf8')),ticks=golden.trace.ticks-1,trace={ticks,controls:golden.trace.controls.slice(0,ticks)};
+await db.query("update elf_arcade_private.attempts set challenge=jsonb_set(challenge,'{seed}',to_jsonb($2::bigint)) where id=$1",[did,golden.seed]);
+await open(did,dl);await db.query("update elf_arcade_private.run_segments set started_at=clock_timestamp()-interval '10 minutes',touched_at=clock_timestamp() where attempt_id=$1",[did]);await age(did,600);
+const proof=verifyDashEnduranceReplay(golden.seed,trace,600000,true);assert.ok(proof.eligible);assert.equal(proof.terminal,'cashout');assert.throws(()=>verifyDashEnduranceReplay(golden.seed,trace,600000),/Incomplete/);
+await save(did,dl,0,randomUUID(),{version:1,seed:golden.seed,trace});
+await assert.rejects(save(did,dl,1,randomUUID(),{version:1,seed:golden.seed,trace:{ticks:ticks-1,controls:trace.controls.slice(0,-1)}}),/backwards/);
+await save(did,dl,1,randomUUID(),{version:1,seed:golden.seed,trace},true,true);
+const oldWallet=await wallet(A),cash=await pay(did,trace);assert.equal(cash.status,200);const dr=await cash.json();assert.equal(dr.status,'finished');assert.ok(dr.tickets_awarded>0);
+assert.equal((await pay(did,trace)).status,200);assert.equal(await wallet(A),oldWallet+dr.tickets_awarded);assert.equal(calls,2);
+console.log('PASS actual Edge > DB positive Dash prefix cashout, monotonic rollback rejected',dr.tickets_awarded);
+
 console.log('PASS durable server: actor isolation, idempotent save/revision, concurrent lease, >2h pause resume and clock, letter score cash-out once, recovered receipt ack',receipt);await db.close();
