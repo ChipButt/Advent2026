@@ -334,7 +334,7 @@ function writeReservation(r){if(r.owner!==owner)return false;try{localStorage.se
 function clearReservation(who=owner,attempt=null){try{const key=reservationKey(who);if(attempt){const r=JSON.parse(localStorage.getItem(key));if(r?.attempt!==attempt)return;}localStorage.removeItem(key)}catch{}}
 // Rank-authoritative durable run transport. The native snapshot is for
 // restitution only; server game actions/verified replay remain the score source.
-const DURABLE_GAMES=new Set(["mahjong","ice-links","santas-arrow-escape","star-battle","shift-in-maze","christmas-potion-sort","snowball-knockdown","snow-shoveller","word-tiles","fleet-battle","word-salad","fourfold","festive-blocks","santa-letter-sort","north-pole-pizzeria","christmas-dash","snowy-crossing","tiny-ski-run","block-breaker","santa-invaders"]);
+const DURABLE_GAMES=new Set(["mahjong","ice-links","santas-arrow-escape","star-battle","shift-in-maze","christmas-potion-sort","snowball-knockdown","snow-shoveller","word-tiles","fleet-battle","word-salad","fourfold","festive-blocks","santa-letter-sort","north-pole-pizzeria","christmas-dash","snowy-crossing","tiny-ski-run","block-breaker","santa-invaders","chimney-drop-in","present-stack","santas-sorting-shift","gift-bubble-shooter","christmas-village-hunt"]);
 const DURABLE_DEADLINES=new Set(["santa-letter-sort","north-pole-pizzeria"]);
 const durableGame=id=>DURABLE_GAMES.has(id);
 const durableRecord=r=>!!r?.run&&r.mode==="ranked"&&!r.ended;

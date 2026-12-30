@@ -28,5 +28,5 @@ export function verifyVillageEnduranceReplay(seed,trace,elapsed,allowPartial=fal
  if(!allowPartial&&!run.terminal&&ticks!==MAX_TICKS)throw Error('Incomplete village replay');
  const result=run.result();
  if(!int(result.score,0,5000000)||!int(result.objective,0,MAX_TICKS)||!int(result.stages,0,MAX_TICKS/12)||!int(result.gifts,0,MAX_TICKS)||!int(result.lives,0,3)||result.delivered<result.stages*12||result.delivered>=result.stages*12+12||result.houses>7*(result.stages+1))throw Error('Invalid computed village result');
- return {version:VERSION,rewardTicks:reward.ticks,...result};
+ return {version:VERSION,rewardTicks:reward.ticks,...result,...(allowPartial&&!run.terminal?{terminal:"cashout"}:{})};
 }

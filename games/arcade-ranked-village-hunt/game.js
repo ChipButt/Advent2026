@@ -5,11 +5,19 @@ import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 import { loadThreeAsset } from '../shared/asset-pool/gamebox-asset-pool.js';
 import {createVillageRun,profileForSeed,layoutForSeed,HZ,MAX_TICKS,VERSION} from './engine.mjs';
 import {createVillageRun as createEnduranceVillageRun,MAX_TICKS as ENDURANCE_TICKS,VERSION as ENDURANCE_VERSION} from './engine-endurance.mjs';
-const rankedChallenge=await new Promise(resolve=>{const handler=e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='christmas-village-hunt'||![VERSION,ENDURANCE_VERSION].includes(c?.version)||(c.version===ENDURANCE_VERSION&&c.rules!=='endurance-v2')||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff||c.tick_hz!==HZ||c.max_ticks!==(c.version===ENDURANCE_VERSION?ENDURANCE_TICKS:MAX_TICKS))return;removeEventListener('message',handler);resolve(c)};addEventListener('message',handler);parent.postMessage({type:'elf-arcade-ready'},'*')});
+let savedVillage=null;
+const rankedChallenge=await new Promise(resolve=>{const handler=e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='christmas-village-hunt'||![VERSION,ENDURANCE_VERSION].includes(c?.version)||(c.version===ENDURANCE_VERSION&&c.rules!=='endurance-v2')||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff||c.tick_hz!==HZ||c.max_ticks!==(c.version===ENDURANCE_VERSION?ENDURANCE_TICKS:MAX_TICKS))return;savedVillage=e.data.checkpoint||null;removeEventListener('message',handler);resolve(c)};addEventListener('message',handler);parent.postMessage({type:'elf-arcade-ready'},'*')});
 const endurance=rankedChallenge.version===ENDURANCE_VERSION,CONTROL_ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 let rankedRun=null,rankedActions=[],rankedControls='',rankedStats=null,rankedPrefixSent=false,rankedEvents=[],rankedAccumulator=0,rankedInput=null,rankedJump=false,rankedInteract=false,lastRankedJump=-100,lastRankedInteract=-100;
 function packVillage(x,z,heading,sprint,jump,interact){const n=(x+127)*4194304+(z+127)*16384+(heading/32)*8+(sprint?1:0)+(jump?2:0)+(interact?4:0);return CONTROL_ALPHABET[(n>>>24)&63]+CONTROL_ALPHABET[(n>>>18)&63]+CONTROL_ALPHABET[(n>>>12)&63]+CONTROL_ALPHABET[(n>>>6)&63]+CONTROL_ALPHABET[n&63];}
 function replayTrace(){return endurance?{ticks:Math.min(rankedRun.ticks,ENDURANCE_TICKS),controls:rankedControls}:{ticks:rankedRun.ticks,actions:rankedActions};}
+let villageLastSave=0;
+function villageCheckpoint(force=false){if(!endurance||!rankedRun||rankedRun.terminal||rankedPrefixSent)return null;const now=performance.now();if(!force&&now-villageLastSave<500)return null;villageLastSave=now;const cp={version:1,seed:rankedChallenge.seed,trace:replayTrace(),yaw:canvasYaw};parent.postMessage({type:'elf-arcade-run-checkpoint',game:'christmas-village-hunt',checkpoint:cp},'*');return cp}
+function restoreVillage(cp){if(!cp||cp.version!==1||cp.seed!==rankedChallenge.seed||!Number.isSafeInteger(cp.trace?.ticks)||cp.trace.ticks<0||cp.trace.ticks>=ENDURANCE_TICKS||typeof cp.trace.controls!=='string'||cp.trace.controls.length!==cp.trace.ticks*5)throw Error('Invalid saved village');
+ for(let t=0;t<cp.trace.ticks;t++){if(rankedRun.terminal)throw Error('Saved village ended');let n=0;for(let i=0;i<5;i++){const v=CONTROL_ALPHABET.indexOf(cp.trace.controls[t*5+i]);if(v<0)throw Error('Invalid saved movement');n=n*64+v}const x=(n>>>22)-127,z=((n>>>14)&255)-127,a=((n>>>3)&2047)*32,j=!!(n&2),interact=!!(n&4);if(x>127||z>127||j&&t-lastRankedJump<3||interact&&t-lastRankedInteract<3)throw Error('Invalid saved input');if(j)lastRankedJump=t;if(interact)lastRankedInteract=t;rankedRun.step(x,z,a,!!(n&1),j,interact)}
+ if(rankedRun.terminal)throw Error('Saved village ended');rankedControls=cp.trace.controls;rankedEvents=[];if(Number.isFinite(cp.yaw))canvasYaw=cp.yaw;const p=rankedRun.hero.group.position;hero.group.position.set(p.x,p.y,p.z);hero.group.rotation.y=rankedRun.hero.group.rotation.y;for(const g of gifts){const v=rankedRun.gifts[g.i];g.active=!!v?.active;g.group.visible=g.active;}for(let i=0;i<buildings.length;i++){const b=buildings[i],v=rankedRun.buildings[i];b.delivered=!!v?.delivered;if(b.gift)b.gift.visible=b.delivered;if(b.ring&&b.delivered)b.ring.material.color.set('#95e4a8');}state.lives=rankedRun.state.lives;
+}
+addEventListener('message',e=>{if(e.source!==parent||e.data?.type!=='elf-arcade-checkpoint-flush')return;const cp=villageCheckpoint(true);if(state.mode==='running')pause();parent.postMessage({type:'elf-arcade-checkpoint-ack',game:'christmas-village-hunt',token:e.data.token,checkpoint:cp},'*')});
 function rankedPrefix(){if(rankedPrefixSent)return;rankedPrefixSent=true;rankedStats=rankedRun.result();parent.postMessage({type:'elf-arcade-ranked-prefix',game:'christmas-village-hunt',trace:replayTrace()},'*');toast('RANKED SCORE LIMIT REACHED · KEEP PLAYING',2.5);}
 
 
@@ -1170,7 +1178,8 @@ function resetRun(chosenMode=state.playMode){
  gifts.forEach(g=>{g.active=false;g.group.visible=false;});gifts.forEach(activateGift);
  $('startOverlay').classList.add('hidden');$('pauseOverlay').classList.add('hidden');$('endOverlay').classList.add('hidden');
  
- updateHud();clock.getDelta();
+ if(savedVillage){const cp=savedVillage;savedVillage=null;try{restoreVillage(cp)}catch(e){console.warn(e.message);state.mode="paused";$("pauseOverlay").classList.remove("hidden");return}}
+ updateHud();clock.getDelta();villageCheckpoint(true);
 }
 let eaFocusLossAt=0;
 function pause(reason='manual'){
@@ -1506,7 +1515,7 @@ window.addEventListener('keydown',e=>{
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
 window.addEventListener('blur',()=>{keys.clear();clearSprintInput();joyPointer=null;delete $('joystick').dataset.eaJoyHeld;lookPointer=null;joyX=joyY=0;$('knob').style.transform='translate(0,0)';if(state.mode==='running')pause('blur');});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.mode==='running')pause();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.mode==='running'){villageCheckpoint(true);pause();}});
 let cameraReady=false;
 // Real active time is independent of rendered frame rate. Physics remains clamped.
 function updateChallengeTime(state,rawDelta){
@@ -1551,7 +1560,7 @@ function tick(){
   hero.face.rotation.z=state.hitTime>0?Math.sin(state.hitTime/.58*Math.PI)*.2:0;playAnim(hero,state.hitTime>0?'hit':state.jump>.02?'jump':magnitude>.07?'run':'idle');hero.mixer?.update(dt*(activeSprint?8.5/4.72:1));
   setThreatEdges(rankedRun.edges);$('danger').classList.toggle('visible',rankedRun.nearest<9);$('danger').textContent=rankedRun.nearest<4.8?'WATCH OUT! MISCHIEF ELF':rankedRun.nearest<9?'A MISCHIEF ELF IS CLOSE':'';$('vignette').classList.toggle('hurt',state.hitTime>0);
   if(oldLives>state.lives){villageCue('hurt');toast('MISCHIEF ELF ATTACK! '+state.lives+' HEARTS LEFT',1.6);}
-  updateCottageDoors(dt);updateHud();if(rankedRun.terminal){finishRun(rankedRun.terminal);return}
+  updateCottageDoors(dt);updateHud();villageCheckpoint();if(rankedRun.terminal){finishRun(rankedRun.terminal);return}
  }else if(state.mode==='unloading'){
   if(hero){playAnim(hero,'idle');hero.mixer?.update(dt);}
   if(!giftFlights.length){state.unloadHold-=dt;if(state.unloadHold<=0){finishRun('delivered');return;}}
@@ -1668,7 +1677,7 @@ async function boot(){
   ready=true;
   $('startBtn').disabled=false;$('startBtn').textContent='START EXPLORING';
   $('challengeBtn').disabled=false;if(managed)$('challengeBtn').hidden=true;
-  $('loading').textContent='Ready to play.';
+  $('loading').textContent='Ready to play.';if(savedVillage&&endurance)resetRun();
  }catch(err){
   console.error('Village artwork failed:',err);
   villageLoadError('The village artwork could not load. Check your connection and retry.');
