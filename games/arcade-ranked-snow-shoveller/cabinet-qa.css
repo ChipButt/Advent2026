@@ -10,3 +10,8 @@ html[data-ea-season-batch] body.race-mode .levelBar span{font-size:8px!important
 html[data-ea-season-batch] body.race-mode .bagLine{font-size:8px!important;letter-spacing:0}
 html[data-ea-season-batch] body.race-mode :is(.levelBar,.bagBox){background:none!important;border:0!important;box-shadow:none!important}
 html[data-ea-season-batch] body .bottom .upgrade .itemName{white-space:normal!important;overflow-wrap:normal;line-height:1.15!important;font-size:10px!important}
+/* HUD labels remain legible against the white snowfield, without fuzzy shadows. */
+html[data-ea-season-batch] body.race-mode .raceHud b{font:400 13px/1.15 CabinetPixel,monospace!important;color:#173b47!important;text-shadow:none!important;background:#eff6f2e8!important;border-radius:4px;padding:4px 6px!important}
+html[data-ea-season-batch] body.race-mode .levelBar span{font:400 9px/1.15 CabinetPixel,monospace!important;color:#173b47!important;text-shadow:none!important;background:#eff6f2e8;border-radius:4px;padding:3px 4px}
+html[data-ea-season-batch] body.race-mode .bagLine{font:400 9px/1.15 CabinetPixel,monospace!important;color:#173b47!important;text-shadow:none!important;background:#eff6f2e8;border-radius:4px;padding:3px 4px}
+html[data-ea-season-batch] body.race-mode .bagLine b{color:#173b47!important;text-shadow:none!important}
