@@ -1,8 +1,8 @@
 import {VERSION as LEGACY_VERSION,HZ,MAX_TICKS as LEGACY_TICKS,MAX_ACTIONS as LEGACY_ACTIONS} from './engine.mjs';
 import {VERSION as ENDURANCE_VERSION,MAX_TICKS as ENDURANCE_TICKS,MAX_ACTIONS as ENDURANCE_ACTIONS,workshopRouteOrder} from './engine-endurance.mjs';
-const rankedChallenge=await new Promise(resolve=>{if(parent===window)return;addEventListener('message',function init(e){let m=e.data,c=m?.challenge;if(e.source!==parent||m?.type!=='elf-arcade-init'||m.game!=='workshop-watch'||![LEGACY_VERSION,ENDURANCE_VERSION].includes(c?.version)||!Number.isInteger(c.seed)||c.seed<0||c.seed>0xffffffff||c.tick_hz!==HZ||c.max_ticks!==(c.version===ENDURANCE_VERSION?ENDURANCE_TICKS:LEGACY_TICKS))return;removeEventListener('message',init);resolve(c);});parent.postMessage({type:'elf-arcade-ready',game:'workshop-watch'},'*');});
+let savedResume=null;const rankedChallenge=await new Promise(resolve=>{if(parent===window)return;addEventListener('message',function init(e){let m=e.data,c=m?.challenge;if(e.source!==parent||m?.type!=='elf-arcade-init'||m.game!=='workshop-watch'||![LEGACY_VERSION,ENDURANCE_VERSION].includes(c?.version)||!Number.isInteger(c.seed)||c.seed<0||c.seed>0xffffffff||c.tick_hz!==HZ||c.max_ticks!==(c.version===ENDURANCE_VERSION?ENDURANCE_TICKS:LEGACY_TICKS))return;removeEventListener('message',init);savedResume=m.checkpoint||null;resolve(c);});parent.postMessage({type:'elf-arcade-ready',game:'workshop-watch'},'*');});
 const endurance=rankedChallenge.version===ENDURANCE_VERSION,MAX_TICKS=endurance?ENDURANCE_TICKS:LEGACY_TICKS,MAX_ACTIONS=endurance?ENDURANCE_ACTIONS:LEGACY_ACTIONS;
-const trace={ticks:0,actions:[]};let accumulator=0,rankedDetached=false,proofSent=false,lastActionTick=-1,tickActions=0;
+const trace={ticks:0,actions:[]};let accumulator=0,rankedDetached=false,proofSent=false,lastActionTick=-1,tickActions=0,restoring=false,checkpointAt=0;
 function canRecord(){return (rankedDetached||trace.ticks<MAX_TICKS&&trace.actions.length<MAX_ACTIONS)&&(lastActionTick!==trace.ticks||tickActions<4);}
 function record(...a){if(lastActionTick!==trace.ticks){lastActionTick=trace.ticks;tickActions=0;}tickActions++;if(!rankedDetached){trace.actions.push([trace.ticks,...a]);}}
 (()=>{
@@ -219,7 +219,7 @@ function loadAssets(){
   });
 }
 
-function tone(kind){
+function tone(kind){if(restoring)return;
   if(!(window.ElfArcadeSound?.enabled("sfx")??soundOn)||document.hidden)return;
   try{
     audioCtx=audioCtx||new (window.AudioContext||window.webkitAudioContext)();
@@ -394,15 +394,29 @@ function resetGame(){
   updateUI();draw();
 }
 
-function startGame(){
+const checkpointGame='workshop-watch';
+function publishCheckpoint(){if(!endurance||!started||proofSent||rankedDetached||restoring)return;const actions=trace.actions.filter(a=>a[0]<trace.ticks),pending=trace.actions.filter(a=>a[0]===trace.ticks);parent.postMessage({type:'elf-arcade-run-checkpoint',game:checkpointGame,checkpoint:{version:1,seed:rankedChallenge.seed,trace:{ticks:trace.ticks,actions},pending,buildType,selectedTower}},'*');}
+function applySavedAction(a){const before=trace.actions.length;if(!Array.isArray(a)||a[0]!==trace.ticks||!canRecord())throw Error('invalid action');switch(a[1]){case 'build':if(a.length!==5||!TOWERS[a[2]]||!Number.isInteger(a[3])||!Number.isInteger(a[4]))throw Error('bad build');buildType=a[2];if(!placeTower(a[3],a[4]))throw Error('invalid build');break;case 'upgrade':case 'sell':if(a.length!==3||!Number.isInteger(a[2])||!towers[a[2]])throw Error('bad tower');selectedTower=a[2];a[1]==='upgrade'?upgradeSelected():sellSelected();break;case 'wave':if(a.length!==2)throw Error('bad wave');startWave(true);break;default:throw Error('unknown action');}if(trace.actions.length!==before+1||JSON.stringify(trace.actions.at(-1))!==JSON.stringify(a))throw Error('checkpoint mismatch');}
+function restoreTick(){elapsed+=1/HZ;const preparing=!waveActive;trace.ticks++;update(1/HZ);if(preparing&&!gameEnded&&!waveActive){prepRemaining=Math.max(0,prepRemaining-1/HZ);if(prepRemaining<=0)startWave();else updateUI();}}
+async function startGame(saved=null){
   if(managed&&started)return;
   started=true;routeOrder=courseOrder();
   resetGame();
   startOverlay.classList.remove('show');
-  last=performance.now();
+  showBanner('LEVEL 1 · '+currentLevel().name);
+  if(saved?.version===1&&saved.seed===rankedChallenge.seed&&endurance){restoring=true;const tr=saved.trace,pending=saved.pending??[];
+   try{if(!Number.isInteger(tr?.ticks)||tr.ticks<0||tr.ticks>MAX_TICKS||!Array.isArray(tr.actions)||!Array.isArray(pending)||tr.actions.length+pending.length>MAX_ACTIONS)throw Error('bad checkpoint');
+    let pos=0;while(trace.ticks<tr.ticks){if(gameEnded)throw Error('postterminal');while(pos<tr.actions.length&&tr.actions[pos][0]===trace.ticks)applySavedAction(tr.actions[pos++]);restoreTick();if(trace.ticks%400===0)await new Promise(r=>setTimeout(r,0));}
+    if(pos!==tr.actions.length)throw Error('invalid tick');for(const a of pending)applySavedAction(a);
+    buildType=TOWERS[saved.buildType]&&money>=towerCost(saved.buildType)?saved.buildType:null;towerChoices.forEach(b=>b.classList.toggle('selected',b.dataset.tower===buildType));selectedTower=Number.isInteger(saved.selectedTower)&&towers[saved.selectedTower]?saved.selectedTower:-1;if(selectedTower>=0)selectTower(selectedTower);
+   }catch{trace.ticks=0;trace.actions=[];lastActionTick=-1;tickActions=0;resetGame();}
+   finally{restoring=false;}
+  }
+  accumulator=0;last=performance.now();publishCheckpoint();updateUI();draw();
+  if(gameEnded){sendEnduranceProof('lost');return;}
+  if(trace.ticks===MAX_TICKS||trace.actions.length===MAX_ACTIONS){sendEnduranceProof('ranked-cap');rankedDetached=true;}
   if(raf)cancelAnimationFrame(raf);
   raf=requestAnimationFrame(loop);
-  showBanner('LEVEL 1 · '+currentLevel().name);
 }
 
 function makeWaveQueue(){
@@ -423,7 +437,7 @@ function startWave(manual=false){
   spawnClock=.12;
   showBanner('LEVEL '+level+' · WAVE '+wave);
   tone('wave');
-  updateUI();
+  updateUI();publishCheckpoint();
 }
 
 function spawnEnemy(kind){
@@ -508,7 +522,7 @@ function endGame(victory,partial=false){
 }
 
 function chooseBuildType(type){
-  if(gameEnded)return;
+  if(gameEnded||restoring)return;
   const def=TOWERS[type];
   const cost=towerCost(type);
   if(!def||money<cost){showBanner('NOT ENOUGH BUILD COINS');return}
@@ -540,7 +554,7 @@ function placeTower(x,y){
     towerChoices.forEach(b=>b.classList.remove('selected'));
   }
   buildHint.textContent='Snowman placed. Build more or start the wave.';
-  updateUI();return true;
+  updateUI();publishCheckpoint();return true;
 }
 
 function selectTower(index){
@@ -577,7 +591,7 @@ function upgradeSelected(){
   record('upgrade',selectedTower);
   money-=cost;t.spent+=cost;t.level++;t.pulse=.18;
   tone('upgrade');
-  selectTower(selectedTower);updateUI();
+  selectTower(selectedTower);updateUI();publishCheckpoint();
 }
 
 function sellSelected(){
@@ -588,7 +602,7 @@ function sellSelected(){
   towers.splice(selectedTower,1);
   selectedTower=-1;towerPanel.classList.remove('show');
   buildHint.textContent='Snowman sold. Choose another defender to place.';
-  tone('sell');updateUI();
+  tone('sell');updateUI();publishCheckpoint();
 }
 
 function targetForTower(t){
@@ -1043,7 +1057,7 @@ function pointerToGame(e){
 }
 
 function handleCanvasPointer(e){
-  if(gameEnded||paused||dragBuild||(e.isTrusted&&e.isPrimary===false))return;
+  if(restoring||gameEnded||paused||dragBuild||(e.isTrusted&&e.isPrimary===false))return;
   if(e.pointerType==='touch'&&e.cancelable)e.preventDefault();
   const p=pointerToGame(e);
   pointer={x:p.x,y:p.y,inside:true};
@@ -1068,7 +1082,7 @@ function handleCanvasPointer(e){
 
 function openPause(){
   cancelBuildDrag();
-  if(gameEnded||startOverlay.classList.contains('show'))return;
+  if(restoring||gameEnded||startOverlay.classList.contains('show'))return;publishCheckpoint();
   paused=true;
   pauseSheet.classList.add('show');
   pauseSheet.setAttribute('aria-hidden','false');
@@ -1093,10 +1107,10 @@ function closeHowSheet(){
   }
 }
 
-function sendEnduranceProof(terminal){if(proofSent)return;proofSent=true;const proof={ticks:trace.ticks,actions:trace.actions.map(a=>a.slice())};parent.postMessage({type:terminal==='ranked-cap'?'elf-arcade-ranked-prefix':'elf-arcade-replay',game:'workshop-watch',trace:proof},'*');}
+function sendEnduranceProof(terminal){if(proofSent||restoring)return;publishCheckpoint();proofSent=true;const proof={ticks:trace.ticks,actions:trace.actions.map(a=>a.slice())};parent.postMessage({type:terminal==='ranked-cap'?'elf-arcade-ranked-prefix':'elf-arcade-replay',game:'workshop-watch',trace:proof},'*');}
 function loop(now){
  const realDt=Math.min(.25,Math.max(0,(now-last)/1000||.016));last=now;
- if(!paused&&!gameEnded){accumulator+=realDt;
+ if(!paused&&!gameEnded&&!restoring){accumulator+=realDt;
  while(accumulator>=1/HZ&&(rankedDetached||trace.ticks<MAX_TICKS)&&!gameEnded){
  accumulator-=1/HZ;elapsed+=1/HZ;const preparing=!waveActive;trace.ticks++;update(1/HZ);
  if(preparing&&!gameEnded&&!waveActive){prepRemaining=Math.max(0,prepRemaining-1/HZ);if(prepRemaining<=0)startWave();else updateUI();}
@@ -1104,7 +1118,8 @@ function loop(now){
  }
  if(!endurance&&trace.ticks===MAX_TICKS&&!gameEnded)endGame(false,true);
  }
- window.ElfArcadeSound?.musicUpdate({active:started&&!paused&&!gameEnded});draw();if(!gameEnded)raf=requestAnimationFrame(loop);
+ if(now-checkpointAt>=500){checkpointAt=now;publishCheckpoint();}
+ window.ElfArcadeSound?.musicUpdate({active:started&&!paused&&!gameEnded&&!restoring});draw();if(!gameEnded)raf=requestAnimationFrame(loop);
 }
 
 canvas.addEventListener('pointerdown',handleCanvasPointer);
@@ -1168,7 +1183,7 @@ towerChoices.forEach(b=>{
 });
 upgradeButton.addEventListener('click',upgradeSelected);
 sellButton.addEventListener('click',sellSelected);
-playButton.addEventListener('click',startGame);
+playButton.addEventListener('click',()=>startGame());
 againButton.addEventListener('click',startGame);
 pauseButton.addEventListener('click',openPause);
 closePause.addEventListener('click',closePauseSheet);
@@ -1190,13 +1205,14 @@ window.addEventListener('message',event=>{
 });
 closeHow.addEventListener('click',closeHowSheet);
 closeHowButton.addEventListener('click',closeHowSheet);
-document.addEventListener('visibilitychange',()=>{
-  if(document.hidden&&!gameEnded&&!startOverlay.classList.contains('show'))openPause();
-});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){publishCheckpoint();if(!gameEnded&&!startOverlay.classList.contains('show'))openPause();}});
+window.addEventListener('pagehide',publishCheckpoint);
+window.addEventListener('message',e=>{if(e.source!==parent||e.data?.game!==checkpointGame)return;const d=e.data;if(d.type==='elf-arcade-resume-checkpoint'&&!started)void startGame(d.checkpoint);if(d.type==='elf-arcade-checkpoint-flush'){publishCheckpoint();parent.postMessage({type:'elf-arcade-checkpoint-ack',game:checkpointGame,token:d.token},'*');}});
 
 loadAssets();
 updateUI();
 draw();
+if(savedResume){const saved=savedResume;savedResume=null;void startGame(saved);}
 if(window.ElfDemo)window.ElfDemo.run(async d=>{
  await d.click("#playButton");await d.wait(200);
  const btn=type=>document.querySelector('[data-tower="'+type+'"]');
