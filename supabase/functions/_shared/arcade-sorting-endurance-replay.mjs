@@ -5,7 +5,7 @@ export {SortingShift,BINS};
 export const VERSION='sorting-shift-replay-v2',HZ=60,MAX_TICKS=432000;
 export const CONTROL_ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 const integer=(v,l,h)=>Number.isSafeInteger(v)&&v>=l&&v<=h;
-export function verifySortingReplay(seed,trace,elapsed){
+export function verifySortingReplay(seed,trace,elapsed,allowPartial=false){
  if(!integer(seed,0,0xffffffff)||!trace||typeof trace!=='object'||Array.isArray(trace)||Object.keys(trace).sort().join(',')!=='controls,ticks')throw Error('Invalid replay shape');
  const {ticks,controls}=trace;if(!integer(ticks,1,MAX_TICKS)||typeof controls!=='string'||controls.length!==ticks*2||!Number.isFinite(elapsed)||ticks*1000/HZ>elapsed+250)throw Error('Invalid replay timing');
  const game=new SortingShift(Math.random,{event:true,seed});game.start();let held=null,heldAt=-1,rewardTicks=0;
@@ -18,6 +18,6 @@ export function verifySortingReplay(seed,trace,elapsed){
   if(game.status==='playing')game.step(1/HZ);if(first||second||game.sorted>prior)rewardTicks++;
   if(game.status!=='playing'&&t!==ticks-1)throw Error('Replay continued after terminal shift');
  }
- const terminal=game.status==='failed';if(!terminal&&ticks!==MAX_TICKS||!integer(game.score,0,6700000))throw Error('Incomplete sorting replay');
- return {version:VERSION,ticks,score:game.score,objective:game.sorted,rewardTicks,eligible:game.sorted>=6&&game.score>=600,terminal:terminal?'failed':'ranked-cap'};
+ const terminal=game.status==='failed';if(!allowPartial&&!terminal&&ticks!==MAX_TICKS||!integer(game.score,0,6700000))throw Error('Incomplete sorting replay');
+ return {version:VERSION,ticks,score:game.score,objective:game.sorted,rewardTicks,eligible:game.sorted>=6&&game.score>=600,terminal:terminal?'failed':allowPartial?'cashout':'ranked-cap'};
 }

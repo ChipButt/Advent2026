@@ -18,7 +18,7 @@ export function decodeDashControls(c){
  if(!n)return [];if(n<=6)return [COMMANDS[n-1]];
  const q=n-7,i=Math.floor(q/5),j=q%5;return [COMMANDS[i],COMMANDS[j>=i?j+1:j]];
 }
-export function verifyDashEnduranceReplay(seed,trace,elapsed){
+export function verifyDashEnduranceReplay(seed,trace,elapsed,allowPartial=false){
  if(!int(seed,0,0xffffffff)||!trace||typeof trace!=='object'||Array.isArray(trace)||Object.keys(trace).sort().join(',')!=='controls,ticks')throw Error('Invalid replay shape');
  const {ticks,controls}=trace;
  if(!int(ticks,1,MAX_TICKS)||typeof controls!=='string'||controls.length!==ticks||!Number.isFinite(elapsed)||elapsed<0||ticks*1000/HZ>elapsed+250)throw Error('Invalid replay timing or limits');
@@ -36,8 +36,8 @@ export function verifyDashEnduranceReplay(seed,trace,elapsed){
   // 60Hz authoritative simulation uses the identical original engine.
   advance(run,1/HZ);
  }
- if(run.status!=='over'&&ticks!==MAX_TICKS)throw Error('Incomplete dash replay');
+ if(!allowPartial&&run.status!=='over'&&ticks!==MAX_TICKS)throw Error('Incomplete dash replay');
  const distance=Math.floor(run.distance),score=run.score;
  if(!int(score,0,2000000)||!int(distance,0,309600)||!int(run.gifts,0,30003))throw Error('Invalid computed dash score');
- return {version:VERSION,ticks,score,distance,gifts:run.gifts,objective:distance,rewardTicks:activity.ticks,eligible:meaningful>0&&ticks>=600&&score>=500,terminal:run.status==='over'?'crash':'ranked-cap'};
+ return {version:VERSION,ticks,score,distance,gifts:run.gifts,objective:distance,rewardTicks:activity.ticks,eligible:meaningful>0&&ticks>=600&&score>=500,terminal:run.status==='over'?'crash':allowPartial?'cashout':'ranked-cap'};
 }

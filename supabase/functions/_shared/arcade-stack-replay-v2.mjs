@@ -8,7 +8,7 @@ export const RULES='endurance-v2',PREFIX_RULES='endurance-prefix-v3',VERSION='st
 export const ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 const integer=(x,lo,hi)=>Number.isSafeInteger(x)&&x>=lo&&x<=hi;
 export function seeded(seed){let n=seed>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;}}
-export function verifyStackEndurance(seed,trace,elapsed,rules=RULES){
+export function verifyStackEndurance(seed,trace,elapsed,rules=RULES,allowPartial=false){
  if(rules!==RULES&&rules!==PREFIX_RULES)throw Error('Invalid rules');
  if(!integer(seed,0,0xffffffff)||!trace||typeof trace!=='object'||Array.isArray(trace)||Object.keys(trace).sort().join(',')!=='controls,ticks')throw Error('Invalid endurance replay shape');
  const {ticks,controls}=trace;
@@ -25,8 +25,8 @@ export function verifyStackEndurance(seed,trace,elapsed,rules=RULES){
   if(game.drainEvents().some(e=>e.type==='push')){pushes++;activity.mark(t);}
  }
  const terminal=game.status==='over'&&['out-of-hearts','stack-overflow'].includes(game.terminalReason);
- if(!terminal&&(rules!==PREFIX_RULES||ticks!==MAX_PROOF_TICKS||game.status!=='playing'))throw Error('Run was not complete');
+ if(!allowPartial&&!terminal&&(rules!==PREFIX_RULES||ticks!==MAX_PROOF_TICKS||game.status!=='playing'))throw Error('Run was not complete');
  if(!integer(game.score,0,MAX_SCORE)||!integer(game.lines,0,1200))throw Error('Invalid verified score');
  const rewardTicks=pushes?activity.ticks:0;
- return {version:VERSION,rules,ticks,score:game.score,objective:game.lines,level:game.level,pushes,eligible:game.lines>=1&&game.score>=10&&pushes>0&&rewardTicks>0,terminal:terminal?game.terminalReason:'ranked-cap',rewardTicks};
+ return {version:VERSION,rules,ticks,score:game.score,objective:game.lines,level:game.level,pushes,eligible:game.lines>=1&&game.score>=10&&pushes>0&&rewardTicks>0,terminal:terminal?game.terminalReason:allowPartial?'cashout':'ranked-cap',rewardTicks};
 }

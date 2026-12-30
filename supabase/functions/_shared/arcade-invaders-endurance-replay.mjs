@@ -5,7 +5,7 @@ export {createInvaders};
 export const VERSION='invaders-replay-v2',MAX_TICKS=432000;
 export const CONTROL_ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 const integer=(v,l,h)=>Number.isSafeInteger(v)&&v>=l&&v<=h;
-export function verifyInvadersReplay(seed,trace,elapsed){
+export function verifyInvadersReplay(seed,trace,elapsed,allowPartial=false){
  if(!integer(seed,0,0xffffffff)||!trace||typeof trace!=='object'||Array.isArray(trace)||Object.keys(trace).sort().join(',')!=='controls,ticks')throw Error('Invalid replay shape');
  const {ticks,controls}=trace;if(!integer(ticks,1,MAX_TICKS)||typeof controls!=='string'||controls.length!==ticks*2||!Number.isFinite(elapsed)||ticks*1000/60>elapsed+250)throw Error('Invalid replay timing or limits');
  const g=createInvaders(seed);let rewardTicks=0;
@@ -17,6 +17,6 @@ export function verifyInvadersReplay(seed,trace,elapsed){
   if(x||bits||g.state.objective>prior)rewardTicks++;
  }
  const {game,objective}=g.state,terminal=game.state==='over';
- if(!terminal&&ticks!==MAX_TICKS||!integer(game.score,0,7200000))throw Error('Incomplete invaders replay');
- return {version:VERSION,ticks,score:game.score,objective,rewardTicks,eligible:game.score>=100&&objective>=5,terminal:terminal?game.state:'ranked-cap'};
+ if(!allowPartial&&!terminal&&ticks!==MAX_TICKS||!integer(game.score,0,7200000))throw Error('Incomplete invaders replay');
+ return {version:VERSION,ticks,score:game.score,objective,rewardTicks,eligible:game.score>=100&&objective>=5,terminal:terminal?game.state:allowPartial?'cashout':'ranked-cap'};
 }

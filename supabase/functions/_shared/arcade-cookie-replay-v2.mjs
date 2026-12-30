@@ -12,9 +12,9 @@ function unpackOutcome(value){
  if(Object.keys(value).sort().join(',')!=='bake,frost,oven,serve,shape,sprinkles,sweets')throw Error('Invalid packed order');
  return {...value,frost:unpack(value.frost,5,MAX_FROST_MARKS,['red','green','blue','white']),sprinkles:unpack(value.sprinkles,4,MAX_SPRINKLE_MARKS),sweets:unpack(value.sweets,5,MAX_SWEETS,['chocolate','gummy','stars'])};
 }
-export function verifyCookieEndurance(seed,trace,elapsed,rules=RULES){
+export function verifyCookieEndurance(seed,trace,elapsed,rules=RULES,allowPartial=false){
  if(rules!==RULES&&rules!==PREFIX_RULES)throw Error('Invalid cookie rules');
- if(!integer(seed,0,0xffffffff)||!trace||typeof trace!=='object'||Array.isArray(trace)||Object.keys(trace).sort().join(',')!=='orders,ticks'||!integer(trace.ticks,1,MAX_PROOF_MS)||!Array.isArray(trace.orders)||trace.orders.length<(rules===PREFIX_RULES?1:3)||trace.orders.length>MAX_ORDERS||JSON.stringify(trace).length>MAX_PROOF_BYTES)throw Error('Invalid cookie endurance replay');
+ if(!integer(seed,0,0xffffffff)||!trace||typeof trace!=='object'||Array.isArray(trace)||Object.keys(trace).sort().join(',')!=='orders,ticks'||!integer(trace.ticks,1,MAX_PROOF_MS)||!Array.isArray(trace.orders)||trace.orders.length<(allowPartial?0:rules===PREFIX_RULES?1:3)||trace.orders.length>MAX_ORDERS||JSON.stringify(trace).length>MAX_PROOF_BYTES)throw Error('Invalid cookie endurance replay');
  if(!Number.isFinite(elapsed)||elapsed+250<trace.ticks)throw Error('Replay runs ahead of server time');
  const nextOrder=createOrderStream(seed);
  let openedMs=0,hearts=3,successful=0,score=0,rewardTicks=0,endedMs=0;
@@ -29,7 +29,10 @@ export function verifyCookieEndurance(seed,trace,elapsed,rules=RULES){
  const proofBytes=JSON.stringify(trace).length;
  let terminal='out-of-hearts',prefixReason=null;
  if(hearts===0){if(endedMs!==trace.ticks)throw Error('Cookie replay is not complete');}
- else{
+ else if(allowPartial){
+  if(trace.ticks>=openedMs+patienceMs(levelForSuccess(successful)))throw Error('Missing expired order');
+  terminal='cashout';
+ }else{
   if(rules!==PREFIX_RULES)throw Error('Cookie replay is not complete');
   terminal='ranked-cap';
   if(trace.ticks===MAX_PROOF_MS&&endedMs<=trace.ticks&&trace.ticks<openedMs+patienceMs(levelForSuccess(successful)))prefixReason='time';

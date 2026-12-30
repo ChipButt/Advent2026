@@ -9,7 +9,7 @@ export function encodeVillageControls(x,z,heading,sprint,jump,interact){
  const n=(x+127)*4194304+(z+127)*16384+(heading/32)*8+(sprint?1:0)+(jump?2:0)+(interact?4:0);
  return CONTROL_ALPHABET[(n>>>24)&63]+CONTROL_ALPHABET[(n>>>18)&63]+CONTROL_ALPHABET[(n>>>12)&63]+CONTROL_ALPHABET[(n>>>6)&63]+CONTROL_ALPHABET[n&63];
 }
-export function verifyVillageEnduranceReplay(seed,trace,elapsed){
+export function verifyVillageEnduranceReplay(seed,trace,elapsed,allowPartial=false){
  if(!int(seed,0,0xffffffff)||!trace||typeof trace!=='object'||Array.isArray(trace)||Object.keys(trace).sort().join(',')!=='controls,ticks')throw Error('Invalid replay shape');
  const {ticks,controls}=trace;
  if(!int(ticks,1,MAX_TICKS)||typeof controls!=='string'||controls.length!==ticks*5||!Number.isFinite(elapsed)||elapsed<0||ticks*1000/HZ>elapsed+250)throw Error('Invalid replay timing or limits');
@@ -25,7 +25,7 @@ export function verifyVillageEnduranceReplay(seed,trace,elapsed){
   run.step(x,z,heading,sprint,jump,interact);
   if(Math.hypot(p.x-px,p.y-py,p.z-pz)>.001||run.state.totalDepot+run.state.totalHouses!==objective||run.state.totalGifts!==gifts)reward.mark(t);
  }
- if(!run.terminal&&ticks!==MAX_TICKS)throw Error('Incomplete village replay');
+ if(!allowPartial&&!run.terminal&&ticks!==MAX_TICKS)throw Error('Incomplete village replay');
  const result=run.result();
  if(!int(result.score,0,5000000)||!int(result.objective,0,MAX_TICKS)||!int(result.stages,0,MAX_TICKS/12)||!int(result.gifts,0,MAX_TICKS)||!int(result.lives,0,3)||result.delivered<result.stages*12||result.delivered>=result.stages*12+12||result.houses>7*(result.stages+1))throw Error('Invalid computed village result');
  return {version:VERSION,rewardTicks:reward.ticks,...result};

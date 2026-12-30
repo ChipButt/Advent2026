@@ -674,7 +674,7 @@ function updateHud(){}
 resetWorld();running=true;
 return {step(t,steer){input.left=input.right=false;input.analog=steer/1000;for(let i=0;i<2&&running;i++){update(STEP);viewScroll+=(scroll-viewScroll)*(1-Math.exp(-STEP*30));}},get state(){return{gameOver,crashing,score:score(),gates,metres:metres(),player,scroll,speed,obstacles,courseGates,lifts,monster,boundsAtWorld,nearMisses};}};
 }
-export function verifySkiReplay(seed,trace,elapsed){
+export function verifySkiReplay(seed,trace,elapsed,allowPartial=false){
  if(!int(seed,0,0xffffffff)||!trace||typeof trace!=='object'||Array.isArray(trace)||Object.keys(trace).sort().join(',')!=='controls,ticks')throw Error('Invalid replay shape');
  const {ticks,controls}=trace;if(!int(ticks,1,MAX_TICKS)||typeof controls!=='string'||controls.length!==ticks*2||!Number.isFinite(elapsed)||ticks*1000/60>elapsed+250)throw Error('Invalid replay timing or limits');
  const g=createSki(seed);let rewardTicks=0;
@@ -688,6 +688,6 @@ export function verifySkiReplay(seed,trace,elapsed){
   if(!g.state.crashing&&Math.abs(steer)>=150)rewardTicks++;
   g.step(t,steer);
  }
- const s=g.state;if((!s.gameOver&&ticks!==MAX_TICKS)||!int(s.score,0,1000000))throw Error('Incomplete ski replay');
- return {version:VERSION,ticks,score:s.score,metres:s.metres,gates:s.gates,objective:s.gates,rewardTicks,eligible:s.gates>=2&&s.score>=75&&rewardTicks>=30,terminal:s.gameOver?'wipeout':'ranked-cap'};
+ const s=g.state;if((!allowPartial&&!s.gameOver&&ticks!==MAX_TICKS)||!int(s.score,0,1000000))throw Error('Incomplete ski replay');
+ return {version:VERSION,ticks,score:s.score,metres:s.metres,gates:s.gates,objective:s.gates,rewardTicks,eligible:s.gates>=2&&s.score>=75&&rewardTicks>=30,terminal:s.gameOver?'wipeout':allowPartial?'cashout':'ranked-cap'};
 }
