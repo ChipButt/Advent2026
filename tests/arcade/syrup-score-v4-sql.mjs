@@ -84,6 +84,7 @@ console.log('PASS legacy v2 receipt, identical seed, paid undo costs moves and p
 
 const historical=await row(x.attempt_id);
 const oldActive=await start(B,'christmas-potion-sort');assert.equal(oldActive.challenge.version,'potion-sort-endurance-v3');const oldActiveRow=await row(oldActive.attempt_id);
+await db.exec(fs.readFileSync('supabase/migrations/20261230000900_elfington_arcade_durable_runs.sql','utf8'));
 await db.exec(fs.readFileSync('supabase/migrations/20261230001000_elfington_syrup_score_v4.sql','utf8'));
 assert.deepEqual(await row(x.attempt_id),historical,'old final attempt unchanged');assert.deepEqual(await row(oldActive.attempt_id),oldActiveRow,'old active attempt unchanged');
 const E4=await import('../../supabase/functions/_shared/arcade-syrup-endurance-engine-v4.mjs');
@@ -103,4 +104,18 @@ await boardage(worstRun.attempt_id,100);const worstAck=await send(worstRun.attem
 await db.query("update elf_arcade_private.attempts set expires_at=clock_timestamp()-interval '1 second' where id=$1",[worstRun.attempt_id]);await actor(A);const worstEnd=await one('select public.elf_arcade_resume($1)',[worstRun.attempt_id]);assert.equal(worstEnd.result.score,10);assert.equal(worstEnd.result.tickets_awarded,1);assert.equal(await wallet(A),cash4+Math.floor(total/10)+1);
 console.log('PASS V4 worst 12-move board earns 1 ticket on expiry, zero duplicate payout');
 console.log('PASS V4 immutable v3 active/finished; 26 real boards, >=10 pts each and monotonic effort baseline, duplicate safe, exact cash-out',JSON.stringify({total,tickets:end4.result.tickets_awarded,cleared:end4.result.cleared_boards}));
+
+const run=await start(A,'christmas-potion-sort');currentActor=A;
+const lease=randomUUID(),openRun=l=>one('select public.elf_arcade_run_open($1,$2)',[run.attempt_id,l]);
+await openRun(lease);const balance=await wallet(A);const proof={board:1,pours:syrupBoardProof(run.challenge.seed,1)};const verified=E4.verifySyrupBoard(run.challenge.seed,1,proof);
+await db.query("update elf_arcade_private.run_segments set started_at=clock_timestamp()-interval '100 seconds',touched_at=clock_timestamp() where attempt_id=$1",[run.attempt_id]);await boardage(run.attempt_id,100);
+const receipt1=await send(run.attempt_id,proof);assert.equal(receipt1.status,200,JSON.stringify(receipt1));assert.equal(receipt1.data.state.score,verified.points);assert.equal(receipt1.data.state.next_board,2);
+const partial={version:1,seed:run.challenge.seed,board:2,pours:[syrupBoardProof(run.challenge.seed,2)[0]],selection:null,labels:true};
+const saveRun=(lease,rev,cp,park,end)=>one('select public.elf_arcade_run_save($1,$2,$3,$4,$5::jsonb,$6,$7)',[run.attempt_id,lease,rev,randomUUID(),JSON.stringify(cp),park,end]);
+let cp=await saveRun(lease,0,partial,true,false);assert.equal(cp.status,'active');assert.deepEqual(cp.checkpoint,partial);
+const resumed=await one('select public.elf_arcade_resume($1)',[run.attempt_id]);assert.equal(resumed.status,'active');assert.equal(resumed.state.next_board,2);assert.equal(resumed.state.score,verified.points);
+const newLease=randomUUID();cp=await openRun(newLease);assert.deepEqual(cp.checkpoint,partial);assert.equal(cp.revision,1);await saveRun(newLease,1,partial,true,true);
+const end=await one('select public.elf_arcade_abandon($1)',[run.attempt_id]);assert.equal(end.result.score,verified.points);assert.equal(end.result.tickets_awarded,Math.floor(verified.points/10));assert.equal(end.result.cleared_boards,1);
+const again=await one('select public.elf_arcade_abandon($1)',[run.attempt_id]);assert.equal((await one('select public.elf_arcade_saved_run()')).result.score,verified.points);assert.equal(await wallet(A),balance+Math.floor(verified.points/10));
+console.log('PASS integrated V4 first cleared board, exact partial next board+symbols checkpoint, resume stays active, explicit cashout awards verified board exactly once',JSON.stringify({points:verified.points,tickets:end.result.tickets_awarded}));
 await db.close();
