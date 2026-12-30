@@ -166,3 +166,9 @@ html[data-ea-word-salad] .word:not(.found) .wordText{line-height:1}
 html[data-ea-word-salad] .trace{overflow:hidden}
 html[data-ea-word-salad] .trace #trace{stroke:#2c8952;stroke-width:15;stroke-linecap:round;stroke-linejoin:round;opacity:.84;fill:none}
 html[data-ea-word-salad] .trace #traceTail{display:none}
+/* Fixed existing progress row: make progress and score legible on compact
+   screens without changing board height or the word pills. */
+@media(max-width:340px){
+ html[data-ea-word-salad] .progressRow{font-size:11px!important;line-height:12px!important}
+ html[data-ea-word-salad] .progressRow>span#score{font-size:13px!important;line-height:13px!important}
+}
