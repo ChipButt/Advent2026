@@ -1303,3 +1303,14 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
  #arcadeGameDialog[data-ea-game="star-battle"] #arcadeControlsGuide .arcade-controls-guide-actions{gap:6px;margin-top:7px}
  #arcadeGameDialog[data-ea-game="star-battle"] #arcadeControlsGuide .arcade-controls-guide-actions button{min-height:38px;padding:7px 12px;font-size:12px}
 }
+/* Arrow Escape: scoped guide layout; no other cabinet styling changes. */
+.arrow-guide{display:grid;justify-items:center;align-content:center;gap:7px;width:100%;min-height:0}
+.arrow-guide-art{display:block;width:min(100%,196px);height:auto;aspect-ratio:7/4;object-fit:contain;image-rendering:auto}
+.arrow-guide h3{margin:0!important}.arrow-guide p{max-width:470px}
+@media(max-height:650px),(max-width:350px){.arrow-guide{gap:4px}.arrow-guide-art{width:min(100%,126px);height:auto}}
+@media(min-width:800px){.arrow-guide-art{width:min(100%,245px);height:auto}}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arrow-guide p{text-align:center!important}
+/* Arrow Escape's cabinet presentation uses the same approved bitmap font all the way to its receipt. */
+#arcadeGameDialog[data-ea-game="santas-arrow-escape"][data-zone="machines"] :is(.arcade-game-head,.arcade-game-head *,.arcade-result-card,.arcade-result-card *,#arcadeControlsGuide,#arcadeControlsGuide *){font-family:"Elfington Pixel",ui-monospace,monospace!important;font-weight:400!important}
+#arcadeGameDialog[data-ea-game="santas-arrow-escape"][data-zone="machines"] .arcade-result-card .arcade-action{font-size:14px!important}
+#arcadeGameDialog[data-ea-game="santas-arrow-escape"][data-zone="machines"] .arcade-result-card p{font-size:12px!important}
