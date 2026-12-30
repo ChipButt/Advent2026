@@ -49,6 +49,19 @@ const COLORS=[
 const audio=createElfAudio(["select","pour-water.wav","error","counter-bell","bell","sweet"]);
 let seed=0,board=null,total=0,trace=[],selection=null,busy=false,waiting=false,paused=false,ended=false,labels=false,booted=false,noticeTimer=0,transitionTimer=0;
 const embedded=window.parent!==window;
+// Cosmetic-only effect: a seal is derived from the real solved bottle state.
+// Keep effect ages across re-renders so rapid tapping cannot restart the burst.
+const sealEffects=new Map(),SEAL_MS=760;
+const corkSvg='<svg viewBox="0 0 12 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="#40281e" d="M1 0h10v1h1v4h-2v2H2V5H0V1h1z"/><path fill="#d59a55" d="M1 1h10v3H9v2H3V4H1z"/><path fill="#ffe0a0" d="M2 1h8v1H2z"/><path fill="#a46032" d="M9 2h2v2H9v2H7V4h2z"/><path fill="#bd7e42" d="M3 3h2v1H3zm3-1h1v1H6z"/></svg>';
+const sparkleSvg='<svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="#f6be49" d="M4 0h1v3h1v1h3v1H6v1H5v3H4V6H3V5H0V4h3V3h1z"/><path fill="#fff8d4" d="M4 2h1v2h2v1H5v2H4V5H2V4h2z"/></svg>';
+function sealMarkup(isFilled,index){
+ if(!isFilled){sealEffects.delete(index);return '';}
+ const born=sealEffects.get(index),age=born===undefined?SEAL_MS:Math.max(0,performance.now()-born),active=age<SEAL_MS;
+ if(!active)sealEffects.delete(index);
+ const style=active?' style="--seal-age:-'+Math.round(age)+'ms"':'';
+ const sparkles=active?'<span class="seal-sparkles" aria-hidden="true">'+Array.from({length:8},(_,i)=>'<i class="seal-star seal-star-'+i+'">'+sparkleSvg+'</i>').join('')+'</span>':'';
+ return '<span aria-hidden="true" class="bottle-seal'+(active?' sealing':'')+'"'+style+'><span class="seal-cork">'+corkSvg+'</span>'+sparkles+'</span>';
+}
 const ready=()=>!paused&&!busy&&!waiting&&!ended&&!!board;
 const filled=b=>b.length===4&&b.every(c=>c===b[0]);
 function sound(n,opts={}){if(window.ElfArcadeSound?.enabled('sfx')!==false&&!paused)audio.play(n,opts);}
@@ -64,7 +77,7 @@ function render(){
  $("level").textContent=String(board.board).padStart(2,"0");$("score").textContent=String(total);$("pours").textContent=String(board.allowance-board.moves).padStart(2,"0");$("pours").parentElement.classList.toggle("danger",board.allowance-board.moves<=3);$("filled").textContent=board.bottles.filter(filled).length+"/"+board.colours;
  $("symbols").disabled=busy||waiting||ended;$("undo").hidden=engine!==paidRules;$("undo").disabled=busy||waiting||ended||!canUndo(board);$("undoHint").hidden=!(engine===paidRules&&canUndo(board)&&!engine.syrupHasPour(board.bottles));$("controls").dataset.legacy=String(engine!==paidRules);$("symbols").setAttribute("aria-pressed",String(labels));
  const oldFocus=document.activeElement?.dataset?.index;
- rack.innerHTML=board.bottles.map((b,i)=>{const top=b.length?COLORS[b.at(-1)].name:"empty",legal=selection!==null&&engine.syrupCanPour(board.bottles,selection,i),s=b.length?b.map(v=>COLORS[v].name).join(", "):"empty";return '<button class="bottle'+(selection===i?' selected':'')+(legal?' target':'')+(filled(b)?' sealed':'')+'" data-index="'+i+'" data-ea-direct-object="true" type="button" aria-label="Bottle '+(i+1)+': '+s+' (top '+top+')" aria-pressed="'+(selection===i)+'"><canvas aria-hidden="true"></canvas></button>'}).join("");
+ rack.innerHTML=board.bottles.map((b,i)=>{const top=b.length?COLORS[b.at(-1)].name:"empty",legal=selection!==null&&engine.syrupCanPour(board.bottles,selection,i),s=b.length?b.map(v=>COLORS[v].name).join(", "):"empty";return '<button class="bottle'+(selection===i?' selected':'')+(legal?' target':'')+(filled(b)?' sealed':'')+'" data-index="'+i+'" data-ea-direct-object="true" type="button" aria-label="Bottle '+(i+1)+': '+s+' (top '+top+')" aria-pressed="'+(selection===i)+'"><canvas aria-hidden="true"></canvas>'+sealMarkup(filled(b),i)+'</button>'}).join("");
  // Correct dimensions come from actual fitted CSS canvas; no stretched bitmap.
  Array.from(rack.children).forEach((el,i)=>{
    const row=Math.floor(i/cols),count=Math.min(cols,n-row*cols),offset=cols-count;
@@ -87,7 +100,7 @@ document.fonts.ready.then(()=>{if(board&&!busy)render();else positionShelves();}
 function announce(message){$("announce").textContent=message;}
 function banner(message,ms=600){clearTimeout(noticeTimer);$("stageBanner").textContent=message;$("stageBanner").hidden=false;noticeTimer=setTimeout(()=>$("stageBanner").hidden=true,ms);}
 function startBoard(index){
- board=engine.makeSyrupBoard(seed,index);trace=[];selection=null;waiting=busy=ended=false;$("overlay").hidden=true;$("stageBanner").hidden=true;render();announce("Level "+index+", "+board.colours+" syrup colours, "+board.allowance+" pours.");
+ board=engine.makeSyrupBoard(seed,index);sealEffects.clear();trace=[];selection=null;waiting=busy=ended=false;$("overlay").hidden=true;$("stageBanner").hidden=true;render();announce("Level "+index+", "+board.colours+" syrup colours, "+board.allowance+" pours.");
 }
 function sendProof(){
  if(!board?.terminal||!waiting)return;
@@ -114,7 +127,7 @@ function applyAnimation(result,from,to,action){
  const source=$("bottles").querySelector('[data-index="'+from+'"]'),destination=$("bottles").querySelector('[data-index="'+to+'"]'),prior=board.bottles,completed=action.length===2&&filled(result.bottles[to])&&!filled(prior[to]);
  selection=null;busy=true;$("symbols").disabled=true;$("undo").disabled=true;$("undoHint").hidden=true;
  animatedPour({scene:$("scene"),overlay:$("pourCanvas"),source,target:destination,fromLayers:prior[from],toLayers:prior[to],moved:result.moved,color:result.color,colors:COLORS,labels,onFlow:()=>sound("pour-water.wav",{volume:.30,duration:.68,offset:.7}),onFinish:()=>{
-   board=result;trace.push(action);busy=false;render();
+   board=result;trace.push(action);busy=false;if(completed)sealEffects.set(to,performance.now());render();
    if(action.length===1)announce("Last pour reversed. One pour used.");
    if(completed)sound("bell",{volume:.11,duration:.24});
    if(board.terminal){waiting=true;if(board.terminal==="cleared")sound("counter-bell",{volume:.14,duration:.46});else sound("error",{volume:.18,duration:.45});sendProof();}

@@ -34,7 +34,7 @@ jobs:
       - if: matrix.view == 'small'
         run: ARCADE_AUDIT_VIEW=small ARCADE_SMALL_HEIGHT=700 ARCADE_NO_CAPTURE=1 node tests/arcade/arcade-common-start-audit.mjs
       - if: matrix.view == 'phone'
-        run: node tests/arcade/syrup-retro-layout.mjs
+        run: node tests/arcade/syrup-retro-layout.mjs && node tests/arcade/syrup-seal-native.mjs
       - if: matrix.view == 'phone'
         run: node tests/arcade/ranked-block-progression.mjs && node tests/arcade/block-stage-proof.mjs
       - if: matrix.view == 'phone'
