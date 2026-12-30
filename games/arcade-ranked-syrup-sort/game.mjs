@@ -47,6 +47,7 @@ const COLORS=[
 {id:"lime",name:"Lime green",symbol:"L",light:"#e0ff93",color:"#a5e33b",dark:"#518833"}
 ];
 const audio=createElfAudio(["select","pour-water.wav","error","counter-bell","bell","sweet"]);
+let pendingPour=null;
 let seed=0,board=null,total=0,trace=[],selection=null,busy=false,waiting=false,paused=false,ended=false,labels=false,booted=false,noticeTimer=0,transitionTimer=0;
 const embedded=window.parent!==window;
 // Cosmetic-only effect: a seal is derived from the real solved bottle state.
@@ -105,8 +106,27 @@ function positionShelves(){
 document.fonts.ready.then(()=>{if(board&&!busy)render();else positionShelves();});
 function announce(message){$("announce").textContent=message;}
 function banner(message,ms=600){clearTimeout(noticeTimer);$("stageBanner").textContent=message;$("stageBanner").hidden=false;noticeTimer=setTimeout(()=>$("stageBanner").hidden=true,ms);}
+// This stores inputs, not a client-computed board or reward. Rebuild with the
+// same seeded rules and authoritative next_board on every re-entry.
+const checkpointGame="christmas-potion-sort";
+function checkpointState(){
+ if(!embedded||!board||ended)return null;
+ return {version:1,seed,board:board.board,pours:[...trace.map(p=>p.slice()),...(pendingPour?[pendingPour.slice()]:[])],selection:pendingPour?null:selection,labels};
+}
+function publishCheckpoint(){const checkpoint=checkpointState();if(checkpoint&&booted)parent.postMessage({type:"elf-arcade-run-checkpoint",game:checkpointGame,checkpoint},"*");}
+function restoreBoard(saved){
+ if(!saved||saved.version!==1||saved.seed!==seed||saved.board!==board.board||!Array.isArray(saved.pours)||saved.pours.length>board.allowance||saved.pours.length>50)return false;
+ let next=engine.makeSyrupBoard(seed,board.board),accepted=[];
+ for(const p of saved.pours){
+  if(!Array.isArray(p))return false;
+  const result=p.length===1&&p[0]==="undo"&&engine===paidRules?paidRules.syrupUndo(next):p.length===2?engine.syrupPour(next,p[0],p[1]):null;
+  if(!result)return false;next=result;accepted.push(p.slice());
+ }
+ board=next;trace=accepted;labels=saved.labels===true;selection=!next.terminal&&Number.isInteger(saved.selection)&&saved.selection>=0&&saved.selection<next.bottles.length&&next.bottles[saved.selection].length?saved.selection:null;
+ waiting=!!next.terminal;render();return true;
+}
 function startBoard(index){
- board=engine.makeSyrupBoard(seed,index);sealEffects.clear();trace=[];selection=null;waiting=busy=ended=false;$("overlay").hidden=true;$("stageBanner").hidden=true;render();announce("Level "+index+", "+board.colours+" syrup colours, "+board.allowance+" pours.");
+ board=engine.makeSyrupBoard(seed,index);sealEffects.clear();trace=[];pendingPour=null;selection=null;waiting=busy=ended=false;$("overlay").hidden=true;$("stageBanner").hidden=true;render();announce("Level "+index+", "+board.colours+" syrup colours, "+board.allowance+" pours.");publishCheckpoint();
 }
 function sendProof(){
  if(!board?.terminal||!waiting)return;
@@ -122,18 +142,18 @@ function advance(next,points){
 }
 function choose(index){
  if(!ready()||!Number.isInteger(index)||index<0||index>=board.bottles.length)return;
- if(selection===null){if(!board.bottles[index].length){sound("error",{volume:.16,duration:.18});announce("Select a bottle containing syrup.");return;}selection=index;sound("select",{volume:.16,duration:.18});render();return;}
- if(selection===index){selection=null;render();return;}
+ if(selection===null){if(!board.bottles[index].length){sound("error",{volume:.16,duration:.18});announce("Select a bottle containing syrup.");return;}selection=index;sound("select",{volume:.16,duration:.18});render();publishCheckpoint();return;}
+ if(selection===index){selection=null;render();publishCheckpoint();return;}
  const from=selection,result=engine.syrupPour(board,from,index);
- if(!result){if(board.bottles[index].length){selection=index;sound("select",{volume:.12,duration:.18});render();}else sound("error",{volume:.16,duration:.18});announce("Only pour into an empty bottle or matching colour with room.");return;}
+ if(!result){if(board.bottles[index].length){selection=index;sound("select",{volume:.12,duration:.18});render();publishCheckpoint();}else sound("error",{volume:.16,duration:.18});announce("Only pour into an empty bottle or matching colour with room.");return;}
 
  applyAnimation(result,from,index,[from,index]);
 }
 function applyAnimation(result,from,to,action){
  const source=$("bottles").querySelector('[data-index="'+from+'"]'),destination=$("bottles").querySelector('[data-index="'+to+'"]'),prior=board.bottles,completed=action.length===2&&filled(result.bottles[to])&&!filled(prior[to]);
- selection=null;busy=true;$("symbols").disabled=true;$("undo").disabled=true;$("undoHint").hidden=true;
+ selection=null;pendingPour=action.slice();busy=true;publishCheckpoint();$("symbols").disabled=true;$("undo").disabled=true;$("undoHint").hidden=true;
  animatedPour({scene:$("scene"),overlay:$("pourCanvas"),source,target:destination,fromLayers:prior[from],toLayers:prior[to],moved:result.moved,color:result.color,colors:COLORS,labels,completedTarget:completed,onFlowComplete:()=>{if(completed){sealEffects.set(to,performance.now());destination.classList.add("sealed");destination.insertAdjacentHTML("beforeend",sealMarkup(true,to));}},onFlow:()=>sound("pour-water.wav",{volume:.30,duration:.68,offset:.7}),onFinish:()=>{
-   board=result;trace.push(action);busy=false;if(completed&&!sealEffects.has(to))sealEffects.set(to,performance.now());render();
+   board=result;trace.push(action);pendingPour=null;busy=false;publishCheckpoint();if(completed&&!sealEffects.has(to))sealEffects.set(to,performance.now());render();
    if(action.length===1)announce("Last pour reversed. One pour used.");
    if(completed)sound("bell",{volume:.11,duration:.24});
    if(board.terminal){waiting=true;if(board.terminal==="cleared")sound("counter-bell",{volume:.14,duration:.46});else sound("error",{volume:.18,duration:.45});sendProof();}
@@ -148,16 +168,18 @@ function undo(){
 $("undo").addEventListener("click",undo);
 
 $("bottles").addEventListener("click",e=>{const el=e.target.closest("[data-index]");if(el)choose(Number(el.dataset.index));});
-$("symbols").addEventListener("click",()=>{if(!ready())return;labels=!labels;render();announce(labels?"Colour symbols on":"Colour symbols off");});
+$("symbols").addEventListener("click",()=>{if(!ready())return;labels=!labels;render();publishCheckpoint();announce(labels?"Colour symbols on":"Colour symbols off");});
 $("retry").addEventListener("click",()=>{if(waiting&&board?.terminal)sendProof();});
-document.addEventListener("keydown",e=>{if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key.toLowerCase()==="u"){e.preventDefault();undo();return;}const keys="1234567890-=",i=keys.indexOf(e.key);if(i>=0&&e.key.length===1){e.preventDefault();choose(i);}else if(e.key==="Escape"&&ready()){selection=null;render();}});
+document.addEventListener("keydown",e=>{if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key.toLowerCase()==="u"){e.preventDefault();undo();return;}const keys="1234567890-=",i=keys.indexOf(e.key);if(i>=0&&e.key.length===1){e.preventDefault();choose(i);}else if(e.key==="Escape"&&ready()){selection=null;render();publishCheckpoint();}});
 window.addEventListener("resize",()=>{if(board&&!busy)render();});
 window.elfArcadeActionAudioEnabled=()=>ready();
 window.elfArcadeHelpPause=(on)=>{if(on){if(busy||waiting||ended)return false;paused=true;audio.stopAll();return true;}paused=false;if(window.__syrupNext){const next=window.__syrupNext;delete window.__syrupNext;startBoard(next);}return true;};
 window.addEventListener("message",e=>{
  if(!embedded||e.source!==parent||!e.data||typeof e.data!=="object")return;const d=e.data;
  if(d.type==="elf-arcade-init"&&d.game==="christmas-potion-sort"&&!booted){const c=d.challenge,st=d.state;engine=c?.version===legacyRules.VERSION&&c.rules===legacyRules.RULES?legacyRules:paidRules;if(c?.version!==engine.VERSION||c.rules!==engine.RULES||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff||c.max_pours!==50)return;
-  seed=c.seed;total=Number.isSafeInteger(st?.score)&&st.score>=0?st.score:0;startBoard(Number.isSafeInteger(st?.next_board)&&st.next_board>=1?st.next_board:1);booted=true;parent.postMessage({type:"elf-arcade-auto-started",game:"christmas-potion-sort"},"*");}
+  seed=c.seed;total=Number.isSafeInteger(st?.score)&&st.score>=0?st.score:0;startBoard(Number.isSafeInteger(st?.next_board)&&st.next_board>=1?st.next_board:1);booted=true;restoreBoard(d.checkpoint);publishCheckpoint();if(waiting)sendProof();parent.postMessage({type:"elf-arcade-auto-started",game:"christmas-potion-sort"},"*");}
+ if(d.type==="elf-arcade-resume-checkpoint"&&d.game===checkpointGame&&booted&&!busy&&!waiting&&trace.length===0){if(restoreBoard(d.checkpoint)){publishCheckpoint();if(waiting)sendProof();}}
+ if(d.type==="elf-arcade-checkpoint-flush"&&d.game===checkpointGame){publishCheckpoint();parent.postMessage({type:"elf-arcade-checkpoint-ack",game:checkpointGame,token:d.token},"*");}
  if(d.type==="elf-arcade-syrup-board-receipt"&&waiting&&board?.terminal&&d.board===board.board){
   if(d.status==="active"&&board.terminal==="cleared"&&d.state?.next_board===board.board+1&&Number.isSafeInteger(d.state.score)&&d.state.score>=total){const points=d.state.score-total;total=d.state.score;advance(d.state.next_board,points);}
   else if(d.status==="finished"){ended=true;waiting=false;$("score").textContent=String(d.state?.score??total);status("RUN COMPLETE","Your completed levels have been saved.");}
@@ -166,4 +188,5 @@ window.addEventListener("message",e=>{
 });
 if(embedded)parent.postMessage({type:"elf-arcade-ready",game:"christmas-potion-sort"},"*");else{startBoard(1);booted=true;}
 function musicFrame(){window.ElfArcadeSound?.musicUpdate({active:ready(),threat:0});requestAnimationFrame(musicFrame);}requestAnimationFrame(musicFrame);
-window.addEventListener("pagehide",()=>{clearTimeout(noticeTimer);clearTimeout(transitionTimer);audio.stopAll();});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)publishCheckpoint();});
+window.addEventListener("pagehide",()=>{publishCheckpoint();clearTimeout(noticeTimer);clearTimeout(transitionTimer);audio.stopAll();});

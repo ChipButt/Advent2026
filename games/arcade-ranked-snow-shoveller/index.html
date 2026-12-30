@@ -117,7 +117,39 @@ function packedControl(x,y,u){const n=((x+127)<<11)|((y+127)<<3)|u;return alphab
 'use strict';
 const $=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext('2d',{alpha:false});
 const launch=new URLSearchParams(typeof location==='undefined'?'':location.search);
-const managed=true,demo=false;let run=null,challenge=null,trace=[],inputX=0,inputY=0,pendingUpgrade=null,accumulator=0,rankedStarted=false;const STEP=1/HZ;
+const managed=true,demo=false;let run=null,challenge=null,trace=[],inputX=0,inputY=0,pendingUpgrade=null,accumulator=0,rankedStarted=false,restoringCheckpoint=false,checkpointAt=0,hiddenRunning=false;const STEP=1/HZ;
+const checkpointGame='snow-shoveller';
+function publishRunCheckpoint(){
+ if(!campaign||!rankedStarted||finished||restoringCheckpoint||proofLimited||!challenge||!run)return;
+ const district=pendingDistrict?.district??(verifiedState?.districts??0);
+ parent.postMessage({type:'elf-arcade-run-checkpoint',game:checkpointGame,checkpoint:{version:1,seed:challenge.seed,district,ticks:districtTicks,controls:packed}},'*');
+}
+function validSavedDistrict(saved,c){
+ return saved&&saved.version===1&&saved.seed===c.seed&&saved.district===(verifiedState?.districts??0)&&Number.isSafeInteger(saved.ticks)&&saved.ticks>=0&&saved.ticks<=CAMPAIGN_TICKS&&typeof saved.controls==='string'&&saved.controls.length===saved.ticks*4&&/^[A-Za-z0-9_-]*$/.test(saved.controls);
+}
+// Reconstruct from the authoritative previous district receipt. Chunked,
+// side-effect-free replay avoids freezing the page on large districts.
+async function restoreDistrict(saved,c){
+ if(!campaign||!validSavedDistrict(saved,c)||rankedStarted||restoringCheckpoint)return false;
+ restoringCheckpoint=true;$('startBtn').disabled=true;$('startBtn').textContent='RESTORING DISTRICT…';
+ const hooks={},candidate=createCampaign(c.seed,hooks,verifiedState),start=verifiedState?.districts??0;
+ let valid=true,lastX=0,lastY=0;
+ try{
+  for(let t=0;t<saved.ticks;t++){
+   if(candidate.result().districts!==start){valid=false;break;}
+   let n=0;for(let j=0;j<4;j++)n=n*64+alphabet.indexOf(saved.controls[t*4+j]);
+   const x=(n>>>11)-127,y=((n>>>3)&255)-127,u=n&7;
+   if(Math.abs(x)>127||Math.abs(y)>127||u>4||(u&&!candidate.upgrade(upgradeCodes[u]))){valid=false;break;}
+   candidate.step(x,y);lastX=x;lastY=y;
+   if(t%100===99)await new Promise(resolve=>setTimeout(resolve,0));
+  }
+ }catch{valid=false;}
+ restoringCheckpoint=false;if(!valid){$('startBtn').disabled=false;$('startBtn').textContent='START VACUUMING';toast('SAVED DISTRICT COULD NOT BE RESTORED',4);return false;}
+ Object.assign(hooks,campaignHooks);run=candidate;packed=saved.controls;districtTicks=saved.ticks;inputX=lastX;inputY=lastY;pendingUpgrade=null;accumulator=0;bindRun();eventEarned=run.eventEarned;stageDone=run.stageDone;rankedStarted=true;raceStart=performance.now();last=performance.now();$('welcome').classList.remove('open');running=!document.hidden;hiddenRunning=document.hidden;
+ if(run.result().districts!==start){pendingDistrict={district:start,ticks:districtTicks,controls:packed};running=false;postDistrict();}
+ else if(districtTicks===CAMPAIGN_TICKS){proofLimited=true;packed='';rankedStats={...run.result(),score:verifiedState?.banked||0,districts:start,helpers:verifiedState?.saved?.length||0,cleared:start?100:0};postProofLimit();}
+ publishRunCheckpoint();updateRace();updateHud();toast('DISTRICT RESTORED',1.6);return true;
+}
  function replayTrace(){return campaign?{ticks:Math.min(run.ticks,CAMPAIGN_TICKS),controls:packed}:{ticks:run.ticks,actions:trace};}
 let raceStart=null,finished=false,finalResult=null;
 const W=31,H=27,T=42,SUB=12,MW=W*SUB,MH=H*SUB,F={x:5.7,y:5.6},KEY='chipin-snow-shoveller-v1';
@@ -173,7 +205,7 @@ function tone(freq=450){
  }catch{}
 }
 function sparkle(x,y,color,count=6){for(let i=0;i<count;i++)particles.push({x:x*T,y:y*T,vx:(Math.random()-.5)*110,vy:(Math.random()-.5)*110,life:.28+Math.random()*.55,max:.75,r:1.5+Math.random()*3,color});if(particles.length>140)particles.splice(0,particles.length-140);}
-function open(id){running=false;joyVector={x:0,y:0};save();$(id).classList.add('open');if(id==='menu')$('audioBtn').textContent='SOUND: '+(audioEnabled?'ON':'OFF');}
+function open(id){running=false;joyVector={x:0,y:0};save();publishRunCheckpoint();$(id).classList.add('open');if(id==='menu')$('audioBtn').textContent='SOUND: '+(audioEnabled?'ON':'OFF');}
 function close(id){if(finished||!rankedStarted||pendingDistrict)return;$(id).classList.remove('open');running=true;refreshUpgrades();last=performance.now();canvas.focus({preventScroll:true});}
 function updateHud(){
  const p=progress(),b=state.player.bag,capacity=cap();
@@ -337,10 +369,11 @@ function tick(dt){
  eventEarned=run.eventEarned;stageDone=run.stageDone;updateRace();
  for(let n=particles.length-1;n>=0;n--){const a=particles[n];if(a.suction){const q=a.suction,tx=(q.x+q.dx*.82)*T,ty=(q.y+q.dy*.82)*T,k=Math.min(1,dt*15);a.x+=(tx-a.x)*k;a.y+=(ty-a.y)*k;}else{a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=30*dt;}a.life-=dt;if(a.life<=0)particles.splice(n,1);}
  cam.x+=(p.x*T-cam.x)*Math.min(1,dt*6);cam.y+=(p.y*T-cam.y)*Math.min(1,dt*6);
- if(campaign&&!proofLimited&&run.result().districts!==district){pendingDistrict={district,ticks:districtTicks,controls:packed};running=false;keys={};touch=null;joyVector={x:0,y:0};accumulator=0;postDistrict();toast('CHECKING DISTRICT SCORE…',3);}
+ if(campaign&&!proofLimited&&run.result().districts!==district){pendingDistrict={district,ticks:districtTicks,controls:packed};running=false;keys={};touch=null;joyVector={x:0,y:0};accumulator=0;publishRunCheckpoint();postDistrict();toast('CHECKING DISTRICT SCORE…',3);}
  else if(campaign&&!proofLimited&&districtTicks===CAMPAIGN_TICKS){proofLimited=true;packed='';rankedStats={...run.result(),score:verifiedState?.banked||0,districts:verifiedState?.districts||0,helpers:verifiedState?.saved?.length||0,cleared:verifiedState?.districts?100:0};postProofLimit();toast('CONFIRMING COMPLETED DISTRICTS…',3);}
  else if(campaign&&proofLimited&&stageDone){finishRace(true);freeFinished=true;if(limitConfirmed)parent.postMessage({type:'elf-arcade-snow-free-finish',game:'snow-shoveller'},'*');}
  else if(!campaign&&(stageDone||run.ticks>=MAX_TICKS))finishRace(stageDone);
+ if(campaign&&performance.now()-checkpointAt>=1000){checkpointAt=performance.now();publishRunCheckpoint();}
  accHud+=dt;if(accHud>.22){updateHud();accHud=0;}
 }
 function resize(){
@@ -483,8 +516,9 @@ canvas.addEventListener('pointermove',e=>{if(!touch||e.pointerId!==touch.id)retu
 function release(e){if(touch&&e.pointerId===touch.id)touch=null;}
 canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);canvas.addEventListener('lostpointercapture',release);
 window.addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key))e.preventDefault();keys[key]=true;if((key==='p'||key==='escape')&&running)open('menu');else if((key==='p'||key==='escape')&&$('menu').classList.contains('open'))close('menu');});
-window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});window.addEventListener('blur',()=>{keys={};touch=null;joyVector={x:0,y:0};save();});window.addEventListener('resize',resize);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};touch=null;save();}});
+window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});window.addEventListener('blur',()=>{keys={};touch=null;joyVector={x:0,y:0};save();publishRunCheckpoint();});window.addEventListener('resize',resize);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};touch=null;joyVector={x:0,y:0};pendingUpgrade=null;save();publishRunCheckpoint();hiddenRunning=running&&!finished;running=false;accumulator=0;}else if(hiddenRunning){hiddenRunning=false;running=!finished&&!pendingDistrict;last=performance.now();}});
+window.addEventListener('pagehide',publishRunCheckpoint);
 $('giveUpBtn').addEventListener('click',async()=>{
  if(campaign||!managed||!running||finished||ElfConfirm.open)return;
  running=false;touch=null;keys={};refreshUpgrades();
@@ -492,7 +526,7 @@ $('giveUpBtn').addEventListener('click',async()=>{
  if(finished)return;
  if(approved)finishRace(false);else{running=true;last=performance.now();refreshUpgrades();canvas.focus({preventScroll:true});}
 });
-$('startBtn').addEventListener('click',()=>{if(finished||rankedStarted||!challenge||!run)return;eventEarned=0;rankedStarted=true;raceStart=performance.now();close('welcome');updateRace();});
+$('startBtn').addEventListener('click',()=>{if(finished||rankedStarted||!challenge||!run)return;eventEarned=0;rankedStarted=true;raceStart=performance.now();close('welcome');updateRace();publishRunCheckpoint();});
 
 $('menuBtn').addEventListener('click',()=>{if(rankedStarted&&!finished)open('menu')});$('resumeBtn').addEventListener('click',()=>close('menu'));
 $('guideBtn').addEventListener('click',()=>{$('menu').classList.remove('open');$('guide').classList.add('open');});
@@ -504,13 +538,14 @@ document.body.classList.add('race-mode');$('welcome').querySelector('p').innerHT
 function postProofLimit(){retryAt=performance.now()+2500;parent.postMessage({type:'elf-arcade-snow-proof-limit',game:'snow-shoveller'},'*');}
 addEventListener('message',e=>{if(e.source!==parent||!proofLimited||limitConfirmed||e.data?.type!=='elf-arcade-snow-proof-limit-receipt'||e.data.status!=='finished')return;limitConfirmed=true;if(Number.isSafeInteger(e.data.state?.banked))rankedStats.score=e.data.state.banked;toast('SCORE SAVED · NO MORE TICKETS THIS RUN',4);if(freeFinished)parent.postMessage({type:'elf-arcade-snow-free-finish',game:'snow-shoveller'},'*');});
 function postDistrict(){if(!pendingDistrict)return;retryAt=performance.now()+2500;parent.postMessage({type:'elf-arcade-snow-district',game:'snow-shoveller',trace:pendingDistrict},'*');}
-addEventListener('message',e=>{if(e.source!==parent||!pendingDistrict||e.data?.district!==pendingDistrict.district)return;const d=e.data;if(d.type==='elf-arcade-snow-district-error'){retryAt=performance.now()+2000;return;}if(d.type!=='elf-arcade-snow-district-receipt'||!['active','finished'].includes(d.status)||d.state?.districts!==pendingDistrict.district+1)return;verifiedState=d.state;pendingDistrict=null;packed='';districtTicks=0;retryAt=0;if(d.status==='finished'){rankedStats=run.result();rankedStats.score=d.state.banked;finishRace(true);return;}run=createCampaign(challenge.seed,campaignHooks,d.state);bindRun();running=true;last=performance.now();canvas.focus({preventScroll:true});toast('DISTRICT '+state.level+' · NEW SNOW!',2.2);updateRace();updateHud();});
-function begin(c){challenge=c;campaign=c.version===CAMPAIGN_VERSION;verifiedState=c.state||null;if(campaign){$('giveUpBtn').style.display='none';$('welcome').querySelector('p').textContent='Clear ten districts. Rescue helpers, deliver snow to the furnace and spend coins on upgrades.';$('raceClock').textContent='DISTRICT 1 / 10';}campaignHooks={harvest:(actor,removed,x,y)=>{if(removed>0&&Math.random()<.35)sparkle(x,y,'#e8ffff',3);if(actor===state.player&&removed>0&&performance.now()-scoopAt>230){scoopAt=performance.now();sample('snow-step',.19);}},deposit:(actor,coins)=>{steam=1.3;sparkle(F.x,F.y,'#ffcf75',8);if(coins>0){toast((actor===state.player?'FURNACE DELIVERY':actor.id.toUpperCase()+' DELIVERED')+'  +'+coins+' COINS',1.35);sample('collect',.5)}},rescue:h=>{sparkle(h.x,h.y,'#f8e8a1',18);toast(h.id.toUpperCase()+' RESCUED! NEW HELPER JOINED',3);sample('success',.55)},district:(done,next)=>{if(next){particles.length=0;cam.x=state.player.x*T;cam.y=state.player.y*T;toast('DISTRICT '+done+' CLEAR! · DISTRICT '+next,2.5);sample('success',.55);}}};run=campaign?createCampaign(c.seed,campaignHooks,c.state||null):createSnowRun(c.seed,campaignHooks);if(campaign&&c.state?.restarted_district)$('welcome').querySelector('p').textContent+=' Previous districts saved; unfinished district restarts without its speed bonus.';bindRun();$('startBtn').disabled=false;$('startBtn').textContent='START VACUUMING';updateHud();}
+addEventListener('message',e=>{if(e.source!==parent||!pendingDistrict||e.data?.district!==pendingDistrict.district)return;const d=e.data;if(d.type==='elf-arcade-snow-district-error'){retryAt=performance.now()+2000;return;}if(d.type!=='elf-arcade-snow-district-receipt'||!['active','finished'].includes(d.status)||d.state?.districts!==pendingDistrict.district+1)return;verifiedState=d.state;pendingDistrict=null;packed='';districtTicks=0;retryAt=0;if(d.status==='finished'){rankedStats=run.result();rankedStats.score=d.state.banked;finishRace(true);return;}run=createCampaign(challenge.seed,campaignHooks,d.state);bindRun();running=!document.hidden;hiddenRunning=document.hidden;last=performance.now();canvas.focus({preventScroll:true});toast('DISTRICT '+state.level+' · NEW SNOW!',2.2);updateRace();updateHud();publishRunCheckpoint();});
+function begin(c,saved){challenge=c;campaign=c.version===CAMPAIGN_VERSION;verifiedState=c.state||null;if(campaign){$('giveUpBtn').style.display='none';$('welcome').querySelector('p').textContent='Clear ten districts. Rescue helpers, deliver snow to the furnace and spend coins on upgrades.';$('raceClock').textContent='DISTRICT 1 / 10';}campaignHooks={harvest:(actor,removed,x,y)=>{if(removed>0&&Math.random()<.35)sparkle(x,y,'#e8ffff',3);if(actor===state.player&&removed>0&&performance.now()-scoopAt>230){scoopAt=performance.now();sample('snow-step',.19);}},deposit:(actor,coins)=>{steam=1.3;sparkle(F.x,F.y,'#ffcf75',8);if(coins>0){toast((actor===state.player?'FURNACE DELIVERY':actor.id.toUpperCase()+' DELIVERED')+'  +'+coins+' COINS',1.35);sample('collect',.5)}},rescue:h=>{sparkle(h.x,h.y,'#f8e8a1',18);toast(h.id.toUpperCase()+' RESCUED! NEW HELPER JOINED',3);sample('success',.55)},district:(done,next)=>{if(next){particles.length=0;cam.x=state.player.x*T;cam.y=state.player.y*T;toast('DISTRICT '+done+' CLEAR! · DISTRICT '+next,2.5);sample('success',.55);}}};run=campaign?createCampaign(c.seed,campaignHooks,c.state||null):createSnowRun(c.seed,campaignHooks);if(campaign&&c.state?.restarted_district)$('welcome').querySelector('p').textContent+=' Previous districts saved. The server's restart speed-bonus rule still applies.';bindRun();$('startBtn').disabled=false;$('startBtn').textContent='START VACUUMING';updateHud();if(saved)void restoreDistrict(saved,c);}
 function bindRun(){
  state=run.state;helpers=run.helpers;field=run.field;baseline=run.baseline;initialSnow=run.initialSnow;snowDirty=true;cam.x=state.player.x*T;cam.y=state.player.y*T;updateHud();}
  // Keep the native renderer visible but no ranked state is accepted until the parent provides a signed attempt challenge.
  state=fresh();helpers=[];generateSnow();cam.x=state.player.x*T;cam.y=state.player.y*T;resize();buildShop();updateHud();requestAnimationFrame(frame);
- addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='snow-shoveller'||challenge||!['snow-shoveller-replay-v1',CAMPAIGN_VERSION].includes(c?.version)||(c.version===CAMPAIGN_VERSION&&(c.rules!=='district-ledger-v2'||c.max_district_ticks!==CAMPAIGN_TICKS||c.max_bytes!==1048576))||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff||c.tick_hz!==HZ||(c.version!==CAMPAIGN_VERSION&&c.max_ticks!==MAX_TICKS))return;begin(c.version===CAMPAIGN_VERSION?{...c,state:e.data.state||c.state||null}:c);});
+ addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='snow-shoveller'||challenge||!['snow-shoveller-replay-v1',CAMPAIGN_VERSION].includes(c?.version)||(c.version===CAMPAIGN_VERSION&&(c.rules!=='district-ledger-v2'||c.max_district_ticks!==CAMPAIGN_TICKS||c.max_bytes!==1048576))||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff||c.tick_hz!==HZ||(c.version!==CAMPAIGN_VERSION&&c.max_ticks!==MAX_TICKS))return;begin(c.version===CAMPAIGN_VERSION?{...c,state:e.data.state||c.state||null}:c,e.data.checkpoint);});
+ addEventListener('message',e=>{if(e.source!==parent||e.data?.game!==checkpointGame)return;const d=e.data;if(d.type==='elf-arcade-resume-checkpoint'&&challenge)void restoreDistrict(d.checkpoint,challenge);if(d.type==='elf-arcade-checkpoint-flush'){publishRunCheckpoint();parent.postMessage({type:'elf-arcade-checkpoint-ack',game:checkpointGame,token:d.token},'*');}});
  parent.postMessage({type:'elf-arcade-ready'},'*');
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
