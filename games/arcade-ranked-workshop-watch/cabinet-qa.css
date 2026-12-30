@@ -32,3 +32,183 @@ html[data-ea-season-batch] body .towerChoice{background:linear-gradient(#f6fbfe,
 html[data-ea-season-batch] body .towerChoice.selected{background:linear-gradient(#fff8d5,#f2dba0);border-color:#c59b43;box-shadow:0 2px 0 #a87629}
 html[data-ea-season-batch] body .towerChoice>span:not(.towerSpriteThumb){font-size:8px;font-weight:500}
 html[data-ea-season-batch] body .towerChoice small{font-size:11px;font-weight:700;color:#795218}
+/* Workshop Watch: crisp bitmap HUD and physical-style arcade controls. */
+html[data-ea-season-batch] body .wwApp,html[data-ea-season-batch] body .gameFrame{background:#102b39!important;border-color:#79b4b6!important;color:#ffe5a0!important}
+html[data-ea-season-batch] body .hud{background:#173c4b!important;border:0!important;border-bottom:3px solid #b49c67!important;box-shadow:inset 0 2px #5a8993,inset 0 -2px #0a1b24!important}
+html[data-ea-season-batch] body .hud .hudStat span{color:#a9cfce!important;font:400 9px/1.25 CabinetPixel,monospace!important;text-shadow:none!important}
+html[data-ea-season-batch] body .hud .hudStat strong{color:#ffe0a0!important;font:400 17px/1.14 CabinetPixel,monospace!important;text-shadow:none!important}
+html[data-ea-season-batch] body .hud .moneyResource strong{color:#f9cc6b!important}
+html[data-ea-season-batch] body .hudIcon{border:1px solid #80c3c4!important;background:#1f5060!important;border-radius:3px!important;box-shadow:inset 0 2px #7baeae,0 3px #091b22!important}
+html[data-ea-season-batch] body .boardWrap{background:#b9dce3!important;border:solid #17313e!important;border-width:0 2px!important;box-shadow:inset 0 0 0 2px #5b999f!important}
+html[data-ea-season-batch] body #gameCanvas{image-rendering:pixelated!important}
+html[data-ea-season-batch] body .buildBar{background:#163845!important;border:0!important;border-top:3px solid #b49c67!important;box-shadow:inset 0 2px #68939a!important;color:#fff1bc!important}
+html[data-ea-season-batch] body .levelCard{color:#f8e2a0!important;text-shadow:none!important;background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-ea-season-batch] body .levelCard span,html[data-ea-season-batch] body .levelCard small{color:#e0efdb!important;font:400 9px/1.25 CabinetPixel,monospace!important}
+html[data-ea-season-batch] body .countdownCard :is(small,strong){color:#ffe3a0!important;text-shadow:none!important}
+html[data-ea-season-batch] body .waveProgress i{background:#0a2531!important;border-radius:0!important;border:1px solid #71959c!important}
+html[data-ea-season-batch] body .waveProgress i.current{background:#f4cb60!important;border-color:#ffe794!important}
+html[data-ea-season-batch] body .waveProgress i.done{background:#75ce91!important;border-color:#b8ecc6!important}
+html[data-ea-season-batch] body .towerChoices{gap:5px!important}
+html[data-ea-season-batch] body .towerChoice{background:#244b58!important;border:1px solid #8ac1bf!important;border-radius:3px!important;box-shadow:inset 0 2px #689ba1,inset 0 -2px #112a35,0 3px #081b26!important;color:#f8e9b8!important;image-rendering:pixelated!important}
+html[data-ea-season-batch] body .towerChoice:not(:disabled):active{transform:translateY(2px)!important;box-shadow:inset 0 1px #506d75!important}
+html[data-ea-season-batch] body .towerChoice.selected{background:#6b512a!important;border-color:#ffe19b!important;box-shadow:inset 0 2px #b29457,0 3px #2d2215!important}
+html[data-ea-season-batch] body .towerChoice>span:not(.towerSpriteThumb){font:400 8px/1.03 CabinetPixel,monospace!important;color:#eaf0dd!important;text-shadow:none!important}
+html[data-ea-season-batch] body .towerChoice small{font:400 11px/1.15 CabinetPixel,monospace!important;color:#ffda79!important;text-shadow:none!important}
+html[data-ea-season-batch] body .towerChoice:disabled{background:#132b37!important;border-color:#3a5964!important;box-shadow:inset 0 1px #46636a!important;opacity:.82!important}
+html[data-ea-season-batch] body .towerChoice:disabled small{color:#c18c79!important}
+html[data-ea-season-batch] body #startWaveButton{background:#d8b66c!important;color:#172f34!important;border:1px solid #ffdfa1!important;border-radius:3px!important;box-shadow:inset 0 2px #fff0b6,0 3px #45331e!important;text-shadow:none!important;font:400 10px/1.15 CabinetPixel,monospace!important}
+html[data-ea-season-batch] body #startWaveButton:disabled{background:#254953!important;color:#b3c9c5!important;border-color:#729397!important;box-shadow:inset 0 2px #456d75!important}
+html[data-ea-season-batch] body .waveBanner{background:#163744f0!important;color:#ffe4a0!important;border:1px solid #e9cd86!important;border-radius:2px!important;box-shadow:0 2px #0a2430!important;text-shadow:none!important}
+html[data-ea-season-batch] body .towerPanel{background:#173b48f5!important;color:#e9f1d6!important;border:1px solid #d5c47f!important;border-radius:3px!important;box-shadow:0 3px #142a33!important}
+html[data-ea-season-batch] body .towerPanel :is(strong,small,button){font-family:CabinetPixel,monospace!important;color:#fff0b5!important;text-shadow:none!important}
+html[data-ea-season-batch] body .towerPanel button{background:#315d59!important;border:1px solid #92bfb0!important;border-radius:2px!important}
+@media(max-width:350px){html[data-ea-season-batch] body .towerChoices{gap:3px!important}html[data-ea-season-batch] body .towerChoice>span:not(.towerSpriteThumb){font-size:7px!important}html[data-ea-season-batch] body .hud .hudStat span{font-size:7px!important}}
+html[data-ea-season-batch] body .boardWrap{background:#456c43!important;border-color:#244535!important;box-shadow:inset 0 0 0 2px #789b68!important}
+html[data-ea-season-batch] body .towerChoice .towerSpriteThumb{width:38px!important;height:34px!important;flex-basis:34px!important;background-size:contain!important;background-position:center!important;background-repeat:no-repeat!important;image-rendering:pixelated!important}
+.snowAThumb{background-image:url("garden/basic-1.png")!important}.snowGThumb{background-image:url("garden/double-1.png")!important}.snowCThumb,.heroSnowman{background-image:url("garden/rapid-1.png")!important}.snowDThumb{background-image:url("garden/slow-1.png")!important}.snowEThumb{background-image:url("garden/heavy-1.png")!important}.snowFThumb{background-image:url("garden/long-1.png")!important}.heroGingerbread{background-image:url("garden/burr.png")!important}.heroSlime{background-image:url("garden/beetle.png")!important}
+html[data-ea-season-batch] body .towerPanel{display:grid!important;grid-template-columns:92px minmax(0,1fr) auto auto;gap:5px!important}html[data-ea-season-batch] body .towerPanel:not(.show){display:none!important}.gnome-upgrade-preview{display:flex;align-items:center;justify-content:center;gap:2px}.gnome-upgrade-preview img{width:40px;height:40px;object-fit:contain;image-rendering:pixelated}.gnome-upgrade-preview span{color:#ffda86;font-size:11px}@media(max-width:350px){html[data-ea-season-batch] body .towerPanel{grid-template-columns:67px minmax(0,1fr) auto auto}.gnome-upgrade-preview img{width:29px;height:29px}}
+html[data-ea-season-batch] body .hudStat .harvest-hud-icon{width:25px;height:25px;object-fit:contain;image-rendering:pixelated;flex:none}
+/* Distinct high-contrast stage and wave badges, no route-name clutter. */
+html[data-ea-season-batch] body .levelCard{display:grid!important;gap:5px!important;align-self:center!important;padding:2px 0!important}
+html[data-ea-season-batch] body #levelName[hidden]{display:none!important}
+html[data-ea-season-batch] body .stage-wave-badges{display:flex;align-items:stretch;gap:5px;min-width:0}
+html[data-ea-season-batch] body .stage-wave-badges .stage-counter{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;background:#ddad52;border:1px solid #ffe5a0;border-radius:2px;box-shadow:inset 0 2px #ffdf88,0 2px #59401f;color:#162b32!important;padding:5px 6px!important}
+html[data-ea-season-batch] body .stage-counter i{font:400 9px/1 CabinetPixel,monospace;font-style:normal}
+html[data-ea-season-batch] body .stage-counter b{font:400 18px/1 CabinetPixel,monospace}
+html[data-ea-season-batch] body #waveHud{display:flex;align-items:center;justify-content:center;min-width:0;padding:4px 5px;color:#d7f8df!important;background:#336b61;border:1px solid #94dc9d;border-radius:2px;box-shadow:inset 0 2px #74b897,0 2px #153b37;font:400 10px/1.05 CabinetPixel,monospace!important;white-space:nowrap}
+html[data-ea-season-batch] body .waveProgress{height:7px!important;gap:4px!important;margin:0 0 0!important}
+html[data-ea-season-batch] body .waveProgress i{height:5px!important}
+html[data-ea-season-batch] body .buildHeader{gap:5px!important;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr)!important}
+html[data-ea-season-batch] body .waveAction{gap:4px!important;min-width:0!important}
+html[data-ea-season-batch] body .countdownCard{min-width:50px!important;padding:0!important}
+html[data-ea-season-batch] body .countdownCard small{font:400 8px/1.15 CabinetPixel,monospace!important;white-space:nowrap}
+html[data-ea-season-batch] body .countdownCard strong{font:400 19px/1.12 CabinetPixel,monospace!important;color:#ffda76!important}
+html[data-ea-season-batch] body #startWaveButton{font-size:11px!important;min-width:0!important;padding:6px 5px!important}
+html[data-ea-season-batch] body .towerPanel button{background:#bd9c50!important;color:#172d31!important;border-color:#f6d995!important;box-shadow:inset 0 2px #f7d683,0 2px #5d4725!important}
+html[data-ea-season-batch] body .towerPanel button.muted{background:#2e665c!important;color:#f0efbf!important;border-color:#92bc9b!important;box-shadow:inset 0 2px #619482,0 2px #193c37!important}
+html[data-ea-season-batch] body .towerPanel button:disabled{background:#294753!important;color:#bdcdc3!important;border-color:#567a82!important;box-shadow:inset 0 1px #425d64!important}
+@media(max-width:350px){html[data-ea-season-batch] body .stage-wave-badges{gap:3px}html[data-ea-season-batch] body .stage-counter i{font-size:7px}html[data-ea-season-batch] body .stage-counter b{font-size:15px}html[data-ea-season-batch] body #waveHud{font-size:8px!important;padding:3px!important}html[data-ea-season-batch] body .stage-wave-badges .stage-counter{padding:4px 3px!important}html[data-ea-season-batch] body .countdownCard small{font-size:7px!important}html[data-ea-season-batch] body #startWaveButton{font-size:9px!important}}
+html[data-ea-season-batch] body .stage-wave-badges{justify-content:flex-start;gap:6px;width:100%}
+html[data-ea-season-batch] body .stage-counter b{font-size:23px!important}
+html[data-ea-season-batch] body #waveHud{gap:4px;background:#397b60;color:#f1ffe2!important;border-color:#ace188;padding:3px 6px!important}
+html[data-ea-season-batch] body #waveHud i{font:400 9px/1 CabinetPixel,monospace;font-style:normal}
+html[data-ea-season-batch] body #waveHud b{font:400 17px/1 CabinetPixel,monospace;color:#fff2a7}
+@media(max-width:350px){html[data-ea-season-batch] body .stage-wave-badges{gap:3px}html[data-ea-season-batch] body .stage-counter b{font-size:18px!important}html[data-ea-season-batch] body #waveHud i{font-size:7px}html[data-ea-season-batch] body #waveHud b{font-size:13px}html[data-ea-season-batch] body #waveHud{gap:2px;padding:3px!important}}
+html[data-ea-season-batch] body .stage-wave-badges{justify-content:flex-start!important}
+html[data-ea-season-batch] body .stage-wave-badges .stage-counter{width:auto;min-width:85px}
+html[data-ea-season-batch] body #waveHud.wave-progress-group{display:flex!important;align-items:center;gap:6px!important;background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important;min-height:12px!important}
+html[data-ea-season-batch] body #waveHud.wave-progress-group>span{color:#f8dfa2!important;font:400 8px/1 CabinetPixel,monospace!important}
+html[data-ea-season-batch] body #waveHud.wave-progress-group .waveProgress{display:flex!important;gap:4px!important;flex:1;max-width:70px!important;height:9px!important}
+html[data-ea-season-batch] body #waveHud.wave-progress-group .waveProgress i{height:7px!important;flex:1}
+/* Arcade resource bank: two equally-sized centred resources, prominent score. */
+html[data-ea-season-batch] body .hud{grid-template-columns:0 minmax(0,1fr) minmax(0,1fr) minmax(0,1.25fr) 36px!important;gap:5px!important}
+html[data-ea-season-batch] body .hud .hudStat{display:grid!important;align-content:center;justify-items:center!important;gap:1px!important;text-align:center!important;min-width:0!important;padding:3px 2px!important;border:1px solid #5f969c!important;border-radius:2px!important;background:#102e3a!important}
+html[data-ea-season-batch] body .hud .hudStat>span{display:block;text-align:center;white-space:nowrap;font:400 9px/1 CabinetPixel,monospace!important;color:#b9e4d1!important}
+html[data-ea-season-batch] body .resource-value{display:flex;align-items:center;justify-content:center;gap:4px;width:100%}
+html[data-ea-season-batch] body .resource-value img{width:21px;height:21px;object-fit:contain;image-rendering:pixelated!important}
+html[data-ea-season-batch] body .hud .hudStat strong{font:400 19px/1.12 CabinetPixel,monospace!important}
+html[data-ea-season-batch] body .hud .scoreStat{background:#153e49!important;border-color:#e2c479!important}
+html[data-ea-season-batch] body .hud .scoreStat strong{font:400 25px/1 CabinetPixel,monospace!important;color:#ffde7c!important}
+html[data-ea-season-batch] body .towerChoice .towerSpriteThumb{background-size:contain!important}
+.snowAThumb{background-image:url("garden/basic-1-icon.png")!important}.snowGThumb{background-image:url("garden/double-1-icon.png")!important}.snowCThumb,.heroSnowman{background-image:url("garden/rapid-1-icon.png")!important}.snowDThumb{background-image:url("garden/slow-1-icon.png")!important}.snowEThumb{background-image:url("garden/heavy-1-icon.png")!important}.snowFThumb{background-image:url("garden/long-1-icon.png")!important}
+/* Actual tower details popup. Game simulation remains running behind it. */
+html[data-ea-season-batch] body .towerPanel.gnome-detail-popup{position:absolute!important;left:50%!important;top:50%!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%)!important;width:min(310px,92%)!important;max-height:97%!important;overflow:auto!important;grid-template-columns:1fr!important;justify-items:center;justify-content:center;gap:8px!important;padding:15px 13px 13px!important;box-sizing:border-box;background:#123b47!important;border:2px solid #dcc47b!important;border-radius:4px!important;box-shadow:inset 0 0 0 2px #64989c,0 6px 0 #142b34,0 0 0 200vmax #071c2855!important;z-index:50!important;text-align:center!important}
+html[data-ea-season-batch] body .towerPanel.gnome-detail-popup:not(.show){display:none!important}
+html[data-ea-season-batch] body .towerPanel.gnome-detail-popup h2{margin:0 20px 0;font:400 20px/1.12 CabinetPixel,monospace!important;color:#ffdc83!important;text-align:center}
+html[data-ea-season-batch] body .towerPanel.gnome-detail-popup .gnome-level-badge{font:400 12px/1 CabinetPixel,monospace!important;padding:4px 8px;background:#cfaa57;color:#17323b!important;border:1px solid #ffe39e;border-radius:2px}
+html[data-ea-season-batch] body .towerPanel.gnome-detail-popup .gnome-close{position:absolute;top:7px;right:7px;width:31px!important;height:31px!important;min-height:0!important;padding:0!important;background:#204f5d!important;color:#fff1b7!important;border:1px solid #90c1c2!important;box-shadow:inset 0 1px #609a9f!important;font:400 23px/1 monospace!important}
+html[data-ea-season-batch] body .towerPanel.gnome-detail-popup .gnome-upgrade-preview{display:flex;justify-content:center;align-items:center;gap:7px;width:100%}
+html[data-ea-season-batch] body .towerPanel.gnome-detail-popup .gnome-upgrade-preview img{width:83px;height:83px;image-rendering:pixelated;object-fit:contain}
+html[data-ea-season-batch] body .towerPanel.gnome-detail-popup .gnome-upgrade-preview span{font:400 24px/1 CabinetPixel,monospace;color:#f0d276}
+html[data-ea-season-batch] body .gnome-popup-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;gap:6px}
+html[data-ea-season-batch] body .gnome-popup-stats>div{display:grid;justify-items:center;align-items:center;gap:2px;padding:5px 2px;background:#1b505a;border:1px solid #73a7ad;border-radius:2px}
+html[data-ea-season-batch] body .gnome-popup-stats :is(img,svg){width:20px;height:20px;object-fit:contain;image-rendering:pixelated}
+html[data-ea-season-batch] body .gnome-popup-stats b{font:400 18px/1.1 CabinetPixel,monospace;color:#ffe4a0}
+html[data-ea-season-batch] body .gnome-popup-stats small{font:400 8px/1 CabinetPixel,monospace!important;color:#d4ecdf!important}
+html[data-ea-season-batch] body .gnome-popup-actions{display:grid;grid-template-columns:1.2fr 1fr;gap:7px;width:100%}
+html[data-ea-season-batch] body .gnome-popup-actions button{min-height:39px!important;padding:5px!important;font:400 11px/1.15 CabinetPixel,monospace!important}
+@media(max-width:350px){html[data-ea-season-batch] body .hud{grid-template-columns:0 minmax(0,1fr) minmax(0,1fr) minmax(0,1.18fr) 32px!important;gap:3px!important}html[data-ea-season-batch] body .hud .hudStat>span{font-size:8px!important}html[data-ea-season-batch] body .resource-value img{width:17px;height:17px}html[data-ea-season-batch] body .hud .hudStat strong{font-size:17px!important}html[data-ea-season-batch] body .hud .scoreStat strong{font-size:22px!important}html[data-ea-season-batch] body .towerPanel.gnome-detail-popup{gap:5px!important;padding:10px!important;width:min(280px,94%)!important}html[data-ea-season-batch] body .towerPanel.gnome-detail-popup h2{font-size:16px!important}html[data-ea-season-batch] body .towerPanel.gnome-detail-popup .gnome-upgrade-preview img{width:66px;height:66px}}
+/* Both preview sprites use the exact same 80×60 canvas scale at all levels. */
+html[data-ea-season-batch] body .towerPanel.gnome-detail-popup .gnome-upgrade-preview{gap:4px}
+html[data-ea-season-batch] body .towerPanel.gnome-detail-popup .gnome-upgrade-preview img{width:104px;height:78px;object-fit:contain}
+@media(max-width:350px){html[data-ea-season-batch] body .towerPanel.gnome-detail-popup .gnome-upgrade-preview img{width:88px;height:66px}}
+/* Each family uses its one union crop across levels: larger, equal-scale previews. */
+html[data-ea-season-batch] body .towerPanel.gnome-detail-popup .gnome-upgrade-preview img{width:104px;height:89px}
+@media(max-width:350px){html[data-ea-season-batch] body .towerPanel.gnome-detail-popup .gnome-upgrade-preview img{width:88px;height:74px}}
+/* Keep the entire six-button deck visible without moving the board. */
+@media(max-width:600px){html[data-ea-season-batch] body .buildBar{padding:3px 7px 4px!important;gap:4px!important}html[data-ea-season-batch] body .towerChoice{height:61px!important;min-height:0!important;padding:2px 0!important;gap:1px!important}html[data-ea-season-batch] body .towerChoice .towerSpriteThumb{height:30px!important;flex-basis:30px!important}html[data-ea-season-batch] body .towerChoice small{font-size:10px!important}}
+@media(min-width:601px){html[data-ea-season-batch] body .buildBar{padding:3px 7px 4px!important;gap:4px!important}html[data-ea-season-batch] body .towerChoice{height:62px!important;min-height:0!important;padding:2px 0!important;gap:1px!important}html[data-ea-season-batch] body .towerChoice .towerSpriteThumb{height:31px!important;flex-basis:31px!important}}
+/* No nested cards around level or stats: standalone, raised arcade lettering. */
+html[data-ea-season-batch] body .towerPanel.gnome-detail-popup .gnome-level-badge{font:400 18px/1.1 CabinetPixel,monospace!important;background:transparent!important;border:0!important;padding:0!important;color:#ffdc80!important;text-shadow:0 2px #593f22,1px 3px #091e26!important;box-shadow:none!important}
+html[data-ea-season-batch] body .gnome-popup-stats>div{background:transparent!important;border:0!important;border-radius:0!important;padding:4px 1px!important;gap:3px!important}
+html[data-ea-season-batch] body .gnome-popup-stats :is(img,svg){width:25px!important;height:25px!important;filter:drop-shadow(0 2px 0 #061e29)}
+html[data-ea-season-batch] body .gnome-popup-stats b{font:400 24px/1 CabinetPixel,monospace!important;color:#ffdd82!important;text-shadow:0 2px #735026,1px 3px #061e29!important}
+html[data-ea-season-batch] body .gnome-popup-stats small{font:400 9px/1.2 CabinetPixel,monospace!important;color:#c9e9dd!important}
+@media(max-width:350px){html[data-ea-season-batch] body .gnome-popup-stats b{font-size:21px!important}html[data-ea-season-batch] body .gnome-popup-stats small{font-size:8px!important}}
+/* Resource values stand on the cabinet itself, not generic dashboard tiles. */
+html[data-ea-season-batch] body .hud .hudStat{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;gap:3px!important;padding:1px 2px!important}
+html[data-ea-season-batch] body .hud .hudStat>span{font:400 9px/1 CabinetPixel,monospace!important;color:#d1e9dc!important}
+html[data-ea-season-batch] body .hud .resource-value img{width:25px;height:25px;filter:drop-shadow(0 2px 0 #071c27)!important}
+html[data-ea-season-batch] body .hud .hudStat strong{font:400 22px/1 CabinetPixel,monospace!important;color:#ffe090!important;text-shadow:0 2px #72502f,1px 3px #091b23!important}
+html[data-ea-season-batch] body .hud .scoreStat{background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-ea-season-batch] body .hud .scoreStat strong{font:400 30px/1 CabinetPixel,monospace!important;color:#ffe087!important;text-shadow:0 2px #7d5b34,1px 4px #061d28!important}
+@media(max-width:350px){html[data-ea-season-batch] body .hud .resource-value img{width:21px;height:21px}html[data-ea-season-batch] body .hud .hudStat strong{font-size:19px!important}html[data-ea-season-batch] body .hud .scoreStat strong{font-size:25px!important}html[data-ea-season-batch] body .hud .hudStat>span{font-size:8px!important}}
+/* Exact approved unified cabinet cap artwork, same rest/pressed faces as GO.
+   The SVG's pixel-cut rim is mapped into these fixed rectangular slots. */
+html[data-ea-season-batch] body :is(#startWaveButton,.towerChoice,.gnome-popup-actions button){background:url("garden/control-rest.svg") center/100% 100% no-repeat!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#fff0c6!important;text-shadow:0 1px #101c22,0 0 2px #101c22!important;filter:none!important;isolation:isolate;transition:none!important}
+html[data-ea-season-batch][data-ea-press-ui] body :is(#startWaveButton,.towerChoice,.gnome-popup-actions button):is([data-ea-action-pressed=true],[data-ea-game-held=true],:active){background-image:url("garden/control-pressed.svg")!important;translate:none!important;transform:none!important;box-shadow:none!important;filter:brightness(1.1)!important}
+html[data-ea-season-batch] body #startWaveButton{font:400 11px/1.1 CabinetPixel,monospace!important;padding:6px 10px!important}
+html[data-ea-season-batch] body .towerChoice{padding:4px 3px!important;gap:1px!important;position:relative!important}
+html[data-ea-season-batch] body .towerChoice.selected{background-image:url("garden/control-pressed.svg")!important;filter:brightness(1.15)!important}
+html[data-ea-season-batch] body .towerChoice.selected::after{content:"";position:absolute;top:5px;right:6px;width:5px;height:5px;background:#b9ed87;box-shadow:0 0 3px #d5ef8a}
+html[data-ea-season-batch] body .towerChoice:disabled,html[data-ea-season-batch] body #startWaveButton:disabled,html[data-ea-season-batch] body .gnome-popup-actions button:disabled{opacity:.60!important;filter:saturate(.25)!important;pointer-events:none!important}
+html[data-ea-season-batch] body .towerChoice:disabled .towerSpriteThumb{filter:grayscale(.6)!important;opacity:.7!important}
+html[data-ea-season-batch] body .towerChoice small{color:#ffdf8d!important;font:400 11px/1 CabinetPixel,monospace!important}
+html[data-ea-season-batch] body .towerChoice>span:not(.towerSpriteThumb){color:#f4f1d2!important;text-shadow:0 1px #10242a!important;font:400 8px/1 CabinetPixel,monospace!important}
+html[data-ea-season-batch] body .gnome-popup-actions button{font:400 11px/1.1 CabinetPixel,monospace!important;color:#fff0c6!important}
+@media(max-width:350px){html[data-ea-season-batch] body #startWaveButton{font-size:9px!important;padding:5px 6px!important}html[data-ea-season-batch] body .towerChoice>span:not(.towerSpriteThumb){font-size:7px!important}}
+/* Broad six-key physical caps: predictable artwork-safe inset on every viewport.
+   The action keys share the cabinet finish but have genuinely rectangular faces. */
+html[data-ea-season-batch] body .gameFrame{grid-template-rows:58px minmax(0,1fr) 141px!important}
+html[data-ea-season-batch] body .towerChoices{gap:3px!important}
+html[data-ea-season-batch] body .towerChoice{height:68px!important;padding:7px 4px 6px!important;gap:2px!important;background-image:url("garden/key-rest.svg")!important;overflow:hidden!important;min-width:0!important}
+html[data-ea-season-batch] body .towerChoice .towerSpriteThumb{width:100%!important;max-width:40px!important;height:31px!important;flex:0 0 31px!important;min-width:0!important;background-size:contain!important;background-position:center center!important}
+html[data-ea-season-batch] body .towerChoice.selected{background-image:url("garden/key-pressed.svg")!important}
+html[data-ea-season-batch] body .towerChoice.selected::after{top:10px;right:4px;width:4px;height:4px}
+html[data-ea-season-batch][data-ea-press-ui] body .towerChoice:is([data-ea-action-pressed=true],[data-ea-game-held=true],:active){background-image:url("garden/key-pressed.svg")!important}
+html[data-ea-season-batch] body :is(#startWaveButton,.gnome-popup-actions button){background-image:url("garden/action-rest.svg")!important}
+html[data-ea-season-batch][data-ea-press-ui] body :is(#startWaveButton,.gnome-popup-actions button):is([data-ea-action-pressed=true],[data-ea-game-held=true],:active){background-image:url("garden/action-pressed.svg")!important}
+@media(max-width:350px){html[data-ea-season-batch] body .towerChoices{gap:2px!important}html[data-ea-season-batch] body .towerChoice{padding:7px 4px 6px!important}html[data-ea-season-batch] body .towerChoice .towerSpriteThumb{max-width:34px!important}}
+html[data-ea-season-batch] body .stage-wave-badges .stage-counter{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;color:#ffdd80!important;justify-content:flex-start!important;gap:6px!important;min-width:0!important;padding:3px 0!important;text-shadow:0 2px #735026,1px 3px #061e29}
+html[data-ea-season-batch] body .stage-counter i{font:400 15px/1 CabinetPixel,monospace!important}
+html[data-ea-season-batch] body .stage-counter b{font:400 17px/1 CabinetPixel,monospace!important}
+@media(max-width:350px){html[data-ea-season-batch] body .stage-counter i{font-size:12px!important}html[data-ea-season-batch] body .stage-counter b{font-size:14px!important}}
+html[data-ea-season-batch] body :is(#startWaveButton,.towerChoice,.gnome-popup-actions button):where(.towerChoice){background-image:url("garden/key-rest.svg")!important}
+html[data-ea-season-batch] body :is(#startWaveButton,.towerChoice,.gnome-popup-actions button):where(.towerChoice.selected){background-image:url("garden/key-pressed.svg")!important}
+html[data-ea-season-batch][data-ea-press-ui] body :is(#startWaveButton,.towerChoice,.gnome-popup-actions button):where(.towerChoice):is([data-ea-action-pressed=true],[data-ea-game-held=true],:active){background-image:url("garden/key-pressed.svg")!important}
+html[data-ea-season-batch] body #pauseButton img{width:22px!important;height:22px!important;image-rendering:pixelated!important;object-fit:contain}
+/* Use the former empty bottom cabinet strip; the board and cabinet track stay fixed.
+   Start the sprite below the cap's chamfer and highlight, not at its outer DOM edge. */
+html[data-ea-season-batch] body .towerChoice{height:80px!important;padding:13px 4px 7px!important;gap:2px!important}
+html[data-ea-season-batch] body .towerChoice.selected::after{top:14px}
+@media(max-width:350px){html[data-ea-season-batch] body .towerChoice{padding:13px 4px 7px!important}}
+/* True stepped bitmap-grid caps. Nine-slice keeps all corner pixels equally
+   proportioned on a 48px key, an 82px start key or a 140px action key. */
+html[data-ea-season-batch] body :is(#startWaveButton,.towerChoice,.gnome-popup-actions button){background:none!important;border:0!important;border-image:url("garden/action-rest.svg") 7 fill / 7px stretch!important;image-rendering:pixelated!important;box-shadow:none!important;border-radius:0!important}
+html[data-ea-season-batch] body :is(#startWaveButton,.towerChoice,.gnome-popup-actions button):where(.towerChoice){background:none!important;border-image-source:url("garden/key-rest.svg")!important}
+html[data-ea-season-batch] body :is(#startWaveButton,.towerChoice,.gnome-popup-actions button):where(.towerChoice.selected){background:none!important;border-image-source:url("garden/key-pressed.svg")!important}
+html[data-ea-season-batch][data-ea-press-ui] body :is(#startWaveButton,.towerChoice,.gnome-popup-actions button):is([data-ea-action-pressed=true],[data-ea-game-held=true],:active){background:none!important;border-image-source:url("garden/action-pressed.svg")!important}
+html[data-ea-season-batch][data-ea-press-ui] body :is(#startWaveButton,.towerChoice,.gnome-popup-actions button):where(.towerChoice):is([data-ea-action-pressed=true],[data-ea-game-held=true],:active){background:none!important;border-image-source:url("garden/key-pressed.svg")!important}
+html[data-ea-season-batch] body #pauseButton{display:grid!important;place-items:center!important;padding:0!important}
+html[data-ea-season-batch] body #pauseButton img{width:20px!important;height:20px!important;margin:0!important;image-rendering:pixelated!important;object-fit:contain}
+/* Jewel-family hardware: six distinctive bevel colours, matching navy face,
+   restrained bright depressed/selected cap and unchanged sprite colours. */
+html[data-ea-season-batch] body .towerChoice[data-tower="snowA"]{--gnome-key-rest:url("garden/key-rest-basic.svg");--gnome-key-pressed:url("garden/key-pressed-basic.svg")}
+html[data-ea-season-batch] body .towerChoice[data-tower="snowB"]{--gnome-key-rest:url("garden/key-rest-double.svg");--gnome-key-pressed:url("garden/key-pressed-double.svg")}
+html[data-ea-season-batch] body .towerChoice[data-tower="snowC"]{--gnome-key-rest:url("garden/key-rest-rapid.svg");--gnome-key-pressed:url("garden/key-pressed-rapid.svg")}
+html[data-ea-season-batch] body .towerChoice[data-tower="snowD"]{--gnome-key-rest:url("garden/key-rest-slow.svg");--gnome-key-pressed:url("garden/key-pressed-slow.svg")}
+html[data-ea-season-batch] body .towerChoice[data-tower="snowE"]{--gnome-key-rest:url("garden/key-rest-heavy.svg");--gnome-key-pressed:url("garden/key-pressed-heavy.svg")}
+html[data-ea-season-batch] body .towerChoice[data-tower="snowF"]{--gnome-key-rest:url("garden/key-rest-long.svg");--gnome-key-pressed:url("garden/key-pressed-long.svg")}
+html[data-ea-season-batch] body :is(#startWaveButton,.towerChoice,.gnome-popup-actions button):where(.towerChoice){border-image-source:var(--gnome-key-rest,url("garden/key-rest.svg"))!important}
+html[data-ea-season-batch] body :is(#startWaveButton,.towerChoice,.gnome-popup-actions button):where(.towerChoice.selected){border-image-source:var(--gnome-key-pressed,url("garden/key-pressed.svg"))!important}
+html[data-ea-season-batch][data-ea-press-ui] body :is(#startWaveButton,.towerChoice,.gnome-popup-actions button):where(.towerChoice):is([data-ea-action-pressed=true],[data-ea-game-held=true],:active){border-image-source:var(--gnome-key-pressed,url("garden/key-pressed.svg"))!important}

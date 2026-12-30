@@ -1,0 +1,10 @@
+# Gnome Guard ranked presentation
+
+The original game ID `workshop-watch`, replay version, route geometry and score/tower parameters remain unchanged. This is the new all-season arcade presentation, not a rewrite of historical event artwork or results.
+
+- `garden/basic`, `double`, `rapid`, `slow`, `heavy`, `long` levels 1–3: original generated game art, normalized to a common native 80×60 canvas with fixed body scale and anchors; separated into core/tool layers, exact icon/popup crops, and authored action poses. Slingshot, catapult, water effects and other recoil poses are original project-authored visual animations. No CC0 claim is made for generated art; OpenAI output rights are subject to terms and third-party rights.
+- `garden/burr`, `slug`, `beetle`, `armour`, `acorn`: unchanged RGBA crops of the exact approved Garden Guard atlas `../arcade-ranked-santa-invaders/art/sprites.png` (64px squares). `garden/ground.webp` is a crop of the existing Garden Guard orchard background; see that game's ASSET-CREDITS.
+- `garden/integrated-ground.png`: garden scenery composed from that background with original generated garden harvest shelter and contact shadow integrated at native resolution. Dirt path and terrain borders are project-authored pixel canvas drawing driven by the authoritative route.
+- `garden/control-rest.svg` and `garden/control-pressed.svg`: exact artwork extracted from the approved physical arcade action component in `../shared/arcade-gesture-coach.css`, with aspect-ratio adaptation for rectangular control caps. Shared existing two-stage arcade press audio, bitmap font and settings remain unchanged.
+- Existing historical Elflympics asset packs are not modified.
+- Garden pests now have true directional poses: exact existing front views for the teal beetle and red armoured bug, exact existing left view for the yellow slug, original generated missing views normalized to the same 64×64 native canvas and shared scale/anchor, and exact horizontal mirrors for right-facing views. The symmetrical burr retains its original approved crop. No simulation or replay changes.

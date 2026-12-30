@@ -1168,3 +1168,10 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 
 /* Empty default mode caption: keep title and controls, preserve real save/free-play notices. */
 #arcadeGameMode:empty{display:none!important}
+#arcadeHub .gnome-guide{display:grid;gap:6px;width:100%}#arcadeHub .gnome-guide-row{display:grid;grid-template-columns:48px minmax(0,1fr);gap:9px;align-items:center;padding:5px 8px;border:1px solid #668d95;background:#173d4b;border-radius:3px;text-align:left}#arcadeHub .gnome-guide-row img{width:46px;height:46px;image-rendering:pixelated;object-fit:contain}#arcadeHub .gnome-guide-row strong{color:#ffe0a0;font:400 12px/1.2 "Elfington Pixel",monospace}#arcadeHub .gnome-guide-row p{margin:1px 0 0!important;font-size:12px!important;line-height:1.15!important}@media(max-height:650px){#arcadeHub .gnome-guide-row{grid-template-columns:36px minmax(0,1fr);padding:3px 6px}#arcadeHub .gnome-guide-row img{width:34px;height:34px}#arcadeHub .gnome-guide-row p{font-size:10px!important}}@media(min-width:800px){#arcadeHub .gnome-guide-row{grid-template-columns:60px minmax(0,1fr)}#arcadeHub .gnome-guide-row img{width:58px;height:58px}#arcadeHub .gnome-guide-row strong{font-size:15px}#arcadeHub .gnome-guide-row p{font-size:16px!important}}
+/* Gnome-specific tactical guide only; fixed instruction frame remains in place. */
+#arcadeHub .gnome-guide{gap:11px}
+#arcadeHub .gnome-guide-row{padding:9px 9px;gap:11px;grid-template-columns:48px minmax(0,1fr)}
+#arcadeHub .gnome-guide-row p{margin:4px 0 0!important;line-height:1.30!important}
+@media(max-height:650px),(max-width:350px){#arcadeHub .gnome-guide{gap:5px}#arcadeHub .gnome-guide-row{padding:4px 6px;gap:6px;grid-template-columns:36px minmax(0,1fr)}#arcadeHub .gnome-guide-row p{margin:2px 0 0!important;line-height:1.18!important;font-size:10px!important}}
+@media(min-width:800px){#arcadeHub .gnome-guide-row{grid-template-columns:60px minmax(0,1fr)}}

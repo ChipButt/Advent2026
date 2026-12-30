@@ -1,0 +1,1 @@
+export const GNOME_ACTIONS={"basic-1":{"release":[45,26],"pull":[24,34]},"basic-2":{"release":[46,25],"pull":[24,34]},"basic-3":{"release":[51,23],"pull":[24,34]},"heavy-1":{"pivot":[33,36],"cup":[50,21]},"heavy-2":{"pivot":[34,36],"cup":[51,20]},"heavy-3":{"pivot":[36,37],"cup":[61,16]}};

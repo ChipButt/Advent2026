@@ -1,4 +1,6 @@
 import {VERSION as LEGACY_VERSION,HZ,MAX_TICKS as LEGACY_TICKS,MAX_ACTIONS as LEGACY_ACTIONS} from './engine.mjs';
+import {GNOME_POSES} from './garden/gnome-poses.mjs';
+import {GNOME_ACTIONS} from './garden/gnome-actions.mjs';
 import {VERSION as ENDURANCE_VERSION,MAX_TICKS as ENDURANCE_TICKS,MAX_ACTIONS as ENDURANCE_ACTIONS,workshopRouteOrder} from './engine-endurance.mjs';
 let savedResume=null;const rankedChallenge=await new Promise(resolve=>{if(parent===window)return;addEventListener('message',function init(e){let m=e.data,c=m?.challenge;if(e.source!==parent||m?.type!=='elf-arcade-init'||m.game!=='workshop-watch'||![LEGACY_VERSION,ENDURANCE_VERSION].includes(c?.version)||!Number.isInteger(c.seed)||c.seed<0||c.seed>0xffffffff||c.tick_hz!==HZ||c.max_ticks!==(c.version===ENDURANCE_VERSION?ENDURANCE_TICKS:LEGACY_TICKS))return;removeEventListener('message',init);savedResume=m.checkpoint||null;resolve(c);});parent.postMessage({type:'elf-arcade-ready',game:'workshop-watch'},'*');});
 const endurance=rankedChallenge.version===ENDURANCE_VERSION,MAX_TICKS=endurance?ENDURANCE_TICKS:LEGACY_TICKS,MAX_ACTIONS=endurance?ENDURANCE_ACTIONS:LEGACY_ACTIONS;
@@ -64,67 +66,20 @@ const howSheet=document.getElementById('howSheet');
 const closeHow=document.getElementById('closeHow');
 const closeHowButton=document.getElementById('closeHowButton');
 
-const P82='../workshop-watch/assets/vendor/admurin/pack82/Monster%20Pack%2082%20(Event)/Snowmen/';
-const P85='../workshop-watch/assets/vendor/admurin/pack85/Monster%20Pack%2085%20(Event%203)/Spritesheets/';
-const RABBIT='../workshop-watch/assets/vendor/admurin/rabbits/Monster%20Pack%20(Free)/Spritesheets/Updated%20Rabbit%20Horned/';
-const WINTER='../workshop-watch/assets/vendor/gherwit/winter/Winter-Download/Winter-tiles.png';
-
+const GNOMES={snowA:'basic',snowG:'double',snowC:'rapid',snowD:'slow',snowE:'heavy',snowF:'long'};
 const ASSETS={
-  winter:WINTER,
-  giftRed:'../shared/arcade-all-season/parcel-red.svg',
-  giftGreen:'../shared/arcade-all-season/parcel-green.svg',
-  giftBlue:'../shared/arcade-all-season/parcel-blue.svg',
-  snowA:'../shared/arcade-all-season/neutral-tower-A.png',
-  snowC:'../shared/arcade-all-season/neutral-hero.png',
-  snowD:'../shared/arcade-all-season/neutral-tower-D.png',
-  snowE:'../shared/arcade-all-season/neutral-tower-E.png',
-  snowF:'../shared/arcade-all-season/neutral-tower-F.png',
-  snowG:'../shared/arcade-all-season/neutral-tower-G.png',
-  ginger:'../shared/arcade-all-season/neutral-ginger.png',
-  slime:'../shared/arcade-all-season/neutral-slime.png',
-  devil:'../shared/arcade-all-season/neutral-devil.png',
-  rabbit:RABBIT+'Rabbit_Horned_Move.png'
-};
-
-// Exact labels/coordinates exported by the Workshop Watch Asset Organiser.
-// pathFloor supplies the normal 9-slice. snowFloor supplies inverse/inside corners.
-const GHERWIT={
-  snowGround:{col:12,row:1},
-  snowDetailSmall:{col:1,row:1},
-  snowDetailLarge:{col:0,row:1},
-  pathFloor:{
-    top_left_corner:{col:6,row:0},top_edge:{col:7,row:0},top_right_corner:{col:8,row:0},
-    left_edge:{col:6,row:1},centre:{col:7,row:1},right_edge:{col:8,row:1},
-    bottom_left_corner:{col:6,row:2},bottom_edge:{col:7,row:2},bottom_right_corner:{col:8,row:2}
-  },
-  snowFloor:{
-    top_left_corner:{col:9,row:0},top_edge:{col:7,row:2},top_right_corner:{col:10,row:0},
-    left_edge:{col:8,row:1},centre:{col:12,row:1},right_edge:{col:6,row:1},
-    bottom_left_corner:{col:9,row:1},bottom_edge:{col:7,row:0},bottom_right_corner:{col:10,row:1}
-  },
-  tree:{
-    tiles:[
-      {col:9,row:6,x:0,y:0},{col:10,row:6,x:1,y:0},{col:11,row:6,x:2,y:0},
-      {col:9,row:7,x:0,y:1},{col:10,row:7,x:1,y:1},{col:11,row:7,x:2,y:1},
-      {col:9,row:8,x:0,y:2},{col:10,row:8,x:1,y:2},{col:11,row:8,x:2,y:2}
-    ]
-  },
-  workshopGate:{
-    tiles:[
-      {col:6,row:0,x:0,y:0},{col:7,row:0,x:1,y:0},{col:8,row:0,x:2,y:0},
-      {col:3,row:5,x:0,y:1},{col:1,row:5,x:1,y:1},{col:5,row:5,x:2,y:1}
-    ]
-  }
+  ...Object.fromEntries(Object.entries(GNOMES).flatMap(([key,name])=>[1,2,3].flatMap(level=>['','-core','-right','-left','-popup','-icon',...(name==='basic'?['-pull','-release']:name==='heavy'?['-base','-lever','-tomato']:[])].map(part=>[key+level+part,'./garden/'+name+'-'+level+part+'.png'])))),
+  ginger:'./garden/burr.png',slime:'./garden/slug.png',rabbit:'./garden/beetle.png',devil:'./garden/armour.png',...Object.fromEntries(Object.entries({slime:'slug',rabbit:'beetle',devil:'armour'}).flatMap(([key,name])=>['front','left','right','rear'].map(dir=>[key+'-'+dir,'./garden/'+name+'-'+dir+'.png']))),shed:'./garden/shed-stand.png',harvest:'./garden/harvest.png',acorn:'./garden/acorn-icon.png',ground:'./garden/integrated-ground.png'
 };
 
 const TOWERS={
-  snowA:{name:'SNOWBALLER',asset:'snowA',cost:65,range:88,damage:10,rate:.55,shotSpeed:240,kind:'snow',slow:0,splash:0},
-  // DOUBLE TOSS deliberately uses the former green-hat Cheer snowman artwork.
-  snowB:{name:'DOUBLE TOSS',asset:'snowG',cost:90,range:88,damage:8,rate:.62,shotSpeed:255,kind:'double',slow:0,splash:0,shots:2},
-  snowC:{name:'RAPID SNOW',asset:'snowC',cost:95,range:82,damage:6,rate:.25,shotSpeed:275,kind:'rapid',slow:0,splash:0},
-  snowD:{name:'FROST THROW',asset:'snowD',cost:110,range:98,damage:8,rate:.72,shotSpeed:230,kind:'frost',slow:.42,splash:0},
-  snowE:{name:'HEAVY SNOW',asset:'snowE',cost:145,range:112,damage:30,rate:1.22,shotSpeed:190,kind:'heavy',slow:0,splash:30},
-  snowF:{name:'LONG SHOT',asset:'snowF',cost:130,range:142,damage:22,rate:1.02,shotSpeed:340,kind:'long',slow:0,splash:0}
+  snowA:{name:'SLINGSHOT',asset:'snowA',cost:65,range:88,damage:10,rate:.55,shotSpeed:240,kind:'snow',slow:0,splash:0},
+  // DOUBLE SEEDS deliberately uses the former green-hat Cheer gnome artwork.
+  snowB:{name:'DOUBLE SEEDS',asset:'snowG',cost:90,range:88,damage:8,rate:.62,shotSpeed:255,kind:'double',slow:0,splash:0,shots:2},
+  snowC:{name:'PEA SHOOTER',asset:'snowC',cost:95,range:82,damage:6,rate:.25,shotSpeed:275,kind:'rapid',slow:0,splash:0},
+  snowD:{name:'WATERING CAN',asset:'snowD',cost:110,range:98,damage:8,rate:.72,shotSpeed:230,kind:'frost',slow:.42,splash:0},
+  snowE:{name:'TOMATO TOSSER',asset:'snowE',cost:145,range:112,damage:30,rate:1.22,shotSpeed:190,kind:'heavy',slow:0,splash:30},
+  snowF:{name:'LONG SEED',asset:'snowF',cost:130,range:142,damage:22,rate:1.02,shotSpeed:340,kind:'long',slow:0,splash:0}
 };
 
 const ENEMIES={
@@ -141,18 +96,18 @@ const WAVES_PER_LEVEL=3;
 // Twelve fixed orthogonal tracks. Each stage changes the route instead of exposing a
 // player-facing left/right route toggle.
 const LEVELS=[
-  {name:'FROST GATE',pressure:1.00,route:[[168,472],[168,424],[88,424],[88,344],[248,344],[248,264],[120,264],[120,184],[216,184],[216,120],[168,120],[168,72]]},
+  {name:'GARDEN GATE',pressure:1.00,route:[[168,472],[168,424],[88,424],[88,344],[248,344],[248,264],[120,264],[120,184],[216,184],[216,120],[168,120],[168,72]]},
   {name:'HOOK PASS',pressure:1.02,route:[[168,472],[280,472],[280,360],[216,360],[216,232],[72,232],[72,120],[168,120],[168,72]]},
-  {name:'ICICLE RUN',pressure:1.04,route:[[168,472],[56,472],[56,392],[136,392],[136,296],[296,296],[296,184],[200,184],[200,104],[168,104],[168,72]]},
+  {name:'VINE RUN',pressure:1.04,route:[[168,472],[56,472],[56,392],[136,392],[136,296],[296,296],[296,184],[200,184],[200,104],[168,104],[168,72]]},
   {name:'STAIR PASS',pressure:1.06,route:[[168,472],[104,472],[104,424],[232,424],[232,376],[120,376],[120,328],[248,328],[248,280],[136,280],[136,232],[216,232],[216,184],[152,184],[152,136],[168,136],[168,72]]},
   {name:'NORTH LOOP',pressure:1.08,route:[[168,472],[40,472],[40,104],[120,104],[120,376],[280,376],[280,152],[200,152],[200,312],[152,312],[152,120],[168,120],[168,72]]},
   {name:'DEPOT SPIRAL',pressure:1.10,route:[[168,472],[296,472],[296,88],[56,88],[56,408],[248,408],[248,152],[104,152],[104,344],[200,344],[200,216],[152,216],[152,120],[168,120],[168,72]]},
   {name:'HOURGLASS',pressure:1.12,route:[[168,472],[56,472],[56,424],[280,424],[280,360],[88,360],[88,296],[248,296],[248,232],[120,232],[120,168],[216,168],[216,104],[168,104],[168,72]]},
-  {name:'POLAR DETOUR',pressure:1.14,route:[[168,472],[168,424],[296,424],[296,264],[200,264],[200,344],[72,344],[72,184],[136,184],[136,104],[168,104],[168,72]]},
+  {name:'HEDGE DETOUR',pressure:1.14,route:[[168,472],[168,424],[296,424],[296,264],[200,264],[200,344],[72,344],[72,184],[136,184],[136,104],[168,104],[168,72]]},
   {name:'CRATE LOOP',pressure:1.16,route:[[168,472],[72,472],[72,392],[264,392],[264,136],[104,136],[104,312],[216,312],[216,200],[152,200],[152,104],[168,104],[168,72]]},
-  {name:'BLIZZARD SERPENT',pressure:1.18,route:[[168,472],[296,472],[296,408],[40,408],[40,344],[280,344],[280,280],[56,280],[56,216],[264,216],[264,152],[88,152],[88,104],[168,104],[168,72]]},
-  {name:'ELF PASS',pressure:1.20,route:[[168,472],[120,472],[120,408],[216,408],[216,344],[136,344],[136,280],[200,280],[200,216],[152,216],[152,152],[184,152],[184,104],[168,104],[168,72]]},
-  {name:'WORKSHOP GAUNTLET',pressure:1.24,route:[[168,472],[40,472],[40,424],[296,424],[296,376],[56,376],[56,328],[280,328],[280,280],[72,280],[72,232],[264,232],[264,184],[88,184],[88,136],[248,136],[248,104],[168,104],[168,72]]}
+  {name:'CREEPER WAY',pressure:1.18,route:[[168,472],[296,472],[296,408],[40,408],[40,344],[280,344],[280,280],[56,280],[56,216],[264,216],[264,152],[88,152],[88,104],[168,104],[168,72]]},
+  {name:'ORCHARD PASS',pressure:1.20,route:[[168,472],[120,472],[120,408],[216,408],[216,344],[136,344],[136,280],[200,280],[200,216],[152,216],[152,152],[184,152],[184,104],[168,104],[168,72]]},
+  {name:'HARVEST GAUNTLET',pressure:1.24,route:[[168,472],[40,472],[40,424],[296,424],[296,376],[56,376],[56,328],[280,328],[280,280],[72,280],[72,232],[264,232],[264,184],[88,184],[88,136],[248,136],[248,104],[168,104],[168,72]]}
 ]
 
 const images={};
@@ -203,16 +158,16 @@ function loadAssets(){
   Promise.all(entries.map(([key,url])=>new Promise((resolve,reject)=>{
     const im=new Image();
     im.decoding='async';
-    im.onload=()=>{images[key]=im;resolve()};
+    im.onload=async()=>{try{await im.decode();}catch{}images[key]=im;resolve()};
     im.onerror=reject;
     im.src=url;
   }))).then(()=>{
     terrainArtCache=null;
     playButton.disabled=false;
-    playButton.textContent='DEFEND THE WORKSHOP';
+    playButton.textContent='DEFEND THE HARVEST';
     draw();
   }).catch(err=>{
-    console.error('Workshop Watch asset load failed',err);
+    console.error('Gnome Guard asset load failed',err);
     playButton.disabled=false;
     playButton.textContent='RETRY / PLAY';
     showBanner('ASSET LOAD ERROR');
@@ -390,7 +345,7 @@ function resetGame(){
   howSheet.classList.remove('show');
   towerPanel.classList.remove('show');
   towerChoices.forEach(b=>b.classList.remove('selected'));
-  buildHint.textContent='Choose a snowman, then tap clear snow to place it.';
+  buildHint.textContent='Choose a gnome, then tap clear snow to place it.';
   updateUI();draw();
 }
 
@@ -403,7 +358,7 @@ async function startGame(saved=null){
   started=true;routeOrder=courseOrder();
   resetGame();
   startOverlay.classList.remove('show');
-  showBanner('LEVEL 1 · '+currentLevel().name);
+  waveBanner.classList.remove('show');
   if(saved?.version===1&&saved.seed===rankedChallenge.seed&&endurance){restoring=true;const tr=saved.trace,pending=saved.pending??[];
    try{if(!Number.isInteger(tr?.ticks)||tr.ticks<0||tr.ticks>MAX_TICKS||!Array.isArray(tr.actions)||!Array.isArray(pending)||tr.actions.length+pending.length>MAX_ACTIONS)throw Error('bad checkpoint');
     let pos=0;while(trace.ticks<tr.ticks){if(gameEnded)throw Error('postterminal');while(pos<tr.actions.length&&tr.actions[pos][0]===trace.ticks)applySavedAction(tr.actions[pos++]);restoreTick();if(trace.ticks%400===0)await new Promise(r=>setTimeout(r,0));}
@@ -435,7 +390,7 @@ function startWave(manual=false){
   waveActive=true;prepRemaining=0;leaksThisWave=0;
   spawnQueue=makeWaveQueue();
   spawnClock=.12;
-  showBanner('LEVEL '+level+' · WAVE '+wave);
+  waveBanner.classList.remove('show');
   tone('wave');
   updateUI();publishCheckpoint();
 }
@@ -470,7 +425,7 @@ function advanceLevel(){
   towerPanel.classList.remove('show');
   towerChoices.forEach(b=>b.classList.remove('selected'));
   buildHint.textContent='New track: rebuild your defence for '+currentLevel().name+'.';
-  showBanner('LEVEL '+level+' · '+currentLevel().name);
+  waveBanner.classList.remove('show');
   tone('wave');
   updateUI();draw();
 }
@@ -507,12 +462,12 @@ function endGame(victory,partial=false){
   const final=adjustedScore(score+protectionBonus+efficiencyBonus);
   const isBest=final>best;
   if(isBest){best=final;}
-  resultEyebrow.textContent=victory?'ALL TRACKS SAFE':partial?'RUN COMPLETE':'PARCELS LOST';
+  resultEyebrow.textContent=victory?'ALL TRACKS SAFE':partial?'RUN COMPLETE':'HARVEST LOST';
   resultEyebrow.classList.toggle('danger',!victory&&!partial);
-  resultTitle.textContent=victory?'WORKSHOP SAVED!':'EVENT COMPLETE';
+  resultTitle.textContent=victory?'HARVEST SAVED!':'GAME OVER';
   finalScoreEl.textContent=(window.elfArcadeDisplayPoints?.(final)??(final));
   const cleared=levelsCleared;
-  finalBreakdown.textContent=wavesCleared+' waves cleared · '+perfectWaves+' perfect waves · '+lives+' parcels safe'+(window.elfArcadePointsActive?.()?' · Protection bonus included':' · +'+protectionBonus+' protection bonus · ×'+challenge.multiplier);
+  finalBreakdown.textContent=wavesCleared+' waves cleared · '+perfectWaves+' perfect waves · '+lives+' baskets safe'+(window.elfArcadePointsActive?.()?' · Protection bonus included':' · +'+protectionBonus+' protection bonus · ×'+challenge.multiplier);
   recordText.textContent=isBest?'NEW BEST SCORE '+(window.elfArcadeDisplayPoints?.(best)??(best)):'Best score: '+(window.elfArcadeDisplayPoints?.(best)??(best));
   bestStart.textContent=pad((window.elfArcadeDisplayPoints?.(best)??(best)),4);
   gameOverOverlay.classList.add('show');
@@ -531,7 +486,7 @@ function chooseBuildType(type){
   towerChoices.forEach(b=>b.classList.toggle('selected',b.dataset.tower===buildType));
   buildHint.textContent=buildType
     ? def.name+': tap clear snow to place.'
-    : 'Choose a snowman, then tap any clear snow to place it.';
+    : 'Choose a gnome, then tap any clear snow to place it.';
   draw();
 }
 
@@ -541,7 +496,7 @@ function placeTower(x,y){
   const cost=towerCost(buildType);
   if(money<cost){showBanner('NOT ENOUGH BUILD COINS');buildType=null;updateUI();return false}
   const gx=Math.round(x/4)*4,gy=Math.round(y/4)*4;
-  if(!canPlaceTower(gx,gy)){showBanner('PLACE ON CLEAR SNOW');return false}
+  if(!canPlaceTower(gx,gy)){showBanner('PLACE ON CLEAR GRASS');return false}
   record('build',buildType,gx,gy);
   money-=cost;
   towers.push({
@@ -553,7 +508,7 @@ function placeTower(x,y){
     buildType=null;
     towerChoices.forEach(b=>b.classList.remove('selected'));
   }
-  buildHint.textContent='Snowman placed. Build more or start the wave.';
+  buildHint.textContent='Gnome placed. Build more or start the wave.';
   updateUI();publishCheckpoint();return true;
 }
 
@@ -561,17 +516,20 @@ function selectTower(index){
   selectedTower=index;buildType=null;
   towerChoices.forEach(b=>b.classList.remove('selected'));
   const t=towers[index],def=TOWERS[t.type];
-  towerPanelName.textContent=def.name;
-  towerPanelStats.textContent='LEVEL '+t.level+' · '+towerStatText(t);
+  towerPanelName.textContent=def.name;updateUpgradeArt(t);
+  towerPanelStats.textContent='LEVEL '+t.level;updateGnomeStats(t);
   const cost=upgradeCost(t),sell=sellValue(t);
   upgradeCostEl.textContent=cost;sellValueEl.textContent=sell;
   upgradeButton.disabled=t.level>=3||money<cost;
   upgradeButton.textContent=t.level>=3?'MAX LEVEL':'UPGRADE '+cost;
   sellButton.textContent='SELL '+sell;
   towerPanel.classList.add('show');
-  buildHint.textContent='Snowman selected.';
+  buildHint.textContent='Gnome selected.';
 }
 
+function updateUpgradeArt(t){const key=GNOMES[TOWERS[t.type].asset],current=document.getElementById('gnomeCurrent'),next=document.getElementById('gnomeNext'),a='./garden/'+key+'-'+t.level+'-popup.png',b='./garden/'+key+'-'+Math.min(3,t.level+1)+'-popup.png';if(current.getAttribute('src')!==a)current.setAttribute('src',a);if(next.getAttribute('src')!==b)next.setAttribute('src',b);next.style.display=t.level===3?'none':'';document.getElementById('gnomeUpgradeArrow').style.display=t.level===3?'none':'';}
+function updateGnomeStats(t){const d=TOWERS[t.type];document.getElementById('gnomeDamage').textContent=Math.round(d.damage*(1+(t.level-1)*.4));document.getElementById('gnomeRange').textContent=Math.round(d.range*(1+(t.level-1)*.08));document.getElementById('gnomeRate').textContent=((1+(t.level-1)*.15)/d.rate).toFixed(1);}
+function closeGnomePanel(){selectedTower=-1;towerPanel.classList.remove('show');draw();}
 function towerStatText(t){
   const def=TOWERS[t.type];
   const damage=Math.round(def.damage*(1+(t.level-1)*.4));
@@ -627,7 +585,7 @@ function fireTower(t,target){
   const def=TOWERS[t.type];
   const levelScale=1+(t.level-1)*.4;
   const range=def.range*(1+(t.level-1)*.08);
-  t.row=rowForVector(target.x-t.x,target.y-t.y);
+  t.row=rowForVector(target.x-t.x,target.y-t.y);t.visualFacing=target.x>=t.x?1:-1;t.visualShotAt=animClock;
 
   const targets=[target];
   if((def.shots||1)>1){
@@ -642,8 +600,9 @@ function fireTower(t,target){
   }
 
   targets.forEach((shotTarget,i)=>{
+    const muzzle=gnomeMuzzle(t,i);
     projectiles.push({
-      x:t.x+(i===0?-2:2),y:t.y,
+      x:t.x+(i===0?-2:2),y:t.y,visualDX:muzzle.x-(t.x+(i===0?-2:2)),visualDY:muzzle.y-t.y,visualAge:0,
       target:shotTarget,
       damage:def.damage*levelScale,
       speed:def.shotSpeed,
@@ -663,7 +622,11 @@ function updateTowers(dt){
   for(const t of towers){
     t.cooldown-=dt;t.pulse=Math.max(0,t.pulse-dt);
     const target=targetForTower(t);
-    if(target)t.row=rowForVector(target.x-t.x,target.y-t.y);
+    if(target){t.row=rowForVector(target.x-t.x,target.y-t.y);if(t.visualShotAt==null||animClock-t.visualShotAt>(t.type==='snowE'?.37:.18))t.visualFacing=target.x>=t.x?1:-1;}
+    // Anticipation is visual-only. A pest just outside range lets the sling
+    // and catapult visibly cock before the first authorized simulation shot.
+    const def=TOWERS[t.type],near=enemies.some(e=>!e.dead&&pointDist(t.x,t.y,e.x,e.y)<def.range*(1+(t.level-1)*.08)+18);
+    t.visualPrep=(t.type==='snowA'||t.type==='snowE')&&near&&t.cooldown<=.26;
     if(t.cooldown<=0&&target)fireTower(t,target);
   }
 }
@@ -681,17 +644,16 @@ function hitEnemy(p,e){
     }
   }else hitOne(e);
 
-  for(let i=0;i<5;i++)particles.push({
-    x:e.x,y:e.y,
-    vx:(Math.random()-.5)*38,vy:(Math.random()-.5)*38,
-    life:.24,size:2
-  });
+  const color=p.kind==='heavy'?'#e24e38':p.kind==='frost'?'#77ddf5':p.kind==='rapid'?'#a4df68':'#e7bc6a';
+  for(let i=0;i<(p.kind==='heavy'?11:p.kind==='frost'?8:5);i++)particles.push({x:e.x,y:e.y,vx:(Math.random()-.5)*46,vy:(Math.random()-.5)*46,life:p.kind==='heavy'||p.kind==='frost'?.38:.24,size:p.kind==='heavy'||p.kind==='frost'?3:2,color});
+  if(p.kind==='heavy'||p.kind==='frost')particles.push({x:e.x,y:e.y,vx:0,vy:0,life:.36,size:p.kind==='heavy'?15:18,color,burst:p.kind==='frost'?'water':'tomato'});
   tone('hit');
 }
 
 function updateProjectiles(dt){
   for(const p of projectiles){
     if(p.dead)continue;
+    p.visualAge=(p.visualAge||0)+dt;
     const e=p.target;
     if(!e||e.dead||!enemies.includes(e)){p.dead=true;continue}
     const dx=e.x-p.x,dy=e.y-p.y,d=Math.hypot(dx,dy);
@@ -724,7 +686,7 @@ function updateEnemies(dt){
       lives=Math.max(0,lives-e.leak);
       leaksThisWave+=e.leak;
       objectiveHit=.42;
-      showBanner('-'+e.leak+' PARCEL'+(e.leak===1?'':'S'));
+      showBanner('-'+e.leak+' BASKET'+(e.leak===1?'':'S'));
       tone('leak');
       if(lives<=0){endGame(false);return}
     }
@@ -767,134 +729,54 @@ function update(dt){
   updateUI();
 }
 
-function drawAtlasCell(col,row,x,y,scale=1){
-  const im=images.winter;if(!im)return;
-  const s=TILE*scale;
-  ctx.drawImage(im,col*TILE,row*TILE,TILE,TILE,Math.round(x),Math.round(y),s,s);
-}
-
-function drawMappedTile(tile,x,y,scale=1){
-  if(tile)drawAtlasCell(tile.col,tile.row,x,y,scale);
-}
-
-function drawMappedComposite(asset,x,y,scale=1){
-  if(!asset)return;
-  for(const tile of asset.tiles){
-    drawAtlasCell(tile.col,tile.row,x+tile.x*TILE*scale,y+tile.y*TILE*scale,scale);
-  }
-}
-
-function drawSnowGround(){
-  for(let y=0;y<H;y+=TILE){
-    for(let x=0;x<W;x+=TILE)drawMappedTile(GHERWIT.snowGround,x,y,1);
-  }
-}
-
-function drawRoute(){
-  const mask=activeTerrainMask();
-
-  // The organiser's path sheet describes ONE route tile plus its eight
-  // surrounding transition cells. The route mask must therefore stay one tile
-  // wide: centre tile on the route, edging in the neighbouring snow cells.
-  for(let row=0;row<mask.length;row++){
-    for(let col=0;col<mask[row].length;col++){
-      if(mask[row][col]){
-        drawMappedTile(GHERWIT.pathFloor.centre,col*TILE,row*TILE,1);
-      }
-    }
-  }
-
-  // Then draw the eight surrounding transition pieces in the neighbouring
-  // snow cells. Concave bends use the inverse snow-floor corner pieces.
-  for(let row=0;row<mask.length;row++){
-    for(let col=0;col<mask[row].length;col++){
-      if(mask[row][col])continue;
-      const border=terrainBorderTile(mask,col,row);
-      if(!border)continue;
-      drawMappedTile(GHERWIT[border.set][border.role],col*TILE,row*TILE,1);
-    }
-  }
-}
-
-function drawObjective(){
-  // Keep the workshop and its saved presents visually distinct from buildable snow.
-  ctx.save();
-  const hit=objectiveHit>0;
-  ctx.fillStyle='#b7d6e180';ctx.beginPath();ctx.ellipse(168,57,62,22,0,0,Math.PI*2);ctx.fill();
-  ctx.fillStyle='#f0f8f9';ctx.beginPath();ctx.ellipse(168,51,59,18,0,0,Math.PI*2);ctx.fill();
-  ctx.strokeStyle='#afcbd5';ctx.lineWidth=1;ctx.stroke();
-  // Snow-capped gate tiles are drawn at their intended pixel scale.
-  drawMappedComposite(GHERWIT.workshopGate,144,32,1);
-  // Existing Christmas pack presents sit to either side of the gate.
-  const presents=[['giftGreen',113,47,13],['giftRed',126,52,16],['giftBlue',198,50,16],['giftRed',212,45,12]];
-  for(const [key,x,y,size] of presents){
-    if(!images[key])continue;
-    ctx.beginPath();ctx.ellipse(x,y+size/2,8,2.5,0,0,Math.PI*2);ctx.fillStyle='#426b8533';ctx.fill();
-    ctx.drawImage(images[key],x-size/2,y-size/2,size,size);
-  }
-  ctx.fillStyle='#315b60';ctx.fillRect(148,25,40,8);ctx.strokeStyle='#b89657';ctx.strokeRect(148,25,40,8);ctx.fillStyle='#f6e2b0';ctx.font='bold 6px system-ui';ctx.textAlign='center';ctx.fillText('WORKSHOP',168,31);
-  if(hit){ctx.strokeStyle='#e65055';ctx.lineWidth=3;ctx.beginPath();ctx.ellipse(168,51,61,21,0,0,Math.PI*2);ctx.stroke();}
-  ctx.restore();
-}
-
-function drawTerrain(){
+// Grass is buildable; warm stone-edged dirt is the exact existing pest lane.
+function drawGardenTerrain(){
   if(terrainArtCache?.level===level){ctx.drawImage(terrainArtCache.canvas,0,0);drawObjective();return}
-  drawSnowGround();
-  // Subtle stable drifts and glints across the snow. No decoration on the path.
-  for(let y=12;y<H;y+=19){
-    for(let x=12;x<W;x+=23){
-      const hash=((x*73+y*149+level*43)%97),px=x+(hash%7)-3,py=y+(hash%5)-2;
-      if(py<82||distanceToActivePath(px,py)<PATH_WIDTH/2+15)continue;
-      ctx.fillStyle=hash%3===0?'#d3e7ef':'#ffffffb0';
-      ctx.fillRect(px,py,hash%3===0?3:2,1);
-    }
-  }
-  drawRoute();
-
-  const details=[
-    [GHERWIT.snowDetailLarge,24,104],[GHERWIT.snowDetailSmall,296,136],
-    [GHERWIT.snowDetailSmall,32,272],[GHERWIT.snowDetailLarge,288,256],
-    [GHERWIT.snowDetailSmall,48,448],[GHERWIT.snowDetailLarge,272,432]
-  ];
-  for(const [tile,x,y] of details){
-    if(distanceToActivePath(x+8,y+8)>PATH_WIDTH/2+12)drawMappedTile(tile,x,y,1);
-  }
-
-  // Exact 3x3 tree assembled in the organiser.
-  const candidates=[
-    [8,88],[280,96],[8,208],[280,216],
-    [8,320],[280,328],[8,416],[280,416]
-  ];
-  let drawn=0;
-  for(let i=0;i<candidates.length&&drawn<4;i++){
-    const [x,y]=candidates[(i+level)%candidates.length];
-    if(distanceToActivePath(x+24,y+24)<PATH_WIDTH/2+32)continue;
-    drawMappedComposite(GHERWIT.tree,x,y,1);
-    drawn++;
-  }
-
-  if(images.winter){
-    // Terrain is static for a track. Cache once, not hundreds of atlas draws per frame.
-    const surface=document.createElement('canvas');surface.width=W;surface.height=H;
-    surface.getContext('2d').drawImage(canvas,0,0);
-    terrainArtCache={level,canvas:surface};
-  }
-  drawObjective();
+  ctx.fillStyle='#456c43';ctx.fillRect(0,0,W,H);
+  if(images.ground)ctx.drawImage(images.ground,0,0,W,H);
+  // Width and bends come from the very same continuous centreline distance
+  // used by placement collision, not a narrower decorative tile path.
+  for(let y=0;y<H;y+=2)for(let x=0;x<W;x+=2){const dist=distanceToActivePath(x+1,y+1);if(dist>PATH_WIDTH/2||y<70)continue;const h=((Math.imul(x+73,73856093)^Math.imul(y+97,19349663)^Math.imul(level+11,83492791))>>>0)%29;ctx.fillStyle=dist>PATH_WIDTH/2-3?(h%4===0?'#d3c28c':'#8c8253'):h<3?'#a67b4d':h>26?'#cda66f':'#b99462';ctx.fillRect(x,y,2,2);}
+  const surface=document.createElement('canvas');surface.width=W;surface.height=H;surface.getContext('2d').drawImage(canvas,0,0);terrainArtCache={level,canvas:surface};drawObjective();
+}
+function drawObjective(){
+  // The harvest stand, grass contact shadow and foreground tufts are baked into
+  // the exact board background. Only a brief hit tint is drawn dynamically.
+  if(objectiveHit>0){ctx.save();ctx.globalAlpha=.3;ctx.fillStyle='#ed5752';ctx.fillRect(146,68,44,5);ctx.restore();}
+}
+function drawTerrain(){drawGardenTerrain()}
+function gnomePose(t){const key=TOWERS[t.type].asset;return GNOME_POSES[GNOMES[key]+'-'+t.level];}
+function gnomeFacing(t){const facing=t.visualFacing||((t.row===2)?-1:1);return t.type==='snowE'&&t.visualFacing?-facing:facing;}
+function actionPose(t){return GNOME_ACTIONS[GNOMES[TOWERS[t.type].asset]+'-'+t.level];}
+function rotatePoint(point,pivot,angle){const dx=point[0]-pivot[0],dy=point[1]-pivot[1];return [pivot[0]+dx*Math.cos(angle)-dy*Math.sin(angle),pivot[1]+dx*Math.sin(angle)+dy*Math.cos(angle)];}
+function gnomeMuzzle(t,index=0){const pose=gnomePose(t),action=actionPose(t),tip=t.type==='snowA'?action.release:t.type==='snowE'?rotatePoint(action.cup,action.pivot,-.28):index&&t.type==='snowB'?pose.left:pose.right,f=gnomeFacing(t);return{x:t.x+(tip[0]-pose.anchor[0])*f,y:t.y+tip[1]-pose.anchor[1]};}
+function drawGnome(t,alpha=1,ghost=false){const key=TOWERS[t.type].asset+t.level,pose=gnomePose(t),a=pose.anchor,f=ghost?1:gnomeFacing(t),age=t.visualShotAt==null?1:animClock-t.visualShotAt,duration=t.type==='snowD'?.25:.18,phase=clamp(age/duration,0,1),amount=phase<1?Math.sin(Math.PI*phase):0;
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.globalAlpha=alpha;ctx.translate(Math.round(t.x),Math.round(t.y));ctx.scale(f,1);
+ const paint=(part,dx=0,dy=0,angle=0,pivot=[39,30])=>{const im=images[key+part];if(!im)return;ctx.save();ctx.translate(pivot[0]-a[0]+dx,pivot[1]-a[1]+dy);if(angle)ctx.rotate(angle);ctx.drawImage(im,-pivot[0],-pivot[1]);ctx.restore();};
+ if(ghost)paint('');
+ else if(t.type==='snowA'){
+   // The hand is drawn back before the simulation fires; on the actual firing
+   // tick the drawn release hand snaps forward and the carried acorn disappears.
+   paint(age<.17?'-release':t.visualPrep?'-pull':'');
+ }else if(t.type==='snowE'){
+   const {pivot}=actionPose(t),release=age<.38,angle=release?-.28*(1-clamp(age/.38,0,1)):t.visualPrep?.24:0;
+   paint('-base');paint('-lever',0,0,angle,pivot);
+   // One tomato in the cup only when cocked or idle; during release and reset
+   // the cup remains empty while the separately rendered projectile flies.
+   if(!release)paint('-tomato',0,0,angle,pivot);
+ }else if(!amount)paint('');
+ else{
+  paint('-core');
+  if(t.type==='snowD')paint('-right',0,Math.round(amount),.14*amount,[37,30]);
+  else paint('-right',-Math.round(2*amount),0);
+  if(t.type==='snowB')paint('-left',Math.round(2*amount),0);
+ }
+ ctx.restore();
 }
 
-function drawSheetFrame(key,cols,row,frame,x,y,dest=128,alpha=1){
-  const im=images[key];if(!im)return;
-  const cell=128;
-  const safeRow=clamp(row|0,0,3);
-  const safeFrame=((frame%cols)+cols)%cols;
-  ctx.save();
-  ctx.globalAlpha=alpha;
-  ctx.imageSmoothingEnabled=false;
-  ctx.drawImage(
-    im,safeFrame*cell,safeRow*cell,cell,cell,
-    Math.round(x-dest/2),Math.round(y-dest/2),dest,dest
-  );
-  ctx.restore();
+function drawSheetFrame(key,cols,row,frame,x,y,dest=128,alpha=1,upgrade=1){
+ if(key.startsWith('snow')){const type=Object.keys(TOWERS).find(t=>TOWERS[t].asset===key);if(type)drawGnome({type,level:upgrade,x,y,row},alpha,true);return;}
+ const directional=key!=='ginger',direction=['front','left','right','rear'][row]||'front';const im=images[directional?key+'-'+direction:key];if(!im)return;const size=Math.round(dest*.27);ctx.save();ctx.globalAlpha=alpha;ctx.imageSmoothingEnabled=false;ctx.translate(Math.round(x),Math.round(y));if(!directional&&row===2)ctx.scale(-1,1);const bob=frame%3===1?-1:0;ctx.drawImage(im,-Math.floor(size/2),-Math.floor(size/2)+bob,size,size);ctx.restore();
 }
 
 function drawTower(t,index){
@@ -909,15 +791,6 @@ function drawTower(t,index){
     ctx.restore();
   }
 
-  const frame=(Math.floor(animClock*5)+t.seed)%4;
-  const recoil=t.pulse>0?2:0;
-  let ox=0,oy=0;
-  if(recoil){
-    if(t.row===1)ox=-recoil;
-    else if(t.row===2)ox=recoil;
-    else if(t.row===0)oy=-recoil;
-    else oy=recoil;
-  }
   ctx.save();
   ctx.beginPath();ctx.ellipse(t.x,t.y+12,15,6,0,0,Math.PI*2);ctx.fillStyle='#315a7038';ctx.fill();
   if(t.level>1){
@@ -926,7 +799,7 @@ function drawTower(t,index){
     ctx.strokeStyle=t.level===3?'#936525':'#3b96b2';ctx.lineWidth=1.5;ctx.stroke();
   }
   ctx.restore();
-  drawSheetFrame(def.asset,4,t.row,frame,t.x+ox,t.y+oy-(t.level-1)*2,128+(t.level-1)*12);
+  drawGnome(t);
   ctx.save();
   const bx=t.x,by=t.y+18,w=8+t.level*6;
   ctx.beginPath();ctx.roundRect(bx-w/2,by-4,w,8,4);
@@ -949,8 +822,8 @@ function drawEnemy(e){
   const ratio=clamp(e.hp/e.maxHp,0,1);
   const barY=e.y-(def.boss?30:21);
   if(ratio<1||def.boss){
-    ctx.fillStyle='#193746cc';ctx.beginPath();ctx.roundRect(e.x-w/2,barY,w,4,2);ctx.fill();
-    if(ratio>0){ctx.fillStyle=ratio>.5?'#48bb82':ratio>.25?'#e8b75b':'#d9525d';ctx.beginPath();ctx.roundRect(e.x-w/2+.5,barY+.5,Math.max(.5,(w-1)*ratio),3,1.5);ctx.fill();}
+    ctx.fillStyle='#193746';ctx.fillRect(Math.round(e.x-w/2),Math.round(barY),w,5);
+    if(ratio>0){ctx.fillStyle=ratio>.5?'#48bb82':ratio>.25?'#e8b75b':'#d9525d';ctx.fillRect(Math.round(e.x-w/2)+1,Math.round(barY)+1,Math.max(1,Math.floor((w-2)*ratio)),3);}
   }
 
   if(e.slow>0){
@@ -960,12 +833,12 @@ function drawEnemy(e){
 }
 
 function drawProjectile(p){
-  ctx.save();
-  const x=p.x,y=p.y,r=p.kind==='heavy'?5.5:p.kind==='frost'?4.5:3.4;
-  ctx.beginPath();ctx.arc(x,y,r,0,Math.PI*2);
-  const g=ctx.createRadialGradient(x-r*.3,y-r*.4,.5,x,y,r);
-  g.addColorStop(0,'#fff');g.addColorStop(.55,p.kind==='frost'?'#c6f8ff':'#f3fcff');g.addColorStop(1,p.kind==='frost'?'#3995c5':'#82b5cb');
-  ctx.fillStyle=g;ctx.fill();ctx.strokeStyle='#6fabc677';ctx.lineWidth=.7;ctx.stroke();ctx.restore();
+ const fade=Math.max(0,1-(p.visualAge||0)/.20),x=Math.round(p.x+(p.visualDX||0)*fade),y=Math.round(p.y+(p.visualDY||0)*fade);
+ if(p.kind==='frost'){ctx.fillStyle='#146ca2';ctx.fillRect(x-4,y-3,9,7);ctx.fillRect(x-3,y-5,7,11);ctx.fillStyle='#47bfe8';ctx.fillRect(x-3,y-3,7,7);ctx.fillStyle='#8ee9fa';ctx.fillRect(x-2,y-3,4,3);ctx.fillStyle='#efffff';ctx.fillRect(x-2,y-3,2,1);const dx=p.target?.x-x||0,dy=p.target?.y-y||0,d=Math.hypot(dx,dy)||1;for(let i=1;i<=2;i++){ctx.fillStyle=i===1?'#70d7f4':'#b3f1ff';ctx.fillRect(Math.round(x-dx/d*(5+i*4)),Math.round(y-dy/d*(5+i*4)),3-i,3-i);}}
+ else if(p.kind==='heavy'){ctx.fillStyle='#7b291a';ctx.fillRect(x-4,y-3,8,7);ctx.fillStyle='#e85237';ctx.fillRect(x-3,y-3,6,5);ctx.fillStyle='#53993d';ctx.fillRect(x-1,y-4,3,2);}
+ else if(p.kind==='rapid'){ctx.fillStyle='#396b35';ctx.fillRect(x-3,y-3,6,6);ctx.fillStyle='#bce35f';ctx.fillRect(x-2,y-2,4,4);ctx.fillStyle='#f3f8ad';ctx.fillRect(x-2,y-2,2,1);}
+ else if(p.kind==='double'||p.kind==='long'){ctx.fillStyle='#9a622d';ctx.fillRect(x-2,y-2,5,4);ctx.fillStyle='#f5d27c';ctx.fillRect(x-1,y-2,3,2);}
+ else if(images.acorn)ctx.drawImage(images.acorn,x-5,y-5,10,10);
 }
 
 function drawPlacementGhost(){
@@ -999,8 +872,8 @@ function draw(){
   ctx.save();
   for(const p of particles){
     ctx.globalAlpha=clamp(p.life*2.4,0,1);
-    ctx.fillStyle='#f7fbff';
-    ctx.fillRect(Math.round(p.x),Math.round(p.y),Math.ceil(p.size),Math.ceil(p.size));
+    ctx.fillStyle=p.color||'#ffce6b';
+    if(p.burst){const x=Math.round(p.x),y=Math.round(p.y),r=p.size;if(p.burst==='water'){ctx.fillStyle='#238bc3';ctx.fillRect(x-r/2,y-2,r,4);ctx.fillRect(x-3,y-r/2,6,r);ctx.fillStyle='#8ce8ff';for(const [dx,dy] of [[-6,-6],[6,-6],[-8,1],[8,1],[-4,7],[4,7]]){ctx.fillRect(x+dx-1,y+dy-1,3,3);}ctx.fillStyle='#dcfbff';ctx.fillRect(x-2,y-2,4,4);}else{ctx.fillStyle='#e75339';ctx.fillRect(x-r/2,y-2,r,4);ctx.fillRect(x-2,y-r/2,4,r);ctx.fillRect(x-r/3,y-r/3,Math.ceil(r*.66),Math.ceil(r*.66));ctx.fillStyle='#ff9262';ctx.fillRect(x-2,y-2,3,3);}}else ctx.fillRect(Math.round(p.x),Math.round(p.y),Math.ceil(p.size),Math.ceil(p.size));
   }
   ctx.restore();
 
@@ -1010,10 +883,10 @@ function draw(){
 }
 
 function updateUI(){
-  waveHud.textContent='TRACK '+level+(endurance?'':'/'+TOTAL_LEVELS)+' · WAVE '+wave+'/'+WAVES_PER_LEVEL;
+  document.getElementById('stageHud').textContent=String(level).padStart(2,'0');waveHud.setAttribute('aria-label','Wave '+wave+' of '+WAVES_PER_LEVEL);
   const seconds=Math.max(0,Math.ceil(prepRemaining));
   countdownCard.hidden=waveActive||gameEnded;
-  countdownLabel.textContent=wave===1?'FIRST WAVE IN':'NEXT WAVE IN';
+  countdownLabel.textContent='NEXT WAVE';
   timeHud.textContent=String(seconds);
   countdownCard.classList.toggle('urgent',seconds<=5);
   countdownFill.style.transform='scaleX('+Math.max(0,Math.min(1,prepRemaining/prepDuration))+')';
@@ -1024,7 +897,7 @@ function updateUI(){
   levelLabel.textContent='LEVEL '+level+(endurance?'':'/'+TOTAL_LEVELS);
   levelName.textContent=currentLevel().name;
   startWaveButton.textContent=waveActive
-    ? 'DEFENDING…'
+    ? 'DEFENDING'
     : 'START NOW';
   startWaveButton.disabled=waveActive||gameEnded||paused;
 
@@ -1041,7 +914,7 @@ function updateUI(){
   }
 
   if(selectedTower>=0&&towers[selectedTower]){
-    const t=towers[selectedTower];
+    const t=towers[selectedTower];updateUpgradeArt(t);
     const cost=upgradeCost(t);
     upgradeButton.disabled=t.level>=3||money<cost;
     upgradeButton.textContent=t.level>=3?'MAX LEVEL':'UPGRADE '+cost;
@@ -1062,7 +935,7 @@ function handleCanvasPointer(e){
   const p=pointerToGame(e);
   pointer={x:p.x,y:p.y,inside:true};
 
-  // Existing snowmen always take selection priority.
+  // Existing gnomes always take selection priority.
   let hit=-1,bestD=18;
   towers.forEach((t,i)=>{
     const d=pointDist(p.x,p.y,t.x,t.y);
@@ -1076,7 +949,7 @@ function handleCanvasPointer(e){
   }
 
   selectedTower=-1;towerPanel.classList.remove('show');
-  buildHint.textContent='Choose a snowman, then tap any clear snow to place it.';
+  buildHint.textContent='Choose a gnome, then tap clear grass to place it.';
   draw();
 }
 
@@ -1130,7 +1003,7 @@ canvas.addEventListener('pointermove',e=>{
 canvas.addEventListener('pointerleave',()=>{pointer.inside=false;if(buildType)draw()});
 
 startWaveButton.addEventListener('click',()=>{if(!paused)startWave(true)});
-if(endurance){document.getElementById('trackHowCopy').textContent='Clear three waves to unlock the next track.';document.getElementById('workshopHowFooter').textContent='Prepare 30 seconds for a new track, 20 seconds between waves. Start Now skips the wait. Keep defending until all 10 parcels are lost.';}document.getElementById('rankedFinishBtn').hidden=endurance;if(endurance)document.getElementById('rankedFinishBtn').style.setProperty('display','none','important');document.getElementById('rankedFinishBtn').addEventListener('click',()=>{if(!endurance&&trace.ticks>0&&!gameEnded){if(trace.actions.at(-1)?.[0]===trace.ticks&&trace.ticks<MAX_TICKS){paused=false;const preparing=!waveActive;trace.ticks++;elapsed+=1/HZ;update(1/HZ);if(preparing&&!gameEnded&&!waveActive){prepRemaining=Math.max(0,prepRemaining-1/HZ);if(prepRemaining<=0)startWave();}}pauseSheet.classList.remove('show');endGame(false,true)}});
+if(endurance){document.getElementById('trackHowCopy').textContent='Clear three waves to unlock the next track.';document.getElementById('workshopHowFooter').textContent='Prepare 30 seconds for a new track, 20 seconds between waves. Start Now skips the wait. Keep defending until all 10 harvest baskets are lost.';}document.getElementById('rankedFinishBtn').hidden=endurance;if(endurance)document.getElementById('rankedFinishBtn').style.setProperty('display','none','important');document.getElementById('rankedFinishBtn').addEventListener('click',()=>{if(!endurance&&trace.ticks>0&&!gameEnded){if(trace.actions.at(-1)?.[0]===trace.ticks&&trace.ticks<MAX_TICKS){paused=false;const preparing=!waveActive;trace.ticks++;elapsed+=1/HZ;update(1/HZ);if(preparing&&!gameEnded&&!waveActive){prepRemaining=Math.max(0,prepRemaining-1/HZ);if(prepRemaining<=0)startWave();}}pauseSheet.classList.remove('show');endGame(false,true)}});
 function cancelBuildDrag(){
   if(!dragBuild)return;
   const {button,id}=dragBuild;dragBuild=null;button.classList.remove('dragging');
@@ -1179,9 +1052,9 @@ towerChoices.forEach(b=>{
   });
   b.addEventListener('pointercancel',e=>{if(dragBuild?.id===e.pointerId)recoverInterruptedBuild()});
   b.addEventListener('lostpointercapture',e=>{if(dragBuild?.id===e.pointerId)recoverInterruptedBuild()});
-  b.addEventListener('click',e=>{if(!e.isTrusted||performance.now()>suppressShopClickUntil)chooseBuildType(b.dataset.tower)});
+  b.addEventListener('click',e=>{if(!e.isTrusted||e.detail===0||performance.now()>suppressShopClickUntil)chooseBuildType(b.dataset.tower)});
 });
-upgradeButton.addEventListener('click',upgradeSelected);
+upgradeButton.addEventListener('click',upgradeSelected);document.getElementById('closeGnomePanel').addEventListener('click',closeGnomePanel);
 sellButton.addEventListener('click',sellSelected);
 playButton.addEventListener('click',()=>startGame());
 againButton.addEventListener('click',startGame);
@@ -1222,41 +1095,41 @@ if(window.ElfDemo)window.ElfDemo.run(async d=>{
  async function choose(type,copy){await d.say(copy,btn(type));if(buildType!==type)await d.tapAction(btn(type),()=>btn(type).click());check(buildType===type,"defender selected")}
  async function build(y,copy){const p=spot(y),before=towers.length,coins=money;await d.say(copy,pos(p));await d.press(canvas,130,pos(p));await d.wait(300);check(towers.length===before+1&&money<coins,"placement and payment");return towers.at(-1)}
  async function select(t,copy){await d.say(copy,pos(t));await d.press(canvas,130,pos(t));check(towers[selectedTower]===t&&towerPanel.classList.contains("show"),"selected tower panel")}
- await d.say("These are your build coins. Each snowman costs build coins to build.",moneyHud);
+ await d.say("These are your build coins. Each gnome costs build coins to build.",moneyHud);
  const firstSpot=spot(419),firstCash=money;
  await d.say("Drag BALLER from the tray onto clear snow beside the path.",btn("snowA"));
  await d.gesture(btn("snowA"),btn("snowA"),pos(firstSpot),650);
  check(towers.length===1&&money<firstCash,"drag purchase");
  const first=towers[0];
- await d.say("The snowman is built and its price has been taken from your build coins.",moneyHud);
+ await d.say("The gnome is built and its price has been taken from your build coins.",moneyHud);
  const secondSpot=spot(347),secondCash=money;
- await d.say("Drag another snowman into position. Unaffordable defenders are greyed out.",btn("snowA"));
+ await d.say("Drag another gnome into position. Unaffordable defenders are greyed out.",btn("snowA"));
  await d.gesture(btn("snowA"),btn("snowA"),pos(secondSpot),600);
  check(towers.length===2&&money<secondCash,"second drag purchase");
  const second=towers[1];
- await select(second,"Tap an existing snowman to view its level, damage, range and options.");
- await d.say("Tap SELL to remove this snowman and get some build coins back.",sellButton);
+ await select(second,"Tap an existing gnome to view its level, damage, range and options.");
+ await d.say("Tap SELL to remove this gnome and get some build coins back.",sellButton);
  let cash=money;await d.tapAction(sellButton,()=>sellButton.click());await d.wait(350);
  check(!towers.includes(second)&&money>cash,"sale removes tower and refunds build coins");
- await select(first,"Tap the remaining snowman to open its upgrade panel.");
+ await select(first,"Tap the remaining gnome to open its upgrade panel.");
  await d.say("Tap UPGRADE to spend build coins and increase its damage and range.",upgradeButton);
  cash=money;await d.tapAction(upgradeButton,()=>upgradeButton.click());await d.wait(450);
  check(first.level===2&&money<cash,"level two and upgrade payment");
  await d.say("Its icy base and two rank marks show the upgrade. Gold marks identify the highest tier.",towerPanelStats);
  await d.say("The countdown starts the wave automatically. Tap START NOW if your defenders are ready.",startWaveButton);
  await d.tapAction(startWaveButton,()=>startWaveButton.click());check(waveActive,"wave starts");
- await d.say("Snowmen attack automatically when an enemy enters their range.",pos(first));
+ await d.say("Gnomes attack automatically when an enemy enters their range.",pos(first));
  const startCash=money;for(let i=0;i<160&&money===startCash&&waveActive;i++)await d.wait(100);
  check(money>startCash,"enemy or wave reward earned");
  await d.say("Defeating enemies earns build coins and score. Spend your new build coins on more defenders.",moneyHud);
  for(let i=0;i<180&&money<towerCost("snowA")&&waveActive;i++)await d.wait(100);
  if(money>=towerCost("snowA")){
-  await choose("snowA","Choose another snowman. You can build even while a wave is running.");
+  await choose("snowA","Choose another gnome. You can build even while a wave is running.");
   await build(300,"Tap clear snow further along the path to reinforce your defence.");
  }
  // A later-stage practice example lets the player see the specialist controls.
  resetGame();money=900;updateUI();draw();
- await d.say("In this practice example you've saved more build coins. Different snowmen have different abilities.",moneyHud);
+ await d.say("In this practice example you've saved more build coins. Different gnomes have different abilities.",moneyHud);
  const special=[["snowB","DOUBLE fires two snowballs."],["snowC","RAPID fires much faster."],["snowD","FROST slows enemies."],["snowE","HEAVY hits several nearby enemies."],["snowF","LONG can reach enemies from much further away."]];
  for(let i=0;i<special.length;i++){const [type,copy]=special[i],p=spot(420-i*67),n=towers.length;await d.say(copy+" Drag it onto clear snow.",btn(type));await d.gesture(btn(type),btn(type),pos(p),500);check(towers.length===n+1,"specialist placement");}
  await d.say("Start the wave to see your different defenders working together.",startWaveButton);
