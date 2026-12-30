@@ -1,7 +1,8 @@
 import * as legacyRules from './engine.mjs';
 import * as paidRules from './engine-v3.mjs';
-let engine=paidRules;
-const canUndo=state=>engine===paidRules&&paidRules.syrupCanUndo(state);
+import * as rewardRules from './engine-v4.mjs';
+let engine=rewardRules;
+const canUndo=state=>engine!==legacyRules&&engine.syrupCanUndo(state);
 import {paintCanvas,animatedPour} from './glass-art.mjs?v=11-smooth-return';
 const {createElfAudio}=(()=>{// Shared, optional, non-blocking Elflympics audio. All files are bundled locally.
 const base=new URL("../shared/audio/",location.href);
@@ -82,7 +83,7 @@ function render(){
  const glassHeight=Math.max(1,Math.floor(Math.min(glassRowHeight,cellW*.98/.61,innerWidth>=800?235:220)));
  rack.style.setProperty("--glass-height",glassHeight+"px");rack.style.setProperty("--glass-width",Math.floor(glassHeight*.61)+"px");
  $("level").textContent=String(board.board).padStart(2,"0");$("score").textContent=String(total);$("pours").textContent=String(board.allowance-board.moves).padStart(2,"0");$("pours").parentElement.classList.toggle("danger",board.allowance-board.moves<=3);$("filled").textContent=board.bottles.filter(filled).length+"/"+board.colours;
- $("symbols").disabled=busy||waiting||ended;$("undo").hidden=engine!==paidRules;$("undo").disabled=busy||waiting||ended||!canUndo(board);$("undoHint").hidden=!(engine===paidRules&&canUndo(board)&&!engine.syrupHasPour(board.bottles));$("controls").dataset.legacy=String(engine!==paidRules);$("symbols").setAttribute("aria-pressed",String(labels));
+ $("symbols").disabled=busy||waiting||ended;$("undo").hidden=engine===legacyRules;$("undo").disabled=busy||waiting||ended||!canUndo(board);$("undoHint").hidden=!(engine!==legacyRules&&canUndo(board)&&!engine.syrupHasPour(board.bottles));$("controls").dataset.legacy=String(engine===legacyRules);$("symbols").setAttribute("aria-pressed",String(labels));$("symbols").textContent=labels?"Colour Symbols: On":"Colour Symbols: Off";
  const oldFocus=document.activeElement?.dataset?.index;
  rack.innerHTML=board.bottles.map((b,i)=>{const top=b.length?COLORS[b.at(-1)].name:"empty",legal=selection!==null&&engine.syrupCanPour(board.bottles,selection,i),s=b.length?b.map(v=>COLORS[v].name).join(", "):"empty";return '<button class="bottle'+(selection===i?' selected':'')+(legal?' target':'')+(filled(b)?' sealed':'')+'" data-index="'+i+'" data-ea-direct-object="true" type="button" aria-label="Bottle '+(i+1)+': '+s+' (top '+top+')" aria-pressed="'+(selection===i)+'"><canvas aria-hidden="true"></canvas>'+sealMarkup(filled(b),i)+'</button>'}).join("");
  // Correct dimensions come from actual fitted CSS canvas; no stretched bitmap.
@@ -119,7 +120,7 @@ function restoreBoard(saved){
  let next=engine.makeSyrupBoard(seed,board.board),accepted=[];
  for(const p of saved.pours){
   if(!Array.isArray(p))return false;
-  const result=p.length===1&&p[0]==="undo"&&engine===paidRules?paidRules.syrupUndo(next):p.length===2?engine.syrupPour(next,p[0],p[1]):null;
+  const result=p.length===1&&p[0]==="undo"&&engine!==legacyRules?engine.syrupUndo(next):p.length===2?engine.syrupPour(next,p[0],p[1]):null;
   if(!result)return false;next=result;accepted.push(p.slice());
  }
  board=next;trace=accepted;labels=saved.labels===true;selection=!next.terminal&&Number.isInteger(saved.selection)&&saved.selection>=0&&saved.selection<next.bottles.length&&next.bottles[saved.selection].length?saved.selection:null;
@@ -161,14 +162,14 @@ function applyAnimation(result,from,to,action){
 }
 function undo(){
  if(!ready()||!canUndo(board))return;
- const result=paidRules.syrupUndo(board);
+ const result=engine.syrupUndo(board);
  if(!result)return;
  sound("select",{volume:.16,duration:.18});applyAnimation(result,result.from,result.to,["undo"]);
 }
 $("undo").addEventListener("click",undo);
 
 $("bottles").addEventListener("click",e=>{const el=e.target.closest("[data-index]");if(el)choose(Number(el.dataset.index));});
-$("symbols").addEventListener("click",()=>{if(!ready())return;labels=!labels;render();publishCheckpoint();announce(labels?"Colour symbols on":"Colour symbols off");});
+$("symbols").addEventListener("click",()=>{if(!ready())return;labels=!labels;parent.postMessage({type:"elf-arcade-syrup-symbols",game:checkpointGame,enabled:labels},"*");render();publishCheckpoint();announce(labels?"Colour symbols on":"Colour symbols off");});
 $("retry").addEventListener("click",()=>{if(waiting&&board?.terminal)sendProof();});
 document.addEventListener("keydown",e=>{if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key.toLowerCase()==="u"){e.preventDefault();undo();return;}const keys="1234567890-=",i=keys.indexOf(e.key);if(i>=0&&e.key.length===1){e.preventDefault();choose(i);}else if(e.key==="Escape"&&ready()){selection=null;render();publishCheckpoint();}});
 window.addEventListener("resize",()=>{if(board&&!busy)render();});
@@ -176,7 +177,7 @@ window.elfArcadeActionAudioEnabled=()=>ready();
 window.elfArcadeHelpPause=(on)=>{if(on){if(busy||waiting||ended)return false;paused=true;audio.stopAll();return true;}paused=false;if(window.__syrupNext){const next=window.__syrupNext;delete window.__syrupNext;startBoard(next);}return true;};
 window.addEventListener("message",e=>{
  if(!embedded||e.source!==parent||!e.data||typeof e.data!=="object")return;const d=e.data;
- if(d.type==="elf-arcade-init"&&d.game==="christmas-potion-sort"&&!booted){const c=d.challenge,st=d.state;engine=c?.version===legacyRules.VERSION&&c.rules===legacyRules.RULES?legacyRules:paidRules;if(c?.version!==engine.VERSION||c.rules!==engine.RULES||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff||c.max_pours!==50)return;
+ if(d.type==="elf-arcade-init"&&d.game==="christmas-potion-sort"&&!booted){const c=d.challenge,st=d.state;engine=[legacyRules,paidRules,rewardRules].find(e=>e.VERSION===c?.version&&e.RULES===c?.rules);if(!engine)return;labels=d.syrupSymbols===true;if(c?.version!==engine.VERSION||c.rules!==engine.RULES||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff||c.max_pours!==50)return;
   seed=c.seed;total=Number.isSafeInteger(st?.score)&&st.score>=0?st.score:0;startBoard(Number.isSafeInteger(st?.next_board)&&st.next_board>=1?st.next_board:1);booted=true;restoreBoard(d.checkpoint);publishCheckpoint();if(waiting)sendProof();parent.postMessage({type:"elf-arcade-auto-started",game:"christmas-potion-sort"},"*");}
  if(d.type==="elf-arcade-resume-checkpoint"&&d.game===checkpointGame&&booted&&!busy&&!waiting&&trace.length===0){if(restoreBoard(d.checkpoint)){publishCheckpoint();if(waiting)sendProof();}}
  if(d.type==="elf-arcade-checkpoint-flush"&&d.game===checkpointGame){publishCheckpoint();parent.postMessage({type:"elf-arcade-checkpoint-ack",game:checkpointGame,token:d.token},"*");}
