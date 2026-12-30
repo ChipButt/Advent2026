@@ -124,7 +124,11 @@ button,input{font:inherit}button{cursor:pointer}button:focus-visible,a:focus-vis
  html[data-ea-season-table] .miniError{min-height:16px;margin-top:5px}
 }
 </style><script>
-(()=>{'use strict';const $=id=>document.getElementById(id);let state=null,order=[],selected=[],pending=null,retry=false,seq=0,initialized=false,terminal=false,miniOpen=false;
+(()=>{'use strict';const $=id=>document.getElementById(id);let state=null,order=[],selected=[],pending=null,retry=false,seq=0,initialized=false,terminal=false,miniOpen=false,restoring=false,lastCheckpoint="";
+const checkpointGame='fourfold';
+function boardKey(){return JSON.stringify([state?.tiles?.map(t=>[t.id,t.text]).sort((a,b)=>String(a[0]).localeCompare(String(b[0]))),state?.seal?.code||null,state?.seal?.shift??null]);}
+function publishCheckpoint(force=false){if(!initialized||!state||terminal||restoring)return;const checkpoint={version:1,seq,board:boardKey(),order:[...order],selected:[...selected],miniOpen,cipherAnswer:miniOpen?($('cipherAnswer')?.value||''):''};const key=JSON.stringify(checkpoint);if(!force&&key===lastCheckpoint)return;lastCheckpoint=key;parent.postMessage({type:'elf-arcade-run-checkpoint',game:checkpointGame,checkpoint},'*');}
+function restoreCheckpoint(c){if(!initialized||!state||terminal||pending||c?.version!==1||c.seq!==seq||c.board!==boardKey())return false;const ids=state.tiles.map(t=>t.id),allowed=new Set(state.tiles.filter(t=>t.text!==null).map(t=>t.id));if(!Array.isArray(c.order)||c.order.length!==ids.length||new Set(c.order).size!==ids.length||c.order.some(i=>!ids.includes(i))||!Array.isArray(c.selected)||c.selected.length>4||new Set(c.selected).size!==c.selected.length||c.selected.some(i=>!allowed.has(i)))return false;restoring=true;try{order=[...c.order];selected=[...c.selected];if(c.miniOpen===true&&state.seal){openMini(false);const input=$('cipherAnswer');if(input&&typeof c.cipherAnswer==='string')input.value=c.cipherAnswer.slice(0,state.seal.length);}else if(miniOpen)closeMini();render();}finally{restoring=false;}publishCheckpoint(true);return true;}
 function message(s,klass=''){$('notice').textContent=s;$('notice').className='notice '+klass}
 function drawRow(g,revealed=false){const row=document.createElement('div');row.className='solvedRow'+(revealed?' revealed':'');const title=document.createElement('strong'),words=document.createElement('small');title.textContent=g.name+(revealed?' (not found)':'');words.textContent=g.words.join(' · ');row.append(title,words);$('solved').append(row)}
 function render(){const found=state?.solved?.length||0;$('roundName').textContent='RANKED BOARD';$('roundDifficulty').textContent='MIXED CONNECTIONS';$('groupCount').textContent=found+' OF 4 GROUPS FOUND';$('pips').replaceChildren();$('lives').replaceChildren();
@@ -137,19 +141,20 @@ function render(){const found=state?.solved?.length||0;$('roundName').textConten
  $('submit').disabled=!state||terminal||(!retry&&(!!pending||selected.length!==4));$('submit').textContent=retry?'RETRY GROUP':selected.length===4?'SUBMIT FOUR':'SELECT '+(4-selected.length)+' MORE';
  $('clear').disabled=!state||terminal||!!pending;$('shuffle').disabled=!state||terminal||!!pending;
  if(miniOpen){$('miniSubmit').disabled=terminal||(!retry&&!!pending);$('miniSubmit').textContent=retry?'Retry answer':'Reveal tile';$('closeMini').disabled=!!pending;}
+ publishCheckpoint();
 }
 function send(a){if(!state||terminal||pending)return;pending={action:a,requestKey:globalThis.crypto?.randomUUID?.()||Math.random().toString(36).slice(2)+Date.now()};retry=false;if(miniOpen)$('miniError').textContent='Checking…';else message('Checking your group…');render();window.parent.postMessage({type:'elf-arcade-action',...pending},'*')}
 function retryAction(){if(!pending||!retry)return;retry=false;render();window.parent.postMessage({type:'elf-arcade-action',...pending},'*')}
 function cipherRow(chars,className){const row=document.createElement('div');row.className='cipherAlphabet '+className;for(const char of chars){const item=document.createElement('span');item.textContent=char;row.append(item)}return row}
-function openMini(){const p=state?.seal;if(!p||pending||terminal)return;miniOpen=true;$('miniOverlay').hidden=false;$('miniTitle').textContent='Cipher wheel';$('miniIntro').textContent='Decode the message to reveal the hidden tile.';$('miniError').textContent='';$('cipher').hidden=false;$('crossword').hidden=true;$('wordle').hidden=true;
+function openMini(focus=true){const p=state?.seal;if(!p||pending||terminal)return;miniOpen=true;$('miniOverlay').hidden=false;$('miniTitle').textContent='Cipher wheel';$('miniIntro').textContent='Decode the message to reveal the hidden tile.';$('miniError').textContent='';$('cipher').hidden=false;$('crossword').hidden=true;$('wordle').hidden=true;
  const root=$('cipher');root.replaceChildren();const panel=document.createElement('div');panel.className='cipherPanel';const title=document.createElement('div');title.className='cipherMode';title.textContent='ROTATING ALPHABET';
  const explain=document.createElement('div');explain.className='cipherHow';explain.textContent='The sender shifted letters FORWARD '+p.shift+' places. Shift BACK '+p.shift+' to decode.';
  const alpha='ABCDEFGHIJKLMNOPQRSTUVWXYZ',encoded=alpha.slice(p.shift)+alpha.slice(0,p.shift),map=document.createElement('div');map.className='cipherMapping';const label=document.createElement('div');label.className='cipherMapTitle';label.textContent='PLAIN ALPHABET ↓ CODED ALPHABET';map.append(label);
  for(let i=0;i<26;i+=13)map.append(cipherRow(alpha.slice(i,i+13),'plain'),cipherRow(encoded.slice(i,i+13),'code'));
  const c=document.createElement('div');c.className='cipherMessage';for(const letter of p.code){let e=document.createElement('span');e.className='cipherLetter';e.textContent=letter;c.append(e)}
- const input=document.createElement('input');input.id='cipherAnswer';input.className='miniInput cipherAnswerField';input.maxLength=p.length;input.autocomplete='off';input.spellcheck=false;input.setAttribute('autocapitalize','characters');input.setAttribute('aria-label','Decoded word');input.addEventListener('keydown',e=>{if(e.key==='Enter')$('miniSubmit').click()});
- panel.append(title,explain,map,c,input);root.append(panel);input.focus({preventScroll:true});render();}
-function closeMini(){miniOpen=false;$('miniOverlay').hidden=true;document.activeElement?.blur?.()}
+ const input=document.createElement('input');input.id='cipherAnswer';input.className='miniInput cipherAnswerField';input.maxLength=p.length;input.autocomplete='off';input.spellcheck=false;input.setAttribute('autocapitalize','characters');input.setAttribute('aria-label','Decoded word');input.addEventListener('keydown',e=>{if(e.key==='Enter')$('miniSubmit').click()});input.addEventListener('input',()=>publishCheckpoint());
+ panel.append(title,explain,map,c,input);root.append(panel);if(focus)input.focus({preventScroll:true});render();}
+function closeMini(){miniOpen=false;$('miniOverlay').hidden=true;document.activeElement?.blur?.();publishCheckpoint()}
 function apply(m){if(!m?.state||!Number.isInteger(m.seq)||m.seq<seq)return;seq=m.seq;state=m.state;terminal=state.phase==='done'||['finished','lost','expired','abandoned','invalid'].includes(m.status);if(terminal&&Number.isSafeInteger(m.result?.score))$('endScore').textContent=String(m.result.score);const wasMini=miniOpen;selected=[];order=state.tiles.map(t=>t.id);
  if(wasMini&&(!state.seal||terminal)){closeMini();message(state.notice||'Tile revealed!','success')}
  else if(wasMini){$('miniError').textContent=state.notice||'Check your answer.';}
@@ -161,9 +166,12 @@ $('closeMini').onclick=()=>{if(!pending)closeMini()};$('miniOverlay').onclick=e=
 $('miniSubmit').onclick=()=>{if(retry&&pending?.action.type==='unlock'){retryAction();return}const a=$('cipherAnswer')?.value.trim().toUpperCase();if(!a||a.length!==state?.seal?.length){$('miniError').textContent='Enter the decoded word.';return}send({type:'unlock',answer:a})};
 $('endOverlay').hidden=true;
 window.addEventListener('message',e=>{if(e.source!==window.parent)return;const m=e.data;
- if(m?.type==='elf-arcade-init'&&!initialized&&m.game==='fourfold'){const c=m.state||m.challenge;if(!c||!Array.isArray(c.tiles)||!Array.isArray(c.solved)||!Array.isArray(c.revealed)||!Number.isInteger(c.mistakes))return;initialized=true;apply({state:c,seq:m.seq||0,status:'active'});}
+ if(m?.type==='elf-arcade-init'&&!initialized&&m.game==='fourfold'){const c=m.state||m.challenge;if(!c||!Array.isArray(c.tiles)||!Array.isArray(c.solved)||!Array.isArray(c.revealed)||!Number.isInteger(c.mistakes))return;initialized=true;restoring=true;apply({state:c,seq:m.seq||0,status:'active'});restoring=false;if(!restoreCheckpoint(m.checkpoint))publishCheckpoint(true);}
+ else if(m?.game===checkpointGame&&m.type==='elf-arcade-resume-checkpoint')restoreCheckpoint(m.checkpoint);
+ else if(m?.game===checkpointGame&&m.type==='elf-arcade-checkpoint-flush'){publishCheckpoint(true);parent.postMessage({type:'elf-arcade-checkpoint-ack',game:checkpointGame,token:m.token},'*');}
  else if(m?.type==='elf-arcade-state'&&pending&&m.requestKey===pending.requestKey){pending=null;retry=false;apply(m.receipt);}
  else if(m?.type==='elf-arcade-action-error'&&pending&&m.requestKey===pending.requestKey){retry=m.retryable===true;if(!retry)pending=null;if(miniOpen)$('miniError').textContent=m.message||'Unable to save answer.';else message(m.message||'Unable to save group.','error');render();}});
+window.addEventListener('pagehide',()=>publishCheckpoint(true));document.addEventListener('visibilitychange',()=>{if(document.hidden)publishCheckpoint(true)});
 message('Preparing your ranked FourFold board…');render();window.parent.postMessage({type:'elf-arcade-ready'},'*');
 
 /* Authoritative ranked guide pause: freeze visual timer and accept server elapsed on resume. */

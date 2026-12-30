@@ -1,0 +1,28 @@
+import assert from 'node:assert/strict';
+import {createServer} from 'node:http';
+import {readFile,stat} from 'node:fs/promises';
+import {resolve,extname,sep} from 'node:path';
+import {pathToFileURL} from 'node:url';
+const {chromium}=await import(process.env.PLAYWRIGHT_MODULE?pathToFileURL(process.env.PLAYWRIGHT_MODULE).href:'playwright');
+const root=process.cwd(),mime={'.html':'text/html','.css':'text/css','.js':'text/javascript','.mjs':'text/javascript','.json':'application/json','.png':'image/png','.webp':'image/webp','.svg':'image/svg+xml','.woff2':'font/woff2'};
+const four={phase:'battle',tiles:Array.from({length:16},(_,id)=>({id,text:id===10?null:'WORD'+id})),seal:{id:10,code:'LHMTRBTKD',shift:25,length:9},solved:[],revealed:[],mistakes:0,notice:''};
+const salad={phase:'battle',theme:'Cricket terms',grid:'ASSTEMAOUNIBRPSL',lengths:[4,4,4,4,4,4],found:[],cleared:[],mistakes:0,notice:''};
+const server=createServer(async(req,res)=>{try{const u=new URL(req.url,'http://localhost'),game=u.searchParams.get('game');if(u.pathname==='/fixture'){const state=game==='fourfold'?four:salad;res.setHeader('Content-Type','text/html');res.end(`<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}iframe{border:0;width:100vw;height:100vh}</style><iframe sandbox="allow-scripts" src="/games/arcade-ranked-${game}/index.html"></iframe><script>window.latest=null;window.acks=[];window.actions=[];const frame=document.querySelector('iframe');window.send=(type,p={})=>frame.contentWindow.postMessage({game:${JSON.stringify(game)},type,...p},'*');addEventListener('message',e=>{if(e.source!==frame.contentWindow||e.origin!=='null')return;const m=e.data;if(m.type==='elf-arcade-ready')window.send('elf-arcade-init',{state:${JSON.stringify(state)},seq:Number(sessionStorage.getItem('seq')||2),effective_elapsed_ms:5400,checkpoint:JSON.parse(sessionStorage.getItem('checkpoint')||'null')});else if(m.type==='elf-arcade-run-checkpoint')window.latest=m.checkpoint;else if(m.type==='elf-arcade-checkpoint-ack')window.acks.push(m.token);else if(m.type==='elf-arcade-action')window.actions.push(m);});</script>`);return;}
+ const f=resolve(root,'.'+decodeURIComponent(u.pathname));if(!f.startsWith(root+sep)||!(await stat(f)).isFile())throw Error('bad path');res.setHeader('Content-Type',mime[extname(f)]||'application/octet-stream');res.setHeader('Access-Control-Allow-Origin','*');res.end(await readFile(f));
+}catch{res.statusCode=404;res.end('Not found')}});
+await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
+const browser=await chromium.launch({headless:true,executablePath:process.env.CHROMIUM,args:['--mute-audio','--no-sandbox']});
+try{for(const game of ['fourfold','word-salad']){
+ const page=await browser.newPage({viewport:{width:390,height:745},isMobile:true,hasTouch:true});page.setDefaultTimeout(30000);const errors=[];page.on('pageerror',e=>errors.push(String(e)));
+ await page.addInitScript(()=>{Object.defineProperty(window,'AudioContext',{value:class{constructor(){throw Error('Muted test')}}});Object.defineProperty(window,'webkitAudioContext',{value:window.AudioContext})});
+ await page.goto(base+'/fixture?game='+game);const f=page.frameLocator('iframe');await page.waitForFunction(()=>window.latest?.seq===2);
+ if(game==='fourfold'){await f.locator('#shuffle').click();await f.locator('[data-tile="0"]').click();await f.locator('[data-tile="1"]').click();await f.locator('[data-tile="10"]').click();await f.locator('#cipherAnswer').fill('HELLO');}
+ else{await f.locator('[data-cell="0"]').tap();await f.locator('[data-cell="1"]').tap();await f.locator('[data-cell="5"]').tap();assert.equal(await f.locator('#current').textContent(),'ASM');}
+ await page.evaluate(()=>window.send('elf-arcade-checkpoint-flush',{token:'before'}));await page.waitForFunction(()=>window.acks.includes('before'));const saved=await page.evaluate(()=>{sessionStorage.setItem('checkpoint',JSON.stringify(window.latest));return window.latest});
+ assert.equal(saved.seq,2);assert.equal(saved.selected.length,game==='fourfold'?2:3);
+ await page.reload();await page.waitForFunction(()=>window.latest?.selected?.length>0);await page.evaluate(()=>window.send('elf-arcade-checkpoint-flush',{token:'after'}));await page.waitForFunction(()=>window.acks.includes('after'));const resumed=await page.evaluate(()=>window.latest);assert.deepEqual(resumed,saved);assert.equal(await page.evaluate(()=>window.actions.length),0);
+ if(game==='fourfold'){assert.equal(await f.locator('#cipherAnswer').inputValue(),'HELLO');assert.equal(await f.locator('#miniOverlay').isVisible(),true);assert.equal(await f.locator('.tile.selected').count(),2);assert.deepEqual(await f.locator('.tile').evaluateAll(els=>els.map(el=>Number(el.dataset.tile))),saved.order);}
+ else{assert.equal(await f.locator('#current').textContent(),'ASM');assert.equal(await f.locator('.tile.selected').count(),3);assert.ok((await f.locator('#trace').getAttribute('d')).includes('Q'));}
+ await page.evaluate(()=>sessionStorage.setItem('seq','3'));await page.reload();await page.waitForFunction(()=>window.latest?.seq===3);assert.equal(await f.locator('.tile.selected').count(),0);if(game==='fourfold')assert.equal(await f.locator('#miniOverlay').isVisible(),false);else assert.equal(await f.locator('#current').textContent(),'');assert.equal(await page.evaluate(()=>window.actions.length),0);assert.deepEqual(errors,[]);
+ console.log('PASS',game,'staged inputs, same-sequence reload and stale-sequence rejection');await page.close();
+}}finally{await browser.close();server.close();}
