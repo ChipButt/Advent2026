@@ -38,25 +38,33 @@ async function flush(p){
 }
 async function reopen(p,checkpoint){await p.evaluate(c=>window.openGame(c),checkpoint);await ready(p);const next=await latest(p);assert(next.elapsed_ms>=checkpoint.elapsed_ms&&next.elapsed_ms-checkpoint.elapsed_ms<1500,'active time retained, not reset');const {elapsed_ms:a,...rest}=checkpoint,{elapsed_ms:b,...after}=next;assert.deepEqual(after,rest,'restored exact checkpoint');return next}
 async function finish(p,expected){await p.waitForFunction(()=>window.messages.some(m=>m.type==='elf-arcade-finish'));assert.deepEqual(await p.evaluate(()=>window.messages.find(m=>m.type==='elf-arcade-finish').trace),expected)}
-async function malformed(p,checkpoint){await p.evaluate(c=>window.openGame(c),{...checkpoint,version:99});await p.waitForFunction(()=>window.messages.some(m=>m.type==='elf-arcade-checkpoint-rejected'));assert.equal(await p.evaluate(()=>window.messages.some(m=>m.type==='elf-arcade-finish')),false)}
+async function malformed(p,checkpoint,patch={version:99}){await p.evaluate(c=>window.openGame(c),{...checkpoint,...patch});await p.waitForFunction(()=>window.messages.some(m=>m.type==='elf-arcade-checkpoint-rejected'));assert.equal(await p.evaluate(()=>window.messages.some(m=>m.type==='elf-arcade-finish')),false)}
 try{
  for(const [name,engine] of [['chromium',chromium],['webkit',webkit]].filter(([n])=>!process.env.ENGINE||process.env.ENGINE===n)){
   const browser=await engine.launch(name==='chromium'&&process.env.CHROME_PATH?{headless:true,executablePath:process.env.CHROME_PATH,args:['--mute-audio']}:{headless:true});
   try{
    const p=await browser.newPage({viewport:{width:390,height:745},isMobile:true,hasTouch:true,reducedMotion:'reduce'});p.setDefaultTimeout(12000);
-   const errors=[];p.on('pageerror',e=>errors.push(String(e)));const f=p.frameLocator('iframe');
+   // Test-only audio mute on both engines, including all child frames; never change system volume.
+   await p.addInitScript(()=>{
+    if(window.HTMLMediaElement){const play=HTMLMediaElement.prototype.play;HTMLMediaElement.prototype.play=function(...a){this.muted=true;return play.apply(this,a)};document.addEventListener('play',e=>{if(e.target instanceof HTMLMediaElement)e.target.muted=true},true)}
+    if(window.AudioNode&&window.AudioDestinationNode){const connect=AudioNode.prototype.connect;AudioNode.prototype.connect=function(target,...a){if(target instanceof AudioDestinationNode)return target;return connect.call(this,target,...a)}}
+   });
+   const errors=[];p.on('pageerror',e=>{errors.push(String(e));console.error(name,'pageerror',String(e))});const f=p.frameLocator('iframe');let cp;
+   if(!process.env.TABLE_ONLY||process.env.TABLE_ONLY==='mahjong'){
    // Mahjong: select, persist accepted pair before animation, reconstruct full legal removals, finish.
    await p.goto(base+'/fixture?game=mahjong');await ready(p);
    const matchTrace=fixtureRun.trace;
    assert.equal(matchTrace.length,18);
    await f.locator('.tile[data-id="'+matchTrace[0][0]+'"]').click();
    await p.waitForFunction(id=>window.latest?.selected===id,matchTrace[0][0]);
-   let cp=await flush(p);await reopen(p,cp);assert.equal(await f.locator('.tile.sel').getAttribute('data-id'),String(matchTrace[0][0]));
+   cp=await flush(p);await reopen(p,cp);assert.equal(await f.locator('.tile.sel').getAttribute('data-id'),String(matchTrace[0][0]));
    await f.locator('.tile[data-id="'+matchTrace[0][1]+'"]').click();
    await p.waitForFunction(()=>window.latest?.trace.length===1);cp=await latest(p);await reopen(p,cp);
    assert.equal(await f.locator('.tile').count(),34);
    for(const [a,b] of matchTrace.slice(1)){await f.locator('.tile[data-id="'+a+'"]').click();await f.locator('.tile[data-id="'+b+'"]').click();await f.locator('.tile[data-id="'+a+'"]').waitFor({state:'detached'})}
-   await finish(p,matchTrace);await malformed(p,cp);console.log(name,'Mahjong checkpoint/resume/finish/malformed PASS');
+   await finish(p,matchTrace);await malformed(p,cp,{trace:[[0,0]]});console.log(name,'Mahjong checkpoint/resume/finish/malformed PASS');
+   }
+   if(!process.env.TABLE_ONLY||process.env.TABLE_ONLY==='star'){
    // Star Battle: selection mode, marks, undo history and completed trace survive.
    await p.goto(base+'/fixture?game=star-battle');await ready(p);
    const solution=stars(challenges['star-battle'].a),mark=Array.from({length:49},(_,i)=>i).find(i=>!solution.includes(i));
@@ -65,7 +73,9 @@ try{
    assert.equal(await f.locator('#mark').getAttribute('aria-pressed'),'true');
    await f.locator('#undo').click();await p.waitForFunction(i=>window.latest?.cells[i]===0,mark);
    await f.locator('#star').click();for(const i of solution)await f.locator('[data-cell="'+i+'"]').click();
-   await finish(p,solution);await malformed(p,cp);console.log(name,'Star Battle marks/undo/mode/checkpoint/finish PASS');
+   await finish(p,solution);await malformed(p,cp,{cells:[9]});console.log(name,'Star Battle marks/undo/mode/checkpoint/finish PASS');
+   }
+   if(!process.env.TABLE_ONLY||process.env.TABLE_ONLY==='ice'){
    // Ice Links: non-crossing edge values, selection and undo history.
    await p.goto(base+'/fixture?game=ice-links');await ready(p);
    const edges=challenges['ice-links'].edges;
@@ -74,7 +84,9 @@ try{
    await p.waitForFunction(i=>window.latest?.values[i]===1,first);cp=await flush(p);await reopen(p,cp);
    await f.locator('[data-island="0"]').press('Backspace');await p.waitForFunction(i=>window.latest?.values[i]===0,first);
    for(let i=0;i<edges.length;i++)for(let k=0;k<iceAnswer[i];k++){await f.locator('[data-island="'+edges[i].a+'"]').click();await f.locator('[data-island="'+edges[i].b+'"]').click()}
-   await finish(p,iceAnswer);await malformed(p,cp);console.log(name,'Ice Links checkpoint/undo/non-crossing completion PASS');
+   await finish(p,iceAnswer);await malformed(p,cp,{values:cp.values.map(()=>9)});console.log(name,'Ice Links checkpoint/undo/non-crossing completion PASS');
+   }
+   if(!process.env.TABLE_ONLY||process.env.TABLE_ONLY==='arrow'){
    // Arrow Escape: accepted in-flight trace is recoverable without another tap or timer reset.
    await p.goto(base+'/fixture?game=santas-arrow-escape');await ready(p);await f.locator('#playBtn:not(:disabled)').click();
    let b=structuredClone(challenges['santas-arrow-escape']),trace=[];const canvas=f.locator('#board');
@@ -85,20 +97,23 @@ try{
     if(trace.length===1){await p.waitForFunction(()=>window.latest?.trace.length===1);cp=await latest(p);await reopen(p,cp);}
     await f.locator('#remaining').filter({hasText:new RegExp('^'+b.paths.length+'$')}).waitFor();
    }
-   await finish(p,trace);await malformed(p,cp);console.log(name,'Arrow Escape in-flight checkpoint/reconstructed board/finish PASS');
+   await finish(p,trace);await malformed(p,cp,{trace:['not-a-path']});console.log(name,'Arrow Escape in-flight checkpoint/reconstructed board/finish PASS');
+   }
+   if(!process.env.TABLE_ONLY||process.env.TABLE_ONLY==='maze'){
    // Maze: rotated unshifted spare, pending shift and accepted movement reconstruct legal board.
    await p.goto(base+'/fixture?game=shift-in-maze');await ready(p);
    for(let i=0;i<mazeProof.length;i++){
     const turn=mazeProof[i],spare=f.locator('#spareTile .tileRaster');let rot=Number((await spare.getAttribute('style')).match(/--tile-rot:(\d+)/)[1]);
     for(let j=0;j<(turn.rot-rot+4)%4;j++)await f.locator('#rotateRight').click();
-    if(i===0){cp=await flush(p);await reopen(p,cp);assert.equal(Number((await spare.getAttribute('style')).match(/--tile-rot:(\d+)/)[1]),turn.rot)}
+    if(i===0){cp=await flush(p);await reopen(p,cp);assert.equal(Number((await spare.getAttribute('style')).match(/--tile-rot:(\d+)/)[1]),turn.rot);await p.waitForTimeout(300)}
     await f.locator('.insertBtn[data-side="'+turn.side+'"][data-index="'+turn.index+'"]:not(:disabled)').click();
-    if(i===0){await p.waitForFunction(()=>window.latest?.pending!==null);cp=await flush(p);await reopen(p,cp)}
+    if(i===0){await p.waitForTimeout(300);await p.waitForFunction(()=>window.latest?.pending!==null);cp=await flush(p);await reopen(p,cp)}
     await f.locator('.cell[data-r="'+turn.row+'"][data-c="'+turn.col+'"]:not(:disabled)').click();
     if(i===0){await p.waitForFunction(()=>window.latest?.trace.length===1);cp=await latest(p);await reopen(p,cp)}
     await f.locator('#timerValue').filter({hasText:new RegExp('^'+(i+1)+' / 40$')}).waitFor();
    }
-   await finish(p,mazeProof);await malformed(p,cp);assert.deepEqual(errors,[]);console.log(name,'Shifting Maze pre-rotation/shift/in-flight pawn checkpoint/finish PASS');
+   await finish(p,mazeProof);await malformed(p,cp,{trace:[{rot:17,side:'top',index:3,row:0,col:0}]});assert.deepEqual(errors,[]);console.log(name,'Shifting Maze pre-rotation/shift/in-flight pawn checkpoint/finish PASS');
+   }
   }finally{await browser.close()}
  }
 }finally{server.close()}
