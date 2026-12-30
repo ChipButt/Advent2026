@@ -119,8 +119,8 @@ function animatedPour({scene,overlay,source,target,fromLayers,toLayers,moved,col
   const receiving=toLayers.concat(Array(moved).fill(color));
   ctx.setTransform(dpi,0,0,dpi,0,0);ctx.clearRect(0,0,sw,sh);
   paintCanvas(targetCanvas,receiving,{amount:toLayers.length+moved*flow,colors,labels,time:now,completed:completedTarget&&t>=.82});
-  // The final liquid stream ends before the source retreats; start the seal at this exact boundary.
-  if(t>=.82&&!flowComplete){flowComplete=true;onFlowComplete();}
+  // The final liquid stream ends before the source retreats; give the source a brief head start before the seal descends.
+  if(t>=.91&&!flowComplete){flowComplete=true;onFlowComplete();}
   // Position mouth after rotating about bottle centre.
   const pivot={x:moveX+w*.5,y:moveY+h*.5};
   const v={x:0,y:-h*.423};
