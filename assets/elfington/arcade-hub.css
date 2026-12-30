@@ -1245,3 +1245,18 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 /* Village Dash: one concise instruction, no unused pager. The content spans
    the reserved pager row without shifting the common score/reward/start rows. */
 #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-pane[data-single-guide="true"]{grid-row:2/4!important}
+/* Ice Links: real pixel-art diagram, fixed common machine page geometry. */
+.ice-guide{display:grid;justify-items:center;align-content:center;gap:7px;width:100%;min-height:0}
+.ice-guide-art{display:block;width:min(100%,250px);height:min(100px,18vh);object-fit:contain;image-rendering:pixelated}
+.ice-guide h3{margin:0!important}.ice-guide p{max-width:470px}
+@media(max-height:650px),(max-width:350px){.ice-guide{gap:4px}.ice-guide-art{height:58px}}
+@media(min-width:800px){.ice-guide-art{height:140px;width:360px}}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .ice-guide p{text-align:center!important}
+#arcadeGameDialog[data-ea-game="ice-links"] :is(.arcade-game-head,.arcade-game-head *,.arcade-result-card,.arcade-result-card *,#arcadeControlsGuide,#arcadeControlsGuide *){font-family:"Elfington Pixel",ui-monospace,monospace!important;font-weight:400!important}
+#arcadeGameDialog[data-ea-game="ice-links"] .arcade-result-card .arcade-action{font-size:14px!important}
+#arcadeGameDialog[data-ea-game="ice-links"] .arcade-result-card p{font-size:12px!important}
+
+/* Ice diagrams keep the native square island geometry and exact 7:4 viewport. */
+.ice-uniform-diagram{width:min(100%,196px);height:auto;aspect-ratio:7/4;max-width:100%;object-fit:contain}
+@media(max-height:650px),(max-width:350px){.ice-uniform-diagram{width:min(100%,126px);height:auto}}
+@media(min-width:800px){.ice-uniform-diagram{width:min(100%,245px);height:auto}}

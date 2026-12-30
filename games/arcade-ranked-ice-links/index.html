@@ -235,18 +235,18 @@ body{background:radial-gradient(ellipse at 50% 0%,#244467 0%,#112744 40%,#09192f
 #localDemoCaption{margin:0;text-align:center;min-height:38px}
 @media(max-height:420px){.app{gap:4px;padding:3px}.hudCell{padding:0}.action{min-height:34px}}
 </style>
-<link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"><script src="../shared/arcade-table-checkpoint.js?v=1"></script><script src="../shared/arcade-auto-start.js?v=ranked-help1"></script></head>
+<link rel="stylesheet" href="arcade-ice.css?v=1"><style>/* Ranked Ice Links always plays one fixed board at a time; only elapsed time is useful. */.embedded .hud .hudCell:has(#heatLabel),.embedded .hud .hudCell:has(#difficultyLabel){display:none!important}.embedded .hud{justify-content:center!important;grid-template-columns:1fr!important}.embedded .hud .hudCell:has(#timeLabel){text-align:center!important}</style><script src="../shared/arcade-table-checkpoint.js?v=1"></script><script src="../shared/arcade-replay-checkpoint.js?v=1"></script><script src="engine-endurance.js?v=1"></script><script src="../shared/arcade-auto-start.js?v=ranked-help1"></script></head>
 <body>
 <div class="app">
   <header class="topbar">
-    <a class="iconBtn" href="../advent-2026/" aria-label="Back to Advent Playroom">‹</a>
+    <a class="iconBtn" href="../advent-2026/" aria-label="Back to Arcade">‹</a>
     <div class="brand"><span class="eyebrow">ELFINGTON</span><h1>ICE LINKS</h1></div>
-    <div class="topright"><span class="version">V8 · ADVENT</span><button id="menuBtn" class="iconBtn" type="button" aria-label="Game menu">☰</button></div>
+    <div class="topright"><span class="version">ARCADE</span><button id="menuBtn" class="iconBtn" type="button" aria-label="Game menu">☰</button></div>
   </header>
   <section class="hud" aria-label="Puzzle status">
     <div class="hudCell"><small>PUZZLE</small><strong id="heatLabel">1 / 5</strong></div>
     <div class="hudCell difficulty"><small>DIFFICULTY</small><strong id="difficultyLabel">Easy</strong></div>
-    <div class="hudCell"><small>TIME</small><strong id="timeLabel">00:00</strong></div>
+    <div class="hudCell"><small>TIME</small><strong id="timeLabel">00:00</strong></div><div class="hudCell enduranceHud" hidden><small>PUZZLE</small><strong id="stageLabel">1</strong></div><div class="hudCell enduranceHud" hidden><small>MOVES LEFT</small><strong id="movesLabel">0</strong></div><div class="hudCell enduranceHud" hidden><small>SCORE</small><strong id="bankLabel">0</strong></div>
   </section>
   <main class="boardArea">
     <div class="arenaShell" id="arenaShell">
@@ -281,15 +281,24 @@ body{background:radial-gradient(ellipse at 50% 0%,#244467 0%,#112744 40%,#09192f
   <iframe id="localDemo" title="Ice Links instructions" src="about:blank" hidden style="display:none"></iframe><p id="localDemoCaption" aria-live="polite"></p>
  </section>
 </div>
+<div id="enduranceBoundary" class="overlay ice-boundary" hidden>
+ <section class="sheet ice-boundary-sheet" role="dialog" aria-modal="true" aria-labelledby="boundaryTitle">
+  <h2 id="boundaryTitle">PUZZLE COMPLETE!</h2>
+  <strong id="boundaryAward" class="boundary-award">+0 POINTS</strong>
+  <div class="boundary-score"><div><small>RUN SCORE</small><strong id="boundaryScore">0</strong></div><div><small>TICKETS IF CASHED OUT</small><strong id="boundaryTickets">0</strong></div></div>
+  <div class="boundary-actions"><button id="boundaryContinue" type="button" class="menuBtn primary">CONTINUE</button><button id="boundaryCashout" type="button" class="menuBtn primary">CASH OUT</button></div>
+  <p id="boundaryStatus" role="status" aria-live="polite"></p>
+ </section>
+</div>
 <div id="finalOverlay" class="overlay" hidden>
  <section class="sheet resultSheet" role="dialog" aria-modal="true" aria-labelledby="finalTitle">
   <span class="eyebrow">ELFINGTON ARCADE · ICE LINKS</span>
-  <h2 id="finalTitle">Event complete</h2>
+  <h2 id="finalTitle">Game Complete!</h2>
   
-  <div class="finalScorePanel"><small>FINAL SCORE</small><strong id="finalScore">0</strong><span id="finalBreakdown">Easy · 5 puzzles</span></div>
+  <div class="finalScorePanel"><small>FINAL SCORE</small><strong id="finalScore">0</strong><span id="finalBreakdown">Puzzle complete</span></div>
   <p id="adventStatus" hidden style="display:none"></p>
   <div class="menuActions">
-   <a class="menuBtn" href="../advent-2026/" id="returnAdvent" style="text-align:center;text-decoration:none;display:grid;place-items:center">Advent Playroom</a>
+   <a class="menuBtn" href="../advent-2026/" id="returnAdvent" style="text-align:center;text-decoration:none;display:grid;place-items:center">Arcade</a>
    <button id="playAgainBtn" class="menuBtn primary" type="button">New practice run</button>
   </div>
  </section>
@@ -318,7 +327,7 @@ function generate(level,seenBoards){
  var b=(available.length?available:boards)[rand(available.length||boards.length)];
  return {nodes:b[0].map(function(n){return {x:n[0],y:n[1],n:n[2]};}),edges:b[1].map(function(e){return {a:e[0],b:e[1],answer:e[2],cross:e[3].slice()};})};
 }
-var state=null,selected=-1,dragStart=null,toastTimer=null,advanceTimer=null,layout=null,layoutPending=false,advanceFailures=0;
+var enduranceRun=null,enduranceReported=false,boundaryPending=false,cashoutPending=false;var state=null,selected=-1,dragStart=null,toastTimer=null,advanceTimer=null,layout=null,layoutPending=false,advanceFailures=0;
 var soundEnabled=true,audioContext=null,soundKey='elflympics.ice-links.sound';
 try{soundEnabled=localStorage.getItem(soundKey)!=='off';}catch(_){}
 function soundButton(){var b=$('soundBtn');b.textContent='Sound: '+(soundEnabled?'On':'Off');b.setAttribute('aria-pressed',String(soundEnabled));}
@@ -359,7 +368,7 @@ function load(){
    return s;
  }catch(e){return null;}
 }
-function save(){if(arcadeInitialized)iceCheckpoint.record()}
+function save(){if(arcadeInitialized){if(enduranceRun)enduranceCheckpoint.publish(true);else iceCheckpoint.record()}}
 function timeText(sec){sec=Math.max(0,Math.floor(sec||0));return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');}
 function sums(){var n=state.graph.nodes.map(function(){return 0;});state.graph.edges.forEach(function(e,i){n[e.a]+=state.values[i];n[e.b]+=state.values[i];});return n;}
 function connected(){
@@ -385,24 +394,19 @@ function svgEl(tag,attrs){
  return el;
 }
 function drawBridge(group,a,b,mult){
- var dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,ax=a.x+ux*22,ay=a.y+uy*22,bx=b.x-ux*22,by=b.y-uy*22,px=-uy,py=ux;
+ var dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,ax=a.x+ux*25,ay=a.y+uy*25,bx=b.x-ux*25,by=b.y-uy*25,px=-uy,py=ux;
  for(var t=0;t<mult;t++){
-   var shift=mult===2?(t===0?-6:6):0;
+   var shift=mult===2?(t===0?-9:9):0;
    var x1=ax+px*shift,y1=ay+py*shift,x2=bx+px*shift,y2=by+py*shift;
-   group.appendChild(svgEl('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:'#10335c','stroke-width':11,'stroke-linecap':'round',opacity:'.85','class':'bridge'}));
-   group.appendChild(svgEl('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:'#f8fdff','stroke-width':8,'stroke-linecap':'round','class':'bridge'}));
-   group.appendChild(svgEl('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:'#91d5ed','stroke-width':5.4,'stroke-linecap':'round','class':'bridge'}));
-   group.appendChild(svgEl('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:'#e8fbff','stroke-width':1.3,'stroke-dasharray':'5 6','class':'bridge'}));
-   var length=Math.hypot(x2-x1,y2-y1),markers=Math.max(1,Math.floor(length/22));
-   for(var j=1;j<=markers;j++){
-     var factor=j/(markers+1),cx=x1+(x2-x1)*factor,cy=y1+(y2-y1)*factor;
-     group.appendChild(svgEl('circle',{cx:cx+px*5.8,cy:cy+py*5.8,r:2.5,fill:j%2?'#e9424b':'#fff5e9',stroke:'#143a60','stroke-width':.6,'class':'bridge'}));
-     group.appendChild(svgEl('circle',{cx:cx-px*5.8,cy:cy-py*5.8,r:2.5,fill:j%2?'#fff5e9':'#e9424b',stroke:'#143a60','stroke-width':.6,'class':'bridge'}));
-   }
+   group.appendChild(svgEl('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:'#081c31','stroke-width':12,'stroke-linecap':'butt',opacity:'.85','class':'bridge'}));
+   group.appendChild(svgEl('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:'#9de4ef','stroke-width':8,'stroke-linecap':'butt','class':'bridge'}));
+   group.appendChild(svgEl('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:'#408fa8','stroke-width':5.4,'stroke-linecap':'butt','class':'bridge'}));
+   group.appendChild(svgEl('line',{x1:x1,y1:y1,x2:x2,y2:y2,stroke:'#d4f9ff','stroke-width':3,'stroke-dasharray':'4 5','class':'bridge'}));
+
  }
 }
 function measureLayout(){
- var sz=SETTINGS[state.level].size,pad=30,extent=pad*2+(sz-1)*60,rect=$('board').getBoundingClientRect();
+ var sz=enduranceRun?enduranceRun.board.size:SETTINGS[state.level].size,pad=30,extent=pad*2+(sz-1)*60,rect=$('board').getBoundingClientRect();
  var w=extent,h=extent;
  if(rect.width>0&&rect.height>0){if(rect.width>rect.height)w=extent*rect.width/rect.height;else h=extent*rect.height/rect.width;}
  return {w:w,h:h,pad:pad,dx:(w-2*pad)/(sz-1),dy:(h-2*pad)/(sz-1)};
@@ -415,17 +419,17 @@ function render(){
  $('difficultyLabel').textContent=SETTINGS[state.level].label;
  $('heatLabel').textContent=(state.finished?RUN_LENGTH:state.completed+1)+' / '+RUN_LENGTH;
  var counts=sums(),complete=counts.filter(function(n,i){return n===nodes[i].n;}).length;
- $('timeLabel').textContent=timeText(state.seconds);
+ $('timeLabel').textContent=timeText(state.seconds);if(enduranceRun){$('stageLabel').textContent=enduranceRun.stage+1;$('movesLabel').textContent=enduranceRun.board.budget-enduranceRun.used;$('movesLabel').classList.toggle('urgent',enduranceRun.board.budget-enduranceRun.used<=3);$('bankLabel').textContent=enduranceRun.score;}
  $('undoBtn').disabled=state.won||state.history.length===0;
  $('hintBtn').disabled=true;
  var line=$('progressLine'),split=!state.won&&complete===nodes.length&&!connected(),grouping=split?linkGroups():null;
  line.classList.toggle('disconnected',split);
- if(state.won)line.textContent='Puzzle complete. Checking your result…';
+ if(state.won)line.textContent=enduranceRun?'Run complete. Checking your result…':'Puzzle complete. Checking your result…';
  else if(counts.some(function(n,i){return n>nodes[i].n;}))line.textContent='An island has too many bridges. Try removing one.';
  else if(split)line.textContent='All numbers match, but there are '+grouping.count+' separate groups. Change bridges to join every island into ONE network.';
  else if(selected>=0)line.textContent='Choose a neighbouring island to build a bridge.';
- else if(state.moves===0)line.textContent='Link the numbered checkpoints to start your heat.';
- else line.textContent=complete+' of '+nodes.length+' checkpoints linked · Keep going.';
+ else if(state.moves===0)line.textContent='Link the numbered islands.';
+ else line.textContent=complete+' of '+nodes.length+' islands linked.';
  var board=$('board'),defs=board.querySelector('defs');
  board.replaceChildren();
  board.appendChild(defs);
@@ -438,19 +442,20 @@ function render(){
      var available=!e.cross.some(function(j){return state.values[j]>0;});
      if(available)trail.appendChild(svgEl('line',{x1:a.x,y1:a.y,x2:b.x,y2:b.y,stroke:'#3e89ad','stroke-width':2,'stroke-dasharray':'4 7','opacity':'.55'}));
    }
-   if(state.values[i]){drawBridge(bridges,a,b,state.values[i]);var dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;bridges.appendChild(svgEl('line',{x1:a.x+ux*22,y1:a.y+uy*22,x2:b.x-ux*22,y2:b.y-uy*22,stroke:'transparent','stroke-width':state.values[i]===2?28:20,'class':'routeHit','data-edge':i}));}
+   if(state.values[i]){drawBridge(bridges,a,b,state.values[i]);var dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len;bridges.appendChild(svgEl('line',{x1:a.x+ux*27,y1:a.y+uy*27,x2:b.x-ux*27,y2:b.y-uy*27,stroke:'transparent','stroke-width':state.values[i]===2?34:20,'class':'routeHit','data-edge':i}));}
  });
  nodes.forEach(function(node,i){
    var p=point(node),klass='island'+(counts[i]===node.n?' complete':'')+(counts[i]>node.n?' over':'')+(selected===i?' active':'');
    var g=svgEl('g',{transform:'translate('+p.x+' '+p.y+')','class':klass,'data-island':i,'role':'button','tabindex':state.won?'-1':'0','aria-label':'Island '+node.n+', '+counts[i]+' bridges, '+(selected===i?'selected':'tap to select')});
    if(grouping){var group=grouping.groups[i],letter=String.fromCharCode(65+group);g.setAttribute('data-link-group',letter);g.style.setProperty('--link-group-color',['#c45c11','#315cbd','#8a3c98','#ad2450','#007f92','#69572b'][group%6]);g.setAttribute('aria-label',g.getAttribute('aria-label')+', disconnected group '+letter);}
-   g.appendChild(svgEl('path',{d:'M -16 -28 H 16 L 28 -16 V 16 L 16 28 H -16 L -28 16 V -16 Z',fill:'transparent'}));
-   g.appendChild(svgEl('path',{d:'M -12 -24 H 12 L 24 -12 V 12 L 12 24 H -12 L -24 12 V -12 Z',fill:'#174b85',stroke:'#e4f3ff','stroke-width':2.6,'class':'islandOuter'}));
-   g.appendChild(svgEl('path',{d:'M -11 -20 H 11 L 20 -11 V 11 L 11 20 H -11 L -20 11 V -11 Z',fill:'url(#sand)',stroke:'#9ccbe7','stroke-width':1.5,'class':'islandFace'}));
-   g.appendChild(svgEl('path',{d:'M -12 -19 L -19 -12 M 12 -19 L 19 -12',stroke:'#ffffff',opacity:'.95','stroke-width':1.7,fill:'none'}));
-   if(grouping){var groupLabel=svgEl('text',{x:0,y:15,'class':'linkGroupLabel','aria-hidden':'true'});groupLabel.textContent=String.fromCharCode(65+grouping.groups[i]);g.appendChild(groupLabel);}
-   else g.appendChild(svgEl('path',{d:'M -8 15 H 8',stroke:'#729fc2',opacity:'.72','stroke-width':1.4,'stroke-linecap':'round'}));
-   var text=svgEl('text',{x:0,y:1,fill:'#123b67'});text.textContent=node.n;g.appendChild(text);islands.appendChild(g);
+   g.appendChild(svgEl('rect',{x:-29.5,y:-29.5,width:59,height:59,fill:'transparent'}));
+   var art=svgEl('g',{transform:'scale(1.125)','pointer-events':'none'});g.appendChild(art);
+   art.appendChild(svgEl('path',{d:'M -12 -24 H 12 V -20 H 20 V -12 H 24 V 12 H 20 V 20 H 12 V 24 H -12 V 20 H -20 V 12 H -24 V -12 H -20 V -20 H -12 Z',fill:'#174b85',stroke:'#e4f3ff','stroke-width':2.6,'class':'islandOuter'}));
+   art.appendChild(svgEl('path',{d:'M -12 -20 H 12 V -16 H 16 V -12 H 20 V 12 H 16 V 16 H 12 V 20 H -12 V 16 H -16 V 12 H -20 V -12 H -16 V -16 H -12 Z',fill:'#e4f8ff',stroke:'#9ccbe7','stroke-width':1.5,'class':'islandFace'}));
+   art.appendChild(svgEl('path',{d:'M -12 -18 H -5 M -18 -12 V -5 M 9 -18 H 13',stroke:'#ffffff',opacity:'.95','stroke-width':1.7,fill:'none'}));
+   if(grouping){var groupLabel=svgEl('text',{x:0,y:15,'class':'linkGroupLabel','aria-hidden':'true'});groupLabel.textContent=String.fromCharCode(65+grouping.groups[i]);art.appendChild(groupLabel);}
+   else art.appendChild(svgEl('path',{d:'M -8 15 H 8',stroke:'#6296bb',opacity:'.72','stroke-width':1.4,'stroke-linecap':'round'}));
+   var text=svgEl('text',{x:0,y:1,fill:'#123b67'});text.textContent=node.n;art.appendChild(text);islands.appendChild(g);
  });
 }
 function notify(message){
@@ -461,8 +466,34 @@ function notify(message){
 }
 function record(){state.history.push(state.values.slice());if(state.history.length>80)state.history.shift();}
 function startClock(){if(!state.started){state.started=true;state.startedAt=Date.now();iceClock.set(Math.round(state.seconds*1000));}}
-function refreshClock(){if(!eaHelpPaused&&state&&state.started&&!state.won&&!state.finished&&state.startedAt){state.seconds=Math.max(state.seconds,iceClock.elapsed()/1000);}}
+function refreshClock(){if(enduranceRun)return;if(!eaHelpPaused&&state&&state.started&&!state.won&&!state.finished&&state.startedAt){state.seconds=Math.max(state.seconds,iceClock.elapsed()/1000);}}
+function syncEndurance(){
+ var b=enduranceRun.board;
+ state={level:b.level,graph:{nodes:b.nodes,edges:b.edges},values:enduranceRun.values,seenBoards:[],seconds:0,startedAt:0,started:false,won:!!enduranceRun.terminal,finished:!!enduranceRun.terminal,hints:0,moves:enduranceRun.used,history:[],score:enduranceRun.score,completed:enduranceRun.completed,streak:0,startLevel:b.level};
+ selected=-1;render();
+}
+function showBoundary(){
+ boundaryPending=true;selected=-1;dragStart=null;if(state)state.won=true;$('bankLabel').textContent=enduranceRun.score;
+ $('boundaryTitle').textContent='PUZZLE '+enduranceRun.completed+' COMPLETE!';
+ $('boundaryAward').textContent='+'+enduranceRun.lastAward+' POINTS';
+ $('boundaryScore').textContent=enduranceRun.score;$('boundaryTickets').textContent=Math.floor(enduranceRun.score/10);
+ $('boundaryContinue').disabled=cashoutPending;$('boundaryCashout').disabled=false;
+ $('boundaryCashout').textContent=cashoutPending?'RETRY CASH OUT':'CASH OUT';
+ $('boundaryStatus').textContent=cashoutPending?'Cash-out awaiting confirmation.':'';
+ $('enduranceBoundary').hidden=false;
+}
+function continueBoundary(){if(!boundaryPending||cashoutPending||enduranceRun?.terminal)return;boundaryPending=false;$('enduranceBoundary').hidden=true;syncEndurance();save();}
+function cashOutBoundary(){if(!boundaryPending||!enduranceRun||enduranceRun.used!==0||enduranceRun.completed<1||enduranceRun.terminal||$('boundaryCashout').disabled)return;cashoutPending=true;$('boundaryContinue').disabled=true;$('boundaryCashout').disabled=true;$('boundaryCashout').textContent='CASHING OUT';$('boundaryStatus').textContent='Checking your score…';save();window.parent.postMessage({type:'elf-arcade-boundary-cashout',game:'ice-links'},'*');}
+$('boundaryContinue').addEventListener('click',continueBoundary);$('boundaryCashout').addEventListener('click',cashOutBoundary);
+window.addEventListener('message',function(e){if(e.source!==window.parent||e.data?.game!=='ice-links'||e.data?.type!=='elf-arcade-boundary-cashout-retry'||!boundaryPending||!cashoutPending)return;$('boundaryCashout').disabled=false;$('boundaryCashout').textContent='RETRY CASH OUT';$('boundaryStatus').textContent='Result not confirmed. Retry cash out.';});
+function finishEndurance(){if(enduranceReported||!enduranceRun?.terminal)return;enduranceReported=true;closeAll();window.parent.postMessage({type:'elf-arcade-replay',game:'ice-links',trace:{ticks:enduranceRun.moves,controls:enduranceRun.trace}},'*');}
 function updateEdge(index,newValue){
+ if(enduranceRun){if(!state||boundaryPending||eaHelpPaused||enduranceRun.terminal||enduranceCheckpoint.busy||enduranceCheckpoint.failed)return;if(!enduranceRun.canMove(index)){notify('Bridges cannot cross. No move used.');return;}
+ var previous=enduranceRun.stage,r=enduranceRun.step(index);if(!r.accepted)return;
+ if(r.cleared&&!r.terminal){playSound('win');showBoundary();save();return;}
+ syncEndurance();save();if(!r.cleared)playSound(newValue?'add':'remove');
+ if(r.terminal)finishEndurance();return;}
+
  if(!state||state.won||!Number.isInteger(index)||index<0||index>=state.values.length)return;
  if(newValue>0&&state.graph.edges[index].cross.some(function(i){return state.values[i]>0;})){notify('Ice tracks cannot cross.');return;}
  if(state.values[index]===newValue)return;
@@ -478,6 +509,7 @@ function chooseIsland(index){
  cycle(edgeIndex);
 }
 function undo(){
+ if(enduranceRun)return;
  if(!state||!state.history.length||state.won)return;
  state.values=state.history.pop();state.moves=Math.max(0,state.moves-1);selected=-1;save();render();checkWin();
 }
@@ -520,7 +552,7 @@ function initNew(level,progress,prepared){
  $('retryHeatBtn').hidden=true;$('heatResult').hidden=true;closeAll();save();render();
 }
 function open(id){closeAll();$(id).hidden=false;}
-function closeAll(){document.querySelectorAll('.overlay').forEach(function(e){e.hidden=true;});var frame=$('localDemo');if(frame&&frame.getAttribute('src')!=='about:blank')frame.setAttribute('src','about:blank');}
+function closeAll(){document.querySelectorAll('.overlay').forEach(function(e){if(e.id!=='enduranceBoundary'||!boundaryPending)e.hidden=true;});var frame=$('localDemo');if(frame&&frame.getAttribute('src')!=='about:blank')frame.setAttribute('src','about:blank');}
 function showMenu(){if(!state||state.won)return;soundButton();open('menuOverlay');}
 function showHelp(){closeAll();open('rulesOverlay');$('localDemoCaption').textContent='Join all islands into one network. Each number is how many bridges it needs. Tap two adjacent islands to build a bridge; tap an existing bridge to add a second or remove both. Bridges cannot cross. Tap Undo to reverse the last bridge.';}
 window.addEventListener('message',function(e){if(e.origin===location.origin&&e.source===$('localDemo').contentWindow&&e.data?.demoToken==='ice-help'&&e.data.type==='elf-demo-step')$('localDemoCaption').textContent=e.data.text;});
@@ -535,11 +567,15 @@ function boardPoint(e){
 function nodePoint(index){return graphPoint(state.graph.nodes[index]);}
 function islandAt(e,preferred=-1,extraPx=0){
  var p=boardPoint(e);if(!p)return -1;
- function hit(i,pad){var q=nodePoint(i),dx=Math.abs(p.x-q.x),dy=Math.abs(p.y-q.y);return dx<=28+pad&&dy<=28+pad&&dx+dy<=44+pad*2;}
- var nearest=-1,distance=Infinity;
- state.graph.nodes.forEach(function(n,i){var q=nodePoint(i),d=Math.hypot(p.x-q.x,p.y-q.y);if(hit(i,0)&&d<distance){nearest=i;distance=d;}});
- if(nearest>=0)return nearest;
- return preferred>=0&&hit(preferred,Math.min(12,extraPx/p.scale))?preferred:-1;
+ // Choose the geometrically nearest centre; never let a larger target steal a nearer island.
+ // A small extra touch allowance around isolated islands helps off-centre taps and drag releases.
+ var nearest=-1,distance=Infinity,second=Infinity;
+ state.graph.nodes.forEach(function(n,i){var q=nodePoint(i),d=Math.hypot(p.x-q.x,p.y-q.y);if(d<distance){second=distance;nearest=i;distance=d;}else if(d<second)second=d;});
+ if(nearest<0||Math.abs(second-distance)<.01)return -1;
+ var q=nodePoint(nearest),dx=Math.abs(p.x-q.x),dy=Math.abs(p.y-q.y);
+ var radius=Math.min(35,Math.max(30,22/p.scale));
+ if(nearest===preferred)radius=Math.min(36,radius+Math.min(4,extraPx/p.scale));
+ return dx<=radius&&dy<=radius&&distance<=radius*1.22?nearest:-1;
 }
 function canCycleEdge(index){
  if(index<0||!state||state.won)return false;
@@ -552,7 +588,7 @@ function dragTarget(e,d){
 function existingEdgeAt(e){
  var p=boardPoint(e);if(!p)return -1;var best=-1,distance=Infinity;
  state.graph.edges.forEach(function(edge,i){if(!state.values[i])return;var a=nodePoint(edge.a),b=nodePoint(edge.b),dx=b.x-a.x,dy=b.y-a.y,len=Math.hypot(dx,dy),ux=dx/len,uy=dy/len,along=(p.x-a.x)*ux+(p.y-a.y)*uy,across=Math.abs((p.x-a.x)*uy-(p.y-a.y)*ux);
- if(along>=22&&along<=len-22&&across<=(state.values[i]===2?14:10)&&across<distance){best=i;distance=across;}
+ if(along>=24&&along<=len-24&&across<=(state.values[i]===2?17:10)&&across<distance){best=i;distance=across;}
  });return best;
 }
 function edgeBetween(a,b){return state.graph.edges.findIndex(function(e){return(e.a===a&&e.b===b)||(e.b===a&&e.a===b);});}
@@ -565,7 +601,7 @@ function clearDrag(){
 }
 board.addEventListener('pointerdown',function(e){
  if(!state||state.won||dragStart!==null||e.isPrimary===false||(e.pointerType==='mouse'&&e.button!==0))return;
- var i=islandAt(e),edge=i<0?existingEdgeAt(e):-1;if(i<0&&edge<0)return;
+ var edge=existingEdgeAt(e),i=edge>=0?-1:islandAt(e);if(i<0&&edge<0)return;
  e.preventDefault();
  dragStart={id:e.pointerId,start:i,edge:edge,x:e.clientX,y:e.clientY,moved:false,target:-1};
  try{board.setPointerCapture(e.pointerId);}catch(_){}
@@ -589,7 +625,7 @@ function finishDrag(e){
  clearDrag();
  try{
   if(!state||state.won)return;
-  if(d.start<0){if(!d.moved&&end<0&&existingEdgeAt(e)===d.edge)cycle(d.edge);return;}
+  if(d.start<0){if(!d.moved&&existingEdgeAt(e)===d.edge)cycle(d.edge);return;}
   if(target>=0){selected=d.start;cycle(edgeBetween(d.start,target));return;}
   if(end>=0&&end!==d.start&&d.moved){notify(edgeBetween(d.start,end)>=0?'Ice tracks cannot cross.':'Choose the next checkpoint in the same row or column.');return;}
   if(!d.moved&&end===d.start)chooseIsland(d.start);
@@ -616,9 +652,9 @@ $('playAgainBtn').hidden=true;
 $('rulesBtn').addEventListener('click',showHelp);
 $('soundBtn').addEventListener('click',function(){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch(_){}soundButton();if(soundEnabled)playSound('add');});
 document.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',closeAll);});
-document.querySelectorAll('.overlay').forEach(function(el){el.addEventListener('pointerdown',function(e){if(e.target===el&&el.id!=='finalOverlay')closeAll();});});
-window.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();return;}if(e.target instanceof HTMLElement&&e.target.closest('.overlay:not([hidden])'))return;if((e.key==='z'&&(e.ctrlKey||e.metaKey))||e.key==='Backspace'){if(e.key==='Backspace'&&e.target.tagName==='INPUT')return;e.preventDefault();undo();}});
-setInterval(function(){if(state&&state.started&&!state.won&&!state.finished){refreshClock();$('timeLabel').textContent=timeText(state.seconds);save();}},1000);
+document.querySelectorAll('.overlay').forEach(function(el){el.addEventListener('pointerdown',function(e){if(e.target===el&&el.id!=='finalOverlay'&&el.id!=='enduranceBoundary')closeAll();});});
+window.addEventListener('keydown',function(e){if(e.key==='Escape'){if(boundaryPending){e.preventDefault();e.stopPropagation();return;}closeAll();return;}if(e.target instanceof HTMLElement&&e.target.closest('.overlay:not([hidden])'))return;if((e.key==='z'&&(e.ctrlKey||e.metaKey))||e.key==='Backspace'){if(e.key==='Backspace'&&e.target.tagName==='INPUT')return;e.preventDefault();undo();}});
+setInterval(function(){if(!enduranceRun&&state&&state.started&&!state.won&&!state.finished){refreshClock();$('timeLabel').textContent=timeText(state.seconds);save();}},1000);
 $('progressLine').textContent='Preparing your Ice Links board…';$('hintBtn').disabled=true;
 var arcadeInitialized=false,checkpointBlocked=false;
 const iceClock=ElfArcadeTableCheckpoint.createClock(()=>arcadeInitialized&&state?.started&&!state.won&&!state.finished&&!eaHelpPaused&&!checkpointBlocked);
@@ -632,13 +668,24 @@ const iceCheckpoint=ElfArcadeTableCheckpoint.create('ice-links',{
   state.values=cp.values.slice();state.history=cp.history.map(x=>x.slice());selected=cp.selected;state.moves=cp.moves;state.started=cp.started;state.startedAt=cp.started?Date.now()-cp.elapsed_ms:0;state.seconds=cp.elapsed_ms/1000;iceClock.set(cp.elapsed_ms);return true;
  }
 });
-window.addEventListener('message',function(e){var m=e.data;if(arcadeInitialized||e.source!==window.parent||m?.type!=='elf-arcade-init'||m.game!=='ice-links')return;var c=m.challenge;if(!c||c.version!==1||c.level!=='medium'||!Array.isArray(c.nodes)||c.nodes.length!==15||!Array.isArray(c.edges)||c.edges.length!==18||c.edges.some(q=>'answer' in q))return;arcadeInitialized=true;state={level:'medium',graph:{nodes:c.nodes,edges:c.edges},seenBoards:[],values:c.edges.map(()=>0),seconds:0,startedAt:0,started:false,won:false,finished:false,hints:0,moves:0,history:[],score:0,completed:0,streak:0,startLevel:'medium'};selected=-1;closeAll();if(!iceCheckpoint.initialize(m.checkpoint)){checkpointBlocked=true;state.won=true;$('progressLine').textContent='Saved board could not be verified.';return;}render();board.setAttribute('data-ready','true');checkWin();});
+const enduranceCheckpoint=ElfArcadeReplayCheckpoint.create('ice-links',()=>enduranceRun&&!enduranceRun.terminal?{version:1,seed:enduranceRun.seed,trace:{ticks:enduranceRun.moves,controls:enduranceRun.trace},boundary:boundaryPending,cashoutPending}:null,async cp=>{
+ if(!ElfArcadeReplayCheckpoint.valid(cp,enduranceRun.seed,IceLinksEndurance.MAX_MOVES,n=>n))throw Error('Invalid Ice Links checkpoint');
+ if(cp.trace.ticks===0)enduranceRun=new IceLinksEndurance.IceRun(cp.seed);
+ else enduranceRun=IceLinksEndurance.verify(cp.seed,cp.trace,true).run;
+ if(enduranceRun.terminal)throw Error('Completed proof cannot reopen');
+ const safeBoundary=enduranceRun.completed>0&&enduranceRun.used===0;if((cp.boundary===true||cp.cashoutPending===true)&&!safeBoundary)throw Error('Invalid saved puzzle boundary');
+ boundaryPending=safeBoundary&&(cp.boundary!==false||cp.cashoutPending===true);cashoutPending=boundaryPending&&cp.cashoutPending===true;syncEndurance();if(boundaryPending)showBoundary();
+});
+window.addEventListener('message',function(e){var m=e.data;if(arcadeInitialized||e.source!==window.parent||m?.type!=='elf-arcade-init'||m.game!=='ice-links')return;var c=m.challenge;
+ if(c?.version===IceLinksEndurance.VERSION&&c.rules===IceLinksEndurance.RULES&&c.max_ticks===IceLinksEndurance.MAX_MOVES&&Number.isInteger(c.seed)){
+ arcadeInitialized=true;document.body.classList.add('ice-endurance');document.querySelectorAll('.enduranceHud').forEach(x=>x.hidden=false);enduranceRun=new IceLinksEndurance.IceRun(c.seed);syncEndurance();closeAll();enduranceCheckpoint.init(m.checkpoint).then(()=>{if(!enduranceCheckpoint.failed)board.setAttribute('data-ready','true');else{state.won=true;notify('Saved puzzle could not be verified.');}});return;}
+ if(!c||c.version!==1||c.level!=='medium'||!Array.isArray(c.nodes)||c.nodes.length!==15||!Array.isArray(c.edges)||c.edges.length!==18||c.edges.some(q=>'answer' in q))return;arcadeInitialized=true;state={level:'medium',graph:{nodes:c.nodes,edges:c.edges},seenBoards:[],values:c.edges.map(()=>0),seconds:0,startedAt:0,started:false,won:false,finished:false,hints:0,moves:0,history:[],score:0,completed:0,streak:0,startLevel:'medium'};selected=-1;closeAll();if(!iceCheckpoint.initialize(m.checkpoint)){checkpointBlocked=true;state.won=true;$('progressLine').textContent='Saved board could not be verified.';return;}render();board.setAttribute('data-ready','true');checkWin();});
 window.parent.postMessage({type:'elf-arcade-ready'},'*');
 
 if(typeof ResizeObserver!=='undefined'){var resizeObserver=new ResizeObserver(function(){if(!state)return;var next=measureLayout();if(!layout||Math.abs(next.w-layout.w)>.5||Math.abs(next.h-layout.h)>.5){if(dragStart){layoutPending=true;return;}render();}});resizeObserver.observe(board);}
 
 /* Authoritative ranked guide pause: freeze visual timer and accept server elapsed on resume. */
-var eaHelpPaused=false;window.elfArcadeHelpPause=(on,receipt)=>{if(on){if(!state||state.finished||state.won||dragStart)return false;refreshClock();iceClock.freeze();eaHelpPaused=true;return true;}if(eaHelpPaused){if(state&&state.started&&Number.isFinite(receipt?.effective_elapsed_ms)){state.seconds=receipt.effective_elapsed_ms/1000;state.startedAt=Date.now()-receipt.effective_elapsed_ms;iceClock.set(Math.max(0,Math.round(receipt.effective_elapsed_ms)));}eaHelpPaused=false;}return true;};
+var eaHelpPaused=false;window.elfArcadeHelpPause=(on,receipt)=>{if(on){if(!state||boundaryPending||state.finished||state.won||dragStart)return false;if(!enduranceRun){refreshClock();iceClock.freeze();}eaHelpPaused=true;return true;}if(enduranceRun){eaHelpPaused=false;return true;}if(eaHelpPaused){if(state&&state.started&&Number.isFinite(receipt?.effective_elapsed_ms)){state.seconds=receipt.effective_elapsed_ms/1000;state.startedAt=Date.now()-receipt.effective_elapsed_ms;iceClock.set(Math.max(0,Math.round(receipt.effective_elapsed_ms)));}eaHelpPaused=false;}return true;};
 })();
 </script>
 </body>
