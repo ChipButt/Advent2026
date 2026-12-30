@@ -190,18 +190,39 @@ function makeModernParcel(type,variant){
  const ribbon=grad(-9,-30,9,30,[[0,"#e5a637"],[.4,"#fff1b3"],[.65,"#ffdb75"],[1,"#c48a2e"]]);
  const star="M0 -12L5.3 -.4 18 1 8.6 9.5 11 22 0 16 -11 22 -8.6 9.5 -18 1 -5.3 -.4Z";
  if(type==="gift"){
-  // Gold is reserved for Express. Six festive variations, same wrapping and silhouette.
-  const palettes=[["#f8716c","#a71c36","#962239","#ffaba0","#ee6265","#b73242","#8a2535"],["#7cb9fc","#26559a","#234b85","#b1d7ff","#5595df","#3765a4","#254c83"],["#76dd9b","#14774e","#1c6846","#b0f3bd","#42bd78","#28895a","#205e43"],["#ff9876","#b84432","#a13b2e","#ffc4a1","#e87852","#b34b35","#8a3e30"],["#f78c9f","#a52d67","#872a56","#ffc3d1","#e16b96","#a84073","#80294d"],["#7ed7d4","#237c85","#286c75","#b7f0e6","#48b8ba","#318d96","#24656d"]];
-  const [hi,lo,side,top,lid,lidside,edge]=palettes[((variant%6)+6)%6];
-  p("M29 -18L38 -25V23L29 30Z",side,edge);
-  r(-29,-18,58,48,grad(-28,-18,29,30,[[0,hi],[1,lo]]),edge);
-  r(-22,-8,18,15,'#f4eacb',edge,2);p('M-19 -4H-7M-19 0H-9M-19 4H-11',null,edge,.8);
-  r(-4,-18,8,48,'#d3c8a2',null,0);
-  p("M-33 -26L-24 -33H42L33 -26Z",top,edge);
-  p("M33 -26L42 -33V-19L33 -12Z",lidside,edge);
-  r(-33,-26,66,14,lid,edge);
-  p("M-30 -23H30",null,top,1.5);
-  p("M-4 -26L5 -33H13L4 -26V-12H-4Z","#d3c8a2");
+  // Closed shipping cartons: a single uninterrupted flat top and two solid
+  // side faces. Packing tape is adhered across the entire folded seam and
+  // wraps around the front edge, with absolutely no dark slit or open flap.
+  const palette=[
+   ["#d7b47a","#b9824f","#cea164","#916039"],["#cda36d","#ad7546","#c99559","#80512f"],
+   ["#e1bc87","#c18e58","#d9aa6b","#95653c"],["#c5a171","#9b6b42","#b98a57","#795036"],
+   ["#d9af81","#be8757","#d0a36c","#94663c"],["#d0ac77","#b48a55","#c59a63","#86643e"]
+  ];
+  const [top,front,light,side]=palette[((variant%6)+6)%6],ink="#523927";
+  const px=document.createElement("canvas");px.width=px.height=36;const q=px.getContext("2d");
+  const tile=(x,y,w,h,col)=>{q.fillStyle=col;q.fillRect(x,y,w,h)};
+  const poly=(points,col)=>{for(let y=0;y<36;y++)for(let x=0;x<36;x++){let inside=false;for(let i=0,j=points.length-1;i<points.length;j=i++){const a=points[i],b=points[j];if((a[1]>y+.5)!==(b[1]>y+.5)&&(x+.5)<(b[0]-a[0])*(y+.5-a[1])/(b[1]-a[1])+a[0])inside=!inside;}if(inside)tile(x,y,1,1,col);}};
+  // Shallow three-quarter camera: one continuous flat top, broad front,
+  // narrow side. Their outer stepped silhouette reads as a solid cube.
+  poly([[2,12],[11,2],[34,2],[34,24],[25,34],[2,34]],ink);
+  poly([[4,12],[12,4],[32,4],[24,12]],top);
+  poly([[4,13],[24,13],[24,32],[4,32]],front);
+  poly([[25,12],[32,5],[32,23],[25,31]],side);
+  // Slightly different surface shading, not a black lid outline.
+  poly([[4,12],[12,4],[32,4],[31,5],[12,5],[5,12]],light);
+  tile(4,12,21,1,light);tile(4,14,2,17,light);
+  tile(6,30,18,2,side);poly([[25,29],[32,21],[32,23],[25,31]],"#765032");
+  // Broad matte kraft tape forms one continuous adhered strip from the
+  // back edge of the closed top to the front and down its face.
+  poly([[12,12],[20,4],[26,4],[18,12]],"#ecd7a7");
+  poly([[12,12],[20,4],[22,4],[14,12]],"#f4e2bb");
+  tile(12,12,6,1,"#ecd7a7");tile(12,13,6,6,"#e3c594");tile(12,13,2,6,"#f0d8ad");
+  tile(12,19,6,1,"#d5b37d");
+  // Flat shipping label on the lower front reinforces a packed delivery.
+  tile(6,22,13,7,"#fff3d8");tile(7,23,10,1,"#8e7961");
+  tile(7,25,1,3,ink);tile(9,25,2,3,ink);tile(12,25,1,3,ink);tile(14,25,2,3,ink);tile(17,25,1,3,ink);
+  tile(20,27,2,1,side);tile(21,26,1,2,side);
+  g.save();g.imageSmoothingEnabled=false;g.drawImage(px,-48,-48,96,96);g.restore();
  }else if(type==="coal"){
   p("M-37 14L-34 -7 -18 -27 0 -32 22 -24 37 -4 38 17 17 30 -13 30Z",grad(-30,-30,35,30,[[0,"#84909d"],[.45,"#414d5a"],[1,"#111c29"]]),"#101924",2);
   p("M-34 -7L-18 -27 0 -32 10 -11 -13 1Z","#8b96a1");
@@ -340,8 +361,8 @@ function menu(kind){
  ui.kicker.textContent="NORTH POLE WORKSHOP";
  const set=(title,desc,primary,secondary)=>{ui.title.innerHTML=title;ui.text.innerHTML=desc;ui.primary.innerHTML=primary+' <span>➜</span>';ui.secondary.textContent=secondary};
  if(kind==="home"&&eventMode){
-   ui.kicker.textContent="ELFLYMPICS · EVENT 13";
-   set("DISPATCH <em>RUSH!</em>","Sort every parcel by type, not colour. All six bays are ready. The belt speeds up every 10 seconds. "+(endurance()?"Three mistakes end the game.":"You have two minutes and three hearts."),"START EVENT","HOW TO PLAY");
+   ui.kicker.textContent="ELFINGTON · ARCADE";
+   set("DISPATCH <em>RUSH!</em>","Sort every parcel by type, not colour. All six bays are ready. The belt speeds up every 10 seconds. "+(endurance()?"Three mistakes end the game.":"You have two minutes and three hearts."),"START SHIFT","HOW TO PLAY");
    ui.stats.hidden=true;
  }else if(kind==="home"){
    ui.kicker.textContent="A NORTH POLE ORIGINAL";
@@ -351,7 +372,7 @@ function menu(kind){
    set("SHIFT <em>PAUSED</em>","Take a moment. The conveyor is stopped until you're ready to return.","RESUME SHIFT","HOW TO PLAY");
  }else if(eventMode&&(kind==="cleared"||kind==="failed")){
    ui.kicker.textContent=endurance()?"GAME COMPLETE":"EVENT COMPLETE";
-   set("SHIFT <em>FINISHED!</em>",(kind==="cleared"?"Time is up!":lastMistake==="miss"?"All hearts lost. A parcel escaped the belt.":"All hearts lost. A parcel went into the wrong bay.")+"<br>Sorted <b>"+game.sorted+"</b> parcels · stage <b>"+game.level+"</b> · best streak <b>×"+game.bestStreak+"</b><br>Score <b>"+(window.elfArcadeDisplayPoints?.(rankedScore??game.score)??(rankedScore??game.score)).toLocaleString("en-GB")+"</b>","EVENT COMPLETE","");
+   set("SHIFT <em>FINISHED!</em>",(kind==="cleared"?(endurance()?"Shift complete.":"Time is up!"):lastMistake==="miss"?"All hearts lost. A parcel escaped the belt.":"All hearts lost. A parcel went into the wrong bay.")+"<br>Sorted <b>"+game.sorted+"</b> parcels · stage <b>"+game.level+"</b> · best streak <b>×"+game.bestStreak+"</b><br>Score <b>"+(window.elfArcadeDisplayPoints?.(rankedScore??game.score)??(rankedScore??game.score)).toLocaleString("en-GB")+"</b>","EVENT COMPLETE","");
    ui.primary.hidden=true;ui.secondary.hidden=true;ui.sound.hidden=true;ui.stats.hidden=true;
  }else if(kind==="cleared"){
    ui.kicker.textContent=game.level===MAX_SHIFT?"ALL TWELVE SHIFTS COMPLETE":"SHIFT COMPLETE";
@@ -396,7 +417,7 @@ function handle(events){
    }else if(ev.type==="wrong"||ev.type==="miss"){
      impact=.6;addParticles(ev.type==="miss"?329:180,285,"#ff7868",16);
      lastMistake=ev.type;
-      showToast(eventMode?(ev.type==="wrong"?"WRONG BAY":"PARCEL MISSED")+" · "+ev.lives+" / 3 HEARTS LEFT":(ev.type==="wrong"?"WRONG BIN! −1 CHANCE":"MISSED! −1 CHANCE"),"#ffa397",eventMode);
+      showToast(eventMode?(ev.type==="wrong"?"WRONG BAY":"PARCEL MISSED"):(ev.type==="wrong"?"WRONG BIN! −1 CHANCE":"MISSED! −1 CHANCE"),"#ffa397",eventMode);
      sound("bad");
    }else if(ev.type==="cleared"){
      if(!eventMode){save.best=Math.max(save.best,game.score);save.unlocked=Math.max(save.unlocked,Math.min(MAX_SHIFT,game.level+1));persist();}
@@ -684,7 +705,7 @@ function drawScene(time){
  ctx.globalAlpha=1;
  for(const f of floaters){
    ctx.globalAlpha=Math.min(1,Math.max(0,1-f.age/f.life));
-   text(ctx,f.s,f.x,f.y-f.age*30,20,f.col);ctx.globalAlpha=1;
+   ctx.save();ctx.fillStyle=f.col;ctx.textAlign="center";ctx.textBaseline="middle";ctx.font='400 13px "Elfington Pixel",monospace';ctx.fillText(f.s,f.x,f.y-f.age*30);ctx.restore();ctx.globalAlpha=1;
  }
 }
 function stepRankedTick(){if(endurance())flush();else tick++;const events=game.step(1/60);if(events.length)handle(events);if(endurance()&&tick===MAX_RANKED_TICKS&&game.status==="playing"){rankedScore=game.score;parent.postMessage({type:"elf-arcade-ranked-prefix",game:"santas-sorting-shift",trace:trace()},"*");}}

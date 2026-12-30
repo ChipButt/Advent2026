@@ -1260,3 +1260,7 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 .ice-uniform-diagram{width:min(100%,196px);height:auto;aspect-ratio:7/4;max-width:100%;object-fit:contain}
 @media(max-height:650px),(max-width:350px){.ice-uniform-diagram{width:min(100%,126px);height:auto}}
 @media(min-width:800px){.ice-uniform-diagram{width:min(100%,245px);height:auto}}
+
+/* Sorting Shift: final result and in-cabinet help use the game's approved
+   bitmap alphabet, not the inherited UI-monospace result typography. */
+#arcadeGameDialog[data-ea-game=santas-sorting-shift] :is(.arcade-result-card,.arcade-result-card *,#arcadeControlsGuide,#arcadeControlsGuide *){font-family:"Elfington Pixel",ui-monospace,monospace!important;font-weight:400!important}

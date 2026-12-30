@@ -26,3 +26,11 @@ html[data-ea-game="santas-sorting-shift"] .timer-row .instruction{display:none!i
  html[data-ea-game="santas-sorting-shift"] .playboard{grid-column:2;grid-row:1/3;align-self:center;min-height:0;width:100%;aspect-ratio:360/540}
  html[data-ea-game="santas-sorting-shift"] .statusfoot{grid-column:1;grid-row:2;align-self:end;min-width:0}
 }
+
+/* The status feedback belongs to the same pixel HUD as score and hearts.
+   Keep the illustrated workshop and parcel lettering intact. */
+html[data-ea-game="santas-sorting-shift"] .game-toast{font:400 clamp(10px,3.8vw,17px)/1.3 "Elfington Pixel",monospace;letter-spacing:0;white-space:normal;width:max-content;max-width:90%;text-shadow:0 2px #071c2b}
+html[data-ea-game="santas-sorting-shift"] .menu-ribbon,html[data-ea-game="santas-sorting-shift"] .menu-sound{font:400 10px/1.3 "Elfington Pixel",monospace;letter-spacing:0}
+html[data-ea-game="santas-sorting-shift"] .menu-card h2{font:400 clamp(15px,5vw,24px)/1.3 "Elfington Pixel",monospace;letter-spacing:0;text-shadow:none}
+html[data-ea-game="santas-sorting-shift"] .menu-card p{font:400 clamp(9px,2.9vw,12px)/1.45 "Elfington Pixel",monospace}
+html[data-ea-game="santas-sorting-shift"] .menu-stats small,html[data-ea-game="santas-sorting-shift"] .menu-card .action-button{font:400 clamp(10px,3.2vw,14px)/1.2 "Elfington Pixel",monospace;letter-spacing:0;text-shadow:none}

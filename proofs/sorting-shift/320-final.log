@@ -1,0 +1,30 @@
+BOOT_RPC rest/v1/events,rest/v1/rpc/elf_arcade_catalog,rest/v1/rpc/elf_finale_summary,auth/v1/user,functions/v1/family-clubhouse,rest/v1/rpc/elf_my_moderation,rest/v1/rpc/elf_finale_summary,rest/v1/profiles,rest/v1/race_attempts,rest/v1/overall_standings,rest/v1/rpc/elf_my_early_access,rest/v1/rpc/elf_finale_summary,rest/v1/rpc/elf_winter_sync,rest/v1/rpc/elf_snowball_supply
+GUIDE PAGES 320 3
+ACTUAL BACKGROUND PARK CHECKPOINT 20 5818 1175 2350 7
+ACTUAL FULL APP RELOAD RESTORE 20 20 5818 5818 1180
+ACTUAL SORTS 320 78 {"status":"playing","level":7,"score":30040,"sorted":78,"lives":3,"tick":3903,"time":65.0499999999976,"speed":206,"items":[{"id":79,"x":47.966666666666654,"y":261,"type":"fragile","held":false}]}
+HUD FIT 320 {"w":314,"h":518,"board":{"x":23,"y":53,"w":268,"h":404,"right":291,"bottom":457},"stats":{"x":21,"y":7,"w":272,"h":40,"right":293,"bottom":47},"foot":{"x":21,"y":463,"w":272,"h":48,"right":293,"bottom":511}}
+ACTUAL WRONG BAY HEART AND SCORE 3 2 30040 29965
+AUTHORITY SORTING {"ticks":4079,"score":29815,"objective":78,"rewardTicks":158,"terminal":"failed"}
+FINAL DEBUG 1 [{"type":"elf-arcade-replay","trace":{"ticks":4079,"bytes":8158}}] [
+  'rest/v1/rpc/elf_arcade_run_save',
+  'rest/v1/rpc/elf_arcade_run_save',
+  'rest/v1/rpc/elf_my_moderation',
+  'rest/v1/rpc/elf_snowball_supply',
+  'rest/v1/rpc/elf_my_early_access',
+  'rest/v1/rpc/elf_arcade_run_save',
+  'rest/v1/rpc/elf_arcade_run_save',
+  'functions/v1/arcade-verify-replay',
+  'rest/v1/rpc/elf_arcade_catalog',
+  'rest/v1/profiles',
+  'rest/v1/race_attempts',
+  'rest/v1/overall_standings',
+  'rest/v1/rpc/elf_my_early_access',
+  'rest/v1/rpc/elf_finale_summary',
+  'rest/v1/rpc/elf_winter_sync'
+]
+PASS SORTING NATIVE 320 3 FINAL SCORE
+GAME OVER
+24
+2 Tickets earned
+Back to Arcade

@@ -1,0 +1,4 @@
+PASS native checkpoint/reopen/resume present-stack 74 105
+PASS native checkpoint/reopen/resume chimney-drop-in 33 46
+PASS native checkpoint/reopen/resume bubble-shooter 62 81
+PASS native checkpoint/reopen/resume sorting-shift 51 54

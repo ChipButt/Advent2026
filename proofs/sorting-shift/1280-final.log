@@ -1,0 +1,27 @@
+BOOT_RPC rest/v1/events,rest/v1/rpc/elf_arcade_catalog,rest/v1/rpc/elf_finale_summary,auth/v1/user,functions/v1/family-clubhouse,rest/v1/rpc/elf_my_moderation,rest/v1/rpc/elf_finale_summary,rest/v1/profiles,rest/v1/race_attempts,rest/v1/overall_standings,rest/v1/rpc/elf_my_early_access,rest/v1/rpc/elf_finale_summary,rest/v1/rpc/elf_winter_sync,rest/v1/rpc/elf_snowball_supply
+GUIDE PAGES 1280 3
+ACTUAL SORTS 1280 78 {"status":"playing","level":7,"score":30054,"sorted":78,"lives":3,"tick":3904,"time":65.06666666666426,"speed":206,"items":[{"id":79,"x":51.399999999999984,"y":261,"type":"fragile","held":false}]}
+HUD FIT 1280 {"w":1264,"h":837,"board":{"x":391.671875,"y":52.5,"w":480.65625,"h":722.984375,"right":872.328125,"bottom":775.484375},"stats":{"x":389.671875,"y":4.5,"w":484.65625,"h":42,"right":874.328125,"bottom":46.5},"foot":{"x":389.671875,"y":781.484375,"w":484.65625,"h":51,"right":874.328125,"bottom":832.484375}}
+AUTHORITY SORTING {"ticks":4079,"score":29829,"objective":78,"rewardTicks":156,"terminal":"failed"}
+FINAL DEBUG 1 [{"type":"elf-arcade-replay","trace":{"ticks":4079,"bytes":8158}}] [
+  'rest/v1/rpc/elf_winter_sync',
+  'rest/v1/rpc/elf_arcade_run_save',
+  'rest/v1/rpc/elf_my_moderation',
+  'rest/v1/rpc/elf_snowball_supply',
+  'rest/v1/rpc/elf_arcade_run_save',
+  'rest/v1/rpc/elf_my_early_access',
+  'rest/v1/rpc/elf_my_moderation',
+  'functions/v1/arcade-verify-replay',
+  'rest/v1/rpc/elf_arcade_catalog',
+  'rest/v1/profiles',
+  'rest/v1/race_attempts',
+  'rest/v1/overall_standings',
+  'rest/v1/rpc/elf_my_early_access',
+  'rest/v1/rpc/elf_finale_summary',
+  'rest/v1/rpc/elf_winter_sync'
+]
+PASS SORTING NATIVE 1280 3 FINAL SCORE
+GAME OVER
+24
+2 Tickets earned
+Back to Arcade

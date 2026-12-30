@@ -1,0 +1,27 @@
+BOOT_RPC rest/v1/events,rest/v1/rpc/elf_arcade_catalog,rest/v1/rpc/elf_finale_summary,auth/v1/user,functions/v1/family-clubhouse,rest/v1/rpc/elf_my_moderation,rest/v1/rpc/elf_finale_summary,rest/v1/profiles,rest/v1/race_attempts,rest/v1/overall_standings,rest/v1/rpc/elf_my_early_access,rest/v1/rpc/elf_finale_summary,rest/v1/rpc/elf_winter_sync,rest/v1/rpc/elf_snowball_supply
+GUIDE PAGES 390 3
+ACTUAL SORTS 390 78 {"status":"playing","level":7,"score":30038,"sorted":78,"lives":3,"tick":3907,"time":65.11666666666426,"speed":206,"items":[{"id":79,"x":61.699999999999974,"y":261,"type":"fragile","held":false}]}
+HUD FIT 390 {"w":384,"h":788,"board":{"x":8,"y":113,"w":368,"h":554,"right":376,"bottom":667},"stats":{"x":6,"y":67,"w":372,"h":40,"right":378,"bottom":107},"foot":{"x":6,"y":673,"w":372,"h":48,"right":378,"bottom":721}}
+AUTHORITY SORTING {"ticks":4079,"score":29813,"objective":78,"rewardTicks":156,"terminal":"failed"}
+FINAL DEBUG 1 [{"type":"elf-arcade-replay","trace":{"ticks":4079,"bytes":8158}}] [
+  'rest/v1/rpc/elf_snowball_supply',
+  'rest/v1/rpc/elf_my_early_access',
+  'rest/v1/rpc/elf_my_moderation',
+  'rest/v1/rpc/elf_arcade_run_save',
+  'rest/v1/rpc/elf_arcade_run_save',
+  'rest/v1/rpc/elf_winter_sync',
+  'rest/v1/rpc/elf_arcade_run_save',
+  'rest/v1/rpc/elf_my_moderation',
+  'rest/v1/rpc/elf_snowball_supply',
+  'rest/v1/rpc/elf_arcade_run_save',
+  'functions/v1/arcade-verify-replay',
+  'rest/v1/rpc/elf_arcade_catalog',
+  'rest/v1/profiles',
+  'rest/v1/race_attempts',
+  'rest/v1/overall_standings'
+]
+PASS SORTING NATIVE 390 3 FINAL SCORE
+GAME OVER
+24
+2 Tickets earned
+Back to Arcade
