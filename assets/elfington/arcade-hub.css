@@ -1136,3 +1136,6 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-combined{display:grid;gap:10px;width:100%;min-width:0}
 #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-combined .arcade-fixed-controls h3{font-size:clamp(13px,3vw,18px)!important;margin-bottom:3px!important}
 @media(max-height:650px),(max-width:350px){#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-combined{gap:5px}}
+/* Desktop content is already vertically centered; the extra padding is not
+   needed and must not register even a 2px overflow on Cookie Creation. */
+@media(min-width:800px){#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-pane{padding:2px 0!important}}
