@@ -162,9 +162,10 @@ function anyFit(piece){
  return false;
 }
 function availableMove(){return tray.some(function(p){return !p.used&&anyFit(p);});}
+function blockCheckpoint(){if(!arcadeReady||arcadeTerminal)return;parent.postMessage({type:'elf-arcade-run-checkpoint',game:'festive-blocks',checkpoint:{version:1,seq:arcadeSeq,pending:arcadePending}},'*')}
 function placePiece(index,row,col){
  if(!arcadeReady||arcadePending||arcadeTerminal||!canPlace(tray[index],row,col))return false;
- arcadePending={requestKey:globalThis.crypto?.randomUUID?.()||Math.random().toString(36).slice(2)+Date.now(),action:{type:'place',slot:index,row:row||0,col:col||0}};arcadeRetry=false;showToast('CHECKING PLACEMENT…');window.parent.postMessage({type:'elf-arcade-action',...arcadePending},'*');return true;
+ arcadePending={requestKey:globalThis.crypto?.randomUUID?.()||Math.random().toString(36).slice(2)+Date.now(),action:{type:'place',slot:index,row:row||0,col:col||0}};arcadeRetry=false;showToast('CHECKING PLACEMENT…');blockCheckpoint();window.parent.postMessage({type:'elf-arcade-action',...arcadePending},'*');return true;
 }
 function clearCompleted(){
  const rows=[],cols=[];
@@ -331,10 +332,11 @@ const retryBtn=document.getElementById('arcadeRetry');retryBtn.onclick=()=>{if(a
 function applyArcade(m){if(!m?.state||!Number.isInteger(m.seq)||m.seq<arcadeSeq)return;const n=m.state;if(!Array.isArray(n.board)||n.board.length!==10||!Array.isArray(n.tray)||n.tray.length!==3||!Number.isInteger(n.score)||!Number.isInteger(n.placements))return;arcadeSeq=m.seq;
  if(arcadeReady&&n.score>score){for(let r=0;r<10;r++)for(let c=0;c<10;c++)if(board[r][c]&&!n.board[r][c]){spawnBurst(BOARD_X+c*STEP+CELL/2,BOARD_Y+r*STEP+CELL/2,board[r][c]);clearFlash.push({r,c,life:.28});}tone(440,.045,'sine',.025,620);}
  board=n.board;tray=n.tray;score=n.score;placements=n.placements;high=60-placements;settingsHighScore.textContent=String(high);arcadeReady=true;active=null;hover=null;
- arcadeTerminal=n.phase==='done'||['finished','expired','lost','abandoned','invalid'].includes(m.status);if(arcadeTerminal)finishGame();else if(n.notice)showToast(n.notice.toUpperCase());else showToast('PLACE THE NEXT PIECE');draw();
+ arcadeTerminal=n.phase==='done'||['finished','expired','lost','abandoned','invalid'].includes(m.status);if(arcadeTerminal)finishGame();else if(n.notice)showToast(n.notice.toUpperCase());else showToast('PLACE THE NEXT PIECE');draw();blockCheckpoint();
 }
 window.addEventListener('message',e=>{if(e.source!==window.parent)return;const m=e.data;
- if(m?.type==='elf-arcade-init'&&!arcadeReady&&m.game==='festive-blocks'){const n=m.state||m.challenge;applyArcade({state:n,seq:m.seq||0,status:'active'});}
+ if(m?.type==='elf-arcade-init'&&!arcadeReady&&m.game==='festive-blocks'){const n=m.state||m.challenge;applyArcade({state:n,seq:m.seq||0,status:'active'});const cp=m.checkpoint,a=cp?.pending?.action;if(cp?.version===1&&cp.seq===arcadeSeq&&a?.type==='place'&&Number.isInteger(a.slot)&&Number.isInteger(a.row)&&Number.isInteger(a.col)&&canPlace(tray[a.slot],a.row,a.col)&&typeof cp.pending.requestKey==='string'){arcadePending=cp.pending;arcadeRetry=true;retryBtn.hidden=false;blockCheckpoint();}}
+ else if(m?.type==='elf-arcade-checkpoint-flush'){blockCheckpoint();parent.postMessage({type:'elf-arcade-checkpoint-ack',game:'festive-blocks',token:m.token},'*')}
  else if(m?.type==='elf-arcade-state'&&arcadePending&&m.requestKey===arcadePending.requestKey){arcadePending=null;arcadeRetry=false;retryBtn.hidden=true;applyArcade(m.receipt);}
  else if(m?.type==='elf-arcade-action-error'&&arcadePending&&m.requestKey===arcadePending.requestKey){arcadeRetry=m.retryable===true;retryBtn.hidden=!arcadeRetry;if(!arcadeRetry)arcadePending=null;showToast(m.message||'Placement could not be saved');draw();}
 });window.parent.postMessage({type:'elf-arcade-ready'},'*');
