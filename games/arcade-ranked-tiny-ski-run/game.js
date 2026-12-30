@@ -870,7 +870,7 @@ function finishRun(){
   finalScoreEl.textContent=(window.elfArcadeDisplayPoints?.(qualifyingScore)??(qualifyingScore));
   const breakdown=rankedBreakdown||{metres:m,gates,nearMisses};
   runBreakdownEl.textContent='Distance: '+breakdown.metres+' · Gates: '+breakdown.gates+' · Near misses: '+breakdown.nearMisses;
-  recordText.textContent=rankingExpired?'Only the first 2 hours count towards your score and Tickets.':isBest?'NEW BEST SCORE!':'Best score: '+(window.elfArcadeDisplayPoints?.(best)??(best));
+  recordText.textContent=rankingExpired?'Only the first 2 hours count towards your score and rewards.':isBest?'NEW BEST SCORE!':'Best score: '+(window.elfArcadeDisplayPoints?.(best)??(best));
   scoreEl.textContent=pad((window.elfArcadeDisplayPoints?.(qualifyingScore)??(qualifyingScore)),4);
   startBestEl.textContent=pad((window.elfArcadeDisplayPoints?.(best)??(best)),4);
   render();

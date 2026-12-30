@@ -825,7 +825,7 @@ const rankedMoves=[];const endurance=challenge.version===ENDURANCE;let stageNumb
     const total=scorePoints(bankedScore);
     $("boundaryTitle").textContent="STAGE "+stageNumber+" COMPLETE!";
     $("boundaryAward").textContent="+"+(total-scorePoints(before))+" POINTS";
-    $("boundaryScore").textContent=String(total);$("boundaryTickets").textContent=String(Math.floor(total/10));
+    $("boundaryScore").textContent=String(total);$("boundaryTickets").textContent=String(window.elfArcadeRewardCount?.(Math.floor(total/10))??Math.floor(total/10));
     $("boundaryContinue").disabled=pending;$("boundaryCashout").disabled=false;
     $("boundaryCashout").textContent=pending?"RETRY CASH OUT":"CASH OUT";
     $("boundaryStatus").textContent=pending?"Cash-out awaiting confirmation.":"";

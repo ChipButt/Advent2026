@@ -285,7 +285,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#244467 0%,#112744 40%,#09192f
  <section class="sheet ice-boundary-sheet" role="dialog" aria-modal="true" aria-labelledby="boundaryTitle">
   <h2 id="boundaryTitle">PUZZLE COMPLETE!</h2>
   <strong id="boundaryAward" class="boundary-award">+0 POINTS</strong>
-  <div class="boundary-score"><div><small>RUN SCORE</small><strong id="boundaryScore">0</strong></div><div><small>TICKETS IF CASHED OUT</small><strong id="boundaryTickets">0</strong></div></div>
+  <div class="boundary-score"><div><small>RUN SCORE</small><strong id="boundaryScore">0</strong></div><div><small data-ea-snowball-label="SNOWBALLS (UP TO 10/DAY)">TICKETS IF CASHED OUT</small><strong id="boundaryTickets">0</strong></div></div>
   <div class="boundary-actions"><button id="boundaryContinue" type="button" class="menuBtn primary">CONTINUE</button><button id="boundaryCashout" type="button" class="menuBtn primary">CASH OUT</button></div>
   <p id="boundaryStatus" role="status" aria-live="polite"></p>
  </section>
@@ -476,7 +476,7 @@ function showBoundary(){
  boundaryPending=true;selected=-1;dragStart=null;if(state)state.won=true;$('bankLabel').textContent=enduranceRun.score;
  $('boundaryTitle').textContent='PUZZLE '+enduranceRun.completed+' COMPLETE!';
  $('boundaryAward').textContent='+'+enduranceRun.lastAward+' POINTS';
- $('boundaryScore').textContent=enduranceRun.score;$('boundaryTickets').textContent=Math.floor(enduranceRun.score/10);
+ $('boundaryScore').textContent=enduranceRun.score;$('boundaryTickets').textContent=window.elfArcadeRewardCount?.(Math.floor(enduranceRun.score/10))??Math.floor(enduranceRun.score/10);
  $('boundaryContinue').disabled=cashoutPending;$('boundaryCashout').disabled=false;
  $('boundaryCashout').textContent=cashoutPending?'RETRY CASH OUT':'CASH OUT';
  $('boundaryStatus').textContent=cashoutPending?'Cash-out awaiting confirmation.':'';

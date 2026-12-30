@@ -143,7 +143,7 @@ function advance(next,points,pending=false){
  $("score").textContent=String(total);$("overlay").hidden=true;$("stageBanner").hidden=true;
  $("boundaryTitle").textContent="LEVEL "+board.board+" COMPLETE!";
  $("boundaryAward").textContent="+"+points+" POINTS";
- $("boundaryScore").textContent=String(total);$("boundaryTickets").textContent=String(Math.floor(total/10));
+ $("boundaryScore").textContent=String(total);$("boundaryTickets").textContent=String(window.elfArcadeRewardCount?.(Math.floor(total/10))??Math.floor(total/10));
  $("boundaryContinue").disabled=pending;$("boundaryCashout").disabled=false;
  $("boundaryCashout").textContent=pending?"RETRY CASH OUT":"CASH OUT";
  $("boundaryStatus").textContent=pending?"Cash-out awaiting confirmation.":"";

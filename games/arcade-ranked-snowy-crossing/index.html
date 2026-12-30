@@ -353,7 +353,7 @@ function death(reason,kind='monster'){
  else $('overKicker').textContent='RUN OVER';
  $('best').textContent=(window.elfArcadeDisplayPoints?.(raw)??raw);$('startBest').textContent=(window.elfArcadeDisplayPoints?.(best)??(best));$('total').textContent=(window.elfArcadeDisplayPoints?.(raw)??raw);
  $('endSteps').textContent=rankedStats?.rows??Math.max(0,maxRow-2);$('endPresents').textContent=rankedStats?.parcels??collect;$('endBest').textContent=(window.elfArcadeDisplayPoints?.(best)??(best));
- $('overReason').textContent=rankedPrefixSent?'Only the first 2 hours count towards score and Tickets.':reason;
+ $('overReason').textContent=rankedPrefixSent?'Only the first 2 hours count towards score and rewards.':reason;
 }
 function getWorldX(){return player.fromX+(player.x-player.fromX)*(1-player.hop/.16)}
 function getWorldRow(){return player.fromRow+(player.row-player.fromRow)*(1-player.hop/.16)}

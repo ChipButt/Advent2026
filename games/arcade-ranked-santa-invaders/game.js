@@ -665,7 +665,7 @@ const checkpointGame='santa-invaders';
 function clearStageControls(){mask=0;pendingX=-1;pendingFireTap=false;pendingPhysicalFirePress=false;drag=null;release();accumulator=0;previous=performance.now();}
 function showStageBoundary(){
  boundaryPending=true;clearStageControls();const points=window.elfArcadeDisplayPoints?.(game.score)??game.score;
- $('stageTitle').textContent='WAVE '+game.wave+' COMPLETE!';$('stageAward').textContent='+'+(points-(window.elfArcadeDisplayPoints?.(waveBaseRaw)??waveBaseRaw))+' POINTS';$('stageScore').textContent=String(points);$('stageTickets').textContent=String(Math.floor(points/10));
+ $('stageTitle').textContent='WAVE '+game.wave+' COMPLETE!';$('stageAward').textContent='+'+(points-(window.elfArcadeDisplayPoints?.(waveBaseRaw)??waveBaseRaw))+' POINTS';$('stageScore').textContent=String(points);$('stageTickets').textContent=String(window.elfArcadeRewardCount?.(Math.floor(points/10))??Math.floor(points/10));
  $('stageContinue').disabled=cashoutPending;$('stageCashout').disabled=false;$('stageCashout').textContent=cashoutPending?'RETRY CASH OUT':'CASH OUT';$('stageStatus').textContent=cashoutPending?'Cash-out awaiting confirmation.':'';
  $('stageBoundary').hidden=false;document.querySelector('.arcade').inert=true;$('stageContinue').focus({preventScroll:true});gardenAudioUpdate();publishCheckpoint();
 }

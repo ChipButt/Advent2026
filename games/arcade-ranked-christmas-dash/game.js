@@ -274,7 +274,7 @@ function endRun(){
   $('finalGifts').textContent=rankedStats?.gifts??currentRun.gifts;
   $('finalBest').textContent=(window.elfArcadeDisplayPoints?.(best)??(best)).toLocaleString('en-GB');
   $('startBest').textContent=(window.elfArcadeDisplayPoints?.(best)??(best)).toLocaleString('en-GB');
-  $('newRecord').textContent=rankedPrefixSent?'Only the first 2 hours count towards score and Tickets.':'Submitting verified run…';
+  $('newRecord').textContent=rankedPrefixSent?'Only the first 2 hours count towards score and rewards.':'Submitting verified run…';
   showOverlay('overOverlay');audio.pause();audio.play('crash');eaMusicSync();
   parent.postMessage({type:'elf-arcade-replay',game:'christmas-dash',trace:replayTrace()},'*');
 

@@ -138,7 +138,7 @@ function render(save=true){
  $('count').textContent=stars.length+' / '+n;
  if(enduranceRun){
   $('stage').textContent=String(enduranceRun.awaiting||enduranceRun.terminal==='ranked-cap'?enduranceRun.completed:enduranceRun.stage+1);
-  $('star-break').hidden=!enduranceRun.awaiting; $('break-score').textContent=enduranceRun.score+' PTS'; $('break-tickets').textContent=Math.floor(enduranceRun.score/10)+(Math.floor(enduranceRun.score/10)===1?' Ticket':' Tickets');
+  $('star-break').hidden=!enduranceRun.awaiting; $('break-score').textContent=enduranceRun.score+' PTS'; $('break-tickets').textContent=(window.elfArcadeRewardCount?.(Math.floor(enduranceRun.score/10))??Math.floor(enduranceRun.score/10))+' '+(window.elfArcadeRewardWord?.(Math.floor(enduranceRun.score/10))??(Math.floor(enduranceRun.score/10)===1?'Ticket':'Tickets'));
   $('movesLeft').textContent=String(Math.max(0,enduranceRun.board.budget-enduranceRun.used));
   $('movesLeft').classList.toggle('urgent',enduranceRun.board.budget-enduranceRun.used<=3);
   $('score').textContent=String(enduranceRun.score);

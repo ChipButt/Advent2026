@@ -809,7 +809,7 @@ function showStageBoundary(){
   boundaryPending=true;clearBoundaryControls();
   const points=window.elfArcadeDisplayPoints?.(score)??score;
   boundaryEl('stageTitle').textContent='LEVEL '+(levelIndex+1)+' COMPLETE!';
-  boundaryEl('stageAward').textContent='+'+(points-(window.elfArcadeDisplayPoints?.(levelBaseRaw)??levelBaseRaw))+' POINTS';boundaryEl('stageScore').textContent=String(points);boundaryEl('stageTickets').textContent=String(Math.floor(points/10));
+  boundaryEl('stageAward').textContent='+'+(points-(window.elfArcadeDisplayPoints?.(levelBaseRaw)??levelBaseRaw))+' POINTS';boundaryEl('stageScore').textContent=String(points);boundaryEl('stageTickets').textContent=String(window.elfArcadeRewardCount?.(Math.floor(points/10))??Math.floor(points/10));
   boundaryEl('stageContinue').disabled=cashoutPending;boundaryEl('stageCashout').disabled=false;
   boundaryEl('stageCashout').textContent=cashoutPending?'RETRY CASH OUT':'CASH OUT';
   boundaryEl('stageStatus').textContent=cashoutPending?'Cash-out awaiting confirmation.':'';
