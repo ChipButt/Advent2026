@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320" width="320" height="320" shape-rendering="crispEdges">
+<g transform="scale(10)">
+ <!-- Three tier carnival cans, angled launch ball and movement marks. -->
+ <path fill="#3c3229" d="M8 28h21v2H8z"/><path fill="#95613c" d="M7 25h23v3H7z"/><path fill="#e0b775" d="M7 25h23v1H7z"/>
+ <defs><g id="can"><path fill="#244954" d="M0 0h6v7H0z"/><path fill="#4c819d" d="M1 1h4v5H1z"/><path fill="#95bac8" d="M1 1h1v5H1z"/><path fill="#d6d7c4" d="M0 0h6v1H0zM0 6h6v1H0z"/><path fill="#f1d3a4" d="M2 2h2v1h1v1H4v1H2V4H1V3h1z"/></g><g id="red"><path fill="#703235" d="M0 0h6v7H0z"/><path fill="#bd5350" d="M1 1h4v5H1z"/><path fill="#e58269" d="M1 1h1v5H1z"/><path fill="#d6d7c4" d="M0 0h6v1H0zM0 6h6v1H0z"/><path fill="#f1d3a4" d="M2 2h2v1h1v1H4v1H2V4H1V3h1z"/></g><g id="green"><path fill="#215c4c" d="M0 0h6v7H0z"/><path fill="#40906f" d="M1 1h4v5H1z"/><path fill="#8cbf90" d="M1 1h1v5H1z"/><path fill="#d6d7c4" d="M0 0h6v1H0zM0 6h6v1H0z"/><path fill="#f1d3a4" d="M2 2h2v1h1v1H4v1H2V4H1V3h1z"/></g></defs>
+ <use href="#red" x="9" y="18"/><use href="#green" x="16" y="18"/><use href="#can" x="23" y="18"/>
+ <use href="#green" x="12" y="11"/><use href="#can" x="19" y="11"/><use href="#red" x="16" y="4"/>
+ <path fill="#d9ad62" d="M2 7h2v1H2zM0 10h4v1H0zM1 13h3v1H1z"/>
+ <path fill="#77352e" d="M5 7h4v1h2v5H9v1H5v-1H3V8h2z"/>
+ <path fill="#d95b44" d="M5 8h4v1h1v3H9v1H5v-1H4V9h1z"/>
+ <path fill="#f29a6f" d="M5 8h3v1H5zM4 9h2v3H4z"/>
+ <path fill="#b33c35" d="M8 11h2v1H9v1H7v-1h1z"/>
+</g></svg>

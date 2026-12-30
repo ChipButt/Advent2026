@@ -1175,3 +1175,22 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 #arcadeHub .gnome-guide-row p{margin:4px 0 0!important;line-height:1.30!important}
 @media(max-height:650px),(max-width:350px){#arcadeHub .gnome-guide{gap:5px}#arcadeHub .gnome-guide-row{padding:4px 6px;gap:6px;grid-template-columns:36px minmax(0,1fr)}#arcadeHub .gnome-guide-row p{margin:2px 0 0!important;line-height:1.18!important;font-size:10px!important}}
 @media(min-width:800px){#arcadeHub .gnome-guide-row{grid-template-columns:60px minmax(0,1fr)}}
+
+/* Snowball Knockdown: same established cabinet typography through every state. */
+#arcadeGameDialog[data-ea-game=snowball-knockdown] :is(.arcade-game-head,.arcade-game-head *,.arcade-result-card,.arcade-result-card *,#arcadeControlsGuide,#arcadeControlsGuide *){font-family:"Elfington Pixel",ui-monospace,monospace!important;font-weight:400!important}
+@media(max-width:350px){#arcadeGameDialog[data-ea-game=snowball-knockdown] .arcade-game-head :is(h2,button){font-size:10px!important}}
+@media(max-width:500px){#arcadeGameDialog[data-ea-game=snowball-knockdown] .arcade-game-head>div:first-child strong{font-size:clamp(10px,2.9vw,13px)!important;line-height:1.35!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;letter-spacing:0!important}}
+/* One carnival marquee for the verified Knockdown receipt. The reward and
+   navigation stay the standard real receipt controls, with pixel lettering. */
+#arcadeGameDialog[data-ea-game=snowball-knockdown] #arcadeGameResult{
+ background:repeating-linear-gradient(90deg,#653848 0 28px,#753b4b 28px 56px)!important
+}
+#arcadeGameDialog[data-ea-game=snowball-knockdown] .arcade-result-card{
+ background:#4a2c43!important;color:#ffedcb!important;border:2px solid #d7a459!important;
+ box-shadow:inset 0 0 0 3px #f1ca82,0 4px 0 #332235,0 0 0 6px #8f504d!important;
+ padding:20px 18px!important
+}
+#arcadeGameDialog[data-ea-game=snowball-knockdown] .arcade-result-card h2{font-size:clamp(20px,6vw,30px)!important;color:#ffdf8b!important;text-shadow:2px 2px #a65352,3px 3px #2c1e31!important}
+#arcadeGameDialog[data-ea-game=snowball-knockdown] .arcade-result-card small{color:#f6ca87!important}
+#arcadeGameDialog[data-ea-game=snowball-knockdown] .arcade-result-score{background:none!important;box-shadow:none!important;color:#fff2c6!important;font-size:clamp(42px,12vw,58px)!important;text-shadow:3px 3px #a65352,5px 5px #2c1e31!important}
+#arcadeGameDialog[data-ea-game=snowball-knockdown] .arcade-result-card .arcade-reward-line{background:none!important;border:0!important}
