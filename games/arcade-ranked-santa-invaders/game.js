@@ -40,7 +40,7 @@ const $=id=>document.getElementById(id),canvas=$("game"),ctx=canvas.getContext("
 ctx.imageSmoothingEnabled=false;
 const managed=false;
 const MAX_RANKED_TICKS=432000,CONTROL_ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-let challenge=null,started=false,submitted=false,tick=0,accumulator=0,actions=[],controls='',rankedScore=null,rankingExpired=false,mask=0,lastMask=0,pendingX=-1,seedState=1;
+let challenge=null,started=false,submitted=false,tick=0,accumulator=0,actions=[],controls='',rankedScore=null,rankingExpired=false,mask=0,lastMask=0,pendingX=-1,seedState=1,savedResume=null,restoring=false,checkpointAt=0,hiddenHold=false;
 const gardenIngress=()=>challenge?.version==='invaders-replay-v4';
 const fairSteering=()=>gardenIngress()||challenge?.version==='invaders-replay-v3';
 const GRASS_LEFT=33,GRASS_RIGHT=327,ARCH_X=168,ARCH_Y=35,INGRESS_WAY_Y=88,BUTTERFLY_Y=86;
@@ -68,12 +68,12 @@ const game={state:"ready",returnTo:"ready",score:0,lives:3,wave:1,time:0,
   grace:0,transition:0,flash:0,shake:0,bannerTimer:0,
   rules:difficultyFor(1),startCount:0,formationName:"SCOUTS",overReason:""};
 function gardenAudioUpdate(){
- const active=started&&!submitted&&activeState();
+ const active=started&&!submitted&&!restoring&&!hiddenHold&&activeState();
  // The lowest surviving pest is the musical pressure signal, not elapsed time.
  const bottom=active&&game.state==="playing"?game.invaders.reduce((m,e)=>e.alive?Math.max(m,xy(e).y+INVADER_H):m,0):0;
  const prefs=window.ElfArcadeSound?.prefs?.();window.GardenAudio?.update({enabled:soundOn,sfx:prefs?.sfx??soundOn,music:prefs?.music??soundOn,active,threat:clamp((bottom-110)/(ICE_LINE_Y-110),0,1),butterfly:!!game.special});
 }
-function gardenCue(name,kind){window.GardenAudio?.cue(name,kind)}
+function gardenCue(name,kind){if(restoring)return;window.GardenAudio?.cue(name,kind)}
 function announce(message){ui.announce.textContent=message}
 function showBanner(message){
   ui.banner.textContent=message;ui.banner.classList.add("on");game.bannerTimer=1.45;announce(message);
@@ -625,7 +625,7 @@ function load(){
     img.src=url;
   }))).then(()=>{
     
-    ready=true;failed=false;ui.asset.hidden=true;renderHeroPreview();openPanel("ready");draw();
+    ready=true;failed=false;ui.asset.hidden=true;renderHeroPreview();openPanel("ready");draw();tryRestore();
   }).catch(error=>{
     failed=true;ready=false;ui.asset.textContent="Asset load failed — retry in menu";
     console.error("Garden Guard: required game art did not load",error);
@@ -633,7 +633,7 @@ function load(){
   });
 }
 function syncFirePressed(){const pressed=started&&!submitted&&activeState()&&((mask&4)!==0||game.time<visualFirePulseUntil),el=$("fire");const value=pressed?"true":"false";if(el.dataset.eaGameHeld!==value)el.dataset.eaGameHeld=value;}
-function setHeld(bit,on,el){if(!started||submitted)return;if(bit===4&&on&&!(mask&4))pendingPhysicalFirePress=true;if(on)mask|=bit;else mask&=~bit;if(el)el.classList.toggle('down',on);if(bit===4){syncFirePressed();if(on)window.elfGestureCoach?.record('fire');}}
+function setHeld(bit,on,el){if(!started||submitted||restoring)return;if(bit===4&&on&&!(mask&4))pendingPhysicalFirePress=true;if(on)mask|=bit;else mask&=~bit;if(el)el.classList.toggle('down',on);if(bit===4){syncFirePressed();if(on)window.elfGestureCoach?.record('fire');}}
 function bindHeld(id,bit){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();if(!started||submitted)return;try{el.setPointerCapture(e.pointerId)}catch(_){}setHeld(bit,true,el)});for(const t of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(t,()=>{if(bit===4&&t!=='pointerup'&&(mask&4))pendingPhysicalFirePress=false;setHeld(bit,false,el);});}
 bindHeld('moveLeft',1);bindHeld('moveRight',2);bindHeld('fire',4);
 function keyBit(k){return k==='arrowleft'||k==='a'?1:k==='arrowright'||k==='d'?2:k===' '?4:0}
@@ -643,16 +643,35 @@ window.addEventListener('blur',()=>{mask=0;release();drag=null;pendingFireTap=fa
 const gesturePilot=new URLSearchParams(location.search).get('gesturePilot')==='1';
 let drag=null,pendingFireTap=false,pendingPhysicalFirePress=false;
 window.elfArcadeJoystickInput=dir=>{drag=null;pendingX=-1;setHeld(1,dir==='left');setHeld(2,dir==='right');if(dir)window.elfGestureCoach?.record('steer')};
-canvas.addEventListener('pointerdown',e=>{if(window.elfArcadeJoystickActive?.()||!started||submitted||!movingState()||drag||e.button!==0)return;drag={id:e.pointerId,start:e.clientX,startY:e.clientY,moved:false,original:pendingX>=0?pendingX/10:player.x};try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
+canvas.addEventListener('pointerdown',e=>{if(window.elfArcadeJoystickActive?.()||!started||submitted||restoring||!movingState()||drag||e.button!==0)return;drag={id:e.pointerId,start:e.clientX,startY:e.clientY,moved:false,original:pendingX>=0?pendingX/10:player.x};try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
 canvas.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id||!movingState())return;const dx=e.clientX-drag.start,dy=e.clientY-drag.startY;if(Math.hypot(dx,dy)>8)drag.moved=true;if(gesturePilot&&!drag.moved)return;const scale=canvas.getBoundingClientRect().width/W;pendingX=Math.round(clamp(drag.original+dx/Math.max(.1,scale),25,W-25)*10);if(drag.moved)window.elfGestureCoach?.record('steer');});
 canvas.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const small=Math.hypot(e.clientX-drag.start,e.clientY-drag.startY)<=8;if(gesturePilot&&!drag.moved&&small&&started&&!submitted&&game.state==='playing')pendingFireTap=true;drag=null;if(fairSteering())pendingX=-1;});
 for(const t of ['pointercancel','lostpointercapture'])canvas.addEventListener(t,e=>{if(drag?.id===e.pointerId){drag=null;if(fairSteering())pendingX=-1;}});
-window.addEventListener('message',e=>{const d=e.data,c=d?.challenge;if(e.source!==parent||d?.type!=='elf-arcade-init'||d.game!=='santa-invaders'||started||!(c?.version==='invaders-replay-v1'&&c.max_ticks===9600||['invaders-replay-v2','invaders-replay-v3','invaders-replay-v4'].includes(c?.version)&&c.max_ticks===MAX_RANKED_TICKS)||c.tick_hz!==60||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;if(ready&&game.state==='ready')openPanel('ready');});
-ui.primary.addEventListener('click',()=>{if(game.state==='ready'&&ready&&challenge&&!started){seedState=challenge.seed;started=true;previous=0;begin();}else if(game.state==='ready'&&failed)load();else if(game.state==='help')openPanel('ready');});
+window.addEventListener('message',e=>{const d=e.data,c=d?.challenge;if(e.source!==parent||d?.type!=='elf-arcade-init'||d.game!=='santa-invaders'||started||!(c?.version==='invaders-replay-v1'&&c.max_ticks===9600||['invaders-replay-v2','invaders-replay-v3','invaders-replay-v4'].includes(c?.version)&&c.max_ticks===MAX_RANKED_TICKS)||c.tick_hz!==60||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;savedResume=d.checkpoint||null;if(ready&&game.state==='ready')openPanel('ready');tryRestore();});
+ui.primary.addEventListener('click',()=>{if(game.state==='ready'&&ready&&challenge&&!started){void startGame();}else if(game.state==='ready'&&failed)load();else if(game.state==='help')openPanel('ready');});
 ui.secondary.addEventListener('click',()=>{if(game.state==='ready')openPanel('help')});
 ui.sound.addEventListener('click',()=>{if(window.ElfArcadeSound){window.ElfArcadeSound.set("sfx",!window.ElfArcadeSound.enabled("sfx"));return;}soundOn=!soundOn;ui.sound.textContent=soundOn?'SOUND ON':'SOUND OFF';gardenAudioUpdate();});
 window.ElfArcadeSound?.subscribe(p=>{soundOn=p.sfx;ui.sound.textContent=soundOn?"SOUND ON":"SOUND OFF";gardenAudioUpdate();});
 spawnWave();openPanel('ready');load();
+const checkpointGame='santa-invaders';
+function publishCheckpoint(){if(endurance()&&started&&!submitted&&!rankingExpired&&!restoring)parent.postMessage({type:'elf-arcade-run-checkpoint',game:checkpointGame,checkpoint:{version:1,seed:challenge.seed,trace:{ticks:Math.min(tick,MAX_RANKED_TICKS),controls},pendingX,pendingFireTap,pendingPhysicalFirePress}},'*');}
+function tryRestore(){if(ready&&challenge&&savedResume&&!started&&!restoring){const saved=savedResume;savedResume=null;void startGame(saved);}}
+async function startGame(saved=null){
+ if(!ready||!challenge||started)return;seedState=challenge.seed;started=true;previous=0;tick=0;controls='';
+ restoring=!!(saved?.version===1&&endurance()&&saved.seed===challenge.seed);begin();
+ if(restoring){const tr=saved.trace;
+ try{if(!Number.isInteger(tr?.ticks)||tr.ticks<0||tr.ticks>MAX_RANKED_TICKS||typeof tr.controls!=='string'||tr.controls.length!==tr.ticks*2)throw Error('bad checkpoint');
+ for(let i=0;i<tr.ticks;i++){if(game.state==='over')throw Error('postterminal');const a=CONTROL_ALPHABET.indexOf(tr.controls[i*2]),b=CONTROL_ALPHABET.indexOf(tr.controls[i*2+1]),n=a*64+b,x=n>>3;if(a<0||b<0||x>361)throw Error('bad control');pendingX=x?(x-1)*10:-1;mask=n&7;pendingFireTap=false;pendingPhysicalFirePress=false;stepRankedTick();if(i%500===499)await new Promise(r=>setTimeout(r,0));}
+ if(controls!==tr.controls)throw Error('checkpoint mismatch');
+ mask=0;pendingX=Number.isInteger(saved.pendingX)&&saved.pendingX>=-1&&saved.pendingX<=3600?saved.pendingX:-1;pendingFireTap=saved.pendingFireTap===true;pendingPhysicalFirePress=saved.pendingPhysicalFirePress===true;release();
+ }catch{seedState=challenge.seed;tick=0;controls='';mask=0;pendingX=-1;pendingFireTap=false;pendingPhysicalFirePress=false;begin();}
+ finally{restoring=false;}}
+ accumulator=0;previous=performance.now();hud();publishCheckpoint();if(game.state==='over')submit();else if(tick===MAX_RANKED_TICKS){rankingExpired=true;rankedScore=game.score;parent.postMessage({type:'elf-arcade-ranked-prefix',game:checkpointGame,trace:{ticks:MAX_RANKED_TICKS,controls}},'*');}
+}
+function submit(){if(submitted||restoring)return;publishCheckpoint();submitted=true;parent.postMessage({type:'elf-arcade-replay',game:checkpointGame,trace:endurance()?{ticks:Math.min(tick,MAX_RANKED_TICKS),controls}:{ticks:tick,actions}},'*');}
+window.addEventListener('message',e=>{if(e.source!==parent||e.data?.game!==checkpointGame)return;const d=e.data;if(d.type==='elf-arcade-resume-checkpoint'&&!started){savedResume=d.checkpoint;tryRestore();}if(d.type==='elf-arcade-checkpoint-flush'){publishCheckpoint();parent.postMessage({type:'elf-arcade-checkpoint-ack',game:checkpointGame,token:d.token},'*');}});
+document.addEventListener('visibilitychange',()=>{hiddenHold=document.hidden;accumulator=0;previous=performance.now();if(hiddenHold){publishCheckpoint();mask=0;release();drag=null;}});
+window.addEventListener('pagehide',publishCheckpoint);
 function stepRankedTick(){
   const x=endurance()&&pendingX>=0?Math.round(pendingX/10)*10:pendingX;if(!fairSteering()||!drag)pendingX=-1;const effectiveMask=mask|((pendingFireTap||pendingPhysicalFirePress)?4:0);pendingPhysicalFirePress=false;visualTapFire=pendingFireTap;if(pendingFireTap)window.elfGestureCoach?.record('fire');pendingFireTap=false;if(endurance()){if(tick<MAX_RANKED_TICKS){const n=((x>=0?x/10+1:0)<<3)|(effectiveMask&7);controls+=CONTROL_ALPHABET[n>>6]+CONTROL_ALPHABET[n&63];}}else if(x>=0||effectiveMask!==lastMask){actions.push([tick,x,effectiveMask]);lastMask=effectiveMask;}
   held.left=!!(effectiveMask&1);held.right=!!(effectiveMask&2);held.fire=!!(effectiveMask&4);
@@ -662,15 +681,16 @@ function stepRankedTick(){
   visualMoveDx=player.x-visualOldX;
   if(Math.abs(visualMoveDx)>.001)visualWalkDistance+=Math.abs(visualMoveDx);
   if(!endurance()&&tick>=9600&&game.state!=='over')end('Time limit reached');
-  if(game.state==='over'){submitted=true;parent.postMessage({type:'elf-arcade-replay',game:'santa-invaders',trace:endurance()?{ticks:Math.min(tick,MAX_RANKED_TICKS),controls}:{ticks:tick,actions}},'*');}
-  else if(endurance()&&tick===MAX_RANKED_TICKS){rankingExpired=true;rankedScore=game.score;parent.postMessage({type:'elf-arcade-ranked-prefix',game:'santa-invaders',trace:{ticks:MAX_RANKED_TICKS,controls}},'*');}
+  if(game.state==='over')submit();
+  else if(!restoring&&endurance()&&tick===MAX_RANKED_TICKS){rankingExpired=true;rankedScore=game.score;parent.postMessage({type:'elf-arcade-ranked-prefix',game:'santa-invaders',trace:{ticks:MAX_RANKED_TICKS,controls}},'*');}
 }
 let previous=0;
 function frame(now){
  const dt=previous?Math.min(.15,(now-previous)/1000):0;previous=now;
- if(started&&!submitted&&activeState()){accumulator+=dt;while(accumulator>=1/60&&!submitted&&activeState()){accumulator-=1/60;
+ if(started&&!submitted&&!restoring&&!hiddenHold&&activeState()){accumulator+=dt;while(accumulator>=1/60&&!submitted&&activeState()){accumulator-=1/60;
   stepRankedTick();
  }}
+ if(now-checkpointAt>=500){checkpointAt=now;publishCheckpoint();}
  gardenAudioUpdate();draw();requestAnimationFrame(frame);
 }
 requestAnimationFrame(frame);parent.postMessage({type:'elf-arcade-ready',game:'santa-invaders'},'*');
