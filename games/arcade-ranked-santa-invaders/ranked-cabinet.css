@@ -32,3 +32,13 @@ html[data-ea-game=santa-invaders][data-elf-arcade-ui][data-elf-arcade-ui][data-e
 @media(hover:hover) and (pointer:fine){html[data-ea-game=santa-invaders][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body.elf-frost-ui .playfield #game{outline:2px solid #b9d8df99!important;outline-offset:-2px;box-shadow:0 0 40px #0b2531aa!important}}
 @media(orientation:portrait) and (pointer:coarse){html[data-ea-game=santa-invaders][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body.elf-frost-ui .playfield{container-type:size!important}html[data-ea-game=santa-invaders][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body.elf-frost-ui .playfield #game{width:min(calc(100vw - 4px),63.38028169cqh)!important;height:auto!important;max-width:none!important;max-height:100%!important;image-rendering:pixelated!important}}
 @media(max-width:340px){html[data-ea-game=santa-invaders][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body.elf-frost-ui .hud{gap:6px!important}html[data-ea-game=santa-invaders][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body.elf-frost-ui .hudStat span{font-size:9px!important}html[data-ea-game=santa-invaders][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body.elf-frost-ui .hudStat strong{font-size:14px!important}}
+/* Three equally spaced, centered readings. The parent shell owns the menu;
+   leave the game's wave transition banner and the arena itself unchanged. */
+html[data-ea-game=santa-invaders][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body.elf-frost-ui .hud{
+ display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;
+ inset:8px 8px auto 8px!important;max-width:none!important;gap:8px!important;align-items:center!important;
+}
+html[data-ea-game=santa-invaders][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body.elf-frost-ui .hud :is(a,#menuButton){display:none!important}
+html[data-ea-game=santa-invaders][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body.elf-frost-ui .hudStat{
+ grid-area:auto!important;justify-items:center!important;align-items:center!important;text-align:center!important;min-width:0!important;padding:1px 0!important;
+}
