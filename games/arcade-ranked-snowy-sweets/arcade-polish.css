@@ -34,3 +34,4 @@ body.sweets-endurance .app .gameFrame .scoreLine b{font:400 17px/1.15 SweetsPixe
 body.sweets-endurance>.gameToast{position:fixed!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%) scale(.96)!important;min-height:40px;display:flex!important;align-items:center;justify-content:center;max-width:none!important;box-sizing:border-box;padding:6px 7px!important;z-index:80!important;opacity:0;pointer-events:none!important;transition:opacity .12s ease,transform .12s ease!important;margin:0!important}
 body.sweets-endurance>.gameToast.show{opacity:1!important;transform:translate(-50%,-50%) scale(1)!important}body.sweets-endurance>.gameToast.compact-notice{min-height:26px!important;font-size:9px!important;padding:2px!important}
 @media(prefers-reduced-motion:reduce){body.sweets-endurance>.gameToast{transition:none!important}}
+body.sweets-endurance :is(.candy,#missionIcon){image-rendering:pixelated!important}

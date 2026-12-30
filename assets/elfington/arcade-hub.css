@@ -1164,3 +1164,4 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
  #arcadeHub[data-screen=detail] .arcade-fixed-instructions .sweets-guide-content .arcade-sweets-guide-specials p{font-size:11px!important}
  #arcadeHub .arcade-fixed-pane .arcade-sweets-guide-specials{gap:3px}
 }
+#arcadeHub[data-screen=detail] .arcade-start-v3[data-game=snowy-sweets] .sweets-guide-content img{image-rendering:pixelated!important}
