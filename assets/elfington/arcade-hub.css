@@ -1139,3 +1139,9 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 /* Desktop content is already vertically centered; the extra padding is not
    needed and must not register even a 2px overflow on Cookie Creation. */
 @media(min-width:800px){#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-pane{padding:2px 0!important}}
+/* Snowy Sweets special-sweet instructions, using the exact in-game drawings. */
+.arcade-sweets-guide-specials{display:grid;gap:8px;margin:8px 0}.arcade-sweets-guide-specials>div{display:grid;grid-template-columns:54px minmax(0,1fr);gap:3px 10px;align-items:center;text-align:left;padding:6px 9px;border:1px solid #668d95;border-radius:8px;background:#173d4b}.arcade-sweets-guide-specials img{grid-row:span 2;width:50px;height:50px;object-fit:contain;filter:drop-shadow(0 2px 2px #0b1a26)}.arcade-sweets-guide-specials strong{align-self:end;color:#ffdf94;font-size:12px}.arcade-sweets-guide-specials p{margin:0;align-self:start;color:#eaf3e9;font-size:12px;line-height:1.35}
+@media(max-height:640px){.arcade-sweets-guide-specials{gap:5px}.arcade-sweets-guide-specials>div{grid-template-columns:42px minmax(0,1fr);padding:4px 7px}.arcade-sweets-guide-specials img{width:39px;height:39px}.arcade-sweets-guide-specials p{font-size:10px}}
+#arcadeHub .arcade-sweets-guide-specials,#arcadeHub .arcade-sweets-guide-pager{grid-column:1/-1!important}
+#arcadeHub .arcade-sweets-guide-pager{display:flex;align-items:center;justify-content:space-between;gap:8px;position:relative;margin-top:3px}
+#arcadeHub .arcade-sweets-guide-pager .arcade-guide-page{position:static!important;margin:0!important;flex:1;min-height:35px!important;max-width:130px;justify-self:auto!important;float:none!important}

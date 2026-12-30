@@ -1,0 +1,32 @@
+@font-face{font-family:SweetsPixel;src:url('../../assets/elfington/arcade-pixel.woff') format('woff');font-display:swap}
+body.sweets-endurance{background:#102334!important;color:#f6f5db}
+body.sweets-endurance .app{background:repeating-linear-gradient(0deg,#ffffff03 0,#ffffff03 1px,transparent 1px,transparent 5px),radial-gradient(ellipse at 50% 44%,#24586a 0,#153240 58%,#101e2b 100%)!important;grid-template-rows:minmax(0,1fr)!important}
+body.sweets-endurance .app>header.hud{display:none!important}
+body.sweets-endurance .stage{grid-row:1;padding:4px 4px!important;min-height:0}
+body.sweets-endurance .gameFrame{display:flex!important;max-width:540px;width:min(100%,540px)!important;height:100%;max-height:100%;border:0!important;border-image:none!important;background:transparent!important;box-shadow:none!important;padding:6px 6px max(8px,env(safe-area-inset-bottom))!important;justify-content:center!important;gap:9px!important;align-items:stretch!important}
+body.sweets-endurance .levelHead{grid-template-columns:55px minmax(0,1fr) 58px!important;gap:5px!important;background:#183b4b!important;border:2px solid #5a98a5!important;border-radius:11px!important;box-shadow:inset 0 1px #a1d9d180,0 4px 0 #091d27!important;overflow:visible!important}
+body.sweets-endurance #levelPicker{display:grid!important;background:transparent!important;border:0!important;box-shadow:none!important;min-height:58px;opacity:1!important;pointer-events:none}
+body.sweets-endurance .levelHead .mission,body.sweets-endurance .levelHead .movesBadge{min-height:58px!important;border:0!important;border-radius:0!important;background:none!important;box-shadow:none!important;padding:5px 3px!important}
+body.sweets-endurance .levelHead .movesBadge{border-left:1px solid #5a98a5!important}
+body.sweets-endurance .levelHead small,body.sweets-endurance .missionHeading small{font:400 9px/1.25 SweetsPixel,monospace!important;color:#e6f1e2!important;letter-spacing:0!important;text-shadow:none!important;white-space:normal!important;text-align:center}
+body.sweets-endurance .levelBadge b,body.sweets-endurance .movesBadge b{font:400 20px/1.2 SweetsPixel,monospace!important;color:#ffe8a5!important;text-shadow:none!important}
+body.sweets-endurance .missionHeading{gap:4px!important;justify-content:center!important}
+body.sweets-endurance .missionHeading img{width:21px;height:21px;object-fit:contain}
+body.sweets-endurance .mission strong{font:400 10px/1.15 SweetsPixel,monospace!important;color:#e6f1e2!important}
+body.sweets-endurance .missionTrack{height:7px;border:1px solid #81c6be;background:#112b37}
+body.sweets-endurance .scoreLine{display:flex!important;justify-content:space-between;align-items:center;gap:10px!important;background:none!important;color:#f5efd7!important;padding:4px 2px!important;min-height:34px!important;font:400 9px/1 SweetsPixel,monospace!important}
+body.sweets-endurance .scoreLine b{font:400 17px/1.15 SweetsPixel,monospace!important;color:#ffe4a0!important;text-shadow:none!important}
+body.sweets-endurance #tableSound{display:none!important}
+body.sweets-endurance .boardShell{align-self:center;width:min(100%,calc(100dvh - 133px))!important;max-width:none!important;aspect-ratio:1;max-height:none!important;background:#112e39!important;border:3px solid #79bdc3!important;border-radius:13px!important;box-shadow:inset 0 2px #c0eee180,0 5px 0 #081923,0 0 16px #4bafbb22!important;padding:5px!important}
+body.sweets-endurance .board{background:#0d2934!important;border-radius:7px!important;gap:2px!important}
+body.sweets-endurance .cell{background:#346271!important;border-radius:5px!important;box-shadow:inset 0 1px #8cc3c180,inset 0 -3px #153844aa!important}
+body.sweets-endurance .cell:nth-child(16n+1),body.sweets-endurance .cell:nth-child(16n+3),body.sweets-endurance .cell:nth-child(16n+5),body.sweets-endurance .cell:nth-child(16n+7),body.sweets-endurance .cell:nth-child(16n+10),body.sweets-endurance .cell:nth-child(16n+12),body.sweets-endurance .cell:nth-child(16n+14),body.sweets-endurance .cell:nth-child(16n+16){background:#2a515e!important}
+body.sweets-endurance .cell.selected{background:#b49546!important;outline:3px solid #ffe49c!important;outline-offset:-3px}
+body.sweets-endurance .candy{filter:drop-shadow(0 2px 1px #071b23b0)!important}
+body.sweets-endurance .iceOverlay{opacity:.75}
+body.sweets-endurance .bottomBar,body.sweets-endurance .footerCaption{display:none!important}
+body.sweets-endurance .gameToast{font:400 13px/1.4 SweetsPixel,monospace!important;text-align:center;background:#163c49;color:#fff2bd;border:2px solid #ffe19a;border-radius:8px;box-shadow:0 4px 0 #091e29}
+@media(max-width:340px){body.sweets-endurance .levelHead{grid-template-columns:44px minmax(0,1fr) 49px!important}body.sweets-endurance .levelHead small,body.sweets-endurance .missionHeading small{font-size:8px!important}body.sweets-endurance .mission strong{font-size:9px!important}body.sweets-endurance .levelBadge b,body.sweets-endurance .movesBadge b{font-size:17px!important}body.sweets-endurance .boardShell{padding:4px!important}}
+
+body.sweets-endurance .app .gameFrame .scoreLine{border:1px solid #5a96a3!important;border-radius:8px;background:#15313f!important;padding:6px 10px!important;min-height:39px!important;box-shadow:0 3px 0 #10222c!important}
+body.sweets-endurance .app .gameFrame .scoreLine b{font:400 17px/1.15 SweetsPixel,monospace!important;color:#ffe4a0!important;text-shadow:none!important}

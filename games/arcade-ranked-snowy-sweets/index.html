@@ -7,7 +7,7 @@
 
 <title>Snowy Sweets · GameBox</title>
 <link rel="stylesheet" href="../snowy-sweets/style.css?v=16-specials">
-<script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"><link rel="stylesheet" href="table-polish.css?v=1"></head>
+<script src="../shared/arcade-music-engine.js?v=3-sweets"></script><script src="../shared/arcade-sound.js?v=3-sweets"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"><link rel="stylesheet" href="table-polish.css?v=1"><link rel="stylesheet" href="arcade-polish.css?v=1"></head>
 <body>
 <div class="app">
   <header class="hud">
@@ -22,7 +22,7 @@
         <div class="mission"><div class="missionHeading"><img id="missionIcon" src="../snowy-sweets/assets/tile_0014.png" alt=""><small id="missionLabel">COLLECT STAR BISCUITS</small></div><div class="missionTrack"><div id="missionFill"></div></div><strong id="missionProgress">0 / 12</strong></div>
         <div class="movesBadge"><small>MOVES</small><b id="movesValue">20</b></div>
       </div>
-      <div class="scoreLine"><span>SCORE <b id="scoreValue">0</b></span><button id="tableSound" class="table-sound" type="button" aria-label="Mute sound" aria-pressed="false"><span>SOUND ON</span></button><span>BEST <b id="bestValue">0</b></span></div>
+      <div class="scoreLine"><span><span id="scoreLabel">SCORE</span> <b id="scoreValue">0</b></span><button id="tableSound" class="table-sound" type="button" aria-label="Mute sound" aria-pressed="false"><span>SOUND ON</span></button><span>BEST <b id="bestValue">0</b></span></div>
       <div class="boardShell">
         <div id="board" class="board" role="grid" aria-label="8 by 8 sweets puzzle board"></div>
         <div id="fallLayer" aria-hidden="true"></div>
@@ -99,6 +99,6 @@
     <button id="resultLevels" class="assetAction secondaryAction" type="button"><span>Choose Level</span></button>
   </section>
 </div>
-<script type="module" src="game.js?v=1-sweets-review"></script>
+<script type="module" src="game.js?v=2-endurance"></script>
 </body>
 </html>

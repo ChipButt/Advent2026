@@ -6,6 +6,7 @@ import {rewardActiveTicks} from '../_shared/arcade-reward-activity.mjs';
 // Trusted Edge handler, dependency-free and fixture-testable.
 // Never accepts a client score or seed. Authenticated database prepare verifies the existing competitor session.
 import {verifyWorkshopReplay,VERSION as WORKSHOP} from '../_shared/arcade-workshop-replay.mjs';
+import {verifySweetsEndurance,VERSION as SWEETS_ENDURANCE,MAX_PROOF_MOVES as SWEETS_PROOF_MAX} from '../_shared/arcade-sweets-endurance-replay.mjs';
 import {verifySweetsReplay,VERSION as SWEETS} from '../_shared/arcade-sweets-replay.mjs';
 import {verifyVillageReplay,VERSION as VILLAGE} from '../_shared/arcade-village-replay.mjs';
 import {verifySnowDistrict,VERSION as SNOW_CAMPAIGN,MAX_TICKS as SNOW_DISTRICT_MAX} from '../_shared/arcade-snow-campaign-replay.mjs';
@@ -24,7 +25,7 @@ import {verifyBubbleReplay as verifyBubbleEndurance,VERSION as BUBBLE_ENDURANCE}
 import {verifySortingReplay as verifySortingEndurance,VERSION as SORTING_ENDURANCE} from '../_shared/arcade-sorting-endurance-replay.mjs';
 import {verifyVillageEnduranceReplay,VERSION as VILLAGE_ENDURANCE,MAX_TICKS as VILLAGE_ENDURANCE_MAX} from '../_shared/arcade-village-endurance-replay.mjs';
 import {verifyWorkshopEnduranceReplay,VERSION as WORKSHOP_ENDURANCE,MAX_TICKS as WORKSHOP_ENDURANCE_MAX,MAX_ACTIONS as WORKSHOP_ACTIONS_MAX} from '../_shared/arcade-workshop-endurance-replay.mjs';
-const CONTINUOUS_V2=new Map([[DASH_ENDURANCE,verifyDashEnduranceReplay],[CROSSING_ENDURANCE,verifyCrossingEnduranceReplay],[BLOCK_ENDURANCE,verifyBlockEndurance],[INVADERS_ENDURANCE,verifyInvadersEndurance],[INVADERS_FAIR,verifyInvadersFair],[GARDEN_GUARD,verifyGardenGuard],[CHIMNEY_ENDURANCE,verifyChimneyEndurance],[BUBBLE_ENDURANCE,verifyBubbleEndurance],[SORTING_ENDURANCE,verifySortingEndurance],[VILLAGE_ENDURANCE,verifyVillageEnduranceReplay],[WORKSHOP_ENDURANCE,verifyWorkshopEnduranceReplay]]);
+const CONTINUOUS_V2=new Map([[SWEETS_ENDURANCE,verifySweetsEndurance],[DASH_ENDURANCE,verifyDashEnduranceReplay],[CROSSING_ENDURANCE,verifyCrossingEnduranceReplay],[BLOCK_ENDURANCE,verifyBlockEndurance],[INVADERS_ENDURANCE,verifyInvadersEndurance],[INVADERS_FAIR,verifyInvadersFair],[GARDEN_GUARD,verifyGardenGuard],[CHIMNEY_ENDURANCE,verifyChimneyEndurance],[BUBBLE_ENDURANCE,verifyBubbleEndurance],[SORTING_ENDURANCE,verifySortingEndurance],[VILLAGE_ENDURANCE,verifyVillageEnduranceReplay],[WORKSHOP_ENDURANCE,verifyWorkshopEnduranceReplay]]);
 
 import {verifyBlockReplay as verifyLegacyBlockReplay} from '../_shared/arcade-block-replay-legacy.mjs';
 import {verifyBlockReplay,VERSION as BLOCK} from '../_shared/arcade-block-replay.mjs';
@@ -120,8 +121,8 @@ export function createReplayHandler({fetchImpl=fetch,env}){
   const enduranceSki=prepared.challenge.version===SKI_ENDURANCE&&prepared.challenge.rules==='endurance-v2'&&prepared.challenge.max_ticks===SKI_ENDURANCE_MAX&&prepared.challenge.tick_hz===60&&prepared.challenge.max_bytes===1048576;
   if(prepared.challenge.version===SKI_ENDURANCE&&!enduranceSki)return reply(409,{error:'Verifier version mismatch'});
   const continuous=CONTINUOUS_V2.get(prepared.challenge.version);
-  const continuousVersion=prepared.challenge.version,villageV2=continuousVersion===VILLAGE_ENDURANCE,workshopV2=continuousVersion===WORKSHOP_ENDURANCE;
-  if(continuous&&(prepared.challenge.rules!=='endurance-v2'||prepared.challenge.max_ticks!==(villageV2?VILLAGE_ENDURANCE_MAX:workshopV2?WORKSHOP_ENDURANCE_MAX:432000)||prepared.challenge.tick_hz!==(villageV2?25:workshopV2?20:60)||prepared.challenge.max_bytes!==1048576||(workshopV2&&prepared.challenge.max_actions!==WORKSHOP_ACTIONS_MAX)))return reply(409,{error:'Verifier version mismatch'});
+  const continuousVersion=prepared.challenge.version,villageV2=continuousVersion===VILLAGE_ENDURANCE,workshopV2=continuousVersion===WORKSHOP_ENDURANCE,sweetsV2=continuousVersion===SWEETS_ENDURANCE;
+  if(continuous&&(prepared.challenge.rules!=='endurance-v2'||prepared.challenge.max_ticks!==(villageV2?VILLAGE_ENDURANCE_MAX:workshopV2?WORKSHOP_ENDURANCE_MAX:sweetsV2?SWEETS_PROOF_MAX:432000)||prepared.challenge.tick_hz!==(villageV2?25:workshopV2?20:60)||prepared.challenge.max_bytes!==1048576||(workshopV2&&prepared.challenge.max_actions!==WORKSHOP_ACTIONS_MAX)))return reply(409,{error:'Verifier version mismatch'});
   if(!enduranceCookie&&!enduranceSki&&!continuous&&bytes>524288)return reply(400,{error:'Invalid or oversized replay'});
   if(!extendedBlock&&!enduranceCookie&&!enduranceSki&&!continuous&&(bytes>262144||(Array.isArray(body.trace?.actions)&&body.trace.actions.length>9600)))return reply(400,{error:'Invalid or oversized replay'});
   if(cashout&&!continuous&&!enduranceSki&&!enduranceCookie&&!enduranceStack)return reply(422,{error:"Cash-out is unavailable for this game"});
