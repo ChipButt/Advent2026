@@ -1068,3 +1068,71 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 #arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-rules-guide .arcade-rules-lines{gap:1px!important}
 #arcadeHub[data-screen=detail] .arcade-start-v3 .arcade-rules-guide .arcade-rules-lines>div{gap:1px!important}
 }
+
+/* One fixed cabinet instruction frame. Neither score data nor changing guide
+   content may change the title, divider, three score slots, rewards or controls. */
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions{
+ --guide-title:72px;--guide-pager:40px;--guide-score:154px;--guide-ticket:64px;--guide-start:48px;
+ display:grid!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:var(--guide-title) minmax(0,1fr) var(--guide-pager) var(--guide-score) var(--guide-ticket) var(--guide-start)!important;
+ gap:5px!important;align-content:stretch!important;padding:12px 14px!important;overflow:hidden!important;
+}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-marquee{grid-row:1!important;grid-column:1!important;padding:4px 0 7px!important;align-content:center!important;height:100%;box-sizing:border-box}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-marquee h2{margin:6px 0 0!important}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-pane{grid-row:2!important;grid-column:1!important;display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:stretch!important;min-width:0;min-height:0;height:100%;box-sizing:border-box;padding:5px 0!important;overflow:hidden!important;align-self:stretch!important}
+.arcade-fixed-overview{display:grid;grid-template-columns:minmax(54px,26%) minmax(0,1fr);align-items:center;gap:12px;min-width:0}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-pane h3{font:400 clamp(14px,4vw,22px)/1.15 "Elfington Pixel",monospace;margin:0 0 8px;color:#d9ce99;text-align:center}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-pane p{font-family:"Elfington Pixel",monospace!important;font-size:clamp(13px,3.7vw,17px)!important;line-height:1.22!important;margin:0!important}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-controls{font:400 clamp(13px,3.6vw,16px)/1.2 "Elfington Pixel",monospace;width:100%}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-controls .arcade-control-list{display:grid!important;gap:7px!important}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-controls .arcade-control-row{font-size:inherit!important;line-height:1.2!important}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-rules{width:100%;font-family:"Elfington Pixel",monospace}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-rules .arcade-rules-lines{display:grid!important;gap:7px!important}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-rules .arcade-rules-lines strong{font:400 clamp(13px,3.7vw,17px)/1.1 "Elfington Pixel",monospace}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-rules .arcade-guide-items{margin-top:7px}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-pager{grid-row:3!important;grid-column:1!important;display:grid!important;grid-template-columns:1fr 70px 1fr;align-items:stretch;gap:4px;min-height:0}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-pager .arcade-guide-page{position:static!important;grid-column:auto!important;grid-row:auto!important;justify-self:stretch!important;min-height:0!important;height:100%;min-width:0!important;font-size:15px!important}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-pager .arcade-guide-page:disabled{opacity:.38;cursor:default}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-pager span{display:grid;place-items:center;color:#e7d59e;font:400 16px/1 "Elfington Pixel",monospace}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-scores{grid-row:4!important;grid-column:1!important;display:grid!important;grid-template-rows:31px minmax(0,1fr) 23px!important;align-self:stretch!important;min-height:0!important;padding:5px 0!important;height:100%;box-sizing:border-box;overflow:hidden}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-score-title,#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-personal{height:100%;box-sizing:border-box}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-score-rows{height:100%;box-sizing:border-box;grid-template-rows:repeat(3,minmax(0,1fr));gap:1px!important;padding:3px 0!important}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-score-rows>p{grid-row:1/-1;align-self:center;margin:0!important}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-score-row{min-height:0!important;height:100%;font-size:clamp(12px,3.4vw,16px)!important}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-rewards{grid-row:5!important;grid-column:1!important;min-height:0;height:100%;box-sizing:border-box;padding:3px 0!important}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-actions{grid-row:6!important;grid-column:1!important;align-self:stretch!important;min-height:0!important;padding:0!important;display:grid!important;align-items:stretch!important;justify-content:stretch!important}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-actions .arcade-action{height:100%!important;min-height:0!important;max-width:none!important;width:100%!important}
+@media(max-height:650px),(max-width:350px){
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions{--guide-title:48px;--guide-pager:31px;--guide-score:112px;--guide-ticket:36px;--guide-start:40px;gap:3px!important;padding:7px 10px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-marquee h2{margin:3px 0 0!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-marquee h2 svg{height:20px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-scores{grid-template-rows:26px minmax(0,1fr) 19px!important;padding:3px 0!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-score-title button{min-height:24px!important;font-size:11px!important;padding:0!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-score-title{padding-bottom:2px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-personal{padding-top:2px!important;font-size:10px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-rewards{gap:0!important;padding:1px 0!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-rewards>img{max-height:15px!important;width:30px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-rewards strong{font-size:13px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-pane h3{font-size:14px!important;margin-bottom:4px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-pane p{font-size:12px!important;line-height:1.18!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-controls{font-size:12px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-controls .arcade-control-list{gap:3px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-rules .arcade-rules-lines{gap:4px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-rules .arcade-rules-lines strong{font-size:12px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-pager .arcade-guide-page{font-size:13px!important}
+}
+@media(min-width:800px){
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions{--guide-title:86px;--guide-pager:44px;--guide-footer:88px;grid-template-columns:minmax(0,1.12fr) minmax(0,1fr)!important;grid-template-rows:var(--guide-title) minmax(0,1fr) var(--guide-pager) var(--guide-footer)!important;gap:8px 32px!important;padding:22px 40px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-marquee{grid-column:1/-1!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-scores{grid-row:2/4!important;grid-column:2!important;grid-template-rows:42px minmax(0,1fr) 32px!important;padding:14px 0 14px 24px!important;align-content:stretch!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-rewards{grid-row:4!important;grid-column:1!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-actions{grid-row:4!important;grid-column:2!important;align-items:center!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-actions .arcade-action{height:58px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-start-score-row{font-size:20px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-pane p{font-size:21px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-controls{font-size:19px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-rules .arcade-rules-lines strong{font-size:18px!important}
+}
+
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-combined{display:grid;gap:10px;width:100%;min-width:0}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-combined .arcade-fixed-controls h3{font-size:clamp(13px,3vw,18px)!important;margin-bottom:3px!important}
+@media(max-height:650px),(max-width:350px){#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-combined{gap:5px}}
