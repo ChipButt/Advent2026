@@ -2,7 +2,7 @@ import * as legacyRules from './engine.mjs';
 import * as paidRules from './engine-v3.mjs';
 let engine=paidRules;
 const canUndo=state=>engine===paidRules&&paidRules.syrupCanUndo(state);
-import {paintCanvas,animatedPour} from './glass-art.mjs?v=8-centered-letters';
+import {paintCanvas,animatedPour} from './glass-art.mjs?v=9-prompt-cork';
 const {createElfAudio}=(()=>{// Shared, optional, non-blocking Elflympics audio. All files are bundled locally.
 const base=new URL("../shared/audio/",location.href);
 const preference="elflympics-sound-muted";
@@ -132,8 +132,8 @@ function choose(index){
 function applyAnimation(result,from,to,action){
  const source=$("bottles").querySelector('[data-index="'+from+'"]'),destination=$("bottles").querySelector('[data-index="'+to+'"]'),prior=board.bottles,completed=action.length===2&&filled(result.bottles[to])&&!filled(prior[to]);
  selection=null;busy=true;$("symbols").disabled=true;$("undo").disabled=true;$("undoHint").hidden=true;
- animatedPour({scene:$("scene"),overlay:$("pourCanvas"),source,target:destination,fromLayers:prior[from],toLayers:prior[to],moved:result.moved,color:result.color,colors:COLORS,labels,onFlow:()=>sound("pour-water.wav",{volume:.30,duration:.68,offset:.7}),onFinish:()=>{
-   board=result;trace.push(action);busy=false;if(completed)sealEffects.set(to,performance.now());render();
+ animatedPour({scene:$("scene"),overlay:$("pourCanvas"),source,target:destination,fromLayers:prior[from],toLayers:prior[to],moved:result.moved,color:result.color,colors:COLORS,labels,completedTarget:completed,onFlowComplete:()=>{if(completed){sealEffects.set(to,performance.now());destination.classList.add("sealed");destination.insertAdjacentHTML("beforeend",sealMarkup(true,to));}},onFlow:()=>sound("pour-water.wav",{volume:.30,duration:.68,offset:.7}),onFinish:()=>{
+   board=result;trace.push(action);busy=false;if(completed&&!sealEffects.has(to))sealEffects.set(to,performance.now());render();
    if(action.length===1)announce("Last pour reversed. One pour used.");
    if(completed)sound("bell",{volume:.11,duration:.24});
    if(board.terminal){waiting=true;if(board.terminal==="cleared")sound("counter-bell",{volume:.14,duration:.46});else sound("error",{volume:.18,duration:.45});sendProof();}

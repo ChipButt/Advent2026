@@ -84,7 +84,7 @@ function curve(ctx,p0,p1, bend=0){
  ctx.beginPath();ctx.moveTo(p0.x,p0.y);
  ctx.bezierCurveTo(p0.x+(p1.x-p0.x)*.15,p0.y+5+bend,p1.x,p1.y-5,p1.x,p1.y);
 }
-function animatedPour({scene,overlay,source,target,fromLayers,toLayers,moved,color,colors,labels=false,onFlow=()=>{},onFinish}){
+function animatedPour({scene,overlay,source,target,fromLayers,toLayers,moved,color,colors,labels=false,completedTarget=false,onFlow=()=>{},onFlowComplete=()=>{},onFinish}){
  const sourceCanvas=source.querySelector("canvas"),targetCanvas=target.querySelector("canvas");
  if(!sourceCanvas||!targetCanvas){onFinish();return;}
  overlay.hidden=false;const sceneBox=overlay.getBoundingClientRect(),s=source.getBoundingClientRect(),d=target.getBoundingClientRect();
@@ -104,7 +104,7 @@ function animatedPour({scene,overlay,source,target,fromLayers,toLayers,moved,col
  overlay.width=Math.round(sw*dpi);overlay.height=Math.round(sh*dpi);
  const ctx=overlay.getContext("2d");
  overlay.hidden=false;source.classList.add("in-flight");
- const initial=performance.now(),duration=1150;let flowStarted=false;
+ const initial=performance.now(),duration=1150;let flowStarted=false,flowComplete=false;
  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(reduce){source.classList.remove("in-flight");overlay.hidden=true;onFlow();setTimeout(onFinish,duration);return;}
  function tick(now){
@@ -118,7 +118,9 @@ function animatedPour({scene,overlay,source,target,fromLayers,toLayers,moved,col
   const sourceAmount=fromLayers.length-moved*flow;
   const receiving=toLayers.concat(Array(moved).fill(color));
   ctx.setTransform(dpi,0,0,dpi,0,0);ctx.clearRect(0,0,sw,sh);
-  paintCanvas(targetCanvas,receiving,{amount:toLayers.length+moved*flow,colors,labels,time:now});
+  paintCanvas(targetCanvas,receiving,{amount:toLayers.length+moved*flow,colors,labels,time:now,completed:completedTarget&&t>=.82});
+  // The final liquid stream ends before the source retreats; start the seal at this exact boundary.
+  if(t>=.82&&!flowComplete){flowComplete=true;onFlowComplete();}
   // Position mouth after rotating about bottle centre.
   const pivot={x:moveX+w*.5,y:moveY+h*.5};
   const v={x:0,y:-h*.423};
