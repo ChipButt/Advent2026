@@ -323,12 +323,12 @@ function menu(name){
 function focusControls(){if(mode==="play"&&document.hasFocus())try{canvas.focus({preventScroll:true});}catch(_){}}
 let challenge=null,tick=0,accumulator=0,actions=[],lastMask=0,lastTarget=-1,controls="",rankedScore=null,endurance=false;const PROOF_CAP=432000,CONTROL_ALPHABET="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 UI.primary.disabled=true;
-window.addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='chimney-drop-in'||!['chimney-replay-v1','chimney-endurance-replay-v2'].includes(c?.version)||c.version==='chimney-endurance-replay-v2'&&(c.max_ticks!==PROOF_CAP||c.tick_hz!==60)||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;UI.primary.disabled=false;});
+window.addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='chimney-drop-in'||!['chimney-replay-v1','chimney-endurance-replay-v2'].includes(c?.version)||c.version==='chimney-endurance-replay-v2'&&(c.max_ticks!==PROOF_CAP||c.tick_hz!==60)||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;UI.primary.disabled=false;if(c.version==='chimney-endurance-replay-v2')checkpoint.init(e.data.checkpoint);});
 function start(){
- if(reported||!challenge)return;endurance=challenge.version==="chimney-endurance-replay-v2";game=endurance?new window.ChimneyEnduranceEngine.ChimneyDrop(challenge.seed):new ChimneyDrop(challenge.seed);game.start();game.lookAhead=960;tick=0;accumulator=0;actions=[];controls="";rankedScore=null;lastMask=0;lastTarget=-1;mode="play";UI.overlay.hidden=true;fx=[];floats=[];flash=0;hits=0;shake=0;activeTouch=null;save.plays++;persist();
- focusControls();hud();last=performance.now();tone("start");
+ if(reported||!challenge||checkpoint.busy||checkpoint.failed)return;endurance=challenge.version==="chimney-endurance-replay-v2";game=endurance?new window.ChimneyEnduranceEngine.ChimneyDrop(challenge.seed):new ChimneyDrop(challenge.seed);game.start();game.lookAhead=960;tick=0;accumulator=0;actions=[];controls="";rankedScore=null;lastMask=0;lastTarget=-1;mode="play";UI.overlay.hidden=true;fx=[];floats=[];flash=0;hits=0;shake=0;activeTouch=null;save.plays++;persist();
+ focusControls();hud();last=performance.now();tone("start");checkpoint.publish(true);
 }
-function pause(){if(mode==="play"){game.pause();stopControl();menu("pause");}}
+function pause(){if(mode==="play"){game.pause();stopControl();menu("pause");checkpoint.publish(true);}}
 let dragStart=null;
 function stopControl(){game.input.left=false;game.input.right=false;game.setTarget(null);activeTouch=null;dragStart=null;document.querySelectorAll(".steer").forEach(x=>x.classList.remove("held"));}
 UI.primary.addEventListener("click",()=>{
@@ -577,10 +577,30 @@ function scene(now){
  }
  ctx.globalAlpha=1;ctx.restore();
 }
+const checkpoint=ElfArcadeReplayCheckpoint.create('chimney-drop-in',()=>{
+ if(!challenge||!endurance||!['play','pause','help'].includes(mode)||game.status==='ready'||game.status==='over'||rankedScore!==null||tick>PROOF_CAP)return null;
+ return {version:1,seed:challenge.seed,trace:{ticks:tick,controls}};
+},async cp=>{
+ UI.primary.disabled=true;
+ if(!ElfArcadeReplayCheckpoint.valid(cp,challenge.seed,PROOF_CAP,n=>n*2))throw Error('Invalid Tunnel Drop checkpoint');
+ endurance=true;game=new window.ChimneyEnduranceEngine.ChimneyDrop(challenge.seed);game.start();game.lookAhead=960;
+ const {ticks,controls:packed}=cp.trace;
+ for(let t=0;t<ticks;t++){
+  if(game.status!=='playing')throw Error('Trace continues after finish');
+  const n=CONTROL_ALPHABET.indexOf(packed[t*2])*64+CONTROL_ALPHABET.indexOf(packed[t*2+1]),target=(n>>2)-1,mask=n&3;
+  if(target>360)throw Error('Invalid steering target');
+  game.input.left=!!(mask&1);game.input.right=!!(mask&2);game.setTarget(target===-1?null:target);game.advance(1/60);
+  if(t%1000===999)await ElfArcadeReplayCheckpoint.yieldFrame();
+ }
+ tick=ticks;controls=packed;accumulator=0;last=performance.now();stopControl();fx=[];floats=[];
+ if(game.status==='playing'){game.pause();menu('pause');UI.primary.disabled=false;if(tick===PROOF_CAP){rankedScore=game.score;parent.postMessage({type:'elf-arcade-ranked-prefix',game:'chimney-drop-in',trace:{ticks,controls}},'*');}}else events([{type:'over'}]);
+});
 function animate(nowMs){
+ if(checkpoint.busy||checkpoint.failed){last=nowMs;requestAnimationFrame(animate);return;}
+
  window.ElfArcadeSound?.musicUpdate({active:mode==='play'&&game.status==='playing',threat:Math.min(1,Math.max(0,game.distance/30000+(3-game.health)*.18))});
  const dt=Math.max(0,Math.min(.05,((nowMs-last)||0)/1000));last=nowMs;time+=dt;
- if(mode==="play"){accumulator+=dt;while(accumulator+1e-9>=1/60&&game.status==="playing"&&(endurance||tick<7200)){accumulator-=1/60;const mask=(game.input.left?1:0)|(game.input.right?2:0),target=game.input.target===null?-1:Math.round(game.input.target*(endurance?1:10));game.setTarget(target===-1?null:target/(endurance?1:10));if(endurance){if(tick<PROOF_CAP){const n=(target+1)*4+mask;controls+=CONTROL_ALPHABET[n>>6]+CONTROL_ALPHABET[n&63];}}else if(mask!==lastMask||target!==lastTarget){actions.push([tick,mask,target]);lastMask=mask;lastTarget=target;}const es=game.advance(1/60);tick++;if(es.length)events(es);if(endurance&&tick===PROOF_CAP&&game.status==="playing"){rankedScore=game.score;parent.postMessage({type:'elf-arcade-ranked-prefix',game:'chimney-drop-in',trace:{ticks:PROOF_CAP,controls}},'*');toast("RANKED SCORE LIMIT REACHED","#fff1ce");}}if(!endurance&&tick===7200&&!reported){game.status="over";events([{type:"over"}]);}hud();}
+ if(mode==="play"){accumulator+=dt;while(accumulator+1e-9>=1/60&&game.status==="playing"&&(endurance||tick<7200)){accumulator-=1/60;const mask=(game.input.left?1:0)|(game.input.right?2:0),target=game.input.target===null?-1:Math.round(game.input.target*(endurance?1:10));game.setTarget(target===-1?null:target/(endurance?1:10));if(endurance){if(tick<PROOF_CAP){const n=(target+1)*4+mask;controls+=CONTROL_ALPHABET[n>>6]+CONTROL_ALPHABET[n&63];}}else if(mask!==lastMask||target!==lastTarget){actions.push([tick,mask,target]);lastMask=mask;lastTarget=target;}const es=game.advance(1/60);tick++;if(es.length)events(es);if(endurance&&tick===PROOF_CAP&&game.status==="playing"){rankedScore=game.score;parent.postMessage({type:'elf-arcade-ranked-prefix',game:'chimney-drop-in',trace:{ticks:PROOF_CAP,controls}},'*');toast("RANKED SCORE LIMIT REACHED","#fff1ce");}}if(!endurance&&tick===7200&&!reported){game.status="over";events([{type:"over"}]);}hud();checkpoint.publish();}
  else if(mode==="home"||(mode==="help"&&game.status==="ready")){game.x=180+Math.sin(time*.8)*26;game.vx=0;}
  for(const p of fx){p.age+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=160*dt;}
  fx=fx.filter(p=>p.age<p.life);

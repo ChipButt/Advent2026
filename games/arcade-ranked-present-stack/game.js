@@ -10,7 +10,7 @@ const game=new Game();
 const PROOF_MAX=432000,ALPHABET="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 let challenge=null,tick=0,accumulator=0,controlPairs=[],pendingMask=0,reported=false,rankExpired=false,rankDeadline=Infinity,rankedPrefix=null,rankedScore=null;
 function seeded(seed){let n=seed>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;}}
-window.addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='present-stack'||c?.version!=='stack-replay-v1'||!['endurance-v2','endurance-prefix-v3'].includes(c.rules)||c.max_ticks!==PROOF_MAX||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;best=getBest();const expiry=Date.parse(e.data.expires_at||''),server=Date.parse(e.data.server_now||'');rankDeadline=Number.isFinite(expiry)?performance.now()+Math.max(0,expiry-(Number.isFinite(server)?server:Date.now())):Infinity;$('start').disabled=false;});
+window.addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='present-stack'||c?.version!=='stack-replay-v1'||!['endurance-v2','endurance-prefix-v3'].includes(c.rules)||c.max_ticks!==PROOF_MAX||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;best=getBest();const expiry=Date.parse(e.data.expires_at||''),server=Date.parse(e.data.server_now||'');rankDeadline=Number.isFinite(expiry)?performance.now()+Math.max(0,expiry-(Number.isFinite(server)?server:Date.now())):Infinity;$('start').disabled=false;checkpoint.init(e.data.checkpoint);});
 const input={left:false,right:false,jump:false};
 let started=false,paused=false,last=0,anim=0,particles=[],floaters=[],flash=0,shake=0,sound=true;
 /* Ranked audio preferences are independent; preserve legacy effects when standalone. */
@@ -247,26 +247,47 @@ function setOverlay(mode){
  refreshHud();
 }
 function start(){
- if(!challenge||reported||started)return;game.random=seeded(challenge.seed);game.reset();tick=0;accumulator=0;controlPairs=[];pendingMask=0;rankExpired=false;rankedPrefix=null;rankedScore=null;particles=[];floaters=[];clearEffects=[];flash=0;shake=0;motion.reset();
+ if(!challenge||reported||started||checkpoint.busy||checkpoint.failed)return;game.random=seeded(challenge.seed);game.reset();tick=0;accumulator=0;controlPairs=[];pendingMask=0;rankExpired=false;rankedPrefix=null;rankedScore=null;particles=[];floaters=[];clearEffects=[];flash=0;shake=0;motion.reset();
  started=true;paused=false;input.left=false;input.right=false;input.jump=false;
- setOverlay('none');tone(650,.12,'triangle');
+ setOverlay('none');tone(650,.12,'triangle');checkpoint.publish(true);
 }
 let eaFocusLossAt=0;
 function pauseGame(reason='manual'){
  if(!started||game.status==='over')return;
  paused=!paused;eaFocusLossAt=paused&&reason==='blur'?performance.now():0;input.left=false;input.right=false;input.jump=false;
- setOverlay(paused?'pause':'none');eaMusicSync();
+ setOverlay(paused?'pause':'none');eaMusicSync();checkpoint.publish(true);
 }
 function expireRank(){if(rankExpired||rankedPrefix)return;rankExpired=true;controlPairs=[];$('rankedNotice').hidden=false;}
 function prefixRank(){if(rankedPrefix||rankExpired||challenge.rules!=='endurance-prefix-v3')return;rankedPrefix={ticks:PROOF_MAX,controls:controlPairs.join('')};rankedScore=game.score;controlPairs=[];const notice=$('rankedNotice');notice.textContent='Scoring has ended. Keep playing.';notice.hidden=false;parent.postMessage({type:'elf-arcade-ranked-prefix',game:'present-stack',trace:rankedPrefix},'*');}
+const checkpoint=ElfArcadeReplayCheckpoint.create('present-stack',()=>{
+ if(!challenge||!started||rankExpired||rankedPrefix||tick>PROOF_MAX)return null;
+ return {version:1,seed:challenge.seed,trace:{ticks:tick,controls:controlPairs.join('')+(tick%2?ALPHABET[pendingMask<<3]:'')}};
+},async cp=>{
+ $('start').disabled=true;
+ if(!ElfArcadeReplayCheckpoint.valid(cp,challenge.seed,PROOF_MAX,n=>Math.ceil(n/2)))throw Error('Invalid Parcel Line checkpoint');
+ const {ticks,controls}=cp.trace;
+ if(ticks%2&&ALPHABET.indexOf(controls.at(-1))%8)throw Error('Invalid trailing control');
+ game.random=seeded(challenge.seed);game.reset();
+ for(let t=0;t<ticks;t++){
+  if(game.status!=='playing')throw Error('Trace continues after finish');
+  const pair=ALPHABET.indexOf(controls[t>>1]),mask=t%2?pair&7:pair>>3;
+  game.step(1/60,{left:!!(mask&1),right:!!(mask&2),jump:!!(mask&4)});game.drainEvents();
+  if(t%1000===999)await ElfArcadeReplayCheckpoint.yieldFrame();
+ }
+ tick=ticks;controlPairs=controls.slice(0,Math.floor(ticks/2)).split('');pendingMask=ticks%2?ALPHABET.indexOf(controls.at(-1))>>3:0;
+ input.left=input.right=input.jump=false;accumulator=0;last=performance.now();motion.reset();particles=[];floaters=[];clearEffects=[];
+ started=game.status==='playing';paused=started;setOverlay(started?'pause':'end');if(started&&tick===PROOF_MAX)prefixRank();
+});
 function frame(now){
+ if(checkpoint.busy||checkpoint.failed){last=now;requestAnimationFrame(frame);return;}
+
  if(started&&!rankExpired&&!rankedPrefix&&now>=rankDeadline)expireRank();
  if(!last)last=now;
  const dt=Math.min(.035,Math.max(0,(now-last)/1000));last=now;anim+=dt;
  if(started&&!paused&&game.status==='playing'){
   accumulator+=dt;while(accumulator+1e-9>=1/60&&game.status==='playing'){accumulator-=1/60;const mask=(input.left?1:0)|(input.right?2:0)|(input.jump?4:0);if(!rankExpired&&!rankedPrefix&&tick<PROOF_MAX){if(tick%2===0)pendingMask=mask;else controlPairs.push(ALPHABET[(pendingMask<<3)|mask]);}game.step(1/60,input);input.jump=false;tick++;feedback(game.drainEvents());if(game.status==='playing'&&tick===PROOF_MAX){if(challenge.rules==='endurance-prefix-v3')prefixRank();else expireRank();}}
   if(game.status==='over'){started=false;setOverlay('end');$('again').hidden=true;}
-  refreshHud();
+  refreshHud();checkpoint.publish();
  }
  if(started&&!paused){motion.advance(dt);motion.prune(game.board);}
  eaMusicSync();updateFX(dt);draw(anim);requestAnimationFrame(frame);

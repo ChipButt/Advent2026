@@ -10,13 +10,13 @@ const launch=new URLSearchParams(location.search);
 const eventMode=true;
 const W=360,H=540;let game=new SortingShift(Math.random,{event:eventMode,seed:launch.get("elfMode")==="practice"&&launch.get("elfDemo")!=="1"?Math.floor(Math.random()*4294967296):0x53414e54});
 canvas.width=W*2;canvas.height=H*2;ctx.setTransform(2,0,0,2,0,0);ctx.imageSmoothingEnabled=true;
-let finishSent=false,lastMistake="",warningUntil=0,challenge=null,tick=0,accumulator=0,actions=[],heldAt=-1,controls="",pending=[],rankedScore=null;
+let runStarted=false,finishSent=false,lastMistake="",warningUntil=0,challenge=null,tick=0,accumulator=0,actions=[],heldAt=-1,controls="",pending=[],rankedScore=null;
 const MAX_RANKED_TICKS=432000,CONTROL_ALPHABET="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/",ENDURANCE_BINS=["gift","coal","express","fragile","oversize","returns"];
 const endurance=()=>challenge?.version==="sorting-shift-replay-v2";
 function record(op,id,bin){if(!endurance()){actions.push([tick,op,id,...(op==="sort"?[bin]:[])]);return;}const code=op==="hold"?8+game.items.findIndex(x=>x.id===id):op==="release"?1:2+ENDURANCE_BINS.indexOf(bin);if(code<1||code>63||pending.length>=2)throw Error("Conveyor input overflow");pending.push(code);}
 function flush(){if(tick<MAX_RANKED_TICKS)controls+=CONTROL_ALPHABET[pending[0]||0]+CONTROL_ALPHABET[pending[1]||0];pending=[];tick++;}
 const trace=()=>endurance()?{ticks:Math.min(tick,MAX_RANKED_TICKS),controls}:{ticks:tick,actions};
-window.addEventListener("message",e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=="elf-arcade-init"||e.data.game!=="santas-sorting-shift"||!["sorting-shift-replay-v1","sorting-shift-replay-v2"].includes(c?.version)||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;if(endurance())menu("home");document.getElementById("primaryButton").disabled=false;});
+window.addEventListener("message",e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=="elf-arcade-init"||e.data.game!=="santas-sorting-shift"||!["sorting-shift-replay-v1","sorting-shift-replay-v2"].includes(c?.version)||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;if(endurance())menu("home");document.getElementById("primaryButton").disabled=false;if(endurance())checkpoint.init(e.data.checkpoint);});
 function finishEvent(){
  if(!eventMode||finishSent||launch.get("elfDemo")==="1"||window.parent===window)return;
  finishSent=true;
@@ -368,12 +368,12 @@ function menu(kind){
  ui.pause.textContent="Ⅱ";uiUpdate();
 }
 function start(level){
- if(!challenge||finishSent)return;tick=0;accumulator=0;actions=[];controls="";pending=[];rankedScore=null;heldAt=-1;lastMistake="";warningUntil=0;if(endurance())game=new window.SortingShiftEnduranceEngine.SortingShift(Math.random,{event:true,seed:challenge.seed});game.seed=challenge.seed;game.start(1);layoutBins();particles=[];floaters=[];glow=0;impact=0;drag=null;
+ if(!challenge||finishSent||checkpoint.busy||checkpoint.failed)return;runStarted=true;tick=0;accumulator=0;actions=[];controls="";pending=[];rankedScore=null;heldAt=-1;lastMistake="";warningUntil=0;if(endurance())game=new window.SortingShiftEnduranceEngine.SortingShift(Math.random,{event:true,seed:challenge.seed});game.seed=challenge.seed;game.start(1);layoutBins();particles=[];floaters=[];glow=0;impact=0;drag=null;
  screen="game";ui.overlay.hidden=true;ui.pause.textContent="Ⅱ";last=performance.now();uiUpdate();showToast("SHIFT "+String(game.level).padStart(2,"0")+" · GO!","#fff2c1");
- sound("clear");
+ sound("clear");checkpoint.publish(true);
 }
 function stop(){
- if(drag){record("release",drag.id);game.release(drag.id);}drag=null;game.pause();menu("pause");
+ if(drag){record("release",drag.id);game.release(drag.id);}drag=null;game.pause();menu("pause");checkpoint.publish(true);
 }
 function addParticles(x,y,col,n=12){
  for(let i=0;i<n;i++){
@@ -449,7 +449,13 @@ function binAt(x,y){
  return binList.find(b=>x>=b.x-2&&x<=b.x+b.w+2)||null;
 }
 function beginDrag(e,kind="pointer"){
- if(screen!=="game"||drag||endurance()&&pending.length)return false;
+ if(checkpoint.busy||checkpoint.failed||screen!=="game")return false;
+ if(drag?.kind==="restored"){
+  const p=worldPoint(e);if(Math.hypot(p.x-drag.x,p.y-drag.y)>44)return false;
+  drag.kind=kind==="mouse"||e.pointerType==="mouse"?"mouse":"touch";drag.pointer=kind==="pointer"?e.pointerId:null;drag.dx=p.x-drag.x;drag.dy=p.y-drag.y;
+  if(kind==="pointer")try{canvas.setPointerCapture?.(e.pointerId);}catch(_){}return true;
+ }
+ if(drag||endurance()&&pending.length)return false;
  if(e.pointerType==="mouse"&&e.button!==0)return false;
  if(kind==="mouse"&&e.button!==0)return false;
  const p=worldPoint(e);
@@ -473,7 +479,7 @@ function beginDrag(e,kind="pointer"){
  // On desktop, allow native mouse compatibility events to fire; the
  // mouseup fallback cannot help if pointerdown suppresses those events.
  if(kind!=="pointer"||e.pointerType!=="mouse")e.preventDefault();
- return true;
+ checkpoint.publish(true);return true;
 }
 function moveDrag(e,mouseFallback=false){
  if(!drag)return;
@@ -483,7 +489,7 @@ function moveDrag(e,mouseFallback=false){
  drag.pointerX=p.x;drag.pointerY=p.y;
  drag.x=Math.max(8,Math.min(W-8,p.x-drag.dx));
  drag.y=Math.max(10,Math.min(H-8,p.y-drag.dy));
- if(drag.kind!=="mouse")e.preventDefault();
+ if(drag.kind!=="mouse")e.preventDefault();checkpoint.publish();
 }
 function drop(e,cancelled=false,mouseFallback=false){
  if(!drag)return;
@@ -502,7 +508,7 @@ function drop(e,cancelled=false,mouseFallback=false){
  }
  if(b&&tick>heldAt){record("sort",d.id,b.id);game.sort(d.id,b.id);if(endurance()&&game.status!=="playing")flush();handle(game.consume());}
  else {record("release",d.id);game.release(d.id);}
- e.preventDefault();
+ e.preventDefault();checkpoint.publish(true);
 }
 canvas.addEventListener("pointerdown",e=>beginDrag(e));
 window.addEventListener("pointermove",e=>moveDrag(e));
@@ -517,7 +523,7 @@ window.addEventListener("mouseup",e=>{if(e.button===0)drop(e,false,true);});
 canvas.addEventListener("lostpointercapture",e=>{if(drag?.kind==="touch"&&drag.pointer===e.pointerId)drop(e,true);});
 window.addEventListener("blur",()=>{
  if(!drag)return;
- record("release",drag.id);game.release(drag.id);drag=null;
+ record("release",drag.id);game.release(drag.id);drag=null;checkpoint.publish(true);
 });
 function drawWheel(g,x,y,r,angle){
  circle(g,x,y,r+4,"#243741");circle(g,x,y,r,"#acb5a9");circle(g,x,y,r-4,"#586d73");
@@ -682,7 +688,37 @@ function drawScene(time){
  }
 }
 function stepRankedTick(){if(endurance())flush();else tick++;const events=game.step(1/60);if(events.length)handle(events);if(endurance()&&tick===MAX_RANKED_TICKS&&game.status==="playing"){rankedScore=game.score;parent.postMessage({type:"elf-arcade-ranked-prefix",game:"santas-sorting-shift",trace:trace()},"*");}}
+const checkpoint=ElfArcadeReplayCheckpoint.create('santas-sorting-shift',()=>{
+ if(!runStarted||!endurance()||!['game','pause','help'].includes(screen)||game.status==='ready'||game.status==='failed'||rankedScore!==null||tick>MAX_RANKED_TICKS)return null;
+ return {version:1,seed:challenge.seed,trace:trace(),pending:[...pending],drag:drag?{x:drag.x,y:drag.y}:null};
+},async cp=>{
+ ui.primary.disabled=true;
+ if(!ElfArcadeReplayCheckpoint.valid(cp,challenge.seed,MAX_RANKED_TICKS,n=>n*2)||!Array.isArray(cp.pending)||cp.pending.length>2||cp.pending.some(n=>!Number.isInteger(n)||n<1||n>63))throw Error('Invalid Sorting Shift checkpoint');
+ runStarted=true;game=new window.SortingShiftEnduranceEngine.SortingShift(Math.random,{event:true,seed:challenge.seed});game.start(1);
+ let held=null;heldAt=-1;
+ function applyOp(op,t){
+  if(!op)return;if(game.status!=='playing')throw Error('Action after terminal shift');
+  if(op>=8){const item=game.items[op-8];if(held!==null||!item||item.x<-44||item.x>378||!game.hold(item.id))throw Error('Invalid held parcel');held=item.id;heldAt=t;}
+  else{if(held===null)throw Error('Parcel not held');if(op===1)game.release(held);else{if(t-heldAt<1)throw Error('Parcel must be carried');const r=game.sort(held,ENDURANCE_BINS[op-2]);if(r.type==='ignored')throw Error('Invalid bin');game.consume();}held=null;}
+ }
+ const {ticks,controls:packed}=cp.trace;
+ for(let t=0;t<ticks;t++){
+  if(game.status!=='playing')throw Error('Trace continues after finish');
+  const a=CONTROL_ALPHABET.indexOf(packed[t*2]),b=CONTROL_ALPHABET.indexOf(packed[t*2+1]);if(!a&&b)throw Error('Invalid controls');
+  applyOp(a,t);applyOp(b,t);if(game.status==='playing')game.step(1/60);
+  if(t%1000===999)await ElfArcadeReplayCheckpoint.yieldFrame();
+ }
+ tick=ticks;controls=packed;pending=[...cp.pending];
+ for(const op of pending)applyOp(op,tick);
+ drag=null;
+ if(held!==null){const item=game.items.find(i=>i.id===held);const x=Number.isFinite(cp.drag?.x)?Math.max(8,Math.min(W-8,cp.drag.x)):item.x,y=Number.isFinite(cp.drag?.y)?Math.max(10,Math.min(H-8,cp.drag.y)):item.y;drag={id:held,x,y,pointerX:x,pointerY:y,dx:0,dy:0,kind:'restored',pointer:null};}
+ layoutBins();particles=[];floaters=[];glow=impact=0;accumulator=0;last=performance.now();
+ if(game.status==='playing'){game.pause();menu('pause');ui.primary.disabled=false;if(tick===MAX_RANKED_TICKS){rankedScore=game.score;parent.postMessage({type:'elf-arcade-ranked-prefix',game:'santas-sorting-shift',trace:trace()},'*');}}
+ else{if(pending.length)throw Error('Unflushed terminal input');menu('failed');finishEvent();}
+});
 function animate(now){
+ if(checkpoint.busy||checkpoint.failed){last=now;requestAnimationFrame(animate);return;}
+
  window.ElfArcadeSound?.musicUpdate({active:screen==='game'&&game.status==='playing',threat:Math.min(1,Math.max(0,((game.level||1)-1)/14+(3-(game.lives??3))*.18))});
  const dt=Math.min(.05,Math.max(0,(now-(last||now))/1000));last=now;phase+=dt;
  if(screen==="game"){
@@ -692,7 +728,7 @@ function animate(now){
  particles=particles.filter(p=>p.age<p.life);
  for(const f of floaters)f.age+=dt;floaters=floaters.filter(f=>f.age<f.life);
  glow=Math.max(0,glow-dt*2.2);impact=Math.max(0,impact-dt*2.4);
- if(screen==="game")uiUpdate();
+ if(screen==="game"){uiUpdate();checkpoint.publish();}
  drawScene(phase);
  requestAnimationFrame(animate);
 }
