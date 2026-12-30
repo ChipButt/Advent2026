@@ -14,7 +14,8 @@ const root=process.cwd();
 const server=createServer(async(req,res)=>{try{
  let u=new URL(req.url,'http://localhost');
  if(u.pathname==='/fixture'){
-  const c=configs[u.searchParams.get('game')];if(!c)throw Error();
+  const c=structuredClone(configs[u.searchParams.get('game')]);if(!c)throw Error();
+  if(u.searchParams.has('advance')){if(c.dir==='syrup-sort')c.state={next_board:2,score:7};if(c.dir==='snowball-knockdown')c.state={next_round:1,score:1100,objective:11,cleared_rounds:1,ticks:100};if(c.dir==='snow-shoveller')c.state={districts:1,banked:10000,ticks:400,delivered:100,coins:100,fraction:0,up:{power:1,capacity:1,pouches:1,boots:1},saved:[],direction:[1,0],helpers:[],restarted_district:true};}
   res.setHeader('Content-Type','text/html');res.end('<meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}iframe{border:0;width:100vw;height:100vh}</style><iframe sandbox="allow-scripts" src="/games/arcade-ranked-'+c.dir+'/index.html"></iframe><script>const cfg='+JSON.stringify(c)+';const f=document.querySelector("iframe");window.received=[];window.flush=()=>f.contentWindow.postMessage({type:"elf-arcade-checkpoint-flush",game:cfg.game,token:"test"},"*");addEventListener("message",e=>{if(e.source!==f.contentWindow||e.origin!=="null")return;const d=e.data;if(d.type==="elf-arcade-ready"){f.contentWindow.postMessage({type:"elf-arcade-init",game:cfg.game,challenge:cfg.challenge,state:cfg.state,checkpoint:JSON.parse(localStorage.getItem(cfg.game)||"null"),audioPreferences:{sfx:false,music:false}},"*")}else if(d.type==="elf-arcade-run-checkpoint"){localStorage.setItem(cfg.game,JSON.stringify(d.checkpoint));window.received.push(d.checkpoint);}else if(d.type==="elf-arcade-checkpoint-ack"){window.ack=d.token;}});</script>');return;
  }
  const f=resolve(root,'.'+decodeURIComponent(u.pathname));if(!f.startsWith(root+sep)||!(await stat(f)).isFile())throw Error();
@@ -23,8 +24,8 @@ const server=createServer(async(req,res)=>{try{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
 const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM?{executablePath:process.env.CHROMIUM,args:['--mute-audio','--no-sandbox']}: {args:['--mute-audio']})});
 try{
- const p=await browser.newPage({viewport:{width:390,height:745},isMobile:true,hasTouch:true});p.setDefaultTimeout(20000);const errors=[];p.on('pageerror',e=>errors.push(String(e)));await p.clock.install();
- const open=async name=>{await p.goto(base+'/fixture?game='+name);return p.frameLocator('iframe')};
+ const p=await browser.newPage({viewport:{width:390,height:745},isMobile:true,hasTouch:true});p.setDefaultTimeout(20000);const errors=[];p.on('pageerror',e=>{errors.push(String(e));console.error('PAGEERROR',String(e));});await p.clock.install();
+ const open=async(name,advance=false)=>{await p.goto(base+'/fixture?game='+name+(advance?'&advance=1':''));return p.frameLocator('iframe')};
  const snap=async()=>p.evaluate(()=>received.at(-1));
  const flush=async()=>{await p.evaluate(()=>{window.ack=null;flush()});await p.waitForFunction(()=>window.ack==='test');return snap()};
  let f=await open('syrup');await p.waitForFunction(()=>received.length>0);
@@ -34,16 +35,19 @@ try{
  await p.reload();await p.waitForFunction(()=>received.length>0);assert.equal(Number(await f.locator('#pours').textContent()),moves-1);
  assert.equal(await f.locator('#undo').isEnabled(),true);
  await f.locator('#undo').click();await p.clock.runFor(1700);const reversed=await flush();assert.deepEqual(reversed.pours,[pair,['undo']]);await p.reload();await p.waitForFunction(()=>received.length>0);assert.equal(Number(await f.locator('#pours').textContent()),moves-2);assert.equal(await f.locator('#undo').isDisabled(),true);
- console.log('PASS Syrup same board and paid Undo history after mid-pour and post-Undo reload');
+ f=await open('syrup',true);await p.waitForFunction(()=>received.length>0);assert.equal((await snap()).board,2);assert.deepEqual((await snap()).pours,[]);assert.equal(await f.locator('#score').textContent(),'7');
+ console.log('PASS Syrup same board and paid Undo history after mid-pour and post-Undo reload, stale prefix ignored after ledger advances');
  f=await open('knockdown');await f.locator('#playBtn').click();await f.locator('#game').press('Enter');await p.clock.runFor(250);
  const shot=await flush();assert.equal(shot.shots.length,1);assert.ok(shot.ticks>0);await p.reload();await p.waitForFunction(()=>received.length>0);const resumed=await p.evaluate(()=>received[0]);assert.deepEqual(resumed.shots,shot.shots);assert.ok(resumed.ticks>=shot.ticks);assert.equal(resumed.round,0);assert.equal(await f.locator('#overlay').isHidden(),true);
  await p.clock.runFor(1000);const progressed=await flush();assert.ok(progressed.ticks>=resumed.ticks);assert.deepEqual(progressed.shots,shot.shots);
- console.log('PASS Knockdown exact launched shot and tick-prefix restoration, then continuing the same round');
- f=await open('snow');await f.locator('#startBtn').click();
+ f=await open('knockdown',true);await f.locator('#playBtn').click();await p.waitForFunction(()=>received.length>0);assert.equal((await snap()).round,1);assert.deepEqual((await snap()).shots,[]);assert.equal(await f.locator('#score').textContent(),'1,100');
+ console.log('PASS Knockdown exact launched shot and tick-prefix restoration, then continuing the same round; stale round ignored');
+ f=await open('snow');await f.locator('#startBtn').click();await p.clock.runFor(200);if(await f.locator('#welcome').evaluate(e=>e.classList.contains('open')))await f.locator('#startBtn').click();await p.waitForFunction(()=>received.length>0);
  await f.locator('#world').click();await p.keyboard.down('d');await p.clock.runFor(1500);await p.keyboard.up('d');
  const district=await flush();assert.ok(district.ticks>=20);assert.equal(district.controls.length,4*district.ticks);
  await p.reload();await p.waitForFunction(()=>received.length>0);const resumedSnow=await p.evaluate(()=>received[0]);assert.equal(resumedSnow.district,0);assert.ok(resumedSnow.controls.startsWith(district.controls));assert.ok(resumedSnow.ticks>=district.ticks);assert.equal(await f.locator('#welcome').evaluate(e=>e.classList.contains('open')),false);
  await p.clock.runFor(1100);const progressedSnow=await flush();assert.ok(progressedSnow.controls.startsWith(resumedSnow.controls));assert.ok(progressedSnow.ticks>resumedSnow.ticks);
- console.log('PASS Snow Vacuum deterministic input prefix restoration and continuation in the same district');
+ f=await open('snow',true);await f.locator('#startBtn').click();await p.clock.runFor(100);if(await f.locator('#welcome').evaluate(e=>e.classList.contains('open')))await f.locator('#startBtn').click();await p.waitForFunction(()=>received.length>0);const newDistrict=await p.evaluate(()=>received[0]);assert.equal(newDistrict.district,1);assert.equal(newDistrict.ticks,0);assert.equal(newDistrict.controls,'');
+ console.log('PASS Snow Vacuum deterministic input prefix restoration and continuation in the same district; stale district ignored');
  assert.deepEqual(errors,[]);
 }finally{await browser.close();server.close();}
