@@ -19,7 +19,7 @@ try {
   });
   await page.goto('https://syrup-candidate.invalid/games/arcade-ranked-syrup-sort/index.html');
   await page.locator('.bottle').first().waitFor();
-  await page.locator('#symbols').click();
+  assert.equal(await page.locator('#symbols').count(),0);
   assert.equal(await page.locator('.seal-cork').count(),0);
   let first;
   for(const [a,b] of syrupBoardProof(0,1)){
