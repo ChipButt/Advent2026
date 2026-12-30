@@ -210,5 +210,5 @@ export function createSweets(challengeSeed){
  return snapshot();
  }
  function snapshot(){return {score,progress,goal,moves,board:board.map(p=>[p.t,p.s]),ice:[...ice],mission:config.kind,objective:24-moves};}
- return {turn,snapshot,hint:()=>findMove(board)};
+ return {turn,snapshot,hint:()=>findMove(board),resumeState:()=>({seed,candyIdentity,board:board.map(p=>({...p})),ice:[...ice],goal,progress,moves,score})};
 }

@@ -1,5 +1,6 @@
-import {VERSION} from './engine.mjs';
-const challenge=await new Promise(resolve=>{if(parent===window)return;addEventListener('message',function init(e){let m=e.data,c=m?.challenge;if(e.source!==parent||m?.type!=='elf-arcade-init'||m.game!=='snowy-sweets'||c?.version!==VERSION||!Number.isInteger(c.seed)||c.seed<0||c.seed>0xffffffff||c.max_moves!==24)return;removeEventListener('message',init);resolve(c);});parent.postMessage({type:'elf-arcade-ready',game:'snowy-sweets'},'*');});
+import {VERSION,createSweets} from './engine.mjs';
+let savedCheckpoint=null;
+const challenge=await new Promise(resolve=>{if(parent===window)return;addEventListener('message',function init(e){let m=e.data,c=m?.challenge;if(e.source!==parent||m?.type!=='elf-arcade-init'||m.game!=='snowy-sweets'||c?.version!==VERSION||!Number.isInteger(c.seed)||c.seed<0||c.seed>0xffffffff||c.max_moves!==24)return;removeEventListener('message',init);savedCheckpoint=m.checkpoint||null;resolve(c);});parent.postMessage({type:'elf-arcade-ready',game:'snowy-sweets'},'*');});
 const rankedMoves=[];
 /* Snowy Sweets · GameBox. Original match-three engine using existing Kenney artwork. */
 (() => {
@@ -11,7 +12,15 @@ const rankedMoves=[];
   const official=true;
   const RACE_MOVES=24, MISSION_BONUS=1000;
   function dailyChallenge(date){let hash=2166136261;for(const c of "sweets-mission:"+date)hash=Math.imul(hash^c.charCodeAt(0),16777619)>>>0;return hash%LEVELS.length;}
-  let seed=0, reported=false;
+  let seed=0, reported=false,runStarted=false,checkpointFailed=false;
+  function captureCheckpoint(){
+    if(!runStarted||checkpointFailed||reported)return null;
+    return {version:1,seed:challenge.seed,trace:{moves:rankedMoves.map(x=>[...x])},selected:mode==="busy"?-1:selected,overlay:mode==="busy"?null:document.querySelector(".sheet.show")?.id??null};
+  }
+  function checkpointSave(){const checkpoint=captureCheckpoint();if(checkpoint)parent.postMessage({type:"elf-arcade-run-checkpoint",game:"snowy-sweets",checkpoint},"*");return checkpoint;}
+  window.addEventListener("message",e=>{if(e.source!==parent||e.data?.type!=="elf-arcade-checkpoint-flush"||e.data?.game&&e.data.game!=="snowy-sweets")return;const checkpoint=checkpointSave();parent.postMessage({type:"elf-arcade-checkpoint-flush-ack",game:"snowy-sweets",token:e.data.token,checkpoint},"*");});
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)checkpointSave();});
+  window.addEventListener("pagehide",checkpointSave);
   document.body.classList.toggle("elf-managed",managed);
   document.body.classList.toggle("elf-embedded",managed&&window.parent!==window);
   document.body.classList.toggle("elf-official",official);
@@ -431,11 +440,11 @@ const rankedMoves=[];
   function show(id) {
     if(mode==="busy")return;
     hideAll();$(id).classList.add("show");
-    lastFocused=document.activeElement;
+    lastFocused=document.activeElement;checkpointSave();
   }
   function closeSheet(id){
     $(id).classList.remove("show");
-    lastFocused?.focus?.({preventScroll:true});
+    lastFocused?.focus?.({preventScroll:true});checkpointSave();
   }
   function hasOverlay(){return !!document.querySelector(".sheet.show");}
   function applyGravity() {
@@ -694,13 +703,13 @@ const rankedMoves=[];
     for(const i of forced)if(board[i].s==="ultimate"){const other=board[i===a?b:a];swapTargets.set(i,other.s==="ultimate"?"all":other.t);}
     swap(a,b);
     const valid=groupsAtSwap.length>0||forced.length>0;
+    if(valid){rankedMoves.push([a,b]);checkpointSave();}
     tone(valid?510:230,.06);
     await animateSwap(a,b,valid,preview);
     if(currentGeneration!==generation)return;
     if(!valid){
-      mode="playing";boardEl.setAttribute("aria-busy","false");render();return;
+      mode="playing";boardEl.setAttribute("aria-busy","false");render();checkpointSave();return;
     }
-    rankedMoves.push([a,b]);
     // The FLIP animation already swapped the logical pieces and landed them.
     let groups=groupsAtSwap;
     moves--;
@@ -783,6 +792,7 @@ const rankedMoves=[];
         clearSpriteNodes();board=newBoard();render();
         toast("Sweet shuffle!");
       }
+      checkpointSave();
     }
   }
   function starsEarned(){
@@ -818,11 +828,11 @@ if(rankedMoves.length===24)parent.postMessage({type:'elf-arcade-replay',trace:{m
   }
   function clickCell(i) {
     if(mode!=="playing"||hasOverlay())return;
-    if(selected===i){selected=-1;render();return;}
+    if(selected===i){selected=-1;render();checkpointSave();return;}
     if(selected>=0 && adjacent(selected,i)){
       const a=selected;selected=-1;resolveTurn(a,i);return;
     }
-    selected=i;render();tone(400,.045);
+    selected=i;render();tone(400,.045);checkpointSave();
   }
   function clearDrag(drag){
     if(!drag)return;
@@ -919,7 +929,7 @@ if(rankedMoves.length===24)parent.postMessage({type:'elf-arcade-replay',trace:{m
     show("levelsSheet");
   }
   const bind=(id,fn)=>$(id).addEventListener("click",fn);
-  bind("playButton",()=>{closeSheet("startSheet");mode="playing";});
+  bind("playButton",()=>{if(checkpointFailed)return;runStarted=true;closeSheet("startSheet");mode="playing";checkpointSave();});
   bind("startLevels",showLevels);
   bind("menuButton",()=>{if(mode==="playing"||mode==="won"||mode==="lost"){ $("menuBest").textContent=(window.elfArcadeDisplayPoints?.(settings.best)??(settings.best)).toLocaleString("en-GB");show("menuSheet");}});
   bind("closeMenu",()=>closeSheet("menuSheet"));
@@ -963,6 +973,20 @@ if(rankedMoves.length===24)parent.postMessage({type:'elf-arcade-replay',trace:{m
   }
 
 
+  if(savedCheckpoint){
+    try{
+      const cp=savedCheckpoint;
+      if(cp.version!==1||cp.seed!==challenge.seed||!Array.isArray(cp.trace?.moves)||cp.trace.moves.length>24||!Number.isInteger(cp.selected)||cp.selected< -1||cp.selected>=64||![null,"menuSheet","helpSheet"].includes(cp.overlay))throw Error("Invalid Snowy Sweets checkpoint");
+      const replay=createSweets(challenge.seed);
+      for(const move of cp.trace.moves){if(!Array.isArray(move)||move.length!==2)throw Error("Malformed move");replay.turn(...move);}
+      const state=replay.resumeState();
+      rankedMoves.push(...cp.trace.moves.map(x=>[...x]));runStarted=true;
+      clearSpriteNodes();({seed,candyIdentity,board,ice,goal,progress,moves,score}=state);
+      selected=cp.selected;touch=null;mode="playing";hideAll();render();updateHUD();
+      if(!moves){if(progress>=goal)score-=MISSION_BONUS;finish(progress>=goal);}
+      else{if(cp.overlay)show(cp.overlay);checkpointSave();}
+    }catch(err){checkpointFailed=true;mode="blocked";$("playButton").disabled=true;parent.postMessage({type:"elf-arcade-checkpoint-rejected",game:"snowy-sweets",reason:String(err?.message||err)},"*");}
+  }
   // The guide deliberately visits all three mission types. These are real game
   // boards and turns, isolated to ElfDemo; normal race selection is untouched.
   function lessonMove(cells,accept){
