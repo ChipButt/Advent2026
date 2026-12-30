@@ -18,7 +18,7 @@ const browser=await chromium.launch({headless:true,...(process.env.CHROMIUM?{exe
 try{
  const p=await browser.newPage({viewport:{width:390,height:745},isMobile:true,hasTouch:true});p.setDefaultTimeout(15000);
  const errors=[];p.on('pageerror',e=>errors.push(String(e)));await p.goto(url);const fr=p.frameLocator('iframe');
- await fr.locator('#startButton').click();await fr.locator('#destinationLabel').filter({hasText:'PINE WOODS'}).waitFor();
+ await fr.locator('#startButton').click();await fr.locator('#destinationLabel').filter({hasText:'GREENHILL'}).waitFor();
  const frame=p.frames().find(f=>f.url().includes('arcade-ranked-letter-sort'));
  for(let i=0;i<270;i++){
   const zone=await p.evaluate(()=>window.state.letter.zone);
@@ -28,7 +28,7 @@ try{
   // Wait for the actual new letter to be rendered and enabled in the iframe.
   await frame.waitForFunction(turn=>document.querySelector('#letterSerial').textContent.endsWith(String(turn).padStart(3,'0'))&&[...document.querySelectorAll('[data-zone]')].every(b=>!b.disabled),i+2);
  }
- assert.equal(await fr.locator('#shiftLabel').textContent(),'SHIFT 46');
+ assert.equal(await fr.locator('#shiftLabel').textContent(),'46');
  const calls=await p.evaluate(()=>window.received);assert.equal(calls.length,272);assert.equal(new Set(calls.map(x=>x.requestKey)).size,271);assert.ok(calls.every(x=>/^[a-f0-9]{8}-[a-f0-9]{4}-4[a-f0-9]{3}-[89ab][a-f0-9]{3}-[a-f0-9]{12}$/i.test(x.requestKey)));
  assert.equal(calls[150].requestKey,calls[151].requestKey);
  for(let i=0;i<3;i++){const good=await p.evaluate(()=>window.state.letter.zone);await frame.evaluate(good=>[...document.querySelectorAll('[data-zone]')].find(b=>b.dataset.zone!==good).click(),good);await p.waitForFunction(n=>window.state.stamps===n,2-i);if(i<2)await frame.waitForFunction(n=>document.querySelector('#stampRow').getAttribute('aria-label').startsWith(n+' of'),2-i);}

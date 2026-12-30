@@ -8,7 +8,7 @@
     <meta name="description" content="Sort village letters to the right mail sacks in this mailroom arcade game." />
     <title>Letter Sort · GameBox</title>
     <link rel="stylesheet" href="../santa-letter-sort/style.css?v=letter-sort-v2" />
-  <script src="../shared/elf-race-sound.js?v=1"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-batch2.css?v=2"><link rel="stylesheet" href="ranked-cabinet.css?v=2-mailroom"><link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1"><script defer src="../shared/arcade-action-press.js?v=4-split-audio1"></script></head>
+  <script src="../shared/elf-race-sound.js?v=1"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-batch2.css?v=2"><link rel="stylesheet" href="ranked-cabinet.css?v=4-pixel-mailroom"><link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1"><script defer src="../shared/arcade-action-press.js?v=4-split-audio1"></script></head>
   <body>
     <main class="game-shell">
       <header class="topbar">
@@ -52,7 +52,7 @@
         <div class="game-heading">
           <div>
             <p class="eyebrow">ELFINGTON POST</p>
-            <h2 id="shiftLabel">SHIFT 01</h2>
+            <h2><small>SHIFT</small><strong id="shiftLabel">01</strong></h2>
           </div>
           <button class="pause-button" id="pauseButton" hidden type="button" aria-label="Settings">
             <span aria-hidden="true">⚙</span>
@@ -92,24 +92,24 @@
         <article class="letter-card" aria-live="polite">
           <div class="letter-head">
             <div>
-              <span class="letter-kicker">DELIVERY REQUEST</span>
+
               <span class="letter-serial" id="letterSerial">ELFINGTON · 001</span>
             </div>
-            <div id="postmark" class="postmark" aria-hidden="true">TT</div>
+            <div id="postmark" class="postmark" aria-hidden="true">OF</div>
           </div>
           <div class="letter-address">
-            <span class="address-prompt">PLEASE SEND TO</span>
-            <strong id="destinationLabel">TOY TOWN</strong>
+
+            <strong id="destinationLabel">OAKFORD</strong>
             <span class="address-rule"></span>
-            <span class="recipient-label" id="recipientLabel">ATTN: MILO</span>
-            <span class="address-line" id="addressLabel">12 MEADOW LANE · ELFINGTON</span>
+            <span class="recipient-label" id="recipientLabel">JAMES</span>
+            <span class="address-line" id="addressLabel">12 HIGH STREET</span>
           </div>
           <span class="letter-corner corner-top" aria-hidden="true"></span>
           <span class="letter-corner corner-bottom" aria-hidden="true"></span>
         </article>
 
         <div class="sack-heading">
-          <h3>PICK A MAIL SACK</h3>
+          <h3>MAIL CHUTES</h3>
           <span class="micro-label" id="routeCount">4 ACTIVE ROUTES</span>
         </div>
         <div id="sackGrid" class="sack-grid" aria-label="Choose a delivery route"></div>
@@ -146,6 +146,6 @@
     </main>
 
     <script src="../shared/gamebox-pixel-art.js?v=3"></script>
-    <script src="game.js?mailroom=2&v=ranked-letter-v1&amp;audio=1&amp;globalAudio=1"></script>
+    <script src="game.js?mailroom=4&v=ranked-letter-v1&amp;audio=1&amp;globalAudio=1"></script>
   </body>
 </html>

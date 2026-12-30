@@ -1,0 +1,29 @@
+PASS real SQL all three ledger resumes stay active instead of settling
+PASS actual Edge cashout zero Cookie and single trusted DB commit
+PASS actual Edge > DB positive Dash prefix cashout, monotonic rollback rejected 13
+PASS durable server: actor isolation, idempotent save/revision, concurrent lease, >2h pause resume and clock, letter score cash-out once, recovered receipt ack {
+  score: 14,
+  status: 'finished',
+  tickets: 21,
+  snowballs: 0,
+  attempt_id: '20b7ce46-93ff-457d-9430-6b94be5dd111',
+  reward_kind: 'ticket',
+  weekly_bonus: false,
+  personal_best: 14,
+  reward_points: 14,
+  reward_policy: {
+    mode: 'score',
+    summary: '1 Ticket per 10 points.',
+    version: 'score-v4',
+    benchmark: null,
+    score_step: 10,
+    ranked_week: '2026-12-28',
+    points_basis: 'native',
+    points_scale: null,
+    ranked_policy: 'matched-week-v1',
+    raw_score_step: 3500,
+    points_description: null
+  },
+  tickets_awarded: 1,
+  snowballs_awarded: 0
+}

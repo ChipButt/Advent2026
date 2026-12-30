@@ -1,0 +1,38 @@
+BOOT_RPC rest/v1/events,rest/v1/rpc/elf_arcade_catalog,rest/v1/rpc/elf_finale_summary,auth/v1/user,functions/v1/family-clubhouse,rest/v1/rpc/elf_my_moderation,rest/v1/rpc/elf_finale_summary,rest/v1/profiles,rest/v1/race_attempts,rest/v1/overall_standings,rest/v1/rpc/elf_my_early_access,rest/v1/rpc/elf_finale_summary,rest/v1/rpc/elf_winter_sync,rest/v1/rpc/elf_snowball_supply
+GUIDES 2
+START {"mode":"ranked","status":"active","game_id":"santa-letter-sort","challenge":{"turn":0,"level":1,"phase":"ready","rules":"letter-endurance-v2","score":0,"letter":null,"notice":"","stamps":3,"streak":0,"correct":0,"version":1,"progress":0,"issued_ms":0,"duration_ms":0,"ranked_week":"2026-12-28","ranked_policy":"matched-week-v1"},"attempt_id":"68e43c90-15b1-4e6d-8e66-3289fb453624","expires_at":"2026-12-30T19:24:52.265+00:00","started_at":"2026-12-30T17:24:52.265+00:00","reward_kind":"ticket","weekly_bonus":false,"reward_policy":{"mode":"score","summary":"1 Ticket per 10 points.","version":"score-v4","benchmark":null,"score_step":10,"ranked_week":"2026-12-28","points_basis":"native","points_scale":null,"ranked_policy":"matched-week-v1","raw_score_step":3500,"points_description":null},"ticket_reward":true}
+ACTION begin active 0 3 1 0
+ACTION sort active 1 3 1 142
+ACTION sort active 2 3 1 289
+ACTION sort active 3 3 1 438
+ACTION sort active 4 3 1 589
+ACTION sort active 5 3 1 741
+ACTION sort active 6 3 2 896
+ACTION sort active 7 3 2 1053
+ACTION sort active 8 3 2 1212
+ACTION sort active 9 3 2 1373
+ACTION sort active 10 3 2 1536
+ACTION sort active 11 3 2 1701
+ACTION sort active 12 3 3 1868
+ACTION sort active 13 3 3 2051
+ACTION sort active 14 3 3 2237
+ACTION sort active 15 3 3 2424
+ACTION sort active 16 3 3 2613
+ACTION sort active 17 3 3 2805
+ACTION sort active 18 3 4 2998
+ACTION sort active 19 3 4 3193
+ACTION sort active 20 3 4 3390
+ACTION sort active 21 3 4 3589
+ACTION sort active 22 3 4 3788
+ACTION sort active 23 3 4 3987
+ACTION sort active 24 3 5 4186
+ACTION sort active 25 3 5 4400
+ACTION sort active 26 3 5 4614
+ACTION sort active 27 3 5 4828
+ACTION sort active 28 3 5 5042
+ACTION sort active 29 3 5 5256
+ACTION sort active 30 3 6 5470
+ACTION sort active 30 2 6 5470
+ACTION sort active 30 1 6 5470
+ACTION timeout finished 30 0 6 5470
+PASS actual native parent/SQL Letter Sort 390 {"correct":30,"score":15,"tickets":1,"layout":{"h":792,"w":384,"r":[{"w":177.5,"h":126,"b":395.53125,"r":187.5,"scroll":176},{"w":177.5,"h":126,"b":395.53125,"r":374,"scroll":176},{"w":177.5,"h":126,"b":530.53125,"r":187.5,"scroll":176},{"w":177.5,"h":126,"b":530.53125,"r":374,"scroll":176},{"w":177.5,"h":126,"b":665.53125,"r":187.5,"scroll":176},{"w":177.5,"h":126,"b":665.53125,"r":374,"scroll":176}]},"receiptCount":1,"errors":[]}

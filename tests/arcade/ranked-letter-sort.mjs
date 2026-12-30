@@ -13,8 +13,8 @@ const server=createServer(async(req,res)=>{try{
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
 try{for(const [name,engine] of [['chromium',chromium],['webkit',webkit]]){const browser=await engine.launch({headless:true});try{
  const p=await browser.newPage({viewport:{width:390,height:745},isMobile:true,hasTouch:true});p.setDefaultTimeout(10000);let errors=[];p.on('pageerror',e=>errors.push(String(e)));await p.goto(base+'/fixture');const f=p.frameLocator('iframe');
- await f.locator('#startButton').click();await f.locator('#destinationLabel').filter({hasText:'PINE WOODS'}).waitFor();
- await f.locator('[data-zone="pine-woods"]').click();await f.getByRole('button',{name:'Retry connection'}).click();await f.locator('#destinationLabel').filter({hasText:'TOY TOWN'}).waitFor();
+ await f.locator('#startButton').click();await f.locator('#destinationLabel').filter({hasText:'GREENHILL'}).waitFor();
+ await f.locator('[data-zone="pine-woods"]').click();await f.getByRole('button',{name:'Retry connection'}).click();await f.locator('#destinationLabel').filter({hasText:'OAKFORD'}).waitFor();
  assert.equal(await f.locator('#scoreLabel').textContent(),'00125');
  const calls=await p.evaluate(()=>window.received);assert.deepEqual(calls[0].action,{type:'begin'});assert.deepEqual(calls[1].action,{type:'sort',zone:'pine-woods'});assert.equal(calls[1].requestKey,calls[2].requestKey);await p.goto(base+'/fixture?resume=1');await f.locator('#destinationLabel').filter({hasText:'ICE BAY'}).waitFor();assert.equal(await f.locator('#scoreLabel').textContent(),'00400');assert.deepEqual(errors,[]);
  console.log(name,'native mailroom, correct route, authoritative points and same-key retry');

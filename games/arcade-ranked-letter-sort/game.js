@@ -17,14 +17,19 @@
     "IVY", "NOAH", "POPPY", "FINN", "ARLO", "MABEL", "ELLA", "KIT",
   ];
   const STREETS = ["MEADOW", "WILLOW", "MAPLE", "FROSTY", "OAK"];
+  // Display aliases preserve every original authoritative route ID/index.
   const ZONES = [
-    { id: "toy-town", name: "TOY TOWN", code: "TT", color: "#bd3744", icon: "TOYS", ink: "#fff8e9" },
-    { id: "pine-woods", name: "PINE WOODS", code: "PW", color: "#267647", icon: "PINES", ink: "#fff8e9" },
-    { id: "ice-bay", name: "ICE BAY", code: "IB", color: "#317a98", icon: "ICE", ink: "#fff8e9" },
-    { id: "sugar-ridge", name: "SUGAR RIDGE", code: "SR", color: "#ecc85d", icon: "SWEET", ink: "#263324" },
-    { id: "star-harbour", name: "STAR HARBOUR", code: "SH", color: "#7653a4", icon: "STAR", ink: "#fff8e9" },
-    { id: "holly-hill", name: "HOLLY HILL", code: "HH", color: "#a44b26", icon: "HOLLY", ink: "#fff8e9" },
+    { id: "toy-town", name: "OAKFORD", code: "OF", color: "#bd3744", icon: "POST", ink: "#fff8e9" },
+    { id: "pine-woods", name: "GREENHILL", code: "GH", color: "#267647", icon: "POST", ink: "#fff8e9" },
+    { id: "ice-bay", name: "BROOKFIELD", code: "BF", color: "#317a98", icon: "POST", ink: "#fff8e9" },
+    { id: "sugar-ridge", name: "WESTPORT", code: "WP", color: "#ecc85d", icon: "POST", ink: "#263324" },
+    { id: "star-harbour", name: "ASHBURY", code: "AB", color: "#7653a4", icon: "POST", ink: "#fff8e9" },
+    { id: "holly-hill", name: "MILLTOWN", code: "MT", color: "#a44b26", icon: "POST", ink: "#fff8e9" },
   ];
+  const NORMAL_RECIPIENTS={MILO:"JAMES",ELSIE:"SARAH",THEO:"DANIEL",LUNA:"EMILY",OLIVER:"OLIVER",RUBY:"RUBY",JACK:"JACK",MAPLE:"HANNAH",IVY:"LUCY",NOAH:"NOAH",POPPY:"CHARLOTTE",FINN:"THOMAS",ARLO:"GEORGE",MABEL:"SOPHIE",ELLA:"ELLA",KIT:"BEN"};
+  const NORMAL_STREETS={"MISTLETOE":"HIGH STREET","CANDY CANE":"CHURCH ROAD","TINSEL":"STATION ROAD","FROSTY":"PARK LANE","JINGLE":"VICTORIA ROAD","MEADOW":"HIGH STREET","WILLOW":"CHURCH ROAD","MAPLE":"STATION ROAD","OAK":"VICTORIA ROAD"};
+  function displayAddress(address){const m=String(address||"").match(/^(\d+)\s+(.+?)\s+LANE(?:\s*·.*)?$/i);return m?m[1]+" "+(NORMAL_STREETS[m[2].toUpperCase()]||m[2]+" LANE"):String(address||"").replace(/\s*·\s*(NORTH POLE|ELFINGTON)/gi,"");}
+
 
   const C = {
     ink: PAL.ink,
@@ -173,14 +178,14 @@
       }
     }
 
-    // Frosted window and the pine line beyond it.
+    // Mailroom window overlooking the evergreens.
     g.rect(99, 18, 50, 50, C.timberDark);
     g.rect(102, 21, 44, 44, C.ice);
     g.rect(104, 23, 40, 39, C.sky);
-    g.rect(104, 47, 40, 15, C.snow);
-    g.rect(107, 42, 8, 8, "#d3e8e3");
-    g.rect(120, 37, 7, 12, "#d3e8e3");
-    g.rect(133, 44, 8, 6, "#d3e8e3");
+    g.rect(104, 47, 40, 15, "#55764f");
+    g.rect(107, 42, 8, 8, "#81a16b");
+    g.rect(120, 37, 7, 12, "#81a16b");
+    g.rect(133, 44, 8, 6, "#81a16b");
     g.rect(110, 32, 3, 3, "#f7eed9");
     g.rect(126, 28, 3, 3, "#f7eed9");
     g.rect(138, 34, 3, 3, "#f7eed9");
@@ -220,15 +225,15 @@
     g.hline(89, 117, 121, C.timberLight);
     g.hline(121, 135, 121, C.timberLight);
 
-    // Snow at the sill and floor-level gift parcels.
-    g.rect(0, 139, WORLD_W, 17, "#d4e9dc");
-    g.hline(0, WORLD_W - 1, 139, C.snow);
+    // Wooden floorboards and parcels waiting for collection.
+    g.rect(0, 139, WORLD_W, 17, "#8c6749");
+    g.hline(0, WORLD_W - 1, 139, "#573e2d");
     for (let x = 3; x < WORLD_W; x += 11) {
-      if (hash2(x, 145, 50) > 0.45) g.rect(x, 143 + (x % 3), 3, 2, C.snow);
+      if (hash2(x, 145, 50) > 0.45) g.rect(x, 143 + (x % 3), 3, 1, "#6f523c");
     }
     drawGift(g, 17, 142, 13, 10, C.red);
     drawGift(g, 33, 144, 10, 8, C.gold);
-    drawPine(g, 134, 127, 26);
+    drawSackOnWorld(g, 134, 128, C.teal, C.ice);
 
     return g.toCanvas();
   }
@@ -245,13 +250,13 @@
       g.vline(left, top + 1, top + 3, C.pineShade);
       if (width > 5) g.set(left + width - 2, top + 1, "#398154");
     }
-    g.hline(center - 2, center + 2, y + height + 1, "#edf8e9");
+
   }
 
   function drawGift(g, x, y, width, height, color) {
     g.rect(x + 1, y + 2, width, height, C.timberDark);
     g.rect(x, y, width, height - 2, color);
-    g.rect(x + Math.floor(width / 2) - 1,y,3,height - 2,C.cream);
+    g.rect(x + Math.floor(width / 2) - 1,y,3,height - 2,C.paper);
     g.rect(x+2,y+3,4,4,C.paper);
   }
 
@@ -271,7 +276,7 @@
     g.rect(7,9,14,10,C.skin);g.rect(7,9,3,9,C.timberDark);g.set(10,12,C.ink);g.set(17,12,C.ink);
     g.rect(12,15,4,1,C.timberDark);
     g.rect(5,19,18,12,C.teal);g.rect(3,21,4,9,C.ice);g.rect(21,21,4,9,C.teal);
-    g.rect(8,30,5,5,C.ink);g.rect(16,30,5,5,C.ink);g.rect(11,21,4,3,C.gold);g.set(12,25,C.cream);return g.toCanvas();
+    g.rect(8,30,5,5,C.ink);g.rect(16,30,5,5,C.ink);g.rect(11,21,4,3,C.gold);g.set(12,25,C.paper);return g.toCanvas();
   }
 
   function makeEnvelope(stampColor) {
@@ -349,11 +354,11 @@
         aria-label="Sort to ${zone.name}. Keyboard shortcut ${index + 1}."
         style="--sack-color:${zone.color};--route-ink:${zone.ink}"
       >
-        <span class="route-code" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${({TT:"M6 24h16v16H6z M26 24h16v16H26z M16 6h16v16H16z M12 30h4 M14 28v4 M32 29l5 6 M37 29l-5 6 M21 13h6",PW:"M24 4 9 25h8L6 37h36L31 25h8z M24 37v8",IB:"M24 4v40 M7 14l34 20 M7 34l34-20 M18 8l6 6 6-6 M18 40l6-6 6 6",SR:"M13 19Q13 12 24 12Q35 12 35 19V29Q35 36 24 36Q13 36 13 29Z M13 19 4 12v24l9-7 M35 19l9-7v24l-9-7 M18 20l12 9 M18 27l12-9",SH:"m24 4 6 13 14 2-10 10 2 15-12-7-12 7 2-15L4 19l14-2z",HH:"M24 27C7 29 4 16 6 8c8 7 18 3 18 19z M24 27C41 29 44 16 42 8c-8 7-18 3-18 19z M24 27v9"})[zone.code]}"/><circle cx="24" cy="39" r="3" fill="currentColor" stroke="none" opacity="${zone.code==="HH"?1:0}"/></svg></span>
+        <span class="route-code" aria-hidden="true"><svg viewBox="0 0 32 32" shape-rendering="crispEdges"><path fill="#172332" d="M4 7h24v3h2v15h-3v2H5v-2H2V10h2z"/><path fill="#f8ead0" d="M5 9h22v15H5z"/><path fill="#c2a47c" d="M5 10h2v2h2v2h2v2h2v2h6v-2h2v-2h2v-2h2v-2h2v2h-2v2h-2v2h-2v2h-2v2h-6v-2h-2v-2H9v-2H7v-2H5z"/><path fill="currentColor" d="M20 11h5v5h-5z"/></svg></span>
         <span class="route-name">${zone.name}</span>
         <span class="route-hint">${zone.code}</span>
       </button>
-    `).join("");
+    `).join("")+Array.from({length:6-routes.length},()=>'<div class="sack-closed" aria-hidden="true"><span></span></div>').join("");
   }
 
   function renderLetter() {
@@ -363,13 +368,13 @@
     ui.postmark.style.color = state.letter.zone.color;
     ui.postmark.style.borderColor = state.letter.zone.color;
     ui.destination.textContent = state.letter.zone.name;
-    ui.recipient.textContent = `ATTN: ${state.letter.recipient}`;
-    ui.address.textContent = state.letter.address.replace(/NORTH POLE/gi,'ELFINGTON').replace(/MISTLETOE/gi,'MEADOW').replace(/CANDY CANE/gi,'WILLOW').replace(/TINSEL/gi,'MAPLE').replace(/JINGLE/gi,'OAK');
+    ui.recipient.textContent = NORMAL_RECIPIENTS[state.letter.recipient] || state.letter.recipient;
+    ui.address.textContent = displayAddress(state.letter.address);
   }
 
   function renderStats() {
     ui.score.textContent = numberLabel((window.elfArcadeDisplayPoints?.(state.score)??(state.score)));
-    ui.shift.textContent = `SHIFT ${String(state.level).padStart(2, "0")}`;
+    ui.shift.textContent = String(state.level).padStart(2,"0");ui.shift.setAttribute("aria-label","Shift "+state.level);
     ui.combo.textContent = String(state.streak);
     renderStamps();
     renderProgress();
@@ -429,7 +434,7 @@
     deadline=performance.now()+Math.max(0,s.issued_ms+s.duration_ms+350-(Number.isFinite(now)?now:Date.now()));
     ui.timer.style.width='100%';
     if(s.notice){
-      const bad=s.notice.includes('LOST');setFeedback(window.elfArcadePointsActive?.()?s.notice.replace(/\+\s*\d+\s*(?:POINTS?|PTS)?/gi,'').trim():s.notice,bad);if(acknowledged)letterCue(bad);
+      const bad=s.notice.includes('LOST');setFeedback((window.elfArcadePointsActive?.()?s.notice.replace(/\+\s*\d+\s*(?:POINTS?|PTS)?/gi,'').trim():s.notice).replace('WRONG SACK','WRONG CHUTE'),bad);if(acknowledged)letterCue(bad);
     }
     if(result&&result.personal_best!=null)ui.best.textContent=numberLabel(result.personal_best);
   }
