@@ -71,6 +71,10 @@ const pausedLease=await one('select lease_id from elf_arcade_private.run_saves w
 await db.query("update elf_arcade_private.action_state set secret=jsonb_set(secret,'{issued_ms}',to_jsonb((secret->>'issued_ms')::bigint-30000)) where attempt_id=$1",[tid]);
 r=await open(tid,randomUUID());assert.equal(r.status,'finished');assert.equal(r.result.score,0);assert.equal(r.result.tickets_awarded,0);
 assert.equal((await one('select public.elf_arcade_saved_run()')).result.attempt_id,tid);await one('select public.elf_arcade_run_ack($1)',[tid]);
+for(const game of ['christmas-potion-sort','snowball-knockdown','snow-shoveller']){
+ const ledger=await start(A,game),aid=ledger.attempt_id,lease=randomUUID();assert.ok(aid,game);await open(aid,lease);await save(aid,lease,0,randomUUID(),{version:1},true,false);const rr=await one('select public.elf_arcade_resume($1)',[aid]);assert.equal(rr.status,'active',game);assert.equal(rr.game_id,game);assert.equal((await row(aid)).status,'active',game);await open(aid,randomUUID());await abort(A,aid);
+}
+console.log('PASS real SQL all three ledger resumes stay active instead of settling');
 const cookie=await start(A,'north-pole-pizzeria'),cid=cookie.attempt_id,cl=randomUUID();
 await open(cid,cl);await assert.rejects(one('select public.elf_arcade_prepare_cashout($1)',[cid]),/unavailable/);
 await save(cid,cl,0,randomUUID(),{version:1,elapsed_ms:1,orders:[]},true,true);

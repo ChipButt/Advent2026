@@ -179,6 +179,16 @@ begin
  r:=elf_arcade_private.complete_ranked(r,sc,jsonb_build_object('actions',st.seq,'validator',r.validator,'interrupted',true,'terminal','cashout'),ts,coalesce((st.secret->>'correct')::int,0)>=6 and sc>=600);
  return elf_arcade_private.finish_receipt(r);
 end $$;
+-- Old ledger resume meant finish-and-cash-out. Durable opted-in runs
+-- return the same authoritative unit index and never settle on refresh.
+do $durable_ledgers$
+declare src text:=pg_get_functiondef('public.elf_arcade_resume(uuid)'::regprocedure); needle text:='if r.status=''active'' and r.validator in (''potion-sort-endurance-v2'',''potion-sort-endurance-v3'') then';
+begin
+ if position(needle in src)=0 then raise exception 'Syrup resume prerequisite missing';end if;
+ execute replace(src,needle,'if r.status=''active'' and exists(select 1 from elf_arcade_private.run_saves where attempt_id=r.id) then
+ if r.validator in (''potion-sort-endurance-v2'',''potion-sort-endurance-v3'',''potion-sort-endurance-v4'') then return elf_arcade_private.syrup_ack(r,(elf_arcade_private.syrup_state(r.id)->>''next_board'')::int-1);
+ elsif r.validator=''knockdown-endurance-replay-v2'' then return elf_arcade_private.knockdown_ack(r,(elf_arcade_private.knockdown_state(r.id)->>''next_round'')::int-1)||jsonb_build_object(''game_id'',r.game_id,''reward_policy'',elf_arcade_private.reward_descriptor(r),''expires_at'',r.expires_at);end if;end if; '||needle);
+end $durable_ledgers$;
 do $durable_snow$
 declare src text:=pg_get_functiondef('elf_arcade_private.snow_resume(elf_arcade_private.attempts,timestamptz)'::regprocedure); needle text:='insert into elf_arcade_private.snow_district_flags values(r.id,true,ts)';
 begin
