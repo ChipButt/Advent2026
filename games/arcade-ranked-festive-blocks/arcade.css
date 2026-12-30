@@ -1,0 +1,9 @@
+@font-face{font-family:ArcadePixel;src:url("../../assets/elfington/arcade-pixel.woff") format("woff");font-display:swap}
+html,body{background:#101a26;color:#eaf6ff;font-family:ArcadePixel,monospace}
+.app{background:#101a26}
+.gameStage{padding:0 2px 2px!important}
+.playFrame{max-width:100%;border:0!important;border-radius:0!important;box-shadow:none!important}
+.toast{font:8px/1.4 ArcadePixel,monospace!important;background:#132437;color:#ffdc85;border:1px solid #b6945f;letter-spacing:0!important}
+.panel :is(h2,button,span,small,p,strong){font-family:ArcadePixel,monospace!important}
+
+html body .hud{display:none!important}html body .app{grid-template-rows:minmax(0,1fr)}

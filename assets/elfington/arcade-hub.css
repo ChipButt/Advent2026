@@ -1228,3 +1228,4 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
  #arcadeGameDialog[data-ea-game="christmas-potion-sort"] #arcadeControlsGuide .arcade-controls-guide-actions{gap:6px;margin-top:7px}
  #arcadeGameDialog[data-ea-game="christmas-potion-sort"] #arcadeControlsGuide .arcade-controls-guide-actions button{min-height:38px;padding:7px 12px;font-size:12px}
 }
+#arcadeGameDialog[data-ea-game="festive-blocks"] :is(.arcade-game-head,.arcade-game-head *,.arcade-result-card,.arcade-result-card *,#arcadeControlsGuide,#arcadeControlsGuide *){font-family:"Elfington Pixel",monospace!important}

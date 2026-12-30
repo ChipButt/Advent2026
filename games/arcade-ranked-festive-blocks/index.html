@@ -1,5 +1,5 @@
 <!doctype html>
-<html data-ea-season-table="true" lang="en">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
@@ -7,7 +7,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>Block Fit · Elfington Arcade</title>
 <link rel="stylesheet" href="../festive-blocks/style.css?v=festive12-2">
-<link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"><style>body .hud{min-height:48px!important;height:48px!important;grid-template-columns:1fr 42px!important;gap:5px!important;padding:2px 7px!important;background:transparent!important;border:0!important;justify-items:end}.hud .titleStack{display:none!important}#menuButton{grid-column:2;grid-row:1;width:42px;height:42px;background:#255b55!important;border:1px solid #8ca99b!important;border-radius:9px;box-shadow:0 2px 0 #133a35}#menuButton img{width:19px;height:19px}.gameStage{padding-top:0!important}.playFrame{border:0!important;border-radius:14px;overflow:hidden;background:transparent;box-shadow:0 5px 18px #2b201580!important}.app{background-color:#705132!important}.toast{top:8px!important}</style><script src="../shared/arcade-auto-start.js?v=ranked-score-v4"></script></head>
+<link rel="stylesheet" href="arcade.css?v=2"><style>body .hud{min-height:42px!important;height:42px!important;grid-template-columns:1fr 42px!important;gap:5px!important;padding:2px 7px!important;background:transparent!important;border:0!important;justify-items:end}.hud .titleStack{display:none!important}#menuButton{grid-column:2;grid-row:1;width:42px;height:42px;background:#203842!important;border:1px solid #8ca99b!important;border-radius:6px;box-shadow:0 2px 0 #13252e}#menuButton img{width:19px;height:19px}.gameStage{padding-top:0!important}.playFrame{border:0!important;border-radius:14px;overflow:hidden;background:transparent;box-shadow:0 5px 18px #2b201580!important}.app{background:#101a26!important}.toast{top:1px!important;padding:3px 7px!important;line-height:1.1!important}</style><script src="../shared/arcade-music-engine.js?v=3"></script><script src="../shared/arcade-sound.js?v=3"></script><script src="../shared/arcade-auto-start.js?v=ranked-score-v4"></script></head>
 <body data-build="festive-blocks-v2">
 <div class="app">
   <header class="hud">
@@ -29,7 +29,7 @@
 
     <button id="closeSettings" class="roundAsset closeButton backButtonAsset" type="button" aria-label="Close settings"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/cross.png" alt=""></button>
     <header class="panelHeading"><span>BLOCK PUZZLE</span><h2 id="settingsTitle">Settings</h2></header>
-    <div class="statCard"><span>PLACEMENTS LEFT</span><strong id="settingsHighScore">0</strong></div>
+    <div class="statCard"><span>STAGE</span><strong id="settingsHighScore">0</strong></div>
     <button id="soundButton" class="settingButton" type="button"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/audioOn.png" alt=""><span><small>SOUND</small><strong id="soundState">On</strong></span></button>
     <button id="howToButton" class="settingButton" type="button"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/target.png" alt=""><span><small>HELP</small><strong>How to play</strong></span></button>
     <button id="restartButton" class="assetAction dangerAction" type="button"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/return.png" alt=""><span>Restart Game</span></button>
@@ -43,9 +43,9 @@
     <header class="panelHeading"><span>BLOCK PUZZLE</span><h2 id="howToTitle">How to Play</h2></header>
     <div class="howSteps">
       <p><b>1.</b><span>Drag one of the three block pieces onto the 10×10 board.</span></p>
-      <p><b>2.</b><span>Fill a complete row or column to clear it and score bonus points. Colours do not need to match.</span></p>
+      <p><b>2.</b><span>Clear a complete row or column for bonus points. Your first clear earns at least 10 points. Colours do not need to match.</span></p>
       <p><b>3.</b><span>Pieces cannot rotate. When all three are used, a fresh set appears.</span></p>
-      <p><b>4.</b><span>The ranked run ends after 60 placements or when no remaining piece fits.</span></p>
+      <p><b>4.</b><span>Shapes become trickier as you progress. The run ends when no piece can fit.</span></p>
     </div>
     <button id="howToDone" class="assetAction primaryAction" type="button"><span>Got It</span></button>
   </section>
@@ -55,7 +55,7 @@
   <section class="panel festivePanel resultPanel">
 
     <span class="resultKicker">NO MORE MOVES</span>
-    <h2 id="resultTitle">Snowed In!</h2>
+    <h2 id="resultTitle">Game Over</h2>
     <div class="resultStats"><span>SCORE<strong id="resultScore">0</strong></span><span>BEST<strong id="resultBest">0</strong></span></div>
     <p id="resultMessage">No remaining piece will fit on the board.</p>
     <button id="playAgainButton" class="assetAction primaryAction" type="button"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/return.png" alt=""><span>Play Again</span></button>
@@ -72,14 +72,14 @@ const demo=false;
 const tutorial=false;
 let tutorialStep=0;
 const managed=true;
-const official=false;let arcadeReady=false,arcadePending=null,arcadeRetry=false,arcadeSeq=0,arcadeTerminal=false,placements=0;
+const official=false;let arcadeReady=false,arcadePending=null,arcadeRetry=false,arcadeSeq=0,arcadeTerminal=false,placements=0,stage=1,linesCleared=0,legacy=false;
 const viewTop=demo?86:0,viewHeight=demo?519:H;
 const canvas=document.getElementById('gameCanvas');
 if(demo){document.body.classList.add('festive-demo');canvas.height=viewHeight*SCALE;}
 if(official)document.body.classList.add('festive-official');
 const ctx=canvas.getContext('2d');
 ctx.setTransform(SCALE,0,0,SCALE,0,-viewTop*SCALE);
-ctx.imageSmoothingEnabled=true;
+ctx.imageSmoothingEnabled=false; document.fonts.load("12px ArcadePixel").then(()=>draw());
 
 const settingsSheet=document.getElementById('settingsSheet');
 const howToSheet=document.getElementById('howToSheet');
@@ -103,12 +103,12 @@ const ASSET={
 const img={};let assetsReady=false;
 Promise.all(Object.keys(ASSET).map(function(k){return new Promise(function(resolve){const im=new Image();img[k]=im;im.onload=resolve;im.onerror=resolve;im.src=ASSET[k];});})).then(function(){assetsReady=true;draw();});
 
-const BOARD_N=10,CELL=27,GAP=3,STEP=CELL+GAP;
+const BOARD_N=10,CELL=32,GAP=3,STEP=CELL+GAP;
 const BOARD_X=(W-(BOARD_N*CELL+(BOARD_N-1)*GAP))/2;
-const BOARD_Y=105;
+const BOARD_Y=88;
 const BOARD_SIZE=BOARD_N*CELL+(BOARD_N-1)*GAP;
-const TRAY_Y=477;
-const SLOT_X=[14,140,266],SLOT_W=110,SLOT_H=120;
+const TRAY_Y=474;
+const SLOT_X=[12,137,262],SLOT_W=116,SLOT_H=151;
 const COLORS=['red','green','yellow','blue'];
 
 const SHAPES=[
@@ -131,7 +131,7 @@ let active=null,hover=null,pointer={x:0,y:0},particles=[],clearFlash=[],lastTime
 const snow=Array.from({length:36},function(_,i){return{x:(i*47)%W,y:(i*83)%H,r:1+(i%3)*.45,s:7+(i%5)*2,phase:i*.7};});
 
 function emptyBoard(){return Array.from({length:BOARD_N},function(){return Array(BOARD_N).fill(null);});}
-function readHigh(){return 60;if(tutorial)return 0;try{return Math.max(0,Number(localStorage.getItem('gamebox-festive-blocks-high'))||0);}catch(_){return 0;}}
+function readHigh(){return 1;if(tutorial)return 0;try{return Math.max(0,Number(localStorage.getItem('gamebox-festive-blocks-high'))||0);}catch(_){return 0;}}
 function saveHigh(){}
 function clamp(v,a,b){return Math.max(a,Math.min(b,v));}
 function bounds(cells){
@@ -177,14 +177,14 @@ function clearCompleted(){
  cols.forEach(function(c){for(let r=0;r<BOARD_N;r++)cells.add(r+','+c);});
  clearFlash=[...cells].map(function(k){const p=k.split(',');return{r:+p[0],c:+p[1],life:.28};});
  cells.forEach(function(k){const p=k.split(','),r=+p[0],c=+p[1];spawnBurst(BOARD_X+c*STEP+CELL/2,BOARD_Y+r*STEP+CELL/2,board[r][c]);board[r][c]=null;});
- const lines=rows.length+cols.length;score+=lines*120+(lines>1?(lines-1)*80:0);
+ const lines=rows.length+cols.length;score+=lines*(legacy?120:300)+(lines>1?(lines-1)*80:0)+(!legacy&&linesCleared===0?600:0);linesCleared+=lines;
  showToast(lines>1?lines+' LINES!':'LINE CLEAR!');tone(lines>1?760:620,.13,'triangle',.04,lines>1?1120:860);
 }
 function finishGame(){gameOver=true;arcadeTerminal=true;showToast('RANKED RUN COMPLETE');}
 function showToast(text){clearTimeout(toastTimer);toastEl.textContent=text;toastEl.classList.add('show');toastTimer=setTimeout(function(){toastEl.classList.remove('show');},900);}
 function spawnBurst(x,y,color){for(let i=0;i<7;i++){const a=Math.random()*Math.PI*2,s=30+Math.random()*65;particles.push({x:x,y:y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,life:.45+Math.random()*.25,max:.7,color:color});}if(particles.length>150)particles.splice(0,particles.length-150);}
-function ensureAudio(){if(!sound)return null;try{window.AudioContext=window.AudioContext||window.webkitAudioContext;if(!window._festiveAudio)window._festiveAudio=new AudioContext();if(window._festiveAudio.state==='suspended')window._festiveAudio.resume();return window._festiveAudio;}catch(_){return null;}}
-function tone(freq,dur,type,vol,endFreq){if(!sound)return;const ac=ensureAudio();if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(freq,ac.currentTime);if(endFreq)o.frequency.exponentialRampToValueAtTime(endFreq,ac.currentTime+dur);g.gain.setValueAtTime(vol||.02,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur);}catch(_){}}
+function ensureAudio(){if(!(window.ElfArcadeSound?.enabled("sfx")??sound))return null;try{window.AudioContext=window.AudioContext||window.webkitAudioContext;if(!window._festiveAudio)window._festiveAudio=new AudioContext();if(window._festiveAudio.state==='suspended')window._festiveAudio.resume();return window._festiveAudio;}catch(_){return null;}}
+function tone(freq,dur,type,vol,endFreq){if(!(window.ElfArcadeSound?.enabled("sfx")??sound))return;const ac=ensureAudio();if(!ac)return;try{const o=ac.createOscillator(),g=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(freq,ac.currentTime);if(endFreq)o.frequency.exponentialRampToValueAtTime(endFreq,ac.currentTime+dur);g.gain.setValueAtTime(vol||.02,ac.currentTime);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+dur);o.connect(g);g.connect(ac.destination);o.start();o.stop(ac.currentTime+dur);}catch(_){}}
 
 function roundRect(c,x,y,w,h,r){c.beginPath();c.roundRect(x,y,w,h,r);}
 function drawImage(key,x,y,w,h,alpha){
@@ -193,34 +193,42 @@ function drawImage(key,x,y,w,h,alpha){
 }
 // Static, cached Christmas workshop scene. Gameplay remains on top.
 const backdrop=document.createElement('canvas');backdrop.width=W*SCALE;backdrop.height=H*SCALE;
+function pxText(txt,x,y,size=9,color='#e4edf2'){
+ ctx.font=size+'px ArcadePixel, monospace';ctx.fillStyle=color;ctx.textAlign='center';ctx.fillText(txt,x,y);
+}
 function buildBackdrop(){
  const c=backdrop.getContext('2d');c.scale(SCALE,SCALE);
- const wood=c.createLinearGradient(0,0,W,H);wood.addColorStop(0,'#ba9768');wood.addColorStop(.5,'#89633e');wood.addColorStop(1,'#67482b');c.fillStyle=wood;c.fillRect(0,0,W,H);
- for(let x=0;x<W;x+=49){c.fillStyle='rgba(56,35,15,.18)';c.fillRect(x,0,1,H);c.fillStyle='rgba(255,235,190,.13)';c.fillRect(x+1,0,1,H);}
- const felt=c.createLinearGradient(0,18,0,H);felt.addColorStop(0,'#386d66');felt.addColorStop(1,'#184b49');
- c.fillStyle=felt;roundRect(c,10,9,W-20,H-18,18);c.fill();c.strokeStyle='#d1b07c';c.lineWidth=2;roundRect(c,10,9,W-20,H-18,18);c.stroke();
- c.strokeStyle='rgba(230,244,225,.13)';c.lineWidth=1;roundRect(c,15,14,W-30,H-28,13);c.stroke();
+ c.fillStyle='#15212c';c.fillRect(0,0,W,H);
+ c.fillStyle='#202f40';c.fillRect(6,6,W-12,H-12);
+ c.fillStyle='#0d1620';c.fillRect(12,12,W-24,449);
+ c.fillStyle='#30465a';c.fillRect(12,12,W-24,2);
+ c.fillStyle='#738898';c.fillRect(12,12,2,447);
+ c.fillStyle='#080e16';c.fillRect(W-14,12,2,449);
+ // Fixed perforated cabinet deck, separate from the game field.
+ c.fillStyle='#0b121b';c.fillRect(6,464,W-12,180);
+ c.fillStyle='#c79b50';c.fillRect(6,462,W-12,3);
+ c.fillStyle='#3d5066';c.fillRect(7,465,W-14,2);
+ c.fillStyle='#37485e';for(let y=471;y<644;y+=7)for(let x=12;x<W-12;x+=7)c.fillRect(x,y,1,1);
+ c.fillStyle='#586d85';c.fillRect(10,641,W-20,1);
+ for(let x of [9,W-12])for(let y of [9,452,469,637]){c.fillStyle='#91a1aa';c.fillRect(x,y,4,4);c.fillStyle='#15212c';c.fillRect(x+1,y+1,2,2)}
 }
 buildBackdrop();
 function drawSky(){ctx.drawImage(backdrop,0,0,W,H);}
-function drawSnow(now){
- ctx.fillStyle='#fff';snow.forEach(function(s){const y=(s.y+(now*.001*s.s))%H;ctx.globalAlpha=.34+.22*Math.sin(now*.0015+s.phase);ctx.beginPath();ctx.arc(s.x,y,s.r,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;
-}
 function drawScore(){
- ctx.save();
- ctx.shadowBlur=0;
- ctx.fillStyle='#e6eee4';ctx.font='700 12px system-ui, sans-serif';ctx.textAlign='center';ctx.fillText('SCORE',93,34);ctx.fillText('PLACEMENTS LEFT',297,34);
- ctx.fillStyle='#fff';ctx.font='800 27px system-ui, sans-serif';ctx.fillText(String((window.elfArcadeDisplayPoints?.(score)??(score))),93,58);ctx.fillStyle='#ffd86a';ctx.fillText(String(60-placements),297,58);
- ctx.restore();
+ pxText('SCORE',95,34,10,'#a7bed0');pxText(String(window.elfArcadeDisplayPoints?.(score)??score),95,64,21,'#fff5c7');
+ pxText(legacy?'MOVES LEFT':'STAGE',246,34,10,'#a7bed0');pxText(String(legacy?60-placements:stage),246,64,21,'#ffcd6a');
+ pxText('LINES',334,34,8,'#a7bed0');pxText(String(linesCleared),334,62,16,'#94dbf2');
 }
 function drawBoard(){
  ctx.save();
- ctx.shadowColor='rgba(24,68,92,.25)';ctx.shadowBlur=12;ctx.fillStyle='rgba(236,250,255,.90)';roundRect(ctx,BOARD_X-13,BOARD_Y-13,BOARD_SIZE+26,BOARD_SIZE+26,20);ctx.fill();ctx.shadowBlur=0;
- ctx.strokeStyle='rgba(77,149,180,.38)';ctx.lineWidth=2;roundRect(ctx,BOARD_X-13,BOARD_Y-13,BOARD_SIZE+26,BOARD_SIZE+26,20);ctx.stroke();
+ ctx.fillStyle='#060b13';ctx.fillRect(BOARD_X-5,BOARD_Y-5,BOARD_SIZE+10,BOARD_SIZE+10);
+ ctx.fillStyle='#47627a';ctx.fillRect(BOARD_X-5,BOARD_Y-5,BOARD_SIZE+10,2);ctx.fillRect(BOARD_X-5,BOARD_Y-5,2,BOARD_SIZE+10);
+ ctx.fillStyle='#101e2c';ctx.fillRect(BOARD_X+BOARD_SIZE+3,BOARD_Y-3,2,BOARD_SIZE+8);
  for(let r=0;r<BOARD_N;r++)for(let c=0;c<BOARD_N;c++){
   const x=BOARD_X+c*STEP,y=BOARD_Y+r*STEP;
-  ctx.fillStyle='rgba(88,171,206,.16)';roundRect(ctx,x,y,CELL,CELL,6);ctx.fill();
-  ctx.strokeStyle='rgba(74,149,182,.14)';ctx.lineWidth=1;ctx.stroke();
+  ctx.fillStyle=(r+c)%2?'#1e2d3c':'#223347';ctx.fillRect(x,y,CELL,CELL);
+  ctx.fillStyle='#192433';ctx.fillRect(x,y,CELL,1);ctx.fillRect(x,y,1,CELL);
+  ctx.fillStyle='#314256';ctx.fillRect(x+CELL-1,y,1,CELL);ctx.fillRect(x,y+CELL-1,CELL,1);
   if(board[r][c])drawBlock(board[r][c],x,y,CELL,1);
  }
  if(hover&&active){
@@ -232,37 +240,53 @@ function drawBoard(){
    else{ctx.fillStyle='rgba(218,55,66,.34)';roundRect(ctx,x,y,CELL,CELL,6);ctx.fill();}
   });
  }
+ // Only the rendering is provisional. The board, score and next tray remain server-authoritative.
+ const pending=arcadePending?.action,pendingPiece=pending&&tray[pending.slot];
+ if(pendingPiece&&canPlace(pendingPiece,pending.row,pending.col))pendingPiece.cells.forEach(([dx,dy])=>drawBlock(pendingPiece.color,BOARD_X+(pending.col+dx)*STEP,BOARD_Y+(pending.row+dy)*STEP,CELL));
  if(tutorial&&tutorialStep<2){ctx.save();ctx.strokeStyle='#d49b18';ctx.lineWidth=3;ctx.setLineDash([5,4]);const col=tutorialStep===0?0:7;for(let i=0;i<3;i++){const r=tutorialStep===0?0:i,c=tutorialStep===0?i:col;roundRect(ctx,BOARD_X+c*STEP+1,BOARD_Y+r*STEP+1,CELL-2,CELL-2,5);ctx.stroke();}ctx.restore();}
  clearFlash.forEach(function(f){ctx.fillStyle='rgba(255,255,255,'+(f.life/.28*.8)+')';roundRect(ctx,BOARD_X+f.c*STEP,BOARD_Y+f.r*STEP,CELL,CELL,6);ctx.fill();});
  ctx.restore();
 }
-function drawBlock(color,x,y,size,alpha){
- if(drawImage(color,x,y,size,size,alpha))return;
- const fall={red:'#e54b52',green:'#55b66c',yellow:'#f1c538',blue:'#48a9d5'};
- ctx.save();ctx.globalAlpha=alpha===undefined?1:alpha;const col=fall[color]||'#fff';ctx.fillStyle=col;roundRect(ctx,x,y,size,size,5);ctx.fill();ctx.strokeStyle='#ffffff55';ctx.lineWidth=1.4;roundRect(ctx,x+1,y+1,size-2,size-2,4);ctx.stroke();ctx.restore();
+const blockPalette={
+ red:['#521b39','#a83b57','#e85a67','#fc8790','#ffbec0'],
+ green:['#173d42','#287869','#42b995','#89dfae','#c4f1b9'],
+ yellow:['#543317','#b27c27','#e7b842','#ffdc73','#fff1b0'],
+ blue:['#1d3159','#355ca4','#519fda','#8ad7f5','#c3f3ff']
+};
+function drawBlock(color,x,y,size,alpha=1){
+ const [edge,shade,body,bright,light]=blockPalette[color]||blockPalette.blue;
+ const p=Math.max(1,Math.round(size/13));x=Math.round(x);y=Math.round(y);const z=Math.round(size);
+ ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle=edge;ctx.fillRect(x+p,y,z-2*p,z);ctx.fillRect(x,y+p,z,z-2*p);
+ ctx.fillStyle=shade;ctx.fillRect(x+p,y+p,z-2*p,z-2*p);
+ ctx.fillStyle=body;ctx.fillRect(x+2*p,y+2*p,z-4*p,z-5*p);
+ ctx.fillStyle=bright;ctx.fillRect(x+2*p,y+p,z-4*p,p);ctx.fillRect(x+p,y+2*p,p,z-5*p);
+ ctx.fillStyle=light;ctx.fillRect(x+2*p,y+2*p,3*p,p);ctx.fillRect(x+2*p,y+3*p,p,2*p);
+ ctx.fillStyle=edge;ctx.fillRect(x+2*p,y+z-2*p,z-4*p,p);ctx.fillRect(x+z-2*p,y+2*p,p,z-3*p);
+ ctx.fillStyle=shade;ctx.fillRect(x+z-4*p,y+z-4*p,2*p,p);
+ ctx.restore();
 }
-function drawDivider(){const y=445;ctx.save();ctx.fillStyle='#9cb8b3';roundRect(ctx,34,y,322,4,2);ctx.fill();ctx.restore();}
-
+function drawDivider(){pxText('DRAG TO PLACE',W/2,449,10,'#a5bdce');}
 function trayPiecePosition(index,piece){
- const b=bounds(piece.cells),preview=20,g=3,w=b.w*preview+(b.w-1)*g,h=b.h*preview+(b.h-1)*g;
- return{x:SLOT_X[index]+(SLOT_W-w)/2,y:TRAY_Y+46+(55-h)/2,size:preview,gap:g};
+ const b=bounds(piece.cells),preview=Math.min(25,Math.floor(98/Math.max(b.w,b.h))-2),g=2,w=b.w*preview+(b.w-1)*g,h=b.h*preview+(b.h-1)*g;
+ return {x:SLOT_X[index]+(SLOT_W-w)/2,y:TRAY_Y+13+(119-h)/2,size:preview,gap:g};
 }
 function drawTray(){
- ctx.textAlign='center';ctx.font='700 11px system-ui, sans-serif';ctx.fillStyle='#f1eee2';ctx.fillText('DRAG A PIECE INTO THE BOARD',W/2,471);
- tray.forEach(function(piece,i){
-  const x=SLOT_X[i],y=TRAY_Y+9;
-  ctx.fillStyle=piece.used?'rgba(232,221,193,.25)':'#e6ddc5';roundRect(ctx,x,y,SLOT_W,SLOT_H-12,16);ctx.fill();
-  ctx.strokeStyle=piece.used?'rgba(80,130,150,.12)':'#bca67d';ctx.lineWidth=2;ctx.stroke();
-  if(tutorial&&i===tutorialStep){ctx.strokeStyle='#e8af36';ctx.lineWidth=4;roundRect(ctx,x,y,SLOT_W,SLOT_H-12,16);ctx.stroke();}
-  if(piece.used)return;
-  if(active&&active.index===i)return;
-  const pos=trayPiecePosition(i,piece);
-  piece.cells.forEach(function(p){drawBlock(piece.color,pos.x+p[0]*(pos.size+pos.gap),pos.y+p[1]*(pos.size+pos.gap),pos.size,1);});
+ tray.forEach((piece,i)=>{
+  const x=SLOT_X[i],y=TRAY_Y+3,h=SLOT_H-13;
+  ctx.fillStyle='#050c14';ctx.fillRect(x,y,SLOT_W,h);ctx.fillStyle='#596b7c';ctx.fillRect(x+1,y+1,SLOT_W-2,2);ctx.fillRect(x+1,y+1,2,h-2);
+  ctx.fillStyle='#26374b';ctx.fillRect(x+4,y+4,SLOT_W-8,h-8);
+  ctx.fillStyle='#192737';ctx.fillRect(x+8,y+8,SLOT_W-16,h-23);
+  const isPending=arcadePending?.action.slot===i;
+  const status=piece.used?'#3a5264':active?.index===i||isPending?'#ffcf72':'#88c9e6';
+  ctx.fillStyle=status;ctx.fillRect(x+SLOT_W/2-9,y+h-8,18,2);
+  if(piece.used||active?.index===i||isPending)return;
+  const q=trayPiecePosition(i,piece);piece.cells.forEach(([px,py])=>drawBlock(piece.color,q.x+px*(q.size+q.gap),q.y+py*(q.size+q.gap),q.size));
  });
- if(active){
-  const piece=tray[active.index],b=bounds(piece.cells),size=24,g=3,w=b.w*size+(b.w-1)*g,h=b.h*size+(b.h-1)*g;
-  const x=pointer.x-w/2,y=pointer.y-66-h/2;
-  ctx.save();ctx.shadowColor='rgba(0,0,0,.24)';ctx.shadowBlur=12;piece.cells.forEach(function(p){drawBlock(piece.color,x+p[0]*(size+g),y+p[1]*(size+g),size,1);});ctx.restore();
+ // The board ghost always occupies the exact final cell positions. Outside the
+ // board the lifted piece is drawn in matching scale, not an offset duplicate.
+ if(active&&(!hover||hover.row<0||hover.col<0||hover.row>=10||hover.col>=10)){
+ const p=tray[active.index],b=bounds(p.cells),size=CELL,w=b.w*STEP-GAP,h=b.h*STEP-GAP;
+ const x=pointer.x-w/2,y=pointer.y-66-h/2;p.cells.forEach(([px,py])=>drawBlock(p.color,x+px*STEP,y+py*STEP,size,.9));
  }
 }
 function drawParticles(){
@@ -305,29 +329,31 @@ function update(dt,now){
  clearFlash=clearFlash.filter(function(f){f.life-=dt;return f.life>0;});
  draw(now);
 }
-function loop(now){if(!document.hidden&&(active||particles.length||clearFlash.length||now-lastTime>120)){const dt=Math.min(.12,(now-lastTime)/1000);lastTime=now;update(dt,now);}requestAnimationFrame(loop);}
+function loop(now){window.ElfArcadeSound?.musicUpdate({active:arcadeReady&&!arcadeTerminal,threat:(stage-1)/5});if(!document.hidden&&(active||particles.length||clearFlash.length||now-lastTime>120)){const dt=Math.min(.12,(now-lastTime)/1000);lastTime=now;update(dt,now);}requestAnimationFrame(loop);}
 
 document.getElementById('menuButton').addEventListener('click',function(){settingsHighScore.textContent=String(high);settingsSheet.classList.add('show');});
 document.getElementById('closeSettings').addEventListener('click',function(){settingsSheet.classList.remove('show');});
-document.getElementById('soundButton').addEventListener('click',function(){sound=!sound;soundState.textContent=sound?'On':'Off';if(sound)tone(520,.06,'sine',.025,700);});
+document.getElementById('soundButton').addEventListener('click',function(){sound=!(window.ElfArcadeSound?.enabled("sfx")??sound);window.ElfArcadeSound?.set("sfx",sound);soundState.textContent=sound?'On':'Off';if(sound)tone(520,.06,'sine',.025,700);});
 document.getElementById('howToButton').addEventListener('click',function(){settingsSheet.classList.remove('show');howToSheet.classList.add('show');});
 document.getElementById('closeHowTo').addEventListener('click',function(){howToSheet.classList.remove('show');});
 document.getElementById('howToDone').addEventListener('click',function(){howToSheet.classList.remove('show');});
 document.getElementById('restartButton').disabled=true;
 document.getElementById('playAgainButton').disabled=true;
 
-board=emptyBoard();tray=[];settingsHighScore.textContent='60';
+board=emptyBoard();tray=[];settingsHighScore.textContent='1';
 const retryBtn=document.getElementById('arcadeRetry');retryBtn.onclick=()=>{if(arcadePending&&arcadeRetry){arcadeRetry=false;retryBtn.hidden=true;window.parent.postMessage({type:'elf-arcade-action',...arcadePending},'*');}};
-function applyArcade(m){if(!m?.state||!Number.isInteger(m.seq)||m.seq<arcadeSeq)return;const n=m.state;if(!Array.isArray(n.board)||n.board.length!==10||!Array.isArray(n.tray)||n.tray.length!==3||!Number.isInteger(n.score)||!Number.isInteger(n.placements))return;arcadeSeq=m.seq;
- if(arcadeReady&&n.score>score){for(let r=0;r<10;r++)for(let c=0;c<10;c++)if(board[r][c]&&!n.board[r][c]){spawnBurst(BOARD_X+c*STEP+CELL/2,BOARD_Y+r*STEP+CELL/2,board[r][c]);clearFlash.push({r,c,life:.28});}tone(440,.045,'sine',.025,620);}
- board=n.board;tray=n.tray;score=n.score;placements=n.placements;high=60-placements;settingsHighScore.textContent=String(high);arcadeReady=true;active=null;hover=null;
- arcadeTerminal=n.phase==='done'||['finished','expired','lost','abandoned','invalid'].includes(m.status);if(arcadeTerminal)finishGame();else if(n.notice)showToast(n.notice.toUpperCase());else toastEl.classList.remove('show');draw();blockCheckpoint();
+function applyArcade(m,checkpoint=null,committedAction=null){if(!m?.state||!Number.isInteger(m.seq)||m.seq<arcadeSeq)return;const n=m.state;if(!Array.isArray(n.board)||n.board.length!==10||!Array.isArray(n.tray)||n.tray.length!==3||!Number.isInteger(n.score)||!Number.isInteger(n.placements))return;arcadeSeq=m.seq;
+ if(arcadeReady&&n.score>score){const placed=committedAction&&tray[committedAction.slot],clearedColors=new Map();if(placed)for(const [dx,dy] of placed.cells)clearedColors.set((committedAction.row+dy)*10+committedAction.col+dx,placed.color);for(let r=0;r<10;r++)for(let c=0;c<10;c++){const color=board[r][c]||clearedColors.get(r*10+c);if(color&&!n.board[r][c]){spawnBurst(BOARD_X+c*STEP+CELL/2,BOARD_Y+r*STEP+CELL/2,color);clearFlash.push({r,c,life:.28});}}tone(440,.045,'sine',.025,620);}
+ board=n.board;tray=n.tray;score=n.score;placements=n.placements;legacy=n.version!==2&&n.rules!=="block-fit-endurance-v2";stage=n.stage||1;linesCleared=n.lines||0;high=legacy?60-placements:stage;settingsHighScore.textContent=String(high);arcadeReady=true;active=null;hover=null;
+ arcadeTerminal=n.phase==='done'||['finished','expired','lost','abandoned','invalid'].includes(m.status);if(arcadeTerminal)finishGame();else if(n.notice)showToast(n.notice.toUpperCase());else toastEl.classList.remove('show');
+ const a=checkpoint?.pending?.action;if(!arcadeTerminal&&checkpoint?.version===1&&checkpoint.seq===arcadeSeq&&a?.type==='place'&&Number.isInteger(a.slot)&&Number.isInteger(a.row)&&Number.isInteger(a.col)&&canPlace(tray[a.slot],a.row,a.col)&&typeof checkpoint.pending.requestKey==='string'){arcadePending=checkpoint.pending;arcadeRetry=true;retryBtn.hidden=false;}
+ draw();blockCheckpoint();
 }
 window.addEventListener('message',e=>{if(e.source!==window.parent)return;const m=e.data;
- if(m?.type==='elf-arcade-init'&&!arcadeReady&&m.game==='festive-blocks'){const n=m.state||m.challenge;applyArcade({state:n,seq:m.seq||0,status:'active'});const cp=m.checkpoint,a=cp?.pending?.action;if(cp?.version===1&&cp.seq===arcadeSeq&&a?.type==='place'&&Number.isInteger(a.slot)&&Number.isInteger(a.row)&&Number.isInteger(a.col)&&canPlace(tray[a.slot],a.row,a.col)&&typeof cp.pending.requestKey==='string'){arcadePending=cp.pending;arcadeRetry=true;retryBtn.hidden=false;blockCheckpoint();}}
+ if(m?.type==='elf-arcade-init'&&!arcadeReady&&m.game==='festive-blocks'){const n=m.state||m.challenge;applyArcade({state:n,seq:m.seq||0,status:'active'},m.checkpoint);}
  else if(m?.type==='elf-arcade-checkpoint-flush'){blockCheckpoint();parent.postMessage({type:'elf-arcade-checkpoint-ack',game:'festive-blocks',token:m.token},'*')}
- else if(m?.type==='elf-arcade-state'&&arcadePending&&m.requestKey===arcadePending.requestKey){arcadePending=null;arcadeRetry=false;retryBtn.hidden=true;applyArcade(m.receipt);}
- else if(m?.type==='elf-arcade-action-error'&&arcadePending&&m.requestKey===arcadePending.requestKey){arcadeRetry=m.retryable===true;retryBtn.hidden=!arcadeRetry;if(!arcadeRetry)arcadePending=null;showToast(m.message||'Placement could not be saved');draw();}
+ else if(m?.type==='elf-arcade-state'&&arcadePending&&m.requestKey===arcadePending.requestKey){const action=arcadePending.action;arcadePending=null;arcadeRetry=false;retryBtn.hidden=true;applyArcade(m.receipt,null,action);}
+ else if(m?.type==='elf-arcade-action-error'&&arcadePending&&m.requestKey===arcadePending.requestKey){arcadeRetry=m.retryable===true;retryBtn.hidden=!arcadeRetry;if(!arcadeRetry)arcadePending=null;showToast(m.message||'Placement could not be saved');draw();blockCheckpoint();}
 });window.parent.postMessage({type:'elf-arcade-ready'},'*');
 if(tutorial){sound=false;document.body.classList.add('festive-tutorial');document.querySelector('.hud').hidden=true;document.querySelector('.hud').style.display='none';tray=[{cells:[[0,0],[1,0],[2,0]],color:'red',used:false},{cells:[[0,0],[0,1],[0,2]],color:'blue',used:false},{cells:[[0,0]],color:'green',used:false}];for(let c=3;c<BOARD_N;c++)board[0][c]=COLORS[(c-3)%COLORS.length];for(let r=3;r<BOARD_N;r++)board[r][7]=COLORS[(r-2)%COLORS.length];}
 requestAnimationFrame(loop);
