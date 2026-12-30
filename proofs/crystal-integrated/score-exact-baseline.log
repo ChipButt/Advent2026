@@ -1,0 +1,9 @@
+PASS old completed v1/v2 rows + receipts unchanged; old active v1/v2 settled pinned; new ladder excludes prior scale
+PASS new terminal and repeated receipt {"score":40,"tickets":4,"version":{"mode":"score","rules":"endurance-v2","summary":"1 Ticket per 10 points.","version":"score-v4","benchmark":null,"score_step":10,"ranked_week":"2026-12-28","points_basis":"native","points_scale":null,"ranked_policy":"matched-week-v1","raw_score_step":5000,"points_description":null},"oldScore":20,"oldTickets":2}
+PASS real Edge/SQL timed-prefix cashout and receipt {"seconds":30,"raw":6708,"crystals":7,"points":13,"tickets":1}
+PASS real Edge/SQL timed-prefix cashout and receipt {"seconds":60,"raw":16167,"crystals":16,"points":32,"tickets":3}
+PASS real Edge/SQL timed-prefix cashout and receipt {"seconds":120,"raw":42927,"crystals":50,"points":85,"tickets":8}
+PASS idle cashout no payout
+CALIBRATION {"reactionMs":250,"seconds":160.2,"raw":67114,"crystals":82,"tickets":13,"perMinute":4.868913857677903}
+CALIBRATION {"reactionMs":500,"seconds":177.45,"raw":66962,"crystals":82,"tickets":13,"perMinute":4.395604395604396}
+CALIBRATION {"reactionMs":1000,"seconds":211.95,"raw":66657,"crystals":82,"tickets":13,"perMinute":3.6801132342533616}

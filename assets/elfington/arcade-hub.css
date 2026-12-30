@@ -1194,3 +1194,6 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 #arcadeGameDialog[data-ea-game=snowball-knockdown] .arcade-result-card small{color:#f6ca87!important}
 #arcadeGameDialog[data-ea-game=snowball-knockdown] .arcade-result-score{background:none!important;box-shadow:none!important;color:#fff2c6!important;font-size:clamp(42px,12vw,58px)!important;text-shadow:3px 3px #a65352,5px 5px #2c1e31!important}
 #arcadeGameDialog[data-ea-game=snowball-knockdown] .arcade-result-card .arcade-reward-line{background:none!important;border:0!important}
+
+/* Crystal Burst only: arcade bitmap text on verified result and paused help. */
+#arcadeGameDialog[data-ea-game=gift-bubble-shooter] :is(.arcade-result-card,.arcade-result-card *,#arcadeControlsGuide,#arcadeControlsGuide *){font-family:"Elfington Pixel",ui-monospace,monospace!important;font-weight:400!important}

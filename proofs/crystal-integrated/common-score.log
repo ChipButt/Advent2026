@@ -1,0 +1,46 @@
+REPLAY {"g":"christmas-dash","rawScore":18774,"score":75,"seconds":120,"tickets":7,"status":"finished","ticketsPerMinute":3.5}
+REPLAY {"g":"north-pole-pizzeria","rawScore":200,"score":10,"seconds":180,"tickets":1,"status":"finished","ticketsPerMinute":0.33}
+REPLAY {"g":"chimney-drop-in","rawScore":11534,"score":38,"seconds":44.17,"tickets":3,"status":"finished","ticketsPerMinute":4.08}
+REPLAY {"g":"present-stack","rawScore":1684,"score":6,"seconds":36.82,"tickets":0,"status":"finished","ticketsPerMinute":0}
+REPLAY {"g":"santas-sorting-shift","rawScore":85117,"score":70,"seconds":120,"tickets":7,"status":"finished","ticketsPerMinute":3.5}
+REPLAY {"g":"snowball-knockdown","rawScore":400,"score":1,"seconds":2.9,"tickets":0,"status":"finished","ticketsPerMinute":0}
+REPLAY {"g":"gift-bubble-shooter","rawScore":10039,"score":10,"seconds":8.75,"tickets":1,"status":"finished","ticketsPerMinute":6}
+REPLAY {"g":"block-breaker","rawScore":23000,"score":383,"seconds":145.4,"tickets":38,"status":"finished","ticketsPerMinute":15.68}
+REPLAY {"g":"santa-invaders","rawScore":860,"score":24,"seconds":72.52,"tickets":2,"status":"finished","ticketsPerMinute":1.65}
+REPLAY {"g":"snow-shoveller","rawScore":400,"score":null,"seconds":6,"tickets":0,"status":"abandoned","ticketsPerMinute":0}
+REPLAY {"g":"snowy-crossing","rawScore":52,"score":6,"seconds":5.72,"tickets":0,"status":"finished","ticketsPerMinute":0}
+REPLAY {"g":"tiny-ski-run","rawScore":916,"score":36,"seconds":44.08,"tickets":3,"status":"finished","ticketsPerMinute":4.08}
+REPLAY {"g":"christmas-village-hunt","rawScore":267,"score":null,"seconds":3.36,"tickets":0,"status":"abandoned","ticketsPerMinute":0}
+REPLAY {"g":"snowy-sweets","rawScore":9685,"score":10,"seconds":6,"tickets":1,"status":"finished","ticketsPerMinute":6}
+REPLAY {"g":"workshop-watch","rawScore":119,"score":null,"seconds":10,"tickets":0,"status":"abandoned","ticketsPerMinute":0}
+All 28 common score descriptors, 280,028 payout equivalence cases, 19,000 segmentation cases, and 134→13/9→0/10→1 passed
+Normalized actual Mahjong/Jigsaw scores 16 16 1 25 25 2
+PUZZLE star-battle 14 14 1
+PUZZLE christmas-potion-sort 13 13 1
+PUZZLE ice-links 21 21 2
+PUZZLE santas-arrow-escape 14 14 1
+PUZZLE shift-in-maze 16 16 1
+WORD real 4 scored plays / 6 passes, long idle passes paid no extra 3 0 0
+ACTION word-salad 14 14 1
+ACTION fourfold 15 15 1
+ACTION fleet-battle 16 16 1
+ACTION word-tiles 22 22 2
+ACTION word-tiles 18 18 1
+ACTION word-tiles 15 15 1
+ACTION word-tiles 10 10 1
+ACTION word-tiles 8 8 0
+ACTION word-tiles 9 9 0
+LETTER actual 6 correct / 3 timeout, idempotence and no idle payout 2 0 0
+ACTION santa-letter-sort 16 16 1
+BLOCKS final authoritative legal placement / idle cap 3 0
+IDLE christmas-dash 2359 0
+IDLE chimney-drop-in 4577 0
+IDLE present-stack 5100 0
+IDLE tiny-ski-run 59 0
+EARNED PROGRESS snow-shoveller 1608 1
+EARNED PROGRESS christmas-village-hunt 417 0
+EARNED PROGRESS workshop-watch 327 1
+24 actual Stack sustained-vs-early terminal receipts passed
+PASS all extra real action and clear paths, exact repeated requests, capped idle and abandon.
+Native higher-is-better and timed lower-is-better raw tie-break and exact ties verified
+PASS full baseline, legacy preservation, 28 common-score catalogs/leaderboards, verified Edge to SQL replay receipts, no live access.

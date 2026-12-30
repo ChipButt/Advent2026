@@ -8,18 +8,11 @@ const WALL_MIN=40,WALL_MAX=440;
 const launch=new URLSearchParams(typeof location==='undefined'?'':location.search), managed=true, official=true;
 let seedState=1, elapsed=0, completed=0, runScore=0, submitted=false,challenge=null,tick=0,accumulator=0,actions=[],controls='',pendingSwap=0,pendingFire=-1,pendingCount=0,rankedScore=null;
 const MAX_RANKED_TICKS=432000, CONTROL_ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-const endurance=()=>challenge?.version==='bubble-replay-v2';
+const endurance=()=>['bubble-replay-v2','bubble-replay-v3'].includes(challenge?.version);
 const trace=()=>endurance()?{ticks:Math.min(tick,MAX_RANKED_TICKS),controls}:{ticks:tick,actions};
-window.addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='gift-bubble-shooter'||!['bubble-replay-v1','bubble-replay-v2'].includes(c?.version)||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;document.getElementById('startBtn').disabled=false;if(endurance())checkpoint.init(e.data.checkpoint);});
+window.addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='gift-bubble-shooter'||!['bubble-replay-v1','bubble-replay-v2','bubble-replay-v3'].includes(c?.version)||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;document.getElementById('startBtn').disabled=false;if(endurance())checkpoint.init(e.data.checkpoint);});
 function randomGame(){if(!official)return Math.random();seedState=(Math.imul(seedState,1664525)+1013904223)>>>0;return seedState/4294967296;}
 const COLOURS=['#ef5e52','#6bc675','#62adeb','#f0c654','#b48ad9','#f38c50'];
-const ASSET_ROOT='../assets/gamebox/kenney/2d/';
-const GIFT_FILES=['red','green','blue','yellow','purple','orange'].map(c=>'../shared/arcade-all-season/crystal-'+c+'.svg');
-const image = src => { const i=new Image();i.src=src;return i; };
-const gifts=GIFT_FILES.map(image);
-const snowTree=image(ASSET_ROOT+'Background Elements Remastered/treePineSnow.png');
-
-const star=image(ASSET_ROOT+'Rolling Ball Assets/Retina/star.png');
 const store={get(k,d){try{return JSON.parse(localStorage.getItem('gift-bubble-v1-'+k))??d}catch(_){return d}},set(k,v){try{localStorage.setItem('gift-bubble-v1-'+k,JSON.stringify(v))}catch(_){}}};
 const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
 const rand=n=>Math.floor(randomGame()*n);
@@ -240,14 +233,14 @@ function finish(won){
   $('resultEyebrow').textContent='DELIVERY COMPLETE';
   $('resultTitle').textContent='All Crystals Recovered!';
   $('resultStars').textContent=shots<=15?'★★★':shots<=28?'★★☆':'★☆☆';
-  $('resultMessage').textContent='Every crystal made it out of the bubbles.';
+  $('resultMessage').textContent='Every trapped crystal has been freed.';
   $('nextBtn').textContent=level===12?'PLAY LEVEL 12 AGAIN':'NEXT LEVEL';
   playSound(870,.22);
  }else{
   $('resultEyebrow').textContent='DANGER LINE REACHED';
   $('resultTitle').textContent='Snowed Under!';
   $('resultStars').textContent='☆☆☆';
-  $('resultMessage').textContent='The bubbles reached the danger line.';
+  $('resultMessage').textContent='The gems reached the danger line.';
   $('nextBtn').textContent='TRY AGAIN';
   playSound(160,.5,'sawtooth');
  }
@@ -328,60 +321,90 @@ function step(dt){
 function roundedRect(x,y,w,h,r){
  ctx.beginPath();ctx.roundRect(x,y,w,h,r);
 }
-const flakes=Array.from({length:49},(_,i)=>({x:rand(W),y:rand(H),speed:9+rand(22),size:1+Math.random()*2}));
-function paintBack(){
- const g=ctx.createLinearGradient(0,0,0,H);
- g.addColorStop(0,'#18464e');g.addColorStop(.6,'#154347');g.addColorStop(1,'#0d2938');
- ctx.fillStyle=g;ctx.fillRect(0,0,W,H);
- ctx.globalAlpha=.17;
- for(const [x,y,s] of [[15,155,1.2],[390,330,1.1],[80,470,.8]]){
-  if(snowTree.complete&&snowTree.naturalWidth)ctx.drawImage(snowTree,x,y,110*s,170*s);
+const glints=Array.from({length:49},(_,i)=>({x:rand(W),y:rand(H),speed:9+rand(22),size:1+Math.random()*2}));
+/* An original 18px sprite set and a low-resolution chamber backdrop.
+   Rendering only: no positions, timing, collision radii or seeded draw logic. */
+const GEM_PALETTES=[
+ ['#60243e','#b92e4c','#f65b62','#ffaaa0','#fff2d5'],
+ ['#164f49','#249b64','#5de681','#b6f7a0','#ecffd5'],
+ ['#233b76','#326dc4','#65c7fc','#a5e9ff','#effcff'],
+ ['#77502e','#bc8a2a','#ffd255','#ffeb9b','#fff9d8'],
+ ['#4d306d','#8253b4','#bf91f6','#e9c8ff','#fff1ff'],
+ ['#773c37','#c66034','#ff9752','#ffc797','#fff1d6']
+];
+function spriteCanvas(w,h){const c=document.createElement('canvas');c.width=w;c.height=h;return c}
+function makeBubbleSprite(k,crystal=false){
+ const c=spriteCanvas(18,18),p=c.getContext('2d'),pal=GEM_PALETTES[k],f=(x,y,w,h,col)=>{p.fillStyle=col;p.fillRect(x,y,w,h)};
+ for(let y=0;y<18;y++)for(let x=0;x<18;x++){
+  const dx=x-8.5,dy=y-8.5,d=Math.hypot(dx,dy);
+  if(d>8.6)continue;
+  let col=d>7.7?'#10152c':d>6.7?(x+y<17?pal[3]:pal[0]):x+y>21?pal[1]:x+y<11?pal[3]:pal[2];
+  f(x,y,1,1,col);
  }
- ctx.globalAlpha=1;
- const l=ctx.createRadialGradient(230,210,30,240,290,310);
- l.addColorStop(0,'#40817437');l.addColorStop(1,'#0c253100');
- ctx.fillStyle=l;ctx.fillRect(0,0,W,H);
- ctx.fillStyle='#d7edee';
- flakes.forEach(f=>{
-  const y=(f.y+clock*f.speed)%H;
-  ctx.globalAlpha=.12+f.size*.11;ctx.beginPath();ctx.arc(f.x,y,f.size,0,Math.PI*2);ctx.fill();
- });
- ctx.globalAlpha=1;
- // Game boundary and danger line use intentional contrast, not decoration.
- ctx.strokeStyle='#c4ecdf36';ctx.lineWidth=5;
- ctx.beginPath();ctx.moveTo(20,71);ctx.lineTo(20,644);ctx.moveTo(460,71);ctx.lineTo(460,644);ctx.stroke();
- ctx.lineWidth=2;ctx.setLineDash([12,9]);ctx.strokeStyle='#f2d5a2a3';
- ctx.beginPath();ctx.moveTo(25,DANGER);ctx.lineTo(455,DANGER);ctx.stroke();ctx.setLineDash([]);
- ctx.font='400 16px "Elfington Pixel", monospace';ctx.textAlign='center';
- ctx.fillStyle='#f6d6aa';ctx.fillText('DANGER LINE',240,DANGER+18);
- // The rail and bottom play area are framed in the same dark wood palette.
- const rail=ctx.createLinearGradient(0,646,0,H);rail.addColorStop(0,'#28665b');rail.addColorStop(1,'#132f36');
- ctx.fillStyle=rail;roundedRect(13,647,454,108,18);ctx.fill();
- ctx.strokeStyle='#8dc5a36a';ctx.lineWidth=2;ctx.stroke();
- ctx.fillStyle='#0b2739a8';roundedRect(128,650,226,101,45);ctx.fill();
+ f(4,4,3,1,pal[4]);f(3,5,2,2,pal[4]);f(5,5,1,1,pal[3]);f(12,13,2,1,pal[3]);f(14,11,1,2,pal[2]);
+ if(crystal){
+  // Deep inset and faceted gem recipe, unmistakable at a 24px phone bubble.
+  f(6,3,6,1,'#201d3d');f(4,4,10,1,'#201d3d');f(3,5,12,7,'#201d3d');f(5,12,8,2,'#201d3d');f(7,14,4,2,'#201d3d');
+  f(6,4,6,1,pal[4]);f(4,5,10,2,pal[3]);f(5,7,8,2,pal[2]);f(6,9,6,2,pal[1]);f(7,11,4,2,pal[2]);f(8,13,2,2,pal[3]);
+  f(8,5,2,2,pal[4]);f(8,7,2,6,pal[3]);f(5,7,2,2,pal[4]);f(11,7,2,2,pal[1]);f(9,10,2,2,pal[1]);
+ }
+ return c;
+}
+const bubbleSprites=GEM_PALETTES.map((_,k)=>makeBubbleSprite(k));
+const crystalBubbles=GEM_PALETTES.map((_,k)=>makeBubbleSprite(k,true));
+function makeFreeGem(k){
+ const c=spriteCanvas(18,18),p=c.getContext('2d'),pal=GEM_PALETTES[k],f=(x,y,w,h,col)=>{p.fillStyle=col;p.fillRect(x,y,w,h)};
+ f(5,1,8,2,pal[0]);f(3,3,12,2,pal[0]);f(1,5,16,5,pal[0]);f(3,10,12,2,pal[0]);f(5,12,8,2,pal[0]);f(7,14,4,2,pal[0]);f(8,16,2,1,pal[0]);
+ f(5,2,8,2,pal[3]);f(3,4,12,2,pal[3]);f(2,6,14,3,pal[2]);f(4,9,10,3,pal[2]);f(6,12,6,2,pal[1]);f(8,14,2,2,pal[3]);
+ f(7,3,4,3,pal[4]);f(3,6,3,3,pal[4]);f(8,6,2,8,pal[3]);f(12,6,3,3,pal[1]);f(10,9,4,3,pal[1]);f(5,9,3,2,pal[3]);
+ return c;
+}
+const freeGems=GEM_PALETTES.map((_,k)=>makeFreeGem(k));
+function makeChamber(){
+ const c=spriteCanvas(160,254),p=c.getContext('2d'),rect=(x,y,w,h,col)=>{p.fillStyle=col;p.fillRect(x,y,w,h)},poly=(coords,col)=>{p.fillStyle=col;p.beginPath();coords.forEach(([x,y],i)=>i?p.lineTo(x,y):p.moveTo(x,y));p.closePath();p.fill()};
+ // Wide dark, layered luminous chamber. Interior deliberately quiet for the six
+ // bright colours. Hand-pixelled stone silhouettes and distant facets.
+ rect(0,0,160,254,'#101829');
+ for(let y=0;y<215;y+=5){const f=y<65?Math.floor(y/13):Math.max(1,5-Math.floor((y-65)/36));rect(7,y,146,5,['#10172c','#131d35','#171f3b','#19233f','#1d2643','#202b47'][Math.min(5,f)])}
+ poly([[9,19],[31,9],[52,18],[56,40],[43,73],[25,96],[7,102]],'#202641');
+ poly([[151,20],[131,8],[107,15],[101,43],[115,69],[136,91],[153,102]],'#252442');
+ poly([[8,90],[19,74],[29,108],[24,141],[15,152],[8,182]],'#202c4a');
+ poly([[152,92],[143,72],[133,115],[142,139],[148,165],[152,182]],'#22294a');
+ poly([[9,180],[23,139],[37,173],[34,207],[22,219],[6,224]],'#213957');
+ poly([[151,183],[140,144],[129,175],[131,204],[143,217],[155,222]],'#2a2c54');
+ // Edge mineral formations with stepped silhouettes and discrete facets.
+ const crystal=(x,y,w,h,a,b,d)=>{poly([[x+w*.45,y],[x+w*.85,y+h*.22],[x+w,y+h*.75],[x+w*.58,y+h],[x+w*.16,y+h*.85],[x,y+h*.32]],d);poly([[x+w*.45,y],[x+w*.54,y+h*.45],[x+w*.16,y+h*.85],[x,y+h*.32]],a);poly([[x+w*.45,y],[x+w*.85,y+h*.22],[x+w,y+h*.75],[x+w*.54,y+h*.45]],b);poly([[x+w*.54,y+h*.45],[x+w,y+h*.75],[x+w*.58,y+h]],d);rect(Math.round(x+w*.30),Math.round(y+h*.24),1,Math.max(2,Math.round(h*.13)),'#6d82b2')};
+ crystal(6,103,14,39,'#365c88','#27406c','#253558');crystal(142,115,12,34,'#65549b','#43356a','#332b53');
+ crystal(7,151,19,56,'#427c99','#315578','#273b62');crystal(135,160,19,52,'#78558f','#504277','#37345e');
+ crystal(17,177,12,30,'#3f7089','#315477','#233c5d');crystal(127,191,13,26,'#685389','#443b71','#302b57');
+ // Structural stepped ceiling. Rails are aligned with real bubble wall edges.
+ for(let x=0;x<160;x+=8){rect(x,0,7,9,'#25294b');rect(x,0,7,2,'#454c79');rect(x+1,5,5,2,'#171e36')}
+ rect(7,9,146,3,'#43528a');rect(14,12,132,2,'#7563aa');
+ rect(8,14,4,10,'#36476c');rect(148,14,4,10,'#36476c');
+ rect(5,24,3,191,'#293b5e');rect(7,24,1,191,'#7193ba');rect(152,24,3,191,'#293b5e');rect(152,24,1,191,'#7193ba');
+ for(let y=29;y<213;y+=18){rect(3,y,3,6,'#526d96');rect(154,y,3,6,'#526d96');rect(4,y+1,1,2,'#8ad7df');rect(155,y+1,1,2,'#8ad7df')}
+ // Thrower base is a real arcade machine, not a floating gold capsule.
+ rect(0,215,160,39,'#121b32');rect(4,215,152,2,'#5e7ca2');rect(5,218,150,32,'#222f4f');rect(7,220,146,27,'#192640');
+ rect(8,222,18,2,'#48618e');rect(8,226,14,1,'#48618e');rect(134,244,18,1,'#607ca2');rect(8,244,18,1,'#607ca2');
+ for(let i=0;i<5;i++){rect(11+i*3,235,2,2,i<3?'#60d7e6':'#3e5b88');rect(137+i*3,235,2,2,i<3?'#a87af4':'#4b4976')}
+ return c;
+}
+const chamber=makeChamber();
+function paintBack(){
+ ctx.imageSmoothingEnabled=false;ctx.drawImage(chamber,0,0,W,H);
+ // Sparse floating pixels, all below ordinary bubble brightness.
+ ctx.fillStyle='#94b6df';for(const f of glints){const y=(f.y+H-(clock*f.speed*.30)%H)%H;if(y>640)continue;ctx.globalAlpha=.11+f.size*.04;const x=Math.floor(f.x/3)*3;ctx.fillRect(x,Math.floor(y/3)*3,3,3)}ctx.globalAlpha=1;
+ // Hazard line at the exact existing threshold, bright but not huge.
+ ctx.fillStyle='#33223c';ctx.fillRect(18,DANGER-4,444,8);
+ for(let x=20;x<460;x+=18){ctx.fillStyle=(Math.floor(x/18)%2?'#e7a34b':'#ffe796');ctx.fillRect(x,DANGER-2,10,4);}
+ ctx.fillStyle='#12182d';ctx.fillRect(158,DANGER+5,164,23);ctx.fillStyle='#ffe5a2';ctx.font='400 15px "Elfington Pixel", monospace';ctx.textAlign='center';ctx.fillText('DANGER LINE',240,DANGER+21);
 }
 function drawPresent(k,x,y,size=24,rot=0){
- const im=gifts[k];if(!im||!im.complete||!im.naturalWidth)return;
- ctx.save();ctx.translate(x,y);ctx.rotate(rot);
- ctx.imageSmoothingEnabled=false;
- ctx.drawImage(im,-size/2,-size/2,size,size);ctx.imageSmoothingEnabled=true;
- ctx.restore();
+ ctx.save();ctx.translate(Math.round(x),Math.round(y));ctx.rotate(rot);ctx.imageSmoothingEnabled=false;ctx.drawImage(freeGems[k],-size/2,-size/2,size,size);ctx.restore();
 }
 function drawBall(k,x,y,r=RADIUS,hasGift=false){
- ctx.save();ctx.translate(x,y);
- ctx.shadowColor='#051a24a3';ctx.shadowBlur=5;ctx.shadowOffsetY=3;
- const g=ctx.createRadialGradient(-r*.35,-r*.47,r*.06,2,r*.1,r*1.2);
- g.addColorStop(0,'#ffffff');g.addColorStop(.12,COLOURS[k]);g.addColorStop(.73,COLOURS[k]);g.addColorStop(1,'#192d3d');
- ctx.fillStyle=g;ctx.beginPath();ctx.arc(0,0,r,0,Math.PI*2);ctx.fill();ctx.shadowColor='transparent';
- ctx.lineWidth=2;ctx.strokeStyle='#f9fcf4ae';ctx.stroke();
- ctx.beginPath();ctx.ellipse(-r*.33,-r*.40,r*.30,r*.14,-.6,0,Math.PI*2);
- ctx.fillStyle='#ffffffa6';ctx.fill();
- 
- if(hasGift){
-  ctx.beginPath();ctx.arc(0,1,r*.65,0,Math.PI*2);ctx.fillStyle='#10343a9c';ctx.fill();
-  drawPresent(k,0,1,r*1.52);
- }
- ctx.restore();
+ const sp=hasGift?crystalBubbles[k]:bubbleSprites[k];if(!sp)return;
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(sp,Math.round(x-r),Math.round(y-r),r*2,r*2);ctx.restore();
 }
 function drawAim(){
  if(shot||mode!=='playing')return;
@@ -398,7 +421,7 @@ function drawAim(){
   if(hit)break;
   if(i%4===0){
    ctx.globalAlpha=clamp(.92-i*.006,.25,.92);
-   ctx.beginPath();ctx.arc(x,y,2.6,0,Math.PI*2);ctx.fill();
+   ctx.fillRect(Math.round(x)-2,Math.round(y)-2,4,4);
   }
   lastPoint={x,y};
  }
@@ -407,16 +430,16 @@ function drawAim(){
  ctx.beginPath();ctx.moveTo(SHOOT_X,SHOOT_Y+10);ctx.lineTo(SHOOT_X+Math.cos(a)*40,SHOOT_Y+Math.sin(a)*40);ctx.stroke();
 }
 function drawCannon(){
- // The muzzle is a functional cannon mount, with the real Kenney gift art on deck.
- const g=ctx.createRadialGradient(SHOOT_X,710,4,SHOOT_X,710,68);
- g.addColorStop(0,'#619e83');g.addColorStop(1,'#0e333e');
- ctx.fillStyle=g;ctx.beginPath();ctx.ellipse(SHOOT_X,722,60,26,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#c3d7c8';ctx.beginPath();ctx.ellipse(SHOOT_X,728,33,13,0,0,Math.PI*2);ctx.fill();
- ctx.fillStyle='#c58f4e';roundedRect(204,728,72,20,9);ctx.fill();
-
- ctx.font='400 14px "Elfington Pixel", monospace';ctx.textAlign='center';ctx.fillStyle='#e4edc6';ctx.fillText('NEXT / SWAP',379,676);
- ctx.fillStyle='#2b6660';roundedRect(343,680,76,67,16);ctx.fill();
- ctx.strokeStyle='#bfe6ca';ctx.lineWidth=2;ctx.stroke();
+ // Fixed-position optical launcher. The visible current and next bubbles
+ // retain exactly their original input coordinates and functional hit area.
+ const fill=(x,y,w,h,c)=>{ctx.fillStyle=c;ctx.fillRect(x,y,w,h)};
+ fill(184,707,112,38,'#10172f');fill(192,697,96,41,'#34486d');fill(200,689,80,37,'#627ba0');
+ fill(200,710,80,20,'#263c61');fill(209,714,62,11,'#51aab9');fill(209,725,62,10,'#293453');
+ fill(197,735,86,7,'#4b6589');fill(191,742,98,6,'#17233c');fill(204,692,10,24,'#98dfe3');fill(266,692,10,24,'#98dfe3');
+ fill(214,678,52,35,'#142540');fill(218,681,44,31,'#354c75');fill(225,684,30,25,'#101b31');
+ fill(344,683,76,64,'#10182e');fill(348,679,68,66,'#526b97');fill(351,683,62,59,'#172541');fill(355,687,54,51,'#263a65');
+ fill(355,687,8,3,'#83c9df');fill(401,687,8,3,'#83c9df');fill(355,735,8,3,'#83c9df');fill(401,735,8,3,'#83c9df');
+ ctx.font='400 14px "Elfington Pixel", monospace';ctx.textAlign='center';ctx.fillStyle='#c5e4f6';ctx.fillText('NEXT / SWAP',382,674);
  drawBall(next,382,714,23);
  if(!shot)drawBall(current,SHOOT_X,SHOOT_Y,23);
 }
@@ -430,8 +453,7 @@ function paint(){
   if(p.type==='gift')drawPresent(p.k,p.x,p.y,40,p.rotation+p.vx*.002);
   if(p.type==='orb')drawBall(p.k,p.x,p.y,18);
   if(p.type==='spark'){
-   if(star.complete&&star.naturalWidth){ctx.drawImage(star,p.x-6,p.y-6,12,12)}
-   else{ctx.fillStyle=COLOURS[p.k];ctx.beginPath();ctx.arc(p.x,p.y,3,0,Math.PI*2);ctx.fill()}
+   ctx.fillStyle=COLOURS[p.k];ctx.fillRect(Math.round(p.x)-3,Math.round(p.y)-3,6,6);ctx.fillStyle='#fff4d1';ctx.fillRect(Math.round(p.x)-1,Math.round(p.y)-1,2,2);
   }
   ctx.restore();
  });
@@ -464,7 +486,11 @@ const checkpoint=ElfArcadeReplayCheckpoint.create('gift-bubble-shooter',()=>{
   if(Number.isFinite(cp.aim))aim=clamp(cp.aim,-Math.PI+.12,-.12);last=performance.now();accumulator=0;
   mode='paused';openSheet('menuSheet');if(tick===MAX_RANKED_TICKS){rankedScore=score+runScore;parent.postMessage({type:'elf-arcade-ranked-prefix',game:'gift-bubble-shooter',trace:trace()},'*');}
  }else{if(p.count)throw Error('Input after terminal replay');submitted=true;parent.postMessage({type:'elf-arcade-replay',game:'gift-bubble-shooter',trace:trace()},'*');}
- setTimeout(()=>updateHud(),0);
+ // The parent has already authorised Start Game/Resume. A restored board
+ // opens the native menu, so the shared startBtn-only adapter cannot see
+ // the original hidden Start button. Clear the parent's startup veil only
+ // AFTER the checkpoint callback has finished successfully.
+ setTimeout(()=>{updateHud();if(launch.get('arcadeAutoStart')==='1'&&!checkpoint.busy&&!checkpoint.failed&&mode==='paused'&&rankedScore===null){resume();requestAnimationFrame(()=>parent.postMessage({type:'elf-arcade-auto-started',game:'gift-bubble-shooter'},'*'));}},0);
 });
 let lastPaint=-999;
 function frame(t){

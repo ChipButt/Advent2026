@@ -1,0 +1,4 @@
+PASS finished Bubble v1 immutable and in-flight Sorting v1 still settles; old result excluded from new leaderboard
+PASS actual bubble-replay-v2 Edge/SQL natural post-old-cap terminal 20 points 2 tickets
+PASS actual sorting-shift-replay-v2 Edge/SQL natural post-old-cap terminal 82 points 8 tickets
+PASS actual Sorting full two-hour Edge/SQL prefix 11585 parcels 6149529 raw 5124 points 512 tickets

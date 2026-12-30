@@ -4,26 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#102a35">
-<title>Bubble Burst · GameBox</title>
+<title>Crystal Burst · GameBox</title>
 <link rel="stylesheet" href="../gift-bubble-shooter/style.css?v=1">
-<script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-batch2.css?v=2"><link rel="stylesheet" href="ranked-cabinet.css?v=1"><link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1"><script defer src="../shared/arcade-action-press.js?v=4-split-audio1"></script></head>
+<script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-batch2.css?v=2"><link rel="stylesheet" href="ranked-cabinet.css?v=2-retro-chamber"><link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1"><script defer src="../shared/arcade-action-press.js?v=4-split-audio1"></script></head>
 <body>
 <div class="app">
   <header class="top">
     <a class="iconBtn" href="#" aria-label="Return to Arcade" hidden><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/arrowLeft.png" alt=""></a>
-    <div class="brand"><small>ELFINGTON ARCADE</small><h1>BUBBLE <span>BURST</span></h1></div>
-    
+    <div class="brand"><small>ELFINGTON ARCADE</small><h1>CRYSTAL <span>BURST</span></h1></div>
   </header>
   <main class="game">
     <div class="scoreboard" aria-label="Game progress">
-      <div><small>LEVEL</small><strong id="level">01</strong></div>
+      <div><small>STAGE</small><strong id="level">01</strong></div>
       <div><small>SCORE</small><strong id="score">0</strong></div>
       <div><small>CRYSTALS LEFT</small><strong id="gifts">0</strong></div>
       <div hidden><small>BEST</small><strong id="best">0</strong></div>
       <button id="menuBtn" class="iconBtn" aria-label="Pause game" type="button"></button>
     </div>
     <div class="playFrame">
-      <canvas id="board" width="480" height="760" aria-label="Bubble Burst. Aim to match three or more bubbles and rescue the crystals." tabindex="0"></canvas>
+      <canvas id="board" width="480" height="760" aria-label="Crystal Burst. Aim to match three or more gems of the same colour and free the trapped crystals." tabindex="0"></canvas>
       <div class="gameHint" id="hint" aria-live="polite"></div>
     </div>
   </main>
@@ -31,16 +30,15 @@
 
 <div id="startSheet" class="sheet open" role="dialog" aria-modal="true" aria-labelledby="startTitle">
   <div class="panel">
-    <img class="panelTree" src="../assets/gamebox/kenney/2d/Holiday Pack 2016/RTS pack/Retina/RTSobject_15.png" alt="">
-    <span class="eyebrow">A NORTH POLE ARCADE GAME</span>
-    <h2 id="startTitle">Bubble Burst</h2>
+    <span class="eyebrow">ELFINGTON ARCADE</span>
+    <h2 id="startTitle">Crystal Burst</h2>
     <div class="giftParade" aria-hidden="true">
       <img src="../shared/arcade-all-season/crystal-red.svg" alt="">
       <img src="../shared/arcade-all-season/crystal-green.svg" alt="">
       <img src="../shared/arcade-all-season/crystal-blue.svg" alt="">
       <img src="../shared/arcade-all-season/crystal-yellow.svg" alt="">
     </div>
-    <p>Match three or more bubbles. Drop the trapped crystals. Rescue them all before the bubbles reach the danger line!</p>
+    <p>Match three or more gems of the same colour. Free the trapped crystals before the gems reach the danger line.</p>
     <button class="primary" id="startBtn">PLAY LEVEL 1</button>
     <span class="smallPrint">DRAG &amp; RELEASE OR TAP TO SHOOT</span>
   </div>
@@ -49,7 +47,7 @@
 <div id="menuSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
   <div class="panel">
     <button class="close iconBtn" data-close="menuSheet" aria-label="Close menu"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/cross.png" alt=""></button>
-    <span class="eyebrow">BUBBLE BURST</span><h2 id="menuTitle">Game Menu</h2>
+    <span class="eyebrow">CRYSTAL BURST</span><h2 id="menuTitle">Game Menu</h2>
     <button class="secondary" id="resumeBtn">RESUME</button>
     <button class="secondary" id="soundBtn">SOUND: ON</button>
     <button class="secondary" id="helpBtn">HOW TO PLAY</button>
@@ -63,10 +61,10 @@
   <div class="panel">
     <span class="eyebrow">HOW TO PLAY</span><h2 id="helpTitle">Ready, Aim, Match!</h2>
     <div class="steps">
-      <p><b>1</b><span>Drag to aim and release, or tap a target, to launch a bubble. Bank shots off the walls.</span></p>
-      <p><b>2</b><span>Connect <strong>three or more</strong> bubbles of the same colour to pop them.</span></p>
-      <p><b>3</b><span>Loose bubbles fall away. Drop every <strong>crystal</strong> to finish the level.</span></p>
-      <p><b>4</b><span>Every shot that fails to pop bubbles adds a new row. Don't let the stack reach the <strong>danger line</strong>.</span></p>
+      <p><b>1</b><span>Drag to aim and release, or tap a target, to launch a gem. Bank shots off the walls.</span></p>
+      <p><b>2</b><span>Connect <strong>three or more</strong> gems of the same colour to clear them.</span></p>
+      <p><b>3</b><span>Loose gems fall away. Free every <strong>crystal</strong> to finish the level.</span></p>
+      <p><b>4</b><span>Each shot that fails to clear gems adds a new row. If the gems reach the <strong>danger line</strong>, the run ends.</span></p>
     </div>
     <p class="keyHelp">Keyboard: ← → aim · Space / Enter shoot · S swap · P pause</p>
     <button class="primary" id="helpDone">LET'S PLAY</button>
@@ -83,18 +81,17 @@
 
 <div id="resultSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
   <div class="panel">
-    <img class="panelTree" src="../assets/gamebox/kenney/2d/Holiday Pack 2016/RTS pack/Retina/RTSobject_15.png" alt="">
-    <span class="eyebrow" id="resultEyebrow">DELIVERY COMPLETE</span>
+    <span class="eyebrow" id="resultEyebrow">STAGE COMPLETE</span>
     <h2 id="resultTitle">All Crystals Recovered!</h2>
     <div class="stars" id="resultStars" aria-label="Level stars">★★★</div>
     <div class="resultScore">SCORE <strong id="resultScore">0</strong></div>
-    <p id="resultMessage">The crystals are on their way!</p>
+    <p id="resultMessage">All trapped crystals freed!</p>
     <button class="primary" id="nextBtn">NEXT LEVEL</button>
     <button class="secondary" id="retryBtn">PLAY AGAIN</button>
     <button class="secondary" id="resultLevelsBtn">CHOOSE LEVEL</button>
   </div>
 </div>
 <script src="../shared/arcade-replay-checkpoint.js?v=1"></script>
-<script src="game.js?v=arcade2&amp;audio=1&amp;globalAudio=1"></script>
+<script src="game.js?v=crystal-burst-v3&amp;audio=1&amp;globalAudio=1"></script>
 </body>
 </html>
