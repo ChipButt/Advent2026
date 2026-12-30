@@ -12,11 +12,11 @@ const server=createServer(async(req,res)=>{try{
  }catch{res.statusCode=404;res.end('Not found')}});
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
 try{for(const [name,engine] of [['chromium',chromium]]){const browser=await engine.launch({headless:true,executablePath:process.env.CHROMIUM,args:['--mute-audio']});try{
- const p=await browser.newPage({viewport:{width:390,height:745},isMobile:true,hasTouch:true});p.setDefaultTimeout(10000);let errors=[];p.on('pageerror',e=>errors.push(String(e)));await p.goto(base+'/fixture');const f=p.frameLocator('iframe');const canvas=f.locator('#gameCanvas');await canvas.waitFor();await f.locator('#toast').filter({hasText:'PLACE THE NEXT PIECE'}).waitFor();
+ const p=await browser.newPage({viewport:{width:390,height:745},isMobile:true,hasTouch:true});p.setDefaultTimeout(10000);let errors=[];p.on('pageerror',e=>errors.push(String(e)));await p.goto(base+'/fixture');const f=p.frameLocator('iframe');const canvas=f.locator('#gameCanvas');await canvas.waitFor();await p.waitForFunction(()=>JSON.parse(sessionStorage.getItem('checkpoint')||'null')?.pending===null);
  const b=await canvas.boundingBox();function xy(x,y){return{x:b.x+x*b.width/390,y:b.y+y*b.height/650}}
  async function drag(slot,col){const a=xy([14,140,266][slot]+55,535),z=xy(46.5+col*30+13.5,105+13.5+66);await p.mouse.move(a.x,a.y);await p.mouse.down();await p.mouse.move(z.x,z.y,{steps:16});await p.mouse.up()}
  await drag(0,0);await f.locator('#arcadeRetry:visible').waitFor();const pending=await p.evaluate(()=>JSON.parse(sessionStorage.getItem('checkpoint')).pending);assert.ok(pending?.requestKey);await p.reload();await f.locator('#arcadeRetry:visible').waitFor();assert.equal(await p.evaluate(()=>window.received.length),0);await f.locator('#arcadeRetry:visible').click();await p.waitForFunction(()=>window.received.length===1);
- await f.locator('#toast').filter({hasText:'PLACE THE NEXT PIECE'}).waitFor();
+ await p.waitForFunction(()=>JSON.parse(sessionStorage.getItem('checkpoint')||'null')?.pending===null);
  await drag(1,1);await p.waitForFunction(()=>window.received.length===2);
  const calls=await p.evaluate(()=>window.received);assert.deepEqual(calls[0].action,{type:'place',slot:0,row:0,col:0});assert.equal(calls[0].requestKey,pending.requestKey);assert.deepEqual(calls[1].action,{type:'place',slot:1,row:0,col:1});assert.deepEqual(errors,[]);
  console.log(name,'Festive Blocks native canvas drag, force reload immediately after pending move, same-key retry and continued placement');
