@@ -3,10 +3,20 @@ import {createServer} from 'node:http';
 import {readFile,stat,mkdir} from 'node:fs/promises';
 import {resolve,extname,sep} from 'node:path';
 import {chromium} from 'playwright';
-import {COLOUR_LETTERS,letterInk} from '../../games/arcade-ranked-syrup-sort/glass-art.mjs';
+import {COLOUR_LETTERS,letterInk,letterPosition} from '../../games/arcade-ranked-syrup-sort/glass-art.mjs';
 assert.equal(Object.keys(COLOUR_LETTERS).length,10);
 assert.equal(new Set(Object.values(COLOUR_LETTERS).map(p=>p.join(''))).size,10);
 for(const rows of Object.values(COLOUR_LETTERS)){assert.equal(rows.length,5);assert.ok(rows.every(r=>/^[01]{3}$/.test(r)));}
+for(const [letter,rows] of Object.entries(COLOUR_LETTERS)){
+ const pixels=rows.flatMap((row,y)=>[...row].flatMap((v,x)=>v==='1'?[[x,y]]:[]));
+ for(const layers of [[0,1,2,3],[0,0,0,0]])for(let layer=0;layer<4;layer++){
+  const pos=letterPosition(letter,layer,layers,4),top=Math.min(...pixels.map(p=>p[1]+pos.y)),bottom=Math.max(...pixels.map(p=>p[1]+pos.y+1));
+  const left=Math.min(...pixels.map(p=>p[0]+pos.x)),right=Math.max(...pixels.map(p=>p[0]+pos.x+1));
+  assert.equal((top+bottom)/2,(pos.top+pos.bottom)/2);assert.equal((left+right)/2,16);
+  assert.equal(pos.x*2,Math.round(pos.x*2));assert.equal(pos.y*2,Math.round(pos.y*2));
+  assert.ok(top>=pos.top&&bottom<=pos.bottom);assert.equal(pos.top,38-layer*8+((layer===3||layers[layer]!==layers[layer+1])?1:0));
+ }
+}
 for(const fill of ['#f23b52','#21c779','#ffda32','#2e9cea','#ed70c6','#9164e8','#ff9137','#25d6d0','#b97445','#a5e33b']){
  const rgb=fill.slice(1).match(/../g).map(c=>parseInt(c,16)/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4),L=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
  const black=(L+.05)/.05,white=1.05/(L+.05);assert.equal(letterInk(fill),black>=white?'#000000':'#ffffff');assert.ok(Math.max(black,white)>=4.5);

@@ -11,6 +11,19 @@ export function letterInk(hex){
  const light=.2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2];
  return (light+.05)/.05>=1.05/(light+.05)?'#000000':'#ffffff';
 }
+// Centre the actual ink, not the nominal band including its separator/highlight.
+export function letterPosition(key,layer,layers,amount){
+ const bits=COLOUR_LETTERS[key];if(!bits)return null;
+ const points=bits.flatMap((row,y)=>[...row].flatMap((v,x)=>v==='1'?[[x,y]]:[]));
+ const minX=Math.min(...points.map(p=>p[0])),maxX=Math.max(...points.map(p=>p[0]))+1;
+ const minY=Math.min(...points.map(p=>p[1])),maxY=Math.max(...points.map(p=>p[1]))+1;
+ const rows=Math.floor(Math.max(0,Math.min(1,amount-layer))*8+1e-8);
+ const bottom=46-layer*8;
+ const surfaceOrSeparator=layer+1===Math.ceil(amount)||layers[layer]!==layers[layer+1];
+ const top=bottom-rows+(surfaceOrSeparator?1:0);
+ if(bottom-top<maxY-minY)return null;
+ return {x:16-(minX+maxX)/2,y:(top+bottom-minY-maxY)/2,top,bottom};
+}
 // Original classic pixel arcade glass. One discrete 32×52 sprite per draw;
 // no glossy gradients, blurred artwork, external assets or alpha reuse.
 const {paintCanvas,animatedPour}=(()=>{
@@ -47,13 +60,17 @@ function sprite(c,layers,{amount=layers.length,colors=[],labels=false,completed=
  // Restrained pixel highlights preserve the layer colours and open glass.
  px(c,7,16,edge,1,3);px(c,7,20,lit,1,3);px(c,25,38,side,1,5);
  if(labels&&Math.abs(a)<.01)for(let layer=0;layer<layers.length&&amount-layer>.55;layer++){
-   const pal=colors[layers[layer]];glyph(c,pal?.symbol,14,39-layer*8,pal?.color);
+   const pal=colors[layers[layer]],placement=letterPosition(pal?.symbol,layer,layers,amount);
+   if(placement)glyph(c,pal.symbol,placement.x,placement.y,pal.color);
  }
  if(completed){px(c,23,10,'#fff3a3',1,5);px(c,21,12,'#fff3a3',5,1);}
 }
 function paintArcadeGlass(ctx,w,h,layers,options={}){
- const canvas=document.createElement('canvas');canvas.width=W;canvas.height=H;
- sprite(canvas.getContext('2d'),layers,options);
+ const canvas=document.createElement('canvas');canvas.width=W*2;canvas.height=H*2;
+ // The doubled integer raster enables exact half-native-pixel centring while
+ // preserving one-native-pixel strokes and the existing crisp glass artwork.
+ const native=canvas.getContext('2d');native.setTransform(2,0,0,2,0,0);
+ sprite(native,layers,options);
  ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(canvas,0,0,w,h);ctx.restore();
 }
 function paintCanvas(canvas,layers,options={}){
