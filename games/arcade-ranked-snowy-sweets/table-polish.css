@@ -1,0 +1,11 @@
+/* Ranked tabletop only: a single cohesive mission toolbar, not separate floating boxes. */
+body.elf-embedded .levelHead{gap:0;border:1px solid #8db8c3;border-radius:14px;background:linear-gradient(#f9fcf7,#e0f1f3);box-shadow:0 3px 0 #77a7b740,0 5px 9px #38778b16;overflow:hidden}
+body.elf-embedded .levelHead .mission,body.elf-embedded .levelHead .movesBadge{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:52px}
+body.elf-embedded .levelHead .movesBadge{border-left:1px solid #b1d2d8!important;align-self:stretch}
+body.elf-embedded .missionHeading img[data-mission="ice"]{background:linear-gradient(145deg,#73b9ec,#286ca8);border-radius:4px}
+body.elf-embedded .scoreLine{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+body.elf-embedded .scoreLine>span:last-child{text-align:right}
+.table-sound{border:1px solid #86b2c0;border-radius:9px;padding:6px 9px;background:linear-gradient(#f6fbf6,#d6e9ed);box-shadow:0 2px 0 #82aeb9;color:#214957;font:800 9px/1 system-ui,sans-serif;letter-spacing:.04em;white-space:nowrap}
+.table-sound[aria-pressed=true]{color:#50656a;background:#d0e0e4;box-shadow:none}
+.table-sound:active{transform:translateY(1px);box-shadow:none}
+@media(max-height:680px){body.elf-embedded .levelHead .mission,body.elf-embedded .levelHead .movesBadge{min-height:44px}.table-sound{padding:5px 8px}}

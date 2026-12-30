@@ -4,7 +4,7 @@
   const { Grid, PixelStage, PAL, mix, hash2 } = window.GBPixel || {};
   if (!Grid || !PixelStage || !PAL) {
     document.body.innerHTML = "<p style='padding:24px;font:16px sans-serif;color:white'>The GameBox pixel renderer did not load. Return to GameBox and try again.</p>";
-    throw new Error("GameBox pixel renderer is required by Santa’s Letter Sort.");
+    throw new Error("GameBox pixel renderer is required by Letter Sort.");
   }
 
   const $ = (id) => document.getElementById(id);
@@ -16,7 +16,7 @@
     "MILO", "ELSIE", "THEO", "LUNA", "OLIVER", "RUBY", "JACK", "MAPLE",
     "IVY", "NOAH", "POPPY", "FINN", "ARLO", "MABEL", "ELLA", "KIT",
   ];
-  const STREETS = ["MISTLETOE", "CANDY CANE", "TINSEL", "FROSTY", "JINGLE"];
+  const STREETS = ["MEADOW", "WILLOW", "MAPLE", "FROSTY", "OAK"];
   const ZONES = [
     { id: "toy-town", name: "TOY TOWN", code: "TT", color: "#bd3744", icon: "TOYS", ink: "#fff8e9" },
     { id: "pine-woods", name: "PINE WOODS", code: "PW", color: "#267647", icon: "PINES", ink: "#fff8e9" },
@@ -349,9 +349,9 @@
         aria-label="Sort to ${zone.name}. Keyboard shortcut ${index + 1}."
         style="--sack-color:${zone.color};--route-ink:${zone.ink}"
       >
-        <span class="route-code" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${({TT:"M8 20h32v22H8z M5 13h38v8H5z M24 13v29 M24 13C8 12 10 0 18 5l6 8C40 12 38 0 30 5z",PW:"M24 4 9 25h8L6 37h36L31 25h8z M24 37v8",IB:"M24 4v40 M7 14l34 20 M7 34l34-20 M18 8l6 6 6-6 M18 40l6-6 6 6",SR:"M17 39 32 14a8 8 0 0 0-14-8l-3 5 M21 13l9 5 M18 22l8 5 M13 31l8 5",SH:"m24 4 6 13 14 2-10 10 2 15-12-7-12 7 2-15L4 19l14-2z",HH:"M24 27C7 29 4 16 6 8c8 7 18 3 18 19z M24 27C41 29 44 16 42 8c-8 7-18 3-18 19z M24 27v9"})[zone.code]}"/><circle cx="24" cy="39" r="3" fill="currentColor" stroke="none" opacity="${zone.code==="HH"?1:0}"/></svg></span>
+        <span class="route-code" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="${({TT:"M6 24h16v16H6z M26 24h16v16H26z M16 6h16v16H16z M12 30h4 M14 28v4 M32 29l5 6 M37 29l-5 6 M21 13h6",PW:"M24 4 9 25h8L6 37h36L31 25h8z M24 37v8",IB:"M24 4v40 M7 14l34 20 M7 34l34-20 M18 8l6 6 6-6 M18 40l6-6 6 6",SR:"M13 19Q13 12 24 12Q35 12 35 19V29Q35 36 24 36Q13 36 13 29Z M13 19 4 12v24l9-7 M35 19l9-7v24l-9-7 M18 20l12 9 M18 27l12-9",SH:"m24 4 6 13 14 2-10 10 2 15-12-7-12 7 2-15L4 19l14-2z",HH:"M24 27C7 29 4 16 6 8c8 7 18 3 18 19z M24 27C41 29 44 16 42 8c-8 7-18 3-18 19z M24 27v9"})[zone.code]}"/><circle cx="24" cy="39" r="3" fill="currentColor" stroke="none" opacity="${zone.code==="HH"?1:0}"/></svg></span>
         <span class="route-name">${zone.name}</span>
-        <span class="route-hint">POST HERE · ${zone.code}</span>
+        <span class="route-hint">${zone.code}</span>
       </button>
     `).join("");
   }
@@ -364,7 +364,7 @@
     ui.postmark.style.borderColor = state.letter.zone.color;
     ui.destination.textContent = state.letter.zone.name;
     ui.recipient.textContent = `ATTN: ${state.letter.recipient}`;
-    ui.address.textContent = state.letter.address.replace(/NORTH POLE/gi,'ELFINGTON');
+    ui.address.textContent = state.letter.address.replace(/NORTH POLE/gi,'ELFINGTON').replace(/MISTLETOE/gi,'MEADOW').replace(/CANDY CANE/gi,'WILLOW').replace(/TINSEL/gi,'MAPLE').replace(/JINGLE/gi,'OAK');
   }
 
   function renderStats() {

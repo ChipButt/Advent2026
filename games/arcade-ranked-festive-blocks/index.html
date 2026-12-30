@@ -7,12 +7,12 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <title>Block Fit · Elfington Arcade</title>
 <link rel="stylesheet" href="../festive-blocks/style.css?v=festive12-2">
-<link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"><script src="../shared/arcade-auto-start.js?v=ranked-score-v4"></script></head>
+<link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"><style>body .hud{min-height:48px!important;height:48px!important;grid-template-columns:1fr 42px!important;gap:5px!important;padding:2px 7px!important;background:transparent!important;border:0!important;justify-items:end}.hud .titleStack{display:none!important}#menuButton{grid-column:2;grid-row:1;width:42px;height:42px;background:#255b55!important;border:1px solid #8ca99b!important;border-radius:9px;box-shadow:0 2px 0 #133a35}#menuButton img{width:19px;height:19px}.gameStage{padding-top:0!important}.playFrame{border:0!important;border-radius:14px;overflow:hidden;background:transparent;box-shadow:0 5px 18px #2b201580!important}.app{background-color:#705132!important}.toast{top:8px!important}</style><script src="../shared/arcade-auto-start.js?v=ranked-score-v4"></script></head>
 <body data-build="festive-blocks-v2">
 <div class="app">
   <header class="hud">
-    <span class="roundAsset hudButton backButtonAsset" aria-hidden="true"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/arrowLeft.png" alt=""></span>
-    <div class="titleStack"><span class="titleEdition" hidden></span><h1>BLOCK FIT</h1><strong>PLACE · CLEAR · SCORE</strong></div>
+
+    <div class="titleStack"><span class="titleEdition" hidden></span><h1>BLOCK FIT</h1></div>
     <button id="menuButton" class="roundAsset hudButton settingsButtonAsset" type="button" aria-label="Settings"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/gear.png" alt=""></button>
   </header>
 
@@ -26,7 +26,7 @@
 
 <div id="settingsSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
   <section class="panel festivePanel">
-    
+
     <button id="closeSettings" class="roundAsset closeButton backButtonAsset" type="button" aria-label="Close settings"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/cross.png" alt=""></button>
     <header class="panelHeading"><span>BLOCK PUZZLE</span><h2 id="settingsTitle">Settings</h2></header>
     <div class="statCard"><span>PLACEMENTS LEFT</span><strong id="settingsHighScore">0</strong></div>
@@ -38,7 +38,7 @@
 
 <div id="howToSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="howToTitle">
   <section class="panel festivePanel howPanel">
-    
+
     <button id="closeHowTo" class="roundAsset closeButton backButtonAsset" type="button" aria-label="Close how to play"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/cross.png" alt=""></button>
     <header class="panelHeading"><span>BLOCK PUZZLE</span><h2 id="howToTitle">How to Play</h2></header>
     <div class="howSteps">
@@ -53,7 +53,7 @@
 
 <div id="resultSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
   <section class="panel festivePanel resultPanel">
-    
+
     <span class="resultKicker">NO MORE MOVES</span>
     <h2 id="resultTitle">Snowed In!</h2>
     <div class="resultStats"><span>SCORE<strong id="resultScore">0</strong></span><span>BEST<strong id="resultBest">0</strong></span></div>
@@ -195,22 +195,11 @@ function drawImage(key,x,y,w,h,alpha){
 const backdrop=document.createElement('canvas');backdrop.width=W*SCALE;backdrop.height=H*SCALE;
 function buildBackdrop(){
  const c=backdrop.getContext('2d');c.scale(SCALE,SCALE);
- const wall=c.createLinearGradient(0,0,W,H);wall.addColorStop(0,'#244c3b');wall.addColorStop(.52,'#102d26');wall.addColorStop(1,'#081e1e');c.fillStyle=wall;c.fillRect(0,0,W,H);
- for(let x=0;x<W;x+=39){c.fillStyle='rgba(0,0,0,.16)';c.fillRect(x,0,2,H);c.fillStyle='rgba(255,255,255,.035)';c.fillRect(x+2,0,1,H);}
- // Warm woodwork and snowy window behind the game board.
- const wood=c.createLinearGradient(0,0,0,H);wood.addColorStop(0,'#865333');wood.addColorStop(.5,'#4d2b21');wood.addColorStop(1,'#301b18');
- c.fillStyle=wood;c.fillRect(0,0,13,H);c.fillRect(W-13,0,13,H);c.fillRect(0,79,W,8);
- const glow=c.createRadialGradient(195,42,4,195,42,235);glow.addColorStop(0,'rgba(255,196,105,.25)');glow.addColorStop(1,'rgba(255,196,105,0)');c.fillStyle=glow;c.fillRect(0,0,W,240);
- // Plain workshop trim; no seasonal garland.
- function tree(x,y,h){c.fillStyle='#3e2821';c.fillRect(x-3,y+h*.73,6,h*.27);for(let i=0;i<4;i++){const top=y+i*h*.16,base=top+h*.40,half=h*(.12+i*.042);c.fillStyle=['#2b664d','#22543f','#194633','#153b30'][i];c.beginPath();c.moveTo(x,top);c.lineTo(x-half,base);c.quadraticCurveTo(x,base-6,x+half,base);c.closePath();c.fill();c.strokeStyle='rgba(222,242,230,.68)';c.lineWidth=2;c.beginPath();c.moveTo(x-half+3,base-2);c.quadraticCurveTo(x-5,base-7,x+half-3,base-2);c.stroke();}}
- tree(20,186,128);tree(371,199,123);tree(17,320,112);tree(374,329,116);
- // Warm wooden shelf beneath the board and behind the piece tray.
- c.fillStyle='#65402c';c.fillRect(0,421,W,9);c.fillStyle='#b17846';c.fillRect(0,421,W,2);
- const bottom=c.createLinearGradient(0,425,0,H);bottom.addColorStop(0,'#573827');bottom.addColorStop(1,'#271c1b');c.fillStyle=bottom;c.fillRect(0,430,W,H-430);
- for(let x=0;x<W;x+=52){c.fillStyle='rgba(0,0,0,.14)';c.fillRect(x,430,2,H-430);}
- function gift(x,y,w,h,color,ribbon){c.fillStyle='rgba(0,0,0,.2)';c.fillRect(x+3,y+4,w,h);c.fillStyle=color;c.fillRect(x,y,w,h);c.fillStyle='#dfcaa0';c.fillRect(x+w*.43,y,w*.14,h);c.fillStyle='#f3e7c7';c.fillRect(x+3,y+6,w*.25,h*.25)}
-
- gift(13,609,31,26,'#af3338','#f3c974');gift(41,620,24,19,'#387450','#e9d49d');gift(337,609,37,29,'#2b6c4f','#e9c165');gift(316,622,24,20,'#9e3038','#f4d289');
+ const wood=c.createLinearGradient(0,0,W,H);wood.addColorStop(0,'#ba9768');wood.addColorStop(.5,'#89633e');wood.addColorStop(1,'#67482b');c.fillStyle=wood;c.fillRect(0,0,W,H);
+ for(let x=0;x<W;x+=49){c.fillStyle='rgba(56,35,15,.18)';c.fillRect(x,0,1,H);c.fillStyle='rgba(255,235,190,.13)';c.fillRect(x+1,0,1,H);}
+ const felt=c.createLinearGradient(0,18,0,H);felt.addColorStop(0,'#386d66');felt.addColorStop(1,'#184b49');
+ c.fillStyle=felt;roundRect(c,10,9,W-20,H-18,18);c.fill();c.strokeStyle='#d1b07c';c.lineWidth=2;roundRect(c,10,9,W-20,H-18,18);c.stroke();
+ c.strokeStyle='rgba(230,244,225,.13)';c.lineWidth=1;roundRect(c,15,14,W-30,H-28,13);c.stroke();
 }
 buildBackdrop();
 function drawSky(){ctx.drawImage(backdrop,0,0,W,H);}
@@ -219,9 +208,9 @@ function drawSnow(now){
 }
 function drawScore(){
  ctx.save();
- ctx.shadowColor='#19333b';ctx.shadowBlur=3;
- ctx.fillStyle='#a9bac3';ctx.font='800 7px Inter, sans-serif';ctx.textAlign='center';ctx.fillText('SCORE',93,34);ctx.fillText('PLACEMENTS LEFT',297,34);
- ctx.fillStyle='#fff';ctx.font='700 23px Fredoka, sans-serif';ctx.fillText(String((window.elfArcadeDisplayPoints?.(score)??(score))),93,58);ctx.fillStyle='#ffd86a';ctx.fillText(String(60-placements),297,58);
+ ctx.shadowBlur=0;
+ ctx.fillStyle='#e6eee4';ctx.font='700 12px system-ui, sans-serif';ctx.textAlign='center';ctx.fillText('SCORE',93,34);ctx.fillText('PLACEMENTS LEFT',297,34);
+ ctx.fillStyle='#fff';ctx.font='800 27px system-ui, sans-serif';ctx.fillText(String((window.elfArcadeDisplayPoints?.(score)??(score))),93,58);ctx.fillStyle='#ffd86a';ctx.fillText(String(60-placements),297,58);
  ctx.restore();
 }
 function drawBoard(){
@@ -250,7 +239,7 @@ function drawBoard(){
 function drawBlock(color,x,y,size,alpha){
  if(drawImage(color,x,y,size,size,alpha))return;
  const fall={red:'#e54b52',green:'#55b66c',yellow:'#f1c538',blue:'#48a9d5'};
- ctx.save();ctx.globalAlpha=alpha===undefined?1:alpha;ctx.fillStyle=fall[color]||'#fff';roundRect(ctx,x,y,size,size,5);ctx.fill();ctx.restore();
+ ctx.save();ctx.globalAlpha=alpha===undefined?1:alpha;const col=fall[color]||'#fff';ctx.fillStyle=col;roundRect(ctx,x,y,size,size,5);ctx.fill();ctx.strokeStyle='#ffffff55';ctx.lineWidth=1.4;roundRect(ctx,x+1,y+1,size-2,size-2,4);ctx.stroke();ctx.restore();
 }
 function drawDivider(){const y=445;ctx.save();ctx.fillStyle='#9cb8b3';roundRect(ctx,34,y,322,4,2);ctx.fill();ctx.restore();}
 
@@ -259,11 +248,11 @@ function trayPiecePosition(index,piece){
  return{x:SLOT_X[index]+(SLOT_W-w)/2,y:TRAY_Y+46+(55-h)/2,size:preview,gap:g};
 }
 function drawTray(){
- ctx.textAlign='center';ctx.font='800 7px Inter, sans-serif';ctx.fillStyle='#ffe6b2';ctx.fillText('DRAG A PIECE INTO THE BOARD',W/2,471);
+ ctx.textAlign='center';ctx.font='700 11px system-ui, sans-serif';ctx.fillStyle='#f1eee2';ctx.fillText('DRAG A PIECE INTO THE BOARD',W/2,471);
  tray.forEach(function(piece,i){
   const x=SLOT_X[i],y=TRAY_Y+9;
-  ctx.fillStyle=piece.used?'rgba(255,255,255,.22)':'rgba(255,255,255,.72)';roundRect(ctx,x,y,SLOT_W,SLOT_H-12,16);ctx.fill();
-  ctx.strokeStyle=piece.used?'rgba(80,130,150,.12)':'rgba(255,255,255,.84)';ctx.lineWidth=2;ctx.stroke();
+  ctx.fillStyle=piece.used?'rgba(232,221,193,.25)':'#e6ddc5';roundRect(ctx,x,y,SLOT_W,SLOT_H-12,16);ctx.fill();
+  ctx.strokeStyle=piece.used?'rgba(80,130,150,.12)':'#bca67d';ctx.lineWidth=2;ctx.stroke();
   if(tutorial&&i===tutorialStep){ctx.strokeStyle='#e8af36';ctx.lineWidth=4;roundRect(ctx,x,y,SLOT_W,SLOT_H-12,16);ctx.stroke();}
   if(piece.used)return;
   if(active&&active.index===i)return;
@@ -280,7 +269,7 @@ function drawParticles(){
  particles.forEach(function(p){ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color==='yellow'?'#ffe274':p.color==='red'?'#ff8690':p.color==='green'?'#91e0aa':'#9bdcf2';ctx.beginPath();ctx.arc(p.x,p.y,2.2,0,Math.PI*2);ctx.fill();});ctx.globalAlpha=1;
 }
 function draw(now){
- ctx.clearRect(0,0,W,H);drawSky();drawSnow(now||performance.now());if(!demo)drawScore();drawBoard();drawDivider();drawTray();drawParticles();
+ ctx.clearRect(0,0,W,H);drawSky();if(!demo)drawScore();drawBoard();drawDivider();drawTray();drawParticles();
 }
 
 function logicalPoint(ev){
@@ -332,7 +321,7 @@ const retryBtn=document.getElementById('arcadeRetry');retryBtn.onclick=()=>{if(a
 function applyArcade(m){if(!m?.state||!Number.isInteger(m.seq)||m.seq<arcadeSeq)return;const n=m.state;if(!Array.isArray(n.board)||n.board.length!==10||!Array.isArray(n.tray)||n.tray.length!==3||!Number.isInteger(n.score)||!Number.isInteger(n.placements))return;arcadeSeq=m.seq;
  if(arcadeReady&&n.score>score){for(let r=0;r<10;r++)for(let c=0;c<10;c++)if(board[r][c]&&!n.board[r][c]){spawnBurst(BOARD_X+c*STEP+CELL/2,BOARD_Y+r*STEP+CELL/2,board[r][c]);clearFlash.push({r,c,life:.28});}tone(440,.045,'sine',.025,620);}
  board=n.board;tray=n.tray;score=n.score;placements=n.placements;high=60-placements;settingsHighScore.textContent=String(high);arcadeReady=true;active=null;hover=null;
- arcadeTerminal=n.phase==='done'||['finished','expired','lost','abandoned','invalid'].includes(m.status);if(arcadeTerminal)finishGame();else if(n.notice)showToast(n.notice.toUpperCase());else showToast('PLACE THE NEXT PIECE');draw();blockCheckpoint();
+ arcadeTerminal=n.phase==='done'||['finished','expired','lost','abandoned','invalid'].includes(m.status);if(arcadeTerminal)finishGame();else if(n.notice)showToast(n.notice.toUpperCase());else toastEl.classList.remove('show');draw();blockCheckpoint();
 }
 window.addEventListener('message',e=>{if(e.source!==window.parent)return;const m=e.data;
  if(m?.type==='elf-arcade-init'&&!arcadeReady&&m.game==='festive-blocks'){const n=m.state||m.challenge;applyArcade({state:n,seq:m.seq||0,status:'active'});const cp=m.checkpoint,a=cp?.pending?.action;if(cp?.version===1&&cp.seq===arcadeSeq&&a?.type==='place'&&Number.isInteger(a.slot)&&Number.isInteger(a.row)&&Number.isInteger(a.col)&&canPlace(tray[a.slot],a.row,a.col)&&typeof cp.pending.requestKey==='string'){arcadePending=cp.pending;arcadeRetry=true;retryBtn.hidden=false;blockCheckpoint();}}

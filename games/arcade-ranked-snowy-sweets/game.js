@@ -1,6 +1,6 @@
 import {VERSION,createSweets} from './engine.mjs';
 let savedCheckpoint=null;
-const challenge=await new Promise(resolve=>{if(parent===window)return;addEventListener('message',function init(e){let m=e.data,c=m?.challenge;if(e.source!==parent||m?.type!=='elf-arcade-init'||m.game!=='snowy-sweets'||c?.version!==VERSION||!Number.isInteger(c.seed)||c.seed<0||c.seed>0xffffffff||c.max_moves!==24)return;removeEventListener('message',init);savedCheckpoint=m.checkpoint||null;resolve(c);});parent.postMessage({type:'elf-arcade-ready',game:'snowy-sweets'},'*');});
+const challenge=await new Promise(resolve=>{if(parent===window)return;addEventListener('message',function init(e){let m=e.data,c=m?.challenge;if(e.source!==parent||m?.type!=='elf-arcade-init'||m.game!=='snowy-sweets'||c?.version!==VERSION||!Number.isInteger(c.seed)||c.seed<0||c.seed>0xffffffff||c.max_moves!==24)return;removeEventListener('message',init);savedCheckpoint=m.checkpoint||null;resolve({...c,audioPreferences:m.audioPreferences});});parent.postMessage({type:'elf-arcade-ready',game:'snowy-sweets'},'*');});
 const rankedMoves=[];
 /* Snowy Sweets · GameBox. Original match-three engine using existing Kenney artwork. */
 (() => {
@@ -40,9 +40,9 @@ const rankedMoves=[];
     ['<path d="M50 9 61 34 88 37 68 56 73 83 50 70 27 83 32 56 12 37 39 34Z" fill="url(#biscuit)" stroke="#915025" stroke-width="4" stroke-linejoin="round"/><path d="M50 20 58 41 79 43 63 57 67 74 50 64 33 74 37 57 21 43 42 41Z" fill="url(#icing)" stroke="#fff5dc" stroke-width="2" stroke-linejoin="round"/><path d="M40 48l4 4m12-8 5 4m-13 11 5-4" stroke="#d94a50" stroke-width="3" stroke-linecap="round"/><circle cx="50" cy="36" r="3" fill="#258c6d"/>',g("biscuit","#ffd899","#bd7238")+g("icing","#fffce7","#efcc88")],
     ['<path d="M50 7Q82 16 87 53Q89 84 50 91Q11 84 13 53Q18 16 50 7Z" fill="url(#berry)" stroke="#a23b55" stroke-width="4"/><path d="M29 30Q19 45 24 61" stroke="#ffd1ca" stroke-width="7" stroke-linecap="round" fill="none"/><path d="M50 7 37 19 50 15 63 19Z" fill="#4d8b59"/><g fill="#fff0db" opacity=".9"><circle cx="43" cy="36" r="2.4"/><circle cx="62" cy="48" r="2.4"/><circle cx="39" cy="65" r="2.4"/><circle cx="57" cy="75" r="2.4"/></g>',g("berry","#ff8b98","#b53b59")],
     ['<path d="M26 31 8 21 13 50 8 79 27 69M74 31 92 21 87 50 92 79 73 69" fill="url(#wrap)" stroke="#16664e" stroke-width="2.5" stroke-linejoin="round"/><path d="M13 32 24 43m-11 25 11-11m63-25-11 11m11 25-11-11" fill="none" stroke="#a8f4c9" stroke-width="3" stroke-linecap="round"/><rect x="24" y="23" width="52" height="54" rx="22" fill="url(#wrap)" stroke="#16664e" stroke-width="3"/><path d="M34 42q6-13 19-12" fill="none" stroke="#e2fff1" stroke-width="5" stroke-linecap="round"/><path d="M28 54 65 29m-30 42 38-26" stroke="#fff9d5" stroke-width="7" opacity=".9"/>',g("wrap","#76e2a9","#168a65")],
-    ['<path d="M50 6c-14 0-23 10-23 22 0 5 2 9 5 13L13 51c-7 5-4 15 4 15 3 0 7-2 14-6l-6 22c-3 10 10 15 15 6l10-18 10 18c5 9 18 4 15-6l-6-22c7 4 11 6 14 6 8 0 11-10 4-15L68 41c3-4 5-8 5-13C73 16 64 6 50 6z" fill="url(#ginger)" stroke="#8d4927" stroke-width="3"/><path d="M39 33q11 11 22 0M12 57l9 2m58 0 9-2M29 79l9 3m24 0 9-3" stroke="#fff1db" stroke-width="4" stroke-linecap="round" fill="none"/><circle cx="42" cy="24" r="3" fill="#fff"/><circle cx="58" cy="24" r="3" fill="#fff"/><circle cx="50" cy="49" r="4" fill="#ce4050"/><circle cx="50" cy="60" r="4" fill="#268763"/>',g("ginger","#e5a264","#a75e31")],
+    ['<path d="M24 19q-7-13 6-15 9-2 15 12h10Q61 2 70 4q13 2 6 15 5 7 5 18 0 11-10 19l9 12q5 9-4 14-7 3-13-6l-2 13q-1 9-11 8-10 1-11-8l-2-13q-6 9-13 6-9-5-4-14l9-12Q19 48 19 37q0-11 5-18Z" fill="url(#gummy)" stroke="#9b4b1d" stroke-width="3"/><path d="M31 28q-5 7-3 14M38 62q-4 8-3 16" stroke="#fff0b0" stroke-width="5" stroke-linecap="round" fill="none" opacity=".85"/><ellipse cx="50" cy="61" rx="13" ry="14" fill="#ffcc56" opacity=".7"/><circle cx="40" cy="35" r="3" fill="#903f17"/><circle cx="60" cy="35" r="3" fill="#903f17"/><path d="M45 44q5 4 10 0" fill="none" stroke="#903f17" stroke-width="3" stroke-linecap="round"/>',g("gummy","#ffd963","#e07a22")],
     ['<circle cx="50" cy="52" r="36" fill="url(#mint)" stroke="#a1436e" stroke-width="2.5"/><circle cx="50" cy="52" r="32" fill="#fff4f3"/><g fill="url(#mint)"><path d="M50 52Q44 30 66 23Q87 36 50 52"/><path d="M50 52Q72 46 79 68Q66 89 50 52"/><path d="M50 52Q56 74 34 81Q13 68 50 52"/><path d="M50 52Q28 58 21 36Q34 15 50 52"/></g><circle cx="50" cy="52" r="32" stroke="#ffffff" stroke-opacity=".65" stroke-width="2" fill="none"/><path d="M27 37q4-9 12-12" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none"/>',g("mint","#eea5e6","#ad3f98")],
-    ['<path d="M14 55c0-23 15-39 36-39s36 16 36 39v9c0 16-72 16-72 0z" fill="url(#pudding)" stroke="#593223" stroke-width="3"/><g fill="#ecc091"><circle cx="30" cy="51" r="3"/><circle cx="62" cy="56" r="3"/><circle cx="45" cy="64" r="3"/><circle cx="73" cy="47" r="2.5"/></g><path d="M17 43c3-17 16-27 33-27s30 10 33 27c-7 5-12-6-20 0-7 5-8 11-15 6-7-5-9-9-17-4-5 4-9 1-14-2z" fill="url(#cream)" stroke="#e7cda4" stroke-width="2"/><circle cx="50" cy="16" r="7" fill="#dc8b46" stroke="#a75e31" stroke-width="2"/><path d="M47 14 54 17" stroke="#fff2be" stroke-width="2"/>',g("pudding","#a65e34","#573024")+g("cream","#fffdf1","#e5cda7")]
+    ['<path d="M21 49 79 49 71 88Q50 94 29 88Z" fill="url(#wrapper)" stroke="#663625" stroke-width="3"/><path d="M35 59 39 84m11-25v27m15-27-4 25" fill="none" stroke="#8b5b3f" stroke-width="3" stroke-linecap="round"/><path d="M17 50q-3-12 10-17-2-11 13-15 4-2 5-12 17 4 19 17 15 0 15 12 10 3 7 13-3 9-36 9t-33-7Z" fill="url(#frost)" stroke="#b07568" stroke-width="2.5"/><path d="M27 37q20 8 43-2M35 24q15 6 26-1" fill="none" stroke="#b07568" stroke-width="2.5" stroke-linecap="round"/><path d="M27 45 33 43m22 4 6 2m9-8 5 2m-28-17 5 2" fill="none" stroke="#bd5373" stroke-width="3" stroke-linecap="round"/>',g("wrapper","#bd8b50","#79472e")+g("frost","#fff3cf","#e4a7a6")]
   ];
   const ART=sweets.map(([b,d])=>svg(b,d));
   // Stripes are clipped to the actual confectionery silhouette, never a floating marker.
@@ -69,8 +69,8 @@ const rankedMoves=[];
     '<path d="M50 23 55 43 76 50 55 56 50 77 44 56 24 50 44 43z" fill="#fffef3" opacity=".95"/><path d="M24 18l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM77 66l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#fff"/><circle cx="73" cy="22" r="3" fill="#fff"/>',
     '<linearGradient id="goldShell" x2="80%" y2="100%"><stop stop-color="#fff7bc"/><stop offset=".45" stop-color="#ffd25f"/><stop offset="1" stop-color="#bd6d18"/></linearGradient><linearGradient id="rainbow" x2="100%" y2="100%"><stop stop-color="#ff739f"/><stop offset=".25" stop-color="#ffd46a"/><stop offset=".5" stop-color="#8fffc1"/><stop offset=".75" stop-color="#79c4ff"/><stop offset="1" stop-color="#c792ff"/></linearGradient><radialGradient id="core"><stop stop-color="#fff"/><stop offset=".6" stop-color="#c5edff"/><stop offset="1" stop-color="#aa83ff"/></radialGradient>');
   const GLASS=svg('<rect x="3" y="3" width="94" height="94" rx="13" fill="#b8f1ff" fill-opacity=".15" stroke="#eaffff" stroke-width="5"/><path d="M8 31l23-23m-13 69 59-59M69 92l23-23" stroke="#fff" stroke-opacity=".65" stroke-width="4" stroke-linecap="round"/><path d="M8 12l15 9-2 13 14 9M93 83l-19-7-8 8" stroke="#77d3f6" stroke-width="2" fill="none"/>');
-  const NAMES=["STAR BISCUITS","BERRY DROPS","WRAPPED MINTS","GINGERBREAD MEN","PEPPERMINT SWIRLS","MINI CAKES"];
-  const FX_ART={row:"assets/fx/row.svg",col:"assets/fx/col.svg",burst:"assets/fx/burst.svg"};
+  const NAMES=["STAR BISCUITS","BERRY DROPS","WRAPPED MINTS","GUMMY BEARS","PEPPERMINT SWIRLS","CUPCAKES"];
+  const FX_ART={row:"../snowy-sweets/assets/fx/row.svg",col:"../snowy-sweets/assets/fx/col.svg",burst:"../snowy-sweets/assets/fx/burst.svg"};
   function spriteUrl(piece){return piece.s==="ultimate"?ULTIMATE_ART:piece.s?powers[piece.s][piece.t]:ART[piece.t];}
   const REDUCED_MOTION = !!window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
   const LEVELS = [
@@ -99,7 +99,7 @@ const rankedMoves=[];
   const CELL_COUNT = N*N;
   let audioContext = null, touch = null, selected = -1, currentLevel = 0;
   let board = [], ice = [], goal = 0, progress = 0, moves = 0, score = 0;
-  let mode = "ready", toastTimer = null, lastFocused = null, generation = 0;
+  let mode = "ready", helpPaused=false, toastTimer = null, lastFocused = null, generation = 0;
   let settings = {last:0,best:0,sound:true,stars:{},levelBest:{}};
   try {
     const data = JSON.parse(localStorage.getItem("gamebox-snowy-sweets-v1") || "{}");
@@ -107,6 +107,7 @@ const rankedMoves=[];
   } catch (_) {}
   if (!settings.stars || typeof settings.stars !== "object") settings.stars = {};
   if (!settings.levelBest || typeof settings.levelBest !== "object") settings.levelBest = {};
+  settings.sound=challenge.audioPreferences?.sfx!==false;
   const save = () => {if(official||eventDemo)return;try{localStorage.setItem("gamebox-snowy-sweets-v1",JSON.stringify(settings));}catch(_){}};
   const sleep = (ms) => new Promise(resolve => setTimeout(resolve,ms));
   const rand = (n) => {if(!official&&!eventDemo)return Math.floor(Math.random()*n);seed=(Math.imul(seed,1664525)+1013904223)>>>0;return Math.floor(seed/4294967296*n);};
@@ -196,7 +197,7 @@ const rankedMoves=[];
   }
   function updateHUD() {
     const level=LEVELS[currentLevel];
-    $("levelNumber").textContent=eventRules?"07":String(currentLevel+1).padStart(2,"0");
+    $("levelNumber").textContent=String(Number.isInteger(challenge.ranked_level)?challenge.ranked_level:currentLevel+1).padStart(2,"0");
     $("movesValue").textContent=moves;
     const scoreNode=$("scoreValue");
     const displayScore=window.elfArcadeDisplayPoints?.(score)??score;
@@ -208,15 +209,15 @@ const rankedMoves=[];
       void scoreNode.offsetWidth;
       scoreNode.classList.add("score-tick");
     }else if(score===0)scoreNode.classList.remove("score-tick");
-    $("bestValue").textContent=(settings.levelBest[currentLevel]||0).toLocaleString("en-GB");
+    $("bestValue").textContent=(window.elfArcadeDisplayPoints?.(settings.levelBest[currentLevel]||0)??(settings.levelBest[currentLevel]||0)).toLocaleString("en-GB");
     let label="";
     if(level.kind==="collect")label="COLLECT "+NAMES[level.target];
     else if(level.kind==="ice")label="CLEAR FROZEN TILES";
-    else label="REACH THE SCORE";
+    else label="BONUS SCORE GOAL";
     $("missionLabel").textContent=label;
-    $("missionIcon").src=level.kind==="collect"?ART[level.target]:level.kind==="ice"?GLASS:ART[0];
+    $("missionIcon").src=level.kind==="collect"?ART[level.target]:level.kind==="ice"?GLASS:ART[0];$("missionIcon").dataset.mission=level.kind;
     $("movesValue").classList.toggle("lowMoves",moves<=5);
-    $("missionProgress").textContent=eventRules&&progress>=goal?"BONUS EARNED":level.kind==="ice"?Math.max(0,goal-progress)+" ICE HITS LEFT":progress.toLocaleString("en-GB")+" / "+goal.toLocaleString("en-GB");
+    $("missionProgress").textContent=eventRules&&progress>=goal?"BONUS EARNED":level.kind==="ice"?Math.max(0,goal-progress)+" ICE HITS LEFT":level.kind==="score"?Math.floor(Math.min(1,progress/goal)*100)+"% OF GOAL":progress.toLocaleString("en-GB")+" / "+goal.toLocaleString("en-GB");
     $("missionFill").style.width=(Math.min(1,progress/goal)*100)+"%";
     if(eventRules)return;
     const thresholds=[0.35,0.65,0.9];
@@ -446,7 +447,7 @@ const rankedMoves=[];
     $(id).classList.remove("show");
     lastFocused?.focus?.({preventScroll:true});checkpointSave();
   }
-  function hasOverlay(){return !!document.querySelector(".sheet.show");}
+  function hasOverlay(){return helpPaused||!!document.querySelector(".sheet.show");}
   function applyGravity() {
     const fall=new Map(),spawn=new Set();
     for(let x=0;x<N;x++){
@@ -812,11 +813,11 @@ const rankedMoves=[];
     }
     save();
     updateHUD();
-    $("resultEyebrow").textContent=managed?"EVENT COMPLETE":won?"SWEET SUCCESS":"OUT OF MOVES";
-    $("resultTitle").textContent=managed?"Final Score":won?"Level Complete!":"Snowed In!";
+    $("resultEyebrow").textContent=managed?"GAME COMPLETE":won?"SWEET SUCCESS":"OUT OF MOVES";
+    $("resultTitle").textContent=managed?"Game Complete!":won?"Level Complete!":"Snowed In!";
     $("resultStars").textContent=won?"★".repeat(starsEarned())+"☆".repeat(3-starsEarned()):"☆☆☆";
     $("resultScore").textContent=(window.elfArcadeDisplayPoints?.(score)??(score)).toLocaleString("en-GB");
-    $("resultBest").textContent=settings.levelBest[currentLevel].toLocaleString("en-GB");
+    $("resultBest").textContent=(window.elfArcadeDisplayPoints?.(settings.levelBest[currentLevel])??settings.levelBest[currentLevel]).toLocaleString("en-GB");
     $("resultMessage").textContent=won?"Goal cleared with "+moves+" moves left!":"You were "+Math.max(0,goal-progress).toLocaleString("en-GB")+" away from the goal.";
     if(eventRules)$("resultMessage").textContent=progress>=goal?"Challenge complete! Bonus included in score.":"All 24 moves used.";
     $("resultPrimaryLabel").textContent=won?(currentLevel===LEVELS.length-1?"All Levels Complete":"Next Level"):"Try Again";
@@ -897,7 +898,7 @@ if(rankedMoves.length===24)parent.postMessage({type:'elf-arcade-replay',trace:{m
   for(const type of ["pointercancel","lostpointercapture"])boardEl.addEventListener(type,e=>{if(touch?.pointer===e.pointerId){clearDrag(touch);touch=null;}});
   window.addEventListener("blur",()=>{clearDrag(touch);touch=null;});
   boardEl.addEventListener("keydown",e=>{
-    const b=e.target.closest(".cell");if(!b)return;
+    const b=e.target.closest(".cell");if(!b||helpPaused)return;
     const i=Number(b.dataset.index),next={ArrowRight:i+1,ArrowLeft:i-1,ArrowDown:i+N,ArrowUp:i-N}[e.key];
     if(e.key==="Enter"||e.key===" "){e.preventDefault();clickCell(i);}
     if(next!==undefined && adjacent(i,next)){
@@ -939,6 +940,12 @@ if(rankedMoves.length===24)parent.postMessage({type:'elf-arcade-replay',trace:{m
     $("soundButton").querySelector("img").src="../assets/gamebox/kenney/icons/Game Icons/White/2x/"+(settings.sound?"audioOn":"audioOff")+".png";
     tone(640,.1);
   });
+  const tableSound=$("tableSound");
+  function renderTableSound(){tableSound.setAttribute("aria-label",settings.sound?"Mute sound":"Enable sound");tableSound.setAttribute("aria-pressed",String(!settings.sound));tableSound.querySelector("span").textContent=settings.sound?"SOUND ON":"SOUND OFF";}
+  tableSound.addEventListener("click",()=>{settings.sound=!settings.sound;renderTableSound();parent.postMessage({type:"elf-arcade-audio-preference",game:"snowy-sweets",channel:"sfx",value:settings.sound},"*");if(settings.sound)tone(640,.1);});
+  window.addEventListener("message",e=>{const m=e.data;if(e.source===parent&&m?.type==="elf-arcade-audio-preferences"&&m.game==="snowy-sweets"&&typeof m.preferences?.sfx==="boolean"){settings.sound=m.preferences.sfx;renderTableSound();}});
+  renderTableSound();
+  $("menuSheet").querySelector(".panelMark").src=ART[0];$("resultSheet").querySelector(".resultMark").src=ART[0];
   bind("helpButton",()=>show("helpSheet"));
   bind("closeHelp",()=>closeSheet("helpSheet"));
   bind("levelPicker",showLevels);bind("openLevels",showLevels);
@@ -963,7 +970,7 @@ if(rankedMoves.length===24)parent.postMessage({type:'elf-arcade-replay',trace:{m
   startLevel(Math.min(LEVELS.length-1,Math.max(0,Number(settings.last)||0)));
   $("startSheet").classList.add("show");
   $("playButton").textContent=managed?"Start 24-move run":"Play Level "+(currentLevel+1);
-  if(eventRules){$("levelPicker").disabled=true;$("levelPicker").querySelector("small").textContent="EVENT";$("startSheet").querySelector("p").textContent="Make as many matches as you can in 24 moves. Complete the challenge shown above the board for a 1,000-point bonus."; }
+  if(eventRules){$("levelPicker").disabled=true;$("levelPicker").querySelector("small").textContent="ROUND";$("startSheet").querySelector("p").textContent="Make as many matches as you can in 24 moves. Complete the displayed challenge for bonus points."; }
   document.querySelectorAll(".splashPieces img").forEach((img,i)=>img.src=ART[[0,1,4,5][i]]);
   $("soundLabel").textContent="Sound "+(settings.sound?"On":"Off");
   $("soundButton").querySelector("img").src="../assets/gamebox/kenney/icons/Game Icons/White/2x/"+(settings.sound?"audioOn":"audioOff")+".png";
@@ -1034,10 +1041,10 @@ if(rankedMoves.length===24)parent.postMessage({type:'elf-arcade-replay',trace:{m
     const scoreMove=prepareLesson(2,hit=>hit[0]);
     await d.say("REACH A SCORE: Keep matching sweets until you reach the target shown.",$("missionProgress"));
     await turn(scoreMove.pair);
-    await d.say("You have 24 moves. Complete your challenge for 1,000 bonus points, and keep matching to build your score.",$("missionProgress"));
+    await d.say("You have 24 moves. Complete your challenge for bonus points, then keep matching.",$("missionProgress"));
   });
 
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
-window.elfArcadeHelpPause=on=>{if(on&&mode==='busy')return false;return true;};
+window.elfArcadeHelpPause=on=>{if(on&&mode==='busy')return false;helpPaused=!!on;if(on){clearDrag(touch);touch=null;}return true;};
 })();

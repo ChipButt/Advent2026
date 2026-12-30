@@ -52,9 +52,9 @@
 <div id="intro" class="overlay show" role="dialog" aria-modal="true" aria-labelledby="introTitle">
   <div class="modal introModal">
     <div class="modalArt"><img src="../assets/gamebox/kenney/2d/Holiday%20Pack%202016/RTS%20pack/Retina/RTSobject_15.png" alt=""></div>
-    
+
     <h1 id="introTitle"><em>Arrow Escape</em></h1>
-    
+
     <p>Clear all twenty arrows. Choose a route with nothing blocking the arrowhead.</p>
     <button class="goldButton" id="playBtn">LET'S PLAY</button>
   </div>
@@ -67,7 +67,7 @@
     <button class="menuButton" id="menuRestartBtn">RESTART LEVEL</button>
     <button class="menuButton" id="soundBtn">SOUND: ON</button>
     <button class="menuButton" id="helpBtn">HOW TO PLAY</button>
-    
+
   </div>
 </div>
 <div id="levelPicker" class="overlay" role="dialog" aria-modal="true" aria-labelledby="levelPickerTitle">
@@ -436,7 +436,7 @@ function finish(won){
    sound('win');
  }
  $('stars').textContent=won?'★'.repeat(stars)+'☆'.repeat(3-stars):'☆☆☆';
- $('resultDetails').textContent=won?(stars===3?'A perfect North Pole delivery!':(originalCount+' arrows cleared · '+lives+' hearts remaining')):'You ran out of hearts. Give it another go!';
+ $('resultDetails').textContent=won?(stars===3?'Perfect escape!':(originalCount+' arrows cleared · '+lives+' hearts remaining')):'You ran out of hearts. Give it another go!';
  $('retryBtn').textContent=won?'PLAY AGAIN':'TRY AGAIN';
  overlay('result');
 

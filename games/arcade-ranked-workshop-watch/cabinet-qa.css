@@ -13,3 +13,22 @@ html[data-ea-season-batch] body :is(.levelCard,.waveAction,.waveBanner,.towerCho
 html[data-ea-season-batch] body .countdownCard{background:none;border:0;border-radius:0;box-shadow:none}
 html[data-ea-season-batch] body .waveBanner{background:#f9fdfff5;border-radius:3px}
 @media(max-width:360px){html[data-ea-season-batch] body .hud{padding:4px;gap:3px}html[data-ea-season-batch] body .hudStat span{font-size:7px!important}html[data-ea-season-batch] body .towerChoice>span:not(.towerSpriteThumb){font-family:system-ui;font-size:8px}}
+
+/* Same exact year-round sprites as the live defenders, not old holiday variants. */
+html[data-ea-season-batch] body .towerChoice .towerSpriteThumb{
+  width:32px;height:30px;background-size:512px 512px!important;background-position:-48px -51px!important;
+}
+.snowAThumb{background-image:url("../shared/arcade-all-season/neutral-tower-A.png")!important}
+.snowCThumb,.heroSnowman{background-image:url("../shared/arcade-all-season/neutral-hero.png")!important}
+.snowDThumb{background-image:url("../shared/arcade-all-season/neutral-tower-D.png")!important}
+.snowEThumb{background-image:url("../shared/arcade-all-season/neutral-tower-E.png")!important}
+.snowFThumb{background-image:url("../shared/arcade-all-season/neutral-tower-F.png")!important}
+.snowGThumb{background-image:url("../shared/arcade-all-season/neutral-tower-G.png")!important}
+.heroGingerbread{background-image:url("../shared/arcade-all-season/neutral-ginger.png")!important}
+.heroSlime{background-image:url("../shared/arcade-all-season/neutral-slime.png")!important}
+html[data-ea-season-batch] body .hud .hudStat :is(span,strong){text-shadow:none!important;filter:none!important;letter-spacing:0}
+html[data-ea-season-batch] body .hud .hudStat strong{font:400 16px/1 CabinetPixel,monospace!important}
+html[data-ea-season-batch] body .towerChoice{background:linear-gradient(#f6fbfe,#dfedf4);border-color:#90b4c6;box-shadow:0 2px 0 #6e9ba9}
+html[data-ea-season-batch] body .towerChoice.selected{background:linear-gradient(#fff8d5,#f2dba0);border-color:#c59b43;box-shadow:0 2px 0 #a87629}
+html[data-ea-season-batch] body .towerChoice>span:not(.towerSpriteThumb){font-size:8px;font-weight:500}
+html[data-ea-season-batch] body .towerChoice small{font-size:11px;font-weight:700;color:#795218}

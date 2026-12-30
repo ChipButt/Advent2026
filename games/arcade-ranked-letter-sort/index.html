@@ -8,7 +8,7 @@
     <meta name="description" content="Sort village letters to the right mail sacks in this mailroom arcade game." />
     <title>Letter Sort · GameBox</title>
     <link rel="stylesheet" href="../santa-letter-sort/style.css?v=letter-sort-v2" />
-  <script src="../shared/elf-race-sound.js?v=1"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-batch2.css?v=2"><link rel="stylesheet" href="ranked-cabinet.css?v=1"><link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1"><script defer src="../shared/arcade-action-press.js?v=4-split-audio1"></script></head>
+  <script src="../shared/elf-race-sound.js?v=1"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-batch2.css?v=2"><link rel="stylesheet" href="ranked-cabinet.css?v=2-mailroom"><link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1"><script defer src="../shared/arcade-action-press.js?v=4-split-audio1"></script></head>
   <body>
     <main class="game-shell">
       <header class="topbar">
@@ -27,7 +27,7 @@
       </header>
 
       <div class="world-wrap" id="stageWrap">
-        <canvas id="world" aria-label="North Pole mailroom"></canvas>
+        <canvas id="world" aria-label="Elfington mailroom"></canvas>
         <div class="world-glint glint-one" aria-hidden="true"></div>
         <div class="world-glint glint-two" aria-hidden="true"></div>
       </div>
@@ -102,7 +102,7 @@
             <strong id="destinationLabel">TOY TOWN</strong>
             <span class="address-rule"></span>
             <span class="recipient-label" id="recipientLabel">ATTN: MILO</span>
-            <span class="address-line" id="addressLabel">12 MISTLETOE LANE · ELFINGTON</span>
+            <span class="address-line" id="addressLabel">12 MEADOW LANE · ELFINGTON</span>
           </div>
           <span class="letter-corner corner-top" aria-hidden="true"></span>
           <span class="letter-corner corner-bottom" aria-hidden="true"></span>
@@ -129,7 +129,7 @@
           <span>SORT AGAIN</span>
           <span class="button-arrow" aria-hidden="true">→</span>
         </button>
-        
+
       </section>
 
       <div id="pauseOverlay" class="pause-overlay" hidden>
@@ -146,6 +146,6 @@
     </main>
 
     <script src="../shared/gamebox-pixel-art.js?v=3"></script>
-    <script src="game.js?v=ranked-letter-v1&amp;audio=1&amp;globalAudio=1"></script>
+    <script src="game.js?mailroom=2&v=ranked-letter-v1&amp;audio=1&amp;globalAudio=1"></script>
   </body>
 </html>

@@ -5,3 +5,9 @@ html[data-ea-game="santa-letter-sort"] .best-badge{display:none!important}
 html[data-ea-game="santa-letter-sort"] .progress-caption .micro-label:first-child{display:inline!important;visibility:visible!important}
 html[data-ea-game="santa-letter-sort"] .progress-caption{flex:0 0 auto;gap:5px;align-items:center}
 html[data-ea-game="santa-letter-sort"] .progress-bar{min-width:0}
+
+/* Fixed three-row route footprint makes all four-to-six route shifts predictable. */
+html[data-ea-game="santa-letter-sort"] .sack-button{min-height:clamp(57px,calc((100dvh - 315px)/3),126px);padding-top:14px}
+html[data-ea-game="santa-letter-sort"] .route-name{font-weight:850;font-size:clamp(12px,3.5vw,17px)}
+html[data-ea-game="santa-letter-sort"] .route-hint{font-size:11px;letter-spacing:.12em}
+@media(max-height:550px){html[data-ea-game="santa-letter-sort"] .sack-button{padding-top:10px;min-height:57px}html[data-ea-game="santa-letter-sort"] .route-hint{font-size:9px}}

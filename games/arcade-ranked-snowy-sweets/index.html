@@ -7,22 +7,22 @@
 
 <title>Snowy Sweets · GameBox</title>
 <link rel="stylesheet" href="../snowy-sweets/style.css?v=16-specials">
-<script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"></head>
+<script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"><link rel="stylesheet" href="table-polish.css?v=1"></head>
 <body>
 <div class="app">
   <header class="hud">
-    <a class="roundAsset hudButton backButtonAsset" href="../" aria-label="Back to GameBox"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/arrowLeft.png" alt=""></a>
+    <a class="roundAsset hudButton backButtonAsset" href="../" aria-label="Back to Arcade"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/arrowLeft.png" alt=""></a>
     <div class="titleStack"><h1>SNOWY SWEETS</h1></div>
     <button id="menuButton" class="roundAsset hudButton settingsButtonAsset" type="button" aria-label="Open game menu"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/gear.png" alt=""></button>
   </header>
   <main class="stage">
     <section class="gameFrame" aria-label="Snowy Sweets match three puzzle">
       <div class="levelHead">
-        <button id="levelPicker" type="button" class="levelBadge" aria-label="Choose level"><small>LEVEL</small><b id="levelNumber">01</b></button>
-        <div class="mission"><div class="missionHeading"><img id="missionIcon" src="assets/tile_0014.png" alt=""><small id="missionLabel">COLLECT STAR BISCUITS</small></div><div class="missionTrack"><div id="missionFill"></div></div><strong id="missionProgress">0 / 12</strong></div>
+        <button id="levelPicker" type="button" class="levelBadge" aria-label="Current round"><small>LEVEL</small><b id="levelNumber">01</b></button>
+        <div class="mission"><div class="missionHeading"><img id="missionIcon" src="../snowy-sweets/assets/tile_0014.png" alt=""><small id="missionLabel">COLLECT STAR BISCUITS</small></div><div class="missionTrack"><div id="missionFill"></div></div><strong id="missionProgress">0 / 12</strong></div>
         <div class="movesBadge"><small>MOVES</small><b id="movesValue">20</b></div>
       </div>
-      <div class="scoreLine"><span>SCORE <b id="scoreValue">0</b></span><span>BEST <b id="bestValue">0</b></span></div>
+      <div class="scoreLine"><span>SCORE <b id="scoreValue">0</b></span><button id="tableSound" class="table-sound" type="button" aria-label="Mute sound" aria-pressed="false"><span>SOUND ON</span></button><span>BEST <b id="bestValue">0</b></span></div>
       <div class="boardShell">
         <div id="board" class="board" role="grid" aria-label="8 by 8 sweets puzzle board"></div>
         <div id="fallLayer" aria-hidden="true"></div>
@@ -40,24 +40,24 @@
 </div>
 <div id="startSheet" class="sheet show" role="dialog" aria-modal="true" aria-labelledby="startTitle">
   <section class="panel splashPanel">
-    
+
     <span class="eyebrow">SWEET SHOP PUZZLE</span><h2 id="startTitle">Snowy Sweets</h2>
     <div class="splashPieces" aria-hidden="true">
-      <img src="assets/tile_0014.png" alt="">
-      <img src="assets/candy-cane-complete.png" alt="">
-      <img src="assets/tile_0080.png" alt="">
-      <img src="assets/tile_0082.png" alt="">
+      <img src="../snowy-sweets/assets/tile_0014.png" alt="">
+      <img src="../snowy-sweets/assets/candy-cane-complete.png" alt="">
+      <img src="../snowy-sweets/assets/tile_0080.png" alt="">
+      <img src="../snowy-sweets/assets/tile_0082.png" alt="">
     </div>
     <p>Swap sweet treats, crack the ice and set off cascading candy combos.</p>
     <button id="playButton" class="assetAction primaryAction" type="button"><span>Play Level 1</span></button>
     <button id="startLevels" class="assetAction secondaryAction" type="button"><span>Choose a Level</span></button>
-    <span class="testNote">TEST EDITION · ALL 12 LEVELS AVAILABLE</span>
+
   </section>
 </div>
 <div id="menuSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="menuTitle">
   <section class="panel">
     <button class="roundAsset closeButton backButtonAsset" id="closeMenu" type="button" aria-label="Close menu"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/cross.png" alt=""></button>
-    <img class="panelMark" src="../assets/gamebox/kenney/2d/Holiday Pack 2016/RTS pack/Retina/RTSobject_15.png" alt="" aria-hidden="true">
+    <img class="panelMark" src="../snowy-sweets/assets/tile_0014.png" alt="" aria-hidden="true">
     <span class="eyebrow">SWEET SHOP PUZZLE</span><h2 id="menuTitle">Game Menu</h2>
     <div class="menuStat">BEST SCORE <strong id="menuBest">0</strong></div>
     <button id="soundButton" class="assetAction secondaryAction" type="button"><img src="../assets/gamebox/kenney/icons/Game Icons/White/2x/audioOn.png" alt=""><span id="soundLabel">Sound On</span></button>
@@ -89,7 +89,7 @@
 </div>
 <div id="resultSheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="resultTitle">
   <section class="panel resultPanel">
-    <img class="resultMark" src="../assets/gamebox/kenney/2d/Holiday Pack 2016/RTS pack/Retina/RTSobject_15.png" alt="" aria-hidden="true">
+    <img class="resultMark" src="../snowy-sweets/assets/tile_0014.png" alt="" aria-hidden="true">
     <span class="eyebrow" id="resultEyebrow">SWEET SUCCESS</span><h2 id="resultTitle">Level Complete!</h2>
     <div class="resultStars" id="resultStars" aria-label="Stars earned">★★★</div>
     <div class="resultFigures"><div><small>SCORE</small><strong id="resultScore">0</strong></div><div><small>BEST</small><strong id="resultBest">0</strong></div></div>
@@ -99,6 +99,6 @@
     <button id="resultLevels" class="assetAction secondaryAction" type="button"><span>Choose Level</span></button>
   </section>
 </div>
-<script type="module" src="game.js"></script>
+<script type="module" src="game.js?v=1-sweets-review"></script>
 </body>
 </html>
