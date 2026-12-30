@@ -5,7 +5,7 @@
 <meta name="theme-color" content="#102e37">
 <title>Syrup Sort</title>
 <script src="../shared/arcade-sound.js?v=3-syrup"></script>
-<link rel="stylesheet" href="cabinet.css?v=9-settings-letters">
+<link rel="stylesheet" href="cabinet.css?v=10-boundary">
 <link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1">
 <script defer src="../shared/arcade-action-press.js?v=5-syrup"></script>
 <script src="../shared/arcade-auto-start.js?v=ranked-help1"></script>
@@ -27,5 +27,9 @@
  </section>
 </section>
 <footer class="controls" id="controls" aria-label="Additional game controls"><button id="undo" type="button" aria-label="Undo last pour, costs one pour" disabled><span>UNDO</span><small>1 POUR</small></button></footer>
-<output id="announce" class="sr-only" aria-live="polite"></output>
-</main><script type="module" src="game.mjs?v=19-settings-letters"></script></body></html>
+<section id="syrupBoundary" class="syrup-boundary" role="dialog" aria-modal="true" aria-labelledby="boundaryTitle" hidden>
+ <article class="syrup-boundary-sheet"><h2 id="boundaryTitle">LEVEL COMPLETE!</h2><div id="boundaryAward" class="boundary-award"></div>
+ <div class="boundary-score"><div><small>TOTAL SCORE</small><strong id="boundaryScore">0</strong></div><div><small>TICKETS EARNED</small><strong id="boundaryTickets">0</strong></div></div>
+ <div class="boundary-actions"><button id="boundaryContinue" type="button">CONTINUE</button><button id="boundaryCashout" type="button">CASH OUT</button></div><p id="boundaryStatus" role="status"></p></article>
+ </section><output id="announce" class="sr-only" aria-live="polite"></output>
+</main><script type="module" src="game.mjs?v=20-boundary"></script></body></html>

@@ -74,13 +74,15 @@ let assetsReady=false,audioCtx=null,sound=true,paused=true,pausedAt=0,lastTime=0
 /* Ranked audio preferences are independent; preserve legacy effects when standalone. */
 const eaSfxEnabled=()=>window.ElfArcadeSound?.enabled('sfx')??sound;
 let eaAudioMaster=null;
-function eaMusicSync(){const api=window.ElfArcadeSound;if(!api)return;const active=!!(started&&!submitted&&!paused&&!eaHelpPaused&&!restoring&&!hiddenHold),threat=Math.max(0,Math.min(1,Math.floor((levelIndex/Math.max(1,LEVELS.length-1))*10)/10));api.musicUpdate({active,threat});}
+function eaMusicSync(){const api=window.ElfArcadeSound;if(!api)return;const active=!!(started&&!submitted&&!paused&&!eaHelpPaused&&!restoring&&!hiddenHold&&!boundaryPending),threat=Math.max(0,Math.min(1,Math.floor((levelIndex/Math.max(1,LEVELS.length-1))*10)/10));api.musicUpdate({active,threat});}
 function eaSoundGain(p){if(eaAudioMaster)eaAudioMaster.gain.value=p.sfx?1:0;}
 
 const MAX_RANKED_TICKS=432000,CONTROL_ALPHABET="ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/";
 let challenge=null,started=false,submitted=false,tick=0,simMs=0,accumulator=0,actions=[],controls="",rankingExpired=false,rankedScore=null,pendingX=-1,pendingLaunch=0,mask=0,lastMask=0,randomGame=seeded(1),savedResume=null,restoring=false,checkpointAt=0,hiddenHold=false;
 const endurance=()=>challenge?.version==="block-breaker-replay-v2",scoreForRank=()=>rankingExpired?rankedScore:score;
-let state='ready',levelIndex=0,score=0,highScore=readHighScore(),lives=3,combo=0,comboBest=0;
+let levelBaseRaw=0;let state='ready',levelIndex=0,score=0,highScore=readHighScore(),lives=3,combo=0,comboBest=0;
+let boundaryPending=false,cashoutPending=false,continuedLevel=0;
+const boundaryEl=id=>document.getElementById(id);
 let bricks=[],balls=[],powerups=[],particles=[],lasers=[];
 let brickGrid=Array.from({length:ROWS},function(){return Array(COLS).fill(null);});
 let breakableRemaining=0;
@@ -307,6 +309,7 @@ function newRun(){
   loadCurrentLevel(true);
 }
 function loadCurrentLevel(first){
+  levelBaseRaw=score;
   clearTimeout(toastTimer);powerToast.classList.remove('show');
   const cfg=LEVELS[levelIndex];visualBursts.length=0;bricks=buildLevel(levelIndex);levelNameEl.textContent=cfg.name;
   powerups=[];lasers=[];pendingGifts=[];fireHits=0;rallyBreaks=0;nextPowerAt=simMs+2500;lastLaserShot=0;laserSide=1;Object.keys(effects).forEach(function(k){effects[k]=0;});speedFactorApplied=1;
@@ -800,7 +803,31 @@ function render(now){
   drawBackground();drawHud(now);drawBricks();drawLasers();drawParticles();drawBursts(now);drawPowerups();drawPaddle(now);drawBalls(now);drawOverlayText(now);
 }
 const checkpointGame='block-breaker';
-function publishCheckpoint(){if(endurance()&&started&&!submitted&&!rankingExpired&&!restoring)parent.postMessage({type:'elf-arcade-run-checkpoint',game:checkpointGame,checkpoint:{version:1,seed:challenge.seed,trace:{ticks:Math.min(tick,MAX_RANKED_TICKS),controls},pendingX,pendingLaunch}},'*');}
+function boundaryEligible(){return endurance()&&!rankingExpired&&state==='levelClear'&&levelIndex<LEVELS.length-1&&continuedLevel!==levelIndex+1&&tick<MAX_RANKED_TICKS;}
+function clearBoundaryControls(){mask=0;pendingX=-1;pendingLaunch=0;pointerId=null;lastPointerX=null;accumulator=0;lastTime=performance.now();}
+function showStageBoundary(){
+  boundaryPending=true;clearBoundaryControls();
+  const points=window.elfArcadeDisplayPoints?.(score)??score;
+  boundaryEl('stageTitle').textContent='LEVEL '+(levelIndex+1)+' COMPLETE!';
+  boundaryEl('stageAward').textContent='+'+(points-(window.elfArcadeDisplayPoints?.(levelBaseRaw)??levelBaseRaw))+' POINTS';boundaryEl('stageScore').textContent=String(points);boundaryEl('stageTickets').textContent=String(Math.floor(points/10));
+  boundaryEl('stageContinue').disabled=cashoutPending;boundaryEl('stageCashout').disabled=false;
+  boundaryEl('stageCashout').textContent=cashoutPending?'RETRY CASH OUT':'CASH OUT';
+  boundaryEl('stageStatus').textContent=cashoutPending?'Cash-out awaiting confirmation.':'';
+  boundaryEl('stageBoundary').hidden=false;document.querySelector('.app').inert=true;boundaryEl('stageContinue').focus({preventScroll:true});
+  publishCheckpoint();
+}
+function continueStageBoundary(){
+  if(!boundaryPending||cashoutPending)return;continuedLevel=levelIndex+1;boundaryPending=false;boundaryEl('stageBoundary').hidden=true;document.querySelector('.app').inert=false;clearBoundaryControls();publishCheckpoint();
+}
+function cashoutStageBoundary(){
+  if(!boundaryPending||boundaryEl('stageCashout').disabled)return;
+  cashoutPending=true;boundaryEl('stageContinue').disabled=boundaryEl('stageCashout').disabled=true;boundaryEl('stageCashout').textContent='CASHING OUT';boundaryEl('stageStatus').textContent='Checking your score…';
+  publishCheckpoint();parent.postMessage({type:'elf-arcade-boundary-cashout',game:checkpointGame},'*');
+}
+boundaryEl('stageContinue').addEventListener('click',continueStageBoundary);boundaryEl('stageCashout').addEventListener('click',cashoutStageBoundary);
+window.addEventListener('message',e=>{if(e.source!==parent||e.data?.game!==checkpointGame||e.data?.type!=='elf-arcade-boundary-cashout-retry'||!boundaryPending||!cashoutPending)return;boundaryEl('stageCashout').disabled=false;boundaryEl('stageCashout').textContent='RETRY CASH OUT';boundaryEl('stageStatus').textContent='Result not confirmed. Retry cash out.';});
+
+function publishCheckpoint(){if(endurance()&&started&&!submitted&&!rankingExpired&&!restoring)parent.postMessage({type:'elf-arcade-run-checkpoint',game:checkpointGame,checkpoint:{version:1,seed:challenge.seed,trace:{ticks:Math.min(tick,MAX_RANKED_TICKS),controls},pendingX,pendingLaunch,continuedLevel,boundaryPending,cashoutPending,terminalOutcome:state==='victory'?'victory':null}},'*');}
 function tryRestore(){if(assetsReady&&challenge&&savedResume&&!started&&!restoring){const saved=savedResume;savedResume=null;void startGame(saved);}}
 async function startGame(saved=null){
  if(!challenge||!assetsReady||started)return;randomGame=seeded(challenge.seed);simMs=0;tick=0;controls='';newRun();started=true;paused=false;lastTime=0;howToSheet.classList.remove('show');
@@ -809,10 +836,12 @@ async function startGame(saved=null){
  for(let i=0;i<tr.ticks;i++){if(['gameOver','victory'].includes(state))throw Error('postterminal');const a=CONTROL_ALPHABET.indexOf(tr.controls[i*2]),b=CONTROL_ALPHABET.indexOf(tr.controls[i*2+1]),n=a*64+b,x=n>>3;if(a<0||b<0||x>391)throw Error('bad control');pendingX=x?(x-1)*10:-1;mask=n&3;pendingLaunch=(n&4)?1:0;stepRankedTick();if(i%500===499)await new Promise(r=>setTimeout(r,0));}
  if(controls!==tr.controls)throw Error('checkpoint mismatch');
  pendingX=Number.isInteger(saved.pendingX)&&saved.pendingX>=-1&&saved.pendingX<=3900?saved.pendingX:-1;pendingLaunch=saved.pendingLaunch===1?1:0;mask=0;
+ continuedLevel=Number.isInteger(saved.continuedLevel)&&saved.continuedLevel>=0&&saved.continuedLevel<=levelIndex+1?saved.continuedLevel:0;
+ cashoutPending=state==='levelClear'&&continuedLevel!==levelIndex+1&&saved.cashoutPending===true;
  }catch{randomGame=seeded(challenge.seed);simMs=0;tick=0;controls='';mask=0;pendingX=-1;pendingLaunch=0;newRun();resultSheet.classList.remove('show');}
  finally{restoring=false;}
  }
- accumulator=0;lastTime=performance.now();publishCheckpoint();if(['gameOver','victory'].includes(state))submit();else if(tick===MAX_RANKED_TICKS){rankingExpired=true;rankedScore=score;parent.postMessage({type:'elf-arcade-ranked-prefix',game:checkpointGame,trace:{ticks:MAX_RANKED_TICKS,controls}},'*');}
+ accumulator=0;lastTime=performance.now();if(boundaryEligible())showStageBoundary();publishCheckpoint();if(['gameOver','victory'].includes(state))submit();else if(tick===MAX_RANKED_TICKS){rankingExpired=true;rankedScore=score;parent.postMessage({type:'elf-arcade-ranked-prefix',game:checkpointGame,trace:{ticks:MAX_RANKED_TICKS,controls}},'*');}
  if(!saved)ensureAudio();
 }
 function submit(){if(submitted||restoring)return;publishCheckpoint();submitted=true;parent.postMessage({type:'elf-arcade-replay',game:'block-breaker',trace:endurance()?{ticks:Math.min(tick,MAX_RANKED_TICKS),controls}:{ticks:tick,actions}},'*');}
@@ -826,12 +855,13 @@ function stepRankedTick(){
     tick++;simMs=tick*1000/60;update(1/60,simMs);
     if(!endurance()&&tick>=21600&&!['victory','gameOver'].includes(state))finishRun(false);
     if(['victory','gameOver'].includes(state))submit();
+    else if(!restoring&&boundaryEligible())showStageBoundary();
     else if(!restoring&&endurance()&&tick===MAX_RANKED_TICKS){rankingExpired=true;rankedScore=score;parent.postMessage({type:'elf-arcade-ranked-prefix',game:'block-breaker',trace:{ticks:MAX_RANKED_TICKS,controls}},'*');}
 }
 let renderedAt=-Infinity;
 function loop(now){
   const raw=lastTime?Math.min(.15,(now-lastTime)/1000):0;lastTime=now;
-  if(started&&!submitted&&!eaHelpPaused&&!restoring&&!hiddenHold){accumulator+=raw;while(accumulator>=1/60&&!submitted){accumulator-=1/60;
+  if(started&&!submitted&&!eaHelpPaused&&!restoring&&!hiddenHold&&!boundaryPending){accumulator+=raw;while(accumulator>=1/60&&!submitted&&!boundaryPending){accumulator-=1/60;
     stepRankedTick();
   }}
   if(now-checkpointAt>=500){checkpointAt=now;publishCheckpoint();}
@@ -847,11 +877,11 @@ function movePaddleTo(x,now){
 // Relative native drag, quantised before the fixed step; all score is reconstructed remotely.
 let lastPointerX=null,dragTarget=0;
 function clearDrag(e){if(e.pointerId===pointerId){pointerId=null;lastPointerX=null;}}
-window.elfArcadeJoystickInput=dir=>{pointerId=null;lastPointerX=null;pendingX=-1;mask&=~3;if(started&&!submitted&&!restoring){if(dir==='left')mask|=1;else if(dir==='right')mask|=2;}};window.elfArcadeLaunchBall=()=>{if(started&&!submitted&&!restoring){ensureAudio();pendingLaunch=1;publishCheckpoint();}};
-canvas.addEventListener('pointerdown',e=>{if(window.elfArcadeJoystickActive?.()||!started||submitted||restoring||pointerId!==null||e.button!==0)return;e.preventDefault();ensureAudio();pointerId=e.pointerId;lastPointerX=canvasPos(e).x;dragTarget=pendingX>=0?pendingX/10:paddle.x;try{canvas.setPointerCapture(e.pointerId)}catch(_){}pendingLaunch=1;});
+window.elfArcadeJoystickInput=dir=>{pointerId=null;lastPointerX=null;pendingX=-1;mask&=~3;if(started&&!submitted&&!restoring&&!boundaryPending){if(dir==='left')mask|=1;else if(dir==='right')mask|=2;}};window.elfArcadeLaunchBall=()=>{if(started&&!submitted&&!restoring&&!boundaryPending){ensureAudio();pendingLaunch=1;publishCheckpoint();}};
+canvas.addEventListener('pointerdown',e=>{if(window.elfArcadeJoystickActive?.()||!started||submitted||restoring||boundaryPending||pointerId!==null||e.button!==0)return;e.preventDefault();ensureAudio();pointerId=e.pointerId;lastPointerX=canvasPos(e).x;dragTarget=pendingX>=0?pendingX/10:paddle.x;try{canvas.setPointerCapture(e.pointerId)}catch(_){}pendingLaunch=1;});
 canvas.addEventListener('pointermove',e=>{if(e.pointerId!==pointerId||lastPointerX===null)return;const x=canvasPos(e).x,dx=x-lastPointerX;lastPointerX=x;if(Number.isFinite(dx)){dragTarget=clamp(dragTarget+dx,0,W);pendingX=Math.round(dragTarget*10);}});
 for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,clearDrag);
-document.addEventListener('keydown',e=>{if(!started||submitted||restoring)return;const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a'){mask|=1;e.preventDefault()}if(k==='arrowright'||k==='d'){mask|=2;e.preventDefault()}if(e.code==='Space'){if(!e.repeat)pendingLaunch=1;e.preventDefault()}});
+document.addEventListener('keydown',e=>{if(!started||submitted||restoring||boundaryPending)return;const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a'){mask|=1;e.preventDefault()}if(k==='arrowright'||k==='d'){mask|=2;e.preventDefault()}if(e.code==='Space'){if(!e.repeat)pendingLaunch=1;e.preventDefault()}});
 document.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')mask&=~1;if(k==='arrowright'||k==='d')mask&=~2});
 window.addEventListener('blur',()=>{mask=0;pointerId=null;lastPointerX=null;});
 const start=document.getElementById('startGameButton');start.disabled=true;
@@ -866,7 +896,7 @@ Promise.all([loadAssets(),document.fonts.load('16px "Elfington Pixel"').catch(()
 parent.postMessage({type:'elf-arcade-ready',game:'block-breaker'},'*');
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
-var eaHelpPaused=false;window.elfArcadeActionAudioEnabled=()=>!!(eaSfxEnabled()&&started&&!submitted&&!paused&&!eaHelpPaused);
+var eaHelpPaused=false;window.elfArcadeActionAudioEnabled=()=>!!(eaSfxEnabled()&&started&&!submitted&&!paused&&!eaHelpPaused&&!boundaryPending);
 window.ElfArcadeSound?.subscribe(eaSoundGain);
 window.elfArcadeHelpPause=on=>{eaHelpPaused=!!on;mask=0;pendingX=-1;pendingLaunch=0;pointerId=null;lastPointerX=null;accumulator=0;lastTime=performance.now();eaMusicSync();return true;};
 })();

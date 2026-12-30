@@ -7,7 +7,7 @@
 
 <title>Snowy Sweets · GameBox</title>
 <link rel="stylesheet" href="../snowy-sweets/style.css?v=16-specials">
-<script src="../shared/arcade-music-engine.js?v=3-sweets"></script><script src="../shared/arcade-sound.js?v=3-sweets"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"><link rel="stylesheet" href="table-polish.css?v=1"><link rel="stylesheet" href="arcade-polish.css?v=1"></head>
+<script src="../shared/arcade-music-engine.js?v=3-sweets"></script><script src="../shared/arcade-sound.js?v=3-sweets"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"><link rel="stylesheet" href="table-polish.css?v=1"><link rel="stylesheet" href="arcade-polish.css?v=2-boundary"></head>
 <body>
 <div class="app">
   <header class="hud">
@@ -99,6 +99,10 @@
     <button id="resultLevels" class="assetAction secondaryAction" type="button"><span>Choose Level</span></button>
   </section>
 </div>
-<script type="module" src="game.js?v=2-endurance"></script>
+<section id="sweetsBoundary" class="sweets-boundary" role="dialog" aria-modal="true" aria-labelledby="boundaryTitle" hidden>
+ <article class="sweets-boundary-sheet"><h2 id="boundaryTitle">STAGE COMPLETE!</h2><div id="boundaryAward" class="boundary-award"></div><div class="boundary-score"><div><small>TOTAL SCORE</small><strong id="boundaryScore">0</strong></div><div><small>TICKETS EARNED</small><strong id="boundaryTickets">0</strong></div></div>
+ <div class="boundary-actions"><button id="boundaryContinue" type="button">CONTINUE</button><button id="boundaryCashout" type="button">CASH OUT</button></div><p id="boundaryStatus" role="status"></p></article>
+</section>
+<script type="module" src="game.js?v=3-boundary"></script>
 </body>
 </html>

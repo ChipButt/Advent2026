@@ -6,7 +6,7 @@ const $ = id => document.getElementById(id);
 const W=480,H=760, LEFT=42, TOP=106, STEP=44, RISE=38, RADIUS=20, SHOOT_X=240, SHOOT_Y=684, DANGER=607;
 const WALL_MIN=40,WALL_MAX=440;
 const launch=new URLSearchParams(typeof location==='undefined'?'':location.search), managed=true, official=true;
-let seedState=1, elapsed=0, completed=0, runScore=0, submitted=false,challenge=null,tick=0,accumulator=0,actions=[],controls='',pendingSwap=0,pendingFire=-1,pendingCount=0,rankedScore=null;
+let stageBaseRaw=0;let seedState=1, elapsed=0, completed=0, runScore=0, submitted=false,challenge=null,tick=0,accumulator=0,actions=[],controls='',pendingSwap=0,pendingFire=-1,pendingCount=0,rankedScore=null;
 const MAX_RANKED_TICKS=432000, CONTROL_ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 const endurance=()=>['bubble-replay-v2','bubble-replay-v3'].includes(challenge?.version);
 const trace=()=>endurance()?{ticks:Math.min(tick,MAX_RANKED_TICKS),controls}:{ticks:tick,actions};
@@ -27,6 +27,7 @@ function eaMusicSync(){const api=window.ElfArcadeSound;if(!api)return;const acti
 function eaSoundGain(p){if(eaAudioMaster)eaAudioMaster.gain.value=p.sfx?1:0;}
 
 let hintTimer=0;
+let boundaryPending=false,cashoutPending=false;
 const sheets=['startSheet','menuSheet','helpSheet','levelsSheet','resultSheet'];
 const card = (r,c)=>board[r]?.[c]||null;
 const widthAt=r=>10-((r+phase)&1);
@@ -89,7 +90,7 @@ function saveBest(){
  if(score>best){best=score;store.set('best',best)}
 }
 function makeBoard(n){
- if(n===1){runScore=0;completed=0;submitted=false;tick=0;accumulator=0;actions=[];controls='';pendingSwap=0;pendingFire=-1;pendingCount=0;rankedScore=null;} seedState=((challenge?.seed??1)+n*9973)>>>0;elapsed=0;
+ if(n===1){runScore=0;completed=0;submitted=false;tick=0;accumulator=0;actions=[];controls='';pendingSwap=0;pendingFire=-1;pendingCount=0;rankedScore=null;} stageBaseRaw=runScore;seedState=((challenge?.seed??1)+n*9973)>>>0;elapsed=0;
  level=n;active=Math.min(6,3+Math.ceil(n/3));phase=0;score=0;misses=0;shots=0;combo=0;
  board=[];particles=[];shot=null;aim=-Math.PI/2;
  const rows=Math.min(10,4+Math.ceil(n/2));
@@ -120,6 +121,7 @@ function pause(){
  mode='paused';eaMusicSync();$('soundBtn').textContent='SOUND: '+(eaSfxEnabled()?'ON':'OFF');openSheet('menuSheet');checkpoint.publish(true);
 }
 function resume(){
+ if(boundaryPending)return;
  if(mode==='paused')mode='playing';
  closeSheets();last=performance.now();eaMusicSync();
 }
@@ -225,7 +227,14 @@ function finish(won){
  if(won&&managed){
   addScore(1000+Math.max(0,45-shots)*15+Math.max(0,900-Math.floor(elapsed*10)));
   completed++;
-  if(endurance()||level<3){playSound(1170,.25,'sine');runScore+=score;makeBoard(level+1);hint(endurance()?'STAGE '+level:'STAGE '+level+' OF 3');return;}
+  if(endurance()||level<3){
+   playSound(1170,.25,'sine');runScore+=score;
+   if(endurance()&&tick<MAX_RANKED_TICKS){score=0;mode='boundary';boundaryPending=true;pointerActive=false;pendingSwap=0;pendingFire=-1;pendingCount=0;accumulator=0;
+    if(!checkpoint.busy&&rankedScore===null)showStageBoundary();else if(!checkpoint.busy)advanceStageBoundary();
+    return;
+   }
+   makeBoard(level+1);hint(endurance()?'STAGE '+level:'STAGE '+level+' OF 3');return;
+  }
  }
  if(won){
   if(!managed)addScore(Math.max(0,180-shots*4)+level*45);
@@ -250,6 +259,16 @@ function finish(won){
 if(managed&&!submitted&&!checkpoint.busy&&window.parent!==window){submitted=true;parent.postMessage({type:"elf-arcade-replay",trace:trace()},"*");}
 
 }
+function showStageBoundary(){
+ closeSheets();const points=window.elfArcadeDisplayPoints?.(runScore)??runScore;
+ $('stageTitle').textContent='LEVEL '+completed+' COMPLETE!';$('stageAward').textContent='+'+(points-(window.elfArcadeDisplayPoints?.(stageBaseRaw)??stageBaseRaw))+' POINTS';$('stageScore').textContent=String(points);$('stageTickets').textContent=String(Math.floor(points/10));
+ $('stageContinue').disabled=cashoutPending;$('stageCashout').disabled=false;$('stageCashout').textContent=cashoutPending?'RETRY CASH OUT':'CASH OUT';$('stageStatus').textContent=cashoutPending?'Cash-out awaiting confirmation.':'';
+ $('stageBoundary').hidden=false;document.querySelector('.app').inert=true;$('stageContinue').focus({preventScroll:true});updateHud();checkpoint.publish(true);
+}
+function advanceStageBoundary(){boundaryPending=false;cashoutPending=false;$('stageBoundary').hidden=true;document.querySelector('.app').inert=false;makeBoard(level+1);hint('STAGE '+level);last=performance.now();accumulator=0;}
+$('stageContinue').addEventListener('click',()=>{if(!boundaryPending||cashoutPending)return;advanceStageBoundary();checkpoint.publish(true);});
+$('stageCashout').addEventListener('click',()=>{if(!boundaryPending||$('stageCashout').disabled)return;cashoutPending=true;$('stageContinue').disabled=$('stageCashout').disabled=true;$('stageCashout').textContent='CASHING OUT';$('stageStatus').textContent='Checking your score…';checkpoint.publish(true);parent.postMessage({type:'elf-arcade-boundary-cashout',game:'gift-bubble-shooter'},'*');});
+window.addEventListener('message',e=>{if(e.source!==parent||e.data?.game!=='gift-bubble-shooter'||e.data?.type!=='elf-arcade-boundary-cashout-retry'||!boundaryPending||!cashoutPending)return;$('stageCashout').disabled=false;$('stageCashout').textContent='RETRY CASH OUT';$('stageStatus').textContent='Result not confirmed. Retry cash out.';});
 function shoot(){
  if(checkpoint.busy||checkpoint.failed||mode!=='playing'||shot||visibleSheets())return;
  if(endurance()?pendingCount>=2:actions.length>=400||actions.filter(x=>x[0]===tick).length>=2)return;
@@ -285,6 +304,7 @@ canvas.addEventListener('pointerup',e=>{
 for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,()=>{pointerActive=false});
  window.addEventListener('blur',()=>{pointerActive=false});
 document.addEventListener('keydown',e=>{
+ if(boundaryPending)return;
  if(e.key==='Escape'){if($('menuSheet').classList.contains('open'))resume();else if(mode==='playing')pause();return}
  if(visibleSheets())return;
  if(['ArrowLeft','ArrowRight',' ','Enter'].includes(e.key))e.preventDefault();
@@ -466,8 +486,8 @@ function replayBubbleCode(n){
  if(n>=2){if(shot)throw Error('Shot during flight');const a=(-3020+2*(n>=1453?n-1453:n-2))/1000;shot={x:SHOOT_X,y:SHOOT_Y,vx:Math.cos(a)*750,vy:Math.sin(a)*750,k:current};}
 }
 const checkpoint=ElfArcadeReplayCheckpoint.create('gift-bubble-shooter',()=>{
- if(!endurance()||!['playing','paused'].includes(mode)||rankedScore!==null||tick>MAX_RANKED_TICKS)return null;
- return {version:1,seed:challenge.seed,trace:trace(),pending:{swap:pendingSwap,fire:pendingFire,count:pendingCount},aim};
+ if(!endurance()||!['playing','paused','boundary'].includes(mode)||rankedScore!==null||tick>MAX_RANKED_TICKS)return null;
+ return {version:1,seed:challenge.seed,trace:trace(),pending:{swap:pendingSwap,fire:pendingFire,count:pendingCount},aim,boundaryPending,cashoutPending};
 },async cp=>{
  $('startBtn').disabled=true;
  if(!ElfArcadeReplayCheckpoint.valid(cp,challenge.seed,MAX_RANKED_TICKS,n=>n*2))throw Error('Invalid Bubble Burst checkpoint');
@@ -476,12 +496,18 @@ const checkpoint=ElfArcadeReplayCheckpoint.create('gift-bubble-shooter',()=>{
  makeBoard(1);clock=0;
  const {ticks,controls:packed}=cp.trace;
  for(let t=0;t<ticks;t++){
+  if(mode==='boundary')advanceStageBoundary();
   if(mode!=='playing')throw Error('Trace continues after finish');
   replayBubbleCode(CONTROL_ALPHABET.indexOf(packed[t*2])*64+CONTROL_ALPHABET.indexOf(packed[t*2+1]));tick++;step(1/60);
   if(t%1000===999)await ElfArcadeReplayCheckpoint.yieldFrame();
  }
  controls=packed;
- if(mode==='playing'){
+ // Exact final-tick boundary is reconstructed from the replay, not trusted from a supplied score.
+ // An explicitly continued checkpoint already has its next board opened, even before the next tick.
+ if(mode==='boundary'&&cp.boundaryPending===false)advanceStageBoundary();
+ if(mode==='boundary'){
+  if(p.count)throw Error('Input on completed level');cashoutPending=cp.cashoutPending===true;last=performance.now();accumulator=0;showStageBoundary();
+ }else if(mode==='playing'){
   replayBubbleCode(p.fire<0?p.swap:(p.swap?1453:2)+p.fire);pendingSwap=p.swap;pendingFire=p.fire;pendingCount=p.count;
   if(Number.isFinite(cp.aim))aim=clamp(cp.aim,-Math.PI+.12,-.12);last=performance.now();accumulator=0;
   mode='paused';openSheet('menuSheet');if(tick===MAX_RANKED_TICKS){rankedScore=score+runScore;parent.postMessage({type:'elf-arcade-ranked-prefix',game:'gift-bubble-shooter',trace:trace()},'*');}
@@ -490,7 +516,7 @@ const checkpoint=ElfArcadeReplayCheckpoint.create('gift-bubble-shooter',()=>{
  // opens the native menu, so the shared startBtn-only adapter cannot see
  // the original hidden Start button. Clear the parent's startup veil only
  // AFTER the checkpoint callback has finished successfully.
- setTimeout(()=>{updateHud();if(launch.get('arcadeAutoStart')==='1'&&!checkpoint.busy&&!checkpoint.failed&&mode==='paused'&&rankedScore===null){resume();requestAnimationFrame(()=>parent.postMessage({type:'elf-arcade-auto-started',game:'gift-bubble-shooter'},'*'));}},0);
+ setTimeout(()=>{updateHud();if(launch.get('arcadeAutoStart')==='1'&&!checkpoint.busy&&!checkpoint.failed&&rankedScore===null){if(mode==='paused')resume();if(mode==='playing'||mode==='boundary')requestAnimationFrame(()=>parent.postMessage({type:'elf-arcade-auto-started',game:'gift-bubble-shooter'},'*'));}},0);
 });
 let lastPaint=-999;
 function frame(t){

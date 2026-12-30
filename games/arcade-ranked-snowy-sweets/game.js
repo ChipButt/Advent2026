@@ -13,10 +13,10 @@ const rankedMoves=[];const endurance=challenge.version===ENDURANCE;let stageNumb
   const official=true;
   const RACE_MOVES=24, MISSION_BONUS=1000;
   function dailyChallenge(date){let hash=2166136261;for(const c of "sweets-mission:"+date)hash=Math.imul(hash^c.charCodeAt(0),16777619)>>>0;return hash%LEVELS.length;}
-  let seed=0, reported=false,runStarted=false,checkpointFailed=false;
+  let seed=0, reported=false,runStarted=false,checkpointFailed=false,boundary=null,cashoutPending=false;
   function captureCheckpoint(){
     if(!runStarted||checkpointFailed||reported)return null;
-    return {version:1,seed:challenge.seed,trace:submitTrace(),selected:mode==="busy"?-1:selected,overlay:mode==="busy"?null:document.querySelector(".sheet.show")?.id??null};
+    return {version:1,seed:challenge.seed,trace:submitTrace(),selected:mode==="busy"?-1:selected,overlay:mode==="busy"||boundary?null:document.querySelector(".sheet.show")?.id??null,...(endurance?{...(mode==="busy"?{}:{boundary:!!boundary}),cashoutPending}: {})};
   }
   function checkpointSave(){const checkpoint=captureCheckpoint();if(checkpoint)parent.postMessage({type:"elf-arcade-run-checkpoint",game:"snowy-sweets",checkpoint},"*");return checkpoint;}
   window.addEventListener("message",e=>{if(e.source!==parent||e.data?.type!=="elf-arcade-checkpoint-flush"||e.data?.game&&e.data.game!=="snowy-sweets")return;const checkpoint=checkpointSave();parent.postMessage({type:"elf-arcade-checkpoint-flush-ack",game:"snowy-sweets",token:e.data.token,checkpoint},"*");});
@@ -179,7 +179,7 @@ const rankedMoves=[];const endurance=challenge.version===ENDURANCE;let stageNumb
   }
   function startLevel(index,demoLesson=false,advance=false) {
     if(official&&generation>0&&!advance)return;
-    generation++;
+    generation++;boundary=null;cashoutPending=false;$("sweetsBoundary").hidden=true;
     seed=challenge.seed>>>0;index=seed%LEVELS.length;reported=false;if(endurance){activeConfig=stageConfiguration(challenge.seed,stageNumber);seed=activeConfig.seed;index=(stageNumber-1)%LEVELS.length;}
     currentLevel=Math.max(0,Math.min(LEVELS.length-1,index));
     settings.last=currentLevel;save();
@@ -462,7 +462,7 @@ const rankedMoves=[];const endurance=challenge.version===ENDURANCE;let stageNumb
     $(id).classList.remove("show");
     lastFocused?.focus?.({preventScroll:true});checkpointSave();
   }
-  function hasOverlay(){return helpPaused||!!document.querySelector(".sheet.show");}
+  function hasOverlay(){return helpPaused||!!boundary||!!document.querySelector(".sheet.show");}
   function applyGravity() {
     const fall=new Map(),spawn=new Set();
     for(let x=0;x<N;x++){
@@ -794,10 +794,9 @@ const rankedMoves=[];const endurance=challenge.version===ENDURANCE;let stageNumb
     render();updateHUD();
     boardEl.setAttribute("aria-busy","false");
     if(endurance&&progress>=goal){
-      const bonus=completionBonus(stageNumber,moves);bankedScore+=score+bonus;score=0;updateHUD();toast("STAGE "+stageNumber+" CLEAR!",850);tone(760,.16);setTimeout(()=>tone(960,.22),130);
-      checkpointSave();if(!REDUCED_MOTION)await sleep(850);if(currentGeneration!==generation)return;
-      if(rankedMoves.length>=MAX_PROOF_MOVES){finish(false);return;}
-      stageNumber++;startLevel(stageNumber-1,false,true);checkpointSave();return;
+      const before=bankedScore,bonus=completionBonus(stageNumber,moves);bankedScore+=score+bonus;score=0;updateHUD();tone(760,.16);setTimeout(()=>tone(960,.22),130);
+      if(rankedMoves.length>=MAX_PROOF_MOVES){stageNumber++;finish(false);return;}
+      showBoundary(before);return;
     }
     if(endurance&&(moves<=0||rankedMoves.length>=MAX_PROOF_MOVES)){finish(false);return;}
     if(!eventRules&&progress>=goal && !REDUCED_MOTION){
@@ -818,6 +817,27 @@ const rankedMoves=[];const endurance=challenge.version===ENDURANCE;let stageNumb
       checkpointSave();
     }
   }
+  const scorePoints=raw=>window.elfArcadeDisplayPoints?.(raw)??raw;
+  function showBoundary(before,pending=false){
+    // This is only a presentation boundary, the same packed trace already
+    // proves the completed stage; the canonical engine advances on replay.
+    boundary={before};cashoutPending=pending;mode="boundary";selected=-1;touch=null;hideAll();updateHUD();
+    const total=scorePoints(bankedScore);
+    $("boundaryTitle").textContent="STAGE "+stageNumber+" COMPLETE!";
+    $("boundaryAward").textContent="+"+(total-scorePoints(before))+" POINTS";
+    $("boundaryScore").textContent=String(total);$("boundaryTickets").textContent=String(Math.floor(total/10));
+    $("boundaryContinue").disabled=pending;$("boundaryCashout").disabled=false;
+    $("boundaryCashout").textContent=pending?"RETRY CASH OUT":"CASH OUT";
+    $("boundaryStatus").textContent=pending?"Cash-out awaiting confirmation.":"";
+    $("sweetsBoundary").hidden=false;checkpointSave();
+  }
+  $("boundaryContinue").addEventListener("click",()=>{if(!boundary||cashoutPending||reported)return;stageNumber++;startLevel(stageNumber-1,false,true);checkpointSave();});
+  $("boundaryCashout").addEventListener("click",()=>{
+    if(!boundary||reported||$("boundaryCashout").disabled)return;cashoutPending=true;$("boundaryContinue").disabled=true;$("boundaryCashout").disabled=true;
+    $("boundaryStatus").textContent="Checking your score…";$("boundaryCashout").textContent="CASHING OUT";checkpointSave();
+    parent.postMessage({type:"elf-arcade-boundary-cashout",game:"snowy-sweets"},"*");
+  });
+  window.addEventListener("message",e=>{if(e.source!==parent||e.data?.game!=="snowy-sweets"||e.data?.type!=="elf-arcade-boundary-cashout-retry"||!boundary||!cashoutPending)return;$("boundaryCashout").disabled=false;$("boundaryCashout").textContent="RETRY CASH OUT";$("boundaryStatus").textContent="Result not confirmed. Retry cash out.";});
   function starsEarned(){
     const original=LEVELS[currentLevel].moves;
     const share=moves/original;
@@ -1007,8 +1027,8 @@ if(endurance||rankedMoves.length===24)parent.postMessage({type:'elf-arcade-repla
       const cp=savedCheckpoint;
       if(endurance){
         const t=cp.trace;if(cp.version!==1||cp.seed!==challenge.seed||!Number.isSafeInteger(t?.ticks)||t.ticks<0||t.ticks>MAX_PROOF_MOVES||typeof t.controls!=="string"||t.controls.length!==t.ticks*2||!/^[A-Za-z0-9+/]*$/.test(t.controls)||!Number.isInteger(cp.selected)||cp.selected< -1||cp.selected>=64||![null,"menuSheet","helpSheet"].includes(cp.overlay))throw Error("Invalid Snowy Sweets checkpoint");
-        const replay=createEnduranceSweets(challenge.seed);for(let i=0;i<t.controls.length;i+=2){const move=[CONTROL_ALPHABET.indexOf(t.controls[i]),CONTROL_ALPHABET.indexOf(t.controls[i+1])];replay.turn(...move);rankedMoves.push(move);}
-        const rs=replay.resumeState();stageNumber=rs.stage;bankedScore=rs.banked;activeConfig=rs.config;currentLevel=(stageNumber-1)%LEVELS.length;runStarted=true;clearSpriteNodes();({seed,candyIdentity,board,ice,goal,progress,moves,score}=rs);selected=cp.selected;touch=null;mode="playing";hideAll();render();updateHUD();if(rs.terminal)finish(false);else{if(cp.overlay)show(cp.overlay);checkpointSave();}
+        const replay=createEnduranceSweets(challenge.seed);let priorBank=0;for(let i=0;i<t.controls.length;i+=2){priorBank=replay.snapshot().banked;const move=[CONTROL_ALPHABET.indexOf(t.controls[i]),CONTROL_ALPHABET.indexOf(t.controls[i+1])];replay.turn(...move);rankedMoves.push(move);}
+        const rs=replay.resumeState();stageNumber=rs.stage;bankedScore=rs.banked;activeConfig=rs.config;currentLevel=(stageNumber-1)%LEVELS.length;runStarted=true;clearSpriteNodes();({seed,candyIdentity,board,ice,goal,progress,moves,score}=rs);selected=cp.selected;touch=null;mode="playing";hideAll();render();updateHUD();if(rs.terminal)finish(false);else if(rs.lastBonus>0&&cp.boundary!==false){stageNumber=rs.stage-1;showBoundary(priorBank,cp.cashoutPending===true);}else{if(cp.overlay)show(cp.overlay);checkpointSave();}
       }else{
       if(cp.version!==1||cp.seed!==challenge.seed||!Array.isArray(cp.trace?.moves)||cp.trace.moves.length>24||!Number.isInteger(cp.selected)||cp.selected< -1||cp.selected>=64||![null,"menuSheet","helpSheet"].includes(cp.overlay))throw Error("Invalid Snowy Sweets checkpoint");
       const replay=createSweets(challenge.seed);

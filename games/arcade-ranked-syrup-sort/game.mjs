@@ -49,7 +49,7 @@ const COLORS=[
 ];
 const audio=createElfAudio(["select","pour-water.wav","error","counter-bell","bell","sweet"]);
 let pendingPour=null;
-let seed=0,board=null,total=0,trace=[],selection=null,busy=false,waiting=false,paused=false,ended=false,labels=false,booted=false,noticeTimer=0,transitionTimer=0;
+let seed=0,board=null,total=0,trace=[],selection=null,busy=false,waiting=false,paused=false,ended=false,labels=false,booted=false,noticeTimer=0,transitionTimer=0,boundary=null,cashoutPending=false;
 const embedded=window.parent!==window;
 // Cosmetic-only effect: a seal is derived from the real solved bottle state.
 // Keep effect ages across re-renders so rapid tapping cannot restart the burst.
@@ -112,7 +112,7 @@ function banner(message,ms=600){clearTimeout(noticeTimer);$("stageBanner").textC
 const checkpointGame="christmas-potion-sort";
 function checkpointState(){
  if(!embedded||!board||ended)return null;
- return {version:1,seed,board:board.board,pours:[...trace.map(p=>p.slice()),...(pendingPour?[pendingPour.slice()]:[])],selection:pendingPour?null:selection,labels};
+ return {version:1,seed,board:board.board,pours:[...trace.map(p=>p.slice()),...(pendingPour?[pendingPour.slice()]:[])],selection:pendingPour?null:selection,labels,...(boundary?{boundary:true,cashoutPending}: {})};
 }
 function publishCheckpoint(){const checkpoint=checkpointState();if(checkpoint&&booted)parent.postMessage({type:"elf-arcade-run-checkpoint",game:checkpointGame,checkpoint},"*");}
 function restoreBoard(saved){
@@ -127,7 +127,7 @@ function restoreBoard(saved){
  waiting=!!next.terminal;render();return true;
 }
 function startBoard(index){
- board=engine.makeSyrupBoard(seed,index);sealEffects.clear();trace=[];pendingPour=null;selection=null;waiting=busy=ended=false;$("overlay").hidden=true;$("stageBanner").hidden=true;render();announce("Level "+index+", "+board.colours+" syrup colours, "+board.allowance+" pours.");publishCheckpoint();
+ boundary=null;cashoutPending=false;$("syrupBoundary").hidden=true;board=engine.makeSyrupBoard(seed,index);sealEffects.clear();trace=[];pendingPour=null;selection=null;waiting=busy=ended=false;$("overlay").hidden=true;$("stageBanner").hidden=true;render();announce("Level "+index+", "+board.colours+" syrup colours, "+board.allowance+" pours.");publishCheckpoint();
 }
 function sendProof(){
  if(!board?.terminal||!waiting)return;
@@ -136,11 +136,37 @@ function sendProof(){
  else localReceipt();
 }
 function localReceipt(){if(board.terminal==="cleared"){total+=board.points;advance(board.board+1,board.points);}else {ended=true;waiting=false;status("GAME COMPLETE","Score "+total+" points. "+Math.floor(total/10)+" Tickets.");}}
-function advance(next,points){
- waiting=true;busy=false;const level=board.board;
- $("score").textContent=String(total);$("overlay").hidden=true;banner("LEVEL "+level+" CLEAR  +"+points+" PTS",850);announce("Level "+level+" complete. "+points+" points. Total "+total+".");
- transitionTimer=setTimeout(()=>{if(!paused)startBoard(next);else {transitionTimer=0;window.__syrupNext=next;}},850);
+// A cleared board has already been committed by the ledger. Do not create
+// the next board until the human expressly chooses Continue.
+function advance(next,points,pending=false){
+ waiting=true;busy=false;boundary={next,points};cashoutPending=pending;
+ $("score").textContent=String(total);$("overlay").hidden=true;$("stageBanner").hidden=true;
+ $("boundaryTitle").textContent="LEVEL "+board.board+" COMPLETE!";
+ $("boundaryAward").textContent="+"+points+" POINTS";
+ $("boundaryScore").textContent=String(total);$("boundaryTickets").textContent=String(Math.floor(total/10));
+ $("boundaryContinue").disabled=pending;$("boundaryCashout").disabled=false;
+ $("boundaryCashout").textContent=pending?"RETRY CASH OUT":"CASH OUT";
+ $("boundaryStatus").textContent=pending?"Cash-out awaiting confirmation.":"";
+ $("syrupBoundary").hidden=false;
+ announce("Level "+board.board+" complete. "+points+" points. Total "+total+".");publishCheckpoint();
 }
+function restoreBoundary(saved,next){
+ // An older checkpoint may contain the just-cleared board, even if the
+ // receipt arrived before its boundary flag could save. Only authoritative
+ // next_board plus a locally verified completed trace identifies a boundary.
+ if(!saved||saved.board!==next-1||next<=1)return false;
+ board=engine.makeSyrupBoard(seed,next-1);
+ if(!restoreBoard(saved)||board.terminal!=="cleared"){startBoard(next);return false}
+ advance(next,board.points,saved.cashoutPending===true);return true;
+}
+$("boundaryContinue").addEventListener("click",()=>{if(!boundary||cashoutPending||ended)return;startBoard(boundary.next);});
+$("boundaryCashout").addEventListener("click",()=>{
+ if(!boundary||ended||$("boundaryCashout").disabled)return;
+ cashoutPending=true;$("boundaryContinue").disabled=true;$("boundaryCashout").disabled=true;
+ $("boundaryCashout").textContent="CASHING OUT";$("boundaryStatus").textContent="Checking your score…";publishCheckpoint();
+ if(embedded)parent.postMessage({type:"elf-arcade-boundary-cashout",game:checkpointGame},"*");
+ else{ended=true;waiting=false;$("syrupBoundary").hidden=true;status("GAME COMPLETE","Score "+total+" points. "+Math.floor(total/10)+" Tickets.");}
+});
 function choose(index){
  if(!ready()||!Number.isInteger(index)||index<0||index>=board.bottles.length)return;
  if(selection===null){if(!board.bottles[index].length){sound("error",{volume:.16,duration:.18});announce("Select a bottle containing syrup.");return;}selection=index;sound("select",{volume:.16,duration:.18});render();publishCheckpoint();return;}
@@ -171,18 +197,19 @@ $("undo").addEventListener("click",undo);
 $("bottles").addEventListener("click",e=>{const el=e.target.closest("[data-index]");if(el)choose(Number(el.dataset.index));});
 
 $("retry").addEventListener("click",()=>{if(waiting&&board?.terminal)sendProof();});
-document.addEventListener("keydown",e=>{if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key.toLowerCase()==="u"){e.preventDefault();undo();return;}const keys="1234567890-=",i=keys.indexOf(e.key);if(i>=0&&e.key.length===1){e.preventDefault();choose(i);}else if(e.key==="Escape"&&ready()){selection=null;render();publishCheckpoint();}});
+document.addEventListener("keydown",e=>{if(boundary)return;if(e.repeat||e.altKey||e.ctrlKey||e.metaKey)return;if(e.key.toLowerCase()==="u"){e.preventDefault();undo();return;}const keys="1234567890-=",i=keys.indexOf(e.key);if(i>=0&&e.key.length===1){e.preventDefault();choose(i);}else if(e.key==="Escape"&&ready()){selection=null;render();publishCheckpoint();}});
 window.addEventListener("resize",()=>{if(board&&!busy)render();});
 window.elfArcadeActionAudioEnabled=()=>ready();
-window.elfArcadeHelpPause=(on)=>{if(on){if(busy||waiting||ended)return false;paused=true;audio.stopAll();return true;}paused=false;if(window.__syrupNext){const next=window.__syrupNext;delete window.__syrupNext;startBoard(next);}return true;};
+window.elfArcadeHelpPause=(on)=>{if(on){if(busy||waiting&&!boundary||ended||cashoutPending)return false;paused=true;audio.stopAll();return true;}paused=false;return true;};
 window.addEventListener("message",e=>{
  if(!embedded||e.source!==parent||!e.data||typeof e.data!=="object")return;const d=e.data;
  if(d.type==="elf-arcade-init"&&d.game==="christmas-potion-sort"&&!booted){const c=d.challenge,st=d.state;engine=[legacyRules,paidRules,rewardRules].find(e=>e.VERSION===c?.version&&e.RULES===c?.rules);if(!engine)return;labels=d.syrupSymbols===true;if(c?.version!==engine.VERSION||c.rules!==engine.RULES||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff||c.max_pours!==50)return;
-  seed=c.seed;total=Number.isSafeInteger(st?.score)&&st.score>=0?st.score:0;startBoard(Number.isSafeInteger(st?.next_board)&&st.next_board>=1?st.next_board:1);booted=true;restoreBoard(d.checkpoint);publishCheckpoint();if(waiting)sendProof();parent.postMessage({type:"elf-arcade-auto-started",game:"christmas-potion-sort"},"*");}
+  seed=c.seed;total=Number.isSafeInteger(st?.score)&&st.score>=0?st.score:0;const next=Number.isSafeInteger(st?.next_board)&&st.next_board>=1?st.next_board:1;startBoard(next);booted=true;if(!restoreBoundary(d.checkpoint,next))restoreBoard(d.checkpoint);publishCheckpoint();if(waiting&&!boundary)sendProof();parent.postMessage({type:"elf-arcade-auto-started",game:"christmas-potion-sort"},"*");}
  if(d.type==="elf-arcade-syrup-symbols"&&d.game===checkpointGame&&typeof d.enabled==="boolean"){labels=d.enabled;if(!busy)render();publishCheckpoint();announce(labels?"Colour letters on":"Colour letters off");}
+ if(d.type==="elf-arcade-boundary-cashout-retry"&&d.game===checkpointGame&&boundary&&cashoutPending){$("boundaryCashout").disabled=false;$("boundaryCashout").textContent="RETRY CASH OUT";$("boundaryStatus").textContent="Result not confirmed. Retry cash out.";}
  if(d.type==="elf-arcade-resume-checkpoint"&&d.game===checkpointGame&&booted&&!busy&&!waiting&&trace.length===0){if(restoreBoard(d.checkpoint)){publishCheckpoint();if(waiting)sendProof();}}
  if(d.type==="elf-arcade-checkpoint-flush"&&d.game===checkpointGame){publishCheckpoint();parent.postMessage({type:"elf-arcade-checkpoint-ack",game:checkpointGame,token:d.token},"*");}
- if(d.type==="elf-arcade-syrup-board-receipt"&&waiting&&board?.terminal&&d.board===board.board){
+ if(d.type==="elf-arcade-syrup-board-receipt"&&waiting&&!boundary&&board?.terminal&&d.board===board.board){
   if(d.status==="active"&&board.terminal==="cleared"&&d.state?.next_board===board.board+1&&Number.isSafeInteger(d.state.score)&&d.state.score>=total){const points=d.state.score-total;total=d.state.score;advance(d.state.next_board,points);}
   else if(d.status==="finished"){ended=true;waiting=false;$("score").textContent=String(d.state?.score??total);status("RUN COMPLETE","Your completed levels have been saved.");}
  }

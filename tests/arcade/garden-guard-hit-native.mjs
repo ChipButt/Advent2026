@@ -18,7 +18,7 @@ const realDamage=damagePlayer;damagePlayer=function(impact){const before={lives:
 window.hitState=()=>({tick,lives:game.lives,shield:player.shield,hurt:player.hurt,time:game.time,hitAt:visualHitAt,hitAge:game.time-visualHitAt,direction:visualHitDirection,x:player.x,jammed:player.jammed,heat:player.heat,banner:ui.banner.textContent,aria:ui.announce.textContent,fireHeld:$('fire').dataset.eaGameHeld,state:game.state});
 window.hitStart=()=>{ui.primary.click();started=false;records=[];composites=[];impacts=[];};
 window.hitSample=()=>{records=[];draw();return {state:window.hitState(),records:[...records],composites:[...composites],impacts:[...impacts]}};
-window.hitPacked=packed=>{for(let i=0;i<packed.length&&!submitted;i+=2){const n=CONTROL_ALPHABET.indexOf(packed[i])*64+CONTROL_ALPHABET.indexOf(packed[i+1]),x=n>>3,bits=n&7;pendingX=x?(x-1)*10:-1;mask=bits;pendingFireTap=false;stepRankedTick();}return window.hitSample();};
+window.hitPacked=packed=>{for(let i=0;i<packed.length&&!submitted;i+=2){if(boundaryPending)document.getElementById("stageContinue").click();const n=CONTROL_ALPHABET.indexOf(packed[i])*64+CONTROL_ALPHABET.indexOf(packed[i+1]),x=n>>3,bits=n&7;pendingX=x?(x-1)*10:-1;mask=bits;pendingFireTap=false;stepRankedTick();}return window.hitSample();};
 window.hitJam=()=>{for(let i=0;i<300&&!submitted&&!player.jammed;i++){mask=4;pendingX=-1;stepRankedTick();}return window.hitSample();};
 `;
 const server=createServer((req,res)=>{try{const u=new URL(req.url,'http://localhost');if(u.pathname==='/fixture'){

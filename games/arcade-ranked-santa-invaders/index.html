@@ -7,7 +7,7 @@
 <title>Garden Guard · GameBox</title>
 <link id="elfFrostTheme" rel="stylesheet" href="../../assets/elflympics-ui/frost-w4.css?v=7">
 <link rel="stylesheet" href="../santa-invaders/style.css?v=event5-responsive-6">
-<style>.hud>a,#menuButton,.homeLink{visibility:hidden!important}</style><link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=9-all-season-hud-press1"><script defer src="../shared/arcade-ranked-ui.js?v=2"></script><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=unified1-press1"><script defer src="../shared/arcade-gesture-coach.js?v=unified1-audio1"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="ranked-cabinet.css?v=4-hud-aligned"><link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1"><script defer src="../shared/arcade-action-press.js?v=4-split-audio1"></script></head>
+<style>.hud>a,#menuButton,.homeLink{visibility:hidden!important}</style><link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=9-all-season-hud-press1"><script defer src="../shared/arcade-ranked-ui.js?v=2"></script><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=unified1-press1"><script defer src="../shared/arcade-gesture-coach.js?v=unified1-audio1"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="ranked-cabinet.css?v=4-hud-aligned"><link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1"><script defer src="../shared/arcade-action-press.js?v=4-split-audio1"></script><link rel="stylesheet" href="../shared/arcade-level-choice.css?v=2"></head>
 <body class="elf-frost-ui">
 <main class="arcade" aria-label="Garden Guard Arcade game">
   <div class="gameFrame">
@@ -48,7 +48,16 @@
     <div id="announce" class="srOnly" aria-live="polite"></div>
   </div>
 </main>
+<div id="stageBoundary" class="ea-stage-choice" hidden role="dialog" aria-modal="true" aria-labelledby="stageTitle">
+  <section class="stageBoundaryCard">
+    <h2 id="stageTitle">LEVEL COMPLETE!</h2>
+    <strong id="stageAward" class="stageCongrat">+0 POINTS</strong>
+    <div class="stageBank"><div><small>RUN SCORE</small><strong id="stageScore">0</strong></div><div><small>TICKETS IF CASHED OUT</small><strong id="stageTickets">0</strong></div></div>
+    <div class="stageActions"><button id="stageContinue" type="button">CONTINUE</button><button id="stageCashout" type="button">CASH OUT</button></div>
+    <p id="stageStatus" role="status" aria-live="polite"></p>
+  </section>
+</div>
 <script src="garden-audio.js?v=3-composed"></script>
-<script src="game.js?garden-audio=2&amp;globalAudio=1"></script>
+<script src="game.js?v=level-choice-1&amp;garden-audio=2&amp;globalAudio=1"></script>
 </body>
 </html>

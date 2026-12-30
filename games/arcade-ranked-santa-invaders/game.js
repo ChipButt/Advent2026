@@ -41,6 +41,7 @@ ctx.imageSmoothingEnabled=false;
 const managed=false;
 const MAX_RANKED_TICKS=432000,CONTROL_ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 let challenge=null,started=false,submitted=false,tick=0,accumulator=0,actions=[],controls='',rankedScore=null,rankingExpired=false,mask=0,lastMask=0,pendingX=-1,seedState=1,savedResume=null,restoring=false,checkpointAt=0,hiddenHold=false;
+let boundaryPending=false,cashoutPending=false,waveBaseRaw=0;
 const gardenIngress=()=>challenge?.version==='invaders-replay-v4';
 const fairSteering=()=>gardenIngress()||challenge?.version==='invaders-replay-v3';
 const GRASS_LEFT=33,GRASS_RIGHT=327,ARCH_X=168,ARCH_Y=35,INGRESS_WAY_Y=88,BUTTERFLY_Y=86;
@@ -303,7 +304,7 @@ function release(){
   for(const el of document.querySelectorAll(".control"))el.classList.remove("down");
 }
 function begin(){
-  if(!ready)return;pendingPhysicalFirePress=false;game.score=0;game.wave=1;game.lives=3;game.time=0;game.fx=[];
+  if(!ready)return;pendingPhysicalFirePress=false;game.score=0;waveBaseRaw=0;game.wave=1;game.lives=3;game.time=0;game.fx=[];
   player.x=W/2;player.hurt=0;player.rapid=0;player.spread=0;player.shield=0;player.heat=0;player.jammed=false;player.fireCooldown=0;
   game.overReason="";visualMoveDx=0;visualWalkDistance=0;visualHitAt=-Infinity;visualHitDirection=1;visualFireAimUntil=-Infinity;visualFireFace=1;visualTickStartX=player.x;spawnWave();game.state=gardenIngress()?"ingress":"playing";closePanel();
   showBanner("WAVE 01 · "+game.formationName);
@@ -361,7 +362,14 @@ function enemyFire(){
 }
 function hit(b,x,y,w,h){return b.x+b.r>x&&b.x-b.r<x+w&&b.y+b.r>y&&b.y-b.r<y+h}
 function nextWave(){
-  addScore(100+(endurance()?Math.min(game.wave,15):game.wave)*30);game.wave++;spawnWave();
+  addScore(100+(endurance()?Math.min(game.wave,15):game.wave)*30);
+  // The original simulation opens the formation before the next tick. Delay
+  // only that transition; no extra physics time is added by player choice.
+  if(endurance()&&!rankingExpired&&tick<MAX_RANKED_TICKS){boundaryPending=true;game.state='levelBoundary';if(!restoring)showStageBoundary();return;}
+  startFollowingWave();
+}
+function startFollowingWave(){
+  waveBaseRaw=game.score;game.wave++;spawnWave();
   game.transition=1.6;game.state="between";
   showBanner("WAVE "+String(game.wave).padStart(2,"0")+" · "+game.formationName+((game.wave-1)%3===0?" · "+themeFor(game.wave).name:""));
   gardenCue("wave");
@@ -633,11 +641,11 @@ function load(){
   });
 }
 function syncFirePressed(){const pressed=started&&!submitted&&activeState()&&((mask&4)!==0||game.time<visualFirePulseUntil),el=$("fire");const value=pressed?"true":"false";if(el.dataset.eaGameHeld!==value)el.dataset.eaGameHeld=value;}
-function setHeld(bit,on,el){if(!started||submitted||restoring)return;if(bit===4&&on&&!(mask&4))pendingPhysicalFirePress=true;if(on)mask|=bit;else mask&=~bit;if(el)el.classList.toggle('down',on);if(bit===4){syncFirePressed();if(on)window.elfGestureCoach?.record('fire');}}
+function setHeld(bit,on,el){if(!started||submitted||restoring||boundaryPending)return;if(bit===4&&on&&!(mask&4))pendingPhysicalFirePress=true;if(on)mask|=bit;else mask&=~bit;if(el)el.classList.toggle('down',on);if(bit===4){syncFirePressed();if(on)window.elfGestureCoach?.record('fire');}}
 function bindHeld(id,bit){const el=$(id);el.addEventListener('pointerdown',e=>{e.preventDefault();if(!started||submitted)return;try{el.setPointerCapture(e.pointerId)}catch(_){}setHeld(bit,true,el)});for(const t of ['pointerup','pointercancel','lostpointercapture'])el.addEventListener(t,()=>{if(bit===4&&t!=='pointerup'&&(mask&4))pendingPhysicalFirePress=false;setHeld(bit,false,el);});}
 bindHeld('moveLeft',1);bindHeld('moveRight',2);bindHeld('fire',4);
 function keyBit(k){return k==='arrowleft'||k==='a'?1:k==='arrowright'||k==='d'?2:k===' '?4:0}
-document.addEventListener('keydown',e=>{const bit=keyBit(e.key.toLowerCase());if(bit){e.preventDefault();setHeld(bit,true)}});
+document.addEventListener('keydown',e=>{if(boundaryPending)return;const bit=keyBit(e.key.toLowerCase());if(bit){e.preventDefault();setHeld(bit,true)}});
 document.addEventListener('keyup',e=>setHeld(keyBit(e.key.toLowerCase()),false));
 window.addEventListener('blur',()=>{mask=0;release();drag=null;pendingFireTap=false;pendingPhysicalFirePress=false;if(fairSteering())pendingX=-1});
 const gesturePilot=new URLSearchParams(location.search).get('gesturePilot')==='1';
@@ -654,19 +662,35 @@ ui.sound.addEventListener('click',()=>{if(window.ElfArcadeSound){window.ElfArcad
 window.ElfArcadeSound?.subscribe(p=>{soundOn=p.sfx;ui.sound.textContent=soundOn?"SOUND ON":"SOUND OFF";gardenAudioUpdate();});
 spawnWave();openPanel('ready');load();
 const checkpointGame='santa-invaders';
-function publishCheckpoint(){if(endurance()&&started&&!submitted&&!rankingExpired&&!restoring)parent.postMessage({type:'elf-arcade-run-checkpoint',game:checkpointGame,checkpoint:{version:1,seed:challenge.seed,trace:{ticks:Math.min(tick,MAX_RANKED_TICKS),controls},pendingX,pendingFireTap,pendingPhysicalFirePress}},'*');}
+function clearStageControls(){mask=0;pendingX=-1;pendingFireTap=false;pendingPhysicalFirePress=false;drag=null;release();accumulator=0;previous=performance.now();}
+function showStageBoundary(){
+ boundaryPending=true;clearStageControls();const points=window.elfArcadeDisplayPoints?.(game.score)??game.score;
+ $('stageTitle').textContent='WAVE '+game.wave+' COMPLETE!';$('stageAward').textContent='+'+(points-(window.elfArcadeDisplayPoints?.(waveBaseRaw)??waveBaseRaw))+' POINTS';$('stageScore').textContent=String(points);$('stageTickets').textContent=String(Math.floor(points/10));
+ $('stageContinue').disabled=cashoutPending;$('stageCashout').disabled=false;$('stageCashout').textContent=cashoutPending?'RETRY CASH OUT':'CASH OUT';$('stageStatus').textContent=cashoutPending?'Cash-out awaiting confirmation.':'';
+ $('stageBoundary').hidden=false;document.querySelector('.arcade').inert=true;$('stageContinue').focus({preventScroll:true});gardenAudioUpdate();publishCheckpoint();
+}
+function advanceStageBoundary(){
+ boundaryPending=false;cashoutPending=false;$('stageBoundary').hidden=true;document.querySelector('.arcade').inert=false;startFollowingWave();accumulator=0;previous=performance.now();gardenAudioUpdate();
+}
+$('stageContinue').addEventListener('click',()=>{if(!boundaryPending||cashoutPending)return;clearStageControls();advanceStageBoundary();publishCheckpoint();});
+$('stageCashout').addEventListener('click',()=>{if(!boundaryPending||$('stageCashout').disabled)return;cashoutPending=true;$('stageContinue').disabled=$('stageCashout').disabled=true;$('stageCashout').textContent='CASHING OUT';$('stageStatus').textContent='Checking your score…';publishCheckpoint();parent.postMessage({type:'elf-arcade-boundary-cashout',game:checkpointGame},'*');});
+window.addEventListener('message',e=>{if(e.source!==parent||e.data?.game!==checkpointGame||e.data?.type!=='elf-arcade-boundary-cashout-retry'||!boundaryPending||!cashoutPending)return;$('stageCashout').disabled=false;$('stageCashout').textContent='RETRY CASH OUT';$('stageStatus').textContent='Result not confirmed. Retry cash out.';});
+
+function publishCheckpoint(){if(endurance()&&started&&!submitted&&!rankingExpired&&!restoring)parent.postMessage({type:'elf-arcade-run-checkpoint',game:checkpointGame,checkpoint:{version:1,seed:challenge.seed,trace:{ticks:Math.min(tick,MAX_RANKED_TICKS),controls},pendingX,pendingFireTap,pendingPhysicalFirePress,boundaryPending,cashoutPending}},'*');}
 function tryRestore(){if(ready&&challenge&&savedResume&&!started&&!restoring){const saved=savedResume;savedResume=null;void startGame(saved);}}
 async function startGame(saved=null){
  if(!ready||!challenge||started)return;seedState=challenge.seed;started=true;previous=0;tick=0;controls='';
  restoring=!!(saved?.version===1&&endurance()&&saved.seed===challenge.seed);begin();
  if(restoring){const tr=saved.trace;
  try{if(!Number.isInteger(tr?.ticks)||tr.ticks<0||tr.ticks>MAX_RANKED_TICKS||typeof tr.controls!=='string'||tr.controls.length!==tr.ticks*2)throw Error('bad checkpoint');
- for(let i=0;i<tr.ticks;i++){if(game.state==='over')throw Error('postterminal');const a=CONTROL_ALPHABET.indexOf(tr.controls[i*2]),b=CONTROL_ALPHABET.indexOf(tr.controls[i*2+1]),n=a*64+b,x=n>>3;if(a<0||b<0||x>361)throw Error('bad control');pendingX=x?(x-1)*10:-1;mask=n&7;pendingFireTap=false;pendingPhysicalFirePress=false;stepRankedTick();if(i%500===499)await new Promise(r=>setTimeout(r,0));}
+ for(let i=0;i<tr.ticks;i++){if(boundaryPending)advanceStageBoundary();if(game.state==='over')throw Error('postterminal');const a=CONTROL_ALPHABET.indexOf(tr.controls[i*2]),b=CONTROL_ALPHABET.indexOf(tr.controls[i*2+1]),n=a*64+b,x=n>>3;if(a<0||b<0||x>361)throw Error('bad control');pendingX=x?(x-1)*10:-1;mask=n&7;pendingFireTap=false;pendingPhysicalFirePress=false;stepRankedTick();if(i%500===499)await new Promise(r=>setTimeout(r,0));}
  if(controls!==tr.controls)throw Error('checkpoint mismatch');
+ if(boundaryPending&&saved.boundaryPending===false)advanceStageBoundary();
+ cashoutPending=boundaryPending&&saved.cashoutPending===true;
  mask=0;pendingX=Number.isInteger(saved.pendingX)&&saved.pendingX>=-1&&saved.pendingX<=3600?saved.pendingX:-1;pendingFireTap=saved.pendingFireTap===true;pendingPhysicalFirePress=saved.pendingPhysicalFirePress===true;release();
- }catch{seedState=challenge.seed;tick=0;controls='';mask=0;pendingX=-1;pendingFireTap=false;pendingPhysicalFirePress=false;begin();}
+ }catch{seedState=challenge.seed;tick=0;controls='';mask=0;pendingX=-1;pendingFireTap=false;pendingPhysicalFirePress=false;boundaryPending=false;cashoutPending=false;begin();}
  finally{restoring=false;}}
- accumulator=0;previous=performance.now();hud();publishCheckpoint();if(game.state==='over')submit();else if(tick===MAX_RANKED_TICKS){rankingExpired=true;rankedScore=game.score;parent.postMessage({type:'elf-arcade-ranked-prefix',game:checkpointGame,trace:{ticks:MAX_RANKED_TICKS,controls}},'*');}
+ accumulator=0;previous=performance.now();hud();if(boundaryPending)showStageBoundary();publishCheckpoint();if(saved&&new URLSearchParams(location.search).get('arcadeAutoStart')==='1')requestAnimationFrame(()=>parent.postMessage({type:'elf-arcade-auto-started',game:checkpointGame},'*'));if(game.state==='over')submit();else if(tick===MAX_RANKED_TICKS){rankingExpired=true;rankedScore=game.score;parent.postMessage({type:'elf-arcade-ranked-prefix',game:checkpointGame,trace:{ticks:MAX_RANKED_TICKS,controls}},'*');}
 }
 function submit(){if(submitted||restoring)return;publishCheckpoint();submitted=true;parent.postMessage({type:'elf-arcade-replay',game:checkpointGame,trace:endurance()?{ticks:Math.min(tick,MAX_RANKED_TICKS),controls}:{ticks:tick,actions}},'*');}
 window.addEventListener('message',e=>{if(e.source!==parent||e.data?.game!==checkpointGame)return;const d=e.data;if(d.type==='elf-arcade-resume-checkpoint'&&!started){savedResume=d.checkpoint;tryRestore();}if(d.type==='elf-arcade-checkpoint-flush'){publishCheckpoint();parent.postMessage({type:'elf-arcade-checkpoint-ack',game:checkpointGame,token:d.token},'*');}});

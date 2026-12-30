@@ -52,7 +52,7 @@ async function fire(n){const q=await state();assert.equal(q.mode,'playing');asse
  if(!receiptCount)await page.clock.runFor(160);
 }
 let stages=new Set(),restored=false,shots=0,savedCrystal=false,swapUsed=false;
-while(!receiptCount&&shots<45){const q=await state();if(q.mode!=='playing'||q.level>=5)break;const n=choose(q);if(n>=1453)swapUsed=true;await fire(n);shots++;if(receiptCount)break;const after=await state();console.log('SHOT RESULT',after.level,after.shots,after.score,after.gifts);if(after.gifts<q.gifts||after.level>q.level)savedCrystal=true;
+while(!receiptCount&&shots<45){const q=await state();if(q.mode!=='playing'||q.level>=5)break;const n=choose(q);if(n>=1453)swapUsed=true;await fire(n);shots++;if(receiptCount)break;let after=await state();if(after.mode==='boundary'){await capture('04-stage-clear-'+after.level);await fr.locator('#stageContinue').click();await page.clock.runFor(80);after=await state();}console.log('SHOT RESULT',after.level,after.shots,after.score,after.gifts);if(after.gifts<q.gifts||after.level>q.level)savedCrystal=true;
  if(!stages.has(after.level)){stages.add(after.level);await capture('04-stage-'+after.level);}
  if(w===320&&after.level>=2&&!restored){
   restored=true;const before=await state();await page.evaluate(()=>{Object.defineProperty(document,'hidden',{configurable:true,get:()=>true});document.dispatchEvent(new Event('visibilitychange'));});await page.locator('#arcadeGameDialog').waitFor({state:'hidden'});assert.ok(saved?.parked&&saved?.checkpoint);assert.equal(receiptCount,0);const cp=saved.checkpoint;console.log('ACTUAL BUBBLE BACKGROUND PARK',before.level,before.score,cp.trace.ticks,revision);await capture('04-saved-exit');
