@@ -1264,3 +1264,42 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 /* Sorting Shift: final result and in-cabinet help use the game's approved
    bitmap alphabet, not the inherited UI-monospace result typography. */
 #arcadeGameDialog[data-ea-game=santas-sorting-shift] :is(.arcade-result-card,.arcade-result-card *,#arcadeControlsGuide,#arcadeControlsGuide *){font-family:"Elfington Pixel",ui-monospace,monospace!important;font-weight:400!important}
+
+/* Star Battle cabinet guide artwork and receipt match the machine presentation. */
+.star-arcade-guide{display:grid;justify-items:center;gap:6px;text-align:center;min-width:0}
+.star-arcade-guide-art{width:auto;height:min(142px,22vh);max-width:100%;object-fit:contain;image-rendering:pixelated;aspect-ratio:1/1}
+@media(max-height:650px),(max-width:350px){.star-arcade-guide{gap:3px}.star-arcade-guide-art{height:76px}}
+@media(min-width:800px){.star-arcade-guide-art{height:174px}}
+#arcadeGameDialog[data-ea-game=star-battle] :is(.arcade-game-head,.arcade-game-head *,.arcade-result-card,.arcade-result-card *,#arcadeControlsGuide,#arcadeControlsGuide *){font-family:"Elfington Pixel",ui-monospace,monospace!important;font-weight:400!important}
+
+/* Garden Plots visual setting, independent of sound settings. */
+#arcadeGameDialog[data-ea-game="star-battle"] #arcadeControlsGuide .garden-visual-toggle{
+ display:grid;width:min(100%,330px);grid-template-columns:1fr 54px;align-items:center;gap:8px;
+ min-height:42px;padding:7px 9px;margin:12px auto 0;box-sizing:border-box;
+ text-align:left;background:#25483e;color:#f1edd7;border:1px solid #8ba58a;border-radius:4px;
+ font:400 11px/1.2 "Elfington Pixel",monospace;cursor:pointer
+}
+#arcadeGameDialog[data-ea-game="star-battle"] #arcadeControlsGuide .garden-visual-toggle strong{
+ display:grid;place-items:center;min-height:25px;padding:4px 3px;box-sizing:border-box;
+ background:#355557;color:#dbe9d6;border:1px solid #73958a;text-align:center
+}
+#arcadeGameDialog[data-ea-game="star-battle"] #arcadeControlsGuide .garden-visual-toggle[aria-checked=true] strong{
+ background:#c3d98d;color:#193a25;border-color:#dbeaae
+}
+@media(max-width:350px),(max-height:600px){
+ #arcadeGameDialog[data-ea-game="star-battle"] #arcadeControlsGuide .garden-visual-toggle{margin:6px auto 0;min-height:36px}
+}
+/* Keep the Garden visual setting discoverable without scrolling the compact
+   pause panel. Only this cabinet's controls sheet is tightened. */
+@media(max-width:360px),(max-height:650px){
+ #arcadeGameDialog[data-ea-game="star-battle"] #arcadeControlsGuide{padding:10px!important}
+ #arcadeGameDialog[data-ea-game="star-battle"] #arcadeControlsGuide article{padding:12px!important;max-height:100%!important}
+ #arcadeGameDialog[data-ea-game="star-battle"] #arcadeControlsGuide h2{margin:6px 0 10px!important}
+ #arcadeGameDialog[data-ea-game="star-battle"] #arcadeControlsGuide h3{margin:8px 0 4px!important;font-size:11px!important}
+ #arcadeGameDialog[data-ea-game="star-battle"] #arcadeControlsGuide :is(p,.arcade-control-row){font-size:12px!important;line-height:1.3!important}
+ #arcadeGameDialog[data-ea-game="star-battle"] #arcadeControlsGuide .arcade-control-list{gap:5px!important}
+ #arcadeGameDialog[data-ea-game="star-battle"] #arcadeControlsGuide .arcade-control-row{grid-template-columns:minmax(0,46%) minmax(0,1fr);gap:5px}
+ #arcadeGameDialog[data-ea-game="star-battle"] #arcadeHelpStatus{min-height:20px!important;margin:8px 0 0!important}
+ #arcadeGameDialog[data-ea-game="star-battle"] #arcadeControlsGuide .arcade-controls-guide-actions{gap:6px;margin-top:7px}
+ #arcadeGameDialog[data-ea-game="star-battle"] #arcadeControlsGuide .arcade-controls-guide-actions button{min-height:38px;padding:7px 12px;font-size:12px}
+}

@@ -1,0 +1,211 @@
+/* Original pixel constellation cabinet. Region colour and engraved corner letter
+   both identify regions; bright star pieces and dashed pixel Xs remain legible. */
+@font-face{font-family:"Star Pixel";src:url("../../assets/elfington/arcade-pixel.woff?v=2") format("woff");font-weight:400;font-display:swap}
+html[data-ea-game="star-battle"] body.arcade-ranked{color:#eff4dc!important;background:#0c182a!important}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked main{
+  --pixel:"Star Pixel",ui-monospace,monospace;
+  height:100dvh!important;max-width:min(100%,650px)!important;padding:0 5px 6px!important;gap:5px!important;
+  background:#0c182a url(starfield.svg) center center/cover no-repeat!important;overflow:hidden!important;
+}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked main>p:first-of-type{display:none!important}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked .stats{
+  padding:4px 5px 6px!important;min-height:57px!important;gap:0!important;
+  background:#12293f!important;border-bottom:2px solid #45738c;box-shadow:0 2px 0 #060f1d;
+}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked .stats>span{
+  min-height:42px!important;background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;
+  display:flex!important;flex-direction:column;gap:6px;justify-content:center;align-items:center;
+  font:400 11px/1 var(--pixel)!important;padding:0!important;color:#8ac3ce!important;text-transform:uppercase;
+}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked .stats>span+span{border-left:1px solid #36536b!important}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked .stats>span small{font:400 11px/1 var(--pixel)!important;color:#8ac3ce!important;letter-spacing:0!important}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked .stats strong{font:400 clamp(18px,5vw,24px)/1 var(--pixel)!important;color:#ffe3a3!important;text-shadow:2px 2px 0 #704323!important}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked .stats #time{color:#e4f8e7!important;text-shadow:2px 2px 0 #203c51!important}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board{
+  width:min(calc(100% - 6px),calc(100dvh - 148px))!important;max-width:100%!important;
+  flex:0 0 auto;aspect-ratio:1;margin:auto!important;position:relative;
+  background:#131d35;border:4px solid #33566f!important;border-radius:0!important;
+  outline:2px solid #729fb0;box-shadow:0 0 0 4px #14273c,0 0 0 6px #081525,0 8px 0 6px #091220!important;
+  overflow:hidden;
+}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button{
+  background-color:var(--region)!important;
+  background-image:linear-gradient(to bottom,#ffffff0e 0 3px,transparent 3px),repeating-linear-gradient(0deg,transparent 0 5px,#ffffff06 5px 6px)!important;
+  border-radius:0!important;box-shadow:inset 0 -1px #07152e26!important;position:relative;
+}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button[data-region]::after{
+ content:attr(data-region);position:absolute;top:3px;left:3px;font:400 7px/1 var(--pixel);color:#f4f8e2;
+ opacity:.72;text-shadow:1px 1px 0 #152639;pointer-events:none;
+}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button[data-piece]::before{
+ content:"";display:block;width:76%;height:76%;grid-area:1/1;background-size:contain;background-position:center;background-repeat:no-repeat;pointer-events:none;image-rendering:pixelated;z-index:1;
+}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button[data-piece="star"]::before{background-image:url(star.svg)}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button[data-piece="mark"]::before{background-image:url(mark.svg);width:62%;height:62%}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button.bad{
+ box-shadow:inset 0 0 0 3px #ff7268,inset 0 0 0 5px #5e2236!important;background-image:repeating-linear-gradient(45deg,#bc3f422d 0 5px,transparent 5px 10px)!important;
+}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button.bad::before{filter:drop-shadow(0 0 1px #fff2c5)}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button:focus-visible{outline:3px solid #fff7bd!important;outline-offset:-4px}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #status{min-height:21px!important;line-height:18px!important;margin:0!important;text-align:center;color:#ffad8b!important;font:400 10px/1.2 var(--pixel)!important}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked nav{
+ width:100%;padding:8px 6px 12px!important;gap:9px!important;border-top:3px solid #547c8b;
+ background:repeating-linear-gradient(135deg,#152b3e 0 8px,#152b3e 8px 10px,#193047 10px 16px)!important;box-shadow:0 -2px 0 #081723;
+}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked nav button{
+ display:flex!important;align-items:center;justify-content:center;gap:6px;min-height:48px!important;
+ background:#203b52!important;color:#badfe0!important;border:2px solid #53798b!important;border-bottom-color:#14263b!important;
+ border-radius:2px!important;box-shadow:inset 0 2px #416177,0 4px 0 #060f1b!important;
+ font:400 clamp(11px,3.7vw,15px)/1 var(--pixel)!important;text-transform:uppercase!important;
+}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked nav button[aria-pressed=true]{
+ background:#dab45c!important;color:#172a41!important;border-color:#fff0a0!important;border-bottom-color:#9f712d!important;
+ box-shadow:inset 0 2px #fff2ad,0 4px 0 #5b3d26!important;
+}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked nav button[aria-pressed=true] img{filter:none}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked nav button:active{transform:translateY(3px)!important;box-shadow:0 1px 0 #071324!important}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked nav img{width:25px;height:25px;object-fit:contain;pointer-events:none;image-rendering:pixelated;}
+@media(max-height:650px){
+ html[data-elf-arcade-ui="star-battle"] body.arcade-ranked main{gap:4px!important}
+ html[data-elf-arcade-ui="star-battle"] body.arcade-ranked .stats{min-height:48px!important;padding:3px 5px 5px!important}
+ html[data-elf-arcade-ui="star-battle"] body.arcade-ranked .stats>span{min-height:38px!important;gap:4px}
+ html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board{width:min(calc(100% - 6px),calc(100dvh - 125px))!important}
+ html[data-elf-arcade-ui="star-battle"] body.arcade-ranked nav{gap:6px!important;padding:5px 4px 8px!important}
+ html[data-elf-arcade-ui="star-battle"] body.arcade-ranked nav button{min-height:38px!important}
+ html[data-elf-arcade-ui="star-battle"] body.arcade-ranked nav img{width:19px;height:19px}
+ html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #status{min-height:15px!important;font-size:9px!important}
+}
+/* Override the shared table-control decoration without altering that shared
+   stylesheet or any game controls. Active mode is solely the pressed state. */
+html[data-elf-arcade-ui="star-battle"][data-elf-arcade-ui] body.arcade-ranked .stats>span[data-ea-stat][data-ea-stat],
+html[data-elf-arcade-ui="star-battle"][data-elf-arcade-ui] body.arcade-ranked .stats>span>#time{
+ border:0!important;border-radius:0!important;box-shadow:none!important;background:transparent!important;
+}
+html[data-elf-arcade-ui="star-battle"][data-elf-arcade-ui] body.arcade-ranked .stats>span+span[data-ea-stat]{
+ border-left:1px solid #36536b!important;
+}
+html[data-elf-arcade-ui="star-battle"][data-elf-arcade-ui] body.arcade-ranked .stats>span>#time{
+ min-height:0!important;padding:0!important;
+}
+html[data-elf-arcade-ui="star-battle"][data-elf-arcade-ui] body.arcade-ranked .stats>span>small{
+ letter-spacing:0!important;font-weight:400!important;
+}
+html[data-elf-arcade-ui="star-battle"][data-elf-arcade-ui] body.arcade-ranked nav button[data-ea-control][data-ea-control]{
+ background:#203b52!important;color:#dbeaea!important;border:2px solid #53798b!important;border-bottom-color:#14263b!important;
+ border-radius:2px!important;box-shadow:inset 0 2px #416177,0 4px 0 #060f1b!important;
+ text-shadow:none!important;font-weight:400!important;letter-spacing:0!important;
+}
+html[data-elf-arcade-ui="star-battle"][data-elf-arcade-ui] body.arcade-ranked nav button[data-ea-control][data-ea-control][aria-pressed=true]{
+ background:#dab45c!important;color:#172a41!important;border-color:#fff0a0!important;border-bottom-color:#9f712d!important;
+ box-shadow:inset 0 2px #fff2ad,0 4px 0 #5b3d26!important;
+}
+/* Continuous star run: one fixed, large puzzle HUD; no ticking clock. */
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked.star-endurance .stats{
+ display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;
+}
+html[data-elf-arcade-ui="star-battle"][data-elf-arcade-ui] body.arcade-ranked .stats>span[hidden]{display:none!important}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked.star-endurance .stats strong{font-size:clamp(16px,4.7vw,23px)!important}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked.star-endurance .stats small{font-size:clamp(8px,2.8vw,11px)!important;white-space:nowrap}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked.star-endurance .stats #movesLeft.urgent{color:#ff9181!important;text-shadow:2px 2px 0 #7b253c!important}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked.star-endurance .stats #score{color:#ffe9a0!important}
+#star-break[hidden]{display:none!important}
+#star-break{position:absolute;inset:0;display:grid;place-items:center;background:rgba(4,13,28,.81);z-index:9;padding:12px}
+.star-break-card{width:min(100%,340px);display:grid;gap:12px;text-align:center;padding:24px 16px;background:#172f49;border:4px solid #95bac4;box-shadow:0 0 0 4px #0c1c30,inset 0 0 0 3px #203f61,0 8px 0 #06101c}
+.star-break-card img{width:58px;height:58px;justify-self:center}
+.star-break-card h2{font:inherit;font-size:clamp(15px,4.8vw,21px);margin:6px 0;color:#ffe9a0;line-height:1.6}
+#break-score,#break-tickets{font-size:clamp(13px,4vw,18px);color:#f5eed5;line-height:1.6}
+.star-break-card button{min-height:50px!important;border-radius:2px!important;font:inherit!important;font-size:clamp(13px,4.4vw,18px)!important}
+#continueStar{background:#297d6d!important;border:3px solid #a3e4cf!important;color:#faf7dc!important}
+#cashoutStar{background:#cead53!important;border:3px solid #ffedb3!important;color:#122034!important}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked .star-break-card,html[data-elf-arcade-ui="star-battle"] body.arcade-ranked .star-break-card button,html[data-elf-arcade-ui="star-battle"] body.arcade-ranked .star-break-card h2{font-family:"Star Pixel",monospace!important;font-weight:400!important}
+
+/* Garden Plots — the game sits in an arcade garden, not a tabletop. Tilled plots
+   keep strong colour/letter cues and the thin intra-bed lattice reads as a row
+   of planting locations rather than a set of unrelated tiles. */
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked main{background:#243e2e url(starfield.svg?v=4) center center/cover no-repeat!important}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board{
+ background:#4f3929!important;border-color:#51472e!important;outline-color:#b4ac7b;
+ box-shadow:0 0 0 4px #324c32,0 0 0 7px #172f23,0 8px 0 7px #172d22!important
+}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button{
+ background-image:var(--soil)!important;background-size:100% 100%!important;
+ background-position:center!important;image-rendering:pixelated;
+ border:none!important;box-shadow:inset 0 0 0 1px #233322!important;
+}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button[data-region]::after{
+ color:#fff5d9;text-shadow:1px 1px 0 #392f25,-1px 0 #392f25;opacity:1;font-size:9px
+}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button[data-piece="star"]::before{
+ background-image:url(star.svg?v=4);width:88%;height:88%;
+ filter:drop-shadow(1px 2px 0 #2e30296b);
+}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button[data-piece="mark"]::before{background-image:url(mark.svg?v=4);width:53%;height:53%}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button.bad{box-shadow:inset 0 0 0 3px #ff7665,inset 0 0 0 5px #763a30!important;background-image:var(--soil)!important}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked .stats{background:#244333!important;border-bottom-color:#8e9e6e}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked .stats>span small{color:#cfdda9!important}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked .stats strong{color:#fff1b6!important;text-shadow:2px 2px 0 #6c5338!important}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #status{color:#ffc5ac!important}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked nav{background:repeating-linear-gradient(135deg,#254332 0 8px,#2b4834 8px 10px,#304b35 10px 16px)!important;border-top-color:#82956c}
+html[data-elf-arcade-ui="star-battle"][data-elf-arcade-ui] body.arcade-ranked nav button[data-ea-control][data-ea-control]{background:#405f43!important;color:#e9eccf!important;border-color:#84986a!important;border-bottom-color:#253b2a!important;box-shadow:inset 0 2px #6a8258,0 4px 0 #14291f!important}
+html[data-elf-arcade-ui="star-battle"][data-elf-arcade-ui] body.arcade-ranked nav button[data-ea-control][data-ea-control][aria-pressed=true]{background:#dabb67!important;color:#263f2e!important;border-color:#fff0ac!important;border-bottom-color:#a77940!important;box-shadow:inset 0 2px #fff4b8,0 4px 0 #75603b!important}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked nav button{gap:5px!important}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked .star-break-card{background:#243f30;border-color:#afbd81;box-shadow:0 0 0 4px #172f23,inset 0 0 0 3px #455f3f,0 8px 0 #10231a}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #continueStar{background:#5d8147!important;border-color:#bed395!important}
+@media(max-width:350px){html[data-elf-arcade-ui="star-battle"] body.arcade-ranked nav button#star{font-size:9px!important}}
+
+/* Edge rails are independent, decorative pixel sprites, never hit targets. */
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board .bed-edge{
+ position:absolute;display:block;pointer-events:none;z-index:2;image-rendering:pixelated;
+}
+#board .bed-edge.right{right:0;top:0;bottom:0;width:5px;background-image:url(bed-edge-v.svg?v=6);background-repeat:repeat-y;background-size:5px 24px}
+#board .bed-edge.bottom{left:0;right:0;bottom:0;height:5px;background-image:url(bed-edge-h.svg?v=6);background-repeat:repeat-x;background-size:24px 5px}
+
+/* Region letters are an optional visual aid. ARIA labels retain bed names
+   on every square at all times, including when the visual aid is disabled. */
+html:not([data-bed-letters="true"])[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button[data-region]::after{display:none!important}
+
+/* Discrete, hand-drawn flower frames. The lower stem and leaves remain fixed;
+   only the independent blossom moves. No rotating or drifting square. */
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button[data-piece="star"]::before{
+ background-image:url(flower-animation.svg?v=2);background-size:1100% 100%;background-position:80% 0;
+ animation:flower-sway var(--flower-period,2200ms) step-end var(--sway-delay,0ms) infinite;
+}
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button[data-flower-motion="grow"]::before{
+ animation:flower-grow 560ms step-end var(--grow-delay,0ms) forwards,
+ flower-sway var(--flower-period,2200ms) step-end var(--sway-delay,560ms) infinite;
+}
+@keyframes flower-grow{
+ 0%{background-position:0% 0} 14%{background-position:10% 0}
+ 31%{background-position:20% 0} 48%{background-position:30% 0}
+ 66%{background-position:40% 0} 84%,100%{background-position:50% 0}
+}
+@keyframes flower-sway{
+ 0%,50%,100%{background-position:80% 0}
+ 12.5%{background-position:90% 0} 25%{background-position:100% 0}
+ 37.5%{background-position:90% 0} 62.5%{background-position:70% 0}
+ 75%{background-position:60% 0} 87.5%{background-position:70% 0}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button[data-piece="star"]::before,
+ html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button[data-flower-motion="grow"]::before{
+  animation:none!important;background-image:url(star.svg?v=4)!important;background-size:contain!important;background-position:center!important
+ }
+}
+
+/* Reverse the growth frames on a purely decorative ghost. The cell's real
+   piece and accessibility affordance change immediately: the X is revealed
+   when the stem has sunk, even if it was placed during the animation. */
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button[data-flower-removal]::before{
+ content:"";display:block;width:88%;height:88%;grid-area:1/1;pointer-events:none;image-rendering:pixelated;z-index:1;
+ background-image:url(flower-animation.svg?v=2);background-size:1100% 100%;background-position:50% 0;background-repeat:no-repeat;
+ filter:drop-shadow(1px 2px 0 #2e30296b);animation:flower-sink 560ms step-end var(--sink-delay,0ms) forwards
+}
+@keyframes flower-sink{
+ 0%{background-position:50% 0} 16%{background-position:40% 0}
+ 34%{background-position:30% 0} 52%{background-position:20% 0}
+ 69%{background-position:10% 0} 86%{background-position:0% 0} 100%{opacity:0}
+}
+@media(prefers-reduced-motion:reduce){
+ html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button[data-flower-removal]:not([data-piece])::before{display:none!important;animation:none!important}
+ html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button[data-flower-removal][data-piece="mark"]::before{animation:none!important;opacity:1!important;background-image:url(mark.svg?v=4)!important;background-size:contain!important;background-position:center!important;width:53%;height:53%}
+}
