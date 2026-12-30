@@ -34,3 +34,4 @@ html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body header.hud .stat
 html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body #carryBadge:not([hidden]){background:#102b35de!important;border-radius:5px!important;padding:2px 5px!important}
 html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body #carryBadge :is(small,strong){background:none!important;padding:0;text-align:center}
 html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body #carryBadge :is(svg,canvas)[hidden]{display:none!important}
+@media(max-width:649px){html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body #carryBadge:not([hidden]){top:124px!important}}

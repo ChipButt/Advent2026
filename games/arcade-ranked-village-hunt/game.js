@@ -752,7 +752,7 @@ function renderCarryGiftIcon(){
   if(!rgba.some((v,i)=>i%4===3&&v>0))return;
   const context=targetCanvas.getContext('2d'),pixels=context.createImageData(size,size);
   for(let y=0;y<size;y++)pixels.data.set(rgba.subarray((size-1-y)*size*4,(size-y)*size*4),y*size*4);
-  context.putImageData(pixels,0,0);targetCanvas.hidden=false;$('carryGiftFallback').hidden=true;
+  context.putImageData(pixels,0,0);targetCanvas.hidden=false;$('carryGiftFallback').setAttribute('hidden','');
  }catch(err){console.warn('Carrying present icon fallback:',err);}
  finally{
   renderer.setRenderTarget(oldTarget);renderer.setViewport(oldViewport);renderer.setScissor(oldScissor);renderer.setScissorTest(oldScissorTest);
