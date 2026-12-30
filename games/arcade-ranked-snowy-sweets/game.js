@@ -416,7 +416,21 @@ const rankedMoves=[];const endurance=challenge.version===ENDURANCE;let stageNumb
   }
   function toast(message,ms=1100) {
     const el=$("gameToast");clearTimeout(toastTimer);
-    el.textContent=message;el.classList.add("show");
+    el.textContent=message;
+    if(endurance){
+      if(el.parentElement!==document.body)document.body.appendChild(el);
+      const boardBox=document.querySelector(".boardShell").getBoundingClientRect(),head=document.querySelector(".levelHead").getBoundingClientRect(),scoreBox=document.querySelector(".scoreLine").getBoundingClientRect(),w=innerWidth,h=innerHeight;
+      const width=Math.min(212,w-12),height=40,gap=8;
+      const topSpace=head.top-gap,bottomSpace=h-boardBox.bottom-gap,leftSpace=boardBox.left-gap,rightSpace=w-boardBox.right-gap;
+      let x=w/2,y=0,compact=false;
+      if(topSpace>=height+gap)y=head.top/2;
+      else if(bottomSpace>=height+gap)y=(boardBox.bottom+h)/2;
+      else if(rightSpace>=width+gap){x=(boardBox.right+w)/2;y=(boardBox.top+boardBox.bottom)/2;}
+      else if(leftSpace>=width+gap){x=boardBox.left/2;y=(boardBox.top+boardBox.bottom)/2;}
+      else{y=(scoreBox.top+scoreBox.bottom)/2;compact=true;}
+      el.classList.toggle("compact-notice",compact);el.style.left=x+"px";el.style.top=y+"px";el.style.width=(compact?Math.min(142,w*.42):width)+"px";
+    }
+    el.classList.add("show");
     toastTimer=setTimeout(()=>el.classList.remove("show"),ms);
   }
   function tone(freq=500,duration=.09,shape="sine") {

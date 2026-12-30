@@ -30,3 +30,7 @@ body.sweets-endurance .gameToast{font:400 13px/1.4 SweetsPixel,monospace!importa
 
 body.sweets-endurance .app .gameFrame .scoreLine{border:1px solid #5a96a3!important;border-radius:8px;background:#15313f!important;padding:6px 10px!important;min-height:39px!important;box-shadow:0 3px 0 #10222c!important}
 body.sweets-endurance .app .gameFrame .scoreLine b{font:400 17px/1.15 SweetsPixel,monospace!important;color:#ffe4a0!important;text-shadow:none!important}
+/* Stage messages live in the unused cabinet margin rather than on the sweets. */
+body.sweets-endurance>.gameToast{position:fixed!important;right:auto!important;bottom:auto!important;transform:translate(-50%,-50%) scale(.96)!important;min-height:40px;display:flex!important;align-items:center;justify-content:center;max-width:none!important;box-sizing:border-box;padding:6px 7px!important;z-index:80!important;opacity:0;pointer-events:none!important;transition:opacity .12s ease,transform .12s ease!important;margin:0!important}
+body.sweets-endurance>.gameToast.show{opacity:1!important;transform:translate(-50%,-50%) scale(1)!important}body.sweets-endurance>.gameToast.compact-notice{min-height:26px!important;font-size:9px!important;padding:2px!important}
+@media(prefers-reduced-motion:reduce){body.sweets-endurance>.gameToast{transition:none!important}}
