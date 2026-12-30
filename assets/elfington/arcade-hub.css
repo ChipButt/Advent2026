@@ -1229,3 +1229,19 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
  #arcadeGameDialog[data-ea-game="christmas-potion-sort"] #arcadeControlsGuide .arcade-controls-guide-actions button{min-height:38px;padding:7px 12px;font-size:12px}
 }
 #arcadeGameDialog[data-ea-game="festive-blocks"] :is(.arcade-game-head,.arcade-game-head *,.arcade-result-card,.arcade-result-card *,#arcadeControlsGuide,#arcadeControlsGuide *){font-family:"Elfington Pixel",monospace!important}
+
+/* Village Dash keeps the arcade result component/levels; replace its legacy
+   system typography with the same original pixel font used in the cabinet. */
+#arcadeGameDialog[data-ea-game="christmas-dash"] #arcadeGameResult .arcade-result-card,#arcadeGameDialog[data-ea-game="christmas-dash"] #arcadeGameResult .arcade-result-card :is(h2,small,p,strong,button,span){font-family:"Elfington Pixel",monospace!important;font-weight:400!important;letter-spacing:0!important;line-height:1.3!important}
+#arcadeGameDialog[data-ea-game="christmas-dash"] #arcadeGameResult .arcade-result-card h2{font-size:22px!important}
+#arcadeGameDialog[data-ea-game="christmas-dash"] #arcadeGameResult .arcade-result-card small{font-size:11px!important}
+#arcadeGameDialog[data-ea-game="christmas-dash"] #arcadeGameResult .arcade-result-card p{font-size:12px!important}
+#arcadeGameDialog[data-ea-game="christmas-dash"] #arcadeGameResult .arcade-result-card .arcade-result-score{font-size:40px!important;color:#f6cf82!important;text-shadow:0 2px #886034,1px 3px #071e29!important}
+#arcadeGameDialog[data-ea-game="christmas-dash"] #arcadeGameResult .arcade-result-card .arcade-reward-line strong,#arcadeGameDialog[data-ea-game="christmas-dash"] #arcadeResultDone{font-size:13px!important}
+#arcadeGameDialog[data-ea-game="christmas-dash"] .arcade-game-head :is(strong,small,button),#arcadeGameDialog[data-ea-game="christmas-dash"] .arcade-game-wallet{font-family:"Elfington Pixel",monospace!important;font-weight:400!important;letter-spacing:0!important}
+@media(max-width:350px){#arcadeGameDialog[data-ea-game="christmas-dash"] #arcadeGameResult .arcade-result-card h2{font-size:19px!important}#arcadeGameDialog[data-ea-game="christmas-dash"] #arcadeGameResult .arcade-result-card .arcade-result-score{font-size:34px!important}#arcadeGameDialog[data-ea-game="christmas-dash"] #arcadeResultDone{font-size:12px!important}}
+#arcadeGameDialog[data-ea-game="christmas-dash"] #arcadeGameClose,#arcadeGameDialog[data-ea-game="christmas-dash"] #arcadeGameHelp,#arcadeGameDialog[data-ea-game="christmas-dash"] .arcade-game-wallet :is(b,strong,span){font-family:"Elfington Pixel",monospace!important;font-weight:400!important;letter-spacing:0!important;font-size:10px!important}
+
+/* Village Dash: one concise instruction, no unused pager. The content spans
+   the reserved pager row without shifting the common score/reward/start rows. */
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .arcade-fixed-pane[data-single-guide="true"]{grid-row:2/4!important}

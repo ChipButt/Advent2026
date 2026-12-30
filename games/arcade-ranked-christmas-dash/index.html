@@ -9,7 +9,7 @@
 <script type="importmap">
 {"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.166.1/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/"}}
 </script>
-<link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=9-all-season-hud-press1"><script defer src="../shared/arcade-ranked-ui.js?v=2"></script><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=unified1-press1"><script defer src="../shared/arcade-gesture-coach.js?v=unified1-audio1"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1"><script defer src="../shared/arcade-action-press.js?v=4-split-audio1"></script></head>
+<link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=9-all-season-hud-press1"><script defer src="../shared/arcade-ranked-ui.js?v=2"></script><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=unified1-press1"><script defer src="../shared/arcade-gesture-coach.js?v=unified1-audio1"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1"><script defer src="../shared/arcade-action-press.js?v=4-split-audio1"></script><link rel="stylesheet" href="./cabinet.css?v=8-premium"><script defer src="./cabinet-layout.js?v=3"></script></head>
 <body>
 <main class="game" id="game">
  <canvas id="world" aria-label="Three lane village endless runner"></canvas>
@@ -17,7 +17,7 @@
  <header class="hud">
   <a class="home" href="#" aria-label="Return to Arcade" hidden><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/home.png" alt=""></a>
   <div class="hudscore"><small>SCORE</small><strong id="score">0</strong></div>
-  <div class="hudgifts"><img src="../shared/arcade-all-season/parcel.svg" alt=""><strong id="gifts">0</strong></div>
+  <div class="hudgifts"><small>COINS</small><div class="dashParcelValue"><img src="./course/coin.png" alt=""><strong id="gifts">0</strong></div></div>
   <div class="huddistance"><small>DISTANCE</small><strong class="distanceNumber"><span id="distance">0</span><i>m</i></strong></div>
   <button class="home" id="pauseBtn" type="button" aria-label="Pause"><span class="pauseGlyph"></span></button>
  </header>
@@ -29,9 +29,9 @@
  <section class="overlay shown" id="startOverlay" aria-label="Start Village Dash">
   <div class="menu">
    <div class="kicker"><span class="star">✦</span> ELFINGTON ARCADE <span class="star">✦</span></div>
-   <div class="titleArt" aria-hidden="true"><div class="miniTree treeL"></div><img class="titleGift giftL" src="../shared/arcade-all-season/parcel.svg" alt=""><img class="titleGift giftR" src="../shared/arcade-all-season/parcel.svg" alt=""><div class="miniTree treeR"></div></div>
+   <div class="titleArt" aria-hidden="true"><div class="miniTree treeL" style="display:none"></div><img class="titleGift giftL" src="./course/coin.png" alt=""><img class="titleGift giftR" src="./course/coin.png" alt=""><div class="miniTree treeR" style="display:none"></div></div>
    <h1>VILLAGE<br><em>DASH</em></h1>
-   <p class="lead">Race through the village. Dodge obstacles and collect parcels.</p>
+   <p class="lead">Race through the village. Dodge obstacles and collect coins.</p>
    <div class="howto"><span><b>← →</b> SWIPE</span><span><b>JUMP</b> TAP</span><span><b>DUCK</b> HOLD</span></div>
    <button class="primary" id="startBtn" type="button" disabled>PREPARING VILLAGE DASH…</button>
    <div class="smallprint">SWIPE LEFT/RIGHT TO STEER · TAP JUMP · HOLD DUCK</div>
@@ -41,9 +41,9 @@
  <section class="overlay" id="overOverlay" aria-label="Game over">
   <div class="menu compact">
    <div class="kicker">RUN COMPLETE</div>
-   <h2>SNOWED<br><em>UNDER!</em></h2>
+   <h2>GAME<br><em>OVER!</em></h2>
    <div class="finalScore" id="finalScore">0</div>
-   <div class="resultStats"><span><small>METRES</small><b id="finalDistance">0</b></span><span><small>PARCELS</small><b id="finalGifts">0</b></span><span><small>BEST</small><b id="finalBest">0</b></span></div>
+   <div class="resultStats"><span><small>METRES</small><b id="finalDistance">0</b></span><span><small>COINS</small><b id="finalGifts">0</b></span><span><small>BEST</small><b id="finalBest">0</b></span></div>
    <p id="newRecord" class="record"></p>
    <button class="primary" id="retryBtn" type="button" hidden>RUN AGAIN</button>
    
@@ -60,6 +60,6 @@
  </section>
  <div id="fatal" class="fatal" role="alert" hidden>Unable to start 3D graphics on this browser. Please reload the page or try an updated browser.</div>
 </main>
-<script type="module" src="./game.js?v=arcade-dash1&amp;audio=1&amp;globalAudio=1"></script>
+<script type="module" src="./game.js?v=arcade-dash8-course&amp;audio=1&amp;globalAudio=1"></script>
 </body>
 </html>

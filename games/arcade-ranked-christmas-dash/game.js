@@ -2,14 +2,30 @@ import * as THREE from 'three';
 import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/loaders/GLTFLoader.js';
 import {FBXLoader} from 'https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/loaders/FBXLoader.js';
 import {loadThreeAsset} from '../shared/asset-pool/gamebox-asset-pool.js';
-import {LANES, PLAYER_Z, createRun, startRun, advance, steer, jump, duck, releaseDuck, togglePause} from '../christmas-dash/engine.mjs?v=9';
+import {LANES, PLAYER_Z, createRun as legacyCreateRun, startRun, advance as legacyAdvance, steer, jump, duck, releaseDuck, togglePause} from '../christmas-dash/engine.mjs?v=9';
+import {createRun as courseCreateRun,advance as courseAdvance} from './engine-v3.mjs';
 import {createDashAudio} from './audio.mjs?v=global1';
+import {createArcadeArt,loadPremiumArt} from './arcade-art.mjs?v=8';
 
 const $ = id => document.getElementById(id);
 const canvas = $('world'), startBtn = $('startBtn');
+// Render-only review scale: 1 original, 2 retro (candidate), 3 stronger retro.
+// The camera and deterministic game simulation always use the CSS viewport.
+const pixelArtMode=new URLSearchParams(location.search).get('arcadeArt')!=='0';
+const artChoice=new URLSearchParams(location.search).get('arcadeArt');
+const premiumMode=pixelArtMode&&artChoice!=='3';
+const countrysideMode=premiumMode&&artChoice!=='4';
+const groundedCadence=countrysideMode&&artChoice!=='5';
+let arcadeArt,premiumAssets;
+const requestedVisualScale=Number(new URLSearchParams(location.search).get('retroPixels'));
+const retroVisualScale=[1,2,3].includes(requestedVisualScale)?requestedVisualScale:2;
+canvas.dataset.retroPixels=String(retroVisualScale);
 let best=0,challenge=null,actions=[],commands=[],controls='',tick=0,accumulator=0,lastSteer=-999,lastJump=-999,lastDuck=-999,ended=false,rankedPrefixSent=false,rankedStats=null,savedResume=null,restoring=false,checkpointAt=0;
 const STEP=1/60,MAX_TICKS=432000,LEGACY_TICKS=7200,CONTROL_ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',COMMANDS=['left','right','jump','duckDown','duckUp','duckTap'];
-const endurance=()=>challenge?.version==='dash-endurance-replay-v2';
+const course=()=>challenge?.version==='dash-endurance-replay-v3';
+const endurance=()=>['dash-endurance-replay-v2','dash-endurance-replay-v3'].includes(challenge?.version);
+const createRun=random=>course()?courseCreateRun(random):legacyCreateRun(random);
+const advance=(run,dt)=>run.courseVersion===3?courseAdvance(run,dt):legacyAdvance(run,dt);
 function packCommands(ops){if(!ops.length)return CONTROL_ALPHABET[0];const i=COMMANDS.indexOf(ops[0]);if(ops.length===1)return CONTROL_ALPHABET[1+i];const j=COMMANDS.indexOf(ops[1]);return CONTROL_ALPHABET[7+i*5+j-(j>i?1:0)];}
 function replayTrace(){return endurance()?{ticks:Math.min(tick,MAX_TICKS),controls}:{ticks:tick,actions};}
 function rankedPrefix(){if(rankedPrefixSent)return;rankedPrefixSent=true;rankedStats={score:currentRun.score,distance:Math.floor(currentRun.distance),gifts:currentRun.gifts};parent.postMessage({type:'elf-arcade-ranked-prefix',game:'christmas-dash',trace:replayTrace()},'*');showToast('RANKED SCORE LIMIT REACHED · KEEP PLAYING');}
@@ -20,10 +36,10 @@ function tryRestore(){if(loaded&&savedResume&&challenge&&currentRun.status==='re
 window.addEventListener('message',e=>{if(e.source!==parent||e.data?.game!=='christmas-dash')return;const d=e.data;if(d.type==='elf-arcade-resume-checkpoint'&&currentRun.status==='ready'){savedResume=d.checkpoint;tryRestore();}if(d.type==='elf-arcade-checkpoint-flush'){publishCheckpoint();parent.postMessage({type:'elf-arcade-checkpoint-ack',game:'christmas-dash',token:d.token},'*');}});
 window.addEventListener('pagehide',publishCheckpoint);
 function seeded(seed){let n=seed>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;}}
-window.addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='christmas-dash'||!['christmas-dash-replay-v1','dash-endurance-replay-v2'].includes(c?.version)||(c.version==='dash-endurance-replay-v2'&&(c.tick_hz!==60||c.max_ticks!==MAX_TICKS||c.rules!=='endurance-v2'))||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;if(currentRun.status!=='ready')return;challenge=c;savedResume=e.data.checkpoint||null;if(loaded){startBtn.disabled=false;startBtn.textContent='START RUNNING';tryRestore();}});
+window.addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='christmas-dash'||!['christmas-dash-replay-v1','dash-endurance-replay-v2','dash-endurance-replay-v3'].includes(c?.version)||(['dash-endurance-replay-v2','dash-endurance-replay-v3'].includes(c.version)&&(c.tick_hz!==60||c.max_ticks!==MAX_TICKS||c.rules!=='endurance-v2'))||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;if(currentRun.status!=='ready')return;challenge=c;savedResume=e.data.checkpoint||null;if(loaded){startBtn.disabled=false;startBtn.textContent='START RUNNING';tryRestore();}});
 $('startBest').textContent = (window.elfArcadeDisplayPoints?.(best)??(best)).toLocaleString('en-GB');
 
-let renderer, scene, camera, clock, player, elfModel, mixer, currentRun = createRun();
+let renderer, scene, camera, clock, player, elfModel, mixer, currentRun = legacyCreateRun();
 const audio = createDashAudio({disabled:new URLSearchParams(location.search).get('elfDemo')==='1'});
 function eaMusicSync(){const api=window.ElfArcadeSound;if(!api)return;const active=currentRun.status==='running'&&!ended&&!eaHelpOwned&&!restoring,threat=Math.max(0,Math.min(1,Math.floor(currentRun.distance/250)/10));api.musicUpdate({active,threat});}
 let loaded = false, lastUi = 0, toastTimeout = 0;
@@ -57,13 +73,13 @@ function setup() {
   scene = new THREE.Scene();
   scene.background = new THREE.Color('#9ad4ee');
   scene.fog = new THREE.FogExp2('#b9e1ef', .012);
-  renderer = new THREE.WebGLRenderer({canvas,antialias:true,powerPreference:'high-performance'});
+  renderer = new THREE.WebGLRenderer({canvas,antialias:retroVisualScale===1,powerPreference:'high-performance'});
   renderer.outputColorSpace = THREE.SRGBColorSpace;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.30;
   renderer.shadowMap.enabled=true;
   renderer.shadowMap.type=THREE.PCFSoftShadowMap;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.7));
+  renderer.setPixelRatio(retroVisualScale===1?Math.min(window.devicePixelRatio || 1,1.7):1);
   clock = new THREE.Clock();
   camera = new THREE.PerspectiveCamera(63,1,.1,240);
   scene.add(new THREE.HemisphereLight('#d9f5ff','#9dbfa9',2.15));
@@ -121,6 +137,7 @@ function setup() {
   snowField.frustumCulled=false;scene.add(snowField);
   player=new THREE.Group();player.position.set(0,0,PLAYER_Z);scene.add(player);
   elfModel=makeFallbackElf();player.add(elfModel);
+  if(pixelArtMode)arcadeArt=createArcadeArt(canvas,camera,premiumAssets,countrysideMode,groundedCadence);
   resize();
   window.addEventListener('resize',resize);
 }
@@ -207,16 +224,18 @@ function makeArch(){
  return g;
 }
 function makeVisual(o) {
-  const g = o.kind==='gift'?makeGift(o.lane,(o.height||0)>0):o.kind==='crate'?makeCrate():o.kind==='snowman'?makeSnowman():makeArch();
+  const hole=()=>{const g=new THREE.Group();const ring=new THREE.Mesh(new THREE.RingGeometry(.72,1.05,24),M.night);ring.rotation.x=-Math.PI/2;ring.position.y=.025;g.add(ring);const disk=new THREE.Mesh(new THREE.CircleGeometry(.73,24),mat('#18181d'));disk.rotation.x=-Math.PI/2;disk.position.y=.021;g.add(disk);return g;};
+  const g = o.kind==='manhole'?hole():o.kind==='gift'?makeGift(o.lane,(o.height||0)>0):o.kind==='crate'?makeCrate():o.kind==='snowman'?makeSnowman():makeArch();
   g.position.set(LANES[o.lane],o.height||0,o.z);scene.add(g);visuals.set(o.id,g);
 }
 function clearVisuals(){for(const obj of visuals.values())scene.remove(obj);visuals.clear();}
 function resize(){
   const w=canvas.clientWidth||window.innerWidth,h=canvas.clientHeight||window.innerHeight;
-  renderer.setSize(w,h,false);
+  renderer.setSize(Math.max(1,Math.round(w/retroVisualScale)),Math.max(1,Math.round(h/retroVisualScale)),false);
   camera.aspect=w/h;camera.fov=w<h?61:53;camera.updateProjectionMatrix();
   camera.position.set(0,w<h?7.2:7.6,w<h?17.2:17.5);
   camera.lookAt(0,0,-5);
+  arcadeArt?.resize();
 }
 function getScore(){const raw=rankedStats?.score??currentRun.score;return (window.elfArcadeDisplayPoints?.(raw)??raw).toLocaleString('en-GB');}
 function refreshHUD(){
@@ -426,15 +445,16 @@ function frame(){
     while(accumulator+1e-9>=STEP&&!crashed&&(endurance()||tick<LEGACY_TICKS)){
       accumulator-=STEP;if(endurance()&&tick<MAX_TICKS)controls+=packCommands(commands);commands=[];const events=advance(currentRun,STEP);tick++;
       for(const e of events){
-        if(e.type==='gift'){audio.play('gift');if(currentRun.gifts%3===0)showToast(window.elfArcadePointsActive?.()?'PARCELS COLLECTED':'PARCELS +75');}
+        if(e.type==='gift'){audio.play('gift');showToast(window.elfArcadePointsActive?.()?'COIN COLLECTED':'COIN +25');}
         if(e.type==='dodge')audio.play('dodge');
         if(e.type==='crash'){crashed=true;break;}
       }
       if(endurance()&&!crashed&&tick===MAX_TICKS)rankedPrefix();
     }
     moveWorld(dt,currentRun.distance-before);if(performance.now()-checkpointAt>=500){checkpointAt=performance.now();publishCheckpoint();}
-    if(crashed||(!endurance()&&tick===LEGACY_TICKS)){currentRun.status='over';endRun();}
+    if(crashed||(!endurance()&&tick===LEGACY_TICKS)){currentRun.status='over';if(currentRun.crashKind==='manhole'){currentRun.fallVisual=0;showToast('WATCH YOUR STEP!');}else endRun();}
   }
+  if(currentRun.fallVisual!==undefined&&!ended){currentRun.fallVisual=Math.min(1,currentRun.fallVisual+dt/.42);if(currentRun.fallVisual>=1)endRun();}
   for(const obj of currentRun.objects){
     if(!visuals.has(obj.id))makeVisual(obj);
     const v=visuals.get(obj.id);
@@ -449,7 +469,7 @@ function frame(){
   canvas.dataset.status=currentRun.status;
   const tx=LANES[currentRun.lane];
   player.position.x+=(tx-player.position.x)*Math.min(1,dt*12);
-  player.position.y=currentRun.jumpY;
+  player.position.y=currentRun.fallVisual!==undefined?-3.7*currentRun.fallVisual:currentRun.jumpY;
   // Recover to running posture promptly after the Duck button is released.
   if(currentRun.slide>.01){player.scale.y+=(.56-player.scale.y)*Math.min(1,dt*28);}
   else player.scale.y+=(1-player.scale.y)*Math.min(1,dt*28);
@@ -463,13 +483,14 @@ function frame(){
   camera.position.x+=(player.position.x*.46-camera.position.x)*Math.min(1,dt*5);
   camera.lookAt(camera.position.x*.3,0,-5);
   if(running||currentRun.status==='ready'){refreshHUD();lastUi=currentRun.seconds;}
-  renderer.render(scene,camera);
+  if(arcadeArt)arcadeArt.render(currentRun,player,snowTrees,decorations,LANES,PLAYER_Z);else renderer.render(scene,camera);
 }
 async function boot(){
   try{
+    if(premiumMode)premiumAssets=await loadPremiumArt(countrysideMode,groundedCadence);
     setup();inputs();
     // Always show a complete playable scene, while model imports use the repo asset pool.
-    await loadModels();loaded=true;tryRestore();
+    if(!pixelArtMode)await loadModels();loaded=true;tryRestore();
     startBtn.disabled=!challenge;startBtn.textContent=challenge?'START RUNNING':'WAITING FOR ARCADE';
     parent.postMessage({type:'elf-arcade-ready'},'*');frame();
   }catch(err){
