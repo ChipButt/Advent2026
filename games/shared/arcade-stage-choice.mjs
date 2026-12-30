@@ -36,7 +36,7 @@ export function createStageChoice({onContinue,onCashout}) {
  function show({title,score,award=0,pending=false,freePlay=false}){
   if(node.hidden)oldFocus=document.activeElement;node.hidden=false;blocked=pending;
   el('stageChoiceTitle').textContent=title;el('stageChoiceAward').textContent=freePlay?'SCORE SAVED · FREE PLAY':'+'+award+' POINTS';
-  el('stageChoiceScore').textContent=score.toLocaleString('en-GB');const word=window.elfArcadeRewardWord?.(2,true)||'TICKETS',count=Math.floor(score/10);el('stageChoiceCurrency').textContent=word==='SNOWBALLS'?'SNOWBALLS (UP TO 10/DAY)':'TICKETS IF CASHED OUT';el('stageChoiceTickets').textContent=(window.elfArcadeRewardCount?.(count)??count).toLocaleString('en-GB');
+  el('stageChoiceScore').textContent=score.toLocaleString('en-GB');const word=window.elfArcadeRewardWord?.(2,true)||'TICKETS',count=Math.floor(score/10);el('stageChoiceCurrency').textContent=word==='SNOWBALLS'?'SNOWBALLS IF CASHED OUT':'TICKETS IF CASHED OUT';el('stageChoiceTickets').textContent=(window.elfArcadeRewardCount?.(count)??count).toLocaleString('en-GB');
   cont.disabled=pending;cash.disabled=false;cash.textContent=pending?'RETRY CASH OUT':'CASH OUT';el('stageChoiceStatus').textContent=pending?'Cash-out awaiting confirmation.':'';
  }
  return {show,visible:()=>!node.hidden,hide(){node.hidden=true;blocked=false;if(oldFocus?.isConnected&&oldFocus!==document.body)oldFocus.focus({preventScroll:true})},settling(){blocked=true;cont.disabled=cash.disabled=true;cash.textContent='CASHING OUT';el('stageChoiceStatus').textContent='Checking your score…';},retry(){blocked=true;cont.disabled=true;cash.disabled=false;cash.textContent='RETRY CASH OUT';el('stageChoiceStatus').textContent='Result not confirmed. Retry cash out.'}};
