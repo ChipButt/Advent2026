@@ -1,0 +1,54 @@
+Migration applied
+turn 1 1 26 10 [ 'NAPE' ]
+turn 1 2 58 18 [ 'FEE' ]
+turn 1 3 86 26 [ 'FIN' ]
+turn 1 4 102 36 [ 'STY', 'US', 'AT' ]
+turn 1 5 114 46 [ 'LAID' ]
+turn 1 6 153 59 [ 'IRON', 'FIAT', 'NO' ]
+turn 1 7 173 65 [ 'TAB' ]
+turn 1 8 191 75 [ 'GLEE' ]
+turn 1 9 215 83 [ 'DIE' ]
+turn 1 10 229 93 [ 'EYE' ]
+MATCH 1 {"outcome":"win","player":229,"cpu":93,"points":61,"tickets":6,"playerMoves":10,"cpuMoves":10,"ms":463}
+turn 2 1 72 19 [ 'DEWING' ]
+turn 2 2 90 39 [ 'SKY' ]
+turn 2 3 103 54 [ 'FAIR' ]
+turn 2 4 131 78 [ 'JOB' ]
+turn 2 5 155 90 [ 'PATE' ]
+turn 2 6 177 110 [ 'PETER' ]
+turn 2 7 189 131 [ 'HINGE' ]
+turn 2 8 207 147 [ 'SPY' ]
+turn 2 9 239 161 [ 'DEN', 'PATED' ]
+turn 2 10 254 170 [ 'TIDE', 'IS' ]
+MATCH 2 {"outcome":"win","player":254,"cpu":170,"points":71,"tickets":7,"playerMoves":10,"cpuMoves":10,"ms":1440}
+turn 3 1 18 18 [ 'ABASED' ]
+turn 3 2 66 63 [ 'FAUVE' ]
+turn 3 3 94 93 [ 'GLOZE' ]
+turn 3 4 117 117 [ 'KNITS', 'BI', 'FAT', 'DISS' ]
+turn 3 5 206 145 [ 'COX' ]
+turn 3 6 233 163 [ 'LANGUOR' ]
+turn 3 7 263 224 [ 'OUTFACES' ]
+turn 3 8 286 244 [ 'DHOLE', 'OE' ]
+turn 3 9 308 276 [ 'EOLITH', 'OE' ]
+turn 3 10 392 306 [ 'IDEM' ]
+MATCH 3 {"outcome":"win","player":392,"cpu":306,"points":109,"tickets":10,"playerMoves":10,"cpuMoves":10,"ms":2899}
+BOARD 1 1
+BOARD 2 1
+BOARD 3 1
+SIM {"sample":1,"d":1,"player":157,"cpu":95,"outcome":"win","plays":10,"cpuPlays":10}
+SIM {"sample":1,"d":2,"player":170,"cpu":111,"outcome":"win","plays":10,"cpuPlays":10}
+SIM {"sample":1,"d":3,"player":187,"cpu":218,"outcome":"loss","plays":10,"cpuPlays":10}
+SIM {"sample":2,"d":1,"player":182,"cpu":82,"outcome":"win","plays":10,"cpuPlays":10}
+SIM {"sample":2,"d":2,"player":175,"cpu":177,"outcome":"loss","plays":10,"cpuPlays":10}
+SIM {"sample":2,"d":3,"player":148,"cpu":384,"outcome":"loss","plays":10,"cpuPlays":10}
+SIM {"sample":3,"d":1,"player":158,"cpu":90,"outcome":"win","plays":10,"cpuPlays":10}
+SIM {"sample":3,"d":2,"player":191,"cpu":204,"outcome":"loss","plays":10,"cpuPlays":10}
+SIM {"sample":3,"d":3,"player":168,"cpu":266,"outcome":"loss","plays":10,"cpuPlays":10}
+SIM {"sample":4,"d":1,"player":177,"cpu":88,"outcome":"win","plays":10,"cpuPlays":10}
+SIM {"sample":4,"d":2,"player":171,"cpu":189,"outcome":"loss","plays":10,"cpuPlays":10}
+SIM {"sample":4,"d":3,"player":165,"cpu":212,"outcome":"loss","plays":10,"cpuPlays":10}
+SIM SUMMARY 1 {"wins":4,"draws":0,"losses":0,"cpuAverage":88.75,"playerAverage":168.5}
+SIM SUMMARY 2 {"wins":1,"draws":0,"losses":3,"cpuAverage":170.25,"playerAverage":176.75}
+SIM SUMMARY 3 {"wins":0,"draws":0,"losses":4,"cpuAverage":270,"playerAverage":167}
+IDLE zero points and tickets
+EXPIRED owner/auth protected no receipt

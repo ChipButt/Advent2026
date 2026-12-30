@@ -1,0 +1,127 @@
+MIGRATION 20261230001000_elfington_syrup_score_v4.sql
+MIGRATION 20261230003000_elfington_sweets_endurance.sql
+MIGRATION 20261230003100_elfington_knockdown_first_clear_reward.sql
+MIGRATION 20261230004000_elfington_ice_move_endurance.sql
+MIGRATION 20261230004100_elfington_ice_boundary_cashout.sql
+MIGRATION 20261230009112_elfington_crystal_burst_score_v3.sql
+MIGRATION 20261230009120_elfington_dash_course_v3.sql
+CATALOG [
+  {
+    id: 'block-breaker',
+    validator: 'block-breaker-replay-v2',
+    selectable: false
+  },
+  {
+    id: 'chimney-drop-in',
+    validator: 'chimney-endurance-replay-v2',
+    selectable: false
+  },
+  {
+    id: 'christmas-dash',
+    validator: 'dash-endurance-replay-v3',
+    selectable: false
+  },
+  {
+    id: 'christmas-potion-sort',
+    validator: 'potion-sort-endurance-v4',
+    selectable: false
+  },
+  {
+    id: 'christmas-village-hunt',
+    validator: 'village-endurance-replay-v2',
+    selectable: false
+  },
+  {
+    id: 'festive-blocks',
+    validator: 'block-fit-endurance-v2',
+    selectable: false
+  },
+  { id: 'fleet-battle', validator: 'fleet-v1', selectable: true },
+  { id: 'fourfold', validator: 'fourfold-v1', selectable: false },
+  {
+    id: 'gift-bubble-shooter',
+    validator: 'bubble-replay-v3',
+    selectable: false
+  },
+  {
+    id: 'ice-links',
+    validator: 'ice-endurance-replay-v2',
+    selectable: false
+  },
+  { id: 'jigsaw', validator: 'jigsaw-v1', selectable: true },
+  { id: 'mahjong', validator: 'mahjong-v1', selectable: true },
+  {
+    id: 'north-pole-pizzeria',
+    validator: 'cookie-co-replay-v1',
+    selectable: false
+  },
+  {
+    id: 'present-stack',
+    validator: 'stack-replay-v1',
+    selectable: false
+  },
+  {
+    id: 'santa-invaders',
+    validator: 'invaders-replay-v4',
+    selectable: false
+  },
+  {
+    id: 'santa-letter-sort',
+    validator: 'letter-sort-v1',
+    selectable: false
+  },
+  {
+    id: 'santas-arrow-escape',
+    validator: 'arrow-endurance-replay-v2',
+    selectable: false
+  },
+  {
+    id: 'santas-sorting-shift',
+    validator: 'sorting-shift-replay-v2',
+    selectable: false
+  },
+  { id: 'shift-in-maze', validator: 'shift-maze-v1', selectable: true },
+  {
+    id: 'snow-shoveller',
+    validator: 'snow-campaign-replay-v2',
+    selectable: false
+  },
+  {
+    id: 'snowball-knockdown',
+    validator: 'knockdown-endurance-replay-v2',
+    selectable: false
+  },
+  {
+    id: 'snowy-crossing',
+    validator: 'crossing-endurance-replay-v2',
+    selectable: false
+  },
+  {
+    id: 'snowy-sweets',
+    validator: 'sweets-endurance-replay-v2',
+    selectable: false
+  },
+  {
+    id: 'star-battle',
+    validator: 'star-endurance-replay-v2',
+    selectable: false
+  },
+  {
+    id: 'tiny-ski-run',
+    validator: 'ski-endurance-replay-v2',
+    selectable: false
+  },
+  { id: 'word-salad', validator: 'word-salad-v1', selectable: true },
+  { id: 'word-tiles', validator: 'word-tiles-ai-v2', selectable: true },
+  {
+    id: 'workshop-watch',
+    validator: 'workshop-watch-endurance-v2',
+    selectable: false
+  }
+]
+JIGSAW actual three valid completions, duplicates, one per player, 160 >90, old level preserved
+WORD SALAD real six-word solves and score ordering [ 1, 38 ] [ 2, 54 ] [ 1, 48 ]
+fleet-battle aggregate SQL fixture, actual server start and pin, ties retained, no duplicates [ [ 'Test B', 13, 1 ], [ 'Test A', 13, 2 ] ]
+shift-in-maze aggregate SQL fixture, actual server start and pin, ties retained, no duplicates [ [ 'Test B', 13, 1 ], [ 'Test A', 13, 2 ] ]
+mahjong aggregate SQL fixture, actual server start and pin, ties retained, no duplicates [ [ 'Test B', 13, 1 ], [ 'Test A', 13, 2 ] ]
+PASS read-only, authorization, untouched old round scores

@@ -1,0 +1,78 @@
+/* Scoped table-game refinement, not a cabinet skin. Preserve board/tile art. */
+html[data-elf-arcade-ui="word-tiles"][data-ea-season-table] .scores .player-card[data-ea-stat][data-ea-stat]{background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-elf-arcade-ui="word-tiles"] .scores{background:transparent!important;border:0!important;box-shadow:none!important}
+html[data-elf-arcade-ui="word-tiles"] .scores .match-info{border-inline:1px solid #9b856344}
+html[data-elf-arcade-ui="word-tiles"] .rackTile{flex:0 1 14%;min-width:0;width:auto;max-width:56px;touch-action:none;cursor:grab}
+html[data-elf-arcade-ui="word-tiles"] #rack.reordering .rackTile{cursor:grabbing}
+html[data-elf-arcade-ui="word-tiles"] .rackTile:focus-visible{outline:2px solid #ffd76a;outline-offset:1px}
+html[data-elf-arcade-ui="word-tiles"] .cell.tile:disabled{opacity:1}
+html[data-elf-arcade-ui="word-tiles"] .controls button:disabled{opacity:.55}
+html[data-elf-arcade-ui="word-tiles"] #status{min-height:32px;display:grid;align-items:center;line-height:1.25}
+@media(max-height:600px) and (max-width:699px){
+ html[data-elf-arcade-ui="word-tiles"] main{gap:5px;padding:5px 7px}
+ html[data-elf-arcade-ui="word-tiles"] .scores{padding:2px!important}
+ html[data-elf-arcade-ui="word-tiles"] .scores .player-card{min-height:39px!important}
+ html[data-elf-arcade-ui="word-tiles"] .scores .match-info{min-height:39px!important}
+ html[data-elf-arcade-ui="word-tiles"] #rack{padding:4px 4px;border-bottom-width:5px}
+ html[data-elf-arcade-ui="word-tiles"] .rackTile{font-size:20px}
+ html[data-elf-arcade-ui="word-tiles"] #status{font-size:11px;min-height:26px}
+}
+
+/* V2 premium table controls: no generic unicode arrows, no boxed solo turn
+   card, more surface space for the 15x15 playing board. */
+html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] main{padding:5px 5px 7px;gap:5px}
+html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] .board{border-width:4px;box-shadow:0 0 0 1px #c6a16a,0 4px 10px #0008}
+html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] .scores{padding:0 3px!important;grid-template-columns:1fr 1fr 1fr!important;gap:0!important}
+html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] .scores :is(.player-card,.match-info)[data-ea-stat][data-ea-stat]{background:transparent!important;border:0!important;box-shadow:none!important;min-height:36px!important;padding:2px 4px!important;gap:3px!important;justify-content:center}
+html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] .scores .match-info[data-ea-stat]{border-inline:1px solid #9b856355!important}
+html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] .scores .match-info #turn{font:750 9px/1.1 system-ui!important;color:#cbd6c5!important;text-transform:uppercase;letter-spacing:.08em}
+html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] .scores :is(.player-card strong,.match-info #score){font:800 clamp(17px,5vw,25px)/1.1 system-ui!important;color:#f6e6c5!important;font-variant-numeric:tabular-nums}
+html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] .scores #points0{color:#e8c481!important}
+html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] .scores .player-name{font-size:9px!important;letter-spacing:.07em!important}
+html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] #rack{padding:5px 4px 4px;gap:4px;border-bottom-width:5px;border-radius:5px;margin-top:auto!important}
+html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] .controls{gap:5px!important}
+html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] body .controls button[data-ea-control][data-ea-control]{
+ min-height:38px!important;padding:5px 6px!important;border:1px solid #bfa87b!important;border-bottom:3px solid #80623d!important;border-radius:6px!important;
+ background:linear-gradient(#476759,#2e493e)!important;box-shadow:inset 0 1px #83968661,0 1px 0 #112a22!important;color:#f6e9cd!important;font:750 clamp(12px,3.6vw,16px)/1.1 system-ui!important;letter-spacing:.015em!important;text-shadow:none!important
+}
+html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] body .controls #play[data-ea-control][data-ea-control]{
+ min-height:42px!important;background:linear-gradient(#fae1aa,#dbb77b)!important;border-color:#f0d29c!important;border-bottom-color:#9c723c!important;color:#293d2f!important;font-weight:850!important
+}
+html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] body .controls #pass[data-ea-control][data-ea-control]{min-height:42px!important}
+html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] .table-notes{width:100%;max-width:760px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px;align-items:center;min-height:30px;flex:none;padding:0 2px}
+html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] .table-notes #status{font:650 11px/1.25 system-ui!important;color:#dfd6b6!important;min-height:28px!important;text-align:left;display:block;align-content:center;width:auto}
+html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] .table-notes details{width:auto;font-size:9px;text-align:right;color:#cdbd9d}
+html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] .table-notes details[open]{position:absolute;bottom:7px;right:7px;left:7px;width:auto;max-height:45dvh;z-index:20;padding:10px;font-size:11px;text-align:left}
+@media(max-height:600px) and (max-width:699px){
+ html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] main{padding:3px 3px 5px;gap:4px}
+ html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] .board{border-width:3px}
+ html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] body .controls button[data-ea-control][data-ea-control]{min-height:32px!important;padding:4px 5px!important;font-size:12px!important}
+ html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] body .controls :is(#play,#pass)[data-ea-control][data-ea-control]{min-height:36px!important}
+ html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] .rackTile{font-size:22px}
+ html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] .table-notes{min-height:26px}
+ html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] .table-notes #status{min-height:26px!important}
+}
+@media(min-width:700px) and (orientation:landscape){
+ html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] main{padding:5px 8px;gap:8px;max-width:1200px}
+ html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] .table-notes{grid-column:2;grid-row:6;display:flex;flex-direction:column;gap:4px;align-items:center}
+ html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] .table-notes #status{text-align:center}
+}
+/* Keep the real rack immediately below the board. Extra portrait height is
+   balanced outside the playing surface rather than separating rack/tiles. */
+@media(max-width:699px) and (orientation:portrait){
+ html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] .board{margin:auto auto 0}
+ html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] #rack{margin-top:0!important}
+ html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] .table-notes{margin-bottom:auto}
+}
+@media(min-width:700px) and (orientation:landscape){html[data-elf-arcade-ui="word-tiles"][data-ea-game="word-tiles"] .table-notes{align-self:start}}
+/* Match view retains the same full board. Recent opponent tiles are outlined
+   in cool teal; no extra controls, panels or changing board position. */
+html[data-word-match="computer"] .scores #points1{color:#a7dacf!important}
+html[data-word-match="computer"] .scores #bagCount{font:650 8px/1 system-ui!important;color:#d3be99;white-space:nowrap}
+html[data-word-match="computer"] .scores .match-info{gap:1px!important}
+html[data-word-match="computer"] .cell.cpuRecent{outline:2px solid #268b8b;outline-offset:-2px}
+html[data-elf-arcade-ui="word-tiles"][data-word-match="computer"] .ranked-settings:has(#retry[hidden]){display:none!important}
+html[data-elf-arcade-ui="word-tiles"][data-word-match="computer"] .ranked-settings:has(#retry:not([hidden])){display:flex!important}
+html[data-word-match="computer"] .scores .turn-values{display:flex;align-items:baseline;justify-content:center;gap:3px;white-space:nowrap}
+html[data-word-match="computer"] .scores #bagCount{font:750 clamp(13px,3.5vw,19px)/1 system-ui!important;color:#cbd6c5}
+html[data-word-match="computer"] .scores .match-info{gap:2px!important}

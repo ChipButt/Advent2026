@@ -1,0 +1,19 @@
+BOOT_RPC rest/v1/events,rest/v1/rpc/elf_arcade_catalog,rest/v1/rpc/elf_finale_summary,auth/v1/user,functions/v1/family-clubhouse,rest/v1/rpc/elf_my_moderation,rest/v1/rpc/elf_finale_summary,rest/v1/profiles,rest/v1/race_attempts,rest/v1/overall_standings,rest/v1/rpc/elf_my_early_access,rest/v1/rpc/elf_finale_summary,rest/v1/rpc/elf_winter_sync,rest/v1/rpc/elf_snowball_supply
+GUIDES 2
+START {"seq":0,"state":{"rack":["T","O","D","I","R","Y","I"],"board":{},"phase":"battle","score":0,"bag_count":86,"cpu_score":0,"last_type":null,"difficulty":3,"last_words":[],"turns_left":10,"last_points":0,"cpu_last_type":null,"match_outcome":null,"cpu_last_cells":[],"cpu_last_words":[],"cpu_rack_count":7,"cpu_last_points":0},"result":null,"status":"active","ack_seq":null,"game_id":"word-tiles","tickets":20,"challenge":{"rack":["T","O","D","I","R","Y","I"],"size":15,"board":{},"phase":"battle","score":0,"turns":10,"version":2,"bag_count":86,"cpu_score":0,"last_type":null,"difficulty":3,"last_words":[],"turns_left":10,"last_points":0,"ranked_level":3,"cpu_last_type":null,"match_outcome":null,"ranked_policy":"fixed-level-v1","cpu_last_cells":[],"cpu_last_words":[],"cpu_rack_count":7,"cpu_last_points":0},"snowballs":0,"attempt_id":"7734174b-c017-40b4-bc21-e3212b84c5d0","server_now":"2026-12-30T18:21:26.255+00:00","reward_policy":{"mode":"score","summary":"1 Ticket per 10 points.","version":"score-v4","benchmark":null,"level_type":"difficulty","score_step":10,"points_basis":"native","points_scale":null,"ranked_level":3,"ranked_policy":"fixed-level-v1","raw_score_step":40,"points_description":null}}
+ACTION_ERROR Not in the ranked word list: TODIRYI
+ACTION play active 9 26 [ 'DIRTY' ]
+ACTION play active 9 26 [ 'DIRTY' ]
+RETRY SAME REQUEST, ONE ACCEPTED SQL TURN
+ACTION play active 8 49 [ 'MOR', 'MI', 'OE' ]
+ACTION play active 7 67 [ 'GRIPT' ]
+ACTION play active 6 139 [ 'VENTRALS' ]
+ACTION play active 5 187 [ 'WEEK' ]
+LAYOUT {"w":314,"h":523,"board":{"w":303,"h":303,"b":348.328125,"r":308.5,"s":297},"rack":{"w":308,"h":54.859375,"b":407.1875,"r":311,"s":304},"controls":{"w":308,"h":73,"b":484.1875,"r":311,"s":308},"status":{"w":201.265625,"h":27.5,"b":515.6875,"r":206.265625,"s":201}}
+PARK/RESTORE actual server checkpoint, same board/racks/scores/pending tile
+ACTION play active 4 214 [ 'AFOUL' ]
+ACTION play active 3 275 [ 'ISOBARES' ]
+ACTION play active 2 340 [ 'ROENTGEN' ]
+ACTION play active 1 374 [ 'DAFT', 'TWEEZED', 'KA' ]
+ACTION play finished 0 400 [ 'WINCER' ]
+PASS actual native Word Tiles AI 3 320 {"score":111,"status":"finished","tickets":31,"snowballs":0,"attempt_id":"7734174b-c017-40b4-bc21-e3212b84c5d0","word_match":{"outcome":"win","win_bonus":45,"difficulty":3,"player_score":400,"computer_score":285},"reward_kind":"ticket","weekly_bonus":false,"personal_best":111,"reward_points":111,"reward_policy":{"mode":"score","summary":"1 Ticket per 10 points.","version":"score-v4","benchmark":null,"level_type":"difficulty","score_step":10,"points_basis":"native","points_scale":null,"ranked_level":3,"ranked_policy":"fixed-level-v1","raw_score_step":40,"points_description":null},"tickets_awarded":11,"snowballs_awarded":0}
