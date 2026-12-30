@@ -7,7 +7,7 @@
 <title>Arrow Escape · Elfington Arcade</title>
 <meta name="description" content="Unwind the village's tangled delivery routes. Clear every arrow without losing your hearts.">
 <link rel="stylesheet" href="../santas-arrow-escape/style.css?v=arrow-pace-4">
-<script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"></head>
+<script src="../shared/arcade-table-checkpoint.js?v=1"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"></head>
 <body>
 <div class="gameShell">
   <div class="snowfield" aria-hidden="true"></div>
@@ -244,7 +244,7 @@ function raceBoards(difficulty,variant){
 
 const $=id=>document.getElementById(id);
 const canvas=$('board'),ctx=canvas.getContext('2d',{alpha:true});
-const launch=new URLSearchParams(location.search),demo=false,managed=true;let arcadeInitialized=false,arcadeTrace=[],dirty=true;
+const launch=new URLSearchParams(location.search),demo=false,managed=true;let arcadeInitialized=false,arcadeTrace=[],dirty=true,pendingArrow=null;
 document.body.classList.toggle('managed',managed);
 document.body.classList.toggle('demo',demo);
 let reported=false,helpFrame=null,helpToken='';
@@ -450,7 +450,7 @@ function chooseArrow(path){
    if(result.reason!=='blocked')return;
    const hadHeart=lives>0;lives=Math.max(0,lives-1);if(managed){mistakes++;updateRaceHud();}highlightBad=path.id;shakeUntil=performance.now()+470;
    hearts();sound('bad');toast(hadHeart?'Blocked! −1 heart':'Blocked!');
-   $('footerTip').textContent=lives+' hearts left — look for a clear exit.';
+   $('footerTip').textContent=lives+' hearts left — look for a clear exit.';arrowCheckpoint.record();
    if(!managed&&lives<=0){winning=true;const lostBoard=board;setTimeout(()=>{if(board===lostBoard&&winning)finish(false);},525);}
    return;
  }
@@ -458,11 +458,11 @@ function chooseArrow(path){
  const [dx,dy]=direction(path),head=path.points.at(-1);
  const exit=dx>0?board.cols-head[0]:dx<0?head[0]+1:dy>0?board.rows-head[1]:head[1]+1;
  animation={path,start:performance.now(),duration:managed?200+path.points.length*9:430+path.points.length*16,travel:exit+path.points.length+2};
- const after=result.board;
+ const after=result.board;pendingArrow=path.id;arrowCheckpoint.record();
  setTimeout(()=>{
    if(!animation||animation.path!==path)return;
-   arcadeTrace.push(path.id);board=after;dirty=true;animation=null;highlightBad=null;selected=null;hintTarget=null;if(managed)cleared++;updateHud();
-   $('footerTip').textContent=board.paths.length?'Keep going — every clear path counts.':'';
+   arcadeTrace.push(path.id);pendingArrow=null;board=after;dirty=true;animation=null;highlightBad=null;selected=null;hintTarget=null;if(managed)cleared++;updateHud();
+   $('footerTip').textContent=board.paths.length?'Keep going — every clear path counts.':'';arrowCheckpoint.record();
    if(!board.paths.length)finish(true);
  },animation.duration+30);
 }
@@ -535,7 +535,7 @@ window.addEventListener('message',event=>{
 });
 $('helpBtn').addEventListener('click',openHelp);
 $('helpClose').addEventListener('click',()=>overlay('menu'));
-$('playBtn').addEventListener('click',()=>{progress.seen=true;store();closeOverlays();if(managed&&!raceStarted){raceStarted=true;lastClock=performance.now();}});
+$('playBtn').addEventListener('click',()=>{progress.seen=true;store();closeOverlays();if(managed&&!raceStarted){raceStarted=true;lastClock=performance.now();arrowCheckpoint.record();}});
 document.addEventListener('keydown',event=>{
  if(event.key==='Escape'){
    if($('intro').classList.contains('show')||winning)return;
@@ -546,7 +546,19 @@ document.addEventListener('keydown',event=>{
  if(event.key.toLowerCase()==='r'&&!event.ctrlKey&&!event.altKey&&overlays.every(el=>!el.classList.contains('show')))restart();
 });
 $('introTitle').textContent='Arrow Escape';$('playBtn').disabled=true;overlay('intro');$('hintBtn').disabled=true;$('restartBtn').disabled=true;
-window.addEventListener('message',event=>{const m=event.data;if(arcadeInitialized||event.source!==window.parent||m?.type!=='elf-arcade-init'||m.game!=='santas-arrow-escape')return;const c=m.challenge;if(!c||c.version!==1||c.cols!==9||c.rows!==12||!Array.isArray(c.paths)||c.paths.length!==20)return;arcadeInitialized=true;arcadeTrace=[];racePuzzles=[c];loadRaceBoard();$('playBtn').disabled=false;dirty=true;});
+const arrowCheckpoint=ElfArcadeTableCheckpoint.create('santas-arrow-escape',{
+ elapsed:()=>elapsedMs(),
+ capture:()=>({trace:[...arcadeTrace,...(pendingArrow===null?[]:[pendingArrow])],mistakes,raceStarted,lives}),
+ restore(cp){
+  if(!Array.isArray(cp.trace)||cp.trace.length>20||!Number.isSafeInteger(cp.mistakes)||cp.mistakes<0||!Number.isInteger(cp.lives)||cp.lives!==Math.max(0,MAX_HEARTS-cp.mistakes)||typeof cp.raceStarted!=='boolean'||(!cp.raceStarted&&(cp.trace.length||cp.mistakes||cp.elapsed_ms)))return false;
+  let restored=board;
+  for(const id of cp.trace){const result=removeArrow(restored,id);if(!result.ok)return false;restored=result.board}
+  board=restored;arcadeTrace=cp.trace.slice();cleared=arcadeTrace.length;mistakes=cp.mistakes;lives=cp.lives;raceStarted=cp.raceStarted;elapsed=cp.elapsed_ms;lastClock=performance.now();
+  if(raceStarted)closeOverlays();
+  return true;
+ }
+});
+window.addEventListener('message',event=>{const m=event.data;if(arcadeInitialized||event.source!==window.parent||m?.type!=='elf-arcade-init'||m.game!=='santas-arrow-escape')return;const c=m.challenge;if(!c||c.version!==1||c.cols!==9||c.rows!==12||!Array.isArray(c.paths)||c.paths.length!==20)return;arcadeInitialized=true;arcadeTrace=[];racePuzzles=[c];loadRaceBoard();if(!arrowCheckpoint.initialize(m.checkpoint)){winning=true;$('boardToast').textContent='Saved board could not be verified.';$('boardToast').classList.add('show');return;}$('playBtn').disabled=false;updateHud();dirty=true;if(!board.paths.length)finish(true);});
 window.parent.postMessage({type:'elf-arcade-ready'},'*');
 const observer=new ResizeObserver(resize);observer.observe(canvas);
 window.addEventListener('resize',resize);
@@ -554,7 +566,7 @@ let lastFrame=0,hiddenAt=null;
 if(managed)document.addEventListener("visibilitychange",()=>{
  const now=performance.now();
  if(document.hidden){if(hiddenAt!==null)return;hiddenAt=now;if(raceStarted&&!reported&&lastClock!==null&&!overlays.some(el=>el.classList.contains("show")))elapsed+=Math.max(0,now-lastClock);lastClock=null;}
- else{if(hiddenAt!==null&&advanceAt)advanceAt+=Math.max(0,now-hiddenAt);hiddenAt=null;lastClock=now;}
+ else{if(hiddenAt!==null&&advanceAt)advanceAt+=Math.max(0,now-hiddenAt);hiddenAt=null;lastClock=now;}arrowCheckpoint.record(true);
 });
 function tick(now){
  if(managed&&raceStarted&&!reported&&now-lastFrame>=22){

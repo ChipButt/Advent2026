@@ -235,7 +235,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#244467 0%,#112744 40%,#09192f
 #localDemoCaption{margin:0;text-align:center;min-height:38px}
 @media(max-height:420px){.app{gap:4px;padding:3px}.hudCell{padding:0}.action{min-height:34px}}
 </style>
-<link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"><script src="../shared/arcade-auto-start.js?v=ranked-help1"></script></head>
+<link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"><script src="../shared/arcade-table-checkpoint.js?v=1"></script><script src="../shared/arcade-auto-start.js?v=ranked-help1"></script></head>
 <body>
 <div class="app">
   <header class="topbar">
@@ -359,7 +359,7 @@ function load(){
    return s;
  }catch(e){return null;}
 }
-function save(){}
+function save(){if(arcadeInitialized)iceCheckpoint.record()}
 function timeText(sec){sec=Math.max(0,Math.floor(sec||0));return String(Math.floor(sec/60)).padStart(2,'0')+':'+String(sec%60).padStart(2,'0');}
 function sums(){var n=state.graph.nodes.map(function(){return 0;});state.graph.edges.forEach(function(e,i){n[e.a]+=state.values[i];n[e.b]+=state.values[i];});return n;}
 function connected(){
@@ -460,8 +460,8 @@ function notify(message){
  toastTimer=setTimeout(function(){$('toast').classList.remove('show');},1900);
 }
 function record(){state.history.push(state.values.slice());if(state.history.length>80)state.history.shift();}
-function startClock(){if(!state.started){state.started=true;state.startedAt=Date.now();}}
-function refreshClock(){if(!eaHelpPaused&&state&&state.started&&!state.won&&!state.finished&&state.startedAt){state.seconds=Math.max(state.seconds,(Date.now()-state.startedAt)/1000);}}
+function startClock(){if(!state.started){state.started=true;state.startedAt=Date.now();iceClock.set(Math.round(state.seconds*1000));}}
+function refreshClock(){if(!eaHelpPaused&&state&&state.started&&!state.won&&!state.finished&&state.startedAt){state.seconds=Math.max(state.seconds,iceClock.elapsed()/1000);}}
 function updateEdge(index,newValue){
  if(!state||state.won||!Number.isInteger(index)||index<0||index>=state.values.length)return;
  if(newValue>0&&state.graph.edges[index].cross.some(function(i){return state.values[i]>0;})){notify('Ice tracks cannot cross.');return;}
@@ -471,10 +471,10 @@ function updateEdge(index,newValue){
 function cycle(index){updateEdge(index,(state.values[index]+1)%3);}
 function chooseIsland(index){
  if(!state||state.won)return;
- if(selected<0){selected=index;render();return;}
- if(selected===index){selected=-1;render();return;}
+ if(selected<0){selected=index;save();render();return;}
+ if(selected===index){selected=-1;save();render();return;}
  var edgeIndex=state.graph.edges.findIndex(function(e){return (e.a===selected&&e.b===index)||(e.a===index&&e.b===selected);});
- if(edgeIndex<0){selected=index;render();return;}
+ if(edgeIndex<0){selected=index;save();render();return;}
  cycle(edgeIndex);
 }
 function undo(){
@@ -620,13 +620,25 @@ document.querySelectorAll('.overlay').forEach(function(el){el.addEventListener('
 window.addEventListener('keydown',function(e){if(e.key==='Escape'){closeAll();return;}if(e.target instanceof HTMLElement&&e.target.closest('.overlay:not([hidden])'))return;if((e.key==='z'&&(e.ctrlKey||e.metaKey))||e.key==='Backspace'){if(e.key==='Backspace'&&e.target.tagName==='INPUT')return;e.preventDefault();undo();}});
 setInterval(function(){if(state&&state.started&&!state.won&&!state.finished){refreshClock();$('timeLabel').textContent=timeText(state.seconds);save();}},1000);
 $('progressLine').textContent='Preparing your Ice Links board…';$('hintBtn').disabled=true;
-var arcadeInitialized=false;window.addEventListener('message',function(e){var m=e.data;if(arcadeInitialized||e.source!==window.parent||m?.type!=='elf-arcade-init'||m.game!=='ice-links')return;var c=m.challenge;if(!c||c.version!==1||c.level!=='medium'||!Array.isArray(c.nodes)||c.nodes.length!==15||!Array.isArray(c.edges)||c.edges.length!==18||c.edges.some(q=>'answer' in q))return;arcadeInitialized=true;state={level:'medium',graph:{nodes:c.nodes,edges:c.edges},seenBoards:[],values:c.edges.map(()=>0),seconds:0,startedAt:0,started:false,won:false,finished:false,hints:0,moves:0,history:[],score:0,completed:0,streak:0,startLevel:'medium'};selected=-1;closeAll();render();board.setAttribute('data-ready','true');});
+var arcadeInitialized=false,checkpointBlocked=false;
+const iceClock=ElfArcadeTableCheckpoint.createClock(()=>arcadeInitialized&&state?.started&&!state.won&&!state.finished&&!eaHelpPaused&&!checkpointBlocked);
+function iceBoard(v){return Array.isArray(v)&&v.length===state.graph.edges.length&&v.every(x=>x===0||x===1||x===2)&&state.graph.edges.every((e,i)=>!v[i]||!e.cross.some(j=>v[j]>0))}
+const iceCheckpoint=ElfArcadeTableCheckpoint.create('ice-links',{
+ elapsed:()=>iceClock.elapsed(),
+ capture:()=>({values:state.values.slice(),history:state.history.map(x=>x.slice()),selected,moves:state.moves,started:state.started}),
+ restore(cp){
+  if(!iceBoard(cp.values)||!Array.isArray(cp.history)||cp.history.length>80||!cp.history.every(iceBoard)||!Number.isInteger(cp.selected)||cp.selected<-1||cp.selected>=state.graph.nodes.length||!Number.isSafeInteger(cp.moves)||cp.moves<0||typeof cp.started!=='boolean')return false;
+  if(!cp.started&&(cp.moves!==0||cp.values.some(Boolean)||cp.history.length||cp.elapsed_ms!==0))return false;
+  state.values=cp.values.slice();state.history=cp.history.map(x=>x.slice());selected=cp.selected;state.moves=cp.moves;state.started=cp.started;state.startedAt=cp.started?Date.now()-cp.elapsed_ms:0;state.seconds=cp.elapsed_ms/1000;iceClock.set(cp.elapsed_ms);return true;
+ }
+});
+window.addEventListener('message',function(e){var m=e.data;if(arcadeInitialized||e.source!==window.parent||m?.type!=='elf-arcade-init'||m.game!=='ice-links')return;var c=m.challenge;if(!c||c.version!==1||c.level!=='medium'||!Array.isArray(c.nodes)||c.nodes.length!==15||!Array.isArray(c.edges)||c.edges.length!==18||c.edges.some(q=>'answer' in q))return;arcadeInitialized=true;state={level:'medium',graph:{nodes:c.nodes,edges:c.edges},seenBoards:[],values:c.edges.map(()=>0),seconds:0,startedAt:0,started:false,won:false,finished:false,hints:0,moves:0,history:[],score:0,completed:0,streak:0,startLevel:'medium'};selected=-1;closeAll();if(!iceCheckpoint.initialize(m.checkpoint)){checkpointBlocked=true;state.won=true;$('progressLine').textContent='Saved board could not be verified.';return;}render();board.setAttribute('data-ready','true');checkWin();});
 window.parent.postMessage({type:'elf-arcade-ready'},'*');
 
 if(typeof ResizeObserver!=='undefined'){var resizeObserver=new ResizeObserver(function(){if(!state)return;var next=measureLayout();if(!layout||Math.abs(next.w-layout.w)>.5||Math.abs(next.h-layout.h)>.5){if(dragStart){layoutPending=true;return;}render();}});resizeObserver.observe(board);}
 
 /* Authoritative ranked guide pause: freeze visual timer and accept server elapsed on resume. */
-var eaHelpPaused=false;window.elfArcadeHelpPause=(on,receipt)=>{if(on){if(!state||state.finished||state.won||dragStart)return false;refreshClock();eaHelpPaused=true;return true;}if(eaHelpPaused){if(state&&state.started&&Number.isFinite(receipt?.effective_elapsed_ms)){state.seconds=receipt.effective_elapsed_ms/1000;state.startedAt=Date.now()-receipt.effective_elapsed_ms;}eaHelpPaused=false;}return true;};
+var eaHelpPaused=false;window.elfArcadeHelpPause=(on,receipt)=>{if(on){if(!state||state.finished||state.won||dragStart)return false;refreshClock();iceClock.freeze();eaHelpPaused=true;return true;}if(eaHelpPaused){if(state&&state.started&&Number.isFinite(receipt?.effective_elapsed_ms)){state.seconds=receipt.effective_elapsed_ms/1000;state.startedAt=Date.now()-receipt.effective_elapsed_ms;iceClock.set(Math.max(0,Math.round(receipt.effective_elapsed_ms)));}eaHelpPaused=false;}return true;};
 })();
 </script>
 </body>

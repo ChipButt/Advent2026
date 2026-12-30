@@ -2034,11 +2034,11 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
     </div>
   </section>
 </main><div class="overlay hidden" id="rules"><div class="sheet" role="dialog" aria-modal="true"><div class="sheetHead"><h3>How to play</h3><button class="iconBtn" id="rulesClose" aria-label="Close rules">×</button></div><div class="ruleSteps"><div class="ruleStep"><b>1</b><span>Collect the three treasures in the order shown, then return home.</span></div><div class="ruleStep"><b>2</b><span>Rotate the spare tile, then push an arrow. Bolted tiles stay fixed and you cannot reverse the previous shift.</span></div><div class="ruleStep"><b>3</b><span>Move along an open maze route, or stay. Finish in as few turns as possible.</span></div></div></div></div><style>.elfMaze #elfRivals{display:flex!important;align-items:center;justify-content:center;text-align:center}.elfMaze #rankedHint{font-size:12px;line-height:1.25;color:#fff8df}.elfMaze .turnTimer strong{font-size:clamp(16px,4.2vw,24px)}.elfMaze #targetPrivacyShield{display:none!important}</style>
-<script>
+<script src="shared/arcade-table-checkpoint.js?v=1"></script><script>
 (()=>{'use strict';const $=id=>document.getElementById(id),ASSET_ROOT='shift-in-maze/assets/relics/',PLAYER_ASSETS=['shift-in-maze/assets/01_player_token_red.png'],HOME_ASSET=ASSET_ROOT+'22_home.png',SHIFT_ASSET=ASSET_ROOT+'23_shift_arrow.png',localPlayerId='ranked-elf';
 const TILE_ASSETS={I:{movable:'shift-in-maze/assets/tiles/movable_straight.png',fixed:'shift-in-maze/assets/tiles/immovable_straight.png'},L:{movable:'shift-in-maze/assets/tiles/movable_corner.png',fixed:'shift-in-maze/assets/tiles/immovable_corner.png'},T:{movable:'shift-in-maze/assets/tiles/movable_t_junction.png',fixed:'shift-in-maze/assets/tiles/immovable_t_junction.png'}};
 const names=['compass','lantern','anchor','feather','gem','book','hourglass','bell','shield','goblet','key','crown','mask','crystal','telescope','scroll','ring','star','moon','sun'];const relics=Object.fromEntries(names.map((id,i)=>[id,{name:id[0].toUpperCase()+id.slice(1),asset:ASSET_ROOT+String(i+1).padStart(2,'0')+'_'+id+'.png'}]));
-let state=null,trace=[],phase='shift',pendingTurn=null,lastShift=null,targetIndex=0,animating=false,won=false,initialized=false;
+let state=null,trace=[],phase='shift',pendingTurn=null,lastShift=null,targetIndex=0,animating=false,won=false,initialized=false,pendingMove=null,checkpointBlocked=false;
 const dirs=[[-1,0],[0,1],[1,0],[0,-1]];
 function openings(t){return t.type==='I'?(t.rot%2===0?[0,2]:[1,3]):t.type==='L'?[[0,1],[1,2],[2,3],[3,0]][t.rot%4]:[[0,1,3],[0,1,2],[1,2,3],[0,2,3]][t.rot%4]}
 function opposite(s){return{left:'right',right:'left',top:'bottom',bottom:'top'}[s]}
@@ -2155,11 +2155,34 @@ async function animatePawnPath(path,p){
     }
   }
   
-async function requestShift(side,index){if(!state||phase!=='shift'||animating||won||blocked(side,index)||trace.length>=40)return;animating=true;pendingTurn={rot:state.spare.rot,side,index};if(!matchMedia('(prefers-reduced-motion: reduce)').matches)try{await animateShiftVisual(side,index,state.spare)}catch{}mutate(side,index);animating=false;render();}
-async function requestMove(r,c){if(!state||phase!=='move'||animating||won||!pendingTurn)return;const reach=map(),k=r*7+c;if(!reach.has(k))return;animating=true;let path=[],q=k;while(q!==null){path.push({r:Math.floor(q/7),c:q%7});q=reach.get(q)}path.reverse();try{await animatePawnPath(path,{id:localPlayerId,asset:PLAYER_ASSETS[0],isAI:false})}catch{}state.position={r,c};trace.push({...pendingTurn,row:r,col:c});pendingTurn=null;if(target()&&state.board[r][c].relic===target())targetIndex++;if(targetIndex===3&&r===state.home.r&&c===state.home.c){won=true;phase='done';animating=false;render();window.parent.postMessage({type:'elf-arcade-finish',trace:trace.slice()},'*');return}phase=trace.length>=40?'done':'shift';animating=false;render();}
-$('rotateRight').onclick=()=>{if(state&&phase==='shift'&&!animating&&!won&&trace.length<40){state.spare={...state.spare,rot:(state.spare.rot+1)%4};render()}};$('stayBtn').onclick=()=>{if(state)requestMove(state.position.r,state.position.c)};
+async function requestShift(side,index){if(!state||phase!=='shift'||animating||won||blocked(side,index)||trace.length>=40)return;animating=true;pendingTurn={rot:state.spare.rot,side,index};mazeCheckpoint.record();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)try{await animateShiftVisual(side,index,state.spare)}catch{}mutate(side,index);animating=false;render();mazeCheckpoint.record();}
+async function requestMove(r,c){if(!state||phase!=='move'||animating||won||!pendingTurn)return;const reach=map(),k=r*7+c;if(!reach.has(k))return;animating=true;pendingMove={r,c};mazeCheckpoint.record();let path=[],q=k;while(q!==null){path.push({r:Math.floor(q/7),c:q%7});q=reach.get(q)}path.reverse();try{await animatePawnPath(path,{id:localPlayerId,asset:PLAYER_ASSETS[0],isAI:false})}catch{}state.position={r,c};trace.push({...pendingTurn,row:r,col:c});pendingTurn=null;pendingMove=null;if(target()&&state.board[r][c].relic===target())targetIndex++;if(targetIndex===3&&r===state.home.r&&c===state.home.c){won=true;phase='done';animating=false;render();mazeCheckpoint.record();window.parent.postMessage({type:'elf-arcade-finish',trace:trace.slice()},'*');return}phase=trace.length>=40?'done':'shift';animating=false;render();mazeCheckpoint.record();}
+$('rotateRight').onclick=()=>{if(state&&phase==='shift'&&!animating&&!won&&trace.length<40){state.spare={...state.spare,rot:(state.spare.rot+1)%4};render();mazeCheckpoint.record()}};$('stayBtn').onclick=()=>{if(state)requestMove(state.position.r,state.position.c)};
 $('menuBtn').onclick=()=>$('rules').classList.remove('hidden');$('rulesClose').onclick=()=>$('rules').classList.add('hidden');
-window.addEventListener('message',e=>{const m=e.data;if(initialized||e.source!==window.parent||m?.type!=='elf-arcade-init'||m.game!=='shift-in-maze')return;const c=m.challenge;if(!c||c.version!==1||c.max_turns!==40||!Array.isArray(c.board)||c.board.length!==7||!c.board.every(r=>Array.isArray(r)&&r.length===7)||!Array.isArray(c.targets)||c.targets.length!==3||!c.targets.every(x=>relics[x]))return;initialized=true;state=structuredClone(c);render()});
+const mazeClock=ElfArcadeTableCheckpoint.createClock(()=>initialized&&!won&&!checkpointBlocked&&phase!=='done'&&!document.querySelector('#rules:not(.hidden)'));
+function validTurn(t,move){return t&&Number.isInteger(t.rot)&&t.rot>=0&&t.rot<=3&&['left','right','top','bottom'].includes(t.side)&&[1,3,5].includes(t.index)&&(!move||(Number.isInteger(t.row)&&t.row>=0&&t.row<7&&Number.isInteger(t.col)&&t.col>=0&&t.col<7))}
+const mazeCheckpoint=ElfArcadeTableCheckpoint.create('shift-in-maze',{
+ elapsed:()=>mazeClock.elapsed(),
+ capture:()=>({trace:[...trace,...(pendingMove?[{...pendingTurn,row:pendingMove.r,col:pendingMove.c}]:[])],pending:pendingMove?null:pendingTurn,spareRot:pendingTurn&&!pendingMove?null:state.spare.rot}),
+ restore(cp){
+  if(!Array.isArray(cp.trace)||cp.trace.length>40||!cp.trace.every(t=>validTurn(t,true))||!(cp.pending===null||validTurn(cp.pending,false))||(cp.pending===null?(!Number.isInteger(cp.spareRot)||cp.spareRot<0||cp.spareRot>3):cp.spareRot!==null))return false;
+  const original=structuredClone(state);
+  function rollback(){state=original;trace=[];phase='shift';pendingTurn=null;lastShift=null;targetIndex=0;won=false;return false}
+  for(const t of cp.trace){
+   if(won||blocked(t.side,t.index))return rollback();
+   state.spare={...state.spare,rot:t.rot};mutate(t.side,t.index);
+   if(!map().has(t.row*7+t.col))return rollback();
+   state.position={r:t.row,c:t.col};trace.push({rot:t.rot,side:t.side,index:t.index,row:t.row,col:t.col});
+   if(target()&&state.board[t.row][t.col].relic===target())targetIndex++;
+   if(targetIndex===3&&t.row===state.home.r&&t.col===state.home.c)won=true;
+   phase=won||trace.length>=40?'done':'shift';
+  }
+  if(cp.pending!==null){if(phase!=='shift'||blocked(cp.pending.side,cp.pending.index))return rollback();pendingTurn={rot:cp.pending.rot,side:cp.pending.side,index:cp.pending.index};state.spare={...state.spare,rot:pendingTurn.rot};mutate(pendingTurn.side,pendingTurn.index);}
+  else if(phase==='shift')state.spare={...state.spare,rot:cp.spareRot};
+  mazeClock.set(cp.elapsed_ms);return true;
+ }
+});
+window.addEventListener('message',e=>{const m=e.data;if(initialized||e.source!==window.parent||m?.type!=='elf-arcade-init'||m.game!=='shift-in-maze')return;const c=m.challenge;if(!c||c.version!==1||c.max_turns!==40||!Array.isArray(c.board)||c.board.length!==7||!c.board.every(r=>Array.isArray(r)&&r.length===7)||!Array.isArray(c.targets)||c.targets.length!==3||!c.targets.every(x=>relics[x]))return;initialized=true;state=structuredClone(c);if(!mazeCheckpoint.initialize(m.checkpoint)){checkpointBlocked=true;phase='done';won=true;render();$('rankedHint').textContent='Saved board could not be verified.';return;}render();if(won)window.parent.postMessage({type:'elf-arcade-finish',trace:trace.slice()},'*')});
 window.parent.postMessage({type:'elf-arcade-ready'},'*');
 })();
 </script></body></html>
