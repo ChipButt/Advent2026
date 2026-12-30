@@ -51,7 +51,7 @@ let seed=0,board=null,total=0,trace=[],selection=null,busy=false,waiting=false,p
 const embedded=window.parent!==window;
 // Cosmetic-only effect: a seal is derived from the real solved bottle state.
 // Keep effect ages across re-renders so rapid tapping cannot restart the burst.
-const sealEffects=new Map(),SEAL_MS=760;
+const sealEffects=new Map(),SEAL_MS=820;
 const corkSvg='<svg viewBox="0 0 12 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="#40281e" d="M1 0h10v1h1v4h-2v2H2V5H0V1h1z"/><path fill="#d59a55" d="M1 1h10v3H9v2H3V4H1z"/><path fill="#ffe0a0" d="M2 1h8v1H2z"/><path fill="#a46032" d="M9 2h2v2H9v2H7V4h2z"/><path fill="#bd7e42" d="M3 3h2v1H3zm3-1h1v1H6z"/></svg>';
 const sparkleSvg='<svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="#f6be49" d="M4 0h1v3h1v1h3v1H6v1H5v3H4V6H3V5H0V4h3V3h1z"/><path fill="#fff8d4" d="M4 2h1v2h2v1H5v2H4V5H2V4h2z"/></svg>';
 function sealMarkup(isFilled,index){
@@ -72,7 +72,9 @@ function render(){
  const cols=wide?Math.min(6,Math.ceil(n/2)):n<=6?3:n<=8?4:n===9?3:4;
  const rows=Math.ceil(n/cols);rack.style.setProperty("--cols",cols);rack.style.setProperty("--rows",rows);rack.style.setProperty("--rack-height",Math.min(720,rows*238)+"px");
  const style=getComputedStyle(rack),gap=parseFloat(style.columnGap),cellW=2*((rack.clientWidth-parseFloat(style.paddingLeft)-parseFloat(style.paddingRight)-(cols*2-1)*gap)/(cols*2))+gap,cellH=(rack.clientHeight-parseFloat(style.paddingTop)-parseFloat(style.paddingBottom)-(rows-1)*parseFloat(style.rowGap))/rows;
- const glassHeight=Math.max(1,Math.floor(Math.min(cellH,cellW*.98/.61,innerWidth>=800?235:220)));
+ // In a short landscape cabinet, reserve the cork's descent space above each glass.
+ const glassRowHeight=wide&&innerHeight<=480?cellH/1.17:cellH;
+ const glassHeight=Math.max(1,Math.floor(Math.min(glassRowHeight,cellW*.98/.61,innerWidth>=800?235:220)));
  rack.style.setProperty("--glass-height",glassHeight+"px");rack.style.setProperty("--glass-width",Math.floor(glassHeight*.61)+"px");
  $("level").textContent=String(board.board).padStart(2,"0");$("score").textContent=String(total);$("pours").textContent=String(board.allowance-board.moves).padStart(2,"0");$("pours").parentElement.classList.toggle("danger",board.allowance-board.moves<=3);$("filled").textContent=board.bottles.filter(filled).length+"/"+board.colours;
  $("symbols").disabled=busy||waiting||ended;$("undo").hidden=engine!==paidRules;$("undo").disabled=busy||waiting||ended||!canUndo(board);$("undoHint").hidden=!(engine===paidRules&&canUndo(board)&&!engine.syrupHasPour(board.bottles));$("controls").dataset.legacy=String(engine!==paidRules);$("symbols").setAttribute("aria-pressed",String(labels));

@@ -86,13 +86,13 @@ html,body{background:#080d24}
 @media(max-height:480px) and (orientation:landscape){.cabinet{gap:4px;padding:4px}.stat{min-height:33px;gap:3px}.stat small{font-size:8px}.stat b{font-size:16px}.controls{height:36px;min-height:36px;padding-bottom:2px}.controls button{min-height:32px;border-bottom-width:4px;font-size:11px;padding:3px 5px;gap:1px}.controls #symbols{font-size:11px}.controls button small{font-size:7px}.screen{border-width:2px}.rack{inset:4px}.bottles{height:100%;gap:3px}.ledge{height:5px;border-top-width:1px;border-bottom-width:1px}}
 
 /* Original crisp 12×7 pixel cork supplied only on a genuinely sealed bottle.
-   The 760ms effect is cosmetic and never blocks the next player decision. */
+   The 820ms effect is cosmetic and never blocks the next player decision. */
 .bottle-seal{position:absolute;inset:0;pointer-events:none;z-index:1;overflow:visible}
-.seal-cork{position:absolute;display:block;width:37.5%;height:13.46%;left:31.25%;top:-5.77%;transform-origin:50% 100%}
+.seal-cork{position:absolute;display:block;width:37.5%;height:13.46%;left:31.25%;top:-1.923%;transform-origin:50% 100%}
 .bottle-seal svg{display:block;width:100%;height:100%;overflow:visible;image-rendering:pixelated}
-.bottle-seal.sealing .seal-cork{animation:syrup-cork-seat .76s steps(24,end) both;animation-delay:var(--seal-age,0ms)}
+.bottle-seal.sealing .seal-cork{animation:syrup-cork-seat .82s steps(24,end) both;animation-delay:var(--seal-age,0ms)}
 .seal-sparkles{position:absolute;inset:0;pointer-events:none;overflow:visible}
-.seal-star{position:absolute;display:block;width:20%;aspect-ratio:1;left:var(--sx);top:var(--sy);transform-origin:50% 50%;opacity:0;animation:syrup-seal-star .76s steps(18,end) both;animation-delay:var(--seal-age,0ms)}
+.seal-star{position:absolute;display:block;width:20%;aspect-ratio:1;left:var(--sx);top:var(--sy);transform-origin:50% 50%;opacity:0;animation:syrup-seal-star .82s steps(18,end) both;animation-delay:var(--seal-age,0ms)}
 .seal-star-0{--sx:7%;--sy:9%;--dx:-55%;--dy:-40%;--peak:1.15}
 .seal-star-1{--sx:75%;--sy:7%;--dx:55%;--dy:-42%;--peak:1.04}
 .seal-star-2{--sx:-5%;--sy:32%;--dx:-28%;--dy:-17%;--peak:.85}
@@ -101,7 +101,11 @@ html,body{background:#080d24}
 .seal-star-5{--sx:83%;--sy:65%;--dx:48%;--dy:35%;--peak:.8}
 .seal-star-6{--sx:20%;--sy:-4%;--dx:-40%;--dy:-46%;--peak:.68}
 .seal-star-7{--sx:65%;--sy:-3%;--dx:26%;--dy:-54%;--peak:.63}
-@keyframes syrup-cork-seat{0%{transform:translateY(-105%) scale(1);opacity:0}7%{opacity:1}34%{transform:translateY(0) scale(1);opacity:1}39%{transform:translateY(-9%) scale(.98,1.04)}46%,100%{transform:translateY(0) scale(1);opacity:1}}
-@keyframes syrup-seal-star{0%,23%{opacity:0;transform:scale(.3)}35%{opacity:1;transform:scale(var(--peak,1))}58%{opacity:.95;transform:translate(var(--dx),var(--dy)) scale(.8)}83%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0)}}
-@keyframes syrup-seal-reduced{0%,99%{opacity:.75}100%{opacity:0}}
-@media(prefers-reduced-motion:reduce){.bottle-seal.sealing .seal-cork{animation:none;opacity:1;transform:none}.bottle-seal.sealing .seal-star{animation:syrup-seal-reduced .76s steps(1,end) both;animation-delay:var(--seal-age,0ms);transform:scale(.6)}}
+/* Native glass rim starts at y=3 of 52; the seven-pixel cork contacts it at -4, then seats at -1. */
+@keyframes syrup-cork-seat{0%{transform:translateY(var(--cork-start,-157.143%));opacity:0}6%{opacity:1}30%,43%{transform:translateY(-42.857%);opacity:1}60%,100%{transform:translateY(0);opacity:1}}
+@keyframes syrup-seal-star{0%,60%{opacity:0;transform:scale(.3)}72%{opacity:1;transform:scale(var(--peak,1))}82%{opacity:.95;transform:translate(var(--dx),var(--dy)) scale(.8)}98%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.2)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(0)}}
+@keyframes syrup-seal-reduced{0%,60%{opacity:0}61%,84%{opacity:.75}85%,100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.bottle-seal.sealing .seal-cork{animation:none;opacity:1;transform:none}.bottle-seal.sealing .seal-star{animation:syrup-seal-reduced .82s steps(1,end) both;animation-delay:var(--seal-age,0ms);transform:scale(.6)}}
+
+/* Compact landscape: each glass is bottom-aligned within its existing row, leaving a visible cork approach above the mouth. */
+@media(max-height:480px) and (orientation:landscape){.bottle{align-self:end;--cork-start:-100%}}
