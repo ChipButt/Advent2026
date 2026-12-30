@@ -29,9 +29,12 @@ const GATE_BONUS=25;
 const WORLD_W=360,WORLD_H=720,STEP=1/120;
 const managed=false,demo=false,competitionRun=true;
 const MAX_TICKS=432000,CONTROL_ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
-let courseSeed=0,hasStarted=false,tutorialTargetX=null,challenge=null,assetsReady=false,tickCount=0,controls='',recordedSteer=0,submitted=false,rankingExpired=false,rankedScore=null,rankedBreakdown=null;
+let courseSeed=0,hasStarted=false,tutorialTargetX=null,challenge=null,assetsReady=false,tickCount=0,controls='',recordedSteer=0,submitted=false,rankingExpired=false,rankedScore=null,rankedBreakdown=null,savedResume=null,restoring=false,checkpointAt=0,hiddenHold=false;
 startButton.disabled=true;
-window.addEventListener('message',e=>{const d=e.data,c=d?.challenge;if(e.source!==parent||d?.type!=='elf-arcade-init'||d.game!=='tiny-ski-run'||hasStarted||c?.version!=='ski-endurance-replay-v2'||c.tick_hz!==60||c.max_ticks!==MAX_TICKS||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;startButton.disabled=!assetsReady;});
+window.addEventListener('message',e=>{const d=e.data,c=d?.challenge;if(e.source!==parent||d?.type!=='elf-arcade-init'||d.game!=='tiny-ski-run'||hasStarted||c?.version!=='ski-endurance-replay-v2'||c.tick_hz!==60||c.max_ticks!==MAX_TICKS||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;savedResume=d.checkpoint||null;startButton.disabled=!assetsReady;tryRestore();});
+function publishCheckpoint(){if(challenge&&hasStarted&&!submitted&&!rankingExpired&&!restoring)parent.postMessage({type:'elf-arcade-run-checkpoint',game:'tiny-ski-run',checkpoint:{version:1,seed:challenge.seed,trace:{ticks:Math.min(tickCount,MAX_TICKS),controls}}},'*');}
+function tryRestore(){if(assetsReady&&challenge&&savedResume&&!hasStarted){const saved=savedResume;savedResume=null;void startGame(saved);}}
+window.addEventListener('message',e=>{if(e.source!==parent||e.data?.game!=='tiny-ski-run')return;const d=e.data;if(d.type==='elf-arcade-resume-checkpoint'&&!hasStarted){savedResume=d.checkpoint;tryRestore();}if(d.type==='elf-arcade-checkpoint-flush'){publishCheckpoint();parent.postMessage({type:'elf-arcade-checkpoint-ack',game:'tiny-ski-run',token:d.token},'*');}});
 const F={
   // Ground: the pack uses the first six columns of each terrain row as the piste/autotile family.
   snowOutside:[0,5],
@@ -134,7 +137,7 @@ let running=false,paused=false,crashing=false,gameOver=false,soundOn=true;
 /* Ranked audio preferences are independent; preserve legacy effects when standalone. */
 const eaSfxEnabled=()=>window.ElfArcadeSound?.enabled('sfx')??soundOn;
 let eaAudioMaster=null;
-function eaMusicSync(){const api=window.ElfArcadeSound;if(!api)return;const active=!!(running&&!paused&&!gameOver&&!crashing),threat=Math.max(0,Math.min(1,Math.floor(((baseSpeed-100)/260)*10)/10));api.musicUpdate({active,threat});}
+function eaMusicSync(){const api=window.ElfArcadeSound;if(!api)return;const active=!!(running&&!paused&&!gameOver&&!crashing&&!restoring&&!hiddenHold),threat=Math.max(0,Math.min(1,Math.floor(((baseSpeed-100)/260)*10)/10));api.musicUpdate({active,threat});}
 function eaSoundGain(p){if(eaAudioMaster)eaAudioMaster.gain.value=p.sfx?1:0;}
 
 let last=0,raf=0,audioCtx=null,accumulator=0;
@@ -176,7 +179,7 @@ Promise.all(REQUIRED.map(loadImage)).then(()=>{
   assetStatus.classList.add('ready');
   assetsReady=true;startButton.disabled=!challenge;
   resetWorld();
-  render();
+  render();tryRestore();
 }).catch(err=>{
   console.error(err);
   assetStatus.textContent='Mountain assets failed to load';
@@ -535,7 +538,7 @@ function addLift(worldY,r){
   });
 }
 
-function startGame(){
+async function startGame(saved=null){
   if(!assetsReady||!challenge||hasStarted)return;
   hasStarted=true;courseSeed=challenge.seed;
   input.left=input.right=false;input.analog=0;input.pointerId=null;
@@ -545,14 +548,25 @@ function startGame(){
   startOverlay.classList.remove('show');
   gameOverOverlay.classList.remove('show');
   closePause();
+  if(saved?.version===1&&saved.seed===challenge.seed){
+    const tr=saved.trace;restoring=true;
+    try{if(!Number.isInteger(tr?.ticks)||tr.ticks<0||tr.ticks>MAX_TICKS||typeof tr.controls!=='string'||tr.controls.length!==tr.ticks*2)throw Error('invalid trace');
+      for(let i=0;i<tr.ticks;i++){if(!running)throw Error('postterminal checkpoint');const a=CONTROL_ALPHABET.indexOf(tr.controls[i*2]), b=CONTROL_ALPHABET.indexOf(tr.controls[i*2+1]);if(a<0||b<0||a*64+b>2000)throw Error('invalid input');recordedSteer=a*64+b-1000;tickCount++;for(let j=0;j<2&&running;j++){update(STEP);viewScroll+=(scroll-viewScroll)*(1-Math.exp(-STEP*30));}if(i%600===599)await new Promise(r=>setTimeout(r,0));}
+      controls=tr.controls;
+    }catch{resetWorld();tickCount=0;controls='';recordedSteer=0;running=true;gameOverOverlay.classList.remove('show');}
+    finally{restoring=false;}
+  }
   last=performance.now();
   if(raf)cancelAnimationFrame(raf);
-  raf=requestAnimationFrame(loop);
-  tone('start');
+  publishCheckpoint();render();
+  if(gameOver){publishCheckpoint();submitted=true;parent.postMessage({type:'elf-arcade-replay',game:'tiny-ski-run',trace:{ticks:Math.min(tickCount,MAX_TICKS),controls}},'*');return;}
+  if(tickCount===MAX_TICKS){rankingExpired=true;rankedScore=score();rankedBreakdown={metres:metres(),gates,nearMisses};parent.postMessage({type:'elf-arcade-ski-ranked-prefix',game:'tiny-ski-run',trace:{ticks:MAX_TICKS,controls}},'*');}
+  if(!hiddenHold)raf=requestAnimationFrame(loop);
+  if(!saved)tone('start');
 }
 
 function loop(now){
- if(!running||submitted){eaMusicSync();return;}
+ if(!running||submitted||restoring||hiddenHold){eaMusicSync();return;}
  const elapsed=Math.min(.1,Math.max(0,(now-last)/1000));last=now;accumulator+=elapsed;
  while(accumulator+1e-9>=1/60&&running&&!submitted){
   const steer=Math.round(clamp(((input.left?-1:0)+(input.right?1:0))||input.analog,-1,1)*1000);
@@ -561,9 +575,10 @@ function loop(now){
   tickCount++;
   for(let i=0;i<2&&running;i++){update(STEP);viewScroll+=(scroll-viewScroll)*(1-Math.exp(-STEP*30));}
   accumulator-=1/60;
-  if(gameOver){submitted=true;parent.postMessage({type:'elf-arcade-replay',game:'tiny-ski-run',trace:{ticks:Math.min(tickCount,MAX_TICKS),controls}},'*');}
+  if(gameOver){publishCheckpoint();submitted=true;parent.postMessage({type:'elf-arcade-replay',game:'tiny-ski-run',trace:{ticks:Math.min(tickCount,MAX_TICKS),controls}},'*');}
   else if(tickCount===MAX_TICKS){rankingExpired=true;rankedScore=score();rankedBreakdown={metres:metres(),gates,nearMisses};parent.postMessage({type:'elf-arcade-ski-ranked-prefix',game:'tiny-ski-run',trace:{ticks:MAX_TICKS,controls}},'*');}
  }
+ if(now-checkpointAt>=500){checkpointAt=now;publishCheckpoint();}
  eaMusicSync();render();if(running&&!submitted)raf=requestAnimationFrame(loop);
 }
 function update(dt){
@@ -1207,8 +1222,8 @@ addEventListener('keyup',e=>{
 });
 
 function openPause(){
-  if(!running||paused||gameOver||crashing)return;
-  paused=true;eaMusicSync();
+  if(!running||paused||gameOver||crashing||restoring)return;
+  paused=true;publishCheckpoint();eaMusicSync();
   if(raf)cancelAnimationFrame(raf);
   accumulator=0;
   input.left=input.right=false;input.analog=0;input.pointerId=null;
@@ -1255,7 +1270,7 @@ function getAudio(){
   }catch(_){return null}
 }
 function tone(type){
-  const a=getAudio();if(!a)return;
+  if(restoring)return;const a=getAudio();if(!a)return;
   const o=a.createOscillator(),g=a.createGain();
   o.type=type==='crash'?'square':'sine';
   const f=type==='boost'?440:type==='gate'?650:type==='near'?500:type==='miss'?165:type==='crash'?100:type==='start'?330:145;
@@ -1266,9 +1281,10 @@ function tone(type){
   g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+(type==='crash'?.14:type==='boost'?.14:.05));
   o.connect(g);g.connect(eaAudioMaster);o.start();o.stop(a.currentTime+.16);
 }
-function vibrate(pattern){if(navigator.vibrate)navigator.vibrate(pattern)}
+function vibrate(pattern){if(!restoring&&navigator.vibrate)navigator.vibrate(pattern)}
 
-addEventListener('pagehide',()=>{input.left=input.right=false;input.analog=0;input.pointerId=null});
+document.addEventListener('visibilitychange',()=>{hiddenHold=document.hidden;input.left=input.right=false;input.analog=0;input.pointerId=null;accumulator=0;last=performance.now();if(hiddenHold){if(raf)cancelAnimationFrame(raf);publishCheckpoint();}else if(running&&!paused&&!submitted&&!restoring){if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}});
+addEventListener('pagehide',()=>{publishCheckpoint();input.left=input.right=false;input.analog=0;input.pointerId=null});
 parent.postMessage({type:'elf-arcade-ready',game:'tiny-ski-run'},'*');
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */

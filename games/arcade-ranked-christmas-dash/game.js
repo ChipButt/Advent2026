@@ -7,19 +7,25 @@ import {createDashAudio} from './audio.mjs?v=global1';
 
 const $ = id => document.getElementById(id);
 const canvas = $('world'), startBtn = $('startBtn');
-let best=0,challenge=null,actions=[],commands=[],controls='',tick=0,accumulator=0,lastSteer=-999,lastJump=-999,lastDuck=-999,ended=false,rankedPrefixSent=false,rankedStats=null;
+let best=0,challenge=null,actions=[],commands=[],controls='',tick=0,accumulator=0,lastSteer=-999,lastJump=-999,lastDuck=-999,ended=false,rankedPrefixSent=false,rankedStats=null,savedResume=null,restoring=false,checkpointAt=0;
 const STEP=1/60,MAX_TICKS=432000,LEGACY_TICKS=7200,CONTROL_ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',COMMANDS=['left','right','jump','duckDown','duckUp','duckTap'];
 const endurance=()=>challenge?.version==='dash-endurance-replay-v2';
 function packCommands(ops){if(!ops.length)return CONTROL_ALPHABET[0];const i=COMMANDS.indexOf(ops[0]);if(ops.length===1)return CONTROL_ALPHABET[1+i];const j=COMMANDS.indexOf(ops[1]);return CONTROL_ALPHABET[7+i*5+j-(j>i?1:0)];}
 function replayTrace(){return endurance()?{ticks:Math.min(tick,MAX_TICKS),controls}:{ticks:tick,actions};}
 function rankedPrefix(){if(rankedPrefixSent)return;rankedPrefixSent=true;rankedStats={score:currentRun.score,distance:Math.floor(currentRun.distance),gifts:currentRun.gifts};parent.postMessage({type:'elf-arcade-ranked-prefix',game:'christmas-dash',trace:replayTrace()},'*');showToast('RANKED SCORE LIMIT REACHED · KEEP PLAYING');}
+function publishCheckpoint(){if(endurance()&&challenge&&!rankedPrefixSent&&!ended&&!restoring&&currentRun.status!=='ready')parent.postMessage({type:'elf-arcade-run-checkpoint',game:'christmas-dash',checkpoint:{version:1,seed:challenge.seed,trace:replayTrace(),pending:[...commands]}},'*');}
+function decodeCommands(c){const n=CONTROL_ALPHABET.indexOf(c);if(n<0||n>36)throw Error('invalid control');if(!n)return [];if(n<=6)return [COMMANDS[n-1]];const i=Math.floor((n-7)/5),j=(n-7)%5;return [COMMANDS[i],COMMANDS[j>=i?j+1:j]];}
+function restoreCommand(op){if(!COMMANDS.includes(op))throw Error('invalid action');if(op==='left'||op==='right'){if(tick-lastSteer<4)throw Error('steer frequency');lastSteer=tick;steer(currentRun,op==='left'?-1:1);}if(op==='jump'){if(tick-lastJump<2)throw Error('jump frequency');lastJump=tick;jump(currentRun);}if(op==='duckDown'||op==='duckTap'){if(tick-lastDuck<2)throw Error('duck frequency');lastDuck=tick;duck(currentRun,op==='duckDown');}if(op==='duckUp')releaseDuck(currentRun);}
+function tryRestore(){if(loaded&&savedResume&&challenge&&currentRun.status==='ready'){const saved=savedResume;savedResume=null;void begin(saved);}}
+window.addEventListener('message',e=>{if(e.source!==parent||e.data?.game!=='christmas-dash')return;const d=e.data;if(d.type==='elf-arcade-resume-checkpoint'&&currentRun.status==='ready'){savedResume=d.checkpoint;tryRestore();}if(d.type==='elf-arcade-checkpoint-flush'){publishCheckpoint();parent.postMessage({type:'elf-arcade-checkpoint-ack',game:'christmas-dash',token:d.token},'*');}});
+window.addEventListener('pagehide',publishCheckpoint);
 function seeded(seed){let n=seed>>>0;return()=>{n=(Math.imul(n,1664525)+1013904223)>>>0;return n/4294967296;}}
-window.addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='christmas-dash'||!['christmas-dash-replay-v1','dash-endurance-replay-v2'].includes(c?.version)||(c.version==='dash-endurance-replay-v2'&&(c.tick_hz!==60||c.max_ticks!==MAX_TICKS||c.rules!=='endurance-v2'))||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;if(loaded){startBtn.disabled=false;startBtn.textContent='START RUNNING';}});
+window.addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='christmas-dash'||!['christmas-dash-replay-v1','dash-endurance-replay-v2'].includes(c?.version)||(c.version==='dash-endurance-replay-v2'&&(c.tick_hz!==60||c.max_ticks!==MAX_TICKS||c.rules!=='endurance-v2'))||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;if(currentRun.status!=='ready')return;challenge=c;savedResume=e.data.checkpoint||null;if(loaded){startBtn.disabled=false;startBtn.textContent='START RUNNING';tryRestore();}});
 $('startBest').textContent = (window.elfArcadeDisplayPoints?.(best)??(best)).toLocaleString('en-GB');
 
 let renderer, scene, camera, clock, player, elfModel, mixer, currentRun = createRun();
 const audio = createDashAudio({disabled:new URLSearchParams(location.search).get('elfDemo')==='1'});
-function eaMusicSync(){const api=window.ElfArcadeSound;if(!api)return;const active=currentRun.status==='running'&&!ended&&!eaHelpOwned,threat=Math.max(0,Math.min(1,Math.floor(currentRun.distance/250)/10));api.musicUpdate({active,threat});}
+function eaMusicSync(){const api=window.ElfArcadeSound;if(!api)return;const active=currentRun.status==='running'&&!ended&&!eaHelpOwned&&!restoring,threat=Math.max(0,Math.min(1,Math.floor(currentRun.distance/250)/10));api.musicUpdate({active,threat});}
 let loaded = false, lastUi = 0, toastTimeout = 0;
 const visuals = new Map(), snowTrees = [], groundStripes = [], decorations = [];
 let snowField;
@@ -226,16 +232,24 @@ function showToast(message){
 function showOverlay(id) {
   for(const name of ['startOverlay','overOverlay','pauseOverlay'])$(name).classList.toggle('shown',name===id);
 }
-function begin(){
+async function begin(saved=null){
   if(!loaded||!challenge||ended||currentRun.status!=='ready')return;
   tick=0;actions=[];commands=[];controls='';rankedStats=null;rankedPrefixSent=false;accumulator=0;lastSteer=lastJump=lastDuck=-999;
   currentRun=createRun(seeded(challenge.seed));clearVisuals();startRun(currentRun);
+  if(saved?.version===1&&saved.seed===challenge.seed&&endurance()){
+    const tr=saved.trace;restoring=true;
+    try{if(!Number.isInteger(tr?.ticks)||tr.ticks<0||tr.ticks>MAX_TICKS||typeof tr.controls!=='string'||tr.controls.length!==tr.ticks)throw Error('invalid checkpoint');
+      for(tick=0;tick<tr.ticks;tick++){if(currentRun.status!=='running')throw Error('postterminal checkpoint');for(const op of decodeCommands(tr.controls[tick]))restoreCommand(op);advance(currentRun,STEP);if(tick%600===599)await new Promise(r=>setTimeout(r,0));}
+      controls=tr.controls;const pending=saved.pending??[];if(!Array.isArray(pending)||pending.length>2||new Set(pending).size!==pending.length||(currentRun.status!=='running'&&pending.length))throw Error('invalid pending');for(const op of pending)restoreCommand(op);commands=[...pending];
+    }catch{currentRun=createRun(seeded(challenge.seed));startRun(currentRun);tick=0;controls='';commands=[];lastSteer=lastJump=lastDuck=-999;}
+    finally{restoring=false;}
+  }
   mixer?.stopAllAction();
   if(elfModel.userData.runnerClip&&mixer) mixer.clipAction(elfModel.userData.runnerClip).play();
-  showOverlay(null);refreshHUD();clock.getDelta();audio.start(true);audio.play('start');eaMusicSync();
+  showOverlay(null);refreshHUD();clock.getDelta();audio.start(true);if(!saved)audio.play('start');eaMusicSync();publishCheckpoint();if(currentRun.status==='over')endRun();else if(tick===MAX_TICKS)rankedPrefix();
 }
 function endRun(){
-  if(ended)return;ended=true;const previous=best,newBest=false;
+  if(ended)return;publishCheckpoint();ended=true;const previous=best,newBest=false;
   $('finalScore').textContent=getScore();
   $('finalDistance').textContent=rankedStats?.distance??Math.floor(currentRun.distance);
   $('finalGifts').textContent=rankedStats?.gifts??currentRun.gifts;
@@ -248,11 +262,11 @@ function endRun(){
   if(navigator.vibrate) navigator.vibrate([100,70,100]);
 }
 function pause(){
-  if(currentRun.status==='running'){togglePause(currentRun);audio.pause();showOverlay('pauseOverlay');eaMusicSync();}
+  if(!restoring&&currentRun.status==='running'){togglePause(currentRun);audio.pause();showOverlay('pauseOverlay');eaMusicSync();publishCheckpoint();}
 }
 function resume(){if(currentRun.status==='paused'){togglePause(currentRun);showOverlay(null);clock.getDelta();audio.start();eaMusicSync();}}
 function record(op){
- if(currentRun.status!=='running'&&!(currentRun.status==='paused'&&op==='duckUp'))return;
+ if(restoring||(currentRun.status!=='running'&&!(currentRun.status==='paused'&&op==='duckUp')))return;
  if(!endurance()&&actions.length>=900)return;
  if(commands.length>=2||commands.includes(op))return;
  if(op==='left'||op==='right'){if(tick-lastSteer<4)return;lastSteer=tick;}
@@ -262,7 +276,7 @@ function record(op){
  if(op==='left'||op==='right')steer(currentRun,op==='left'?-1:1);
  if(op==='jump'&&jump(currentRun))audio.play('jump');
  if((op==='duckDown'||op==='duckTap')&&duck(currentRun,op==='duckDown'))audio.play('duck');
- if(op==='duckUp')releaseDuck(currentRun);
+ if(op==='duckUp')releaseDuck(currentRun);publishCheckpoint();
 }
 function action(name,held=false){record(name==='slide'?(held?'duckDown':'duckTap'):name);}
 function inputs(){
@@ -316,7 +330,7 @@ function inputs(){
   }
   window.addEventListener('blur',()=>{duckPointerId=null;record('duckUp');});
   $('pauseBtn').onclick=()=>currentRun.status==='paused'?resume():pause();
-  $('resumeBtn').onclick=resume;$('startBtn').onclick=begin;$('retryBtn').hidden=true;$('restartBtn').hidden=true;
+  $('resumeBtn').onclick=resume;$('startBtn').onclick=()=>begin();$('retryBtn').hidden=true;$('restartBtn').hidden=true;
   $('soundBtn').textContent='SOUND: '+(audio.muted()?'OFF':'ON');
   $('soundBtn').onclick=()=>{$('soundBtn').textContent='SOUND: '+(audio.toggle()?'OFF':'ON');};
   window.ElfArcadeSound?.subscribe(p=>{$('soundBtn').textContent='SOUND: '+(p.sfx?'ON':'OFF');});
@@ -405,7 +419,7 @@ function frame(){
   requestAnimationFrame(frame);
   // Advance with real elapsed time, not frame count. Substeps preserve
   // accurate metres and collision detection on slower WebGL/mobile devices.
-  const dt=Math.min(clock.getDelta(),.25),running=currentRun.status==='running';eaMusicSync();if(eaHelpOwned)return;
+  const dt=Math.min(clock.getDelta(),.25),running=currentRun.status==='running';eaMusicSync();if(eaHelpOwned||restoring)return;
   if(running){
     const before=currentRun.distance;
     accumulator+=dt;let crashed=false;
@@ -418,7 +432,7 @@ function frame(){
       }
       if(endurance()&&!crashed&&tick===MAX_TICKS)rankedPrefix();
     }
-    moveWorld(dt,currentRun.distance-before);
+    moveWorld(dt,currentRun.distance-before);if(performance.now()-checkpointAt>=500){checkpointAt=performance.now();publishCheckpoint();}
     if(crashed||(!endurance()&&tick===LEGACY_TICKS)){currentRun.status='over';endRun();}
   }
   for(const obj of currentRun.objects){
@@ -455,7 +469,7 @@ async function boot(){
   try{
     setup();inputs();
     // Always show a complete playable scene, while model imports use the repo asset pool.
-    await loadModels();loaded=true;
+    await loadModels();loaded=true;tryRestore();
     startBtn.disabled=!challenge;startBtn.textContent=challenge?'START RUNNING':'WAITING FOR ARCADE';
     parent.postMessage({type:'elf-arcade-ready'},'*');frame();
   }catch(err){
