@@ -12,3 +12,25 @@ html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body header.hud .stat
 html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body header.hud .stat b{font-size:15px!important}
 html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body header.hud .stat.heart b{font-family:system-ui!important;font-size:19px!important}
 html[data-ea-game] body header.hud #pauseBtn{display:grid!important;place-items:center!important}
+/* Clear flat scoreboard text on both bright snow and dark village scenery.
+   Keep existing positions, world, map and control hitboxes. */
+html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body header.hud .stat{
+ background:#102b35de!important;border-radius:5px!important;padding:2px 5px!important;
+}
+html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body header.hud .stat :is(small,b),
+html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body header.hud .stat.heart::before{
+ -webkit-text-stroke:0!important;text-shadow:none!important;color:#fff3ce!important;
+}
+html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body header.hud .stat small,
+html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body header.hud .stat.heart::before{font-size:10px!important;line-height:1.1}
+html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body header.hud .stat.heart b{color:#ff9991!important}
+html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body .sidehud :is(.map-title,.map-key){
+ background:#102b35de!important;color:#fff3ce!important;text-shadow:none!important;padding:3px 3px!important;border-radius:4px;
+}
+html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body .map-key{font-size:9px!important}
+html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body #carryBadge :is(small,strong){background:#102b35de!important;border-radius:3px;padding:1px 3px;text-shadow:none!important;color:#fff3ce!important}
+html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body #villageStaminaHud{background:#102b35de!important;border-radius:5px!important;text-shadow:none!important}
+html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body header.hud .stat{align-items:center!important;justify-items:center!important;text-align:center!important}
+html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body #carryBadge:not([hidden]){background:#102b35de!important;border-radius:5px!important;padding:2px 5px!important}
+html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body #carryBadge :is(small,strong){background:none!important;padding:0;text-align:center}
+html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body #carryBadge :is(svg,canvas)[hidden]{display:none!important}

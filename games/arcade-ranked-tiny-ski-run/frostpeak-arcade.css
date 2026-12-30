@@ -20,3 +20,7 @@ html[data-ea-game="tiny-ski-run"] .gameOverCard[data-complete="true"] .crashScen
  html[data-ea-game="tiny-ski-run"] #eaUnifiedJoystick{bottom:calc(8px + env(safe-area-inset-bottom,0px))!important}
 }
 @media(max-width:340px){html[data-ea-game="tiny-ski-run"] .hud{padding-top:4px!important}html[data-ea-game="tiny-ski-run"] .hudBox{min-height:30px!important}html[data-ea-game="tiny-ski-run"] .hudBox span{font-size:7px!important}html[data-ea-game="tiny-ski-run"] .hudBox strong{font-size:12px!important}html[data-ea-game="tiny-ski-run"] .speedBadge{top:39px;font-size:10px}}
+/* Sharper, larger scoreboard lettering at compact sizes, using the existing
+   piste HUD and its original position. No change to the playfield scale. */
+html[data-ea-game="tiny-ski-run"][data-ea-season-batch="2"] .hudBox span{font-size:clamp(10px,2.8vw,13px)!important;text-shadow:none!important;line-height:1.13}
+html[data-ea-game="tiny-ski-run"][data-ea-season-batch="2"] .hudBox strong{font-size:clamp(14px,4vw,20px)!important;text-shadow:none!important;line-height:1.13}
