@@ -126,7 +126,7 @@ begin
   update elf_arcade_private.run_saves set parked=true,lease_id=p_lease_id,lease_session=sid where attempt_id=r.id returning * into s;
   return elf_arcade_private.run_view(r,s);
  end if;
- if t.id is not null then update elf_arcade_private.run_segments set ended_at=least(ts,touched_at) where id=t.id;end if;
+ if t.id is not null then update elf_arcade_private.run_segments set ended_at=least(ts,touched_at+interval '3 seconds') where id=t.id;end if;
  -- Closing a stale help overlay is not a score event. Preserve original help accounting.
  update elf_arcade_private.attempt_pauses set resumed_at=least(ts,started_at+interval '90 seconds') where attempt_id=r.id and resumed_at is null;
  update elf_arcade_private.attempts set expires_at='infinity'::timestamptz where id=r.id returning * into r;
@@ -156,7 +156,14 @@ begin
  if r.game_id='snow-shoveller' and a?'controls' then return left(b->>'controls',length(a->>'controls'))=a->>'controls' and (b->>'ticks')::int>=(a->>'ticks')::int;end if;
  if r.game_id='north-pole-pizzeria' and a?'orders' then return elf_arcade_private.run_array_prefix(a->'orders',b->'orders') and (b->>'elapsed_ms')::int>=(a->>'elapsed_ms')::int;end if;
  old_t:=a->'trace';new_t:=b->'trace';
- if old_t?'controls' then return left(new_t->>'controls',length(old_t->>'controls'))=old_t->>'controls' and (new_t->>'ticks')::int>=(old_t->>'ticks')::int;end if;
+ if old_t?'controls' then
+  if (new_t->>'ticks')::int<(old_t->>'ticks')::int then return false;end if;
+  if r.game_id='present-stack' and (old_t->>'ticks')::int%2=1 then
+   return left(new_t->>'controls',length(old_t->>'controls')-1)=left(old_t->>'controls',length(old_t->>'controls')-1)
+    and (strpos('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',right(old_t->>'controls',1))-1)/8=(strpos('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',substr(new_t->>'controls',length(old_t->>'controls'),1))-1)/8;
+  end if;
+  return left(new_t->>'controls',length(old_t->>'controls'))=old_t->>'controls';
+ end if;
  if r.game_id='workshop-watch' and old_t?'actions' then return elf_arcade_private.run_array_prefix(old_t->'actions',new_t->'actions') and (new_t->>'ticks')::int>=(old_t->>'ticks')::int;end if;
  if r.game_id='snowy-sweets' and old_t?'moves' then return elf_arcade_private.run_array_prefix(old_t->'moves',new_t->'moves');end if;
  return true;
@@ -251,7 +258,7 @@ begin
 end $$;
 create function public.elf_arcade_commit_cashout(p_attempt_id uuid,p_actor uuid,p_session uuid,p_trace jsonb,p_score int,p_ticks int,p_eligible boolean)
 returns jsonb language plpgsql security definer set search_path='' as $$
-declare r elf_arcade_private.attempts;s elf_arcade_private.run_saves;ts timestamptz;elapsed int;st jsonb;obj int;
+declare r elf_arcade_private.attempts;s elf_arcade_private.run_saves;ts timestamptz;elapsed int;st jsonb;obj int;cp jsonb;packed text;expected_ticks int;
 begin
  if p_actor is null or p_session is null or not exists(select 1 from auth.sessions where id=p_session and user_id=p_actor and (not_after is null or not_after>now()))
  or exists(select 1 from auth.users where id=p_actor and raw_app_meta_data->>'elf_force_password_change'='true')
@@ -269,6 +276,26 @@ begin
  or not (r.validator in ('knockdown-endurance-replay-v2','snow-campaign-replay-v2') or elf_arcade_private.continuous_replay_spec(r.validator) is not null or r.validator='ski-endurance-replay-v2' and r.challenge->>'rules'='endurance-v2' or r.validator in ('stack-replay-v1','cookie-co-replay-v1') and r.challenge->>'rules' in ('endurance-v2','endurance-prefix-v3'))
  or p_score is null or p_score not between 0 and 1000000000 or p_ticks is null or p_ticks<0 or p_trace is null or jsonb_typeof(p_trace)<>'object'
  or p_eligible is null or p_trace->>'terminal' is distinct from 'cashout' then raise exception 'Invalid verified cash-out';end if;
+ cp:=s.checkpoint;
+ -- Once the player requests cash-out, only their exact saved inputs can
+ -- be replayed. Sorting can have already applied a held/sorted action
+ -- between fixed simulation ticks, so encode its pending action once.
+ if r.game_id='north-pole-pizzeria' then
+  if coalesce(cp->'orders','[]'::jsonb) is distinct from p_trace->'orders' or greatest(1,coalesce((cp->>'elapsed_ms')::int,0))<>p_ticks then raise exception 'Cash-out proof differs from saved game';end if;
+ elsif r.game_id='snowball-knockdown' then
+  if cp->'round' is distinct from p_trace->'round' or cp->'shots' is distinct from p_trace->'shots' or cp->'ticks' is distinct from to_jsonb(p_ticks) then raise exception 'Cash-out proof differs from saved round';end if;
+ elsif r.game_id='snow-shoveller' then
+  if cp->'district' is distinct from p_trace->'district' or cp->'controls' is distinct from p_trace->'controls' or cp->'ticks' is distinct from to_jsonb(p_ticks) then raise exception 'Cash-out proof differs from saved district';end if;
+ elsif cp->'trace'?'controls' then
+  packed:=cp->'trace'->>'controls';expected_ticks:=(cp->'trace'->>'ticks')::int;
+  if r.game_id='santas-sorting-shift' and jsonb_array_length(coalesce(cp->'pending','[]'::jsonb))>0 then
+   packed:=packed||substr('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',(cp->'pending'->>0)::int+1,1)||substr('ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',coalesce((cp->'pending'->>1)::int,0)+1,1);expected_ticks:=expected_ticks+1;
+  end if;
+  if packed is distinct from p_trace->>'controls' or expected_ticks<>p_ticks then raise exception 'Cash-out proof differs from saved game';end if;
+ elsif cp->'trace'?'actions' then
+  if cp->'trace'->'actions' is distinct from p_trace->'actions' or cp->'trace'->'ticks' is distinct from to_jsonb(p_ticks) then raise exception 'Cash-out proof differs from saved game';end if;
+ else raise exception 'Saved cash-out proof unavailable';
+ end if;
  if r.validator='knockdown-endurance-replay-v2' then
   st:=elf_arcade_private.knockdown_state(r.id);if p_trace->>'round' is distinct from st->>'next_round' then raise exception 'Round changed before cash-out';end if;
   obj:=coalesce((st->>'objective')::int,0)+coalesce((p_trace->>'objective')::int,0);
@@ -280,7 +307,8 @@ begin
  end if;
  elapsed:=elf_arcade_private.active_ms_between(r.id,r.started_at,case when r.game_id='north-pole-pizzeria' then s.updated_at else ts end);
  if p_ticks*1000.0/coalesce((r.challenge->>'tick_hz')::int,case when r.game_id='north-pole-pizzeria' then 1000 else 60 end)>elapsed+750 then raise exception 'Cash-out ahead of active play';end if;
- r:=elf_arcade_private.complete_ranked(r,p_score,p_trace||jsonb_build_object('interrupted',true,'verifier',r.validator),ts,p_eligible);
+ if elf_arcade_private.continuous_replay_spec(r.validator) is not null then p_eligible:=p_eligible and elf_arcade_private.continuous_replay_eligible(r.validator,p_trace,p_score,p_ticks);end if;
+ r:=elf_arcade_private.complete_ranked(r,p_score,(p_trace-array['controls','actions','orders','shots'])||jsonb_build_object('digest',encode(sha256(convert_to(p_trace::text,'UTF8')),'hex'),'interrupted',true,'verifier',r.validator,'rules',r.challenge->>'rules'),ts,p_eligible);
  return elf_arcade_private.finish_receipt(r)||jsonb_build_object('cashout',true);
 end $$;
 revoke all on function public.elf_arcade_prepare_cashout(uuid),public.elf_arcade_commit_cashout(uuid,uuid,uuid,jsonb,int,int,boolean) from public,anon,authenticated,service_role;
@@ -290,7 +318,7 @@ create function public.elf_arcade_run_ack(p_attempt_id uuid) returns boolean lan
 declare a uuid:=elf_arcade_private.actor();
 begin
  perform elf_arcade_private.run_session(a);
- update elf_arcade_private.run_saves s set acknowledged=true from elf_arcade_private.attempts r where s.attempt_id=r.id and r.id=p_attempt_id and r.player_id=a and r.status='finished';
+ update elf_arcade_private.run_saves s set acknowledged=true,checkpoint=null from elf_arcade_private.attempts r where s.attempt_id=r.id and r.id=p_attempt_id and r.player_id=a and r.status='finished';
  return found;
 end $$;
 revoke all on function public.elf_arcade_run_ack(uuid) from public,anon,authenticated,service_role;

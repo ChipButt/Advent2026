@@ -130,7 +130,7 @@ export function createReplayHandler({fetchImpl=fetch,env}){
   catch(err){return reply(422,{error:err instanceof Error?err.message:'Invalid replay'})}
   let rewardTicks;try{rewardTicks=(enduranceStack||enduranceCookie||enduranceSki||continuous)?verified.rewardTicks:rewardActiveTicks(prepared.challenge.version,body.trace,verified)}catch{return reply(422,{error:'Invalid verified activity'})}
   if(cashout){
-   const t={...body.trace,objective:verified.objective??0,terminal:'cashout',reward_ticks:rewardTicks,eligible:!!verified.eligible};
+   const t={...body.trace,objective:verified.objective??0,terminal:'cashout',reward_ticks:rewardTicks,eligible:!!verified.eligible,...(enduranceStack?{pushes:verified.pushes}:{}),...(enduranceSki?{metres:verified.metres}:{}),...(prepared.challenge.version===DASH_ENDURANCE?{gifts:verified.gifts}:prepared.challenge.version===CROSSING_ENDURANCE?{parcels:verified.parcels}:villageV2?{delivered:verified.delivered,houses:verified.houses,stages:verified.stages,gifts:verified.gifts,lives:verified.lives}:{} )};
    const eligible=!!verified.eligible&&rewardTicks>0;
    let receipt;try{receipt=await rpc('elf_arcade_commit_cashout',{p_attempt_id:prepared.attempt_id,p_actor:prepared.actor_id,p_session:prepared.session_id,p_trace:t,p_score:verified.score,p_ticks:verified.ticks,p_eligible:eligible},service,'Bearer '+service)}catch{return reply(503,{error:'Cash-out not confirmed. Retry the same proof.'})}
    if(!receipt.ok)return reply(receipt.status===403?403:409,{error:'Cash-out not confirmed. Retry the same proof.'});return reply(200,receipt.data);

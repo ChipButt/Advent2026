@@ -45,13 +45,13 @@ for(const f of ['20261229000330_elfington_syrup_sort_endurance.sql','20261229000
 const open=(id,lease)=>one('select public.elf_arcade_run_open($1,$2)',[id,lease]);const save=(id,lease,rev,req,cp,park=false,end=false)=>one('select public.elf_arcade_run_save($1,$2,$3,$4,$5::jsonb,$6,$7)',[id,lease,rev,req,JSON.stringify(cp),park,end]);
 const m=await start(A,'mahjong'),id=m.attempt_id,lease=randomUUID(),lease2=randomUUID();let r=await open(id,lease);assert.equal(r.revision,0);assert.equal(r.status,'active');
 assert.equal((await row(id)).expires_at,'infinity');
-await assert.rejects(open(id,lease2),/another screen/);
+await assert.rejects(open(id,lease2),/another screen/);assert.equal((await open(id,lease)).revision,0);
 const req=randomUUID(),snap={version:1,trace:[[0,1]],elapsed_ms:20};r=await save(id,lease,0,req,snap);assert.equal(r.revision,1);assert.deepEqual(r.checkpoint,snap);
 assert.equal((await save(id,lease,0,req,snap)).revision,1);
 assert.equal((await save(id,lease,0,randomUUID(),snap)).conflict,true);
 await actor(B);await assert.rejects(open(id,lease),/unavailable/);await assert.rejects(save(id,lease,1,randomUUID(),snap),/unavailable/);assert.equal(await one('select public.elf_arcade_saved_run()'),null);
 await actor(A);r=await save(id,lease,1,randomUUID(),snap,true);assert.equal(r.parked,true);assert.equal(r.revision,2);assert.equal((await one('select public.elf_arcade_saved_run()')).attempt_id,id);
-await db.query("update elf_arcade_private.run_segments set started_at=clock_timestamp()-interval '3 hours',touched_at=clock_timestamp()-interval '2 hours 59 minutes',ended_at=clock_timestamp()-interval '2 hours 59 minutes' where attempt_id=$1",[id]);await db.query("update elf_arcade_private.attempts set started_at=clock_timestamp()-interval '3 hours' where id=$1",[id]);
+await db.query("update elf_arcade_private.run_segments set started_at=clock_timestamp()-interval '3 hours',touched_at=clock_timestamp()-interval '2 hours 59 minutes',ended_at=clock_timestamp()-interval '2 hours 59 minutes' where id=(select max(id) from elf_arcade_private.run_segments where attempt_id=$1)",[id]);await db.query("update elf_arcade_private.attempts set started_at=clock_timestamp()-interval '3 hours' where id=$1",[id]);
 assert.ok(await one("select elf_arcade_private.active_ms_between($1,(select started_at from elf_arcade_private.attempts where id=$1),clock_timestamp())",[id])<61000);
 r=await open(id,lease2);assert.deepEqual(r.checkpoint,snap);assert.equal(r.revision,2);assert.equal(r.parked,false);assert.equal((await one('select public.elf_arcade_resume($1)',[id])).status,'active');
 await abort(A,id);
