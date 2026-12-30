@@ -35,3 +35,4 @@ html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body #carryBadge:not(
 html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body #carryBadge :is(small,strong){background:none!important;padding:0;text-align:center}
 html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body #carryBadge :is(svg,canvas)[hidden]{display:none!important}
 @media(max-width:649px){html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body #carryBadge:not([hidden]){top:124px!important}}
+html[data-ea-game][data-elf-arcade-ui][data-elf-arcade-ui] body #carryBadge>div{display:grid!important;justify-items:center!important;align-content:center!important;text-align:center!important}
