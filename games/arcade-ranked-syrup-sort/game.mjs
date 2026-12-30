@@ -52,7 +52,11 @@ const embedded=window.parent!==window;
 // Cosmetic-only effect: a seal is derived from the real solved bottle state.
 // Keep effect ages across re-renders so rapid tapping cannot restart the burst.
 const sealEffects=new Map(),SEAL_MS=820;
-const corkSvg='<svg viewBox="0 0 12 7" shape-rendering="crispEdges" aria-hidden="true"><path fill="#40281e" d="M1 0h10v1h1v4h-2v2H2V5H0V1h1z"/><path fill="#d59a55" d="M1 1h10v3H9v2H3V4H1z"/><path fill="#ffe0a0" d="M2 1h8v1H2z"/><path fill="#a46032" d="M9 2h2v2H9v2H7V4h2z"/><path fill="#bd7e42" d="M3 3h2v1H3zm3-1h1v1H6z"/></svg>';
+// The 12×9 cork keeps its approved cap silhouette and has a longer tapered insertion stem.
+// Draw the front of the real native mouth after the cork: its opaque lip occludes
+// the inserted stem, while the tinted glass neck shows only a muted hint below it.
+const corkSvg='<svg viewBox="0 0 12 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="#40281e" d="M1 0h10v1h1v4h-2v3H9v1H3V8H2V5H0V1h1z"/><path fill="#d59a55" d="M1 1h10v3H9v4H3V4H1z"/><path fill="#ffe0a0" d="M2 1h8v1H2z"/><path fill="#a46032" d="M9 2h2v2H9v4H7V4h2z"/><path fill="#bd7e42" d="M3 3h2v1H3zm3-1h1v1H6zM4 6h2v1H4z"/></svg>';
+const mouthFrontSvg='<svg viewBox="0 0 32 52" preserveAspectRatio="none" shape-rendering="crispEdges" aria-hidden="true"><path fill="#fff3a3" d="M9 5h14v1H9z"/><path fill="#071326" d="M11 6h1v4h-1zm9 0h1v4h-1z"/><path fill="#122e4e" fill-opacity=".74" d="M12 6h8v4h-8z"/><path fill="#6cb2d3" d="M12 6h1v4h-1z"/><path fill="#c6a442" d="M19 6h1v4h-1z"/></svg>';
 const sparkleSvg='<svg viewBox="0 0 9 9" shape-rendering="crispEdges" aria-hidden="true"><path fill="#f6be49" d="M4 0h1v3h1v1h3v1H6v1H5v3H4V6H3V5H0V4h3V3h1z"/><path fill="#fff8d4" d="M4 2h1v2h2v1H5v2H4V5H2V4h2z"/></svg>';
 function sealMarkup(isFilled,index){
  if(!isFilled){sealEffects.delete(index);return '';}
@@ -60,7 +64,7 @@ function sealMarkup(isFilled,index){
  if(!active)sealEffects.delete(index);
  const style=active?' style="--seal-age:-'+Math.round(age)+'ms"':'';
  const sparkles=active?'<span class="seal-sparkles" aria-hidden="true">'+Array.from({length:8},(_,i)=>'<i class="seal-star seal-star-'+i+'">'+sparkleSvg+'</i>').join('')+'</span>':'';
- return '<span aria-hidden="true" class="bottle-seal'+(active?' sealing':'')+'"'+style+'><span class="seal-cork">'+corkSvg+'</span>'+sparkles+'</span>';
+ return '<span aria-hidden="true" class="bottle-seal'+(active?' sealing':'')+'"'+style+'><span class="seal-cork">'+corkSvg+'</span><span class="seal-mouth-front">'+mouthFrontSvg+'</span>'+sparkles+'</span>';
 }
 const ready=()=>!paused&&!busy&&!waiting&&!ended&&!!board;
 const filled=b=>b.length===4&&b.every(c=>c===b[0]);
