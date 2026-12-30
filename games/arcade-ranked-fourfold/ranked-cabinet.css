@@ -1,0 +1,191 @@
+/* FourFold — bespoke, year-round word cabinet.
+   Fixed control deck; the four rows maintain their height through each solve. */
+@font-face{font-family:"Elfington Pixel";src:url("../../assets/elfington/arcade-pixel.woff") format("woff");font-display:swap}
+:root{font-family:"Elfington Pixel",ui-monospace,monospace;color:#f6edc7;background:#0a1b25;color-scheme:dark;--brass:#c4a66a;--ink:#10232e;--cyan:#92d6cc;--amber:#ffe0a0;--gap:7px;--row:clamp(57px,calc((100dvh - 205px)/4),103px)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;min-height:100%;background:#0a1b25;overflow-x:hidden}
+body{background:
+  radial-gradient(ellipse at 50% 47%,#23525a 0%,#142f3b 42%,#0b202b 79%),
+  #102731;color:#f6edc7}
+button,input{font:inherit}button{cursor:pointer;touch-action:manipulation}button:disabled{cursor:default}button:focus-visible,input:focus-visible{outline:2px solid #fff0ac;outline-offset:2px}
+[hidden]{display:none!important}
+.nav,.intro,.round{display:none!important}
+.shell{width:min(100%,700px);min-height:100vh;min-height:100dvh;margin:auto;display:flex;flex-direction:column;padding:8px 10px 12px}
+main{flex:1;min-height:0;display:flex;flex-direction:column}
+.status{display:grid;grid-template-columns:1fr 1fr;gap:14px;min-height:57px;padding:3px 4px 7px;border-bottom:2px solid #74988d66}
+.hudCell{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px}
+.hudCell small{font-size:11px;color:#b2d7c9;line-height:1.1}
+.hudCell strong{font-size:clamp(22px,5.7vw,30px);color:#ffdc85;font-weight:400;line-height:1;text-shadow:0 2px #533e2b}
+.lives{height:25px;display:flex;gap:6px;align-items:center;justify-content:center}
+.life{width:19px;height:19px;position:relative;background:#b84540;clip-path:polygon(22% 0,78% 0,78% 12%,100% 12%,100% 78%,88% 78%,88% 100%,12% 100%,12% 78%,0 78%,0 22%,22% 22%)}
+.life:before{content:"";position:absolute;inset:3px;background:#ff8d77;clip-path:polygon(0 0,100% 0,100% 32%,32% 32%,32% 100%,0 100%)}
+.life:after{content:"";position:absolute;inset:5px;background:#e7635a}
+.life.lost{background:#3d4a4d}.life.lost:before,.life.lost:after{background:#273d40}
+.notice{display:flex;align-items:center;justify-content:center;text-align:center;color:#c9e0d4;font-size:12px;line-height:1.3;min-height:35px;margin:2px 0 5px;padding:3px 4px}
+.notice.success{color:#b2f0c8}.notice.error{color:#f3a299}
+.playfield{width:100%;margin:auto 0;position:relative;min-height:0;flex:none;display:flex;flex-direction:column;gap:var(--gap);padding:9px;border:2px solid #a68e57;background:
+  linear-gradient(#d5b87915 1px,transparent 1px) 0 0/8px 8px,
+  linear-gradient(90deg,#d5b8790e 1px,transparent 1px) 0 0/8px 8px,
+  #102b35;
+  box-shadow:0 0 0 3px #0a1d27,inset 0 0 0 2px #071c25,0 5px 0 #091922}
+.playfield:before,.playfield:after{content:"";position:absolute;width:12px;height:12px;border:2px solid #ffd88a;pointer-events:none}
+.playfield:before{left:2px;top:2px;border-right:0;border-bottom:0}.playfield:after{right:2px;bottom:2px;border-left:0;border-top:0}
+.solved{display:grid;gap:var(--gap);width:100%}.solved:empty{display:none}
+.board{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--gap)}
+.tile{position:relative;isolation:isolate;container-type:inline-size;min-width:0;height:var(--row);padding:5px 3px;display:flex;align-items:center;justify-content:center;
+  color:#192a2a;background:linear-gradient(180deg,#f8deb1 0 6%,#ead2a3 6% 94%,#b68f61 94% 100%);
+  border:2px solid #b99c70;border-radius:0;clip-path:polygon(0 5px,5px 5px,5px 0,calc(100% - 5px) 0,calc(100% - 5px) 5px,100% 5px,100% calc(100% - 5px),calc(100% - 5px) calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,5px calc(100% - 5px),0 calc(100% - 5px));box-shadow:inset 0 0 0 2px #ffedc9,inset 0 -5px #a97f52;transition:background .12s linear;}
+.tile:before{position:absolute;content:"";inset:4px;border:1px solid #8b734e55;pointer-events:none;z-index:-1}
+.tile .word{display:block;max-width:100%;text-align:center;white-space:nowrap;font-size:clamp(7.5px,calc(159cqw / var(--letters)),15px);line-height:1.16;letter-spacing:-.01em}
+.tile:disabled{opacity:.85}.tile.selected{background:linear-gradient(180deg,#ffed9d 0 6%,#e7b64d 6% 94%,#aa7433 94% 100%);border-color:#ffdf7c;color:#24291e;box-shadow:inset 0 0 0 3px #fff0b3,inset 0 -5px #a77939}
+.tile.selected:after{position:absolute;content:"";top:6px;right:6px;width:8px;height:8px;background:#386b5e;box-shadow:0 0 0 1px #f9e9a8}
+.tile.locked{border-color:#d9b66d;background:linear-gradient(180deg,#325c61,#13303d 80%);box-shadow:inset 0 0 0 2px #567f74,inset 0 -5px #0a1f2b;color:#ffe3a2}
+.cipherPreview{width:48px;height:48px;max-width:85%;background:url("cipher-lock.svg") center/contain no-repeat;image-rendering:pixelated}
+.solvedRow{position:relative;min-height:var(--row);height:var(--row);padding:7px 6px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;text-align:center;border-radius:0;border:2px solid #efd685;color:#172b2a;background:linear-gradient(180deg,#f1d391,#d5ab61);box-shadow:inset 0 0 0 2px #fef0c6,inset 0 -4px #8f633150}
+.solvedRow:nth-child(2){border-color:#a8dbbb;background:linear-gradient(#a8d8bb,#73b099);box-shadow:inset 0 0 0 2px #d3f7d9,inset 0 -4px #4c8f745c}
+.solvedRow:nth-child(3){border-color:#a6c7dc;background:linear-gradient(#bcd7e7,#86b5d1);box-shadow:inset 0 0 0 2px #e0edf1,inset 0 -4px #6b9db35c}
+.solvedRow:nth-child(4){border-color:#d1badb;background:linear-gradient(#d4c1e5,#ac8dc3)}
+.solvedRow strong{font-weight:400;font-size:clamp(11px,3.4vw,17px);line-height:1.1}
+.solvedRow small{font-size:clamp(9px,2.6vw,13px);line-height:1.2;overflow-wrap:anywhere}
+.solvedRow.revealed{opacity:.75}
+.actions{width:100%;display:grid;grid-template-columns:.95fr 1fr 1.55fr;gap:7px;align-items:stretch;padding:12px 0 1px;margin-top:auto}
+.control{min-width:0;padding:9px 5px;min-height:48px;line-height:1.2;white-space:normal;text-align:center;font-size:clamp(11px,3.2vw,15px);
+ border:2px solid #688f87;border-radius:0;background:linear-gradient(#365f60,#1d4149);color:#f5dfaa;box-shadow:inset 0 2px #98b0a350,0 3px #081921;text-transform:uppercase}
+.control.primary{border-color:#ae8a51;background:linear-gradient(#f6d993,#c59a58);color:#19323a;box-shadow:inset 0 2px #ffefb9,0 3px #6b4c29}
+.control:disabled{opacity:.48}.control.primary:disabled{background:#665b46;color:#bba986;border-color:#8a7758;opacity:1;box-shadow:0 3px #332d29}
+.overlay{position:fixed;inset:0;z-index:100;display:grid;place-items:center;padding:10px;background:#061721e8;overflow:auto}
+.dialog{width:min(100%,560px);max-height:calc(100dvh - 20px);overflow:auto;padding:15px;background:#15303a;border:2px solid #b59a60;box-shadow:0 0 0 3px #081822,inset 0 0 0 2px #456e69,0 10px 35px #030c14a0}
+.dialogHeader{display:flex;align-items:center;justify-content:space-between;gap:7px;margin-bottom:2px}
+.eyebrow{color:#a6cec0;font-size:9px;text-transform:uppercase}
+.dialog h2{color:#ffdd8e;font-size:clamp(20px,6vw,30px);font-weight:400;line-height:1.15;margin:3px 0}
+.dialog p{font-size:12px;line-height:1.4;margin:6px 0 10px;color:#d7e3d6}
+.close{height:40px;width:40px;flex:0 0 40px;border:1px solid #a88e59;background:#264b51;color:#fff0bc;font-size:23px}
+.cipherPanel{margin:8px 0 10px}.cipherMode{color:#ffd884;text-align:center;font-size:clamp(15px,4.3vw,20px)}
+.cipherHow{text-align:center;color:#bbd3c9;margin:5px 0 10px;font-size:11px;line-height:1.35}
+.cipherMapping{padding:8px 5px;border:2px solid #527b73;background:#0b222d}
+.cipherMapTitle{color:#d1e5d8;text-align:center;font-size:10px;margin-bottom:6px}
+.cipherPair+.cipherPair{margin-top:6px}
+.cipherAlphabet{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));text-align:center;gap:1px;font-size:clamp(10px,3.4vw,15px);line-height:1.25;color:#c8d9cd}
+.cipherAlphabet span{padding:2px 0;min-width:0}
+.cipherAlphabet.code{color:#ffdf93;background:#284951;border-top:1px solid #617a6b}
+.cipherMessage{display:flex;gap:3px;justify-content:center;flex-wrap:nowrap;margin:11px 0;padding:7px 3px;background:#0b202b;border:1px solid #63877c}
+.cipherLetter{display:grid;place-items:center;width:clamp(20px,7vw,36px);min-width:0;height:40px;border:1px solid #ac8d4e;background:#395951;color:#ffdfa0;font-size:clamp(17px,4.8vw,23px);box-shadow:inset 0 -3px #203f43}
+.miniInput{width:100%;min-height:44px;background:#f4dfb9;color:#142b31;border:2px solid #b4935a;box-shadow:inset 0 0 0 2px #fff0d3;padding:6px;text-align:center;text-transform:uppercase;font-family:"Elfington Pixel",ui-monospace,monospace;font-size:18px;letter-spacing:.1em}
+.miniActions{display:flex}.miniActions .control{flex:1;min-height:43px}.miniError{min-height:12px;margin-top:6px;color:#ffad9d;font-size:11px;line-height:1.25}
+@media(max-width:350px){:root{--gap:5px;--row:clamp(51px,calc((100dvh - 190px)/4),80px)}.shell{padding:6px 8px 8px}.status{min-height:52px;gap:6px}.hudCell small{font-size:10px}.notice{min-height:29px;font-size:11px}.playfield{padding:7px}.tile{padding:4px 2px}.tile .word{font-size:clamp(7.5px,calc(159cqw / var(--letters)),12px)}.cipherPreview{width:36px;height:36px}.actions{gap:5px;padding-top:9px}.control{font-size:10px;min-height:44px}.dialog{padding:12px}.cipherMessage{margin:8px 0}.cipherLetter{height:34px}.cipherAlphabet span{padding:1px 0}.cipherHow{margin:3px 0 6px}}
+@media(max-height:600px){.notice{min-height:27px;margin:0 0 3px}.dialog{max-height:calc(100dvh - 12px)}.overlay{padding:6px}.dialog p{margin:4px 0 7px}.cipherPanel{margin:4px 0 6px}.cipherMessage{margin:6px 0}.cipherLetter{height:33px}.dialog h2{font-size:20px}.close{width:36px;height:36px;flex-basis:36px}}
+@media(prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important;transition:none!important}}
+
+/* Continuous run: the same crisp CRT frame, with a distinct full-screen level panel. */
+.status:has(#scoreCell:not([hidden])){grid-template-columns:.7fr 1fr 1fr 1.2fr}.status:has(#scoreCell:not([hidden])) .hudCell{min-width:0}.status:has(#scoreCell:not([hidden])) .hudCell small{font-size:clamp(6px,1.9vw,9px)}.status:has(#scoreCell:not([hidden])) .lives{gap:4px}.status:has(#scoreCell:not([hidden])) .life{width:12px;height:12px}#endOverlay{display:grid;place-items:center}#endOverlay .dialog{text-align:center}#endOverlay .endTitle{font-size:clamp(14px,5vw,24px);line-height:1.5;color:#f5db95}#endOverlay .endScore{font-size:clamp(24px,8vw,44px);margin:18px 0;color:#ffe1a0}#endOverlay .endActions{display:flex;flex-direction:column;gap:13px;margin-top:18px}#endOverlay .endActions .control{width:100%;flex:auto;min-height:50px}#endTickets{color:#f5d78f;font-size:12px}
+
+/* Arcade V3: luminous enamel cabinet, saturated controls, all solved connections green. */
+:root{--brass:#7cecff;--cyan:#70e8ff;--amber:#fff07e;color:#eaf3ff;background:#10102f}
+html,body{background:#10102f}
+body{background:radial-gradient(ellipse at 50% 35%,#253674 0%,#151b47 48%,#0e102b 85%);color:#eaf3ff}
+.status{border-bottom:2px solid #607cff}.hudCell small{color:#75e8ff}.hudCell strong{color:#ffdb4b;text-shadow:0 2px #7c3b28}.notice{color:#bce5ff}.notice.success{color:#75ffac}.notice.error{color:#ff91a6}
+.playfield{border:2px solid #687bfa;background:linear-gradient(#6f91ff13 1px,transparent 1px) 0 0/8px 8px,linear-gradient(90deg,#6f91ff13 1px,transparent 1px) 0 0/8px 8px,#161c46;box-shadow:0 0 0 3px #0a102d,inset 0 0 0 2px #344c91,0 4px #090c27}
+.playfield:before,.playfield:after{border-color:#73f4ff}
+.tile{color:#10204d;background:linear-gradient(#e2f1ff 0 7%,#b4d7ff 7% 92%,#6192e7 92%);border-color:#6398f2;box-shadow:inset 0 0 0 2px #e8faff,inset 0 -5px #5782d5}
+.tile:before{border-color:#3f6bba66}.tile.selected{color:#352304;background:linear-gradient(#fff7a6 0 7%,#ffcf42 7% 92%,#d88a29 92%);border-color:#ffec7f;box-shadow:inset 0 0 0 2px #fff4a9,inset 0 -5px #b77921}
+.tile.selected:after{background:#171d49;box-shadow:0 0 0 1px #fff3b1}
+.tile.locked{border-color:#bf8afa;background:linear-gradient(#563f9c,#292862);box-shadow:inset 0 0 0 2px #da8bff,inset 0 -5px #292052}
+.solvedRow:not(.revealed),.solvedRow:not(.revealed):nth-child(n){color:#08381d;background:linear-gradient(#8dffae 0 7%,#43d87d 7% 93%,#1b994a 93%);border-color:#32c46d;box-shadow:inset 0 0 0 2px #a3ffbe,inset 0 -4px #168740}
+
+.control{background:linear-gradient(#505ff3,#283991);border-color:#91a2ff;color:#eff7ff;box-shadow:inset 0 2px #a3b7ff,0 3px #0b155c}.control.primary{background:linear-gradient(#ffdd4b,#f5a52c);color:#3b210b;border-color:#ffea8c;box-shadow:inset 0 2px #fff5ad,0 3px #8c4c12}
+#clear,#endCashout{background:linear-gradient(#a94dda,#6c2f9b);border-color:#ef9bff;color:#fff2ff;box-shadow:inset 0 2px #edafff,0 3px #401263}
+.dialog{background:#1a2455;border-color:#73d9ff;box-shadow:0 0 0 3px #0a102c,inset 0 0 0 2px #516eff,0 10px 35px #02051da0}
+.dialog h2{color:#ffdb59}.dialog p{color:#d8e5ff}.eyebrow{color:#7aebff}.close{background:#713a9f;border-color:#d6a4fb;color:#fff}
+.cipherMapping,.cipherMessage{background:#13173d;border-color:#668fff}.cipherAlphabet.code{background:#283a7b;color:#ffdc5c}.cipherLetter{background:#4b43af;color:#fff3a0;border-color:#a8a1ff}.miniInput{background:#e1edff;color:#142042;border-color:#82b2ff;box-shadow:inset 0 0 0 2px #f5faff}
+.wordlePreview,.crossPreview{width:48px;height:48px;max-width:85%;background:center/contain no-repeat;image-rendering:pixelated}
+.wordlePreview{background-image:url("wordle-lock.svg")}.crossPreview{background-image:url("cross-lock.svg")}
+.rankWordleGrid{display:grid;gap:3px;margin:6px auto 8px;width:max-content}.rankWordleRow{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}.rankWordleCell{width:clamp(22px,8vw,40px);height:clamp(22px,8vw,40px);display:grid;place-items:center;border:2px solid #6c81ec;background:#283a79;color:#f0f5ff;font-size:clamp(11px,3.9vw,18px)}
+.rankWordleCell.hit,.rankWordleKey.hit{background:#25bb61;color:#052a17;border-color:#8cffab}.rankWordleCell.present,.rankWordleKey.present{background:#ffcc43;color:#4b3000;border-color:#fff09a}.rankWordleCell.miss,.rankWordleKey.miss{background:#505873;color:#e6e9f2;border-color:#858da8}
+.rankWordleKeyboard{display:grid;gap:3px;margin:7px auto}.rankWordleKeys{display:flex;gap:2px;justify-content:center}.rankWordleKey{min-width:0;flex:1;max-width:42px;min-height:28px;border:1px solid #91aaff;background:#3758b5;color:#fff;font-size:10px}
+#wordleAnswer,#crossAnswer{min-height:36px;height:36px;margin:0}.rankCrossGrid{--size:clamp(20px,5.6vw,32px);display:grid;grid-template-columns:repeat(var(--cols),var(--size));gap:1px;width:max-content;max-width:100%;margin:7px auto}.rankCrossCell{border:0;position:relative;width:var(--size);height:var(--size);background:transparent;padding:0;display:grid;place-items:center}
+.rankCrossCell.live{background:#d9eaff;color:#10204b;border:1px solid #5073c4}.rankCrossCell.selected{background:#ffdd53;border-color:#ffec86}.rankCrossCell small{position:absolute;left:1px;top:1px;font:8px/1 sans-serif}.rankCrossCell strong{font-size:clamp(10px,3vw,16px);font-weight:400}
+.rankCrossClue{font-size:11px;line-height:1.3;text-align:center;color:#c8e9ff;min-height:28px;margin:4px 0}.rankCrossNav{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin:5px 0}.rankCrossNav .control{min-height:29px;font-size:10px;padding:4px}
+.rankCrossList{display:flex;gap:3px;flex-wrap:wrap;justify-content:center;margin:4px auto 7px}.rankCrossCluePick{border:1px solid #7b96ef;background:#304988;color:#eaf4ff;font-size:8px;padding:5px}.rankCrossCluePick.selected{background:#ffdf63;color:#32280b;border-color:#fff5a4}
+@media(max-height:600px){.rankCrossGrid{--size:clamp(18px,4.9vw,24px)}.rankWordleCell{width:23px;height:23px}.rankWordleGrid{gap:2px;margin:4px auto}.rankWordleRow{gap:2px}.rankWordleKey{min-height:23px}.rankWordleKeyboard{margin:4px auto}.rankCrossClue{min-height:22px;font-size:10px}.dialog #miniIntro{font-size:10px}}
+
+/* Cabinet control V4: engraved faceplates, straight pixels, purposeful colour
+   states, and larger solved-word typography. The approved board stays green. */
+.solvedRow{gap:5px;padding:5px 8px}
+.solvedRow strong{font-size:clamp(13px,4.1vw,20px);line-height:1.18;max-width:100%;overflow-wrap:break-word}
+.solvedRow small{font-size:clamp(10px,3.15vw,15px);line-height:1.25;max-width:100%}
+.actions{gap:7px;align-items:stretch}
+.control,.close,.rankWordleKey,.rankCrossCluePick{
+ border-radius:0;position:relative;isolation:isolate;border:2px solid var(--edge,#9aafff);
+ clip-path:polygon(0 5px,5px 5px,5px 0,calc(100% - 5px) 0,calc(100% - 5px) 5px,100% 5px,100% calc(100% - 5px),calc(100% - 5px) calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,5px calc(100% - 5px),0 calc(100% - 5px));
+ background:linear-gradient(180deg,var(--glint,#7e8dff) 0 9%,var(--face,#414fc6) 9% 82%,var(--foot,#23327f) 82% 100%);
+ box-shadow:inset 2px 0 var(--glint,#7e8dff),inset -2px 0 var(--foot,#23327f),inset 0 3px var(--glint,#7e8dff),inset 0 -4px var(--foot,#23327f);
+ color:var(--keytext,#f6f8ff);text-shadow:0 1px var(--inkline,#18265d);
+ transition:transform 70ms linear,filter 70ms linear;
+}
+.control::after,.rankWordleKey::after,.rankCrossCluePick::after{
+ content:"";position:absolute;inset:4px 5px 6px;z-index:-1;border:1px solid #ffffff24;pointer-events:none;
+}
+.control:not(:disabled):active,.close:not(:disabled):active,.rankWordleKey:not(:disabled):active,.rankCrossCluePick:not(:disabled):active{transform:translateY(2px);filter:brightness(.87)}
+.control:focus-visible,.rankWordleKey:focus-visible,.rankCrossCluePick:focus-visible{outline:2px solid #fff0a8;outline-offset:2px}
+.control.primary{--edge:#fff0a0;--glint:#fff4a6;--face:#ffca43;--foot:#b76c1d;--keytext:#382308;--inkline:#fff0a2;background:linear-gradient(var(--glint) 0 9%,var(--face) 9% 82%,var(--foot) 82% 100%);border-color:var(--edge);color:var(--keytext);text-shadow:none;box-shadow:inset 2px 0 var(--glint),inset -2px 0 var(--foot),inset 0 3px var(--glint),inset 0 -4px var(--foot)}
+#clear,#endCashout,.close{--edge:#f3aefc;--glint:#d68bff;--face:#9b48cc;--foot:#55227e;--keytext:#fff3ff;--inkline:#5b2388;background:linear-gradient(var(--glint) 0 9%,var(--face) 9% 82%,var(--foot) 82% 100%);border-color:var(--edge);color:var(--keytext);box-shadow:inset 2px 0 var(--glint),inset -2px 0 var(--foot),inset 0 3px var(--glint),inset 0 -4px var(--foot)}
+.control.primary:disabled{--edge:#4a99a6;--glint:#55999e;--face:#2c6876;--foot:#194551;--keytext:#c0eced;background:linear-gradient(var(--glint) 0 9%,var(--face) 9% 82%,var(--foot) 82% 100%);color:var(--keytext);border-color:var(--edge);box-shadow:inset 2px 0 var(--glint),inset -2px 0 var(--foot),inset 0 3px var(--glint),inset 0 -4px var(--foot);text-shadow:0 1px #173f47;opacity:1}
+.actions .control{min-height:48px;padding:8px 4px;font-size:clamp(10px,3vw,14px);line-height:1.2}
+.miniActions .control,.endActions .control{min-height:45px;font-size:clamp(11px,3.4vw,16px)}
+.miniInput{background:#e1edff;color:#142042;border:2px solid #82b2ff;box-shadow:inset 0 3px #f5faff,inset 0 -3px #a0c3e9,inset 3px 0 #f5faff;font-size:clamp(13px,4.2vw,20px);letter-spacing:.08em}
+.miniInput:focus{border-color:#fff0a0;outline:0;box-shadow:inset 0 3px #f5faff,inset 0 -3px #a0c3e9,0 0 0 2px #ffc744}
+.rankWordleKey{--edge:#869fff;--glint:#7e96ee;--face:#3d59aa;--foot:#243576;--keytext:#fff;min-height:29px;clip-path:polygon(0 3px,3px 3px,3px 0,calc(100% - 3px) 0,calc(100% - 3px) 3px,100% 3px,100% calc(100% - 3px),calc(100% - 3px) calc(100% - 3px),calc(100% - 3px) 100%,3px 100%,3px calc(100% - 3px),0 calc(100% - 3px));font-size:11px}
+.rankWordleKey.hit,.rankWordleKey.present,.rankWordleKey.miss{border-color:var(--edge);background:linear-gradient(var(--glint) 0 9%,var(--face) 9% 82%,var(--foot) 82% 100%);color:var(--keytext);box-shadow:inset 2px 0 var(--glint),inset -2px 0 var(--foot),inset 0 3px var(--glint),inset 0 -4px var(--foot);text-shadow:none}
+.rankWordleKey.hit{--edge:#8cffab;--glint:#87ffab;--face:#25bb61;--foot:#168040;--keytext:#052a17}
+.rankWordleKey.present{--edge:#fff09a;--glint:#fff09a;--face:#ffcc43;--foot:#ba8024;--keytext:#4b3000}
+.rankWordleKey.miss{--edge:#929cb7;--glint:#7c859e;--face:#505873;--foot:#343b51;--keytext:#e6e9f2}
+.rankCrossNav .control{min-height:32px;padding:4px 5px;font-size:11px}
+.rankCrossCluePick{--edge:#7b96ef;--glint:#7897ef;--face:#3c5294;--foot:#223564;--keytext:#f0f6ff;min-height:26px;padding:4px 7px;font-size:9px;clip-path:none}
+.rankCrossCluePick.selected{--edge:#fff5a4;--glint:#fff0a4;--face:#ffdf63;--foot:#b8892b;--keytext:#32280b;background:linear-gradient(var(--glint) 0 9%,var(--face) 9% 82%,var(--foot) 82% 100%);border-color:var(--edge);color:var(--keytext);text-shadow:none}
+@media(max-width:350px){.solvedRow strong{font-size:13px}.solvedRow small{font-size:10px}.actions .control{min-height:44px;font-size:10px}.rankCrossCluePick{font-size:8px;padding:3px 4px;min-height:22px}.rankWordleKey{font-size:10px;min-height:25px}.miniActions .control{min-height:38px}}
+
+/* Wordle fits a six-column alphabetical arcade keyboard on every phone.
+   The transparent accessible input sits on the current guess row; letters
+   are shown in that row, so a separate field never wastes valuable space. */
+#miniOverlay:has(#wordle:not([hidden])){padding:5px;place-items:center}
+#miniOverlay:has(#wordle:not([hidden])) .dialog{width:min(100%,520px);max-height:calc(100dvh - 10px);padding:9px 10px;overflow:auto}
+#miniOverlay:has(#wordle:not([hidden])) .dialogHeader{margin:0 0 2px}
+#miniOverlay:has(#wordle:not([hidden])) #miniIntro{font-size:11px;line-height:1.3;margin:3px 0 5px}
+#wordle .rankWordleGrid{position:relative;--cell:clamp(26px,7.6vw,40px);--cell-gap:3px;display:grid;gap:var(--cell-gap);width:max-content;margin:4px auto 7px}
+#wordle .rankWordleRow{display:grid;grid-template-columns:repeat(5,var(--cell));gap:var(--cell-gap)}
+#wordle .rankWordleCell{width:var(--cell);height:var(--cell);font-size:clamp(12px,4.2vw,20px)}
+#wordle .rankWordleCell.activeGuess{border-color:#7eecf7;background:#182d64;box-shadow:inset 0 -2px #4a8eb0}
+.rankWordleInput{position:absolute;z-index:2;left:0;top:calc(var(--active-row,0) * (var(--cell) + var(--cell-gap)));width:100%;height:var(--cell);opacity:0;font-size:16px;cursor:text}
+#wordle .rankWordleGrid:focus-within .activeGuess{border-color:#fff0a8}
+#wordle .rankWordleKeyboard{display:grid;gap:3px;width:100%;margin:0 auto 4px}
+#wordle .rankWordleKeys{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;justify-content:stretch}
+#wordle .rankWordleKey,#wordle .rankWordleEnter{width:100%;max-width:none;min-width:0;min-height:44px;height:44px;padding:0 2px;font-size:clamp(12px,4vw,17px);line-height:1}
+#wordle .rankWordleDelete,#wordle .rankWordleEnter{grid-column:span 2;font-size:clamp(10px,3.15vw,14px)}
+#wordle .rankWordleDelete{--edge:#f3aefc;--glint:#d68bff;--face:#9b48cc;--foot:#55227e;--keytext:#fff3ff}
+#wordle .rankWordleEnter{min-height:44px;transform:none}
+#wordle+.miniActions:empty{display:none}
+#miniOverlay:has(#wordle:not([hidden])) #miniError{min-height:13px;margin:2px 0;font-size:10px}
+@media(max-width:350px),(max-height:600px){
+ #miniOverlay:has(#wordle:not([hidden])) .dialog{padding:6px 7px}
+ #miniOverlay:has(#wordle:not([hidden])) h2{font-size:19px}
+ #miniOverlay:has(#wordle:not([hidden])) .close{width:33px;height:33px;flex-basis:33px;font-size:18px}
+ #miniOverlay:has(#wordle:not([hidden])) #miniIntro{font-size:10px;line-height:1.2;margin:2px 0 4px}
+ #wordle .rankWordleGrid{--cell:26px;--cell-gap:2px;margin:3px auto 5px}
+ #wordle .rankWordleKeyboard{gap:2px;margin:0}
+ #wordle .rankWordleKeys{gap:3px}
+ #wordle .rankWordleKey,#wordle .rankWordleEnter{height:44px;min-height:44px;font-size:12px}
+}
+@media(min-height:680px){
+ #miniOverlay:has(#wordle:not([hidden])) .dialog{padding:12px 14px}
+ #wordle .rankWordleKey,#wordle .rankWordleEnter{height:50px;min-height:50px}
+ #wordle .rankWordleKeyboard{gap:4px}
+}
+
+/* Colour meanings sit with the guess area, not as technical prose. */
+.wordleLegend:not([hidden]){display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:5px auto 8px;max-width:100%;text-align:center}
+.wordleLegend span{display:flex;align-items:center;justify-content:center;gap:4px;min-width:0;font-size:11px;line-height:1.2;color:#edf4ff}
+.wordleLegend i{display:block;width:16px;height:16px;flex:0 0 16px;border:1px solid;box-shadow:inset 0 -2px #18203255}
+.wordleLegend .hit{background:#25bb61;border-color:#8cffab}
+.wordleLegend .present{background:#ffcc43;border-color:#fff09a}
+.wordleLegend .miss{background:#505873;border-color:#858da8}
+@media(max-width:350px),(max-height:600px){.wordleLegend:not([hidden]){gap:3px;margin:2px auto 4px}.wordleLegend span{font-size:9px;gap:3px}.wordleLegend i{width:13px;height:13px;flex-basis:13px}}
+#miniOverlay #miniIntro{text-align:center}

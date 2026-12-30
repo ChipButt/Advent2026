@@ -1314,3 +1314,22 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 #arcadeGameDialog[data-ea-game="santas-arrow-escape"][data-zone="machines"] :is(.arcade-game-head,.arcade-game-head *,.arcade-result-card,.arcade-result-card *,#arcadeControlsGuide,#arcadeControlsGuide *){font-family:"Elfington Pixel",ui-monospace,monospace!important;font-weight:400!important}
 #arcadeGameDialog[data-ea-game="santas-arrow-escape"][data-zone="machines"] .arcade-result-card .arcade-action{font-size:14px!important}
 #arcadeGameDialog[data-ea-game="santas-arrow-escape"][data-zone="machines"] .arcade-result-card p{font-size:12px!important}
+
+/* FourFold now uses the shared arcade machine frame and pixel receipts. */
+#arcadeGameDialog[data-ea-game=fourfold] :is(.arcade-game-head,.arcade-game-head *,.arcade-result-card,.arcade-result-card *,#arcadeControlsGuide,#arcadeControlsGuide *){font-family:"Elfington Pixel",ui-monospace,monospace!important;font-weight:400!important}
+@media(max-width:350px){#arcadeGameDialog[data-ea-game=fourfold] #arcadeGameMode{display:none!important}}
+/* Scoped FourFold bright arcade guides. Common cabinet chrome stays fixed. */
+.fourfold-guide{display:grid;justify-items:center;align-content:center;gap:8px;width:100%;min-height:0;text-align:center}
+.fourfold-guide img{width:88px;height:88px;image-rendering:pixelated}
+.fourfold-guide h3{color:#ffe365!important;margin:0!important}
+.fourfold-guide p{max-width:460px;text-align:center!important;color:#dbefff!important;margin:0!important}
+.fourfold-mini-group{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
+.fourfold-mini-group span{font-size:10px;color:#09361f;background:#4bdb81;border:1px solid #a1ffc3;padding:7px}
+@media(max-height:650px),(max-width:350px){.fourfold-guide{gap:5px}.fourfold-guide img{width:52px;height:52px}.fourfold-mini-group span{padding:4px}}
+/* FourFold's three sealed-tile challenges share one useful guide page. */
+.fourfold-mini-guide{display:grid;align-content:center;gap:7px;width:100%;max-width:510px;margin:auto;min-height:0}
+.fourfold-mini-row{display:grid;grid-template-columns:56px minmax(0,1fr);gap:10px;align-items:center;padding:7px;border:1px solid #4f7194;background:#1a3154;text-align:left}
+.fourfold-mini-row img{width:54px;height:54px;object-fit:contain;image-rendering:pixelated}
+#arcadeHub .fourfold-mini-row h3{margin:0 0 4px!important;color:#ffe365!important;font-size:11px!important;line-height:1.25!important}
+#arcadeHub .fourfold-mini-row p{margin:0!important;color:#e4efff!important;text-align:left!important;font-size:11px!important;line-height:1.35!important}
+@media(max-height:650px),(max-width:350px){.fourfold-mini-guide{gap:3px}.fourfold-mini-row{grid-template-columns:40px minmax(0,1fr);gap:6px;padding:3px}.fourfold-mini-row img{width:38px;height:38px}#arcadeHub .fourfold-mini-row h3{font-size:10px!important;margin:0 0 2px!important}#arcadeHub .fourfold-mini-row p{font-size:10px!important;line-height:1.25!important}}
