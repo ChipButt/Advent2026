@@ -2,7 +2,7 @@ import * as legacyRules from './engine.mjs';
 import * as paidRules from './engine-v3.mjs';
 let engine=paidRules;
 const canUndo=state=>engine===paidRules&&paidRules.syrupCanUndo(state);
-import {paintCanvas,animatedPour} from './glass-art.mjs?v=10-balanced-cork';
+import {paintCanvas,animatedPour} from './glass-art.mjs?v=11-smooth-return';
 const {createElfAudio}=(()=>{// Shared, optional, non-blocking Elflympics audio. All files are bundled locally.
 const base=new URL("../shared/audio/",location.href);
 const preference="elflympics-sound-muted";

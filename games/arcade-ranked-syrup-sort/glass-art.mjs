@@ -90,6 +90,9 @@ function animatedPour({scene,overlay,source,target,fromLayers,toLayers,moved,col
  overlay.hidden=false;const sceneBox=overlay.getBoundingClientRect(),s=source.getBoundingClientRect(),d=target.getBoundingClientRect();
  const w=s.width,h=s.height,sw=sceneBox.width,sh=sceneBox.height;
  const start={x:s.left-sceneBox.left,y:s.top-sceneBox.top},dest={x:d.left-sceneBox.left,y:d.top-sceneBox.top};
+ // Start from the actual selected bottle; settle onto the unselected shelf position.
+ const transform=getComputedStyle(source).transform,matrix=new DOMMatrixReadOnly(transform==="none"?undefined:transform);
+ const rest={x:start.x-matrix.e,y:start.y-matrix.f};
  // Pick the side with enough space for the tilted bottle, especially at edge columns.
  const targetX=dest.x+d.width*.5;
  const preferred=targetX-(start.x+w*.5)>=0?1:-1;
@@ -104,16 +107,20 @@ function animatedPour({scene,overlay,source,target,fromLayers,toLayers,moved,col
  overlay.width=Math.round(sw*dpi);overlay.height=Math.round(sh*dpi);
  const ctx=overlay.getContext("2d");
  overlay.hidden=false;source.classList.add("in-flight");
- const initial=performance.now(),duration=1150;let flowStarted=false,flowComplete=false;
+ const initial=performance.now(),duration=1150,returnStart=duration*.82,returnHalf=duration*.09,returnEnd=returnStart+returnHalf*3;let flowStarted=false,flowComplete=false;
  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
  if(reduce){source.classList.remove("in-flight");overlay.hidden=true;onFlow();setTimeout(onFinish,duration);return;}
  function tick(now){
-  const t=clamp((now-initial)/duration,0,1);
-  const approach=smoother(clamp(t/.25,0,1)),retreat=smoother(clamp((t-.82)/.18,0,1));
+  const elapsed=now-initial,t=clamp(elapsed/duration,0,1);
+  // Keep the first half of the return (clearing the mouth) at its existing speed.
+  // Ease the remaining travel over twice as long, with continuous midpoint velocity.
+  const afterHalf=clamp((elapsed-returnStart-returnHalf)/(returnHalf*2),0,1);
+  const returnProgress=elapsed<=returnStart+returnHalf?clamp((elapsed-returnStart)/(returnHalf*2),0,.5):.5+.5*(1-(1-afterHalf)**2);
+  const approach=smoother(clamp(t/.25,0,1)),retreat=smoother(returnProgress);
   const travel=approach*(1-retreat);
   const progress=clamp((t-.26)/.54,0,1),flow=smoother(progress);if(progress>0&&!flowStarted){flowStarted=true;onFlow();}
-  const moveX=start.x+(end.x-start.x)*travel;
-  const moveY=start.y+(end.y-start.y)*travel-Math.sin(Math.PI*travel)*7;
+  const moveX=start.x+(end.x-start.x)*approach+(rest.x-end.x)*retreat;
+  const moveY=start.y+(end.y-start.y)*approach+(rest.y-end.y)*retreat-Math.sin(Math.PI*travel)*7;
   const angle=finalAngle*travel;
   const sourceAmount=fromLayers.length-moved*flow;
   const receiving=toLayers.concat(Array(moved).fill(color));
@@ -147,7 +154,7 @@ function animatedPour({scene,overlay,source,target,fromLayers,toLayers,moved,col
   ctx.save();ctx.translate(pivot.x,pivot.y);ctx.rotate(angle);ctx.translate(-w*.5,-h*.5);
   paintArcadeGlass(ctx,w,h,fromLayers,{amount:sourceAmount,colors,labels,time:now,tilt:angle});
   ctx.restore();
-  if(t<1){requestAnimationFrame(tick);}
+  if(elapsed<returnEnd){requestAnimationFrame(tick);}
   else{source.classList.remove("in-flight");overlay.hidden=true;onFinish();}
  }
  requestAnimationFrame(tick);
