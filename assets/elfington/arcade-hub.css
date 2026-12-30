@@ -1394,3 +1394,49 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
  #arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-finish{padding:12px 8px;gap:10px}
  #arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-choices strong{font-size:11px!important;padding:8px 2px}
 }
+
+#arcadeGameDialog[data-ea-game="chimney-drop-in"] :is(.arcade-game-head,.arcade-game-head *,.arcade-result-card,.arcade-result-card *,#arcadeControlsGuide,#arcadeControlsGuide *){font-family:"Elfington Pixel",ui-monospace,monospace!important;font-weight:400!important}
+.tunnel-guide{display:grid;justify-items:center;align-content:center;gap:9px;width:100%;min-height:0}
+.tunnel-guide>.tunnel-guide-art{display:block;width:min(100%,180px);height:min(100px,16vh);object-fit:contain;image-rendering:pixelated}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .tunnel-guide h3{margin:0!important}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .tunnel-guide p{text-align:center!important;max-width:490px}
+.tunnel-guide-pickups{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;width:100%;text-align:center;font-family:"Elfington Pixel",monospace}
+.tunnel-guide-pickups>div{display:grid;justify-items:center;align-content:start;gap:5px;min-width:0}
+.tunnel-guide-pickups img{height:50px;width:52px;object-fit:contain;image-rendering:pixelated}
+.tunnel-guide-pickups strong{color:#f0d99d;font-size:12px;font-weight:400}.tunnel-guide-pickups small{font-size:10px;line-height:1.2}
+@media(max-height:650px),(max-width:350px){.tunnel-guide{gap:4px}.tunnel-guide>.tunnel-guide-art{height:55px}.tunnel-guide-pickups img{height:33px;width:38px}.tunnel-guide-pickups>div{gap:3px}.tunnel-guide-pickups strong{font-size:10px}.tunnel-guide-pickups small{font-size:9px}}
+@media(min-width:800px){.tunnel-guide>.tunnel-guide-art{height:140px;width:220px}.tunnel-guide-pickups img{height:85px;width:85px}.tunnel-guide-pickups strong{font-size:18px}.tunnel-guide-pickups small{font-size:14px}}
+
+.tunnel-guide-pickups.mine-hazards{grid-template-columns:repeat(4,minmax(0,1fr));gap:3px}
+@media(max-width:350px),(max-height:650px){.tunnel-guide-pickups.mine-hazards{gap:2px}.tunnel-guide-pickups.mine-hazards img{width:34px;height:33px}.tunnel-guide-pickups.mine-hazards small{font-size:9px}}
+
+/* Tunnel Drop pause card stays wholly on screen, including all three actions. */
+#arcadeGameDialog[data-ea-game="chimney-drop-in"] #arcadeControlsGuide article{width:min(100%,640px);min-width:0;max-width:100%}
+@media(max-width:500px),(max-height:600px){
+ #arcadeGameDialog[data-ea-game="chimney-drop-in"] #arcadeControlsGuide{padding:10px}
+ #arcadeGameDialog[data-ea-game="chimney-drop-in"] #arcadeControlsGuide article{padding:14px 10px;max-height:100%}
+ #arcadeGameDialog[data-ea-game="chimney-drop-in"] #arcadeControlsGuide h2{margin:8px 0 12px}
+ #arcadeGameDialog[data-ea-game="chimney-drop-in"] #arcadeControlsGuide h3{margin:10px 0 5px}
+ #arcadeGameDialog[data-ea-game="chimney-drop-in"] #arcadeControlsGuide p{font-size:13px;line-height:1.4;margin:5px 0}
+ #arcadeGameDialog[data-ea-game="chimney-drop-in"] #arcadeHelpStatus{min-height:0;margin:7px 0 0!important;font-size:11px!important}
+ #arcadeGameDialog[data-ea-game="chimney-drop-in"] .arcade-controls-guide-actions{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:10px}
+ #arcadeGameDialog[data-ea-game="chimney-drop-in"] #arcadeResumeGame{grid-column:1/-1}
+ #arcadeGameDialog[data-ea-game="chimney-drop-in"] .arcade-controls-guide-actions button{min-height:44px;padding:7px 8px;font-size:11px;width:100%}
+}
+
+/* One illustrated pickup/hazard key instead of two repeated guide pages. */
+.tunnel-guide-combined{gap:10px;align-content:center}
+.tunnel-guide-combined .mine-hazards strong{color:#f2a89c}
+@media(max-height:650px),(max-width:350px){
+ .tunnel-guide-combined{gap:5px}
+ .tunnel-guide-combined .tunnel-guide-pickups img{height:33px;width:38px}
+ .tunnel-guide-combined .tunnel-guide-pickups>div{gap:3px}
+}
+
+/* Friendlier item-key introduction with a clear break before avoidable hazards. */
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .tunnel-guide-combined .tunnel-guide-lead{margin:0 0 2px!important;line-height:1.3}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions .tunnel-guide-combined .tunnel-guide-avoid-heading{margin-top:9px!important}
+@media(max-height:650px),(max-width:350px){
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .tunnel-guide-combined .tunnel-guide-lead{font-size:10px!important;line-height:1.25;margin-bottom:1px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions .tunnel-guide-combined .tunnel-guide-avoid-heading{margin-top:5px!important}
+}

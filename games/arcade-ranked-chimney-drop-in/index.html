@@ -5,15 +5,15 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101923">
-<meta name="description" content="Tunnel Drop: steer an elf down an endless procedurally generated tunnel network, dodge bricks and burning embers, and collect cookies and milk.">
-<title>Tunnel Drop · Elflympics</title>
+<meta name="description" content="Tunnel Drop: steer a miner down an endless mine shaft, avoiding hot sparks, support beams and jagged metal. Collect shield crystals, boost batteries and gold ore.">
+<title>Tunnel Drop · Elfington Arcade</title>
 <link rel="stylesheet" href="../chimney-drop-in/style.css?v=elf21-v3">
-<script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-batch2.css?v=2"><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=unified2-press1"><script defer src="../shared/arcade-gesture-coach.js?v=unified2-audio1"></script><link rel="stylesheet" href="ranked-cabinet.css?v=1"><link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1"><script defer src="../shared/arcade-action-press.js?v=4-split-audio1"></script></head>
+<script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-batch2.css?v=2"><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=unified2-press1"><script defer src="../shared/arcade-gesture-coach.js?v=unified2-audio1"></script><link rel="stylesheet" href="ranked-cabinet.css?v=2"><link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1"><script defer src="../shared/arcade-action-press.js?v=4-split-audio1"></script></head>
 <body>
 <main class="arcade" aria-label="Tunnel Drop arcade game">
  <header class="headbar">
   <a class="square-link" href="#" aria-label="Exit to Arcade" hidden><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/home.png" alt=""></a>
-  <div class="brand"><span>ELFINGTON ARCADE</span><h1>TUNNEL <b>DROP-IN</b></h1></div>
+  <div class="brand"><span>ELFINGTON ARCADE</span><h1>TUNNEL <b>DROP</b></h1></div>
   
  </header>
  <div class="stats">
@@ -24,39 +24,38 @@
   <button id="pauseBtn" class="square-link" aria-label="Pause game" type="button">Ⅱ</button>
  </div>
  <section class="gameframe">
-  <canvas id="world" tabindex="0" width="360" height="560" aria-label="Elf falling through procedurally generated tunnels. Steer left or right to avoid embers, bricks and hostile decorations. Pick up cookies for a shield and milk for a boost."></canvas>
-  <div class="risk-legend" aria-label="Green plus means collect; red exclamation means avoid"><span class="risk-good"><b aria-hidden="true">+</b> COLLECT</span><span class="risk-bad"><b aria-hidden="true">!</b> AVOID</span></div>
+  <canvas id="world" tabindex="0" width="360" height="560" aria-label="Miner descending an underground shaft. Steer left or right to avoid sparks, jutting beams and metal hazards. Collect shield crystals, boost batteries and gold ore."></canvas>
   <div id="toast" class="toast" aria-live="polite"></div>
   <div id="overlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="overlayTitle">
    <div class="menu">
-    <span class="menu-eyebrow" id="menuEyebrow">THE MOST DANGEROUS DELIVERY ROUTE</span>
-    <div class="menu-santa" aria-hidden="true"><div class="menu-drop-lines"><i></i><i></i><i></i></div><div class="menu-presents"><img src="../shared/arcade-all-season/parcel-red.svg" alt=""><img src="../shared/arcade-all-season/parcel-green.svg" alt=""></div><canvas id="heroSanta" class="menu-santa-sprite" width="60" height="68" aria-hidden="true"></canvas></div>
+    <span class="menu-eyebrow" id="menuEyebrow">INTO THE DEEP</span>
+    <div class="menu-santa" aria-hidden="true"><div class="menu-drop-lines"><i></i><i></i><i></i></div><canvas id="heroSanta" class="menu-santa-sprite" width="60" height="68" aria-hidden="true"></canvas></div>
     <h2 id="overlayTitle">DOWN THE<br><em>TUNNEL!</em></h2>
-    <p id="menuText">One courier. Endless tunnels. Dodge red-hot embers, crumbling bricks and nasty tunnel hazards on your way down.</p>
+    <p id="menuText">One miner. Endless shafts. Dodge hot sparks, jutting beams and jagged metal.</p>
     <div id="helpGallery" class="help-gallery" hidden aria-label="Item guide"></div>
     <div id="helpPager" class="help-pager" hidden aria-live="polite"></div>
-    <div id="menuStats" class="menu-stats"><div><span>PERSONAL BEST</span><strong id="bestScore">0m</strong></div><div><span>COLLECT</span><strong>COOKIE · MILK</strong></div></div>
+    <div id="menuStats" class="menu-stats"><div><span>PERSONAL BEST</span><strong id="bestScore">0m</strong></div><div><span>COLLECT</span><strong>CRYSTAL · BATTERY · GOLD</strong></div></div>
     <button type="button" class="mainButton" id="primaryButton">START FALLING <span>➜</span></button>
     <button type="button" class="secondaryButton" id="secondaryButton">HOW TO PLAY</button>
     <button type="button" class="soundButton" id="soundButton" aria-pressed="true">♪ SOUND ON</button>
-    <a class="exitLink" href="../">← BACK TO GAMEBOX</a>
+    <a class="exitLink" href="../">← BACK TO ARCADE</a>
    </div>
   </div>
  </section>
  <div class="boost-panel" aria-label="Power-up timers">
-  <div class="power-item"><span class="power-icon shield-icon">✦</span><span class="power-caption">COOKIE SHIELD</span><div class="power-track"><i id="shieldFill"></i></div><strong id="shieldTime">—</strong></div>
-  <div class="power-item"><span class="power-icon boost-icon">↑</span><span class="power-caption">MILK BOOST</span><div class="power-track"><i id="boostFill"></i></div><strong id="boostTime">—</strong></div>
+  <div class="power-item"><span class="power-icon shield-icon">✦</span><span class="power-caption">SHIELD CRYSTAL</span><div class="power-track"><i id="shieldFill"></i></div><strong id="shieldTime">—</strong></div>
+  <div class="power-item"><span class="power-icon boost-icon">↑</span><span class="power-caption">BOOST BATTERY</span><div class="power-track"><i id="boostFill"></i></div><strong id="boostTime">—</strong></div>
  </div>
  <nav class="controls" aria-label="Steering controls">
-  <button id="moveLeft" type="button" class="steer" aria-label="Steer elf left"><span>◀</span><small>LEFT</small></button>
-  <div class="controls-mid"><span class="tip">HOLD TO STEER</span><b>OR DRAG ELF</b></div>
-  <button id="moveRight" type="button" class="steer" aria-label="Steer elf right"><span>▶</span><small>RIGHT</small></button>
+  <button id="moveLeft" type="button" class="steer" aria-label="Steer miner left"><span>◀</span><small>LEFT</small></button>
+  <div class="controls-mid"><span class="tip">HOLD TO STEER</span><b>OR DRAG MINER</b></div>
+  <button id="moveRight" type="button" class="steer" aria-label="Steer miner right"><span>▶</span><small>RIGHT</small></button>
  </nav>
  <p id="announce" class="sr-only" aria-live="polite"></p>
 </main>
 <script src="../chimney-drop-in/engine.js?v=elf21-v3"></script>
 <script src="engine-endurance.js?v=1"></script>
 <script src="../shared/arcade-replay-checkpoint.js?v=1"></script>
-<script src="game.js?v=arcade2&amp;audio=1&amp;globalAudio=1"></script>
+<script src="game.js?v=explorer-svg3&amp;audio=1&amp;globalAudio=1"></script>
 <div class="ea-native-key-legend" aria-label="Keyboard controls">← → / A D steer</div></body>
 </html>

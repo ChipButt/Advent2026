@@ -44,3 +44,11 @@ html[data-ea-game="chimney-drop-in"] body.elf-chimney-managed .arcade>.boost-pan
 html[data-ea-game="chimney-drop-in"] body.elf-chimney-managed:has(.overlay:not([hidden])) .boost-panel{display:none!important}
 @media(hover:none),(pointer:coarse){html[data-ea-game="chimney-drop-in"][data-ea-unified-controls=true] body.elf-chimney-managed .arcade>.boost-panel{top:auto;bottom:calc(var(--ea-touch-bottom,12px) + 6px);left:calc(var(--ea-touch-left,12px) + var(--ea-pad-size,100px) + 10px);right:8px;flex-direction:column;align-items:flex-end;gap:7px}}
 @media(orientation:landscape) and (pointer:coarse){html[data-ea-game="chimney-drop-in"][data-ea-unified-controls=true] body.elf-chimney-managed .arcade>.boost-panel{top:52px;bottom:auto;left:calc(100% + 12px);right:auto;width:var(--ea-pad-size,116px);align-items:flex-start}}
+/* Year-round arcade cabinet typography and deliberately authored pixel sprites. */
+html[data-ea-game="chimney-drop-in"] canvas{image-rendering:pixelated}
+html[data-ea-game="chimney-drop-in"] :is(.menu,.menu *,#toast,.risk-legend,.risk-legend *){font-family:"Elfington Pixel",monospace!important;font-weight:400!important}
+html[data-ea-game="chimney-drop-in"] .risk-legend span{font-size:10px!important}
+
+/* No floating danger signs: colour appears on the actual object silhouettes. */
+html[data-ea-game="chimney-drop-in"] .risk-legend,html[data-ea-game="chimney-drop-in"] .guide-marker{display:none!important}
+html[data-ea-game="chimney-drop-in"] .guide-card .guide-art{background:none!important;border:0!important;box-shadow:none!important}
