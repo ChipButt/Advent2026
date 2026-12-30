@@ -1,0 +1,50 @@
+import fs from 'node:fs';
+import {createSnowRun,MAP,CLEAR_EPS,RESCUE_RULES} from '../../games/arcade-ranked-snow-shoveller/engine-scrap-rescue.mjs';
+import {verifySnowDistrict,packSnow} from '../../supabase/functions/_shared/arcade-snow-campaign-replay.mjs';
+const {W,H,SUB,MW,MH,F}=MAP;
+const seed=Number(process.env.SEED??1),dirs=[[0,-1],[-1,0],[1,0],[0,1]],up=['','power','capacity','pouches','boots'];
+const run=createSnowRun(seed,{freed:h=>console.log('released',run.ticks,h.id),rescue:h=>console.log('equipped',run.ticks,h.id)});
+function tileKey(x,y){return Math.floor(y)*W+Math.floor(x);}
+function graph(tx,ty){const root=tileKey(tx,ty),prev=new Int32Array(W*H).fill(-1),q=[root];prev[root]=root;for(let i=0;i<q.length;i++){let k=q[i],x=k%W,y=Math.floor(k/W);for(const [dx,dy] of dirs){let xx=x+dx,yy=y+dy,j=yy*W+xx;if(!run.passable(xx,yy)||prev[j]>=0)continue;prev[j]=k;q.push(j)}}return prev;}
+const dockGraph=graph(F.x,F.y);
+function plan(i){let x=Math.floor(i.x),y=Math.floor(i.y),k=tileKey(x,y),set=new Set();for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)set.add(tileKey(x+dx,y+dy));while(dockGraph[k]!==k&&dockGraph[k]>=0){set.add(k);k=dockGraph[k];}set.add(k);return set;}
+let currentRescue=null,priority=null,goal=null,lastTile=-1,stuck=0,prevD=Infinity,lastMass=Infinity;
+function norm(dx,dy,s=127){let n=Math.hypot(dx,dy);if(n<1e-7)return [0,0];return [Math.round(dx/n*s),Math.round(dy/n*s)];}
+function segment(p,x,y){let n=Math.ceil(Math.hypot(x-p.x,y-p.y)*5);for(let i=1;i<=n;i++)if(!run.passable(Math.floor(p.x+(x-p.x)*i/n),Math.floor(p.y+(y-p.y)*i/n)))return false;return true;}
+function toward(p,x,y){if(!segment(p,x,y)){let g=graph(x,y),k=tileKey(p.x,p.y),n=g[k];if(n>=0&&n!==k){x=n%W+.5;y=Math.floor(n/W)+.5;}}const d=Math.hypot(x-p.x,y-p.y);return norm(x-p.x,y-p.y,Math.min(127,Math.max(15,Math.round(d*127*20/3.55))));}
+function pickTile(p,keys,eps){let best=-1,bv=Infinity;for(let k of keys){if(run.state.snow[k]<=eps)continue;let x=k%W+.5,y=Math.floor(k/W)+.5,v=Math.hypot(x-p.x,y-p.y);if(v<bv){bv=v;best=k;}}return best;}
+function pointForTile(k,p){const x=k%W,y=Math.floor(k/W);let best=null,score=Infinity;for(let yy=y*SUB;yy<(y+1)*SUB;yy++)for(let xx=x*SUB;xx<(x+1)*SUB;xx++){const v=run.field[yy*MW+xx];if(v<=1e-8)continue;const a=(xx+.5)/SUB,b=(yy+.5)/SUB,d=Math.hypot(a-p.x,b-p.y)-Math.min(.3,v*10);if(d<score){score=d;best={x:a,y:b,i:yy*MW+xx};}}return best;}
+function stand(p,t){let best=null,d=Infinity;for(let j=0;j<24;j++){const ang=j*Math.PI/12,x=t.x-Math.cos(ang)*.82,y=t.y-Math.sin(ang)*.82;if(x<1.3||y<1.3||x>W-1.3||y>H-1.3||!run.passable(Math.floor(x),Math.floor(y)))continue;let s=Math.hypot(x-p.x,y-p.y)+(segment(p,x,y)?0:3);if(s<d){d=s;best={x,y}}}return best;}
+let previousDistrict=0,packed='',districts=[],prior=null;const all=Array.from({length:W*H},(_,k)=>k);let returnMode=false;
+for(let total=0;total<220000&&!run.stageDone;total++){
+ const p=run.state.player;
+ let u=0;const order=run.helpers.length?[2,1,4,3]:[1,2];
+ for(const j of order){let z=MAP.UPGRADE[j-1];const max=j===1?5:j===2?6:j===3?5:6;if(run.state.up[z.id]<max&&run.state.coins>=run.cost(z)){run.upgrade(z.id);u=j;break;}}
+ if(p.bag>=run.cap()-.1)returnMode=true;
+ if(returnMode&&p.bag<.01){returnMode=false;goal=null;}
+ let dx=0,dy=0;
+ if(returnMode){[dx,dy]=toward(p,F.x,F.y);goal=null;}
+ else {
+  if(!currentRescue||!run.state.ice.some(i=>i.id===currentRescue.id)){
+   currentRescue=[...run.state.ice].sort((a,b)=>Math.hypot(a.x-F.x,a.y-F.y)-Math.hypot(b.x-F.x,b.y-F.y))[0]??null;priority=currentRescue?plan(currentRescue):null;goal=null;
+  }
+  if(goal&&run.field[goal.i]<=1e-8)goal=null;
+  if(!goal){
+   let k=priority?pickTile(p,priority,CLEAR_EPS):-1;
+   if(k<0)k=pickTile(p,all,1e-5);
+   if(k>=0){let t=pointForTile(k,p);if(t){let st=stand(p,t);if(st)goal={...t,st,k};}}
+  }
+  if(goal){
+   let d=Math.hypot(p.x-goal.st.x,p.y-goal.st.y),mass=run.field[goal.i];
+   if(d>.075)[dx,dy]=toward(p,goal.st.x,goal.st.y);else [dx,dy]=norm(goal.x-p.x,goal.y-p.y,15);
+   if(Math.abs(d-prevD)<1e-6&&Math.abs(mass-lastMass)<1e-9)stuck++;else stuck=0;
+   prevD=d;lastMass=mass;
+   if(stuck>40){goal=null;stuck=0;[dx,dy]=norm(F.x-p.x,F.y-p.y,80);}
+  }else if(p.bag>.01){returnMode=true;[dx,dy]=toward(p,F.x,F.y);}
+ }
+ packed+=packSnow(dx,dy,u);run.step(dx,dy);
+ const now=run.result();
+ if(total%5000===0)console.log('tick',total,'yard',run.state.level,'remaining',run.remaining().toFixed(3),'help',run.helpers.length,'trav',run.travelers.length,'coins',run.state.coins,'target',currentRescue?.id);
+ if(now.districts!==previousDistrict){const trace={district:previousDistrict,ticks:packed.length/4,controls:packed};const v=verifySnowDistrict(seed,prior,trace,trace.ticks*50,RESCUE_RULES);districts.push({trace,result:v});prior=v.state;console.log('YARD',now.districts,'ticks',trace.ticks,'raw',v.score,'helpers',run.helpers.length);previousDistrict=now.districts;packed='';goal=null;currentRescue=null;priority=null;returnMode=false;if(seed===1)fs.writeFileSync('tests/arcade/scrap-rescue-golden.json',JSON.stringify({seed,districts}));}
+}
+console.log('FINAL',run.result(),run.ticks);if(!run.stageDone)process.exitCode=1;

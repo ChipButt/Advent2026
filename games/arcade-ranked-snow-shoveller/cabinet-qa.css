@@ -15,3 +15,65 @@ html[data-ea-season-batch] body.race-mode .raceHud b{font:400 13px/1.15 CabinetP
 html[data-ea-season-batch] body.race-mode .levelBar span{font:400 9px/1.15 CabinetPixel,monospace!important;color:#173b47!important;text-shadow:none!important;background:#eff6f2e8;border-radius:4px;padding:3px 4px}
 html[data-ea-season-batch] body.race-mode .bagLine{font:400 9px/1.15 CabinetPixel,monospace!important;color:#173b47!important;text-shadow:none!important;background:#eff6f2e8;border-radius:4px;padding:3px 4px}
 html[data-ea-season-batch] body.race-mode .bagLine b{color:#173b47!important;text-shadow:none!important}
+
+/* Actual current ten-district cabinet: fixed pixel readout, no text obscures snow. */
+html[data-ea-parent-cabinet=true] body.campaign-mode .top{display:none!important}
+html[data-ea-season-batch] body.campaign-mode .app{background:#19372d!important;gap:4px!important;padding:3px 5px!important}
+html[data-ea-season-batch] body.campaign-mode #world{image-rendering:pixelated!important}
+html[data-ea-season-batch] body.campaign-mode .stage{border:2px solid #9ab76e!important;border-radius:0!important;box-shadow:none!important;background:#80a253!important}
+html[data-ea-season-batch] body.campaign-mode .stats{display:grid!important;grid-template-columns:1fr 1fr 1fr 1.2fr!important;gap:3px!important;flex:0 0 45px!important;padding:2px 0!important}
+html[data-ea-season-batch] body.campaign-mode .stats .stat{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px!important;background:none!important;border:0!important;box-shadow:none!important;padding:0!important}
+html[data-ea-season-batch] body.campaign-mode .stats .stat[hidden]{display:none!important}
+html[data-ea-season-batch] body.campaign-mode .stats .stat span{font:400 9px/1 CabinetPixel,monospace!important;letter-spacing:0!important;color:#e0e9b1!important;margin:0!important}
+html[data-ea-season-batch] body.campaign-mode .stats .stat :is(strong,b){font:400 clamp(16px,4.4vw,23px)/1.1 CabinetPixel,monospace!important;letter-spacing:0!important;color:#f7e5b0!important;text-shadow:1px 1px #183a45!important;white-space:nowrap}
+html[data-ea-season-batch] body.campaign-mode .stats .stat .coin{color:#ffd274!important}
+html[data-ea-season-batch] body.campaign-mode .raceHud,html[data-ea-season-batch] body.campaign-mode .topScrim{display:none!important}
+html[data-ea-season-batch] body.campaign-mode .meterRack{display:grid!important;grid-template-columns:1fr 1fr;gap:9px;flex:0 0 32px;text-align:center}
+html[data-ea-season-batch] body.campaign-mode .meterRack :is(.levelBar,.bagBox){position:static!important;display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:2px!important;height:auto!important;width:100%!important;left:auto!important;right:auto!important;top:auto!important;bottom:auto!important;padding:0 2px!important;border:0!important;color:#f0e2be!important;background:none!important;text-shadow:none!important;font:400 9px/1.15 CabinetPixel,monospace!important}
+html[data-ea-season-batch] body.campaign-mode .meterRack .levelBar{display:grid!important;grid-template-columns:1fr auto;grid-template-rows:13px 7px}
+html[data-ea-season-batch] body.campaign-mode .meterRack .levelBar #percent{grid-row:1;grid-column:2}
+html[data-ea-season-batch] body.campaign-mode .meterRack .levelBar .track{grid-row:2;grid-column:1/-1;min-height:7px}
+html[data-ea-season-batch] body.campaign-mode .meterRack .bagLine{min-width:0;display:flex;justify-content:space-between;gap:2px;background:none!important;padding:0!important}
+html[data-ea-season-batch] body.campaign-mode .meterRack :is(span,b){background:none!important;padding:0!important;letter-spacing:0!important;white-space:nowrap;color:#e2f1dd!important;font:400 9px/1.15 CabinetPixel,monospace!important;text-shadow:none!important}
+html[data-ea-season-batch] body.campaign-mode .meterRack .bagTrack{margin:2px 0 0!important;height:7px!important}
+html[data-ea-season-batch] body.campaign-mode .meterRack :is(.track,.bagTrack){border:1px solid #8baaaa!important;border-radius:0!important;background:#1b3c47!important;box-shadow:none!important}
+html[data-ea-season-batch] body.campaign-mode .meterRack :is(.track,.bagTrack) i{border-radius:0!important;background:#a8dbe5!important}
+html[data-ea-season-batch] body.campaign-mode .meterRack .bagBox.full .bagTrack i{background:#ffd17c!important}
+html[data-ea-season-batch] body.campaign-mode .bottom .upgrade{border-radius:3px!important;border:2px solid #d2b675!important;border-bottom:4px solid #84633b!important;background:linear-gradient(#e5cf91,#bc9258)!important;box-shadow:inset 0 1px #fae2a6!important;color:#263b44!important;animation:none!important}
+html[data-ea-season-batch] body.campaign-mode .bottom .upgrade:disabled{border-color:#7d9291!important;border-bottom-color:#334652!important;background:#41543a!important;opacity:1!important}
+html[data-ea-season-batch] body.campaign-mode .bottom .upgrade :is(.itemName,.itemLevel,.price){font:400 10px/1.1 CabinetPixel,monospace!important;letter-spacing:0!important;color:#2b3a3d!important;text-shadow:none!important}
+html[data-ea-season-batch] body.campaign-mode .bottom .upgrade:disabled :is(.itemName,.itemLevel,.price){color:#d9e2d3!important}
+html[data-ea-season-batch] body.campaign-mode .bottom .upgrade .price{font-size:13px!important;color:#604622!important}
+html[data-ea-season-batch] body.campaign-mode .bottom .upgrade:disabled .price{color:#e7cc8b!important}
+html[data-ea-season-batch] body.campaign-mode :is(.panel,.panel *,.toast,.furnaceTag){font-family:CabinetPixel,monospace!important;font-weight:400!important}
+@media(max-width:350px){html[data-ea-season-batch] body.campaign-mode .stats .stat :is(strong,b){font-size:14px!important}html[data-ea-season-batch] body.campaign-mode .meterRack :is(span,b){font-size:8px!important}html[data-ea-season-batch] body.campaign-mode .bottom .upgrade :is(.itemName,.itemLevel){font-size:9px!important}}
+html[data-ea-season-batch] body.campaign-mode.race-mode .stats .stat:first-child,html[data-ea-season-batch] body.campaign-mode.race-mode .stats .stat:last-child{display:flex!important}
+
+/* Salvage cabinet: matte steel, warm metal fittings and a focused live score. */
+html[data-ea-season-batch] body.campaign-mode .app{background:#24353b!important}
+html[data-ea-season-batch] body.campaign-mode .stage{border-color:#8b9390!important;background:#79847e!important}
+html[data-ea-season-batch] body.campaign-mode .stats .stat span{color:#d7e1d8!important}
+html[data-ea-season-batch] body.campaign-mode .stats .cabinetScore{background:#18292f!important;border:1px solid #9f9f82!important;border-bottom:3px solid #b88e4e!important;border-radius:2px!important;box-shadow:inset 0 0 0 2px #32474d!important}
+html[data-ea-season-batch] body.campaign-mode .stats .cabinetScore b{color:#ffe0a0!important;text-shadow:2px 2px #1b2b2f!important}
+html[data-ea-season-batch] body.campaign-mode .bottom .upgrade{background:linear-gradient(#dfbf7b,#a77c3b)!important;border-color:#d7c18b!important;box-shadow:inset 0 2px 0 #f8e5b5,inset 0 -4px 0 #76562c!important}
+html[data-ea-season-batch] body.campaign-mode .bottom .upgrade:disabled{background:linear-gradient(#445a60,#33484f)!important;border-color:#788e91!important;box-shadow:inset 0 2px 0 #698086,inset 0 -3px 0 #24383e!important}
+html[data-ea-season-batch] body.campaign-mode .bottom .upgrade .itemName{font-size:11px!important}
+html[data-ea-season-batch] body.campaign-mode .bottom .upgrade:disabled :is(.itemName,.itemLevel){color:#e5eee8!important}
+html[data-ea-season-batch] body.campaign-mode .toast{background:#263c42ed!important;border-color:#d8c58c!important;border-radius:2px!important;border-bottom:4px solid #78613c!important}
+@media(max-width:350px){html[data-ea-season-batch] body.campaign-mode .bottom .upgrade .itemName{font-size:9px!important}}
+
+/* Dust Patrol industrial cabinet: graphite steel and brass equipment. */
+html[data-ea-season-batch] body.campaign-mode .app{background:#293c48!important}
+html[data-ea-season-batch] body.campaign-mode .stage{border-color:#8da9b5!important;background:#425865!important}
+html[data-ea-season-batch] body.campaign-mode .stats .stat span{color:#e7e5cd!important}
+html[data-ea-season-batch] body.campaign-mode .stats .cabinetScore{background:#1b2d38!important;border-color:#c3a66e!important;border-bottom-color:#b58b4d!important;box-shadow:inset 0 0 0 2px #496070!important}
+html[data-ea-season-batch] body.campaign-mode .bottom .upgrade:disabled{background:linear-gradient(#57707e,#374e61)!important;border-color:#9ca99a!important;box-shadow:inset 0 2px 0 #9bb0ba,inset 0 -3px 0 #283b4a!important}
+html[data-ea-season-batch] body.campaign-mode .toast{background:#32495bed!important;border-color:#e1c89b!important;color:#fff3d4!important}
+
+/* Beach Cleaners' spendable coins, distinct from banked arcade tickets. An
+   identical gold coin appears at the wallet, on every price and on coin gains. */
+body.beach-mode{--beach-coin-icon:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20'%3E%3Ccircle cx='10' cy='10.5' r='8.25' fill='%238b5625' stroke='%234b351f' stroke-width='1.2'/%3E%3Ccircle cx='10' cy='9.5' r='7.6' fill='%23f0b64b' stroke='%23f9dd8b' stroke-width='1.25'/%3E%3Ccircle cx='10' cy='9.5' r='5.65' fill='%23d69b37' stroke='%23a36b29' stroke-width='.9'/%3E%3Cpath d='M7.4 8.1h5.2M8.1 10.8h3.8' stroke='%23fff0b5' stroke-width='1.25' stroke-linecap='round'/%3E%3C/svg%3E");}
+html[data-ea-season-batch] body.beach-mode :is(#coins,.beach-coin-price,.toast.coin-earning)::before{content:"";display:inline-block;flex:none;width:14px;height:14px;vertical-align:-2px;margin-right:3px;background:var(--beach-coin-icon) center/contain no-repeat;image-rendering:auto}
+html[data-ea-season-batch] body.beach-mode #coins{white-space:nowrap}
+html[data-ea-season-batch] body.beach-mode .toast.coin-earning::before{margin-right:4px}
+@media(max-width:350px){html[data-ea-season-batch] body.beach-mode :is(#coins,.beach-coin-price)::before{width:11px;height:11px;margin-right:2px;vertical-align:-1px}}

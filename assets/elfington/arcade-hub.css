@@ -1348,3 +1348,49 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 #arcadeHub .jigsaw-setup-heading{grid-template-columns:minmax(80px,1fr) minmax(0,1.5fr) minmax(80px,1fr)}
 #arcadeHub .jigsaw-setup-heading>.jigsaw-high-scores{justify-self:end;width:80px!important;font:750 12px/1.1 Fredoka,system-ui,sans-serif!important;white-space:nowrap}
 #arcadeHub .jigsaw-setup-heading>button:first-child{justify-self:start}
+/* Snow Vacuum uses local arcade bitmap lettering through header and receipt. */
+#arcadeGameDialog[data-ea-game=snow-shoveller] :is(.arcade-game-head,.arcade-game-head *,.arcade-result-card,.arcade-result-card *,#arcadeControlsGuide,#arcadeControlsGuide *){font-family:"Elfington Pixel",ui-monospace,monospace!important;font-weight:400!important}
+@media(max-width:500px){#arcadeGameDialog[data-ea-game=snow-shoveller] .arcade-game-head>div:first-child strong{font-size:clamp(10px,2.9vw,13px)!important;line-height:1.35!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;letter-spacing:0!important}}
+/* Beach Cleaners only: pictorial loop, purpose-built equipment guide and level choice. */
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-page{display:grid;gap:9px;width:100%;min-height:0;align-content:center;text-align:left;color:#edf2d9!important}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-page h3{margin:0 0 3px!important;font-size:clamp(15px,4.7vw,20px)!important;line-height:1.12!important;color:#f1d79a!important}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-row{display:grid;grid-template-columns:56px minmax(0,1fr);align-items:center;gap:10px;min-height:0;padding:5px 7px;border:1px solid #71948a80;border-radius:5px;background:#193b3c80;box-shadow:inset 0 1px #d2e0b717;text-align:left}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-row>img{width:56px;height:56px;object-fit:contain;image-rendering:auto;filter:drop-shadow(0 2px 1px #071f29)}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-core-icon.arcade-start-icon{width:56px!important;height:56px!important;padding:0!important;border:1px solid #b2c68c88!important;border-radius:4px!important;background:none!important;box-shadow:none!important;clip-path:none!important;overflow:hidden!important}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-core-icon img{width:100%!important;height:100%!important;object-fit:cover!important;image-rendering:auto!important}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-row strong{display:block;font:400 14px/1.12 "Elfington Pixel",monospace!important;color:#ffdf95!important;margin-bottom:5px}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-page .beach-guide-row p{font:400 13px/1.21 "Elfington Pixel",monospace!important;margin:0!important;color:#f1f3dc!important}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-control{font:400 11px/1.2 "Elfington Pixel",monospace!important;color:#d8e5b5;text-align:center;white-space:normal}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-control span{color:#ead09a}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-coin{font:400 13px/1.15 "Elfington Pixel",monospace!important;color:#f1d79a;text-align:center;display:flex;align-items:center;justify-content:center;gap:6px}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-coin img{width:19px;height:19px;object-fit:contain}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-upgrades-guide{gap:6px}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-upgrades-guide .beach-guide-row{grid-template-columns:46px minmax(0,1fr);min-height:0;padding:4px 8px;gap:10px}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-upgrades-guide .beach-guide-row>img{width:46px;height:46px}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-upgrades-guide .beach-guide-row strong{margin-bottom:3px!important}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-complete-guide{text-align:center!important;gap:12px}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-complete-guide p{text-align:center!important;font:400 14px/1.3 "Elfington Pixel",monospace!important}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-finish{background:#142c47;border:1px solid #e7c773;box-shadow:inset 0 0 0 2px #38516b,0 3px 0 #14212a;padding:18px 10px;display:grid;gap:15px}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-finish-title{font:400 14px/1.15 "Elfington Pixel",monospace!important;color:#ffe198;text-align:center}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-choices{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-choices>div{display:grid;gap:6px;text-align:center;font:400 12px/1.2 "Elfington Pixel",monospace!important;color:#f4edcc}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-choices strong{display:block;background:#d9b866;color:#1b3134;padding:10px 3px;border:1px solid #f5d891;box-shadow:0 2px 0 #80683b;text-align:center;font:400 12px/1.2 "Elfington Pixel",monospace!important}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-choices small{font:400 11px/1.2 "Elfington Pixel",monospace!important;color:#eef0d6}
+@media(max-height:650px),(max-width:350px){
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-page{gap:4px}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-page h3{font-size:14px!important;margin:0!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-row{grid-template-columns:36px minmax(0,1fr);gap:6px;padding:3px 5px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-row>img,#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-core-icon.arcade-start-icon{width:36px!important;height:36px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-row strong{font-size:11px!important;line-height:1.05!important;margin-bottom:2px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-page .beach-guide-row p{font-size:11px!important;line-height:1.1!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-control{font-size:10px!important;line-height:1.12!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-coin{font-size:11px!important;gap:4px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-coin img{width:14px;height:14px}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-upgrades-guide{gap:3px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-upgrades-guide .beach-guide-row{grid-template-columns:32px 1fr;gap:6px;padding:2px 5px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-upgrades-guide .beach-guide-row>img{width:32px!important;height:32px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-complete-guide{gap:8px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-complete-guide p{font-size:12px!important}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-finish{padding:12px 8px;gap:10px}
+ #arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="snow-shoveller"] .beach-guide-choices strong{font-size:11px!important;padding:8px 2px}
+}

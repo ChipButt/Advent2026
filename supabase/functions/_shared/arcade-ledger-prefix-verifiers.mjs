@@ -1,3 +1,4 @@
+import {createVersionedSnowRun} from './arcade-snow-campaign-replay.mjs';
 // Pure verifier for an explicitly requested cash-out of the CURRENT
 // incomplete ledger unit. The caller must obtain seed, prior ledger and
 // active elapsed time from the authenticated, server-owned attempt and
@@ -32,10 +33,10 @@ export function verifyKnockdownRoundPrefix(seed,index,trace,elapsed){
  return {version:KNOCKDOWN,ticks:tick,score,objective,terminal:s.finished?(objective===s.cans.length?'cleared':'out-of-shots'):'cashout',eligible:objective>=3&&score>=300};
 }
 const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',upgrades=[null,'power','capacity','pouches','boots'];
-export function verifySnowDistrictPrefix(seed,prior,trace,elapsed){
+export function verifySnowDistrictPrefix(seed,prior,trace,elapsed,rules=null){
  const district=prior?.districts??0,banked=prior?.banked??0;
  if(!int(seed,0,0xffffffff)||!int(district,0,DISTRICTS-1)||!int(banked,0,500000)||!shape(trace,'controls,district,ticks')||trace.district!==district||!int(trace.ticks,0,MAX_TICKS)||typeof trace.controls!=='string'||trace.controls.length!==trace.ticks*4||!elapsedOk(trace.ticks,SNOW_HZ,elapsed,250))throw Error('Invalid Snow district cash-out proof');
- const {ticks,controls}=trace,run=createSnowRun(seed,{},prior),reward=rewardActivity(ticks,SNOW_HZ);
+ const {ticks,controls}=trace,run=createVersionedSnowRun(seed,{},prior,rules),reward=rewardActivity(ticks,SNOW_HZ);
  for(let t=0;t<ticks;t++){
   if(run.result().districts!==district)throw Error('Snow proof continued after district clear');
   let n=0;for(let j=0;j<4;j++){const v=alphabet.indexOf(controls[t*4+j]);if(v<0)throw Error('Invalid movement encoding');n=n*64+v;}

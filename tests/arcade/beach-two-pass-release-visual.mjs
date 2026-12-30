@@ -1,0 +1,7 @@
+import assert from 'node:assert/strict';import fs from 'node:fs';
+import {createSnowRun,MAP} from '../../games/arcade-ranked-snow-shoveller/engine-beach-two-pass.mjs';
+import {sealRoute,routeIsClear,releasePose} from '../../games/arcade-ranked-snow-shoveller/beach-seal-release.mjs';
+const golden=JSON.parse(fs.readFileSync('tests/arcade/beach-two-pass-golden.json'));const A='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',U=['','power','capacity','pouches','boots'];let r,release=[];
+r=createSnowRun(golden.seed,{rescue(h){assert.ok(r.state.saved.includes(h.id));const points=sealRoute(MAP.F,h);assert.ok(routeIsClear(points,r.tileClear),h.id+' actual route');const rec={points,launch:r.ticks};let prev=null,swam=false;for(let t=r.ticks;t<r.ticks+400;t++){const p=releasePose(h.id,t,MAP.F,rec);if(prev)assert.ok(Math.hypot(p.x-prev.x,p.y-prev.y)<=.17,p.state);if(p.y>=3)assert.ok(r.tileClear(Math.floor(p.x),Math.floor(p.y)));if(p.state==='swim'){assert.ok(p.y<3&&p.y>0);swam=true}prev=p;}assert.ok(swam);release.push({id:h.id,tick:r.ticks,points});}});
+const trace=golden.districts[0].trace;for(let t=0;t<trace.ticks;t++){let n=0;for(let j=0;j<4;j++)n=n*64+A.indexOf(trace.controls[t*4+j]);if(n&7)assert.ok(r.upgrade(U[n&7]));r.step((n>>>11)-127,((n>>>3)&255)-127)}
+assert.equal(release.length,5);console.log(JSON.stringify(release,null,2));console.log('PASS all five actual rescued seals traverse real clear land without teleport and remain in water.');

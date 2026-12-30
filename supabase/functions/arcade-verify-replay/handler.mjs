@@ -94,7 +94,7 @@ export function createReplayHandler({fetchImpl=fetch,env}){
    return reply(200,result.data);
   }
   if(cashout&&[SNOW_CAMPAIGN,KNOCKDOWN_ENDURANCE].includes(prepared.challenge.version)){
-   let v;try{v=prepared.challenge.version===SNOW_CAMPAIGN?verifySnowDistrictPrefix(prepared.challenge.seed,prepared.state,body.trace,prepared.elapsed_ms):verifyKnockdownRoundPrefix(prepared.challenge.seed,prepared.state?.next_round??0,body.trace,prepared.elapsed_ms)}catch(e){return reply(422,{error:e.message})}
+   let v;try{v=prepared.challenge.version===SNOW_CAMPAIGN?verifySnowDistrictPrefix(prepared.challenge.seed,prepared.state,body.trace,prepared.elapsed_ms,prepared.challenge.rescue_rules??null):verifyKnockdownRoundPrefix(prepared.challenge.seed,prepared.state?.next_round??0,body.trace,prepared.elapsed_ms)}catch(e){return reply(422,{error:e.message})}
    let q;try{q=await rpc('elf_arcade_commit_cashout',{p_attempt_id:prepared.attempt_id,p_actor:prepared.actor_id,p_session:prepared.session_id,p_trace:{...body.trace,objective:v.objective,terminal:'cashout',reward_ticks:v.rewardTicks??v.ticks,eligible:v.eligible},p_score:v.score,p_ticks:v.ticks,p_eligible:v.eligible},service,'Bearer '+service)}catch{return reply(503,{error:'Cash-out not confirmed'})}if(!q.ok)return reply(409,{error:'Cash-out not confirmed'});return reply(200,q.data);
   }
   if(prepared.challenge.version===SNOW_CAMPAIGN){
@@ -102,7 +102,7 @@ export function createReplayHandler({fetchImpl=fetch,env}){
    if(c.rules!=='district-ledger-v2'||c.max_district_ticks!==SNOW_DISTRICT_MAX||c.tick_hz!==20||c.max_bytes!==1048576)return reply(409,{error:'Verifier version mismatch'});
    const t=body.trace,next=prepared.state?.districts??0;
    if(!t||typeof t!=='object'||Array.isArray(t)||Object.keys(t).sort().join(',')!=='controls,district,ticks'||!Number.isSafeInteger(t.district)||t.district<0||t.district>9||!Number.isSafeInteger(t.ticks)||t.ticks<1||t.ticks>SNOW_DISTRICT_MAX||typeof t.controls!=='string'||t.controls.length!==t.ticks*4)return reply(422,{error:'Invalid district proof'});
-   let r=null;if(t.district>=next){if(prepared.status!=='active'||t.district!==next)return reply(409,{error:'District submitted out of sequence'});try{r=verifySnowDistrict(c.seed,prepared.state,t,prepared.elapsed_ms)}catch(err){return reply(422,{error:err instanceof Error?err.message:'Invalid district proof'})}}
+   let r=null;if(t.district>=next){if(prepared.status!=='active'||t.district!==next)return reply(409,{error:'District submitted out of sequence'});try{r=verifySnowDistrict(c.seed,prepared.state,t,prepared.elapsed_ms,c.rescue_rules??null)}catch(err){return reply(422,{error:err instanceof Error?err.message:'Invalid district proof'})}}
    let result;try{result=await rpc('elf_arcade_commit_snow_district',{p_attempt_id:prepared.attempt_id,p_actor:prepared.actor_id,p_session:prepared.session_id,p_trace:t,p_state:r?.state??null,p_score:r?.score??null,p_ticks:r?.ticks??null,p_objective:r?.objective??null,p_reward_ticks:r?.rewardTicks??null,p_terminal:r?.terminal??null,p_epoch:prepared.epoch??null},service,'Bearer '+service)}catch{return reply(503,{error:'District not confirmed. Retry the same proof.'})}
    if(!result.ok)return reply(result.status===401||result.status===403?403:409,{error:'District not confirmed. Retry the same proof.'});
    return reply(200,result.data);

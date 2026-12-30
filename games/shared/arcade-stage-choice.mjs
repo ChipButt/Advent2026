@@ -3,7 +3,7 @@
 export function createStageChoice({onContinue,onCashout}) {
  const node=document.createElement('section');node.id='arcadeStageChoice';node.hidden=true;
  node.setAttribute('role','dialog');node.setAttribute('aria-modal','true');node.setAttribute('aria-labelledby','stageChoiceTitle');
- node.innerHTML='<div class="stage-choice-card"><h2 id="stageChoiceTitle">STAGE COMPLETE!</h2><strong id="stageChoiceAward">+0 POINTS</strong><div class="stage-choice-totals"><div><small>RUN SCORE</small><strong id="stageChoiceScore">0</strong></div><div><small>TICKETS IF CASHED OUT</small><strong id="stageChoiceTickets">0</strong></div></div><div class="stage-choice-actions"><button type="button" id="stageChoiceContinue">CONTINUE</button><button type="button" id="stageChoiceCashout">CASH OUT</button></div><p role="status" aria-live="polite" id="stageChoiceStatus"></p></div>';
+ node.innerHTML='<div class="stage-choice-card"><h2 id="stageChoiceTitle">STAGE COMPLETE!</h2><strong id="stageChoiceAward">+0 POINTS</strong><div class="stage-choice-totals"><div><small>RUN SCORE</small><strong id="stageChoiceScore">0</strong></div><div><small id="stageChoiceCurrency">TICKETS IF CASHED OUT</small><strong id="stageChoiceTickets">0</strong></div></div><div class="stage-choice-actions"><button type="button" id="stageChoiceContinue">CONTINUE</button><button type="button" id="stageChoiceCashout">CASH OUT</button></div><p role="status" aria-live="polite" id="stageChoiceStatus"></p></div>';
  const css=document.createElement('style');css.textContent=`
  @font-face{font-family:StageChoicePixel;src:url("../../assets/elfington/arcade-pixel.woff") format("woff");font-display:swap}
  #arcadeStageChoice[hidden]{display:none!important}
@@ -36,7 +36,7 @@ export function createStageChoice({onContinue,onCashout}) {
  function show({title,score,award=0,pending=false,freePlay=false}){
   if(node.hidden)oldFocus=document.activeElement;node.hidden=false;blocked=pending;
   el('stageChoiceTitle').textContent=title;el('stageChoiceAward').textContent=freePlay?'SCORE SAVED · FREE PLAY':'+'+award+' POINTS';
-  el('stageChoiceScore').textContent=score.toLocaleString('en-GB');el('stageChoiceTickets').textContent=Math.floor(score/10).toLocaleString('en-GB');
+  el('stageChoiceScore').textContent=score.toLocaleString('en-GB');const word=window.elfArcadeRewardWord?.(2,true)||'TICKETS',count=Math.floor(score/10);el('stageChoiceCurrency').textContent=word==='SNOWBALLS'?'SNOWBALLS (UP TO 10/DAY)':'TICKETS IF CASHED OUT';el('stageChoiceTickets').textContent=(window.elfArcadeRewardCount?.(count)??count).toLocaleString('en-GB');
   cont.disabled=pending;cash.disabled=false;cash.textContent=pending?'RETRY CASH OUT':'CASH OUT';el('stageChoiceStatus').textContent=pending?'Cash-out awaiting confirmation.':'';
  }
  return {show,visible:()=>!node.hidden,hide(){node.hidden=true;blocked=false;if(oldFocus?.isConnected&&oldFocus!==document.body)oldFocus.focus({preventScroll:true})},settling(){blocked=true;cont.disabled=cash.disabled=true;cash.textContent='CASHING OUT';el('stageChoiceStatus').textContent='Checking your score…';},retry(){blocked=true;cont.disabled=true;cash.disabled=false;cash.textContent='RETRY CASH OUT';el('stageChoiceStatus').textContent='Result not confirmed. Retry cash out.'}};

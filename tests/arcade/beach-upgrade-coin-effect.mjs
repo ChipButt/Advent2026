@@ -1,0 +1,11 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import {createSnowRun} from '../../games/arcade-ranked-snow-shoveller/engine-beach-two-pass.mjs';
+import {verifySnowDistrict} from '../../supabase/functions/_shared/arcade-snow-campaign-replay.mjs';
+assert.equal(fs.readFileSync('games/arcade-ranked-snow-shoveller/engine-beach-two-pass.mjs','utf8'),fs.readFileSync('supabase/functions/_shared/arcade-beach-two-pass-engine-v3.mjs','utf8'));
+const g=JSON.parse(fs.readFileSync('tests/arcade/beach-two-pass-golden.json','utf8')),a='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',k=['','power','capacity','pouches','boots'],c=g.districts[0].trace.controls,base=createSnowRun(g.seed),upgraded=createSnowRun(g.seed);
+function cmd(t){let n=0;for(let j=0;j<4;j++)n=n*64+a.indexOf(c[t*4+j]);return [(n>>>11)-127,((n>>>3)&255)-127,k[n&7]];}
+for(let t=0;t<938;t++){const[x,y,u]=cmd(t);for(const run of [base,upgraded]){if(u)assert.ok(run.upgrade(u));run.step(x,y)}}
+assert.equal(base.state.coins,83);assert.equal(upgraded.state.coins,83);assert.equal(upgraded.state.up.pouches,1);assert.ok(upgraded.upgrade('pouches'));assert.equal(upgraded.state.coins,13);assert.equal(upgraded.state.up.pouches,2);let checked=false;
+for(let t=938;t<=1228;t++){const[x,y,u]=cmd(t);const prev=base.helpers.map(h=>({id:h.id,x:h.x,y:h.y,mode:h.mode}));const old=upgraded.helpers.map(h=>({id:h.id,x:h.x,y:h.y,mode:h.mode}));for(const run of [base,upgraded]){if(u&&u!=='pouches')run.upgrade(u);run.step(x,y)}for(const h of prev){const hb=base.helpers.find(x=>x.id===h.id),hr=upgraded.helpers.find(x=>x.id===h.id),o=old.find(x=>x.id===h.id);if(h.mode==='deposit'&&o?.mode==='deposit'&&Math.hypot(h.x-o.x,h.y-o.y)<1e-8){const d=Math.hypot(hb.x-h.x,hb.y-h.y)*20,e=Math.hypot(hr.x-o.x,hr.y-o.y)*20;if(Math.abs(d-2.75)<1e-6&&Math.abs(e-3.19)<1e-6){checked=true;console.log('Actual loaded trolley movement',h.id,'base',d.toFixed(2),'upgraded',e.toFixed(2),'tiles/sec')}}}}
+assert.ok(checked);assert.deepEqual(verifySnowDistrict(g.seed,null,g.districts[0].trace,g.districts[0].trace.ticks*50+5000,'beach-two-pass-v3'),g.districts[0].result);console.log('Exact 70 coin deduction, loaded trolley speed 2.75→3.19, original V5 verified score unchanged.');

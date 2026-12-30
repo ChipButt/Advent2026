@@ -1,11 +1,11 @@
 <!doctype html>
 <html data-ea-game="snow-shoveller" data-ea-season-batch="2" lang="en">
-<head><script src="../shared/arcade-music-engine.js?v=2-individual"></script><script src="../shared/arcade-sound.js?v=2-composed"></script>
+<head><script src="../shared/arcade-reward-currency.js?v=1"></script><script src="../shared/arcade-music-engine.js?v=2-individual"></script><script src="../shared/arcade-sound.js?v=2-composed"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#102f3b">
-<meta name="description" content="Snow Shoveller: clear Elfington, melt snow in the furnace, upgrade your vacuum and rescue frozen helpers.">
-<title>Snow Shoveller · GameBox</title>
+<meta name="description" content="Dust Racers: vacuum dust, restore the workshop, upgrade your motor and rescue your cleaning crew.">
+<title>Dust Racers · Elfington</title>
 <style>
 @import url('https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800;900&family=Nunito:wght@600;700;800;900&display=swap');
 :root{--dark:#0e2b37;--deep:#091c2b;--cream:#fff6dc;--gold:#ffd57d;--red:#b83d49;--pine:#194e49;--ice:#d8f8fb}
@@ -53,6 +53,7 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff0b4;outline-offset:2p
 .app{background:linear-gradient(160deg,#173e53,#0b2535);gap:5px}.stage{border:1px solid #80aebe;border-bottom:3px solid #376276;border-radius:15px}.stat{border:1px solid #557a8b;border-bottom:2px solid #315469;background:linear-gradient(155deg,#254b5e,#173747);border-radius:9px}.stat span{color:#c5e3ea}.raceHud{display:none;position:absolute;top:28px;left:9px;right:9px;align-items:center;justify-content:space-between;pointer-events:none;font:900 16px 'Barlow Condensed',sans-serif;color:#fff}.raceHud b{padding:3px 9px;border-radius:7px;background:#143b50e8;box-shadow:0 2px 5px #07172560}.raceHud b:last-child{color:#ffe49a}.raceHud.urgent b:first-child{background:#9c3b43}.race-mode .raceHud{display:flex}.race-mode .furnaceTag{top:58px}.race-mode .topScrim{height:85px}.bagBox{background:#123b50e8;border:1px solid #a9dce8;border-bottom:3px solid #245a70}.upgrade{background:linear-gradient(155deg,#2b5c70,#173f53);border:1px solid #7aa6b5;border-bottom:3px solid #264c5d}.panel{background:radial-gradient(ellipse at 50% 0%,#346b7c,#193748 78%);border:1px solid #8ebbc9;border-bottom:4px solid #2d5a6e}.race-mode #resetBtn,.race-mode .top .back,.race-mode #menu .textLink{visibility:hidden}
 .bottom#shopGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;flex:0 0 65px;margin:0;align-items:stretch}.bottom .upgrade{min-height:0;min-width:0;width:100%;padding:5px 2px;gap:1px;align-items:center;text-align:center;justify-content:center;border-radius:9px;background:linear-gradient(#ffdc92,#dc9a39);border:1px solid #fff3c4;border-bottom:3px solid #93642c;color:#412b17;animation:readyGlow 1.6s ease-in-out infinite}.bottom .upgrade .itemName{font:900 clamp(12px,3.6vw,18px)/1 'Barlow Condensed',sans-serif;color:#382511;white-space:nowrap}.bottom .upgrade .itemLevel{font:900 11px/1.1 'Barlow Condensed',sans-serif;color:#69451d}.bottom .upgrade .price{align-self:center;background:none;padding:0;font:900 17px/1 'Barlow Condensed',sans-serif;color:#382511}.bottom .upgrade:disabled{animation:none;background:linear-gradient(#43525b,#303b45);border-color:#617079;border-bottom-color:#253039;filter:none}.bottom .upgrade:disabled span{color:#b6c1c7;background:none}.bottom .upgrade.maxed{opacity:.7}@keyframes readyGlow{50%{box-shadow:inset 0 0 10px #fff3ad,0 0 7px #ffcb68}}@media(prefers-reduced-motion:reduce){.bottom .upgrade{animation:none}}@media(max-height:555px){.bottom#shopGrid{flex-basis:52px}}.furnaceTag:empty{display:none}.mark .vacPack{position:absolute;left:26px;top:8px;width:45px;height:51px;border:3px solid #233f50;border-radius:12px;background:linear-gradient(135deg,#e4f6ff,#6ca8bb);box-shadow:inset 0 -15px #c7f2ff}.mark .vacPack:after{content:"";position:absolute;left:32px;top:15px;width:29px;height:37px;border:6px solid #354f61;border-left:0;border-radius:0 16px 17px 0}
 .giveUp{display:none;position:absolute;right:9px;bottom:10px;height:38px;min-width:90px;padding:0 12px;border:1px solid #e8b8b3;border-bottom:3px solid #713a43;border-radius:9px;background:linear-gradient(#b86b6b,#873e4b);color:#fff3ec;font:900 15px 'Barlow Condensed',sans-serif;letter-spacing:.6px}.race-mode .giveUp{display:block}.race-mode .giveUp:disabled{opacity:.5}.bagBox{width:min(52%,270px)}@media(max-height:555px){.giveUp{bottom:5px}}
+body.beach-mode .stage .toast{top:auto!important;bottom:8px!important;transform:translate(-50%,0)!important;padding:6px 12px!important;box-shadow:0 2px 0 #263c42!important}
 </style>
 <script src="../shared/elf-confirm.js?v=1"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-batch2.css?v=2"><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=unified2-press1"><script defer src="../shared/arcade-gesture-coach.js?v=unified2-audio1"></script><style>
 /* On the winter-white playing surface, readable bare HUD text rather than web-app pills. */
@@ -63,20 +64,21 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff0b4;outline-offset:2p
 .race-mode .bagBox{padding-left:0!important;padding-right:0!important}
 .race-mode .bagTrack,.race-mode .levelBar .track{background:#617f8b80!important;border-color:#234454!important}
 .race-mode .bagLine,.race-mode .bagLine b,.race-mode .bagLine span,.race-mode .levelBar span{color:#173b47!important}
-</style><link rel="stylesheet" href="cabinet-qa.css?v=2-readable-hud"><link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1"><script defer src="../shared/arcade-action-press.js?v=4-split-audio1"></script></head>
+</style><link rel="stylesheet" href="cabinet-qa.css?v=3-pixel-campaign"><link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1"><script defer src="../shared/arcade-action-press.js?v=4-split-audio1"></script></head>
 <body>
 <main class="app">
- <header class="top"><a class="back" href="../" aria-label="Back to GameBox">‹</a><div class="head"><span>ELFINGTON ARCADE</span><h1>SNOW <b>VACUUM</b></h1></div><button class="round" id="menuBtn" aria-label="Open game menu">Ⅱ</button></header>
+ <header class="top"><a class="back" href="../" aria-label="Back to Arcade">‹</a><div class="head"><span>ELFINGTON ARCADE</span><h1>DUST <b>RACERS</b></h1></div><button class="round" id="menuBtn" aria-label="Open game menu">Ⅱ</button></header>
  <section class="stats" aria-label="Game statistics">
-  <div class="stat"><span>DISTRICT</span><strong id="level">01</strong></div>
+  <div class="stat"><span>STAGE</span><strong id="level">01</strong></div>
   <div class="stat"><span>COINS</span><strong id="coins" class="coin">0</strong></div>
   <div class="stat"><span>HELPERS</span><strong id="helpers">0 / 5</strong></div>
   <div class="stat"><span>CLEARED</span><strong id="cleared">0%</strong></div>
  </section>
+ <section class="meterRack" id="meterRack" hidden aria-label="Dust and vacuum capacity"></section>
  <section class="stage" id="stage">
-  <canvas id="world" tabindex="0" role="img" aria-label="Top-down village snow-clearing game. Drag to walk and vacuum automatically, or use arrow keys or WASD. Return with snow to the lit furnace to earn coins."></canvas>
+  <canvas id="world" tabindex="0" role="img" aria-label="Drive a ride-on industrial vacuum around a dusty workshop and rescue stranded drivers."></canvas>
   <div class="topScrim"></div>
-  <div class="levelBar"><span>SNOW REMOVED</span><div class="track"><i id="progress"></i></div><span id="percent">0%</span></div>
+  <div class="levelBar"><span>DUST CLEARED</span><div class="track"><i id="progress"></i></div><span id="percent">0%</span></div>
   <div class="raceHud" id="raceHud"><b id="raceClock">0:00</b><b id="raceScore">0 PTS</b></div><div class="furnaceTag" id="furnaceTag"></div>
   <div class="toast" id="toast" aria-live="polite"></div>
   <div class="bagBox" id="bagBox"><div class="bagLine"><span>VACUUM CAPACITY</span><b id="bag">0 / 25</b></div><div class="bagTrack"><i id="bagFill"></i></div></div>
@@ -85,52 +87,91 @@ button:focus-visible,a:focus-visible{outline:3px solid #fff0b4;outline-offset:2p
  <footer class="bottom" id="shopGrid" aria-label="Equipment upgrades"></footer>
 </main>
 <div class="sheet open" id="welcome" role="dialog" aria-modal="true" aria-labelledby="welcomeTitle"><div class="panel">
- <span class="eyebrow">ELFINGTON RESCUE CREW</span><div class="mark" aria-hidden="true"><i class="drift"></i><i class="vacPack"></i></div>
- <h2 id="welcomeTitle">SNOW<br><em>VACUUM</em></h2>
- <p>Dig through the drifts, rescue friends trapped in ice and build your own snow-clearing crew. <b>Only snow delivered to the furnace earns coins.</b></p>
- <button class="primary" id="startBtn">START VACUUMING</button>
+ <span class="eyebrow">CLEANUP CREW</span><div class="mark" aria-hidden="true"><i class="drift"></i><i class="vacPack"></i></div>
+ <h2 id="welcomeTitle">DUST<br><em>RACERS</em></h2>
+ <p>Drive your ride-on vacuum and free stranded drivers. <b>Unload at the vacuum station to earn coins.</b></p>
+ <button class="primary" id="startBtn">START CLEANING</button>
 
 </div></div>
 <div class="sheet" id="menu" role="dialog" aria-modal="true" aria-labelledby="menuTitle"><div class="panel">
- <span class="eyebrow">SNOW VACUUM</span><h2 id="menuTitle">TAKE A<br><em>BREAK</em></h2>
- <p id="menuText">Your snow and helpers will be saved on this device.</p>
- <button class="primary" id="resumeBtn">RESUME GAME</button><button class="secondary" id="guideBtn">HOW TO PLAY</button><button class="secondary" id="audioBtn">SOUND: ON</button><button class="danger" id="resetBtn">RESET PROGRESS</button><a class="textLink" href="../">BACK TO GAMEBOX</a>
+ <span class="eyebrow">DUST RACERS</span><h2 id="menuTitle">TAKE A<br><em>BREAK</em></h2>
+ <p id="menuText">Your cleanup and crew will be saved on this device.</p>
+ <button class="primary" id="resumeBtn">RESUME GAME</button><button class="secondary" id="guideBtn">HOW TO PLAY</button><button class="secondary" id="audioBtn">SOUND: ON</button><button class="danger" id="resetBtn">RESET PROGRESS</button><a class="textLink" href="../">BACK TO ARCADE</a>
 </div></div>
 <div class="sheet" id="guide" role="dialog" aria-modal="true" aria-labelledby="guideTitle"><div class="panel">
- <span class="eyebrow">VILLAGE CLEAN-UP</span><h2 id="guideTitle">DIG · MELT<br><em>UPGRADE</em></h2>
- <p>Hold and drag in any direction to move; you vacuum snow automatically as you walk. Keyboard: arrow keys or WASD.</p>
- <p>When your vacuum is full, head back to the glowing furnace. It <b>melts your snow into coins</b>. Tap the gold upgrade buttons to buy stronger vacuums and more capacity.</p>
- <p>Move close to the ice crystals to free trapped friends. Each helper gathers snow, carries a limited load and automatically returns to the furnace to earn coins for you. Upgrade their pouches and speed too.</p>
+ <span class="eyebrow">WORKSHOP CLEANUP</span><h2 id="guideTitle">VACUUM · UNLOAD<br><em>UPGRADE</em></h2>
+ <p>Hold and drag in any direction to move; your ride-on vacuum cleans automatically as you drive. Keyboard: arrow keys or WASD.</p>
+ <p>When your tank is full, return to the vacuum station. <b>Unload to earn coins.</b> Tap the gold upgrade buttons to buy stronger vacuums and more capacity.</p>
+ <p>Clear all nine marked tiles around a trapped driver and a continuous clear path to the vacuum station. They walk there, collect a ride-on vacuum, then help clean. Upgrade their tanks and wheels too.</p>
  <button class="primary" id="guideClose">GOT IT</button>
 </div></div>
 <div class="sheet" id="victory" role="dialog" aria-modal="true" aria-labelledby="victoryTitle"><div class="panel">
- <span class="eyebrow">ELFINGTON THANKS YOU</span><h2 id="victoryTitle">DISTRICT<br><em>CLEAR!</em></h2>
- <p id="victoryInfo">Every drift is gone and the furnace has received every load. A fresh district needs your crew.</p>
- <button class="primary" id="nextBtn">CLEAR NEXT DISTRICT</button>
+ <span class="eyebrow">WORKSHOP CLEAR</span><h2 id="victoryTitle">SITE<br><em>CLEAR!</em></h2>
+ <p id="victoryInfo">The workshop is clean. Your crew can move to the next one.</p>
+ <button class="primary" id="nextBtn">CLEAR NEXT SITE</button>
 </div></div>
 <script type="module">
+import {createStageChoice} from '../shared/arcade-stage-choice.mjs';
 import {createSnowRun,HZ,MAX_TICKS} from "./engine.mjs";
-import {createSnowRun as createCampaign,MAX_TICKS as CAMPAIGN_TICKS,VERSION as CAMPAIGN_VERSION} from './engine-campaign.mjs';
+import {createSnowRun as createLegacyCampaign,MAX_TICKS as CAMPAIGN_TICKS,VERSION as CAMPAIGN_VERSION} from './engine-campaign.mjs';
+import {createSnowRun as createScrapCampaign,RESCUE_RULES} from './engine-scrap-rescue.mjs';
+import {createSnowRun as createBeachCampaign,RESCUE_RULES as BEACH_RULES} from './engine-beach-logistics.mjs';
+import {createSnowRun as createBeachSweepCampaign,RESCUE_RULES as BEACH_SWEEP_RULES} from './engine-beach-sweep.mjs';
+import {createSnowRun as createBeachTwoPassCampaign,RESCUE_RULES as BEACH_TWO_PASS_RULES} from './engine-beach-two-pass.mjs';
+import {sealRoute,routeIsClear,releasePose} from './beach-seal-release.mjs';
+import {oilA,oilB} from './dust-art/beach-v3-oil-data.mjs';
+import {sandA,sandB} from './dust-art/sand-data.mjs';
 const alphabet='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_',upgradeCodes=['','power','capacity','pouches','boots'];let campaign=false,packed='',rankedPrefixSent=false,rankedStats=null,districtTicks=0,pendingDistrict=null,retryAt=0,campaignHooks=null,proofLimited=false,limitConfirmed=false,freeFinished=false,verifiedState=null;
 function packedControl(x,y,u){const n=((x+127)<<11)|((y+127)<<3)|u;return alphabet[n>>>18]+alphabet[(n>>>12)&63]+alphabet[(n>>>6)&63]+alphabet[n&63];}
 (function(){
 'use strict';
 const $=id=>document.getElementById(id),canvas=$('world'),ctx=canvas.getContext('2d',{alpha:false});
-const launch=new URLSearchParams(typeof location==='undefined'?'':location.search);
+const launch=new URLSearchParams(typeof location==='undefined'?'':location.search);if(launch.get('arcade')==='ranked')document.documentElement.dataset.eaParentCabinet='true';
 const managed=true,demo=false;let run=null,challenge=null,trace=[],inputX=0,inputY=0,pendingUpgrade=null,accumulator=0,rankedStarted=false,restoringCheckpoint=false,checkpointAt=0,hiddenRunning=false;const STEP=1/HZ;
 const checkpointGame='snow-shoveller';
+let stageBoundary=false,cashoutPending=false,boundaryAward=0;
+const displayPoints=raw=>window.elfArcadeDisplayPoints?.(raw)??raw;
+function openStageBoundary(){
+ stageBoundary=true;running=hiddenRunning=false;accumulator=0;keys={};touch=null;joyVector={x:0,y:0};pendingUpgrade=null;
+ $('menu').classList.remove('open');$('guide').classList.remove('open');
+ stageChoice.show({title:'BEACH '+verifiedState.districts+' COMPLETE!',score:displayPoints(verifiedState.banked),award:boundaryAward,pending:cashoutPending});
+ publishRunCheckpoint();
+}
+function continueStage(){
+ if(!stageBoundary||cashoutPending||finished||pendingDistrict)return;stageBoundary=false;stageChoice.hide();accumulator=0;running=!document.hidden;hiddenRunning=document.hidden;last=performance.now();canvas.focus({preventScroll:true});toast('STAGE '+state.level+' · NEXT BEACH!',2.2);updateRace();updateHud();publishRunCheckpoint()
+}
+function cashoutStage(){
+ if(!stageBoundary||finished||pendingDistrict)return;cashoutPending=true;stageChoice.settling();publishRunCheckpoint();
+ parent.postMessage({type:'elf-arcade-boundary-cashout',game:checkpointGame},'*');
+}
+const stageChoice=createStageChoice({onContinue:continueStage,onCashout:cashoutStage});
+addEventListener('message',e=>{if(e.source===parent&&e.data?.game===checkpointGame&&e.data.type==='elf-arcade-boundary-cashout-retry'&&stageBoundary&&cashoutPending)stageChoice.retry()});
+function acceptedBeachBoundary(){return isBeach()&&verifiedState?.districts>0&&districtTicks===0&&!pendingDistrict;}
+
+function isBeach(){return challenge?.rescue_rules===BEACH_RULES||challenge?.rescue_rules===BEACH_SWEEP_RULES||challenge?.rescue_rules===BEACH_TWO_PASS_RULES;}
+function createCampaign(seed,hooks,prior){return challenge?.rescue_rules===BEACH_TWO_PASS_RULES?createBeachTwoPassCampaign(seed,hooks,prior):challenge?.rescue_rules===BEACH_SWEEP_RULES?createBeachSweepCampaign(seed,hooks,prior):isBeach()?createBeachCampaign(seed,hooks,prior):challenge?.rescue_rules===RESCUE_RULES?createScrapCampaign(seed,hooks,prior):createLegacyCampaign(seed,hooks,prior);}
 function publishRunCheckpoint(){
  if(!campaign||!rankedStarted||finished||restoringCheckpoint||proofLimited||!challenge||!run)return;
  const district=pendingDistrict?.district??(verifiedState?.districts??0);
- parent.postMessage({type:'elf-arcade-run-checkpoint',game:checkpointGame,checkpoint:{version:1,seed:challenge.seed,district,ticks:districtTicks,controls:packed}},'*');
+ parent.postMessage({type:'elf-arcade-run-checkpoint',game:checkpointGame,checkpoint:{version:1,seed:challenge.seed,district,ticks:districtTicks,controls:packed,boundary:stageBoundary,cashoutPending,boundaryAward,...(challenge.rescue_rules?{rescue_rules:challenge.rescue_rules}:{})}},'*');
 }
 function validSavedDistrict(saved,c){
- return saved&&saved.version===1&&saved.seed===c.seed&&saved.district===(verifiedState?.districts??0)&&Number.isSafeInteger(saved.ticks)&&saved.ticks>=0&&saved.ticks<=CAMPAIGN_TICKS&&typeof saved.controls==='string'&&saved.controls.length===saved.ticks*4&&/^[A-Za-z0-9_-]*$/.test(saved.controls);
+ return saved&&saved.version===1&&(saved.rescue_rules??null)===(c.rescue_rules??null)&&saved.seed===c.seed&&saved.district===(verifiedState?.districts??0)&&Number.isSafeInteger(saved.ticks)&&saved.ticks>=0&&saved.ticks<=CAMPAIGN_TICKS&&typeof saved.controls==='string'&&saved.controls.length===saved.ticks*4&&/^[A-Za-z0-9_-]*$/.test(saved.controls);
 }
 // Reconstruct from the authoritative previous district receipt. Chunked,
 // side-effect-free replay avoids freezing the page on large districts.
 async function restoreDistrict(saved,c){
- if(!campaign||!validSavedDistrict(saved,c)||rankedStarted||restoringCheckpoint)return false;
+ if(!campaign||rankedStarted||restoringCheckpoint)return false;
+ // Receipt may have been committed before the browser persisted its next-district
+ // checkpoint. The server's district ledger wins; recover the still-unanswered
+ // decision rather than silently launching the following beach.
+ if(!validSavedDistrict(saved,c)){
+   if(isBeach()&&verifiedState?.districts>0&&saved?.district===verifiedState.districts-1&&saved?.seed===c.seed&&saved?.rescue_rules===c.rescue_rules){rankedStarted=true;raceStart=performance.now();$('welcome').classList.remove('open');boundaryAward=0;updateRace();updateHud();openStageBoundary();requestAnimationFrame(()=>parent.postMessage({type:'elf-arcade-auto-started',game:checkpointGame},'*'));return true;}
+   return false;
+ }
+ const safe=isBeach()&&verifiedState?.districts>0&&saved.ticks===0;
+ if((saved.boundary===true||saved.cashoutPending===true)&&!safe)return false;
+
  restoringCheckpoint=true;$('startBtn').disabled=true;$('startBtn').textContent='RESTORING DISTRICT…';
  const hooks={},candidate=createCampaign(c.seed,hooks,verifiedState),start=verifiedState?.districts??0;
  let valid=true,lastX=0,lastY=0;
@@ -144,17 +185,19 @@ async function restoreDistrict(saved,c){
    if(t%100===99)await new Promise(resolve=>setTimeout(resolve,0));
   }
  }catch{valid=false;}
- restoringCheckpoint=false;if(!valid){$('startBtn').disabled=false;$('startBtn').textContent='START VACUUMING';toast('SAVED DISTRICT COULD NOT BE RESTORED',4);return false;}
+ restoringCheckpoint=false;if(!valid){$('startBtn').disabled=false;$('startBtn').textContent='START CLEANING';toast('SAVED DISTRICT COULD NOT BE RESTORED',4);return false;}
  Object.assign(hooks,campaignHooks);run=candidate;packed=saved.controls;districtTicks=saved.ticks;inputX=lastX;inputY=lastY;pendingUpgrade=null;accumulator=0;bindRun();eventEarned=run.eventEarned;stageDone=run.stageDone;rankedStarted=true;raceStart=performance.now();last=performance.now();$('welcome').classList.remove('open');running=!document.hidden;hiddenRunning=document.hidden;
  if(run.result().districts!==start){pendingDistrict={district:start,ticks:districtTicks,controls:packed};running=false;postDistrict();}
+ else if(safe&&(saved.boundary!==false||saved.cashoutPending===true)){cashoutPending=saved.cashoutPending===true;boundaryAward=Number.isSafeInteger(saved.boundaryAward)&&saved.boundaryAward>=0?saved.boundaryAward:0;openStageBoundary();}
  else if(districtTicks===CAMPAIGN_TICKS){proofLimited=true;packed='';rankedStats={...run.result(),score:verifiedState?.banked||0,districts:start,helpers:verifiedState?.saved?.length||0,cleared:start?100:0};postProofLimit();}
- publishRunCheckpoint();updateRace();updateHud();toast('DISTRICT RESTORED',1.6);return true;
+ publishRunCheckpoint();updateRace();updateHud();toast('WORKSHOP RESTORED',1.6);requestAnimationFrame(()=>parent.postMessage({type:'elf-arcade-auto-started',game:'snow-shoveller'},'*'));return true;
 }
  function replayTrace(){return campaign?{ticks:Math.min(run.ticks,CAMPAIGN_TICKS),controls:packed}:{ticks:run.ticks,actions:trace};}
 let raceStart=null,finished=false,finalResult=null;
 const W=31,H=27,T=42,SUB=12,MW=W*SUB,MH=H*SUB,F={x:5.7,y:5.6},KEY='chipin-snow-shoveller-v1';
+const helperName=id=>({Pip:'Pip',Merry:'Mira',Holly:'Holly',Jingle:'Jules',Noel:'Nora'}[id]||id);
 const HEROES=[{id:'Pip',x:12,y:8,level:1,coat:'#d6504e',hat:'#e4c177'},{id:'Merry',x:23,y:10,level:1,coat:'#508f88',hat:'#dfefce'},{id:'Holly',x:11,y:21,level:2,coat:'#bb5d89',hat:'#f1cb8d'},{id:'Jingle',x:26,y:19,level:3,coat:'#d79942',hat:'#e5e8da'},{id:'Noel',x:6,y:19,level:4,coat:'#617ac3',hat:'#e7c28d'}];
-const UPGRADE=[{id:'power',name:'SNOW VAC',desc:'CLEAR SNOW FASTER',base:42,scale:1.78,max:9},{id:'capacity',name:'VAC CAPACITY',desc:'CARRY MORE SNOW',base:38,scale:1.68,max:10},{id:'pouches',name:'HELPER PACKS',desc:'BIGGER HELPER LOADS',base:68,scale:1.78,max:8},{id:'boots',name:'HELPER BOOTS',desc:'FASTER HELPERS',base:90,scale:1.86,max:7}];
+const UPGRADE=[{id:'power',name:'MOTOR',desc:'REMOVE DUST FASTER',base:42,scale:1.78,max:9},{id:'capacity',name:'VAC CAPACITY',desc:'CARRY MORE DUST',base:38,scale:1.68,max:10},{id:'pouches',name:'CREW TANKS',desc:'BIGGER HELPER TANKS',base:68,scale:1.78,max:8},{id:'boots',name:'CREW WHEELS',desc:'FASTER HELPER WHEELS',base:90,scale:1.86,max:7}];
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),dist=(a,b,c,d)=>Math.hypot(a-c,b-d),hash=(x,y,n)=>{const s=Math.sin(x*127.17+y*313.21+n*91.37)*43758.5453;return s-Math.floor(s);};
 const fresh=()=>({level:1,coins:0,fraction:0,up:{power:1,capacity:1,pouches:1,boots:1},saved:[],player:{x:F.x+1.4,y:F.y+1.4,dx:1,dy:0,bag:0},snow:[],ice:[]});
 let field=new Float32Array(MW*MH),baseline=new Float32Array(MW*MH),snowCanvas=null,snowCtx=null,snowPixels=null,snowDirty=true;let eventEarned=0;let state=fresh(),helpers=[],initialSnow=1,stageDone=false,running=false,last=0,accSave=0,accHud=0,anim=0;
@@ -195,7 +238,7 @@ function makeHelper(id,x,y){const a=HEROES.find(h=>h.id===id);return{id,x,y,dx:1
 function remaining(){let r=0;for(const n of state.snow)r+=n;return r;}
 function clearedFraction(){return remaining()<=.05?1:clamp(1-remaining()/Math.max(initialSnow,1),0,1);}
 function progress(){return Math.floor(clearedFraction()*100);}
-function toast(s,t=1.7){toastText=s;toastEnd=performance.now()+t*1000;$('toast').textContent=s;$('toast').classList.add('show');}
+function toast(s,t=1.7){toastText=s;toastEnd=performance.now()+t*1000;$('toast').textContent=s;$('toast').classList.toggle('coin-earning',isBeach()&&/\bCOINS$/.test(s));$('toast').classList.add('show');}
 const sounds={};let scoopAt=-Infinity;
 function sample(name,volume=.45){if(!(window.ElfArcadeSound?.enabled('sfx')??audioEnabled)||document.hidden||typeof Audio==='undefined')return;try{const a=sounds[name]||(sounds[name]=new Audio('../shared/audio/'+name+'.ogg'));a.volume=volume;a.currentTime=0;const p=a.play();if(p&&p.catch)p.catch(()=>{});}catch{}}
 function tone(freq=450){
@@ -206,14 +249,14 @@ function tone(freq=450){
 }
 function sparkle(x,y,color,count=6){for(let i=0;i<count;i++)particles.push({x:x*T,y:y*T,vx:(Math.random()-.5)*110,vy:(Math.random()-.5)*110,life:.28+Math.random()*.55,max:.75,r:1.5+Math.random()*3,color});if(particles.length>140)particles.splice(0,particles.length-140);}
 function open(id){running=false;joyVector={x:0,y:0};save();publishRunCheckpoint();$(id).classList.add('open');if(id==='menu')$('audioBtn').textContent='SOUND: '+(audioEnabled?'ON':'OFF');}
-function close(id){if(finished||!rankedStarted||pendingDistrict)return;$(id).classList.remove('open');running=true;refreshUpgrades();last=performance.now();canvas.focus({preventScroll:true});}
+function close(id){if(stageBoundary||finished||!rankedStarted||pendingDistrict)return;$(id).classList.remove('open');running=true;refreshUpgrades();last=performance.now();canvas.focus({preventScroll:true});}
 function updateHud(){
  const p=progress(),b=state.player.bag,capacity=cap();
- $('level').textContent=String(state.level).padStart(2,'0');$('coins').textContent=state.coins.toLocaleString('en-GB');
+ $('level').textContent=campaign?state.level+' / 10':String(state.level).padStart(2,'0');$('coins').textContent=state.coins.toLocaleString('en-GB');
  $('helpers').textContent=helpers.length+' / '+HEROES.length;$('cleared').textContent=p+'%';$('progress').style.width=p+'%';$('percent').textContent=p+'%';
- $('bag').textContent=Math.floor(b)+' / '+capacity;$('bagFill').style.width=(100*b/capacity)+'%';$('bagBox').classList.toggle('full',b>=capacity-.05);
- if(managed)$('raceScore').textContent=(window.elfArcadeDisplayPoints?.((finalResult||raceResult(performance.now())).score)??((finalResult||raceResult(performance.now())).score)).toLocaleString('en-GB')+' PTS';
- $('furnaceTag').textContent=b>=capacity-.05?'VACUUM FULL':'';refreshUpgrades();
+ $('bag').textContent=(b>=capacity-.05?capacity:Math.floor(b))+' / '+capacity;$('bagFill').style.width=(100*b/capacity)+'%';$('bagBox').classList.toggle('full',b>=capacity-.05);
+ if(managed)$('raceScore').textContent=(window.elfArcadeDisplayPoints?.((finalResult||raceResult(performance.now())).score)??((finalResult||raceResult(performance.now())).score)).toLocaleString('en-GB')+(campaign?'':' PTS');
+ $('furnaceTag').textContent=b>=capacity-.05?(isBeach()?'TANK FULL':'VACUUM FULL'):'';refreshUpgrades();
 }
 let upgradeButtons=[];
 function buildShop(){
@@ -222,12 +265,12 @@ function buildShop(){
   const btn=document.createElement('button');btn.type='button';btn.className='upgrade';
   const title=document.createElement('span');title.className='itemName';title.textContent=u.name;
   const sub=document.createElement('span');sub.className='itemLevel';const price=document.createElement('span');price.className='price';
-  btn.append(title,sub,price);grid.appendChild(btn);upgradeButtons.push({u,btn,sub,price});
+  btn.append(title,sub,price);if(isBeach()){btn.title=u.desc;btn.setAttribute('aria-label',u.name+': '+u.desc);}grid.appendChild(btn);upgradeButtons.push({u,btn,sub,price});
   btn.addEventListener('click',()=>{if(!running||finished||!run||pendingUpgrade||state.up[u.id]>=u.max||state.coins<cost(u))return;pendingUpgrade=u.id;canvas.focus({preventScroll:true});});
  }
  refreshUpgrades();
 }
-function refreshUpgrades(){for(const {u,btn,sub,price} of upgradeButtons){const lvl=state.up[u.id],max=lvl>=u.max,c=cost(u);sub.textContent='LV '+lvl;price.textContent=max?'MAX':'★ '+c.toLocaleString('en-GB');btn.disabled=finished||!running||max||state.coins<c;btn.classList.toggle('maxed',max);}}
+function refreshUpgrades(){for(const {u,btn,sub,price} of upgradeButtons){const lvl=state.up[u.id],max=lvl>=u.max,c=cost(u);sub.textContent='LV '+lvl;price.textContent=max?'MAX':(isBeach()?'':'★ ')+c.toLocaleString('en-GB');price.classList.toggle('beach-coin-price',isBeach()&&!max);btn.disabled=finished||!running||max||state.coins<c;btn.classList.toggle('maxed',max);}}
 function tileIndex(x,y){return y*W+x;}
 function roundedRectDistance(x,y,l,t,r,b,c){
  const qx=Math.abs(x-(l+r)/2)-((r-l)/2-c),qy=Math.abs(y-(t+b)/2)-((b-t)/2-c);
@@ -273,14 +316,14 @@ function harvest(a,rate,dt,radius){
  for(const c of candidates){const amount=budget>=mass?c.v:Math.min(c.v,c.take*budget/total),next=c.v-amount;field[c.i]=next;const actual=c.v-field[c.i],k=Math.floor(c.y/SUB)*W+Math.floor(c.x/SUB);state.snow[k]=Math.max(0,state.snow[k]-actual);removed+=actual;}
  a.bag=Math.min(maxBag,a.bag+removed);a.sucking=removed>0;snowDirty=true;
  if(Math.random()<.65){const count=4;for(let n=0;n<count;n++){const c=candidates[Math.floor(Math.random()*candidates.length)],life=.18+Math.random()*.18;particles.push({x:(c.x+.5)*T/SUB,y:(c.y+.5)*T/SUB,vx:0,vy:0,life,max:life,r:1.8+Math.random()*3,color:n%2?'#fff':'#b9e8ff',suction:a});}if(particles.length>180)particles.splice(0,particles.length-180);}
- if(a===state.player&&performance.now()-scoopAt>230){scoopAt=performance.now();sample('snow-step',.19);}
+ if(a===state.player&&performance.now()-scoopAt>230){scoopAt=performance.now();sample('select',.055);}
  return removed;
 }
 function deposit(a,force=false){
  if(a.bag<=.00001||(!force&&a.bag<.95&&remaining()>.05))return;
  const amount=a.bag,raw=amount*3+state.fraction,coins=Math.floor(raw+1e-8);state.fraction=raw-coins;state.coins+=coins;eventEarned+=coins;a.bag=0;steam=1.3;
  sparkle(F.x,F.y,'#ffcf75',15);
- if(coins>0){toast((a===state.player?'FURNACE DELIVERY':a.id.toUpperCase()+' DELIVERED')+'  +'+coins+' COINS',1.35);sample('collect',.5);}save();
+ if(coins>0){toast((a===state.player?'DUST UNLOADED':helperName(a.id).toUpperCase()+' DELIVERED')+'  +'+coins+' COINS',1.35);sample('collect',.5);}save();
 }
 // Seek actual remaining snow rather than an empty coarse tile centre.
 function findTarget(a){
@@ -338,7 +381,7 @@ function rescue(dt){
   if(i.hp<=0){
    state.ice.splice(n,1);state.saved.push(i.id);
    const h=makeHelper(i.id,i.x,i.y);helpers.push(h);sparkle(i.x,i.y,'#f8e8a1',25);
-   toast(i.id.toUpperCase()+' RESCUED! NEW HELPER JOINED',3);sample('success',.55);save();
+   toast(helperName(i.id).toUpperCase()+' RESCUED! CREW JOINED',3);sample('success',.55);save();
   }
  }
 }
@@ -351,12 +394,12 @@ function controller(){
  const n=Math.hypot(x,y);return n>1?{x:x/n,y:y/n}:{x,y};
 }
 function raceResult(){return rankedStats||(run?run.result():{score:0,elapsed:0,cleared:0,helpers:0,bonus:0})}
-function updateRace(){if(!run||!rankedStarted)return;if(campaign){$('raceClock').textContent='DISTRICT '+state.level+' / 10';return;}const seconds=Math.floor(run.ticks/HZ);$('raceClock').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');}
+function updateRace(){if(!run||!rankedStarted)return;if(campaign){$('raceClock').textContent='STAGE '+state.level+' / 10';return;}const seconds=Math.floor(run.ticks/HZ);$('raceClock').textContent=Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');}
 function finishRace(completed=false){
  if(finished||!run||!rankedStarted||run.ticks<1)return;finalResult=raceResult();finished=true;running=false;touch=null;keys={};updateHud();
  for(const id of ['welcome','menu','guide','victory'])$(id).classList.remove('open');
- $('giveUpBtn').disabled=true;$('victoryTitle').textContent=completed?(campaign?'GAME COMPLETE!':'DISTRICT CLEAR!'):'RUN COMPLETE';
- $('victoryInfo').textContent=(window.elfArcadeDisplayPoints?.(finalResult.score)??(finalResult.score)).toLocaleString('en-GB')+' points · '+finalResult.cleared+'% cleared · '+finalResult.helpers+' helpers rescued'+(campaign?' · '+finalResult.districts+'/10 districts'+(proofLimited?' · verified districts only':''):'');
+ $('giveUpBtn').disabled=true;$('victoryTitle').textContent=completed?(campaign?'GAME COMPLETE!':'STAGE CLEAR!'):'RUN COMPLETE';
+ $('victoryInfo').textContent=(window.elfArcadeDisplayPoints?.(finalResult.score)??(finalResult.score)).toLocaleString('en-GB')+' points · '+finalResult.cleared+'% cleared · '+finalResult.helpers+' helpers rescued'+(campaign?' · '+finalResult.districts+'/10 sites'+(proofLimited?' · verified districts only':''):'');
  $('nextBtn').classList.add('hidden');$('victory').classList.add('open');sample('victory',.5);
  if(!campaign&&window.parent!==window)window.parent.postMessage({type:'elf-arcade-replay',game:'snow-shoveller',trace:replayTrace()},'*');
 }
@@ -369,134 +412,294 @@ function tick(dt){
  eventEarned=run.eventEarned;stageDone=run.stageDone;updateRace();
  for(let n=particles.length-1;n>=0;n--){const a=particles[n];if(a.suction){const q=a.suction,tx=(q.x+q.dx*.82)*T,ty=(q.y+q.dy*.82)*T,k=Math.min(1,dt*15);a.x+=(tx-a.x)*k;a.y+=(ty-a.y)*k;}else{a.x+=a.vx*dt;a.y+=a.vy*dt;a.vy+=30*dt;}a.life-=dt;if(a.life<=0)particles.splice(n,1);}
  cam.x+=(p.x*T-cam.x)*Math.min(1,dt*6);cam.y+=(p.y*T-cam.y)*Math.min(1,dt*6);
- if(campaign&&!proofLimited&&run.result().districts!==district){pendingDistrict={district,ticks:districtTicks,controls:packed};running=false;keys={};touch=null;joyVector={x:0,y:0};accumulator=0;publishRunCheckpoint();postDistrict();toast('CHECKING DISTRICT SCORE…',3);}
- else if(campaign&&!proofLimited&&districtTicks===CAMPAIGN_TICKS){proofLimited=true;packed='';rankedStats={...run.result(),score:verifiedState?.banked||0,districts:verifiedState?.districts||0,helpers:verifiedState?.saved?.length||0,cleared:verifiedState?.districts?100:0};postProofLimit();toast('CONFIRMING COMPLETED DISTRICTS…',3);}
+ if(campaign&&!proofLimited&&run.result().districts!==district){pendingDistrict={district,ticks:districtTicks,controls:packed};running=false;keys={};touch=null;joyVector={x:0,y:0};accumulator=0;publishRunCheckpoint();postDistrict();toast('CHECKING STAGE SCORE…',3);}
+ else if(campaign&&!proofLimited&&districtTicks===CAMPAIGN_TICKS){proofLimited=true;packed='';rankedStats={...run.result(),score:verifiedState?.banked||0,districts:verifiedState?.districts||0,helpers:verifiedState?.saved?.length||0,cleared:verifiedState?.districts?100:0};postProofLimit();toast('CONFIRMING COMPLETED SITES…',3);}
  else if(campaign&&proofLimited&&stageDone){finishRace(true);freeFinished=true;if(limitConfirmed)parent.postMessage({type:'elf-arcade-snow-free-finish',game:'snow-shoveller'},'*');}
  else if(!campaign&&(stageDone||run.ticks>=MAX_TICKS))finishRace(stageDone);
  if(campaign&&performance.now()-checkpointAt>=1000){checkpointAt=performance.now();publishRunCheckpoint();}
  accHud+=dt;if(accHud>.22){updateHud();accHud=0;}
 }
 function resize(){
- const rect=canvas.getBoundingClientRect();cw=Math.max(1,rect.width);ch=Math.max(1,rect.height);dpr=Math.min(window.devicePixelRatio||1,2);
- canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr);
+ const rect=canvas.getBoundingClientRect();cw=Math.max(1,rect.width);ch=Math.max(1,rect.height);dpr=cw<340?1:1.15;
+ canvas.width=Math.round(cw*dpr);canvas.height=Math.round(ch*dpr);ctx.imageSmoothingEnabled=false;
  zoom=Math.min(cw/(11.5*T),ch/(14*T));
 }
 function rect(x,y,w,h,c){ctx.fillStyle=c;ctx.fillRect(x,y,w,h);}
 function round(x,y,w,h,r,c){ctx.fillStyle=c;ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.fill();}
 function ellipse(x,y,rx,ry,c){ctx.fillStyle=c;ctx.beginPath();ctx.ellipse(x,y,rx,ry,0,0,Math.PI*2);ctx.fill();}
 function line(x1,y1,x2,y2,c,w=2){ctx.strokeStyle=c;ctx.lineWidth=w;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
-function drawTree(x,y,s=1){
- ctx.save();ctx.translate(x*T,y*T);ctx.scale(s,s);
- ellipse(4,14,20,9,'#143c42a0');rect(-4,-6,8,18,'#654a36');
- for(const [w,yy] of [[24,-26],[20,-39],[15,-50]]){ctx.fillStyle='#123e41';ctx.beginPath();ctx.moveTo(0,yy-16);ctx.lineTo(-w,yy+20);ctx.lineTo(w,yy+20);ctx.closePath();ctx.fill();
- ctx.fillStyle='#2a6963';ctx.beginPath();ctx.moveTo(0,yy-16);ctx.lineTo(w-5,yy+15);ctx.lineTo(0,yy+5);ctx.closePath();ctx.fill();
- ctx.strokeStyle='#e4f8e8';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(-w+5,yy+13);ctx.quadraticCurveTo(1,yy+5,w-5,yy+13);ctx.stroke();}
- ctx.restore();
+// Original evergreen pixel park artwork.
+function block(x,y,w,h,c){rect(Math.round(x/2)*2,Math.round(y/2)*2,Math.max(2,Math.round(w/2)*2),Math.max(2,Math.round(h/2)*2),c)}
+function pixelLine(x,y,xx,yy,w,c){const steps=Math.max(1,Math.ceil(Math.hypot(xx-x,yy-y)/2));for(let i=0;i<=steps;i++)block(x+(xx-x)*i/steps-w/2,y+(yy-y)*i/steps-w/2,w,w,c)}
+// Original workshop sprite art, generated for this game. Exact transparent assets are local.
+const dustArt={};for(const name of ['hero','crew-red','crew-blue','crew-green','crew-purple','crew-gold','racer-ride-player','racer-ride-red','racer-ride-blue','racer-ride-green','racer-ride-purple','racer-ride-gold','racer-walk-player','racer-walk-red','racer-walk-blue','racer-walk-green','racer-walk-purple','racer-walk-gold','station','shed','ruin','palm','pots','sand-a','sand-b','stone-a','stone-b','beach-sand','beach-water','beach-dunes','beach-depot','beach-seal','beach-seal-dark','beach-rocks','beach-driftwood','beach-buoy','beach-escort-red','beach-escort-blue','beach-escort-green','beach-escort-purple','beach-escort-gold','beach-cart-empty-red','beach-cart-empty-blue','beach-cart-empty-green','beach-cart-empty-purple','beach-cart-empty-gold','beach-cart-loaded-red','beach-cart-loaded-blue','beach-cart-loaded-green','beach-cart-loaded-purple','beach-cart-loaded-gold','beach-v2-player','beach-v2-depot','beach-v2-escort-red','beach-v2-escort-blue','beach-v2-escort-green','beach-v2-escort-purple','beach-v2-escort-gold','beach-v2-empty-red','beach-v2-empty-blue','beach-v2-empty-green','beach-v2-empty-purple','beach-v2-empty-gold','beach-v2-loaded-red','beach-v2-loaded-blue','beach-v2-loaded-green','beach-v2-loaded-purple','beach-v2-loaded-gold','beach-v2-stranded-red','beach-v2-stranded-blue','beach-v2-stranded-green','beach-v2-stranded-purple','beach-v2-stranded-gold','beach-v3-depot','beach-v3-seal','beach-v3-seal-dark']){const img=new Image();img.src='./dust-art/'+name+'.png';dustArt[name]=img;}
+const dustAssetsReady=Promise.all(Object.values(dustArt).map(img=>img.decode())).then(()=>{document.documentElement.dataset.desertAssetsReady='true';});
+function drawArt(name,x,y,w,h){const a=dustArt[name];if(!a?.complete||!a.naturalWidth)return false;ctx.drawImage(a,x,y,w,h);return true;}
+function fitArt(name,x,y,w,h){const a=dustArt[name];if(!a?.complete||!a.naturalWidth)return false;const scale=Math.min(w/a.naturalWidth,h/a.naturalHeight),ww=a.naturalWidth*scale,hh=a.naturalHeight*scale;ctx.drawImage(a,x+(w-ww)/2,y+h-hh,ww,hh);return true;}
+// Pixel-art helpers: all silhouettes use 2px steps, with directional lighting.
+function roundBlock(x,y,w,h,r,c){block(x+r,y,w-r*2,h,c);block(x,y+r,w,h-r*2,c);block(x+r/2,y+r/2,w-r,h-r,c);}
+function hazardStripe(x,y,w,h){
+ block(x,y,w,h,'#383c37');
+ for(let xx=x-h;xx<x+w;xx+=14){for(let yy=0;yy<h;yy+=2){let x0=Math.max(x,xx+yy),x1=Math.min(x+w,xx+yy+6);if(x1>x0)block(x0,y+yy,x1-x0,2,'#e4ad4d');}}
+}
+function metalPlate(x,y,w,h,c,light='#b5c3c1',dark='#4b6061'){
+ roundBlock(x,y,w,h,3,dark);roundBlock(x+2,y+2,w-4,h-4,2,c);block(x+4,y+2,w-8,2,light);block(x+3,y+h-4,w-6,2,dark);
+ for(const [xx,yy] of [[x+5,y+5],[x+w-7,y+5],[x+5,y+h-7],[x+w-7,y+h-7]]){block(xx,yy,2,2,'#394b4c');block(xx,yy-1,2,1,light)}
 }
 function drawHouse(x,y,col){
- ctx.save();ctx.translate(x*T,y*T);ellipse(55,110,83,30,'#143f4599');round(0,20,128,95,7,shade(0,20,128,115,[[0,'#ead2a9'],[.55,col],[1,'#805c51']]));for(let yy=35;yy<111;yy+=13)line(5,yy,123,yy,'#704e4666',1);round(9,32,110,70,5,'#e3c69f');
- ctx.fillStyle=shade(0,-30,65,36,[[0,'#a64f51'],[1,'#57303c']]);ctx.beginPath();ctx.moveTo(-11,29);ctx.lineTo(65,-30);ctx.lineTo(140,29);ctx.closePath();ctx.fill();
- ctx.fillStyle=shade(0,-23,65,24,[[0,'#ffffff'],[1,'#c1dfea']]);ctx.beginPath();ctx.moveTo(-4,18);ctx.lineTo(65,-23);ctx.lineTo(134,18);ctx.lineTo(122,16);ctx.lineTo(64,-11);ctx.lineTo(8,22);ctx.closePath();ctx.fill();
- round(46,64,33,51,3,'#624743');round(49,67,27,48,2,'#98694d');ellipse(69,92,2,2,'#f4d38e');
- for(const wx of [13,94]){round(wx,52,25,25,3,'#705849');round(wx+4,56,17,17,1,'#f6d786');line(wx+12,56,wx+12,72,'#fff4d5',2);line(wx+4,64,wx+21,64,'#fff4d5',2);}
- ctx.restore();
+ const width=col==='#aa735e'?132:190,height=col==='#aa735e'?172:172;
+ const px=x*T,py=y*T;
+ if(isBeach()){fitArt(col==='#aa735e'?'beach-rocks':'beach-driftwood',px,py,width,height);return;}
+ roundBlock(px+3,py+height-7,width-6,14,5,'#354549');
+ fitArt(col==='#aa735e'?'shed':'ruin',px-1,py-12,width+2,height+13);
 }
 function drawFurnace(){
  const x=F.x*T,y=F.y*T;
- ellipse(x+3,y+23,68,35,'#0b374482');ellipse(x,y+17,60,29,'#87a3a5');
- round(x-42,y-30,85,76,13,'#5b4144');round(x-38,y-28,76,69,10,shade(x-38,y-30,x+38,y+40,[[0,'#d69774'],[.5,'#a95e4b'],[1,'#6b3e3c']]));
- for(let row=0;row<4;row++){const yy=y-24+row*15;line(x-35,yy,x+35,yy,'#633f4188',1.4);for(let bx=-28+(row%2)*11;bx<33;bx+=22)line(x+bx,yy,x+bx,yy+14,'#633f4188',1.2);}
- round(x-20,y-66,39,42,4,'#704b49');round(x-24,y-70,47,8,3,'#d6a686');round(x-23,y-72,45,5,3,'#f2faff');
- round(x-31,y-12,62,42,11,'#2a303c');round(x-27,y-8,54,34,8,'#4a2932');
- let a=.65+Math.sin(anim*8)*.2;ellipse(x,y+9,24,15,'#f8a64a');ellipse(x,y+8,16,12,'#ffde79');
- for(let i=0;i<3;i++){const xx=x-14+i*14,yy=y+8-7*Math.sin(anim*7+i);ctx.fillStyle=i%2?'#fff1a5':'#f98b3f';ctx.beginPath();ctx.moveTo(xx-7,y+18);ctx.quadraticCurveTo(xx-7,yy-14,xx+2,yy-24);ctx.quadraticCurveTo(xx+10,yy-8,xx+8,y+18);ctx.fill();}
- round(x-48,y+19,96,13,5,'#483a3d');round(x-36,y+34,72,14,4,'#735e54');
- ctx.save();ctx.globalAlpha=.35+steam*.32;
- for(let i=0;i<4;i++){const yy=y-46-((anim*23+i*22)%97);ellipse(x+Math.sin(anim+i*2.8)*15,yy,9+i*2.2,5+i*1.7,'#e8fbfa');}
- ctx.restore();round(x-34,y+38,68,11,3,'#9d6e4e');
- ctx.fillStyle='#fff7d1';ctx.textAlign='center';ctx.font='900 14px Barlow Condensed, sans-serif';ctx.fillText('FURNACE',x,y+47);
- ctx.globalAlpha=.2+Math.max(0,.19*Math.sin(anim*4));ellipse(x,y,67,57,'#ffd96b');ctx.globalAlpha=1;
+ if(isBeach()){
+   // The depot is an equipment station AND a distinct enclosed animal care area.
+   // A seal remains a seal after arrival, keyed by the same server-confirmed rescue ID.
+   // Shift the depot to the left of the original docking point, so the
+   // actual clear route on the right connects its entrance to the water.
+   const left=x-210,top=y-101,w=240,h=113;
+   drawArt('beach-v3-depot',left,top,w,h);
+   block(left+10,y+13,101,13,'#765032');block(left+121,y+13,109,13,'#396f77');ctx.fillStyle='#fff2c8';ctx.textAlign='center';ctx.font='10px CabinetPixel,monospace';ctx.fillText('OIL DEPOT',left+60,y+23);ctx.fillText('SEAL CARE',left+175,y+23);
+   return;
+ }
+ roundBlock(x-62,y+27,124,17,5,'#394b53');
+ fitArt('station',x-78,y-90,156,138);
+ block(x-42,y+39,84,11,'#5d6f65');ctx.fillStyle='#fff2c8';ctx.textAlign='center';ctx.font='12px CabinetPixel,monospace';ctx.fillText('VAC STATION',x,y+48);
+ if(steam>.1){for(let i=0;i<5;i++){const yy=y-28-((anim*22+i*14)%38),xx=x+Math.sin(anim+i*3)*15;ctx.globalAlpha=(1-i*.16)*Math.min(.50,steam*.22);roundBlock(xx-3,yy,8+i*2,5,2,'#d0dddc')}ctx.globalAlpha=1;}
+}
+const beachReleases=new Map();
+function beginBeachRelease(h){
+ if(!isBeach())return;
+ const points=sealRoute(F,h),record={points,launch:null,district:state.level};
+ if(routeIsClear(points,run.tileClear))record.launch=run.ticks;
+ beachReleases.set(h.id,record);
+}
+function beachReleaseSnapshot(){
+ if(!isBeach()||!run)return [];
+ return state.saved.map(id=>{
+   const r=beachReleases.get(id);
+   if(r&&r.district===state.level&&r.launch==null&&routeIsClear(r.points,run.tileClear))r.launch=run.ticks;
+   const active=r?.district===state.level?r:null,pose=releasePose(id,run.ticks,F,active);
+   return {id,...pose,launch:active?.launch??null,routeClear:active?routeIsClear(active.points,run.tileClear):true};
+ });
+}
+function drawBeachReleased(){
+ for(const r of beachReleaseSnapshot()){
+   const x=r.x*T,y=r.y*T,sea=r.state==='swim'||r.y<3;
+   if(sea){
+     // A small wake and separate splashes visibly mark actual swimming,
+     // not a vanishing seal sprite. All points stay on nonwalkable sea tiles.
+     ctx.save();ctx.strokeStyle='#d9ffff';ctx.lineWidth=1.8;ctx.globalAlpha=.52;ctx.beginPath();ctx.ellipse(x,y+6,24+(run.ticks%6)*.6,8,0,0,Math.PI*2);ctx.stroke();ctx.restore();
+   }
+   if(r.state==='care'||r.state==='shuffle'){
+     fitArt(r.id==='Noel'?'beach-seal-dark':'beach-seal',x-28,y-26,56,46);
+     if(r.state==='care'){ctx.save();ctx.fillStyle='#e1f6ff';ctx.globalAlpha=.75;for(let k=0;k<4;k++){const xx=x+Math.sin(k*3.1+run.ticks*.3)*18,yy=y-11-((run.ticks+k*4)%17);ctx.beginPath();ctx.arc(xx,yy,2.4,0,Math.PI*2);ctx.fill()}ctx.restore();}
+   }else{
+     const sprite=dustArt[r.id==='Noel'?'beach-v3-seal-dark':'beach-v3-seal'],row=sea?1:0,size=sea?64:57;
+     if(sprite?.complete&&sprite.naturalWidth){ctx.save();ctx.translate(x,y);if(r.flip)ctx.scale(-1,1);ctx.drawImage(sprite,r.phase*128,row*128,128,128,-size/2,-size/2,size,size);ctx.restore();}
+   }
+ }
 }
 function drawIce(i){
- const x=i.x*T,y=i.y*T,h=HEROES.find(z=>z.id===i.id);
- ellipse(x+3,y+17,26,12,'#2f788489');
- drawPerson(x,y-4,h.coat,h.hat,.68,0);
- ctx.save();ctx.globalAlpha=.60;ctx.fillStyle=shade(x-26,y-42,x+26,y+32,[[0,'#efffff'],[.42,'#91dff2'],[1,'#428cbd']]);ctx.beginPath();ctx.moveTo(x,y-42);ctx.lineTo(x+25,y-23);ctx.lineTo(x+23,y+23);ctx.lineTo(x,y+32);ctx.lineTo(x-22,y+19);ctx.lineTo(x-25,y-22);ctx.closePath();ctx.fill();
- ctx.fillStyle='#e8ffffa6';ctx.beginPath();ctx.moveTo(x-22,y-19);ctx.lineTo(x,y-39);ctx.lineTo(x-2,y+20);ctx.lineTo(x-17,y+17);ctx.closePath();ctx.fill();
- line(x+9,y-30,x+14,y+8,'#efffff',3);line(x-9,y-2,x-16,y+13,'#f2ffff',3);
- ctx.restore();ctx.strokeStyle='#d2f5ff';ctx.lineWidth=1.6;ctx.beginPath();ctx.moveTo(x-16,y-19);ctx.lineTo(x-7,y-8);ctx.lineTo(x-14,y+4);ctx.lineTo(x+3,y+17);ctx.stroke();
- if(i.hp<i.max*.65){line(x+15,y-23,x+3,y-9,'#e8ffff',2);line(x+3,y-9,x+14,y+3,'#e8ffff',2);}
- round(x-23,y+31,46,7,3,'#153947');round(x-21,y+32,42*i.hp/i.max,5,2,'#fff0a6');
+ const x=i.x*T,y=i.y*T,h=HEROES.find(z=>z.id===i.id),f=clamp(i.hp/i.max,0,1);
+ if(run?.tileClear){for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){const gx=Math.floor(i.x)+dx,gy=Math.floor(i.y)+dy,xx=gx*T+2,yy=gy*T+2,c=run.tileClear(gx,gy)?'#68a690':'#9a6845';for(const [sx,sy] of [[xx,yy],[xx+T-10,yy],[xx,yy+T-10],[xx+T-10,yy+T-10]]){block(sx,sy,6,2,c);block(sx,sy,2,6,c)}}}
+ if(isBeach()){
+   const color=({Pip:'red',Merry:'green',Holly:'purple',Jingle:'gold',Noel:'blue'})[i.id]||'blue';
+   // Volunteer is already here with the animal, waiting for a safe route. Two independent, fully visible sprites.
+   fitArt('beach-v2-stranded-'+color,x-47,y-73,52,89);
+   fitArt(i.id==='Noel'?'beach-seal-dark':'beach-seal',x+4,y-28,68,58);
+   block(x-23,y+31,46,7,'#574233');block(x-21,y+33,42*(1-f),3,'#88cda3');
+   if(f===0&&!i.connected){block(x-32,y+41,64,13,'#5d6f65');ctx.font='9px CabinetPixel,monospace';ctx.fillStyle='#ffe3ac';ctx.textAlign='center';ctx.fillText('CLEAR PATH',x,y+51);}return;
+ }
+ // Dust buildup just behind the stranded worker; the person is never obscured at the face.
+ const mound=8+f*11;
+ roundBlock(x-26,y+12,52,18,7,'#7e8990');roundBlock(x-24,y+8,48,18,8,'#a8b1b4');roundBlock(x-20,y+6,40,10,5,'#ced3d0');
+ drawPerson(x,y-4,h?.coat||'#517fa7',h?.hat||'#9566a3',.70,0,{id:i.id,dx:0,dy:1,moving:false,equipped:false});
+ roundBlock(x-23,y+10-mound*.3,46,mound,6,'#99a2a5');roundBlock(x-20,y+8-mound*.3,40,mound-3,5,'#c6cdca');block(x-12,y+8-mound*.3,24,2,'#e4e7df');
+ block(x-23,y+31,46,7,'#5b6d61');block(x-21,y+33,42*(1-f),3,'#8bc6a4');
+ if(run?.tileClear&&f===0&&!i.connected){block(x-32,y+41,64,13,'#5d6f65');ctx.font='9px CabinetPixel,monospace';ctx.fillStyle='#ffe3ac';ctx.textAlign='center';ctx.fillText('CLEAR PATH',x,y+51);}
+}
+// Original 32-bit sprite atlases: the driver, steering wheel, tank, drive wheels and
+// mounted suction skirt are painted as ONE connected machine. The unequipped
+// recruit uses the actual four-pose directional human walk until the engine
+// grants its machine at the vacuum station.
+const RACER_CELL=128,racerMotion=new WeakMap();
+function vacuumPose(actor,x,y,s){
+ const rawX=Number(actor?.dx)||0,rawY=Number(actor?.dy)||0,n=Math.hypot(rawX,rawY);
+ const dx=n>.0001?rawX/n:0,dy=n>.0001?rawY/n:1;
+ const row=Math.abs(dx)>Math.abs(dy)?1:(dy<0?2:0),flip=row===1&&dx<0;
+ const mounted=!isBeach()&&(actor===state.player||actor?.equipped!==false);
+ let phase=0;
+ if(actor&&typeof actor==='object'){
+  let m=racerMotion.get(actor);
+  if(!m||m.mounted!==mounted){m={x,y,distance:0,mounted};racerMotion.set(actor,m);}
+  else{const d=Math.hypot(x-m.x,y-m.y);if(d<4*T&&d>.01)m.distance+=d;else if(d>=4*T)m.distance=0;m.x=x;m.y=y;}
+  // Animation advances only when the verified entity actually moves. Wheel
+  // rotation is distance-based and a genuine alternating walk is used on foot.
+  phase=Math.floor(m.distance/((mounted?13:14)*s))%4;
+ }
+ return {row,flip,phase,dx,dy,mounted};
+}
+function drawRacerDust(actor,pose,size){
+ if(!actor?.sucking)return;
+ const {row,flip}=pose;
+ // The intake is painted directly onto the chassis. Converging wisps are
+ // anchored to that skirt (four visible strips) rather than any floating tool.
+ const direction=row===0?{x:0,y:1}:row===2?{x:0,y:-1}:{x:flip?-1:1,y:0};
+ const a=direction.x,b=direction.y,tip=row===0?{x:0,y:size*.26}:row===1?{x:a*size*.45,y:size*.16}:{x:0,y:-size*.19};
+ const span=row===1?size*.20:size*.34;
+ const seed=actor===state.player?0:(actor.id||'').charCodeAt(0)%7;
+ for(let j=0;j<8;j++){const f=(anim*3.7+j*.127+seed*.083)%1,lateral=(j%4-1.5)*span*.57,dist=2+f*14;
+  const px=tip.x+a*dist-b*lateral*(.8+.2*f),py=tip.y+b*dist+a*lateral*(.8+.2*f);
+  block(px-1,py-1,2+(j%2),2,isBeach()?(j%3?'#392d25':'#78634a'):(j%3?'#d6ddd8':'#f2f0e6'));
+ }
+}
+function drawBeachSuction(actor,pose,size){
+ if(!actor?.sucking)return;
+ const {row,flip}=pose,dir=row===1?(flip?-1:1):0;
+ // Anchored to the actual handheld nozzle in the generated sprite. North view
+ // hides the nozzle behind the body, so only the leading oil streaks are shown.
+ const x=row===1?dir*size*.36:row===0?size*.19:0,y=row===2?-size*.28:size*.35;
+ for(let j=0;j<6;j++){const f=(anim*4+j*.17)%1;const dx=row===1?dir*(4+11*f):(j%3-1)*3,dy=row===1?(j%3-1)*2:(row===2?-1:1)*(3+8*f);ctx.globalAlpha=.8*(1-f*.5);block(x+dx,y+dy,2,2,j%2?'#241a17':'#75523d');}ctx.globalAlpha=1;
 }
 function drawPerson(x,y,coat,hat,s=1,bag=0,actor=null){
- ctx.save();ctx.translate(x,y);ctx.scale(s,s);ellipse(3,18,20,8,'#223e5660');
- const walk=actor&&actor.moving&&running?Math.sin(anim*11+x*.025)*3:0;
- round(-13,8+walk,11,14,4,'#263b4b');round(3,8-walk,11,14,4,'#263b4b');round(-14,17+walk,13,5,2,'#1a2b3c');round(2,17-walk,13,5,2,'#1a2b3c');
- if(actor){const fill=clamp(bag/(actor===state.player?cap():helperCap()),0,1);round(9,-19,21,35,7,'#183b4b');round(11,-17,17,31,5,shade(11,-17,28,14,[[0,'#a5c8d1'],[.35,'#496f82'],[1,'#254454']]));round(14,-13,11,22,3,'#173d54');if(fill>0)round(15,8-20*fill,9,20*fill,2,'#e6faff');round(13,-22,13,6,2,'#bc5145');line(25,-12,25,4,'#e5f5ff',1.2);}
- line(-11,-2,-18,7+walk,coat,9);line(11,-2,18,7-walk,coat,9);ellipse(-18,8+walk,4.7,5,'#f6e5c9');ellipse(18,8-walk,4.7,5,'#f6e5c9');
- round(-14,-12,28,30,10,shade(-15,-10,16,14,[[0,'#ffffff'],[.13,coat],[.8,coat],[1,'#294254']]));
- line(0,-8,0,13,'#223746',1.5);round(-13,8,26,5,2,'#354351');round(-4,7,8,7,2,'#dfbc70');round(-2,9,4,3,1,'#354351');
- ctx.fillStyle='#e5ac89';ctx.beginPath();ctx.moveTo(-8,-21);ctx.lineTo(-20,-25);ctx.lineTo(-14,-10);ctx.lineTo(-8,-13);ctx.closePath();ctx.fill();ctx.beginPath();ctx.moveTo(8,-21);ctx.lineTo(20,-25);ctx.lineTo(14,-10);ctx.lineTo(8,-13);ctx.closePath();ctx.fill();ellipse(0,-16,12,12,'#ac765d');ellipse(-1,-18,11.3,10.6,shade(-11,-26,10,-9,[[0,'#ffe2bd'],[1,'#d69978']]));
- ellipse(-4,-17,1.7,2,'#283a46');ellipse(4,-17,1.7,2,'#283a46');ellipse(-8,-13,2.4,1.5,'#e58b83');ellipse(7,-13,2.4,1.5,'#e58b83');line(-2,-11,2,-11,'#a36858',1.2);
- round(-13,-10,26,6,3,'#f3e2ba');round(7,-8,6,13,2,'#dca95e');
- ctx.fillStyle=shade(-15,-42,13,-22,[[0,'#fff0c1'],[.35,hat],[1,'#8a714c']]);ctx.beginPath();ctx.moveTo(-14,-24);ctx.quadraticCurveTo(-12,-36,2,-44);ctx.quadraticCurveTo(12,-52,19,-44);ctx.quadraticCurveTo(10,-42,12,-34);ctx.lineTo(15,-26);ctx.closePath();ctx.fill();round(-15,-28,30,6,3,'#b8453e');ellipse(19,-44,4,4,'#ffd170');ctx.restore();
+ ctx.save();ctx.translate(x,y);ctx.scale(s,s);
+ const main=actor===state.player,rider=main||(!isBeach()&&actor?.equipped!==false);
+ const color=main?'player':({Pip:'red',Merry:'green',Holly:'purple',Jingle:'gold',Noel:'blue'}[actor?.id]||'blue');
+ // Stranded driver is upright and motionless; the walking atlas begins only
+ // after all nine tiles and a station path are legitimately cleared.
+ if(!rider&&!actor?.path&&!actor?.carryingSeal&&!(isBeach()&&actor?.equipped)){
+  const name=({Pip:'crew-red',Merry:'crew-green',Holly:'crew-purple',Jingle:'crew-gold',Noel:'crew-blue'}[actor?.id]||'crew-blue');
+  const img=dustArt[name];if(img?.complete&&img.naturalWidth){const h=73,w=h*img.naturalWidth/img.naturalHeight;ctx.drawImage(img,-w/2,-53,w,h);}
+  ctx.restore();return;
+ }
+ const pose=vacuumPose(actor,x,y,s),{row,flip,phase}=pose;
+ if(isBeach()){
+   const mode=actor.carryingSeal?'escort':actor.bag>0?'loaded':'empty';
+   const sprite=dustArt[main?'beach-v2-player':'beach-v2-'+mode+'-'+color],size=main?106:126;
+   if(main&&row===2)drawBeachSuction(actor,pose,size);
+   if(sprite?.complete&&sprite.naturalWidth){ctx.save();if(flip)ctx.scale(-1,1);ctx.drawImage(sprite,phase*128,row*128,128,128,-size/2,-size*.76,size,size);ctx.restore();}
+   if(main&&row!==2)drawBeachSuction(actor,pose,size);
+   ctx.restore();return;
+ }
+ const sprite=dustArt[(rider?'racer-ride-':'racer-walk-')+color];
+ const size=rider?85:82,left=-size/2,top=rider?-62:-57;
+ roundBlock(rider?-31:-17,12,rider?62:34,rider?13:8,4,'#303e44');
+ // Behind the elevated body is the rear-facing suction skirt.
+ if(rider&&row===2)drawRacerDust(actor,pose,size);
+ if(sprite?.complete&&sprite.naturalWidth){
+  ctx.save();if(flip)ctx.scale(-1,1);
+  ctx.drawImage(sprite,phase*RACER_CELL,row*RACER_CELL,RACER_CELL,RACER_CELL,left,top,size,size);
+  ctx.restore();
+ }
+ if(rider&&row!==2)drawRacerDust(actor,pose,size);
+ ctx.restore();
 }
-function shade(x,y,x2,y2,stops){const g=ctx.createLinearGradient(x,y,x2,y2);for(const [p,c] of stops)g.addColorStop(p,c);return g;}
-function drawSnow(x,y,v){
- if(v<=.006)return;
- const px=x*T,py=y*T,n=hash(x,y,13),f=clamp(v/.85,0,1),inset=(1-f)*T*.43;
- const has=(xx,yy)=>xx>=0&&yy>=0&&xx<W&&yy<H&&state.snow[tileIndex(xx,yy)]>.82;
- const left=has(x-1,y)&&f>.96,right=has(x+1,y)&&f>.96,top=has(x,y-1)&&f>.96,bottom=has(x,y+1)&&f>.96;
- const l=px+(left?-.4:inset+1),r=px+T-(right?-.4:inset+1),t=py+(top?-.4:inset+1),b=py+T-(bottom?-.4:inset+1);
- const rad=Math.min((r-l)*.43,7+n*6),depth=clamp(v/3.5,0,1);
- const path=(dy)=>{const a=left||top?0:rad,c=top||right?0:rad,d=right||bottom?0:rad,e=bottom||left?0:rad;ctx.beginPath();ctx.moveTo(l+a,t+dy);ctx.lineTo(r-c,t+dy);ctx.quadraticCurveTo(r,t+dy,r,t+c+dy);ctx.lineTo(r,b-d+dy);ctx.quadraticCurveTo(r,b+dy,r-d,b+dy);ctx.lineTo(l+e,b+dy);ctx.quadraticCurveTo(l,b+dy,l,b-e+dy);ctx.lineTo(l,t+a+dy);ctx.quadraticCurveTo(l,t+dy,l+a,t+dy);ctx.closePath();};
- if(!bottom){path(3+depth*3);ctx.fillStyle='#7dacc6';ctx.fill();}
- path(0);ctx.fillStyle=shade(px,py,px+T,py+T,[[0,'#ffffff'],[.48,'#f1faff'],[1,'#d9edf7']]);ctx.fill();
- if(f>.55&&n>.25)ellipse(px+T*(.31+n*.2),py+T*.33,5+depth*6,2.4+depth,'#ffffffb0');
- if(!bottom&&f>.3)line(l+rad*.5,b-2,r-rad*.5,b-2,'#c1deef',1.2);
-}
+// Industrial workshop pavement beneath thick dust.
+// Slab edges, weathering and steel joints are visual only, not obstacles.
+const groundPatterns={};
 function drawGround(x,y){
- const px=x*T,py=y*T,n=hash(x,y,9),near=dist(x+.5,y+.5,F.x,F.y)<3.15;
- if(near){rect(px,py,T,T,n>.5?'#77919b':'#819ba3');round(px+1,py+1,T-2,T-2,3,n>.5?'#9ab2bd':'#a3bbc3');line(px+3,py+T-3,px+T-4,py+T-3,'#6b8b9b',1);}
- else{rect(px,py,T,T,n>.48?'#8b9c9a':'#90a19f');for(let j=0;j<3;j++){const a=hash(x+j,y,22),b=hash(x,y+j,24);ellipse(px+4+a*34,py+4+b*34,1.5+a*2,.8+b,'#607e8555');}if(n>.65)line(px+8,py+31,px+20,py+29,'#b3c5c1',1);}
+ const px=x*T,py=y*T;
+ if(isBeach()){
+  const name=y<3?'beach-water':x===0||x===W-1||y===H-1?'beach-dunes':'beach-sand';
+  const img=dustArt[name];if(!groundPatterns[name]&&img?.complete&&img.naturalWidth){const pat=ctx.createPattern(img,'repeat');pat.setTransform(new DOMMatrix().scale(.78));groundPatterns[name]=pat;}
+  if(groundPatterns[name]){ctx.fillStyle=groundPatterns[name];ctx.fillRect(px,py,T+1,T+1);}else block(px,py,T,T,y<3?'#38aeb9':'#ebc685');
+  if(y===2){for(let i=0;i<T;i+=4){let yy=py+T-8+Math.sin((px+i)/28)*4;block(px+i,yy,4,5,'#c5f4e6');block(px+i,yy+5,4,4,'#f8e3ae');}}
+  return;
+ }
+ const name=state.level%2===1?'stone-b':'stone-a';
+ if(!groundPatterns[name]&&dustArt[name]?.complete&&dustArt[name].naturalWidth){
+  const pat=ctx.createPattern(dustArt[name],'repeat');const scale=1.28;
+  // The vacuum station reveals a portion of the same industrial floor as the surrounding workshop.
+  pat.setTransform(new DOMMatrix().translate(F.x*T-164,F.y*T-164).scale(scale));groundPatterns[name]=pat;
+ }
+ if(groundPatterns[name]){ctx.fillStyle=groundPatterns[name];ctx.fillRect(px,py,T+1,T+1);}
+ else block(px,py,T,T,'#4d5f67');
+ // Original impassable boundary dressed as a low steel wall.
+ if(x===0||x===W-1||y===0||y===H-1){block(px,py,T,T,'#24353b');block(px,py+2,T,9,'#6c8288');block(px,py+11,T,2,'#1e282f');for(let xx=px;xx<px+T;xx+=12)block(xx,py+2,2,10,'#44555f');}
+}
+let sandTexture=null,sandTextureLevel=0;
+function noise2(x,y,scale,seed){
+ const xx=x/scale,yy=y/scale,ix=Math.floor(xx),iy=Math.floor(yy),fx=xx-ix,fy=yy-iy,
+  ax=fx*fx*(3-2*fx),ay=fy*fy*(3-2*fy);
+ return (hash(ix,iy,seed)*(1-ax)+hash(ix+1,iy,seed)*ax)*(1-ay)+(hash(ix,iy+1,seed)*(1-ax)+hash(ix+1,iy+1,seed)*ax)*ay;
+}
+function makeSandTexture(level){
+ const tex=new Uint8ClampedArray(MW*MH*3),src=isBeach()?(level%2===1?oilB:oilA):(level%2===1?sandB:sandA),mirror=(k,n)=>{k=((k%(n*2))+n*2)%(n*2);return k<n?k:2*n-1-k;};
+ for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
+  const xx=mirror(x+level*19,src.w),yy=mirror(y+level*9,src.h),k=(y*MW+x)*3,j=(yy*src.w+xx)*3;
+  // Preserve the generated hand-pixelled lint fibers while blending in a little local
+  // lighting and varying the dust palette each new site.
+  const n=noise2(x,y,72,level+73),shift=(n-.5)*7;
+  if(isBeach()){tex[k]=src.data[j]*1.04+9+shift*.22;tex[k+1]=src.data[j+1]*1.04+8+shift*.22;tex[k+2]=src.data[j+2]*1.04+8+shift*.22;}else{tex[k]=src.data[j]*.92+190*.08+shift;tex[k+1]=src.data[j+1]*.92+197*.08+shift;tex[k+2]=src.data[j+2]*.92+198*.08+shift;}
+ }
+ return tex;
 }
 function drawSnowField(){
  if(!snowCanvas){snowCanvas=document.createElement('canvas');snowCanvas.width=MW;snowCanvas.height=MH;snowCtx=snowCanvas.getContext('2d');snowPixels=snowCtx.createImageData(MW,MH);}
- if(snowDirty){const data=snowPixels.data;for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){const i=y*MW+x,b=baseline[i],f=b>0?clamp(field[i]/b,0,1):0,k=i*4;const edge=y+1<MH&&baseline[i+MW]>0?clamp(field[i+MW]/baseline[i+MW],0,1):0;const cover=clamp(b/.005,0,1),rim=Math.max(0,f-edge);data[k]=248-62*rim;data[k+1]=253-36*rim;data[k+2]=255-16*rim;data[k+3]=Math.round(Math.pow(f,.65)*cover*255);}snowCtx.putImageData(snowPixels,0,0);snowDirty=false;}
- ctx.save();ctx.imageSmoothingEnabled=true;ctx.drawImage(snowCanvas,0,0,W*T,H*T);ctx.restore();
-}
-function drawVacuum(a,size=1){
- const px=a.x*T,py=a.y*T,nx=px+a.dx*.82*T,ny=py+a.dy*.82*T;
- ctx.save();ctx.lineCap='round';for(const [color,width] of [['#183748',8],['#708a96',5],['#a4c7d2',2]]){ctx.strokeStyle=color;ctx.lineWidth=width*size;ctx.beginPath();ctx.moveTo(px+22*size,py-15*size);ctx.bezierCurveTo(px+35*size,py+17*size, nx-a.dx*16,ny-a.dy*16,nx,ny);ctx.stroke();}
- ctx.translate(nx,ny);ctx.rotate(Math.atan2(a.dy,a.dx)+Math.PI/2);const width=(11+(a===state.player?state.up.power:1))*size;round(-width,-8*size,2*width,17*size,4*size,'#16394a');round(-width+1,-7*size,2*width-2,12*size,3*size,shade(-width,-8,width,9,[[0,'#b3dce8'],[.45,'#47768d'],[1,'#26475a']]));round(-width+2,4*size,2*width-4,4*size,2,a.sucking?'#d4f8ff':'#7496a6');ctx.restore();
+ if(!sandTexture||sandTextureLevel!==state.level){sandTextureLevel=state.level;sandTexture=makeSandTexture(state.level);}
+ if(snowDirty){
+  const data=snowPixels.data;
+  for(let y=0;y<MH;y++)for(let x=0;x<MW;x++){
+   const i=y*MW+x,b=baseline[i],f=b>0?clamp(field[i]/b,0,1):0,k=i*4,cover=clamp(b/.005,0,1);
+   const adjacent=y+1<MH&&baseline[i+MW]>0?clamp(field[i+MW]/baseline[i+MW],0,1):0;
+   const rim=Math.max(0,f-adjacent),shade=rim>.45?25:rim>.20?13:0,t=i*3;
+   if(isBeach()){const thin=(1-cover)*.25;data[k]=sandTexture[t]*(1-thin)+64*thin;data[k+1]=sandTexture[t+1]*(1-thin)+51*thin;data[k+2]=sandTexture[t+2]*(1-thin)+41*thin+Math.min(4,rim*4);}else{data[k]=sandTexture[t]-shade;data[k+1]=sandTexture[t+1]-shade;data[k+2]=sandTexture[t+2]-shade;}data[k+3]=Math.round(Math.pow(f,challenge?.rescue_rules===BEACH_TWO_PASS_RULES?1.05:.62)*cover*255);
+  }
+  snowCtx.putImageData(snowPixels,0,0);snowDirty=false;
+ }
+ ctx.save();ctx.imageSmoothingEnabled=false;ctx.drawImage(snowCanvas,0,0,W*T,H*T);ctx.restore();
 }
 function render(){
  if(!canvas.width)return;
  ctx.setTransform(dpr,0,0,dpr,0,0);
- const grad=ctx.createLinearGradient(0,0,0,ch);grad.addColorStop(0,'#6ba4a7');grad.addColorStop(1,'#2d6e6e');rect(0,0,cw,ch,grad);
+ const grad=ctx.createLinearGradient(0,0,0,ch);grad.addColorStop(0,'#394e5c');grad.addColorStop(1,'#172631');rect(0,0,cw,ch,grad);
  const fullW=W*T,fullH=H*T;
- const halfX=cw/(2*zoom),halfY=ch/(2*zoom);
- const targetX=clamp(cam.x,halfX,Math.max(halfX,fullW-halfX));
- const targetY=clamp(cam.y,halfY,Math.max(halfY,fullH-halfY));
- ctx.save();ctx.translate(cw/2,ch/2);ctx.scale(zoom,zoom);ctx.translate(-targetX,-targetY);
- rect(0,0,fullW,fullH,'#567b75');
+ // Briefly keep the newly released animal AND the player in frame. The
+ // camera follows the actual seal release; no changes to controls or physics.
+ let viewZoom=zoom,focusX=cam.x,focusY=cam.y;
+ if(isBeach()&&run){
+  const recent=[...beachReleases.entries()].filter(([,r])=>r.district===state.level&&r.launch!=null&&run.ticks-r.launch<125).sort((a,b)=>b[1].launch-a[1].launch)[0];
+  if(recent){
+   const [id,r]=recent,age=run.ticks-r.launch,poses=beachReleaseSnapshot(),xs=[state.player.x*T,...poses.map(p=>p.x*T)],ys=[state.player.y*T,...poses.map(p=>p.y*T)],minX=Math.min(...xs),maxX=Math.max(...xs),minY=Math.min(...ys),maxY=Math.max(...ys);
+   const weight=Math.min(1,Math.max(0,(125-age)/30)),needed=Math.min(zoom,cw/(maxX-minX+120),ch/(maxY-minY+135));
+   viewZoom=zoom+(needed-zoom)*weight;
+   const hx=cw/(2*viewZoom)-53,hy=ch/(2*viewZoom)-57;
+   const wantX=clamp(cam.x,maxX-hx,minX+hx),wantY=clamp(cam.y,maxY-hy,minY+hy);
+   focusX=cam.x+(wantX-cam.x)*weight;focusY=cam.y+(wantY-cam.y)*weight;
+  }
+ }
+ const halfX=cw/(2*viewZoom),halfY=ch/(2*viewZoom);
+ const targetX=clamp(focusX,halfX,Math.max(halfX,fullW-halfX));
+ const targetY=clamp(focusY,halfY,Math.max(halfY,fullH-halfY));
+ ctx.save();ctx.translate(cw/2,ch/2);ctx.scale(viewZoom,viewZoom);ctx.translate(-targetX,-targetY);
+ rect(0,0,fullW,fullH,'#41545d');
  const lx=Math.max(0,Math.floor((targetX-halfX)/T)-1),rx=Math.min(W,Math.ceil((targetX+halfX)/T)+1);
  const ly=Math.max(0,Math.floor((targetY-halfY)/T)-1),ry=Math.min(H,Math.ceil((targetY+halfY)/T)+1);
  for(let y=ly;y<ry;y++)for(let x=lx;x<rx;x++){
   drawGround(x,y);
  }
  drawSnowField();
- drawHouse(2.2,15.4,'#aa735e');drawHouse(24.2,3.2,'#bc855f');
- for(const xy of [[2,4],[3,10],[8,24],[17,24],[20,3],[28,14],[27,24],[13,3],[3,23]])drawTree(xy[0],xy[1],.85+hash(xy[0],xy[1],1)*.45);
+ drawHouse(2.0,15.0,'#aa735e');drawHouse(24.0,3.0,'#bc855f');
+ // Steel support posts and fabric sacks sit on the original impassable perimeter.
+ if(isBeach()){fitArt('beach-buoy',.1*T,4*T,42,55);fitArt('beach-rocks',29.7*T,8*T,58,56);fitArt('beach-driftwood',.1*T,22*T,38,38);}else{for(const [xx,yy] of [[.55,5.2],[3.45,15.8],[29.5,8.7],[.45,22.5],[27.6,6.3]]){const ax=xx*T,ay=yy*T;roundBlock(ax-15,ay-4,34,7,3,'#36474d');fitArt('palm',ax-45,ay-108,90,113);}
+ fitArt('pots',0,7.4*T,34,36);fitArt('pots',29.95*T,18*T,38,40);}
+
+
  drawFurnace();
+ if(isBeach())drawBeachReleased();
  for(const i of state.ice)drawIce(i);
- for(const h of helpers){drawPerson(h.x*T,h.y*T,h.coat,h.hat,.82,h.bag,h);drawVacuum(h,.82);}
- const p=state.player;drawPerson(p.x*T,p.y*T,'#25845e','#3cae70',1.08,p.bag,p);drawVacuum(p,1.08);
+ for(const h of run?.travelers||[]){drawPerson(h.x*T,h.y*T,h.coat,h.hat,.82,0,h);}
+ for(const h of helpers){drawPerson(h.x*T,h.y*T,h.coat,h.hat,.82,h.bag,h);}
+ const p=state.player;drawPerson(p.x*T,p.y*T,'#4b8995','#e5ac4a',1.08,p.bag,p);
  for(const a of particles){ctx.globalAlpha=clamp(a.life/a.max,0,1);ellipse(a.x,a.y,a.r,a.r*.8,a.color);}ctx.globalAlpha=1;
- ctx.strokeStyle='#d8f5e35b';ctx.lineWidth=6;ctx.strokeRect(3,3,fullW-6,fullH-6);
+ ctx.strokeStyle='#7a949b5b';ctx.lineWidth=6;ctx.strokeRect(3,3,fullW-6,fullH-6);
  ctx.restore();
  // Keep the furnace findable even when the camera leaves it behind.
- const fx=cw/2+(F.x*T-targetX)*zoom,fy=ch/2+(F.y*T-targetY)*zoom;
+ const fx=cw/2+(F.x*T-targetX)*viewZoom,fy=ch/2+(F.y*T-targetY)*viewZoom;
  if(fx<32||fy<68||fx>cw-32||fy>ch-65){
   const vx=fx-cw/2,vy=fy-ch/2,edge=Math.max(1,Math.abs(vx)/(cw/2-34),Math.abs(vy)/(ch/2-72));
   const px=cw/2+vx/edge,py=ch/2+vy/edge;
@@ -509,7 +712,7 @@ function render(){
  }
  if(touch&&!document.documentElement.dataset.eaUnifiedControls){ctx.save();ctx.globalAlpha=.77;ellipse(touch.ox,touch.oy,51,51,'#0e354f7d');ctx.strokeStyle='#edffef';ctx.lineWidth=3;ctx.beginPath();ctx.arc(touch.ox,touch.oy,49,0,Math.PI*2);ctx.stroke();const vx=clamp(touch.x-touch.ox,-47,47),vy=clamp(touch.y-touch.oy,-47,47);ellipse(touch.ox+vx,touch.oy+vy,22,22,'#f7e0a0');ellipse(touch.ox+vx-4,touch.oy+vy-5,10,7,'#fff4cb');ctx.restore();}
 }
-function frame(t){const dt=last?Math.min(.12,(t-last)/1000):0;last=t;if(pendingDistrict&&t>=retryAt){postDistrict();toast("CHECKING DISTRICT SCORE…",3);}if(proofLimited&&!limitConfirmed&&t>=retryAt)postProofLimit();if(running&&!finished&&!pendingDistrict){accumulator=Math.min(.25,accumulator+dt);while(accumulator>=STEP&&!finished&&running&&!pendingDistrict){tick(STEP);accumulator-=STEP;}}else accumulator=0;window.ElfArcadeSound?.musicUpdate({active:rankedStarted&&running&&!finished&&!pendingDistrict});render();if(toastEnd&&t>toastEnd){$('toast').classList.remove('show');toastEnd=0;}requestAnimationFrame(frame);}
+function frame(t){const dt=last?Math.min(.12,(t-last)/1000):0;last=t;if(pendingDistrict&&t>=retryAt){postDistrict();toast("CHECKING STAGE SCORE…",3);}if(proofLimited&&!limitConfirmed&&t>=retryAt)postProofLimit();if(running&&!finished&&!pendingDistrict&&!stageBoundary){accumulator=Math.min(.25,accumulator+dt);while(accumulator>=STEP&&!finished&&running&&!pendingDistrict){tick(STEP);accumulator-=STEP;}}else accumulator=0;window.ElfArcadeSound?.musicUpdate({active:rankedStarted&&running&&!finished&&!pendingDistrict});render();if(toastEnd&&t>toastEnd){$('toast').classList.remove('show');toastEnd=0;}requestAnimationFrame(frame);}
 function inputPosition(e){const r=canvas.getBoundingClientRect();return{x:e.clientX-r.left,y:e.clientY-r.top};}
 canvas.addEventListener('pointerdown',e=>{if(window.elfArcadeJoystickActive?.()||!running||touch)return;e.preventDefault();const p=inputPosition(e);touch={id:e.pointerId,ox:p.x,oy:p.y,x:p.x,y:p.y};try{canvas.setPointerCapture(e.pointerId);}catch{}});
 canvas.addEventListener('pointermove',e=>{if(!touch||e.pointerId!==touch.id)return;e.preventDefault();const p=inputPosition(e);touch.x=p.x;touch.y=p.y;});
@@ -517,40 +720,47 @@ function release(e){if(touch&&e.pointerId===touch.id)touch=null;}
 canvas.addEventListener('pointerup',release);canvas.addEventListener('pointercancel',release);canvas.addEventListener('lostpointercapture',release);
 window.addEventListener('keydown',e=>{const key=e.key.toLowerCase();if(['arrowup','arrowdown','arrowleft','arrowright',' '].includes(key))e.preventDefault();keys[key]=true;if((key==='p'||key==='escape')&&running)open('menu');else if((key==='p'||key==='escape')&&$('menu').classList.contains('open'))close('menu');});
 window.addEventListener('keyup',e=>{keys[e.key.toLowerCase()]=false;});window.addEventListener('blur',()=>{keys={};touch=null;joyVector={x:0,y:0};save();publishRunCheckpoint();});window.addEventListener('resize',resize);
-document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};touch=null;joyVector={x:0,y:0};pendingUpgrade=null;save();publishRunCheckpoint();hiddenRunning=running&&!finished;running=false;accumulator=0;}else if(hiddenRunning){hiddenRunning=false;running=!finished&&!pendingDistrict;last=performance.now();}});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){keys={};touch=null;joyVector={x:0,y:0};pendingUpgrade=null;save();publishRunCheckpoint();hiddenRunning=running&&!finished;running=false;accumulator=0;}else if(hiddenRunning){hiddenRunning=false;running=!finished&&!pendingDistrict&&!stageBoundary;last=performance.now();}});
 window.addEventListener('pagehide',publishRunCheckpoint);
 $('giveUpBtn').addEventListener('click',async()=>{
  if(campaign||!managed||!running||finished||ElfConfirm.open)return;
  running=false;touch=null;keys={};refreshUpgrades();
- const approved=await ElfConfirm.ask({title:'Finish this run?',message:'Submit your current verified snow-clearing result?',accept:'Finish Run',cancel:'Keep Playing',danger:true});
+ const approved=await ElfConfirm.ask({title:'Finish this run?',message:'Bank your current score?',accept:'Finish Run',cancel:'Keep Playing',danger:true});
  if(finished)return;
  if(approved)finishRace(false);else{running=true;last=performance.now();refreshUpgrades();canvas.focus({preventScroll:true});}
 });
-$('startBtn').addEventListener('click',()=>{if(finished||rankedStarted||!challenge||!run)return;eventEarned=0;rankedStarted=true;raceStart=performance.now();close('welcome');updateRace();publishRunCheckpoint();});
+$('startBtn').addEventListener('click',()=>{if(finished||rankedStarted||!challenge||!run)return;eventEarned=0;rankedStarted=true;raceStart=performance.now();close('welcome');updateRace();if(acceptedBeachBoundary())openStageBoundary();else publishRunCheckpoint();});
 
-$('menuBtn').addEventListener('click',()=>{if(rankedStarted&&!finished)open('menu')});$('resumeBtn').addEventListener('click',()=>close('menu'));
+$('menuBtn').addEventListener('click',()=>{if(rankedStarted&&!finished&&!stageBoundary)open('menu')});$('resumeBtn').addEventListener('click',()=>close('menu'));
 $('guideBtn').addEventListener('click',()=>{$('menu').classList.remove('open');$('guide').classList.add('open');});
 $('guideClose').addEventListener('click',()=>{$('guide').classList.remove('open');$('menu').classList.add('open');});
 $('audioBtn').addEventListener('click',()=>{if(window.ElfArcadeSound){window.ElfArcadeSound.set("sfx",!window.ElfArcadeSound.enabled("sfx"));return;}audioEnabled=!audioEnabled;$('audioBtn').textContent='SOUND: '+(audioEnabled?'ON':'OFF');save();});window.ElfArcadeSound?.subscribe(p=>{audioEnabled=p.sfx;$('audioBtn').textContent='SOUND: '+(audioEnabled?'ON':'OFF');if(!p.sfx)for(const a of Object.values(sounds))a.pause();});
-$('resetBtn').addEventListener('click',async()=>{if(managed||finished||ElfConfirm.open)return;if(!await ElfConfirm.ask({title:'Reset Snow Vacuum?',message:'All saved coins, upgrades, helpers and districts will be cleared.',accept:'Reset Game',cancel:'Cancel',danger:true}))return;if(managed||finished)return;state=fresh();helpers=[];generateSnow();save();$('menu').classList.remove('open');updateHud();running=true;toast('FRESH SNOW · NEW START',2);});
-$('nextBtn').addEventListener('click',()=>{if(managed||finished)return;state.level++;generateSnow();cam.x=state.player.x*T;cam.y=state.player.y*T;save();updateHud();close('victory');toast('DISTRICT '+state.level+' · NEW SNOW!',2.2);});
-document.body.classList.add('race-mode');$('welcome').querySelector('p').innerHTML='Clear snow, deliver it to the furnace and rescue helpers. <b>You have 3 minutes. Deliver snow or rescue a helper to earn rewards.</b>'; $('menuText').textContent='Game paused.';$('giveUpBtn').textContent='FINISH RUN';$('startBtn').disabled=true;$('startBtn').textContent='LOADING CHALLENGE';
+$('resetBtn').addEventListener('click',async()=>{if(managed||finished||ElfConfirm.open)return;if(!await ElfConfirm.ask({title:'Reset Dust Racers?',message:'All saved coins, upgrades, helpers and districts will be cleared.',accept:'Reset Game',cancel:'Cancel',danger:true}))return;if(managed||finished)return;state=fresh();helpers=[];generateSnow();save();$('menu').classList.remove('open');updateHud();running=true;toast('FRESH START',2);});
+$('nextBtn').addEventListener('click',()=>{if(managed||finished)return;state.level++;generateSnow();cam.x=state.player.x*T;cam.y=state.player.y*T;save();updateHud();close('victory');toast('STAGE '+state.level+(isBeach()?' · NEXT BEACH!':' · NEW WORKSHOP!'),2.2);});
+document.body.classList.add('race-mode');$('welcome').querySelector('p').innerHTML='Drive a vacuum, unload at the station and rescue stranded drivers. <b>You have 3 minutes. Unload dust or rescue a helper to earn rewards.</b>'; $('menuText').textContent='Game paused.';$('giveUpBtn').textContent='FINISH RUN';$('startBtn').disabled=true;$('startBtn').textContent='LOADING CHALLENGE';
 function postProofLimit(){retryAt=performance.now()+2500;parent.postMessage({type:'elf-arcade-snow-proof-limit',game:'snow-shoveller'},'*');}
 addEventListener('message',e=>{if(e.source!==parent||!proofLimited||limitConfirmed||e.data?.type!=='elf-arcade-snow-proof-limit-receipt'||e.data.status!=='finished')return;limitConfirmed=true;if(Number.isSafeInteger(e.data.state?.banked))rankedStats.score=e.data.state.banked;toast('SCORE SAVED · NO MORE REWARDS THIS RUN',4);if(freeFinished)parent.postMessage({type:'elf-arcade-snow-free-finish',game:'snow-shoveller'},'*');});
 function postDistrict(){if(!pendingDistrict)return;retryAt=performance.now()+2500;parent.postMessage({type:'elf-arcade-snow-district',game:'snow-shoveller',trace:pendingDistrict},'*');}
-addEventListener('message',e=>{if(e.source!==parent||!pendingDistrict||e.data?.district!==pendingDistrict.district)return;const d=e.data;if(d.type==='elf-arcade-snow-district-error'){retryAt=performance.now()+2000;return;}if(d.type!=='elf-arcade-snow-district-receipt'||!['active','finished'].includes(d.status)||d.state?.districts!==pendingDistrict.district+1)return;verifiedState=d.state;pendingDistrict=null;packed='';districtTicks=0;retryAt=0;if(d.status==='finished'){rankedStats=run.result();rankedStats.score=d.state.banked;finishRace(true);return;}run=createCampaign(challenge.seed,campaignHooks,d.state);bindRun();running=!document.hidden;hiddenRunning=document.hidden;last=performance.now();canvas.focus({preventScroll:true});toast('DISTRICT '+state.level+' · NEW SNOW!',2.2);updateRace();updateHud();publishRunCheckpoint();});
-function begin(c,saved){challenge=c;campaign=c.version===CAMPAIGN_VERSION;verifiedState=c.state||null;if(campaign){$('giveUpBtn').style.display='none';$('welcome').querySelector('p').textContent='Clear ten districts. Rescue helpers, deliver snow to the furnace and spend coins on upgrades.';$('raceClock').textContent='DISTRICT 1 / 10';}campaignHooks={harvest:(actor,removed,x,y)=>{if(removed>0&&Math.random()<.35)sparkle(x,y,'#e8ffff',3);if(actor===state.player&&removed>0&&performance.now()-scoopAt>230){scoopAt=performance.now();sample('snow-step',.19);}},deposit:(actor,coins)=>{steam=1.3;sparkle(F.x,F.y,'#ffcf75',8);if(coins>0){toast((actor===state.player?'FURNACE DELIVERY':actor.id.toUpperCase()+' DELIVERED')+'  +'+coins+' COINS',1.35);sample('collect',.5)}},rescue:h=>{sparkle(h.x,h.y,'#f8e8a1',18);toast(h.id.toUpperCase()+' RESCUED! NEW HELPER JOINED',3);sample('success',.55)},district:(done,next)=>{if(next){particles.length=0;cam.x=state.player.x*T;cam.y=state.player.y*T;toast('DISTRICT '+done+' CLEAR! · DISTRICT '+next,2.5);sample('success',.55);}}};run=campaign?createCampaign(c.seed,campaignHooks,c.state||null):createSnowRun(c.seed,campaignHooks);if(campaign&&c.state?.restarted_district)$('welcome').querySelector('p').textContent+=' Previous districts saved. The server restart speed-bonus rule still applies.';bindRun();$('startBtn').disabled=false;$('startBtn').textContent='START VACUUMING';updateHud();if(saved)void restoreDistrict(saved,c);}
+addEventListener('message',e=>{if(e.source!==parent||!pendingDistrict||e.data?.district!==pendingDistrict.district)return;const d=e.data;if(d.type==='elf-arcade-snow-district-error'){retryAt=performance.now()+2000;return;}if(d.type!=='elf-arcade-snow-district-receipt'||!['active','finished'].includes(d.status)||d.state?.districts!==pendingDistrict.district+1)return;const previousBank=verifiedState?.banked||0;verifiedState=d.state;pendingDistrict=null;packed='';districtTicks=0;retryAt=0;if(d.status==='finished'){rankedStats=run.result();rankedStats.score=d.state.banked;finishRace(true);return;}run=createCampaign(challenge.seed,campaignHooks,d.state);bindRun();updateRace();updateHud();if(isBeach()){boundaryAward=displayPoints(d.state.banked)-displayPoints(previousBank);cashoutPending=false;openStageBoundary();}else{running=!document.hidden;hiddenRunning=document.hidden;last=performance.now();canvas.focus({preventScroll:true});toast('STAGE '+state.level+' · NEW WORKSHOP!',2.2);publishRunCheckpoint();}});
+function begin(c,saved){challenge=c;if(isBeach()){document.body.classList.add('beach-mode');sandTexture=null;sandTextureLevel=0;snowDirty=true;
+document.querySelector('.head h1').innerHTML='BEACH <b>CLEANERS</b>';document.title='Beach Cleaners';$('welcomeTitle').innerHTML='BEACH<br><em>CLEANERS</em>';
+document.querySelector('.stats .stat:nth-child(3) span').textContent='SEALS SAFE';document.querySelector('.levelBar>span').textContent='OIL CLEARED';document.querySelector('.bagLine>span').textContent='OIL TANK';
+UPGRADE[0].name='MOTOR';UPGRADE[0].desc=(challenge?.rescue_rules===BEACH_SWEEP_RULES||challenge?.rescue_rules===BEACH_TWO_PASS_RULES)?'CLEANS A WIDER AREA':'REMOVE OIL FASTER';UPGRADE[1].name='TANK CAPACITY';UPGRADE[1].desc='CARRY MORE OIL';UPGRADE[2].name='TROLLEY SPEED';UPGRADE[2].desc='FASTER LOADED TROLLEYS';UPGRADE[3].name='CREW BOOTS';UPGRADE[3].desc='FASTER VOLUNTEERS AND SEAL ESCORTS';buildShop();
+document.querySelector('#menu .eyebrow').textContent='BEACH CLEANERS';document.querySelector('#guide .eyebrow').textContent='BEACH CLEANUP';$('guideTitle').innerHTML='CLEAN · RESCUE<br><em>UPGRADE</em>';
+const ps=document.querySelectorAll('#guide p');ps[0].textContent='Clear oil and rescue seals. Move your suction wand over the oil to fill your canister.';ps[1].textContent='Empty your canister at the rescue depot for coins. Volunteers can collect and deliver full canisters for you. Spend coins: Motor widens suction, Tank Capacity holds more oil, Crew Boots speed up volunteers and escorts, Trolley Speed speeds up full canister deliveries.';ps[2].textContent='Clear the oil around each seal and a path to the depot. The volunteer takes it to the depot; clear a path to the sea so it can swim free. Clear the beach to cash out or continue.';
+canvas.setAttribute('aria-label','Walk with a handheld oil suction wand. Rescue seals with coastal volunteers, and collect oil.');
+}campaign=c.version===CAMPAIGN_VERSION;verifiedState=c.state||null;if(campaign){document.body.classList.add('campaign-mode');const stats=document.querySelector('.stats'),box=$('cleared').parentElement;box.hidden=true;const score=document.createElement('div');score.className='stat cabinetScore';const caption=document.createElement('span');caption.textContent='SCORE';score.append(caption,$('raceScore'));stats.append(score);const rack=$('meterRack');rack.hidden=false;rack.append(document.querySelector('.levelBar'),$('bagBox'));$('giveUpBtn').style.display='none';$('welcome').querySelector('p').textContent=isBeach()?'Clean ten beaches. Rescue seals, unload oil and upgrade your machine.':'Clean ten workshops. Rescue drivers, unload dust and upgrade your motor.';$('raceClock').textContent='STAGE 1 / 10';}campaignHooks={harvest:(actor,removed,x,y)=>{if(removed>0&&Math.random()<.35)sparkle(x,y,'#e1dcce',3);if(actor===state.player&&removed>0&&performance.now()-scoopAt>230){scoopAt=performance.now();sample('select',.055);}},deposit:(actor,coins)=>{steam=1.3;sparkle(F.x,F.y,'#ffcf75',8);if(coins>0){toast((actor===state.player?(isBeach()?'OIL UNLOADED':'DUST UNLOADED'):helperName(actor.id).toUpperCase()+' DELIVERED')+'  +'+coins+' COINS',1.35);sample('collect',.5)}},freed:h=>{sparkle(h.x,h.y,'#8ed5ab',12);toast(helperName(h.id).toUpperCase()+(isBeach()?' TAKING SEAL TO CARE':' WALKING TO VAC STATION'),3);sample('success',.35)},rescue:h=>{beginBeachRelease(h);sparkle(h.x,h.y,'#f8e8a1',18);toast(helperName(h.id).toUpperCase()+(isBeach()?' SEAL SAFE!':' RIDE-ON COLLECTED!'),3);sample('success',.55)},handoff:h=>{toast(helperName(h.id).toUpperCase()+' COLLECTED OIL CAN',2);sample('collect',.25)},district:(done,next)=>{if(next){particles.length=0;cam.x=state.player.x*T;cam.y=state.player.y*T;toast('STAGE '+done+' CLEAR! · STAGE '+next,2.5);sample('success',.55);}}};run=campaign?createCampaign(c.seed,campaignHooks,c.state||null):createSnowRun(c.seed,campaignHooks);if(campaign&&c.state?.restarted_district)$('welcome').querySelector('p').textContent+=' Completed workshops are saved.';bindRun();$('startBtn').disabled=false;$('startBtn').textContent='START CLEANING';updateHud();if(saved)void restoreDistrict(saved,c);}
 function bindRun(){
  state=run.state;helpers=run.helpers;field=run.field;baseline=run.baseline;initialSnow=run.initialSnow;snowDirty=true;cam.x=state.player.x*T;cam.y=state.player.y*T;updateHud();}
  // Keep the native renderer visible but no ranked state is accepted until the parent provides a signed attempt challenge.
  state=fresh();helpers=[];generateSnow();cam.x=state.player.x*T;cam.y=state.player.y*T;resize();buildShop();updateHud();requestAnimationFrame(frame);
- addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='snow-shoveller'||challenge||!['snow-shoveller-replay-v1',CAMPAIGN_VERSION].includes(c?.version)||(c.version===CAMPAIGN_VERSION&&(c.rules!=='district-ledger-v2'||c.max_district_ticks!==CAMPAIGN_TICKS||c.max_bytes!==1048576))||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff||c.tick_hz!==HZ||(c.version!==CAMPAIGN_VERSION&&c.max_ticks!==MAX_TICKS))return;begin(c.version===CAMPAIGN_VERSION?{...c,state:e.data.state||c.state||null}:c,e.data.checkpoint);});
+ addEventListener('message',e=>{const c=e.data?.challenge;if(e.source!==parent||e.data?.type!=='elf-arcade-init'||e.data.game!=='snow-shoveller'||challenge||!['snow-shoveller-replay-v1',CAMPAIGN_VERSION].includes(c?.version)||(c.version===CAMPAIGN_VERSION&&(c.rules!=='district-ledger-v2'||(c.rescue_rules!=null&&c.rescue_rules!==RESCUE_RULES&&c.rescue_rules!==BEACH_RULES&&c.rescue_rules!==BEACH_SWEEP_RULES&&c.rescue_rules!==BEACH_TWO_PASS_RULES)||c.max_district_ticks!==CAMPAIGN_TICKS||c.max_bytes!==1048576))||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff||c.tick_hz!==HZ||(c.version!==CAMPAIGN_VERSION&&c.max_ticks!==MAX_TICKS))return;begin(c.version===CAMPAIGN_VERSION?{...c,state:e.data.state||c.state||null}:c,e.data.checkpoint);});
  addEventListener('message',e=>{if(e.source!==parent||e.data?.game!==checkpointGame)return;const d=e.data;if(d.type==='elf-arcade-resume-checkpoint'&&challenge)void restoreDistrict(d.checkpoint,challenge);if(d.type==='elf-arcade-checkpoint-flush'){publishRunCheckpoint();parent.postMessage({type:'elf-arcade-checkpoint-ack',game:checkpointGame,token:d.token},'*');}});
- parent.postMessage({type:'elf-arcade-ready'},'*');
+ dustAssetsReady.then(()=>parent.postMessage({type:'elf-arcade-ready'},'*')).catch(()=>{$('startBtn').disabled=true;$('startBtn').textContent='ARTWORK NOT LOADED';});
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
 let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!((window.ElfArcadeSound?.enabled('sfx')??audioEnabled)&&rankedStarted&&running&&!finished);
-window.elfArcadeHelpPause=(on)=>{if(on){if(eaHelpOwned)return true;eaHelpOwned=(running&&!finished);if(eaHelpOwned){keys={};touch=null;pendingUpgrade=null;open('menu');accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;keys={};touch=null;close('menu');accumulator=0;}return true;};
+window.elfArcadeHelpPause=(on)=>{if(on){if(stageBoundary)return false;if(eaHelpOwned)return true;eaHelpOwned=(running&&!finished);if(eaHelpOwned){keys={};touch=null;pendingUpgrade=null;open('menu');accumulator=0;}return true;}if(eaHelpOwned){eaHelpOwned=false;keys={};touch=null;close('menu');accumulator=0;}return true;};
 })();
 </script>
 <div class="ea-native-key-legend" aria-label="Keyboard controls">WASD / arrows move · Click upgrades</div></body>
