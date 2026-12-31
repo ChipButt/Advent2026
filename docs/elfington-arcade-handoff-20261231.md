@@ -24,3 +24,12 @@ Shifting Maze remains unapproved. Original concept works; private maze candidate
 - Cross-game reward balancing after all Workshop approvals remains outstanding. Owner wants broadly similar and rewarding payouts per average minute, strong play/challenge earns more, no random daily earning cap, featured pays snowballs only, regular pays tickets only. Fleet currently preliminary 5–7 per win; a verified 18-shot win awards 78 points/7. Word Tiles actual finished Hard 142/14 snowballs, Normal 129/12 tickets, Easy 102/10; no mid-game/abandoned farming. Do not treat automated fixture play speed as human completion times.
 - Do not deploy main/production, publish to public, or mark all 28 approved without owner approval.
 
+
+## 18:13 UK checkpoint — Dot resumed ownership
+
+Chip clarified that Codex was temporary assistance only; Dot is finishing Elfington. The candidate will be advanced on GitHub at each verified milestone, with explicit approval/release status here, so another authorized agent can resume without relying on the private worktree.
+- Word Tiles final guide: commit 0a8396868aa32865dde635e2b0903ca7398b053b, both 320/390 native tests pass, final visual sign-off pending. See docs/word-tiles-final-guide-verification-20261231.md.
+- Jigsaw: correct displayed daily-cap note for verified uncapped new featured attempts (old pinned caps remain represented). Two same-day 8×8 clear receipts each paid 16 snowballs, zero tickets; ordinary 16 tickets, zero snowballs.
+- Shifting Maze: official free Crowware Dungeon Delver and Antahonist downloads succeeded; commercial/edit license verified by the Maze worker; actual four-direction game preview pending.
+- Workshop current branch 5d0fd8af13cc37d6cf3171827e4221957a09dbe6 is an ancestor of this candidate, no divergence. Existing isolated DB lacks ranked arcade schema and replay Edge verifier. Build compiled; apply verified missing Workshop-only migrations and verifier before the branch fast-forward, then actual test-account smoke. No live deployment.
+- January/Wellness source exists in separate candidates; verified tasks, selectable list, two-hour reward windows, streak policy and actual player UI must be reconciled before enabling. User wants the full list and live only after explicit final review. Cross-game ticket audit remains a gate.
