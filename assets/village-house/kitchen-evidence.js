@@ -14,8 +14,8 @@
   if(current?.finished&&!current.complete){for(let i=0;i<25&&current?.finished&&!current.complete;i++)await new Promise(r=>setTimeout(r,100));if(current?.finished&&!current.complete)return false;}
   cancel();const geo=geometry(board,basket),s={geo,seq:0,frames:[],pending:true,finished:false,complete:false};current=s;
   try{
-   const res=await send('kitchenStart',{p_base:base,p_diet:diet,p_variant:variant,p_geometry:geo});
-   if(!res?.accepted||!res.session_id||res.seed!==137||res.rules!=='kitchen-exact-v1'){if(current===s)current=null;return false;}
+   const res=await send('kitchenStart',{p_base:base,p_diet:diet,p_variant:variant,p_geometry:geo,p_rules:"kitchen-exact-v2"});
+   if(!res?.accepted||!res.session_id||res.seed!==137||!['kitchen-exact-v1','kitchen-exact-v2'].includes(res.rules)){if(current===s)current=null;return false;}
    s.id=res.session_id;
    if(current!==s||s.cancelled){void send('kitchenStep',{p_session_id:s.id,p_seq:1,p_frames:[],p_op:'cancel'}).catch(()=>{});return false;}
    s.pending=false;s.last=performance.now();schedule(s);signal('started',{geometry:geo,variant});return true;
