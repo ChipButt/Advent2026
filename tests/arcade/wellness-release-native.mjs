@@ -1,7 +1,7 @@
 const {chromium,webkit}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';
 const jan=process.env.JANUARY_REAL_RPC==='1'?await import('../../proofs/january-resolutions/browser-db.mjs'):null;
 const fullJan=!!jan&&process.env.JANUARY_HYDRATION==='1';
-if(fullJan)for(const f of ['20261231011030_elfington_resolution_social_evidence_disabled.sql','20261231011040_elfington_resolution_specific_exercise_disabled.sql','20261231011050_elfington_hydration_resolution_disabled.sql'])await jan.db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
+if(fullJan)for(const f of ['20261231011030_elfington_resolution_social_evidence_disabled.sql','20261231011040_elfington_resolution_specific_exercise_disabled.sql','20261231011050_elfington_hydration_resolution_disabled.sql','20261231011060_elfington_resolution_window_policy_disabled.sql','20261231011070_elfington_resolution_daily_policy_disabled.sql'])await jan.db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
 
 const browser=await (process.env.ARCADE_ENGINE==='webkit'?webkit:chromium).launch({headless:true,executablePath:process.env.CHROMIUM||undefined,args:['--mute-audio','--no-sandbox','--disable-dev-shm-usage']}),root=process.cwd(),host='https://advent2026.chipinworks.co.uk',doc=fs.readFileSync('index.html','utf8'),app=fs.readFileSync('app.js','utf8'),hub=fs.readFileSync('assets/elfington/arcade-hub.js','utf8');
 const letterInitial={phase:'ready',level:1,progress:0,score:0,streak:0,stamps:3,turn:0,correct:0,letter:null,issued_ms:0,duration_ms:0,notice:'',rules:'letter-endurance-v2'},jigsawChallenge={version:2,art_version:'arcade-year-round-v1',grid:6,picture:'arcade-01',seed:'arcade-test-jigsaw',tokens:Array.from({length:36},(_,i)=>'00000000-0000-4000-8000-'+String(i).padStart(12,'0'))};
@@ -80,14 +80,16 @@ if(jan){
  await frame.locator('#overview').evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
  await frame.locator('#resolutionButton').waitFor({state:'hidden'});
  assert.equal((await jan.one('select public.elf_resolutions_state()')).enabled,false);
- await jan.enable();
- if(fullJan)await jan.db.exec("update elf_resolution_private.catalog set eligible=true,ready=true,threshold=case when key='guest-companion-care' then 2 else 1 end where key in ('meet-new-people','guest-companion-care','gym-stamina','gym-strength','hydration-water')");
+ if(fullJan){
+  await jan.db.exec(fs.readFileSync('supabase/migrations/20261231011080_elfington_january_approved_activation.sql','utf8'));
+  await jan.db.exec("begin; set local elfington.workshop_preview='isolated-no-real-wallets';"+fs.readFileSync('supabase/workshop-release/january-2027-isolated-preview.sql','utf8')+"commit;");
+ }else await jan.enable();
  await frame.locator('#overview').evaluate(()=>document.dispatchEvent(new Event('visibilitychange')));
  await frame.locator('#resolutionButton').waitFor({state:'visible',timeout:20000});
  await frame.locator('#resolutionButton').click();
  const sel=await jan.one('select public.elf_resolutions_state()');
  if(!sel.selection.length){
-  if(fullJan)assert.equal(await frame.locator('.res-choice').count(),12);
+  if(fullJan){assert.equal(await frame.locator('.res-choice').count(),12);assert.equal(await frame.locator('.res-choice[data-resolution=snowball-throw] strong').textContent(),'Have more fun with friends');}
   for(const key of ['visit-players','own-companion-care','give-gift','gym-workout',fullJan?'hydration-water':'sauna-relax'])await frame.locator('.res-choice[data-resolution="'+key+'"]').click();
   await p.screenshot({path:'/tmp/jan-native-'+w+'-choose.png'});
   await frame.locator('.res-primary').click();
@@ -96,9 +98,10 @@ if(jan){
   await frame.locator('#overview').evaluate(()=>window.dispatchEvent(new CustomEvent('elf-wellness-proof',{detail:{kind:'complete'}})));
  }
  await frame.locator('.res-row.completed[data-resolution="give-gift"]').waitFor();
- assert.equal(await frame.locator('[data-total]').textContent(),fullJan&&sel.progress.some(x=>x.key==='hydration-water'&&x.completed_today)?'×1.2':'×1.1');
+ assert.equal(await frame.locator('[data-total]').textContent(),fullJan?(sel.progress.some(x=>x.key==='hydration-water'&&x.completed_today)?'×3':'×2'):'×1.1');
  assert.equal(await frame.locator('.res-row').count(),5);
- const bounds=await frame.locator('.res-paper').evaluate(x=>({h:x.clientHeight,sh:x.scrollHeight,w:x.clientWidth,sw:x.scrollWidth}));assert.ok(bounds.sw<=bounds.w+1);
+ if(fullJan){assert.equal(await frame.locator('[data-boost-label]').textContent(),'Ticket boost until midnight');assert.equal(await frame.locator('[data-timer]').count(),0);assert.equal(await frame.locator('.res-streak').count(),0);assert.equal(await frame.locator('[data-home-timer]').textContent(),'Until midnight');}
+ const bounds=await frame.locator('.res-paper').evaluate(x=>({h:x.clientHeight,sh:x.scrollHeight,w:x.clientWidth,sw:x.scrollWidth}));assert.ok(bounds.sw<=bounds.w+1);if(fullJan)assert.ok(bounds.sh<=bounds.h+1,'daily checklist fits entirely');
  await p.screenshot({path:'/tmp/jan-native-'+w+'-progress.png'});
  await frame.locator('.res-close').click();
  console.log('JANUARY NATIVE PASS',w,'actual authoritative RPC selection, gift, receipt and disabled gates',bounds);
@@ -122,6 +125,7 @@ if(fullJan){
   await p.mouse.move(0,0);await p.mouse.up();
   const after=(await jan.one('select public.elf_resolutions_state()')).progress.find(x=>x.key==='hydration-water');assert.equal(after.completed_today,true);
   await p.screenshot({path:'/tmp/jan-native-'+w+'-hydration.png'});console.log('HYDRATION NATIVE PASS',w);
+  await p.locator('[data-nav=home]').click();await frame.locator('#resolutionButton').waitFor({state:'visible'});await frame.locator('#resolutionButton').click();await frame.locator('.res-row.completed[data-resolution=hydration-water]').waitFor();assert.equal(await frame.locator('[data-total]').textContent(),'×3');assert.equal(await frame.locator('[data-boost-label]').textContent(),'Ticket boost until midnight');await p.screenshot({path:'/tmp/jan-native-'+w+'-daily-boost.png'});await frame.locator('.res-close').click();
   await tab.click();await frame.locator('[data-entry=gym]').waitFor({state:'visible'});
  }
 }
