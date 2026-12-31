@@ -68,7 +68,7 @@ await p.waitForFunction(()=>document.querySelector('#accountButton')?.getAttribu
 await p.locator('[data-nav=home]').click();
 const frame=p.frameLocator('iframe[src*="village-house"]').first();const notice=frame.locator('[data-zone=newspaper]');await notice.waitFor({state:'visible'});await notice.click();
 const dialog=p.locator('#workshopNewspaper[open]');await dialog.waitFor({state:'visible'});
-const picker=p.locator('#elfingtonTimesEdition');await picker.waitFor();await p.locator('#workshopNewspaper[data-january-issue=true] .newspaper-page .newspaper-section-title').waitFor({state:'visible'});
+const picker=p.locator('#elfingtonTimesEdition');await picker.waitFor();await p.locator('#workshopNewspaper[data-january-issue=true] .newspaper-page .newspaper-section-title').first().waitFor({state:'visible'});
 const issue=midweek?'2027-01-07':'2027-01-01';await p.waitForFunction(v=>document.querySelector('#elfingtonTimesEdition')?.value===v,issue);
 assert.equal(await picker.locator('option').count(),midweek?4:2);
 const results=[];
@@ -76,7 +76,7 @@ async function turnAll(){
  const texts=[];for(let i=0;i<12;i++){const page=dialog.locator('.newspaper-stage>.newspaper-page:not(.newspaper-turn-leaf)');await page.waitFor();await p.waitForTimeout(150);
  const bounds=await page.evaluate(el=>{const b=el.querySelector('.newspaper-page-body'),rect=b.getBoundingClientRect(),r=el.getBoundingClientRect();return {h:b.clientHeight,sh:b.scrollHeight,w:b.clientWidth,sw:b.scrollWidth,pageH:el.clientHeight,pageScroll:el.scrollHeight,childBottom:Math.max(...[...b.children].map(x=>x.getBoundingClientRect().bottom)),bodyBottom:rect.bottom}});
  assert.ok(bounds.sh<=bounds.h+2&&bounds.sw<=bounds.w+1&&bounds.pageScroll<=bounds.pageH+2&&bounds.childBottom<=bounds.bodyBottom+2,JSON.stringify(bounds));texts.push(await page.innerText());await p.screenshot({path:'/tmp/january-times-'+(midweek?'midweek':'opening')+'-'+w+'-p'+(i+1)+'.png'});
- const next=dialog.getByRole('button',{name:'Next page'});if(await next.isDisabled())return texts;await next.click();await p.waitForTimeout(700);}
+ const next=dialog.locator('.newspaper-controls button:last-child');if(await next.isDisabled())return texts;await next.click();await p.waitForTimeout(700);}
  throw Error('page turn exceeded 12 pages');
 }
 results.push(...await turnAll());const joined=results.join(' ');assert.match(joined,/The Elfington Times/);assert.match(joined,midweek?/A busy week at the Arcade/:/A fresh start for Elfington/);

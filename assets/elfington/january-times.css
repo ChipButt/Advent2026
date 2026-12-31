@@ -27,3 +27,6 @@
 #workshopNewspaper[data-compact-paper=true] .january-times-page .january-figure figcaption{font-size:9px}
 #workshopNewspaper[data-compact-paper=true] .january-times-page .january-sports-list li{font-size:12px;padding:4px 0}
 #workshopNewspaper .noticeboard-top:has(.january-issue-picker:not([hidden]))>strong{display:none!important}
+
+#workshopNewspaper .january-times-page .january-story+.january-story{border-top:2px double #a59073;padding-top:8px;margin-top:2px}
+#workshopNewspaper .january-times-page .news-copy:not(.january-lead)::first-letter{font-size:inherit!important;float:none!important;font-weight:inherit!important;line-height:inherit!important;padding:0!important;margin:0!important}
