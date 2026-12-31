@@ -964,14 +964,14 @@ function podiumCompanionFor(id){
  return {...pet,snowHits:Array.isArray(hits)?hits:[]};
 }
 function renderChampionshipPodium(){
- const host=$("championshipPodium");if(!finalBoardReady()){window.ElfPodium?.render(host,[]);if(host)host.hidden=true;return;}
+ const host=$("championshipPodium");if(document.querySelector("#standingsView.elfington-hall-active")){if(host){host.dataset.paused="true";window.ElfPodium?.render(host,[]);host.hidden=true;}return;}if(!finalBoardReady()){window.ElfPodium?.render(host,[]);if(host)host.hidden=true;return;}
  window.ElfPodium?.render(host,finalPreviewActive()?finalPreviewMedals:ready&&state.session?state.standings:[],workshop&&!conf.isolated,snowPreviewHits,id=>finalPreviewActive()?finalPreviewMedals.find(r=>r.player_id===id)?.companion:podiumCompanionFor(id),finalEventsLocked());
  if(finalPreviewActive()&&host?.querySelector(".elf-podium-title"))host.querySelector(".elf-podium-title").textContent="Final championship podium";
 }
 async function refreshPodiumCompanions(force=false){
  const owner=state.session?.user?.id;
  if(podiumCompanionsOwner!==owner){podiumCompanionsOwner=owner;podiumCompanions=new Map();podiumCompanionsAt=0;podiumCompanionsKey="";podiumCompanionsFlight=null;}
- if(!owner||!expandedFeatures||!ready||state.view!=="standings"||document.hidden||!winterCurrent(owner))return;
+ if(!owner||!expandedFeatures||!ready||state.view!=="standings"||document.hidden||!winterCurrent(owner)||document.querySelector("#standingsView.elfington-hall-active"))return;
  const ranked=(state.standings||[]).filter(r=>Number(r.events_finished)>0&&[1,2,3].includes(Number(r.position)));
  const ids=new Set([1,2,3].flatMap(rank=>ranked.filter(r=>Number(r.position)===rank).sort((a,b)=>String(a.player_id).localeCompare(String(b.player_id))).slice(0,3).map(r=>r.player_id)));
  if(!ids.size||podiumCompanionsFlight)return;
@@ -1740,8 +1740,29 @@ async function refreshHomeBoards(force=false){
  }
 }
 function boardInterval(unchanged){return Date.now()-homeLastInteraction>600000?HOME_IDLE_MS:unchanged>=2?HOME_QUIET_MS:HOME_ACTIVE_MS;}
+// The 2026 Championship is historical. Workshop's isolated test accounts and
+// ceremony preview fixtures are never presented as the real archived rankings.
+// Live continues to use its existing authoritative standings views.
+let hallArchivePromise=null;
+function hallArchiveMode(){return isolatedFinalPreview&&elfingtonWorldActive()&&!!state.session?.user?.id&&!!document.querySelector("#standingsView.elfington-hall-active");}
+function readHallArchive(){
+ if(!hallArchivePromise)hallArchivePromise=fetch("./assets/elfington/2026-championship-archive.json",{credentials:"same-origin"}).then(r=>{if(!r.ok)throw Error("Archive unavailable");return r.json();}).then(data=>{if(data?.version!==1||!Array.isArray(data.overall)||!Array.isArray(data.events))throw Error("Archive unavailable");return data;}).catch(err=>{hallArchivePromise=null;throw err;});
+ return hallArchivePromise;
+}
+async function renderHallArchiveOverall(){
+ const id=state.session?.user?.id,info=$("standingsInfo"),board=$("overallTable");
+ info.textContent="2026 Championship archive · official results";
+ if(!board.querySelector("table"))board.innerHTML='<div class="empty">Loading archived results…</div>';
+ try{const data=await readHallArchive();if(state.session?.user?.id!==id||!hallArchiveMode())return;
+ board.innerHTML=table(["Place","Competitor","Points","Events"],data.overall.map(r=>'<tr><td class="num">'+rankCell(r.position,false)+'</td><td>'+clean(r.display_name)+'</td><td><strong>'+clean(standingNumber(r.total_points_display,r.total_points))+'</strong></td><td>'+clean(r.events_finished)+'</td></tr>'));
+ }catch{if(state.session?.user?.id===id&&hallArchiveMode())board.innerHTML='<div class="empty">Archived results unavailable. Please try again.</div>';}
+}
+function hallArchiveEventTable(data,measure){
+ const posCounts=new Map();data.forEach(x=>posCounts.set(x.position,(posCounts.get(x.position)||0)+1));
+ return data.length?table(["Place","Competitor",measure==="seconds"?"Time (s)":"Score","Event points"],data.map(x=>'<tr><td class="num">'+rankCell(x.position,(posCounts.get(x.position)||0)>1)+'</td><td>'+clean(x.display_name)+'</td><td>'+clean(standingNumber(x.result_display,x.result))+'</td><td>'+clean(standingNumber(x.event_points_display,x.event_points))+'</td></tr>')):'<div class="empty">Nobody completed an official race in this event.</div>';
+}
 async function refreshFullStandings(force=false){
- if(finalPreviewActive()||workshop||!ready||!state.session||document.hidden||state.view!=="standings"||document.querySelector("dialog[open]")||fullBoardBusy||(!force&&Date.now()-fullBoardLast<boardInterval(fullBoardUnchanged)))return;
+ if(hallArchiveMode()||finalPreviewActive()||workshop||!ready||!state.session||document.hidden||state.view!=="standings"||document.querySelector("dialog[open]")||fullBoardBusy||(!force&&Date.now()-fullBoardLast<boardInterval(fullBoardUnchanged)))return;
  const user=state.session.user?.id,requestedAt=Date.now();fullBoardBusy=true;fullBoardLast=requestedAt;
  try{const data=await api("overall_standings?select=position,player_id,display_name,total_points,total_points_display,events_finished,avatar_config,team_flag&order=position.asc");if(state.session?.user?.id===user){acceptStandingsRows(data,requestedAt);const signature=JSON.stringify(state.standings);fullBoardUnchanged=signature===fullBoardSignature?fullBoardUnchanged+1:0;fullBoardSignature=signature;renderStandings();}}catch(e){$("standingsInfo").textContent="Standings unavailable · retrying.";}finally{fullBoardBusy=false;}
 }
@@ -1750,6 +1771,7 @@ function renderStandings(){
  renderHomeOverall();
  renderChampionshipPodium();void refreshPodiumCompanions();
  const info=$("standingsInfo"),board=$("overallTable");
+ if(hallArchiveMode()){void renderHallArchiveOverall();return;}
  if(finalPreviewActive()){info.textContent="Final championship standings";board.innerHTML=table(["Place","Competitor","Points"],finalPreviewMedals.map(r=>"<tr><td>"+clean(r.position)+"</td><td>"+clean(r.display_name)+"</td><td>"+clean(r.total_points)+"</td></tr>"));return;}
  if(workshop){info.textContent="";board.innerHTML="<div class=\"empty\">Workshop · unranked.</div>";return;}
  if(!ready){info.textContent="";board.innerHTML='<div class="empty">Standings unavailable.</div>';return;}
@@ -3275,10 +3297,10 @@ async function refreshEventBoard(force=false){
  if(workshop||!ready||!state.session||document.hidden||!$("boardDialog").open||eventBoardBusy||(!force&&Date.now()-eventBoardLast<boardInterval(eventBoardUnchanged)))return;
  const day=state.boardDay,user=state.session.user?.id,token=eventBoardToken;eventBoardBusy=true;eventBoardLast=Date.now();
  try{
-  const data=await api("event_standings?select=position,display_name,result,result_display,event_points,event_points_display,player_id,avatar_config,team_flag&day=eq."+day+"&order=position.asc");
+  const archived=hallArchiveMode()&&state.view==="standings";const data=archived?(await readHallArchive()).events.filter(r=>Number(r.day)===Number(day)):await api("event_standings?select=position,display_name,result,result_display,event_points,event_points_display,player_id,avatar_config,team_flag&day=eq."+day+"&order=position.asc");
   if(token!==eventBoardToken||state.session?.user?.id!==user||!$("boardDialog").open)return;
   const signature=JSON.stringify(data);eventBoardUnchanged=signature===eventBoardSignature?eventBoardUnchanged+1:0;eventBoardSignature=signature;
-  const markup=resultsTable(data||[],gameForEvent(day)?.measure),host=$("eventTable");if(host.innerHTML!==markup)host.innerHTML=markup;
+  const markup=archived?hallArchiveEventTable(data||[],gameForEvent(day)?.measure):resultsTable(data||[],gameForEvent(day)?.measure),host=$("eventTable");if(host.innerHTML!==markup)host.innerHTML=markup;
  }catch(e){if(token===eventBoardToken&&!$("eventTable").querySelector("table"))homeMessage($("eventTable"),"Standings unavailable · retrying.");}
  finally{if(token===eventBoardToken)eventBoardBusy=false;}
 }

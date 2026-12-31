@@ -13,7 +13,7 @@ function installVillage(){
  const headingStyle=getComputedStyle(h);banner.style.setProperty("--workshop-hero-ink",headingStyle.color);banner.style.setProperty("--workshop-hero-shadow",headingStyle.textShadow);
  let top=banner.querySelector(".kicker,.clubhouse-kicker");if(!top){top=document.createElement("span");h.before(top)}top.classList.add("workshop-hero-kicker");top.textContent=elfingtonWorldActive()?"":"NORTH POLE WINTER CHAMPIONSHIP";top.hidden=elfingtonWorldActive();
  let bottom=banner.querySelector(".workshop-hero-date");if(!bottom){bottom=banner.querySelector("#clubhouseDate,#cottageDate")||document.createElement("p");bottom.classList.add("workshop-hero-date");h.after(bottom);}
- bottom.hidden=false;bottom.textContent=date;
+ bottom.hidden=false;bottom.textContent=banner.closest("#standingsView.elfington-hall-active")?"2026 Championship Archive":date;
  for(const p of banner.querySelectorAll("p:not(.workshop-hero-date)"))p.hidden=true;
  h.querySelectorAll(".elf-icon").forEach(el=>el.hidden=true);
  }}
@@ -181,7 +181,7 @@ function installVillage(){
   syncCottageDate();
   const cottage=view==="home"&&winterCurrent(state.session?.user?.id)&&introCompleteFor(state.session.user);
   const wellness=view==="wellness"&&wellnessEnabled();if(view==="wellness"&&!wellness)return;
-  if(view!=="village"&&!cottage&&!wellness){newspaper?.close();if(frame)suspendVillage();if(view==="standings")standingsMenu("menu");return originalShow(view);}
+  if(view!=="village"&&!cottage&&!wellness){newspaper?.close();if(frame)suspendVillage();if(view==="standings")standingsMenu("menu");const result=originalShow(view);if(view==="standings"&&elfingtonWorldActive())nav.querySelector('[data-nav="village"]')?.classList.add("active");return result;}
   newspaper?.close();activeVillageTab=cottage?"home":wellness?"wellness":"village";const destination=cottage?"cottage":wellness?"gym":"map";syncCottageDate();cottageHero.hidden=!cottage;
   const id=state.session?.user?.id;if(!id){openAuth("login");return;}
   if(!winterCurrent(id)){toast("Your competitor profile is still loading. Try again.");return;}
@@ -442,6 +442,7 @@ function installVillage(){
   if(d.method==="edit-elf"){if(state.view==="village"&&!avatarDialog.open)openAvatarEditor();return;}if(d.method==="exit"){if(state.view==="village")show("home");return;}
   if(d.method==="open-newspaper"){if(state.view==="village")newspaper?.open();return;}
   if(d.method==="open-ammo-shop"){if(ticketsActive()&&state.view==="village"&&!host.hidden)void openElfSnowAmmoShop();return;}
+  if(d.method==="open-hall"){if(elfingtonWorldActive()&&state.view==="village"&&activeVillageTab==="village"&&!host.hidden)show("standings");return;}
   if(d.method==="open-arcade"){if(elfingtonWorldActive()&&state.view==="village"&&activeVillageTab==="village"&&!host.hidden)show("events");return;}
   if(d.method==="open-event"){if(state.view!=="village")return;const b=document.querySelector("#workshopNewspaper .clubhouse-play");if(b&&!b.disabled&&String(b.dataset.event)===String(d.args?.day)){newspaper?.close();b.click();}return;}
   if(typeof d.id!=="string"||d.id.length>100)return;
@@ -479,12 +480,16 @@ function installWorkshopStandings(){
  const root=$("standingsView"),content=root.querySelector(".wrap.content"),banner=root.querySelector(".page-banner");
  const podium=$("championshipPodium"),info=$("standingsInfo"),table=$("overallTable"),events=$("leaderboardEvents"),heading=events.previousElementSibling;
  const menu=document.createElement("div");menu.className="workshop-standing-menu";podium.after(menu);
+ const hallArt=document.createElement("link");hallArt.rel="stylesheet";hallArt.href="./assets/village-house/hall-of-fame.css";document.head.append(hallArt);
+ const hallTrophy=document.createElement("section");hallTrophy.id="hallTrophies";hallTrophy.setAttribute("aria-label","2026 Championship display cabinet");hallTrophy.hidden=true;
+ hallTrophy.innerHTML='<img id="hallPhoto" class="hall-complete-cabinet" src="./assets/village-house/hall-cabinet-complete.svg" alt="Final Championship Podium. The Amazing Miss J, first; G-ippee Ki-Yay, second; Coggers, third. Original Elflympics logo, skis, event memories and gold, silver and bronze trophies.">';
+ menu.before(hallTrophy);
  const overall=document.createElement("button");overall.type="button";overall.className="primary full";overall.textContent="Overall Leaderboard";menu.append(overall);
  const event=document.createElement("button");event.type="button";event.className="primary full";event.textContent="Event Leaderboards";menu.append(event);
  const detail=document.createElement("section");detail.className="workshop-standing-detail";detail.hidden=true;
  const top=document.createElement("div");top.className="workshop-standing-top";const back=document.createElement("button");back.type="button";back.className="secondary";back.textContent="‹ Back to Standings";const title=document.createElement("h2");back.classList.add("workshop-hero-back");back.hidden=true;banner.append(back);top.append(title);detail.append(top);
  const overallPanel=document.createElement("div");overallPanel.append(info,table);const eventPanel=document.createElement("div");eventPanel.append(events);detail.append(overallPanel,eventPanel);content.append(detail);if(heading&&heading!==podium&&heading!==menu&&heading!==table)heading.remove();
- function setView(view){const isMenu=view==="menu";menu.hidden=!isMenu;detail.hidden=isMenu;banner.hidden=false;back.hidden=isMenu;banner.classList.toggle("workshop-has-back",!isMenu);podium.classList.toggle("workshop-podium-suppressed",!isMenu);overallPanel.hidden=view!=="overall";eventPanel.hidden=view!=="events";title.textContent=view==="overall"?"Overall Leaderboard":"Event Leaderboards";podium.dataset.paused=String(!isMenu||document.hidden||state.view!=="standings");window.scrollTo(0,0);}
+ function setView(view){const isMenu=view==="menu",hall=elfingtonWorldActive();root.classList.toggle("elfington-hall-active",hall);banner.querySelector("h1").textContent=hall?"Elflympics Hall of Fame":"Standings";const archiveDate=banner.querySelector(".workshop-hero-date");if(archiveDate&&hall)archiveDate.textContent="2026 Championship Archive";hallTrophy.hidden=!hall||!isMenu;back.textContent=hall?"‹ Hall of Fame":"‹ Back to Standings";menu.hidden=!isMenu;detail.hidden=isMenu;banner.hidden=false;back.hidden=isMenu;banner.classList.toggle("workshop-has-back",!isMenu);podium.classList.toggle("workshop-podium-suppressed",!isMenu);overallPanel.hidden=view!=="overall";eventPanel.hidden=view!=="events";title.textContent=view==="overall"?"Overall Leaderboard":"Event Leaderboards";podium.dataset.paused=String(!isMenu||document.hidden||state.view!=="standings");window.scrollTo(0,0);}
  overall.onclick=()=>{setView("overall");void refreshFullStandings(true);};event.onclick=()=>{renderCalendar();setView("events");};back.onclick=()=>setView("menu");
  const originalAwardPaint=awardEntryPaint;awardEntryPaint=function(...args){const result=originalAwardPaint.apply(this,args);const award=$("elfAwardsEntry");if(award&&award.parentElement!==menu)menu.insertBefore(award,event);return result;};awardEntryPaint();
  const originalOpenAwards=openAwards;openAwards=function(...args){const result=originalOpenAwards.apply(this,args);const awardView=$("awardsView"),awardBack=$("awardsBack"),awardBanner=awardView?.querySelector(".page-banner");if(awardBack&&awardBanner){awardBack.classList.remove("full");awardBack.classList.add("workshop-hero-back");awardBanner.classList.add("workshop-has-back");awardBanner.append(awardBack);}return result;};
