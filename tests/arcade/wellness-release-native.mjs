@@ -114,10 +114,12 @@ if(fullJan){
   await frame.locator('[data-hydration-cooler]').click();
   await frame.locator('.hydration-action').click();
   const drink=frame.locator('.hydration-action');await drink.waitFor({state:'visible'});
+  await frame.locator('.hydration-action:has-text("Hold to drink")').waitFor({state:'visible',timeout:10000});
   await p.waitForTimeout(1700);
-  const box=await drink.boundingBox();assert.ok(box);await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.mouse.down();await p.waitForTimeout(10500);await p.mouse.up();
-  await frame.locator('.hydration-status').waitFor({state:'visible'});
-  await p.waitForTimeout(500);
+  const box=await drink.boundingBox();assert.ok(box);await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.mouse.down();await frame.locator('.hydration-glass[data-phase=complete]').waitFor({state:'visible',timeout:18000});
+  await frame.locator('.hydration-celebration').waitFor({state:'visible',timeout:12000});
+  await p.screenshot({path:'/tmp/jan-native-'+w+'-hydration.png'});
+  await p.mouse.move(0,0);await p.mouse.up();
   const after=(await jan.one('select public.elf_resolutions_state()')).progress.find(x=>x.key==='hydration-water');assert.equal(after.completed_today,true);
   await p.screenshot({path:'/tmp/jan-native-'+w+'-hydration.png'});console.log('HYDRATION NATIVE PASS',w);
   await tab.click();await frame.locator('[data-entry=gym]').waitFor({state:'visible'});
