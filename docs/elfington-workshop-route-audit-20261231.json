@@ -1,0 +1,1516 @@
+{
+  "routes": [
+    {
+      "id": "north-pole-pizzeria",
+      "label": "Cookie Creation",
+      "path": "/games/arcade-ranked-cookie-co/index.html",
+      "replay": true,
+      "check": {
+        "path": "/games/arcade-ranked-cookie-co/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "jigsaw",
+      "label": "Jigsaw",
+      "path": "/games/arcade-ranked-jigsaw/index.html",
+      "replay": false,
+      "check": {
+        "path": "/games/arcade-ranked-jigsaw/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "tiny-ski-run",
+      "label": "Frostpeak Downhill",
+      "path": "/games/arcade-ranked-tiny-ski-run/index.html",
+      "replay": true,
+      "check": {
+        "path": "/games/arcade-ranked-tiny-ski-run/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "word-salad",
+      "label": "Word Salad",
+      "path": "/games/arcade-ranked-word-salad/index.html",
+      "replay": false,
+      "check": {
+        "path": "/games/arcade-ranked-word-salad/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "santa-invaders",
+      "label": "Garden Guard",
+      "path": "/games/arcade-ranked-santa-invaders/index.html",
+      "replay": true,
+      "check": {
+        "path": "/games/arcade-ranked-santa-invaders/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "christmas-potion-sort",
+      "label": "Syrup Sort",
+      "path": "/games/arcade-ranked-syrup-sort/index.html",
+      "replay": true,
+      "check": {
+        "path": "/games/arcade-ranked-syrup-sort/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "snowy-sweets",
+      "label": "Snowy Sweets",
+      "path": "/games/arcade-ranked-snowy-sweets/index.html",
+      "replay": true,
+      "check": {
+        "path": "/games/arcade-ranked-snowy-sweets/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "workshop-watch",
+      "label": "Gnome Guard",
+      "path": "/games/arcade-ranked-workshop-watch/index.html",
+      "replay": true,
+      "check": {
+        "path": "/games/arcade-ranked-workshop-watch/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "christmas-dash",
+      "label": "Village Dash",
+      "path": "/games/arcade-ranked-christmas-dash/index.html",
+      "replay": true,
+      "check": {
+        "path": "/games/arcade-ranked-christmas-dash/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "ice-links",
+      "label": "Ice Links",
+      "path": "/games/arcade-ranked-ice-links/index.html",
+      "replay": true,
+      "check": {
+        "path": "/games/arcade-ranked-ice-links/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "snowball-knockdown",
+      "label": "Knockdown",
+      "path": "/games/arcade-ranked-snowball-knockdown/index.html",
+      "replay": true,
+      "check": {
+        "path": "/games/arcade-ranked-snowball-knockdown/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "festive-blocks",
+      "label": "Block Fit",
+      "path": "/games/arcade-ranked-festive-blocks/index.html",
+      "replay": false,
+      "check": {
+        "path": "/games/arcade-ranked-festive-blocks/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "santas-sorting-shift",
+      "label": "Sorting Shift",
+      "path": "/games/arcade-ranked-sorting-shift/index.html",
+      "replay": true,
+      "check": {
+        "path": "/games/arcade-ranked-sorting-shift/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "fourfold",
+      "label": "FourFold",
+      "path": "/games/arcade-ranked-fourfold/index.html",
+      "replay": false,
+      "check": {
+        "path": "/games/arcade-ranked-fourfold/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "snowy-crossing",
+      "label": "Meadow Hop",
+      "path": "/games/arcade-ranked-snowy-crossing/index.html",
+      "replay": true,
+      "check": {
+        "path": "/games/arcade-ranked-snowy-crossing/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "santas-arrow-escape",
+      "label": "Arrow Escape",
+      "path": "/games/arcade-ranked-arrow-endurance/index.html",
+      "replay": true,
+      "check": {
+        "path": "/games/arcade-ranked-arrow-endurance/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "block-breaker",
+      "label": "Block Breaker",
+      "path": "/games/arcade-ranked-block-breaker/index.html",
+      "replay": true,
+      "check": {
+        "path": "/games/arcade-ranked-block-breaker/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "snow-shoveller",
+      "label": "Beach Cleaners",
+      "path": "/games/arcade-ranked-snow-shoveller/index.html",
+      "replay": true,
+      "check": {
+        "path": "/games/arcade-ranked-snow-shoveller/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "gift-bubble-shooter",
+      "label": "Crystal Burst",
+      "path": "/games/arcade-ranked-bubble-shooter/index.html",
+      "replay": true,
+      "check": {
+        "path": "/games/arcade-ranked-bubble-shooter/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "santa-letter-sort",
+      "label": "Letter Sort",
+      "path": "/games/arcade-ranked-letter-sort/index.html",
+      "replay": false,
+      "check": {
+        "path": "/games/arcade-ranked-letter-sort/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "chimney-drop-in",
+      "label": "Tunnel Drop",
+      "path": "/games/arcade-ranked-chimney-drop-in/index.html",
+      "replay": true,
+      "check": {
+        "path": "/games/arcade-ranked-chimney-drop-in/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "present-stack",
+      "label": "Parcel Line",
+      "path": "/games/arcade-ranked-present-stack/index.html",
+      "replay": true,
+      "check": {
+        "path": "/games/arcade-ranked-present-stack/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "shift-in-maze",
+      "label": "Shifting Maze",
+      "path": "/games/arcade-ranked-shift-maze/index.html",
+      "replay": false,
+      "check": {
+        "path": "/games/arcade-ranked-shift-maze/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "christmas-village-hunt",
+      "label": "Village Hunt",
+      "path": "/games/arcade-ranked-village-hunt/index.html",
+      "replay": true,
+      "check": {
+        "path": "/games/arcade-ranked-village-hunt/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "mahjong",
+      "label": "Mahjong Solitaire",
+      "path": "/games/arcade-mahjong/index.html",
+      "replay": false,
+      "check": {
+        "path": "/games/arcade-mahjong/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "word-tiles",
+      "label": "Word Tiles",
+      "path": "/games/arcade-ranked-word-tiles/index.html",
+      "replay": false,
+      "check": {
+        "path": "/games/arcade-ranked-word-tiles/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "fleet-battle",
+      "label": "Fleet Battle",
+      "path": "/games/arcade-ranked-fleet/index.html",
+      "replay": false,
+      "check": {
+        "path": "/games/arcade-ranked-fleet/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    },
+    {
+      "id": "star-battle",
+      "label": "Garden Plots",
+      "path": "/games/arcade-star-battle/index.html",
+      "replay": true,
+      "check": {
+        "path": "/games/arcade-star-battle/index.html",
+        "ok": true,
+        "kind": "html",
+        "status": "200",
+        "type": "text/html; charset=utf-8",
+        "cors": "*",
+        "cache": "public, max-age=0, must-revalidate"
+      }
+    }
+  ],
+  "assets": [
+    {
+      "path": "/games/shared/arcade-music-engine.js?v=2-individual&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-sound.js?v=2-composed&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/assets/elflympics-ui/player-touch-guard.js?v=66ce97ee9113c553&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-auto-start.js?v=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-cookie-co/bakery-v2.css?v=4-hud&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-action-press.css?v=3-fast-audio1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-action-press.js?v=4-split-audio1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-cookie-co/game-v2.mjs?v=bakery4-hud&audio=1&globalAudio=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/jigsaw/style.css?v=jigsaw-recall-visible-3&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/assets/elflympics-ui/theme.css?v=2&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/assets/elflympics-ui/workshop-w3.css?v=4&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/assets/elflympics-ui/frost-w4.css?v=8&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/assets/elflympics-ui/entry-w5.css?v=7&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/assets/elflympics-ui/judges.css?v=2&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-season-table.css?v=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-jigsaw/arcade-jigsaw.css?v=table8&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-jigsaw/jigsaw-engine.js?v=table7&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/assets/elfington/jigsaw-pictures.js?v=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-jigsaw/catalog-arcade.js?v=table3&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-jigsaw/active-solving-clock.js?v=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-jigsaw/game.js?v=table9&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ski/style.css?v=elfski-closeup-2&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-season-batch2.css?v=2&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-gesture-coach.css?v=unified2-press1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-gesture-coach.js?v=unified2-audio1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-tiny-ski-run/frostpeak-arcade.css?v=2-hud-contrast&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-tiny-ski-run/game.js?v=frostpeak-review1&audio=1&globalAudio=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-auto-start.js?v=ranked-help1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-word-salad/word-salad-table.css?v=12-hud&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/assets/elflympics-ui/frost-w4.css?v=7&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/santa-invaders/style.css?v=event5-responsive-6&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-ranked-ui.css?v=9-all-season-hud-press1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-ranked-ui.js?v=2&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-gesture-coach.css?v=unified1-press1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-gesture-coach.js?v=unified1-audio1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-santa-invaders/ranked-cabinet.css?v=4-hud-aligned&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-level-choice.css?v=2&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-reward-currency.js?v=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-santa-invaders/garden-audio.js?v=3-composed&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-santa-invaders/game.js?v=level-choice-1&garden-audio=2&globalAudio=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-sound.js?v=3-syrup&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-syrup-sort/cabinet.css?v=10-boundary&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-action-press.js?v=5-syrup&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-syrup-sort/game.mjs?v=20-boundary&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/snowy-sweets/style.css?v=16-specials&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-music-engine.js?v=3-sweets&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-sound.js?v=3-sweets&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-snowy-sweets/table-polish.css?v=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-snowy-sweets/arcade-polish.css?v=2-boundary&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-snowy-sweets/game.js?v=3-boundary&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/workshop-watch/style.css?v=ww-event-6-touch-guard&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-workshop-watch/cabinet-qa.css?v=gnome-guard-v5jewel&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-workshop-watch/game.js?v=gnome-guard-v7&audio=1&globalAudio=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/christmas-dash/style.css?v=7&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-christmas-dash/cabinet.css?v=8-premium&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-christmas-dash/cabinet-layout.js?v=3&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-christmas-dash/game.js?v=arcade-dash8-course&audio=1&globalAudio=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-ice-links/arcade-ice.css?v=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-table-checkpoint.js?v=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-replay-checkpoint.js?v=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-ice-links/engine-endurance.js?v=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/snowball-knockdown/matter.min.js?v=0200&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/snowball-knockdown/physics-v2.js?v=20261130-8&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-snowball-knockdown/physics-endurance.js?v=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/festive-blocks/style.css?v=festive12-2&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-festive-blocks/arcade.css?v=2&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-music-engine.js?v=3&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-sound.js?v=3&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-auto-start.js?v=ranked-score-v4&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/santas-sorting-shift/style.css?v=event13-4&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-season-batch2.css?v=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-sorting-shift/ranked-cabinet.css?v=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/santas-sorting-shift/engine.js?v=event13-4&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-sorting-shift/engine-v2.js?v=arcade2&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-sorting-shift/game.js?v=arcade4-closed-carton&audio=1&globalAudio=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-fourfold/ranked-cabinet.css?v=6&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-action-press.css?v=5&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-music-engine.js?v=fourfold1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-sound.js?v=fourfold1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-action-press.js?v=fourfold1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-snowy-crossing/ranked-cabinet.css?v=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-arrow-endurance/arcade.css?elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-arrow-endurance/engine-endurance.js?elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-arrow-endurance/game.js?elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/block-breaker/style-christmas-v2.css?v=14&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-block-breaker/level-art-arcade.js?elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-block-breaker/game.js?v=level-choice-1&audio=1&globalAudio=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/elf-confirm.js?v=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-snow-shoveller/cabinet-qa.css?v=3-pixel-campaign&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/gift-bubble-shooter/style.css?v=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-bubble-shooter/ranked-cabinet.css?v=2-retro-chamber&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-bubble-shooter/game.js?v=crystal-burst-v3-level-choice-1&audio=1&globalAudio=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/santa-letter-sort/style.css?v=letter-sort-v2&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/elf-race-sound.js?v=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-letter-sort/ranked-cabinet.css?v=4-pixel-mailroom&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/gamebox-pixel-art.js?v=3&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-letter-sort/game.js?mailroom=4&v=ranked-letter-v1&audio=1&globalAudio=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/chimney-drop-in/style.css?v=elf21-v3&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-chimney-drop-in/ranked-cabinet.css?v=2&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/chimney-drop-in/engine.js?v=elf21-v3&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-chimney-drop-in/engine-endurance.js?v=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-chimney-drop-in/game.js?v=explorer-svg3&audio=1&globalAudio=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-present-stack/engine-v2.js?v=parcel-endurance-exclusive1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-present-stack/larry-art.js?v=larry-approved2&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-present-stack/presentation.js?v=parcel-line-motion2&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-present-stack/game.js?v=parcel-line-powerhud1&audio=1&globalAudio=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-shift-maze/dungeon-ui.css?v=2&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-ranked-ui.js?v=6-stamina-hud&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-gesture-coach.css?v=village-coach2-press1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-gesture-coach.js?v=village-coach2-audio1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-village-hunt/cabinet-qa.css?v=2-hud-contrast&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-village-hunt/game.js?audio=1&globalAudio=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-ranked-ui.css?v=2&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-word-tiles/table-review.css?v=7-word-tile-scoreboard&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-word-tiles/word-tile-material.css?v=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-fleet/wreckage/fragments.js?v=2&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-ranked-fleet/table-art.css?v=4&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-star-battle/engine-endurance.js?v=1&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-music-engine.js?v=4-star&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/shared/arcade-sound.js?v=4-star&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "js",
+      "status": "200",
+      "type": "application/javascript",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    },
+    {
+      "path": "/games/arcade-star-battle/arcade-art.css?v=9&elf-shell=5dcc1f9a76bc7946dd2a",
+      "ok": true,
+      "kind": "css",
+      "status": "200",
+      "type": "text/css; charset=utf-8",
+      "cors": "*",
+      "cache": "public, max-age=0, must-revalidate"
+    }
+  ],
+  "errors": []
+}
