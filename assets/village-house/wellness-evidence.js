@@ -2,7 +2,7 @@
    are never authoritative rewards. No requests without private preview flag. */
 (function(){
  const preview=()=>window!==parent&&parent.ElfWellnessPreviewAllowed?.()===true&&new URLSearchParams(parent.location.search).get('wellness-evidence')==='1';
- const enabled=activity=>preview()||window.elfResolutionMayQualify?.(activity==='relax'?'sauna-relax':'gym-workout')===true;
+ const enabled=activity=>preview()||window.elfResolutionMayQualify?.(activity==='relax'?'sauna-relax':'gym-workout')===true||(activity==='run'&&window.elfResolutionMayQualify?.('gym-stamina')===true)||(activity==='lift'&&window.elfResolutionMayQualify?.('gym-strength')===true);
  let current=null;
  const send=(name,args)=>villageRequest(name,args);
  const signal=(kind,detail)=>window.dispatchEvent(new CustomEvent('elf-wellness-proof',{detail:{kind,...detail}}));

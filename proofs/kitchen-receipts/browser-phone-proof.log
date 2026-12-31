@@ -1,0 +1,60 @@
+KITCHEN SQL START {
+  p_base: 'chicken-leek-pie',
+  p_diet: 'vegan',
+  p_variant: 'chicken-leek-pie-vegan',
+  p_geometry: [
+    390, 695, 390, 440,
+    112,  82,  59,   7
+  ]
+} {
+  seed: 137,
+  rules: 'kitchen-exact-v1',
+  accepted: true,
+  session_id: '6fadcb56-c7a6-4056-8448-d5857ec547c9'
+}
+NATIVE GEOMETRY 390 [
+  390, 695, 390, 440,
+  112,  82,  59,   7
+] { x: 0, y: 321.703125, width: 390, height: 440.203125 }
+KITCHEN SQL STEP 1 151 tick { accepted: true, complete: false, elapsed_ms: 2497 }
+KITCHEN SQL STEP 2 150 tick { accepted: true, complete: false, elapsed_ms: 4996 }
+KITCHEN SQL STEP 3 151 tick { accepted: true, complete: false, elapsed_ms: 7514 }
+KITCHEN SQL STEP 4 150 tick { accepted: true, complete: false, elapsed_ms: 10014 }
+KITCHEN SQL STEP 5 151 tick { accepted: true, complete: false, elapsed_ms: 12530 }
+KITCHEN SQL STEP 6 150 tick { accepted: true, complete: false, elapsed_ms: 15029 }
+KITCHEN SQL STEP 7 151 tick { accepted: true, complete: false, elapsed_ms: 17547 }
+KITCHEN SQL STEP 8 150 tick { accepted: true, complete: false, elapsed_ms: 20047 }
+KITCHEN SQL STEP 9 150 tick { accepted: true, complete: false, elapsed_ms: 22547 }
+KITCHEN SQL STEP 10 151 tick { accepted: true, complete: false, elapsed_ms: 25062 }
+KITCHEN SQL STEP 11 150 tick { accepted: true, complete: false, elapsed_ms: 27564 }
+KITCHEN SQL STEP 12 150 tick { accepted: true, complete: false, elapsed_ms: 30064 }
+KITCHEN SQL STEP 13 151 tick { accepted: true, complete: false, elapsed_ms: 32581 }
+ACTUAL NATIVE LOCAL RESULT 390 {"mode":"card","recipe":"chicken-leek-pie-vegan","diet":"vegan","required":{"butterbeans":1,"leek":2,"potato":1,"peas":3,"carrot":2,"plant-milk":3},"counts":{"butterbeans":1,"leek":2,"potato":1,"peas":3,"carrot":2,"plant-milk":3},"wave":15,"elapsed":32945,"potX":0.7025641025641025,"falling":[{"id":"leek","x":0.552585151175001,"serial":"46","time":27000},{"id":"onion","x":0.25083200228750074,"serial":"47","time":27810},{"id":"decoy-sweets","x":0.4373257045125031,"serial":"49","time":28620},{"id":"milk","x":0.13557255562500284,"serial":"50","time":29430},{"id":"plant-milk","x":0.6238194067375026,"serial":"51","time":30160},{"id":"potato","x":0.3220662578499996,"serial":"52","time":30240},{"id":"vegan-cheese","x":0.8103131089624993,"serial":"53","time":31050},{"id":"plant-yogurt","x":0.5085599600750047,"serial":"54","time":31860},{"id":"carrot","x":0.2068068111875045,"serial":"55","time":32480},{"id":"decoy-chocolate","x":0.6950536623000043,"serial":"56","time":32670}],"caughtWrong":8,"missed":1,"receipt":{"kind":"kitchen-recipe-preview","action":"chicken-leek-pie-vegan","baseId":"chicken-leek-pie","diet":"vegan","day":"2027-01-01","duration":32945,"completedAt":1798797600000},"unlocked":[{"baseId":"chicken-leek-pie","variantId":"chicken-leek-pie-vegan","diet":"vegan"}]}
+KITCHEN SQL STEP 14 22 finish {
+  proof: {
+    total: 12,
+    valid: true,
+    wrong: 8,
+    counts: [ 1, 2, 1, 3, 2, 3 ],
+    frames: 1978,
+    misses: 1,
+    spawned: 56,
+    complete: true,
+    terminal: true,
+    elapsed_ms: 32945
+  },
+  accepted: true,
+  complete: true
+}
+ACTUAL NATIVE KITCHEN TO PGLITE PASS 390 {
+  total: 12,
+  valid: true,
+  wrong: 8,
+  counts: [ 1, 2, 1, 3, 2, 3 ],
+  frames: 1978,
+  misses: 1,
+  spawned: 56,
+  complete: true,
+  terminal: true,
+  elapsed_ms: 32945
+}

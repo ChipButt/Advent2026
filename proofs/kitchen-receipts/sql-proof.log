@@ -1,0 +1,35 @@
+PASS all 77 exact diet mappings / 73 unique variants, deterministic reference replay 390 and 320, deliberate miss + wrong catches, fixed-pot timeout {
+  valid: true,
+  complete: true,
+  terminal: true,
+  counts: [ 1, 2, 1, 3, 2, 3 ],
+  total: 12,
+  misses: 1,
+  wrong: 7,
+  elapsed_ms: 32950,
+  frames: 660,
+  spawned: 56
+} {
+  valid: true,
+  complete: true,
+  terminal: true,
+  counts: [ 1, 2, 1, 3, 2, 3 ],
+  total: 12,
+  misses: 1,
+  wrong: 7,
+  elapsed_ms: 32950,
+  frames: 660,
+  spawned: 56
+} {
+  valid: true,
+  complete: false,
+  terminal: true,
+  counts: [ 0, 0, 0, 1, 1, 1 ],
+  total: 3,
+  misses: 21,
+  wrong: 9,
+  elapsed_ms: 60000,
+  frames: 1201,
+  spawned: 100
+}
+PASS actor/session/recipe/geometry/trace constraints; early finish, forged hits, missed heartbeat, skipped sequence, cancel, failed round, exactly one daily Kitchen completion, base recipe uniqueness, disabled gate

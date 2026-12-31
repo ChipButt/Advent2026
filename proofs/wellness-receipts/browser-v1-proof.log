@@ -1,0 +1,52 @@
+CLOCK 390 Gym wide [{"date":"2027-01-01T10:42:59.800Z","actual":"10:42","hour":"rotate(321 50 50)","minute":"rotate(252 50 50)"},{"date":"2027-07-01T10:42:00Z","actual":"11:42","hour":"rotate(351 50 50)","minute":"rotate(252 50 50)"},{"date":"2027-03-28T00:59:00Z","actual":"00:59","hour":"rotate(29.5 50 50)","minute":"rotate(354 50 50)"},{"date":"2027-03-28T01:00:00Z","actual":"02:00","hour":"rotate(60 50 50)","minute":"rotate(0 50 50)"},{"date":"2027-10-31T00:59:00Z","actual":"01:59","hour":"rotate(59.5 50 50)","minute":"rotate(354 50 50)"},{"date":"2027-10-31T01:00:00Z","actual":"01:00","hour":"rotate(30 50 50)","minute":"rotate(0 50 50)"},{"date":1798648260794,"actual":"16:31","hour":"rotate(135.5 50 50)","minute":"rotate(186 50 50)"},{"tick":"10:43"}]
+SQL START { p_activity: 'lift' } { accepted: true, session_id: '37cdc44f-64e8-4ba9-b942-75a35974d0c5' }
+CLOCK 390 lift [{"date":"2027-01-01T10:42:59.800Z","actual":"10:42","hour":"rotate(321 50 50)","minute":"rotate(252 50 50)"},{"date":"2027-07-01T10:42:00Z","actual":"11:42","hour":"rotate(351 50 50)","minute":"rotate(252 50 50)"},{"date":"2027-03-28T00:59:00Z","actual":"00:59","hour":"rotate(29.5 50 50)","minute":"rotate(354 50 50)"},{"date":"2027-03-28T01:00:00Z","actual":"02:00","hour":"rotate(60 50 50)","minute":"rotate(0 50 50)"},{"date":"2027-10-31T00:59:00Z","actual":"01:59","hour":"rotate(59.5 50 50)","minute":"rotate(354 50 50)"},{"date":"2027-10-31T01:00:00Z","actual":"01:00","hour":"rotate(30 50 50)","minute":"rotate(0 50 50)"},{"date":1798648261477,"actual":"16:31","hour":"rotate(135.5 50 50)","minute":"rotate(186 50 50)"},{"tick":"10:43"}]
+ELF CENTER 390 0.4997596153846154 {
+  left: 118,
+  top: 190.33653846153845,
+  width: 240,
+  height: 309.66346153846155,
+  scale: 1.625
+}
+SQL STEP 1 6 tick { count: 6, accepted: true, complete: false, active_ms: 2507 }
+SQL STEP 2 7 tick { count: 13, accepted: true, complete: false, active_ms: 5014 }
+SQL STEP 3 7 tick { count: 20, accepted: true, complete: false, active_ms: 7524 }
+SQL STEP 4 9 tick { count: 29, accepted: true, complete: false, active_ms: 10028 }
+SQL STEP 5 7 tick { count: 36, accepted: true, complete: false, active_ms: 12537 }
+SQL STEP 6 7 tick { count: 43, accepted: true, complete: false, active_ms: 15047 }
+SQL STEP 7 7 tick { count: 50, accepted: true, complete: false, active_ms: 17554 }
+SQL STEP 8 9 tick { count: 59, accepted: true, complete: false, active_ms: 20063 }
+SQL STEP 9 7 tick { count: 66, accepted: true, complete: false, active_ms: 22570 }
+SQL STEP 10 7 tick { count: 73, accepted: true, complete: false, active_ms: 25075 }
+SQL STEP 11 8 tick { count: 81, accepted: true, complete: false, active_ms: 27578 }
+SQL STEP 12 8 tick { count: 89, accepted: true, complete: false, active_ms: 30082 }
+SQL STEP 13 8 tick { count: 97, accepted: true, complete: false, active_ms: 32588 }
+SQL STEP 14 3 tick { count: 100, accepted: true, complete: true, active_ms: 33713 }
+ACTUAL BROWSER GYM TO PGLITE PASS 390 { run: 0, lift: 10, jump: 0, liftSteps: 0 }
+SAUNA BUTTONS [ 'Back to Wellness Centre', '', '♫' ]
+SQL START { p_activity: 'relax' } { accepted: true, session_id: '2980d461-c363-4eab-bbd5-e0eade363fa5' }
+SQL STEP 1 0 tick { count: 0, accepted: true, complete: false, active_ms: 2508 }
+SQL STEP 2 0 tick { count: 0, accepted: true, complete: false, active_ms: 5012 }
+SQL STEP 3 0 tick { count: 0, accepted: true, complete: false, active_ms: 7517 }
+SQL STEP 4 0 tick { count: 0, accepted: true, complete: false, active_ms: 10031 }
+SQL STEP 5 0 tick { count: 0, accepted: true, complete: false, active_ms: 12534 }
+SQL STEP 6 0 tick { count: 0, accepted: true, complete: false, active_ms: 15037 }
+SQL STEP 7 0 tick { count: 0, accepted: true, complete: false, active_ms: 17540 }
+SQL STEP 8 0 tick { count: 0, accepted: true, complete: false, active_ms: 20043 }
+SQL STEP 9 0 tick { count: 0, accepted: true, complete: false, active_ms: 22547 }
+SQL STEP 10 0 tick { count: 0, accepted: true, complete: false, active_ms: 25051 }
+SQL STEP 11 0 tick { count: 0, accepted: true, complete: false, active_ms: 27555 }
+SQL STEP 12 0 tick { count: 0, accepted: true, complete: false, active_ms: 30059 }
+SQL STEP 13 0 tick { count: 0, accepted: true, complete: false, active_ms: 32566 }
+SQL STEP 14 0 tick { count: 0, accepted: true, complete: false, active_ms: 35077 }
+SQL STEP 15 0 tick { count: 0, accepted: true, complete: false, active_ms: 37581 }
+SQL STEP 16 0 tick { count: 0, accepted: true, complete: false, active_ms: 40085 }
+SQL STEP 17 0 tick { count: 0, accepted: true, complete: false, active_ms: 42591 }
+SQL STEP 18 0 tick { count: 0, accepted: true, complete: false, active_ms: 45099 }
+SQL STEP 19 0 tick { count: 0, accepted: true, complete: false, active_ms: 47602 }
+SQL STEP 20 0 tick { count: 0, accepted: true, complete: false, active_ms: 50107 }
+SQL STEP 21 0 tick { count: 0, accepted: true, complete: false, active_ms: 52615 }
+SQL STEP 22 0 tick { count: 0, accepted: true, complete: false, active_ms: 55120 }
+SQL STEP 23 0 tick { count: 0, accepted: true, complete: false, active_ms: 57626 }
+SQL STEP 24 0 finish { count: 0, accepted: true, complete: true, active_ms: 60157 }
+ACTUAL BROWSER SAUNA TO PGLITE PASS 390

@@ -613,7 +613,7 @@ function interactionButtons(care){
 }
 function syncRestControls(){if(!connectedMode||!storeReady||(!careMode&&!selectedResident))return;const asleep=companionAsleep(interactionKey()),key=interactionKey()+'|'+asleep+'|'+careSnow;if(lastRestUI===key)return;lastRestUI=key;if(asleep&&activeName!=='sleep')play('sleep');else if(!asleep&&activeName==='sleep'){if(careMode&&careSnow)void clearCareSnow('wake_shake');else play('wake_shake');}const row=(careMode?$('#care-viewer-top'):$('#store-summary'))?.querySelector('.meeting-actions');if(row)row.replaceChildren(...interactionButtons(careMode));const feedback=careMode?$('#care-feedback'):$('#meetingFeedback');if(feedback&&asleep)feedback.textContent='';}
 const careAwardSent=new Set();
-function recordCareAward(kind){if(!careMode||guestMode||!['pet','eat','play'].includes(kind))return;const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),key=date+':'+kind;if(careAwardSent.has(key))return;careAwardSent.add(key);void storeRequest('awardCare',{kind}).catch(()=>careAwardSent.delete(key));}
+function recordCareAward(kind){if(!careMode||!['pet','eat','play'].includes(kind))return;const date=new Intl.DateTimeFormat('en-CA',{timeZone:'Europe/London',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date()),key=date+':'+kind;if(careAwardSent.has(key))return;careAwardSent.add(key);void storeRequest('awardCare',{kind}).then(ok=>{if(ok===false)careAwardSent.delete(key);}).catch(()=>careAwardSent.delete(key));}
 function doInteraction(kind,care){
  if(care?(!careMode||!trial.adopted.length):(!selectedResident||storeTab!=='adopt'))return;
  if(!storeReady||storeBusy)return;

@@ -1,0 +1,57 @@
+/* January resolutions: authenticated server state and immutable daily receipts.
+   No local fixture selections, completion, wallet awards or hard-coded ladder. */
+window.installResolutions=function(){
+ if(parent===window)return;
+ let server=null,receivedAt=0,pending=null,poll=0,stopped=false,chosen=new Set(),busy=false,err='',refreshAt=-Infinity;
+ const allowed=()=>!!server?.enabled, owns=()=>typeof villageLoaded!=='undefined'&&villageLoaded&&current==='me'&&!villageMode&&!zoomZone;
+ // Evidence modules query the current authoritative selection. A stale/UI
+ // false-positive never grants a receipt: each RPC independently checks actor,
+ // enabled period, eligibility, selected key and London-day completion.
+ window.elfResolutionMayQualify=key=>allowed()&&server.selection?.includes(key)&&server.progress?.some(x=>x.key===key&&!x.completed_today);
+ const node=(type,cls,text)=>{const el=document.createElement(type);if(cls)el.className=cls;if(text!==undefined)el.textContent=text;return el;};
+ const style=node('link');style.rel='stylesheet';style.href='resolutions.css';document.head.append(style);
+ const btn=node('button');btn.type='button';btn.id='resolutionButton';btn.hidden=true;btn.setAttribute('aria-label','January Resolutions');btn.innerHTML='<img src="resolutions.png" alt=""><strong data-home-mult hidden></strong>';
+ const overlay=node('section');overlay.id='resolutionPanel';overlay.hidden=true;overlay.setAttribute('role','dialog');overlay.setAttribute('aria-modal','true');overlay.setAttribute('aria-label','January Resolutions');$('overview').append(btn,overlay);
+ const homeBonus=node('button');homeBonus.type='button';homeBonus.id='resolutionHomeBoost';homeBonus.hidden=true;homeBonus.setAttribute('aria-label','Active resolution ticket bonus');homeBonus.innerHTML='<span class="home-time"><i class="res-clock" aria-hidden="true"></i><span data-home-timer></span></span>';$('overview').append(homeBonus);
+ const title=x=>x.title;
+ function description(x,n=x.target||x.threshold||1){switch(x.key){
+  case 'meet-new-people':return 'Visit '+n+' player'+(n===1?'':'s')+' you have not visited in the last 7 days';
+  case 'guest-companion-care':return 'Pet, feed or play with '+n+' other players’ companions';
+  case 'visit-players':return 'Visit '+n+' different players’ cottages';
+  case 'own-companion-care':return 'Pet, feed and play with my companion';
+  case 'give-gift':return 'Send '+n+' gift'+(n===1?'':'s');
+  case 'snowball-throw':return 'Throw '+n+' snowball'+(n===1?'':'s')+' at other players';
+  case 'snowball-hit':return 'Hit other players with '+n+' snowball'+(n===1?'':'s');
+  case 'hydration-water':return 'Finish a glass of water at the Wellness Centre';
+  case 'gym-stamina':return 'Complete the 200m treadmill session';
+  case 'gym-strength':return 'Complete 10 full weight lifts';
+  case 'gym-workout':return 'Complete one Gym workout';
+  case 'sauna-relax':return 'Complete a 60-second sauna session';
+  case 'kitchen-recipe':return 'Collect the ingredients for a new recipe';
+  default:return x.title;
+ }}
+ function hide(){overlay.hidden=true;btn.focus();}
+ function link(key){hide();if(key==='give-gift')void openOwnedGiftPicker();else if(key==='own-companion-care'){if(state.plots.me?.companion)openPet();else showVillage('map');}else if(['gym-workout','gym-stamina','gym-strength','sauna-relax','kitchen-recipe','hydration-water'].includes(key)){const wellness=parent.document.querySelector('[data-nav=wellness]');if(wellness)wellness.click();else if(window.GymPreview?.enabled)showVillage('gym');else showVillage('map');}else showVillage('accommodation');}
+ const serverTime=()=>Date.parse(server?.server_now)+performance.now()-receivedAt;
+ const until=x=>Date.parse(x.active_until||'');
+ const active=()=>allowed()?(server.progress||[]).filter(x=>Number.isFinite(until(x))&&until(x)>serverTime()):[];
+ const fmt=ms=>{let s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/3600))+':'+String(Math.floor(s/60)%60).padStart(2,'0')+':'+String(s%60).padStart(2,'0');};
+ const multiplier=()=>{const rows=active();if(rows.length===server?.active_count)return server.multiplier_bps;const ladder=server?.tier_bps||[10000],base=Number(ladder[rows.length])||10000;return Math.min(Number(server?.streak_cap_bps)||100000,base+(Number(server?.streak_step_bps)||0)*rows.reduce((n,x)=>n+Math.max(0,(Number(x.streak)||1)-1),0));};
+ const multText=()=> '×'+Number((multiplier()/10000).toFixed(4));
+ function refreshClock(){btn.hidden=!allowed()||!owns();if(btn.hidden)overlay.hidden=true;const rows=active(),homeMult=btn.querySelector('[data-home-mult]');homeBonus.hidden=btn.hidden||!rows.length;homeMult.hidden=!rows.length;homeMult.textContent=multText();btn.classList.toggle('active-resolution-boost',!!rows.length);const art=btn.querySelector('img'),src=rows.length?'resolutions-active.png':'resolutions.png';if(!art.src.endsWith('/'+src))art.src=src;homeBonus.querySelector('[data-home-timer]').textContent=rows.length?fmt(Math.min(...rows.map(until))-serverTime()):'';if(!overlay.hidden){const total=overlay.querySelector('[data-total]');if(total)total.textContent=multText();for(const el of overlay.querySelectorAll('[data-timer]')){const x=server.progress?.find(z=>z.key===el.dataset.timer),end=until(x||{});el.textContent=end>serverTime()?fmt(end-serverTime()):'Expired';el.parentElement.classList.toggle('expired',!(end>serverTime()));}}}
+ function paint(){overlay.replaceChildren();const paper=node('div','res-paper'),head=node('div','res-head');head.append(node('h2','','January Resolutions'));const close=node('button','res-close','×');close.type='button';close.setAttribute('aria-label','Close');close.onclick=hide;head.append(close);paper.append(head);
+ const selected=server?.selection||[],target=server?.choose_exactly||5;
+ if(!selected.length){paper.append(node('p','res-sub','Choose '+target+' resolutions for January.'));const counter=node('div','res-counter');counter.append(node('strong','',chosen.size+' of '+target));for(let i=0;i<target;i++)counter.append(node('span',i<chosen.size?'filled':''));paper.append(counter);const grid=node('div','res-grid');
+ for(const item of server?.catalog||[]){const tile=node('button','res-choice');tile.type='button';tile.dataset.resolution=item.key;tile.setAttribute('aria-pressed',String(chosen.has(item.key)));tile.append(node('strong','',title(item)),node('small','',description(item)));tile.disabled=busy;tile.onclick=()=>{if(chosen.has(item.key))chosen.delete(item.key);else if(chosen.size<target)chosen.add(item.key);err='';paint();};grid.append(tile);}paper.append(grid);const save=node('button','res-primary',busy?'Saving…':'Start my resolutions');save.type='button';save.disabled=busy||chosen.size!==target;save.onclick=async()=>{if(busy||chosen.size!==target)return;busy=true;err='';paint();try{const next=await villageRequest('resolutionChoose',{p_keys:[...chosen]});accept(next);chosen.clear();}catch(e){err=e.message||'Could not save. Try again.';}finally{busy=false;paint();}};paper.append(save);
+ }else{const summary=node('div','res-summary'),left=node('div');left.append(node('small','','Ticket boost'));const mult=node('strong','',multText());mult.dataset.total='1';left.append(mult);const img=node('img');img.src='../elfington/ticket-price.svg';img.alt='';summary.append(left,img);paper.append(summary);const rows=node('div','res-rows');
+ for(const item of server.progress||[]){const done=!!item.completed_today,row=node('button','res-row'+(done?' completed':''));row.type='button';row.dataset.resolution=item.key;const mark=node('span','res-status',done?'✓':'');mark.setAttribute('aria-hidden','true');const label=node('span');label.append(node('strong','',title(item)),node('small','',description(item)));if(Number(item.streak)>0)label.append(node('small','res-streak',item.streak+' day streak'));const end=node('span','res-end');if(done||until(item)>serverTime()){const clock=node('i','res-clock');clock.setAttribute('aria-hidden','true');const timer=node('span','','');timer.dataset.timer=item.key;end.append(clock,timer);if(done)row.setAttribute('aria-disabled','true');else row.onclick=()=>link(item.key);}else{if(item.target>1&&item.target<=10){const dots=node('span','res-progress-pips');dots.setAttribute('aria-label',item.progress+' of '+item.target+' complete');for(let i=0;i<item.target;i++)dots.append(node('i',i<item.progress?'filled':''));end.append(dots);}else if(item.target>10){end.append(node('strong','',item.progress+' of '+item.target));}end.append(node('span','res-go','›'));row.onclick=()=>link(item.key);}row.append(mark,label,end);rows.append(row);}paper.append(rows);}
+ if(err)paper.append(node('p','res-error',err));overlay.append(paper);refreshClock();}
+ function accept(next){if(!next||typeof next.enabled!=='boolean'||!Number.isFinite(Date.parse(next.server_now)))throw Error('Resolution status unavailable');server=next;receivedAt=performance.now();refreshAt=performance.now();if(!overlay.hidden)paint();else refreshClock();}
+ async function refresh(force=false){if(stopped||document.hidden||!villageLoaded||introView||pending||(!force&&performance.now()-refreshAt<15000))return pending;pending=(async()=>{try{accept(await villageRequest('resolutionState'));}catch{refreshAt=performance.now();server=null;refreshClock();}finally{pending=null;}})();return pending;}
+ const old=giftIconState;giftIconState=function(...args){old(...args);refreshClock();if(owns())void refresh();};
+ homeBonus.onclick=()=>btn.click();btn.onclick=async()=>{if(!allowed())return;if(giftPanelOpen)void closeGiftInbox();overlay.hidden=false;paint();overlay.querySelector('.res-close')?.focus();await refresh(true);};overlay.addEventListener('click',e=>{if(e.target===overlay)hide();});overlay.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();hide();}});
+ function tick(){refreshClock();if(villageSceneActive)void refresh();}
+ poll=setInterval(tick,1000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)void refresh(true);});
+ for(const type of ['elf-wellness-proof','elf-kitchen-proof'])window.addEventListener(type,e=>{if(e.detail?.kind==='complete')void refresh(true);});
+ window.addEventListener('pagehide',()=>{stopped=true;clearInterval(poll);},{once:true});tick();
+};

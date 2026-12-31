@@ -1,0 +1,1074 @@
+{
+  "version": "kitchen-exact-v1",
+  "source_sha256": "81e8dc37788898f0092da5eadcf44e52a4ae73c1568cb661a34462e3597e80c2",
+  "variants": [
+    {
+      "base": "chicken-leek-pie",
+      "diet": "meat",
+      "id": "chicken-leek-pie",
+      "targets": [
+        "chicken",
+        "leek",
+        "potato",
+        "peas",
+        "carrot",
+        "milk"
+      ]
+    },
+    {
+      "base": "chicken-leek-pie",
+      "diet": "vegetarian",
+      "id": "chicken-leek-pie-vegetarian",
+      "targets": [
+        "mushroom",
+        "leek",
+        "potato",
+        "butterbeans",
+        "carrot",
+        "milk"
+      ]
+    },
+    {
+      "base": "chicken-leek-pie",
+      "diet": "vegan",
+      "id": "chicken-leek-pie-vegan",
+      "targets": [
+        "butterbeans",
+        "leek",
+        "potato",
+        "peas",
+        "carrot",
+        "plant-milk"
+      ]
+    },
+    {
+      "base": "cottage-pie",
+      "diet": "meat",
+      "id": "cottage-pie",
+      "targets": [
+        "beef",
+        "potato",
+        "lentils",
+        "carrot",
+        "onion",
+        "peas"
+      ]
+    },
+    {
+      "base": "cottage-pie",
+      "diet": "vegetarian",
+      "id": "cottage-pie-vegetarian",
+      "targets": [
+        "veg-mince",
+        "potato",
+        "lentils",
+        "carrot",
+        "onion",
+        "peas"
+      ]
+    },
+    {
+      "base": "cottage-pie",
+      "diet": "vegan",
+      "id": "cottage-pie-vegan",
+      "targets": [
+        "lentils",
+        "potato",
+        "mushroom",
+        "carrot",
+        "onion",
+        "peas"
+      ]
+    },
+    {
+      "base": "tomato-lentil-bolognese",
+      "diet": "vegetarian",
+      "id": "tomato-lentil-bolognese",
+      "targets": [
+        "lentils",
+        "spaghetti",
+        "carrot",
+        "onion",
+        "mushroom",
+        "tomato"
+      ]
+    },
+    {
+      "base": "tomato-lentil-bolognese",
+      "diet": "vegan",
+      "id": "tomato-lentil-bolognese",
+      "targets": [
+        "lentils",
+        "spaghetti",
+        "carrot",
+        "onion",
+        "mushroom",
+        "tomato"
+      ]
+    },
+    {
+      "base": "chicken-fajitas",
+      "diet": "meat",
+      "id": "chicken-fajitas",
+      "targets": [
+        "chicken",
+        "pepper",
+        "onion",
+        "wrap",
+        "yogurt",
+        "lettuce"
+      ]
+    },
+    {
+      "base": "chicken-fajitas",
+      "diet": "vegetarian",
+      "id": "chicken-fajitas-vegetarian",
+      "targets": [
+        "halloumi",
+        "pepper",
+        "onion",
+        "wrap",
+        "yogurt",
+        "beans"
+      ]
+    },
+    {
+      "base": "chicken-fajitas",
+      "diet": "vegan",
+      "id": "chicken-fajitas-vegan",
+      "targets": [
+        "beans",
+        "pepper",
+        "onion",
+        "wrap",
+        "plant-yogurt",
+        "lettuce"
+      ]
+    },
+    {
+      "base": "baked-fish-chips",
+      "diet": "meat",
+      "id": "baked-fish-chips",
+      "targets": [
+        "fish",
+        "potato",
+        "peas",
+        "bread",
+        "egg",
+        "lemon"
+      ]
+    },
+    {
+      "base": "baked-fish-chips",
+      "diet": "vegetarian",
+      "id": "baked-fish-chips-vegetarian",
+      "targets": [
+        "tofu",
+        "potato",
+        "peas",
+        "bread",
+        "egg",
+        "lemon"
+      ]
+    },
+    {
+      "base": "baked-fish-chips",
+      "diet": "vegan",
+      "id": "baked-fish-chips-vegan",
+      "targets": [
+        "tofu",
+        "potato",
+        "peas",
+        "bread",
+        "plant-milk",
+        "lemon"
+      ]
+    },
+    {
+      "base": "veggie-chilli",
+      "diet": "vegetarian",
+      "id": "veggie-chilli",
+      "targets": [
+        "beans",
+        "tomato",
+        "pepper",
+        "onion",
+        "rice",
+        "corn"
+      ]
+    },
+    {
+      "base": "veggie-chilli",
+      "diet": "vegan",
+      "id": "veggie-chilli",
+      "targets": [
+        "beans",
+        "tomato",
+        "pepper",
+        "onion",
+        "rice",
+        "corn"
+      ]
+    },
+    {
+      "base": "turkey-meatballs",
+      "diet": "meat",
+      "id": "turkey-meatballs",
+      "targets": [
+        "turkey",
+        "spaghetti",
+        "tomato",
+        "onion",
+        "carrot",
+        "oats"
+      ]
+    },
+    {
+      "base": "turkey-meatballs",
+      "diet": "vegetarian",
+      "id": "turkey-meatballs-vegetarian",
+      "targets": [
+        "veg-mince",
+        "mushroom",
+        "spaghetti",
+        "tomato",
+        "onion",
+        "egg"
+      ]
+    },
+    {
+      "base": "turkey-meatballs",
+      "diet": "vegan",
+      "id": "turkey-meatballs-vegan",
+      "targets": [
+        "lentils",
+        "spaghetti",
+        "tomato",
+        "onion",
+        "carrot",
+        "oats"
+      ]
+    },
+    {
+      "base": "sausage-bean-casserole",
+      "diet": "meat",
+      "id": "sausage-bean-casserole",
+      "targets": [
+        "sausage",
+        "butterbeans",
+        "carrot",
+        "onion",
+        "tomato",
+        "potato"
+      ]
+    },
+    {
+      "base": "sausage-bean-casserole",
+      "diet": "vegetarian",
+      "id": "sausage-bean-casserole-vegetarian",
+      "targets": [
+        "veg-sausage",
+        "butterbeans",
+        "carrot",
+        "onion",
+        "tomato",
+        "potato"
+      ]
+    },
+    {
+      "base": "sausage-bean-casserole",
+      "diet": "vegan",
+      "id": "sausage-bean-casserole-vegan",
+      "targets": [
+        "vegan-sausage",
+        "butterbeans",
+        "carrot",
+        "onion",
+        "tomato",
+        "potato"
+      ]
+    },
+    {
+      "base": "tuna-pasta-bake",
+      "diet": "meat",
+      "id": "tuna-pasta-bake",
+      "targets": [
+        "tuna",
+        "pasta",
+        "broccoli",
+        "corn",
+        "milk",
+        "cheese"
+      ]
+    },
+    {
+      "base": "tuna-pasta-bake",
+      "diet": "vegetarian",
+      "id": "tuna-pasta-bake-vegetarian",
+      "targets": [
+        "chickpeas",
+        "pasta",
+        "broccoli",
+        "corn",
+        "milk",
+        "cheese"
+      ]
+    },
+    {
+      "base": "tuna-pasta-bake",
+      "diet": "vegan",
+      "id": "tuna-pasta-bake-vegan",
+      "targets": [
+        "chickpeas",
+        "pasta",
+        "broccoli",
+        "corn",
+        "plant-milk",
+        "vegan-cheese"
+      ]
+    },
+    {
+      "base": "veggie-cottage-pie",
+      "diet": "vegetarian",
+      "id": "veggie-cottage-pie",
+      "targets": [
+        "lentils",
+        "mushroom",
+        "potato",
+        "onion",
+        "carrot",
+        "peas"
+      ]
+    },
+    {
+      "base": "veggie-cottage-pie",
+      "diet": "vegan",
+      "id": "veggie-cottage-pie-vegan",
+      "targets": [
+        "lentils",
+        "mushroom",
+        "potato",
+        "onion",
+        "carrot",
+        "peas"
+      ]
+    },
+    {
+      "base": "chicken-tikka-tray",
+      "diet": "meat",
+      "id": "chicken-tikka-tray",
+      "targets": [
+        "chicken",
+        "cauliflower",
+        "potato",
+        "yogurt",
+        "pepper",
+        "onion"
+      ]
+    },
+    {
+      "base": "chicken-tikka-tray",
+      "diet": "vegetarian",
+      "id": "chicken-tikka-tray-vegetarian",
+      "targets": [
+        "paneer",
+        "cauliflower",
+        "potato",
+        "yogurt",
+        "pepper",
+        "onion"
+      ]
+    },
+    {
+      "base": "chicken-tikka-tray",
+      "diet": "vegan",
+      "id": "chicken-tikka-tray-vegan",
+      "targets": [
+        "tofu",
+        "cauliflower",
+        "potato",
+        "plant-yogurt",
+        "pepper",
+        "onion"
+      ]
+    },
+    {
+      "base": "vegetable-fried-rice",
+      "diet": "vegetarian",
+      "id": "vegetable-fried-rice",
+      "targets": [
+        "rice",
+        "egg",
+        "carrot",
+        "peas",
+        "spring-onion",
+        "corn"
+      ]
+    },
+    {
+      "base": "vegetable-fried-rice",
+      "diet": "vegan",
+      "id": "vegetable-fried-rice-vegan",
+      "targets": [
+        "rice",
+        "tofu",
+        "carrot",
+        "peas",
+        "spring-onion",
+        "corn"
+      ]
+    },
+    {
+      "base": "chickpea-spinach-curry",
+      "diet": "vegetarian",
+      "id": "chickpea-spinach-curry",
+      "targets": [
+        "chickpeas",
+        "spinach",
+        "tomato",
+        "onion",
+        "rice",
+        "yogurt"
+      ]
+    },
+    {
+      "base": "chickpea-spinach-curry",
+      "diet": "vegan",
+      "id": "chickpea-spinach-curry-vegan",
+      "targets": [
+        "chickpeas",
+        "spinach",
+        "tomato",
+        "onion",
+        "rice",
+        "plant-yogurt"
+      ]
+    },
+    {
+      "base": "salmon-potato-tray",
+      "diet": "meat",
+      "id": "salmon-potato-tray",
+      "targets": [
+        "salmon",
+        "potato",
+        "broccoli",
+        "green-beans",
+        "lemon",
+        "onion"
+      ]
+    },
+    {
+      "base": "salmon-potato-tray",
+      "diet": "vegetarian",
+      "id": "salmon-potato-tray-vegetarian",
+      "targets": [
+        "halloumi",
+        "potato",
+        "broccoli",
+        "green-beans",
+        "lemon",
+        "onion"
+      ]
+    },
+    {
+      "base": "salmon-potato-tray",
+      "diet": "vegan",
+      "id": "salmon-potato-tray-vegan",
+      "targets": [
+        "tofu",
+        "potato",
+        "broccoli",
+        "green-beans",
+        "lemon",
+        "onion"
+      ]
+    },
+    {
+      "base": "breakfast-frittata",
+      "diet": "vegetarian",
+      "id": "breakfast-frittata",
+      "targets": [
+        "egg",
+        "potato",
+        "pepper",
+        "spinach",
+        "onion",
+        "cheese"
+      ]
+    },
+    {
+      "base": "breakfast-frittata",
+      "diet": "vegan",
+      "id": "breakfast-frittata-vegan",
+      "targets": [
+        "chickpea-flour",
+        "potato",
+        "pepper",
+        "spinach",
+        "onion",
+        "vegan-cheese"
+      ]
+    },
+    {
+      "base": "chicken-noodle-stirfry",
+      "diet": "meat",
+      "id": "chicken-noodle-stirfry",
+      "targets": [
+        "chicken",
+        "noodles",
+        "broccoli",
+        "carrot",
+        "pepper",
+        "spring-onion"
+      ]
+    },
+    {
+      "base": "chicken-noodle-stirfry",
+      "diet": "vegetarian",
+      "id": "chicken-noodle-stirfry-vegetarian",
+      "targets": [
+        "egg",
+        "noodles",
+        "broccoli",
+        "carrot",
+        "pepper",
+        "spring-onion"
+      ]
+    },
+    {
+      "base": "chicken-noodle-stirfry",
+      "diet": "vegan",
+      "id": "chicken-noodle-stirfry-vegan",
+      "targets": [
+        "tofu",
+        "noodles",
+        "broccoli",
+        "carrot",
+        "pepper",
+        "spring-onion"
+      ]
+    },
+    {
+      "base": "bean-jacket-potatoes",
+      "diet": "vegetarian",
+      "id": "bean-jacket-potatoes",
+      "targets": [
+        "potato",
+        "beans",
+        "tomato",
+        "onion",
+        "cheese",
+        "corn"
+      ]
+    },
+    {
+      "base": "bean-jacket-potatoes",
+      "diet": "vegan",
+      "id": "bean-jacket-potatoes-vegan",
+      "targets": [
+        "potato",
+        "beans",
+        "tomato",
+        "onion",
+        "vegan-cheese",
+        "corn"
+      ]
+    },
+    {
+      "base": "wholemeal-pitta-pizzas",
+      "diet": "vegetarian",
+      "id": "wholemeal-pitta-pizzas",
+      "targets": [
+        "pitta",
+        "passata",
+        "mozzarella",
+        "pepper",
+        "mushroom",
+        "corn"
+      ]
+    },
+    {
+      "base": "wholemeal-pitta-pizzas",
+      "diet": "vegan",
+      "id": "wholemeal-pitta-pizzas-vegan",
+      "targets": [
+        "pitta",
+        "passata",
+        "vegan-cheese",
+        "pepper",
+        "mushroom",
+        "corn"
+      ]
+    },
+    {
+      "base": "beef-bean-tacos",
+      "diet": "meat",
+      "id": "beef-bean-tacos",
+      "targets": [
+        "beef",
+        "beans",
+        "wrap",
+        "lettuce",
+        "tomato",
+        "yogurt"
+      ]
+    },
+    {
+      "base": "beef-bean-tacos",
+      "diet": "vegetarian",
+      "id": "beef-bean-tacos-vegetarian",
+      "targets": [
+        "veg-mince",
+        "beans",
+        "wrap",
+        "lettuce",
+        "tomato",
+        "yogurt"
+      ]
+    },
+    {
+      "base": "beef-bean-tacos",
+      "diet": "vegan",
+      "id": "beef-bean-tacos-vegan",
+      "targets": [
+        "lentils",
+        "beans",
+        "wrap",
+        "lettuce",
+        "tomato",
+        "plant-yogurt"
+      ]
+    },
+    {
+      "base": "lemony-bean-couscous",
+      "diet": "vegetarian",
+      "id": "lemony-bean-couscous",
+      "targets": [
+        "couscous",
+        "chickpeas",
+        "courgette",
+        "pepper",
+        "onion",
+        "lemon"
+      ]
+    },
+    {
+      "base": "lemony-bean-couscous",
+      "diet": "vegan",
+      "id": "lemony-bean-couscous",
+      "targets": [
+        "couscous",
+        "chickpeas",
+        "courgette",
+        "pepper",
+        "onion",
+        "lemon"
+      ]
+    },
+    {
+      "base": "macaroni-cauliflower",
+      "diet": "vegetarian",
+      "id": "macaroni-cauliflower",
+      "targets": [
+        "pasta",
+        "cauliflower",
+        "milk",
+        "cheese",
+        "peas",
+        "bread"
+      ]
+    },
+    {
+      "base": "macaroni-cauliflower",
+      "diet": "vegan",
+      "id": "macaroni-cauliflower-vegan",
+      "targets": [
+        "pasta",
+        "cauliflower",
+        "plant-milk",
+        "vegan-cheese",
+        "peas",
+        "bread"
+      ]
+    },
+    {
+      "base": "minestrone-bread",
+      "diet": "vegetarian",
+      "id": "minestrone-bread",
+      "targets": [
+        "beans",
+        "carrot",
+        "celery",
+        "tomato",
+        "pasta",
+        "courgette"
+      ]
+    },
+    {
+      "base": "minestrone-bread",
+      "diet": "vegan",
+      "id": "minestrone-bread",
+      "targets": [
+        "beans",
+        "carrot",
+        "celery",
+        "tomato",
+        "pasta",
+        "courgette"
+      ]
+    },
+    {
+      "base": "pork-apple-mash",
+      "diet": "meat",
+      "id": "pork-apple-mash",
+      "targets": [
+        "pork",
+        "apple",
+        "potato",
+        "carrot",
+        "green-beans",
+        "onion"
+      ]
+    },
+    {
+      "base": "pork-apple-mash",
+      "diet": "vegetarian",
+      "id": "pork-apple-mash-vegetarian",
+      "targets": [
+        "veg-sausage",
+        "apple",
+        "potato",
+        "carrot",
+        "green-beans",
+        "onion"
+      ]
+    },
+    {
+      "base": "pork-apple-mash",
+      "diet": "vegan",
+      "id": "pork-apple-mash-vegan",
+      "targets": [
+        "tofu",
+        "apple",
+        "potato",
+        "carrot",
+        "green-beans",
+        "onion"
+      ]
+    },
+    {
+      "base": "sweet-potato-black-bean-burgers",
+      "diet": "vegetarian",
+      "id": "sweet-potato-black-bean-burgers",
+      "targets": [
+        "sweet-potato",
+        "beans",
+        "oats",
+        "egg",
+        "bread",
+        "lettuce"
+      ]
+    },
+    {
+      "base": "sweet-potato-black-bean-burgers",
+      "diet": "vegan",
+      "id": "sweet-potato-black-bean-burgers-vegan",
+      "targets": [
+        "sweet-potato",
+        "beans",
+        "oats",
+        "flaxseed",
+        "bread",
+        "lettuce"
+      ]
+    },
+    {
+      "base": "tomato-mozzarella-orzo",
+      "diet": "vegetarian",
+      "id": "tomato-mozzarella-orzo",
+      "targets": [
+        "pasta",
+        "tomato",
+        "spinach",
+        "mozzarella",
+        "courgette",
+        "onion"
+      ]
+    },
+    {
+      "base": "tomato-mozzarella-orzo",
+      "diet": "vegan",
+      "id": "tomato-mozzarella-orzo-vegan",
+      "targets": [
+        "pasta",
+        "tomato",
+        "spinach",
+        "vegan-cheese",
+        "courgette",
+        "onion"
+      ]
+    },
+    {
+      "base": "salmon-fishcakes",
+      "diet": "meat",
+      "id": "salmon-fishcakes",
+      "targets": [
+        "salmon",
+        "potato",
+        "peas",
+        "egg",
+        "bread",
+        "lemon"
+      ]
+    },
+    {
+      "base": "salmon-fishcakes",
+      "diet": "vegetarian",
+      "id": "salmon-fishcakes-vegetarian",
+      "targets": [
+        "cheese",
+        "potato",
+        "peas",
+        "egg",
+        "bread",
+        "lemon"
+      ]
+    },
+    {
+      "base": "salmon-fishcakes",
+      "diet": "vegan",
+      "id": "salmon-fishcakes-vegan",
+      "targets": [
+        "chickpeas",
+        "potato",
+        "peas",
+        "flaxseed",
+        "bread",
+        "lemon"
+      ]
+    },
+    {
+      "base": "chicken-veg-soup",
+      "diet": "meat",
+      "id": "chicken-veg-soup",
+      "targets": [
+        "chicken",
+        "carrot",
+        "leek",
+        "celery",
+        "barley",
+        "peas"
+      ]
+    },
+    {
+      "base": "chicken-veg-soup",
+      "diet": "vegetarian",
+      "id": "chicken-veg-soup-vegetarian",
+      "targets": [
+        "butterbeans",
+        "carrot",
+        "leek",
+        "celery",
+        "barley",
+        "peas"
+      ]
+    },
+    {
+      "base": "chicken-veg-soup",
+      "diet": "vegan",
+      "id": "chicken-veg-soup-vegan",
+      "targets": [
+        "butterbeans",
+        "carrot",
+        "leek",
+        "celery",
+        "barley",
+        "peas"
+      ]
+    },
+    {
+      "base": "veggie-shepherd-bake",
+      "diet": "vegetarian",
+      "id": "veggie-shepherd-bake",
+      "targets": [
+        "chickpeas",
+        "squash",
+        "carrot",
+        "onion",
+        "tomato",
+        "oats"
+      ]
+    },
+    {
+      "base": "veggie-shepherd-bake",
+      "diet": "vegan",
+      "id": "veggie-shepherd-bake-vegan",
+      "targets": [
+        "chickpeas",
+        "squash",
+        "carrot",
+        "onion",
+        "tomato",
+        "oats"
+      ]
+    },
+    {
+      "base": "banana-oat-pancakes",
+      "diet": "vegetarian",
+      "id": "banana-oat-pancakes",
+      "targets": [
+        "banana",
+        "oats",
+        "egg",
+        "milk",
+        "yogurt",
+        "berries"
+      ]
+    },
+    {
+      "base": "banana-oat-pancakes",
+      "diet": "vegan",
+      "id": "banana-oat-pancakes-vegan",
+      "targets": [
+        "banana",
+        "oats",
+        "flour",
+        "plant-milk",
+        "plant-yogurt",
+        "berries"
+      ]
+    },
+    {
+      "base": "apple-oat-crumble",
+      "diet": "vegetarian",
+      "id": "apple-oat-crumble",
+      "targets": [
+        "apple",
+        "oats",
+        "flour",
+        "yogurt",
+        "lemon",
+        "berries"
+      ]
+    },
+    {
+      "base": "apple-oat-crumble",
+      "diet": "vegan",
+      "id": "apple-oat-crumble-vegan",
+      "targets": [
+        "apple",
+        "oats",
+        "flour",
+        "plant-yogurt",
+        "lemon",
+        "berries"
+      ]
+    },
+    {
+      "base": "chicken-hummus-pittas",
+      "diet": "meat",
+      "id": "chicken-hummus-pittas",
+      "targets": [
+        "chicken",
+        "pitta",
+        "chickpeas",
+        "cucumber",
+        "carrot",
+        "lettuce"
+      ]
+    },
+    {
+      "base": "chicken-hummus-pittas",
+      "diet": "vegetarian",
+      "id": "chicken-hummus-pittas-vegetarian",
+      "targets": [
+        "feta",
+        "pitta",
+        "chickpeas",
+        "cucumber",
+        "carrot",
+        "lettuce"
+      ]
+    },
+    {
+      "base": "chicken-hummus-pittas",
+      "diet": "vegan",
+      "id": "chicken-hummus-pittas-vegan",
+      "targets": [
+        "pepper",
+        "pitta",
+        "chickpeas",
+        "cucumber",
+        "carrot",
+        "lettuce"
+      ]
+    }
+  ],
+  "ingredients": [
+    "chicken",
+    "leek",
+    "potato",
+    "peas",
+    "carrot",
+    "milk",
+    "mushroom",
+    "butterbeans",
+    "plant-milk",
+    "beef",
+    "lentils",
+    "onion",
+    "veg-mince",
+    "spaghetti",
+    "tomato",
+    "pepper",
+    "wrap",
+    "yogurt",
+    "lettuce",
+    "halloumi",
+    "beans",
+    "plant-yogurt",
+    "fish",
+    "bread",
+    "egg",
+    "lemon",
+    "tofu",
+    "rice",
+    "corn",
+    "turkey",
+    "oats",
+    "sausage",
+    "veg-sausage",
+    "vegan-sausage",
+    "tuna",
+    "pasta",
+    "broccoli",
+    "cheese",
+    "chickpeas",
+    "vegan-cheese",
+    "cauliflower",
+    "paneer",
+    "spring-onion",
+    "spinach",
+    "salmon",
+    "green-beans",
+    "chickpea-flour",
+    "noodles",
+    "pitta",
+    "passata",
+    "mozzarella",
+    "couscous",
+    "courgette",
+    "celery",
+    "pork",
+    "apple",
+    "sweet-potato",
+    "flaxseed",
+    "barley",
+    "squash",
+    "banana",
+    "berries",
+    "flour",
+    "cucumber",
+    "feta"
+  ]
+}

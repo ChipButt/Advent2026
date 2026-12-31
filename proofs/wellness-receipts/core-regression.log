@@ -1,0 +1,4 @@
+PASS exact selection, no spoof/private access, distinct visits, own-care receipt idempotency, actual gift, spent shot/miss/hit, refund ignored
+PASS actual central wallet/receipt integration; 10→20 tickets, unchanged public score 100 and weekly bonus 10 {"settled_at":"2026-12-30T16:33:33.423+00:00","active_count":5,"base_tickets":10,"bonus_tickets":10,"multiplier_bps":20000}
+PASS disabled settlement unchanged; family session; immutable selection; independent expiry; zero reward and absolute wallet cap
+PASS independent immutable windows, UK midnight, no refresh, stable historical receipts, gate off
