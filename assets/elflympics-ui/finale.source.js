@@ -1065,7 +1065,7 @@ function workshopCeremonyFixture(id,directory,standings){
 async function openCeremony(manual=false,mode=null){
  const id=current(),preview=isolated,hall=manual&&mode==="hall-replay"&&hallMenuActive();
  if(loading||closingCeremony||(!finalReady()&&!preview)||!safeToOpen(id))return;
- if(!manual&&state.session?.user?.user_metadata?.elfington_intro_completed_newcomer===true)return;
+ if(!manual&&(isNewWorldResident(state.session?.user)||(isolated&&state.session?.user?.user_metadata?.elfington_intro_completed_newcomer===true)))return;
  let saved=hall?null:readProgress(id);
  if(!manual&&!(saved&&autoPausedOwner!==id)&&!(preview?previewRequested&&!previewOpened:!seen(id)&&autoPausedOwner!==id))return;
  const replay=hall||(preview?(mode==="replay"||(mode===null&&saved?.replay===true)):seen(id));
