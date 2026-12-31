@@ -107,11 +107,27 @@ def render(pix):
  im=Image.new('RGBA',(80,80))
  for p,v in pix.items(): im.putpixel(p,v)
  return im
+def ranger_without_feather(im,layer):
+ # The gold/red plume is drawn above the hood on Head, while the pale
+ # attachment is in Armor. Remove the protruding pixels; replace only
+ # the two tiny interior feather-root accents with adjacent hood green.
+ pix=getpix(im)
+ if layer==3:
+  for p,v in list(pix.items()):
+   y=p[1]; z=col(v)
+   if y<25 or (y<=26 and z in {'dfac5d','a44239'}):
+    del pix[p]
+   elif y<=28 and z in {'dfac5d','a44239'}:
+    pix[p]=rgba('546333')
+ elif layer==2:
+  pix={p:v for p,v in pix.items() if p[1]>=32}
+ return render(pix)
 def build(hero,di,i,frame):
  out=Image.new('RGBA',(80,80))
  for l in sorted(frame):
   a=frame[l][1]
   if l in (0,4):a=clean(a,hero,l,di,i)
+  if hero=='Ranger' and l in (2,3):a=ranger_without_feather(a,l)
   if l<5:out.alpha_composite(a)
  # Cull isolated weapon-edge remnants after removal; source body is contiguous.
  pix=getpix(out)

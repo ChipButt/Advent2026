@@ -146,72 +146,72 @@
   {
     "cache": "cache/explorers/nia-ash-front-board.png",
     "source": "explorers/nia-ash-front-board-idle.svg",
-    "source_sha256": "56d450eefde2fd73730b3b0b2ff7d4c15eb05c6c0bbea94afe08c8d088df7894",
-    "cache_sha256": "d17a09eb61a8264d2a6ca1900da145cd5734ab0452739613be6068455f8b146a",
+    "source_sha256": "16632df2a46ab1e97b8d3e5eca818162514fb99d7f379c15e6e6298e231e5c9d",
+    "cache_sha256": "52b1e8597b71854572ea0eff36e89b90ba17e74f91a35a681c021b2b44ccae37",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/nia-ash-front-board-walk.png",
     "source": "explorers/nia-ash-front-board-walk.svg",
-    "source_sha256": "69df547233e6ef89e96fbb90cc3c3a797581422999812c7c41dd1ea6ec1b46a5",
-    "cache_sha256": "0f45b4127bb4b59657b0713cec20a42ced776d4e437b334b2ca9e0919f5dc502",
+    "source_sha256": "de2030b04097b4d41c8d0ad9f4a633cf55a14ad57a1ce5a6d436d28302214a3c",
+    "cache_sha256": "0bbd5da7656ed563ac2f0d72d62a22f158c6219bc19f7e31dadd4bc6d0543cc5",
     "frames": 8,
     "mode": "strip"
   },
   {
     "cache": "cache/explorers/nia-ash-front-selection.png",
     "source": "explorers/nia-ash-front-selection.svg",
-    "source_sha256": "5ea0d39f474fb7249bec2f40cf34f2f215a4da451d5059cac647eb688d610b49",
-    "cache_sha256": "ac3a245e947cc25afe8dfdcdcde562eede837bd402ec45c0fb5bba6b24358336",
+    "source_sha256": "e83cc9be30d99d304b713d0ef63b8943df475735cf36bc933bbae3e90d17adb8",
+    "cache_sha256": "c78ee0c67fb3d6729287b814e852a2c6eae9f1f1bd5e1304fa86f8ef8be95c25",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/nia-ash-right-board.png",
     "source": "explorers/nia-ash-right-board-idle.svg",
-    "source_sha256": "4daf922a140edea56ba159bba7c215a5ea95c98a268862f3e5e0540dc9b75f67",
-    "cache_sha256": "f324e0c60209a0dd2724f60f3dd5a0a4b2f62fc2e18717f4c745fe70b7a1aa2b",
+    "source_sha256": "732e2dcb87497387b0e3e509c88e913970029d7547b4f228810f89c11f74f587",
+    "cache_sha256": "f3e7b46cf3e86639e2155760a5c70956e8f2242629cbccc8c2a2c9e608237817",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/nia-ash-right-board-walk.png",
     "source": "explorers/nia-ash-right-board-walk.svg",
-    "source_sha256": "e8db87867bcd114629eea80bd1b8f241574e4c55edf59631bdb011b48c9a33b2",
-    "cache_sha256": "e96274c0aa95c9c692d65efb9e0518615e2c849c32d2a23a8520ca910578e4cf",
+    "source_sha256": "43dab888728b8985f4f54adba8af9b692d8f3bd10be6a561f43b447a7f7f97f8",
+    "cache_sha256": "417e3fdcf90137efaf9a9ad99dbfc7dd6621cb82daf5318e04f427a0eee64a78",
     "frames": 8,
     "mode": "strip"
   },
   {
     "cache": "cache/explorers/nia-ash-back-board.png",
     "source": "explorers/nia-ash-back-board-idle.svg",
-    "source_sha256": "f0c77107c7dea4cf6a99fba4ea35dfc6a20961f11b77e7d42cbce81eb10d90bc",
-    "cache_sha256": "9185da29b581f1c1d1ec29a0c3358c08219f32077d10eeaa47d14e20c2b60515",
+    "source_sha256": "a84b1188c3d7c45939384bff3a17a080dbe7439458aa6cc04b00f2a60668cd2b",
+    "cache_sha256": "d8e2c53cff311039f9e3d94389624d4960504a731bd0983262f025efecb780f5",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/nia-ash-back-board-walk.png",
     "source": "explorers/nia-ash-back-board-walk.svg",
-    "source_sha256": "6a4e713033666d6503382cacb20f54cf679f3b4adba4f55f999912565dcdc642",
-    "cache_sha256": "2ee6d580fc7313bd96d9746931f36fd4a48985ae20d07b8347a9a707f1f58f28",
+    "source_sha256": "cafdaabf173ff0a879ecc153fed26caafa927afa8365c9feafe40c16d6a1087d",
+    "cache_sha256": "f28af868415a736e16d23fb8e9b98bbfb6e987e6ca08ae8c2084a9dc43e23bf0",
     "frames": 8,
     "mode": "strip"
   },
   {
     "cache": "cache/explorers/nia-ash-left-board.png",
     "source": "explorers/nia-ash-left-board-idle.svg",
-    "source_sha256": "3429b68f9ea814cd281283e78eb6d2a3d688d7a90b7ae5e03017c1ffc236fca1",
-    "cache_sha256": "13327cf89258d44ed81285a0e7753dca033f675ae6edf9f46aa961b15e237f49",
+    "source_sha256": "687a7cc2a74d93af8f6ec500128ca7689585e3079d8abee341b41678d074cfb0",
+    "cache_sha256": "75b2f97c8f38eacd06314265cc3cf2cc7bc164e0efeac5f76eb6729785438641",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/nia-ash-left-board-walk.png",
     "source": "explorers/nia-ash-left-board-walk.svg",
-    "source_sha256": "17b54b57b651e204dbde85f237cb3733b92b62338e69d3ba0d6e3baddec924e5",
-    "cache_sha256": "2b1ec3b3c8250e667dc888a130210b951ee671da446dcffeef0cc88005052c7a",
+    "source_sha256": "94ca9fd915e26f1059677cd7896daf4816c77651c0c57bbf0a0e4f37d9e55e18",
+    "cache_sha256": "49757aa839673650e8cf1a636f90d19e307cb108777cce7ae35d7cb3594c0213",
     "frames": 8,
     "mode": "strip"
   },

@@ -43,6 +43,8 @@ function installVillage(){
  `;document.head.append(sharedStyle);syncCottageDate();
  let frame=null,owner=null,autoOwner=null,activeVillageTab="village";
  // A same-origin cottage return must switch both hero layers before either window paints.
+ const hydrationStyle=document.createElement("style");hydrationStyle.textContent='body.village-main.village-hydration .app-shell>.masthead{display:none!important}';document.head.append(hydrationStyle);
+ window.ElfVillageHydrationMode=(source,visible)=>{if(!frame||source!==frame.contentWindow||!winterCurrent(owner))return false;if(visible===true&&(state.view!=="village"||host.hidden))return false;document.body.classList.toggle("village-hydration",visible===true);return true;};
  window.ElfVillageCottageHero=(source,visible,name)=>{if(!frame||source!==frame.contentWindow||!winterCurrent(owner)||state.view!=="village"||host.hidden)return false;cottageHero.hidden=visible!==true;if(visible===true)cottageHero.querySelector('#cottageHeading').textContent=typeof name==='string'&&name?name:'My Cottage';return true;};
  // Medals are presentation-only; never included in the cottage save payload.
  // The Workshop uses the exact preview winners; live uses the same post-lock ranked view as the ceremony.
@@ -58,7 +60,7 @@ function installVillage(){
  function villageNav(action){if(!frame||!winterCurrent(owner))return;const w=winterSnapshot(owner),row=state.standings?.find(r=>r.player_id===owner);frame.contentWindow?.postMessage({type:"elf-village-navigation",action,owner,avatar:state.profile?.avatar_config||row?.avatar_config,flag:row?.team_flag,balance:w?.balance,ownSnowHits:w?Array.isArray(w.hits?.[owner])?w.hits[owner]:[]:undefined},location.origin);publishCottageMedals();window.ElfVillageWorldBrand?.();}
  // The retained cottage iframe must receive authoritative avatar snow changes, including an empty array after a wipe.
  const originalSnowArtworkRefresh=snowPreviewRefreshArtwork;snowPreviewRefreshArtwork=function(...args){const result=originalSnowArtworkRefresh.apply(this,args);villageNav("sync-snow");return result;};
- function suspendVillage(){cottageHero.hidden=true;frame?.contentWindow?.postMessage({type:"elf-village-visibility",active:false},location.origin);if(state.view==="village")villageNav(activeVillageTab==="home"?"cottage":activeVillageTab==="wellness"?"gym":"map");document.body.classList.remove("village-main");host.hidden=true;}
+ function suspendVillage(){cottageHero.hidden=true;frame?.contentWindow?.postMessage({type:"elf-village-visibility",active:false},location.origin);if(state.view==="village")villageNav(activeVillageTab==="home"?"cottage":activeVillageTab==="wellness"?"gym":"map");document.body.classList.remove("village-main","village-hydration");host.hidden=true;}
  const standingsMenu=installWorkshopStandings(),newspaper=installWorkshopNewspaper();
  // Post-ceremony special edition: one announcement per competitor on this device.
  // The paper always remains available from the real garden noticeboard.
@@ -130,7 +132,7 @@ function installVillage(){
  homeVisible=function(){return !!document.querySelector("#workshopNewspaper[open]")&&!document.hidden;};
  document.querySelector("#homeView .clubhouse-overall")?.setAttribute("hidden","");
  const cottageStyle=document.createElement("style");cottageStyle.textContent="#homeView .clubhouse-content{display:none!important}#profileView #editElfAvatar{display:none!important}";document.head.append(cottageStyle);
- function closeVillage(){cottageHero.hidden=true;frame?.remove();frame=null;owner=null;document.body.classList.remove("village-main");host.hidden=true;}
+ function closeVillage(){cottageHero.hidden=true;frame?.remove();frame=null;owner=null;document.body.classList.remove("village-main","village-hydration");host.hidden=true;}
  const originalShow=show;
  let avatarTabNavigation=false;
  show=function(view){

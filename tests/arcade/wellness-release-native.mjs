@@ -116,8 +116,8 @@ if(fullJan){
  if(!before.completed_today){
   await frame.locator('[data-hydration-cooler]').click();
   await frame.locator('.hydration-action').click();
-  const drink=frame.locator('.hydration-action');await drink.waitFor({state:'visible'});
-  await frame.locator('.hydration-action:has-text("Hold to drink")').waitFor({state:'visible',timeout:10000});
+  const drink=frame.locator('.hydration-glass');await drink.waitFor({state:'visible'});
+  await frame.locator('.hydration-glass[data-phase=drain]').waitFor({state:'visible',timeout:10000});
   await p.waitForTimeout(1700);
   const box=await drink.boundingBox();assert.ok(box);await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.mouse.down();await frame.locator('.hydration-glass[data-phase=complete]').waitFor({state:'visible',timeout:18000});
   await frame.locator('.hydration-celebration').waitFor({state:'visible',timeout:12000});
