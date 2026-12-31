@@ -51,5 +51,5 @@
   s.finished=true;if(!s.sending)schedule(s,Math.max(150,150-(performance.now()-s.last)));
  }
  window.WellnessEvidence=Object.freeze({get enabled(){return preview()||enabled("run")||enabled("relax")},start,event,finish,cancel,pending:()=>!!current?.pending,
-  activity:()=>current?.activity||null});
+  activity:()=>current?.activity||null,interruptibleActivity:()=>current&&!current.finished&&!current.complete?current.activity:null});
 })();
