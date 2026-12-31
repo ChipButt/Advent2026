@@ -56,7 +56,8 @@
   window.addEventListener('pagehide',stop);
   window.addEventListener('message',event => {
     if (event.source === parent && event.origin === location.origin &&
-        event.data?.type === 'elf-village-visibility' && event.data.active !== true) stop();
+        ((event.data?.type === 'elf-village-visibility' && event.data.active !== true) ||
+         (event.data?.type === 'elf-village-navigation' && ['map','cottage','gym'].includes(event.data.action)))) stop();
   });
   window.addEventListener('storage',event => {
     if (event.key === 'elflympics-sound-muted' && event.newValue === '1') stop();
