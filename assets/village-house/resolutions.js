@@ -31,7 +31,7 @@ window.installResolutions=function(){
   default:return x.title;
  }}
  function compactDescription(x,n=x.target||x.threshold||1){switch(x.key){
-  case 'meet-new-people':return 'Visit '+n+' not seen in 7 days';
+  case 'meet-new-people':return n===1?'Visit a player not seen in 7 days':'Visit '+n+' players not seen in 7 days';
   case 'guest-companion-care':return 'Care for '+n+' other players’ companions';
   case 'visit-players':return 'Visit '+n+' different cottages';
   case 'own-companion-care':return 'Pet, feed and play';

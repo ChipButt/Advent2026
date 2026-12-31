@@ -67,4 +67,4 @@ await db.exec(readSql('supabase/migrations/20261231011020_elfington_kitchen_rece
 
 await actor(A);
 const enable=async()=>{await db.exec("update elf_resolution_private.config set starts_at=now()-interval '1 day',ends_at=now()+interval '2 days',enabled=true,tier_bps=array[10000,11000,12000,13000,14000,15000],streak_step_bps=1000");await db.exec("update elf_resolution_private.catalog set eligible=true,ready=true,threshold=case when key in ('visit-players','own-companion-care') then 3 else 1 end where key in ('visit-players','own-companion-care','give-gift','snowball-throw','gym-workout','sauna-relax','kitchen-recipe')");};
-export {db,one,actor,enable,A,B};
+export {db,one,actor,enable,A,B,start,wallet};
