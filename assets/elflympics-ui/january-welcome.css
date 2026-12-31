@@ -96,3 +96,11 @@
  #competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-speaker{height:min(40%,130px);max-height:130px}
  #competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-copy-group .january-copy{font-size:13px!important;line-height:1.3!important}
 }
+
+/* Three distinct spoken beats on the opening page; preserve the fixed frame. */
+#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-copy{white-space:pre-line}
+#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-speaker{height:min(36%,175px)}
+@media(max-width:350px),(max-height:650px){
+ #competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-speaker{height:min(28%,100px)}
+ #competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-copy-group .january-copy{font-size:12.5px!important;line-height:1.25!important}
+}

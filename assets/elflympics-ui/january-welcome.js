@@ -6,7 +6,7 @@ const notice=Object.freeze({id:"elfington-january-welcome-2027",title:"Happy New
 const from="./assets/";
 const tour=from+"elfington/january-tour/";
 const pages=Object.freeze([
- {title:"Happy New Year!",image:"",alt:"",copy:"Hello! I’m May Aura, the Mayor of Elfington. I’m so pleased you’ve decided to stay with us. I hope you had a wonderful Christmas and enjoyed the Elflympics. Happy New Year! Let me show you what our village has to offer for the rest of the year.",kind:"mayor"},
+ {title:"Happy New Year!",image:"",alt:"",copy:"Hello! I’m May Aura, the Mayor of Elfington. I’m so pleased you’ve decided to stay with us. I hope you had a wonderful Christmas and enjoyed the Elflympics.\n\nFirstly, Happy New Year! I hope you had a great one, and we’re looking forward to a fantastic 2027.\n\nNow, let me show you around and tell you what Elfington has to offer for the rest of the year.",kind:"mayor"},
  {title:"The Arcade is open!",image:tour+"arcade-exterior.svg",alt:"The open Arcade building with its giant roof controller",copy:"We’ve opened our very own Arcade! You’ll find it in the village, or you can tap Arcade to go straight there. Come on, let’s have a look inside.",kind:"exterior"},
  {title:"Step inside",image:tour+"arcade-interior.jpg",alt:"Actual Arcade interior with Arcade Machines and Table Games",copy:"Here we are! We’ve got a whole row of arcade machines and a table for our board games. Which would you like to try first?",kind:"arcade"},
  {title:"Arcade Machines",image:tour+"arcade-machines.jpg",alt:"Actual arcade machine game selection",copy:"I think you’ll love these machines. Pick a game, have a go and see how high you can score. You’ll earn tickets as you play, too!",kind:"arcade"},
