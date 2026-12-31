@@ -18,3 +18,10 @@
    uniformly; the transparent treadmill foreground has the identical world transform. */
 .gym-tread-foreground{clip-path:none!important}
 .gym-art>img,.gym-tread-foreground>img{width:100%;height:100%;display:block}
+
+/* The compact sauna banner now has purpose-composed hot-rock artwork.
+   Keep the existing back control on the scene, below that artwork. The
+   user's approved compact Gym control stays unchanged. */
+@media(max-height:640px) and (max-width:360px){
+ html.gym-sauna-active .app .sauna-shell .gym-back{position:absolute!important;top:8px!important;right:12px!important}
+}
