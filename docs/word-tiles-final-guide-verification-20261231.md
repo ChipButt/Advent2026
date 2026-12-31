@@ -10,3 +10,5 @@ Native Chrome headless, muted (browser mute and WebAudio/media playback disabled
 The actual local source test is tests/arcade/word-tiles-refill-native.mjs. Env: WIDTH=320 HEIGHT=568 FEATURED=1 SHORT_CAPTURE=1 (or WIDTH=390 HEIGHT=844 SHORT_CAPTURE=1). This is real browser interaction and real SQL actions in disposable fixtures; the featured catalog check is a mocked catalog presentation only, not another completed featured settlement (previous full-match historic proofs retain that coverage).
 
 Private preview, not a deployment or final owner signoff.
+
+Final owner copy correction: T is the sample tile, and the instruction explicitly says “Tiles placed on the computer’s last turn are highlighted in green.” Rechecked all three current guide pages on 320x568 featured and 390x844 ordinary; both exact native tests exit 0. Reduced compact page-2 container spacing slightly to accommodate the clearer two-line instruction; no text size, controls or game board changes.

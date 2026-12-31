@@ -1820,7 +1820,7 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 #arcadeHub .word-visual-rules .word-rule-symbol.deduction{background:#985246}#arcadeHub .word-visual-rules .word-rule-symbol.credit{background:#3d6555}
 #arcadeHub .word-visual-rules .word-remaining-rules{display:grid;gap:3px;padding:3px 5px;border:1px solid #cbb58a;border-radius:5px;background:#faeed4}
 @media(max-width:350px),(max-height:650px){
- #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-visual-rules{gap:2px!important;padding:4px 7px!important}
+ #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-visual-rules{gap:1px!important;padding:3px 7px!important}
  #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-visual-rules p{font-size:10.5px!important;line-height:1.12!important}
  #arcadeHub .word-visual-rules .word-visual-line{grid-template-columns:19px minmax(0,1fr);gap:4px}
  #arcadeHub .word-visual-rules .word-demo-tile{width:17px;height:17px;font-size:11px}
