@@ -25,11 +25,18 @@ if(scenario==='priority'){
 }
 await welcome.waitFor({timeout:15000});
 for(const [i,title] of ['Happy New Year!','The Arcade is open!','The Wellness Centre','Your January resolutions'].entries()){
- assert.equal(await heading.innerText(),title);await dialog.locator('.january-art').evaluate(e=>e.decode());await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(100);
- const dims=await dialog.evaluate(d=>{const modal=d.querySelector('.modal'),card=d.querySelector('.january-message'),head=card.querySelector('h2'),button=d.querySelector('#competitorMessageAck'),r=e=>e.getBoundingClientRect().toJSON();return {dialog:r(d),modal:r(modal),card:r(card),head:r(head),button:r(button),scroll:modal.scrollHeight,client:modal.clientHeight,art:d.querySelector('.january-art').naturalWidth}});
+ assert.equal(await heading.innerText(),title);await dialog.locator('.january-speaker').evaluate(e=>e.decode());if(i>0)await dialog.locator('.january-art').evaluate(e=>e.decode());await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(100);
+ const dims=await dialog.evaluate(d=>{const modal=d.querySelector('.modal'),card=d.querySelector('.january-message'),head=card.querySelector('h2'),button=d.querySelector('#competitorMessageAck'),r=e=>e.getBoundingClientRect().toJSON();return {dialog:r(d),modal:r(modal),card:r(card),head:r(head),button:r(button),scroll:modal.scrollHeight,client:modal.clientHeight,art:d.querySelector('.january-speaker').naturalWidth}});
  assert.ok(dims.dialog.x>=0&&dims.dialog.x+dims.dialog.width<=w+1&&dims.modal.y>=0&&dims.button.bottom<=h&&dims.art>0&&dims.scroll<=dims.client+1,JSON.stringify(dims));
- assert.equal(await dialog.locator('.january-progress').innerText(),'PAGE '+(i+1)+' OF 4');
+ assert.equal(await dialog.locator('.january-progress').innerText(),'PAGE '+(i+1)+' OF 4');assert.equal(await dialog.locator('.january-speaker').isVisible(),true);if(i===0)assert.match(await dialog.locator('.january-copy').innerText(),/May Aura, the Mayor of Elfington/);
  await page.screenshot({path:out+'/'+w+'-page-'+(i+1)+'.jpg',type:'jpeg',quality:89});
+ if(i===0&&w===390&&process.env.RECORD_SPEECH==='1'){
+  const dir=out+'/speech';fs.mkdirSync(dir,{recursive:true});
+  for(let frame=0;frame<60;frame++){
+   const start=performance.now();await page.screenshot({path:dir+'/'+String(frame).padStart(3,'0')+'.png',type:'png'});
+   await page.waitForTimeout(Math.max(0,1000/15-(performance.now()-start)));
+  }
+ }
  if(i===2){await dialog.locator('#competitorFinaleBack').click();assert.equal(await heading.innerText(),'The Arcade is open!');await ack.click();assert.equal(await heading.innerText(),title)}
  if(i===3){assert.match(await dialog.locator('.january-copy').innerText(),/My Cottage.*below your thank-yous.*five resolutions/);assert.match(await dialog.locator('.january-detail').innerText(),/midnight/);assert.equal(await ack.innerText(),'Got it')}
  await ack.click();

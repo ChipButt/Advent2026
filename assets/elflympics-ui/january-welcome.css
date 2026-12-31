@@ -35,3 +35,20 @@
 
 /* Heading receives programmatic focus for assistive technology, not a control. */
 #competitorMessageDialog.january-organiser #januaryWelcomeHeading:focus{outline:none}
+
+/* The narrator remains visible on every page; her portrait is transparent,
+   without a frame or background, as in the normal character guidance. */
+#competitorMessageDialog.january-organiser .january-illustrations{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:144px;min-width:0}
+#competitorMessageDialog.january-organiser .january-speaker{display:block;max-width:48%;height:144px;object-fit:contain}
+#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-speaker{max-width:75%;height:166px}
+#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-illustrations{height:166px}
+#competitorMessageDialog.january-organiser .january-illustrations .january-art{display:block;max-width:50%;height:138px;object-fit:contain}
+#competitorMessageDialog.january-organiser .january-illustrations .january-art[hidden]{display:none!important}
+#competitorMessageDialog.january-organiser .january-illustrations .january-art:not([hidden]){background:transparent;border:0;padding:0}
+#competitorMessageDialog.january-organiser .january-message[data-kind=resolutions] .january-art{height:112px}
+@media(max-width:350px),(max-height:650px){
+ #competitorMessageDialog.january-organiser .january-illustrations,#competitorMessageDialog.january-organiser .january-speaker{height:116px}
+ #competitorMessageDialog.january-organiser .january-message[data-kind=mayor] :is(.january-illustrations,.january-speaker){height:135px}
+ #competitorMessageDialog.january-organiser .january-illustrations .january-art{height:112px}
+ #competitorMessageDialog.january-organiser .january-message[data-kind=resolutions] .january-art{height:94px}
+}
