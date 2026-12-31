@@ -3514,12 +3514,12 @@ window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void
 document.addEventListener("visibilitychange",()=>{const podium=$("championshipPodium");if(podium)podium.dataset.paused=String(document.hidden||state.view!=="standings");});
 function finaleExclusive(){return document.documentElement.classList.contains("elf-finale-exclusive");}
 function refreshVisibleBoards(){if(document.hidden||finaleExclusive())return;if($("boardDialog").open)void refreshEventBoard();else if(homeVisible())void refreshHomeBoards();else if(state.view==="standings")void refreshFullStandings();}
-setInterval(()=>{if(document.hidden||finaleExclusive())return;void trackDailyVisit();void winterRefresh();if(snowPreviewEnabled())snowPreviewPaint();refreshFinalCalendarClock();if(!workshop&&!state.race&&["home","events","standings"].includes(state.view))void loadEvents();refreshVisibleBoards();},5000);
+setInterval(()=>{if(document.hidden||finaleExclusive())return;void trackDailyVisit();void winterRefresh();if(snowPreviewEnabled())snowPreviewPaint();refreshFinalCalendarClock();window.ElfArcadeHub?.tick?.();if(!workshop&&!state.race&&["home","events","standings"].includes(state.view))void loadEvents();refreshVisibleBoards();},5000);
 // Refresh across both cutoffs without disturbing an active race or score recovery.
 let lastFinalClockPhase="";
 function refreshFinalCalendarClock(){
- const phase=finalCalendarPhase();if(lastFinalClockPhase===phase&&calendarRevision.split("|").slice(0,2).join("|")===phase)return;lastFinalClockPhase=phase;
- calendarRevision="";homeBoardLast=0;if(finalEventsLocked()&&!finalBoardReady())fullBoardLast=0;renderCalendar();renderChampionshipPodium();
+ const phase=finalCalendarPhase();if(lastFinalClockPhase===phase&&calendarRevision.split("|").slice(0,2).join("|")===phase)return;const changed=lastFinalClockPhase!==""&&lastFinalClockPhase!==phase;lastFinalClockPhase=phase;
+ calendarRevision="";homeBoardLast=0;if(finalEventsLocked()&&!finalBoardReady())fullBoardLast=0;renderCalendar();renderChampionshipPodium();if(changed)window.ElfArcadeHub?.tick?.(true);
  if($("eventDialog").open&&!raceHelp&&!state.race){
   if(finalEventsLocked()){$("eventDialog").close();state.selected=null;toast("The Elflympics 2026 events are now locked.");}
   else if(newOfficialClosed()){$("officialButton").disabled=true;if(state.selected?.mode!=="practice")$("startEventButton").disabled=true;if(state.selected?.step==="how")showEventNotice(eventAttemptNotice(state.selected.day));}
