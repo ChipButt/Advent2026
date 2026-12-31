@@ -1,32 +1,56 @@
-/* January issues use the archived paper, ink, folio and physical page-turn
-   controls. No dashboard cards or changes to the Christmas special edition. */
+/* Genuine January newspaper layout: same physical paper, masthead and
+   page-turn controls as the Christmas special. Compact two-column print. */
 #workshopNewspaper .january-issue-picker{display:flex;align-items:center;gap:5px;min-width:0;flex:1}
 #workshopNewspaper .january-issue-picker[hidden]{display:none!important}
 #workshopNewspaper .january-issue-picker select{font:650 12px/1.2 Georgia,serif;color:#392d24;background:#f8efdc;border:1px solid #a68c68;border-radius:4px;padding:6px 3px;min-height:34px;min-width:0;width:100%;max-width:250px;box-sizing:border-box}
 #workshopNewspaper .january-issue-picker label{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
-#workshopNewspaper[data-january-issue=true] .noticeboard-top>strong{display:none!important}
-#workshopNewspaper .january-times-page .newspaper-page-body{display:flex;flex-direction:column;gap:8px}
-#workshopNewspaper .january-times-page .january-story{display:flex;flex-direction:column;gap:6px;min-width:0}
-#workshopNewspaper .january-times-page .editorial-section{font:700 10px/1.2 Georgia,serif;color:#8a292f;letter-spacing:.09em;text-transform:uppercase;border-bottom:1px solid #ac997a;padding-bottom:4px}
-#workshopNewspaper .january-times-page .newspaper-section-title{margin:0;color:#29231e;font:bold clamp(25px,6.7vw,37px)/1.04 Georgia,'Times New Roman',serif;letter-spacing:-.035em;text-wrap:balance}
-#workshopNewspaper .january-times-page .news-copy{margin:0!important;font:400 clamp(14px,3.8vw,17px)/1.32 Georgia,'Times New Roman',serif;color:#29231e;text-align:left}
-#workshopNewspaper .january-times-page .january-byline{font:italic 12px/1.2 Georgia,serif;color:#65513d;margin:0}
-#workshopNewspaper .january-times-page .january-figure{display:flex;flex-direction:column;margin:0;gap:3px;align-items:center;border-block:1px solid #aa977a;padding:5px 0;flex:none}
-#workshopNewspaper .january-times-page .january-figure img{display:block;width:100%;height:auto;max-height:clamp(76px,16vh,154px);object-fit:contain;filter:saturate(.56) sepia(.12)}
-#workshopNewspaper .january-times-page .january-figure figcaption{font:italic 11px/1.2 Georgia,serif;color:#65513d;text-align:center}
-#workshopNewspaper .january-times-page .january-sports-list{display:flex;flex-direction:column;gap:0;border-block:2px double #776a56;padding:3px 0;margin:0;list-style:none}
-#workshopNewspaper .january-times-page .january-sports-list li{padding:6px 1px;border-bottom:1px solid #c9bca6;font:400 14px/1.28 Georgia,serif;color:#29231e}
-#workshopNewspaper .january-times-page .january-sports-list li:last-child{border-bottom:0}
-#workshopNewspaper .january-times-page .january-sports-list strong{font-weight:700}
-#workshopNewspaper .january-times-page .january-footnote{font:italic 12px/1.2 Georgia,serif;color:#65513d;margin:0}
-#workshopNewspaper[data-compact-paper=true] .january-times-page .newspaper-page-body{gap:6px}
-#workshopNewspaper[data-compact-paper=true] .january-times-page .january-story{gap:5px}
-#workshopNewspaper[data-compact-paper=true] .january-times-page .newspaper-section-title{font-size:clamp(21px,6.8vw,27px)}
-#workshopNewspaper[data-compact-paper=true] .january-times-page .news-copy{font-size:13px;line-height:1.26}
-#workshopNewspaper[data-compact-paper=true] .january-times-page .january-figure img{max-height:76px}
-#workshopNewspaper[data-compact-paper=true] .january-times-page .january-figure figcaption{font-size:9px}
-#workshopNewspaper[data-compact-paper=true] .january-times-page .january-sports-list li{font-size:12px;padding:4px 0}
 #workshopNewspaper .noticeboard-top:has(.january-issue-picker:not([hidden]))>strong{display:none!important}
-
-#workshopNewspaper .january-times-page .january-story+.january-story{border-top:2px double #a59073;padding-top:8px;margin-top:2px}
-#workshopNewspaper .january-times-page .news-copy:not(.january-lead)::first-letter{font-size:inherit!important;float:none!important;font-weight:inherit!important;line-height:inherit!important;padding:0!important;margin:0!important}
+#workshopNewspaper .january-times-page .newspaper-page-body{display:flex;flex-direction:column;gap:9px;padding-top:6px}
+#workshopNewspaper .january-times-page .january-story{min-width:0;display:block}
+#workshopNewspaper .january-times-page .editorial-section{font:700 9px/1.1 Georgia,serif;color:#7b3334;letter-spacing:.08em;text-transform:uppercase;border-bottom:1px solid #968979;padding-bottom:3px;margin-bottom:5px}
+#workshopNewspaper .january-times-page .newspaper-section-title{margin:0 0 6px;color:#29231e;font:bold 21px/1.02 Georgia,'Times New Roman',serif;letter-spacing:-.035em;text-align:left;text-wrap:balance}
+#workshopNewspaper .january-times-page .january-feature .newspaper-section-title{font-size:clamp(25px,6.2vw,34px);line-height:1.02;margin-bottom:4px;text-align:center}
+#workshopNewspaper .january-times-page .news-copy{margin:0 0 7px!important;font:400 13px/1.26 Georgia,'Times New Roman',serif;color:#29231e;text-align:left;overflow-wrap:anywhere}
+#workshopNewspaper .january-times-page .news-copy::first-letter{font-size:inherit!important;float:none!important;font-weight:inherit!important;line-height:inherit!important;padding:0!important;margin:0!important}
+#workshopNewspaper .january-times-page .january-feature-copy>.news-copy:first-child::first-letter{font-size:2.1em!important;font-weight:bold!important;float:left!important;line-height:.85!important;margin:2px 3px 0 0!important}
+#workshopNewspaper .january-times-page .january-byline{font:italic 11px/1.15 Georgia,serif;color:#65513d;margin:0 0 6px}
+#workshopNewspaper .january-times-page .january-feature>.january-byline{text-align:center}
+#workshopNewspaper .january-times-page .january-feature-layout{display:flow-root}
+#workshopNewspaper .january-times-page .january-figure{display:block;margin:3px 0 6px;border-block:1px solid #9d9280;padding:3px 0;min-width:0}
+#workshopNewspaper .january-times-page .january-figure img{display:block;width:100%;height:106px;object-fit:cover;object-position:center;filter:saturate(.72) sepia(.09)}
+#workshopNewspaper .january-times-page .january-feature-layout>.january-figure{float:left;width:54%;margin:1px 9px 5px 0}
+#workshopNewspaper .january-times-page .january-feature-layout>.january-figure img{height:130px;object-fit:cover}
+#workshopNewspaper .january-times-page .january-figure figcaption{font:italic 10px/1.15 Georgia,serif;color:#65513d;text-align:left;margin-top:4px}
+#workshopNewspaper .january-times-page .january-columns{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:10px 12px;border-top:3px double #796c59;padding-top:7px;position:relative}
+#workshopNewspaper .january-times-page .january-columns:before{content:"";position:absolute;top:6px;bottom:0;left:50%;border-left:1px solid #aa9d86;pointer-events:none}
+#workshopNewspaper .january-times-page .january-columns .january-story:nth-child(n+3){border-top:1px solid #aa9d86;padding-top:7px}
+#workshopNewspaper .january-times-page .january-single-column{display:block}
+#workshopNewspaper .january-times-page .january-single-column:before{display:none}
+#workshopNewspaper .january-times-page .january-sports-list{margin:3px 0 6px;padding:2px 0;border-block:2px solid #897b64;list-style:none}
+#workshopNewspaper .january-times-page .january-sports-list li{padding:3px 0;border-bottom:1px solid #c9bca6;font:400 12px/1.2 Georgia,serif;color:#29231e;overflow-wrap:anywhere}
+#workshopNewspaper .january-times-page .january-sports-list li:last-child{border-bottom:0}
+#workshopNewspaper .january-times-page .january-footnote{font:italic 11px/1.2 Georgia,serif;color:#65513d;margin:4px 0 0}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .newspaper-page-body{gap:6px;padding-top:4px}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-feature .newspaper-section-title{font-size:23px}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .newspaper-section-title{font-size:17px;margin-bottom:4px}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .news-copy{font-size:11.7px;line-height:1.2;margin-bottom:5px!important}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-figure img{height:79px}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-feature-layout>.january-figure img{height:95px}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-figure figcaption{font-size:9px}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-columns{gap:7px 10px;padding-top:5px}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-sports-list li{font-size:11px;padding:3px 0}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-footnote{font-size:10px}
+#workshopNewspaper .january-times-page .january-small-print .news-copy{font-size:10.5px}
+#workshopNewspaper .january-times-page .january-column{min-width:0;display:flex;flex-direction:column;gap:9px}
+#workshopNewspaper .january-times-page .january-column .january-story+.january-story{border-top:1px solid #aa9d86;padding-top:7px}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-column{gap:6px}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-feature-layout>.january-figure{width:49%}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-feature-layout>.january-figure img{height:83px}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-columns .newspaper-section-title{font-size:16px;line-height:1.02}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-columns .news-copy{font-size:11.1px;line-height:1.19}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-columns .january-figure img{height:63px}
+#workshopNewspaper .january-times-page{font-size:14px;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+#workshopNewspaper .january-times-page .january-column .january-figure img{height:82px;object-fit:contain}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-column .january-figure img{height:56px}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-feature .news-copy{font-size:11.4px!important;line-height:1.18!important}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-columns .news-copy{font-size:11.1px!important;line-height:1.18!important}

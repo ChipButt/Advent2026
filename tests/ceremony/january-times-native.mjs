@@ -77,7 +77,7 @@ const results=[];
 async function turnAll(){
  const texts=[];for(let i=0;i<12;i++){const page=dialog.locator('.newspaper-stage>.newspaper-page:not(.newspaper-turn-leaf)');await page.waitFor();await p.waitForTimeout(150);
  const bounds=await page.evaluate(el=>{const b=el.querySelector('.newspaper-page-body'),rect=b.getBoundingClientRect(),r=el.getBoundingClientRect();return {h:b.clientHeight,sh:b.scrollHeight,w:b.clientWidth,sw:b.scrollWidth,pageH:el.clientHeight,pageScroll:el.scrollHeight,childBottom:Math.max(...[...b.children].map(x=>x.getBoundingClientRect().bottom)),bodyBottom:rect.bottom}});
- assert.ok(bounds.sh<=bounds.h+2&&bounds.sw<=bounds.w+1&&bounds.pageScroll<=bounds.pageH+2&&bounds.childBottom<=bounds.bodyBottom+2,JSON.stringify(bounds));texts.push(await page.innerText());await p.screenshot({path:'/tmp/january-times-'+(midweek?'midweek':'opening')+'-'+w+'-p'+(i+1)+'.png'});
+ assert.ok(bounds.sh<=bounds.h+2&&bounds.sw<=bounds.w+1&&bounds.pageScroll<=bounds.pageH+2&&bounds.childBottom<=bounds.bodyBottom+2,JSON.stringify(bounds));texts.push(await page.innerText());await page.locator('img').evaluateAll(es=>Promise.all(es.map(img=>img.decode())));assert.ok(await page.locator('img').evaluateAll(es=>es.every(img=>img.naturalWidth>0)));const edition=await picker.inputValue();await p.screenshot({path:'/tmp/january-times-redesign-'+edition+'-'+w+'-p'+(i+1)+'.png'});
  const next=dialog.locator('.newspaper-controls button:last-child');if(await next.isDisabled())return texts;await next.click();await p.waitForTimeout(700);}
  throw Error('page turn exceeded 12 pages');
 }
