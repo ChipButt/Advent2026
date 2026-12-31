@@ -48,6 +48,21 @@ function installVillage(){
  // authority; this queue only controls decoration.
  const resolutionPresented=new Set(),resolutionQueue=[];let resolutionPresenting=false;
  function resolutionRefresh(target=frame){if(target===frame&&target?.contentWindow)target.contentWindow.postMessage({type:'elf-resolution-refresh'},location.origin);}
+ // Recovered shot settlement can happen while Village is hidden or before
+ // the cottage iframe has loaded. One event-driven refresh keeps its ticks
+ // current; a verified false→true snapshot can announce a genuinely new
+ // receipt without replaying an earlier completion on reload.
+ window.ElfResolutionBeforeRecoveredShot=async id=>{
+  if(!winterCurrent(id))return null;
+  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),1500);
+  try{const data=await api('rpc/elf_resolutions_state',{method:'POST',body:{},expectedOwner:id,signal:controller.signal});
+   if(winterCurrent(id)&&data?.enabled===true&&data.progress?.some(x=>x.key==='snowball-throw'&&!x.completed_today))return {season:data.season,day:data.uk_day};
+  }catch{}finally{clearTimeout(timer);}return null;
+ };
+ window.ElfResolutionRecoveredShot=(id,before)=>{
+  if(!winterCurrent(id))return;if(frame&&owner===id)resolutionRefresh(frame);
+  if(before)void resolutionCompletion({season:before.season,day:before.day,key:'snowball-throw'},id);
+ };
  function resolutionDestination(id){
   if(activeVillageTab==='home'&&state.view==='village'&&frame&&owner===id&&!host.hidden&&!cottageHero.hidden){
    try{const el=frame.contentDocument?.getElementById('resolutionButton'),a=(el?.querySelector('.res-scroll-art')||el)?.getBoundingClientRect(),f=frame.getBoundingClientRect();

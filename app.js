@@ -291,12 +291,19 @@ async function queueWinterPractice(r){
 }
 async function deliverWinterShots(owner){
  if(!winterServerActive(owner)||!winterCurrent(owner)||winterShotBusy)return;
- winterShotBusy++;
- try{for(const p of winterStored(winterShotPrefix,winterShotMemory,owner)){
-  if(!winterCurrent(owner))break;
-  if(p.expiresAt<=Date.now()){winterForget(winterShotPrefix,winterShotMemory,p);continue;}
-  try{await winterRPC(owner,"elf_winter_resolve",{p_id:p.id,p_hit:p.hit??null},1);winterForget(winterShotPrefix,winterShotMemory,p);}catch(_){break;}
- }}finally{winterShotBusy--;}
+ const pending=winterStored(winterShotPrefix,winterShotMemory,owner);if(!pending.length)return;
+ let resolutionBefore=null,resolved=false;winterShotBusy++;
+ try{
+  // Only a stored, still-live shot triggers a one-off pre-settlement snapshot.
+  // The January presenter can distinguish newly earned receipts after reload
+  // from already completed receipts whose response was lost.
+  if(pending.some(p=>p.expiresAt>Date.now()))resolutionBefore=await window.ElfResolutionBeforeRecoveredShot?.(owner);
+  for(const p of pending){
+   if(!winterCurrent(owner))break;
+   if(p.expiresAt<=Date.now()){winterForget(winterShotPrefix,winterShotMemory,p);continue;}
+   try{const landed=await winterRPC(owner,"elf_winter_resolve",{p_id:p.id,p_hit:p.hit??null},1);if(typeof landed!=="boolean")throw Error("Invalid shot response");winterForget(winterShotPrefix,winterShotMemory,p);resolved=true;}catch(_){break;}
+  }
+ }finally{winterShotBusy--;if(resolved&&winterCurrent(owner))window.ElfResolutionRecoveredShot?.(owner,resolutionBefore);}
 }
 async function winterAck(owner,c,m){
  const key=owner+":"+c+":"+m;winterAckPending.set(key,{owner,c,m});
