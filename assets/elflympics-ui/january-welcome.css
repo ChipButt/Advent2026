@@ -52,3 +52,37 @@
  #competitorMessageDialog.january-organiser .january-illustrations .january-art{height:112px}
  #competitorMessageDialog.january-organiser .january-message[data-kind=resolutions] .january-art{height:94px}
 }
+
+/* A stable tour frame on every page: same dimensions, fixed controls and
+   narrator/story zones. Real application artwork gets the remaining space. */
+#competitorMessageDialog.january-organiser{width:min(92vw,410px);height:min(710px,calc(100dvh - 20px));max-height:calc(100dvh - 20px)}
+#competitorMessageDialog.january-organiser>.modal{box-sizing:border-box;height:100%!important;max-height:none!important;min-height:0;overflow:hidden}
+#competitorMessageDialog.january-organiser .auth-modal-scroll{height:100%;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
+#competitorMessageDialog.january-organiser .modal-crest{flex:none}
+#competitorMessageDialog.january-organiser .kicker{flex:none}
+#competitorMessageDialog.january-organiser .january-message{flex:1;min-height:0;width:100%;box-sizing:border-box;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;align-items:center;justify-items:center;margin:7px 0 5px}
+#competitorMessageDialog.january-organiser .january-narration{display:grid;grid-template-columns:70px minmax(0,1fr);gap:9px;width:100%;align-items:center}
+#competitorMessageDialog.january-organiser .january-narration .january-speaker{width:70px;height:88px;max-width:100%;object-fit:contain;display:block}
+#competitorMessageDialog.january-organiser .january-copy-group{min-width:0}
+#competitorMessageDialog.january-organiser .january-copy-group :is(.january-copy,.january-detail){text-align:left;font-size:15px!important;line-height:1.28!important}
+#competitorMessageDialog.january-organiser .january-copy-group .january-detail{margin-top:5px!important;padding-top:5px;font-size:13px!important}
+#competitorMessageDialog.january-organiser .january-message>.january-art{width:100%;max-width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain;border-radius:5px;background:transparent;border:0;padding:0}
+#competitorMessageDialog.january-organiser .january-message>.january-art[hidden]{display:none!important}
+#competitorMessageDialog.january-organiser .january-message[data-kind=exterior]>.january-art{width:100%;max-width:95%;max-height:100%;height:100%;object-fit:contain}
+#competitorMessageDialog.january-organiser .january-message[data-kind=resolutions]>.january-art{height:min(100%,230px)}
+#competitorMessageDialog.january-organiser .january-message[data-kind=mayor]{grid-template-rows:auto minmax(0,1fr) auto}
+#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-narration{height:100%;display:flex;flex-direction:column;justify-content:center;gap:10px}
+#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-speaker{width:auto;max-width:100%;height:min(58%,240px);flex:none;object-fit:contain}
+#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-copy-group .january-copy{text-align:center;font-size:17px!important}
+#competitorMessageDialog.january-organiser #competitorMessageButtons,#competitorMessageDialog.january-organiser .january-skip{flex:none}
+#competitorMessageDialog.january-organiser .january-skip[hidden]{display:block!important;visibility:hidden;pointer-events:none}
+@media(max-width:350px),(max-height:650px){
+ #competitorMessageDialog.january-organiser{height:calc(100dvh - 16px)}
+ #competitorMessageDialog.january-organiser .january-message{gap:5px;margin:4px 0}
+ #competitorMessageDialog.january-organiser .january-message h2{font-size:22px!important}
+ #competitorMessageDialog.january-organiser .january-narration{grid-template-columns:56px minmax(0,1fr);gap:7px}
+ #competitorMessageDialog.january-organiser .january-narration .january-speaker{width:56px;height:70px}
+ #competitorMessageDialog.january-organiser .january-copy-group :is(.january-copy,.january-detail){font-size:12.5px!important;line-height:1.24!important}
+ #competitorMessageDialog.january-organiser .january-copy-group .january-detail{font-size:11.5px!important}
+ #competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-copy-group .january-copy{font-size:15px!important}
+}
