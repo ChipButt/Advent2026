@@ -2010,7 +2010,7 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
       <div class="boardFrame" id="boardFrame"><div class="boardGrid" id="boardGrid"></div></div>
     </section>
 
-    <div class="maze-phase-guide" id="mazePhaseGuide" role="status" aria-live="polite" aria-atomic="true"><span id="mazePhaseCopy">Insert the spare tile to create a route</span></div>
+    <div class="maze-phase-guide" id="mazePhaseGuide" role="status" aria-live="polite" aria-atomic="true"><span id="mazePhaseCopy">Insert your tile to create a route</span></div>
     <footer class="thumbDock">
       <section class="targetZone" id="targetZone" aria-label="Treasure">
         <div class="objectiveText"><span id="objectiveLabel" class="maze-sr">Treasure</span><strong id="objectiveName">Hidden</strong></div>
@@ -2081,7 +2081,7 @@ function tileMarkup(t,includePawn,r,c){let a=TILE_ASSETS[t.type][t.fixed?'fixed'
 function map(){let p=state.position,queue=[p.r*7+p.c],seen=new Map([[queue[0],null]]);for(let i=0;i<queue.length;i++){let k=queue[i],r=Math.floor(k/7),c=k%7;for(const d of openings(state.board[r][c])){let nr=r+dirs[d][0],nc=c+dirs[d][1],j=nr*7+nc;if(nr<0||nr>6||nc<0||nc>6||seen.has(j)||!openings(state.board[nr][nc]).includes((d+2)%4))continue;seen.set(j,k);queue.push(j)}}return seen}
 function addArrow(g,side,index,row,col){const b=document.createElement('button');b.type='button';b.className='insertBtn side-'+side+(blocked(side,index)?' blocked':'');b.disabled=!state||phase!=='shift'||animating||won||blocked(side,index);b.innerHTML='<img src="'+SHIFT_ASSET+'" alt="">';b.dataset.side=side;b.dataset.index=String(index);b.style.gridRow=String(row+1);b.style.gridColumn=String(col+1);b.setAttribute('aria-label','Push '+side+' '+(index+1));b.onclick=()=>requestShift(side,index);g.append(b)}
 function renderAdventureHud(){
- const guide=$('mazePhaseGuide'),copy=$('mazePhaseCopy'),instruction=phase==='shift'?'Insert the spare tile to create a route':phase==='move'?'Choose where to move, or end your turn.':'';
+ const guide=$('mazePhaseGuide'),copy=$('mazePhaseCopy'),instruction=phase==='shift'?'Insert your tile to create a route':phase==='move'?'Choose where to move, or end your turn.':'';
  if(copy.textContent!==instruction)copy.textContent=instruction;guide.style.visibility=instruction?'visible':'hidden';
  const left=Math.max(0,40-trace.length);$('turnsRemaining').textContent=String(left);
  const meter=$('mazeTurnMeter');const meterArt=Array.from({length:10},(_,i)=>'<i class="'+(left-i*4>=4?'full':left-i*4>0?'part':'empty')+'" style="--fill:'+Math.max(0,Math.min(100,(left-i*4)*25))+'%"></i>').join('');if(meter.dataset.art!==meterArt){meter.innerHTML=meterArt;meter.dataset.art=meterArt;}

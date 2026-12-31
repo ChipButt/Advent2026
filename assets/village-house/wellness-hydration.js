@@ -46,13 +46,20 @@
   const wave=new Float64Array(N),velocity=new Float64Array(N),accel=new Float64Array(N),columns=[];
   for(let i=0;i<72;i++){const x=(i+.5)*W/72,ys=[];for(let j=0;j<polygon.length;j++){const a=polygon[j],b=polygon[(j+1)%polygon.length];if(x>=Math.min(a[0],b[0])&&x<Math.max(a[0],b[0]))ys.push(a[1]+(b[1]-a[1])*(x-a[0])/(b[0]-a[0]));}if(ys.length===2){const ix=x/W*(N-1);columns.push({x,top:Math.min(...ys),bottom:Math.max(...ys),i:Math.min(N-2,Math.floor(ix)),f:ix-Math.floor(ix)});}}
   const total=columns.reduce((a,c)=>a+c.bottom-c.top,0);
-  let previousRoll=0,previousAngle=0;
+  let previousRoll=0,previousAngle=0,lastPourMark=0;
   function advanceFluid(dt){
    const rollKick=s.roll-previousRoll,pitchKick=s.angle-previousAngle;previousRoll=s.roll;previousAngle=s.angle;
-   for(let i=0;i<N;i++){const n=(i-(N-1)/2)/((N-1)/2);velocity[i]+=rollKick*n*3.2+pitchKick*(1-2*n*n)*1.15;}
+   // Edge-localized acceleration launches real travelling crests and troughs
+   // across the connected free surface. Inertial kicks happen only when the
+   // glass changes tilt; static water is not animated by a time oscillator.
+   const mark=Math.floor(s.fill*8),pourKick=s.phase==='fill'&&mark>lastPourMark;lastPourMark=s.phase==='fill'?mark:0;
+   for(let i=0;i<N;i++){const n=(i-(N-1)/2)/((N-1)/2),left=Math.exp(-Math.pow((i-2)/3.15,2)),right=Math.exp(-Math.pow((i-(N-3))/3.15,2)),centre=Math.exp(-Math.pow((i-(N-1)/2)/2.2,2));
+     velocity[i]+=rollKick*(n*.4+6.8*(left-right))+pitchKick*(3.2*centre-1.7*(left+right))+(pourKick?23*centre:0);
+     velocity[i]=clamp(velocity[i],-250,250);
+   }
    const sub=Math.max(1,Math.ceil(dt/8.333)),h=dt/sub/1000;
-   for(let step=0;step<sub;step++){for(let i=0;i<N;i++){const l=wave[Math.max(0,i-1)],r=wave[Math.min(N-1,i+1)],distance=(i-(N-1)/2)/1.7;const pressure=s.phase==='fill'?90*Math.exp(-distance*distance):0;accel[i]=210*(l+r-2*wave[i])-22*wave[i]-5.2*velocity[i]+pressure;}
-    for(let i=0;i<N;i++){velocity[i]+=accel[i]*h;wave[i]=clamp(wave[i]+velocity[i]*h,-22,22);}}
+   for(let step=0;step<sub;step++){for(let i=0;i<N;i++){const l=wave[Math.max(0,i-1)],r=wave[Math.min(N-1,i+1)],distance=(i-(N-1)/2)/1.7;const pressure=s.phase==='fill'?135*Math.exp(-distance*distance):0;accel[i]=285*(l+r-2*wave[i])-24*wave[i]-4.0*velocity[i]+pressure;}
+    for(let i=0;i<N;i++){velocity[i]+=accel[i]*h;wave[i]=clamp(wave[i]+velocity[i]*h,-26,26);}}
   }
   // Integrate the volume over the depth of a tapered glass. Each x-column
   // is a vertical segment of the rigid SVG interior, extruded in z. The
@@ -84,7 +91,12 @@
     // The front/back intersection makes pitch visible in the clear glass.
     const planeB=spill>0?Math.max(b,lip):b,frontB=planeB-front,backB=planeB+front;
     const points=[],backPoints=[];for(let i=0;i<N;i++){const x=i*W/(N-1);points.push([x,frontB+m*(x-130)+wave[i]]);backPoints.push([x,backB+m*(x-130)+wave[i]]);}
-    function trace(a){let line=`M0 ${a[0][1]}`;for(let i=1;i<N-1;i++){const v=a[i],c=a[i+1];line+=` Q${v[0]} ${v[1]} ${(v[0]+c[0])/2} ${(v[1]+c[1])/2}`;}return line+` L260 ${a[N-1][1]}`;}
+    function trace(a){
+      // Shape-preserving cubic Hermite through the physical surface nodes.
+      // Unlike isolated wave blobs this is one connected smooth waterline.
+      const slopes=[];for(let i=0;i<a.length;i++){const before=i?(a[i][1]-a[i-1][1])/(a[i][0]-a[i-1][0]):0,after=i<a.length-1?(a[i+1][1]-a[i][1])/(a[i+1][0]-a[i][0]):0;slopes.push(i===0?after:i===a.length-1?before:before*after<=0?0:2*before*after/(before+after));}
+      let line=`M${a[0][0]} ${a[0][1]}`;for(let i=0;i<a.length-1;i++){const v=a[i],c=a[i+1],dx=(c[0]-v[0])/3;line+=` C${v[0]+dx} ${v[1]+slopes[i]*dx} ${c[0]-dx} ${c[1]-slopes[i+1]*dx} ${c[0]} ${c[1]}`;}return line;
+    }
     const line=trace(points),backLine=trace(backPoints);
     // The free surface itself is translucent, with a subtly darker back edge.
     depthPlane.setAttribute('d',line+` L260 ${backPoints[N-1][1]}`+backPoints.slice(0,-1).reverse().map(v=>` L${v[0]} ${v[1]}`).join('')+' Z');
@@ -102,7 +114,7 @@
     liquid.setAttribute('d',line+' V780H0Z');waterClip.setAttribute('d',line+' V780H0Z');refraction.style.opacity=s.fill>.003?String(1-tiltBlend):'0';surface.setAttribute('d',line);surfaceShadow.setAttribute('d',line);surfaceShadow.setAttribute('transform','translate(0 2)');liquid.style.opacity=surface.style.opacity=s.fill>.003?String(1-tiltBlend):'0';surfaceShadow.style.opacity=s.fill>.003?String(.25*(1-tiltBlend)):'0';
 
     const filling=s.phase==='fill',streamY=clamp(points[(N-1)/2][1],5,475);stream.setAttribute('d',`M130 -2 Q${129+Math.sin(now*.009)*2} ${streamY*.5} 130 ${streamY}`);stream.setAttribute('opacity',filling?'.88':'0');splash.setAttribute('cy',String(streamY));splash.setAttribute('rx',String(9+Math.sin(now*.014)*4));splash.setAttribute('opacity',filling?'.72':'0');ripple.setAttribute('cy',String(streamY+1));const pulse=(now%440)/440;ripple.setAttribute('rx',String(13+21*pulse));ripple.setAttribute('ry',String(2.5+2*pulse));ripple.setAttribute('opacity',filling?String(.44*(1-pulse)):'0');
-    const drinking=s.phase==='drain'&&spill>0&&s.fill>0,exitX=Math.abs(m)<.06?130:lipX;const direction=exitX<60?-1:exitX>200?1:0;const flowWiggle=Math.sin(now*.018)*1.6;const flowPath=`M${exitX-direction*12+flowWiggle} 20 Q${exitX-direction*5} 4 ${exitX+direction*18} -18`;pour.setAttribute('d',flowPath);pourShine.setAttribute('d',flowPath);pourShine.setAttribute('stroke-dashoffset',String(-(now*.09)%15));pour.setAttribute('opacity',drinking?'.78':'0');pourShine.setAttribute('opacity',drinking?'.78':'0');pour.setAttribute('stroke-width',String(7+Math.min(15,spill*5500)));glass.dataset.fill=s.fill.toFixed(4);glass.dataset.angle=s.angle.toFixed(1);glass.dataset.roll=s.roll.toFixed(1);glass.dataset.phase=s.phase;glass.dataset.surfaceArea=String(total?volumeAt(m,b,p)/total:0);glass.dataset.slosh=String(Math.max(...wave)-Math.min(...wave));glass.dataset.spill=String(spill);glass.dataset.lipX=String(exitX);glass.dataset.capacity=String(g.capacity);
+    const drinking=s.phase==='drain'&&spill>0&&s.fill>0,exitX=Math.abs(m)<.06?130:lipX;const direction=exitX<60?-1:exitX>200?1:0;const flowWiggle=Math.sin(now*.018)*1.6;const flowPath=`M${exitX-direction*12+flowWiggle} 20 Q${exitX-direction*5} 4 ${exitX+direction*18} -18`;pour.setAttribute('d',flowPath);pourShine.setAttribute('d',flowPath);pourShine.setAttribute('stroke-dashoffset',String(-(now*.09)%15));pour.setAttribute('opacity',drinking?'.78':'0');pourShine.setAttribute('opacity',drinking?'.78':'0');pour.setAttribute('stroke-width',String(7+Math.min(15,spill*5500)));glass.dataset.fill=s.fill.toFixed(4);glass.dataset.angle=s.angle.toFixed(1);glass.dataset.roll=s.roll.toFixed(1);glass.dataset.phase=s.phase;glass.dataset.surfaceArea=String(total?volumeAt(m,b,p)/total:0);glass.dataset.slosh=String(Math.max(...wave)-Math.min(...wave));const chord=wave.map((a,i)=>a-(wave[0]+(wave[N-1]-wave[0])*i/(N-1)));glass.dataset.ripple=String(Math.max(...chord)-Math.min(...chord));glass.dataset.spill=String(spill);glass.dataset.lipX=String(exitX);glass.dataset.capacity=String(g.capacity);
   }
   function tick(now){if(active!==s)return;const dt=s.last?clamp(now-s.last,0,60):0;s.last=now;s.angle+=(s.target-s.angle)*Math.min(1,dt/100);s.roll+=(s.targetRoll-s.roll)*Math.min(1,dt/100);advanceFluid(dt);
     if(s.phase==='fill'){s.fill=Math.min(1,s.fill+dt/1600);if(s.fill===1){s.phase='drain';status.hidden=false;status.textContent=s.motionReady?'Tilt towards you · or hold the glass':'Hold the glass to drink';glass.focus({preventScroll:true});}}
