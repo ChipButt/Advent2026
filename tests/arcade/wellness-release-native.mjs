@@ -114,16 +114,17 @@ await frame.locator('[data-entry=gym]').waitFor({state:'visible'});await p.waitF
 if(fullJan){
  const before=(await jan.one('select public.elf_resolutions_state()')).progress.find(x=>x.key==='hydration-water');
  if(!before.completed_today){
+  const hydrationFrame=p.frames().find(f=>f.url().includes('village-house'));await hydrationFrame.evaluate(()=>{window.__hydrationReturnEvents=0;window.addEventListener('elf-resolution-celebrate',e=>{if(e.detail?.key==='hydration-water')window.__hydrationReturnEvents++});});
   await frame.locator('[data-hydration-cooler]').click();
   await frame.locator('.hydration-action').click();
   const drink=frame.locator('.hydration-glass');await drink.waitFor({state:'visible'});
   await frame.locator('.hydration-glass[data-phase=drain]').waitFor({state:'visible',timeout:10000});
   await p.waitForTimeout(1700);
   const box=await drink.boundingBox();assert.ok(box);await p.mouse.move(box.x+box.width/2,box.y+box.height/2);await p.mouse.down();await frame.locator('.hydration-glass[data-phase=complete]').waitFor({state:'visible',timeout:18000});
-  await frame.locator('.hydration-celebration').waitFor({state:'visible',timeout:12000});
+  await frame.locator('.hydration-result').waitFor({state:'visible',timeout:12000});assert.equal(await frame.locator('.hydration-result').textContent(),'Thirst quenched!');
   await p.screenshot({path:'/tmp/jan-native-'+w+'-hydration.png'});
   await p.mouse.move(0,0);await p.mouse.up();
-  const after=(await jan.one('select public.elf_resolutions_state()')).progress.find(x=>x.key==='hydration-water');assert.equal(after.completed_today,true);
+  await p.waitForTimeout(500);const after=(await jan.one('select public.elf_resolutions_state()')).progress.find(x=>x.key==='hydration-water');assert.equal(after.completed_today,true);
   await p.screenshot({path:'/tmp/jan-native-'+w+'-hydration.png'});console.log('HYDRATION NATIVE PASS',w);
   await p.locator('[data-nav=home]').click();await frame.locator('#resolutionButton').waitFor({state:'visible'});await frame.locator('#resolutionButton').click();await frame.locator('.res-row.completed[data-resolution=hydration-water]').waitFor();assert.equal(await frame.locator('[data-total]').textContent(),'×3');assert.equal(await frame.locator('[data-boost-label]').textContent(),'Ticket boost until midnight');await p.screenshot({path:'/tmp/jan-native-'+w+'-daily-boost.png'});await frame.locator('.res-close').click();
   await tab.click();await frame.locator('[data-entry=gym]').waitFor({state:'visible'});

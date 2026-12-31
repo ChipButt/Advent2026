@@ -11,10 +11,6 @@ html.hydration-immersive .gym-content{padding:0!important;margin:0!important;min
 .hydration-action[hidden],.hydration-status[hidden]{display:none!important}
 .app .hydration-exit{position:absolute!important;top:max(18px,env(safe-area-inset-top))!important;right:10px!important;z-index:3!important;padding:0!important;width:42px!important;height:42px!important;min-height:42px!important;border:1px solid #dff8f488!important;border-radius:50%!important;background:#d9eeeaad!important;color:#315d53!important;font:600 22px/1 GymFredoka,Fredoka,sans-serif!important;box-shadow:0 2px 4px #28575633!important;margin:0!important}
 .hydration-intro{position:absolute;inset:0;z-index:5;display:grid;place-items:center;background:radial-gradient(ellipse,#dbc59a,#92704d);animation:hydration-closeup .65s ease-out both;pointer-events:none}.hydration-intro img{height:78%;max-width:80%;object-fit:contain;filter:drop-shadow(0 7px 9px #3a292b66)}@keyframes hydration-closeup{0%{opacity:1}65%{opacity:1}100%{opacity:0;pointer-events:none}}
-.hydration-celebration{position:absolute;inset:20% 8% 21%;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#2a5347;text-align:center;border:2px solid #b89a57;border-radius:18px;background:#fff9e7f5;box-shadow:0 8px 24px #38574755;padding:15px;font:600 22px/1.2 GymFredoka,Fredoka,sans-serif;pointer-events:none}.hydration-celebration strong{font-size:58px;color:#62905f;margin-bottom:14px}
+.app .hydration-result{position:absolute;top:38%;left:6%;right:6%;margin:0;color:#254b44;z-index:4;text-align:center;font:700 clamp(28px,7.5vw,39px)/1.1 GymFredoka,Fredoka,sans-serif!important;text-shadow:0 2px 2px #eafffbcc,0 0 16px #e7fff5;pointer-events:none}
+.hydration-shell:has(.hydration-result) .hydration-action{position:absolute;top:55%;max-width:88%}
 @media(prefers-reduced-motion:reduce){.hydration-intro{animation:none;opacity:1}}
-/* Keep the return action obvious below the verified celebration instead of
-   hiding a live button behind the receipt card. */
-.hydration-shell:has(.hydration-celebration) .hydration-dock{z-index:5}
-.hydration-shell:has(.hydration-celebration) .hydration-action{position:absolute;bottom:15%;max-width:88%}
-.hydration-celebration{inset:27% 8% 30%}
