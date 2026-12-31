@@ -3,7 +3,7 @@ import fs from 'node:fs';
 export const catalog=JSON.parse(fs.readFileSync(new URL('./catalog.json',import.meta.url),'utf8'));
 const familyGroups=[['milk','plant-milk','yogurt','plant-yogurt'],['cheese','feta','halloumi','paneer','mozzarella','vegan-cheese'],['sausage','veg-sausage','vegan-sausage'],['beef','turkey','veg-mince','pork','chicken'],['fish','salmon','tuna'],['beans','butterbeans','chickpeas','lentils','peas','corn'],['rice','barley','couscous','oats','flaxseed','flour','chickpea-flour'],['onion','leek','spring-onion','celery'],['potato','sweet-potato','squash'],['courgette','cucumber','green-beans'],['broccoli','cauliflower','lettuce','spinach'],['bread','pitta','wrap'],['pasta','spaghetti','noodles'],['tomato','passata','pepper'],['apple','lemon','banana','berries']];
 const family=id=>familyGroups.findIndex(x=>x.includes(id)),sweet=['decoy-cake','decoy-chocolate','decoy-sweets'];
-export function solve(targets,geo,{miss=false,constant=false}={}){
+export function solve(targets,geo,{miss=false,constant=false,penaltyMs=0}={}){
  const goals=[1,2,1,3,2,3],count=[0,0,0,0,0,0],frames=[];let falling=[],nt=0,nd=270,serial=0,ti=0,di=0,wrong=0,missed=0;
  const pos=i=>.105+.79*((i*.61803398875+.137)%1);
  const [, ,w,h,bw,bh,item,bottom]=geo,r=item/2,py=h-bottom-bh*.61;
@@ -30,6 +30,6 @@ export function solve(targets,geo,{miss=false,constant=false}={}){
   }
   falling=falling.filter(f=>!f.resolved);
   const total=count.reduce((a,b)=>a+b,0);
-  if((total===12&&t>=30000)||t>=60000)return {frames,result:{valid:true,complete:total===12,terminal:true,counts:count,total,misses:missed,wrong,elapsed_ms:t,frames:frames.length,spawned:serial}};
+  if((total===12&&t>=30000)||t+wrong*penaltyMs>=60000)return {frames,result:{valid:true,complete:total===12,terminal:true,counts:count,total,misses:missed,wrong,elapsed_ms:t,frames:frames.length,spawned:serial}};
  }
 }
