@@ -2,9 +2,9 @@
    raw scoring; the score service verifies the trace and settles final points. */
 (()=>{"use strict";let policy=null;window.elfArcadePointsActive=()=>policy?.version==="score-v4"&&policy.points_basis==="native";
 window.elfArcadeCookiePoints=(raw,served)=>policy?.cookie_points_version==="orders-steady-v1"&&Number.isSafeInteger(served)&&served>=0?8*Math.min(served,5)+9*Math.max(0,served-5):raw;
-window.elfArcadeDisplayPoints=raw=>{if(!window.elfArcadePointsActive())return raw;const n=Number(raw);return Number.isFinite(n)?Math.max(0,Math.floor(n*10/policy.raw_score_step)):0};
+window.elfArcadeDisplayPoints=raw=>{if(!window.elfArcadePointsActive())return raw;const n=Number(raw);if(!Number.isFinite(n))return 0;const first=policy.score_first_step;return Math.max(0,first? n<first?Math.floor(n*10/first):10+Math.floor((n-first)*10/policy.raw_score_step):Math.floor(n*10/policy.raw_score_step))};
 if(new URLSearchParams(location.search).get("arcade")!=="ranked"||parent===window)return;
-addEventListener("message",e=>{const m=e.data,d=m?.display_policy;if(e.source!==parent||m?.type!=="elf-arcade-init"||!d||d.version!=="score-v4"||d.points_basis!=="native"||!Number.isSafeInteger(d.raw_score_step)||d.raw_score_step<1||d.raw_score_step>1000000)return;policy=Object.freeze({version:d.version,points_basis:d.points_basis,raw_score_step:d.raw_score_step,cookie_points_version:d.cookie_points_version==="orders-steady-v1"?d.cookie_points_version:null});});
+addEventListener("message",e=>{const m=e.data,d=m?.display_policy;if(e.source!==parent||m?.type!=="elf-arcade-init"||!d||d.version!=="score-v4"||d.points_basis!=="native"||!Number.isSafeInteger(d.raw_score_step)||d.raw_score_step<1||d.raw_score_step>1000000)return;policy=Object.freeze({version:d.version,points_basis:d.points_basis,raw_score_step:d.raw_score_step,score_first_step:Number.isSafeInteger(d.score_first_step)&&d.score_first_step>0&&d.score_first_step<=1000000?d.score_first_step:null,cookie_points_version:d.cookie_points_version==="orders-steady-v1"?d.cookie_points_version:null});});
 })();
 /* Ranked game help bridge. Only the actual parent can hold or resume the
  * native simulation. The opaque child never sees attempt credentials. */

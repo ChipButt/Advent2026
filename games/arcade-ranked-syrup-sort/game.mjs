@@ -49,6 +49,7 @@ const COLORS=[
 ];
 const audio=createElfAudio(["select","pour-water.wav","error","counter-bell","bell","sweet"]);
 let pendingPour=null;
+const displayPoints=raw=>window.elfArcadeDisplayPoints?.(raw)??raw;
 let seed=0,board=null,total=0,trace=[],selection=null,busy=false,waiting=false,paused=false,ended=false,labels=false,booted=false,noticeTimer=0,transitionTimer=0,boundary=null,cashoutPending=false;
 const embedded=window.parent!==window;
 // Cosmetic-only effect: a seal is derived from the real solved bottle state.
@@ -82,7 +83,7 @@ function render(){
  const glassRowHeight=wide&&innerHeight<=480?cellH/1.17:cellH;
  const glassHeight=Math.max(1,Math.floor(Math.min(glassRowHeight,cellW*.98/.61,innerWidth>=800?235:220)));
  rack.style.setProperty("--glass-height",glassHeight+"px");rack.style.setProperty("--glass-width",Math.floor(glassHeight*.61)+"px");
- $("level").textContent=String(board.board).padStart(2,"0");$("score").textContent=String(total);$("pours").textContent=String(board.allowance-board.moves).padStart(2,"0");$("pours").parentElement.classList.toggle("danger",board.allowance-board.moves<=3);$("filled").textContent=board.bottles.filter(filled).length+"/"+board.colours;
+ $("level").textContent=String(board.board).padStart(2,"0");$("score").textContent=String(displayPoints(total));$("pours").textContent=String(board.allowance-board.moves).padStart(2,"0");$("pours").parentElement.classList.toggle("danger",board.allowance-board.moves<=3);$("filled").textContent=board.bottles.filter(filled).length+"/"+board.colours;
  $("undo").hidden=engine===legacyRules;$("undo").disabled=busy||waiting||ended||!canUndo(board);$("undoHint").hidden=!(engine!==legacyRules&&canUndo(board)&&!engine.syrupHasPour(board.bottles));$("controls").dataset.legacy=String(engine===legacyRules);
  const oldFocus=document.activeElement?.dataset?.index;
  rack.innerHTML=board.bottles.map((b,i)=>{const top=b.length?COLORS[b.at(-1)].name:"empty",legal=selection!==null&&engine.syrupCanPour(board.bottles,selection,i),s=b.length?b.map(v=>COLORS[v].name).join(", "):"empty";return '<button class="bottle'+(selection===i?' selected':'')+(legal?' target':'')+(filled(b)?' sealed':'')+'" data-index="'+i+'" data-ea-direct-object="true" type="button" aria-label="Bottle '+(i+1)+': '+s+' (top '+top+')" aria-pressed="'+(selection===i)+'"><canvas aria-hidden="true"></canvas>'+sealMarkup(filled(b),i)+'</button>'}).join("");
@@ -135,20 +136,20 @@ function sendProof(){
  if(embedded)parent.postMessage({type:"elf-arcade-syrup-board",game:"christmas-potion-sort",trace:{board:board.board,pours:trace.map(p=>p.slice())}},"*");
  else localReceipt();
 }
-function localReceipt(){if(board.terminal==="cleared"){total+=board.points;advance(board.board+1,board.points);}else {ended=true;waiting=false;status("GAME COMPLETE","Score "+total+" points. "+Math.floor(total/10)+" Tickets.");}}
+function localReceipt(){if(board.terminal==="cleared"){total+=board.points;advance(board.board+1,board.points);}else {ended=true;waiting=false;status("GAME COMPLETE","Score "+displayPoints(total)+" points. "+Math.floor(displayPoints(total)/10)+" Tickets.");}}
 // A cleared board has already been committed by the ledger. Do not create
 // the next board until the human expressly chooses Continue.
 function advance(next,points,pending=false){
  waiting=true;busy=false;boundary={next,points};cashoutPending=pending;
- $("score").textContent=String(total);$("overlay").hidden=true;$("stageBanner").hidden=true;
+ $("score").textContent=String(displayPoints(total));$("overlay").hidden=true;$("stageBanner").hidden=true;
  $("boundaryTitle").textContent="LEVEL "+board.board+" COMPLETE!";
- $("boundaryAward").textContent="+"+points+" POINTS";
- $("boundaryScore").textContent=String(total);$("boundaryTickets").textContent=String(window.elfArcadeRewardCount?.(Math.floor(total/10))??Math.floor(total/10));
+ $("boundaryAward").textContent="+"+(displayPoints(total)-displayPoints(total-points))+" POINTS";
+ $("boundaryScore").textContent=String(displayPoints(total));$("boundaryTickets").textContent=String(window.elfArcadeRewardCount?.(Math.floor(displayPoints(total)/10))??Math.floor(displayPoints(total)/10));
  $("boundaryContinue").disabled=pending;$("boundaryCashout").disabled=false;
  $("boundaryCashout").textContent=pending?"RETRY CASH OUT":"CASH OUT";
  $("boundaryStatus").textContent=pending?"Cash-out awaiting confirmation.":"";
  $("syrupBoundary").hidden=false;
- announce("Level "+board.board+" complete. "+points+" points. Total "+total+".");publishCheckpoint();
+ announce("Level "+board.board+" complete. "+(displayPoints(total)-displayPoints(total-points))+" points. Total "+displayPoints(total)+".");publishCheckpoint();
 }
 function restoreBoundary(saved,next){
  // An older checkpoint may contain the just-cleared board, even if the
@@ -165,7 +166,7 @@ $("boundaryCashout").addEventListener("click",()=>{
  cashoutPending=true;$("boundaryContinue").disabled=true;$("boundaryCashout").disabled=true;
  $("boundaryCashout").textContent="CASHING OUT";$("boundaryStatus").textContent="Checking your score…";publishCheckpoint();
  if(embedded)parent.postMessage({type:"elf-arcade-boundary-cashout",game:checkpointGame},"*");
- else{ended=true;waiting=false;$("syrupBoundary").hidden=true;status("GAME COMPLETE","Score "+total+" points. "+Math.floor(total/10)+" Tickets.");}
+ else{ended=true;waiting=false;$("syrupBoundary").hidden=true;status("GAME COMPLETE","Score "+displayPoints(total)+" points. "+Math.floor(displayPoints(total)/10)+" Tickets.");}
 });
 function choose(index){
  if(!ready()||!Number.isInteger(index)||index<0||index>=board.bottles.length)return;
@@ -211,7 +212,7 @@ window.addEventListener("message",e=>{
  if(d.type==="elf-arcade-checkpoint-flush"&&d.game===checkpointGame){publishCheckpoint();parent.postMessage({type:"elf-arcade-checkpoint-ack",game:checkpointGame,token:d.token},"*");}
  if(d.type==="elf-arcade-syrup-board-receipt"&&waiting&&!boundary&&board?.terminal&&d.board===board.board){
   if(d.status==="active"&&board.terminal==="cleared"&&d.state?.next_board===board.board+1&&Number.isSafeInteger(d.state.score)&&d.state.score>=total){const points=d.state.score-total;total=d.state.score;advance(d.state.next_board,points);}
-  else if(d.status==="finished"){ended=true;waiting=false;$("score").textContent=String(d.state?.score??total);status("RUN COMPLETE","Your completed levels have been saved.");}
+  else if(d.status==="finished"){ended=true;waiting=false;$("score").textContent=String(displayPoints(d.state?.score??total));status("RUN COMPLETE","Your completed levels have been saved.");}
  }
  if(d.type==="elf-arcade-syrup-board-error"&&waiting&&board?.terminal&&d.board===board.board){status("RESULT PENDING",d.message||"Could not save this level. Retry.",d.retryable!==false);}
 });
