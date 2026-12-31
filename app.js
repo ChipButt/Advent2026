@@ -1018,7 +1018,8 @@ function applyProfileTileColours(host){
   ["creatorAwardsButton","#f8dc8c","#d9a939","#ae7c20","#97701d","#513811","0 1px 0 #fff6"],
   ["editElfAvatar","#cc3d4c","#9c2132","#851a29","#741725","#fff8eb","0 1px 2px #54141d"],
   ["creatorHowButton","#388451","#1b6036","#175130","#16462b","#fff8eb","0 1px 2px #123e26"],
-  ["profileSettingsToggle","#e7ebee","#b9c2c9","#8997a0","#78868e","#26363e","0 1px 0 #fff8"]
+  ["profileSettingsToggle","#e7ebee","#b9c2c9","#8997a0","#78868e","#26363e","0 1px 0 #fff8"],
+  ["januaryWelcomePreview","#8370bd","#53418c","#473577","#362763","#fff8eb","0 1px 2px #332550"]
  ];
  for(const [id,top,bottom,edge,shadow,ink,textShadow] of styles){
   const b=host.querySelector("#"+id);if(!b)continue;
@@ -1923,6 +1924,7 @@ function renderProfile(){
  if(settingsHost){const report=document.createElement("button");report.type="button";report.className="secondary profile-action";report.id="profileHumbugReport";report.textContent="Report a Humbug";report.onclick=()=>openHumbugReport((humbugLastContext?.owner===state.session?.user?.id?humbugLastContext.context:humbugContext(null)));settingsHost.append(report);}
  window.ElfNotifications?.mount(settingsHost);
  snowPreviewProfile(el.querySelector(".competitor-actions"));
+ mountJanuaryWelcomePreview(el.querySelector(".competitor-actions"));
  addFamilyProfileControls(el);
  if(!workshop&&!familyDevice){const foot=document.createElement("div");foot.className="profile-session-actions";foot.innerHTML='<button type="button" class="text-button" id="signOut">Sign out</button>';el.append(foot);$("signOut").onclick=()=>void profileSignOut();}
 }
@@ -2122,9 +2124,30 @@ function freezeForModeration(){
  for(const d of document.querySelectorAll("dialog[open]"))if(d.id!=="elfModerationNotice"&&d.id!=="raceDialog")try{d.close();}catch{}
 }
 
-let messageOwner=null,messageQueue=[],shownMessage=null,messageAckBusy=false,messageGeneration=0;
+let messageOwner=null,messageQueue=[],shownMessage=null,messageAckBusy=false,messageGeneration=0,januaryPreviewOwner=null;
+// Workshop-only, authenticated competitor ID from its isolated profile record.
+// This is not an authorization to access data or send notifications.
+const JANUARY_WELCOME_TESTER="f19ae133-3e32-4da0-ac5b-78f0bba0ecff";
+function canPreviewJanuaryWelcome(){
+ const owner=state.session?.user?.id;
+ return !workshop&&isolatedFinalPreview&&conf.isolated===true&&owner===JANUARY_WELCOME_TESTER&&state.profile?.id===owner&&winterCurrent(owner)&&!!window.ElfJanuaryWelcome;
+}
+function mountJanuaryWelcomePreview(host){
+ if(!host||!canPreviewJanuaryWelcome())return;
+ const button=document.createElement("button");button.type="button";button.id="januaryWelcomePreview";button.className="secondary profile-action profile-tile";button.textContent="Preview January Welcome";button.onclick=openJanuaryWelcomePreview;
+ const settings=host.querySelector("#profileSettingsToggle");if(settings)settings.before(button);else host.append(button);
+ applyProfileTileColours(host);
+}
+function openJanuaryWelcomePreview(){
+ if(!canPreviewJanuaryWelcome()||state.view!=="profile"||messageAckBusy||shownMessage||document.hidden||state.race||officialStartBusy||pendingOfficialSaves||document.querySelector("dialog[open]"))return;
+ const d=$("competitorMessageDialog"),message=window.ElfJanuaryWelcome.message();
+ window.ElfFinaleAnnouncement?.reset(d);window.ElfJanuaryWelcome.reset(d);
+ $("competitorMessageTitle").textContent=message.title;$("competitorMessageBody").textContent=message.body;$("competitorMessageStatus").textContent="";$("competitorMessageAck").disabled=false;
+ if(!window.ElfJanuaryWelcome.open(d,message))return;
+ januaryPreviewOwner=state.session.user.id;d.showModal();
+}
 function clearCompetitorMessages(){
- messageGeneration++;messageOwner=null;messageQueue=[];shownMessage=null;messageAckBusy=false;
+ messageGeneration++;messageOwner=null;messageQueue=[];shownMessage=null;messageAckBusy=false;januaryPreviewOwner=null;
  const d=$("competitorMessageDialog");if(d.open)d.close();window.ElfJanuaryWelcome?.reset(d);window.ElfFinaleAnnouncement?.reset(d);
  $("competitorMessageTitle").textContent="";$("competitorMessageBody").textContent="";$("competitorMessageStatus").textContent="";$("competitorMessageAck").disabled=false;
 }
@@ -2141,6 +2164,7 @@ function syncCompetitorMessages(owner,rows){
 function januaryWelcomePending(owner){
  const now=Date.now();
  const released=(now>=Date.parse("2027-01-01T00:00:00Z")&&now<Date.parse("2027-02-01T00:00:00Z"))||isolatedFinalPreview;
+ if(isolatedFinalPreview&&owner===JANUARY_WELCOME_TESTER&&state.profile?.id===owner)return false;
  return released&&expandedFeatures&&elfingtonWorldActive()&&winterCurrent(owner)&&introCompleteFor(state.session?.user)&&updateSafe()&&window.ElfJanuaryWelcome&&!window.ElfJanuaryWelcome.seen(owner);
 }
 function showNextCompetitorMessage(){
@@ -2153,8 +2177,13 @@ function showNextCompetitorMessage(){
  $("competitorMessageAck").disabled=false;window.ElfFinaleAnnouncement?.open($("competitorMessageDialog"),m);window.ElfJanuaryWelcome?.open($("competitorMessageDialog"),m);$("competitorMessageDialog").showModal();
 }
 $("competitorMessageDialog").addEventListener("cancel",e=>e.preventDefault());
-$("competitorMessageDialog").addEventListener("close",()=>{if(! $("competitorMessageDialog").open){window.ElfJanuaryWelcome?.reset($("competitorMessageDialog"));window.ElfFinaleAnnouncement?.reset($("competitorMessageDialog"));$("competitorMessageTitle").textContent="";$("competitorMessageBody").textContent="";$("competitorMessageStatus").textContent="";shownMessage=null;}});
+$("competitorMessageDialog").addEventListener("close",()=>{if(! $("competitorMessageDialog").open){januaryPreviewOwner=null;window.ElfJanuaryWelcome?.reset($("competitorMessageDialog"));window.ElfFinaleAnnouncement?.reset($("competitorMessageDialog"));$("competitorMessageTitle").textContent="";$("competitorMessageBody").textContent="";$("competitorMessageStatus").textContent="";shownMessage=null;}});
 $("competitorMessageAck").onclick=async()=>{
+ if(januaryPreviewOwner){
+  if(!canPreviewJanuaryWelcome()||januaryPreviewOwner!==state.session?.user?.id){januaryPreviewOwner=null;$("competitorMessageDialog").close();return;}
+  if(window.ElfJanuaryWelcome.advance($("competitorMessageDialog")))return;
+  januaryPreviewOwner=null;$("competitorMessageDialog").close();return;
+ }
  if(messageAckBusy||!shownMessage||messageOwner!==state.session?.user?.id||moderationLocked())return;
  if(window.ElfFinaleAnnouncement?.advance($("competitorMessageDialog")))return;
  if(window.ElfJanuaryWelcome?.isMessage(shownMessage)){

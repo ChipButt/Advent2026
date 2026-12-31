@@ -15,3 +15,27 @@ Third pass: twelve same-size pages tell a genuine visual tour. Arcade exterior i
 The Wellness building is the exact runtime mapArt() composition (original gym-map.png plus its existing lettering and shadow), rendered at native-quality resolution for the tour rather than enlarging the tiny map screenshot.
 
 Fourth pass: the exact requested personal New Year greeting and conversational first-person narration on all twelve pages, preserving the same artwork, page dimensions, and all existing interaction logic. The native test also checks narration remains inside its content area on both phone sizes.
+
+## Chip Tester replay in Workshop
+
+A purple **Preview January Welcome** profile tile is available only to the one
+authenticated Workshop competitor matched by its exact profile UUID, verified by
+a read-only lookup against the isolated Workshop database. It requires the
+trusted isolated Workshop host/configuration and a loaded, matching own profile;
+a coincidentally identical display name grants nothing. It is not exposed as a
+profile action in Live or to another Workshop account. Chip Tester's actual
+automatic January welcome is suppressed in isolated Workshop only. Other
+players retain the existing automatic welcome gate.
+
+Opening the preview uses the same production tour and page-one reset, with
+a separate ephemeral preview-owner state, not a queued notification. Skip
+and Got it close the preview without writing the seen key, calling the real
+acknowledgement RPC or altering server messages. The same action is repeatable.
+Sign-out/account changes clear preview state through the existing message reset.
+
+Run `PLAYWRIGHT_MODULE=/absolute/path/to/playwright/index.mjs CHROMIUM=/path/to/chrome node tests/ceremony/january-welcome-tester-preview.mjs`
+to exercise the actual Workshop preview with 390×844 and 320×568 phones (three
+replays including a full tour), another Workshop account with exactly the same
+display name but a different ID, and the Live host with the tester's fixture ID.
+Tests use mocked accounts/backend and a muted browser. No production or Workshop
+data is modified.
