@@ -1404,7 +1404,7 @@ async function loadPlayer(){
   renderAccountHeader();
   state.attempts=attempts||[];schedulePendingScores();
   acceptStandingsRows(standings,standingsRequestedAt);activeFlagOverride=null;renderAccountHeader();homeOverallRows=state.standings;homeOverallError=false;homeBoardLast=0;homeUnchanged=0;
-  renderProfile();renderStandings();renderClubhouseEvent();snowPreviewPaint();void trackDailyVisit();void winterRefresh(true);void refreshHomeBoards(true);
+  renderProfile();renderStandings();renderClubhouseEvent();snowPreviewPaint();showNextCompetitorMessage();void trackDailyVisit();void winterRefresh(true);void refreshHomeBoards(true);
  }catch(e){toast(e.message);}
 }
 function validEventSchedule(rows){
@@ -2125,7 +2125,7 @@ function freezeForModeration(){
 let messageOwner=null,messageQueue=[],shownMessage=null,messageAckBusy=false,messageGeneration=0;
 function clearCompetitorMessages(){
  messageGeneration++;messageOwner=null;messageQueue=[];shownMessage=null;messageAckBusy=false;
- const d=$("competitorMessageDialog");if(d.open)d.close();window.ElfFinaleAnnouncement?.reset(d);
+ const d=$("competitorMessageDialog");if(d.open)d.close();window.ElfJanuaryWelcome?.reset(d);window.ElfFinaleAnnouncement?.reset(d);
  $("competitorMessageTitle").textContent="";$("competitorMessageBody").textContent="";$("competitorMessageStatus").textContent="";$("competitorMessageAck").disabled=false;
 }
 function syncCompetitorMessages(owner,rows){
@@ -2133,22 +2133,34 @@ function syncCompetitorMessages(owner,rows){
  if(messageOwner!==owner){clearCompetitorMessages();messageOwner=owner;}
  if(!Array.isArray(rows))return;
  messageQueue=rows.filter(x=>x&&typeof x.id==="string"&&typeof x.title==="string"&&typeof x.body==="string");
- if(shownMessage&&!messageAckBusy&&!messageQueue.some(x=>x.id===shownMessage.id)){
+ if(shownMessage&&!messageAckBusy&&!window.ElfJanuaryWelcome?.isMessage(shownMessage)&&!messageQueue.some(x=>x.id===shownMessage.id)){
   shownMessage=null;$("competitorMessageDialog").close();
  }
  showNextCompetitorMessage();
 }
+function januaryWelcomePending(owner){
+ const now=Date.now();
+ const released=(now>=Date.parse("2027-01-01T00:00:00Z")&&now<Date.parse("2027-02-01T00:00:00Z"))||isolatedFinalPreview;
+ return released&&expandedFeatures&&elfingtonWorldActive()&&winterCurrent(owner)&&introCompleteFor(state.session?.user)&&updateSafe()&&window.ElfJanuaryWelcome&&!window.ElfJanuaryWelcome.seen(owner);
+}
 function showNextCompetitorMessage(){
- if(workshop||document.hidden||!messageOwner||messageOwner!==state.session?.user?.id||familyAuthPending||familyBusyFlag||moderationLocked()||state.race||officialStartBusy||pendingOfficialSaves||shownMessage||messageAckBusy||document.querySelector("dialog[open]")||!messageQueue.length)return;
- const m=messageQueue[0];shownMessage=m;
+ if(workshop||document.hidden||!messageOwner||messageOwner!==state.session?.user?.id||familyAuthPending||familyBusyFlag||moderationLocked()||state.race||officialStartBusy||pendingOfficialSaves||shownMessage||messageAckBusy||document.querySelector("dialog[open]"))return;
+ // Real organiser messages always have priority; the release notice is a
+ // one-time local acknowledgement, never a synthetic server message.
+ const m=messageQueue[0]||(januaryWelcomePending(messageOwner)?window.ElfJanuaryWelcome.message():null);
+ if(!m)return;shownMessage=m;
  $("competitorMessageTitle").textContent=m.title;$("competitorMessageBody").textContent=m.body;$("competitorMessageStatus").textContent="";
- $("competitorMessageAck").disabled=false;window.ElfFinaleAnnouncement?.open($("competitorMessageDialog"),m);$("competitorMessageDialog").showModal();
+ $("competitorMessageAck").disabled=false;window.ElfFinaleAnnouncement?.open($("competitorMessageDialog"),m);window.ElfJanuaryWelcome?.open($("competitorMessageDialog"),m);$("competitorMessageDialog").showModal();
 }
 $("competitorMessageDialog").addEventListener("cancel",e=>e.preventDefault());
-$("competitorMessageDialog").addEventListener("close",()=>{if(! $("competitorMessageDialog").open){window.ElfFinaleAnnouncement?.reset($("competitorMessageDialog"));$("competitorMessageTitle").textContent="";$("competitorMessageBody").textContent="";$("competitorMessageStatus").textContent="";shownMessage=null;}});
+$("competitorMessageDialog").addEventListener("close",()=>{if(! $("competitorMessageDialog").open){window.ElfJanuaryWelcome?.reset($("competitorMessageDialog"));window.ElfFinaleAnnouncement?.reset($("competitorMessageDialog"));$("competitorMessageTitle").textContent="";$("competitorMessageBody").textContent="";$("competitorMessageStatus").textContent="";shownMessage=null;}});
 $("competitorMessageAck").onclick=async()=>{
  if(messageAckBusy||!shownMessage||messageOwner!==state.session?.user?.id||moderationLocked())return;
  if(window.ElfFinaleAnnouncement?.advance($("competitorMessageDialog")))return;
+ if(window.ElfJanuaryWelcome?.isMessage(shownMessage)){
+  if(window.ElfJanuaryWelcome.advance($("competitorMessageDialog")))return;
+  window.ElfJanuaryWelcome.acknowledge(messageOwner);shownMessage=null;$("competitorMessageDialog").close();return;
+ }
  const id=shownMessage.id,owner=messageOwner,generation=messageGeneration;
  messageAckBusy=true;$("competitorMessageAck").disabled=true;$("competitorMessageStatus").textContent="Saving…";
  try{

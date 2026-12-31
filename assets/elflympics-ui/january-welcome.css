@@ -1,0 +1,37 @@
+/* The existing notification shell, dressed for the mayor's January message. */
+#competitorMessageDialog.january-organiser{width:min(92vw,410px);max-height:calc(100dvh - 16px);border:0;background:transparent;overflow:visible}
+#competitorMessageDialog.january-organiser>.modal{padding:16px 19px 14px!important;max-height:calc(100dvh - 16px)!important;overflow:auto;overscroll-behavior:contain;text-align:center;color:#284b3c!important;background:linear-gradient(145deg,#fffcf0,#f4e8ca)!important;border:1.5px solid #bd9b53;border-radius:17px;box-shadow:0 8px 24px #163c365e}
+#competitorMessageDialog.january-organiser .auth-modal-scroll{display:flex;flex-direction:column;min-width:0;padding:0;overflow:visible}
+#competitorMessageDialog.january-organiser .modal-crest{display:block;width:min(100%,190px);height:42px;max-height:42px;object-fit:contain;margin:0 auto 5px}
+#competitorMessageDialog.january-organiser .kicker{font:750 10px/1.25 system-ui,sans-serif!important;letter-spacing:.1em;color:#80652e!important}
+#competitorMessageDialog.january-organiser :is(#competitorMessageTitle,#competitorMessageBody)[hidden]{display:none!important}
+#competitorMessageDialog.january-organiser .january-message{display:grid;justify-items:center;gap:7px;margin:7px 0 4px}
+#competitorMessageDialog.january-organiser .january-message h2{font:750 27px/1.1 Georgia,serif!important;color:#234c3c!important;letter-spacing:0!important;margin:0!important;text-align:center}
+#competitorMessageDialog.january-organiser .january-art{display:block;max-width:100%;width:auto;height:150px;object-fit:contain;border-radius:9px}
+#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-art{height:166px;background:radial-gradient(ellipse at 50% 44%,#dfe9c9,#b7cbb1);border:1px solid #b59a5f;padding:3px 5px}
+#competitorMessageDialog.january-organiser .january-message[data-kind=resolutions] .january-art{height:105px}
+#competitorMessageDialog.january-organiser .january-message :is(.january-copy,.january-detail){font:550 15px/1.34 system-ui,sans-serif!important;color:#284b3c!important;text-align:center;margin:0!important;max-width:310px}
+#competitorMessageDialog.january-organiser .january-message .january-detail{font-size:14px!important;line-height:1.32!important;color:#355f49!important;border-top:1px solid #c7b27e;padding-top:6px}
+#competitorMessageDialog.january-organiser .january-message .january-detail[hidden]{display:none!important}
+#competitorMessageDialog.january-organiser .january-signature{font:italic 700 13px/1.2 Georgia,serif!important;color:#8a6b35!important;margin:2px 0 0!important}
+#competitorMessageDialog.january-organiser .january-progress{font:750 10px/1.1 system-ui,sans-serif!important;color:#53715e!important;letter-spacing:.08em;margin:1px 0!important}
+#competitorMessageDialog.january-organiser #competitorMessageStatus:empty{display:none}
+#competitorMessageDialog.january-organiser #competitorMessageButtons{display:flex;gap:8px;align-items:stretch}
+#competitorMessageDialog.january-organiser #competitorMessageButtons>button{flex:1 1 0;min-width:0;width:auto!important;min-height:44px;margin:0!important;font:700 14px/1.15 system-ui,sans-serif!important}
+#competitorMessageDialog.january-organiser #competitorFinaleBack{flex:.52 1 0}
+#competitorMessageDialog.january-organiser #competitorFinaleBack[hidden],#competitorMessageDialog.january-organiser .january-skip[hidden]{display:none!important}
+#competitorMessageDialog.january-organiser .january-skip{align-self:center;min-height:32px;padding:4px 7px;margin:2px 0 0!important;font:600 12px/1.1 system-ui,sans-serif!important;color:#48634f!important;text-decoration:underline}
+@media(max-width:350px),(max-height:650px){
+ #competitorMessageDialog.january-organiser>.modal{padding:12px 14px 10px!important}
+ #competitorMessageDialog.january-organiser .modal-crest{height:34px;max-height:34px;width:155px;margin-bottom:3px}
+ #competitorMessageDialog.january-organiser .january-message{gap:6px;margin:5px 0 4px}
+ #competitorMessageDialog.january-organiser .january-message h2{font-size:23px!important}
+ #competitorMessageDialog.january-organiser .january-art{height:120px}
+ #competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-art{height:135px}
+ #competitorMessageDialog.january-organiser .january-message[data-kind=resolutions] .january-art{height:85px}
+ #competitorMessageDialog.january-organiser .january-message :is(.january-copy,.january-detail){font-size:13px!important;line-height:1.3!important}
+ #competitorMessageDialog.january-organiser .january-signature{font-size:12px!important}
+}
+
+/* Heading receives programmatic focus for assistive technology, not a control. */
+#competitorMessageDialog.january-organiser #januaryWelcomeHeading:focus{outline:none}
