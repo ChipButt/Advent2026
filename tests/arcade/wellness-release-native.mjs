@@ -154,6 +154,13 @@ if(fullJan){
   await frame.locator('[data-total]:has-text("×10")').waitFor({state:'visible',timeout:10000});
   assert.equal(await frame.locator('.res-row.completed').count(),5);assert.equal(await frame.locator('.res-row[data-resolution=own-companion-care] .res-milestone.achieved').count(),3);assert.equal(await frame.locator('.res-row[data-resolution=visit-players] .res-milestone.achieved').count(),3);await p.waitForTimeout(8000);assert.equal(await p.locator('.resolution-unlock-overlay').count(),0);assert.equal(await frame.locator('#resolutionButton').getAttribute('data-completed'),'5');await p.screenshot({path:'/tmp/jan-native-'+w+'-all-complete.png'});
   await frame.locator('.res-close').click();await p.screenshot({path:'/tmp/jan-native-'+w+'-cottage-boost-scroll.png'});
+  const ticketGeometry=await frame.locator('#resolutionButton').evaluate(el=>{
+   const timer=el.querySelector('[data-home-timer]'),stamp=el.querySelector('[data-home-mult]'),ticket=el.querySelector('.res-scroll-ticket');
+   timer.textContent='23:59:59';const range=document.createRange();range.selectNodeContents(timer);
+   const t=range.getBoundingClientRect(),s=stamp.getBoundingClientRect(),b=ticket.getBoundingClientRect();
+   return {t:{left:t.left,right:t.right,top:t.top,bottom:t.bottom},s:{left:s.left,right:s.right,top:s.top,bottom:s.bottom},b:{left:b.left,right:b.right,top:b.top,bottom:b.bottom}};
+  });assert.ok(ticketGeometry.t.left>=ticketGeometry.b.left+3&&ticketGeometry.t.right<=ticketGeometry.b.right-3,'long time within ticket');assert.ok(ticketGeometry.s.left>=ticketGeometry.b.left+2&&ticketGeometry.s.right<=ticketGeometry.b.right-2&&ticketGeometry.s.bottom<=ticketGeometry.b.bottom-1,'stamp within ticket');assert.ok(ticketGeometry.t.bottom<=ticketGeometry.s.top+1,'time and stamp do not overlap');await p.screenshot({path:'/tmp/jan-native-'+w+'-long-ticket-geometry.png'});
+
   await tab.click();await frame.locator('[data-entry=gym]').waitFor({state:'visible'});
  }
 }
