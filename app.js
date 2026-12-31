@@ -1986,8 +1986,9 @@ function openAuth(mode="login",preserveEmail=false){
  const reg=mode==="register";$("nameField").hidden=!reg;$('nameField').querySelector("input").required=reg;
  form.elements.password.minLength=reg?8:6;
  form.elements.password.autocomplete=reg?"new-password":"current-password";
- $("authTitle").textContent=reg?"Create your account":"Welcome back";$("authIntro").textContent=reg?"Choose your Elflympics competitor name. Your email stays private.":"Sign in to play events and see your results.";
- $("authSubmit").innerHTML=icon("sign-in")+(reg?"Create account":"Sign in");$("authSwitch").textContent=reg?"Already registered? Sign in":"New competitor? Create account";
+ const world=elfingtonWorldActive();if(world){const d=$("authDialog"),crest=d.querySelector(".modal-crest");crest.src="./assets/elfington/wordmark.svg";crest.alt="Elfington";d.querySelector(".kicker").textContent="ELFINGTON";$("nameField").firstChild.textContent="Elf name";}
+ $("authTitle").textContent=reg?"Create your account":"Welcome back";$("authIntro").textContent=world?(reg?"Choose your elf name. Your email stays private.":"Sign in to your Elfington account."):(reg?"Choose your Elflympics competitor name. Your email stays private.":"Sign in to play events and see your results.");
+ $("authSubmit").innerHTML=icon("sign-in")+(reg?"Create account":"Sign in");$("authSwitch").textContent=reg?"Already registered? Sign in":(world?"New to Elfington? Create account":"New competitor? Create account");
  if(!$("authDialog").open)$("authDialog").showModal();
  updateAuthControls();saveAuthDraft();
 }
@@ -2125,16 +2126,29 @@ welcomeDialog.addEventListener("close",()=>{window.ElfIntroVisual?.clear();$("in
 const introCompleteKey="elflympics-intro-complete-2026-v2";
 let introPage=0,introReplay=false,pendingAuthEvent=null;
 const accountIntroField="elflympics_intro_completed_2026";
+const newcomerIntroField="elfington_intro_completed_newcomer";
+let freshWelcomeOwner=null;
 const welcomeSeenKey="elflympics-welcome-seen-2026";
 let introSaving=false;
 function introCompleteFor(user){return user?.user_metadata?.[accountIntroField]===true;}
+function paintWorldWelcome(){
+ if(!elfingtonWorldActive())return;
+ welcomeStage.classList.add("elfington-welcome");
+ const crest=welcomeStage.querySelector(".welcome-crest");crest.src="./assets/elfington/wordmark.svg";crest.alt="Elfington";
+ welcomeStage.querySelector(".welcome-heading p").textContent="Your village, your adventure";
+ $("welcomeTitle").innerHTML="Welcome to <strong>Elfington</strong>";
+ welcomeStage.querySelector(".welcome-judges").innerHTML='<figure><img src="./assets/elfington/mayor-may-aura-idle.svg" alt="May Aura the Mayor"><figcaption>May Aura the Mayor</figcaption></figure>';
+ welcomeStage.querySelector(".welcome-speech p").textContent="Come and make yourself at home! Play games, visit neighbours and enjoy everything our village has to offer.";
+ $("welcomeEnter").textContent="Create an account →";
+ if(!$("welcomeSignIn")){const sign=document.createElement("button");sign.type="button";sign.id="welcomeSignIn";sign.textContent="Already have an account? Sign in";sign.onclick=()=>{try{localStorage.setItem(welcomeSeenKey,"1");}catch{}welcomeDialog.close();openAuth("login")};$("welcomeEnter").after(sign);}
+}
 function showWelcomeOrSignIn(){
  if(workshop||state.session||document.querySelector("dialog[open]"))return;
  let seen=false;try{seen=localStorage.getItem(welcomeSeenKey)==="1";}catch(e){}
  if(authLinkError){openAuth("login");authStatus(authLinkError,true);return;}
  if(restoreAuthDraft())return;
  if(seen){openAuth("login");return;}
- introReplay=false;setIntroStage(false);welcomeDialog.showModal();
+ introReplay=false;setIntroStage(false);paintWorldWelcome();welcomeDialog.showModal();
 }
 
 let moderationOwner=null,moderationState=null,moderationRequest=null,moderationPollAt=0,moderationReloading=false;
@@ -2202,6 +2216,7 @@ function syncCompetitorMessages(owner,rows){
 function januaryWelcomePending(owner){
  const now=Date.now();
  const released=(now>=Date.parse("2027-01-01T00:00:00Z")&&now<Date.parse("2027-02-01T00:00:00Z"))||isolatedFinalPreview;
+ if(state.session?.user?.user_metadata?.[newcomerIntroField]===true)return false;
  if(isolatedFinalPreview&&owner===JANUARY_WELCOME_TESTER&&state.profile?.id===owner)return false;
  return released&&expandedFeatures&&elfingtonWorldActive()&&winterCurrent(owner)&&introCompleteFor(state.session?.user)&&updateSafe()&&window.ElfJanuaryWelcome&&!window.ElfJanuaryWelcome.seen(owner);
 }
@@ -2215,8 +2230,18 @@ function showNextCompetitorMessage(){
  $("competitorMessageAck").disabled=false;window.ElfFinaleAnnouncement?.open($("competitorMessageDialog"),m);window.ElfJanuaryWelcome?.open($("competitorMessageDialog"),m);$("competitorMessageDialog").showModal();
 }
 $("competitorMessageDialog").addEventListener("cancel",e=>e.preventDefault());
-$("competitorMessageDialog").addEventListener("close",()=>{if(! $("competitorMessageDialog").open){januaryPreviewOwner=null;window.ElfJanuaryWelcome?.reset($("competitorMessageDialog"));window.ElfFinaleAnnouncement?.reset($("competitorMessageDialog"));$("competitorMessageTitle").textContent="";$("competitorMessageBody").textContent="";$("competitorMessageStatus").textContent="";shownMessage=null;}});
+$("competitorMessageDialog").addEventListener("close",()=>{if(! $("competitorMessageDialog").open){januaryPreviewOwner=null;freshWelcomeOwner=null;window.ElfJanuaryWelcome?.reset($("competitorMessageDialog"));window.ElfFinaleAnnouncement?.reset($("competitorMessageDialog"));$("competitorMessageTitle").textContent="";$("competitorMessageBody").textContent="";$("competitorMessageStatus").textContent="";shownMessage=null;}});
 $("competitorMessageAck").onclick=async()=>{
+ if(freshWelcomeOwner){
+  if(introSaving)return;const owner=freshWelcomeOwner;
+  if(owner!==state.session?.user?.id||moderationLocked()){$("competitorMessageDialog").close();return;}
+  if(window.ElfJanuaryWelcome.advance($("competitorMessageDialog")))return;
+  introSaving=true;const ack=$("competitorMessageAck");ack.disabled=true;$("competitorMessageStatus").textContent="Saving…";
+  try{await saveAccountIntro(true);if(owner!==state.session?.user?.id)return;window.ElfJanuaryWelcome.acknowledge(owner);$("competitorMessageDialog").close();show("home");}
+  catch(e){$("competitorMessageStatus").textContent="Could not save your introduction. Please try again.";ack.textContent="Try again";}
+  finally{introSaving=false;ack.disabled=false;}
+  return;
+ }
  if(januaryPreviewOwner){
   if(!canPreviewJanuaryWelcome()||januaryPreviewOwner!==state.session?.user?.id){januaryPreviewOwner=null;$("competitorMessageDialog").close();return;}
   if(window.ElfJanuaryWelcome.advance($("competitorMessageDialog")))return;
@@ -2303,17 +2328,25 @@ async function routeSignedIn(pending=null){
  updateAuthUI();void loadPlayer();
  clearAuthDraft();if($("authDialog").open)$("authDialog").close();
  if(welcomeDialog.open)welcomeDialog.close();
- if(!introCompleteFor(state.session.user)){show("home");openJudgeIntro(false);return;}
+ if(!introCompleteFor(state.session.user)){show("home");if(elfingtonWorldActive()&&openFreshElfingtonWelcome())return;openJudgeIntro(false);return;}
  if(pending)openEvent(pending.game,pending.day);else show("home");
  showNextCompetitorMessage();
 }
-async function saveAccountIntro(){
+function openFreshElfingtonWelcome(){
+ const owner=state.session?.user?.id,d=$("competitorMessageDialog");
+ if(!owner||!window.ElfJanuaryWelcome?.freshMessage||d.open)return false;
+ freshWelcomeOwner=owner;shownMessage=null;
+ $("competitorMessageStatus").textContent="";$("competitorMessageAck").disabled=false;
+ if(!window.ElfJanuaryWelcome.open(d,window.ElfJanuaryWelcome.freshMessage())){freshWelcomeOwner=null;return false;}
+ d.showModal();return true;
+}
+async function saveAccountIntro(newcomer=false){
  await ensureSession();
  const id=state.session?.user?.id;
  if(!id)throw Error("Sign in again to finish your introduction.");
- const response=await fetch(base+"/auth/v1/user",{method:"PUT",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token,"Content-Type":"application/json"},body:JSON.stringify({data:{[accountIntroField]:true}})});
+ const response=await fetch(base+"/auth/v1/user",{method:"PUT",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token,"Content-Type":"application/json"},body:JSON.stringify({data:{[accountIntroField]:true,...(newcomer?{[newcomerIntroField]:true}:{})}})});
  const user=await response.json().catch(()=>({}));
- if(!response.ok||user.id!==id||!introCompleteFor(user)||state.session?.user?.id!==id)throw Error("Could not save your introduction. Please try again.");
+ if(!response.ok||user.id!==id||!introCompleteFor(user)||(newcomer&&user.user_metadata?.[newcomerIntroField]!==true)||state.session?.user?.id!==id)throw Error("Could not save your introduction. Please try again.");
  state.session.user=user;storageSet(state.session);
 }
 
@@ -2344,6 +2377,7 @@ function showIntroPage(){
  back.textContent=introPage===0?(creatorIntroSlides?"How it works":"Clubhouse"):"← Back";
 }
 function openJudgeIntro(replay=false){
+ if(!replay&&elfingtonWorldActive()&&state.session?.user?.id&&!introCompleteFor(state.session.user)&&openFreshElfingtonWelcome())return;
  if(!workshop&&!state.session?.user?.id){if(welcomeDialog.open)welcomeDialog.close();if(!restoreAuthDraft())openAuth("login");return;}
  releaseIntro=null;creatorIntroSlides=null;creatorIntroLaunch=false;introReplay=replay;introPage=0;setIntroStage(true);showIntroPage();
  if(!welcomeDialog.open)welcomeDialog.showModal();

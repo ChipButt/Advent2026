@@ -44,3 +44,5 @@
 @media(max-height:470px){#introJudgeArt{max-height:48dvh}.intro-dialogue{font-size:16px}.intro-stage,.intro-feature{gap:6px}#introJudgeName{margin-top:4px}}
 
 @media(max-width:360px){#judgeIntroBack,#judgeIntroNext{font-size:13px;padding-inline:5px}}
+
+.elfington-welcome .welcome-crest{width:min(62vw,240px);height:auto}.elfington-welcome .welcome-judges figure{width:min(62%,260px)}.elfington-welcome .welcome-judges img{height:clamp(120px,33dvh,320px)}#welcomeSignIn{display:block;margin:8px auto 0;min-height:44px;padding:6px 12px;color:#fff8ea;background:#122d46;border:1px solid #bfd9e59c;border-radius:18px;font-weight:650}
