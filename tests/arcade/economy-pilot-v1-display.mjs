@@ -1,0 +1,14 @@
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+const source=fs.readFileSync('games/shared/arcade-auto-start.js','utf8').split('/* Ranked game help bridge')[0],parent={},listeners=[];
+const context={window:{},parent,location:{search:'?arcade=ranked'},URLSearchParams,addEventListener:(name,fn)=>listeners.push(fn),Number,Math,Object};vm.runInNewContext(source,context);
+const policy=(raw,cookie)=>listeners[0]({source:parent,data:{type:'elf-arcade-init',display_policy:{version:'score-v4',points_basis:'native',raw_score_step:raw,cookie_points_version:cookie}}});
+policy(2500);assert.equal(context.window.elfArcadeDisplayPoints(2543),10);policy(1400);assert.equal(context.window.elfArcadeDisplayPoints(2543),18);
+policy(1000);assert.equal(context.window.elfArcadeDisplayPoints(5544),55);
+policy(10);assert.equal(context.window.elfArcadeCookiePoints(62,6),62);
+policy(10,'orders-steady-v1');assert.deepEqual([0,1,5,6,101].map(n=>context.window.elfArcadeCookiePoints(9999,n)),[0,8,40,49,904]);
+const hub=fs.readFileSync('assets/elfington/arcade-hub.js','utf8'),a=hub.indexOf('jigsawTickets=(grid,policy)=>'),b=hub.indexOf(';',a),jigsaw=vm.runInNewContext(hub.slice(a+'jigsawTickets='.length,b),{Array,Number,Math});
+assert.deepEqual([3,4,5,6,7,8].map(n=>jigsaw(n,{})),[2,4,6,9,12,16]);
+assert.deepEqual([3,4,5,6,7,8].map(n=>jigsaw(n,{jigsaw_reward_units:[4,8,16,24,40,60]})),[4,8,16,24,40,60]);
+console.log('PASS old/new display policies match authoritative raw and accepted-order points; Jigsaw all six old/new piece schedules');
