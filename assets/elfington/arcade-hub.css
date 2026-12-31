@@ -1440,3 +1440,75 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
  #arcadeHub[data-screen=detail] .arcade-fixed-instructions .tunnel-guide-combined .tunnel-guide-lead{font-size:10px!important;line-height:1.25;margin-bottom:1px!important}
  #arcadeHub[data-screen=detail] .arcade-fixed-instructions .tunnel-guide-combined .tunnel-guide-avoid-heading{margin-top:5px!important}
 }
+
+/* Mahjong alone: tactile felt, walnut and ivory, not the arcade CRT. */
+#arcadeHub[data-screen=detail]:has(.mahjong-table-guide){background:radial-gradient(ellipse at 50% 45%,#916a44,#4f3525)!important;color:#f3e5c7!important;padding:8px!important}
+#arcadeHub .mahjong-table-subheader{height:46px;display:grid!important;grid-template-columns:45px 1fr 45px!important;align-items:center;gap:4px;color:#fff1d0;font:600 15px Georgia,serif;text-align:center}
+#arcadeHub .mahjong-table-subheader button{font:600 24px system-ui!important;background:#5b3c26;color:#f9e8c2;border:1px solid #c4a16a;border-radius:6px;min-height:37px}
+#arcadeHub[data-screen=detail] .mahjong-table-guide.arcade-start-v3{display:grid!important;grid-template-rows:auto minmax(0,1fr) auto auto auto;gap:8px!important;min-height:0!important;height:calc(100% - 48px)!important;max-height:none!important;border:3px solid #b99561!important;border-radius:8px!important;background:radial-gradient(ellipse at 50% 35%,#39745a,#16463a 72%)!important;box-shadow:0 0 0 2px #513621,0 5px 16px #25170c88,inset 0 0 0 3px #92683f,inset 0 0 30px #0e3126!important;padding:14px!important;color:#fff4dc!important;font-family:Georgia,serif!important;overflow:hidden!important}
+#arcadeHub .mahjong-guide-title{text-align:center;border-bottom:1px solid #c2a26a;padding-bottom:8px}
+#arcadeHub .mahjong-guide-title small{font:600 12px system-ui;letter-spacing:.15em;text-transform:uppercase;color:#f2d5a2}
+#arcadeHub .mahjong-guide-title h2{font:700 clamp(24px,6vw,33px)/1.15 Georgia,serif;margin:5px 0;color:#fff0c8;text-shadow:0 2px #173d30}
+#arcadeHub .mahjong-guide-body{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:7px;min-height:0;text-align:center}
+#arcadeHub .mahjong-guide-body img{width:100%;max-width:340px;height:auto;max-height:45%;object-fit:contain;filter:drop-shadow(0 4px 4px #13281c99)}
+#arcadeHub .mahjong-guide-body h3{font:700 20px/1.1 Georgia,serif;color:#ffeab6;margin:0}
+#arcadeHub .mahjong-guide-body p{font:400 15px/1.4 system-ui;color:#f7e9cd;max-width:360px;margin:0;letter-spacing:0}
+#arcadeHub[data-screen=detail] .mahjong-table-guide.arcade-start-v3 .arcade-start-scores{font-family:system-ui!important;min-height:104px!important;padding:7px 9px!important;background:#173f33;border:1px solid #8f9b71;border-radius:6px;box-shadow:inset 0 2px 6px #092a2255;text-shadow:none!important}
+#arcadeHub[data-screen=detail] .mahjong-table-guide.arcade-start-v3 .arcade-start-scores *,#arcadeHub[data-screen=detail] .mahjong-table-guide.arcade-start-v3 .arcade-start-rewards *{font-family:system-ui!important;text-transform:none!important;letter-spacing:0!important}
+#arcadeHub[data-screen=detail] .mahjong-table-guide.arcade-start-v3 .arcade-start-rewards{border:0!important;min-height:46px!important;margin:0!important;padding:0!important;gap:5px!important;color:#fff0c8;font-family:system-ui!important}
+#arcadeHub[data-screen=detail] .mahjong-table-guide.arcade-start-v3 .arcade-start-rewards strong{font:600 16px system-ui!important;color:#ffeac0!important}
+#arcadeHub[data-screen=detail] .mahjong-table-guide.arcade-start-v3 .arcade-start-actions{margin:0!important;padding:0!important}
+#arcadeHub[data-screen=detail] .mahjong-table-guide.arcade-start-v3 .arcade-action.gold{min-height:47px!important;background:linear-gradient(#f9e6b9,#c8a56b)!important;border:1px solid #fff6d0!important;border-radius:6px!important;color:#39291d!important;font:700 18px Georgia,serif!important;text-transform:none!important;text-shadow:none!important;box-shadow:0 3px 0 #886037!important}
+#arcadeGameDialog[data-ea-game=mahjong] #arcadeGameHelp{border:1px solid #c3a46e;background:#5b3e27;color:#f2d8ae;border-radius:5px;min-width:35px;width:35px;padding:4px!important;display:grid!important;place-items:center}
+#arcadeGameDialog[data-ea-game=mahjong] #arcadeGameHelp[hidden]{display:none!important}
+#arcadeGameDialog[data-ea-game=mahjong] #arcadeControlsGuide{font:400 15px system-ui;background:#102f28b0;backdrop-filter:blur(3px)}
+#arcadeGameDialog[data-ea-game=mahjong] .mahjong-settings-card{background:linear-gradient(#fcf0d7,#ead5aa)!important;color:#3a2d21!important;border:3px double #9e7950;border-radius:8px;padding:24px!important;box-shadow:0 8px 24px #0a211d85;text-align:center;font-family:system-ui!important}
+#arcadeGameDialog[data-ea-game=mahjong] .mahjong-settings-card h2{font:700 23px Georgia,serif!important;color:#3f3525;margin:8px 0}
+#arcadeGameDialog[data-ea-game=mahjong] .mahjong-settings-card small{font:600 12px system-ui;color:#825f39;letter-spacing:.12em;text-transform:uppercase}
+#arcadeGameDialog[data-ea-game=mahjong] .mahjong-settings-card p{font:400 14px/1.4 system-ui!important;color:#4e4735!important}
+#arcadeGameDialog[data-ea-game=mahjong] #mahjongSound{display:flex;width:100%;justify-content:space-between;align-items:center;font:600 15px system-ui;color:#f6edcf;background:#375b45;border:1px solid #7e8a64;border-radius:5px;padding:10px 12px}
+#arcadeGameDialog[data-ea-game=mahjong] #mahjongSound strong{background:#ecd7a1;color:#3f3425;padding:4px 11px;border-radius:4px;min-width:45px;font:700 14px system-ui}
+#arcadeGameDialog[data-ea-game=mahjong] .mahjong-settings-card .arcade-controls-guide-actions button{font:600 14px system-ui!important;border:1px solid #a2885b;border-radius:5px;background:#f6e6bd!important;color:#3b3427!important;min-height:42px}
+#arcadeGameDialog[data-ea-game=mahjong] .mahjong-settings-card #arcadeResumeGame{background:#345b44!important;color:#fff0cc!important}
+@media(max-height:650px){#arcadeHub[data-screen=detail] .mahjong-table-guide.arcade-start-v3{gap:5px!important;padding:9px!important}#arcadeHub .mahjong-guide-title{padding-bottom:5px}#arcadeHub .mahjong-guide-title h2{font-size:25px;margin:3px 0}#arcadeHub .mahjong-guide-body{gap:4px}#arcadeHub .mahjong-guide-body img{max-height:38%}#arcadeHub .mahjong-guide-body h3{font-size:17px}#arcadeHub .mahjong-guide-body p{font-size:13px;line-height:1.3}#arcadeHub[data-screen=detail] .mahjong-table-guide.arcade-start-v3 .arcade-start-scores{min-height:93px!important;padding:5px 8px!important}#arcadeHub[data-screen=detail] .mahjong-table-guide.arcade-start-v3 .arcade-start-rewards{min-height:36px!important}#arcadeHub[data-screen=detail] .mahjong-table-guide.arcade-start-v3 .arcade-action.gold{min-height:39px!important;font-size:16px!important}}
+
+#arcadeHub[data-screen=detail] .mahjong-table-guide.arcade-start-v3:before,#arcadeHub[data-screen=detail] .mahjong-table-guide.arcade-start-v3:after,#arcadeHub[data-screen=detail] .mahjong-table-guide.arcade-start-v3 .arcade-action:before{display:none!important}
+#arcadeHub[data-screen=detail] .mahjong-table-guide.arcade-start-v3 :is(.arcade-start-score-title button,.arcade-start-score-title select,.arcade-start-personal,.arcade-start-rewards,.arcade-start-rewards .arcade-bonus,.arcade-start-rewards strong,.arcade-start-actions .arcade-action){font-family:system-ui!important;letter-spacing:0!important;text-rendering:auto!important}
+#arcadeHub[data-screen=detail] .mahjong-table-guide.arcade-start-v3 .arcade-start-score-title select{background:#254c3d!important;color:#fff1cf!important;border:1px solid #ba9867!important}
+@media(max-width:350px){#arcadeGameDialog[data-ea-game=mahjong] .arcade-game-head{gap:4px!important;padding-inline:7px!important}#arcadeGameDialog[data-ea-game=mahjong] #arcadeGameTitle{font-size:10.5px!important;letter-spacing:-.15px!important}#arcadeGameDialog[data-ea-game=mahjong] #arcadeGameClose{padding-inline:6px!important;font-size:11px!important}#arcadeGameDialog[data-ea-game=mahjong] #arcadeGameHelp{width:31px;min-width:31px}}
+/* Mahjong one overall scores board, in the same physical table material. */
+#arcadeHub[data-screen=board]:has(.mahjong-overall-board){background:radial-gradient(ellipse at 50% 45%,#916a44,#4f3525)!important;color:#f3e5c7!important}
+#arcadeHub .mahjong-overall-board{padding:14px;display:flex;min-height:0;flex-direction:column;gap:10px;border:3px double #c1a16a;border-radius:8px;background:radial-gradient(ellipse,#39745a,#16463a 75%);color:#fff1d1;box-shadow:0 4px 15px #281c1090;font:400 14px system-ui}
+#arcadeHub .mahjong-overall-board h2{font:700 28px Georgia,serif;text-align:center;text-shadow:none;margin:4px 0 8px;color:#fff0c8}
+#arcadeHub .mahjong-best{display:flex;justify-content:space-between;align-items:center;background:#f0dfba;color:#453225;border:1px solid #a98554;border-radius:5px;padding:10px 12px;font:600 15px system-ui}
+#arcadeHub .mahjong-best strong{font:700 21px Georgia,serif}
+#arcadeHub .mahjong-board-heading,#arcadeHub .mahjong-board-row{display:grid;grid-template-columns:35px minmax(0,1fr) 46px 60px;gap:7px;align-items:center;text-align:center;min-width:0;padding:8px 5px}
+#arcadeHub .mahjong-board-heading{font-weight:650;color:#f0d7a2;border-bottom:1px solid #a0a880;font-size:12px}
+#arcadeHub .mahjong-board-row{border-bottom:1px solid #95a68155;font-variant-numeric:tabular-nums;min-height:38px}
+#arcadeHub .mahjong-board-row.mine{background:#eddeb02a;border-radius:4px}
+#arcadeHub .mahjong-board-row span:nth-child(2),#arcadeHub .mahjong-board-heading span:nth-child(2){text-align:left;overflow-wrap:anywhere}
+#arcadeHub .mahjong-board-rows{overflow:auto;min-height:50px;flex:1;max-height:65dvh}
+#arcadeHub .mahjong-board-rows>p{text-align:center;line-height:1.5}
+#arcadeHub .mahjong-board-pager{display:flex;justify-content:space-between;align-items:center}
+#arcadeHub .mahjong-board-pager button{width:46px;min-height:39px;border:1px solid #bd9e68;background:#f5e4b7;color:#432f20;border-radius:5px;font:700 22px Georgia,serif}
+#arcadeHub .mahjong-board-pager button:disabled{opacity:.4}
+
+#arcadeHub .mahjong-guide-body p+p{margin-top:2px} @media(max-height:650px){#arcadeHub .mahjong-guide-body{gap:4px}#arcadeHub .mahjong-guide-body img{max-height:33%}#arcadeHub .mahjong-guide-body p{font-size:12.5px;line-height:1.25}}
+/* Three short illustrated guide steps instead of paragraph blocks. */
+#arcadeHub .mahjong-guide-steps{display:grid;width:100%;max-width:350px;gap:6px;min-height:0}
+#arcadeHub .mahjong-guide-steps>div{display:grid;grid-template-columns:27px minmax(0,1fr);align-items:center;gap:6px;padding:6px 8px;background:#183e3260;border:1px solid #9cae8345;border-radius:5px;text-align:center}
+#arcadeHub .mahjong-guide-steps>div>span{display:grid;place-items:center;width:25px;height:25px;font:700 16px Georgia,serif;color:#4f3c25;background:#ebd4a0;border:1px solid #fff0cc;border-radius:50%;box-shadow:0 2px 0 #735435}
+#arcadeHub .mahjong-guide-steps h3{font-size:17px!important;line-height:1.08;margin:0 0 4px!important}
+#arcadeHub .mahjong-guide-steps p{font:400 13px/1.25 system-ui!important;margin:0!important;letter-spacing:0!important}
+#arcadeHub .mahjong-guide-body:has(.mahjong-guide-steps) img{max-height:37%}
+@media(max-height:650px){#arcadeHub .mahjong-guide-steps{gap:4px}#arcadeHub .mahjong-guide-steps>div{grid-template-columns:22px minmax(0,1fr);padding:3px 5px;gap:4px}#arcadeHub .mahjong-guide-steps>div>span{width:21px;height:21px;font-size:13px}#arcadeHub .mahjong-guide-steps h3{font-size:14px!important;margin-bottom:2px!important}#arcadeHub .mahjong-guide-steps p{font-size:11.5px!important;line-height:1.15!important}#arcadeHub .mahjong-guide-body:has(.mahjong-guide-steps) img{max-height:30%}}
+
+/* Mahjong: illustrated selection rules, not a technical text block. */
+#arcadeHub .mahjong-guide-illustrated>div:nth-child(2)>img{grid-column:1/-1;width:100%;max-width:220px;max-height:none!important;height:auto;display:block;margin:3px auto 0;filter:none}
+#arcadeHub .mahjong-guide-illustrated p{font-size:13px!important;line-height:1.27!important}
+@media(max-height:650px){#arcadeHub .mahjong-guide-illustrated>div:nth-child(2)>img{max-width:180px;margin:1px auto 0}#arcadeHub .mahjong-guide-illustrated p{font-size:11.8px!important;line-height:1.2!important}}
+
+/* Mahjong results use the same traditional type family as the tabletop title. */
+#arcadeGameDialog[data-ea-game="mahjong"] #arcadeGameResult .arcade-result-card,
+#arcadeGameDialog[data-ea-game="mahjong"] #arcadeGameResult .arcade-result-card *{font-family:Georgia,"Times New Roman",serif!important}
+#arcadeGameDialog[data-ea-game="mahjong"] #arcadeGameResult .arcade-result-card .arcade-result-score{font-weight:700!important;letter-spacing:0}

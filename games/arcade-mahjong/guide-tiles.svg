@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 220 106">
+<defs>
+<linearGradient id="tile" x2="1" y2="1"><stop stop-color="#fffef4"/><stop offset=".75" stop-color="#f6edcf"/><stop offset="1" stop-color="#dfcda0"/></linearGradient>
+<radialGradient id="felt"><stop stop-color="#37745b"/><stop offset="1" stop-color="#184a3a"/></radialGradient>
+<g id="dot"><circle r="7" fill="currentColor"/><circle r="4" fill="none" stroke="#fff3d2" stroke-width="1"/><circle r="1.5" fill="#fff3d2"/></g>
+<g id="tile-dots"><rect x="2" y="4" width="60" height="80" rx="5" fill="#375642"/><rect x="1" y="2" width="60" height="80" rx="5" fill="#b29c70"/><rect width="60" height="80" rx="5.4" fill="url(#tile)" stroke="#9c875e"/><rect x="3" y="3" width="54" height="74" rx="5" fill="none" stroke="#b7a77c" stroke-opacity=".55"/><use href="#dot" x="30" y="24" color="#176347"/><use href="#dot" x="30" y="56" color="#a22b36"/></g>
+
+</defs>
+<rect x="2" y="2" width="216" height="102" rx="8" fill="#7d5834" stroke="#ba945c" stroke-width="2"/>
+<rect x="8" y="8" width="204" height="90" rx="5" fill="url(#felt)" stroke="#e1c18c"/>
+<g transform="translate(44 12) scale(.95)"><use href="#tile-dots"/></g><g transform="translate(117 12) scale(.95)"><use href="#tile-dots"/></g>
+
+</svg>
