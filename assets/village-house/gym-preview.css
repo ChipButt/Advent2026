@@ -100,3 +100,12 @@ html.gym-sauna-active #villageHero[data-hero=gym]{background-image:linear-gradie
 .kitchen-card-ingredients .kitchen-card-emblem{float:none;width:100%;height:auto;aspect-ratio:400/350;margin:12px 0 0}
 .kitchen-card-ingredients h3{margin-top:9px}
 .kitchen-card-ingredients ul{padding-left:15px}
+
+/* A quiet minute, not a countdown. The same bottom dock holds a single
+   short phrase; the authoritative 60-second duration remains in code. */
+.sauna-dock{justify-content:center;min-height:73px}
+.sauna-countdown{display:flex;align-items:center;justify-content:center;text-align:center;min-height:43px;width:100%;font:500 clamp(15px,4.2vw,19px)/1.22 GymFredoka,sans-serif;text-wrap:balance;font-variant-numeric:normal}
+.sauna-phrase{display:block;animation:sauna-phrase-fade 10s ease-in-out both}
+.sauna-paused .sauna-phrase{animation-play-state:paused}
+@keyframes sauna-phrase-fade{0%{opacity:0}10%,86%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){.sauna-phrase{animation:none;opacity:1}}
