@@ -1,0 +1,312 @@
+{
+  "relics/01_compass.png": {
+    "source": "relics/01_compass.svg",
+    "sourceSha256": "dd7b05887a5903e18a2c21e1e0c409dc5637f30e9841f7ef7ba3211058b2eb0d",
+    "width": 96,
+    "height": 96,
+    "bytes": 15512,
+    "alpha0": 4429,
+    "alpha255": 4575,
+    "alphaPartial": 212
+  },
+  "relics/02_lantern.png": {
+    "source": "relics/02_lantern.svg",
+    "sourceSha256": "e5560ca5653e2d241aad380f5521524d08da587ddf1f8f456b27fae159f29ae7",
+    "width": 96,
+    "height": 96,
+    "bytes": 12722,
+    "alpha0": 5433,
+    "alpha255": 3365,
+    "alphaPartial": 418
+  },
+  "relics/03_anchor.png": {
+    "source": "relics/03_anchor.svg",
+    "sourceSha256": "78e9b5f5e69453e828eb3cffd1c15b3a1f2dffad84cdc133d3b6175c610ad8a1",
+    "width": 96,
+    "height": 96,
+    "bytes": 11447,
+    "alpha0": 5890,
+    "alpha255": 2955,
+    "alphaPartial": 371
+  },
+  "relics/04_feather.png": {
+    "source": "relics/04_feather.svg",
+    "sourceSha256": "0b90c5a8027154f46d1ed0940bf95978b9db5fe64d476727f96246ee89989e39",
+    "width": 96,
+    "height": 96,
+    "bytes": 9892,
+    "alpha0": 6267,
+    "alpha255": 2710,
+    "alphaPartial": 239
+  },
+  "relics/05_gem.png": {
+    "source": "relics/05_gem.svg",
+    "sourceSha256": "2c87b8b708fd0b33e6ce2776b5d7712d4de2ffe584f733b8fea2452cfd9c9576",
+    "width": 96,
+    "height": 96,
+    "bytes": 14352,
+    "alpha0": 4021,
+    "alpha255": 5007,
+    "alphaPartial": 188
+  },
+  "relics/06_book.png": {
+    "source": "relics/06_book.svg",
+    "sourceSha256": "409503b3024c9c78bc085f72005cc0dbc02ec749da149df4a1081c4030c54475",
+    "width": 96,
+    "height": 96,
+    "bytes": 18259,
+    "alpha0": 3222,
+    "alpha255": 5758,
+    "alphaPartial": 236
+  },
+  "relics/07_hourglass.png": {
+    "source": "relics/07_hourglass.svg",
+    "sourceSha256": "62b34e6420e726aec9b6e7a94a8319d9d4bf78282accd945854304c9d19d4963",
+    "width": 96,
+    "height": 96,
+    "bytes": 13879,
+    "alpha0": 4756,
+    "alpha255": 4108,
+    "alphaPartial": 352
+  },
+  "relics/08_bell.png": {
+    "source": "relics/08_bell.svg",
+    "sourceSha256": "ba869f0dceb6ce29ddedd01360ee3d44a08b2e0d5c1961d098ae39af07a496f5",
+    "width": 96,
+    "height": 96,
+    "bytes": 14201,
+    "alpha0": 4642,
+    "alpha255": 4346,
+    "alphaPartial": 228
+  },
+  "relics/09_shield.png": {
+    "source": "relics/09_shield.svg",
+    "sourceSha256": "75f1e40fb5546df55a63ec52265698efdc0be136e1d8ec5c65c698808acdacee",
+    "width": 96,
+    "height": 96,
+    "bytes": 16557,
+    "alpha0": 3910,
+    "alpha255": 5113,
+    "alphaPartial": 193
+  },
+  "relics/10_goblet.png": {
+    "source": "relics/10_goblet.svg",
+    "sourceSha256": "89b35e37cd89ad2caa1419294d3e700f96f25b4248f61e2efe1106ea779afa41",
+    "width": 96,
+    "height": 96,
+    "bytes": 12713,
+    "alpha0": 5333,
+    "alpha255": 3645,
+    "alphaPartial": 238
+  },
+  "relics/11_key.png": {
+    "source": "relics/11_key.svg",
+    "sourceSha256": "e6d557ea8997e1f44aa44d3312d55862451635868a7cf24d8060fa85cd98c69c",
+    "width": 96,
+    "height": 96,
+    "bytes": 10879,
+    "alpha0": 6227,
+    "alpha255": 2656,
+    "alphaPartial": 333
+  },
+  "relics/12_crown.png": {
+    "source": "relics/12_crown.svg",
+    "sourceSha256": "38f03048ae15ee78c7a7d525a3358014ae47d2fc2a1baa97010a2afb81e3ee19",
+    "width": 96,
+    "height": 96,
+    "bytes": 16437,
+    "alpha0": 3931,
+    "alpha255": 4979,
+    "alphaPartial": 306
+  },
+  "relics/13_mask.png": {
+    "source": "relics/13_mask.svg",
+    "sourceSha256": "8bedfe5d364705a5d9ce29cfb40787bf3baa18e40cef4f1b56d0842e16bae8a9",
+    "width": 96,
+    "height": 96,
+    "bytes": 19910,
+    "alpha0": 2843,
+    "alpha255": 6135,
+    "alphaPartial": 238
+  },
+  "relics/14_crystal.png": {
+    "source": "relics/14_crystal.svg",
+    "sourceSha256": "682852b57e5f1e50ecd3d6dc8494274d4778b12151b7383606d0b5e6e551057b",
+    "width": 96,
+    "height": 96,
+    "bytes": 16266,
+    "alpha0": 3762,
+    "alpha255": 5194,
+    "alphaPartial": 260
+  },
+  "relics/15_telescope.png": {
+    "source": "relics/15_telescope.svg",
+    "sourceSha256": "633f7d8e230e58e53359f76e867464742fcce93718e55e96507c8bda098ad140",
+    "width": 96,
+    "height": 96,
+    "bytes": 10756,
+    "alpha0": 6008,
+    "alpha255": 3019,
+    "alphaPartial": 189
+  },
+  "relics/16_scroll.png": {
+    "source": "relics/16_scroll.svg",
+    "sourceSha256": "05edac60d2836411ac541cde985658377bd6ac5602fc6b14034c00c1c0bdf560",
+    "width": 96,
+    "height": 96,
+    "bytes": 13843,
+    "alpha0": 4893,
+    "alpha255": 4093,
+    "alphaPartial": 230
+  },
+  "relics/17_ring.png": {
+    "source": "relics/17_ring.svg",
+    "sourceSha256": "714bc5a95f1061d24631c49816826ae8062db8d08b3ac98b2f785f8f93dd342a",
+    "width": 96,
+    "height": 96,
+    "bytes": 16652,
+    "alpha0": 3955,
+    "alpha255": 4956,
+    "alphaPartial": 305
+  },
+  "relics/18_star.png": {
+    "source": "relics/18_star.svg",
+    "sourceSha256": "29494b8df9e4ce7c9426a0f1ab3f5e3b1cbb757e3e41c419b5b5764fc0aa9f4f",
+    "width": 96,
+    "height": 96,
+    "bytes": 10836,
+    "alpha0": 5607,
+    "alpha255": 3371,
+    "alphaPartial": 238
+  },
+  "relics/19_moon.png": {
+    "source": "relics/19_moon.svg",
+    "sourceSha256": "67cd83f83f085dcdefde3c6372e9fa65bd961a53ec80b4b30f4e426061abf5b5",
+    "width": 96,
+    "height": 96,
+    "bytes": 13197,
+    "alpha0": 4977,
+    "alpha255": 3987,
+    "alphaPartial": 252
+  },
+  "relics/20_sun.png": {
+    "source": "relics/20_sun.svg",
+    "sourceSha256": "aea39393a23b852751791aff15d6b4ba65049166b1ff48ed88e22ee11a2f83b9",
+    "width": 96,
+    "height": 96,
+    "bytes": 15207,
+    "alpha0": 4687,
+    "alpha255": 4144,
+    "alphaPartial": 385
+  },
+  "relics/22_home.png": {
+    "source": "relics/22_home.svg",
+    "sourceSha256": "017ce22e50a6462ba98ab7dea976cca746a6257e1c508018755485282f5daf8f",
+    "width": 96,
+    "height": 96,
+    "bytes": 18732,
+    "alpha0": 3018,
+    "alpha255": 5968,
+    "alphaPartial": 230
+  },
+  "relics/23_shift_arrow.png": {
+    "source": "relics/23_shift_arrow.svg",
+    "sourceSha256": "ee9f7ccf8cacfc51000dab2d5125308676be10597383d943bbd13d46d75fb1e7",
+    "width": 96,
+    "height": 96,
+    "bytes": 9196,
+    "alpha0": 6619,
+    "alpha255": 2361,
+    "alphaPartial": 236
+  },
+  "relics/24_rotate.png": {
+    "source": "relics/24_rotate.svg",
+    "sourceSha256": "f21c2dd978c02d2db81d0282cba5d5c80913a88cb1ad4b0bdf369f5b87a0bfb1",
+    "width": 96,
+    "height": 96,
+    "bytes": 13232,
+    "alpha0": 5021,
+    "alpha255": 3821,
+    "alphaPartial": 374
+  },
+  "fixed-corner.png": {
+    "source": "fixed-corner.svg",
+    "sourceSha256": "392ffef35d4936f89f9f086817fe9e65d7a9d85de731ba20bcd711739f67fe95",
+    "width": 128,
+    "height": 128,
+    "bytes": 27314,
+    "alpha0": 0,
+    "alpha255": 16384,
+    "alphaPartial": 0
+  },
+  "fixed-straight.png": {
+    "source": "fixed-straight.svg",
+    "sourceSha256": "62fef68e8d438fad00da6c76fc1d3e0aad213ee5d378b1c4b39aa0bea3e4dbe7",
+    "width": 128,
+    "height": 128,
+    "bytes": 26228,
+    "alpha0": 0,
+    "alpha255": 16384,
+    "alphaPartial": 0
+  },
+  "fixed-t-junction.png": {
+    "source": "fixed-t-junction.svg",
+    "sourceSha256": "cc02020925fbaa1cba2976459588bfbd13664144b226f0641dae5e1f9e3267b3",
+    "width": 128,
+    "height": 128,
+    "bytes": 25084,
+    "alpha0": 0,
+    "alpha255": 16384,
+    "alphaPartial": 0
+  },
+  "movable-corner.png": {
+    "source": "movable-corner.svg",
+    "sourceSha256": "2d73b6699e0cdeae0e92a059a9d091eac9bca29cbfd4cce6a6351e7aee79f295",
+    "width": 128,
+    "height": 128,
+    "bytes": 26965,
+    "alpha0": 0,
+    "alpha255": 16384,
+    "alphaPartial": 0
+  },
+  "movable-straight.png": {
+    "source": "movable-straight.svg",
+    "sourceSha256": "92804c7d77eb48135911d32583eea287efe1303607e2ef80561c13105439da5e",
+    "width": 128,
+    "height": 128,
+    "bytes": 25787,
+    "alpha0": 0,
+    "alpha255": 16384,
+    "alphaPartial": 0
+  },
+  "movable-t-junction.png": {
+    "source": "movable-t-junction.svg",
+    "sourceSha256": "2898635ad51c31163a953c9552e89f20f052c5b83ef3f13eeccde56cc93a1bc7",
+    "width": 128,
+    "height": 128,
+    "bytes": 24693,
+    "alpha0": 0,
+    "alpha255": 16384,
+    "alphaPartial": 0
+  },
+  "mark.png": {
+    "source": "mark.svg",
+    "sourceSha256": "eec149070cfb525f34f05d0c9514ec3b6933d36cb4ec92251c40f8ecb3bb1cd4",
+    "width": 128,
+    "height": 128,
+    "bytes": 20578,
+    "alpha0": 1160,
+    "alpha255": 14756,
+    "alphaPartial": 468
+  },
+  "dungeon-background.png": {
+    "source": "dungeon-background.svg",
+    "sourceSha256": "1e9459dbfbebe7722a485b2999169c6460df3da79da2a3be79a0f84234b026dc",
+    "width": 780,
+    "height": 1560,
+    "bytes": 989099,
+    "alpha0": 0,
+    "alpha255": 1216800,
+    "alphaPartial": 0
+  }
+}

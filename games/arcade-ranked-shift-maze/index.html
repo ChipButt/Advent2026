@@ -6,7 +6,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#071326">
-<title>Shift in Maze · Elfington Arcade</title>
+<title>Shifting Maze · Elfington Arcade</title>
 
 
 
@@ -1985,32 +1985,36 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
 .elfMaze #targetZone #score{grid-column:2!important;grid-row:2!important;align-self:start!important;justify-self:start!important}
 @media(max-width:370px){.elfMaze #targetZone{grid-template-columns:42px minmax(0,1fr)!important;column-gap:4px!important;padding:2px!important}.elfMaze #targetZone .objectiveText span{font-size:9px!important}.elfMaze #targetZone .objectiveText strong{font-size:11px!important}}
 
+/* The action slot stays fixed. Rotation is only meaningful before a shift;
+   once movement is available, expose the end-turn control in that same slot. */
+.elfMaze .rotateZone:has(#stayBtn:not(.hidden)) #rotateRight{display:none!important}
+.elfMaze .rotateZone #stayBtn:not(.hidden){display:block!important;min-height:48px!important;line-height:1.12!important}
 </style>
-<link rel="stylesheet" href="shared/arcade-season-table.css?v=1"></head>
+<link rel="stylesheet" href="shared/arcade-season-table.css?v=1"><link rel="stylesheet" href="arcade-ranked-shift-maze/dungeon-ui.css?v=1"></head>
 <body class="elfMaze playing"><main class="app">  <section id="gameView" class="view playScreen">
     <img class="mazeHudFrame mazeHudFrameTop" src="shift-in-maze/assets/ui/01_maze_shift_top_hud_frame.png" onerror="this.hidden=true" alt="" aria-hidden="true">
     <img class="mazeHudFrame mazeHudFrameBottom" src="shift-in-maze/assets/ui/02_maze_shift_bottom_hud_frame.png" onerror="this.hidden=true" alt="" aria-hidden="true">
     <header class="gameHud">
       <div class="turnHud">
         <span class="turnDot" id="turnDot"></span>
-        <div class="turnText"><span id="turnLabel">Turn</span><strong id="turnName">—</strong></div>
+        <div class="turnText"><span id="turnLabel" class="maze-sr">Turn</span><strong id="turnName">Shift</strong></div>
       </div>
       <div class="turnTimer" id="turnTimer" aria-live="polite">
-        <span id="timerDifficulty">Turns used</span><strong id="timerValue">0 / 40</strong>
+        <span id="timerDifficulty" class="maze-sr">Turns used</span><strong id="timerValue" class="maze-sr">0 / 40</strong><div class="maze-turn-header"><strong id="turnsRemaining">40</strong><span>Turns left</span></div><div class="maze-turn-meter" id="mazeTurnMeter" aria-hidden="true"></div>
       </div>
       <button class="iconBtn menuBtn" id="menuBtn" type="button" aria-label="How to play">?</button>
     </header>
 
-    <div id="elfRivals" class="elfRivals" aria-label="Ranked instructions"><span id="rankedHint">Preparing your maze…</span></div>
+    <div id="elfRivals" class="elfRivals maze-sr" aria-live="polite" aria-label="Game status"><span id="rankedHint">Preparing your maze…</span></div>
     <section class="boardStage">
       <div class="boardFrame" id="boardFrame"><div class="boardGrid" id="boardGrid"></div></div>
     </section>
 
     <footer class="thumbDock">
       <section class="targetZone" id="targetZone" aria-label="Treasure">
-        <div class="objectiveText"><span id="objectiveLabel">Treasure</span><strong id="objectiveName">Hidden</strong></div>
-        <div class="objectiveScore" id="score">0 / 3</div>
-        <div class="targetToken" id="objectiveIcon"></div>
+        <div class="objectiveText"><span id="objectiveLabel" class="maze-sr">Treasure</span><strong id="objectiveName">Hidden</strong></div>
+        <div class="objectiveScore maze-sr" id="score">0 / 3</div>
+        <div class="targetToken maze-sr" id="objectiveIcon"></div><div id="treasureSlots" class="maze-treasure-slots" aria-label="Treasure progress"></div>
         <button class="targetPrivacyShield" id="targetPrivacyShield" class="hidden" type="button" aria-label="Reveal your treasure">
           <span>Treasure hidden</span><strong>Tap to reveal</strong>
         </button>
@@ -2020,38 +2024,75 @@ body:not(.playing) .app{width:min(100%,760px);padding:0 14px 38px}
         <div class="spareTile" id="spareTile" aria-label="Spare maze tile"></div>
       </section>
       <section class="rotateZone">
-        <button class="rotateBtn rotateRight" id="rotateRight" type="button" aria-label="Rotate spare tile"><img src="shift-in-maze/assets/relics/24_rotate.png" alt=""></button>
+        <button class="rotateBtn rotateRight" id="rotateRight" type="button" aria-label="Rotate spare tile"><img src="arcade-ranked-shift-maze/art/cache/relics/24_rotate.png" alt=""></button>
         <button class="stayBtn hidden" id="stayBtn" type="button">Stay · End Turn</button>
         <div class="waitDock hidden" id="waitDock">Waiting</div>
       </section>
     </footer>
     <div class="multiWaitOverlay hidden" id="multiWaitOverlay" aria-live="polite">
       <div class="multiWaitCard">
-        <img id="multiWaitPawn" src="shift-in-maze/assets/01_player_token_red.png" alt="">
+        <img id="multiWaitPawn" src="arcade-ranked-shift-maze/art/explorers/mara-flint-front.svg" alt="">
         <div><span>Waiting for</span><strong id="multiWaitName">Player</strong><small>They are taking their turn</small></div>
       </div>
     </div>
   </section>
-</main><div class="overlay hidden" id="rules"><div class="sheet" role="dialog" aria-modal="true"><div class="sheetHead"><h3>How to play</h3><button class="iconBtn" id="rulesClose" aria-label="Close rules">×</button></div><div class="ruleSteps"><div class="ruleStep"><b>1</b><span>Collect the three treasures in the order shown, then return home.</span></div><div class="ruleStep"><b>2</b><span>Rotate the spare tile, then push an arrow. Bolted tiles stay fixed and you cannot reverse the previous shift.</span></div><div class="ruleStep"><b>3</b><span>Move along an open maze route, or stay. Finish in as few turns as possible.</span></div></div></div></div><style>.elfMaze #elfRivals{display:flex!important;align-items:center;justify-content:center;text-align:center}.elfMaze #rankedHint{font-size:12px;line-height:1.25;color:#fff8df}.elfMaze .turnTimer strong{font-size:clamp(16px,4.2vw,24px)}.elfMaze #targetPrivacyShield{display:none!important}</style>
+</main><section id="explorerSelect" hidden aria-labelledby="explorerTitle"><h2 class="explorer-heading" id="explorerTitle">Choose your explorer</h2><div class="explorer-deck" id="explorerDeck" role="group" aria-label="Explorers"></div><button class="explorer-enter" id="explorerStart" type="button" disabled>Enter the maze</button></section><div class="overlay hidden" id="rules"><div class="sheet" role="dialog" aria-modal="true"><div class="sheetHead"><h3>How to play</h3><button class="iconBtn" id="rulesClose" aria-label="Close rules">×</button></div><div class="ruleSteps"><div class="ruleStep"><b>1</b><span>Collect the treasures shown, one at a time, then return to the entrance.</span></div><div class="ruleStep"><b>2</b><span>Rotate your tile, then tap a shift arrow. Bolted tiles stay fixed and you cannot reverse the previous shift.</span></div><div class="ruleStep"><b>3</b><span>Move along an open maze route, or stay. Finish in as few turns as possible.</span></div></div></div></div><style>.elfMaze #elfRivals{display:flex!important;align-items:center;justify-content:center;text-align:center}.elfMaze #rankedHint{font-size:12px;line-height:1.25;color:#fff8df}.elfMaze .turnTimer strong{font-size:clamp(16px,4.2vw,24px)}.elfMaze #targetPrivacyShield{display:none!important}</style>
 <script src="shared/arcade-table-checkpoint.js?v=1"></script><script>
-(()=>{'use strict';const $=id=>document.getElementById(id),ASSET_ROOT='shift-in-maze/assets/relics/',PLAYER_ASSETS=['shift-in-maze/assets/01_player_token_red.png'],HOME_ASSET=ASSET_ROOT+'22_home.png',SHIFT_ASSET=ASSET_ROOT+'23_shift_arrow.png',localPlayerId='ranked-elf';
-const TILE_ASSETS={I:{movable:'shift-in-maze/assets/tiles/movable_straight.png',fixed:'shift-in-maze/assets/tiles/immovable_straight.png'},L:{movable:'shift-in-maze/assets/tiles/movable_corner.png',fixed:'shift-in-maze/assets/tiles/immovable_corner.png'},T:{movable:'shift-in-maze/assets/tiles/movable_t_junction.png',fixed:'shift-in-maze/assets/tiles/immovable_t_junction.png'}};
+(()=>{'use strict';const $=id=>document.getElementById(id),ASSET_ROOT='arcade-ranked-shift-maze/art/cache/relics/',EXPLORERS=[{id:"mara-flint",name:"Mara Flint",role:"Mapmaker"},{id:"elias-vale",name:"Elias Vale",role:"Relic hunter"},{id:"nia-ash",name:"Nia Ash",role:"Cave surveyor"},{id:"rowan-pike",name:"Rowan Pike",role:"Expedition guide"}],PLAYER_ASSETS=EXPLORERS.map(e=>"arcade-ranked-shift-maze/art/explorers/"+e.id+"-front.svg"),HOME_ASSET=ASSET_ROOT+'22_home.png',SHIFT_ASSET=ASSET_ROOT+'23_shift_arrow.png',localPlayerId='ranked-elf';
+const TILE_ASSETS={I:{movable:'arcade-ranked-shift-maze/art/cache/movable-straight.png',fixed:'arcade-ranked-shift-maze/art/cache/fixed-straight.png'},L:{movable:'arcade-ranked-shift-maze/art/cache/movable-corner.png',fixed:'arcade-ranked-shift-maze/art/cache/fixed-corner.png'},T:{movable:'arcade-ranked-shift-maze/art/cache/movable-t-junction.png',fixed:'arcade-ranked-shift-maze/art/cache/fixed-t-junction.png'}};
 const names=['compass','lantern','anchor','feather','gem','book','hourglass','bell','shield','goblet','key','crown','mask','crystal','telescope','scroll','ring','star','moon','sun'];const relics=Object.fromEntries(names.map((id,i)=>[id,{name:id[0].toUpperCase()+id.slice(1),asset:ASSET_ROOT+String(i+1).padStart(2,'0')+'_'+id+'.png'}]));
-let state=null,trace=[],phase='shift',pendingTurn=null,lastShift=null,targetIndex=0,animating=false,won=false,initialized=false,pendingMove=null,checkpointBlocked=false;
+let selectedExplorer=null,chosenExplorer='mara-flint',facing='front';let state=null,trace=[],phase='shift',pendingTurn=null,lastShift=null,targetIndex=0,animating=false,won=false,initialized=false,pendingMove=null,checkpointBlocked=false;
 const dirs=[[-1,0],[0,1],[1,0],[0,-1]];
+const FACING=['front','back','left','right'];
+const reducedMotion=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
+const explorerAsset=(direction=facing,walk=false,id=selectedExplorer||'mara-flint')=>!walk&&reducedMotion()?'arcade-ranked-shift-maze/art/explorers/'+id+'-'+direction+'-board.svg':'arcade-ranked-shift-maze/art/cache/explorers/'+id+'-'+direction+'-board'+(walk?'-walk':'')+'.png';
+const selectionAsset=id=>reducedMotion()?'arcade-ranked-shift-maze/art/explorers/'+id+'-front.svg':'arcade-ranked-shift-maze/art/cache/explorers/'+id+'-front-selection.png';
+const directionBetween=(from,to)=>to.r<from.r?'back':to.r>from.r?'front':to.c<from.c?'left':'right';
+const decodedAssets=new Map();
+function predecode(src){if(!decodedAssets.has(src)){const i=new Image();i.src=src;decodedAssets.set(src,i.decode().catch(()=>{}));}return decodedAssets.get(src)}
+function preloadExplorer(id){return Promise.all(FACING.flatMap(d=>[predecode(explorerAsset(d,false,id)),predecode(explorerAsset(d,true,id))]));}
+function preloadBoard(){return Promise.all([...Object.values(TILE_ASSETS).flatMap(t=>Object.values(t)),...Object.values(relics).map(r=>r.asset),HOME_ASSET,SHIFT_ASSET,'arcade-ranked-shift-maze/art/cache/relics/24_rotate.png'].map(predecode));}
+const boardReady=preloadBoard();
+
+function characterSelect(){
+ for(const e of EXPLORERS)void predecode(selectionAsset(e.id));
+ const deck=$('explorerDeck'),panel=$('explorerSelect');if(!deck.children.length)for(const e of EXPLORERS){
+  const b=document.createElement('button');b.type='button';b.className='explorer-card';b.dataset.explorer=e.id;b.setAttribute('aria-pressed','false');b.innerHTML='<img src="'+selectionAsset(e.id)+'" alt=""><strong>'+e.name+'</strong><small>'+e.role+'</small>';
+  b.onclick=()=>{chosenExplorer=e.id;void preloadExplorer(e.id);for(const card of deck.children)card.setAttribute('aria-pressed',String(card.dataset.explorer===chosenExplorer));$('explorerStart').disabled=false};deck.append(b);
+ }
+ for(const card of deck.children)card.setAttribute('aria-pressed',String(card.dataset.explorer===chosenExplorer));
+ void preloadExplorer(chosenExplorer);$('explorerStart').disabled=false;panel.hidden=false;$('gameView').inert=true;
+}
+async function enterExplorer(){
+ if(!initialized||selectedExplorer||!EXPLORERS.some(e=>e.id===chosenExplorer))return;
+ $('explorerStart').disabled=true;const chosen=chosenExplorer;await Promise.all([boardReady,preloadExplorer(chosen)]);
+ if(selectedExplorer||!initialized)return;selectedExplorer=chosen;facing='front';animating=true;$('explorerSelect').hidden=true;$('gameView').inert=false;render();await new Promise(requestAnimationFrame);void $('boardGrid').offsetWidth;await new Promise(requestAnimationFrame);animating=false;mazeClock.elapsed();render();mazeCheckpoint.record(true);
+}
+$('explorerStart').onclick=enterExplorer;
 function openings(t){return t.type==='I'?(t.rot%2===0?[0,2]:[1,3]):t.type==='L'?[[0,1],[1,2],[2,3],[3,0]][t.rot%4]:[[0,1,3],[0,1,2],[1,2,3],[0,2,3]][t.rot%4]}
 function opposite(s){return{left:'right',right:'left',top:'bottom',bottom:'top'}[s]}
 function blocked(side,index){return lastShift&&lastShift.index===index&&opposite(lastShift.side)===side}
 function target(){return state?.targets[targetIndex]||null}
 function tileMarkup(t,includePawn,r,c){let a=TILE_ASSETS[t.type][t.fixed?'fixed':'movable'],html='<img class="tileRaster" src="'+a+'" alt="" style="--tile-rot:'+t.rot+'">';
  if(t.relic&&relics[t.relic])html+=(target()===t.relic?'<span class="targetRelicGlow" aria-hidden="true"></span>':'')+'<img class="relicArt'+(target()===t.relic?' targetRelic':'')+'" src="'+relics[t.relic].asset+'" alt="" title="'+relics[t.relic].name+'">';
- if(includePawn){if(!target()&&state.home.r===r&&state.home.c===c)html+='<img class="homeGoal" src="'+HOME_ASSET+'" alt="" title="Home">';if(state.position.r===r&&state.position.c===c)html+='<span class="pawns"><span class="pawnWrap count1 slot0 ownPawn" data-player="ranked-elf"><img class="pawnArt" src="'+PLAYER_ASSETS[0]+'" alt=""></span></span>'}
+ if(includePawn){if(!target()&&state.home.r===r&&state.home.c===c)html+='<img class="homeGoal" src="'+HOME_ASSET+'" alt="" title="Home">';if(state.position.r===r&&state.position.c===c)html+='<span class="pawns"><span class="pawnWrap count1 slot0 ownPawn" data-player="ranked-elf"><img class="pawnArt" src="'+explorerAsset()+'" alt=""></span></span>'}
  return html;}
 function map(){let p=state.position,queue=[p.r*7+p.c],seen=new Map([[queue[0],null]]);for(let i=0;i<queue.length;i++){let k=queue[i],r=Math.floor(k/7),c=k%7;for(const d of openings(state.board[r][c])){let nr=r+dirs[d][0],nc=c+dirs[d][1],j=nr*7+nc;if(nr<0||nr>6||nc<0||nc>6||seen.has(j)||!openings(state.board[nr][nc]).includes((d+2)%4))continue;seen.set(j,k);queue.push(j)}}return seen}
 function addArrow(g,side,index,row,col){const b=document.createElement('button');b.type='button';b.className='insertBtn side-'+side+(blocked(side,index)?' blocked':'');b.disabled=!state||phase!=='shift'||animating||won||blocked(side,index);b.innerHTML='<img src="'+SHIFT_ASSET+'" alt="">';b.dataset.side=side;b.dataset.index=String(index);b.style.gridRow=String(row+1);b.style.gridColumn=String(col+1);b.setAttribute('aria-label','Push '+side+' '+(index+1));b.onclick=()=>requestShift(side,index);g.append(b)}
-function render(){if(!state)return;const g=$('boardGrid');g.replaceChildren();for(const i of [1,3,5]){addArrow(g,'top',i,0,i+1);addArrow(g,'bottom',i,8,i+1);addArrow(g,'left',i,i+1,0);addArrow(g,'right',i,i+1,8)}
- const reachable=phase==='move'&&!animating?map():new Map();for(let r=0;r<7;r++)for(let c=0;c<7;c++){const t=state.board[r][c],b=document.createElement('button');const here=state.position.r===r&&state.position.c===c,ok=reachable.has(r*7+c);b.type='button';b.className='cell'+(t.fixed?' fixed':'')+(ok?' reachable':'')+(here?' currentCell ownCell':'');b.disabled=phase!=='move'||animating||won||!ok;b.style.gridRow=String(r+2);b.style.gridColumn=String(c+2);b.dataset.r=String(r);b.dataset.c=String(c);b.setAttribute('aria-label','Maze tile row '+(r+1)+' column '+(c+1)+(t.relic?' '+relics[t.relic].name:''));b.innerHTML=tileMarkup(t,true,r,c);b.onclick=()=>requestMove(r,c);g.append(b)}
- $('spareTile').innerHTML=tileMarkup(state.spare,false,-1,-1);$('rotateRight').disabled=phase!=='shift'||animating||won;$('stayBtn').classList.toggle('hidden',phase!=='move');$('stayBtn').disabled=animating||won;$('targetPrivacyShield').classList.add('hidden');$('turnLabel').textContent='Turn';$('turnName').textContent=phase==='shift'?'Shift maze':phase==='move'?'Move elf':'Complete';$('timerValue').textContent=trace.length+' / 40';$('score').textContent=targetIndex+' / 3';$('objectiveLabel').textContent=target()?'Treasure':'Home';$('objectiveName').textContent=target()?relics[target()].name:'Return Home';$('objectiveIcon').innerHTML='<img class="objectiveArt'+(target()?'':' homeArt')+'" src="'+(target()?relics[target()].asset:HOME_ASSET)+'" alt="">';$('rankedHint').textContent=won?'Maze complete. Checking your result…':trace.length>=40?'Turn limit reached. Return to the Arcade.':phase==='shift'?'Rotate the spare tile, then push an arrow.':'Tap a connected tile, or Stay to end the turn.';}
+function renderAdventureHud(){
+ const left=Math.max(0,40-trace.length);$('turnsRemaining').textContent=String(left);
+ const meter=$('mazeTurnMeter');const meterArt=Array.from({length:10},(_,i)=>'<i class="'+(left-i*4>=4?'full':left-i*4>0?'part':'empty')+'" style="--fill:'+Math.max(0,Math.min(100,(left-i*4)*25))+'%"></i>').join('');if(meter.dataset.art!==meterArt){meter.innerHTML=meterArt;meter.dataset.art=meterArt;}
+ $('turnTimer').setAttribute('aria-label',left+' turns remaining');
+ const slots=$('treasureSlots');
+ const slotArt=state.targets.map((id,i)=>{const collected=i<targetIndex,current=i===targetIndex,known=collected||current;
+ return '<span class="maze-treasure-slot '+(collected?'collected':current?'next':'unseen')+'" role="img" aria-label="'+(collected?relics[id].name+' collected':current?'Next treasure: '+relics[id].name:'Treasure not yet revealed')+'">'+(known?'<img src="'+relics[id].asset+'" alt="">':'<i></i>')+(collected?'<b aria-hidden="true">✓</b>':'')+'</span>'}).join('');if(slots.dataset.art!==slotArt){slots.innerHTML=slotArt;slots.dataset.art=slotArt;}
+ slots.setAttribute('aria-label',targetIndex+' of 3 treasures collected');
+ $('objectiveName').textContent=target()?relics[target()].name:'Return home';
+ }
+function render(){if(!state)return;const g=$('boardGrid');if(!g.querySelector('.insertBtn'))for(const i of [1,3,5]){addArrow(g,'top',i,0,i+1);addArrow(g,'bottom',i,8,i+1);addArrow(g,'left',i,i+1,0);addArrow(g,'right',i,i+1,8)}
+ for(const b of g.querySelectorAll('.insertBtn')){const blockedNow=blocked(b.dataset.side,Number(b.dataset.index));b.classList.toggle('blocked',!!blockedNow);b.disabled=phase!=='shift'||animating||won||!!blockedNow;}
+ const reachable=phase==='move'&&!animating?map():new Map();for(let r=0;r<7;r++)for(let c=0;c<7;c++){const t=state.board[r][c],b=cellAt(r,c)||document.createElement('button'),fresh=!b.isConnected;const here=state.position.r===r&&state.position.c===c,ok=reachable.has(r*7+c);if(fresh){b.type='button';b.style.gridRow=String(r+2);b.style.gridColumn=String(c+2);b.dataset.r=String(r);b.dataset.c=String(c);}const cls='cell'+(t.fixed?' fixed':'')+(ok?' reachable':'')+(here?' currentCell ownCell':'');if(b.className!==cls)b.className=cls;const disabled=phase!=='move'||animating||won||!ok;if(b.disabled!==disabled)b.disabled=disabled;b.setAttribute('aria-label','Maze tile row '+(r+1)+' column '+(c+1)+(t.relic?' '+relics[t.relic].name:''));const art=tileMarkup(t,true,r,c);if(b.dataset.art!==art){b.innerHTML=art;b.dataset.art=art;}if(fresh){b.onclick=()=>requestMove(r,c);g.append(b)}}
+ const spareArt=tileMarkup(state.spare,false,-1,-1),spareNode=$('spareTile');if(spareNode.dataset.art!==spareArt){spareNode.innerHTML=spareArt;spareNode.dataset.art=spareArt;}$('rotateRight').disabled=phase!=='shift'||animating||won;$('stayBtn').classList.toggle('hidden',phase!=='move');$('stayBtn').disabled=animating||won;$('targetPrivacyShield').classList.add('hidden');$('turnLabel').textContent='Turn';$('turnName').textContent=phase==='shift'?'Shift':phase==='move'?'Move':'Complete';$('timerValue').textContent=trace.length+' / 40';$('score').textContent=targetIndex+' / 3';$('objectiveLabel').textContent=target()?'Treasure':'Home';$('objectiveName').textContent=target()?relics[target()].name:'Return Home';const objectiveArt='<img class="objectiveArt'+(target()?'':' homeArt')+'" src="'+(target()?relics[target()].asset:HOME_ASSET)+'" alt="">';if($('objectiveIcon').dataset.art!==objectiveArt){$('objectiveIcon').innerHTML=objectiveArt;$('objectiveIcon').dataset.art=objectiveArt;}$('rankedHint').textContent=won?'Maze complete. Checking your result…':trace.length>=40?'Turn limit reached. Return to the Arcade.':phase==='shift'?'Rotate your tile, then tap a shift arrow.':'Tap a glowing tile to move, or Stay.';renderAdventureHud();}
 function mutate(side,index){const b=state.board,p=state.position;let e;if(side==='left'){e=b[index].pop();b[index].unshift(state.spare);if(p.r===index)p.c=(p.c+1)%7}
  else if(side==='right'){e=b[index].shift();b[index].push(state.spare);if(p.r===index)p.c=(p.c+6)%7}
  else if(side==='top'){e=b[6][index];for(let i=6;i>0;i--)b[i][index]=b[i-1][index];b[0][index]=state.spare;if(p.c===index)p.r=(p.r+1)%7}
@@ -2060,112 +2101,78 @@ function mutate(side,index){const b=state.board,p=state.position;let e;if(side==
 function cellAt(r,c){return document.querySelector('.cell[data-r="'+r+'"][data-c="'+c+'"]')}
 function insertAt(side,index){return document.querySelector('.insertBtn.side-'+side+'[data-index="'+index+'"]')}
 function cellForPoint(p){return cellAt(p.r,p.c)}function wait(ms){return new Promise(r=>setTimeout(r,ms))}
-function setGhostBox(el,rect,frameRect){el.style.left=(rect.left-frameRect.left)+'px';el.style.top=(rect.top-frameRect.top)+'px';el.style.width=rect.width+'px';el.style.height=rect.height+'px'}
+/* All eight tiles share one planar translation. The first incoming tile begins
+   exactly one grid pitch behind the row; outgoing is pushed one equal pitch.
+   Absolute positioning uses the frame's inner padding origin (not its border).
+   The authoritative board is committed underneath the overlay before cleanup. */
+const MAZE_MOTION={slideMs:700,walkCellMs:350,walkCycleMs:840};
 async function animateShiftVisual(side,index,visualSpare){
-    var frame=$('boardFrame'),grid=$('boardGrid');if(!frame||!grid||!visualSpare)return;
-    var frameRect=frame.getBoundingClientRect(),cells=[],i,r,c;
-    if(side==='left'||side==='right'){
-      r=index;for(i=0;i<7;i++){var hc=cellAt(r,i);if(hc)cells.push(hc)}
-    }else{
-      c=index;for(i=0;i<7;i++){var vc=cellAt(i,c);if(vc)cells.push(vc)}
-    }
-    if(cells.length!==7)return;
-    var insert=insertAt(side,index),exit=insertAt(opposite(side),index);if(!insert||!exit)return;
-    var originals=[],ghosts=[],rects=cells.map(function(el){return el.getBoundingClientRect()});
-    cells.forEach(function(el,idx){
-      var ghost=el.cloneNode(true);ghost.classList.add('shiftGhost');ghost.classList.remove('reachable','currentCell');
-      ghost.removeAttribute('data-r');ghost.removeAttribute('data-c');ghost.disabled=true;
-      setGhostBox(ghost,rects[idx],frameRect);frame.appendChild(ghost);
-      originals.push(el);ghosts.push(ghost);el.style.visibility='hidden';
-    });
-    var sample=rects[0],ir=insert.getBoundingClientRect(),er=exit.getBoundingClientRect();
-    var spare=document.createElement('div');spare.className='shiftGhost shiftSpareGhost';
-    spare.innerHTML=tileMarkup(visualSpare,false,-1,-1);
-    spare.style.left=(ir.left-frameRect.left+ir.width/2-sample.width/2)+'px';
-    spare.style.top=(ir.top-frameRect.top+ir.height/2-sample.height/2)+'px';
-    spare.style.width=sample.width+'px';spare.style.height=sample.height+'px';
-    frame.appendChild(spare);
-    var dockSpare=$('spareTile');if(dockSpare)dockSpare.style.opacity='0';
-    frame.classList.add('shifting');
-    await wait(190);
-    var reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    var duration=reduced?220:700,easing='cubic-bezier(.22,.72,.22,1)';
-    function center(rect){return{x:rect.left-frameRect.left+rect.width/2,y:rect.top-frameRect.top+rect.height/2}}
-    var insertCenter=center(ir),exitCenter,targets=[],ejectedIndex=0;
-    if(side==='left')exitCenter={x:rects[6].right-frameRect.left+sample.width/2+3,y:center(rects[6]).y};
-    else if(side==='right')exitCenter={x:rects[0].left-frameRect.left-sample.width/2-3,y:center(rects[0]).y};
-    else if(side==='top')exitCenter={x:center(rects[6]).x,y:rects[6].bottom-frameRect.top+sample.height/2+3};
-    else exitCenter={x:center(rects[0]).x,y:rects[0].top-frameRect.top-sample.height/2-3};
-    for(i=0;i<7;i++){
-      if(side==='left')targets[i]=i<6?center(rects[i+1]):exitCenter;
-      else if(side==='right')targets[i]=i>0?center(rects[i-1]):exitCenter;
-      else if(side==='top')targets[i]=i<6?center(rects[i+1]):exitCenter;
-      else targets[i]=i>0?center(rects[i-1]):exitCenter;
-    }
-    ejectedIndex=(side==='left'||side==='top')?6:0;
-    var animations=ghosts.map(function(g,idx){
-      var start=center(rects[idx]),target=targets[idx];
-      return g.animate([{transform:'translate(0,0)'},{transform:'translate('+(target.x-start.x)+'px,'+(target.y-start.y)+'px)'}],
-        {duration:duration,easing:easing,fill:'forwards'}).finished.catch(function(){});
-    });
-    var spareTarget=(side==='left'||side==='top')?center(rects[0]):center(rects[6]);
-    animations.push(spare.animate([{transform:'translate(0,0)'},{transform:'translate('+(spareTarget.x-insertCenter.x)+'px,'+(spareTarget.y-insertCenter.y)+'px)'}],
-      {duration:duration,easing:easing,fill:'forwards'}).finished.catch(function(){}));
-    await Promise.all(animations);
-    var ejected=ghosts[ejectedIndex];
-    if(ejected){
-      var blink=ejected.animate([
-        {opacity:1},{offset:.18,opacity:.08},{offset:.36,opacity:1},
-        {offset:.54,opacity:.08},{offset:.72,opacity:1},{opacity:0}
-      ],{duration:reduced?320:620,easing:'linear',fill:'forwards'});
-      try{await blink.finished}catch(e){}
-    }
-    ghosts.forEach(function(g){g.remove()});spare.remove();
-    originals.forEach(function(el){el.style.visibility=''});
-    if(dockSpare)dockSpare.style.opacity='';
-    frame.classList.remove('shifting');
-  }
+ const frame=$('boardFrame'),grid=$('boardGrid');if(!frame||!grid||!visualSpare)return null;
+ const horizontal=side==='left'||side==='right',positive=side==='left'||side==='top';
+ const cells=Array.from({length:7},(_,i)=>horizontal?cellAt(index,i):cellAt(i,index));
+ if(cells.some(el=>!el))return null;
+ const fr=frame.getBoundingClientRect(),rects=cells.map(el=>el.getBoundingClientRect());
+ const pitch=horizontal?rects[1].left-rects[0].left:rects[1].top-rects[0].top;
+ const dx=horizontal?(positive?pitch:-pitch):0,dy=horizontal?0:(positive?pitch:-pitch);
+ const originX=fr.left+frame.clientLeft,originY=fr.top+frame.clientTop;
+ const track=document.createElement('div');track.className='mazePlanarTrack';track.setAttribute('aria-hidden','true');
+ const create=(rect,html)=>{const node=document.createElement('div');node.className='cell mazePlanarTile';node.style.left=(rect.left-originX)+'px';node.style.top=(rect.top-originY)+'px';node.style.width=rect.width+'px';node.style.height=rect.height+'px';node.innerHTML=html;track.appendChild(node);return node};
+ for(let i=0;i<cells.length;i++)create(rects[i],cells[i].innerHTML);
+ const edge=positive?rects[0]:rects[6];
+ create({left:edge.left-dx,top:edge.top-dy,width:edge.width,height:edge.height},tileMarkup(visualSpare,false,-1,-1));
+ // All track tiles are identical in elevation, dimensions and stride.
+ frame.appendChild(track);for(const cell of cells)cell.style.visibility='hidden';
+ const dock=$('spareTile');if(dock)dock.style.opacity='0';
+ frame.classList.add('shifting');
+ let animation;
+ const cleanup=()=>{if(animation)animation.cancel();track.remove();for(const cell of cells)cell.style.visibility='';if(dock)dock.style.opacity='';frame.classList.remove('shifting')};
+ try{
+  await new Promise(requestAnimationFrame);
+  animation=track.animate([{transform:'translate3d(0,0,0)'},{transform:'translate3d('+dx+'px,'+dy+'px,0)'}],{duration:MAZE_MOTION.slideMs,easing:'cubic-bezier(.32,.02,.65,1)',fill:'forwards'});
+  await Promise.race([animation.finished.catch(()=>{}),wait(MAZE_MOTION.slideMs+150)]);
+  // Keep the exact final pose until render() has committed the new board below it.
+  track.style.transform='translate3d('+dx+'px,'+dy+'px,0)';
+  return cleanup;
+ }catch(e){cleanup();return null;}
+}
 
 async function animatePawnPath(path,p){
-    if(!path||path.length<2||window.matchMedia('(prefers-reduced-motion: reduce)').matches)return;
-    var frame=$('boardFrame'),frameRect=frame&&frame.getBoundingClientRect();if(!frame||!frameRect)return;
-    var source=document.querySelector('.pawnWrap[data-player="'+CSS.escape(String(p.id))+'"]');
-    if(source)source.style.opacity='0';
-    var ghost=document.createElement('img');ghost.className='movingPawn'+(p.id===localPlayerId&&!p.isAI?' ownMovingPawn':'');ghost.src=p.asset||PLAYER_ASSETS[state.current%PLAYER_ASSETS.length];ghost.alt='';frame.appendChild(ghost);
-    try{
-      var first=cellForPoint(path[0]);if(!first)return;
-      var firstRect=first.getBoundingClientRect(),w=Math.max(22,firstRect.width*.62),h=Math.max(26,firstRect.height*.70);
-      ghost.style.width=w+'px';ghost.style.height=h+'px';
-      ghost.style.left=(firstRect.left-frameRect.left+firstRect.width/2)+'px';
-      ghost.style.top=(firstRect.top-frameRect.top+firstRect.height/2)+'px';
-      for(var i=1;i<path.length;i++){
-        var cell=cellForPoint(path[i]);if(!cell)break;
-        var rect=cell.getBoundingClientRect(),left=(rect.left-frameRect.left+rect.width/2),top=(rect.top-frameRect.top+rect.height/2);
-        var anim=ghost.animate([
-          {left:ghost.style.left,top:ghost.style.top,transform:'translate(-50%,-70%) scale(1)'},
-          {offset:.52,left:left+'px',top:top+'px',transform:'translate(-50%,-70%) scale(1.08)'},
-          {left:left+'px',top:top+'px',transform:'translate(-50%,-70%) scale(1)'}
-        ],{duration:240,easing:'ease-in-out',fill:'forwards'});
-        try{await anim.finished}catch(e){}
-        ghost.style.left=left+'px';ghost.style.top=top+'px';
-      }
-    }finally{
-      ghost.remove();if(source)source.style.opacity='';
-    }
-  }
+ if(!path||path.length<2||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+ const frame=$('boardFrame'),frameRect=frame.getBoundingClientRect();
+ const rects=path.map(point=>cellForPoint(point)?.getBoundingClientRect());if(rects.some(r=>!r))return;
+ const source=document.querySelector('.pawnWrap[data-player="'+CSS.escape(String(p.id))+'"]');if(source)source.style.opacity='0';
+ const ghost=document.createElement('div');ghost.className='movingPawn ownMovingPawn mazeMotionPawn';
+ const sprite=document.createElement('div');sprite.className='mazeWalkingSprite';const strip=document.createElement('img');strip.alt='';strip.className='mazeWalkingStrip';sprite.appendChild(strip);ghost.appendChild(sprite);
+ const first=rects[0],h=first.height*1.08,w=h*46/66;
+ ghost.style.width=w+'px';ghost.style.height=h+'px';ghost.style.left='0';ghost.style.top='0';
+ const point=r=>({x:r.left-frameRect.left+r.width/2,y:r.top-frameRect.top+r.height/2});
+ const transform=pt=>'translate3d('+pt.x+'px,'+pt.y+'px,0) translate(-50%,-70%)';
+ let prev=point(first),prevDirection=null;
+ ghost.style.transform=transform(prev);frame.appendChild(ghost);
+ try{
+ for(let i=1;i<rects.length;i++){
+  const direction=directionBetween(path[i-1],path[i]);if(direction!==prevDirection){strip.src=explorerAsset(direction,true);prevDirection=direction;}
+  const next=point(rects[i]);const animation=ghost.animate([{transform:transform(prev)},{transform:transform(next)}],{duration:MAZE_MOTION.walkCellMs,easing:'linear',fill:'forwards'});
+  await Promise.race([animation.finished.catch(()=>{}),wait(MAZE_MOTION.walkCellMs+150)]);ghost.style.transform=transform(next);animation.cancel();prev=next;
+ }
+ }finally{ghost.remove();if(source)source.style.opacity='';}
+}
+
   
-async function requestShift(side,index){if(!state||phase!=='shift'||animating||won||blocked(side,index)||trace.length>=40)return;animating=true;pendingTurn={rot:state.spare.rot,side,index};mazeCheckpoint.record();if(!matchMedia('(prefers-reduced-motion: reduce)').matches)try{await animateShiftVisual(side,index,state.spare)}catch{}mutate(side,index);animating=false;render();mazeCheckpoint.record();}
-async function requestMove(r,c){if(!state||phase!=='move'||animating||won||!pendingTurn)return;const reach=map(),k=r*7+c;if(!reach.has(k))return;animating=true;pendingMove={r,c};mazeCheckpoint.record();let path=[],q=k;while(q!==null){path.push({r:Math.floor(q/7),c:q%7});q=reach.get(q)}path.reverse();try{await animatePawnPath(path,{id:localPlayerId,asset:PLAYER_ASSETS[0],isAI:false})}catch{}state.position={r,c};trace.push({...pendingTurn,row:r,col:c});pendingTurn=null;pendingMove=null;if(target()&&state.board[r][c].relic===target())targetIndex++;if(targetIndex===3&&r===state.home.r&&c===state.home.c){won=true;phase='done';animating=false;render();mazeCheckpoint.record();window.parent.postMessage({type:'elf-arcade-finish',trace:trace.slice()},'*');return}phase=trace.length>=40?'done':'shift';animating=false;render();mazeCheckpoint.record();}
-$('rotateRight').onclick=()=>{if(state&&phase==='shift'&&!animating&&!won&&trace.length<40){state.spare={...state.spare,rot:(state.spare.rot+1)%4};render();mazeCheckpoint.record()}};$('stayBtn').onclick=()=>{if(state)requestMove(state.position.r,state.position.c)};
+async function requestShift(side,index){if(!selectedExplorer||!state||phase!=='shift'||animating||won||blocked(side,index)||trace.length>=40)return;animating=true;pendingTurn={rot:state.spare.rot,side,index};mazeCheckpoint.record();let cleanup=null;if(!matchMedia('(prefers-reduced-motion: reduce)').matches)try{cleanup=await animateShiftVisual(side,index,state.spare)}catch{}mutate(side,index);animating=false;try{render();}finally{cleanup?.();}mazeCheckpoint.record();}
+async function requestMove(r,c){if(!selectedExplorer||!state||phase!=='move'||animating||won||!pendingTurn)return;const reach=map(),k=r*7+c;if(!reach.has(k))return;animating=true;pendingMove={r,c};mazeCheckpoint.record();let path=[],q=k;while(q!==null){path.push({r:Math.floor(q/7),c:q%7});q=reach.get(q)}path.reverse();try{await animatePawnPath(path,{id:localPlayerId,isAI:false})}catch{}if(path.length>1)facing=directionBetween(path[path.length-2],path[path.length-1]);state.position={r,c};trace.push({...pendingTurn,row:r,col:c});pendingTurn=null;pendingMove=null;if(target()&&state.board[r][c].relic===target())targetIndex++;if(targetIndex===3&&r===state.home.r&&c===state.home.c){won=true;phase='done';animating=false;render();mazeCheckpoint.record();window.parent.postMessage({type:'elf-arcade-finish',trace:trace.slice()},'*');return}phase=trace.length>=40?'done':'shift';animating=false;render();mazeCheckpoint.record();if(phase==='done')reportExhausted();}
+$('rotateRight').onclick=()=>{if(selectedExplorer&&state&&phase==='shift'&&!animating&&!won&&trace.length<40){state.spare={...state.spare,rot:(state.spare.rot+1)%4};render();mazeCheckpoint.record()}};$('stayBtn').onclick=()=>{if(state)requestMove(state.position.r,state.position.c)};
 $('menuBtn').onclick=()=>{mazeClock.freeze();$('rules').classList.remove('hidden');mazeCheckpoint.record()};$('rulesClose').onclick=()=>{$('rules').classList.add('hidden');mazeClock.elapsed();mazeCheckpoint.record()};
-const mazeClock=ElfArcadeTableCheckpoint.createClock(()=>initialized&&!won&&!checkpointBlocked&&phase!=='done'&&!document.querySelector('#rules:not(.hidden)'));
+const mazeClock=ElfArcadeTableCheckpoint.createClock(()=>initialized&&!!selectedExplorer&&!won&&!checkpointBlocked&&phase!=='done'&&!document.querySelector('#rules:not(.hidden)'));
+function reportExhausted(){if(!won&&phase==='done'&&trace.length===40){mazeCheckpoint.record(true);window.parent.postMessage({type:'elf-arcade-maze-exhausted',game:'shift-in-maze'},'*');}}
+setInterval(reportExhausted,3000);
 function validTurn(t,move){return t&&Number.isInteger(t.rot)&&t.rot>=0&&t.rot<=3&&['left','right','top','bottom'].includes(t.side)&&[1,3,5].includes(t.index)&&(!move||(Number.isInteger(t.row)&&t.row>=0&&t.row<7&&Number.isInteger(t.col)&&t.col>=0&&t.col<7))}
 const mazeCheckpoint=ElfArcadeTableCheckpoint.create('shift-in-maze',{
  elapsed:()=>mazeClock.elapsed(),
- capture:()=>({trace:[...trace,...(pendingMove?[{...pendingTurn,row:pendingMove.r,col:pendingMove.c}]:[])],pending:pendingMove?null:pendingTurn,spareRot:pendingTurn&&!pendingMove?null:state.spare.rot}),
+ capture:()=>({explorer:selectedExplorer,facing,trace:[...trace,...(pendingMove?[{...pendingTurn,row:pendingMove.r,col:pendingMove.c}]:[])],pending:pendingMove?null:pendingTurn,spareRot:pendingTurn&&!pendingMove?null:state.spare.rot}),
  restore(cp){
   if(!Array.isArray(cp.trace)||cp.trace.length>40||!cp.trace.every(t=>validTurn(t,true))||!(cp.pending===null||validTurn(cp.pending,false))||(cp.pending===null?(!Number.isInteger(cp.spareRot)||cp.spareRot<0||cp.spareRot>3):cp.spareRot!==null))return false;
-  const original=structuredClone(state);
+  const original=structuredClone(state);if(cp.explorer!=null&&!EXPLORERS.some(e=>e.id===cp.explorer))return false;selectedExplorer=cp.explorer||(cp.trace.length||cp.pending?'mara-flint':null);if(cp.facing!=null&&!FACING.includes(cp.facing))return false;facing=cp.facing||'front';if(selectedExplorer)preloadExplorer(selectedExplorer);
   function rollback(){state=original;trace=[];phase='shift';pendingTurn=null;lastShift=null;targetIndex=0;won=false;return false}
   for(const t of cp.trace){
    if(won||blocked(t.side,t.index))return rollback();
@@ -2181,7 +2188,7 @@ const mazeCheckpoint=ElfArcadeTableCheckpoint.create('shift-in-maze',{
   mazeClock.set(cp.elapsed_ms);return true;
  }
 });
-window.addEventListener('message',e=>{const m=e.data;if(initialized||e.source!==window.parent||m?.type!=='elf-arcade-init'||m.game!=='shift-in-maze')return;const c=m.challenge;if(!c||c.version!==1||c.max_turns!==40||!Array.isArray(c.board)||c.board.length!==7||!c.board.every(r=>Array.isArray(r)&&r.length===7)||!Array.isArray(c.targets)||c.targets.length!==3||!c.targets.every(x=>relics[x]))return;initialized=true;state=structuredClone(c);if(!mazeCheckpoint.initialize(m.checkpoint)){checkpointBlocked=true;phase='done';won=true;render();$('rankedHint').textContent='Saved board could not be verified.';return;}render();if(won)window.parent.postMessage({type:'elf-arcade-finish',trace:trace.slice()},'*')});
+window.addEventListener('message',e=>{const m=e.data;if(initialized||e.source!==window.parent||m?.type!=='elf-arcade-init'||m.game!=='shift-in-maze')return;const c=m.challenge;if(!c||c.version!==1||c.max_turns!==40||!Array.isArray(c.board)||c.board.length!==7||!c.board.every(r=>Array.isArray(r)&&r.length===7)||!Array.isArray(c.targets)||c.targets.length!==3||!c.targets.every(x=>relics[x]))return;initialized=true;state=structuredClone(c);if(!mazeCheckpoint.initialize(m.checkpoint)){checkpointBlocked=true;phase='done';won=true;render();$('rankedHint').textContent='Saved board could not be verified.';return;}render();if(!selectedExplorer&&!won)characterSelect();if(won)window.parent.postMessage({type:'elf-arcade-finish',trace:trace.slice()},'*');else if(phase==='done')reportExhausted()});
 window.parent.postMessage({type:'elf-arcade-ready'},'*');
 })();
 </script></body></html>

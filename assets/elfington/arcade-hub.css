@@ -1843,3 +1843,13 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
  #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-rule-sheet.arcade-word-difficulty{gap:3px!important;padding:5px 10px!important}
  #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-options{gap:4px!important}
 }
+
+/* Shifting Maze's table-game instructions share the fixed score/reward footer;
+   only the art and copy inside the guide panel are Maze-specific. */
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="shift-in-maze"] .maze-guide-page{display:grid;justify-items:center;align-content:center;gap:9px;width:100%;text-align:center;min-height:0}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="shift-in-maze"] .maze-guide-illustration{width:100%;display:flex;justify-content:center;align-items:center;gap:6px;min-height:0}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="shift-in-maze"] .maze-guide-art{display:block;max-height:85px;width:min(21%,83px);object-fit:contain;aspect-ratio:1;filter:drop-shadow(0 3px 2px #041720)}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="shift-in-maze"] .maze-guide-art[src*="/explorers/"]{aspect-ratio:180/260;height:85px;width:auto}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="shift-in-maze"] .maze-guide-page h3{font-size:clamp(12px,4.1vw,18px)!important;margin:0!important;color:#f0d596}
+#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="shift-in-maze"] .maze-guide-page p{margin:0!important;text-align:center!important;max-width:460px!important;font-size:clamp(11px,3.7vw,15px)!important;line-height:1.3!important;color:#f1ebd9}
+@media(max-height:650px),(max-width:350px){#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="shift-in-maze"] .maze-guide-page{gap:5px}#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="shift-in-maze"] .maze-guide-art{max-height:45px;width:min(20%,47px)}#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="shift-in-maze"] .maze-guide-art[src*="/explorers/"]{height:45px;width:auto}#arcadeHub[data-screen=detail] .arcade-fixed-instructions[data-game="shift-in-maze"] .maze-guide-page p{font-size:10px!important;line-height:1.18!important}}
