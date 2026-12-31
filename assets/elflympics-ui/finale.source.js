@@ -1029,6 +1029,7 @@ function paintEntry(){
   freshEntry.hidden=entry.hidden||!(saved&&!saved.replay);freshEntry.disabled=loading||closingCeremony;freshEntry.textContent="Start full preview again";
  }else entry.textContent=loading?"Loading ceremony…":saved?"Resume The 2026 Elflympics Closing Ceremony":complete?(document.querySelector("#standingsView.elfington-hall-active")?"Replay Closing Ceremony":"Replay The 2026 Elflympics Closing Ceremony"):"2026 Elflympics Closing Ceremony";
 }
+window.ElfFinalePaintEntry=paintEntry;
 async function loadCrowd(id){
  const rows=[];
  for(let offset=0;;offset+=200){
