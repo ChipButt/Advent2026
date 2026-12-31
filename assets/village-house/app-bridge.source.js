@@ -692,6 +692,18 @@ function installWorkshopNewspaper(){
   else if(weekly&&label){lead="A new game takes the spotlight";leadParagraph=label+(status==="confirmed"?" is this week’s confirmed snowball game.":" is the scheduled snowball game; the Arcade confirms the actual rotation.")+" Earn snowballs in the featured game and tickets in the rest of the Arcade.";}
   else if(weekly){lead="A fresh week in Elfington";leadParagraph="The weekly Arcade game is due to change. No confirmed featured game was available for this edition; check the Arcade for the live choice.";}
   else{lead=completed>0?"A busy week at the Arcade":"News from around the village";leadParagraph=label&&status==="confirmed"?label+" is this week’s featured game. There’s time to try it before the next weekly rotation.":"A little midweek news from the village. Check the Arcade for the current featured game.";}
+  const editionEditorial={
+   "2027-01-01":["New year, same competitive elves!",""],
+   "2027-01-04":["The great tinsel shuffle","The first Monday of the year is here. A fresh week, a fresh featured game and perhaps a fresh mantelpiece."],
+   "2027-01-07":["Operation: find my trainers","If those January trainers are still under the bed, the gym is a good place to give them an outing."],
+   "2027-01-11":["The sofa can wait","A new week is a good excuse to try a cabinet you’ve never played. The sofa will still be there when you return."],
+   "2027-01-14":["Lettuce make dinner!","Mid-January menu inspiration: head to the Wellness Centre kitchen for a recipe. It might even rescue dinner from another round of leftovers."],
+   "2027-01-18":["A little less hibernation","Halfway through January is no time for gloomy elves. Pick a small adventure around the village, or challenge yourself at the Arcade."],
+   "2027-01-21":["The great cottage catch-up","Put the kettle on, metaphorically at least. Why not pop into a friend’s cottage and see how they’ve made it their own?"],
+   "2027-01-25":["One more week, elves!","January is nearing its finale. There’s still time to tick off today’s resolutions and have a go at a new featured game."],
+   "2027-01-28":["Farewell, January blues","The final Thursday of January calls for a little celebration. Take some time for yourself, enjoy the village and see out the month in style."]
+  };
+  const editorial=editionEditorial[issue.date];if(editorial){lead=editorial[0];if(editorial[1])leadParagraph=editorial[1]+" "+leadParagraph;}
   article("front",opening?"A message from May Aura":"The village desk",lead,[el("p","january-byline",opening?"May Aura, Mayor":"The Elfington Times"),figure("./assets/elfington/arcade-room-wide.svg","The Elfington Arcade","The Arcade is open throughout the year."),para(leadParagraph),...(opening?[para("Choose five January resolutions at My Cottage. Every one completed today adds to your Arcade ticket boost until midnight UK time.")]:[])],true);
   const startMs=Date.parse(arcade.period_start),endMs=Date.parse(arcade.period_end),startDate=dateText(arcade.period_start,true),lastDate=Number.isFinite(endMs)?dateText(new Date(endMs-86400000).toISOString(),true):"";const period=Number.isFinite(startMs)&&Number.isFinite(endMs)&&endMs>startMs&&startDate&&lastDate?(startDate===lastDate?startDate:startDate+" to "+lastDate):"this edition’s period";
   const gameCopy=completed===null?"Verified Arcade activity was unavailable for this edition.":completed===0?"No completed Arcade games were recorded for "+period+".":"The Arcade recorded "+plural(completed,"completed game")+(players!==null?" by "+plural(players,"player"):"")+" for "+period+".";
