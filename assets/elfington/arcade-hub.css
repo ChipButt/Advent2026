@@ -1,3 +1,4 @@
+@import url("../../games/arcade-ranked-word-tiles/word-tile-material.css?v=1");
 /* Elfington Arcade only. Historical event calendar and every other tab keep their existing UI. */
 #arcadeHub[hidden],#arcadeGameDialog:not([open]),#arcadeGameResult[hidden],#arcadeGameFrame[hidden]{display:none!important}
 html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arcadeHub:not([hidden])){display:flex;flex-direction:column;flex:1;min-height:0!important;background:#d6e9ef}
@@ -1780,4 +1781,11 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
  #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-table-rewards:has(>.arcade-bonus){padding:1px 0!important;gap:1px!important}
  #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-table-rewards:has(>.arcade-bonus) .arcade-table-reward-rate>img{height:21px!important}
  #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-table-rewards>.arcade-bonus{font-size:9px!important;line-height:1.1!important}
+}
+
+/* The rules sheet has one extra beginner cue for the computer's newest tiles. */
+@media(max-width:350px),(max-height:650px){
+ #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-rules-page{gap:3px!important;padding:5px 9px!important}
+ #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-rules-page .word-play-steps{gap:2px!important}
+ #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-rules-page .word-play-steps div{padding-top:2px!important;gap:1px!important}
 }

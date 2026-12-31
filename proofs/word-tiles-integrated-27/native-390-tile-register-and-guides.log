@@ -1,0 +1,21 @@
+MIGRATION 20261230001000_elfington_syrup_score_v4.sql
+MIGRATION 20261230003000_elfington_sweets_endurance.sql
+MIGRATION 20261230003100_elfington_knockdown_first_clear_reward.sql
+MIGRATION 20261230004000_elfington_ice_move_endurance.sql
+MIGRATION 20261230004100_elfington_ice_boundary_cashout.sql
+MIGRATION 20261230009112_elfington_crystal_burst_score_v3.sql
+MIGRATION 20261230009120_elfington_dash_course_v3.sql
+BOOT_RPC rest/v1/events,rest/v1/rpc/elf_arcade_catalog,rest/v1/rpc/elf_finale_summary,auth/v1/user,functions/v1/family-clubhouse,rest/v1/rpc/elf_my_moderation,rest/v1/rpc/elf_finale_summary,rest/v1/profiles,rest/v1/race_attempts,rest/v1/overall_standings,rest/v1/rpc/elf_my_early_access,rest/v1/rpc/elf_finale_summary,rest/v1/rpc/elf_winter_sync,rest/v1/rpc/elf_snowball_supply
+TABLE FOOTER {"label":"10 points equals 1 Ticket","text":"10 points = 1","src":"./assets/elfington/ticket-price.svg","valid":true,"cap":false,"capFit":true}
+GUIDES 3 fixed chrome and explicit selection persistence 2 390 {"fixed":[[31,76,328,64],[31,536,328,42],[31,583,328,130],[31,718,328,48],[31,771,328,48]],"pane":[386,386],"pageHeight":844,"windowHeight":844}
+START {"seq":0,"state":{"rack":["D","B","O","O","E","Z","A"],"board":{},"phase":"battle","score":0,"ending":null,"went_out":null,"bag_count":86,"cpu_score":0,"last_type":null,"difficulty":2,"last_words":[],"turns_left":null,"whose_turn":"player","last_points":0,"match_rules":"word-full-match-v3","turns_taken":0,"cpu_last_type":null,"match_outcome":null,"cpu_last_cells":[],"cpu_last_words":[],"cpu_rack_count":7,"cpu_last_points":0,"last_rack_value":null,"scoreless_turns":0,"cpu_last_rack_value":null},"result":null,"status":"active","ack_seq":null,"game_id":"word-tiles","tickets":20,"challenge":{"rack":["D","B","O","O","E","Z","A"],"size":15,"board":{},"phase":"battle","score":0,"ending":null,"version":3,"went_out":null,"bag_count":86,"cpu_score":0,"last_type":null,"difficulty":2,"last_words":[],"turns_left":null,"whose_turn":"player","last_points":0,"match_rules":"word-full-match-v3","turns_taken":0,"ranked_level":2,"cpu_last_type":null,"match_outcome":null,"ranked_policy":"fixed-level-v1","cpu_last_cells":[],"cpu_last_words":[],"cpu_rack_count":7,"cpu_last_points":0,"last_rack_value":null,"scoreless_turns":0,"cpu_last_rack_value":null,"difficulty_score_policy":"word-difficulty-v1"},"snowballs":0,"attempt_id":"a11295fb-0b4c-4465-9039-f39e530816d8","server_now":"2026-12-31T02:01:37.389+00:00","reward_policy":{"mode":"score","summary":"1 Ticket per 10 points.","version":"score-v4","benchmark":null,"level_type":"difficulty","score_step":10,"points_basis":"native","points_scale":null,"ranked_level":2,"ranked_policy":"fixed-level-v1","raw_score_step":40,"points_description":null}}
+ACTION play active 1 42 [ 'BOOZED' ]
+EXACT SHARED TILE MATERIAL ["linear-gradient(145deg, rgb(255, 244, 213) 0%, rgb(233, 194, 139) 75%, rgb(208, 161, 106) 100%)","rgb(178, 138, 86)","rgb(255, 249, 230) 0px 1px 0px 0px inset, rgb(167, 124, 70) 0px -3px 0px 0px inset, rgba(0, 0, 0, 0.333) 0px 1px 2px 0px","rgb(48, 36, 25)","system-ui, sans-serif","850"]
+SCOREBOARD GEOMETRY {"width":370,"frame":384}
+UNBOXED REGISTER AND PRINTED BAG PIXEL BOUNDS {"bag":[169,4,216,51],"label":[192,27,193,28],"count":[183,23,201,43],"player":[9,6,156,48],"cpu":[229,6,375,48],"playerTiles":3,"cpuTiles":8,"unboxed":true,"imageLoaded":true,"fit":true}
+ACTUAL BAG REFILL 0 86 77 ["BOOZED"] 42 [ 'PONY' ] 17
+ACTION play active 2 62 [ 'BIZ', 'PI' ]
+EXACT SHARED TILE MATERIAL ["linear-gradient(145deg, rgb(255, 244, 213) 0%, rgb(233, 194, 139) 75%, rgb(208, 161, 106) 100%)","rgb(178, 138, 86)","rgb(255, 249, 230) 0px 1px 0px 0px inset, rgb(167, 124, 70) 0px -3px 0px 0px inset, rgba(0, 0, 0, 0.333) 0px 1px 2px 0px","rgb(48, 36, 25)","system-ui, sans-serif","850"]
+SCOREBOARD GEOMETRY {"width":370,"frame":384}
+UNBOXED REGISTER AND PRINTED BAG PIXEL BOUNDS {"bag":[169,4,216,51],"label":[192,27,193,28],"count":[182,23,202,43],"player":[9,6,156,48],"cpu":[229,6,375,48],"playerTiles":3,"cpuTiles":8,"unboxed":true,"imageLoaded":true,"fit":true}
+ACTUAL BAG REFILL 1 77 72 ["BIZ","PI"] 20 [ 'FOBS' ] 9

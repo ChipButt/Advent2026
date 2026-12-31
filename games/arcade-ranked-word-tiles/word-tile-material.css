@@ -1,0 +1,20 @@
+/* The actual Word Tiles letter material, shared by board, rack, guide heading
+   and miniature score labels. This is the original in-game beveled tile
+   artwork; only scale, corner radius and point-mark position may vary. */
+html[data-ea-game="word-tiles"] :is(.tile,.score-name-tile),
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-start-v3.arcade-word-tiles-guide .word-guide-tiles>span{
+ background:linear-gradient(145deg,#fff4d5 0%,#e9c28b 75%,#d0a16a 100%)!important;
+ border:1px solid #b28a56!important;
+ box-shadow:inset 0 1px #fff9e6,inset 0 -3px #a77c46,0 1px 2px #0005!important;
+ color:#302419!important;
+ font-family:system-ui,sans-serif!important;font-weight:850!important;
+}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-start-v3.arcade-word-tiles-guide .word-guide-tiles>span{
+ height:28px!important;border-radius:4px!important;padding-bottom:3px!important;font-size:17px!important;
+}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-start-v3.arcade-word-tiles-guide .word-guide-tiles>span small{
+ position:absolute;right:2px!important;bottom:1px!important;font-size:.42em!important;font-family:system-ui,sans-serif!important;font-weight:850!important;
+}
+@media(max-width:350px),(max-height:650px){
+ #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-start-v3.arcade-word-tiles-guide .word-guide-tiles>span{height:24px!important;border-radius:3px!important;font-size:15px!important}
+}

@@ -105,30 +105,32 @@ html[data-elf-arcade-ui="word-tiles"] .table-notes details[open]{width:auto!impo
  html[data-elf-arcade-ui="word-tiles"] .word-history-row b{font-size:10px}
 }
 html[data-elf-arcade-ui="word-tiles"] .table-notes #status{pointer-events:none}
-/* Physical score register: direct engraved-style typography on the two
-   walnut plaques. A separate woven cloth bag and number occupy the middle,
-   with no text overlapping the illustration. */
+/* Letter-tile player labels and unboxed tabletop scores. Only the illustrated
+   drawstring bag carries its own printed remaining-tile count. */
 html[data-ea-game="word-tiles"] .letter-bag{display:none}
-html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores{gap:5px!important;min-height:46px!important;grid-template-columns:1fr .92fr 1fr!important;padding:1px 4px!important}
-html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .player-card[data-ea-stat][data-ea-stat]{display:grid!important;grid-template-columns:1fr!important;grid-template-rows:10px 1fr!important;gap:1px!important;align-content:center!important;justify-items:center!important;height:42px!important;min-height:42px!important;padding:4px 6px 3px!important;border:1px solid #bd955d!important;border-radius:7px!important;background:linear-gradient(135deg,#826141,#493525)!important;box-shadow:inset 0 0 0 2px #ac89512b,0 1px 2px #122c26!important}
+html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores{gap:4px!important;min-height:46px!important;grid-template-columns:minmax(0,1fr) 65px minmax(0,1fr)!important;padding:1px 4px!important}
+html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .player-card[data-ea-stat][data-ea-stat]{display:grid!important;grid-template-columns:1fr!important;grid-template-rows:16px 1fr!important;gap:3px!important;align-content:center!important;justify-items:center!important;height:42px!important;min-height:42px!important;padding:1px 0 0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important}
 html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .player-card[data-ea-stat][data-ea-stat]>.avatar{display:none!important}
-html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .player-card[data-ea-stat][data-ea-stat] .player-name{font:750 9px/1 system-ui!important;letter-spacing:.08em!important;color:#fae4b5!important;text-transform:uppercase}
+html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .player-card[data-ea-stat][data-ea-stat] .player-name{display:flex!important;justify-content:center;align-items:center;gap:1.5px!important;line-height:1!important;white-space:nowrap!important;letter-spacing:0!important}
+html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .score-name-tile{display:grid;place-items:center;flex:0 0 15px;width:15px;height:15px;border-radius:3px;font-size:11px;line-height:1;letter-spacing:0}
 html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .player-card[data-ea-stat][data-ea-stat] .player-state{display:none!important}
-html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .player-card[data-ea-stat][data-ea-stat] strong{width:auto!important;min-width:0!important;padding:0!important;text-align:center!important;font:800 23px/1.02 Georgia,serif!important;font-variant-numeric:tabular-nums;color:#fff0c9!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-shadow:0 1px 1px #2e2118!important}
+html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .player-card[data-ea-stat][data-ea-stat] strong{width:auto!important;min-width:0!important;padding:0!important;text-align:center!important;font:800 23px/1 Georgia,serif!important;font-variant-numeric:tabular-nums;color:#fff0c9!important;background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;text-shadow:0 1px 1px #172f26!important}
 html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores #p0[data-ea-stat][data-ea-stat] #points0{color:#fff0c9!important}
 html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores #p1[data-ea-stat][data-ea-stat] #points1{color:#c9ecdb!important}
-html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .match-info[data-ea-stat][data-ea-stat]{position:relative!important;height:43px!important;min-height:43px!important;border:0!important;padding:0 1px!important;display:grid!important;grid-template-columns:45px minmax(0,1fr)!important;grid-template-rows:12px 1fr!important;column-gap:4px!important;row-gap:0!important;align-items:center!important;justify-items:center!important}
-html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .letter-bag{display:block!important;position:static!important;grid-column:1;grid-row:1/3;width:44px!important;height:43px!important;object-fit:contain;filter:drop-shadow(0 1px 1px #091a1450);transform:none!important}
-html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .match-info #turn{position:static!important;grid-row:1;grid-column:2;width:100%!important;font:750 8px/1 system-ui!important;letter-spacing:.02em!important;color:#e6d7b3!important;text-shadow:none!important;white-space:nowrap;text-align:center;align-self:end}
-html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .match-info .turn-values{position:static!important;grid-row:2;grid-column:2;width:100%!important;justify-content:center!important;align-self:start;margin-top:4px}
-html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .match-info #score{font:800 23px/1 Georgia,serif!important;font-variant-numeric:tabular-nums;color:#ffefc4!important;text-shadow:0 1px 1px #0e2a22}
+html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .match-info[data-ea-stat][data-ea-stat]{position:relative!important;height:43px!important;min-height:43px!important;border:0!important;padding:0!important;display:grid!important;place-items:center!important}
+html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .letter-bag{display:block!important;position:absolute!important;top:-2px;left:50%;width:47px!important;height:47px!important;object-fit:contain;filter:drop-shadow(0 1px 1px #091a1450);transform:translateX(-50%)!important}
+html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .match-info #turn{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;overflow:hidden!important;clip-path:inset(50%)!important;white-space:nowrap!important}
+html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .match-info .turn-values{position:absolute!important;top:19px;left:0;right:0;justify-content:center!important;z-index:2}
+html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .match-info #score{font:800 17px/1 Georgia,serif!important;font-variant-numeric:tabular-nums;color:#52391f!important;text-shadow:0 .5px #f4d59b90}
 @media(max-height:600px) and (max-width:699px){
  html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] main{gap:3px}
- html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores{min-height:40px!important;gap:4px!important;padding:0 3px!important}
- html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .player-card[data-ea-stat][data-ea-stat]{height:38px!important;min-height:38px!important;padding:3px 5px 3px!important}
+ html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores{min-height:40px!important;gap:4px!important;padding:0 3px!important;grid-template-columns:minmax(0,1fr) 53px minmax(0,1fr)!important}
+ html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .player-card[data-ea-stat][data-ea-stat]{height:38px!important;min-height:38px!important;grid-template-rows:14px 1fr!important;gap:2px!important;padding:1px 0!important}
+ html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .player-card[data-ea-stat][data-ea-stat] .player-name{gap:1px!important}
+ html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .score-name-tile{flex-basis:13px;width:13px;height:13px;font-size:10px;border-radius:2px}
  html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .player-card[data-ea-stat][data-ea-stat] strong{font-size:21px!important}
- html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .match-info[data-ea-stat][data-ea-stat]{height:38px!important;min-height:38px!important;grid-template-columns:35px minmax(0,1fr)!important;column-gap:3px!important;grid-template-rows:11px 1fr!important}
- html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .letter-bag{width:35px!important;height:37px!important}
- html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .match-info #turn{font-size:7.5px!important}
- html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .match-info #score{font-size:21px!important}
+ html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .match-info[data-ea-stat][data-ea-stat]{height:38px!important;min-height:38px!important}
+ html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .letter-bag{width:41px!important;height:42px!important;top:-2px}
+ html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .match-info .turn-values{top:17px}
+ html[data-elf-arcade-ui="word-tiles"][data-word-full-match="true"] .scores .match-info #score{font-size:15px!important}
 }
