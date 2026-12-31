@@ -1,0 +1,18 @@
+BOOT_RPC rest/v1/events,rest/v1/rpc/elf_arcade_catalog,rest/v1/rpc/elf_finale_summary,auth/v1/user,functions/v1/family-clubhouse,rest/v1/rpc/elf_my_moderation,rest/v1/rpc/elf_finale_summary,rest/v1/profiles,rest/v1/race_attempts,rest/v1/overall_standings,rest/v1/rpc/elf_my_early_access,rest/v1/rpc/elf_finale_summary,rest/v1/rpc/elf_winter_sync,rest/v1/rpc/elf_snowball_supply
+GUIDES 3 fixed chrome and explicit selection persistence 3 1280 {"fixed":[[51,83,1178,86],[51,628,605.421875,44],[688.421875,177,540.578125,495],[51,680,605.421875,88],[688.421875,680,540.578125,88]],"pane":[443,443],"pageHeight":800,"windowHeight":800}
+START {"seq":0,"state":{"rack":["R","L","M","R","O","T","N"],"board":{},"phase":"battle","score":0,"bag_count":86,"cpu_score":0,"last_type":null,"difficulty":3,"last_words":[],"turns_left":10,"last_points":0,"cpu_last_type":null,"match_outcome":null,"cpu_last_cells":[],"cpu_last_words":[],"cpu_rack_count":7,"cpu_last_points":0},"result":null,"status":"active","ack_seq":null,"game_id":"word-tiles","tickets":20,"challenge":{"rack":["R","L","M","R","O","T","N"],"size":15,"board":{},"phase":"battle","score":0,"turns":10,"version":2,"bag_count":86,"cpu_score":0,"last_type":null,"difficulty":3,"last_words":[],"turns_left":10,"last_points":0,"ranked_level":3,"cpu_last_type":null,"match_outcome":null,"ranked_policy":"fixed-level-v1","cpu_last_cells":[],"cpu_last_words":[],"cpu_rack_count":7,"cpu_last_points":0},"snowballs":0,"attempt_id":"25efd3cb-1085-4566-aba8-71cd58d21c55","server_now":"2026-12-30T18:29:49.057+00:00","reward_policy":{"mode":"score","summary":"1 Ticket per 10 points.","version":"score-v4","benchmark":null,"level_type":"difficulty","score_step":10,"points_basis":"native","points_scale":null,"ranked_level":3,"ranked_policy":"fixed-level-v1","raw_score_step":40,"points_description":null}}
+ACTION_ERROR Not in the ranked word list: RLMROTN
+ACTION play active 9 12 [ 'MOLT' ]
+ACTION play active 9 12 [ 'MOLT' ]
+RETRY SAME REQUEST, ONE ACCEPTED SQL TURN
+ACTION play active 8 26 [ 'RATING' ]
+ACTION play active 7 42 [ 'TROOPS' ]
+ACTION play active 6 63 [ 'COAX' ]
+ACTION play active 5 81 [ 'REEK' ]
+LAYOUT {"w":1268,"h":741,"board":{"w":706,"h":706,"b":727.5,"r":793.5625,"s":698},"rack":{"w":378.875,"h":64.984375,"b":138.375,"r":1226,"s":375},"controls":{"w":378.875,"h":85,"b":231.375,"r":1226,"s":379},"status":{"w":209.71875,"h":28,"b":267.375,"r":1058.84375,"s":210}}
+ACTION play active 4 101 [ 'DRUNK' ]
+ACTION play active 3 121 [ 'RANCH' ]
+ACTION play active 2 137 [ 'FOREST' ]
+ACTION play active 1 155 [ 'DRIVE' ]
+ACTION play finished 0 171 [ 'YEAST' ]
+PASS actual native Word Tiles AI 3 1280 {"score":42,"status":"finished","tickets":24,"snowballs":0,"attempt_id":"25efd3cb-1085-4566-aba8-71cd58d21c55","word_match":{"outcome":"loss","win_bonus":0,"difficulty":3,"player_score":171,"computer_score":347},"reward_kind":"ticket","weekly_bonus":false,"personal_best":42,"reward_points":42,"reward_policy":{"mode":"score","summary":"1 Ticket per 10 points.","version":"score-v4","benchmark":null,"level_type":"difficulty","score_step":10,"points_basis":"native","points_scale":null,"ranked_level":3,"ranked_policy":"fixed-level-v1","raw_score_step":40,"points_description":null},"tickets_awarded":4,"snowballs_awarded":0}

@@ -1575,3 +1575,209 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
  #arcadeHub .fleet-guide-examples{gap:21px}#arcadeHub .fleet-guide-examples>div{gap:5px}
  #arcadeHub .fleet-guide-examples img{width:32px;height:32px}#arcadeHub .fleet-guide-examples strong{font-size:12px}
 }
+
+/* Word Tiles ranked match result — restrained counterpart to the table HUD. */
+.arcade-word-match-result{display:grid;gap:8px;margin:0 0 12px;text-align:center;color:#24564f}
+.arcade-word-match-result>strong{font-size:1.12rem}
+.arcade-word-match-result>div{display:grid;grid-template-columns:1fr 1fr;gap:12px;background:#e3e5cf;padding:9px;border-radius:6px}
+.arcade-word-match-result span{display:grid;gap:4px;font-size:.78rem}
+.arcade-word-match-result span b{font-size:1.35rem;color:#234e43}
+.arcade-word-match-result>small{font-size:.72rem}
+.arcade-word-points-label{display:block;margin-top:7px;font-size:.7rem;color:#6b6754;letter-spacing:.06em;text-transform:uppercase}
+
+/* Word Tiles: dedicated third instruction page, the cabinet's existing fixed
+   chrome and gold selection treatment; no duplicate dropdown. */
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty{display:grid;gap:6px;width:100%;min-height:0}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty h3{margin:0!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-options{display:grid;gap:6px}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-choice{
+ display:grid!important;grid-template-columns:minmax(0,1fr) minmax(0,1.75fr);align-items:center;text-align:left!important;gap:8px;
+ min-height:46px!important;padding:6px 10px!important;width:100%!important;max-width:none!important;
+ background:linear-gradient(#234b42,#16372f);border:1px solid #9e946c;border-bottom:3px solid #847451;
+ color:#f3e3b6;border-radius:6px;font-family:"Elfington Pixel",monospace!important;line-height:1.12!important;
+}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-choice strong{font-size:clamp(13px,3.6vw,17px);font-weight:400;text-transform:uppercase}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-choice span{font-size:clamp(11px,3.1vw,14px);font-weight:400;text-align:left}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-choice[aria-pressed=true]{background:linear-gradient(#f6e0a9,#d3b56a)!important;color:#202f28!important;border-color:#f3dc9f!important;border-bottom-color:#97743f!important;box-shadow:inset 0 1px #fff1ba,0 1px 0 #1d2c24}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-actions .arcade-action:disabled{opacity:.46;cursor:not-allowed}
+@media(max-height:650px),(max-width:350px){
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty{gap:4px}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-options{gap:4px}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-choice{min-height:40px!important;padding:5px 8px!important}
+}
+@media(min-width:800px){
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-choice{min-height:66px!important;padding:10px 16px!important}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-choice strong{font-size:20px}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-choice span{font-size:16px}
+}
+/* Keep the inactive start visibly subdued before an explicit difficulty pick. */
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-actions .arcade-action.gold:disabled{
+ opacity:1!important;background:linear-gradient(#344d43,#263e35)!important;color:#a2ab95!important;border-color:#687c65!important;
+ box-shadow:none!important;text-shadow:none!important
+}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-fixed-pager .arcade-guide-page:disabled{
+ opacity:1!important;color:#7c9687!important;border-color:#526d5f!important;background:#17332e!important;box-shadow:none!important
+}
+
+/* Word Tiles alone: a felt tabletop, ivory rule sheet and wooden letter tiles.
+   Keep fixed guide geometry and the existing ranked choices intact. */
+#arcadeHub[data-game="word-tiles"][data-screen=detail]:has(.arcade-word-tiles-guide){background:radial-gradient(ellipse at 50% 15%,#785b3c,#4b3524 90%)!important;color:#fae9c6!important}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-start-back{background:transparent!important;color:#f8e5c1!important;grid-template-columns:84px 1fr 84px!important}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-start-back>button{font:650 14px/1.2 system-ui,sans-serif!important;background:linear-gradient(#806443,#624527)!important;border:1px solid #c9a773!important;border-radius:7px!important;color:#fff0ce!important;min-height:38px!important;box-shadow:0 2px 0 #402a1c!important}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-start-back>span:first-of-type{font:650 16px/1.15 Georgia,serif!important;letter-spacing:0!important;text-align:center;color:#fff0ce!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide{--guide-title:64px;--guide-score:130px;--guide-ticket:48px;--guide-pager:42px;--guide-start:48px;--word-felt:#27594a;--word-wood:#9a7146;--word-paper:#f7efdc;--word-ink:#233d31;
+ background:radial-gradient(ellipse at 50% 18%,#477667 0%,#285346 42%,#17372e 100%)!important;box-shadow:inset 0 0 0 2px #ceb17b,inset 0 0 0 6px #694b30,0 5px 13px #2f201a88!important;
+ border:6px solid #8e6842!important;border-radius:14px!important;color:#fff0ce!important;font:400 15px/1.3 system-ui,sans-serif!important;padding:10px 15px!important;overflow:hidden!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide::before{display:none!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-marquee{display:flex!important;flex-direction:column;justify-content:center;align-items:center;border-bottom:1px solid #cdae736b!important;padding:0!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-marquee>h2{font:700 clamp(29px,8vw,44px)/1.04 Georgia,"Times New Roman",serif!important;letter-spacing:.025em!important;margin:0!important;color:#f7dfae!important;filter:none!important;text-shadow:0 2px 1px #1a362b!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-fixed-pane{padding:4px 0!important;overflow:hidden!important;justify-content:center!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .word-rule-sheet{width:100%;display:grid;align-content:center;gap:10px;padding:13px 14px;background:linear-gradient(135deg,#fff9e8,#f2e5c8);border-radius:8px;border:1px solid #bda36e;box-shadow:0 3px 0 #5e482a,0 6px 12px #102b2255;color:#263d32!important;text-align:left;box-sizing:border-box;max-height:100%;min-height:0}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .word-rule-sheet h3{margin:0!important;text-align:center!important;font:700 21px/1.1 Georgia,serif!important;color:#2c5041!important;text-transform:none!important;letter-spacing:0!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .word-rule-sheet p{margin:0!important;text-align:left!important;font:500 14px/1.3 system-ui,sans-serif!important;color:#263d32!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .word-play-steps{display:grid;gap:8px;margin:0!important;padding:0!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .word-play-steps div{border-top:1px solid #c9b68a;padding-top:6px;display:grid;gap:2px}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .word-play-steps dt{margin:0;font:750 14px/1.16 system-ui,sans-serif;color:#315747}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .word-play-steps dd{margin:0;font:500 14px/1.24 system-ui,sans-serif;color:#263d32}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .word-guide-tiles{display:flex;gap:4px;justify-content:center;margin:0;align-items:center;pointer-events:none}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .word-guide-tiles>span{display:grid;place-items:center;position:relative;width:40px;height:40px;border:1px solid #ab895c;border-radius:5px;box-shadow:inset 0 1px #fffadd,0 3px 0 #9c744a,0 5px 7px #38291855;background:linear-gradient(135deg,#fff4d2,#e3c491);font:700 25px/1 Georgia,serif;color:#3b342b;padding-bottom:3px}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .word-guide-tiles small{position:absolute;right:4px;bottom:3px;font:650 9px/1 system-ui,sans-serif}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-options{gap:8px!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-choice{display:grid!important;grid-template-columns:75px 1fr 16px!important;align-items:center;min-height:52px!important;gap:7px!important;text-align:left!important;background:linear-gradient(#fcf5e4,#e9d9b6)!important;border:1px solid #ad9467!important;border-bottom:3px solid #a17c4d!important;border-radius:7px!important;color:#2d4739!important;box-shadow:inset 0 1px #fffbea!important;clip-path:none!important;padding:6px 8px!important;font:500 13px/1.15 system-ui,sans-serif!important;white-space:normal!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-choice strong{font:750 16px/1.1 Georgia,serif!important;text-transform:none!important;color:inherit!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-choice span{font:500 12px/1.2 system-ui,sans-serif!important;text-transform:none!important;color:inherit!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-choice i{display:block;border:1px solid #aa976e;border-radius:50%;height:15px;width:15px;background:#fcf6e8}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-choice[aria-pressed=true]{background:linear-gradient(#427b65,#275442)!important;color:#fff5da!important;border-color:#6b967b!important;border-bottom-color:#183c2d!important;box-shadow:inset 0 1px #ffffff2d!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-choice[aria-pressed=true] i{border-color:#f5d78b;background:#f5d78b;box-shadow:inset 0 0 0 3px #32634e}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-fixed-pager{grid-template-columns:1fr 52px 1fr!important;gap:8px!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-fixed-pager .arcade-guide-page{font:700 14px/1.1 system-ui,sans-serif!important;text-transform:none!important;color:#fff0ce!important;border:1px solid #c0a674!important;border-radius:7px!important;background:linear-gradient(#456c59,#294a3b)!important;clip-path:none!important;box-shadow:0 2px 0 #142d23!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-fixed-pager .arcade-guide-page:disabled{background:#25483b!important;color:#99b4a0!important;border-color:#5e816e!important;box-shadow:none!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-fixed-pager span{font:650 14px/1.1 system-ui,sans-serif!important;color:#f7dfae!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-scores{border-color:#d1b47b6b!important;grid-template-rows:29px minmax(0,1fr) 27px!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-score-title{font:750 16px/1.2 Georgia,serif!important;text-transform:none!important;color:#f7dfae!important;letter-spacing:0!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-score-title button{font:650 11px/1.2 system-ui,sans-serif!important;color:#f6e5bd!important;letter-spacing:0!important;text-transform:none!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-score-rows p,#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-score-row{font:500 13px/1.2 system-ui,sans-serif!important;color:#f1e4c6!important;text-transform:none!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-personal{font:650 12px/1.2 system-ui,sans-serif!important;color:#f7dfae!important;letter-spacing:0!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-rewards{border-color:#d1b47b6b!important;gap:8px!important;flex-direction:row!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-rewards>img{width:42px!important;max-height:30px!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-rewards strong{font:700 14px/1.2 system-ui,sans-serif!important;color:#f8e7bf!important;text-transform:none!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-actions .arcade-action.gold{font:750 17px/1.1 system-ui,sans-serif!important;background:linear-gradient(#f7e5b8,#d6b477)!important;color:#2c4434!important;border:1px solid #e7d29a!important;border-radius:8px!important;clip-path:none!important;box-shadow:inset 0 1px #fff0c6,0 3px 0 #8c6a3d!important;text-transform:none!important;text-shadow:none!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-actions .arcade-action.gold::before{display:none!important}
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-actions .arcade-action.gold:disabled{background:#42604c!important;color:#bec7ac!important;border:1px solid #71866e!important;box-shadow:none!important}
+/* Exempt just this board game's full scoreboard from bitmap-machine styling. */
+#arcadeHub[data-game="word-tiles"][data-screen=board]{background:radial-gradient(ellipse at top,#426e5c,#234336)!important;color:#fff0ce!important;font-family:system-ui,sans-serif!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] :is(.arcade-board,.arcade-board *, .word-table-subheader,.word-table-subheader *){font-family:system-ui,sans-serif!important;text-transform:none!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] :is(.arcade-board-top,.arcade-personal strong,.word-table-subheader strong){font-family:Georgia,serif!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-board{background:#f6ecd4!important;border-color:#aa8756!important;border-radius:10px!important;color:#29483b!important;box-shadow:0 4px 0 #674b32!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] :is(.arcade-board-top,.arcade-personal,.arcade-score-header,.arcade-score-row,.arcade-board-empty,.arcade-score-row b,.arcade-board-top small){color:#29483b!important;background:transparent!important}
+#arcadeGameDialog[data-ea-game="word-tiles"] .arcade-result-card{font-family:system-ui,sans-serif!important;color:#29483b!important}
+#arcadeGameDialog[data-ea-game="word-tiles"] .arcade-result-card h2{font-family:Georgia,serif!important;text-transform:none!important;color:#29483b!important}
+#arcadeGameDialog[data-ea-game="word-tiles"] .arcade-result-card .arcade-action{font-family:system-ui,sans-serif!important;text-transform:none!important;border-radius:8px!important;background:linear-gradient(#527963,#2e5947)!important;color:#fff1d4!important;border:1px solid #71937a!important}
+@media(max-height:650px),(max-width:350px){
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide{--guide-title:45px;--guide-score:85px;--guide-ticket:30px;--guide-pager:35px;--guide-start:40px;padding:6px 10px!important;gap:3px!important;border-width:4px!important}
+ #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-start-back{padding:1px 2px 6px!important;min-height:34px!important;grid-template-columns:75px 1fr 75px!important}
+ #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-start-back>button{min-height:33px!important;min-width:70px!important}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-marquee>h2{font-size:28px!important}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .word-rule-sheet{gap:6px!important;padding:8px 10px!important}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .word-rule-sheet h3{font-size:18px!important}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .word-rule-sheet p,#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .word-play-steps dd{font-size:12px!important;line-height:1.18!important}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .word-play-steps{gap:4px!important}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .word-play-steps div{padding-top:3px;gap:1px}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .word-play-steps dt{font-size:12px!important}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .word-guide-tiles>span{width:30px;height:30px;font-size:20px;box-shadow:inset 0 1px #fffadd,0 2px 0 #9c744a}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .word-guide-tiles small{font-size:7px;right:3px;bottom:2px}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-options{gap:5px!important}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-choice{min-height:44px!important;grid-template-columns:64px 1fr 15px!important;padding:4px 7px!important;gap:6px!important}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-choice strong{font-size:14px!important}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-choice span{font-size:11px!important}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-scores{grid-template-rows:23px minmax(0,1fr) 22px!important}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-score-title{font-size:14px!important}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-personal{font-size:11px!important}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-rewards>img{width:30px!important;max-height:19px!important}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-rewards strong{font-size:13px!important}
+}
+/* Stronger per-game typography override: the legacy CRT rules apply !important
+   even to table listings. These selectors intentionally cover all Word Tiles
+   guide copy, including the reward and score strips. */
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide,
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide :is(p,dt,dd,button,span,strong,small,div,b){font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;font-variant-numeric:tabular-nums}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide :is(h2,h3,.arcade-start-score-title,.word-guide-tiles>span,.arcade-word-difficulty-choice strong){font-family:Georgia,"Times New Roman",serif!important}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide :is(.arcade-start-score-title button,.word-guide-tiles small){font-family:system-ui,sans-serif!important}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide :is(.arcade-start-rewards strong,.arcade-start-actions .arcade-action,.arcade-start-personal,.arcade-fixed-pager,.arcade-fixed-pager .arcade-guide-page){text-transform:none!important;letter-spacing:0!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board]{background:radial-gradient(ellipse at top,#785b3c,#4b3524 90%)!important;padding:8px 10px!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .word-table-subheader{display:grid!important;grid-template-columns:82px 1fr 82px!important;align-items:center!important;color:#f9eac9!important;background:transparent!important;border:0!important;padding:1px 0 8px!important;gap:5px!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .word-table-subheader>strong{font:700 23px/1.05 Georgia,serif!important;text-align:center!important;color:#fae3b3!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .word-table-subheader button{width:82px!important;min-width:0!important;min-height:36px!important;font:650 13px/1.1 system-ui,sans-serif!important;background:linear-gradient(#806443,#624527)!important;color:#fff0ce!important;border:1px solid #c9a773!important;border-radius:7px!important;box-shadow:0 2px 0 #402a1c!important;padding:6px 4px!important;white-space:nowrap!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-board{clip-path:none!important;background:linear-gradient(#fff7e3,#f3e7c9)!important;border:4px solid #b39466!important;border-radius:11px!important;box-shadow:inset 0 0 0 1px #dac799,0 3px 0 #473120!important;padding:12px!important;color:#2b473a!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-board::before,#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-board-top::before,#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-board-top::after{display:none!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-board-top{font:700 22px/1.2 Georgia,serif!important;box-shadow:none!important;border:0!important;border-bottom:1px solid #c7b58b!important;padding:6px!important;color:#254a3a!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-board-top>small{font:500 13px/1.1 system-ui,sans-serif!important;letter-spacing:0!important;color:#4e6558!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-personal{display:flex!important;align-items:center!important;justify-content:space-between!important;background:#e0e7cf!important;color:#254a3a!important;border:1px solid #b5c7a5!important;box-shadow:none!important;border-radius:6px!important;padding:9px 10px!important;font:650 14px/1.1 system-ui,sans-serif!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-personal strong{font:700 21px/1.1 Georgia,serif!important;color:#254a3a!important;text-shadow:none!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] :is(.arcade-score-header,.arcade-score-row){display:grid!important;grid-template-columns:42px minmax(0,1fr) 62px!important;align-items:center!important;gap:9px!important;border:0!important;border-bottom:1px solid #c7b58b!important;box-shadow:none!important;background:none!important;clip-path:none!important;padding:9px 5px!important;text-shadow:none!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-score-header{font:650 12px/1.1 system-ui,sans-serif!important;letter-spacing:.02em!important;color:#50705a!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-score-header>span:last-child{text-align:right}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-score-row.mine{background:#dce7cf!important;border-radius:5px!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-score-row :is(strong,span,b){font:650 14px/1.1 system-ui,sans-serif!important;color:#29483b!important;letter-spacing:0!important;text-shadow:none!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-score-row strong{font-size:13px!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-pager{border-top:1px solid #c7b58b!important;color:#29483b!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-pager button{background:linear-gradient(#557a61,#375a44)!important;color:#fff1cf!important;border:1px solid #789273!important;border-radius:6px!important;box-shadow:none!important;font:700 18px/1 system-ui,sans-serif!important}
+#arcadeGameDialog[data-ea-game="word-tiles"][data-ea-unified="true"] .arcade-game-head{background:linear-gradient(#8d6d47,#67482d)!important;border-bottom:2px solid #c6a470!important;color:#fff0cf!important;box-shadow:none!important;text-shadow:none!important}
+#arcadeGameDialog[data-ea-game="word-tiles"][data-ea-unified="true"] .arcade-game-head>div>strong{font:700 clamp(16px,4vw,20px)/1.1 Georgia,serif!important;letter-spacing:.015em!important;color:#fff0cf!important}
+#arcadeGameDialog[data-ea-game="word-tiles"][data-ea-unified="true"] .arcade-game-head :is(button,.arcade-game-wallet,.arcade-game-wallet strong){font-family:system-ui,sans-serif!important;color:#fff0cf!important;background:#4c3928!important;border-color:#c3a46e!important;border-radius:7px!important;text-transform:none!important}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-start-v3.arcade-word-tiles-guide .word-rule-sheet p,
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-start-v3.arcade-word-tiles-guide .arcade-start-rewards strong,
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-start-v3.arcade-word-tiles-guide .arcade-fixed-pager .arcade-guide-page,
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-start-v3.arcade-word-tiles-guide .arcade-start-personal,
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-start-v3.arcade-word-tiles-guide .arcade-start-score-title button,
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-start-v3.arcade-word-tiles-guide .arcade-start-actions .arcade-action{font-family:system-ui,-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif!important;letter-spacing:0!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-board .arcade-board-top>span{font:700 23px/1.1 Georgia,serif!important;color:#254a3a!important;text-shadow:none!important;filter:none!important;letter-spacing:0!important;text-transform:none!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-board .arcade-board-top>small{display:none!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-board .arcade-personal>span{font:650 13px/1.2 system-ui,sans-serif!important;color:#315747!important;text-shadow:none!important;letter-spacing:0!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .word-table-subheader>strong{font-family:Georgia,serif!important}
+
+/* Nine actual letter tiles read WORD TILES, including a clear gap between words. */
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-guide-tiles{gap:3px!important}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-guide-tiles>span{width:28px!important;height:34px!important;font-size:21px!important;flex:0 0 28px!important}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-guide-tiles>span.word-tile-space{margin-left:5px!important}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-guide-tiles small{font-size:8px!important;right:3px!important;bottom:2px!important}
+@media(max-width:350px),(max-height:650px){
+ #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-guide-tiles{gap:2px!important}
+ #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-guide-tiles>span{width:24px!important;height:29px!important;flex:0 0 24px!important;font-size:18px!important}
+ #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-guide-tiles small{font-size:7px!important;right:2px!important;bottom:2px!important}
+}
+
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-high-score-label{font:700 15px/1.15 Georgia,serif!important;white-space:nowrap;color:#f7dfae!important}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-score-difficulty{font:600 11px/1.15 system-ui,sans-serif!important;color:#ecdeb5!important;letter-spacing:0!important;text-transform:none!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-board .arcade-board-top>small.word-board-difficulty{display:block!important;font:600 13px/1.2 system-ui,sans-serif!important;color:#466555!important;text-shadow:none!important;letter-spacing:0!important;text-transform:none!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-board .arcade-board-top>small.word-board-difficulty span{font:600 13px/1.2 system-ui,sans-serif!important;color:#466555!important;text-shadow:none!important;letter-spacing:0!important;text-transform:none!important}
+@media(max-width:350px){#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-high-score-label{font-size:13px!important}#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-score-difficulty{font-size:10px!important}}
+
+/* Reserve the three score rows even when the board is populated on compact phones. */
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .arcade-start-score-row{padding:0 2px!important;display:grid!important;align-items:center!important;grid-template-columns:26px minmax(0,1fr) 48px!important;gap:5px!important;line-height:1.1!important;color:#f3e4c3!important}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .arcade-start-score-row>strong{text-align:right;color:#f3e4c3!important}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .arcade-start-score-row:nth-child(1)>b{color:#f3cf76!important}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .arcade-start-score-row:nth-child(2)>b{color:#d8dfdf!important}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .arcade-start-score-row:nth-child(3)>b{color:#ddaa7e!important}
+@media(max-width:350px),(max-height:650px){
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide{--guide-score:95px;--guide-title:42px;--guide-pager:33px;--guide-ticket:28px;gap:2px!important}
+ #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .arcade-start-score-row{font-size:11px!important;line-height:1.05!important}
+ #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .arcade-start-scores{grid-template-rows:21px minmax(0,1fr) 20px!important;padding:2px 0!important}
+}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-start-v3.arcade-word-tiles-guide .arcade-start-score-row>span{font-family:system-ui,sans-serif!important;text-transform:none!important;letter-spacing:0!important}
+#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-board .arcade-row-name,#arcadeHub[data-game="word-tiles"][data-screen=board] .arcade-board .arcade-player-one-line{text-transform:none!important;letter-spacing:0!important}
+
+/* Word Tiles rule sheets are centered like printed board-game instructions.
+   Opponent choices and score tables remain independently aligned. */
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-start-v3.arcade-word-tiles-guide .word-rule-sheet:not(.arcade-word-difficulty) :is(p,dt,dd){text-align:center!important}
+
+/* Word Tiles printed footer follows the same inline currency equation. */
+#arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-start-rewards.arcade-table-rewards{flex-direction:column!important;gap:3px!important;justify-content:center!important;align-items:center!important}
+@media(max-height:650px),(max-width:340px){
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide:has(.arcade-table-rewards>.arcade-bonus){--guide-ticket:42px}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide:has(.arcade-table-rewards>.arcade-bonus) .word-rule-sheet{gap:3px!important;padding:4px 10px!important}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide:has(.arcade-table-rewards>.arcade-bonus) .word-play-steps{gap:3px!important}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-table-rewards:has(>.arcade-bonus){padding:1px 0!important;gap:1px!important}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-table-rewards:has(>.arcade-bonus) .arcade-table-reward-rate>img{height:21px!important}
+ #arcadeHub[data-screen=detail] .arcade-word-tiles-guide .arcade-table-rewards>.arcade-bonus{font-size:9px!important;line-height:1.1!important}
+}

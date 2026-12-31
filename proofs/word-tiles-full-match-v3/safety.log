@@ -1,0 +1,12 @@
+MIGRATION 20261230001000_elfington_syrup_score_v4.sql
+MIGRATION 20261230003000_elfington_sweets_endurance.sql
+MIGRATION 20261230003100_elfington_knockdown_first_clear_reward.sql
+MIGRATION 20261230004000_elfington_ice_move_endurance.sql
+MIGRATION 20261230004100_elfington_ice_boundary_cashout.sql
+MIGRATION 20261230009112_elfington_crystal_burst_score_v3.sql
+MIGRATION 20261230009120_elfington_dash_course_v3.sql
+ACTUAL IDLE PASS-ONLY MATCH NO REWARD OR RANK 25 0 rack-empty
+ISOLATED LEGAL SERVER MOVE BEYOND LEGACY ACTION CAP; SEQ 111, IDEMPOTENT
+WEIGHTED FULL MATCH win [ 175, 222, 269 ]
+WEIGHTED FULL MATCH draw [ 160, 192, 224 ]
+WEIGHTED FULL MATCH loss [ 160, 192, 224 ]

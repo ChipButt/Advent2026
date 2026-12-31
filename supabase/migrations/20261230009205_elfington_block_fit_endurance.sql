@@ -85,7 +85,14 @@ begin
  ('public.elf_arcade_level_leaderboard(text,integer,bigint)',1,$o$and (g.id<>'word-salad'$o$,$n$and (g.id<>'festive-blocks' or r.validator=g.validator) and (g.id<>'word-salad'$n$),
  ('elf_arcade_private.finish_receipt(elf_arcade_private.attempts)',2,$o$and (r.game_id<>'word-salad'$o$,$n$and (r.game_id<>'festive-blocks' or t.validator=r.validator) and (r.game_id<>'word-salad'$n$)
  ) as x(sig,n,old_text,new_text)
- loop target:=to_regprocedure(p.sig);if target is null then raise exception 'Block Fit prerequisite missing %',p.sig;end if;src:=pg_get_functiondef(target);occ:=(length(src)-length(replace(src,p.old_text,'')))/length(p.old_text);if occ<>p.n then raise exception 'Block Fit migration incompatible % expected % found %',p.sig,p.n,occ;end if;execute replace(src,p.old_text,p.new_text);end loop;
+ loop target:=to_regprocedure(p.sig);if target is null then raise exception 'Block Fit prerequisite missing %',p.sig;end if;src:=pg_get_functiondef(target);
+ -- Word Tiles 09200 may already have broadened this exact validator predicate.
+ -- Retain both historical-validator exceptions when migrations run chronologically.
+ if p.sig='public.elf_arcade_action(uuid,uuid,jsonb)' and p.old_text='and validator=r.validator;' and position($a$and (validator=r.validator or (id='word-tiles' and validator='word-tiles-ai-v2' and r.validator='word-tiles-v1'));$a$ in src)>0 then
+  p.old_text:=$a$and (validator=r.validator or (id='word-tiles' and validator='word-tiles-ai-v2' and r.validator='word-tiles-v1'));$a$;
+  p.new_text:=$a$and (validator=r.validator or (id='word-tiles' and validator='word-tiles-ai-v2' and r.validator='word-tiles-v1') or (id='festive-blocks' and validator='block-fit-endurance-v2' and r.validator='festive-blocks-v1'));$a$;
+ end if;
+ occ:=(length(src)-length(replace(src,p.old_text,'')))/length(p.old_text);if occ<>p.n then raise exception 'Block Fit migration incompatible % expected % found %',p.sig,p.n,occ;end if;execute replace(src,p.old_text,p.new_text);end loop;
 end $patch$;
 update elf_arcade_private.games set validator='block-fit-endurance-v2' where id='festive-blocks' and validator='festive-blocks-v1';
 revoke all on all functions in schema elf_arcade_private from public,anon,authenticated,service_role;

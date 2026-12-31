@@ -1,0 +1,14 @@
+MIGRATION 20261230001000_elfington_syrup_score_v4.sql
+MIGRATION 20261230003000_elfington_sweets_endurance.sql
+MIGRATION 20261230003100_elfington_knockdown_first_clear_reward.sql
+MIGRATION 20261230004000_elfington_ice_move_endurance.sql
+MIGRATION 20261230004100_elfington_ice_boundary_cashout.sql
+MIGRATION 20261230009112_elfington_crystal_burst_score_v3.sql
+MIGRATION 20261230009120_elfington_dash_course_v3.sql
+HISTORIC AI V2 FINISHED/ACTIVE EXACT, excluded from V3 overall 61 72
+NATURAL END player/computer out immediately, six scoreless, rack adjustments, positive move resets
+OVER 10 TURNS; 14 HOURS PARKED, EXACT BAG/RACK/BOARD/TURN/DIFFICULTY 11
+VERIFIED FULL MATCH 2 16 {"ending":"rack-empty","outcome":"win","went_out":"player","win_bonus":30,"difficulty":2,"match_rules":"word-full-match-v3","player_score":405,"computer_score":213,"difficulty_bonus":81,"player_rack_value":0,"computer_rack_value":4,"difficulty_score_policy":"word-difficulty-v1"} 129 12 0
+VERIFIED FULL MATCH 1 17 {"ending":"rack-empty","outcome":"win","went_out":"player","win_bonus":15,"difficulty":1,"match_rules":"word-full-match-v3","player_score":394,"computer_score":113,"difficulty_bonus":0,"player_rack_value":0,"computer_rack_value":5,"difficulty_score_policy":"word-difficulty-v1"} 102 10 0
+VERIFIED FULL MATCH 3 15 {"ending":"rack-empty","outcome":"win","went_out":"player","win_bonus":45,"difficulty":3,"match_rules":"word-full-match-v3","player_score":376,"computer_score":289,"difficulty_bonus":150,"player_rack_value":0,"computer_rack_value":1,"difficulty_score_policy":"word-difficulty-v1"} 142 0 14
+V3 OVERALL [{"name":"Test E","rank":1,"score":142,"player_id":"00000000-0000-0000-0000-000000000103","difficulty":3,"score_unit":"points","completed_at":"2026-12-31T01:49:45.797+00:00"},{"name":"Test C","rank":2,"score":129,"player_id":"00000000-0000-0000-0000-000000000101","difficulty":2,"score_unit":"points","completed_at":"2026-12-31T01:49:29.034+00:00"},{"name":"Test D","rank":3,"score":102,"player_id":"00000000-0000-0000-0000-000000000102","difficulty":1,"score_unit":"points","completed_at":"2026-12-31T01:49:36.905+00:00"}]

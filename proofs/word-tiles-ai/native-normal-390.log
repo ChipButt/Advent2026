@@ -1,0 +1,18 @@
+BOOT_RPC rest/v1/events,rest/v1/rpc/elf_arcade_catalog,rest/v1/rpc/elf_finale_summary,auth/v1/user,functions/v1/family-clubhouse,rest/v1/rpc/elf_my_moderation,rest/v1/rpc/elf_finale_summary,rest/v1/profiles,rest/v1/race_attempts,rest/v1/overall_standings,rest/v1/rpc/elf_my_early_access,rest/v1/rpc/elf_finale_summary,rest/v1/rpc/elf_winter_sync,rest/v1/rpc/elf_snowball_supply
+GUIDES 2
+START {"seq":0,"state":{"rack":["O","R","J","N","?","W","X"],"board":{},"phase":"battle","score":0,"bag_count":86,"cpu_score":0,"last_type":null,"difficulty":2,"last_words":[],"turns_left":10,"last_points":0,"cpu_last_type":null,"match_outcome":null,"cpu_last_cells":[],"cpu_last_words":[],"cpu_rack_count":7,"cpu_last_points":0},"result":null,"status":"active","ack_seq":null,"game_id":"word-tiles","tickets":20,"challenge":{"rack":["O","R","J","N","?","W","X"],"size":15,"board":{},"phase":"battle","score":0,"turns":10,"version":2,"bag_count":86,"cpu_score":0,"last_type":null,"difficulty":2,"last_words":[],"turns_left":10,"last_points":0,"ranked_level":2,"cpu_last_type":null,"match_outcome":null,"ranked_policy":"fixed-level-v1","cpu_last_cells":[],"cpu_last_words":[],"cpu_rack_count":7,"cpu_last_points":0},"snowballs":0,"attempt_id":"e476df20-5f5c-484c-af67-5ada78205b58","server_now":"2026-12-30T18:19:56.596+00:00","reward_policy":{"mode":"score","summary":"1 Ticket per 10 points.","version":"score-v4","benchmark":null,"level_type":"difficulty","score_step":10,"points_basis":"native","points_scale":null,"ranked_level":2,"ranked_policy":"fixed-level-v1","raw_score_step":40,"points_description":null}}
+ACTION_ERROR Not in the ranked word list: ORJNXWX
+ACTION play active 9 44 [ 'JOWAR' ]
+ACTION play active 9 44 [ 'JOWAR' ]
+RETRY SAME REQUEST, ONE ACCEPTED SQL TURN
+ACTION play active 8 64 [ 'XIS' ]
+ACTION play active 7 90 [ 'VIAND' ]
+ACTION play active 6 109 [ 'BIGEYE', 'BY' ]
+ACTION play active 5 130 [ 'CALQUE' ]
+LAYOUT {"w":384,"h":793,"board":{"w":370,"h":370,"b":504.859375,"r":377,"s":362},"rack":{"w":374,"h":64.296875,"b":574.15625,"r":379,"s":370},"controls":{"w":374,"h":85,"b":664.15625,"r":379,"s":374},"status":{"w":267.265625,"h":28,"b":698.15625,"r":274.265625,"s":267}}
+ACTION play active 4 149 [ 'CALQUED' ]
+ACTION play active 3 164 [ 'YEW', 'ER' ]
+ACTION play active 2 178 [ 'PIC' ]
+ACTION play active 1 194 [ 'HM', 'AM' ]
+ACTION play finished 0 209 [ 'TEE', 'AE', 'FILLE' ]
+PASS actual native Word Tiles AI 2 390 {"score":59,"status":"finished","tickets":25,"snowballs":0,"attempt_id":"e476df20-5f5c-484c-af67-5ada78205b58","word_match":{"outcome":"win","win_bonus":30,"difficulty":2,"player_score":209,"computer_score":170},"reward_kind":"ticket","weekly_bonus":false,"personal_best":59,"reward_points":59,"reward_policy":{"mode":"score","summary":"1 Ticket per 10 points.","version":"score-v4","benchmark":null,"level_type":"difficulty","score_step":10,"points_basis":"native","points_scale":null,"ranked_level":2,"ranked_policy":"fixed-level-v1","raw_score_step":40,"points_description":null},"tickets_awarded":5,"snowballs_awarded":0}

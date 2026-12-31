@@ -1,0 +1,19 @@
+BOOT_RPC rest/v1/events,rest/v1/rpc/elf_arcade_catalog,rest/v1/rpc/elf_finale_summary,auth/v1/user,functions/v1/family-clubhouse,rest/v1/rpc/elf_my_moderation,rest/v1/rpc/elf_finale_summary,rest/v1/profiles,rest/v1/race_attempts,rest/v1/overall_standings,rest/v1/rpc/elf_my_early_access,rest/v1/rpc/elf_finale_summary,rest/v1/rpc/elf_winter_sync,rest/v1/rpc/elf_snowball_supply
+GUIDES 2
+START {"seq":0,"state":{"rack":["W","O","D","N","L","I","A"],"board":{},"phase":"battle","score":0,"bag_count":86,"cpu_score":0,"last_type":null,"difficulty":2,"last_words":[],"turns_left":10,"last_points":0,"cpu_last_type":null,"match_outcome":null,"cpu_last_cells":[],"cpu_last_words":[],"cpu_rack_count":7,"cpu_last_points":0},"result":null,"status":"active","ack_seq":null,"game_id":"word-tiles","tickets":20,"challenge":{"rack":["W","O","D","N","L","I","A"],"size":15,"board":{},"phase":"battle","score":0,"turns":10,"version":2,"bag_count":86,"cpu_score":0,"last_type":null,"difficulty":2,"last_words":[],"turns_left":10,"last_points":0,"ranked_level":2,"cpu_last_type":null,"match_outcome":null,"ranked_policy":"fixed-level-v1","cpu_last_cells":[],"cpu_last_words":[],"cpu_rack_count":7,"cpu_last_points":0},"snowballs":0,"attempt_id":"409cbfd6-fccb-425d-bfcd-995ab094c27b","server_now":"2026-12-30T18:21:26.256+00:00","reward_policy":{"mode":"score","summary":"1 Ticket per 10 points.","version":"score-v4","benchmark":null,"level_type":"difficulty","score_step":10,"points_basis":"native","points_scale":null,"ranked_level":2,"ranked_policy":"fixed-level-v1","raw_score_step":40,"points_description":null}}
+ACTION_ERROR Not in the ranked word list: WODNLIA
+ACTION play active 9 26 [ 'INDOW' ]
+ACTION play active 9 26 [ 'INDOW' ]
+RETRY SAME REQUEST, ONE ACCEPTED SQL TURN
+ACTION play active 8 95 [ 'TRADABLE' ]
+ACTION play active 7 116 [ 'TOYS', 'INDOWS' ]
+ACTION play active 6 151 [ 'ZIPS' ]
+ACTION play active 5 170 [ 'LITHIA', 'HI', 'IN' ]
+LAYOUT {"w":314,"h":523,"board":{"w":303,"h":303,"b":348.328125,"r":308.5,"s":297},"rack":{"w":308,"h":54.859375,"b":407.1875,"r":311,"s":304},"controls":{"w":308,"h":73,"b":484.1875,"r":311,"s":308},"status":{"w":201.265625,"h":27.5,"b":515.6875,"r":206.265625,"s":201}}
+PARK/RESTORE actual server checkpoint, same board/racks/scores/pending tile
+ACTION play active 4 196 [ 'HATE', 'PA', 'ET', 'DE' ]
+ACTION play active 3 247 [ 'NIX', 'XI' ]
+ACTION play active 2 273 [ 'CARTOP', 'AG', 'RE' ]
+ACTION play active 1 289 [ 'UNREAD', 'HID' ]
+ACTION play finished 0 307 [ 'JOE' ]
+PASS actual native Word Tiles AI 2 320 {"score":84,"status":"finished","tickets":28,"snowballs":0,"attempt_id":"409cbfd6-fccb-425d-bfcd-995ab094c27b","word_match":{"outcome":"win","win_bonus":30,"difficulty":2,"player_score":307,"computer_score":169},"reward_kind":"ticket","weekly_bonus":false,"personal_best":84,"reward_points":84,"reward_policy":{"mode":"score","summary":"1 Ticket per 10 points.","version":"score-v4","benchmark":null,"level_type":"difficulty","score_step":10,"points_basis":"native","points_scale":null,"ranked_level":2,"ranked_policy":"fixed-level-v1","raw_score_step":40,"points_description":null},"tickets_awarded":8,"snowballs_awarded":0}

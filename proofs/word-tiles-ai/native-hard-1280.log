@@ -1,0 +1,18 @@
+BOOT_RPC rest/v1/events,rest/v1/rpc/elf_arcade_catalog,rest/v1/rpc/elf_finale_summary,auth/v1/user,functions/v1/family-clubhouse,rest/v1/rpc/elf_my_moderation,rest/v1/rpc/elf_finale_summary,rest/v1/profiles,rest/v1/race_attempts,rest/v1/overall_standings,rest/v1/rpc/elf_my_early_access,rest/v1/rpc/elf_finale_summary,rest/v1/rpc/elf_winter_sync,rest/v1/rpc/elf_snowball_supply
+GUIDES 2
+START {"seq":0,"state":{"rack":["W","I","C","T","O","R","A"],"board":{},"phase":"battle","score":0,"bag_count":86,"cpu_score":0,"last_type":null,"difficulty":3,"last_words":[],"turns_left":10,"last_points":0,"cpu_last_type":null,"match_outcome":null,"cpu_last_cells":[],"cpu_last_words":[],"cpu_rack_count":7,"cpu_last_points":0},"result":null,"status":"active","ack_seq":null,"game_id":"word-tiles","tickets":20,"challenge":{"rack":["W","I","C","T","O","R","A"],"size":15,"board":{},"phase":"battle","score":0,"turns":10,"version":2,"bag_count":86,"cpu_score":0,"last_type":null,"difficulty":3,"last_words":[],"turns_left":10,"last_points":0,"ranked_level":3,"cpu_last_type":null,"match_outcome":null,"ranked_policy":"fixed-level-v1","cpu_last_cells":[],"cpu_last_words":[],"cpu_rack_count":7,"cpu_last_points":0},"snowballs":0,"attempt_id":"07e164bd-3de9-4915-9b67-a6c29ae1d39a","server_now":"2026-12-30T18:19:56.604+00:00","reward_policy":{"mode":"score","summary":"1 Ticket per 10 points.","version":"score-v4","benchmark":null,"level_type":"difficulty","score_step":10,"points_basis":"native","points_scale":null,"ranked_level":3,"ranked_policy":"fixed-level-v1","raw_score_step":40,"points_description":null}}
+ACTION_ERROR Not in the ranked word list: WICTORA
+ACTION play active 9 22 [ 'AORTIC' ]
+ACTION play active 9 22 [ 'AORTIC' ]
+RETRY SAME REQUEST, ONE ACCEPTED SQL TURN
+ACTION play active 8 48 [ 'MOT', 'MA', 'OY' ]
+ACTION play active 7 70 [ 'DISOWN' ]
+ACTION play active 6 92 [ 'JUTE' ]
+ACTION play active 5 123 [ 'AFRIT', 'AMA', 'FOY' ]
+LAYOUT {"w":1268,"h":741,"board":{"w":706,"h":706,"b":727.5,"r":793.5625,"s":698},"rack":{"w":378.875,"h":64.984375,"b":138.375,"r":1226,"s":375},"controls":{"w":378.875,"h":85,"b":231.375,"r":1226,"s":379},"status":{"w":297.46875,"h":28,"b":267.375,"r":1146.59375,"s":297}}
+ACTION play active 4 143 [ 'SINE', 'JIVERS' ]
+ACTION play active 3 155 [ 'ETOILE' ]
+ACTION play active 2 179 [ 'SUQ' ]
+ACTION play active 1 217 [ 'EMBOWED' ]
+ACTION play finished 0 243 [ 'DUAD', 'OD', 'HA', 'AD' ]
+PASS actual native Word Tiles AI 3 1280 {"score":60,"status":"finished","tickets":26,"snowballs":0,"attempt_id":"07e164bd-3de9-4915-9b67-a6c29ae1d39a","word_match":{"outcome":"loss","win_bonus":0,"difficulty":3,"player_score":243,"computer_score":302},"reward_kind":"ticket","weekly_bonus":false,"personal_best":60,"reward_points":60,"reward_policy":{"mode":"score","summary":"1 Ticket per 10 points.","version":"score-v4","benchmark":null,"level_type":"difficulty","score_step":10,"points_basis":"native","points_scale":null,"ranked_level":3,"ranked_policy":"fixed-level-v1","raw_score_step":40,"points_description":null},"tickets_awarded":6,"snowballs_awarded":0}
