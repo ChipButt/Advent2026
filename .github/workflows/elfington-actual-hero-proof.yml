@@ -1,7 +1,7 @@
 name: Elfington actual body and Arcade proof
 on:
   push:
-    branches: [candidate/workshop-elfington-correct-hero-20261224]
+    branches: [candidate/workshop-elfington-correct-hero-20261224, candidate/production-elfington-correct-hero-20261224, candidate/final-standings-production-20261224]
 jobs:
   browser:
     runs-on: ubuntu-latest
