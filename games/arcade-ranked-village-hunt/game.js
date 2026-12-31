@@ -63,6 +63,9 @@ function createVillageRenderer(){
  }
 }
 const renderer=createVillageRenderer();
+// Phone-size WebGL presentation budget. Simulation/replay ticks remain unchanged.
+const compactRender=matchMedia('(pointer: coarse)').matches&&Math.min(innerWidth,innerHeight)<700;
+let lastVillageShadow=-Infinity;
 let villageDisposed=false,villageFrame=0;
 function releaseVillageRenderer(){
  if(villageDisposed)return;villageDisposed=true;cancelAnimationFrame(villageFrame);
@@ -73,9 +76,10 @@ window.addEventListener('pagehide',event=>{if(!event.persisted)releaseVillageRen
 renderer.outputColorSpace=THREE.SRGBColorSpace;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;
 renderer.toneMappingExposure=1.53;
-renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,compactRender?1:1.5));
 renderer.shadowMap.enabled=true;
 renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+if(compactRender)renderer.shadowMap.autoUpdate=false;
 const scene=new THREE.Scene();
 scene.background=new THREE.Color('#abcdd7');
 scene.fog=new THREE.FogExp2('#b8d4df',.016);
@@ -84,7 +88,7 @@ scene.add(new THREE.HemisphereLight('#e9fbff','#84a6b0',2.05));
 const sun=new THREE.DirectionalLight('#fff3d6',2.7);
 sun.position.set(-15,28,-12);
 sun.castShadow=true;
-sun.shadow.mapSize.set(1024,1024);
+sun.shadow.mapSize.set(compactRender?512:1024,compactRender?512:1024);
 sun.shadow.camera.left=-48;sun.shadow.camera.right=48;sun.shadow.camera.top=48;sun.shadow.camera.bottom=-48;
 sun.shadow.camera.near=1;sun.shadow.camera.far=110;
 sun.shadow.bias=-.0005;
@@ -443,6 +447,26 @@ function lamp(x,z){
  const light=new THREE.PointLight('#ffd091',2.0,7,2);
  light.position.y=3.4;g.add(light);
 }
+// Batch only repeated, immobile scenery at its original transforms. Keep
+// separate spatial cells for frustum culling, and exclude cottages (cutaways
+// and doors), gifts, characters, particles and all transparent materials.
+function batchVillageScenery(parent,roots,skip=new Set()){
+ if(!compactRender)return;
+ parent.updateWorldMatrix(true,true);const inverse=parent.matrixWorld.clone().invert(),buckets=new Map(),pos=new THREE.Vector3();
+ function collect(node){
+  if(skip.has(node)||!node.visible)return;
+  if(node.isMesh&&!node.children.length&&!node.isSkinnedMesh&&!node.isInstancedMesh&&!Array.isArray(node.material)&&!node.material.transparent&&node.geometry&&!node.morphTargetInfluences){
+   pos.setFromMatrixPosition(node.matrixWorld);const key=[node.geometry.uuid,node.material.uuid,node.castShadow,node.receiveShadow,Math.floor(pos.x/14),Math.floor(pos.z/14)].join('|');
+   if(!buckets.has(key))buckets.set(key,[]);buckets.get(key).push(node);
+  }
+  for(const child of node.children)collect(child);
+ }
+ roots.forEach(collect);
+ for(const meshes of buckets.values()){
+  if(meshes.length<2)continue;const first=meshes[0],batch=new THREE.InstancedMesh(first.geometry,first.material,meshes.length),matrix=new THREE.Matrix4();batch.castShadow=first.castShadow;batch.receiveShadow=first.receiveShadow;
+  meshes.forEach((mesh,i)=>{matrix.multiplyMatrices(inverse,mesh.matrixWorld);batch.setMatrixAt(i,matrix);});batch.instanceMatrix.needsUpdate=true;batch.computeBoundingSphere();parent.add(batch);meshes.forEach(mesh=>mesh.removeFromParent());
+ }
+}
 function snowSurface(){
  const plane=mesh(world,new THREE.PlaneGeometry(76,76),M.snow,0,-.07,0);plane.rotation.x=-Math.PI/2;plane.castShadow=false;
  const roads=profile.roads;
@@ -525,6 +549,7 @@ function populateChristmasScenery(){
 snowSurface();
 populateChristmasScenery();
 buildRescueTerrain();
+if(layout)batchVillageScenery(world,[...world.children],new Set(buildings.map(b=>b.group)));
 const snowGeo=new THREE.BufferGeometry();
 const snowP=new Float32Array(350*3);
 for(let i=0;i<350;i++){
@@ -718,7 +743,7 @@ async function loadActor(kind,x,z,height=2.15,enemy=0){
 }
 async function populateTrees(){
  const types=await Promise.all(['PineTree_Snow_2','PineTree_Snow_4'].map(n=>loadThreeAsset('quaternius:ultimate-nature:'+n,{FBXLoader})));
- const templates=types.map((a,i)=>normalized(a,4.1+i*.45));
+ const templates=types.map((a,i)=>normalized(a,4.1+i*.45)),staticTrees=[];
  for(const [x,z,k] of treeSites){
    treeBlockers.push({x,z,radius:k===1?.8:.95});
   const tree=templates[k-1].clone(true);
@@ -726,14 +751,14 @@ async function populateTrees(){
   tree.scale.multiplyScalar(.78+(Math.abs(x*7+z*11)%5)*.07);
   tree.rotation.y=(x*4+z*3)%6.28;
   tree.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;}});
-  scene.add(tree);
+  scene.add(tree);staticTrees.push(tree);
  }
  // Brighter central village tree: real model plus individual bauble/lamp artwork.
  const center=templates[0].clone(true);
   treeBlockers.push({x:0,z:0,radius:1.65});
  center.position.set(0,center.position.y,0);center.scale.multiplyScalar(2.05);
- scene.add(center);
-
+ scene.add(center);staticTrees.push(center);
+ batchVillageScenery(scene,staticTrees);
 }
 function pickupSparkles(x,z,y=0){
  for(let k=0;k<10;k++){
@@ -892,6 +917,9 @@ function buildCottageInterior(){
   for(let j=0;j<4;j++)cone(room,j%2?M.green:M.pine,0,.64+j*.48,TREE_Z,1.03-j*.18,1.12);
   for(let i=0;i<20;i++){const y=.63+(i%5)*.36,a=i*2.4,r=Math.max(.19,.95-y*.28);ball(room,[M.gold,M.red,M.glass][i%3],Math.cos(a)*r,y,TREE_Z+Math.sin(a)*r,.075);}
   mesh(room,new THREE.OctahedronGeometry(.19),M.gold,0,2.65,TREE_Z);
+  // Floorboards, the tree and its ornaments never move. Batch only these
+  // existing meshes, before creating the animated delivery/exit objects.
+  batchVillageScenery(room,[...room.children]);
   const ring=mesh(room,new THREE.RingGeometry(1.1,1.18,36),new THREE.MeshBasicMaterial({color:'#ffdc78',side:THREE.DoubleSide}),0,.055,TREE_Z);ring.rotation.x=-Math.PI/2;ring.castShadow=false;b.ring=ring;
   b.gift=makeGift(12);b.gift.scale.setScalar(.47);b.gift.position.set(.78,.03,TREE_Z+.58);room.add(b.gift);b.gift.visible=false;
   for(const x of [-2.8,2.8]){box(room,M.woodDark,x,.39,-2.45,1.1,.78,.76);box(room,M.gold,x,.81,-2.45,1.14,.06,.8);ball(room,M.glass,x,1.02,-2.45,.16);}
@@ -1067,25 +1095,26 @@ function updateDeliveryReminder(){
  if(message){state.lastReminderAt=elapsed;state.reminderUntil=elapsed+3.6;badge.textContent=message;}
  badge.classList.toggle('visible',elapsed<(state.reminderUntil||0));
 }
+function setHudText(id,value){const el=$(id),text=String(value);if(el&&el.textContent!==text)el.textContent=text;}
 function updateHud(){
  const warning=$('finalSecondsNotice');if(warning){const show=!endurance&&state.mode==='running'&&state.playMode==='challenge'&&state.finalWarningAt!=null&&state.time>0&&state.activeElapsed-state.finalWarningAt<5;if(show&&warning.textContent!==state.finalWarningText)warning.textContent=state.finalWarningText;warning.classList.toggle('visible',show);}
- $('timerLabel').textContent=endurance?'STAGE':state.playMode==='explore'?'MODE':'TIME';
+ setHudText('timerLabel',endurance?'STAGE':state.playMode==='explore'?'MODE':'TIME');
  const seconds=Math.ceil(state.time);
- $('timer').textContent=endurance?String(state.stage||1):state.playMode==='explore'?'FREE':Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0');
- $('gifts').textContent=state.playMode==='challenge'?Math.min(state.sleighGifts,targetCount)+'/'+targetCount:state.gifts;
- $('carryCount').textContent=carriedCount();$('carryStat').hidden=state.playMode!=='challenge';
- const badge=$('carryBadge');if(badge){badge.hidden=state.playMode!=='challenge'||state.mode==='menu'||state.mode==='ended';$('carryBadgeNumber').textContent=carriedCount();badge.classList.toggle('has-gifts',carriedCount()>0);}
- $('combo').textContent=state.playMode==='challenge'?goalZone():'EXPLORE THE VILLAGE';
+ setHudText('timer',endurance?String(state.stage||1):state.playMode==='explore'?'FREE':Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0'));
+ setHudText('gifts',state.playMode==='challenge'?Math.min(state.sleighGifts,targetCount)+'/'+targetCount:state.gifts);
+ setHudText('carryCount',carriedCount());$('carryStat').hidden=state.playMode!=='challenge';
+ const badge=$('carryBadge');if(badge){badge.hidden=state.playMode!=='challenge'||state.mode==='menu'||state.mode==='ended';setHudText('carryBadgeNumber',carriedCount());badge.classList.toggle('has-gifts',carriedCount()>0);}
+ setHudText('combo',state.playMode==='challenge'?goalZone():'EXPLORE THE VILLAGE');
  $('secretsBadge').hidden=state.playMode==='challenge';
  $('missionFill').style.width=(state.playMode==='challenge'?Math.min(100,state.sleighGifts/targetCount*100):0)+'%';
  $('missionTrack').hidden=state.playMode!=='challenge';
- const raw=rankedStats?.score??state.score;$('score').textContent=(window.elfArcadeDisplayPoints?.(raw)??raw).toLocaleString('en-GB');
- $('treeCount').textContent=state.houseCount+'/'+buildings.length;
+ const raw=rankedStats?.score??state.score;setHudText('score',(window.elfArcadeDisplayPoints?.(raw)??raw).toLocaleString('en-GB'));
+ setHudText('treeCount',state.houseCount+'/'+buildings.length);
  $('treeStat').hidden=state.playMode!=='challenge';
- $('hearts').textContent='♥'.repeat(state.lives)+'♡'.repeat(3-state.lives);
+ setHudText('hearts','♥'.repeat(state.lives)+'♡'.repeat(3-state.lives));
  const staminaHud=$('villageStaminaHud');if(staminaHud)staminaHud.hidden=state.mode==='menu'||state.mode==='ended';const ib=$('interactBtn');if(ib)ib.hidden=!(gesturePilot&&state.mode==='running'&&state.near);
  $('staminaFill').style.width=state.stamina.toFixed(1)+'%';
- $('staminaFill').style.background=state.stamina<15?'#ff796e':state.stamina<35?'#ffc766':'#c4f2b1';if($('staminaValue'))$('staminaValue').textContent=Math.round(state.stamina)+'%';
+ $('staminaFill').style.background=state.stamina<15?'#ff796e':state.stamina<35?'#ffc766':'#c4f2b1';if($('staminaValue'))setHudText('staminaValue',Math.round(state.stamina)+'%');
 }
 function collect(g=state.near){
  if(!g||!g.active||state.mode!=='running')return;
@@ -1647,6 +1676,9 @@ function tick(){
    updateVisibility(dt);
  }
  if(performance.now()-lastMap>110){drawMap();lastMap=performance.now();}
+ // Keep the authored moving shadows; update their separate render pass at
+ // most 10Hz on a phone, not once for every display frame. First frame is fresh.
+ if(compactRender&&performance.now()-lastVillageShadow>=100){renderer.shadowMap.needsUpdate=true;lastVillageShadow=performance.now();}
  renderer.render(scene,camera);
 }
 async function populateReindeer(){
