@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 360 520" preserveAspectRatio="none">
+<defs>
+ <linearGradient id="enamelBack" x1=".05" y1="0" x2=".9" y2="1"><stop stop-color="#f8fcf1"/><stop offset=".55" stop-color="#eef4e8"/><stop offset="1" stop-color="#dbe7d9"/></linearGradient>
+ <linearGradient id="leftWall" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#bdcfc2"/><stop offset="1" stop-color="#e8f0e3"/></linearGradient>
+ <linearGradient id="rightWall" x1="0" y1="0" x2="1" y2="0"><stop stop-color="#e5eee1"/><stop offset="1" stop-color="#bfcec1"/></linearGradient>
+ <radialGradient id="fridgeLamp"><stop stop-color="#fffdeb" stop-opacity=".78"/><stop offset="1" stop-color="#fffdeb" stop-opacity="0"/></radialGradient>
+</defs>
+<rect width="360" height="520" fill="url(#enamelBack)"/>
+<path d="M0 0H23L31 24V500L0 520Z" fill="url(#leftWall)"/>
+<path d="M360 0H337L329 24V500L360 520Z" fill="url(#rightWall)"/>
+<path d="M31 24Q31 15 44 15H316Q329 15 329 24V500" fill="none" stroke="#d1dfd1" stroke-width="1.7"/>
+<path d="M0 0H360V9H0Z" fill="#c8d8ca" opacity=".5"/>
+<ellipse cx="180" cy="22" rx="147" ry="92" fill="url(#fridgeLamp)"/>
+<path d="M32 503H328" fill="none" stroke="#c5d5c6" stroke-opacity=".5" stroke-width="1"/>
+</svg>

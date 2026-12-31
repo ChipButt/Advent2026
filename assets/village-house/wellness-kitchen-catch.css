@@ -1,0 +1,66 @@
+/* Kitchen catch game only. Leave shared room/back-button/recipe UI unchanged. */
+.kitchen-shell[data-mode=collect]{background:#f6ebd5!important}
+.kitchen-shell[data-mode=collect] .kitchen-hud{background:#f6ebd5!important}
+.kitchen-shell[data-mode=collect] .kitchen-targets{background:#f6ebd5!important;padding-bottom:7px}
+.kitchen-shell[data-mode=collect] .kitchen-conveyor{display:block!important;flex:1;min-height:0;position:relative;overflow:hidden!important;container-type:normal;padding:0!important;background:#f2e6d0 url('wellness-kitchen-playfield.svg') center/100% 100% no-repeat;touch-action:none;user-select:none;-webkit-user-select:none;outline:none;isolation:isolate;cursor:grab}
+.kitchen-shell[data-mode=collect] .kitchen-conveyor:active{cursor:grabbing}
+.kitchen-shell[data-mode=collect] .kitchen-fall-item{position:absolute;width:clamp(46px,15vw,60px);height:clamp(46px,15vw,60px);left:0;top:0;transform:translate3d(var(--fall-x,0px),var(--fall-y,0px),0);will-change:transform;pointer-events:none;z-index:2}
+.kitchen-shell[data-mode=collect] .kitchen-fall-item .kitchen-ingredient-art{display:block;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 2px 2px #5f4a373b)}
+.kitchen-shell[data-mode=collect] .kitchen-fall-item svg{width:100%;height:100%;display:block;overflow:visible}
+.kitchen-shell[data-mode=collect] .kitchen-fall-item.kitchen-target-glow{outline:none!important;box-shadow:none!important}
+.kitchen-shell[data-mode=collect] .kitchen-fall-item.kitchen-target-glow::before,.kitchen-shell[data-mode=collect] .kitchen-fall-item.kitchen-target-glow::after{content:'✦';color:#fff8d0;text-shadow:0 0 3px #e7b648,0 1px 2px #8c742c;font-size:17px;z-index:2;position:absolute;right:-1px;top:1px;left:auto;animation:kitchen-ingredient-sparkle .8s ease-in-out infinite alternate;pointer-events:none}
+.kitchen-shell[data-mode=collect] .kitchen-fall-item.kitchen-target-glow::after{left:-2px;right:auto;top:53%;font-size:12px;animation-delay:.35s}
+@keyframes kitchen-ingredient-sparkle{0%{opacity:.45;transform:scale(.75)}100%{opacity:1;transform:scale(1.12)}}
+.kitchen-shell[data-mode=collect] .kitchen-basket{position:absolute!important;left:0;bottom:7px;min-height:0!important;height:auto;display:block;padding:0!important;z-index:5;transform:translate3d(var(--pot-x,0px),0,0);will-change:transform;pointer-events:none}
+.kitchen-shell[data-mode=collect] .kitchen-pan{width:112px!important;height:82px!important;overflow:visible}
+.kitchen-shell[data-mode=collect] .kitchen-pan-fill>span{width:21px;height:21px;margin:0 -4px}
+.kitchen-shell[data-mode=collect] .kitchen-pan-fill{top:29%;bottom:43%}
+.kitchen-shell[data-mode=collect] .kitchen-basket.catch-flash .kitchen-pan{animation:kitchen-pot-catch .22s ease-in-out}
+.kitchen-shell[data-mode=collect] .kitchen-basket.wrong-flash .kitchen-pan{animation:kitchen-pot-wrong .2s ease-in-out}
+@keyframes kitchen-pot-catch{50%{transform:scale(1.035,.96)}}@keyframes kitchen-pot-wrong{50%{transform:rotate(-2deg)}}
+.kitchen-shell[data-mode=collect] .kitchen-playhint{position:absolute;inset:auto 0 0;pointer-events:none;font:500 11px/1 GymFredoka,sans-serif;text-align:center;color:#496856;z-index:3;opacity:.8}
+.kitchen-shell[data-mode=collect] .kitchen-conveyor:focus-visible{outline:2px solid #ba9749;outline-offset:-2px}
+@media(max-width:340px){.kitchen-shell[data-mode=collect] .kitchen-pan{width:94px!important;height:69px!important}.kitchen-shell[data-mode=collect] .kitchen-basket{bottom:6px}.kitchen-shell[data-mode=collect] .kitchen-pan-fill>span{width:18px;height:18px}.kitchen-shell[data-mode=collect] .kitchen-playhint{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.kitchen-shell[data-mode=collect] .kitchen-fall-item.kitchen-target-glow::before,.kitchen-shell[data-mode=collect] .kitchen-fall-item.kitchen-target-glow::after{animation:none}}
+/* A real projection: fixed on the counter plane, independent of ingredient y. */
+.kitchen-shell[data-mode=collect] .kitchen-projected-shadow{position:absolute;left:0;top:0;width:44px;height:10px;pointer-events:none;z-index:1;border-radius:50%;background:radial-gradient(ellipse at center,#294b3d 0%,#35594a 36%,#58746666 64%,transparent 75%);transform:translate3d(var(--shadow-x,0px),var(--shadow-y,0px),0) scale(var(--shadow-size,.58));opacity:var(--shadow-alpha,.13);will-change:transform,opacity}
+.kitchen-shell[data-mode=collect] .kitchen-projected-shadow.is-fading{opacity:0;transition:opacity .2s ease-out}
+.kitchen-shell[data-mode=collect] .kitchen-fall-item .kitchen-ingredient-art{filter:none}
+.kitchen-shell[data-mode=collect] .kitchen-fall-item .kitchen-ingredient-art svg>ellipse[fill="url(#sh)"],.kitchen-shell[data-mode=collect] .kitchen-fall-item[data-ingredient=decoy-cake] svg>ellipse{display:none}
+/* Counter is a true foreground SVG plane, halfway down the seated pot.
+   Falling sprites are behind it; collision occurs above this edge. */
+.kitchen-shell[data-mode=collect] .kitchen-counter-plane{position:absolute;display:block;left:0;right:0;bottom:0;height:36px;z-index:3;pointer-events:none}
+.kitchen-shell[data-mode=collect] .kitchen-counter-plane svg{display:block;width:100%;height:100%}
+.kitchen-shell[data-mode=collect] .kitchen-projected-shadow{z-index:4}
+@media(max-width:340px){.kitchen-shell[data-mode=collect] .kitchen-counter-plane{height:30px}}
+/* Required ingredient cue follows actual alpha silhouette, never an icon tile. */
+.kitchen-shell[data-mode=collect] .kitchen-fall-item.kitchen-target-glow::before,.kitchen-shell[data-mode=collect] .kitchen-fall-item.kitchen-target-glow::after{content:none!important;display:none!important}
+.kitchen-shell[data-mode=collect] .kitchen-fall-item.kitchen-target-glow .kitchen-ingredient-art{filter:drop-shadow(.8px 0 #a87921) drop-shadow(-.8px 0 #a87921) drop-shadow(0 .8px #a87921) drop-shadow(0 -.8px #a87921) drop-shadow(0 0 3px #ffdd6d);animation:required-gold-pulse 1.25s ease-in-out infinite alternate}
+@keyframes required-gold-pulse{from{filter:drop-shadow(.8px 0 #a87921) drop-shadow(-.8px 0 #a87921) drop-shadow(0 .8px #a87921) drop-shadow(0 -.8px #a87921) drop-shadow(0 0 2px #ffdf88)}to{filter:drop-shadow(1px 0 #b17c19) drop-shadow(-1px 0 #b17c19) drop-shadow(0 1px #b17c19) drop-shadow(0 -1px #b17c19) drop-shadow(0 0 5px #ffcd3f)}}
+@media(prefers-reduced-motion:reduce){.kitchen-shell[data-mode=collect] .kitchen-fall-item.kitchen-target-glow .kitchen-ingredient-art{animation:none;filter:drop-shadow(.8px 0 #a87921) drop-shadow(-.8px 0 #a87921) drop-shadow(0 .8px #a87921) drop-shadow(0 -.8px #a87921) drop-shadow(0 0 3px #ffdd6d)}}
+/* The shared frost button is 42px high. Reserve its row rather than overlap the HUD. */
+.kitchen-shell[data-mode=collect] .kitchen-hud{padding-top:51px!important}
+/* Full-size floor-standing appliance entry. Hotspots are unlabeled on art;
+   the physical door and pinned recipe cards each retain accessible names. */
+.kitchen-fridge-scene{background:linear-gradient(#f4e8d1 0%,#ead9bb 76%,#c4a173 82%,#a9794f 100%)!important;overflow:hidden;container-type:size}
+.kitchen-fridge-board{position:absolute!important;top:50%!important;left:50%!important;width:min(100%,80cqh)!important;height:auto;aspect-ratio:4/5;transform:translate(-50%,-50%)!important;perspective:1000px;isolation:isolate}
+.kitchen-fridge-board>.kitchen-fridge-body{display:block;width:100%;height:100%;object-fit:contain;pointer-events:none}
+.kitchen-fridge-board>.kitchen-fridge-door-art{position:absolute;display:block;left:18.25%;top:30%;width:60%;height:57.2%;transform:perspective(800px) rotateY(0deg);transform-origin:0 50%;z-index:2;pointer-events:none;transition:transform .62s cubic-bezier(.23,.76,.24,1),filter .62s ease}
+.kitchen-fridge-scene.door-opening .kitchen-fridge-door-art{transform:perspective(800px) rotateY(-86deg);filter:brightness(.88)}
+.kitchen-fridge-board .kitchen-fridge{position:absolute;top:8.8%;left:18.25%;width:60%;height:78.4%;z-index:3;padding:0!important;color:transparent!important;border-radius:12px!important;background:transparent!important;box-shadow:none!important;border:0!important;cursor:pointer;touch-action:manipulation}
+.kitchen-fridge-board .kitchen-book{position:absolute;top:35.6%;left:28.5%;width:34.25%;height:27.5%;z-index:4;padding:0!important;color:transparent!important;border-radius:7px!important;background:transparent!important;box-shadow:none!important;border:0!important;cursor:pointer;touch-action:manipulation}
+.kitchen-fridge-board .kitchen-room-hotspot:focus-visible{outline:2px solid #bd9b50;outline-offset:2px}
+.kitchen-fridge-board .kitchen-room-hotspot:active{background:#e7ecc71a!important}
+.kitchen-shell[data-mode=room],.kitchen-shell[data-mode=opening]{background:#ead9bb!important}
+.kitchen-shell[data-mode=collect] .kitchen-conveyor{background:#edf4e7 url('wellness-kitchen-playfield.svg') center/100% 100% no-repeat!important}
+@media(max-height:640px) and (max-width:360px){.app :is(.kitchen-shell[data-mode=room],.kitchen-shell[data-mode=opening]) .gym-back{position:fixed!important;top:8px!important;right:12px!important}}
+@media(prefers-reduced-motion:reduce){.kitchen-fridge-board>.kitchen-fridge-door-art{transition-duration:.13s}}
+/* Responsive room planes extend edge to edge; no clipped square backdrop seams. */
+.kitchen-fridge-scene{background:linear-gradient(128deg,#f8edd6,#ead9bb 64%,#d9c4a0)!important}
+.kitchen-fridge-scene::before{content:'';position:absolute;inset:auto 0 0;height:calc(50% - min(38.75cqw,31cqh));background:url('wellness-kitchen-fridge-floor.svg') center/100% 100% no-repeat;pointer-events:none;z-index:0}
+.kitchen-fridge-board{z-index:1}
+/* Use a long focal length and only one perspective transform: the door
+   remains the same physical height instead of ballooning towards camera. */
+.kitchen-fridge-board{perspective:none!important}
+.kitchen-fridge-board>.kitchen-fridge-door-art{transform:perspective(2400px) rotateY(0deg)}
+.kitchen-fridge-scene.door-opening .kitchen-fridge-door-art{transform:perspective(2400px) rotateY(-86deg)}

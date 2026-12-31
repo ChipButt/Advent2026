@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 500">
+<defs>
+ <linearGradient id="wall" x1=".06" y1="0" x2=".88" y2="1"><stop stop-color="#f8edd6"/><stop offset=".64" stop-color="#ead9bb"/><stop offset="1" stop-color="#d5bd97"/></linearGradient>
+ <linearGradient id="floor" x2=".08" y2="1"><stop stop-color="#ccab7e"/><stop offset="1" stop-color="#a9794f"/></linearGradient>
+ <radialGradient id="floorShadow"><stop stop-color="#4a392e" stop-opacity=".52"/><stop offset=".5" stop-color="#5c493b" stop-opacity=".27"/><stop offset="1" stop-color="#665044" stop-opacity="0"/></radialGradient>
+ <linearGradient id="shell" x1="0" y1=".04" x2=".96" y2=".86"><stop stop-color="#dce2c8"/><stop offset=".15" stop-color="#c1c9b2"/><stop offset=".58" stop-color="#8da99a"/><stop offset="1" stop-color="#587c6c"/></linearGradient>
+ <linearGradient id="side" x1="0" y1="0" x2="1" y2=".7"><stop stop-color="#587b6c"/><stop offset=".44" stop-color="#405d51"/><stop offset="1" stop-color="#2f473e"/></linearGradient>
+ <linearGradient id="freezer" x1=".15" y1=".03" x2=".75" y2=".96"><stop stop-color="#98b1a0"/><stop offset=".34" stop-color="#779b88"/><stop offset=".9" stop-color="#4f7664"/><stop offset="1" stop-color="#426557"/></linearGradient>
+ <linearGradient id="handle" x1="0" y1="0" x2="1" y2=".2"><stop stop-color="#816135"/><stop offset=".22" stop-color="#d2b276"/><stop offset=".44" stop-color="#f3dfaa"/><stop offset=".72" stop-color="#c09b5e"/><stop offset="1" stop-color="#73582f"/></linearGradient>
+ <linearGradient id="cavity" x1=".02" y1=".04" x2=".95" y2=".96"><stop stop-color="#eef5e6"/><stop offset=".4" stop-color="#f9fcf1"/><stop offset="1" stop-color="#c4d3ca"/></linearGradient>
+ <linearGradient id="glass" x2="0" y2="1"><stop stop-color="#edf8ee" stop-opacity=".92"/><stop offset="1" stop-color="#a9c1b0" stop-opacity=".84"/></linearGradient>
+ <linearGradient id="innerSide" x1="0" y1="0" x2="1" y2=".3"><stop stop-color="#9bb1aa"/><stop offset="1" stop-color="#d4e3d5"/></linearGradient>
+ <linearGradient id="gasket" x2="0" y2="1"><stop stop-color="#71897c"/><stop offset="1" stop-color="#465c52"/></linearGradient>
+ <clipPath id="innerFridge"><rect x="86" y="158" width="218" height="269" rx="11"/></clipPath>
+</defs>
+<!-- floor contact shadow; room backdrop is a separate responsive plane -->
+<ellipse cx="201" cy="454" rx="157" ry="20" fill="url(#floorShadow)"/>
+<!-- plinth and feet sit on the ground -->
+<rect x="74" y="431" width="248" height="19" rx="6" fill="#344a42" stroke="#2c3d35" stroke-width="1.3"/>
+<rect x="83" y="446" width="22" height="8" rx="3" fill="#293b34"/>
+<rect x="289" y="446" width="22" height="8" rx="3" fill="#293b34"/>
+<path d="M324 436l-5 12-10 6h15l12-8v-12" fill="#293b34" opacity=".9"/>
+<!-- external side wall and top face, joined without floating edges -->
+<path d="M315 38 336 26Q342 29 342 43V426Q340 438 326 444L315 446Z" fill="url(#side)" stroke="#38574b" stroke-width="2"/>
+<path d="M73 35Q75 24 90 22H320Q333 22 339 29L318 42H74Z" fill="#bfcab5" stroke="#687e6d" stroke-width="1.8" stroke-linejoin="round"/>
+<path d="M91 25H318Q329 25 332 29" fill="none" stroke="#eff2d8" stroke-opacity=".8" stroke-width="1.6" stroke-linecap="round"/>
+<rect x="65" y="35" width="255" height="412" rx="17" fill="url(#shell)" stroke="#557464" stroke-width="2.2"/>
+<path d="M73 50Q73 42 83 42H306" stroke="#f0efd9" stroke-width="2.1" stroke-opacity=".75" fill="none" stroke-linecap="round"/>
+<!-- fixed freezer door and physical handle -->
+<rect x="73" y="44" width="239" height="99" rx="11" fill="url(#gasket)" stroke="#3f594d" stroke-width="1.6"/>
+<rect x="75" y="46" width="235" height="94" rx="10" fill="url(#freezer)" stroke="#547666" stroke-width="1.2"/>
+<path d="M83 55Q83 51 94 51H296" stroke="#c5d8c4" stroke-width="1.7" stroke-opacity=".75" fill="none" stroke-linecap="round"/>
+<path d="M80 130Q80 135 91 135H294" stroke="#36584a" stroke-opacity=".6" stroke-width="1.4" fill="none"/>
+<rect x="284" y="73" width="10" height="45" rx="4.8" fill="#354f43" opacity=".58"/>
+<rect x="282" y="70" width="11" height="46" rx="5.5" fill="url(#handle)" stroke="#8a6c40" stroke-width=".9"/>
+<path d="M285.2 75V111" fill="none" stroke="#fff0c3" stroke-width="1.3" stroke-linecap="round" opacity=".75"/>
+<path d="M72 146H313" stroke="#415e50" stroke-width="2" stroke-linecap="round"/>
+<!-- the real compartment behind the hinged main door -->
+<rect x="74" y="150" width="238" height="289" rx="13" fill="url(#gasket)" stroke="#3f5d50" stroke-width="1.6"/>
+<rect x="81" y="155" width="225" height="278" rx="13" fill="url(#cavity)" stroke="#9eb4a5" stroke-width="1.5"/>
+<g clip-path="url(#innerFridge)">
+ <path d="M80 153L103 174V408L82 432Z" fill="url(#innerSide)"/>
+ <path d="M307 153L286 174V408L305 432Z" fill="#bccdc1"/>
+ <path d="M103 174H286V408H103Z" fill="#f4f8e9" stroke="#d0e0cf" stroke-width="1"/>
+ <path d="M103 174 80 153H307L286 174Z" fill="#e1ebdc"/>
+ <path d="M82 432L103 408H286L305 432Z" fill="#d4e2d1"/>
+ <rect x="170" y="163" width="45" height="7" rx="3.5" fill="#fff8ca" stroke="#c4d2ae" stroke-width=".6"/>
+ <!-- empty clear glass shelves, joined to side recesses -->
+ <g fill="url(#glass)" stroke="#9aac9c" stroke-width="1">
+   <path d="M103 235H286L300 245H90Z"/><path d="M90 245H300V249H90Z"/>
+   <path d="M103 315H286L300 325H90Z"/><path d="M90 325H300V329H90Z"/>
+ </g>
+ <path d="M107 370H281L292 420H95Z" fill="#dce8d7" stroke="#b7c9b7" stroke-width="1.2"/>
+ <rect x="110" y="374" width="168" height="11" rx="4" fill="#c2d4c2"/>
+</g>
+<path d="M82 156Q82 151 91 151H296" stroke="#eff5de" stroke-width="1.4" opacity=".9" fill="none" stroke-linecap="round"/>
+<path d="M78 172V423" stroke="#b8cbba" stroke-width="1.2" fill="none"/>
+<!-- grounded lower kickplate with small recessed ventilation -->
+<path d="M75 439H310" stroke="#6b897a" stroke-width="1.1"/>
+<g stroke="#263c34" stroke-opacity=".63" stroke-width="1"><path d="M155 444H235M155 446H235"/></g>
+</svg>

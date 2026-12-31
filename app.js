@@ -1538,8 +1538,9 @@ function paintArcadeTab(){
  if(heading)heading.textContent=locked?"The Arcade":"The event calendar";
  if(kicker)kicker.textContent=locked?"THE VILLAGE · COMING SOON":"THE NORTH POLE · WINTER GAMES";
  for(const nav of document.querySelectorAll('[data-nav="events"]')){
-  const label=nav.querySelector(".nav-label");if(label)label.textContent=locked?"The Arcade":"Events";
-  nav.setAttribute("aria-label",locked?"The Arcade":"Events");
+  const label=nav.querySelector(".nav-label");if(label)label.textContent=locked?"Arcade":"Events";
+  nav.setAttribute("aria-label",locked?"Arcade":"Events");
+  const mark=nav.querySelector(".nav-mark");if(mark){const existing=mark.querySelector(".arcade-three-machine-icon");if(locked&&!existing){const icon=document.createElement("img");icon.className="arcade-three-machine-icon";icon.src="./assets/village-house/arcade-tab.svg";icon.alt="";icon.style.cssText="width:100%;height:100%;object-fit:contain;display:block";mark.replaceChildren(icon);}else if(!locked&&existing){mark.innerHTML='<span class="elf-icon elf-icon--events" aria-hidden="true"></span>';}}
  }
  return locked;
 }
