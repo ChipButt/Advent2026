@@ -2461,10 +2461,20 @@ function openCreatorHelp(){
  ["How do I play on another device?",[introLines[13]]]
  ];
  if(elfingtonWorldActive()){
-  const oldEvent=/Introduction to the app|find my way around|practise an event|official event attempts|championship points|event settings and instructions|earn Personal Awards/i;
-  topics=topics.filter(([label])=>!oldEvent.test(label));
-  topics.unshift(["What’s new in Elfington?",()=>window.ElfOpenTransitionNewspaper?.()],["What is the Arcade?",[slide("cal","Open the Arcade to choose a game. Eligible games earn Tickets, except the featured Game of the Week, which earns snowballs instead.")]],["How do I buy snowballs?",[slide("ad","Tap the snowball in the top banner. Choose the quantity and confirm. One Ticket buys one snowball.")]],["Where are my awards and results?",[slide("cal","Open Village and tap the Hall of Fame to find the final championship results, event leaderboards and Personal Awards. You can replay the closing ceremony there.")]])
-  topics.push(["What is the Wellness Centre?",[slide("cal","Open Wellness Centre in the bottom navigation to visit the Gym, Kitchen or Sauna. In January, selected daily resolutions can also earn a Ticket multiplier until midnight.")]]);
+  const install=topics.find(([label])=>label.includes('install the app'))?.[1];
+  const answers=[
+   ["How do I find my way around?","Use the five bottom tabs for My Cottage, Village, Arcade, Wellness Centre and Profile. Tap the question mark for help specific to the screen you’re on."],
+   ["How do I play games and earn Tickets?","Choose a machine or a table game in the Arcade. Each game has instructions and high scores. Eligible completed games award Tickets; the featured Game of the Week awards snowballs instead."],
+   ["How do I choose resolutions?","In January, tap the scroll in My Cottage and choose five resolutions. Complete their activities each day to increase your Arcade Ticket multiplier until midnight UK time."],
+   ["What is in the Wellness Centre?","Choose the Gym, Kitchen or Sauna, or use the reception water cooler. Willow is at the reception desk if you need assistance."],
+   ["How do I buy or throw snowballs?","Tap the snowball balance in the top banner to buy them for one Ticket each, or earn them from the featured game. Visit a player’s cottage and enter their snowball arena. Hold and slide to aim, then release to throw."],
+   ["How do I decorate or adopt a companion?","Tap your tree, cottage or elf in My Cottage to customise them. The General Store has clothing and decorations, and the Adoption Centre has companions."],
+   ["Where are my awards?","Open Personal Awards in Profile. Tap any badge to see its requirements. The Hall of Fame in the Village holds the final 2026 competition results and ceremony."],
+   ["How do I manage my account?","Open Profile and Settings for your name, password and notifications. Use Edit My Elf to customise your elf. Sign in with the same account on another device to keep your progress."],
+   ["How do I switch family players?","If you use Family Clubhouse, choose Switch Competitor. Each family player keeps their own elf and progress."]
+  ];
+  topics=answers.map(([label,answer])=>[label,()=>{const text=document.createElement("p");text.className="entry-description";text.style.cssText="text-align:left;padding:12px;margin:4px 0 12px;line-height:1.5;background:#fffdf5;border-radius:10px;";text.textContent=answer;const active=[...$("creatorHelpTopics").querySelectorAll("button")].find(b=>b.textContent===label);$("creatorHelpTopics").querySelector(".entry-description")?.remove();active?.after(text);text.scrollIntoView({block:"nearest"});}]);
+  if(install)topics.push(["How do I install the app on my Home Screen?",install]);
   page.querySelector(".kicker").textContent="YOUR ELFINGTON";
  }else page.querySelector(".kicker").textContent="YOUR ELFLYMPICS";
  const host=$("creatorHelpTopics");host.replaceChildren();
