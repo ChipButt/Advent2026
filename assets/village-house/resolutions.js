@@ -32,7 +32,7 @@ window.installResolutions=function(){
  function taskDescription(x,n=x.target||x.threshold||1){switch(x.key){
   case 'visit-players':return 'Go to Village accommodation and visit '+n+' different players’ cottages.';
   case 'meet-new-people':return 'Visit a player’s cottage you haven’t visited in the last 7 days.';
-  case 'own-companion-care':return 'Open your companion at My Cottage. Give a treat, pet and play.';
+  case 'own-companion-care':return state.plots.me?.companion?'Open your companion at My Cottage. Give a treat, pet and play.':'Adopt a companion at the Adoption Centre. Then give a treat, pet and play.';
   case 'guest-companion-care':return 'Visit '+n+' other players’ companions. Give a treat, pet or play with each.';
   case 'give-gift':return 'Send a gift to another player. Choose something from the shop or an item you own.';
   case 'snowball-throw':return 'Visit another player’s cottage and throw a snowball at them. A hit isn’t required.';
@@ -72,7 +72,10 @@ window.installResolutions=function(){
   for(let i=0;i<labels.length;i++){const [label,action,art]=labels[i],done=precise?item.actions_completed.includes(action):i<item.progress,segment=node('span','res-milestone'+(done?' achieved':''));segment.setAttribute('aria-label',label+(done?' done':' not done'));const icon=node('span','res-milestone-art');icon.innerHTML=progressArt[art];segment.append(icon,node('span','',label));line.append(segment);}return line;
  }
  function hide(){overlay.hidden=true;btn.focus();}
- function link(key){hide();if(key==='give-gift')void openOwnedGiftPicker();else if(key==='own-companion-care'){if(state.plots.me?.companion)openPet();else showVillage('map');}else if(['gym-workout','gym-stamina','gym-strength','sauna-relax','kitchen-recipe','hydration-water'].includes(key)){const wellness=parent.document.querySelector('[data-nav=wellness]');if(wellness)wellness.click();else if(window.GymPreview?.enabled)showVillage('gym');else showVillage('map');}else showVillage('accommodation');}
+ function link(key){hide();if(key==='give-gift'){void openOwnedGiftPicker();return;}if(key==='own-companion-care'){if(state.plots.me?.companion)openPet();else openShopDepartment('adoption');return;}
+  const target=({'gym-workout':'gym','gym-stamina':'run','gym-strength':'lift','sauna-relax':'sauna','kitchen-recipe':'kitchen','hydration-water':'hydration'})[key];if(target){const wellness=parent.document.querySelector('[data-nav=wellness]');if(window.GymPreview?.queueResolutionTarget(target)){if(wellness)wellness.click();else showVillage('gym');}else showVillage('map');return;}
+  if(key==='guest-companion-care'){openResolutionAccommodation('companion');return;}if(key==='snowball-throw'||key==='snowball-hit'){openResolutionAccommodation('snowball');return;}openResolutionAccommodation(null);
+ }
  const serverTime=()=>Date.parse(server?.server_now)+performance.now()-receivedAt;
  const until=x=>Date.parse(x.active_until||'');
  const active=()=>allowed()?(server.progress||[]).filter(x=>Number.isFinite(until(x))&&until(x)>serverTime()):[];

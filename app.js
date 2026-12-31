@@ -291,12 +291,19 @@ async function queueWinterPractice(r){
 }
 async function deliverWinterShots(owner){
  if(!winterServerActive(owner)||!winterCurrent(owner)||winterShotBusy)return;
- winterShotBusy++;
- try{for(const p of winterStored(winterShotPrefix,winterShotMemory,owner)){
-  if(!winterCurrent(owner))break;
-  if(p.expiresAt<=Date.now()){winterForget(winterShotPrefix,winterShotMemory,p);continue;}
-  try{await winterRPC(owner,"elf_winter_resolve",{p_id:p.id,p_hit:p.hit??null},1);winterForget(winterShotPrefix,winterShotMemory,p);}catch(_){break;}
- }}finally{winterShotBusy--;}
+ const pending=winterStored(winterShotPrefix,winterShotMemory,owner);if(!pending.length)return;
+ let resolutionBefore=null,resolved=false;winterShotBusy++;
+ try{
+  // Only a stored, still-live shot triggers a one-off pre-settlement snapshot.
+  // The January presenter can distinguish newly earned receipts after reload
+  // from already completed receipts whose response was lost.
+  if(pending.some(p=>p.expiresAt>Date.now()))resolutionBefore=await window.ElfResolutionBeforeRecoveredShot?.(owner);
+  for(const p of pending){
+   if(!winterCurrent(owner))break;
+   if(p.expiresAt<=Date.now()){winterForget(winterShotPrefix,winterShotMemory,p);continue;}
+   try{const landed=await winterRPC(owner,"elf_winter_resolve",{p_id:p.id,p_hit:p.hit??null},1);if(typeof landed!=="boolean")throw Error("Invalid shot response");winterForget(winterShotPrefix,winterShotMemory,p);resolved=true;}catch(_){break;}
+  }
+ }finally{winterShotBusy--;if(resolved&&winterCurrent(owner))window.ElfResolutionRecoveredShot?.(owner,resolutionBefore);}
 }
 async function winterAck(owner,c,m){
  const key=owner+":"+c+":"+m;winterAckPending.set(key,{owner,c,m});
@@ -3514,12 +3521,12 @@ window.addEventListener("pageshow",e=>{if(e.persisted&&ready&&state.session)void
 document.addEventListener("visibilitychange",()=>{const podium=$("championshipPodium");if(podium)podium.dataset.paused=String(document.hidden||state.view!=="standings");});
 function finaleExclusive(){return document.documentElement.classList.contains("elf-finale-exclusive");}
 function refreshVisibleBoards(){if(document.hidden||finaleExclusive())return;if($("boardDialog").open)void refreshEventBoard();else if(homeVisible())void refreshHomeBoards();else if(state.view==="standings")void refreshFullStandings();}
-setInterval(()=>{if(document.hidden||finaleExclusive())return;void trackDailyVisit();void winterRefresh();if(snowPreviewEnabled())snowPreviewPaint();refreshFinalCalendarClock();if(!workshop&&!state.race&&["home","events","standings"].includes(state.view))void loadEvents();refreshVisibleBoards();},5000);
+setInterval(()=>{if(document.hidden||finaleExclusive())return;void trackDailyVisit();void winterRefresh();if(snowPreviewEnabled())snowPreviewPaint();refreshFinalCalendarClock();window.ElfArcadeHub?.tick?.();if(!workshop&&!state.race&&["home","events","standings"].includes(state.view))void loadEvents();refreshVisibleBoards();},5000);
 // Refresh across both cutoffs without disturbing an active race or score recovery.
 let lastFinalClockPhase="";
 function refreshFinalCalendarClock(){
- const phase=finalCalendarPhase();if(lastFinalClockPhase===phase&&calendarRevision.split("|").slice(0,2).join("|")===phase)return;lastFinalClockPhase=phase;
- calendarRevision="";homeBoardLast=0;if(finalEventsLocked()&&!finalBoardReady())fullBoardLast=0;renderCalendar();renderChampionshipPodium();
+ const phase=finalCalendarPhase();if(lastFinalClockPhase===phase&&calendarRevision.split("|").slice(0,2).join("|")===phase)return;const changed=lastFinalClockPhase!==""&&lastFinalClockPhase!==phase;lastFinalClockPhase=phase;
+ calendarRevision="";homeBoardLast=0;if(finalEventsLocked()&&!finalBoardReady())fullBoardLast=0;renderCalendar();renderChampionshipPodium();if(changed)window.ElfArcadeHub?.tick?.(true);
  if($("eventDialog").open&&!raceHelp&&!state.race){
   if(finalEventsLocked()){$("eventDialog").close();state.selected=null;toast("The Elflympics 2026 events are now locked.");}
   else if(newOfficialClosed()){$("officialButton").disabled=true;if(state.selected?.mode!=="practice")$("startEventButton").disabled=true;if(state.selected?.step==="how")showEventNotice(eventAttemptNotice(state.selected.day));}
