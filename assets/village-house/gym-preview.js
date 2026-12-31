@@ -95,7 +95,7 @@
  const RECEPTION_FAQ=Object.freeze([
  ['How can I get more active?','Fancy getting moving? Pop into the Gym and pick whichever exercise you enjoy. Try a 200 m run, 10 weight-lifting reps or 22 star jumps. For your general fitness resolution, one completed exercise a day is enough.'],
  ['How can I make time to relax?','The Sauna’s a lovely place to take a breather. Tap the hot rocks and give yourself a whole minute to relax.'],
- ['How do I use the water cooler?','Tap the water cooler in reception, pick up your glass, then tap to fill. Tilt your phone to pour the water out, all the way to horizontal or beyond to finish. If your device cannot use motion, hold the glass instead. Finish drinking to complete your Drink more water resolution.'],
+ ['How do I use the water cooler?','Tap the water cooler in reception, pick up your glass, then tap to fill. Tilt your phone to pour the water out, all the way to horizontal or beyond to finish. If your device cannot use motion, hold the glass instead. If you’ve chosen Drink more water, finishing your glass counts towards today’s resolution.'],
  ['How can I eat healthier?','Why not try something new in the Kitchen? Pick a recipe that suits you, catch the ingredients, then save the recipe to your collection. You can also top up at the water cooler here in reception.'],
  ['How do resolutions work?','Choose five things you’d like to work on this January. Each completed resolution increases your Arcade ticket boost until midnight UK time. Complete more today for a bigger boost!']
  ]);
