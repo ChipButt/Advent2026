@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 104 112" role="img" aria-label="Woven drawstring letter bag">
+ <defs>
+  <radialGradient id="linen" cx=".29" cy=".23" r=".84"><stop stop-color="#fff0cb"/><stop offset=".4" stop-color="#ecd095"/><stop offset=".73" stop-color="#bd935a"/><stop offset="1" stop-color="#8c633d"/></radialGradient>
+  <linearGradient id="neck" x1="0" x2=".9" y1=".1" y2=".8"><stop stop-color="#f8e4b6"/><stop offset=".5" stop-color="#d1aa6d"/><stop offset="1" stop-color="#987147"/></linearGradient>
+  <linearGradient id="fold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f7dfaa" stop-opacity=".85"/><stop offset=".53" stop-color="#b1844c" stop-opacity=".25"/><stop offset="1" stop-color="#815a35" stop-opacity=".78"/></linearGradient>
+  <linearGradient id="seam" x1="0" x2="1"><stop stop-color="#9c754b"/><stop offset=".5" stop-color="#e3c58a"/><stop offset="1" stop-color="#88603c"/></linearGradient>
+  <linearGradient id="cord" x1="0" y1="0" x2="0" y2="1"><stop stop-color="#d6b375"/><stop offset=".5" stop-color="#9b713d"/><stop offset="1" stop-color="#65462b"/></linearGradient>
+  <pattern id="hemp" width="4.2" height="4.2" patternUnits="userSpaceOnUse"><path d="M0 .7H4.2M0 2.7H4.2" stroke="#f3d8a0" stroke-width=".36" opacity=".7"/><path d="M.6 0V4.2M2.7 0V4.2" stroke="#775637" stroke-width=".36" opacity=".55"/></pattern>
+  <clipPath id="body"><path d="M36 32C29 37 18 45 12.5 57.5C5 73 5 90 15.7 99C24 106.7 42 109.5 58.8 108C79.4 106.3 92.4 100 94.8 87C98 70.2 89 52.6 72 39.5L66 32Z"/></clipPath>
+  <clipPath id="top"><path d="M37 32 32 22 27 8Q33 9 38 11L44 6 51 10 61 5 69 10 77 8 72 23 65 32Z"/></clipPath>
+ </defs>
+ <ellipse cx="54" cy="106.7" rx="40" ry="4.5" fill="#182b21" opacity=".27"/>
+ <!-- Rounded, full, subtly asymmetrical cloth body. -->
+ <path d="M36 32C29 37 18 45 12.5 57.5C5 73 5 90 15.7 99C24 106.7 42 109.5 58.8 108C79.4 106.3 92.4 100 94.8 87C98 70.2 89 52.6 72 39.5L66 32Z" fill="url(#linen)" stroke="#735132" stroke-width="2.25" stroke-linejoin="round"/>
+ <g clip-path="url(#body)">
+  <path d="M34 32C24 40 12 55 10 73C8 83 12 96 22 100C19 87 18 74 24 62C28 51 35 44 41 35Z" fill="url(#fold)" opacity=".76"/>
+  <path d="M40 33C31 47 27 57 27 72C31 62 39 48 46 34Z" fill="#9c703f" opacity=".23"/>
+  <path d="M46 34C44 47 42 52 39 59C46 52 51 44 52 33Z" fill="#fff1c6" opacity=".52"/>
+  <path d="M59 33C59 46 65 56 70 62C67 51 65 44 64 33Z" fill="#8b6037" opacity=".34"/>
+  <path d="M68 35C80 48 88 62 89 77C90 89 84 99 72 103C78 87 76 73 70 63C65 50 63 42 64 34Z" fill="url(#fold)" opacity=".63"/>
+  <path d="M13 83C15 98 29 104 45 107C32 98 26 93 22 82C25 99 16 92 13 83Z" fill="#8f653c" opacity=".27"/>
+  <path d="M22 102Q49 109 81 99L85 104 61 113 28 111Z" fill="#8a603a" opacity=".33"/>
+  <path d="M15 59Q25 48 36 40M31 44Q34 42 39 38M70 42Q84 55 86 67" fill="none" stroke="#fff0c6" stroke-width="1.9" stroke-linecap="round" opacity=".55"/>
+  <path d="M13 76Q11 91 22 99M22 98Q48 108 77 100Q89 94 91 81" fill="none" stroke="url(#seam)" stroke-width="2.6" opacity=".76"/>
+  <path d="M16 79Q15 91 24 97Q49 105 76 98Q86 92 88 83" fill="none" stroke="#755130" stroke-width="1.1" stroke-dasharray="1.6 2.7" stroke-linecap="round" opacity=".65"/>
+  <path d="M0 0h104v112H0Z" fill="url(#hemp)" opacity=".30"/>
+ </g>
+ <!-- Gathered neck with a hand-sewn, irregular cloth rim. -->
+ <path d="M37 32 32 22 27 8Q33 9 38 11L44 6 51 10 61 5 69 10 77 8 72 23 65 32Z" fill="url(#neck)" stroke="#765333" stroke-width="2" stroke-linejoin="round"/>
+ <g clip-path="url(#top)">
+  <path d="M29 8 41 30 45 32 38 11 45 6 48 30 52 32 54 10 61 5 59 30 63 32 71 10 77 8 68 32Z" fill="#9b7042" opacity=".32"/>
+  <path d="M32 12 42 29M49 12 51 29M66 12 61 30" stroke="#fff1c6" stroke-width="1.65" stroke-linecap="round" opacity=".64"/>
+  <path d="M30 12Q44 15 51 12Q64 15 74 11" fill="none" stroke="#8f653a" stroke-width="1.05" stroke-dasharray="1.6 2.2" opacity=".73"/>
+  <path d="M0 0h104v112H0Z" fill="url(#hemp)" opacity=".24"/>
+ </g>
+ <!-- Real knotted drawcord: rear wrap, crossing loops, knot and loose tails. -->
+ <path d="M34 29Q50 35 69 29" fill="none" stroke="#5f432b" stroke-width="5.1" stroke-linecap="round"/>
+ <path d="M34 28.4Q50 34 69 28.4" fill="none" stroke="url(#cord)" stroke-width="3.3" stroke-linecap="round"/>
+ <path d="M64 30C77 19 88 22 84.5 30C82 36 69 35 64 30C59 27 70 36 74 44C77 50 75 56 73 60" fill="none" stroke="#6b492b" stroke-width="4.7" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M64 30C77 19 88 22 84.5 30C82 36 69 35 64 30C59 27 70 36 74 44C77 50 75 56 73 60" fill="none" stroke="url(#cord)" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+ <path d="M65 32C77 34 86 43 86 51" fill="none" stroke="#6d4b2b" stroke-width="4.1" stroke-linecap="round"/>
+ <path d="M65 32C77 34 86 43 86 51" fill="none" stroke="#b58b50" stroke-width="2.3" stroke-linecap="round"/>
+ <path d="M61 28Q66 25 70 30Q71 35 65 36Q60 33 61 28Z" fill="url(#cord)" stroke="#68482c" stroke-width="1.25"/>
+ <path d="M63 29 67 33" stroke="#e6c284" stroke-width="1.25" stroke-linecap="round"/>
+ <path d="M72.5 61 73 63M85.5 52 85.8 54" stroke="#9b7545" stroke-width="2.7" stroke-linecap="round"/>
+</svg>

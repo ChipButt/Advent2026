@@ -1,0 +1,19 @@
+MIGRATION 20261230001000_elfington_syrup_score_v4.sql
+MIGRATION 20261230003000_elfington_sweets_endurance.sql
+MIGRATION 20261230003100_elfington_knockdown_first_clear_reward.sql
+MIGRATION 20261230004000_elfington_ice_move_endurance.sql
+MIGRATION 20261230004100_elfington_ice_boundary_cashout.sql
+MIGRATION 20261230009112_elfington_crystal_burst_score_v3.sql
+MIGRATION 20261230009120_elfington_dash_course_v3.sql
+BOOT_RPC rest/v1/events,rest/v1/rpc/elf_arcade_catalog,rest/v1/rpc/elf_finale_summary,auth/v1/user,functions/v1/family-clubhouse,rest/v1/rpc/elf_my_moderation,rest/v1/rpc/elf_finale_summary,rest/v1/profiles,rest/v1/race_attempts,rest/v1/overall_standings,rest/v1/rpc/elf_my_early_access,rest/v1/rpc/elf_finale_summary,rest/v1/rpc/elf_winter_sync,rest/v1/rpc/elf_snowball_supply
+TABLE FOOTER {"label":"10 points equals 1 Ticket","text":"10 points = 1","src":"./assets/elfington/ticket-price.svg","valid":true,"cap":false,"capFit":true}
+GUIDES 3 fixed chrome and explicit selection persistence 2 390 {"fixed":[[31,76,328,64],[31,536,328,42],[31,583,328,130],[31,718,328,48],[31,771,328,48]],"pane":[386,386],"pageHeight":844,"windowHeight":844}
+START {"seq":0,"state":{"rack":["O","?","A","O","L","I","A"],"board":{},"phase":"battle","score":0,"ending":null,"went_out":null,"bag_count":86,"cpu_score":0,"last_type":null,"difficulty":2,"last_words":[],"turns_left":null,"whose_turn":"player","last_points":0,"match_rules":"word-full-match-v3","turns_taken":0,"cpu_last_type":null,"match_outcome":null,"cpu_last_cells":[],"cpu_last_words":[],"cpu_rack_count":7,"cpu_last_points":0,"last_rack_value":null,"scoreless_turns":0,"cpu_last_rack_value":null},"result":null,"status":"active","ack_seq":null,"game_id":"word-tiles","tickets":20,"challenge":{"rack":["O","?","A","O","L","I","A"],"size":15,"board":{},"phase":"battle","score":0,"ending":null,"version":3,"went_out":null,"bag_count":86,"cpu_score":0,"last_type":null,"difficulty":2,"last_words":[],"turns_left":null,"whose_turn":"player","last_points":0,"match_rules":"word-full-match-v3","turns_taken":0,"ranked_level":2,"cpu_last_type":null,"match_outcome":null,"ranked_policy":"fixed-level-v1","cpu_last_cells":[],"cpu_last_words":[],"cpu_rack_count":7,"cpu_last_points":0,"last_rack_value":null,"scoreless_turns":0,"cpu_last_rack_value":null,"difficulty_score_policy":"word-difficulty-v1"},"snowballs":0,"attempt_id":"9c9f9810-178c-4cfc-96ca-4737b9e90428","server_now":"2026-12-31T01:54:41.102+00:00","reward_policy":{"mode":"score","summary":"1 Ticket per 10 points.","version":"score-v4","benchmark":null,"level_type":"difficulty","score_step":10,"points_basis":"native","points_scale":null,"ranked_level":2,"ranked_policy":"fixed-level-v1","raw_score_step":40,"points_description":null}}
+ACTION play active 1 12 [ 'ALODIA' ]
+SCOREBOARD GEOMETRY {"width":370,"frame":384}
+BAG LABEL COUNT PIXEL BOUNDS {"bag":[137,6,181,49],"label":[192,9,241,19],"count":[204,20,229,46],"container":[136,6,248,49],"imageLoaded":true,"separate":true}
+ACTUAL BAG REFILL 0 86 77 ["ALODIA"] 12 [ 'DUTY' ] 12
+ACTION play active 2 26 [ 'WOO' ]
+SCOREBOARD GEOMETRY {"width":370,"frame":384}
+BAG LABEL COUNT PIXEL BOUNDS {"bag":[137,6,181,49],"label":[192,9,241,19],"count":[203,20,230,46],"container":[136,6,248,49],"imageLoaded":true,"separate":true}
+ACTUAL BAG REFILL 1 77 72 ["WOO"] 14 [ 'ZETA' ] 15
