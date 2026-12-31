@@ -1,0 +1,682 @@
+{
+  "source": "3f4d5d3cb627b604e215015f695c7dc027d556a4",
+  "project": "qkxjvcsnqgpgpdwvdron",
+  "manifest": [
+    {
+      "file": "20261225000500_elfington_arcade_ranked.sql",
+      "name": "elfington_arcade_ranked",
+      "sha256": "b06862c86eb8c4217a801e1d45e990461cd5d8dbf59041c076eca2adb37af041",
+      "bytes": 24852,
+      "remote": "20261231181508"
+    },
+    {
+      "file": "20261225000600_elfington_arcade_actions.sql",
+      "name": "elfington_arcade_actions",
+      "sha256": "3ad0a6289272b9ea6d79164bdd957c6487876d73871782102d3dc70766e1f0f1",
+      "bytes": 31633,
+      "remote": "20261231181520"
+    },
+    {
+      "file": "20261225000610_elfington_word_dictionary_part1.sql",
+      "name": "elfington_word_dictionary_part1",
+      "sha256": "c3207173fa117c44659f17becb18282e017a4dc2956b349654aca1d6adb0462e",
+      "bytes": 831409,
+      "remote": "20261231181522"
+    },
+    {
+      "file": "20261225000611_elfington_word_dictionary_part2.sql",
+      "name": "elfington_word_dictionary_part2",
+      "sha256": "e1339747bc454959a5536a985997bd532e832bb37c2ee554307f84e98961a607",
+      "bytes": 836065,
+      "remote": "20261231181524"
+    },
+    {
+      "file": "20261225000700_elfington_arcade_more_puzzles.sql",
+      "name": "elfington_arcade_more_puzzles",
+      "sha256": "871ae69b5eb3be5642d8e39e32147b65c91ea8999a169d15da9e649a5d14aa7f",
+      "bytes": 56620,
+      "remote": "20261231181525"
+    },
+    {
+      "file": "20261225000800_elfington_arcade_word_salad.sql",
+      "name": "elfington_arcade_word_salad",
+      "sha256": "9d178f44a2be6aab9a7341f17289fe4e207122a32c2a739c2ca0a0ea2295003e",
+      "bytes": 26581,
+      "remote": "20261231181526"
+    },
+    {
+      "file": "20261225000900_elfington_arcade_fourfold.sql",
+      "name": "elfington_arcade_fourfold",
+      "sha256": "0a0409d76b977219c1de5f5a75770590ee26527b73755f17bec1efb1e5c68710",
+      "bytes": 47599,
+      "remote": "20261231181527"
+    },
+    {
+      "file": "20261225001000_elfington_arcade_shift_maze.sql",
+      "name": "elfington_arcade_shift_maze",
+      "sha256": "d35c59dc5a23faa1a49eb8ca96130318a38ba864194ddcada40523c03cd4c75a",
+      "bytes": 85357,
+      "remote": "20261231181528"
+    },
+    {
+      "file": "20261225001100_elfington_arcade_festive_blocks.sql",
+      "name": "elfington_arcade_festive_blocks",
+      "sha256": "689ed960e436ac8b994199b338fda0d542abfb2015aae67612960873f20fb41e",
+      "bytes": 17201,
+      "remote": "20261231181529"
+    },
+    {
+      "file": "20261225001200_elfington_arcade_weekly_bonus.sql",
+      "name": "elfington_arcade_weekly_bonus",
+      "sha256": "02525935a8ac066437153206cc244881c5e2caf1bc7d8c292c0c7e34d41b1167",
+      "bytes": 5730,
+      "remote": "20261231181530"
+    },
+    {
+      "file": "20261225001300_elfington_arcade_letter_sort.sql",
+      "name": "elfington_arcade_letter_sort",
+      "sha256": "495e8d9a01409f2f0b572d0801693998cc09ac6ddd1aa41e68480946effacb03",
+      "bytes": 16832,
+      "remote": "20261231181531"
+    },
+    {
+      "file": "20261225001400_elfington_arcade_jigsaw.sql",
+      "name": "elfington_arcade_jigsaw",
+      "sha256": "44ce74377e9d4edce9e8fbe586ca81484a959d882a2f46b5e7ea963edc47edb7",
+      "bytes": 6476,
+      "remote": "20261231181611"
+    },
+    {
+      "file": "20261225001500_elfington_arcade_replay_gateway.sql",
+      "name": "elfington_arcade_replay_gateway",
+      "sha256": "ba8d798ffab317eb1880e954e6e618e35f79f2c643d2de0dae28059688c0be5f",
+      "bytes": 9428,
+      "remote": "20261231181643"
+    },
+    {
+      "file": "20261225001600_elfington_arcade_cookie_replay.sql",
+      "name": "elfington_arcade_cookie_replay",
+      "sha256": "c518295dc47cb674203e14503a257a0587989e02cbf1705739d8945800b4f0b3",
+      "bytes": 10187,
+      "remote": "20261231181645"
+    },
+    {
+      "file": "20261225001700_elfington_arcade_chimney_stack_replay.sql",
+      "name": "elfington_arcade_chimney_stack_replay",
+      "sha256": "5245dcee581d2983ed426d414cb8ba10208c45c1871eecc36b12a0ebb1bb48b1",
+      "bytes": 12009,
+      "remote": "20261231181647"
+    },
+    {
+      "file": "20261225001800_elfington_arcade_sorting_replay.sql",
+      "name": "elfington_arcade_sorting_replay",
+      "sha256": "1711c47bcb61ad8fe11339dd710ef5f434ddfaec1f9ba7d6cf674ef9e6a7b7a6",
+      "bytes": 12148,
+      "remote": "20261231181649"
+    },
+    {
+      "file": "20261225001900_elfington_arcade_knockdown_replay.sql",
+      "name": "elfington_arcade_knockdown_replay",
+      "sha256": "145e3b8c017138356cf8cdd00a33f6b27d7b86cb4ccb152d0ad1444754123037",
+      "bytes": 13285,
+      "remote": "20261231181651"
+    },
+    {
+      "file": "20261225002000_elfington_arcade_bubble_replay.sql",
+      "name": "elfington_arcade_bubble_replay",
+      "sha256": "f38e227991222dbecfec75ec3e4abaaaafefe7d2928d28ec84620114404810b2",
+      "bytes": 14398,
+      "remote": "20261231181653"
+    },
+    {
+      "file": "20261225002100_elfington_arcade_five_replays.sql",
+      "name": "elfington_arcade_five_replays",
+      "sha256": "5bbcd753c88a21a864367561dc8474d76e84109aa3f6e08df92a700a6e22e2ed",
+      "bytes": 18155,
+      "remote": "20261231181655"
+    },
+    {
+      "file": "20261225002200_elfington_arcade_final_replays.sql",
+      "name": "elfington_arcade_final_replays",
+      "sha256": "77fc1d8cbc5fece0e95211979a06d1f635cf34dc8d907a6fc503461f2361adbb",
+      "bytes": 20253,
+      "remote": "20261231181657"
+    },
+    {
+      "file": "20261225002300_elfington_arcade_rotation.sql",
+      "name": "elfington_arcade_rotation",
+      "sha256": "783eab329243861aafbebbb49a4b3ee3e630ff8c1bad284d7cd9bc8feac4cc61",
+      "bytes": 10693,
+      "remote": "20261231181659"
+    },
+    {
+      "file": "20261225063240_elfington_uncapped_verified_ticket_rewards.sql",
+      "name": "elfington_uncapped_verified_ticket_rewards",
+      "sha256": "fc7b32281fda4c6dcf9f707c5f386432408ab00708fd39293d6ef8cbfd5ae909",
+      "bytes": 7183,
+      "remote": "20261231181701"
+    },
+    {
+      "file": "20261225234600_elfington_performance_ticket_policy_v2.sql",
+      "name": "elfington_performance_ticket_policy_v2",
+      "sha256": "3b5443976e1b1b8fd4c7f4ef6fc46e12904469e377d883d919b7ac343b7664ae",
+      "bytes": 36781,
+      "remote": "20261231181703"
+    },
+    {
+      "file": "20261226000300_elfington_arcade_jigsaw_year_round.sql",
+      "name": "elfington_arcade_jigsaw_year_round",
+      "sha256": "8b8ebb752b98a9c6fc38373871b3830833643bcfaab2bb220cc15dd18d707c15",
+      "bytes": 3528,
+      "remote": "20261231181705"
+    },
+    {
+      "file": "20261226010300_elfington_score_ticket_policy_v3.sql",
+      "name": "elfington_score_ticket_policy_v3",
+      "sha256": "bd6651400a6b8d3a27d0e4ffcd46ab641e3ac152895fecb7502bc5308fb8925a",
+      "bytes": 27242,
+      "remote": "20261231181707"
+    },
+    {
+      "file": "20261226011500_elfington_arcade_common_score_v4.sql",
+      "name": "elfington_arcade_common_score_v4",
+      "sha256": "83a1c054bdeabb101ce8d842a7eb3f7c14c7a17291ba99d143a5817b466e2d5c",
+      "bytes": 27716,
+      "remote": "20261231181709"
+    },
+    {
+      "file": "20261226011510_elfington_arcade_pinned_score_resume.sql",
+      "name": "elfington_arcade_pinned_score_resume",
+      "sha256": "49b9a69d9ec8ec65d09517224413f2bc806d3fd15e2292683f3e8f7007fae6af",
+      "bytes": 1429,
+      "remote": "20261231181712"
+    },
+    {
+      "file": "20261226235959_elfington_arcade_ranked_pause.sql",
+      "name": "elfington_arcade_ranked_pause",
+      "sha256": "454759a3c2e54fcc390aa36f2ca7ad9ca007a90ba7e8da58f4cbf1df072ef666",
+      "bytes": 15244,
+      "remote": "20261231181714"
+    },
+    {
+      "file": "20261227000000_elfington_matched_week_fairness.sql",
+      "name": "elfington_matched_week_fairness",
+      "sha256": "84c4b819ca52db0a778d98add5b9bf0fc77fd153b7dd7dd12f6bdf9864022378",
+      "bytes": 17228,
+      "remote": "20261231181716"
+    },
+    {
+      "file": "20261227000010_elfington_indexed_week_fairness.sql",
+      "name": "elfington_indexed_week_fairness",
+      "sha256": "95eb15d29530386099ac42490c4135feebc6e3bdfb890d806adad07518cb3930",
+      "bytes": 11687,
+      "remote": "20261231181718"
+    },
+    {
+      "file": "20261227000020_elfington_fixed_levels.sql",
+      "name": "elfington_fixed_levels",
+      "sha256": "1bac2303791e56b65e49bf567d2348f8b99d0585043fef650b047fbbbaca2366",
+      "bytes": 26690,
+      "remote": "20261231181720"
+    },
+    {
+      "file": "20261227000030_elfington_retryable_native_receipts.sql",
+      "name": "elfington_retryable_native_receipts",
+      "sha256": "da1ec64432c6b0e0d3aed2e9cfc35d5f67a6ee454dc62dc8a02f9b7eb9ec967f",
+      "bytes": 1772,
+      "remote": "20261231181722"
+    },
+    {
+      "file": "20261227000040_elfington_block_breaker_12_stages.sql",
+      "name": "elfington_block_breaker_12_stages",
+      "sha256": "601f6ce79ecc0800df7d45cbdc4e67ea0ecab8f0345b8f0c538e55b3fcad353d",
+      "bytes": 2658,
+      "remote": "20261231181724"
+    },
+    {
+      "file": "20261227000050_elfington_parcel_stack_endurance.sql",
+      "name": "elfington_parcel_stack_endurance",
+      "sha256": "eab9a6ebec3ab8e6b2b81b579592f6a3ca470e5d38f6d53e539e0d91567a6e79",
+      "bytes": 8356,
+      "remote": "20261231181726"
+    },
+    {
+      "file": "20261227000060_elfington_parcel_line_label.sql",
+      "name": "elfington_parcel_line_label",
+      "sha256": "036359901e0a5a12a91c46603f5f308761fa8a828a2e90952f96648d3e007c7e",
+      "bytes": 210,
+      "remote": "20261231181728"
+    },
+    {
+      "file": "20261227000070_elfington_cookie_creation_endurance.sql",
+      "name": "elfington_cookie_creation_endurance",
+      "sha256": "cd3763d9041cae9fd3619da539fa525d0ad1e87cbea6538af7ab346a2afadd80",
+      "bytes": 6558,
+      "remote": "20261231181730"
+    },
+    {
+      "file": "20261227000080_elfington_jigsaw_table_progress.sql",
+      "name": "elfington_jigsaw_table_progress",
+      "sha256": "e46b0e6b41c34b49d73af721f2d7e84c9663b8e3940b73157b0157faafd1c39e",
+      "bytes": 19126,
+      "remote": "20261231181732"
+    },
+    {
+      "file": "20261227000090_elfington_jigsaw_telemetry.sql",
+      "name": "elfington_jigsaw_telemetry",
+      "sha256": "cdf33ff326a9293d987f258ad795705c3ec7f2afb10d7a122d8075bdc02eedff",
+      "bytes": 13009,
+      "remote": "20261231181814"
+    },
+    {
+      "file": "20261227000100_elfington_frostpeak_endurance.sql",
+      "name": "elfington_frostpeak_endurance",
+      "sha256": "c97ab1a5ff48cae1815c225d31ad9e79e15b733be7c83473a1a865f630633989",
+      "bytes": 7834,
+      "remote": "20261231181816"
+    },
+    {
+      "file": "20261227000110_elfington_continuous_replays.sql",
+      "name": "elfington_continuous_replays",
+      "sha256": "ebf648a4fa20501f05fa522ec017b45d4dbae29dcde8e959c7b417be67fc8c33",
+      "bytes": 13820,
+      "remote": "20261231181818"
+    },
+    {
+      "file": "20261227000120_elfington_letter_sort_endurance.sql",
+      "name": "elfington_letter_sort_endurance",
+      "sha256": "b7db2c7c21d9a6e99a778530b1b863e2b61d2bf507f4e7c686ad4cb90f904045",
+      "bytes": 6318,
+      "remote": "20261231181820"
+    },
+    {
+      "file": "20261227000130_elfington_endurance_prefix_v3.sql",
+      "name": "elfington_endurance_prefix_v3",
+      "sha256": "96502ffaebc5f7d2a962ebe63e9151f0669c23690f667c847ce7aecdd185a03a",
+      "bytes": 10183,
+      "remote": "20261231181823"
+    },
+    {
+      "file": "20261227000135_elfington_bubble_sorting_endurance.sql",
+      "name": "elfington_bubble_sorting_endurance",
+      "sha256": "26073e28d4d8292bd12f4224963019b429161dfea145c57e75213a9f8b219e10",
+      "bytes": 4266,
+      "remote": "20261231181825"
+    },
+    {
+      "file": "20261227000140_elfington_knockdown_round_ledger.sql",
+      "name": "elfington_knockdown_round_ledger",
+      "sha256": "ba6fa682375cfc500730bacf13e757ae8a413c6e339dd544e80109600e3004bb",
+      "bytes": 15473,
+      "remote": "20261231181827"
+    },
+    {
+      "file": "20261227000150_elfington_village_workshop_endurance.sql",
+      "name": "elfington_village_workshop_endurance",
+      "sha256": "b7520824b737dd96471afbd32a5608aca878c2f2fe0c696a842ce7dc4abd8fce",
+      "bytes": 9841,
+      "remote": "20261231181829"
+    },
+    {
+      "file": "20261227000160_elfington_snow_district_ledger.sql",
+      "name": "elfington_snow_district_ledger",
+      "sha256": "468ba2a0d8dd16e434ae13ed95e0253fbeed9061907011d76b5b3db1ff30c180",
+      "bytes": 19531,
+      "remote": "20261231181831"
+    },
+    {
+      "file": "20261227000170_elfington_word_salad_year_round.sql",
+      "name": "elfington_word_salad_year_round",
+      "sha256": "09b0cfe8e4a621c6ae6460bb1877daafccc5474701973e566fecc3ab373d09a9",
+      "bytes": 5378,
+      "remote": "20261231181833"
+    },
+    {
+      "file": "20261227000180_elfington_word_salad_speed_score.sql",
+      "name": "elfington_word_salad_speed_score",
+      "sha256": "2d6aa2e2e8099ac71d05098ae1129bb57208d60c24c503b80c51d958d926c6c4",
+      "bytes": 7269,
+      "remote": "20261231181835"
+    },
+    {
+      "file": "20261227000190_elfington_word_salad_tap_probe.sql",
+      "name": "elfington_word_salad_tap_probe",
+      "sha256": "9a0f99cec9290ffdaf7c0c622d388aa9fe2e74480a5def984ee41766b4d5c1fa",
+      "bytes": 3439,
+      "remote": "20261231181837"
+    },
+    {
+      "file": "20261229000310_elfington_invaders_fair_v3.sql",
+      "name": "elfington_invaders_fair_v3",
+      "sha256": "e0757ac489d1e53480ca2c179bb495bc0166ad54968791d0421856d6075e0036",
+      "bytes": 4465,
+      "remote": "20261231181839"
+    },
+    {
+      "file": "20261229000320_elfington_garden_guard_v4.sql",
+      "name": "elfington_garden_guard_v4",
+      "sha256": "e9e4bb42124760cb0ace1ce7a49f5759584d0c0e3ae9aaffa774d48a5a1f8431",
+      "bytes": 4179,
+      "remote": "20261231181841"
+    },
+    {
+      "file": "20261229000330_elfington_syrup_sort_endurance.sql",
+      "name": "elfington_syrup_sort_endurance",
+      "sha256": "b675ee611a0b213612d8c2e69683e725530e7a5380f8937f32593bda576cb64c",
+      "bytes": 14457,
+      "remote": "20261231181842"
+    },
+    {
+      "file": "20261229000340_elfington_syrup_paid_undo.sql",
+      "name": "elfington_syrup_paid_undo",
+      "sha256": "443e8718645878c6f95a2b39af58c1db9fdc4a7e4b4c80303e0ce40cf0427e59",
+      "bytes": 6275,
+      "remote": "20261231181844"
+    },
+    {
+      "file": "20261230000900_elfington_arcade_durable_runs.sql",
+      "name": "elfington_arcade_durable_runs",
+      "sha256": "664b9bf1538a487fbff48c3a58c73755a70b16c6cbd4a77dd2d64d98d27fd052",
+      "bytes": 30897,
+      "remote": "20261231181846"
+    },
+    {
+      "file": "20261230001000_elfington_syrup_score_v4.sql",
+      "name": "elfington_syrup_score_v4",
+      "sha256": "f9e971b5794c813e9f3fb5c02d8ef0c8503d45594f737ab81f3c08e239ef801c",
+      "bytes": 7104,
+      "remote": "20261231181849"
+    },
+    {
+      "file": "20261230003000_elfington_sweets_endurance.sql",
+      "name": "elfington_sweets_endurance",
+      "sha256": "a4177b3257bd5b41bb9458ce3f6d7c7826f29a66b0ca42ba618c8564ab3e2cc1",
+      "bytes": 4649,
+      "remote": "20261231181851"
+    },
+    {
+      "file": "20261230003100_elfington_knockdown_first_clear_reward.sql",
+      "name": "elfington_knockdown_first_clear_reward",
+      "sha256": "967bcd20da82dd2b98d613f009859335449c723404bd29f924b6fc02d5890c04",
+      "bytes": 1414,
+      "remote": "20261231181853"
+    },
+    {
+      "file": "20261230003200_elfington_scrap_rescue_clear_path.sql",
+      "name": "elfington_scrap_rescue_clear_path",
+      "sha256": "30d5a981dea6c56ca57340c4ba872410b1f3315a6ee81fda2ce5e70b950cffb9",
+      "bytes": 2329,
+      "remote": "20261231181855"
+    },
+    {
+      "file": "20261230003300_elfington_beach_logistics.sql",
+      "name": "elfington_beach_logistics",
+      "sha256": "5388f8d90cde8c1dc5d33d6704919ea55a50cd994607249bcfc13f41014eaf33",
+      "bytes": 1402,
+      "remote": "20261231181857"
+    },
+    {
+      "file": "20261230003400_elfington_beach_sweep.sql",
+      "name": "elfington_beach_sweep",
+      "sha256": "787b0bf9cb9cbe852c9550a21e59b0b4b03857452f495875cd3cb4726c8893dd",
+      "bytes": 1405,
+      "remote": "20261231181859"
+    },
+    {
+      "file": "20261230003500_elfington_beach_two_pass.sql",
+      "name": "elfington_beach_two_pass",
+      "sha256": "000575d619423710d3618ce9c3f07c9ba749b9a7be6b51597e6a52534273caa0",
+      "bytes": 1420,
+      "remote": "20261231181901"
+    },
+    {
+      "file": "20261230004000_elfington_ice_move_endurance.sql",
+      "name": "elfington_ice_move_endurance",
+      "sha256": "c087e6f4b45e0ec82a756150efa7b306b5052f175d30c2662e448b8dd8ffcb56",
+      "bytes": 6081,
+      "remote": "20261231181903"
+    },
+    {
+      "file": "20261230004100_elfington_ice_boundary_cashout.sql",
+      "name": "elfington_ice_boundary_cashout",
+      "sha256": "6de94f809d127eb9284a0b97a94b5118d1c7ff814dbc57bd379d9beadba75714",
+      "bytes": 1431,
+      "remote": "20261231181905"
+    },
+    {
+      "file": "20261230009112_elfington_crystal_burst_score_v3.sql",
+      "name": "elfington_crystal_burst_score_v3",
+      "sha256": "ec4c6f5f8789115749d294229226e83caa5df155068e5ed182ee3eeadb1580a4",
+      "bytes": 4861,
+      "remote": "20261231181907"
+    },
+    {
+      "file": "20261230009120_elfington_dash_course_v3.sql",
+      "name": "elfington_dash_course_v3",
+      "sha256": "c966abbcdf1abdad5edee80be484b1f3f43f7f62995f37fc172e5d2b6fda113c",
+      "bytes": 5280,
+      "remote": "20261231181909"
+    },
+    {
+      "file": "20261230009130_elfington_fourfold_endurance.sql",
+      "name": "elfington_fourfold_endurance",
+      "sha256": "e9c90f68cccd87ac1c2c9f6b3ebda260ef13a3640e360773fb1b5ee67bc503e4",
+      "bytes": 21794,
+      "remote": "20261231181910"
+    },
+    {
+      "file": "20261230009200_elfington_word_tiles_computer_v2.sql",
+      "name": "elfington_word_tiles_computer_v2",
+      "sha256": "4d602d03f0386b26afc9d078d402c969e81e08573fdeb3577738a7d60c53726d",
+      "bytes": 32791,
+      "remote": "20261231181913"
+    },
+    {
+      "file": "20261230009205_elfington_block_fit_endurance.sql",
+      "name": "elfington_block_fit_endurance",
+      "sha256": "ea504d49c3ff58a8f20ebea9cfee187156b37257e979c9bf5bcb7a22aa82bfbf",
+      "bytes": 11621,
+      "remote": "20261231181922"
+    },
+    {
+      "file": "20261230009213_elfington_star_move_endurance.sql",
+      "name": "elfington_star_move_endurance",
+      "sha256": "53fa0a1f4c9666f129176a68a7b4a135c483ec5d9f4a16ebd2ab875d4ba72f76",
+      "bytes": 5727,
+      "remote": "20261231181924"
+    },
+    {
+      "file": "20261230009230_elfington_arrow_endurance.sql",
+      "name": "elfington_arrow_endurance",
+      "sha256": "f3bfa0fb4b06ffead4bfb2840e362e9f2f3c8f9bbca2f745df623af15e580581",
+      "bytes": 7917,
+      "remote": "20261231181926"
+    },
+    {
+      "file": "20261230009310_elfington_fourfold_mixed_mini.sql",
+      "name": "elfington_fourfold_mixed_mini",
+      "sha256": "d75a0045bcb73301f50b77c37a18db0a78641195a724c4d7f4873a691123897f",
+      "bytes": 27887,
+      "remote": "20261231181928"
+    },
+    {
+      "file": "20261230009311_elfington_fourfold_block_fit_seq_compat.sql",
+      "name": "elfington_fourfold_block_fit_seq_compat",
+      "sha256": "4d8968fe2d0e480b1aea8a5f6a0434424a70215feccb871647ab0ad6cd3fd87a",
+      "bytes": 1867,
+      "remote": "20261231181930"
+    },
+    {
+      "file": "20261230009320_elfington_weekly_exclusive_rewards.sql",
+      "name": "elfington_weekly_exclusive_rewards",
+      "sha256": "55c0a38cfcb70407ff8dbb9fd7b1eb084f8260a3abf7f8d6f9fae0038113146a",
+      "bytes": 3951,
+      "remote": "20261231181931"
+    },
+    {
+      "file": "20261230009321_elfington_mahjong_completion_reward.sql",
+      "name": "elfington_mahjong_completion_reward",
+      "sha256": "57981db55e359f81759c45136f7ccb391396a6e0f929bbeb5a25cb7a5abc26c9",
+      "bytes": 3528,
+      "remote": "20261231181933"
+    },
+    {
+      "file": "20261230009330_elfington_word_tiles_overall_scores.sql",
+      "name": "elfington_word_tiles_overall_scores",
+      "sha256": "d976143882dbf11a6c821e966c0b0b25983c6be50d23ab737cffb8f10a769052",
+      "bytes": 5176,
+      "remote": "20261231181935"
+    },
+    {
+      "file": "20261230009331_elfington_mahjong_auto_layout.sql",
+      "name": "elfington_mahjong_auto_layout",
+      "sha256": "6dac9c411de2a38a71f77f92791712a50a03690f22ecd32e4ef2657dc67bfe4f",
+      "bytes": 1325,
+      "remote": "20261231181937"
+    },
+    {
+      "file": "20261230009332_elfington_overall_table_scores.sql",
+      "name": "elfington_overall_table_scores",
+      "sha256": "cb096c8a11e9c7b93a928685ddd1ef0532a7f9cedf5bbb8aeede1935c49fd9eb",
+      "bytes": 3124,
+      "remote": "20261231181939"
+    },
+    {
+      "file": "20261230009335_elfington_weekly_uncapped_rewards.sql",
+      "name": "elfington_weekly_uncapped_rewards",
+      "sha256": "d9edc59518cd1f44acfa2a985d35d5f07c8aa2aa824180cb7aeb2c2ed13ec5f2",
+      "bytes": 3639,
+      "remote": "20261231181941"
+    },
+    {
+      "file": "20261230009336_elfington_mahjong_deadlock.sql",
+      "name": "elfington_mahjong_deadlock",
+      "sha256": "ee4fed5dc454ec23615c6da9ca6bd775bcc1a86d9b4df8227485aebe5fc3e49e",
+      "bytes": 5660,
+      "remote": "20261231181943"
+    },
+    {
+      "file": "20261230009340_elfington_word_tiles_full_match_v3.sql",
+      "name": "elfington_word_tiles_full_match_v3",
+      "sha256": "f8594979fd28bb88897f943a596a71d245ff33f50a9eb4c1f946f8f477c6c34a",
+      "bytes": 12609,
+      "remote": "20261231181945"
+    },
+    {
+      "file": "20261231000010_elfington_meadow_hop_label.sql",
+      "name": "elfington_meadow_hop_label",
+      "sha256": "dade45ca3ecedfd20dfc7a6b8a2c32437b98c0389265eb9b3d7e47129a2cced1",
+      "bytes": 292,
+      "remote": "20261231181947"
+    },
+    {
+      "file": "20261231010000_elfington_fleet_wreck_projection.sql",
+      "name": "elfington_fleet_wreck_projection",
+      "sha256": "c2eb74cb1e78e564bc2f2d122b3a9cc93e1355b41b4c90e861ee3b5e00fd9b19",
+      "bytes": 1721,
+      "remote": "20261231181949"
+    },
+    {
+      "file": "20261231010020_elfington_fleet_win_reward_v2.sql",
+      "name": "elfington_fleet_win_reward_v2",
+      "sha256": "873161506dcdc44f66c695f3d9236921ae7e2401806f4838eee9c5e7e891bf1f",
+      "bytes": 3916,
+      "remote": "20261231181951"
+    }
+  ],
+  "edgeSourceSha256": {
+    "_shared/arcade-arrow-endurance-engine-v2.mjs": "1755b78fa919e565d2dbf561c92a3aaf3aebd285eca360686483a834621bcead",
+    "_shared/arcade-arrow-endurance-replay.mjs": "9ae2cb561a824f685d49e59d6102cbb8339d6759c5c035b6a1902decc783b734",
+    "_shared/arcade-beach-logistics-engine-v1.mjs": "2b392d8aeb97a24a7d0067769fd53715399909d5baa1c3a389a402158f214273",
+    "_shared/arcade-beach-sweep-engine-v2.mjs": "162498c2e1ed3054044a0154bfac24bc71a3752f4ecae97fde8f9348e5b6e3c5",
+    "_shared/arcade-beach-two-pass-engine-v3.mjs": "4127992ff4a1ebb2d18346f3880df1c9f1deb578215ddfd67e63363176783b02",
+    "_shared/arcade-block-endurance-replay.mjs": "e039701bfe26d94c9337a8396015ef5be35f009a8325124162e90da61e72d06b",
+    "_shared/arcade-block-replay-legacy.mjs": "38b360fcd6585da260acd5eb25b030fa4f67b06eafccfd792a9933ae58b4ab81",
+    "_shared/arcade-block-replay.mjs": "234b9e4d5584e7c93e9110c4f7351b1a9243db8e7fb647013bd09eaf6f5180f7",
+    "_shared/arcade-bubble-endurance-replay.mjs": "3470a61010cddc34819087404bfb417711474bddfb30e97beb89be6c8ce68cad",
+    "_shared/arcade-bubble-engine-v2.mjs": "7064a4c9f63d5fff29130f09a9a2d14e653e97fd91cb629ca67a2aa3b2c046a5",
+    "_shared/arcade-bubble-replay.mjs": "ed0a5e742d6159d190fd3bd56d9aaf0fe37e73b68f373608d803f709b0c901b9",
+    "_shared/arcade-chimney-endurance-replay.mjs": "0fe5076a91e2f91739031b8920ce1449ba5fb05382f8bb4e1b87bbbbf3dead77",
+    "_shared/arcade-chimney-engine-v1.mjs": "8081205fab39e203888eaa4650b9452bb44ab1824cf741c6c062e8e8d933b668",
+    "_shared/arcade-chimney-engine-v2.mjs": "593c4e0e83aafe17641165a70896dd29a9129789ceb54fc4708f7b63aef8b7d3",
+    "_shared/arcade-cookie-engine-v1.mjs": "ec78d91ebade68c49d3342c237a251ee894bb0e2535e5a5a932aa0b73ba596e9",
+    "_shared/arcade-cookie-engine-v2.mjs": "6938e37aace293bb927ceaf0f7f68c8a3b9916a5285fe95233ab9349e8b09425",
+    "_shared/arcade-cookie-replay-v2.mjs": "af4924935fc0199c3b1c39229b1b595bf2be6a88ca01e324f18c5258b5e7eb44",
+    "_shared/arcade-cookie-replay.mjs": "d4189bb65b46129f9d13c1818d1cb5eb0a0ce03dfd2e72e99f4e1087e304f647",
+    "_shared/arcade-crossing-endurance-replay.mjs": "1b66a110842833cbe55acf882ebdf1dab05f796ab4424e242368d22db47fb676",
+    "_shared/arcade-crossing-replay.mjs": "9594502a7479500312c5eb85150f624575d99d1f5a3261c1426ca697eec0cb40",
+    "_shared/arcade-dash-course-replay.mjs": "5296d641dfce7236b80b4c617a55c25cbdb4c03124f30d722e938df86121f4e2",
+    "_shared/arcade-dash-endurance-replay.mjs": "eefa1821ed9852e51e7db09ff7d4a6deb4b8ffd51f739f10e20b2c74c3a5c97c",
+    "_shared/arcade-dash-engine-v1.mjs": "8971db9fe1ff30ad0c921718c40d0b913d3c32813f102dfe9a1f5172e97e454b",
+    "_shared/arcade-dash-engine-v3.mjs": "e1bc73406e7bb66e906ce00494dad8cf6a4337b72e74343e157d96dd713befa7",
+    "_shared/arcade-dash-replay.mjs": "6c59b72cbdadcc11fc9a6bbd20f2448ff64515b7e7e8d8d9f61adb527bd9c16b",
+    "_shared/arcade-garden-guard-replay.mjs": "724190c8a737b06f38e564fbf141eb56267beb7b615452717e9f47db9c68f871",
+    "_shared/arcade-ice-endurance-engine-v2.mjs": "9bcc38997daa356ff5fc91a9514b369c20b7b2fd628af13c21a3f3f72890ed4c",
+    "_shared/arcade-ice-endurance-replay.mjs": "ea35f28f240266e3b6dfee5f74093c6b9f9445969f40655f31763f7e560f03fe",
+    "_shared/arcade-invaders-endurance-replay.mjs": "a2fa3ae68df187c856d0e8baa452c9bdb0f3426272b5da9a6509aed2660e17ed",
+    "_shared/arcade-invaders-engine-v2.mjs": "0e084dbb411eac1f4fab4b313bb1c35e98e2b1392c1d63c46951268471306f9f",
+    "_shared/arcade-invaders-engine-v3.mjs": "f5b1e6dc18d7fba6f623143c1d82f92e5f363836ac9c00d7592742eb1d7a295d",
+    "_shared/arcade-invaders-engine-v4.mjs": "474dabe553e417267c6f4873135fed159e9bcbf6164cb0093e83655972cb853c",
+    "_shared/arcade-invaders-fair-replay.mjs": "aa99443af9ae3d953e0229d2febb05ec3ba9ad00ff7ab7f1eda3c64d450f9a45",
+    "_shared/arcade-invaders-replay.mjs": "023c9bc8f36dafd807eb8330451ea5ce360011612361d9f12c286178ffc2bcfd",
+    "_shared/arcade-knockdown-endurance-engine.mjs": "4170d15fa084b1021260e55348f9ed859fcf6afd3daf483090260ecbb60cfa35",
+    "_shared/arcade-knockdown-endurance-replay.mjs": "fb66a70d8f77e9169a8a7e0a060d014c3b1ae0058d87066267748875cf7f1765",
+    "_shared/arcade-knockdown-engine-v1.mjs": "41387b5626413a371705ddac91ddb906240e385f287cbde6ed1c01a845e330ff",
+    "_shared/arcade-knockdown-replay.mjs": "4bfac3208601ce643a498ed814fc079de2e9286974ac16a4ed64cdb5950b4e21",
+    "_shared/arcade-ledger-prefix-verifiers.mjs": "5f5d030cb4fa10286bdfbbb1448cc024427426da074a19c77fe7a5fd5caace6c",
+    "_shared/arcade-matter-0200.mjs": "59c61ba96486e72e156c33d9934ad34f0f78e2a505ef468152795e2312494bb3",
+    "_shared/arcade-reward-activity.mjs": "ce1b88a70614531891d44c0f139a35334029bbc0e211be3308efd86a5cda56fa",
+    "_shared/arcade-scrap-rescue-engine-v1.mjs": "5ea46f281806303cc826e0a92e2dab8e55bf9a97807a0a494c5d67b85ea183ea",
+    "_shared/arcade-ski-endurance-replay.mjs": "62451074b1dc03c84fa4236b28cee0b42e46cf96834aad2f1af5ce6a7e1d066b",
+    "_shared/arcade-ski-replay.mjs": "f43aecd758d79ae2de9f823209e0658c879a99e1165788b21961e0284b03b72d",
+    "_shared/arcade-snow-campaign-engine-v2.mjs": "bcbae37492c1454b0a2f8fbf1f762ca26209890481d681ee33d2ec8720be7410",
+    "_shared/arcade-snow-campaign-replay.mjs": "cee408cd9218bcfda7f742b4462a3ea6f267e0d0a6ebdc8bb17653d059ce61be",
+    "_shared/arcade-snow-engine-v1.mjs": "29721bdaf7453268edf59f84f174096a50bba71988777f49ec98ae20b8d2f436",
+    "_shared/arcade-snow-replay.mjs": "435860fc92e948109b7ef9e93d506fa35ecf001045e2602654ff69f2ea3a745e",
+    "_shared/arcade-sorting-endurance-replay.mjs": "a5598df873c39b907ad73c0ff0129809cfdfb6766df5c1569122353597dbab1b",
+    "_shared/arcade-sorting-engine-v1.mjs": "240fb00de43d223778fde98eaafb46cdab1563801744d80051a7dee808f6c1ca",
+    "_shared/arcade-sorting-engine-v2.mjs": "ca48b483ec8d2ac1f6794e871886da26e98d0c5c9adc5ec107e3fd57fd013601",
+    "_shared/arcade-sorting-replay.mjs": "9eab49c737556c02299bcbb0a97a377a6efb94e00ed2f1b9a5e33819d9d238f9",
+    "_shared/arcade-stack-engine-v1.mjs": "1ac99294a3040a25d6d7d353cc22303d53a9405471c0388a13d833e6044708b4",
+    "_shared/arcade-stack-engine-v2.mjs": "17fb3d4e902f32eab7d321ba24c05458e1adc4c40f63e6cb4f86cb8c0f1c1f4b",
+    "_shared/arcade-stack-replay-v2.mjs": "13e7510eeb055b6700d96e6543d7e02af73e91ed74e05ffc9200962144e896f2",
+    "_shared/arcade-star-endurance-engine-v2.mjs": "adb948fc0bf1c2fffdbed31eb09560974377e9b64b9cf7dc3c2748dc3d55b087",
+    "_shared/arcade-star-endurance-replay.mjs": "34f4afa0a4907741a5f6066da14548571312e800f6bf6d637d6e7caf837f1536",
+    "_shared/arcade-sweets-endurance-replay.mjs": "f7533e18cf0dbb0415e5855022658a1783455856018ffe821b069b705246e98f",
+    "_shared/arcade-sweets-engine-v1.mjs": "1ecb861612f9be62ebfc0969d862cf06c7332d010bb01f945475683bbfdab339",
+    "_shared/arcade-sweets-replay.mjs": "73c06c60de989a6549d8f8e47d36483edd7a751addd1a57889995dcc68a9fd76",
+    "_shared/arcade-syrup-endurance-engine-v3.mjs": "a12f9ff144a3049c92a135be54f84a79747a28c48f94232db6d8db750b5226a5",
+    "_shared/arcade-syrup-endurance-engine-v4.mjs": "fdb1f549742ee9d5f01942f03262c5d37fd69bc528577f432878a394a4524916",
+    "_shared/arcade-syrup-endurance-engine.mjs": "8e70681e4b69baea641b86d2fa987259b3482a979a0c22385a2a04cd9abaebf5",
+    "_shared/arcade-two-replay.mjs": "450e3dd09efefdc23b90095a3c4e1d6d7c12fb05c982dc4f8409238bf78fd689",
+    "_shared/arcade-village-endurance-engine-v2.mjs": "abd4f24a8d7de07f7ffdb9f5e2db64580ecf784a58950ec39ad4989c4d8b1c0b",
+    "_shared/arcade-village-endurance-replay.mjs": "034468df280d5b824dc09e4378f3c1454e7c1616233be25e62ec50bc45ea3449",
+    "_shared/arcade-village-engine-v1.mjs": "6896fef4e4d400ae8a5e63b153c299ef7ae1b08fc505ebab4fe4928dbf33914f",
+    "_shared/arcade-village-replay.mjs": "862f6eb07bda53a1571fe77683b78db01fea100ff799fea98feb42cd29ac8b97",
+    "_shared/arcade-workshop-endurance-engine.mjs": "c41166dc52f354a2684e7062c3a4f739299c0227841f19bdd24da13d831cd524",
+    "_shared/arcade-workshop-endurance-replay.mjs": "9c409fa60f768d051731ddab9af5a64695e3b925469616feeec6dbd280faf329",
+    "_shared/arcade-workshop-engine-v1.mjs": "252f83e76313a080037116cacc7155666fa9829fdcf6d42ff39c99e5216c0e1e",
+    "_shared/arcade-workshop-replay.mjs": "f2c352e3fdb65911b0f172a32e8fd4b019c1de030a16e17a30fd91c29d728d94",
+    "arcade-verify-replay/handler.mjs": "8a0e65c3126e6eece523d4aff04902b78b3eb5dbcbf0432e254b4c69e3731c36",
+    "arcade-verify-replay/index.ts": "d6d032b6444b628cf3570006c15a390b70f1cfbfdeabecd06a6e0e5bcdc3aec2"
+  },
+  "notes": "Original migration #12 committed before management history insertion collision; all 4 source bodies compared exactly; assertion-only record inserted via management migration with intended name. Other files applied exactly once sequentially.",
+  "edge": {
+    "slug": "arcade-verify-replay",
+    "version": 1,
+    "status": "ACTIVE",
+    "bundle_sha256": "297ed76019096d2aa358e6a88940a10b3d0d5f7f7b9ed7b82fdaca87ee1ab9ec"
+  },
+  "postMigration": {
+    "hostedHistoryCount": 156,
+    "activeGameCount": 28,
+    "publicArcadeRpcCount": 25,
+    "workshopGate": true,
+    "rankedEnabled": [
+      "Mahjong",
+      "Star Battle",
+      "Syrup Sort"
+    ],
+    "hostedAuthenticatedReceiptSmoke": "pending auth fixture"
+  }
+}
