@@ -1789,3 +1789,51 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
  #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-rules-page .word-play-steps{gap:2px!important}
  #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-rules-page .word-play-steps div{padding-top:2px!important;gap:1px!important}
 }
+
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-difficulty-reward{border-top:1px solid #c9b28b;padding-top:7px;text-align:center;color:#304839}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-difficulty-reward strong{font:750 13px/1.15 system-ui,sans-serif!important;color:#304839!important}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-difficulty-reward p{margin:3px 0 0!important;text-align:center!important}
+@media(max-width:350px),(max-height:650px){#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-difficulty-reward{padding-top:3px}#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-difficulty-reward strong{font-size:12px!important}#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-difficulty-reward p{margin-top:1px!important}}
+
+/* Compact illustrated rules: real board-square and letter material, two distinct
+   match-ending outcomes, and separate rack-value adjustments. */
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-visual-rules{display:grid!important;align-content:center;gap:6px!important;padding:8px 11px!important}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-visual-rules h3{margin:0!important}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-visual-rules p{margin:0!important;color:#304839!important;font-size:12px!important;line-height:1.2!important}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-visual-line{display:grid;grid-template-columns:25px minmax(0,1fr);gap:6px;align-items:center;min-width:0}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-start-v3.arcade-word-tiles-guide .word-visual-rules .word-visual-line p{text-align:left!important}
+#arcadeHub .word-visual-rules .word-demo-tile{display:grid;place-items:center;width:22px;height:22px;border-radius:3px;font-size:13px;line-height:1}
+#arcadeHub .word-visual-rules .word-demo-recent{outline:2px solid #268b8b;outline-offset:-2px}
+#arcadeHub .word-visual-rules .word-latest-cue{padding:3px 5px;background:#dce9db;border:1px solid #a6bca5;border-radius:5px}
+#arcadeHub .word-visual-rules .word-bonus-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#arcadeHub .word-visual-rules .word-visual-bonus{display:grid;grid-template-rows:auto auto 1fr;justify-items:center;align-items:start;gap:3px;padding:5px 4px;background:#efe3c5;border:1px solid #c7ad7c;border-radius:5px;text-align:center;min-width:0}
+#arcadeHub .word-visual-rules .word-visual-bonus>strong{font:800 12px/1.05 system-ui,sans-serif;color:#395443}
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-visual-bonus>p{text-align:center!important}
+#arcadeHub .word-visual-rules .word-bonus-squares,#arcadeHub .word-visual-rules .word-seven-tiles{display:flex;gap:2px;align-items:center;justify-content:center;height:22px}
+#arcadeHub .word-visual-rules .word-bonus-squares>i{height:20px;width:20px;display:grid;place-items:center;border-radius:2px;box-shadow:inset 0 0 0 1px #0001;font:700 8px/1 system-ui,sans-serif;font-style:normal;color:#384b42}
+#arcadeHub .word-visual-rules .word-bonus-squares>.DL{background:#9acbd0}#arcadeHub .word-visual-rules .word-bonus-squares>.TL{background:#256f8b;color:white}#arcadeHub .word-visual-rules .word-bonus-squares>.DW{background:#e8a2a0}#arcadeHub .word-visual-rules .word-bonus-squares>.TW{background:#a6383b;color:white}
+#arcadeHub .word-visual-rules .word-seven-tiles>.word-demo-tile{width:14px;height:16px;font-size:9px;border-radius:2px}
+#arcadeHub .word-visual-rules .word-ending-rules{display:grid;gap:3px;padding:3px 0;border-top:1px solid #c9b28b}
+#arcadeHub .word-visual-rules .word-ending-rules h4{font:800 13px/1.1 system-ui,sans-serif;color:#395443;margin:0;text-align:center}
+#arcadeHub .word-visual-rules .word-ending-bag{width:23px;height:24px;object-fit:contain;justify-self:center}
+#arcadeHub .word-visual-rules .word-rule-symbol{display:grid;place-items:center;width:20px;height:20px;margin:auto;border-radius:50%;background:#3d6555;color:#fff2d1;font:800 13px/1 system-ui,sans-serif}
+#arcadeHub .word-visual-rules .word-rule-symbol.deduction{background:#985246}#arcadeHub .word-visual-rules .word-rule-symbol.credit{background:#3d6555}
+#arcadeHub .word-visual-rules .word-remaining-rules{display:grid;gap:3px;padding:3px 5px;border:1px solid #cbb58a;border-radius:5px;background:#faeed4}
+@media(max-width:350px),(max-height:650px){
+ #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-visual-rules{gap:2px!important;padding:4px 7px!important}
+ #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-visual-rules p{font-size:10.5px!important;line-height:1.12!important}
+ #arcadeHub .word-visual-rules .word-visual-line{grid-template-columns:19px minmax(0,1fr);gap:4px}
+ #arcadeHub .word-visual-rules .word-demo-tile{width:17px;height:17px;font-size:11px}
+ #arcadeHub .word-visual-rules .word-latest-cue{padding:2px 4px}
+ #arcadeHub .word-visual-rules .word-bonus-grid{gap:4px}
+ #arcadeHub .word-visual-rules .word-visual-bonus{gap:2px;padding:3px 3px}
+ #arcadeHub .word-visual-rules .word-visual-bonus>strong{font-size:11px}
+ #arcadeHub .word-visual-rules .word-bonus-squares,#arcadeHub .word-visual-rules .word-seven-tiles{height:18px;gap:1px}
+ #arcadeHub .word-visual-rules .word-bonus-squares>i{width:17px;height:17px;font-size:7px}
+ #arcadeHub .word-visual-rules .word-seven-tiles>.word-demo-tile{width:12px;height:14px;font-size:8px}
+ #arcadeHub .word-visual-rules .word-ending-rules{gap:2px;padding:2px 0}
+ #arcadeHub .word-visual-rules .word-ending-rules h4{font-size:11px}
+ #arcadeHub .word-visual-rules .word-ending-bag{width:18px;height:19px}
+ #arcadeHub .word-visual-rules .word-rule-symbol{width:16px;height:16px;font-size:11px}
+ #arcadeHub .word-visual-rules .word-remaining-rules{gap:2px;padding:2px 4px}
+}

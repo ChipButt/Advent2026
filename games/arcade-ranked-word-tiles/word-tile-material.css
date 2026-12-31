@@ -2,6 +2,7 @@
    and miniature score labels. This is the original in-game beveled tile
    artwork; only scale, corner radius and point-mark position may vary. */
 html[data-ea-game="word-tiles"] :is(.tile,.score-name-tile),
+#arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-start-v3.arcade-word-tiles-guide .word-visual-rules .word-demo-tile,
 #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-start-v3.arcade-word-tiles-guide .word-guide-tiles>span{
  background:linear-gradient(145deg,#fff4d5 0%,#e9c28b 75%,#d0a16a 100%)!important;
  border:1px solid #b28a56!important;
