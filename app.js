@@ -964,14 +964,14 @@ function podiumCompanionFor(id){
  return {...pet,snowHits:Array.isArray(hits)?hits:[]};
 }
 function renderChampionshipPodium(){
- const host=$("championshipPodium");if(!finalBoardReady()){window.ElfPodium?.render(host,[]);if(host)host.hidden=true;return;}
+ const host=$("championshipPodium");if(document.querySelector("#standingsView.elfington-hall-active")){if(host){host.dataset.paused="true";window.ElfPodium?.render(host,[]);host.hidden=true;}return;}if(!finalBoardReady()){window.ElfPodium?.render(host,[]);if(host)host.hidden=true;return;}
  window.ElfPodium?.render(host,finalPreviewActive()?finalPreviewMedals:ready&&state.session?state.standings:[],workshop&&!conf.isolated,snowPreviewHits,id=>finalPreviewActive()?finalPreviewMedals.find(r=>r.player_id===id)?.companion:podiumCompanionFor(id),finalEventsLocked());
  if(finalPreviewActive()&&host?.querySelector(".elf-podium-title"))host.querySelector(".elf-podium-title").textContent="Final championship podium";
 }
 async function refreshPodiumCompanions(force=false){
  const owner=state.session?.user?.id;
  if(podiumCompanionsOwner!==owner){podiumCompanionsOwner=owner;podiumCompanions=new Map();podiumCompanionsAt=0;podiumCompanionsKey="";podiumCompanionsFlight=null;}
- if(!owner||!expandedFeatures||!ready||state.view!=="standings"||document.hidden||!winterCurrent(owner))return;
+ if(!owner||!expandedFeatures||!ready||state.view!=="standings"||document.hidden||!winterCurrent(owner)||document.querySelector("#standingsView.elfington-hall-active"))return;
  const ranked=(state.standings||[]).filter(r=>Number(r.events_finished)>0&&[1,2,3].includes(Number(r.position)));
  const ids=new Set([1,2,3].flatMap(rank=>ranked.filter(r=>Number(r.position)===rank).sort((a,b)=>String(a.player_id).localeCompare(String(b.player_id))).slice(0,3).map(r=>r.player_id)));
  if(!ids.size||podiumCompanionsFlight)return;
@@ -1187,7 +1187,7 @@ const officialCutoff=Date.parse("2026-12-25T00:00:00Z"),finalEventCutoff=Date.pa
 let finalStandingsPreview=false,finalBoardRows=null,finalPreviewMedals=[],finalPreviewMedalsOwner=null;
 const isolatedFinalPreview=conf.isolated===true&&location.hostname==="elflympics-workshop-2026.pages.dev";
 function isFinal(){return !workshop&&Date.now()>=officialCutoff;}
-function finalEventsLocked(){return finalPreviewActive()||(!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff);}
+function finalEventsLocked(){return isolatedFinalPreview||(!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff);}
 function newOfficialClosed(){return finalEventsLocked()||isFinal();}
 // Only crown competitors using an overall standings response requested after
 // the grace period ended. A slower pre-cutoff request cannot replace final rows.
@@ -1197,9 +1197,10 @@ function acceptStandingsRows(rows,requestedAt){
  state.standings=rows||[];finalBoardRows=finalRead?state.standings:null;
 }
 function finalBoardReady(){return finalPreviewActive()||!finalEventsLocked()||finalBoardRows===state.standings;}
-// World identity changes at the start of the silent logo-to-banner landing,
-// 106.2 seconds after the 00:30 scoring seal. Workshop activates it only on landing.
-function elfingtonWorldActive(){return finalPreviewActive()||(!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff+106200);}
+// Live world identity follows the ceremony landing. The canonical isolated
+// Workshop now hosts the January release, independently of per-account synthetic
+// podium/replay flags. Resetting a replay must never hide the actual January world.
+function elfingtonWorldActive(){return isolatedFinalPreview||(!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff+106200);}
 // Post-ceremony presentation only; legacy Snowball wallet becomes Tickets
 // without converting or rewriting the server balance. Throwing uses separate
 // authoritative ammunition RPCs. Weekly earning is not offered before Arcade opens.
@@ -1615,7 +1616,7 @@ function renderClubhouseNews(host,day,g,available,label,before,after){
 }
 // Christmas Day's final edition must never publish provisional results from before the grace period.
 let finalNewspaperOwner=null,finalNewspaperMedals=null,finalNewspaperFlight=null,finalNewspaperRetryAt=0;
-function finalNewspaperActive(){return finalPreviewActive()&&isolatedFinalPreview&&finalPreviewMedalsOwner===state.session?.user?.id||!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff;}
+function finalNewspaperActive(){return isolatedFinalPreview||!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff;}
 function finalNewspaperRows(rows){
  return Array.isArray(rows)?rows.filter(r=>r?.player_id&&typeof r.display_name==="string"&&Number(r.events_finished)>0&&[1,2,3].includes(Number(r.position))).sort((a,b)=>Number(a.position)-Number(b.position)||a.display_name.localeCompare(b.display_name)||String(a.player_id).localeCompare(String(b.player_id))):null;
 }
@@ -1739,8 +1740,29 @@ async function refreshHomeBoards(force=false){
  }
 }
 function boardInterval(unchanged){return Date.now()-homeLastInteraction>600000?HOME_IDLE_MS:unchanged>=2?HOME_QUIET_MS:HOME_ACTIVE_MS;}
+// The 2026 Championship is historical. Workshop's isolated test accounts and
+// ceremony preview fixtures are never presented as the real archived rankings.
+// Live continues to use its existing authoritative standings views.
+let hallArchivePromise=null;
+function hallArchiveMode(){return isolatedFinalPreview&&elfingtonWorldActive()&&!!state.session?.user?.id&&!!document.querySelector("#standingsView.elfington-hall-active");}
+function readHallArchive(){
+ if(!hallArchivePromise)hallArchivePromise=fetch("./assets/elfington/2026-championship-archive.json",{credentials:"same-origin"}).then(r=>{if(!r.ok)throw Error("Archive unavailable");return r.json();}).then(data=>{if(data?.version!==1||!Array.isArray(data.overall)||!Array.isArray(data.events))throw Error("Archive unavailable");return data;}).catch(err=>{hallArchivePromise=null;throw err;});
+ return hallArchivePromise;
+}
+async function renderHallArchiveOverall(){
+ const id=state.session?.user?.id,info=$("standingsInfo"),board=$("overallTable");
+ info.textContent="2026 Championship archive · official results";
+ if(!board.querySelector("table"))board.innerHTML='<div class="empty">Loading archived results…</div>';
+ try{const data=await readHallArchive();if(state.session?.user?.id!==id||!hallArchiveMode())return;
+ board.innerHTML=table(["Place","Competitor","Points","Events"],data.overall.map(r=>'<tr><td class="num">'+rankCell(r.position,false)+'</td><td>'+clean(r.display_name)+'</td><td><strong>'+clean(standingNumber(r.total_points_display,r.total_points))+'</strong></td><td>'+clean(r.events_finished)+'</td></tr>'));
+ }catch{if(state.session?.user?.id===id&&hallArchiveMode())board.innerHTML='<div class="empty">Archived results unavailable. Please try again.</div>';}
+}
+function hallArchiveEventTable(data,measure){
+ const posCounts=new Map();data.forEach(x=>posCounts.set(x.position,(posCounts.get(x.position)||0)+1));
+ return data.length?table(["Place","Competitor",measure==="seconds"?"Time (s)":"Score","Event points"],data.map(x=>'<tr><td class="num">'+rankCell(x.position,(posCounts.get(x.position)||0)>1)+'</td><td>'+clean(x.display_name)+'</td><td>'+clean(standingNumber(x.result_display,x.result))+'</td><td>'+clean(standingNumber(x.event_points_display,x.event_points))+'</td></tr>')):'<div class="empty">Nobody completed an official race in this event.</div>';
+}
 async function refreshFullStandings(force=false){
- if(finalPreviewActive()||workshop||!ready||!state.session||document.hidden||state.view!=="standings"||document.querySelector("dialog[open]")||fullBoardBusy||(!force&&Date.now()-fullBoardLast<boardInterval(fullBoardUnchanged)))return;
+ if(hallArchiveMode()||finalPreviewActive()||workshop||!ready||!state.session||document.hidden||state.view!=="standings"||document.querySelector("dialog[open]")||fullBoardBusy||(!force&&Date.now()-fullBoardLast<boardInterval(fullBoardUnchanged)))return;
  const user=state.session.user?.id,requestedAt=Date.now();fullBoardBusy=true;fullBoardLast=requestedAt;
  try{const data=await api("overall_standings?select=position,player_id,display_name,total_points,total_points_display,events_finished,avatar_config,team_flag&order=position.asc");if(state.session?.user?.id===user){acceptStandingsRows(data,requestedAt);const signature=JSON.stringify(state.standings);fullBoardUnchanged=signature===fullBoardSignature?fullBoardUnchanged+1:0;fullBoardSignature=signature;renderStandings();}}catch(e){$("standingsInfo").textContent="Standings unavailable · retrying.";}finally{fullBoardBusy=false;}
 }
@@ -1749,6 +1771,7 @@ function renderStandings(){
  renderHomeOverall();
  renderChampionshipPodium();void refreshPodiumCompanions();
  const info=$("standingsInfo"),board=$("overallTable");
+ if(hallArchiveMode()){void renderHallArchiveOverall();return;}
  if(finalPreviewActive()){info.textContent="Final championship standings";board.innerHTML=table(["Place","Competitor","Points"],finalPreviewMedals.map(r=>"<tr><td>"+clean(r.position)+"</td><td>"+clean(r.display_name)+"</td><td>"+clean(r.total_points)+"</td></tr>"));return;}
  if(workshop){info.textContent="";board.innerHTML="<div class=\"empty\">Workshop · unranked.</div>";return;}
  if(!ready){info.textContent="";board.innerHTML='<div class="empty">Standings unavailable.</div>';return;}
@@ -2380,7 +2403,7 @@ function openCreatorHelp(){
  ["How do I install the app on my Home Screen?",()=>{if(!snowPreviewEnabled())return;const d=$("elfInstallDialog");$("elfInstallFrame").src="./install-guide.html?embedded=1&v=2.5";if(!d.open)d.showModal();}],
  ["How do I turn notifications on or off?",[introLines[14],slide("cal","In Profile, open Settings and use the Notifications switch at any time.","notifications")]],
  ["How do I throw snowballs?",[slide("ad",expandedFeatures?(ticketsActive()?"Visit Players’ Accommodation and choose a competitor’s snowball arena. Buy snowballs with Tickets if you need more, then slide from a snowball to aim.":"Tap the snowball to open the Village. Visit Players’ Accommodation, choose a competitor and open their snowball arena. Slide from the snowball to aim."):"Tap the snowball at the top of the app. Choose an opponent, then slide your finger from the snowball to aim. The crosshair shows where your throw will land.","snowthrow"),slide("cal","Release to throw at the crosshair. Try to catch your opponent when they pop up from behind the snow walls. Each throw costs one snowball.","snowthrow")]],
- [ticketsActive()?"How do I earn Tickets and snowballs?":"How do I earn snowballs?",ticketsActive()?[slide("cal","Your existing village balance is now Tickets. Spend them on prizes in the General Store or Adoption Center. The Arcade will award Tickets once its games open."),slide("ad","Snowballs are a separate supply. Buy them with Tickets now; a future featured weekly Arcade game will also award snowballs.")]:[slide("cal","Every competitor starts with five snowballs. Earn five more for completing an official event and two for completing a successful practice."),slide("ad","Come back every day to unwrap your daily snowball gift! Your consecutive-day streak earns 1, 2, 3, 4 and then 5 snowballs. Keep visiting to earn five a day.")]],
+ [ticketsActive()?"How do I earn Tickets and snowballs?":"How do I earn snowballs?",ticketsActive()?[slide("cal","Your existing village balance is now Tickets. Spend them on prizes in the General Store or Adoption Center. Play eligible Arcade games to earn Tickets."),slide("ad","Snowballs are a separate supply. Buy them with Tickets or earn them by playing the featured Game of the Week, which awards snowballs instead of Tickets.")]:[slide("cal","Every competitor starts with five snowballs. Earn five more for completing an official event and two for completing a successful practice."),slide("ad","Come back every day to unwrap your daily snowball gift! Your consecutive-day streak earns 1, 2, 3, 4 and then 5 snowballs. Keep visiting to earn five a day.")]],
  ["What happens when someone snowballs me?",[slide("cal","Snow remains on your elf wherever you are hit, including in your profile and on the championship podium."),slide("ad","The notice shows who snowballed you. Choose Wipe snow off to clear it, or Leave the evidence to keep your snow.")]],
  ["Where are event settings and instructions?",[introLines[4],introLines[15]]],
  ["How do I play on another device?",[introLines[13]]]
@@ -2388,7 +2411,8 @@ function openCreatorHelp(){
  if(elfingtonWorldActive()){
   const oldEvent=/Introduction to the app|find my way around|practise an event|official event attempts|championship points|event settings and instructions|earn Personal Awards/i;
   topics=topics.filter(([label])=>!oldEvent.test(label));
-  topics.unshift(["What’s new in Elfington?",()=>window.ElfOpenTransitionNewspaper?.()],["What is the Arcade?",[slide("cal","The Events tab has become The Arcade. It is under construction. When it opens, play games to earn Tickets, and look out for the weekly snowball game.")]],["How do I buy snowballs?",[slide("ad","Tap the snowball in the top banner. Choose the quantity and confirm. One Ticket buys one snowball.")]],["Where are my awards and results?",[slide("cal","Your final championship results, event leaderboards and Personal Awards are still in Standings. You can replay the closing ceremony there too.")]])
+  topics.unshift(["What’s new in Elfington?",()=>window.ElfOpenTransitionNewspaper?.()],["What is the Arcade?",[slide("cal","Open the Arcade to choose a game. Eligible games earn Tickets, except the featured Game of the Week, which earns snowballs instead.")]],["How do I buy snowballs?",[slide("ad","Tap the snowball in the top banner. Choose the quantity and confirm. One Ticket buys one snowball.")]],["Where are my awards and results?",[slide("cal","Open Village and tap the Hall of Fame to find the final championship results, event leaderboards and Personal Awards. You can replay the closing ceremony there.")]])
+  topics.push(["What is the Wellness Centre?",[slide("cal","Open Wellness Centre in the bottom navigation to visit the Gym, Kitchen or Sauna. In January, selected daily resolutions can also earn a Ticket multiplier until midnight.")]]);
   page.querySelector(".kicker").textContent="YOUR ELFINGTON";
  }else page.querySelector(".kicker").textContent="YOUR ELFLYMPICS";
  const host=$("creatorHelpTopics");host.replaceChildren();
@@ -3274,10 +3298,10 @@ async function refreshEventBoard(force=false){
  if(workshop||!ready||!state.session||document.hidden||!$("boardDialog").open||eventBoardBusy||(!force&&Date.now()-eventBoardLast<boardInterval(eventBoardUnchanged)))return;
  const day=state.boardDay,user=state.session.user?.id,token=eventBoardToken;eventBoardBusy=true;eventBoardLast=Date.now();
  try{
-  const data=await api("event_standings?select=position,display_name,result,result_display,event_points,event_points_display,player_id,avatar_config,team_flag&day=eq."+day+"&order=position.asc");
+  const archived=hallArchiveMode()&&state.view==="standings";const data=archived?(await readHallArchive()).events.filter(r=>Number(r.day)===Number(day)):await api("event_standings?select=position,display_name,result,result_display,event_points,event_points_display,player_id,avatar_config,team_flag&day=eq."+day+"&order=position.asc");
   if(token!==eventBoardToken||state.session?.user?.id!==user||!$("boardDialog").open)return;
   const signature=JSON.stringify(data);eventBoardUnchanged=signature===eventBoardSignature?eventBoardUnchanged+1:0;eventBoardSignature=signature;
-  const markup=resultsTable(data||[],gameForEvent(day)?.measure),host=$("eventTable");if(host.innerHTML!==markup)host.innerHTML=markup;
+  const markup=archived?hallArchiveEventTable(data||[],gameForEvent(day)?.measure):resultsTable(data||[],gameForEvent(day)?.measure),host=$("eventTable");if(host.innerHTML!==markup)host.innerHTML=markup;
  }catch(e){if(token===eventBoardToken&&!$("eventTable").querySelector("table"))homeMessage($("eventTable"),"Standings unavailable · retrying.");}
  finally{if(token===eventBoardToken)eventBoardBusy=false;}
 }
@@ -3578,6 +3602,7 @@ familyDialog.addEventListener("close",()=>{if(!familyDialog.open){familySwitchin
 function familyModal(title,content,locked=false){
  familyMustChoose=locked;
  familyDialog.innerHTML='<div class="modal">'+(locked?'':'<button class="close" type="button" aria-label="Close" data-family-close>×</button>')+'<div class="auth-modal-scroll"><img class="modal-crest" src="./assets/elflympics-logo-approved.png" alt="Elflympics"><span class="kicker dark">FAMILY CLUBHOUSE</span><h2>'+clean(title)+'</h2>'+content+'</div></div>';
+ familyDialog.querySelectorAll("#familyManageForm,#familyResetForm").forEach(form=>window.elfAttachPasswordVisibility?.(form));
  familyDialog.querySelector("[data-family-close]")?.addEventListener("click",()=>{if(familyBusyFlag)return;if(canCancelFamilySwitch())cancelFamilySwitch();else familyDialog.close();});
  if(!familyDialog.open)familyDialog.showModal();
 }
@@ -3676,7 +3701,7 @@ function openFamilyManage(){
  if(!state.session||familyChild()){if(familyDevice)void openFamilyPicker();else openAuth("login");return;}
  if(state.race)return;
  const initial=!familyDevice;
- familyModal("Manage family",'<form id="familyManageForm"><label>Competitor name<input name="name" autocomplete="off" minlength="3" maxlength="28" required></label><label>Competitor PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label>'+(initial?'<label>Your own competitor PIN<input name="parentPin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label><p>Choose your own six-digit PIN to protect your profile too.</p>':'')+'<label>Family account password<input name="password" type="password" autocomplete="current-password" required></label><p data-family-status role="status"></p><button class="primary full" type="submit">Add competitor</button></form><div id="familyMembers"></div>');
+ familyModal("Manage family",'<form id="familyManageForm"><label>Competitor name<input name="name" autocomplete="off" minlength="3" maxlength="28" required></label><label>Competitor PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label>'+(initial?'<label>Your own competitor PIN<input name="parentPin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label><p>Choose your own six-digit PIN to protect your profile too.</p>':'')+'<div class="password-visibility"><label>Family account password<input name="password" type="password" autocomplete="current-password" required id="familyManageForm-password" autocapitalize="none" autocorrect="off" spellcheck="false"></label><button type="button" class="password-visibility-toggle" data-password-label="family account password" aria-controls="familyManageForm-password" aria-label="Show family account password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.7"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div><p data-family-status role="status"></p><button class="primary full" type="submit">Add competitor</button></form><div id="familyMembers"></div>');
  const form=$("familyManageForm"),list=$("familyMembers");
  async function renderMembers(){
   if(!familyDevice)return;
@@ -3696,12 +3721,12 @@ function openFamilyManage(){
    if(result.activated){saveFamilyDevice({token:result.device,preferred:mainProfileId()});clearPlaying();familyBusyFlag=false;await openFamilyPicker();return;}
    familyStatus("Competitor created.");await renderMembers();
   }catch(err){familyStatus(err.message,true);}
-  finally{form.elements.password.value="";form.elements.pin.value="";if(form.elements.parentPin)form.elements.parentPin.value="";familyBusy(false);}
+  finally{form.elements.password.value="";form.elements.pin.value="";if(form.elements.parentPin)form.elements.parentPin.value="";window.elfMaskPasswords?.(form);familyBusy(false);}
  };
  void renderMembers().catch(e=>familyStatus(e.message,true));
 }
 function openFamilyReset(p,fromPicker){
- familyModal(p.hasPin?"Reset PIN":"Set competitor PIN",'<p>'+clean(p.name)+'</p><form id="familyResetForm"><label>Family account password<input name="password" type="password" autocomplete="current-password" required></label><label>New six-digit PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label><p data-family-status role="status"></p><button class="primary full" type="submit">Save PIN</button></form><button class="text-button" type="button" id="familyBack">Back</button>',fromPicker&&!canCancelFamilySwitch());
+ familyModal(p.hasPin?"Reset PIN":"Set competitor PIN",'<p>'+clean(p.name)+'</p><form id="familyResetForm"><div class="password-visibility"><label>Family account password<input name="password" type="password" autocomplete="current-password" required id="familyResetForm-password" autocapitalize="none" autocorrect="off" spellcheck="false"></label><button type="button" class="password-visibility-toggle" data-password-label="family account password" aria-controls="familyResetForm-password" aria-label="Show family account password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.7"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div><label>New six-digit PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label><p data-family-status role="status"></p><button class="primary full" type="submit">Save PIN</button></form><button class="text-button" type="button" id="familyBack">Back</button>',fromPicker&&!canCancelFamilySwitch());
  $("familyBack").onclick=()=>fromPicker?void openFamilyPicker(null,canCancelFamilySwitch()):openFamilyManage();
  const form=$("familyResetForm");form.onsubmit=async e=>{
   e.preventDefault();if(familyBusyFlag)return;familyBusy(true);
@@ -3709,7 +3734,7 @@ function openFamilyReset(p,fromPicker){
    await familyRequest({action:"reset",id:p.id,password:form.elements.password.value,pin:form.elements.pin.value},true);
    form.reset();familyBusyFlag=false;
    if(state.session?.user?.id===p.id)await openFamilyPicker();else if(fromPicker)await openFamilyPicker(null,canCancelFamilySwitch());else openFamilyManage();
-  }catch(err){familyStatus(err.message,true);}finally{form.elements.password.value="";form.elements.pin.value="";familyBusy(false);}
+  }catch(err){familyStatus(err.message,true);}finally{form.reset();familyBusy(false);}
  };
 }
 function familyPreferredCrown(){return '<svg class="family-crown" viewBox="0 0 32 28" aria-hidden="true" focusable="false"><path d="M4 8L10.5 14L16 4L21.5 14L28 8L24.5 23H7.5Z" fill="#f6ca58" stroke="#8b5a14" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 20H24M12 16L16 18L20 16" fill="none" stroke="#fff0ad" stroke-width="1.6" stroke-linecap="round"/><circle cx="4" cy="7" r="2.2" fill="#ffe6a0" stroke="#8b5a14"/><circle cx="16" cy="3.5" r="2.2" fill="#ffe6a0" stroke="#8b5a14"/><circle cx="28" cy="7" r="2.2" fill="#ffe6a0" stroke="#8b5a14"/></svg>';}

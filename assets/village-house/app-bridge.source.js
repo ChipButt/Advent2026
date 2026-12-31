@@ -13,7 +13,7 @@ function installVillage(){
  const headingStyle=getComputedStyle(h);banner.style.setProperty("--workshop-hero-ink",headingStyle.color);banner.style.setProperty("--workshop-hero-shadow",headingStyle.textShadow);
  let top=banner.querySelector(".kicker,.clubhouse-kicker");if(!top){top=document.createElement("span");h.before(top)}top.classList.add("workshop-hero-kicker");top.textContent=elfingtonWorldActive()?"":"NORTH POLE WINTER CHAMPIONSHIP";top.hidden=elfingtonWorldActive();
  let bottom=banner.querySelector(".workshop-hero-date");if(!bottom){bottom=banner.querySelector("#clubhouseDate,#cottageDate")||document.createElement("p");bottom.classList.add("workshop-hero-date");h.after(bottom);}
- bottom.hidden=false;bottom.textContent=date;
+ bottom.hidden=false;bottom.textContent=banner.closest("#standingsView.elfington-hall-active")?"2026 Championship Archive":date;
  for(const p of banner.querySelectorAll("p:not(.workshop-hero-date)"))p.hidden=true;
  h.querySelectorAll(".elf-icon").forEach(el=>el.hidden=true);
  }}
@@ -25,8 +25,9 @@ function installVillage(){
  const wellnessEnabled=()=>elfingtonWorldActive()&&(Date.now()>=Date.parse("2027-01-01T00:00:00Z")||isolatedFinalPreview);
  window.ElfWellnessEnabled=wellnessEnabled;
  window.ElfWellnessPreviewAllowed=()=>isolatedFinalPreview;
- const wellnessTab=document.createElement("button");wellnessTab.type="button";wellnessTab.dataset.nav="wellness";wellnessTab.setAttribute("aria-label","Wellness Centre");wellnessTab.innerHTML='<span class="nav-mark"><img class="wellness-tab-icon" src="./assets/village-house/wellness-tab.svg" alt=""></span><span class="nav-label">Wellness Centre</span>';wellnessTab.hidden=!wellnessEnabled();const eventsTab=nav.querySelector('[data-nav="events"]');(eventsTab||button).after(wellnessTab);wellnessTab.onclick=()=>show("wellness");
- const wellnessNavStyle=document.createElement("style");wellnessNavStyle.textContent='.bottom-nav [data-nav="wellness"][hidden]{display:none!important}.bottom-nav [data-nav="wellness"] .wellness-tab-icon{width:100%;height:100%;object-fit:contain;display:block}.elfington-world .bottom-nav [data-nav="wellness"] .nav-label{font-size:clamp(7px,2.3vw,11px)!important;white-space:normal;line-height:1.05}.elfington-world .bottom-nav [data-nav="wellness"]{min-width:0!important;}.elfington-world .bottom-nav:has([data-nav="wellness"]:not([hidden])) .nav-label{font-size:clamp(8px,2.5vw,11px)!important;min-height:20px;display:flex;align-items:center;justify-content:center;line-height:1.05;text-align:center}';document.head.append(wellnessNavStyle);
+ const wellnessTab=document.createElement("button");wellnessTab.type="button";wellnessTab.dataset.nav="wellness";wellnessTab.setAttribute("aria-label","Wellness Centre");wellnessTab.innerHTML='<span class="nav-mark"><img class="wellness-tab-icon" src="./assets/village-house/wellness-tab.svg" alt=""></span><span class="nav-label">Wellness Centre</span>';const standingsTab=nav.querySelector('[data-nav="standings"]');const eventsTab=nav.querySelector('[data-nav="events"]');(eventsTab||button).after(wellnessTab);wellnessTab.onclick=()=>show("wellness");
+ const syncWellnessNav=()=>{const open=wellnessEnabled();wellnessTab.hidden=!open;if(standingsTab)standingsTab.hidden=open;};syncWellnessNav();
+ const wellnessNavStyle=document.createElement("style");wellnessNavStyle.textContent='.bottom-nav [data-nav="wellness"][hidden],.bottom-nav [data-nav="standings"][hidden]{display:none!important}.bottom-nav [data-nav="wellness"] .wellness-tab-icon{width:100%;height:100%;object-fit:contain;display:block}.elfington-world .bottom-nav [data-nav="wellness"] .nav-label{font-size:clamp(7px,2.3vw,11px)!important;white-space:normal;line-height:1.05}.elfington-world .bottom-nav [data-nav="wellness"]{min-width:0!important;}.elfington-world .bottom-nav:has([data-nav="wellness"]:not([hidden])) .nav-label{font-size:clamp(8px,2.5vw,11px)!important;min-height:20px;display:flex;align-items:center;justify-content:center;line-height:1.05;text-align:center}';document.head.append(wellnessNavStyle);
  const home=nav.querySelector('[data-nav="home"] .nav-label');if(home){home.textContent="My Cottage";nav.querySelector('[data-nav="home"]').setAttribute("aria-label","My Cottage");}
  const style=document.createElement("style");style.textContent='body.village-main .app-shell{height:100dvh!important;min-height:0!important;display:flex!important;flex-direction:column!important;overflow:hidden!important}body.village-main .app-shell>main{flex:1;min-height:0;overflow:hidden;padding:0!important;margin:0!important;display:flex;flex-direction:column}body.village-main .app-shell>.masthead{flex:none}body.village-main .bottom-nav{position:relative!important;inset:auto!important;flex:none;width:100%!important;margin:0!important;transform:none!important}body.village-main .app-shell>footer{display:none!important}body.village-main .app-shell,body.village-main .app-shell>main{width:100%!important;max-width:none!important;margin:0!important}#villageView{flex:1;min-width:0;max-width:none!important;min-height:0;display:flex;flex-direction:column;width:100%;overflow:hidden;margin:0!important;padding:0!important}#villageView[hidden]{display:none!important}#villageView iframe{width:100%;flex:1;min-height:0;border:0;display:block;background:#dce9ed}@media(max-width:600px){.bottom-nav [data-nav] .nav-mark{width:35px!important;height:35px!important}.bottom-nav [data-nav] .nav-label{font-size:9px!important}.bottom-nav [data-nav]{padding-inline:1px!important}}';document.head.append(style);
  const heroStyle=document.createElement("style");heroStyle.textContent='#villageView>.workshop-cottage-hero{flex:0 0 auto!important;flex-shrink:0!important;width:100%;background-image:linear-gradient(90deg,#3a2119b8 0%,#3a211966 32%,transparent 75%),url("./assets/elflympics-ui/clubhouse-banner.webp"),url("./assets/elflympics-village-desktop.avif")!important;background-size:cover!important;background-position:center!important;border-bottom-color:#a87945!important;color:#fff8e9!important}#villageView>.workshop-cottage-hero :is(h1,p,.clubhouse-kicker){color:#fff8e9!important;text-shadow:0 2px 4px #3a2119!important}#villageView>.workshop-cottage-hero .cottage-title-line{display:block;max-width:100%;overflow-wrap:anywhere}#villageView>.workshop-cottage-hero #renameCottage{display:inline-flex!important;vertical-align:middle;align-items:center;justify-content:center;background:transparent!important;border:0!important;box-shadow:none!important;color:inherit!important;margin:0 0 0 .18em;padding:4px!important;min-width:28px;min-height:28px;width:auto;line-height:1}#villageView>.workshop-cottage-hero #renameCottage svg{width:.58em;height:.58em;min-width:16px;min-height:16px;filter:drop-shadow(0 1px 2px #3a2119)}#villageView>.workshop-cottage-hero #renameCottage:focus-visible{outline:2px solid currentColor;outline-offset:2px}#villageView>.workshop-cottage-hero[hidden]{display:none!important}';document.head.append(heroStyle);
@@ -96,7 +97,7 @@ function installVillage(){
   liveMedalsFlight=id;void api("rpc/elf_finale_summary",{method:"POST",body:{},expectedOwner:id}).then(d=>{if(!winterCurrent(id)||d?.owner!==id||!Array.isArray(d.medals))return;liveMedalsOwner=id;liveMedals=cottageMedals(d.medals);publishCottageMedals();}).catch(()=>{}).finally(()=>{if(liveMedalsFlight===id)liveMedalsFlight=null;});
  }
  window.ElfCottageMedalsChanged=publishCottageMedals;
- window.ElfVillageWorldBrand=()=>{wellnessTab.hidden=!wellnessEnabled();if(frame&&winterCurrent(owner))frame.contentWindow?.postMessage({type:"elf-village-world-brand",elfington:elfingtonWorldActive(),arcadeOpen:window.ElfArcadeHub?.status().open===true},location.origin);};
+ window.ElfVillageWorldBrand=()=>{syncWellnessNav();if(frame&&winterCurrent(owner))frame.contentWindow?.postMessage({type:"elf-village-world-brand",elfington:elfingtonWorldActive(),arcadeOpen:window.ElfArcadeHub?.status().open===true},location.origin);};
  function villageNav(action){if(!frame||!winterCurrent(owner))return;const w=winterSnapshot(owner),row=state.standings?.find(r=>r.player_id===owner);frame.contentWindow?.postMessage({type:"elf-village-navigation",action,owner,avatar:state.profile?.avatar_config||row?.avatar_config,flag:row?.team_flag,balance:w?.balance,ownSnowHits:w?Array.isArray(w.hits?.[owner])?w.hits[owner]:[]:undefined},location.origin);publishCottageMedals();window.ElfVillageWorldBrand?.();}
  // The retained cottage iframe must receive authoritative avatar snow changes, including an empty array after a wipe.
  const originalSnowArtworkRefresh=snowPreviewRefreshArtwork;snowPreviewRefreshArtwork=function(...args){const result=originalSnowArtworkRefresh.apply(this,args);villageNav("sync-snow");return result;};
@@ -180,7 +181,7 @@ function installVillage(){
   syncCottageDate();
   const cottage=view==="home"&&winterCurrent(state.session?.user?.id)&&introCompleteFor(state.session.user);
   const wellness=view==="wellness"&&wellnessEnabled();if(view==="wellness"&&!wellness)return;
-  if(view!=="village"&&!cottage&&!wellness){newspaper?.close();if(frame)suspendVillage();if(view==="standings")standingsMenu("menu");return originalShow(view);}
+  if(view!=="village"&&!cottage&&!wellness){newspaper?.close();if(frame)suspendVillage();if(view==="standings")standingsMenu("menu");const result=originalShow(view);if(view==="standings"&&elfingtonWorldActive())nav.querySelector('[data-nav="village"]')?.classList.add("active");return result;}
   newspaper?.close();activeVillageTab=cottage?"home":wellness?"wellness":"village";const destination=cottage?"cottage":wellness?"gym":"map";syncCottageDate();cottageHero.hidden=!cottage;
   const id=state.session?.user?.id;if(!id){openAuth("login");return;}
   if(!winterCurrent(id)){toast("Your competitor profile is still loading. Try again.");return;}
@@ -190,7 +191,17 @@ function installVillage(){
   document.querySelectorAll("[data-nav]").forEach(b=>b.classList.toggle("active",b.dataset.nav===activeVillageTab));
   const podium=$("championshipPodium");if(podium)podium.dataset.paused="true";
   document.body.classList.add("village-main");host.hidden=false;window.scrollTo(0,0);
-  if(!frame){frame=document.createElement("iframe");frame.title="Elflympics Village and Clubhouse";frame.referrerPolicy="same-origin";frame.src="./assets/village-house/index.html?connected=1&embedded=1&v=elfington-tickets-ammo-v1&parentHero=1&start="+destination+"&shell="+encodeURIComponent(loadedShell);frame.addEventListener("load",()=>window.ElfVillageWorldBrand?.());host.append(frame);}else{villageNav(destination);frame.contentWindow?.postMessage({type:"elf-village-visibility",active:true},location.origin);}snowPreviewPaint();
+  if(!frame){frame=document.createElement("iframe");frame.title="Elflympics Village and Clubhouse";frame.referrerPolicy="same-origin";frame.src="./assets/village-house/index.html?connected=1&embedded=1&v=elfington-tickets-ammo-v1&parentHero=1&start="+destination+"&shell="+encodeURIComponent(loadedShell);// The map/cottage/gym request can change before the iframe has registered
+  // its message listener. Replay only the latest selected tab on load, scoped
+  // to this exact frame and competitor (never an old owner or hidden view).
+  const createdFrame=frame,createdOwner=id;
+  frame.addEventListener("load",()=>{
+   if(frame!==createdFrame||owner!==createdOwner||!winterCurrent(createdOwner))return;
+   window.ElfVillageWorldBrand?.();
+   const visible=state.view==="village"&&!host.hidden;
+   if(visible)villageNav(activeVillageTab==="home"?"cottage":activeVillageTab==="wellness"?"gym":"map");
+   createdFrame.contentWindow?.postMessage({type:"elf-village-visibility",active:visible},location.origin);
+  });host.append(frame);}else{villageNav(destination);frame.contentWindow?.postMessage({type:"elf-village-visibility",active:true},location.origin);}snowPreviewPaint();
  };
  button.onclick=()=>show("village");
  window.ElfSnowAmmoChanged=(id,data)=>{if(frame&&owner===id&&winterCurrent(id)&&ticketsActive())frame.contentWindow?.postMessage({type:"elf-village-ammo-update",balance:data.balance,ammo:data.ammo},location.origin);};
@@ -441,6 +452,7 @@ function installVillage(){
   if(d.method==="edit-elf"){if(state.view==="village"&&!avatarDialog.open)openAvatarEditor();return;}if(d.method==="exit"){if(state.view==="village")show("home");return;}
   if(d.method==="open-newspaper"){if(state.view==="village")newspaper?.open();return;}
   if(d.method==="open-ammo-shop"){if(ticketsActive()&&state.view==="village"&&!host.hidden)void openElfSnowAmmoShop();return;}
+  if(d.method==="open-hall"){if(elfingtonWorldActive()&&state.view==="village"&&activeVillageTab==="village"&&!host.hidden)show("standings");return;}
   if(d.method==="open-arcade"){if(elfingtonWorldActive()&&state.view==="village"&&activeVillageTab==="village"&&!host.hidden)show("events");return;}
   if(d.method==="open-event"){if(state.view!=="village")return;const b=document.querySelector("#workshopNewspaper .clubhouse-play");if(b&&!b.disabled&&String(b.dataset.event)===String(d.args?.day)){newspaper?.close();b.click();}return;}
   if(typeof d.id!=="string"||d.id.length>100)return;
@@ -478,12 +490,16 @@ function installWorkshopStandings(){
  const root=$("standingsView"),content=root.querySelector(".wrap.content"),banner=root.querySelector(".page-banner");
  const podium=$("championshipPodium"),info=$("standingsInfo"),table=$("overallTable"),events=$("leaderboardEvents"),heading=events.previousElementSibling;
  const menu=document.createElement("div");menu.className="workshop-standing-menu";podium.after(menu);
+ const hallArt=document.createElement("link");hallArt.rel="stylesheet";hallArt.href="./assets/village-house/hall-of-fame.css";document.head.append(hallArt);
+ const hallTrophy=document.createElement("section");hallTrophy.id="hallTrophies";hallTrophy.setAttribute("aria-label","2026 Championship display cabinet");hallTrophy.hidden=true;
+ hallTrophy.innerHTML='<img id="hallPhoto" class="hall-complete-cabinet" src="./assets/village-house/hall-cabinet-complete.svg" alt="Final Championship Podium. The Amazing Miss J, first; G-ippee Ki-Yay, second; Coggers, third. Original Elflympics logo, skis, event memories and gold, silver and bronze trophies.">';
+ menu.before(hallTrophy);
  const overall=document.createElement("button");overall.type="button";overall.className="primary full";overall.textContent="Overall Leaderboard";menu.append(overall);
  const event=document.createElement("button");event.type="button";event.className="primary full";event.textContent="Event Leaderboards";menu.append(event);
  const detail=document.createElement("section");detail.className="workshop-standing-detail";detail.hidden=true;
  const top=document.createElement("div");top.className="workshop-standing-top";const back=document.createElement("button");back.type="button";back.className="secondary";back.textContent="‹ Back to Standings";const title=document.createElement("h2");back.classList.add("workshop-hero-back");back.hidden=true;banner.append(back);top.append(title);detail.append(top);
  const overallPanel=document.createElement("div");overallPanel.append(info,table);const eventPanel=document.createElement("div");eventPanel.append(events);detail.append(overallPanel,eventPanel);content.append(detail);if(heading&&heading!==podium&&heading!==menu&&heading!==table)heading.remove();
- function setView(view){const isMenu=view==="menu";menu.hidden=!isMenu;detail.hidden=isMenu;banner.hidden=false;back.hidden=isMenu;banner.classList.toggle("workshop-has-back",!isMenu);podium.classList.toggle("workshop-podium-suppressed",!isMenu);overallPanel.hidden=view!=="overall";eventPanel.hidden=view!=="events";title.textContent=view==="overall"?"Overall Leaderboard":"Event Leaderboards";podium.dataset.paused=String(!isMenu||document.hidden||state.view!=="standings");window.scrollTo(0,0);}
+ function setView(view){const isMenu=view==="menu",hall=elfingtonWorldActive();root.classList.toggle("elfington-hall-active",hall);banner.querySelector("h1").textContent=hall?"Elflympics Hall of Fame":"Standings";const archiveDate=banner.querySelector(".workshop-hero-date");if(archiveDate&&hall)archiveDate.textContent="2026 Championship Archive";hallTrophy.hidden=!hall||!isMenu;if(hall&&isMenu)window.ElfFinalePaintEntry?.();back.textContent=hall?"‹ Hall of Fame":"‹ Back to Standings";menu.hidden=!isMenu;detail.hidden=isMenu;banner.hidden=false;back.hidden=isMenu;banner.classList.toggle("workshop-has-back",!isMenu);podium.classList.toggle("workshop-podium-suppressed",!isMenu);overallPanel.hidden=view!=="overall";eventPanel.hidden=view!=="events";title.textContent=view==="overall"?"Overall Leaderboard":"Event Leaderboards";podium.dataset.paused=String(!isMenu||document.hidden||state.view!=="standings");window.scrollTo(0,0);}
  overall.onclick=()=>{setView("overall");void refreshFullStandings(true);};event.onclick=()=>{renderCalendar();setView("events");};back.onclick=()=>setView("menu");
  const originalAwardPaint=awardEntryPaint;awardEntryPaint=function(...args){const result=originalAwardPaint.apply(this,args);const award=$("elfAwardsEntry");if(award&&award.parentElement!==menu)menu.insertBefore(award,event);return result;};awardEntryPaint();
  const originalOpenAwards=openAwards;openAwards=function(...args){const result=originalOpenAwards.apply(this,args);const awardView=$("awardsView"),awardBack=$("awardsBack"),awardBanner=awardView?.querySelector(".page-banner");if(awardBack&&awardBanner){awardBack.classList.remove("full");awardBack.classList.add("workshop-hero-back");awardBanner.classList.add("workshop-has-back");awardBanner.append(awardBack);}return result;};
@@ -512,6 +528,39 @@ function installWorkshopNewspaper(){
  const el=(tag,cls,value)=>{const n=document.createElement(tag);if(cls)n.className=cls;if(value!==undefined)n.textContent=value;return n};
  // Keep the single source of each paragraph detached from the rendered columns.
  // Browser fragmentation is deliberately disabled; each word appears in one leaf only.
+ // Dated January editions use the same physical paper, page turns and archive.
+ // All activity claims originate from the authenticated read-only issue RPC.
+ const januaryCss=el("link");januaryCss.rel="stylesheet";januaryCss.href="./assets/elfington/january-times.css";document.head.append(januaryCss);
+ const issuePicker=el("div","january-issue-picker");issuePicker.hidden=true;const issueLabel=el("label","","Newspaper edition"),issueSelect=el("select");issueSelect.id="elfingtonTimesEdition";issueLabel.htmlFor=issueSelect.id;issueSelect.setAttribute("aria-label","Newspaper edition");issuePicker.append(issueLabel,issueSelect);top.insertBefore(issuePicker,back);
+ let januaryEdition=null,januaryData=null,januaryRequest=0,januaryLoading=false,januaryError=false;
+ const januaryAvailable=()=>elfingtonWorldActive()&&(isolatedFinalPreview||Date.now()>=Date.parse("2027-01-01T00:00:00Z"));
+ const issueDate=d=>/^2027-01-\d{2}$/.test(String(d||""));
+ const dateText=(d,short=false)=>{if(!d)return "";const t=Date.parse(String(d).slice(0,10)+"T12:00:00Z");return Number.isFinite(t)?new Intl.DateTimeFormat("en-GB",{day:"numeric",month:short?"short":"long",year:short?undefined:"numeric",timeZone:"UTC"}).format(t):""};
+ const issueKind=x=>x?.kind==="opening"?"Opening edition":x?.kind==="midweek"?"Midweek edition":"Weekly edition";
+ const number=n=>typeof n==="number"&&Number.isFinite(n)&&n>=0?Math.round(n):null;
+ const plural=(n,a,b=a+"s")=>n+" "+(n===1?a:b);
+ function issueOptions(){
+  issuePicker.hidden=!januaryAvailable();issueSelect.replaceChildren();
+  const list=Array.isArray(januaryData?.issues)?januaryData.issues.filter(x=>issueDate(x.date)):[];
+  for(const item of list.slice().sort((a,b)=>b.date.localeCompare(a.date))){const option=el("option","",dateText(item.date,true)+" · "+issueKind(item));option.value=item.date;issueSelect.append(option);}
+  if(!list.length){const placeholder=el("option","",januaryLoading?"Loading January…":"January edition");placeholder.value="pending";issueSelect.append(placeholder);}
+  const archive=el("option","","25 Dec · Christmas special");archive.value="archive";issueSelect.append(archive);
+  issueSelect.value=januaryEdition||"pending";if(issueSelect.selectedIndex<0)issueSelect.selectedIndex=0;
+ }
+ function selectJanuaryIssue(value){januaryEdition=value;pageIndex=0;clearTurn();if(value==="archive"){delete dialog.dataset.januaryIssue;buildPages(true);}else buildJanuaryPages(true);issueOptions();}
+ issueSelect.onchange=()=>selectJanuaryIssue(issueSelect.value);
+ async function fetchJanuaryIssues(){
+  if(!januaryAvailable())return;const id=state.session?.user?.id,serial=++januaryRequest;if(!id)return;
+  januaryLoading=true;januaryError=false;januaryData=null;januaryEdition="pending";issueOptions();buildJanuaryPages(true);
+  try{
+   const data=await api("rpc/elf_january_times",{method:"POST",body:{},expectedOwner:id});
+   if(serial!==januaryRequest||!dialog.open||!winterCurrent(id))return;
+   if(!data||typeof data.enabled!=="boolean"||!Array.isArray(data.issues))throw Error("Edition unavailable");
+   januaryData=data;const issues=data.issues.filter(x=>issueDate(x.date)),current=issues.find(x=>x.current===true)||issues.find(x=>x.date===data.current_issue?.date||x.date===data.current_issue)||issues.slice().sort((a,b)=>b.date.localeCompare(a.date))[0];
+   if(januaryEdition!=="archive")januaryEdition=current?.date||"pending";
+  }catch(_){if(serial!==januaryRequest)return;januaryError=true;}
+  finally{if(serial===januaryRequest&&dialog.open){januaryLoading=false;issueOptions();if(januaryEdition!=="archive")buildJanuaryPages(true);}}
+ }
  const columnModels=new WeakMap(),columnVersions=new WeakMap();
  function columnGroup(parent,cls=""){
   const group=el("div","newspaper-columns"+(cls?" "+cls:"")),source=document.createDocumentFragment();columnModels.set(group,source);parent.append(group);return source;
@@ -612,8 +661,64 @@ function installWorkshopNewspaper(){
  stage.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"||e.pointerType==="pen")swipe={x:e.clientX,y:e.clientY,id:e.pointerId}});
  stage.addEventListener("pointerup",e=>{if(!swipe||swipe.id!==e.pointerId)return;const dx=e.clientX-swipe.x,dy=e.clientY-swipe.y;swipe=null;if(Math.abs(dx)>45&&Math.abs(dx)>Math.abs(dy)*1.5)changePage(dx<0?1:-1)});
  stage.addEventListener("pointercancel",()=>swipe=null);
+ function buildJanuaryPages(reset=false){
+  if(!dialog.open)return;
+  dialog.dataset.januaryIssue="true";dialog.dataset.pageMode="true";paper.setAttribute("aria-hidden","true");stage.hidden=controls.hidden=false;scroll.scrollTop=0;
+  const oldSection=pages[pageIndex]?.dataset.section;pages=[];stage.replaceChildren();
+  const paperHeight=stage.getBoundingClientRect().height||sheet.getBoundingClientRect().height;compactPaper=innerWidth<=374||(window.visualViewport?.height||innerHeight)<=720||paperHeight<650;tightPaper=paperHeight<540;compactPaper=compactPaper||tightPaper;
+  dialog.dataset.compactPaper=String(compactPaper);dialog.dataset.tightPaper=String(tightPaper);dialog.dataset.measuredPaperHeight=String(Math.round(paperHeight));curlWidth=compactPaper?94:113;curlHeight=compactPaper?54:65;
+  const issue=(januaryData?.issues||[]).find(x=>x.date===januaryEdition);
+  function janPage(section,front=false){
+   const p=el("article","clubhouse-today newspaper-page january-times-page");p.dataset.section=section;
+   if(front){const mast=el("header","bulletin-masthead"),ed=el("div","bulletin-edition"),issueRow=el("div","bulletin-issue");ed.append(el("span","","Village news"),el("span","",issue?issueKind(issue):"January edition"));issueRow.append(el("span","",issue?dateText(issue.date):"January 2027"),el("span","","Elfington"));mast.append(ed,el("div","bulletin-name","The Elfington Times"),issueRow);p.append(mast);}
+   else{const running=el("div","newspaper-running-head");running.append(el("span","","The Elfington Times"),el("small","",issue?dateText(issue.date):"January 2027"));p.append(running);}
+   const body=el("div","newspaper-page-body");p.append(body,el("span","newspaper-page-folio"));pages.push(p);stage.replaceChildren(p);return {p,body};
+  }
+  const figure=(src,alt,caption)=>{const f=el("figure","january-figure"),img=el("img");img.src=src;img.alt=alt;img.width=400;img.height=180;f.append(img,el("figcaption","",caption));return f;};
+  const para=t=>el("p","news-copy",t);
+  function article(section,kicker,heading,blocks,front=false){
+   let page=janPage(section,front),story=el("section","january-story");page.body.append(story);story.append(el("div","editorial-section",kicker),el("h2","newspaper-section-title",heading));
+   for(const block of blocks){if(block.matches?.(".news-copy")&&!story.querySelector(".news-copy"))block.classList.add("january-lead");story.append(block);if(fits(page))continue;block.remove();page=janPage(section);story=el("section","january-story");page.body.append(story);story.append(el("div","editorial-section",kicker),el("h2","newspaper-section-title",heading+" (continued)"),block);
+    if(!fits(page)){const img=block.querySelector("img");if(img){img.style.maxHeight="50px";fits(page);}}
+   }
+  }
+  if(!issue){
+   article("loading","From the noticeboard",januaryLoading?"The presses are rolling":januaryError?"The Times is taking a moment":"No January edition just yet",[para(januaryLoading?"We’re fetching the latest verified village news.":januaryError?"The latest edition couldn’t be loaded. Close and reopen the noticeboard to try again.":"There is no published January edition available. The Christmas special is still in the edition archive.")],true);
+   pageIndex=0;updatePage();return;
+  }
+  const arcade=issue.arcade||{},wellness=issue.wellness||{},featured=issue.featured||{},opening=issue.kind==="opening",weekly=issue.kind==="weekly",label=typeof featured.label==="string"?featured.label:"",status=featured.status,completed=number(arcade.completed_games),players=number(arcade.players),sessions=number(wellness.completed_sessions);
+  let lead,leadParagraph;
+  if(opening){lead="A fresh start for Elfington";leadParagraph="Happy New Year, neighbours! Our Arcade is open, the Wellness Centre welcomes visitors, and the Hall of Fame remembers our first Elflympics. There’s plenty to explore in the village."; }
+  else if(weekly&&label){lead="A new game takes the spotlight";leadParagraph=label+(status==="confirmed"?" is this week’s confirmed snowball game.":" is the scheduled snowball game; the Arcade confirms the actual rotation.")+" Earn snowballs in the featured game and tickets in the rest of the Arcade.";}
+  else if(weekly){lead="A fresh week in Elfington";leadParagraph="The weekly Arcade game is due to change. No confirmed featured game was available for this edition; check the Arcade for the live choice.";}
+  else{lead=completed>0?"A busy week at the Arcade":"News from around the village";leadParagraph=label&&status==="confirmed"?label+" is this week’s featured game. There’s time to try it before the next weekly rotation.":"A little midweek news from the village. Check the Arcade for the current featured game.";}
+  article("front",opening?"A message from May Aura":"The village desk",lead,[el("p","january-byline",opening?"May Aura, Mayor":"The Elfington Times"),figure("./assets/elfington/arcade-room-wide.svg","The Elfington Arcade","The Arcade is open throughout the year."),para(leadParagraph),...(opening?[para("Choose five January resolutions at My Cottage. Every one completed today adds to your Arcade ticket boost until midnight UK time.")]:[])],true);
+  const startMs=Date.parse(arcade.period_start),endMs=Date.parse(arcade.period_end),startDate=dateText(arcade.period_start,true),lastDate=Number.isFinite(endMs)?dateText(new Date(endMs-86400000).toISOString(),true):"";const period=Number.isFinite(startMs)&&Number.isFinite(endMs)&&endMs>startMs&&startDate&&lastDate?(startDate===lastDate?startDate:startDate+" to "+lastDate):"this edition’s period";
+  const gameCopy=completed===null?"Verified Arcade activity was unavailable for this edition.":completed===0?"No completed Arcade games were recorded for "+period+".":"The Arcade recorded "+plural(completed,"completed game")+(players!==null?" by "+plural(players,"player"):"")+" for "+period+".";
+  const highlights=Array.isArray(arcade.featured_highlights)?arcade.featured_highlights.filter(x=>x&&typeof x.name==="string"&&number(x.score)!==null).slice(0,3):[];
+  const sportBlocks=[];if(opening&&label)sportBlocks.push(para(status==="confirmed"?label+" is the opening Game of the Week. It awards snowballs rather than tickets.":label+" is the scheduled opening Game of the Week. Check the Arcade for the confirmed snowball game."));sportBlocks.push(para(gameCopy));
+  if(highlights.length){sportBlocks.push(el("p","january-byline","Published game standings"));const list=el("ul","january-sports-list");for(const row of highlights){const item=el("li"),rank=number(row.rank),level=number(row.level),game=row.game_label||arcade.reported_featured?.label||"";item.append(el("strong","",(rank>0?"#"+rank+" ":"")+row.name),document.createTextNode(" — "+number(row.score)+" points"+(game?" in "+game:"")+(level>0?" · Level "+level:"")));list.append(item);}sportBlocks.push(list);}
+  else sportBlocks.push(para("No published featured-game scores were available for this edition."));
+  if(januaryData?.next_rotation&&issue.current===true){const d=typeof januaryData.next_rotation==="string"?januaryData.next_rotation:januaryData.next_rotation.date;if(dateText(d))sportBlocks.push(el("p","january-footnote","Next weekly rotation: "+dateText(d)+"."));}
+  article("sport","Arcade & leisure","From the Arcade floor",sportBlocks);
+  let wellnessCopy=sessions===null?"No publishable Wellness Centre totals are available for this edition.":sessions===0?"No verified completed Wellness sessions were recorded for this edition.":"The Wellness Centre recorded "+plural(sessions,"completed session")+(number(wellness.participants)!==null?" by "+plural(number(wellness.participants),"visitor"):"")+".";
+  const details=[];for(const [key,noun] of [["gym","Gym workouts"],["sauna","Sauna sessions"],["kitchen","completed recipes"],["hydration","water-glass activities"]]){const n=number(wellness[key]);if(n!==null&&n>0)details.push(n+" "+noun);}
+  if(details.length)wellnessCopy+=" Recorded activities included "+details.join(", ")+".";
+  const villageBlocks=[figure("./assets/village-house/wellness-exterior.svg","The Wellness Centre","Gym, Kitchen, Sauna and the reception water cooler."),para(opening?"Willow welcomes you to the Wellness Centre. Stop by for a workout, collect ingredients for a recipe, unwind in the sauna, or top up at the reception water cooler.":wellnessCopy)];
+  if(opening&&sessions!==null&&sessions>0)villageBlocks.push(para(wellnessCopy));
+  else if(!opening&&wellness.suppressed===true)villageBlocks.push(el("p","january-footnote","Small activity totals are not published."));
+  if(opening)villageBlocks.push(para("The Hall of Fame in the Village is home to the official 2026 championship record. You can also find the Christmas Day special in the edition archive."));
+  if(issue.current===true&&januaryData?.next_issue){const d=typeof januaryData.next_issue==="string"?januaryData.next_issue:januaryData.next_issue.date;if(dateText(d))villageBlocks.push(el("p","january-footnote","Next edition: "+dateText(d)+"."));}
+  article("village","Around the village",opening?"Welcome to Wellness":"A little time for Wellness",villageBlocks);
+  if(issue.date==="2027-01-04")article("cottage","From the cottage desk","Tinsel withdrawal?",[para("As the festive season winds down, now’s a lovely time to freshen up your cottage. Pack away your Christmas decorations at My Cottage, or keep a little festive sparkle if you prefer.")]);
+  // Use the paper like an editorial sheet, not a sparse dashboard: combine
+  // adjacent complete articles when their actual measured content fits.
+  for(let i=0;i<pages.length-1;){const a=pages[i],b=pages[i+1],body=a.querySelector(".newspaper-page-body"),other=b.querySelector(".newspaper-page-body"),blocks=[...other.children];stage.replaceChildren(a);body.append(...blocks);if(fits({p:a,body})){pages.splice(i+1,1);}else{other.append(...blocks);i++;}}
+  const matching=pages.findIndex(p=>p.dataset.section===oldSection);pageIndex=reset?0:matching>=0?matching:Math.min(pageIndex,pages.length-1);updatePage();
+ }
  function buildPages(reset=false,forceMode=0,anchor=null){
   if(!dialog.open)return;
+  if(januaryAvailable()&&januaryEdition!=="archive"){buildJanuaryPages(reset);return;}delete dialog.dataset.januaryIssue;
   const active=elfingtonWorldActive()&&paper.dataset.finalEdition==="true"&&!!paper.querySelector(".elfington-key-updates");
   if(!active){delete dialog.dataset.pageMode;sheet.querySelectorAll(".newspaper-physical-corner").forEach(x=>x.remove());stage.hidden=controls.hidden=true;paper.removeAttribute("aria-hidden");pages=[];pageIndex=0;stage.replaceChildren();return;}
   const oldSection=anchor?.oldSection??pages[pageIndex]?.dataset.section,oldWithin=anchor?.oldWithin??pages.slice(0,pageIndex).filter(p=>p.dataset.section===oldSection).length;pages=[];
@@ -828,10 +933,10 @@ function installWorkshopNewspaper(){
  new MutationObserver(schedulePages).observe(paper,{subtree:true,childList:true,characterData:true});
  window.addEventListener("resize",schedulePages,{passive:true});window.visualViewport?.addEventListener("resize",schedulePages,{passive:true});
  document.fonts?.ready.then(schedulePages);
- function close(){if(turnAnimation)clearTurn();if(dialog.open)dialog.close()}
+ function close(){januaryRequest++;if(turnAnimation)clearTurn();if(dialog.open)dialog.close()}
  back.onclick=close;
  dialog.addEventListener("click",e=>{const play=e.target.closest(".clubhouse-play");if(play&&!play.disabled)close()},true);
- function open(){if(dialog.open)return;renderClubhouseEvent();dialog.showModal();updatePaperViewport();buildPages(true);void refreshHomeBoards(true);scroll.scrollTop=0;requestAnimationFrame(()=>{if(dialog.dataset.pageMode!=="true")fitClubhouseHeadline();back.focus()});}
+ function open(){if(dialog.open)return;renderClubhouseEvent();dialog.showModal();updatePaperViewport();if(januaryAvailable()){void fetchJanuaryIssues();}else{januaryEdition="archive";issueOptions();buildPages(true);}void refreshHomeBoards(true);scroll.scrollTop=0;requestAnimationFrame(()=>{if(dialog.dataset.pageMode!=="true")fitClubhouseHeadline();back.focus()});}
  return {open,close};
 }
 installVillage();

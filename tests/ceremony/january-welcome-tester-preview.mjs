@@ -29,7 +29,7 @@ if(scenario==='tester'){
  assert.equal(await heading.innerText(),'The Arcade is open!');await dialog.locator('.january-skip').click();await welcome.waitFor({state:'hidden'});assert.equal(await localSeen(),null);assert.equal(rpcAcks(),0);
  await preview.click();await welcome.waitFor();assert.equal(await heading.innerText(),'Happy New Year!');
  await page.screenshot({path:out+'/preview-'+w+'.jpg',type:'jpeg',quality:90});
- for(let i=0;i<12;i++){assert.equal(await dialog.locator('.january-progress').innerText(),'PAGE '+(i+1)+' OF 12');await ack.click();}
+ for(let i=0;i<13;i++){assert.equal(await dialog.locator('.january-progress').innerText(),'PAGE '+(i+1)+' OF 13');await ack.click();}
  await welcome.waitFor({state:'hidden'});assert.equal(await localSeen(),null);assert.equal(rpcAcks(),0);
  await preview.click();await welcome.waitFor();assert.equal(await heading.innerText(),'Happy New Year!');await dialog.locator('.january-skip').click();await welcome.waitFor({state:'hidden'});
  assert.equal(await localSeen(),null);assert.equal(rpcAcks(),0);assert.deepEqual(errors,[]);console.log('PASS exact Chip Tester, no unsolicited popup, three manual replays, no persistent ack or notification RPC '+w);
