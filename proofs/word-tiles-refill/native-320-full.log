@@ -1,0 +1,28 @@
+MIGRATION 20261230001000_elfington_syrup_score_v4.sql
+MIGRATION 20261230003000_elfington_sweets_endurance.sql
+MIGRATION 20261230003100_elfington_knockdown_first_clear_reward.sql
+MIGRATION 20261230004000_elfington_ice_move_endurance.sql
+MIGRATION 20261230004100_elfington_ice_boundary_cashout.sql
+MIGRATION 20261230009112_elfington_crystal_burst_score_v3.sql
+MIGRATION 20261230009120_elfington_dash_course_v3.sql
+BOOT_RPC rest/v1/events,rest/v1/rpc/elf_arcade_catalog,rest/v1/rpc/elf_finale_summary,auth/v1/user,functions/v1/family-clubhouse,rest/v1/rpc/elf_my_moderation,rest/v1/rpc/elf_finale_summary,rest/v1/profiles,rest/v1/race_attempts,rest/v1/overall_standings,rest/v1/rpc/elf_my_early_access,rest/v1/rpc/elf_finale_summary,rest/v1/rpc/elf_winter_sync,rest/v1/rpc/elf_snowball_supply
+TABLE FOOTER {"label":"10 points equals 1 Ticket","text":"10 points = 1","src":"./assets/elfington/ticket-price.svg","valid":true,"cap":false,"capFit":true}
+GUIDES 3 fixed chrome and explicit selection persistence 3 320 {"fixed":[[24,58,272,42],[24,347,272,33],[24,382,272,95],[24,479,272,28],[24,509,272,40]],"pane":[243,243],"pageHeight":568,"windowHeight":568}
+START {"seq":0,"state":{"rack":["O","R","H","T","X","A","W"],"board":{},"phase":"battle","score":0,"ending":null,"went_out":null,"bag_count":86,"cpu_score":0,"last_type":null,"difficulty":3,"last_words":[],"turns_left":null,"whose_turn":"player","last_points":0,"match_rules":"word-full-match-v3","turns_taken":0,"cpu_last_type":null,"match_outcome":null,"cpu_last_cells":[],"cpu_last_words":[],"cpu_rack_count":7,"cpu_last_points":0,"last_rack_value":null,"scoreless_turns":0,"cpu_last_rack_value":null},"result":null,"status":"active","ack_seq":null,"game_id":"word-tiles","tickets":20,"challenge":{"rack":["O","R","H","T","X","A","W"],"size":15,"board":{},"phase":"battle","score":0,"ending":null,"version":3,"went_out":null,"bag_count":86,"cpu_score":0,"last_type":null,"difficulty":3,"last_words":[],"turns_left":null,"whose_turn":"player","last_points":0,"match_rules":"word-full-match-v3","turns_taken":0,"ranked_level":3,"cpu_last_type":null,"match_outcome":null,"ranked_policy":"fixed-level-v1","cpu_last_cells":[],"cpu_last_words":[],"cpu_rack_count":7,"cpu_last_points":0,"last_rack_value":null,"scoreless_turns":0,"cpu_last_rack_value":null,"difficulty_score_policy":"word-difficulty-v1"},"snowballs":0,"attempt_id":"0bea5be8-1f08-43fd-842e-5ae79ff917c5","server_now":"2026-12-31T00:04:20.916+00:00","reward_policy":{"mode":"score","summary":"1 Ticket per 10 points.","version":"score-v4","benchmark":null,"level_type":"difficulty","score_step":10,"points_basis":"native","points_scale":null,"ranked_level":3,"ranked_policy":"fixed-level-v1","raw_score_step":40,"points_description":null}}
+ACTION_ERROR Not in the ranked word list: ORHTXAW
+ACTION play active 1 48 [ 'THORAX' ]
+ACTION play active 1 48 [ 'THORAX' ]
+RETRY SAME REQUEST, ONE ACCEPTED SQL TURN
+ACTION play active 2 78 [ 'SILVEX' ]
+ACTION play active 3 106 [ 'WARTY', 'EWE' ]
+ACTION play active 4 122 [ 'CITRIN' ]
+ACTION play active 5 208 [ 'POSTCODE' ]
+ACTION play active 6 229 [ 'ZIP', 'ID', 'PE' ]
+LAYOUT {"w":314,"h":523,"board":{"w":297,"h":297,"b":342.078125,"r":305.5,"s":291},"rack":{"w":308,"h":54.859375,"b":400.9375,"r":311,"s":304},"controls":{"w":308,"h":73,"b":477.9375,"r":311,"s":308},"status":{"w":0,"h":0,"b":0,"r":0,"s":0}}
+PARK/RESTORE actual server checkpoint, same board/racks/scores/pending tile
+ACTION play active 7 247 [ 'RONNELS' ]
+ACTION play active 8 313 [ 'VOIDANCE' ]
+ACTION play active 9 350 [ 'MANGEY', 'YOD' ]
+ACTION play active 10 395 [ 'FEMALE' ]
+ACTION play finished 11 404 [ 'APE', 'AY' ]
+PASS actual native Word Tiles AI 3 320 {"score":141,"status":"finished","tickets":34,"snowballs":0,"attempt_id":"0bea5be8-1f08-43fd-842e-5ae79ff917c5","word_match":{"ending":"rack-empty","outcome":"loss","went_out":"computer","win_bonus":0,"difficulty":3,"match_rules":"word-full-match-v3","player_score":404,"computer_score":405,"difficulty_bonus":161,"player_rack_value":1,"computer_rack_value":0,"difficulty_score_policy":"word-difficulty-v1"},"reward_kind":"ticket","weekly_bonus":false,"personal_best":141,"reward_points":141,"reward_policy":{"mode":"score","summary":"1 Ticket per 10 points.","version":"score-v4","benchmark":null,"level_type":"difficulty","score_step":10,"points_basis":"native","points_scale":null,"ranked_level":3,"ranked_policy":"fixed-level-v1","raw_score_step":40,"points_description":null},"tickets_awarded":14,"snowballs_awarded":0}

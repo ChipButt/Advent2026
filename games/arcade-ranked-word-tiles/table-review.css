@@ -76,3 +76,32 @@ html[data-elf-arcade-ui="word-tiles"][data-word-match="computer"] .ranked-settin
 html[data-word-match="computer"] .scores .turn-values{display:flex;align-items:baseline;justify-content:center;gap:3px;white-space:nowrap}
 html[data-word-match="computer"] .scores #bagCount{font:750 clamp(13px,3.5vw,19px)/1 system-ui!important;color:#cbd6c5}
 html[data-word-match="computer"] .scores .match-info{gap:2px!important}
+/* Real rack recesses remain visible when letters are on the board or being drawn. */
+html[data-ea-game="word-tiles"] #rack{display:grid!important;grid-template-columns:repeat(7,minmax(0,1fr))!important;align-items:stretch!important}
+html[data-ea-game="word-tiles"] #rack>:is(.rackTile,.rack-hole){width:100%!important;min-width:0!important;aspect-ratio:1;max-height:57px}
+html[data-ea-game="word-tiles"] #rack>.rack-hole{display:block;border:1px solid #af916c80;border-radius:5px;background:linear-gradient(#493625,#735337);box-shadow:inset 0 3px 6px #21180dad}
+html[data-ea-game="word-tiles"] #rack.drawing{box-shadow:0 0 0 1px #d2ae69,0 0 8px #d3a84950}
+html[data-ea-game="word-tiles"] #rack>.rackTile.drawn{animation:word-draw-in .15s ease-out both}
+@keyframes word-draw-in{from{opacity:0;transform:translateY(-12px) scale(.86)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){html[data-ea-game="word-tiles"] #rack>.rackTile.drawn{animation:none}}
+/* Two compact score slips in the physical board-game palette. */
+html[data-elf-arcade-ui="word-tiles"] .table-notes{position:relative;grid-template-columns:minmax(0,1fr) auto!important;min-height:45px!important;gap:4px!important}
+html[data-elf-arcade-ui="word-tiles"] .word-history{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:5px;width:100%}
+html[data-elf-arcade-ui="word-tiles"] .word-history[hidden]{display:none!important}
+html[data-elf-arcade-ui="word-tiles"] .word-history-row{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto;gap:2px 4px;align-items:center;padding:3px 5px 4px;border:1px solid #9b8460;border-radius:6px;background:linear-gradient(#f6e4bc,#d4b683);color:#304839;min-width:0;min-height:36px;box-shadow:0 2px 0 #71543a}
+html[data-elf-arcade-ui="word-tiles"] .word-history-row.computer{background:linear-gradient(#d1e0d0,#a8c8b8);border-color:#9bb39e;box-shadow:0 2px 0 #57786b}
+html[data-elf-arcade-ui="word-tiles"] .history-owner{font:750 9px/1 system-ui;letter-spacing:.07em;text-transform:uppercase}
+html[data-elf-arcade-ui="word-tiles"] .word-history-row strong{grid-row:2;grid-column:1;min-width:0;font:750 11px/1.1 Georgia,serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html[data-elf-arcade-ui="word-tiles"] .word-history-row b{grid-row:1/3;grid-column:2;padding:3px 4px;border-radius:4px;background:#355847;color:#fff3d2;font:750 11px/1.1 system-ui;font-variant-numeric:tabular-nums}
+html[data-elf-arcade-ui="word-tiles"] .table-notes #status{position:absolute!important;bottom:100%;left:0;right:0;z-index:15;background:#522d26;color:#fff0d8!important;border:1px solid #c89574;border-radius:6px;padding:5px 7px;display:none!important;text-align:center!important;margin:0!important}
+html[data-elf-arcade-ui="word-tiles"] .table-notes #status.visible{display:block!important}
+html[data-elf-arcade-ui="word-tiles"] .table-notes details{font-size:8px!important;width:50px!important;text-align:center!important}
+html[data-elf-arcade-ui="word-tiles"] .table-notes details[open]{width:auto!important}
+@media(max-height:600px) and (max-width:699px){
+ html[data-elf-arcade-ui="word-tiles"] .table-notes{min-height:34px!important}
+ html[data-elf-arcade-ui="word-tiles"] .word-history-row{min-height:30px;padding:2px 4px}
+ html[data-elf-arcade-ui="word-tiles"] .history-owner{font-size:8px}
+ html[data-elf-arcade-ui="word-tiles"] .word-history-row strong{font-size:10px}
+ html[data-elf-arcade-ui="word-tiles"] .word-history-row b{font-size:10px}
+}
+html[data-elf-arcade-ui="word-tiles"] .table-notes #status{pointer-events:none}
