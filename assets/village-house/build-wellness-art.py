@@ -112,6 +112,13 @@ front=path('M94 282L86 451M306 282L314 451','none','#31473b',13)+path('M96 285L8
 # Shared machine in overview, no substitute display or reversed perspective.
 wide=gymback()+g(belt+front,20,207,.40)+rack(310,334,.98)+weightBench(313,410,.9)+path('M90 446Q84 446 78 454L62 480Q58 487 71 490H329Q342 487 338 480L322 454Q316 446 310 446Z','url(#green)','#2c5140',2)+path('M92 450H308L331 484H69Z','none','#a7bb92',1.2)
 svg('wellness-gym.svg',wide)
+# Wide title composition uses the actual treadmill and bench/rack geometry,
+# placed at readable scale on the right of the title's safe area.
+gymhero=rect(0,0,400,95,'url(#greenDark)')+rect(0,82,400,13,'url(#floor)')
+for x in range(0,400,23):gymhero+=path(f'M{x} 0V82','none','#527360',.5)
+gymhero+=g(belt+front,164,-81,.35)+rack(343,37,.78)+weightBench(347,72,.73)+dumbbell(305,83,.52)
+svg('wellness-gym-hero.svg',gymhero,view='0 0 400 95')
+
 # The actual wider room is the only authored world. Every sub-camera uses
 # the exact same SVG; only this transparent active-treadmill foreground layer
 # is duplicated at its original world transform to occlude the elf precisely.
@@ -279,6 +286,7 @@ sauna+=path('M22 306Q200 288 378 306L384 344Q200 328 16 344Z','url(#edge)','#704
 for yy in [310,318,326,334]:sauna+=path(f'M24 {yy}Q200 {yy-16} 377 {yy}','none','#a16b3d',.9)
 sauna+=path('M16 344Q200 328 384 344V355Q200 339 16 355Z','url(#oak)','#74482c',1.6)
 # A closed enamelled steel heater with hot stones only in its open top.
+heaterStart=len(sauna)
 sauna+=ell(329,456,65,14,'url(#shade)')+path('M279 373Q329 351 379 373L378 451Q376 465 330 469Q284 465 280 451Z','url(#metal)','#35443f',2)
 sauna+=path('M284 387Q329 408 374 387V445Q329 465 284 445Z','#4d5954','#314640',1.2)
 for xx in [292,307,322,337,352,367]:
@@ -291,6 +299,11 @@ sauna+=path('M283 378Q330 396 377 378L377 385Q330 403 283 385Z','url(#metal)','#
 sauna+=ell(263,468,25,8,'url(#shade)')+path('M245 407L250 465Q264 474 282 465L286 407Z','url(#oak)','#725133',1.5)
 for xx in [253,262,271,280]:sauna+=path(f'M{xx} 411L{263+(xx-263)*.8} 464','none','#805834',.8)
 sauna+=ell(266,407,20,8,'url(#edge)','#745238',1.4)+ell(266,407,15,4.5,'#83aeb1','#54767c',.85)+path('M247 422Q266 429 284 422M249 451Q266 458 282 451','none','#b8a171',3)
+# Deliberately compose the actual heater, stones and bucket at banner scale.
+saunahero=rect(0,0,400,95,'url(#wall)')+rect(0,83,400,12,'url(#floor)')
+for x in range(0,400,22):saunahero+=path(f'M{x} 0V83','none','#875c3e',.65)
+saunahero+=g(sauna[heaterStart:],102,-233,.68)
+svg('wellness-sauna-hero.svg',saunahero,view='0 0 400 95')
 # Ladle rests on the left seat board, aligned with the bench perspective and cast shadow.
 sauna+=ell(91,324,35,5,'url(#shade)')+path('M74 322L119 318','none','#734b2e',5)+path('M74 321L119 317','none','#d0a066',3)+ell(68,322,12,6,'url(#oak)','#684a30',1.1)+ell(68,320,9,3.5,'url(#edge)','#90623d',.8)
 svg('wellness-sauna.svg',sauna)

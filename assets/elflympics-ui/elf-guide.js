@@ -22,8 +22,24 @@ function context(){
  const active=q('.bottom-nav [data-nav].active')?.dataset.nav||'home';
  if(visible(q('#standingsView.elfington-hall-active')))return {key:'standings',doc:document,host:document.body};
  const village=$('villageView');
- if(active==='wellness'&&village&&!village.hidden)return {key:'wellness',doc:docOf(q('iframe',village))||document,host:document.body};
- if(village&&!village.hidden){const d=docOf(q('iframe',village));if(d){if(visible(q('#overview',d)))return {key:d.documentElement.dataset.cottageOwner==='self'?'cottage':'visitor',doc:d,host:document.body};if(visible(q('#focusView[data-zone="snow"]',d)))return {key:'snow',doc:d,host:document.body};const nested=docOf(q('#villageContent iframe',d));const hero=q('#villageHero',d)?.dataset.hero||'';const heading=(q('.titlebar h1',d)?.textContent||q('.village-title h1',d)?.textContent||'').toLowerCase();if(nested&&/adopt|companion/i.test(heading))return {key:/adopt/i.test(heading)?'adoption':'companion',doc:nested,host:document.body};
+ if(village&&!village.hidden){
+  const d=docOf(q('iframe',village));
+  if(d&&(active==='wellness'||d.documentElement.classList.contains('gym-room-active')||visible(q('.hydration-cooler-stage,.hydration-shell',d)))){
+   let key='wellness';const inside=sel=>visible(q(sel,d));
+   if(inside('.hydration-cooler-stage,.hydration-shell'))key='hydration';
+   else if(inside('.kitchen-shell')){const mode=q('.kitchen-shell',d).dataset.mode;key=mode==='collect'?'kitchenPlay':'kitchen';}
+   else if(inside('.sauna-shell'))key='sauna';
+   else if(inside('[data-station-tap]'))key='gym-'+q('[data-station-tap]',d).dataset.stationTap;
+   else if(inside('[data-station-zone]'))key='gym';
+   return {key,doc:d,host:document.body};
+  }
+ }
+ if(visible($('helpView')))return {key:'profileHelp',doc:document,host:document.body};
+ if(active==='events'&&document.documentElement.classList.contains('elfington-world')){
+  const hub=$('arcadeHub');const key=visible(q('.arcade-detail,.arcade-jigsaw-setup',hub||document))?'arcadeDetail':visible(q('.arcade-game-grid',hub||document))?'arcadeList':'events';
+  return {key,doc:document,host:document.body};
+ }
+ if(village&&!village.hidden){const d=docOf(q('iframe',village));if(d){if(visible(q('#overview',d)))return {key:d.documentElement.dataset.cottageOwner==='self'?'cottage':'visitor',doc:d,host:document.body};if(visible(q('#focusView[data-zone="snow"]',d)))return {key:'snow',doc:d,host:document.body};const nested=docOf(q('#villageContent iframe',d));const hero=q('#villageHero',d)?.dataset.hero||'';const heading=(q('.titlebar #title',d)?.textContent||q('.titlebar h1',d)?.textContent||q('.village-title h1',d)?.textContent||'').toLowerCase();if(nested&&/adopt|companion/i.test(heading))return {key:/adopt/i.test(heading)?'adoption':'companion',doc:nested,host:document.body};
  if(/adopt/.test(heading))return {key:'adoption',doc:d,host:document.body};
  if(/companion/.test(heading))return {key:'companion',doc:d,host:document.body};
  if(/shop|store/.test(hero+' '+heading)){const shopKey=visible(q('.basket-summary',d))||heading.includes('basket')?'basket':visible(q('.retail-detail',d))?'shopitem':visible(q('.retail-grid',d))?'catalogue':'shop';return {key:shopKey,doc:d,host:document.body};}
@@ -170,24 +186,60 @@ function postCeremonyChoices(key){
  if(["village","profile","shop","catalogue","shopitem","basket","adoption","wellness"].includes(key))return [history,wellness,newspaper,ticket,...existing];
  return existing;
 }
+// Elfington assistance is deliberately scoped to the player's current screen.
+// The championship walkthroughs remain available only in the historical mode.
+const tip=(label,text)=>route(label,[done(text)]);
+const screenLabels={home:'My Cottage',cottage:'My Cottage',visitor:'Visiting a cottage',village:'Village',shop:'General Store',catalogue:'Shop catalogue',shopitem:'Shop item',basket:'Basket',adoption:'Adoption Centre',companion:'Companion',tree:'Tree decorations',house:'Cottage design',accommodation:'Players’ Accommodation',events:'Arcade',arcadeList:'Games',arcadeDetail:'Game details',event:'Game',standings:'Hall of Fame',awards:'Personal Awards',profile:'Profile',profileHelp:'How it works',avatar:'Edit My Elf',snow:'Snowball arena',snowball:'Snowball arena',wellness:'Wellness Centre',gym:'Gym','gym-run':'Treadmill','gym-lift':'Weights','gym-jump':'Star jumps',kitchen:'Kitchen',kitchenPlay:'Collect ingredients',sauna:'Sauna',hydration:'Water cooler'};
 function mayorChoices(key){
- const existing=postCeremonyChoices(key);
  const status=()=>{try{return window.ElfArcadeHub?.status?.()||null}catch{return null}};
- const arcText=()=>{const cat=status();if(cat?.open){const ranked=Array.isArray(cat.games)?cat.games.some(g=>g.ranked===true):false;const weekly=cat.weekly?.reward_kind==='snowball';return "The Arcade is open. Tap the arcade machines or the board-game table to choose a game."+(ranked?" Eligible verified games earn Tickets.":"")+(weekly?" This week's featured game earns snowballs instead of Tickets.":"");}return cat?.open===false?"The Arcade is not open yet. Check its tab for the latest update.":"Open the Arcade to see which games are available today.";};
- const arcade=route("Explore the Arcade",[nav("events","Tap Arcade in the bottom navigation."),{done:true,text:"Choose a game when the Arcade opens.",dynamicText:arcText}]);
- const tickets=route("Tickets and prizes",[{done:true,text:"Tickets can be spent at the General Store or Adoption Center, or used to buy snowballs.",dynamicText:()=>{const cat=status(),ranked=cat?.open&&Array.isArray(cat.games)&&cat.games.some(g=>g.ranked===true);return (ranked?"Play eligible ranked Arcade games to earn Tickets. ":"")+"Spend Tickets in the General Store or Adoption Center, or buy snowballs from the top banner.";}}]);
- const featured=route("This week's featured game",[{done:true,text:"Check the Arcade for this week's featured game.",dynamicText:()=>{const cat=status(),g=cat?.games?.find?.(x=>x.id===cat.weekly?.game_id);return cat?.open&&g&&cat.weekly?.reward_kind==='snowball'?"This week's featured game is "+g.label+". Eligible completed play earns snowballs instead of Tickets.":"A snowball-earning game has not been confirmed yet. Check the Arcade for the latest update.";}}]);
- const snow=route("Buy snowballs",[done("Tap your white snowball balance in the top banner. Choose how many you need and confirm; one costs one Ticket.")]);
- const paper=route("Read the Elfington Times",[nav("home","Tap My Cottage."),v("Tap the noticeboard in your garden.","#garden [data-zone=newspaper]"),done("Your village newspaper has the latest news.")]);
- const common=[arcade,tickets,featured,snow,paper],other=existing.filter(x=>!["Explore the Arcade","When can I play games?","How do Tickets work?","Buy more snowballs","What’s changed in Elfington?"].includes(x.label));
- if(key==="events"||key==="arcade")return [...common,...other.filter(x=>["Replay the closing ceremony","Visit the Wellness Centre"].includes(x.label))];
- if(key==="home"||key==="cottage")return [paper,tickets,arcade,...other,snow,featured];
- if(["snow","visitor","snowball"].includes(key))return [snow,...other,featured,tickets];
- return [...other,tickets,arcade,snow,featured,paper];
+ const tickets=tip('Tickets and prizes','Play eligible Arcade games to earn Tickets. Spend them in the General Store or Adoption Centre, or buy snowballs using the balance at the top of the app.');
+ const featured=route('Game of the Week',[{done:true,text:'The featured game earns snowballs instead of Tickets.',dynamicText:()=>{const cat=status(),g=cat?.games?.find?.(x=>x.id===cat.weekly?.game_id);return g&&cat.weekly?.reward_kind==='snowball'?"This week’s featured game is "+g.label+". Eligible completed play earns snowballs instead of Tickets.":"Check the Game of the Week in the Arcade for the current featured game.";}}]);
+ const snow=tip('Buy snowballs','Tap the snowball balance in the top banner, choose how many you need and confirm. One snowball costs one Ticket.');
+ const resolution=tip('January resolutions','During January, tap the scroll in My Cottage, choose five resolutions and confirm. Complete their activities each day to increase your Arcade Ticket multiplier until midnight UK time.');
+ const water=tip('Drink more water','Tap the water cooler in reception, pick up the glass and tap to fill. Tilt your phone to drink; at a gentle angle it retains water, so tip it horizontally or beyond to finish. If motion is unavailable, hold the glass instead.');
+ const kitchen=tip('Prepare a recipe','Open the fridge or recipe cards, choose a recipe and a meat/fish, vegetarian or vegan version. Start the ingredient game. Collect what the recipe needs, then find your saved card in the recipe list.');
+ const sauna=tip('Relax in the Sauna','Tap the hot rocks to start a one-minute relaxation session. Read the calming messages and watch the green progress bar; stay until the session completes.');
+ const gym=tip('Choose an exercise','Tap the treadmill, weights or star-jump area. Use the Run, Lift or Jump button and watch the progress bar until you finish the exercise.');
+ const care=tip('Care for my companion','Tap your companion in My Cottage. Pet, treat and play with them. If you do not yet have a companion, visit the Adoption Centre in the Village.');
+ const visit=tip('Visit other cottages','Tap Players’ Accommodation in the Village, search for another player and choose their cottage.');
+ const arcadePlay=tip('Play a game','Choose a cabinet or board-game table, then select a game. Read its instructions, choose any available settings and tap Play. Use the in-game help for its specific controls.');
+ const results=tip('Scores and rewards','After an eligible ranked game finishes or you cash out, the result shows your points and earned reward. Use the Back to Arcade button to return; high scores are available on the game’s details screen.');
+ const map={
+  home:[resolution,tickets,care,tip('Decorate my cottage','Tap the tree or cottage to open its editor. Your changes save automatically.'),tip('Read the Elfington Times','Tap the noticeboard in your garden to read current news.')],
+  cottage:[resolution,tip('Gifts and thank-yous','Tap the present to view gifts. When you open one, you can send a thank-you to its sender; the envelope shows thank-yous received.'),care,tip('Read the Elfington Times','Tap the noticeboard in your garden to read current news.'),...routes.cottage.filter(x=>['Name my cottage','Decorate my tree','Decorate my cottage','Edit my elf','Visit another cottage'].includes(x.label))],
+  visitor:[tip('Send a gift','Use the gift option while visiting a cottage to give something you own or choose a gift from the shop.'),tip('Visit another cottage','Return to Players’ Accommodation and select another cottage.'),...routes.visitor.filter(x=>x.label==='How to throw snowballs'),snow],
+  village:[visit,tip('Shop and adopt','Tap the General Store to browse clothing and decorations, or the Adoption Centre to meet a companion.'),tip('Explore the Hall of Fame','Tap the Hall of Fame cabinet for the final 2026 results and closing ceremony.'),tip('Explore the Village','Tap a building or use the bottom tabs to open the Arcade, Wellness Centre or your cottage.')],
+  accommodation:[tip('Find a player','Use the player search, then tap their cottage to visit.'),tip('Give a gift','Visit a player and use their gift option.')],
+  events:[arcadePlay,tickets,featured,results],
+  arcadeList:[tip('Find a game','Search or filter the game list, then tap a card to see its instructions and high scores.'),featured,tickets,tip('Change game area','Use the back control to return to the Arcade room and choose machines or table games.')],
+  arcadeDetail:[tip('Instructions and settings','Read the game instructions and any additional pages. Choose an available difficulty or setup, then tap Play. The in-game help explains its individual controls.'),results,tip('Save and resume','Games that support saved runs offer the option to resume. Use the game’s own exit or cash-out controls.')],
+  standings:[tip('2026 championship results','Use Overall Leaderboard or Event Leaderboards to see final archived results.'),tip('Replay the closing ceremony','Tap Replay 2026 Closing Ceremony on the Hall of Fame menu to watch the archive.'),tip('Personal Awards','Tap Personal Awards to view the badges you earned and those you can earn now.')],
+  awards:[tip('My awards','Tap a badge to see its requirements. Full-colour current badges are earned; grey current badges are unearned. Retired badges you earned keep a muted colour, while retired badges you never earned are fully grey. Retired badges can no longer be earned.')],
+  profile:[tip('My account settings','Open Settings for your name, password and notifications. Changes only take effect when saved.'),tip('Edit my elf','Tap Edit My Elf, select a category and customise your elf. Changes are saved automatically.'),tip('Personal Awards','Tap Personal Awards to view your collection and current requirements.'),tip('How it works','Open How it works for general help about the app.')],
+  profileHelp:[tip('Use the help topics','Choose a topic to read about accounts, games, the village or Wellness. Return to Profile when finished.')],
+  wellness:[gym,kitchen,sauna,water,tip('Ask Willow','Tap the reception desk for Willow’s help. She can explain Wellness activities and the resolutions.')],
+  gym:[gym,tip('Treadmill','Tap the treadmill and Run until you reach 200 metres.'),tip('Weights','Tap the weights and Lift to complete 10 repetitions.'),tip('Star jumps','Tap the star-jump area and Jump to complete 22 repetitions.')],
+  'gym-run':[tip('Run on the treadmill','Tap Run until the progress reaches 200 metres. Stay on this station until complete.')],
+  'gym-lift':[tip('Lift weights','Tap Lift repeatedly to raise and lower the weights until you finish 10 repetitions. Watch the progress bar.')],
+  'gym-jump':[tip('Do star jumps','Tap Jump and allow each animation to finish. Complete 22 repetitions.')],
+  kitchen:[kitchen,tip('Saved recipe cards','Previously completed recipes are marked in the recipe list. Tap one to view the recipe you earned.')],
+  kitchenPlay:[tip('Catch ingredients','Move the pot left and right to catch the gold-highlighted ingredients. Watch the required quantities and timer. Catching a wrong ingredient deducts one second.'),tip('Finish the recipe','Collect all required quantities before the time runs out to unlock the recipe. If you miss the goal, try again.')],
+  sauna:[sauna,tip('Sound and progress','The music toggle controls the relaxation sound. Follow the green bar until it is full; leaving an unfinished session may require restarting.')],
+  hydration:[water],
+  snow:[...routes.snow,snow],snowball:[...routes.snowball,snow],
+  shop:[tip('Choose a department','Select clothing or decorations, browse items and open any card for details.'),tip('Find the basket','Tap Basket to review your items; checkout spends Tickets.'),tickets],
+  catalogue:[tip('Browse items','Tap an item to see its details. Add it to the basket or try clothing on your elf when available.'),tip('Review the basket','Tap Basket to review quantities and total Tickets before buying.')],
+  shopitem:[tip('This item','Use Add to basket if available. For clothing, Try on my elf previews the item before buying.'),tip('Review the basket','Open Basket to check your items before checkout.')],
+  basket:[tip('Review my basket','Check quantities and total Tickets. Remove unwanted items, then choose Checkout only if ready to buy.')],
+  adoption:[tip('Adopt a companion','Browse the available animals, select one and follow the adoption steps. Check the Ticket cost before you confirm.')],
+  companion:[care],
+  event:[tip('Game instructions','Read the game’s current instructions before starting; the Arcade has its own instructions and help controls.')]
+ };
+ return map[key]||routes[key]||[tip('Explore this screen','Use the controls on this screen or the bottom navigation to find another area.')];
 }
 function menu(){
- clearStep();const ctx=context(),mayor=mayorActive(),choices=mayor?mayorChoices(ctx.key):postCeremonyChoices(ctx.key);current={ctx,index:-1};mount(ctx);
- say(mayor?'Welcome! How can I help you?':'What would you like me to show you?',ctx.key);panel.dataset.menu=String(mayor);
+ clearStep();const ctx=context(),mayor=mayorActive(),choices=document.documentElement.classList.contains('elfington-world')?mayorChoices(ctx.key):postCeremonyChoices(ctx.key);current={ctx,index:-1};mount(ctx);
+ say(mayor?'How can I help you with '+(screenLabels[ctx.key]||'this screen')+'?':'What would you like me to show you?',screenLabels[ctx.key]||ctx.key);panel.dataset.menu=String(mayor);
  const add=item=>button(item.label,()=>{current={route:item,index:-1};step(0);});
  if(mayor&&choices.length>5){choices.slice(0,4).forEach(add);button('More help ›',()=>{actions.replaceChildren();choices.slice(4).forEach(add);button('‹ Back',menu);});}else choices.forEach(add);
  if(ctx.key==='event'&&trainingReady())button('Play tutorial',startTraining);

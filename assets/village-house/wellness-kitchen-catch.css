@@ -89,3 +89,14 @@ html.wellness-kitchen-active .app #villageHero[data-hero=gym]{
 :is(.kitchen-shell[data-mode=room],.kitchen-shell[data-mode=opening]) .kitchen-fridge-scene::before{
  height:calc(50% - min(38.75cqw,33.7cqh));
 }
+
+/* Bold, continuous gold alpha silhouette; no off-object sparks or flashing. */
+.kitchen-shell[data-mode=collect] .kitchen-fall-item.kitchen-target-glow .kitchen-ingredient-art,
+.kitchen-shell[data-mode=collect] .kitchen-target:not(.complete) .kitchen-ingredient-art{
+ animation:none!important;
+ filter:drop-shadow(1.8px 0 #ffd34b) drop-shadow(-1.8px 0 #ffd34b) drop-shadow(0 1.8px #ffd34b) drop-shadow(0 -1.8px #ffd34b) drop-shadow(0 0 3px #a66e0b)!important;
+}
+.kitchen-shell[data-mode=collect] .kitchen-hud-stat{position:relative}
+.kitchen-shell[data-mode=collect] .kitchen-penalty-notice{position:absolute;top:100%;left:50%;transform:translate(-50%,-3px);background:#8d3434;color:#fff4da;border:1px solid #6f2525;border-radius:8px;padding:3px 7px;white-space:nowrap;font:700 14px/1 GymFredoka,sans-serif;pointer-events:none;z-index:7}
+.kitchen-shell[data-mode=collect] .kitchen-penalty-notice[hidden]{display:none}
+.kitchen-shell[data-mode=collect] .kitchen-time.penalty-flash{color:#9d302b}
