@@ -35,3 +35,24 @@ already publicly accessible views.
 The January welcome now includes the actual Hall cabinet and one brief Mayor
 narration immediately before the resolutions page. All original approved
 narration and imagery remain unchanged.
+
+## Player-facing closing ceremony replay (31 Dec follow-up)
+The Hall now has exactly one player-facing **Replay 2026 Closing Ceremony**
+action. It requests the existing short ending even if first-time progress is
+present; explicit replay does not mark the ceremony complete, modify the normal
+progress key, change reward balances or replace Workshop preview standings.
+The old full/short/fresh rehearsal controls remain outside the Hall for isolated
+controlled previews only.
+
+Live retains the official authenticated ceremony-summary RPC and crowd source.
+Workshop cannot access Live's authenticated personal and award summary. Its
+Hall replay uses only the real official podium/crowd/public avatar fields from
+the prior approved archive (anonymized IDs and public appearance saved Dec 30,
+not an exact historical clothing snapshot), and a collective results card rather
+than fabricated awards or a personal result. The source's public leaderboard
+avatar access was verified under `anon` (29/29 avatar records); it contains no
+private awards, account IDs or emails.
+
+The right-side keepsake photograph was moved down slightly so the original
+Elflympics 2026 logo remains fully visible. No redrawing or replacing the
+approved photo, cabinet or trophies.

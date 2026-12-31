@@ -216,7 +216,8 @@ const entryHost=document.querySelector("#standingsView .workshop-standing-menu")
 // Only the isolated Workshop has a separate preview/replay choice.
 const workshopButton=(id)=>{if(!isolated)return null;const b=document.createElement("button");b.id=id;b.type="button";b.className="secondary full";b.hidden=true;entry.after(b);return b};
 const replayEntry=workshopButton("elfFinaleReplay"),freshEntry=workshopButton("elfFinaleFresh");
-let requestedReplay=false,closingCeremony=false;
+let requestedReplay=false,closingCeremony=false,hallReplayRequested=false;
+const hallMenuActive=()=>!!document.querySelector("#standingsView.elfington-hall-active");
 let owner=null,payload=null,slides=[],index=0,loading=false,lastTry=0,previewOpened=false,autoPausedOwner=null,previouslyFocused=null,resumePoint=null,lastCheckpoint=-Infinity;
 const exclusive=on=>document.documentElement.classList.toggle("elf-finale-exclusive",!!on);
 const progressKey=id=>seenKey(id)+":progress-v2";
@@ -226,7 +227,7 @@ function readProgress(id){
 }
 function clearProgress(id){if(id)try{localStorage.removeItem(progressKey(id))}catch{};lastCheckpoint=-Infinity}
 function writeProgress(force=false){
- if(!showStarted||!owner||owner!==current()||dialog.classList.contains("is-returning")||showElapsed>=showReturnAt())return;
+ if(hallReplayRequested||!showStarted||!owner||owner!==current()||dialog.classList.contains("is-returning")||showElapsed>=showReturnAt())return;
  if(!force&&Math.abs(showElapsed-lastCheckpoint)<1.5)return;
  lastCheckpoint=showElapsed;try{localStorage.setItem(progressKey(owner),JSON.stringify({v:2,t:Math.max(0,showElapsed),w:Math.max(showElapsed,watchedUntil),replay:showReplay,at:Date.now()}))}catch{}
 }
@@ -825,7 +826,7 @@ function paint(seek=false){
  const revealed=payload.medals.filter(r=>ranks.includes(Number(r.position)));
  const spot=new Set();
  if(s.type==="award")for(const r of payload.awards.filter(r=>r.kind===s.award[0]))spot.add(r.player_id);
- if(s.type==="personal")spot.add(owner);
+ if(s.type==="personal"&&!payload.archiveShared)spot.add(owner);
  podium.hidden=false;podium.dataset.paused=String(popup&&!closingPopup);
  window.ElfPodium?.render(podium,revealed,false,()=>[],id=>revealed.find(r=>r.player_id===id)?.companion,false,true);
  renderCrowd(revealed,spot);
@@ -845,13 +846,16 @@ function paint(seek=false){
   const [kind,name,label,symbol]=s.award,rows=payload.awards.filter(r=>r.kind===kind);
   copy.innerHTML='<div class="finale-award-icon" aria-hidden="true">'+symbol+'</div>'+title("Special awards",name,kind==="dedication"?"For completing every official event":rows.length>1?"Joint winners":"Congratulations!");
   support.innerHTML='<div class="finale-winners'+(rows.length>6?' is-dense':'')+'">'+rows.map(r=>'<div class="finale-winner">'+(rows.length>6?'':portrait(r))+'<strong>'+clean(r.display_name)+'</strong></div>').join("")+'</div><p class="finale-popup-value">'+clean(rows[0].value)+'</p><p class="finale-popup-label">'+clean(kind==="dedication"?"events completed":label.toLowerCase())+'</p>';
+ }else if(s.type==="personal"&&payload.archiveShared){
+  copy.innerHTML=title("Elflympics 2026","Our championship","24 days of challenges");
+  support.innerHTML='<div class="finale-stats">'+stat(payload.crowd.length,"Competitors")+stat(24,"Events")+stat(payload.crowd.reduce((n,r)=>n+Number(r.events_finished||0),0),"Official results")+stat(payload.crowd.filter(r=>r.events_finished===24).length,"Completed every event")+'</div>';
  }else if(s.type==="personal"){
   copy.innerHTML=title("Your Elflympics",me.display_name||"Competitor","Your championship in numbers");
   support.innerHTML='<div class="finale-player">'+portrait(me)+'</div><div class="finale-stats">'+stat(ordinal(me.position),"Final position")+stat(points(me),"Championship points")+stat((me.events_finished||0)+" / 24","Events completed")+stat(me.podiums||0,"Top-three finishes")+stat(me.personal_awards||0,"Personal awards")+'</div>';
  }else if(s.type==="fireworks"){
   copy.innerHTML="";support.innerHTML="";
  }else if(s.type==="farewell"){
-  copy.innerHTML=title("Elflympics 2026","Merry Christmas!","Thank you for competing, "+(me.display_name||"elf")+". You made the North Pole a little brighter.");
+  copy.innerHTML=title("Elflympics 2026","Merry Christmas!",payload.archiveShared?"Thank you for competing. You made the North Pole a little brighter.":"Thank you for competing, "+(me.display_name||"elf")+". You made the North Pole a little brighter.");
   support.innerHTML='<p>Until next time, keep the Christmas spirit alive!</p>';
  }else{copy.innerHTML="";support.innerHTML=""}
  counter.hidden=!showStarted;back.hidden=true;next.hidden=true;showAction.hidden=!showStarted;controls.classList.toggle("is-playing",showStarted);
@@ -918,7 +922,7 @@ async function beginShow(){
  showStarting=true;next.disabled=true;next.textContent="Preparing…";const requestOwner=owner;fwAudioUnlock();
  await Promise.race([Promise.allSettled([musicLoad,fwAudioLoad]),new Promise(r=>setTimeout(r,4500))]);
  if(!dialog.open||owner!==requestOwner){showStarting=false;return}
- showStarting=false;showReplay=isolated?requestedReplay:seen(owner);scrub.max=String(showDoneAt());showPlan=makeShowPlan(slides);slides=showPlan;index=0;
+ showStarting=false;showReplay=hallReplayRequested||(isolated?requestedReplay:seen(owner));scrub.max=String(showDoneAt());showPlan=makeShowPlan(slides);slides=showPlan;index=0;
  const point=resumePoint;resumePoint=null;showElapsed=point?.t||0;showOffset=showElapsed;showPerf=performance.now();showStarted=true;showPaused=false;ending=false;lastShowPaint=-Infinity;resetControls();
  if(point)watchedUntil=Math.min(Math.max(point.w,point.t),showReturnAt()-.05);
  next.hidden=true;next.disabled=false;close.hidden=false;showAction.hidden=false;showAction.textContent="Pause";showAction.setAttribute("aria-pressed","false");
@@ -948,7 +952,7 @@ window.addEventListener("pointercancel",finishScrub);
 scrub.addEventListener("blur",finishScrub);
 function fireworksVisibility(){if(document.hidden)showPause(true);else if(dialog.classList.contains("is-returning")&&dialog.open)showSchedule();else if(showHiddenPause)showResume()}
 function dismiss(explicit=false){
- if(explicit)clearProgress(owner);else writeProgress(true);
+ if(!hallReplayRequested){if(explicit)clearProgress(owner);else writeProgress(true);}
  if(dialog.open){closingCeremony=true;paintEntry();dialog.close();}
 }
 dialog.addEventListener("close",()=>{
@@ -957,7 +961,7 @@ dialog.addEventListener("close",()=>{
  stopFireworks();musicPause(true);resetMixFade();ending=false;restoreBrandLanding();closingFade.className="finale-ending";closingFade.style.opacity="0";closingTitle.style.opacity="0";closingTitle.textContent="";rebrandLogo.hidden=true;dialog.classList.remove("is-returning");main.classList.remove("is-fireworks","is-finishing","is-closing-popup","is-signature","is-sky-copy","is-celebrating");controls.classList.remove("is-fireworks","is-finishing","is-playing");
  copy.style.opacity="1";support.style.opacity="1";main.querySelector(".finale-announcement").style.opacity="1";close.disabled=false;close.hidden=false;next.disabled=false;next.hidden=false;back.hidden=true;showAction.hidden=true;
  podium.dataset.paused="true";window.ElfPodium?.render(podium,[],false);podium.hidden=true;
- if(owner)autoPausedOwner=owner;payload=null;slides=[];owner=null;index=0;crowd.replaceChildren();avatarCache.clear();crowdSignature="";
+ if(owner&&!hallReplayRequested)autoPausedOwner=owner;hallReplayRequested=false;payload=null;slides=[];owner=null;index=0;crowd.replaceChildren();avatarCache.clear();crowdSignature="";
  if(previouslyFocused?.isConnected)previouslyFocused.focus({preventScroll:true});previouslyFocused=null;closingCeremony=false;paintEntry();
 });
 dialog.addEventListener("cancel",e=>{e.preventDefault();dismiss(true)});
@@ -976,8 +980,8 @@ function restoreBrandLanding(){
  if(landingTarget){landingTarget.style.visibility=landingSavedVisibility;landingTarget=null;landingSavedVisibility=""}
 }
 function beginBrandLanding(){
- controls.classList.add("is-finishing");exclusive(false);mark();clearProgress(owner);
- if(isolated){window.ElfSetFinalPreviewMedals?.(payload.medals);window.ElfFinalStandingsPreview?.()}
+ controls.classList.add("is-finishing");exclusive(false);if(!hallReplayRequested){mark();clearProgress(owner);}
+ if(isolated&&!hallReplayRequested){window.ElfSetFinalPreviewMedals?.(payload.medals);window.ElfFinalStandingsPreview?.()}
  if(typeof show==="function")show("standings");
  if(typeof paintElfingtonBrand==="function")paintElfingtonBrand();
  const candidate=document.querySelector(".masthead .brand-logo");
@@ -1022,6 +1026,10 @@ function paintEntry(){
  entry.hidden=!(winterCurrent(current())&&(finalReady()||isolated));
  entry.disabled=loading||closingCeremony;
  const complete=seen(current()),saved=readProgress(current());
+ if(hallMenuActive()){
+  entry.textContent=loading?"Loading ceremony…":"Replay 2026 Closing Ceremony";
+  if(replayEntry)replayEntry.hidden=true;if(freshEntry)freshEntry.hidden=true;return;
+ }
  if(isolated){
   entry.textContent=loading?"Loading ceremony…":saved&&!saved.replay?"Resume full ceremony preview":"Preview full closing ceremony (first-time)";
   replayEntry.hidden=entry.hidden||(!complete&&!saved?.replay);replayEntry.disabled=loading||closingCeremony;
@@ -1055,18 +1063,25 @@ function workshopCeremonyFixture(id,directory,standings){
  return {owner:id,medals,awards,me,crowd:people};
 }
 async function openCeremony(manual=false,mode=null){
- const id=current(),preview=isolated;
+ const id=current(),preview=isolated,hall=manual&&mode==="hall-replay"&&hallMenuActive();
  if(loading||closingCeremony||(!finalReady()&&!preview)||!safeToOpen(id))return;
- let saved=readProgress(id);
+ let saved=hall?null:readProgress(id);
  if(!manual&&!(saved&&autoPausedOwner!==id)&&!(preview?previewRequested&&!previewOpened:!seen(id)&&autoPausedOwner!==id))return;
- const replay=preview?(mode==="replay"||(mode===null&&saved?.replay===true)):seen(id);
- if(preview&&(mode==="fresh"||saved&&saved.replay!==replay)){clearProgress(id);saved=null;}
+ const replay=hall||(preview?(mode==="replay"||(mode===null&&saved?.replay===true)):seen(id));
+ if(preview&&!hall&&(mode==="fresh"||saved&&saved.replay!==replay)){clearProgress(id);saved=null;}
  // Existing Workshop completion never forces the full-preview action to replay.
  // Production still derives replay only from the genuine seen key.
  loading=true;lastTry=Date.now();paintEntry();
  try{
   let d,participants;
-  if(preview){const [directory,standings]=await Promise.all([api("rpc/elf_village_directory",{method:"POST",body:{},expectedOwner:id}),loadCrowd(id)]);d=workshopCeremonyFixture(id,directory,standings);participants=d.crowd;}
+  if(preview&&hall){
+   // The isolated database contains test profiles, not the official 2026
+   // winners. Replay public real rankings/avatars, never synthetic awards
+   // or a fictitious personal wrap. Live still uses its authorized summary.
+   const response=await fetch("./assets/elfington/2026-ceremony-public-archive.json",{credentials:"same-origin"});if(!response.ok)throw Error("Official public archive unavailable");
+   const archive=await response.json();if(archive?.version!==1||!Array.isArray(archive.crowd)||!Array.isArray(archive.medals))throw Error("Official public archive unavailable");
+   participants=archive.crowd;d={owner:id,medals:archive.medals,awards:[],me:{},crowd:participants,archiveShared:true};
+  }else if(preview){const [directory,standings]=await Promise.all([api("rpc/elf_village_directory",{method:"POST",body:{},expectedOwner:id}),loadCrowd(id)]);d=workshopCeremonyFixture(id,directory,standings);participants=d.crowd;}
   else [d,participants]=await Promise.all([api("rpc/elf_finale_summary",{method:"POST",body:{},expectedOwner:id}),loadCrowd(id)]);
   if(!d||d.owner!==id||!Array.isArray(d.medals)||!Array.isArray(d.awards)||!d.me)throw Error("Ceremony results unavailable.");
   if(!Array.isArray(participants))throw Error("Competitor crowd unavailable.");
@@ -1075,16 +1090,16 @@ async function openCeremony(manual=false,mode=null){
   if(!safeToOpen(id))return;
   buildScenery();crowdSignature="";avatarCache.clear();
   previouslyFocused=document.activeElement;
-  if(preview&&!replay&&!saved)window.ElfResetFinalStandingsPreview?.();
-  owner=id;payload=d;slides=makeSlides(d);index=0;resumePoint=saved;requestedReplay=replay;
-  dialog.showModal();exclusive(true);if(preview)previewOpened=true;showStarted=false;showPaused=false;showElapsed=0;paint();
+  if(preview&&!hall&&!replay&&!saved)window.ElfResetFinalStandingsPreview?.();
+  hallReplayRequested=hall;owner=id;payload=d;slides=makeSlides(d);index=0;resumePoint=saved;requestedReplay=replay;
+  dialog.showModal();exclusive(true);if(preview&&!hall)previewOpened=true;showStarted=false;showPaused=false;showElapsed=0;paint();
  copy.style.opacity="1";support.style.opacity="1";main.querySelector(".finale-announcement").style.opacity="1";
- copy.innerHTML=title("Elflympics 2026","Closing Ceremony",resumePoint?"Your place has been saved.":"A celebration of every competitor.");support.innerHTML=resumePoint?"<p>Continue from "+clockText(resumePoint.t)+".</p>":"<p>Turn up your sound and sit back. The ceremony plays automatically.</p>";
- back.hidden=true;next.hidden=false;next.disabled=false;next.textContent=resumePoint?"Resume ceremony":"Begin ceremony";showAction.hidden=true;next.focus({preventScroll:true});
+ copy.innerHTML=title("Elflympics 2026","Closing Ceremony",resumePoint?"Your place has been saved.":payload.archiveShared?"Official public championship archive":"A celebration of every competitor.");support.innerHTML=resumePoint?"<p>Continue from "+clockText(resumePoint.t)+".</p>":"<p>Turn up your sound and sit back. The ceremony plays automatically.</p>";
+ back.hidden=true;next.hidden=false;next.disabled=false;next.textContent=resumePoint?"Resume ceremony":hall?"Play replay":"Begin ceremony";showAction.hidden=true;next.focus({preventScroll:true});
  }catch(e){if(manual)toast("Could not open the ceremony. Please try again.");console.warn("Elflympics ceremony:",e?.message||e)}
  finally{loading=false;paintEntry()}
 }
-entry.onclick=()=>{fwAudioUnlock();void openCeremony(true,isolated?"full":null)};
+entry.onclick=()=>{fwAudioUnlock();void openCeremony(true,hallMenuActive()?"hall-replay":isolated?"full":null)};
 if(replayEntry)replayEntry.onclick=()=>{fwAudioUnlock();void openCeremony(true,"replay")};
 if(freshEntry)freshEntry.onclick=()=>{fwAudioUnlock();void openCeremony(true,"fresh")};
 function tick(){

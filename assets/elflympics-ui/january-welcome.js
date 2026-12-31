@@ -20,7 +20,7 @@ const pages=Object.freeze([
  {title:"Our Hall of Fame",image:from+"village-house/hall-cabinet-complete.svg",alt:"The actual Elflympics Hall of Fame cabinet with the 2026 champions, trophy cups and games memorabilia",copy:"Before you move on, do stop by our Hall of Fame in the village. It’s where we celebrate the Elflympics champions and remember our first games.",kind:"wellness"},
  {title:"Your January resolutions",image:from+"village-house/resolutions-scroll.svg",alt:"The exact January resolutions scroll in My Cottage",copy:"Before I go, I’ve got a little challenge for you. Scroll down in My Cottage, below your thank-yous, and choose five resolutions for January.",detail:"Every resolution you complete boosts the tickets you earn in the Arcade until midnight (UK time). I hope you’ll give it a go!",kind:"resolutions"}
 ]);
-const seenMemory=new Set(),states=new WeakMap();let speechSequence=0;
+const seenMemory=new Set(),states=new WeakMap();
 const key=owner=>"elfington-january-welcome-2027:"+owner;
 const $=(dialog,selector)=>dialog.querySelector(selector);
 function seen(owner){try{return seenMemory.has(owner)||localStorage.getItem(key(owner))==="1"}catch{return seenMemory.has(owner)}}
@@ -40,7 +40,7 @@ function show(dialog,index,focus=false){
  state.view.dataset.kind=page.kind;
  const heading=$(state.view,"h2"),art=$(state.view,".january-art"),copy=$(state.view,".january-copy"),detail=$(state.view,".january-detail");
  heading.textContent=page.title;
- const speaker=$(state.view,".january-speaker");speaker.src=from+"elfington/mayor-may-aura-speaking.svg?speech="+(++speechSequence);
+ const speaker=$(state.view,".january-speaker");if(!speaker.getAttribute("src"))speaker.src=from+"elfington/mayor-may-aura-idle.svg";
  art.hidden=!page.image;if(page.image){art.src=page.image;art.alt=page.alt;}else art.removeAttribute("src");
  copy.textContent=page.copy;detail.textContent=page.detail||"";detail.hidden=!page.detail;
  $(state.view,".january-progress").textContent="PAGE "+(index+1)+" OF "+pages.length;
@@ -55,7 +55,7 @@ function open(dialog,message){
  const head=$(dialog,"#competitorMessageTitle"),body=$(dialog,"#competitorMessageBody"),back=$(dialog,"#competitorFinaleBack"),ack=$(dialog,"#competitorMessageAck"),crest=$(dialog,".modal-crest"),kicker=$(dialog,".kicker"),status=$(dialog,"#competitorMessageStatus");
  if(!head||!body||!back||!ack||!crest||!kicker||!status)return false;
  const view=document.createElement("section");view.className="january-message";
- view.innerHTML='<h2 id="januaryWelcomeHeading" tabindex="-1"></h2><div class="january-narration"><img class="january-speaker" alt="May Aura the Mayor speaks"><div class="january-copy-group"><p class="january-copy"></p><p class="january-detail" hidden></p></div></div><img class="january-art" alt="" hidden><p class="january-progress" aria-live="polite"></p>';
+ view.innerHTML='<h2 id="januaryWelcomeHeading" tabindex="-1"></h2><div class="january-narration"><img class="january-speaker" alt="May Aura the Mayor"><div class="january-copy-group"><p class="january-copy"></p><p class="january-detail" hidden></p></div></div><img class="january-art" alt="" hidden><p class="january-progress" aria-live="polite"></p>';
  status.before(view);
  const skip=document.createElement("button");skip.type="button";skip.className="january-skip text-button";skip.textContent="Skip introduction";
  $(dialog,"#competitorMessageButtons").after(skip);
