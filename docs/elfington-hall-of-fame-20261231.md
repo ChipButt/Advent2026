@@ -25,3 +25,13 @@ never the synthetic medal fixture or isolated test score records.
 Workshop's existing explicitly identified ceremony preview remains a rehearsal;
 Live replays the real server-provided closing ceremony. No change to scores,
 medals, rewards, accounts or production data, and no new database migration.
+
+Public access was independently verified before retaining the snapshot: both
+Live views grant SELECT to `anon` and `authenticated`. A read-only transaction
+under the actual `anon` role returned all 29 standings and all 459 event rows,
+matching the authenticated count. The snapshot carries fewer columns than the
+already publicly accessible views.
+
+The January welcome now includes the actual Hall cabinet and one brief Mayor
+narration immediately before the resolutions page. All original approved
+narration and imagery remain unchanged.
