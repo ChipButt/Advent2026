@@ -86,3 +86,13 @@
  #competitorMessageDialog.january-organiser .january-copy-group .january-detail{font-size:11.5px!important}
  #competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-copy-group .january-copy{font-size:15px!important}
 }
+
+/* The Mayor's longer personal greeting needs room for a real introduction,
+   while the tour frame and control locations remain unchanged. */
+#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-narration{min-height:0;gap:8px}
+#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-speaker{flex:0 1 auto;min-height:60px;height:min(48%,210px);max-height:210px}
+#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-copy-group{flex:none}
+@media(max-width:350px),(max-height:650px){
+ #competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-speaker{height:min(40%,130px);max-height:130px}
+ #competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-copy-group .january-copy{font-size:13px!important;line-height:1.3!important}
+}
