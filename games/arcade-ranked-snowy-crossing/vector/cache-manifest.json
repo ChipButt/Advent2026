@@ -1,0 +1,68 @@
+{
+  "rabbit-left": {
+    "w": 240,
+    "h": 224,
+    "n": 19,
+    "cols": 4
+  },
+  "rabbit-right": {
+    "w": 240,
+    "h": 224,
+    "n": 19,
+    "cols": 4
+  },
+  "rabbit-rear": {
+    "w": 240,
+    "h": 224,
+    "n": 19,
+    "cols": 4
+  },
+  "fox-left": {
+    "w": 220,
+    "h": 170,
+    "n": 24,
+    "cols": 4
+  },
+  "fox-right": {
+    "w": 220,
+    "h": 170,
+    "n": 24,
+    "cols": 4
+  },
+  "hedgehog-left": {
+    "w": 210,
+    "h": 160,
+    "n": 24,
+    "cols": 4
+  },
+  "hedgehog-right": {
+    "w": 210,
+    "h": 160,
+    "n": 24,
+    "cols": 4
+  },
+  "train-engine-left": {
+    "w": 425,
+    "h": 168,
+    "n": 1,
+    "cols": 1
+  },
+  "train-engine-right": {
+    "w": 425,
+    "h": 168,
+    "n": 1,
+    "cols": 1
+  },
+  "train-coach-left": {
+    "w": 425,
+    "h": 147,
+    "n": 1,
+    "cols": 1
+  },
+  "train-coach-right": {
+    "w": 425,
+    "h": 147,
+    "n": 1,
+    "cols": 1
+  }
+}

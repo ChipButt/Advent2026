@@ -1,0 +1,46 @@
+{
+  "rabbit-left": {
+    "svg_sha256": "e6257444154b540fd5f3a2a98bbda1eb4ddd4d28225660e912342d48179c8e9a",
+    "cache_sha256": "c74a4d78710a23e898016a0ed78db09ed2e8dcbe300c121bb73b46dcb32bb5bb"
+  },
+  "rabbit-right": {
+    "svg_sha256": "ae8078538ae4ec245924bc44df573f029a41bc03619455abdf71434c327b9eff",
+    "cache_sha256": "86608b856b630704761d6537a5a9c25d92942dbc1ad5f92228d3d71db27a57bb"
+  },
+  "rabbit-rear": {
+    "svg_sha256": "8dffc65f63d3f7ad105949d8de55fa2da907ea0df4358be71aedcfa388ad4901",
+    "cache_sha256": "cfdc68542cbd084b2e9f91f417f3bb0126dd3812182cc66f9d17fd7bdc1c5476"
+  },
+  "fox-left": {
+    "svg_sha256": "c28ba5c866736caa3384d3bc52320ebea491276c6b1118c7777b665bcac9ba08",
+    "cache_sha256": "6d001b2e99e168ca71d138f7249b6d361de8170a0afe0b5a031819491e21f6eb"
+  },
+  "fox-right": {
+    "svg_sha256": "f237d45d2483f20b9c49dec0836ae25c8fbbf4ad8a0821b70decbeba71e7c96a",
+    "cache_sha256": "f5b8a6b7ed66b04b0ee6998e49aa7b72dec8e0d6660d58e0c2f2769ef0f8fafe"
+  },
+  "hedgehog-left": {
+    "svg_sha256": "9e2a6e3a5f95f80dfaa25206efa0e30def8817aaacb1e4680a0a9c425878ce4f",
+    "cache_sha256": "69791a5818c3bd6d6c5e1ff4287e6527190fee9684ec4b7afd65bcb9f2eff061"
+  },
+  "hedgehog-right": {
+    "svg_sha256": "b6ba9ed37cf41817bdb51138df953636e9e556703fdfa5e9623654b70fe2c725",
+    "cache_sha256": "2018373d503b0f5d9a91a71158fe85f3dc12a08e3a22c260882200e7ec3cae78"
+  },
+  "train-engine-left": {
+    "svg_sha256": "0b9fb9e260b227f58c5b5e214701fef34d880c39e95bd9fde1fe5bb44ef6a8a2",
+    "cache_sha256": "b307960e3744612bebd5c0158f16ca674d9fba43d722c673e60251d38b35ad56"
+  },
+  "train-engine-right": {
+    "svg_sha256": "b7c478e45e79c9e8f1fa15c06709037e66a45ae49a5f4150ecf03ea1b1baccb0",
+    "cache_sha256": "1edc99828572f561acc5b6bb08de0f7bbb33476964b3cccc5ca558aa9cdc0f6c"
+  },
+  "train-coach-left": {
+    "svg_sha256": "86c30a535d82d097642dd4149a133eaa6a99a799bcf1a83fb7415e2f846d7343",
+    "cache_sha256": "44546f89d49ff4a6d532963329bf94f9fae2b88554e4d8af93fe5dbf340fff2c"
+  },
+  "train-coach-right": {
+    "svg_sha256": "316c26686d5462c09857a041eb1cdccce2b6332fd34fe9611dc8a50e5d8371ab",
+    "cache_sha256": "77f9a0aedc0d555713bbbe27000fd17502c68502bd1257b792c6b54a7ec87650"
+  }
+}

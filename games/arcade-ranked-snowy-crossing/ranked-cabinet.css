@@ -2,11 +2,37 @@
    station. The canvas retains its fixed 224×448 logical world and input math. */
 @media(orientation:portrait) and (pointer:coarse){
  html[data-ea-game="snowy-crossing"][data-ea-unified-controls=true][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body #shell{
-  grid-template-rows:minmax(0,1fr) calc(var(--ea-pad-size,100px) + var(--ea-touch-bottom,12px) + 8px)!important;background:#102831!important;
+  grid-template-rows:minmax(0,1fr) calc(var(--ea-pad-size,100px) + var(--ea-touch-bottom,12px) + 8px)!important;background:#102c29!important;
  }
  html[data-ea-game="snowy-crossing"][data-ea-unified-controls=true][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body #game{grid-row:1!important;min-height:0!important;max-height:100%!important;object-fit:contain!important}
 }
 @media(orientation:landscape) and (pointer:coarse){
- html[data-ea-game="snowy-crossing"][data-ea-unified-controls=true][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body #shell{grid-template-rows:minmax(0,1fr)!important;background:#102831!important}
+ html[data-ea-game="snowy-crossing"][data-ea-unified-controls=true][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body #shell{grid-template-rows:minmax(0,1fr)!important;background:#102c29!important}
  html[data-ea-game="snowy-crossing"][data-ea-unified-controls=true][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body #game{width:min(calc(100vw - 2*(var(--ea-pad-size,116px) + 24px)),50dvh)!important;max-width:none!important;height:100%!important;justify-self:center!important;object-fit:contain!important}
 }
+
+/* Fixed cabinet HUD: readable pixel text, centered columns; the top row is
+   reserved outside the crossing world. Controls never overlap the viewport. */
+@font-face{font-family:"Elfington Pixel";src:url("../../assets/elfington/arcade-pixel.woff?v=2") format("woff");font-style:normal;font-weight:400;font-display:swap}
+html[data-elf-arcade-ui="snowy-crossing"][data-elf-arcade-ui][data-elf-arcade-ui] body #shell{padding-top:48px!important;background:#102c29!important}
+html[data-elf-arcade-ui="snowy-crossing"][data-elf-arcade-ui][data-elf-arcade-ui] body #game{image-rendering:pixelated!important;background:#102c29!important}
+html[data-elf-arcade-ui="snowy-crossing"][data-elf-arcade-ui][data-elf-arcade-ui] body #hud[data-ea-hud]{width:min(100%,540px)!important;left:50%!important;right:auto!important;transform:translateX(-50%)!important;top:0!important;height:48px!important;display:grid!important;grid-template-columns:repeat(3,1fr)!important;align-items:center!important;gap:0!important;padding:5px 4px!important}
+html[data-elf-arcade-ui="snowy-crossing"][data-elf-arcade-ui][data-elf-arcade-ui] body #hud[data-ea-hud] :is(a,button){display:none!important}
+html[data-elf-arcade-ui="snowy-crossing"][data-elf-arcade-ui][data-elf-arcade-ui] body #hud[data-ea-hud] [data-ea-stat][data-ea-stat]{width:100%!important;display:flex!important;align-items:center!important;justify-content:center!important;gap:5px!important;text-align:center!important}
+html[data-elf-arcade-ui="snowy-crossing"][data-elf-arcade-ui][data-elf-arcade-ui] body #hud[data-ea-hud] .hudStat :is(small,strong){font-family:"Elfington Pixel",monospace!important;font-weight:400!important;letter-spacing:0!important;-webkit-text-stroke:0!important;text-shadow:none!important;color:#f6eed4!important}
+html[data-elf-arcade-ui="snowy-crossing"][data-elf-arcade-ui][data-elf-arcade-ui] body #hud[data-ea-hud] .hudStat small{font-size:10px!important}
+html[data-elf-arcade-ui="snowy-crossing"][data-elf-arcade-ui][data-elf-arcade-ui] body #hud[data-ea-hud] .hudStat strong{font-size:20px!important}
+@media(orientation:portrait) and (pointer:coarse){html[data-ea-game="snowy-crossing"][data-ea-unified-controls=true][data-elf-arcade-ui][data-elf-arcade-ui][data-elf-arcade-ui] body #eaUnifiedJoystick{left:50%!important;right:auto!important;transform:translateX(-50%)!important}}
+html[data-elf-arcade-ui="snowy-crossing"] #game:focus{outline:none}
+html[data-elf-arcade-ui="snowy-crossing"][data-elf-arcade-ui][data-elf-arcade-ui] body #hud[data-ea-hud]{width:var(--crossing-scene-width,100%)!important;max-width:none!important}
+@media(max-width:350px){html[data-elf-arcade-ui="snowy-crossing"][data-elf-arcade-ui][data-elf-arcade-ui] body #hud[data-ea-hud] .hudStat strong{font-size:17px!important}}
+
+/* Meadow Hop: evergreen meadow cabinet, same physical joystick and scene geometry. */
+body{background:#102c29;color:#fff5dc}
+#hud{background:#183a31;border-color:#567a4b}
+#hud strong{color:#ffe3a2;text-shadow:2px 2px #122921}
+#hud small{color:#e4efad}
+
+html[data-elf-arcade-ui="snowy-crossing"][data-elf-arcade-ui][data-elf-arcade-ui] body #hud[data-ea-hud] .hudStat strong{color:#ffe3a2!important;text-shadow:2px 2px #122921!important}
+html[data-elf-arcade-ui="snowy-crossing"][data-elf-arcade-ui][data-elf-arcade-ui] body #hud[data-ea-hud] .hudStat small{color:#e4efad!important}
+html[data-elf-arcade-ui="snowy-crossing"] #toast{font-family:"Elfington Pixel",monospace;font-weight:400;letter-spacing:0;font-size:10px;color:#fff2cd;background:#254b36ed;border:2px solid #b4d08a;border-bottom:4px solid #183d30;border-radius:2px;box-shadow:2px 3px 0 #122921;padding:7px 11px}

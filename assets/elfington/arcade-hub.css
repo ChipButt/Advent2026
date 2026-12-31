@@ -1512,3 +1512,7 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 #arcadeGameDialog[data-ea-game="mahjong"] #arcadeGameResult .arcade-result-card,
 #arcadeGameDialog[data-ea-game="mahjong"] #arcadeGameResult .arcade-result-card *{font-family:Georgia,"Times New Roman",serif!important}
 #arcadeGameDialog[data-ea-game="mahjong"] #arcadeGameResult .arcade-result-card .arcade-result-score{font-weight:700!important;letter-spacing:0}
+
+/* Snowy Crossing: match the established arcade cabinet typography in every state. */
+#arcadeGameDialog[data-ea-game=snowy-crossing] :is(.arcade-game-head,.arcade-game-head *,.arcade-result-card,.arcade-result-card *,#arcadeControlsGuide,#arcadeControlsGuide *){font-family:"Elfington Pixel",ui-monospace,monospace!important;font-weight:400!important}
+@media(max-width:500px){#arcadeGameDialog[data-ea-game=snowy-crossing] .arcade-game-head>div:first-child strong{font-size:clamp(10px,2.9vw,13px)!important;line-height:1.35!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;letter-spacing:0!important}}
