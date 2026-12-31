@@ -9,6 +9,7 @@ from pathlib import Path
 from PIL import Image
 from collections import defaultdict
 from xml.sax.saxutils import escape
+from maze_crowware_unarmed import layers, build
 ROOT=Path(__file__).resolve().parents[1]/'games/arcade-ranked-shift-maze/art'
 SRC=Path(sys.argv[1])
 meta=json.loads((SRC/'Frames.json').read_text())
@@ -51,14 +52,14 @@ def add(source,cache,frames,mode,size,timings=None):
         else:imgs[0].save(cache,optimize=True)
     manifest.append({'cache':str(cache.relative_to(ROOT)),'source':str(source.relative_to(ROOT)),'source_sha256':sha(source),'cache_sha256':sha(cache),'frames':len(frames),'mode':mode})
 for id,hero in mapping.items():
-    sprite=Image.open(SRC/meta[hero]['file']).convert('RGBA')
+    source_frames=layers(SRC/'Aseprite'/f'{hero}.aseprite')
     for d,label in directions.items():
         sets={}
         for action in ('Idle','Walk'):
             m=next(c for c in meta[hero]['clips'] if c['name']==action and c['direction']==label)
             frames=[]
             for k in range(m['frames']):
-                f=sprite.crop((k*80,m['row']*80,(k+1)*80,(m['row']+1)*80))
+                f=build(hero,list(directions).index(d),k,source_frames[m['row']*8+k])
                 bb=f.getbbox();assert bb and bb[0]>=crop[0] and bb[1]>=crop[1] and bb[2]<=crop[2] and bb[3]<=crop[3],(hero,d,action,k,bb)
                 frames.append(f.crop(crop))
             assert len({hashlib.sha256(f.tobytes()).hexdigest() for f in frames})>=2,(hero,d,action)

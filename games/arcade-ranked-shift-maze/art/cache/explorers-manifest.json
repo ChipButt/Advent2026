@@ -2,288 +2,288 @@
   {
     "cache": "cache/explorers/mara-flint-front-board.png",
     "source": "explorers/mara-flint-front-board-idle.svg",
-    "source_sha256": "3c9caf3c72dfcf800a618a4304897399ecad16f485cd69539e44b1a18e732f7e",
-    "cache_sha256": "f782419770f9fa231839ffa82728c67b796929d22dbf983a384bf8dd1245cd4d",
+    "source_sha256": "b59d0b8899545c1daff753056132ed80422fd25a9c9bbf4a85d919ede257c9c6",
+    "cache_sha256": "103b60654831bf9a809c0d329467849a1df19906d8541270d440c3542bd8f5c1",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/mara-flint-front-board-walk.png",
     "source": "explorers/mara-flint-front-board-walk.svg",
-    "source_sha256": "3e22a69572f0b46c27a9e13b3a0078899d27a7ca871b8eeda59524ec3a6571cc",
-    "cache_sha256": "71b8ed12fac3f4fcff08ac28482ea7ce4d1e4273c36dddca95ccff0aae74f210",
+    "source_sha256": "cc10bd1f8315254a5fb83578d4f8acb7b455807872a5890e6a99a91b54a871bf",
+    "cache_sha256": "3239f4f3a8720448c153141c283bf49bfbe8c83d813a15c9311f18124cbcf1de",
     "frames": 8,
     "mode": "strip"
   },
   {
     "cache": "cache/explorers/mara-flint-front-selection.png",
     "source": "explorers/mara-flint-front-selection.svg",
-    "source_sha256": "7151fcd217907781030a2f4340db7974eed1f3bd012d6b6b8d9e86ec01f3ac74",
-    "cache_sha256": "aee31b6f12de7a1a72db0c92d1eafe9e0aaa1d8f13ed83235a792c988257c9d2",
+    "source_sha256": "8bcbdf20dc80add5f55e3457d1463955a0dd7500a0578798734f9275b092205a",
+    "cache_sha256": "8642d18ce25f7738edea861c0fe1a79babc71fa369e3a9634f3594af8071ebb0",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/mara-flint-right-board.png",
     "source": "explorers/mara-flint-right-board-idle.svg",
-    "source_sha256": "5b32a5d4c190697491843e509e7d74e46663eeb31ea56c86ffe42bdaf8a2c3ae",
-    "cache_sha256": "9cbd9ddc153258367a83d17d07ef649740e9a8ec748708f256fd2231e0214651",
+    "source_sha256": "3cf2dec024db6d50b7123dd74c8ca04b9720a8db107623b59cef996d9d6e03a1",
+    "cache_sha256": "6358a62c395b14a7b65a579f46b433309975e6aed817e6b786d5cab357ebb874",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/mara-flint-right-board-walk.png",
     "source": "explorers/mara-flint-right-board-walk.svg",
-    "source_sha256": "26984b073698aef20d676e304d64e3aaedc9efc1d5873440393d189c9f3db4dc",
-    "cache_sha256": "26d64d9ffeca922205fdd325d6640b45b55bd78c15d2b0c73687600ebb00c2e6",
+    "source_sha256": "8d85d48ae42c974a61fd8643d56e13520379c1ba1a63ae71dcd48e1f18ebbd30",
+    "cache_sha256": "fecc582025955fa160feb0a06f01f3102c2b49896f6eac34aa8601efbc87738f",
     "frames": 8,
     "mode": "strip"
   },
   {
     "cache": "cache/explorers/mara-flint-back-board.png",
     "source": "explorers/mara-flint-back-board-idle.svg",
-    "source_sha256": "2ffa105cd3e0c105b7fca0a317418fb922cc44e1679fc3612faef5716f360ee5",
-    "cache_sha256": "9931e540239b9c0a1a00ebab3b8fd5503108de63a6f952451e7df836dfd24b0e",
+    "source_sha256": "4c42c40967f88683d93a46d527ab07a7997ecebeb94448d228fac502fc1f405b",
+    "cache_sha256": "8dc65e4677e7914bb8b0883ca2a7649b03a5b4c1ac2dd6db3914ae8c01a1931e",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/mara-flint-back-board-walk.png",
     "source": "explorers/mara-flint-back-board-walk.svg",
-    "source_sha256": "c7919e4eb486061cdead66670b6634bcb9888bcc266210660143980c18b5991e",
-    "cache_sha256": "bba2c74f03b0dce97360c970d62507c9ad390a706e2d3c72d6b3a0fe96b73b57",
+    "source_sha256": "7caba0037ef5d083c7d36d2b5e8f3ee69407a44dcc111057f17ce578ed699bde",
+    "cache_sha256": "b79212b34db08d171f214fe3a38b1c691417f79bcd008924998c6a85961d2bad",
     "frames": 8,
     "mode": "strip"
   },
   {
     "cache": "cache/explorers/mara-flint-left-board.png",
     "source": "explorers/mara-flint-left-board-idle.svg",
-    "source_sha256": "bb4ac0ba2595118a76410019197afa41bb84110bff55d3a5849aac65c623b5e8",
-    "cache_sha256": "6902d48cdab0229647cb6bddd59d341cc8f5c21aab36d88bde998f34b15664bc",
+    "source_sha256": "8b8e2f01cc0f32a025cd307b840e221e5a460fd1b76dc3fc2227db7b4ace5c0b",
+    "cache_sha256": "2a496e7813e128f787ce2bfa9cc2b9ce71a939ea2cb410c8322cc7f02d88d619",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/mara-flint-left-board-walk.png",
     "source": "explorers/mara-flint-left-board-walk.svg",
-    "source_sha256": "d18d347d8a84efa2688de5a7f12aeb3ae9284ee84dffe04484d9190995a618cd",
-    "cache_sha256": "cafcb107d99f9f743ea18da1306120274000d23e5ad4f83f8ab3f707a5ae9eac",
+    "source_sha256": "b3140fa750a142311ceccd594ef475ade155dcdd9c98a1792bf1180a3c01b641",
+    "cache_sha256": "a4912c587b576cec747d6ba20be1d4ff8f63da558ce224c127442c76c3927473",
     "frames": 8,
     "mode": "strip"
   },
   {
     "cache": "cache/explorers/elias-vale-front-board.png",
     "source": "explorers/elias-vale-front-board-idle.svg",
-    "source_sha256": "60448c31c91c8b3fa429dd54a7d1c280c757767181ff5604ee424914f99f7c01",
-    "cache_sha256": "f5b42d7635dfb5e8a3af1bacfc5e702f60fe668f1e28c1fc8a7f6368b9c8e50f",
+    "source_sha256": "9d9a252da13953386ee696f50107f68666348b41ab13a6dbfe022d7d8c042c3f",
+    "cache_sha256": "91c4ce6c99c030c82d7da76f211a3aab6e9bbc16a153d8fe96b94cb71a019b7b",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/elias-vale-front-board-walk.png",
     "source": "explorers/elias-vale-front-board-walk.svg",
-    "source_sha256": "635e6acfea0ca5ec1d03d9d2ee258d70f43824e2ad5e2d43f0683519bcc3276d",
-    "cache_sha256": "deca9aa05297524748dadc7d945c85d35e385bcc519f0717ca9afb1204c0e748",
+    "source_sha256": "b4717a5d15d1a80c18af0143439adf05874b4c4c87bd68e1e5524f7f0669df37",
+    "cache_sha256": "a33d58d3e3531ba4d6c2fc76d9a928f46546e37ce2e4e84bfea958e45eaff148",
     "frames": 8,
     "mode": "strip"
   },
   {
     "cache": "cache/explorers/elias-vale-front-selection.png",
     "source": "explorers/elias-vale-front-selection.svg",
-    "source_sha256": "551d849a5cc45cabccff3f53d82318bdfc5dec94f1d7105624173d12595a3dbc",
-    "cache_sha256": "5bfbdc19fd8fd1a3d51cd8b335d537ad5acaaaff9ede829ac077868f4b96ba72",
+    "source_sha256": "e7cf9f5c4d9922ed7f89c0f51f05bc8e60cc6e81544e3bf8679ad1d69a79f0ba",
+    "cache_sha256": "43275fb7169b34f9263fe953c9ee79bdebfb33c1a7eb06b35395b7ae5d18a839",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/elias-vale-right-board.png",
     "source": "explorers/elias-vale-right-board-idle.svg",
-    "source_sha256": "3e91140727705f1a1a3ace6fbf3863225b382c72039ec1c8e016cb606276d058",
-    "cache_sha256": "8e6eb10d2b3967dee6baf879ae5d0f1fd64748c7b93167581b1b54132f4a1236",
+    "source_sha256": "7b14ce33212cad18471b82876c17c2c2e2bc11ac39eff51ea4c8f92d6dde6210",
+    "cache_sha256": "4d6a1335a0ef7cca18fdfa6f1e1a1ee57475e6cc39f4b0a5aff4e7532639d985",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/elias-vale-right-board-walk.png",
     "source": "explorers/elias-vale-right-board-walk.svg",
-    "source_sha256": "96c59b8ea47551efbf6f954a83e09e7169fb92b0f7c23bd686d453161ee9430d",
-    "cache_sha256": "27505d291b8e49faf20cd09db69ac97cc996782d8c69085cc28cf2d5fe48867c",
+    "source_sha256": "12ea2c9afa6fba1a43114ebd7f934638bdb4aac9ceaf4067d33af003e3ece673",
+    "cache_sha256": "9a915af7e866406e479e70f54e82046943fde9309ad182e39327a69186099108",
     "frames": 8,
     "mode": "strip"
   },
   {
     "cache": "cache/explorers/elias-vale-back-board.png",
     "source": "explorers/elias-vale-back-board-idle.svg",
-    "source_sha256": "b9422618c95fa6d487716c6744171e0f92b29e907b8207e05105bf7ce10e333c",
-    "cache_sha256": "15cfc64d8d6f3e25a71e9f968b495bcc818bc2c28dfb2d3cfea1ab24dc93e04e",
+    "source_sha256": "6ba6d981c4964881f0105dc25c14a119b3e92f875a7a307dfb9c7ad8054580c6",
+    "cache_sha256": "01126e66c08458eee638068b931c892f7233bfa62982e2d07a7690c3992e0878",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/elias-vale-back-board-walk.png",
     "source": "explorers/elias-vale-back-board-walk.svg",
-    "source_sha256": "f7a6f47c62fd930b079e43033808dc3f6421d435668686ebb3e0ce4e9938cf36",
-    "cache_sha256": "b1ced5e2484e4c60467c29807dceae24669a9b4497605a4925749c7913ebbc72",
+    "source_sha256": "b3202473cb69f9d414ffea6522440d7c3f145510129183e296ea6681ec1aa513",
+    "cache_sha256": "d41e76f3638035a788467d501566f2d89e3995d44dc3f3ed2b43c472ba415ec3",
     "frames": 8,
     "mode": "strip"
   },
   {
     "cache": "cache/explorers/elias-vale-left-board.png",
     "source": "explorers/elias-vale-left-board-idle.svg",
-    "source_sha256": "fcdb8cf8f7d0bd969be61cb2de205dd656678111827a2db36d8fc96cbed3f876",
-    "cache_sha256": "f865c1537b32d1e565c536b5388ce22c5aa5156ec2c15aa67f32e323ec975b51",
+    "source_sha256": "7e066271e5b88ba2391aab0a118e1497435dae0afe55015e38a8d71c8fd72944",
+    "cache_sha256": "823283518ff84aa477f48c125cec1b7c907cc696b8176b02addb8f99fc460ddf",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/elias-vale-left-board-walk.png",
     "source": "explorers/elias-vale-left-board-walk.svg",
-    "source_sha256": "f00e2a3464689238f48ab969d658877a9f5d2a907eee67267e4ae7d3da8c014f",
-    "cache_sha256": "84959443899e4b6b1e7a3a71b632d2b683ef8cb1297af562636310921f010d50",
+    "source_sha256": "0047ac6d98c10ecf7211f5b39f6e17a9deecfadd47636c5314345292f76f478d",
+    "cache_sha256": "ba863f15d03486966e930b13eafab5aacf77c0ecf67e013e349220a2998bb056",
     "frames": 8,
     "mode": "strip"
   },
   {
     "cache": "cache/explorers/nia-ash-front-board.png",
     "source": "explorers/nia-ash-front-board-idle.svg",
-    "source_sha256": "5927f89a146c65fcf2abf6e83f9a41f08b46b9ad387c9b5f2bc5fcae6b43b8f6",
-    "cache_sha256": "71f98c56eaf5d24f514f85a24701fe94aeb22c2e2a5b4d16fc82dff00641d12c",
+    "source_sha256": "56d450eefde2fd73730b3b0b2ff7d4c15eb05c6c0bbea94afe08c8d088df7894",
+    "cache_sha256": "d17a09eb61a8264d2a6ca1900da145cd5734ab0452739613be6068455f8b146a",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/nia-ash-front-board-walk.png",
     "source": "explorers/nia-ash-front-board-walk.svg",
-    "source_sha256": "5996ff2a2ea67827463d9d7d1702ce14b5ca8e95b1df098f2aa2ca1e4883a1f0",
-    "cache_sha256": "408ca92fc1e885ba3bb0ab14db471ae2f2d523923358f596513a102af6cd5ae6",
+    "source_sha256": "69df547233e6ef89e96fbb90cc3c3a797581422999812c7c41dd1ea6ec1b46a5",
+    "cache_sha256": "0f45b4127bb4b59657b0713cec20a42ced776d4e437b334b2ca9e0919f5dc502",
     "frames": 8,
     "mode": "strip"
   },
   {
     "cache": "cache/explorers/nia-ash-front-selection.png",
     "source": "explorers/nia-ash-front-selection.svg",
-    "source_sha256": "06b7974137165b6063f9b0872dede6ecd90539781173dfa26844ada5b0838eee",
-    "cache_sha256": "c86c3a6af17865106b481b99169e01c18e7372ed050d3195939193069befdcc5",
+    "source_sha256": "5ea0d39f474fb7249bec2f40cf34f2f215a4da451d5059cac647eb688d610b49",
+    "cache_sha256": "ac3a245e947cc25afe8dfdcdcde562eede837bd402ec45c0fb5bba6b24358336",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/nia-ash-right-board.png",
     "source": "explorers/nia-ash-right-board-idle.svg",
-    "source_sha256": "5814efc4a4abd66c8baeabdf7e823ecd91f0371a1759879d0e1e3a79a26860b0",
-    "cache_sha256": "8e35b0c09175d78764157f160b534700ba075d574cce84af216f3181873229fd",
+    "source_sha256": "4daf922a140edea56ba159bba7c215a5ea95c98a268862f3e5e0540dc9b75f67",
+    "cache_sha256": "f324e0c60209a0dd2724f60f3dd5a0a4b2f62fc2e18717f4c745fe70b7a1aa2b",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/nia-ash-right-board-walk.png",
     "source": "explorers/nia-ash-right-board-walk.svg",
-    "source_sha256": "88e94645397652925a79132620bdce08cf757ad179e82252584ae315203dfc19",
-    "cache_sha256": "df78c4f6606bb7c616bf319ef969c34331a5789c21286bb2a65f91f19b5a52f6",
+    "source_sha256": "e8db87867bcd114629eea80bd1b8f241574e4c55edf59631bdb011b48c9a33b2",
+    "cache_sha256": "e96274c0aa95c9c692d65efb9e0518615e2c849c32d2a23a8520ca910578e4cf",
     "frames": 8,
     "mode": "strip"
   },
   {
     "cache": "cache/explorers/nia-ash-back-board.png",
     "source": "explorers/nia-ash-back-board-idle.svg",
-    "source_sha256": "144c6e053cec8b8277cda43458161d636bbc0f21bd08d9ad25e6b013ee3d3b85",
-    "cache_sha256": "6a3375f44fff5e7585ad3bf231482debbd70ca7f52f7a1d6ef16129a6f5ce899",
+    "source_sha256": "f0c77107c7dea4cf6a99fba4ea35dfc6a20961f11b77e7d42cbce81eb10d90bc",
+    "cache_sha256": "9185da29b581f1c1d1ec29a0c3358c08219f32077d10eeaa47d14e20c2b60515",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/nia-ash-back-board-walk.png",
     "source": "explorers/nia-ash-back-board-walk.svg",
-    "source_sha256": "78d70cd1ddc2f0e823cb634b882e4a880d9322e89c14f70632ea7369edd5eccd",
-    "cache_sha256": "188bdf48ad76cd2fa16a38bb27a800db9f6514cea9358ae8df17328218b51a73",
+    "source_sha256": "6a4e713033666d6503382cacb20f54cf679f3b4adba4f55f999912565dcdc642",
+    "cache_sha256": "2ee6d580fc7313bd96d9746931f36fd4a48985ae20d07b8347a9a707f1f58f28",
     "frames": 8,
     "mode": "strip"
   },
   {
     "cache": "cache/explorers/nia-ash-left-board.png",
     "source": "explorers/nia-ash-left-board-idle.svg",
-    "source_sha256": "a176f2f8f6b4809379405600d0d13227e4e062d77fb2a6d4a73d49c81c461cae",
-    "cache_sha256": "05775f7e6d3c1d7134cb03e781cafe0b2d4944fe015d3a88da2735dbd4618885",
+    "source_sha256": "3429b68f9ea814cd281283e78eb6d2a3d688d7a90b7ae5e03017c1ffc236fca1",
+    "cache_sha256": "13327cf89258d44ed81285a0e7753dca033f675ae6edf9f46aa961b15e237f49",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/nia-ash-left-board-walk.png",
     "source": "explorers/nia-ash-left-board-walk.svg",
-    "source_sha256": "133a3eda55c1b502f2535463c2fd3245cc2beca2879b1e67c9b7f657e1d25ec6",
-    "cache_sha256": "0ade9067497842f827d639f20679144b283cd694b32760a5d48a65120d622f27",
+    "source_sha256": "17b54b57b651e204dbde85f237cb3733b92b62338e69d3ba0d6e3baddec924e5",
+    "cache_sha256": "2b1ec3b3c8250e667dc888a130210b951ee671da446dcffeef0cc88005052c7a",
     "frames": 8,
     "mode": "strip"
   },
   {
     "cache": "cache/explorers/rowan-pike-front-board.png",
     "source": "explorers/rowan-pike-front-board-idle.svg",
-    "source_sha256": "170243f02e1d4cb3fa13c95c001588cf3d9d3b80422b8feee2bc25e4ea168242",
-    "cache_sha256": "1674f2dda27a70d6bef2fdb41be85f486b26061ce3382ee527e78a563559d0bd",
+    "source_sha256": "3c036ddecbc5251e2a39a38bf7def2892a250578c06e4ecf344b14674e14f085",
+    "cache_sha256": "229bddf3499451288a7ce793476382c26316a5d8f25a5311993ca1e504ec1fd7",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/rowan-pike-front-board-walk.png",
     "source": "explorers/rowan-pike-front-board-walk.svg",
-    "source_sha256": "500f8a44c81f0b664d9bc45f7ce42bdfb5ed82e5877a2c93f53b25137cad3746",
-    "cache_sha256": "b65bf25987fcda256ca2e470ec7f03bd17011387034363795deb6a6693206c0d",
+    "source_sha256": "6c15bc08929562c6f74859bee9787dd4534d7a63e2b1e3d9b71d2fddb68cdbee",
+    "cache_sha256": "22e8d9e2a19dda4bfe55cc3d9a63558b8ac814c6e0432e5fbe7abf7c24ef0f67",
     "frames": 8,
     "mode": "strip"
   },
   {
     "cache": "cache/explorers/rowan-pike-front-selection.png",
     "source": "explorers/rowan-pike-front-selection.svg",
-    "source_sha256": "95176407274532cf2d6b106fc5b7f78d424c85d2ef550a5dbd6ddea4a1f5521e",
-    "cache_sha256": "ed7371638baaa4d5a0e7b739573f749f96ae5174f86980d78e67202462dd05f0",
+    "source_sha256": "b987caf77acafcbb96b3956a97c0a91f62ea779afae23b08d668948cbd845ec7",
+    "cache_sha256": "9765f7b279dc8e3d5832c33ac64ba29ab860dffbbec139179c3ff61cce64d45c",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/rowan-pike-right-board.png",
     "source": "explorers/rowan-pike-right-board-idle.svg",
-    "source_sha256": "b07ca5aabfb57a5fd18fa994c1b8e29204c9a8bc0e210d4d94d33cb73a2bc72c",
-    "cache_sha256": "0de19d98031e61e7484f7d049d01557d85f45e4aa9947de66d639a2130433ec4",
+    "source_sha256": "02510101871fed8aa0b98d3760cc1219f6aa30ffad0d23ab9ebcfad64f38d241",
+    "cache_sha256": "f24df59f84a51c080fe5f6f1088de21552ec5773d6cb66fd40a2c04a5b9733ee",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/rowan-pike-right-board-walk.png",
     "source": "explorers/rowan-pike-right-board-walk.svg",
-    "source_sha256": "613e4b3052d62b6bb655292ce0ab9dd0d12e171426482c0f7031f706338f34e7",
-    "cache_sha256": "11e0b9a33a4dc20dbf855ef2deb7ef07509c14f16ed71137f9b3e4ddfb6183c9",
+    "source_sha256": "a128f101c5ca30d6110e0db8ac8b2ede072cd375c0c68b54fa5017eb8b401661",
+    "cache_sha256": "c9734d059d2520fc30a1cc4a7bdbbb62550bc5fcaa8eb641c0f724c61a84bdea",
     "frames": 8,
     "mode": "strip"
   },
   {
     "cache": "cache/explorers/rowan-pike-back-board.png",
     "source": "explorers/rowan-pike-back-board-idle.svg",
-    "source_sha256": "17a2d372c9b608285d2e15b23cd91b82d75c5369e2af70d91ad032c71028fe63",
-    "cache_sha256": "5bd0d8e67d570f1d82260b53eced2b5531d5a01f26805e8847994b2c6d7a0b41",
+    "source_sha256": "0f59180c8d2e5acb11198b890101dab9c1e3c1fa75e0cb434a135f4fc637cdf0",
+    "cache_sha256": "a18dbbcf18ec9e66cb8ae85558f54ac7c82ea6f63adad5eb06363fc613e9eada",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/rowan-pike-back-board-walk.png",
     "source": "explorers/rowan-pike-back-board-walk.svg",
-    "source_sha256": "aa4f29f2b3c8e0e70f1ff9942dd4bec4f17edf4e639e9210fe89f2be704ebc7a",
-    "cache_sha256": "14a3a76afc1ab7dc4226d5399cef07d0254d6e5b12ccf134fbe0b82e09f5d15a",
+    "source_sha256": "7e69a5ce991390f69670c3eab45e3928e809c7b240c554460be2d60146d1f310",
+    "cache_sha256": "1899ca5478467509977d2b0a22c93e00bda766e72dbb7c2755d3ab3498c1eb04",
     "frames": 8,
     "mode": "strip"
   },
   {
     "cache": "cache/explorers/rowan-pike-left-board.png",
     "source": "explorers/rowan-pike-left-board-idle.svg",
-    "source_sha256": "8bb09727523c2e6c442ae3ef07cf8e78b4b836b36e025e0cd773a74dbbc7441b",
-    "cache_sha256": "53d2e5ec7c7289e970c135a0f31c5d8a9d1f5ab94449eb6d9fe5de03a3b2b56c",
+    "source_sha256": "a0b6eff953d830eec68121bf72126a7aa506586e71211c8e238cb4ded1db455f",
+    "cache_sha256": "6f0f97de1b9f7a98b8b87ec6964fecd42e36ac39f141b2c1646f5bf60ea959e8",
     "frames": 8,
     "mode": "apng"
   },
   {
     "cache": "cache/explorers/rowan-pike-left-board-walk.png",
     "source": "explorers/rowan-pike-left-board-walk.svg",
-    "source_sha256": "d6ff4d1d1ce7432b72723b7cf1ddd865e8397b335ea26d08c4d9e84d4264b44f",
-    "cache_sha256": "6c838e3259640ae9d4c3dc4afaf1d904affa57902f0cb6009b430bba58d63b02",
+    "source_sha256": "97c321096277df01c61579b6453beeade0069bda25857d217435f161c5047b1f",
+    "cache_sha256": "fab7ad538a425b70023210859e46be172da9e0ecad6164743b8a0e0385cf9819",
     "frames": 8,
     "mode": "strip"
   }
