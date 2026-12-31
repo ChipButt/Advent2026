@@ -71,3 +71,21 @@
 /* Keep the existing primary Start control visible even when recipe details scroll. */
 .kitchen-intro-actions{position:relative;flex:none;padding:5px 10px 6px;background:#f8e8cde8}.kitchen-intro-actions .gym-action{display:block;width:100%;min-height:42px!important;margin:0!important}
 @media(max-height:480px){.kitchen-intro-actions{padding:3px 8px}.kitchen-intro-actions .gym-action{min-height:38px!important}.kitchen-intro{padding-bottom:4px!important}}
+
+/* Kitchen entry: the actual pinned recipe-card vectors form the header.
+   The Back control has its own flow row above the complete appliance/floor
+   scene, including on compact installed phones. No overlapping hero hotspot. */
+html.wellness-kitchen-active .app #villageHero[data-hero=gym]{
+ background-image:linear-gradient(90deg,#234536 0%,#395b42d9 30%,#45604416 64%,transparent),url('wellness-kitchen-hero.svg')!important;
+ background-position:center,center!important;background-size:cover,cover!important;
+}
+.app :is(.kitchen-shell[data-mode=room],.kitchen-shell[data-mode=opening])>.gym-back{
+ position:relative!important;top:auto!important;right:auto!important;left:auto!important;
+ align-self:flex-end;flex:0 0 auto;margin:7px 12px 3px!important;min-height:42px!important;
+}
+:is(.kitchen-shell[data-mode=room],.kitchen-shell[data-mode=opening]) .kitchen-fridge-board{
+ width:min(100%,87cqh)!important;
+}
+:is(.kitchen-shell[data-mode=room],.kitchen-shell[data-mode=opening]) .kitchen-fridge-scene::before{
+ height:calc(50% - min(38.75cqw,33.7cqh));
+}

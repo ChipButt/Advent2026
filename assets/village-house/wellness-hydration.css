@@ -14,3 +14,23 @@ html.hydration-immersive .gym-content{padding:0!important;margin:0!important;min
 .app .hydration-result{position:absolute;top:38%;left:6%;right:6%;margin:0;color:#254b44;z-index:4;text-align:center;font:700 clamp(28px,7.5vw,39px)/1.1 GymFredoka,Fredoka,sans-serif!important;text-shadow:0 2px 2px #eafffbcc,0 0 16px #e7fff5;pointer-events:none}
 .hydration-shell:has(.hydration-result) .hydration-action{position:absolute;top:55%;max-width:88%}
 @media(prefers-reduced-motion:reduce){.hydration-intro{animation:none;opacity:1}}
+
+/* Physical pickup station: actual cooler and a matching empty glass seated on
+   its tray. The glass is an accessible button, never an auto-transition. */
+.hydration-cooler-stage{flex:1;min-height:0;display:flex;flex-direction:column;background:linear-gradient(130deg,#f5ead2,#ddc69d);overflow:hidden;color:#31544a;font-family:GymFredoka,Fredoka,sans-serif}
+.app .hydration-cooler-stage>.hydration-cooler-back{position:relative!important;top:auto!important;right:auto!important;align-self:flex-end;flex:0 0 auto;margin:7px 12px 3px!important;min-height:42px!important}
+.hydration-cooler-scene{display:flex;flex:1;min-height:0;align-items:center;justify-content:center;position:relative;background:linear-gradient(#f4e8d3 0%,#e6cfaa 88%,#c4a174 88%,#b0895e 100%);container-type:size}
+.hydration-cooler-board{position:relative;height:min(100%,470px);width:auto;aspect-ratio:104/190;max-width:98%;isolation:isolate}
+.hydration-cooler-art{width:100%;height:100%;display:block;object-fit:contain;pointer-events:none}
+.app .hydration-pickup{position:absolute;left:50%;top:65.5%;transform:translate(-50%,-50%);width:max(44px,24%);height:max(44px,14%);display:grid;place-items:center;padding:0!important;min-height:44px!important;border:0!important;background:transparent!important;box-shadow:none!important;cursor:pointer;touch-action:manipulation}
+.hydration-pickup svg{height:100%;max-height:100%;width:58%;overflow:visible;filter:drop-shadow(0 1px 1px #294e5260);pointer-events:none}
+.hydration-pickup:focus-visible{outline:2px solid #bd9146!important;outline-offset:2px}
+.hydration-pickup:active svg{transform:scale(.95)}
+.hydration-pickup-hint{flex:none;text-align:center;margin:0;padding:7px 10px 9px;font:500 clamp(13px,3.6vw,16px)/1.15 GymFredoka,Fredoka,sans-serif;color:#31544a;background:#f1e3c8}
+/* If a platform cannot honor the portrait lock, preserve the glass and its
+   volume in a centred portrait composition until the phone returns upright. */
+@media(orientation:landscape){.hydration-glass svg{width:min(100%,52vh);height:100%}.hydration-status{bottom:7%}}
+html.hydration-cooler-active .app #villageHero[data-hero=gym]{
+ background-color:#567d6c!important;background-image:linear-gradient(90deg,#234536 0%,#426956a0 60%,transparent),url('wellness-water-cooler.svg')!important;
+ background-size:cover,auto 94%!important;background-position:center,right 18px center!important;background-repeat:no-repeat!important;
+}

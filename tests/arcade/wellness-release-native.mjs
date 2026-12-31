@@ -136,7 +136,7 @@ await frame.locator('[data-entry=gym]').waitFor({state:'visible'});await p.waitF
 if(fullJan){
  const before=(await jan.one('select public.elf_resolutions_state()')).progress.find(x=>x.key==='hydration-water');
  if(!before.completed_today){
-  await frame.locator('[data-hydration-cooler]').click();
+  await frame.locator('[data-hydration-cooler]').click();await frame.locator('[data-hydration-pickup]').waitFor();await frame.locator('[data-hydration-pickup]').click();
   await frame.locator('.hydration-action').click();
   const drink=frame.locator('.hydration-glass');await drink.waitFor({state:'visible'});
   await frame.locator('.hydration-glass[data-phase=drain]').waitFor({state:'visible',timeout:10000});
@@ -186,6 +186,7 @@ if(fullJan){
 
 for(const room of ['gym','sauna','kitchen']){
  await frame.locator('[data-entry='+room+']').click();await p.waitForTimeout(350);await p.screenshot({path:'/tmp/wellness-release-'+w+'-'+room+'.png'});
+ if(room==='kitchen'){const entry=await frame.locator('.kitchen-shell').evaluate(el=>{const back=el.querySelector('.gym-back').getBoundingClientRect(),scene=el.querySelector('.kitchen-fridge-scene').getBoundingClientRect(),hero=document.querySelector('#villageHero');return {clear:back.bottom<=scene.top+1,art:getComputedStyle(hero).backgroundImage,position:getComputedStyle(el.querySelector('.gym-back')).position}});assert.ok(entry.clear);assert.equal(entry.position,'relative');assert.match(entry.art,/wellness-kitchen-hero.svg/);}
  if(room==='gym'){
   await frame.locator('[data-station-zone=run]').click();await frame.locator('[data-station-tap=run]').waitFor({state:'visible'});await frame.locator('[data-station-tap=run]').click();await p.waitForTimeout(350);await p.screenshot({path:'/tmp/wellness-release-'+w+'-treadmill.png'});
  }
