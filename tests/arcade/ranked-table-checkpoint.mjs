@@ -31,10 +31,11 @@ function stars(a){function solve(row,placed){if(row===7)return placed;for(let co
 function free(b,p){const [a,h]=p.points.slice(-2),dx=h[0]-a[0],dy=h[1]-a[1];for(let x=h[0]+dx,y=h[1]+dy;x>=0&&x<b.cols&&y>=0&&y<b.rows;x+=dx,y+=dy){if(b.paths.some(q=>q!==p&&q.points.some(([px,py])=>px===x&&py===y)))return false;}return true}
 const latest=p=>p.evaluate(()=>window.latest);
 async function ready(p){await p.waitForFunction(()=>window.latest?.version===1)}
+// Legacy and endurance handlers share an iframe; the inactive handler may ack null.
 async function flush(p){
  await p.evaluate(()=>document.querySelector('iframe').contentWindow.postMessage({type:'elf-arcade-checkpoint-flush',token:'test-flush'},'*'));
- await p.waitForFunction(()=>window.messages.some(m=>m.type==='elf-arcade-checkpoint-flush-ack'&&m.token==='test-flush'));
- return p.evaluate(()=>window.messages.findLast(m=>m.type==='elf-arcade-checkpoint-flush-ack').checkpoint)
+ await p.waitForFunction(()=>window.messages.some(m=>m.type==='elf-arcade-checkpoint-flush-ack'&&m.token==='test-flush'&&m.checkpoint));
+ return p.evaluate(()=>window.messages.findLast(m=>m.type==='elf-arcade-checkpoint-flush-ack'&&m.token==='test-flush'&&m.checkpoint).checkpoint)
 }
 async function reopen(p,checkpoint){await p.evaluate(c=>window.openGame(c),checkpoint);await ready(p);const next=await latest(p);assert(next.elapsed_ms>=checkpoint.elapsed_ms&&next.elapsed_ms-checkpoint.elapsed_ms<1500,'active time retained, not reset');const {elapsed_ms:a,...rest}=checkpoint,{elapsed_ms:b,...after}=next;assert.deepEqual(after,rest,'restored exact checkpoint');return next}
 async function finish(p,expected){await p.waitForFunction(()=>window.messages.some(m=>m.type==='elf-arcade-finish'));assert.deepEqual(await p.evaluate(()=>window.messages.find(m=>m.type==='elf-arcade-finish').trace),expected)}
