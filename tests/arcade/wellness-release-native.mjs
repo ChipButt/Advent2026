@@ -1,7 +1,7 @@
 const {chromium,webkit}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');import fs from 'node:fs';import path from 'node:path';import assert from 'node:assert/strict';
 const jan=process.env.JANUARY_REAL_RPC==='1'?await import('../../proofs/january-resolutions/browser-db.mjs'):null;
 const fullJan=!!jan&&process.env.JANUARY_HYDRATION==='1';
-if(fullJan)for(const f of ['20261231011030_elfington_resolution_social_evidence_disabled.sql','20261231011040_elfington_resolution_specific_exercise_disabled.sql','20261231011050_elfington_hydration_resolution_disabled.sql','20261231011060_elfington_resolution_window_policy_disabled.sql','20261231011070_elfington_resolution_daily_policy_disabled.sql'])await jan.db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
+if(fullJan)for(const f of ['20261231011030_elfington_resolution_social_evidence_disabled.sql','20261231011040_elfington_resolution_specific_exercise_disabled.sql','20261231011050_elfington_hydration_resolution_disabled.sql','20261231011060_elfington_resolution_window_policy_disabled.sql','20261231011070_elfington_resolution_daily_policy_disabled.sql','20261231011090_elfington_resolution_care_progress_detail.sql'])await jan.db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
 
 const browser=await (process.env.ARCADE_ENGINE==='webkit'?webkit:chromium).launch({headless:true,executablePath:process.env.CHROMIUM||undefined,args:['--mute-audio','--no-sandbox','--disable-dev-shm-usage']}),root=process.cwd(),host='https://advent2026.chipinworks.co.uk',doc=fs.readFileSync('index.html','utf8'),app=fs.readFileSync('app.js','utf8'),hub=fs.readFileSync('assets/elfington/arcade-hub.js','utf8');
 const letterInitial={phase:'ready',level:1,progress:0,score:0,streak:0,stamps:3,turn:0,correct:0,letter:null,issued_ms:0,duration_ms:0,notice:'',rules:'letter-endurance-v2'},jigsawChallenge={version:2,art_version:'arcade-year-round-v1',grid:6,picture:'arcade-01',seed:'arcade-test-jigsaw',tokens:Array.from({length:36},(_,i)=>'00000000-0000-4000-8000-'+String(i).padStart(12,'0'))};
@@ -95,7 +95,7 @@ if(jan){
   await p.screenshot({path:'/tmp/jan-native-'+w+'-choose.png'});
   await frame.locator('.res-primary').click();
   await frame.locator('.res-row').first().waitFor();
-  if(fullJan){assert.equal(await frame.locator('.res-row.completed').count(),0);assert.equal(await frame.locator('[data-total]').textContent(),'×1');await p.screenshot({path:'/tmp/jan-native-'+w+'-selected-none.png'});}
+  if(fullJan){assert.equal(await frame.locator('.res-row.completed').count(),0);assert.equal(await frame.locator('[data-total]').textContent(),'×1');assert.deepEqual(await frame.locator('.res-row[data-resolution=own-companion-care] .res-milestone').allTextContents(),['Pet','Treat','Play']);assert.equal(await frame.locator('.res-row[data-resolution=visit-players] .res-milestone').count(),3);await p.screenshot({path:'/tmp/jan-native-'+w+'-selected-none.png'});}
   await jan.one("select public.elf_village_gift_send($1,'demo',1,$2)",[jan.B,crypto.randomUUID()]);
   await frame.locator('#overview').evaluate(()=>window.dispatchEvent(new CustomEvent('elf-wellness-proof',{detail:{kind:'complete'}})));
  }
@@ -104,7 +104,7 @@ if(jan){
  assert.equal(await frame.locator('[data-total]').textContent(),fullJan?(sel.progress.some(x=>x.key==='hydration-water'&&x.completed_today)?'×3':'×2'):'×1.1');
  assert.equal(await frame.locator('.res-row').count(),5);
  if(fullJan){assert.equal(await frame.locator('[data-boost-label]').textContent(),'Ticket boost until midnight');assert.equal(await frame.locator('[data-timer]').count(),0);assert.equal(await frame.locator('.res-streak').count(),0);assert.equal(await frame.locator('#resolutionHomeBoost').count(),0);assert.match(await frame.locator('#resolutionButton').getAttribute('aria-label'),/tickets until midnight/);assert.match(await frame.locator('[data-home-timer]').textContent(),/^\d{1,2}:\d{2}:\d{2}$/);}
- const bounds=await frame.locator('.res-paper').evaluate(x=>({h:x.clientHeight,sh:x.scrollHeight,w:x.clientWidth,sw:x.scrollWidth}));assert.ok(bounds.sw<=bounds.w+1);if(fullJan)assert.ok(bounds.sh<=bounds.h+12,'daily checklist fits with actionable instructions');
+ const bounds=await frame.locator('.res-paper').evaluate(x=>({h:x.clientHeight,sh:x.scrollHeight,w:x.clientWidth,sw:x.scrollWidth}));assert.ok(bounds.sw<=bounds.w+1);if(fullJan)assert.ok(bounds.sh<=bounds.h+90,'daily checklist retains controlled compact scroll with full instructions and labelled milestones');
  await p.screenshot({path:'/tmp/jan-native-'+w+'-progress.png'});
  await frame.locator('.res-close').click();
  console.log('JANUARY NATIVE PASS',w,'actual authoritative RPC selection, gift, receipt and disabled gates',bounds);
@@ -136,9 +136,14 @@ if(fullJan){
   // valid Wellness replay against the private server clock test entry point.
   const targets=(await jan.db.query("select id from public.profiles where id<>$1 and elf_admin_private.moderation_state(id)->>'status'='active' order by id limit 3",[jan.A])).rows;
   assert.equal(targets.length,3);
-  for(const t of targets)assert.equal(await jan.one("select public.elf_village_award_action('visit','record',$1,$2)",[crypto.randomUUID(),t.id]),true);
+  assert.equal(await jan.one("select public.elf_village_award_action('visit','record',$1,$2)",[crypto.randomUUID(),targets[0].id]),true);
   await jan.db.query("insert into elf_village_private.companions(player_id,resident_id) values($1,$2) on conflict do nothing",[jan.A,crypto.randomUUID()]);
-  for(const kind of ['pet','eat','play'])assert.equal(await jan.one("select public.elf_village_award_action('care',$1,$2,null)",[kind,crypto.randomUUID()]),true);
+  assert.equal(await jan.one("select public.elf_village_award_action('care','play',$1,null)",[crypto.randomUUID()]),true);
+  await frame.locator('#overview').evaluate(()=>window.dispatchEvent(new CustomEvent('elf-wellness-proof',{detail:{kind:'complete'}})));
+  await frame.locator('.res-row[data-resolution=own-companion-care] .res-milestone[aria-label="Play done"]').waitFor({state:'visible'});assert.equal(await frame.locator('.res-row[data-resolution=own-companion-care] .res-milestone[aria-label="Pet not done"]').count(),1);assert.equal(await frame.locator('.res-row[data-resolution=visit-players] .res-milestone[aria-label="Visit 1 done"]').count(),1);
+  await p.screenshot({path:'/tmp/jan-native-'+w+'-partial-milestones.png'});
+  for(const t of targets.slice(1))assert.equal(await jan.one("select public.elf_village_award_action('visit','record',$1,$2)",[crypto.randomUUID(),t.id]),true);
+  for(const kind of ['pet','eat'])assert.equal(await jan.one("select public.elf_village_award_action('care',$1,$2,null)",[kind,crypto.randomUUID()]),true);
   const serverClock=Date.parse((await jan.one('select public.elf_resolutions_state()')).server_now)-40000;
   await jan.db.query("update elf_resolution_private.selections set chosen_at=least(chosen_at,$2::timestamptz) where player_id=$1",[jan.A,new Date(serverClock-1000).toISOString()]);
   await jan.db.query("update elf_resolution_private.config set starts_at=least(starts_at,$1::timestamptz) where singleton",[new Date(serverClock-1000).toISOString()]);
@@ -147,7 +152,7 @@ if(fullJan){
   for(let t=2500;t<=30000;t+=2500){const g=await jan.one("select elf_resolution_private.wellness_step_at($1,$2,$3,$4::int[],'tick',$5::timestamptz)",[jan.A,gym.session_id,++seq,offsets.filter(x=>x<t&&x>=t-2500),new Date(serverClock+t).toISOString()]);assert.equal(g.accepted,true);assert.equal(g.complete,t===30000);}
   await frame.locator('#overview').evaluate(()=>window.dispatchEvent(new CustomEvent('elf-wellness-proof',{detail:{kind:'complete'}})));
   await frame.locator('[data-total]:has-text("×10")').waitFor({state:'visible',timeout:10000});
-  assert.equal(await frame.locator('.res-row.completed').count(),5);await p.waitForTimeout(8000);assert.equal(await p.locator('.resolution-unlock-overlay').count(),0);assert.equal(await frame.locator('#resolutionButton').getAttribute('data-completed'),'5');await p.screenshot({path:'/tmp/jan-native-'+w+'-all-complete.png'});
+  assert.equal(await frame.locator('.res-row.completed').count(),5);assert.equal(await frame.locator('.res-row[data-resolution=own-companion-care] .res-milestone.achieved').count(),3);assert.equal(await frame.locator('.res-row[data-resolution=visit-players] .res-milestone.achieved').count(),3);await p.waitForTimeout(8000);assert.equal(await p.locator('.resolution-unlock-overlay').count(),0);assert.equal(await frame.locator('#resolutionButton').getAttribute('data-completed'),'5');await p.screenshot({path:'/tmp/jan-native-'+w+'-all-complete.png'});
   await frame.locator('.res-close').click();await p.screenshot({path:'/tmp/jan-native-'+w+'-cottage-boost-scroll.png'});
   await tab.click();await frame.locator('[data-entry=gym]').waitFor({state:'visible'});
  }

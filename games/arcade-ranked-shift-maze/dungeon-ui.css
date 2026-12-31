@@ -116,3 +116,15 @@
    The compact, vendor-authored silhouettes stay readable at actual cell size. */
 .elfMaze .pawnWrap.ownPawn{width:108%!important;height:108%!important}
 .elfMaze .pawnWrap.ownPawn::before{width:60%!important;height:32%!important}
+
+/* One engraved, non-interactive direction strip below the board. No duplicate
+   phase button-like badge above the board; the timer is the header focus. */
+.elfMaze .gameHud .turnHud{display:none!important}
+.elfMaze .gameHud:before{content:"";width:44px;flex:0 0 44px}
+.elfMaze .gameHud .turnTimer{margin-inline:auto!important}
+.elfMaze .maze-phase-guide{position:relative;flex:0 0 28px;min-height:28px;width:min(100%,680px);max-width:calc(100% - 12px);display:flex;align-items:center;justify-content:center;gap:8px;padding:3px 8px;line-height:1.05;text-align:center;color:#f6dfa7;font:700 clamp(11px,3.5vw,14px)/1.1 Georgia,serif;letter-spacing:0;text-shadow:0 1px 1px #061722;background:linear-gradient(90deg,transparent,#0d252ddd 15%,#223d42 50%,#0d252ddd 85%,transparent);border-block:1px solid #ad95614d;z-index:45}
+.elfMaze .maze-phase-guide:before,.elfMaze .maze-phase-guide:after{content:"";width:6px;height:6px;flex:0 0 6px;border:1px solid #c9aa68;transform:rotate(45deg);background:#263c3e}
+.elfMaze .maze-phase-guide span{display:block;min-width:0}
+.elfMaze .rotateZone #stayBtn:not(.hidden){text-transform:none!important;white-space:normal!important;font-size:14px!important}
+@media(max-width:340px){.elfMaze .maze-phase-guide{font-size:11.5px;gap:5px;padding-inline:4px}.elfMaze .maze-phase-guide:before,.elfMaze .maze-phase-guide:after{width:5px;height:5px;flex-basis:5px}}
+@media(max-height:520px) and (min-width:650px){.elfMaze .maze-phase-guide{grid-column:2;grid-row:2;align-self:end;width:100%;max-width:100%;flex-basis:auto;min-height:35px}}

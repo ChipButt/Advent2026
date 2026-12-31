@@ -49,7 +49,7 @@ function installVillage(){
  function resolutionRefresh(target=frame){if(target===frame&&target?.contentWindow)target.contentWindow.postMessage({type:'elf-resolution-refresh'},location.origin);}
  function resolutionDestination(id){
   if(activeVillageTab==='home'&&state.view==='village'&&frame&&owner===id&&!host.hidden&&!cottageHero.hidden){
-   try{const el=frame.contentDocument?.getElementById('resolutionButton'),a=el?.getBoundingClientRect(),f=frame.getBoundingClientRect();
+   try{const el=frame.contentDocument?.getElementById('resolutionButton'),a=(el?.querySelector('.res-scroll-art')||el)?.getBoundingClientRect(),f=frame.getBoundingClientRect();
     if(el&&!el.hidden&&a?.width>0&&a.height>0&&a.left>=0&&a.right<=frame.clientWidth+1&&a.top>=0&&a.bottom<=frame.clientHeight+1&&f.width>0&&f.height>0){const sx=f.width/frame.clientWidth,sy=f.height/frame.clientHeight;return {el,x:f.left+a.left*sx,y:f.top+a.top*sy,width:a.width*sx,height:a.height*sy,kind:'scroll'};}
    }catch{}
   }
