@@ -492,11 +492,15 @@ const awardsDirectory="./assets/elf-awards/";
 const awardUnits={events:"official events completed",fashion:"outfit changes",practice:"successful practices",sniper:"snowballs landed",magnet:"snowballs received",streak:"consecutive days",podium:"event podiums",gold:"event wins"};
 let awardCatalogue=null,awardPreviewOwner=null,awardMetrics=null,awardLoadSerial=0,awardReturnView="profile";
 function awardOwner(){return snowPreviewEnabled()?state.session.user.id:null;}
-function eventProgressAllowed(owner){return !workshop&&!!owner&&awardOwner()===owner;}
+function eventProgressAllowed(owner){return !elfingtonWorldActive()&&!workshop&&!!owner&&awardOwner()===owner;}
+// These historical collections are permanently closed after the 2026 competition.
+const retiredEventAwardIds=new Set(["events","practice","streak","podium","gold"]);
+function awardRetired(c){return elfingtonWorldActive()&&retiredEventAwardIds.has(c.id);}
 function awardReset(){awardLoadSerial++;awardPreviewOwner=null;awardMetrics=null;}
 function awardRequirement(id,n){
  const collection=awardCatalogue?.find(c=>c.id===id),award=collection?.awards.find(a=>a.milestone===n);
  if(id==="firsts")return award?.requirement||"Complete the festive first";
+ if(award?.detail)return award.detail;
  if(collection&&!collection.existing&&collection.unit)return n+" "+collection.unit;
  switch(id){
   case "events":return "Successfully Completed "+n+" Official "+(n===1?"Event":"Events");
@@ -541,8 +545,8 @@ function prepareAwardCollection(owner){
 
 function readAwardCatalogue(){
  if(awardCatalogue)return Promise.resolve(awardCatalogue);
- if(!awardCatalogueFlight)awardCatalogueFlight=fetch(awardsDirectory+(expandedFeatures?"catalogue-v7.json?v=107-v7":"catalogue.json?v=53-fashion-seven"),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Catalogue unavailable");return r.json();}).then(c=>{
-  if(!Array.isArray(c)||c.length!==(expandedFeatures?16:8)||c.some(x=>!x||typeof x.id!=="string"||typeof x.name!=="string"||!Array.isArray(x.awards)||!x.awards.length||x.awards.some(a=>!a||typeof a.name!=="string"||typeof a.file!=="string"||!Number.isInteger(a.milestone))))throw Error("Award collection incomplete");
+ if(!awardCatalogueFlight)awardCatalogueFlight=fetch(awardsDirectory+(expandedFeatures?"catalogue-v7.json?v=121-v7":"catalogue.json?v=53-fashion-seven"),{cache:"no-store"}).then(r=>{if(!r.ok)throw Error("Catalogue unavailable");return r.json();}).then(c=>{
+  if(!Array.isArray(c)||c.length!==(expandedFeatures?19:8)||c.some(x=>!x||typeof x.id!=="string"||typeof x.name!=="string"||!Array.isArray(x.awards)||!x.awards.length||x.awards.some(a=>!a||typeof a.name!=="string"||typeof a.file!=="string"||!Number.isInteger(a.milestone))))throw Error("Award collection incomplete");
   awardCatalogue=c;return c;
  }).finally(()=>{awardCatalogueFlight=null;});
  return awardCatalogueFlight;
@@ -762,6 +766,10 @@ function awardStyle(){
  .award-detail .award-achievement-status{margin:0 0 16px;font-weight:600;color:#647a73}
  .award-detail .award-achievement-status[hidden]{display:none!important}
  .award-detail img.locked{filter:grayscale(1);opacity:.43}
+ .award-collection.retired-collection{background:#f2f2ee;border-color:#d2d8cd}
+ .award-retired-note{margin:-5px 0 8px;font-size:.78rem;font-weight:700;color:#626d68}
+ .award-tile.retired.earned .award-atlas-tile,.award-tile.retired.earned img,.award-detail img.retired:not(.locked){filter:grayscale(.48) saturate(.68);opacity:.78}
+ .award-tile.retired.locked .award-atlas-tile,.award-tile.retired.locked img,.award-detail img.retired.locked{filter:grayscale(1);opacity:.27}
 
  .award-unlock-overlay{position:fixed;inset:0;z-index:2147483000;display:grid;place-items:center;background:rgba(10,37,34,.70);transition:background .35s;touch-action:none;overflow:hidden}
  .award-unlock-stage{position:relative;display:flex;align-items:center;flex-direction:column;isolation:isolate;max-width:90vw;gap:12px;transform:translateY(-12px)}
@@ -888,14 +896,14 @@ async function openAwards(){
  if(awardPreviewOwner!==owner){awardReset();awardPreviewOwner=owner;}
  const serial=++awardLoadSerial;
  let view=$("awardsView");if(!view){view=document.createElement("section");view.className="view";view.id="awardsView";view.hidden=true;document.querySelector(".app-shell main").append(view);}
- view.innerHTML='<div class="page-banner"><span class="kicker">YOUR ELFLYMPICS</span><h1>Personal Awards</h1></div><div class="wrap content"><section class="profile-card" id="personalEventProgress" hidden aria-label="Event progress"></section><div id="awardContent" aria-live="polite">Loading awards…</div><button type="button" id="awardsBack" class="secondary full">Back</button></div>';
- $("awardsBack").textContent=awardReturnView==="profile"?"Back to Profile":"Back to Standings";$("awardsBack").onclick=()=>show(awardReturnView);show("awards");
+ view.innerHTML='<div class="page-banner"><span class="kicker">'+(elfingtonWorldActive()?'YOUR ELFINGTON':'YOUR ELFLYMPICS')+'</span><h1>Personal Awards</h1></div><div class="wrap content">'+(elfingtonWorldActive()?'':'<section class="profile-card" id="personalEventProgress" hidden aria-label="Event progress"></section>')+'<div id="awardContent" aria-live="polite">Loading awards…</div><button type="button" id="awardsBack" class="secondary full">Back</button></div>';
+ $("awardsBack").textContent=awardReturnView==="profile"?"Back to Profile":elfingtonWorldActive()?"Hall of Fame":"Back to Standings";$("awardsBack").onclick=()=>show(awardReturnView);show("awards");
  if(eventProgressAllowed(owner))void loadEventProgress(owner,serial);
  try{
   const cached=winterSnapshot(owner),local=awardCachedMetrics?.owner===owner&&awardCachedMetrics.live===winterServerActive(owner)?awardCachedMetrics.metrics:null;
   const [catalogue,metrics]=await Promise.all([readAwardCatalogue(),cached?Promise.resolve({...cached.metrics,_earned:cached.earned}):local?Promise.resolve(local):awardReadMetrics(owner),preloadAwardAtlas()]);
   if(serial!==awardLoadSerial||awardOwner()!==owner)return;
-  if(!Array.isArray(catalogue)||catalogue.length!==(expandedFeatures?16:8)||catalogue.some(c=>!c||typeof c.id!=="string"||typeof c.name!=="string"||!Array.isArray(c.awards)||!c.awards.length||c.awards.some(a=>!a||typeof a.name!=="string"||typeof a.file!=="string"||!Number.isInteger(a.milestone))))throw Error("Award collection incomplete");
+  if(!Array.isArray(catalogue)||catalogue.length!==(expandedFeatures?19:8)||catalogue.some(c=>!c||typeof c.id!=="string"||typeof c.name!=="string"||!Array.isArray(c.awards)||!c.awards.length||c.awards.some(a=>!a||typeof a.name!=="string"||typeof a.file!=="string"||!Number.isInteger(a.milestone))))throw Error("Award collection incomplete");
   awardCatalogue=catalogue;awardMetrics=metrics;awardCachedMetrics={owner,live:winterServerActive(owner),metrics};awardMerge(owner,catalogue,metrics);awardRender();void scanAwards();
  }catch(_){if(serial===awardLoadSerial&&awardOwner()===owner)$("awardContent").textContent="Awards could not load. Go back and try again.";}
 }
@@ -904,7 +912,7 @@ function awardRender(){
  const live=winterServerActive(owner),earnedKeys=new Set(live?(awardMetrics._earned||[]).map(x=>x.collection+":"+x.milestone):(awardHistory(owner)?.earned||[]));
  const earned=(c,a)=>earnedKeys.has(awardId(c,a))||(!live&&(c.id==="firsts"?Array.isArray(awardMetrics.firsts)&&awardMetrics.firsts.includes(a.milestone):Number(awardMetrics[c.id]||0)>=a.milestone));
  const refresh=(button,c,a)=>{
-  const has=earned(c,a);button.classList.toggle("earned",has);button.classList.toggle("locked",!has);button.setAttribute("aria-label",a.name+", "+awardRequirement(c.id,a.milestone)+", "+(has?"Unlocked":"Still to achieve"));button.onclick=()=>awardDetail(c,a,has,owner);
+  const has=earned(c,a),retired=awardRetired(c);button.classList.toggle("earned",has);button.classList.toggle("locked",!has);button.classList.toggle("retired",retired);button.setAttribute("aria-label",a.name+", "+awardRequirement(c.id,a.milestone)+", "+(retired?(has?"Earned in 2026, retired":"Not earned, retired"):(has?"Unlocked":"Still to achieve")));button.onclick=()=>awardDetail(c,a,has,owner);
  };
  if(host.dataset.ready==="true"&&host.dataset.owner===owner){
   for(const c of awardCatalogue)for(const a of c.awards){const b=host.querySelector('[data-award-key="'+awardId(c,a)+'"]');if(b)refresh(b,c,a);}
@@ -912,7 +920,7 @@ function awardRender(){
  }
  const fragment=document.createDocumentFragment();let index=0;
  for(const c of awardCatalogue){
-  const card=document.createElement("section");card.className="profile-card award-collection";
+  const card=document.createElement("section");card.className="profile-card award-collection"+(awardRetired(c)?" retired-collection":"");
   const title=document.createElement("h2");title.textContent=c.name;
   const grid=document.createElement("div");grid.className="award-grid";
   for(const a of c.awards){
@@ -924,7 +932,7 @@ function awardRender(){
    }
    index++;grid.append(button);
   }
-  card.append(title,grid);fragment.append(card);
+  card.append(title);if(awardRetired(c)){const note=document.createElement("p");note.className="award-retired-note";note.textContent="2026 Elflympics · Retired";card.append(note);}card.append(grid);fragment.append(card);
  }
  host.replaceChildren(fragment);host.dataset.owner=owner;host.dataset.ready="true";
 }
@@ -932,7 +940,7 @@ function awardDetail(c,a,earned,owner){
  if(awardOwner()!==owner)return;
  let d=$("awardDetailDialog");if(d)d.remove();
  d=document.createElement("dialog");d.id="awardDetailDialog";d.className="dialog";d.innerHTML='<div class="modal award-detail"><img alt=""><h2></h2><p class="award-requirement"></p><p class="award-achievement-status" hidden>Still to achieve</p><button type="button" class="secondary full" id="awardDetailClose">Close</button></div>';
- const img=d.querySelector("img");img.src=awardArtwork(a);img.classList.toggle("locked",!earned);d.querySelector("h2").textContent=a.name;d.querySelector(".award-requirement").textContent=awardRequirement(c.id,a.milestone);d.querySelector(".award-achievement-status").hidden=earned;
+ const img=d.querySelector("img");img.src=awardArtwork(a);img.classList.toggle("locked",!earned);img.classList.toggle("retired",awardRetired(c));d.querySelector("h2").textContent=a.name;d.querySelector(".award-requirement").textContent=awardRequirement(c.id,a.milestone);const status=d.querySelector(".award-achievement-status");status.hidden=earned&&!awardRetired(c);status.textContent=awardRetired(c)?(earned?"Earned during the 2026 Elflympics. This award is now retired.":"Retired after the 2026 Elflympics. This award can no longer be earned."):"Still to achieve";
  document.body.append(d);
  $("awardDetailClose").onclick=()=>d.close();d.addEventListener("close",()=>d.remove(),{once:true});d.showModal();
 }

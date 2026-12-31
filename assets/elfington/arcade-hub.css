@@ -1860,3 +1860,20 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 #arcadeGameDialog[data-zone=machines] :is(.arcade-result-card,.arcade-result-card *){font-family:"Elfington Pixel",ui-monospace,monospace!important;font-weight:400!important}
 #arcadeGameDialog[data-zone=machines] .arcade-receipt-label{font-size:11px;line-height:1.4;color:#9ed1bf;text-transform:uppercase}
 #arcadeGameDialog[data-zone=machines] .arcade-result-score .arcade-receipt-unit{font-size:clamp(12px,3.5vw,16px);color:#f6cf82;letter-spacing:0;white-space:nowrap}
+
+/* Game-native confirmation, separate from the result and loading layers. */
+dialog.arcade-confirm-dialog{position:fixed;inset:0;margin:auto;width:min(92vw,390px);max-width:92vw;max-height:90dvh;padding:0;border:0;background:transparent;overflow:visible;box-shadow:none;color:#253b30}
+dialog.arcade-confirm-dialog::backdrop{background:rgba(8,17,24,.66)}
+.arcade-confirm-card{padding:clamp(16px,5vw,24px);background:linear-gradient(#fff8e6,#f3e7ce);border:3px solid #98774f;border-radius:16px;box-shadow:0 9px 24px #0006;text-align:center}
+.arcade-confirm-card h2{font:700 clamp(19px,5vw,25px)/1.25 Georgia,serif;margin:0 0 15px;color:inherit}
+.arcade-confirm-card p{font:500 clamp(14px,4vw,16px)/1.5 system-ui,sans-serif;margin:0 0 20px;color:inherit}
+.arcade-confirm-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.arcade-confirm-actions button{padding:12px 6px;min-height:44px;border:2px solid #795a40;border-radius:9px;background:#fcf4e1;color:#3d493b;font:700 14px/1.35 system-ui,sans-serif;text-align:center;white-space:normal;overflow-wrap:normal}
+.arcade-confirm-actions button:last-child{background:linear-gradient(#598367,#315740);color:#fff;border-color:#2c4e37}
+.arcade-confirm-actions button:focus-visible{outline:3px solid #e4ae43;outline-offset:3px}
+.arcade-confirm-dialog[data-zone="machines"] .arcade-confirm-card{color:#f6e8cc;background:linear-gradient(#182b44,#101c30);border:3px solid #efc86b;border-radius:5px;box-shadow:0 0 0 4px #101c30,0 7px 0 4px #0a0e16}
+.arcade-confirm-dialog[data-zone="machines"] :is(h2,p,button){font-family:"Elfington Pixel",ui-monospace,monospace!important;font-weight:400!important;letter-spacing:0}
+.arcade-confirm-dialog[data-zone="machines"] h2{font-size:clamp(16px,5vw,23px);text-transform:uppercase;color:#f6cf82}
+.arcade-confirm-dialog[data-zone="machines"] p{font-size:clamp(10px,3vw,12px);line-height:1.75}
+.arcade-confirm-dialog[data-zone="machines"] button{font-size:clamp(10px,3vw,11px);line-height:1.55;border-radius:3px;text-transform:uppercase;background:linear-gradient(#3d5b76,#223c55);color:white;border-color:#91b6cf;box-shadow:0 3px 0 #08121f}
+.arcade-confirm-dialog[data-zone="machines"] button:last-child{background:linear-gradient(#bb7832,#905121);border-color:#f6cf82}

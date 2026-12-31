@@ -27,6 +27,13 @@ const podium=(x,y,k)=>group(x,y,k,r(-76,4,48,48,4,"#bbd0d9","#6b8997",3)+r(-28,-
 const paw=(x,y,k)=>group(x,y,k,e(0,16,30,24,"#e8bc80","#8a643d",3)+e(-35,-12,13,17,"#e8bc80","#8a643d",3)+e(-13,-34,12,17,"#e8bc80","#8a643d",3)+e(13,-34,12,17,"#e8bc80","#8a643d",3)+e(35,-12,13,17,"#e8bc80","#8a643d",3));
 function text(x,y,s,sz,color=cream,weight=800,spacing=0){return '<text x="'+x+'" y="'+y+'" font-family="Arial, sans-serif" font-weight="'+weight+'" font-size="'+sz+'" letter-spacing="'+spacing+'" text-anchor="middle" fill="'+color+'">'+esc(s)+'</text>'}
 const icons={
+resolutions:()=>group(0,0,1.05,
+ p("M-49 -65H45Q57 -65 57 -51V40Q57 57 39 57H-49Q-61 57 -61 43V-50Q-61 -65 -49 -65Z","#f6dfae","#936637",3)+
+ r(-67,-70,132,15,7,"#dbab65","#936637",3)+r(-67,50,132,15,7,"#dbab65","#936637",3)+
+ [-36,-10,16].map(y=>p("M-40 "+y+"l7 8 13 -16","none","#438068",5)+p("M-10 "+y+"H36","none","#b89360",4)).join("")+star(52,-47,18)),
+wellness:()=>heart(0,-18,1.20)+group(0,35,.92,r(-54,-6,108,12,3,"#c3d1d1")+r(-52,-24,19,48,5,"#557d86")+r(33,-24,19,48,5,"#557d86")+r(-66,-15,14,30,4,"#779ca0")+r(52,-15,14,30,4,"#779ca0")),
+arcade:()=>group(0,0,1.05,p("M-48 -67H48L58 -16 50 13V62H-50V13L-58 -16Z","#6f91ae","#344d62",4)+r(-43,-59,86,18,4,"#eac260","#8a602e",2)+r(-40,-36,80,49,6,"#334b63","#213646",3)+
+ p("M-20 -13H6V-26H18V-13H30V-1H18V7H6V-1H-20Z","#9ee3c0","none")+p("M-50 14H50L58 29H-58Z","#c95b64","#743540",3)+p("M-29 20V7","none","#40545d",5)+c(-29,6,8,"#e3ba62","#8c632d",2)+e(22,21,9,4,"#f0d88a","#936637",2)+e(39,21,7,4,"#93d2bc","#406e69",2)+r(-14,40,28,13,3,"#314853","#233843",2)+p("M-6 46H6","none","#f1c45a",3)),
 events:()=>calendar(0,0,1.0)+star(52,-52,25),
 fashion:()=>coat(0,0,1.0),
 practice:()=>target(-10,0,.89)+star(53,43,24),
@@ -50,7 +57,7 @@ bauble:()=>c(0,11,60,"#c54b55","#79343e",3)+r(-15,-59,30,17,4,gold,"#98672b",2)+
 topper:()=>star(0,-5,68)+star(0,-5,36,"#ffe6a3"),
 lights:()=>p("M-75 -39Q0 20 75 -39","none","#335d51",6)+[-60,-30,0,30,60].map((x,i)=>{let y=3-Math.abs(x)*.49;return r(x-6,y-8,12,13,3,"#426454",ink,1.6)+p("M"+(x-7)+" "+(y+4)+"Q"+(x-15)+" "+(y+23)+" "+x+" "+(y+37)+"Q"+(x+15)+" "+(y+23)+" "+(x+7)+" "+(y+4)+"Z",["#dc5b60","#f3ce67","#75b8d0","#71b88a","#dc5b60"][i],ink,2)}).join("")
 };
-const palettes={events:["#286c78","#174751"],fashion:["#795c92","#514064"],practice:["#3b7f70","#285848"],sniper:["#417d9c","#27536d"],magnet:["#5888a3","#365a76"],streak:["#a35d4c","#743f38"],podium:["#657693","#45516e"],gold:["#88704a","#5c482f"],tree:["#38836c","#235c49"],house:["#a6654e","#754733"],social:["#427f9b","#2c576d"],spender:["#597e61","#365b43"],care:["#806499","#56456e"],petfashion:["#b65d72","#804456"],explore:["#377f83","#245759"],firsts:["#377b7d","#24545a"]};
+const palettes={resolutions:["#408473","#275b4d"],wellness:["#8c637e","#5d4257"],arcade:["#5677ac","#334b79"],events:["#286c78","#174751"],fashion:["#795c92","#514064"],practice:["#3b7f70","#285848"],sniper:["#417d9c","#27536d"],magnet:["#5888a3","#365a76"],streak:["#a35d4c","#743f38"],podium:["#657693","#45516e"],gold:["#88704a","#5c482f"],tree:["#38836c","#235c49"],house:["#a6654e","#754733"],social:["#427f9b","#2c576d"],spender:["#597e61","#365b43"],care:["#806499","#56456e"],petfashion:["#b65d72","#804456"],explore:["#377f83","#245759"],firsts:["#377b7d","#24545a"]};
 function fit(s,max,size){return Math.min(size,Math.floor(max/(Math.max(1,String(s).length)*.57)))}
 function wrap(s,max=26){const out=[""];for(const w of String(s).split(/\s+/)){let i=out.length-1;if(out[i]&&(out[i]+" "+w).length>max)out.push(w);else out[i]+=(out[i]?" ":"")+w}return out}
 
@@ -176,7 +183,7 @@ function render(a){
  scene+=p("M49 211Q107 191 158 221T262 214T351 203V370H49Z","#bbdce7","none")+p("M49 231Q106 210 168 235T286 223T351 222V380H49Z","#eff7f6","none");
  scene+=star(86,130,9,"#f9df9b")+star(315,146,10,"#f9df9b")+c(103,184,3,"#e5f6f6","none")+c(294,105,3,"#e5f6f6","none");
  scene+=e(200,231,91,10,"#759ca9","none").replace('/>',' opacity=".30"/>')+group(200,173,.91,art)+'</g>';
- const brand=letters("ELFLYMPICS",200,59,156,12,9,"#fff0b9",3.4,false,safeAreas.brand);
+ const brand=letters(["resolutions","wellness","arcade"].includes(a.palette)?"ELFINGTON":"ELFLYMPICS",200,59,156,12,9,"#fff0b9",3.4,false,safeAreas.brand);
  const collection=letters(a.collection,200,88,250,17,7,"#fff7df",3.7,false,safeAreas.collection);
  const snowcap=p("M34 65Q33 43 60 38L105 34Q119 34 116 43Q110 53 92 51Q75 50 65 61Q55 69 47 63L38 70Z","#f4fbfc","#afcbd4",2)+p("M366 65Q367 43 340 38L295 34Q281 34 284 43Q290 53 308 51Q325 50 335 61Q345 69 353 63L362 70Z","#f4fbfc","#afcbd4",2);
  const ribbon=p("M9 244Q200 222 391 244L377 269 391 298Q200 276 9 298L23 269Z","#732c3b","#543d30",3)+p("M31 240Q200 221 369 240V286Q200 268 31 286Z","url(#v3-red)",metal,4)+p("M41 244Q200 225 359 244","none","#f9a6a4",1.4)+p("M41 280Q200 263 359 280","none","#641e34",1.6)+p("M10 244L31 240V250Z","#5c2636","none")+p("M390 244L369 240V250Z","#5c2636","none");
