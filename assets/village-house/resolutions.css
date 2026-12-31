@@ -158,3 +158,10 @@
  .res-select-paper .res-grid{gap:3px}
  .res-select-paper .res-primary{min-height:32px!important;padding:4px!important;font-size:13px}
 }
+/* Mid-sized short phones can display the entire catalogue, but the longest
+   guest-care subtitle needs the already approved compact copy to avoid
+   crossing its card border. The daily task still states every exact action. */
+@container (min-height:356px) and (max-height:405px){
+ .res-select-paper .res-choice[data-resolution="guest-companion-care"] .res-choice-detail{display:none!important}
+ .res-select-paper .res-choice[data-resolution="guest-companion-care"] .res-choice-compact{display:block}
+}
