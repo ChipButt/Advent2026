@@ -676,19 +676,37 @@ function installWorkshopNewspaper(){
   }
   const figure=(src,alt,caption)=>{const f=el("figure","january-figure"),img=el("img");img.src=src;img.alt=alt;img.width=400;img.height=180;f.append(img,el("figcaption","",caption));return f;};
   const para=t=>el("p","news-copy",t);
+  const stories=[];
   function article(section,kicker,heading,blocks,front=false){
-   let page=janPage(section,front),story=el("section","january-story");page.body.append(story);story.append(el("div","editorial-section",kicker),el("h2","newspaper-section-title",heading));
-   for(const block of blocks){if(block.matches?.(".news-copy")&&!story.querySelector(".news-copy"))block.classList.add("january-lead");story.append(block);if(fits(page))continue;block.remove();page=janPage(section);story=el("section","january-story");page.body.append(story);story.append(el("div","editorial-section",kicker),el("h2","newspaper-section-title",heading+" (continued)"),block);
-    if(!fits(page)){const img=block.querySelector("img");if(img){img.style.maxHeight="50px";fits(page);}}
+   const story=el("section","january-story"+(front?" january-feature":""));story.dataset.section=section;story.append(el("div","editorial-section",kicker),el("h2","newspaper-section-title",heading));
+   if(front){
+    const byline=blocks.find(x=>x.matches?.(".january-byline"));if(byline)story.append(byline);
+    const layout=el("div","january-feature-layout"),copy=el("div","january-feature-copy"),photo=blocks.find(x=>x.matches?.("figure"));if(photo)layout.append(photo);
+    for(const b of blocks)if(b!==byline&&b!==photo)copy.append(b);layout.append(copy);story.append(layout);
+   }else story.append(...blocks);
+   stories.push(story);return story;
+  }
+  function layOut(){
+   const front=janPage(stories[0]?.dataset.section||"front",true),lead=stories.shift();if(lead)front.body.append(lead);
+   let page=front,columns,lanes;
+   function columnsOn(p){columns=el("div","january-columns");lanes=[el("div","january-column"),el("div","january-column")];columns.append(...lanes);p.body.append(columns);}
+   columnsOn(page);
+   while(stories.length){
+    const story=stories.shift();const lane=lanes.slice().sort((a,b)=>a.getBoundingClientRect().height-b.getBoundingClientRect().height)[0];lane.append(story);
+    if(fits(page))continue;
+    story.remove();if(!lanes.some(x=>x.children.length))columns.remove();
+    page=janPage(story.dataset.section);columnsOn(page);lanes[0].append(story);
+    if(!fits(page)){columns.classList.add("january-single-column");if(!fits(page)){story.classList.add("january-small-print");}}
    }
+   if(!lanes.some(x=>x.children.length))columns.remove();
   }
   if(!issue){
    article("loading","From the noticeboard",januaryLoading?"The presses are rolling":januaryError?"The Times is taking a moment":"No January edition just yet",[para(januaryLoading?"We’re fetching the latest verified village news.":januaryError?"The latest edition couldn’t be loaded. Close and reopen the noticeboard to try again.":"There is no published January edition available. The Christmas special is still in the edition archive.")],true);
-   pageIndex=0;updatePage();return;
+   layOut();pageIndex=0;updatePage();return;
   }
   const arcade=issue.arcade||{},wellness=issue.wellness||{},featured=issue.featured||{},opening=issue.kind==="opening",weekly=issue.kind==="weekly",label=typeof featured.label==="string"?featured.label:"",status=featured.status,completed=number(arcade.completed_games),players=number(arcade.players),sessions=number(wellness.completed_sessions);
   let lead,leadParagraph;
-  if(opening){lead="A fresh start for Elfington";leadParagraph="Happy New Year, neighbours! Our Arcade is open, the Wellness Centre welcomes visitors, and the Hall of Fame remembers our first Elflympics. There’s plenty to explore in the village."; }
+  if(opening){lead="A fresh start for Elfington";leadParagraph="Happy New Year, neighbours! The Arcade and Wellness Centre are open. Visit the Hall of Fame to remember our first Elflympics."; }
   else if(weekly&&label){lead="A new game takes the spotlight";leadParagraph=label+(status==="confirmed"?" is this week’s confirmed snowball game.":" is the scheduled snowball game; the Arcade confirms the actual rotation.")+" Earn snowballs in the featured game and tickets in the rest of the Arcade.";}
   else if(weekly){lead="A fresh week in Elfington";leadParagraph="The weekly Arcade game is due to change. No confirmed featured game was available for this edition; check the Arcade for the live choice.";}
   else{lead=completed>0?"A busy week at the Arcade":"News from around the village";leadParagraph=label&&status==="confirmed"?label+" is this week’s featured game. There’s time to try it before the next weekly rotation.":"A little midweek news from the village. Check the Arcade for the current featured game.";}
@@ -703,29 +721,39 @@ function installWorkshopNewspaper(){
    "2027-01-25":["One more week, elves!","January is nearing its finale. There’s still time to tick off today’s resolutions and have a go at a new featured game."],
    "2027-01-28":["Farewell, January blues","The final Thursday of January calls for a little celebration. Take some time for yourself, enjoy the village and see out the month in style."]
   };
-  const editorial=editionEditorial[issue.date];if(editorial){lead=editorial[0];if(editorial[1])leadParagraph=editorial[1]+" "+leadParagraph;}
-  article("front",opening?"A message from May Aura":"The village desk",lead,[el("p","january-byline",opening?"May Aura, Mayor":"The Elfington Times"),figure("./assets/elfington/arcade-room-wide.svg","The Elfington Arcade","The Arcade is open throughout the year."),para(leadParagraph),...(opening?[para("Choose five January resolutions at My Cottage. Every one completed today adds to your Arcade ticket boost until midnight UK time.")]:[])],true);
+  const rotationCopy=opening?"":leadParagraph;const editorial=editionEditorial[issue.date];if(editorial){lead=editorial[0];if(editorial[1])leadParagraph=editorial[1];}
+  const topicPhotos={
+   "2027-01-07":["./assets/elfington/january-tour/wellness-gym.jpg","The Wellness Centre gym","A little exercise at the village gym."],
+   "2027-01-14":["./assets/elfington/january-tour/wellness-kitchen.jpg","The Wellness Centre kitchen","Pick a recipe in the kitchen."],
+   "2027-01-18":["./assets/elfington/january-tour/wellness-reception.jpg","Wellness Centre reception","Three rooms and a warm welcome."],
+   "2027-01-28":["./assets/elfington/january-tour/wellness-sauna.jpg","The Wellness Centre sauna","A quiet moment in the sauna."]
+  },leadPhoto=topicPhotos[issue.date]||["./assets/elfington/arcade-room-wide.svg","The Elfington Arcade","Inside the Arcade."];
+  article("front",opening?"A message from May Aura":"The village desk",lead,[el("p","january-byline",opening?"May Aura, Mayor":"The Elfington Times"),figure(leadPhoto[0],leadPhoto[1],leadPhoto[2]),para(leadParagraph),...(opening&&!compactPaper?[para("Choose five resolutions at My Cottage. Today’s completions boost Arcade tickets until midnight UK time.")]:[])],true);
   const startMs=Date.parse(arcade.period_start),endMs=Date.parse(arcade.period_end),startDate=dateText(arcade.period_start,true),lastDate=Number.isFinite(endMs)?dateText(new Date(endMs-86400000).toISOString(),true):"";const period=Number.isFinite(startMs)&&Number.isFinite(endMs)&&endMs>startMs&&startDate&&lastDate?(startDate===lastDate?startDate:startDate+" to "+lastDate):"this edition’s period";
   const gameCopy=completed===null?"Verified Arcade activity was unavailable for this edition.":completed===0?"No completed Arcade games were recorded for "+period+".":"The Arcade recorded "+plural(completed,"completed game")+(players!==null?" by "+plural(players,"player"):"")+" for "+period+".";
   const highlights=Array.isArray(arcade.featured_highlights)?arcade.featured_highlights.filter(x=>x&&typeof x.name==="string"&&number(x.score)!==null).slice(0,3):[];
-  const sportBlocks=[];if(opening&&label)sportBlocks.push(para(status==="confirmed"?label+" is the opening Game of the Week. It awards snowballs rather than tickets.":label+" is the scheduled opening Game of the Week. Check the Arcade for the confirmed snowball game."));sportBlocks.push(para(gameCopy));
+  const sportBlocks=[];if(rotationCopy)sportBlocks.push(para(rotationCopy));if(opening&&label)sportBlocks.push(para(status==="confirmed"?label+" is the opening Game of the Week. It awards snowballs rather than tickets.":label+" is the scheduled opening Game of the Week."));sportBlocks.push(para(gameCopy));
   if(highlights.length){sportBlocks.push(el("p","january-byline","Published game standings"));const list=el("ul","january-sports-list");for(const row of highlights){const item=el("li"),rank=number(row.rank),level=number(row.level),game=row.game_label||arcade.reported_featured?.label||"";item.append(el("strong","",(rank>0?"#"+rank+" ":"")+row.name),document.createTextNode(" — "+number(row.score)+" points"+(game?" in "+game:"")+(level>0?" · Level "+level:"")));list.append(item);}sportBlocks.push(list);}
   else sportBlocks.push(para("No published featured-game scores were available for this edition."));
   if(januaryData?.next_rotation&&issue.current===true){const d=typeof januaryData.next_rotation==="string"?januaryData.next_rotation:januaryData.next_rotation.date;if(dateText(d))sportBlocks.push(el("p","january-footnote","Next weekly rotation: "+dateText(d)+"."));}
-  article("sport","Arcade & leisure","From the Arcade floor",sportBlocks);
+  if(compactPaper&&sportBlocks.length>2){article("sport","Arcade & leisure","Game of the Week",[sportBlocks.shift()]);}else article("sport","Arcade & leisure","From the Arcade floor",sportBlocks.splice(0));
+
   let wellnessCopy=sessions===null?"No publishable Wellness Centre totals are available for this edition.":sessions===0?"No verified completed Wellness sessions were recorded for this edition.":"The Wellness Centre recorded "+plural(sessions,"completed session")+(number(wellness.participants)!==null?" by "+plural(number(wellness.participants),"visitor"):"")+".";
   const details=[];for(const [key,noun] of [["gym","Gym workouts"],["sauna","Sauna sessions"],["kitchen","completed recipes"],["hydration","water-glass activities"]]){const n=number(wellness[key]);if(n!==null&&n>0)details.push(n+" "+noun);}
   if(details.length)wellnessCopy+=" Recorded activities included "+details.join(", ")+".";
-  const villageBlocks=[figure("./assets/village-house/wellness-exterior.svg","The Wellness Centre","Gym, Kitchen, Sauna and the reception water cooler."),para(opening?"Willow welcomes you to the Wellness Centre. Stop by for a workout, collect ingredients for a recipe, unwind in the sauna, or top up at the reception water cooler.":wellnessCopy)];
+  const villageBlocks=[figure("./assets/elfington/january-tour/wellness-exterior.jpg","The approved Wellness Centre facade","The Wellness Centre, in the village."),para(opening?"Willow welcomes you! Try the gym, kitchen, sauna or reception water cooler.":wellnessCopy)];
   if(opening&&sessions!==null&&sessions>0)villageBlocks.push(para(wellnessCopy));
   else if(!opening&&wellness.suppressed===true)villageBlocks.push(el("p","january-footnote","Small activity totals are not published."));
-  if(opening)villageBlocks.push(para("The Hall of Fame in the Village is home to the official 2026 championship record. You can also find the Christmas Day special in the edition archive."));
+
   if(issue.current===true&&januaryData?.next_issue){const d=typeof januaryData.next_issue==="string"?januaryData.next_issue:januaryData.next_issue.date;if(dateText(d))villageBlocks.push(el("p","january-footnote","Next edition: "+dateText(d)+"."));}
-  article("village","Around the village",opening?"Welcome to Wellness":"A little time for Wellness",villageBlocks);
+  if(compactPaper){
+   article("village-brief","Village news",opening?"Welcome to Wellness":"Take a breather",[para(opening?"Willow welcomes you to the gym, kitchen, sauna and water cooler.":"The Wellness Centre is open for a workout, recipe or quiet moment.")]);
+   if(sportBlocks.length)article("scores","Arcade results","From the Arcade floor",sportBlocks);
+   article("village","Around the village","The Wellness Centre",villageBlocks);
+  }else article("village","Around the village",opening?"Welcome to Wellness":"A little time for Wellness",villageBlocks);
+  if(opening&&compactPaper)article("cottage","From the cottage desk","Five resolutions for a fresh start",[para("Choose five January resolutions at My Cottage. Every one completed today adds to your Arcade ticket boost until midnight UK time.")]);
   if(issue.date==="2027-01-04")article("cottage","From the cottage desk","Tinsel withdrawal?",[para("As the festive season winds down, now’s a lovely time to freshen up your cottage. Pack away your Christmas decorations at My Cottage, or keep a little festive sparkle if you prefer.")]);
-  // Use the paper like an editorial sheet, not a sparse dashboard: combine
-  // adjacent complete articles when their actual measured content fits.
-  for(let i=0;i<pages.length-1;){const a=pages[i],b=pages[i+1],body=a.querySelector(".newspaper-page-body"),other=b.querySelector(".newspaper-page-body"),blocks=[...other.children];stage.replaceChildren(a);body.append(...blocks);if(fits({p:a,body})){pages.splice(i+1,1);}else{other.append(...blocks);i++;}}
+  layOut();
   const matching=pages.findIndex(p=>p.dataset.section===oldSection);pageIndex=reset?0:matching>=0?matching:Math.min(pageIndex,pages.length-1);updatePage();
  }
  function buildPages(reset=false,forceMode=0,anchor=null){
