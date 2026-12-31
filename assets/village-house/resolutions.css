@@ -124,3 +124,37 @@
  #resolutionButton .res-scroll-ticket [data-home-mult]{top:21px;width:44px;font-size:14px}
  #resolutionButton.active-resolution-boost{height:91px}
 }
+/* The cottage pane is shorter than the enclosing iPhone viewport. Keep the
+   confirm action out of the scrolling region and size against the actual pane,
+   not browser viewport height. Only an exceptionally short panel scrolls its
+   catalogue; title, selection counter and confirm stay visible. */
+#resolutionPanel{container-type:size}
+#resolutionPanel .res-select-paper{display:flex;flex-direction:column;min-height:0;max-height:100%;overflow:hidden}
+.res-select-paper .res-head,.res-select-paper .res-counter,.res-select-paper .res-primary,.res-select-paper .res-error{flex:0 0 auto}
+.res-select-paper .res-head h2{width:calc(100% - 76px)!important;max-width:calc(100% - 76px)!important}
+.res-select-paper .res-grid{flex:0 1 auto;min-height:0;overflow-x:hidden;overflow-y:auto;align-content:start;padding-bottom:3px;scrollbar-width:thin;overscroll-behavior:contain}
+.res-select-paper .res-primary{margin:7px 0 2px!important;min-height:39px!important}
+@container (max-height:540px){
+ #resolutionPanel .res-select-paper{padding:8px 8px 9px!important}
+ .res-select-paper .res-head{min-height:34px;margin:0 0 3px}
+ .res-select-paper .res-head h2{font-size:18px!important}
+ .res-select-paper .res-counter{gap:2px;margin:0 0 5px!important}
+ .res-select-paper .res-choice{min-height:56px!important;padding:5px 3px!important;gap:2px}
+ .res-select-paper .res-choice strong{font-size:12px;line-height:1.1}
+ .res-select-paper .res-choice small{font-size:10px;line-height:1.12}
+ .res-select-paper .res-grid{gap:4px}
+ .res-select-paper .res-primary{min-height:36px!important;margin:5px 0 2px!important;padding:5px!important;font-size:14px}
+}
+@container (max-height:355px){
+ #resolutionPanel .res-select-paper{padding:6px 6px 7px!important}
+ .res-select-paper .res-head{min-height:32px;margin:0 0 1px}
+ .res-select-paper .res-head h2{font-size:16px!important}
+ .res-select-paper .res-counter{margin:0 0 3px!important}
+ .res-select-paper .res-choice{min-height:46px!important;padding:3px!important;gap:2px}
+ .res-select-paper .res-choice strong{font-size:10.5px;line-height:1.05}
+ .res-select-paper .res-choice small{font-size:9px;line-height:1.05}
+ .res-select-paper .res-choice-detail{display:none!important}
+ .res-select-paper .res-choice-compact{display:block}
+ .res-select-paper .res-grid{gap:3px}
+ .res-select-paper .res-primary{min-height:32px!important;padding:4px!important;font-size:13px}
+}
