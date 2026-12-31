@@ -1,0 +1,258 @@
+/* Physical naval strategy board: continuous ship artwork layered over real cells. */
+html,body{background:#0a2530!important;color:#e7f0e9!important}
+main{background:radial-gradient(ellipse at 50% 28%,#163d46,#0c2933 66%,#071f29);gap:5px!important}
+section{gap:0!important}
+.grid{gap:1px!important;border:3px solid #a58a59!important;border-radius:3px!important;background:#315c68!important;padding:4px!important;box-shadow:0 2px 0 #071e28,0 0 0 2px #405c60!important}
+.grid .label{background:#163441;color:#c6dfdc!important;font-size:11px!important;line-height:1}
+.grid .cell{background:#164b60!important;border:0!important;border-radius:0!important;box-shadow:none!important;min-height:0!important;z-index:1}
+.grid .cell:nth-child(odd){background:#194f63!important}
+.grid .cell.ship{background:#205865!important}
+.grid .cell.hit{background:#8f443f!important}
+.grid .cell.miss{background:#112e42!important}
+.grid .cell.sunk{background:#58383a!important}
+.grid .mark{font-size:clamp(13px,4.5vw,23px);z-index:4;font-weight:900;line-height:1;pointer-events:none}
+.grid .hit .mark{color:#ffe9b5;text-shadow:0 1px 2px #4c160e}
+.grid .miss .mark{color:#b5e0ec;text-shadow:none;font-size:clamp(15px,5vw,25px)}
+.ship-art{z-index:3;pointer-events:none;display:block;min-width:0;min-height:0;align-self:stretch;justify-self:stretch;margin:4px 1px;filter:drop-shadow(0 1px 1px #061b28)}
+.ship-art svg{display:block;width:100%;height:100%;overflow:visible}
+.ship-art.selected-art{filter:drop-shadow(0 0 2px #ffd885)}
+.ship-art.sunk-art{filter:brightness(.5);opacity:.7}
+.grid .hit:has(.mark){z-index:4;background:transparent!important}
+#enemy .hit:has(.mark){background:#8f443f!important}
+#own .hit .mark{background:#9a423db8}
+#enemy:after{display:none!important}
+article h2{font-size:16px!important;color:#efe0b4!important;letter-spacing:.02em}
+article p{font-size:12px!important;color:#d1e4df!important}
+#status{color:#d4e5de!important;background:#12323e!important;border:1px solid #3d646a!important;box-shadow:none!important;font-weight:700!important;min-height:28px!important}
+#dock{gap:4px!important;padding:3px;background:#142f37;border:1px solid #668385;border-radius:4px}
+#dock button{background:#1e414b!important;border:1px solid #4c7278!important;border-radius:3px!important;box-shadow:none!important;min-height:0}
+#dock button.active{background:#305a61!important;outline:2px solid #e3bf79!important;outline-offset:-2px}
+#dock button.placed{opacity:1!important}
+#dock button svg{max-height:46px}
+#dock button span{color:#e5ece4!important;font-size:10px!important;line-height:1.1}
+.top-controls button,.placement-controls button{border:1px solid #63868a!important;border-radius:4px!important;background:#284f5b!important;color:#f4eed9!important;box-shadow:0 2px #09242f!important}
+.placement-controls #start{background:#d9b96d!important;color:#102d36!important;border-color:#e9ce88!important}
+.ghost{border:0!important;background:none!important;box-shadow:none!important;filter:drop-shadow(0 1px 2px #031c28)}
+.ghost svg{display:block;width:100%;height:100%}
+.preview{outline-color:#a7e8a7!important;outline-width:3px!important}
+.preview.bad{outline-color:#ff9184!important}
+@media(max-height:650px){#dock button svg{max-height:32px}#dock button span{font-size:9px!important}#status{font-size:12px!important}.grid .label{font-size:9px!important}}
+main.battle #records{display:block!important;color:#d2dfd9!important;font-size:12px!important;text-align:center;padding:5px 0 4px;min-height:24px!important}
+
+/* Living nautical playing surface: waves animate under fixed logical squares. */
+main{background:radial-gradient(ellipse at 50% 18%,#23596c,#102e40 63%,#071b2b)!important}
+.grid{isolation:isolate;position:relative;background:#195875!important;border:3px solid #c6ab72!important;box-shadow:0 3px 0 #061d2d,0 0 0 2px #426d74,inset 0 0 15px #081c32!important}
+.grid::before{content:"";position:absolute;inset:-8px;z-index:0;pointer-events:none;background:#1a6c86 url("water-flow.svg") repeat;background-size:150px 100px;animation:fleet-water-flow 10s linear infinite}
+@keyframes fleet-water-flow{from{background-position:0 0}to{background-position:150px 100px}}
+.grid .label{z-index:2;background:#18394b!important;color:#f0e9cd!important;box-shadow:inset 0 0 0 .5px #8bb9b5bb}
+.grid .cell,.grid .cell:nth-child(odd),.grid .cell.ship{background:#08395424!important;border:1px solid #93d2d044!important;box-shadow:none!important}
+.grid .cell::before{content:"";position:absolute;inset:0;pointer-events:none;border-top:1px solid #b6e9e166;border-left:1px solid #b6e9e144;animation:fleet-grid-breathe 2.8s ease-in-out infinite;opacity:.7}
+@keyframes fleet-grid-breathe{0%,100%{transform:translateY(-.6px)}50%{transform:translateY(.9px)}}
+.grid .cell.hit,.grid .cell.hit:has(.mark),#enemy .hit:has(.mark){background:#ac453b75!important;border-color:#ebaf7570!important}
+.grid .cell.miss{background:#153d5877!important;border-color:#90d7e355!important}
+.grid .cell.sunk{background:#633c4e80!important}
+.grid .mark{display:grid;place-items:center;position:relative;min-width:15px;min-height:15px;text-shadow:0 1px 2px #0b263b;z-index:4}
+.grid .hit .mark{color:#ffe9b5!important;text-shadow:0 2px #8f3d32,0 0 5px #efba74}
+.grid .miss .mark{color:#d5fdff!important;text-shadow:0 1px #216783}
+#own .hit .mark{background:#9a423d99}
+.ship-art{margin:2px 1px;filter:drop-shadow(0 2px 1px #0a263e9a);z-index:3}
+.ship-art svg{animation:fleet-vessel-bob 3.3s ease-in-out infinite;transform-origin:center}
+.ship-art:nth-of-type(2n) svg{animation-delay:-1.2s}
+.ship-art:nth-of-type(3n) svg{animation-delay:-2s}
+@keyframes fleet-vessel-bob{0%,100%{transform:translateY(-.5px)}50%{transform:translateY(.7px)}}
+.vessel-wake{animation:fleet-wake-breathe 2.6s ease-in-out infinite}
+@keyframes fleet-wake-breathe{0%,100%{opacity:.36}50%{opacity:.66}}
+.ship-art.selected-art{filter:drop-shadow(0 0 2px #ffd885)}
+#dock{background:linear-gradient(#214b5d,#102e40)!important;border-color:#86a4a0!important}
+#dock button{background:radial-gradient(ellipse at 50% 25%,#3b7280,#173c50)!important;border-color:#6a9c9f!important}
+#dock button.active{background:radial-gradient(ellipse,#4b8892,#22556b)!important}
+#dock button svg{filter:drop-shadow(0 1px 2px #0a263e)}
+#status{background:linear-gradient(#22495a,#17394a)!important;border-color:#7a9ea0!important}
+#enemy .cell:not(.hit):not(.miss):not(:disabled):hover{background:#ecdb9950!important}
+@media(prefers-reduced-motion:reduce){.grid::before,.grid .cell::before,.ship-art svg,.vessel-wake{animation:none!important}}
+/* Nautical instruments: status, fleet integrity and shot counter, no repeated instructions. */
+#status{display:flex!important;align-items:center;justify-content:center;gap:8px;font:700 13px/1.1 system-ui!important;min-height:30px!important;letter-spacing:.03em;box-shadow:inset 0 1px #dcead155,0 2px #0b2736!important}
+#status::before{content:"";display:block;width:12px;height:12px;flex:none;border:1.5px solid #d9ce94;border-radius:50%;box-shadow:inset 0 0 0 3px #163c4d;background:#a7c9c5}
+#status[data-tone=hit]{background:linear-gradient(#914c3e,#5e3031)!important;color:#ffe9b5!important;border-color:#dcaf80!important}
+#status[data-tone=hit]::before{content:"×";border:0;box-shadow:none;background:none;font:bold 20px/12px system-ui;color:#ffdc8e}
+#status[data-tone=miss]::before{content:"•";border:0;box-shadow:none;background:none;font:bold 23px/12px system-ui;color:#a8e9ef}
+#status[data-tone=ready]::before{content:"✓";border:0;box-shadow:none;background:none;font:bold 16px/12px system-ui;color:#d3edb3}
+#status[data-tone=warning]{border-color:#da9f80!important;color:#ffe2bf!important}
+#ownCount,#enemyCount{display:flex;justify-content:center;align-items:center;gap:8px;margin:5px 0 0!important;font:600 11px system-ui!important}
+.fleet-pipset{display:inline-flex;align-items:center;gap:3px}
+.fleet-pipset i{display:block;width:13px;height:6px;background:#3e5a67;border:1px solid #829c9a;clip-path:polygon(0 50%,20% 0,100% 0,100% 100%,20% 100%)}
+.fleet-pipset i.intact{background:#f0d19a;border-color:#ffe4b1}
+main.battle #records{display:flex!important;justify-content:center;gap:8px;min-height:38px!important;padding:2px!important}
+.battle-stat{display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:4px 12px;background:linear-gradient(#214d60,#123342);border:1px solid #8eaeb0;border-radius:5px;color:#f3e4bf}
+.battle-stat b{font:700 18px Georgia,serif;line-height:1}.battle-stat small{font:600 11px system-ui;color:#c9dfe0}
+.battle-stat.hits{border-color:#bfa777}.battle-stat.hits b{color:#ffdf97}
+
+/* Keep essential status and sound in one instrument strip, freeing board space. */
+main .controls.top-controls{display:grid!important;grid-template-columns:minmax(0,1.3fr) minmax(0,1.2fr) minmax(0,.8fr)!important;gap:5px!important;align-items:stretch;margin:0 auto!important}
+main.setup .controls.top-controls{grid-template-columns:minmax(0,1.8fr) minmax(0,1fr)!important}
+main .controls.top-controls #status{align-self:stretch;min-height:42px!important;margin:0!important;padding:3px 4px!important;text-align:center;line-height:1.15!important;gap:4px}
+main .controls.top-controls #retry:not([hidden]){grid-column:1/-1}
+main .controls.top-controls #view{font-size:12px!important;padding:4px!important}
+main .controls.top-controls #sound{font-size:12px!important;padding:4px!important}
+@media(max-height:650px),(max-width:350px){
+ main .controls.top-controls #status{font-size:11px!important;min-height:36px!important}
+ main .controls.top-controls button{min-height:36px!important;font-size:11px!important}
+ main #dock button{height:55px!important;min-height:55px!important}
+ main #dock button svg{max-height:29px!important}
+ main .placement-controls button{min-height:35px!important}
+ main .placement-controls #start{min-height:42px!important}
+}
+/* Maintain the logical grid without a harsh double-line frame on every square. */
+.grid .cell,.grid .cell:nth-child(odd),.grid .cell.ship{border-color:#a5e0df30!important}
+.grid .cell::before{border-top-color:#c3e9e15e;border-left-color:#c3e9e148}
+
+/* Continuous ocean canvas replaces scrolling tiled backgrounds; grid buttons never move. */
+.grid::before{display:none!important;animation:none!important}
+.fleet-ocean-surface{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;display:block}
+.grid .cell::before{display:none!important;animation:none!important}
+.grid .cell,.grid .cell:nth-child(odd),.grid .cell.ship{background:#0839540e!important;border:1px solid #c3e9e128!important}
+.grid .cell.hit,.grid .cell.hit:has(.mark),#enemy .hit:has(.mark){background:#a85b403e!important;border-color:#edb57580!important}
+.grid .cell.miss{background:#153d5830!important;border-color:#90d7e34f!important}
+.grid .cell.sunk{background:#663c4a55!important}
+.grid .mark{position:absolute;inset:0;display:grid;place-items:center;background:transparent!important;pointer-events:none}
+.grid .shot-state{display:block;width:100%;height:100%;overflow:visible;pointer-events:none;filter:drop-shadow(0 1px 1px #0b263b65)}
+.smoke-puffs{animation:fleet-smoke 2.6s ease-in-out infinite;transform-origin:50% 50%}
+.fire-core{animation:fleet-flame 1s ease-in-out infinite;transform-origin:50% 75%}
+.fresh-impact{transform-origin:50% 50%;animation:fleet-impact .78s ease-out forwards}
+.fresh-splash{transform-origin:50% 65%;animation:fleet-splash .72s ease-out forwards}
+.impact-ripple{animation:fleet-ripple 2.4s ease-in-out infinite;transform-origin:50% 55%}
+@keyframes fleet-smoke{0%,100%{transform:translate(-1px,0);opacity:.7}50%{transform:translate(1px,-2px);opacity:.52}}
+@keyframes fleet-flame{0%,100%{transform:scale(.88,1);opacity:.93}50%{transform:scale(1.06,.85);opacity:1}}
+@keyframes fleet-impact{0%{transform:scale(.45);opacity:1}30%{transform:scale(1.05);opacity:1}100%{transform:scale(1.35);opacity:0}}
+@keyframes fleet-splash{0%{transform:scale(.5);opacity:1}35%{transform:scale(1.03);opacity:1}100%{transform:scale(1.3) translateY(-3px);opacity:0}}
+@keyframes fleet-ripple{0%,100%{opacity:.55;transform:scale(.95)}50%{opacity:.95;transform:scale(1.02)}}
+@media(prefers-reduced-motion:reduce){.shot-state *{animation:none!important}.fresh-impact,.fresh-splash{display:none}}
+/* Status uses the same visual language as physical impacts: no red X marker. */
+#status[data-tone=hit]::before{content:"";border:0;width:11px;height:14px;background:radial-gradient(ellipse at 50% 70%,#fff5bd 0 20%,#ffd06b 30%,#e68143 60%,#bc5343 90%);clip-path:polygon(49% 0,62% 30%,80% 23%,100% 65%,82% 93%,50% 100%,15% 89%,0 61%,25% 37%,29% 63%);font-size:0;box-shadow:none}
+#status[data-tone=miss]::before{content:"";width:12px;height:8px;border:1.4px solid #b9f6f8;border-radius:50%;background:radial-gradient(circle,#ecffff 0 21%,transparent 28%);box-shadow:none;font-size:0}
+/* Carry the effect clock across authoritative redraws instead of cancelling it. */
+.fresh-impact{animation:fleet-impact 1.05s ease-out forwards;animation-delay:var(--impact-delay,0ms)}
+.fresh-splash{animation:fleet-splash 1.05s ease-out forwards;animation-delay:var(--impact-delay,0ms)}
+@keyframes fleet-impact{0%{transform:scale(.65);opacity:1}24%{transform:scale(1.28);opacity:1}56%{transform:scale(1.42);opacity:.85}100%{transform:scale(1.65);opacity:0}}
+@keyframes fleet-splash{0%{transform:scale(.65);opacity:1}30%{transform:scale(1.2);opacity:1}58%{transform:scale(1.38) translateY(-1px);opacity:.85}100%{transform:scale(1.55) translateY(-4px);opacity:0}}
+@media(prefers-reduced-motion:reduce){.fresh-impact,.fresh-splash{animation:none!important;display:none!important}}
+/* Keep hit evidence organic: no round plate or metal rim behind the flame. */
+.grid .cell.hit,.grid .cell.hit:has(.mark),#enemy .hit:has(.mark){background:#b4533824!important;border-color:#efb28580!important}
+.grid .shot-state.hit-state{filter:drop-shadow(0 .8px .6px #18243288)}
+.wreckage{animation:fleet-wreck-drift 3.4s ease-in-out infinite;transform-origin:50% 50%}
+@keyframes fleet-wreck-drift{0%,100%{transform:translateY(-.27px) rotate(-1deg)}50%{transform:translateY(.5px) rotate(1deg)}}
+@media(prefers-reduced-motion:reduce){.wreckage{animation:none!important}}
+/* Cannonball enters before the impact; fresh miss reveals a white-flag buoy. */
+.fresh-cannon{animation:fleet-cannon-flight .32s linear both;animation-delay:var(--impact-delay,0ms)}
+@keyframes fleet-cannon-flight{0%{transform:translate(-13px,-18px) scale(.72);opacity:1}85%{transform:translate(0,0) scale(1);opacity:1}100%{transform:translate(0,0) scale(.85);opacity:0}}
+.fresh-impact,.fresh-splash{animation-delay:calc(var(--impact-delay,0ms) + .29s);animation-fill-mode:both}
+@keyframes fleet-impact{0%{transform:scale(.25);opacity:0}15%{transform:scale(1.25);opacity:1}55%{transform:scale(1.42);opacity:.85}100%{transform:scale(1.65);opacity:0}}
+@keyframes fleet-splash{0%{transform:scale(.2);opacity:0}15%{transform:scale(1.05);opacity:1}58%{transform:scale(1.38) translateY(-1px);opacity:.85}100%{transform:scale(1.55) translateY(-4px);opacity:0}}
+.fresh-buoy{animation:fleet-buoy-rise .45s ease-out both;animation-delay:calc(var(--impact-delay,0ms) + .85s)}
+.fresh-flag{animation:fleet-flag-unfurl .38s ease-out both;animation-delay:calc(var(--impact-delay,0ms) + 1.23s);transform-origin:16px 12px}
+.buoy-bob{animation:fleet-buoy-bob 2.9s ease-in-out infinite;transform-origin:16px 24px}
+.hit-state:has(.fresh-cannon) .wreckage{animation:fleet-wreck-arrive .65s ease-out both;animation-delay:calc(var(--impact-delay,0ms) + .42s)}
+@keyframes fleet-wreck-arrive{0%{opacity:0;transform:scale(.35)}100%{opacity:1;transform:scale(1)}}
+@keyframes fleet-buoy-rise{0%{transform:translateY(8px);opacity:0}100%{transform:translateY(0);opacity:1}}
+@keyframes fleet-flag-unfurl{0%{transform:scaleX(.02);opacity:.5}100%{transform:scaleX(1);opacity:1}}
+@keyframes fleet-buoy-bob{0%,100%{transform:translateY(-.55px) rotate(-2deg)}50%{transform:translateY(.65px) rotate(2deg)}}
+@media(prefers-reduced-motion:reduce){.fresh-cannon{display:none!important}.fresh-buoy,.fresh-flag,.buoy-bob,.hit-state:has(.fresh-cannon) .wreckage{animation:none!important}}
+#status[data-tone=hit]::before{height:14px;width:13px;background:linear-gradient(130deg,#e1bd85 0 21%,#80512c 22% 37%,#d7a567 38% 58%,#a16c40 59% 76%,#e1b477 77%);clip-path:polygon(1% 68%,20% 17%,38% 32%,58% 2%,73% 27%,98% 12%,85% 72%,65% 57%,37% 98%,20% 70%)}
+#status[data-tone=miss]::before{border:0;background:#fff6da;clip-path:polygon(10% 10%,94% 0,85% 60%,24% 66%,24% 100%,10% 100%);height:14px;width:12px}
+/* No per-cell outlines fighting the gently displaced ocean lattice. */
+.grid{border:2px solid #c6ab72!important;box-shadow:0 0 7px #c9b47740!important;gap:1px!important}
+.grid .cell,.grid .cell:nth-child(odd),.grid .cell.ship{background:transparent!important;border:1px solid transparent!important;box-shadow:none!important}
+.grid .cell.hit,.grid .cell.hit:has(.mark),#enemy .hit:has(.mark){background:#b4533824!important;border-color:transparent!important}
+.grid .cell.miss{background:#153d5818!important;border-color:transparent!important}
+.grid .cell.sunk{background:#663c4a30!important;border-color:transparent!important}
+.ship-art{filter:drop-shadow(0 1px .75px #091f2a8a)}
+.ship-art.selected-art{filter:drop-shadow(0 1px .75px #091f2a8a)}
+/* Nautical command deck: brass fittings over warm polished timber, no stock chips. */
+main{background:radial-gradient(ellipse at 50% 22%,#265f70,#132f3f 62%,#091f2a)!important}
+main .controls.top-controls{grid-template-columns:minmax(77px,1fr) minmax(0,1.65fr) 44px!important;gap:6px!important;align-items:center!important;padding:2px 0!important}
+main.setup .controls.top-controls{grid-template-columns:1fr 44px!important}
+main .controls.top-controls #view,main .controls.top-controls #sound{display:flex!important;align-items:center;justify-content:center;gap:4px;min-height:43px!important;border:1px solid #b29860!important;border-radius:11px!important;background:linear-gradient(160deg,#6f5133,#3b302b 45%,#4e3c2a)!important;box-shadow:inset 0 1px #e2c28980,inset 0 -2px #211d1a,0 2px 3px #041722!important;color:#f6e4bc!important;font:700 11px/1.1 Georgia,serif!important;padding:4px!important}
+main.setup .controls.top-controls #view{display:none!important}
+main .controls.top-controls #view svg,main .controls.top-controls #sound svg{width:26px;height:26px;flex:none}
+main .controls.top-controls #sound{width:44px;min-width:44px}
+main .controls.top-controls #status{position:relative;min-height:43px!important;gap:5px!important;background:linear-gradient(180deg,#735332,#3b2d26 53%,#4e3c2c)!important;border:1px solid #d0ad69!important;border-radius:7px!important;box-shadow:inset 0 1px #ffdc9780,inset 0 -2px #29231f,0 2px 3px #041722!important;color:#ffe7bd!important;font:700 14px/1.05 Georgia,serif!important}
+#status::before{display:none!important}
+#status .command-icon{display:flex;align-items:center;width:34px;min-width:34px}
+#status .command-icon svg{width:100%;height:30px;filter:drop-shadow(0 1px 1px #181512)}
+#status .command-text{min-width:0}
+main .controls.top-controls #status[data-tone=hit]{background:linear-gradient(#86553a,#513128)!important}
+main .controls.top-controls #status[data-tone=miss]{background:linear-gradient(#536b66,#314a47)!important}
+#ownCount,#enemyCount{display:flex!important;flex-direction:column;align-items:center;gap:0!important;width:100%;margin:4px 0 0!important;height:46px;justify-content:center}
+.fleet-pipset{display:flex!important;align-items:center;justify-content:center;gap:3px;width:min(100%,288px);height:28px}
+.fleet-pipset .fleet-token{display:flex;align-items:center;justify-content:center;flex:1;height:27px;width:auto;background:none!important;border:0!important;clip-path:none!important;position:relative}
+.fleet-pipset .fleet-token svg{display:block;width:100%;height:100%;overflow:visible}
+.fleet-pipset .fleet-token.lost{filter:grayscale(1) brightness(.57);opacity:.72}
+.fleet-pipset .fleet-token.lost::after{content:"";position:absolute;left:12%;right:12%;top:50%;height:1.5px;background:#a89a7d;transform:rotate(-19deg)}
+.fleet-label{font:700 11px/1.1 Georgia,serif;color:#f1d7a2;letter-spacing:.02em}
+main.battle #records{display:flex!important;align-items:center;justify-content:center;gap:10px!important;min-height:38px!important;padding:2px 18px!important;background:linear-gradient(180deg,#6b4b2e,#3b2a25 54%,#4d3929)!important;border:1px solid #b79b60;border-radius:9px;box-shadow:inset 0 1px #e7c37f77,inset 0 -2px #201917,0 2px 4px #061c28;width:max-content;max-width:100%;margin:2px auto!important}
+.battle-stat{display:flex;align-items:center;gap:4px;min-height:30px;padding:0 2px;background:none!important;border:0!important;color:#f7e4b2}
+.battle-stat svg{width:24px;height:24px;flex:none}.battle-stat b{font:700 20px Georgia,serif;color:#ffe2a1}.battle-stat small{font:700 11px Georgia,serif;color:#e6c795}
+.ledger-divider{width:1px;height:23px;background:#b0956066}
+#dock{background:linear-gradient(180deg,#674a30,#393029)!important;border-color:#ad915b!important;border-radius:6px!important}
+#dock button{background:radial-gradient(ellipse at 50% 20%,#584a35,#302b26)!important;border-color:#917c55!important;color:#f7e4c1!important;border-radius:5px!important}
+#dock button.active{background:radial-gradient(ellipse,#81643d,#4f3b2d)!important;outline-color:#e3b968!important}
+#dock button span{font:700 10px Georgia,serif!important;color:#f8e4be!important}
+.placement-controls button{background:linear-gradient(#7b5936,#453228)!important;border:1px solid #bfa36a!important;border-radius:7px!important;box-shadow:inset 0 1px #edcc9280,0 2px 3px #061b26!important;font:700 13px Georgia,serif!important;color:#fbe5b6!important}
+.placement-controls #start{background:linear-gradient(#e8c987,#af8149)!important;color:#2d2119!important;border-color:#ffe5aa!important}
+article h2{font:700 17px Georgia,serif!important;text-shadow:0 1px 2px #061b25!important}
+@media(max-height:650px),(max-width:350px){
+ main .controls.top-controls{grid-template-columns:minmax(72px,1fr) minmax(0,1.6fr) 38px!important;gap:4px!important}
+ main.setup .controls.top-controls{grid-template-columns:1fr 38px!important}
+ main .controls.top-controls #view,main .controls.top-controls #sound,main .controls.top-controls #status{min-height:36px!important}
+ main .controls.top-controls #sound{width:38px;min-width:38px}
+ main .controls.top-controls #view svg,main .controls.top-controls #sound svg{width:23px;height:23px}
+ main .controls.top-controls #status{font-size:12px!important}
+ #status .command-icon{width:27px;min-width:27px}#status .command-icon svg{height:24px}
+ #ownCount,#enemyCount{height:40px}
+ .fleet-pipset{height:24px}.fleet-pipset .fleet-token{height:22px}
+ .fleet-label{font-size:10px}
+ main.battle #records{min-height:34px!important;padding:0 13px!important}
+ .battle-stat svg{width:20px;height:20px}.battle-stat b{font-size:18px}
+ #dock button span{font-size:9px!important}
+}
+/* Match the placement controls to the command deck and improve actual roster art. */
+main .placement-controls #random,main .placement-controls #rotate{background:linear-gradient(#7b5936,#453228)!important;border:1px solid #bfa36a!important;border-radius:7px!important;box-shadow:inset 0 1px #edcc9280,0 2px 3px #061b26!important;font:700 13px Georgia,serif!important;color:#fbe5b6!important}
+main .placement-controls #start{background:linear-gradient(#e8c987,#af8149)!important;color:#2d2119!important;border-color:#ffe5aa!important;font:700 16px Georgia,serif!important}
+.fleet-pipset .fleet-token{padding:0 2px}.fleet-pipset .fleet-token svg{max-height:25px}
+@media(min-height:651px){
+ #ownCount,#enemyCount{height:69px;margin-top:7px!important;padding:7px 10px;width:min(100%,330px);background:linear-gradient(180deg,#49362680,#2d282580);border-top:1px solid #bca26c78;border-bottom:1px solid #bca26c78;border-radius:6px}
+ .fleet-pipset{height:36px;width:100%;gap:4px}
+ .fleet-pipset .fleet-token{height:34px}.fleet-pipset .fleet-token svg{max-height:31px}
+ .fleet-label{font-size:14px}
+}
+/* Inline animation frames use the authority clock and replace independent CSS timelines. */
+.mark[data-shot-time] .fresh-cannon,.mark[data-shot-time] .fresh-impact,.mark[data-shot-time] .fresh-splash,.mark[data-shot-time] .fresh-buoy,.mark[data-shot-time] .fresh-flag,.mark[data-shot-time] .wreckage{animation:none!important;transition:none!important}
+.mark[data-shot-time] .fresh-cannon,.mark[data-shot-time] .fresh-impact,.mark[data-shot-time] .fresh-splash,.mark[data-shot-time] .wreckage{transform-origin:16px 16px}
+.mark[data-shot-time] .fresh-flag{transform-origin:16px 12px}
+.mark[data-shot-time] .blast-flash,.mark[data-shot-time] .blast-smoke,.mark[data-shot-time] .blast-splinters{animation:none!important;transition:none!important;transform-origin:16px 16px}
+/* Pieces move independently from the same ocean displacement; avoid whole-wreck bobbing. */
+.wreckage:has(.wreck-fragment){animation:none!important}
+
+/* Telegraph display: open typography and iconography, not a pushbutton. */
+main .controls.top-controls #status{background:none!important;border:0!important;border-radius:0!important;box-shadow:none!important;padding:0!important;display:flex!important;justify-content:center;align-items:center;cursor:default;isolation:isolate;overflow:visible}
+main .controls.top-controls #status[data-tone]{background:none!important}
+#status .status-current{display:flex;align-items:center;justify-content:center;gap:5px;position:relative;min-width:0;white-space:normal;text-align:center}
+#status .status-current::after{content:"";position:absolute;left:10%;right:10%;bottom:-4px;height:1px;background:linear-gradient(90deg,transparent,#a78d525e,transparent)}
+#status .command-text{font:700 16px/1.12 Georgia,serif;letter-spacing:.025em;color:#f7e4bb;text-shadow:0 1px 2px #051924}
+#status[data-tone=hit] .command-text{color:#ffce91}
+#status[data-tone=miss] .command-text{color:#c9e8df}
+#status .command-icon{width:30px;min-width:30px}
+#status .sunk-alert[hidden]{display:none!important}
+#status.sunk-active .status-current{visibility:hidden}
+.sunk-alert{position:absolute;inset:0 -4px;display:flex;align-items:center;justify-content:center;gap:4px;pointer-events:none;background:radial-gradient(ellipse at center,#8f652a42,transparent 73%);animation:sunk-arrive .36s cubic-bezier(.2,.7,.3,1) both}
+.sunk-alert::after{content:"";position:absolute;left:10%;right:10%;bottom:0;height:1px;background:linear-gradient(90deg,transparent,#ecd19a,transparent);animation:sunk-line 1s ease-out both}
+.sunk-message{display:flex;flex-direction:column;align-items:center;gap:2px;white-space:nowrap;text-align:center;min-width:0}
+.sunk-message small{font:700 8px/1 Georgia,serif;letter-spacing:.10em;color:#d8ba80}
+.sunk-message strong{font:700 14px/1.05 Georgia,serif;color:#ffda9d;text-shadow:0 1px 3px #061924}
+.sunk-alert[data-side=own] .sunk-message strong{color:#ffa88e}
+.sunk-ship{width:42px;height:34px;flex:none;display:grid;place-items:center;filter:drop-shadow(0 1px 2px #081a23)}
+.sunk-ship svg{width:100%;height:100%;overflow:visible}
+@keyframes sunk-arrive{from{opacity:0;transform:translateY(-5px) scale(.93)}to{opacity:1;transform:none}}
+@keyframes sunk-line{from{transform:scaleX(.15);opacity:.1}to{transform:scaleX(1);opacity:1}}
+@media(max-height:650px),(max-width:350px){#status .command-text{font-size:13px}#status .command-icon{width:25px;min-width:25px}#status .sunk-ship{width:32px;height:28px}.sunk-message small{font-size:7px}.sunk-message strong{font-size:12px}}
+@media(prefers-reduced-motion:reduce){.sunk-alert,.sunk-alert::after{animation:none!important}}

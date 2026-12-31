@@ -1516,3 +1516,62 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
 /* Snowy Crossing: match the established arcade cabinet typography in every state. */
 #arcadeGameDialog[data-ea-game=snowy-crossing] :is(.arcade-game-head,.arcade-game-head *,.arcade-result-card,.arcade-result-card *,#arcadeControlsGuide,#arcadeControlsGuide *){font-family:"Elfington Pixel",ui-monospace,monospace!important;font-weight:400!important}
 @media(max-width:500px){#arcadeGameDialog[data-ea-game=snowy-crossing] .arcade-game-head>div:first-child strong{font-size:clamp(10px,2.9vw,13px)!important;line-height:1.35!important;white-space:normal!important;overflow:visible!important;text-overflow:clip!important;letter-spacing:0!important}}
+
+/* Fleet Battle is a physical naval table game, not a CRT cabinet. */
+#arcadeHub:is([data-screen=detail]:has(.fleet-table-guide),[data-screen=board]:has(.fleet-overall-board)){background:radial-gradient(ellipse at 50% 45%,#916a44,#4f3525)!important;color:#f3e5c7!important;padding:8px!important}
+#arcadeHub .fleet-table-subheader{height:46px;display:grid!important;grid-template-columns:45px 1fr 45px!important;align-items:center;gap:4px;color:#fff1d0;font:600 15px Georgia,serif;text-align:center}
+#arcadeHub .fleet-table-subheader button{font:600 24px system-ui!important;background:#5b3c26;color:#f9e8c2;border:1px solid #c4a16a;border-radius:6px;min-height:37px}
+#arcadeHub[data-screen=detail] .fleet-table-guide.arcade-start-v3{display:grid!important;grid-template-rows:auto minmax(0,1fr) auto auto auto;gap:8px!important;min-height:0!important;height:calc(100% - 48px)!important;max-height:none!important;border:3px solid #b99561!important;border-radius:8px!important;background:radial-gradient(ellipse at 50% 35%,#24505b,#102f3d 72%)!important;box-shadow:0 0 0 2px #513621,0 5px 16px #25170c88,inset 0 0 0 3px #92683f,inset 0 0 30px #0b222a!important;padding:14px!important;color:#fff4dc!important;font-family:Georgia,serif!important;overflow:hidden!important}
+#arcadeHub .fleet-guide-title{text-align:center;border-bottom:1px solid #c2a26a;padding-bottom:8px}
+#arcadeHub .fleet-guide-title h2{font:700 clamp(24px,6vw,33px)/1.15 Georgia,serif;margin:5px 0;color:#fff0c8;text-shadow:0 2px #132e39}
+#arcadeHub .fleet-guide-body{display:grid;align-content:center;gap:9px;min-height:0;text-align:center}
+#arcadeHub .fleet-guide-step{display:grid;grid-template-columns:86px minmax(0,1fr);align-items:center;gap:8px;padding:6px;background:#14343f80;border:1px solid #75969860;border-radius:5px}
+#arcadeHub .fleet-guide-step img{width:86px;height:75px;object-fit:contain;filter:drop-shadow(0 3px 3px #061b27aa)}
+#arcadeHub .fleet-guide-step h3{font:700 18px/1.15 Georgia,serif;color:#ffeab6;margin:0 0 4px}
+#arcadeHub .fleet-guide-step p{font:400 13px/1.3 system-ui;color:#f7e9cd;margin:0;letter-spacing:0}
+#arcadeHub[data-screen=detail] .fleet-table-guide.arcade-start-v3 .arcade-start-scores{font-family:system-ui!important;min-height:104px!important;padding:7px 9px!important;background:#112e3b;border:1px solid #79989a;border-radius:6px;box-shadow:inset 0 2px 6px #071c2855;text-shadow:none!important}
+#arcadeHub[data-screen=detail] .fleet-table-guide.arcade-start-v3 .arcade-start-scores *,#arcadeHub[data-screen=detail] .fleet-table-guide.arcade-start-v3 .arcade-start-rewards *{font-family:system-ui!important;text-transform:none!important;letter-spacing:0!important}
+#arcadeHub[data-screen=detail] .fleet-table-guide.arcade-start-v3 .arcade-start-rewards{border:0!important;min-height:46px!important;margin:0!important;padding:0!important;gap:5px!important;color:#fff0c8;font-family:system-ui!important}
+#arcadeHub[data-screen=detail] .fleet-table-guide.arcade-start-v3 .arcade-start-rewards strong{font:600 16px system-ui!important;color:#ffeac0!important}
+#arcadeHub[data-screen=detail] .fleet-table-guide.arcade-start-v3 .arcade-start-actions{margin:0!important;padding:0!important}
+#arcadeHub[data-screen=detail] .fleet-table-guide.arcade-start-v3 .arcade-action.gold{min-height:47px!important;background:linear-gradient(#f9e6b9,#c8a56b)!important;border:1px solid #fff6d0!important;border-radius:6px!important;color:#39291d!important;font:700 18px Georgia,serif!important;text-transform:none!important;text-shadow:none!important;box-shadow:0 3px 0 #886037!important}
+#arcadeHub[data-screen=detail] .fleet-table-guide.arcade-start-v3:before,#arcadeHub[data-screen=detail] .fleet-table-guide.arcade-start-v3:after,#arcadeHub[data-screen=detail] .fleet-table-guide.arcade-start-v3 .arcade-action:before{display:none!important}
+#arcadeHub[data-screen=detail] .fleet-table-guide.arcade-start-v3 :is(.arcade-start-score-title button,.arcade-start-personal,.arcade-start-rewards,.arcade-start-rewards .arcade-bonus,.arcade-start-rewards strong,.arcade-start-actions .arcade-action){font-family:system-ui!important;letter-spacing:0!important;text-rendering:auto!important}
+#arcadeHub .fleet-overall-board{padding:14px;display:flex;min-height:0;height:calc(100% - 48px);box-sizing:border-box;flex-direction:column;gap:10px;border:3px double #c1a16a;border-radius:8px;background:radial-gradient(ellipse,#24505b,#102f3d 72%);color:#fff0c8;box-shadow:0 5px 12px #2c1a1166}
+#arcadeHub .fleet-overall-board h2{font:700 28px Georgia,serif;text-align:center;text-shadow:none;margin:4px 0 8px;color:#fff0c8}
+#arcadeHub .fleet-board-best{display:flex;justify-content:space-between;align-items:center;background:#f0dfba;color:#453225;border:1px solid #a98554;border-radius:5px;padding:10px 12px;font:600 15px system-ui}
+#arcadeHub .fleet-board-best strong{font:700 21px Georgia,serif}
+#arcadeHub :is(.fleet-board-columns,.fleet-board-row){display:grid;grid-template-columns:38px minmax(0,1fr) 55px;gap:7px;align-items:center;text-align:center;min-width:0;padding:8px 5px;color:#f3e5c7;font:400 14px system-ui}
+#arcadeHub .fleet-board-columns{font-weight:650;color:#f0d7a2;border-bottom:1px solid #93a6a8;font-size:12px}
+#arcadeHub .fleet-board-row{border-bottom:1px solid #95a68155;font-variant-numeric:tabular-nums;min-height:38px}
+#arcadeHub .fleet-board-row.mine{background:#eddeb02a;border-radius:4px}
+#arcadeHub :is(.fleet-board-row,.fleet-board-columns) span:nth-child(2){text-align:left;overflow-wrap:anywhere}
+#arcadeHub .fleet-board-rows{overflow:auto;min-height:50px;flex:1}
+#arcadeHub .fleet-board-rows>p{text-align:center;line-height:1.5}
+#arcadeHub .fleet-board-pager{display:flex;justify-content:space-between;align-items:center}
+#arcadeHub .fleet-board-pager button{width:46px;min-height:39px;border:1px solid #bd9e68;background:#f5e4b7;color:#432f20;border-radius:5px;font:700 22px Georgia,serif}
+#arcadeHub .fleet-board-pager button:disabled{opacity:.4}
+#arcadeGameDialog[data-ea-game="fleet-battle"] :is(.arcade-game-head,.arcade-game-head *,#arcadeGameResult .arcade-result-card,#arcadeGameResult .arcade-result-card *){font-family:Georgia,"Times New Roman",serif!important;letter-spacing:0}
+#arcadeGameDialog[data-ea-game="fleet-battle"] #arcadeGameResult .arcade-result-card{background:#f3e4c4;border:2px solid #b99b65}
+#arcadeGameDialog[data-ea-game="fleet-battle"] #arcadeGameResult .arcade-result-card .arcade-result-score{font-weight:700!important}
+@media(max-height:650px),(max-width:350px){
+ #arcadeHub[data-screen=detail] .fleet-table-guide.arcade-start-v3{gap:5px!important;padding:9px!important}
+ #arcadeHub .fleet-guide-title{padding-bottom:5px}#arcadeHub .fleet-guide-title h2{font-size:25px;margin:3px 0}
+ #arcadeHub .fleet-guide-body{gap:5px}#arcadeHub .fleet-guide-step{grid-template-columns:58px minmax(0,1fr);gap:5px;padding:4px}
+ #arcadeHub .fleet-guide-step img{width:58px;height:54px}#arcadeHub .fleet-guide-step h3{font-size:15px;margin-bottom:2px}#arcadeHub .fleet-guide-step p{font-size:11.5px;line-height:1.24}
+ #arcadeHub[data-screen=detail] .fleet-table-guide.arcade-start-v3 .arcade-start-scores{min-height:93px!important;padding:5px 8px!important}
+ #arcadeHub[data-screen=detail] .fleet-table-guide.arcade-start-v3 .arcade-start-rewards{min-height:34px!important}
+ #arcadeHub[data-screen=detail] .fleet-table-guide.arcade-start-v3 .arcade-action.gold{min-height:44px!important}
+}
+
+/* Fleet guide: show the exact full-sized strike and buoy marks separately. */
+#arcadeHub .fleet-guide-step.fleet-guide-fire{grid-template-columns:1fr;gap:5px;padding:7px 9px}
+#arcadeHub .fleet-guide-examples{display:flex;align-items:center;justify-content:center;gap:24px}
+#arcadeHub .fleet-guide-examples>div{display:flex;align-items:center;gap:7px}
+#arcadeHub .fleet-guide-examples img{width:44px;height:44px;filter:none}
+#arcadeHub .fleet-guide-examples strong{font:700 14px Georgia,serif;color:#ffe7b5}
+@media(max-height:650px),(max-width:350px){
+ #arcadeHub .fleet-guide-step.fleet-guide-fire{gap:3px;padding:4px 7px}
+ #arcadeHub .fleet-guide-examples{gap:21px}#arcadeHub .fleet-guide-examples>div{gap:5px}
+ #arcadeHub .fleet-guide-examples img{width:32px;height:32px}#arcadeHub .fleet-guide-examples strong{font-size:12px}
+}
