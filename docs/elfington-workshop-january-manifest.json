@@ -1,0 +1,92 @@
+{
+  "source": "829482f44e6215a530bd6146f39d9fda4418f017",
+  "project": "qkxjvcsnqgpgpdwvdron",
+  "applied": [
+    {
+      "file": "20261231011000_elfington_resolutions_disabled.sql",
+      "name": "elfington_resolutions_disabled",
+      "sha256": "d4526570c28c672c189cfffa1db817de523cdc448f74fcc4307a324a1fa486d9",
+      "remote": "20261231183738"
+    },
+    {
+      "file": "20261231011010_elfington_wellness_receipts_disabled.sql",
+      "name": "elfington_wellness_receipts_disabled",
+      "sha256": "0f01a08ef1a3c1029efd8f31e4de2c818e72e0acf7a1c684ac5df26f27f05a5d",
+      "remote": "20261231183741"
+    },
+    {
+      "file": "20261231011020_elfington_kitchen_receipts_disabled.sql",
+      "name": "elfington_kitchen_receipts_disabled",
+      "sha256": "0db0663aa57daccca8dff7fbf173de14b942fd4b8e8fae76ea7180161b57559a",
+      "remote": "20261231183809"
+    },
+    {
+      "file": "20261231011030_elfington_resolution_social_evidence_disabled.sql",
+      "name": "elfington_resolution_social_evidence_disabled",
+      "sha256": "7c2c6a5ca36eb29bbea9b3c3445779e49cc28d5c13060e5641831174eb73cd78",
+      "remote": "20261231183811"
+    },
+    {
+      "file": "20261231011040_elfington_resolution_specific_exercise_disabled.sql",
+      "name": "elfington_resolution_specific_exercise_disabled",
+      "sha256": "78a7ac7db8c2cdd51788e68cdd911c9f176c04d24a09becf2ed58c091fc809fa",
+      "remote": "20261231183813"
+    },
+    {
+      "file": "20261231011050_elfington_hydration_resolution_disabled.sql",
+      "name": "elfington_hydration_resolution_disabled",
+      "sha256": "dd388b22fa64ee0359f8668e9f8edb742ac430017fee28108b93ff78f5e515cb",
+      "remote": "20261231183815"
+    },
+    {
+      "file": "20261231011060_elfington_resolution_window_policy_disabled.sql",
+      "name": "elfington_resolution_window_policy_disabled",
+      "sha256": "24d06485260d046013968d99a0345e8afa68d66ec72875e540841356a44bbb6f",
+      "remote": "20261231183817"
+    },
+    {
+      "file": "20261231011070_elfington_resolution_daily_policy_disabled.sql",
+      "name": "elfington_resolution_daily_policy_disabled",
+      "sha256": "a873ec76f8e0ecf0c6e5655e988da65204069fa2ae58ff44f12a1675cbbe3b2e",
+      "remote": "20261231183819"
+    },
+    {
+      "file": "20261231182100_elfington_arcade_final_catalog_labels.sql",
+      "name": "elfington_arcade_final_catalog_labels",
+      "sha256": "47a0aaaf5950500cb9205aab772b3149060f353000af8fb342169e94f9a87261",
+      "remote": "20261231183820"
+    }
+  ],
+  "edge": "unchanged",
+  "resolutionConfig": {
+    "enabled": true,
+    "tier_bps": [
+      10000,
+      20000,
+      30000,
+      40000,
+      50000,
+      100000
+    ],
+    "window_mode": "uk-midnight",
+    "ready_and_eligible": 12,
+    "running": true,
+    "streak_step_bps": 0
+  },
+  "arcade": {
+    "active": 28,
+    "eligibleWhenEnabled": 28,
+    "rankedEnabled": 3
+  },
+  "activation": {
+    "source": "c5a7e12cb1d0b036ecd5a8f448c177ef70255dd5",
+    "file": "20261231011080_elfington_january_approved_activation.sql",
+    "sha256": "b3f9c35e707c0a8c9facbbe98cd57d002ea36c9ad60edc382e4abf135e6eae1e",
+    "remote": "20261231184434"
+  },
+  "isolatedPreview": {
+    "file": "supabase/workshop-release/january-2027-isolated-preview.sql",
+    "sha256": "46cde677ad19c25f8dfcfd109775a29125eff400ed2aaa6a890538b2cb2743d6",
+    "started_at": "2026-12-31T18:44:37.807946+00:00"
+  }
+}
