@@ -1187,7 +1187,7 @@ const officialCutoff=Date.parse("2026-12-25T00:00:00Z"),finalEventCutoff=Date.pa
 let finalStandingsPreview=false,finalBoardRows=null,finalPreviewMedals=[],finalPreviewMedalsOwner=null;
 const isolatedFinalPreview=conf.isolated===true&&location.hostname==="elflympics-workshop-2026.pages.dev";
 function isFinal(){return !workshop&&Date.now()>=officialCutoff;}
-function finalEventsLocked(){return finalPreviewActive()||(!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff);}
+function finalEventsLocked(){return isolatedFinalPreview||(!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff);}
 function newOfficialClosed(){return finalEventsLocked()||isFinal();}
 // Only crown competitors using an overall standings response requested after
 // the grace period ended. A slower pre-cutoff request cannot replace final rows.
@@ -1197,9 +1197,10 @@ function acceptStandingsRows(rows,requestedAt){
  state.standings=rows||[];finalBoardRows=finalRead?state.standings:null;
 }
 function finalBoardReady(){return finalPreviewActive()||!finalEventsLocked()||finalBoardRows===state.standings;}
-// World identity changes at the start of the silent logo-to-banner landing,
-// 106.2 seconds after the 00:30 scoring seal. Workshop activates it only on landing.
-function elfingtonWorldActive(){return finalPreviewActive()||(!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff+106200);}
+// Live world identity follows the ceremony landing. The canonical isolated
+// Workshop now hosts the January release, independently of per-account synthetic
+// podium/replay flags. Resetting a replay must never hide the actual January world.
+function elfingtonWorldActive(){return isolatedFinalPreview||(!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff+106200);}
 // Post-ceremony presentation only; legacy Snowball wallet becomes Tickets
 // without converting or rewriting the server balance. Throwing uses separate
 // authoritative ammunition RPCs. Weekly earning is not offered before Arcade opens.
@@ -1615,7 +1616,7 @@ function renderClubhouseNews(host,day,g,available,label,before,after){
 }
 // Christmas Day's final edition must never publish provisional results from before the grace period.
 let finalNewspaperOwner=null,finalNewspaperMedals=null,finalNewspaperFlight=null,finalNewspaperRetryAt=0;
-function finalNewspaperActive(){return finalPreviewActive()&&isolatedFinalPreview&&finalPreviewMedalsOwner===state.session?.user?.id||!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff;}
+function finalNewspaperActive(){return isolatedFinalPreview||!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff;}
 function finalNewspaperRows(rows){
  return Array.isArray(rows)?rows.filter(r=>r?.player_id&&typeof r.display_name==="string"&&Number(r.events_finished)>0&&[1,2,3].includes(Number(r.position))).sort((a,b)=>Number(a.position)-Number(b.position)||a.display_name.localeCompare(b.display_name)||String(a.player_id).localeCompare(String(b.player_id))):null;
 }
