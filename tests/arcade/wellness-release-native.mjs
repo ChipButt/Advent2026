@@ -126,10 +126,10 @@ if(fullJan){
   await frame.locator('text=Thirst quenched!').waitFor({state:'visible',timeout:12000});
   assert.equal(await p.locator('.resolution-unlock-overlay[data-resolution-key=hydration-water]').count(),0);
   await p.screenshot({path:'/tmp/jan-native-'+w+'-hydration.png'});
-  await p.mouse.move(0,0);await p.mouse.up();
+  await p.mouse.move(0,0);await p.mouse.up();await p.waitForTimeout(500);
   const after=(await jan.one('select public.elf_resolutions_state()')).progress.find(x=>x.key==='hydration-water');assert.equal(after.completed_today,true);
   await p.screenshot({path:'/tmp/jan-native-'+w+'-hydration.png'});
-  await frame.locator('button:has-text("Back to Wellness Centre"):visible').last().click();
+  await frame.locator('.hydration-action:has-text("Back to Wellness Centre")').click();await frame.locator('.hydration-result').waitFor({state:'detached'});
   const water=p.locator('.resolution-unlock-overlay[data-resolution-key=hydration-water]');await water.waitFor({state:'visible',timeout:10000});await p.waitForTimeout(350);await p.screenshot({path:'/tmp/jan-native-'+w+'-water-celebration.png'});await p.locator('.resolution-unlock-overlay[data-resolution-key=hydration-water][data-destination=cottage-tab]').waitFor({state:'visible',timeout:10000});await water.waitFor({state:'detached'});console.log('HYDRATION NATIVE PASS',w);
   await p.locator('[data-nav=home]').click();await frame.locator('#resolutionButton').waitFor({state:'visible'});await frame.locator('#resolutionButton').click();await frame.locator('.res-row.completed[data-resolution=hydration-water]').waitFor();assert.equal(await frame.locator('[data-total]').textContent(),'×3');assert.equal(await frame.locator('[data-boost-label]').textContent(),'Ticket boost until midnight');await p.screenshot({path:'/tmp/jan-native-'+w+'-daily-boost.png'});
   // Fixture only: authenticated real visit/care RPCs, and a deterministic
