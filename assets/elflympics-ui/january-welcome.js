@@ -3,6 +3,7 @@
 (()=>{
 "use strict";
 const notice=Object.freeze({id:"elfington-january-welcome-2027",title:"Happy New Year!",body:"A fresh start in Elfington",localJanuaryWelcome:true});
+const freshNotice=Object.freeze({id:"elfington-newcomer-welcome",title:"Welcome to Elfington!",body:"Your new home",localJanuaryWelcome:true,fresh:true});
 const from="./assets/";
 const tour=from+"elfington/january-tour/";
 const pages=Object.freeze([
@@ -20,12 +21,20 @@ const pages=Object.freeze([
  {title:"Our Hall of Fame",image:from+"village-house/hall-cabinet-complete.svg",alt:"The actual Elflympics Hall of Fame cabinet with the 2026 champions, trophy cups and games memorabilia",copy:"Before you move on, do stop by our Hall of Fame in the village. It’s where we celebrate the Elflympics champions and remember our first games.",kind:"wellness"},
  {title:"Your January resolutions",image:from+"village-house/resolutions-scroll.svg",alt:"The exact January resolutions scroll in My Cottage",copy:"Before I go, I’ve got a little challenge for you. Scroll down in My Cottage, below your thank-yous, and choose five resolutions for January.",detail:"Every resolution you complete boosts the tickets you earn in the Arcade until midnight (UK time). I hope you’ll give it a go!",kind:"resolutions"}
 ]);
+function newcomerPages(){
+ const intro={title:"Welcome to Elfington!",image:"",alt:"",copy:"Hello! I’m May Aura, the Mayor of Elfington. Welcome to our little village. Make yourself at home, meet your neighbours, and explore at your own pace.",kind:"mayor"};
+ const home={title:"Make yourself at home",image:"",alt:"",copy:"My Cottage is your own little home. Choose decorations, care for a companion, and visit the village to meet other elves, shop and send gifts.",kind:"mayor"};
+ const profile={title:"Make your elf your own",image:"",alt:"",copy:"Tap Profile to customise your elf, view your Personal Awards and manage your account. You can sign in on another device to keep all your progress. Have fun exploring Elfington!",kind:"mayor"};
+ const seasonal=Date.now()<Date.parse("2027-02-01T00:00:00Z");
+ const places=pages.slice(1,12).map((page,i)=>i===0?{...page,title:"Explore the Arcade",copy:"You’ll find our Arcade in the village, or tap Arcade to go straight there. Come on, let’s have a look inside."}:page);
+ return [intro,home,...places,...(seasonal?[pages[12]]:[]),profile];
+}
 const seenMemory=new Set(),states=new WeakMap();
 const key=owner=>"elfington-january-welcome-2027:"+owner;
 const $=(dialog,selector)=>dialog.querySelector(selector);
 function seen(owner){try{return seenMemory.has(owner)||localStorage.getItem(key(owner))==="1"}catch{return seenMemory.has(owner)}}
 function acknowledge(owner){if(!owner)return;seenMemory.add(owner);try{localStorage.setItem(key(owner),"1")}catch{}}
-function isMessage(message){return message===notice}
+function isMessage(message){return message===notice||message===freshNotice}
 function reset(dialog){
  const state=states.get(dialog);if(!state)return;
  states.delete(dialog);dialog.classList.remove("january-organiser");
@@ -36,7 +45,7 @@ function reset(dialog){
 }
 function show(dialog,index,focus=false){
  const state=states.get(dialog);if(!state)return;
- const page=pages[index];state.index=index;
+ const pages=state.pages,page=pages[index];state.index=index;
  state.view.dataset.kind=page.kind;
  const heading=$(state.view,"h2"),art=$(state.view,".january-art"),copy=$(state.view,".january-copy"),detail=$(state.view,".january-detail");
  heading.textContent=page.title;
@@ -59,7 +68,7 @@ function open(dialog,message){
  status.before(view);
  const skip=document.createElement("button");skip.type="button";skip.className="january-skip text-button";skip.textContent="Skip introduction";
  $(dialog,"#competitorMessageButtons").after(skip);
- const state={index:0,view,skip,crest,kicker,crestSrc:crest.getAttribute("src"),crestAlt:crest.alt,kickerText:kicker.textContent,skipping:false};
+ const state={pages:message.fresh?newcomerPages():pages,index:0,view,skip,crest,kicker,crestSrc:crest.getAttribute("src"),crestAlt:crest.alt,kickerText:kicker.textContent,skipping:false};
  states.set(dialog,state);dialog.classList.add("january-organiser");
  crest.src=from+"elfington/wordmark.svg";crest.alt="Elfington";kicker.textContent="MAY AURA THE MAYOR";
  head.hidden=true;body.hidden=true;dialog.setAttribute("aria-labelledby","januaryWelcomeHeading");dialog.removeAttribute("aria-describedby");
@@ -68,9 +77,9 @@ function open(dialog,message){
  show(dialog,0);return true;
 }
 function advance(dialog){
- const state=states.get(dialog);if(!state||state.skipping||state.index===pages.length-1)return false;
+ const state=states.get(dialog);if(!state||state.skipping||state.index===state.pages.length-1)return false;
  if(!$(dialog,"#competitorMessageAck").disabled)show(dialog,state.index+1,true);
  return true;
 }
-window.ElfJanuaryWelcome=Object.freeze({message:()=>notice,isMessage,seen,acknowledge,open,advance,reset});
+window.ElfJanuaryWelcome=Object.freeze({message:()=>notice,freshMessage:()=>freshNotice,isMessage,seen,acknowledge,open,advance,reset});
 })();
