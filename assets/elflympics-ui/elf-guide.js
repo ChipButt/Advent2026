@@ -20,7 +20,9 @@ function context(){
  const avatar=$('elfAvatarDialog');if(avatar?.open)return {key:'avatar',doc:docOf(q('iframe',avatar))||document,host:avatar.matches(':modal')?avatar:document.body};
  if(event.open)return {key:'event',doc:document,host:event};
  const active=q('.bottom-nav [data-nav].active')?.dataset.nav||'home';
+ if(visible(q('#standingsView.elfington-hall-active')))return {key:'standings',doc:document,host:document.body};
  const village=$('villageView');
+ if(active==='wellness'&&village&&!village.hidden)return {key:'wellness',doc:docOf(q('iframe',village))||document,host:document.body};
  if(village&&!village.hidden){const d=docOf(q('iframe',village));if(d){if(visible(q('#overview',d)))return {key:d.documentElement.dataset.cottageOwner==='self'?'cottage':'visitor',doc:d,host:document.body};if(visible(q('#focusView[data-zone="snow"]',d)))return {key:'snow',doc:d,host:document.body};const nested=docOf(q('#villageContent iframe',d));const hero=q('#villageHero',d)?.dataset.hero||'';const heading=(q('.titlebar h1',d)?.textContent||q('.village-title h1',d)?.textContent||'').toLowerCase();if(nested&&/adopt|companion/i.test(heading))return {key:/adopt/i.test(heading)?'adoption':'companion',doc:nested,host:document.body};
  if(/adopt/.test(heading))return {key:'adoption',doc:d,host:document.body};
  if(/companion/.test(heading))return {key:'companion',doc:d,host:document.body};
@@ -133,7 +135,7 @@ const routes={
  accommodation:[route('Visit a competitor',visitSteps.slice(1))],
  events:[route('Find and practise an event',eventSteps)],
  event:[route('Start a practice',[...eventSteps.slice(1)]),route('Use the instructions',[m('Tap the right arrow to advance the gameplay demonstration.','#demoNext'),m('Tap the left arrow to repeat the previous instruction.','#demoPrev'),done('You can replay each instruction as often as you like.')])],
- standings:[route('View the overall leaderboard',[m('Tap Overall Leaderboard.','.workshop-standing-menu button','Overall Leaderboard'),m('Tap Back to Standings.','#standingsView .workshop-hero-back'),done('You can check your overall championship position at any time.')]),route('Explore event leaderboards',[m('Tap Event Leaderboards.','.workshop-standing-menu button','Event Leaderboards'),m('Choose an event.','#leaderboardEvents .active-day:not(:disabled)'),done('The selected event leaderboard is now open.')]),route('Explore personal awards',[m('Tap Personal Awards.','#elfAwardsEntry'),m('Choose any award to see what you need to achieve.','#awardContent .award-tile'),m('Close the award details.','#awardDetailClose'),done('Grey awards are still to achieve. Earned awards are shown in full colour.')])],
+ standings:[route('View the overall leaderboard',[m('Tap Overall Leaderboard.','.workshop-standing-menu button','Overall Leaderboard'),m('Tap the back button.','#standingsView .workshop-hero-back'),done('You can check your overall championship position at any time.')]),route('Explore event leaderboards',[m('Tap Event Leaderboards.','.workshop-standing-menu button','Event Leaderboards'),m('Choose an event.','#leaderboardEvents .active-day:not(:disabled)'),done('The selected event leaderboard is now open.')]),route('Explore personal awards',[m('Tap Personal Awards.','#elfAwardsEntry'),m('Choose any award to see what you need to achieve.','#awardContent .award-tile'),m('Close the award details.','#awardDetailClose'),done('Grey awards are still to achieve. Earned awards are shown in full colour.')])],
  awards:[route('Explore my awards',[m('Tap an award to inspect its requirements.','#awardContent .award-tile'),m('Close the award details.','#awardDetailClose'),done('You can open any badge to check your progress.')])],
  profile:[route('Find my settings',[m('Tap Settings.','#profileSettingsToggle','',{skipIf:()=>visible($('profileSettingsPanel'))}),m('Tap Change Name.','#profileNameToggle','',{skipIf:()=>visible($('profileNameDetails'))}),done('Your name can be edited here. Save only if you want to change it.')]),route('Edit my elf',[m('Tap Edit My Elf.','#editElfAvatar'),...avatarSteps])],
  avatar:[route('Customise my elf',avatarSteps),route('Change my face',[...avatarFace,avatarBack(),avatarFinish()]),route('Change my hairstyle',[...avatarHair,avatarBack(),avatarFinish()]),route('Change my body',[...avatarBody,avatarBack(),avatarFinish()]),route('Change my clothing',[...avatarClothes,avatarBack(),avatarFinish()]),route('Choose accessories',[...avatarAccessories,avatarBack(),avatarFinish()]),route('Choose a backdrop',[...avatarBackdrop,avatarBack(),avatarFinish()])],
@@ -155,29 +157,30 @@ function postCeremonyChoices(key){
  const existing=routes[key]||routes.home;
  if(!document.documentElement.classList.contains("elfington-world"))return existing;
  const newspaper=route("What’s changed in Elfington?",[nav("home","Tap My Cottage to find the latest Elfington Times."),v("Tap the noticeboard in your garden to read the special edition.","#garden [data-zone=newspaper]"),done("The latest Elfington Times explains the key updates. Your previous progress is safe.")]);
- const ticket=route("How do Tickets work?",[done("Your old snowball wallet is now purple Tickets, one for one. Redeem Tickets for purchases at the General Store and Adoption Center. Arcade games will award Tickets when they open.")]);
+ const ticket=route("How do Tickets work?",[done("Your old snowball wallet is now purple Tickets, one for one. Redeem Tickets for purchases at the General Store and Adoption Center. Eligible Arcade games earn Tickets, except the weekly featured game which earns snowballs instead.")]);
  const ammo=route("Buy more snowballs",[done("Tap the snowball in the top banner, choose a quantity and confirm. Each snowball costs one Ticket. They are stored separately and used for throws.")]);
- const arcade=route("When can I play games?",[done("The Arcade has replaced Events and is under construction. Games will return for fun and Tickets. A future featured weekly game will award snowballs.")]);
- const history=route("Replay the closing ceremony",[nav("standings","Tap Standings in the bottom navigation."),done("Choose Replay The 2026 Elflympics Closing Ceremony. Your original results and awards are unchanged.")]);
- if(key==="events")return [arcade,ticket,ammo,newspaper];
- if(key==="home")return [newspaper,ticket,ammo,arcade,...existing.filter(x=>!x.label.includes("practise"))];
- if(key==="cottage")return [newspaper,ticket,ammo,...existing];
+ const arcade=route("Explore the Arcade",[nav("events","Tap Arcade in the bottom navigation."),done("Choose an arcade machine or board game. Eligible games earn Tickets, except the featured Game of the Week, which earns snowballs instead.")]);
+ const history=route("Replay the closing ceremony",[...(key==="standings"?[]:[nav("village","Tap Village in the bottom navigation."),v("Tap the Hall of Fame cabinet.","[data-destination=hall]")]),done("Choose the closing ceremony replay. Your original results and awards are unchanged.")]);
+ const wellness=route("Visit the Wellness Centre",[nav("wellness","Tap Wellness Centre in the bottom navigation."),done("Choose Gym, Kitchen or Sauna. In January, complete your selected daily resolutions to earn a Ticket multiplier until midnight.")]);
+ if(key==="events")return [arcade,ticket,ammo,newspaper,history,wellness];
+ if(key==="home")return [newspaper,ticket,ammo,arcade,history,wellness,...existing.filter(x=>!x.label.includes("practise"))];
+ if(key==="cottage")return [newspaper,ticket,ammo,history,wellness,...existing];
  if(key==="standings")return [history,newspaper,...existing];
  if(key==="snow"||key==="visitor"||key==="snowball")return [ammo,...existing];
- if(["village","profile","shop","catalogue","shopitem","basket","adoption"].includes(key))return [newspaper,ticket,...existing];
+ if(["village","profile","shop","catalogue","shopitem","basket","adoption","wellness"].includes(key))return [history,wellness,newspaper,ticket,...existing];
  return existing;
 }
 function mayorChoices(key){
  const existing=postCeremonyChoices(key);
  const status=()=>{try{return window.ElfArcadeHub?.status?.()||null}catch{return null}};
- const arcText=()=>{const cat=status();if(cat?.open){const ranked=Array.isArray(cat.games)?cat.games.some(g=>g.ranked===true):false;const weekly=cat.weekly?.reward_kind==='snowball';return "The Arcade is open. Tap the arcade machines or the board-game table to choose a game."+(ranked?" Eligible verified games earn Tickets.":"")+(weekly?" This week's featured game also offers a snowball bonus.":"");}return cat?.open===false?"The Arcade is not open yet. Check its tab for the latest update.":"Open the Arcade to see which games are available today.";};
+ const arcText=()=>{const cat=status();if(cat?.open){const ranked=Array.isArray(cat.games)?cat.games.some(g=>g.ranked===true):false;const weekly=cat.weekly?.reward_kind==='snowball';return "The Arcade is open. Tap the arcade machines or the board-game table to choose a game."+(ranked?" Eligible verified games earn Tickets.":"")+(weekly?" This week's featured game earns snowballs instead of Tickets.":"");}return cat?.open===false?"The Arcade is not open yet. Check its tab for the latest update.":"Open the Arcade to see which games are available today.";};
  const arcade=route("Explore the Arcade",[nav("events","Tap Arcade in the bottom navigation."),{done:true,text:"Choose a game when the Arcade opens.",dynamicText:arcText}]);
  const tickets=route("Tickets and prizes",[{done:true,text:"Tickets can be spent at the General Store or Adoption Center, or used to buy snowballs.",dynamicText:()=>{const cat=status(),ranked=cat?.open&&Array.isArray(cat.games)&&cat.games.some(g=>g.ranked===true);return (ranked?"Play eligible ranked Arcade games to earn Tickets. ":"")+"Spend Tickets in the General Store or Adoption Center, or buy snowballs from the top banner.";}}]);
- const featured=route("This week's featured game",[{done:true,text:"Check the Arcade for this week's featured game.",dynamicText:()=>{const cat=status(),g=cat?.games?.find?.(x=>x.id===cat.weekly?.game_id);return cat?.open&&g&&cat.weekly?.reward_kind==='snowball'?"This week's featured game is "+g.label+". Eligible runs earn Tickets plus a snowball bonus.":"A snowball-earning game has not been confirmed yet. Check the Arcade for the latest update.";}}]);
+ const featured=route("This week's featured game",[{done:true,text:"Check the Arcade for this week's featured game.",dynamicText:()=>{const cat=status(),g=cat?.games?.find?.(x=>x.id===cat.weekly?.game_id);return cat?.open&&g&&cat.weekly?.reward_kind==='snowball'?"This week's featured game is "+g.label+". Eligible completed play earns snowballs instead of Tickets.":"A snowball-earning game has not been confirmed yet. Check the Arcade for the latest update.";}}]);
  const snow=route("Buy snowballs",[done("Tap your white snowball balance in the top banner. Choose how many you need and confirm; one costs one Ticket.")]);
  const paper=route("Read the Elfington Times",[nav("home","Tap My Cottage."),v("Tap the noticeboard in your garden.","#garden [data-zone=newspaper]"),done("Your village newspaper has the latest news.")]);
- const common=[arcade,tickets,featured,snow,paper],other=existing.filter(x=>!["When can I play games?","How do Tickets work?","Buy more snowballs","What’s changed in Elfington?"].includes(x.label));
- if(key==="events"||key==="arcade")return common;
+ const common=[arcade,tickets,featured,snow,paper],other=existing.filter(x=>!["Explore the Arcade","When can I play games?","How do Tickets work?","Buy more snowballs","What’s changed in Elfington?"].includes(x.label));
+ if(key==="events"||key==="arcade")return [...common,...other.filter(x=>["Replay the closing ceremony","Visit the Wellness Centre"].includes(x.label))];
  if(key==="home"||key==="cottage")return [paper,tickets,arcade,...other,snow,featured];
  if(["snow","visitor","snowball"].includes(key))return [snow,...other,featured,tickets];
  return [...other,tickets,arcade,snow,featured,paper];
