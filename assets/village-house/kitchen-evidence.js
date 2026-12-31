@@ -6,11 +6,12 @@
  const signal=(kind,detail)=>window.dispatchEvent(new CustomEvent('elf-kitchen-proof',{detail:{kind,...detail}}));
  const geometry=(board,basket)=>[innerWidth,innerHeight,board.clientWidth,board.clientHeight,basket.offsetWidth,basket.offsetHeight,board.querySelector('.kitchen-fall-item')?.offsetWidth||Math.round(Math.max(46,Math.min(60,innerWidth*.15))),parseFloat(getComputedStyle(basket).bottom)];
  function cancel(reason='left'){
-  const s=current;current=null;if(!s)return;s.cancelled=true;clearTimeout(s.timer);
+  const s=current;if(s?.finished&&!s.complete&&reason!=='interrupted')return;current=null;if(!s)return;s.cancelled=true;clearTimeout(s.timer);
   if(s.id&&!s.complete){void send('kitchenStep',{p_session_id:s.id,p_seq:s.seq+1,p_frames:[],p_op:'cancel'}).catch(()=>{});signal('cancelled',{reason});}
  }
  async function start(base,diet,variant,board,basket){
   if(!enabled())return false;
+  if(current?.finished&&!current.complete){for(let i=0;i<25&&current?.finished&&!current.complete;i++)await new Promise(r=>setTimeout(r,100));if(current?.finished&&!current.complete)return false;}
   cancel();const geo=geometry(board,basket),s={geo,seq:0,frames:[],pending:true,finished:false,complete:false};current=s;
   try{
    const res=await send('kitchenStart',{p_base:base,p_diet:diet,p_variant:variant,p_geometry:geo});
@@ -32,7 +33,7 @@
   if(current!==s||s.cancelled||s.complete||s.sending)return;
   s.sending=true;clearTimeout(s.timer);
   const batch=s.frames.splice(0),final=s.finished,op=final?'finish':'tick';
-  if(document.hidden){cancel('hidden');return;}
+  if(document.hidden&&!s.finished){cancel('hidden');return;}
   try{
    const res=await send('kitchenStep',{p_session_id:s.id,p_seq:++s.seq,p_frames:batch,p_op:op});
    if(current!==s||s.cancelled)return;
@@ -44,6 +45,6 @@
   finally{s.sending=false;}
   schedule(s,s.finished?150:2500);
  }
- function finish(){const s=current;if(!s?.id||s.cancelled||s.complete)return;s.finished=true;if(!s.sending)schedule(s,150);}
+ function finish(){const s=current;if(!s?.id||s.cancelled||s.complete)return;s.finished=true;if(!s.sending)void tick(s);}
  window.KitchenEvidence=Object.freeze({get enabled(){return enabled()},start,frame,finish,cancel,geometry});
 })();

@@ -24,18 +24,26 @@ if(scenario==='priority'){
  assert.equal(rpcCalls.filter(p=>p==='rest/v1/rpc/elf_ack_competitor_message').length,1);await ctx.close();console.log('PASS ordinary message priority, regular RPC ack, January skip only local');continue;
 }
 await welcome.waitFor({timeout:15000});
-for(const [i,title] of ['Happy New Year!','The Arcade is open!','The Wellness Centre','Your January resolutions'].entries()){
- assert.equal(await heading.innerText(),title);await dialog.locator('.january-art').evaluate(e=>e.decode());await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(100);
- const dims=await dialog.evaluate(d=>{const modal=d.querySelector('.modal'),card=d.querySelector('.january-message'),head=card.querySelector('h2'),button=d.querySelector('#competitorMessageAck'),r=e=>e.getBoundingClientRect().toJSON();return {dialog:r(d),modal:r(modal),card:r(card),head:r(head),button:r(button),scroll:modal.scrollHeight,client:modal.clientHeight,art:d.querySelector('.january-art').naturalWidth}});
+const titles=['Happy New Year!','The Arcade is open!','Step inside','Arcade Machines','Table Games','The Wellness Centre','Welcome to Wellness','A little exercise','Something delicious','Time to unwind','Stay hydrated','Your January resolutions'];let stableSize=null;
+for(const [i,title] of titles.entries()){
+ assert.equal(await heading.innerText(),title);await dialog.locator('.january-speaker').evaluate(e=>e.decode());if(i>0)await dialog.locator('.january-art').evaluate(e=>e.decode());await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(100);
+ const dims=await dialog.evaluate(d=>{const modal=d.querySelector('.modal'),card=d.querySelector('.january-message'),head=card.querySelector('h2'),button=d.querySelector('#competitorMessageAck'),r=e=>e.getBoundingClientRect().toJSON();return {dialog:r(d),modal:r(modal),card:r(card),head:r(head),button:r(button),scroll:modal.scrollHeight,client:modal.clientHeight,art:d.querySelector('.january-speaker').naturalWidth}});
  assert.ok(dims.dialog.x>=0&&dims.dialog.x+dims.dialog.width<=w+1&&dims.modal.y>=0&&dims.button.bottom<=h&&dims.art>0&&dims.scroll<=dims.client+1,JSON.stringify(dims));
- assert.equal(await dialog.locator('.january-progress').innerText(),'PAGE '+(i+1)+' OF 4');
+ assert.equal(await dialog.locator('.january-progress').innerText(),'PAGE '+(i+1)+' OF '+titles.length);assert.equal(await dialog.locator('.january-speaker').isVisible(),true);const contentFits=await dialog.evaluate(d=>{const root=d.querySelector('.january-message').getBoundingClientRect(),copy=d.querySelector('.january-copy-group').getBoundingClientRect(),p=d.querySelector('.january-progress').getBoundingClientRect();return copy.top>=root.top-1&&copy.bottom<=p.top+1;});assert.ok(contentFits,'Narration clipped on page '+(i+1));let size=[Math.round(dims.dialog.width),Math.round(dims.dialog.height),Math.round(dims.modal.height)];if(stableSize)assert.deepEqual(size,stableSize,'popup size changed page '+(i+1));else stableSize=size;if(i===0)assert.match(await dialog.locator('.january-copy').innerText(),/Hello! I’m May Aura, the Mayor of Elfington.*pleased you’ve decided to stay with us.*enjoyed the Elflympics\.\n\nFirstly, Happy New Year!.*fantastic 2027\.\n\nNow, let me show you around.*rest of the year\./s);
  await page.screenshot({path:out+'/'+w+'-page-'+(i+1)+'.jpg',type:'jpeg',quality:89});
- if(i===2){await dialog.locator('#competitorFinaleBack').click();assert.equal(await heading.innerText(),'The Arcade is open!');await ack.click();assert.equal(await heading.innerText(),title)}
- if(i===3){assert.match(await dialog.locator('.january-copy').innerText(),/My Cottage.*below your thank-yous.*five resolutions/);assert.match(await dialog.locator('.january-detail').innerText(),/midnight/);assert.equal(await ack.innerText(),'Got it')}
+ if(i===0&&w===390&&process.env.RECORD_SPEECH==='1'){
+  const dir=out+'/speech';fs.mkdirSync(dir,{recursive:true});
+  for(let frame=0;frame<60;frame++){
+   const start=performance.now();await page.screenshot({path:dir+'/'+String(frame).padStart(3,'0')+'.png',type:'png'});
+   await page.waitForTimeout(Math.max(0,1000/15-(performance.now()-start)));
+  }
+ }
+ if(i===2){await dialog.locator('#competitorFinaleBack').click();assert.equal(await heading.innerText(),titles[i-1]);await ack.click();assert.equal(await heading.innerText(),title)}
+ if(i===titles.length-1){assert.match(await dialog.locator('.january-copy').innerText(),/My Cottage.*below your thank-yous.*five resolutions/);assert.match(await dialog.locator('.january-detail').innerText(),/midnight/);assert.equal(await ack.innerText(),'Got it')}
  await ack.click();
 }
 await page.waitForFunction(()=>!document.querySelector('#competitorMessageDialog').open);
 assert.equal(await page.evaluate(()=>localStorage.getItem('elfington-january-welcome-2027:'+JSON.parse(localStorage.getItem('elflympics-session')).user.id)),'1');
-assert.equal(rpcCalls.filter(p=>p==='rest/v1/rpc/elf_ack_competitor_message').length,0);await page.reload();await page.locator('.masthead #accountButton').waitFor();await page.waitForTimeout(700);assert.equal(await welcome.count(),0);assert.deepEqual(errors,[]);await ctx.close();console.log('PASS all four pages, 1x local ack, back and reload '+w);
+assert.equal(rpcCalls.filter(p=>p==='rest/v1/rpc/elf_ack_competitor_message').length,0);await page.reload();await page.locator('.masthead #accountButton').waitFor();await page.waitForTimeout(700);assert.equal(await welcome.count(),0);assert.deepEqual(errors,[]);await ctx.close();console.log('PASS all twelve same-size pages, 1x local ack, back and reload '+w);
 }
 }finally{await browser.close()}

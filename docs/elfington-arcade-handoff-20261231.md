@@ -1,6 +1,6 @@
 # Elfington Arcade handoff — 31 December 2026
 
-This is the **private candidate**, not a release. Do not deploy main or use production Supabase. Chip explicitly requested Codex take over completion and Workshop-only verification/publishing.
+This document preserves the historical handoff below. **Current ownership: Dot (Lestrade), not Codex.** Chip re-assigned the project explicitly; authorized agents may use this private GitHub candidate and notes. Workshop-only validation and publishing are authorized. Production is not authorized until Chip explicitly approves the tested release.
 
 ## Source and review state
 
@@ -33,3 +33,12 @@ Chip clarified that Codex was temporary assistance only; Dot is finishing Elfing
 - Shifting Maze: official free Crowware Dungeon Delver and Antahonist downloads succeeded; commercial/edit license verified by the Maze worker; actual four-direction game preview pending.
 - Workshop current branch 5d0fd8af13cc37d6cf3171827e4221957a09dbe6 is an ancestor of this candidate, no divergence. Existing isolated DB lacks ranked arcade schema and replay Edge verifier. Build compiled; apply verified missing Workshop-only migrations and verifier before the branch fast-forward, then actual test-account smoke. No live deployment.
 - January/Wellness source exists in separate candidates; verified tasks, selectable list, two-hour reward windows, streak policy and actual player UI must be reconciled before enabling. User wants the full list and live only after explicit final review. Cross-game ticket audit remains a gate.
+
+## 19:05 UK checkpoint — all 28 approved; Workshop publishing
+
+- Chip expressly approved Word Tiles and Shifting Maze; all 28 games are approved. Shifting Maze uses legally licensed free Crowware characters (unarmed with ranger feather removed), authentic directional walking, verified 60fps planar shifts. Latest approved styling refinements: terminal phase badge removed and context-sensitive dungeon guidance with the End turn control. Board rules and sequential HUD target reveal remain unchanged.
+- Workshop isolated project qkxjvcsnqgpgpdwvdron: all 28 ranked flags enabled, no real wallet changes, exact 3c87d44b30f2650e05bb8bedac3849411ab447f6 branch advanced non-force, hosting deployment queued, canonical hosted build must be verified before telling Chip it is available. No production modifications.
+- January: 12 verified resolutions; choose five; one completion each UK day, tiers x1/x2/x3/x4/x5/x10 until midnight, no streak increase. Featured currency remains snowballs only. My Cottage scroll is the persistent selection/progress entry. Fresh verified completion animates into scroll or My Cottage tab; hydration defers until Back. Actual compact/regular tests passed, 11090 reads exact own companion care progress for labelled milestones (new additive presentation-only migration, not yet applied at this checkpoint).
+- Latest visual source 34974b71a4d888d3645500cd067dba69149e0877 includes generated-to-editable-SVG scroll, ticket with integrated countdown and multiplier, full-width milestone rows, twelve-page May Aura tour using actual venues and game selection. Final visual sign-off pending; water physical volume, open-edge spill and retained volume tested, surface rippling refinement in progress.
+- Economy pilot: isolated, provisional 4 tickets/active minute target; seven priority outlier games tested for old/new immutable policy pins, actual settlement, no duplicate awards, exclusive featured rewards. Not yet approved, merged or deployed; see economy decision report.
+- Production dry-run merge and build passed with 93 missing migration hashes matched to isolated Workshop; production gate/wallet pass, three stale legacy visual expectations and pre-existing timed-show saved-position assertion separately flagged. Official full restorable production database backup has not been verified. Do not deploy or modify production before explicit approval and safe backup.

@@ -53,3 +53,74 @@
 #resolutionHomeBoost.res-daily .res-clock{display:none}
 #resolutionHomeBoost.res-daily .home-time{font-size:10px;padding:3px 5px}
 .res-row .res-end-daily{display:none!important}
+/* A single persistent cottage scroll, immediately under the thank-you envelope.
+   The badge is part of the same button, never a separate click target. */
+#resolutionButton{top:140px;right:8px;width:62px;height:62px;overflow:visible}
+#resolutionButton .res-scroll-art{width:61px;height:61px;object-fit:contain;filter:none}
+#resolutionButton .res-scroll-ticket{position:absolute;right:-2px;bottom:0;width:31px;height:19px;display:grid;place-items:center;pointer-events:none;filter:drop-shadow(0 1px 1px #203b3270);background:linear-gradient(145deg,#dfb968,#b18b52);clip-path:polygon(0 0,100% 0,100% 30%,91% 50%,100% 70%,100% 100%,0 100%,0 70%,9% 50%,0 30%)}
+#resolutionButton .res-scroll-ticket:before{content:'';position:absolute;inset:2px;background:linear-gradient(#9c64c6,#63368d);clip-path:polygon(0 0,100% 0,100% 30%,91% 50%,100% 70%,100% 100%,0 100%,0 70%,9% 50%,0 30%)}
+#resolutionButton .res-scroll-ticket[hidden]{display:none!important}
+#resolutionButton .res-scroll-ticket [data-home-mult]{position:relative;inset:auto;width:auto;color:#fff7d3!important;font:700 13px/1 ElfResolutionFredoka,Fredoka,sans-serif;text-shadow:0 1px #3f1d63;transform:none;letter-spacing:-.3px;z-index:1}
+#resolutionButton .res-scroll-countdown{position:absolute;top:61px;right:-3px;min-width:92px;text-align:right;white-space:nowrap;font:700 11px/1.1 ElfResolutionFredoka,Fredoka,sans-serif;font-variant-numeric:tabular-nums;color:#264a38;text-shadow:0 1px 2px #fff,0 0 3px #fff;pointer-events:none}
+#resolutionButton .res-scroll-countdown[hidden]{display:none!important}
+#resolutionButton.resolution-scroll-pulse .res-scroll-art{animation:resolutionScrollPulse .6s ease-out}
+@keyframes resolutionScrollPulse{0%,100%{transform:scale(1);filter:none}45%{transform:scale(1.2);filter:drop-shadow(0 0 8px #ffd76b)}}
+@media(prefers-reduced-motion:reduce){#resolutionButton.resolution-scroll-pulse .res-scroll-art{animation:none}}
+.res-select-paper .res-head h2{white-space:normal!important;width:calc(100% - 60px)!important;max-width:none;line-height:1.05!important}
+.res-select-paper .res-counter{flex-direction:column;gap:3px;margin:1px 0 7px}
+.res-dot-row{display:flex;align-items:center;justify-content:center;gap:4px}
+.res-choice[aria-pressed=true]:before{content:none!important;display:none!important}
+.res-choice[aria-pressed=true]{padding:7px 5px!important}
+@media(max-height:365px){.res-select-paper .res-head{min-height:35px}.res-select-paper .res-head h2{font-size:16px!important}.res-select-paper .res-counter{gap:2px;margin:0 0 3px!important}.res-choice[aria-pressed=true]{padding:3px!important}}
+.res-row .res-end-empty{display:none!important}
+.res-row .res-task-instruction{font-size:12px;line-height:1.2;white-space:normal;overflow-wrap:normal}
+.res-row{min-height:58px}
+@media(max-width:340px){.res-row .res-task-instruction{font-size:11px}}
+@media(max-height:365px){.res-row{min-height:42px!important}.res-row .res-task-instruction{font-size:9.5px;line-height:1.09}.res-rows{gap:2px}.res-row strong{font-size:11px}}
+#resolutionButton .res-scroll-ticket{right:auto;left:50%;bottom:auto;top:60px;transform:translateX(-50%);width:39px;height:20px}
+#resolutionButton .res-scroll-countdown{top:82px;right:auto;left:50%;transform:translateX(-50%);min-width:auto;text-align:center;font:700 11px/1 ElfResolutionFredoka,Fredoka,sans-serif;color:#284d3c}
+/* Single slightly oversized prize ticket: clock above the central multiplier,
+   both drawn inside the purple ticket, centered under the scroll. */
+#resolutionButton .res-scroll-ticket{width:82px;height:47px;top:58px;left:50%;right:auto;bottom:auto;transform:translateX(-50%);background:none;clip-path:none;display:block}
+#resolutionButton .res-scroll-ticket:before{display:none}
+#resolutionButton .res-scroll-ticket img{display:block;width:82px;height:47px;position:absolute;inset:0;object-fit:contain;filter:drop-shadow(0 1px 1px #2d3f39a0)}
+#resolutionButton .res-scroll-ticket .res-scroll-countdown{position:absolute;top:9px;left:50%;right:auto;transform:translateX(-50%);width:60px;min-width:auto;text-align:center;font:650 10.5px/1 ElfResolutionFredoka,Fredoka,sans-serif;font-variant-numeric:tabular-nums;color:#ffedcc;text-shadow:0 1px 1px #402464;z-index:2}
+#resolutionButton .res-scroll-ticket [data-home-mult]{position:absolute;top:23px;left:50%;transform:translateX(-50%);width:60px;text-align:center;font:750 17px/1 ElfResolutionFredoka,Fredoka,sans-serif;color:#fff5d5!important;text-shadow:0 1px 1px #462367;z-index:2}
+.res-row.res-has-milestones{grid-template-columns:25px minmax(0,1fr);row-gap:3px}
+.res-row.res-has-milestones .res-end{display:none!important}
+.res-milestones{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:3px 0 0;border-top:1px solid #c9aa704d;width:100%;box-sizing:border-box}
+.res-milestone{min-width:0;flex:1;display:flex;align-items:center;justify-content:center;gap:4px;color:#8d744c;font:650 10.5px/1.12 ElfResolutionFredoka,Fredoka,sans-serif;padding:3px 1px;border-radius:4px;background:#f4e4bd;box-shadow:inset 0 0 0 1px #cdb17e70;white-space:nowrap}
+.res-milestone.achieved{color:#245b36;background:#dceac5;box-shadow:inset 0 0 0 1px #7ca06f}
+.res-milestone-art{width:15px;height:13px;display:block;opacity:.72;flex:none}.res-milestone-art svg{width:100%;height:100%;display:block}.res-milestone.achieved .res-milestone-art{opacity:1}
+@media(max-height:365px){.res-row.res-has-milestones{row-gap:1px!important;grid-template-columns:21px minmax(0,1fr);padding:3px 4px!important}.res-milestones{padding:1px 0 0;gap:3px}.res-milestone{font-size:9.2px;padding:2px 1px;gap:3px}.res-milestone-art{width:12px;height:10px}}
+#resolutionButton .res-scroll-art{position:absolute;left:0;top:0}
+#resolutionButton.active-resolution-boost{height:106px}
+#resolutionButton .res-scroll-ticket,#resolutionButton .res-scroll-ticket img{width:74px;height:43px}
+#resolutionButton .res-scroll-ticket .res-scroll-countdown{top:8px}
+#resolutionButton .res-scroll-ticket [data-home-mult]{top:21px}
+#resolutionButton.active-resolution-boost{height:102px}
+@media(max-height:365px){
+ .res-row{min-height:39px!important;padding:2px 4px!important}
+ .res-row.res-has-milestones{padding:2px 4px!important}
+ .res-rows{gap:1px!important}
+ .res-milestone{padding:1px 1px!important}
+ .res-summary{padding:2px 6px!important}
+}
+@media(max-width:340px){
+ #resolutionButton .res-scroll-ticket,#resolutionButton .res-scroll-ticket img{width:62px;height:37px}
+ #resolutionButton .res-scroll-ticket .res-scroll-countdown{top:7px;width:48px;font-size:9.5px}
+ #resolutionButton .res-scroll-ticket [data-home-mult]{top:18px;width:48px;font-size:15px}
+ #resolutionButton.active-resolution-boost{height:96px}
+}
+/* The ticket overlaps only the lower rolled edge of the scroll; the
+   checklist stays uncovered. Both labels are centered within its artwork. */
+#resolutionButton .res-scroll-ticket{top:50px}
+#resolutionButton.active-resolution-boost{height:94px}
+#resolutionButton .res-scroll-ticket .res-scroll-countdown{top:7px;left:50%;width:58px;transform:translateX(-50%);font:700 10.5px/1 ElfResolutionFredoka,Fredoka,sans-serif;color:#fff4d4}
+#resolutionButton .res-scroll-ticket [data-home-mult]{top:22px;left:50%;right:auto;width:48px;transform:translateX(-50%);text-align:center;font:750 16px/1 ElfResolutionFredoka,Fredoka,sans-serif;color:#f9d482!important;text-shadow:0 1px 1px #4e2a74;letter-spacing:-.1px}
+@media(max-width:340px){
+ #resolutionButton .res-scroll-ticket,#resolutionButton .res-scroll-ticket img{height:40px}
+ #resolutionButton .res-scroll-ticket .res-scroll-countdown{top:7px;width:50px;font-size:10px}
+ #resolutionButton .res-scroll-ticket [data-home-mult]{top:21px;width:44px;font-size:14px}
+ #resolutionButton.active-resolution-boost{height:91px}
+}

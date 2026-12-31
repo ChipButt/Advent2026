@@ -4,13 +4,22 @@
 "use strict";
 const notice=Object.freeze({id:"elfington-january-welcome-2027",title:"Happy New Year!",body:"A fresh start in Elfington",localJanuaryWelcome:true});
 const from="./assets/";
+const tour=from+"elfington/january-tour/";
 const pages=Object.freeze([
- {title:"Happy New Year!",image:from+"elfington/mayor-may-aura.svg",alt:"May Aura the Mayor",copy:"Welcome back to Elfington! I hope you had a wonderful Christmas. Thank you for all the festive fun. A fresh year brings a few new surprises!",kind:"mayor"},
- {title:"The Arcade is open!",image:from+"elfington/arcade-room.svg",alt:"The Elfington Arcade",copy:"Step into our new Arcade and enjoy your favourite games all year round. Earn tickets as you play and spend them around the village.",kind:"arcade"},
- {title:"The Wellness Centre",image:from+"village-house/wellness-exterior.svg",alt:"The new Wellness Centre",copy:"Come along for a workout in the gym, make something delicious in the kitchen, relax in the sauna or top up at the water cooler.",kind:"wellness"},
- {title:"Your January resolutions",image:from+"village-house/resolutions.png",alt:"January resolutions",copy:"Open My Cottage and scroll down below your thank-yous. Choose five resolutions for January.",detail:"Each resolution you complete adds to your daily Arcade ticket boost, which lasts until midnight (UK time).",kind:"resolutions"}
+ {title:"Happy New Year!",image:"",alt:"",copy:"Hello! I’m May Aura, the Mayor of Elfington. I’m so pleased you’ve decided to stay with us. I hope you had a wonderful Christmas and enjoyed the Elflympics.\n\nFirstly, Happy New Year! I hope you had a great one, and we’re looking forward to a fantastic 2027.\n\nNow, let me show you around and tell you what Elfington has to offer for the rest of the year.",kind:"mayor"},
+ {title:"The Arcade is open!",image:tour+"arcade-exterior.svg",alt:"The open Arcade building with its giant roof controller",copy:"We’ve opened our very own Arcade! You’ll find it in the village, or you can tap Arcade to go straight there. Come on, let’s have a look inside.",kind:"exterior"},
+ {title:"Step inside",image:tour+"arcade-interior.jpg",alt:"Actual Arcade interior with Arcade Machines and Table Games",copy:"Here we are! We’ve got a whole row of arcade machines and a table for our board games. Which would you like to try first?",kind:"arcade"},
+ {title:"Arcade Machines",image:tour+"arcade-machines.jpg",alt:"Actual arcade machine game selection",copy:"I think you’ll love these machines. Pick a game, have a go and see how high you can score. You’ll earn tickets as you play, too!",kind:"arcade"},
+ {title:"Table Games",image:tour+"arcade-tables.jpg",alt:"Actual Table Games selection showing every game in the unfiltered list",copy:"If you fancy a classic board game or a good puzzle instead, have a look at our table games. You can earn tickets playing these as well.",kind:"arcade"},
+ {title:"The Wellness Centre",image:tour+"wellness-exterior.jpg",alt:"Actual Wellness Centre building with giant rooftop weight",copy:"Now I’d love to show you our new Wellness Centre. It’s just a little further along in the village, and you can pop in whenever you like.",kind:"exterior"},
+ {title:"Welcome to Wellness",image:tour+"wellness-reception.jpg",alt:"Actual Wellness Centre reception, Gym, Kitchen, Sauna and water cooler",copy:"This is where you’ll meet Willow, our receptionist. Give the bell a ring if you need a hand. She’ll be happy to help you.",kind:"wellness"},
+ {title:"A little exercise",image:tour+"wellness-gym.jpg",alt:"Actual gym room with a treadmill, weights and exercise mat",copy:"I might be spending a little more time in our gym this year! You can use the treadmill, lift weights or do a few star jumps.",kind:"wellness"},
+ {title:"Something delicious",image:tour+"wellness-kitchen.jpg",alt:"Actual Wellness Centre kitchen",copy:"And here’s our kitchen! Why not try something new? We’ve got recipes for meat eaters, vegetarians and vegans.",kind:"wellness"},
+ {title:"Time to unwind",image:tour+"wellness-sauna.jpg",alt:"Actual sauna room",copy:"After all that, I think we’ve earned a rest! Come and spend a little time relaxing in the sauna.",kind:"wellness"},
+ {title:"Stay hydrated",image:tour+"wellness-water.jpg",alt:"Actual water cooler activity",copy:"Oh, and don’t forget to drink some water. You’ll find our water cooler back in reception. Help yourself whenever you need a drink.",kind:"wellness"},
+ {title:"Your January resolutions",image:from+"village-house/resolutions-scroll.svg",alt:"The exact January resolutions scroll in My Cottage",copy:"Before I go, I’ve got a little challenge for you. Scroll down in My Cottage, below your thank-yous, and choose five resolutions for January.",detail:"Every resolution you complete boosts the tickets you earn in the Arcade until midnight (UK time). I hope you’ll give it a go!",kind:"resolutions"}
 ]);
-const seenMemory=new Set(),states=new WeakMap();
+const seenMemory=new Set(),states=new WeakMap();let speechSequence=0;
 const key=owner=>"elfington-january-welcome-2027:"+owner;
 const $=(dialog,selector)=>dialog.querySelector(selector);
 function seen(owner){try{return seenMemory.has(owner)||localStorage.getItem(key(owner))==="1"}catch{return seenMemory.has(owner)}}
@@ -29,7 +38,10 @@ function show(dialog,index,focus=false){
  const page=pages[index];state.index=index;
  state.view.dataset.kind=page.kind;
  const heading=$(state.view,"h2"),art=$(state.view,".january-art"),copy=$(state.view,".january-copy"),detail=$(state.view,".january-detail");
- heading.textContent=page.title;art.src=page.image;art.alt=page.alt;copy.textContent=page.copy;detail.textContent=page.detail||"";detail.hidden=!page.detail;
+ heading.textContent=page.title;
+ const speaker=$(state.view,".january-speaker");speaker.src=from+"elfington/mayor-may-aura-speaking.svg?speech="+(++speechSequence);
+ art.hidden=!page.image;if(page.image){art.src=page.image;art.alt=page.alt;}else art.removeAttribute("src");
+ copy.textContent=page.copy;detail.textContent=page.detail||"";detail.hidden=!page.detail;
  $(state.view,".january-progress").textContent="PAGE "+(index+1)+" OF "+pages.length;
  $(dialog,"#competitorFinaleBack").hidden=index===0;
  $(dialog,"#competitorMessageAck").textContent=index===pages.length-1?"Got it":"Next ›";
@@ -42,13 +54,13 @@ function open(dialog,message){
  const head=$(dialog,"#competitorMessageTitle"),body=$(dialog,"#competitorMessageBody"),back=$(dialog,"#competitorFinaleBack"),ack=$(dialog,"#competitorMessageAck"),crest=$(dialog,".modal-crest"),kicker=$(dialog,".kicker"),status=$(dialog,"#competitorMessageStatus");
  if(!head||!body||!back||!ack||!crest||!kicker||!status)return false;
  const view=document.createElement("section");view.className="january-message";
- view.innerHTML='<h2 id="januaryWelcomeHeading" tabindex="-1"></h2><img class="january-art" alt=""><p class="january-copy"></p><p class="january-detail" hidden></p><p class="january-signature">May Aura the Mayor</p><p class="january-progress" aria-live="polite"></p>';
+ view.innerHTML='<h2 id="januaryWelcomeHeading" tabindex="-1"></h2><div class="january-narration"><img class="january-speaker" alt="May Aura the Mayor speaks"><div class="january-copy-group"><p class="january-copy"></p><p class="january-detail" hidden></p></div></div><img class="january-art" alt="" hidden><p class="january-progress" aria-live="polite"></p>';
  status.before(view);
  const skip=document.createElement("button");skip.type="button";skip.className="january-skip text-button";skip.textContent="Skip introduction";
  $(dialog,"#competitorMessageButtons").after(skip);
  const state={index:0,view,skip,crest,kicker,crestSrc:crest.getAttribute("src"),crestAlt:crest.alt,kickerText:kicker.textContent,skipping:false};
  states.set(dialog,state);dialog.classList.add("january-organiser");
- crest.src=from+"elfington/wordmark.svg";crest.alt="Elfington";kicker.textContent="A MESSAGE FROM THE MAYOR";
+ crest.src=from+"elfington/wordmark.svg";crest.alt="Elfington";kicker.textContent="MAY AURA THE MAYOR";
  head.hidden=true;body.hidden=true;dialog.setAttribute("aria-labelledby","januaryWelcomeHeading");dialog.removeAttribute("aria-describedby");
  back.onclick=()=>{if(!ack.disabled&&state.index>0)show(dialog,state.index-1,true)};
  skip.onclick=()=>{if(!ack.disabled){state.skipping=true;ack.click()}};

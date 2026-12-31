@@ -15,5 +15,5 @@ export function verifyBubbleReplay(seed,trace,elapsed,allowPartial=false){
   if(n||g.state.objective>prior)rewardTicks++;
  }
  const s=g.state,terminal=s.mode==='lose';if(!allowPartial&&!terminal&&ticks!==MAX_TICKS||!integer(s.score,0,700000000))throw Error('Incomplete bubble replay');
- return {version:VERSION,ticks,score:s.score,objective:s.objective,rewardTicks,eligible:s.objective>=1&&s.score>=300,terminal:terminal?'lose':allowPartial?'cashout':'ranked-cap'};
+ return {version:VERSION,ticks,score:s.score,objective:s.objective,rewardTicks,eligible:s.objective>=1&&s.score>=300,terminal:terminal?'lose':allowPartial?'cashout':'ranked-cap',...(allowPartial?{completed_levels:s.completed}:{})};
 }

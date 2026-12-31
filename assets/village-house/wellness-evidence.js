@@ -7,12 +7,13 @@
  const send=(name,args)=>villageRequest(name,args);
  const signal=(kind,detail)=>window.dispatchEvent(new CustomEvent('elf-wellness-proof',{detail:{kind,...detail}}));
  function cancel(reason='left'){
-  const s=current;current=null;if(!s)return;clearTimeout(s.timer);s.cancelled=true;
+  const s=current;if(s?.finished&&!s.complete&&reason!=='interrupted')return;current=null;if(!s)return;clearTimeout(s.timer);s.cancelled=true;
   if(s.id&&!s.complete)void send('wellnessStep',{p_session_id:s.id,p_seq:s.seq+1,p_events:[],p_op:'cancel'}).catch(()=>{});
   if(s.id&&!s.complete)signal('cancelled',{activity:s.activity,reason});
  }
  async function start(activity){
   if(!enabled(activity))return false;
+  if(current?.finished&&!current.complete){for(let i=0;i<25&&current?.finished&&!current.complete;i++)await new Promise(r=>setTimeout(r,100));if(current?.finished&&!current.complete)return false;}
   cancel();const s={activity,seq:0,events:[],pending:true,cancelled:false,complete:false,finished:false};current=s;
   try{
    const result=await send('wellnessStart',{p_activity:activity});
@@ -27,7 +28,7 @@
  async function tick(s){
   if(current!==s||s.cancelled||s.complete||s.sending)return;
   s.sending=true;clearTimeout(s.timer);
-  if(!s.id||document.hidden){cancel('hidden');return;}
+  if(!s.id||(document.hidden&&!s.finished)){cancel('hidden');return;}
   const batch=s.events.splice(0),op=s.activity==='relax'&&s.finished?'finish':'tick';
   const p={p_session_id:s.id,p_seq:++s.seq,p_events:batch,p_op:op};
   try{

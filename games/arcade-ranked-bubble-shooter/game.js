@@ -260,8 +260,8 @@ if(managed&&!submitted&&!checkpoint.busy&&window.parent!==window){submitted=true
 
 }
 function showStageBoundary(){
- closeSheets();const points=window.elfArcadeDisplayPoints?.(runScore)??runScore;
- $('stageTitle').textContent='LEVEL '+completed+' COMPLETE!';$('stageAward').textContent='+'+(points-(window.elfArcadeDisplayPoints?.(stageBaseRaw)??stageBaseRaw))+' POINTS';$('stageScore').textContent=String(points);$('stageTickets').textContent=String(window.elfArcadeRewardCount?.(Math.floor(points/10))??Math.floor(points/10));
+ closeSheets();const normalized=window.elfArcadeDisplayPoints?.(runScore)??runScore,points=window.elfArcadeCompletionPoints?.(normalized,completed>0)??normalized;
+ $('stageTitle').textContent='LEVEL '+completed+' COMPLETE!';$('stageAward').textContent='+'+(points-(window.elfArcadeCompletionPoints?.(window.elfArcadeDisplayPoints?.(stageBaseRaw)??stageBaseRaw,completed>1)??(window.elfArcadeDisplayPoints?.(stageBaseRaw)??stageBaseRaw)))+' POINTS';$('stageScore').textContent=String(points);$('stageTickets').textContent=String(window.elfArcadeRewardCount?.(Math.floor(points/10))??Math.floor(points/10));
  $('stageContinue').disabled=cashoutPending;$('stageCashout').disabled=false;$('stageCashout').textContent=cashoutPending?'RETRY CASH OUT':'CASH OUT';$('stageStatus').textContent=cashoutPending?'Cash-out awaiting confirmation.':'';
  $('stageBoundary').hidden=false;document.querySelector('.app').inert=true;$('stageContinue').focus({preventScroll:true});updateHud();checkpoint.publish(true);
 }

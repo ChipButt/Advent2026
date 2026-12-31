@@ -64,3 +64,10 @@
 .kitchen-fridge-board{perspective:none!important}
 .kitchen-fridge-board>.kitchen-fridge-door-art{transform:perspective(2400px) rotateY(0deg)}
 .kitchen-fridge-scene.door-opening .kitchen-fridge-door-art{transform:perspective(2400px) rotateY(-86deg)}
+
+/* Two dietary alternatives use two equal controls; absent Meat is not offered. */
+.kitchen-variant-toggle button{flex:1 1 0;min-width:0;width:auto!important}
+
+/* Keep the existing primary Start control visible even when recipe details scroll. */
+.kitchen-intro-actions{position:relative;flex:none;padding:5px 10px 6px;background:#f8e8cde8}.kitchen-intro-actions .gym-action{display:block;width:100%;min-height:42px!important;margin:0!important}
+@media(max-height:480px){.kitchen-intro-actions{padding:3px 8px}.kitchen-intro-actions .gym-action{min-height:38px!important}.kitchen-intro{padding-bottom:4px!important}}

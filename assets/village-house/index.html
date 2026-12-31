@@ -1151,7 +1151,7 @@ function renderAccommodation(c){
   if(!list.children.length)list.textContent='No cottages found.';
  }
  input.oninput=results;results();
- button(c,'Visit a random competitor',()=>{const pool=Object.keys(names).filter(k=>k!=='me'&&k!==current);if(!pool.length){notify('No other cottages available');return;}visit(pool[Math.floor(Math.random()*pool.length)]);},'wide');
+ button(c,'Visit a random competitor',()=>{const pool=Object.keys(names).filter(k=>k!=='me'&&k!==current);if(!pool.length){notify('No other cottages available');return;}visitCompetitor(pool[Math.floor(Math.random()*pool.length)]);},'wide');
 }
 
 const companionSpecies=[['husky','Husky',50],['reindeer','Reindeer',60],['penguin','Penguin',50],['polar-bear','Polar bear',75],['arctic-fox','Arctic fox',60],['snowy-owl','Snowy owl',60],['arctic-hare','Arctic hare',45]];
