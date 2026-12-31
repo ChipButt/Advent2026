@@ -28,15 +28,15 @@
   <clipPath id="hydration-water-plane"><path data-water-clip/></clipPath><clipPath id="hydration-inside"><path d="M2 -4H258L218 450Q214 477 130 478Q46 477 42 450Z"/></clipPath></defs>
   <ellipse cx="130" cy="480" rx="95" ry="11" fill="#133f40" opacity=".20"/>
   <path d="M0 -4H260L227 451Q222 486 130 486Q38 486 33 451Z" fill="url(#hydration-glass-shade)" stroke="#639eac" stroke-width="2.4"/>
-  <g clip-path="url(#hydration-inside)"><path data-liquid fill="url(#hydration-liquid)"/><g data-refraction clip-path="url(#hydration-water-plane)"><path d="M2 -4H258L218 450Q214 477 130 478Q46 477 42 450Z" fill="url(#hydration-refraction)"/><path d="M18 -2Q20 210 51 455M243 -2Q241 225 209 455" fill="none" stroke="#f5ffff" stroke-width="3.5" opacity=".21"/><path d="M40 442Q130 476 220 442M48 454Q130 471 212 454" fill="none" stroke="#f1fdff" stroke-width="2.5" opacity=".4"/></g><path data-surface-shadow fill="none" stroke="#387c9b" stroke-width="2.2" opacity=".22"/><path data-surface fill="none" stroke="#e6ffff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>
+  <g clip-path="url(#hydration-inside)"><path data-liquid fill="url(#hydration-liquid)"/><g data-refraction clip-path="url(#hydration-water-plane)"><path d="M2 -4H258L218 450Q214 477 130 478Q46 477 42 450Z" fill="url(#hydration-refraction)"/><path d="M18 -2Q20 210 51 455M243 -2Q241 225 209 455" fill="none" stroke="#f5ffff" stroke-width="3.5" opacity=".21"/><path d="M40 442Q130 476 220 442M48 454Q130 471 212 454" fill="none" stroke="#f1fdff" stroke-width="2.5" opacity=".4"/></g><path data-depth-plane fill="#dffffe" opacity="0"/><path data-pitch-liquid fill="url(#hydration-liquid)" opacity="0"/><path data-pitch-surface fill="none" stroke="#efffff" stroke-width="2.5" opacity="0"/><path data-surface-shadow fill="none" stroke="#387c9b" stroke-width="2.2" opacity=".22"/><path data-surface fill="none" stroke="#e6ffff" stroke-width="2.4" stroke-linecap="round" opacity=".9"/>
   <path data-stream fill="none" stroke="url(#hydration-stream)" stroke-width="11" stroke-linecap="round" opacity="0"/><ellipse data-splash cx="130" cy="0" rx="17" ry="3" fill="none" stroke="#efffff" stroke-width="1.8" opacity="0"/><ellipse data-ripple cx="130" cy="0" rx="24" ry="4" fill="none" stroke="#d7ffff" stroke-width=".9" opacity="0"/></g>
   
   <path d="M2 -4L43 440Q45 457 62 463" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".65"/><path d="M8 -4L51 438" fill="none" stroke="#c8f5fa" stroke-width="1.8" opacity=".58"/><path d="M258 -4L217 440" fill="none" stroke="#ebffff" stroke-width="2.5" opacity=".53" stroke-linecap="round"/><path d="M43 458Q130 489 217 458" fill="none" stroke="#d9f9fd" stroke-width="4" opacity=".9"/><path d="M48 469Q130 489 212 469" fill="none" stroke="#4489a5" stroke-width="1.8" opacity=".65"/>
-  <path data-pour fill="none" stroke="url(#hydration-stream)" stroke-width="18" stroke-linecap="round" opacity="0"/>
+  <path data-pour fill="none" stroke="url(#hydration-stream)" stroke-width="18" stroke-linecap="round" opacity="0"/><path data-pour-shine fill="none" stroke="#f4ffff" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="8 7" opacity="0"/>
   </svg>`;panel.append(glass);const intro=el('div','hydration-intro');intro.innerHTML='<img src="wellness-water-cooler.svg" alt="">';panel.append(intro);setTimeout(()=>intro.remove(),700);
   const dock=el('div','hydration-dock');const status=el('p','hydration-status');status.hidden=true;const action=el('button','hydration-action','Tap to fill');action.type='button';dock.append(status,action);panel.append(dock);
-  const s={panel,glass,status,action,phase:'ready',fill:0,angle:0,target:0,roll:0,targetRoll:0,held:false,last:0,activeMs:0,finished:false,cancelled:false,settled:false,started:0,motionReady:false,restart:()=>render(host,back)};active=s;
-  const liquid=glass.querySelector('[data-liquid]'),waterClip=glass.querySelector('[data-water-clip]'),refraction=glass.querySelector('[data-refraction]'),ripple=glass.querySelector('[data-ripple]'),surface=glass.querySelector('[data-surface]'),surfaceShadow=glass.querySelector('[data-surface-shadow]'),stream=glass.querySelector('[data-stream]'),splash=glass.querySelector('[data-splash]'),pour=glass.querySelector('[data-pour]');
+  const s={panel,glass,status,action,phase:'ready',fill:0,angle:0,target:0,roll:0,targetRoll:0,held:false,last:0,spill:0,finished:false,cancelled:false,settled:false,started:0,motionReady:false,restart:()=>render(host,back)};active=s;
+  const liquid=glass.querySelector('[data-liquid]'),waterClip=glass.querySelector('[data-water-clip]'),refraction=glass.querySelector('[data-refraction]'),ripple=glass.querySelector('[data-ripple]'),depthPlane=glass.querySelector('[data-depth-plane]'),pitchLiquid=glass.querySelector('[data-pitch-liquid]'),pitchSurface=glass.querySelector('[data-pitch-surface]'),surface=glass.querySelector('[data-surface]'),surfaceShadow=glass.querySelector('[data-surface-shadow]'),stream=glass.querySelector('[data-stream]'),splash=glass.querySelector('[data-splash]'),pour=glass.querySelector('[data-pour]'),pourShine=glass.querySelector('[data-pour-shine]');
   // A lightweight 33-node damped spring surface with nearest-neighbour
   // coupling. Each point responds to the glass's acceleration and to the
   // incoming stream. Numerical column integration solves the surface's
@@ -49,36 +49,76 @@
   let previousRoll=0,previousAngle=0;
   function advanceFluid(dt){
    const rollKick=s.roll-previousRoll,pitchKick=s.angle-previousAngle;previousRoll=s.roll;previousAngle=s.angle;
-   for(let i=0;i<N;i++){const n=(i-(N-1)/2)/((N-1)/2);velocity[i]+=rollKick*n*.9+pitchKick*(1-2*n*n)*.3;}
+   for(let i=0;i<N;i++){const n=(i-(N-1)/2)/((N-1)/2);velocity[i]+=rollKick*n*3.2+pitchKick*(1-2*n*n)*1.15;}
    const sub=Math.max(1,Math.ceil(dt/8.333)),h=dt/sub/1000;
-   for(let step=0;step<sub;step++){for(let i=0;i<N;i++){const l=wave[Math.max(0,i-1)],r=wave[Math.min(N-1,i+1)],distance=(i-(N-1)/2)/1.7;const pressure=s.phase==='fill'?90*Math.exp(-distance*distance):0;accel[i]=190*(l+r-2*wave[i])-25*wave[i]-7.6*velocity[i]+pressure;}
-    for(let i=0;i<N;i++){velocity[i]+=accel[i]*h;wave[i]=clamp(wave[i]+velocity[i]*h,-12,12);}}
+   for(let step=0;step<sub;step++){for(let i=0;i<N;i++){const l=wave[Math.max(0,i-1)],r=wave[Math.min(N-1,i+1)],distance=(i-(N-1)/2)/1.7;const pressure=s.phase==='fill'?90*Math.exp(-distance*distance):0;accel[i]=210*(l+r-2*wave[i])-22*wave[i]-5.2*velocity[i]+pressure;}
+    for(let i=0;i<N;i++){velocity[i]+=accel[i]*h;wave[i]=clamp(wave[i]+velocity[i]*h,-22,22);}}
   }
-  function areaAt(m,b){let result=0;for(const c of columns){const y=b+m*(c.x-130)+wave[c.i]*(1-c.f)+wave[c.i+1]*c.f;result+=Math.max(0,c.bottom-Math.max(c.top,y));}return result;}
-  function paint(now){const m=Math.tan(clamp(s.roll,-34,34)*Math.PI/180),target=total*s.fill*.986;let lo=-300,hi=800;for(let i=0;i<18;i++){const mid=(lo+hi)/2;if(areaAt(m,mid)>target)lo=mid;else hi=mid;}const b=(lo+hi)/2;
-    const points=[];for(let i=0;i<N;i++){const x=i*W/(N-1);points.push([x,b+m*(x-130)+wave[i]]);}
-    // Shape-preserving quadratic segments through adjacent node midpoints.
-    let line=`M0 ${points[0][1]}`;for(let i=1;i<N-1;i++){const a=points[i],c=points[i+1];line+=` Q${a[0]} ${a[1]} ${(a[0]+c[0])/2} ${(a[1]+c[1])/2}`;}line+=` L260 ${points[N-1][1]}`;
-    liquid.setAttribute('d',line+' V780H0Z');waterClip.setAttribute('d',line+' V780H0Z');refraction.style.opacity=s.fill>.003?'1':'0';surface.setAttribute('d',line);surfaceShadow.setAttribute('d',line);surfaceShadow.setAttribute('transform','translate(0 2)');liquid.style.opacity=surface.style.opacity=s.fill>.003?'1':'0';surfaceShadow.style.opacity=s.fill>.003?'.25':'0';
+  // Integrate the volume over the depth of a tapered glass. Each x-column
+  // is a vertical segment of the rigid SVG interior, extruded in z. The
+  // antiderivative of clamp(height,0,H) integrates it exactly over z without
+  // thousands of depth samples. Gravity sets slopes in x (roll) and z (pitch).
+  // The open lip is the top boundary y=0; there is no sealed top plane.
+  const DEPTH=108,fullVolume=total*.986;
+  function integral(t,H){const a=Math.max(0,t),c=Math.max(0,t-H);return .5*(a*a-c*c);}
+  function volumeAt(m,b,p){let result=0;const P=Math.abs(p);for(const c of columns){const y=b+m*(c.x-130)+wave[c.i]*(1-c.f)+wave[c.i+1]*c.f,H=c.bottom-c.top,t=c.bottom-y;result+=P<.001?clamp(t,0,H):(integral(t+P,H)-integral(t-P,H))/(2*P);}return clamp(result,0,total);}
+  function slopes(){const realPitch=clamp(s.angle,0,78),virtualPitch=clamp(realPitch*1.2,0,89.85),virtualRoll=clamp(s.roll,-88,88);return {m:Math.tan(virtualRoll*Math.PI/180),p:DEPTH*Math.tan(virtualPitch*Math.PI/180),horizontal:virtualPitch>=89.5||Math.abs(virtualRoll)>=87.8};}
+  function intercept(m,p,volume){const extent=1000+Math.abs(m)*W+Math.abs(p);let lo=-extent,hi=extent;for(let i=0;i<24;i++){const mid=(lo+hi)/2;if(volumeAt(m,mid,p)>volume)lo=mid;else hi=mid;}return (lo+hi)/2;}
+  function lipGeometry(m,p,horizontal){let lip=-Infinity,lipX=130;for(let i=0;i<N;i++){const x=2+i*256/(N-1),q=-m*(x-130)-wave[i]+Math.abs(p);if(q>lip){lip=q;lipX=x;}}if(Math.abs(m)<.015)lipX=130;
+   // A virtual horizontal glass has its opening below the entire body: the
+   // remaining optical film is drained, rather than holding numerical crumbs.
+   const capacity=horizontal?0:clamp(volumeAt(m,lip,p)/fullVolume,0,1);return {lip,lipX,capacity};}
+  let g={m:0,p:0,horizontal:false,lip:0,lipX:130,capacity:1,b:800,spill:0};
+  function resolveGeometry(dt,allowSpill){
+   const {m,p,horizontal}=slopes(),lip=lipGeometry(m,p,horizontal);let b=intercept(m,p,s.fill*fullVolume),spill=0;
+   const excess=Math.max(0,s.fill-lip.capacity),head=Math.max(0,lip.lip-b);
+   // Hydrostatic head determines the flux; an upright/contained glass has
+   // zero discharge. A bounded mouth flow avoids instant clipping and never
+   // removes more water than actually lies above the lip.
+   if(allowSpill&&excess>1e-7&&(head>0||horizontal)){const effectiveHead=horizontal?Math.max(head,4+30*s.fill):head;const rate=Math.min(.17,.021*Math.sqrt(Math.max(0,effectiveHead)));spill=Math.min(excess,rate*dt/1000);s.fill=Math.max(0,s.fill-spill);if(horizontal&&s.fill<.0003)s.fill=0;b=intercept(m,p,s.fill*fullVolume);}
+   g={m,p,horizontal,...lip,b,spill,excess};
+  }
+  function paint(now){const {m,p,lip,lipX,b,spill}=g,front=Math.abs(p);
+    // During overflow the retained free surface passes through the lower
+    // physical lip; the small excess is represented by the flowing stream.
+    // The front/back intersection makes pitch visible in the clear glass.
+    const planeB=spill>0?Math.max(b,lip):b,frontB=planeB-front,backB=planeB+front;
+    const points=[],backPoints=[];for(let i=0;i<N;i++){const x=i*W/(N-1);points.push([x,frontB+m*(x-130)+wave[i]]);backPoints.push([x,backB+m*(x-130)+wave[i]]);}
+    function trace(a){let line=`M0 ${a[0][1]}`;for(let i=1;i<N-1;i++){const v=a[i],c=a[i+1];line+=` Q${v[0]} ${v[1]} ${(v[0]+c[0])/2} ${(v[1]+c[1])/2}`;}return line+` L260 ${a[N-1][1]}`;}
+    const line=trace(points),backLine=trace(backPoints);
+    // The free surface itself is translucent, with a subtly darker back edge.
+    depthPlane.setAttribute('d',line+` L260 ${backPoints[N-1][1]}`+backPoints.slice(0,-1).reverse().map(v=>` L${v[0]} ${v[1]}`).join('')+' Z');
+    // At strong pitch the phone is showing the near-horizontal glass
+    // from above rather than its upright elevation. Project the measured
+    // mass into the screen-top cross-section: the water runs toward the
+    // opening and the rear meniscus retreats upward as that mass leaves.
+    // A continuous perspective blend prevents any apparent volume jump.
+    const tiltBlend=clamp((s.angle*1.2-58)/23,0,1),topIntercept=tiltBlend>0?intercept(m,0,total-s.fill*fullVolume):0;
+    const projected=[];for(let i=0;i<N;i++){const x=i*W/(N-1);projected.push([x,topIntercept+m*(x-130)+wave[i]*.55]);}
+    const topLine=trace(projected);
+    pitchLiquid.setAttribute('d',topLine+' V-20H0Z');pitchSurface.setAttribute('d',topLine);
+    pitchLiquid.setAttribute('opacity',s.fill>.003?String(tiltBlend):'0');pitchSurface.setAttribute('opacity',s.fill>.003?String(tiltBlend):'0');
+    depthPlane.setAttribute('opacity',s.fill>.003?String(Math.min(.34,front/140*.27)*(1-tiltBlend)):'0');
+    liquid.setAttribute('d',line+' V780H0Z');waterClip.setAttribute('d',line+' V780H0Z');refraction.style.opacity=s.fill>.003?String(1-tiltBlend):'0';surface.setAttribute('d',line);surfaceShadow.setAttribute('d',line);surfaceShadow.setAttribute('transform','translate(0 2)');liquid.style.opacity=surface.style.opacity=s.fill>.003?String(1-tiltBlend):'0';surfaceShadow.style.opacity=s.fill>.003?String(.25*(1-tiltBlend)):'0';
 
     const filling=s.phase==='fill',streamY=clamp(points[(N-1)/2][1],5,475);stream.setAttribute('d',`M130 -2 Q${129+Math.sin(now*.009)*2} ${streamY*.5} 130 ${streamY}`);stream.setAttribute('opacity',filling?'.88':'0');splash.setAttribute('cy',String(streamY));splash.setAttribute('rx',String(9+Math.sin(now*.014)*4));splash.setAttribute('opacity',filling?'.72':'0');ripple.setAttribute('cy',String(streamY+1));const pulse=(now%440)/440;ripple.setAttribute('rx',String(13+21*pulse));ripple.setAttribute('ry',String(2.5+2*pulse));ripple.setAttribute('opacity',filling?String(.44*(1-pulse)):'0');
-    const drinking=s.phase==='drain'&&s.angle>47&&s.fill>0;pour.setAttribute('d','M122 7 Q130 2 130 -18');pour.setAttribute('opacity',drinking?'.65':'0');glass.dataset.fill=s.fill.toFixed(3);glass.dataset.angle=s.angle.toFixed(1);glass.dataset.phase=s.phase;glass.dataset.surfaceArea=String(total?areaAt(m,b)/total:0);glass.dataset.slosh=String(Math.max(...wave)-Math.min(...wave));
+    const drinking=s.phase==='drain'&&spill>0&&s.fill>0,exitX=Math.abs(m)<.06?130:lipX;const direction=exitX<60?-1:exitX>200?1:0;const flowWiggle=Math.sin(now*.018)*1.6;const flowPath=`M${exitX-direction*12+flowWiggle} 20 Q${exitX-direction*5} 4 ${exitX+direction*18} -18`;pour.setAttribute('d',flowPath);pourShine.setAttribute('d',flowPath);pourShine.setAttribute('stroke-dashoffset',String(-(now*.09)%15));pour.setAttribute('opacity',drinking?'.78':'0');pourShine.setAttribute('opacity',drinking?'.78':'0');pour.setAttribute('stroke-width',String(7+Math.min(15,spill*5500)));glass.dataset.fill=s.fill.toFixed(4);glass.dataset.angle=s.angle.toFixed(1);glass.dataset.roll=s.roll.toFixed(1);glass.dataset.phase=s.phase;glass.dataset.surfaceArea=String(total?volumeAt(m,b,p)/total:0);glass.dataset.slosh=String(Math.max(...wave)-Math.min(...wave));glass.dataset.spill=String(spill);glass.dataset.lipX=String(exitX);glass.dataset.capacity=String(g.capacity);
   }
   function tick(now){if(active!==s)return;const dt=s.last?clamp(now-s.last,0,60):0;s.last=now;s.angle+=(s.target-s.angle)*Math.min(1,dt/100);s.roll+=(s.targetRoll-s.roll)*Math.min(1,dt/100);advanceFluid(dt);
     if(s.phase==='fill'){s.fill=Math.min(1,s.fill+dt/1600);if(s.fill===1){s.phase='drain';status.hidden=false;status.textContent=s.motionReady?'Tilt towards you · or hold the glass':'Hold the glass to drink';glass.focus({preventScroll:true});}}
-    else if(s.phase==='drain'){if(s.angle>47){const speed=clamp((s.angle-47)/15,0,1);s.activeMs+=dt*speed;s.fill=Math.max(0,1-s.activeMs/8000);}if(s.fill===0){s.finished=true;s.phase='empty';s.target=0;s.targetRoll=0;status.hidden=true;s.finishTimer=setTimeout(()=>{if(active!==s)return;s.phase='complete';const result=el('h2','hydration-result','Thirst quenched!');result.setAttribute('role','status');panel.append(result);action.hidden=false;action.disabled=false;action.textContent='Back to Wellness Centre';action.onclick=()=>{if(s.ignoreClickUntil>performance.now())return;returnToReception()};void finishProof(s);},2000);}}
-    paint(now);if(s.phase!=='complete'||Math.abs(s.angle)>.05)s.raf=requestAnimationFrame(tick);
+    else if(s.phase==='drain'){resolveGeometry(dt,true);if(s.fill===0){s.finished=true;s.phase='empty';s.target=0;s.targetRoll=0;status.hidden=true;s.finishTimer=setTimeout(()=>{if(active!==s)return;s.phase='complete';const result=el('h2','hydration-result','Thirst quenched!');result.setAttribute('role','status');panel.append(result);action.hidden=false;action.disabled=false;action.textContent='Back to Wellness Centre';action.onclick=()=>{if(s.ignoreClickUntil>performance.now())return;returnToReception()};void finishProof(s);},2000);}}
+    if(s.phase!=='drain')resolveGeometry(0,false);paint(now);if(s.phase!=='complete'||Math.abs(s.angle)>.05)s.raf=requestAnimationFrame(tick);
   }
   function returnToReception(){s.returned=true;stop();back();queueMicrotask(()=>celebrateOnReturn(s));}
-  let neutral=null;s.motion=e=>{if(active!==s||s.held||!Number.isFinite(e.gamma)||!Number.isFinite(e.beta))return;if(!neutral)neutral={g:e.gamma,b:e.beta};const roll=e.gamma-neutral.g,pitch=e.beta-neutral.b;s.targetRoll=clamp(roll,-34,34);s.target=clamp(Math.abs(pitch),0,78);};
+  let neutral=null;s.motion=e=>{if(active!==s||s.held||!Number.isFinite(e.gamma)||!Number.isFinite(e.beta))return;if(!neutral)neutral={g:e.gamma,b:e.beta};const roll=e.gamma-neutral.g,pitch=e.beta-neutral.b;s.targetRoll=clamp(roll,-88,88);s.target=clamp(Math.abs(pitch),0,78);};
   async function enableMotion(){try{const E=window.DeviceOrientationEvent;if(!E)throw Error();if(typeof E.requestPermission==='function'&&await E.requestPermission()!=='granted')throw Error();if(active!==s)return;s.motionReady=true;glass.dataset.motion='enabled';window.addEventListener('deviceorientation',s.motion);if(s.phase==='drain')status.textContent='Tilt towards you · or hold the glass';}catch{glass.dataset.motion='unavailable';if(s.phase==='drain')status.textContent='Hold the glass to drink';}}
   function start(){if(s.phase!=='ready')return;s.phase='fill';s.started=performance.now();action.hidden=true;action.disabled=true;void enableMotion();void startProof(s);s.last=0;s.raf=requestAnimationFrame(tick);}
   action.onclick=start;
-  function hold(e){if(s.phase!=='drain')return;e.preventDefault();s.held=true;s.target=70;s.targetRoll=0;try{glass.setPointerCapture(e.pointerId)}catch{}}
+  function hold(e){if(s.phase!=='drain')return;e.preventDefault();s.held=true;s.target=78;s.targetRoll=0;try{glass.setPointerCapture(e.pointerId)}catch{}}
   function release(){if(s.held&&s.phase!=='drain')s.ignoreClickUntil=performance.now()+350;s.held=false;if(s.phase==='drain'){s.target=0;s.targetRoll=0;}}
   glass.addEventListener('pointerdown',hold);for(const e of ['pointerup','pointercancel','lostpointercapture'])glass.addEventListener(e,release);
-  glass.addEventListener('keydown',e=>{if(s.phase==='drain'&&(e.key===' '||e.key==='Enter')){e.preventDefault();s.held=true;s.target=70;s.targetRoll=0}});glass.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')release()});
-  s.blur=release;window.addEventListener('blur',s.blur);paint(0);
+  glass.addEventListener('keydown',e=>{if(s.phase==='drain'&&(e.key===' '||e.key==='Enter')){e.preventDefault();s.held=true;s.target=78;s.targetRoll=0}});glass.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')release()});
+  s.blur=release;window.addEventListener('blur',s.blur);resolveGeometry(0,false);paint(0);
  }
  window.WellnessHydration={render,stop,hide};
 })();
