@@ -1837,3 +1837,9 @@ html.elfington-world body.elf-w3.elf-frost-ui #eventsView:not([hidden]):has(#arc
  #arcadeHub .word-visual-rules .word-rule-symbol{width:16px;height:16px;font-size:11px}
  #arcadeHub .word-visual-rules .word-remaining-rules{gap:2px;padding:2px 4px}
 }
+
+/* Keep every opponent choice at least 44px tall, without clipping the reward note. */
+@media(max-width:350px),(max-height:650px){
+ #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .word-rule-sheet.arcade-word-difficulty{gap:3px!important;padding:5px 10px!important}
+ #arcadeHub[data-game="word-tiles"][data-screen=detail] .arcade-word-tiles-guide .arcade-word-difficulty-options{gap:4px!important}
+}
