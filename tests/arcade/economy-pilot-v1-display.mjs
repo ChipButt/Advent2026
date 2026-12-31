@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 const source=fs.readFileSync('games/shared/arcade-auto-start.js','utf8').split('/* Ranked game help bridge')[0],parent={},listeners=[];
 const context={window:{},parent,location:{search:'?arcade=ranked'},URLSearchParams,addEventListener:(name,fn)=>listeners.push(fn),Number,Math,Object};vm.runInNewContext(source,context);
-const policy=(raw,cookie,first)=>listeners[0]({source:parent,data:{type:'elf-arcade-init',display_policy:{version:'score-v4',points_basis:'native',raw_score_step:raw,score_first_step:first,cookie_points_version:cookie}}});
+const policy=(raw,cookie,first,floor)=>listeners[0]({source:parent,data:{type:'elf-arcade-init',display_policy:{version:'score-v4',points_basis:'native',raw_score_step:raw,score_first_step:first,qualified_completion_floor_points:floor,cookie_points_version:cookie}}});
 policy(2500);assert.equal(context.window.elfArcadeDisplayPoints(2543),10);policy(1400);assert.equal(context.window.elfArcadeDisplayPoints(2543),18);
 policy(1000);assert.equal(context.window.elfArcadeDisplayPoints(5544),55);
 policy(10);assert.equal(context.window.elfArcadeCookiePoints(62,6),62);
@@ -11,6 +11,8 @@ policy(10,'orders-steady-v1');assert.deepEqual([0,1,5,6,101].map(n=>context.wind
 policy(450,null,350);assert.equal(context.window.elfArcadeDisplayPoints(360),10);assert.equal(context.window.elfArcadeDisplayPoints(4415),100);
 policy(8);assert.deepEqual([10,23,73].map(n=>context.window.elfArcadeDisplayPoints(n)),[12,28,91]);
 policy(700);assert.equal(context.window.elfArcadeDisplayPoints(16790),239);policy(9000);assert.equal(context.window.elfArcadeDisplayPoints(99324),110);policy(1200);assert.equal(context.window.elfArcadeDisplayPoints(147902),1232);
+policy(5000,null,null,10);assert.equal(context.window.elfArcadeCompletionPoints(8,true),10);assert.equal(context.window.elfArcadeCompletionPoints(2,false),2);assert.equal(context.window.elfArcadeCompletionPoints(0,false),0);assert.equal(context.window.elfArcadeCompletionPoints(18,true),18);
+policy(5000);assert.equal(context.window.elfArcadeCompletionPoints(8,true),8);
 const hub=fs.readFileSync('assets/elfington/arcade-hub.js','utf8'),a=hub.indexOf('jigsawTickets=(grid,policy)=>'),b=hub.indexOf(';',a),jigsaw=vm.runInNewContext(hub.slice(a+'jigsawTickets='.length,b),{Array,Number,Math});
 assert.deepEqual([3,4,5,6,7,8].map(n=>jigsaw(n,{})),[2,4,6,9,12,16]);
 assert.deepEqual([3,4,5,6,7,8].map(n=>jigsaw(n,{jigsaw_reward_units:[4,8,16,24,40,60]})),[4,8,16,24,40,60]);
