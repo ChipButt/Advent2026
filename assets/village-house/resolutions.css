@@ -53,3 +53,29 @@
 #resolutionHomeBoost.res-daily .res-clock{display:none}
 #resolutionHomeBoost.res-daily .home-time{font-size:10px;padding:3px 5px}
 .res-row .res-end-daily{display:none!important}
+/* A single persistent cottage scroll, immediately under the thank-you envelope.
+   The badge is part of the same button, never a separate click target. */
+#resolutionButton{top:140px;right:8px;width:62px;height:62px;overflow:visible}
+#resolutionButton .res-scroll-art{width:61px;height:61px;object-fit:contain;filter:none}
+#resolutionButton .res-scroll-ticket{position:absolute;right:-2px;bottom:0;width:31px;height:19px;display:grid;place-items:center;pointer-events:none;filter:drop-shadow(0 1px 1px #203b3270);background:linear-gradient(145deg,#dfb968,#b18b52);clip-path:polygon(0 0,100% 0,100% 30%,91% 50%,100% 70%,100% 100%,0 100%,0 70%,9% 50%,0 30%)}
+#resolutionButton .res-scroll-ticket:before{content:'';position:absolute;inset:2px;background:linear-gradient(#9c64c6,#63368d);clip-path:polygon(0 0,100% 0,100% 30%,91% 50%,100% 70%,100% 100%,0 100%,0 70%,9% 50%,0 30%)}
+#resolutionButton .res-scroll-ticket[hidden]{display:none!important}
+#resolutionButton .res-scroll-ticket [data-home-mult]{position:relative;inset:auto;width:auto;color:#fff7d3!important;font:700 13px/1 ElfResolutionFredoka,Fredoka,sans-serif;text-shadow:0 1px #3f1d63;transform:none;letter-spacing:-.3px;z-index:1}
+#resolutionButton .res-scroll-countdown{position:absolute;top:61px;right:-3px;min-width:92px;text-align:right;white-space:nowrap;font:700 11px/1.1 ElfResolutionFredoka,Fredoka,sans-serif;font-variant-numeric:tabular-nums;color:#264a38;text-shadow:0 1px 2px #fff,0 0 3px #fff;pointer-events:none}
+#resolutionButton .res-scroll-countdown[hidden]{display:none!important}
+#resolutionButton.resolution-scroll-pulse .res-scroll-art{animation:resolutionScrollPulse .6s ease-out}
+@keyframes resolutionScrollPulse{0%,100%{transform:scale(1);filter:none}45%{transform:scale(1.2);filter:drop-shadow(0 0 8px #ffd76b)}}
+@media(prefers-reduced-motion:reduce){#resolutionButton.resolution-scroll-pulse .res-scroll-art{animation:none}}
+.res-select-paper .res-head h2{white-space:normal!important;width:calc(100% - 60px)!important;max-width:none;line-height:1.05!important}
+.res-select-paper .res-counter{flex-direction:column;gap:3px;margin:1px 0 7px}
+.res-dot-row{display:flex;align-items:center;justify-content:center;gap:4px}
+.res-choice[aria-pressed=true]:before{content:none!important;display:none!important}
+.res-choice[aria-pressed=true]{padding:7px 5px!important}
+@media(max-height:365px){.res-select-paper .res-head{min-height:35px}.res-select-paper .res-head h2{font-size:16px!important}.res-select-paper .res-counter{gap:2px;margin:0 0 3px!important}.res-choice[aria-pressed=true]{padding:3px!important}}
+.res-row .res-end-empty{display:none!important}
+.res-row .res-task-instruction{font-size:12px;line-height:1.2;white-space:normal;overflow-wrap:normal}
+.res-row{min-height:58px}
+@media(max-width:340px){.res-row .res-task-instruction{font-size:11px}}
+@media(max-height:365px){.res-row{min-height:42px!important}.res-row .res-task-instruction{font-size:9.5px;line-height:1.09}.res-rows{gap:2px}.res-row strong{font-size:11px}}
+#resolutionButton .res-scroll-ticket{right:auto;left:50%;bottom:auto;top:60px;transform:translateX(-50%);width:39px;height:20px}
+#resolutionButton .res-scroll-countdown{top:82px;right:auto;left:50%;transform:translateX(-50%);min-width:auto;text-align:center;font:700 11px/1 ElfResolutionFredoka,Fredoka,sans-serif;color:#284d3c}

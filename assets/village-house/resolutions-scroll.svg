@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="January resolutions parchment">
+ <defs>
+  <linearGradient id="paper" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f5d697"/><stop offset=".22" stop-color="#fff3cc"/><stop offset=".55" stop-color="#f6dfa6"/><stop offset=".85" stop-color="#eed096"/><stop offset="1" stop-color="#bf8641"/></linearGradient>
+  <linearGradient id="roll" x1=".1" y1="0" x2=".3" y2="1"><stop stop-color="#fff5ce"/><stop offset=".27" stop-color="#f7dfaa"/><stop offset=".72" stop-color="#c7914f"/><stop offset="1" stop-color="#a06a35"/></linearGradient>
+  <linearGradient id="curl" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#9a6635"/><stop offset=".43" stop-color="#b77e40"/><stop offset=".74" stop-color="#f9e1ab"/><stop offset="1" stop-color="#fff3cb"/></linearGradient>
+  <linearGradient id="ink" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#577c4d"/><stop offset="1" stop-color="#25523d"/></linearGradient>
+  <linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#ffe5a1"/><stop offset=".5" stop-color="#b68b45"/><stop offset="1" stop-color="#805226"/></linearGradient>
+  <filter id="shadow" x="-.2" y="-.2" width="1.5" height="1.6"><feDropShadow dx="0" dy="2.4" stdDeviation="1.7" flood-color="#253c32" flood-opacity=".36"/></filter>
+ </defs>
+ <g transform="rotate(-7 50 50)" stroke-linejoin="round" filter="url(#shadow)">
+  <!-- The paper continuously curls around each rolled end; no cut-out joints. -->
+  <path d="M23 16Q42 12 79 12Q85 13 85 22L80 36Q77 62 84 82Q61 87 21 84Q18 71 20 60Q21 37 17 23Z" fill="url(#paper)" stroke="#865726" stroke-width="2.3"/>
+  <path d="M25 27Q46 24 77 25M25 76Q53 79 78 75" fill="none" stroke="#b6874d" opacity=".53" stroke-width=".8"/>
+  <path d="M24 29Q22 47 25 66M75 31Q72 48 78 68" fill="none" stroke="#fff1ce" stroke-width="1.4" opacity=".75"/>
+  <!-- Top roll: an end recessed into the continuous wrapped sheet. -->
+  <path d="M22 9Q49 11 80 7Q89 6 91 14Q93 23 85 28Q54 30 26 31Q16 32 13 25Q9 16 15 11Q18 8 22 9Z" fill="url(#roll)" stroke="#865726" stroke-width="2.2"/>
+  <path d="M20 9C13 8 9 15 11 22C13 29 20 32 25 27C29 23 27 14 23 11Z" fill="url(#curl)" stroke="#8b5a2b" stroke-width="1.6"/>
+  <path d="M19 13C14 12 12 18 15 23C17 27 22 27 24 23C26 18 22 14 19 15C16 16 17 21 20 22C22 21 22 18 20 18" fill="#a76e37" fill-opacity=".74" stroke="#875326" stroke-width="1.15" stroke-linecap="round"/>
+  <path d="M12 20Q17 27 22 24M14 12Q17 9 21 11" fill="none" stroke="#ffe9b6" stroke-width="1.1" stroke-linecap="round" opacity=".92"/>
+  <path d="M27 13Q31 19 28 25" stroke="#70491f" stroke-width=".9" fill="none" opacity=".55"/>
+  <path d="M33 17Q53 18 83 14" stroke="#fff8db" fill="none" stroke-width="2.3" stroke-linecap="round" opacity=".52"/>
+  <path d="M29 13Q57 15 82 10Q86 9 88 13M29 26Q57 26 85 23" fill="none" stroke="#fff6d6" stroke-width="1.5" stroke-linecap="round" opacity=".8"/>
+  <!-- A small gold compass-like header mark makes it a village document. -->
+  <g stroke="url(#gold)" fill="none" stroke-width="1.5"><path d="M48 36l4-5 4 5-4 5z"/><path d="M37 36h8m14 0h8"/></g>
+  <!-- Five distinct checklist lines, rendered as ink at icon size. -->
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+
+   <path d="M41 45h23M41 52.5h27M41 60h21M41 67.5h28M41 75h18" stroke="#916738" stroke-width="1.95" opacity=".82"/>
+   <path d="M31 42.5h5v5h-5z" stroke="#ad8851" stroke-width="1" opacity=".8"/><path d="M31 50.0h5v5h-5z" stroke="#ad8851" stroke-width="1" opacity=".8"/><path d="M31 57.5h5v5h-5z" stroke="#ad8851" stroke-width="1" opacity=".8"/><path d="M31 65.0h5v5h-5z" stroke="#ad8851" stroke-width="1" opacity=".8"/><path d="M31 72.5h5v5h-5z" stroke="#ad8851" stroke-width="1" opacity=".8"/>
+  </g>
+  <!-- Lower roll, reversed curl with a shaded open end. -->
+  <path d="M18 82Q40 80 75 77Q87 74 89 82Q92 91 83 95Q50 98 19 94Q11 93 12 87Q13 83 18 82Z" fill="url(#roll)" stroke="#865726" stroke-width="2.2"/>
+  <path d="M81 77C88 74 92 79 91 86C90 93 84 97 79 93C74 89 75 82 78 79Z" fill="url(#curl)" stroke="#865526" stroke-width="1.8"/>
+  <path d="M83 80C87 78 90 82 88 87C86 92 81 93 79 89C77 85 80 82 83 83C86 84 84 88 82 87" fill="#9c6531" fill-opacity=".72" stroke="#855226" stroke-width="1.15" stroke-linecap="round"/>
+  <path d="M80 79Q86 75 89 82M79 90Q81 94 85 91" fill="none" stroke="#ffe7af" stroke-linecap="round" stroke-width="1.1"/>
+  <path d="M18 89Q42 92 72 87" fill="none" stroke="#98612c" stroke-opacity=".45" stroke-width="1.1"/>
+  <path d="M25 83Q48 83 73 79" fill="none" stroke="#fff5d0" stroke-opacity=".85" stroke-width="1.7" stroke-linecap="round"/>
+  <path d="M18 85Q47 85 75 80" stroke="#fff6d6" stroke-width="1.7" fill="none" stroke-linecap="round" opacity=".8"/>
+ </g>
+</svg>
