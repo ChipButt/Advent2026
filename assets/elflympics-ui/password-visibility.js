@@ -1,6 +1,7 @@
 (()=>{"use strict";
-for(const formId of ["authForm","recoveryForm","changePasswordForm"]){
- const form=document.getElementById(formId);if(!form)continue;
+const bound=new WeakMap();
+function attach(form){
+ if(!form||bound.has(form))return;
  const fields=[...form.querySelectorAll(".password-visibility")].map(box=>{
   const input=box.querySelector("input"),button=box.querySelector("button"),label=button.dataset.passwordLabel;
   const setVisible=visible=>{
@@ -12,8 +13,12 @@ for(const formId of ["authForm","recoveryForm","changePasswordForm"]){
   return ()=>setVisible(false);
  });
  const mask=()=>fields.forEach(hide=>hide());
+ bound.set(form,mask);
  form.addEventListener("reset",mask);
- form.closest("dialog")?.addEventListener("close",e=>{if(!e.currentTarget.open)mask();});
+ form.closest("dialog")?.addEventListener("close",e=>{if(!e.currentTarget.open)mask();},{once:form.id.startsWith("family")});
  mask();
 }
+window.elfAttachPasswordVisibility=attach;
+window.elfMaskPasswords=form=>bound.get(form)?.();
+for(const id of ["authForm","recoveryForm","changePasswordForm","familyManageForm","familyResetForm"])attach(document.getElementById(id));
 })();

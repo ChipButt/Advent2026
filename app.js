@@ -3601,6 +3601,7 @@ familyDialog.addEventListener("close",()=>{if(!familyDialog.open){familySwitchin
 function familyModal(title,content,locked=false){
  familyMustChoose=locked;
  familyDialog.innerHTML='<div class="modal">'+(locked?'':'<button class="close" type="button" aria-label="Close" data-family-close>×</button>')+'<div class="auth-modal-scroll"><img class="modal-crest" src="./assets/elflympics-logo-approved.png" alt="Elflympics"><span class="kicker dark">FAMILY CLUBHOUSE</span><h2>'+clean(title)+'</h2>'+content+'</div></div>';
+ familyDialog.querySelectorAll("#familyManageForm,#familyResetForm").forEach(form=>window.elfAttachPasswordVisibility?.(form));
  familyDialog.querySelector("[data-family-close]")?.addEventListener("click",()=>{if(familyBusyFlag)return;if(canCancelFamilySwitch())cancelFamilySwitch();else familyDialog.close();});
  if(!familyDialog.open)familyDialog.showModal();
 }
@@ -3699,7 +3700,7 @@ function openFamilyManage(){
  if(!state.session||familyChild()){if(familyDevice)void openFamilyPicker();else openAuth("login");return;}
  if(state.race)return;
  const initial=!familyDevice;
- familyModal("Manage family",'<form id="familyManageForm"><label>Competitor name<input name="name" autocomplete="off" minlength="3" maxlength="28" required></label><label>Competitor PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label>'+(initial?'<label>Your own competitor PIN<input name="parentPin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label><p>Choose your own six-digit PIN to protect your profile too.</p>':'')+'<label>Family account password<input name="password" type="password" autocomplete="current-password" required></label><p data-family-status role="status"></p><button class="primary full" type="submit">Add competitor</button></form><div id="familyMembers"></div>');
+ familyModal("Manage family",'<form id="familyManageForm"><label>Competitor name<input name="name" autocomplete="off" minlength="3" maxlength="28" required></label><label>Competitor PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label>'+(initial?'<label>Your own competitor PIN<input name="parentPin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label><p>Choose your own six-digit PIN to protect your profile too.</p>':'')+'<div class="password-visibility"><label>Family account password<input name="password" type="password" autocomplete="current-password" required id="familyManageForm-password" autocapitalize="none" autocorrect="off" spellcheck="false"></label><button type="button" class="password-visibility-toggle" data-password-label="family account password" aria-controls="familyManageForm-password" aria-label="Show family account password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.7"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div><p data-family-status role="status"></p><button class="primary full" type="submit">Add competitor</button></form><div id="familyMembers"></div>');
  const form=$("familyManageForm"),list=$("familyMembers");
  async function renderMembers(){
   if(!familyDevice)return;
@@ -3719,12 +3720,12 @@ function openFamilyManage(){
    if(result.activated){saveFamilyDevice({token:result.device,preferred:mainProfileId()});clearPlaying();familyBusyFlag=false;await openFamilyPicker();return;}
    familyStatus("Competitor created.");await renderMembers();
   }catch(err){familyStatus(err.message,true);}
-  finally{form.elements.password.value="";form.elements.pin.value="";if(form.elements.parentPin)form.elements.parentPin.value="";familyBusy(false);}
+  finally{form.elements.password.value="";form.elements.pin.value="";if(form.elements.parentPin)form.elements.parentPin.value="";window.elfMaskPasswords?.(form);familyBusy(false);}
  };
  void renderMembers().catch(e=>familyStatus(e.message,true));
 }
 function openFamilyReset(p,fromPicker){
- familyModal(p.hasPin?"Reset PIN":"Set competitor PIN",'<p>'+clean(p.name)+'</p><form id="familyResetForm"><label>Family account password<input name="password" type="password" autocomplete="current-password" required></label><label>New six-digit PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label><p data-family-status role="status"></p><button class="primary full" type="submit">Save PIN</button></form><button class="text-button" type="button" id="familyBack">Back</button>',fromPicker&&!canCancelFamilySwitch());
+ familyModal(p.hasPin?"Reset PIN":"Set competitor PIN",'<p>'+clean(p.name)+'</p><form id="familyResetForm"><div class="password-visibility"><label>Family account password<input name="password" type="password" autocomplete="current-password" required id="familyResetForm-password" autocapitalize="none" autocorrect="off" spellcheck="false"></label><button type="button" class="password-visibility-toggle" data-password-label="family account password" aria-controls="familyResetForm-password" aria-label="Show family account password" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.8-6 10-6 10 6 10 6-3.8 6-10 6-10-6-10-6Z"/><circle cx="12" cy="12" r="2.7"/><path class="eye-slash" d="M3 3l18 18"/></svg></button></div><label>New six-digit PIN<input name="pin" type="password" inputmode="numeric" autocomplete="off" pattern="[0-9]{6}" maxlength="6" required></label><p data-family-status role="status"></p><button class="primary full" type="submit">Save PIN</button></form><button class="text-button" type="button" id="familyBack">Back</button>',fromPicker&&!canCancelFamilySwitch());
  $("familyBack").onclick=()=>fromPicker?void openFamilyPicker(null,canCancelFamilySwitch()):openFamilyManage();
  const form=$("familyResetForm");form.onsubmit=async e=>{
   e.preventDefault();if(familyBusyFlag)return;familyBusy(true);
@@ -3732,7 +3733,7 @@ function openFamilyReset(p,fromPicker){
    await familyRequest({action:"reset",id:p.id,password:form.elements.password.value,pin:form.elements.pin.value},true);
    form.reset();familyBusyFlag=false;
    if(state.session?.user?.id===p.id)await openFamilyPicker();else if(fromPicker)await openFamilyPicker(null,canCancelFamilySwitch());else openFamilyManage();
-  }catch(err){familyStatus(err.message,true);}finally{form.elements.password.value="";form.elements.pin.value="";familyBusy(false);}
+  }catch(err){familyStatus(err.message,true);}finally{form.reset();familyBusy(false);}
  };
 }
 function familyPreferredCrown(){return '<svg class="family-crown" viewBox="0 0 32 28" aria-hidden="true" focusable="false"><path d="M4 8L10.5 14L16 4L21.5 14L28 8L24.5 23H7.5Z" fill="#f6ca58" stroke="#8b5a14" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 20H24M12 16L16 18L20 16" fill="none" stroke="#fff0ad" stroke-width="1.6" stroke-linecap="round"/><circle cx="4" cy="7" r="2.2" fill="#ffe6a0" stroke="#8b5a14"/><circle cx="16" cy="3.5" r="2.2" fill="#ffe6a0" stroke="#8b5a14"/><circle cx="28" cy="7" r="2.2" fill="#ffe6a0" stroke="#8b5a14"/></svg>';}
