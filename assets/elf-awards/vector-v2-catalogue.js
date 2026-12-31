@@ -726,5 +726,110 @@ window.ElfAwardsV2Catalogue=[
       }
     ],
     "unit": ""
+  },
+  {
+    "id": "resolutions",
+    "name": "January Resolutions",
+    "unit": "Full resolution days",
+    "awards": [
+      {
+        "milestone": 1,
+        "name": "Fresh Start",
+        "icon": "resolutions",
+        "detail": "Complete all five daily resolutions on any day in January."
+      },
+      {
+        "milestone": 3,
+        "name": "Habit Forming",
+        "icon": "resolutions",
+        "detail": "Complete all five daily resolutions on 3 separate January days."
+      },
+      {
+        "milestone": 7,
+        "name": "One Whole Week",
+        "icon": "resolutions",
+        "detail": "Complete all five daily resolutions on 7 separate January days."
+      },
+      {
+        "milestone": 15,
+        "name": "Resolution Regular",
+        "icon": "resolutions",
+        "detail": "Complete all five daily resolutions on 15 separate January days."
+      },
+      {
+        "milestone": 25,
+        "name": "New Year Champion",
+        "icon": "resolutions",
+        "detail": "Complete all five daily resolutions on 25 separate January days."
+      }
+    ]
+  },
+  {
+    "id": "wellness",
+    "name": "Wellness Regular",
+    "unit": "Wellness sessions completed",
+    "awards": [
+      {
+        "milestone": 1,
+        "name": "First Steps",
+        "icon": "wellness",
+        "detail": "Complete a verified Wellness Centre activity. Gym, Sauna, Kitchen and Hydration all count."
+      },
+      {
+        "milestone": 5,
+        "name": "Feeling Good",
+        "icon": "wellness",
+        "detail": "Complete 5 verified Wellness Centre activities. Gym, Sauna, Kitchen and Hydration all count."
+      },
+      {
+        "milestone": 15,
+        "name": "Wellness Hero",
+        "icon": "wellness",
+        "detail": "Complete 15 verified Wellness Centre activities. Gym, Sauna, Kitchen and Hydration all count."
+      },
+      {
+        "milestone": 30,
+        "name": "Healthy Habits",
+        "icon": "wellness",
+        "detail": "Complete 30 verified Wellness Centre activities. Gym, Sauna, Kitchen and Hydration all count."
+      }
+    ]
+  },
+  {
+    "id": "arcade",
+    "name": "Arcade Player",
+    "unit": "Arcade games completed",
+    "awards": [
+      {
+        "milestone": 1,
+        "name": "First Credit",
+        "icon": "arcade",
+        "detail": "Complete a ranked Arcade game. Machine and table games both count."
+      },
+      {
+        "milestone": 10,
+        "name": "Game On",
+        "icon": "arcade",
+        "detail": "Complete 10 ranked Arcade games. Machine and table games both count."
+      },
+      {
+        "milestone": 25,
+        "name": "Arcade Regular",
+        "icon": "arcade",
+        "detail": "Complete 25 ranked Arcade games. Machine and table games both count."
+      },
+      {
+        "milestone": 50,
+        "name": "Arcade Ace",
+        "icon": "arcade",
+        "detail": "Complete 50 ranked Arcade games. Machine and table games both count."
+      },
+      {
+        "milestone": 100,
+        "name": "Arcade All-Star",
+        "icon": "arcade",
+        "detail": "Complete 100 ranked Arcade games. Machine and table games both count."
+      }
+    ]
   }
 ];
