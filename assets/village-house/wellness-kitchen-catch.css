@@ -100,3 +100,24 @@ html.wellness-kitchen-active .app #villageHero[data-hero=gym]{
 .kitchen-shell[data-mode=collect] .kitchen-penalty-notice{position:absolute;top:100%;left:50%;transform:translate(-50%,-3px);background:#8d3434;color:#fff4da;border:1px solid #6f2525;border-radius:8px;padding:3px 7px;white-space:nowrap;font:700 14px/1 GymFredoka,sans-serif;pointer-events:none;z-index:7}
 .kitchen-shell[data-mode=collect] .kitchen-penalty-notice[hidden]{display:none}
 .kitchen-shell[data-mode=collect] .kitchen-time.penalty-flash{color:#9d302b}
+
+/* Readable recipe checklist: names and quantities remain visible as the food
+   falls, and a completed target turns green instead of relying on colour alone. */
+.kitchen-shell[data-mode=collect] .kitchen-checklist{flex:none;margin:0 8px 5px;padding:5px;border:1px solid #d0ad64;border-radius:11px;background:linear-gradient(#fff9e7,#f6e5bf);box-shadow:0 2px 4px #69502d20}
+.kitchen-shell[data-mode=collect] .kitchen-checklist-heading{font:650 15px/1.1 GymFredoka,sans-serif;text-align:center;color:#60461a;margin:0 0 5px}
+.kitchen-shell[data-mode=collect] .kitchen-targets{background:none!important;padding:0!important;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;overflow:visible}
+.kitchen-shell[data-mode=collect] .kitchen-target{display:flex;flex-direction:row;justify-content:flex-start;gap:3px;min-height:37px;padding:2px 3px;border:1px solid #c99d4c;border-radius:7px;background:#fff6dc}
+.kitchen-shell[data-mode=collect] .kitchen-target .kitchen-ingredient-art{width:35px;height:35px;flex:0 0 35px}
+.kitchen-shell[data-mode=collect] .kitchen-target-detail{gap:2px}
+.kitchen-shell[data-mode=collect] .kitchen-target-label{font:550 11px/1.05 GymFredoka,sans-serif;overflow-wrap:anywhere;color:#59431e}
+.kitchen-shell[data-mode=collect] .kitchen-count{font-size:14px!important;color:#684b1c!important;white-space:nowrap}
+.kitchen-shell[data-mode=collect] .kitchen-target.complete{background:#e0edce;border-color:#7a9863}
+.kitchen-shell[data-mode=collect] .kitchen-target.complete .kitchen-count{color:#315b37!important}
+.kitchen-shell[data-mode=collect] .kitchen-target.just-caught{animation:kitchen-target-catch .65s ease-out}
+.kitchen-shell[data-mode=collect] .kitchen-catch-notice{position:absolute;bottom:88px;left:50%;max-width:90%;white-space:nowrap;transform:translateX(-50%);padding:6px 12px;background:#30593b;color:#fff7c6;border:2px solid #e8c56b;box-shadow:0 2px 6px #26442a66;border-radius:14px;font:650 18px/1.1 GymFredoka,sans-serif;z-index:9;pointer-events:none}
+.kitchen-shell[data-mode=collect] .kitchen-catch-notice[hidden]{display:none}
+.kitchen-shell[data-mode=collect] .kitchen-catch-notice.visible-catch{animation:kitchen-catch-notice .9s ease-out both}
+@keyframes kitchen-target-catch{0%{transform:scale(.95);background:#cce69b}30%{transform:scale(1.03);background:#ffe797}100%{transform:scale(1)}}
+@keyframes kitchen-catch-notice{0%{opacity:0;transform:translate(-50%,12px) scale(.83)}16%,70%{opacity:1;transform:translate(-50%,0) scale(1)}100%{opacity:.8;transform:translate(-50%,-12px)}}
+@media(max-width:340px){.kitchen-shell[data-mode=collect] .kitchen-checklist{margin:0 5px 4px;padding:4px}.kitchen-shell[data-mode=collect] .kitchen-checklist-heading{font-size:13px;margin-bottom:3px}.kitchen-shell[data-mode=collect] .kitchen-targets{gap:3px}.kitchen-shell[data-mode=collect] .kitchen-target{gap:2px;padding:2px;min-height:32px}.kitchen-shell[data-mode=collect] .kitchen-target .kitchen-ingredient-art{width:29px;height:29px;flex-basis:29px}.kitchen-shell[data-mode=collect] .kitchen-target-label{font-size:10px}.kitchen-shell[data-mode=collect] .kitchen-count{font-size:12px!important}.kitchen-shell[data-mode=collect] .kitchen-catch-notice{bottom:75px;font-size:16px}}
+@media(prefers-reduced-motion:reduce){.kitchen-shell[data-mode=collect] .kitchen-catch-notice.visible-catch,.kitchen-shell[data-mode=collect] .kitchen-target.just-caught{animation:none}}
