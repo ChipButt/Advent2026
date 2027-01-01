@@ -80,17 +80,17 @@ if(process.env.WELLNESS_SFX==='1'){
  const trace=()=>sfxFrame.evaluate(()=>window.sfxTrace);
  const plays=async()=> (await trace()).filter(x=>x.play).map(x=>x.play);
  await frame.locator('[data-entry=sauna]').click();assert.deepEqual(await plays(),['sauna-steam.m4a']);
- await frame.getByRole('button',{name:'Back to Wellness Centre'}).click();
+ await tab.click();await frame.locator('[data-hydration-cooler]').waitFor();
  assert.ok((await trace()).some(x=>x.pause==='sauna-steam.m4a'));
  await sfxFrame.evaluate(()=>localStorage.setItem('elf-gym-sauna-sound','off'));
  await frame.locator('[data-entry=sauna]').click();assert.equal((await plays()).length,1);
- await frame.getByRole('button',{name:'Back to Wellness Centre'}).click();
+ await tab.click();await frame.locator('[data-hydration-cooler]').waitFor();
  await frame.locator('[data-entry=kitchen]').click();assert.deepEqual(await plays(),['sauna-steam.m4a','kitchen-board-chops.m4a']);
- await frame.getByRole('button',{name:'Back to Wellness Centre'}).click();
+ await tab.click();await frame.locator('[data-hydration-cooler]').waitFor();
  assert.ok((await trace()).some(x=>x.pause==='kitchen-board-chops.m4a'));
  await sfxFrame.evaluate(()=>localStorage.setItem('elflympics-sound-muted','1'));
  await frame.locator('[data-entry=kitchen]').click();assert.equal((await plays()).length,2);
- await frame.getByRole('button',{name:'Back to Wellness Centre'}).click();
+ await tab.click();await frame.locator('[data-hydration-cooler]').waitFor();
  await sfxFrame.evaluate(()=>localStorage.removeItem('elflympics-sound-muted'));
  await frame.locator('[data-hydration-cooler]').click();await frame.locator('[data-hydration-pickup]').click();
  await frame.locator('.hydration-action').click();assert.deepEqual(await plays(),['sauna-steam.m4a','kitchen-board-chops.m4a','water-fill-v2.m4a']);
@@ -99,7 +99,7 @@ if(process.env.WELLNESS_SFX==='1'){
 }
 await frame.locator('[data-hydration-cooler]').waitFor({state:'visible'});
 await p.screenshot({path:'/tmp/hydration-ripple-'+w+'-lobby.png'});
-await frame.locator('[data-hydration-cooler]').click();await frame.locator('[data-hydration-pickup]').waitFor();await p.waitForTimeout(900);assert.equal(await frame.locator('.hydration-glass').count(),0);assert.ok(await frame.locator('.hydration-cooler-back').isVisible());await p.screenshot({path:'/tmp/hydration-pickup-'+w+'.png'});await frame.locator('[data-hydration-pickup]').click();assert.equal(await frame.locator('.hydration-exit').count(),0);
+await frame.locator('[data-hydration-cooler]').click();await frame.locator('[data-hydration-pickup]').waitFor();await p.waitForTimeout(900);assert.equal(await frame.locator('.hydration-glass').count(),0);assert.equal(await frame.locator('.hydration-cooler-back').count(),0);await tab.click();await frame.locator('[data-hydration-cooler]').waitFor();await frame.locator('[data-hydration-cooler]').click();await frame.locator('[data-hydration-pickup]').waitFor();await p.screenshot({path:'/tmp/hydration-pickup-'+w+'.png'});await frame.locator('[data-hydration-pickup]').click();assert.equal(await frame.locator('.hydration-exit').count(),0);
 const glass=frame.locator('.hydration-glass');await glass.waitFor({state:'visible'});await p.waitForTimeout(750);assert.equal(await p.locator('.masthead').isVisible(),false);assert.equal(await p.locator('.bottom-nav').isVisible(),true);const gb=await glass.boundingBox();console.log('GLASS',gb);assert.ok(gb.y<6);assert.ok(gb.height>h*.79);
 await p.screenshot({path:'/tmp/hydration-ripple-'+w+'-ready.png'});
 const action=frame.locator('.hydration-action');
