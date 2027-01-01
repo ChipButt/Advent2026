@@ -22,14 +22,17 @@ if(coarse){
  if(game==="christmas-village-hunt"){const knob=document.getElementById("knob"),pad=document.getElementById("joystick");knob?.style.setProperty("opacity","1","important");knob?.style.setProperty("margin","0","important");if(pad&&!pad.querySelector(".ea-joy-ring")){const ring=document.createElement("span");ring.className="ea-joy-ring";ring.setAttribute("aria-hidden","true");pad.insertBefore(ring,knob)}for(const el of document.querySelectorAll(".controls .desktop-key"))el.style.setProperty("display","none","important");}
 
  if(game!=="christmas-village-hunt"){
-  const axis=game==="snowy-crossing"?"three":game==="snow-shoveller"?"analog2":game==="tiny-ski-run"?"analogX":"horizontal",repeat=game==="snowy-crossing"?220:game==="christmas-dash"?270:0;
+  const axis=game==="snowy-crossing"?"three":game==="snow-shoveller"?"analog2":game==="tiny-ski-run"?"analogX":"horizontal",repeat=game==="snowy-crossing"?360:game==="christmas-dash"?270:0,firstRepeat=game==="snowy-crossing"?500:repeat;
   const pad=document.createElement("div");pad.id="eaUnifiedJoystick";pad.className="ea-unified-joystick";pad.dataset.axis=axis;pad.setAttribute("role","group");pad.setAttribute("aria-label",axis==="three"?"Joystick: left, right or forward":axis==="analog2"?"Joystick: move in any direction":"Joystick: left or right");
   pad.innerHTML='<span class="ea-joy-ring"></span><span class="ea-joy-direction ea-joy-left" aria-hidden="true">‹</span><span class="ea-joy-direction ea-joy-right" aria-hidden="true">›</span>'+((axis==="three"||axis==="analog2")?'<span class="ea-joy-direction ea-joy-up" aria-hidden="true">⌃</span>':'')+(axis==="analog2"?'<span class="ea-joy-direction ea-joy-down" aria-hidden="true">⌄</span>':'')+'<span class="ea-joy-knob" aria-hidden="true"></span>';
   document.body.append(pad);
   let pointer=null,direction=null,timer=null;
   const send=(d,x=0,y=0)=>window.elfArcadeJoystickInput?.(d,x,y);
   window.elfArcadeJoystickActive=()=>pointer!==null;
-  const change=(d,trusted=false)=>{if(direction===d)return;direction=d;window.elfArcadeActionDetent?.(d,0,0,trusted);if(timer){clearInterval(timer);timer=null}send(d);if(repeat&&d)timer=setInterval(()=>send(direction),repeat)};
+  const change=(d,trusted=false)=>{if(direction===d)return;direction=d;window.elfArcadeActionDetent?.(d,0,0,trusted);if(timer!==null){clearTimeout(timer);clearInterval(timer);timer=null}send(d);
+   if(repeat&&d&&game!=="snowy-crossing"){timer=setInterval(()=>send(direction),repeat);return;}
+   if(repeat&&d){const held=d;const tick=()=>{if(pointer===null||direction!==held){timer=null;return;}send(held);timer=setTimeout(tick,repeat);};timer=setTimeout(tick,firstRepeat);}
+  };
   function update(e){const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,visualRange=r.width*.28;
    // Previously tuned Frost Peak and Village Dash retain their input mapping.
    if(game==="tiny-ski-run"||game==="christmas-dash"){
@@ -54,12 +57,12 @@ if(coarse){
    const three=axis==="three",horizontal=Math.abs(x),up=three?Math.max(0,-y):0;
    const previousMagnitude=direction==="up"?up:direction==="left"?Math.max(0,-x):direction==="right"?Math.max(0,x):0;
    let target=three&&up>horizontal?"up":x<0?"left":"right",length=target==="up"?up:horizontal;
-   const engage=three?Math.max(16,r.width*.155):Math.max(14,r.width*.14),release=three?Math.max(10,r.width*.10):Math.max(9,r.width*.09);
+   const engage=three?Math.max(22,r.width*.22):Math.max(14,r.width*.14),release=three?Math.max(12,r.width*.12):Math.max(9,r.width*.09);
    // At a diagonal Meadow Hop retains a held direction until the other axis
    // is decisively stronger, preventing accidental lane/forward oscillation.
-   if(three&&direction&&previousMagnitude>=release&&target!==direction&&length<previousMagnitude*1.25){target=direction;length=previousMagnitude;}
+   if(three&&direction&&previousMagnitude>=release&&target!==direction&&length<previousMagnitude*1.40+3){target=direction;length=previousMagnitude;}
    const threshold=target===direction?release:engage,active=length>=threshold?target:null;
-   const travel=Math.min(visualRange,length),dx=target==="left"?-travel:target==="right"?travel:0,dy=target==="up"?-travel:0;
+   const travel=Math.min(visualRange,three&&!active?0:length),dx=target==="left"?-travel:target==="right"?travel:0,dy=target==="up"?-travel:0;
    pad.style.setProperty("--joy-x",dx+"px");pad.style.setProperty("--joy-y",dy+"px");
    change(active,e.isTrusted);
   }
@@ -67,6 +70,7 @@ if(coarse){
   pad.addEventListener("pointerdown",e=>{if(pointer!==null||e.button!==0)return;e.preventDefault();e.stopPropagation();pointer=e.pointerId;pad.dataset.held="true";try{pad.setPointerCapture(pointer)}catch(_){}update(e)});
   pad.addEventListener("pointermove",e=>{if(e.pointerId===pointer){e.preventDefault();update(e)}});
   for(const evt of ["pointerup","pointercancel","lostpointercapture"])pad.addEventListener(evt,release);
+  if(game==="snowy-crossing")window.elfArcadeJoystickReset=()=>release();
   window.addEventListener("blur",()=>release());document.addEventListener("visibilitychange",()=>{if(document.hidden)release()});
  }
 }

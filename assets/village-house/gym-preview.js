@@ -49,7 +49,7 @@
  const WORLD=Object.freeze({width:400,height:500,treadmill:{x:100,y:370},lift:{x:238,y:411},jump:{x:200,y:470}});
  function cameraFor(sw,sh,id){
  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));let scale,left,top;
- if(!id){scale=Math.max(sw/WORLD.width,sh/WORLD.height);left=(WORLD.width-sw/scale)/2;top=(WORLD.height-sh/scale)/2;}
+ if(!id){scale=Math.max(sw/WORLD.width,sh/WORLD.height);left=(WORLD.width-sw/scale)/2;top=Math.max(0,WORLD.height-sh/scale);}
  else if(id==='run'){const span=2*WORLD.treadmill.x;scale=sw/span;left=0;top=clamp(402-sh/scale,0,Math.max(0,WORLD.height-sh/scale));}
  else if(id==='lift'){// World rack right post is 354.1, padded weights bench right edge is 348.1.
  // Add 3.9 world units, symmetric about the elf at x238; shift down to floor

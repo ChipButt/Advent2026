@@ -84,7 +84,7 @@ canvas{display:block;grid-row:1;width:100%;height:100%;min-height:0;min-width:0;
 
 
 </style>
-<style>#game{object-fit:contain;background:#dbeef4}#hud>a,#pause{visibility:hidden!important}#again,#overOverlay a{display:none!important}</style><link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=9-all-season-hud-press1"><script defer src="../shared/arcade-ranked-ui.js?v=2"></script><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=unified1-press1"><script defer src="../shared/arcade-gesture-coach.js?v=unified1-audio1"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="ranked-cabinet.css?v=1"><link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1"><script defer src="../shared/arcade-action-press.js?v=4-split-audio1"></script></head>
+<style>#game{object-fit:contain;background:#dbeef4}#hud>a,#pause{visibility:hidden!important}#again,#overOverlay a{display:none!important}</style><link rel="stylesheet" href="../shared/arcade-ranked-ui.css?v=9-all-season-hud-press1"><script defer src="../shared/arcade-ranked-ui.js?v=2"></script><link rel="stylesheet" href="../shared/arcade-gesture-coach.css?v=unified1-press1"><script defer src="../shared/arcade-gesture-coach.js?v=meadow-detent2"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="ranked-cabinet.css?v=1"><link rel="stylesheet" href="../shared/arcade-action-press.css?v=3-fast-audio1"><script defer src="../shared/arcade-action-press.js?v=4-split-audio1"></script></head>
 <body>
 <main id="shell" aria-label="Meadow Hop">
 <canvas id="game" width="224" height="448" tabindex="0" role="img" aria-label="Meadow Hop game world. Hop left, right or forward. Stay ahead of the rising flood."></canvas>
@@ -782,21 +782,27 @@ for(const button of document.querySelectorAll('[data-move]')){
  button.addEventListener('pointercancel',()=>button.classList.remove('pressed'));
  button.addEventListener('lostpointercapture',()=>button.classList.remove('pressed'));
 }
-// Drag-and-hold anywhere like the on-screen pad: one immediate hop,
-// then the same 220ms repeat cadence. A simple tap still hops forward.
+// A deliberate movement gives one hop immediately. Held direction repeats
+// only after a long initial dwell, then at a steady, slower cadence. Tiny
+// thumb movement and diagonal drift cannot ratchet through multiple lanes.
 let down=null,fieldRepeat=null,fieldDirection=null;
 const fieldReady=()=>started&&!submitted&&!restoring&&!hiddenHold&&!eaHelpPaused&&mode==='playing';
-function stopFieldDrag(e){if(e&&down?.id!==e.pointerId)return;if(fieldRepeat!==null)clearInterval(fieldRepeat);fieldRepeat=null;fieldDirection=null;const old=down;down=null;if(old)try{if(cvs.hasPointerCapture(old.id))cvs.releasePointerCapture(old.id)}catch{}}
+const FIELD_ENGAGE=22,FIELD_RELEASE=12,FIELD_FIRST_REPEAT=500,FIELD_REPEAT=360,FIELD_TAP_SLOP=6;
+function clearFieldRepeat(){if(fieldRepeat!==null)clearTimeout(fieldRepeat);fieldRepeat=null;}
+function stopFieldDrag(e){if(e&&down?.id!==e.pointerId)return;clearFieldRepeat();fieldDirection=null;const old=down;down=null;if(old)try{if(cvs.hasPointerCapture(old.id))cvs.releasePointerCapture(old.id)}catch{}}
 function fieldMove(e){if(!down||down.id!==e.pointerId)return;if(!fieldReady()){stopFieldDrag(e);return;}e.preventDefault();const dx=e.clientX-down.x,dy=e.clientY-down.y;
- const magnitude=Math.max(Math.abs(dx),Math.abs(dy));if(magnitude>=12)down.moved=true;
- const dir=magnitude<12?null:Math.abs(dx)>Math.abs(dy)?(dx>0?'right':'left'):(dy<0?'up':null);
- if(dir===fieldDirection)return;fieldDirection=dir;if(fieldRepeat!==null)clearInterval(fieldRepeat);fieldRepeat=null;
- if(dir){queue(dir);fieldRepeat=setInterval(()=>{if(!fieldReady()){stopFieldDrag();return;}if(fieldDirection)queue(fieldDirection);},220);}
+ const horizontal=Math.abs(dx),up=Math.max(0,-dy),magnitude=Math.max(horizontal,Math.abs(dy));if(magnitude>FIELD_TAP_SLOP)down.moved=true;
+ const previous=fieldDirection==='up'?up:fieldDirection==='left'?Math.max(0,-dx):fieldDirection==='right'?Math.max(0,dx):0;
+ let target=up>horizontal?'up':dx<0?'left':'right',length=target==='up'?up:horizontal;
+ if(fieldDirection&&previous>=FIELD_RELEASE&&target!==fieldDirection&&length<previous*1.4+3){target=fieldDirection;length=previous;}
+ const dir=length>=(target===fieldDirection?FIELD_RELEASE:FIELD_ENGAGE)?target:null;
+ if(dir===fieldDirection)return;fieldDirection=dir;clearFieldRepeat();
+ if(dir){queue(dir);const tick=()=>{if(!fieldReady()||!down||fieldDirection!==dir){stopFieldDrag();return;}queue(dir);fieldRepeat=setTimeout(tick,FIELD_REPEAT);};fieldRepeat=setTimeout(tick,FIELD_FIRST_REPEAT);}
 }
 window.elfArcadeJoystickInput=dir=>{stopFieldDrag();if(dir)queue(dir)};
-cvs.addEventListener('pointerdown',e=>{if(!fieldReady()||window.elfArcadeJoystickActive?.()||down||e.button!==0)return;e.preventDefault();down={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};try{cvs.setPointerCapture(e.pointerId)}catch{}});
+cvs.addEventListener('pointerdown',e=>{if(!fieldReady()||window.elfArcadeJoystickActive?.()||down||e.button!==0)return;e.preventDefault();down={id:e.pointerId,x:e.clientX,y:e.clientY,moved:false,at:performance.now()};try{cvs.setPointerCapture(e.pointerId)}catch{}});
 cvs.addEventListener('pointermove',fieldMove);
-cvs.addEventListener('pointerup',e=>{if(!down||down.id!==e.pointerId)return;const tap=!down.moved&&Math.max(Math.abs(e.clientX-down.x),Math.abs(e.clientY-down.y))<12;stopFieldDrag(e);if(tap)queue('up');});
+cvs.addEventListener('pointerup',e=>{if(!down||down.id!==e.pointerId)return;const tap=!down.moved&&Math.max(Math.abs(e.clientX-down.x),Math.abs(e.clientY-down.y))<=FIELD_TAP_SLOP&&performance.now()-down.at<280;stopFieldDrag(e);if(tap)queue('up');});
 for(const type of ['pointercancel','lostpointercapture'])cvs.addEventListener(type,stopFieldDrag);
 window.addEventListener('blur',()=>stopFieldDrag());document.addEventListener('visibilitychange',()=>{if(document.hidden)stopFieldDrag();});
 loadAll();requestAnimationFrame(loop);
@@ -805,7 +811,7 @@ parent.postMessage({type:'elf-arcade-ready',game:'snowy-crossing'},'*');
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
 var eaHelpPaused=false;window.elfArcadeActionAudioEnabled=()=>!!((window.ElfArcadeSound?.enabled('sfx')??sound)&&started&&!submitted&&!eaHelpPaused&&mode==='playing');
-window.elfArcadeHelpPause=on=>{eaHelpPaused=!!on;queued=null;stopFieldDrag();acc=0;prev=performance.now();return true;};
+window.elfArcadeHelpPause=on=>{eaHelpPaused=!!on;queued=null;stopFieldDrag();window.elfArcadeJoystickReset?.();acc=0;prev=performance.now();return true;};
 })();
 </script>
 </body>

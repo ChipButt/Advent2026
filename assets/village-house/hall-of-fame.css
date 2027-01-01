@@ -10,3 +10,13 @@
 #standingsView.elfington-hall-active #elfFinaleEntry{grid-column:1/-1}
 #standingsView.elfington-hall-active #hallBack:not([hidden]){display:flex!important;position:absolute!important;right:8px;bottom:6px;min-width:70px!important;font-size:12px!important;z-index:5}
 @media(max-width:360px){#standingsView.elfington-hall-active>.wrap.content{padding-block:5px 10px}}
+/* Keep the archive's action menu above the five-tab bar on installed phones.
+   The cabinet is contained rather than cropped; only compact phones use two columns. */
+@media(max-width:480px){
+ #standingsView.elfington-hall-active .hall-complete-cabinet{max-height:max(100px,calc(100dvh - 465px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+}
+@media(max-width:360px) and (max-height:680px){
+ #standingsView.elfington-hall-active .hall-complete-cabinet{max-height:max(100px,calc(100dvh - 398px - env(safe-area-inset-top) - env(safe-area-inset-bottom)))}
+ #standingsView.elfington-hall-active .workshop-standing-menu{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+ #standingsView.elfington-hall-active .workshop-standing-menu>button:last-child{grid-column:1/-1}
+}
