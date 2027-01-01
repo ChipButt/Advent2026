@@ -25,8 +25,6 @@ runtime.stampShell(shell);
 // In the disposable Cloudflare checkout, do not publish reserved SQL or award design previews.
 if(process.env.CF_PAGES==='1'&&process.env.ELF_WORKSHOP_BUILD!=='1'){
  fs.rmSync('supabase',{recursive:true,force:true});
- // Workshop-only, unranked prototypes must not be exposed by a production deploy.
- for(const preview of ['games/arcade-connect-four','games/table-solitaire','games/shared/workshop-preview-storage.mjs'])fs.rmSync(preview,{recursive:true,force:true});
  for(const file of fs.readdirSync('.'))if(/^award-design-(?:preview|v\d+)\.html$/.test(file))fs.rmSync(file,{force:true});
 }
 console.log('Elflympics release '+release+' shell '+shell);
