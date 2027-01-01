@@ -5,7 +5,7 @@ const mime={'.js':'application/javascript','.css':'text/css','.svg':'image/svg+x
 const srv=http.createServer((q,r)=>{if(q.url==='/'){r.setHeader('Content-Type','text/html');r.end(html);return;}const file=path.join(root,new URL(q.url,'http://localhost').pathname);if(!file.startsWith(root)||!fs.existsSync(file)||!fs.statSync(file).isFile()){r.writeHead(404).end();return;}const stat=fs.statSync(file),range=q.headers.range?.match(/^bytes=(\d+)-(\d*)$/);r.setHeader('Content-Type',mime[path.extname(file)]||'application/octet-stream');r.setHeader('Accept-Ranges','bytes');if(range){const start=Number(range[1]),end=range[2]?Math.min(Number(range[2]),stat.size-1):stat.size-1;r.writeHead(206,{'Content-Range':`bytes ${start}-${end}/${stat.size}`,'Content-Length':end-start+1});fs.createReadStream(file,{start,end}).pipe(r);}else{r.setHeader('Content-Length',stat.size);fs.createReadStream(file).pipe(r);}});
 await new Promise(r=>srv.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+srv.address().port+'/';
 const browser=await engine.launch({headless:true,...(process.env.ARCADE_ENGINE==='webkit'?{}:{executablePath:process.env.CHROMIUM||undefined,args:['--mute-audio']})});
-try{for(const [w,h,tilt] of [[320,568,0],[390,844,20]]){
+try{for(const [w,h,tilt] of [[320,568,-90],[390,844,20]]){
  const ctx=await browser.newContext({viewport:{width:w,height:h},isMobile:true,hasTouch:true});const p=await ctx.newPage(),errors=[];
  p.on('pageerror',e=>errors.push(e.message));
  await p.addInitScript(()=>{
