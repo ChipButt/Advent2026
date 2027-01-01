@@ -3,20 +3,27 @@
    Native frames report active/threat only; no game state or scoring is changed. */
 (()=>{"use strict";
  const AC=window.AudioContext||window.webkitAudioContext;
- let context=null,gain=null,player=null,game=null,session=null,pending=null,clock=null,state={active:false,threat:0},check=null,muted=false,audible=false;
+ let context=null,gain=null,player=null,game=null,session=null,pending=null,clock=null,state={active:false,threat:0},check=null,muted=false,audible=false,primeTimer=null,primeArmed=false;
+ function clearPrime(){if(primeTimer!==null)clearTimeout(primeTimer);primeTimer=null;primeArmed=false;}
+ function suspendIdle(){if(context?.state==="running")void context.suspend().catch(()=>{});}
+ function cancelPrime(){if(session!==null)return;clearPrime();stop();suspendIdle();}
+ function armPrime(){clearPrime();primeArmed=true;primeTimer=setTimeout(cancelPrime,15000);}
  function prepare(){
    if(!AC||!window.ElfArcadeMusic)return false;
+   if(session===null)armPrime();
    try{
      if(!context||context.state==="closed"){context=new AC();gain=context.createGain();gain.gain.value=0;gain.connect(context.destination);}
-     if(context.state!=="running"&&!pending)pending=Promise.resolve(context.resume()).catch(()=>{}).finally(()=>{pending=null;reconcile()});
+     if(context.state!=="running"&&!pending)pending=Promise.resolve(context.resume()).catch(()=>{}).finally(()=>{pending=null;if(session===null&&!primeArmed)suspendIdle();else reconcile()});
      return true;
-   }catch{return false;}
+   }catch{cancelPrime();return false;}
  }
  function stop(){if(clock!==null){clearInterval(clock);clock=null;}if(audible&&context&&gain){gain.gain.setValueAtTime(0,context.currentTime);audible=false;}player?.stop();}
- function release(){stop();player=null;session=null;game=null;check=null;muted=false;state={active:false,threat:0};if(context?.state==="running")void context.suspend().catch(()=>{});}
+ function release(){stop();player=null;session=null;game=null;check=null;muted=false;state={active:false,threat:0};clearPrime();suspendIdle();}
  function bind(id,token,guard,enabled){
-   if(!context||context.state!=="running"||!window.ElfArcadeMusic?.has(id))return false;
+   if(!context||context.state!=="running"||!window.ElfArcadeMusic?.has(id)){cancelPrime();return false;}
+   clearPrime();
    stop();game=id;session=token;check=guard;muted=!enabled;state={active:false,threat:0};player=window.ElfArcadeMusic.create(id,context,gain);
+   if(muted)suspendIdle();
    return !!player;
  }
  function canPlay(){return !!player&&context?.state==="running"&&state.active&&!muted&&!document.hidden&&check?.()==="playing";}
@@ -36,5 +43,5 @@
  function preferences(token,enabled){if(session!==token)return false;muted=!enabled;reconcile();if(muted&&context?.state==="running")void context.suspend().catch(()=>{});return true;}
  document.addEventListener("visibilitychange",reconcile);
  window.addEventListener("pagehide",release);
- window.ElfArcadeMusicHost=Object.freeze({prepare,bind,update,preferences,reconcile,release});
+ window.ElfArcadeMusicHost=Object.freeze({prepare,bind,update,preferences,reconcile,release,cancelPrime});
 })();
