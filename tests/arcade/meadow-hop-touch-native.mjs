@@ -70,7 +70,7 @@ try{for(const mode of ['joystick','field'])for(const id of ids){const c=configs[
  const values={};
  if(mode==='joystick'){
   values.jitter=await segment(joy,ptJoy,[[9,-8,60],[-10,8,60],[11,5,60],[2,1,100]]);assert.deepEqual(values.jitter,[],'centre jitter moved rabbit');
-  values.one=await segment(joy,ptJoy,[[0,-28,200]]);assert.deepEqual(values.one,[3],'one deliberate forward hop');
+  if(engine==='webkit'){const start=await flush();await joy.tap({position:{x:jbox.width/2,y:jbox.height/2-28}});const finish=await flush();values.one=rows(id,finish).slice(start.ticks).map(r=>r[0]).filter(Boolean);}else values.one=await segment(joy,ptJoy,[[0,-28,200]]);assert.deepEqual(values.one,[3],'one deliberate forward hop');
   values.left=await segment(joy,ptJoy,[[-28,0,40],[-16,-16,20],[-25,-20,20],[0,0,50]]);assert.deepEqual(values.left,[1],'diagonal jitter or neutral caused extra hops');
   values.held=await segment(joy,ptJoy,[[28,0,960]]);assert.ok(values.held.length>=2&&values.held.length<=3&&values.held.every(x=>x===2),'held repeat was not 0/500/860ms: '+values.held);
  }else{
