@@ -27,7 +27,7 @@ try{for(const [w,h] of [[390,745],[320,522]])for(const kind of ['star','ice','ar
   for(const [i,v] of answer.entries())for(let j=0;j<v;j++){const e=run.board.edges[i];await f.locator('[data-island="'+e.a+'"]').tap();await f.locator('[data-island="'+e.b+'"]').tap();await tick(++n);}
   await f.locator('#enduranceBoundary:not([hidden])').waitFor();await p.screenshot({path:'/tmp/table-qa-ice-'+w+'.png'});await f.locator('#boundaryCashout').tap();await p.waitForFunction(()=>messages.some(x=>x.type==='elf-arcade-boundary-cashout'));
  }else{
-  const run=new engine.ArrowRun(seed);const canvas=f.locator('#board');await canvas.waitFor();await p.waitForFunction(()=>messages.some(x=>x.type==='elf-arcade-run-checkpoint'));let n=0;
+  const run=new engine.ArrowRun(seed);const canvas=f.locator('#board[data-ready=true]');await canvas.waitFor();let n=0;
   for(;run.completed===0;){const a=run.paths.find(x=>!engine.blockerIds(run.board,x,run.paths).length);assert.ok(a);const [x,y]=a.points[0],size=await canvas.evaluate(e=>({width:e.width,height:e.height,clientWidth:e.clientWidth,clientHeight:e.clientHeight}));await canvas.tap({position:{x:(8+16*x+8)*size.clientWidth/size.width,y:(8+16*y+8)*size.clientHeight/size.height}});run.step(a.id);await tick(++n);await p.waitForTimeout(480);}
   await f.locator('#boundary:not([hidden])').waitFor();await p.screenshot({path:'/tmp/table-qa-arrow-'+w+'.png'});await f.locator('#cashout').tap();await p.waitForFunction(()=>messages.some(x=>x.type==='elf-arcade-boundary-cashout'));
  }
