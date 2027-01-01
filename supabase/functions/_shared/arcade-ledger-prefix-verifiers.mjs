@@ -19,7 +19,10 @@ export function verifyKnockdownRoundPrefix(seed,index,trace,elapsed){
  let tick=0,i=0;
  const launch=()=>{const p=shots[i++];return !!p&&E.launch(s,{x:p[0]/1000,y:p[1]/1000});};
  while(tick<trace.ticks){
-  if(s.finished)throw Error('Knockdown proof continued after terminal');
+  // A saved browser checkpoint may have extra settling ticks after the
+  // independently reproduced terminal. Ignore ONLY the remainder with no
+  // unconsumed launches; score and ticks come from the authoritative world.
+  if(s.finished){if(i!==shots.length)throw Error('Knockdown proof continued after terminal');break;}
   if(E.ready(s)&&!launch())throw Error('Knockdown proof continued without a launch');
   E.step(s);tick++;
  }

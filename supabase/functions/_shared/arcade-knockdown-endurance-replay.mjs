@@ -16,9 +16,11 @@ export function verifyKnockdownRound(seed,index,trace,elapsed){
   while(!s.finished&&!E.ready(s)&&total-before<MAX_SHOT_TICKS){E.step(s);total++;}
   if(!s.finished&&!E.ready(s))throw Error('Unsettled shot');
  }
- // Matter contact settling may differ slightly between browser and server V8.
- // Only the authoritative simulation determines elapsed proof, score and terminal.
+ // Matter's settling step count differs across JavaScript engines even for
+ // identical allowed shots and an identical terminal. The client's tick count
+ // is bounded above against elapsed time; the independently simulated tick
+ // count is checked separately and exclusively used for scoring/ledger timing.
  const terminal=s.cleared===s.cans.length?'cleared':'out-of-shots',score=E.points(s);
- if(!s.finished||terminal!==trace.terminal||Math.abs(total-trace.ticks)>30||total*1000/HZ>elapsed+250||!integer(score,0,100000))throw Error('Incomplete snowball terminal');
+ if(!s.finished||terminal!==trace.terminal||!integer(total,1,MAX_ROUND_TICKS)||total*1000/HZ>elapsed+250||!integer(score,0,100000))throw Error('Incomplete snowball terminal');
  return {version:VERSION,ticks:total,score,objective:s.cleared,terminal,eligible:s.cleared>=3&&score>=300};
 }
