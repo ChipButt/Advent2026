@@ -1338,7 +1338,7 @@ async function ensureSession(){
    // same remembered owner's newer token; never import a family playing token.
    if(persistentOwner===owner&&!familyPlay&&!familyDevice){const stored=storageGet();if(stored?.user?.id===owner&&stored.access_token&&stored.refresh_token&&stored.refresh_token!==previous.refresh_token&&stored.expires_at>Date.now()/1000+5){acceptSession(stored,true);return;}}
    if(previous.expires_at>Date.now()/1000+5&&!invalidAuth(err))return; // still-valid access token, temporary refresh failure
-   if(invalidAuth(err)||err?.status===401)throw expiredSessionError();throw err;
+   if(invalidAuth(err)||err?.status===401){const expired=expiredSessionError();handleSessionCheckFailure(expired,generation);throw expired;}throw err;
   }
  })();refreshFlight={generation,promise};
  try{return await promise;}finally{if(refreshFlight?.promise===promise)refreshFlight=null;}
@@ -3699,7 +3699,9 @@ setInterval(()=>{if(!document.hidden)void loadEarlyAccess();},60000);
 function handleSessionCheckFailure(err,generation){
  if(generation!==authGeneration||!state.session||moderationLocked()||signOutBusy)return;
  if(invalidAuth(err)){
-  const email=state.session.user?.email||"";clearPlaying();if($("accountReconnectDialog").open)$("accountReconnectDialog").close();clearAuthDraft();openAuth("login");$("authForm").elements.email.value=email;authStatus("Your sign-in expired. Sign in again to the same account.",true);return;
+  const email=state.session.user?.email||"",hadFamily=!!familyDevice;clearPlaying();if($("accountReconnectDialog").open)$("accountReconnectDialog").close();clearAuthDraft();
+  if(hadFamily){void openFamilyPicker();return;}
+  openAuth("login");$("authForm").elements.email.value=email;authStatus("Your sign-in expired. Sign in again to the same account.",true);return;
  }
  // A temporary failure is not a sign-out. Keep the verified remembered
  // session (if any); fail closed for all gameplay until account checks pass.
