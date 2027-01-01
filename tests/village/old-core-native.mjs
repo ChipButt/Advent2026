@@ -67,8 +67,10 @@ async function createClient(owner){
  const vf=page.frameLocator('#villageView iframe');await page.locator('[data-nav=home]').click();await vf.locator('#overview').waitFor({timeout:30000});
  return {ctx,page,vf,owner};
 }
-async function home(c){await c.page.bringToFront();await c.page.locator('[data-nav=home]').click();await c.vf.locator('#overview').waitFor();}
-async function visit(c,target){await c.page.bringToFront();await c.page.locator('[data-nav=village]').click();await c.vf.locator('[data-destination=accommodation]').click();await c.vf.locator('.accommodation-tile').filter({hasText:names[target]}).click();await c.vf.locator('#overview').waitFor();assert.equal(await c.vf.locator('#cottageGiftButton').isVisible(),false);}
+async function settleNotices(c){await c.page.bringToFront();await c.page.waitForTimeout(300);
+ for(let i=0;i<4;i++){const notice=c.page.locator('dialog.village-gift-notice[open]');if(!await notice.count())break;const next=notice.getByRole('button',{name:'Tap to continue',exact:true});if(!await next.count())break;await next.click();await notice.waitFor({state:'hidden'});}}
+async function home(c){await settleNotices(c);await c.page.locator('[data-nav=home]').click();await c.vf.locator('#overview').waitFor();}
+async function visit(c,target){await settleNotices(c);await c.page.locator('[data-nav=village]').click();await c.vf.locator('[data-destination=accommodation]').click();await c.vf.locator('.accommodation-tile').filter({hasText:names[target]}).click();await c.vf.locator('#overview').waitFor();assert.equal(await c.vf.locator('#cottageGiftButton').isVisible(),false);}
 async function shopPage(c){await c.page.locator('[data-nav=village]').click();await c.vf.locator('[data-destination=shop][data-department=general]').click();await c.vf.locator('.shop-department[data-department=decorations]').click();await c.vf.locator('.retail-product').first().waitFor();}
 async function receipt(c){const d=c.vf.locator('dialog.elf-purchase-receipt[open]');await d.waitFor();await d.locator('#elfPurchaseReceiptDone').click({timeout:20000});await d.waitFor({state:'hidden'});}
 const bauble=c=>c.vf.locator('.retail-product').filter({hasText:'Classic Bauble'});
@@ -81,7 +83,7 @@ async function tree(c){
  const first=await at(304,235),moved=await at(290,255);
  // Native mouse input on the SVG screen; pointer coordinates use the viewBox transform.
  const frame=c.page.frames().find(f=>f.url().includes('village-house')),frameEl=await frame.frameElement(),frameBox=await frameEl.boundingBox();const abs=p=>({x:p.x+frameBox.x,y:p.y+frameBox.y});
- await c.page.locator('.award-unlock-overlay').waitFor({state:'hidden'});const add=abs(first);await c.page.mouse.click(add.x,add.y);
+ await settleNotices(c);await c.page.locator('.award-unlock-overlay').waitFor({state:'hidden'});const add=abs(first);await c.page.mouse.click(add.x,add.y);
  await until('saved tree add',async()=>((await design(A)).decorations||[]).some(d=>d.key==='red'));
  assert.equal(await inv(A,'tree:red'),total,'placed stock remains owned');
  const placed=(await design(A)).decorations.find(d=>d.key==='red');console.log('TREE PLACED',placed,unused,await swatch.getAttribute('aria-label'));
