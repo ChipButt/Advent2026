@@ -128,9 +128,9 @@ assert.ok(fullJan,'Kitchen audit requires true local RPC fixture');
 if(process.env.RESOLUTION_TICKET_ONLY!=='1'||w===320||process.env.RESOLUTION_TICKET_WIDTH){await jan.db.exec(fs.readFileSync('supabase/migrations/20261231011080_elfington_january_approved_activation.sql','utf8'));
 await jan.db.exec(fs.readFileSync('supabase/migrations/20261231225500_elfington_kitchen_wrong_catch_penalty.sql','utf8'));
 await jan.db.exec("begin; set local elfington.workshop_preview='isolated-no-real-wallets';"+fs.readFileSync('supabase/workshop-release/january-2027-isolated-preview.sql','utf8')+"commit;");}
-await p.locator('[data-nav=home]').click();await frame.locator('#resolutionButton').waitFor({state:'visible',timeout:20000});await frame.locator('#resolutionButton').click();
-for(const key of process.env.LIFT_CREDIT_ONLY==='both'?['gym-strength','gym-workout','give-gift','visit-players','hydration-water']:process.env.LIFT_CREDIT_ONLY==='specific'?['gym-strength','give-gift','visit-players','hydration-water','kitchen-recipe']:['kitchen-recipe','gym-workout','gym-stamina','sauna-relax',process.env.PWA_GYM_RECEIPTS==='1'?'gym-strength':'hydration-water'])await frame.locator('.res-choice[data-resolution="'+key+'"]').click();
-await control(frame.locator('.res-primary'),'Resolution confirm');await frame.locator('.res-primary').click();await frame.locator('.res-row[data-resolution=kitchen-recipe]').waitFor();await control(frame.locator('.res-close'),'Resolution close');await frame.locator('.res-close').click();
+await p.locator('[data-nav=home]').click();await frame.locator('#resolutionButton').waitFor({state:'visible',timeout:20000});if(process.env.LIFT_CREDIT_ONLY!=='none'){await frame.locator('#resolutionButton').click();
+for(const key of process.env.LIFT_CREDIT_ONLY==='both'?['gym-strength','gym-workout','give-gift','visit-players','hydration-water']:process.env.LIFT_CREDIT_ONLY==='specific'?['gym-strength','give-gift','visit-players','hydration-water','kitchen-recipe']:process.env.LIFT_CREDIT_ONLY==='general'?['gym-workout','give-gift','visit-players','hydration-water','kitchen-recipe']:['kitchen-recipe','gym-workout','gym-stamina','sauna-relax',process.env.PWA_GYM_RECEIPTS==='1'?'gym-strength':'hydration-water'])await frame.locator('.res-choice[data-resolution="'+key+'"]').click();
+await control(frame.locator('.res-primary'),'Resolution confirm');await frame.locator('.res-primary').click();await frame.locator('.res-row').first().waitFor();await control(frame.locator('.res-close'),'Resolution close');await frame.locator('.res-close').click();}
 if(process.env.RESOLUTION_TICKET_ONLY==='1'){
  const keys=['kitchen-recipe','gym-workout','gym-stamina','sauna-relax','hydration-water'],tiers=[1,2,3,4,5,10],scroll=frame.locator('#resolutionButton'),ticket=scroll.locator('.res-scroll-ticket');
  const child=p.frames().find(f=>f.url().includes('village-house'));
@@ -213,9 +213,10 @@ await frame.locator('.wellness-reception-bell').click();await frame.getByText('W
 if(process.env.LIFT_CREDIT_ONLY){
  const child=p.frames().find(f=>f.url().includes('village-house'));
  await frame.locator('[data-entry=gym]').click();await frame.locator('[data-station-zone=lift]').click();const tap=frame.locator('[data-station-tap=lift]');await tap.waitFor();await p.waitForTimeout(500);
- assert.equal(await child.evaluate(()=>window.WellnessEvidence.activity()),'lift','specific strength selection opens proof');
+ assert.equal(await child.evaluate(()=>window.WellnessEvidence.activity()),process.env.LIFT_CREDIT_ONLY==='none'?null:'lift','selected goal opens proof and practice does not');
  const press=async()=>{if(await tap.isEnabled())await tap.click();await p.waitForTimeout(275);};
  const both=process.env.LIFT_CREDIT_ONLY==='both';
+ if(process.env.LIFT_CREDIT_ONLY==='none'){for(let i=0;i<175;i++){if(await tap.getAttribute('data-done')==='true')break;await press();}assert.equal(await tap.getAttribute('data-done'),'true');assert.equal(await jan.one("select count(*)::int from elf_resolution_private.wellness_sessions where activity='lift'"),0);assert.equal(await jan.one("select count(*)::int from elf_resolution_private.completions where key in ('gym-strength','gym-workout')"),0);assert.deepEqual(errors,[]);console.log('LIFT PRACTICE WITHOUT RESOLUTION PASS',w);await ctx.close();continue;}
  if(both){for(let i=0;i<28;i++){if((await tap.textContent())==='Retry workout')break;await press();}await frame.getByText('Connection interrupted. Tap to retry.',{exact:true}).waitFor();assert.equal(await frame.locator('[data-progress-value]').textContent(),'0 / 10 reps');assert.equal(await jan.one("select count(*)::int from elf_resolution_private.completions where key in ('gym-strength','gym-workout')"),0);await tap.click();await p.waitForTimeout(500);assert.equal(await child.evaluate(()=>window.WellnessEvidence.activity()),'lift');}
  async function exercise(key){
    for(let i=0;i<175;i++){if(await tap.getAttribute('data-done')==='true')break;assert.notEqual(await tap.textContent(),'Retry workout','unexpected failure');await press();}
@@ -225,7 +226,7 @@ if(process.env.LIFT_CREDIT_ONLY){
    assert.equal(await jan.one("select count(*)::int from elf_resolution_private.completions where key='"+key+"'"),1);
    console.log('LIFT COMPLETION PASS',w,key,await jan.one("select count(*)::int from elf_resolution_private.wellness_sessions where activity='lift' and status='complete' and count=100"));
  }
- await exercise('gym-strength');
+ await exercise(process.env.LIFT_CREDIT_ONLY==='general'?'gym-workout':'gym-strength');
  if(both){assert.equal(await jan.one("select count(*)::int from elf_resolution_private.completions where key='gym-workout'"),0);await p.waitForTimeout(1200);await tap.click();await p.waitForTimeout(500);assert.equal(await child.evaluate(()=>window.WellnessEvidence.activity()),'lift','Again starts a second real proof');await exercise('gym-workout');assert.equal(await jan.one("select count(*)::int from elf_resolution_private.wellness_sessions where activity='lift' and status='complete' and count=100"),2);}
  assert.deepEqual(errors,[]);console.log('LIFT CREDIT NATIVE PASS',w,process.env.LIFT_CREDIT_ONLY);await ctx.close();continue;
 }
