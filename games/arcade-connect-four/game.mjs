@@ -4,7 +4,9 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const params=new URLSearchParams(location.search),ranked=parent!==window&&params.get('elfArcade')==='1'&&params.get('arcade')==='ranked',gameId='connect-four';
 let serverSeq=0,initialized=false,pending=null,retry=false,helpPaused=false,serverState=null,presentation=false,nextAllowedAt=0;
 const post=(type,extra={})=>parent.postMessage({type,game:gameId,...extra},'*');
-if(ranked){document.documentElement.classList.add('ranked');document.querySelector('.scores').setAttribute('aria-label','Counters on board');document.querySelector('.draws small').textContent='TURN';}
+const embedded=parent!==window&&(ranked||params.has('workshopPreview'));
+if(embedded){document.documentElement.classList.add('embedded');if(!ranked)document.querySelector('.controls').append($('help'));}
+if(ranked){document.documentElement.classList.add('ranked');document.querySelector('.scores').setAttribute('aria-label','Players and turn');document.querySelector('.draws small').textContent='TURN';}
 let board=newBoard(),turn=HUMAN,level='normal',selected=3,columns=[],phase='human',sound=true,audio=null,epoch=0,last=null;
 let record={wins:0,losses:0,draws:0};
 let previewStorage=null;
@@ -22,7 +24,11 @@ function delay(ms){return new Promise(resolve=>setTimeout(resolve,reduced.matche
 function tone(computer=false){if(!sound)return;try{audio||=new (window.AudioContext||window.webkitAudioContext)();if(audio.state!=='running')return;const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.setValueAtTime(computer?490:620,t);o.frequency.exponentialRampToValueAtTime(computer?190:240,t+.08);g.gain.setValueAtTime(.025,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.1);}catch{}}
 function initAudio(){if(!sound)return;try{audio||=new (window.AudioContext||window.webkitAudioContext)();audio.resume().catch(()=>{});}catch{}}
 function soundUI(){$('sound').setAttribute('aria-pressed',String(sound));$('sound').setAttribute('aria-label',sound?'Sound on':'Sound off');$('sound').querySelector('b').textContent=sound?'On':'Off';}
-function status(s,computer=false){$('message').textContent=s;$('status').classList.toggle('ai',computer);}
+function status(s,computer=false){$('message').textContent=s;$('status').classList.toggle('ai',computer);$('status').classList.toggle('draw',s==='Draw');const live=!['done','loading','waiting'].includes(phase);document.querySelector('.player.human').classList.toggle('active',live&&!computer);document.querySelector('.player.computer').classList.toggle('active',live&&computer);}
+function showWin(end){
+ for(const [r,c] of end.cells)cells[r][c].classList.add('winner');
+ if(end.cells.length){const [r1,c1]=end.cells[0],[r2,c2]=end.cells.at(-1);$('winLine').innerHTML=`<svg viewBox="0 0 7 6" preserveAspectRatio="none" aria-hidden="true"><path d="M${c1+.5} ${r1+.5}L${c2+.5} ${r2+.5}" stroke="#f8d891" stroke-width=".055" stroke-linecap="round" fill="none"/></svg>`;}
+}
 function render(){
   for(let r=0;r<ROWS;r++)for(let c=0;c<COLS;c++){
     const el=cells[r][c],v=board[r][c];el.classList.toggle('last',!!last&&last.row===r&&last.col===c);
@@ -31,8 +37,9 @@ function render(){
   }
   buttons.forEach((b,c)=>{const full=board[0][c]!==0;b.disabled=phase!=='human'||full||helpPaused;b.classList.toggle('selected',c===selected&&phase==='human'&&!full);b.setAttribute('aria-label',`Drop counter in column ${c+1}${full?' (full)':''}`);});
   $('level').disabled=ranked||columns.length>0&&phase!=='done';$('new').disabled=phase==='human-drop'||phase==='computer-drop'||phase==='computer';
-  $('wins').textContent=ranked?board.flat().filter(v=>v===HUMAN).length:record.wins;$('losses').textContent=ranked?board.flat().filter(v=>v===COMPUTER).length:record.losses;$('draws').textContent=ranked?Math.min(21,serverSeq+(phase==='done'?0:1)):record.draws;
+  $('wins').textContent=record.wins;$('losses').textContent=record.losses;$('winLabel').textContent=record.wins===1?'win':'wins';$('lossLabel').textContent=record.losses===1?'win':'wins';$('draws').textContent=ranked?Math.min(21,serverSeq+(phase==='done'?0:1)):record.draws;
   $('retry').parentElement.hidden=!ranked||!retry||phase==='done';
+  document.querySelector('.player.human').classList.toggle('active',phase==='human'||phase==='human-drop');document.querySelector('.player.computer').classList.toggle('active',phase==='computer'||phase==='computer-drop');
   $('board').dataset.phase=phase;$('board').dataset.moves=String(board.flat().filter(Boolean).length);
 }
 function create(){
@@ -51,25 +58,24 @@ async function finish(end,myEpoch){
   const won=end.winner===HUMAN,draw=end.winner===0;
   if(won)record.wins++;else if(draw)record.draws++;else record.losses++;
   storePreview();
-  status(won?'Four in a row! You win.':draw?'Board full. It’s a draw.':'Four in a row. Computer wins.',!won&&!draw);render();
-  for(const [r,c] of end.cells)cells[r][c].classList.add('winner');
+  status(won?'You win!':draw?'Draw':'Computer wins',!won&&!draw);render();
+  showWin(end);
   $('resultTitle').textContent=won?'You win!':draw?'It’s a draw!':'Computer wins';
-  $('resultText').textContent=won?'Four in a row. Nicely played!':draw?'Neither player made four in a row.':'Four gold counters in a row. Try another match.';
-  $('resultDialog').querySelector('.result-disc').classList.toggle('ai',!won&&!draw);
+  $('resultDialog').querySelector('.result-disc').classList.toggle('ai',!won&&!draw);$('resultDialog').querySelector('.result-disc').classList.toggle('draw',draw);
   await delay(900);if(epoch===myEpoch&&!$('helpDialog').open&&!$('resetDialog').open&&!$('resultDialog').open)$('resultDialog').showModal();
 }
 async function play(c){
   if(phase!=='human'||helpPaused||$('helpDialog').open||$('resetDialog').open||$('resultDialog').open)return;
   if(ranked){requestRankedMove(c);return;}
-  initAudio();const move=drop(board,c,HUMAN);if(!move){status('That column is full. Choose another.');render();return;}
-  const active=epoch;columns.push(c);phase='human-drop';status('Your counter');await showDrop(move,HUMAN);if(active!==epoch)return;
+  initAudio();const move=drop(board,c,HUMAN);if(!move){status('Column full');render();return;}
+  const active=epoch;columns.push(c);phase='human-drop';status('Your turn');await showDrop(move,HUMAN);if(active!==epoch)return;
   let end=result(board);if(end){await finish(end,active);return;}
-  turn=COMPUTER;phase='computer';status('Computer’s turn…',true);render();await delay(370);if(active!==epoch)return;
+  turn=COMPUTER;phase='computer';status('Computer’s turn',true);render();await delay(370);if(active!==epoch)return;
   const pc=opponentColumn(board,level);const response=drop(board,pc,COMPUTER);phase='computer-drop';await showDrop(response,COMPUTER);if(active!==epoch)return;
   end=result(board);if(end){await finish(end,active);return;}
-  turn=HUMAN;phase='human';if(board[0][selected]!==0)selected=legalColumns(board)[0];status('Your turn – choose a column');render();
+  turn=HUMAN;phase='human';if(board[0][selected]!==0)selected=legalColumns(board)[0];status('Your turn');render();
 }
-function start(){epoch++;board=newBoard();turn=HUMAN;phase='human';columns=[];selected=3;last=null;level=$('level').value;for(const row of cells)for(const c of row)c.classList.remove('winner');status('Your turn – choose a column');render();}
+function start(){epoch++;board=newBoard();turn=HUMAN;phase='human';columns=[];selected=3;last=null;level=$('level').value;for(const row of cells)for(const c of row)c.classList.remove('winner');$('winLine').replaceChildren();status('Your turn');render();}
 function requestReset(){if(columns.length&&phase!=='done')$('resetDialog').showModal();else start();}
 create();soundUI();if(ranked){phase='loading';status('Loading match…');render();}else start();
 $('level').addEventListener('change',()=>{if(!columns.length||phase==='done')level=$('level').value;});
@@ -95,13 +101,13 @@ function validRequestKey(k){return typeof k==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4
 function requestKey(){if(crypto.randomUUID)return crypto.randomUUID();const b=crypto.getRandomValues(new Uint8Array(16));b[6]=(b[6]&15)|64;b[8]=(b[8]&63)|128;const h=Array.from(b,x=>x.toString(16).padStart(2,'0')).join('');return [h.slice(0,8),h.slice(8,12),h.slice(12,16),h.slice(16,20),h.slice(20)].join('-');}
 function capture(){if(!ranked||!initialized||phase==='done')return null;return {version:1,seq:serverSeq,inflight:pending?{requestKey:pending.requestKey,column:pending.action.column}:null};}
 function checkpoint(){const c=capture();if(c)post('elf-arcade-run-checkpoint',{checkpoint:c});return c;}
-function sendPending(){if(!pending||helpPaused)return;retry=false;nextAllowedAt=performance.now()+900;phase='waiting';status('Confirming move…');render();checkpoint();post('elf-arcade-action',pending);}
+function sendPending(){if(!pending||helpPaused)return;retry=false;nextAllowedAt=performance.now()+900;phase='waiting';status('Confirming…');render();checkpoint();post('elf-arcade-action',pending);}
 function requestRankedMove(c){if(!initialized||phase!=='human'||pending||helpPaused||!drop(board,c,HUMAN))return;initAudio();pending={requestKey:requestKey(),action:{type:'drop',column:c,seq:serverSeq}};sendPending();}
 function applyRanked(s,seq){
- serverState=s;serverSeq=seq;level=s.level;$('level').value=level;board=s.board.map(r=>r.slice());last=s.last_moves.at(-1)||null;
+ serverState=s;serverSeq=seq;level=s.level;$('level').value=level;$('levelBadge').textContent=level[0].toUpperCase()+level.slice(1);board=s.board.map(r=>r.slice());last=s.last_moves.at(-1)||null;
  phase=s.phase==='done'?'done':'human';turn=s.phase==='done'?0:HUMAN;
- if(phase==='done'){const end=result(board);if(end){for(const [r,c] of end.cells)cells[r][c].classList.add('winner');status(end.winner===HUMAN?'Four in a row! You win.':end.winner===0?'Board full. It’s a draw.':'Four in a row. Computer wins.',end.winner===COMPUTER);}}
- else{if(board[0][selected]!==0)selected=legalColumns(board)[0];status('Your turn – choose a column');}
+ if(phase==='done'){const end=result(board);if(end){showWin(end);status(end.winner===HUMAN?'You win!':end.winner===0?'Draw':'Computer wins',end.winner===COMPUTER);}}
+ else{if(board[0][selected]!==0)selected=legalColumns(board)[0];status('Your turn');}
  render();
 }
 async function presentRanked(receipt){
@@ -118,7 +124,7 @@ async function presentRanked(receipt){
  presentation=true;
  if(next.length){
   for(const {move,player} of next){
-   if(player===COMPUTER){phase='computer';turn=COMPUTER;status('Computer’s turn…',true);render();await delay(370);}else status('Your counter');
+   if(player===COMPUTER){phase='computer';turn=COMPUTER;status('Computer’s turn',true);render();await delay(370);}else status('Your turn');
    phase=player===HUMAN?'human-drop':'computer-drop';await showDrop(move,player);
   }
  }
@@ -134,13 +140,13 @@ if(ranked){
    if(typeof m.audioPreferences?.sfx==='boolean'){sound=m.audioPreferences.sfx;soundUI();}
    applyRanked(s,s.turns);
    const cp=m.checkpoint;if(phase==='human'&&cp?.version===1&&cp.seq===serverSeq&&validRequestKey(cp.inflight?.requestKey)&&Number.isInteger(cp.inflight.column)&&drop(board,cp.inflight.column,HUMAN)){
-    pending={requestKey:cp.inflight.requestKey,action:{type:'drop',column:cp.inflight.column,seq:serverSeq}};retry=true;phase='waiting';status('Move not confirmed. Retry.');render();
+    pending={requestKey:cp.inflight.requestKey,action:{type:'drop',column:cp.inflight.column,seq:serverSeq}};retry=true;phase='waiting';status('Move not confirmed');render();
    }
    checkpoint();
   }else if(m.type==='elf-arcade-state'&&pending&&m.requestKey===pending.requestKey){
-   if(isState(m.receipt?.state)&&Number.isInteger(m.receipt?.seq)){void presentRanked(m.receipt);}else{retry=true;status('Move not confirmed. Retry.');render();}
+   if(isState(m.receipt?.state)&&Number.isInteger(m.receipt?.seq)){void presentRanked(m.receipt);}else{retry=true;status('Move not confirmed');render();}
   }else if(m.type==='elf-arcade-action-error'&&pending&&m.requestKey===pending.requestKey){
-   if(m.retryable===true){retry=true;phase='waiting';status('Move not confirmed. Retry.');}
+   if(m.retryable===true){retry=true;phase='waiting';status('Move not confirmed');}
    else{pending=null;retry=false;phase='human';status(m.message||'Move unavailable. Try another column.');}
    render();checkpoint();
   }else if(m.type==='elf-arcade-checkpoint-flush'&&(!m.game||m.game===gameId)){post('elf-arcade-checkpoint-flush-ack',{token:m.token,checkpoint:checkpoint()});
