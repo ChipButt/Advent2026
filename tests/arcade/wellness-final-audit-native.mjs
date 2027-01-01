@@ -89,6 +89,18 @@ async function control(loc,label,{disabled=false,nav=true}={}){
 }
 
 
+if(process.env.PWA_YEAR_ROUND_TABS==='1'){
+ const navLinks=p.locator('.bottom-nav [data-nav]:visible');assert.deepEqual(await navLinks.allTextContents(),['My Cottage','Village','Arcade','Wellness Centre','Profile']);
+ const symbols={home:'cottage',village:'village',profile:'profile'};
+ for(const key of ['home','village','events','wellness','profile']){
+  const button=p.locator('.bottom-nav [data-nav='+key+']');await control(button,'Tab '+key,{nav:false});const bounds=await button.boundingBox();assert.ok(bounds.width>=44&&bounds.height>=44);
+  const mark=button.locator('.nav-mark');const art=await mark.evaluate(e=>({url:getComputedStyle(e,'::after').backgroundImage,hidden:[...e.children].every(c=>getComputedStyle(c).visibility==='hidden'),r:e.getBoundingClientRect().toJSON(),src:e.querySelector('img')?.getAttribute('src')}));
+  if(symbols[key]){assert.ok(art.url.includes(symbols[key]+'-tab.svg'),JSON.stringify(art));assert.equal(art.hidden,true);const url=art.url.slice(5,-2);assert.ok(await p.evaluate(async src=>(await fetch(src)).ok,url));}else assert.ok(art.src?.includes(key==='events'?'arcade-tab.svg':'wellness-tab.svg'),JSON.stringify(art));
+  await button.tap();await p.waitForTimeout(300);assert.equal(await button.evaluate(e=>e.classList.contains('active')),true,key);
+ }
+ await p.locator('[data-nav=home]').tap();await p.waitForTimeout(400);await p.screenshot({path:'/tmp/year-round-tabs-'+w+'x'+h+'.png'});
+ assert.deepEqual(errors,[]);assert.deepEqual(pwaIssues,[]);console.log('YEAR ROUND FIVE-TAB SVG AND HIT TEST PASS',w,h);await ctx.close();continue;
+}
 assert.ok(fullJan,'Kitchen audit requires true local RPC fixture');
 if(process.env.RESOLUTION_TICKET_ONLY!=='1'||w===320||process.env.RESOLUTION_TICKET_WIDTH){await jan.db.exec(fs.readFileSync('supabase/migrations/20261231011080_elfington_january_approved_activation.sql','utf8'));
 await jan.db.exec(fs.readFileSync('supabase/migrations/20261231225500_elfington_kitchen_wrong_catch_penalty.sql','utf8'));
