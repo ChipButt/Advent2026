@@ -64,3 +64,5 @@ html[data-ea-game="christmas-dash"] #game .overlay .menu :is(button,p){font-size
  }
  html[data-ea-game="christmas-dash"][data-elf-arcade-ui] body #game .mobileActions .duckControl[data-action]{right:calc(25px + var(--dash-action))!important}
 }
+/* Direct playfield drags remain available beneath the noninteractive HUD. */
+html[data-ea-game="christmas-dash"] #world{touch-action:none}

@@ -20,7 +20,7 @@ let arcadeArt,premiumAssets;
 const requestedVisualScale=Number(new URLSearchParams(location.search).get('retroPixels'));
 const retroVisualScale=[1,2,3].includes(requestedVisualScale)?requestedVisualScale:2;
 canvas.dataset.retroPixels=String(retroVisualScale);
-let best=0,challenge=null,actions=[],commands=[],controls='',tick=0,accumulator=0,lastSteer=-999,lastJump=-999,lastDuck=-999,ended=false,rankedPrefixSent=false,rankedStats=null,savedResume=null,restoring=false,checkpointAt=0;
+let best=0,challenge=null,actions=[],commands=[],controls='',tick=0,accumulator=0,lastSteer=-999,lastJump=-999,lastDuck=-999,pendingInputs=[],ended=false,rankedPrefixSent=false,rankedStats=null,savedResume=null,restoring=false,checkpointAt=0;
 const STEP=1/60,MAX_TICKS=432000,LEGACY_TICKS=7200,CONTROL_ALPHABET='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/',COMMANDS=['left','right','jump','duckDown','duckUp','duckTap'];
 const course=()=>challenge?.version==='dash-endurance-replay-v3';
 const endurance=()=>['dash-endurance-replay-v2','dash-endurance-replay-v3'].includes(challenge?.version);
@@ -253,7 +253,7 @@ function showOverlay(id) {
 }
 async function begin(saved=null){
   if(!loaded||!challenge||ended||currentRun.status!=='ready')return;
-  tick=0;actions=[];commands=[];controls='';rankedStats=null;rankedPrefixSent=false;accumulator=0;lastSteer=lastJump=lastDuck=-999;
+  tick=0;actions=[];commands=[];pendingInputs=[];controls='';rankedStats=null;rankedPrefixSent=false;accumulator=0;lastSteer=lastJump=lastDuck=-999;
   currentRun=createRun(seeded(challenge.seed));clearVisuals();startRun(currentRun);
   if(saved?.version===1&&saved.seed===challenge.seed&&endurance()){
     const tr=saved.trace;restoring=true;
@@ -281,23 +281,38 @@ function endRun(){
   if(navigator.vibrate) navigator.vibrate([100,70,100]);
 }
 function pause(){
-  if(!restoring&&currentRun.status==='running'){togglePause(currentRun);audio.pause();showOverlay('pauseOverlay');eaMusicSync();publishCheckpoint();}
+  pendingInputs=[];if(!restoring&&currentRun.status==='running'){togglePause(currentRun);audio.pause();showOverlay('pauseOverlay');eaMusicSync();publishCheckpoint();}
 }
 function resume(){if(currentRun.status==='paused'){togglePause(currentRun);showOverlay(null);clock.getDelta();audio.start();eaMusicSync();}}
 function record(op){
- if(restoring||(currentRun.status!=='running'&&!(currentRun.status==='paused'&&op==='duckUp')))return;
- if(!endurance()&&actions.length>=900)return;
- if(commands.length>=2||commands.includes(op))return;
- if(op==='left'||op==='right'){if(tick-lastSteer<4)return;lastSteer=tick;}
- if(op==='jump'){if(tick-lastJump<2)return;lastJump=tick;}
- if(op==='duckDown'||op==='duckTap'){if(tick-lastDuck<2)return;lastDuck=tick;}
+ if(restoring||(currentRun.status!=='running'&&!(currentRun.status==='paused'&&op==='duckUp')))return false;
+ if(!endurance()&&actions.length>=900)return false;
+ if(commands.length>=2||commands.includes(op))return false;
+ if(op==='left'||op==='right'){if(tick-lastSteer<4)return false;lastSteer=tick;}
+ if(op==='jump'){if(tick-lastJump<2)return false;lastJump=tick;}
+ if(op==='duckDown'||op==='duckTap'){if(tick-lastDuck<2)return false;lastDuck=tick;}
  commands.push(op);if(!endurance())actions.push([tick,op]);window.elfGestureCoach?.record(op);
  if(op==='left'||op==='right')steer(currentRun,op==='left'?-1:1);
  if(op==='jump'&&jump(currentRun))audio.play('jump');
  if((op==='duckDown'||op==='duckTap')&&duck(currentRun,op==='duckDown'))audio.play('duck');
- if(op==='duckUp')releaseDuck(currentRun);publishCheckpoint();
+ if(op==='duckUp')releaseDuck(currentRun);publishCheckpoint();return true;
 }
-function action(name,held=false){record(name==='slide'?(held?'duckDown':'duckTap'):name);}
+// A genuine new press may land inside the verifier's four-tick steering or
+// two-command budget. Keep the latest intentional direction briefly rather
+// than silently losing it. All accepted input still passes record() and
+// uses the identical replay encoding / rate limits.
+function requestInput(op){
+ if(restoring||currentRun.status!=='running'&&!(currentRun.status==='paused'&&op==='duckUp'))return;
+ const steering=op==='left'||op==='right';
+ if(steering)pendingInputs=pendingInputs.filter(p=>p.op!=='left'&&p.op!=='right');
+ if(!pendingInputs.length&&record(op))return;
+ if(!pendingInputs.some(p=>p.op===op))pendingInputs.push({op,tick});
+}
+function drainInputs(){
+ const old=pendingInputs;pendingInputs=[];
+ for(const p of old){if(p.op!=='duckUp'&&tick-p.tick>18)continue;if(!record(p.op))pendingInputs.push(p);}
+}
+function action(name,held=false){requestInput(name==='slide'?(held?'duckDown':'duckTap'):name);}
 function inputs(){
   window.addEventListener('keydown',e=>{
     const actions={ArrowLeft:'left',KeyA:'left',ArrowRight:'right',KeyD:'right',ArrowUp:'jump',KeyW:'jump',Space:'jump',ArrowDown:'slide',KeyS:'slide'};
@@ -305,41 +320,53 @@ function inputs(){
     else if(['Escape','KeyP'].includes(e.code)){e.preventDefault();currentRun.status==='paused'?resume():pause();}
     else if(e.code==='Enter'&&!e.repeat&&currentRun.status==='ready')begin();
   });
-  window.addEventListener('keyup',e=>{if(e.code==='ArrowDown'||e.code==='KeyS')record('duckUp');});
-  // Horizontal swipe steering is unchanged. In the isolated gesture pilot,
-  // vertical swipes map to the same legal jump / finite duckTap trace actions.
+  window.addEventListener('keyup',e=>{if(e.code==='ArrowDown'||e.code==='KeyS')requestInput('duckUp');});
+  // A drag is a responsive, relative steering gesture anywhere in the
+  // playfield. The first lane move occurs before lifting the finger;
+  // continuing horizontally can intentionally move one more lane.
   const gesturePilot=new URLSearchParams(location.search).get('gesturePilot')==='1';
   let gesture=null;
-  window.elfArcadeJoystickInput=dir=>{gesture=null;if(dir)record(dir)};
-  canvas.addEventListener('pointerdown',e=>{
-    if(window.elfArcadeJoystickActive?.()||gesture || currentRun.status!=='running'||e.button!==0)return;
-    gesture={id:e.pointerId,x:e.clientX,y:e.clientY};
-    try{canvas.setPointerCapture(e.pointerId)}catch{}
-  },{passive:true});
-  canvas.addEventListener('pointerup',e=>{
-    if(!gesture || gesture.id!==e.pointerId)return;
-    const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y;
-    gesture=null;
-    if(Math.abs(dx)>=32 && Math.abs(dx)>Math.abs(dy)*1.25)action(dx<0?'left':'right');
-    else if(gesturePilot&&Math.abs(dy)>=32&&Math.abs(dy)>Math.abs(dx)*1.25)action(dy<0?'jump':'slide',false);
-  },{passive:true});
-  for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{
-    if(gesture?.id===e.pointerId)gesture=null;
-  },{passive:true});
+  const playfield=$('game'),threshold=()=>Math.max(16,Math.min(24,canvas.clientWidth*.058));
+  window.elfArcadeJoystickInput=dir=>{if(dir){gesture=null;requestInput(dir)}};
+  playfield.addEventListener('pointerdown',e=>{
+    if(window.elfArcadeJoystickActive?.()||gesture||currentRun.status!=='running'||e.button!==0||e.target.closest?.('button,a,input,select,textarea,[role="button"],.overlay,#eaUnifiedJoystick'))return;
+    gesture={id:e.pointerId,x:e.clientX,y:e.clientY,axis:null,fired:false};
+    e.preventDefault();try{canvas.setPointerCapture(e.pointerId)}catch{}
+  },{passive:false});
+  function steerDrag(e){
+    if(!gesture||gesture.id!==e.pointerId)return;
+    if(currentRun.status!=='running'){gesture=null;return;}
+    e.preventDefault();
+    const dx=e.clientX-gesture.x,dy=e.clientY-gesture.y,min=threshold();
+    if(!gesture.axis){if(Math.abs(dx)>=min&&Math.abs(dx)>Math.abs(dy)*1.15)gesture.axis='x';else if(gesturePilot&&Math.abs(dy)>=min&&Math.abs(dy)>Math.abs(dx)*1.25)gesture.axis='y';}
+    if(gesture.axis==='x'&&Math.abs(dx)>=(gesture.fired?min*1.45:min)){
+      requestInput(dx<0?'left':'right');gesture.x=e.clientX;gesture.y=e.clientY;gesture.fired=true;
+    }else if(gesture.axis==='y'&&!gesture.fired){
+      action(dy<0?'jump':'slide',false);gesture.fired=true;
+    }
+  }
+  // Window fallback handles interrupted pointer capture and leaving the
+  // canvas bounds (including iOS touch move/cancel dispatch).
+  window.addEventListener('pointermove',steerDrag,{passive:false});
+  window.addEventListener('pointerup',e=>{
+    if(!gesture||gesture.id!==e.pointerId)return;
+    steerDrag(e);gesture=null;
+  },{passive:false});
+  for(const type of ['pointercancel','lostpointercapture'])window.addEventListener(type,e=>{if(gesture?.id===e.pointerId)gesture=null;},{passive:true});
   let duckPointerId=null;
   for(const b of document.querySelectorAll('[data-action]')){
     b.addEventListener('pointerdown',e=>{
       e.preventDefault();
       if(b.dataset.action==='slide'){
         duckPointerId=e.pointerId;
-        b.setPointerCapture?.(e.pointerId);
+        try{b.setPointerCapture?.(e.pointerId)}catch{}
         action('slide',true);
       }else action(b.dataset.action);
     });
     if(b.dataset.action==='slide'){
       const release=e=>{
         if(e.pointerId!==duckPointerId)return;
-        duckPointerId=null;record('duckUp');
+        duckPointerId=null;requestInput('duckUp');
       };
       b.addEventListener('pointerup',release);
       b.addEventListener('pointercancel',release);
@@ -347,7 +374,7 @@ function inputs(){
       window.addEventListener('pointerup',release);
     }
   }
-  window.addEventListener('blur',()=>{duckPointerId=null;record('duckUp');});
+  window.addEventListener('blur',()=>{gesture=null;pendingInputs=[];duckPointerId=null;requestInput('duckUp');});
   $('pauseBtn').onclick=()=>currentRun.status==='paused'?resume():pause();
   $('resumeBtn').onclick=resume;$('startBtn').onclick=()=>begin();$('retryBtn').hidden=true;$('restartBtn').hidden=true;
   $('soundBtn').textContent='SOUND: '+(audio.muted()?'OFF':'ON');
@@ -443,7 +470,7 @@ function frame(){
     const before=currentRun.distance;
     accumulator+=dt;let crashed=false;
     while(accumulator+1e-9>=STEP&&!crashed&&(endurance()||tick<LEGACY_TICKS)){
-      accumulator-=STEP;if(endurance()&&tick<MAX_TICKS)controls+=packCommands(commands);commands=[];const events=advance(currentRun,STEP);tick++;
+      accumulator-=STEP;drainInputs();if(endurance()&&tick<MAX_TICKS)controls+=packCommands(commands);commands=[];const events=advance(currentRun,STEP);tick++;
       for(const e of events){
         if(e.type==='gift'){audio.play('gift');showToast(window.elfArcadePointsActive?.()?'COIN COLLECTED':'COIN +25');}
         if(e.type==='dodge')audio.play('dodge');
