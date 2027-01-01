@@ -209,3 +209,16 @@ html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button[data-flo
  html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button[data-flower-removal]:not([data-piece])::before{display:none!important;animation:none!important}
  html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button[data-flower-removal][data-piece="mark"]::before{animation:none!important;opacity:1!important;background-image:url(mark.svg?v=4)!important;background-size:contain!important;background-position:center!important;width:53%;height:53%}
 }
+
+/* First-round garden stakes and soft crossed-out cells are visual guidance,
+   not placed pieces, automatic moves or saved state. */
+html[data-elf-arcade-ui="star-battle"] body.arcade-ranked #board button[data-starter-hint]{
+ box-shadow:inset 0 0 0 3px #fff1ae,inset 0 0 14px 4px #f6ce6a99!important;
+}
+#board .starter-flower,#board .starter-exclusion{
+ position:absolute;inset:0;display:block;pointer-events:none;z-index:1;
+ background-repeat:no-repeat;background-position:center;image-rendering:pixelated;
+}
+#board .starter-flower{background-image:url(star.svg?v=4);background-size:62% 62%;opacity:.52;filter:drop-shadow(0 0 3px #ffe9a0);}
+#board .starter-exclusion{background-image:url(mark.svg?v=4);background-size:40% 40%;opacity:.27;}
+#board button[data-piece="mark"] .starter-flower{opacity:.27;}
