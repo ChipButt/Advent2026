@@ -147,7 +147,7 @@ if(pwa){
  await control(frame.locator('[data-hydration-cooler]'),'Hydration cooler');await frame.locator('[data-hydration-cooler]').click();await control(frame.locator('[data-hydration-pickup]'),'Hydration pick glass');await control(frame.locator('.hydration-cooler-back'),'Hydration cooler back');await frame.locator('[data-hydration-pickup]').click();await control(frame.locator('.hydration-action'),'Hydration tap to fill');
  if(process.env.PWA_GYM_RECEIPTS==='1'){
   await tab.click();await frame.locator('[data-entry=gym]').click();
-  for(const [id,key,delay,limit] of [['run','gym-stamina',160,240],['lift','gym-strength',280,140],['jump','gym-workout',1100,32]]){
+  for(const [id,key,delay,limit] of (process.env.PWA_GYM_JUMP_ONLY==='1'?[['jump','gym-workout',1500,32]]:[['run','gym-stamina',160,240],['lift','gym-strength',280,140],['jump','gym-workout',1500,32]])){
    await control(frame.locator('[data-station-zone='+id+']'),'Gym receipt '+id+' station');await frame.locator('[data-station-zone='+id+']').click();const tap=frame.locator('[data-station-tap='+id+']');await tap.waitFor();await p.waitForTimeout(500);
    for(let i=0;i<limit;i++){if(await tap.getAttribute('data-done')==='true')break;await tap.click();await p.waitForTimeout(delay);}
    assert.equal(await tap.getAttribute('data-done'),'true',id);
