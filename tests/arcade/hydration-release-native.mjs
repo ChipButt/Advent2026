@@ -103,7 +103,12 @@ await frame.locator('[data-hydration-cooler]').click();await frame.locator('[dat
 const glass=frame.locator('.hydration-glass');await glass.waitFor({state:'visible'});await p.waitForTimeout(750);assert.equal(await p.locator('.masthead').isVisible(),false);assert.equal(await p.locator('.bottom-nav').isVisible(),true);const gb=await glass.boundingBox();console.log('GLASS',gb);assert.ok(gb.y<6);assert.ok(gb.height>h*.79);
 await p.screenshot({path:'/tmp/hydration-ripple-'+w+'-ready.png'});
 const action=frame.locator('.hydration-action');
-await action.click();await p.waitForTimeout(650);await p.screenshot({path:'/tmp/hydration-ripple-'+w+'-filling.png'});await p.waitForTimeout(1150);
+await action.click();await frame.locator('.hydration-glass[data-motion=enabled]').waitFor({state:'visible'});
+const sensorFrame=p.frames().find(f=>f.url().includes('village-house'));
+await sensorFrame.evaluate(()=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:0,gamma:0,alpha:27})));
+await p.waitForTimeout(400);const pausedFill=Number(await glass.getAttribute('data-fill'));await p.waitForTimeout(450);assert.ok(Math.abs(Number(await glass.getAttribute('data-fill'))-pausedFill)<.002);assert.match(await frame.locator('.hydration-status').textContent(),/upright to fill/);
+await sensorFrame.evaluate(()=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta:90,gamma:0,alpha:27})));
+await p.waitForTimeout(650);await p.screenshot({path:'/tmp/hydration-ripple-'+w+'-filling.png'});await p.waitForTimeout(1150);
 assert.equal(await glass.getAttribute('data-phase'),'drain');
 assert.ok(Number(await glass.getAttribute('data-fill'))>.99);assert.ok(Math.abs(Number(await glass.getAttribute('data-surface-area'))-.986)<.003);
 await p.screenshot({path:'/tmp/hydration-ripple-'+w+'-full.png'});
@@ -111,27 +116,42 @@ await frame.locator('.hydration-glass[data-motion=enabled]').waitFor({state:'vis
 assert.equal(await frame.locator('.hydration-pickup').count(),0);
 const child=p.frames().find(f=>f.url().includes('village-house'));
 
-const tilt=async(beta,gamma)=>child.evaluate(({beta,gamma})=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta,gamma})),{beta,gamma});
-await tilt(5,0);await tilt(5,1.5);await p.waitForTimeout(1000);
-const slightFill=Number(await glass.getAttribute('data-fill'));assert.ok(slightFill>.998);assert.equal(Number(await glass.getAttribute('data-spill')),0);await p.screenshot({path:'/tmp/hydration-ripple-'+w+'-slight.png'});
-// A held 45-degree physical pitch must retain real water, never trigger a
-// completion, and touching the glass must not override a sensed orientation.
-await tilt(50,0);await p.waitForTimeout(8000);
-assert.ok(Number(await glass.getAttribute('data-angle'))>44&&Number(await glass.getAttribute('data-angle'))<46);
-const fortyFive=Number(await glass.getAttribute('data-fill'));assert.ok(fortyFive>.25&&fortyFive<.99,'45° retains substantial water');assert.equal(await glass.getAttribute('data-phase'),'drain');
-await glass.dispatchEvent('pointerdown',{pointerType:'touch',pointerId:7});await p.waitForTimeout(700);assert.ok(Number(await glass.getAttribute('data-angle'))<46);await glass.dispatchEvent('pointerup',{pointerType:'touch',pointerId:7});await tilt(5,0);await p.waitForTimeout(500);
+// DeviceOrientation is intrinsic Z-X-Y: portrait physical upright is
+// beta=90, not beta=0 (that is a phone lying face up). Generate beta/gamma
+// from a requested physical gravity direction, including realistic right
+// and left side-roll and front/back tipping with nonzero alpha.
+const tilt=async(beta,gamma,alpha=27)=>child.evaluate(({beta,gamma,alpha})=>window.dispatchEvent(new DeviceOrientationEvent('deviceorientation',{beta,gamma,alpha})),{beta,gamma,alpha});
+const gravity=async(x,y,z)=>{
+ const b=Math.asin(Math.max(-1,Math.min(1,y)))*180/Math.PI;
+ // gamma is restricted to [-90,90], choosing the supplementary beta
+ // whenever the screen's front points down relative to gravity.
+ const beta=z>1e-8?(b>=0?180-b:-180-b):b;
+ const c=Math.cos(beta*Math.PI/180),gamma=Math.abs(c)<1e-7?0:Math.asin(Math.max(-1,Math.min(1,x/c)))*180/Math.PI;
+ await tilt(beta,gamma);
+};
+const rad=Math.PI/180, upright=()=>tilt(90,0), pitch=(a)=>gravity(0,Math.cos(a*rad),Math.sin(a*rad)), roll=(a)=>gravity(Math.sin(a*rad),Math.cos(a*rad),0);
+const sample=()=>glass.evaluate(e=>({angle:+e.dataset.angle,roll:+e.dataset.roll,tilt:+e.dataset.tilt,x:+e.dataset.gravityX,y:+e.dataset.gravityY,z:+e.dataset.gravityZ,fill:+e.dataset.fill,lip:+e.dataset.lipX,spill:+e.dataset.spill}));
+await upright();await roll(1.5);await p.waitForTimeout(1000);
+const slightFill=Number(await glass.getAttribute('data-fill'));assert.ok(slightFill>.985);assert.equal(Number(await glass.getAttribute('data-spill')),0);await p.screenshot({path:'/tmp/hydration-phone-vector-'+w+'-slight.png'});
+await pitch(45);await p.waitForTimeout(8000);
+let measured=await sample();assert.ok(measured.angle>44&&measured.angle<46);assert.ok(measured.z>.69&&measured.y>.69);assert.ok(measured.fill>.25&&measured.fill<.99,'45° retains substantial water');assert.equal(await glass.getAttribute('data-phase'),'drain');
+const fortyFive=measured.fill;
+await glass.dispatchEvent('pointerdown',{pointerType:'touch',pointerId:7});await p.waitForTimeout(700);assert.ok((await sample()).angle<46);await glass.dispatchEvent('pointerup',{pointerType:'touch',pointerId:7});await upright();await p.waitForTimeout(500);
 assert.equal(await glass.locator('[data-pour],[data-pour-shine]').count(),0);
 console.log('45 DEGREE RETENTION',fortyFive);
-await tilt(5,60);
+await roll(60);
 const timing=await glass.evaluate(el=>new Promise(resolve=>{const intervals=[],errors=[],slosh=[],spill=[],ripples=[];let start=performance.now(),last=start;function sample(t){intervals.push(t-last);last=t;const fill=Number(el.dataset.fill),area=Number(el.dataset.surfaceArea);errors.push(Math.abs(area-fill*.986));slosh.push(Number(el.dataset.slosh));spill.push(Number(el.dataset.spill));ripples.push(Number(el.dataset.ripple));if(t-start<2500)requestAnimationFrame(sample);else resolve({frames:intervals.length,median:[...intervals].sort((a,b)=>a-b)[Math.floor(intervals.length/2)],maxVolumeError:Math.max(...errors),maxSlosh:Math.max(...slosh),maxSpill:Math.max(...spill),maxRipple:Math.max(...ripples)})}requestAnimationFrame(sample)}));console.log('FLUID NATIVE',timing);assert.ok(timing.frames>=65);assert.ok(timing.median<30);assert.ok(timing.maxVolumeError<.003);assert.ok(timing.maxSlosh>.03);assert.ok(timing.maxSpill>0);assert.ok(timing.maxRipple>4);
-assert.ok(Number(await glass.getAttribute('data-roll'))< -50);assert.ok(Number(await glass.getAttribute('data-lip-x'))>250);const afterRight=Number(await glass.getAttribute('data-fill'));assert.ok(afterRight<.88&&afterRight>.35);await p.screenshot({path:'/tmp/hydration-ripple-'+w+'-tilted-right.png'});
-await tilt(5,0);await p.waitForTimeout(500);const upright=Number(await glass.getAttribute('data-fill'));assert.ok(upright>.35&&upright<.88);await p.waitForTimeout(700);assert.ok(Math.abs(Number(await glass.getAttribute('data-fill'))-upright)<.003);await p.screenshot({path:'/tmp/hydration-ripple-'+w+'-half.png'});await p.waitForTimeout(1000);const settledRipple=Number(await glass.getAttribute('data-ripple'));console.log('SETTLED RIPPLE',settledRipple);assert.ok(settledRipple<4);assert.ok(Math.abs(Number(await glass.getAttribute('data-fill'))-upright)<.003);
-await p.setViewportSize({width:h,height:w});await p.waitForTimeout(500);await tilt(5,60);await p.waitForTimeout(400);assert.ok(Math.abs(Number(await glass.getAttribute('data-fill'))-upright)<.003,'landscape fallback preserves retained volume');await p.setViewportSize({width:w,height:h});await p.waitForTimeout(600);await tilt(5,0);await p.waitForTimeout(200);await tilt(5,-18);await p.waitForTimeout(250);await p.screenshot({path:'/tmp/hydration-ripple-'+w+'-wave-right.png'});await p.waitForTimeout(400);assert.ok(Number(await glass.getAttribute('data-roll'))>12);assert.ok(Math.abs(Number(await glass.getAttribute('data-fill'))-upright)<.003);await p.screenshot({path:'/tmp/hydration-ripple-'+w+'-slosh-right.png'});
-await tilt(5,18);await p.waitForTimeout(250);await p.screenshot({path:'/tmp/hydration-ripple-'+w+'-wave-left.png'});await p.waitForTimeout(400);assert.ok(Number(await glass.getAttribute('data-roll'))< -12);assert.ok(Math.abs(Number(await glass.getAttribute('data-fill'))-upright)<.003);await p.screenshot({path:'/tmp/hydration-ripple-'+w+'-slosh-left.png'});
-await tilt(5,-77);await p.waitForTimeout(1300);assert.ok(Number(await glass.getAttribute('data-lip-x'))<10);assert.ok(Number(await glass.getAttribute('data-fill'))<upright-.025);await p.screenshot({path:'/tmp/hydration-ripple-'+w+'-tilted-left.png'});
-await tilt(5,0);await p.waitForTimeout(500);const remaining=Number(await glass.getAttribute('data-fill'));assert.ok(remaining>0&&remaining<upright);await p.waitForTimeout(500);assert.ok(Math.abs(Number(await glass.getAttribute('data-fill'))-remaining)<.003);
-console.log('MASS RETENTION', {full:slightFill,afterRight,upright,remaining});
-await tilt(94,0);await p.waitForTimeout(5500);assert.equal(await glass.getAttribute('data-phase'),'drain');assert.ok(Number(await glass.getAttribute('data-fill'))>0,'89° must keep the final water');console.log('89 DEGREE RETENTION',await glass.getAttribute('data-fill'));await tilt(100,0);await frame.locator('.hydration-glass[data-phase=empty]').waitFor({state:'visible',timeout:14000});assert.equal(Number(await glass.getAttribute('data-fill')),0);await frame.locator('.hydration-glass[data-phase=complete]').waitFor({state:'visible',timeout:3500});
+measured=await sample();console.log('RIGHT SIDE',measured);assert.ok(measured.roll>59&&measured.roll<61);assert.ok(measured.lip>250);const afterRight=measured.fill;assert.ok(afterRight<fortyFive&&afterRight>.15);await p.screenshot({path:'/tmp/hydration-phone-vector-'+w+'-tilted-right.png'});
+await upright();await p.waitForTimeout(500);const partial=Number(await glass.getAttribute('data-fill'));assert.ok(partial>.15&&partial<fortyFive);await p.waitForTimeout(700);assert.ok(Math.abs(Number(await glass.getAttribute('data-fill'))-partial)<.003);await p.screenshot({path:'/tmp/hydration-phone-vector-'+w+'-half.png'});await p.waitForTimeout(1000);const settledRipple=Number(await glass.getAttribute('data-ripple'));console.log('SETTLED RIPPLE',settledRipple);assert.ok(settledRipple<4);
+await p.setViewportSize({width:h,height:w});await p.waitForTimeout(500);await roll(60);await p.waitForTimeout(400);assert.ok(Math.abs(Number(await glass.getAttribute('data-fill'))-partial)<.003,'landscape fallback preserves retained volume');await p.setViewportSize({width:w,height:h});await p.waitForTimeout(600);await upright();await p.waitForTimeout(200);
+await roll(18);await p.waitForTimeout(600);measured=await sample();assert.ok(measured.roll>17&&measured.roll<19&&measured.x>.30);assert.ok(Math.abs(measured.fill-partial)<.003);
+await roll(-18);await p.waitForTimeout(600);measured=await sample();assert.ok(measured.roll< -17&&measured.roll> -19&&measured.x< -.30);assert.ok(Math.abs(measured.fill-partial)<.003);
+await pitch(-25);await p.waitForTimeout(650);measured=await sample();assert.ok(measured.angle< -24&&measured.angle> -26&&measured.z< -.41);assert.ok(Math.abs(measured.fill-partial)<.003);await p.screenshot({path:'/tmp/hydration-phone-vector-'+w+'-pitch-away.png'});
+const diag=Math.sin(45*rad)/Math.sqrt(2);await gravity(-diag,Math.cos(45*rad),diag);await p.waitForTimeout(650);measured=await sample();console.log('DIAGONAL',measured);assert.ok(measured.tilt>44&&measured.tilt<46&&measured.x< -.49&&measured.z>.49&&measured.lip<10);
+await roll(-77);await p.waitForTimeout(1300);measured=await sample();assert.ok(measured.lip<10);assert.ok(measured.fill<partial-.025);await p.screenshot({path:'/tmp/hydration-phone-vector-'+w+'-tilted-left.png'});
+await upright();await p.waitForTimeout(500);const remaining=Number(await glass.getAttribute('data-fill'));assert.ok(remaining>0&&remaining<partial);await p.waitForTimeout(500);assert.ok(Math.abs(Number(await glass.getAttribute('data-fill'))-remaining)<.003);
+console.log('MASS RETENTION',{full:slightFill,afterRight,partial,remaining});
+await pitch(89);await p.waitForTimeout(5500);assert.equal(await glass.getAttribute('data-phase'),'drain');assert.ok(Number(await glass.getAttribute('data-fill'))>0,'89° must keep the final water');console.log('89 DEGREE RETENTION',await glass.getAttribute('data-fill'));await pitch(95);await frame.locator('.hydration-glass[data-phase=empty]').waitFor({state:'visible',timeout:14000});assert.equal(Number(await glass.getAttribute('data-fill')),0);await frame.locator('.hydration-glass[data-phase=complete]').waitFor({state:'visible',timeout:3500});
 assert.equal(Number(await glass.getAttribute('data-fill')),0);assert.equal(await frame.locator('.hydration-result').textContent(),'Thirst quenched!');assert.equal(await glass.locator('[data-bubbles]').count(),0);
 await p.screenshot({path:'/tmp/hydration-ripple-'+w+'-complete.png'});
 await frame.locator('.hydration-action:has-text("Back to Wellness Centre")').click();await frame.locator('[data-hydration-cooler]').waitFor({state:'visible'});assert.equal(await p.locator('.masthead').isVisible(),true);
