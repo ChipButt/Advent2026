@@ -717,7 +717,7 @@ function frame(now){
  if(now-checkpointAt>=500){checkpointAt=now;publishCheckpoint();}
  gardenAudioUpdate();draw();requestAnimationFrame(frame);
 }
-requestAnimationFrame(frame);parent.postMessage({type:'elf-arcade-ready',game:'santa-invaders'},'*');
+requestAnimationFrame(frame);(window.ElfArcadeReady?.signal({type:'elf-arcade-ready',game:'santa-invaders'})||parent.postMessage({type:'elf-arcade-ready',game:'santa-invaders'},'*'));
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
 let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!((window.ElfArcadeSound?.enabled("sfx")??soundOn)&&started&&!submitted&&activeState());

@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en" data-ea-game="snowy-crossing">
-<head>
+<head><script src="../shared/arcade-ready.js?v=1"></script>
 <script src="../shared/arcade-music-engine.js?v=5-all22"></script><script src="../shared/arcade-sound.js?v=5-all22"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1,user-scalable=no">
@@ -807,7 +807,7 @@ for(const type of ['pointercancel','lostpointercapture'])cvs.addEventListener(ty
 window.addEventListener('blur',()=>stopFieldDrag());document.addEventListener('visibilitychange',()=>{if(document.hidden)stopFieldDrag();});
 loadAll();requestAnimationFrame(loop);
 
-parent.postMessage({type:'elf-arcade-ready',game:'snowy-crossing'},'*');
+(window.ElfArcadeReady?.signal({type:'elf-arcade-ready',game:'snowy-crossing'})||parent.postMessage({type:'elf-arcade-ready',game:'snowy-crossing'},'*'));
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
 var eaHelpPaused=false;window.elfArcadeActionAudioEnabled=()=>!!((window.ElfArcadeSound?.enabled('sfx')??sound)&&started&&!submitted&&!eaHelpPaused&&mode==='playing');

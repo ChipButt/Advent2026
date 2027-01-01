@@ -1,6 +1,6 @@
 <!doctype html>
 <html data-ea-season-table="true" lang="en">
-<head>
+<head><script src="../shared/arcade-ready.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#12342f">
@@ -559,7 +559,7 @@ const arrowCheckpoint=ElfArcadeTableCheckpoint.create('santas-arrow-escape',{
  }
 });
 window.addEventListener('message',event=>{const m=event.data;if(arcadeInitialized||event.source!==window.parent||m?.type!=='elf-arcade-init'||m.game!=='santas-arrow-escape')return;const c=m.challenge;if(!c||c.version!==1||c.cols!==9||c.rows!==12||!Array.isArray(c.paths)||c.paths.length!==20)return;arcadeInitialized=true;arcadeTrace=[];racePuzzles=[c];loadRaceBoard();if(!arrowCheckpoint.initialize(m.checkpoint)){winning=true;$('boardToast').textContent='Saved board could not be verified.';$('boardToast').classList.add('show');return;}$('playBtn').disabled=false;updateHud();dirty=true;if(!board.paths.length)finish(true);});
-window.parent.postMessage({type:'elf-arcade-ready'},'*');
+(window.ElfArcadeReady?.signal({type:'elf-arcade-ready'})||window.parent.postMessage({type:'elf-arcade-ready'},'*'));
 const observer=new ResizeObserver(resize);observer.observe(canvas);
 window.addEventListener('resize',resize);
 let lastFrame=0,hiddenAt=null;

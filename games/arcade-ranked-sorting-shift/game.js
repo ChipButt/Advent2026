@@ -755,7 +755,7 @@ function animate(now){
 }
 game.start(1);layoutBins();menu("home");document.getElementById("primaryButton").disabled=true;requestAnimationFrame(animate);
 window.ElfArcadeSound?.subscribe(prefs=>{save.sound=prefs.sfx;ui.sound.textContent=save.sound?"♪ SOUND ON":"♪ SOUND OFF";ui.sound.setAttribute("aria-pressed",String(save.sound));});
-parent.postMessage({type:'elf-arcade-ready'},'*');
+(window.ElfArcadeReady?.signal({type:'elf-arcade-ready'})||parent.postMessage({type:'elf-arcade-ready'},'*'));
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
 let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!((window.ElfArcadeSound?.enabled('sfx')??save.sound)&&screen==='game');

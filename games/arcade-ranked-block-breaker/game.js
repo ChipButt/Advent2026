@@ -893,7 +893,7 @@ document.addEventListener('visibilitychange',()=>{hiddenHold=document.hidden;acc
 window.addEventListener('pagehide',publishCheckpoint);
 newRun();requestAnimationFrame(loop);
 Promise.all([loadAssets(),document.fonts.load('16px "Elfington Pixel"').catch(()=>[])]).then(()=>{assetsReady=true;enable();tryRestore()}).catch(()=>{assetsReady=false;});
-parent.postMessage({type:'elf-arcade-ready',game:'block-breaker'},'*');
+(window.ElfArcadeReady?.signal({type:'elf-arcade-ready',game:'block-breaker'})||parent.postMessage({type:'elf-arcade-ready',game:'block-breaker'},'*'));
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
 var eaHelpPaused=false;window.elfArcadeActionAudioEnabled=()=>!!(eaSfxEnabled()&&started&&!submitted&&!paused&&!eaHelpPaused&&!boundaryPending);

@@ -1,6 +1,6 @@
 <!doctype html>
 <html data-ea-season-table="true" lang="en">
-<head>
+<head><script src="../shared/arcade-ready.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#101e3c"><meta name="description" content="Elflympics Ice Links — a winter sports logic event on pure ice in GameBox Advent 2026.">
@@ -680,7 +680,7 @@ window.addEventListener('message',function(e){var m=e.data;if(arcadeInitialized|
  if(c?.version===IceLinksEndurance.VERSION&&c.rules===IceLinksEndurance.RULES&&c.max_ticks===IceLinksEndurance.MAX_MOVES&&Number.isInteger(c.seed)){
  arcadeInitialized=true;document.body.classList.add('ice-endurance');document.querySelectorAll('.enduranceHud').forEach(x=>x.hidden=false);enduranceRun=new IceLinksEndurance.IceRun(c.seed);syncEndurance();closeAll();enduranceCheckpoint.init(m.checkpoint).then(()=>{if(!enduranceCheckpoint.failed)board.setAttribute('data-ready','true');else{state.won=true;notify('Saved puzzle could not be verified.');}});return;}
  if(!c||c.version!==1||c.level!=='medium'||!Array.isArray(c.nodes)||c.nodes.length!==15||!Array.isArray(c.edges)||c.edges.length!==18||c.edges.some(q=>'answer' in q))return;arcadeInitialized=true;state={level:'medium',graph:{nodes:c.nodes,edges:c.edges},seenBoards:[],values:c.edges.map(()=>0),seconds:0,startedAt:0,started:false,won:false,finished:false,hints:0,moves:0,history:[],score:0,completed:0,streak:0,startLevel:'medium'};selected=-1;closeAll();if(!iceCheckpoint.initialize(m.checkpoint)){checkpointBlocked=true;state.won=true;$('progressLine').textContent='Saved board could not be verified.';return;}render();board.setAttribute('data-ready','true');checkWin();});
-window.parent.postMessage({type:'elf-arcade-ready'},'*');
+(window.ElfArcadeReady?.signal({type:'elf-arcade-ready'})||window.parent.postMessage({type:'elf-arcade-ready'},'*'));
 
 if(typeof ResizeObserver!=='undefined'){var resizeObserver=new ResizeObserver(function(){if(!state)return;var next=measureLayout();if(!layout||Math.abs(next.w-layout.w)>.5||Math.abs(next.h-layout.h)>.5){if(dragStart){layoutPending=true;return;}render();}});resizeObserver.observe(board);}
 
