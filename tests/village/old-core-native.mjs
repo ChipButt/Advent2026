@@ -154,7 +154,7 @@ async function snow(c){
  const rect=await surface.boundingBox(),balance=await one('select elf_admin_private.ammo_balance($1)',[A]),tickets=await wallet(A),n=await count('elf_admin_private.winter_shots','sender=$1 and target=$2',[A,B]);
  const cdp=width===320?await c.ctx.newCDPSession(c.page):null;
  const f=c.page.frames().find(x=>x.url().includes('snowball-fight'));
- await f.evaluate(()=>{window.__nativeSnowEvents=[];for(const n of ['mousedown','mouseup','mousemove','pointerdown','pointerup','pointermove','touchstart','touchend','blur'])window.addEventListener(n,e=>{if(n.includes('move')&&window.__nativeSnowEvents.length>20)return;window.__nativeSnowEvents.push({n,x:e.clientX,y:e.clientY,buttons:e.buttons,target:e.target.id})},true)}); 
+ await f.evaluate(()=>{window.__nativeSnowEvents=[];for(const n of ['mousedown','mouseup','mousemove','pointerdown','pointerup','pointermove','touchstart','touchend','blur'])window.addEventListener(n,e=>{if(n.includes('move')&&window.__nativeSnowEvents.length>20)return;window.__nativeSnowEvents.push({n,x:e.clientX,y:e.clientY,buttons:e.buttons,target:e.target.id})},true)});
  console.log('SNOW TOP TARGET',await c.page.evaluate(p=>({tag:document.elementFromPoint(p.x,p.y)?.tagName,id:document.elementFromPoint(p.x,p.y)?.id,cls:document.elementFromPoint(p.x,p.y)?.className}),{x:rect.x+rect.width*.5,y:rect.y+rect.height*.9}));console.log('SNOW GEOMETRY',rect,await surface.evaluate(e=>({box:e.getBoundingClientRect().toJSON(),pointer:getComputedStyle(e).pointerEvents,target:document.elementFromPoint(e.getBoundingClientRect().left+e.clientWidth*.5,e.getBoundingClientRect().top+e.clientHeight*.9)?.id})));
  async function throwAt(x,y){
   const from={x:rect.x+rect.width*.5,y:rect.y+rect.height*.9},to={x,y};
