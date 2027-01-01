@@ -38,3 +38,6 @@
   Access-Control-Allow-Origin: *
 /games/shared/workshop-preview-storage.mjs
   Access-Control-Allow-Origin: *
+
+/games/arcade-ranked-snapmon/*
+  Access-Control-Allow-Origin: *

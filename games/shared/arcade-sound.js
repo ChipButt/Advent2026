@@ -1,7 +1,7 @@
 /* Original quiet cabinet music and independent per-cabinet sound preferences.
    No samples, network requests, game-rule RNG, or ranked proof changes. */
 (()=>{"use strict";
- const ids=Object.freeze({"arcade-ranked-arrow-endurance":"santas-arrow-escape","arcade-ranked-arrow-escape":"santas-arrow-escape","arcade-star-battle":"star-battle",
+ const ids=Object.freeze({"arcade-ranked-snapmon":"snapmon","arcade-ranked-arrow-endurance":"santas-arrow-escape","arcade-ranked-arrow-escape":"santas-arrow-escape","arcade-star-battle":"star-battle",
  "arcade-ranked-festive-blocks":"festive-blocks","arcade-ranked-fourfold":"fourfold","arcade-ranked-snowy-sweets":"snowy-sweets","arcade-ranked-cookie-co":"north-pole-pizzeria","arcade-ranked-tiny-ski-run":"tiny-ski-run","arcade-ranked-santa-invaders":"santa-invaders","arcade-ranked-workshop-watch":"workshop-watch","arcade-ranked-christmas-dash":"christmas-dash","arcade-ranked-snowball-knockdown":"snowball-knockdown","arcade-ranked-sorting-shift":"santas-sorting-shift","arcade-ranked-snowy-crossing":"snowy-crossing","arcade-ranked-block-breaker":"block-breaker","arcade-ranked-snow-shoveller":"snow-shoveller","arcade-ranked-bubble-shooter":"gift-bubble-shooter","arcade-ranked-letter-sort":"santa-letter-sort","arcade-ranked-chimney-drop-in":"chimney-drop-in","arcade-ranked-present-stack":"present-stack","arcade-ranked-village-hunt":"christmas-village-hunt","arcade-ranked-syrup-sort":"christmas-potion-sort","arcade-potion-sort":"christmas-potion-sort","arcade-ranked-ice-links":"ice-links"});
  const game=ids[location.pathname.split("/").find(x=>Object.hasOwn(ids,x))];if(!game)return;
  const key="elfington.arcade.audio.v1."+game,embedded=window.parent!==window;
