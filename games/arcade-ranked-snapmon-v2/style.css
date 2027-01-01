@@ -1,0 +1,67 @@
+@font-face{font-family:Pixel;src:url(../arcade-ranked-snapmon/arcade-pixel.woff) format("woff");font-display:swap}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;overscroll-behavior:none;touch-action:none;-webkit-user-select:none;user-select:none}body{background:#11252c;color:#f7e8bd;font-family:Pixel,monospace;display:grid;place-items:center}
+button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:transparent;border-radius:4px;border:1px solid #a88b55;background:#233e47;color:#feedc9;padding:9px 8px;box-shadow:0 2px #0d1f27;min-height:37px}button:active{transform:translateY(1px);box-shadow:none}button:focus-visible{outline:3px solid #ecdf96;outline-offset:2px}
+.cabinet{height:100dvh;width:min(100vw,540px);display:flex;flex-direction:column;background:#162b34;border-inline:3px solid #3c6261;border-bottom:3px solid #ba9c63;position:relative;overflow:hidden}
+.marquee{display:flex;align-items:center;gap:6px;padding:max(7px,env(safe-area-inset-top)) 9px 8px;background:linear-gradient(#486675 0 2px,#263e4b 2px 4px,#152b36 4px 8px,#203a46 8px 100%);border-bottom:3px solid #9e895d;flex:0 0 auto}
+.brand{font-size:clamp(17px,5vw,25px);letter-spacing:1px;flex:1;white-space:nowrap;line-height:1.1;color:#b9e57b;text-shadow:2px 2px #101e25}.brand span{color:#f4da92}.brand small{display:block;font:8px Pixel,monospace;letter-spacing:0;color:#b1c6be;padding-top:5px}
+.marquee button{font-size:clamp(9px,2.6vw,11px);white-space:nowrap}#settings{font:22px system-ui,sans-serif;line-height:1;padding:4px 9px}#exit{background:#744e48;border-color:#bb8b6b}
+.screen{flex:1 1 0;min-height:0;display:flex;flex-direction:column;justify-content:center;align-items:center;background:radial-gradient(ellipse at center,#2e4941,#152d31 80%);padding:8px 8px 5px;gap:7px;--board:min(calc(100vw - 24px),calc(100dvh - 249px),500px)}
+.hud,.below{width:var(--board);display:flex;gap:6px;align-items:center;flex:none}.hud>div{min-width:0;flex:1;text-align:center;display:grid;gap:5px}.hud .score{flex:1.4}.hud small{font-size:clamp(8px,2.4vw,11px);color:#c4d2bc;white-space:nowrap}.hud strong{font-size:clamp(16px,4.4vw,24px);letter-spacing:0;color:#f5da91;line-height:1;white-space:nowrap}.hud .score strong{color:#fff0b7}
+.board{width:var(--board);height:var(--board);border:3px solid #baac77;flex:none;position:relative;box-shadow:0 0 0 3px #101e20,0 4px 0 #0c2025;background:#e4d7b5}
+#game{width:100%;height:100%;display:block;image-rendering:pixelated;touch-action:none}
+.below{min-height:28px;gap:5px;justify-content:space-between;color:#ede0ad;font-size:12px}.below #lives{display:flex;gap:4px;align-items:center;min-width:68px}.below #lives canvas{width:19px;height:19px;image-rendering:pixelated}.fishleft{display:flex;gap:5px;align-items:center;font-size:14px}.fishleft canvas{width:22px;height:16px;image-rendering:pixelated}.frenzy{flex:1;max-width:120px;text-align:center;font-size:7px;color:#e9ff77}.frenzy i{display:block;height:4px;background:#c5ff4d;margin:4px 0 0;transform-origin:left}.frenzy[hidden]{display:none}
+.notice{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-size:clamp(14px,4vw,21px);color:#f7e5a5;background:#203a36;border:2px solid #e6db9d;padding:9px 12px;text-align:center;box-shadow:0 2px #111b18;white-space:nowrap}
+.deck{flex:none;height:clamp(116px,19dvh,145px);display:grid;grid-template-columns:1fr 130px 1fr;grid-template-rows:1fr 14px;row-gap:4px;align-items:center;justify-items:center;border-top:2px solid #9e8c63;background:linear-gradient(#24434b,#1a323c 58%,#132b32);padding:8px 16px max(6px,env(safe-area-inset-bottom));box-shadow:inset 0 1px #cfba8540}
+.deckLine{grid-row:1;align-self:center;justify-self:stretch;height:3px;border-radius:2px;background:#66827a;box-shadow:0 3px #122c31}.deckLine:last-child{grid-column:3}.deckLabel{grid-column:2;grid-row:2;font-size:10px;color:#bdcbbb;letter-spacing:1px}
+.joystick{grid-column:2;grid-row:1;position:relative;width:98px;height:98px;border-radius:50%;display:grid;place-items:center;touch-action:none;background:#152b32;border:2px solid #789189;box-shadow:0 4px 0 #102129,inset 0 0 0 5px #476267}
+.joyBase{height:66px;width:66px;border-radius:50%;background:#101d25;border:2px solid #29434a;box-shadow:inset 0 3px 6px #0008;pointer-events:none}
+#knob{position:absolute;width:42px;height:42px;top:calc(50% - 21px);left:calc(50% - 21px);border:2px solid #f7d891;border-radius:50%;background:radial-gradient(circle at 35% 25%,#ffe1a0 0,#d1a357 44%,#a27337 78%);box-shadow:0 4px 0 #453923,0 4px 6px #0008;pointer-events:none}
+.arrow{position:absolute;color:#c0d0c4;font:11px system-ui,sans-serif;line-height:1;pointer-events:none}.up{top:3px}.down{bottom:3px}.left{left:4px}.right{right:4px}.arrow.active{color:#f5dc8e}
+.sheet{position:absolute;inset:0;z-index:10;background:#07151de9;display:grid;place-items:center;padding:14px;touch-action:manipulation}.sheet[hidden]{display:none}.card{width:min(100%,400px);max-height:100%;overflow:auto;padding:20px 16px;text-align:center;background:#17363d;border:3px solid #d3b977;box-shadow:0 0 0 4px #101f26,0 0 0 6px #65817b;display:flex;flex-direction:column;gap:13px;align-items:center}
+#art{width:100%;max-height:100px;display:grid;place-items:center;background:#d9cda8;border:2px solid #a99b67}#art[hidden]{display:none}#hero{width:min(100%,216px);height:auto;max-height:95px;image-rendering:pixelated}
+.card h1{font-size:clamp(17px,5vw,25px);line-height:1.35;margin:0;color:#f7df9c}.card p{font-size:clamp(10px,3vw,13px);line-height:1.6;color:#d4e0cd;margin:5px 0;text-align:center}.card p b{color:#f5dc9b}.card #content{width:100%}.card #actions{display:grid;width:100%;gap:8px}.card button{font-size:12px;min-height:44px;line-height:1.35}.card button.primary{background:#e1be73;color:#172d2e;border:2px solid #f5d897;box-shadow:0 3px #775b35}.card button.danger{background:#754641;color:#ffe4c5;border-color:#c48374}.diff{display:grid;grid-template-columns:repeat(3,1fr);gap:5px;margin:8px 0}.diff button{font-size:10px;min-height:38px}.diff button[aria-pressed=true]{background:#e2be78;color:#1f3534;border-color:#f8dc94}.card .summary{font-size:27px;color:#fadf99;line-height:1.5;margin:10px 0}.tiny{font-size:9px!important}
+@media(max-height:690px){.screen{--board:min(calc(100vw - 24px),calc(100dvh - 226px),500px);gap:5px}.deck{height:111px;padding-top:4px;padding-bottom:3px;row-gap:2px}.joystick{width:86px;height:86px}.joyBase{width:60px;height:60px}.card{padding:13px 12px;gap:8px}.card #hero{max-height:64px}.card button{min-height:38px}.card p{font-size:10px;line-height:1.5}}
+@media(orientation:landscape) and (max-height:550px){.cabinet{width:100%;display:grid;grid-template-columns:1fr 145px;grid-template-rows:47px 1fr}.marquee{grid-column:1/3}.screen{--board:min(calc(100vw - 220px),calc(100dvh - 119px));grid-column:1}.deck{grid-column:2;height:auto;display:flex;flex-direction:column;justify-content:center;border-top:0;border-left:2px solid #9e8c63}.deckLine{display:none}.deckLabel{margin-top:7px}}
+@media(min-height:740px) and (orientation:portrait){.deck{height:clamp(160px,24dvh,210px);grid-template-columns:1fr 145px 1fr}.joystick{width:122px;height:122px}.joyBase{width:84px;height:84px}#knob{width:50px;height:50px;left:calc(50% - 25px);top:calc(50% - 25px)}.arrow{font-size:13px}.up{top:5px}.down{bottom:5px}.left{left:6px}.right{right:6px}.deckLabel{font-size:11px}}
+/* Exact approved unified game joystick artwork, the same hardware and
+   calibrated 100–116px footprint used by existing Elfington machines. */
+.deck{height:calc(clamp(100px,29vw,116px) + 20px + env(safe-area-inset-bottom,0px));display:flex;align-items:flex-start;justify-content:center;background:#102c29!important;box-shadow:none!important;border:0!important;padding:0 0 calc(12px + env(safe-area-inset-bottom,0px));margin:0}
+.joystick{position:relative;width:clamp(100px,29vw,116px)!important;height:clamp(100px,29vw,116px)!important;flex:none;display:block;box-shadow:none;background:transparent;border:0;border-radius:50%;padding:0}
+.joyBase{position:absolute;inset:1%;width:auto;height:auto;border:0;box-shadow:none;border-radius:0;background:url('approved-joystick-ring.svg') center/100% 100% no-repeat}
+#knob{position:absolute;width:42px;height:42px;left:calc(50% - 21px);top:calc(50% - 21px);border:0;border-radius:50%;background:url('approved-joystick-knob.svg') center/100% 100% no-repeat;filter:drop-shadow(0 2px 2px #031015a0);box-shadow:none}
+.joystick[data-held=true] #knob{background-image:url('approved-joystick-held.svg');filter:brightness(1.13) drop-shadow(0 1px 1px #031015a0)}
+.joystick .arrow{color:#ffe7ac;font:900 22px/1 "Trebuchet MS",system-ui,sans-serif;text-shadow:0 1px 3px #252111,0 0 2px #242219;opacity:1}
+.joystick .up{top:3px;left:calc(50% - 7px)}.joystick .down{bottom:3px;left:calc(50% - 7px)}.joystick .left{left:7px;top:calc(50% - 12px)}.joystick .right{right:7px;top:calc(50% - 12px)}
+.screen{background:#102c29;justify-content:center;}
+@media(max-height:690px){.screen{--board:min(calc(100vw - 24px),calc(100dvh - 229px),500px);gap:5px}}
+@media(orientation:landscape) and (max-height:550px){.deck{height:100%;align-items:center;justify-content:center;padding:0}}
+
+/* Bayou cabinet: moss, deep river and brass, preserving the shared controls. */
+.screen,.deck{background:#142f30!important}.board{border-color:#aab889;background:#164c54;box-shadow:0 0 0 3px #0e292c,0 4px 0 #0c2025}.brand{color:#b8ef65}.brand span{color:#f7d58a}.hud strong{color:#e7efb9}.hud .score strong{color:#ffe47e}#art{background:#164c54;border-color:#90ac76}.card{background:#16383a;border-color:#c6c68a}.fishleft{color:#e0f0cf}
+
+/* Instruction hero: full-width original assets in a continuous chase scene. */
+#art{max-height:none;overflow:hidden;display:block;flex:none;background:#164c54;border:2px solid #90ac76}
+#hero{display:block;width:100%;height:auto;max-height:none;image-rendering:auto}
+.card #content p{margin:4px 0 7px}
+@media(max-height:690px){.card #hero{max-height:none}.card #content p{margin:3px 0 5px}.card{gap:7px}}
+@media(max-height:530px){.card{padding:8px 10px;gap:5px}.card #art{max-width:208px}.card #hero{max-height:none}.card #content p{margin:2px 0 4px}.card .diff{margin:4px 0}.card #actions{gap:5px}}
+
+.ranked .marquee{display:none}.ranked .hud>div:last-child{visibility:hidden}.ranked .cabinet{min-height:100dvh;height:100dvh}
+.ranked .screen{--board:min(calc(100vw - 24px),calc(100dvh - 211px),500px)}
+
+/* Compact, physical arcade arrow keys. Independent large hit regions and
+   a recessed central island; no stick or analog sensitivity. */
+.deck{height:calc(138px + env(safe-area-inset-bottom,0px));padding:4px 0 6px;align-items:center}
+.dpad{display:grid;grid-template-columns:44px 44px 44px;grid-template-rows:42px 42px 42px;gap:1px;position:relative;touch-action:none;isolation:isolate}
+.dpad::before{content:"";position:absolute;inset:3px;background:linear-gradient(#234340,#142b2c);clip-path:polygon(36% 0,64% 0,64% 36%,100% 36%,100% 64%,64% 64%,64% 100%,36% 100%,36% 64%,0 64%,0 36%,36% 36%);z-index:-1}
+.dpad-button{min-width:44px;min-height:42px;padding:0;display:grid;place-items:center;background:none;border:0;box-shadow:none;border-radius:7px;touch-action:none}
+.dpad-button svg{width:42px;height:42px;display:block;overflow:visible;filter:drop-shadow(0 3px 0 #142a2c)}
+.dpad-button svg path:first-child{fill:#b78c43;stroke:#f8d98c;stroke-width:1.1;stroke-linejoin:round}
+.dpad-button .shine{fill:#e1b960;stroke:#7e602f;stroke-width:.7;stroke-linejoin:round}
+.dpad-button.active .shine{fill:#f4d385;stroke:#fff0b1}
+.dpad-button.held svg,.dpad-button:active svg{filter:drop-shadow(0 1px 0 #142a2c);transform:translateY(2px)}
+.dpad-button.up{grid-column:2;grid-row:1}.dpad-button.left{grid-column:1;grid-row:2}.dpad-button.right{grid-column:3;grid-row:2}.dpad-button.down{grid-column:2;grid-row:3}
+.dpad-button.left svg{rotate:-90deg}.dpad-button.right svg{rotate:90deg}.dpad-button.down svg{rotate:180deg}
+.ranked .screen{--board:min(calc(100vw - 24px),calc(100dvh - 230px),500px)}
+@media(max-height:480px){.deck{height:109px}.dpad{grid-template-columns:38px 38px 38px;grid-template-rows:34px 34px 34px}.dpad-button{min-width:38px;min-height:34px}.dpad-button svg{width:34px;height:34px}.ranked .screen{--board:min(calc(100vw - 24px),calc(100dvh - 180px),500px)}}
+@media(orientation:landscape) and (max-height:550px){.ranked .cabinet{grid-template-rows:1fr}.ranked .screen{--board:min(calc(100vw - 220px),calc(100dvh - 75px),500px)}.deck{height:100%}}

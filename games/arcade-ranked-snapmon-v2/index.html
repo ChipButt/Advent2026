@@ -1,0 +1,16 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no"><title>SnapMon · Elfington Arcade</title><link rel="stylesheet" href="style.css"><script src="../shared/arcade-ready.js"></script><script src="../shared/arcade-replay-checkpoint.js"></script><script src="../shared/arcade-sound.js"></script></head>
+<body><main class="cabinet">
+<header class="marquee"><div class="brand">SNAP<span>MON</span><small>ELFINGTON ARCADE</small></div><button id="settings" aria-label="Game settings" title="Settings">⚙</button><button id="exit" aria-label="Exit game">EXIT GAME</button></header>
+<div class="screen">
+<div class="hud"><div><small>LEVEL</small><strong id="level">01</strong></div><div class="score"><small>SCORE</small><strong id="score">000000</strong></div><div><small>BEST</small><strong id="best">000000</strong></div></div>
+<div class="board"><canvas id="game" tabindex="0" width="608" height="608" aria-label="SnapMon square chase maze"></canvas><div id="notice" class="notice" hidden></div></div>
+<div class="below"><div id="lives" aria-label="3 lives"></div><div class="frenzy" id="frenzy" hidden><span>FEEDING FRENZY</span><i id="power"></i></div><div class="fishleft"><canvas id="fishIcon" width="16" height="12"></canvas><b id="fish">000</b></div></div>
+</div>
+<div class="deck"><div id="dpad" class="dpad" role="group" aria-label="Directional arrow buttons">
+<button type="button" class="dpad-button up" data-dir="0" aria-label="Up"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5 37 34H3Z"/><path class="shine" d="M20 8 33 30H7Z"/></svg></button>
+<button type="button" class="dpad-button left" data-dir="1" aria-label="Left"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5 37 34H3Z"/><path class="shine" d="M20 8 33 30H7Z"/></svg></button>
+<button type="button" class="dpad-button right" data-dir="3" aria-label="Right"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5 37 34H3Z"/><path class="shine" d="M20 8 33 30H7Z"/></svg></button>
+<button type="button" class="dpad-button down" data-dir="2" aria-label="Down"><svg viewBox="0 0 40 40" aria-hidden="true"><path d="M20 5 37 34H3Z"/><path class="shine" d="M20 8 33 30H7Z"/></svg></button>
+</div></div>
+<div id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="heading"><section class="card"><div id="art"><canvas width="576" height="208" id="hero" role="img" aria-label="Crocodile hunting fish in the bayou, pursued by wrangler skiffs near a toxic barrel"></canvas></div><h1 id="heading">SNAPMON</h1><div id="content"></div><div id="actions"></div></section></div>
+</main><script type="module" src="game.mjs"></script></body></html>
