@@ -146,12 +146,31 @@ async function adopt(c){
 async function snow(c){
  await visit(c,B);await until('actual visit recording',async()=>await count('elf_village_private.award_activity','player_id=$1 and target=$2 and kind=\'visit\'',[A,B])>0);
  await c.vf.getByRole('button',{name:'Open snowball game',exact:true}).first().click();const arena=c.vf.frameLocator('#gameFrame');const surface=arena.locator('#inputSurface');await surface.waitFor({timeout:30000});
- const f=c.page.frames().find(x=>x.url().includes('snowball-fight'));try{await f.waitForFunction(()=>typeof masksReady!=='undefined'&&masksReady&&wallet>0,null,{timeout:30000});}catch(e){console.log('ARENA DEBUG',await f.evaluate(()=>({masksReady:typeof masksReady==='undefined'?null:masksReady,wallet:typeof wallet==='undefined'?null:wallet,roster:typeof roster==='undefined'?null:roster.length,status:document.querySelector('#status')?.textContent,body:document.body.innerText.slice(0,1000)})),rpcCalls.slice(-12),failures,unhandled);await c.page.screenshot({path:'/tmp/old-snow-debug-'+width+'.png'});throw e;}const rect=await surface.boundingBox();
- const balance=await one('select elf_admin_private.ammo_balance($1)',[A]),tickets=await wallet(A),n=await count('elf_admin_private.winter_shots','sender=$1 and target=$2',[A,B]);
- await c.page.mouse.move(rect.x+rect.width*.5,rect.y+rect.height*.9);await c.page.mouse.down();await c.page.mouse.move(rect.x+rect.width*.5,rect.y+rect.height*.47,{steps:12});await c.page.mouse.up();
+ await c.vf.locator('#gameFrame:not(.loading)').waitFor({timeout:30000});await arena.locator('#elf').waitFor({state:'visible',timeout:30000});
+ const rect=await surface.boundingBox(),balance=await one('select elf_admin_private.ammo_balance($1)',[A]),tickets=await wallet(A),n=await count('elf_admin_private.winter_shots','sender=$1 and target=$2',[A,B]);
+ const cdp=width===320?await c.ctx.newCDPSession(c.page):null;
+ async function throwAt(x,y){
+  const from={x:rect.x+rect.width*.5,y:rect.y+rect.height*.9},to={x,y};
+  if(cdp){const send=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});await send('touchStart',[from]);for(let i=1;i<=12;i++)await send('touchMove',[{x:from.x+(to.x-from.x)*i/12,y:from.y+(to.y-from.y)*i/12}]);await send('touchEnd',[]);}
+  else{await c.page.mouse.move(from.x,from.y);await c.page.mouse.down();await c.page.mouse.move(to.x,to.y,{steps:12});await c.page.mouse.up();}
+ }
+ // Throw at an empty corner deliberately, then aim at the visible elf's
+ // exposed head using the real 48px aim offset. No internal state is modified.
+ await throwAt(rect.x+rect.width*.92,rect.y+rect.height*.13);
  await until('actual snowball reserved',async()=>await count('elf_admin_private.winter_shots','sender=$1 and target=$2',[A,B])===n+1);
- const resolved=await until('actual snowball resolved',async()=>one('select to_jsonb(x) from (select id,resolved_at,hit,funding from elf_admin_private.winter_shots where sender=$1 and target=$2 and resolved_at is not null order by created_at desc limit 1) x',[A,B]).catch(()=>null),20000);
- console.log('SNOWBALL RESULT',resolved);assert.equal(resolved.funding,'ammo');assert.equal(await wallet(A),tickets);const after=await one('select elf_admin_private.ammo_balance($1)',[A]);assert.ok(after===balance-1||after===balance,'legal hit spends one; miss may refund per actual rules');
+ await until('actual snowball resolved',async()=>await count('elf_admin_private.winter_shots','sender=$1 and target=$2 and resolved_at is not null',[A,B])===n+1,20000);
+ let thrown=1,hit=await count('elf_admin_private.winter_shots','sender=$1 and target=$2 and hit is not null',[A,B]);
+ for(let i=0;i<5&&!hit;i++){
+  const elf=arena.locator('#elf');await elf.waitFor({state:'visible',timeout:10000});await c.page.waitForTimeout(250);
+  const box=await elf.boundingBox();if(!box||!await elf.isVisible())continue;
+  const tx=box.x+box.width*.5,ty=Math.max(rect.y+20,Math.min(rect.y+rect.height-10,box.y+box.height*.23+48));await throwAt(tx,ty);thrown++;
+  await until('aimed snowball settled',async()=>await count('elf_admin_private.winter_shots','sender=$1 and target=$2 and resolved_at is not null',[A,B])===n+thrown,20000);
+  hit=await count('elf_admin_private.winter_shots','sender=$1 and target=$2 and hit is not null',[A,B]);
+ }
+ assert.ok(hit>0,'actual native aim should land at least one snowball');
+ const rows=(await db.query('select id,resolved_at,hit,funding from elf_admin_private.winter_shots where sender=$1 and target=$2 order by created_at',[A,B])).rows;
+ console.log('SNOWBALL RESULTS',rows);assert.ok(rows.every(r=>r.funding==='ammo'&&r.resolved_at));assert.equal(await wallet(A),tickets);assert.equal(await one('select elf_admin_private.ammo_balance($1)',[A]),balance-thrown);
+ const hitRow=rows.find(r=>r.hit);const receiver=await rpc(B,'elf_winter_sync',{});assert.ok(receiver.value.incoming.some(x=>x.id===A),'receiver sees actual hit notice');assert.ok(receiver.value.hits[B].length>=1,'receiver sees persistent splat');
  await home(c);await c.vf.locator('#overview').waitFor();assert.equal(await c.vf.locator('#cottageGiftButton').isVisible(),true);console.log('VISIT / REAL SNOWBALL / RETURN PASS',width);
 }
 try{
