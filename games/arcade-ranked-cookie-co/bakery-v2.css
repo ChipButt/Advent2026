@@ -76,3 +76,20 @@
 .oven-level span{display:inline-flex;align-items:center;justify-content:center;gap:7px;line-height:1}
 .oven-level b{font-size:1.15em;color:var(--gold)}
 @media(max-height:650px),(max-width:350px){.oven-level{font-size:10px}.counter-info strong{font-size:10px}}
+
+/* Bigger ingredient art without moving any station controls or work surface.
+   The small order badges remain within their fixed cells. */
+.recipe-item canvas{width:clamp(26px,5.4vw,48px);max-width:100%;height:auto}
+.ingredientBtn canvas{width:48px;height:auto;max-width:100%}
+@media(max-width:640px) and (orientation:portrait){
+ .recipe-item canvas{width:32px;max-width:100%}
+ .ingredientBtn canvas{width:clamp(34px,11.5vw,46px)}
+}
+@media(max-width:360px) and (max-height:620px) and (orientation:portrait){
+ .recipe-item canvas{width:23px}
+ .ingredientBtn canvas{width:28px}
+}
+@media(max-height:500px) and (orientation:landscape){
+ .recipe-item canvas{width:26px}
+ .ingredientBtn canvas{width:23px}
+}
