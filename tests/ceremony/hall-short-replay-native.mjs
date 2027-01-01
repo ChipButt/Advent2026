@@ -87,10 +87,10 @@ assert.equal(await view.locator('#elfFinaleReplay').isVisible(),false);
 assert.equal(await view.locator('#elfFinaleFresh').isVisible(),false);
 const beforeKeys=await p.evaluate(()=>Object.entries(localStorage).filter(([k])=>k.includes('final-ceremony-v1')||k.includes('world-preview-v2')).sort());
 await p.evaluate(()=>window.__hallSetBusy());
-await label.click();await p.locator('#toast').filter({hasText:'Could not open the ceremony'}).waitFor({timeout:10000});assert.equal(await p.locator('#elfFinale[open]').count(),0);assert.ok(await label.isEnabled());
-await label.click();const finale=p.locator('#elfFinale[open]');await finale.waitFor({timeout:10000});
+await label.tap();await p.locator('#toast').filter({hasText:'Could not open the ceremony'}).waitFor({timeout:10000});assert.equal(await p.locator('#elfFinale[open]').count(),0);assert.ok(await label.isEnabled());
+await label.tap();const finale=p.locator('#elfFinale[open]');await finale.waitFor({timeout:10000});
 assert.match(await finale.locator('.finale-copy').innerText(),/Official public championship archive/);
-await finale.getByRole('button',{name:'Play replay',exact:true}).click();
+await finale.getByRole('button',{name:'Play replay',exact:true}).tap();
 await finale.locator('.finale-show-action').waitFor({state:'visible',timeout:15000});await p.clock.fastForward(6000);const slider=finale.locator('.finale-scrub');
 await slider.waitFor({state:'attached',timeout:10000});assert.equal(await slider.getAttribute('max'),'96.1');if(stalled)assert.ok(await p.evaluate(()=>window.__ceremonyAudioStarts>0),'running but frozen audio clock was exercised');
 await p.clock.fastForward(50000);await p.clock.fastForward(100);console.log('TIMELINE',await slider.inputValue(),await finale.locator('.finale-copy').innerText(),await finale.locator('.finale-podium').locator('figcaption').allTextContents());
@@ -101,7 +101,7 @@ await p.screenshot({path:out+'/hall-replay-'+w+'-podium.jpg',type:'jpeg',quality
 await p.clock.fastForward(50000);await finale.waitFor({state:'hidden',timeout:10000});
 await view.waitFor();assert.equal(await label.isVisible(),true);
 assert.deepEqual(await p.evaluate(()=>Object.entries(localStorage).filter(([k])=>k.includes('final-ceremony-v1')||k.includes('world-preview-v2')).sort()),beforeKeys);
-await label.click();await finale.waitFor();await finale.locator('.finale-close').click();await finale.waitFor({state:'hidden'});
+await label.tap();await finale.waitFor();await finale.locator('.finale-close').tap();await finale.waitFor({state:'hidden'});
 assert.deepEqual(await p.evaluate(()=>Object.entries(localStorage).filter(([k])=>k.includes('final-ceremony-v1')||k.includes('world-preview-v2')).sort()),beforeKeys);
 await p.evaluate(()=>window.__hallSetBusy(false));
 async function assertBackBelow(hero,button){

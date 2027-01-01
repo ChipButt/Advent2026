@@ -216,6 +216,22 @@ const entryHost=document.querySelector("#standingsView .workshop-standing-menu")
 // Only the isolated Workshop has a separate preview/replay choice.
 const workshopButton=(id)=>{if(!isolated)return null;const b=document.createElement("button");b.id=id;b.type="button";b.className="secondary full";b.hidden=true;entry.after(b);return b};
 const replayEntry=workshopButton("elfFinaleReplay"),freshEntry=workshopButton("elfFinaleFresh");
+// Safari sometimes ends a real button tap without synthesising a click.
+// Accept a stationary touch-pointer release, but leave scrolling, drag,
+// keyboard activation and desktop clicks intact. Suppress only its paired
+// native click so no gesture starts/stops the same show twice.
+function bindFinalePress(button,handler){
+ let press=null,lastTouch=-Infinity;
+ button.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"&&e.isPrimary)press={id:e.pointerId,x:e.clientX,y:e.clientY};});
+ button.addEventListener("pointercancel",()=>{press=null;});
+ button.addEventListener("pointerup",e=>{
+  const p=press;press=null;if(!p||e.pointerId!==p.id||button.disabled||button.hidden||Math.hypot(e.clientX-p.x,e.clientY-p.y)>12)return;
+  const rect=button.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)return;
+  lastTouch=performance.now();if(e.cancelable)e.preventDefault();handler(e);
+ });
+ button.onclick=e=>{if(e.detail&&performance.now()-lastTouch<750){e.preventDefault();return;}handler(e);};
+}
+
 let requestedReplay=false,closingCeremony=false,hallReplayRequested=false;
 const hallMenuActive=()=>!!document.querySelector("#standingsView.elfington-hall-active");
 let owner=null,payload=null,slides=[],index=0,loading=false,lastTry=0,previewOpened=false,autoPausedOwner=null,previouslyFocused=null,resumePoint=null,lastCheckpoint=-Infinity;
@@ -364,7 +380,7 @@ function fwSound(key,x=.5,volume=.4,rate=1){
 }
 dialog.addEventListener("pointerdown",e=>{if(e.target!==soundButton)fwAudioUnlock()},{passive:true});
 dialog.addEventListener("keydown",e=>{if(e.target!==soundButton)fwAudioUnlock()});
-soundButton.onclick=()=>{fwAudioMuted=!fwAudioMuted&&fwAudio?.state==="running";if(fwAudioGain)fwAudioGain.gain.value=fwAudioMuted?0:.78;if(fwAudioMuted)fwSilence();else fwAudioUnlock();fwSoundUI()};
+bindFinalePress(soundButton,()=>{fwAudioMuted=!fwAudioMuted&&fwAudio?.state==="running";if(fwAudioGain)fwAudioGain.gain.value=fwAudioMuted?0:.78;if(fwAudioMuted)fwSilence();else fwAudioUnlock();fwSoundUI()});
 let fwFestivalSoundCue=0;
 const eventSounds=[];
 for(let i=0;i<24;i++)eventSounds.push([i*EVENT_INTERVAL,"launch",i],[i*EVENT_INTERVAL+EVENT_FLIGHT,"burst",i]);
@@ -936,7 +952,7 @@ async function beginShow(){
  next.hidden=true;next.disabled=false;close.hidden=false;showAction.hidden=false;showAction.textContent="Pause";showAction.setAttribute("aria-pressed","false");
  if(point)paintShowAt(true);else paint();writeProgress(true);scheduleMixFade();musicPlay();revealControls();showSchedule();
 }
-showAction.onclick=()=>showPaused?showResume():showPause();
+bindFinalePress(showAction,()=>showPaused?showResume():showPause());
 function beginScrub(){
  if(!showStarted||scrubbing||dialog.classList.contains("is-returning"))return;
  scrubWasPlaying=!showPaused;scrubbing=true;
@@ -973,7 +989,7 @@ dialog.addEventListener("close",()=>{
  if(previouslyFocused?.isConnected)previouslyFocused.focus({preventScroll:true});previouslyFocused=null;closingCeremony=false;paintEntry();
 });
 dialog.addEventListener("cancel",e=>{e.preventDefault();dismiss(true)});
-close.onclick=()=>dismiss(true);back.onclick=null;
+bindFinalePress(close,()=>dismiss(true));back.onclick=null;
 let ending=false;
 const closingFade=document.createElement("div");closingFade.className="finale-ending";closingFade.setAttribute("aria-live","polite");closingFade.innerHTML="<span></span>";dialog.append(closingFade);
 const closingTitle=closingFade.querySelector("span");
@@ -1029,13 +1045,13 @@ function paintEndReveal(t){
  rebrandLogo.style.opacity=String(returning&&(!landingTarget||fwMotion?.matches)?1-k:smooth((t-SHOW_REBRAND)/.78));
  if(returning)closingFade.style.opacity=String(1-k);
 }
-next.onclick=()=>void beginShow();
+bindFinalePress(next,()=>void beginShow());
 function paintEntry(){
  entry.hidden=!(winterCurrent(current())&&(finalReady()||isolated));
  entry.disabled=loading||closingCeremony;
  const complete=seen(current()),saved=readProgress(current());
  if(hallMenuActive()){
-  entry.textContent=loading?"Loading ceremony…":"Replay 2026 Closing Ceremony";
+  const label=loading?"Loading ceremony…":"Replay 2026 Closing Ceremony";if(entry.textContent!==label)entry.textContent=label;
   if(replayEntry)replayEntry.hidden=true;if(freshEntry)freshEntry.hidden=true;return;
  }
  if(isolated){
@@ -1112,9 +1128,9 @@ async function openCeremony(manual=false,mode=null){
  }catch(e){if(manual)toast("Could not open the ceremony. Please try again.");console.warn("Elflympics ceremony:",e?.message||e)}
  finally{loading=false;paintEntry()}
 }
-entry.onclick=()=>{fwAudioUnlock();void openCeremony(true,hallMenuActive()?"hall-replay":isolated?"full":null)};
-if(replayEntry)replayEntry.onclick=()=>{fwAudioUnlock();void openCeremony(true,"replay")};
-if(freshEntry)freshEntry.onclick=()=>{fwAudioUnlock();void openCeremony(true,"fresh")};
+bindFinalePress(entry,()=>{fwAudioUnlock();void openCeremony(true,hallMenuActive()?"hall-replay":isolated?"full":null)});
+if(replayEntry)bindFinalePress(replayEntry,()=>{fwAudioUnlock();void openCeremony(true,"replay")});
+if(freshEntry)bindFinalePress(freshEntry,()=>{fwAudioUnlock();void openCeremony(true,"fresh")});
 function tick(){
  if(dialog.open&&(!winterCurrent(owner)||owner!==current())){dismiss();return}
  paintEntry();
