@@ -4,6 +4,6 @@ import path from 'node:path';
 import {fileURLToPath} from 'node:url';
 const here=path.dirname(fileURLToPath(import.meta.url)),out=process.argv[2]||'Elfington-Solitaire-Preview.html';
 const read=f=>fs.readFileSync(path.join(here,f),'utf8');
-const code=['engine.mjs','cards.mjs','deals.mjs','game.mjs'].map(f=>read(f).replace(/^import [^\n]*;\s*$/gm,'').replace(/^export\s+/gm,'')).join('\n');
+const code=['engine.mjs','cards.mjs','deals.mjs','../shared/workshop-preview-storage.mjs','game.mjs'].map(f=>read(f).replace(/^import [^\n]*;\s*$/gm,'').replace(/^export\s+/gm,'')).join('\n');
 const body=read('index.html').replace('<link rel="stylesheet" href="style.css">','<style>\n'+read('style.css')+'\n</style>').replace('<script type="module" src="game.mjs"></script>',()=>'<script type="module">\n'+code+'\n</script>');
 fs.writeFileSync(out,body);console.log('Wrote offline preview',out);
