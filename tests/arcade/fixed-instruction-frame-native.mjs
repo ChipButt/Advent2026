@@ -34,8 +34,8 @@ for(const id of machineIds){
  await page.locator('.arcade-fixed-instructions').waitFor();await page.locator('.arcade-start-score-row').first().waitFor();await page.evaluate(()=>document.fonts.ready);
  const snapshot=()=>page.evaluate(()=>{const q=s=>document.querySelector(s),rect=e=>{const r=e.getBoundingClientRect();return [r.x,r.y,r.width,r.height].map(x=>Math.round(x*10)/10)};
  const a=q('.arcade-fixed-instructions'),pane=q('.arcade-fixed-pane'),p=pane.firstElementChild;
- const selectors=['.arcade-start-marquee','.arcade-start-marquee h2','.arcade-start-score-title','.arcade-start-score-rows','.arcade-start-score-row','.arcade-start-personal','.arcade-start-rewards','.arcade-start-actions','.arcade-fixed-pager','[data-action=guide-back]','[data-action=guide-next]'];
- return {chrome:Object.fromEntries(selectors.map(s=>[s,rect(q(s))])),page:q('.arcade-fixed-pager span').innerText,pane:rect(pane),content:rect(p),paneScroll:pane.scrollHeight,paneHeight:pane.clientHeight,article:rect(a),articleScroll:a.scrollHeight,articleHeight:a.clientHeight,scoreCount:document.querySelectorAll('.arcade-start-score-row').length,titleCount:document.querySelectorAll('.arcade-start-marquee h2').length,ticket:q('.arcade-start-rewards').innerText,font:getComputedStyle(p.querySelector('p,h3,.arcade-control-list')||p).fontFamily,visible:selectors.every(s=>{const r=q(s).getBoundingClientRect();return r.width>0&&r.height>0&&r.x>=-1&&r.y>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1})}
+ const selectors=['.arcade-start-marquee','.arcade-start-marquee h2','.arcade-start-score-title','.arcade-start-score-rows','.arcade-start-score-row','.arcade-start-personal','.arcade-start-rewards','.arcade-start-actions','.arcade-fixed-pager'];
+ return {chrome:Object.fromEntries(selectors.map(s=>[s,rect(q(s))])),page:q('.arcade-fixed-pager [aria-label^="Page "]').innerText,pane:rect(pane),content:rect(p),paneScroll:pane.scrollHeight,paneHeight:pane.clientHeight,article:rect(a),articleScroll:a.scrollHeight,articleHeight:a.clientHeight,scoreCount:document.querySelectorAll('.arcade-start-score-row').length,titleCount:document.querySelectorAll('.arcade-start-marquee h2').length,ticket:q('.arcade-start-rewards').innerText,font:getComputedStyle(p.querySelector('p,h3,.arcade-control-list')||p).fontFamily,visible:selectors.every(s=>{const r=q(s).getBoundingClientRect();return r.width>0&&r.height>0&&r.x>=-1&&r.y>=-1&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1})}
  });
  let fixed=null,total=0;
  do{
@@ -45,7 +45,7 @@ for(const id of machineIds){
  assert.match(x.ticket,/10 POINTS|10 points/i);
  if(process.env.PROOF_DIR){fs.mkdirSync(process.env.PROOF_DIR,{recursive:true});await page.screenshot({path:path.join(process.env.PROOF_DIR,w+'-'+id+'-p'+total+'.jpg'),type:'jpeg',quality:85});}
  geometry.push({id,w,h,...x});
- if(await page.locator('[data-action=guide-next]').isDisabled())break;
+ if(!await page.locator('[data-action=guide-next]').count())break;
  await page.locator('[data-action=guide-next]').click();
  }while(total<20);
  for(let j=total-1;j>0;j--){await page.locator('[data-action=guide-back]').click();const x=await snapshot();for(const key of Object.keys(fixed))assert.deepEqual(x.chrome[key],fixed[key]);}
