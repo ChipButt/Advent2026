@@ -728,7 +728,7 @@ async function finishSavedRun(g,session,reservation,r,choice,account,marked){
 }
 async function launch({automatic=false}={}){let g=get(current);if(!g||launchBusy||!visible()||active||ctx.canPlay?.()===false)return;if(g.id==="jigsaw")return launchJigsaw(false);if(restorePending(true))return;if(!ranked(g))return;if(!automatic&&startPilot&&instructionHasNext(g))return;if(wordDifficultyGuide(g)&&readReservation()?.game!==g.id&&(startGuidePage!==2||!wordDifficultyConfirmed(g)))return;launchBusy=true;let restart=false;const marked=epoch,id=g.id,account=owner,requestedLevel=chosenLevel(g);try{let reservation=readReservation();if(!reservation)try{reservation=await discoverDurableReservation(id)}catch{}
  if(reservation&&REPLAY[reservation.game]&&!reservation.pending&&!reservation.rounds&&!durableGame(reservation.game)){setStatus("Starting a fresh Arcade run…");await discardIncompleteReplay(reservation,marked);reservation=null;}
- 
+
  if(reservation?.pending)throw Error("Your previous result is awaiting confirmation.");
  const existingAttempt=!!reservation?.attempt;
  if(!reservation){reservation={owner,game:id,request:freshUUID(),attempt:null,...(requestedLevel!==null?{level:requestedLevel}:{})};if(REPLAY[id]&&!writeReservation(reservation))throw Error("Free up browser storage to save your Arcade run safely.");else if(!REPLAY[id])writeReservation(reservation)}
