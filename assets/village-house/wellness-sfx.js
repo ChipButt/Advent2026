@@ -1,8 +1,8 @@
 /* Brief room activity sounds. Never autoplay; playback starts only
    in an explicit player gesture, and follows the village's sound setting. */
 (() => {
-  let current = null, observer = null;
-  const files = {'water-fill':'audio/water-fill-v2.m4a','sauna-steam':'audio/sauna-steam.m4a','kitchen-blender':'audio/kitchen-blender-v2.m4a'};
+  let current = null, observer = null, water = null;
+  const files = {'water-fill':'audio/water-fill-v2.m4a','sauna-steam':'audio/sauna-steam.m4a','kitchen-chops':'audio/kitchen-board-chops.m4a'};
   const allowed = kind => {
     try {
       return !document.hidden && localStorage.getItem('elflympics-sound-muted') !== '1' &&
@@ -15,11 +15,18 @@
     const audio = current; current = null;
     audio.pause();
   }
+  // Load the tiny water clip while the player picks up the glass, not
+  // for the first time on the fill gesture (especially important on iOS).
+  function prepareWater() {
+    if(water || !allowed('water-fill'))return;
+    try { water = new Audio(); water.preload = 'auto'; water.src = files['water-fill']; water.load(); } catch (_) { water = null; }
+  }
   function play(kind, scope) {
     stop();
     if (!allowed(kind) || !scope?.isConnected) return;
     try {
-      const audio = new Audio(files[kind]);
+      const audio = kind === 'water-fill' && water ? water : new Audio(files[kind]);
+      if(kind === 'water-fill') { water = null; try { if(audio.currentTime>0)audio.currentTime = 0; } catch (_) {} }
       current = audio;
       audio.volume = kind === 'water-fill' ? .40 : kind === 'sauna-steam' ? .25 : .36;
       const finish = () => { if (current === audio) stop(); };
@@ -34,6 +41,14 @@
       audio.play().catch(finish);
     } catch (_) { stop(); }
   }
+  // Use the same trusted fill click, before the first visual animation frame.
+  document.addEventListener('click',event => {
+    if(!event.isTrusted)return;
+    const button=event.target.closest?.('button');
+    if(button?.matches('[data-hydration-cooler],[data-hydration-pickup]'))prepareWater();
+    if(button?.matches('.hydration-action')&&button.textContent==='Tap to fill'&&
+       document.querySelector('.hydration-glass')?.dataset.phase==='ready')play('water-fill',button.closest('.hydration-shell'));
+  },true);
   // Bubble after the original click handler has rendered the new room or
   // started the filling animation; the same trusted click unlocks audio.
   document.addEventListener('click', event => {
@@ -44,10 +59,10 @@
     if (entry === 'sauna') {
       play('sauna-steam',document.querySelector('.sauna-shell'));
     } else if (entry === 'kitchen') {
-      play('kitchen-blender',document.querySelector('.kitchen-shell'));
+      play('kitchen-chops',document.querySelector('.kitchen-shell'));
     } else if (button.matches('.hydration-action') && button.textContent === 'Tap to fill' &&
                document.querySelector('.hydration-glass')?.dataset.phase === 'ready') {
-      play('water-fill',button.closest('.hydration-shell'));
+      // The capture listener already started this prepared audio.
     } else if (current) {
       stop();
     }
