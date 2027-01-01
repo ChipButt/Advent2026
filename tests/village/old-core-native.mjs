@@ -85,13 +85,13 @@ async function tree(c){
  await until('saved tree add',async()=>((await design(A)).decorations||[]).some(d=>d.key==='red'));
  assert.equal(await inv(A,'tree:red'),total,'placed stock remains owned');
  const placed=(await design(A)).decorations.find(d=>d.key==='red');console.log('TREE PLACED',placed,unused,await swatch.getAttribute('aria-label'));
- await c.vf.locator('#zoomBack').click();await home(c);await c.page.reload();await c.vf.locator('#overview').waitFor();await c.vf.locator('#garden [data-zone=tree]').click();await c.vf.locator('#focusView[data-zone=tree]').waitFor();
+ await home(c);await c.page.reload();await c.vf.locator('#overview').waitFor();await c.vf.locator('#garden [data-zone=tree]').click();await c.vf.locator('#focusView[data-zone=tree]').waitFor();
  assert.equal(await c.vf.locator('#treeDecorations [data-decoration]').count(),1);const decoration=c.vf.locator('#treeDecorations [data-decoration]').first(),box=await decoration.boundingBox();assert.ok(box);
  const target=abs(moved);await c.page.mouse.move(box.x+box.width/2,box.y+box.height/2);await c.page.mouse.down();await c.page.mouse.move(target.x,target.y,{steps:8});await c.page.mouse.up();
  const after=await until('saved moved decoration',async()=>{const d=(await design(A)).decorations.find(d=>d.key==='red');return d&&(d.x!==placed.x||d.y!==placed.y)&&d;});console.log('TREE MOVED',after);
  await c.vf.getByRole('button',{name:'Remove',exact:true}).click();await c.vf.locator('#treeDecorations [data-decoration]').first().click();
  await until('saved tree remove',async()=>!(await design(A)).decorations?.length);assert.equal(await inv(A,'tree:red'),total);
- await c.vf.locator('#zoomBack').click();await home(c);await c.page.reload();await c.vf.locator('#overview').waitFor();assert.equal(await c.vf.locator('#treeDecorations [data-decoration]').count(),0);
+ await home(c);await c.page.reload();await c.vf.locator('#overview').waitFor();assert.equal(await c.vf.locator('#treeDecorations [data-decoration]').count(),0);
  console.log('TREE ADD/MOVE/REMOVE authorship and reload PASS',width);
 }
 async function ownedGift(c,lose=true,reload=false){
@@ -132,7 +132,7 @@ async function adopt(c){
 }
 async function snow(c){
  await visit(c,B);await until('actual visit recording',async()=>await count('elf_village_private.award_activity','player_id=$1 and target=$2 and kind=\'visit\'',[A,B])>0);
- await c.vf.locator('#garden [data-zone=player]').click();const arena=c.vf.frameLocator('#gameFrame');const surface=arena.locator('#inputSurface');await surface.waitFor({timeout:30000});
+ await c.vf.getByRole('button',{name:'Open snowball game',exact:true}).first().click();const arena=c.vf.frameLocator('#gameFrame');const surface=arena.locator('#inputSurface');await surface.waitFor({timeout:30000});
  const f=c.page.frames().find(x=>x.url().includes('snowball-fight'));await f.waitForFunction(()=>typeof masksReady!=='undefined'&&masksReady&&wallet>0,{timeout:30000});const rect=await surface.boundingBox();
  const balance=await one('select elf_admin_private.ammo_balance($1)',[A]),tickets=await wallet(A),n=await count('elf_admin_private.winter_shots','sender=$1 and target=$2',[A,B]);
  await c.page.mouse.move(rect.x+rect.width*.5,rect.y+rect.height*.9);await c.page.mouse.down();await c.page.mouse.move(rect.x+rect.width*.5,rect.y+rect.height*.47,{steps:12});await c.page.mouse.up();
