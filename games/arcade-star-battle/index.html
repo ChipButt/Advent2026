@@ -67,6 +67,16 @@ setInterval(()=>window.ElfArcadeSound?.musicUpdate({active:arcadeReady&&arcadeRa
 function remember(){history.push(cells.slice());if(enduranceRun&&history.length>128)history.shift();}
 function readyToPlay(){return arcadeReady&&!done&&!enduranceRun?.awaiting&&!eaHelpPaused&&!checkpointBlocked&&!enduranceCheckpoint?.busy&&!enduranceCheckpoint?.failed;}
 function flash(copy){notice=copy;clearTimeout(noticeTimer);noticeTimer=setTimeout(()=>{notice='';if(!done)render(false)},1250);}
+let boundaryReadyAt=0,boundaryTimer=null;
+function updateBoundary(show){
+ const panel=$('star-break'),wasVisible=!panel.hidden;panel.hidden=!show;if(show&&!wasVisible){
+  // A completed flower is the initiating gesture, never a Cash Out/Continue
+  // gesture. Touch browsers can synthesize its click after the overlay opens.
+  boundaryReadyAt=performance.now()+350;$('continueStar').disabled=$('cashoutStar').disabled=true;
+  clearTimeout(boundaryTimer);boundaryTimer=setTimeout(()=>{if(!panel.hidden&&enduranceRun?.awaiting){$('continueStar').disabled=$('cashoutStar').disabled=false;}},350);
+ }else if(!show){clearTimeout(boundaryTimer);boundaryTimer=null;}
+}
+function boundaryActionReady(){return enduranceRun?.awaiting&&performance.now()>=boundaryReadyAt&&!enduranceCheckpoint?.busy&&!enduranceCheckpoint?.failed}
 function finishEndurance(){if(!enduranceRun?.terminal||arcadeSent)return;arcadeSent=true;window.parent.postMessage({type:'elf-arcade-replay',game:'star-battle',trace:{ticks:enduranceRun.moves,controls:enduranceRun.trace}},'*');}
 function afterEnduranceChange(result){
  if(result.cleared){tone('clear');history=[];flash('Puzzle cleared! +'+result.score+' pts');}
@@ -81,8 +91,8 @@ function placeStar(i){
  if(enduranceRun){let result=enduranceRun.step(i);if(!result.accepted)throw Error('Inconsistent star move');afterEnduranceChange(result);}
  else render();
 }
-$('continueStar').onclick=()=>{if(enduranceRun?.awaiting&&!enduranceCheckpoint?.busy&&!enduranceCheckpoint?.failed){enduranceRun.continue();syncEnduranceBoard();notice='';render();}};
-$('cashoutStar').onclick=()=>{if(enduranceRun?.awaiting&&!enduranceCheckpoint?.busy&&!enduranceCheckpoint?.failed&&enduranceRun.cashout()){done=true;render(false);finishEndurance();}};
+$('continueStar').onclick=()=>{if(boundaryActionReady()){enduranceRun.continue();syncEnduranceBoard();notice='';render();}};
+$('cashoutStar').onclick=()=>{if(boundaryActionReady()&&enduranceRun.cashout()){done=true;render(false);finishEndurance();}};
 function markCell(i){if(!readyToPlay()||cells[i]===1||i<0||i>=n*n)return;remember();tone('mark');cells[i]=cells[i]===2?0:2;render();}
 function render(save=true){
  let board=$('board');board.style.gridTemplateColumns=board.style.gridTemplateRows='repeat('+n+',minmax(0,1fr))';board.replaceChildren();
@@ -138,7 +148,7 @@ function render(save=true){
  $('count').textContent=stars.length+' / '+n;
  if(enduranceRun){
   $('stage').textContent=String(enduranceRun.awaiting||enduranceRun.terminal==='ranked-cap'?enduranceRun.completed:enduranceRun.stage+1);
-  $('star-break').hidden=!enduranceRun.awaiting; $('break-score').textContent=enduranceRun.score+' PTS'; $('break-tickets').textContent=(window.elfArcadeRewardCount?.(Math.floor(enduranceRun.score/10))??Math.floor(enduranceRun.score/10))+' '+(window.elfArcadeRewardWord?.(Math.floor(enduranceRun.score/10))??(Math.floor(enduranceRun.score/10)===1?'Ticket':'Tickets'));
+  updateBoundary(enduranceRun.awaiting); $('break-score').textContent=enduranceRun.score+' PTS'; $('break-tickets').textContent=(window.elfArcadeRewardCount?.(Math.floor(enduranceRun.score/10))??Math.floor(enduranceRun.score/10))+' '+(window.elfArcadeRewardWord?.(Math.floor(enduranceRun.score/10))??(Math.floor(enduranceRun.score/10)===1?'Ticket':'Tickets'));
   $('movesLeft').textContent=String(Math.max(0,enduranceRun.board.budget-enduranceRun.used));
   $('movesLeft').classList.toggle('urgent',enduranceRun.board.budget-enduranceRun.used<=3);
   $('score').textContent=String(enduranceRun.score);
@@ -152,10 +162,14 @@ function render(save=true){
 let drag=null;const board=$('board');
 function hit(e){let r=board.getBoundingClientRect(),x=e.clientX-r.left-board.clientLeft,y=e.clientY-r.top-board.clientTop;if(x<0||y<0||x>=board.clientWidth||y>=board.clientHeight)return -1;return Math.floor(y/board.clientHeight*n)*n+Math.floor(x/board.clientWidth*n)}
 function paint(i){if(i<0||drag.seen.has(i)||!readyToPlay())return;drag.seen.add(i);if(cells[i]===1)return;if(cells[i]!==drag.value){if(!drag.changed){remember();tone('mark');drag.changed=true;}cells[i]=drag.value;render();}}
-board.addEventListener('pointerdown',e=>{if(drag||!readyToPlay()||e.button!==0)return;const i=hit(e);if(i<0)return;e.preventDefault();board.setPointerCapture(e.pointerId);drag={id:e.pointerId,last:i,seen:new Set(),changed:false,value:cells[i]===2?0:2,mode};if(mode===2)paint(i);else placeStar(i)});
+board.addEventListener('pointerdown',e=>{if(drag||!readyToPlay()||e.button!==0)return;const i=hit(e);if(i<0)return;e.preventDefault();board.setPointerCapture(e.pointerId);drag={id:e.pointerId,last:i,seen:new Set(),changed:false,value:cells[i]===2?0:2,mode};if(mode===2)paint(i)});
 board.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId||drag.mode!==2||!readyToPlay())return;const i=hit(e);if(i<0)return;let r0=Math.floor(drag.last/n),c0=drag.last%n,r1=Math.floor(i/n),c1=i%n,steps=Math.max(Math.abs(r1-r0),Math.abs(c1-c0));for(let k=1;k<=steps;k++)paint(Math.round(r0+(r1-r0)*k/steps)*n+Math.round(c0+(c1-c0)*k/steps));drag.last=i});
 function endDrag(e){if(drag&&drag.id===e.pointerId)drag=null}
-board.addEventListener('pointerup',endDrag);board.addEventListener('pointercancel',endDrag);board.addEventListener('lostpointercapture',endDrag);
+// A flower can complete the puzzle and reveal Continue/Cash Out. Commit
+// only on the captured release so that the initiating touch cannot activate
+// either newly revealed button. Mark-drag still paints continuously.
+board.addEventListener('pointerup',e=>{if(!drag||drag.id!==e.pointerId)return;const d=drag;drag=null;if(d.mode===1&&hit(e)===d.last&&readyToPlay()){e.preventDefault();placeStar(d.last)}});
+board.addEventListener('pointercancel',endDrag);board.addEventListener('lostpointercapture',endDrag);
 function setMode(m,save=true){mode=m;$('star').setAttribute('aria-pressed',m===1);$('mark').setAttribute('aria-pressed',m===2);if(save)checkpoint()}
 $('star').onclick=()=>{if(readyToPlay()){tone('mark');setMode(1)}};$('mark').onclick=()=>{if(readyToPlay()){tone('mark');setMode(2)}};
 $('undo').onclick=()=>{
