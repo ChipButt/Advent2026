@@ -5,9 +5,10 @@ export const RANK_NAMES=['','Ace','2','3','4','5','6','7','8','9','10','Jack','Q
 export const cardName=c=>RANK_NAMES[rank(c)]+' of '+SUITS[suit(c)];
 export const copy=s=>({stock:[...s.stock],waste:[...s.waste],foundations:s.foundations.map(p=>[...p]),tableau:s.tableau.map(p=>p.map(x=>({...x}))),moves:s.moves,seed:s.seed});
 function rng(seed){let x=seed>>>0;return()=>{x=(x+0x6d2b79f5)|0;let t=Math.imul(x^x>>>15,1|x);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;}}
-export function deal(seed){
+export function deal(seed,suitMap=null){
  const random=rng(seed),d=Array.from({length:52},(_,i)=>i);
  for(let i=51;i;i--){const j=Math.floor(random()*(i+1));[d[i],d[j]]=[d[j],d[i]];}
+ if(suitMap)d.splice(0,d.length,...d.map(c=>suitMap[suit(c)]*13+c%13));
  return {seed:seed>>>0,moves:0,stock:d.slice(28),waste:[],foundations:[[],[],[],[]],tableau:Array.from({length:7},(_,i)=>d.slice(i*(i+1)/2,(i+1)*(i+2)/2).map((c,k)=>({c,up:k===i})))};
 }
 export const won=s=>s.foundations.every(p=>p.length===13);

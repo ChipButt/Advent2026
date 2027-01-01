@@ -3,14 +3,17 @@ import {deal,copy,validate,key,cardName,rank,suit,red,getRun,canMove,move,draw,w
 import {face,back,emblem} from './cards.mjs';
 const $=id=>document.getElementById(id),board=$('board'),status=$('status'),STORE='elfington-solitaire-preview-v1';
 import {SEEDS} from './deals.mjs';
+import {TRACE_LIMIT,validChallenge,encodeMove,replay} from './ranked-proof.mjs';
+const ranked=window.parent!==window&&new URLSearchParams(location.search).get('arcade')==='ranked';
+let ready=!ranked,rankedChallenge=null,trace=[],checkpoint=null,finishSent=false;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let state=deal(SEEDS[0]),history=[],order=1,selected=null,drag=null,hintMove=null,winTimer=0,collecting=false,storageOK=true;
-const loaded=await previewLoad(()=>localStorage.getItem(STORE));storageOK=loaded.ok;
-try{const saved=JSON.parse(loaded.value);if(saved?.version===1&&validate(saved.state)&&Number.isSafeInteger(saved.order)&&saved.order>0){state=saved.state;order=saved.order;history=Array.isArray(saved.history)?saved.history.filter(validate).slice(-120):[];}}catch{storageOK=false;}
+if(!ranked){const loaded=await previewLoad(()=>localStorage.getItem(STORE));storageOK=loaded.ok;
+try{const saved=JSON.parse(loaded.value);if(saved?.version===1&&validate(saved.state)&&Number.isSafeInteger(saved.order)&&saved.order>0){state=saved.state;order=saved.order;history=Array.isArray(saved.history)?saved.history.filter(validate).slice(-120):[];}}catch{storageOK=false;}}
 const nodes=new Map(),slots=new Map(),labels=new Map(),pos=new Map(),faceCache=Array.from({length:52},(_,c)=>face(c));
 let lastTap=null,layoutInfo,resizePending=false;
 function say(s,alert=false){status.textContent=s;status.classList.toggle('alert',alert);}
-function save(){previewSave(JSON.stringify({version:1,state,history,order}),value=>localStorage.setItem(STORE,value),ok=>{storageOK=ok;$('saved').textContent=ok?'Progress saved on this device':'Progress is not saved on this device';});}
+function save(){if(ranked){checkpoint?.record(true);$('saved').textContent='Your game saves when you leave';return;}previewSave(JSON.stringify({version:1,state,history,order}),value=>localStorage.setItem(STORE,value),ok=>{storageOK=ok;$('saved').textContent=ok?'Progress saved on this device':'Progress is not saved on this device';});}
 function clearSelection(){selected=null;hintMove=null;lastTap=null;}
 function animate(el,frames,options){if(reduced.matches||!el.animate)return null;return el.animate(frames,options);}
 function ensureSlot(k,label,html,classes,where){let el=slots.get(k);if(!el){el=document.createElement('button');el.type='button';el.dataset.slot=k;el.className='slot '+classes;el.innerHTML=html;el.setAttribute('aria-label',label);board.append(el);slots.set(k,el);}position(el,where.x,where.y);return el;}
@@ -92,8 +95,8 @@ function render({motion=true,dealMotion=false,flipped=[],oldPositions=null}={}){
    }
   }
  }
- $('moves').textContent=state.moves;$('foundations').textContent=progress(state)+' / 52';$('progress').style.width=progress(state)/52*100+'%';$('deal').textContent=order;
- $('undo').disabled=!history.length||collecting;$('collect').hidden=!allExposed(state)||won(state);$('collect').disabled=collecting;
+ $('moves').textContent=state.moves;$('foundations').textContent=progress(state)+' / 52';$('progress').style.width=progress(state)/52*100+'%';$('deal').textContent=ranked?'—':order;
+ $('undo').disabled=!ready||!history.length||collecting||ranked&&won(state);$('hint').disabled=!ready||won(state);$('collect').hidden=!allExposed(state)||won(state);$('collect').disabled=collecting;
  paintSelection();
 }
 function paintSelection(){
@@ -101,8 +104,9 @@ function paintSelection(){
  for(const [c,el] of nodes){el.classList.toggle('selected',run.includes(c));el.classList.toggle('hint',hintCards.includes(c)||Boolean(hintMove?.draw&&pos.get(c)?.kind==='stock'));el.setAttribute('aria-pressed',String(run.includes(c)));}
  for(const [k,el] of slots){el.classList.toggle('hint',hintMove?.draw?k==='stock':idOfTarget(hintMove?.to)===k);el.classList.toggle('drop',!!selected&&canMove(state,selected,targetOf(k))); }
 }
-function advance(result,msg){
- if(!result)return false;
+function advance(result,msg,action){
+ if(!result||!ready)return false;
+ if(ranked){if(!action||trace.length>=TRACE_LIMIT){say('This deal reached the safe move limit. Return to the Arcade to start another.',true);return false;}trace.push(action);}
  history.push(copy(state));if(history.length>120)history.shift();state=result.state;clearSelection();save();
  render({flipped:result.flipped||[]});say(msg);
  if(won(state)){collecting=false;celebrateWin();}
@@ -119,13 +123,14 @@ function celebrateWin(){
    a?.finished.then(()=>el.remove()).catch(()=>el.remove());
   }
  }
- winTimer=setTimeout(()=>{if(won(state)&&!$('winDialog').open){$('winMoves').textContent=state.moves+' moves';$('winDialog').showModal();}},reduced.matches?0:1200);
+ winTimer=setTimeout(()=>{if(won(state)){if(ranked)reportFinish();else if(!$('winDialog').open){$('winMoves').textContent=state.moves+' moves';$('winDialog').showModal();}}},reduced.matches?0:1200);
 }
-function drawCard(){if(collecting||won(state))return;const r=draw(state);if(!r){say('No cards left to draw.',true);return;}advance(r,r.recycled?'Stock turned over.':'Card drawn.');}
-function perform(from,to,oldPositions=null){if(collecting||!canMove(state,from,to))return false;if(oldPositions)for(const [c,p] of oldPositions)pos.set(c,p);const r=move(state,from,to),n=r.run.length;return advance(r,to.kind==='foundation'?cardName(r.run[0])+' placed in its foundation.':n===1?cardName(r.run[0])+' moved.':n+' cards moved.');}
+function reportFinish(){if(!ranked||!ready||finishSent||!won(state))return;finishSent=true;checkpoint?.record(true);say('All 52 cards placed. Checking your result…');window.parent.postMessage({type:'elf-arcade-finish',game:'solitaire',trace:trace.map(a=>a.slice())},'*');}
+function drawCard(){if(!ready||collecting||won(state))return;const r=draw(state);if(!r){say('No cards left to draw.',true);return;}advance(r,r.recycled?'Stock turned over.':'Card drawn.',['d']);}
+function perform(from,to,oldPositions=null){if(!ready||collecting||!canMove(state,from,to))return false;if(oldPositions)for(const [c,p] of oldPositions)pos.set(c,p);const r=move(state,from,to),n=r.run.length;return advance(r,to.kind==='foundation'?cardName(r.run[0])+' placed in its foundation.':n===1?cardName(r.run[0])+' moved.':n+' cards moved.',encodeMove(from,to));}
 function selectSource(src){selected=src;hintMove=null;const r=getRun(state,src);say(r.length>1?r.length+' cards selected. Choose a destination.':cardName(r[0])+' selected. Choose a destination.');paintSelection();}
 function tapCard(c){
- const d=pos.get(c);if(!d||collecting||won(state))return;
+ const d=pos.get(c);if(!ready||!d||collecting||won(state))return;
  if(d.kind==='stock'){drawCard();return;}
  if(!d.up)return;
  const src=sourceOf(d),target=targetOf(fromKey(d)),r=getRun(state,src);if(!r.length)return;
@@ -147,7 +152,7 @@ function dropTarget(clientX,clientY){
 }
 function restoreDrag(d){for(const c of d.cards||[]){const el=nodes.get(c),p=pos.get(c);if(el&&p){el.classList.remove('dragging');position(el,p.x,p.y,p.z);}}}
 board.addEventListener('pointerdown',e=>{
- if(e.button!==0||drag||collecting||won(state))return;
+ if(!ready||e.button!==0||drag||collecting||won(state))return;
  const card=e.target.closest('.card'),slot=e.target.closest('.slot');
  if(!card&&!slot)return;
  const id=card?Number(card.dataset.card):null,d=id!==null?pos.get(id):null,src=d?.up?sourceOf(d):null,cards=getRun(state,src);
@@ -172,19 +177,35 @@ board.addEventListener('pointerup',e=>{
 const cancelDrag=e=>{if(drag&&drag.id===e.pointerId){restoreDrag(drag);drag=null;clearSelection();paintSelection();}};
 board.addEventListener('pointercancel',cancelDrag);board.addEventListener('lostpointercapture',cancelDrag);
 board.addEventListener('click',e=>{if(e.detail!==0)return;const card=e.target.closest('.card'),slot=e.target.closest('.slot');if(card)tapCard(Number(card.dataset.card));else if(slot)tapSlot(slot.dataset.slot);});
-$('undo').onclick=()=>{if(!history.length||collecting)return;clearTimeout(winTimer);board.querySelectorAll('.win-flight').forEach(e=>e.remove());state=history.pop();clearSelection();save();render();say('Last move undone.');};
-$('hint').onclick=()=>{if(collecting||won(state))return;clearSelection();hintMove=hint(state);if(!hintMove){say('No move found. Undo or start a new deal.',true);paintSelection();return;}if(hintMove.draw){say(state.stock.length?'Draw a card from the stock.':'Turn over the waste pile.');}else{const [c]=getRun(state,hintMove.from);say(hintMove.to.kind==='foundation'?'Move '+cardName(c)+' to its foundation.':'Move '+cardName(c)+' to column '+(hintMove.to.col+1)+'.');}paintSelection();};
-$('collect').onclick=async()=>{if(!allExposed(state)||collecting||won(state))return;collecting=true;$('collect').disabled=true;$('undo').disabled=true;while(!won(state)&&collecting){let found=false;for(let col=0;col<7;col++){const p=state.tableau[col];if(!p.length)continue;const src={kind:'tableau',col,index:p.length-1},target={kind:'foundation',col:suit(p.at(-1).c)};if(canMove(state,src,target)){advance(move(state,src,target),'Collecting the foundations…');found=true;break;}}if(!found)break;await new Promise(r=>setTimeout(r,reduced.matches?0:125));}collecting=false;render({motion:false});if(!won(state))say('Choose the remaining moves.');};
+$('undo').onclick=()=>{if(!ready||!history.length||collecting||ranked&&won(state))return;if(ranked){if(trace.length>=TRACE_LIMIT){say('Return to the Arcade to start another deal.',true);return;}trace.push(['u']);}clearTimeout(winTimer);board.querySelectorAll('.win-flight').forEach(e=>e.remove());state=history.pop();clearSelection();save();render();say('Last move undone.');};
+$('hint').onclick=()=>{if(!ready||collecting||won(state))return;clearSelection();hintMove=hint(state);if(!hintMove){say(ranked?'No move found. Undo, or return to the Arcade for a new deal.':'No move found. Undo or start a new deal.',true);paintSelection();return;}if(hintMove.draw){say(state.stock.length?'Draw a card from the stock.':'Turn over the waste pile.');}else{const [c]=getRun(state,hintMove.from);say(hintMove.to.kind==='foundation'?'Move '+cardName(c)+' to its foundation.':'Move '+cardName(c)+' to column '+(hintMove.to.col+1)+'.');}paintSelection();};
+$('collect').onclick=async()=>{if(!ready||!allExposed(state)||collecting||won(state))return;collecting=true;$('collect').disabled=true;$('undo').disabled=true;while(!won(state)&&collecting){let found=false;for(let col=0;col<7;col++){const p=state.tableau[col];if(!p.length)continue;const src={kind:'tableau',col,index:p.length-1},target={kind:'foundation',col:suit(p.at(-1).c)};if(canMove(state,src,target)){found=advance(move(state,src,target),'Collecting the foundations…',encodeMove(src,target));break;}}if(!found)break;await new Promise(r=>setTimeout(r,reduced.matches?0:125));}collecting=false;render({motion:false});if(!won(state))say('Choose the remaining moves.');};
 function nextSeed(){const current=SEEDS.indexOf(state.seed);return SEEDS[(current+1+SEEDS.length)%SEEDS.length];}
-function newGame(){clearTimeout(winTimer);board.querySelectorAll('.win-flight').forEach(e=>e.remove());collecting=false;state=deal(nextSeed());history=[];order++;clearSelection();save();render({dealMotion:true});say('Build each suit from Ace to King.');}
+function newGame(){if(ranked)return;clearTimeout(winTimer);board.querySelectorAll('.win-flight').forEach(e=>e.remove());collecting=false;state=deal(nextSeed());history=[];order++;clearSelection();save();render({dealMotion:true});say('Build each suit from Ace to King.');}
 $('new').onclick=()=>{if(collecting)return;if(state.moves&&!won(state))$('newDialog').showModal();else newGame();};
 $('confirmNew').onclick=()=>{$('newDialog').close();newGame();};
 $('winNew').onclick=()=>{$('winDialog').close();newGame();};
 $('help').onclick=()=>{$('helpDialog').showModal();};
 document.querySelectorAll('[data-close]').forEach(el=>el.onclick=()=>$(el.dataset.close).close());
-addEventListener('resize',()=>{if(resizePending)return;resizePending=true;requestAnimationFrame(()=>{resizePending=false;if(drag){restoreDrag(drag);drag=null;}render({motion:false});});});
-render({dealMotion:state.moves===0});save();
+addEventListener('resize',()=>{if(!ready||resizePending)return;resizePending=true;requestAnimationFrame(()=>{resizePending=false;if(drag){restoreDrag(drag);drag=null;}render({motion:false});});});
+if(ranked){
+ $('new').hidden=true;$('hint').disabled=true;$('undo').disabled=true;$('collect').hidden=true;$('saved').textContent='Loading your deal…';say('Loading your deal…');board.setAttribute('aria-busy','true');
+ const clock=window.ElfArcadeTableCheckpoint?.createClock(()=>ready&&!won(state)&&!$('helpDialog').open);
+ checkpoint=window.ElfArcadeTableCheckpoint?.create('solitaire',{
+  capture:()=>({trace:trace.map(a=>a.slice())}),elapsed:()=>clock?.elapsed()||0,
+  restore:cp=>{const restored=replay(rankedChallenge,cp.trace);if(!restored)return false;state=restored.state;history=restored.history;trace=cp.trace.map(a=>a.slice());clock?.set(cp.elapsed_ms);return true;}
+ });
+ window.addEventListener('message',e=>{
+  const m=e.data;if(e.source!==window.parent||m?.type!=='elf-arcade-init'||m.game!=='solitaire'||ready)return;
+  if(!validChallenge(m.challenge)||!checkpoint){say('This deal could not be loaded. Return to the Arcade and retry.',true);return;}
+  rankedChallenge=m.challenge;state=deal(rankedChallenge.seed,rankedChallenge.suit_map);history=[];trace=[];
+  ready=true;if(!checkpoint.initialize(m.checkpoint)){ready=false;say('Your saved deal could not be verified. Return to the Arcade and retry.',true);return;}
+  board.removeAttribute('aria-busy');render({dealMotion:trace.length===0});save();
+  if(won(state))reportFinish();else say('Build each suit from Ace to King.');
+ });
+ window.ElfArcadeReady?.signal({type:'elf-arcade-ready',game:'solitaire'})||window.parent.postMessage({type:'elf-arcade-ready',game:'solitaire'},'*');
+}else{render({dealMotion:state.moves===0});save();}
 // Read-only local simulation snapshot, no ability to mutate or settle rewards.
 Object.defineProperty(window,'SolitairePreview',{value:Object.freeze({snapshot:()=>copy(state),layout:()=>({cardWidth:layoutInfo.cw,cardHeight:layoutInfo.ch,height:layoutInfo.height}),saved:()=>storageOK}),configurable:false});
 
-previewReady();
+if(!ranked)previewReady();
