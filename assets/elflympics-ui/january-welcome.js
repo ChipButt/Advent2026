@@ -11,7 +11,7 @@ const pages=Object.freeze([
  {title:"The Arcade is open!",image:tour+"arcade-exterior.svg",alt:"The open Arcade building with its giant roof controller",copy:"We’ve opened our very own Arcade! You’ll find it in the village, or you can tap Arcade to go straight there. Come on, let’s have a look inside.",kind:"exterior"},
  {title:"Step inside",image:tour+"arcade-interior.jpg",alt:"Actual Arcade interior with Arcade Machines and Table Games",copy:"Here we are! We’ve got a whole row of arcade machines and a table for our board games. Which would you like to try first?",kind:"arcade"},
  {title:"Arcade Machines",image:tour+"arcade-machines.jpg",alt:"Actual arcade machine game selection",copy:"I think you’ll love these machines. Pick a game, have a go and see how high you can score. You’ll earn tickets as you play, too!",kind:"arcade"},
- {title:"Table Games",image:tour+"arcade-tables.jpg",alt:"Actual Table Games selection showing every game in the unfiltered list",copy:"If you fancy a classic board game or a good puzzle instead, have a look at our table games. You can earn tickets playing these as well.",kind:"arcade"},
+ {title:"Table Games",image:tour+"arcade-tables.jpg?v=2-eight-games",alt:"Actual Table Games selection showing every game in the unfiltered list",copy:"If you fancy a classic board game or a good puzzle instead, have a look at our table games. You can earn tickets playing these as well.",kind:"arcade"},
  {title:"The Wellness Centre",image:tour+"wellness-exterior.jpg",alt:"Actual Wellness Centre building with giant rooftop weight",copy:"Now I’d love to show you our new Wellness Centre. It’s just a little further along in the village, and you can pop in whenever you like.",kind:"exterior"},
  {title:"Welcome to Wellness",image:tour+"wellness-reception.jpg",alt:"Actual Wellness Centre reception, Gym, Kitchen, Sauna and water cooler",copy:"This is where you’ll meet Willow, our receptionist. Give the bell a ring if you need a hand. She’ll be happy to help you.",kind:"wellness"},
  {title:"A little exercise",image:tour+"wellness-gym.jpg",alt:"Actual gym room with a treadmill, weights and exercise mat",copy:"I might be spending a little more time in our gym this year! You can use the treadmill, lift weights or do a few star jumps.",kind:"wellness"},
@@ -50,13 +50,13 @@ function show(dialog,index,focus=false){
  const heading=$(state.view,"h2"),art=$(state.view,".january-art"),copy=$(state.view,".january-copy"),detail=$(state.view,".january-detail");
  heading.textContent=page.title;
  const speaker=$(state.view,".january-speaker");if(!speaker.getAttribute("src"))speaker.src=from+"elfington/mayor-may-aura-idle.svg";
- art.hidden=!page.image;if(page.image){art.src=page.image;art.alt=page.alt;}else art.removeAttribute("src");
+ art.hidden=!page.image;art.parentElement.hidden=!page.image;if(page.image){art.src=page.image;art.alt=page.alt;}else art.removeAttribute("src");
  copy.textContent=page.copy;detail.textContent=page.detail||"";detail.hidden=!page.detail;
  $(state.view,".january-progress").textContent="PAGE "+(index+1)+" OF "+pages.length;
  $(dialog,"#competitorFinaleBack").hidden=index===0;
  $(dialog,"#competitorMessageAck").textContent=index===pages.length-1?"Got it":"Next ›";
  state.skip.hidden=index===pages.length-1;
- if(focus){$(dialog,".modal").scrollTop=0;$(dialog,".auth-modal-scroll").scrollTop=0;heading.focus({preventScroll:true})}
+ if(focus){state.view.scrollTop=0;$(dialog,".modal").scrollTop=0;$(dialog,".auth-modal-scroll").scrollTop=0;heading.focus({preventScroll:true})}
 }
 function open(dialog,message){
  reset(dialog);
@@ -64,7 +64,7 @@ function open(dialog,message){
  const head=$(dialog,"#competitorMessageTitle"),body=$(dialog,"#competitorMessageBody"),back=$(dialog,"#competitorFinaleBack"),ack=$(dialog,"#competitorMessageAck"),crest=$(dialog,".modal-crest"),kicker=$(dialog,".kicker"),status=$(dialog,"#competitorMessageStatus");
  if(!head||!body||!back||!ack||!crest||!kicker||!status)return false;
  const view=document.createElement("section");view.className="january-message";
- view.innerHTML='<h2 id="januaryWelcomeHeading" tabindex="-1"></h2><div class="january-narration"><img class="january-speaker" alt="May Aura the Mayor"><div class="january-copy-group"><p class="january-copy"></p><p class="january-detail" hidden></p></div></div><img class="january-art" alt="" hidden><p class="january-progress" aria-live="polite"></p>';
+ view.innerHTML='<h2 id="januaryWelcomeHeading" tabindex="-1"></h2><div class="january-narration"><img class="january-speaker" alt="May Aura the Mayor"><div class="january-copy-group"><p class="january-copy"></p><p class="january-detail" hidden></p></div></div><div class="january-art-slot" hidden><img class="january-art" alt="" hidden></div><p class="january-progress" aria-live="polite"></p>';
  status.before(view);
  const skip=document.createElement("button");skip.type="button";skip.className="january-skip text-button";skip.textContent="Skip introduction";
  $(dialog,"#competitorMessageButtons").after(skip);
