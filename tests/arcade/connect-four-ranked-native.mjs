@@ -15,7 +15,7 @@ const server=createServer(async(req,res)=>{
   const u=new URL(req.url,'http://localhost');
   if(u.pathname==='/fixture'){
    const run=await start(A,1);runs.set(run.id,run);
-   res.setHeader('Content-Type','text/html');res.end(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;background:#173737;width:100%;height:100%;overflow:hidden}iframe{width:100vw;height:calc(100dvh - 42px);border:0}#receipt{display:none}</style><div style="height:42px;color:white;background:#173737;display:grid;place-items:center">Connect Four · Table Games</div><div id="receipt"></div><script>
+   res.setHeader('Content-Type','text/html; charset=utf-8');res.end(`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>html,body{margin:0;background:#173737;width:100%;height:100%;overflow:hidden}iframe{width:100vw;height:calc(100dvh - 42px);border:0}#receipt{display:none}</style><div style="height:42px;color:white;background:#173737;display:grid;place-items:center">Connect Four · Table Games</div><div id="receipt"></div><script>
    const runId=${JSON.stringify(run.id)};let init=${JSON.stringify({type:'elf-arcade-init',game:'connect-four',challenge:run.session.challenge,state:run.session.state||null,seq:0,audioPreferences:{sfx:false}})};
    window.events=[];window.lastCheckpoint=null;window.failNext=null;window.receipt=null;window.lastServer=null;window.actionKeys=[];
    let iframe;function openFrame(){iframe=document.createElement('iframe');iframe.sandbox='allow-scripts';iframe.src='/games/arcade-connect-four/index.html?elfArcade=1&elfMode=practice&arcade=ranked&eaGame=connect-four';document.body.append(iframe);}

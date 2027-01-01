@@ -1,13 +1,18 @@
 // Disposable DB helper; fixture setup only, never connects to Workshop or Live.
 import {db,one,A,B,actor,wallet} from '../../proofs/january-resolutions/browser-db.mjs';
 import fs from 'node:fs';
+import assert from 'node:assert/strict';
 import {randomUUID} from 'node:crypto';
 const migration='20270101023200_elfington_connect_four_ranked.sql';
 for(const f of fs.readdirSync('supabase/migrations').filter(f=>f>'20261231011020_elfington_kitchen_receipts_disabled.sql'&&f<=migration).sort()){
  // The lightweight village fixture has a deliberately small award function;
  // the unrelated real-village personal-awards migration is tested separately.
  if(f.includes('personal_awards'))continue;
+ const aclSql="select p.oid::text as oid,p.proacl::text as acl from pg_proc p join pg_namespace n on n.oid=p.pronamespace where n.nspname in ('public','elf_arcade_private') order by p.oid";
+ const old=f===migration?(await db.query(aclSql)).rows:null;
  await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
+ if(old){const after=new Map((await db.query(aclSql)).rows.map(r=>[r.oid,r.acl]));for(const row of old)assert.equal(after.get(row.oid),row.acl,'Existing function OID/grants changed: '+row.oid);}
+
 }
 await db.exec("update elf_resolution_private.config set enabled=false");
 await actor(A);await one('select public.elf_arcade_catalog()');

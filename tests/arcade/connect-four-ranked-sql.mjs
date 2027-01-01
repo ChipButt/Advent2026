@@ -33,7 +33,7 @@ try{
    assert.ok(!('human_bits' in response.state)&&!('computer_bits' in response.state));
    if(!expected.completed)assert.equal(response.result,null);
   }
-  assert.equal(response.status,'finished');assert.equal(response.state.outcome,f.outcome);assert.equal(response.result.connect_four_match.outcome,f.outcome);assert.equal(response.result.reward_points,f.points);
+  assert.equal(response.status,'finished');assert.equal(response.state.outcome,f.outcome);assert.equal(response.result.connect_four_match.outcome,f.outcome);assert.equal(response.result.connect_four_match.moves,response.state.moves.length);assert.equal(response.result.reward_points,f.points);
   assert.equal(response.result.tickets_awarded,featured?0:f.points/10);assert.equal(response.result.snowballs_awarded,featured?f.points/10:0);
   assert.equal(await wallet(A),before+(featured?0:f.points/10));
   const repeat=await action(run,f.columns.at(-1),f.columns.length-1,key,true);assert.deepEqual(omitClock(repeat),omitClock(response));
