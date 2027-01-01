@@ -147,3 +147,27 @@ html.gym-sauna-active #villageHero[data-hero=gym]{background-image:linear-gradie
 @keyframes sauna-phrase-shimmer{0%,100%{color:#604b31;text-shadow:0 1px 0 #fff8e4,0 0 2px #ffe0a0}50%{color:#876127;text-shadow:0 1px 0 #fff8e4,0 0 6px #e8b968}}
 @keyframes sauna-star-shimmer{0%{opacity:.42;transform:scale(.85)}100%{opacity:1;transform:scale(1.08)}}
 @media(prefers-reduced-motion:reduce){.sauna-phrase,.sauna-phrase:before,.sauna-phrase:after{animation:none}.sauna-phrase{opacity:1;color:#604b31}}
+
+/* The gym is a repeated-tap interaction, never text selection. Keep normal
+   button focus/tap semantics and prevent iOS selection/callout magnification. */
+.gym-controls,.gym-controls *{-webkit-user-select:none!important;user-select:none!important;-webkit-touch-callout:none!important;touch-action:manipulation}
+/* Face-on treadmill gait: forward/backward motion is projected by subtle
+   foreshortening, rather than rotating the feet and hands out sideways.
+   Opposite arm and knee advance together; the stance leg remains planted.
+   Run animations exist only while the player is actively tapping. */
+.gym-running .gym-avatar{animation:gym-run-bounce .23s ease-in-out infinite}
+.gym-running .gym-avatar .elf-hip-left,.gym-running .gym-avatar .elf-hip-right{animation:gym-run-thigh .46s ease-in-out infinite}
+.gym-running .gym-avatar .elf-knee-left,.gym-running .gym-avatar .elf-knee-right{animation:gym-run-shin .46s ease-in-out infinite}
+.gym-running .gym-avatar .gym-ankle-left{animation:gym-run-foot-left .46s ease-in-out infinite}
+.gym-running .gym-avatar .gym-ankle-right{animation:gym-run-foot-right .46s ease-in-out infinite}
+.gym-running .gym-avatar .gym-shoulder-left,.gym-running .gym-avatar .gym-shoulder-right{animation:gym-run-shoulder .46s ease-in-out infinite}
+.gym-running .gym-avatar .gym-elbow-left,.gym-running .gym-avatar .gym-elbow-right{animation:gym-run-forearm .46s ease-in-out infinite}
+.gym-running .gym-avatar :is(.elf-hip-right,.elf-knee-right,.gym-ankle-right,.gym-shoulder-left,.gym-elbow-left){animation-delay:-.23s}
+@keyframes gym-run-bounce{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-1.25%)}}
+@keyframes gym-run-thigh{0%,100%{transform:scaleY(.96)}25%{transform:scaleY(.86)}55%,75%{transform:scaleY(1)}}
+@keyframes gym-run-shin{0%,100%{transform:scaleY(.94)}25%{transform:scaleY(.73)}55%,75%{transform:scaleY(1)}}
+@keyframes gym-run-foot-left{0%,100%{transform:rotate(2deg)}25%{transform:rotate(-6deg) scaleY(.93)}55%,75%{transform:none}}
+@keyframes gym-run-foot-right{0%,100%{transform:rotate(-2deg)}25%{transform:rotate(6deg) scaleY(.93)}55%,75%{transform:none}}
+@keyframes gym-run-shoulder{0%,100%{transform:rotate(3deg) scaleY(.94)}25%{transform:rotate(8deg) scaleY(.82)}55%,75%{transform:rotate(-2deg) scaleY(.99)}}
+@keyframes gym-run-forearm{0%,100%{transform:rotate(13deg) scaleY(.72)}25%{transform:rotate(24deg) scaleY(.62)}55%,75%{transform:rotate(8deg) scaleY(.83)}}
+@media(prefers-reduced-motion:reduce){.gym-running .gym-avatar,.gym-running .gym-avatar :is(.elf-hip-left,.elf-hip-right,.elf-knee-left,.elf-knee-right,.gym-ankle-left,.gym-ankle-right,.gym-shoulder-left,.gym-shoulder-right,.gym-elbow-left,.gym-elbow-right){animation:none!important}}
