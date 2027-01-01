@@ -25,5 +25,21 @@ try{for(const [w,h,tilt] of [[320,568,0],[390,844,20]]){
  if(tilt===0)assert.ok(end.fill>.99);else assert.ok(end.fill>.8&&end.fill<1);
  const trace=await p.evaluate(()=>window.trace),find=e=>trace.find(x=>x.event===e),load=find('load'),tap=find('tap'),play=find('play'),playing=find('playing'),first=find('first-fill');
  console.log('TRACE',trace,lastFill,firstDrain,end);assert.ok(load.time<tap.time-100,'preload begins on pick-up before fill tap');assert.ok(play&&play.phase==='ready'&&Math.abs(play.time-tap.time)<30,'audio play is invoked synchronously before filling');assert.ok(play.ready>=1,'clip metadata is prepared when fill is tapped');assert.ok(playing&&playing.time<=first.time+80,'native audio starts with initial visual fill');assert.deepEqual(errors,[]);
- console.log('HYDRATION FILL CONTINUITY',process.env.ARCADE_ENGINE||'chromium',w,{tilt,lastFill,firstDrain,end,loadLeadMs:Math.round(tap.time-load.time),audioStartVsFillMs:Math.round(playing.time-first.time),ready:play.ready});await ctx.close();
+ console.log('HYDRATION FILL CONTINUITY',process.env.ARCADE_ENGINE||'chromium',w,{tilt,lastFill,firstDrain,end,loadLeadMs:Math.round(tap.time-load.time),audioStartVsFillMs:Math.round(playing.time-first.time),ready:play.ready});
+ if(process.env.HYDRATION_PROJECTION==='1'){
+  const orientation=async(x,y,z)=>p.evaluate(({x,y,z})=>{const rad=Math.PI/180,b=Math.asin(Math.max(-1,Math.min(1,y)))/rad,beta=z>1e-8?(b>=0?180-b:-180-b):b,c=Math.cos(beta*rad),gamma=Math.abs(c)<1e-7?0:Math.asin(Math.max(-1,Math.min(1,x/c)))/rad;const e=new Event('deviceorientation');Object.defineProperties(e,{beta:{value:beta},gamma:{value:gamma},alpha:{value:35}});window.dispatchEvent(e);},{x,y,z});
+  const rad=Math.PI/180,diag=async(a)=>orientation(-.6*Math.sin(a*rad),Math.cos(a*rad),.8*Math.sin(a*rad));
+  const snapshot=()=>glass.evaluate(g=>({fill:+g.dataset.fill,tilt:+g.dataset.tilt,blend:+g.dataset.pitchBlend,lip:+g.dataset.lipX,spill:+g.dataset.spill,area:+g.dataset.surfaceArea,path:g.querySelector('[data-surface]').getAttribute('d'),body:g.querySelector('[data-liquid]').getAttribute('d'),mask:g.querySelector('[data-water-clip]').getAttribute('d'),ghosts:g.querySelectorAll('[data-depth-plane],[data-pitch-surface],[data-pitch-liquid],[data-surface-shadow]').length}));
+  const one=v=>{assert.equal(v.ghosts,0,'no secondary waterline or reflection');assert.ok(v.body.startsWith(v.path)&&v.mask===v.body,'one surface bounds both liquid and reflection clip');assert.ok(!/NaN|Infinity/.test(v.path));assert.ok(Math.abs(v.area-v.fill*.986)<.003);};
+  await diag(74);await p.waitForTimeout(1800);const d=await snapshot();one(d);assert.ok(d.blend>.25&&d.blend<.6&&d.lip<15,'strong diagonal intermediate projection; pours left');assert.ok(d.fill>0&&d.fill<end.fill);await glass.screenshot({path:'/tmp/hydration-single-surface-'+(process.env.ARCADE_ENGINE||'chromium')+'-'+w+'.png'});
+  const initial=d.fill;
+  // Traverse the projection midpoint in tiny angle increments. Sample the
+  // same surface + mask through the rotation, keeping physical mass conserved.
+  for(let a=74;a<=86;a+=2){await diag(a);await p.waitForTimeout(150);const v=await snapshot();one(v);assert.ok(v.fill<=initial+.0002);}
+  await orientation(0,1,0);await p.waitForTimeout(900);const u=await snapshot();one(u);assert.ok(u.fill>0&&u.fill<initial);await p.waitForTimeout(500);assert.ok(Math.abs((await snapshot()).fill-u.fill)<.003,'upright keeps remaining mass');
+  await orientation(0,Math.cos(89*rad),Math.sin(89*rad));await p.waitForTimeout(5500);const almost=await snapshot();one(almost);assert.ok(almost.fill>0&&almost.blend>.9,'89 degree pitch retains a remainder');await glass.screenshot({path:'/tmp/hydration-single-surface-horizontal-'+(process.env.ARCADE_ENGINE||'chromium')+'-'+w+'.png'});
+  await orientation(0,Math.cos(95*rad),Math.sin(95*rad));await p.locator('.hydration-glass[data-phase=empty]').waitFor({timeout:14000});assert.equal((await snapshot()).fill,0);await p.locator('.hydration-glass[data-phase=complete]').waitFor();assert.equal(await p.locator('.hydration-result').textContent(),'Thirst quenched!');assert.deepEqual(errors,[]);
+  console.log('SINGLE SURFACE TILT PASS',w,{diagonalBlend:d.blend,diagonalMass:d.fill,uprightMass:u.fill,almost:almost.fill});
+ }
+ await ctx.close();
 }}finally{await browser.close();srv.close();}
