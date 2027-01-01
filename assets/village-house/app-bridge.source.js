@@ -740,20 +740,20 @@ function installWorkshopNewspaper(){
   else{lead=completed>0?"A busy week at the Arcade":"News from around the village";leadParagraph=label&&status==="confirmed"?label+" is this week’s featured game. There’s time to try it before the next weekly rotation.":"A little midweek news from the village. Check the Arcade for the current featured game.";}
   const editionEditorial={
    "2027-01-01":["New year, same competitive elves!",""],
-   "2027-01-05":["The great tinsel shuffle","Twelfth Night approaches. A fresh mantelpiece is in order, and there’s still time to try this week’s featured game."],
+   "2027-01-04":["The great tinsel shuffle","Twelfth Night approaches. A fresh mantelpiece is in order, and there’s still time to try this week’s featured game."],
    "2027-01-08":["Operation: find my trainers","If those January trainers are still under the bed, the gym is a good place to give them an outing."],
-   "2027-01-12":["The sofa can wait","A new week is a good excuse to try a cabinet you’ve never played. The sofa will still be there when you return."],
+   "2027-01-11":["The sofa can wait","A new week is a good excuse to try a cabinet you’ve never played. The sofa will still be there when you return."],
    "2027-01-15":["Lettuce make dinner!","Mid-January menu inspiration: head to the Wellness Centre kitchen for a recipe. It might even rescue dinner from another round of leftovers."],
-   "2027-01-19":["A little less hibernation","Halfway through January is no time for gloomy elves. Pick a small adventure around the village, or challenge yourself at the Arcade."],
+   "2027-01-18":["A little less hibernation","Halfway through January is no time for gloomy elves. Pick a small adventure around the village, or challenge yourself at the Arcade."],
    "2027-01-22":["The great cottage catch-up","Put the kettle on, metaphorically at least. Why not pop into a friend’s cottage and see how they’ve made it their own?"],
-   "2027-01-26":["One more week, elves!","January is nearing its finale. There’s still time to tick off today’s resolutions and have a go at a new featured game."],
+   "2027-01-25":["One more week, elves!","January is nearing its finale. There’s still time to tick off today’s resolutions and have a go at a new featured game."],
    "2027-01-29":["Farewell, January blues","The final Friday of January calls for a little celebration. Take some time for yourself, enjoy the village and see out the month in style."]
   };
   const rotationCopy=opening?"":leadParagraph;const editorial=editionEditorial[issue.date];if(editorial){lead=editorial[0];if(editorial[1])leadParagraph=editorial[1];}
   const topicPhotos={
    "2027-01-08":["./assets/village-house/wellness-gym.svg","The Wellness Centre gym","A little exercise at the village gym."],
    "2027-01-15":["./assets/village-house/wellness-kitchen.svg","The Wellness Centre kitchen","Pick a recipe in the kitchen."],
-   "2027-01-19":["./assets/village-house/wellness-lobby.svg","Wellness Centre reception","Three rooms and a warm welcome."],
+   "2027-01-18":["./assets/village-house/wellness-lobby.svg","Wellness Centre reception","Three rooms and a warm welcome."],
    "2027-01-29":["./assets/village-house/wellness-sauna.svg","The Wellness Centre sauna","A quiet moment in the sauna."]
   },leadPhoto=topicPhotos[issue.date]||["./assets/elfington/arcade-room-wide.svg","The Elfington Arcade","Inside the Arcade."];
   article("front",opening?"A message from May Aura":"The village desk",lead,[el("p","january-byline",opening?"May Aura, Mayor":"The Elfington Times"),figure(leadPhoto[0],leadPhoto[1],leadPhoto[2]),para(leadParagraph)],true);
@@ -781,13 +781,13 @@ function installWorkshopNewspaper(){
   article("village","Around the village",opening?"Welcome to Wellness":"A little time for Wellness",villageBlocks);
   const practical={
    "2027-01-01":["Five resolutions for a fresh start","Choose five January resolutions at My Cottage. Each one completed today adds to your Arcade ticket boost until midnight UK time. Tap the scroll in your cottage to see what is left to do."],
-   "2027-01-05":["Tinsel withdrawal?","As the festive season winds down, now’s a lovely time to freshen up your cottage. Pack away your Christmas decorations at My Cottage, or keep a little festive sparkle if you prefer."],
+   "2027-01-04":["Tinsel withdrawal?","As the festive season winds down, now’s a lovely time to freshen up your cottage. Pack away your Christmas decorations at My Cottage, or keep a little festive sparkle if you prefer."],
    "2027-01-08":["Small steps count","Choose the treadmill, weights or star jumps at the gym. Your daily resolutions scroll shows which activity counts towards your chosen goals."],
-   "2027-01-12":["A different sort of game","Take your pick from classic table games or the arcade machines. The Game of the Week awards snowballs; other Arcade games award tickets."],
+   "2027-01-11":["A different sort of game","Take your pick from classic table games or the arcade machines. The Game of the Week awards snowballs; other Arcade games award tickets."],
    "2027-01-15":["What’s for dinner?","Open the recipe cards in the Wellness Centre kitchen. Choose your recipe and dietary option, then catch the ingredients you need to add a new card to your collection."],
-   "2027-01-19":["A moment to yourself","Try the hot rocks in the Sauna for a minute of calm, or visit the water cooler in reception for a virtual glass of water."],
+   "2027-01-18":["A moment to yourself","Try the hot rocks in the Sauna for a minute of calm, or visit the water cooler in reception for a virtual glass of water."],
    "2027-01-22":["Looking in on neighbours","Explore the village to visit other players’ cottages. If you have chosen Stay in touch, your resolutions scroll tracks your visits for today."],
-   "2027-01-26":["Keep going!","Check your resolution scroll in My Cottage. Every completed goal adds to today's ticket multiplier, which lasts until midnight UK time."],
+   "2027-01-25":["Keep going!","Check your resolution scroll in My Cottage. Every completed goal adds to today's ticket multiplier, which lasts until midnight UK time."],
    "2027-01-29":["One last January challenge","Make a little time for your favourite village activity before the month ends. If you have chosen resolutions, the scroll shows today's progress."]
   }[issue.date];
   if(practical)article("cottage","From the cottage desk",practical[0],[para(practical[1])]);
