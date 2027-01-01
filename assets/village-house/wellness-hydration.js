@@ -41,7 +41,7 @@
   <path d="M33 451Q38 486 130 486Q222 486 227 451L218 450Q214 477 130 478Q46 477 42 450Z" fill="url(#hydration-base)"/>
   </svg>`;panel.append(glass);
   const dock=el('div','hydration-dock');const status=el('p','hydration-status');status.hidden=true;const action=el('button','hydration-action','Tap to fill');action.type='button';dock.append(status,action);panel.append(dock);
-  const s={panel,glass,status,action,phase:'ready',fill:0,angle:0,roll:0,gravity:{x:0,y:1,z:0},targetGravity:{x:0,y:1,z:0},held:false,last:0,spill:0,finished:false,cancelled:false,settled:false,started:0,motionReady:false,restart:()=>renderGlass(host,back)};active=s;
+  const s={panel,glass,status,action,phase:'ready',fill:0,fillProgress:0,angle:0,roll:0,gravity:{x:0,y:1,z:0},targetGravity:{x:0,y:1,z:0},held:false,last:0,spill:0,finished:false,cancelled:false,settled:false,started:0,motionReady:false,restart:()=>renderGlass(host,back)};active=s;
   const liquid=glass.querySelector('[data-liquid]'),waterClip=glass.querySelector('[data-water-clip]'),refraction=glass.querySelector('[data-refraction]'),ripple=glass.querySelector('[data-ripple]'),depthPlane=glass.querySelector('[data-depth-plane]'),pitchLiquid=glass.querySelector('[data-pitch-liquid]'),pitchSurface=glass.querySelector('[data-pitch-surface]'),surface=glass.querySelector('[data-surface]'),surfaceShadow=glass.querySelector('[data-surface-shadow]'),stream=glass.querySelector('[data-stream]'),splash=glass.querySelector('[data-splash]');
   // A lightweight 33-node damped spring surface with nearest-neighbour
   // coupling. Each point responds to the glass's acceleration and to the
@@ -58,13 +58,14 @@
    // Edge-localized acceleration launches real travelling crests and troughs
    // across the connected free surface. Inertial kicks happen only when the
    // glass changes tilt; static water is not animated by a time oscillator.
-   const mark=Math.floor(s.fill*8),pourKick=s.phase==='fill'&&!s.fillPaused&&mark>lastPourMark;lastPourMark=s.phase==='fill'?mark:0;
+   const pouring=s.phase==='fill'&&!s.fillPaused,fillEnergy=pouring?clamp((1-s.fillProgress)/.24,0,1):0;
+   const mark=Math.floor(s.fillProgress*8),pourKick=pouring&&mark>lastPourMark;lastPourMark=s.phase==='fill'?mark:0;
    for(let i=0;i<N;i++){const n=(i-(N-1)/2)/((N-1)/2),left=Math.exp(-Math.pow((i-2)/3.15,2)),right=Math.exp(-Math.pow((i-(N-3))/3.15,2)),centre=Math.exp(-Math.pow((i-(N-1)/2)/2.2,2));
-     velocity[i]+=rollKick*(n*.4+6.8*(left-right))+pitchKick*(3.2*centre-1.7*(left+right))+(pourKick?23*centre:0);
+     velocity[i]+=rollKick*(n*.4+6.8*(left-right))+pitchKick*(3.2*centre-1.7*(left+right))+(pourKick?23*centre*fillEnergy:0);
      velocity[i]=clamp(velocity[i],-155,155);
    }
    const sub=Math.max(1,Math.ceil(dt/8.333)),h=dt/sub/1000;
-   for(let step=0;step<sub;step++){for(let i=0;i<N;i++){const l=wave[Math.max(0,i-1)],r=wave[Math.min(N-1,i+1)],distance=(i-(N-1)/2)/1.7;const pressure=s.phase==='fill'&&!s.fillPaused?135*Math.exp(-distance*distance):0;accel[i]=285*(l+r-2*wave[i])-24*wave[i]-4.0*velocity[i]+pressure;}
+   for(let step=0;step<sub;step++){for(let i=0;i<N;i++){const l=wave[Math.max(0,i-1)],r=wave[Math.min(N-1,i+1)],distance=(i-(N-1)/2)/1.7;const pressure=135*Math.exp(-distance*distance)*fillEnergy;const damping=4+(pouring?18*(1-fillEnergy):0);accel[i]=285*(l+r-2*wave[i])-24*wave[i]-damping*velocity[i]+pressure;}
     for(let i=0;i<N;i++){velocity[i]+=accel[i]*h;wave[i]=clamp(wave[i]+velocity[i]*h,-13,13);}}
   }
   // Integrate the volume over the depth of a tapered glass. Each x-column
@@ -155,7 +156,16 @@
     // free surface every refresh while a player holds a settled glass.
     const still=s.phase==='drain'&&Math.hypot(s.gravity.x-s.targetGravity.x,s.gravity.y-s.targetGravity.y,s.gravity.z-s.targetGravity.z)<.0003&&Math.max(...wave.map(Math.abs))<.04&&Math.max(...velocity.map(Math.abs))<.09&&g.excess<1e-5&&g.spill<1e-7;
     if(still&&now-(s.lastPaint||0)<220){s.raf=requestAnimationFrame(tick);return;}
-    if(s.phase==='fill'){const paused=!!(s.landscape||s.hasMotionSample&&s.targetGravity.y<.65);if(paused!==s.fillPaused){s.fillPaused=paused;status.hidden=!paused;if(paused)status.textContent='Hold your glass upright to fill';}if(!paused)s.fill=Math.min(1,s.fill+dt/1600);if(s.fill===1){s.phase='drain';status.hidden=false;status.textContent=s.hasMotionSample?'Tilt to drink':s.motionReady?'Tilt to drink, or hold the glass':'Hold the glass to drink';glass.focus({preventScroll:true});}}
+    if(s.phase==='fill'){const paused=!!(s.landscape||s.hasMotionSample&&s.targetGravity.y<.65);if(paused!==s.fillPaused){s.fillPaused=paused;status.hidden=!paused;if(paused)status.textContent='Hold your glass upright to fill';}if(!paused){
+      s.fillProgress=Math.min(1,s.fillProgress+dt/1600);
+      // A glass can only be filled up to its open lip at the current pose.
+      // Reserve a tiny meniscus margin, so the end of filling cannot turn
+      // into an unrequested pour when the phone is held at a reading angle.
+      const {m,p,horizontal}=slopes(),lip=lipGeometry(m,p,horizontal);
+      const safeCapacity=clamp(volumeAt(m,lip.lip+3,p)/fullVolume,0,1);
+      s.fill=s.fillProgress*safeCapacity;
+      if(s.fillProgress===1){resolveGeometry(0,false);s.phase='drain';status.hidden=false;status.textContent=s.hasMotionSample?'Tilt to drink':s.motionReady?'Tilt to drink, or hold the glass':'Hold the glass to drink';glass.focus({preventScroll:true});}
+     }}
     else if(s.phase==='drain'){resolveGeometry(dt,!s.landscape&&now>=(s.rotationSettledAt||0));if(s.fill===0){s.finished=true;s.phase='empty';setGravity(upright());status.hidden=true;s.finishTimer=setTimeout(()=>{if(active!==s)return;s.phase='complete';const result=el('h2','hydration-result','Thirst quenched!');result.setAttribute('role','status');panel.append(result);action.hidden=false;action.disabled=false;action.textContent='Back to Wellness Centre';action.onclick=()=>{if(s.ignoreClickUntil>performance.now())return;returnToReception()};void finishProof(s);},2000);}}
     if(s.phase!=='drain')resolveGeometry(0,false);paint(now);s.lastPaint=now;if(s.phase!=='complete'||Math.abs(s.angle)>.05)s.raf=requestAnimationFrame(tick);
   }
