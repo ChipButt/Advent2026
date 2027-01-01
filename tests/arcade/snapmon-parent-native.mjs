@@ -7,7 +7,7 @@ const {chromium,webkit}=await import(process.env.PLAYWRIGHT_MODULE||'playwright'
 const root=process.cwd(),host='https://advent2026.chipinworks.co.uk',doc=fs.readFileSync('index.html','utf8'),app=fs.readFileSync('app.js','utf8');
 const games=JSON.parse(app.slice(app.indexOf('const games=')+12,app.indexOf(';\n\nconst conf='))),events=games.map((g,i)=>({day:i+1,game_key:g.key,is_published:true,higher_is_better:g.higher,opens_on:'2026-12-'+String(i+1).padStart(2,'0')}));
 const owner='11111111-1111-4111-8111-111111111111',user={id:owner,email:'fixture@example.invalid',user_metadata:{display_name:'Fixture elf',elflympics_intro_completed_2026:true},app_metadata:{}},profile={id:owner,display_name:'Fixture elf',avatar_config:{hair:1,skin:3,outfit:14,hat:3}};
-const policy={mode:'score',score_step:10,version:'score-v4',points_basis:'native',raw_score_step:475,summary:'10 Points = 1 Ticket'};
+const policy={mode:'score',score_step:10,version:'score-v4',points_basis:'native',raw_score_step:475,summary:'1 Ticket per 10 points.'};
 const challenge={version:'snapmon-endurance-replay-v1',seed:2341,tick_hz:60,rules:'endurance-v2',max_ticks:432000,max_bytes:1048576,ranked_policy:'fixed-level-v1',ranked_level:2};
 const initial={next_round:0,score:0,objective:0,cleared_rounds:0,ticks:0};
 const mime={'.html':'text/html','.js':'application/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.woff2':'font/woff2','.woff':'font/woff','.jpg':'image/jpeg','.webp':'image/webp','.avif':'image/avif','.txt':'text/plain','.json':'application/json','.mjs':'application/javascript'};
