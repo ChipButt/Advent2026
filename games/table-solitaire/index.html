@@ -6,16 +6,25 @@
 </head>
 <body>
 <main id="app">
- <header class="top"><div class="title"><span class="eyebrow">ELFINGTON · TABLE GAMES</span><h1>Solitaire</h1><span class="edition">Classic Klondike</span></div><button id="help" class="round" aria-label="How to play">?</button></header>
- <div class="scorebar"><div><span>Moves</span><strong id="moves">0</strong></div><div class="progress"><span>Foundations</span><span class="progress-line"><i id="progress"></i></span><strong id="foundations">0 / 52</strong></div><div><span>Deal</span><strong id="deal">1</strong></div></div>
- <section class="table" aria-label="Solitaire table"><div id="board" aria-label="Playing cards" role="group"></div></section>
- <div class="status" id="status" aria-live="polite">Drag a card or tap it, then tap its destination.</div>
- <nav aria-label="Game controls"><button id="new" class="soft">New deal</button><button id="undo" aria-label="Undo last move" class="soft">↶ Undo</button><button id="hint" class="gold">Hint</button><button id="collect" class="gold" hidden>Collect</button></nav>
- <footer><span id="saved">Progress saves on this device</span><span>Draw one · No timer</span></footer>
+ <header class="top"><h1>Solitaire</h1></header>
+ <div class="scorebar">
+  <div class="move-stat"><svg viewBox="0 0 30 28" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"><rect x="4" y="3" width="15" height="20" rx="2.6" transform="rotate(-12 11.5 13)"/><rect x="12" y="5" width="14" height="20" rx="2.6" transform="rotate(9 19 15)"/><path d="M17 11h5m-5 5h4" stroke-linecap="round"/></g></svg><span>Moves</span><strong id="moves">0</strong></div>
+  <div class="foundation-stat"><div class="foundation-readout"><span>Foundations</span><strong id="foundations">0 / 52</strong></div><div id="progress" class="progress-line" aria-hidden="true"><span><i></i></span><span><i></i></span><span><i></i></span><span><i></i></span></div></div>
+  <button id="help" class="round" aria-label="How to play">?</button>
+ </div>
+ <section class="table" aria-label="Solitaire table"><div id="board" aria-label="Playing cards" role="group"></div>
+  <div class="table-message"><div class="status" id="status" aria-live="polite"></div></div>
+ </section>
+ <nav aria-label="Game controls">
+  <button id="new" class="soft"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="11" height="16" rx="2" transform="rotate(-13 9.5 13)" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="10" y="2" width="11" height="16" rx="2" fill="#e7c889" fill-opacity=".25" stroke="currentColor" stroke-width="1.6"/><path d="M15.5 6v8m-3.5-4h7" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>New deal</span></button>
+  <button id="undo" aria-label="Undo last move" class="soft"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5 3 11l6 6M4 11h10a6 6 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" transform="translate(0 -2)"/></svg><span>Undo</span></button>
+  <button id="hint" class="gold"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2c-4.5 0-7.5 3.2-7.5 7 0 3 1.7 4.8 3.7 6.5l.5 2.5h6.6l.5-2.5c2-1.7 3.7-3.5 3.7-6.5 0-3.8-3-7-7.5-7Z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M9 20h6m-4 2h2M12 7v5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg><span>Hint</span></button>
+  <button id="collect" class="gold collect" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20V4m-6 6 6-6 6 6M4 20h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Collect</span></button>
+ </nav>
 </main>
-<dialog id="helpDialog"><div class="dialog-glyph">♠</div><h2>How to play</h2><p>Build the four suit piles from Ace to King.</p><div class="rules"><div><strong>Tableau</strong><span>Stack cards in descending order, alternating red and black. Only a King can fill an empty column.</span></div><div><strong>Stock</strong><span>Tap the deck to draw one card at a time. Tap again when empty to turn the waste back over.</span></div><div><strong>Move</strong><span>Drag a card or a valid sequence. You can also tap to select and tap the destination. Double-tap a card to send it to its foundation when legal.</span></div></div><button data-close="helpDialog" class="gold">Play</button></dialog>
-<dialog id="newDialog"><div class="dialog-glyph">♣</div><h2>Start a new deal?</h2><p>Your current progress will be replaced.</p><div class="dialog-actions"><button class="soft" data-close="newDialog">Keep playing</button><button id="confirmNew" class="gold">New deal</button></div></dialog>
-<dialog id="winDialog"><div class="win-stars" aria-hidden="true">✦ ★ ✦</div><h2>Solitaire complete!</h2><div class="win-cards" aria-hidden="true"><b>♣</b><b>♦</b><b>♠</b><b>♥</b></div><p>All 52 cards placed in their foundations.</p><p id="winMoves"></p><div class="dialog-actions"><button class="soft" data-close="winDialog">View table</button><button id="winNew" class="gold">New deal</button></div></dialog>
+<dialog id="helpDialog"><div class="dialog-glyph" aria-hidden="true">♠</div><h2>How to play</h2><div class="rules"><div><strong>Foundations</strong><span>Build each suit from Ace to King.</span></div><div><strong>Tableau</strong><span>Stack in descending order, alternating colours. Only Kings fill empty columns.</span></div><div><strong>Stock</strong><span>Tap to draw one card. When empty, turn the waste back over.</span></div><div><strong>Move</strong><span>Drag or tap a card and its destination. Double-tap to send it to its foundation.</span></div></div><button data-close="helpDialog" class="gold">Play</button></dialog>
+<dialog id="newDialog"><div class="dialog-glyph" aria-hidden="true">♣</div><h2>Replace this deal?</h2><div class="dialog-actions"><button class="soft" data-close="newDialog">Keep playing</button><button id="confirmNew" class="gold">New deal</button></div></dialog>
+<dialog id="winDialog"><div class="win-stars" aria-hidden="true">✦ ★ ✦</div><h2>Solitaire complete!</h2><div class="win-cards" aria-hidden="true"><b>♣</b><b>♦</b><b>♠</b><b>♥</b></div><p id="winMoves"></p><div class="dialog-actions"><button class="soft" data-close="winDialog">View table</button><button id="winNew" class="gold">New deal</button></div></dialog>
 <script src="../shared/arcade-ready.js"></script><script src="../shared/arcade-table-checkpoint.js"></script>
 <script type="module" src="game.mjs"></script>
 </body></html>

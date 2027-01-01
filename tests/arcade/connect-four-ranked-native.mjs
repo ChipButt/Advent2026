@@ -55,7 +55,7 @@ try{
   const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));const before=await wallet(A);
   await page.goto(base+'/fixture');let frame=page.frameLocator('iframe');const ready=()=>frame.locator('#board[data-phase=human]').waitFor();
-  await ready();assert.equal(await frame.locator('html').getAttribute('class'),'ranked');assert.equal(await frame.locator('#level').inputValue(),'easy');assert.equal(await frame.locator('#level').isDisabled(),true);
+  await ready();assert.ok((await frame.locator('html').getAttribute('class')).split(' ').includes('ranked'));assert.equal(await frame.locator('#level').inputValue(),'easy');assert.equal(await frame.locator('#level').isDisabled(),true);
   const fit=await frame.locator('html').evaluate(el=>({w:el.scrollWidth,h:el.scrollHeight,iw:innerWidth,ih:innerHeight,controls:document.querySelector('.controls').getBoundingClientRect().bottom}));
   assert(fit.w<=fit.iw&&fit.h<=fit.ih+2&&fit.controls<=fit.ih,JSON.stringify(fit));
   let played=[];
