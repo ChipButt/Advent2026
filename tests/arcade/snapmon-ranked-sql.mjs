@@ -7,7 +7,7 @@ for(const f of fs.readdirSync('supabase/migrations').filter(f=>f>'20261231011020
 console.log('migration applied');
 await actor(A);
 await assert.rejects(()=>one('select public.elf_arcade_start_level($1,$2,$3)',['snapmon',randomUUID(),2]),/not yet available/);
-await db.exec("update elf_arcade_private.games set active=true,ranked_enabled=true where id='snapmon'");
+await db.exec(fs.readFileSync("scripts/release-gates/snapmon-approved-activation.sql","utf8"));
 const catalog=await one('select public.elf_arcade_catalog()');
 console.log('CATALOG',catalog.games.find(g=>g.id==='snapmon'));
 const start=await one('select public.elf_arcade_start_level($1,$2,$3)',['snapmon',randomUUID(),2]);
