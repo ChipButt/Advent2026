@@ -34,9 +34,12 @@ let backdrop=null,lastBoard=null;
 function staticBoard(){if(lastBoard===s.board&&backdrop)return;backdrop=document.createElement('canvas');backdrop.width=backdrop.height=C.canvas.width;const c=backdrop.getContext('2d');c.scale(pixelScale,pixelScale);drawSwamp(c,s.board,SIZE,T,PEN);lastBoard=s.board;}
 function resizePixelBoard(){
  const board=$('game').parentElement;board.style.width='';board.style.height='';
- const start=$('game').getBoundingClientRect(),dpr=window.devicePixelRatio||1;
- const nativeSize=Math.max(SIZE*4,Math.round(start.width*dpr));pixelTile=nativeSize/SIZE;pixelScale=nativeSize/(SIZE*T);
- const outer=start.width;board.style.width=outer+'px';board.style.height=outer+'px';
+ const screen=board.parentElement,rankedFrame=document.body.classList.contains('ranked');
+ let outer;if(rankedFrame){const css=getComputedStyle(screen),gap=parseFloat(css.rowGap)||0,extra=(parseFloat(css.paddingTop)||0)+(parseFloat(css.paddingBottom)||0)+2*gap;
+  const hud=screen.querySelector('.hud'),below=screen.querySelector('.below');outer=Math.floor(Math.min(screen.clientWidth,screen.clientHeight-extra-hud.getBoundingClientRect().height-below.getBoundingClientRect().height,540));outer=Math.max(60,outer);screen.style.setProperty('--board',outer+'px');
+ }else outer=$('game').getBoundingClientRect().width;
+ const dpr=window.devicePixelRatio||1,nativeSize=Math.max(SIZE*4,Math.round(outer*dpr));pixelTile=nativeSize/SIZE;pixelScale=nativeSize/(SIZE*T);
+ board.style.width=outer+'px';board.style.height=outer+'px';
  if(C.canvas.width!==nativeSize||C.canvas.height!==nativeSize){C.canvas.width=C.canvas.height=nativeSize;lastBoard=null;}
  C.setTransform(pixelScale,0,0,pixelScale,0,0);C.imageSmoothingEnabled=false;
 }
