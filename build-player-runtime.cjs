@@ -45,6 +45,9 @@ function stampShell(shell){
    return attr+'='+quote+file+'?'+params.join('&')+hash+quote;
  }));}
  fs.writeFileSync('index.html',stamp(fs.readFileSync('index.html','utf8')));
+ // The village is a separately loaded iframe. Its script URLs must carry the
+ // same release stamp; otherwise an updated PWA can keep a stale avatar/gym runtime.
+ const village='assets/village-house/index.html';fs.writeFileSync(village,stamp(fs.readFileSync(village,'utf8')));
  for(const game of fs.readdirSync('games',{withFileTypes:true}).filter(x=>x.isDirectory()))for(const name of fs.readdirSync(path.join('games',game.name)).filter(n=>n.endsWith('.html'))){const file=path.join('games',game.name,name);fs.writeFileSync(file,stamp(fs.readFileSync(file,'utf8')));}
 }
 module.exports={prepare,pinModels,stampShell};
