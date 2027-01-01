@@ -17,7 +17,8 @@ const migrations=fs.readdirSync('supabase/migrations').filter(f=>f>'202612310110
 for(const f of migrations){if(f.includes('personal_awards'))continue;await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));}
 await db.exec('update elf_resolution_private.config set enabled=false');await actor(owner);await one('select public.elf_arcade_catalog()');
 await db.query("update elf_arcade_private.weekly set game_id='star-battle' where week_start=elf_arcade_private.uk_week(now())");
-await db.query('update elf_arcade_private.games set active=true,ranked_enabled=true where id=any($1::text[])',[gamesFilter]);
+await db.exec(fs.readFileSync('supabase/migrations/20270101023400_elfington_enable_reviewed_table_games.sql','utf8'));
+assert.equal(await one("select count(*)::int from elf_arcade_private.games where id in ('connect-four','solitaire') and active and ranked_enabled"),2);
 const catalog=await one('select public.elf_arcade_catalog()');for(const id of gamesFilter)assert(catalog.games.find(x=>x.id===id)?.ranked,id+' ranked fixture unavailable');
 console.log('REAL SQL CATALOG READY',catalog.games.filter(x=>gamesFilter.includes(x.id)).map(x=>({id:x.id,levels:x.ranked_levels,reward:x.reward_policy})));
 const app=fs.readFileSync(path.join(root,'app.js'),'utf8'),games=JSON.parse(app.slice(app.indexOf('const games=')+12,app.indexOf(';\n\nconst conf='))),events=games.map((g,i)=>({day:i+1,game_key:g.key,is_published:true,higher_is_better:g.higher,opens_on:'2026-12-'+String(i+1).padStart(2,'0')}));
