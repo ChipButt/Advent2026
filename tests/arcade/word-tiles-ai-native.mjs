@@ -127,7 +127,7 @@ let prev=10;
 for(let n=0;n<10;n++){
  const a=await choose();await page.waitForTimeout(250);await move(a);
  if(n===0){await fr.locator('#retry').waitFor({state:'visible'});assert.equal(await fr.locator('#score').textContent(),'10');await capture('04-retry');await tap(fr.locator('#retry'));}
- if(n<9)await fr.locator('#score').filter({hasText:RegExp('^'+(--prev)+'$')}).waitFor();else await page.locator('#arcadeResultDone').waitFor();
+ if(n<9){await fr.locator('#score').filter({hasText:RegExp('^'+(--prev)+'$')}).waitFor();await fr.locator('html[data-word-turn="player"]').waitFor();}else await page.locator('#arcadeResultDone').waitFor();
  if(n===0)await capture('05-first-turn');
  if(n===4){await capture('06-mid-match');const layout=await fr.locator('body').evaluate(()=>{const rect=s=>{const e=document.querySelector(s),r=e.getBoundingClientRect();return {w:r.width,h:r.height,b:r.bottom,r:r.right,s:e.scrollWidth}};return {w:innerWidth,h:innerHeight,board:rect('#board'),rack:rect('#rack'),controls:rect('.controls'),status:rect('#status')}});for(const name of ['board','rack','controls','status']){const q=layout[name];assert(q.b<=layout.h+1&&q.r<=layout.w+1,JSON.stringify(layout))}assert(layout.board.w>=Math.min(295,layout.w*.9));console.log('LAYOUT',JSON.stringify(layout));
   if(w===320){
