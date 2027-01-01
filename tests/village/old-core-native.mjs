@@ -94,6 +94,19 @@ async function tree(c){
  await home(c);await c.page.reload();await c.vf.locator('#overview').waitFor();assert.equal(await c.vf.locator('#treeDecorations [data-decoration]').count(),0);
  console.log('TREE ADD/MOVE/REMOVE authorship and reload PASS',width);
 }
+async function house(c){
+ await home(c);await c.vf.locator('#garden [data-zone=house]').click();await c.vf.locator('#focusView[data-zone=house]').waitFor();
+ await c.vf.getByRole('button',{name:'Decorations',exact:true}).click();await c.vf.getByRole('button',{name:'Wreaths',exact:true}).click();
+ const owned=await inv(A,'house:wreath:classic');assert.ok(owned>0);
+ await c.vf.getByRole('button',{name:'Classic holly',exact:true}).click();await until('house wreath save',async()=>(await design(A)).houseStyles?.wreath==='classic');
+ assert.equal(await inv(A,'house:wreath:classic'),owned);
+ await home(c);await c.page.reload();await c.vf.locator('#overview').waitFor();await c.vf.locator('#garden [data-zone=house]').click();await c.vf.getByRole('button',{name:'Decorations',exact:true}).click();await c.vf.getByRole('button',{name:'Wreaths',exact:true}).click();
+ assert.equal(await c.vf.getByRole('button',{name:'Classic holly',exact:true}).getAttribute('aria-pressed'),'true');
+ await c.vf.getByRole('button',{name:'Remove all',exact:true}).click();const dialog=c.vf.locator('dialog.village-confirm[open]');await dialog.waitFor();await dialog.getByRole('button',{name:'Cancel',exact:true}).click();
+ assert.equal((await design(A)).houseStyles?.wreath,'classic');
+ await c.vf.getByRole('button',{name:'Remove all',exact:true}).click();await dialog.getByRole('button',{name:'Remove all',exact:true}).click();await until('house wreath removal persisted',async()=>(await design(A)).houseStyles?.wreath==='none');assert.equal(await inv(A,'house:wreath:classic'),owned);
+ await home(c);console.log('HOUSE add, reload, cancellation, remove once PASS',width);
+}
 async function ownedGift(c,lose=true,reload=false){
  await home(c);await c.vf.locator('#cottageGiftButton').click();await c.vf.locator('#cottageGifts').getByRole('button',{name:'Send a gift',exact:true}).click();
  await c.vf.getByLabel('Inventory',{exact:true}).selectOption('decorations');const style=c.vf.getByLabel('Item',{exact:true});await style.selectOption({label:'Classic Bauble'});const variant=c.vf.getByLabel('Colour / variant',{exact:true});await variant.selectOption('tree:red');
@@ -133,7 +146,7 @@ async function adopt(c){
 async function snow(c){
  await visit(c,B);await until('actual visit recording',async()=>await count('elf_village_private.award_activity','player_id=$1 and target=$2 and kind=\'visit\'',[A,B])>0);
  await c.vf.getByRole('button',{name:'Open snowball game',exact:true}).first().click();const arena=c.vf.frameLocator('#gameFrame');const surface=arena.locator('#inputSurface');await surface.waitFor({timeout:30000});
- const f=c.page.frames().find(x=>x.url().includes('snowball-fight'));await f.waitForFunction(()=>typeof masksReady!=='undefined'&&masksReady&&wallet>0,{timeout:30000});const rect=await surface.boundingBox();
+ const f=c.page.frames().find(x=>x.url().includes('snowball-fight'));try{await f.waitForFunction(()=>typeof masksReady!=='undefined'&&masksReady&&wallet>0,null,{timeout:30000});}catch(e){console.log('ARENA DEBUG',await f.evaluate(()=>({masksReady:typeof masksReady==='undefined'?null:masksReady,wallet:typeof wallet==='undefined'?null:wallet,roster:typeof roster==='undefined'?null:roster.length,status:document.querySelector('#status')?.textContent,body:document.body.innerText.slice(0,1000)})),rpcCalls.slice(-12),failures,unhandled);await c.page.screenshot({path:'/tmp/old-snow-debug-'+width+'.png'});throw e;}const rect=await surface.boundingBox();
  const balance=await one('select elf_admin_private.ammo_balance($1)',[A]),tickets=await wallet(A),n=await count('elf_admin_private.winter_shots','sender=$1 and target=$2',[A,B]);
  await c.page.mouse.move(rect.x+rect.width*.5,rect.y+rect.height*.9);await c.page.mouse.down();await c.page.mouse.move(rect.x+rect.width*.5,rect.y+rect.height*.47,{steps:12});await c.page.mouse.up();
  await until('actual snowball reserved',async()=>await count('elf_admin_private.winter_shots','sender=$1 and target=$2',[A,B])===n+1);
@@ -152,7 +165,7 @@ try{
  if(process.env.VILLAGE_AUDIT_PHASE==='owned-gift-reload')await db.query("update elf_village_private.shop_inventory set quantity=1 where player_id=$1 and item='tree:red'",[A]);
  const a=await createClient(A);
  if(['owned-gift','owned-gift-reload'].includes(process.env.VILLAGE_AUDIT_PHASE)){await ownedGift(a,true,process.env.VILLAGE_AUDIT_PHASE==='owned-gift-reload');await a.ctx.close();console.log('PASS PHASE OWNED GIFT',width);process.exitCode=0;}
- else if(process.env.VILLAGE_AUDIT_PHASE==='tree'){await tree(a);await a.ctx.close();}
+ else if(process.env.VILLAGE_AUDIT_PHASE==='tree'){await tree(a);await house(a);await a.ctx.close();}
  else if(process.env.VILLAGE_AUDIT_PHASE==='adopt'){await adopt(a);await a.ctx.close();}
  else if(process.env.VILLAGE_AUDIT_PHASE==='snow'){await snow(a);await a.ctx.close();}
  else{
@@ -162,7 +175,7 @@ try{
  assert.equal(await inv(A,'tree:red'),initial+1);assert.equal(await wallet(A),balance-price);const checks=rpcCalls.filter(x=>x.name==='elf_village_checkout');assert.equal(checks.length,2);assert.equal(checks[0].body.p_request,checks[1].body.p_request);console.log('STORE checkout response-loss exactly once PASS',width);
  await bauble(a).click();await a.vf.getByRole('button',{name:'Send as a gift',exact:true}).click();await a.vf.getByLabel('Choose a competitor').selectOption(B);const paidBal=await wallet(A);await a.vf.getByRole('button',{name:/Send gift ·/}).click();await receipt(a);assert.equal(await wallet(A),paidBal-price);assert.equal(await count('elf_village_private.player_gifts','sender=$1 and recipient=$2 and cost>0',[A,B]),1);
  const b=await createClient(B),bi=await inv(B,'tree:red');await collectGift(b,A,true);await until('gift actual opened',async()=>await count('elf_village_private.player_gifts','sender=$1 and recipient=$2 and opened_at is not null',[A,B])===1);assert.equal(await inv(B,'tree:red'),bi+1);assert.equal(await count('elf_village_private.gift_thanks','true'),1);await b.page.reload();await b.vf.locator('#overview').waitFor();assert.equal(await inv(B,'tree:red'),bi+1);await a.page.reload();await a.vf.locator('#overview').waitFor();await a.vf.locator('#cottageThanksButton').click();await a.vf.locator('.thanks-row').filter({hasText:'From Fixture friend'}).click();await a.vf.locator('.thanks-paper').waitFor();await a.vf.getByRole('button',{name:'Close card'}).click();await until('thank-you read',async()=>await count('elf_village_private.gift_thanks','read_at is not null')===1);await a.vf.locator('#cottageThanks').getByRole('button',{name:'Close',exact:true}).click();console.log('PAID GIFT/OPEN/THANK-YOU SQL and reload PASS',width);
- await ownedGift(a);await tree(a);await adopt(a);await snow(a);
+ await ownedGift(a);await tree(a);await house(a);await adopt(a);await snow(a);
  console.log('UNHANDLED NONCORE',Array.from(new Set(unhandled)),'FAILED RPCs',failures);assert.equal(errors.length,0,JSON.stringify(errors));
  await a.ctx.close();await b.ctx.close();console.log('ALL OLD VILLAGE CORE NATIVE JOURNEYS PASS',width);
  }
