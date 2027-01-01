@@ -77,7 +77,7 @@ async function tree(c){
  const swatch=c.vf.getByRole('button',{name:/Red Classic Bauble|Classic Bauble.*Red|red.*unused/i}).first();
  console.log('TREE SWATCHES',await c.vf.locator('.tree-colour').evaluateAll(es=>es.map(e=>e.getAttribute('aria-label'))));
  await swatch.waitFor();const unused=await swatch.getAttribute('aria-label'),total=await inv(A,'tree:red');
- await swatch.click();const svg=c.vf.locator('#scene');const at=async(x,y)=>svg.evaluate((e,{x,y})=>{const p=new DOMPoint(x,y).matrixTransform(e.getScreenCTM());return {x:p.x,y:p.y};},{x,y});
+ await swatch.click();const svg=c.vf.locator('#world');const at=async(x,y)=>svg.evaluate((e,{x,y})=>{const p=new DOMPoint(x,y).matrixTransform(e.getScreenCTM());return {x:p.x,y:p.y};},{x,y});
  const first=await at(304,235),moved=await at(290,255);
  // Native mouse input on the SVG screen; pointer coordinates use the viewBox transform.
  const frame=c.page.frames().find(f=>f.url().includes('village-house')),frameEl=await frame.frameElement(),frameBox=await frameEl.boundingBox();const abs=p=>({x:p.x+frameBox.x,y:p.y+frameBox.y});
@@ -152,6 +152,9 @@ try{
  if(process.env.VILLAGE_AUDIT_PHASE==='owned-gift-reload')await db.query("update elf_village_private.shop_inventory set quantity=1 where player_id=$1 and item='tree:red'",[A]);
  const a=await createClient(A);
  if(['owned-gift','owned-gift-reload'].includes(process.env.VILLAGE_AUDIT_PHASE)){await ownedGift(a,true,process.env.VILLAGE_AUDIT_PHASE==='owned-gift-reload');await a.ctx.close();console.log('PASS PHASE OWNED GIFT',width);process.exitCode=0;}
+ else if(process.env.VILLAGE_AUDIT_PHASE==='tree'){await tree(a);await a.ctx.close();}
+ else if(process.env.VILLAGE_AUDIT_PHASE==='adopt'){await adopt(a);await a.ctx.close();}
+ else if(process.env.VILLAGE_AUDIT_PHASE==='snow'){await snow(a);await a.ctx.close();}
  else{
  await shopPage(a);await bauble(a).click();const price=await one("select price from elf_village_private.shop_catalog where item='tree:red'");const initial=await inv(A,'tree:red'),balance=await wallet(A);
  await a.vf.getByRole('button',{name:/Add(?: [0-9]+)? to basket/i}).click();await a.vf.getByRole('button',{name:/Basket \(1\)/i}).click();const check=a.vf.getByRole('button',{name:/Checkout ·/i});failNext.add('elf_village_checkout');await check.click();
