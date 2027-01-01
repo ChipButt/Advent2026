@@ -80,7 +80,7 @@ try{
  await p.waitForFunction(()=>document.querySelector('#accountButton')?.getAttribute('aria-label')==='Fixture elf');
  await p.locator('[data-nav=events]').tap();await p.locator('.arcade-room-hotspot[data-zone=table]').waitFor();
  const f=p.frameLocator('#arcadeGameFrame');
- async function openGame(id,level=null,resume=false){
+ async function openGame(id,level=null,resume=false,terminal=false){
   if(await p.locator('[data-action=catalog]:visible').count())await p.locator('[data-action=catalog]:visible').first().tap();
   if(!await p.locator('#arcadeSearch').count()){if(await p.locator('[data-action=room]:visible').count())await p.locator('[data-action=room]:visible').tap();await p.locator('.arcade-room-hotspot[data-zone=table]').tap();}
   assert.equal(await p.locator('.arcade-card[data-id="'+id+'-preview"]').count(),0,'ranked row suppresses preview');
@@ -90,6 +90,8 @@ try{
   await p.locator('[data-action=play]').tap();
   if(resume){const choice=p.locator('#arcadeSavedChoice[open]');await choice.waitFor();await choice.getByRole('button',{name:/continue|resume|return/i}).first().tap();}
   await p.locator('#arcadeGameDialog[open]').waitFor();
+  if(terminal){await p.locator('#arcadeGameResult:not([hidden])').waitFor();return;}
+  console.log('OPEN',id,'resume',resume,'attempt',currentAttempt?.attempt_id);
   await (id==='connect-four'?f.locator('#board[data-phase=human]'):f.locator('#board .card').first()).waitFor();
   assert.equal(await p.locator('#arcadeGameWallet').isVisible(),true);
  }
@@ -107,17 +109,31 @@ try{
    assert.equal(await f.locator('#level').inputValue(),'easy');
    for(const [i,c] of match.columns.entries()){
     await ready();await f.locator('#columns button').nth(c).tap();
-    played.push(c);await f.locator('#board:is([data-phase=human],[data-phase=done])').waitFor();
+    played.push(c);if(i<match.columns.length-1)await f.locator('#board[data-phase=human]').waitFor();
     const expected=replay({version:RULE_VERSION,level:'easy',columns:played});
     // Parent may replace the last native frame with a verified receipt, so
     // inspect board on every non-terminal turn and verify the exact final SQL result.
     if(i<match.columns.length-1){assert.deepEqual(await f.locator('.cell').evaluateAll(els=>els.map(e=>Number(e.dataset.value))),expected.board.flat());await p.waitForTimeout(860);}
     if(i===2&&match.outcome==='win'){await saveLeave();const saved=await one('select public.elf_arcade_saved_run($1)',['connect-four']);assert.equal(saved.attempt_id,attempt);assert.equal(saved.revision>0,true);await openGame('connect-four',null,true);assert.deepEqual(await f.locator('.cell').evaluateAll(els=>els.map(e=>Number(e.dataset.value))),expected.board.flat());await p.waitForTimeout(900);}
    }
-   await p.locator('#arcadeGameResult:not([hidden])').waitFor();const out=await settle(before,match.tickets,match.outcome);
+   await p.locator('#arcadeGameResult:not([hidden])').waitFor();console.log('RESULT',await p.locator('#arcadeGameResult').innerText());const out=await settle(before,match.tickets,match.outcome);
    assert.equal(await one('select count(*)::int from elf_arcade_private.action_receipts where attempt_id=$1',[attempt]),played.length);
    assert.match(await p.locator('#arcadeGameResult').innerText(),match.outcome==='win'?/win|won/i:/lost|loss|computer/i);
-   await p.screenshot({path:'/tmp/ranked-c4-'+engine+'-'+w+'-'+match.outcome+'.png'});await receiptBack();
+   await p.screenshot({path:'/tmp/ranked-c4-'+engine+'-'+w+'-'+match.outcome+'.png'});
+   if(process.env.TABLE_RECOVERY==='1'&&match.outcome==='loss'){
+    const saved=await one('select public.elf_arcade_saved_run($1)',['connect-four']);assert.equal(saved.status,'finished');assert.equal(saved.attempt_id,attempt);
+    // A fresh browser/device has no local reservation or lease. Simulate that
+    // storage state and reload, keeping only the disposable fixture sign-in.
+    await p.evaluate(()=>{for(const k of Object.keys(localStorage))if(k.startsWith('elfington-arcade-reservation'))localStorage.removeItem(k);sessionStorage.clear();});
+    await p.reload({waitUntil:'domcontentloaded'});await p.waitForFunction(()=>document.querySelector('#accountButton')?.getAttribute('aria-label')==='Fixture elf');await p.locator('[data-nav=events]').tap();await p.locator('.arcade-room-hotspot[data-zone=table]').waitFor();
+    await openGame('connect-four',null,false,true);
+    assert.match(await p.locator('#arcadeGameResult').innerText(),/Computer wins/i);
+    assert.equal(await wallet(owner),before+match.tickets);
+    assert.equal(await one('select count(*)::int from elf_arcade_private.receipts where attempt_id=$1',[attempt]),1);
+    console.log('C4 TERMINAL RECEIPT RESTORED WITH NO LOCAL LEASE',engine,w);
+   }
+   await receiptBack();
+   if(process.env.TABLE_RECOVERY==='1'){await p.waitForTimeout(300);await queue;assert.equal(await one('select public.elf_arcade_saved_run($1)',['connect-four']),null,'ack hides receipt');}
    console.log('C4 REAL RANKED',engine,w,match.outcome,out.tickets_awarded,'verified tickets; natural touch and exit');
    await db.query("update elf_arcade_private.attempts set started_at=least(started_at,clock_timestamp()-interval '3 hours') where player_id=$1 and status<>'active'",[owner]);
   }
