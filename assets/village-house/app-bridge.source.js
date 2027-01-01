@@ -557,7 +557,7 @@ function installWorkshopNewspaper(){
  function issueOptions(){
   issuePicker.hidden=!januaryAvailable();issueSelect.replaceChildren();
   const list=Array.isArray(januaryData?.issues)?januaryData.issues.filter(x=>issueDate(x.date)):[];
-  for(const item of list.slice().sort((a,b)=>b.date.localeCompare(a.date))){const option=el("option","",dateText(item.date,true)+" · "+issueKind(item));option.value=item.date;issueSelect.append(option);}
+  for(const item of list.slice().sort((a,b)=>b.date.localeCompare(a.date))){const option=el("option","",dateText(item.date,true)+" · "+(innerWidth<=374?issueKind(item).replace(" edition",""):issueKind(item)));option.value=item.date;issueSelect.append(option);}
   if(!list.length){const placeholder=el("option","",januaryLoading?"Loading January…":"January edition");placeholder.value="pending";issueSelect.append(placeholder);}
   const archive=el("option","","25 Dec · Christmas special");archive.value="archive";issueSelect.append(archive);
   issueSelect.value=januaryEdition||"pending";if(issueSelect.selectedIndex<0)issueSelect.selectedIndex=0;

@@ -97,3 +97,5 @@
 #workshopNewspaper .january-times-page .january-feature-layout>.january-figure img[src*="wellness-gym"],
 #workshopNewspaper .january-times-page .january-feature-layout>.january-figure img[src*="wellness-sauna"]{object-position:center 72%}
 #workshopNewspaper .january-times-page .january-feature-layout>.january-figure img[src*="wellness-kitchen"]{object-position:center 62%}
+/* Keep physical drawing pins clear of page-two date and running masthead. */
+#workshopNewspaper .january-times-page .newspaper-running-head{padding-inline:11px}
