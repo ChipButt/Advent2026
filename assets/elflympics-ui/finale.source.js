@@ -970,7 +970,12 @@ function finishScrub(){
  writeProgress(true);if(resume&&!document.hidden)showResume();else revealControls();
 }
 scrub.addEventListener("pointerdown",beginScrub);
-scrub.addEventListener("input",()=>{const requested=Number(scrub.value);beginScrub();seekTo(requested)});
+// WebKit may retarget the departing Play tap to the newly visible range
+// input. An input event alone is not proof of intentional scrubbing.
+// A pointer-down or keyboard slider command must initiate the seek.
+scrub.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End","PageUp","PageDown"].includes(e.key))beginScrub();});
+scrub.addEventListener("keyup",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End","PageUp","PageDown"].includes(e.key))finishScrub();});
+scrub.addEventListener("input",()=>{if(!scrubbing){scrub.value=String(showElapsed);return;}seekTo(Number(scrub.value));});
 scrub.addEventListener("change",finishScrub);
 window.addEventListener("pointerup",finishScrub);
 window.addEventListener("pointercancel",finishScrub);
