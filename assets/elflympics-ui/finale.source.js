@@ -220,16 +220,17 @@ const replayEntry=workshopButton("elfFinaleReplay"),freshEntry=workshopButton("e
 // Accept a stationary touch-pointer release, but leave scrolling, drag,
 // keyboard activation and desktop clicks intact. Suppress only its paired
 // native click so no gesture starts/stops the same show twice.
+let lastFinaleTouch=-Infinity;
 function bindFinalePress(button,handler){
- let press=null,lastTouch=-Infinity;
+ let press=null;
  button.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"&&e.isPrimary)press={id:e.pointerId,x:e.clientX,y:e.clientY};});
  button.addEventListener("pointercancel",()=>{press=null;});
  button.addEventListener("pointerup",e=>{
   const p=press;press=null;if(!p||e.pointerId!==p.id||button.disabled||button.hidden||Math.hypot(e.clientX-p.x,e.clientY-p.y)>12)return;
   const rect=button.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)return;
-  lastTouch=performance.now();if(e.cancelable)e.preventDefault();handler(e);
+  lastFinaleTouch=performance.now();if(e.cancelable)e.preventDefault();handler(e);
  });
- button.onclick=e=>{if(e.detail&&performance.now()-lastTouch<750){e.preventDefault();return;}handler(e);};
+ button.onclick=e=>{if((e.detail||e.pointerType==="touch")&&performance.now()-lastFinaleTouch<750){e.preventDefault();return;}handler(e);};
 }
 
 let requestedReplay=false,closingCeremony=false,hallReplayRequested=false;
@@ -891,10 +892,7 @@ function showNow(){
  const audio=musicSource&&fwAudio?.state==="running"?musicOffset+fwAudio.currentTime-musicStarted:0;
  return Math.max(showElapsed,wall,Number.isFinite(audio)?audio:0);
 }
-// A full-screen dialog in iOS WebKit can lose RAF callbacks even while
-// visible. This ceremony deliberately paints at <=30 Hz; use one bounded
-// timer instead, and cancel it on close, pause and backgrounding.
-function showSchedule(){if(showStarted&&!showPaused&&!document.hidden&&dialog.open&&showFrame===null)showFrame=setTimeout(()=>showTick(performance.now()),Math.ceil(SHOW_PAINT_INTERVAL));}
+function showSchedule(){if(showStarted&&!showPaused&&!document.hidden&&dialog.open&&showFrame===null)showFrame=requestAnimationFrame(showTick)}
 function paintShowAt(seek=false){
  let target=0;for(let i=1;i<showPlan.length&&showElapsed>=showPlan[i].start;i++)target=i;
  if(target!==index||seek){index=target;paint(seek)}
@@ -939,7 +937,7 @@ function showTick(timestamp){
 }
 function showPause(auto=false){
  if(!showStarted||showPaused||dialog.classList.contains("is-returning"))return;showElapsed=showNow();watchedUntil=Math.max(watchedUntil,Math.min(showElapsed,showReturnAt()-.05));showOffset=showElapsed;showPaused=true;showHiddenPause=auto;dialog.classList.add("is-paused");
- if(showFrame!==null)clearTimeout(showFrame);showFrame=null;musicPause();fwSilence();writeProgress(true);showAction.textContent="Play";showAction.setAttribute("aria-pressed","true");revealControls();
+ if(showFrame!==null)cancelAnimationFrame(showFrame);showFrame=null;musicPause();fwSilence();writeProgress(true);showAction.textContent="Play";showAction.setAttribute("aria-pressed","true");revealControls();
 }
 function showResume(){
  if(!showStarted||!showPaused||dialog.classList.contains("is-returning"))return;showPaused=false;showHiddenPause=false;lastShowPaint=-Infinity;dialog.classList.remove("is-paused");showOffset=showElapsed;showPerf=performance.now();fwAudioUnlock();musicPlay();showAction.textContent="Pause";showAction.setAttribute("aria-pressed","false");scheduleMixFade();revealControls();showSchedule();
@@ -983,7 +981,7 @@ function dismiss(explicit=false){
  if(dialog.open){closingCeremony=true;paintEntry();dialog.close();}
 }
 dialog.addEventListener("close",()=>{
- if(showFrame!==null)clearTimeout(showFrame);showFrame=null;resetControls();exclusive(false);resumePoint=null;lastCheckpoint=-Infinity;
+ if(showFrame!==null)cancelAnimationFrame(showFrame);showFrame=null;resetControls();exclusive(false);resumePoint=null;lastCheckpoint=-Infinity;
  showReplay=false;scrub.max=String(SHOW_DONE);showStarted=false;showPaused=false;showStarting=false;showHiddenPause=false;showElapsed=0;showOffset=0;showPlan=[];
  stopFireworks();musicPause(true);resetMixFade();ending=false;restoreBrandLanding();closingFade.className="finale-ending";closingFade.style.opacity="0";closingTitle.style.opacity="0";closingTitle.textContent="";rebrandLogo.hidden=true;dialog.classList.remove("is-returning");main.classList.remove("is-fireworks","is-finishing","is-closing-popup","is-signature","is-sky-copy","is-celebrating");controls.classList.remove("is-fireworks","is-finishing","is-playing");
  copy.style.opacity="1";support.style.opacity="1";main.querySelector(".finale-announcement").style.opacity="1";close.disabled=false;close.hidden=false;next.disabled=false;next.hidden=false;back.hidden=true;showAction.hidden=true;
