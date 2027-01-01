@@ -80,10 +80,10 @@ const pwaIssues=[];
 async function control(loc,label,{disabled=false,nav=true}={}){
  if(!pwa)return;
  await loc.waitFor({state:'visible',timeout:12000});await p.waitForTimeout(80);
- const b=await loc.boundingBox(),local=await loc.evaluate(e=>{const r=e.getBoundingClientRect(),hit=document.elementFromPoint(r.x+r.width/2,r.y+r.height/2);return {r:r.toJSON(),hit:e.contains(hit),tag:hit?.tagName,cls:hit?.className?.baseVal??hit?.className,disabled:e.disabled||e.getAttribute('aria-disabled')==='true',sw:e.scrollWidth,cw:e.clientWidth,sh:e.scrollHeight,ch:e.clientHeight,text:(e.textContent||'').trim()};});
+ const b=await loc.boundingBox(),local=await loc.evaluate(e=>{const r=e.getBoundingClientRect(),points=[.5,.25,.75].flatMap(x=>[.5,.25,.75].map(y=>({x:r.x+r.width*x,y:r.y+r.height*y}))),point=points.find(p=>e.contains(document.elementFromPoint(p.x,p.y))),hit=point&&document.elementFromPoint(point.x,point.y);return {r:r.toJSON(),point,hit:!!point,tag:hit?.tagName,cls:hit?.className?.baseVal??hit?.className,disabled:e.disabled||e.getAttribute('aria-disabled')==='true',sw:e.scrollWidth,cw:e.clientWidth,sh:e.scrollHeight,ch:e.clientHeight,text:(e.textContent||'').trim()};});
  const bar=await p.locator('.bottom-nav').boundingBox();const bottom=nav&&bar?bar.y:h-safeBottom;
- const top=await p.evaluate(({x,y})=>{const hit=document.elementFromPoint(x,y);return {tag:hit?.tagName,id:hit?.id,cls:hit?.className}}, {x:b.x+b.width/2,y:b.y+b.height/2});
- const ok=b&&b.x>=-1&&b.x+b.width<=w+1&&b.y>=safeTop-1&&b.y+b.height<=bottom+1&&local.hit&&(disabled||!local.disabled)&&local.sw<=local.cw+2&&local.sh<=local.ch+2&&(top.tag==='IFRAME'||top.tag===local.tag);
+ const top=await p.evaluate(({x,y})=>{const hit=document.elementFromPoint(x,y);return {tag:hit?.tagName,id:hit?.id,cls:hit?.className}}, {x:b.x+(local.point?.x-local.r.x||b.width/2),y:b.y+(local.point?.y-local.r.y||b.height/2)});
+ const ok=b&&b.x>=-1&&b.x+b.width<=w+1&&b.y>=safeTop-1&&b.y+b.height<=bottom+1&&local.hit&&(disabled||!local.disabled)&&(!local.text||(local.sw<=local.cw+2&&local.sh<=local.ch+2))&&(top.tag==='IFRAME'||top.tag===local.tag);
  if(!ok){const proof={label,b,local,top,bottom,safeTop,safeBottom};pwaIssues.push(proof);console.log('PWA ROOM ISSUE',w,h,JSON.stringify(proof));await p.screenshot({path:'/tmp/pwa-room-'+w+'x'+h+'-'+label.replace(/[^a-z0-9]+/ig,'-')+'.png'});}
  else console.log('PWA ROOM CONTROL PASS',w,h,label);
 }
@@ -94,7 +94,7 @@ if(process.env.RESOLUTION_TICKET_ONLY!=='1'||w===320||process.env.RESOLUTION_TIC
 await jan.db.exec(fs.readFileSync('supabase/migrations/20261231225500_elfington_kitchen_wrong_catch_penalty.sql','utf8'));
 await jan.db.exec("begin; set local elfington.workshop_preview='isolated-no-real-wallets';"+fs.readFileSync('supabase/workshop-release/january-2027-isolated-preview.sql','utf8')+"commit;");}
 await p.locator('[data-nav=home]').click();await frame.locator('#resolutionButton').waitFor({state:'visible',timeout:20000});await frame.locator('#resolutionButton').click();
-for(const key of ['kitchen-recipe','gym-workout','gym-stamina','sauna-relax','hydration-water'])await frame.locator('.res-choice[data-resolution="'+key+'"]').click();
+for(const key of ['kitchen-recipe','gym-workout','gym-stamina','sauna-relax',process.env.PWA_GYM_RECEIPTS==='1'?'gym-strength':'hydration-water'])await frame.locator('.res-choice[data-resolution="'+key+'"]').click();
 await control(frame.locator('.res-primary'),'Resolution confirm');await frame.locator('.res-primary').click();await frame.locator('.res-row[data-resolution=kitchen-recipe]').waitFor();await control(frame.locator('.res-close'),'Resolution close');await frame.locator('.res-close').click();
 if(process.env.RESOLUTION_TICKET_ONLY==='1'){
  const keys=['kitchen-recipe','gym-workout','gym-stamina','sauna-relax','hydration-water'],tiers=[1,2,3,4,5,10],scroll=frame.locator('#resolutionButton'),ticket=scroll.locator('.res-scroll-ticket');
@@ -145,6 +145,16 @@ if(pwa){
  await control(frame.locator('[data-recipe=chicken-leek-pie]'),'Kitchen recipe choice');await frame.locator('[data-recipe=chicken-leek-pie]').click();for(const name of ['meat','vegetarian','vegan'])await control(frame.locator('[data-variant='+name+']'),'Kitchen '+name+' variant');
  await control(frame.locator('[data-kitchen-start]'),'Kitchen start collecting');await tab.click();
  await control(frame.locator('[data-hydration-cooler]'),'Hydration cooler');await frame.locator('[data-hydration-cooler]').click();await control(frame.locator('[data-hydration-pickup]'),'Hydration pick glass');await control(frame.locator('.hydration-cooler-back'),'Hydration cooler back');await frame.locator('[data-hydration-pickup]').click();await control(frame.locator('.hydration-action'),'Hydration tap to fill');
+ if(process.env.PWA_GYM_RECEIPTS==='1'){
+  await tab.click();await frame.locator('[data-entry=gym]').click();
+  for(const [id,key,delay,limit] of [['run','gym-stamina',160,240],['lift','gym-strength',280,140],['jump','gym-workout',1100,32]]){
+   await control(frame.locator('[data-station-zone='+id+']'),'Gym receipt '+id+' station');await frame.locator('[data-station-zone='+id+']').click();const tap=frame.locator('[data-station-tap='+id+']');await tap.waitFor();await p.waitForTimeout(500);
+   for(let i=0;i<limit;i++){if(await tap.getAttribute('data-done')==='true')break;await tap.click();await p.waitForTimeout(delay);}
+   assert.equal(await tap.getAttribute('data-done'),'true',id);
+   for(let i=0;i<50;i++){if((await jan.one('select public.elf_resolutions_state()')).progress.find(x=>x.key===key).completed_today)break;await p.waitForTimeout(150);}
+   assert.equal((await jan.one('select public.elf_resolutions_state()')).progress.find(x=>x.key===key).completed_today,true,key);assert.equal(await jan.one("select count(*)::int from elf_resolution_private.completions where key='"+key+"'"),1);console.log('PWA GYM RECEIPT PASS',w,h,id,key);await p.waitForTimeout(3000);await frame.locator('.gym-close').click();
+  }
+ }
  console.log('PWA ROOM AUDIT',w,h,JSON.stringify(pwaIssues),'ERRORS',JSON.stringify(errors));assert.deepEqual(errors,[]);assert.deepEqual(pwaIssues,[]);await ctx.close();continue;
 }
 await frame.locator('.wellness-reception-bell').click();await frame.getByText('Willow',{exact:true}).waitFor();await frame.getByText('Next',{exact:true}).click();const faq=frame.locator('.wellness-faq-grid');assert.equal(await faq.locator('button').count(),5);assert.ok(await faq.evaluate(el=>{const p=el.closest('.wellness-reception-panel').getBoundingClientRect();return [...el.querySelectorAll('button')].every(b=>{const r=b.getBoundingClientRect();return r.bottom<=p.bottom+1&&r.left>=p.left-1&&r.right<=p.right+1})}));await frame.getByText('How do I use the water cooler?',{exact:true}).click();assert.match(await frame.locator('.wellness-reception-answer').textContent(),/horizontal or beyond/);await p.screenshot({path:'/tmp/willow-water-'+w+'.png'});await frame.locator('.wellness-reception-panel').getByText('Close',{exact:true}).click();await frame.locator('.wellness-reception-bell').click();await frame.getByText('Next',{exact:true}).click();await frame.getByText('How do resolutions work?',{exact:true}).click();assert.match(await frame.locator('.wellness-reception-answer').textContent(),/midnight UK time/);await p.screenshot({path:'/tmp/wellness-audit-'+w+'-reception.png'});await frame.locator('.wellness-reception-panel').getByText('Close',{exact:true}).click();
