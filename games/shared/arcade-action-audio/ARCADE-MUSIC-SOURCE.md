@@ -1,6 +1,6 @@
 # Elfington Arcade — original cabinet music scorebook
 
-Each cabinet now has one original eight-bar composition. The two approved initial auditions remain the exact Cookie Creation and Garden Guard score grids; the other thirteen are individually authored original melodies, harmony and rhythmic arrangements. All sound is synthesized locally. No copyrighted samples, external recordings or network audio are used. Existing credited physical button sounds and native SFX are unchanged.
+Each cabinet now has one original eight-bar composition. The two approved initial auditions remain the exact Cookie Creation and Garden Guard score grids; the other twenty are individually authored original melodies, harmony and rhythmic arrangements. All sound is synthesized locally. No copyrighted samples, external recordings or network audio are used. Existing credited physical button sounds and native SFX are unchanged.
 
 | Game ID | Original title | Base → urgency BPM | Key MIDI tonic | Groove / turnaround |
 |---|---|---:|---:|---|
@@ -19,7 +19,14 @@ Each cabinet now has one original eight-bar composition. The two approved initia
 | christmas-village-hunt | Market Trail | 120–140 | 65 | open fill, swung feel |
 | north-pole-pizzeria | Pixel Funk | 128–146 | A minor | Approved exact original groove |
 | santa-invaders | Retro Chase | 86–154 | G minor | Approved original score, adaptive nearest-threat tempo |
+| christmas-potion-sort | Bottle Bop | 113–120 | 65 | gentle syncopated bottle-shop bounce |
+| ice-links | Crystal Causeway | 96–104 | 60 | sparse icy bells, spacious half-time beat |
+| fourfold | Four Corners | 111–121 | 67 | thoughtful four-note hook and syncopated rim |
+| santas-arrow-escape | Clear the Way | 123–137 | 62 | directional, brisk pulsing rhythm |
+| star-battle | Daisy Dots | 102–109 | 69 | relaxed, bright garden-bell phrases |
+| festive-blocks | Building Blocks | 119–131 | 70 | interlocking bass and mellow chords |
+| snowy-sweets | Sweet Shop Skip | 117–131 | 64 | playful upbeats and small bell answers |
 
-Authoring source: `tools/arcade-music/scorebook.py` creates the thirteen bespoke grids. `tools/arcade-music/compose.py` is the original approved audition source. The exact runtime grids are embedded in `arcade-music-engine.js`. No game mechanics, controller, scoring or preference implementation changed.
+Authoring source: `tools/arcade-music/scorebook.py` creates the thirteen bespoke grids. `tools/arcade-music/compose.py` is the original approved audition source. `tools/arcade-music/additional_scorebook.py` authors the seven additional independent grids. The exact runtime grids are embedded in `arcade-music-engine.js`. No game mechanics, controller, scoring or preference implementation changed.
 
 The native runtime renders real custom oscillator voices and local deterministic percussion buffers. Game music remains low in the independent music bus. Preview audition recordings may be gain-normalized uniformly for listening, without changing notes or timings.

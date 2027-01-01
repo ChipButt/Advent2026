@@ -72,7 +72,7 @@ function gardenAudioUpdate(){
  const active=started&&!submitted&&!restoring&&!hiddenHold&&activeState();
  // The lowest surviving pest is the musical pressure signal, not elapsed time.
  const bottom=active&&game.state==="playing"?game.invaders.reduce((m,e)=>e.alive?Math.max(m,xy(e).y+INVADER_H):m,0):0;
- const prefs=window.ElfArcadeSound?.prefs?.();window.GardenAudio?.update({enabled:soundOn,sfx:prefs?.sfx??soundOn,music:prefs?.music??soundOn,active,threat:clamp((bottom-110)/(ICE_LINE_Y-110),0,1),butterfly:!!game.special});
+ const prefs=window.ElfArcadeSound?.prefs?.(),threat=clamp((bottom-110)/(ICE_LINE_Y-110),0,1);window.ElfArcadeSound?.musicUpdate({active,threat});window.GardenAudio?.update({enabled:soundOn,sfx:prefs?.sfx??soundOn,music:!window.ElfArcadeSound?.hosted?.()&&(prefs?.music??soundOn),active,threat,butterfly:!!game.special});
 }
 function gardenCue(name,kind){if(restoring)return;window.GardenAudio?.cue(name,kind)}
 function announce(message){ui.announce.textContent=message}

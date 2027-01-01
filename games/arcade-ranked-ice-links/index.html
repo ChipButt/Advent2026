@@ -235,7 +235,7 @@ body{background:radial-gradient(ellipse at 50% 0%,#244467 0%,#112744 40%,#09192f
 #localDemoCaption{margin:0;text-align:center;min-height:38px}
 @media(max-height:420px){.app{gap:4px;padding:3px}.hudCell{padding:0}.action{min-height:34px}}
 </style>
-<link rel="stylesheet" href="arcade-ice.css?v=1"><style>/* Ranked Ice Links always plays one fixed board at a time; only elapsed time is useful. */.embedded .hud .hudCell:has(#heatLabel),.embedded .hud .hudCell:has(#difficultyLabel){display:none!important}.embedded .hud{justify-content:center!important;grid-template-columns:1fr!important}.embedded .hud .hudCell:has(#timeLabel){text-align:center!important}</style><script src="../shared/arcade-table-checkpoint.js?v=1"></script><script src="../shared/arcade-replay-checkpoint.js?v=1"></script><script src="engine-endurance.js?v=1"></script><script src="../shared/arcade-auto-start.js?v=ranked-help1"></script><script src="../shared/arcade-reward-currency.js?v=1"></script></head>
+<link rel="stylesheet" href="arcade-ice.css?v=1"><style>/* Ranked Ice Links always plays one fixed board at a time; only elapsed time is useful. */.embedded .hud .hudCell:has(#heatLabel),.embedded .hud .hudCell:has(#difficultyLabel){display:none!important}.embedded .hud{justify-content:center!important;grid-template-columns:1fr!important}.embedded .hud .hudCell:has(#timeLabel){text-align:center!important}</style><script src="../shared/arcade-music-engine.js?v=5-all22"></script><script src="../shared/arcade-sound.js?v=5-all22"></script><script src="../shared/arcade-table-checkpoint.js?v=1"></script><script src="../shared/arcade-replay-checkpoint.js?v=1"></script><script src="engine-endurance.js?v=1"></script><script src="../shared/arcade-auto-start.js?v=ranked-help1"></script><script src="../shared/arcade-reward-currency.js?v=1"></script></head>
 <body>
 <div class="app">
   <header class="topbar">
@@ -650,7 +650,7 @@ $('undoBtn').addEventListener('click',undo);$('hintBtn').addEventListener('click
 $('retryHeatBtn').addEventListener('click',function(){if(!state||!state.won||state.finished)return;this.hidden=true;advanceFailures=0;nextHeat();});
 $('playAgainBtn').hidden=true;
 $('rulesBtn').addEventListener('click',showHelp);
-$('soundBtn').addEventListener('click',function(){soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch(_){}soundButton();if(soundEnabled)playSound('add');});
+$('soundBtn').addEventListener('click',function(){if(window.ElfArcadeSound){window.ElfArcadeSound.set('sfx',!soundEnabled);return;}soundEnabled=!soundEnabled;try{localStorage.setItem(soundKey,soundEnabled?'on':'off');}catch(_){}soundButton();if(soundEnabled)playSound('add');});
 document.querySelectorAll('[data-close]').forEach(function(b){b.addEventListener('click',closeAll);});
 document.querySelectorAll('.overlay').forEach(function(el){el.addEventListener('pointerdown',function(e){if(e.target===el&&el.id!=='finalOverlay'&&el.id!=='enduranceBoundary')closeAll();});});
 window.addEventListener('keydown',function(e){if(e.key==='Escape'){if(boundaryPending){e.preventDefault();e.stopPropagation();return;}closeAll();return;}if(e.target instanceof HTMLElement&&e.target.closest('.overlay:not([hidden])'))return;if((e.key==='z'&&(e.ctrlKey||e.metaKey))||e.key==='Backspace'){if(e.key==='Backspace'&&e.target.tagName==='INPUT')return;e.preventDefault();undo();}});
@@ -685,7 +685,11 @@ window.parent.postMessage({type:'elf-arcade-ready'},'*');
 if(typeof ResizeObserver!=='undefined'){var resizeObserver=new ResizeObserver(function(){if(!state)return;var next=measureLayout();if(!layout||Math.abs(next.w-layout.w)>.5||Math.abs(next.h-layout.h)>.5){if(dragStart){layoutPending=true;return;}render();}});resizeObserver.observe(board);}
 
 /* Authoritative ranked guide pause: freeze visual timer and accept server elapsed on resume. */
-var eaHelpPaused=false;window.elfArcadeHelpPause=(on,receipt)=>{if(on){if(!state||boundaryPending||state.finished||state.won||dragStart)return false;if(!enduranceRun){refreshClock();iceClock.freeze();}eaHelpPaused=true;return true;}if(enduranceRun){eaHelpPaused=false;return true;}if(eaHelpPaused){if(state&&state.started&&Number.isFinite(receipt?.effective_elapsed_ms)){state.seconds=receipt.effective_elapsed_ms/1000;state.startedAt=Date.now()-receipt.effective_elapsed_ms;iceClock.set(Math.max(0,Math.round(receipt.effective_elapsed_ms)));}eaHelpPaused=false;}return true;};
+var eaHelpPaused=false;
+window.ElfArcadeSound?.subscribe(p=>{soundEnabled=p.sfx;soundButton();if(!soundEnabled&&audioContext?.state==='running')void audioContext.suspend().catch(()=>{});});
+function updateMusic(){window.ElfArcadeSound?.musicUpdate({active:arcadeInitialized&&!!state&&!state.won&&!state.finished&&!eaHelpPaused&&!checkpointBlocked&&!boundaryPending&&!enduranceRun?.terminal&&!enduranceCheckpoint.busy&&!enduranceCheckpoint.failed&&!document.querySelector('.overlay:not([hidden])'),threat:Math.min(1,(enduranceRun?.stage||0)/12)});}
+setInterval(updateMusic,150);
+window.elfArcadeHelpPause=(on,receipt)=>{if(on){if(!state||boundaryPending||state.finished||state.won||dragStart)return false;if(!enduranceRun){refreshClock();iceClock.freeze();}eaHelpPaused=true;return true;}if(enduranceRun){eaHelpPaused=false;return true;}if(eaHelpPaused){if(state&&state.started&&Number.isFinite(receipt?.effective_elapsed_ms)){state.seconds=receipt.effective_elapsed_ms/1000;state.startedAt=Date.now()-receipt.effective_elapsed_ms;iceClock.set(Math.max(0,Math.round(receipt.effective_elapsed_ms)));}eaHelpPaused=false;}return true;};
 })();
 </script>
 </body>
