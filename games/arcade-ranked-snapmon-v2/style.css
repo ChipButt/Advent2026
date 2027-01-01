@@ -65,3 +65,14 @@ button{font:inherit;cursor:pointer;touch-action:manipulation;-webkit-tap-highlig
 .ranked .screen{--board:min(calc(100vw - 24px),calc(100dvh - 230px),500px)}
 @media(max-height:480px){.deck{height:109px}.dpad{grid-template-columns:38px 38px 38px;grid-template-rows:34px 34px 34px}.dpad-button{min-width:38px;min-height:34px}.dpad-button svg{width:34px;height:34px}.ranked .screen{--board:min(calc(100vw - 24px),calc(100dvh - 180px),500px)}}
 @media(orientation:landscape) and (max-height:550px){.ranked .cabinet{grid-template-rows:1fr}.ranked .screen{--board:min(calc(100vw - 220px),calc(100dvh - 75px),500px)}.deck{height:100%}}
+
+
+/* Full-width bayou: no ornamental frame, inset or double edge. The complete
+   logical maze including its edge tunnels stays visible. */
+.ranked .cabinet{border:0;width:min(100vw,540px)}
+.ranked .screen{padding:8px 0 5px;--board:min(100vw,calc(100dvh - 230px),540px)}
+.ranked .board{border:0;box-shadow:none}
+.ranked .hud,.ranked .below{width:var(--board);padding-inline:8px}
+.ranked .below #lives canvas{width:27px;height:18px;image-rendering:auto}
+@media(max-height:480px){.ranked .screen{--board:min(100vw,calc(100dvh - 180px),540px)}}
+@media(orientation:landscape) and (max-height:550px){.ranked .cabinet{width:100vw}.ranked .screen{--board:min(calc(100vw - 145px),calc(100dvh - 75px),540px)}}

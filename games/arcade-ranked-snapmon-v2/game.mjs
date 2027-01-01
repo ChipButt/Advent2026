@@ -35,9 +35,8 @@ function staticBoard(){if(lastBoard===s.board&&backdrop)return;backdrop=document
 function resizePixelBoard(){
  const board=$('game').parentElement;board.style.width='';board.style.height='';
  const start=$('game').getBoundingClientRect(),dpr=window.devicePixelRatio||1;
- pixelTile=Math.max(4,Math.floor(start.width*dpr/SIZE));pixelScale=pixelTile/T;
- const nativeSize=pixelTile*SIZE,outer=nativeSize/dpr+6;
- board.style.width=outer+'px';board.style.height=outer+'px';
+ const nativeSize=Math.max(SIZE*4,Math.round(start.width*dpr));pixelTile=nativeSize/SIZE;pixelScale=nativeSize/(SIZE*T);
+ const outer=start.width;board.style.width=outer+'px';board.style.height=outer+'px';
  if(C.canvas.width!==nativeSize||C.canvas.height!==nativeSize){C.canvas.width=C.canvas.height=nativeSize;lastBoard=null;}
  C.setTransform(pixelScale,0,0,pixelScale,0,0);C.imageSmoothingEnabled=false;
 }
@@ -54,19 +53,19 @@ function draw(){
  // A skiff or crocodile occludes fish under its actual body, rather than
  // making tail/fin graphics poke through the actor as they pass.
  for(const k of s.fish){
-  const x=k%SIZE,y=Math.floor(k/SIZE);if(occluded(x,y,.58))continue;
+  const x=k%SIZE,y=Math.floor(k/SIZE);if(occluded(x,y,.68))continue;
   const phase=(k*2.39996323)%6.283,bob=Math.sin(s.t*(1.8+(k%5)*.12)+phase)*.48,drift=Math.cos(s.t*.85+phase)*.22;
   C.drawImage(fishStamp,(x+.5)*T-8+drift,(y+.5)*T-5+bob,16,10);
  }
- for(const k of s.barrels){const x=k%SIZE,y=Math.floor(k/SIZE),phase=(k*.713)%6.283;if(occluded(x,y,.53))continue;barrel(C,(x+.5)*T,(y+.5)*T+Math.sin(s.t*1.65+phase)*.52,.87,s.t,phase);}
+ for(const k of s.barrels){const x=k%SIZE,y=Math.floor(k/SIZE),phase=(k*.713)%6.283;if(occluded(x,y,.64))continue;barrel(C,(x+.5)*T,(y+.5)*T+Math.sin(s.t*1.65+phase)*.52,.87,s.t,phase);}
  // Keep actor art within its clear corridor, even when it turns; geometry
  // and collision in the engine are unchanged. Returning and waiting actors
  // remain separately readable, with only a small screen-space offset if two
  // wranglers pass through exactly the same position.
- for(let i=0;i<wranglers.length;i++){const {h,p}=wranglers[i];const overlap=wranglers.slice(0,i).some(z=>wrappedDistance(z.p,p)<.15**2);const drawP=overlap?{x:p.x+(h.d===0||h.d===2?.13:0),y:p.y+(h.d===1||h.d===3?.13:0)}:p;if(h.state==='returning'||h.state==='entering'){if(wrappedDistance(player,p)>.16**2)drawWrapped((x,y)=>drawSwimmer(C,x,y,h,s.t,.93),drawP);}else drawWrapped((x,y)=>hunter(C,x,y,h,s.power>0&&h.capturedEpoch!==s.powerEpoch,.87),drawP);}
- drawWrapped((x,y)=>snap(C,x,y,s.p.d,s.t,s.power>0,.92),player);
+ for(let i=0;i<wranglers.length;i++){const {h,p}=wranglers[i];const overlap=wranglers.slice(0,i).some(z=>wrappedDistance(z.p,p)<.15**2);const drawP=overlap?{x:p.x+(h.d===0||h.d===2?.13:0),y:p.y+(h.d===1||h.d===3?.13:0)}:p;if(h.state==='returning'||h.state==='entering'){if(wrappedDistance(player,p)>.16**2)drawWrapped((x,y)=>drawSwimmer(C,x,y,h,s.t,1.02),drawP);}else drawWrapped((x,y)=>hunter(C,x,y,h,s.power>0&&h.capturedEpoch!==s.powerEpoch,1.00),drawP);}
+ drawWrapped((x,y)=>snap(C,x,y,s.p.d,s.t,s.power>0,1.08),player);
  $('level').textContent=String(s.level).padStart(2,'0');$('score').textContent=String(displayedScore()).padStart(6,'0');$('best').textContent=String(ranked?displayedScore():Math.max(best(),s.score)).padStart(6,'0');$('fish').textContent=String(s.fish.size+s.barrels.size).padStart(3,'0');$('frenzy').hidden=s.power<=0;$('power').style.transform='scaleX('+Math.min(1,s.power/MODES[s.difficulty].power)+')';
- if(s.lives!==priorLives){priorLives=s.lives;$('lives').replaceChildren();$('lives').setAttribute('aria-label',s.lives+' lives');for(let i=0;i<s.lives;i++){const c=document.createElement('canvas');c.width=c.height=20;snap(c.getContext('2d'),10,10,3,0,false,.95);$('lives').append(c);}}
+ if(s.lives!==priorLives){priorLives=s.lives;$('lives').replaceChildren();$('lives').setAttribute('aria-label',s.lives+' lives');for(let i=0;i<s.lives;i++){const c=document.createElement('canvas');c.width=44;c.height=28;snap(c.getContext('2d'),22,14,3,0,false,2);$('lives').append(c);}}
 }
 function menu(title,html,actions,art=false){paused=true;$('sheet').hidden=false;$('heading').textContent=title;$('art').hidden=!art;$('content').innerHTML=html;$('actions').replaceChildren(...actions.map(([label,style,fn])=>{const b=document.createElement('button');b.textContent=label;b.className=style;b.onclick=()=>{getAudio();fn()};return b;}));}
 const guide='<p>Use the arrow buttons or swipe the water to eat the fish.</p><p>Avoid the wranglers in their skiffs or lose a life.</p><p>Eat a <b>TOXIC BARREL</b> to start a feeding frenzy and catch wranglers for bonus points.</p><p>Caught wranglers swim back for new skiffs. Eat every fish and barrel to reach the next level.</p>';
