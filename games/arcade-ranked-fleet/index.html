@@ -7,7 +7,7 @@ html,body{height:100%;overflow:hidden}main{height:100dvh;max-width:100%;display:
 #dock{display:flex;justify-content:center;gap:5px;flex:none;width:100%;max-width:600px;margin:auto}#dock[hidden]{display:none}#dock button{flex:1;min-width:0;min-height:48px;padding:4px 2px;font-size:10px;touch-action:none}#dock button.active{outline:2px solid #f8d37d;background:#365c70}#dock button.placed{opacity:.65} .miniHull{display:block;height:12px;margin:4px auto;background:linear-gradient(#d9e2e7,#627986,#a8b8c1);border:1px solid #3e5665;border-radius:70% 20% 20% 70%;max-width:95%}.ghost{position:fixed;pointer-events:none;z-index:200;background:#b3c8d2aa;border:2px solid #e6f4ff;border-radius:12px;transform:translate(-50%,-50%)}.preview{outline:2px solid #a9f1bb;outline-offset:-2px}.preview.bad{outline-color:#ff7979}main.setup #fleet{display:none}</style><main><header><span class="rankedMark">RANKED</span><h1>Fleet Battle</h1><small>VS Computer</small></header><div class="controls top-controls"><button id="view" aria-label="View my fleet"></button><button id="retry" hidden>Retry turn</button><div id="status"><span class="status-current" role="status"></span><span id="sunkAlert" class="sunk-alert" role="status" hidden></span></div><button id="sound" aria-label="Mute sound"></button></div><section><article><h2>Enemy waters</h2><div class="grid" id="enemy"></div><p id="enemyCount"></p></article><article><h2>Your fleet</h2><div class="grid" id="own"></div><p id="ownCount"></p></article></section><div id="fleet"></div><div id="dock" aria-label="Select a ship"></div><div class="placement-controls"><button id="random">Randomise fleet</button><button id="rotate">Rotate ship</button><button id="start">Start battle</button></div><style>header{display:grid;grid-template-columns:1fr auto 1fr;align-items:center}header small{text-align:right}.controls{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:600px;margin:0 auto;gap:6px}.controls button,.controls select{min-height:38px;font-size:12px}.controls label{display:flex;align-items:center;justify-content:center;gap:4px}.controls #start{grid-column:1/-1;background:#d8b66d;color:#142c3b;font-size:16px;font-weight:800;min-height:44px}.controls #start:disabled{opacity:.45}.controls #random,.controls #rotate{background:#315d73}.controls #new,.controls #sound{background:#122e40}main.battle .controls,main.done .controls{grid-template-columns:2fr 1fr 1fr}#dock{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}#dock button{height:82px;display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 1px;font-size:10px;line-height:1.1;background:#102d40;border-color:#537b90}#dock button.active{background:#244b60;outline:2px solid #eac579}#dock svg{width:100%;height:54px;overflow:visible}#dock button.placed{opacity:.75}.ghost{background:linear-gradient(90deg,#677f8d,#c4d2d7,#526a79)}@media(max-height:600px){#dock button{height:65px}#dock svg{height:39px}}</style><style>.top-controls{grid-template-columns:minmax(0,1.3fr) 1fr 1fr;flex:none}.top-controls label{flex-direction:column;gap:1px;font-size:10px}.top-controls select{width:100%;min-height:30px;padding:3px}.top-controls button{min-height:42px}.placement-controls{display:grid;grid-template-columns:1fr 1fr;gap:6px;width:100%;max-width:600px;margin:0 auto;flex:none}.placement-controls button{min-height:38px;font-size:13px;background:#315d73;padding:6px}.placement-controls #start{grid-column:1/-1;background:#d8b66d;color:#142c3b;font-weight:800;font-size:16px;min-height:44px}.placement-controls #start:disabled{opacity:.45}main:not(.setup) .placement-controls{display:none}main.setup #records{display:none}#dock{margin:0 auto}main{padding-top:max(6px,env(safe-area-inset-top))}</style><p id="records"></p><dialog id="results"><h2 id="resultTitle"></h2><p id="resultStats"></p><button id="closeResults">View boards</button></dialog></main><script src="wreckage/fragments.js?v=2"></script><script>
 
 const $=id=>document.getElementById(id),sizes=[5,4,3,3,2],names=['Galleon','Brig','Schooner','Sloop','Rowboat'];
-let fleetScatterSeed="legacy",state=null,chosen=0,vertical=false,manualView=false,placement=Array(5).fill(null),pending=null,retry=false,seq=0,sound=true,audio=null,drag=null,lastShown=0,terminal=false,restoring=false;
+let fleetScatterSeed="legacy",state=null,chosen=0,vertical=false,manualView=false,placement=Array(5).fill(null),pending=null,retry=false,seq=0,sound=true,audio=null,drag=null,terminal=false,restoring=false,turnPresentation=null,turnTimer=null;
 function cellList(i,n,v){let r=Math.floor(i/10),c=i%10;if((v?r:c)+n>10)return [];return Array.from({length:n},(_,j)=>i+j*(v?10:1))}
 const gameId='fleet-battle';
 const validKey=k=>typeof k==='string'&&/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(k);
@@ -31,7 +31,7 @@ function restoreCheckpoint(cp){
  render();
 }
 window.addEventListener('message',e=>{if(e.source!==parent||e.data?.type!=='elf-arcade-checkpoint-flush'||e.data?.game&&e.data.game!==gameId)return;parent.postMessage({type:'elf-arcade-checkpoint-flush-ack',game:gameId,token:e.data.token,checkpoint:checkpointSave()},'*');});
-document.addEventListener('visibilitychange',()=>{if(document.hidden)checkpointSave();});window.addEventListener('pagehide',checkpointSave);
+document.addEventListener('visibilitychange',()=>{if(document.hidden){checkpointSave();if(turnPresentation){clearTurnTimer();if(sunkTimer!==null){clearTimeout(sunkTimer);sunkTimer=null;sunkQueue.length=0;const e=$('sunkAlert');e.hidden=true;e.parentElement.classList.remove('sunk-active');}finishTurn();}}});window.addEventListener('pagehide',checkpointSave);
 const nauticalIcons={
  cannon:'<svg viewBox="0 0 48 38" aria-hidden="true"><path d="M6 30L10 19h27l3 11Z" fill="#7b4a2c" stroke="#dcb577" stroke-width="1.5"/><circle cx="13" cy="30" r="5" fill="#b17940" stroke="#593722" stroke-width="2"/><circle cx="35" cy="30" r="5" fill="#b17940" stroke="#593722" stroke-width="2"/><path d="M6 14l24 1 9-7 5 1-3 8-12 7L7 18Z" fill="#39464a" stroke="#e1c58b" stroke-width="1.5"/><path d="M8 14l22 4 10-7" stroke="#8fa5a5" stroke-width="2" fill="none"/><circle cx="6" cy="16" r="4" fill="#202d31" stroke="#af925d" stroke-width="1.4"/></svg>',
  wreck:'<svg viewBox="0 0 42 36" aria-hidden="true"><path d="M4 22l8-13 6 7 7-9 9 8-12 15-7-6-8 6Z" fill="#b47d42" stroke="#65452d" stroke-width="1.4"/><path d="M9 22l4-8 5 5 7-8 3 4-12 10Z" fill="#edc28d"/><path d="M28 25l7-6 4 7-7 6Z" fill="#ce9e62" stroke="#65452d" stroke-width="1.2"/></svg>',
@@ -41,13 +41,13 @@ const nauticalIcons={
  sound:on=>'<svg viewBox="0 0 40 40" aria-hidden="true"><path d="M7 15h8l10-8v26l-10-8H7Z" fill="#e3c380" stroke="#7a5838" stroke-width="1.7" stroke-linejoin="round"/>'+(on?'<path d="M29 13q7 7 0 14m3-19q12 12 0 24" stroke="#f6dfaa" stroke-width="2" fill="none" stroke-linecap="round"/>':'<path d="M5 34L35 5" stroke="#d78b67" stroke-width="3.4" stroke-linecap="round"/>')+'</svg>',
  round:'<svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="10" fill="#333d41" stroke="#b79156" stroke-width="1.5"/><path d="M9 12q4-5 9-4" stroke="#b0b9a8" fill="none" stroke-width="1.8" stroke-linecap="round"/></svg>'
 };
-function tell(s){const el=$('status'),current=el.querySelector('.status-current');el.dataset.tone=/^Hit/i.test(s)?'hit':/^Miss/i.test(s)?'miss':/^Fleet ready|^Victory/i.test(s)?'ready':/fit|could not|Retry|not confirmed|ended/i.test(s)?'warning':'readying';current.replaceChildren();const art=document.createElement('span');art.className='command-icon';art.innerHTML=el.dataset.tone==='hit'?nauticalIcons.wreck:el.dataset.tone==='miss'?nauticalIcons.flag:state?.phase==='setup'?nauticalIcons.anchor:nauticalIcons.cannon;const txt=document.createElement('span');txt.className='command-text';txt.textContent=s;current.append(art,txt);}
-function action(a){if(!state||pending||terminal)return;pending={action:a,requestKey:newRequestKey()};retry=false;tell('Confirming turn…');render();window.parent.postMessage({type:'elf-arcade-action',...pending},'*')}
+function tell(s){const el=$('status'),current=el.querySelector('.status-current');el.dataset.tone=/^Hit|^Opponent.*: hit/i.test(s)?'hit':/^Miss|^Opponent.*: miss/i.test(s)?'miss':/^Fleet ready|^Victory/i.test(s)?'ready':/fit|could not|Retry|not confirmed|ended/i.test(s)?'warning':'readying';current.replaceChildren();const art=document.createElement('span');art.className='command-icon';art.innerHTML=el.dataset.tone==='hit'?nauticalIcons.wreck:el.dataset.tone==='miss'?nauticalIcons.flag:state?.phase==='setup'?nauticalIcons.anchor:nauticalIcons.cannon;const txt=document.createElement('span');txt.className='command-text';txt.textContent=s;current.append(art,txt);}
+function action(a){if(!state||pending||terminal||turnPresentation)return;pending={action:a,requestKey:newRequestKey()};retry=false;tell('Confirming turn…');render();window.parent.postMessage({type:'elf-arcade-action',...pending},'*')}
 function retryAction(){if(!pending||!retry)return;retry=false;tell('Checking turn…');render();window.parent.postMessage({type:'elf-arcade-action',...pending},'*')}
 function tone(hit){if(!sound)return;try{audio ||=new (window.AudioContext||window.webkitAudioContext)();audio.resume();let o=audio.createOscillator(),g=audio.createGain();o.type=hit?'triangle':'sine';o.frequency.value=hit?170:580;g.gain.setValueAtTime(.08,audio.currentTime);g.gain.exponentialRampToValueAtTime(.001,audio.currentTime+.18);o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.2)}catch{}}
 function place(i){if(!state||state.phase!=='setup'||pending)return;const a=cellList(i,sizes[chosen],vertical);if(!a.length||a.some(x=>placement.some((t,k)=>k!==chosen&&t?.includes(x)))){tell('Ship cannot fit here.');return;}placement[chosen]=a;const n=placement.findIndex(t=>!t);if(n>=0)chosen=n;tell(n<0?'Fleet ready':'Choose next ship');render()}
 function randomFleet(){for(let tries=0;tries<100;tries++){let f=[];for(const n of sizes){let choices=[];for(let i=0;i<100;i++)for(let v of [false,true]){const a=cellList(i,n,v);if(a.length&&!a.some(x=>f.some(t=>t.includes(x))))choices.push(a)}if(!choices.length)break;f.push(choices[Math.floor(Math.random()*choices.length)])}if(f.length===5){placement=f;chosen=0;tell('Fleet ready');render();return}}tell('Try randomising again.')}
-function fire(i){if(state?.phase!=='battle'||pending||manualView||state.own_shots.some(x=>x.cell===i))return;action({type:'fire',cell:i})}
+function fire(i){if(state?.phase!=='battle'||pending||turnPresentation||manualView||state.own_shots.some(x=>x.cell===i))return;action({type:'fire',cell:i})}
 const oceanSurfaces=new Map(), paintedShots={own:0,enemy:0}, impactTimes={own:new Map(),enemy:new Map()};
 function oceanSurface(grid){
  let canvas=oceanSurfaces.get(grid.id);
@@ -205,14 +205,14 @@ function updateShotClock(id,shots){
  const observedAt=performance.now();for(const shot of shots.slice(paintedShots[id]))impactTimes[id].set(shot.cell,{age:0,last:null,created:observedAt,shown:false});
  paintedShots[id]=shots.length;
 }
-function draw(id,own){const grid=$(id),surface=oceanSurface(grid);grid.replaceChildren(surface);const ships=state?.phase==='setup'?placement:state?.own_fleet||[];
- const shots=own?(state?.enemy_shots||[]):(state?.own_shots||[]);
+function draw(id,own){const grid=$(id),surface=oceanSurface(grid);grid.replaceChildren(surface);const shown=visibleBattleState(),ships=state?.phase==='setup'?placement:shown?.own_fleet||[];
+ const shots=own?(shown?.enemy_shots||[]):(shown?.own_shots||[]);
  for(let r=0;r<10;r++)for(let c=0;c<10;c++){
   const i=r*10+c,ship=own&&ships.find(t=>t?.includes(i)),shot=shots.find(x=>x.cell===i),sunk=ship&&ship.every(x=>shots.some(q=>q.cell===x&&q.hit)),e=document.createElement('button');
   e.className='cell'+(ship?' ship':'')+(shot?(shot.hit?(sunk?' sunk hit':' hit'):' miss'):'');
   if(shot){let m=document.createElement('span');m.className='mark';const fx=impactTimes[id].get(shot.cell);if(fx&&!fx.shown&&performance.now()-fx.created>1800)fx.age=1800;if(fx)fx.shown=true;const age=fx?.age??10000,fresh=age<1800;let wreckKey=null;if(shot.hit){if(own&&ship){const k=ships.indexOf(ship),seg=ship.indexOf(i);wreckKey=wreckRoster[k]+'-'+(seg+1);}else if(wreckKeys.includes(shot.wreck_id))wreckKey=shot.wreck_id;}m.innerHTML=navalShotArt(shot.hit,fresh,wreckKey,i,id);if(fresh){m.dataset.shotTime='active';m.dataset.shotBoard=id;m.dataset.shotCell=String(shot.cell);updateShotVisual(m,performance.now(),false);}e.append(m)}
   e.style.gridRow=String(r+1);e.style.gridColumn=String(c+1);e.dataset.cell=i;e.setAttribute('aria-label',String.fromCharCode(65+c)+(r+1)+(shot?(shot.hit?' hit':' miss'):ship?' ship':''));
-  e.disabled=!state||!!pending||terminal||(own?state.phase!=='setup':state.phase!=='battle'||!!shot);
+  e.disabled=!state||!!pending||!!turnPresentation||terminal||(own?state.phase!=='setup':state.phase!=='battle'||!!shot);
   e.onclick=()=>own?place(i):fire(i);if(own&&state?.phase==='setup'&&ship){e.style.touchAction='none';e.onpointerdown=ev=>beginDrag(ev,ships.indexOf(ship))}
   grid.append(e);
  }
@@ -248,9 +248,10 @@ function fit(){const section=document.querySelector('section'),r=section.getBoun
 function knownEnemySunk(s){const ids=new Set((s?.own_shots||[]).filter(q=>q.hit&&wreckKeys.includes(q.wreck_id)).map(q=>q.wreck_id));return sizes.map((n,k)=>Array.from({length:n},(_,j)=>wreckRoster[k]+'-'+(j+1)).every(key=>ids.has(key)))}
 function knownOwnSunk(s){const ships=s?.own_fleet||[],hits=new Set((s?.enemy_shots||[]).filter(q=>q.hit).map(q=>q.cell));return sizes.map((_,k)=>!!ships[k]?.length&&ships[k].every(c=>hits.has(c)))}
 const sunkQueue=[];let sunkTimer=null;
-function announceSunk(next,prev){
+function announceSunk(next,prev,side=null){
  if(!prev||!['battle','won','lost'].includes(next.phase))return;
  for(const own of [false,true]){
+  if(side!==null&&own!==side)continue;
   const count=own?'own_sunk':'enemy_sunk',delta=Math.max(0,(next[count]||0)-(prev[count]||0));if(!delta)continue;
   const before=own?knownOwnSunk(prev):knownEnemySunk(prev),after=own?knownOwnSunk(next):knownEnemySunk(next),newIds=after.flatMap((sunk,i)=>sunk&&!before[i]?[i]:[]);for(let j=0;j<delta;j++)sunkQueue.push({own,k:newIds[j]??null});
  }
@@ -258,24 +259,55 @@ function announceSunk(next,prev){
 }
 function showNextSunk(){if(sunkTimer||!sunkQueue.length)return;const {own,k}=sunkQueue.shift(),e=$('sunkAlert');e.hidden=false;e.dataset.side=own?'own':'enemy';e.dataset.ship=k===null?'unknown':String(k);e.innerHTML='<span class="sunk-ship">'+(k===null?nauticalIcons.wreck:shipIcon(k,false,true))+'</span><span class="sunk-message"><small>'+(own?'YOUR FLEET':'ENEMY FLEET')+'</small><strong>'+(k===null?'Ship':names[k])+' sunk!</strong></span>';e.parentElement.classList.add('sunk-active');sunkTimer=setTimeout(()=>{e.hidden=true;e.parentElement.classList.remove('sunk-active');sunkTimer=null;showNextSunk()},2600)}
 function fleetCount(el,n,label,own,phase){
- const exact=phase==='setup'?placement:state?.own_fleet||[];
- const flags=own?(phase==='setup'?sizes.map((_,k)=>!!exact[k]):knownOwnSunk(state).map(x=>!x)):knownEnemySunk(state).map(x=>!x);
+ const shown=visibleBattleState(),exact=phase==='setup'?placement:shown?.own_fleet||[];
+ const flags=own?(phase==='setup'?sizes.map((_,k)=>!!exact[k]):knownOwnSunk(shown).map(x=>!x)):knownEnemySunk(shown).map(x=>!x);
  const signature=flags.join(',')+'|'+label+'|'+own;if(el.dataset.fleetSignature===signature)return;el.dataset.fleetSignature=signature;
  const silhouettes=flags.map((alive,k)=>'<i class="fleet-token '+(alive?(own?'intact':'unknown'):'lost')+'">'+shipIcon(k,false,true)+'</i>').join('');
  el.innerHTML='<span class="fleet-pipset" aria-hidden="true">'+silhouettes+'</span><span class="fleet-label">'+label+'</span>';
 }
-function render(){const phase=state?.phase||'setup';document.querySelector('main').className=phase==='setup'?'setup':phase==='battle'?'battle':'done';const own=phase==='setup'||manualView;
- $('own').closest('article').hidden=!own;$('enemy').closest('article').hidden=own;$('view').innerHTML=(own?nauticalIcons.compass:nauticalIcons.anchor)+'<span>'+(own?'Enemy waters':'My fleet')+'</span>';$('view').setAttribute('aria-label',own?'View enemy waters':'View my fleet');$('view').disabled=phase==='setup'||!!pending;
- updateShotClock('own',state?.enemy_shots||[]);updateShotClock('enemy',state?.own_shots||[]);draw(own?'own':'enemy',own);dock();const placed=placement.filter(Boolean).length,ownLeft=5-(state?.own_sunk||0),enemyLeft=5-(state?.enemy_sunk||0);fleetCount($('ownCount'),phase==='setup'?placed:ownLeft,phase==='setup'?placed+' / 5 ships placed':ownLeft+' ships afloat',true,phase);fleetCount($('enemyCount'),enemyLeft,enemyLeft+' ships afloat',false,phase);
+function visibleBattleState(){return turnPresentation?.stage==='player'?{...state,enemy_shots:turnPresentation.prev.enemy_shots,own_sunk:turnPresentation.prev.own_sunk}:state;}
+function render(){const phase=turnPresentation?'battle':state?.phase||'setup',shown=visibleBattleState();const main=document.querySelector('main');main.className=phase==='setup'?'setup':phase==='battle'?'battle':'done';main.dataset.turn=turnPresentation?(turnPresentation.stage==='player'?'player-result':'opponent'):(pending?'confirming':phase==='battle'?'player':'none');const own=phase==='setup'||(turnPresentation?turnPresentation.stage==='opponent':manualView);
+ $('own').closest('article').hidden=!own;$('enemy').closest('article').hidden=own;$('own').closest('article').querySelector('h2').textContent=turnPresentation?.stage==='opponent'?'Opponent’s turn: your fleet':'Your fleet';$('enemy').closest('article').querySelector('h2').textContent='Your turn: enemy waters';$('view').innerHTML=(own?nauticalIcons.compass:nauticalIcons.anchor)+'<span>'+(own?'Enemy waters':'My fleet')+'</span>';$('view').setAttribute('aria-label',own?'View enemy waters':'View my fleet');$('view').disabled=phase==='setup'||!!pending||!!turnPresentation||terminal;
+ updateShotClock('own',shown?.enemy_shots||[]);updateShotClock('enemy',shown?.own_shots||[]);draw(own?'own':'enemy',own);dock();const placed=placement.filter(Boolean).length,ownLeft=5-(shown?.own_sunk||0),enemyLeft=5-(shown?.enemy_sunk||0);fleetCount($('ownCount'),phase==='setup'?placed:ownLeft,phase==='setup'?placed+' / 5 ships placed':ownLeft+' ships afloat',true,phase);fleetCount($('enemyCount'),enemyLeft,enemyLeft+' ships afloat',false,phase);
  $('random').disabled=$('rotate').disabled=!state||phase!=='setup'||!!pending;$('start').disabled=!state||phase!=='setup'||!!pending||placement.some(x=>!x);$('sound').innerHTML=nauticalIcons.sound(sound);$('sound').setAttribute('aria-label',sound?'Mute sound':'Unmute sound');$('sound').setAttribute('aria-pressed',String(sound));$('retry').hidden=!retry;
  $('records').innerHTML=phase==='setup'?'':'<span class="battle-stat">'+nauticalIcons.round+'<b>'+(state?.own_shots?.length||0)+'</b><small>'+((state?.own_shots?.length||0)===1?'Shot':'Shots')+'</small></span><span class="ledger-divider"></span><span class="battle-stat hits">'+nauticalIcons.wreck+'<b>'+(state?.own_shots?.filter(x=>x.hit).length||0)+'</b><small>'+((state?.own_shots?.filter(x=>x.hit).length||0)===1?'Hit':'Hits')+'</small></span>';fit();checkpointSave();}
+function clearTurnTimer(){if(turnTimer!==null)clearTimeout(turnTimer);turnTimer=null;}
+function scheduleTurn(ms,fn){clearTurnTimer();turnTimer=setTimeout(()=>{turnTimer=null;fn();},ms);}
+function finishTurn(){
+ clearTurnTimer();const wasPresenting=!!turnPresentation;turnPresentation=null;manualView=false;
+ if(state.phase==='battle')tell('Your turn: choose a target');
+ else if(state.phase==='won'||state.phase==='lost'){
+  terminal=true;tell(state.phase==='won'?'Victory!':'Fleet defeated');
+  if(wasPresenting)parent.postMessage({type:'elf-arcade-fleet-presentation-complete',game:gameId,seq},'*');
+ }
+ render();
+}
+function startTurn(prev){
+ const ownShot=state.own_shots.at(-1),opponentShot=state.enemy_shots.length>prev.enemy_shots.length?state.enemy_shots.at(-1):null;
+ turnPresentation={prev,stage:'player',seq};manualView=false;
+ tone(ownShot.hit);tell(ownShot.hit?'Hit! Enemy ship':'Miss! Enemy waters');
+ render();announceSunk(state,prev,false);
+ const advance=()=>{
+  if(!turnPresentation||turnPresentation.seq!==seq)return;
+  if(!opponentShot){finishTurn();return;}
+  turnPresentation.stage='opponent';
+  const coordinate=String.fromCharCode(65+opponentShot.cell%10)+(Math.floor(opponentShot.cell/10)+1);
+  tell(opponentShot.hit?'Opponent: '+coordinate+': hit!':'Opponent: '+coordinate+': miss');
+  tone(opponentShot.hit);render();announceSunk(state,prev,true);
+  scheduleTurn((state.own_sunk||0)>(prev.own_sunk||0)?2800:1500,finishTurn);
+ };
+ scheduleTurn((state.enemy_sunk||0)>(prev.enemy_sunk||0)?2800:1050,advance);
+}
 function apply(m){if(!m||!m.state||!Number.isInteger(m.seq)||m.seq<seq)return;const prev=state,initial=!state;seq=m.seq;state=m.state;
- if(state.phase==='setup'){if(initial)placement=Array(5).fill(null);tell('Choose a ship')}
- else if(state.phase==='battle'){if(state.own_shots.length>lastShown){const shot=state.own_shots.at(-1);if(!initial)tone(shot.hit);tell(shot.hit?'Hit!':'Miss');lastShown=state.own_shots.length}else tell('Choose a target')}
- else if(state.phase==='won'||state.phase==='lost'){terminal=true;tell(state.phase==='won'?'Victory!':'Fleet defeated');$('resultTitle').textContent=state.phase==='won'?'Victory!':'Fleet defeated';$('resultStats').textContent=state.own_shots.length+' shots · '+state.own_shots.filter(x=>x.hit).length+' hits';if(!$('results').open)$('results').showModal()}
- if(m.status==='expired'||m.status==='abandoned'||m.status==='invalid'){terminal=true;tell('Game ended.')}
- render();if(!initial)announceSunk(state,prev);}
-$('view').onclick=()=>{manualView=!manualView;render()};$('random').onclick=randomFleet;$('rotate').onclick=()=>{vertical=!vertical;tell((vertical?'Vertical':'Horizontal')+' · '+names[chosen]);render()};$('start').onclick=()=>action({type:'setup',ships:placement.map(x=>x.slice())});
+ if(m.status==='expired'||m.status==='abandoned'||m.status==='invalid'){terminal=true;clearTurnTimer();turnPresentation=null;tell('Game ended.');render();return;}
+ // The authoritative server reply already includes the CPU shot. Replay
+ // presentation only for a newly confirmed player shot; never calculate AI locally.
+ if(!initial&&prev.phase==='battle'&&state.own_shots.length>prev.own_shots.length){startTurn(prev);return;}
+ if(state.phase==='setup'){if(initial)placement=Array(5).fill(null);tell('Choose a ship');}
+ else if(state.phase==='battle')tell('Your turn: choose a target');
+ else if(state.phase==='won'||state.phase==='lost'){terminal=true;tell(state.phase==='won'?'Victory!':'Fleet defeated');}
+ render();}
+$('view').onclick=()=>{if(turnPresentation||pending||terminal)return;manualView=!manualView;tell(manualView?'Your fleet: review enemy shots':'Your turn: choose a target');render()};$('random').onclick=randomFleet;$('rotate').onclick=()=>{vertical=!vertical;tell((vertical?'Vertical':'Horizontal')+' · '+names[chosen]);render()};$('start').onclick=()=>action({type:'setup',ships:placement.map(x=>x.slice())});
  $('sound').onclick=()=>{sound=!sound;render()};$('retry').onclick=retryAction;$('closeResults').onclick=()=>$('results').close();
  window.addEventListener('resize',fit);new ResizeObserver(fit).observe(document.querySelector('section'));
  let initialized=false;window.addEventListener('message',e=>{if(e.source!==window.parent)return;const m=e.data;if(m?.type==='elf-arcade-init'&&!initialized&&m.game==='fleet-battle'){const initial=m.state||m.challenge;if(!initial||!['setup','battle','won','lost'].includes(initial.phase)||!Array.isArray(initial.own_fleet)||!Array.isArray(initial.own_shots)||!Array.isArray(initial.enemy_shots))return;initialized=true;fleetScatterSeed=typeof m.fleetScatterSeed==='string'?m.fleetScatterSeed:'legacy';restoring=true;apply({state:initial,seq:m.seq||0,status:'active'});restoreCheckpoint(m.checkpoint);restoring=false;checkpointSave();}
