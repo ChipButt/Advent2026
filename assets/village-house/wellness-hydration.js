@@ -138,7 +138,8 @@
     // mass into the screen-top cross-section: the water runs toward the
     // opening and the rear meniscus retreats upward as that mass leaves.
     // A continuous perspective blend prevents any apparent volume jump.
-    const tiltBlend=clamp((Math.abs(s.angle)-58)/31.85,0,1),topIntercept=tiltBlend>0?intercept(m,0,total-s.fill*fullVolume):0;
+    const {x:gx,y:gy,z:gz}=s.gravity,across=Math.hypot(gx,gz),pitchWeight=across<.001?(gy<0?1:0):Math.abs(gz)/across;
+    const tiltBlend=clamp((Math.acos(clamp(gy,-1,1))/rad-58)/31.85,0,1)*pitchWeight,topIntercept=tiltBlend>0?intercept(m,0,total-s.fill*fullVolume):0;
     const projected=[];for(let i=0;i<N;i++){const x=i*W/(N-1);projected.push([x,topIntercept+m*(x-130)+wave[i]*.55]);}
     const topLine=trace(projected);
     pitchLiquid.setAttribute('d',topLine+' V-20H0Z');pitchSurface.setAttribute('d',topLine);
@@ -147,7 +148,7 @@
     liquid.setAttribute('d',line+' V780H0Z');waterClip.setAttribute('d',line+' V780H0Z');refraction.style.opacity=s.fill>.003?String(1-tiltBlend):'0';surface.setAttribute('d',line);surfaceShadow.setAttribute('d',line);surfaceShadow.setAttribute('transform','translate(0 2)');liquid.style.opacity=surface.style.opacity=s.fill>.003?String(1-tiltBlend):'0';surfaceShadow.style.opacity=s.fill>.003?String(.25*(1-tiltBlend)):'0';
 
     const filling=s.phase==='fill'&&!s.fillPaused,streamY=clamp(points[(N-1)/2][1],5,475);stream.setAttribute('d',`M130 -2 Q${129+Math.sin(now*.009)*2} ${streamY*.5} 130 ${streamY}`);stream.setAttribute('opacity',filling?'.88':'0');splash.setAttribute('cy',String(streamY));splash.setAttribute('rx',String(9+Math.sin(now*.014)*4));splash.setAttribute('opacity',filling?'.72':'0');ripple.setAttribute('cy',String(streamY+1));const pulse=(now%440)/440;ripple.setAttribute('rx',String(13+21*pulse));ripple.setAttribute('ry',String(2.5+2*pulse));ripple.setAttribute('opacity',filling?String(.44*(1-pulse)):'0');
-    const exitX=Math.abs(m)<.06?130:lipX;glass.dataset.fill=s.fill.toFixed(4);glass.dataset.angle=s.angle.toFixed(1);glass.dataset.roll=s.roll.toFixed(1);glass.dataset.phase=s.phase;glass.dataset.gravityX=s.gravity.x.toFixed(5);glass.dataset.gravityY=s.gravity.y.toFixed(5);glass.dataset.gravityZ=s.gravity.z.toFixed(5);glass.dataset.tilt=(Math.acos(clamp(s.gravity.y,-1,1))/rad).toFixed(1);glass.dataset.surfaceArea=String(total?volumeAt(m,b,p)/total:0);glass.dataset.slosh=String(Math.max(...wave)-Math.min(...wave));const chord=wave.map((a,i)=>a-(wave[0]+(wave[N-1]-wave[0])*i/(N-1)));glass.dataset.ripple=String(Math.max(...chord)-Math.min(...chord));glass.dataset.spill=String(spill);glass.dataset.lipX=String(exitX);glass.dataset.capacity=String(g.capacity);
+    const exitX=Math.abs(m)<.06?130:lipX;glass.dataset.fill=s.fill.toFixed(4);glass.dataset.angle=s.angle.toFixed(1);glass.dataset.roll=s.roll.toFixed(1);glass.dataset.phase=s.phase;glass.dataset.gravityX=s.gravity.x.toFixed(5);glass.dataset.gravityY=s.gravity.y.toFixed(5);glass.dataset.gravityZ=s.gravity.z.toFixed(5);glass.dataset.tilt=(Math.acos(clamp(s.gravity.y,-1,1))/rad).toFixed(1);glass.dataset.pitchBlend=tiltBlend.toFixed(3);glass.dataset.surfaceArea=String(total?volumeAt(m,b,p)/total:0);glass.dataset.slosh=String(Math.max(...wave)-Math.min(...wave));const chord=wave.map((a,i)=>a-(wave[0]+(wave[N-1]-wave[0])*i/(N-1)));glass.dataset.ripple=String(Math.max(...chord)-Math.min(...chord));glass.dataset.spill=String(spill);glass.dataset.lipX=String(exitX);glass.dataset.capacity=String(g.capacity);
   }
   function tick(now){if(active!==s)return;const dt=s.last?clamp(now-s.last,0,60):0;s.last=now;updateGravity(dt);advanceFluid(dt);
     // Do not redraw dozens of SVG path segments and re-integrate the same
