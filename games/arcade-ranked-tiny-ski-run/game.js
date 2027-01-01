@@ -147,7 +147,20 @@ let startLineWorldY=0;
 let scenery=[],obstacles=[],courseGates=[],lifts=[],boostPads=[],yetiEncounters=[];
 let monster=null,yetiSpawnCount=0,boostTimer=0,animClock=0,baseSpeed=100;
 let nextSegment=0,trackClock=0,shake=0,crashClock=0;
-const input={left:false,right:false,pointerId:null,startX:0,analog:0};
+const input={left:false,right:false,pointerId:null,startX:0,pointX:0,pointerStarted:0,dragging:false,analog:0,padAnalog:0,pointerWidth:0};
+const playfield=canvas.closest('.gameFrame')||canvas;
+function resetInput(){input.left=input.right=false;input.padAnalog=0;clearPointer();}
+function analogCurve(value,exponent=1.2){return Math.sign(value)*Math.pow(clamp(Math.abs(value),0,1),exponent);}
+function fieldAnalog(now){
+  if(input.pointerId===null)return input.padAnalog;
+  // Resting a finger anywhere on the piste never causes an immediate hard
+  // turn. A drag uses displacement from its own touch origin. A held tap
+  // gently steers toward that point after a short gesture recognition beat.
+  if(input.dragging)return input.analog;
+  if(now-input.pointerStarted<135||!player||!input.pointerWidth)return 0;
+  const offset=input.pointX/input.pointerWidth-player.x/W,dead=.025;
+  return Math.sign(offset)*Math.min(.64,Math.pow(clamp((Math.abs(offset)-dead)/.28,0,1),1.25)*.64);
+}
 const BEST_KEY='gamebox.frostpeakDownhill.enduranceBest.v2';
 let best=0;try{best=Number(localStorage.getItem(BEST_KEY)||0)||0}catch(_){}
 
@@ -541,7 +554,7 @@ function addLift(worldY,r){
 async function startGame(saved=null){
   if(!assetsReady||!challenge||hasStarted)return;
   hasStarted=true;courseSeed=challenge.seed;
-  input.left=input.right=false;input.analog=0;input.pointerId=null;
+  resetInput();
   accumulator=0;
   resetWorld();
   running=true;paused=false;
@@ -569,7 +582,7 @@ function loop(now){
  if(!running||submitted||restoring||hiddenHold){eaMusicSync();return;}
  const elapsed=Math.min(.1,Math.max(0,(now-last)/1000));last=now;accumulator+=elapsed;
  while(accumulator+1e-9>=1/60&&running&&!submitted){
-  const steer=Math.round(clamp(((input.left?-1:0)+(input.right?1:0))||input.analog,-1,1)*1000);
+  const steer=Math.round(clamp(((input.left?-1:0)+(input.right?1:0))||fieldAnalog(now),-1,1)*1000);
   recordedSteer=steer;
   if(tickCount<MAX_TICKS){const n=steer+1000;controls+=CONTROL_ALPHABET[n>>6]+CONTROL_ALPHABET[n&63];}
   tickCount++;
@@ -831,7 +844,7 @@ function checkGates(){
 function startCrash(){
   if(crashing||gameOver)return;
   crashing=true;crashClock=0;shake=4;
-  input.left=input.right=false;input.analog=0;input.pointerId=null;
+  resetInput();
   vibrate([55,30,80]);tone('crash');
   for(let i=0;i<12;i++){
     puffs.push({
@@ -1182,35 +1195,52 @@ function render(){
   ctx.restore();
 }
 
-window.elfArcadeJoystickInput=(dir,x)=>{input.pointerId=null;input.left=input.right=false;input.analog=running&&!paused&&!crashing&&!gameOver&&dir?x:0;};
-canvas.addEventListener('pointerdown',e=>{
-  if(window.elfArcadeJoystickActive?.()||!running||paused||crashing||gameOver)return;
+window.elfArcadeJoystickInput=(dir,x)=>{
+  // The dedicated joystick and a free playfield drag own separate inputs.
+  // Releasing either finger cannot accidentally clear the other control.
+  input.padAnalog=running&&!paused&&!crashing&&!gameOver&&!restoring&&dir&&Number.isFinite(x)?analogCurve(x,1.55):0;
+};
+function canSteer(){return running&&!paused&&!crashing&&!gameOver&&!restoring&&!hiddenHold;}
+playfield.addEventListener('pointerdown',e=>{
+  if(e.button!==0||input.pointerId!==null||window.elfArcadeJoystickActive?.()||!canSteer()||e.target.closest('button,a,[role=button],.overlay.show'))return;
   const r=canvas.getBoundingClientRect();
+  if(!r.width)return;
   input.pointerId=e.pointerId;
-  input.startX=e.clientX-r.left;
-  input.analog=input.startX<r.width/2?-1:1;
-  canvas.setPointerCapture?.(e.pointerId);
+  input.startX=input.pointX=e.clientX-r.left;
+  input.pointerWidth=r.width;
+  input.pointerStarted=performance.now();
+  input.dragging=false;input.analog=0;
+  // Capture even if the finger moves outside the piste; window listeners
+  // also handle Safari/embedded browsers that decline explicit capture.
+  try{playfield.setPointerCapture?.(e.pointerId)}catch(_){}
   e.preventDefault();
-});
-canvas.addEventListener('pointermove',e=>{
+},{passive:false});
+window.addEventListener('pointermove',e=>{
   if(input.pointerId!==e.pointerId)return;
-  const r=canvas.getBoundingClientRect();
-  const x=e.clientX-r.left;
-  const delta=x-input.startX;
-  input.analog=Math.abs(delta)>10?clamp(delta/(r.width*.18),-1,1):(x<r.width/2?-1:1);
-  e.preventDefault();
-});
-function clearPointer(e){
-  if(input.pointerId===null||!e||input.pointerId===e.pointerId){
-    input.pointerId=null;
-    input.analog=0;
+  if(!canSteer()){clearPointer(e);return;}
+  const r=canvas.getBoundingClientRect(),x=e.clientX-r.left,delta=x-input.startX;
+  const dead=Math.max(3,Math.min(5,r.width*.017)),range=Math.max(52,Math.min(94,r.width*.32));
+  input.pointX=x;input.pointerWidth=r.width;
+  if(!input.dragging&&Math.abs(delta)>dead)input.dragging=true;
+  if(input.dragging){
+    // Gradual near-centre response, with a full turn still accessible by
+    // normal thumb travel. No +/-1 jump when crossing back through centre.
+    input.analog=analogCurve(Math.sign(delta)*clamp((Math.abs(delta)-dead)/(range-dead),0,1));
   }
+  e.preventDefault();
+},{passive:false});
+function clearPointer(e){
+  if(e&&input.pointerId!==e.pointerId)return;
+  const id=input.pointerId;
+  input.pointerId=null;input.dragging=false;input.analog=0;
+  if(id!==null)try{if(playfield.hasPointerCapture?.(id))playfield.releasePointerCapture(id)}catch(_){}
 }
-canvas.addEventListener('pointerup',clearPointer);
-canvas.addEventListener('pointercancel',clearPointer);
-canvas.addEventListener('lostpointercapture',clearPointer);
-canvas.addEventListener('contextmenu',e=>e.preventDefault());
-canvas.addEventListener('dblclick',e=>e.preventDefault());
+window.addEventListener('pointerup',clearPointer);
+window.addEventListener('pointercancel',clearPointer);
+playfield.addEventListener('lostpointercapture',clearPointer);
+window.addEventListener('blur',resetInput);
+playfield.addEventListener('contextmenu',e=>e.preventDefault());
+playfield.addEventListener('dblclick',e=>e.preventDefault());
 
 addEventListener('keydown',e=>{
   if(e.key==='ArrowLeft'||e.key==='a'||e.key==='A'){input.left=true;e.preventDefault()}
@@ -1226,7 +1256,7 @@ function openPause(){
   paused=true;publishCheckpoint();eaMusicSync();
   if(raf)cancelAnimationFrame(raf);
   accumulator=0;
-  input.left=input.right=false;input.analog=0;input.pointerId=null;
+  resetInput();
   pauseSheet.classList.add('open');
   pauseSheet.setAttribute('aria-hidden','false');
 }
@@ -1283,8 +1313,8 @@ function tone(type){
 }
 function vibrate(pattern){if(!restoring&&navigator.vibrate)navigator.vibrate(pattern)}
 
-document.addEventListener('visibilitychange',()=>{hiddenHold=document.hidden;input.left=input.right=false;input.analog=0;input.pointerId=null;accumulator=0;last=performance.now();if(hiddenHold){if(raf)cancelAnimationFrame(raf);publishCheckpoint();}else if(running&&!paused&&!submitted&&!restoring){if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}});
-addEventListener('pagehide',()=>{publishCheckpoint();input.left=input.right=false;input.analog=0;input.pointerId=null});
+document.addEventListener('visibilitychange',()=>{hiddenHold=document.hidden;resetInput();accumulator=0;last=performance.now();if(hiddenHold){if(raf)cancelAnimationFrame(raf);publishCheckpoint();}else if(running&&!paused&&!submitted&&!restoring){if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}});
+addEventListener('pagehide',()=>{publishCheckpoint();resetInput()});
 parent.postMessage({type:'elf-arcade-ready',game:'tiny-ski-run'},'*');
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
