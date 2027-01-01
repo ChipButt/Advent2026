@@ -166,8 +166,18 @@ html.gym-sauna-active #villageHero[data-hero=gym]{background-image:linear-gradie
 @keyframes gym-run-bounce{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-1.25%)}}
 @keyframes gym-run-thigh{0%,100%{transform:scaleY(.96)}25%{transform:scaleY(.86)}55%,75%{transform:scaleY(1)}}
 @keyframes gym-run-shin{0%,100%{transform:scaleY(.94)}25%{transform:scaleY(.73)}55%,75%{transform:scaleY(1)}}
-@keyframes gym-run-foot-left{0%,100%{transform:rotate(2deg)}25%{transform:rotate(-6deg) scaleY(.93)}55%,75%{transform:none}}
-@keyframes gym-run-foot-right{0%,100%{transform:rotate(-2deg)}25%{transform:rotate(6deg) scaleY(.93)}55%,75%{transform:none}}
+@keyframes gym-run-foot-left{0%,100%{transform:rotate(1deg)}25%{transform:rotate(-2deg) scaleY(.93)}55%,75%{transform:none}}
+@keyframes gym-run-foot-right{0%,100%{transform:rotate(-1deg)}25%{transform:rotate(2deg) scaleY(.93)}55%,75%{transform:none}}
 @keyframes gym-run-shoulder{0%,100%{transform:rotate(3deg) scaleY(.94)}25%{transform:rotate(8deg) scaleY(.82)}55%,75%{transform:rotate(-2deg) scaleY(.99)}}
 @keyframes gym-run-forearm{0%,100%{transform:rotate(13deg) scaleY(.72)}25%{transform:rotate(24deg) scaleY(.62)}55%,75%{transform:rotate(8deg) scaleY(.83)}}
 @media(prefers-reduced-motion:reduce){.gym-running .gym-avatar,.gym-running .gym-avatar :is(.elf-hip-left,.elf-hip-right,.elf-knee-left,.elf-knee-right,.gym-ankle-left,.gym-ankle-right,.gym-shoulder-left,.gym-shoulder-right,.gym-elbow-left,.gym-elbow-right){animation:none!important}}
+
+/* The advancing forearm passes in front of the chest; the returning one
+   passes behind it. Use complementary visibility to avoid doubling hands. */
+.gym-run-fore-front{visibility:hidden}.gym-run-fore-back{visibility:visible}
+.gym-running .gym-run-fore-front{animation:gym-run-fore-front .46s steps(1,end) infinite}
+.gym-running .gym-run-fore-back{animation:gym-run-fore-back .46s steps(1,end) infinite}
+.gym-running .gym-run-depth-left{animation-delay:-.23s}
+@keyframes gym-run-fore-front{0%,48%{visibility:visible}49%,99%{visibility:hidden}100%{visibility:visible}}
+@keyframes gym-run-fore-back{0%,48%{visibility:hidden}49%,99%{visibility:visible}100%{visibility:hidden}}
+@media(prefers-reduced-motion:reduce){.gym-running .gym-run-fore-front,.gym-running .gym-run-fore-back{animation:none!important}}
