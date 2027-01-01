@@ -54,3 +54,48 @@
 #workshopNewspaper[data-compact-paper=true] .january-times-page .january-column .january-figure img{height:56px}
 #workshopNewspaper[data-compact-paper=true] .january-times-page .january-feature .news-copy{font-size:11.4px!important;line-height:1.18!important}
 #workshopNewspaper[data-compact-paper=true] .january-times-page .january-columns .news-copy{font-size:11.1px!important;line-height:1.18!important}
+
+/* Intentional editorial leaves: full-width photo and separate copy, no
+   narrow float or forced hyphenation. Scale print to the measured sheet. */
+#workshopNewspaper .january-times-page{--jan-scale:1;--jan-photo-extra:0px}
+#workshopNewspaper .january-times-page .newspaper-page-body{gap:calc(10px * var(--jan-scale));padding-top:5px}
+#workshopNewspaper .january-times-page .january-story{flex:none;min-width:0}
+#workshopNewspaper .january-times-page .january-story+.january-story{border-top:3px double #796c59;padding-top:calc(9px * var(--jan-scale))}
+#workshopNewspaper .january-times-page .january-feature .newspaper-section-title{font-size:calc(27px * var(--jan-scale))!important;line-height:1.04}
+#workshopNewspaper .january-times-page .newspaper-section-title{font-size:calc(20px * var(--jan-scale))!important;line-height:1.08;overflow-wrap:normal;hyphens:none}
+#workshopNewspaper .january-times-page .news-copy,
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-feature .news-copy,
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-columns .news-copy{font-size:calc(13px * var(--jan-scale))!important;line-height:1.3!important;margin:0 0 calc(6px * var(--jan-scale))!important;hyphens:none!important;overflow-wrap:normal!important;word-break:normal;text-align:left}
+#workshopNewspaper .january-times-page .january-feature-layout{display:flex;flex-direction:column;gap:4px}
+#workshopNewspaper .january-times-page .january-feature-layout>.january-figure,
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-feature-layout>.january-figure{float:none;width:100%;margin:1px 0 4px}
+#workshopNewspaper .january-times-page .january-figure{margin:2px 0 6px}
+#workshopNewspaper .january-times-page .january-figure img,
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-figure img{height:calc(83px * var(--jan-scale) + var(--jan-photo-extra));width:100%;object-fit:contain;object-position:center;background:#e5dcc8}
+#workshopNewspaper .january-times-page .january-feature-layout>.january-figure img,
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-feature-layout>.january-figure img{height:calc(100px * var(--jan-scale) + var(--jan-photo-extra));object-fit:contain}
+#workshopNewspaper .january-times-page .january-figure figcaption{font-size:calc(10px * var(--jan-scale))}
+#workshopNewspaper .january-times-page .january-sports-list li{font-size:calc(12px * var(--jan-scale));overflow-wrap:anywhere}
+#workshopNewspaper .january-times-page .january-footnote{font-size:calc(11px * var(--jan-scale))}
+/* On short physical paper, a genuine two-column composition replaces the
+   float. Text never flows across a picture's narrow trailing edge. */
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-feature-layout{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);align-items:start;gap:8px}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-feature-layout>.january-figure img{height:calc(74px * var(--jan-scale) + var(--jan-photo-extra));object-fit:cover}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-feature .newspaper-section-title{font-size:calc(24px * var(--jan-scale))!important}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-feature-copy>.news-copy:first-child::first-letter{float:none!important;font-size:inherit!important;line-height:inherit!important;font-weight:inherit!important;margin:0!important}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-story[data-section=village]{display:grid;grid-template-columns:minmax(0,46%) minmax(0,1fr);align-items:start;column-gap:8px}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-story[data-section=village]>.editorial-section,
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-story[data-section=village]>.newspaper-section-title,
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-story[data-section=village]>.january-footnote{grid-column:1/-1}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-story[data-section=village]>.january-figure{grid-row:3/span 3;margin:2px 0}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-story[data-section=village]>.news-copy{grid-column:2}
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-story[data-section=village]>.january-figure img{height:calc(88px * var(--jan-scale) + var(--jan-photo-extra));object-fit:contain;background:transparent}
+/* Print real room artwork, without screenshots of app buttons. Crop the
+   photograph to its editorial frame rather than printing blank side bars. */
+#workshopNewspaper .january-times-page .january-feature-layout>.january-figure img,
+#workshopNewspaper[data-compact-paper=true] .january-times-page .january-feature-layout>.january-figure img{object-fit:cover;object-position:center}
+#workshopNewspaper .january-times-page .january-feature-layout>.january-figure img[src*="wellness-gym"],
+#workshopNewspaper .january-times-page .january-feature-layout>.january-figure img[src*="wellness-sauna"]{object-position:center 72%}
+#workshopNewspaper .january-times-page .january-feature-layout>.january-figure img[src*="wellness-kitchen"]{object-position:center 62%}
+/* Keep physical drawing pins clear of page-two date and running masthead. */
+#workshopNewspaper .january-times-page .newspaper-running-head{padding-inline:11px}

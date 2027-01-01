@@ -1883,3 +1883,52 @@ dialog.arcade-confirm-dialog::backdrop{background:rgba(8,17,24,.66)}
 .arcade-saved-choice .arcade-saved-actions button[data-saved-choice=cancel]{order:4}
 .arcade-saved-choice .arcade-saved-actions button[data-saved-choice=resume]{background:linear-gradient(#598367,#315740);color:#fff;border-color:#2c4e37}
 .arcade-saved-choice .arcade-saved-actions button[data-saved-choice=new]{background:linear-gradient(#ae6c48,#87462e);color:white}
+
+/* Shared startup guide pages in a paused, independently paginated settings
+   panel. Keep resume/audio/exit outside the scrollable content so a compact
+   phone never leaves the player trapped in an instruction page. */
+#arcadeControlsGuide article{display:flex;flex-direction:column;min-height:0}
+#arcadeControlsGuide .arcade-shared-help{display:flex;flex-direction:column;min-height:0}
+#arcadeControlsGuide .arcade-help-guide-page{min-height:0;max-width:100%;overflow:auto;overscroll-behavior:contain;padding:2px 1px 4px;text-align:center}
+#arcadeControlsGuide .arcade-help-guide-page :is(h3,p){margin:4px 0!important;letter-spacing:0}
+#arcadeControlsGuide .arcade-help-guide-page p{font-size:clamp(12px,3.8vw,16px)!important;line-height:1.32!important;font-weight:500}
+#arcadeControlsGuide .arcade-help-guide-page h3{font-size:clamp(13px,4vw,18px)!important;line-height:1.2}
+#arcadeControlsGuide .arcade-help-guide-page img{max-width:100%;max-height:100px;object-fit:contain}
+#arcadeControlsGuide .arcade-help-guide-page .arcade-start-icon{max-width:84px;margin:auto}
+#arcadeControlsGuide .arcade-help-guide-page .arcade-start-icon img{max-height:84px}
+#arcadeControlsGuide .arcade-help-guide-page .arcade-fixed-overview{grid-template-columns:minmax(48px,25%) minmax(0,1fr)}
+#arcadeControlsGuide .arcade-help-guide-page .gnome-guide-row{display:grid;grid-template-columns:40px minmax(0,1fr);gap:8px;align-items:center;text-align:left}
+#arcadeControlsGuide .arcade-help-guide-page .gnome-guide-row img{width:40px;height:48px}
+#arcadeControlsGuide .arcade-help-guide-page .maze-guide-page{display:grid;gap:5px}
+#arcadeControlsGuide .arcade-help-guide-page .maze-guide-illustration{display:flex;justify-content:center;gap:5px}
+#arcadeControlsGuide .arcade-help-guide-page img.maze-guide-art{max-height:55px;min-width:0;max-width:22%}
+#arcadeControlsGuide .arcade-help-guide-page .word-guide-tiles{display:flex;gap:3px;justify-content:center}
+#arcadeControlsGuide .arcade-help-guide-page .word-guide-tiles span,#arcadeControlsGuide .arcade-help-guide-page .word-demo-tile{display:inline-grid;position:relative;place-items:center;background:#e8d1a1;color:#534122;border:1px solid #98764b;border-radius:3px;width:23px;height:27px;font-weight:800}
+#arcadeControlsGuide .arcade-help-guide-page .word-guide-tiles small{position:absolute;right:2px;bottom:1px;font-size:7px}
+#arcadeControlsGuide .arcade-help-guide-page .word-demo-recent{border:3px solid #3ab18d}
+#arcadeControlsGuide .arcade-help-guide-page .word-bonus-grid{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#arcadeControlsGuide .arcade-help-guide-page .word-bonus-squares{display:flex;justify-content:center;gap:3px}
+#arcadeControlsGuide .arcade-help-guide-page .word-bonus-squares i{font-style:normal;padding:3px;color:#102923;background:#b5dab9;font-size:11px}
+#arcadeControlsGuide .arcade-help-guide-page .word-bonus-squares .TL{background:#9acfe7}.arcade-help-guide-page .word-bonus-squares .DW{background:#eeb4b8}.arcade-help-guide-page .word-bonus-squares .TW{background:#dd866a}
+#arcadeControlsGuide .arcade-help-guide-page .word-play-steps{margin:5px 0;display:grid;gap:3px}
+#arcadeControlsGuide .arcade-help-guide-page .word-play-steps dd{margin:1px 0 3px;font-size:13px}
+#arcadeControlsGuide .arcade-help-guide-page .fleet-guide-step{display:grid;gap:5px}
+#arcadeControlsGuide .arcade-help-guide-page .fleet-guide-step>img{margin:auto}
+#arcadeControlsGuide .arcade-help-guide-page .fleet-guide-examples{display:flex;justify-content:center;gap:16px}
+#arcadeControlsGuide .arcade-help-guide-page .fleet-guide-examples>div{display:flex;align-items:center;gap:5px}
+#arcadeControlsGuide .arcade-help-guide-page .fleet-guide-examples img{width:36px;height:36px}
+#arcadeControlsGuide .arcade-help-guide-page .mahjong-guide-steps>div{display:grid;grid-template-columns:24px 1fr;gap:5px;align-items:start;text-align:left}
+#arcadeControlsGuide .arcade-help-guide-page .mahjong-guide-steps>div img{grid-column:2;max-height:44px}
+#arcadeControlsGuide .arcade-help-pager{display:grid;grid-template-columns:1fr 54px 1fr;align-items:center;gap:6px;margin:6px 0;color:#f0daa0;flex-shrink:0}
+#arcadeControlsGuide .arcade-help-pager button{border:1px solid #b8c9a1;background:#183e35;color:#f0d493;border-radius:4px;min-height:38px;padding:5px 3px;font-size:12px}
+#arcadeControlsGuide .arcade-controls-guide-actions{flex-shrink:0}
+#arcadeControlsGuide #arcadeHelpStatus{min-height:0;margin:6px 0 0!important;font-size:12px!important;flex-shrink:0}
+@media(hover:none),(pointer:coarse){
+ #arcadeGameDialog[data-zone="table"] #arcadeGameHelp:not([hidden]){display:inline-flex!important;align-items:center;justify-content:center;min-height:35px;padding:4px 7px;font-size:11px;white-space:nowrap}
+ #arcadeControlsGuide{padding:8px}
+ #arcadeControlsGuide article{padding:14px 12px!important;max-height:98%!important}
+ #arcadeControlsGuide h2{margin:4px 0 8px!important}
+ #arcadeControlsGuide .arcade-controls-guide-actions{gap:5px;margin-top:6px}
+ #arcadeControlsGuide .arcade-controls-guide-actions button{min-height:40px;padding:6px 8px;font-size:12px}
+ #arcadeControlsGuide .arcade-help-guide-page img{max-height:75px}
+}

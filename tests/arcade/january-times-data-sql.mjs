@@ -3,14 +3,23 @@ import fs from 'node:fs';import assert from 'node:assert/strict';import {randomU
 const rows=async(q,a=[]) => (await db.query(q,a)).rows;
 try{
  for(const f of fs.readdirSync('supabase/migrations').filter(f=>f>='20261231011030'&&f<'20261231194000').sort())await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
+ // Other gameplay fixture imports finish at the real clock; keep those
+ // unrelated historical synthetic matches before the newspaper reporting window.
+ await db.exec("update elf_arcade_private.attempts set completed_at='2026-12-31 12:00:00+00',started_at=least(started_at,'2026-12-31 11:59:00+00') where status='finished' and completed_at>='2027-01-01 00:00:00+00'");
  const before=await one('select jsonb_agg(to_jsonb(r) order by id) from elf_arcade_private.attempts r');
  const oldReceipts=await one('select jsonb_agg(to_jsonb(r) order by attempt_id,kind) from elf_arcade_private.receipts r');
  await db.exec(fs.readFileSync('supabase/migrations/20261231194000_elfington_january_times_data.sql','utf8'));
  const call=t=>one('select elf_arcade_private.january_times_at($1::timestamptz)',[t]);
  await actor(A);await db.exec("update elf_arcade_private.gate set workshop_preview=false;update elf_admin_private.elfington_currency_gate set workshop_preview=false;");
+ // january_times_at accepts a simulated issue time, while is_open() reads the
+ // real database clock. Emulate only the pre-opening gate for historical
+ // assertions so this regression also works after 1 January.
+ const realGate=await one("select pg_get_functiondef('elf_arcade_private.is_open()'::regprocedure)");
+ await db.exec("create or replace function elf_arcade_private.is_open() returns boolean language sql stable security definer set search_path='' as $$ select coalesce((select workshop_preview from elf_arcade_private.gate where singleton),false) and coalesce((select workshop_preview from elf_admin_private.elfington_currency_gate where singleton),false) $$");
  const off=await call('2026-12-31T23:59:59Z');assert.equal(off.enabled,false);assert.equal(off.issues.length,0);
  await db.exec("update elf_arcade_private.gate set workshop_preview=true;update elf_admin_private.elfington_currency_gate set workshop_preview=true;");
  const preview=await call('2026-12-31T23:59:59Z');assert.equal(preview.preview,true);assert.equal(preview.current_issue,'2027-01-01');assert.equal(preview.issues.length,1);assert.equal(preview.issues[0].arcade.completed_games,0);assert.equal(preview.issues[0].featured.game_id,'mahjong');
+ await db.exec(realGate);
  const open=await call('2027-01-01T00:00:00Z');assert.equal(open.preview,false);assert.equal(open.current_issue,'2027-01-01');assert.equal(open.next_issue,'2027-01-04');
  const pinsBefore=await one('select jsonb_agg(to_jsonb(w) order by week_start) from elf_arcade_private.weekly w');
  const all=await call('2027-01-31T23:59:59Z');assert.equal(all.issues.length,9);assert.deepEqual(all.issues.filter(x=>x.kind!=='midweek').map(x=>x.featured.game_id),['mahjong','christmas-dash','word-tiles','snowball-knockdown','star-battle']);assert.equal(all.next_issue,null);

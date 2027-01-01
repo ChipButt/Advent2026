@@ -254,6 +254,7 @@ function start(){
 let eaFocusLossAt=0;
 function pauseGame(reason='manual'){
  if(!started||game.status==='over')return;
+ clearPlayfieldDrag();
  paused=!paused;eaFocusLossAt=paused&&reason==='blur'?performance.now():0;input.left=false;input.right=false;input.jump=false;
  setOverlay(paused?'pause':'none');eaMusicSync();checkpoint.publish(true);
 }
@@ -286,13 +287,22 @@ function frame(now){
  const dt=Math.min(.035,Math.max(0,(now-last)/1000));last=now;anim+=dt;
  if(started&&!paused&&game.status==='playing'){
   accumulator+=dt;while(accumulator+1e-9>=1/60&&game.status==='playing'){accumulator-=1/60;const mask=(input.left?1:0)|(input.right?2:0)|(input.jump?4:0);if(!rankExpired&&!rankedPrefix&&tick<PROOF_MAX){if(tick%2===0)pendingMask=mask;else controlPairs.push(ALPHABET[(pendingMask<<3)|mask]);}game.step(1/60,input);input.jump=false;tick++;feedback(game.drainEvents());if(game.status==='playing'&&tick===PROOF_MAX){if(challenge.rules==='endurance-prefix-v3')prefixRank();else expireRank();}}
-  if(game.status==='over'){started=false;setOverlay('end');$('again').hidden=true;}
+  if(game.status==='over'){started=false;clearPlayfieldDrag();setOverlay('end');$('again').hidden=true;}
   refreshHud();checkpoint.publish();
  }
  if(started&&!paused){motion.advance(dt);motion.prune(game.board);}
  eaMusicSync();updateFX(dt);draw(anim);requestAnimationFrame(frame);
 }
-window.elfArcadeJoystickInput=dir=>{input.left=started&&!paused&&dir==='left';input.right=started&&!paused&&dir==='right';};
+// A touch anywhere inside the playfield is a floating horizontal joystick.
+ // Keep Jump on its own control and use the same ranked input bits as the pad.
+ let playfieldDrag=null;
+ const steerable=()=>started&&!paused&&game.status==='playing'&&!checkpoint.busy&&!checkpoint.failed;
+ function clearPlayfieldDrag(e){if(!playfieldDrag||(e&&e.pointerId!==playfieldDrag.id))return;const held=playfieldDrag;playfieldDrag=null;input.left=input.right=false;try{if(canvas.hasPointerCapture(held.id))canvas.releasePointerCapture(held.id)}catch{}}
+ function fieldSteer(e){if(e.pointerId!==playfieldDrag?.id)return;if(!steerable()){clearPlayfieldDrag(e);return;}e.preventDefault();const dx=e.clientX-playfieldDrag.x;input.left=dx<-8;input.right=dx>8;}
+ canvas.addEventListener('pointerdown',e=>{if(!steerable()||playfieldDrag||window.elfArcadeJoystickActive?.()||e.button!==0)return;e.preventDefault();playfieldDrag={id:e.pointerId,x:e.clientX};input.left=input.right=false;try{canvas.setPointerCapture(e.pointerId)}catch{}});
+ canvas.addEventListener('pointermove',fieldSteer);
+ for(const t of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(t,clearPlayfieldDrag);
+ window.elfArcadeJoystickInput=dir=>{clearPlayfieldDrag();input.left=started&&!paused&&dir==='left';input.right=started&&!paused&&dir==='right';};
 for(const btn of document.querySelectorAll('[data-hold]')){
  const key=btn.dataset.hold;
  function down(e){e.preventDefault();if(!started||paused)return;btn.classList.add('held');if(key==='jump')input.jump=true;else input[key]=true;try{btn.setPointerCapture(e.pointerId);}catch(_){}}
@@ -313,8 +323,8 @@ document.addEventListener('keyup',e=>{
  if(k==='arrowleft'||k==='a')input.left=false;
  if(k==='arrowright'||k==='d')input.right=false;
 });
-window.addEventListener('blur',()=>{input.left=false;input.right=false;if(started&&!paused)pauseGame('blur');});
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&started&&!paused)pauseGame();});
+window.addEventListener('blur',()=>{clearPlayfieldDrag();input.left=false;input.right=false;if(started&&!paused)pauseGame('blur');});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){clearPlayfieldDrag();if(started&&!paused)pauseGame();}});
 $('start').addEventListener('click',start);
 $('again').addEventListener('click',start);
 $('unrankedBack').addEventListener('click',()=>parent.postMessage({type:'elf-arcade-stack-unranked-exit'},'*'));

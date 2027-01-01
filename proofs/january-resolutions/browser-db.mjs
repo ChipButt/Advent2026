@@ -1,7 +1,7 @@
 const {PGlite}=await import(process.env.PGLITE_MODULE||'@electric-sql/pglite');import fs from 'node:fs';import {fileURLToPath} from 'node:url';const readSql=(p,...a)=>fs.readFileSync(fileURLToPath(new URL('../../'+p,import.meta.url)),...a);import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';
 const db=new PGlite();await db.waitReady;
 const files=['tests/sql/elfington-ammo-setup.sql', 'supabase/migrations/20261224090000_elfington_separate_snowballs.sql', 'supabase/migrations/20261224090500_elfington_refund_report.sql', 'supabase/migrations/20261225000500_elfington_arcade_ranked.sql', 'supabase/migrations/20261225000600_elfington_arcade_actions.sql', 'supabase/migrations/20261225000610_elfington_word_dictionary_part1.sql', 'supabase/migrations/20261225000611_elfington_word_dictionary_part2.sql', 'supabase/migrations/20261225000700_elfington_arcade_more_puzzles.sql', 'supabase/migrations/20261225000800_elfington_arcade_word_salad.sql', 'supabase/migrations/20261225000900_elfington_arcade_fourfold.sql', 'supabase/migrations/20261225001000_elfington_arcade_shift_maze.sql', 'supabase/migrations/20261225001100_elfington_arcade_festive_blocks.sql', 'supabase/migrations/20261225001200_elfington_arcade_weekly_bonus.sql', 'supabase/migrations/20261225001300_elfington_arcade_letter_sort.sql', 'supabase/migrations/20261225001400_elfington_arcade_jigsaw.sql', 'supabase/migrations/20261225001500_elfington_arcade_replay_gateway.sql', 'supabase/migrations/20261225001600_elfington_arcade_cookie_replay.sql', 'supabase/migrations/20261225001700_elfington_arcade_chimney_stack_replay.sql', 'supabase/migrations/20261225001800_elfington_arcade_sorting_replay.sql', 'supabase/migrations/20261225001900_elfington_arcade_knockdown_replay.sql', 'supabase/migrations/20261225002000_elfington_arcade_bubble_replay.sql', 'supabase/migrations/20261225002100_elfington_arcade_five_replays.sql', 'supabase/migrations/20261225002200_elfington_arcade_final_replays.sql', 'supabase/migrations/20261225002300_elfington_arcade_rotation.sql', 'supabase/migrations/20261225063240_elfington_uncapped_verified_ticket_rewards.sql'];
-for(const f of files)await db.exec(readSql(f,'utf8').replace(/^\\set.*$/gm,''));
+for(const f of files){await db.exec(readSql(f,'utf8').replace(/^\\set.*$/gm,''));if(f==='tests/sql/elfington-ammo-setup.sql'&&process.env.VILLAGE_CORE_REAL==='1')await (await import('../../tests/village/village-real-db.mjs')).installVillageCore(db);}
 await db.exec(readSql('tests/sql/elfington-arcade-uncapped-policy.sql','utf8').replace(/^\\set.*$/gm,''));
 await db.exec(readSql('supabase/migrations/20261226000300_elfington_arcade_jigsaw_year_round.sql','utf8'));
 for(const f of ['20261225234600_elfington_performance_ticket_policy_v2.sql','20261226010300_elfington_score_ticket_policy_v3.sql','20261226011500_elfington_arcade_common_score_v4.sql','20261226011510_elfington_arcade_pinned_score_resume.sql','20261226235959_elfington_arcade_ranked_pause.sql'])await db.exec(readSql('supabase/migrations/'+f,'utf8'));
@@ -48,6 +48,7 @@ const old=await start(B,'snowy-sweets'),oldRow=await row(old.attempt_id);assert.
 await db.exec(readSql('supabase/migrations/20261230003000_elfington_sweets_endurance.sql','utf8'));assert.deepEqual(await row(old.attempt_id),oldRow);
 
 for(const f of fs.readdirSync('supabase/migrations').filter(f=>f>'20261230003000_elfington_sweets_endurance.sql'&&f<'20261231011000').sort())await db.exec(readSql('supabase/migrations/'+f,'utf8'));
+if(process.env.VILLAGE_CORE_REAL!=='1'){
 const village=readSql('supabase/workshop-release/dec15-v7-awards.sql','utf8');
 const extract=(start,end)=>village.slice(village.indexOf(start),village.indexOf(end));
 await db.exec(extract('create table elf_village_private.award_activity','create function elf_village_private.award_first'));
@@ -59,6 +60,7 @@ create function elf_village_private.shop_state(a uuid) returns jsonb language sq
 create function elf_village_private.award_spend(a uuid,n integer,retail boolean) returns void language sql as $$select null::void$$;`);
 await db.exec(extract('create function elf_village_private.award_action','revoke all on function elf_village_private.award_first'));
 await db.exec(extract('CREATE OR REPLACE FUNCTION public.elf_village_gift_send','CREATE OR REPLACE FUNCTION public.elf_village_purchase'));
+}
 const priorReceipt=await one(`select elf_arcade_private.finish_receipt(r) from elf_arcade_private.attempts r where player_id=$1 and status='finished' order by completed_at limit 1`,[OLD]);
 await db.exec(readSql('supabase/migrations/20261231011000_elfington_resolutions_disabled.sql','utf8'));
 await db.exec(readSql('supabase/migrations/20261231011010_elfington_wellness_receipts_disabled.sql','utf8'));

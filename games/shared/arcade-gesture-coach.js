@@ -30,12 +30,38 @@ if(coarse){
   const send=(d,x=0,y=0)=>window.elfArcadeJoystickInput?.(d,x,y);
   window.elfArcadeJoystickActive=()=>pointer!==null;
   const change=(d,trusted=false)=>{if(direction===d)return;direction=d;window.elfArcadeActionDetent?.(d,0,0,trusted);if(timer){clearInterval(timer);timer=null}send(d);if(repeat&&d)timer=setInterval(()=>send(direction),repeat)};
-  function update(e){const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,range=r.width*.28;
-   let dx=x,dy=axis==="three"?Math.min(0,y):axis==="analog2"?y:0;
-   if(axis==="three"&&Math.abs(dx)>Math.abs(dy)){dy=0}else if(axis==="three"&&dy<0){dx=0}
-   const length=Math.hypot(dx,dy),factor=length>range?range/length:1;dx*=factor;dy*=factor;
+  function update(e){const r=pad.getBoundingClientRect(),x=e.clientX-r.left-r.width/2,y=e.clientY-r.top-r.height/2,visualRange=r.width*.28;
+   // Previously tuned Frost Peak and Village Dash retain their input mapping.
+   if(game==="tiny-ski-run"||game==="christmas-dash"){
+    const length=Math.abs(x),dx=Math.max(-visualRange,Math.min(visualRange,x)),dead=Math.max(9,r.width*.095);
+    pad.style.setProperty("--joy-x",dx+"px");pad.style.setProperty("--joy-y","0px");
+    if(axis==="analogX"){const mag=length<=dead?0:Math.min(1,(length-dead)/(visualRange-dead)),ax=length?x/length*mag:0;direction=mag?"analog":null;window.elfArcadeActionDetent?.(direction,ax,0,e.isTrusted);send(direction,ax,0);}
+    else change(length<dead?null:dx<0?"left":"right",e.isTrusted);
+    return;
+   }
+   if(axis==="analog2"){
+    // Beach Cleaners: longer radial thumb travel and a soft exponential
+    // ramp, leaving the original full-speed movement and replay input intact.
+    const length=Math.hypot(x,y),range=Math.max(42,r.width*.42),dead=Math.max(10,r.width*.10);
+    const mag=length<=dead?0:Math.pow(Math.min(1,(length-dead)/(range-dead)),1.4);
+    const ax=length?x/length*mag:0,ay=length?y/length*mag:0;
+    pad.style.setProperty("--joy-x",ax*visualRange+"px");pad.style.setProperty("--joy-y",ay*visualRange+"px");
+    direction=mag?"analog":null;window.elfArcadeActionDetent?.(direction,ax,ay,e.isTrusted);send(direction,ax,ay);return;
+   }
+   // Native digital/lane games accept deliberate direction steps rather than
+   // treating tiny centre jitter as full speed. A smaller release threshold
+   // prevents unwanted repeated steps while hovering around the engage edge.
+   const three=axis==="three",horizontal=Math.abs(x),up=three?Math.max(0,-y):0;
+   const previousMagnitude=direction==="up"?up:direction==="left"?Math.max(0,-x):direction==="right"?Math.max(0,x):0;
+   let target=three&&up>horizontal?"up":x<0?"left":"right",length=target==="up"?up:horizontal;
+   const engage=three?Math.max(16,r.width*.155):Math.max(14,r.width*.14),release=three?Math.max(10,r.width*.10):Math.max(9,r.width*.09);
+   // At a diagonal Meadow Hop retains a held direction until the other axis
+   // is decisively stronger, preventing accidental lane/forward oscillation.
+   if(three&&direction&&previousMagnitude>=release&&target!==direction&&length<previousMagnitude*1.25){target=direction;length=previousMagnitude;}
+   const threshold=target===direction?release:engage,active=length>=threshold?target:null;
+   const travel=Math.min(visualRange,length),dx=target==="left"?-travel:target==="right"?travel:0,dy=target==="up"?-travel:0;
    pad.style.setProperty("--joy-x",dx+"px");pad.style.setProperty("--joy-y",dy+"px");
-   const dead=Math.max(9,r.width*.095);if(axis==="analog2"||axis==="analogX"){const mag=length<=dead?0:Math.min(1,(length-dead)/(range-dead));const ax=length?x/length*mag:0,ay=axis==="analog2"&&length?y/length*mag:0;direction=mag?"analog":null;window.elfArcadeActionDetent?.(direction,ax,ay,e.isTrusted);send(direction,ax,ay);}else change(length<dead?null:axis==="three"&&dy<0?"up":dx<0?"left":"right",e.isTrusted);
+   change(active,e.isTrusted);
   }
   function release(e){if(e&&e.pointerId!==pointer)return;pointer=null;pad.removeAttribute("data-held");pad.style.setProperty("--joy-x","0px");pad.style.setProperty("--joy-y","0px");change(null,!!(e?.isTrusted&&e.type==="pointerup"))}
   pad.addEventListener("pointerdown",e=>{if(pointer!==null||e.button!==0)return;e.preventDefault();e.stopPropagation();pointer=e.pointerId;pad.dataset.held="true";try{pad.setPointerCapture(pointer)}catch(_){}update(e)});

@@ -600,22 +600,31 @@ function drawPerson(x,y,coat,hat,s=1,bag=0,actor=null){
 }
 // Industrial workshop pavement beneath thick dust.
 // Slab edges, weathering and steel joints are visual only, not obstacles.
-const groundPatterns={};
+const groundPatterns={},groundPatternRetry={};
+function ensureGroundPattern(name,img,scale,offsetX=0,offsetY=0){
+ if(groundPatterns[name]||!img?.complete||!img.naturalWidth)return;
+ const now=performance.now();if(now<(groundPatternRetry[name]||0))return;
+ try{
+  const pat=ctx.createPattern(img,'repeat');
+  if(!pat){groundPatternRetry[name]=now+250;return;}
+  // Safari can expose a loaded image before it is decoded for canvas; the
+  // existing solid-color tile remains until a later bounded retry succeeds.
+  try{pat.setTransform(new DOMMatrix().translate(offsetX,offsetY).scale(scale));}catch{}
+  groundPatterns[name]=pat;
+ }catch{groundPatternRetry[name]=now+250;}
+}
 function drawGround(x,y){
  const px=x*T,py=y*T;
  if(isBeach()){
   const name=y<3?'beach-water':x===0||x===W-1||y===H-1?'beach-dunes':'beach-sand';
-  const img=dustArt[name];if(!groundPatterns[name]&&img?.complete&&img.naturalWidth){const pat=ctx.createPattern(img,'repeat');pat.setTransform(new DOMMatrix().scale(.78));groundPatterns[name]=pat;}
+  ensureGroundPattern(name,dustArt[name],.78);
   if(groundPatterns[name]){ctx.fillStyle=groundPatterns[name];ctx.fillRect(px,py,T+1,T+1);}else block(px,py,T,T,y<3?'#38aeb9':'#ebc685');
   if(y===2){for(let i=0;i<T;i+=4){let yy=py+T-8+Math.sin((px+i)/28)*4;block(px+i,yy,4,5,'#c5f4e6');block(px+i,yy+5,4,4,'#f8e3ae');}}
   return;
  }
  const name=state.level%2===1?'stone-b':'stone-a';
- if(!groundPatterns[name]&&dustArt[name]?.complete&&dustArt[name].naturalWidth){
-  const pat=ctx.createPattern(dustArt[name],'repeat');const scale=1.28;
-  // The vacuum station reveals a portion of the same industrial floor as the surrounding workshop.
-  pat.setTransform(new DOMMatrix().translate(F.x*T-164,F.y*T-164).scale(scale));groundPatterns[name]=pat;
- }
+ // The vacuum station reveals a portion of the same industrial floor as the surrounding workshop.
+ ensureGroundPattern(name,dustArt[name],1.28,F.x*T-164,F.y*T-164);
  if(groundPatterns[name]){ctx.fillStyle=groundPatterns[name];ctx.fillRect(px,py,T+1,T+1);}
  else block(px,py,T,T,'#4d5f67');
  // Original impassable boundary dressed as a low steel wall.

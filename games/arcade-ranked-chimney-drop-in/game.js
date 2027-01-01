@@ -263,16 +263,16 @@ window.elfArcadeJoystickInput=dir=>{activeTouch=null;dragStart=null;game.setTarg
 canvas.addEventListener("pointerdown",e=>{if(window.elfArcadeJoystickActive?.())return;
  if(mode!=="play"||activeTouch!==null||(e.pointerType==="mouse"&&e.button!==0))return;
  const p=screenPoint(e);focusControls();activeTouch=e.pointerId;
- dragStart={pointerX:p.x,santaX:game.x,relative:e.pointerType==="mouse"};
+ dragStart={pointerX:p.x,santaX:game.x,mouse:e.pointerType==="mouse"};
  game.input.left=false;game.input.right=false;
- game.setTarget(dragStart.relative?game.x:p.x);
+ game.setTarget(game.x);
  try{canvas.setPointerCapture?.(e.pointerId);}catch(_){}e.preventDefault();
 });
 canvas.addEventListener("pointermove",e=>{
  if(mode!=="play"||activeTouch!==e.pointerId||!dragStart)return;
  const p=screenPoint(e);
- if(dragStart.relative&&e.isTrusted&&!(e.buttons&1)){endDrag(e);return;}
- game.setTarget(dragStart.relative?dragStart.santaX+(p.x-dragStart.pointerX)*.72:p.x);e.preventDefault();
+ if(dragStart.mouse&&e.isTrusted&&!(e.buttons&1)){endDrag(e);return;}
+ game.setTarget(dragStart.santaX+(p.x-dragStart.pointerX)*(dragStart.mouse?.72:1));e.preventDefault();
 });
 function endDrag(e){if(activeTouch!==e.pointerId)return;activeTouch=null;dragStart=null;game.setTarget(null);}
 for(const type of ["pointerup","pointercancel","lostpointercapture"])canvas.addEventListener(type,endDrag);

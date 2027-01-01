@@ -875,15 +875,15 @@ function movePaddleTo(x,now){
   balls.forEach(function(b){if(b.stuck){b.x=clamp(paddle.x+b.stuckOffset,10,W-10);b.y=paddle.y-b.r-3;}});
 }
 // Relative native drag, quantised before the fixed step; all score is reconstructed remotely.
-let lastPointerX=null,dragTarget=0;
-function clearDrag(e){if(e.pointerId===pointerId){pointerId=null;lastPointerX=null;}}
-window.elfArcadeJoystickInput=dir=>{pointerId=null;lastPointerX=null;pendingX=-1;mask&=~3;if(started&&!submitted&&!restoring&&!boundaryPending){if(dir==='left')mask|=1;else if(dir==='right')mask|=2;}};window.elfArcadeLaunchBall=()=>{if(started&&!submitted&&!restoring&&!boundaryPending){ensureAudio();pendingLaunch=1;publishCheckpoint();}};
-canvas.addEventListener('pointerdown',e=>{if(window.elfArcadeJoystickActive?.()||!started||submitted||restoring||boundaryPending||pointerId!==null||e.button!==0)return;e.preventDefault();ensureAudio();pointerId=e.pointerId;lastPointerX=canvasPos(e).x;dragTarget=pendingX>=0?pendingX/10:paddle.x;try{canvas.setPointerCapture(e.pointerId)}catch(_){}pendingLaunch=1;});
-canvas.addEventListener('pointermove',e=>{if(e.pointerId!==pointerId||lastPointerX===null)return;const x=canvasPos(e).x,dx=x-lastPointerX;lastPointerX=x;if(Number.isFinite(dx)){dragTarget=clamp(dragTarget+dx,0,W);pendingX=Math.round(dragTarget*10);}});
+let lastPointerX=null,dragTarget=0,fieldPress=null;
+function clearDrag(e){if(e.pointerId===pointerId){const tap=e.type==='pointerup'&&fieldPress&&!fieldPress.moved&&Math.hypot(e.clientX-fieldPress.x,e.clientY-fieldPress.y)<=8;pointerId=null;lastPointerX=null;fieldPress=null;if(tap&&started&&!submitted&&!paused&&!restoring&&!boundaryPending)pendingLaunch=1;}}
+window.elfArcadeJoystickInput=dir=>{pointerId=null;lastPointerX=null;fieldPress=null;pendingX=-1;mask&=~3;if(started&&!submitted&&!restoring&&!boundaryPending){if(dir==='left')mask|=1;else if(dir==='right')mask|=2;}};window.elfArcadeLaunchBall=()=>{if(started&&!submitted&&!restoring&&!boundaryPending){ensureAudio();pendingLaunch=1;publishCheckpoint();}};
+canvas.addEventListener('pointerdown',e=>{if(window.elfArcadeJoystickActive?.()||!started||submitted||restoring||boundaryPending||pointerId!==null||e.button!==0)return;e.preventDefault();ensureAudio();pointerId=e.pointerId;lastPointerX=canvasPos(e).x;fieldPress={x:e.clientX,y:e.clientY,moved:false};dragTarget=pendingX>=0?pendingX/10:paddle.x;try{canvas.setPointerCapture(e.pointerId)}catch(_){}});
+canvas.addEventListener('pointermove',e=>{if(e.pointerId!==pointerId||lastPointerX===null)return;if(fieldPress&&Math.hypot(e.clientX-fieldPress.x,e.clientY-fieldPress.y)>8)fieldPress.moved=true;const x=canvasPos(e).x,dx=x-lastPointerX;lastPointerX=x;if(Number.isFinite(dx)){dragTarget=clamp(dragTarget+dx,0,W);pendingX=Math.round(dragTarget*10);}});
 for(const event of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(event,clearDrag);
 document.addEventListener('keydown',e=>{if(!started||submitted||restoring||boundaryPending)return;const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a'){mask|=1;e.preventDefault()}if(k==='arrowright'||k==='d'){mask|=2;e.preventDefault()}if(e.code==='Space'){if(!e.repeat)pendingLaunch=1;e.preventDefault()}});
 document.addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='arrowleft'||k==='a')mask&=~1;if(k==='arrowright'||k==='d')mask&=~2});
-window.addEventListener('blur',()=>{mask=0;pointerId=null;lastPointerX=null;});
+window.addEventListener('blur',()=>{mask=0;pointerId=null;lastPointerX=null;fieldPress=null;});
 const start=document.getElementById('startGameButton');start.disabled=true;
 function enable(){start.disabled=!(challenge&&assetsReady&&!started)}
 window.addEventListener('message',e=>{const d=e.data,c=d?.challenge;if(e.source!==parent||d?.type!=='elf-arcade-init'||d.game!=='block-breaker'||started||!(c?.version==='block-breaker-replay-v1'&&c.max_ticks===21600||c?.version==='block-breaker-replay-v2'&&c.max_ticks===MAX_RANKED_TICKS)||c.tick_hz!==60||!Number.isSafeInteger(c.seed)||c.seed<0||c.seed>0xffffffff)return;challenge=c;savedResume=d.checkpoint||null;enable();tryRestore();});
