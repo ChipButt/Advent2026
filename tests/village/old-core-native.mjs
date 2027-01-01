@@ -94,14 +94,14 @@ async function tree(c){
  await c.vf.locator('#zoomBack').click();await home(c);await c.page.reload();await c.vf.locator('#overview').waitFor();assert.equal(await c.vf.locator('#treeDecorations [data-decoration]').count(),0);
  console.log('TREE ADD/MOVE/REMOVE authorship and reload PASS',width);
 }
-async function ownedGift(c,lose=true){
+async function ownedGift(c,lose=true,reload=false){
  await home(c);await c.vf.locator('#cottageGiftButton').click();await c.vf.locator('#cottageGifts').getByRole('button',{name:'Send a gift',exact:true}).click();
  await c.vf.getByLabel('Inventory',{exact:true}).selectOption('decorations');const style=c.vf.getByLabel('Item',{exact:true});await style.selectOption({label:'Classic Bauble'});const variant=c.vf.getByLabel('Colour / variant',{exact:true});await variant.selectOption('tree:red');
  await c.vf.getByRole('button',{name:'Choose recipient',exact:true}).click();await c.vf.getByLabel('Choose a competitor').selectOption(B);
  const btn=c.vf.getByRole('button',{name:'Send gift',exact:true});await btn.waitFor();
  const before=await inv(A,'tree:red'),balance=await wallet(A),n=await count('elf_village_private.player_gifts','sender=$1 and recipient=$2 and cost=0',[A,B]);if(lose)failNext.add('elf_village_gift_transfer');
  await btn.click();await until('first transfer committed',async()=>await count('elf_village_private.player_gifts','sender=$1 and recipient=$2 and cost=0',[A,B])===n+1);
- if(lose){const retry=c.vf.getByRole('button',{name:/^(Send gift|Retry gift)$/});await retry.waitFor();await retry.click();}
+ if(lose){if(reload){await c.page.reload();await c.vf.locator('#overview').waitFor();await c.vf.locator('#cottageGiftButton').click();await c.vf.locator('#cottageGifts').getByRole('button',{name:'Send a gift',exact:true}).click();await c.vf.getByRole('button',{name:/Retry .* gift to Fixture friend/}).click();assert.equal(await c.vf.getByLabel('Choose a competitor').isDisabled(),true);}const retry=c.vf.getByRole('button',{name:/^(Send gift|Retry gift)$/});await retry.waitFor();await retry.click();}
  await until('gift transfer UI closed',async()=>!await c.vf.locator('.gift-send-form').isVisible());
  const attempts=rpcCalls.filter(x=>x.owner===A&&x.name==='elf_village_gift_transfer').slice(lose?-2:-1);
  console.log('OWNED GIFT ATTEMPTS',attempts.map(x=>x.body.p_request));
@@ -149,8 +149,9 @@ try{
  await db.query("insert into elf_admin_private.snowball_ammo(player_id,balance) values($1,12),($2,12) on conflict(player_id) do update set balance=excluded.balance",[A,B]);
  await db.query("insert into elf_admin_private.winter_collection_reveals(player_id,initial_awards,revealed_at) values($1,'[]',now()),($2,'[]',now()) on conflict(player_id) do update set revealed_at=now()",[A,B]);
  defs=(await allFns()).rows;console.log('REAL SQL READY',width,await one('select count(*) from elf_village_private.shop_catalog'),defs.length);
+ if(process.env.VILLAGE_AUDIT_PHASE==='owned-gift-reload')await db.query("update elf_village_private.shop_inventory set quantity=1 where player_id=$1 and item='tree:red'",[A]);
  const a=await createClient(A);
- if(process.env.VILLAGE_AUDIT_PHASE==='owned-gift'){await ownedGift(a);await a.ctx.close();console.log('PASS PHASE OWNED GIFT',width);process.exitCode=0;}
+ if(['owned-gift','owned-gift-reload'].includes(process.env.VILLAGE_AUDIT_PHASE)){await ownedGift(a,true,process.env.VILLAGE_AUDIT_PHASE==='owned-gift-reload');await a.ctx.close();console.log('PASS PHASE OWNED GIFT',width);process.exitCode=0;}
  else{
  await shopPage(a);await bauble(a).click();const price=await one("select price from elf_village_private.shop_catalog where item='tree:red'");const initial=await inv(A,'tree:red'),balance=await wallet(A);
  await a.vf.getByRole('button',{name:/Add(?: [0-9]+)? to basket/i}).click();await a.vf.getByRole('button',{name:/Basket \(1\)/i}).click();const check=a.vf.getByRole('button',{name:/Checkout ·/i});failNext.add('elf_village_checkout');await check.click();
