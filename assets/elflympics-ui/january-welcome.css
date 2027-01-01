@@ -1,106 +1,84 @@
-/* The existing notification shell, dressed for the mayor's January message. */
-#competitorMessageDialog.january-organiser{width:min(92vw,410px);max-height:calc(100dvh - 16px);border:0;background:transparent;overflow:visible}
-#competitorMessageDialog.january-organiser>.modal{padding:16px 19px 14px!important;max-height:calc(100dvh - 16px)!important;overflow:auto;overscroll-behavior:contain;text-align:center;color:#284b3c!important;background:linear-gradient(145deg,#fffcf0,#f4e8ca)!important;border:1.5px solid #bd9b53;border-radius:17px;box-shadow:0 8px 24px #163c365e}
-#competitorMessageDialog.january-organiser .auth-modal-scroll{display:flex;flex-direction:column;min-width:0;padding:0;overflow:visible}
-#competitorMessageDialog.january-organiser .modal-crest{display:block;width:min(100%,190px);height:42px;max-height:42px;object-fit:contain;margin:0 auto 5px}
-#competitorMessageDialog.january-organiser .kicker{font:750 10px/1.25 system-ui,sans-serif!important;letter-spacing:.1em;color:#80652e!important}
+/* The existing notification shell, dressed for the mayor's January message.
+   All pages have the same safe-viewport frame and permanent controls. */
+#competitorMessageDialog.january-organiser{
+  width:min(92vw,410px);height:min(710px,calc(100vh - 20px));max-height:calc(100vh - 20px);
+  height:min(710px,calc(var(--elf-app-safe-height,100dvh) - 20px));max-height:calc(var(--elf-app-safe-height,100dvh) - 20px);
+  border:0;background:transparent;overflow:visible;
+}
+#competitorMessageDialog.january-organiser>.modal{
+  box-sizing:border-box;height:100%!important;max-height:none!important;min-height:0;overflow:hidden;
+  padding:16px 19px 14px!important;overscroll-behavior:contain;text-align:center;color:#284b3c!important;
+  background:linear-gradient(145deg,#fffcf0,#f4e8ca)!important;border:1.5px solid #bd9b53;border-radius:17px;box-shadow:0 8px 24px #163c365e;
+}
+#competitorMessageDialog.january-organiser .auth-modal-scroll{
+  box-sizing:border-box;display:flex;flex-direction:column;height:100%;min-width:0;min-height:0;padding:0;overflow:hidden;
+}
+#competitorMessageDialog.january-organiser .modal-crest{flex:none;display:block;width:min(100%,190px);height:42px;max-height:42px;object-fit:contain;margin:0 auto 5px}
+#competitorMessageDialog.january-organiser .kicker{flex:none;font:750 10px/1.25 system-ui,sans-serif!important;letter-spacing:.1em;color:#80652e!important}
 #competitorMessageDialog.january-organiser :is(#competitorMessageTitle,#competitorMessageBody)[hidden]{display:none!important}
-#competitorMessageDialog.january-organiser .january-message{display:grid;justify-items:center;gap:7px;margin:7px 0 4px}
-#competitorMessageDialog.january-organiser .january-message h2{font:750 27px/1.1 Georgia,serif!important;color:#234c3c!important;letter-spacing:0!important;margin:0!important;text-align:center}
-#competitorMessageDialog.january-organiser .january-art{display:block;max-width:100%;width:auto;height:150px;object-fit:contain;border-radius:9px}
-#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-art{height:166px;background:radial-gradient(ellipse at 50% 44%,#dfe9c9,#b7cbb1);border:1px solid #b59a5f;padding:3px 5px}
-#competitorMessageDialog.january-organiser .january-message[data-kind=resolutions] .january-art{height:105px}
-#competitorMessageDialog.january-organiser .january-message :is(.january-copy,.january-detail){font:550 15px/1.34 system-ui,sans-serif!important;color:#284b3c!important;text-align:center;margin:0!important;max-width:310px}
-#competitorMessageDialog.january-organiser .january-message .january-detail{font-size:14px!important;line-height:1.32!important;color:#355f49!important;border-top:1px solid #c7b27e;padding-top:6px}
-#competitorMessageDialog.january-organiser .january-message .january-detail[hidden]{display:none!important}
-#competitorMessageDialog.january-organiser .january-signature{font:italic 700 13px/1.2 Georgia,serif!important;color:#8a6b35!important;margin:2px 0 0!important}
-#competitorMessageDialog.january-organiser .january-progress{font:750 10px/1.1 system-ui,sans-serif!important;color:#53715e!important;letter-spacing:.08em;margin:1px 0!important}
-#competitorMessageDialog.january-organiser #competitorMessageStatus:empty{display:none}
-#competitorMessageDialog.january-organiser #competitorMessageButtons{display:flex;gap:8px;align-items:stretch}
-#competitorMessageDialog.january-organiser #competitorMessageButtons>button{flex:1 1 0;min-width:0;width:auto!important;min-height:44px;margin:0!important;font:700 14px/1.15 system-ui,sans-serif!important}
-#competitorMessageDialog.january-organiser #competitorFinaleBack{flex:.52 1 0}
-#competitorMessageDialog.january-organiser #competitorFinaleBack[hidden],#competitorMessageDialog.january-organiser .january-skip[hidden]{display:none!important}
-#competitorMessageDialog.january-organiser .january-skip{align-self:center;min-height:32px;padding:4px 7px;margin:2px 0 0!important;font:600 12px/1.1 system-ui,sans-serif!important;color:#48634f!important;text-decoration:underline}
-@media(max-width:350px),(max-height:650px){
- #competitorMessageDialog.january-organiser>.modal{padding:12px 14px 10px!important}
- #competitorMessageDialog.january-organiser .modal-crest{height:34px;max-height:34px;width:155px;margin-bottom:3px}
- #competitorMessageDialog.january-organiser .january-message{gap:6px;margin:5px 0 4px}
- #competitorMessageDialog.january-organiser .january-message h2{font-size:23px!important}
- #competitorMessageDialog.january-organiser .january-art{height:120px}
- #competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-art{height:135px}
- #competitorMessageDialog.january-organiser .january-message[data-kind=resolutions] .january-art{height:85px}
- #competitorMessageDialog.january-organiser .january-message :is(.january-copy,.january-detail){font-size:13px!important;line-height:1.3!important}
- #competitorMessageDialog.january-organiser .january-signature{font-size:12px!important}
-}
 
-/* Heading receives programmatic focus for assistive technology, not a control. */
+/* Keep the image's intrinsic size out of normal flow altogether. Safari has
+   rendered an image at its auto-aspect height even in a minmax(0,1fr) track.
+   A definite, clipped, non-replaced slot prevents it painting over copy or
+   controls; object-fit alone isn't a constraint on the replaced box. */
+#competitorMessageDialog.january-organiser .january-message{
+  box-sizing:border-box;flex:1 1 0;min-height:0;min-width:0;width:100%;
+  display:grid;grid-template-rows:auto auto minmax(48px,1fr) auto;gap:8px;
+  align-items:center;justify-items:center;margin:7px 0 5px;
+  overflow:auto;overscroll-behavior:contain;
+}
+#competitorMessageDialog.january-organiser .january-message h2{font:750 27px/1.1 Georgia,serif!important;color:#234c3c!important;letter-spacing:0!important;margin:0!important;text-align:center;overflow-wrap:anywhere}
 #competitorMessageDialog.january-organiser #januaryWelcomeHeading:focus{outline:none}
-
-/* The narrator remains visible on every page; her portrait is transparent,
-   without a frame or background, as in the normal character guidance. */
-#competitorMessageDialog.january-organiser .january-illustrations{display:flex;align-items:center;justify-content:center;gap:9px;width:100%;height:144px;min-width:0}
-#competitorMessageDialog.january-organiser .january-speaker{display:block;max-width:48%;height:144px;object-fit:contain}
-#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-speaker{max-width:75%;height:166px}
-#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-illustrations{height:166px}
-#competitorMessageDialog.january-organiser .january-illustrations .january-art{display:block;max-width:50%;height:138px;object-fit:contain}
-#competitorMessageDialog.january-organiser .january-illustrations .january-art[hidden]{display:none!important}
-#competitorMessageDialog.january-organiser .january-illustrations .january-art:not([hidden]){background:transparent;border:0;padding:0}
-#competitorMessageDialog.january-organiser .january-message[data-kind=resolutions] .january-art{height:112px}
-@media(max-width:350px),(max-height:650px){
- #competitorMessageDialog.january-organiser .january-illustrations,#competitorMessageDialog.january-organiser .january-speaker{height:116px}
- #competitorMessageDialog.january-organiser .january-message[data-kind=mayor] :is(.january-illustrations,.january-speaker){height:135px}
- #competitorMessageDialog.january-organiser .january-illustrations .january-art{height:112px}
- #competitorMessageDialog.january-organiser .january-message[data-kind=resolutions] .january-art{height:94px}
-}
-
-/* A stable tour frame on every page: same dimensions, fixed controls and
-   narrator/story zones. Real application artwork gets the remaining space. */
-#competitorMessageDialog.january-organiser{width:min(92vw,410px);height:min(710px,calc(100dvh - 20px));max-height:calc(100dvh - 20px)}
-#competitorMessageDialog.january-organiser>.modal{box-sizing:border-box;height:100%!important;max-height:none!important;min-height:0;overflow:hidden}
-#competitorMessageDialog.january-organiser .auth-modal-scroll{height:100%;min-height:0;box-sizing:border-box;display:flex;flex-direction:column;overflow:hidden}
-#competitorMessageDialog.january-organiser .modal-crest{flex:none}
-#competitorMessageDialog.january-organiser .kicker{flex:none}
-#competitorMessageDialog.january-organiser .january-message{flex:1;min-height:0;width:100%;box-sizing:border-box;display:grid;grid-template-rows:auto auto minmax(0,1fr) auto;gap:8px;align-items:center;justify-items:center;margin:7px 0 5px}
-#competitorMessageDialog.january-organiser .january-narration{display:grid;grid-template-columns:70px minmax(0,1fr);gap:9px;width:100%;align-items:center}
+#competitorMessageDialog.january-organiser .january-narration{display:grid;grid-template-columns:70px minmax(0,1fr);gap:9px;width:100%;min-width:0;align-items:center}
 #competitorMessageDialog.january-organiser .january-narration .january-speaker{width:70px;height:88px;max-width:100%;object-fit:contain;display:block}
 #competitorMessageDialog.january-organiser .january-copy-group{min-width:0}
-#competitorMessageDialog.january-organiser .january-copy-group :is(.january-copy,.january-detail){text-align:left;font-size:15px!important;line-height:1.28!important}
-#competitorMessageDialog.january-organiser .january-copy-group .january-detail{margin-top:5px!important;padding-top:5px;font-size:13px!important}
-#competitorMessageDialog.january-organiser .january-message>.january-art{width:100%;max-width:100%;height:100%;min-height:0;max-height:100%;object-fit:contain;border-radius:5px;background:transparent;border:0;padding:0}
-#competitorMessageDialog.january-organiser .january-message>.january-art[hidden]{display:none!important}
-#competitorMessageDialog.january-organiser .january-message[data-kind=exterior]>.january-art{width:100%;max-width:95%;max-height:100%;height:100%;object-fit:contain}
-#competitorMessageDialog.january-organiser .january-message[data-kind=resolutions]>.january-art{height:min(100%,230px)}
-#competitorMessageDialog.january-organiser .january-message[data-kind=mayor]{grid-template-rows:auto minmax(0,1fr) auto}
-#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-narration{height:100%;display:flex;flex-direction:column;justify-content:center;gap:10px}
-#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-speaker{width:auto;max-width:100%;height:min(58%,240px);flex:none;object-fit:contain}
-#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-copy-group .january-copy{text-align:center;font-size:17px!important}
-#competitorMessageDialog.january-organiser #competitorMessageButtons,#competitorMessageDialog.january-organiser .january-skip{flex:none}
+#competitorMessageDialog.january-organiser .january-copy-group :is(.january-copy,.january-detail){font:550 15px/1.28 system-ui,sans-serif!important;color:#284b3c!important;text-align:left;margin:0!important;overflow-wrap:anywhere}
+#competitorMessageDialog.january-organiser .january-copy-group .january-detail{margin-top:5px!important;padding-top:5px;font-size:13px!important;line-height:1.32!important;color:#355f49!important;border-top:1px solid #c7b27e}
+#competitorMessageDialog.january-organiser .january-copy-group .january-detail[hidden]{display:none!important}
+#competitorMessageDialog.january-organiser .january-art-slot{
+  box-sizing:border-box;position:relative;align-self:stretch;justify-self:stretch;min-width:0;min-height:0;width:100%;overflow:hidden;border-radius:5px;
+}
+#competitorMessageDialog.january-organiser .january-art-slot>.january-art{
+  box-sizing:border-box;position:absolute!important;inset:0!important;display:block!important;
+  width:100%!important;height:100%!important;max-width:100%!important;max-height:100%!important;min-width:0!important;min-height:0!important;
+  margin:0!important;padding:0!important;border:0!important;object-fit:contain!important;object-position:center!important;
+}
+#competitorMessageDialog.january-organiser :is(.january-art-slot,.january-art)[hidden]{display:none!important}
+#competitorMessageDialog.january-organiser .january-message[data-kind=resolutions]>.january-art-slot{max-height:230px;align-self:center;height:100%}
+
+/* The opening greeting reserves enough space for all three paragraphs, and
+   the portrait shrinks before the text. No media row is present on these pages. */
+#competitorMessageDialog.january-organiser .january-message[data-kind=mayor]{grid-template-rows:auto minmax(min-content,1fr) auto}
+#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-narration{align-self:stretch;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:8px}
+#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-speaker{flex:1 1 0;width:100%;height:0;min-height:48px;max-height:175px;max-width:100%;object-fit:contain}
+#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-copy-group{flex:none}
+#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-copy{white-space:pre-line;text-align:center;font-size:16px!important;line-height:1.3!important}
+#competitorMessageDialog.january-organiser .january-progress{font:750 10px/1.1 system-ui,sans-serif!important;color:#53715e!important;letter-spacing:.08em;margin:1px 0!important}
+#competitorMessageDialog.january-organiser #competitorMessageStatus:empty{display:none}
+#competitorMessageDialog.january-organiser #competitorMessageButtons{flex:none;display:flex;gap:8px;align-items:stretch}
+#competitorMessageDialog.january-organiser #competitorMessageButtons>button{flex:1 1 0;min-width:0;width:auto!important;min-height:44px;margin:0!important;font:700 14px/1.15 system-ui,sans-serif!important}
+#competitorMessageDialog.january-organiser #competitorFinaleBack{flex:.52 1 0}
+#competitorMessageDialog.january-organiser #competitorFinaleBack[hidden]{display:none!important}
+#competitorMessageDialog.january-organiser .january-skip{flex:none;align-self:center;min-height:32px;padding:4px 7px;margin:2px 0 0!important;font:600 12px/1.1 system-ui,sans-serif!important;color:#48634f!important;text-decoration:underline}
 #competitorMessageDialog.january-organiser .january-skip[hidden]{display:block!important;visibility:hidden;pointer-events:none}
 @media(max-width:350px),(max-height:650px){
- #competitorMessageDialog.january-organiser{height:calc(100dvh - 16px)}
- #competitorMessageDialog.january-organiser .january-message{gap:5px;margin:4px 0}
- #competitorMessageDialog.january-organiser .january-message h2{font-size:22px!important}
- #competitorMessageDialog.january-organiser .january-narration{grid-template-columns:56px minmax(0,1fr);gap:7px}
- #competitorMessageDialog.january-organiser .january-narration .january-speaker{width:56px;height:70px}
- #competitorMessageDialog.january-organiser .january-copy-group :is(.january-copy,.january-detail){font-size:12.5px!important;line-height:1.24!important}
- #competitorMessageDialog.january-organiser .january-copy-group .january-detail{font-size:11.5px!important}
- #competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-copy-group .january-copy{font-size:15px!important}
+  #competitorMessageDialog.january-organiser>.modal{padding:12px 14px 10px!important}
+  #competitorMessageDialog.january-organiser .modal-crest{height:34px;max-height:34px;width:155px;margin-bottom:3px}
+  #competitorMessageDialog.january-organiser .january-message{gap:5px;margin:4px 0}
+  #competitorMessageDialog.january-organiser .january-message h2{font-size:22px!important}
+  #competitorMessageDialog.january-organiser .january-narration{grid-template-columns:56px minmax(0,1fr);gap:7px}
+  #competitorMessageDialog.january-organiser .january-narration .january-speaker{width:56px;height:70px}
+  #competitorMessageDialog.january-organiser .january-copy-group :is(.january-copy,.january-detail){font-size:13px!important;line-height:1.25!important}
+  #competitorMessageDialog.january-organiser .january-copy-group .january-detail{font-size:12px!important}
+  #competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-speaker{max-height:100px}
+  #competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-copy{font-size:13px!important;line-height:1.25!important}
 }
-
-/* The Mayor's longer personal greeting needs room for a real introduction,
-   while the tour frame and control locations remain unchanged. */
-#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-narration{min-height:0;gap:8px}
-#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-speaker{flex:0 1 auto;min-height:60px;height:min(48%,210px);max-height:210px}
-#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-copy-group{flex:none}
-@media(max-width:350px),(max-height:650px){
- #competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-speaker{height:min(40%,130px);max-height:130px}
- #competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-copy-group .january-copy{font-size:13px!important;line-height:1.3!important}
-}
-
-/* Three distinct spoken beats on the opening page; preserve the fixed frame. */
-#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-copy{white-space:pre-line}
-#competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-speaker{height:min(36%,175px)}
-@media(max-width:350px),(max-height:650px){
- #competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-speaker{height:min(28%,100px)}
- #competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-copy-group .january-copy{font-size:12.5px!important;line-height:1.25!important}
+@media(max-height:510px){
+  #competitorMessageDialog.january-organiser>.modal{padding:9px 12px 7px!important}
+  #competitorMessageDialog.january-organiser .modal-crest{height:27px;max-height:27px;margin-bottom:1px}
+  #competitorMessageDialog.january-organiser .january-message{gap:4px}
+  #competitorMessageDialog.january-organiser .january-message h2{font-size:20px!important}
+  #competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-speaker{max-height:48px}
+  #competitorMessageDialog.january-organiser .january-message[data-kind=mayor] .january-narration{gap:5px}
+  #competitorMessageDialog.january-organiser .january-skip{min-height:26px}
 }
