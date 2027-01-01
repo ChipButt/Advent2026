@@ -40,7 +40,7 @@ try{for(const [w,h] of [[390,844],[320,568]]){
   await enemy.locator('[data-cell="55"]').evaluate(b=>b.click());assert.equal(await count(),before+1);
   await f.locator('main[data-turn=opponent]').waitFor();assert.equal(await own.isVisible(),true);assert.equal(await enemy.isVisible(),false);
   assert.match(await status.innerText(),oppHit?/Opponent: .*hit!/:/Opponent: .*miss/);
-  assert.equal(await own.locator('[data-cell="'+oppCell+'"]').evaluate(e=>e.classList.contains(oppHit?'hit':'miss')),true);
+  assert.equal(await own.locator('[data-cell="'+oppCell+'"]').evaluate((e,hit)=>e.classList.contains(hit?'hit':'miss'),oppHit),true);
   assert.equal(await own.locator('.cell:not(:disabled)').count(),0);
   if(sink){assert.equal(await f.locator('#sunkAlert').getAttribute('data-side'),'own');assert.match(await f.locator('#sunkAlert').innerText(),/Rowboat sunk!/);}
   await p.screenshot({path:'/tmp/fleet-opponent-'+w+'-'+cell+'.png'});
