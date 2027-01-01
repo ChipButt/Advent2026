@@ -3,6 +3,9 @@ import fs from 'node:fs';import assert from 'node:assert/strict';import {randomU
 const rows=async(q,a=[]) => (await db.query(q,a)).rows;
 try{
  for(const f of fs.readdirSync('supabase/migrations').filter(f=>f>='20261231011030'&&f<'20261231194000').sort())await db.exec(fs.readFileSync('supabase/migrations/'+f,'utf8'));
+ // Other gameplay fixture imports finish at the real clock; keep those
+ // unrelated historical synthetic matches before the newspaper reporting window.
+ await db.exec("update elf_arcade_private.attempts set completed_at='2026-12-31 12:00:00+00',started_at=least(started_at,'2026-12-31 11:59:00+00') where status='finished' and completed_at>='2027-01-01 00:00:00+00'");
  const before=await one('select jsonb_agg(to_jsonb(r) order by id) from elf_arcade_private.attempts r');
  const oldReceipts=await one('select jsonb_agg(to_jsonb(r) order by attempt_id,kind) from elf_arcade_private.receipts r');
  await db.exec(fs.readFileSync('supabase/migrations/20261231194000_elfington_january_times_data.sql','utf8'));
