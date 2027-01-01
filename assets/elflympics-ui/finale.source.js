@@ -217,7 +217,7 @@ const entryHost=document.querySelector("#standingsView .workshop-standing-menu")
 const workshopButton=(id)=>{if(!isolated)return null;const b=document.createElement("button");b.id=id;b.type="button";b.className="secondary full";b.hidden=true;entry.after(b);return b};
 const replayEntry=workshopButton("elfFinaleReplay"),freshEntry=workshopButton("elfFinaleFresh");
 let requestedReplay=false,closingCeremony=false,hallReplayRequested=false;
-const hallMenuActive=()=>state.view==="standings"&&!!document.querySelector("#standingsView.elfington-hall-active:not([hidden])");
+const hallMenuActive=()=>!!document.querySelector("#standingsView.elfington-hall-active");
 let owner=null,payload=null,slides=[],index=0,loading=false,lastTry=0,previewOpened=false,autoPausedOwner=null,previouslyFocused=null,resumePoint=null,lastCheckpoint=-Infinity;
 const exclusive=on=>document.documentElement.classList.toggle("elf-finale-exclusive",!!on);
 const progressKey=id=>seenKey(id)+":progress-v2";
@@ -238,7 +238,7 @@ const seen=id=>{try{return localStorage.getItem(seenKey(id))==="complete"}catch{
 const safeToOpen=id=>winterCurrent(id)&&introCompleteFor(state.session.user)&&!document.hidden&&!state.race&&!document.querySelector("dialog[open]")&&!awardPlaying&&!eventRewardVisual&&!dailyGiftVisual&&!officialStartBusy&&!pendingOfficialSaves&&!familyAuthPending&&!familyBusyFlag&&eventRewardMain();
 // The historical Hall playback is read-only and has no personal awards or
 // competition eligibility. Stale event-queue flags must not strand its button.
-const safeHallReplay=id=>winterCurrent(id)&&hallMenuActive()&&!document.hidden&&!state.race&&!document.querySelector("dialog[open]");
+const safeHallReplay=id=>winterCurrent(id)&&hallMenuActive()&&state.view==="standings"&&!document.hidden&&!state.race&&!document.querySelector("dialog[open]");
 const mark=()=>{if(owner&&current()===owner&&(isolated||finalReady())){try{localStorage.setItem(seenKey(owner),"complete")}catch{}}};
 const title=(eyebrow,heading,body="")=>'<span class="finale-eyebrow">'+clean(eyebrow)+'</span><h1>'+clean(heading)+'</h1>'+(body?'<p>'+clean(body)+'</p>':'');
 const names=rows=>'<div class="finale-names">'+rows.map(r=>'<span>'+clean(r.display_name)+'</span>').join("")+'</div>';
