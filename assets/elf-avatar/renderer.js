@@ -158,7 +158,7 @@ function withHitSnow(art,part){
 
 const mirror=(art)=>`<g transform="translate(320 0) scale(-1 1)">${art}</g>`;
 const motionLayer=(cls,x,y,art)=>`<g class="${cls}" style="--pivot:${x}px ${y}px">${art}</g>`;
-let legs='',shoes='',arms='',hands='',skirt='';
+let legs='',shoes='',arms='',hands='',skirt='',runFrontArms='';
 for(let side of [-1,1]){
 const legStart=legs.length,shoeStart=shoes.length;
 const x=160+side*gap, k=x+side*2, a=x+side*3;
@@ -193,7 +193,7 @@ if(shorts||dress||separateSkirt){
 
 
 const bootType=s.boots, aw=ankleW;
-const local=(art)=>'<g transform="translate('+a+' '+ankle+') scale('+side+' 1)">'+art+'</g>';
+const local=(art)=>'<g transform="translate('+a+' '+ankle+') scale('+side+' 1)">'+(gymArmRig==='run'?'<g class="gym-forward-shoe" transform="translate(-5 0) scale(.78 1)">'+art+'</g>':art)+'</g>';
 const bootColors=[ht,'#527f96','#352e3e',ht,'#765034','#a56840'];
 const bc=C('shoeColor');
 defs+=grad('shoe'+side,bc,58,-42);
@@ -266,9 +266,20 @@ if(gymArmRig&&preview){
  // segment outlines, leaving the original silhouette and cuff art intact.
  const jointFill=robeOn?robeFill:champRank?champSleeve:[8,9].includes(top)?skin:coat;
  const jointRadius=upper+2,jointD=`M${elbowX-jointRadius} ${elbow}a${jointRadius} ${jointRadius} 0 1 0 ${2*jointRadius} 0a${jointRadius} ${jointRadius} 0 1 0 ${-2*jointRadius} 0Z`;
- const jointArt=gymArmRig==='lift'?clip('gym-elbow-join',jointD,p(armD,jointFill)):'';
+ const jointArt=(gymArmRig==='lift'||gymArmRig==='run')?clip('gym-elbow-join',jointD,p(armD,jointFill)):'';
  const articulated=side=>motionLayer('elf-arm-motion gym-shoulder-'+side,shoulderX,shoulderY+5,motionLayer('elf-arm-motion gym-elbow-'+side,elbowX,elbow,lowerArm+`<g class="gym-native-hand" data-side="${side}">${handR}</g>`)+upperArm+(jointArt?motionLayer('elf-arm-motion gym-elbow-'+side,elbowX,elbow,clip('gym-elbow-lower-join-'+side,lowerD,jointArt))+clip('gym-elbow-upper-join-'+side,upperD,jointArt):''));
- arms=articulated('right')+mirror(articulated('left'));hands='';
+ if(gymArmRig==='run'){
+  // The upper arm attaches behind the torso. Only the advancing forearm is
+  // painted in front of it; the receding forearm remains behind. Both copies
+  // share the exact native pivots, sleeve and hand art, with one visible at a time.
+  const lower=(side,depth)=>motionLayer('elf-arm-motion gym-elbow-'+side,elbowX,elbow,lowerArm+`<g class="gym-native-hand" data-side="${side}">${handR}</g>`+(jointArt?clip('gym-elbow-lower-join-'+side+'-'+depth,lowerD,jointArt):''));
+  const shoulderLayer=(side,art)=>motionLayer('elf-arm-motion gym-shoulder-'+side,shoulderX,shoulderY+5,art);
+  const fore=(side,depth)=>`<g class="gym-run-fore-${depth} gym-run-depth-${side}">${shoulderLayer(side,lower(side,depth))}</g>`;
+  const upperPart=side=>shoulderLayer(side,upperArm+(jointArt?clip('gym-elbow-upper-join-'+side,upperD,jointArt):''));
+  const rear=side=>fore(side,'back')+upperPart(side);
+  arms=rear('right')+mirror(rear('left'));runFrontArms=fore('right','front')+mirror(fore('left','front'));
+ }else arms=articulated('right')+mirror(articulated('left'));
+ hands='';
 }
 const nx=neck+1, ny=chin+5, neckBase=chin+17;
 let torsoD=`M${160-nx} ${ny} Q${160-shoulder*.68} ${shoulderY-7} ${160-shoulder} ${shoulderY+1} Q${160-chest} ${shoulderY+27} ${160-chest} ${shoulderY+34} Q${160-belly} ${waist-14} ${160-belly} ${waist} Q${160-hip-5} ${hem-2} ${160-hip} ${hem} Q160 ${hem+9} ${160+hip} ${hem} Q${160+hip+5} ${hem-2} ${160+belly} ${waist} Q${160+belly} ${waist-14} ${160+chest} ${shoulderY+34} Q${160+chest} ${shoulderY+27} ${160+shoulder} ${shoulderY+1} Q${160+shoulder*.68} ${shoulderY-7} ${160+nx} ${ny} Q160 ${neckBase} ${160-nx} ${ny}Z`;
@@ -381,7 +392,7 @@ if(champRank){
  robeProductBack=p(`M${clx} ${cy} Q160 ${ny+7} ${320-clx} ${cy} L${160+shoulder} ${shoulderY+1} L${160+belly} ${eh} Q160 ${eh+4} ${160-belly} ${eh} L${160-shoulder} ${shoulderY+1}Z`,champFill,champShade,1.1);
 }
 if(ceremonyRank)arms='<g class="elf-ceremony-arrival">'+arms+'</g>';
-const body=withHitSnow(underlyingTorso,'body')+((pjLeg||s.boots===8)&&!preview?withHitSnow(shoes,'body')+withHitSnow(legs,'body'):(preview?legs:withHitSnow(legs,'body'))+(preview?shoes:withHitSnow(shoes,'body')))+arms+withHitSnow(neckline+p(torsoD,coat,cl,pjTop?1.05:2)+clip('torso',torsoD,deco)+front+skirt+robeBody,'body');
+const body=withHitSnow(underlyingTorso,'body')+((pjLeg||s.boots===8)&&!preview?withHitSnow(shoes,'body')+withHitSnow(legs,'body'):(preview?legs:withHitSnow(legs,'body'))+(preview?shoes:withHitSnow(shoes,'body')))+arms+withHitSnow(neckline+p(torsoD,coat,cl,pjTop?1.05:2)+clip('torso',torsoD,deco)+front+skirt+robeBody,'body')+runFrontArms;
 
 const es=[.66,1,1.24,1.49][s.ear], earRoot=160-temple+4, tip=earRoot-39*es, earY=151-19*es;
 const earD=`M${earRoot+5} 148 Q${earRoot-12*es} ${earY+7} ${tip} ${earY-12} Q${tip+4*es} ${earY+32*es} ${earRoot+3} 181Z`;
