@@ -2,7 +2,7 @@
    in an explicit player gesture, and follows the village's sound setting. */
 (() => {
   let current = null, observer = null;
-  const files = {'water-fill':'audio/water-fill-v2.m4a','sauna-steam':'audio/sauna-steam.m4a','kitchen-blender':'audio/kitchen-blender-v2.m4a'};
+  const files = {'water-fill':'audio/water-fill-v2.m4a','sauna-steam':'audio/sauna-steam.m4a','kitchen-chops':'audio/kitchen-board-chops.m4a'};
   const allowed = kind => {
     try {
       return !document.hidden && localStorage.getItem('elflympics-sound-muted') !== '1' &&
@@ -44,7 +44,7 @@
     if (entry === 'sauna') {
       play('sauna-steam',document.querySelector('.sauna-shell'));
     } else if (entry === 'kitchen') {
-      play('kitchen-blender',document.querySelector('.kitchen-shell'));
+      play('kitchen-chops',document.querySelector('.kitchen-shell'));
     } else if (button.matches('.hydration-action') && button.textContent === 'Tap to fill' &&
                document.querySelector('.hydration-glass')?.dataset.phase === 'ready') {
       play('water-fill',button.closest('.hydration-shell'));
