@@ -763,8 +763,7 @@ function installWorkshopNewspaper(){
   const sportBlocks=[];if(rotationCopy)sportBlocks.push(para(rotationCopy));
   if(opening){
    sportBlocks.push(para(label&&status==="confirmed"?"Meet our first Game of the Week: "+label+"!":label&&status==="scheduled"?"Our first Game of the Week is set to be "+label+".":"Look out for our first Game of the Week in the Arcade."));
-   sportBlocks.push(para("Every Friday a new game takes the spotlight. Play the featured game to earn snowballs for a little friendly mischief! It is the only Arcade game that awards snowballs; all the other games award tickets."));
-   sportBlocks.push(para("The first week starts today, 1 January, with the next game arriving Friday 8 January. Who will be the village’s snowball champion?"));
+   sportBlocks.push(para("Every Friday a new featured game takes the spotlight. It’s the only Arcade game that awards snowballs; all other games award tickets. The first starts today, 1 January. Next up: Friday 8 January!"));
   }else sportBlocks.push(para(gameCopy));
   if(!opening&&highlights.length){sportBlocks.push(el("p","january-byline","Published game standings"));const list=el("ul","january-sports-list");for(const row of highlights){const item=el("li"),rank=number(row.rank),level=number(row.level),game=row.game_label||arcade.reported_featured?.label||"";item.append(el("strong","",(rank>0?"#"+rank+" ":"")+row.name),document.createTextNode(" — "+number(row.score)+" points"+(game?" in "+game:"")+(level>0?" · Level "+level:"")));list.append(item);}sportBlocks.push(list);}
   else if(!opening) sportBlocks.push(para("No published featured-game scores were available for this edition."));
