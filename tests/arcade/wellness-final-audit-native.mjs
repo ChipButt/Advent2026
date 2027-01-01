@@ -77,6 +77,20 @@ const labels=await p.locator('.bottom-nav [data-nav]:visible').allTextContents()
 const bbox=await p.locator('.bottom-nav').evaluate(e=>({width:e.clientWidth,scroll:e.scrollWidth,tabs:[...e.querySelectorAll('button:not([hidden])')].map(x=>({text:x.textContent,width:x.getBoundingClientRect().width,height:x.getBoundingClientRect().height}))}));assert.ok(bbox.scroll<=bbox.width+1);console.log('NAV BOX',bbox);if(process.env.RESOLUTION_TICKET_ONLY!=='1'&&!pwa)assert.ok(Math.max(...bbox.tabs.map(x=>x.height))-Math.min(...bbox.tabs.map(x=>x.height))<1);
 const frame=p.frameLocator('iframe[src*="village-house"]').first();
 const pwaIssues=[];
+// A real-world delayed player snapshot must not leave Sauna permanently blank.
+if(process.env.SAUNA_MISSING_AVATAR_ONLY==='1'){
+ await tab.click();await frame.locator('[data-entry=sauna]').waitFor({timeout:12000});
+ const child=p.frames().find(f=>f.url().includes('village-house'));
+ await child.evaluate(()=>{window.__saunaFixturePlot=state.plots.me;state.plots.me=null;});
+ await frame.locator('[data-entry=sauna]').click();
+ const shell=frame.locator('.sauna-shell');await shell.waitFor({state:'visible',timeout:5000});
+ assert.equal(await shell.locator('.sauna-rock').isVisible(),true);assert.equal(await shell.locator('.sauna-meter').getAttribute('aria-valuenow'),'0');
+ await child.evaluate(()=>{state.plots.me=window.__saunaFixturePlot;delete window.__saunaFixturePlot;});
+ await shell.locator('.sauna-rock').click();await shell.locator('.sauna-breath-label').waitFor({state:'visible',timeout:10000});
+ assert.equal(await shell.getAttribute('data-phase'),'active');await tab.click();await frame.locator('[data-entry=sauna]').waitFor();
+ assert.deepEqual(errors,[]);console.log('SAUNA MISSING AVATAR SAFE ENTRY, START AND EXIT PASS',w,h);await ctx.close();continue;
+}
+
 async function control(loc,label,{disabled=false,nav=true}={}){
  if(!pwa)return;
  await loc.waitFor({state:'visible',timeout:12000});await p.waitForTimeout(80);
