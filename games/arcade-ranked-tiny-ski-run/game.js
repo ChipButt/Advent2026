@@ -1315,7 +1315,7 @@ function vibrate(pattern){if(!restoring&&navigator.vibrate)navigator.vibrate(pat
 
 document.addEventListener('visibilitychange',()=>{hiddenHold=document.hidden;resetInput();accumulator=0;last=performance.now();if(hiddenHold){if(raf)cancelAnimationFrame(raf);publishCheckpoint();}else if(running&&!paused&&!submitted&&!restoring){if(raf)cancelAnimationFrame(raf);raf=requestAnimationFrame(loop);}});
 addEventListener('pagehide',()=>{publishCheckpoint();resetInput()});
-parent.postMessage({type:'elf-arcade-ready',game:'tiny-ski-run'},'*');
+(window.ElfArcadeReady?.signal({type:'elf-arcade-ready',game:'tiny-ski-run'})||parent.postMessage({type:'elf-arcade-ready',game:'tiny-ski-run'},'*'));
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
 let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!(eaSfxEnabled()&&running&&!paused&&!gameOver&&!crashing);

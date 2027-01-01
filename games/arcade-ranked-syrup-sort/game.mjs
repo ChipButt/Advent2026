@@ -216,7 +216,7 @@ window.addEventListener("message",e=>{
  }
  if(d.type==="elf-arcade-syrup-board-error"&&waiting&&board?.terminal&&d.board===board.board){status("RESULT PENDING",d.message||"Could not save this level. Retry.",d.retryable!==false);}
 });
-if(embedded)parent.postMessage({type:"elf-arcade-ready",game:"christmas-potion-sort"},"*");else{startBoard(1);booted=true;}
+if(embedded)(window.ElfArcadeReady?.signal({type:"elf-arcade-ready",game:"christmas-potion-sort"})||parent.postMessage({type:"elf-arcade-ready",game:"christmas-potion-sort"},"*"));else{startBoard(1);booted=true;}
 setInterval(()=>window.ElfArcadeSound?.musicUpdate({active:booted&&!paused&&!waiting&&!ended&&!boundary&&!!board,threat:Math.min(1,(board?.board||1)/18)}),150);
 document.addEventListener("visibilitychange",()=>{if(document.hidden)publishCheckpoint();});
 window.addEventListener("pagehide",()=>{publishCheckpoint();clearTimeout(noticeTimer);clearTimeout(transitionTimer);audio.stopAll();});

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
-import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/loaders/GLTFLoader.js';
-import {FBXLoader} from 'https://cdn.jsdelivr.net/npm/three@0.166.1/examples/jsm/loaders/FBXLoader.js';
+import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
+import {FBXLoader} from 'three/addons/loaders/FBXLoader.js';
 import {loadThreeAsset} from '../shared/asset-pool/gamebox-asset-pool.js';
 import {LANES, PLAYER_Z, createRun as legacyCreateRun, startRun, advance as legacyAdvance, steer, jump, duck, releaseDuck, togglePause} from '../christmas-dash/engine.mjs?v=9';
 import {createRun as courseCreateRun,advance as courseAdvance} from './engine-v3.mjs';
@@ -519,7 +519,7 @@ async function boot(){
     // Always show a complete playable scene, while model imports use the repo asset pool.
     if(!pixelArtMode)await loadModels();loaded=true;tryRestore();
     startBtn.disabled=!challenge;startBtn.textContent=challenge?'START RUNNING':'WAITING FOR ARCADE';
-    parent.postMessage({type:'elf-arcade-ready'},'*');frame();
+    (window.ElfArcadeReady?.signal({type:'elf-arcade-ready'})||parent.postMessage({type:'elf-arcade-ready'},'*'));frame();
   }catch(err){
     console.error('Village Dash failed:',err);
     $('fatal').hidden=false;

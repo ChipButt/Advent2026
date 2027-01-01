@@ -1,6 +1,6 @@
 <!doctype html>
 <html data-ea-season-table="true" lang="en">
-<head>
+<head><script src="../shared/arcade-ready.js?v=1"></script>
 <!-- GameBox source base: preserve the original root URL context. -->
 <base href="../">
 <meta charset="utf-8">
@@ -2198,6 +2198,6 @@ const mazeCheckpoint=ElfArcadeTableCheckpoint.create('shift-in-maze',{
  }
 });
 window.addEventListener('message',e=>{const m=e.data;if(initialized||e.source!==window.parent||m?.type!=='elf-arcade-init'||m.game!=='shift-in-maze')return;const c=m.challenge;if(!c||![1,2].includes(c.version)||c.version===2&&(!Array.isArray(c.rivals)||c.rivals.length!==3||!c.rivals.every(r=>r.home&&Array.isArray(r.targets)&&r.targets.length===3&&r.targets.every(t=>relics[t])))||c.max_turns!==40||!Array.isArray(c.board)||c.board.length!==7||!c.board.every(r=>Array.isArray(r)&&r.length===7)||!Array.isArray(c.targets)||c.targets.length!==3||!c.targets.every(x=>relics[x]))return;initialized=true;state=structuredClone(c);if(c.version===2)state.rivals=state.rivals.map(r=>({...r,position:{...r.home},targetIndex:0,facing:'front'}));if(!mazeCheckpoint.initialize(m.checkpoint)){checkpointBlocked=true;phase='done';won=true;render();$('rankedHint').textContent='Saved board could not be verified.';return;}render();if(!selectedExplorer&&!won)characterSelect();if(won)window.parent.postMessage({type:'elf-arcade-finish',trace:trace.slice()},'*');else if(phase==='done')reportExhausted()});
-window.parent.postMessage({type:'elf-arcade-ready'},'*');
+(window.ElfArcadeReady?.signal({type:'elf-arcade-ready'})||window.parent.postMessage({type:'elf-arcade-ready'},'*'));
 })();
 </script></body></html>

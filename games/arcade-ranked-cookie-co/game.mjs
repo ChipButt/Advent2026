@@ -271,7 +271,7 @@ import {createCookieFX} from '../north-pole-pizzeria/cookie-fx.mjs?v=1';
  if(typeof ResizeObserver!=="undefined")new ResizeObserver(fitBoard).observe(document.querySelector(".prepArea"));window.addEventListener("resize",fitBoard);
  refreshTicket();refresh();requestAnimationFrame(tick);
 
- parent.postMessage({type:'elf-arcade-ready'},'*');
+ (window.ElfArcadeReady?.signal({type:'elf-arcade-ready'})||parent.postMessage({type:'elf-arcade-ready'},'*'));
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
 let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!(!audio.muted()&&running&&!done&&menuPausedAt===null);

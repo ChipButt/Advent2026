@@ -332,7 +332,7 @@ $('resume').addEventListener('click',pauseGame);
 $('pauseButton').addEventListener('click',pauseGame);
 $('soundButton').addEventListener('click',()=>{const next=!eaSfxEnabled();if(window.ElfArcadeSound)window.ElfArcadeSound.set('sfx',next);else sound=next;$('soundButton').textContent=next?'SOUND ON':'SOUND OFF';});
 refreshHud();setOverlay('intro');requestAnimationFrame(frame);
-$('start').disabled=true;parent.postMessage({type:'elf-arcade-ready'},'*');
+$('start').disabled=true;(window.ElfArcadeReady?.signal({type:'elf-arcade-ready'})||parent.postMessage({type:'elf-arcade-ready'},'*'));
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
 let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!(eaSfxEnabled()&&started&&!paused&&game.status==='playing');

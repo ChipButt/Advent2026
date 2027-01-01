@@ -559,7 +559,7 @@ $('best').textContent=fmt((window.elfArcadeDisplayPoints?.(best)??(best)));
 makeBoard(1);mode='ready';openSheet('startSheet'); // Preview an actual board behind the welcome sheet.
 requestAnimationFrame(frame);
 
-document.getElementById('startBtn').disabled=true;parent.postMessage({type:'elf-arcade-ready'},'*');
+document.getElementById('startBtn').disabled=true;(window.ElfArcadeReady?.signal({type:'elf-arcade-ready'})||parent.postMessage({type:'elf-arcade-ready'},'*'));
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
 let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!(eaSfxEnabled()&&mode==='playing');

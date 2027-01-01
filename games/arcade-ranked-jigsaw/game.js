@@ -34,5 +34,5 @@ document.addEventListener('selectstart',e=>e.preventDefault());document.addEvent
 const heartbeat=setInterval(()=>{if(running&&!finished&&activeClock.pending()>=1000)sendProgress()},10000);
 document.addEventListener('visibilitychange',()=>{syncActiveClock(!document.hidden);if(document.hidden&&running){puzzle?.cancelDrag();sendProgress()}});
 window.addEventListener('pagehide',e=>{activeClock.set(false);if(running&&!finished)sendProgress();if(e.persisted)return;clearInterval(heartbeat);puzzle?.destroy()});window.addEventListener('pageshow',e=>{if(e.persisted)syncActiveClock(true)});
-window.elfArcadeHelpPause=(on)=>{if(on){activeClock.set(false);puzzle?.cancelDrag();sendProgress();}helpPaused=!!on;syncActiveClock(!on);setInput(!on&&running&&!preview);return true};post({type:'elf-arcade-ready',game:'jigsaw'});
+window.elfArcadeHelpPause=(on)=>{if(on){activeClock.set(false);puzzle?.cancelDrag();sendProgress();}helpPaused=!!on;syncActiveClock(!on);setInput(!on&&running&&!preview);return true};(window.ElfArcadeReady?.signal({type:'elf-arcade-ready',game:'jigsaw'})||post({type:'elf-arcade-ready',game:'jigsaw'}));
 })();

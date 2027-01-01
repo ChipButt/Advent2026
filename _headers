@@ -28,3 +28,6 @@
 
 /games/shared/arcade-action-audio/*
   Access-Control-Allow-Origin: *
+
+/games/shared/vendor/three-0.166.1/*
+  Access-Control-Allow-Origin: *

@@ -471,7 +471,7 @@
   document.addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||e.altKey||!/^[1-6]$/.test(e.key))return;const b=ui.sacks.querySelectorAll('[data-zone]')[Number(e.key)-1];if(b)sort(b.dataset.zone);});
   renderStats();setBusy(true);animationFrame=requestAnimationFrame(drawWorld);timerFrame=requestAnimationFrame(updateTimer);
   window.addEventListener('pagehide',e=>{if(e.persisted)return;cancelAnimationFrame(animationFrame);cancelAnimationFrame(timerFrame);stage.destroy();});
-  post({type:'elf-arcade-ready'});
+  (window.ElfArcadeReady?.signal({type:'elf-arcade-ready'})||post({type:'elf-arcade-ready'}));
 
 /* Authoritative ranked guide pause: freeze visual timer and accept server elapsed on resume. */
 var eaHelpPaused=false;window.elfArcadeActionAudioEnabled=()=>!!(initialized&&state.screen==='game'&&!eaHelpPaused&&(window.ElfArcadeSound?.enabled('sfx')??(window.ElfRaceAudio?.enabled!==false)));

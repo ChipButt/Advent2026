@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="en">
-<head>
+<head><script src="../shared/arcade-ready.js?v=1"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <meta name="theme-color" content="#11191e">
@@ -354,7 +354,7 @@ window.addEventListener('message',e=>{if(e.source!==window.parent)return;const m
  else if(m?.type==='elf-arcade-checkpoint-flush'){blockCheckpoint();parent.postMessage({type:'elf-arcade-checkpoint-ack',game:'festive-blocks',token:m.token},'*')}
  else if(m?.type==='elf-arcade-state'&&arcadePending&&m.requestKey===arcadePending.requestKey){const action=arcadePending.action;arcadePending=null;arcadeRetry=false;retryBtn.hidden=true;applyArcade(m.receipt,null,action);}
  else if(m?.type==='elf-arcade-action-error'&&arcadePending&&m.requestKey===arcadePending.requestKey){arcadeRetry=m.retryable===true;retryBtn.hidden=!arcadeRetry;if(!arcadeRetry)arcadePending=null;showToast(m.message||'Placement could not be saved');draw();blockCheckpoint();}
-});window.parent.postMessage({type:'elf-arcade-ready'},'*');
+});(window.ElfArcadeReady?.signal({type:'elf-arcade-ready'})||window.parent.postMessage({type:'elf-arcade-ready'},'*'));
 if(tutorial){sound=false;document.body.classList.add('festive-tutorial');document.querySelector('.hud').hidden=true;document.querySelector('.hud').style.display='none';tray=[{cells:[[0,0],[1,0],[2,0]],color:'red',used:false},{cells:[[0,0],[0,1],[0,2]],color:'blue',used:false},{cells:[[0,0]],color:'green',used:false}];for(let c=3;c<BOARD_N;c++)board[0][c]=COLORS[(c-3)%COLORS.length];for(let r=3;r<BOARD_N;r++)board[r][7]=COLORS[(r-2)%COLORS.length];}
 requestAnimationFrame(loop);
 })();

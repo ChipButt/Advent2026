@@ -451,7 +451,7 @@ function animate(nowMs){
 }
 hud();menu("home");requestAnimationFrame(animate);
 window.ElfArcadeSound?.subscribe(prefs=>{save.sound=prefs.sfx;UI.sound.textContent=save.sound?"♪ SOUND ON":"♪ SOUND OFF";UI.sound.setAttribute("aria-pressed",String(save.sound));});
-parent.postMessage({type:'elf-arcade-ready'},'*');
+(window.ElfArcadeReady?.signal({type:'elf-arcade-ready'})||parent.postMessage({type:'elf-arcade-ready'},'*'));
 
 /* Parent-owned controls guide: freeze active simulation without resetting run. */
 let eaHelpOwned=false;window.elfArcadeActionAudioEnabled=()=>!!((window.ElfArcadeSound?.enabled('sfx')??save.sound)&&mode==='play');
