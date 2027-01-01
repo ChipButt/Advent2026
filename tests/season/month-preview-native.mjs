@@ -32,7 +32,7 @@ if(scenario==='tester'){
  assert.equal(before.live,'2027-01');assert.equal(before.audio,'undefined');
  await seasons.click();await panel.waitFor();assert.equal(await choose.locator('option').count(),12);
  assert.equal(await choose.inputValue(),'2027-01');assert.match(await panel.locator('#seasonPreviewState').innerText(),/January · existing Workshop/);
- for(const key of ['2027-03','2027-02','2027-12','2027-04']){
+ for(const key of ['2027-03','2027-12','2027-04','2027-05']){
   await choose.selectOption(key);assert.match(await panel.locator('#seasonPreviewState').innerText(),/not ready/);
   assert.equal(await panel.locator('#seasonPreviewOpen').isVisible(),false);assert.equal(await panel.locator('iframe').count(),0);
   assert.equal(await page.evaluate(()=>ElfSeasonCalendar.liveAt()?.key),'2027-01');

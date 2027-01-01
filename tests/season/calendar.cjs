@@ -23,11 +23,13 @@ for(const [start,expected] of [
  ["2027-12-31T23:50:00Z","2028-01-01T00:00:00.000Z"]
 ])assert.equal(new Date(calendar.nextBoundary(start)).toISOString(),expected);
 assert.equal(calendar.list().length,12);
-assert.equal(calendar.list().filter(m=>m.preview).length,1);
+assert.equal(calendar.list().filter(m=>m.preview).length,2);
 assert.equal(calendar.list().filter(m=>m.live).length,1);
 assert.equal(calendar.liveAt("2027-01-31T23:59:59.999Z").key,"2027-01");
 for(const date of ["2026-12-31T23:59:59.999Z","2027-02-01T00:00:00Z","2027-03-01T00:00:00Z","2027-12-31T23:59:59.999Z","2028-01-01T00:00:00Z"])assert.equal(calendar.liveAt(date),null);
 assert.equal(calendar.recordFor("2027-13"),null);
+assert.equal(calendar.recordFor("2027-02").preview.entry,"./assets/elfington/seasons/2027-02/feb-heart-v1/preview.html");
+assert.equal(calendar.recordFor("2027-02").live,null);
 assert.ok(Object.isFrozen(calendar.list()));
 assert.ok(Object.isFrozen(calendar.recordFor("2027-01").live));
 // Future months can be reviewed and approved in either order with separate

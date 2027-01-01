@@ -18,7 +18,7 @@
   if(activeDialog?.open)return false;
   const d=document.createElement("dialog");d.id="seasonPreviewDialog";d.className="dialog season-preview";
   d.setAttribute("aria-labelledby","seasonPreviewHeading");
-  d.innerHTML='<div class="modal"><div class="season-preview-head"><span class="kicker dark">WORKSHOP · CHIP TESTER</span><h2 id="seasonPreviewHeading">2027 month previews</h2><p>Choose a month to review it independently. Live follows the UK calendar.</p></div><label for="seasonPreviewMonth">Preview month</label><select id="seasonPreviewMonth"></select><section class="season-preview-status" aria-live="polite"><strong id="seasonPreviewState"></strong><p id="seasonPreviewCopy"></p></section><div class="season-preview-stage" hidden></div><div class="season-preview-actions"><button type="button" class="primary" id="seasonPreviewOpen" hidden>Open preview</button><button type="button" class="secondary" id="seasonPreviewClose">Close</button></div></div>';
+  d.innerHTML='<div class="modal"><div class="season-preview-head"><span class="kicker dark">WORKSHOP · CHIP TESTER</span><h2 id="seasonPreviewHeading">2027 month previews</h2><p>Choose a month to review it independently. Live follows the UK calendar.</p></div><label for="seasonPreviewMonth">Preview month</label><select id="seasonPreviewMonth"></select><section class="season-preview-status" aria-live="polite"><strong id="seasonPreviewState"></strong><p id="seasonPreviewCopy"></p></section><div class="season-preview-stage" hidden></div><div class="season-preview-actions"><button type="button" class="primary" id="seasonPreviewOpen" hidden>Open preview</button><button type="button" class="secondary" id="seasonPreviewBack" hidden>Back to months</button><button type="button" class="secondary" id="seasonPreviewClose">Close</button></div></div>';
   const $=sel=>d.querySelector(sel),choose=$("#seasonPreviewMonth"),openButton=$("#seasonPreviewOpen"),stage=$(".season-preview-stage");
   for(const month of calendar().list()){
    const option=document.createElement("option");option.value=month.key;
@@ -29,7 +29,7 @@
   function close(){if(d.open)d.close();if(activeDialog===d)activeDialog=null;d.remove();}
   function paint(){
    if(!isAllowed()){clear();return;}
-   selected=choose.value;stage.replaceChildren();stage.hidden=true;
+   selected=choose.value;stage.replaceChildren();stage.hidden=true;delete d.dataset.view;$("#seasonPreviewBack").hidden=true;
    const month=calendar().recordFor(selected),preview=month?.preview;
    if(!month||!preview){
     $("#seasonPreviewState").textContent=(month?.name||"Month")+" · not ready";
@@ -63,9 +63,10 @@
    frame.setAttribute("referrerpolicy","no-referrer");
    const url=new URL(preview.entry,document.baseURI);
    url.searchParams.set("month",month.key);url.searchParams.set("version",preview.version);url.searchParams.set("mode","workshop-preview");
-   frame.src=url.href;stage.replaceChildren(frame);stage.hidden=false;
+   frame.src=url.href;stage.replaceChildren(frame);stage.hidden=false;d.dataset.view="bundle";$("#seasonPreviewBack").hidden=false;
    openButton.hidden=true;
   };
+  $("#seasonPreviewBack").onclick=paint;
   $("#seasonPreviewClose").onclick=close;
   d.addEventListener("close",close,{once:true});
   activeDialog=d;document.body.append(d);paint();

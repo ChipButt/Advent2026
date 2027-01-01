@@ -12,3 +12,13 @@
 #seasonPreviewDialog .season-preview-actions button{width:100%;min-height:44px!important;margin:0!important}
 #seasonPreviewDialog .season-preview-stage iframe{display:block;width:100%;height:min(360px,43dvh);border:0;background:#f4f9f3;border-radius:8px}
 @media(max-width:350px),(max-height:650px){#seasonPreviewDialog>.modal{padding:14px!important;gap:8px}#seasonPreviewDialog .season-preview-head h2{font-size:22px!important}}
+
+/* Playable month bundles use almost the complete portrait viewport. The
+   month picker stays available one tap away, not stacked above gameplay. */
+#seasonPreviewDialog[data-view=bundle]{width:min(calc(100vw - 8px),560px);height:calc(var(--elf-app-safe-height,100dvh) - 16px);max-height:calc(var(--elf-app-safe-height,100dvh) - 16px);overflow:visible}
+#seasonPreviewDialog[data-view=bundle]>.modal{box-sizing:border-box;height:100%!important;max-height:none!important;padding:8px 8px 9px!important;overflow:hidden;gap:5px}
+#seasonPreviewDialog[data-view=bundle] .season-preview-head,#seasonPreviewDialog[data-view=bundle] label,#seasonPreviewDialog[data-view=bundle] #seasonPreviewMonth,#seasonPreviewDialog[data-view=bundle] .season-preview-status{display:none!important}
+#seasonPreviewDialog[data-view=bundle] .season-preview-stage{flex:1 1 0;min-height:0;width:100%;overflow:hidden;border-radius:9px;background:#e6efec}
+#seasonPreviewDialog[data-view=bundle] .season-preview-stage iframe{height:100%;width:100%;max-height:none;border:0;display:block}
+#seasonPreviewDialog[data-view=bundle] .season-preview-actions{flex:none;grid-template-columns:1fr 1fr;gap:6px}
+#seasonPreviewDialog[data-view=bundle] .season-preview-actions button{min-height:35px!important;padding:5px 6px!important;font-size:12px!important}

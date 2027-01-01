@@ -9,7 +9,7 @@ const browser=await (webKit?webkit:chromium).launch(webKit?{headless:true}:{head
 const origin='https://advent2026.chipinworks.co.uk';
 const jan="/assets/elfington/seasons/2027-01/jan-test-v1/live.mjs",mar="/assets/elfington/seasons/2027-03/mar-test-v2/live.mjs";
 const manifest=fs.readFileSync('assets/elfington/seasons/calendar.js','utf8')
- .replace('const RELEASES=testManifest||Object.freeze({','const RELEASES=testManifest||Object.freeze({\n"2027-02":{preview:{kind:"bundle",version:"feb-review-v1"},live:{kind:"bundle",version:"feb-unapproved-v1",approved:false}},"2027-03":{preview:{kind:"bundle",version:"mar-review-v3"},live:{kind:"bundle",version:"mar-test-v2",approved:true}},')
+ .replace('  "2027-02":Object.freeze({preview:Object.freeze({version:"feb-heart-v1",kind:"bundle"})}),','  "2027-02":{preview:{kind:"bundle",version:"feb-review-v1"},live:{kind:"bundle",version:"feb-unapproved-v1",approved:false}},"2027-03":{preview:{kind:"bundle",version:"mar-review-v3"},live:{kind:"bundle",version:"mar-test-v2",approved:true}},')
  .replace('live:Object.freeze({version:"january-2027-v1",approved:true,kind:"existing-january"})','live:Object.freeze({version:"jan-test-v1",approved:true,kind:"bundle"})');
 const context=await browser.newContext({serviceWorkers:'block'}),page=await context.newPage(),requests=[];
 await context.addInitScript(()=>{for(const key of ['AudioContext','webkitAudioContext'])Object.defineProperty(window,key,{configurable:true,value:undefined});if(window.HTMLMediaElement)HTMLMediaElement.prototype.play=function(){this.muted=true;return Promise.resolve()}});

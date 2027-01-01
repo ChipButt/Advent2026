@@ -39,7 +39,7 @@ try{
  await proof.filter({hasText:'"networkBlocked":true'}).waitFor({timeout:10000});
  assert.deepEqual(JSON.parse(await proof.innerText()),{scriptLoaded:true,parentBlocked:true,storageBlocked:true,cookieBlocked:true,networkBlocked:true,context:'workshop-preview'});
  assert.equal(networkAttempts,0,'CSP allowed a real API request');
- await select.selectOption('2027-02');assert.equal(await frame.count(),0);assert.match(await dialog.locator('#seasonPreviewState').innerText(),/not ready/);
+ await select.selectOption('2027-04');assert.equal(await frame.count(),0);assert.match(await dialog.locator('#seasonPreviewState').innerText(),/not ready/);
  assert.equal(await page.evaluate(()=>localStorage.getItem('dummy-account')),'private');
  console.log('PASS future preview classic script works; sandbox denies parent/account storage/cookies; CSP denies API; switching disposes frame');
 }finally{await browser.close();}

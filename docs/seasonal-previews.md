@@ -1,14 +1,15 @@
 # Elfington seasonal preview / release contract (2027)
 
-This is a **preview foundation**, not twelve built events. January is the existing
-Workshop and live experience. February–December remain explicitly not ready.
+This is a **versioned preview foundation**, not twelve built events. January is the existing
+Workshop and Live experience. February has a separate actual playable Cupid’s Court
+preview (not approved for Live); March–December remain explicitly not ready.
 
 ## Reviewer
 
 Sign into the isolated Workshop as the authenticated **Chip Tester** profile.
 Profile → **Preview a month** → select January–December. January opens the
 existing replayable welcome (no acknowledgement or player activity is written).
-Other months show Not ready until their exact preview bundle is integrated. A
+February opens its versioned playable review bundle. Other months show Not ready until their exact preview bundle is integrated. A
 selection is an in-memory review choice for that tester, not a clock change. It
 is cleared on account changes/sign-out/reload. Existing Workshop January gameplay
 and account data have their own untouched server-side behaviour.

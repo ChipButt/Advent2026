@@ -26,6 +26,7 @@
  // already built and runs in its existing app/backend. Future entries stay null
  // until the exact, separately tested version is added to this manifest.
  const RELEASES=testManifest||Object.freeze({
+  "2027-02":Object.freeze({preview:Object.freeze({version:"feb-heart-v1",kind:"bundle"})}),
   "2027-01":Object.freeze({
    preview:Object.freeze({version:"january-2027-v1",kind:"existing-january"}),
    live:Object.freeze({version:"january-2027-v1",approved:true,kind:"existing-january"})

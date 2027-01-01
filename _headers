@@ -48,3 +48,5 @@
 /assets/elfington/seasons/*/preview.html
   Content-Security-Policy: default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' blob: data:; connect-src 'none'; form-action 'none'; base-uri 'none'; frame-ancestors 'self'
   Referrer-Policy: no-referrer
+/assets/village-house/gym-fredoka.ttf
+  Access-Control-Allow-Origin: *
