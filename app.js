@@ -1324,7 +1324,7 @@ async function api(path,options={}){
  if(authenticated)headers.Authorization="Bearer "+state.session.access_token;
  if(options.prefer)headers.Prefer=options.prefer;
  const response=await fetch(base+"/rest/v1/"+path,{method:options.method||"GET",headers,body:options.body?JSON.stringify(options.body):undefined,signal:options.signal});
- if(!response.ok){const err=await response.json().catch(()=>({}));throw Error(err.message||err.details||"The score service could not be reached.");}
+ if(!response.ok){const err=await response.json().catch(()=>({}));const error=Error(err.message||err.details||"The score service could not be reached.");error.status=response.status;if(typeof err.code==="string")error.code=err.code;throw error;}
  if(response.status===204)return null;
  return response.json();
 }
