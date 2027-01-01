@@ -1,11 +1,18 @@
 import {db,one,A,B,actor,start,wallet} from '../../proofs/january-resolutions/browser-db.mjs';
 import fs from 'node:fs';import assert from 'node:assert/strict';import {randomUUID} from 'node:crypto';
-import {deal,copy,move,draw,won,key,suit} from '../../games/table-solitaire/engine.mjs';
+import {deal,copy,move,draw,won,key,suit,autoFinishPlan} from '../../games/table-solitaire/engine.mjs';
 import {SEEDS} from '../../games/table-solitaire/deals.mjs';
 const migration=f=>fs.readFileSync('supabase/migrations/'+f,'utf8');
 const bank=JSON.parse(fs.readFileSync(new URL('./deal-proofs.json',import.meta.url)));
 const kind={w:'waste',t:'tableau',f:'foundation'};
-const mapTrace=(ch)=>bank[ch.seed].map(a=>a.length===1?a:[a[0],a[0]==='f'?ch.suit_map[a[1]]:a[1],a[2],a[3],a[3]==='f'?ch.suit_map[a[4]]:a[4]]);
+const mapTrace=(ch)=>{
+ let s=deal(ch.seed,ch.suit_map),prefix=[];
+ for(const a of bank[ch.seed].map(a=>a.length===1?a:[a[0],a[0]==='f'?ch.suit_map[a[1]]:a[1],a[2],a[3],a[3]==='f'?ch.suit_map[a[4]]:a[4]])){
+  const result=a[0]==='d'?draw(s):move(s,{kind:kind[a[0]],col:a[1],index:a[2]},{kind:kind[a[3]],col:a[4]});s=result.state;prefix.push(a);const plan=autoFinishPlan(s);
+  if(plan)return [...prefix,...plan.map(v=>v.draw?['d']:[v.from.kind[0],v.from.col??0,v.from.index??0,v.to.kind[0],v.to.col])];
+ }
+ return prefix;
+};
 const jsReplay=(ch,t)=>{let s=deal(ch.seed),h=[];const map=c=>ch.suit_map[suit(c)]*13+c%13;s.stock=s.stock.map(map);s.tableau=s.tableau.map(p=>p.map(v=>({...v,c:map(v.c)})));for(const q of t){if(q[0]==='u'){s=h.pop();continue;}h.push(copy(s));if(h.length>120)h.shift();const r=q[0]==='d'?draw(s):move(s,{kind:kind[q[0]],col:q[1],index:q[2]},{kind:kind[q[3]],col:q[4]});assert.ok(r);s=r.state;}return s;};
 const query=(name,...args)=>one('select '+name+'('+args.map((_,i)=>'$'+(i+1)).join(',')+')',args);
 const open=(id,lease)=>query('public.elf_arcade_run_open',id,lease);
