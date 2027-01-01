@@ -54,7 +54,7 @@
   if(loading)return loading;if(loaded&&!force){paint();return}
   loading=(async()=>{
    unsupported="";error="";
-   if(ios&&!installed()){unsupported="Install Elflympics on your Home Screen to enable notifications.";loaded=true;enabled=false;paint();return}
+   if(ios&&!installed()){unsupported="Install "+(document.documentElement.classList.contains("elfington-world")?"Elfington":"Elflympics")+" on your Home Screen to enable notifications.";loaded=true;enabled=false;paint();return}
    if(!support()){unsupported="Notifications are not supported on this device or browser.";loaded=true;enabled=false;paint();return}
    try{
     token=tokenForDevice();
