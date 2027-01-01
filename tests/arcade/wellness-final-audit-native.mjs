@@ -132,6 +132,22 @@ if(process.env.RESOLUTION_TICKET_ONLY==='1'){
 }
 
 await tab.click();await frame.locator('[data-entry=gym]').waitFor({state:'visible'});
+if(process.env.WELLNESS_RUN_GAIT==='1'){
+ await frame.locator('[data-entry=gym]').click();await frame.locator('[data-station-zone=run]').tap();
+ const tap=frame.locator('[data-station-tap=run]');await tap.waitFor();await p.waitForTimeout(500);await control(tap,'Treadmill repeat tap');
+ const center=await tap.boundingBox();const hit=async()=>p.touchscreen.tap(center.x+center.width/2,center.y+center.height/2);
+ const selection=await frame.locator('.gym-controls').evaluate(el=>[el,...el.querySelectorAll('*')].map(e=>({selection:getComputedStyle(e).userSelect,webkit:getComputedStyle(e).webkitUserSelect,callout:getComputedStyle(e).webkitTouchCallout,touch:getComputedStyle(e).touchAction})));assert.ok(selection.every(x=>x.selection==='none'&&x.webkit==='none'&&(!x.callout||x.callout==='none')&&x.touch==='manipulation'),JSON.stringify(selection));
+ assert.equal(await tap.evaluate(e=>e.dispatchEvent(new MouseEvent('contextmenu',{bubbles:true,cancelable:true}))),false);
+ await hit();await p.waitForTimeout(90);
+ const gait=()=>frame.locator('.gym-avatar').evaluate(e=>{const sel=['.elf-hip-left','.elf-hip-right','.elf-knee-left','.elf-knee-right','.gym-ankle-left','.gym-ankle-right','.gym-shoulder-left','.gym-shoulder-right','.gym-elbow-left','.gym-elbow-right'];return Object.fromEntries(sel.map(s=>{const q=e.querySelector(s),c=getComputedStyle(q);return [s,{name:c.animationName,delay:c.animationDelay,transform:c.transform}]}));});
+ const first=await gait();assert.ok(Object.values(first).every(x=>x.name.startsWith('gym-run-')),JSON.stringify(first));assert.equal(first['.elf-hip-left'].delay,first['.gym-shoulder-right'].delay);assert.equal(first['.elf-hip-right'].delay,first['.gym-shoulder-left'].delay);assert.notEqual(first['.elf-knee-left'].transform,first['.elf-knee-right'].transform);await p.screenshot({path:'/tmp/gym-gait-'+w+'-a.png'});
+ await hit();await p.waitForTimeout(110);const second=await gait();assert.notDeepEqual(first,second);await p.screenshot({path:'/tmp/gym-gait-'+w+'-b.png'});
+ await p.waitForTimeout(400);assert.equal(await frame.locator('.gym-belt-ribs').evaluate(e=>getComputedStyle(e).animationPlayState),'paused');assert.ok(Object.values(await gait()).every(x=>x.name==='none'));assert.equal(await frame.locator('.gym-controls').evaluate(()=>getSelection().toString()),'');
+ await p.screenshot({path:'/tmp/gym-gait-'+w+'-idle.png'});
+ for(let i=0;i<230;i++){if(await tap.getAttribute('data-done')==='true')break;await hit();await p.waitForTimeout(165);}
+ assert.equal(await tap.getAttribute('data-done'),'true');for(let i=0;i<50;i++){if((await jan.one('select public.elf_resolutions_state()')).progress.find(x=>x.key==='gym-stamina').completed_today)break;await p.waitForTimeout(150);}
+ assert.equal(await jan.one("select count(*)::int from elf_resolution_private.completions where key='gym-stamina'"),1);assert.equal(await frame.locator('.gym-controls').evaluate(()=>getSelection().toString()),'');assert.deepEqual(errors,[]);assert.deepEqual(pwaIssues,[]);console.log('NATIVE TREADMILL TOUCH, ALTERNATING GAIT AND SINGLE RECEIPT PASS',w,h,JSON.stringify(first));await ctx.close();continue;
+}
 if(pwa){
  for(const name of ['gym','kitchen','sauna'])await control(frame.locator('[data-entry='+name+']'),'Wellness '+name+' door');
  await control(frame.locator('.wellness-reception-bell'),'Willow bell');await frame.locator('.wellness-reception-bell').click();
