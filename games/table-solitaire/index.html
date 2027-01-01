@@ -1,0 +1,21 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Solitaire · Elfington</title><link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="app">
+ <header class="top"><div class="title"><span class="eyebrow">ELFINGTON · TABLE GAMES</span><h1>Solitaire</h1><span class="edition">Classic Klondike</span></div><button id="help" class="round" aria-label="How to play">?</button></header>
+ <div class="scorebar"><div><span>Moves</span><strong id="moves">0</strong></div><div class="progress"><span>Foundations</span><span class="progress-line"><i id="progress"></i></span><strong id="foundations">0 / 52</strong></div><div><span>Deal</span><strong id="deal">1</strong></div></div>
+ <section class="table" aria-label="Solitaire table"><div id="board" aria-label="Playing cards" role="group"></div></section>
+ <div class="status" id="status" aria-live="polite">Drag a card or tap it, then tap its destination.</div>
+ <nav aria-label="Game controls"><button id="new" class="soft">New deal</button><button id="undo" aria-label="Undo last move" class="soft">↶ Undo</button><button id="hint" class="gold">Hint</button><button id="collect" class="gold" hidden>Collect</button></nav>
+ <footer><span id="saved">Progress saves on this device</span><span>Draw one · No timer</span></footer>
+</main>
+<dialog id="helpDialog"><div class="dialog-glyph">♠</div><h2>How to play</h2><p>Build the four suit piles from Ace to King.</p><div class="rules"><div><strong>Tableau</strong><span>Stack cards in descending order, alternating red and black. Only a King can fill an empty column.</span></div><div><strong>Stock</strong><span>Tap the deck to draw one card at a time. Tap again when empty to turn the waste back over.</span></div><div><strong>Move</strong><span>Drag a card or a valid sequence. You can also tap to select and tap the destination. Double-tap a card to send it to its foundation when legal.</span></div></div><button data-close="helpDialog" class="gold">Play</button></dialog>
+<dialog id="newDialog"><div class="dialog-glyph">♣</div><h2>Start a new deal?</h2><p>Your current progress will be replaced.</p><div class="dialog-actions"><button class="soft" data-close="newDialog">Keep playing</button><button id="confirmNew" class="gold">New deal</button></div></dialog>
+<dialog id="winDialog"><div class="win-stars" aria-hidden="true">✦ ★ ✦</div><h2>Solitaire complete!</h2><div class="win-cards" aria-hidden="true"><b>♣</b><b>♦</b><b>♠</b><b>♥</b></div><p>All 52 cards placed in their foundations.</p><p id="winMoves"></p><div class="dialog-actions"><button class="soft" data-close="winDialog">View table</button><button id="winNew" class="gold">New deal</button></div></dialog>
+<script src="../shared/arcade-ready.js"></script><script src="../shared/arcade-table-checkpoint.js"></script>
+<script type="module" src="game.mjs"></script>
+</body></html>

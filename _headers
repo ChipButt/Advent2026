@@ -31,3 +31,10 @@
 
 /games/shared/vendor/three-0.166.1/*
   Access-Control-Allow-Origin: *
+
+/games/arcade-connect-four/*
+  Access-Control-Allow-Origin: *
+/games/table-solitaire/*
+  Access-Control-Allow-Origin: *
+/games/shared/workshop-preview-storage.mjs
+  Access-Control-Allow-Origin: *
