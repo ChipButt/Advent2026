@@ -89,7 +89,7 @@ if(process.env.WELLNESS_SAUNA_SHIMMER_ONLY==='1'){
  const first=await styles();assert.equal(first.a,'sauna-phrase-fade, sauna-phrase-shimmer');assert.equal(first.stars,'sauna-star-shimmer');
  await p.waitForTimeout(1350);const middle=await styles();assert.notEqual(first.t,middle.t);await p.screenshot({path:'/tmp/sauna-shimmer-'+w+'-mid.png'});
  await p.waitForTimeout(7800);const out=await styles();assert.notEqual(middle.t,out.t);assert.ok(Number(out.o)<.9);await p.screenshot({path:'/tmp/sauna-shimmer-'+w+'-out.png'});
- const reduced=await phrase.evaluate(e=>{e.closest('.sauna-shell').classList.add('sauna-paused');return getComputedStyle(e).animationPlayState;});assert.equal(reduced,'paused, paused');
+ const reduced=await phrase.evaluate(e=>{e.closest('.sauna-shell').classList.add('sauna-paused');return e.getAnimations().map(a=>a.playState);});assert.ok(reduced.length>=2&&reduced.every(x=>x==='paused'));
  await tab.click();assert.equal(await phrase.count(),0);console.log('SAUNA SHIMMER FADE IN/HOLD/OUT AND PAUSE PASS',w,first,middle,out);await ctx.close();continue;
 }
 if(process.env.WELLNESS_GYM_FOUR_ONLY==='1'){
