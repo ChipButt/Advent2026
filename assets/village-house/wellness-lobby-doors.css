@@ -28,3 +28,7 @@ html.wellness-lobby-active #villageHero[data-hero=gym]{background-image:linear-g
 /* Compact viewport: use a taller native clerk behind the same countertop so
    the face remains above the dialogue drawer, not covered by the UI. */
 @media(max-width:360px) and (max-height:640px){.wellness-reception-clerk{top:31%;width:46%;height:46%}}
+
+/* Keep the reception's desk and water-cooler tap regions inside shorter scenes.
+   Wide/tall rooms retain their original centred artwork. */
+.wellness-lobby-board{top:min(50%,calc(100% - 57cqw))!important}
