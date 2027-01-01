@@ -77,6 +77,15 @@ const labels=await p.locator('.bottom-nav [data-nav]:visible').allTextContents()
 const bbox=await p.locator('.bottom-nav').evaluate(e=>({width:e.clientWidth,scroll:e.scrollWidth,tabs:[...e.querySelectorAll('button:not([hidden])')].map(x=>({text:x.textContent,width:x.getBoundingClientRect().width,height:x.getBoundingClientRect().height}))}));assert.ok(bbox.scroll<=bbox.width+1);console.log('NAV BOX',bbox);if(process.env.RESOLUTION_TICKET_ONLY!=='1'&&!pwa)assert.ok(Math.max(...bbox.tabs.map(x=>x.height))-Math.min(...bbox.tabs.map(x=>x.height))<1);
 const frame=p.frameLocator('iframe[src*="village-house"]').first();
 const pwaIssues=[];
+if(process.env.WELLNESS_RENDERER_FAILURE_ONLY==='1'){
+ await tab.click();await frame.locator('[data-entry=gym]').waitFor();const child=p.frames().find(f=>f.url().includes('village-house'));
+ const urls=await child.evaluate(()=>[...document.querySelectorAll('script[src]')].filter(e=>/gym-preview|elf-avatar\/renderer/.test(e.src)).map(e=>e.src));assert.ok(urls.length===2&&urls.every(s=>s.includes('elf-shell=')),JSON.stringify(urls));
+ await child.evaluate(()=>{window.__oldRenderer=window.ElfAvatar;window.ElfAvatar={...window.ElfAvatar,gymPose:()=>{throw Error('simulated stale avatar renderer');},full:()=>{throw Error('simulated renderer unavailable');}};});
+ await frame.locator('[data-entry=gym]').click();for(const id of ['run','lift','jump']){await frame.locator('[data-station-zone='+id+']').click();const control=frame.locator('[data-station-tap='+id+']');await control.waitFor({state:'visible'});await control.click();await p.waitForTimeout(400);assert.ok(await frame.locator('.gym-amount').isVisible());await frame.locator('.gym-close').click();console.log('STATION RENDERER FAILED BUT PLAYABLE',id);}
+ await tab.click();await frame.locator('[data-entry=sauna]').click();await frame.locator('.sauna-shell').waitFor({state:'visible'});await frame.locator('.sauna-rock').click();await frame.locator('.sauna-breath-label').waitFor({state:'visible',timeout:10000});await tab.click();await frame.locator('[data-entry=sauna]').waitFor();await child.evaluate(()=>{window.ElfAvatar=window.__oldRenderer;delete window.__oldRenderer;});assert.deepEqual(errors,[]);console.log('WELLNESS RENDERER UNAVAILABLE SAFE ALL ROOMS',w,h);await ctx.close();continue;
+}
+
+
 // A real-world delayed player snapshot must not leave Sauna permanently blank.
 if(process.env.SAUNA_MISSING_AVATAR_ONLY==='1'){
  await tab.click();await frame.locator('[data-entry=sauna]').waitFor({timeout:12000});
