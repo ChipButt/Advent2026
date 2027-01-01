@@ -13,10 +13,24 @@
       <stop offset=".72" stop-color="#fff9ee" stop-opacity=".29"/>
       <stop offset="1" stop-color="#fff9ee" stop-opacity="0"/>
     </radialGradient>
+      <radialGradient id="room">
+      <stop stop-color="#fffdf8" stop-opacity=".87"/>
+      <stop offset=".40" stop-color="#fff9ed" stop-opacity=".73"/>
+      <stop offset=".74" stop-color="#fff8ec" stop-opacity=".33"/>
+      <stop offset="1" stop-color="#fff8ec" stop-opacity="0"/>
+    </radialGradient>
   </defs>
   <!-- A narrow, hot plume begins over the stones. Convection widens it
        towards the ceiling; the broad part of the plume diffuses towards
        the seated elf. Feathered alpha, no pixel filters or hard outlines. -->
+  <g fill="url(#room)">
+    <ellipse cx="214" cy="72" rx="208" ry="113"/>
+    <ellipse cx="19" cy="202" rx="138" ry="205"/>
+    <ellipse cx="385" cy="197" rx="141" ry="176"/>
+    <ellipse cx="102" cy="378" rx="165" ry="121" transform="rotate(9 102 378)"/>
+    <ellipse cx="265" cy="398" rx="173" ry="99" transform="rotate(-15 265 398)"/>
+    <ellipse cx="185" cy="285" rx="211" ry="154"/>
+  </g>
   <g fill="url(#wisp)">
     <ellipse cx="331" cy="353" rx="22" ry="30"/>
     <ellipse cx="337" cy="325" rx="31" ry="47" transform="rotate(-12 337 325)"/>
