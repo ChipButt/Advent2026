@@ -32,7 +32,11 @@
   const batch=s.events.splice(0),op=s.activity==='relax'&&s.finished?'finish':'tick';
   const p={p_session_id:s.id,p_seq:++s.seq,p_events:batch,p_op:op};
   try{
-   const result=await send('wellnessStep',p);
+   let result;try{result=await send('wellnessStep',p);}catch(error){
+    // A lost response might already have committed this exact batch. Retry
+    // its same sequence and offsets once; SQL is idempotent for that sequence.
+    await new Promise(r=>setTimeout(r,300));if(current!==s||s.cancelled)return;result=await send('wellnessStep',p);
+   }
    if(current!==s||s.cancelled)return;
    if(result?.accepted!==true)throw Error(result?.reason||'proof rejected');
    s.last=performance.now();
