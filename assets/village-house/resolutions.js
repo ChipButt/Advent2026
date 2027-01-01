@@ -102,6 +102,8 @@ window.installResolutions=function(){
   for(const item of fresh){if(item.key==='hydration-water'){deferredHydration={item,day:observed.day};}else celebrate(item);}settleHydration();
  }
  async function refresh(force=false){if(stopped||document.hidden||!villageLoaded||introView)return pending;if(pending){if(force)refreshAgain=true;return pending;}if(!force&&performance.now()-refreshAt<15000)return pending;pending=(async()=>{try{accept(await villageRequest('resolutionState'));}catch{refreshAt=performance.now();server=null;refreshClock();}finally{pending=null;if(refreshAgain){refreshAgain=false;void refresh(true);}}})();return pending;}
+ window.elfResolutionRefresh=()=>refresh(true);
+ window.elfResolutionStatusKnown=()=>server!==null;
  const old=giftIconState;giftIconState=function(...args){old(...args);refreshClock();if(owns())void refresh();};
  btn.onclick=async()=>{if(!allowed())return;if(giftPanelOpen)void closeGiftInbox();overlay.hidden=false;paint();overlay.querySelector('.res-close')?.focus();await refresh(true);};overlay.addEventListener('click',e=>{if(e.target===overlay)hide();});overlay.addEventListener('keydown',e=>{if(e.key==='Escape'){e.preventDefault();hide();}});
  function tick(){if(document.hidden||!villageSceneActive)return;if(!btn.hidden||!overlay.hidden)refreshClock();void refresh(dailyMode()&&server?.active_count>0&&!active().length);}
