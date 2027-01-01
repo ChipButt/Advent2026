@@ -1176,7 +1176,7 @@ window.addEventListener("resize",snowPreviewSize);window.visualViewport?.addEven
 const UK_FORMATTER=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/London",year:"numeric",month:"2-digit",day:"2-digit"});
 let cachedUkDate=null,cachedUkAt=0,calendarRevision="";
 let eventScheduleStatus="idle",eventScheduleFlight=null,eventScheduleLoadedDay=null,eventScheduleRetryAt=0,eventScheduleFailures=0;
-let toastTimer=null,recoveryToken=null;
+let toastTimer=null,recoveryToken=null,recoveryBusy=false,recoveryExpired=false,recoveryIdentity=null,recoveryIdentityFlight=null,verifiedRecoveryEmail=null;
  let authBusy=false,authLinkError="";const authDraftKey="elflympics-auth-draft-v3",authCooldownKey="elflympics-auth-cooldown-v3";
 function toast(s){const t=$("toast");t.textContent=s;t.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("on"),3600);}
 const today=()=>{const p=ukParts();return String(p.year)+"-"+String(p.month).padStart(2,"0")+"-"+String(p.day).padStart(2,"0");};
@@ -1303,23 +1303,50 @@ function clean(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"
 
 function icon(name,extra=""){return '<span class="elf-icon elf-icon--'+name+' '+extra+'" aria-hidden="true"></span>';}
 function rankCell(rank,tied){const n=Number(rank),medal=n===1?"medal-gold":n===2?"medal-silver":n===3?"medal-bronze":"";return '<span class="rank-cell">'+(medal?icon(medal):"")+'<span>'+clean(rank)+'</span>'+(tied?icon("tie","tie-mark"):"")+'</span>';}
+let authGeneration=0,refreshFlight=null,persistentOwner=null,signOutBusy=false,sessionReconnectFlight=null,sessionRetryAt=0;
 function storageGet(){try{return JSON.parse(localStorage.getItem("elflympics-session")||"null");}catch(_){return null;}}
-function storageSet(s){try{if(s&&!familyPlay&&!familyAuthPending)localStorage.setItem("elflympics-session",JSON.stringify(s));else localStorage.removeItem("elflympics-session");}catch(_){}}
+function storageSet(s){try{
+ // Only previously confirmed non-family players may retain a remembered
+ // session during a temporary recheck. Fresh sign-ins and all family play
+ // remain memory-only until the server confirms they are individual accounts.
+ if(s&&!familyPlay&&(!familyAuthPending||persistentOwner&&s.user?.id===persistentOwner))localStorage.setItem("elflympics-session",JSON.stringify(s));else localStorage.removeItem("elflympics-session");
+}catch(_){}}
+async function accountFetch(url,options={}){const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),15000);try{return await fetch(url,{...options,signal:controller.signal});}finally{clearTimeout(timer);}}
+const authFetch=(path,options)=>accountFetch(base+"/auth/v1/"+path,options);
 async function authRequest(path,body){
- const r=await fetch(base+"/auth/v1/"+path,{method:"POST",headers:{"apikey":conf.publishableKey,"Content-Type":"application/json"},body:JSON.stringify(body)});
+ const r=await authFetch(path,{method:"POST",headers:{"apikey":conf.publishableKey,"Content-Type":"application/json"},body:JSON.stringify(body)});
  const data=await r.json().catch(()=>({}));if(!r.ok){const err=Error(data.msg||data.error_description||data.message||"Authentication failed");err.code=data.error_code||data.code;err.status=r.status;err.retryAfter=r.headers.get("Retry-After");throw err;}return data;
 }
-function acceptSession(s){if(!s?.access_token)return;if(s.user?.id&&messageOwner&&s.user.id!==messageOwner)clearCompetitorMessages();state.session={access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(s.expires_in||3600),user:s.user||state.session?.user};storageSet(state.session);}
+function acceptSession(s,refresh=false){if(!s?.access_token)return;if(!refresh){authGeneration++;persistentOwner=null;}if(s.user?.id&&messageOwner&&s.user.id!==messageOwner)clearCompetitorMessages();state.session={access_token:s.access_token,refresh_token:s.refresh_token,expires_at:s.expires_at||Math.floor(Date.now()/1000)+(s.expires_in||3600),user:s.user||state.session?.user};storageSet(state.session);}
+function invalidAuth(err){return !!err?.authInvalid||[400,401,403].includes(err?.status)&&(["refresh_token_not_found","refresh_token_already_used","session_not_found","bad_jwt","invalid_grant","user_not_found"].includes(err?.code)||/refresh token (?:not found|already used)|invalid refresh token|session not found|invalid jwt/i.test(err?.message||""));}
+function expiredSessionError(message="Your sign-in has expired."){const err=Error(message);err.authInvalid=true;return err;}
 async function ensureSession(){
- if(!state.session)throw Error("Sign in to enter an official race.");
- if((state.session.expires_at||0)<Date.now()/1000+90){
-  const previous=state.session;const r=await authRequest("token?grant_type=refresh_token",{refresh_token:previous.refresh_token});if(state.session!==previous){if(!state.session)throw Error("Sign in again.");return;}acceptSession(r);
- }
+ if(!state.session||signOutBusy)throw Error("Sign in to enter an official race.");
+ if((state.session.expires_at||0)>=Date.now()/1000+90)return;
+ const previous=state.session,generation=authGeneration,owner=previous.user?.id;
+ if(refreshFlight?.generation===generation)return refreshFlight.promise;
+ const promise=(async()=>{
+  try{
+   if(!previous.refresh_token)throw expiredSessionError();
+   const r=await authRequest("token?grant_type=refresh_token",{refresh_token:previous.refresh_token});
+   if(generation!==authGeneration||state.session!==previous)throw Error("Select the original competitor.");
+   if(!r?.access_token||!r.refresh_token||owner&&r.user?.id&&r.user.id!==owner)throw expiredSessionError("Account session was not confirmed.");
+   acceptSession(r,true);
+  }catch(err){
+   if(generation!==authGeneration||state.session!==previous)throw Error("Select the original competitor.");
+   // A normal account may have refreshed in another tab. Adopt only the
+   // same remembered owner's newer token; never import a family playing token.
+   if(persistentOwner===owner&&!familyPlay&&!familyDevice){const stored=storageGet();if(stored?.user?.id===owner&&stored.access_token&&stored.refresh_token&&stored.refresh_token!==previous.refresh_token&&stored.expires_at>Date.now()/1000+5){acceptSession(stored,true);return;}}
+   if(previous.expires_at>Date.now()/1000+5&&!invalidAuth(err))return; // still-valid access token, temporary refresh failure
+   if(invalidAuth(err)||err?.status===401)throw expiredSessionError();throw err;
+  }
+ })();refreshFlight={generation,promise};
+ try{return await promise;}finally{if(refreshFlight?.promise===promise)refreshFlight=null;}
 }
 async function api(path,options={}){
  if(!ready)throw Error("The Elflympics account service is not connected yet.");
  const authenticated=options.auth!==false;
- if(authenticated)await ensureSession();
+ if(authenticated){if(familyAuthPending)throw Error("Checking your account. Please try again shortly.");await ensureSession();}
  if(options.expectedOwner&&state.session?.user?.id!==options.expectedOwner)throw Error("Select the original competitor.");
  const headers={"apikey":conf.publishableKey,"Content-Type":"application/json"};
  if(authenticated)headers.Authorization="Bearer "+state.session.access_token;
@@ -1344,7 +1371,7 @@ async function arcadeReplay(attempt,trace,expectedOwner,cashout=false){
  return data;
 }
 const rpc=(name,data)=>api("rpc/"+name,{method:"POST",body:data});
-async function signIn(email,password){const s=await authRequest("token?grant_type=password",{email,password});familyAuthPending=true;acceptSession(s);}
+async function signIn(email,password,expectedUserId=null){const s=await authRequest("token?grant_type=password",{email,password});if(!s?.access_token||!s.refresh_token||!s.user?.id||expectedUserId&&s.user.id!==expectedUserId)throw Error("Could not confirm the original account. Sign in again.");familyAuthPending=true;acceptSession(s);}
 
 function signupOutcome(response){
  if(response?.access_token)return "signed-in";
@@ -1370,7 +1397,7 @@ function friendlyAuthError(err){
  if(code==="email_address_not_authorized"||/email address not authorized|email address.*not authori[sz]ed/i.test(msg))return "Elflympics could not send email to this address. Contact the organiser; repeated attempts will not help.";
  if(code==="otp_expired"||/expired|invalid.*link/i.test(msg))return "This email link has expired or already been used. Request a fresh link.";
  if(code==="weak_password"||/password.*(?:weak|at least)/i.test(msg))return "Choose a stronger password of at least 8 characters.";
- if(err instanceof TypeError||/failed to fetch|network|load failed/i.test(msg))return "Could not reach the account service. Check your connection and try again. An email may already have been requested.";
+ if(err?.name==="AbortError"||err instanceof TypeError||/failed to fetch|network|load failed/i.test(msg))return "Could not reach the account service. Check your connection and try again. An email may already have been requested.";
  return msg||"Something went wrong. Please try again.";
 }
 function authDraft(){try{return JSON.parse(sessionStorage.getItem(authDraftKey)||"null");}catch(_){return null;}}
@@ -1391,7 +1418,7 @@ function updateAuthControls(){
  $("authWait").textContent=wait?"Request another email in "+wait+"s.":"";
  $("authWait").hidden=!wait;
 }
-function setAuthBusy(value){authBusy=value;const f=$("authForm");f.elements.email.readOnly=value;f.elements.password.readOnly=value;f.elements.display_name.readOnly=value;updateAuthControls();$("authDialog").querySelector("[data-close]").disabled=value;}
+function setAuthBusy(value){authBusy=value;const f=$("authForm");f.elements.email.readOnly=value||!!verifiedRecoveryEmail;f.elements.password.readOnly=value;f.elements.display_name.readOnly=value;updateAuthControls();$("authDialog").querySelector("[data-close]").disabled=value;}
 function restoreAuthDraft(){const d=authDraft();if(!d||!["login","register"].includes(d.mode))return false;openAuth(d.mode);const f=$("authForm");f.elements.email.value=d.email||"";f.elements.display_name.value=d.name||"";authStatus(d.status||"",!!d.error);updateAuthControls();return true;}
 function emailFailure(err){if(err?.status===429||["over_email_send_rate_limit","over_request_rate_limit"].includes(err?.code))setEmailWait(retrySeconds(err)||(err?.code==="over_email_send_rate_limit"?3600:300));authStatus(friendlyAuthError(err),true);}
 const authRedirect=()=> "https://advent2026.chipinworks.co.uk/";
@@ -1936,7 +1963,33 @@ function rememberMainProfile(id){try{localStorage.setItem(mainProfileKey,id);}ca
 function profileIsMain(id){return workshop?!!previewProfile.main:!!id&&(familyDevice?familyDevice.preferred===id:mainProfileId()===id);}
 function savePreviewProfile(){try{localStorage.setItem(previewProfileKey,JSON.stringify(previewProfile));}catch(_){}}
 function setMainProfile(){if(workshop){previewProfile.main=true;savePreviewProfile();}else{const id=state.session?.user?.id;if(!id)return;rememberMainProfile(id);if(familyDevice)saveFamilyDevice({...familyDevice,preferred:id});}renderProfile();toast("Main profile set for this device.");}
-async function profileSignOut(){if(moderationLocked())return;clearCompetitorMessages();activeFlagOverride=null;window.ElfNotifications?.setAccount(null);if(familyDevice){await openFamilyPicker();return;}try{await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});}catch(_){}resetEarlyAccess();state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderClubhouseEvent();void refreshHomeBoards(true);show("profile");}
+let signOutConfirmation=null;
+function confirmSignOut(switching=false){
+ if(signOutConfirmation)return Promise.resolve(false);
+ const d=$("accountSignOutDialog"),prior=document.activeElement;
+ $("accountSignOutTitle").textContent=switching?"Switch accounts?":"Sign out?";
+ $("accountSignOutCopy").textContent="This signs "+activeCompetitorName()+" out on this device. Your progress stays saved.";
+ $("accountSignOutAccept").textContent=switching?"Switch account":"Sign out";
+ return new Promise(resolve=>{signOutConfirmation={finish(ok){if(!signOutConfirmation)return;signOutConfirmation=null;if(d.open)d.close();if(prior?.isConnected)prior.focus({preventScroll:true});resolve(ok);}};d.showModal();$("accountSignOutCancel").focus({preventScroll:true});});
+}
+$("accountSignOutAccept").onclick=()=>signOutConfirmation?.finish(true);
+$("accountSignOutCancel").onclick=()=>signOutConfirmation?.finish(false);
+$("accountSignOutDialog").addEventListener("cancel",e=>{e.preventDefault();signOutConfirmation?.finish(false);});
+$("accountSignOutDialog").addEventListener("close",()=>signOutConfirmation?.finish(false));
+async function profileSignOut(switching=false){
+ if(moderationLocked()||signOutBusy||!state.session)return false;
+ if(familyDevice){await openFamilyPicker(null,true);return false;}
+ let villageBusy=false;try{villageBusy=$("villageView")?.querySelector("iframe")?.contentWindow?.ElfVillageUpdateSafe?.()===false;}catch{villageBusy=true;}
+ if(state.race||$("arcadeGameDialog")?.open||villageBusy){toast("Finish your current activity before signing out.");return false;}
+ const generation=authGeneration;if(!await confirmSignOut(switching)||generation!==authGeneration||!state.session||moderationLocked())return false;
+ signOutBusy=true;const previous=state.session;try{
+  // Commit the confirmed local sign-out once. A late request or refresh
+  // cannot clear another account's newer session.
+  clearPlaying();if($("accountReconnectDialog").open)$("accountReconnectDialog").close();void refreshHomeBoards(true);show("profile");
+  void authFetch("logout?scope=local",{method:"POST",headers:{apikey:conf.publishableKey,Authorization:"Bearer "+previous.access_token}}).catch(()=>{});
+  return true;
+ }finally{signOutBusy=false;}
+}
 function competitorCardMarkup(id,name,config,main,canEdit,flag,modern=snowPreviewEnabled()){
  const identity='<section class="profile-card competitor-card'+(modern?' competitor-card-modern':'')+'"><div class="competitor-identity"><div class="competitor-circle">'+portraitMarkup(config,"avatar-large",flag,id)+(main?familyPreferredCrown():"")+'</div><h2 class="competitor-title">'+clean(name)+'</h2></div><div class="competitor-actions">';
  const nameControls='<button class="secondary profile-action" type="button" id="profileNameToggle" aria-expanded="false" aria-controls="profileNameDetails">Change Name</button><div class="profile-name-details" id="profileNameDetails" data-player="'+clean(id)+'" hidden><form class="profile-edit" id="profileNameForm"><label for="profileDisplayName">Competitor name</label><input id="profileDisplayName" name="display_name" autocomplete="nickname" minlength="3" maxlength="28" required value="'+clean(name)+'"><button type="submit" class="primary">Save name</button><p id="profileNameStatus" role="status"></p></form></div>';
@@ -1948,7 +2001,7 @@ function competitorCardMarkup(id,name,config,main,canEdit,flag,modern=snowPrevie
 function renderProfile(){
  if(!canPreviewSeason())window.ElfSeasonPreview?.clear();
  const el=$("profileContent");
- if(!workshop&&!state.session){el.innerHTML='<div class="profile-card"><h2 class="profile-heading">'+icon("profile")+'Your competitor account</h2><button class="primary" id="profileSignIn">'+icon("sign-in")+'Create account / sign in</button></div>';el.querySelector("button").onclick=()=>familyDevice?void openFamilyPicker():openAuth("register");if(familyDevice)addFamilyProfileControls(el);return;}
+ if(!workshop&&!state.session){el.innerHTML='<div class="profile-card"><h2 class="profile-heading">'+icon("profile")+'Your competitor account</h2><button class="primary" id="profileSignIn">'+icon("sign-in")+'Sign in / create account</button></div>';el.querySelector("button").onclick=()=>familyDevice?void openFamilyPicker():openAuth("login");if(familyDevice)addFamilyProfileControls(el);return;}
  const id=workshop?"workshop":state.session.user?.id,name=workshop?previewProfile.name:activeCompetitorName(),config=workshop?workshopAvatar:state.profile?.avatar_config;
  const editing=el.querySelector("#profileNameDetails:not([hidden])");if(editing&&editing.dataset.player===id)return;
  const main=profileIsMain(id),canEdit=workshop||state.profile?.id===id;
@@ -1985,7 +2038,7 @@ function updateAuthUI(){renderAccountHeader();renderProfile();snowPreviewPaint()
 function openAuth(mode="login",preserveEmail=false){
  if(!ready){toast("Player accounts need the dedicated Supabase project connected first.");return;}
  const form=$("authForm"),emailInput=form.elements.email,savedEmail=preserveEmail?emailInput.value:"";
- state.authMode=mode;$("authStatus").dataset.error="false";$("authStatus").textContent="";form.reset();emailInput.value=savedEmail;
+ state.authMode=mode;verifiedRecoveryEmail=null;$("authDifferentAccount").hidden=true;$("authStatus").dataset.error="false";$("authStatus").textContent="";form.reset();emailInput.value=savedEmail;emailInput.readOnly=authBusy;form.elements.password.value="";window.elfMaskPasswords?.(form);
  const reg=mode==="register";$("nameField").hidden=!reg;$('nameField').querySelector("input").required=reg;
  form.elements.password.minLength=reg?8:6;
  form.elements.password.autocomplete=reg?"new-password":"current-password";
@@ -2343,7 +2396,8 @@ async function routeSignedIn(pending=null){
  if(moderationLocked())return;
  if(state.session.user.app_metadata?.elf_force_password_change===true){openForcedPasswordChange();return;}
  if(await familyRouteAuth())return;
- if(!workshop&&!(await checkModeration(true))){if(!moderationLocked())throw Error("Account status unavailable. Please sign in again.");return;}
+ if(!workshop&&!(await checkModeration(true))){if(!moderationLocked())throw Error("Could not check your account status. Please retry.");return;}
+ if($("accountReconnectDialog").open)$("accountReconnectDialog").close();
  const notificationOwner=state.session?.user?.id;
  window.ElfNotifications?.setAccount(async()=>{if(!notificationOwner||familyAuthPending||state.session?.user?.id!==notificationOwner)return null;await ensureSession();return state.session?.user?.id===notificationOwner&&!familyAuthPending?state.session.access_token:null;});
  updateAuthUI();void loadPlayer();
@@ -3398,7 +3452,7 @@ $("authSwitch").onclick=()=>{if(!authBusy)openAuth(state.authMode==="register"?"
 $("authForm").addEventListener("input",()=>{saveAuthDraft($("authStatus").textContent,$("authStatus").dataset.error==="true");updateAuthControls();});
 setInterval(()=>{if($("authDialog").open)updateAuthControls();},1000);
 $("authForm").addEventListener("submit",async e=>{
- e.preventDefault();if(authBusy)return;const vals=new FormData(e.currentTarget),register=state.authMode==="register";if(register&&emailWait())return;
+ e.preventDefault();if(authBusy)return;const vals=new FormData(e.currentTarget),register=state.authMode==="register",beforeGeneration=authGeneration;if(register&&emailWait())return;
  setAuthBusy(true);authStatus(register?"Creating your account…":"Signing in…");
  try{
   if(register){
@@ -3408,7 +3462,7 @@ $("authForm").addEventListener("submit",async e=>{
    authStatus(result.message);
   }else{await signIn(String(vals.get("email")).trim(),String(vals.get("password")));authStatus("Signed in successfully.");}
   if(state.session){const pending=pendingAuthEvent;pendingAuthEvent=null;clearAuthDraft();await routeSignedIn(pending);}
- }catch(err){if(register)emailFailure(err);else authStatus(friendlyAuthError(err),true);}
+ }catch(err){if(state.session&&authGeneration!==beforeGeneration){handleSessionCheckFailure(err,authGeneration);}else if(register)emailFailure(err);else{const f=$("authForm");f.elements.password.value="";window.elfMaskPasswords?.(f);authStatus(verifiedRecoveryEmail?"Check the new password for "+verifiedRecoveryEmail+". Use the eye button to check what you typed and try again.":friendlyAuthError(err),true);}}
  finally{setAuthBusy(false);}
 });
 async function requestAccountEmail(kind){
@@ -3431,43 +3485,68 @@ $("resendConfirmation").onclick=()=>requestAccountEmail("confirmation");
 function configureRecovery(forced){
  const d=$("recoveryDialog"),f=$("recoveryForm");
  d.querySelector("h2").textContent=forced?"Choose your own password":"Choose a new password";
- d.querySelector(".auth-modal-scroll > p").textContent=forced?"Your administrator set a temporary password. Choose a new password with at least 12 characters, including letters and numbers.":"Enter your new password, then sign in again.";
+ d.querySelector(".auth-modal-scroll > p").textContent=forced?"Your administrator set a temporary password. Choose a new password with at least 12 characters, including letters and numbers." :"Enter your new password. We'll sign you in to the same account.";
  f.elements.new_password.minLength=forced?12:8;f.elements.confirm_password.minLength=forced?12:8;
  $("recoveryCancel").textContent=forced?"Sign out":"Cancel recovery";
 }
-function openForcedPasswordChange(){
- recoveryToken=state.session?.access_token||null;
- clearPlaying();saveFamilyDevice(null);
- if($("authDialog").open)$("authDialog").close();
- if(familyDialog.open)familyDialog.close();
- if(welcomeDialog.open)welcomeDialog.close();
- configureRecovery(true);$("recoveryForm").reset();$("recoveryStatus").textContent="";
+function setRecoveryBusy(value){recoveryBusy=value;$("recoverySubmit").disabled=value||recoveryExpired;$("recoveryCancel").disabled=value;for(const name of ["new_password","confirm_password"])$("recoveryForm").elements[name].readOnly=value;}
+async function readRecoveryIdentity(access){
+ if(recoveryIdentityFlight?.access===access)return recoveryIdentityFlight.promise;
+ const promise=(async()=>{const headers={apikey:conf.publishableKey,Authorization:"Bearer "+access, "Content-Type":"application/json"},check=await authFetch("user",{headers,cache:"no-store"});
+  if(!check.ok){if(check.status===401||check.status===403)throw expiredSessionError("Your recovery link has expired. Request another link.");throw Error("Could not check your recovery account. Try again.");}
+  const user=await check.json();if(!user?.id||typeof user.email!=="string"||!user.email.includes("@"))throw Error("Could not identify the recovery account.");
+  if(recoveryToken!==access)throw Error("Recovery account changed.");recoveryIdentity={access,user};return user;
+ })();recoveryIdentityFlight={access,promise};try{return await promise;}finally{if(recoveryIdentityFlight?.promise===promise)recoveryIdentityFlight=null;}
+}
+function showRecoveryForm(forced=false){
+ recoveryExpired=false;setRecoveryBusy(false);configureRecovery(forced);$("recoveryForm").reset();window.elfMaskPasswords?.($("recoveryForm"));$("recoveryStatus").textContent="";$("recoveryIdentity").textContent="Checking your account…";
  if(!$("recoveryDialog").open)$("recoveryDialog").showModal();
+ const access=recoveryToken;if(access)void readRecoveryIdentity(access).then(user=>{if(recoveryToken===access){$("recoveryIdentity").textContent="Account: "+user.email;if(user.app_metadata?.elf_force_password_change===true)configureRecovery(true);}}).catch(err=>{if(recoveryToken!==access)return;if(invalidAuth(err)){recoveryExpired=true;$("recoveryIdentity").textContent="This reset link has expired or already been used.";$("recoveryStatus").textContent="Sign in with your password, or request a fresh reset link.";$("recoveryCancel").textContent="Back to sign in";$("recoverySubmit").disabled=true;}else $("recoveryIdentity").textContent="We'll confirm your account before updating the password.";});
+}
+function openForcedPasswordChange(){
+ recoveryToken=state.session?.access_token||null;recoveryIdentity=null;
+ clearPlaying();saveFamilyDevice(null);
+ if($("authDialog").open)$("authDialog").close();if(familyDialog.open)familyDialog.close();if(welcomeDialog.open)welcomeDialog.close();
+ showRecoveryForm(true);
 }
 function cancelRecovery(){
- const old=recoveryToken;recoveryToken=null;
- if(old)void fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{apikey:conf.publishableKey,Authorization:"Bearer "+old}}).catch(()=>{});
- $("recoveryForm").reset();$("recoveryDialog").close();configureRecovery(false);openAuth();
+ if(recoveryBusy)return;const old=recoveryToken,expired=recoveryExpired;recoveryToken=null;recoveryIdentity=null;recoveryExpired=false;
+ if(old&&!expired)void authFetch("logout?scope=local",{method:"POST",headers:{apikey:conf.publishableKey,Authorization:"Bearer "+old}}).catch(()=>{});
+ $("recoveryForm").reset();window.elfMaskPasswords?.($("recoveryForm"));$("recoveryDialog").close();configureRecovery(false);clearAuthDraft();openAuth();
 }
+const installedAccountApp=()=>navigator.standalone===true||matchMedia("(display-mode: standalone)").matches;
+function recoveryLoginFailure(err){return "Password update accepted, but sign-in was not confirmed. Enter your new password and try again."+(installedAccountApp()?"":" You can also sign in with it in your existing Home Screen app.");}
+function showRecoverySuccess(email){if(installedAccountApp()){toast("Password updated. You are signed in.");return;}if(!$("recoverySuccessDialog").open){$("recoverySuccessEmail").textContent=email;$("recoverySuccessDialog").showModal();}}
+$("recoverySuccessDone").onclick=()=>$("recoverySuccessDialog").close();
+function openVerifiedRecoveryLogin(email,message,error=false){
+ clearAuthDraft();openAuth("login");verifiedRecoveryEmail=email;const f=$("authForm");f.elements.email.value=email;f.elements.email.readOnly=true;f.elements.password.value="";window.elfMaskPasswords?.(f);
+ $("authDifferentAccount").hidden=false;authStatus(message,error);updateAuthControls();
+}
+$("authDifferentAccount").onclick=()=>{if(!authBusy){clearAuthDraft();openAuth("login");}};
 $("recoveryCancel").onclick=cancelRecovery;
 $("recoveryDialog").addEventListener("cancel",e=>{e.preventDefault();cancelRecovery();});
 $("recoveryForm").addEventListener("submit",async e=>{
- e.preventDefault();const f=e.currentTarget,pw=f.elements.new_password.value,confirmPw=f.elements.confirm_password.value,status=$("recoveryStatus"),btn=$("recoverySubmit");
+ e.preventDefault();if(recoveryBusy||recoveryExpired)return;const f=e.currentTarget,pw=f.elements.new_password.value,confirmPw=f.elements.confirm_password.value,status=$("recoveryStatus");
  if(pw!==confirmPw){status.textContent="Passwords do not match.";return;}
  if(!recoveryToken){status.textContent="Recovery link expired. Request another link.";return;}
- btn.disabled=true;status.textContent="Updating password…";
+ setRecoveryBusy(true);status.textContent="Updating password…";
+ let changed=false,email=null;
  try{
-  const access=recoveryToken,headers={"apikey":conf.publishableKey,"Authorization":"Bearer "+access,"Content-Type":"application/json"};
-  const check=await fetch(base+"/auth/v1/user",{headers,cache:"no-store"});
-  if(!check.ok)throw Error("Your recovery session has expired. Sign in again or request a new link.");
-  const user=await check.json();
+  const access=recoveryToken,headers={apikey:conf.publishableKey,Authorization:"Bearer "+access,"Content-Type":"application/json"};
+  const user=await readRecoveryIdentity(access);email=user.email;$("recoveryIdentity").textContent="Account: "+email;
   const forced=user.app_metadata?.elf_force_password_change===true;
   if(forced){configureRecovery(true);if(pw.length<12||new TextEncoder().encode(pw).length>72||!/[A-Za-z]/.test(pw)||!/\d/.test(pw)){status.textContent="Use at least 12 characters, including letters and numbers (maximum 72 bytes).";return;}}
   if(recoveryToken!==access)return;
-  const r=await fetch(base+(forced?"/rest/v1/rpc/elf_finish_temporary_password":"/auth/v1/user"),{method:forced?"POST":"PUT",headers,body:JSON.stringify(forced?{p_password:pw}:{password:pw})});
-  const body=await r.json().catch(()=>({}));if(!r.ok||(forced&&body!==true))throw Error(body.msg||body.message||"Password could not be updated. Request a new recovery link if expired.");
-  recoveryToken=null;f.reset();$("recoveryDialog").close();configureRecovery(false);saveFamilyDevice(null);openAuth();authStatus("Password updated. Sign in with your new password.");
- }catch(err){status.textContent=friendlyAuthError(err);}finally{btn.disabled=false;}
+  const r=await (forced?accountFetch(base+"/rest/v1/rpc/elf_finish_temporary_password",{method:"POST",headers,body:JSON.stringify({p_password:pw})}):authFetch("user",{method:"PUT",headers,body:JSON.stringify({password:pw})}));
+  const body=await r.json().catch(()=>({}));if(!r.ok||(forced?body!==true:body.id!==user.id))throw Error(body.msg||body.message||"Password could not be updated. Request a new recovery link if expired.");
+  changed=true;recoveryToken=null;recoveryIdentity=null;f.reset();window.elfMaskPasswords?.(f);clearAuthDraft();saveFamilyDevice(null);status.textContent="Password updated. Signing you in…";
+  // Exactly one normal password sign-in for the verified recovery account.
+  // No password is saved; normal family/PIN and moderation checks still apply.
+  try{await signIn(email,pw,user.id);}catch(err){$("recoveryDialog").close();configureRecovery(false);openVerifiedRecoveryLogin(email,recoveryLoginFailure(err),true);return;}
+  $("recoveryDialog").close();configureRecovery(false);
+  try{await routeSignedIn();if(state.session?.user?.id===user.id&&!familyAuthPending&&!moderationLocked()&&!familyDevice)showRecoverySuccess(email);}catch(err){handleSessionCheckFailure(err,authGeneration);}
+ }catch(err){if(changed&&email){$("recoveryDialog").close();openVerifiedRecoveryLogin(email,"Password updated. Sign in with your new password.",false);}else status.textContent=friendlyAuthError(err);}
+ finally{setRecoveryBusy(false);}
 });
 
 let changePasswordOwner=null,changePasswordBusy=false;
@@ -3617,16 +3696,49 @@ document.addEventListener("close",e=>{setTimeout(refreshVisibleBoards,0);setTime
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)void loadEarlyAccess();});
 window.addEventListener("focus",()=>void loadEarlyAccess());
 setInterval(()=>{if(!document.hidden)void loadEarlyAccess();},60000);
+function handleSessionCheckFailure(err,generation){
+ if(generation!==authGeneration||!state.session||moderationLocked()||signOutBusy)return;
+ if(invalidAuth(err)){
+  const email=state.session.user?.email||"";clearPlaying();if($("accountReconnectDialog").open)$("accountReconnectDialog").close();clearAuthDraft();openAuth("login");$("authForm").elements.email.value=email;authStatus("Your sign-in expired. Sign in again to the same account.",true);return;
+ }
+ // A temporary failure is not a sign-out. Keep the verified remembered
+ // session (if any); fail closed for all gameplay until account checks pass.
+ familyAuthPending=true;storageSet(state.session);sessionRetryAt=Date.now()+3000;
+ const d=$("accountReconnectDialog");$("accountReconnectStatus").textContent="Your account is still on this device. Check your connection and try again.";
+ if($("authDialog").open)$("authDialog").close();if(welcomeDialog.open)welcomeDialog.close();
+ if(!d.open)d.showModal();
+}
+async function retryStoredSession(){
+ if(!state.session||signOutBusy||recoveryToken||moderationLocked())return;
+ if(sessionReconnectFlight)return sessionReconnectFlight;
+ const generation=authGeneration;
+ const promise=(async()=>{try{
+  familyAuthPending=true;await ensureSession();if(generation!==authGeneration||!state.session)return;
+  const token=state.session.access_token,response=await authFetch("user",{headers:{apikey:conf.publishableKey,Authorization:"Bearer "+token},cache:"no-store"});
+  if(generation!==authGeneration||!state.session)return;
+  if(!response.ok){if(response.status===401||response.status===403)throw expiredSessionError();throw Error("Could not check your account. Try again.");}
+  const user=await response.json();if(!user?.id||state.session.user?.id&&state.session.user.id!==user.id)throw Error("Could not confirm your account. Try again.");
+  state.session.user=user;storageSet(state.session);
+  if($("accountReconnectDialog").open)$("accountReconnectDialog").close();
+  await routeSignedIn();updateAuthUI();if(authLinkError&&state.session&&!familyAuthPending){toast("That email link has expired or already been used. You are still signed in.");authLinkError="";}
+ }catch(err){handleSessionCheckFailure(err,generation);}finally{$("accountReconnectRetry").disabled=false;}})();
+ sessionReconnectFlight=promise;try{return await promise;}finally{if(sessionReconnectFlight===promise)sessionReconnectFlight=null;}
+}
+$("accountReconnectRetry").onclick=()=>{$("accountReconnectRetry").disabled=true;$("accountReconnectStatus").textContent="Checking your account…";void retryStoredSession();};
+$("accountReconnectSignOut").onclick=()=>void profileSignOut();
+$("accountReconnectDialog").addEventListener("cancel",e=>e.preventDefault());
+function retryAccountOnReturn(){if($("accountReconnectDialog").open&&!document.hidden&&Date.now()>=sessionRetryAt)void retryStoredSession();}
+window.addEventListener("online",retryAccountOnReturn);window.addEventListener("focus",retryAccountOnReturn);document.addEventListener("visibilitychange",retryAccountOnReturn);
 async function boot(){
  // Explicit Workshop URL replays the actual player tour without signing in,
  // writing acknowledgements, running account RPCs or sending notifications.
  if(conf.isolated&&location.hostname==="elflympics-workshop-2026.pages.dev"&&new URLSearchParams(location.search).get("preview-update")==="1"){openVillageReleaseTour(true);return;}
  if(workshop){$("workshopRibbon").hidden=false;document.querySelector("footer").textContent="ELFLYMPICS 2026 · WORKSHOP W10.11";document.querySelector("#eventsView .page-banner p").textContent="Choose a day and discover your next challenge.";}
- state.session=workshop||familyDevice?null:storageGet();
+ state.session=workshop||familyDevice?null:storageGet();persistentOwner=state.session?.user?.app_metadata?.elf_family_child===true?null:state.session?.user?.id||null;if(state.session)familyAuthPending=true;
  const hash=workshop?new URLSearchParams():new URLSearchParams(location.hash.replace(/^#/,""));
  if(hash.has("access_token")&&hash.has("refresh_token")){
   if(hash.get("type")==="recovery"){
-   recoveryToken=hash.get("access_token");state.session=null;storageSet(null);
+   recoveryToken=hash.get("access_token");recoveryIdentity=null;authGeneration++;persistentOwner=null;state.session=null;storageSet(null);
    history.replaceState(null,"",location.pathname+location.search);
   }else{
    saveFamilyDevice(null);familyAuthPending=true;acceptSession({access_token:hash.get("access_token"),refresh_token:hash.get("refresh_token"),expires_in:Number(hash.get("expires_in"))||3600});history.replaceState(null,"",location.pathname+location.search);toast("Email confirmed. Welcome to Elflympics.");
@@ -3638,19 +3750,9 @@ async function boot(){
  updateAuthUI();render();
  if(moderationPreview())return;
  installModerationChecks();
- if(recoveryToken){configureRecovery(false);$("recoveryForm").reset();$("recoveryStatus").textContent="";$("recoveryDialog").showModal();}
+ if(recoveryToken)showRecoveryForm(false);
  const eventsPromise=loadEvents().then(()=>renderCalendar());
- if(ready&&state.session){
-  void (async()=>{try{
-   await ensureSession();
-   const response=await fetch(base+"/auth/v1/user",{headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+state.session.access_token}});
-   if(!response.ok)throw Error("Session expired");
-   const user=await response.json();
-   if(user?.id){state.session.user=user;storageSet(state.session);await routeSignedIn();updateAuthUI();}
-   else throw Error("Session expired");
-  }catch(_){resetEarlyAccess();state.session=null;state.profile=null;state.attempts=[];state.standings=[];homeBoardVersion++;homeBoardLast=0;homeBoardBusy=false;homeOverallRows=null;homeLastSuccess=0;homeBoardSignature="";homeUnchanged=0;homeFailed=false;fullBoardLast=0;storageSet(null);updateAuthUI();renderStandings();renderClubhouseEvent();void refreshHomeBoards(true);showWelcomeOrSignIn();}
-  })();
- }
+ if(ready&&state.session)void retryStoredSession();
  void eventsPromise.then(()=>{
   // The isolated Village has substantial initial artwork and account work.
   // Warm tutorials only when the Events tab is actually entered or targeted.
@@ -3693,11 +3795,11 @@ async function familyRequest(body,device=false){
  if(!device)await ensureSession();
  const token=device?familyDevice?.token:state.session?.access_token;
  if(!token)throw Error("Sign in again.");
- const r=await fetch(base+"/functions/v1/family-clubhouse",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(body)});
+ const r=await accountFetch(base+"/functions/v1/family-clubhouse",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+token,"Content-Type":"application/json"},body:JSON.stringify(body)});
  const j=await r.json().catch(()=>({}));if(!r.ok){const err=Error(j.error||"Family Clubhouse is temporarily unavailable.");err.status=r.status;throw err;}return j;
 }
 function clearPlaying(){
- clearCompetitorMessages();
+ authGeneration++;persistentOwner=null;clearCompetitorMessages();
  window.ElfNotifications?.setAccount(null);
  activeFlagOverride=null;
  resetEarlyAccess();state.session=null;state.profile=null;state.attempts=[];state.standings=[];state.selected=null;
@@ -3705,9 +3807,9 @@ function clearPlaying(){
  familyPlay=false;familyAuthPending=false;storageSet(null);updateAuthUI();renderCalendar();renderStandings();renderClubhouseEvent();
 }
 async function familyEndSession(){
- const old=state.session;
- if(old?.access_token)await fetch(base+"/auth/v1/logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+old.access_token}}).catch(()=>{});
- clearPlaying();
+ const old=state.session,generation=authGeneration;
+ if(old?.access_token)await authFetch("logout?scope=local",{method:"POST",headers:{"apikey":conf.publishableKey,"Authorization":"Bearer "+old.access_token}}).catch(()=>{});
+ if(generation===authGeneration)clearPlaying();
 }
 async function forgetFamily(){
  if(state.race)return;
@@ -3771,9 +3873,10 @@ async function familyRouteAuth(){
  if(workshop||familyPlay||!state.session?.user?.id)return false;
  // A V1 child session is not a family sign-in. Require the parent's email/password once.
  if(familyChild()){await familyEndSession();saveFamilyDevice(null);openAuth("login");authStatus("Sign in with your family's email and password.",true);return true;}
- familyAuthPending=true;storageSet(null);
- let result;try{result=await familyRequest({action:"open"});}catch(e){await familyEndSession();throw e;}
- if(!result.family){familyAuthPending=false;saveFamilyDevice(null);storageSet(state.session);return false;}
+ familyAuthPending=true;storageSet(state.session);
+ const generation=authGeneration,result=await familyRequest({action:"open"});if(generation!==authGeneration||!state.session)throw Error("Select the original competitor.");
+ if(result?.family===false){familyAuthPending=false;persistentOwner=state.session.user.id;saveFamilyDevice(null);storageSet(state.session);return false;}
+ if(result?.family!==true||!/^fc2_[a-f0-9]{64}$/.test(result.device||"")||!Array.isArray(result.profiles))throw Error("Could not confirm your account type. Please retry.");
  saveFamilyDevice({token:result.device,preferred:mainProfileId()});
  clearPlaying();await openFamilyPicker(result.profiles);return true;
 }
@@ -3820,13 +3923,13 @@ function openFamilyReset(p,fromPicker){
 }
 function familyPreferredCrown(){return '<svg class="family-crown" viewBox="0 0 32 28" aria-hidden="true" focusable="false"><path d="M4 8L10.5 14L16 4L21.5 14L28 8L24.5 23H7.5Z" fill="#f6ca58" stroke="#8b5a14" stroke-width="1.5" stroke-linejoin="round"/><path d="M8 20H24M12 16L16 18L20 16" fill="none" stroke="#fff0ad" stroke-width="1.6" stroke-linecap="round"/><circle cx="4" cy="7" r="2.2" fill="#ffe6a0" stroke="#8b5a14"/><circle cx="16" cy="3.5" r="2.2" fill="#ffe6a0" stroke="#8b5a14"/><circle cx="28" cy="7" r="2.2" fill="#ffe6a0" stroke="#8b5a14"/></svg>';}
 function openFamilyPreview(){familyModal("Who's competing?",'<div class="family-picker"><button class="family-tile" type="button" data-demo="Chip">'+portraitMarkup(null)+'<strong>Chip</strong></button><button class="family-tile" type="button" data-demo="Watson" aria-label="Watson — preferred competitor">'+familyPreferredCrown()+portraitMarkup(null)+'<strong>Watson</strong></button></div><p>Workshop preview only.</p>');familyDialog.querySelectorAll("[data-demo]").forEach(b=>b.onclick=()=>{familyModal(b.dataset.demo,'<form id="familyPreviewPin"><label>Enter your six-digit PIN<input type="password" inputmode="numeric" maxlength="6" pattern="[0-9]{6}" required></label><button type="submit" class="primary full">Enter Clubhouse</button></form><button type="button" class="secondary full" id="familyBack">Choose another competitor</button>');$("familyBack").onclick=openFamilyPreview;$("familyPreviewPin").onsubmit=e=>{e.preventDefault();familyDialog.close();};});}
-function familyControlsMarkup(manage){return '<h2 class="profile-heading">Family Clubhouse</h2><div class="clubhouse-profile-actions">'+(manage?'<button type="button" class="secondary full" data-family-manage>Manage Family</button>':'')+'<button type="button" class="primary full clubhouse-switch" data-family-login>Switch Competitor</button></div>';}
+function familyControlsMarkup(manage){return '<h2 class="profile-heading">Family Clubhouse</h2><div class="clubhouse-profile-actions">'+(manage?'<button type="button" class="secondary full" data-family-manage>Manage Family</button>':'')+'<button type="button" class="primary full clubhouse-switch" data-family-login>'+(workshop||familyDevice?"Switch Competitor":"Switch Account")+'</button></div>';}
 function addFamilyProfileControls(el){
  if(el.querySelector("[data-family-controls]"))return;
  if(!workshop&&!state.session&&!familyDevice)return;
  const box=document.createElement("section");box.className="profile-card family-controls clubhouse-profile-card";box.dataset.familyControls="true";
  box.innerHTML=familyControlsMarkup(workshop||state.session&&!familyChild());
- el.append(box);box.querySelector("[data-family-manage]")?.addEventListener("click",openFamilyManage);box.querySelector("[data-family-login]")?.addEventListener("click",async()=>{if(workshop||familyDevice){await openFamilyPicker(null,true);return;}if(state.session){await profileSignOut();}openAuth("login");});
+ el.append(box);box.querySelector("[data-family-manage]")?.addEventListener("click",openFamilyManage);box.querySelector("[data-family-login]")?.addEventListener("click",async()=>{if(workshop||familyDevice){await openFamilyPicker(null,true);return;}if(state.session&&!await profileSignOut(true))return;openAuth("login");});
 }
 const familyStyle=document.createElement("style");
 familyStyle.textContent=".family-controls button{margin-top:8px}.family-member{display:flex;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid #b9d5dc;padding:10px 0}.family-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:14px 0}.family-tile{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:112px;padding:10px;background:#17594b;color:#fff8e7;border:2px solid #e3bf75;border-radius:12px;box-shadow:0 3px 0 #123f37;overflow-wrap:anywhere;font-family:Fredoka,\"Arial Rounded MT Bold\",ui-rounded,system-ui,sans-serif!important;font-weight:600}.family-tile strong{font:600 1.18rem/1.15 Fredoka,ui-rounded,system-ui,sans-serif!important;letter-spacing:.015em}.family-tile .family-crown{position:absolute;top:7px;left:8px;width:26px;height:23px;filter:drop-shadow(0 1px 1px #102d26);pointer-events:none}.family-tile .elf-icon{width:34px;height:34px}.family-controls .full,#familyClubhouseDialog .full{width:100%;margin-top:6px}#familyClubhouseDialog h2{font-family:Fredoka,ui-rounded,system-ui,sans-serif!important;font-weight:650!important;letter-spacing:0!important}#familyClubhouseDialog input{font-size:16px}#familyClubhouseDialog [data-family-status]{min-height:1em}#familyClubhouseDialog [data-family-status][data-error=true]{color:#ae263c}";
