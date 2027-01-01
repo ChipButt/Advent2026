@@ -65,3 +65,11 @@ wallets, profile or live reward authorization is part of this foundation.
 fail-closed future months and the exact origin/account guard. Browser regression:
 `tests/season/month-preview-native.mjs` (Chromium or WebKit, isolated synthetic
 auth and network fixtures; never real accounts).
+
+`tests/season/bundle-sandbox-native.mjs` tests a deliberately synthetic future
+bundle under the preview CSP and opaque-origin iframe; it cannot read the fake
+account's parent document, local storage or cookies and cannot call an API.
+`tests/season/runtime-native.mjs` uses Playwright's synthetic clock to check the
+approved-bundle timer and resume path at winter and summer month boundaries,
+including skipping a month with an unapproved Live entry. Neither test adds a
+real future month to the shipped manifest.
