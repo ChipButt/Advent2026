@@ -35,9 +35,9 @@
 @media(max-width:340px){.kitchen-shell[data-mode=collect] .kitchen-counter-plane{height:30px}}
 /* Required ingredient cue follows actual alpha silhouette, never an icon tile. */
 .kitchen-shell[data-mode=collect] .kitchen-fall-item.kitchen-target-glow::before,.kitchen-shell[data-mode=collect] .kitchen-fall-item.kitchen-target-glow::after{content:none!important;display:none!important}
-.kitchen-shell[data-mode=collect] .kitchen-fall-item.kitchen-target-glow .kitchen-ingredient-art{filter:drop-shadow(.8px 0 #a87921) drop-shadow(-.8px 0 #a87921) drop-shadow(0 .8px #a87921) drop-shadow(0 -.8px #a87921) drop-shadow(0 0 3px #ffdd6d);animation:required-gold-pulse 1.25s ease-in-out infinite alternate}
-@keyframes required-gold-pulse{from{filter:drop-shadow(.8px 0 #a87921) drop-shadow(-.8px 0 #a87921) drop-shadow(0 .8px #a87921) drop-shadow(0 -.8px #a87921) drop-shadow(0 0 2px #ffdf88)}to{filter:drop-shadow(1px 0 #b17c19) drop-shadow(-1px 0 #b17c19) drop-shadow(0 1px #b17c19) drop-shadow(0 -1px #b17c19) drop-shadow(0 0 5px #ffcd3f)}}
-@media(prefers-reduced-motion:reduce){.kitchen-shell[data-mode=collect] .kitchen-fall-item.kitchen-target-glow .kitchen-ingredient-art{animation:none;filter:drop-shadow(.8px 0 #a87921) drop-shadow(-.8px 0 #a87921) drop-shadow(0 .8px #a87921) drop-shadow(0 -.8px #a87921) drop-shadow(0 0 3px #ffdd6d)}}
+.kitchen-shell[data-mode=collect] .kitchen-fall-item.kitchen-target-glow .kitchen-ingredient-art{filter:drop-shadow(.8px 0 #1f8619) drop-shadow(-.8px 0 #1f8619) drop-shadow(0 .8px #1f8619) drop-shadow(0 -.8px #1f8619) drop-shadow(0 0 3px #63ff2b);animation:required-green-pulse 1.25s ease-in-out infinite alternate}
+@keyframes required-green-pulse{from{filter:drop-shadow(.8px 0 #1f8619) drop-shadow(-.8px 0 #1f8619) drop-shadow(0 .8px #1f8619) drop-shadow(0 -.8px #1f8619) drop-shadow(0 0 2px #7cff40)}to{filter:drop-shadow(1px 0 #1f8619) drop-shadow(-1px 0 #1f8619) drop-shadow(0 1px #1f8619) drop-shadow(0 -1px #1f8619) drop-shadow(0 0 5px #54ff20)}}
+@media(prefers-reduced-motion:reduce){.kitchen-shell[data-mode=collect] .kitchen-fall-item.kitchen-target-glow .kitchen-ingredient-art{animation:none;filter:drop-shadow(.8px 0 #1f8619) drop-shadow(-.8px 0 #1f8619) drop-shadow(0 .8px #1f8619) drop-shadow(0 -.8px #1f8619) drop-shadow(0 0 3px #63ff2b)}}
 /* The shared frost button is 42px high. Reserve its row rather than overlap the HUD. */
 .kitchen-shell[data-mode=collect] .kitchen-hud{padding-top:51px!important}
 /* Full-size floor-standing appliance entry. Hotspots are unlabeled on art;
@@ -90,11 +90,11 @@ html.wellness-kitchen-active .app #villageHero[data-hero=gym]{
  height:calc(50% - min(38.75cqw,33.7cqh));
 }
 
-/* Bold, continuous gold alpha silhouette; no off-object sparks or flashing. */
+/* Bold, continuous neon-green alpha silhouette; no off-object sparks or flashing. */
 .kitchen-shell[data-mode=collect] .kitchen-fall-item.kitchen-target-glow .kitchen-ingredient-art,
 .kitchen-shell[data-mode=collect] .kitchen-target:not(.complete) .kitchen-ingredient-art{
  animation:none!important;
- filter:drop-shadow(1.8px 0 #ffd34b) drop-shadow(-1.8px 0 #ffd34b) drop-shadow(0 1.8px #ffd34b) drop-shadow(0 -1.8px #ffd34b) drop-shadow(0 0 3px #a66e0b)!important;
+ filter:drop-shadow(1.8px 0 #57ff27) drop-shadow(-1.8px 0 #57ff27) drop-shadow(0 1.8px #57ff27) drop-shadow(0 -1.8px #57ff27) drop-shadow(0 0 3px #15630d)!important;
 }
 .kitchen-shell[data-mode=collect] .kitchen-hud-stat{position:relative}
 .kitchen-shell[data-mode=collect] .kitchen-penalty-notice{position:absolute;top:100%;left:50%;transform:translate(-50%,-3px);background:#8d3434;color:#fff4da;border:1px solid #6f2525;border-radius:8px;padding:3px 7px;white-space:nowrap;font:700 14px/1 GymFredoka,sans-serif;pointer-events:none;z-index:7}

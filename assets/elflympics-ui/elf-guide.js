@@ -223,7 +223,7 @@ function mayorChoices(key){
   'gym-lift':[tip('Lift weights','Tap Lift repeatedly to raise and lower the weights until you finish 10 repetitions. Watch the progress bar.')],
   'gym-jump':[tip('Do star jumps','Tap Jump and allow each animation to finish. Complete 22 repetitions.')],
   kitchen:[kitchen,tip('Saved recipe cards','Previously completed recipes are marked in the recipe list. Tap one to view the recipe you earned.')],
-  kitchenPlay:[tip('Catch ingredients','Move the pot left and right to catch the gold-highlighted ingredients. Watch the required quantities and timer. Catching a wrong ingredient deducts one second.'),tip('Finish the recipe','Collect all required quantities before the time runs out to unlock the recipe. If you miss the goal, try again.')],
+  kitchenPlay:[tip('Catch ingredients','Move the pot left and right to catch the ingredients outlined in neon green. Watch the required quantities and timer. Catching a wrong ingredient deducts one second.'),tip('Finish the recipe','Collect all required quantities before the time runs out to unlock the recipe. If you miss the goal, try again.')],
   sauna:[sauna,tip('Sound and progress','The music toggle controls the relaxation sound. Follow the green bar until it is full; leaving an unfinished session may require restarting.')],
   hydration:[water],
   snow:[...routes.snow,snow],snowball:[...routes.snowball,snow],
