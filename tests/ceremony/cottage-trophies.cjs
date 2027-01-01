@@ -1,7 +1,7 @@
 const {chromium,webkit}=require(process.env.PLAYWRIGHT_MODULE||'playwright'),assert=require('node:assert/strict'),fs=require('fs'),path=require('path');
 (async()=>{const browser=await (process.env.ARCADE_ENGINE==='webkit'?webkit:chromium).launch({headless:true,executablePath:process.env.CHROMIUM||undefined,args:['--no-sandbox','--mute-audio']});
 try{for(const [width,height] of [[390,844],[320,568]]){const page=await browser.newPage({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:'reduce'}),errors=[];page.on('pageerror',e=>errors.push(e.message));const root=process.cwd(),host='https://elflympics-workshop-2026.pages.dev';
-const fixture=`<!doctype html><style>body{margin:0}iframe{width:100vw;height:100vh;border:0}</style><iframe src="/assets/village-house/index.html?connected=1&embedded=1&start=cottage"></iframe><script>
+const fixture=`<!doctype html><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{margin:0}iframe{display:block;width:100vw;height:100vh;border:0}</style><iframe src="/assets/village-house/index.html?connected=1&embedded=1&start=cottage"></iframe><script>
 const players=[{id:'a',name:'Aurora',avatar:{hat:2,outfitColor:2}},{id:'b',name:'Frost',avatar:{hat:1}},{id:'c',name:'Holly',avatar:{hat:3}},{id:'d',name:'Pine',avatar:{hat:4}}];
 const medals=[{id:'a',rank:1},{id:'b',rank:2},{id:'c',rank:3}];
 let calls=[];
