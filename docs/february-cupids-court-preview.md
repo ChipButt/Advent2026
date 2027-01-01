@@ -7,13 +7,16 @@ March through December are not yet ready.
 
 ## Player journey
 
-Visit the February village, where Cupid’s Court temporarily replaces the
-Wellness/Gym landmark in this preview. The actual Gym code, assets, resolutions,
-activity receipts and database records are preserved. The map reuses the existing
-Elfington shop, Arcade, cottage and Hall of Fame SVG art and the actual Wellness
-building vector facade with seasonal additions. The Community Heart sculpture on
-the roof shares the same progress as the giant rose-gold glass sculpture in the
-Court. Tap the building or Visit Cupid’s Court. Four marked thresholds show the
+Selecting February returns to the actual native Elfington Village tab. Only
+the existing Wellness landmark is replaced by a giant rose-gold glass Community
+Heart on its plinth, with a genuine matching wooden map sign. The real
+surrounding buildings, paths, cottages, header and five-tab shell remain in
+place. The fourth tab changes to Cupid’s Court. Tap the heart or that tab to
+open the versioned opaque-origin game iframe inside the actual village content.
+The retained native map and court share only a validated in-memory synthetic
+milestone record; no account, wallet, rewards or game score crosses this bridge.
+Profile → Preview a month → January restores the original Wellness landmark,
+tab, and genuine calendar date. Four marked thresholds show the
 reached/earned state and unlockable artwork; tap a reward to view its enlarged
 vector art.
 

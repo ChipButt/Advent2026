@@ -44,8 +44,15 @@ async function fit(expected){
 await snap('village-opening');
 assert.match(await village.locator('#villageHeroDate').textContent(),/February 2027 · preview/);
 for(const label of ['Adoption Center','General Store','Elflympics 2026 Hall of Fame','Arcade','Players’ Accommodation'])assert.equal(await map.locator('[aria-label="'+label+'"]').count(),1,label);
+if(w===390){
+ for(const label of ['General Store','Adoption Center']){
+  await map.locator('[aria-label="'+label+'"]').click();await village.locator('#villageContent').waitFor();assert.match(await village.locator('#title').textContent(),/Store|Adoption/);await page.locator('[data-nav=village]').click();await heart.waitFor();
+ }
+ await map.locator('[aria-label="Arcade"]').click();await page.locator('[data-nav=events].active').waitFor();await page.locator('[data-nav=village]').click();await heart.waitFor();
+ await map.locator('[aria-label="Elflympics 2026 Hall of Fame"]').click();await page.locator('#standingsView').waitFor();await page.locator('[data-nav=village]').click();await heart.waitFor();
+}
 await map.locator('[aria-label="Players’ Accommodation"]').click();await village.locator('#villageContent').waitFor();assert.match(await village.locator('#title').textContent(),/Accommodation/);await page.locator('[data-nav=village]').click();await heart.waitFor();
-await heart.click();await frame.locator('body').evaluate(()=>document.fonts.ready);await fit('court');await page.locator('#elfGuideHelp').click();await page.locator('#elfGuidePanel').waitFor();assert.match(await page.locator('#elfGuidePanel').textContent(),/Cupid/);await page.locator('#elfGuideHelp').click();await frame.locator('#courtHelp').click();assert.match(await frame.locator('.reward-popup').innerText(),/18 arrows/);await frame.locator('.reward-popup button').click();assert.match(await frame.locator('.heart-caption').innerText(),/0%/);await snap('heart-opening');
+const preGameRpc=rpcCalls.length;await heart.click();await frame.locator('body').evaluate(()=>document.fonts.ready);await fit('court');await page.locator('#elfGuideHelp').click();await page.locator('#elfGuidePanel').waitFor();assert.match(await page.locator('#elfGuidePanel').textContent(),/Cupid/);await page.locator('#elfGuideHelp').click();await frame.locator('#courtHelp').click();assert.match(await frame.locator('.reward-popup').innerText(),/18 arrows/);await frame.locator('.reward-popup button').click();assert.match(await frame.locator('.heart-caption').innerText(),/0%/);await snap('heart-opening');
 await frame.locator('#reviewScenario').selectOption('quarter');await fit('court');
 assert.match(await frame.locator('.heart-caption').innerText(),/249/);
 const touch=async locator=>{const rect=await locator.boundingBox();assert.ok(rect&&rect.width>18&&rect.height>18,JSON.stringify(rect));await page.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2);await page.waitForTimeout(60);};
@@ -96,7 +103,7 @@ assert.ok((await heart.textContent()).includes('49% filled'));
 await page.locator('[data-nav=wellness]').click();await frame.locator('#playCupid').waitFor();
 await page.locator('[data-nav=village]').click();await heart.waitFor();
 assert.equal(await page.evaluate(()=>ElfSeasonCalendar.liveAt()?.key),'2027-01');
-assert.equal(rpcCalls.some(x=>/season_preview|month_preview|preview_month|february|cupid|community_heart/.test(x)),false);
+assert.equal(rpcCalls.some(x=>/season_preview|month_preview|preview_month|february|cupid|community_heart/.test(x)),false);assert.deepEqual(rpcCalls.slice(preGameRpc).filter(x=>/elf_(?:arcade_(?:start|finish|cashout|progress)|resolutions_choose|wellness_(?:start|step)|kitchen_(?:start|step)|hydration_(?:start|finish)|village_(?:purchase|checkout|gift)|award_action)/.test(x)),[]);
 await nav.click();await seasons.click();await panel.locator('#seasonPreviewMonth').selectOption('2027-01');await panel.locator('#seasonPreviewOpen').click();await panel.waitFor({state:'detached'});await map.locator('[aria-label="Wellness Centre"]').waitFor();assert.equal(await heart.count(),0);assert.doesNotMatch(await village.locator('#villageHeroDate').textContent(),/February|preview/);await snap('january-restored');
 await nav.click();await seasons.click();await panel.locator('#seasonPreviewMonth').selectOption('2027-02');await panel.locator('#seasonPreviewOpen').click();await heart.waitFor();assert.match(await village.locator('#villageHeroDate').textContent(),/February/);assert.match(await heart.textContent(),/49%/);
 assert.deepEqual(errors,[]);

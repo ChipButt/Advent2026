@@ -2,11 +2,11 @@
 "use strict";
 const E=window.FebruaryHeart,R=E.RULES,app=document.getElementById("app"),asset="art/",shared="../../../../";
 const q=s=>app.querySelector(s),fmt=n=>Number(n).toLocaleString("en-GB"),ratio=n=>Math.min(1,Math.max(0,n/R.goal)),day=()=>String(community.day)+" February 2027";
-let community=E.community(),screen="village",round=null,roundSeed=240227,raf=0,lastFrame=0,elapsed=0,lastActorKey="",lastCountdown="",sound=false,lastVisualTotal=0,finishAt=null;
+let community=E.community(),screen="court",round=null,roundSeed=240227,raf=0,lastFrame=0,elapsed=0,lastActorKey="",lastCountdown="",sound=false,lastVisualTotal=0,finishAt=null;
 const params=new URLSearchParams(location.search),native=params.get("native")==="1";
 if(native){document.documentElement.classList.add("native-court");try{const saved=JSON.parse(params.get("state"));if(saved&&E.FIXTURES[saved.fixture])community=saved;}catch{}lastVisualTotal=community.total;}
 function publish(){if(native)parent.postMessage({type:"feb-preview-state",state:community},"*");}
-function backToVillage(){if(native)parent.postMessage({type:"feb-preview-back"},"*");else renderVillage();}
+function backToVillage(){if(native)parent.postMessage({type:"feb-preview-back"},"*");else renderCourt();}
 const audioFiles={mark:"select.ogg",miss:"error.ogg",wrong:"error.ogg",pair:"collect.ogg"};
 function effectSound(type){if(!sound||!audioFiles[type])return;try{const a=new Audio("../../../../../games/shared/audio/"+audioFiles[type]);a.volume=.25;void a.play().catch(()=>{});}catch{}}
 const HEART="M160 150C137 138 54 89 54 52C54 8 110-2 160 38C210-2 266 8 266 52C266 89 183 138 160 150Z";
@@ -28,20 +28,11 @@ function heartSculpture(progress,id="court",markers=true,from=progress){
  (markers?'<rect x="271" y="-5" width="56" height="128" rx="8" fill="#fff9e9" stroke="#bda270" stroke-width=".9" opacity=".96"/>':'')+cuts+'<path d="'+HEART+'" fill="none" stroke="url(#'+id+'gold)" stroke-width="6" stroke-linejoin="round"/><path d="M67 44C78 20 108 12 138 28M65 51L62 63" stroke="#fff9ea" stroke-width="5" stroke-linecap="round" fill="none" opacity=".68"/><path d="M80 121Q93 135 115 145M207 145Q229 135 241 120" stroke="#f4d39e" stroke-width="2.3" stroke-linecap="round" fill="none"/><g fill="#ffecc6" stroke="#b98c43"><path d="M39 43L42 49 48 52 42 55 39 61 36 55 30 52 36 49Z"/><path d="M270 7L273 13 279 16 273 19 270 25 267 19 261 16 267 13Z"/></g>';
 }
 function attachReview(){
- q("#reviewScenario")?.addEventListener("change",e=>{community=E.community(e.target.value);lastVisualTotal=community.total;screen==="court"?renderCourt():renderVillage();});
- q("#nextDay")?.addEventListener("click",()=>{if(E.nextDay(community)){screen==="court"?renderCourt():renderVillage();}});
+ q("#reviewScenario")?.addEventListener("change",e=>{community=E.community(e.target.value);lastVisualTotal=community.total;renderCourt();});
+ q("#nextDay")?.addEventListener("click",()=>{if(E.nextDay(community)){renderCourt();}});
 }
 function setScreen(name,html,review=true){
  cancelAnimationFrame(raf);raf=0;screen=name;app.dataset.screen=name;app.innerHTML=(review?reviewBar():"")+(native?"":brandBand())+html;attachReview();publish();
-}
-function mapArt(){
- return '<svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Elfington village, Cupid’s Court replacing Wellness attraction for February"><rect width="400" height="720" fill="#f5fbfc"/><image href="'+asset+'village.svg" x="0" y="0" width="400" height="520"/><image href="'+asset+'village-extension.svg" x="0" y="520" width="400" height="200"/><image href="'+shared+'village-house/hall-cabinet-complete.svg" x="175" y="126" width="50" height="62" preserveAspectRatio="xMidYMid meet"/><image href="'+asset+'court-building.svg" x="12" y="100" width="172" height="180"/><g transform="translate(36 111) scale(.39)">'+heartSculpture(ratio(community.total),"mapHeart",false)+'</g><g transform="translate(100 288)"><path d="M-76-14H76L73 10H-73Z" fill="#8e4860" stroke="#65402c" stroke-width="2"/><path d="M-70-10H70M-70 6H70" stroke="#e4b687" stroke-width=".8"/><text y="2" font-family="Georgia,serif" text-anchor="middle" font-size="13" font-weight="700" fill="#fff2d4">Cupid’s Court</text></g><g id="mapCourt" role="button" tabindex="0" aria-label="Visit Cupid’s Court"><rect x="12" y="100" width="172" height="200" rx="10" fill="transparent"/></g></svg>';
-}
-function renderVillage(){
- setScreen("village",'<section class="screen village-screen"><div class="village-title-block"><h1>Welcome to February</h1><p>Kindness is growing in the village.</p></div><div class="map-art">'+mapArt()+'<div class="village-progress"><span>Community Heart</span><div class="tiny-track" aria-hidden="true"><i style="width:'+Math.round(ratio(community.total)*100)+'%"></i></div><strong>'+Math.floor(ratio(community.total)*100)+'%</strong></div></div><button type="button" class="primary" id="visitCourt">'+heartIcon()+'Visit Cupid’s Court</button></section>');
- q("#visitCourt").onclick=renderCourt;q("#mapCourt").onclick=renderCourt;q("#mapCourt").onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();renderCourt();}};
- const container=q(".map-art"),map=container.querySelector("svg"),rect=container.getBoundingClientRect(),height=Math.max(520,Math.min(720,400*rect.height/Math.max(1,rect.width)));
- map.setAttribute("viewBox","0 0 400 "+height);
 }
 function rewardHTML(item){
  return '<button type="button" class="reward '+(item.reached?'reached ':'')+(item.earned?'earned':'')+'" data-reward="'+item.key+'" aria-label="'+item.name+', '+item.percent+'%, '+(item.earned?'earned':item.reached?'milestone reached, not yet qualified':'locked')+'"><span class="pct">'+item.percent+'%</span><img src="'+asset+item.art+'" alt=""><span class="name">'+item.name+'</span><span class="state">'+(item.earned?'✓ Earned':item.reached?'Reached':'Locked')+'</span></button>';
@@ -171,5 +162,5 @@ function finishGame(){
  setScreen("result",'<section class="screen result-screen"><img class="result-emblem" src="'+asset+'reward-lantern.svg" alt=""><h1>'+title+'</h1><p>'+result.pairs+' '+(result.pairs===1?"pair":"pairs")+' matched · Best streak '+result.bestStreak+'</p><div class="result-metrics"><div><strong>'+fmt(result.score)+'</strong><small>Game score</small></div><div><strong>+'+result.credit+'</strong><small>Pairs contributed</small></div></div>'+(awards?'<div class="result-awards">✓ '+awards+'</div>':'')+(result.bonusOpened?'<p>Community Heart full early! Golden Heart stretch unlocked.</p>':'')+'<div class="result-heart">Community Heart '+Math.floor(ratio(community.total)*100)+'% · '+community.today+'/'+R.dailyCap+' contributed today</div><button type="button" class="primary" id="returnCourt">'+heartIcon()+'Back to Community Heart</button><button type="button" class="secondary" id="again">'+(result.capReached?'Play again (practice)':'Play again')+'</button></section>',false);
  q("#returnCourt").onclick=renderCourt;q("#again").onclick=startGame;
 }
-if(native)renderCourt();else renderVillage();
+renderCourt();
 })();
