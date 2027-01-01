@@ -2,14 +2,14 @@
    override and never an account, wallet, score, or production entitlement. */
 (()=>{
  "use strict";
- let currentOwner=null,selected=null,activeDialog=null,allowed=null;
+ let currentOwner=null,selected=null,activeDialog=null,allowed=null,nativeMonth=null,synthetic=null;
  const calendar=()=>window.ElfSeasonCalendar;
  function clear(){
-  currentOwner=null;selected=null;allowed=null;
+  currentOwner=null;selected=null;allowed=null;nativeMonth=null;synthetic=null;
   if(activeDialog){const d=activeDialog;activeDialog=null;d.remove();}
  }
  function isAllowed(){try{return allowed?.()===true;}catch{return false;}}
- function open(owner,check,openJanuary){
+ function open(owner,check,openJanuary,openNative){
   if(typeof check!=="function"||check()!==true||!calendar()?.canPreview({
    origin:location.origin,config:window.ELFLYMPICS_CONFIG,owner,profileId:owner,current:true
   }))return false;
@@ -39,7 +39,7 @@
    if(preview.kind==="existing-january"){
     $("#seasonPreviewState").textContent="January · existing Workshop";
     $("#seasonPreviewCopy").textContent="January is already available in the ordinary Workshop. Replay the January welcome without recording an acknowledgement.";
-    openButton.textContent="Preview January Welcome";
+    openButton.textContent=nativeMonth?"Return to January":"Preview January Welcome";
    }else{
     $("#seasonPreviewState").textContent=month.name+" · ready for review";
     $("#seasonPreviewCopy").textContent="Preview "+preview.version+". This isolated preview cannot access your player account, tickets or scores.";
@@ -52,7 +52,8 @@
    if(!isAllowed()){clear();return;}
    const month=calendar().recordFor(selected),preview=month?.preview;
    if(!preview)return;
-   if(preview.kind==="existing-january"){close();openJanuary?.();return;}
+   if(preview.kind==="existing-january"){const wasNative=!!nativeMonth;nativeMonth=null;close();if(wasNative)openNative?.();else openJanuary?.();return;}
+   if(month.key==="2027-02"&&preview.version==="feb-heart-v1"){nativeMonth=month.key;close();openNative?.();return;}
    if(preview.kind!=="bundle")return;
    // Opaque-origin frame: no cookies/storage of the account, no parent access,
    // no forms, no navigation privileges; no message listener/real API bridge.
@@ -73,5 +74,7 @@
   if(activeDialog!==d||!isAllowed())return false;
   d.showModal();return true;
  }
- window.ElfSeasonPreview=Object.freeze({open,clear});
+ function nativeSnapshot(){return isAllowed()&&nativeMonth==="2027-02"?{month:nativeMonth,state:synthetic?{...synthetic,earned:[...synthetic.earned]}:null}:null;}
+ function saveSynthetic(data){if(!nativeSnapshot()||!data||!["opening","quarter","half","threequarters","full","late","early","stretch","final"].includes(data.fixture))return false;const ints=["day","total","monthPairs","today","runs"];if(!ints.every(k=>Number.isSafeInteger(data[k])&&data[k]>=0)||data.day<1||data.day>28||data.total>1500||data.today>20||data.monthPairs>560||data.runs>10000||typeof data.bonusOpen!=="boolean"||!Array.isArray(data.earned)||!data.earned.every(k=>["glasses","balloon","roses","lantern","golden"].includes(k)))return false;synthetic={fixture:data.fixture,day:data.day,total:data.total,monthPairs:data.monthPairs,today:data.today,runs:data.runs,bonusOpen:data.bonusOpen,earned:[...new Set(data.earned)]};return true;}
+ window.ElfSeasonPreview=Object.freeze({open,clear,nativeSnapshot,saveSynthetic});
 })();

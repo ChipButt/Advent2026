@@ -2198,7 +2198,7 @@ function mountSeasonPreview(host){
  const button=document.createElement("button");button.type="button";button.id="seasonPreviewButton";button.className="secondary profile-action profile-tile";button.textContent="Preview a month";
  button.onclick=()=>{
   if(!canPreviewSeason()||state.view!=="profile"||messageAckBusy||shownMessage||document.hidden||state.race||officialStartBusy||pendingOfficialSaves||document.querySelector("dialog[open]"))return;
-  window.ElfSeasonPreview.open(state.session.user.id,()=>canPreviewSeason()&&state.view==="profile",openJanuaryWelcomePreview);
+  window.ElfSeasonPreview.open(state.session.user.id,()=>canPreviewSeason(),openJanuaryWelcomePreview,()=>{show("village");window.ElfVillageWorldBrand?.();});
  };
  const january=host.querySelector("#januaryWelcomePreview"),settings=host.querySelector("#profileSettingsToggle");
  if(january)january.after(button);else if(settings)settings.before(button);else host.append(button);

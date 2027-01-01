@@ -3,6 +3,10 @@
 const E=window.FebruaryHeart,R=E.RULES,app=document.getElementById("app"),asset="art/",shared="../../../../";
 const q=s=>app.querySelector(s),fmt=n=>Number(n).toLocaleString("en-GB"),ratio=n=>Math.min(1,Math.max(0,n/R.goal)),day=()=>String(community.day)+" February 2027";
 let community=E.community(),screen="village",round=null,roundSeed=240227,raf=0,lastFrame=0,elapsed=0,lastActorKey="",lastCountdown="",sound=false,lastVisualTotal=0,finishAt=null;
+const params=new URLSearchParams(location.search),native=params.get("native")==="1";
+if(native){document.documentElement.classList.add("native-court");try{const saved=JSON.parse(params.get("state"));if(saved&&E.FIXTURES[saved.fixture])community=saved;}catch{}lastVisualTotal=community.total;}
+function publish(){if(native)parent.postMessage({type:"feb-preview-state",state:community},"*");}
+function backToVillage(){if(native)parent.postMessage({type:"feb-preview-back"},"*");else renderVillage();}
 const audioFiles={mark:"select.ogg",miss:"error.ogg",wrong:"error.ogg",pair:"collect.ogg"};
 function effectSound(type){if(!sound||!audioFiles[type])return;try{const a=new Audio("../../../../../games/shared/audio/"+audioFiles[type]);a.volume=.25;void a.play().catch(()=>{});}catch{}}
 const HEART="M160 150C137 138 54 89 54 52C54 8 110-2 160 38C210-2 266 8 266 52C266 89 183 138 160 150Z";
@@ -28,7 +32,7 @@ function attachReview(){
  q("#nextDay")?.addEventListener("click",()=>{if(E.nextDay(community)){screen==="court"?renderCourt():renderVillage();}});
 }
 function setScreen(name,html,review=true){
- cancelAnimationFrame(raf);raf=0;screen=name;app.dataset.screen=name;app.innerHTML=(review?reviewBar():"")+brandBand()+html;attachReview();
+ cancelAnimationFrame(raf);raf=0;screen=name;app.dataset.screen=name;app.innerHTML=(review?reviewBar():"")+(native?"":brandBand())+html;attachReview();publish();
 }
 function mapArt(){
  return '<svg viewBox="0 0 400 520" preserveAspectRatio="xMidYMin meet" role="img" aria-label="Elfington village, Cupid’s Court replacing Wellness attraction for February"><rect width="400" height="720" fill="#f5fbfc"/><image href="'+asset+'village.svg" x="0" y="0" width="400" height="520"/><image href="'+asset+'village-extension.svg" x="0" y="520" width="400" height="200"/><image href="'+shared+'village-house/hall-cabinet-complete.svg" x="175" y="126" width="50" height="62" preserveAspectRatio="xMidYMid meet"/><image href="'+asset+'court-building.svg" x="12" y="100" width="172" height="180"/><g transform="translate(36 111) scale(.39)">'+heartSculpture(ratio(community.total),"mapHeart",false)+'</g><g transform="translate(100 288)"><path d="M-76-14H76L73 10H-73Z" fill="#8e4860" stroke="#65402c" stroke-width="2"/><path d="M-70-10H70M-70 6H70" stroke="#e4b687" stroke-width=".8"/><text y="2" font-family="Georgia,serif" text-anchor="middle" font-size="13" font-weight="700" fill="#fff2d4">Cupid’s Court</text></g><g id="mapCourt" role="button" tabindex="0" aria-label="Visit Cupid’s Court"><rect x="12" y="100" width="172" height="200" rx="10" fill="transparent"/></g></svg>';
@@ -58,7 +62,7 @@ function renderCourt(){
  const bonus=community.bonusOpen?'<button class="stretch" type="button" id="bonusReward" aria-label="Golden Heart statue, stretch reward"><img src="'+asset+E.BONUS.art+'" alt=""><div class="copy"><strong>'+(community.total>=R.stretch?'✓ Golden Heart achieved':'Golden Heart stretch')+'</strong><div class="tiny-track"><i style="width:'+Math.min(100,Math.max(0,(community.total-R.goal)/(R.stretch-R.goal)*100))+'%"></i></div></div><span>'+fmt(Math.min(R.stretch,community.total))+' / '+fmt(R.stretch)+'</span></button>':'';
  const from=ratio(lastVisualTotal);lastVisualTotal=community.total;
  setScreen("court",'<section class="screen court-screen">'+topRow("Cupid’s Court","Fill our Community Heart!",true,'<button type="button" class="back" id="courtHelp" aria-label="How to play">?</button>')+'<div class="heart-card"><svg viewBox="0 -4 330 188" role="img" aria-label="Community Heart '+pct+' percent filled" preserveAspectRatio="xMidYMid meet">'+heartSculpture(ratio(community.total),"courtHeart",true,from)+'</svg><div class="heart-caption"><strong>'+pct+'%</strong> &nbsp; '+fmt(Math.min(community.total,R.goal))+' / '+fmt(R.goal)+' pairs<small>'+fmt(community.monthPairs)+' of your pairs this month · '+community.today+'/'+R.dailyCap+' today</small></div></div><section class="milestone-wrap"><p class="milestone-heading"><span>Exclusive milestone rewards</span><span>'+rows.filter(r=>r.earned).length+' earned</span></p><div class="milestones">'+rows.slice(0,4).map(rewardHTML).join("")+'</div></section>'+bonus+'<p class="qualification">'+(community.monthPairs>=R.qualification?'✓ You qualify for reached rewards':'Contribute '+Math.max(0,R.qualification-community.monthPairs)+' more pairs to qualify')+'</p><button type="button" class="primary" id="playCupid">'+heartIcon()+(cap>0?'Play Cupid':'Play Cupid (practice)')+'</button></section>');
- q("#goBack").onclick=renderVillage;q("#playCupid").onclick=startGame;q("#courtHelp").onclick=showHelp;
+ q("#goBack").onclick=backToVillage;q("#playCupid").onclick=startGame;q("#courtHelp").onclick=showHelp;
  for(const button of app.querySelectorAll("[data-reward]"))button.onclick=()=>showReward(button.dataset.reward);
  q("#bonusReward")?.addEventListener("click",()=>showReward("golden"));
  const filled=q(".liquid-rise");if(filled&&!matchMedia("(prefers-reduced-motion: reduce)").matches){
@@ -167,5 +171,5 @@ function finishGame(){
  setScreen("result",'<section class="screen result-screen"><img class="result-emblem" src="'+asset+'reward-lantern.svg" alt=""><h1>'+title+'</h1><p>'+result.pairs+' '+(result.pairs===1?"pair":"pairs")+' matched · Best streak '+result.bestStreak+'</p><div class="result-metrics"><div><strong>'+fmt(result.score)+'</strong><small>Game score</small></div><div><strong>+'+result.credit+'</strong><small>Pairs contributed</small></div></div>'+(awards?'<div class="result-awards">✓ '+awards+'</div>':'')+(result.bonusOpened?'<p>Community Heart full early! Golden Heart stretch unlocked.</p>':'')+'<div class="result-heart">Community Heart '+Math.floor(ratio(community.total)*100)+'% · '+community.today+'/'+R.dailyCap+' contributed today</div><button type="button" class="primary" id="returnCourt">'+heartIcon()+'Back to Community Heart</button><button type="button" class="secondary" id="again">'+(result.capReached?'Play again (practice)':'Play again')+'</button></section>',false);
  q("#returnCourt").onclick=renderCourt;q("#again").onclick=startGame;
 }
-renderVillage();
+if(native)renderCourt();else renderVillage();
 })();

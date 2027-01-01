@@ -24,6 +24,7 @@ function context(){
  const village=$('villageView');
  if(village&&!village.hidden){
   const d=docOf(q('iframe',village));
+  if(d&&visible(q('#februaryCourtFrame',d))&&window.ElfSeasonPreview?.nativeSnapshot())return {key:'cupid',doc:d,host:document.body};
   if(d&&(active==='wellness'||d.documentElement.classList.contains('gym-room-active')||visible(q('.hydration-cooler-stage,.hydration-shell',d)))){
    let key='wellness';const inside=sel=>visible(q(sel,d));
    if(inside('.hydration-cooler-stage,.hydration-shell'))key='hydration';
@@ -189,7 +190,7 @@ function postCeremonyChoices(key){
 // Elfington assistance is deliberately scoped to the player's current screen.
 // The championship walkthroughs remain available only in the historical mode.
 const tip=(label,text)=>route(label,[done(text)]);
-const screenLabels={home:'My Cottage',cottage:'My Cottage',visitor:'Visiting a cottage',village:'Village',shop:'General Store',catalogue:'Shop catalogue',shopitem:'Shop item',basket:'Basket',adoption:'Adoption Centre',companion:'Companion',tree:'Tree decorations',house:'Cottage design',accommodation:'Players’ Accommodation',events:'Arcade',arcadeList:'Games',arcadeDetail:'Game details',event:'Game',standings:'Hall of Fame',awards:'Personal Awards',profile:'Profile',profileHelp:'How it works',avatar:'Edit My Elf',snow:'Snowball arena',snowball:'Snowball arena',wellness:'Wellness Centre',gym:'Gym','gym-run':'Treadmill','gym-lift':'Weights','gym-jump':'Star jumps',kitchen:'Kitchen',kitchenPlay:'Collect ingredients',sauna:'Sauna',hydration:'Water cooler'};
+const screenLabels={cupid:'Cupid’s Court',home:'My Cottage',cottage:'My Cottage',visitor:'Visiting a cottage',village:'Village',shop:'General Store',catalogue:'Shop catalogue',shopitem:'Shop item',basket:'Basket',adoption:'Adoption Centre',companion:'Companion',tree:'Tree decorations',house:'Cottage design',accommodation:'Players’ Accommodation',events:'Arcade',arcadeList:'Games',arcadeDetail:'Game details',event:'Game',standings:'Hall of Fame',awards:'Personal Awards',profile:'Profile',profileHelp:'How it works',avatar:'Edit My Elf',snow:'Snowball arena',snowball:'Snowball arena',wellness:'Wellness Centre',gym:'Gym','gym-run':'Treadmill','gym-lift':'Weights','gym-jump':'Star jumps',kitchen:'Kitchen',kitchenPlay:'Collect ingredients',sauna:'Sauna',hydration:'Water cooler'};
 function mayorChoices(key){
  const status=()=>{try{return window.ElfArcadeHub?.status?.()||null}catch{return null}};
  const tickets=tip('Tickets and prizes','Play eligible Arcade games to earn Tickets. Spend them in the General Store or Adoption Centre, or buy snowballs using the balance at the top of the app.');
@@ -208,7 +209,7 @@ function mayorChoices(key){
   home:[resolution,tickets,care,tip('Decorate my cottage','Tap the tree or cottage to open its editor. Your changes save automatically.'),tip('Read the Elfington Times','Tap the noticeboard in your garden to read current news.')],
   cottage:[resolution,tip('Gifts and thank-yous','Tap the present to view gifts. When you open one, you can send a thank-you to its sender; the envelope shows thank-yous received.'),care,tip('Read the Elfington Times','Tap the noticeboard in your garden to read current news.'),...routes.cottage.filter(x=>['Name my cottage','Decorate my tree','Decorate my cottage','Edit my elf','Visit another cottage'].includes(x.label))],
   visitor:[tip('Send a gift','Use the gift option while visiting a cottage to give something you own or choose a gift from the shop.'),tip('Visit another cottage','Return to Players’ Accommodation and select another cottage.'),...routes.visitor.filter(x=>x.label==='How to throw snowballs'),snow],
-  village:[visit,tip('Shop and adopt','Tap the General Store to browse clothing and decorations, or the Adoption Centre to meet a companion.'),tip('Explore the Hall of Fame','Tap the Hall of Fame cabinet for the final 2026 results and closing ceremony.'),tip('Explore the Village','Tap a building or use the bottom tabs to open the Arcade, Wellness Centre or your cottage.')],
+  village:[visit,tip('Shop and adopt','Tap the General Store to browse clothing and decorations, or the Adoption Centre to meet a companion.'),tip('Explore the Hall of Fame','Tap the Hall of Fame cabinet for the final 2026 results and closing ceremony.'),tip('Explore the Village','Tap a building or use the bottom tabs to open the Arcade, seasonal attraction or your cottage.')],
   accommodation:[tip('Find a player','Use the player search, then tap their cottage to visit.'),tip('Give a gift','Visit a player and use their gift option.')],
   events:[arcadePlay,tickets,featured,results],
   arcadeList:[tip('Find a game','Search or filter the game list, then tap a card to see its instructions and high scores.'),featured,tickets,tip('Change game area','Use the back control to return to the Arcade room and choose machines or table games.')],
@@ -217,6 +218,7 @@ function mayorChoices(key){
   awards:[tip('My awards','Tap a badge to see its requirements. Full-colour current badges are earned; grey current badges are unearned. Retired badges you earned keep a muted colour, while retired badges you never earned are fully grey. Retired badges can no longer be earned.')],
   profile:[tip('My account settings','Open Settings for your name, password and notifications. Changes only take effect when saved.'),tip('Edit my elf','Tap Edit My Elf, select a category and customise your elf. Changes are saved automatically.'),tip('Personal Awards','Tap Personal Awards to view your collection and current requirements.'),tip('How it works','Open How it works for general help about the app.')],
   profileHelp:[tip('Use the help topics','Choose a topic to read about accounts, games, the village or Wellness. Return to Profile when finished.')],
+  cupid:[tip('Play Cupid','Shoot an elf, then another elf with the matching symbol. You have 18 arrows and 45 seconds.'),tip('Community Heart','Each matched pair contributes toward the shared milestones. Preview values are simulated.'),tip('Milestone rewards','Contribute five pairs this month to qualify for reached reward milestones.')],
   wellness:[gym,kitchen,sauna,water,tip('Ask Willow','Tap the reception desk for Willow’s help. She can explain Wellness activities and the resolutions.')],
   gym:[gym,tip('Treadmill','Tap the treadmill and Run until you reach 200 metres.'),tip('Weights','Tap the weights and Lift to complete 10 repetitions.'),tip('Star jumps','Tap the star-jump area and Jump to complete 22 repetitions.')],
   'gym-run':[tip('Run on the treadmill','Tap Run until the progress reaches 200 metres. Stay on this station until complete.')],

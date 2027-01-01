@@ -13,7 +13,7 @@ const ctx=await browser.newContext({viewport:{width:w,height:h},isMobile:w<500,h
 const page=await ctx.newPage(),errors=[],rpcCalls=[];let ordinaryPending=scenario==='priority';page.on('pageerror',e=>{errors.push(String(e));console.log('APP_ERROR',String(e))});
 await page.route('**/*',async r=>{const u=new URL(r.request().url());if(u.origin!==host&&u.origin!==db)return r.abort();const json=obj=>r.fulfill({contentType:'application/json',body:JSON.stringify(obj)});
 if(u.pathname==='/')return r.fulfill({contentType:'text/html',body:doc});if(u.pathname==='/config.js')return r.fulfill({contentType:'application/javascript',body:'window.ELFLYMPICS_CONFIG='+JSON.stringify({environment:isolated?'staging':'live',expandedFeatures:true,isolated,supabaseUrl:db,publishableKey:'fixture-key'})});
-if(u.origin===db){const p=u.pathname.slice(1);rpcCalls.push(p);if(p==='auth/v1/user')return json(user);if(p==='functions/v1/family-clubhouse')return json({family:false});if(p==='rest/v1/profiles')return json([profile]);if(p==='rest/v1/events')return json(events);if(p==='rest/v1/overall_standings')return json([ranked]);if(p==='rest/v1/rpc/elf_my_moderation')return json({status:'active',messages:ordinaryPending?[{id:'00000000-0000-4000-8000-000000000099',title:'Ordinary message',body:'Existing organiser notice.'}]:[]});if(p==='rest/v1/rpc/elf_ack_competitor_message'){ordinaryPending=false;return json(true);}if(p==='rest/v1/rpc/elf_winter_sync')return json({enabled:true,balance:27,metrics:{},earned:[],incoming:[],hits:{}});if(p==='rest/v1/rpc/elf_snowball_supply')return json({tickets:27,snowballs:12,separate:true});if(p==='rest/v1/rpc/elf_arcade_catalog')return json({open:true,opens_at:'2027-01-01T00:00:00Z',server_now:'2027-01-01T10:00:00Z',games:catalog,weekly:{game_id:'star-battle',week_start:'2027-01-01',reward_kind:'snowball'},wallet:{tickets:27,snowballs:12}});return json([])}
+if(u.origin===db){const p=u.pathname.slice(1);rpcCalls.push(p);if(p==='auth/v1/user')return json(user);if(p==='functions/v1/family-clubhouse')return json({family:false});if(p==='rest/v1/profiles')return json([profile]);if(p==='rest/v1/events')return json(events);if(p==='rest/v1/overall_standings')return json([ranked]);if(p==='rest/v1/rpc/elf_my_moderation')return json({status:'active',messages:ordinaryPending?[{id:'00000000-0000-4000-8000-000000000099',title:'Ordinary message',body:'Existing organiser notice.'}]:[]});if(p==='rest/v1/rpc/elf_ack_competitor_message'){ordinaryPending=false;return json(true);}if(p==='rest/v1/rpc/elf_village_directory')return json({owner,players:[{id:owner,name:'Chip Tester',avatar:profile.avatar_config,cottage:{},companion:null}],store:{balance:27,adopted:[],looks:{}}});if(p==='rest/v1/rpc/elf_village_shop')return json({balance:27,inventory:{}});if(p==='rest/v1/rpc/elf_winter_sync')return json({enabled:true,balance:27,metrics:{},earned:[],incoming:[],hits:{}});if(p==='rest/v1/rpc/elf_snowball_supply')return json({tickets:27,snowballs:12,separate:true});if(p==='rest/v1/rpc/elf_arcade_catalog')return json({open:true,opens_at:'2027-01-01T00:00:00Z',server_now:'2027-01-01T10:00:00Z',games:catalog,weekly:{game_id:'star-battle',week_start:'2027-01-01',reward_kind:'snowball'},wallet:{tickets:27,snowballs:12}});return json([])}
 const f=path.join(root,decodeURIComponent(u.pathname));if(!f.startsWith(root)||!fs.existsSync(f))return r.fulfill({status:404});const file=fs.statSync(f).isDirectory()?path.join(f,'index.html'):f;if(!fs.existsSync(file))return r.fulfill({status:404});const headers={};if(/\/seasons\/2027-02\/.+\/preview\.html$/.test(u.pathname))headers['Content-Security-Policy']=fs.readFileSync('_headers','utf8').split('\n').find(line=>line.trimStart().startsWith('Content-Security-Policy:')).trim().replace(/^Content-Security-Policy: /,'');if(u.pathname.endsWith('gym-fredoka.ttf'))headers['Access-Control-Allow-Origin']='*';return r.fulfill({contentType:mime[path.extname(file)]||({'.ttf':'font/ttf','.ogg':'audio/ogg'}[path.extname(file)]||'application/octet-stream'),headers,body:fs.readFileSync(file)})});
 await page.goto(host+'/?month=2027-03&preview=2027-03');await page.locator('.masthead #accountButton').waitFor();await page.waitForFunction(()=>document.querySelector('#accountButton')?.getAttribute('aria-label')==='Chip Tester');
 const out=process.env.PROOF_DIR||"/tmp/elfington-february-proof";fs.mkdirSync(out,{recursive:true});
@@ -22,9 +22,9 @@ const nav=page.locator('[data-nav=profile]').first(),seasons=page.locator('#seas
 await nav.click();await seasons.click();const panel=page.locator('#seasonPreviewDialog');
 await panel.locator('#seasonPreviewMonth').selectOption('2027-02');
 assert.match(await panel.locator('#seasonPreviewState').innerText(),/February · ready for review/);
-await panel.locator('#seasonPreviewOpen').click();await panel.locator('iframe').waitFor();
-const frame=panel.frameLocator('iframe'),appRoot=frame.locator('#app');
-await appRoot.locator('#visitCourt').waitFor();await frame.locator('body').evaluate(()=>document.fonts.ready);
+await panel.locator('#seasonPreviewOpen').click();await panel.waitFor({state:'detached'});
+const village=page.frameLocator('#villageView>iframe'),map=village.locator('#villageMap'),heart=map.locator('[aria-label="Community Heart"]'),frame=village.frameLocator('#februaryCourtFrame'),appRoot=frame.locator('#app');
+try{await heart.waitFor({timeout:20000});}catch(e){await page.screenshot({path:out+'/failure.jpg'});console.log(await village.locator('body').innerText(),errors);throw e;}await village.locator('body').evaluate(()=>document.fonts.ready);
 const snap=async label=>page.screenshot({path:out+'/'+w+'-'+label+'.jpg',type:'jpeg',quality:92});
 async function fit(expected){
  const metrics=await appRoot.evaluate(a=>{
@@ -41,8 +41,11 @@ async function fit(expected){
  }
 
 }
-await fit('village');await snap('village-opening');
-await frame.locator('#visitCourt').click();await fit('court');await frame.locator('#courtHelp').click();assert.match(await frame.locator('.reward-popup').innerText(),/18 arrows/);await frame.locator('.reward-popup button').click();assert.match(await frame.locator('.heart-caption').innerText(),/0%/);await snap('heart-opening');
+await snap('village-opening');
+assert.match(await village.locator('#villageHeroDate').textContent(),/February 2027 · preview/);
+for(const label of ['Adoption Center','General Store','Elflympics 2026 Hall of Fame','Arcade','Players’ Accommodation'])assert.equal(await map.locator('[aria-label="'+label+'"]').count(),1,label);
+await map.locator('[aria-label="Players’ Accommodation"]').click();await village.locator('#villageContent').waitFor();assert.match(await village.locator('#title').textContent(),/Accommodation/);await page.locator('[data-nav=village]').click();await heart.waitFor();
+await heart.click();await frame.locator('body').evaluate(()=>document.fonts.ready);await fit('court');await page.locator('#elfGuideHelp').click();await page.locator('#elfGuidePanel').waitFor();assert.match(await page.locator('#elfGuidePanel').textContent(),/Cupid/);await page.locator('#elfGuideHelp').click();await frame.locator('#courtHelp').click();assert.match(await frame.locator('.reward-popup').innerText(),/18 arrows/);await frame.locator('.reward-popup button').click();assert.match(await frame.locator('.heart-caption').innerText(),/0%/);await snap('heart-opening');
 await frame.locator('#reviewScenario').selectOption('quarter');await fit('court');
 assert.match(await frame.locator('.heart-caption').innerText(),/249/);
 const touch=async locator=>{const rect=await locator.boundingBox();assert.ok(rect&&rect.width>18&&rect.height>18,JSON.stringify(rect));await page.touchscreen.tap(rect.x+rect.width/2,rect.y+rect.height/2);await page.waitForTimeout(60);};
@@ -88,11 +91,14 @@ if(w===390){
  await frame.locator('#finishRound').click();await frame.locator('#returnCourt').click();
  await frame.locator('#reviewScenario').selectOption('stretch');await fit('court');await snap('heart-bonus');
 }
-await frame.locator('#goBack').click();await fit('village');await snap('village-progress');
+await frame.locator('#reviewScenario').selectOption('half');await frame.locator('#goBack').click();await heart.waitFor();await snap('village-progress');
+assert.ok((await heart.textContent()).includes('49% filled'));
+await page.locator('[data-nav=wellness]').click();await frame.locator('#playCupid').waitFor();
+await page.locator('[data-nav=village]').click();await heart.waitFor();
 assert.equal(await page.evaluate(()=>ElfSeasonCalendar.liveAt()?.key),'2027-01');
 assert.equal(rpcCalls.some(x=>/season_preview|month_preview|preview_month|february|cupid|community_heart/.test(x)),false);
-await panel.locator('#seasonPreviewBack').click();assert.equal(await panel.locator('iframe').count(),0);
-await panel.locator('#seasonPreviewClose').click();await panel.waitFor({state:'detached'});
+await nav.click();await seasons.click();await panel.locator('#seasonPreviewMonth').selectOption('2027-01');await panel.locator('#seasonPreviewOpen').click();await panel.waitFor({state:'detached'});await map.locator('[aria-label="Wellness Centre"]').waitFor();assert.equal(await heart.count(),0);assert.doesNotMatch(await village.locator('#villageHeroDate').textContent(),/February|preview/);await snap('january-restored');
+await nav.click();await seasons.click();await panel.locator('#seasonPreviewMonth').selectOption('2027-02');await panel.locator('#seasonPreviewOpen').click();await heart.waitFor();assert.match(await village.locator('#villageHeroDate').textContent(),/February/);assert.match(await heart.textContent(),/49%/);
 assert.deepEqual(errors,[]);
 console.log('PASS February actual scalable playable preview, touch hit/miss and milestone '+w);
 await ctx.close();
