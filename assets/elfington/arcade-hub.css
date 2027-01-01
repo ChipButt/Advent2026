@@ -1932,3 +1932,42 @@ dialog.arcade-confirm-dialog::backdrop{background:rgba(8,17,24,.66)}
  #arcadeControlsGuide .arcade-controls-guide-actions button{min-height:40px;padding:6px 8px;font-size:12px}
  #arcadeControlsGuide .arcade-help-guide-page img{max-height:75px}
 }
+
+
+/* The Jigsaw chooser remains inside the village chrome, unlike the full-screen
+   table guides. Let the artwork consume only the remaining space; the piece
+   selector, reward, guide, save status and action buttons must never shrink. */
+#arcadeHub[data-game=jigsaw][data-screen=detail]>.jigsaw-setup-heading{flex:0 0 auto}
+#arcadeHub[data-game=jigsaw][data-screen=detail]>.arcade-jigsaw-setup{
+ display:flex;flex-direction:column;flex:0 1 auto;min-height:0;max-height:100%;overflow:hidden;gap:5px;padding:5px 9px 7px;
+}
+#arcadeHub[data-game=jigsaw] .arcade-jigsaw-setup>*{flex:0 0 auto}
+#arcadeHub[data-game=jigsaw] .jigsaw-picture-picker{
+ flex:0 1 auto;min-height:0;grid-auto-rows:minmax(0,1fr);height:116px;gap:5px;
+}
+#arcadeHub[data-game=jigsaw] .jigsaw-picture-picker:has(>button:nth-child(4)){height:237px}
+#arcadeHub[data-game=jigsaw] .jigsaw-picture-picker:has(>button:nth-child(7)){height:358px}
+#arcadeHub[data-game=jigsaw] .jigsaw-picture-picker button{
+ min-height:0;grid-template-rows:minmax(0,1fr) auto;gap:3px;padding:3px;
+}
+#arcadeHub[data-game=jigsaw] .jigsaw-picture-picker img{
+ width:100%;height:100%;min-height:0;max-height:none;aspect-ratio:auto;object-fit:contain;
+}
+#arcadeHub[data-game=jigsaw] .jigsaw-picture-picker button span{
+ min-width:0;line-height:1.12;overflow-wrap:anywhere;
+}
+#arcadeHub[data-game=jigsaw] .jigsaw-save-summary:empty{display:none}
+#arcadeHub[data-game=jigsaw] .jigsaw-setup-actions button{min-height:42px}
+#arcadeHub[data-game=jigsaw] .jigsaw-picture-heading button{min-height:34px}
+@media(max-width:340px),(max-height:650px){
+ #arcadeHub[data-game=jigsaw][data-screen=detail]>.arcade-jigsaw-setup{padding:3px 5px 5px;gap:4px}
+ #arcadeHub[data-game=jigsaw] .jigsaw-picture-heading button{min-height:30px}
+ #arcadeHub[data-game=jigsaw] .jigsaw-setup-actions button{min-height:38px;flex-basis:122px}
+}
+@media(min-width:700px){
+ #arcadeHub[data-game=jigsaw] .jigsaw-picture-picker:has(>button:nth-child(4)){height:116px}
+ #arcadeHub[data-game=jigsaw] .jigsaw-picture-picker:has(>button:nth-child(6)){height:237px}
+}
+@media(min-width:1000px){
+ #arcadeHub[data-game=jigsaw] .jigsaw-picture-picker:has(>button:nth-child(6)){height:116px}
+}
