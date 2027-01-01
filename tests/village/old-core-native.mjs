@@ -149,6 +149,9 @@ async function snow(c){
  await c.vf.locator('#gameFrame:not(.loading)').waitFor({timeout:30000});await arena.locator('#elf').waitFor({state:'visible',timeout:30000});
  const rect=await surface.boundingBox(),balance=await one('select elf_admin_private.ammo_balance($1)',[A]),tickets=await wallet(A),n=await count('elf_admin_private.winter_shots','sender=$1 and target=$2',[A,B]);
  const cdp=width===320?await c.ctx.newCDPSession(c.page):null;
+ const f=c.page.frames().find(x=>x.url().includes('snowball-fight'));
+ await f.evaluate(()=>{window.__nativeSnowEvents=[];for(const n of ['mousedown','mouseup','mousemove','pointerdown','pointerup','pointermove','touchstart','touchend','blur'])window.addEventListener(n,e=>{if(n.includes('move')&&window.__nativeSnowEvents.length>20)return;window.__nativeSnowEvents.push({n,x:e.clientX,y:e.clientY,buttons:e.buttons,target:e.target.id})},true)}); 
+ console.log('SNOW GEOMETRY',rect,await surface.evaluate(e=>({box:e.getBoundingClientRect().toJSON(),pointer:getComputedStyle(e).pointerEvents,target:document.elementFromPoint(e.getBoundingClientRect().left+e.clientWidth*.5,e.getBoundingClientRect().top+e.clientHeight*.9)?.id})));
  async function throwAt(x,y){
   const from={x:rect.x+rect.width*.5,y:rect.y+rect.height*.9},to={x,y};
   if(cdp){const send=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});await send('touchStart',[from]);for(let i=1;i<=12;i++)await send('touchMove',[{x:from.x+(to.x-from.x)*i/12,y:from.y+(to.y-from.y)*i/12}]);await send('touchEnd',[]);}
@@ -157,7 +160,7 @@ async function snow(c){
  // Throw at an empty corner deliberately, then aim at the visible elf's
  // exposed head using the real 48px aim offset. No internal state is modified.
  await throwAt(rect.x+rect.width*.92,rect.y+rect.height*.13);
- await until('actual snowball reserved',async()=>await count('elf_admin_private.winter_shots','sender=$1 and target=$2',[A,B])===n+1);
+ try{await until('actual snowball reserved',async()=>await count('elf_admin_private.winter_shots','sender=$1 and target=$2',[A,B])===n+1);}catch(e){console.log('SNOW INPUT DEBUG',await f.evaluate(()=>({events:window.__nativeSnowEvents,status:document.querySelector('#status').textContent,ammo:document.querySelector('#ammoCount').textContent,reticle:document.querySelector('#aimReticle').getAttribute('visibility'),arena:document.querySelector('#arena').className})),rpcCalls.slice(-16));await c.page.screenshot({path:'/tmp/old-snow-input-debug-'+width+'.png'});throw e;}
  await until('actual snowball resolved',async()=>await count('elf_admin_private.winter_shots','sender=$1 and target=$2 and resolved_at is not null',[A,B])===n+1,20000);
  let thrown=1,hit=await count('elf_admin_private.winter_shots','sender=$1 and target=$2 and hit is not null',[A,B]);
  for(let i=0;i<5&&!hit;i++){
@@ -196,8 +199,8 @@ try{
  const b=await createClient(B),bi=await inv(B,'tree:red');await collectGift(b,A,true);await until('gift actual opened',async()=>await count('elf_village_private.player_gifts','sender=$1 and recipient=$2 and opened_at is not null',[A,B])===1);assert.equal(await inv(B,'tree:red'),bi+1);assert.equal(await count('elf_village_private.gift_thanks','true'),1);await b.page.reload();await b.vf.locator('#overview').waitFor();assert.equal(await inv(B,'tree:red'),bi+1);await a.page.reload();await a.vf.locator('#overview').waitFor();await a.vf.locator('#cottageThanksButton').click();await a.vf.locator('.thanks-row').filter({hasText:'From Fixture friend'}).click();await a.vf.locator('.thanks-paper').waitFor();await a.vf.getByRole('button',{name:'Close card'}).click();await until('thank-you read',async()=>await count('elf_village_private.gift_thanks','read_at is not null')===1);await a.vf.locator('#cottageThanks').getByRole('button',{name:'Close',exact:true}).click();console.log('PAID GIFT/OPEN/THANK-YOU SQL and reload PASS',width);
  await ownedGift(a);const ownedRecipientBefore=await inv(B,'tree:red');await b.page.reload();await b.vf.locator('#overview').waitFor();await collectGift(b,A,true);
  await until('owned gift actual opened',async()=>await count('elf_village_private.player_gifts','sender=$1 and recipient=$2 and cost=0 and opened_at is not null',[A,B])===1);assert.equal(await inv(B,'tree:red'),ownedRecipientBefore+1);assert.equal(await count('elf_village_private.gift_thanks','true'),2);console.log('OWNED GIFT RECIPIENT + THANKS PASS',width);
- await tree(a);await house(a);await adopt(a);await snow(a);
+ await tree(a);await house(a);await adopt(a);if(process.env.VILLAGE_SKIP_SNOW!=='1')await snow(a);else console.log('Snowball tested separately');
  console.log('UNHANDLED NONCORE',Array.from(new Set(unhandled)),'FAILED RPCs',failures);assert.equal(errors.length,0,JSON.stringify(errors));
- await a.ctx.close();await b.ctx.close();console.log('ALL OLD VILLAGE CORE NATIVE JOURNEYS PASS',width);
+ await a.ctx.close();await b.ctx.close();console.log(process.env.VILLAGE_SKIP_SNOW==='1'?'ALL NON-SNOW OLD VILLAGE CORE JOURNEYS PASS':'ALL OLD VILLAGE CORE NATIVE JOURNEYS PASS',width);
  }
 }finally{await browser.close();await db.close();}
