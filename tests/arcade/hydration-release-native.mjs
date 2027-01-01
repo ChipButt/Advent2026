@@ -85,16 +85,16 @@ if(process.env.WELLNESS_SFX==='1'){
  await sfxFrame.evaluate(()=>localStorage.setItem('elf-gym-sauna-sound','off'));
  await frame.locator('[data-entry=sauna]').click();assert.equal((await plays()).length,1);
  await frame.getByRole('button',{name:'Back to Wellness Centre'}).click();
- await frame.locator('[data-entry=kitchen]').click();assert.deepEqual(await plays(),['sauna-steam.m4a','kitchen-blender.m4a']);
+ await frame.locator('[data-entry=kitchen]').click();assert.deepEqual(await plays(),['sauna-steam.m4a','kitchen-blender-v2.m4a']);
  await frame.getByRole('button',{name:'Back to Wellness Centre'}).click();
- assert.ok((await trace()).some(x=>x.pause==='kitchen-blender.m4a'));
+ assert.ok((await trace()).some(x=>x.pause==='kitchen-blender-v2.m4a'));
  await sfxFrame.evaluate(()=>localStorage.setItem('elflympics-sound-muted','1'));
  await frame.locator('[data-entry=kitchen]').click();assert.equal((await plays()).length,2);
  await frame.getByRole('button',{name:'Back to Wellness Centre'}).click();
  await sfxFrame.evaluate(()=>localStorage.removeItem('elflympics-sound-muted'));
  await frame.locator('[data-hydration-cooler]').click();await frame.locator('[data-hydration-pickup]').click();
- await frame.locator('.hydration-action').click();assert.deepEqual(await plays(),['sauna-steam.m4a','kitchen-blender.m4a','water-fill.m4a']);
- await p.locator('[data-nav=home]').click();await p.waitForTimeout(300);assert.ok((await trace()).some(x=>x.pause==='water-fill.m4a'));
+ await frame.locator('.hydration-action').click();assert.deepEqual(await plays(),['sauna-steam.m4a','kitchen-blender-v2.m4a','water-fill-v2.m4a']);
+ await p.locator('[data-nav=home]').click();await p.waitForTimeout(300);assert.ok((await trace()).some(x=>x.pause==='water-fill-v2.m4a'));
  assert.equal(errors.length,0);console.log('WELLNESS SFX PASS',w,await trace());await ctx.close();continue;
 }
 await frame.locator('[data-hydration-cooler]').waitFor({state:'visible'});
