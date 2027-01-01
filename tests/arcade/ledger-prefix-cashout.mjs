@@ -20,7 +20,8 @@ assert.deepEqual(verifyKnockdownRoundPrefix(1,0,{round:0,ticks,shots},ticks*1000
 assert.throws(()=>verifyKnockdownRoundPrefix(1,1,{round:0,ticks,shots},10000),/Invalid/);
 assert.throws(()=>verifyKnockdownRoundPrefix(1,0,{round:0,ticks,shots,score:999999},10000),/Invalid/);
 assert.throws(()=>verifyKnockdownRoundPrefix(1,0,{round:0,ticks,shots},0),/Invalid/);
-assert.throws(()=>verifyKnockdownRoundPrefix(1,0,{round:0,ticks:ticks+1,shots},10000),/terminal/);
+assert.deepEqual(verifyKnockdownRoundPrefix(1,0,{round:0,ticks:ticks+1,shots},10000),terminal);
+assert.throws(()=>verifyKnockdownRoundPrefix(1,0,{round:0,ticks:ticks+1,shots:[...shots,[1000,-1000]]},10000),/Illegal|terminal/);
 const {seed,districts}=JSON.parse(fs.readFileSync('tests/arcade/snow-campaign-district-golden.json'));
 let prior=null,snowChecked=0;
 for(const {trace} of districts){
