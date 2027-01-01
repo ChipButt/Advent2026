@@ -246,3 +246,14 @@ html.event-sprites-ready .elf-w3.elf-frost-ui .race-result-emblem{width:70px;hei
 .elf-w3.elf-frost-ui #eventsView #allEvents button:disabled .tile-state .elf-icon{
  filter:brightness(0) invert(1) drop-shadow(0 1px 1px #183650);opacity:1;
 }
+
+/* Elfington keeps the approved tab frames, but its permanent-world symbols
+   are dedicated snow-free vector illustrations, not the old event atlas. */
+.elfington-world .bottom-nav :is([data-nav="home"],[data-nav="village"],[data-nav="profile"]) .nav-mark{position:relative}
+.elfington-world .bottom-nav :is([data-nav="home"],[data-nav="village"],[data-nav="profile"]) .nav-mark::after{
+ content:"";position:absolute;inset:0;pointer-events:none;background-position:center;background-repeat:no-repeat;background-size:contain;
+}
+.elfington-world .bottom-nav [data-nav="home"] .nav-mark::after{background-image:url("../village-house/cottage-tab.svg")}
+.elfington-world .bottom-nav [data-nav="village"] .nav-mark::after{background-image:url("../village-house/village-tab.svg")}
+.elfington-world .bottom-nav [data-nav="profile"] .nav-mark::after{background-image:url("../village-house/profile-tab.svg")}
+.elfington-world .bottom-nav :is([data-nav="home"],[data-nav="village"],[data-nav="profile"]) .nav-mark>*{visibility:hidden!important}
