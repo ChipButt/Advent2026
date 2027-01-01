@@ -67,8 +67,8 @@ async function createClient(owner){
  const vf=page.frameLocator('#villageView iframe');await page.locator('[data-nav=home]').click();await vf.locator('#overview').waitFor({timeout:30000});
  return {ctx,page,vf,owner};
 }
-async function home(c){await c.page.locator('[data-nav=home]').click();await c.vf.locator('#overview').waitFor();}
-async function visit(c,target){await c.page.locator('[data-nav=village]').click();await c.vf.locator('[data-destination=accommodation]').click();await c.vf.locator('.accommodation-tile').filter({hasText:names[target]}).click();await c.vf.locator('#overview').waitFor();assert.equal(await c.vf.locator('#cottageGiftButton').isVisible(),false);}
+async function home(c){await c.page.bringToFront();await c.page.locator('[data-nav=home]').click();await c.vf.locator('#overview').waitFor();}
+async function visit(c,target){await c.page.bringToFront();await c.page.locator('[data-nav=village]').click();await c.vf.locator('[data-destination=accommodation]').click();await c.vf.locator('.accommodation-tile').filter({hasText:names[target]}).click();await c.vf.locator('#overview').waitFor();assert.equal(await c.vf.locator('#cottageGiftButton').isVisible(),false);}
 async function shopPage(c){await c.page.locator('[data-nav=village]').click();await c.vf.locator('[data-destination=shop][data-department=general]').click();await c.vf.locator('.shop-department[data-department=decorations]').click();await c.vf.locator('.retail-product').first().waitFor();}
 async function receipt(c){const d=c.vf.locator('dialog.elf-purchase-receipt[open]');await d.waitFor();await d.locator('#elfPurchaseReceiptDone').click({timeout:20000});await d.waitFor({state:'hidden'});}
 const bauble=c=>c.vf.locator('.retail-product').filter({hasText:'Classic Bauble'});
@@ -81,7 +81,7 @@ async function tree(c){
  const first=await at(304,235),moved=await at(290,255);
  // Native mouse input on the SVG screen; pointer coordinates use the viewBox transform.
  const frame=c.page.frames().find(f=>f.url().includes('village-house')),frameEl=await frame.frameElement(),frameBox=await frameEl.boundingBox();const abs=p=>({x:p.x+frameBox.x,y:p.y+frameBox.y});
- const add=abs(first);await c.page.mouse.click(add.x,add.y);
+ await c.page.locator('.award-unlock-overlay').waitFor({state:'hidden'});const add=abs(first);await c.page.mouse.click(add.x,add.y);
  await until('saved tree add',async()=>((await design(A)).decorations||[]).some(d=>d.key==='red'));
  assert.equal(await inv(A,'tree:red'),total,'placed stock remains owned');
  const placed=(await design(A)).decorations.find(d=>d.key==='red');console.log('TREE PLACED',placed,unused,await swatch.getAttribute('aria-label'));
@@ -147,11 +147,13 @@ async function snow(c){
  await visit(c,B);await until('actual visit recording',async()=>await count('elf_village_private.award_activity','player_id=$1 and target=$2 and kind=\'visit\'',[A,B])>0);
  await c.vf.getByRole('button',{name:'Open snowball game',exact:true}).first().click();const arena=c.vf.frameLocator('#gameFrame');const surface=arena.locator('#inputSurface');await surface.waitFor({timeout:30000});
  await c.vf.locator('#gameFrame:not(.loading)').waitFor({timeout:30000});await arena.locator('#elf').waitFor({state:'visible',timeout:30000});
+ // Visit milestone celebrations can briefly intercept the arena pointer.
+ await c.page.waitForTimeout(2800);await c.page.locator('.award-unlock-overlay').waitFor({state:'hidden'});
  const rect=await surface.boundingBox(),balance=await one('select elf_admin_private.ammo_balance($1)',[A]),tickets=await wallet(A),n=await count('elf_admin_private.winter_shots','sender=$1 and target=$2',[A,B]);
  const cdp=width===320?await c.ctx.newCDPSession(c.page):null;
  const f=c.page.frames().find(x=>x.url().includes('snowball-fight'));
  await f.evaluate(()=>{window.__nativeSnowEvents=[];for(const n of ['mousedown','mouseup','mousemove','pointerdown','pointerup','pointermove','touchstart','touchend','blur'])window.addEventListener(n,e=>{if(n.includes('move')&&window.__nativeSnowEvents.length>20)return;window.__nativeSnowEvents.push({n,x:e.clientX,y:e.clientY,buttons:e.buttons,target:e.target.id})},true)}); 
- console.log('SNOW GEOMETRY',rect,await surface.evaluate(e=>({box:e.getBoundingClientRect().toJSON(),pointer:getComputedStyle(e).pointerEvents,target:document.elementFromPoint(e.getBoundingClientRect().left+e.clientWidth*.5,e.getBoundingClientRect().top+e.clientHeight*.9)?.id})));
+ console.log('SNOW TOP TARGET',await c.page.evaluate(p=>({tag:document.elementFromPoint(p.x,p.y)?.tagName,id:document.elementFromPoint(p.x,p.y)?.id,cls:document.elementFromPoint(p.x,p.y)?.className}),{x:rect.x+rect.width*.5,y:rect.y+rect.height*.9}));console.log('SNOW GEOMETRY',rect,await surface.evaluate(e=>({box:e.getBoundingClientRect().toJSON(),pointer:getComputedStyle(e).pointerEvents,target:document.elementFromPoint(e.getBoundingClientRect().left+e.clientWidth*.5,e.getBoundingClientRect().top+e.clientHeight*.9)?.id})));
  async function throwAt(x,y){
   const from={x:rect.x+rect.width*.5,y:rect.y+rect.height*.9},to={x,y};
   if(cdp){const send=(type,points)=>cdp.send('Input.dispatchTouchEvent',{type,touchPoints:points});await send('touchStart',[from]);for(let i=1;i<=12;i++)await send('touchMove',[{x:from.x+(to.x-from.x)*i/12,y:from.y+(to.y-from.y)*i/12}]);await send('touchEnd',[]);}
