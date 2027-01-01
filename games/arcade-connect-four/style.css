@@ -109,3 +109,5 @@ header{min-height:42px;display:grid;place-items:center}
 header .icon{top:50%;transform:translateY(-50%);width:35px;height:35px}
 header .icon:active:not(:disabled){transform:translateY(calc(-50% + 1px))}
 .status.draw #turnDot{background:linear-gradient(90deg,#d95743 49%,#e5b641 51%);border-color:#f1cf7b}
+.embedded:not(.ranked) .controls{grid-template-columns:minmax(0,1.12fr) 46px minmax(0,1fr) 42px}
+.embedded:not(.ranked) .controls .icon{width:42px}
