@@ -15,7 +15,7 @@ function replayTrace(){return endurance?{ticks:Math.min(rankedRun.ticks,ENDURANC
 let villageLastSave=0,stageOpeningRawScore=0,stageBoundary=false,cashoutPending=false,lastStageAward=0;
 const displayPoints=raw=>window.elfArcadeDisplayPoints?.(raw)??raw;
 function openStageBoundary(){
- stageBoundary=true;state.mode='boundary';rankedAccumulator=0;rankedJump=rankedInteract=false;keys.clear();joyX=joyY=0;joyPointer=lookPointer=null;clearSprintInput();
+ stageBoundary=true;state.mode='boundary';clearFieldMove();rankedAccumulator=0;rankedJump=rankedInteract=false;keys.clear();joyX=joyY=0;joyPointer=lookPointer=null;clearSprintInput();
  $('knob').style.transform='translate(0,0)';$('pauseOverlay').classList.add('hidden');$('danger').classList.remove('visible');setThreatEdges([0,0,0,0]);
  stageChoice.show({title:'STAGE '+rankedRun.state.completedStages+' COMPLETE!',score:displayPoints(rankedStats?.score??rankedRun.state.score),award:lastStageAward,pending:cashoutPending,freePlay:rankedPrefixSent});
  villageCheckpoint(true);
@@ -241,7 +241,7 @@ function deliver(){
  }
  if(state.sleighGifts>=targetCount){
   state.delivered=true;awardPoints(COMPLETION_BONUS);
-  state.mode='unloading';state.unloadHold=.38;keys.clear();joyX=joyY=0;clearSprintInput();
+  state.mode='unloading';state.unloadHold=.38;keys.clear();clearFieldMove();joyX=joyY=0;clearSprintInput();
   updateHud();
  }
 }
@@ -348,7 +348,7 @@ const secrets=[
 let lastEncounter=null,previousMode='running',encounterReturn='running',previousPage='pause';
 const ambientAnimals=[];
 const translucentHouses=[];
-let hero=null,ready=false,lookPointer=null,joyPointer=null,toastSecs=0,lastMap=0;
+let hero=null,ready=false,lookPointer=null,joyPointer=null,fieldMove=null,toastSecs=0,lastMap=0;
 let canvasYaw=0,joyX=0,joyY=0,keySprint=false,touchSprint=false,sprintPointer=null;
 const keys=new Set();
 const state={mode:'menu',time:240,activeElapsed:0,elapsed:0,score:0,baseScore:0,deliveryTimePoints:0,gifts:0,carried:[],sleighGifts:0,difficulty:validDifficulty(launch.get('difficulty')),lives:3,stamina:100,
@@ -1205,7 +1205,7 @@ function resetRun(chosenMode=state.playMode){
  state.difficulty='medium';rankedRun=(endurance?createEnduranceVillageRun:createVillageRun)(rankedChallenge.seed,{pickup:i=>rankedEvents.push(['pickup',i]),delivery:(i,slot)=>rankedEvents.push(['delivery',i,slot]),cottage:(i,house)=>rankedEvents.push(['cottage',i,house]),stage:n=>rankedEvents.push(['stage',n])});rankedActions=[];rankedControls='';rankedStats=null;rankedPrefixSent=false;stageOpeningRawScore=0;lastStageAward=0;stageBoundary=cashoutPending=false;stageChoice.hide();state.stage=1;rankedEvents=[];rankedInput=null;rankedAccumulator=0;rankedJump=false;rankedInteract=false;lastRankedJump=-100;lastRankedInteract=-100;
  for(const b of buildings){b.delivered=false;b.door.rotation.y=0;if(b.gift)b.gift.visible=false;if(b.ring)b.ring.material.color.set('#ffdc78');}
  state.mode='running';state.time=240;state.activeElapsed=0;state.elapsed=0;state.score=0;state.baseScore=0;state.deliveryTimePoints=0;state.heartPoints=0;state.firstCarryAt=null;state.lastReminderAt=-99;state.reminderUntil=0;state.finalWarningAt=null;state.finalWarningText='';state.gifts=0;state.lives=3;
- state.stamina=100;state.invulnerable=0;state.jump=0;state.jumpVel=0;state.grounded=true;state.delivered=false;keys.clear();joyX=joyY=0;clearSprintInput();
+ state.stamina=100;state.invulnerable=0;state.jump=0;state.jumpVel=0;state.grounded=true;state.delivered=false;keys.clear();clearFieldMove();joyX=joyY=0;clearSprintInput();
  state.near=null;state.nearSecret=null;state.lastAutoSecret=null;state.chase=false;state.hitTime=0;state.deathTime=0;state.chain=0;state.lastPickup=-50;
  state.freezeUntil=0;state.hiddenUntil=0;state.nextSurprise=44+Math.random()*27;state.insideSecret=false;
  scene.background.set('#abcdd7');
@@ -1239,7 +1239,7 @@ function resetRun(chosenMode=state.playMode){
 let eaFocusLossAt=0;
 function pause(reason='manual'){
  if(state.mode!=='running')return;eaFocusLossAt=reason==='blur'?performance.now():0;rankedAccumulator=0;rankedJump=rankedInteract=false;
- state.mode='paused';$('finalSecondsNotice')?.classList.remove('visible');$('deliveryReminder')?.classList.remove('visible');clearSprintInput();setThreatEdges([0,0,0,0]);$('pauseOverlay').classList.remove('hidden');
+ state.mode='paused';clearFieldMove();$('finalSecondsNotice')?.classList.remove('visible');$('deliveryReminder')?.classList.remove('visible');clearSprintInput();setThreatEdges([0,0,0,0]);$('pauseOverlay').classList.remove('hidden');
 }
 function resume(){
  if(state.mode!=='paused')return;
@@ -1504,7 +1504,7 @@ function joyMove(e){
  $('knob').style.transform='translate('+joyX*range+'px,'+-joyY*range+'px)';window.elfArcadeActionDetent?.(strength>0?'analog':null,joyX,joyY,e.isTrusted);
 }
 $('joystick').addEventListener('pointerdown',e=>{
- if(joyPointer!==null)return;joyPointer=e.pointerId;e.currentTarget.dataset.eaJoyHeld='true';e.currentTarget.setPointerCapture(e.pointerId);joyMove(e);e.preventDefault();
+ if(state.mode!=='running'||joyPointer!==null||fieldMove!==null||e.button!==0)return;joyPointer=e.pointerId;e.currentTarget.dataset.eaJoyHeld='true';e.currentTarget.setPointerCapture(e.pointerId);joyMove(e);e.preventDefault();
 });
 $('joystick').addEventListener('pointermove',e=>{if(e.pointerId===joyPointer)joyMove(e);});
 function releaseJoy(e){
@@ -1514,18 +1514,33 @@ function releaseJoy(e){
 $('joystick').addEventListener('pointerup',releaseJoy);
 $('joystick').addEventListener('pointercancel',releaseJoy);
  $('joystick').addEventListener('lostpointercapture',releaseJoy);
+// Floating analogue movement: the first touch can begin anywhere in the
+// actual game scene. A second finger rotates the camera (or drag the scene
+// while holding the existing joystick). Desktop mouse look stays unchanged.
 let lastLook=0;
+function clearFieldMove(e){if(!fieldMove||(e&&fieldMove.id!==e.pointerId))return;const id=fieldMove.id;fieldMove=null;
+ if(joyPointer===null){joyX=joyY=0;$('knob').style.transform='translate(0,0)';window.elfArcadeActionDetent?.(null,0,0,!!(e?.isTrusted&&e.type==='pointerup'));}
+ try{if(canvas.hasPointerCapture(id))canvas.releasePointerCapture(id)}catch{}
+}
+function moveField(e){if(fieldMove?.id!==e.pointerId)return;if(state.mode!=='running'){clearFieldMove(e);return;}
+ const dx=e.clientX-fieldMove.x,dy=e.clientY-fieldMove.y,len=Math.hypot(dx,dy),range=Math.max(30,$('joystick').getBoundingClientRect().width*.32),dead=7;
+ const strength=Math.min(1,Math.max(0,(len-dead)/(range-dead)));
+ joyX=len?dx/len*strength:0;joyY=len?-dy/len*strength:0;
+ $('knob').style.transform='translate('+joyX*range+'px,'+-joyY*range+'px)';window.elfArcadeActionDetent?.(strength>0?'analog':null,joyX,joyY,e.isTrusted);if(strength>0)window.elfGestureCoach?.record('move');e.preventDefault();
+}
 canvas.addEventListener('pointerdown',e=>{
- if(state.mode!=='running')return;
- if(lookPointer!==null)return;lookPointer=e.pointerId;lastLook=e.clientX;canvas.setPointerCapture(e.pointerId);
+ if(state.mode!=='running'||e.button!==0)return;
+ if(e.pointerType!=='mouse'&&joyPointer===null&&fieldMove===null){
+  fieldMove={id:e.pointerId,x:e.clientX,y:e.clientY};joyX=joyY=0;e.preventDefault();try{canvas.setPointerCapture(e.pointerId)}catch{}return;
+ }
+ if(lookPointer!==null)return;lookPointer=e.pointerId;lastLook=e.clientX;try{canvas.setPointerCapture(e.pointerId)}catch{}e.preventDefault();
 });
 canvas.addEventListener('pointermove',e=>{
- if(e.pointerId!==lookPointer)return;
- if(Math.abs(e.clientX-lastLook)>3)window.elfGestureCoach?.record('look');canvasYaw-=(e.clientX-lastLook)/Math.max(canvas.clientWidth,350)*3.8;
- lastLook=e.clientX;
+ if(fieldMove?.id===e.pointerId){moveField(e);return;}
+ if(e.pointerId!==lookPointer||state.mode!=='running')return;
+ if(Math.abs(e.clientX-lastLook)>3)window.elfGestureCoach?.record('look');canvasYaw-=(e.clientX-lastLook)/Math.max(canvas.clientWidth,350)*3.8;lastLook=e.clientX;e.preventDefault();
 });
-canvas.addEventListener('pointerup',e=>{if(e.pointerId===lookPointer)lookPointer=null;});
-for(const type of ['pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{if(e.pointerId===lookPointer)lookPointer=null;});
+for(const type of ['pointerup','pointercancel','lostpointercapture'])canvas.addEventListener(type,e=>{clearFieldMove(e);if(e.pointerId===lookPointer)lookPointer=null;});
 $('jumpBtn').addEventListener('pointerdown',e=>{e.preventDefault();jump();});
 $('jumpBtn').addEventListener('click',e=>{if(e.detail===0)jump();});
 const interactBtn=$('interactBtn');if(interactBtn){interactBtn.addEventListener('pointerdown',e=>{if(interactBtn.hidden)return;e.preventDefault();interact()});interactBtn.addEventListener('click',e=>{if(e.detail===0&&!interactBtn.hidden)interact()});}
@@ -1569,7 +1584,7 @@ window.addEventListener('keydown',e=>{
  if(e.code==='Enter'&&state.mode==='menu'&&ready)resetRun('challenge');
 });
 window.addEventListener('keyup',e=>keys.delete(e.code));
-window.addEventListener('blur',()=>{keys.clear();clearSprintInput();joyPointer=null;delete $('joystick').dataset.eaJoyHeld;lookPointer=null;joyX=joyY=0;$('knob').style.transform='translate(0,0)';if(state.mode==='running')pause('blur');});
+window.addEventListener('blur',()=>{keys.clear();clearSprintInput();clearFieldMove();joyPointer=null;delete $('joystick').dataset.eaJoyHeld;lookPointer=null;joyX=joyY=0;$('knob').style.transform='translate(0,0)';if(state.mode==='running')pause('blur');});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&state.mode==='running'){villageCheckpoint(true);pause();}});
 let cameraReady=false;
 // Real active time is independent of rendered frame rate. Physics remains clamped.
@@ -1596,7 +1611,7 @@ function villageCue(kind){
 function tick(){
  if(villageDisposed)return;
  villageFrame=requestAnimationFrame(tick);
- const rawDelta=clock.getDelta(),dt=Math.min(rawDelta,.045);window.ElfArcadeSound?.musicUpdate({active:!eaHelpOwned&&state.mode==="running"&&!!rankedRun});if(eaHelpOwned)return;
+ const rawDelta=clock.getDelta(),dt=Math.min(rawDelta,.045);if(state.mode!=='running'&&fieldMove)clearFieldMove();window.ElfArcadeSound?.musicUpdate({active:!eaHelpOwned&&state.mode==="running"&&!!rankedRun});if(eaHelpOwned)return;
  if(state.mode==='running'&&rankedRun){
   const mx=(keys.has('KeyD')||keys.has('ArrowRight')?1:0)-(keys.has('KeyA')||keys.has('ArrowLeft')?1:0)+joyX,mz=(keys.has('KeyW')||keys.has('ArrowUp')?1:0)-(keys.has('KeyS')||keys.has('ArrowDown')?1:0)+joyY;
   const magnitude=Math.min(1,Math.hypot(mx,mz)),norm=Math.max(1,Math.hypot(mx,mz)),x=Math.round(mx/norm*127),z=Math.round(mz/norm*127),rawHeading=Math.round(((canvasYaw%(Math.PI*2)+Math.PI*2)%(Math.PI*2))/(Math.PI*2)*65536)%65536,heading=endurance?Math.round(rawHeading/32)%2048*32:rawHeading,sprint=!!(keys.has('ShiftLeft')||keys.has('ShiftRight')||touchSprint),input=[x,z,heading,sprint];
