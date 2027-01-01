@@ -1497,11 +1497,17 @@ function resize(){
  renderer.setSize(w,h,false);camera.aspect=w/h;camera.fov=w<h?71:57;camera.updateProjectionMatrix();
 }
 window.addEventListener('resize',resize);resize();
-function joyMove(e){
- const r=$('joystick').getBoundingClientRect(),dx=e.clientX-r.left-r.width/2,dy=e.clientY-r.top-r.height/2;
- const len=Math.hypot(dx,dy),range=Math.max(30,r.width*.32),dead=7;const strength=Math.min(1,Math.max(0,(len-dead)/(range-dead)));
+function villageSteer(dx,dy,width,trusted){
+ // The same gentle radial curve for the visible joystick and floating
+ // playfield joystick. Larger intentional travel still reaches full speed.
+ const len=Math.hypot(dx,dy),range=Math.max(42,width*.42),dead=Math.max(10,width*.10),visualRange=Math.max(30,width*.32);
+ const strength=Math.pow(Math.min(1,Math.max(0,(len-dead)/(range-dead))),1.4);
  joyX=len?dx/len*strength:0;joyY=len?-dy/len*strength:0;
- $('knob').style.transform='translate('+joyX*range+'px,'+-joyY*range+'px)';window.elfArcadeActionDetent?.(strength>0?'analog':null,joyX,joyY,e.isTrusted);
+ $('knob').style.transform='translate('+joyX*visualRange+'px,'+-joyY*visualRange+'px)';window.elfArcadeActionDetent?.(strength>0?'analog':null,joyX,joyY,trusted);
+ return strength;
+}
+function joyMove(e){
+ const r=$('joystick').getBoundingClientRect();villageSteer(e.clientX-r.left-r.width/2,e.clientY-r.top-r.height/2,r.width,e.isTrusted);
 }
 $('joystick').addEventListener('pointerdown',e=>{
  if(state.mode!=='running'||joyPointer!==null||fieldMove!==null||e.button!==0)return;joyPointer=e.pointerId;e.currentTarget.dataset.eaJoyHeld='true';e.currentTarget.setPointerCapture(e.pointerId);joyMove(e);e.preventDefault();
@@ -1530,10 +1536,8 @@ function clearVillageMovement(){
  window.elfArcadeActionDetent?.(null,0,0,false);
 }
 function moveField(e){if(fieldMove?.id!==e.pointerId)return;if(state.mode!=='running'){clearFieldMove(e);return;}
- const dx=e.clientX-fieldMove.x,dy=e.clientY-fieldMove.y,len=Math.hypot(dx,dy),range=Math.max(30,$('joystick').getBoundingClientRect().width*.32),dead=7;
- const strength=Math.min(1,Math.max(0,(len-dead)/(range-dead)));
- joyX=len?dx/len*strength:0;joyY=len?-dy/len*strength:0;
- $('knob').style.transform='translate('+joyX*range+'px,'+-joyY*range+'px)';window.elfArcadeActionDetent?.(strength>0?'analog':null,joyX,joyY,e.isTrusted);if(strength>0)window.elfGestureCoach?.record('move');e.preventDefault();
+ const strength=villageSteer(e.clientX-fieldMove.x,e.clientY-fieldMove.y,$('joystick').getBoundingClientRect().width,e.isTrusted);
+ if(strength>0)window.elfGestureCoach?.record('move');e.preventDefault();
 }
 canvas.addEventListener('pointerdown',e=>{
  if(state.mode!=='running'||e.button!==0)return;
