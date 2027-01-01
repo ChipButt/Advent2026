@@ -515,14 +515,26 @@ function replayTrace(id,input,attempt){
 const legacyReservationKey=who=>"elfington-arcade-reservation-v1:"+String(who||"");
 const reservationKey=(who,game)=>"elfington-arcade-reservation-v2:"+String(who||"")+":"+game;
 function validReservation(r,who,game){return r&&r.owner===who&&Object.hasOwn(LOCAL,r.game)&&r.game===game&&UUID.test(r.request||"")&&(!r.attempt||UUID.test(r.attempt));}
-function readReservation(game=active?.game||current){if(!owner||!Object.hasOwn(LOCAL,game))return null;try{
- const key=reservationKey(owner,game),r=JSON.parse(localStorage.getItem(key));
- if(validReservation(r,owner,game))return r;
- const legacy=JSON.parse(localStorage.getItem(legacyReservationKey(owner)));
- if(validReservation(legacy,owner,game)){try{localStorage.setItem(key,JSON.stringify(legacy));localStorage.removeItem(legacyReservationKey(owner));}catch{}return legacy;}
- return null;
-}catch{return null;}}
-function writeReservation(r){if(!validReservation(r,owner,r?.game))return false;try{localStorage.setItem(reservationKey(r.owner,r.game),JSON.stringify(r));try{const legacy=JSON.parse(localStorage.getItem(legacyReservationKey(r.owner)));if(validReservation(legacy,r.owner,r.game)&&legacy.request===r.request)localStorage.removeItem(legacyReservationKey(r.owner));}catch{}return true}catch{return false}}
+function storedReservation(key){try{return JSON.parse(localStorage.getItem(key));}catch{return null}}
+function readReservation(game=active?.game||current){if(!owner||!Object.hasOwn(LOCAL,game))return null;
+ const key=reservationKey(owner,game),oldKey=legacyReservationKey(owner),r=storedReservation(key),legacy=storedReservation(oldKey),hasCurrent=validReservation(r,owner,game),hasLegacy=validReservation(legacy,owner,game);
+ if(!hasLegacy)return hasCurrent?r:null;
+ // Never overwrite a different attempt. That old pending receipt remains
+ // available once the newer attempt has been acknowledged or completed.
+ if(hasCurrent&&r.request!==legacy.request)return r;
+ let chosen=hasCurrent?r:legacy;
+ if(hasCurrent){
+  // A still-open older app may have written the same attempt's checkpoint
+  // after we first migrated it. Retain pending proof and the newest earned
+  // checkpoint. A local proof is verified again by the server on recovery.
+  const pending=x=>!!(x.pending||x.pendingRound||x.jigsawPending);
+  const newer=(x,y)=>Number(x.run?.revision||0)>Number(y.run?.revision||0)||Number(x.run?.revision||0)===Number(y.run?.revision||0)&&Number(x.run?.checkpointAt||0)>Number(y.run?.checkpointAt||0);
+  if(!r.attempt&&legacy.attempt||pending(legacy)&&!pending(r)||pending(legacy)===pending(r)&&newer(legacy,r))chosen=legacy;
+ }
+ try{localStorage.setItem(key,JSON.stringify(chosen));localStorage.removeItem(oldKey);}catch{}
+ return chosen;
+}
+function writeReservation(r){if(!validReservation(r,owner,r?.game))return false;try{localStorage.setItem(reservationKey(r.owner,r.game),JSON.stringify(r));return true}catch{return false}}
 function clearReservation(who=owner,attempt=null,game=active?.game||current){try{
  const keys=attempt?[...Object.keys(LOCAL).map(id=>reservationKey(who,id)),legacyReservationKey(who)]:Object.hasOwn(LOCAL,game)?[reservationKey(who,game),legacyReservationKey(who)]:[];
  for(const key of keys)try{const r=JSON.parse(localStorage.getItem(key));if(r?.owner===who&&(attempt?r.attempt===attempt:r.game===game))localStorage.removeItem(key);}catch{}
