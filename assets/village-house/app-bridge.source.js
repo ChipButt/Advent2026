@@ -106,9 +106,9 @@ function installVillage(){
  // The Workshop uses the exact preview winners; live uses the same post-lock ranked view as the ceremony.
  function cottageMedals(rows){return (rows||[]).filter(r=>Number(r.events_finished)>0&&[1,2,3].includes(Number(r.position))&&r.player_id).map(r=>({id:r.player_id,rank:Number(r.position)}));}
  let liveMedals=null,liveMedalsOwner=null,liveMedalsFlight=null;
- function currentCottageMedals(id){if(finalPreviewActive()&&isolatedFinalPreview&&id===finalPreviewMedalsOwner)return cottageMedals(finalPreviewMedals);if(!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff&&id===liveMedalsOwner)return liveMedals;return [];}
+ function currentCottageMedals(id){if(elfingtonWorldActive())return [];if(finalPreviewActive()&&isolatedFinalPreview&&id===finalPreviewMedalsOwner)return cottageMedals(finalPreviewMedals);if(!workshop&&!conf.isolated&&Date.now()>=finalEventCutoff&&id===liveMedalsOwner)return liveMedals;return [];}
  function publishCottageMedals(){if(!frame||!winterCurrent(owner))return;const id=owner,target=frame,medals=currentCottageMedals(id);if(medals!==null)target.contentWindow?.postMessage({type:"elf-cottage-medals",owner:id,medals},location.origin);
-  if(workshop||conf.isolated||Date.now()<finalEventCutoff||(liveMedalsOwner===id&&liveMedals!==null)||liveMedalsFlight===id)return;
+  if(elfingtonWorldActive()||workshop||conf.isolated||Date.now()<finalEventCutoff||(liveMedalsOwner===id&&liveMedals!==null)||liveMedalsFlight===id)return;
   liveMedalsFlight=id;void api("rpc/elf_finale_summary",{method:"POST",body:{},expectedOwner:id}).then(d=>{if(!winterCurrent(id)||d?.owner!==id||!Array.isArray(d.medals))return;liveMedalsOwner=id;liveMedals=cottageMedals(d.medals);publishCottageMedals();}).catch(()=>{}).finally(()=>{if(liveMedalsFlight===id)liveMedalsFlight=null;});
  }
  window.ElfCottageMedalsChanged=publishCottageMedals;
