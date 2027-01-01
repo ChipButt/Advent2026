@@ -40,6 +40,8 @@ try{
   const after=await action(run,0,f.columns.length,randomUUID(),true);assert.equal(after.status,'finished');assert.deepEqual(after.result,response.result);
   assert.equal(await one('select count(*)::int from elf_arcade_private.receipts where attempt_id=$1',[run.id]),1);
   assert.equal(await one('select count(*)::int from elf_arcade_private.action_receipts where attempt_id=$1',[run.id]),f.columns.length);
+  const recovered=await one('select public.elf_arcade_saved_run($1)',['connect-four']);assert.equal(recovered.attempt_id,run.id);assert.equal(recovered.status,'finished');assert.equal(recovered.end_requested,true);assert.deepEqual(recovered.result,response.result);
+  assert.equal(await one('select public.elf_arcade_run_ack($1)',[run.id]),true);assert.equal(await one('select public.elf_arcade_saved_run($1)',['connect-four']),null);
   console.log('MATCH',level,f.outcome,f.columns.length,'points',f.points,'tickets',response.result.tickets_awarded,'snowballs',response.result.snowballs_awarded);
  }
  for(const f of fixtures)await match(f);

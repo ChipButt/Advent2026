@@ -100,6 +100,10 @@ begin
  ('public.elf_arcade_action(uuid,uuid,jsonb)',1,$o$if r.validator='fleet-v1' and v_next->>'phase'='won' then$o$,$n$if r.validator='connect-four-v1' and v_next->>'phase'='done' then
   sc:=(v_next->>'points')::int;
   r:=elf_arcade_private.complete_ranked(r,sc,jsonb_build_object('actions',st.seq,'validator',r.validator,'connect_four_match',jsonb_build_object('outcome',v_next->'outcome','difficulty',v_next->'difficulty','turns',v_next->'turns','moves',jsonb_array_length(v_next->'moves'))),ts,true);
+  -- Preserve a terminal receipt even when the accepting network response is
+  -- lost and another device opens the game before the player acknowledges.
+  update elf_arcade_private.run_segments set ended_at=greatest(started_at,least(ts,touched_at+interval '3 seconds')) where attempt_id=r.id and ended_at is null;
+  update elf_arcade_private.run_saves set end_requested=true,parked=true where attempt_id=r.id;
  elsif r.validator='fleet-v1' and v_next->>'phase'='won' then$n$),
  ('elf_arcade_private.pause_view(elf_arcade_private.attempts,timestamp with time zone,boolean)',1,$o$('fleet-v1','word-tiles-v1'$o$,$n$('connect-four-v1','fleet-v1','word-tiles-v1'$n$),
  ('public.elf_arcade_run_open(uuid,uuid)',1,$o$'snowy-sweets','workshop-watch')$o$,$n$'snowy-sweets','workshop-watch','connect-four')$n$),
