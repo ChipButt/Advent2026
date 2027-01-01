@@ -1,0 +1,14 @@
+#seasonPreviewDialog{width:min(92vw,470px);max-height:calc(var(--elf-app-safe-height,100dvh) - 20px);box-sizing:border-box}
+#seasonPreviewDialog>.modal{display:flex;flex-direction:column;gap:12px;max-height:inherit;overflow:auto;padding:20px!important;overscroll-behavior:contain}
+#seasonPreviewDialog .season-preview-head{text-align:center}
+#seasonPreviewDialog .season-preview-head h2{font-size:26px!important;line-height:1.12;margin:5px 0!important;overflow-wrap:anywhere}
+#seasonPreviewDialog .season-preview-head p{font-size:14px!important;line-height:1.4;margin:0!important}
+#seasonPreviewDialog label{font-size:13px;margin:0!important}
+#seasonPreviewMonth{width:100%;min-height:44px;border:1px solid #75958c;border-radius:7px;padding:6px 8px;background:#fff;color:#244338;font-size:16px}
+#seasonPreviewDialog .season-preview-status{padding:12px;border:1px solid #b1c8b6;border-radius:10px;background:#f4f9f3;color:#244338}
+#seasonPreviewDialog .season-preview-status strong{font:750 16px/1.25 system-ui,sans-serif}
+#seasonPreviewDialog .season-preview-status p{font-size:13px!important;line-height:1.4;margin:5px 0 0!important}
+#seasonPreviewDialog .season-preview-actions{display:grid;gap:8px}
+#seasonPreviewDialog .season-preview-actions button{width:100%;min-height:44px!important;margin:0!important}
+#seasonPreviewDialog .season-preview-stage iframe{display:block;width:100%;height:min(360px,43dvh);border:0;background:#f4f9f3;border-radius:8px}
+@media(max-width:350px),(max-height:650px){#seasonPreviewDialog>.modal{padding:14px!important;gap:8px}#seasonPreviewDialog .season-preview-head h2{font-size:22px!important}}

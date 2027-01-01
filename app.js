@@ -1034,7 +1034,8 @@ function applyProfileTileColours(host){
   ["editElfAvatar","#cc3d4c","#9c2132","#851a29","#741725","#fff8eb","0 1px 2px #54141d"],
   ["creatorHowButton","#388451","#1b6036","#175130","#16462b","#fff8eb","0 1px 2px #123e26"],
   ["profileSettingsToggle","#e7ebee","#b9c2c9","#8997a0","#78868e","#26363e","0 1px 0 #fff8"],
-  ["januaryWelcomePreview","#8370bd","#53418c","#473577","#362763","#fff8eb","0 1px 2px #332550"]
+  ["januaryWelcomePreview","#8370bd","#53418c","#473577","#362763","#fff8eb","0 1px 2px #332550"],
+  ["seasonPreviewButton","#8370bd","#53418c","#473577","#362763","#fff8eb","0 1px 2px #332550"]
  ];
  for(const [id,top,bottom,edge,shadow,ink,textShadow] of styles){
   const b=host.querySelector("#"+id);if(!b)continue;
@@ -1945,6 +1946,7 @@ function competitorCardMarkup(id,name,config,main,canEdit,flag,modern=snowPrevie
  return identity+settings+edit+preferred+'</div></section>';
 }
 function renderProfile(){
+ if(!canPreviewSeason())window.ElfSeasonPreview?.clear();
  const el=$("profileContent");
  if(!workshop&&!state.session){el.innerHTML='<div class="profile-card"><h2 class="profile-heading">'+icon("profile")+'Your competitor account</h2><button class="primary" id="profileSignIn">'+icon("sign-in")+'Create account / sign in</button></div>';el.querySelector("button").onclick=()=>familyDevice?void openFamilyPicker():openAuth("register");if(familyDevice)addFamilyProfileControls(el);return;}
  const id=workshop?"workshop":state.session.user?.id,name=workshop?previewProfile.name:activeCompetitorName(),config=workshop?workshopAvatar:state.profile?.avatar_config;
@@ -1963,6 +1965,7 @@ function renderProfile(){
  window.ElfNotifications?.mount(settingsHost);
  snowPreviewProfile(el.querySelector(".competitor-actions"));
  mountJanuaryWelcomePreview(el.querySelector(".competitor-actions"));
+ mountSeasonPreview(el.querySelector(".competitor-actions"));
  addFamilyProfileControls(el);
  if(!workshop&&!familyDevice){const foot=document.createElement("div");foot.className="profile-session-actions";foot.innerHTML='<button type="button" class="text-button" id="signOut">Sign out</button>';el.append(foot);$("signOut").onclick=()=>void profileSignOut();}
 }
@@ -2186,6 +2189,21 @@ function canPreviewJanuaryWelcome(){
  const owner=state.session?.user?.id;
  return !workshop&&isolatedFinalPreview&&conf.isolated===true&&owner===JANUARY_WELCOME_TESTER&&state.profile?.id===owner&&winterCurrent(owner)&&!!window.ElfJanuaryWelcome;
 }
+function canPreviewSeason(){
+ const owner=state.session?.user?.id;
+ return !workshop&&isolatedFinalPreview&&!!window.ElfSeasonPreview&&!!window.ElfSeasonCalendar?.canPreview({origin:location.origin,config:conf,owner,profileId:state.profile?.id,current:winterCurrent(owner)});
+}
+function mountSeasonPreview(host){
+ if(!host||!canPreviewSeason())return;
+ const button=document.createElement("button");button.type="button";button.id="seasonPreviewButton";button.className="secondary profile-action profile-tile";button.textContent="Preview a month";
+ button.onclick=()=>{
+  if(!canPreviewSeason()||state.view!=="profile"||messageAckBusy||shownMessage||document.hidden||state.race||officialStartBusy||pendingOfficialSaves||document.querySelector("dialog[open]"))return;
+  window.ElfSeasonPreview.open(state.session.user.id,()=>canPreviewSeason()&&state.view==="profile",openJanuaryWelcomePreview);
+ };
+ const january=host.querySelector("#januaryWelcomePreview"),settings=host.querySelector("#profileSettingsToggle");
+ if(january)january.after(button);else if(settings)settings.before(button);else host.append(button);
+ applyProfileTileColours(host);
+}
 function mountJanuaryWelcomePreview(host){
  if(!host||!canPreviewJanuaryWelcome())return;
  const button=document.createElement("button");button.type="button";button.id="januaryWelcomePreview";button.className="secondary profile-action profile-tile";button.textContent="Preview January Welcome";button.onclick=openJanuaryWelcomePreview;
@@ -2201,6 +2219,7 @@ function openJanuaryWelcomePreview(){
  januaryPreviewOwner=state.session.user.id;d.showModal();
 }
 function clearCompetitorMessages(){
+ window.ElfSeasonPreview?.clear();
  messageGeneration++;messageOwner=null;messageQueue=[];shownMessage=null;messageAckBusy=false;januaryPreviewOwner=null;
  const d=$("competitorMessageDialog");if(d.open)d.close();window.ElfJanuaryWelcome?.reset(d);window.ElfFinaleAnnouncement?.reset(d);
  $("competitorMessageTitle").textContent="";$("competitorMessageBody").textContent="";$("competitorMessageStatus").textContent="";$("competitorMessageAck").disabled=false;
@@ -2217,7 +2236,7 @@ function syncCompetitorMessages(owner,rows){
 }
 function januaryWelcomePending(owner){
  const now=Date.now();
- const released=(now>=Date.parse("2027-01-01T00:00:00Z")&&now<Date.parse("2027-02-01T00:00:00Z"))||isolatedFinalPreview;
+ const released=window.ElfSeasonCalendar?.liveAt(now)?.key==="2027-01"||isolatedFinalPreview;
  if(state.session?.user?.user_metadata?.[newcomerIntroField]===true||newcomerNeedsTour(state.session?.user))return false;
  if(isolatedFinalPreview&&owner===JANUARY_WELCOME_TESTER&&state.profile?.id===owner)return false;
  return released&&expandedFeatures&&elfingtonWorldActive()&&winterCurrent(owner)&&introCompleteFor(state.session?.user)&&updateSafe()&&window.ElfJanuaryWelcome&&!window.ElfJanuaryWelcome.seen(owner);
@@ -4142,5 +4161,6 @@ $("humbugForm").onsubmit=async e=>{e.preventDefault();const d=humbugDraft;if(!d|
 $("humbugRaceReport").onclick=()=>openHumbugReport(humbugContext());
 $("humbugResultReport").onclick=()=>openHumbugReport(humbugContext());
 
+document.addEventListener("DOMContentLoaded",()=>window.ElfSeasonCalendar?.startLive(),{once:true});
 boot().catch(e=>toast(e.message)).finally(installReleaseChecks);
 })();
