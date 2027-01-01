@@ -41,11 +41,26 @@ function search(b,depth,alpha,beta,p){
     if(beta<=alpha)break;
   }return value;
 }
+// The original Easy opponent blocked every immediate threat. New Easy is a
+// genuine beginner: it sees its own winning move but only catches some threats,
+// and chooses a legal move without minimax. Hashing the board makes the choices
+// reproducible across SQL/browser while remaining varied by player moves.
+export const FORGIVING_EASY='forgiving-easy-v2';
+function beginnerColumn(b,cols){
+  let hash=17;
+  for(const row of b)for(const value of row)hash=(hash*31+value+1)%2147483647;
+  const threats=cols.filter(c=>result(drop(b,c,HUMAN).board)?.winner===HUMAN);
+  if(threats.length&&hash%100<35)return threats[0];
+  const alternatives=cols.filter(c=>!threats.includes(c));
+  const options=threats.length&&alternatives.length?alternatives:cols;
+  return options[Math.floor(hash/100)%options.length];
+}
 // Pure deterministic opponent, versioned for authoritative replay. No clock or browser randomness.
-export function opponentColumn(b,level='normal'){
+export function opponentColumn(b,level='normal',aiRules=null){
   if(result(b))return null;
   const cols=legalColumns(b);
   for(const c of cols)if(result(drop(b,c,COMPUTER).board)?.winner===COMPUTER)return c;
+  if(level==='easy'&&aiRules===FORGIVING_EASY)return beginnerColumn(b,cols);
   for(const c of cols)if(result(drop(b,c,HUMAN).board)?.winner===HUMAN)return c;
   let best=cols[0],score=-Infinity;
   const depth=level==='easy'?1:level==='hard'?4:3;
@@ -54,13 +69,13 @@ export function opponentColumn(b,level='normal'){
 }
 export const RULE_VERSION='connect-four-1';
 export function replay(proof){
-  if(!proof||proof.version!==RULE_VERSION||!['easy','normal','hard'].includes(proof.level)||!Array.isArray(proof.columns)||proof.columns.length>21)throw Error('Invalid proof');
+  if(!proof||proof.ai_rules!==undefined&&proof.ai_rules!==null&&proof.ai_rules!==FORGIVING_EASY||proof.version!==RULE_VERSION||!['easy','normal','hard'].includes(proof.level)||!Array.isArray(proof.columns)||proof.columns.length>21)throw Error('Invalid proof');
   let board=newBoard(),moves=[],end=null;
   for(const col of proof.columns){
     if(end)throw Error('Play after match ended');
     const turn=drop(board,col,HUMAN);if(!turn)throw Error('Illegal column');board=turn.board;moves.push({row:turn.row,col,player:HUMAN});
     end=result(board);if(end)continue;
-    const ai=opponentColumn(board,proof.level),response=drop(board,ai,COMPUTER);if(!response)throw Error('Invalid opponent move');board=response.board;moves.push({row:response.row,col:ai,player:COMPUTER});end=result(board);
+    const ai=opponentColumn(board,proof.level,proof.ai_rules),response=drop(board,ai,COMPUTER);if(!response)throw Error('Invalid opponent move');board=response.board;moves.push({row:response.row,col:ai,player:COMPUTER});end=result(board);
   }
   return {board,moves,result:end,completed:!!end};
 }

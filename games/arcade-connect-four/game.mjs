@@ -1,4 +1,4 @@
-import {ROWS,COLS,HUMAN,COMPUTER,newBoard,drop,result,opponentColumn,legalColumns,RULE_VERSION,replay} from './rules.mjs';
+import {ROWS,COLS,HUMAN,COMPUTER,newBoard,drop,result,opponentColumn,legalColumns,RULE_VERSION,FORGIVING_EASY,replay} from './rules.mjs?v=forgiving2';
 const $=id=>document.getElementById(id);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 const params=new URLSearchParams(location.search),ranked=parent!==window&&params.get('elfArcade')==='1'&&params.get('arcade')==='ranked',gameId='connect-four';
@@ -53,7 +53,7 @@ async function showDrop(move,p){
 }
 async function finish(end,myEpoch){
   phase='done';turn=0;
-  const verified=replay({version:RULE_VERSION,level,columns});
+  const verified=replay({version:RULE_VERSION,level,columns,ai_rules:FORGIVING_EASY});
   if(!verified.completed||verified.result.winner!==end.winner)throw Error('Deterministic result mismatch');
   const won=end.winner===HUMAN,draw=end.winner===0;
   if(won)record.wins++;else if(draw)record.draws++;else record.losses++;
@@ -71,7 +71,7 @@ async function play(c){
   const active=epoch;columns.push(c);phase='human-drop';status('Your turn');await showDrop(move,HUMAN);if(active!==epoch)return;
   let end=result(board);if(end){await finish(end,active);return;}
   turn=COMPUTER;phase='computer';status('Computer’s turn',true);render();await delay(370);if(active!==epoch)return;
-  const pc=opponentColumn(board,level);const response=drop(board,pc,COMPUTER);phase='computer-drop';await showDrop(response,COMPUTER);if(active!==epoch)return;
+  const pc=opponentColumn(board,level,FORGIVING_EASY);const response=drop(board,pc,COMPUTER);phase='computer-drop';await showDrop(response,COMPUTER);if(active!==epoch)return;
   end=result(board);if(end){await finish(end,active);return;}
   turn=HUMAN;phase='human';if(board[0][selected]!==0)selected=legalColumns(board)[0];status('Your turn');render();
 }
