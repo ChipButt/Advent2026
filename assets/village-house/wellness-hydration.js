@@ -40,7 +40,7 @@
   <path d="M33 451Q38 486 130 486Q222 486 227 451L218 450Q214 477 130 478Q46 477 42 450Z" fill="url(#hydration-base)"/>
   </svg>`;panel.append(glass);
   const dock=el('div','hydration-dock');const status=el('p','hydration-status');status.hidden=true;const action=el('button','hydration-action','Tap to fill');action.type='button';dock.append(status,action);panel.append(dock);
-  const s={panel,glass,status,action,phase:'ready',fill:0,fillProgress:0,angle:0,roll:0,gravity:{x:0,y:1,z:0},targetGravity:{x:0,y:1,z:0},held:false,last:0,spill:0,finished:false,cancelled:false,settled:false,started:0,motionReady:false,restart:()=>renderGlass(host,back)};active=s;
+  const s={panel,glass,status,action,phase:'ready',fill:0,fillProgress:0,angle:0,roll:0,gravity:{x:0,y:1,z:0},targetGravity:{x:0,y:1,z:0},held:false,last:0,spill:0,finished:false,cancelled:false,settled:false,started:0,motionReady:false,motionArmed:false,restart:()=>renderGlass(host,back)};active=s;
   const liquid=glass.querySelector('[data-liquid]'),waterClip=glass.querySelector('[data-water-clip]'),refraction=glass.querySelector('[data-refraction]'),ripple=glass.querySelector('[data-ripple]'),surface=glass.querySelector('[data-surface]'),stream=glass.querySelector('[data-stream]'),splash=glass.querySelector('[data-splash]');
   // A lightweight 33-node damped spring surface with nearest-neighbour
   // coupling. Each point responds to the glass's acceleration and to the
@@ -168,27 +168,30 @@
     // free surface every refresh while a player holds a settled glass.
     const still=s.phase==='drain'&&Math.hypot(s.gravity.x-s.targetGravity.x,s.gravity.y-s.targetGravity.y,s.gravity.z-s.targetGravity.z)<.0003&&Math.max(...wave.map(Math.abs))<.04&&Math.max(...velocity.map(Math.abs))<.09&&g.excess<1e-5&&g.spill<1e-7;
     if(still&&now-(s.lastPaint||0)<220){s.raf=requestAnimationFrame(tick);return;}
-    if(s.phase==='fill'){const paused=!!(s.landscape||s.hasMotionSample&&s.targetGravity.y<.65);if(paused!==s.fillPaused){s.fillPaused=paused;status.hidden=!paused;if(paused)status.textContent='Hold your glass upright to fill';}if(!paused){
+    if(s.phase==='fill'){
+      // The cooler fills a virtual upright glass. Phone orientation cannot
+      // interrupt or cap the fill, including a phone lying on a table.
       s.fillProgress=Math.min(1,s.fillProgress+dt/1600);
-      // A glass can only be filled up to its open lip at the current pose.
-      // Reserve a tiny meniscus margin, so the end of filling cannot turn
-      // into an unrequested pour when the phone is held at a reading angle.
-      const {m,p,horizontal}=slopes(),lip=lipGeometry(m,p,horizontal);
-      const safeCapacity=clamp(volumeAt(m,lip.lip+3,p)/fullVolume,0,1);
+      const lip=lipGeometry(0,0,false),safeCapacity=clamp(volumeAt(0,lip.lip+3,0)/fullVolume,0,1);
       s.fill=s.fillProgress*safeCapacity;
-      if(s.fillProgress===1){resolveGeometry(0,false);s.phase='drain';status.hidden=false;status.textContent=s.hasMotionSample?'Tilt to drink':s.motionReady?'Tilt to drink, or hold the glass':'Hold the glass to drink';glass.focus({preventScroll:true});}
-     }}
+      if(s.fillProgress===1){resolveGeometry(0,false);s.phase='drain';s.motionArmed=!!(s.pendingGravity&&s.pendingGravity.y>=.985);status.hidden=false;status.textContent=s.motionArmed?'Tilt to drink':s.hasMotionSample?'Lift the glass upright to drink':s.motionReady?'Tilt to drink, or hold the glass':'Hold the glass to drink';glass.focus({preventScroll:true});}
+    }
     else if(s.phase==='drain'){resolveGeometry(dt,!s.landscape&&now>=(s.rotationSettledAt||0));if(s.fill===0){s.finished=true;s.phase='empty';setGravity(upright());status.hidden=true;s.finishTimer=setTimeout(()=>{if(active!==s)return;s.phase='complete';const result=el('h2','hydration-result','Thirst quenched!');result.setAttribute('role','status');panel.append(result);action.hidden=false;action.disabled=false;action.textContent='Back to Wellness Centre';action.onclick=()=>{if(s.ignoreClickUntil>performance.now())return;returnToReception()};void finishProof(s);},2000);}}
     if(s.phase!=='drain')resolveGeometry(0,false);paint(now);s.lastPaint=now;if(s.phase!=='complete'||Math.abs(s.angle)>.05)s.raf=requestAnimationFrame(tick);
   }
   function returnToReception(){s.returned=true;stop();back();queueMicrotask(()=>celebrateOnReturn(s));}
-  s.orientationChanged=()=>{const landscape=matchMedia('(orientation: landscape)').matches;const rect=glass.getBoundingClientRect();s.aspectScale=rect.height>0&&rect.width>0?(rect.width/W)/(rect.height/500):1;if(s.landscape===landscape)return;s.landscape=landscape;if(s.phase==='drain'){status.hidden=false;status.textContent=landscape?'Turn back upright or use portrait rotation lock':(s.motionReady?'Tilt to drink, or hold the glass':'Hold the glass to drink');}s.rotationSettledAt=performance.now()+250;s.hasMotionSample=false;s.held=false;s.gravity=upright();setGravity(upright());s.angle=s.roll=0;};s.orientationChanged();window.addEventListener('orientationchange',s.orientationChanged);window.addEventListener('resize',s.orientationChanged,{passive:true});screen.orientation?.addEventListener?.('change',s.orientationChanged);try{const lock=screen.orientation?.lock?.('portrait-primary');if(lock)Promise.resolve(lock).then(()=>{if(active===s)s.orientationLocked=true;else if(!active?.orientationLocked)screen.orientation?.unlock?.();}).catch(()=>{});}catch{}s.motion=e=>{if(active!==s||s.landscape||s.held||!['fill','drain'].includes(s.phase)||!Number.isFinite(e.gamma)||!Number.isFinite(e.beta))return;
-   if(!s.hasMotionSample&&s.phase==='drain')status.textContent='Tilt to drink';s.hasMotionSample=true;
-   setGravity(gravityFromOrientation(e.beta,e.gamma));};
+  s.orientationChanged=()=>{const landscape=matchMedia('(orientation: landscape)').matches;const rect=glass.getBoundingClientRect();s.aspectScale=rect.height>0&&rect.width>0?(rect.width/W)/(rect.height/500):1;if(s.landscape===landscape)return;s.landscape=landscape;if(s.phase==='drain'){status.hidden=false;status.textContent=landscape?'Turn back upright or use portrait rotation lock':(s.motionReady?'Tilt to drink, or hold the glass':'Hold the glass to drink');}s.rotationSettledAt=performance.now()+250;s.hasMotionSample=false;s.motionArmed=false;s.pendingGravity=null;s.held=false;s.gravity=upright();setGravity(upright());s.angle=s.roll=0;};s.orientationChanged();window.addEventListener('orientationchange',s.orientationChanged);window.addEventListener('resize',s.orientationChanged,{passive:true});screen.orientation?.addEventListener?.('change',s.orientationChanged);try{const lock=screen.orientation?.lock?.('portrait-primary');if(lock)Promise.resolve(lock).then(()=>{if(active===s)s.orientationLocked=true;else if(!active?.orientationLocked)screen.orientation?.unlock?.();}).catch(()=>{});}catch{}s.motion=e=>{if(active!==s||s.landscape||s.held||!['fill','drain'].includes(s.phase)||!Number.isFinite(e.gamma)||!Number.isFinite(e.beta))return;
+   const pose=gravityFromOrientation(e.beta,e.gamma);s.hasMotionSample=true;s.pendingGravity=pose;
+   // Never turn a stationary flat phone into a pour when filling ends.
+   // Require an upright hold before accepting actual tilt, and then use
+   // the original physical gravity model without an amplified angle.
+   if(s.phase==='fill')return;
+   if(!s.motionArmed){if(pose.y<.985){status.textContent='Lift the glass upright to drink';return;}s.motionArmed=true;status.textContent='Tilt to drink';setGravity(upright());return;}
+   setGravity(pose);};
   async function enableMotion(){try{const E=window.DeviceOrientationEvent;if(!E)throw Error();if(typeof E.requestPermission==='function'&&await E.requestPermission()!=='granted')throw Error();if(active!==s)return;s.motionReady=true;glass.dataset.motion='enabled';window.addEventListener('deviceorientation',s.motion);if(s.phase==='drain')status.textContent='Tilt to drink, or hold the glass';}catch{glass.dataset.motion='unavailable';if(s.phase==='drain')status.textContent='Hold the glass to drink';}}
   function start(){if(s.phase!=='ready')return;s.phase='fill';s.started=performance.now();action.hidden=true;action.disabled=true;void enableMotion();void startProof(s);s.last=0;s.raf=requestAnimationFrame(tick);}
   action.onclick=start;
-  function hold(e){if(s.phase!=='drain'||s.hasMotionSample)return;e.preventDefault();s.held=true;setGravity(manualTilt());try{glass.setPointerCapture(e.pointerId)}catch{}}
+  function hold(e){if(s.phase!=='drain'||s.motionArmed)return;e.preventDefault();s.held=true;setGravity(manualTilt());try{glass.setPointerCapture(e.pointerId)}catch{}}
   function release(){if(!s.held)return;if(s.phase!=='drain')s.ignoreClickUntil=performance.now()+350;s.held=false;if(s.phase==='drain'){setGravity(upright());}}
   glass.addEventListener('pointerdown',hold);for(const e of ['pointerup','pointercancel','lostpointercapture'])glass.addEventListener(e,release);
   glass.addEventListener('keydown',e=>{if(s.phase==='drain'&&(e.key===' '||e.key==='Enter')){e.preventDefault();s.held=true;setGravity(manualTilt())}});glass.addEventListener('keyup',e=>{if(e.key===' '||e.key==='Enter')release()});
