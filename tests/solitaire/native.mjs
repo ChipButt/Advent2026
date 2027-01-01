@@ -14,7 +14,7 @@ try{
  await page.goto(url);await page.waitForFunction(()=>window.SolitairePreview);if(!full)assert.ok(await page.evaluate(()=>document.getAnimations().some(a=>a.playState==='running')),'deal animates');await page.waitForTimeout(1400);await fit();assert.equal(await page.locator('.card.hint').count(),0);assert.equal(await page.evaluate(()=>document.getAnimations().filter(a=>a.playState==='running').length),0,'settled board has no running animation');await page.screenshot({path:path.join(out,'elfington-solitaire-'+engine+'-'+size+'.png')});
  await page.locator('#help').click();assert.equal(await page.locator('#helpDialog').isVisible(),true);const hb=await page.locator('#helpDialog').boundingBox();assert.ok(hb.y>=0&&hb.y+hb.height<=viewport.height+1);await page.locator('[data-close=helpDialog]').click();
  let initial=await snap();assert.equal(key(initial),key(deal(5)));
- await page.locator('#hint').click();assert.match(await page.locator('#status').textContent(),/(Move|Draw|Turn)/);
+ await page.locator('#hint').click();assert.match(await page.locator('#status').textContent(),/(→|Draw|Turn)/);assert.ok(await page.locator('.card.hint,.slot.hint').count()>0,'hint visually identifies a card');
  // Real pointer drag to valid tableau, then undo and verify return to complete initial board.
  const legal=moves(initial).find(a=>a.from?.kind==='tableau'&&a.to.kind==='tableau');if(legal){
  const c=getRun(initial,legal.from)[0],src=await card(c).boundingBox(),dest=await (initial.tableau[legal.to.col].length?card(initial.tableau[legal.to.col].at(-1).c):page.locator('[data-slot=t'+legal.to.col+']')).boundingBox();const x=src.x+src.width/2,y=src.y+7,dx=dest.x+dest.width/2,dy=dest.y+dest.height/3;

@@ -4,21 +4,23 @@ import {face,back,emblem} from './cards.mjs';
 const $=id=>document.getElementById(id),board=$('board'),status=$('status'),STORE='elfington-solitaire-preview-v1';
 import {SEEDS} from './deals.mjs';
 import {TRACE_LIMIT,validChallenge,encodeMove,replay} from './ranked-proof.mjs';
-const ranked=window.parent!==window&&new URLSearchParams(location.search).get('arcade')==='ranked';
+const params=new URLSearchParams(location.search),ranked=window.parent!==window&&params.get('arcade')==='ranked';
+if(window.parent!==window&&(ranked||params.has('workshopPreview')))document.documentElement.classList.add('embedded-table');
+if(ranked)document.documentElement.classList.add('ranked-table');
 let ready=!ranked,rankedChallenge=null,trace=[],checkpoint=null,finishSent=false;
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let state=deal(SEEDS[0]),history=[],order=1,selected=null,drag=null,hintMove=null,winTimer=0,collecting=false,storageOK=true;
 if(!ranked){const loaded=await previewLoad(()=>localStorage.getItem(STORE));storageOK=loaded.ok;
 try{const saved=JSON.parse(loaded.value);if(saved?.version===1&&validate(saved.state)&&Number.isSafeInteger(saved.order)&&saved.order>0){state=saved.state;order=saved.order;history=Array.isArray(saved.history)?saved.history.filter(validate).slice(-120):[];}}catch{storageOK=false;}}
-const nodes=new Map(),slots=new Map(),labels=new Map(),pos=new Map(),faceCache=Array.from({length:52},(_,c)=>face(c));
+const nodes=new Map(),slots=new Map(),pos=new Map(),faceCache=Array.from({length:52},(_,c)=>face(c));
 let lastTap=null,layoutInfo,resizePending=false;
-function say(s,alert=false){status.textContent=s;status.classList.toggle('alert',alert);}
-function save(){if(ranked){checkpoint?.record(true);$('saved').textContent='Your game saves when you leave';return;}previewSave(JSON.stringify({version:1,state,history,order}),value=>localStorage.setItem(STORE,value),ok=>{storageOK=ok;$('saved').textContent=ok?'Progress saved on this device':'Progress is not saved on this device';});}
+function say(s,alert=false){if(!s&&!ranked&&!storageOK){s='Deal not saved';alert=true;}status.textContent=s;status.classList.toggle('alert',alert);}
+function save(){if(ranked){checkpoint?.record(true);return;}previewSave(JSON.stringify({version:1,state,history,order}),value=>localStorage.setItem(STORE,value),ok=>{storageOK=ok;if(!ok)say('Deal not saved',true);});}
 function clearSelection(){selected=null;hintMove=null;lastTap=null;}
 function animate(el,frames,options){if(reduced.matches||!el.animate)return null;return el.animate(frames,options);}
 function ensureSlot(k,label,html,classes,where){let el=slots.get(k);if(!el){el=document.createElement('button');el.type='button';el.dataset.slot=k;el.className='slot '+classes;el.innerHTML=html;el.setAttribute('aria-label',label);board.append(el);slots.set(k,el);}position(el,where.x,where.y);return el;}
 function position(el,x,y,z=0){el.style.setProperty('--x',x+'px');el.style.setProperty('--y',y+'px');el.style.setProperty('--z',z);}
-function markLabel(k,text,x){let e=labels.get(k);if(!e){e=document.createElement('span');e.className='pile-label';e.textContent=text;labels.set(k,e);board.append(e);}e.style.setProperty('--x',x+'px');}
+
 function setCardArt(el,c,up,flip){
  const current=el.querySelector('.rotator');
  const html=up?faceCache[c]:back;
@@ -29,11 +31,11 @@ function setCardArt(el,c,up,flip){
 function layout(){
  const bw=board.clientWidth||300,pad=bw<350?7:12,gap=Math.max(3,Math.min(10,bw*.009));
  let cw=(bw-2*pad-6*gap)/7,ch=cw*98/72;
- const vh=window.innerHeight, app=$('app'),header=app.querySelector('.top').offsetHeight+app.querySelector('.scorebar').offsetHeight+app.querySelector('nav').offsetHeight+status.offsetHeight+app.querySelector('footer').offsetHeight;
+ const vh=window.innerHeight, app=$('app'),header=app.querySelector('.top').offsetHeight+app.querySelector('.scorebar').offsetHeight+app.querySelector('nav').offsetHeight+app.querySelector('.table-message').offsetHeight;
  // In landscape, allow scrolling rather than shrinking cards to illegibility.
  if(bw>520&&vh<650){cw=Math.min(cw,Math.max(46,(vh-180)/3.65));ch=cw*98/72;}
- const start=(bw-cw*7-gap*6)/2, x=i=>start+i*(cw+gap),topY=bw<350?18:23,tableY=topY+ch+(bw<350?19:27);
- let free=Math.max(280,vh-header-(bw<350?86:113));
+ const start=(bw-cw*7-gap*6)/2, x=i=>start+i*(cw+gap),topY=bw<350?10:14,tableY=topY+ch+(bw<350?17:24);
+ let free=Math.max(260,vh-header-(bw<350?41:58));
  // Reduce exposed-pile spacing only if needed, preserving readable rank and suit.
  let up=Math.max(13,cw*.38),down=Math.max(7,cw*.19);
  const maxHeight=()=>Math.max(0,...state.tableau.map(p=>p.slice(0,-1).reduce((n,c)=>n+(c.up?up:down),0)));
@@ -56,9 +58,7 @@ function slotMarkup(){
  const stock=ensureSlot('stock',state.stock.length?'Draw from stock':'Turn waste back over','<b>↻</b><span>Turn over</span>','stock',{x:x(0),y:topY});
  stock.disabled=!state.waste.length&&!state.stock.length;stock.querySelector('span').textContent=state.stock.length||state.waste.length?'Turn over':'Empty';stock.setAttribute('aria-label',state.stock.length?'Draw card':state.waste.length?'Turn waste back over':'Stock empty');
  ensureSlot('waste','Waste pile','<span class="empty-mark">—</span>','',{x:x(1),y:topY});
- markLabel('stock','Stock',x(0));markLabel('waste','Waste',x(1));
  for(let col=0;col<4;col++){const f=ensureSlot('f'+col,'Foundation '+['Clubs','Diamonds','Spades','Hearts'][col],`<svg viewBox="0 0 20 20">${emblem(col)}</svg>`,'foundation',{x:x(col+3),y:topY});f.setAttribute('aria-label','Foundation '+['Clubs','Diamonds','Spades','Hearts'][col]+', '+state.foundations[col].length+' cards');}
- markLabel('foundation','Foundations',x(4)+(layoutInfo.cw+layoutInfo.gap)/2);
  for(let col=0;col<7;col++)ensureSlot('t'+col,'Empty tableau column '+(col+1),'<span class="empty-mark">K</span>','tableau',{x:x(col),y:tableY});
 }
 function sourceOf(d){return d.kind==='waste'?{kind:'waste'}:d.kind==='foundation'?{kind:'foundation',col:d.col}:d.kind==='tableau'?{kind:'tableau',col:d.col,index:d.index}:null;}
@@ -74,7 +74,7 @@ function render({motion=true,dealMotion=false,flipped=[],oldPositions=null}={}){
   let el=nodes.get(d.c),fresh=!el;
   if(!el){el=document.createElement('button');el.type='button';el.className='card';el.dataset.card=d.c;board.append(el);nodes.set(d.c,el);}
   for(const a of el.getAnimations?.()||[])a.cancel();
-  el.className='card '+(d.up?'up':'blocked');
+  el.className='card '+(d.up?'up':'blocked')+(d.kind==='foundation'&&state.foundations[d.col].length===13?' complete-pile':'');
   const interactive=d.kind==='stock'||(d.up&&getRun(state,sourceOf(d)).length>0);
   el.setAttribute('aria-label',d.kind==='stock'?'Draw card, '+state.stock.length+' remaining':d.up?cardName(d.c)+(d.kind==='tableau'?', column '+(d.col+1):d.kind==='foundation'?', foundation':' in waste'):'Face down card');
   el.setAttribute('aria-disabled',String(!interactive));el.tabIndex=interactive?0:-1;
@@ -95,20 +95,21 @@ function render({motion=true,dealMotion=false,flipped=[],oldPositions=null}={}){
    }
   }
  }
- $('moves').textContent=state.moves;$('foundations').textContent=progress(state)+' / 52';$('progress').style.width=progress(state)/52*100+'%';$('deal').textContent=ranked?'—':order;
+ $('moves').textContent=state.moves;$('foundations').textContent=progress(state)+' / 52';$('progress').querySelectorAll('i').forEach((el,i)=>el.style.width=state.foundations[i].length/13*100+'%');
  $('undo').disabled=!ready||!history.length||collecting||ranked&&won(state);$('hint').disabled=!ready||won(state);$('collect').hidden=!allExposed(state)||won(state);$('collect').disabled=collecting;
  paintSelection();
 }
 function paintSelection(){
  const run=getRun(state,selected),hintCards=hintMove?.from?getRun(state,hintMove.from):[];
- for(const [c,el] of nodes){el.classList.toggle('selected',run.includes(c));el.classList.toggle('hint',hintCards.includes(c)||Boolean(hintMove?.draw&&pos.get(c)?.kind==='stock'));el.setAttribute('aria-pressed',String(run.includes(c)));}
- for(const [k,el] of slots){el.classList.toggle('hint',hintMove?.draw?k==='stock':idOfTarget(hintMove?.to)===k);el.classList.toggle('drop',!!selected&&canMove(state,selected,targetOf(k))); }
+ const wanted=new Set();for(const [k] of slots){const t=targetOf(k);if(t&&(selected&&canMove(state,selected,t)||idOfTarget(hintMove?.to)===k))wanted.add(k);}
+ for(const [c,el] of nodes){const d=pos.get(c),k=fromKey(d),pile=d.kind==='tableau'?state.tableau[d.col]:null,isTop=d.kind==='foundation'||pile&&d.index===pile.length-1;el.classList.toggle('selected',run.includes(c));el.classList.toggle('hint',hintCards.includes(c)||Boolean(hintMove?.draw&&d.kind==='stock'));el.classList.toggle('target',Boolean(isTop&&wanted.has(k)&&!run.includes(c)));el.setAttribute('aria-pressed',String(run.includes(c)));}
+ for(const [k,el] of slots){el.classList.toggle('hint',Boolean(hintMove?.draw&&k==='stock'));const t=targetOf(k),empty=t&&(t.kind==='foundation'?!state.foundations[t.col].length:!state.tableau[t.col].length);el.classList.toggle('target',Boolean(empty&&wanted.has(k)));el.classList.remove('drop'); }
 }
-function advance(result,msg,action){
+function advance(result,action){
  if(!result||!ready)return false;
- if(ranked){if(!action||trace.length>=TRACE_LIMIT){say('This deal reached the safe move limit. Return to the Arcade to start another.',true);return false;}trace.push(action);}
+ if(ranked){if(!action||trace.length>=TRACE_LIMIT){say('Move limit reached. Return to Arcade.',true);return false;}trace.push(action);}
  history.push(copy(state));if(history.length>120)history.shift();state=result.state;clearSelection();save();
- render({flipped:result.flipped||[]});say(msg);
+ render({flipped:result.flipped||[]});say('');
  if(won(state)){collecting=false;celebrateWin();}
  return true;
 }
@@ -125,10 +126,10 @@ function celebrateWin(){
  }
  winTimer=setTimeout(()=>{if(won(state)){if(ranked)reportFinish();else if(!$('winDialog').open){$('winMoves').textContent=state.moves+' moves';$('winDialog').showModal();}}},reduced.matches?0:1200);
 }
-function reportFinish(){if(!ranked||!ready||finishSent||!won(state))return;finishSent=true;checkpoint?.record(true);say('All 52 cards placed. Checking your result…');window.parent.postMessage({type:'elf-arcade-finish',game:'solitaire',trace:trace.map(a=>a.slice())},'*');}
-function drawCard(){if(!ready||collecting||won(state))return;const r=draw(state);if(!r){say('No cards left to draw.',true);return;}advance(r,r.recycled?'Stock turned over.':'Card drawn.',['d']);}
-function perform(from,to,oldPositions=null){if(!ready||collecting||!canMove(state,from,to))return false;if(oldPositions)for(const [c,p] of oldPositions)pos.set(c,p);const r=move(state,from,to),n=r.run.length;return advance(r,to.kind==='foundation'?cardName(r.run[0])+' placed in its foundation.':n===1?cardName(r.run[0])+' moved.':n+' cards moved.',encodeMove(from,to));}
-function selectSource(src){selected=src;hintMove=null;const r=getRun(state,src);say(r.length>1?r.length+' cards selected. Choose a destination.':cardName(r[0])+' selected. Choose a destination.');paintSelection();}
+function reportFinish(){if(!ranked||!ready||finishSent||!won(state))return;finishSent=true;checkpoint?.record(true);say('Checking your result…');window.parent.postMessage({type:'elf-arcade-finish',game:'solitaire',trace:trace.map(a=>a.slice())},'*');}
+function drawCard(){if(!ready||collecting||won(state))return;const r=draw(state);if(!r){say('No cards left to draw.',true);return;}advance(r,['d']);}
+function perform(from,to,oldPositions=null){if(!ready||collecting||!canMove(state,from,to))return false;if(oldPositions)for(const [c,p] of oldPositions)pos.set(c,p);const r=move(state,from,to);return advance(r,encodeMove(from,to));}
+function selectSource(src){selected=src;hintMove=null;say('');paintSelection();}
 function tapCard(c){
  const d=pos.get(c);if(!ready||!d||collecting||won(state))return;
  if(d.kind==='stock'){drawCard();return;}
@@ -137,12 +138,12 @@ function tapCard(c){
  const same=selected&&getRun(state,selected)[0]===c;
  if(same){
   if(lastTap?.c===c&&performance.now()-lastTap.time<500&&perform(src,{kind:'foundation',col:suit(c)}))return;
-  clearSelection();say('Selection cleared.');paintSelection();return;
+  clearSelection();say('');paintSelection();return;
  }
  if(selected&&target&&perform(selected,target))return;
  selectSource(src);lastTap={c,time:performance.now()};
 }
-function tapSlot(k){if(k==='stock'){drawCard();return;}if(selected){if(!perform(selected,targetOf(k))){say('That card cannot be placed there.',true);paintSelection();}}}
+function tapSlot(k){if(k==='stock'){drawCard();return;}if(selected){if(!perform(selected,targetOf(k))){say('Not a legal move',true);paintSelection();}}}
 function dropTarget(clientX,clientY){
  const rect=board.getBoundingClientRect(),{x,cw,ch,topY,tableY,height,gap}=layoutInfo,px=clientX-rect.left,py=clientY-rect.top;
  const col=Math.floor((px-x(0)+gap/2)/(cw+gap));if(col<0||col>6||py<topY-10)return null;
@@ -170,18 +171,18 @@ board.addEventListener('pointermove',e=>{
 board.addEventListener('pointerup',e=>{
  if(!drag||drag.id!==e.pointerId)return;const d=drag;drag=null;board.releasePointerCapture?.(e.pointerId);
  if(d.moved){const old=new Map(d.cards.map(c=>{const p=pos.get(c);return[c,{...p,x:p.x+d.dx,y:p.y+d.dy}];}));restoreDrag(d);const t=dropTarget(e.clientX,e.clientY);
-  if(!perform(d.src,t,old)){say('That card cannot be placed there.',true);for(const [c,p] of old){const end=pos.get(c),el=nodes.get(c);if(el&&end)animate(el,[{transform:`translate3d(${p.x}px,${p.y}px,0)`},{transform:`translate3d(${end.x}px,${end.y}px,0)`}],{duration:155,easing:'ease-out'});}paintSelection();}
+  if(!perform(d.src,t,old)){say('Not a legal move',true);for(const [c,p] of old){const end=pos.get(c),el=nodes.get(c);if(el&&end)animate(el,[{transform:`translate3d(${p.x}px,${p.y}px,0)`},{transform:`translate3d(${end.x}px,${end.y}px,0)`}],{duration:155,easing:'ease-out'});}paintSelection();}
  }else if(d.card!==null)tapCard(d.card);else tapSlot(d.slot);
  e.preventDefault();
 });
 const cancelDrag=e=>{if(drag&&drag.id===e.pointerId){restoreDrag(drag);drag=null;clearSelection();paintSelection();}};
 board.addEventListener('pointercancel',cancelDrag);board.addEventListener('lostpointercapture',cancelDrag);
 board.addEventListener('click',e=>{if(e.detail!==0)return;const card=e.target.closest('.card'),slot=e.target.closest('.slot');if(card)tapCard(Number(card.dataset.card));else if(slot)tapSlot(slot.dataset.slot);});
-$('undo').onclick=()=>{if(!ready||!history.length||collecting||ranked&&won(state))return;if(ranked){if(trace.length>=TRACE_LIMIT){say('Return to the Arcade to start another deal.',true);return;}trace.push(['u']);}clearTimeout(winTimer);board.querySelectorAll('.win-flight').forEach(e=>e.remove());state=history.pop();clearSelection();save();render();say('Last move undone.');};
-$('hint').onclick=()=>{if(!ready||collecting||won(state))return;clearSelection();hintMove=hint(state);if(!hintMove){say(ranked?'No move found. Undo, or return to the Arcade for a new deal.':'No move found. Undo or start a new deal.',true);paintSelection();return;}if(hintMove.draw){say(state.stock.length?'Draw a card from the stock.':'Turn over the waste pile.');}else{const [c]=getRun(state,hintMove.from);say(hintMove.to.kind==='foundation'?'Move '+cardName(c)+' to its foundation.':'Move '+cardName(c)+' to column '+(hintMove.to.col+1)+'.');}paintSelection();};
-$('collect').onclick=async()=>{if(!ready||!allExposed(state)||collecting||won(state))return;collecting=true;$('collect').disabled=true;$('undo').disabled=true;while(!won(state)&&collecting){let found=false;for(let col=0;col<7;col++){const p=state.tableau[col];if(!p.length)continue;const src={kind:'tableau',col,index:p.length-1},target={kind:'foundation',col:suit(p.at(-1).c)};if(canMove(state,src,target)){found=advance(move(state,src,target),'Collecting the foundations…',encodeMove(src,target));break;}}if(!found)break;await new Promise(r=>setTimeout(r,reduced.matches?0:125));}collecting=false;render({motion:false});if(!won(state))say('Choose the remaining moves.');};
+$('undo').onclick=()=>{if(!ready||!history.length||collecting||ranked&&won(state))return;if(ranked){if(trace.length>=TRACE_LIMIT){say('Return to the Arcade to start another deal.',true);return;}trace.push(['u']);}clearTimeout(winTimer);board.querySelectorAll('.win-flight').forEach(e=>e.remove());state=history.pop();clearSelection();save();render();say('');};
+$('hint').onclick=()=>{if(!ready||collecting||won(state))return;clearSelection();hintMove=hint(state);if(!hintMove){say(ranked?'No move found. Undo or return to Arcade.':'No move found. Undo or start a new deal.',true);paintSelection();return;}if(hintMove.draw){say(state.stock.length?'Draw from the stock':'Turn over the stock');}else{const [c]=getRun(state,hintMove.from);say(hintMove.to.kind==='foundation'?cardName(c)+' → foundation':cardName(c)+' → column '+(hintMove.to.col+1));}paintSelection();};
+$('collect').onclick=async()=>{if(!ready||!allExposed(state)||collecting||won(state))return;collecting=true;$('collect').disabled=true;$('undo').disabled=true;while(!won(state)&&collecting){let found=false;for(let col=0;col<7;col++){const p=state.tableau[col];if(!p.length)continue;const src={kind:'tableau',col,index:p.length-1},target={kind:'foundation',col:suit(p.at(-1).c)};if(canMove(state,src,target)){found=advance(move(state,src,target),encodeMove(src,target));break;}}if(!found)break;await new Promise(r=>setTimeout(r,reduced.matches?0:125));}collecting=false;render({motion:false});if(!won(state))say('Choose the remaining moves.');};
 function nextSeed(){const current=SEEDS.indexOf(state.seed);return SEEDS[(current+1+SEEDS.length)%SEEDS.length];}
-function newGame(){if(ranked)return;clearTimeout(winTimer);board.querySelectorAll('.win-flight').forEach(e=>e.remove());collecting=false;state=deal(nextSeed());history=[];order++;clearSelection();save();render({dealMotion:true});say('Build each suit from Ace to King.');}
+function newGame(){if(ranked)return;clearTimeout(winTimer);board.querySelectorAll('.win-flight').forEach(e=>e.remove());collecting=false;state=deal(nextSeed());history=[];order++;clearSelection();save();render({dealMotion:true});say('');}
 $('new').onclick=()=>{if(collecting)return;if(state.moves&&!won(state))$('newDialog').showModal();else newGame();};
 $('confirmNew').onclick=()=>{$('newDialog').close();newGame();};
 $('winNew').onclick=()=>{$('winDialog').close();newGame();};
@@ -189,7 +190,7 @@ $('help').onclick=()=>{$('helpDialog').showModal();};
 document.querySelectorAll('[data-close]').forEach(el=>el.onclick=()=>$(el.dataset.close).close());
 addEventListener('resize',()=>{if(!ready||resizePending)return;resizePending=true;requestAnimationFrame(()=>{resizePending=false;if(drag){restoreDrag(drag);drag=null;}render({motion:false});});});
 if(ranked){
- $('new').hidden=true;$('hint').disabled=true;$('undo').disabled=true;$('collect').hidden=true;$('saved').textContent='Loading your deal…';say('Loading your deal…');board.setAttribute('aria-busy','true');
+ $('new').hidden=true;$('hint').disabled=true;$('undo').disabled=true;$('collect').hidden=true;say('Loading your deal…');board.setAttribute('aria-busy','true');
  const clock=window.ElfArcadeTableCheckpoint?.createClock(()=>ready&&!won(state)&&!$('helpDialog').open);
  checkpoint=window.ElfArcadeTableCheckpoint?.create('solitaire',{
   capture:()=>({trace:trace.map(a=>a.slice())}),elapsed:()=>clock?.elapsed()||0,
@@ -197,11 +198,11 @@ if(ranked){
  });
  window.addEventListener('message',e=>{
   const m=e.data;if(e.source!==window.parent||m?.type!=='elf-arcade-init'||m.game!=='solitaire'||ready)return;
-  if(!validChallenge(m.challenge)||!checkpoint){say('This deal could not be loaded. Return to the Arcade and retry.',true);return;}
+  if(!validChallenge(m.challenge)||!checkpoint){say('Unable to load deal. Return to Arcade.',true);return;}
   rankedChallenge=m.challenge;state=deal(rankedChallenge.seed,rankedChallenge.suit_map);history=[];trace=[];
-  ready=true;if(!checkpoint.initialize(m.checkpoint)){ready=false;say('Your saved deal could not be verified. Return to the Arcade and retry.',true);return;}
+  ready=true;if(!checkpoint.initialize(m.checkpoint)){ready=false;say('Unable to restore deal. Return to Arcade.',true);return;}
   board.removeAttribute('aria-busy');render({dealMotion:trace.length===0});save();
-  if(won(state))reportFinish();else say('Build each suit from Ace to King.');
+  if(won(state))reportFinish();else say('');
  });
  window.ElfArcadeReady?.signal({type:'elf-arcade-ready',game:'solitaire'})||window.parent.postMessage({type:'elf-arcade-ready',game:'solitaire'},'*');
 }else{render({dealMotion:state.moves===0});save();}
