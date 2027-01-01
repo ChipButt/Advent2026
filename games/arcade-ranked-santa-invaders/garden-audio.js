@@ -11,7 +11,7 @@
    try{if(!context){
      context=new AC();master=context.createGain();master.gain.value=0;
      fxBus=context.createGain();fxBus.gain.value=.70;musicBus=context.createGain();musicBus.gain.value=.30;
-     fxBus.connect(master);musicBus.connect(master);master.connect(context.destination);musicPlayer=window.ElfArcadeMusic?.create('santa-invaders',context,musicBus);
+     fxBus.connect(master);musicBus.connect(master);master.connect(context.destination);musicPlayer=window.ElfArcadeSound?.hosted?.()?null:window.ElfArcadeMusic?.create('santa-invaders',context,musicBus);
      noise=context.createBuffer(1,Math.round(context.sampleRate*.22),context.sampleRate);
      const data=noise.getChannelData(0);let seed=17419;for(let i=0;i<data.length;i++){seed=(Math.imul(seed,1664525)+1013904223)>>>0;data[i]=(seed/2147483648-1);}
    }

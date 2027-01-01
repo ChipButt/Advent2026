@@ -3368,7 +3368,7 @@ async function refreshEventBoard(force=false){
  finally{if(token===eventBoardToken)eventBoardBusy=false;}
 }
 $("boardDialog").addEventListener("close",()=>{eventBoardToken++;eventBoardBusy=false;state.boardDay=null;});
-document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>show(b.dataset.nav)));
+document.querySelectorAll("[data-nav]").forEach(b=>b.addEventListener("click",()=>{if(b.dataset.nav==="events"&&state.view==="events")window.ElfArcadeHub?.returnToRoom?.();show(b.dataset.nav);}));
 document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>{const d=$(b.dataset.close);if(d?.open)d.close();}));
 $("accountButton").onclick=()=>state.session?show("profile"):familyDevice?void openFamilyPicker():openAuth();
 $("heroHow").onclick=()=>openJudgeIntro(true);

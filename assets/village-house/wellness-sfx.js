@@ -1,8 +1,8 @@
-/* Original brief room activity sounds. Never autoplay; playback starts only
+/* Brief room activity sounds. Never autoplay; playback starts only
    in an explicit player gesture, and follows the village's sound setting. */
 (() => {
   let current = null, observer = null;
-  const files = {'water-fill':'audio/water-fill.m4a','sauna-steam':'audio/sauna-steam.m4a','kitchen-blender':'audio/kitchen-blender.m4a'};
+  const files = {'water-fill':'audio/water-fill-v2.m4a','sauna-steam':'audio/sauna-steam.m4a','kitchen-blender':'audio/kitchen-blender-v2.m4a'};
   const allowed = kind => {
     try {
       return !document.hidden && localStorage.getItem('elflympics-sound-muted') !== '1' &&
@@ -21,7 +21,7 @@
     try {
       const audio = new Audio(files[kind]);
       current = audio;
-      audio.volume = kind === 'water-fill' ? .22 : kind === 'sauna-steam' ? .25 : .20;
+      audio.volume = kind === 'water-fill' ? .40 : kind === 'sauna-steam' ? .25 : .36;
       const finish = () => { if (current === audio) stop(); };
       audio.addEventListener('ended',finish,{once:true});
       audio.addEventListener('error',finish,{once:true});

@@ -106,4 +106,42 @@ const oldWallet=await wallet(A),cash=await pay(did,trace);assert.equal(cash.stat
 assert.equal((await pay(did,trace)).status,200);assert.equal(await wallet(A),oldWallet+dr.tickets_awarded);assert.equal(calls,2);
 console.log('PASS actual Edge > DB positive Dash prefix cashout, monotonic rollback rejected',dr.tickets_awarded);
 
+if(process.env.TEST_INDEPENDENT_SAVES==="1"){
+ await db.exec(fs.readFileSync('supabase/migrations/20270101004500_elfington_independent_arcade_saves.sql','utf8'));
+ await actor(A);assert.equal((await one('select public.elf_arcade_saved_run($1)',['christmas-dash'])).result.attempt_id,did);
+ await one('select public.elf_arcade_run_ack($1)',[did]);
+ // Two real active attempts, but only one running lease. A pending receipt
+ // from one cabinet cannot replace another cabinet's save.
+ const cookie=await start(A,'north-pole-pizzeria'),c=cookie.attempt_id,cl=randomUUID();
+ await open(c,cl);const savedCookie=await save(c,cl,0,randomUUID(),{version:1,elapsed_ms:0,orders:[]},true);
+ const maze=await start(A,'shift-in-maze'),m=maze.attempt_id,ml=randomUUID();assert.notEqual(c,m);
+ assert.equal((await one('select public.elf_arcade_saved_run($1)',['north-pole-pizzeria'])).attempt_id,c);
+ await open(m,ml);
+ await assert.rejects(open(c,randomUUID()),/Another Arcade game is open/);
+ await assert.rejects(start(A,'word-tiles'),/Another Arcade game is open/);
+ const ms=await save(m,ml,0,randomUUID(),{version:1},true);
+ const words=await start(A,'word-tiles'),w=words.attempt_id,wl=randomUUID();await open(w,wl);
+ assert.equal((await one('select public.elf_arcade_saved_run($1)',['shift-in-maze'])).attempt_id,m);
+ assert.equal((await one('select public.elf_arcade_saved_run($1)',['word-tiles'])).attempt_id,w);
+ assert.equal(await one("select count(*)::int from elf_arcade_private.attempts where status='active' and player_id=$1",[A]),3);
+ await actor(B);assert.equal(await one('select public.elf_arcade_saved_run($1)',['north-pole-pizzeria']),null);await assert.rejects(open(c,randomUUID()),/unavailable/);
+ const bWord=await start(B,'word-tiles'),bwId=bWord.attempt_id,bwLease=randomUUID();await open(bwId,bwLease);assert.notEqual(bwId,w);
+ assert.equal((await one('select public.elf_arcade_saved_run($1)',['word-tiles'])).attempt_id,bwId);
+ await actor(A);assert.equal((await one('select public.elf_arcade_saved_run($1)',['word-tiles'])).attempt_id,w);
+ assert.equal(await one("select count(*)::int from elf_arcade_private.run_segments t join elf_arcade_private.attempts r on r.id=t.attempt_id where r.game_id='word-tiles' and r.id in ($1,$2) and t.ended_at is null",[w,bwId]),2);
+ await save(w,wl,0,randomUUID(),{version:1},true);
+ const cl2=randomUUID(),opened=await open(c,cl2);assert.deepEqual(opened.checkpoint,savedCookie.checkpoint);
+ await save(c,cl2,opened.revision,randomUUID(),savedCookie.checkpoint,true,true);
+ const bw=await wallet(A),cr=await pay(c,{ticks:1,orders:[]});assert.equal(cr.status,200);assert.equal((await pay(c,{ticks:1,orders:[]})).status,200);assert.equal(await wallet(A),bw);
+ await one('select public.elf_arcade_run_ack($1)',[c]);assert.equal(await one('select public.elf_arcade_saved_run($1)',['north-pole-pizzeria']),null);
+ const ml2=randomUUID(),m2=await open(m,ml2);assert.deepEqual(m2.checkpoint,ms.checkpoint);
+ await save(m,ml2,m2.revision,randomUUID(),m2.checkpoint,true);
+ const j=await one('select public.elf_jigsaw_begin($1,$2,$3,$4)',['puzzle-01',3,randomUUID(),false]);
+ assert.equal(j.status,'active');
+ assert.equal((await one('select public.elf_arcade_saved_run($1)',['word-tiles'])).attempt_id,w);
+ const wl2=randomUUID(),w2=await open(w,wl2),jsave=()=>one('select public.elf_jigsaw_save_timed($1,$2,$3,$4::jsonb,$5::jsonb,$6,$7)',[j.attempt_id,j.challenge.generation,0,'[]','{}',0,randomUUID()]);
+ await assert.rejects(jsave(),/Another Arcade game is open/);await save(w,wl2,w2.revision,randomUUID(),w2.checkpoint,true);assert.equal((await jsave()).status,'active');
+
+ console.log('PASS independent real SQL saves: per-game lookup, three parked attempts, cross-actor denial, concurrent lease blocked, exact resume, repeated cashout once, independent Jigsaw, A and B simultaneous same Word Tiles');
+}
 console.log('PASS durable server: actor isolation, idempotent save/revision, concurrent lease, >2h pause resume and clock, letter score cash-out once, recovered receipt ack',receipt);await db.close();

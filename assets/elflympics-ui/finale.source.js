@@ -216,6 +216,23 @@ const entryHost=document.querySelector("#standingsView .workshop-standing-menu")
 // Only the isolated Workshop has a separate preview/replay choice.
 const workshopButton=(id)=>{if(!isolated)return null;const b=document.createElement("button");b.id=id;b.type="button";b.className="secondary full";b.hidden=true;entry.after(b);return b};
 const replayEntry=workshopButton("elfFinaleReplay"),freshEntry=workshopButton("elfFinaleFresh");
+// Safari sometimes ends a real button tap without synthesising a click.
+// Accept a stationary touch-pointer release, but leave scrolling, drag,
+// keyboard activation and desktop clicks intact. Suppress only its paired
+// native click so no gesture starts/stops the same show twice.
+let lastFinaleTouch=-Infinity;
+function bindFinalePress(button,handler){
+ let press=null;
+ button.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"&&e.isPrimary)press={id:e.pointerId,x:e.clientX,y:e.clientY};});
+ button.addEventListener("pointercancel",()=>{press=null;});
+ button.addEventListener("pointerup",e=>{
+  const p=press;press=null;if(!p||e.pointerId!==p.id||button.disabled||button.hidden||Math.hypot(e.clientX-p.x,e.clientY-p.y)>12)return;
+  const rect=button.getBoundingClientRect();if(e.clientX<rect.left||e.clientX>rect.right||e.clientY<rect.top||e.clientY>rect.bottom)return;
+  lastFinaleTouch=performance.now();if(e.cancelable)e.preventDefault();handler(e);
+ });
+ button.onclick=e=>{if((e.detail||e.pointerType==="touch")&&performance.now()-lastFinaleTouch<750){e.preventDefault();return;}handler(e);};
+}
+
 let requestedReplay=false,closingCeremony=false,hallReplayRequested=false;
 const hallMenuActive=()=>!!document.querySelector("#standingsView.elfington-hall-active");
 let owner=null,payload=null,slides=[],index=0,loading=false,lastTry=0,previewOpened=false,autoPausedOwner=null,previouslyFocused=null,resumePoint=null,lastCheckpoint=-Infinity;
@@ -236,6 +253,9 @@ const current=()=>state.session?.user?.id;
 const seenKey=id=>(isolated?"elflympics-workshop-final-ceremony-v1:":"elflympics-final-ceremony-v1:")+id;
 const seen=id=>{try{return localStorage.getItem(seenKey(id))==="complete"}catch{return false}};
 const safeToOpen=id=>winterCurrent(id)&&introCompleteFor(state.session.user)&&!document.hidden&&!state.race&&!document.querySelector("dialog[open]")&&!awardPlaying&&!eventRewardVisual&&!dailyGiftVisual&&!officialStartBusy&&!pendingOfficialSaves&&!familyAuthPending&&!familyBusyFlag&&eventRewardMain();
+// The historical Hall playback is read-only and has no personal awards or
+// competition eligibility. Stale event-queue flags must not strand its button.
+const safeHallReplay=id=>winterCurrent(id)&&hallMenuActive()&&state.view==="standings"&&!document.hidden&&!state.race&&!document.querySelector("dialog[open]");
 const mark=()=>{if(owner&&current()===owner&&(isolated||finalReady())){try{localStorage.setItem(seenKey(owner),"complete")}catch{}}};
 const title=(eyebrow,heading,body="")=>'<span class="finale-eyebrow">'+clean(eyebrow)+'</span><h1>'+clean(heading)+'</h1>'+(body?'<p>'+clean(body)+'</p>':'');
 const names=rows=>'<div class="finale-names">'+rows.map(r=>'<span>'+clean(r.display_name)+'</span>').join("")+'</div>';
@@ -361,7 +381,7 @@ function fwSound(key,x=.5,volume=.4,rate=1){
 }
 dialog.addEventListener("pointerdown",e=>{if(e.target!==soundButton)fwAudioUnlock()},{passive:true});
 dialog.addEventListener("keydown",e=>{if(e.target!==soundButton)fwAudioUnlock()});
-soundButton.onclick=()=>{fwAudioMuted=!fwAudioMuted&&fwAudio?.state==="running";if(fwAudioGain)fwAudioGain.gain.value=fwAudioMuted?0:.78;if(fwAudioMuted)fwSilence();else fwAudioUnlock();fwSoundUI()};
+bindFinalePress(soundButton,()=>{fwAudioMuted=!fwAudioMuted&&fwAudio?.state==="running";if(fwAudioGain)fwAudioGain.gain.value=fwAudioMuted?0:.78;if(fwAudioMuted)fwSilence();else fwAudioUnlock();fwSoundUI()});
 let fwFestivalSoundCue=0;
 const eventSounds=[];
 for(let i=0;i<24;i++)eventSounds.push([i*EVENT_INTERVAL,"launch",i],[i*EVENT_INTERVAL+EVENT_FLIGHT,"burst",i]);
@@ -865,7 +885,12 @@ function paint(seek=false){
 function showNow(){
  if(!showStarted)return 0;if(showPaused)return showElapsed;
  const wall=showOffset+(performance.now()-showPerf)/1000;
- return musicSource&&fwAudio?.state==="running"?Math.max(showElapsed,musicOffset+fwAudio.currentTime-musicStarted):Math.max(showElapsed,wall);
+ // iOS can report a running audio context even while its hardware clock
+ // has stopped (interruption, output route changes). Visual playback must
+ // still progress and return to the Hall; use the monotonic wall clock as
+ // a lower bound, and keep following audio when its clock is ahead.
+ const audio=musicSource&&fwAudio?.state==="running"?musicOffset+fwAudio.currentTime-musicStarted:0;
+ return Math.max(showElapsed,wall,Number.isFinite(audio)?audio:0);
 }
 function showSchedule(){if(showStarted&&!showPaused&&!document.hidden&&dialog.open&&showFrame===null)showFrame=requestAnimationFrame(showTick)}
 function paintShowAt(seek=false){
@@ -928,7 +953,7 @@ async function beginShow(){
  next.hidden=true;next.disabled=false;close.hidden=false;showAction.hidden=false;showAction.textContent="Pause";showAction.setAttribute("aria-pressed","false");
  if(point)paintShowAt(true);else paint();writeProgress(true);scheduleMixFade();musicPlay();revealControls();showSchedule();
 }
-showAction.onclick=()=>showPaused?showResume():showPause();
+bindFinalePress(showAction,()=>showPaused?showResume():showPause());
 function beginScrub(){
  if(!showStarted||scrubbing||dialog.classList.contains("is-returning"))return;
  scrubWasPlaying=!showPaused;scrubbing=true;
@@ -945,7 +970,12 @@ function finishScrub(){
  writeProgress(true);if(resume&&!document.hidden)showResume();else revealControls();
 }
 scrub.addEventListener("pointerdown",beginScrub);
-scrub.addEventListener("input",()=>{const requested=Number(scrub.value);beginScrub();seekTo(requested)});
+// WebKit may retarget the departing Play tap to the newly visible range
+// input. An input event alone is not proof of intentional scrubbing.
+// A pointer-down or keyboard slider command must initiate the seek.
+scrub.addEventListener("keydown",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End","PageUp","PageDown"].includes(e.key))beginScrub();});
+scrub.addEventListener("keyup",e=>{if(["ArrowLeft","ArrowRight","ArrowUp","ArrowDown","Home","End","PageUp","PageDown"].includes(e.key))finishScrub();});
+scrub.addEventListener("input",()=>{if(!scrubbing){scrub.value=String(showElapsed);return;}seekTo(Number(scrub.value));});
 scrub.addEventListener("change",finishScrub);
 window.addEventListener("pointerup",finishScrub);
 window.addEventListener("pointercancel",finishScrub);
@@ -961,11 +991,11 @@ dialog.addEventListener("close",()=>{
  stopFireworks();musicPause(true);resetMixFade();ending=false;restoreBrandLanding();closingFade.className="finale-ending";closingFade.style.opacity="0";closingTitle.style.opacity="0";closingTitle.textContent="";rebrandLogo.hidden=true;dialog.classList.remove("is-returning");main.classList.remove("is-fireworks","is-finishing","is-closing-popup","is-signature","is-sky-copy","is-celebrating");controls.classList.remove("is-fireworks","is-finishing","is-playing");
  copy.style.opacity="1";support.style.opacity="1";main.querySelector(".finale-announcement").style.opacity="1";close.disabled=false;close.hidden=false;next.disabled=false;next.hidden=false;back.hidden=true;showAction.hidden=true;
  podium.dataset.paused="true";window.ElfPodium?.render(podium,[],false);podium.hidden=true;
- if(owner&&!hallReplayRequested)autoPausedOwner=owner;hallReplayRequested=false;payload=null;slides=[];owner=null;index=0;crowd.replaceChildren();avatarCache.clear();crowdSignature="";
+ if(owner)autoPausedOwner=owner;hallReplayRequested=false;payload=null;slides=[];owner=null;index=0;crowd.replaceChildren();avatarCache.clear();crowdSignature="";
  if(previouslyFocused?.isConnected)previouslyFocused.focus({preventScroll:true});previouslyFocused=null;closingCeremony=false;paintEntry();
 });
 dialog.addEventListener("cancel",e=>{e.preventDefault();dismiss(true)});
-close.onclick=()=>dismiss(true);back.onclick=null;
+bindFinalePress(close,()=>dismiss(true));back.onclick=null;
 let ending=false;
 const closingFade=document.createElement("div");closingFade.className="finale-ending";closingFade.setAttribute("aria-live","polite");closingFade.innerHTML="<span></span>";dialog.append(closingFade);
 const closingTitle=closingFade.querySelector("span");
@@ -1021,13 +1051,13 @@ function paintEndReveal(t){
  rebrandLogo.style.opacity=String(returning&&(!landingTarget||fwMotion?.matches)?1-k:smooth((t-SHOW_REBRAND)/.78));
  if(returning)closingFade.style.opacity=String(1-k);
 }
-next.onclick=()=>void beginShow();
+bindFinalePress(next,()=>void beginShow());
 function paintEntry(){
  entry.hidden=!(winterCurrent(current())&&(finalReady()||isolated));
  entry.disabled=loading||closingCeremony;
  const complete=seen(current()),saved=readProgress(current());
  if(hallMenuActive()){
-  entry.textContent=loading?"Loading ceremony…":"Replay 2026 Closing Ceremony";
+  const label=loading?"Loading ceremony…":"Replay 2026 Closing Ceremony";if(entry.textContent!==label)entry.textContent=label;
   if(replayEntry)replayEntry.hidden=true;if(freshEntry)freshEntry.hidden=true;return;
  }
  if(isolated){
@@ -1064,7 +1094,9 @@ function workshopCeremonyFixture(id,directory,standings){
 }
 async function openCeremony(manual=false,mode=null){
  const id=current(),preview=isolated,hall=manual&&mode==="hall-replay"&&hallMenuActive();
- if(loading||closingCeremony||(!finalReady()&&!preview)||!safeToOpen(id))return;
+ if(loading||closingCeremony||dialog.open)return;
+ const canOpen=()=>hall?safeHallReplay(id):safeToOpen(id);
+ if((!finalReady()&&!preview)||!canOpen()){if(manual)toast("The ceremony is not ready yet. Please try again.");return;}
  if(!manual&&(isNewWorldResident(state.session?.user)||(isolated&&state.session?.user?.user_metadata?.elfington_intro_completed_newcomer===true)))return;
  let saved=hall?null:readProgress(id);
  if(!manual&&!(saved&&autoPausedOwner!==id)&&!(preview?previewRequested&&!previewOpened:!seen(id)&&autoPausedOwner!==id))return;
@@ -1075,12 +1107,14 @@ async function openCeremony(manual=false,mode=null){
  loading=true;lastTry=Date.now();paintEntry();
  try{
   let d,participants;
-  if(preview&&hall){
-   // The isolated database contains test profiles, not the official 2026
-   // winners. Replay public real rankings/avatars, never synthetic awards
-   // or a fictitious personal wrap. Live still uses its authorized summary.
-   const response=await fetch("./assets/elfington/2026-ceremony-public-archive.json",{credentials:"same-origin"});if(!response.ok)throw Error("Official public archive unavailable");
-   const archive=await response.json();if(archive?.version!==1||!Array.isArray(archive.crowd)||!Array.isArray(archive.medals))throw Error("Official public archive unavailable");
+  if(hall){
+   // Both environments replay the same immutable public rankings/avatars
+   // without requiring a new resident to have any 2026 competition records.
+   const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),10000);
+   let archive;
+   try{const response=await fetch("./assets/elfington/2026-ceremony-public-archive.json",{credentials:"same-origin",signal:controller.signal});if(!response.ok)throw Error("Official public archive unavailable");archive=await response.json();}
+   finally{clearTimeout(timeout)}
+   if(archive?.version!==1||!Array.isArray(archive.crowd)||!Array.isArray(archive.medals))throw Error("Official public archive unavailable");
    participants=archive.crowd;d={owner:id,medals:archive.medals,awards:[],me:{},crowd:participants,archiveShared:true};
   }else if(preview){const [directory,standings]=await Promise.all([api("rpc/elf_village_directory",{method:"POST",body:{},expectedOwner:id}),loadCrowd(id)]);d=workshopCeremonyFixture(id,directory,standings);participants=d.crowd;}
   else [d,participants]=await Promise.all([api("rpc/elf_finale_summary",{method:"POST",body:{},expectedOwner:id}),loadCrowd(id)]);
@@ -1088,7 +1122,7 @@ async function openCeremony(manual=false,mode=null){
   if(!Array.isArray(participants))throw Error("Competitor crowd unavailable.");
   // The public championship standings include every eligible competitor, including zero-score players.
   d.crowd=participants;
-  if(!safeToOpen(id))return;
+  if(!canOpen()){if(manual&&id===current()&&(!hall||hallMenuActive()))toast("The ceremony could not open yet. Please try again.");return;}
   buildScenery();crowdSignature="";avatarCache.clear();
   previouslyFocused=document.activeElement;
   if(preview&&!hall&&!replay&&!saved)window.ElfResetFinalStandingsPreview?.();
@@ -1100,9 +1134,9 @@ async function openCeremony(manual=false,mode=null){
  }catch(e){if(manual)toast("Could not open the ceremony. Please try again.");console.warn("Elflympics ceremony:",e?.message||e)}
  finally{loading=false;paintEntry()}
 }
-entry.onclick=()=>{fwAudioUnlock();void openCeremony(true,hallMenuActive()?"hall-replay":isolated?"full":null)};
-if(replayEntry)replayEntry.onclick=()=>{fwAudioUnlock();void openCeremony(true,"replay")};
-if(freshEntry)freshEntry.onclick=()=>{fwAudioUnlock();void openCeremony(true,"fresh")};
+bindFinalePress(entry,()=>{fwAudioUnlock();void openCeremony(true,hallMenuActive()?"hall-replay":isolated?"full":null)});
+if(replayEntry)bindFinalePress(replayEntry,()=>{fwAudioUnlock();void openCeremony(true,"replay")});
+if(freshEntry)bindFinalePress(freshEntry,()=>{fwAudioUnlock();void openCeremony(true,"fresh")});
 function tick(){
  if(dialog.open&&(!winterCurrent(owner)||owner!==current())){dismiss();return}
  paintEntry();

@@ -7,7 +7,7 @@
 <title>Arrow Escape · Elfington Arcade</title>
 <meta name="description" content="Unwind the village's tangled delivery routes. Clear every arrow without losing your hearts.">
 <link rel="stylesheet" href="../santas-arrow-escape/style.css?v=arrow-pace-4">
-<script src="../shared/arcade-table-checkpoint.js?v=1"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"></head>
+<script src="../shared/arcade-music-engine.js?v=5-all22"></script><script src="../shared/arcade-sound.js?v=5-all22"></script><script src="../shared/arcade-table-checkpoint.js?v=1"></script><script src="../shared/arcade-auto-start.js?v=1"></script><link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"></head>
 <body>
 <div class="gameShell">
   <div class="snowfield" aria-hidden="true"></div>
@@ -279,7 +279,7 @@ let board,lives=MAX_HEARTS,hints=MAX_HINTS,usedHint=false,originalCount=0,animat
 let geometry={width:0,height:0,cell:20,ox:0,oy:0},toastTimer=0,actx=null,winning=false;
 const store=()=>{if(managed||demo)return;try{localStorage.setItem(STORAGE,JSON.stringify(progress));}catch{}};
 function sound(type){
- if(!progress.sound)return;
+ if(!(window.ElfArcadeSound?.enabled('sfx')??progress.sound))return;
  try{
   const Audio=window.AudioContext||window.webkitAudioContext;
   if(!Audio)return;
@@ -525,7 +525,7 @@ $('resultLevelsBtn').addEventListener('click',()=>{if(!managed){buildLevelGrid()
 $('levelsClose').addEventListener('click',()=>overlay(winning?'result':'menu'));
 $('nextBtn').addEventListener('click',()=>{if(!managed)loadLevel(Math.min(MAX_LEVEL,board.level+1));});
 $('retryBtn').addEventListener('click',restart);
-$('soundBtn').addEventListener('click',()=>{progress.sound=!progress.sound;store();$('soundBtn').textContent='SOUND: '+(progress.sound?'ON':'OFF');});
+$('soundBtn').addEventListener('click',()=>{if(window.ElfArcadeSound){window.ElfArcadeSound.set('sfx',!window.ElfArcadeSound.enabled('sfx'));return;}progress.sound=!progress.sound;store();$('soundBtn').textContent='SOUND: '+(progress.sound?'ON':'OFF');});
 function openHelp(){overlay('help');$('helpStage').replaceChildren();$('helpCaption').textContent='Tap an arrow with a clear route in the direction its head points. Clear every arrow to finish. Blocked arrows stay put.';}
 window.addEventListener('message',event=>{
  if(!helpFrame||event.source!==helpFrame.contentWindow||event.origin!==location.origin||event.data?.demoToken!==helpToken)return;
@@ -568,7 +568,9 @@ if(managed)document.addEventListener("visibilitychange",()=>{
  if(document.hidden){if(hiddenAt!==null)return;hiddenAt=now;if(raceStarted&&!reported&&lastClock!==null&&!overlays.some(el=>el.classList.contains("show")))elapsed+=Math.max(0,now-lastClock);lastClock=null;}
  else{if(hiddenAt!==null&&advanceAt)advanceAt+=Math.max(0,now-hiddenAt);hiddenAt=null;lastClock=now;}arrowCheckpoint.record(true);
 });
+window.ElfArcadeSound?.subscribe(p=>{progress.sound=p.sfx;$('soundBtn').textContent='SOUND: '+(p.sfx?'ON':'OFF');});
 function tick(now){
+ window.ElfArcadeSound?.musicUpdate({active:arcadeInitialized&&raceStarted&&!reported&&!winning&&!eaHelpPaused&&!overlays.some(el=>el.classList.contains("show")),threat:Math.min(1,mistakes/3)});
  if(managed&&raceStarted&&!reported&&now-lastFrame>=22){
    const paused=eaHelpPaused||document.hidden||overlays.some(el=>el.classList.contains('show'));
    if(lastClock!==null&&!paused)elapsed+=Math.max(0,now-lastClock);

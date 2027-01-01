@@ -234,7 +234,7 @@ body{background:#091d25}
 @media(max-height:340px) and (orientation:landscape){.app.competition .stats{grid-template-rows:22px 22px}}
 </style>
 <link id="elfFrostTheme" rel="stylesheet" href="../../assets/elflympics-ui/frost-w4.css?v=8">
-<link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"><script src="../shared/arcade-auto-start.js?v=ranked-help1"></script></head>
+<link rel="stylesheet" href="../shared/arcade-season-table.css?v=1"><script src="../shared/arcade-music-engine.js?v=5-all22"></script><script src="../shared/arcade-sound.js?v=5-all22"></script><script src="../shared/arcade-auto-start.js?v=ranked-help1"></script></head>
 <body class="elf-frost-ui">
 <main class="app" aria-label="Syrup Sort">
 <header class="top"><a href="../" class="back" aria-label="Back to GameBox"><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/arrowLeft.png" alt=""></a><div class="heading"><h1><em>SYRUP SORT</em></h1></div><button id="menu" class="menu" type="button" aria-label="Settings"><img src="../assets/gamebox/kenney/icons/Game%20Icons/White/2x/gear.png" alt=""></button></header>
@@ -548,7 +548,7 @@ function createElfAudio(names,{disabled=false}={}){
  let ctx=null,master=null,muted=false,closed=false;
  try{muted=localStorage.getItem(preference)==="1";}catch{}
  const bytes=new Map(),buffers=new Map(),decoding=new Map(),playing=new Set(),loops=new Map(),wanted=new Map();
- const active=()=>!disabled&&!closed&&!muted&&!document.hidden;
+ const active=()=>!disabled&&!closed&&!muted&&!document.hidden&&window.ElfArcadeSound?.enabled("sfx")!==false;
  const load=name=>{if(bytes.has(name))return bytes.get(name);const p=fetch(new URL(name.endsWith(".wav")?name:name+".ogg",base)).then(r=>{if(!r.ok)throw Error("Sound unavailable");return r.arrayBuffer();}).catch(()=>null);bytes.set(name,p);return p;};
  const prepare=name=>{if(!ctx||closed)return Promise.resolve(null);if(buffers.has(name))return Promise.resolve(buffers.get(name));if(decoding.has(name))return decoding.get(name);const p=load(name).then(b=>b&&!closed?ctx.decodeAudioData(b.slice(0)):null).then(b=>{if(b&&!closed){buffers.set(name,b);syncLoop(name);}return b;}).catch(()=>null);decoding.set(name,p);return p;};
  function stopNode(node){if(!node)return;try{node.stop();}catch{}}
@@ -560,7 +560,7 @@ function createElfAudio(names,{disabled=false}={}){
  function syncLoop(name){if(!wanted.has(name)||loops.has(name)||!active())return;const node=playNode(name,{...wanted.get(name),loop:true});if(node)loops.set(name,node);}
  function stop(name){wanted.delete(name);stopNode(loops.get(name));loops.delete(name);}
  function silence(){for(const node of playing)stopNode(node);playing.clear();loops.clear();}
- function unlock(){if(disabled||closed||muted)return;try{if(!ctx){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;ctx=new Audio();master=ctx.createGain();master.gain.value=.72;master.connect(ctx.destination);for(const name of names)void prepare(name);}if(ctx.state!=="running")void ctx.resume().then(()=>{for(const name of wanted.keys())syncLoop(name);}).catch(()=>{});else for(const name of wanted.keys())syncLoop(name);}catch{}}
+ function unlock(){if(disabled||closed||muted||window.ElfArcadeSound?.enabled("sfx")===false)return;try{if(!ctx){const Audio=window.AudioContext||window.webkitAudioContext;if(!Audio)return;ctx=new Audio();master=ctx.createGain();master.gain.value=.72;master.connect(ctx.destination);for(const name of names)void prepare(name);}if(ctx.state!=="running")void ctx.resume().then(()=>{for(const name of wanted.keys())syncLoop(name);}).catch(()=>{});else for(const name of wanted.keys())syncLoop(name);}catch{}}
  function toggle(){muted=!muted;try{localStorage.setItem(preference,muted?"1":"0");}catch{}if(muted)silence();else unlock();return muted;}
  function dispose(){closed=true;wanted.clear();silence();if(ctx)void ctx.close().catch(()=>{});}
  if(!disabled){for(const name of names)void load(name);document.addEventListener("pointerdown",unlock,{capture:true,passive:true});document.addEventListener("keydown",unlock,{capture:true,passive:true});document.addEventListener("visibilitychange",()=>{if(document.hidden)silence();else if(active())for(const name of wanted.keys())syncLoop(name);});window.addEventListener("pagehide",dispose,{once:true});}
@@ -757,7 +757,10 @@ document.querySelector(".back").addEventListener("click",e=>{if(window.parent!==
 
 
 /* Authoritative ranked guide pause: freeze visual timer and accept server elapsed on resume. */
-var eaHelpPaused=false;window.elfArcadeHelpPause=(on,receipt)=>{if(on){if(busy)return false;eaHelpPaused=true;return true;}if(eaHelpPaused){if(Number.isFinite(receipt?.effective_elapsed_ms))sortingElapsed=receipt.effective_elapsed_ms;sortingLast=performance.now();eaHelpPaused=false;}return true;};
+var eaHelpPaused=false;
+window.ElfArcadeSound?.subscribe(({sfx})=>{if(!sfx)audio.stopAll();});
+setInterval(()=>window.ElfArcadeSound?.musicUpdate({active:arcadeReady&&arcadeRanked&&!arcadeSent&&!modal&&!eaHelpPaused,threat:0}),150);
+window.elfArcadeHelpPause=(on,receipt)=>{if(on){if(busy)return false;eaHelpPaused=true;return true;}if(eaHelpPaused){if(Number.isFinite(receipt?.effective_elapsed_ms))sortingElapsed=receipt.effective_elapsed_ms;sortingLast=performance.now();eaHelpPaused=false;}return true;};
 </script>
 <style>
 /* Ranked table game: keep only useful HUD and maximize the actual bottle rack. */

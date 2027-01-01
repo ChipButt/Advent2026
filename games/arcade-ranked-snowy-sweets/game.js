@@ -198,7 +198,7 @@ const rankedMoves=[];const endurance=challenge.version===ENDURANCE;let stageNumb
   }
   function updateHUD() {
     const level=endurance?activeConfig:LEVELS[currentLevel];
-    if(endurance)window.ElfArcadeSound?.musicUpdate({threat:Math.min(1,(stageNumber-1)/18),active:mode==="playing"||mode==="busy"});$("levelNumber").textContent=String(endurance?stageNumber:Number.isInteger(challenge.ranked_level)?challenge.ranked_level:currentLevel+1).padStart(2,"0");
+    $("levelNumber").textContent=String(endurance?stageNumber:Number.isInteger(challenge.ranked_level)?challenge.ranked_level:currentLevel+1).padStart(2,"0");
     $("movesValue").textContent=moves;
     const scoreNode=$("scoreValue");
     const displayScore=window.elfArcadeDisplayPoints?.(totalScore(score))??totalScore(score);
@@ -972,6 +972,8 @@ if(endurance||rankedMoves.length===24)parent.postMessage({type:'elf-arcade-repla
     show("levelsSheet");
   }
   const bind=(id,fn)=>$(id).addEventListener("click",fn);
+  // Track ready / pause / boundary state independently of move/HUD redraws.
+  setInterval(()=>window.ElfArcadeSound?.musicUpdate({active:!eventDemo&&runStarted&&!helpPaused&&!checkpointFailed&&(mode==="playing"||mode==="busy")&&!boundary&&!document.querySelector(".sheet.show"),threat:Math.min(1,(stageNumber-1)/18)}),150);
   bind("playButton",()=>{if(checkpointFailed)return;runStarted=true;closeSheet("startSheet");mode="playing";checkpointSave();});
   bind("startLevels",showLevels);
   bind("menuButton",()=>{if(mode==="playing"||mode==="won"||mode==="lost"){ $("menuBest").textContent=(window.elfArcadeDisplayPoints?.(settings.best)??(settings.best)).toLocaleString("en-GB");show("menuSheet");}});
