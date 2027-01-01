@@ -1,9 +1,12 @@
+import {previewLoad,previewSave,previewReady} from "../shared/workshop-preview-storage.mjs";
 import {ROWS,COLS,HUMAN,COMPUTER,newBoard,drop,result,opponentColumn,legalColumns,RULE_VERSION,replay} from './rules.mjs';
 const $=id=>document.getElementById(id);
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let board=newBoard(),turn=HUMAN,level='normal',selected=3,columns=[],phase='human',sound=true,audio=null,epoch=0,last=null;
 let record={wins:0,losses:0,draws:0};
-try{const n=JSON.parse(sessionStorage.getItem('elf-connect-four-preview-record')||'null');if(n&&Object.values(n).every(x=>Number.isInteger(x)&&x>=0))record=n;sound=localStorage.getItem('elf-connect-four-preview-sound')!=='off';}catch{}
+const saved=await previewLoad(()=>JSON.stringify({record:JSON.parse(sessionStorage.getItem('elf-connect-four-preview-record')||'null'),sound:localStorage.getItem('elf-connect-four-preview-sound')!=='off'}));
+try{const n=JSON.parse(saved.value);if(n?.record&&["wins","losses","draws"].every(k=>Number.isInteger(n.record[k])&&n.record[k]>=0))record=n.record;if(typeof n?.sound==="boolean")sound=n.sound;}catch{}
+function storePreview(){previewSave(JSON.stringify({record,sound}),()=>{sessionStorage.setItem('elf-connect-four-preview-record',JSON.stringify(record));localStorage.setItem('elf-connect-four-preview-sound',sound?'on':'off')},null)}
 const cells=[],buttons=[];
 function delay(ms){return new Promise(resolve=>setTimeout(resolve,reduced.matches?Math.min(18,ms):ms));}
 function tone(computer=false){if(!sound)return;try{audio||=new (window.AudioContext||window.webkitAudioContext)();if(audio.state!=='running')return;const t=audio.currentTime,o=audio.createOscillator(),g=audio.createGain();o.type='triangle';o.frequency.setValueAtTime(computer?490:620,t);o.frequency.exponentialRampToValueAtTime(computer?190:240,t+.08);g.gain.setValueAtTime(.025,t);g.gain.exponentialRampToValueAtTime(.001,t+.09);o.connect(g);g.connect(audio.destination);o.start(t);o.stop(t+.1);}catch{}}
@@ -36,7 +39,7 @@ async function finish(end,myEpoch){
   if(!verified.completed||verified.result.winner!==end.winner)throw Error('Deterministic result mismatch');
   const won=end.winner===HUMAN,draw=end.winner===0;
   if(won)record.wins++;else if(draw)record.draws++;else record.losses++;
-  try{sessionStorage.setItem('elf-connect-four-preview-record',JSON.stringify(record));}catch{}
+  storePreview();
   status(won?'Four in a row! You win.':draw?'Board full. It’s a draw.':'Four in a row. Computer wins.',!won&&!draw);render();
   for(const [r,c] of end.cells)cells[r][c].classList.add('winner');
   $('resultTitle').textContent=won?'You win!':draw?'It’s a draw!':'Computer wins';
@@ -61,7 +64,7 @@ $('level').addEventListener('change',()=>{if(!columns.length||phase==='done')lev
 $('new').addEventListener('click',requestReset);$('resetCancel').addEventListener('click',()=>$('resetDialog').close());$('resetConfirm').addEventListener('click',()=>{$('resetDialog').close();start();});
 $('help').addEventListener('click',()=>$('helpDialog').showModal());$('helpClose').addEventListener('click',()=>$('helpDialog').close());
 $('again').addEventListener('click',()=>{$('resultDialog').close();start();});$('viewBoard').addEventListener('click',()=>$('resultDialog').close());
-$('sound').addEventListener('click',()=>{sound=!sound;if(sound)initAudio();else audio?.suspend().catch(()=>{});try{localStorage.setItem('elf-connect-four-preview-sound',sound?'on':'off');}catch{}soundUI();});
+$('sound').addEventListener('click',()=>{sound=!sound;if(sound)initAudio();else audio?.suspend().catch(()=>{});storePreview();soundUI();});
 document.addEventListener('keydown',e=>{
  if(phase!=='human'||document.querySelector('dialog[open]')||e.target.tagName==='SELECT')return;
  const n=Number(e.key);
@@ -69,3 +72,5 @@ document.addEventListener('keydown',e=>{
  else if(e.key==='Enter'||e.key===' '){if(e.target.tagName==='BUTTON')return;e.preventDefault();play(selected);}
  else if(/^[1-7]$/.test(e.key)){e.preventDefault();selected=n-1;play(selected);}
 });
+
+previewReady();

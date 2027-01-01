@@ -1,14 +1,16 @@
+import {previewLoad,previewSave,previewReady} from "../shared/workshop-preview-storage.mjs";
 import {deal,copy,validate,key,cardName,rank,suit,red,getRun,canMove,move,draw,won,progress,hint,allExposed} from './engine.mjs';
 import {face,back,emblem} from './cards.mjs';
 const $=id=>document.getElementById(id),board=$('board'),status=$('status'),STORE='elfington-solitaire-preview-v1';
 import {SEEDS} from './deals.mjs';
 const reduced=matchMedia('(prefers-reduced-motion: reduce)');
 let state=deal(SEEDS[0]),history=[],order=1,selected=null,drag=null,hintMove=null,winTimer=0,collecting=false,storageOK=true;
-try{const saved=JSON.parse(localStorage.getItem(STORE));if(saved?.version===1&&validate(saved.state)&&Number.isSafeInteger(saved.order)&&saved.order>0){state=saved.state;order=saved.order;history=Array.isArray(saved.history)?saved.history.filter(validate).slice(-120):[];}}catch{storageOK=false;}
+const loaded=await previewLoad(()=>localStorage.getItem(STORE));storageOK=loaded.ok;
+try{const saved=JSON.parse(loaded.value);if(saved?.version===1&&validate(saved.state)&&Number.isSafeInteger(saved.order)&&saved.order>0){state=saved.state;order=saved.order;history=Array.isArray(saved.history)?saved.history.filter(validate).slice(-120):[];}}catch{storageOK=false;}
 const nodes=new Map(),slots=new Map(),labels=new Map(),pos=new Map(),faceCache=Array.from({length:52},(_,c)=>face(c));
 let lastTap=null,layoutInfo,resizePending=false;
 function say(s,alert=false){status.textContent=s;status.classList.toggle('alert',alert);}
-function save(){try{localStorage.setItem(STORE,JSON.stringify({version:1,state,history,order}));$('saved').textContent='Progress saved on this device';}catch{storageOK=false;$('saved').textContent='Progress is not saved on this device';}}
+function save(){previewSave(JSON.stringify({version:1,state,history,order}),value=>localStorage.setItem(STORE,value),ok=>{storageOK=ok;$('saved').textContent=ok?'Progress saved on this device':'Progress is not saved on this device';});}
 function clearSelection(){selected=null;hintMove=null;lastTap=null;}
 function animate(el,frames,options){if(reduced.matches||!el.animate)return null;return el.animate(frames,options);}
 function ensureSlot(k,label,html,classes,where){let el=slots.get(k);if(!el){el=document.createElement('button');el.type='button';el.dataset.slot=k;el.className='slot '+classes;el.innerHTML=html;el.setAttribute('aria-label',label);board.append(el);slots.set(k,el);}position(el,where.x,where.y);return el;}
@@ -184,3 +186,5 @@ addEventListener('resize',()=>{if(resizePending)return;resizePending=true;reques
 render({dealMotion:state.moves===0});save();
 // Read-only local simulation snapshot, no ability to mutate or settle rewards.
 Object.defineProperty(window,'SolitairePreview',{value:Object.freeze({snapshot:()=>copy(state),layout:()=>({cardWidth:layoutInfo.cw,cardHeight:layoutInfo.ch,height:layoutInfo.height}),saved:()=>storageOK}),configurable:false});
+
+previewReady();
