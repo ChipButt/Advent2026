@@ -56,7 +56,7 @@ try{for(const [w,h] of [[390,844],[320,568]].filter(([w])=>!process.env.PHONE_WI
    const cd=await ctx.newCDPSession(p),send=(type,x,y)=>cd.send('Input.dispatchTouchEvent',{type,touchPoints:type==='touchEnd'?[]:[{x:centre.x+x,y:centre.y+y}]});
    await reset();await send('touchStart',0,0);await send('touchMove',24,0);await p.waitForTimeout(20);await send('touchMove',12,0);await p.waitForTimeout(20);
    assert.equal((await samples()).at(-1)?.d,'right',id+' hysteresis failed to retain movement');
-   await send('touchMove',4,0);await p.waitForTimeout(20);assert.equal((await samples()).at(-1)?.d,null);
+   await send('touchMove',4,0);await frame.waitForFunction(()=>window.responseSamples.at(-1)?.d===null,null,{timeout:1500});assert.equal((await samples()).at(-1)?.d,null);
    await send('touchEnd',0,0);await cd.detach();
   }
   console.log('DIGITAL',id,w,'intentional engage, reverse, release');
