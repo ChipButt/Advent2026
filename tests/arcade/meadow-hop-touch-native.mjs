@@ -33,7 +33,7 @@ function rows(id,t){const str=t.controls;return Array.from({length:t.ticks},(_,i
  const n=nAt(str,i,2);return [id==='chimney-drop-in'?(n>>2)-1:(n>>3)-1,n&(id==='chimney-drop-in'?3:7)];});}
 const width=Number(process.env.MOVEMENT_WIDTH||390),height=width===320?568:844,engine=process.env.MOVEMENT_ENGINE||'chromium',browser=await(engine==='webkit'?webkit.launch({headless:true}):chromium.launch({headless:true,executablePath:process.env.CHROMIUM,args:['--mute-audio','--no-sandbox','--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader']}));
 const ids=['snowy-crossing'],failures=[];
-try{for(const id of ids){const c=configs[id],context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:'reduce'}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));try{
+try{for(const mode of ['joystick','field'])for(const id of ids){const c=configs[id],context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:'reduce'}),page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(String(e)));try{
  await page.route('https://cdn.jsdelivr.net/npm/three@0.166.1/**',async r=>{const f=path.join(process.env.THREE_MODULE_ROOT||path.resolve('node_modules/three'),new URL(r.request().url()).pathname.split('/three@0.166.1/')[1]);if(fs.existsSync(f)&&fs.statSync(f).isFile())return r.fulfill({body:fs.readFileSync(f),contentType:'application/javascript',headers:{'Access-Control-Allow-Origin':'*'}});return r.abort();});
  await page.goto(base+'/fixture?game='+id);await page.waitForFunction(()=>checkpoints.some(c=>(c.trace?.ticks??c.ticks)>5),null,{timeout:30000});
  const frame=page.frames().find(f=>f!==page.mainFrame()),loc=frame.locator(c.canvas).first(),box=await loc.boundingBox();assert(box&&box.width>100&&box.height>100,id+' empty playfield');
@@ -67,15 +67,19 @@ try{for(const id of ids){const c=configs[id],context=await browser.newContext({v
   for(const [dx,dy,ms] of points){await jsTouch('touchMove',[{...pt,x:pt.x+dx,y:pt.y+dy}],target);await wait(ms);}
   await jsTouch('touchEnd',[],target);const after=await flush();return rows(id,after).slice(before.ticks).map(r=>r[0]).filter(Boolean);
  }
- const jitter=await segment(joy,ptJoy,[[9,-8,60],[-10,8,60],[11,5,60],[2,1,100]]);assert.deepEqual(jitter,[],'centre jitter moved rabbit');
- const one=await segment(joy,ptJoy,[[0,-28,200]]);assert.deepEqual(one,[3],'one deliberate forward hop');
- const left=await segment(joy,ptJoy,[[-28,0,40],[-16,-16,20],[-25,-20,20],[0,0,50]]);assert.deepEqual(left,[1],'diagonal jitter or neutral caused extra hops');
- const held=await segment(joy,ptJoy,[[28,0,960]]);assert.ok(held.length>=2&&held.length<=3&&held.every(x=>x===2),'held repeat was not 0/500/860ms: '+held);
- const fieldJitter=await segment(loc,ptField,[[11,0,90],[-10,0,90],[3,1,80]]);assert.deepEqual(fieldJitter,[],'field jitter triggered hop');
- const fieldForward=await segment(loc,ptField,[[0,-29,200]]);assert.deepEqual(fieldForward,[3]);
- const fieldHold=await segment(loc,ptField,[[-31,0,960]]);assert.ok(fieldHold.length>=2&&fieldHold.length<=3&&fieldHold.every(x=>x===1),'field held repeat mismatch: '+fieldHold);
- const beforeNeutral=await flush();await wait(550);const final=await flush();assert.ok(rows(id,final).slice(beforeNeutral.ticks).every(([d])=>d===0),'ghost repeat after release');
- console.log('MEADOW CADENCE',engine,width,JSON.stringify({jitter,one,left,held,fieldJitter,fieldForward,fieldHold}));
+ const values={};
+ if(mode==='joystick'){
+  values.jitter=await segment(joy,ptJoy,[[9,-8,60],[-10,8,60],[11,5,60],[2,1,100]]);assert.deepEqual(values.jitter,[],'centre jitter moved rabbit');
+  values.one=await segment(joy,ptJoy,[[0,-28,200]]);assert.deepEqual(values.one,[3],'one deliberate forward hop');
+  values.left=await segment(joy,ptJoy,[[-28,0,40],[-16,-16,20],[-25,-20,20],[0,0,50]]);assert.deepEqual(values.left,[1],'diagonal jitter or neutral caused extra hops');
+  values.held=await segment(joy,ptJoy,[[28,0,960]]);assert.ok(values.held.length>=2&&values.held.length<=3&&values.held.every(x=>x===2),'held repeat was not 0/500/860ms: '+values.held);
+ }else{
+  values.fieldForward=await segment(loc,ptField,[[0,-29,200]]);assert.deepEqual(values.fieldForward,[3],'one forward field gesture');
+  values.fieldJitter=await segment(loc,ptField,[[11,0,90],[-10,0,90],[3,1,80]]);assert.deepEqual(values.fieldJitter,[],'field jitter triggered hop');
+  values.fieldHold=await segment(loc,ptField,[[-31,0,960]]);assert.ok(values.fieldHold.length>=2&&values.fieldHold.length<=3&&values.fieldHold.every(x=>x===1),'field held repeat mismatch: '+values.fieldHold);
+ }
+ const beforeNeutral=await flush();await wait(550);const final=await flush();assert.ok(final.ticks>beforeNeutral.ticks+10,'game stopped during neutral test');assert.ok(rows(id,final).slice(beforeNeutral.ticks).every(([d])=>d===0),'ghost repeat after release');
+ console.log('MEADOW CADENCE',engine,width,mode,JSON.stringify(values));
  const replay=c.verify(data.sessions[id].challenge.seed,final);assert(replay&&Number.isFinite(replay.score));assert.deepEqual(errors,[]);console.log('PLAYFIELD PASS',engine,width,id,'ticks',final.ticks,'source',driver?'CDP real touch':'WebKit synthetic touch PointerEvents','checkpoint independently replayed',replay.score);
  }catch(e){failures.push([id,String(e)]);console.log('PLAYFIELD FAIL',engine,width,id,String(e),'errors',JSON.stringify(errors),'messages',await page.evaluate(()=>window.messages?.slice(-10)).catch(()=>null));await page.screenshot({path:'/tmp/field-drag-fail-'+width+'-'+id+'.png'}).catch(()=>{});}
  finally{await context.close();}
