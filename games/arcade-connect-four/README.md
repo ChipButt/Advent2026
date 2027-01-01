@@ -15,6 +15,6 @@ Seven column buttons and direct board taps; 1–7 or left/right plus Enter to dr
 - Terminal receipt includes `connect_four_match:{outcome,difficulty,turns,moves}`; shared fixed-level leaderboard and optional overall leaderboard supported.
 
 ## Verification
-`tests/arcade/connect-four-preview-native.mjs` — standalone full native win/loss/draw, touch, keyboard, help/reset/sound, viewport bounds. 
+`tests/arcade/connect-four-preview-native.mjs` — standalone full native win/loss/draw, touch, keyboard, help/reset/sound, viewport bounds.
 `tests/arcade/connect-four-ranked-sql.mjs` — disposable PGlite migration chain; disabled gate, lease/session/action staleness, forged finish, no idle or quit payment, idempotency, save/resume, exact SQL-vs-reference replay, natural win/loss/draw, all three difficulties, weekly exclusive currency and both leaderboards. Existing function ACL/OIDs checked.
 `tests/arcade/connect-four-ranked-native.mjs` — actual sandboxed iframe, genuine touch, authoritative disposable SQL actions, network failure before/after acceptance, retry same key, park/reopen, full natural outcomes, one payout, matching board, visual bounds. Optional environment C4_ENGINE=chromium|webkit, C4_WIDTH=320|390, PLAYWRIGHT_MODULE, CHROME_PATH, PGLITE_MODULE. The fixture uses no production credentials/data. The final integrated app and physical phone still need the normal Workshop QA and explicit approval before Live.
