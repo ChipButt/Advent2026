@@ -165,3 +165,15 @@
  .res-select-paper .res-choice[data-resolution="guest-companion-care"] .res-choice-detail{display:none!important}
  .res-select-paper .res-choice[data-resolution="guest-companion-care"] .res-choice-compact{display:block}
 }
+
+/* Ticket's SVG has a 98:56 viewBox, with its gold inner frame at y=8/48.
+   Align both line boxes to the decorative inset, not the outer ticket box.
+   These centres leave breathing space above/below, including compact phones. */
+#resolutionButton .res-scroll-ticket,#resolutionButton .res-scroll-ticket img{width:74px;height:43px}
+#resolutionButton .res-scroll-ticket .res-scroll-countdown{top:31%;left:50%;width:auto;max-width:49px;min-width:0;transform:translate(-50%,-50%);font-size:10px;line-height:1;white-space:nowrap}
+#resolutionButton .res-scroll-ticket [data-home-mult]{top:65%;left:50%;right:auto;width:auto;max-width:49px;transform:translate(-50%,-50%);font-size:14px;line-height:1;white-space:nowrap}
+@media(max-width:340px){
+ #resolutionButton .res-scroll-ticket,#resolutionButton .res-scroll-ticket img{width:62px;height:40px}
+ #resolutionButton .res-scroll-ticket .res-scroll-countdown{top:32%;max-width:41px;font-size:9px}
+ #resolutionButton .res-scroll-ticket [data-home-mult]{top:64%;max-width:41px;font-size:11.5px}
+}
