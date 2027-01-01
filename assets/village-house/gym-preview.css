@@ -138,3 +138,12 @@ html.gym-sauna-active #villageHero[data-hero=gym]{background-image:linear-gradie
 .gym-avatar.gym-jump-animation,.gym-jump-animation .elf-hip-left,.gym-jump-animation .elf-hip-right,.gym-jump-animation .gym-shoulder-left,.gym-jump-animation .gym-shoulder-right,.gym-jump-animation .gym-elbow-left,.gym-jump-animation .gym-elbow-right,.gym-jumping .gym-floor-shadow{animation-duration:.8s}
 .gym-shell[data-station=lift] .gym-record{font-weight:650;color:#35543d}
 @media(prefers-reduced-motion:reduce){.gym-belt-ribs{animation:none}}
+/* A warm highlight moves through each phrase throughout its existing fade cycle.
+   All animated pixels are confined to its small text box; pause on interruption. */
+.sauna-phrase{animation:sauna-phrase-fade 10s ease-in-out both,sauna-phrase-shimmer 2.8s ease-in-out infinite}
+.sauna-phrase:before,.sauna-phrase:after{animation:sauna-star-shimmer 2.8s ease-in-out infinite alternate}
+.sauna-phrase:after{animation-delay:-1.4s}
+.sauna-paused .sauna-phrase,.sauna-paused .sauna-phrase:before,.sauna-paused .sauna-phrase:after{animation-play-state:paused}
+@keyframes sauna-phrase-shimmer{0%,100%{color:#604b31;text-shadow:0 1px 0 #fff8e4,0 0 2px #ffe0a0}50%{color:#876127;text-shadow:0 1px 0 #fff8e4,0 0 6px #e8b968}}
+@keyframes sauna-star-shimmer{0%{opacity:.42;transform:scale(.85)}100%{opacity:1;transform:scale(1.08)}}
+@media(prefers-reduced-motion:reduce){.sauna-phrase,.sauna-phrase:before,.sauna-phrase:after{animation:none}.sauna-phrase{opacity:1;color:#604b31}}
