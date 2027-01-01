@@ -4,8 +4,8 @@ import {db,one,actor,A,wallet} from '../../proofs/january-resolutions/browser-db
 import fs from 'node:fs';
 import path from 'node:path';
 import assert from 'node:assert/strict';
-import {replay,RULE_VERSION} from '../../games/arcade-connect-four/rules.mjs';
-import {deal,move,draw,key,getRun,won} from '../../games/table-solitaire/engine.mjs';
+import {replay,RULE_VERSION,FORGIVING_EASY} from '../../games/arcade-connect-four/rules.mjs';
+import {deal,move,draw,key,getRun,won,autoFinishPlan} from '../../games/table-solitaire/engine.mjs';
 const root=path.resolve(process.env.MATRIX_BUILD||process.cwd());
 const engine=process.env.MATRIX_ENGINE||'webkit',w=Number(process.env.MATRIX_WIDTH||320),h=w===320?568:844;
 const {chromium,webkit}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
@@ -18,6 +18,7 @@ for(const f of migrations){if(f.includes('personal_awards'))continue;await db.ex
 await db.exec('update elf_resolution_private.config set enabled=false');await actor(owner);await one('select public.elf_arcade_catalog()');
 await db.query("update elf_arcade_private.weekly set game_id='star-battle' where week_start=elf_arcade_private.uk_week(now())");
 await db.exec(fs.readFileSync('supabase/migrations/20270101023400_elfington_enable_reviewed_table_games.sql','utf8'));
+await db.exec(fs.readFileSync('supabase/migrations/20270101023500_elfington_connect_four_forgiving_easy.sql','utf8'));
 assert.equal(await one("select count(*)::int from elf_arcade_private.games where id in ('connect-four','solitaire') and active and ranked_enabled"),2);
 const catalog=await one('select public.elf_arcade_catalog()');for(const id of gamesFilter)assert(catalog.games.find(x=>x.id===id)?.ranked,id+' ranked fixture unavailable');
 console.log('REAL SQL CATALOG READY',catalog.games.filter(x=>gamesFilter.includes(x.id)).map(x=>({id:x.id,levels:x.ranked_levels,reward:x.reward_policy})));
@@ -101,8 +102,8 @@ try{
  const receiptBack=async()=>{await p.locator('#arcadeGameResult:not([hidden])').waitFor();assert.match(await p.locator('#arcadeGameResult').innerText(),/ticket/i);await p.locator('#arcadeResultDone').tap();await p.locator('#arcadeGameDialog').waitFor({state:'hidden'});};
  const settle=async (before,expected,outcome)=>{const receipt=actualReceipts.at(-1);assert.equal(receipt.status,'finished');assert.equal(receipt.tickets_awarded,expected);assert.equal(await wallet(owner),before+expected);if(outcome)assert.equal(receipt.connect_four_match.outcome,outcome);assert.equal(await one('select count(*)::int from elf_arcade_private.receipts where attempt_id=$1',[receipt.attempt_id]),1);return receipt;};
  const fixtureC4=[
-  {columns:[0,5,4,6,4,3,2,3,1],outcome:'loss',tickets:1},
-  {columns:[2,6,2,3,4,3,2,4,3,6,5,5],outcome:'win',tickets:3}
+  {columns:[4,0,1,4,6,6,0,3,4,1,0,3,6,6,2,5],outcome:'loss',tickets:2},
+  {columns:[1,2,6,4,4,1,4,4],outcome:'win',tickets:3}
  ];
  if(gamesFilter.includes('connect-four')){
   for(const match of fixtureC4){
@@ -111,7 +112,7 @@ try{
    for(const [i,c] of match.columns.entries()){
     await ready();await f.locator('#columns button').nth(c).tap();
     played.push(c);if(i<match.columns.length-1)await f.locator('#board[data-phase=human]').waitFor();
-    const expected=replay({version:RULE_VERSION,level:'easy',columns:played});
+    const expected=replay({version:RULE_VERSION,level:'easy',ai_rules:FORGIVING_EASY,columns:played});
     // Parent may replace the last native frame with a verified receipt, so
     // inspect board on every non-terminal turn and verify the exact final SQL result.
     if(i<match.columns.length-1){assert.deepEqual(await f.locator('.cell').evaluateAll(els=>els.map(e=>Number(e.dataset.value))),expected.board.flat());await p.waitForTimeout(860);}
@@ -149,17 +150,25 @@ try{
   const kinds={w:'waste',t:'tableau',f:'foundation'};
   const play=async(s,a)=>{if(a[0]==='d'){const top=s.stock.at(-1);await tap(top===undefined?f.locator('[data-slot=stock]'):card(top));return draw(s).state;}const from={kind:kinds[a[0]],col:a[1],index:a[2]},to={kind:kinds[a[3]],col:a[4]},c=getRun(s,from)[0];await tap(card(c));const pile=to.kind==='foundation'?s.foundations[to.col]:s.tableau[to.col];await tap(pile.length?card(to.kind==='foundation'?pile.at(-1):pile.at(-1).c):f.locator('[data-slot='+(to.kind==='foundation'?'f':'t')+to.col+']'));return move(s,from,to).state;};
   assert.equal(key(await snap()),key(state));assert.equal(await f.locator('#new').isVisible(),false);
+  let manual=0,automatic=0;
   for(let i=0;i<proof.length;i++){
-   if(i===proof.length-1){// Advance trusted test clock only when the accelerated legal touch path is about to finish.
+   const plan=autoFinishPlan(state);
+   if(plan){
+    automatic=plan.length;
+    // Accelerated fixture clock only; native auto-completion emits a real legal trace.
     await db.query("update elf_arcade_private.attempts set started_at=clock_timestamp()-interval '100 seconds' where id=$1",[attempt]);
     await db.query("update elf_arcade_private.run_segments set started_at=clock_timestamp()-interval '90 seconds',touched_at=clock_timestamp() where attempt_id=$1 and ended_at is null",[attempt]);
+    for(const a of plan)state=(a.draw?draw(state):move(state,a.from,a.to)).state;
+    break;
    }
-   state=await play(state,proof[i]);if(i<proof.length-1)assert.equal(key(await snap()),key(state),'legal move '+(i+1));
+   if(i===proof.length-1){await db.query("update elf_arcade_private.attempts set started_at=clock_timestamp()-interval '100 seconds' where id=$1",[attempt]);await db.query("update elf_arcade_private.run_segments set started_at=clock_timestamp()-interval '90 seconds',touched_at=clock_timestamp() where attempt_id=$1 and ended_at is null",[attempt]);}
+   state=await play(state,proof[i]);manual++;if(i<proof.length-1&&!won(state))assert.equal(key(await snap()),key(state),'legal move '+(i+1));
    if(i===19){await saveLeave();const saved=await one('select public.elf_arcade_saved_run($1)',['solitaire']);assert.deepEqual(saved.checkpoint.trace,proof.slice(0,20));await openGame('solitaire',null,true);assert.equal(key(await snap()),key(state),'restored server-backed deal');}
   }
-  assert.ok(won(state));await p.locator('#arcadeGameResult:not([hidden])').waitFor();const out=await settle(before,10);assert.equal(out.solitaire_win,true);assert.equal(out.game_stat.value,proof.length);
+  assert.ok(won(state));assert.ok(automatic>0);await p.locator('#arcadeGameResult:not([hidden])').waitFor({timeout:90000});const out=await settle(before,10);assert.equal(out.solitaire_win,true);assert.equal(out.game_stat.value,manual+automatic);
   await p.screenshot({path:'/tmp/ranked-solitaire-'+engine+'-'+w+'.png'});await receiptBack();
-  console.log('SOLITAIRE REAL RANKED',engine,w,proof.length,'native touch actions, server save/resume,',out.tickets_awarded,'verified tickets');
+  console.log('SOLITAIRE REAL RANKED',engine,w,manual,'manual native touch actions,',automatic,'automatic legal moves, server save/resume,',out.tickets_awarded,'verified tickets');
+
  }
  assert.deepEqual(errors,[]);assert.deepEqual(routeErrors,[]);
  console.log('TABLE INTEGRATED REAL SQL PASS',engine,w,calls.filter(c=>rpcAllowed.has(c.name)).length,'actual RPCs',actualReceipts.length,'verified receipts');

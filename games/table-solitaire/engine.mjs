@@ -86,3 +86,22 @@ export function moves(s,includeFoundationBack=true){
 export function hint(s){return moves(s,false)[0]||null;}
 export function allExposed(s){return !s.tableau.some(p=>p.some(x=>!x.up))&&!s.stock.length&&!s.waste.length;}
 export const key=s=>s.foundations.map(p=>p.length).join(',')+'|'+s.stock.join(',')+'|'+s.waste.join(',')+'|'+s.tableau.map(p=>p.map(x=>x.c+(x.up?'u':'d')).join(',')).join('|');
+
+// Auto-collect is only safe after all tableau cards have been revealed and
+// a complete route using foundations and ordinary draw/recycle exists.
+// Simulating before moving anything prevents a partial or trapped auto-run.
+export function autoFinishPlan(s,limit=4096){
+ if(!validate(s)||won(s)||s.tableau.some(p=>p.some(x=>!x.up)))return null;
+ let n=copy(s),plan=[],seen=new Set();
+ while(!won(n)&&plan.length<limit){
+  const k=key(n);if(seen.has(k))return null;seen.add(k);
+  let action=null;
+  for(let col=0;col<7&&!action;col++){const p=n.tableau[col];if(!p.length)continue;const from={kind:'tableau',col,index:p.length-1},to={kind:'foundation',col:suit(p.at(-1).c)};if(canMove(n,from,to))action={from,to};}
+  if(!action&&n.waste.length){const from={kind:'waste'},to={kind:'foundation',col:suit(n.waste.at(-1))};if(canMove(n,from,to))action={from,to};}
+  if(!action&&(n.stock.length||n.waste.length))action={draw:true};
+  if(!action)return null;
+  const result=action.draw?draw(n):move(n,action.from,action.to);if(!result)return null;
+  plan.push(action);n=result.state;
+ }
+ return won(n)?plan:null;
+}

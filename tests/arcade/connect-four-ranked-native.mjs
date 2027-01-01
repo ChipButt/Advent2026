@@ -2,10 +2,16 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
 import {createServer} from 'node:http';
-import {db,one,A,actor,wallet,enable,start,action,fixtures,randomUUID} from './connect-four-ranked-db.mjs';
-import {replay,RULE_VERSION} from '../../games/arcade-connect-four/rules.mjs';
+import {db,one,A,actor,wallet,enable,start,action,fixtures as legacyFixtures,randomUUID} from './connect-four-ranked-db.mjs';
+import {replay,RULE_VERSION,FORGIVING_EASY} from '../../games/arcade-connect-four/rules.mjs';
 const {chromium,webkit}=await import(process.env.PLAYWRIGHT_MODULE||'playwright');
 const root=process.cwd(),runs=new Map(),width=Number(process.env.C4_WIDTH||320),height=width===320?568:844,engine=process.env.C4_ENGINE||'chromium';
+const forgiving=process.env.C4_FORGIVING==='1',fixtures=forgiving?[
+ {winner:1,columns:[1,2,6,4,4,1,4,4],outcome:'win',points:30},
+ {winner:2,columns:[4,0,1,4,6,6,0,3,4,1,0,3,6,6,2,5],outcome:'loss',points:20},
+ {winner:0,columns:[3,6,0,0,4,5,3,5,1,2,2,2,0,5,4,6,3,5,1,1,4],outcome:'draw',points:20}
+]:legacyFixtures;
+if(forgiving)await db.exec(fs.readFileSync('supabase/migrations/20270101023500_elfington_connect_four_forgiving_easy.sql','utf8'));
 await enable();
 const body=req=>new Promise((resolve,reject)=>{let s='';req.on('data',d=>s+=d);req.on('end',()=>{try{resolve(JSON.parse(s||'{}'))}catch(e){reject(e)}});req.on('error',reject)});
 const send=(res,data,status=200)=>{res.statusCode=status;res.setHeader('Content-Type','application/json');res.end(JSON.stringify(data));};
@@ -51,7 +57,7 @@ function uSafe(s){return String(s).split('?')[0];}
 await new Promise(r=>server.listen(0,'127.0.0.1',r));const base='http://127.0.0.1:'+server.address().port;
 const browser=await ({chromium,webkit}[engine]).launch({...(engine==='chromium'&&process.env.CHROME_PATH?{executablePath:process.env.CHROME_PATH}:{})});
 try{
- for(const f of fixtures){
+ for(const f of fixtures.filter(x=>!process.env.C4_OUTCOME||x.outcome===process.env.C4_OUTCOME)){
   const context=await browser.newContext({viewport:{width,height},isMobile:true,hasTouch:true,reducedMotion:'reduce'});
   const page=await context.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));const before=await wallet(A);
   await page.goto(base+'/fixture');let frame=page.frameLocator('iframe');const ready=()=>frame.locator('#board[data-phase=human]').waitFor();
@@ -65,7 +71,7 @@ try{
    await frame.locator('#columns button').nth(c).tap();
    if(i===0&&f.outcome!=='draw'){await frame.locator('#retry').waitFor();await frame.locator('#retry').tap();}
    played.push(c);await frame.locator('#board').evaluate(el=>new Promise(resolve=>{const check=()=>{if(['human','done'].includes(el.dataset.phase))resolve();else setTimeout(check,25)};check();}));
-   const expected=replay({version:RULE_VERSION,level:'easy',columns:played}),values=await frame.locator('.cell').evaluateAll(els=>els.map(e=>Number(e.dataset.value)));
+   const expected=replay({version:RULE_VERSION,level:'easy',columns:played,ai_rules:forgiving?FORGIVING_EASY:undefined}),values=await frame.locator('.cell').evaluateAll(els=>els.map(e=>Number(e.dataset.value)));
    assert.deepEqual(values,expected.board.flat());
    if(i===2&&f.outcome==='win'){const reopened=await page.evaluate(()=>window.parkReopen());assert.equal(reopened.seq,3);frame=page.frameLocator('iframe');await ready();assert.deepEqual(await frame.locator('.cell').evaluateAll(els=>els.map(e=>Number(e.dataset.value))),expected.board.flat());}
   }

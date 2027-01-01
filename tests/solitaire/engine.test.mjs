@@ -17,3 +17,12 @@ const kind={w:'waste',f:'foundation',t:'tableau'};
 assert.equal(SEEDS.length,80);assert.equal(new Set(SEEDS).size,80);assert.equal(Object.keys(bank).length,80);
 for(const seed of SEEDS){let b=deal(seed);for(const [k,col,index,tk,tc] of bank[seed]){const r=k==='d'?draw(b):move(b,{kind:kind[k],col,index},{kind:kind[tk],col:tc});assert.ok(r,'bank proof legal for seed '+seed);b=r.state;}assert.ok(won(b),'bank seed '+seed+' solvable');}
 console.log('ALL 80 SOLITAIRE DEALS PROVEN SOLVABLE');
+import {autoFinishPlan} from '../../games/table-solitaire/engine.mjs';
+import {encodeMove,replay} from '../../games/table-solitaire/ranked-proof.mjs';
+let autoWins=0,stockWins=0;
+for(const seed of SEEDS){let s=deal(seed),prefix=[];
+ assert.equal(autoFinishPlan(s),null,'face-down cards forbid automatic finish');
+ for(const a of bank[seed]){const r=a[0]==='d'?draw(s):move(s,{kind:kind[a[0]],col:a[1],index:a[2]},{kind:kind[a[3]],col:a[4]});s=r.state;prefix.push(a);const plan=autoFinishPlan(s);if(!plan)continue;
+  const full=[...prefix,...plan.map(v=>v.draw?['d']:encodeMove(v.from,v.to))];assert.ok(won(replay({version:1,seed,suit_map:[0,1,2,3]},full).state));autoWins++;if(s.stock.length||s.waste.length)stockWins++;break;}
+}
+assert.equal(autoWins,80);assert.ok(stockWins>50);console.log('SAFE AUTOMATIC FOUNDATION FINISH PROVEN',autoWins,'including',stockWins,'with stock/waste');
