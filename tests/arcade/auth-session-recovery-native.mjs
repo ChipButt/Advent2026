@@ -9,7 +9,7 @@ const user={id:A,email,created_at:'2026-12-01T00:00:00Z',user_metadata:{display_
 const profile={id:A,display_name:'Fixture elf',avatar_config:{skin:3,hair:2,outfit:0,hat:0}};
 const app=fs.readFileSync('app.js','utf8'),events=JSON.parse(app.slice(app.indexOf('const games=')+12,app.indexOf(';\n\nconst conf='))).map((g,i)=>({day:i+1,game_key:g.key,is_published:true,opens_on:'2026-12-'+String(i+1).padStart(2,'0'),higher_is_better:g.higher}));
 const mime={'.html':'text/html','.js':'application/javascript','.mjs':'application/javascript','.css':'text/css','.png':'image/png','.svg':'image/svg+xml','.woff':'font/woff','.woff2':'font/woff2','.jpg':'image/jpeg','.webp':'image/webp','.avif':'image/avif','.json':'application/json','.webmanifest':'application/manifest+json'};
-let currentPassword='SyntheticOriginal2027',serial=0,userFailure=0,familyFailure=0,refreshFailure=0,loginFailure=0,validRecovery=new Set(['fixture-recovery-1','fixture-recovery-2']),tokens=new Set(['fixture-initial-token','fixture-initial-refresh']),refreshCalls=0,logoutCalls=0,putCalls=0,passwordCalls=[];
+let currentPassword='SyntheticOriginal2027',serial=0,userFailure=0,familyFailure=0,refreshFailure=0,refreshTemporaryFailure=0,loginFailure=0,wellnessSteps=[],wellnessStarts=0,validRecovery=new Set(['fixture-recovery-1','fixture-recovery-2']),tokens=new Set(['fixture-initial-token','fixture-initial-refresh']),refreshCalls=0,logoutCalls=0,putCalls=0,passwordCalls=[];
 const session=(expiry=now+3600)=>{const a='fixture-at-'+(++serial),r='fixture-rt-'+serial;tokens.add(a);tokens.add(r);return {access_token:a,refresh_token:r,expires_at:expiry,expires_in:3600,user};};
 const initial={access_token:'fixture-initial-token',refresh_token:'fixture-initial-refresh',expires_at:now+3600,user};
 const browser=await (process.env.ENGINE==='webkit'?webkit:chromium).launch({headless:true,...(process.env.ENGINE==='webkit'?{}:{executablePath:process.env.CHROMIUM,args:['--mute-audio','--no-sandbox']})});
@@ -34,7 +34,7 @@ async function makePage({remember=null,installed=false,staleDraft=false}={}){
   if(u.pathname.startsWith('/mock/')){
    const k=u.pathname.slice(6),q=req.method()==='GET'?{}:req.postDataJSON()||{},token=req.headers().authorization?.replace(/^Bearer /,'');
    if(k==='auth/v1/token'){
-    if(u.searchParams.get('grant_type')==='refresh_token'){refreshCalls++;await new Promise(r=>setTimeout(r,180));if(refreshFailure-->0||!tokens.has(q.refresh_token))return json({error_code:'refresh_token_not_found',msg:'Invalid refresh token'},401);return json(session(now+12000));}
+    if(u.searchParams.get('grant_type')==='refresh_token'){refreshCalls++;await new Promise(r=>setTimeout(r,180));if(refreshTemporaryFailure-->0)return json({msg:'Temporary unavailable'},503);if(refreshFailure-->0||!tokens.has(q.refresh_token))return json({error_code:'refresh_token_not_found',msg:'Invalid refresh token'},401);return json(session(now+12000));}
     passwordCalls.push({email:q.email,password:q.password});if(loginFailure-->0)return json({msg:'Temporary unavailable'},503);
     if(q.email!==email||q.password!==currentPassword)return json({error_code:'invalid_credentials',msg:'Invalid login credentials'},400);
     return json(session());
@@ -53,6 +53,10 @@ async function makePage({remember=null,installed=false,staleDraft=false}={}){
    if(k==='rest/v1/rpc/elf_village_directory')return json({owner:A,players:[{id:A,name:'Fixture elf',avatar:profile.avatar_config,cottage:{},companion:null}],store:{balance:100,adopted:[],looks:{}}});
    if(k==='rest/v1/rpc/elf_village_shop')return json({balance:100,inventory:{},avatar:profile.avatar_config});
    if(k==='rest/v1/rpc/elf_arcade_catalog')return json({open:true,games:[]});
+   if(k==='rest/v1/rpc/elf_resolutions_state')return json({enabled:true,server_now:clock,season:'2027-01',uk_day:'2027-01-01',active_count:0,selection:['gym-stamina'],progress:[{key:'gym-stamina',completed_today:false,target:1,current:0}],definitions:[{key:'gym-stamina',title:'Improve stamina',target:1}],choose_exactly:5});
+   if(k==='rest/v1/rpc/elf_wellness_start'){assert.equal(q.p_activity,'run');assert.ok(tokens.has(token));wellnessStarts++;return json({accepted:true,session_id:'44444444-4444-4444-8444-444444444444'});}
+   if(k==='rest/v1/rpc/elf_wellness_step'){assert.ok(tokens.has(token));assert.equal(q.p_session_id,'44444444-4444-4444-8444-444444444444');wellnessSteps.push({token,seq:q.p_seq,op:q.p_op,events:q.p_events});return json({accepted:true,complete:false,count:wellnessSteps.reduce((n,x)=>n+x.events.length,0),active_ms:2500*wellnessSteps.length});}
+
    return json([]);
   }
   let file=path.resolve(root,'.'+decodeURIComponent(u.pathname));if(file===root)file=path.join(root,'index.html');if(!file.startsWith(root+path.sep)||!fs.existsSync(file))return r.fulfill({status:404,body:''});if(fs.statSync(file).isDirectory())file=path.join(file,'index.html');if(!fs.existsSync(file))return r.fulfill({status:404,body:''});return r.fulfill({contentType:mime[path.extname(file)]||'application/octet-stream',headers:{'access-control-allow-origin':'*'},body:fs.readFileSync(file)});
@@ -102,5 +106,17 @@ try{
  // Definitively revoked refresh is not treated as network failure.
  refreshFailure=1;({p,context}=await makePage({remember:{...initial,expires_at:now-20}}));await p.goto(host+'/',{waitUntil:'domcontentloaded'});await p.locator('#authStatus').filter({hasText:'Your sign-in expired'}).waitFor();assert.equal(await findSession(p),null);assert.equal(await p.locator('#authForm [name=email]').inputValue(),email);assert.equal(logoutCalls,1);await context.close();
  console.log('PASS invalid refresh session cleared only on confirmed rejection.');
+ // Native parent + Village iframe start a real treadmill interaction. The
+ // synthetic backend accepts only authenticated start/step calls; no rewards
+ // or completion fabricated here. A transient refresh while the old access
+ // token still has 50 seconds left does not clear or interrupt the workout.
+ ({p,context}=await makePage({remember:initial,installed:true}));await p.goto(host+'/',{waitUntil:'domcontentloaded'});await expectSignedIn(p);
+ await p.locator('[data-nav=wellness]').tap();const frame=p.frameLocator('iframe[src*="village-house"]').first();await frame.locator('[data-entry=gym]').tap();await frame.locator('[data-station-zone=run]').tap();const run=frame.locator('[data-station-tap=run]');await run.waitFor();const child=p.frames().find(f=>f.url().includes('village-house'));await child.waitForFunction(()=>window.WellnessEvidence?.activity()==='run');await run.tap();assert.equal(wellnessStarts,1);
+ refreshTemporaryFailure=1;await p.evaluate(()=>advanceFixtureTime(3550000));const previousRefresh=refreshCalls;await run.tap();await p.waitForTimeout(3100);assert.ok(refreshCalls>previousRefresh);assert.ok(wellnessSteps.length>0);assert.equal(await child.evaluate(()=>window.WellnessEvidence.activity()),'run');assert.equal(await p.locator('#authDialog[open],#accountReconnectDialog[open]').count(),0);assert.equal((await findSession(p)).user.id,A);
+ for(let i=0;i<5;i++){await run.tap();await p.waitForTimeout(650);}assert.ok(wellnessSteps.some(x=>x.token!==initial.access_token));assert.equal(wellnessStarts,1);assert.equal(await child.evaluate(()=>window.WellnessEvidence.activity()),'run');
+ // Later a definitive revoked refresh prompts sign-in, not silent game failure.
+ refreshFailure=1;await p.evaluate(()=>advanceFixtureTime(9000000));await p.locator('#authStatus').filter({hasText:'Your sign-in expired'}).waitFor({timeout:15000});assert.equal(await findSession(p),null);assert.equal(await p.locator('#authForm [name=email]').inputValue(),email);assert.equal(logoutCalls,1);await enter(p,'SyntheticFallback2027');await expectSignedIn(p);await expectPrivate(p);await context.close();
+ console.log('PASS native treadmill active proof survives temporary refresh, accepts subsequent authenticated steps with new token, and confirmed revocation surfaces same-account sign-in.');
+
  assert.deepEqual(errors,[]);
 }finally{await browser.close()}
